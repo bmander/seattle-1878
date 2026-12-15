@@ -1,26 +1,23 @@
 import { Vector3 } from "three";
 import { sites } from "./fitGeometry.js";
 import { evidence } from "./buildings.js";
-
-function el(tag, className, text = "") {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.textContent = text;
-  return node;
-}
+import { el, researchPanel, sourceLink, dates } from "./researchPanel.js";
 
 export function buildingInspector(camera, openPhoto) {
   const panel = document.getElementById("building");
   const markers = document.getElementById("buildingPins");
   const main = panel.closest("main");
   let pins = [];
+  let chooseSide = false;
   const screen = new Vector3();
   function close() {
     if (panel.hidden) return;
     panel.hidden = true;
+    panel.classList.remove("reading");
     delete panel.dataset.site;
     main.classList.remove("hasBuilding");
     pins = [];
+    chooseSide = false;
     markers.replaceChildren();
     panel.replaceChildren();
   }
@@ -32,6 +29,10 @@ export function buildingInspector(camera, openPhoto) {
       const p = screen.set(xyz[0], xyz[2], -xyz[1]).project(camera);
       node.hidden = Math.max(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z)) > 1;
       if (node.hidden) continue;
+      if (chooseSide) {
+        panel.classList.toggle("onLeft", p.x > 0);
+        chooseSide = false;
+      }
       node.style.left = (1 + p.x) * 50 + "%";
       node.style.top = (1 - p.y) * 50 + "%";
     }
@@ -43,17 +44,43 @@ export function buildingInspector(camera, openPhoto) {
     const { points, references } = evidence(site);
     panel.hidden = false;
     panel.dataset.site = site.id;
-    panel.classList.toggle("onLeft", clickX > innerWidth * 0.6);
+    panel.classList.toggle("onLeft", clickX > innerWidth * 0.5);
     main.classList.add("hasBuilding");
     const heading = el("div", "buildingTitle");
     const dismiss = el("button", "dismiss", "×");
     dismiss.setAttribute("aria-label", "Close building details");
     dismiss.onclick = close;
+    const expand = el("button", "readSize");
+    function resize(large) {
+      panel.classList.toggle("reading", large);
+      expand.title = large ? "Restore panel size" : "Enlarge reading panel";
+      expand.setAttribute("aria-label",expand.title);
+    }
+    resize(false);
+    expand.onclick = () => resize(!panel.classList.contains("reading"));
     const title = el("h2", "", site.name);
     title.id = "buildingName";
-    heading.append(dismiss, el("small", "", site.district + "  ·  " + site.id), title);
+    heading.append(dismiss, expand, el("small", "", site.district + "  ·  " + site.id), title);
     const body = el("div", "buildingBody");
-    panel.append(heading, body);
+    body.id = "siteCameras";
+    body.tabIndex = 0;
+    const research = researchPanel(site, points, references, openPhoto);
+    const tabs = el("div", "buildingTabs");
+    const read = el("button", "", "Research");
+    const survey = el("button", "", points.length ? "Points & photos" : "Reference photos");
+    read.setAttribute("aria-controls",research.id);
+    survey.setAttribute("aria-controls",body.id);
+    function switchPage(measurements) {
+      research.hidden = measurements;
+      body.hidden = !measurements;
+      survey.setAttribute("aria-pressed",measurements);
+      read.setAttribute("aria-pressed",!measurements);
+    }
+    read.onclick = () => switchPage(false);
+    survey.onclick = () => switchPage(true);
+    tabs.append(read,survey);
+    panel.append(heading,tabs,research,body);
+    switchPage(false);
     const list = el("div", "pointList");
     const shots = el("div", "cameraList");
     const label = el("h3", "");
@@ -69,6 +96,7 @@ export function buildingInspector(camera, openPhoto) {
         const image = el("img", "");
         image.alt = "";
         image.decoding = "async";
+        image.loading = "lazy";
         image.src = "survey/thumb/" + photo.letter + ".jpg";
         const caption = el("span", "", photo.title);
         const letter = el("strong", "", photo.letter);
@@ -78,13 +106,22 @@ export function buildingInspector(camera, openPhoto) {
         button.dataset.camera = photo.letter;
         button.append(image, letter, caption);
         button.onclick = () => openPhoto(i, mark?.id ?? guide);
-        shots.append(button);
+        caption.append(el("small","",dates(photo)));
+        const row = el("div","studyCamera");
+        row.append(button);
+        if (photo.source) {
+          const link = sourceLink("↗",photo.source);
+          link.title = "Original source · " + info;
+          link.setAttribute("aria-label",link.title);
+          row.append(link);
+        }
+        shots.append(row);
       }
     }
     function select(point) {
       for (const [p, button] of choices) button.setAttribute("aria-pressed", p === point);
       for (const pin of pins) pin.node.classList.toggle("selected", pin.point === point);
-      body.scrollTop = 0;
+      if (!body.hidden) body.scrollTop = 0;
       cameras(point.views, point);
     }
 
@@ -110,6 +147,7 @@ export function buildingInspector(camera, openPhoto) {
         node.title = point.feature;
         node.setAttribute("aria-label", "Select " + point.feature);
         node.onclick = () => {
+          switchPage(true);
           select(point);
           choice.scrollIntoView({ block: "nearest" });
         };
@@ -118,6 +156,8 @@ export function buildingInspector(camera, openPhoto) {
       }
       select(points[0]);
       draw();
+      // On direct links the camera is first updated in the next render.
+      chooseSide = clickX == null;
     } else {
       body.append(el("p", "noPoints", "No control points attached to this building."));
       if (references.length) {
@@ -136,7 +176,7 @@ export function buildingInspector(camera, openPhoto) {
       }
       body.append(more);
     }
-    if (site.notes) body.append(el("p", "buildingNotes", site.notes));
+
     if (sites[site.id]) {
       const fit = el("a", "buildingFit", "Fit building to photographs →");
       fit.href = "fit.html?site=" + site.id;

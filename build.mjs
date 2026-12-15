@@ -39,7 +39,7 @@ const html = read("src/index.html", "utf8").replace(
 );
 write(
   dir + "index.html",
-  html.replace("<script>/*APP*/</script>", '<script src="viewer.js?v=stewart1"></script>'),
+  html.replace("<script>/*APP*/</script>", '<script src="viewer.js?v=research1"></script>'),
 );
 import { cpSync } from "node:fs";
 cpSync("public/coast", "dist/coast", { recursive: true });
@@ -99,3 +99,31 @@ for (const [id, site] of Object.entries(fitSites)) {
   draft.params = refit(draft, views);
   write(dir + "survey/" + id + "-fit.json", JSON.stringify(draft, null, 2) + "\n");
 }
+
+// Use the same field notes in the walk and in the project documentation.
+// These are checked-in sources, never content supplied at runtime.
+import { marked } from "marked";
+import { chapters } from "./src/research.js";
+import { existsSync } from "node:fs";
+cpSync("public/research", dir, {recursive:true});
+const sections = new Map();
+for (const section of read("README.md","utf8").split(/^#{2,4} /m)) {
+  const [heading, ...body] = section.split("\n");
+  sections.set(heading.trim(),body.join("\n").trim());
+}
+const notes = {};
+for (const site of inventory.concat(place.millPhases.early)) {
+  for (const name of chapters(site)) {
+    if (notes[name]) continue;
+    const section = sections.get(name);
+    if (!section) throw Error("Missing research section " + name);
+    const html = marked.parse(section.replaceAll("http://127.0.0.1:3000/", "./")
+      .replaceAll("](public/", "]("));
+    for (const [,url] of html.matchAll(/href="([^"]+)"/g)) {
+      if (!url.startsWith("https://") && !existsSync(dir + url.split("?")[0]))
+        throw Error("Missing study link " + url);
+    }
+    notes[name] = html.replaceAll('<a href=', '<a target="_blank" rel="noopener" href=');
+  }
+}
+write(dir+"research.json",JSON.stringify(notes));

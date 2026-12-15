@@ -471,7 +471,7 @@ function updateUI() {
               ? "Walk back   ·   M for the route map"
               : "Walk back along Cherry   ·   M for the route map"
           : "You’ve reached the mill   ·   Continue onto the wharf"
-        : "Click a building to inspect   ·   Double-click ground to hop   ·   WASD to move   ·   Drag to look   ·   Scroll to zoom";
+        : "Click a building for research   ·   Double-click ground to hop   ·   WASD to move   ·   Drag to look   ·   Scroll to zoom";
 }
 function hop(x, y) {
   const from = viewer.camera;
@@ -793,7 +793,8 @@ function wire() {
     }
     if (e.metaKey || e.altKey || e.ctrlKey || document.querySelector("dialog[open]")) return;
     const k = e.key.toLowerCase();
-    if (k === " " && e.target.closest?.("#building, #buildingPins")) return;
+    if (!pose.photo && e.target.closest?.("#building, #buildingPins") &&
+        [" ", "arrowup", "arrowdown", "arrowleft", "arrowright", "home", "end"].includes(k)) return;
     if (
       ["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "s", "a", "d", "shift"].includes(k)
     ) {

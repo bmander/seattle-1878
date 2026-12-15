@@ -1,0 +1,518 @@
+{
+  "S000": {
+    "letter": "AB",
+    "point": "ZW57I7YGJU7ZG"
+  },
+  "S001": {
+    "letter": "F",
+    "point": "HUZXFILVDPAAW"
+  },
+  "S002": {
+    "letter": "F",
+    "point": "JACN36KMFCMYW"
+  },
+  "S003": {
+    "letter": "F",
+    "point": "M2D2UBSIOJCNO"
+  },
+  "S004": {
+    "letter": "F",
+    "point": "VGKHAGE7DJK3G"
+  },
+  "S005": {
+    "letter": "AB",
+    "point": "S27RKCBLGIAGQ"
+  },
+  "S006": {
+    "letter": "G",
+    "point": "MXSL6UPWZEA6W"
+  },
+  "S007": {
+    "letter": "AB",
+    "point": "QPFAPGYIY5PSC"
+  },
+  "S008": {
+    "letter": "S",
+    "point": "HMNLM45S6BSNY"
+  },
+  "S009": {
+    "letter": "S",
+    "point": "DGGVZB5M2JLFO"
+  },
+  "S011": {
+    "letter": "AH",
+    "point": "UWTQNUPEIKKIS"
+  },
+  "S012": {
+    "letter": "V",
+    "point": "5WUEJ3GOBV6UM"
+  },
+  "S013": {
+    "letter": "S",
+    "point": "TQKBGXISPROQK"
+  },
+  "S014": {
+    "letter": "G",
+    "point": "MS6NEIZZDPNHY"
+  },
+  "S063": {
+    "letter": "A",
+    "point": "74R3ALLTQUKE2"
+  },
+  "S064": {
+    "letter": "A",
+    "point": "PECNDOL6ZQIZ4"
+  },
+  "S065": {
+    "letter": "B",
+    "point": "RRKVSQMMGRP7W"
+  },
+  "S066": {
+    "letter": "B",
+    "point": "BPNM7KRSBKFU4"
+  },
+  "S068": {
+    "letter": "G",
+    "point": "NYOI4MRQSRRZ4"
+  },
+  "S069": {
+    "letter": "G",
+    "point": "J2PLBFEMYRFBU"
+  },
+  "S070": {
+    "letter": "G",
+    "point": "EOKUSYSLQNH66"
+  },
+  "S071": {
+    "letter": "G",
+    "point": "IXM33Y7FSNJ42"
+  },
+  "S072": {
+    "letter": "F",
+    "point": "EEKLKCCDJMEKS"
+  },
+  "S073": {
+    "letter": "A",
+    "point": "LH7U7LOCPCJCU"
+  },
+  "S076": {
+    "letter": "H",
+    "point": "4Z6PJW4YTKNXI"
+  },
+  "S077": {
+    "letter": "H",
+    "point": "EDNLY4IUMCHXY"
+  },
+  "S078": {
+    "letter": "C",
+    "point": "PYYY6P6UMKZ42"
+  },
+  "S079": {
+    "letter": "H",
+    "point": "TPEH6ZLOZUT5M"
+  },
+  "S080": {
+    "letter": "H",
+    "point": "WDWRYC5DD6TXE"
+  },
+  "S081": {
+    "letter": "H",
+    "point": "7GWGLIRHOPQWE"
+  },
+  "S082": {
+    "letter": "G",
+    "point": "ZSHTG7VSBQIJG"
+  },
+  "S086": {
+    "letter": "H",
+    "point": "AIVQ2JWRNUXDI"
+  },
+  "S092": {
+    "letter": "D",
+    "point": "YYTE6X4SEBETW"
+  },
+  "S095": {
+    "letter": "I",
+    "point": "ZHKXBON4IZT62"
+  },
+  "S098": {
+    "letter": "I",
+    "point": "SOBA6CVTJOB2C"
+  },
+  "S099": {
+    "letter": "D",
+    "point": "HT3PT3F2OMHJW"
+  },
+  "S101": {
+    "letter": "D",
+    "point": "VGVPCZ4JCRO66"
+  },
+  "S102": {
+    "letter": "AC",
+    "point": "JDON2IAUWSQBA"
+  },
+  "S103": {
+    "letter": "W",
+    "point": "CELTNP5G3VXAO"
+  },
+  "S104": {
+    "letter": "K",
+    "point": "4FJSNMDMOOPSO"
+  },
+  "S105": {
+    "letter": "AM",
+    "point": "IRKOVU5VUSC5A"
+  },
+  "S112": {
+    "letter": "AI",
+    "point": "ULPLF5PZPQY7K"
+  },
+  "S121": {
+    "letter": "M",
+    "point": "7FRGXKYUU6B2E"
+  },
+  "S123": {
+    "letter": "AJ",
+    "point": "YDUYOODIGJYL2"
+  },
+  "S127": {
+    "letter": "N",
+    "point": "AXTSDGTDXVE5G"
+  },
+  "S130": {
+    "letter": "M",
+    "point": "MFGWM3AFXQUCQ"
+  },
+  "S132": {
+    "letter": "AN",
+    "point": "5QKPHVUOXSZOE"
+  },
+  "S138": {
+    "letter": "AO",
+    "point": "7WVYRGCYNGQ3E"
+  },
+  "S139": {
+    "letter": "O",
+    "point": "EIEHB2N6GCTLM"
+  },
+  "S140": {
+    "letter": "O",
+    "point": "TDLOIAHJ67ZNI"
+  },
+  "S141": {
+    "letter": "J",
+    "point": "7C7OLJYYRNLFE"
+  },
+  "S143": {
+    "letter": "J",
+    "point": "7VMEOHP22UHUC"
+  },
+  "S144": {
+    "letter": "I",
+    "point": "75P645OS7ZIYI"
+  },
+  "S145": {
+    "letter": "I",
+    "point": "OMHHYAH5JJCYQ"
+  },
+  "S146": {
+    "letter": "L",
+    "point": "PEZZUJY3O3JBC"
+  },
+  "S147": {
+    "letter": "L",
+    "point": "P6LPVMPGMK34U"
+  },
+  "S149": {
+    "letter": "L",
+    "point": "CW3QZGPZRS442"
+  },
+  "S163": {
+    "letter": "J",
+    "point": "TYKJIHPBO2KVC"
+  },
+  "S164": {
+    "letter": "J",
+    "point": "UXSF6MQR3PHZ6"
+  },
+  "S165": {
+    "letter": "J",
+    "point": "A47YUXH7BBJHG"
+  },
+  "S202": {
+    "letter": "R",
+    "point": "FTYOOZL5P7CTE"
+  },
+  "S203": {
+    "letter": "R",
+    "point": "UB5WIWMMPBBJC"
+  },
+  "S208": {
+    "letter": "R",
+    "point": "B5MDLA72HTJ52"
+  },
+  "S209": {
+    "letter": "R",
+    "point": "NI4LCX7EMHRIC"
+  },
+  "S210": {
+    "letter": "R",
+    "point": "Y3IPCIDLWT2KS"
+  },
+  "S211": {
+    "letter": "R",
+    "point": "PHQJNWOFNWACU"
+  },
+  "S213": {
+    "letter": "R",
+    "point": "WH4SO7V3H5LVO"
+  },
+  "S214": {
+    "letter": "AD",
+    "point": "P4VTXNSMGM65E"
+  },
+  "S215": {
+    "letter": "R",
+    "point": "AWXM2VZLYSPXA"
+  },
+  "S216": {
+    "letter": "R",
+    "point": "LFV2ZW7QURJSM"
+  },
+  "S217": {
+    "letter": "AV",
+    "point": "EMZFBCDLJ7CEM"
+  },
+  "S218": {
+    "letter": "AD",
+    "point": "YVWO3A2VWDOAQ"
+  },
+  "S219": {
+    "letter": "R",
+    "point": "AEJD7A3BEDGV6"
+  },
+  "S244": {
+    "letter": "AA",
+    "point": "ZBDAQYKCVJLDM"
+  },
+  "S246": {
+    "letter": "V",
+    "point": "I6OBUXC5LXDOW"
+  },
+  "S248": {
+    "letter": "U",
+    "point": "OKGMOBWSU252O"
+  },
+  "S251": {
+    "letter": "Z",
+    "point": "C25KGIUNWZTK2"
+  },
+  "S252": {
+    "letter": "Z",
+    "point": "FOUB43WWLX44W"
+  },
+  "S253": {
+    "letter": "V",
+    "point": "4FVKDC5AWN7XE"
+  },
+  "S256": {
+    "letter": "Z",
+    "point": "OJXHUDJI6L3RI"
+  },
+  "S258": {
+    "letter": "U",
+    "point": "EFDKELJZGXR6G"
+  },
+  "S259": {
+    "letter": "W",
+    "point": "BPVFRVA52IGAK"
+  },
+  "S260": {
+    "letter": "AR",
+    "point": "XLDBSBDSR6FD4"
+  },
+  "S261": {
+    "letter": "W",
+    "point": "HYLO7LJRMOJFW"
+  },
+  "S262": {
+    "letter": "Z",
+    "point": "XB2GZKLH5MPDS"
+  },
+  "S263": {
+    "letter": "V",
+    "point": "GRZGAL2TEZYHS"
+  },
+  "S264": {
+    "letter": "V",
+    "point": "ZBKBKEF4XA2PM"
+  },
+  "S265": {
+    "letter": "X",
+    "point": "K3YNVTQPGWXUU"
+  },
+  "S266": {
+    "letter": "Y",
+    "point": "4EBPFSGJZY3NE"
+  },
+  "S267": {
+    "letter": "Y",
+    "point": "PYD22BQCEIDT4"
+  },
+  "S268": {
+    "letter": "AA",
+    "point": "T7COQUUUADEBE"
+  },
+  "S269": {
+    "letter": "AA",
+    "point": "3PYDMRX54ZLUE"
+  },
+  "S271": {
+    "letter": "Z",
+    "point": "BJ25A7OEB3S6S"
+  },
+  "S272": {
+    "letter": "X",
+    "point": "TSTIFHV7FHUG4"
+  },
+  "S273": {
+    "letter": "G",
+    "point": "FQRJFBWNL75LO"
+  },
+  "S274": {
+    "letter": "G",
+    "point": "2V4YOS4EMVROG"
+  },
+  "S275": {
+    "letter": "AA",
+    "point": "HTANBQ2DFDFPM"
+  },
+  "S277": {
+    "letter": "Z",
+    "point": "K4OS6Q3FNG7YG"
+  },
+  "S319": {
+    "letter": "Y",
+    "point": "OBCWOPQPJVGLY"
+  },
+  "S320": {
+    "letter": "Y",
+    "point": "2BCJJPSDS6VNA"
+  },
+  "S326": {
+    "letter": "AC",
+    "point": "A5PL2UZNG5MC4"
+  },
+  "S327": {
+    "letter": "AD",
+    "point": "I2HVLPE2LGP7Q"
+  },
+  "S370": {
+    "letter": "U",
+    "point": "NSDH6QBXL33S2"
+  },
+  "S371": {
+    "letter": "V",
+    "point": "6E7VUAPITWI54"
+  },
+  "S373": {
+    "letter": "V",
+    "point": "DKGETP3COO3RC"
+  },
+  "S374": {
+    "letter": "U",
+    "point": "STEHZGTNBXUVU"
+  },
+  "S375": {
+    "letter": "AD",
+    "point": "YVRQ5PFB7M3JC"
+  },
+  "S376": {
+    "letter": "AD",
+    "point": "CBVZM7DFAPX4O"
+  },
+  "S377": {
+    "letter": "AB",
+    "point": "U2X3HK2ISYIZE"
+  },
+  "S378": {
+    "letter": "AB",
+    "point": "H2CN3N7ZSVLI2"
+  },
+  "S379": {
+    "letter": "W",
+    "point": "4SMJR34FTXY6Y"
+  },
+  "S380": {
+    "letter": "B",
+    "point": "6MRMTPHRS4NOC"
+  },
+  "S381": {
+    "letter": "AI",
+    "point": "G6WNLVVW76KJK"
+  },
+  "S382": {
+    "letter": "AE",
+    "point": "Z6QVLEEG67ZEO"
+  },
+  "S383": {
+    "letter": "AF",
+    "point": "MYJOIE5FEZBYS"
+  },
+  "S384": {
+    "letter": "AH",
+    "point": "M6VJERJJKECRS"
+  },
+  "S385": {
+    "letter": "G",
+    "point": "VZASFTWIWLKPC"
+  },
+  "R267": {
+    "letter": "AL",
+    "point": "2VEQLSCJXKVGM"
+  },
+  "S396": {
+    "letter": "AV",
+    "point": "YGJM4KPF5JJ2K"
+  },
+  "S400": {
+    "letter": "AM",
+    "point": "67KS4CSBRQ6Z4"
+  },
+  "S406": {
+    "letter": "AP",
+    "point": "YEYKJTR7M5G4W"
+  },
+  "S407": {
+    "letter": "AL",
+    "point": "ORM5VXBDTU4PG"
+  },
+  "S419": {
+    "letter": "AS",
+    "point": "MDJSRQMPCZ6DE"
+  },
+  "S420": {
+    "letter": "AS",
+    "point": "4I6GZQHEPUJ5G"
+  },
+  "S423": {
+    "letter": "AT",
+    "point": "KW5PYU7C7WPMC"
+  },
+  "S429": {
+    "letter": "AD",
+    "point": "ONVT3CZ5CSOHS"
+  },
+  "S430": {
+    "letter": "AD",
+    "point": "Y2YN7FVXSWIM6"
+  },
+  "S431": {
+    "letter": "P",
+    "point": "GGK2CHTKYSHNO"
+  },
+  "S432": {
+    "letter": "AW",
+    "point": "plummer-west-peak"
+  }
+}

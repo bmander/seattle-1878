@@ -1,6 +1,8 @@
 import {sites as fitSites} from "./fitGeometry.js";
 import L from "leaflet";
 import { evidence } from "./buildings.js";
+import { researchFor, histories } from "./research.js";
+import { chapter, sourceLink } from "./researchPanel.js";
 
 const $=id=>document.getElementById(id);
 const palette={control:"#00605f",estimate:"#6243b4",review:"#af381e"};
@@ -26,6 +28,8 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
     const p=site.parts?.[0];
     if(p)detail.append(tag("div",p[2].toFixed(1)+" × "+p[3].toFixed(1)+" m"+(site.parts.length>1?" · main footprint":" · estimated footprint"),"extent"));
     const { points, references } = evidence(site);
+    const research=researchFor(site,points,references);
+    if(research.title) detail.append(tag("p",research.title,"extent"));
     function sources(label, views, target=detail) {
       const row=tag("div","","sources");
       for(const {i, photo:q, mark, guide} of views){
@@ -56,9 +60,8 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
       choice.onchange();
     }
     if(references.length)sources("Reference photographs",references);
-    detail.append(tag("p",site.notes||(site.stage==="control"?
-      "The listed features constrain the model. Unseen walls and details are inferred.":
-      "Position and massing are estimated. Find a second view to check the depth.")));
+    detail.append(tag("p",site.parts ? research.summary : site.notes));
+    if(research.notes)detail.append(tag("p",research.notes));
     if(fitSites[site.id]){
       const a=tag("a","Fit building to photographs ↗");
       a.href="fit.html?site="+site.id;
@@ -69,14 +72,8 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
       walk.onclick=()=>{$("atlas").close();visit(site.walk || fitSites[site.id].walk)};
       detail.append(walk);
     }
-    if(site.evidence){
-      const a=tag("a",site.evidence.endsWith(".html")?"Drawing and records ↗":"Drawing and newspaper clippings (PDF) ↗");
-      a.href=site.evidence;a.target="_blank";a.rel="noopener";detail.append(a,tag("br",""));
-    }
-    if(site.source){
-      const a=tag("a",site.source.includes("loc.gov")?"Glover’s 1878 view ↗":site.source.includes("washington.edu")?"UW Libraries ↗":site.source.includes("contentdm")?"Seattle Public Library ↗":"Open Viewfinder ↗");
-      a.href=site.source;a.target="_blank";a.rel="noopener";detail.append(a);
-    }
+    for(const [url,label] of research.docs)detail.append(sourceLink(label+" ↗",url),tag("br",""));
+    if(site.parts)for(const name of research.chapters)detail.append(chapter(name));
   }
   function select(site,move=true){
     if(index.hidden)toggle(true);
@@ -120,7 +117,7 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
     const query=term.value.trim().toLowerCase();
     subset=sites.filter(s=>active(s)&&(!district.value||s.district===district.value)
       &&(!stage.value||s.stage===stage.value)
-      &&[s.id,s.name,s.district,...s.controls.flatMap(c=>[c.id,c.feature,String(c.i)])].join(" ").toLowerCase().includes(query));
+      &&[s.id,s.name,s.district,histories[s.id]?.title,...s.controls.flatMap(c=>[c.id,c.feature,String(c.i)])].join(" ").toLowerCase().includes(query));
     cards.replaceChildren();
     for(const s of sites){
       const layer=layers.get(s);

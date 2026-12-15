@@ -1,0 +1,103 @@
+import previews from "../public/survey/details/index.json" with { type: "json" };
+import { researchFor } from "./research.js";
+
+export function el(tag, className, text = "") {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
+
+export function sourceLink(text, url) {
+  const link = el("a", "studyLink", text);
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  return link;
+}
+
+export function dates(photo) {
+  const { captured_at_lower, captured_at_upper, inconsistent } = photo.window;
+  const from = captured_at_lower?.slice(0,4), to = captured_at_upper?.slice(0,4);
+  if (inconsistent) return "Date disputed";
+  if (!from) return to ? "By " + to : "Undated";
+  return !to ? from + " or later" : from === to ? from : from + "–" + to;
+}
+
+let fieldNotes;
+export function chapter(name) {
+  const section = el("details", "fieldNote");
+  const text = el("div", "fieldText");
+  section.append(el("summary", "", name), text);
+  section.ontoggle = async () => {
+    if (!section.open || text.childNodes.length) return;
+    text.textContent = "Loading notes…";
+    try {
+      fieldNotes ??= fetch("research.json").then(r => {
+        if (!r.ok) throw Error(r.status);
+        return r.json();
+      });
+      const notes = await fieldNotes;
+      if (!notes[name]) throw Error(name);
+      // Trusted project Markdown, compiled by build.mjs. Inventory and user
+      // content are always assigned via textContent.
+      text.innerHTML = notes[name];
+      if (section.open && section.isConnected) section.scrollIntoView({block:"nearest"});
+    } catch {
+      fieldNotes = null;
+      text.replaceChildren(el("p", "", "Couldn’t load these notes."));
+      const retry = el("button", "", "Try again");
+      retry.onclick = () => { text.replaceChildren(); section.ontoggle(); };
+      text.append(retry);
+    }
+  };
+  return section;
+}
+
+export function researchPanel(site, points, references, openPhoto) {
+  const panel = el("div","buildingBody researchBody");
+  panel.id = "siteResearch";
+  panel.tabIndex = 0;
+  const { title, summary, notes, docs, chapters, cameras } = researchFor(site, points);
+  const preview = previews[site.id];
+  const view = preview && points.find(p => p.id === preview.point)?.views
+    .find(v => v.photo.letter === preview.letter);
+  if (view) {
+    const { photo, i, mark } = view;
+    const button = el("button","studyPhoto");
+    const image = el("img","");
+    image.alt = "";
+    image.src = "survey/details/" + site.id + ".jpg";
+    button.title = photo.title;
+    button.setAttribute("aria-label", "Compare " + photo.title + " at " + mark.name);
+    button.append(image,el("span","",photo.letter + "  ·  " + dates(photo)),el("b","","Compare →"));
+    button.onclick = () => openPhoto(i,mark.id);
+    panel.append(button);
+  }
+  if (title) panel.append(el("h4","",title));
+  panel.append(el("p","studySummary",summary));
+  if (view?.photo.source) {
+    const { photo } = view;
+    docs.set(photo.source, photo.letter + " · " + photo.title);
+  }
+  if (docs.size) {
+    panel.append(el("h3","","Sources & studies"));
+    for (const [url,label] of docs) panel.append(sourceLink(label,url));
+  }
+  const status = points[0]?.local ? "Local photo fit" : points.length ? "Viewfinder controls" : "Estimated from images or maps";
+  panel.append(el("h3","","Reconstruction"));
+  if (notes) panel.append(el("p","studySummary",notes));
+  const facts = el("dl","studyFacts");
+  function fact(k,v) { facts.append(el("dt","",k),el("dd","",v)); }
+  fact("Basis",status);
+  const first = site.parts?.[0];
+  if (first) fact(site.parts.length > 1 ? "Main footprint" : "Model footprint",first[2].toFixed(1)+" × "+first[3].toFixed(1)+" m");
+  if (points.length) fact("Measured in", cameras.size + (cameras.size === 1 ? " photograph" : " photographs"));
+  if (references.length) fact("Other views",references.length);
+  panel.append(facts);
+  if (chapters.length) {
+    panel.append(el("h3","","Field notes"));
+    for (const name of chapters) panel.append(chapter(name));
+  }
+  return panel;
+}

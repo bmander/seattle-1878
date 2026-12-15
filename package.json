@@ -13,5 +13,8 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node check.mjs && node check-fit.mjs"
+  },
+  "devDependencies": {
+    "marked": "^17.0.6"
   }
 }

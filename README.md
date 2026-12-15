@@ -19,11 +19,19 @@ The Three.js viewer lives in `src/`. Edit the Python building generators and `re
 
 [University](http://127.0.0.1:3000/?stop=1&site=S370) · [Schoolhouse](http://127.0.0.1:3000/?stop=3&site=S000) · [Brown Church](http://127.0.0.1:3000/?stop=4&site=S001) · [Plymouth Church](http://127.0.0.1:3000/?place=plymouth&site=S002)
 
-Click or tap a building to pause and show its surveyed positions. Select a ring in the scene or a named point in the panel. The gold marker follows that point as you pan and zoom. Choose a camera to open the aligned photograph centered on the feature, then use **Walk** or Escape to return to the same selection. Press Escape again, click elsewhere or start walking to close it. The map register also groups photographs by point.
+Click or tap a building to pause and open **Research**. Try the [Second and Stewart gallery house](http://127.0.0.1:3000/?place=stewart&site=S274). Its record links the directory and map study to the later photographs. A gold link opens a source or illustrated study in a separate tab. Expand **Field notes** to read the relevant sections of this document without leaving the walk.
+
+Choose **Points & photos**, a ring in the scene or a named point in the panel to see its surveyed positions. The gold marker follows that point as you pan and zoom. Choose a camera to open the aligned photograph centered on the feature, then use **Walk** or Escape to return to the same selection. Press Escape again, click elsewhere or start walking to close it. The map register also groups photographs by point.
 
 **Observed in** lists actual measurements in the 51 photographs shipped with the walk. A camera may have several marks on one building. The list uses the persistent point ID on each mark in `controls.json`. Visibility is not inferred from a camera's field of view. A building can have other reference photos without any linked point in those views. AW and AX have separate local Plummer picks. The architecture editor retains its additional hand measurements.
 
-The rings indicate the point coordinates even if the model covers them or the local fit has shifted. Building selection uses the first surface hit, exact mesh ranges where available, then the rotated footprints in the active Mill phase. The footprint fallback allows for overhanging roofs, so clicks on shared edges can be ambiguous. Only the open panel loads thumbnails. Full-resolution photographs load on selection.
+The rings indicate the point coordinates even if the model covers them or the local fit has shifted. Building selection uses the first surface hit, exact mesh ranges where available, then the rotated footprints in the active Mill phase. The footprint fallback allows for overhanging roofs, so clicks on shared edges can be ambiguous. The panel uses small precomputed details of observed features. Full-resolution photographs load on selection. Sites with only reference views have no measured crop.
+
+### Adding building research
+
+Use the register site ID as the key in `src/research.js`. For example, Viewfinder point 324 belongs to S274. S324 is a different site. Add a short history, named studies and relevant section titles from this document. The build compiles linked sections to `research.json` and copies the standalone studies in `public/research/` to the site root. Update the register for survey notes, measurements and site-specific evidence. The map register and walk share the research index.
+
+After changing the survey photos, observed points or register, run `python3 research_previews.py` with Pillow installed to regenerate the small images and index in `public/survey/details/`. Review automatic crops before committing, especially where a nearby roof blocks the view. Rebuild and run the tests.
 
 ## Fit a building to photographs
 
@@ -75,6 +83,16 @@ Run `python3 fit_stewart.py` to fit the roof dimensions to offsets from the obse
 **Point 324, S274.** Two ranks of posts turn the corner under a broad eave in G. The model puts 324 at that corner and follows the two roof edges, with stairs to a continuous lower gallery. Roof pitch, chimney heights and entrance placement are estimates. The far end in H is too obscured to use.
 
 **Between the controls.** S439 and S440 follow the bright gables around (147, 214) and (168, 208) in AY. The second may correspond to the pale wall and chimney beside the gallery in G. Setbacks on the north side of Stewart determine depth along the camera rays. Both remain estimates. The old S294 site south of the street was omitted because its suggested views do not frame that location. The fences, planks and cuts in the hillside illustrate possible access.
+
+### Who lived at 124 Stewart?
+
+The [1876 directory, p. 70](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll2/id/10117) and [1879 directory, p. 66](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll2/id/2643) place J. D. Smith at Second and Stewart. In [August 1877](https://www.loc.gov/resource/sn83045610/1877-08-22/ed-1/?sp=3), Mrs. H. R. Spangle advertised dressmaking at her residence in the “house of J. D. Smith” at that intersection. None of those records says which corner.
+
+The [1882 directory, p. 56](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll2/id/966) puts Smith on Second between Stewart and Virginia, narrowing the search to the north side of Stewart. The [1884–85 directory](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll2/id/1120) lists Frank Guttinburg at 124 Stewart. The [1888–89 directory](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll2/id/1402) lists John Mayfield there. A residence listing alone cannot establish ownership.
+
+The [1893 Sanborn sheet](https://storage.googleapis.com/seatimemap/1893/19/83972/183093.png) shows a porch around three sides and two stories over a basement. In [September 1893](https://www.loc.gov/resource/sn83045604/1893-09-02/ed-1/?sp=6), an advertisement offered two furnished housekeeping rooms opposite the Denny Hotel with a “fine view of Sound and city.”
+
+The [1887 waterfront view](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1512) and [1886 First Hill photograph](https://digitalcollections.lib.washington.edu/digital/collection/prosch_washington/id/161) show possible later views of the gallery. In the waterfront scan the projected corner lies about 20 pixels above the candidate eave. These remain tentative identifications.
 
 ### Brown Church at Second Avenue
 

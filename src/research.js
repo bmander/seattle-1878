@@ -1,0 +1,118 @@
+// The register ID identifies the whole structure. A point number can also
+// be another structure's register number (notably point 324 vs site S324).
+const files = {
+  smith: ["The Smith house? Directories, maps and clippings", "Smith-house.html"],
+  later: ["Later photographs, 1884–1892", "Later-views-324.html"],
+  front: ["Double house · compare reconstructions", "Front-and-Stewart.html"],
+  plymouth: ["Plymouth Church · seven photographs", "Plymouth-Photographs.html"],
+  olympic: ["Olympic Hall · compare elevations", "Plymouth-Comparison.html"],
+  felker: ["Felker House · Peiser photograph and plan", "felker.html"],
+  point: ["Jackson to King · peninsula and railway", "peninsula.html"],
+  mill: ["The capped gable · photo study", "survey/mill-study.html"],
+  main: ["Main Street roofs · maps and photographs", "survey/main-roofs.html"],
+  grade: ["Commercial Street · plan, grade and sources", "commercial.html"],
+  crossing: ["Commercial from Main · photograph study", "Commercial-Main.html"],
+  slope: ["University slope · compare reconstructions", "University-Slope-Comparison.html"],
+  houses: ["Denny Hill · six house studies", "survey/houses/index.html"],
+  map: ["Glover’s 1878 bird’s-eye view", "https://www.loc.gov/item/75696660/"],
+};
+
+// Add new research here without touching the surveyed coordinates.
+export const histories = {
+  S274: {
+    title: "124 Stewart · J. D. Smith’s house?",
+    text: "In 1877, Mrs. H. R. Spangle advertised dressmaking at J. D. Smith’s house at Second and Stewart. The directories give no corner. The 1893 Sanborn map shows “Furnished Rooms” here on the northwest corner.",
+    studies: ["smith", "later"],
+  },
+  S273: { studies: ["front"] },
+  S001: { title: "Second Avenue", text: "The south roof in the wharf panorama and the north roof in AR each show two dormers. The earlier west peak in AV may belong to a different phase of the church." },
+  S002: {
+    title: "First Plymouth Congregational Church",
+    text: "Dedicated in 1873, this church stood on Second near Spring. Later photographers captured it as Olympic Hall. Their closer views reveal a diamond-paned west window and pointed louvers. Those details may have changed since 1878.",
+    studies: ["plymouth","olympic"],
+  },
+  S000: { text: "The cupola view shows the east windows. A view from Washington Street helps identify two possible entrances. Two ridge ends and the bell cap locate the schoolhouse. The steps and the ground around them are estimates." },
+  S370: { text: "The university cupola served as a camera position as well as a landmark. Photograph AB looks out over the schoolhouse toward the mill. The peak and the base of a column help place the campus model in the views from across town.", studies: ["slope"] },
+  S371: { text: "The back chimney and west peak locate the Horton home in the Denny Hill panoramas. Compare U and V for the roof and Y for the view along Third. The arrangement of the grounds is less certain.", studies: ["slope"] },
+  S377: { text: "The north wall appears below the university cupola in AB. That single photograph guides both windows and the door. Three more views help locate the roof peak." },
+  S099: { text: "Two points on the high roof give a ridge about 62 m long. The stack and low roof provide separate checks. The wharf outline follows a later map from 1884, so its exact extent in 1878 remains uncertain." },
+  S141: { text: "The wooden Occidental faced southwest across Pioneer Place. Its flagstaff peak, second gable and gallery railing fix the diagonal frontage. The model assumes the two ridges met at right angles." },
+  S275: { text: "Looking up Second from Pike in AA, the three-window front stands in front of 124 Stewart. Point 238 marks the nearer southeast eave. The distant gallery house is mostly hidden.", studies: ["later"] },
+  S406: { title: "Jackson Street · 1853–1889", text: "Captain Leonard Felker built this house in 1853. Mary Ann Conklin managed it. The west peak locates the main building, while the second measured feature belongs to a separate service shed.", studies: ["felker"] },
+  S432: { studies: ["main","map"] },
+  S433: { studies: ["main","map"] },
+  S438: { text: "In 1876 the city council authorized renting Mrs. Plummer’s stable for the fire engine. Records from 1880 connect the lot to the Plummers and W. H. Bow. The identification of the white gable remains tentative." },
+};
+
+export function chapters(site) {
+  const { id, district } = site;
+  const result = [];
+  const add = (...names) => result.push(...names);
+  if (id === "S274") add("Who lived at 124 Stewart?");
+  if (["S273","S274","S439","S440"].includes(id)) add("Front and Stewart");
+  if (id === "S001") add("Brown Church at Second Avenue");
+  if (id === "S002") add("First Plymouth Congregational Church");
+  if (id === "S000") add("Third Avenue schoolhouse");
+  if (id === "S377") add("The campus cottage in AB");
+  if (id === "S141") add("Occidental Hotel");
+  if (id === "S384") add("San Francisco Hotel grade");
+  if (["S127","S138","S139","S140"].includes(id)) add("Commercial Street storefronts");
+  if (["S406","S408"].includes(id)) add("Felker House on Jackson Street · S406");
+  if (["S432","S433"].includes(id)) add("The grove from the cupola and the Plummer home","Two distinct camera angles");
+  if (id === "S438") add("The gable across Main");
+  if (id === "S437") add("The chimney north of the Plummer home","A trial fit for the chimney");
+  if (["S434","S435","S436","S437","S438"].includes(id)) add("Roofs above the schoolhouse");
+  if (district === "Commercial Street" || ["S104","S105","S384"].includes(id))
+    add("Commercial Street from Mill through Main","Reading different road surfaces");
+  if (["S095","S098","S104","S387","S388","S389","S390"].includes(id))
+    add("Pioneer Place | Mill Street south side","Mill Street toward Commercial");
+  if (district === "Mill & Commercial") add("Pioneer Place and the commercial district");
+  if (["S382","S383","S384","S385","S386","S381"].includes(id)) add("First six studies");
+  if (["P01","P02"].includes(id)) add("Two earlier gables near Mill","The capped gable and its yard");
+  if (district === "Lava Beds" || ["S429","S430","S431"].includes(id))
+    add("The Lava Beds · looking north on South Second","How the foreground fits P");
+  if (["Jackson Street","King Street"].includes(district)) add("South peninsula · Jackson and King streets");
+  if (["King Street","Lava Beds"].includes(district)) add("Beacon Hill · looking across the southern flats");
+  if (district === "Waterfront") add("The mill and Yesler’s wharf");
+  if (district === "First Hill" && !["S000","S001","S002"].includes(id)) add("Looking south from Denny Hill");
+  if (district === "Front Street") add("Front Street grade");
+  if (district === "Cherry & James" || ["S202","S203","S207"].includes(id)) add("The Cherry Street ascent");
+  if (["Denny Hill","Pike valley"].includes(district) && !["S273","S274","S439","S440"].includes(id))
+    add("House studies on the hill","Looking south from Denny Hill");
+  if (["Union & University","Campus"].includes(district)) add("Gardens and houses between campus and the bay","Union Street north of the university");
+  return result;
+}
+
+export function researchFor(site, points) {
+  const { id, district } = site;
+  const entry = histories[id] || {};
+  const docs = new Map();
+  function link(label, url) {
+    if (!docs.has(url)) docs.set(url, label);
+  }
+  const study = key => link(...files[key]);
+  if (site.evidence) link(site.evidence.endsWith(".pdf") ? "Drawing and newspaper clippings · PDF" : "Drawing, parcel records and clippings", site.evidence);
+  entry.studies?.forEach(study);
+  if (["Jackson Street","King Street"].includes(district)) study("point");
+  if (district === "Commercial Street" || ["S104","S105","S384"].includes(id)) {
+    study("grade");
+    study("crossing");
+  }
+  if (["S434","S435","S436","S437"].includes(id)) study("main");
+  if (["P01","P02"].includes(id)) study("mill");
+  if (["S244","S246","S248","S251","S252","S253","S256","S258","S275","S277"].includes(id)) study("houses");
+  if (district === "Union & University") study("slope");
+  if (site.source) {
+    const source = site.source;
+    link(source.includes("loc.gov") ? files.map[0] : source.includes("washington.edu") ? "UW Libraries · collection record" :
+      source.includes("contentdm") ? "Seattle Public Library · collection record" : "Viewfinder · source photograph", source);
+  }
+  const observed = points.filter(p => p.views.length);
+  const features = observed.map(p => p.feature + " (" + p.i + ")");
+  const cameras = new Set(observed.flatMap(p => p.views.map(v => v.photo.letter)));
+  const summary = entry.text || site.notes || (observed.length
+    ? "The photographic record identifies " + new Intl.ListFormat("en").format(features) +
+      ". The full footprint, finishes and hidden walls remain estimates."
+    : "The footprint is estimated. The reference views provide context. No measured feature is attached to this site.");
+  return { title: entry.title, summary, notes: entry.text ? site.notes : "", docs, chapters: chapters(site), cameras };
+}

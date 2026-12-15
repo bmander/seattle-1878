@@ -1,3 +1,4 @@
+import { researchFor } from "./src/research.js";
 import { buildingAt, evidence } from "./src/buildings.js";
 import { walkHit, landing } from "./src/hop.js";
 import { blocked, makeWires } from "./src/funnels.js";
@@ -316,6 +317,33 @@ for (const m of controls.values()) {
 console.log(controls.size, "landmarks near decoded mesh vertices");
 import { toScene } from "./src/coords.js";
 const photos = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos;
+// Check the entire research index, including both versions of Mill Street.
+{
+  const details = JSON.parse(fs.readFileSync("public/survey/details/index.json"));
+  const notes = JSON.parse(fs.readFileSync("dist/research.json"));
+  const all = map.inventory.concat(map.place.millPhases.early).filter(s=>s.parts);
+  for (const site of all) {
+    const {points,references} = evidence(site);
+    const record = researchFor(site,points);
+    assert(record.summary && record.chapters.length,site.id);
+    for (const ch of record.chapters) assert(notes[ch],ch);
+    for (const url of record.docs.keys()) {
+      if (!url.startsWith("https://")) assert(fs.existsSync("dist/"+url),url);
+    }
+    if (site.source) assert(record.docs.has(site.source));
+    if (site.evidence) assert(record.docs.has(site.evidence));
+    const cover=details[site.id];
+    if (cover) {
+      const feature=points.find(p=>p.id===cover.point);
+      assert(feature?.views.some(v=>v.photo.letter===cover.letter),site.id);
+      assert(fs.existsSync("dist/survey/details/"+site.id+".jpg"));
+    } else assert(!points.length && references.length,site.id);
+    for (const study of ["Smith-house.html","Later-views-324.html"]) {
+      assert.equal(record.docs.has(study),site.id==="S274"||(site.id==="S275"&&study.startsWith("Later")));
+    }
+  }
+  console.log("Verified research records for",all.length,"sites and",Object.keys(details).length,"measured details.");
+}
 // Test every point-to-camera link, including multiple marks in one photo.
 {
   const mill = map.place.millPhases;
