@@ -210,6 +210,11 @@ const sideTrips = new Map([
   ["corner", [-9, -0.35, -0.43, 0.17]],
 ]);
 function visit(key, m = 0) {
+  if (key === "church") {
+    jump(414);
+    comparison?.preferred("F");
+    return;
+  }
   if (key === "school") {
     jump(242);
     comparison?.preferred("AB");

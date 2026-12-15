@@ -36,7 +36,7 @@
  },
  {
   "id": "S001",
-  "name": "Church with the old spire",
+  "name": "Brown Church",
   "district": "First Hill",
   "stage": "control",
   "controls": [
@@ -46,8 +46,8 @@
     "feature": "Old spire"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": ["AV"],
+  "notes": "Spire 336. F and AR constrain the belfry, eaves and two dormers per side. AC checks the south roof. The doorway, lower sash and hillside cut are inferred. See R251 for the earlier west peak.",
   "parts": [
    [
     -234.08223,
@@ -4643,7 +4643,7 @@
    }
   ],
   "views": [],
-  "notes": "Compare roof line and site with the two later spires.",
+  "notes": "Possible earlier phase of S001. The west peak in AV is within a metre of the fitted ridge end, but the early exposure does not establish that the later tower was present.",
   "point": [
    -242.2230640115424,
    -203.3482530652485

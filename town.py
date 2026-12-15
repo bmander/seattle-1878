@@ -1,4 +1,4 @@
-import schoolhouse,pioneer_place,cherry,denny_hill,sys,lava
+import brown_church,schoolhouse,pioneer_place,cherry,denny_hill,sys,lava
 # Survey grid used by the original walk. X east along cross streets, Y up Front Street.
 import math, gzip,json,random,numpy as np
 from pathlib import Path
@@ -78,7 +78,7 @@ def profile(x,y):
  if y<-610 and -326<x<-257:
   u,v=pioneer_place.local(x,y)
   h=blend(h,-51.61,min((u-103)/7,(145-u)/8,(-v-36)/15,(v+149)/16))
- return h
+ return brown_church.grade(x,y,h,CP[336])
 cols=[-325,-319,-316,-307,-293,-275,-147,-71,109,155];rows=[-870,-744,-700,-111,-92,58,115,176,304,328,359,401,440,484,512,535,568,635,700,apron[1],apron[3]]+[y for y,z in frontGrade]
 # Calibrated 1884 Sanborn linework, including the change of bearing at Mill.
 from streetscape import Streets
@@ -415,9 +415,16 @@ fittings.runs["S000"]["obstacles"]=[school_start,len(obstacles)]
 choice([2,4,24,1])
 for _ in range(4):choice([6,8,9,10,11])
 choice([6,8,9])
-for i,sign in [(336,1),(315,-1)]:
- x,y,z=CP[i]
- house(x-sign*7.28,y,11,16,'E' if sign>0 else 'W',1,'church',color=1,custom=(z-22.2,z-11.006,5.17))
+fittings.begin("S001")
+church_start=len(obstacles)
+church=brown_church.build(sys.modules[__name__])
+fittings.end()
+fittings.runs["S001"]["obstacles"]=[church_start,len(obstacles)]
+# Preserve the former trim and sash draws for every subsequent lot.
+choice([2,4,24,1])
+for _ in range(2):choice([6,8,9,10,11])
+x,y,z=CP[315]
+house(x+7.28,y,11,16,'W',1,'church',color=1,custom=(z-22.2,z-11.006,5.17))
 # Peterson panorama. Interpret the visible peak as the near end of each ridge.
 # The photo constrains a point, not the hidden depth or the number of rooms.
 for i,w,d,side,floors,rise in [
@@ -901,7 +908,7 @@ cherry.build(sys.modules[__name__])
 denny_hill.build(sys.modules[__name__])
 mill_row.build(sys.modules[__name__])
 for k,data in bins.items():write(k,data)
-info=dict(north=north,slope=slope,school=school,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(north=north,slope=slope,school=school,church=church,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

@@ -64,11 +64,11 @@ for (const [id, site] of Object.entries(sites)) {
     const check = (r) => r.check && r.enabled;
     assert.equal(
       rows.length,
-      { S000: 88, S141: 54, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
+      { S000: 88, S001: 28, S141: 54, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
     );
     assert(rows.some(check) && rms(next) < rms(rows));
-    // The wharf view is a counterexample to trusting in-sample improvement.
-    assert.equal(rms(next, check) < rms(rows, check), id !== "S406");
+    // These two drafts improve the training photos but lose on the checks.
+    assert.equal(rms(next, check) < rms(rows, check), !["S406","S001"].includes(id));
     assert(params.slice(0, 3).every((n) => n === 0));
     console.log(
       id,
@@ -172,12 +172,14 @@ for (const [id, site] of Object.entries(sites)) {
       near(t.height(x, y), h);
     }
   }
-  if (id === "S000") {
+  if (id === "S000" || id === "S001") {
     const t = extend({}, copy);
-    assert(!t.valid(...copy.school.lot.slice(0, 2)));
-    for (const [a, b, y, z] of city.school.treads) {
-      const [i, j] = city.school.axis,
-        [x0, y0] = city.school.origin;
+    const entry = id === "S000" ? "school" : "church";
+    assert(!t.valid(...copy[entry].lot.slice(0, 2)));
+    if (id === "S001") assert(!t.valid(...copy.church.tower.slice(0, 2)));
+    for (const [a, b, y, z] of city[entry].treads) {
+      const [i, j] = city[entry].axis,
+        [x0, y0] = city[entry].origin;
       const [x, y1, h] = world(
         move(local([x0 + (i * (a + b)) / 2 - j * y, y0 + (j * (a + b)) / 2 + i * y, z])),
       );

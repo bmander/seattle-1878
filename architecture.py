@@ -96,6 +96,8 @@ class Fittings:
   for i in [0,3]:pts[sh[i]][2]=z+4.08
   from fit_landmarks import landmarks
   specs.update(landmarks(self))
+  import brown_church, fit_brown
+  specs['S001']=fit_brown.cage(self.runs['S001'], self.t.CP[336], brown_church.dimensions, brown_church.floor_drop)
   from fit_storefronts import storefronts
   specs.update(storefronts(self))
   data=dict(origin=district.origin,angle=district.angle,sites=specs)

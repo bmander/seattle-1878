@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : url.startsWith("coast/") ? "stable1" : "";
+    url === "grounds.bin" ? "cottageAB1" : url.startsWith("coast/") ? "brown1" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -213,7 +213,8 @@ export function extend(terrain, info, early=false) {
   const mill=place.millPhases;
   const without=(items,[first,end])=>items.slice(0,first).concat(items.slice(end));
   const obstacles=early?without(info.obstacles,mill.laterObstacles):info.obstacles;
-  const schoolLot=info.school?.lot;
+  const entries = [info.school, info.church].filter(Boolean);
+  const fittedLots = entries.flatMap((e) => [e.lot, e.tower].filter(Boolean));
   const grid=early ? info.grid.map((row,j)=>ys[j]>=-550 ? row : row.map((z,i)=>
     millHeight(...local(xs[i],ys[j]),z,41,LAVA))) : info.grid;
   const road=early && mill.vs.map(v=>mill.us.map(u=>millHeight(u,v,-51.55,46,LAVA)));
@@ -303,7 +304,7 @@ export function extend(terrain, info, early=false) {
   }
   const lots=early ? without(place.boxes,mill.laterBoxes).concat(mill.early.flatMap(s=>s.parts)) : place.boxes;
   const obbs = lots
-    .concat(schoolLot ? [schoolLot] : [])
+    .concat(fittedLots)
     .concat(pier.boxes)
     .map(([x, y, w, d, r, shear=0]) => [x, y, w / 2 + 0.29, d / 2 + 0.29, Math.cos(r), Math.sin(r), shear]);
   const within = (x, y, [l, b, r, t], p = 0) =>
@@ -341,15 +342,15 @@ export function extend(terrain, info, early=false) {
   }
   function height(x, y) {
     if (old(x, y)) return terrain.height(x, y) + plankRise(x, y);
-    const school = info.school;
-    if (school && Math.abs(x - school.origin[0]) < 8 && Math.abs(y - school.origin[1]) < 8) {
-      const [a, b] = school.axis,
-        dx = x - school.origin[0],
-        dy = y - school.origin[1];
+    for (const entry of entries) {
+      if (Math.abs(x - entry.origin[0]) >= 8 || Math.abs(y - entry.origin[1]) >= 8) continue;
+      const [a, b] = entry.axis,
+        dx = x - entry.origin[0],
+        dy = y - entry.origin[1];
       const u = dx * a + dy * b,
         v = dy * a - dx * b;
-      for (const [west, east, center, h] of school.treads)
-        if (u >= west && u <= east && Math.abs(v - center) < (school.width ?? 0.945)) return h;
+      for (const [west, east, center, h] of entry.treads)
+        if (u >= west && u <= east && Math.abs(v - center) < (entry.width ?? 0.945)) return h;
     }
     const deck = ground(x, y);
     if (x < -325) {
@@ -380,8 +381,8 @@ export function extend(terrain, info, early=false) {
     );
   }
   const boxes = new Map();
-  const oldSchool=schoolLot ? new Set(info.obstacles.slice(...info.school.replace)) : null;
-  for (const o of obstacles) if(!oldSchool?.has(o))
+  const replaced = new Set(entries.flatMap((e) => e.replace ? info.obstacles.slice(...e.replace) : []));
+  for (const o of obstacles) if(!replaced.has(o))
     for (let i = Math.floor((o[0] - 1) / 12); i <= Math.floor((o[2] + 1) / 12); i++)
       for (let j = Math.floor((o[1] - 1) / 12); j <= Math.floor((o[3] + 1) / 12); j++) {
         let k = i * 1000 + j;
@@ -394,7 +395,7 @@ export function extend(terrain, info, early=false) {
     if (!pierHere && deck === null && (x > 61 || y > 610 || y < -731 || x < -500)) return false;
     if (!pierHere && deck === null && x < -325 && !docks.some((o) => within(x, y, o))) return false;
     if (
-      (y < -500 || pierHere || schoolLot) &&
+      (y < -500 || pierHere || fittedLots.length) &&
       obbs.some(
         ([a, b, w, d, c, s, shear]) => {
           const u=(x-a)*c+(y-b)*s;

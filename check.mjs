@@ -58,6 +58,33 @@ const [campus, meta] = load("grounds.bin");
 const map = JSON.parse(z.gunzipSync(fs.readFileSync("public/coast/index.gz")));
 const world = extend(makeTerrain(campus.getObjectByName("land"), meta.trees), map);
 const [baseScene] = load("coast/base.bin");
+// Brown Church. Verify the actual triangles along all four walls, the
+// walk up from Second and the sightline over the bank from stop 4.
+{
+  const { origin: [x,y], treads } = map.church;
+  const [cx,cy,w,d] = map.inventory.find(s => s.id === "S001").parts[0];
+  const floor = treads[0][3];
+  const [sx,sy] = point(414);
+  const eye = world.height(sx,sy)+1.67;
+  for (const t of [world, extend({}, map, true)]) {
+    for (let i=0; i<=64; i++) {
+      const u=i/64-.5;
+      for (const j of [-.5,.5]) {
+        assert(t.height(cx+u*w,cy+j*d)<floor-.35);
+        assert(t.height(cx+j*w,cy+u*d)<floor-.35);
+      }
+    }
+    for (const [a,b,v,z] of treads) {
+      assert.equal(t.height(x+(a+b)/2,y+v),z);
+    }
+    assert(t.clear(-217,y,x+1.95,y) && t.clear(x+1.95,y,-217,y));
+    assert(!t.valid(x+1.1,y) && !t.valid(cx,cy));
+    for (let i=1; i<100; i++) {
+      const f=i/100;
+      assert(t.height(sx+(x+2.54-sx)*f, sy+(y-sy)*f) < eye+(floor-eye)*f);
+    }
+  }
+}
 // Check every emissive lamp pane in the town tiles. House windows have
 // separate materials. The original Blender porch sconces stay on the house.
 const lamps = [

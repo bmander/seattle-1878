@@ -90,17 +90,21 @@ export function applySite(info, id, p) {
   const site = info.inventory.find((x) => x.id === id);
   site.parts = site.parts.map((part, i) => (s.fixedParts?.includes(i) ? part : box(part)));
   const turn = (p[3] * Math.PI) / 180;
-  if (id === "S000") {
-    // Replace the original grid of school collision cells with the fitted
-    // oriented footprint. Keep array indices intact for the Mill phases.
-    const school = info.school;
-    school.replace = s.obstacles;
-    school.lot = site.parts[0];
-    school.origin = mapping([...school.origin, s.center[2]]).slice(0, 2);
+  if (id === "S000" || id === "S001") {
+    // Replace the original collision cells with oriented footprints.
+    // Keep array indices intact for the Mill phases.
+    const entry = id === "S000" ? info.school : info.church;
+    entry.replace = s.obstacles;
+    entry.lot = site.parts[0];
+    if (id === "S001") {
+      const [a, b, c, d] = info.obstacles[s.obstacles[0] + 1];
+      entry.tower = box([(a + c) / 2, (b + d) / 2, c - a, d - b, 0]);
+    }
+    entry.origin = mapping([...entry.origin, s.center[2]]).slice(0, 2);
     const axis = angle + s.spin + turn;
-    school.axis = [Math.cos(axis), Math.sin(axis)];
-    school.width = 0.945 * dv;
-    school.treads = school.treads.map(([lo, hi, y, z]) => [lo * du, hi * du, y * dv, z + p[2]]);
+    entry.axis = [Math.cos(axis), Math.sin(axis)];
+    entry.width = (entry.width ?? 0.945) * dv;
+    entry.treads = entry.treads.map(([lo, hi, y, z]) => [lo * du, hi * du, y * dv, z + p[2]]);
   }
   if (id === "S406") {
     // Gallery and entry treads have their own walkable surfaces. Map a

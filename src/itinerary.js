@@ -15,7 +15,7 @@ export const stops = [
   [0, "Territorial University", -0.13, 0.215],
   [101, "Dexter Horton Home", -0.37, 0.32],
   [242, "Public School", -0.695, 0.246],
-  [414, "Brown Church", 2.31, 0.24],
+  [414, "Brown Church", 2.31, 0.176],
   [635, "Front Street", -1.57, 0.03],
   [755, "Front Street shops", -1.39, 0.055],
   [903, "Pioneer Place", 2.35, 0.1],
