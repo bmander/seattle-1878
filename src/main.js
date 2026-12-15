@@ -213,6 +213,15 @@ const sideTrips = new Map([
   ["corner", [-9, -0.35, -0.43, 0.17]],
 ]);
 function visit(key, m = 0) {
+  if (key === "plymouth") {
+    jump(414);
+    crumbs = [point(s), [-217, -115]];
+    position(-211.2, -110);
+    rotate(.625, .49);
+    comparison?.preferred("V");
+    updateUI();
+    return;
+  }
   if (key === "church") {
     jump(414);
     comparison?.preferred("F");
@@ -438,6 +447,7 @@ function updateUI() {
           : y > 206
             ? "Third Avenue"
             : "Union Street";
+  if (x > -218 && x < -171 && y > -116 && y < -84) title = "Plymouth Church";
   if (terrain.onPier(x, y))
     title = x < -564 ? "Wharf end" : x < -479 ? "Yesler’s Wharf" : "Yesler’s Mill";
   document.querySelector("h1").textContent = title;

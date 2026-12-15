@@ -188,34 +188,6 @@ def build(t, house, cap):
     home("twin", 8.48, 11.46, 3.96, N, 2, 2, 1.36)
     home("small", 4.88, 7.95, 3.08, N, 1, 1)
     count = len(t.footprints) - first
-    # Break up the long blank walls of Plymouth with a row of
-    # pointed sash windows and an open belfry on each side of the tower.
-    x, y, p = t.CP[315]
-    z = p - 22.2
-    for side in (-1, 1):
-        for j in range(5):
-            u = x + (1.48 + 2.96 * j)
-            v = y + side * 5.56
-
-            def lancet(m, r, b, h, offset):
-                f = v + side * offset
-                F(
-                    m,
-                    (u - r, f, b),
-                    (u + r, f, b),
-                    (u + r, f, b + h),
-                    (u - r, f, b + h),
-                    uv=True,
-                )
-                F(m, (u - r, f, b + h), (u + r, f, b + h), (u, f, b + h + r * 1.39))
-
-            lancet(5, 0.87, z + 1.17, 2.93, 0)
-            lancet(7, 0.69, z + 1.32, 2.69, 0.025)
-            B(4, u, v + side * 0.067, z + 1.25, 0.086, 0.096, 3.74)
-            B(4, u, v + side * 0.075, z + 1.06, 2, 0.165, 0.16)
-        for j in (-1, 0, 1):
-            B(5, x + 0.59 * j, y + side * 1.43, p - 11.93, 0.39, 0.074, 1.31)
-        B(1, x + 7.28, y + side * 5.83, p - 16.58, 16.63, 0.18, 0.24)
     # Boardwalks descend on both sides, with breaks at crossings.
     for side in (-1, 1):
         t.street.walk("Second", side, -28, 43)

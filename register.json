@@ -61,7 +61,7 @@
  },
  {
   "id": "S002",
-  "name": "Plymouth church",
+  "name": "Plymouth Church",
   "district": "First Hill",
   "stage": "control",
   "controls": [
@@ -71,14 +71,37 @@
     "feature": "plymouth spire"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "Z"
+  ],
+  "notes": "Spire 315 marks the southwest tower. The 1884 Sanborn plan on block 53 guides the outline. V and F constrain the roof and north windows. The stair, door, northeast-facing bank cut and smaller roof details are interpretations.",
   "parts": [
    [
-    -184.25724,
-    -97.30682,
-    16,
+    -184.73724,
+    -92.50682,
+    15,
     11,
+    0
+   ],
+   [
+    -191.53724,
+    -97.30682,
+    3.2,
+    3.2,
+    0
+   ],
+   [
+    -191.83724,
+    -89.05682,
+    2.6,
+    2.6,
+    0
+   ],
+   [
+    -176.38724,
+    -92.50682,
+    1.7,
+    6.3,
     0
    ]
   ],

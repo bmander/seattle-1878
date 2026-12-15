@@ -14,6 +14,8 @@ import { gunzipSync } from "fflate";
 import { decode } from "./scene.js";
 import patches from "../public/survey/storefronts.json" with { type: "json" };
 
+const siteEntry = { S000: "school", S001: "church", S002: "plymouth" };
+
 // A detail tile can contain several fitted shops. Never renumber its
 // vertices or touch neighboring faces, including after a stream reload.
 function hideRun(mesh, [start, end]) {
@@ -90,21 +92,24 @@ export function applySite(info, id, p) {
   const site = info.inventory.find((x) => x.id === id);
   site.parts = site.parts.map((part, i) => (s.fixedParts?.includes(i) ? part : box(part)));
   const turn = (p[3] * Math.PI) / 180;
-  if (id === "S000" || id === "S001") {
+  if (siteEntry[id]) {
     // Replace the original collision cells with oriented footprints.
     // Keep array indices intact for the Mill phases.
-    const entry = id === "S000" ? info.school : info.church;
+    const entry = info[siteEntry[id]];
     entry.replace = s.obstacles;
-    entry.lot = site.parts[0];
+    entry.lots = [...site.parts];
     if (id === "S001") {
       const [a, b, c, d] = info.obstacles[s.obstacles[0] + 1];
-      entry.tower = box([(a + c) / 2, (b + d) / 2, c - a, d - b, 0]);
+      entry.lots.push(box([(a + c) / 2, (b + d) / 2, c - a, d - b, 0]));
     }
     entry.origin = mapping([...entry.origin, s.center[2]]).slice(0, 2);
-    const axis = angle + s.spin + turn;
+    // Plymouth's stair climbs north, perpendicular to the nave.
+    const cross = id === "S002";
+    const axis = angle + s.spin + turn + (cross ? Math.PI / 2 : 0);
+    const [along, across] = cross ? [dv, du] : [du, dv];
     entry.axis = [Math.cos(axis), Math.sin(axis)];
-    entry.width = (entry.width ?? 0.945) * dv;
-    entry.treads = entry.treads.map(([lo, hi, y, z]) => [lo * du, hi * du, y * dv, z + p[2]]);
+    entry.width = (entry.width ?? 0.945) * across;
+    entry.treads = entry.treads.map(([lo, hi, y, z]) => [lo * along, hi * along, y * across, z + p[2]]);
   }
   if (id === "S406") {
     // Gallery and entry treads have their own walkable surfaces. Map a

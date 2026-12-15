@@ -1,4 +1,4 @@
-import brown_church,schoolhouse,pioneer_place,cherry,denny_hill,sys,lava
+import plymouth_church,brown_church,schoolhouse,pioneer_place,cherry,denny_hill,sys,lava
 # Survey grid used by the original walk. X east along cross streets, Y up Front Street.
 import math, gzip,json,random,numpy as np
 from pathlib import Path
@@ -78,6 +78,7 @@ def profile(x,y):
  if y<-610 and -326<x<-257:
   u,v=pioneer_place.local(x,y)
   h=blend(h,-51.61,min((u-103)/7,(145-u)/8,(-v-36)/15,(v+149)/16))
+ h=plymouth_church.grade(x,y,h,CP[315])
  return brown_church.grade(x,y,h,CP[336])
 cols=[-325,-319,-316,-307,-293,-275,-147,-71,109,155];rows=[-870,-744,-700,-111,-92,58,115,176,304,328,359,401,440,484,512,535,568,635,700,apron[1],apron[3]]+[y for y,z in frontGrade]
 # Calibrated 1884 Sanborn linework, including the change of bearing at Mill.
@@ -257,20 +258,20 @@ for i in range(42):
    dock_pile(x,j,.21,-51.95)
 # Local facade coordinates: u across the face, v into the building.
 def house(x,y,w,d,orient='S',stories=1,kind='',title='',color=None,peak=None,custom=None,parapet=None):
- shop=kind=='shop';mill=kind=='mill';church=kind=='church';school=kind=='school';barn=kind in ['mill','barn']
+ shop=kind=='shop';mill=kind=='mill';school=kind=='school';barn=kind in ['mill','barn']
  inferred=not kind and not custom and peak is None and parapet is None
  color=color or choice([1,1,24,20,2,18,22] if not barn else [22,23,18])
  trim=choice([2,4,24,1]) if not barn else 16
  dx,dy={'S':(1,0),'N':(-1,0),'E':(0,1),'W':(0,-1)}[orient]
  W,D=(w,d) if dx else (d,w)
- h=stories*3.25+.32 if not church else 6.2
+ h=stories*3.25+.32
  # Modest raised floors and slimmer bays on the unsurveyed house lots.
  if inferred:
   h=3.48*stories+.41
   w=min(w,7.36+.47*stories)
   W,D=(w,d) if dx else (d,w)
  if mill:h=5.7
- rise=w*(.18 if shop or mill else .47 if church else .33)
+ rise=w*(.18 if shop or mill else .33)
  ground=land(x+dy*d*.5,y-dx*d*.5)
  z=ground+(.654 if inferred else .43)
  if peak and abs(peak-(z+h+rise))<2.5:h=peak-z-rise
@@ -297,25 +298,17 @@ def house(x,y,w,d,orient='S',stories=1,kind='',title='',color=None,peak=None,cus
  for s in [-1,1]:
   F(color,(-a,0 if s<0 else d,top),(a,0 if s<0 else d,top),(0,0 if s<0 else d,top+rise))
   F(15,(0,-.35,top+rise+.1),(0,d+.35,top+rise+.1),(s*(a+.38),d+.35,top-.06),(s*(a+.38),-.35,top-.06))
- if not barn and not church and not custom:
+ if not barn and not custom:
   B(17,w*.175,d*.7,top+.15, .62,.83,rise+.57)
  if shop:B(color,0,-.45,top-.4,w+.14,.26,rise+.76)
- if church or school:
-  z0=top+rise*.74 if church else CP[338][2]-3.98 if -180<y<-160 else top+rise*.98;b=2.85 if church else 1.45
-  B(1,0,.72,z0-2,b,b,4.1 if church else 3.4)
-  z1=z0+(2.1 if church else 1.4)
-  L(15,(0,.72,z1),(0,.72,z1+(9.4 if church else 2.22)),b*.86,.04)
+ if school:
+  z0=CP[338][2]-3.98 if -180<y<-160 else top+rise*.98;b=1.45
+  B(1,0,.72,z0-2,b,b,3.4)
+  z1=z0+(1.4)
+  L(15,(0,.72,z1),(0,.72,z1+(2.22)),b*.86,.04)
   B(3,0,.72,z1-.14,b+.45,b+.45,.23)
-  if church:
-   B(3,0,-.16,top-.26,w+.5,.36,.22)
-   for k in range(18):
-    t=k*pi/9
-    L(3,(1.02*cos(t),-.25,top-1.85+1.02*sin(t)),(1.02*cos(t+pi/9),-.25,top-1.85+1.02*sin(t+pi/9)),.094)
-    F(9,(0,-.21,top-1.85),(cos(t),-.21,top-1.85+sin(t)),(cos(t+pi/9),-.21,top-1.85+sin(t+pi/9)),uv=True)
-    if k%2==0:L(28,(0,-.24,top-1.85),(cos(t),-.24,top-1.85+sin(t)),.035)
-   L(14,(-.54,.72,z1+9.86),(.54,.72,z1+9.86),.052)
   for j in range(3):B(5,(j-1)*b*.23,.71-b/2,z1-b*.46,b*.135,.07,b*.33)
-  L(14,(0,.72,z1),(0,.72,z1+(10.35 if church else 2.58)),.048)
+  L(14,(0,.72,z1),(0,.72,z1+(2.58)),.048)
  if barn:
   B(5,0,-.03,z,4.2,.08,3.78)
   for u in [-2.2,2.2]:B(23,u,-.13,z,.21,.21,4.08)
@@ -362,9 +355,9 @@ def house(x,y,w,d,orient='S',stories=1,kind='',title='',color=None,peak=None,cus
   for j in [-1,1]:
    if not barn or w>9:window(j*w*.31,0,H+(.46 if shop else .8),(w*.296 if shop else .878 if inferred else w*.128),2.12 if shop else 1.963 if inferred else 1.64,0,choice([6,8,9,10,11]) if not barn else 6)
    for k in range(0 if mill or custom else max(2,int(d/3.45))):
-    window(j*a,d*(k+.5)/max(2,int(d/3.45)),H+(2.58 if mill else .83),1.5 if barn else .839 if inferred else 1.04,2.18 if church else 1.89 if inferred else 1.54,j,choice([8,9,6,6,6,11]))
+    window(j*a,d*(k+.5)/max(2,int(d/3.45)),H+(2.58 if mill else .83),1.5 if barn else .839 if inferred else 1.04,1.89 if inferred else 1.54,j,choice([8,9,6,6,6,11]))
   if floor:window(0,0,H+.76,1.14,1.68,0,choice([6,8,9]))
- if not shop and not barn and not church and not school and not custom and rise>2:window(0,0,top+.25,.82,1.04,0,choice([6,8]))
+ if not shop and not barn and not school and not custom and rise>2:window(0,0,top+.25,.82,1.04,0,choice([6,8]))
  chunk(x,y,0 if -233<y<60 and -308<x<0 else 1)
  if not barn:
   B(5,0,-.08,z,1.62,.19,2.68)
@@ -423,8 +416,13 @@ fittings.runs["S001"]["obstacles"]=[church_start,len(obstacles)]
 # Preserve the former trim and sash draws for every subsequent lot.
 choice([2,4,24,1])
 for _ in range(2):choice([6,8,9,10,11])
-x,y,z=CP[315]
-house(x+7.28,y,11,16,'W',1,'church',color=1,custom=(z-22.2,z-11.006,5.17))
+fittings.begin("S002")
+plymouth_start=len(obstacles)
+plymouth=plymouth_church.build(sys.modules[__name__])
+fittings.end()
+fittings.runs["S002"]["obstacles"]=[plymouth_start,len(obstacles)]
+choice([2,4,24,1])
+for _ in range(2):choice([6,8,9,10,11])
 # Peterson panorama. Interpret the visible peak as the near end of each ridge.
 # The photo constrains a point, not the hidden depth or the number of rooms.
 for i,w,d,side,floors,rise in [
@@ -908,7 +906,7 @@ cherry.build(sys.modules[__name__])
 denny_hill.build(sys.modules[__name__])
 mill_row.build(sys.modules[__name__])
 for k,data in bins.items():write(k,data)
-info=dict(north=north,slope=slope,school=school,church=church,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

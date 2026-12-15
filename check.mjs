@@ -86,6 +86,33 @@ const [baseScene] = load("coast/base.bin");
     }
   }
 }
+// Plymouth's spire stands on the southwest corner. Walk from Second,
+// ascend the south flight and check the uphill bank in both periods.
+{
+  const { origin: [x, y], treads } = map.plymouth;
+  const { parts } = map.inventory.find(s => s.id === "S002");
+  const tip = measurements.find(m => m.i === 315).xyz;
+  assert(Math.hypot(x-tip[0],y-tip[1]) < .001);
+  assert(Math.hypot(x-parts[1][0],y-parts[1][1]) < .001);
+  assert(x < parts[0][0] && y < parts[0][1]);
+  for (const t of [world, extend({}, map, true)]) {
+    for (const [cx, cy, w, d] of parts) {
+      assert(!t.valid(cx,cy));
+      for (let i=0; i<=64; i++) {
+        const u=i/64-.5;
+        for (const j of [-.5,.5]) {
+          assert(t.height(cx+u*w,cy+j*d) < treads[0][3]-.35);
+          if (cx+j*w < x-1.3 || cx+j*w > x+1.3)
+            assert(t.height(cx+j*w,cy+u*d) < treads[0][3]-.35);
+        }
+      }
+    }
+    for (const [a,b,v,z] of treads) assert.equal(t.height(x-v,y+(a+b)/2),z);
+    assert(t.clear(-211.2,-110,-217,-115));
+    assert(t.clear(-211.2,-110,x,y-7) && t.clear(x,y-7,x,y-2));
+    assert(t.clear(x,y-2,x,y-7) && t.clear(-217,-115,...point(414)));
+  }
+}
 // Check every emissive lamp pane in the town tiles. House windows have
 // separate materials. The original Blender porch sconces stay on the house.
 const lamps = [
@@ -223,6 +250,10 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   camera.rotation.set(0.176, 2.31 - Math.PI / 2, 0, "YXZ");
   camera.updateMatrixWorld();
   assert.equal(buildingAt(pick(baseScene, 390, 400), map, true)?.id, "S001");
+  camera.position.set(-211.2, world.height(-211.2,-110)+1.67, 110);
+  camera.rotation.set(.49, .625 - Math.PI / 2, 0, "YXZ");
+  camera.updateMatrixWorld();
+  assert.equal(buildingAt(pick(baseScene, 405, 300), map, true)?.id, "S002");
   camera.position.set(x, world.height(x,y)+1.67,-y);
   camera.rotation.set(0.215, -0.13 - Math.PI/2, 0, "YXZ");
   camera.updateMatrixWorld();
@@ -284,6 +315,8 @@ const photos = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos
   assert.deepEqual(school.map(p=>p.views.length), [12,13,7]);
   assert(school.every(p=>p.views.some(v=>v.photo.letter==="AB")));
   assert.deepEqual(get("S001").points[0].views.map(v=>v.photo.letter), ["F","G","W","Z","AB","AC","AR"]);
+  assert.deepEqual(get("S002").points[0].views.map(v=>v.photo.letter), ["F","G","V","AC"]);
+  assert.deepEqual(get("S002").references.map(v=>v.photo.letter), ["Z"]);
   assert.deepEqual(get("S001").references.map(v=>v.photo.letter), ["AV"]);
   assert.deepEqual(get("S370").points.map(p=>p.views.length), [16,4]);
   assert.equal(get("S437").points.length,0);

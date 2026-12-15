@@ -17,7 +17,7 @@ The Three.js viewer lives in `src/`. Edit the Python building generators and `re
 
 ## Inspect a building on the walk
 
-[University](http://127.0.0.1:3000/?stop=1&site=S370) · [Schoolhouse](http://127.0.0.1:3000/?stop=3&site=S000) · [Brown Church](http://127.0.0.1:3000/?stop=4&site=S001)
+[University](http://127.0.0.1:3000/?stop=1&site=S370) · [Schoolhouse](http://127.0.0.1:3000/?stop=3&site=S000) · [Brown Church](http://127.0.0.1:3000/?stop=4&site=S001) · [Plymouth Church](http://127.0.0.1:3000/?place=plymouth&site=S002)
 
 Click or tap a building to pause and show its surveyed positions. Select a ring in the scene or a named point in the panel. The gold marker follows that point as you pan and zoom. Choose a camera to open the aligned photograph centered on the feature, then use **Walk** or Escape to return to the same selection. Press Escape again, click elsewhere or start walking to close it. The map register also groups photographs by point.
 
@@ -51,15 +51,16 @@ The following drafts open with measured picks, fixed floor elevations and fixed 
 | [Occidental Hotel](http://127.0.0.1:3000/fit.html?site=S141&photo=P) | J, P · 27 picks | AV, K, L · 27 picks | 32.47 → 22.20 | 10.05 → 6.83 |
 | [Third Avenue schoolhouse](http://127.0.0.1:3000/fit.html?site=S000&photo=AB) | AB, AD, F, N, V · 67 picks | O, Y, X, M, AI, AJ, AL · 21 picks | 5.41 → 4.87 | 2.25 → 2.13 |
 | [Brown Church](http://127.0.0.1:3000/fit.html?site=S001&photo=F) | F, AR · 17 picks | AC, AB, W, G, Z, AV · 11 picks | 4.43 → 3.27 | 6.69 → 7.57 |
+| [Plymouth Church](http://127.0.0.1:3000/fit.html?site=S002&photo=V) | V, F · 13 picks | AC, G, Z · 7 picks | 6.72 → 6.39 | 3.57 → 4.10 |
 | [Felker House](http://127.0.0.1:3000/fit.html?site=S406&photo=AP) | AP · 21 picks | AQ · 8 picks | 22.86 → 18.68 | 5.53 → 5.78 |
 
-The 199 observations include prior hand measurements, Viewfinder marks and new picks. Each check photo is excluded from this adjustment. Some contributed to the original geometry or camera solution, and the exposures span different years. Treat these as comparisons of two models on the same evidence. RMS pools all enabled two-dimensional errors in the specified group in native scan pixels. Compare each row against itself. These four drafts use **Fit at a common 900 px width** to multiply each coordinate residual by 900 divided by the scan width before the robust loss. Displayed errors always use original pixels.
+The 219 observations include prior hand measurements, Viewfinder marks and new picks. Each check photo is excluded from this adjustment. Some contributed to the original geometry or camera solution, and the exposures span different years. Treat these as comparisons of two models on the same evidence. RMS pools all enabled two-dimensional errors in the specified group in native scan pixels. Compare each row against itself. These five drafts use **Fit at a common 900 px width** to multiply each coordinate residual by 900 divided by the scan width before the robust loss. Displayed errors always use original pixels.
 
 - **Occidental Hotel.** Inspect [AV](http://127.0.0.1:3000/fit.html?site=S141&photo=AV) from across the livery. The paired gables, attic lights and window rows provide 16 new checks. Error there falls from 7.93 to 5.87 px. The candidate rotates a further −1.20° from the existing diagonal. Relative to the scaled model, **Upper sash** raises eight windows by 0.16 m and **Attic sash** lowers the two under the flag by 0.44 m. The latter is close to its −0.45 m limit. Eave identifications in J remain imprecise. L helped determine the original bearing.
 - **Third Avenue schoolhouse.** The roof anchors come from Viewfinder. The sash positions, eaves and sills use the original crop measurements in `fit_school.py` converted to the current scans without image shifts. Four upper windows in [the 1880 snow view](http://127.0.0.1:3000/fit.html?site=S000&photo=O) supplement the two peak checks there. The model turns +1.36°. Several residuals in AD point in the same direction, and Y gets slightly worse. The overall improvement is small.
 - **Felker House.** The local Peiser camera was previously calibrated using this building. The trial varies only eave height and roof rise. It improves AP but worsens the west gable and gallery comparison in [AQ](http://127.0.0.1:3000/fit.html?site=S406&photo=AQ). Keep the existing dimensions pending better evidence. The two chimney projections are close in AQ, so no cap was assigned. The separate service shed and its chimney remain fixed.
 
-The build writes importable drafts to `dist/survey/S141-fit.json`, `S000-fit.json`, `S001-fit.json` and `S406-fit.json`. The optional `checks` list and `normalize` flag travel with the draft. Existing drafts without these fields retain the original native-pixel objective. For the church, schoolhouse and hotel, width and depth use each building’s own axes. East and north shifts still follow the district grid.
+The build writes importable drafts to `dist/survey/S141-fit.json`, `S000-fit.json`, `S001-fit.json`, `S002-fit.json` and `S406-fit.json`. The optional `checks` list and `normalize` flag travel with the draft. Existing drafts without these fields retain the original native-pixel objective. For the churches, schoolhouse and hotel, width and depth use each building’s own axes. East and north shifts still follow the district grid.
 
 ### Brown Church at Second Avenue
 
@@ -70,6 +71,16 @@ The walk keeps the tip at Viewfinder point 336 and the original 16 × 11 m footp
 Run `python fit_brown.py` to repeat the local roof fit. It compares offsets from the observed tip separately in F and AR, allowing each scan its own registration error. The rounded distances below the tip are 7.21 m to the belfry cornice, 11.11 m to the ridge and 15.05 m to the eave. The six check photos contribute no dimensions to this calculation. The editor uses the original absolute observations throughout. Its additional adjustment narrows and turns the footprint, increasing the error on the check views, so that adjustment remains a draft.
 
 The previous threshold lay about 4.4 m below the hillside. `brown_church.py` raises it 2.3 m and shapes the ground on the west side of Second to leave 0.54 m below the landing. The grade, foundation, entrance, trim, color and lower window pattern are estimates. The grid and three treads serve both the renderer and walking collisions. The tests check wall clearance and the sightline from stop 4 in both Mill phases.
+
+### First Plymouth Congregational Church
+
+[Approach from Second](http://127.0.0.1:3000/?place=plymouth) · [Compare V with the wharf](http://127.0.0.1:3000/fit.html?site=S002&photo=V) · [Congregation history](https://plymouthchurchseattle.org/history)
+
+The first church was dedicated in 1873. On the [1884 Sanborn plan, block 53](https://storage.googleapis.com/seatimemap/1884/20/167959/366207.png), the square marked TOWER projects from the southwest corner of a roughly 15 × 11 m hall on the east side of Second near Spring. The model holds the finial at Viewfinder 315. It uses the later map to estimate the shape in 1878, including a smaller northwest projection and shallow east extension. Neither projection has a well-resolved roof in the photographs.
+
+Run `python fit_plymouth.py` to repeat the height fit relative to the observed tip in V and F. The ridge sits 8.43 m below the finial, the eaves 15.39 m below it. Three dark openings in V guide the north window spacing. G shows the taper of the spire above the Elephant Store. AC and Z give more distant checks. The four shared tip observations come from F, V, AC and G. The tip in Z is a tentative local identification. The editor compares absolute scan pixels and its optional adjustment worsens the combined check error, so the walk retains the map proportions.
+
+The diagonal beside the tower in F suggests a stair. Its south-facing entrance, landing height, hillside cut, window tracery, bell openings and colors are inferred. `plymouth_church.py` generates the walls and all twelve walking surfaces from the same dimensions. Both Mill phases use the same church.
 
 ### Commercial Street storefronts
 
