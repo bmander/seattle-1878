@@ -1,3 +1,4 @@
+import stewart as stewart_hill
 import plymouth_church,brown_church,schoolhouse,pioneer_place,cherry,denny_hill,sys,lava
 # Survey grid used by the original walk. X east along cross streets, Y up Front Street.
 import math, gzip,json,random,numpy as np
@@ -78,6 +79,7 @@ def profile(x,y):
  if y<-610 and -326<x<-257:
   u,v=pioneer_place.local(x,y)
   h=blend(h,-51.61,min((u-103)/7,(145-u)/8,(-v-36)/15,(v+149)/16))
+ h=stewart_hill.grade(x,y,h,CP)
  h=plymouth_church.grade(x,y,h,CP[315])
  return brown_church.grade(x,y,h,CP[336])
 cols=[-325,-319,-316,-307,-293,-275,-147,-71,109,155];rows=[-870,-744,-700,-111,-92,58,115,176,304,328,359,401,440,484,512,535,568,635,700,apron[1],apron[3]]+[y for y,z in frontGrade]
@@ -905,8 +907,9 @@ place=pioneer_place.build_place(sys.modules[__name__])
 cherry.build(sys.modules[__name__])
 denny_hill.build(sys.modules[__name__])
 mill_row.build(sys.modules[__name__])
+fittings.save()
 for k,data in bins.items():write(k,data)
-info=dict(north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

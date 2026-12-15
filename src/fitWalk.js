@@ -92,6 +92,14 @@ export function applySite(info, id, p) {
   const site = info.inventory.find((x) => x.id === id);
   site.parts = site.parts.map((part, i) => (s.fixedParts?.includes(i) ? part : box(part)));
   const turn = (p[3] * Math.PI) / 180;
+  if (info.stewart?.[id]) {
+    const entry = info.stewart[id];
+    entry.origin = mapping([...entry.origin, s.center[2]]).slice(0,2);
+    const bearing = angle + s.spin + turn;
+    entry.axis = [Math.cos(bearing), Math.sin(bearing)];
+    entry.width *= dv;
+    entry.treads = entry.treads.map(([lo,hi,y,z,...width]) => [lo*du,hi*du,y*dv,z+p[2],...width.map(w => w*dv)]);
+  }
   if (siteEntry[id]) {
     // Replace the original collision cells with oriented footprints.
     // Keep array indices intact for the Mill phases.

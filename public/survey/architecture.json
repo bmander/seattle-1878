@@ -3304,6 +3304,512 @@
     2
    ]
   },
+  "S273": {
+   "tiles": {
+    "base": [
+     646205,
+     649303
+    ],
+    "-5_8_1": [
+     0,
+     5940
+    ],
+    "-5_8_2": [
+     0,
+     1632
+    ]
+   },
+   "boxes": [
+    366,
+    367,
+    368,
+    369,
+    370,
+    371
+   ],
+   "name": "Front Street double house",
+   "walk": "doublehouse",
+   "center": [
+    -537.144747911808,
+    993.4528273497268,
+    -0.65
+   ],
+   "spin": 0.8604473212332044,
+   "size": [
+    8.1,
+    17.5,
+    3.4252516543492675,
+    3.15
+   ],
+   "feature": "South peak",
+   "points": {
+    "South peak": [
+     -535.274847146945,
+     986.5023977853355,
+     5.9252516543492675
+    ],
+    "South ridge end": [
+     -529.9928500759189,
+     992.6432859085364,
+     5.9252516543492675
+    ],
+    "South eave": [
+     -532.9777001082662,
+     984.5265396217294,
+     2.7752516543492676
+    ],
+    "South eave back": [
+     -527.69570303724,
+     990.6674277449304,
+     2.7752516543492676
+    ],
+    "South eave base": [
+     -533.1520710055917,
+     984.6765222546104,
+     -0.65
+    ],
+    "South inner eave": [
+     -537.5719941856239,
+     988.4782559489415,
+     2.7752516543492676
+    ],
+    "South inner eave back": [
+     -532.2899971145978,
+     994.6191440721425,
+     2.7752516543492676
+    ],
+    "South inner eave base": [
+     -537.3976232882984,
+     988.3282733160605,
+     -0.65
+    ],
+    "North peak": [
+     -544.2966457476971,
+     994.2623687909171,
+     5.9252516543492675
+    ],
+    "North ridge end": [
+     -539.014648676671,
+     1000.4032569141181,
+     5.9252516543492675
+    ],
+    "North eave": [
+     -546.593792786376,
+     996.2382269545233,
+     2.7752516543492676
+    ],
+    "North eave back": [
+     -541.3117957153498,
+     1002.3791150777242,
+     2.7752516543492676
+    ],
+    "North eave base": [
+     -546.4194218890506,
+     996.0882443216423,
+     -0.65
+    ],
+    "North inner eave": [
+     -541.9994987090182,
+     992.286510627311,
+     2.7752516543492676
+    ],
+    "North inner eave back": [
+     -536.7175016379921,
+     998.427398750512,
+     2.7752516543492676
+    ],
+    "North inner eave base": [
+     -542.1738696063437,
+     992.436493260192,
+     -0.65
+    ]
+   },
+   "edges": [
+    [
+     "South peak",
+     "South ridge end"
+    ],
+    [
+     "South peak",
+     "South eave"
+    ],
+    [
+     "South eave",
+     "South eave back"
+    ],
+    [
+     "South eave back",
+     "South ridge end"
+    ],
+    [
+     "South eave",
+     "South eave base"
+    ],
+    [
+     "South peak",
+     "South inner eave"
+    ],
+    [
+     "South inner eave",
+     "South inner eave back"
+    ],
+    [
+     "South inner eave back",
+     "South ridge end"
+    ],
+    [
+     "South inner eave",
+     "South inner eave base"
+    ],
+    [
+     "North peak",
+     "North ridge end"
+    ],
+    [
+     "North peak",
+     "North eave"
+    ],
+    [
+     "North eave",
+     "North eave back"
+    ],
+    [
+     "North eave back",
+     "North ridge end"
+    ],
+    [
+     "North eave",
+     "North eave base"
+    ],
+    [
+     "North peak",
+     "North inner eave"
+    ],
+    [
+     "North inner eave",
+     "North inner eave back"
+    ],
+    [
+     "North inner eave back",
+     "North ridge end"
+    ],
+    [
+     "North inner eave",
+     "North inner eave base"
+    ],
+    [
+     "South inner eave",
+     "North inner eave"
+    ]
+   ],
+   "picks": {
+    "G": {
+     "North peak": [
+      124,
+      339.6
+     ],
+     "South ridge end": [
+      170,
+      337.5
+     ],
+     "South eave": [
+      143.7,
+      350
+     ],
+     "North inner eave": [
+      128,
+      351.5
+     ],
+     "South peak": [
+      139.677,
+      337.931
+     ]
+    },
+    "AC": {
+     "North peak": [
+      871,
+      385
+     ],
+     "South eave": [
+      885,
+      389.5
+     ],
+     "South peak": [
+      882.178,
+      383.23
+     ]
+    },
+    "AY": {
+     "North peak": [
+      120,
+      217.1
+     ],
+     "South eave": [
+      130,
+      221.2
+     ],
+     "South peak": [
+      127.964,
+      216.889
+     ]
+    },
+    "H": {
+     "North peak": [
+      1395,
+      689.5
+     ],
+     "South peak": [
+      1410.565,
+      686.453
+     ]
+    }
+   },
+   "preferred": [
+    "G",
+    "AC",
+    "AY",
+    "H"
+   ],
+   "checks": [
+    "H",
+    "AY"
+   ],
+   "locks": [
+    0,
+    1,
+    2
+   ]
+  },
+  "S274": {
+   "tiles": {
+    "base": [
+     649303,
+     653117
+    ],
+    "-4_8_1": [
+     0,
+     17096
+    ],
+    "-4_8_2": [
+     0,
+     2880
+    ]
+   },
+   "boxes": [
+    372,
+    373,
+    374,
+    375,
+    376,
+    377
+   ],
+   "name": "Second and Stewart galleries",
+   "walk": "stewart",
+   "center": [
+    -496.78072530822607,
+    1027.5056071862869,
+    8.49
+   ],
+   "spin": 0.8604473212332044,
+   "size": [
+    8.75,
+    13.0,
+    6.778270717002451,
+    1.52
+   ],
+   "feature": "Roof corner",
+   "points": {
+    "Roof corner": [
+     -494.7057826396993,
+     1019.9501298405246,
+     15.268270717002451
+    ],
+    "West return": [
+     -504.56152901026877,
+     1028.4274090903198,
+     15.268270717002451
+    ],
+    "East end": [
+     -488.99992160618336,
+     1026.5838052822542,
+     15.268270717002451
+    ],
+    "Gallery corner": [
+     -494.7057826396993,
+     1019.9501298405246,
+     12.14827071700245
+    ],
+    "Gallery return": [
+     -504.56152901026877,
+     1028.4274090903198,
+     12.14827071700245
+    ],
+    "Gallery end": [
+     -488.99992160618336,
+     1026.5838052822542,
+     12.14827071700245
+    ],
+    "Floor corner": [
+     -494.7057826396993,
+     1019.9501298405246,
+     8.49
+    ],
+    "Floor return": [
+     -504.56152901026877,
+     1028.4274090903198,
+     8.49
+    ],
+    "Floor end": [
+     -488.99992160618336,
+     1026.5838052822542,
+     8.49
+    ],
+    "Hip": [
+     -495.7193372375494,
+     1026.5926694209243,
+     16.78827071700245
+    ]
+   },
+   "edges": [
+    [
+     "West return",
+     "Roof corner"
+    ],
+    [
+     "Roof corner",
+     "East end"
+    ],
+    [
+     "Gallery return",
+     "Gallery corner"
+    ],
+    [
+     "Gallery corner",
+     "Gallery end"
+    ],
+    [
+     "Floor return",
+     "Floor corner"
+    ],
+    [
+     "Floor corner",
+     "Floor end"
+    ],
+    [
+     "Roof corner",
+     "Hip"
+    ],
+    [
+     "Hip",
+     "East end"
+    ],
+    [
+     "Roof corner",
+     "Gallery corner"
+    ],
+    [
+     "Gallery corner",
+     "Floor corner"
+    ],
+    [
+     "West return",
+     "Gallery return"
+    ],
+    [
+     "Gallery return",
+     "Floor return"
+    ],
+    [
+     "East end",
+     "Gallery end"
+    ],
+    [
+     "Gallery end",
+     "Floor end"
+    ]
+   ],
+   "picks": {
+    "G": {
+     "West return": [
+      324.5,
+      306.5
+     ],
+     "East end": [
+      375,
+      306
+     ],
+     "Gallery corner": [
+      342.8,
+      318.6
+     ],
+     "Gallery end": [
+      374.5,
+      318
+     ],
+     "Roof corner": [
+      342.82,
+      305.384
+     ]
+    },
+    "AC": {
+     "West return": [
+      964,
+      369
+     ],
+     "East end": [
+      994,
+      368
+     ],
+     "Gallery corner": [
+      978,
+      374.5
+     ],
+     "Roof corner": [
+      977.685,
+      367.917
+     ]
+    },
+    "AY": {
+     "West return": [
+      176,
+      207
+     ],
+     "East end": [
+      191.5,
+      206
+     ],
+     "Roof corner": [
+      183.117,
+      205.973
+     ]
+    },
+    "H": {
+     "West return": [
+      1617,
+      644
+     ],
+     "Roof corner": [
+      1642.639,
+      641.564
+     ]
+    }
+   },
+   "preferred": [
+    "G",
+    "AC",
+    "AY",
+    "H"
+   ],
+   "checks": [
+    "H",
+    "AY"
+   ],
+   "locks": [
+    0,
+    1,
+    2
+   ]
+  },
   "S139": {
    "tiles": {
     "base": [

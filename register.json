@@ -2983,7 +2983,7 @@
  },
  {
   "id": "S273",
-  "name": "Double house south",
+  "name": "Front Street double house",
   "district": "Denny Hill",
   "stage": "control",
   "controls": [
@@ -2994,21 +2994,42 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Point 270 marks the west peak of the south wing. Two separate gables in G, AC and AY suggest paired Front-facing wings. The 1888 double dwelling on block 208 is farther north and supplies only a plan analogy. The court, doors, stairs and rear roof are inferred.",
   "parts": [
    [
-    -283.20888,
-    539.94065,
-    11.24,
-    14,
-    0
+    -279.33173,
+    534.11123,
+    8.1,
+    5.6,
+    0.29322
+   ],
+   [
+    -282.77121,
+    545.50333,
+    8.1,
+    5.6,
+    0.29322
+   ],
+   [
+    -279.54369,
+    540.2625,
+    4.95,
+    6.3,
+    0.29322
+   ],
+   [
+    -275.9681,
+    541.34204,
+    2.52,
+    17.5,
+    0.29322
    ]
   ],
   "mesh": "town"
  },
  {
   "id": "S274",
-  "name": "Denny hill fancy",
+  "name": "Second and Stewart gallery house",
   "district": "Denny Hill",
   "stage": "control",
   "controls": [
@@ -3019,14 +3040,14 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Point 324 is interpreted as the near corner of the broad gallery roof. G shows two levels turning the corner. Check the width in AC, AY and H. The hip, stacks and doors are estimates.",
   "parts": [
    [
-    -231.02182,
-    545.85244,
-    9.61,
-    13,
-    0
+    -228.71225,
+    546.83953,
+    8.75,
+    13.0,
+    0.29322
    ]
   ],
   "mesh": "town"
@@ -3504,31 +3525,6 @@
     7.33,
     11.2,
     -1.5708
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S294",
-  "name": "Valley roof 17",
-  "district": "Denny Hill",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "V",
-   "W",
-   "X",
-   "Y",
-   "Z"
-  ],
-  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-  "parts": [
-   [
-    -251.0,
-    505.0,
-    7,
-    12,
-    0
    ]
   ],
   "mesh": "town"
@@ -6206,5 +6202,63 @@
   "source": "https://www.loc.gov/item/75696660/",
   "evidence": "survey/stable.html",
   "notes": "Glover draws a wide wagon entrance and two loft openings facing South Second. Seattle rented Mrs. Plummer’s stable for its fire engine. Property notices connect both the Plummers and W. H. Bow to lot 4 here in 1880. The 1878 occupant is uncertain. AB and AR provide context only."
+ },
+ {
+  "id": "S439",
+  "name": "West gable above Stewart",
+  "district": "Denny Hill",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "AY",
+   "AC"
+  ],
+  "notes": "The small bright gable just uphill of the pair in AY, near pixel 147,214. Its assumed depth on the north side of Stewart sets the scale. Association with the roofs in AC is tentative.",
+  "parts": [
+   [
+    -261.72286,
+    536.17058,
+    8.1,
+    6.35,
+    0.29322
+   ],
+   [
+    -256.21827,
+    537.83251,
+    3.4,
+    4.35,
+    0.29322
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S440",
+  "name": "Stewart house beside the gallery",
+  "district": "Denny Hill",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "G",
+   "AY"
+  ],
+  "notes": "G shows a long pale wall, a dark pitched roof and a chimney to the left of the galleries. The white gable in AY may be its west end. The depth along the street, floors and openings are provisional.",
+  "parts": [
+   [
+    -240.50913,
+    540.81626,
+    9.8,
+    7.15,
+    0.29322
+   ],
+   [
+    -234.56727,
+    543.27874,
+    3,
+    4.35,
+    0.29322
+   ]
+  ],
+  "mesh": "town"
  }
 ]

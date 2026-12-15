@@ -144,6 +144,9 @@ export const residences = new Map([
   ["third", [-111, 167, -0.67, 0.197, 525, "X", "Third Avenue"]],
   ["lowersecond", [-212.7, 121, -0.705, 0.118, 282.4, "V", "Second below Union"]],
   ["second", [-210, 278, -0.4, 0.16, 282.4, "Z", "Second Avenue"]],
+  ["doublehouse", [-302.4,531.5,.375,.293,62.05,"G","Front Street double house",[[-287,515],[-301,514]]]],
+  ["stewart", [-243.7,524.1,1.009,.34,62.05,"G","Second and Stewart"]],
+  ["stewartrow", [-290,515,.56,.25,62.05,"AY","Stewart Street uphill"]],
   ["hip", [-211, 492, -0.73, 0.19, 104.7, "Z", "Denny Hill"]],
 ]);
 

@@ -64,11 +64,11 @@ for (const [id, site] of Object.entries(sites)) {
     const check = (r) => r.check && r.enabled;
     assert.equal(
       rows.length,
-      { S000: 88, S001: 28, S002: 20, S141: 54, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
+      { S000: 88, S001: 28, S002: 20, S273: 13, S274: 14, S141: 54, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
     );
     assert(rows.some(check) && rms(next) < rms(rows));
     // These drafts improve the training photos but lose on the checks.
-    assert.equal(rms(next, check) < rms(rows, check), !["S406","S001","S002"].includes(id));
+    assert.equal(rms(next, check) < rms(rows, check), !["S406","S001","S002","S273","S274"].includes(id));
     assert(params.slice(0, 3).every((n) => n === 0));
     console.log(
       id,
@@ -113,20 +113,26 @@ for (const [id, site] of Object.entries(sites)) {
     truth.push(1.25);
     d.locked[8] = false;
   }
+  // The Stewart roofs span just a few dozen pixels in the distant views.
+  // Simulate higher resolution for the noiseless recovery test so the
+  // regularization prior does not dominate the synthetic measurements.
+  const synthetic = city.stewart[id] ? views.map(q => ({
+    ...q, w:q.w*8, h:q.h*8, project:pt => q.project(pt)?.map(x => x*8) ?? null,
+  })) : views;
   d.obs = {};
-  for (const q of views)
+  for (const q of synthetic)
     if (coverage(site, truth, q)) {
       for (const [key, pt] of Object.entries(projection(site, truth, q))) {
         if (within(q, pt)) (d.obs[q.letter] ??= {})[key] = [...pt, true];
       }
     }
-  const recovered = fit(d, views);
+  const recovered = fit(d, synthetic);
   recovered.forEach((v, i) => near(v, truth[i], 0.05));
-  assert(rms(measures(d, views, recovered)) < 0.05);
+  assert(rms(measures(d, synthetic, recovered)) < 0.05);
   d.locked[0] = true;
-  assert.equal(fit(d, views)[0], 0);
+  assert.equal(fit(d, synthetic)[0], 0);
   for (const row of Object.values(d.obs)) for (const m of Object.values(row)) m[2] = false;
-  assert.deepEqual(fit(d, views), prior);
+  assert.deepEqual(fit(d, synthetic), prior);
   const copy = structuredClone(city);
   const adjust = applySite(copy, id, truth),
     move = transform(site, truth);
@@ -170,6 +176,16 @@ for (const [id, site] of Object.entries(sites)) {
     for (const [a, b, c, d, z] of city.place.peninsula.decks) {
       const [x, y, h] = world(move([(a + b) / 2, (c + d) / 2, z]));
       near(t.height(x, y), h);
+    }
+  }
+  if (city.stewart[id]) {
+    const t = extend({}, copy);
+    const {origin:[x,y],axis:[c,s],treads} = city.stewart[id];
+    for (const [a,b,v,z] of treads) {
+      const u = (a+b)/2;
+      const [X,Y,Z] = world(move(local([x+c*u-s*v,y+s*u+c*v,z])));
+      near(t.height(X,Y), Z);
+      assert(t.valid(X,Y));
     }
   }
   if (["S000", "S001", "S002"].includes(id)) {

@@ -100,6 +100,8 @@ class Fittings:
   specs['S001']=fit_brown.cage(self.runs['S001'], self.t.CP[336], brown_church.dimensions, brown_church.floor_drop)
   import plymouth_church, fit_plymouth
   specs['S002']=fit_plymouth.cage(self.runs['S002'], self.t.CP[315], plymouth_church.dimensions, plymouth_church.floor_drop)
+  import fit_stewart
+  specs.update(fit_stewart.cages(self.runs,self.t.CP))
   from fit_storefronts import storefronts
   specs.update(storefronts(self))
   data=dict(origin=district.origin,angle=district.angle,sites=specs)

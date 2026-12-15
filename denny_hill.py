@@ -202,8 +202,12 @@ def build(t):
  peak(191,7.6,10.35,-12.27,3.32,W,porch=1.71)
  peak(72,10.33,13.09,-7.22,3.53,S,2)
  peak(73,2.85,3.36,-9.32,1.73,E,color=22,simple=True)
- peak(270,11.24,14,-3.12,3.06,S,2,color=24)
- peak(324,9.61,13,5.96,3.23,S,2,porch=2.1)
+ # Keep the window-light sequence for the unaffected houses.
+ for _ in range(27+27):rnd.randrange(7)
+ import stewart
+ first=len(t.footprints)
+ stewart.build(t)
+ last=len(t.footprints)
  # Three observed eave corners constrain each of these hips. Retain
  # quadrilateral footprints, including the small departures from square.
  def hip(ids,z,rise,trim=4):
@@ -250,7 +254,7 @@ def build(t):
   (-42,278,-11.5,8.25,11,-16.8,2.38,N,1,1.1),(-68,272,-11.87,7.41,12,-16.44,2.16,N,1,0),
   (-63,298,-12.46,6.17,10,-17.45,2.03,N,1,0),(-93,300,-11.12,6.36,11,-16.75,2.43,N,1,0),(-92,337,-10.9,7.33,11.2,-16.02,2.47,W,1,0),
   (-251,499,4.3,7,12,-2.3,2.8,S,1,0)]:
-  if (x,y)==(-79,224):
+  if (x,y) in [(-79,224),(-251,499)]:
    rnd.randrange(4)
    for _ in range(10):rnd.randrange(7)
    continue
@@ -278,6 +282,10 @@ def build(t):
  t.street.hill()
  t.street.verges()
  north_union.gardens(t)
+ # Broken board runs on the uphill side of Stewart with gate openings.
+ t.street.walk('Stewart',1,-297,-218,1.28)
+ for a,b in [(-294,-287),(-282,-272),(-260,-251),(-241,-234)]:
+  t.street.rail('Stewart',1,a,b,22,'rail',.88)
  reset()
  # Trunks stay visible at panorama distances. Irregular silhouettes
  # frame the clearing and soften the remote terrain seams.
@@ -309,18 +317,32 @@ def build(t):
   F(41,edge(y,0),edge(y,1),edge(y+10,1),edge(y+10,0))
   x=U(168,252);evergreen(x,y,edge(y,(x-155)/120)[2],U(12,35))
  # Orchard silhouettes share the same cutout foliage as the lower gardens.
+ # Preserve the original random stream across the rest of the valley.
+ # These three retired envelopes affect sampling only, never collisions.
+ a,b,_=cp(270)
+ u,v,_=cp(324)
+ samples=t.footprints[:first]+t.footprints[last:]+[
+   (a,b+7,11.24,14,0),(u,v+6.5,9.61,13,0),(-251,505,7,12,0)]
+ def occupied(x,y,pad):
+  for a,b,w,d,r in t.footprints[first:last]:
+   u=(x-a)*cos(r)+(y-b)*sin(r)
+   v=(y-b)*cos(r)-(x-a)*sin(r)
+   if -w/2-5-pad<u<w/2+pad and abs(v)<d/2+pad:return True
+  return False
  def orchard(x,y,h):
   middle_distance.tree(t,x,y,h,int(abs(x*17+y*31))%8,.566)
  for X,Y,n,h in [(-178,214,20,5.1),(-156,251,9,4.6),(-153,137,18,4.4),(-270,206,13,5),(-246,362,6,4),(-263,294,8,6),(-67,157,9,5),(-84,321,7,4),(-47,362,12,6),(-261,483,7,7),(-155,463,5,5),(-281,539,7,7),(-157,331,6,4)]:
   for j in range(n):
    x=X+U(-13,13);y=Y+U(-14,14)
-   if t.rd(x,y)>5 and all(abs(x-a)>w*.5+2 or abs(y-b)>d*.5+2 for a,b,w,d,_ in t.footprints):
-    orchard(x,y,h*U(.73,1.23))
+   if t.rd(x,y)>5 and all(abs(x-a)>w*.5+2 or abs(y-b)>d*.5+2 for a,b,w,d,_ in samples):
+    size=h*U(.73,1.23)
+    if not occupied(x,y,3.5):orchard(x,y,size)
  # Logging remnants in the Pike clearing and at the summit.
  for i in range(220):
   x=U(-303,29);y=U(147,607)
-  if t.rd(x,y)<5.4 or any(abs(x-a)<w*.5+2 and abs(y-b)<d*.5+2 for a,b,w,d,_ in t.footprints):continue
+  if t.rd(x,y)<5.4 or any(abs(x-a)<w*.5+2 and abs(y-b)<d*.5+2 for a,b,w,d,_ in samples):continue
   z=land(x,y);r=U(.19,.76);h=r*U(.63,2.87)
+  if occupied(x,y,2):continue
   t.chunk(x,y,1)
   L(39,(x,y,z-.33),(x+.04,y,z+h),1.04*r,.69*r,7)
   L(23,(x+.04,y,z+h-.05),(x+.04,y,z+h+.01),.62*r,None,7)

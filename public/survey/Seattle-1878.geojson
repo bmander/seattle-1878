@@ -197,7 +197,7 @@
     "district": "First Hill",
     "stage": "control",
     "control_ids": "JACN36KMFCMYW",
-    "views": "F G V Z AC",
+    "views": "F G V Z AC AY",
     "notes": "Spire 315 anchors the southwest tower. V and F constrain the roof. The plan follows Sanborn block 53 (1884). Local comparisons with three Olympic Hall views (1899–1903) guide the lower belfry, west windows and shallow north cornice. The stair and hillside cut are inferred.",
     "source": ""
    }
@@ -713,7 +713,7 @@
     "district": "Front Street",
     "stage": "control",
     "control_ids": "MS6NEIZZDPNHY",
-    "views": "G AC",
+    "views": "G AC AY",
     "notes": "",
     "source": ""
    }
@@ -4312,7 +4312,7 @@
     "district": "Denny Hill",
     "stage": "control",
     "control_ids": "OJXHUDJI6L3RI",
-    "views": "G Z",
+    "views": "G Z AY",
     "notes": "",
     "source": ""
    }
@@ -4355,7 +4355,7 @@
     "district": "Denny Hill",
     "stage": "control",
     "control_ids": "EFDKELJZGXR6G",
-    "views": "G U AA AC",
+    "views": "G U AA AC AY",
     "notes": "",
     "source": ""
    }
@@ -4398,7 +4398,7 @@
     "district": "Denny Hill",
     "stage": "control",
     "control_ids": "BPVFRVA52IGAK",
-    "views": "W Z",
+    "views": "W Z AY",
     "notes": "",
     "source": ""
    }
@@ -4441,7 +4441,7 @@
     "district": "Pike valley",
     "stage": "control",
     "control_ids": "XLDBSBDSR6FD4 LAVENWUTPS2VK",
-    "views": "G W Z AR",
+    "views": "G W Z AR AY",
     "notes": "",
     "source": ""
    }
@@ -4895,7 +4895,7 @@
     "district": "Denny Hill",
     "stage": "control",
     "control_ids": "BJ25A7OEB3S6S",
-    "views": "G Z AC",
+    "views": "G Z AC AY",
     "notes": "",
     "source": ""
    }
@@ -4952,24 +4952,96 @@
      [
       [
        [
-        -122.34135098,
-        47.61055986
+        -122.34125971,
+        47.6105706
        ],
        [
-        -122.34122491,
-        47.61061418
+        -122.34118947,
+        47.61062583
        ],
        [
-        -122.34132495,
-        47.61072038
+        -122.34124593,
+        47.61065868
        ],
        [
-        -122.34145102,
-        47.61066606
+        -122.34131618,
+        47.61060345
        ],
        [
-        -122.34135098,
-        47.61055986
+        -122.34125971,
+        47.6105706
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.3413797,
+        47.6106404
+       ],
+       [
+        -122.34130945,
+        47.61069563
+       ],
+       [
+        -122.34136591,
+        47.61072847
+       ],
+       [
+        -122.34143616,
+        47.61067324
+       ],
+       [
+        -122.3413797,
+        47.6106404
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.34128886,
+        47.61062492
+       ],
+       [
+        -122.34124593,
+        47.61065868
+       ],
+       [
+        -122.34130945,
+        47.61069563
+       ],
+       [
+        -122.34135238,
+        47.61066188
+       ],
+       [
+        -122.34128886,
+        47.61062492
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.34118946,
+        47.61062583
+       ],
+       [
+        -122.34116761,
+        47.61064302
+       ],
+       [
+        -122.34134406,
+        47.61074566
+       ],
+       [
+        -122.34136591,
+        47.61072847
+       ],
+       [
+        -122.34118946,
+        47.61062583
        ]
       ]
      ]
@@ -4977,12 +5049,12 @@
    },
    "properties": {
     "id": "S273",
-    "name": "Double house south",
+    "name": "Front Street double house",
     "district": "Denny Hill",
     "stage": "control",
     "control_ids": "FQRJFBWNL75LO",
-    "views": "G H AC",
-    "notes": "",
+    "views": "G H AC AY",
+    "notes": "Point 270 marks the west peak of the south wing. Two separate gables in G, AC and AY suggest paired Front-facing wings. The 1888 double dwelling on block 208 is farther north and supplies only a plan analogy. The court, doors, stairs and rear roof are inferred.",
     "source": ""
    }
   },
@@ -4995,24 +5067,24 @@
      [
       [
        [
-        -122.34080229,
-        47.61086464
+        -122.3407484,
+        47.61088786
        ],
        [
-        -122.3406945,
-        47.61091108
+        -122.34067251,
+        47.61094753
        ],
        [
-        -122.3407874,
-        47.6110097
+        -122.34080359,
+        47.61102377
        ],
        [
-        -122.34089519,
-        47.61096325
+        -122.34087947,
+        47.61096411
        ],
        [
-        -122.34080229,
-        47.61086464
+        -122.3407484,
+        47.61088786
        ]
       ]
      ]
@@ -5020,12 +5092,12 @@
    },
    "properties": {
     "id": "S274",
-    "name": "Denny hill fancy",
+    "name": "Second and Stewart gallery house",
     "district": "Denny Hill",
     "stage": "control",
     "control_ids": "2V4YOS4EMVROG",
-    "views": "G H AC",
-    "notes": "",
+    "views": "G H AC AY",
+    "notes": "Point 324 is interpreted as the near corner of the broad gallery roof. G shows two levels turning the corner. Check the width in AC, AY and H. The hip, stacks and doors are estimates.",
     "source": ""
    }
   },
@@ -5829,49 +5901,6 @@
   },
   {
    "type": "Feature",
-   "id": "S294",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.34072339,
-        47.6104683
-       ],
-       [
-        -122.34064488,
-        47.61050213
-       ],
-       [
-        -122.34073063,
-        47.61059316
-       ],
-       [
-        -122.34080914,
-        47.61055933
-       ],
-       [
-        -122.34072339,
-        47.6104683
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S294",
-    "name": "Valley roof 17",
-    "district": "Denny Hill",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "V W X Y Z",
-    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
    "id": "S317",
    "geometry": {
     "type": "MultiPolygon",
@@ -6295,7 +6324,7 @@
     "district": "First Hill",
     "stage": "control",
     "control_ids": "A5PL2UZNG5MC4",
-    "views": "AC",
+    "views": "AC AY",
     "notes": "",
     "source": ""
    }
@@ -7112,7 +7141,7 @@
     "district": "Waterfront",
     "stage": "control",
     "control_ids": "4SMJR34FTXY6Y",
-    "views": "B W AC",
+    "views": "B W AC AY",
     "notes": "",
     "source": ""
    }
@@ -7728,7 +7757,7 @@
     "district": "Front Street",
     "stage": "review",
     "control_ids": "WAYMQT2ADXUSY",
-    "views": "",
+    "views": "AY",
     "notes": "Verify the industrial parcel and date against the waterfront views.",
     "source": "https://viewfinder.bmander.com/world?sta=E2H53KJRYPU7Q&focus=XO4XFU6MQKDD6"
    }
@@ -10263,6 +10292,140 @@
     "views": "AB AR",
     "notes": "Glover draws a wide wagon entrance and two loft openings facing South Second. Seattle rented Mrs. Plummer’s stable for its fire engine. Property notices connect both the Plummers and W. H. Bow to lot 4 here in 1880. The 1878 occupant is uncertain. AB and AR provide context only.",
     "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S439",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.34107313,
+        47.61066912
+       ],
+       [
+        -122.34100289,
+        47.61072435
+       ],
+       [
+        -122.34106691,
+        47.6107616
+       ],
+       [
+        -122.34113716,
+        47.61070636
+       ],
+       [
+        -122.34107313,
+        47.61066912
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.34101297,
+        47.61073022
+       ],
+       [
+        -122.34098348,
+        47.6107534
+       ],
+       [
+        -122.34102734,
+        47.61077892
+       ],
+       [
+        -122.34105683,
+        47.61075573
+       ],
+       [
+        -122.34101297,
+        47.61073022
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S439",
+    "name": "West gable above Stewart",
+    "district": "Denny Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AC AY",
+    "notes": "The small bright gable just uphill of the pair in AY, near pixel 147,214. Its assumed depth on the north side of Stewart sets the scale. Association with the roofs in AC is tentative.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S440",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.34087172,
+        47.61079874
+       ],
+       [
+        -122.34078673,
+        47.61086556
+       ],
+       [
+        -122.34085882,
+        47.6109075
+       ],
+       [
+        -122.34094382,
+        47.61084067
+       ],
+       [
+        -122.34087172,
+        47.61079874
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.3408073,
+        47.61087753
+       ],
+       [
+        -122.34078128,
+        47.61089798
+       ],
+       [
+        -122.34082514,
+        47.6109235
+       ],
+       [
+        -122.34085116,
+        47.61090304
+       ],
+       [
+        -122.3408073,
+        47.61087753
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S440",
+    "name": "Stewart house beside the gallery",
+    "district": "Denny Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "G AY",
+    "notes": "G shows a long pale wall, a dark pitched roof and a chimney to the left of the galleries. The white gable in AY may be its west end. The depth along the street, floors and openings are provisional.",
+    "source": ""
    }
   }
  ]

@@ -59,6 +59,28 @@ const [campus, meta] = load("grounds.bin");
 const map = JSON.parse(z.gunzipSync(fs.readFileSync("public/coast/index.gz")));
 const world = extend(makeTerrain(campus.getObjectByName("land"), meta.trees), map);
 const [baseScene] = load("coast/base.bin");
+// Front and Stewart. Climb each approach, then turn the gallery corner.
+for (const t of [world, extend({}, map, true)]) {
+  for (const [id, {origin:[x,y],axis:[c,s],treads}] of Object.entries(map.stewart)) {
+    const p = (u,v=0) => [x+c*u-s*v,y+s*u+c*v];
+    const site = map.inventory.find(site => site.id === id);
+    for (const [a,b] of site.parts) assert(!t.valid(a,b));
+    for (const [lo,hi,v,z] of treads) {
+      const q = p((lo+hi)/2,v);
+      assert(t.valid(...q));
+      assert.equal(t.height(...q), z);
+    }
+    const start = p(treads[0][0]-.4);
+    const end = p((id==="S274" ? 1.7 : treads.at(-1)[1])-.42);
+    assert(t.clear(...start,...end) && t.clear(...end,...start));
+    if (id==="S274") {
+      const v = treads.at(-1)[2];
+      assert(t.clear(...p(.84), ...p(.84,v)));
+      assert(t.clear(...p(.84,v), ...p(8,v)));
+      assert(!t.valid(...p(0,-4)) && !t.valid(...p(4,v-.825)));
+    }
+  }
+}
 // Brown Church. Verify the actual triangles along all four walls, the
 // walk up from Second and the sightline over the bank from stop 4.
 {
@@ -285,7 +307,7 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   console.log("Verified ground hops, zoom, sky, buildings, occlusion and wharf deck.");
 }
 assert.equal(controls.size, 191);
-assert.equal(measurements.length, 654);
+assert.equal(measurements.length, 668);
 for (const m of controls.values()) {
   // Rectangular chimney tops are anchored at the center of their caps.
   const radius = [74, 75, 77, 122, 233, 164, 171, 190, 277, 278, 181].includes(m.i) ? 0.5 : 0.34;
@@ -315,7 +337,9 @@ const photos = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos
   assert.deepEqual(school.map(p=>p.views.length), [12,13,7]);
   assert(school.every(p=>p.views.some(v=>v.photo.letter==="AB")));
   assert.deepEqual(get("S001").points[0].views.map(v=>v.photo.letter), ["F","G","W","Z","AB","AC","AR"]);
-  assert.deepEqual(get("S002").points[0].views.map(v=>v.photo.letter), ["F","G","V","AC"]);
+  assert.deepEqual(get("S002").points[0].views.map(v=>v.photo.letter), ["F","G","V","AC","AY"]);
+  for (const id of ["S273","S274"])
+    assert.deepEqual(get(id).points[0].views.map(v=>v.photo.letter), ["G","H","AC","AY"]);
   assert.deepEqual(get("S002").references.map(v=>v.photo.letter), ["Z"]);
   assert.deepEqual(get("S001").references.map(v=>v.photo.letter), ["AV"]);
   assert.deepEqual(get("S370").points.map(p=>p.views.length), [16,4]);
@@ -420,7 +444,7 @@ for(const q of photos){
 }
 console.log('Verified all '+photos.length+' camera funnels and cropped photographic overlays on desktop and mobile.');
 
-assert.equal(photos.map((p) => p.letter).join(""), "ABCDEFGHIJKLMNOPQRSTUVWXYZAAABACADAEAFAGAHAIAJAKALAMANAOAPAQARASATAUAVAWAX");
+assert.equal(photos.map((p) => p.letter).join(""), "ABCDEFGHIJKLMNOPQRSTUVWXYZAAABACADAEAFAGAHAIAJAKALAMANAOAPAQARASATAUAVAWAXAY");
 // The road should sit about one floor above the wharf. Check the
 // actual rendered terrain against the runtime collision surface.
 for (const q of photos.filter((q) => ["C", "E"].includes(q.letter))) {
@@ -1056,7 +1080,7 @@ for (const q of photos) {
     assert(q.marks.length===19 && q.marks.every(m=>m.id.startsWith("plummer-")));
   } else assert(Math.abs(rms - q.rms) < 0.002);
 }
-assert.equal(errors.length, 802);
+assert.equal(errors.length, 817);
 errors.sort((a, b) => a - b);
 console.log(
   errors.length,
@@ -1113,7 +1137,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(sites.length, features.length);
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   const count = stage => sites.filter(s => s.stage === stage).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[128,89,17]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[128,90,17]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){
