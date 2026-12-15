@@ -1,6 +1,6 @@
 import {sites as fitSites} from "./fitGeometry.js";
 import L from "leaflet";
-import {photos} from "../public/survey/controls.json";
+import { evidence } from "./buildings.js";
 
 const $=id=>document.getElementById(id);
 const palette={control:"#00605f",estimate:"#6243b4",review:"#af381e"};
@@ -25,24 +25,40 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
     detail.append(tag("h3",site.name));
     const p=site.parts?.[0];
     if(p)detail.append(tag("div",p[2].toFixed(1)+" × "+p[3].toFixed(1)+" m"+(site.parts.length>1?" · main footprint":" · estimated footprint"),"extent"));
-    if(site.controls.length){
-      detail.append(tag("p",site.controls.map(c=>c.feature+" ("+c.i+")").join(" · "),"evidence"));
+    const { points, references } = evidence(site);
+    function sources(label, views, target=detail) {
+      const row=tag("div","","sources");
+      for(const {i, photo:q, mark, guide} of views){
+        const b=tag("button",q.letter);
+        b.title=q.title;
+        b.setAttribute("aria-label",label+" · "+q.letter+" · "+q.title);
+        b.onclick=()=>photo(i,mark?.id ?? guide);
+        row.append(b);
+      }
+      target.append(tag("p",label,"evidence"));
+      if(row.childElementCount)target.append(row);
+      else target.append(tag("small","No observations in this collection"));
     }
+    for(const p of points) {
+      if(!p.local)sources(p.feature+" · "+p.i,p.views);
+    }
+    if(points[0]?.local){
+      const choice=tag("select","");
+      choice.setAttribute("aria-label","Local fit point");
+      points.forEach((p,i)=>choice.add(new Option(p.feature,i)));
+      const local=tag("div","");
+      detail.append(tag("p","Local fit points"),choice,local);
+      choice.onchange=()=>{
+        const point=points[+choice.value];
+        local.replaceChildren();
+        sources(point.feature,point.views,local);
+      };
+      choice.onchange();
+    }
+    if(references.length)sources("Reference photographs",references);
     detail.append(tag("p",site.notes||(site.stage==="control"?
       "The listed features constrain the model. Unseen walls and details are inferred.":
       "Position and massing are estimated. Find a second view to check the depth.")));
-    const row=tag("div","","sources");
-    for (const [i,p] of photos.entries()){
-      const mark=site.matches[p.letter];
-      if(!mark&&!site.views.includes(p.letter)&&!fitSites[site.id]?.picks?.[p.letter])continue;
-      const b=tag("button",p.letter);
-      b.title=p.title;b.setAttribute("aria-label","Compare "+p.letter+" · "+p.title);
-      b.onclick=()=>photo(i,mark||(site.id==="S437"?"stack":["S434","S435"].includes(site.id)?"roofs":null));
-      row.append(b);
-    }
-    if(row.childElementCount){
-      detail.append(tag("small",Object.keys(site.matches).length?"Inspect photographs":"Compare views"),row);
-    }
     if(fitSites[site.id]){
       const a=tag("a","Fit building to photographs ↗");
       a.href="fit.html?site="+site.id;
@@ -75,7 +91,8 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
     const panel=index.parentElement;
     panel.scrollTop=0;
     const overflow=detail.getBoundingClientRect().bottom-panel.getBoundingClientRect().bottom+12;
-    if(overflow>0)panel.scrollTop=overflow;
+    const head=detail.getBoundingClientRect().top-panel.getBoundingClientRect().top-8;
+    if(overflow>0)panel.scrollTop=Math.min(head,overflow);
   }
   for(const site of sites){
     const group=L.featureGroup(),color=palette[site.stage];

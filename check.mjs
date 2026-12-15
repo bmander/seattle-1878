@@ -1,3 +1,4 @@
+import { buildingAt, evidence } from "./src/buildings.js";
 import { walkHit, landing } from "./src/hop.js";
 import { blocked, makeWires } from "./src/funnels.js";
 import { frustum, photoLens, toWorld } from "./src/photoGeometry.js";
@@ -216,6 +217,15 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   camera.updateMatrixWorld();
   const hit = pick(campus, 421, 435);
   const dst = landing(hit, world);
+  assert.equal(buildingAt(hit, map, true), null);
+  assert.equal(buildingAt(pick(campus, 405, 300), map, true)?.id, "S370");
+  camera.position.set(-213.2, world.height(-213.2,-225.95)+1.67, 225.95);
+  camera.rotation.set(0.176, 2.31 - Math.PI / 2, 0, "YXZ");
+  camera.updateMatrixWorld();
+  assert.equal(buildingAt(pick(baseScene, 390, 400), map, true)?.id, "S001");
+  camera.position.set(x, world.height(x,y)+1.67,-y);
+  camera.rotation.set(0.215, -0.13 - Math.PI/2, 0, "YXZ");
+  camera.updateMatrixWorld();
   assert(dst && dst[0] > x + 5 && dst[1] < y);
   assert.equal(landing(pick(campus, 405, 30), world), null);
   assert.equal(landing(pick(campus, 405, 310), world), null);
@@ -253,6 +263,48 @@ for (const m of controls.values()) {
 console.log(controls.size, "landmarks near decoded mesh vertices");
 import { toScene } from "./src/coords.js";
 const photos = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos;
+// Test every point-to-camera link, including multiple marks in one photo.
+{
+  const mill = map.place.millPhases;
+  const lookup = id => map.inventory.find(s => s.id === id);
+  const get = id => evidence(lookup(id));
+  for (const site of map.inventory.concat(mill.early)) {
+    const {points, references} = evidence(site);
+    assert.deepEqual(points.filter(p => !p.local).map(p => p.id), site.controls.map(c => c.id));
+    for (const p of points) {
+      const expected = photos.filter(q => q.marks.some(m => m.id === p.id));
+      assert.deepEqual(p.views.map(v => v.photo.letter), expected.map(q => q.letter));
+      for (const {i, mark} of p.views) {
+        assert.deepEqual(mark, photos[i].marks.find(m => m.id === p.id));
+        assert(!references.some(r => r.i === i));
+      }
+    }
+  }
+  const school = get("S000").points;
+  assert.deepEqual(school.map(p=>p.views.length), [12,13,7]);
+  assert(school.every(p=>p.views.some(v=>v.photo.letter==="AB")));
+  assert.deepEqual(get("S001").points[0].views.map(v=>v.photo.letter), ["F","G","W","Z","AB","AC","AR"]);
+  assert.deepEqual(get("S001").references.map(v=>v.photo.letter), ["AV"]);
+  assert.deepEqual(get("S370").points.map(p=>p.views.length), [16,4]);
+  assert.equal(get("S437").points.length,0);
+  assert.equal(get("S432").points.reduce((n,p)=>n+p.views.length,0),34);
+  // The phase switches both the actual meshes and their eligible lots.
+  function roof([x,y]) {
+    return {object: { userData:{}, name:"roof",
+      geometry:{attributes:{ink:{getX:()=>15}}}}, face:{a:0}, point:new t.Vector3(x,0,-y)};
+  }
+  for (const s of mill.early) {
+    const hit=roof(s.parts[0]);
+    assert.equal(buildingAt(hit,map,true)?.id,s.id);
+    assert.notEqual(buildingAt(hit,map,false)?.id,s.id);
+  }
+  for (const id of mill.laterIds) {
+    const hit=roof(lookup(id).parts[0]);
+    assert.equal(buildingAt(hit,map,false)?.id,id);
+    assert.notEqual(buildingAt(hit,map,true)?.id,id);
+  }
+  console.log("Verified building picks, point-specific camera lists and both Mill frontages.");
+}
 for (const letter of ["P","AU"]) {
   const ridge = photos.find(q => q.letter === letter).marks.find(m => m.i === 178);
   assert.equal(ridge.modeled, false, "Disputed white gable is a reference only");

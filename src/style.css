@@ -1337,3 +1337,121 @@ a {
 #activeFits a{background:var(--pan);padding:7px 12px;border-radius:6px}
 main.photo #activeFits{display:none}
 @media(max-width:620px){.photoTools{flex-direction:column-reverse;gap:0}#fitPhoto{font-size:11px}}
+
+/* Building evidence stays with the paused walk while a photo is open. */
+.photo #building, .photo #buildingPins, .inFlight #building, .inFlight #buildingPins,
+.hasBuilding #activeFits, .hasBuilding #note { display: none }
+#building {
+  position: absolute;
+  z-index: 6;
+  top: max(92px, calc(64px + env(safe-area-inset-top)));
+  right: 3.3%;
+  width: min(335px, 40vw);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - 203px);
+  background: #101922f5;
+  border-radius: 15px;
+  border: 1px solid #ffefcf40;
+  box-shadow: 0 10px 44px #050b1245;
+  overflow: hidden;
+  font: 13px/1.4 ui, sans-serif;
+}
+#building.onLeft { left: 3.3%; right: auto }
+.buildingTitle { padding: 17px 18px 13px; border-bottom: 1px solid var(--border) }
+.buildingTitle small, #building h3 {
+  font: 10px ui,sans-serif;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.buildingTitle small { color: var(--gold) }
+.buildingTitle h2 { font-size: 26px; margin: 5px 0 0 }
+.buildingTitle .dismiss {
+  float: right;
+  min-width: 34px;
+  min-height: 34px;
+  margin: -3px -5px 0 8px;
+  font-size: 21px;
+}
+.buildingBody { padding: 0 14px 12px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin }
+#building h3 { margin: 16px 4px 9px; color: #b0c4cf }
+.pointList, .cameraList { display: grid; gap: 4px }
+.pointList.many { max-height: 135px; overflow-y: auto; scrollbar-width: thin }
+#building .pointChoice, #building .cameraRow {
+  display: grid;
+  justify-content: stretch;
+  text-align: left;
+  min-height: 40px;
+  border-radius: 8px;
+  padding: 6px 9px;
+  gap: 9px;
+  grid-template-columns: auto 1fr auto;
+  background: #e1eff909;
+  border: 1px solid transparent;
+}
+#building .pointChoice[aria-pressed=true] { background: #ffd69717; border-color: #ffd6978c }
+.pointChoice b, .cameraRow strong { font-weight: normal; color: var(--gold) }
+.pointChoice small { color: #cad4dc; font-size: 11px }
+#building .cameraRow { grid-template-columns: 50px 21px 1fr; padding: 4px 8px 4px 4px; gap: 7px; font-size: 12px }
+#building .cameraRow:hover, #building .pointChoice:hover { background: #ffffff1d }
+.cameraRow img { width: 50px; height: 34px; object-fit: cover; border-radius: 4px; background: #121a22 }
+.cameraRow strong { text-align: center; font-size: 13px }
+.otherViews button { display: inline-flex; min-height: 33px; margin: 0 4px 3px 0; border-radius: 6px }
+.buildingNotes { color: #bac8d0; margin: 14px 4px 2px; font-size: 12px; line-height: 1.55 }
+.noPoints { margin: 14px 4px 0 }
+.buildingFit { color: var(--gold); text-decoration: none; border-top: 1px solid var(--border); padding: 13px 18px }
+.buildingFit:hover { background: #ffffff12 }
+#buildingPins { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2 }
+.buildingPin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 27px; min-height: 27px;
+  padding: 0;
+  border: none; background: none;
+}
+.buildingPin::before {
+  content: "";
+  width: 10px; height: 10px;
+  background: #182431b8;
+  border-radius: 50%;
+  border: 2px solid #eff4f7;
+  box-shadow: 0 0 0 1px #0b1725, 0 1px 6px #0b1725;
+}
+.buildingPin span {
+  position: absolute; left: 26px;
+  color: #19202b;
+  background: var(--gold);
+  padding: 3px 6px; border-radius: 4px;
+  font: 12px ui,sans-serif; pointer-events: none;
+  display: none;
+}
+.buildingPin.local:not(.selected) { display: none }
+.buildingPin.selected { z-index: 1 }
+.buildingPin.selected span, .buildingPin:hover span { display: block }
+.buildingPin.selected::before, .buildingPin:hover::before {
+  width: 14px; height: 14px;
+  border-color: var(--gold);
+  background: radial-gradient(circle, var(--gold) 2px, #18243177 3px);
+}
+#record .evidence { margin-bottom: 0; color: #ffd697 }
+#record .sources { margin-top: 6px }
+#record select { max-width: 100% }
+@media (max-width: 760px), (max-height: 550px) {
+  .hasBuilding footer, .hasBuilding #stick { display: none }
+  #building, #building.onLeft {
+    left: auto; right: 12px; top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    max-height: calc(100% - 90px); width: min(340px,46vw);
+  }
+  .buildingTitle { padding: 11px 15px 9px }
+  .buildingTitle h2 { font-size: 21px; margin-top: 2px }
+  .buildingFit { padding: 10px 15px }
+  #building h3 { margin: 11px 4px 7px }
+}
+@media (max-width: 610px) and (orientation: portrait) {
+  #building, #building.onLeft { width: auto; left: 10px; right: 10px; max-height: 40% }
+  #building .cameraRow { grid-template-columns: 19px 1fr; padding: 4px; font-size: 11px }
+  .cameraRow img { display: none }
+  .cameraList { grid-template-columns: 1fr 1fr }
+  .pointList.many { max-height: 85px }
+}

@@ -1,0 +1,71 @@
+import { sites } from "./fitGeometry.js";
+import { pickedSite } from "./fitWalk.js";
+import controls from "../public/survey/controls.json" with { type: "json" };
+const { photos } = controls;
+
+// A scan can observe several controls on one structure. Keep the actual
+// marks, including their original image coordinates, keyed by persistent ID.
+const observations = new Map();
+for (const [i, photo] of photos.entries()) {
+  for (const mark of photo.marks) {
+    if (!observations.has(mark.id)) observations.set(mark.id, []);
+    observations.get(mark.id).push({ i, photo, mark });
+  }
+}
+
+export function evidence(site) {
+  const fit = sites[site.id];
+  const points = site.controls.map((c) => ({ ...c, views: observations.get(c.id) || [] }));
+  // The two local Plummer cameras have named points in the photo viewer.
+  // Exclude the fence controls and keep the local origin explicit.
+  if (site.id === "S432") {
+    for (const [id, views] of observations) {
+      const { name } = views[0].mark;
+      if (id.startsWith("plummer-") && Object.hasOwn(fit.points, name))
+        points.push({ id, feature: name, views, local: true });
+    }
+  }
+  const measured = new Set(points.flatMap((p) => p.views.map((v) => v.i)));
+  const references = [];
+  for (const [i, photo] of photos.entries()) {
+    if (measured.has(i) || !(site.views.includes(photo.letter) || fit?.picks?.[photo.letter])) continue;
+    const guide = site.id === "S437" ? "stack" : ["S434", "S435"].includes(site.id) ? "roofs" : null;
+    references.push({ i, photo, guide });
+  }
+  return { points, references };
+}
+
+export function buildingAt(hit, city, early) {
+  if (!hit?.face) return null;
+  const mill = city.place.millPhases;
+  const active = (s) => !early || !mill.laterIds.includes(s.id);
+  const id = pickedSite(hit);
+  if (id) return city.inventory.find((s) => s.id === id && active(s)) || null;
+
+  // The campus, signs and most streamed streets share meshes. Test only
+  // the frontmost building surface, never a footprint beyond the hit.
+  const { object, face, point } = hit;
+  const kind = object.geometry.attributes.ink?.getX(face.a) % 64;
+  if (!object.userData.sign && !(kind <= 24 || kind === 28 || kind === 29 ||
+      kind === 47 || kind === 48 || kind === 49 || kind === 50 || kind === 51 ||
+      kind === 54 || kind === 55 || kind === 62 || kind === 63)) return null;
+  if (object.name === "land") return null;
+
+  let best = null, gap = Infinity;
+  for (const site of early ? city.inventory.concat(mill.early) : city.inventory) {
+    if (!site.parts || !active(site)) continue;
+    for (const [x, y, w, d, angle, shear = 0] of site.parts) {
+      const dx = point.x - x, dy = -point.z - y;
+      const c = Math.cos(angle), s = Math.sin(angle);
+      const u = dx*c + dy*s, v = dy*c - dx*s - u*shear;
+      const distance = Math.hypot(Math.max(0, Math.abs(u)-w/2), Math.max(0, Math.abs(v)-d/2));
+      // Allow for eaves, shop signs and the projecting university portico.
+      const overhang = site.id === "S370" && u < 0 && Math.abs(v) < 7 ? 3.7 : 1.15;
+      if (distance <= overhang && distance < gap) {
+        gap = distance;
+        best = site;
+      }
+    }
+  }
+  return best;
+}

@@ -2,7 +2,7 @@ import {pointTrips,onPoint} from "./peninsula.js";
 import {register} from "./register.js";
 import L from "leaflet";
 import { fromScene } from "./coords.js";
-import controls from "../public/survey/controls.json";
+import controls from "../public/survey/controls.json" with { type: "json" };
 import streets from "../public/survey/streets.json";
 import { boardwalkPath, wharfPath, denny, cherry, path, point, stops } from "./itinerary.js";
 const $ = (id) => document.getElementById(id);

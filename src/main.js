@@ -1,14 +1,17 @@
-import { prepareFits, pickedSite } from "./fitWalk.js";
+import { prepareFits } from "./fitWalk.js";
+import { buildingAt } from "./buildings.js";
+import { buildingInspector } from "./inspector.js";
 import { funnels } from "./funnels.js";
 import {pointTrips,onPoint} from "./peninsula.js";
 import {streetFits} from "./fitSolver.js";
-import {sites as fitSites,camera as fitCamera} from "./fitGeometry.js";
+import {camera as fitCamera} from "./fitGeometry.js";
 import { Vector3, TextureLoader } from "three";
 import { walkHit, landing } from "./hop.js";
-import { photos } from "../public/survey/controls.json";
+import controls from "../public/survey/controls.json" with { type: "json" };
+const { photos } = controls;
 import { showMap } from "./atlas.js";
 import { surveyUI } from "./survey.js";
-let comparison, oldPose, cameras, flight;
+let comparison, oldPose, cameras, flight, inspector;
 function flyTo(target,animate) {
   const from=viewer.camera;
   const distance=from.position.distanceTo(target);
@@ -77,7 +80,7 @@ function restart() {
   jump(0);
 }
 function position(x, y) {
-  $("pickedSite").hidden=true;
+  inspector?.close();
   Object.assign(pose, { x, y, z: terrain.height(x, y) });
   dirty = changed = true;
 }
@@ -458,7 +461,7 @@ function updateUI() {
               ? "Walk back   ·   M for the route map"
               : "Walk back along Cherry   ·   M for the route map"
           : "You’ve reached the mill   ·   Continue onto the wharf"
-        : "Double-click ground to hop   ·   WASD to move   ·   Drag to look   ·   Scroll to zoom";
+        : "Click a building to inspect   ·   Double-click ground to hop   ·   WASD to move   ·   Drag to look   ·   Scroll to zoom";
 }
 function hop(x, y) {
   const from = viewer.camera;
@@ -589,6 +592,7 @@ function frame(now) {
       (!pose.photo && pose.zoom !== zoomTarget) ||
       !!(r || f || turn || ptr || seekActive);
     viewer.draw(pose, effect, fast, flight, cameras);
+    if (!pose.photo && !flight) inspector.draw();
     dirty = changed = false;
     settle = fast ? now + 180 : 0;
   } else if (settle && now >= settle) {
@@ -662,6 +666,7 @@ function wire() {
   };
   const ui = () => {
     const h = document.querySelector(".hud");
+    inspector.close();
     h.hidden = !h.hidden;
     $("fade").hidden = h.hidden;
     $("show").hidden = !h.hidden;
@@ -717,20 +722,18 @@ function wire() {
   };
   canvas.onpointerup=e=>{
     if(ptr && e.pointerId===ptr[2] && tap && Math.hypot(e.clientX-ptr[0],e.clientY-ptr[1])<7){
-      const a=$("pickedSite");
-      a.hidden=true;
+      inspector.close();
       if(cameras.enter(e.clientX,e.clientY,e.pointerType==='touch'))return;
       cleanClick=true;
-      if(pose.y < -720 && pose.y > -970){
-        const hit=walkHit(viewer,canvas,e.clientX,e.clientY);
-        // Reuse the site pick without retaining a streamed mesh.
-        lastPick={x:e.clientX,y:e.clientY,dest:landing(hit,terrain)};
-        const id=hit?.distance<=135 ? pickedSite(hit) : null;
-        if(id){
-          if(city.fitParams[id]){tap=false;return}
-          a.textContent="Fit "+fitSites[id].name+" to photographs →";
-          a.href="fit.html?site="+id;
-          a.hidden=false;
+      const hit=walkHit(viewer,canvas,e.clientX,e.clientY);
+      // Share this tap with the ground hop without retaining a streamed mesh.
+      const dest=landing(hit,terrain);
+      lastPick={x:e.clientX,y:e.clientY,dest};
+      if(!dest){
+        const site=buildingAt(hit,city,pose.earlyMill);
+        if(site){
+          if(playing) play(false);
+          inspector.show(site,e.clientX);
         }
       }
     }
@@ -780,6 +783,7 @@ function wire() {
     }
     if (e.metaKey || e.altKey || e.ctrlKey || document.querySelector("dialog[open]")) return;
     const k = e.key.toLowerCase();
+    if (k === " " && e.target.closest?.("#building, #buildingPins")) return;
     if (
       ["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "s", "a", "d", "shift"].includes(k)
     ) {
@@ -805,7 +809,7 @@ function wire() {
     if (k === "c") $("film").click();
     if (k === "f" && !$("expand").hidden) $("expand").click();
     if (k === "h") ui();
-    if (k === "escape") play(false);
+    if (k === "escape") { inspector.close(); play(false); }
     if (+k >= 1 && +k <= 8) jump(stops[+k - 1][0]);
   };
   window.onkeyup = (e) => keys.delete(e.key.toLowerCase());
@@ -864,6 +868,7 @@ async function init() {
   };
   viewer.resize();
   cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate);
+  inspector = buildingInspector(viewer.camera, (i, id) => comparison.open(i, id));
   wire();
   comparison = surveyUI(
     (q,fly) => {
@@ -886,6 +891,7 @@ async function init() {
     invalidate,
     () => Math.hypot(pose.x + 103, pose.y + 171) < 29,
     city.fitParams,
+    city.inventory,
   );
   jump(stops[(+params.get("stop") || 1) - 1]?.[0] || 0);
   visit(params.get("place"));
@@ -899,6 +905,11 @@ async function init() {
       params.get("mark"),
     );
   else if (params.has("map")) $("map").click();
+  else if (params.has("site") && params.get("ui") !== "0") {
+    const site = city.inventory.concat(pose.earlyMill ? district.early : [])
+      .find(s => s.id === params.get("site") && s.parts);
+    if (site) inspector.show(site);
+  }
   const resize = () => {
     viewer.resize();
     invalidate();

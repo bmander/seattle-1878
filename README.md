@@ -15,6 +15,16 @@ Open [the walk](http://127.0.0.1:3000/) or [Main Street at South Second](http://
 
 The Three.js viewer lives in `src/`. Edit the Python building generators and `register.json` to revise the city. See [Build and check](#build-and-check) for regeneration. The early Blender studies and working research archive are stored separately.
 
+## Inspect a building on the walk
+
+[University](http://127.0.0.1:3000/?stop=1&site=S370) · [Schoolhouse](http://127.0.0.1:3000/?stop=3&site=S000) · [Brown Church](http://127.0.0.1:3000/?stop=4&site=S001)
+
+Click or tap a building to pause and show its surveyed positions. Select a ring in the scene or a named point in the panel. The gold marker follows that point as you pan and zoom. Choose a camera to open the aligned photograph centered on the feature, then use **Walk** or Escape to return to the same selection. Press Escape again, click elsewhere or start walking to close it. The map register also groups photographs by point.
+
+**Observed in** lists actual measurements in the 50 photographs shipped with the walk. A camera may have several marks on one building. The list uses the persistent point ID on each mark in `controls.json`. Visibility is not inferred from a camera's field of view. A building can have other reference photos without any linked point in those views. AW and AX have separate local Plummer picks. The architecture editor retains its additional hand measurements.
+
+The rings indicate the point coordinates even if the model covers them or the local fit has shifted. Building selection uses the first surface hit, exact mesh ranges where available, then the rotated footprints in the active Mill phase. The footprint fallback allows for overhanging roofs, so clicks on shared edges can be ambiguous. Only the open panel loads thumbnails. Full-resolution photographs load on selection.
+
 ## Fit a building to photographs
 
 [Plummer residence](http://127.0.0.1:3000/fit.html?site=S432) · [Probable Plummer stable](http://127.0.0.1:3000/fit.html?site=S438) · [Probable soap factory](http://127.0.0.1:3000/fit.html?site=S437)
