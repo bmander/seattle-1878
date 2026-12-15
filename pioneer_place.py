@@ -19,6 +19,8 @@ def build_place(t):
  OX,OY=origin
  B,L,F=t.box,t.pole,t.face
  boxes=[];buildings=[]
+ from architecture import Fittings
+ t.fittings=Fittings(t,boxes)
  def cp(i):
   x,y,z=t.CP[i]
   return *local(x,y),z
@@ -477,4 +479,5 @@ def build_place(t):
  import felker
  peninsula=felker.build(t,frame,register,barrier,cp)
  t.rotate();t.chunk()
+ t.fittings.save()
  return dict(millPhases=mill_phases,lavaWalks=lava_walks,peninsula=peninsula,bankStep=cp(82),bankWalkAO=commercial.ao_walk,commercialWalks=commercial_walks,cornerWalk=corner_walk,origin=origin,angle=angle,grade=grade,sectionU=section_u,sections=sections,boxes=boxes,buildings=buildings)

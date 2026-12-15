@@ -20,6 +20,7 @@ def build(t,frame,register,barrier,cp):
  def far():t.chunk(X,Y,0)
  def near():t.chunk(X+x,Y+y,1)
  def stop(u,v,W,D):barrier(X+u,Y+v,W,D)
+ t.fittings.begin("S432")
  for (u,v,W,D),name in zip(parts(),['Plummer home','Plummer south wing','Plummer service building']):
   register(X+u,Y+v,W,D,name)
  far()
@@ -132,6 +133,7 @@ def build(t,frame,register,barrier,cp):
  for i in range(3):
   box(23,x-r-.16-.285*i,y+2.57,.01,.32,1.57,.51-i*.154)
   box(23,c,s-r-.17-.24*i,.014,1.56,.25,.47-i*.15)
+ t.fittings.end((2,))
  # Yard building on the Jackson edge of the lot.
  far()
  U,V,W,D=parts()[2]

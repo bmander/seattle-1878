@@ -15,6 +15,29 @@ Open [the walk](http://127.0.0.1:3000/) or [Main Street at South Second](http://
 
 The Three.js viewer lives in `src/`. Edit the Python building generators and `register.json` to revise the city. See [Build and check](#build-and-check) for regeneration. The early Blender studies and working research archive are stored separately.
 
+## Fit a building to photographs
+
+[Plummer residence](http://127.0.0.1:3000/fit.html?site=S432) · [Probable Plummer stable](http://127.0.0.1:3000/fit.html?site=S438) · [Probable soap factory](http://127.0.0.1:3000/fit.html?site=S437)
+
+Open a fit from the building register, from a photograph with **Fit building**, or by clicking the building itself while walking near it. The filmstrip shows photographs whose image bounds overlap the projected building. This test includes partial views and makes no judgment about intervening objects or dates. Curated views appear first. All 50 camera poses and lenses stay fixed.
+
+1. Compare two angles. Press **Frame** to enlarge a distant building or the zoom readout to see the whole plate. Drag empty space to pan. Press **G** to hide guides and **B** for a dashed outline of the original.
+2. Drag a mint point onto a feature you recognize. For crowded corners, select its name and use **Place pick**. Gold rings show measured locations. The other view updates as the building moves.
+3. Use the lock boxes beside dimensions you trust. **Auto-fit** runs on pick changes. With it off, collect several measurements, then choose **Fit all views**. The Measurements tab lists residuals in native scan pixels and lets you exclude uncertain picks without deleting them.
+4. Use **Review fit** to compare the current walk with the draft on the same measurements, then preview a temporary shape or apply it to your local walk. Reload an already open walk to see new changes. **Remove local fit** restores the original building. **File → Reset draft** resets the editor independently. Export JSON before changing browsers or preview addresses. Importing replaces the corresponding draft and can be undone.
+
+The residence starts with 34 local building picks from AW and AX. The two fence markers per photograph stay fixed outside the fit. These same scans informed the original camera estimates, so their residuals are not independent validation. The stable and factory start without observations. The map drawing supplies their initial shapes. Adding new observations never updates the shared Viewfinder solve.
+
+The solver fits eight bounded parameters per building. East and north shifts follow the local Mill Street and South Second axes. Rotation is in degrees about the footprint center. The two spans scale the connected wings together. Floor shift moves the building vertically. Eave height and roof rise scale the walls and roof separately. Openings move with their walls. The solver minimizes a soft-L1 loss on pixel differences with a 4 px transition and weak quadratic penalties toward the original dimensions. These penalties stabilize sparse fits. With only one view, lock depth or position and look for a second bearing. Reported RMS excludes penalties and disabled measurements.
+
+The applied fit changes the resident and streamed vertices, footprint polygons and collision boxes in this browser. Surrounding trees, service buildings, boardwalks and ground stay fixed. Large changes can create overlaps or expose foundations. Exported JSON contains site ID, baseline sizes, parameters, locks and native-pixel observations indexed by camera letter and feature name. Keep the matching camera snapshot with the file. No local adjustments overwrite the published geometry or GeoJSON.
+
+### Extending the editor
+
+- `architecture.py` records the vertex runs and collision boxes for each structure during `python3 town.py`. Its feature points use district metres and absolute model elevations. Keep `public/survey/architecture.json` alongside the matching baked tiles.
+- `python3 fit_scans.py` uses Pillow to refresh the filmstrip thumbnails and pixel dimensions when the camera snapshot or scans change.
+- `src/fitGeometry.js` shares the projection and transforms between editor and walk. `src/fitSolver.js` fits the active measurements. `src/fitWalk.js` applies the selected shapes as geometry streams in. `check-fit.mjs` checks independent projections, simulated recovery, fixed parameters, mesh boundaries and collision transforms.
+
 ## Reconstruction notes
 
 The new 758.3 m walk heads south from Denny Hill via Second, Pike and Third to the university. The original Three.js walk follows a 999.5 m horizontal path from the Territorial University to the mill wharf. Another walk follows Cherry Street for 294.3 m between Front and Fourth. The scene extends the original university and Horton Blender export. Its geographic reference is the same Sanborn tile service used in [Viewfinder](https://viewfinder.bmander.com/). The map, camera comparisons and walk share one coordinate frame.

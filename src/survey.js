@@ -1,9 +1,36 @@
+import {sites,initial,camera,coverage,projection,transform,world} from "./fitGeometry.js";
 import { photos } from "../public/survey/controls.json";
 import {views as roofViews} from "../public/survey/main-roofs.json";
-import {views as stackViews} from "../public/survey/chimney.json";
+import {views as baseStackViews} from "../public/survey/chimney.json";
 const $ = (id) => document.getElementById(id);
 const link = (q) => q.localFit ? q.source : "https://viewfinder.bmander.com/world?sta=" + q.station + "&focus=" + q.photo;
-export function surveyUI(show, back, dirty, nearSchool) {
+export function surveyUI(show, back, dirty, nearSchool, fits={}) {
+  const stackViews={...baseStackViews};
+  // Keep the original scan observations. Only update the predicted locations.
+  for(const q of photos){
+    const cam=camera(q);
+    if(fits.S437 && stackViews[q.letter]){
+      const xy=projection(sites.S437,fits.S437,cam)['Chimney cap'];
+      if(xy)stackViews[q.letter]=[xy[0]/cam.w,xy[1]/cam.h];
+    }
+    if(fits.S432 && q.plummerSpan){
+      const box=coverage(sites.S432,fits.S432,cam)?.box;
+      if(box)q.plummerSpan=[box[0]/cam.w,box[2]/cam.w];
+    }
+    if(fits.S432 && ['AW','AX'].includes(q.letter)){
+      const move=transform(sites.S432,fits.S432);
+      for(const m of q.marks){
+        const pt=sites.S432.points[m.name];
+        if(!pt)continue;
+        const uv=cam.project(move(pt));
+        if(!uv)continue;
+        m.xyz=world(move(pt));
+        m.fit=[uv[0]/cam.w,uv[1]/cam.h];
+        m.err=Math.hypot(uv[0]-m.obs[0]*cam.w,uv[1]-m.obs[1]*cam.h);
+      }
+      q.rms=Math.sqrt(q.marks.reduce((s,m)=>s+m.err*m.err,0)/q.marks.length);
+    }
+  }
   let idx =
       new URLSearchParams(location.search).get("place") === "denny"
         ? photos.findIndex((q) => q.letter === "U")
@@ -261,6 +288,13 @@ export function surveyUI(show, back, dirty, nearSchool) {
     active = true;
     idx = (i + photos.length) % photos.length;
     q = photos[idx];
+    const cam=camera(q);
+    const candidates=Object.keys(sites).filter(id=>coverage(sites[id],initial(sites[id]),cam));
+    const place=new URLSearchParams(location.search).get('place')||'';
+    const selectedSite=(id==='stack'&&candidates.includes('S437')?'S437':null)||
+      candidates.find(id=>place.startsWith(sites[id].walk))||candidates[0];
+    $("fitPhoto").hidden=!selectedSite;
+    if(selectedSite)$("fitPhoto").href="fit.html?site="+selectedSite+"&photo="+q.letter;
     if ($("atlas").open) $("atlas").close();
     const w = q.window,
       lo = w.captured_at_lower?.slice(0, 4),

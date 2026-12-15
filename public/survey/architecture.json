@@ -1,0 +1,765 @@
+{
+ "origin": [
+  -361.81,
+  -586.67
+ ],
+ "angle": -0.5672320068981571,
+ "sites": {
+  "S432": {
+   "name": "Plummer residence",
+   "walk": "plummer",
+   "center": [
+    120.9894595644188,
+    -259.73004982956934,
+    -51.37
+   ],
+   "size": [
+    17.081671226462035,
+    13.740099659138707,
+    5.209441465671987,
+    2.7566361187617883
+   ],
+   "points": {
+    "West peak": [
+     112.18862395118778,
+     -259.4653218813687,
+     -43.40392241556622
+    ],
+    "North eave": [
+     112.21862395118778,
+     -255.5413372806726,
+     -46.16055853432801
+    ],
+    "South eave": [
+     112.21862395118778,
+     -263.38930648206485,
+     -46.16055853432801
+    ],
+    "Front gallery left": [
+     110.6992083830816,
+     -255.7313372806726,
+     -47.669377369265995
+    ],
+    "Front gallery right": [
+     110.6992083830816,
+     -263.19930648206486,
+     -47.669377369265995
+    ],
+    "Front rail left": [
+     110.6992083830816,
+     -255.7813372806726,
+     -46.97937736926599
+    ],
+    "Front rail right": [
+     110.6992083830816,
+     -263.14930648206484,
+     -46.97937736926599
+    ],
+    "West sash north": [
+     112.44862395118778,
+     -258.0753218813687,
+     -46.17937736926599
+    ],
+    "West sash south": [
+     112.44862395118778,
+     -260.8553218813687,
+     -46.17937736926599
+    ],
+    "Front return": [
+     112.44862395118778,
+     -263.14930648206484,
+     -47.669377369265995
+    ],
+    "Front valley": [
+     121.61306481008731,
+     -263.14930648206484,
+     -46.16055853432801
+    ],
+    "South peak": [
+     125.57167999386856,
+     -266.8500996591387,
+     -43.40392241556622
+    ],
+    "Wing right eave": [
+     129.7602951776498,
+     -266.8500996591387,
+     -46.16055853432801
+    ],
+    "Wing left eave": [
+     121.3830648100873,
+     -266.8500996591387,
+     -46.16055853432801
+    ],
+    "South gallery left": [
+     119.86364924198112,
+     -268.3495152272449,
+     -47.669377369265995
+    ],
+    "South gallery right": [
+     129.5302951776498,
+     -268.3495152272449,
+     -47.669377369265995
+    ],
+    "South rail left": [
+     119.86364924198112,
+     -268.3495152272449,
+     -46.97937736926599
+    ],
+    "South rail right": [
+     129.5302951776498,
+     -268.3495152272449,
+     -46.97937736926599
+    ],
+    "West chimney": [
+     117.46526551765525,
+     -259.65225422948834,
+     -41.51367593460705
+    ],
+    "East chimney": [
+     124.70442754680525,
+     -257.5524250255246,
+     -41.35807583077134
+    ],
+    "Front door": [
+     112.44862395118778,
+     -256.6953218813687,
+     -49.269999999999996
+    ],
+    "North peak": [
+     125.57167999386856,
+     -252.61,
+     -43.40392241556622
+    ],
+    "Roof junction": [
+     125.57167999386856,
+     -259.4653218813687,
+     -43.40392241556622
+    ],
+    "Rear valley": [
+     121.61306481008731,
+     -255.7813372806726,
+     -46.16055853432801
+    ],
+    "East north eave": [
+     129.7602951776498,
+     -252.61,
+     -46.16055853432801
+    ],
+    "Inner north eave": [
+     121.3830648100873,
+     -252.61,
+     -46.16055853432801
+    ]
+   },
+   "edges": [
+    [
+     "North eave",
+     "West peak"
+    ],
+    [
+     "West peak",
+     "South eave"
+    ],
+    [
+     "South eave",
+     "Front valley"
+    ],
+    [
+     "Front valley",
+     "Wing left eave"
+    ],
+    [
+     "Wing left eave",
+     "South peak"
+    ],
+    [
+     "South peak",
+     "Wing right eave"
+    ],
+    [
+     "West peak",
+     "Roof junction"
+    ],
+    [
+     "Roof junction",
+     "North peak"
+    ],
+    [
+     "Roof junction",
+     "South peak"
+    ],
+    [
+     "Front rail left",
+     "Front gallery left"
+    ],
+    [
+     "Front gallery left",
+     "Front gallery right"
+    ],
+    [
+     "Front gallery right",
+     "Front rail right"
+    ],
+    [
+     "Front rail right",
+     "Front rail left"
+    ],
+    [
+     "South rail left",
+     "South gallery left"
+    ],
+    [
+     "South gallery left",
+     "South gallery right"
+    ],
+    [
+     "South gallery right",
+     "South rail right"
+    ],
+    [
+     "South rail right",
+     "South rail left"
+    ],
+    [
+     "Front gallery right",
+     "Front return"
+    ],
+    [
+     "South gallery left",
+     "Front valley"
+    ],
+    [
+     "North eave",
+     "Rear valley"
+    ],
+    [
+     "Rear valley",
+     "Roof junction"
+    ],
+    [
+     "Roof junction",
+     "Front valley"
+    ],
+    [
+     "North peak",
+     "East north eave"
+    ],
+    [
+     "East north eave",
+     "Wing right eave"
+    ],
+    [
+     "North peak",
+     "Inner north eave"
+    ],
+    [
+     "Inner north eave",
+     "Rear valley"
+    ]
+   ],
+   "feature": "West peak",
+   "tiles": {
+    "base": [
+     590536,
+     594851
+    ],
+    "-7_-14_1": [
+     32776,
+     47800
+    ]
+   },
+   "boxes": [
+    333,
+    334,
+    336,
+    337,
+    338
+   ]
+  },
+  "S438": {
+   "name": "Plummer stable",
+   "walk": "stable",
+   "center": [
+    119.42,
+    -170.07,
+    -51.21
+   ],
+   "size": [
+    21.4,
+    10.7,
+    5.05,
+    2.83
+   ],
+   "points": {
+    "Eave NW": [
+     108.72,
+     -164.38,
+     -46.32
+    ],
+    "Eave SW": [
+     108.72,
+     -175.76,
+     -46.32
+    ],
+    "Eave SE": [
+     130.45000000000002,
+     -175.76,
+     -46.32
+    ],
+    "Eave NE": [
+     130.45000000000002,
+     -164.38,
+     -46.32
+    ],
+    "Sill NW": [
+     108.72,
+     -164.72,
+     -51.21
+    ],
+    "Sill SW": [
+     108.72,
+     -175.42,
+     -51.21
+    ],
+    "Sill SE": [
+     130.12,
+     -175.42,
+     -51.21
+    ],
+    "Sill NE": [
+     130.12,
+     -164.72,
+     -51.21
+    ],
+    "Front peak": [
+     108.58,
+     -170.07,
+     -42.95
+    ],
+    "Rear peak": [
+     130.45000000000002,
+     -170.07,
+     -43.33
+    ],
+    "West ridge": [
+     108.76,
+     -170.07,
+     -43.33
+    ],
+    "North shoulder": [
+     108.58,
+     -167.60999999999999,
+     -44.370000000000005
+    ],
+    "North parapet": [
+     108.58,
+     -164.72,
+     -44.370000000000005
+    ],
+    "North jamb": [
+     108.6,
+     -168.54,
+     -47.3
+    ],
+    "North threshold": [
+     108.72,
+     -168.54,
+     -51.21
+    ],
+    "North loft window": [
+     108.47,
+     -168.85,
+     -45.61
+    ],
+    "South shoulder": [
+     108.58,
+     -172.53,
+     -44.370000000000005
+    ],
+    "South parapet": [
+     108.58,
+     -175.42,
+     -44.370000000000005
+    ],
+    "South jamb": [
+     108.6,
+     -171.6,
+     -47.3
+    ],
+    "South threshold": [
+     108.72,
+     -171.6,
+     -51.21
+    ],
+    "South loft window": [
+     108.47,
+     -171.29,
+     -45.61
+    ]
+   },
+   "edges": [
+    [
+     "Eave NW",
+     "Eave SW"
+    ],
+    [
+     "Eave SW",
+     "Eave SE"
+    ],
+    [
+     "Eave SE",
+     "Eave NE"
+    ],
+    [
+     "Eave NE",
+     "Eave NW"
+    ],
+    [
+     "Sill NW",
+     "Sill SW"
+    ],
+    [
+     "Sill SW",
+     "Sill SE"
+    ],
+    [
+     "Sill SE",
+     "Sill NE"
+    ],
+    [
+     "Sill NE",
+     "Sill NW"
+    ],
+    [
+     "Sill NW",
+     "Eave NW"
+    ],
+    [
+     "Sill SW",
+     "Eave SW"
+    ],
+    [
+     "Sill SE",
+     "Eave SE"
+    ],
+    [
+     "Sill NE",
+     "Eave NE"
+    ],
+    [
+     "West ridge",
+     "Rear peak"
+    ],
+    [
+     "Eave SE",
+     "Rear peak"
+    ],
+    [
+     "Rear peak",
+     "Eave NE"
+    ],
+    [
+     "Front peak",
+     "North shoulder"
+    ],
+    [
+     "North shoulder",
+     "North parapet"
+    ],
+    [
+     "North parapet",
+     "Eave NW"
+    ],
+    [
+     "Front peak",
+     "South shoulder"
+    ],
+    [
+     "South shoulder",
+     "South parapet"
+    ],
+    [
+     "South parapet",
+     "Eave SW"
+    ],
+    [
+     "North threshold",
+     "North jamb"
+    ],
+    [
+     "North jamb",
+     "South jamb"
+    ],
+    [
+     "South jamb",
+     "South threshold"
+    ]
+   ],
+   "feature": "Front peak",
+   "tiles": {
+    "base": [
+     251067,
+     255437
+    ],
+    "-6_-13_1": [
+     20892,
+     24124
+    ]
+   },
+   "boxes": [
+    165
+   ]
+  },
+  "S437": {
+   "name": "Seattle Soap Factory",
+   "walk": "soap",
+   "center": [
+    121.7,
+    -203.225,
+    -51.04
+   ],
+   "size": [
+    19.8,
+    9.15,
+    6.859999999999999,
+    1.1900000000000048
+   ],
+   "points": {
+    "Eave NW": [
+     111.8,
+     -198.36,
+     -44.255
+    ],
+    "Eave SW": [
+     111.8,
+     -208.09,
+     -44.255
+    ],
+    "Eave SE": [
+     131.91,
+     -208.09,
+     -44.255
+    ],
+    "Eave NE": [
+     131.91,
+     -198.36,
+     -44.255
+    ],
+    "Sill NW": [
+     111.8,
+     -198.65,
+     -51.04
+    ],
+    "Sill SW": [
+     111.8,
+     -207.8,
+     -51.04
+    ],
+    "Sill SE": [
+     131.6,
+     -207.8,
+     -51.04
+    ],
+    "Sill NE": [
+     131.6,
+     -198.65,
+     -51.04
+    ],
+    "North parapet": [
+     111.8,
+     -198.65,
+     -42.629999999999995
+    ],
+    "South parapet": [
+     111.8,
+     -207.8,
+     -42.629999999999995
+    ],
+    "West ridge": [
+     111.8,
+     -203.22500000000002,
+     -42.989999999999995
+    ],
+    "Rear peak": [
+     131.91,
+     -203.22500000000002,
+     -42.989999999999995
+    ],
+    "Chimney cap": [
+     113.08,
+     -209.04000000000002,
+     -39.33
+    ],
+    "Stack base": [
+     113.08,
+     -209.04000000000002,
+     -51.04
+    ],
+    "West lip": [
+     112.372,
+     -209.04000000000002,
+     -39.33
+    ],
+    "West foot": [
+     111.92999999999999,
+     -209.04000000000002,
+     -51.04
+    ],
+    "East lip": [
+     113.788,
+     -209.04000000000002,
+     -39.33
+    ],
+    "East foot": [
+     114.23,
+     -209.04000000000002,
+     -51.04
+    ],
+    "Shed NW": [
+     114.34,
+     -207.8,
+     -46.96
+    ],
+    "Shed SW": [
+     114.34,
+     -211.44,
+     -48.0
+    ],
+    "Shed SE": [
+     124.5,
+     -211.44,
+     -48.0
+    ],
+    "Shed NE": [
+     124.5,
+     -207.8,
+     -46.96
+    ]
+   },
+   "edges": [
+    [
+     "Eave NW",
+     "Eave SW"
+    ],
+    [
+     "Eave SW",
+     "Eave SE"
+    ],
+    [
+     "Eave SE",
+     "Eave NE"
+    ],
+    [
+     "Eave NE",
+     "Eave NW"
+    ],
+    [
+     "Sill NW",
+     "Sill SW"
+    ],
+    [
+     "Sill SW",
+     "Sill SE"
+    ],
+    [
+     "Sill SE",
+     "Sill NE"
+    ],
+    [
+     "Sill NE",
+     "Sill NW"
+    ],
+    [
+     "Sill NW",
+     "Eave NW"
+    ],
+    [
+     "Sill SW",
+     "Eave SW"
+    ],
+    [
+     "Sill SE",
+     "Eave SE"
+    ],
+    [
+     "Sill NE",
+     "Eave NE"
+    ],
+    [
+     "Eave NW",
+     "North parapet"
+    ],
+    [
+     "North parapet",
+     "South parapet"
+    ],
+    [
+     "South parapet",
+     "Eave SW"
+    ],
+    [
+     "West ridge",
+     "Rear peak"
+    ],
+    [
+     "Eave SE",
+     "Rear peak"
+    ],
+    [
+     "Rear peak",
+     "Eave NE"
+    ],
+    [
+     "Chimney cap",
+     "West lip"
+    ],
+    [
+     "West lip",
+     "West foot"
+    ],
+    [
+     "Chimney cap",
+     "East lip"
+    ],
+    [
+     "East lip",
+     "East foot"
+    ],
+    [
+     "Shed NW",
+     "Shed SW"
+    ],
+    [
+     "Shed SW",
+     "Shed SE"
+    ],
+    [
+     "Shed SE",
+     "Shed NE"
+    ],
+    [
+     "Shed NE",
+     "Shed NW"
+    ]
+   ],
+   "feature": "Chimney cap",
+   "tiles": {
+    "base": [
+     241835,
+     250867
+    ],
+    "-6_-13_1": [
+     0,
+     3288
+    ]
+   },
+   "boxes": [
+    158,
+    159,
+    160,
+    161,
+    162
+   ]
+  }
+ }
+}

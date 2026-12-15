@@ -109,6 +109,7 @@ export function stream(viewer, info, invalidate, base, gables) {
       const data = await bytes("coast/" + t.id + ".bin", ctrl.signal);
       if (!ctrl.signal.aborted && t.want) {
         t.group = unpack(data, viewer.material);
+        info.fitGeometry?.(t.group);
         t.applyMill = prepareMill(t.group,info.place);
         t.applyMill(phase);
         viewer.scene.add(t.group);

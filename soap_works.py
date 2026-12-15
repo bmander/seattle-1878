@@ -41,6 +41,7 @@ if __name__=='__main__':register_site()
 def build(t,frame,register,barrier,glass,walks):
  B,F,L=t.box,t.face,t.pole
  z=floor
+ t.fittings.begin("S437")
  for part,label in zip(parts,[name,'South wing','Masonry stack']):
   u,v,w,d=part
   register(*frame(u,v),w,d,label)
@@ -162,6 +163,7 @@ def build(t,frame,register,barrier,glass,walks):
  for q in [-2.64,0,2.64]:sash(q,4.37)
  for q in [-2.64,2.64]:sash(q,.9)
  doors(0,2.16,2.69)
+ t.fittings.end()
  # Short plank paths on the lot frontage meet the Jackson approach at -224.
  # At -205 the terrain changes grids. The southern piece is in peninsula.py.
  x,y=frame(0,0)

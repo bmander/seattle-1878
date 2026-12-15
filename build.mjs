@@ -39,7 +39,7 @@ const html = read("src/index.html", "utf8").replace(
 );
 write(
   dir + "index.html",
-  html.replace("<script>/*APP*/</script>", '<script src="viewer.js?v=stable1"></script>'),
+  html.replace("<script>/*APP*/</script>", '<script src="viewer.js?v=fit1"></script>'),
 );
 import { cpSync } from "node:fs";
 cpSync("public/coast", "dist/coast", { recursive: true });
@@ -84,3 +84,7 @@ const plan={sites:peninsulaSites,levels:[-54.65,-53.5,-52,-50.48].map(contour),
   routes:pointTrips,trees:south.trees,paths:south.paths,rail:south.rail};
 write(dir+"peninsula.html",read("src/peninsula.html","utf8").replace("/*DATA*/",()=>
  JSON.stringify(plan).replaceAll("<","\\u003c")));
+
+copy("src/fit.html",dir+"fit.html");
+copy("src/fit.css",dir+"fit.css");
+await build({entryPoints:["src/fit.js"],bundle:true,minify:true,target:"es2020",outfile:dir+"fit.js"});

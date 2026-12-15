@@ -1331,3 +1331,9 @@ a {
   #roofGuide span:first-child {transform:translate(-50%,calc(-100% - 60px))}
   #roofGuide span:first-child::after {height:54px}
 }
+.photoTools{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+#fitPhoto,#activeFits a{color:var(--gold);font:13px ui,sans-serif;text-decoration:none}
+#activeFits{position:absolute;top:100px;left:3%;z-index:4;display:grid;gap:3px}
+#activeFits a{background:var(--pan);padding:7px 12px;border-radius:6px}
+main.photo #activeFits{display:none}
+@media(max-width:620px){.photoTools{flex-direction:column-reverse;gap:0}#fitPhoto{font-size:11px}}

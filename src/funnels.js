@@ -134,7 +134,8 @@ export function funnels({camera,renderer,scene},photos,open,dirty) {
   }
   function enter(x,y,touch) {
     const choice=pick(x,y,touch?13:5);
-    if(choice && !blocked(scene,caster,choice.point))open(choice.row.i);
+    if(choice && !blocked(scene,caster,choice.point)){open(choice.row.i);return true}
+    return false;
   }
   button.onclick=()=>{
     enabled=!enabled;

@@ -50,6 +50,7 @@ export function prepareMill(group,place) {
     const edits=[];
     let stores=false;
     for(let i=0;i<p.count;i++){
+      if(m.userData?.fitted?.some(([a,b])=>i>=a && i<b))continue;
       const y=-p.getZ(i);
       if(y>=-550)continue;
       const k=ink.getX(i);

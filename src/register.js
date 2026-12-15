@@ -42,6 +42,11 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
     if(row.childElementCount){
       detail.append(tag("small",Object.keys(site.matches).length?"Inspect photographs":"Compare views"),row);
     }
+    if(["S432","S437","S438"].includes(site.id)){
+      const a=tag("a","Fit building to photographs ↗");
+      a.href="fit.html?site="+site.id;
+      detail.append(a,tag("br",""));
+    }
     if(site.walk){
       const walk=tag("button","Walk to this frontage","walkSite");
       walk.onclick=()=>{$("atlas").close();visit(site.walk)};

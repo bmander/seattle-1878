@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Building fit · Seattle 1878</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="fit.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" id="walk" href="./" title="Return to the walk"
+        ><svg
+          width="37"
+          height="36"
+          viewBox="0 0 38 36"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.45"
+        >
+          <path
+            d="M3 31V14L14 4l20 6v21ZM14 4l10 10v17M24 14l10-4M3 14h21M8 31V20h11v11M14 9v3M29 17v8"
+          /></svg
+        ><span>Seattle 1878<small>Return to walk →</small></span></a
+      >
+      <div class="title">
+        <label for="sites">Building fit</label
+        ><select id="sites"></select>
+      </div>
+      <div class="actions">
+        <span id="saved"></span> <button id="undo" title="Undo (Ctrl or ⌘ Z)" aria-label="Undo">↶</button
+        ><button id="redo" title="Redo" aria-label="Redo">↷</button>
+        <button id="files" aria-label="Import, export and reset">File ▾</button>
+        <div id="menu" hidden>
+          <button id="export">Export fit JSON</button><button id="import">Import fit JSON</button
+          ><button id="reset">Reset draft…</button
+          ><input type="file" accept=".json,application/json" id="file" hidden />
+        </div>
+        <button class="primary" id="review">Review fit <span>→</span></button>
+      </div>
+    </header>
+    <main>
+      <section class="desk">
+        <div class="topline">
+          <span class="code" id="letter"></span>
+          <div class="source">
+            <a target="_blank" rel="noopener" id="photoName"></a><small id="credit"></small>
+          </div>
+          <div class="tools">
+            <button
+              id="baseline"
+              aria-pressed="false"
+              title="Show the original outline as a dashed line (B)"
+            >
+              Original</button
+            ><button id="lines" aria-pressed="true" title="Toggle guides (G)">Guides</button>
+            <button id="minus" aria-label="Zoom out">−</button
+            ><button id="zoom" title="Show whole photograph">1×</button
+            ><button id="plus" aria-label="Zoom in">+</button
+            ><button id="frame" title="Frame the building (F)">Frame</button>
+          </div>
+        </div>
+        <div class="image">
+          <canvas
+            id="plate"
+            tabindex="0"
+            aria-label="Drag projected features or click the photo to mark the selected feature"
+          ></canvas>
+          <div id="legend">
+            <span><i></i>Model</span><span><i></i>Pick</span><span id="resid"></span>
+          </div>
+          <div id="keyhint">Drag a point to match it · Scroll to zoom · Drag the photo to pan</div>
+        </div>
+        <div class="pickbar">
+          <div>
+            <label for="feature">Feature</label
+            ><select id="feature"></select>
+          </div>
+          <span id="delta"></span
+          ><button
+            id="place"
+            aria-pressed="false"
+            title="Click anywhere on the photograph to mark this feature"
+          >
+            Place pick</button
+          ><button id="remove" title="Remove selected measurement (Delete)">Remove</button>
+          <label class="check"><input type="checkbox" id="auto" checked />Auto-fit</label>
+        </div>
+        <div class="films">
+          <div class="sectionHead">
+            <label id="count"></label><small id="filmNote">In frame · visibility unverified</small>
+          </div>
+          <div id="strip"></div>
+        </div>
+      </section>
+      <aside>
+        <section class="compare">
+          <div class="sectionHead">
+            <label for="compare">Compare</label
+            ><select id="compare"></select>
+          </div>
+          <button id="swap" title="Swap the two photographs">
+            <canvas id="other"></canvas><span>Swap views ⇄</span>
+          </button>
+        </section>
+        <section class="stats">
+          <div><small>Reprojection RMS</small><output id="rms"></output></div>
+          <div><small>Active picks</small><output id="picks"></output></div>
+          <button class="accent" id="solve">Fit all views</button>
+        </section>
+        <div class="tabs">
+          <button id="parameters" aria-pressed="true">Geometry</button
+          ><button id="matches" aria-pressed="false">Measurements</button>
+        </div>
+        <div id="panel">
+          <div id="geometry">
+            <div class="sectionHead"><small>Adjust dimensions · m or °</small><small>Lock</small></div>
+            <div id="fields"></div>
+            <button id="restore">Restore original geometry</button>
+          </div>
+          <div id="measurements" hidden></div>
+          <p id="caution"></p>
+          <button id="help">How fitting works →</button>
+        </div>
+      </aside>
+    </main>
+    <dialog id="modal">
+      <form method="dialog"><button aria-label="Close" class="close">×</button></form>
+      <div id="content"></div>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+    <script src="fit.js"></script>
+  </body>
+</html>

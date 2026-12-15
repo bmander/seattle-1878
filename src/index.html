@@ -3,6 +3,7 @@
 <title>Seattle, 1878 · Denny Hill to Yesler’s Mill</title><link rel="icon" href="data:,"><style>/*CSS*/</style></head>
 <body>
 <main><canvas id="world" aria-label="Walk through Seattle in 1878"></canvas>
+<div id="activeFits"><a id="pickedSite" hidden></a></div>
 <div id="fade"></div>
 <div class="hud">
 <header><div class="eyebrow"><svg viewBox="0 0 30 22" width="28" height="22"><path d="M1 21V1H29V21Z M1 16L9 7 18 17 M14 12L19 6 29 17"/><circle cx="14" cy="5" r="1"/></svg> Seattle <b>·</b> 1878</div>
@@ -33,7 +34,7 @@
 <div class="photoBar">
 <button id="exit" aria-label="Return to walk" title="Return to walk (Esc)"><svg viewBox="0 0 22 22"><path d="M19 11H3m7-7-7 7 7 7"/></svg>Walk</button>
 <div class="photoTitle"><small id="pn"></small><h2 id="pname"></h2></div>
-<button id="inspect" aria-expanded="false" aria-controls="detailPanel">Details</button>
+<div class="photoTools"><a id="fitPhoto" hidden>Fit building</a><button id="inspect" aria-expanded="false" aria-controls="detailPanel">Details</button></div>
 </div>
 <div id="blender">
 <button id="meshOnly">Model</button><input type="range" id="mix" min="0" max="100" value="70" aria-label="Photograph opacity"><button id="photoOnly">Photo</button>
@@ -82,6 +83,7 @@
 <p>Look south from Denny Hill for Mount Rainier, or west from the end of Yesler’s wharf for the Olympics. In photograph U, Mount Rainier was hand-drawn onto the negative. The real summit falls beyond the right edge of U’s frame. Switch to W or Z to see where it falls in the model.</p>
 <p>Regional relief uses <a target="_blank" rel="noopener" href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> from USGS, NOAA and Canadian sources. The waterfront before filling, forests and weather are estimates. Clouds use <a target="_blank" rel="noopener" href="https://polyhaven.com/a/belfast_sunset_puresky">Belfast Sunset</a> by Dimitrios Savva, Jarod Guest and Greg Zaal. <a href="distance/credits.txt" target="_blank" rel="noopener">Terrain and sky credits</a></p>
 <p>North of campus, explore <a href="?place=union">Union Street</a> or the <a href="?place=cottages">cottage yards</a>. Compare the two gables in <a href="?place=cottages&amp;photo=Y&amp;mark=OBCWOPQPJVGLY&amp;split=1">photo Y</a>. The peaks are survey points. The street entrances, fence lines and depths of the sheds are estimates.</p>
+<p><a href="./fit.html">Fit buildings to photographs · Main and Jackson</a></p>
 <p><a href="./peninsula.html">Jackson to King · peninsula plan and photographs</a></p>
 <p><a href="./felker.html">Felker House · compare Peiser’s print with the model</a></p>
 <p><a href="./commercial.html">Commercial Street plan, building sources and grade</a></p>

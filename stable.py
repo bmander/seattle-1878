@@ -25,6 +25,7 @@ if __name__=="__main__":register_site()
 def build(t,frame,register,barrier,glass,walks):
  B,F,L=t.box,t.face,t.pole
  z=floor
+ t.fittings.begin("S438")
  register(*frame(u,v),length,width,name)
  # West is the wagon end. Stop the solid shell short to leave a deep jamb.
  x,y=frame(west,v)
@@ -105,6 +106,7 @@ def build(t,frame,register,barrier,glass,walks):
  box(4,0,-.1,2.54,1.74,.262,.09)
  box(5,0,-.057,5.42,1.263,.15,1.14)
  for i in range(8):box(22,0,-.15,5.445+.14*i,1.28,.127,.073)
+ t.fittings.end()
  # Two perpendicular walks, a cart apron and a low wheel threshold.
  x,y=frame(0,0)
  for a,b,c,d,top,turn in [(105.84,107.52,-177.25,-157,-51.34,127),

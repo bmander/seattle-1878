@@ -1,6 +1,8 @@
+import { prepareFits, pickedSite } from "./fitWalk.js";
 import { funnels } from "./funnels.js";
 import {pointTrips,onPoint} from "./peninsula.js";
-import { Vector3, TextureLoader } from "three";
+import {sites as fitSites} from "./fitGeometry.js";
+import { Vector3, TextureLoader, Raycaster } from "three";
 import { photos } from "../public/survey/controls.json";
 import { showMap } from "./atlas.js";
 import { surveyUI } from "./survey.js";
@@ -73,6 +75,7 @@ function restart() {
   jump(0);
 }
 function position(x, y) {
+  $("pickedSite").hidden=true;
   Object.assign(pose, { x, y, z: terrain.height(x, y) });
   dirty = changed = true;
 }
@@ -361,6 +364,7 @@ function updateUI() {
     else if(u< -58 && v< -284) title="Tidal beach";
     else if(u< -56 && v< -264) title="Jackson Street landing";
     else if(v < -290 && v> -330 && u < -31) title = "Felker House";
+    else if(u>=91 && u<135 && v> -196 && v< -177.25) title="Main and South Second";
     else if(u>=91 && u<135 && v>= -184 && v< -156) title="Main · probable Plummer stable";
     else if(u>=92 && u<135 && v< -184 && v>= -222) title="Main · probable soap factory";
     else if(u>42 && u<=108 && v<=-147 && v > -205) title="Main and South Second";
@@ -649,7 +653,7 @@ function wire() {
     if(flight || pose.photo || e.button!==0 || !e.isPrimary)return;
     canvas.setPointerCapture(e.pointerId);
     ptr=[e.clientX,e.clientY,e.pointerId];
-    tap=cameras.visible.length>0;
+    tap=cameras.visible.length>0 || (pose.y < -720 && pose.y > -970);
   };
   canvas.onpointermove=e=>{
     if(!ptr) {
@@ -668,8 +672,25 @@ function wire() {
     if(playing)updateUI();
   };
   canvas.onpointerup=e=>{
-    if(ptr && e.pointerId===ptr[2] && tap && Math.hypot(e.clientX-ptr[0],e.clientY-ptr[1])<7)
-      cameras.enter(e.clientX,e.clientY,e.pointerType==='touch');
+    if(ptr && e.pointerId===ptr[2] && tap && Math.hypot(e.clientX-ptr[0],e.clientY-ptr[1])<7){
+      const a=$("pickedSite");
+      a.hidden=true;
+      if(!cameras.enter(e.clientX,e.clientY,e.pointerType==='touch') && pose.y < -720 && pose.y > -970){
+        const ray=new Raycaster(),hits=[];
+        ray.far=135;
+        ray.setFromCamera({x:2*e.clientX/canvas.clientWidth-1,y:1-2*e.clientY/canvas.clientHeight},viewer.camera);
+        viewer.scene.traverseVisible(m=>{
+          if(m.isMesh && m.material.depthWrite && m.layers.test(ray.layers))m.raycast(ray,hits);
+        });
+        const id=pickedSite(hits.sort((a,b)=>a.distance-b.distance)[0]);
+        if(id){
+          if(city.fitParams[id]){tap=false;return}
+          a.textContent="Fit "+fitSites[id].name+" to photographs →";
+          a.href="fit.html?site="+id;
+          a.hidden=false;
+        }
+      }
+    }
     tap=false;
   };
   canvas.onpointerleave=()=>{if(!ptr)cameras.hover()};
@@ -752,12 +773,14 @@ async function init() {
   ]);
   city = JSON.parse(new TextDecoder().decode(info));
 
+  prepareFits(city,params);
   viewer = createViewer(canvas, grounds, shore, ranges, probe, slope);
   const district=city.place.millPhases;
   const later=params.get("mill")==="later" || district.laterIds.includes(params.get("site"));
   pose.earlyMill=!later;
   $("millPhase").value=later?"later":"early";
   const block=unpack(base,viewer.material);
+  city.fitGeometry?.(block);
   viewer.scene.add(block);
   const gables=unpack(await bytes("coast/"+city.tiles.find(id=>id.endsWith("_3"))+".bin"),viewer.material);
   wind = plume(viewer.scene);
@@ -800,6 +823,7 @@ async function init() {
     },
     invalidate,
     () => Math.hypot(pose.x + 103, pose.y + 171) < 29,
+    city.fitParams,
   );
   jump(stops[(+params.get("stop") || 1) - 1]?.[0] || 0);
   visit(params.get("place"));
