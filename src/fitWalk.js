@@ -1,11 +1,21 @@
-import { sites, angle, storage, valid, transform, world, local, initial } from "./fitGeometry.js";
+import {
+  sites,
+  angle,
+  storage,
+  upgrade,
+  valid,
+  transform,
+  world,
+  local,
+  initial,
+} from "./fitGeometry.js";
 
 export function applied(id) {
   const site = sites[id];
   try {
     const entry = JSON.parse(localStorage.getItem(storage + id + ".walk"));
-    if (valid(site, entry?.params) && JSON.stringify(entry.base) === JSON.stringify(site.size))
-      return entry.params;
+    const params = upgrade(site, entry?.params);
+    if (valid(site, params) && JSON.stringify(entry.base) === JSON.stringify(site.size)) return params;
   } catch {}
   return initial(site);
 }
@@ -49,7 +59,7 @@ export function prepareFits(info, params) {
   info.fitParams = {};
   for (const [id, site] of Object.entries(sites)) {
     const preview = params.get("fit") === id;
-    const override = preview ? params.get("shape")?.split(",").map(Number) : null;
+    const override = preview ? upgrade(site, params.get("shape")?.split(",").map(Number)) : null;
     const p = preview && valid(site, override) ? override : applied(id);
     if (p.some((v, i) => v !== initial(site)[i]) || preview) {
       info.fitParams[id] = p;

@@ -3,7 +3,7 @@
 import data from "../public/survey/architecture.json" with { type: "json" };
 import sizes from "../public/survey/thumb/sizes.json" with { type: "json" };
 export const { sites, angle, origin } = data;
-export const fields = [
+const common = [
   "East shift",
   "North shift",
   "Floor shift",
@@ -13,18 +13,23 @@ export const fields = [
   "Eave height",
   "Roof rise",
 ];
+const factory = (s) => s === sites.S437;
+export const fields = (s) => (factory(s) ? [...common, "Stack shift"] : common);
+// Keep previously exported drafts, applied fits and bookmarked walk previews usable.
+export const upgrade = (s, p) => (factory(s) && Array.isArray(p) && p.length === 8 ? [...p, 0] : p);
 export const storage = "sea1878.fit.v1.";
-export const initial = (s) => [0, 0, 0, 0, ...s.size];
+export const initial = (s) => upgrade(s, [0, 0, 0, 0, ...s.size]);
 export const bounds = (s) => [
   [-6, 6],
   [-6, 6],
   [-1.8, 1.8],
   [-30, 30],
   ...s.size.map((v, i) => [v * (i === 3 ? 0.4 : 0.68), v * (i === 3 ? 2 : 1.32)]),
+  ...(factory(s) ? [[-2.5, 5]] : []),
 ];
 export const valid = (s, p) =>
   Array.isArray(p) &&
-  p.length === 8 &&
+  p.length === fields(s).length &&
   bounds(s).every(([a, b], i) => Number.isFinite(p[i]) && p[i] >= a && p[i] <= b);
 const c = Math.cos(angle),
   d = Math.sin(angle);
@@ -53,7 +58,11 @@ export function transform(s, p) {
         : k <= H
           ? (k * p[6]) / H
           : p[6] + Math.min(1, (k - H) / R) * p[7] + Math.max(0, k - H - R);
-    return [u + p[0] + i * C - j * S, v + p[1] + i * S + j * C, z + p[2] + height];
+    // soap_works.py builds the battered shaft as a single sleeve between
+    // the plinth and the neck. Translate all the neck and crown rings as
+    // a unit, leaving the flue opening, parapet, walls and foot intact.
+    const extension = factory(s) && h > s.points["Chimney cap"][2] - 2.6 ? p[8] : 0;
+    return [u + p[0] + i * C - j * S, v + p[1] + i * S + j * C, z + p[2] + height + extension];
   };
 }
 export function camera(q) {
@@ -96,10 +105,25 @@ export function newDraft(id, views) {
             ];
           }
       }
-  return { schema: 1, id, base: site.size, params: initial(site), locked: Array(8).fill(false), obs };
+  return {
+    schema: 1,
+    id,
+    base: site.size,
+    params: initial(site),
+    locked: fields(site).map((_, i) => i === 8),
+    obs,
+  };
 }
 export function validateDraft(record, views) {
   const s = sites[record?.id];
+  if (
+    factory(s) &&
+    Array.isArray(record.params) &&
+    record.params.length === 8 &&
+    Array.isArray(record.locked) &&
+    record.locked.length === 8
+  )
+    record = { ...record, params: upgrade(s, record.params), locked: [...record.locked, true] };
   if (
     !Object.hasOwn(sites, record?.id) ||
     record.schema !== 1 ||
@@ -109,7 +133,7 @@ export function validateDraft(record, views) {
     typeof record.obs !== "object" ||
     Array.isArray(record.obs) ||
     !Array.isArray(record.locked) ||
-    record.locked.length !== 8 ||
+    record.locked.length !== fields(s).length ||
     record.locked.some((b) => typeof b !== "boolean")
   )
     throw Error("Incompatible building or parameters");

@@ -67,7 +67,8 @@
             aria-label="Drag projected features or click the photo to mark the selected feature"
           ></canvas>
           <div id="legend">
-            <span><i></i>Model</span><span><i></i>Pick</span><span id="resid"></span>
+            <span><i></i>Model</span><span><i></i>Pick</span><span id="resid"></span
+            ><span id="houseLegend" hidden><i></i>Plummer</span>
           </div>
           <div id="keyhint">Drag a point to match it · Scroll to zoom · Drag the photo to pan</div>
         </div>
@@ -109,10 +110,66 @@
           <button class="accent" id="solve">Fit all views</button>
         </section>
         <div class="tabs">
+          <button id="study" aria-pressed="false" hidden>Chimney</button>
           <button id="parameters" aria-pressed="true">Geometry</button
           ><button id="matches" aria-pressed="false">Measurements</button>
         </div>
         <div id="panel">
+          <section id="chimney" hidden>
+            <div class="sectionHead">
+              <small>Single-view trial · AB</small>
+              <a id="trialLink"></a>
+            </div>
+            <h2>Is this the factory stack?</h2>
+            <p id="sightline"></p>
+            <div class="studyLinks">
+              <a id="tryStack" target="_blank" rel="noopener">Walk with trial →</a>
+              <button id="inspectStack">Inspect cap</button>
+            </div>
+            <label class="check"
+              ><input id="house" type="checkbox" /> Show Plummer roof and both chimneys</label
+            >
+            <p>
+              With the roof, footprint and grade fixed, the AB pick raises the stack <b>1.25 m</b>. The
+              tip still lands 3.1 px right of the mark. Moving the pick up or down two pixels changes the
+              rise by about 0.4 m.
+            </p>
+            <figure>
+              <svg
+                viewBox="895 395 146 128"
+                role="img"
+                aria-label="Glover’s drawing with vertical spans at the west front and the chimney"
+              >
+                <image href="survey/stable-wide.png" width="1350" height="890" />
+                <path
+                  d="M906 442v48m-2-48h4m-4 48h4 M954 415v87m-2-87h4m-4 87h4"
+                  stroke="#ffcc74"
+                  stroke-width="2.4"
+                />
+                <path
+                  d="M906 442v48m-2-48h4m-4 48h4 M954 415v87m-2-87h4m-4 87h4"
+                  stroke="#132327"
+                  stroke-width="1"
+                />
+              </svg>
+              <figcaption>
+                <a href="https://www.loc.gov/item/75696660/" target="_blank" rel="noopener"
+                  >Glover, 1878 ↗</a
+                >
+                · Main and South Second
+              </figcaption>
+            </figure>
+            <p>
+              The drawn stack spans about 87 pixels and the front wall 48. That ratio of 1.8 exceeds both
+              the original model’s 1.4 and the trial’s 1.5. Glover drew a prominent chimney. His
+              illustration supplies no survey heights.
+            </p>
+            <p>
+              Enoch &amp; Heckson advertised at this intersection in April 1878. Their notice leaves the
+              corner unspecified. The photograph’s date range ends in 1877.
+            </p>
+            <a href="survey/S437-trial.json" download>Download original trial JSON ↓</a>
+          </section>
           <div id="geometry">
             <div class="sectionHead"><small>Adjust dimensions · m or °</small><small>Lock</small></div>
             <div id="fields"></div>

@@ -1,3 +1,5 @@
+import trial from "../public/survey/S437-trial.json" with { type: "json" };
+
 import survey from "../public/survey/controls.json" with { type: "json" };
 import {
   sites,
@@ -15,6 +17,16 @@ import {
 import { fit, measures, rms } from "./fitSolver.js";
 import { applied } from "./fitWalk.js";
 
+const sightlines = {
+  AB: "The AB trial tests the upper edge of a dark patch above the trees. The Plummer roof also projects here. No second view confirms the mark.",
+  AU: "From Beacon Hill, the cap falls against a pale wall above a dark roof. The factory spans about 30 pixels. A separate chimney is hard to distinguish.",
+  AR: "In the Denny Hill panorama the predicted cap sits just above the tree. The pale background has no distinct stack at that spot.",
+  W: "The tree covers the expected stack and much of the ridge. Only the eastern end projects clear of its crown.",
+  Z: "The entire building spans about 35 pixels here. The roof merges into the distant shoreline.",
+  A: "The Front Street shop row blocks the factory. The original sightline to the cap intersects a building about 250 m from the camera.",
+  E: "The grocery frontage crosses the original sightline to the cap about 90 m from the camera. Its edges belong to the foreground.",
+};
+
 const $ = (id) => document.getElementById(id);
 const views = survey.photos.map(camera);
 const url = new URL(location.href);
@@ -25,6 +37,7 @@ const active = (el) => el.getAttribute("aria-pressed") === "true";
 const undo = [],
   redo = [],
   imgs = new Map();
+let testing = false;
 let site, id, draft, feature, primary, secondary, available, home, view, drag, hover, timeout;
 let handles = [],
   inputs = [],
@@ -39,6 +52,11 @@ function announce(t) {
   timeout = setTimeout(() => ($("toast").hidden = true), 3500);
 }
 function store() {
+  // Trial edits stay in memory. Applying to the local walk is still explicit.
+  if (testing) {
+    $("saved").textContent = "Trial · Export to save";
+    return;
+  }
   try {
     localStorage.setItem(storage + id, JSON.stringify(draft));
     $("saved").textContent = "Saved locally";
@@ -129,6 +147,31 @@ function paint(el, q, v, small) {
     ctx.moveTo(...a);
     ctx.lineTo(...b);
   };
+  if (id === "S437" && $("house").checked) {
+    // Independent context only. Never register handles or picks for the house.
+    const house = sites.S432;
+    const roof = projection(house, initial(house), q);
+    ctx.save();
+    ctx.beginPath();
+    for (const [a, b] of house.edges) {
+      if (/gallery|rail|return/i.test(a + b) || !roof[a] || !roof[b]) continue;
+      line(xy(roof[a]), xy(roof[b]));
+    }
+    for (const key of ["West chimney", "East chimney"]) {
+      if (!roof[key]) continue;
+      const [x, y] = xy(roof[key]);
+      const r = small ? 2 : 5;
+      ctx.moveTo(x + r, y);
+      ctx.arc(x, y, r, 0, 2 * Math.PI);
+    }
+    ctx.strokeStyle = "#1a1331bd";
+    ctx.lineWidth = small ? 2.3 : 3.5;
+    ctx.stroke();
+    ctx.strokeStyle = "#e3b7ff";
+    ctx.lineWidth = small ? 1 : 1.7;
+    ctx.stroke();
+    ctx.restore();
+  }
   if (active($("baseline"))) {
     const old = projection(site, initial(site), q);
     ctx.beginPath();
@@ -222,6 +265,7 @@ function draw() {
   paint(canvas, primary, view, false);
   paint($("other"), secondary, focus(secondary), true);
   $("zoom").textContent = Number(view.scale.toFixed(1)) + "×";
+  $("houseLegend").hidden = id !== "S437" || !$("house").checked;
   $("legend").hidden = !active($("lines"));
 }
 function renderMeasurements(rows) {
@@ -328,6 +372,8 @@ function setPhoto(q) {
   drag = null;
   pressed($("place"), false);
   $("letter").textContent = q.letter;
+  $("sightline").textContent = sightlines[q.letter] || "";
+  $("inspectStack").textContent = q.letter === "AB" ? "Inspect cap" : "Inspect AB";
   $("photoName").textContent = q.title + " →";
   $("photoName").href =
     q.source || "https://viewfinder.bmander.com/world?sta=" + q.station + "&focus=" + q.photo;
@@ -357,7 +403,18 @@ function setPhoto(q) {
   else if (dx + card.offsetWidth > strip.clientWidth)
     strip.scrollLeft += dx + card.offsetWidth - strip.clientWidth;
 }
-function loadSite(key, letter, imported) {
+function loadSite(key, letter, imported, useTrial = false) {
+  testing = useTrial && key === trial.id;
+  if (!testing) url.searchParams.delete("trial");
+  $("house").checked = false;
+  $("study").hidden = key !== trial.id;
+  $("reset").textContent = testing ? "Reset trial" : "Reset draft…";
+  $("import").disabled = testing;
+  $("import").title = testing ? "Return to your draft before importing a file" : "";
+  $("trialLink").href = testing ? "?site=S437&photo=AB" : "?site=S437&photo=AB&trial=chimney";
+  $("trialLink").textContent = testing ? "Return to draft" : "Open trial →";
+  $("tryStack").href = "./?place=soap&fit=S437&shape=" + trial.params.join(",");
+  pressed($("baseline"), testing);
   id = key;
   site = sites[key];
   $("sites").value = key;
@@ -373,13 +430,17 @@ function loadSite(key, letter, imported) {
   } catch {
     announce("Could not read a compatible draft. Showing original geometry.");
   }
-  draft = saved || newDraft(id, views);
+  draft = testing ? validateDraft(structuredClone(trial), views) : saved || newDraft(id, views);
   if (imported) {
     checkpoint();
     draft = imported;
     store();
   }
-  $("saved").textContent = imported || saved ? "Saved locally" : "Original model";
+  $("saved").textContent = testing
+    ? "Temporary trial"
+    : imported || saved
+      ? "Saved locally"
+      : "Original model";
   feature = site.feature;
   $("walk").href = "./?place=" + site.walk;
   const preferred = ["AW", "AX", "AB", "AR", "AU"];
@@ -390,7 +451,7 @@ function loadSite(key, letter, imported) {
     )
     .sort((a, b) => rank(a) - rank(b));
   primary = available.find((q) => q.letter === letter) || available[0];
-  secondary = available.find((q) => q !== primary);
+  secondary = testing && primary.letter === "AB" ? byLetter("AU") : available.find((q) => q !== primary);
   $("feature").replaceChildren(...Object.keys(site.points).map((k) => option(k, k)));
   $("count").textContent = available.length + " candidate views";
   cards = available.map((q) => {
@@ -410,7 +471,7 @@ function loadSite(key, letter, imported) {
   });
   $("strip").replaceChildren(...cards.map((c) => c.b));
   $("strip").scrollLeft = 0;
-  inputs = fields.map((name, i) => {
+  inputs = fields(site).map((name, i) => {
     const el = document.createElement("div");
     el.className = "field";
     const txt = document.createElement("span");
@@ -456,6 +517,7 @@ function loadSite(key, letter, imported) {
   });
   $("fields").replaceChildren(...inputs.map((i) => i.el));
   setPhoto(primary);
+  choosePanel(testing ? "study" : "parameters");
 }
 function screen(e) {
   const b = canvas.getBoundingClientRect();
@@ -596,15 +658,29 @@ $("compare").onchange = (e) => {
   draw();
 };
 $("sites").onchange = (e) => loadSite(e.target.value, primary.letter);
-for (const tab of ["parameters", "matches"])
-  $(tab).onclick = () => {
-    const geo = tab === "parameters";
-    pressed($("parameters"), geo);
-    pressed($("matches"), !geo);
-    $("geometry").hidden = !geo;
-    $("measurements").hidden = geo;
-    refresh();
-  };
+const panels = { parameters: "geometry", matches: "measurements", study: "chimney" };
+function choosePanel(name) {
+  for (const [tab, panel] of Object.entries(panels)) {
+    pressed($(tab), tab === name);
+    $(panel).hidden = tab !== name;
+  }
+  $("panel").scrollTop = 0;
+  refresh();
+}
+for (const tab of Object.keys(panels)) $(tab).onclick = () => choosePanel(tab);
+$("house").onchange = () => {
+  pressed($("lines"), true);
+  draw();
+};
+$("inspectStack").onclick = () => {
+  feature = "Chimney cap";
+  setPhoto(byLetter("AB"));
+  const [x, y] = trial.obs.AB[feature];
+  view = { x, y, scale: 39 };
+  pressed($("lines"), true);
+  pressed($("baseline"), true);
+  refresh();
+};
 
 function modal(html) {
   $("content").innerHTML = html;
@@ -615,7 +691,7 @@ $("help").onclick = () =>
 <p>Pick a roof corner or chimney that you can actually identify. Drag the mint model point onto it, or choose a feature and use <b>Place pick</b>. Gold rings are observations. Select the second photograph to swap views.</p>
 <p>With auto-fit on, moving a pick adjusts the unlocked dimensions across all active measurements. Lock values you trust, particularly with only one angle. The solver limits the influence of large errors and favors the original model when evidence is sparse.</p>
 <p>Use Measurements to exclude questionable picks. RMS is the root mean square distance in original scan pixels. Toggle Original (B) for a dashed reference outline. A smaller number can still result from a mistaken correspondence.</p>
-<p>East and north follow the local street grid. Spans scale the connected walls and wings together. Eave height is measured from the model datum and roof rise from eave to ridge. Fixed cameras include locally fitted AW and AX. Their 34 building picks helped construct the original model.</p>
+<p>East and north follow the local street grid. Spans scale the connected walls and wings together. Eave height is measured from the model datum and roof rise from eave to ridge. Stack shift adds height to the factory chimney alone. Fixed cameras include locally fitted AW and AX. Their 34 building picks helped construct the original model.</p>
 <p>Drafts are stored per building in this browser. Review to preview or apply them to your walk. Export JSON to share a fit. No edits go to Viewfinder.</p>`);
 $("files").onclick = () => ($("menu").hidden = !$("menu").hidden);
 document.addEventListener("click", (e) => {
@@ -646,6 +722,10 @@ $("file").onchange = async (e) => {
   }
 };
 $("reset").onclick = () => {
+  if (testing) {
+    change(() => (draft = structuredClone(trial)));
+    return;
+  }
   modal(
     '<h2>Reset draft?</h2><p>Restore the original measurements, dimensions and locks for this building. The applied walk is unchanged.</p><button class="primary" id="confirm">Reset draft</button>',
   );
@@ -662,7 +742,12 @@ $("review").onclick = () => {
   const n = new Set(rows.filter((r) => r.use).map((r) => r.letter)).size;
   modal(`<h2>${site.name}</h2>
     <p>${n} contributing views · ${rows.filter((r) => r.use).length} picks<br>${n ? "RMS on these picks &nbsp; " + fmt(rms(measures(draft, views, start))) + " → " + fmt(rms(rows)) + " px" : "Manual adjustment without photo measurements"}</p>
-    <table><tr><th>Parameter</th><th>Walk</th><th>Draft</th></tr>${fields.map((k, i) => `<tr><td>${k} ${i === 3 ? "°" : "m"}</td><td>${fmt(start[i])}</td><td>${fmt(draft.params[i])}</td></tr>`).join("")}</table>
+    <table><tr><th>Parameter</th><th>Walk</th><th>Draft</th></tr>${fields(site)
+      .map(
+        (k, i) =>
+          `<tr><td>${k} ${i === 3 ? "°" : "m"}</td><td>${fmt(start[i])}</td><td>${fmt(draft.params[i])}</td></tr>`,
+      )
+      .join("")}</table>
     <p>${n < 2 ? "Limited photographic evidence. " : ""}Preview the mesh, entrances and nearby lots for conflicts. Applying changes this browser’s walk and map. Terrain and boardwalks stay fixed. Shared data and cameras are unchanged.</p>
     <a id="preview" href="./?place=${site.walk}&fit=${id}&shape=${draft.params.join(",")}" target="_blank" rel="noopener">Preview in walk →</a>
     <button class="primary" id="apply" ${diff ? "" : "disabled"}>Apply to my walk</button>
@@ -715,7 +800,12 @@ window.onkeydown = (e) => {
 };
 $("sites").replaceChildren(...Object.entries(sites).map(([key, s]) => option(key, s.name)));
 const requested = url.searchParams.get("site");
-loadSite(Object.hasOwn(sites, requested) ? requested : "S432", url.searchParams.get("photo"));
+loadSite(
+  Object.hasOwn(sites, requested) ? requested : "S432",
+  url.searchParams.get("photo"),
+  null,
+  url.searchParams.get("trial") === "chimney",
+);
 const resize = new ResizeObserver(draw);
 resize.observe(canvas);
 resize.observe($("other"));

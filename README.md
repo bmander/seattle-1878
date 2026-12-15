@@ -28,7 +28,7 @@ Open a fit from the building register, from a photograph with **Fit building**, 
 
 The residence starts with 34 local building picks from AW and AX. The two fence markers per photograph stay fixed outside the fit. These same scans informed the original camera estimates, so their residuals are not independent validation. The stable and factory start without observations. The map drawing supplies their initial shapes. Adding new observations never updates the shared Viewfinder solve.
 
-The solver fits eight bounded parameters per building. East and north shifts follow the local Mill Street and South Second axes. Rotation is in degrees about the footprint center. The two spans scale the connected wings together. Floor shift moves the building vertically. Eave height and roof rise scale the walls and roof separately. Openings move with their walls. The solver minimizes a soft-L1 loss on pixel differences with a 4 px transition and weak quadratic penalties toward the original dimensions. These penalties stabilize sparse fits. With only one view, lock depth or position and look for a second bearing. Reported RMS excludes penalties and disabled measurements.
+The solver fits eight bounded parameters per building. S437 has an additional stack shift in metres, locked at zero by default. It extends the tapered shaft and moves the neck and lip together. Older drafts and preview links get a zero shift. East and north shifts follow the local Mill Street and South Second axes. Rotation is in degrees about the footprint center. The two spans scale the connected wings together. Floor shift moves the building vertically. Eave height and roof rise scale the walls and roof separately. Openings move with their walls. The solver minimizes a soft-L1 loss on pixel differences with a 4 px transition and weak quadratic penalties toward the original dimensions. These penalties stabilize sparse fits. With only one view, lock depth or position and look for a second bearing. Reported RMS excludes penalties and disabled measurements.
 
 The applied fit changes the resident and streamed vertices, footprint polygons and collision boxes in this browser. Surrounding trees, service buildings, boardwalks and ground stay fixed. Large changes can create overlaps or expose foundations. Exported JSON contains site ID, baseline sizes, parameters, locks and native-pixel observations indexed by camera letter and feature name. Keep the matching camera snapshot with the file. No local adjustments overwrite the published geometry or GeoJSON.
 
@@ -51,6 +51,19 @@ The new 758.3 m walk heads south from Denny Hill via Second, Pike and Third to t
 The 21.4 × 10.7 m hall, roof height and boardwalk elevations are estimates. The drawing suggests the entry, loft windows, long window row and parapet. Door construction, side trim and the two unseen walls are interpretations. AB and AR provide context only. No new control points enter the solve.
 
 Run `python stable.py` to update the register, followed by `python town.py`, `npm run build` and `npm test`. The two street phases share the same building and walk surfaces.
+
+## A trial fit for the chimney
+
+[Open the AB trial](http://127.0.0.1:3000/fit.html?site=S437&photo=AB&trial=chimney) · [Download the fit](public/survey/S437-trial.json)
+
+The trial opens in memory. **Inspect cap** zooms to the upper edge of a dark patch in the cupola photograph. **G** hides the guides. **Original** shows the starting height with dashes. In the Chimney tab, toggle the Plummer roof to see how closely the two buildings overlap in this projection. The violet rings show the two predicted house chimneys. Switch photos to see the sightline notes. Export trial edits to keep them. The ordinary draft is separate.
+
+- The single tentative cap pick is (443.5, 387.5) on the 2200 × 1508 AB scan. Its date window ends in 1877, before the April 1878 advertisement. The patch could belong to a different building or be a blemish. The photograph cannot establish a tenant.
+- With only stack shift free and a 1.5 m prior scale, the solve raises the tip by 1.25 m, from 11.71 to 12.96 m above the model floor. Error drops from 6.88 to 3.16 px. The fitted cap falls 3.12 px right and 0.46 px below the pick. Changing the assumed upper edge by ±2 px gives rises of 0.84–1.66 m. This checks sensitivity to the pick alone.
+- A and E look through foreground shops. W includes a tree. AR and Z lack a clear cap and AU overlaps other rooflines. The study also screened 13 additional Viewfinder scans by projecting the original tip into their camera frames. Several are much later. None yielded a defensible second pick. The extra scans remain outside the fit.
+- In the included Glover crop, approximate vertical spans run from y=415 to 502 at the stack and y=442 to 490 at the front wall. The illustration gives the chimney more prominence than either model. It informed the original reconstruction and supplies no independent metric constraint.
+
+Run `node check-fit.mjs` after building to reproduce the fit and verify the changed vertices in both levels of detail.
 
 ## The chimney north of the Plummer home
 

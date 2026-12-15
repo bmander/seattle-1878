@@ -757,3 +757,56 @@ th:first-child {
     margin-right: 0;
   }
 }
+
+#study:not([hidden]) ~ button,
+#study {
+  padding-inline: 5px;
+}
+#chimney {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+#chimney h2 {
+  font:
+    22px/1.14 Serif,
+    Georgia,
+    serif;
+  margin: 10px 0 6px;
+  color: var(--text);
+}
+#chimney b,
+#chimney a {
+  color: var(--gold);
+}
+#chimney p {
+  margin: 7px 0 10px;
+}
+#chimney figure {
+  margin: 14px 0;
+}
+#chimney svg {
+  display: block;
+  width: 100%;
+  max-height: 218px;
+  background: var(--bg);
+  border-radius: 5px;
+  margin-bottom: 5px;
+}
+#chimney .studyLinks {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+#chimney #tryStack {
+  color: var(--aqua);
+}
+
+#legend #houseLegend i {
+  background: #e3b7ff;
+}
+#chimney .check {
+  color: #e3b7ff;
+  white-space: normal;
+}

@@ -1,3 +1,4 @@
+import trial from "./public/survey/S437-trial.json" with { type: "json" };
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -54,6 +55,10 @@ for (const [id, site] of Object.entries(sites)) {
   const prior = initial(site);
   // Test with synthetic evidence only. Never write these picks to the scene.
   const truth = [0.8, 0.55, 0.2, 4, prior[4] * 1.06, prior[5] * 0.96, prior[6] + 0.3, prior[7] - 0.2];
+  if (id === "S437") {
+    truth.push(1.25);
+    d.locked[8] = false;
+  }
   d.obs = {};
   for (const q of views)
     if (coverage(site, truth, q)) {
@@ -102,3 +107,44 @@ for (const [id, site] of Object.entries(sites)) {
 console.log(
   "Verified camera projections, three multi-view fits, locks, exclusions, mesh ranges and collision updates.",
 );
+
+// Reproduce the one-pick experiment without seeding the ordinary draft.
+const s = sites.S437;
+const blank = newDraft("S437", views);
+const legacy = { ...blank, locked: blank.locked.slice(0, 8), params: blank.params.slice(0, 8) };
+assert.deepEqual(validateDraft(legacy, views), blank);
+const d = validateDraft(structuredClone(trial), views);
+d.params = initial(s);
+assert.deepEqual(d.locked, [...Array(8).fill(true), false]);
+assert.equal(measures(d, views).length, 1);
+near(rms(measures(d, views)), 6.88, 0.01);
+d.params = fit(d, views);
+d.params.forEach((v, i) => near(v, trial.params[i]));
+near(rms(measures(d, views)), 3.16, 0.01);
+for (const [key, pt] of Object.entries(s.points)) {
+  const expected = pt.slice();
+  if (["Chimney cap", "West lip", "East lip"].includes(key)) expected[2] += d.params[8];
+  transform(s, d.params)(pt).forEach((v, i) => near(v, expected[i]));
+}
+const adjustStack = applySite(structuredClone(city), "S437", d.params);
+const [cx, cy, cz] = s.points["Chimney cap"];
+for (const [tile, [start, end]] of Object.entries(s.tiles)) {
+  const b = gunzipSync(fs.readFileSync("public/coast/" + tile + ".bin"));
+  const group = new T.Group();
+  decode(b, JSON.parse(b.subarray(0, b.indexOf(10))), group, new T.MeshBasicMaterial());
+  const pos = group.children[0].geometry.attributes.position;
+  const before = pos.array.slice();
+  adjustStack(group);
+  let moved = 0;
+  for (let i = start; i < end; i++) {
+    const [x, h, y] = before.subarray(3 * i, 3 * i + 3);
+    near(pos.getX(i), x, 0.0001);
+    near(pos.getZ(i), y, 0.0001);
+    const [u, v] = local([x, -y, h]);
+    const crown = Math.abs(u - cx) < 0.8 && Math.abs(v - cy) < 0.8 && h > cz - 2.55;
+    if (crown) moved++;
+    near(pos.getY(i), h + (crown ? d.params[8] : 0), 0.0001);
+  }
+  assert(moved > 0 && moved < end - start);
+  console.log("S437", tile, moved, "stack vertices raised, remaining vertices fixed.");
+}

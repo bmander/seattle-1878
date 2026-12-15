@@ -41,7 +41,7 @@ export function fit(draft, views) {
     base = initial(site),
     limits = bounds(site);
   const ids = base.map((_, i) => i).filter((i) => !draft.locked[i]);
-  const sigma = [1.5, 1.5, 0.6, 6, 1.8, 1.4, 0.75, 0.6];
+  const sigma = [1.5, 1.5, 0.6, 6, 1.8, 1.4, 0.75, 0.6, 1.5];
   const picks = views.flatMap((q) =>
     Object.entries(draft.obs[q.letter] || {})
       .filter(([, v]) => v[2])
