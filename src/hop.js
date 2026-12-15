@@ -1,0 +1,44 @@
+import { Raycaster } from "three";
+
+// Pick the frontmost surface in the current walk, including streamed tiles.
+// Ignore the same alternate bank phase and distant proxies as the shader.
+export function walkHit(viewer, canvas, clientX, clientY) {
+  const { camera, scene } = viewer;
+  const rect = canvas.getBoundingClientRect();
+  const ray = new Raycaster();
+  ray.setFromCamera(
+    {
+      x: (2 * (clientX - rect.left)) / rect.width - 1,
+      y: 1 - (2 * (clientY - rect.top)) / rect.height,
+    },
+    camera,
+  );
+  ray.near = camera.near;
+  ray.far = camera.far;
+  const hits = [];
+  scene.traverseVisible((mesh) => {
+    if (!mesh.isMesh || !mesh.material.depthWrite || !mesh.layers.test(ray.layers)) return;
+    mesh.raycast(ray, hits);
+  });
+  return hits
+    .sort((a, b) => a.distance - b.distance)
+    .find((hit) => {
+      const ink = hit.object.geometry.attributes.ink;
+      const kind = ink?.getX(hit.face.a) % 64;
+      if (kind === 45 || (kind >= 59 && kind <= 61)) return false;
+      return !(hit.distance < 125 && (kind === 54 || kind === 55));
+    });
+}
+
+// A wall or roof in front of the road blocks the click. Never search
+// through it for another intersection. Small height differences are normal
+// at plank seams, stair nosings and the edges of the campus path.
+export function landing(hit, terrain) {
+  if (!hit || hit.point.y <= -54.65 || Math.abs(hit.face.normal.y) < 0.65) return null;
+  const x = hit.point.x,
+    y = -hit.point.z;
+  if (!terrain.valid(x, y)) return null;
+  const z = terrain.height(x, y);
+  if (!Number.isFinite(z) || Math.abs(z - hit.point.y) > 0.28) return null;
+  return [x, y];
+}

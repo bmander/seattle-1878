@@ -1,3 +1,4 @@
+import { walkHit, landing } from "./src/hop.js";
 import { blocked, makeWires } from "./src/funnels.js";
 import { frustum, photoLens, toWorld } from "./src/photoGeometry.js";
 import {pointTrips,onPoint} from "./src/peninsula.js";
@@ -175,6 +176,46 @@ for (let i = 0; i <= Math.ceil(pier.at(-1)[2] * 10); i++) {
   for (const b of [true, false]) assert(wharfFocus(pier, d, b).every(Number.isFinite));
 }
 console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
+// Pick through the walk camera, including the current lens and canvas offset.
+// A visible surface must agree with the walking model at that exact location.
+{
+  const camera = new t.PerspectiveCamera(57, 1.35, 0.075, 1800);
+  const rect = { left: 35, top: 60, width: 810, height: 600 };
+  const canvas = { getBoundingClientRect: () => rect };
+  const pick = (scene, x, y) => walkHit({ scene, camera }, canvas, x + rect.left, y + rect.top);
+  const [x, y] = point(0);
+  camera.position.set(x, world.height(x, y) + 1.67, -y);
+  camera.rotation.set(0.215, -0.13 - Math.PI / 2, 0, "YXZ");
+  camera.updateMatrixWorld();
+  const hit = pick(campus, 421, 435);
+  const dst = landing(hit, world);
+  assert(dst && dst[0] > x + 5 && dst[1] < y);
+  assert.equal(landing(pick(campus, 405, 30), world), null);
+  assert.equal(landing(pick(campus, 405, 310), world), null);
+  assert.equal(landing(hit, { valid: () => false }), null);
+  assert.equal(landing(hit, { valid: () => true, height: () => NaN }), null);
+  camera.zoom = 2;
+  camera.updateProjectionMatrix();
+  const zoomed = landing(pick(campus, 437, 570), world);
+  assert(zoomed && Math.hypot(zoomed[0] - dst[0], zoomed[1] - dst[1]) < 1e-5);
+  for (const pos of [point(635), point(185, pier)]) {
+    const [a, b] = pos;
+    camera.position.set(a, world.height(a, b) + 1.67, -b);
+    camera.rotation.set(-Math.PI / 2, 0, 0);
+    camera.updateMatrixWorld();
+    const ground = pick(baseScene, 405, 300);
+    const here = landing(ground, world);
+    assert(here && Math.hypot(here[0] - a, here[1] - b) < 1e-4);
+    const cover = new t.Mesh(new t.BoxGeometry(2, 0.1, 2), new t.MeshBasicMaterial());
+    cover.position.copy(camera.position);
+    cover.position.y -= 0.8;
+    cover.updateMatrixWorld();
+    baseScene.add(cover);
+    assert.equal(landing(pick(baseScene, 405, 300), world), null);
+    baseScene.remove(cover);
+  }
+  console.log("Verified ground hops, zoom, sky, buildings, occlusion and wharf deck.");
+}
 assert.equal(controls.size, 191);
 assert.equal(measurements.length, 654);
 for (const m of controls.values()) {

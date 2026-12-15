@@ -3,7 +3,8 @@ import { funnels } from "./funnels.js";
 import {pointTrips,onPoint} from "./peninsula.js";
 import {streetFits} from "./fitSolver.js";
 import {sites as fitSites,camera as fitCamera} from "./fitGeometry.js";
-import { Vector3, TextureLoader, Raycaster } from "three";
+import { Vector3, TextureLoader } from "three";
+import { walkHit, landing } from "./hop.js";
 import { photos } from "../public/survey/controls.json";
 import { showMap } from "./atlas.js";
 import { surveyUI } from "./survey.js";
@@ -180,6 +181,7 @@ function jump(m) {
   chooseWalk("", m);
 }
 function seek(m) {
+  if (flight?.hop) flight = null;
   crumbs = [];
   s = clamp(m, 0, total);
   play(false);
@@ -436,7 +438,7 @@ function updateUI() {
       ? "Retracing steps to the route"
       : following
         ? "Drag to look   ·   Scroll to zoom   ·   Space to pause"
-        : "Looking around   ·   Double-click to follow the route"
+        : "Looking around   ·   Home to follow the route"
     : crumbs.length
       ? "Exploring freely   ·   Resume to return to the route"
       : s >= total
@@ -451,7 +453,23 @@ function updateUI() {
               ? "Walk back   ·   M for the route map"
               : "Walk back along Cherry   ·   M for the route map"
           : "You’ve reached the mill   ·   Continue onto the wharf"
-        : "WASD to move   ·   Drag to look   ·   Scroll to zoom   ·   Shift to run";
+        : "Double-click ground to hop   ·   WASD to move   ·   Drag to look   ·   Scroll to zoom";
+}
+function hop(x, y) {
+  const from = viewer.camera;
+  const distance = Math.hypot(x - pose.x, y - pose.y);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    flight = {
+      hop: true,
+      from: from.clone(),
+      start: null,
+      t: 0,
+      duration: Math.min(480, 200 + 12 * distance),
+      rise: Math.min(0.8, distance * 0.08),
+    };
+  }
+  cameras.hover();
+  position(x, y);
 }
 function move(dx, dy) {
   const n = Math.ceil(Math.hypot(dx, dy) / 0.14);
@@ -467,6 +485,7 @@ function move(dx, dy) {
     if (!target) break;
     if (
       crumbs.length < 2 ||
+      crumbs.at(-1).hop ||
       !terrain.clear(...crumbs.at(-2), ...target) ||
       Math.hypot(x - crumbs.at(-2)[0], y - crumbs.at(-2)[1]) > 3
     )
@@ -479,6 +498,12 @@ function move(dx, dy) {
 function guide(dt) {
   let step = dt * 1.65 * rate;
   while (step > 0 && crumbs.length) {
+    // The hop may have crossed a fence or switched boardwalk levels.
+    // Reverse that leg as a hop so the guide avoids solid geometry.
+    if (crumbs.at(-1).hop) {
+      hop(...crumbs.pop());
+      return;
+    }
     let [x, y] = crumbs.at(-1),
       u = x - pose.x,
       v = y - pose.y,
@@ -516,8 +541,8 @@ function frame(now) {
   const turn = k("arrowleft") - k("arrowright"),
     f = k("w") + k("arrowup") - k("s") - k("arrowdown") - stick[1],
     r = k("d") - k("a") + stick[0];
-  // Ease in log focal length so a wheel notch has the same relative
-  // effect at any magnification. Keep the guide moving independently.
+  // Render the landing frame before retracing another hop.
+  const travelling = !!flight;
   if(flight) {
     flight.start ??= now;
     flight.t = Math.min(1,(now-flight.start)/flight.duration);
@@ -527,6 +552,8 @@ function frame(now) {
     }
     invalidate();
   }
+  // Ease in log focal length so a wheel notch has the same relative
+  // effect at any magnification. Keep the guide moving independently.
   if (!flight && !pose.photo && pose.zoom !== zoomTarget) {
     const gap = Math.log(zoomTarget / pose.zoom);
     pose.zoom =
@@ -535,16 +562,16 @@ function frame(now) {
         : pose.zoom * Math.exp(gap * (1 - Math.exp(-dt * 21)));
     invalidate();
   }
-  if (turn) {
+  if (!travelling && turn) {
     rotate(pose.yaw + (turn * dt * 1.7) / pose.zoom, pose.pitch);
     following = false;
   }
-  if (f || r) {
+  if (!travelling && (f || r)) {
     const c = Math.cos(pose.yaw),
       sn = Math.sin(pose.yaw),
       d = (dt * (k("shift") ? 5.6 : 2.5)) / Math.max(1, Math.hypot(f, r));
     move(d * (c * f + sn * r), d * (sn * f - c * r));
-  } else if (playing) guide(dt);
+  } else if (!travelling && playing) guide(dt);
   if (dirty) {
     streamer.update(pose);
     if (changed) updateUI();
@@ -657,12 +684,15 @@ function wire() {
     },
     { passive: false },
   );
-  let tap=false;
+  let tap=false, cleanClick=false, cleanPair=false;
+  let lastPick;
   canvas.onpointerdown=e=>{
+    cleanClick=false;
+    lastPick=null;
     if(flight || pose.photo || e.button!==0 || !e.isPrimary)return;
     canvas.setPointerCapture(e.pointerId);
     ptr=[e.clientX,e.clientY,e.pointerId];
-    tap=cameras.visible.length>0 || (pose.y < -720 && pose.y > -970);
+    tap=true;
   };
   canvas.onpointermove=e=>{
     if(!ptr) {
@@ -684,14 +714,13 @@ function wire() {
     if(ptr && e.pointerId===ptr[2] && tap && Math.hypot(e.clientX-ptr[0],e.clientY-ptr[1])<7){
       const a=$("pickedSite");
       a.hidden=true;
-      if(!cameras.enter(e.clientX,e.clientY,e.pointerType==='touch') && pose.y < -720 && pose.y > -970){
-        const ray=new Raycaster(),hits=[];
-        ray.far=135;
-        ray.setFromCamera({x:2*e.clientX/canvas.clientWidth-1,y:1-2*e.clientY/canvas.clientHeight},viewer.camera);
-        viewer.scene.traverseVisible(m=>{
-          if(m.isMesh && m.material.depthWrite && m.layers.test(ray.layers))m.raycast(ray,hits);
-        });
-        const id=pickedSite(hits.sort((a,b)=>a.distance-b.distance)[0]);
+      if(cameras.enter(e.clientX,e.clientY,e.pointerType==='touch'))return;
+      cleanClick=true;
+      if(pose.y < -720 && pose.y > -970){
+        const hit=walkHit(viewer,canvas,e.clientX,e.clientY);
+        // Reuse the site pick without retaining a streamed mesh.
+        lastPick={x:e.clientX,y:e.clientY,dest:landing(hit,terrain)};
+        const id=hit?.distance<=135 ? pickedSite(hit) : null;
         if(id){
           if(city.fitParams[id]){tap=false;return}
           a.textContent="Fit "+fitSites[id].name+" to photographs →";
@@ -704,9 +733,19 @@ function wire() {
   };
   canvas.onpointerleave=()=>{if(!ptr)cameras.hover()};
   canvas.onlostpointercapture=()=>{ptr=null;tap=false};
-  canvas.ondblclick = () => {
-    following = true;
-    if (!playing && !crumbs.length) rotate(...focus(s));
+  // Pointer capture can generate a browser double-click after a pan.
+  canvas.onclick = e => {
+    cleanPair = cleanClick && (e.detail === 1 || cleanPair);
+  };
+  canvas.ondblclick = e => {
+    if (!cleanPair || e.button !== 0 || flight || pose.photo || !pose.walk) return;
+    cleanPair=false;
+    const dest = lastPick?.x === e.clientX && lastPick.y === e.clientY
+      ? lastPick.dest : landing(walkHit(viewer, canvas, e.clientX, e.clientY), terrain);
+    if (!dest || Math.hypot(dest[0]-pose.x, dest[1]-pose.y) < 0.1) return;
+    crumbs.push(Object.assign([pose.x, pose.y], {hop:true}));
+    play(false);
+    hop(...dest);
   };
   const joy = $("stick"),
     nub = joy.querySelector("i");
@@ -728,7 +767,7 @@ function wire() {
     nub.style.transform = "none";
   };
   window.onkeydown = (e) => {
-    if(flight)return;
+    if(flight && !flight.hop)return;
     if (!e.repeat && e.key.toLowerCase() === "p" && !document.querySelector("dialog[open]")) {
       if(e.shiftKey)comparison.related();
       else $("photos").click();
@@ -747,6 +786,12 @@ function wire() {
     if (k === " ") {
       e.preventDefault();
       toggle();
+    }
+    if (k === "home" && !pose.photo) {
+      e.preventDefault();
+      following = true;
+      if (!playing && !crumbs.length) rotate(...focus(s));
+      updateUI();
     }
     if (k === "m") $("map").click();
     if (k === "t") overlay();
@@ -805,7 +850,10 @@ async function init() {
     history.replaceState(null,"",url);
     // Switching while standing inside a newly occupied lot needs a
     // safe landing. Otherwise preserve the view and current zoom.
-    if(!terrain.valid(pose.x,pose.y) || crumbs.some((a,i)=>!terrain.clear(...a,...(crumbs[i+1]||[pose.x,pose.y])))) visit("millgable");
+    const blocked = crumbs.some((a, i) => a.hop
+      ? !terrain.valid(...a)
+      : !terrain.clear(...a, ...(crumbs[i+1] || [pose.x,pose.y])));
+    if (!terrain.valid(pose.x,pose.y) || blocked) visit("millgable");
     else position(pose.x,pose.y);
     $("millPhase").dispatchEvent(new Event("millchange"));
   };

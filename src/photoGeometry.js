@@ -27,9 +27,9 @@ export function photoLens(camera,q,box) {
 
 // Interpolate focal length in screen coordinates so the last frame of the
 // flight and first frame of the photograph have the same field of view.
-export function travel(camera,{from,t}) {
+export function travel(camera,{from,t,rise:arc}) {
   const f = t*t*(3-2*t);
-  const rise = Math.min(23, camera.position.distanceTo(from.position)*.15);
+  const rise = arc ?? Math.min(23, camera.position.distanceTo(from.position)*.15);
   camera.position.lerp(from.position,1-f);
   camera.position.y += rise*4*f*(1-f);
   camera.quaternion.slerp(from.quaternion,1-f);
