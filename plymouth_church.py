@@ -1,6 +1,8 @@
 """First Plymouth Congregational Church on Second near Spring, S002."""
 from math import cos, sin, pi
-from fit_plymouth import west, east, south, north, cx, cy, r, plan, features
+from fit_plymouth import (west, east, south, north, cx, cy, r, plan, features,
+                          west_lights, cap_drop, cap_overhang, cap_thickness,
+                          hood_drop, hood_rise)
 
 # Rounded vertical fit (fit_plymouth.py). The bottom of the wall, stair
 # and bench cut are estimates. Heights are relative to the fixed finial.
@@ -77,40 +79,47 @@ def build(t):
     gable(west,east,11,eave,ridge)
     gable(east-.1,16,6.3,eave-.58,eave+2.54)
 
-    # The short northwest return is distinct from the southwest tower
-    # on the plan. Its small pyramidal cap is conjectural.
-    _,(tx,ty,w,d),(nx,ny,nw,nd),_ = plan
-    cap = eave+1.3
-    box(wall,nx,ny,floor,nw,nd,cap-floor)
-    box(trim,nx,ny,cap-.16,2.94,2.94,.18)
+    # The Germania Hall view shows a square, corniced north projection.
+    # Its top is below the main peak but well above the nave eaves.
+    _,(tx,ty,w,_),(nx,ny,nw,nd),_ = plan
     corners = [(-1,-1),(1,-1),(1,1),(-1,1)]
-    for i,(a,b) in enumerate(corners):
-        c,d = corners[i-1]
-        face(roof,(nx+1.54*a,ny+1.54*b,cap),(nx+1.54*c,ny+1.54*d,cap),(nx,ny,cap+1.7))
-        box(trim,nx+1.23*a,ny+1.23*b,floor,.21,.21,cap-floor)
-
-    # Square tower, belt courses, louvred bell stage, broached spire.
-    box(wall,tx,ty,floor,w,w,bell-floor)
-    for z,b,h in [(eave-.27,.095,.21),(eave+.12,.17,.14),
-                  (bell-3.54,.11,.17),(bell-.43,.08,.16),(bell-.25,.2,.25)]:
-        box(trim,0,0,z,w+2*b,w+2*b,h)
+    cap = ridge - cap_drop
+    box(wall,nx,ny,floor,nw,nd,cap-floor)
     for a,b in corners:
-        box(trim,a*(r-.076),b*(r-.076),floor,.24,.24,bell-floor)
+        box(trim,nx+1.23*a,ny+1.23*b,floor,.21,.21,cap-floor)
+    for m,z,extra,h in [(trim,eave+.96,.10,.13),(shade,eave+1.09,.15,.075),
+                        (shade,cap-.49,.09,.18),(trim,cap-.31,.21,.14),
+                        (5,cap-.17,.27,.08),(trim,cap-.09,.32,.09),
+                        (roof,cap,cap_overhang,cap_thickness)]:
+        box(m,nx,ny,z,nw+2*extra,nd+2*extra,h)
+
+    # The projecting gables on the tower shelter the heads of the vents.
+    # Stop each cornice at its gable and turn it around the corner.
+    spring = bell - hood_drop
+    peak = bell + hood_rise
+    box(wall,tx,ty,floor,w,w,spring-floor)
+    for a,b in corners:
+        box(trim,a*(r-.076),b*(r-.076),floor,.24,.24,spring-floor)
+        for m,z,outer,h in [(shade,-.24,r+.085,.15),(trim,-.09,r+.20,.13)]:
+            size = outer-1.03
+            box(m,a*(outer-size/2),b*(outer-size/2),spring+z,size,size,h)
+    for z,b,h in [(eave+1.48,.055,.09),(eave+1.57,.115,.12)]:
+        box(trim,0,0,z,w+2*b,w+2*b,h)
+
+    # A square skirt folds into the octagonal needle. Keep the taper
+    # seen above the Elephant Store in G and the fixed tip at 315.
     tip = (0,0,-.38)
-    # The dark edges in G diverge by ~16 pixels over the first 60
-    # below the tip. Leave the foot square, narrow the upper facets.
     def ring(n,base):
         a = (n+.5)*pi/4
         u,v = cos(a),sin(a)
-        length = 1.83/max(abs(u),abs(v)) if base else 1.01
-        return (length*u,length*v,bell if base else bell+.91)
+        length = (r-.02)/max(abs(u),abs(v)) if base else 1.01
+        return (length*u,length*v,spring if base else bell+.91)
 
     for i in range(8):
         p,q = ring(i,False),ring(i+1,False)
         a,b = ring(i,True),ring(i+1,True)
-        # Include all four corners in the square-to-octagon transition.
         if i%2==0:
-            corner = (1.83*(1 if a[0]>0 else -1),1.83*(1 if b[1]>0 else -1),bell)
+            corner = (1.83*(1 if a[0]>0 else -1),1.83*(1 if b[1]>0 else -1),spring)
             face(roof,a,corner,p)
             face(roof,corner,b,q)
             face(roof,p,corner,q)
@@ -120,24 +129,49 @@ def build(t):
         level(1)
         rod(16,p,tip,.028)
         level(0)
-    # Little peaks in the light front edge in F. Return the flashing
-    # into the broach and carry the cornice over each pair of louvres.
+
     for j in [-1,1]:
         for axis in ['x','y']:
             def front(u,v,z):
-                return (j*v,u,bell+z) if axis=='x' else (u,j*v,bell+z)
-            apex = front(0,1.81,.95)
-            face(wall,front(-1.21,1.81,-.03),front(1.21,1.81,-.03),apex)
+                return (j*v,u,z) if axis=='x' else (u,j*v,z)
+            face(wall,front(-1.1,r,spring),front(1.1,r,spring),front(0,r,peak))
             for k in [-1,1]:
-                foot = front(k*1.23,1.81,0)
-                face(roof,foot,apex,front(0,.66,1.04))
-                rod(trim,foot,apex,.066)
+                # Extrude the gable back into the spire skirt.
+                apex = front(0,1.91,peak+.09)
+                foot = front(k*1.26,1.91,spring-.04)
+                face(roof,apex,foot,front(k*1.26,.65,spring-.04),front(0,.65,peak+.09))
+                face(trim,apex,foot,front(k*1.26,1.91,spring-.25),front(0,1.91,peak-.12))
+                level(1)
+                rod(shade,front(0,1.65,peak-.21),front(k*1.1,1.65,spring-.04),.063)
+                # Curved brackets run from the jamb out to the pilaster.
+                for i in range(8):
+                    def scroll(t):
+                        a = pi*t/16
+                        return front(k*(.60+.87*sin(a)),r+.055,spring-.60-.89*(1-cos(a)))
+                    rod(trim,scroll(i),scroll(i+1),.052)
+                level(0)
     rod(14,(0,0,-.6),(0,0,0),.038)
     t.pole(14,pt(0,0,-.43),pt(0,0,-.25),.12,.045,N=8)
 
-    # Elevation in local coordinates. Form each pointed head from two
-    # arcs and continue the jamb mouldings over the glass.
-    def lancet(axis,side,x,y,z,width,height,mat,vent=False):
+    # The same sweeping trim is visible beneath the west rake in the
+    # Second and Spring view. The middle of the tympanum stays solid.
+    level(1)
+    for j in [-1,1]:
+        # The two projections leave unequal spans. Return the trim
+        # to each pilaster with a short ogee just above the window.
+        extent = (ny-nd/2-cy if j>0 else cy-r) + .04
+        def mould(t):
+            return (west-.09,cy+j*(extent-.49)*(2*t-t*t),ridge-.92-3.67*t)
+        def ogee(t):
+            return (west-.09,cy+j*(extent-.49+.49*t),ridge-4.59-.86*t*t*(3-2*t))
+        for curve,n in [(mould,14),(ogee,8)]:
+            for i in range(n):
+                rod(trim,curve(i/n),curve((i+1)/n),.079)
+
+    # Work in elevation coordinates. On the two west windows, keep the
+    # diagonal cames and upper tracery in the detail tile, with continuous
+    # glazing behind them in the resident mesh.
+    def opening(axis,side,x,y,z,width,height,mat,kind='lancet'):
         def p(u,v,h):
             if axis=='x':
                 return (x+side*v,y+u,z+h)
@@ -145,63 +179,109 @@ def build(t):
         def part(m,u,v,h,W,D,H):
             box(m,*p(u,v,h),*((D,W) if axis=='x' else (W,D)),H)
         a = width/2
-        spring = height-a*1.36
+        rise = a*dict(vent=1.86,diamond=1.12,sash=.54).get(kind,1.36)
+        spring = height-rise
+        # Tag opalescent panes for the glass shader. Interpolate the same
+        # UVs over the arch and the rectangular part below its spring.
+        def pane(*uv):
+            if kind=='diamond':
+                pts = [(*p(u,.05,h),round(255*(u+a)/width),round(255*h/height),255)
+                       for u,h in uv]
+                t.face(mat,*[(*pt(*q[:3]),*q[3:]) for q in pts])
+            else:
+                face(mat,*(p(u,.05,h) for u,h in uv),uv=True)
         level(0)
-        part(5,0,.012,-.06,width+.17,.06,spring+.08)
-        face(mat,p(-a,.05,0),p(a,.05,0),p(a,.05,spring),p(-a,.05,spring),uv=True)
+        part(5,0,.012,-.06,width+.17,.06,spring+.06)
+        pane((-a,0),(a,0),(a,spring),(-a,spring))
         part(trim,0,.081,-.12,width+.39,.23,.12)
         for sign in (-1,1):
             part(trim,sign*(a+.055),.075,0,.12,.13,spring)
-            def arc(i,offset):
-                u = i/5
-                return p(sign*(a*(1-u*u)+offset*(1-u)),.054,spring+1.36*a*u+offset*u)
-            for i in range(5):
-                face(mat,p(0,.054,spring),arc(i,0),arc(i+1,0))
+            def curve(i,offset=0):
+                u = i/8
+                # A low, rounded hood over the side sash, pointed arches
+                # on the west glass and tower vents.
+                if kind=='sash':
+                    return (sign*(a+offset)*cos(u*pi/2),spring+(rise+offset)*sin(u*pi/2))
+                return (sign*(a*(1-u*u)+offset*(1-u)),spring+(rise+offset)*u)
+            def arc(i,offset,depth=.067):
+                u,h = curve(i,offset)
+                return p(u,depth,h)
+            for i in range(8):
+                pane((0,spring),curve(i),curve(i+1))
                 face(trim,arc(i,0),arc(i+1,0),arc(i+1,.14),arc(i,.14))
             level(1)
-            part(shade,sign*(a+.137),.061,-.02,.049,.1,spring+.03)
-            for i in range(5):
-                rod(shade,arc(i,.166),arc(i+1,.166),.035)
+            part(shade,sign*(a+.137),.061,-.02,.049,.10,spring+.03)
+            for i in range(8):
+                rod(shade,arc(i,.155),arc(i+1,.155),.035)
+            if kind=='diamond':
+                # Double hood, with a small cap at its point.
+                for i in range(8):
+                    rod(trim,arc(i,.255,.105),arc(i+1,.255,.105),.055)
+                part(trim,sign*(a+.19),.096,spring-.25,.18,.16,.28)
             level(0)
         level(1)
-        if vent:
-            for i in range(17):
-                h = (i+.5)*height/17
-                span = width*(1-(max(0,h-spring)/(height-spring))**2)
-                part(16,0,.091,h,span,.09,.057)
+        if kind=='vent':
+            for i in range(13):
+                h = (i+.5)*height/13
+                span = width*(1-(max(0,h-spring)/rise)**2)
+                b = span/2
+                face(16,p(-b,.074,h+.06),p(b,.074,h+.06),
+                     p(b,.17,h-.035),p(-b,.17,h-.035))
+                part(shade,0,.163,h-.065,span,.044,.034)
+        elif kind=='diamond':
+            part(16,0,.097,spring-.036,width,.085,.072)
+            part(shade,0,.101,height+.17,.21,.15,.17)
+            part(trim,0,.115,height+.34,.36,.21,.084)
+            # Each half of the head contains a smaller pointed light.
+            # Cross the inner branches to form the central lozenge.
+            for j in [-1,1]:
+                for k in [-1,1]:
+                    def branch(t):
+                        return p(j*a*.5+k*a*.5*(1-t*t),.09,spring+rise*.70*t)
+                    for i in range(5):
+                        rod(sash,branch(i/5),branch((i+1)/5),.027)
+                rod(sash,p(j*.5*a,.09,spring),p(0,.09,height),.024)
+            # Clip two families of slender diagonal strips to the jambs.
+            # Flat strips avoid thousands of tiny cylinder triangles.
+            pitch = width/(4 if width>1.5 else 3)
+            for j in [-1,1]:
+                for i in range(-int(spring/pitch*1.55)-1,2):
+                    b = i*pitch
+                    lo,hi = max(-a,b),min(a,b+spring/1.46)
+                    if hi-lo < .02:
+                        continue
+                    def lead(u,h):
+                        return p(j*u,.083,1.46*(u-b)+h)
+                    face(sash,lead(lo,-.034),lead(hi,-.034),lead(hi,.034),lead(lo,.034))
         else:
             part(sash,0,.08,0,.052,.07,height)
             part(trim,0,.077,spring-.036,width,.074,.072)
-            for j in [-1,1]:
-                rod(sash,p(j*a,.084,spring),p(0,.084,spring+.78*a),.027)
+            if kind!='sash':
+                for j in [-1,1]:
+                    rod(sash,p(j*a,.084,spring),p(0,.084,spring+.78*a),.027)
             level(2)
-            for i in range(1,7):
-                part(sash,0,.082,i*spring/7,width,.052,.052 if i==4 else .022)
-            for j in [-1,1]:
-                part(sash,j*a/2,.082,0,.022,.04,spring)
+            for i in range(1,6):
+                part(sash,0,.082,i*spring/6,width,.052,.052 if i==3 else .022)
+            if kind!='sash':
+                for j in [-1,1]:
+                    part(sash,j*a/2,.082,0,.022,.04,spring)
 
     points = features(dimensions)
     for sign in [-1,1]:
         for i,k in enumerate(['West','Middle','East']):
             x = points[k+' sash'][0]
-            lancet('y',sign,x,cy+5.5*sign,floor+.94,1.26,head-floor-.94,6 if i!=1 else 7)
-        lancet('x',-1,west,cy+1.34*sign,floor+1.24,1.26,4.04,7)
-        lancet('x',1,16,cy+1.42*sign,floor+1.1,1.04,2.87,6)
+            opening('y',sign,x,cy+5.5*sign,floor+.94,1.12,head-floor-.94,6 if i!=1 else 7,'sash')
+        opening('x',1,16,cy+1.42*sign,floor+1.1,1.04,2.87,6)
         for axis in ['x','y']:
             x,y = (sign*r,0) if axis=='x' else (0,sign*r)
-            for j in [-1,1]:
-                u,v = (0,j*.49) if axis=='x' else (j*.49,0)
-                lancet(axis,sign,x+u,y+v,bell-3.1,.67,2.24,5,True)
-    lancet('x',-1,west,cy,eave+.64,1.58,3.1,6)
-    lancet('x',-1,-r,0,floor+1.08,1.07,3.18,6)
-    lancet('x',-1,nx-1.3,ny,floor+1.08,.91,3.18,7)
-    lancet('y',-1,0,-r,eave+.58,.86,1.58,6)
-    lancet('x',-1,-r,0,eave+.58,.86,1.58,6)
+            opening(axis,sign,x,y,bell-2.76,1.04,2.22,5,'vent')
+    for x,y,z,width,height in west_lights.values():
+        opening('x',-1,x,y,floor+z,width,height,7,'diamond')
 
     # Door and stair on the south face, interpreting the pale diagonal
     # descending to the right of the tower in Peterson's wharf view.
     level(0)
-    lancet('y',-1,0,-r,floor,1.88,3.98,9)
+    opening('y',-1,0,-r,floor,1.88,3.98,9)
     level(0)
     for j in [-1,1]:
         box(12,j*.47,-r-.142,floor,.93,.08,2.66)
@@ -243,8 +323,14 @@ def build(t):
         z = floor+i*.185
         for j in [-1,1]:
             box(shade,cx,cy+j*5.5,z,15,.024,.014)
-            box(shade,cx+j*7.5,cy,z,.024,11,.014)
-    for i in range(1,50):
+        box(shade,east,cy,z,.024,11,.014)
+    for i in range(1,64):
+        z = floor+i*.185
+        half = min(5.5,(ridge-z)*5.85/(ridge-eave))
+        box(shade,west,cy,z,.024,2*half,.014)
+        if z < cap:
+            box(shade,nx-nw/2,ny,z,.024,nd,.014)
+    for i in range(1,62):
         z = floor+i*.18
         box(shade,0,-r,z,w,.024,.014)
         box(shade,-r,0,z,.024,w,.014)

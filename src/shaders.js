@@ -106,6 +106,12 @@ void main(){
   vec3 reflection=mix(vec3(.0015,.002,.0031),vec3(.022,.034,.061),refl)*ripple;
   float fresnel=pow(1.-clamp(abs(dot(normalize(v),n)),0.,1.),3.);
   col=reflection*(.63+1.37*fresnel)+vec3(.0015,.0018,.0021);
+  // Diffuse light through the west diamond panes. An ink value of
+  // 255 distinguishes them from the clear sash glass (visibility 0–31).
+  if(k==7 && props.w>254.5){
+   float glow=.42+.58*(1.-smoothstep(.06,.64,length(uv-vec2(.43,.39))));
+   col=col*.7+vec3(.155,.093,.046)*glow*(.75+.36*noise(seed*2.4)+.2*grit);
+  }
   if(k==47||(k>=8&&k<=11)){
    float t=abs(uv.x-.5);
    float fold=.7+.3*sin(uv.x*47.+phase*5.+uv.y*.55);

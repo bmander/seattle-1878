@@ -291,7 +291,7 @@ const evidence = {
   S140: "Five capitals divide the four tall lights in AN. N and O show the edge of the cornice. Omit snow and walk levels. Base uses the revised openings at the starting dimensions.",
   S127: "Thirteen lights per row in N, numbered north to south. Check O for the arched middle row and square heads above. Base uses the same count before fitting.",
   S138: "The top step and wall plane stay fixed. AO and M span two walk levels. N and O check the distant cornice. Trim recess reaches its limit in the starting fit. The side window is inferred from AO alone.",
-  S002: "The 1884 plan puts spire 315 on the southwest tower. F and V constrain the roof. AC and Z check the gable ends. G shows just the tip. The entrance and grade are inferred.",
+  S002: "F and V constrain the roof relative to spire 315. AC and Z check the gable ends. The west glass and north cap are estimates from later Olympic Hall photos. Their handles have no measured picks.",
   S001: "F and AR show two dormers on each slope. AC checks the south pair. Trees obscure the belfry in AB. AV checks the earlier west peak only. The steps and floor are inferred.",
   S000: "The roof peaks and window rows link Third Avenue to the cupola. Check O for the south windows in snow. The bell roof is a Viewfinder control.",
   S141: "J and P constrain the hotel’s diagonal frontage. Try AV for a separate view of both gables. L informed the original model.",

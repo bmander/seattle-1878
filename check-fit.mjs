@@ -193,6 +193,23 @@ for (const [id, site] of Object.entries(sites)) {
       pos = object.geometry.attributes.position;
     assert(start >= 0 && end <= pos.count && end > start);
     const point = (i) => [pos.getX(i), -pos.getZ(i), pos.getY(i)];
+    if (id === "S002" && tile === "base") {
+      // Both west lights must survive streaming, share the fitted heads
+      // and sills, and leave the published observations untouched.
+      const ink = object.geometry.attributes.ink;
+      const panes = [];
+      for (let i = start; i < end; i++)
+        if (ink.getX(i) === 7 && ink.getW(i) === 255) panes.push(point(i));
+      for (const label of ["Nave", "Tower"]) {
+        const key = label + " glass head";
+        const [x, y, top] = world(site.points[key]);
+        const bottom = world(site.points[label + " glass sill"])[2];
+        const pane = panes.filter(([u]) => Math.abs(u - x) < .03);
+        assert(pane.some(([, v, z]) => Math.abs(v-y) < .03 && Math.abs(z-top) < .03));
+        near(Math.min(...pane.map(p => p[2])), bottom, .03);
+        assert(Object.values(site.picks).every(picks => !(key in picks)));
+      }
+    }
     const unchanged = point(start ? start - 1 : end);
     const before = point(start);
     assert.equal(pickedSite({ object, face: { a: start } }), id);

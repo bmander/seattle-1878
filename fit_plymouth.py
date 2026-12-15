@@ -17,6 +17,16 @@ r = 1.6
 plan = [(cx,cy,east-west,north-south), (0,0,2*r,2*r),
         (-.3,8.25,2.6,2.6), (15.15,cy,1.7,6.3)]
 
+# Second and Spring (c. 1902) and Germania Hall (c. 1903). Estimated
+# west opening centres, sill heights above floor, glass widths and heights.
+# Later views supply proportions only. They have no shared camera solution.
+west_lights = {
+    'Nave': (west,4.41,1.29,2.04,5.76),
+    'Tower': (-r,0,1.42,1.32,4.98),
+}
+cap_drop, cap_overhang, cap_thickness = 1.78, .36, .08
+hood_drop, hood_rise = 1.42, .46
+
 # Individual picks in the original scan pixels. Both west towers hide
 # parts of the main eave. The third north window is partly obscured.
 picks = {
@@ -94,10 +104,22 @@ def cage(run, tip, dimensions, floor):
     g.line('South return','South eave mid','Eave SE')
     for j,side in enumerate(['SW','SE','NE','NW']):
         x,y = (-r if j in (0,3) else r),(-r if j<2 else r)
-        g.add('Bell '+side,x,y,-bell)
+        g.add('Bell '+side,x,y,-bell-hood_drop)
         g.add('Base '+side,x,y,-floor)
-        g.line('Tip','Bell '+side,'Base '+side)
-    g.line('Bell SW','Bell SE','Bell NE','Bell NW','Bell SW')
+        g.line('Bell '+side,'Base '+side)
+    for side,x,y,a,b in [('W',-r,0,'SW','NW'),('S',0,-r,'SW','SE'),
+                         ('E',r,0,'SE','NE'),('N',0,r,'NW','NE')]:
+        k = 'Bell gable '+side
+        g.add(k,x,y,-bell+hood_rise)
+        g.line('Bell '+a,k,'Bell '+b)
+        g.line('Tip',k)
+    # Offer the two front openings and north cap for future picks.
+    for label,(x,y,z,w,h) in west_lights.items():
+        g.add(label+' glass head',x-.05,y,z+h-floor)
+        g.add(label+' glass sill',x-.05,y,z-floor)
+        g.line(label+' glass head',label+' glass sill')
+    nx,ny,w,d = plan[2]
+    g.add('North cap',nx-w/2-cap_overhang,ny,-ridge-cap_drop+cap_thickness)
     for l,obs in picks.items():
         for name,xy in obs.items():
             g.pick(l,name,*xy)
