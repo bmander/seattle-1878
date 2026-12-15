@@ -1,0 +1,565 @@
+import { air } from "./horizon.js";
+export const vertex = `
+attribute vec4 ink;
+varying vec4 props;
+varying vec3 at;
+void main(){
+ props=ink;
+ at=vec3(position.x,-position.z,position.y);
+ gl_Position=projectionMatrix*viewMatrix*vec4(position.x,at.z,position.z,1.);
+}`;
+const grain = `
+float hash(vec2 p){
+ vec3 p3=fract(p.xyx*vec3(.1031,.103,.0973));
+ p3+=dot(p3,p3.yzx+33.33);
+ return fract((p3.x+p3.y)*p3.z);
+}
+float noise(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}`;
+export const fragment = `
+varying vec4 props;
+varying vec3 at;
+uniform bool cutaway,grocery,plummerCut,hillCut,schoolCut,bankAO,earlyMill,acrossLivery;
+uniform float streetCut;
+uniform float visibility;
+uniform sampler2D pine,hardwood;
+uniform vec3 palette[48];
+${air}
+uniform sampler2D streetField;
+${grain}
+float bulb(vec3 p){return 1./(.6+dot(p,p)*2.);}
+float streak(vec3 refl,vec3 light){
+ vec2 v=(refl.xy-light.xy)/vec2(1.,1.7);
+ return exp(-dot(v,v)*2.);
+}
+void main(){
+ vec3 eye=vec3(cameraPosition.x,-cameraPosition.z,cameraPosition.y);
+ vec3 v=eye-at;
+ float depth=length(v);
+ int k=int(props.x+.5);
+ if(k>=192){if(at.y >= -550. && hillCut)discard;k-=192;}else if(k>=128){if(cutaway)discard; k-=128;}else if(k>=64){
+   // The two tree trunks outside the Plummer fence are absent in AX.
+   if(at.y < -810. ? plummerCut : grocery)discard;
+   k-=64;
+ }
+ // Only the boards and steps immediately at the bank change in AO.
+ if(k>=56 && k<=61){
+   if((k>=59)!=bankAO)discard;
+   k=(k==56||k==59)?16:(k==58?5:(k==60?2:22));
+ }
+ // Earlier downtown stations. Clip buildings without slicing the earth or piers.
+ if(streetCut>0. && depth<streetCut && k!=41 && k!=43 && k!=45){
+   bool retainingWall = k==22 && abs(at.x+325.)<.05 && at.y< -220.;
+   if(!retainingWall && !(bankAO && k==46))discard;
+ }
+ // AV predates the high Brunswick and the group in the foreground
+ // of P. Cut at the block edges so the street surface stays continuous.
+ if(acrossLivery && k!=41 && k!=43 && k!=45 && k!=46 && k!=63){
+   vec2 d=at.xy-vec2(-361.81,-586.67);
+   vec2 p=vec2(dot(d,vec2(.843391,-.5373)),dot(d,vec2(.5373,.843391)));
+   if((p.x>4. && p.x<44. && p.y< -94. && p.y> -236.) ||
+      (p.x>53. && p.x<140. && p.y< -48. && p.y> -145.))discard;
+ }
+ // AD school study. Preserve the terrain so the base of the wall remains legible.
+ if(schoolCut && k!=41 && k!=45 && (at.x < -100. || at.y < -177.5))discard;
+ if(k==45 || at.z< -54.65)discard;
+ vec3 n=normalize(cross(dFdx(at),dFdy(at)));
+ float shade=props.w/31.;
+ float sky=clamp(.50+.46*n.z-.08*n.x-.05*n.y,.09,1.);
+ vec3 paint=palette[min(k,47)];
+ vec2 seed=at.xy+vec2(.352,1.12)*at.z;
+ float grit=noise(seed*4.);
+ if(k==25)paint=mix(vec3(.13,.089,.054),vec3(.044,.045,.036),smoothstep(97.,176.,props.y+26.*grit));
+ if(k==15)paint*=1.96;
+ if(k==36)paint=vec3(.048,.034,.032);
+ if(k>=37)paint*=.96;
+ float control=.34+.66*shade;
+ if(k==25||k==27||k==26)control*=.57+.57*noise(seed*.38);
+ vec3 col=paint*vec3(.082,.096,.144)*(.25+.81*sky)*control*(.86+.23*grit);
+ if(at.x < -72.&&at.x > -104.&&at.y < -10.&&at.y > -31.){
+  float lamp=bulb(at-vec3(-96.57,-15.76,-12.42))+.77*bulb(at-vec3(-90.46,-22.91,-12.42));
+  col+=paint*vec3(.34,.147,.042)*lamp*step(at.z,-10.85);
+  if((k>=30&&k<=34)||(at.y< -26.&&at.z< -16.)) {
+   vec3 mir=at+vec3(v.xy,-v.z)*((at.z+14.36)/max(v.z,.02));
+   mir.xy+=(grit-.5)*.82;
+   float tint=streak(mir,vec3(-86.1,-25.67,0.))+streak(mir,vec3(-80.24,-25.3,0.))+streak(mir,vec3(-94,-22.,0.));
+   col+=vec3(.15,.085,.027)*tint*(.27+grit)+vec3(.005,.006,.009)*grit;
+  }
+ }
+ if(k==26 || k==27 || k==25 || k==0 || (k>=30&&k<=34)){
+  float path=k==25?1.-smoothstep(90.,179.,props.y+22.*grit):float(k!=27);
+  float rain= .22+.39*grit+.25*noise(seed*21.)+.15*noise(seed*.36);
+  col+=vec3(.013,.015,.024)*rain*(.47+path*.88)*max(.15,n.z);
+  if(k==26)col+=vec3(.013,.015,.018)*smoothstep(.56,.85,noise(vec2(at.x*1.25,at.y*.223)))*rain;
+ }
+ // Old sash glass. Keep a cool sky reflection on the dark windows,
+ // and vary transmitted light by room rather than repeating a radial dot.
+ if(k==6||k==7||k==46||k==47||(k>=8&&k<=11)){
+  vec2 uv=props.yz/255.;
+  float room=k>=46?props.w:floor(at.x*.26+at.y*.23);
+  float phase=hash(vec2(room,4.8));
+  vec3 ray=reflect(-normalize(v),n);
+  float refl=smoothstep(-.04,.22,ray.z+.065*(noise(ray.xy*17.)-.5));
+  float ripple=.76+.19*noise(seed*1.37)+.1*grit;
+  vec3 reflection=mix(vec3(.0015,.002,.0031),vec3(.022,.034,.061),refl)*ripple;
+  float fresnel=pow(1.-clamp(abs(dot(normalize(v),n)),0.,1.),3.);
+  col=reflection*(.63+1.37*fresnel)+vec3(.0015,.0018,.0021);
+  if(k==47||(k>=8&&k<=11)){
+   float t=abs(uv.x-.5);
+   float fold=.7+.3*sin(uv.x*47.+phase*5.+uv.y*.55);
+   float curtain=smoothstep(.29,.43,t+.072*sin(uv.y*4.1+phase))*(.34+.54*phase);
+   float shade=1.-.67*smoothstep(.79,.82,uv.y+phase*.31);
+   float edgeFade=smoothstep(.0,.08,min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y)));
+   vec2 off=uv-vec2(.3+phase*.42,.41+.23*phase);
+   float bulbGlow=1./(1.+dot(off,off)*12.);
+   vec3 amber=mix(vec3(.208,.066,.019),vec3(.95,.581,.21),bulbGlow);
+   amber*=mix(1.,fold*.53,curtain)*(.59+.41*edgeFade)*shade;
+   float power=k==47?.44+.86*phase:(k==8?.63:k==10?1.65:1.1);
+   col+=amber*power*(.75+.37*grit);
+  }
+ }
+ if(k==35)col=vec3(2.,1.58,.69);
+ // On the original Horton block, Soil extends well past both street edges.
+ // Use the same field on both sides of the mesh seam.
+ if(k==41 || k==26){
+  vec4 field=texture2D(streetField,((at.xy+vec2(400.,760.))*2.+.5)/vec2(1120.,2880.))*255.;
+  vec2 d=field.xz/20.;
+  vec2 widths=field.yw/32.;
+  vec2 score=d-widths;
+  bool ns=score.x<score.y;
+  float dist=ns?d.x:d.y;
+  float width=ns?widths.x:widths.y;
+  vec2 local=ns?at.yx:at.xy;
+  float patches=noise(at.xy*.31)+.48*noise(at.xy*1.41)-.74;
+  float wheel=dist+.27*sin(local.x*.21)+.18*sin(local.x*.61)+.43*patches;
+  float groundNoise=noise(at.xy*vec2(6.8,5.3));
+  float furrows=noise(local*vec2(.37,6.73));
+  float road=1.-smoothstep(width-.76,width+1.41,dist+1.81*patches+.48*(grit-.5));
+  float swale=1.-smoothstep(.08,.71,abs(dist-6.86+patches*.7));
+  float worn=smoothstep(1.,4.86,width);
+  // Uneven paired wagon ruts fade out across patches of unbroken turf.
+  float pair=abs(wheel-.77);
+  float doublePair=abs(abs(wheel-1.98)-.78);
+  float reach=mix(pair,doublePair,smoothstep(2.72,4.72,width));
+  float rut=(1.-smoothstep(.05,.23+.45*fwidth(dist),reach))*(.36+.64*furrows);
+  float sod=noise(at.xy*vec2(3.7,1.54))*.46+.54*noise(at.xy*.83);
+  float straw=smoothstep(.2,.94,sod+patches*.3);
+  vec3 verge=mix(vec3(.008,.013,.015),vec3(.041,.043,.032),straw)*(.48+.54*groundNoise+.43*grit);
+  float rain=smoothstep(.61,.92,noise(at.xy*.66)+.27*patches+.22*furrows);
+  vec3 soil=mix(vec3(.026,.023,.022),vec3(.047,.041,.038),worn)*(.39+.48*furrows+.51*grit+.34*groundNoise);
+  soil*=1.-.44*rut;
+  soil+=vec3(.048,.066,.106)*(.49*rain+.52*rut)*(.23+grit);
+  // Worn tracks from the Third Avenue boardwalk to the two school doors.
+  vec2 yard=at.xy+vec2(98.39,171.41);
+  float track=abs(abs(yard.y+.047*yard.x)-3.47);
+  float path=(1.-smoothstep(.45,1.17,track+.49*patches))*
+             smoothstep(-11.,-9.,yard.x)*(1.-smoothstep(-1.,0.,yard.x));
+  // Uneven cover on the cutover lots, with surviving bands of dry grass
+  // against the tracks. Work in metres so markings stay put while moving.
+  if(at.y>40.&&at.x<62.){
+   float slope=smoothstep(40.,87.,at.y);
+   float field=noise(at.xy*vec2(.052,.096)+vec2(.33*patches));
+   float tuft=noise(at.xy*.17);
+   verge*=1.+slope*(1.07*field+.61*tuft-.74);
+   verge+=vec3(.016,.013,.004)*slope*smoothstep(.43,.81,field)*tuft;
+   soil+=vec3(.015,.014,.013)*slope*(.35+.71*furrows);
+  }
+  col=mix(verge,soil,max(road,path*.85));
+  float grit2=noise(at.xy*18.7)+.56*noise(at.xy*39.8);
+  float closeDetail=1.-smoothstep(8.,27.,depth);
+  col*=1.+closeDetail*(grit2-.78)*.57;
+  col+=vec3(.031,.026,.023)*road*closeDetail*smoothstep(1.19,1.4,grit2);
+  col+=vec3(.018,.026,.042)*swale*rain*grit;
+  if(k==41)col*=1.-.69*props.z/255.;
+ }
+ if(k==62){
+   float shelf=smoothstep(-54.6,-53.45,at.z);
+   float sand=.33*noise(at.xy*.45)+.34*noise(at.xy*2.9)+.33*grit;
+   float grit2=noise(at.xy*26.);
+   vec3 wet=mix(vec3(.013,.014,.019),vec3(.075,.094,.131),smoothstep(.39,.73,sand));
+   vec3 earth=mix(vec3(.018,.016,.016),vec3(.065,.048,.037),sand)*(.46+.56*sky);
+   float sod=smoothstep(-52.2,-50.8,at.z+grit*.77);
+   earth=mix(earth,mix(vec3(.01,.016,.013),vec3(.053,.047,.027),noise(at.xy*4.1)),sod);
+   col=mix(wet,earth,shelf)*(.67+.5*grit2+.18*noise(at.xy*8.));
+   col+=vec3(.031,.022,.012)*smoothstep(.73,.88,grit2)*grit;
+ }
+ if(k==63){
+   vec2 st=vec2(dot(at.xy,vec2(.843391,-.5373)),dot(at.xy,vec2(.5373,.843391)));
+   // Narrow edge seams and long wet grain on the pile decks.
+   // Material metadata holds the deck bearing, independent of the camera.
+   float angle=props.w*.01231997;
+   vec2 p=vec2(dot(st,vec2(cos(angle),sin(angle))),dot(st,vec2(-sin(angle),cos(angle))));
+   float row=p.x*3.84;
+   float grain=.38*noise(p*vec2(31.,1.5))+.27*hash(vec2(floor(row),2.))+.35*grit;
+   float slot=(1.-smoothstep(.013,.067,fract(row)))*(1.-smoothstep(.1,.7,fwidth(row)));
+   float wet=smoothstep(.41,.82,noise(p*vec2(.91,.28))+.16*grain);
+   col=(vec3(.041,.031,.026)*(.38+1.15*grain)+vec3(.034,.041,.065)*wet*(.31+grain))*(1.-.66*slot);
+ }
+ if(k==49){
+   col=mix(vec3(.010,.016,.013),vec3(.053,.047,.027),noise(at.xy*4.1))*(.62+.56*grit);
+ }
+ if(k==48){
+  vec2 uv=props.yz/255.;
+  float knot=noise(vec2(uv.x*9.,uv.y*1.6)+floor(props.w));
+  float split=noise(vec2(uv.x*29.,uv.y*3.25)+floor(props.w)*3.);
+  float sheen=smoothstep(.47,.94,.75*noise(at.xy*.67)+.46*grit);
+  col=vec3(.062,.052,.045)*(.49+.39*knot+.41*split)*shade*shade;
+  col+=vec3(.038,.049,.082)*(.17+sheen)*(.63+.57*grit);
+  col*=.62+.38*smoothstep(.0,.066,min(uv.x,1.-uv.x));
+ }
+ if(k==50 || k==51){
+  vec2 xy=at.xy-vec2(-450.74567,-507.50019);
+  vec2 mill=vec2(dot(xy,vec2(.826416,-.56306)),dot(xy,vec2(.56306,.826416)));
+  if(k==51){
+    float r=dot(abs(vec2(dot(n.xy,vec2(.826416,-.56306)),dot(n.xy,vec2(.56306,.826416)))),mill.yx)*3.8;
+    float board=noise(vec2(floor(r),3.3));
+    float seam=1.-smoothstep(.013,.095,abs(fract(r)-.5));
+    col=vec3(.026,.022,.021)*(.48+.74*board+.23*noise(vec2(r*7.,at.z*.84)))*control;
+    col*=1.-.68*seam*(1.-smoothstep(.2,.92,fwidth(r)));
+    col*=.6+.4*smoothstep(-50.,-47.,at.z);
+  }else if(n.z>.7){
+    float r=mill.x*3.53;
+    float joint=mill.y*.17+hash(vec2(floor(r),1.));
+    float board=hash(vec2(floor(r),floor(joint)));
+    float grain=noise(mill*vec2(34.,.89));
+    float wet=smoothstep(.37,.83,noise(mill*vec2(.28,.57))+.26*grit);
+    col=vec3(.033,.029,.028)*(.46+.44*board+.41*grain+.32*grit);
+    col+=vec3(.034,.043,.071)*wet*(.38+grain);
+    float seams=min(fract(r),fract(joint)*16.);
+    col*=1.-.74*(1.-smoothstep(.015,.073,seams))*(1.-smoothstep(.2,1.,fwidth(r)));
+    float edge=smoothstep(-1.,1.,mill.x)*smoothstep(-64.,-61.,-mill.x);
+    col*=1.-.71*edge*(1.-smoothstep(12.,15.,-mill.y))*smoothstep(-8.,-6.,-mill.y);
+    for(int j=0;j<3;j++){
+      vec2 d=mill-vec2(j==0?11.07:j==1?37.66:55.36,-9.48);
+      col+=vec3(.177,.08,.012)*exp(-dot(d*vec2(.68,.34),d*vec2(.68,.34)))*(.12+wet)*grain;
+    }
+  }else col=vec3(.012,.01,.011);
+ }
+ if(k==43&&n.z>.7){
+  float plank=fract(at.x*3.66);
+  float band=noise(vec2(floor(at.x*3.66),floor(at.y*.26+floor(at.x*3.66)*.43)));
+  col=vec3(.026,.024,.026)*(.42+band+.45*grit+.26*noise(at.xy*vec2(38.,1.15)));
+  col*=mix(.34,1.,smoothstep(0.,.054+fwidth(plank)*.1,plank));
+  col+=vec3(.03,.039,.062)*smoothstep(.37,.9,noise(at.xy*.64))*(.56+grit);
+ }
+ if(k==46 && abs(n.z)>.4){
+  vec2 d=at.xy-vec2(-361.81,-586.67);
+  vec2 st=vec2(dot(d,vec2(.843391,-.5373)),dot(d,vec2(.5373,.843391)));
+  // Jackson runs across Commercial. Turn the pair of wagon ruts toward
+  // the bay and let them disappear as the ground falls toward the beach.
+  bool jackson=st.y< -263. && st.y> -296. && abs(st.x)>9.;
+  bool second=st.x>53. && st.y< -11. && !jackson;
+  if(second)st.x-=99.27;
+  if(jackson)st=vec2(st.y+279.,st.x);
+  float r=abs(st.x);
+  float axle=abs(st.x+.14*sin(st.y*.38)+.24*sin(st.y*.116)+.21*(grit-.5));
+  float wheel=min(abs(axle-2.55),abs(axle-1.25));
+  if(jackson)wheel+=.55*smoothstep(45.,60.,-st.y);
+  float edge=st.x<0.?8.55:6.45;
+  float block=1.-smoothstep(86.,90.,-st.y)+smoothstep(102.,105.,-st.y)*(1.-smoothstep(175.,181.,-st.y));
+  if(jackson)block=0.;
+  if(second){edge=9.8;block=1.;}
+  // Different bearings for puddles, clods and fine grit. Filter the
+  // close gravel as the footprint of a fragment grows down the street.
+  vec2 mud=mat2(.8,.6,-.6,.8)*st;
+  vec2 sub=mat2(.28,-.96,.96,.28)*st;
+  float puddle=.54*noise(mud*.64)+.29*noise(sub*1.83)+.17*noise(mud*3.93);
+  float wet=smoothstep(.41,.78,puddle);
+  float footprint=length(fwidth(st));
+  float pebbles=mix(noise(sub*37.)-.5,0.,smoothstep(.014,.08,footprint));
+  float grain=.35*noise(mud*8.3)+.25*noise(sub*13.5)+.4*grit+.26*pebbles;
+  float rut=1.-smoothstep(.02,.19,wheel+.14*(grit-.5));
+  col=vec3(.031,.024,.022)*(.53+.86*grain+.32*pebbles);
+  col+=vec3(.028,.033,.053)*wet*(.39+grain);
+  col+=vec3(.013,.014,.018)*rut*noise(vec2(st.x*33.,st.y*1.55));
+  float light=exp(-.088*dot(st-vec2(6.45,-36.),st-vec2(6.45,-36.)));
+  if(!second)col+=vec3(.164,.082,.022)*light*wet;
+  col+=vec3(.031,.037,.047)*(.32+wet)*(1.-smoothstep(.046,.29,wheel));
+  col+=vec3(.016,.019,.025)*wet*block*exp(-2.2*abs(r-edge+.54+grain*.25));
+  col*=1.-.66*block*smoothstep(edge-.55,edge+.52,r+.26*grain);
+  // The raised west bank by the hotel is outside the wagon tracks.
+  if(!jackson && !second && st.x < -2.7 && st.y < -174.){
+    float patchiness=noise(at.xy*.69)+.45*grit-.72;
+    float bank=smoothstep(6.8,8.5,-st.x+patchiness)*smoothstep(174.,196.,-st.y);
+    float clods=.46*grit+.29*noise(at.xy*9.3)+.25*noise(at.xy*28.);
+    vec3 dirt=mix(vec3(.017,.015,.016),vec3(.044,.038,.034),clods)*(.71+.57*patchiness);
+    dirt+=vec3(.01,.012,.018)*smoothstep(.5,.82,clods+patchiness*.4);
+    vec2 shadow=max(abs(st-vec2(-18.,-208.63))-vec2(8.9,5.6),vec2(0.));
+    col=mix(col,dirt*(.3+.7*smoothstep(0.,1.28,length(shadow))),bank);
+  }
+ }
+ if(k==1||k==2||k==20||k==22||k==23||k==24||k==18){
+  col*=.73+.29*noise(seed*vec2(.72,3.))+.12*noise(at.xy*.53+at.z*2.1);
+  if(abs(n.z)<.12){
+   float pitch=(k==22||k==23)?4.55:6.7;
+   float run=at.z*pitch;
+   float detail=1.-smoothstep(.19,.93,fwidth(run));
+   float lap=1.-smoothstep(.033,.155,fract(run));
+   float lip=smoothstep(.84,.98,fract(run));
+   float tint=hash(vec2(floor(run),k));
+   col*=1.+detail*(.145*lip-.54*lap+.134*(tint-.5));
+   col*=.89+.17*noise(at.xy*1.56)+.094*noise(vec2(at.x+at.y,at.z*42.));
+  }
+ }
+ if(at.y< -540. && at.y> -660. && at.x< -270. && at.x> -399.){
+   vec2 delta=at.xy-vec2(-361.81,-586.67);
+   vec2 uv=vec2(dot(delta,vec2(.843391,-.5373)),dot(delta,vec2(.5373,.843391)));
+   vec2 a=at.xy-vec2(-360.82,-597.49),b=at.xy-vec2(-352.06,-587.13),c=uv-vec2(76.,-7.69);
+   float glint=exp(-.18*dot(a,a))+exp(-.18*dot(b,b))+exp(-.16*dot(c,c));
+   if(k==41||k==43||k==16||k==22||k==46)col+=vec3(.104,.048,.014)*glint*(grit+.12);
+ }
+ // Split cedar shakes and staggered brick courses, filtered to avoid
+ // crawling lines in the full valley views.
+ if(k==15 && n.z>.14){
+   float grade=max(.19,length(n.xy));
+   float u=dot(at.xy,vec2(-n.y,n.x))/grade;
+   float v0=at.z/grade*5.45;
+   vec2 tile=vec2(5.9*u+hash(vec2(floor(v0),.31)),v0);
+   float seam=1.-smoothstep(.018,.117,fract(v0));
+   float shake=hash(floor(tile));
+   float weight=1.-smoothstep(.21,.88,fwidth(v0)+fwidth(u)*5.);
+   col*=1.23+weight*(.62*shake-.59*seam);
+   col+=vec3(.004,.006,.011)*(.44+.73*noise(at.xy*.76))*n.z;
+ }
+ // Lighter stepped shed roof and the shaded sill at the early gable.
+ if(earlyMill && at.x> -311. && at.x< -292. && at.y< -637. && at.y> -665.){
+   vec2 d=at.xy-vec2(-361.81,-586.67);
+   vec2 st=vec2(dot(d,vec2(.843391,-.5373)),dot(d,vec2(.5373,.843391)));
+   if(st.x>81.55 && st.x<88.95 && st.y< -22.1 && st.y> -29.2){
+     if(k==15 && at.z< -49.55)col=col*1.7+vec3(.038,.041,.049)*(.69+.53*grit);
+     if(k==13||k==16||k==12)col*=1.66;
+   }
+   if(k==46){
+     vec2 edge=max(abs(st-vec2(85.23,-25.5))-vec2(3.44,3.2),0.);
+     col*=.52+.48*smoothstep(0.,1.9,length(edge));
+   }
+ }
+ // Weathered upright boards and damp shingles on the Lava Beds block.
+ if(at.y< -660. && at.y> -786. && at.x> -362. && at.x< -270.){
+   vec2 d=at.xy-vec2(-361.81,-586.67);
+   vec2 st=vec2(dot(d,vec2(.843391,-.5373)),dot(d,vec2(.5373,.843391)));
+   if(st.x>60. && st.x<133. && st.y< -51. && st.y> -141.){
+     if(k==15)col=col*1.64+vec3(.007,.01,.017)*(.35+grit)*n.z*n.z;
+     if(k==16||k==21||k==12||k==13){
+       float run=st.x+st.y;
+       float grain=noise(vec2(run*31.,at.z*1.07))+.38*noise(vec2(run*91.,at.z*4.3));
+       float age=smoothstep(-51.4,-48.8,at.z+.72*grain);
+       col*=vec3(1.37,1.5,1.75)*(.59+.52*age)*(.74+.56*grain);
+       col+=vec3(.006,.007,.009)*(.39+age)*grain*shade;
+     }
+     if(k==1||k==2||k==4)col*=1.38;
+     if(k==46){
+       float sh=min(length(max(abs(st-vec2(83.6,-115.))-vec2(5.5,6.2),0.)),length(max(abs(st-vec2(113.4,-116.))-vec2(4.,10.),0.)));
+       sh=min(sh,length(max(abs(st-vec2(78.,-78.8))-vec2(7.8,4.),0.)));
+       col*=.38+.62*smoothstep(.0,2.71,sh);
+       col+=vec3(.058,.024,.003)*exp(-.38*dot(st-vec2(87.,-75.6),st-vec2(87.,-75.6)))*grit;
+     }
+   }
+ }
+ // West porch shade, green blinds and warm reflections below the west windows.
+ if(at.x< -373. && at.y< -827. && at.x> -438.){
+   vec2 d=at.xy-vec2(-361.81,-586.67);
+   vec2 g=vec2(dot(d,vec2(.843391,-.5373)),dot(d,vec2(.5373,.843391)));
+   if(g.x>104. && g.x<139. && g.y> -272. && g.y< -251.){
+     if(k==1||k==2||k==4)col*=1.4;
+     if(k==28)col=vec3(.009,.022,.018)*(.6+.45*grit);
+     if(k==15)col*=1.38;
+     float h=at.z+51.37;
+     if(h<3.57 && ((g.x>110.8 && g.x<112.57 && g.y> -263.24 && g.y< -255.7) ||
+        (g.x>119.99 && g.x<129.74 && g.y< -266.46 && g.y> -268.28))) {
+        if(k!=8)col*=.60+.39*smoothstep(.05,1.68,3.57-h);
+     }
+     if(k==49 || k==63) {
+       float edge=length(max(abs(g-vec2(117.9,-260.1))-vec2(7.6,4.3),0.));
+       col*=.34+.66*smoothstep(0.,2.1,edge);
+       col+=vec3(.054,.022,.007)*bulb(vec3(g-vec2(111.,-261.6),.77))*(.4+.6*grit);
+     }
+   }
+ }
+ // The exposed boards beneath the Felker gallery catch the window light.
+ if(at.x < -520. && at.y < -795.){
+  vec2 d=at.xy-vec2(-361.81,-586.67);
+  vec2 p=vec2(dot(d,vec2(.843391,-.5373)),dot(d,vec2(.5373,.843391)))+vec2(48.711,295.995);
+  if(k==49){
+    vec2 outside=max(abs(p-vec2(4.4,.92))-vec2(6.2,4.6),vec2(0.));
+    col*=.43+.57*smoothstep(.0,1.55,length(outside));
+    col+=vec3(.009,.009,.005)*grit*noise(p*19.);
+  }
+  if(k==22 && n.z>.83 && abs(at.z+49.05)<.06 && p.x<10.59 && p.y<5.47){
+    float board=p.y>3.69?p.y:p.x;
+    float stripe=hash(vec2(floor(board/.17),3.));
+    col+=vec3(.021,.022,.029)*(.16+.4*stripe+.5*grit);
+    col+=vec3(.052,.024,.007)*bulb(vec3(p-vec2(3.17,3.68),.6))*(.6+grit*.4);
+  }
+  if(k==1||k==2||k==4)col*=1.24;
+  if((k==22||k==23)&&at.y< -838. && abs(n.z)<.4)col*=1.46;
+ }
+ // S437. Keep the brick bond square to the shaft faces and fade
+ // individual joints into their average before they shimmer at distance.
+ if(at.x> -391. && at.x< -353. && at.y> -840. && at.y< -806.) {
+   vec2 d=at.xy-vec2(-361.81,-586.67);
+   vec2 p=vec2(dot(d,vec2(.843391,-.5373)),dot(d,vec2(.5373,.843391)));
+   if(p.x>104. && p.x<134. && p.y> -216. && p.y< -194.){
+     float h=at.z+51.55;
+     if(k==2||k==4||k==24)col*=1.42*(.59+.41*smoothstep(.24,1.79,h+.39*grit));
+     if(k==12||k==13||k==20){
+       float wood=noise(vec2((p.x+p.y)*34.,h*.7));
+       col=col*1.87+vec3(.009,.008,.007)*wood;
+     }
+     if(k==17){
+       vec2 a=p-vec2(113.08,-209.04);
+       float u=(abs(a.x)>abs(a.y)?a.y:a.x)*4.6;
+       float v=h*13.;
+       float fog=smoothstep(.27,.88,max(fwidth(u),fwidth(v)));
+       vec2 cell=vec2(u+.5*mod(floor(v),2.),v);
+       float seam=max(1.-smoothstep(.0,.10,fract(cell.x)),1.-smoothstep(.02,.20,fract(v)));
+       float stain=.67+.33*smoothstep(.18,2.3,h)-.45*smoothstep(10.25,12.5,h+.3*grit);
+       float brick=mix(.81+.38*hash(floor(cell)),1.,fog);
+       col=mix(col*brick*1.8,vec3(.034,.031,.029),mix(seam,.15,fog))*stain;
+     }
+     if(k==49||k==62||k==46||k==63){
+       float edge=min(length(max(abs(p-vec2(121.7,-203.225))-vec2(9.9,4.575),0.)),
+                      length(max(abs(p-vec2(118.,-209.45))-vec2(6.25,1.71),0.)));
+       float track=length(max(abs(p-vec2(113.6,-210.))-vec2(3.6,2.9),0.));
+       if(k!=63)col=mix(col,vec3(.033,.024,.016)*(.25+grit),1.-smoothstep(.35,2.3,track+grit));
+       col*=.30+.70*smoothstep(.0,1.95,edge);
+     }
+   }
+ } else if(k==17){
+  float row=at.z*13.5;
+  float u=(at.x+at.y)*4.48+mod(floor(row),2.)*.5;
+  float mortar=max(1.-smoothstep(.05,.134,fract(row)),1.-smoothstep(.01,.067,fract(u)));
+  col=mix(col,vec3(.031,.029,.031),mortar*(1.-smoothstep(.27,.91,fwidth(row))));
+ }
+ if(eye.y>60.){
+  float slope=smoothstep(60.,240.,eye.y);
+  if((k>=1&&k<=4)||k==24||k==18)col*=1.+1.02*slope;
+  if(k==15)col*=1.+.53*slope;
+  if(k==16 || k==12 || k==21)col*=1.34;
+  if((k==16||k==22||k==19)&&at.y>60.&&n.z>.65)
+   col+=vec3(.022,.027,.037)*(.2+.8*noise(seed*vec2(.79,14.)))*grit;
+ }
+ // At the hilltop the fine plank and picket meshes have streamed out.
+ // Keep their width and bearing, with softer contrast at the transition.
+ if(k==54||k==55){
+   if(depth<125.)discard;
+   float stock=noise(seed*.69);
+   if(k==54){
+    // Blend unresolved slat gaps with the ground and retain the rails.
+    float along=at.x+at.y;
+    float period=along/.209;
+    float farSlats=smoothstep(.24,1.,fwidth(period));
+    float slot=smoothstep(.17,.32,abs(fract(period)-.5));
+    float stockTone=.66+.18*noise(vec2(along*.48,5.2));
+    float stain=props.w>10.?.33:stockTone*mix(1.-.76*slot,.79,farSlats);
+    col=vec3(.126,.128,.142)*stain*(.66+.31*grit+.24*stock);
+   }else{
+    col=vec3(.079,.082,.099)*(.57+.59*grit+.35*stock);
+   }
+ }
+ if(k==53){
+   vec2 uv=vec2((props.w+props.y/255.)*.125,props.z/255.);
+   vec4 leaves=texture2D(hardwood,uv);
+   // Crown cards on the grove branches omit the atlas trunk below the fork.
+   if(leaves.a<.38 || (at.y< -777. && at.x> -472. && at.z> -48. && props.z<67.))discard;
+   float clump=noise(seed*.96);
+   float tint=.4+.55*hash(vec2(props.w,1.));
+   vec3 green=mix(vec3(.015,.029,.032),vec3(.046,.048,.025),tint);
+   col=vec3(.0025,.004,.0055)+green*1.28*pow(leaves.r,1.84)*(.21+.51*grit+.67*clump)*(.59+.64*uv.y);
+ }
+ if(k==52){
+   vec2 uv=vec2((props.w+props.y/255.)*.125,props.z/255.);
+   float needles=texture2D(pine,uv).a;
+   if(needles<.36)discard;
+   col=vec3(.004,.009,.015)*(.46+.49*uv.y+.42*grit+.29*noise(seed*.76));
+ }
+ // Match the west bluff and the outlying firs to the atmospheric
+ // perspective of the relief beyond the walkable grid.
+ if(at.x < -220. && at.y>150. && depth>280.){
+   float rim=smoothstep(220.,310.,-at.x)*smoothstep(150.,345.,at.y)*smoothstep(280.,550.,depth);
+   vec3 local=1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055;
+   vec3 haze=mist(local,vec3(-v.x,-v.z,v.y),at.z+54.65);
+   col=mix(col,pow((haze+.055)/1.055,vec3(2.4)),rim);
+   depth*=1.-rim;
+ }
+ depth=mix(depth,depth*.27+min(depth,500.)*.13,visibility);
+ float fog=clamp((depth-32.)/184.,0.,1.);
+ // Retain separation between the north walls and wet cedar roofs in the
+ // middle ground. Ease back into the far haze beyond the commercial core.
+ float focus=visibility*smoothstep(32.,137.,depth)*(1.-smoothstep(260.,418.,depth));
+ fog*=1.-.48*focus;
+ if((k>=1&&k<=4)||k==24)col*=1.+.34*focus;
+ if(k==15)col*=1.+focus*(.59*noise(at.xy*.39)-.37);
+
+ col=mix(col,vec3(.36,.414,.59),.18*fog);
+ col=mix(col,vec3(.253,.297,.409),.86*smoothstep(175.,1070.,depth));
+ gl_FragColor=vec4(1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055,1.);
+}`;
+export const finish = `
+uniform sampler2D capture;
+uniform sampler2D sceneDepth;
+uniform mat4 invProjection;
+uniform bool shadeContacts;
+uniform vec2 pixel;
+uniform float amount;
+varying vec2 st;
+${grain}
+vec3 tap(vec2 q){return texture2D(capture,q).rgb;}
+// Short-range contact shade for recessed openings, porches and foundations.
+// Use the actual camera projection, including the principal-point shift in a crop.
+vec3 viewAt(vec2 uv){
+ vec4 v=invProjection*vec4(uv*2.-1.,texture2D(sceneDepth,uv).r*2.-1.,1.);
+ return v.xyz/v.w;
+}
+float contact(vec2 uv){
+ if(!shadeContacts)return 1.;
+ vec3 p=viewAt(uv);
+ vec3 n=cross(dFdx(p),dFdy(p));
+ if(-p.z>105.||dot(n,n)<1.e-16)return 1.;
+ n=normalize(n);
+ if(dot(n,p)>0.)n=-n;
+ float angle=hash(gl_FragCoord.xy)*6.283185;
+ vec2 axis=vec2(cos(angle),sin(angle));
+ float radius=clamp(.34/(-p.z*pixel.y*invProjection[1][1]),3.,35.);
+ float sum=0.;
+ for(int i=0;i<12;i++){
+  float t=(float(i)+.5)/12.;
+  vec3 d=viewAt(uv+pixel*axis*(1.+radius*t*t))-p;
+  float len=max(.001,length(d));
+  sum+=max(0.,dot(d,n)/len-.105)*(1.-smoothstep(.065,.96,len));
+  axis=mat2(-.737369,.67549,-.67549,-.737369)*axis;
+ }
+ return 1.-min(.48,.107*sum)*(1.-smoothstep(48.,105.,-p.z));
+}
+void main(){
+ vec3 base=tap(st);
+ if(amount<.0001){gl_FragColor=vec4(base*contact(st),1.);return;}
+ vec2 q=st-.5;
+ float r=dot(q,q)*2.;
+ vec2 v=st-.002*r*q;
+ vec2 dx=vec2(pixel.x,0.),dy=vec2(0.,pixel.y);
+ vec3 sharp=tap(v);
+ vec3 blur=(tap(v+dx)+tap(v-dx)+tap(v+dy)+tap(v-dy))*.25;
+ vec3 bleed=(tap(v+3.*dy)+tap(v-3.*dy))*.5;
+ vec3 edge=(tap(v+2.*dx)+tap(v-2.*dx)+bleed*2.)*.25;
+ vec3 col=mix(sharp,blur,.56)+.11*(blur-edge)+.06*(bleed-sharp);
+ col.r+=tap(v+q*pixel*r).r-sharp.r;
+ col.b+=tap(v-q*pixel*r).b-sharp.b;
+ col+=max(edge-vec3(.59,.47,.35),vec3(0.))*.22;
+ col*=contact(v);
+ float y=dot(col,vec3(.299,.587,.114));
+ col=mix(vec3(y),col,.94);
+ col*=1.-.047*r-.089*r*r;
+ col+=vec3(-.006,-.004,.009)-.024*(1.-smoothstep(.02,.22,y));
+ vec2 p=gl_FragCoord.xy;
+ float fine=hash(p)+hash(p+50.)+hash(p+91.)-1.5;
+ vec3 rgb=vec3(hash(p+12.),hash(p+3.),hash(p+146.))-.5;
+ vec2 block=floor(p/8.);
+ float jpeg=hash(block)-.5;
+ vec3 cnoise=vec3(noise(p*.32),noise(p*.27+4.),noise(p*.26+12.))-.5;
+ col+=(1.-.88*y)*(fine*.039+rgb*.024+cnoise*.041+jpeg*.016);
+ col=floor(col*107.+.5)/107.;
+ gl_FragColor=vec4(mix(base,col,amount),1.);
+}`;

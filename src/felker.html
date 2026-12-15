@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Felker House · Jackson Street, Seattle</title>
+<style>
+@font-face{font-family:Book;src:url(serif.woff2)}@font-face{font-family:Sans;src:url(sans.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#131b24;color:#efe7d4;font:15px/1.58 Sans,system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:26px 4% 46px}a{color:#f4c581;text-underline-offset:4px}header,nav,footer{display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap}header{border-bottom:1px solid #46505b;padding-bottom:14px;font-size:13px}.cap,small{font:12px Sans,system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:#bdcbd6}
+h1,h2{font:400 clamp(42px,6vw,78px)/1.05 Book,Georgia,serif;letter-spacing:-.04em;margin:0}h2{font-size:32px;letter-spacing:-.025em}nav{margin:28px 0 22px}nav a{background:#f5cb8c;color:#152330;border-radius:3px;padding:12px 19px;text-decoration:none}
+figure{margin:0}#pair{--pos:46%;position:relative;aspect-ratio:1515/1021;overflow:hidden;background:#0a1118;touch-action:pan-y}img{width:100%;display:block}#pair img{position:absolute;inset:0;height:100%}#photo{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+#pair b{position:absolute;left:var(--pos);width:2px;background:#fff6dc;height:100%;box-shadow:0 0 4px #15212a}
+#pair b:after{content:'◂  ▸';position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;background:#fff6dc;color:#15212a;width:43px;height:43px;font:22px system-ui;box-shadow:0 1px 6px #19212888}
+#pair input{position:absolute;inset:0;margin:0;opacity:0;width:100%;height:100%;cursor:ew-resize}#pair:focus-within{outline:3px solid #ffcb74;outline-offset:3px}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 0;color:#b2c2d2;font-size:13px}button{color:inherit;font:inherit;cursor:pointer;border:1px solid #52606e;background:transparent;padding:6px 12px;border-radius:3px}button:hover{color:#ffe2ac;border-color:currentColor}.views{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:35px 0 40px}.views a{text-decoration:none}.views img{margin-bottom:8px}.views a:hover img{outline:2px solid #eab774}
+section{display:grid;grid-template-columns:1.6fr 1fr;gap:6%;align-items:center;padding:32px 0;border-top:1px solid #46505b}p{color:#c0cad4;max-width:62ch}footer{border-top:1px solid #46505b;padding-top:20px;font-size:13px}section img{aspect-ratio:1;object-fit:cover}
+@media(max-width:690px){.views,section{grid-template-columns:1fr;gap:18px}.views{margin-top:20px}header{font-size:12px}.cap,small{font-size:10px}figcaption span{display:none}button{padding:8px}nav{margin:16px 0}nav a{font-size:13px;padding:9px 12px}section img{aspect-ratio:auto}}
+</style>
+<main>
+<header><span class="cap">Seattle &nbsp; / &nbsp; Jackson Street</span><a href="./?place=felker&amp;photo=AP&amp;split=1">Inspect the camera fit ↗</a></header>
+<nav><h1>Felker House</h1><a href="./?place=felker">Walk to the house →</a></nav>
+<figure>
+<div id="pair">
+<img src="survey/Felker-Peiser.jpg" alt="Dusk reconstruction from Jackson Street showing the gabled east wing and two levels of the veranda.">
+<img src="survey/felker.jpg" alt="Theodore Peiser’s photograph of the house with a group on the upper gallery, circa 1880." id="photo">
+<b aria-hidden="true"></b><input type="range" min="0" max="100" value="46" aria-label="Percentage of Peiser's photograph visible">
+</div>
+<figcaption><button data-show="100">Peiser · c. 1880</button><span>Drag across the roof and railings</span><button data-show="50">Split</button><button data-show="0">Model · 1878</button></figcaption>
+</figure>
+<div class="views">
+<a href="./?place=felker"><img src="survey/Felker-House.jpg" alt="House viewed diagonally from the street">Jackson Street ↗</a>
+<a href="./?place=veranda"><img src="survey/Felker-Veranda.jpg" alt="Sash window and joists looking along the lower gallery">On the veranda ↗</a>
+<a href="./?place=felkerwest"><img src="survey/Felker-West.jpg" alt="West elevation seen from the shore">West gable ↗</a>
+</div>
+<section>
+<div><h2>The corner facing the bay</h2>
+<p>From Jackson Street the upper railing seems to run past the end of the house. The <a href="./?place=felkerwest&amp;photo=AQ&amp;mark=YEYKJTR7M5G4W&amp;split=1">view from the coal wharf</a> shows why. Both levels of the veranda turn the corner and continue along the west gable.</p>
+<p>Viewfinder locates the west roof peak and the chimney of the separate shed. The <a href="https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2584">Peiser print</a> guides the five bays, sash windows, porch posts and crossed rails. The same print helped fit this camera, so the comparison shows how the model was made.</p>
+<p>On the 1888 Sanborn sheet, look for “Lodging” just below Jackson. Its L-shaped outline helped estimate the rear wing. The concealed openings, yard arrangement and street elevation remain approximate. The walk uses an exterior model.</p></div>
+<a href="survey/Felker-Map.jpg"><img src="survey/Felker-Map.jpg" alt="1888 Sanborn map with a lodging house and shed west of Commercial on the south side of Jackson."></a>
+</section>
+<footer><a href="https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2584">Seattle Public Library · 22965</a><a href="https://bmander.com/seamap">Sanborn · 1888</a><a href="./commercial.html">Commercial Street study →</a></footer>
+</main>
+<script>
+const pair=document.querySelector('#pair'),range=pair.querySelector('input');
+function show(x){ range.value=x;pair.style.setProperty('--pos',range.value+'%'); }
+range.oninput=()=>show(range.value);
+for(const b of document.querySelectorAll('[data-show]'))b.onclick=()=>show(b.dataset.show);
+</script>
+</html>

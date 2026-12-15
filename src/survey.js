@@ -1,0 +1,453 @@
+import { photos } from "../public/survey/controls.json";
+import {views as roofViews} from "../public/survey/main-roofs.json";
+import {views as stackViews} from "../public/survey/chimney.json";
+const $ = (id) => document.getElementById(id);
+const link = (q) => q.localFit ? q.source : "https://viewfinder.bmander.com/world?sta=" + q.station + "&focus=" + q.photo;
+export function surveyUI(show, back, dirty, nearSchool) {
+  let idx =
+      new URLSearchParams(location.search).get("place") === "denny"
+        ? photos.findIndex((q) => q.letter === "U")
+        : 0,
+    active = false,
+    q,
+    scale = 1,
+    left = 0,
+    top = 0,
+    drag,
+    selected = null,
+    split = new URLSearchParams(location.search).get("split") === "1";
+  const cut = new Set([5, 56, 27, 1, 21, 10, 36, 4, 40, 66, 28, 18, "plummer-west"]);
+  const frame = $("alignment"),
+    port = $("viewport");
+  const main = document.querySelector('main');
+  let grove=false,roofs=false,stack=false;
+  let flew=false,request=0;
+  const scan=$("original");
+  async function loadPhoto(photo) {
+    const current=++request;
+    scan.hidden=true;
+    scan.alt=photo.title+(photo.credit ? " · "+photo.credit : photo.localFit ? " by Theodore Peiser" : " from Viewfinder");
+    scan.src="survey/"+photo.j+".jpg";
+    try {
+      await scan.decode();
+      if(current===request && active)scan.hidden=false;
+    } catch {
+      if(current===request && active)$("pn").textContent=photo.letter+" · Photograph unavailable";
+    }
+  }
+  function resize() {
+    if (!active) return;
+    const r=port.getBoundingClientRect();
+    const w=Math.min(r.width,r.height*q.aspect);
+    const h=w/q.aspect;
+    q.box={x:r.x+(r.width-w)/2,y:r.y+(r.height-h)/2,width:w,
+      screenW:$('world').clientWidth,screenH:$('world').clientHeight};
+    Object.assign(frame.style,{width:w+'px',height:h+'px',left:q.box.x+'px',top:q.box.y+'px'});
+    dirty();
+  }
+  function details(on) {
+    $("detailPanel").hidden=!on;
+    $("inspect").setAttribute('aria-expanded',on);
+    main.classList.toggle('inspecting',on);
+    resize();
+  }
+  $("inspect").onclick=()=>details($("detailPanel").hidden);
+  $("closeDetails").onclick=()=>details(false);
+  function mix() {
+    let v = +$("mix").value;
+    $("original").style.opacity = split ? 1 : v / 100;
+    $("original").style.clipPath = split
+      ? "inset(0 0 0 " + (left + (1 - v / 100) / scale) * 100 + "%)"
+      : "none";
+    $("rule").hidden = !split || v === 100 || v === 0;
+    $("rule").style.left = 100 - v + "%";
+    $("ratio").textContent = v + "%";
+    $("mix").style.setProperty("--blend",v+"%");
+    $("wipe").setAttribute("aria-pressed", split);
+  }
+  function crop(x, y, n) {
+    scale = Math.max(1, Math.min(12, n));
+    const limit = (a) => Math.max(0, Math.min(1 - 1 / scale, a));
+    left = limit(x - 0.5 / scale);
+    top = limit(y - 0.5 / scale);
+    // AD looks across three blocks of uncertain foreground. Only offer the
+    // section cut when the school is in frame at high magnification.
+    const schoolCut =
+      q.j === 42 &&
+      scale >= 5 &&
+      left <= 0.279 &&
+      left + 1 / scale >= 0.241 &&
+      top <= 0.306 &&
+      top + 1 / scale >= 0.245;
+    q.crop = { left, top, scale, schoolCut };
+    $("occlusion").hidden = !cut.has(q.j) && !schoolCut;
+    Object.assign($("original").style, {
+      width: scale * 100 + "%",
+      height: scale * 100 + "%",
+      left: -left * scale * 100 + "%",
+      top: -top * scale * 100 + "%",
+    });
+    // Label two candidate correspondences independently of the bundle marks.
+    const group=$("roofGuide");
+    group.hidden=!(roofs && scale>=5);
+    if(!group.hidden){
+      const {fit,size:[w,h]}=roofViews[q.letter];
+      const anchors=[fit[0],fit[3].map((a,i)=>(a+fit[4][i])/2)];
+      for(const [i,el] of [...group.children].entries()){
+        const [x,y]=anchors[i];
+        el.style.left=(x/w-left)*scale*100+"%";
+        el.style.top=(y/h-top)*scale*100+"%";
+      }
+    }
+    const chimney=$("stackGuide");
+    chimney.hidden=!(stack && scale>=4);
+    if(!chimney.hidden){
+      const [u,v]=stackViews[q.letter];
+      chimney.firstChild.style.left=(u-left)*scale*100+"%";
+      chimney.firstChild.style.top=(v-top)*scale*100+"%";
+    }
+    const guide=$("groveSpan");
+    guide.hidden=!(grove && q.plummerSpan && scale>2.9 && !selected);
+    if(!guide.hidden){
+      const [a,b]=q.plummerSpan;
+      guide.style.left=(a-left)*scale*100+"%";
+      guide.style.width=(b-a)*scale*100+"%";
+      guide.style.top=(.237-top)*scale*100+"%";
+    }
+    for (const el of $("pins").children) {
+      const p = q.marks[+el.dataset.idx];
+      for (const [node, xy] of [
+        [el.firstChild, p.obs],
+        [el.lastChild, p.fit],
+      ]) {
+        node.style.left = (xy[0] - left) * scale * 100 + "%";
+        node.style.top = (xy[1] - top) * scale * 100 + "%";
+      }
+      el.className = p.id === selected ? "picked" : selected ? "dim" : "";
+    }
+    $("one").textContent = scale === 1 ? "1×" : scale.toFixed(1) + "×";
+    port.classList.toggle("panning", scale > 1);
+    mix();
+    dirty();
+  }
+  function zoom(factor, rx = 0.5, ry = 0.5) {
+    const n = Math.max(1, Math.min(12, scale * factor));
+    crop(left + rx / scale + (0.5 - rx) / n, top + ry / scale + (0.5 - ry) / n, n);
+  }
+  function inspect(id) {
+    stack=id==="stack" && !!stackViews[q.letter];
+    roofs=id==="roofs" && !!roofViews[q.letter];
+    const p = q.marks.find((m) => m.id === id);
+    selected = id = p?.id || null;
+    const u = new URL(location.href);
+    u.searchParams.set("photo", q.letter);
+    u.searchParams.delete("map");
+    if (split) u.searchParams.set("split", "1");
+    else u.searchParams.delete("split");
+    if(!q.plummerSpan || id || roofs || stack)u.searchParams.delete("grove");
+    if(stack)u.searchParams.set("mark","stack");
+    else if(roofs)u.searchParams.set("mark","roofs");
+    else if (id) u.searchParams.set("mark", id);
+    else u.searchParams.delete("mark");
+    history.replaceState(null, "", u);
+    $("feature").value = id || "";
+    $("pinsOn").checked = !!p;
+    $("pins").hidden = !p;
+    $("connections").replaceChildren();
+    $("metric").textContent = p
+      ? (p.modeled ? "Modeled feature" : "Reference only") + " · " + p.err.toFixed(1) + " px error"
+      : q.marks.length + " measurements · " + q.rms.toFixed(2) + " px RMS";
+    if (q.credit) $("metric").textContent = p ? "Local fit · "+p.err.toFixed(1)+" px error" : q.marks.length+" local picks · "+q.rms.toFixed(1)+" px RMS";
+    else if (!p && q.localFit) $("metric").textContent = "30 local image picks · 1 Viewfinder anchor";
+    if (!p) {
+      if(roofViews[q.letter]){
+        for(const [letter,label] of [["AB","Cupola"],["AR","Denny Hill"]]){
+          const b=document.createElement("button");
+          b.textContent="Main roofs · "+label;
+          b.onclick=()=>open(photos.findIndex(t=>t.letter===letter),"roofs");
+          $("connections").append(b);
+        }
+        const other=q.letter==="AB"?"AR":"AB";
+        const chimney=document.createElement("button");
+        chimney.textContent=stack?"Chimney · "+other:"Probable soap factory";
+        chimney.onclick=()=>open(photos.findIndex(t=>t.letter===(stack?other:q.letter)),"stack");
+        $("connections").append(chimney);
+        if(stack)$("metric").textContent="Chimney position estimated from Glover’s drawing";
+        if(roofs)$("metric").textContent="Two proposed roof matches · local estimates";
+      }
+      if (q.credit || q.letter==="AB") {
+        for(const [letter,title] of [["AB","Plummer grove · AB"],["AW","Jackson corner · AW"],["AX","West porch · AX"]]){
+          if(letter===q.letter && letter!=="AB") continue;
+          const b=document.createElement("button");
+          b.textContent=title;
+          b.onclick=()=> {
+            if(letter!==q.letter || roofs || stack)open(photos.findIndex(t=>t.letter===letter));
+            if(letter==="AB"){
+              grove=true;
+              const url=new URL(location.href);
+              url.searchParams.set("grove","1");
+              history.replaceState(null,"",url);
+              crop(.237,.283,4.6);
+            }
+          };
+          $("connections").append(b);
+        }
+      }
+      if ([18,28].includes(q.j)) {
+        const cap=q.marks.find(m=>m.i===269);
+        const b=document.createElement("button");
+        b.textContent="Compare the two gables · P / AV";
+        b.onclick=()=>inspect(cap.id);
+        $("connections").append(b);
+      }
+      if ([0, 1].includes(q.j)) {
+        const b = document.createElement("button");
+        const next = photos.findIndex((other) => other.station === q.station && other.j !== q.j);
+        b.textContent = q.j === 1 ? "Right panel · W →" : "← Left panel · V";
+        b.onclick = () => open(next);
+        $("connections").append(b);
+      }
+      grove=!!q.plummerSpan && new URLSearchParams(location.search).get("grove")==="1";
+      if(stack){
+        const [u,v]=stackViews[q.letter];
+        crop(u,v+.018,q.letter==="AB"?8:10.5);
+      }
+      else if(roofs)crop(...(q.letter==="AB"?[.302,.292,7.4]:[.36,.348,10.6]));
+      else if(grove)crop(.237,.283,4.6);
+      else crop(0.5, 0.5, 1);
+      return;
+    }
+    // The surveyed peak sits high and to the right of the full cottage in AB.
+    if (p.i===269 && q.letter==="P") crop(.485,.294,2.55);
+    else if(p.i===269 && q.letter==="AV") crop(.76,.597,7);
+    else if(p.i===178 && q.letter==="P") crop(.866,.35,1.54);
+    else if (q.letter==="AQ" && p.i===53) crop(.166,.42,4.6);
+    else if (q.letter==="AR" && p.i===53) crop(.58,.35,10);
+    else if (q.letter === "AB" && p.i === 339) crop(0.266, 0.706, 2.48);
+    // Keep the high chimney and raised walk in frame together.
+    else if (q.letter === "AH" && p.i === 181) crop(.1, .493, 1.23);
+    else if (p.i === 160 || p.i === 161) {
+      // Keep the pair together when switching stations.
+      const pair = { X: [0.188, 0.431, 6.1], Y: [0.253, 0.51, 2.86], U: [0.382, 0.64, 5.55] };
+      crop(...(pair[q.letter] || [...p.obs, 3]));
+    } else if ([308, 309, 338].includes(p.i)) {
+      const framing = {
+        AB: [0.311, 0.376, 4.1],
+        AD: [0.26, 0.275, 10],
+        V: [0.65, 0.225, 9],
+        F: [0.416, 0.322, 9],
+        N: [0.576, 0.497, 10],
+      };
+      crop(...(framing[q.letter] || [...p.obs, 4]));
+    } else crop(...p.obs, 3);
+    photos.forEach((other, i) => {
+      if (i === idx || !other.marks.some((m) => m.id === id)) return;
+      const b = document.createElement("button");
+      b.textContent = "See " + other.letter;
+      b.title = other.title;
+      b.onclick = () => open(i, id);
+      $("connections").append(b);
+    });
+  }
+  function open(i, id = null, fly = false) {
+    if (!active) {
+      flew=fly;
+      if(fly) {
+        split=false;
+        $("mix").value=70;
+        $("pinsOn").checked=false;
+      }
+    }
+    active = true;
+    idx = (i + photos.length) % photos.length;
+    q = photos[idx];
+    if ($("atlas").open) $("atlas").close();
+    const w = q.window,
+      lo = w.captured_at_lower?.slice(0, 4),
+      hi = w.captured_at_upper?.slice(0, 4);
+    document.querySelector("main").classList.add("photo");
+    frame.hidden = $("survey").hidden = false;
+    $("pname").textContent = q.title;
+    document.querySelector(".scaleNote").textContent=q.credit
+      ? "Local errors use the original scan pixels. These same roof and porch points guided the fit."
+      : "Control errors use a 900 px image width. Zoom and drag to compare details.";
+    $("pn").textContent =
+      q.letter +
+      "   /   " +
+      (!lo && !hi ? "Undated" : !lo && hi ? "By " + hi : lo === hi
+        ? lo + " · dated station"
+        : hi
+          ? lo + " – " + hi + " · possible dates"
+          : "Undated · " + lo + " or later");
+    $("occlusion").hidden = !cut.has(q.j);
+    $("hideLabel").textContent =
+      q.letter==="AR" ? "Clear the Moore house at the camera" : q.letter==="AX" ? "Hide the two street trees absent in this print" : q.j===28 ? "Earlier road and Mill frontage" : q.j===18 ? "Show earlier Mill frontage" : q.j === 66 ? "Cut away the opposite shop" : [36, 4, 40].includes(q.j) ? "Cut away later buildings in front" : q.j === 42
+        ? "Hide blocks in front of school"
+        : q.j === 10
+          ? "Hide cupola frame and campus trees"
+          : [1, 21].includes(q.j)
+            ? "Hide Savery and house seven"
+            : q.j === 27
+              ? "Hide the grocery block"
+              : "Hide foreground shops";
+    $("cutaway").checked = true;
+    $("picnote").textContent = q.letter==="AB"
+      ? "The Plummer lot projects among the trees above and left of the schoolhouse. Several yards contribute to the skyline. The roof identification is tentative. "+q.notes : q.notes;
+    if(roofViews[q.letter])$("picnote").textContent="The pale gable and long ridge may be the same pair in AB and AR. The two sightlines meet north of Main. The labels follow the estimated roofs. "+$("picnote").textContent;
+    $("roofStudy").hidden = !roofViews[q.letter] && !q.credit;
+    $("beaconStudy").hidden = ![18,22,28].includes(q.j);
+    loadPhoto(q);
+    $("station").textContent = q.localFit ? "Open Seattle Public Library print" : "Open Viewfinder station";
+    if(q.credit) {
+      $("pn").textContent=q.letter+"   /   Local camera fit · date uncertain";
+      $("station").textContent=q.credit+" ↗";
+    } else if(q.localFit) $("pn").textContent="AP   /   circa 1880 · local camera fit";
+    if(["AS","AT","AQ"].includes(q.letter)) $("pn").textContent=q.letter+"   /   Matching library print · "+(q.letter==="AQ"?"1883":"15 Oct 1880");
+    $("station").href = link(q);
+    $("coords").textContent =
+      q.lat.toFixed(6) + "°, " + q.lng.toFixed(6) + "°  ·  " + q.alt.toFixed(1) + " m";
+    $("lens").textContent = q.fov.toFixed(1) + "° horizontal field of view";
+    $("pins").replaceChildren();
+    $("feature").replaceChildren(new Option("Inspect a landmark…", ""));
+    for (const [k, p] of q.marks.entries()) {
+      const el = document.createElement("span");
+      el.dataset.idx = k;
+      el.innerHTML = "<i></i><b></b>";
+      $("pins").append(el);
+    }
+    for (const p of [...q.marks].sort(
+      (a, b) => Number(b.modeled) - Number(a.modeled) || a.name.localeCompare(b.name),
+    )) {
+      const related = photos
+        .filter((t) => t !== q && t.marks.some((m) => m.id === p.id))
+        .map((t) => t.letter);
+      $("feature").add(
+        new Option(p.name + (related.length ? "  ·  " + related.join(" ") : ""), p.id),
+      );
+    }
+    $("matches").textContent = "Show controls";
+    for (const [n, btn] of [...$("shots").children].entries())
+      btn.setAttribute("aria-pressed", n === idx);
+    const keep = $("pinsOn").checked;
+    inspect(id);
+    if (!id && keep) $("pins").hidden = !($("pinsOn").checked = true);
+    resize();
+    show(q,fly);
+  }
+  function close() {
+    active = false;
+    request++;
+    scan.hidden=true;
+    scan.removeAttribute("src");
+    document.querySelector("main").classList.remove("photo");
+    frame.hidden = $("survey").hidden = true;
+    details(false);
+    const u = new URL(location.href);
+    u.searchParams.delete("photo");
+    u.searchParams.delete("grove");
+    u.searchParams.delete("split");
+    u.searchParams.delete("mark");
+    history.replaceState(null, "", u);
+    back(flew);
+  }
+  photos.forEach((q, i) => {
+    const b = document.createElement("button");
+    b.textContent = q.letter;
+    b.title = q.title;
+    b.setAttribute("aria-label", q.title);
+    b.onclick = () => open(i);
+    $("shots").append(b);
+  });
+  $("feature").onchange = () => inspect($("feature").value);
+  $("exit").onclick = close;
+  $("cutaway").onchange = dirty;
+  $("pinsOn").onchange = () => ($("pins").hidden = !$("pinsOn").checked);
+  $("mix").oninput = mix;
+  $("wipe").onclick = () => {
+    split = !split;
+    const u = new URL(location.href);
+    if (split) u.searchParams.set("split", "1");
+    else u.searchParams.delete("split");
+    history.replaceState(null, "", u);
+    mix();
+  };
+  $("one").onclick = () => {
+    if(roofs||stack)return inspect(null);
+    const url=new URL(location.href);
+    url.searchParams.delete("grove");
+    history.replaceState(null,"",url);
+    grove=false;
+    crop(0.5, 0.5, 1);
+  };
+  $("plus").onclick = () => zoom(1.55);
+  $("minus").onclick = () => zoom(1 / 1.55);
+  for (const [id, v] of [
+    ["photoOnly", 100],
+    ["meshOnly", 0],
+  ])
+    $(id).onclick = () => {
+      $("mix").value = v;
+      mix();
+    };
+  function relative(e) {
+    const r = frame.getBoundingClientRect();
+    return [(e.clientX - r.x) / r.width, (e.clientY - r.y) / r.height];
+  }
+  port.onwheel = (e) => {
+    e.preventDefault();
+    zoom(Math.exp(-e.deltaY * 0.0016), ...relative(e));
+  };
+  port.onpointerdown = (e) => {
+    const [x, y] = relative(e);
+    port.setPointerCapture(e.pointerId);
+    drag = { x, y, left, top, wipe: split && Math.abs(x - 1 + $("mix").value / 100) < 0.06 };
+  };
+  port.onpointermove = (e) => {
+    if (!drag) return;
+    const [x, y] = relative(e);
+    if (drag.wipe) {
+      $("mix").value = (1 - x) * 100;
+      mix();
+      return;
+    }
+    crop(drag.left + (0.5 + drag.x - x) / scale, drag.top + (0.5 + drag.y - y) / scale, scale);
+  };
+  port.onlostpointercapture = () => (drag = null);
+  port.onpointerup = (e) => {
+    if (!drag || $("pins").hidden || drag.wipe) return;
+    const [x, y] = relative(e);
+    if (Math.hypot(x - drag.x, y - drag.y) > 0.02) return;
+    const d = (p) =>
+      Math.hypot(
+        ((p.obs[0] - left) * scale - x) * frame.clientWidth,
+        ((p.obs[1] - top) * scale - y) * frame.clientHeight,
+      );
+    const p = [...q.marks].sort((a, b) => d(a) - d(b))[0];
+    if (p && d(p) < 18) inspect(p.id);
+  };
+  new ResizeObserver(resize).observe(port);
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (!active) return;
+      e.stopImmediatePropagation();
+      if (e.key === "Escape") return close();
+      if (e.target === $("mix") || e.target === $("feature")) return;
+      if (e.key === "ArrowRight") open(idx + 1);
+      if (e.key === "ArrowLeft") open(idx - 1);
+    },
+    true,
+  );
+  return {
+    open,
+    close,
+    related() {
+      if (!nearSchool()) return open(idx);
+      const i = photos.findIndex(q=>q.letter==="AB");
+      open(i,photos[i].marks.find(m=>m.i===308).id);
+    },
+    preferred(letter) {
+      if (!active) idx = photos.findIndex((q) => q.letter === letter);
+    },
+  };
+}

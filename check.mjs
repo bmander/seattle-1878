@@ -1,0 +1,1158 @@
+import { blocked, makeWires } from "./src/funnels.js";
+import { frustum, photoLens, toWorld } from "./src/photoGeometry.js";
+import {pointTrips,onPoint} from "./src/peninsula.js";
+import { decode } from "./src/scene.js";
+import { extend } from "./src/city.js";
+import fs from "node:fs";
+import z from "node:zlib";
+import * as t from "three";
+import { makeTerrain } from "./src/terrain.js";
+import {
+  boardwalkPath,
+  wharfPath,
+  wharfFocus,
+  boardwalkFocus,
+  denny,
+  dennyFocus,
+  residences,
+  cherry,
+  cherryFocus,
+  path,
+  total,
+  point,
+} from "./src/itinerary.js";
+import assert from "node:assert/strict";
+const measurements = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos.flatMap(
+  (p) => p.marks.filter((m) => m.modeled),
+);
+const controls = new Map(measurements.map((m) => [m.id, { ...m, min: Infinity }]));
+function checkPoints(sc) {
+  for (const mesh of sc.children) {
+    const v = mesh.geometry.attributes.position.array;
+    for (const mark of controls.values()) {
+      const [x, y, z] = mark.xyz;
+      for (let i = 0; i < v.length; i += 3) {
+        const dx = v[i] - x;
+        if (dx * dx > mark.min) continue;
+        const d = dx * dx + (v[i + 1] - z) ** 2 + (v[i + 2] + y) ** 2;
+        if (d < mark.min) mark.min = d;
+      }
+    }
+  }
+}
+function load(file) {
+  const b = z.gunzipSync(fs.readFileSync("public/" + file)),
+    m = JSON.parse(b.slice(0, b.indexOf(10))),
+    sc = new t.Scene();
+  decode(b, m, sc, new t.MeshBasicMaterial({ side: t.DoubleSide }));
+  for (let mesh of sc.children) {
+    let geo = mesh.geometry;
+    for (let i of geo.index.array) assert(i < geo.attributes.position.count);
+    assert(Number.isFinite(geo.boundingSphere.radius));
+  }
+  checkPoints(sc);
+  return [sc, m];
+}
+const [campus, meta] = load("grounds.bin");
+const map = JSON.parse(z.gunzipSync(fs.readFileSync("public/coast/index.gz")));
+const world = extend(makeTerrain(campus.getObjectByName("land"), meta.trees), map);
+const [baseScene] = load("coast/base.bin");
+// Check every emissive lamp pane in the town tiles. House windows have
+// separate materials. The original Blender porch sconces stay on the house.
+const lamps = [
+  [-360.82, -597.49],
+  [-352.06, -587.13],
+  [-375.71, -620.5],
+  [-301.84, -633.99],
+];
+const seen = new Set();
+function checkLamps(group) {
+  for (const mesh of group.children) {
+    const { position, ink } = mesh.geometry.attributes;
+    for (let i = 0; i < ink.count; i++) {
+      if (ink.getX(i) % 64 !== 35) continue;
+      const x = position.getX(i),
+        y = -position.getZ(i);
+      const id = lamps.findIndex(([a, b]) => Math.hypot(x - a, y - b) < 0.36);
+      assert(id !== -1, "Unexpected street lamp at " + [x, y]);
+      seen.add(id);
+    }
+  }
+}
+checkLamps(baseScene);
+for (let id of map.tiles) checkLamps(load("coast/" + id + ".bin")[0]);
+assert.equal(seen.size, 4);
+console.log("Four downtown lamps, including both measured poles");
+console.log(map.tiles.length, "detail files decoded and validated");
+// Check the new downhill building lots against oriented footprints and street edges.
+{
+  const { first, homes, sheds, plants, rays } = map.slope;
+  const rect = ([x, y, w, d, a]) => ({
+    x,
+    y,
+    r: [w / 2, d / 2],
+    axes: [
+      [Math.cos(a), Math.sin(a)],
+      [-Math.sin(a), Math.cos(a)],
+    ],
+  });
+  function gap(a, b) {
+    const size = (p, u, v) =>
+      p.axes.reduce((total, [x, y], i) => total + p.r[i] * Math.abs(x * u + y * v), 0);
+    return Math.max(
+      ...[...a.axes, ...b.axes].map(
+        ([u, v]) => Math.abs((a.x - b.x) * u + (a.y - b.y) * v) - size(a, u, v) - size(b, u, v),
+      ),
+    );
+  }
+  const streets = map.roads.map(([[x, y], [a, b], w]) =>
+    rect([(x + a) / 2, (y + b) / 2, Math.hypot(a - x, b - y), w * 2, Math.atan2(b - y, a - x)]),
+  );
+  const blocks = map.buildings.map(rect);
+  for (const id of ["S387", "S388", "S389", "S390", "S150", "S425", "S426", "S427", "S428"]) {
+    const site = map.inventory.find(s => s.id === id);
+    assert(site.stage === "estimate" && site.walk && site.source);
+    for (const [x,y] of site.parts) {
+      const i = blocks.findIndex(p => Math.hypot(p.x-x,p.y-y) < .0001);
+      assert(i >= 0);
+      for (const [j, other] of blocks.entries())
+        if (i !== j) {
+          const sameSite=site.parts.some(([a,b])=>Math.hypot(other.x-a,other.y-b)<.0001);
+          assert(gap(blocks[i],other) > (sameSite ? -1e-6 : 0), id+" overlaps "+j);
+        }
+    }
+  }
+  assert.equal(map.north.first + map.north.count, first);
+  for (let i = map.north.first; i < first + homes + sheds; i++) {
+    const p = blocks[i];
+    for (let j = 0; j < i; j++)
+      assert(gap(p, blocks[j]) > 0.32, "Building overlap on the slope " + i + " with " + j);
+    let margin = Math.min(...streets.map((s) => gap(p, s)));
+    assert(margin > 0, "Siting inside the right-of-way at " + i);
+  }
+  const v = baseScene.children[0].geometry.attributes.position;
+  for (const [name, [x, y, z]] of Object.entries({ ...rays, ...map.north.ridges })) {
+    if (name === "crown" || name === "elm") continue;
+    let error = Infinity;
+    for (let k = 0; k < v.count; k++) {
+      if (Math.abs(v.getX(k) - x) > 0.25) continue;
+      error = Math.min(error, Math.hypot(v.getX(k) - x, v.getY(k) - z, v.getZ(k) + y));
+    }
+    assert(error < 0.04, "Roof missing from resident mesh at " + name);
+  }
+  console.log(
+    homes,
+    "residential buildings,",
+    sheds,
+    "outbuildings,",
+    plants,
+    "trees and shrubs,",
+    Object.keys(rays).length,
+    "image rays",
+  );
+}
+
+let prev = point(0);
+for (let i = 1; i <= Math.ceil(total * 10); i++) {
+  let p = point(i / 10);
+  assert(world.clear(...prev, ...p), "blocked near " + p);
+  prev = p;
+}
+for (let i = 1; i < path.length; i++)
+  assert(world.clear(...path[i - 1].slice(0, 2), ...path[i].slice(0, 2)));
+console.log("Whole route clear", total.toFixed(1), "metres");
+
+const pier = wharfPath(map);
+assert.deepEqual(pier[0].slice(0, 2), path.at(-1).slice(0, 2));
+for (let i = 0; i <= Math.ceil(pier.at(-1)[2] * 10); i++) {
+  const d = i / 10,
+    p = point(d, pier);
+  assert(
+    world.onPier(...p) && world.clear(...point(d - 0.1, pier), ...p),
+    "Pier blocked near " + d + " m at " + p,
+  );
+  assert.equal(world.height(...p), -51.65);
+  for (const b of [true, false]) assert(wharfFocus(pier, d, b).every(Number.isFinite));
+}
+console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
+assert.equal(controls.size, 191);
+assert.equal(measurements.length, 654);
+for (const m of controls.values()) {
+  // Rectangular chimney tops are anchored at the center of their caps.
+  const radius = [74, 75, 77, 122, 233, 164, 171, 190, 277, 278, 181].includes(m.i) ? 0.5 : 0.34;
+  assert(m.min < radius * radius, m.name + " nearest vertex is " + Math.sqrt(m.min) + " m away");
+}
+console.log(controls.size, "landmarks near decoded mesh vertices");
+import { toScene } from "./src/coords.js";
+const photos = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos;
+for (const letter of ["P","AU"]) {
+  const ridge = photos.find(q => q.letter === letter).marks.find(m => m.i === 178);
+  assert.equal(ridge.modeled, false, "Disputed white gable is a reference only");
+}
+// Fixed metre-scale geometry, including an off-screen apex, distant stations
+// and the normal camera clipping planes. Walking and zoom never change the VBO.
+{
+  const camera = new t.PerspectiveCamera(60,1,.075,1800);
+  function station(d,x=0) {
+    return {cam:[x,d,0],axes:[[1,0,0],[0,0,1],[0,1,0]],aspect:1.4,fov:31};
+  }
+  const {lines,visible,update}=makeWires(camera,[
+    station(4),station(80),station(205),station(612),station(1560),
+    station(1850),station(-12),station(8,6)
+  ]);
+  const pos=lines.geometry.attributes.position;
+  assert.equal(pos.count,8*5);
+  const data=pos.array.slice();
+  update();
+  assert.deepEqual(visible.map(r=>r.i),[0,1,2,3,4,7]);
+  assert.equal(lines.geometry.drawRange.count,6*16);
+  const revision=lines.geometry.index.version;
+  update();
+  assert.equal(lines.geometry.index.version,revision);
+  assert.equal(lines.geometry.index.getX(5*16),7*5);
+  assert(lines.material.depthTest && !lines.material.map);
+  const width=r=>r.vertices[1].clone().project(camera).distanceTo(r.vertices[2].clone().project(camera));
+  const nearWidth=width(visible[0]);
+  for(const r of visible){
+    assert.equal(r.vertices[1].z,r.apex.z-8);
+    assert(Math.abs(r.vertices[1].distanceTo(r.vertices[2])-16*Math.tan(31*Math.PI/360))<1e-9);
+  }
+  camera.position.z=108;
+  update();
+  assert(Math.abs(nearWidth/width(visible[0])-10)<1e-9);
+  camera.zoom=2;
+  camera.updateProjectionMatrix();
+  update();
+  assert(Math.abs(nearWidth/width(visible[0])-5)<1e-9);
+  assert.deepEqual(pos.array,data);
+  assert.equal(pos.version,0);
+  camera.position.z=-4;
+  update();
+  assert(!visible.some(r=>r.i===0));
+  assert.equal(lines.geometry.index.getX(0),5);
+  update(true);
+  assert(!lines.visible && !visible.length);
+  // A wall hides the distant frame, but leaves the foreground frame selectable.
+  const scene=new t.Scene(), caster=new t.Raycaster();
+  const wall=new t.Mesh(new t.BoxGeometry(20,20,1),new t.MeshBasicMaterial());
+  wall.position.z=-100;
+  scene.add(wall,lines);
+  scene.updateMatrixWorld();
+  assert(blocked(scene,caster,new t.Vector3(0,0,-612)));
+  assert(!blocked(scene,caster,new t.Vector3(0,0,-80)));
+  assert(!blocked(scene,caster,new t.Vector3(100,0,-612)));
+  console.log("Fixed wireframes, distant stations, occlusion and zoom verified");
+}
+// The same four image rays must hit the corners of the floating scan and
+// all measured features must still align inside a full-window projection.
+for(const q of photos){
+  const {apex,rays}=frustum(q);
+  const camera=new t.PerspectiveCamera();
+  for(const [screenW,screenH,sidebar] of [[1280,800,0],[390,844,0],[1440,900,340]]){
+    const width=Math.min(screenW*.94-sidebar,(screenH-190)*q.aspect);
+    const box={screenW,screenH,width,x:(screenW-sidebar-width)/2,y:(screenH-width/q.aspect)/2};
+    for(const crop of [{left:0,top:0,scale:1},{left:.12,top:.31,scale:3}]){
+      photoLens(camera,{...q,crop},box);
+      camera.updateMatrixWorld();
+      function verify(p,u,v){
+        const ndc=p.project(camera);
+        const x=(ndc.x+1)*screenW/2,y=(1-ndc.y)*screenH/2;
+        assert(Math.abs(x-box.x-(u-crop.left)*width*crop.scale)<.001,q.letter+' scan X');
+        assert(Math.abs(y-box.y-(v-crop.top)*width*crop.scale/q.aspect)<.001,q.letter+' scan Y');
+      }
+      rays.forEach((ray,i)=>verify(apex.clone().addScaledVector(ray,8),+[1,2].includes(i),+(i>=2)));
+      for(const p of q.marks)verify(toWorld(p.xyz),...p.fit);
+    }
+  }
+}
+console.log('Verified all '+photos.length+' camera funnels and cropped photographic overlays on desktop and mobile.');
+
+assert.equal(photos.map((p) => p.letter).join(""), "ABCDEFGHIJKLMNOPQRSTUVWXYZAAABACADAEAFAGAHAIAJAKALAMANAOAPAQARASATAUAVAWAX");
+// The road should sit about one floor above the wharf. Check the
+// actual rendered terrain against the runtime collision surface.
+for (const q of photos.filter((q) => ["C", "E"].includes(q.letter))) {
+  const [x, y, z] = q.cam;
+  const above = z - world.height(x, y);
+  assert(above > 1.35 && above < 1.65, "Street camera height " + above);
+  console.log(q.title, above.toFixed(2), "m above street");
+}
+const ray = new t.Raycaster();
+function onSurface(x, y) {
+  ray.set(new t.Vector3(x, world.height(x, y) + 3, -y), new t.Vector3(0, -1, 0));
+  const near = ray
+    .intersectObjects(baseScene.children)
+    .some((hit) => Math.abs(hit.point.y - world.height(x, y)) < 0.025);
+  assert(near, "No geometry underfoot at " + x + "," + y);
+}
+// Check the entire Cherry branch in both directions, including the exact
+// endpoints where the viewer changes direction and the three cross streets.
+for (const [name, [x, y, , , join, , , via = []]] of residences) {
+  const line = [point(join, denny), ...via, [x, y]];
+  for (let i = 1; i < line.length; i++)
+    assert(
+      world.valid(...line[i]) &&
+        world.clear(...line[i - 1], ...line[i]) &&
+        world.clear(...line[i], ...line[i - 1]),
+      "Cannot return to the walk from " + name + " via " + line[i],
+    );
+}
+for (const x of map.north.gates)
+  assert(world.clear(x, 186, x, 195.09), "Blocked gate on Union at " + x);
+console.log(map.north.count, "Union Street buildings, both gates and yard access checked");
+// Uphill entrances should stand clear of the ground after interpolation
+// across the same terrain triangles the walker uses.
+for (const [x, y, sill] of [
+  [-129.57, 488.74, 0.174],
+  [-136, 486.3, 0.174],
+  [-196, 488, 2.24],
+  [-189.25, 514.08, 5.785],
+]) {
+  assert(world.height(x, y) < sill - 0.1, "Buried door near " + x + "," + y);
+}
+const roadMap = JSON.parse(fs.readFileSync("public/survey/streets.json")).roads;
+const feet = 0.3048;
+for (const { name, axis, halfWidth, edges } of roadMap) {
+  assert(Math.abs(halfWidth - 33 * feet) < 1e-8);
+  for (let k = 1; k < axis.length; k++) {
+    const [x, y] = axis[k - 1],
+      [u, v] = axis[k];
+    const d = (a, b) => ((a - x) * (y - v) + (b - y) * (u - x)) / Math.hypot(u - x, v - y);
+    for (let side = 0; side < 2; side++)
+      for (const j of [k - 1, k]) {
+        assert(
+          Math.abs(d(...edges[side][j]) - (side ? 1 : -1) * 33 * feet) < 0.0001,
+          "Street width " + name,
+        );
+      }
+  }
+}
+for (const [name, side, x, y, u, v] of map.fences) {
+  const line = roadMap.find((r) => r.name === name).edges[side === 1 ? 1 : 0];
+  for (const [a, b] of [
+    [x, y],
+    [u, v],
+  ])
+    assert(
+      line.slice(1).some(([p, q], i) => {
+        const [r, t] = line[i];
+        return (
+          Math.abs(Math.hypot(p - a, q - b) + Math.hypot(r - a, t - b) - Math.hypot(p - r, q - t)) <
+          0.0001
+        );
+      }),
+      "Fence alignment " + name + " " + [x, y, u, v],
+    );
+}
+const planks = boardwalkPath(map);
+for (const reverse of [false, true]) {
+  const length = planks.at(-1)[2];
+  let prev = point(reverse ? length : 0, planks);
+  for (let i = 0; i <= Math.ceil(length * 10); i++) {
+    const s = Math.min(i / 10, length),
+      at = point(reverse ? length - s : s, planks);
+    assert(world.clear(...prev, ...at), "Pike boardwalk blocked at " + at);
+    assert(boardwalkFocus(planks, s, reverse).every(Number.isFinite));
+    prev = at;
+  }
+}
+for (const [x, y, u, v] of map.walks) {
+  if (Math.hypot(u - x, v - y) > 15)
+    assert(world.clear(x, y, u, v), "Sidewalk blocked " + [x, y, u, v]);
+}
+console.log(
+  roadMap.length,
+  "rights-of-way at 66 feet,",
+  map.fences.length,
+  "frontage sections and",
+  planks.at(-1)[2].toFixed(1),
+  "metres of boardwalk both ways",
+);
+const hillLength = denny.at(-1)[2];
+for (const reverse of [false, true]) {
+  let prev = point(reverse ? hillLength : 0, denny);
+  for (let j = 0; j <= Math.ceil(hillLength * 10); j++) {
+    let s = Math.min(hillLength, j / 10),
+      p = point(reverse ? hillLength - s : s, denny);
+    assert(world.clear(...prev, ...p), "Denny Hill blocked near " + p);
+    assert(dennyFocus(s, reverse).every(Number.isFinite));
+    if (j % 170 === 0 && p[1] > 60) onSurface(...p);
+    prev = p;
+  }
+}
+console.log(
+  "Denny Hill checked both ways",
+  hillLength,
+  denny.map(([x, y]) => world.height(x, y).toFixed(2)),
+);
+const reach = cherry.at(-1)[2];
+assert(Math.abs(reach - 294.345) < 0.01);
+assert(path.some(([x, y]) => Math.hypot(x - cherry[0][0], y - cherry[0][1]) < 0.01));
+for (const reverse of [false, true]) {
+  let prev = point(reverse ? reach : 0, cherry);
+  for (let j = 0; j <= Math.ceil(reach * 10); j++) {
+    const s = Math.min(reach, j / 10),
+      p = point(reverse ? reach - s : s, cherry);
+    assert(world.clear(...prev, ...p), "Cherry blocked near " + p);
+    assert(cherryFocus(s, reverse).every(Number.isFinite));
+    if (j % 73 === 0 || s === reach) onSurface(...p);
+    prev = p;
+  }
+}
+const heights = cherry.map(([x, y]) => world.height(x, y));
+assert(heights.every((h, i) => Math.abs(h - [-48.93, -43, -29, -16.2][i]) < 0.45));
+console.log(
+  "Verified Cherry Street in both directions",
+  heights.map((h) => h.toFixed(2)),
+);
+// Both Cherry views measure the same nine controls. They stay at the
+// same XYZ positions as the corresponding panorama features.
+for (const i of [175, 211, 215, 224, 243, 244, 266, 333, 97]) {
+  const marks = photos.slice(16, 18).map((q) => q.marks.find((m) => m.i === i));
+  assert(marks.every((m) => m.modeled));
+  assert.deepEqual(marks[0].xyz, marks[1].xyz);
+}
+const O = map.place.origin,
+  C = Math.cos(map.place.angle),
+  S = Math.sin(map.place.angle);
+function uv(u, v) {
+  return [O[0] + u * C - v * S, O[1] + u * S + v * C];
+}
+// Test the route, continuous walkable veranda and all three footprints.
+{
+ const site=map.inventory.find(q=>q.id==="S406");
+ assert.equal(site.parts.length,3);
+ // Check the actual gable triangle and the centre of the brick chimney cap.
+ // Allow for the position quantization of the town's base mesh.
+ const [gx,gy,gz]=controls.get("YEYKJTR7M5G4W").xyz;
+ const [cx,cy,cz]=controls.get("VHKFBZJIILQPA").xyz;
+ let gable=Infinity, cap=[];
+ for (const mesh of baseScene.children) {
+   const {position,ink}=mesh.geometry.attributes;
+   for(let i=0;i<ink.count;i++){
+     const x=position.getX(i), y=-position.getZ(i), z=position.getY(i);
+     if(x>gx+5)continue;
+     const m=ink.getX(i)%64;
+     if(m===1)gable=Math.min(gable,Math.hypot(x-gx,y-gy,z-gz));
+     if(m===17 && Math.abs(z-cz)<.02 && Math.hypot(x-cx,y-cy)<.42)cap.push([x,y]);
+   }
+ }
+ assert(gable<.025,"Felker gable moved away from the west peak");
+ assert(cap.length>=4);
+ for(const [axis,coord] of [cx,cy].entries()){
+   const values=cap.map(p=>p[axis]);
+   assert(Math.abs((Math.min(...values)+Math.max(...values))/2-coord)<.02,"Shed chimney moved");
+ }
+ for(const [x,y] of site.parts)assert(!world.valid(x,y));
+ const legs=[[0,0,0,-279],[0,-279,-33.6,-277.2],[0,-279,-61.3,-283.6],[-61.3,-283.6,-61.3,-296.7],
+   [0,-279,-44,-279],[-44,-279,-44,-291.42],[-44,-291.42,-49.46,-291.42],
+   [-49.46,-291.42,-49.46,-299.1],[-44,-291.42,-38.7,-291.42]];
+ for(const [x,y,u,v] of legs){
+  const a=uv(x,y), b=uv(u,v);
+  assert(world.clear(...a,...b)&&world.clear(...b,...a),"Blocked at Felker House "+[x,y,u,v]);
+  onSurface(...b);
+ }
+ const [u,v,h]=map.place.peninsula.peak;
+ assert(Math.abs(world.height(...uv(-44,-291.42))-(h-8.41))<.01);
+ assert(!world.valid(...uv(-49.9,-295)) || world.height(...uv(-49.9,-295))>h-8.42);
+ assert(!world.valid(...uv(-110,-300)));
+ console.log("Checked Felker House, Jackson Street, veranda and beach");
+}
+// All peninsula branches must work on foot as well as under Resume.
+for(const [key,[end,letter,via]] of Object.entries(pointTrips)){
+ const line=[[0,0],...via,end].map(p=>onPoint(map.place,p));
+ assert(photos.some(q=>q.letter===letter));
+ for(let i=1;i<line.length;i++){
+   const a=line[i-1],b=line[i];
+   assert(world.clear(...a,...b)&&world.clear(...b,...a),"Peninsula blocked at "+key+" leg "+i);
+ }
+ onSurface(...line.at(-1));
+}
+for(const id of ["S432","S433"]){
+ const site=map.inventory.find(s=>s.id===id);
+ assert(site && site.stage==="estimate");
+ for (const [x,y] of site.parts)assert(!world.valid(x,y),"Plummer house collision");
+}
+assert(world.clear(...uv(98,-279),...uv(98,-216)));
+assert(world.clear(...uv(98,-257),...uv(110,-257)));
+for(const site of map.inventory.filter(s=>/^S4(0[7-9]|1[0-9]|2[0-4])$/.test(s.id))){
+ for(const [x,y] of site.parts)assert(!world.valid(x,y),site.id+" collision");
+}
+assert(world.height(...uv(-48,-293))-world.height(...uv(-67,-300))>3.5);
+assert(!world.valid(...uv(-93,-305)));
+assert(!world.valid(...uv(18,-373.04)));
+console.log("All peninsula and South Second starts on rendered ground. All return legs clear both ways.");
+// Commercial views are not an eye-height calibration set. O is a
+// snow view, AO has a locked camera height and M and N may span grades.
+{
+  const [u,v,z]=map.place.bankStep;
+  const marks=photos.flatMap(q=>q.marks.filter(m=>m.i===82));
+  assert(Math.abs(z+55-10.6*.3048)<1e-6);
+  assert.deepEqual(photos.filter(q=>q.marks.some(m=>m.i===82)).map(q=>q.letter),["M","AO"]);
+  for (const m of marks) assert(Math.hypot(...m.xyz.map((c,i)=>c-[...uv(u,v),z][i]))<1e-5);
+  const landing=uv(u+.8,v-.85), walk=uv(-9.7,v-.85);
+  assert(world.valid(...landing) && world.clear(...walk,...landing) && world.clear(...landing,...walk));
+  assert(Math.abs(world.height(...landing)-z)<1e-5);
+  assert(Math.abs(world.height(...walk)-z+.18)<1e-5);
+  assert(map.place.bankWalkAO < world.height(...walk)-.7);
+  onSurface(...landing);
+  onSurface(...walk);
+  const surfaces=new Map();
+  for(const mesh of baseScene.children){
+    const {position,ink}=mesh.geometry.attributes;
+    for(let i=0;i<position.count;i++){
+      const k=ink.getX(i);
+      if(k===56||k===59)surfaces.set(k,Math.max(surfaces.get(k)??-Infinity,position.getY(i)));
+    }
+  }
+  assert(Math.abs(surfaces.get(56)-world.height(...walk))<.01);
+  assert(Math.abs(surfaces.get(59)-map.place.bankWalkAO)<.01);
+  console.log("Bank benchmark, landing and distinct M and AO board levels checked");
+}
+// Check the full run of each Commercial sidewalk and access by stairs.
+for (const [lane,north,south] of [[7.7,12,90],[-9.68,12,87],[7.7,103.2,176],[-9.8,103.2,181],[7.7,196.3,212]]) {
+  const a=uv(lane,-north), b=uv(lane,-south);
+  assert(world.clear(...a,...b) && world.clear(...b,...a), "Blocked Commercial walk "+[lane,north]);
+  for(let s=north;s<south;s+=9) onSurface(...uv(lane,-s));
+}
+for (const [lane,stops] of [[-9.7,[22,40.4,60.7,76.2,85.6,105,123,143,161,178]],[7.7,[22.3,40,59.34,72.9,83.5,104.6,119,139,158,174,199]]]) {
+  for(const s of stops) {
+    const a=uv(0,-s), b=uv(lane,-s);
+    assert(world.clear(...a,...b) && world.clear(...b,...a),"Blocked steps "+[lane,s]);
+  }
+}
+for(const [l,r,s,e,z,k] of map.place.commercialWalks) {
+  if(r-l>.33) continue;
+  const q=uv((l+r)*.5,-(s+e)*.5);
+  assert(Math.abs(world.height(...q)-z)<.001);
+  onSurface(...q);
+}
+console.log("Checked Commercial Street walks and 21 flights of steps");
+// Check both shop approaches and the full length of the new walks.
+for (const [u, v] of [[58.5,5.6],[50,2.8],[39,3.9],[28,8]]) {
+  assert(world.clear(...uv(0,0),...uv(u,v)), "Cannot resume from Mill Street");
+  assert(world.clear(...uv(u,v),...uv(0,0)));
+}
+for (const [a,b,c,d,z] of map.place.millWalks) {
+  const p=uv((a+b)/2,(c+d)/2);
+  assert(Math.abs(world.height(...p)-z)<.015);
+  assert(world.valid(...p));
+  onSurface(...p);
+}
+for (const [a,b,v] of [[52.75,63.55,-8.47],[63.46,86.19,-8.69],[10.2,47.72,-9.47],[14.2,22.4,-9.83],[30.7,40.1,-9.74]]) {
+  assert(world.clear(...uv(a,v),...uv(b,v)), "Mill sidewalk blocked");
+  assert(world.clear(...uv(b,v),...uv(a,v)));
+  assert(world.clear(...uv((a+b)/2,0),...uv((a+b)/2,v)));
+}
+for (const u of [40.67,37.42,34.72,31.49,28.5]) assert(!world.valid(...uv(u,-8.59)), "Missing awning support");
+for (const u of [12,21,27,29,36,39]) {
+  onSurface(...uv(u,-9.47));
+  assert(world.clear(...uv(u,0),...uv(u,-9.47)), "Cannot step up at "+u);
+}
+onSurface(...uv(56,-8.5));
+console.log("Mill Street storefronts, sidewalks and return paths checked");
+// S384. Check the high plank walk, grade transitions and road in the
+// decoded base scene, including both triangles on the sloping shoulder.
+const [sfWall, sfEdge, sfSouth, sfNorth, sfZ] = map.place.hotelWalk;
+const mid = (sfSouth + sfNorth) / 2;
+assert(Math.abs(sfZ + 49.04) < .01);
+// Count actual sash sills on the front wall. Quantization can shift a
+// vertex by centimetres, so group sills within half a metre.
+const sills = new Set();
+for (const mesh of baseScene.children) {
+  const {position: p, ink} = mesh.geometry.attributes;
+  for (let i = 0; i < p.count; i++) {
+    if (![46, 47].includes(ink.getX(i)) || ink.getZ(i) !== 0) continue;
+    const [u, v] = world.local(p.getX(i), -p.getZ(i));
+    if (Math.abs(u - sfWall - .146) < .04 && Math.abs(v - mid) < 5.5 && p.getY(i) > sfZ)
+      sills.add(Math.round((p.getY(i) - sfZ) * 2));
+  }
+}
+assert.equal(sills.size, 2, "San Francisco Hotel must have two storeys");
+for (const v of [-229, -220, mid, -193, -180])
+  for (const u of [-9.9, -8.4, -6, -4, 0, 11]) onSurface(...uv(u, v));
+assert(world.clear(...uv(0, 0), ...uv(5.5, -219)), "Hotel detour blocked");
+assert(world.clear(...uv(5.5, -219), ...uv(0, mid)), "Hotel road blocked");
+assert(world.clear(...uv(0, mid), ...uv(sfWall + .88, mid)), "Hotel entrance blocked");
+assert(world.clear(...uv(sfWall + .88, sfSouth - 2), ...uv(sfWall + .88, sfNorth + 2)), "Hotel walk blocked");
+assert(!world.valid(...uv(sfEdge - .12, sfSouth)), "Gallery post missing");
+assert(!world.valid(...uv(sfWall - .5, mid)), "Hotel wall missing");
+console.log("Checked the San Francisco Hotel boardwalk, bank and cartway");
+// Check the actual street wall, not just the positions of the two roof points.
+const hotel = map.place.buildings.find(([name]) => name === "Occidental Hotel");
+const wing = map.place.buildings.find(([name]) => name === "Occidental south wing");
+const [, hx, hy, hw, hd, hr] = hotel;
+const wallAngle = ((hr - map.place.angle) * 180) / Math.PI;
+assert(Math.abs(wallAngle + 52) < 1, "Occidental must face across Pioneer Place");
+const hotelXY = (along, depth) => [
+  hx + along * Math.cos(hr) - (depth - hd / 2) * Math.sin(hr),
+  hy + along * Math.sin(hr) + (depth - hd / 2) * Math.cos(hr),
+];
+const atControl = (id, point) => {
+  const [x, y] = measurements.find((m) => m.i === id).xyz;
+  assert(Math.hypot(x - point[0], y - point[1]) < 0.02, "Off hotel control " + id);
+};
+atControl(263, hotelXY(0, 0));
+assert.equal(wing[5], hr);
+const southEnd = hw / 2 + wing[3];
+atControl(284, hotelXY(southEnd, wing[4] / 2));
+const center = hotelXY((hw / 2 + southEnd) / 2, wing[4] / 2);
+assert(Math.hypot(wing[1] - center[0], wing[2] - center[1]) < 0.02);
+assert(!world.valid(hx, hy) && !world.valid(...center));
+assert(!world.valid(...hotelXY(6, -1)), "Walked into the hotel porch");
+assert(
+  world.clear(...hotelXY(-6, -4.5), ...hotelXY(15, -4.5)),
+  "Blocked in front of the Occidental",
+);
+assert(world.clear(...uv(90, 2), ...uv(115, 2)), "Mill Street blocked by hotel");
+console.log("Verified Occidental frontage", wallAngle.toFixed(1), "degrees relative to Mill");
+for (const [u, v, a, b] of [
+  [0, 0, 0, -230],
+  [0, 0, 193, 0],
+  [0, 0, -35, 0],
+  [0, -91, 32, -91],
+  [0, -91, -32, -91],
+  [0, 0, 53, 0.2],
+  [0, 0, -9, -0.35],
+  [0, 0, -1.5, -178.5],
+  [99, 0, 99, -180],
+]) {
+  assert(world.clear(...uv(u, v), ...uv(a, b)), "Blocked near " + [u, v, a, b]);
+}
+for (const v of [-37, -72, -115, -144, -172, -193]) {
+  onSurface(...uv(0, v));
+  onSurface(...uv(99, v));
+}
+console.log("Verified Mill Street, Commercial, South Second and the side trips");
+for (let y = -316; y >= -611; y -= 3) {
+  onSurface(-317.4, y);
+  assert(Math.abs(world.height(-317.4, y) - world.height(-317.4, y - 1)) < 0.065);
+}
+assert(world.height(-318, -480) - world.height(-342, -480) > 2.7);
+assert(Math.abs(world.height(-342, -480) + 51.65) < 0.01);
+for (const f of map.flights) {
+  const x = -327.4,
+    start = f.y - 0.3 * f.sign,
+    end = f.y + f.sign * (f.depth * f.steps.length + 0.5);
+  assert(world.clear(x, start, x, end) && world.clear(x, end, x, start));
+  for (const [i, step] of f.steps.entries()) {
+    const y = f.y + (i + 0.5) * f.depth * f.sign;
+    onSurface(x, y);
+    assert.equal(world.height(x, y), step);
+  }
+}
+console.log("Verified Front Street and both wharf stairs");
+// The resident mesh must retain the two gables and both long walls in
+// distant cameras. Recover each glass quad from the decoded town file.
+// Hand measurements from the original scans in fit_school.py, converted
+// into scan coordinates. Use the solved camera without roof adjustment.
+const observations = {
+  AB: [
+    2428,
+    [899.0, 647.0],
+    [837.0, 649.5],
+    [774.5, 652.5],
+    [709.0, 656.0],
+    [899.0, 727.5],
+    [837.0, 730.5],
+    [774.0, 735.0],
+    [709.0, 739.5],
+    [589.5, 647.0],
+    [624.0, 652.0],
+    [589.0, 722.0],
+    [625.0, 731.5],
+  ],
+  AD: [
+    8479,
+    [2170.67, 1780.0],
+    [2236.0, 1782.67],
+    [2303.33, 1784.67],
+    [2368.0, 1789.33],
+    [2170.67, 1870.0],
+    [2235.33, 1874.0],
+    [2300.67, 1878.0],
+    [2365.33, 1881.33],
+    [2005.33, 1783.33],
+    [2052.67, 1780.0],
+    [2099.33, 1776.67],
+  ],
+  V: [
+    2568,
+    [1693.33, 342.67],
+    [1671.0, 343.0],
+    [1648.0, 343.0],
+    [1627.0, 342.33],
+    [1693.0, 372.67],
+    [1671.33, 372.67],
+    [1648.0, 372.33],
+    [1627.67, 372.0],
+  ],
+  F: [
+    1600,
+    [633.59, 299.0],
+    [646.95, 299.56],
+    [662.27, 298.72],
+    [673.69, 298.17],
+    [681.21, 299.0],
+    [689.01, 299.0],
+    [697.36, 299.83],
+  ],
+  N: [
+    1920,
+    [1098.73, 624.05],
+    [1110.07, 624.53],
+    [1121.16, 624.29],
+    [1132.02, 624.78],
+    [1098.73, 639.99],
+    [1110.07, 640.23],
+    [1121.16, 639.75],
+    [1132.5, 639.5],
+  ],
+};
+
+const panes = [];
+{
+  const { position: p, ink } = baseScene.children[0].geometry.attributes;
+  for (let i = 0; i < p.count; i++) {
+    if (
+      ink.getX(i) < 6 ||
+      ink.getX(i) > 11 ||
+      p.getX(i) < -100 ||
+      p.getX(i) > -82 ||
+      p.getZ(i) < 166 ||
+      p.getZ(i) > 178
+    )
+      continue;
+    const center = new t.Vector3();
+    for (let j = i; j < i + 4; j++) {
+      assert.equal(ink.getX(j), ink.getX(i));
+      center.add(new t.Vector3().fromBufferAttribute(p, j));
+    }
+    const normal = new t.Triangle(
+      ...[0, 1, 2].map((j) => new t.Vector3().fromBufferAttribute(p, i + j)),
+    ).getNormal(new t.Vector3());
+    panes.push({ center: center.multiplyScalar(0.25), normal });
+    i += 3;
+  }
+  assert.equal(panes.length, 23);
+  const {
+    origin: [x, y],
+    axis: [a, b],
+    treads,
+  } = map.school;
+  for (const [w, e, v, z] of treads) {
+    const u = (w + e) / 2,
+      X = x + a * u - b * v,
+      Y = y + b * u + a * v;
+    assert.equal(world.height(X, Y), z);
+    assert(world.clear(-117.75, Y, X, Y), "School steps unreachable at " + [X, Y]);
+    ray.set(new t.Vector3(X, z + 0.45, -Y), new t.Vector3(0, -1, 0));
+    const tread = ray.intersectObject(baseScene.children[0])[0];
+    assert(tread && Math.abs(tread.point.y - z) < 0.01);
+  }
+  assert(Math.abs(world.height(x, y) + 11.58) < 0.1);
+}
+
+const errors = [];
+for (const q of photos) {
+  assert(fs.existsSync("public/survey/" + q.j + ".jpg"));
+  const camera = new t.PerspectiveCamera(
+    t.MathUtils.radToDeg(2 * Math.atan(Math.tan(t.MathUtils.degToRad(q.fov / 2)) / q.aspect)),
+    q.aspect,
+    0.15,
+    650,
+  );
+  const [right, up, forward] = q.axes.map(([x, y, z]) => new t.Vector3(x, z, -y));
+  camera.position.copy(toScene(q));
+  camera.quaternion.setFromRotationMatrix(new t.Matrix4().makeBasis(right, up, forward.negate()));
+  camera.updateMatrixWorld();
+  if (observations[q.letter]) {
+    const [width, ...points] = observations[q.letter];
+
+    let sum = 0;
+    const used = new Set();
+    for (const [x, y] of points) {
+      const residuals = panes.map(({ center: p, normal }) => {
+        if (normal.dot(camera.position.clone().sub(p)) <= 0) return Infinity;
+        const v = p.clone().project(camera);
+        return (
+          (Math.hypot(((v.x + 1) * width) / 2 - x, ((1 - v.y) * width) / (2 * q.aspect) - y) *
+            900) /
+          width
+        );
+      });
+      const best = Math.min(...residuals);
+      used.add(residuals.indexOf(best));
+      sum += best * best;
+    }
+    assert.equal(used.size, points.length);
+    const rms = Math.sqrt(sum / points.length);
+    assert(rms < 2.1);
+    console.log(q.letter, points.length, "school window centres RMS (900px wide)", rms.toFixed(2));
+  }
+  if (q.letter === "AB") {
+    // Compare the decoded pane and door corners against hand picks on
+    // the original scan. The wall plane is inferred from the north peak.
+    const cottage = campus.getObjectByName("college");
+    const { position, ink } = cottage.geometry.attributes;
+    const [x, y] = q.marks.find((p) => p.i === 339).xyz;
+    const windows = new Map([
+      [
+        6,
+        [
+          [805, 1061],
+          [841, 1057],
+          [839, 1126],
+          [805, 1129],
+        ],
+      ],
+      [
+        8,
+        [
+          [823, 1189],
+          [869, 1185],
+          [867, 1267],
+          [822, 1271],
+        ],
+      ],
+      [
+        20,
+        [
+          [711, 1208],
+          [759, 1203],
+          [757, 1343],
+          [709, 1351],
+        ],
+      ],
+    ]);
+    // Duplicated vertices can have different baked ambient visibility.
+    const corners = new Set();
+    let residual = 0;
+    const pt = new t.Vector3();
+    for (let i = 0; i < position.count; i++) {
+      pt.fromBufferAttribute(position, i);
+      if (pt.x < x - 2.9 || pt.x > x + 4.9 || Math.abs(-pt.z - y - 0.075) > 0.004) continue;
+      const picks = windows.get(ink.getX(i));
+      if (!picks) continue;
+      pt.project(camera);
+      const u = (pt.x + 1) * 1214,
+        v = (1 - pt.y) * 832;
+      const distances = picks.map(([a, b]) => Math.hypot(u - a, v - b));
+      const err = Math.min(...distances);
+      residual = Math.max(residual, err);
+      corners.add(picks[distances.indexOf(err)]);
+    }
+    assert.equal(corners.size, 12);
+    assert(residual < 2.5, "AB cottage corner error " + residual);
+    const door = x + 1.661;
+    assert(world.clear(door, y + 2.3, door, y + 0.75));
+    for (let i = 1; i <= 4; i++) {
+      const row = y + 0.279 + i * 0.283,
+        z = world.height(door, row);
+      ray.set(new t.Vector3(door, z + 0.5, -row), new t.Vector3(0, -1, 0));
+      const tread = ray.intersectObject(cottage)[0];
+      assert(tread && Math.abs(tread.point.y - z) < 0.005);
+    }
+    console.log("AB cottage openings, maximum error on scan", residual.toFixed(2), "px");
+  }
+  if(q.letter==="AB" || q.letter==="AR"){
+    const stackProjection=JSON.parse(fs.readFileSync('public/survey/chimney.json'));
+    const [sx,sy,sz]=stackProjection.tip;
+    const chimney=new t.Vector3(sx,sz,-sy).project(camera);
+    const [cx,cy]=stackProjection.views[q.letter];
+    assert(Math.hypot((1+chimney.x)/2-cx,(1-chimney.y)/2-cy)<1e-6,"Stale chimney projection");
+    const {corners,views}=JSON.parse(fs.readFileSync('public/survey/main-roofs.json'));
+    const {fit,picks,size:[w,h]}=views[q.letter];
+    assert.equal(corners.length,7);
+    for(const [i,[u,v,z]] of corners.entries()){
+      const [x,y]=uv(u,v);
+      const ndc=new t.Vector3(x,z,-y).project(camera);
+      const px=(1+ndc.x)*w/2, py=(1-ndc.y)*h/2;
+      assert(Math.hypot(px-fit[i][0],py-fit[i][1])<.003,"Stale roof labels "+q.letter);
+      assert(Math.hypot(px-picks[i][0],py-picks[i][1])<5,"Check Main roof outline "+i);
+    }
+  }
+  let sq = 0;
+  for (const {
+    xyz: [x, y, z],
+    fit,
+    obs,
+  } of q.marks) {
+    const v = new t.Vector3(x, z, -y).project(camera),
+      u = (v.x + 1) / 2,
+      w = (1 - v.y) / 2;
+    assert(Math.hypot(u - fit[0], w - fit[1]) < 1e-7);
+    const err = 900 * Math.hypot(u - obs[0], (w - obs[1]) / q.aspect);
+    if (!q.credit) errors.push(err);
+    // Three.js subfrustum and DOM overlay must agree after zooming and panning.
+    const left = 0.27,
+      top = 0.12,
+      scale = 3;
+    camera.setViewOffset(q.aspect, 1, q.aspect * left, top, q.aspect / scale, 1 / scale);
+    const zoomed = new t.Vector3(x, z, -y).project(camera);
+    assert(Math.abs((zoomed.x + 1) / 2 - (fit[0] - left) * scale) < 1e-7);
+    assert(Math.abs((1 - zoomed.y) / 2 - (fit[1] - top) * scale) < 1e-7);
+    camera.clearViewOffset();
+    sq += (u - obs[0]) ** 2 + ((w - obs[1]) / q.aspect) ** 2;
+  }
+  const rms = 900 * Math.sqrt(sq / q.marks.length);
+  console.log(q.title, "RMS (900px wide)", rms.toFixed(2));
+  if(q.credit){
+    const native=q.letter==="AW"?768:729;
+    assert(Math.abs(rms*native/900-q.rms)<.003 && q.rms<7);
+    assert(q.localFit && !q.station && !q.photo);
+    assert(q.marks.length===19 && q.marks.every(m=>m.id.startsWith("plummer-")));
+  } else assert(Math.abs(rms - q.rms) < 0.002);
+}
+assert.equal(errors.length, 802);
+errors.sort((a, b) => a - b);
+console.log(
+  errors.length,
+  "observations. Median px",
+  (errors[Math.floor(errors.length / 2)] + errors[Math.floor((errors.length - 1) / 2)]) / 2,
+  "RMS px",
+  Math.sqrt(errors.reduce((s, v) => s + v * v, 0) / errors.length),
+);
+
+// Verify the two relief grids and guard against an accidental azimuth
+// reversal or a return of modern port fill in front of the wharf cameras.
+function elevationGrid(name) {
+  const b = z.gunzipSync(fs.readFileSync("public/distance/" + name + ".gz"));
+  const offset = b.indexOf(10) + 1;
+  const { x, y, step } = JSON.parse(b.subarray(0, offset - 1));
+  const n = x.length * y.length;
+  assert.equal(b.length, offset + 2 * n);
+  for (const axis of [x, y]) assert(axis.every((v, i) => !i || axis[i - 1] < v));
+  const sample = (i) => (((b[offset + i] + 256 * b[offset + n + i]) << 16) >> 16) * step;
+  const nearest = (a, k) =>
+    a.reduce((best, v, i) => (Math.abs(v - k) < Math.abs(a[best] - k) ? i : best), 0);
+  return {
+    height: (u, v) => sample(nearest(y, v) * x.length + nearest(x, u)),
+    peak: () => {
+      let p = 0;
+      for (let i = 1; i < n; i++) if (sample(i) > sample(p)) p = i;
+      return [x[p % x.length], y[Math.floor(p / x.length)], sample(p)];
+    },
+  };
+}
+const sound = elevationGrid("shore");
+for (const at of [
+  [-750, -400],
+  [-2130, -1520],
+  [-3300, -50],
+  [-721, -596],
+])
+  assert(sound.height(...at) < 0);
+assert(sound.height(-4250, 0) > 40 && sound.height(636, 0) > 75);
+const [eastward, northward, summit] = elevationGrid("ranges").peak();
+assert(summit > 4250 && summit < 4450);
+const bearing =
+  ((Math.atan2(eastward - denny[0][0], northward - denny[0][1]) * 180) / Math.PI + 360 - 32.5) %
+  360;
+assert(Math.abs(bearing - 152.5) < 0.3);
+assert(fs.statSync("public/distance/clouds.jpg").size > 10000);
+console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed(2));
+
+// Keep the map, geometry, source index and downloadable register in sync.
+{
+  const sites = map.inventory;
+  const source = JSON.parse(fs.readFileSync('source-index.json'));
+  const features = JSON.parse(fs.readFileSync('public/survey/Seattle-1878.geojson')).features;
+  assert.equal(sites.length, features.length);
+  assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
+  const count = stage => sites.filter(s => s.stage === stage).length;
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[128,89,17]);
+  assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
+  const letters = new Map(photos.map(p=>[p.letter,p]));
+  for(const site of sites){
+    const feature=features.find(f=>f.id===site.id);
+    assert.equal(feature.geometry.type,site.stage==="review"?"Point":"MultiPolygon");
+    assert.equal(feature.properties.name,site.name);
+    if(site.stage==="review") assert(!site.parts && site.source && site.notes);
+    if(site.stage==="control") assert(site.controls.length && Object.keys(site.matches).length);
+    if(site.stage==="estimate") assert(site.views.length && !site.controls.length);
+    for(const c of site.controls)assert.equal(source.points[c.i].id,c.id);
+    for(const view of site.views)assert(letters.has(view));
+    for(const [l,id] of Object.entries(site.matches)){
+      assert(letters.get(l).marks.some(m=>m.id===id));
+      assert(site.controls.some(c=>c.id===id));
+    }
+  }
+  for(const id of ["S381","S382","S383","S384","S385","S386","S387","S388","S389","S390","S098"]){
+    for (const [x,y] of sites.find(s=>s.id===id).parts)
+      assert(!world.valid(x,y),'Unblocked building '+id);
+  }
+  for(const s of sites.filter(s=>s.id==="S150" || /^S4(2[56789]|3[01])$/.test(s.id))){
+    for(const [x,y] of s.parts)assert(!world.valid(x,y),s.id+" collision");
+  }
+  for(const [a,b,c,d,h] of map.place.lavaWalks){
+    const p=uv((a+b)/2,(c+d)/2);
+    assert(Math.abs(world.height(...p)-h)<.03);
+    onSurface(...p);
+  }
+  const early=map.tiles.filter(id=>id.endsWith("_3"));
+  assert.equal(early.length,1);
+  const [tile]=load("coast/"+early[0]+".bin");
+  const v=tile.children[0].geometry.attributes.position;
+  for(const [u,b,z] of [[85.23,-22.22,-46.74],[88.69,-21.68,-48.9],
+                      [107.42,8.84,-47.06],[110.78,8.98,-48.51]]){
+    const [x,y]=uv(u,b);
+    let distance=Infinity;
+    for(let i=0;i<v.count;i++)distance=Math.min(distance,Math.hypot(v.getX(i)-x,v.getY(i)-z,v.getZ(i)+y));
+    // The rectangular wall fits both corners to one plane, while
+    // the east eave pick of the western building falls 54 cm off it.
+    assert(distance < .56, "Missing P/AV roof "+u);
+  }
+  // The front was once truncated near -51.5. Test both stepped roof
+  // edges and both door bottoms in the actual early comparison mesh.
+  for(const [u,b,z] of [[81.69,-27.02,-51.1668],[88.79,-29,-51.7925],
+                        [82.185,-26.9605,-54.12],[84.885,-28.9405,-54.12]]){
+    const [x,y]=uv(u,b);
+    let gap=Infinity;
+    for(let i=0;i<v.count;i++)gap=Math.min(gap,Math.hypot(v.getX(i)-x,v.getY(i)-z,v.getZ(i)+y));
+    assert(gap<.01,"Capped gable frontage changed at "+[u,b,z]+" by "+gap);
+  }
+  const plate=fs.readFileSync("public/survey/mill-study.html","utf8");
+  const far=JSON.parse(plate.split('<script id="cameras" type="application/json">')[1].split('</script>')[0]);
+  for(const q of far){
+    if(q.file)assert(fs.existsSync("public/survey/"+q.file));
+    const [dx,dy,depth]=q.axes.map(row=>row.reduce((s,t,i)=>s+t*([85.23,-22.22,-46.74][i]-q.origin[i]),0));
+    const x=q.w/2+q.focal*dx/depth,y=q.h/2-q.focal*dy/depth;
+    assert(depth>0 && y>0 && y<q.h && x>0 && (q.id===95 ? x>q.w : x<q.w));
+  }
+  console.log("Verified capped gable, two door sills and Beacon Hill coverage");
+  assert.deepEqual(photos.filter(q=>q.marks.some(m=>m.i===269)).map(q=>q.letter),["P","AV"]);
+  const tiles=fs.readdirSync('public/coast').filter(x=>x.endsWith('.bin')).sort();
+  assert.deepEqual(tiles,["base",...map.tiles].map(s=>s+".bin").sort());
+  console.log("Verified site evidence, Commercial Street sites, research queue and tile manifest");
+}
+
+// Verify the same South Second lots, triangulated grade and occluders on
+// foot and in P, even after opening AV or inspecting the later frontage.
+{
+  const {prepareMill,millPhase,LAVA,LIVERY,LATER}=await import("./src/mill.js");
+  assert(!residences.has("millgable") && pointTrips.millgable);
+  const earlyLots=JSON.parse(fs.readFileSync("public/survey/Seattle-Lava-Beds.geojson")).features;
+  assert(map.place.millPhases.early.every(s=>pointTrips[s.walk]&&earlyLots.some(l=>l.id===s.id)));
+  assert(!earlyLots.some(l=>map.place.millPhases.laterIds.includes(l.id)));
+  const early=extend(makeTerrain(campus.getObjectByName("land"),meta.trees),map,true);
+  const apply=prepareMill(baseScene,map.place);
+  const walk={walk:true,earlyMill:true};
+  assert.equal(millPhase(walk,false),LAVA);
+  assert.equal(millPhase({...walk,photo:{j:28}},true),LAVA);
+  assert.equal(millPhase({...walk,photo:{j:28}},false),LATER);
+  assert.equal(millPhase({...walk,photo:{j:18}},true),LIVERY);
+  assert.equal(millPhase({...walk,earlyMill:false},true),LATER);
+  for(const [u,v] of [[78.8,-19],[90,-16],[107,-17],[116,-17],[129,-17],[143,-16],[155,-15]]){
+    assert(!world.valid(...uv(u,v)) && early.valid(...uv(u,v)), "Hidden shop blocked "+[u,v]);
+  }
+  for(const s of map.place.millPhases.early){
+    for(const [x,y] of s.parts) assert(!early.valid(x,y),s.id+" missing wall");
+  }
+  const heightAt=(u,v)=>early.height(...uv(u,v));
+  assert(Math.abs(heightAt(85.4,-30)+54.55)<.01,"High ground at shed sill");
+  for(const [key,[end,letter,via]] of Object.entries(pointTrips)){
+    if(letter!=="P" && key!=="mainroofs" && key!=="oldhouse" && !key.startsWith("soap") && !key.startsWith("stable"))continue;
+    const line=[[0,0],...via,end].map(p=>onPoint(map.place,p));
+    for(let i=1;i<line.length;i++){
+      const a=line[i-1],b=line[i];
+      assert(early.clear(...a,...b)&&early.clear(...b,...a),"Early phase return blocked at "+key);
+    }
+  }
+  function hits(u,v){
+    const [x,y]=uv(u,v);
+    ray.set(new t.Vector3(x,-32,-y),new t.Vector3(0,-1,0));
+    return ray.intersectObjects(baseScene.children);
+  }
+  function roofs(){
+    const {corners}=JSON.parse(fs.readFileSync('public/survey/main-roofs.json'));
+    for(const [u,v,z] of corners){
+      const [x,y]=uv(u,v);
+      let gap=Infinity;
+      for(const obj of baseScene.children){
+        const pos=obj.geometry?.attributes.position;
+        if(!pos)continue;
+        for(let i=0;i<pos.count;i++){
+          if(Math.abs(pos.getX(i)-x)>.08)continue;
+          gap=Math.min(gap,Math.hypot(pos.getX(i)-x,pos.getY(i)-z,pos.getZ(i)+y));
+        }
+      }
+      assert(gap<.032,"Missing roof edge "+[u,v,z,gap]);
+    }
+    const stable=map.inventory.find(s=>s.id==="S438");
+    assert(stable.stage==="estimate" && !stable.controls.length && stable.parts.length===1);
+    assert(fs.existsSync("dist/"+stable.evidence));
+    const [sx,sy]=stable.parts[0];
+    for(const terrain of [world,early]){
+      assert(!terrain.valid(sx,sy));
+      assert(terrain.clear(...uv(106.68,-176.4),...uv(106.68,-157.2)));
+      assert(terrain.clear(...uv(106.68,-176.4),...uv(131,-176.4)));
+    }
+    for(const u of [110,119,129]){
+      assert(hits(u,-170.07).some(h=>Math.abs(h.point.y+43.225)<.04),"Missing stable ridge at "+u);
+    }
+    const factory=map.inventory.find(s=>s.id==="S437");
+    assert(factory.stage==="estimate" && !factory.controls.length && factory.parts.length===3);
+    assert(fs.existsSync("dist/"+factory.evidence));
+    for(const [x,y] of factory.parts)assert(!world.valid(x,y)&&!early.valid(x,y));
+    for(const [u,v,z] of [[113.64,-209.04,-39.33],[121.7,-203.225,-42.93],[119.34,-209.8,-47.53]]){
+      assert(hits(u,v).some(h=>Math.abs(h.point.y-z)<.07),"Missing factory surface "+[u,v]);
+    }
+    assert(world.clear(...uv(106.68,-223),...uv(106.68,-196.8)));
+    assert(world.clear(...uv(106.68,-196.8),...uv(131,-196.8)));
+    for(const id of ["S434","S435","S436"]){
+      const site=map.inventory.find(q=>q.id===id);
+      const [x,y]=site.parts[0];
+      assert(site.stage==="estimate"&&!world.valid(x,y)&&!early.valid(x,y));
+    }
+  }
+  roofs();
+  const shops=()=>hits(90,-16).some(hit=>hit.object.geometry.attributes.ink.getX(hit.face.a)>=192);
+  assert(shops());
+  apply(LAVA);
+  roofs();
+  const stack=photos.flatMap(q=>q.marks).find(m=>m.i===171).xyz;
+  const chimney=()=>hits(...early.local(...stack)).some(h=>h.point.y>stack[2]-.1);
+  assert(!chimney(),"Detached later shop chimney");
+  assert(!shops(),"Old shops intercepting funnel clicks");
+  for(const [u,v] of [[85.4,-30],[84,-37],[88,-15],[97,-25],[97,-44],[97,-55],[97,-105],[97,-154],[97,-174],
+      ...map.place.lavaWalks.map(([a,b,c,d])=>[(a+b)/2,(c+d)/2])]){
+    const contact=hits(u,v).find(h=>[41,46,63].includes(h.object.geometry.attributes.ink.getX(h.face.a)));
+    assert(contact&&Math.abs(contact.point.y-heightAt(u,v))<.035,"Ground mismatch "+[u,v,contact?.point.y,heightAt(u,v)]);
+  }
+  apply(LIVERY); apply(LATER);
+  assert(shops()&&chimney(),"Later Mill frontage failed to return");
+  apply(LAVA);
+  assert(!shops());
+  apply(LATER);
+  console.log("Verified both Mill phases, walking heights, collision lots and occlusion");
+}
+
+// Check the rendered relief after packing, in the same coordinate frame
+// used for the photo funnels. A second, coarse hill cannot cover this cell.
+{
+  const { beacon } = await import("./src/beacon.js");
+  const buffer = new Uint8Array(z.gunzipSync(fs.readFileSync("public/distance/beacon.gz")));
+  const scene = new t.Scene();
+  const { bounds, grove } = beacon(buffer, scene, "");
+  const mesh = scene.children[0];
+  const camera = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos.find(p=>p.letter==="AU");
+  const [x, y, h] = camera.cam;
+  assert(x>bounds[0] && x<bounds[1] && y>bounds[2] && y<bounds[3]);
+  assert(grove.length%4===0 && grove.every(Number.isFinite));
+  const geometry=mesh.geometry;
+  const ray=new t.Raycaster(toWorld(camera.cam),new t.Vector3(0,-1,0));
+  const ground=ray.intersectObject(mesh)[0];
+  assert(Math.abs(ground.distance-1.67)<.04,"AU camera above the reconstructed grade");
+  assert(Math.abs(h-ground.distance+55-83.36)<.04);
+  for(const id of [28,29,30,31,289,287,288,38,41,42,44,45]){
+    const aim=toWorld(camera.marks.find(m=>m.i===id).xyz);
+    let nearest=Infinity;
+    const p=new t.Vector3();
+    for(let i=0;i<geometry.attributes.position.count;i++){
+      if(geometry.attributes.kind.getX(i)<=0)continue;
+      nearest=Math.min(nearest,p.fromBufferAttribute(geometry.attributes.position,i).distanceTo(aim));
+    }
+    assert(nearest<.65,"Beacon Hill roof "+id+" offset "+nearest);
+  }
+  console.log("AU camera clearance",ground.distance.toFixed(3),"m and 12 hillside roof controls verified");
+}

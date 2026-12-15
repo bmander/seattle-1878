@@ -1,0 +1,851 @@
+import { funnels } from "./funnels.js";
+import {pointTrips,onPoint} from "./peninsula.js";
+import { Vector3, TextureLoader } from "three";
+import { photos } from "../public/survey/controls.json";
+import { showMap } from "./atlas.js";
+import { surveyUI } from "./survey.js";
+let comparison, oldPose, cameras, flight;
+function flyTo(target,animate) {
+  const from=viewer.camera;
+  const distance=from.position.distanceTo(target);
+  flight=animate && !matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? {from:from.clone(),start:null,duration:540+Math.min(650,distance*5),t:0}
+    : null;
+  document.querySelector('main').classList.toggle('inFlight',!!flight);
+}
+import { monitor } from "./monitor.js";
+import { plume } from "./smoke.js";
+let wind;
+import { createViewer } from "./scene.js";
+import { bytes, unpack, stream, extend } from "./city.js";
+import {
+  cherry,
+  cherryFocus,
+  boardwalkPath,
+  wharfPath,
+  wharfFocus,
+  boardwalkFocus,
+  denny,
+  dennyFocus,
+  residences,
+  point as routePoint,
+  focus as mainFocus,
+  stops,
+  path,
+  total as mainTotal,
+  delta,
+  clamp,
+} from "./itinerary.js";
+const $ = (id) => document.getElementById(id),
+  canvas = $("world"),
+  params = new URLSearchParams(location.search);
+let viewer,
+  city,
+  streamer,
+  terrain,
+  s = 0,
+  playing = false,
+  rate = 1,
+  effect = +(params.get("ccd") !== "0"),
+  pose = { walk: true, zoom: 1 },
+  zoomTarget = 1,
+  keys = new Set(),
+  stick = [0, 0],
+  crumbs = [],
+  ptr = null,
+  dirty = true,
+  settle = 0,
+  following = true,
+  changed = true,
+  last = 0;
+function invalidate() {
+  dirty = true;
+}
+function setZoom(value) {
+  zoomTarget = Math.abs(value - 1) < 1e-6 ? 1 : clamp(value, 0.65, 5);
+  const button = $("walkZoom");
+  button.hidden = zoomTarget === 1;
+  button.textContent = zoomTarget.toFixed(2) + "×  ↺";
+}
+function restart() {
+  setZoom(1);
+  pose.zoom = 1;
+  jump(0);
+}
+function position(x, y) {
+  Object.assign(pose, { x, y, z: terrain.height(x, y) });
+  dirty = changed = true;
+}
+function rotate(yaw, pitch) {
+  Object.assign(pose, { yaw, pitch });
+  dirty = true;
+}
+let trip = "",
+  total = mainTotal;
+let boards;
+const wharf = () => trip === "wharf" || trip === "inbound";
+const outbound = () => trip === "boards" || trip === "wharf";
+const onBoards = () => wharf() || trip === "boards" || trip === "backboards";
+const northern = () => trip === "denny" || trip === "summit";
+const point = (m) =>
+  onBoards()
+    ? routePoint(outbound() ? m : total - m, boards)
+    : northern()
+      ? routePoint(trip === "summit" ? total - m : m, denny)
+      : trip
+        ? routePoint(trip === "downhill" ? total - m : m, cherry)
+        : routePoint(m);
+const focus = (m) =>
+  onBoards()
+    ? wharf()
+      ? wharfFocus(boards, m, trip === "inbound")
+      : boardwalkFocus(boards, m, trip === "backboards")
+    : northern()
+      ? dennyFocus(m, trip === "summit")
+      : trip
+        ? cherryFocus(m, trip === "downhill")
+        : mainFocus(m);
+function chooseWalk(name, m = 0) {
+  pose.gardens = false;
+  if ((name === "denny" || name === "summit") && !northern()) comparison?.preferred("U");
+  if (!name && (northern() || onBoards())) comparison?.preferred("A");
+  if (name === "boards" || name === "backboards") comparison?.preferred("X");
+  trip = name;
+  if (onBoards()) boards = wharf() ? wharfPath(city) : boardwalkPath(city);
+  if (wharf()) comparison?.preferred("D");
+  const down = name === "downhill";
+  total = onBoards()
+    ? boards.at(-1)[2]
+    : northern()
+      ? denny.at(-1)[2]
+      : name
+        ? cherry.at(-1)[2]
+        : mainTotal;
+  $("seek").max = total;
+  document.querySelector("#caption span:first-child").textContent = onBoards()
+    ? wharf()
+      ? outbound()
+        ? "Mill"
+        : "Wharf end"
+      : trip === "boards"
+        ? "Pike"
+        : "Union"
+    : northern()
+      ? trip === "denny"
+        ? "Denny Hill"
+        : "University"
+      : name
+        ? down
+          ? "Fourth"
+          : "Front"
+        : "University";
+  document.querySelector("#caption span:last-child").textContent = onBoards()
+    ? wharf()
+      ? outbound()
+        ? "Wharf end"
+        : "Mill"
+      : trip === "boards"
+        ? "Union"
+        : "Pike"
+    : northern()
+      ? trip === "denny"
+        ? "University"
+        : "Denny Hill"
+      : name
+        ? down
+          ? "Front"
+          : "Fourth"
+        : "Yesler’s Mill";
+  const markers = onBoards()
+    ? boards.map((p) => (outbound() ? p[2] : total - p[2]))
+    : northern()
+      ? denny.map((p) => (trip === "summit" ? total - p[2] : p[2]))
+      : name
+        ? cherry.map((p) => (down ? total - p[2] : p[2]))
+        : stops.map((p) => p[0]);
+  $("dots").replaceChildren(
+    ...markers.map((m) => {
+      const dot = document.createElement("i");
+      dot.style.left = (100 * m) / total + "%";
+      return dot;
+    }),
+  );
+  seek(m);
+}
+function jump(m) {
+  chooseWalk("", m);
+}
+function seek(m) {
+  crumbs = [];
+  s = clamp(m, 0, total);
+  play(false);
+  position(...point(s));
+  rotate(...focus(s));
+  updateUI();
+}
+// Side trips rejoin the main walk at Mill and Commercial.
+const sideTrips = new Map([
+  ["pioneer", [53, 0.2, 0.44, 0.068]],
+  ["commercial", [-1.85, -220.55, Math.PI / 2+.0367, .062]],
+  ["newengland", [2,-187, Math.atan2(17,-14),.20]],
+  ["bank", [2,-95, Math.atan2(12,-13),.12]],
+  ["arcade", [7.7,-84, Math.PI/2,.02]],
+  ["arlington", [-1,-185,Math.atan2(-20,18),.20]],
+  ...Object.entries(pointTrips).map(([key,[start]])=>[key,start]),
+  ["brunswick", [-5,-179,Math.atan2(29,14),.23]],
+  ["millrow", [58.5, 5.6, Math.atan2(-16.2, 10.5), .145]],
+  ["westmill", [39, 3.9, Math.atan2(-14.8,-5.2), .115]],
+  ["millcorner", [28, 8, Math.atan2(-19,-9), .218]],
+  ["millwest", [50, 2.8, Math.atan2(-13.4, -5.35), .10]],
+  ["sfhotel", [5.5, -219, Math.atan2(10.4, -16.2), 0.235]],
+  ["corner", [-9, -0.35, -0.43, 0.17]],
+]);
+function visit(key, m = 0) {
+  if (key === "gardens") {
+    chooseWalk("denny", 0);
+    pose.gardens = true;
+    rotate(-1.54, -0.073);
+    comparison?.preferred("V");
+    updateUI();
+    return;
+  }
+  if (key === "rainier" || key === "sound") {
+    const south = key === "rainier";
+    chooseWalk(south ? "denny" : "inbound", 0);
+    rotate(...(south ? [-1.675, -0.068] : [1.97, 0.035]));
+    comparison?.preferred(south ? "W" : "B");
+    updateUI();
+    return;
+  }
+  if (
+    key === "wharf" ||
+    key === "inbound" ||
+    key === "boards" ||
+    key === "backboards" ||
+    key === "denny" ||
+    key === "summit" ||
+    key === "cherry" ||
+    key === "downhill"
+  )
+    return chooseWalk(key, m);
+  if (residences.has(key)) {
+    const [x, y, yaw, pitch, join, letter, , via = []] = residences.get(key);
+    chooseWalk("denny", join);
+    crumbs = [point(s), ...via];
+    position(x, y);
+    rotate(yaw, pitch);
+    comparison?.preferred(letter);
+    play(false);
+    updateUI();
+    return;
+  }
+  const entry = sideTrips.get(key);
+  if (!entry) return;
+  const [u, v, az, elev] = entry,
+    { origin, angle } = city.place;
+  const [, , distance] = path.find(([x, y]) => Math.hypot(x - origin[0], y - origin[1]) < 0.1);
+  jump(distance);
+  crumbs = [[...origin]];
+  if(pointTrips[key]) crumbs.push(...pointTrips[key][2].map(p=>onPoint(city.place,p)));
+  // Return to the road via the open stairs before following the route.
+  if (key === "arcade") {
+    for (const east of [0,7.7])
+      crumbs.push([origin[0]+east*Math.cos(angle)+83.5*Math.sin(angle),
+                   origin[1]+east*Math.sin(angle)-83.5*Math.cos(angle)]);
+  }
+  position(
+    origin[0] + u * Math.cos(angle) - v * Math.sin(angle),
+    origin[1] + u * Math.sin(angle) + v * Math.cos(angle),
+  );
+  rotate(angle + az, elev);
+  const plate = pointTrips[key]?.[1] ?? {commercial:"N",newengland:"N",bank:"AO",arcade:"M",arlington:"AL",brunswick:"N"}[key];
+  if (plate) comparison?.preferred(plate);
+  if (key === "millrow") comparison?.preferred("I");
+  if (key === "westmill" || key === "millcorner") comparison?.preferred("K");
+  if (key === "millwest") comparison?.preferred("E");
+  if (key === "sfhotel") comparison?.preferred("AH");
+  updateUI();
+}
+function play(on) {
+  playing = on;
+  following = true;
+  $("go").querySelector("span").textContent = on
+    ? "Pause"
+    : s >= total && !crumbs.length
+      ? trip
+        ? "Walk back"
+        : "Walk the wharf"
+      : s === 0 && !crumbs.length
+        ? onBoards()
+          ? wharf()
+            ? outbound()
+              ? "Walk the wharf"
+              : "Walk to town"
+            : "Walk the boards"
+          : trip === "summit" || trip === "cherry"
+            ? "Walk uphill"
+            : trip
+              ? "Walk down"
+              : "Start walk"
+        : "Resume";
+  $("go")
+    .querySelector("path")
+    .setAttribute("d", on ? "M7 5H10V19H7Z M14 5H17V19H14Z" : "M7 4L19 12 7 20Z");
+}
+function toggle() {
+  if (!playing && s >= total && !crumbs.length)
+    chooseWalk(
+      !trip
+        ? "wharf"
+        : onBoards()
+          ? wharf()
+            ? outbound()
+              ? "inbound"
+              : "wharf"
+            : trip === "boards"
+              ? "backboards"
+              : "boards"
+          : northern()
+            ? trip === "denny"
+              ? "summit"
+              : "denny"
+            : trip
+              ? trip === "cherry"
+                ? "downhill"
+                : "cherry"
+              : "",
+    );
+  play(!playing);
+}
+function updateUI() {
+  $("seek").value = s;
+  $("fill").style.width = (100 * s) / total + "%";
+  let remaining = total - s;
+  for (let i = 0; i < crumbs.length; i++) {
+    const [x, y] = crumbs[i],
+      [a, b] = crumbs[i + 1] || [pose.x, pose.y];
+    remaining += Math.hypot(x - a, y - b);
+  }
+  $("remaining").textContent = remaining <= 0 ? "Arrived" : Math.ceil(remaining) + " m left";
+  const { x, y } = pose;
+  let title =
+    y > -48
+      ? x > -72
+        ? "Territorial University"
+        : "Dexter Horton Home"
+      : y > -124
+        ? "University Hill"
+        : y > -217
+          ? "Public School"
+          : y > -270
+            ? x > -193
+              ? "Below the schoolhouse"
+              : "Brown Church"
+            : y > -312
+              ? "The Hillside"
+              : x > -308
+                ? "Descent to Front Street"
+                : y > -401
+                  ? "Front Street"
+                  : y > -556
+                    ? "Front Street shops"
+                    : x > -394
+                      ? "Mill Street"
+                      : "Yesler’s Mill";
+  if (y < -550) {
+    const [u, v] = terrain.local(x, y);
+    if(u< -42 && v< -334 || u< -145 && v< -285) title="Coal trestle";
+    else if(v< -383 && u<10) title="Sash & Door Factory";
+    else if(v< -350 && u>46) title="Railway yard";
+    else if(v< -350) title="King Street";
+    else if(u< -58 && v< -284) title="Tidal beach";
+    else if(u< -56 && v< -264) title="Jackson Street landing";
+    else if(v < -290 && v> -330 && u < -31) title = "Felker House";
+    else if(u>=91 && u<135 && v>= -184 && v< -156) title="Main · probable Plummer stable";
+    else if(u>=92 && u<135 && v< -184 && v>= -222) title="Main · probable soap factory";
+    else if(u>42 && u<=108 && v<=-147 && v > -205) title="Main and South Second";
+    else if(u>86 && v < -254 && v> -277) title="Plummer home · Jackson";
+    else if(u>86 && v <= -215 && v>= -254) title="Occidental grove";
+    else if(v < -268 && v > -290) title = "Jackson Street";
+    else if (u > -28 && u < -6 && v > -222 && v < -199) title = "San Francisco Hotel";
+    else if (Math.abs(u) < 42 && v < -15) title = "Commercial Street";
+    else if (Math.abs(u) < 16 && Math.abs(v) < 16) title = "Mill & Commercial";
+    else if (u >= 42 && u < 112 && v >= -12 && v < 44) title = "Pioneer Place";
+    else if (u >= 42 && u <= 139 && v < -12) title = "Lava Beds · South Second";
+    else if (u > 15 && Math.abs(v) < 15) title = "Mill Street";
+  }
+  if (x > -308 && x < 56 && y < -425 && y > -584) title = "First Hill";
+  if (y < -493 && y > -519 && x >= -325 && x < 65) {
+    title =
+      x < -310
+        ? "Front & Cherry"
+        : Math.abs(x + 222) < 10
+          ? "Second & Cherry"
+          : Math.abs(x + 122) < 10
+            ? "Third & Cherry"
+            : Math.abs(x + 25) < 10
+              ? "Fourth & Cherry"
+              : "Cherry Street";
+  }
+  if (y > 59)
+    title =
+      y > 480
+        ? "Denny Hill"
+        : y > 417
+          ? "Pine Street"
+          : y > 352
+            ? "Foot of Denny Hill"
+            : y > 322 && x < -206
+              ? "Savery residence"
+              : y > 302
+                ? "Pike Street"
+                : y > 199
+                  ? "Pike valley"
+                  : y > 171
+                    ? "Union Street"
+                    : "University Hill";
+  for (const [u, v, , , , , label] of residences.values())
+    if (Math.hypot(u - x, v - y) < 4) title = label;
+  if (onBoards() && !wharf() && !crumbs.length)
+    title =
+      y > 303
+        ? "Pike boardwalk"
+        : y > 290
+          ? "Pike & Third"
+          : y > 206
+            ? "Third Avenue"
+            : "Union Street";
+  if (terrain.onPier(x, y))
+    title = x < -564 ? "Wharf end" : x < -479 ? "Yesler’s Wharf" : "Yesler’s Mill";
+  document.querySelector("h1").textContent = title;
+  $("note").textContent = playing
+    ? crumbs.length
+      ? "Retracing steps to the route"
+      : following
+        ? "Drag to look   ·   Scroll to zoom   ·   Space to pause"
+        : "Looking around   ·   Double-click to follow the route"
+    : crumbs.length
+      ? "Exploring freely   ·   Resume to return to the route"
+      : s >= total
+        ? trip
+          ? onBoards()
+            ? wharf()
+              ? outbound()
+                ? "Walk back to the mill"
+                : "Walk back to the wharf end"
+              : "Walk back along the boardwalk"
+            : northern()
+              ? "Walk back   ·   M for the route map"
+              : "Walk back along Cherry   ·   M for the route map"
+          : "You’ve reached the mill   ·   Continue onto the wharf"
+        : "WASD to move   ·   Drag to look   ·   Scroll to zoom   ·   Shift to run";
+}
+function move(dx, dy) {
+  const n = Math.ceil(Math.hypot(dx, dy) / 0.14);
+  for (let i = 0; i < n; i++) {
+    const { x, y } = pose,
+      u = x + dx / n,
+      v = y + dy / n;
+    let target = [
+      [u, v],
+      [u, y],
+      [x, v],
+    ].find(([a, b]) => (x !== a || y !== b) && terrain.clear(x, y, a, b));
+    if (!target) break;
+    if (
+      crumbs.length < 2 ||
+      !terrain.clear(...crumbs.at(-2), ...target) ||
+      Math.hypot(x - crumbs.at(-2)[0], y - crumbs.at(-2)[1]) > 3
+    )
+      crumbs.push([x, y]);
+    else crumbs[crumbs.length - 1] = [x, y];
+    position(...target);
+  }
+  if (playing || crumbs.length) play(false);
+}
+function guide(dt) {
+  let step = dt * 1.65 * rate;
+  while (step > 0 && crumbs.length) {
+    let [x, y] = crumbs.at(-1),
+      u = x - pose.x,
+      v = y - pose.y,
+      r = Math.hypot(u, v);
+    if (r <= step) {
+      position(x, y);
+      crumbs.pop();
+      step -= r;
+    } else {
+      position(pose.x + (u * step) / r, pose.y + (v * step) / r);
+      step = 0;
+    }
+  }
+  if (step > 0) {
+    s = Math.min(total, s + step);
+    position(...point(s));
+  }
+  if (following) {
+    let [az, el] = crumbs.length
+      ? [Math.atan2(crumbs.at(-1)[1] - pose.y, crumbs.at(-1)[0] - pose.x), 0]
+      : focus(s);
+    let k = 1 - Math.exp(-dt * (4 + rate * 0.7));
+    rotate(pose.yaw + k * delta(az - pose.yaw), pose.pitch + k * (el - pose.pitch));
+  }
+  if (s >= total && !crumbs.length) {
+    if (following) rotate(...focus(total));
+    play(false);
+  }
+}
+function frame(now) {
+  if ($("atlas").open) {last=now; requestAnimationFrame(frame); return;}
+  const dt = clamp((now - last) * 0.001, 0, 0.35);
+  last = now;
+  let k = (x) => +keys.has(x);
+  const turn = k("arrowleft") - k("arrowright"),
+    f = k("w") + k("arrowup") - k("s") - k("arrowdown") - stick[1],
+    r = k("d") - k("a") + stick[0];
+  // Ease in log focal length so a wheel notch has the same relative
+  // effect at any magnification. Keep the guide moving independently.
+  if(flight) {
+    flight.start ??= now;
+    flight.t = Math.min(1,(now-flight.start)/flight.duration);
+    if(flight.t>=1) {
+      flight=null;
+      document.querySelector('main').classList.remove('inFlight');
+    }
+    invalidate();
+  }
+  if (!flight && !pose.photo && pose.zoom !== zoomTarget) {
+    const gap = Math.log(zoomTarget / pose.zoom);
+    pose.zoom =
+      Math.abs(gap) < 0.001 || dt > 0.12
+        ? zoomTarget
+        : pose.zoom * Math.exp(gap * (1 - Math.exp(-dt * 21)));
+    invalidate();
+  }
+  if (turn) {
+    rotate(pose.yaw + (turn * dt * 1.7) / pose.zoom, pose.pitch);
+    following = false;
+  }
+  if (f || r) {
+    const c = Math.cos(pose.yaw),
+      sn = Math.sin(pose.yaw),
+      d = (dt * (k("shift") ? 5.6 : 2.5)) / Math.max(1, Math.hypot(f, r));
+    move(d * (c * f + sn * r), d * (sn * f - c * r));
+  } else if (playing) guide(dt);
+  if (dirty) {
+    streamer.update(pose);
+    if (changed) updateUI();
+
+    if (!$("cache").hidden) monitor(streamer, pose, invalidate, city);
+    wind(dt);
+    const fast =
+      !!flight || streamer.stats.waiting > 0 ||
+      playing ||
+      (!pose.photo && pose.zoom !== zoomTarget) ||
+      !!(r || f || turn || ptr || seekActive);
+    viewer.draw(pose, effect, fast, flight, cameras);
+    dirty = changed = false;
+    settle = fast ? now + 180 : 0;
+  } else if (settle && now >= settle) {
+    viewer.draw(pose, effect, false, null, cameras);
+    settle = 0;
+  }
+  requestAnimationFrame(frame);
+}
+let seekActive = false;
+function wire() {
+  $("go").disabled = false;
+  $("go").onclick = toggle;
+  $("reset").onclick = restart;
+  $("walkZoom").onclick = () => setZoom(1);
+  $("speed").onclick = () => {
+    rate = rate === 1 ? 3 : rate === 3 ? 8 : rate === 8 ? 16 : 1;
+    $("speed").textContent = rate + "×";
+  };
+  $("seek").max = total;
+  $("seek").oninput = (e) => {
+    seek(+e.target.value >= total - 0.06 ? total : +e.target.value);
+  };
+  $("seek").onpointerdown = () => (seekActive = true);
+  $("seek").onlostpointercapture = () => {
+    seekActive = false;
+    invalidate();
+  };
+  stops.forEach(([d, title], i) => {
+    const b = document.createElement("button");
+    b.innerHTML = "<b>0" + (i + 1) + "</b>" + title;
+    b.onclick = () => {
+      $("atlas").close();
+      jump(d);
+    };
+    $("stops").appendChild(b);
+  });
+  document.querySelectorAll("[data-place]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        $("atlas").close();
+        visit(b.dataset.place);
+      }),
+  );
+  $("map").onclick = () => {
+    play(false);
+    keys.clear();
+    stick = [0, 0];
+    showMap(pose, city, jump, (i, id) => comparison.open(i, id), visit);
+  };
+  const overlay = () => {
+    const el = $("cache");
+    el.hidden = !el.hidden;
+    $("live").textContent = el.hidden ? "Show live tile map" : "Hide live tile map";
+    invalidate();
+  };
+  $("cache").onclick = overlay;
+  $("live").onclick = () => {
+    overlay();
+    $("atlas").close();
+  };
+  if (params.get("tiles") === "1") overlay();
+  $("about").onclick = () => {
+    play(false);
+    $("notes").showModal();
+  };
+  for (let b of document.querySelectorAll(".close")) b.onclick = () => b.parentElement.close();
+  $("film").onclick = () => {
+    effect = 1 - effect;
+    $("film").textContent = "Camera effect " + (effect ? "on" : "off");
+    invalidate();
+  };
+  const ui = () => {
+    const h = document.querySelector(".hud");
+    h.hidden = !h.hidden;
+    $("fade").hidden = h.hidden;
+    $("show").hidden = !h.hidden;
+    invalidate();
+  };
+  $("hide").onclick = () => {
+    $("notes").close();
+    ui();
+  };
+  $("show").onclick = ui;
+  $("expand").onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen()?.catch(() => {});
+  };
+  if (!document.fullscreenEnabled) $("expand").hidden = true;
+  canvas.addEventListener(
+    "wheel",
+    (e) => {
+      if (flight || pose.photo || e.ctrlKey || e.metaKey || document.querySelector("dialog[open]")) return;
+      // Browsers report mouse wheels and trackpads in lines, pages or pixels.
+      const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? canvas.clientHeight : 1;
+      if (!e.deltaY) return;
+      e.preventDefault();
+      setZoom(zoomTarget * Math.exp(-0.0016 * e.deltaY * unit));
+    },
+    { passive: false },
+  );
+  let tap=false;
+  canvas.onpointerdown=e=>{
+    if(flight || pose.photo || e.button!==0 || !e.isPrimary)return;
+    canvas.setPointerCapture(e.pointerId);
+    ptr=[e.clientX,e.clientY,e.pointerId];
+    tap=cameras.visible.length>0;
+  };
+  canvas.onpointermove=e=>{
+    if(!ptr) {
+      if(e.pointerType!=='touch')cameras.hover(e.clientX,e.clientY);
+      return;
+    }
+    if(ptr[2]!==e.pointerId)return;
+    const dx=e.clientX-ptr[0],dy=e.clientY-ptr[1];
+    if(tap && Math.hypot(dx,dy)<6)return;
+    tap=false;
+    cameras.hover();
+    const k=1.68/(Math.max(385,canvas.clientHeight)*pose.zoom);
+    rotate(pose.yaw+dx*k,clamp(pose.pitch+dy*k,-1.3,1.32));
+    ptr=[e.clientX,e.clientY,e.pointerId];
+    following=false;
+    if(playing)updateUI();
+  };
+  canvas.onpointerup=e=>{
+    if(ptr && e.pointerId===ptr[2] && tap && Math.hypot(e.clientX-ptr[0],e.clientY-ptr[1])<7)
+      cameras.enter(e.clientX,e.clientY,e.pointerType==='touch');
+    tap=false;
+  };
+  canvas.onpointerleave=()=>{if(!ptr)cameras.hover()};
+  canvas.onlostpointercapture=()=>{ptr=null;tap=false};
+  canvas.ondblclick = () => {
+    following = true;
+    if (!playing && !crumbs.length) rotate(...focus(s));
+  };
+  const joy = $("stick"),
+    nub = joy.querySelector("i");
+  joy.onpointerdown = (e) => {
+    joy.setPointerCapture(e.pointerId);
+    joy.onpointermove(e);
+  };
+  joy.onpointermove = (e) => {
+    if (!joy.hasPointerCapture(e.pointerId)) return;
+    const b = joy.getBoundingClientRect(),
+      x = e.clientX - b.left - b.width / 2,
+      y = e.clientY - b.top - b.height / 2,
+      l = Math.max(31, Math.hypot(x, y));
+    stick = [x / l, y / l];
+    nub.style.transform = "translate(" + stick[0] * 30 + "px," + stick[1] * 30 + "px)";
+  };
+  joy.onlostpointercapture = () => {
+    stick = [0, 0];
+    nub.style.transform = "none";
+  };
+  window.onkeydown = (e) => {
+    if(flight)return;
+    if (!e.repeat && e.key.toLowerCase() === "p" && !document.querySelector("dialog[open]")) {
+      if(e.shiftKey)comparison.related();
+      else $("photos").click();
+      return;
+    }
+    if (e.metaKey || e.altKey || e.ctrlKey || document.querySelector("dialog[open]")) return;
+    const k = e.key.toLowerCase();
+    if (
+      ["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "s", "a", "d", "shift"].includes(k)
+    ) {
+      e.preventDefault();
+      keys.add(k);
+      return;
+    }
+    if (e.repeat) return;
+    if (k === " ") {
+      e.preventDefault();
+      toggle();
+    }
+    if (k === "m") $("map").click();
+    if (k === "t") overlay();
+    if (k === "r") restart();
+    if (k === "0") setZoom(1);
+    if (k === "c") $("film").click();
+    if (k === "f" && !$("expand").hidden) $("expand").click();
+    if (k === "h") ui();
+    if (k === "escape") play(false);
+    if (+k >= 1 && +k <= 8) jump(stops[+k - 1][0]);
+  };
+  window.onkeyup = (e) => keys.delete(e.key.toLowerCase());
+  window.onblur = () => {
+    keys.clear();
+    stick = [0, 0];
+  };
+  document.onvisibilitychange = () => {
+    if (document.hidden) play(false);
+  };
+  if (params.get("ui") === "0") ui();
+}
+async function init() {
+  const [grounds, base, info, shore, ranges, slope, probe] = await Promise.all([
+    ...[
+      "grounds.bin",
+      "coast/base.bin",
+      "coast/index.gz",
+      "distance/shore.gz",
+      "distance/ranges.gz",
+      "distance/beacon.gz",
+    ].map((u) => bytes(u)),
+    new TextureLoader().loadAsync("distance/clouds.jpg"),
+  ]);
+  city = JSON.parse(new TextDecoder().decode(info));
+
+  viewer = createViewer(canvas, grounds, shore, ranges, probe, slope);
+  const district=city.place.millPhases;
+  const later=params.get("mill")==="later" || district.laterIds.includes(params.get("site"));
+  pose.earlyMill=!later;
+  $("millPhase").value=later?"later":"early";
+  const block=unpack(base,viewer.material);
+  viewer.scene.add(block);
+  const gables=unpack(await bytes("coast/"+city.tiles.find(id=>id.endsWith("_3"))+".bin"),viewer.material);
+  wind = plume(viewer.scene);
+  streamer = stream(viewer, city, invalidate, block, gables);
+  terrain = extend(viewer.terrain, city,pose.earlyMill);
+  $("millPhase").onchange=()=>{
+    pose.earlyMill=$("millPhase").value==="early";
+    terrain=extend(viewer.terrain,city,pose.earlyMill);
+    const url=new URL(location.href);
+    if(pose.earlyMill) url.searchParams.delete("mill");
+    else url.searchParams.set("mill","later");
+    url.searchParams.delete("site");
+    history.replaceState(null,"",url);
+    // Switching while standing inside a newly occupied lot needs a
+    // safe landing. Otherwise preserve the view and current zoom.
+    if(!terrain.valid(pose.x,pose.y) || crumbs.some((a,i)=>!terrain.clear(...a,...(crumbs[i+1]||[pose.x,pose.y])))) visit("millgable");
+    else position(pose.x,pose.y);
+    $("millPhase").dispatchEvent(new Event("millchange"));
+  };
+  viewer.resize();
+  cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate);
+  wire();
+  comparison = surveyUI(
+    (q,fly) => {
+      keys.clear();
+      stick = [0, 0];
+      ptr = null;
+      play(false);
+      if (!pose.photo) oldPose = { ...pose };
+      const [x, y, z] = q.cam;
+      Object.assign(pose, { x, y, z, yaw: Math.atan2(q.axes[2][1], q.axes[2][0]), photo: q });
+      flyTo(new Vector3(x,z,-y),fly);
+      invalidate();
+    },
+    (fly) => {
+      Object.assign(pose, oldPose, { photo: null });
+      flyTo(new Vector3(pose.x,pose.z+1.67,-pose.y),fly);
+      changed = true;
+      invalidate();
+    },
+    invalidate,
+    () => Math.hypot(pose.x + 103, pose.y + 171) < 29,
+  );
+  jump(stops[(+params.get("stop") || 1) - 1]?.[0] || 0);
+  visit(params.get("place"));
+  if (wharf() && params.has("metres")) seek(Number(params.get("metres")) || 0);
+  if (params.has("photo"))
+    comparison.open(
+      Math.max(
+        0,
+        photos.findIndex((q) => q.letter === params.get("photo").toUpperCase()),
+      ),
+      params.get("mark"),
+    );
+  else if (params.has("map")) $("map").click();
+  const resize = () => {
+    viewer.resize();
+    invalidate();
+  };
+  new ResizeObserver(resize).observe(canvas);
+  canvas.addEventListener("webglcontextrestored", resize);
+  $("loading").hidden = true;
+  if (params.has("debug"))
+    window.study = {
+      viewer,
+      cameras,
+      city,
+      streamer,
+      get terrain(){return terrain},
+      pose,
+      jump,
+      play,
+      stops,
+      point,
+      get total() {
+        return total;
+      },
+      guide,
+      get distance() {
+        return s;
+      },
+      get active() {
+        return playing;
+      },
+    };
+  frame(performance.now());
+}
+init().catch((e) => {
+  console.error(e);
+  $("loading").textContent = "Unable to start the walk. Check WebGL 2 and reload this page.";
+});

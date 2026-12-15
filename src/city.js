@@ -1,0 +1,416 @@
+import { LAVA, millPhase, millHeight, prepareMill } from "./mill.js";
+import * as T from "three";
+import { gunzipSync } from "fflate";
+import { decode } from "./scene.js";
+const text = new TextDecoder();
+export async function bytes(url, signal) {
+  const version =
+    url === "grounds.bin" ? "cottageAB1" : url.startsWith("coast/") ? "stable1" : "";
+  const r = await fetch(version ? url + "?v=" + version : url, { signal });
+  if (!r.ok) throw Error(url + " missing");
+  const a = new Uint8Array(await r.arrayBuffer());
+  return a[0] === 31 ? gunzipSync(a) : a;
+}
+function signs(meta, g) {
+  for (const [title, x, y, z, o, w, h, rot = 0] of meta.signs) {
+    const c = document.createElement("canvas");
+    c.width = 1024;
+    c.height = 128;
+    const ctx = c.getContext("2d");
+    const painted = [
+      "PIONEER DRUG STORE",
+      "SPRING-BEDS.",
+      "SASH & DOOR FACTORY", "SEATTLE BAKERY",
+      "S T O V E S",
+      "ELEPHANT STORE",
+      "BRUNSWICK HOTEL",
+      "WISCONSIN HOUSE", "WAGON & BLACKSMITH SHOP",
+      "SAN FRANCISCO STORE",
+      "OCCIDENTAL",
+      "REAL ESTATE",
+      "OCCIDENTAL GROCERY",
+      "CLOTHING", "MINER’S SUPPLIES", "BEER HALL",
+      "DEXTER HORTON & CO.",
+    ].includes(title);
+    ctx.fillStyle = painted ? "#e5dabc" : "#382c28";
+    ctx.fillRect(0, 0, 1024, 128);
+    ctx.strokeStyle = "#ae9274";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(7, 7, 1010, 114);
+    ctx.fillStyle = painted ? "#39261a" : "#e5cda5";
+    ctx.textAlign = "center";
+    ctx.font = "bold 94px Georgia,serif";
+    ctx.fillText(title, 512, 97, 958);
+    const tex = new T.CanvasTexture(c);
+    tex.anisotropy = 4;
+    const mat = new T.ShaderMaterial({
+      uniforms: { hiddenShop: { value: false }, sign: { value: tex } },
+      vertexShader:
+        "varying vec2 st; varying float d; void main(){st=uv;vec4 p=modelViewMatrix*vec4(position,1.); d=-p.z;gl_Position=projectionMatrix*p;}",
+      fragmentShader:
+        "uniform bool hiddenShop;uniform sampler2D sign;varying vec2 st;varying float d; void main(){if(hiddenShop)discard;gl_FragColor=vec4(mix(texture2D(sign,st).rgb*vec3(.46,.49,.56),vec3(.39,.42,.46),smoothstep(24.,180.,d)),1.);}",
+    });
+    const m = new T.Mesh(new T.PlaneGeometry(w, h), mat);
+    m.position.set(x, z, -y);
+    const u=.843391*(x+361.81)-.5373*(y+586.67), v=.5373*(x+361.81)+.843391*(y+586.67);
+    const nearerAV = u>4 && u<44 && v< -94 && v> -236 || u>53 && u<140 && v< -48 && v> -145;
+    const laterMill = ["FURNITURE","WISCONSIN HOUSE","J. S. MAGGS · DENTIST","HARNESS"].includes(title);
+    const west = x < -320 && y > -550 && y < -450;
+    const grocery = ["OCCIDENTAL GROCERY", "CARPENTER", "& JOBBING SHOP"].includes(title) && y < -617 && x < -300 && x > -330;
+    m.userData.laterMill = laterMill;
+    m.userData.smithy = title==="WAGON & BLACKSMITH SHOP";
+    m.onBeforeRender = (_renderer, _scene, camera) => {
+      const cuts = g.children[0].material.uniforms;
+      mat.uniforms.hiddenShop.value =
+        (nearerAV && cuts.acrossLivery.value) || (west && cuts.cutaway.value) || (grocery && cuts.grocery.value) ||
+        (cuts.streetCut.value > 0 && camera.position.distanceTo(m.position) < cuts.streetCut.value);
+    };
+    m.rotation.y = ({ E: 1, W: -1, S: 0, N: 2 }[o] * Math.PI) / 2 + rot;
+    g.add(m);
+  }
+}
+export function unpack(b, mat) {
+  const m = JSON.parse(text.decode(b.subarray(0, b.indexOf(10))));
+  const g = new T.Group();
+  decode(b, m, g, mat);
+  signs(m, g);
+  return g;
+}
+export function stream(viewer, info, invalidate, base, gables) {
+  // Keep the small gable tile resident with the base. A switch never
+  // exposes an empty lot while waiting for a new request to finish.
+  const applyBase = prepareMill(base,info.place);
+  let phase = 0;
+  gables.visible=false;
+  viewer.scene.add(gables);
+  const tiles = info.tiles.filter(id=>!id.endsWith("_3")).map((id) => {
+    let [i, j, l] = id.split("_").map(Number);
+    return { id, x: i * 64 + 32, y: j * 64 + 32, l };
+  });
+  let inflight = 0,
+    received = 0,
+    evicted = 0,
+    failures = 0;
+  const stats = {};
+  function dispose(g) {
+    viewer.scene.remove(g);
+    for (let m of g.children) {
+      m.geometry.dispose();
+      if (m.material !== viewer.material) {
+        m.material.uniforms.sign.value.dispose();
+        m.material.dispose();
+      }
+    }
+  }
+  async function get(t) {
+    const ctrl = (t.req = new AbortController());
+    inflight++;
+    try {
+      const data = await bytes("coast/" + t.id + ".bin", ctrl.signal);
+      if (!ctrl.signal.aborted && t.want) {
+        t.group = unpack(data, viewer.material);
+        t.applyMill = prepareMill(t.group,info.place);
+        t.applyMill(phase);
+        viewer.scene.add(t.group);
+        received++;
+        t.retry = 0;
+        invalidate();
+      }
+    } catch (e) {
+      if (!ctrl.signal.aborted) {
+        failures++;
+        t.retry = Date.now() + 6000;
+        setTimeout(invalidate, 6200);
+      }
+    } finally {
+      inflight--;
+      t.req = null;
+      pump();
+    }
+  }
+  function pump() {
+    let count = 0,
+      waiting = 0,
+      missing = 0;
+    for (const t of tiles) {
+      if (t.group) count++;
+      else if (t.want) {
+        if (t.retry > Date.now()) missing++;
+        else {
+          waiting++;
+          if (!t.req && inflight < 4) get(t);
+        }
+      }
+    }
+    Object.assign(stats, { count, waiting, received, evicted, failures, missing });
+    const status = document.querySelector("#status");
+    if (status)
+      status.textContent =
+        count +
+        " active tiles  ·  " +
+        (missing ? missing + " delayed" : waiting ? waiting + " loading" : "up to date");
+  }
+  function update(p) {
+    const next=millPhase(p,document.getElementById("cutaway").checked);
+    if(next!==phase){
+      phase=next;
+      applyBase(phase);
+      gables.visible=!!phase;
+      viewer.material.uniforms.earlyMill.value=!!phase;
+      for(const tile of tiles)tile.applyMill?.(phase);
+    }
+    const x = p.x,
+      y = p.y,
+      a = p.yaw;
+    for (const t of tiles) {
+      const dx = x - t.x,
+        dy = y - t.y,
+        d = Math.hypot(dx, dy),
+        ahead = Math.hypot(dx + Math.cos(a) * 48, dy + Math.sin(a) * 48);
+      const r = [17, 76, 10, 57, 42].includes(p.photo?.j)
+        ? t.l === 1
+          ? 925
+          : 465
+        : [74, 79, 22, 75, 0, 1, 2, 8, 21, 26, 33, 30, 35, 16, 23, 25, 44, 47, 58, 90, 28, 18].includes(p.photo?.j)
+          ? t.l === 1
+            ? 500
+            : 282
+          : p.photo
+            ? t.l === 1
+              ? 240
+              : 145
+            : t.l === 1
+              ? 161
+              : 85;
+      t.score = Math.min(d, ahead + 17) + (t.l - 1) * 32;
+      t.want = d < r || ahead < r - 12;
+      if (!t.want && t.req) t.req.abort();
+      if (d > r + 72 && t.group) {
+        dispose(t.group);
+        t.group = t.applyMill = null;
+        evicted++;
+      }
+    }
+    tiles.sort((a, b) => a.score - b.score);
+    pump();
+  }
+  return { tiles, stats, update, gables };
+}
+export function extend(terrain, info, early=false) {
+  const { xs, ys, docks } = info;
+  const place = info.place,
+    c = Math.cos(place.angle),
+    s = Math.sin(place.angle);
+  function local(x, y) {
+    x -= place.origin[0];
+    y -= place.origin[1];
+    return [x * c + y * s, y * c - x * s];
+  }
+  // Walk on the same triangles as the renderer, including both grades
+  // of the underlying hill. Use the exported road subdivision at the yard.
+  const mill=place.millPhases;
+  const without=(items,[first,end])=>items.slice(0,first).concat(items.slice(end));
+  const obstacles=early?without(info.obstacles,mill.laterObstacles):info.obstacles;
+  const grid=early ? info.grid.map((row,j)=>ys[j]>=-550 ? row : row.map((z,i)=>
+    millHeight(...local(xs[i],ys[j]),z,41,LAVA))) : info.grid;
+  const road=early && mill.vs.map(v=>mill.us.map(u=>millHeight(u,v,-51.55,46,LAVA)));
+  function ground(x, y) {
+    const [u, v] = local(x, y),
+      g = place.grade;
+    if (v < -242 || (v < -184 && u < -41) || (u>40 && v< -205)) {
+      const point=place.peninsula;
+      let top=-Infinity;
+      for(const [l,r,s,n,h] of point.decks) if(u>=l && u<=r && v>=s && v<=n) return h;
+      for(const [a,b,dx,dy,len,r,z,rise] of point.paths) {
+        const along=(u-a)*dx+(v-b)*dy;
+        if(along>=0 && along<=len && Math.abs((v-b)*dx-(u-a)*dy)<=r)
+          top=Math.max(top,z+rise*along);
+      }
+      const {us,vs,grid}=v< -242?point:point.north;
+      if(u>=us[0] && u<=us.at(-1) && v>=vs[0] && v<=vs.at(-1)){
+        const i=bin(us,u), j=bin(vs,v);
+        const a=(u-us[i])/(us[i+1]-us[i]), b=(v-vs[j])/(vs[j+1]-vs[j]);
+        const lo=grid[j], hi=grid[j+1];
+        const h=lo[i]*(1-Math.max(a,b))+hi[i+1]*Math.min(a,b)
+            +lo[i+1]*Math.max(0,a-b)+hi[i]*Math.max(0,b-a);
+        top=Math.max(top,h);
+      }
+      return top < -54.45 ? null : top;
+    }
+    if (u > 51 && u < 64 && v > -12 && v < -7) {
+      const [a,b,theta,z] = place.groceryDeck;
+      const dx=x-a, dy=y-b, cos=Math.cos(theta), sin=Math.sin(theta);
+      if (Math.abs(dx*cos+dy*sin) <= 5.498 && Math.abs(dy*cos-dx*sin) <= 1.75) return z;
+    }
+    if (v > -12 && v < -7 && u > 9 && u < 29) {
+      const [a,b,c,d,z] = place.cornerWalk;
+      const dx=c-a, dy=d-b, span=Math.hypot(dx,dy);
+      const along=((u-a)*dx+(v-b)*dy)/span, out=((u-a)*dy-(v-b)*dx)/span;
+      if (along >= 0 && along <= span && out >= 0 && out <= 2.985)
+        return out <= 2.64 ? z : z-.192;
+    }
+    if (v > -11 && v < -7 && u > 27 && u < 87)
+      for (const [west, east, back, front, z] of place.millWalks)
+        if (u >= west && u <= east && v >= back && v <= front) return z;
+    if (u >= 40 && u <= 139 && v >= -205 && v <= -11) {
+      for(const [a,b,c,d,z] of place.lavaWalks)
+        if(u>=a && u<=b && v>=c && v<=d)return early?millHeight(u,v,z,63,LAVA):z;
+      if(!early)return -51.55;
+      const {us,vs}=mill,i=bin(us,u),j=bin(vs,v);
+      const a=(u-us[i])/(us[i+1]-us[i]),b=(v-vs[j])/(vs[j+1]-vs[j]);
+      return road[j][i]*(1-Math.max(a,b))+road[j+1][i+1]*Math.min(a,b)
+        +road[j][i+1]*Math.max(0,a-b)+road[j+1][i]*Math.max(0,b-a);
+    }
+    if (u < -41 || u > 40 || v < g[0][0] || v > g.at(-1)[0]) return null;
+    const [left, right, south, north, floor] = place.hotelWalk;
+    if (u >= left && u <= right && v >= south && v <= north) return floor;
+    // Same lower-left to upper-right diagonal as town.face, including
+    // the transitions at both ends of the raised hotel site.
+    for (const [a,b,s0,s1,z,k] of place.commercialWalks) {
+      if (u >= a && u <= b && -v >= s0 && -v <= s1)
+        return z + (k-z) * (-v-s0) / (s1-s0);
+    }
+    const cols = place.sectionU;
+    const j = bin(cols, u);
+    for (let i = 1; i < g.length; i++) {
+      if (v > g[i][0]) continue;
+      const a = (u - cols[j]) / (cols[j + 1] - cols[j]);
+      const b = (v - g[i - 1][0]) / (g[i][0] - g[i - 1][0]);
+      const lo = place.sections[i - 1], hi = place.sections[i];
+      return lo[j] * (1 - Math.max(a, b)) + hi[j + 1] * Math.min(a, b)
+        + lo[j + 1] * Math.max(0, a - b) + hi[j] * Math.max(0, b - a);
+    }
+    return null;
+  }
+  const pier = info.waterfront;
+  const cPier = Math.cos(pier.angle),
+    sPier = Math.sin(pier.angle);
+  function onPier(x, y) {
+    x -= pier.origin[0];
+    y -= pier.origin[1];
+    const u = x * cPier + y * sPier,
+      v = y * cPier - x * sPier;
+    return pier.decks.some((poly) =>
+      poly.every(([a, b], i) => {
+        const [c, d] = poly[(i + 1) % poly.length];
+        return (c - a) * (v - b) - (d - b) * (u - a) >= -1e-7;
+      }),
+    );
+  }
+  const lots=early ? without(place.boxes,mill.laterBoxes).concat(mill.early.flatMap(s=>s.parts)) : place.boxes;
+  const obbs = lots
+    .concat(pier.boxes)
+    .map(([x, y, w, d, r]) => [x, y, w / 2 + 0.29, d / 2 + 0.29, Math.cos(r), Math.sin(r)]);
+  const within = (x, y, [l, b, r, t], p = 0) =>
+    x >= l - p && x <= r + p && y >= b - p && y <= t + p;
+  const old = (x, y) =>
+    (x >= -71 && x < 109 && y >= -111 && y < 115) || (x >= -147 && x < -71 && y >= -92 && y <= 58);
+  const bin = (a, x) => {
+    let i = 0,
+      j = a.length - 1;
+    while (j - i > 1) {
+      const m = (j + i) >> 1;
+      if (a[m] <= x) i = m;
+      else j = m;
+    }
+    return i;
+  };
+  // The tops of the rough planks sit about four inches above grade.
+  // Blend the rise across the foot's contact patch at the walkway edge.
+  const boards = info.walks.map(([x, y, u, v, w]) => [
+    x,
+    y,
+    u - x,
+    v - y,
+    1 / ((x - u) ** 2 + (y - v) ** 2),
+    w / 2,
+  ]);
+  function plankRise(x, y) {
+    let rise = 0;
+    for (const [a, b, dx, dy, k, half] of boards) {
+      const t = Math.max(0, Math.min(1, ((x - a) * dx + (y - b) * dy) * k));
+      const dist = Math.hypot(x - a - t * dx, y - b - t * dy);
+      rise = Math.max(rise, 0.111 * (1 - T.MathUtils.smoothstep(dist, half - 0.18, half + 0.13)));
+    }
+    return rise;
+  }
+  function height(x, y) {
+    if (old(x, y)) return terrain.height(x, y) + plankRise(x, y);
+    const school = info.school;
+    if (school && Math.abs(x - school.origin[0]) < 2 && Math.abs(y - school.origin[1]) < 5) {
+      const [a, b] = school.axis,
+        dx = x - school.origin[0],
+        dy = y - school.origin[1];
+      const u = dx * a + dy * b,
+        v = dy * a - dx * b;
+      for (const [west, east, center, h] of school.treads)
+        if (u >= west && u <= east && Math.abs(v - center) < 0.945) return h;
+    }
+    const deck = ground(x, y);
+    if (x < -325) {
+      if (deck !== null) return deck;
+      if (x < info.apron[0]) return -51.65;
+      if (!within(x, y, info.apron)) {
+        for (const flight of info.flights) {
+          const step = Math.floor(((y - flight.y) * flight.sign) / flight.depth);
+          if (step >= 0 && step < flight.steps.length) return flight.steps[step];
+        }
+        return -51.65;
+      }
+      x = info.apron[2];
+    }
+    let i = bin(xs, x),
+      j = bin(ys, y),
+      a = (x - xs[i]) / (xs[i + 1] - xs[i]),
+      b = (y - ys[j]) / (ys[j + 1] - ys[j]);
+    return (
+      plankRise(x, y) +
+      Math.max(
+        deck ?? -Infinity,
+        grid[j][i] * (1 - Math.max(a, b)) +
+          grid[j + 1][i + 1] * Math.min(a, b) +
+          grid[j][i + 1] * Math.max(0, a - b) +
+          grid[j + 1][i] * Math.max(0, b - a),
+      )
+    );
+  }
+  const boxes = new Map();
+  for (const o of obstacles)
+    for (let i = Math.floor((o[0] - 1) / 12); i <= Math.floor((o[2] + 1) / 12); i++)
+      for (let j = Math.floor((o[1] - 1) / 12); j <= Math.floor((o[3] + 1) / 12); j++) {
+        let k = i * 1000 + j;
+        if (!boxes.has(k)) boxes.set(k, []);
+        boxes.get(k).push(o);
+      }
+  function valid(x, y) {
+    const deck = ground(x, y);
+    const pierHere = x < -360 && onPier(x, y);
+    if (!pierHere && deck === null && (x > 61 || y > 610 || y < -731 || x < -500)) return false;
+    if (!pierHere && deck === null && x < -325 && !docks.some((o) => within(x, y, o))) return false;
+    if (
+      (y < -500 || pierHere) &&
+      obbs.some(
+        ([a, b, w, d, c, s]) =>
+          Math.abs((x - a) * c + (y - b) * s) < w && Math.abs((y - b) * c - (x - a) * s) < d,
+      )
+    )
+      return false;
+    if (old(x, y)) return terrain.valid(x, y);
+    return !(boxes.get(Math.floor(x / 12) * 1000 + Math.floor(y / 12)) || []).some((o) =>
+      within(x, y, o, 0.32),
+    );
+  }
+  function clear(x, y, X, Y) {
+    let h = height(x, y);
+    const n = Math.max(1, Math.ceil(Math.hypot(X - x, Y - y) / 0.2));
+    for (let i = 1; i <= n; i++) {
+      const a = x + ((X - x) * i) / n,
+        b = y + ((Y - y) * i) / n,
+        k = height(a, b);
+      if (!valid(a, b) || !Number.isFinite(k) || Math.abs(h - k) > 0.38) return false;
+      h = k;
+    }
+    return true;
+  }
+  return { height, valid, clear, local, onPier };
+}

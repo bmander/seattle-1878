@@ -1,0 +1,40 @@
+import { Vector3, Matrix4, MathUtils } from 'three';
+
+export const toWorld = ([x,y,z]) => new Vector3(x,z,-y);
+
+// The plane distance is for display. Every corner stays on the corresponding
+// image ray, including at stations with several differently rolled exposures.
+export function frustum(q) {
+  const apex = toWorld(q.cam);
+  const [right,up,forward] = q.axes.map(toWorld);
+  const half = Math.tan(MathUtils.degToRad(q.fov/2));
+  const rays = [[-1,1],[1,1],[1,-1],[-1,-1]].map(([x,y]) =>
+    forward.clone().addScaledVector(right,x*half).addScaledVector(up,y*half/q.aspect));
+  return {apex,rays};
+}
+
+// Extend the solved lens beyond the scan's edges to fill the same walking
+// canvas. The DOM scan and the rendered crop share this exact pixel rectangle.
+export function photoLens(camera,q,box) {
+  const {left,top,scale} = q.crop;
+  const [right,up,forward] = q.axes.map(toWorld);
+  camera.position.copy(toWorld(q.cam));
+  camera.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(right,up,forward.negate()));
+  camera.fov = MathUtils.radToDeg(2*Math.atan(Math.tan(MathUtils.degToRad(q.fov/2))/q.aspect));
+  const w = box.width*scale, h = w/q.aspect;
+  camera.setViewOffset(w,h,left*w-box.x,top*h-box.y,box.screenW,box.screenH);
+}
+
+// Interpolate focal length in screen coordinates so the last frame of the
+// flight and first frame of the photograph have the same field of view.
+export function travel(camera,{from,t}) {
+  const f = t*t*(3-2*t);
+  const rise = Math.min(23, camera.position.distanceTo(from.position)*.15);
+  camera.position.lerp(from.position,1-f);
+  camera.position.y += rise*4*f*(1-f);
+  camera.quaternion.slerp(from.quaternion,1-f);
+  const a = from.projectionMatrix.elements, b = camera.projectionMatrix.elements;
+  for (const k of [0,5]) b[k]=a[k]*(b[k]/a[k])**f;
+  for (const k of [8,9]) b[k]=a[k]+(b[k]-a[k])*f;
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+}

@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>Houses on the Denny Hill walk · Seattle, circa 1878</title>
+<style>
+@font-face{font-family:Serif;src:url(../../serif.woff2)}
+@font-face{font-family:Sans;src:url(../../sans.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#151b24;color:#f9f4e8;font:15px/1.6 Sans,Arial,sans-serif}
+main{width:min(1300px,92%);margin:0 auto;padding:3.4vh 0 4vh}
+header,nav,article,footer{display:flex;align-items:center;gap:18px}
+header,footer{justify-content:space-between}
+header,small,footer{color:#c1cbd7;font-size:12px}
+header span,small{letter-spacing:.14em;text-transform:uppercase}
+h1,h2{font:400 clamp(32px,4vw,60px)/1.08 Serif,Georgia,serif;letter-spacing:-.028em;margin:24px 0}
+h2{font-size:clamp(32px,3.3vw,50px);margin:10px 0 18px}
+a{color:#f3d599;text-underline-offset:4px}
+nav{flex-wrap:wrap;gap:7px 24px;border-block:1px solid #ffffff2b;margin:12px 0 26px}
+button{background:none;border:none;color:#c2cdda;padding:12px 0;cursor:pointer;font:inherit}
+button[aria-pressed=true],button:hover{color:#f6d49d;box-shadow:inset 0 -2px}
+article{display:grid;grid-template-columns:minmax(0,2.65fr) minmax(250px,1fr);gap:clamp(25px,3vw,55px)}
+figure{margin:0;position:relative;aspect-ratio:940/579;overflow:hidden;background:#222c3a;--seam:37%}
+img,input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#old{clip-path:inset(0 calc(100% - var(--seam)) 0 0)}
+i{display:block;position:absolute;top:0;bottom:0;left:var(--seam);border-left:2px solid white;box-shadow:0 0 5px #182032}
+i:after{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);content:'↔';background:#fff;color:#111a24;border-radius:100%;text-align:center;width:38px;line-height:38px;font:23px/38px Arial}
+input{opacity:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within{outline:2px solid #f6d49d;outline-offset:4px}
+b{position:absolute;top:14px;left:14px;background:#101620cf;font:12px Sans;color:white;padding:6px 11px;border-radius:2px}
+b+b{left:auto;right:14px}
+p{color:#c9d3e0;margin:0 0 24px}
+#walk{display:block;padding:12px 18px;text-decoration:none;text-align:center;background:#f0d398;color:#171e27;border-radius:4px;margin-bottom:14px}
+#photo{display:block;text-align:center;font-size:14px}
+footer{margin-top:14px;gap:14px;flex-wrap:wrap}
+@media(max-width:880px){article{display:block}section{margin-top:19px}nav{gap:0 14px;font-size:14px;margin:12px 0 16px}button{padding:7px 0}h2{margin:6px 0 10px;font-size:29px}p{margin:0 0 14px}header span{letter-spacing:.06em}main{padding:17px 0}h1{margin:16px 0}b{top:7px;left:7px}b+b{right:7px}}
+</style></head><body><main>
+<header><span>Seattle &nbsp; · &nbsp; circa 1878</span><a href="../../?place=denny">Denny Hill walk</a></header>
+<h1>Houses on the way to campus</h1>
+<nav aria-label="Choose a street view"></nav>
+<article><div>
+<figure>
+<img id="current" alt="Revised model"><img id="old" alt="Previous model"><b>Earlier model</b><b>Revised</b><i></i>
+<input type="range" aria-label="Amount of the earlier model shown" min="0" max="100" step=".1" value="37">
+</figure>
+<footer><span>Drag across the image to compare models.</span><span>Same camera &nbsp; · &nbsp; eye height 1.67 m</span></footer>
+</div>
+<section aria-live="polite"><small></small><h2></h2><p></p>
+<a id="walk">Walk here &nbsp; →</a><a id="photo"></a></section>
+</article>
+</main><script>
+const rows=[
+ ["second","Second Avenue","Two full stories","The old gable squeezed the upstairs windows against the porch. A later view down Second suggests a low hipped roof. Keeping the surveyed chimney top fixed leaves about 3.26 metres per story here.","Z","C25KGIUNWZTK2"],
+ ["savery","Savery residence","The Savery residence","Three eaves and the plinth locate the house. The view up the street shows the round-headed window over the balcony and the bay projecting from the side wall. The rear kitchen is an estimate.","AA","ZBDAQYKCVJLDM"],
+ ["pike","Pike cottage","The cottage on Pike","Two solved roof ends set the direction and length of the ridge. Eave measurements from two views suggest a width of 5.1 metres. The porch posts, divided panes and lower service wing give the cottage its scale.","V","I6OBUXC5LXDOW"],
+ ["gable","Pike & Third","The pointed window","The window at the top of the gable anchors this house. The crossing roof and the attic window on the north side follow the silhouette in the panorama. The rear shed is inferred.","X","OKGMOBWSU252O"],
+ ["third","Third Avenue","A house in two wings","The measured peak fixes the end of the main roof. The model interprets the adjoining shape as a projecting wing with a bay window. Its depth and the shaded porch on the far side remain uncertain.","X","4FVKDC5AWN7XE"],
+ ["hip","Upper hill","Above Pine Street","Two eave corners set the width and angle of this house above the valley. The chimney marks the high point. The bracketed porch and the depth of the house are estimates.","Z","L32XPFIYDM5YC"]
+];
+const el=s=>document.querySelector(s), slider=el("input"), fig=el("figure");
+function slide(){
+ fig.style.setProperty("--seam",slider.value+"%");
+ el("b").hidden=+slider.value<22;
+ el("b+b").hidden=+slider.value>83;
+}
+slider.oninput=slide;
+function show(i){
+ const [key,name,title,body,letter,mark]=rows[i];
+ document.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-pressed",i===j));
+ el("#current").src="after-"+key+".jpg";
+ el("#old").src="before-"+key+".jpg";
+ el("small").textContent="Study 0"+(i+1)+"  /  06";
+ el("h2").textContent=title; el("p").textContent=body;
+ el("#walk").href="../../?place="+key;
+ el("#photo").href=el("#walk").href+"&photo="+letter+"&mark="+mark+"&split=1";
+ el("#photo").textContent="Inspect Viewfinder photo "+letter+"";
+ history.replaceState(null,"","#"+key);
+ slide();
+}
+rows.forEach(([key,name],i)=>{
+ const b=document.createElement("button");b.textContent=name;
+ b.onclick=()=>show(i);el("nav").append(b);
+});
+show(Math.max(0,rows.findIndex(r=>r[0]===location.hash.slice(1))));
+</script></body></html>

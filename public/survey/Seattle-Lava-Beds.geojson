@@ -1,0 +1,10030 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "S000",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33414712,
+        47.60610338
+       ],
+       [
+        -122.33398161,
+        47.60616755
+       ],
+       [
+        -122.33404189,
+        47.60623865
+       ],
+       [
+        -122.3342074,
+        47.60617449
+       ],
+       [
+        -122.33414712,
+        47.60610338
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S000",
+    "name": "Third Avenue schoolhouse",
+    "district": "First Hill",
+    "stage": "control",
+    "control_ids": "ZW57I7YGJU7ZG H4ZGMOEREVZZG HXFRDAYYDIWKU",
+    "views": "F M N O V X Y AB AD AI AJ AL AM",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S001",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3355195,
+        47.60515193
+       ],
+       [
+        -122.33534003,
+        47.60522925
+       ],
+       [
+        -122.33541864,
+        47.60531269
+       ],
+       [
+        -122.3355981,
+        47.60523537
+       ],
+       [
+        -122.3355195,
+        47.60515193
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S001",
+    "name": "Church with the old spire",
+    "district": "First Hill",
+    "stage": "control",
+    "control_ids": "HUZXFILVDPAAW",
+    "views": "F G W Z AB AC AR",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S002",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33572485,
+        47.60620398
+       ],
+       [
+        -122.33554538,
+        47.6062813
+       ],
+       [
+        -122.33562399,
+        47.60636474
+       ],
+       [
+        -122.33580345,
+        47.60628742
+       ],
+       [
+        -122.33572485,
+        47.60620398
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S002",
+    "name": "Plymouth church",
+    "district": "First Hill",
+    "stage": "control",
+    "control_ids": "JACN36KMFCMYW",
+    "views": "F G V AC",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S003",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33520316,
+        47.60493934
+       ],
+       [
+        -122.33506856,
+        47.60499733
+       ],
+       [
+        -122.33513716,
+        47.60507015
+       ],
+       [
+        -122.33527176,
+        47.60501216
+       ],
+       [
+        -122.33520316,
+        47.60493934
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S003",
+    "name": "Tall house",
+    "district": "First Hill",
+    "stage": "control",
+    "control_ids": "M2D2UBSIOJCNO",
+    "views": "F AL",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S004",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33541332,
+        47.6044853
+       ],
+       [
+        -122.33528994,
+        47.60453845
+       ],
+       [
+        -122.33534425,
+        47.60459611
+       ],
+       [
+        -122.33546763,
+        47.60454295
+       ],
+       [
+        -122.33541332,
+        47.6044853
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S004",
+    "name": "Frye barn",
+    "district": "Front Street",
+    "stage": "control",
+    "control_ids": "VGKHAGE7DJK3G",
+    "views": "F AV",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S005",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3343289,
+        47.60564241
+       ],
+       [
+        -122.33420552,
+        47.60569556
+       ],
+       [
+        -122.33426983,
+        47.60576383
+       ],
+       [
+        -122.33439322,
+        47.60571068
+       ],
+       [
+        -122.3343289,
+        47.60564241
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S005",
+    "name": "House 5",
+    "district": "First Hill",
+    "stage": "control",
+    "control_ids": "S27RKCBLGIAGQ",
+    "views": "F AB",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S006",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33527085,
+        47.60424584
+       ],
+       [
+        -122.33517439,
+        47.6042874
+       ],
+       [
+        -122.33526014,
+        47.60437843
+       ],
+       [
+        -122.3353566,
+        47.60433687
+       ],
+       [
+        -122.33527085,
+        47.60424584
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S006",
+    "name": "Frye home",
+    "district": "Front Street",
+    "stage": "control",
+    "control_ids": "MXSL6UPWZEA6W",
+    "views": "F G AB",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S007",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33479924,
+        47.60441881
+       ],
+       [
+        -122.33467586,
+        47.60447197
+       ],
+       [
+        -122.33474303,
+        47.60454328
+       ],
+       [
+        -122.33486641,
+        47.60449012
+       ],
+       [
+        -122.33479924,
+        47.60441881
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S007",
+    "name": "House 6",
+    "district": "First Hill",
+    "stage": "control",
+    "control_ids": "QPFAPGYIY5PSC",
+    "views": "F AB AL",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S008",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33477086,
+        47.60412644
+       ],
+       [
+        -122.33463626,
+        47.60418443
+       ],
+       [
+        -122.33470843,
+        47.60426105
+       ],
+       [
+        -122.33484303,
+        47.60420306
+       ],
+       [
+        -122.33477086,
+        47.60412644
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S008",
+    "name": "William H. Shoudy home",
+    "district": "First Hill",
+    "stage": "control",
+    "control_ids": "HMNLM45S6BSNY",
+    "views": "F S AV",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S009",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33418663,
+        47.60433132
+       ],
+       [
+        -122.33405203,
+        47.60438931
+       ],
+       [
+        -122.33411992,
+        47.60446137
+       ],
+       [
+        -122.33425452,
+        47.60440338
+       ],
+       [
+        -122.33418663,
+        47.60433132
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S009",
+    "name": "Twin gables · north",
+    "district": "First Hill",
+    "stage": "control",
+    "control_ids": "DGGVZB5M2JLFO",
+    "views": "F N O S T AL",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S010",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33411875,
+        47.60425925
+       ],
+       [
+        -122.33398415,
+        47.60431724
+       ],
+       [
+        -122.33405203,
+        47.60438931
+       ],
+       [
+        -122.33418663,
+        47.60433132
+       ],
+       [
+        -122.33411875,
+        47.60425925
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S010",
+    "name": "Twin gables · south",
+    "district": "First Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S011",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33435608,
+        47.6038999
+       ],
+       [
+        -122.33424391,
+        47.60394822
+       ],
+       [
+        -122.33430822,
+        47.60401649
+       ],
+       [
+        -122.33442039,
+        47.60396817
+       ],
+       [
+        -122.33435608,
+        47.6038999
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S011",
+    "name": "Pioneer white house",
+    "district": "First Hill",
+    "stage": "control",
+    "control_ids": "UWTQNUPEIKKIS",
+    "views": "F S AH AJ AL",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S012",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33363167,
+        47.60549136
+       ],
+       [
+        -122.33345221,
+        47.60556869
+       ],
+       [
+        -122.33355225,
+        47.60567489
+       ],
+       [
+        -122.33373171,
+        47.60559756
+       ],
+       [
+        -122.33363167,
+        47.60549136
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S012",
+    "name": "House with square tower",
+    "district": "First Hill",
+    "stage": "control",
+    "control_ids": "PJDBX4YLEZRPO 5WUEJ3GOBV6UM",
+    "views": "F M N O S U V AL",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S013",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33089217,
+        47.60669813
+       ],
+       [
+        -122.33073513,
+        47.60676579
+       ],
+       [
+        -122.33082803,
+        47.6068644
+       ],
+       [
+        -122.33098506,
+        47.60679675
+       ],
+       [
+        -122.33089217,
+        47.60669813
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S013",
+    "name": "Blocky hillside building 2",
+    "district": "First Hill",
+    "stage": "control",
+    "control_ids": "TQKBGXISPROQK",
+    "views": "F S T AL",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S014",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33679188,
+        47.60572375
+       ],
+       [
+        -122.33662363,
+        47.60579623
+       ],
+       [
+        -122.33670223,
+        47.60587968
+       ],
+       [
+        -122.33687048,
+        47.60580719
+       ],
+       [
+        -122.33679188,
+        47.60572375
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S014",
+    "name": "Hovse",
+    "district": "Front Street",
+    "stage": "control",
+    "control_ids": "MS6NEIZZDPNHY",
+    "views": "G AC",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S063",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33597953,
+        47.60402004
+       ],
+       [
+        -122.33583083,
+        47.60408648
+       ],
+       [
+        -122.33589937,
+        47.60415664
+       ],
+       [
+        -122.33604807,
+        47.60409021
+       ],
+       [
+        -122.33597953,
+        47.60402004
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S063",
+    "name": "Old dockhouse",
+    "district": "Waterfront",
+    "stage": "control",
+    "control_ids": "TFOIDYVQBR5TI 74R3ALLTQUKE2 DGJ5Z7W2NML2G A4H3UIF5FJETA",
+    "views": "A C F G H AC",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S064",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33634558,
+        47.60446173
+       ],
+       [
+        -122.33624127,
+        47.60450667
+       ],
+       [
+        -122.33630558,
+        47.60457494
+       ],
+       [
+        -122.33640989,
+        47.60453
+       ],
+       [
+        -122.33634558,
+        47.60446173
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S064",
+    "name": "New dockhouse",
+    "district": "Waterfront",
+    "stage": "control",
+    "control_ids": "PECNDOL6ZQIZ4",
+    "views": "A C F G H AC",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S065",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33524765,
+        47.60281785
+       ],
+       [
+        -122.33511063,
+        47.60287725
+       ],
+       [
+        -122.3351597,
+        47.60292902
+       ],
+       [
+        -122.33529672,
+        47.60286962
+       ],
+       [
+        -122.33524765,
+        47.60281785
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S065",
+    "name": "Shake shed · long roof",
+    "district": "Waterfront",
+    "stage": "control",
+    "control_ids": "RRKVSQMMGRP7W CPCITSWMC2ANO YAZLZA43DLEGQ",
+    "views": "A B S AB AC",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S066",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33506586,
+        47.60291337
+       ],
+       [
+        -122.33501202,
+        47.60293656
+       ],
+       [
+        -122.33505204,
+        47.60297904
+       ],
+       [
+        -122.33510588,
+        47.60295584
+       ],
+       [
+        -122.33506586,
+        47.60291337
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S066",
+    "name": "Waterfront shed",
+    "district": "Waterfront",
+    "stage": "control",
+    "control_ids": "BPNM7KRSBKFU4",
+    "views": "A B",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S068",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33529798,
+        47.60393067
+       ],
+       [
+        -122.33519703,
+        47.60397417
+       ],
+       [
+        -122.33522948,
+        47.60400861
+       ],
+       [
+        -122.33533043,
+        47.60396511
+       ],
+       [
+        -122.33529798,
+        47.60393067
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S068",
+    "name": "Front h1",
+    "district": "Front Street",
+    "stage": "control",
+    "control_ids": "NYOI4MRQSRRZ4",
+    "views": "F G S AC",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S069",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33512666,
+        47.60374894
+       ],
+       [
+        -122.33498085,
+        47.60381176
+       ],
+       [
+        -122.33503593,
+        47.60387024
+       ],
+       [
+        -122.33518174,
+        47.60380741
+       ],
+       [
+        -122.33512666,
+        47.60374894
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S069",
+    "name": "Front h2",
+    "district": "Front Street",
+    "stage": "control",
+    "control_ids": "J2PLBFEMYRFBU",
+    "views": "F G S",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S070",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33502364,
+        47.6036463
+       ],
+       [
+        -122.33491148,
+        47.60369462
+       ],
+       [
+        -122.33495152,
+        47.60373713
+       ],
+       [
+        -122.33506369,
+        47.60368881
+       ],
+       [
+        -122.33502364,
+        47.6036463
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S070",
+    "name": "Front h3",
+    "district": "Front Street",
+    "stage": "control",
+    "control_ids": "EOKUSYSLQNH66",
+    "views": "F G S",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S071",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33499237,
+        47.60357617
+       ],
+       [
+        -122.3348802,
+        47.6036245
+       ],
+       [
+        -122.33491477,
+        47.60366119
+       ],
+       [
+        -122.33502693,
+        47.60361287
+       ],
+       [
+        -122.33499237,
+        47.60357617
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S071",
+    "name": "Front h4",
+    "district": "Front Street",
+    "stage": "control",
+    "control_ids": "IXM33Y7FSNJ42",
+    "views": "F G S",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S072",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33563988,
+        47.60424371
+       ],
+       [
+        -122.33552772,
+        47.60429204
+       ],
+       [
+        -122.33558917,
+        47.60435728
+       ],
+       [
+        -122.33570134,
+        47.60430895
+       ],
+       [
+        -122.33563988,
+        47.60424371
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S072",
+    "name": "A. A. Denny home",
+    "district": "Front Street",
+    "stage": "control",
+    "control_ids": "EEKLKCCDJMEKS",
+    "views": "F AV",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S073",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3359191,
+        47.60460072
+       ],
+       [
+        -122.3357845,
+        47.60465871
+       ],
+       [
+        -122.33584238,
+        47.60472016
+       ],
+       [
+        -122.33597698,
+        47.60466217
+       ],
+       [
+        -122.3359191,
+        47.60460072
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S073",
+    "name": "Front Street porch house",
+    "district": "Front Street",
+    "stage": "control",
+    "control_ids": "LH7U7LOCPCJCU",
+    "views": "A F",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S076",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33474009,
+        47.60275662
+       ],
+       [
+        -122.3346526,
+        47.60279431
+       ],
+       [
+        -122.33472763,
+        47.60287396
+       ],
+       [
+        -122.33481512,
+        47.60283627
+       ],
+       [
+        -122.33474009,
+        47.60275662
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33475678,
+        47.60268331
+       ],
+       [
+        -122.33470463,
+        47.60270578
+       ],
+       [
+        -122.33476251,
+        47.60276722
+       ],
+       [
+        -122.33481466,
+        47.60274475
+       ],
+       [
+        -122.33475678,
+        47.60268331
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S076",
+    "name": "West shop on Front",
+    "district": "Waterfront",
+    "stage": "control",
+    "control_ids": "4Z6PJW4YTKNXI",
+    "views": "A C H",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S077",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33463266,
+        47.60263963
+       ],
+       [
+        -122.33454517,
+        47.60267733
+       ],
+       [
+        -122.33463149,
+        47.60276896
+       ],
+       [
+        -122.33471898,
+        47.60273127
+       ],
+       [
+        -122.33463266,
+        47.60263963
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S077",
+    "name": "Front Street shop · north",
+    "district": "Waterfront",
+    "stage": "control",
+    "control_ids": "EDNLY4IUMCHXY",
+    "views": "A C H",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S078",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33450198,
+        47.60248867
+       ],
+       [
+        -122.33441449,
+        47.60252637
+       ],
+       [
+        -122.33447644,
+        47.60259213
+       ],
+       [
+        -122.33456393,
+        47.60255444
+       ],
+       [
+        -122.33450198,
+        47.60248867
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S078",
+    "name": "Tea shop",
+    "district": "Waterfront",
+    "stage": "control",
+    "control_ids": "PYYY6P6UMKZ42",
+    "views": "A C",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S079",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33429584,
+        47.60225163
+       ],
+       [
+        -122.33420835,
+        47.60228933
+       ],
+       [
+        -122.33430911,
+        47.60239629
+       ],
+       [
+        -122.3343966,
+        47.60235859
+       ],
+       [
+        -122.33429584,
+        47.60225163
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S079",
+    "name": "Grocery on Front",
+    "district": "Waterfront",
+    "stage": "control",
+    "control_ids": "TPEH6ZLOZUT5M W5QNSELC4LXKY",
+    "views": "A C E H",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S080",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3341572,
+        47.60210938
+       ],
+       [
+        -122.33406971,
+        47.60214708
+       ],
+       [
+        -122.33419962,
+        47.60228498
+       ],
+       [
+        -122.33428711,
+        47.60224729
+       ],
+       [
+        -122.3341572,
+        47.60210938
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33426908,
+        47.60213777
+       ],
+       [
+        -122.33419674,
+        47.60216894
+       ],
+       [
+        -122.3342882,
+        47.60226604
+       ],
+       [
+        -122.33436055,
+        47.60223487
+       ],
+       [
+        -122.33426908,
+        47.60213777
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S080",
+    "name": "Dark store on Front",
+    "district": "Waterfront",
+    "stage": "control",
+    "control_ids": "B5YLVYAOW4M3G WDWRYC5DD6TXE FDQBMX4DWXCEK",
+    "views": "A E H M N O AI AM",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S081",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33457384,
+        47.60255312
+       ],
+       [
+        -122.33447147,
+        47.60259506
+       ],
+       [
+        -122.33454525,
+        47.60267742
+       ],
+       [
+        -122.33464762,
+        47.60263547
+       ],
+       [
+        -122.33457384,
+        47.60255312
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S081",
+    "name": "Front Street shop · south",
+    "district": "Waterfront",
+    "stage": "control",
+    "control_ids": "7GWGLIRHOPQWE EDNLY4IUMCHXY",
+    "views": "A C H T",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S082",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33464066,
+        47.60314936
+       ],
+       [
+        -122.33453971,
+        47.60319285
+       ],
+       [
+        -122.33462603,
+        47.60328448
+       ],
+       [
+        -122.33472698,
+        47.60324099
+       ],
+       [
+        -122.33464066,
+        47.60314936
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S082",
+    "name": "Elephant Store",
+    "district": "Front Street",
+    "stage": "control",
+    "control_ids": "ZYEQ3ELXUMMA6 ZSHTG7VSBQIJG",
+    "views": "A C G H S T",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S086",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3342341,
+        47.60271878
+       ],
+       [
+        -122.33413315,
+        47.60276227
+       ],
+       [
+        -122.33425949,
+        47.60289639
+       ],
+       [
+        -122.33436044,
+        47.60285289
+       ],
+       [
+        -122.3342341,
+        47.60271878
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S086",
+    "name": "Hardware shop",
+    "district": "Front Street",
+    "stage": "control",
+    "control_ids": "DXXEHWZJTDMXY AIVQ2JWRNUXDI",
+    "views": "C H",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S091",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33408258,
+        47.6017753
+       ],
+       [
+        -122.33396289,
+        47.6017753
+       ],
+       [
+        -122.33396289,
+        47.60187424
+       ],
+       [
+        -122.33408258,
+        47.60187424
+       ],
+       [
+        -122.33408258,
+        47.6017753
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S091",
+    "name": "Seattle Bakery",
+    "district": "Waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "L",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S092",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33420926,
+        47.6017753
+       ],
+       [
+        -122.33408358,
+        47.6017753
+       ],
+       [
+        -122.33408358,
+        47.60187424
+       ],
+       [
+        -122.33420926,
+        47.60187424
+       ],
+       [
+        -122.33420926,
+        47.6017753
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S092",
+    "name": "Drugstore and stove sign",
+    "district": "Waterfront",
+    "stage": "control",
+    "control_ids": "YYTE6X4SEBETW",
+    "views": "D L M N O AD AI AM",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S095",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33346909,
+        47.60151353
+       ],
+       [
+        -122.33332756,
+        47.60151627
+       ],
+       [
+        -122.33333195,
+        47.60162011
+       ],
+       [
+        -122.33347347,
+        47.60161737
+       ],
+       [
+        -122.33346909,
+        47.60151353
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S095",
+    "name": "Occidental Grocery",
+    "district": "Mill & Commercial",
+    "stage": "control",
+    "control_ids": "JOLQK6ZVQULXI ZHKXBON4IZT62 Y4E2OZKTY2A3W QJYIIX263SUQA SVJLKXHGJYG24",
+    "views": "A E I K P",
+    "notes": "The hip roof, gallery, upstairs door, unequal sashes and glazed shopfront follow I. The side sign refers to carpentry and jobbing. Exact joinery and layout beyond the corner are inferred.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S099",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33573502,
+        47.60182676
+       ],
+       [
+        -122.33491073,
+        47.60180956
+       ],
+       [
+        -122.33490542,
+        47.60192589
+       ],
+       [
+        -122.33572971,
+        47.60194309
+       ],
+       [
+        -122.33573502,
+        47.60182676
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.3359544,
+        47.60185984
+       ],
+       [
+        -122.33573372,
+        47.60185524
+       ],
+       [
+        -122.33572905,
+        47.60195773
+       ],
+       [
+        -122.33594972,
+        47.60196233
+       ],
+       [
+        -122.3359544,
+        47.60185984
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S099",
+    "name": "Yesler’s steam mill",
+    "district": "Waterfront",
+    "stage": "control",
+    "control_ids": "SEAUYATT5T74Y 4MUKU6BZXSSMA HT3PT3F2OMHJW TVDSNZEQFUKZC",
+    "views": "A D L W AB AR",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S101",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33708234,
+        47.60167554
+       ],
+       [
+        -122.33696536,
+        47.6016731
+       ],
+       [
+        -122.33696113,
+        47.60176569
+       ],
+       [
+        -122.33707811,
+        47.60176813
+       ],
+       [
+        -122.33708234,
+        47.60167554
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S101",
+    "name": "Small wharf building",
+    "district": "Waterfront",
+    "stage": "control",
+    "control_ids": "VGVPCZ4JCRO66",
+    "views": "D L",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S102",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33814574,
+        47.60151729
+       ],
+       [
+        -122.33794768,
+        47.60151315
+       ],
+       [
+        -122.33793233,
+        47.60184938
+       ],
+       [
+        -122.3381304,
+        47.60185351
+       ],
+       [
+        -122.33814574,
+        47.60151729
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S102",
+    "name": "Freight house",
+    "district": "Waterfront",
+    "stage": "control",
+    "control_ids": "JDON2IAUWSQBA",
+    "views": "W Z AC",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S103",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33802843,
+        47.60224102
+       ],
+       [
+        -122.33788566,
+        47.60229685
+       ],
+       [
+        -122.33808273,
+        47.60252732
+       ],
+       [
+        -122.3382255,
+        47.60247149
+       ],
+       [
+        -122.33802843,
+        47.60224102
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S103",
+    "name": "Wharf-end warehouse",
+    "district": "Waterfront",
+    "stage": "control",
+    "control_ids": "CELTNP5G3VXAO",
+    "views": "W Z AC AU",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S104",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33379766,
+        47.60161561
+       ],
+       [
+        -122.33404199,
+        47.60161203
+       ],
+       [
+        -122.3340358,
+        47.60141888
+       ],
+       [
+        -122.33379148,
+        47.60142246
+       ],
+       [
+        -122.33379766,
+        47.60161561
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S104",
+    "name": "Mill and Commercial · east corner",
+    "district": "Mill & Commercial",
+    "stage": "control",
+    "control_ids": "YYQ4RSGRPYRNM 4FJSNMDMOOPSO WUCZ3T5HDAOXU",
+    "views": "K L M N O",
+    "notes": "K shows five tall arched windows along Mill, a deep bracketed cornice and the projecting cover with iron braces. The finials anchor this face. The ground-floor divisions and the return along Commercial are inferred.",
+    "source": "https://viewfinder.bmander.com/world?sta=DXZZXEAQ3G4JQ&focus=JLHOM6JQDXII2"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S105",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33431801,
+        47.60141305
+       ],
+       [
+        -122.33431697,
+        47.60161073
+       ],
+       [
+        -122.33458295,
+        47.60161137
+       ],
+       [
+        -122.334584,
+        47.60141369
+       ],
+       [
+        -122.33431801,
+        47.60141305
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S105",
+    "name": "Mill and Commercial · west corner",
+    "district": "Mill & Commercial",
+    "stage": "control",
+    "control_ids": "IRKOVU5VUSC5A",
+    "views": "M N O AI AM",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S112",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33421561,
+        47.60195516
+       ],
+       [
+        -122.33410656,
+        47.60195516
+       ],
+       [
+        -122.33410656,
+        47.60204511
+       ],
+       [
+        -122.33421561,
+        47.6020451
+       ],
+       [
+        -122.33421561,
+        47.60195516
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S112",
+    "name": "Gable behind the drugstore",
+    "district": "Waterfront",
+    "stage": "control",
+    "control_ids": "ULPLF5PZPQY7K",
+    "views": "M N O AH AI AM AV",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S114",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33382128,
+        47.60192767
+       ],
+       [
+        -122.33388595,
+        47.60199632
+       ],
+       [
+        -122.33400709,
+        47.60194413
+       ],
+       [
+        -122.33394242,
+        47.60187548
+       ],
+       [
+        -122.33382128,
+        47.60192767
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S114",
+    "name": "West frontage · low shop",
+    "district": "Waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "H",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S115",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3338866,
+        47.60199701
+       ],
+       [
+        -122.33396706,
+        47.60208242
+       ],
+       [
+        -122.3340882,
+        47.60203023
+       ],
+       [
+        -122.33400774,
+        47.60194481
+       ],
+       [
+        -122.3338866,
+        47.60199701
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S115",
+    "name": "West frontage · tall shop",
+    "district": "Waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "H",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S121",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33403369,
+        47.60097699
+       ],
+       [
+        -122.33403369,
+        47.60089946
+       ],
+       [
+        -122.3338475,
+        47.60089946
+       ],
+       [
+        -122.33384749,
+        47.60097699
+       ],
+       [
+        -122.33403369,
+        47.60097699
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S121",
+    "name": "Clothing shop",
+    "district": "Commercial Street",
+    "stage": "control",
+    "control_ids": "7FRGXKYUU6B2E",
+    "views": "M N O",
+    "notes": "South-facing clothing fascia in M and N. The earlier Dispatch frontage in AK is evidence for the site, not the 1878 sign.",
+    "source": "https://viewfinder.bmander.com/world?sta=6ZIS2MAH76RBK&focus=D32GV6Y6TDLRO"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S123",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33404865,
+        47.60073109
+       ],
+       [
+        -122.33404865,
+        47.60062829
+       ],
+       [
+        -122.33376936,
+        47.60062829
+       ],
+       [
+        -122.33376936,
+        47.60073109
+       ],
+       [
+        -122.33404865,
+        47.60073109
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S123",
+    "name": "Livery",
+    "district": "Commercial Street",
+    "stage": "control",
+    "control_ids": "YDUYOODIGJYL2",
+    "views": "N O AD AG AH AI AJ AV",
+    "notes": "The south parapet is visible across several dates. A broad stable opening and rear shed depth are inferred.",
+    "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S127",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33404788,
+        47.60052791
+       ],
+       [
+        -122.33405381,
+        47.60024457
+       ],
+       [
+        -122.33373466,
+        47.60024151
+       ],
+       [
+        -122.33372872,
+        47.60052485
+       ],
+       [
+        -122.33404788,
+        47.60052791
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S127",
+    "name": "Brunswick Hotel",
+    "district": "Commercial Street",
+    "stage": "control",
+    "control_ids": "AXTSDGTDXVE5G JAHBXASVV5VSG",
+    "views": "N O AL",
+    "notes": "31.51 m baseline. Two floors of arched sash above storefronts and a deep corbelled cornice. The rear theatre volume is uncertain.",
+    "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S130",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33431231,
+        47.60110453
+       ],
+       [
+        -122.33431231,
+        47.60120743
+       ],
+       [
+        -122.3344985,
+        47.60120743
+       ],
+       [
+        -122.3344985,
+        47.60110453
+       ],
+       [
+        -122.33431231,
+        47.60110453
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S130",
+    "name": "Commercial Street · stepped parapet",
+    "district": "Commercial Street",
+    "stage": "control",
+    "control_ids": "MFGWM3AFXQUCQ",
+    "views": "M N O",
+    "notes": "Control 168 fixes the parapet at the south end. The sign band and bay spacing are inferred.",
+    "source": "https://viewfinder.bmander.com/world?sta=6ZIS2MAH76RBK&focus=D32GV6Y6TDLRO"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S132",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33432136,
+        47.60071301
+       ],
+       [
+        -122.33432135,
+        47.60078685
+       ],
+       [
+        -122.33454745,
+        47.60078685
+       ],
+       [
+        -122.33454745,
+        47.60071301
+       ],
+       [
+        -122.33432136,
+        47.60071301
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S132",
+    "name": "Bookbinder frontage",
+    "district": "Commercial Street",
+    "stage": "control",
+    "control_ids": "5QKPHVUOXSZOE",
+    "views": "N O T AI AN",
+    "notes": "The pole meets the tall roofline in N. Short frontage and larger rear volume inferred from the 1884 bookbindery lot.",
+    "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S138",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33431982,
+        47.60092927
+       ],
+       [
+        -122.3343174,
+        47.60101594
+       ],
+       [
+        -122.33453016,
+        47.60101864
+       ],
+       [
+        -122.33453257,
+        47.60093198
+       ],
+       [
+        -122.33431982,
+        47.60092927
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S138",
+    "name": "Dexter Horton & Co.",
+    "district": "Commercial Street",
+    "stage": "control",
+    "control_ids": "EK7ULQENKLTTG 7WVYRGCYNGQ3E B774HY7ODKO72",
+    "views": "M N O AO",
+    "notes": "Control 82 fixes the bank’s top step at 10.6 ft in Viewfinder. The boards below it are estimated separately in M and AO. Neither observation establishes the road surface.",
+    "source": "https://viewfinder.bmander.com/world?sta=NCLGPH5XIQWEM&focus=2UW2M6WEM4CDY"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S139",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33434476,
+        47.60054545
+       ],
+       [
+        -122.33434476,
+        47.60059654
+       ],
+       [
+        -122.33451765,
+        47.60059654
+       ],
+       [
+        -122.33451766,
+        47.60054545
+       ],
+       [
+        -122.33434476,
+        47.60054545
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S139",
+    "name": "San Francisco Store",
+    "district": "Commercial Street",
+    "stage": "control",
+    "control_ids": "EIEHB2N6GCTLM WQUVD2M5MME4C",
+    "views": "N O AJ AN",
+    "notes": "AN shows the bracketed cornice. N shows the miners’ supplies sign. The later shop name may differ.",
+    "source": "https://viewfinder.bmander.com/world?sta=G54BVEVXUXTG6&focus=X7IVS2L5HICV2"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S140",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33435686,
+        47.6004895
+       ],
+       [
+        -122.33435686,
+        47.60054473
+       ],
+       [
+        -122.33452976,
+        47.60054473
+       ],
+       [
+        -122.33452976,
+        47.6004895
+       ],
+       [
+        -122.33435686,
+        47.6004895
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S140",
+    "name": "W. A. Jennings",
+    "district": "Commercial Street",
+    "stage": "control",
+    "control_ids": "TDLOIAHJ67ZNI MGQ5XILY2FG64",
+    "views": "N O AN",
+    "notes": "N and AN constrain the short parapet and the tall divided glazing. The sign refers to an earlier occupant.",
+    "source": "https://viewfinder.bmander.com/world?sta=G54BVEVXUXTG6&focus=X7IVS2L5HICV2"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S141",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33302381,
+        47.60193074
+       ],
+       [
+        -122.33295559,
+        47.60187164
+       ],
+       [
+        -122.33273753,
+        47.60198675
+       ],
+       [
+        -122.33280575,
+        47.60204585
+       ],
+       [
+        -122.33302381,
+        47.60193074
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33295559,
+        47.60187164
+       ],
+       [
+        -122.33287574,
+        47.60180246
+       ],
+       [
+        -122.33281499,
+        47.60183453
+       ],
+       [
+        -122.33289484,
+        47.60190371
+       ],
+       [
+        -122.33295559,
+        47.60187164
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S141",
+    "name": "Occidental Hotel",
+    "district": "Mill & Commercial",
+    "stage": "control",
+    "control_ids": "7C7OLJYYRNLFE AB3SGNYEZW5U4 VX4C4VJIFXXAM",
+    "views": "J K L P AG AV",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S143",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33245962,
+        47.60187741
+       ],
+       [
+        -122.33245962,
+        47.60179467
+       ],
+       [
+        -122.33228673,
+        47.60179467
+       ],
+       [
+        -122.33228673,
+        47.60187741
+       ],
+       [
+        -122.33245962,
+        47.60187741
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S143",
+    "name": "Cabin above Mill",
+    "district": "Mill & Commercial",
+    "stage": "control",
+    "control_ids": "7VMEOHP22UHUC",
+    "views": "J K P AG AV",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S163",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33204384,
+        47.60235837
+       ],
+       [
+        -122.33204384,
+        47.60227022
+       ],
+       [
+        -122.33184435,
+        47.60227022
+       ],
+       [
+        -122.33184435,
+        47.60235837
+       ],
+       [
+        -122.33204384,
+        47.60235837
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S163",
+    "name": "Pioneer porch · southern house",
+    "district": "Mill & Commercial",
+    "stage": "control",
+    "control_ids": "TYKJIHPBO2KVC",
+    "views": "J AF AG AV",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S164",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32581593,
+        47.60395058
+       ],
+       [
+        -122.32581593,
+        47.60386063
+       ],
+       [
+        -122.32562973,
+        47.60386063
+       ],
+       [
+        -122.32562973,
+        47.60395058
+       ],
+       [
+        -122.32581593,
+        47.60395058
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S164",
+    "name": "711 jefferson st",
+    "district": "Mill & Commercial",
+    "stage": "control",
+    "control_ids": "UXSF6MQR3PHZ6",
+    "views": "J T U",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S165",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32682058,
+        47.60388993
+       ],
+       [
+        -122.32682058,
+        47.60379999
+       ],
+       [
+        -122.32663439,
+        47.60379999
+       ],
+       [
+        -122.32663439,
+        47.60388993
+       ],
+       [
+        -122.32682058,
+        47.60388993
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S165",
+    "name": "77 jefferson west peak",
+    "district": "Mill & Commercial",
+    "stage": "control",
+    "control_ids": "A47YUXH7BBJHG",
+    "views": "J U",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S202",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33358533,
+        47.60259598
+       ],
+       [
+        -122.33367294,
+        47.60268898
+       ],
+       [
+        -122.333939,
+        47.60257435
+       ],
+       [
+        -122.33385139,
+        47.60248135
+       ],
+       [
+        -122.33358533,
+        47.60259598
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S202",
+    "name": "Yesler Hall",
+    "district": "Front Street",
+    "stage": "control",
+    "control_ids": "FTYOOZL5P7CTE",
+    "views": "Q R",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S203",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33375207,
+        47.60287978
+       ],
+       [
+        -122.33367916,
+        47.60291119
+       ],
+       [
+        -122.33375919,
+        47.60299615
+       ],
+       [
+        -122.3338321,
+        47.60296474
+       ],
+       [
+        -122.33375207,
+        47.60287978
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S203",
+    "name": "Cherry Street · parapet shop",
+    "district": "Front Street",
+    "stage": "control",
+    "control_ids": "UB5WIWMMPBBJC",
+    "views": "Q R",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S205",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33356585,
+        47.60295166
+       ],
+       [
+        -122.33348957,
+        47.60298453
+       ],
+       [
+        -122.33357389,
+        47.60307404
+       ],
+       [
+        -122.33365017,
+        47.60304118
+       ],
+       [
+        -122.33356585,
+        47.60295166
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S205",
+    "name": "Cherry Street · narrow shop",
+    "district": "Cherry & James",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "Q R",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S206",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33348698,
+        47.60298479
+       ],
+       [
+        -122.33339063,
+        47.6030263
+       ],
+       [
+        -122.33347924,
+        47.60312036
+       ],
+       [
+        -122.33357559,
+        47.60307885
+       ],
+       [
+        -122.33348698,
+        47.60298479
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S206",
+    "name": "Cherry Street · balcony shop",
+    "district": "Cherry & James",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "Q R",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S207",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33387709,
+        47.60283026
+       ],
+       [
+        -122.33375662,
+        47.60288216
+       ],
+       [
+        -122.33382951,
+        47.60295954
+       ],
+       [
+        -122.33394998,
+        47.60290763
+       ],
+       [
+        -122.33387709,
+        47.60283026
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S207",
+    "name": "Cherry Street · undertaker",
+    "district": "Front Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "Q R",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S208",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33345245,
+        47.6031129
+       ],
+       [
+        -122.33338378,
+        47.60304
+       ],
+       [
+        -122.33328328,
+        47.6030833
+       ],
+       [
+        -122.33335195,
+        47.6031562
+       ],
+       [
+        -122.33345245,
+        47.6031129
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S208",
+    "name": "Cherry and Second · corner house",
+    "district": "Cherry & James",
+    "stage": "control",
+    "control_ids": "B5MDLA72HTJ52",
+    "views": "Q R AB AL",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S209",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33287465,
+        47.60300812
+       ],
+       [
+        -122.3327794,
+        47.60290701
+       ],
+       [
+        -122.33265713,
+        47.60295968
+       ],
+       [
+        -122.33275239,
+        47.6030608
+       ],
+       [
+        -122.33287465,
+        47.60300812
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S209",
+    "name": "Hipped house on Cherry",
+    "district": "Cherry & James",
+    "stage": "control",
+    "control_ids": "NI4LCX7EMHRIC",
+    "views": "Q R AK AM",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S210",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33191538,
+        47.60388581
+       ],
+       [
+        -122.33180076,
+        47.60376414
+       ],
+       [
+        -122.33168186,
+        47.60381536
+       ],
+       [
+        -122.33179648,
+        47.60393704
+       ],
+       [
+        -122.33191538,
+        47.60388581
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S210",
+    "name": "Bay-window house",
+    "district": "Cherry & James",
+    "stage": "control",
+    "control_ids": "Y3IPCIDLWT2KS",
+    "views": "Q R T AL",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S211",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33129196,
+        47.60410847
+       ],
+       [
+        -122.33122815,
+        47.60404073
+       ],
+       [
+        -122.33111206,
+        47.60409074
+       ],
+       [
+        -122.33117587,
+        47.60415848
+       ],
+       [
+        -122.33129196,
+        47.60410847
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.3311691,
+        47.60400181
+       ],
+       [
+        -122.33107308,
+        47.60404318
+       ],
+       [
+        -122.33111674,
+        47.60408952
+       ],
+       [
+        -122.33121276,
+        47.60404816
+       ],
+       [
+        -122.3311691,
+        47.60400181
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S211",
+    "name": "Upper Cherry · cross gable",
+    "district": "Cherry & James",
+    "stage": "control",
+    "control_ids": "PHQJNWOFNWACU",
+    "views": "P Q R T AL",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S213",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33099573,
+        47.60450655
+       ],
+       [
+        -122.33093142,
+        47.60443828
+       ],
+       [
+        -122.33080804,
+        47.60449144
+       ],
+       [
+        -122.33087235,
+        47.60455971
+       ],
+       [
+        -122.33099573,
+        47.60450655
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S213",
+    "name": "Hh give me a better name",
+    "district": "Cherry & James",
+    "stage": "control",
+    "control_ids": "WH4SO7V3H5LVO",
+    "views": "Q R S AG",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S214",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33159673,
+        47.60496097
+       ],
+       [
+        -122.33152384,
+        47.6048836
+       ],
+       [
+        -122.33139485,
+        47.60493917
+       ],
+       [
+        -122.33146774,
+        47.60501655
+       ],
+       [
+        -122.33159673,
+        47.60496097
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S214",
+    "name": "Burnett home",
+    "district": "First Hill",
+    "stage": "control",
+    "control_ids": "P4VTXNSMGM65E",
+    "views": "P T AD AG AK AL AM AV",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S215",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33169263,
+        47.60436016
+       ],
+       [
+        -122.33162546,
+        47.60428886
+       ],
+       [
+        -122.33149535,
+        47.60434491
+       ],
+       [
+        -122.33156252,
+        47.60441622
+       ],
+       [
+        -122.33169263,
+        47.60436016
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S215",
+    "name": "325 Columbia",
+    "district": "Cherry & James",
+    "stage": "control",
+    "control_ids": "AWXM2VZLYSPXA",
+    "views": "P R S T AL",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S216",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33269356,
+        47.60353043
+       ],
+       [
+        -122.33262338,
+        47.60345594
+       ],
+       [
+        -122.33247757,
+        47.60351876
+       ],
+       [
+        -122.33254774,
+        47.60359326
+       ],
+       [
+        -122.33269356,
+        47.60353043
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S216",
+    "name": "Three posts",
+    "district": "Cherry & James",
+    "stage": "control",
+    "control_ids": "LFV2ZW7QURJSM",
+    "views": "P Q R AD AG AM",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S217",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33132451,
+        47.60309363
+       ],
+       [
+        -122.33122018,
+        47.60298288
+       ],
+       [
+        -122.33109209,
+        47.60303807
+       ],
+       [
+        -122.33119642,
+        47.60314882
+       ],
+       [
+        -122.33132451,
+        47.60309363
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S217",
+    "name": "C. C. Terry home",
+    "district": "Cherry & James",
+    "stage": "control",
+    "control_ids": "EMZFBCDLJ7CEM",
+    "views": "T AG AL AV",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S218",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33342474,
+        47.6035953
+       ],
+       [
+        -122.33335243,
+        47.60351853
+       ],
+       [
+        -122.33316511,
+        47.60359923
+       ],
+       [
+        -122.33323743,
+        47.603676
+       ],
+       [
+        -122.33342474,
+        47.6035953
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S218",
+    "name": "First church",
+    "district": "Cherry & James",
+    "stage": "control",
+    "control_ids": "FEJWBHEL5VFAK YVWO3A2VWDOAQ",
+    "views": "P S T Z AD AH AK AL AM AR AU AV",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S219",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33053101,
+        47.60377912
+       ],
+       [
+        -122.33042875,
+        47.60367057
+       ],
+       [
+        -122.33020105,
+        47.60376867
+       ],
+       [
+        -122.33030331,
+        47.60387722
+       ],
+       [
+        -122.33053101,
+        47.60377912
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S219",
+    "name": "Baptist church",
+    "district": "Cherry & James",
+    "stage": "control",
+    "control_ids": "AEJD7A3BEDGV6",
+    "views": "Q R T U V Y AL",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S220",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33172821,
+        47.60336657
+       ],
+       [
+        -122.33164839,
+        47.60328184
+       ],
+       [
+        -122.33152815,
+        47.60333364
+       ],
+       [
+        -122.33160797,
+        47.60341837
+       ],
+       [
+        -122.33172821,
+        47.60336657
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S220",
+    "name": "Hip below the Baptist church",
+    "district": "Cherry & James",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "R",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S241",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3315469,
+        47.60361452
+       ],
+       [
+        -122.33149402,
+        47.60355838
+       ],
+       [
+        -122.33139307,
+        47.60360188
+       ],
+       [
+        -122.33144595,
+        47.60365801
+       ],
+       [
+        -122.3315469,
+        47.60361452
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S241",
+    "name": "Upper Cherry · gable 1",
+    "district": "Cherry & James",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "R",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S242",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33119402,
+        47.60365841
+       ],
+       [
+        -122.33113471,
+        47.60359545
+       ],
+       [
+        -122.33103376,
+        47.60363895
+       ],
+       [
+        -122.33109307,
+        47.60370191
+       ],
+       [
+        -122.33119402,
+        47.60365841
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S242",
+    "name": "Upper Cherry · gable 2",
+    "district": "Cherry & James",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "R",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S243",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33213037,
+        47.60381541
+       ],
+       [
+        -122.3320732,
+        47.60375473
+       ],
+       [
+        -122.33197225,
+        47.60379822
+       ],
+       [
+        -122.33202942,
+        47.6038589
+       ],
+       [
+        -122.33213037,
+        47.60381541
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S243",
+    "name": "Upper Cherry · gable 3",
+    "district": "Cherry & James",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "R",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S244",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33923376,
+        47.60929394
+       ],
+       [
+        -122.33913904,
+        47.60932983
+       ],
+       [
+        -122.33920598,
+        47.60941065
+       ],
+       [
+        -122.3393007,
+        47.60937476
+       ],
+       [
+        -122.33923376,
+        47.60929394
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33921897,
+        47.60941011
+       ],
+       [
+        -122.33926434,
+        47.60945828
+       ],
+       [
+        -122.33935553,
+        47.60941899
+       ],
+       [
+        -122.33931016,
+        47.60937082
+       ],
+       [
+        -122.33921897,
+        47.60941011
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S244",
+    "name": "Savery residence",
+    "district": "Denny Hill",
+    "stage": "control",
+    "control_ids": "ZBDAQYKCVJLDM HGNNYQNLDHNPU IENDZYUHIOIQA 5CXOJ5BCMRBSU",
+    "views": "AA",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S246",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33863394,
+        47.60926368
+       ],
+       [
+        -122.33860015,
+        47.60922379
+       ],
+       [
+        -122.33852001,
+        47.60925483
+       ],
+       [
+        -122.33855379,
+        47.60929472
+       ],
+       [
+        -122.33863394,
+        47.60926368
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33855245,
+        47.60929337
+       ],
+       [
+        -122.33852105,
+        47.60925629
+       ],
+       [
+        -122.33847812,
+        47.60927292
+       ],
+       [
+        -122.33850952,
+        47.60931
+       ],
+       [
+        -122.33855245,
+        47.60929337
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S246",
+    "name": "Pike cottage",
+    "district": "Pike valley",
+    "stage": "control",
+    "control_ids": "E56ANAPDMXAOQ I6OBUXC5LXDOW",
+    "views": "V X Z",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S248",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3380176,
+        47.60952661
+       ],
+       [
+        -122.33797451,
+        47.60948087
+       ],
+       [
+        -122.33785748,
+        47.60953129
+       ],
+       [
+        -122.33790057,
+        47.60957703
+       ],
+       [
+        -122.3380176,
+        47.60952661
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33793632,
+        47.60958476
+       ],
+       [
+        -122.33799488,
+        47.60955953
+       ],
+       [
+        -122.33795901,
+        47.60952145
+       ],
+       [
+        -122.33790045,
+        47.60954668
+       ],
+       [
+        -122.33793632,
+        47.60958476
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33789441,
+        47.60947036
+       ],
+       [
+        -122.33784203,
+        47.60949293
+       ],
+       [
+        -122.33787304,
+        47.60952585
+       ],
+       [
+        -122.33792542,
+        47.60950328
+       ],
+       [
+        -122.33789441,
+        47.60947036
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S248",
+    "name": "Gothic house below Third",
+    "district": "Pike valley",
+    "stage": "control",
+    "control_ids": "OKGMOBWSU252O",
+    "views": "U X",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S251",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33846393,
+        47.60905372
+       ],
+       [
+        -122.33841065,
+        47.60899717
+       ],
+       [
+        -122.33829063,
+        47.60904887
+       ],
+       [
+        -122.33834391,
+        47.60910543
+       ],
+       [
+        -122.33846393,
+        47.60905372
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S251",
+    "name": "Second Avenue house",
+    "district": "Pike valley",
+    "stage": "control",
+    "control_ids": "C25KGIUNWZTK2",
+    "views": "Z",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S252",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33818859,
+        47.60868783
+       ],
+       [
+        -122.33813938,
+        47.6086356
+       ],
+       [
+        -122.33803528,
+        47.60868045
+       ],
+       [
+        -122.33808449,
+        47.60873269
+       ],
+       [
+        -122.33818859,
+        47.60868783
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S252",
+    "name": "1410 Second",
+    "district": "Pike valley",
+    "stage": "control",
+    "control_ids": "FOUB43WWLX44W",
+    "views": "Z",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S253",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3365928,
+        47.60869794
+       ],
+       [
+        -122.33654104,
+        47.60864299
+       ],
+       [
+        -122.33639511,
+        47.60870586
+       ],
+       [
+        -122.33644687,
+        47.60876081
+       ],
+       [
+        -122.3365928,
+        47.60869794
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33657721,
+        47.60861393
+       ],
+       [
+        -122.33653064,
+        47.60856449
+       ],
+       [
+        -122.33638659,
+        47.60862655
+       ],
+       [
+        -122.33643317,
+        47.60867599
+       ],
+       [
+        -122.33657721,
+        47.60861393
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33654061,
+        47.60864329
+       ],
+       [
+        -122.33653143,
+        47.60863354
+       ],
+       [
+        -122.33644557,
+        47.60867053
+       ],
+       [
+        -122.33645476,
+        47.60868028
+       ],
+       [
+        -122.33654061,
+        47.60864329
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S253",
+    "name": "Third Avenue house and ell",
+    "district": "Pike valley",
+    "stage": "control",
+    "control_ids": "4FVKDC5AWN7XE",
+    "views": "U V X Y",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S256",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3400994,
+        47.61091376
+       ],
+       [
+        -122.34005563,
+        47.6108673
+       ],
+       [
+        -122.33996006,
+        47.61090847
+       ],
+       [
+        -122.34000383,
+        47.61095494
+       ],
+       [
+        -122.3400994,
+        47.61091376
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33996277,
+        47.61093997
+       ],
+       [
+        -122.34000674,
+        47.61092102
+       ],
+       [
+        -122.33998375,
+        47.61089662
+       ],
+       [
+        -122.33993978,
+        47.61091556
+       ],
+       [
+        -122.33996277,
+        47.61093997
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S256",
+    "name": "Upper Denny Hill house",
+    "district": "Denny Hill",
+    "stage": "control",
+    "control_ids": "OJXHUDJI6L3RI",
+    "views": "G Z",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S258",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33922251,
+        47.61089289
+       ],
+       [
+        -122.33912422,
+        47.61093524
+       ],
+       [
+        -122.33919968,
+        47.61101535
+       ],
+       [
+        -122.33929797,
+        47.610973
+       ],
+       [
+        -122.33922251,
+        47.61089289
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S258",
+    "name": "Denny Hill · chimney house",
+    "district": "Denny Hill",
+    "stage": "control",
+    "control_ids": "EFDKELJZGXR6G",
+    "views": "G U AA AC",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S259",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33964246,
+        47.6092474
+       ],
+       [
+        -122.33971496,
+        47.60921617
+       ],
+       [
+        -122.3396395,
+        47.60913606
+       ],
+       [
+        -122.339567,
+        47.6091673
+       ],
+       [
+        -122.33964246,
+        47.6092474
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S259",
+    "name": "White house in the valley",
+    "district": "Denny Hill",
+    "stage": "control",
+    "control_ids": "BPVFRVA52IGAK",
+    "views": "W Z",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S260",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3387354,
+        47.60767244
+       ],
+       [
+        -122.33861512,
+        47.60760854
+       ],
+       [
+        -122.33852932,
+        47.60768242
+       ],
+       [
+        -122.33864959,
+        47.60774631
+       ],
+       [
+        -122.3387354,
+        47.60767244
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S260",
+    "name": "A. A. Denny · measured ridge",
+    "district": "Pike valley",
+    "stage": "control",
+    "control_ids": "XLDBSBDSR6FD4 LAVENWUTPS2VK",
+    "views": "G W Z AR",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S261",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33788932,
+        47.60789783
+       ],
+       [
+        -122.33798803,
+        47.60785531
+       ],
+       [
+        -122.33790656,
+        47.60776883
+       ],
+       [
+        -122.33780786,
+        47.60781136
+       ],
+       [
+        -122.33788932,
+        47.60789783
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S261",
+    "name": "Second Avenue barn",
+    "district": "Union & University",
+    "stage": "control",
+    "control_ids": "HYLO7LJRMOJFW",
+    "views": "W Z",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S262",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33687309,
+        47.6067932
+       ],
+       [
+        -122.33702788,
+        47.60672651
+       ],
+       [
+        -122.33690248,
+        47.60659338
+       ],
+       [
+        -122.33674769,
+        47.60666007
+       ],
+       [
+        -122.33687309,
+        47.6067932
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S262",
+    "name": "Yesler college",
+    "district": "First Hill",
+    "stage": "control",
+    "control_ids": "XB2GZKLH5MPDS",
+    "views": "Z AC",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S263",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33615314,
+        47.60831093
+       ],
+       [
+        -122.33623558,
+        47.60827541
+       ],
+       [
+        -122.33614697,
+        47.60818135
+       ],
+       [
+        -122.33606453,
+        47.60821687
+       ],
+       [
+        -122.33615314,
+        47.60831093
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S263",
+    "name": "1318 third · roof",
+    "district": "Campus",
+    "stage": "control",
+    "control_ids": "GRZGAL2TEZYHS",
+    "views": "U V Y",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S264",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3364895,
+        47.60818547
+       ],
+       [
+        -122.33656914,
+        47.60815116
+       ],
+       [
+        -122.33650268,
+        47.60808061
+       ],
+       [
+        -122.33642305,
+        47.60811492
+       ],
+       [
+        -122.3364895,
+        47.60818547
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S264",
+    "name": "Cottage below third",
+    "district": "Union & University",
+    "stage": "control",
+    "control_ids": "ZBKBKEF4XA2PM",
+    "views": "U V X",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S265",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3363136,
+        47.60776941
+       ],
+       [
+        -122.33622051,
+        47.60780952
+       ],
+       [
+        -122.33628203,
+        47.60787483
+       ],
+       [
+        -122.33637513,
+        47.60783472
+       ],
+       [
+        -122.3363136,
+        47.60776941
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S265",
+    "name": "Cabin north of university street",
+    "district": "Union & University",
+    "stage": "control",
+    "control_ids": "K3YNVTQPGWXUU",
+    "views": "X",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S266",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33706111,
+        47.60930705
+       ],
+       [
+        -122.33700037,
+        47.60924257
+       ],
+       [
+        -122.33688136,
+        47.60929385
+       ],
+       [
+        -122.3369421,
+        47.60935833
+       ],
+       [
+        -122.33706111,
+        47.60930705
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S266",
+    "name": "House below campus",
+    "district": "Pike valley",
+    "stage": "control",
+    "control_ids": "4EBPFSGJZY3NE",
+    "views": "U Y",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S267",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33712371,
+        47.60945045
+       ],
+       [
+        -122.33718484,
+        47.60942411
+       ],
+       [
+        -122.33712089,
+        47.60935622
+       ],
+       [
+        -122.33705976,
+        47.60938256
+       ],
+       [
+        -122.33712371,
+        47.60945045
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S267",
+    "name": "Pike · gable",
+    "district": "Pike valley",
+    "stage": "control",
+    "control_ids": "PYD22BQCEIDT4",
+    "views": "U Y",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S268",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33931522,
+        47.60953188
+       ],
+       [
+        -122.33937288,
+        47.6095931
+       ],
+       [
+        -122.33950636,
+        47.60953559
+       ],
+       [
+        -122.33944869,
+        47.60947438
+       ],
+       [
+        -122.33931522,
+        47.60953188
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S268",
+    "name": "Seventh house on the slope",
+    "district": "Denny Hill",
+    "stage": "control",
+    "control_ids": "RGFA26QSSG2XE T7COQUUUADEBE",
+    "views": "AA",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S269",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33917765,
+        47.60990128
+       ],
+       [
+        -122.33909555,
+        47.60993666
+       ],
+       [
+        -122.33917294,
+        47.61001881
+       ],
+       [
+        -122.33925504,
+        47.60998344
+       ],
+       [
+        -122.33917765,
+        47.60990128
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33927089,
+        47.60999552
+       ],
+       [
+        -122.33921659,
+        47.60993787
+       ],
+       [
+        -122.33910049,
+        47.60998789
+       ],
+       [
+        -122.3391548,
+        47.61004554
+       ],
+       [
+        -122.33927089,
+        47.60999552
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S269",
+    "name": "Twin gables on Denny Hill",
+    "district": "Denny Hill",
+    "stage": "control",
+    "control_ids": "CF7ERLDZOEF3C 3PYDMRX54ZLUE",
+    "views": "AA",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S271",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.34013869,
+        47.60987118
+       ],
+       [
+        -122.34002282,
+        47.6099211
+       ],
+       [
+        -122.34011636,
+        47.61002039
+       ],
+       [
+        -122.34023223,
+        47.60997047
+       ],
+       [
+        -122.34013869,
+        47.60987118
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S271",
+    "name": "G. moore home",
+    "district": "Denny Hill",
+    "stage": "control",
+    "control_ids": "BJ25A7OEB3S6S",
+    "views": "G Z AC",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S272",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33987478,
+        47.60978095
+       ],
+       [
+        -122.33989514,
+        47.60980257
+       ],
+       [
+        -122.33993283,
+        47.60978633
+       ],
+       [
+        -122.33991246,
+        47.60976471
+       ],
+       [
+        -122.33987478,
+        47.60978095
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S272",
+    "name": "Picture shed east",
+    "district": "Denny Hill",
+    "stage": "control",
+    "control_ids": "TSTIFHV7FHUG4",
+    "views": "G X Z",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S273",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.34135098,
+        47.61055986
+       ],
+       [
+        -122.34122491,
+        47.61061418
+       ],
+       [
+        -122.34132495,
+        47.61072038
+       ],
+       [
+        -122.34145102,
+        47.61066606
+       ],
+       [
+        -122.34135098,
+        47.61055986
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S273",
+    "name": "Double house south",
+    "district": "Denny Hill",
+    "stage": "control",
+    "control_ids": "FQRJFBWNL75LO",
+    "views": "G H AC",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S274",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.34080229,
+        47.61086464
+       ],
+       [
+        -122.3406945,
+        47.61091108
+       ],
+       [
+        -122.3407874,
+        47.6110097
+       ],
+       [
+        -122.34089519,
+        47.61096325
+       ],
+       [
+        -122.34080229,
+        47.61086464
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S274",
+    "name": "Denny hill fancy",
+    "district": "Denny Hill",
+    "stage": "control",
+    "control_ids": "2V4YOS4EMVROG",
+    "views": "G H AC",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S275",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.34015854,
+        47.61037009
+       ],
+       [
+        -122.34022429,
+        47.6104499
+       ],
+       [
+        -122.3403551,
+        47.61040062
+       ],
+       [
+        -122.34028935,
+        47.6103208
+       ],
+       [
+        -122.34015854,
+        47.61037009
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.34028593,
+        47.61050534
+       ],
+       [
+        -122.34038587,
+        47.61046228
+       ],
+       [
+        -122.34033249,
+        47.61040562
+       ],
+       [
+        -122.34023255,
+        47.61044868
+       ],
+       [
+        -122.34028593,
+        47.61050534
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S275",
+    "name": "Low hipped house",
+    "district": "Denny Hill",
+    "stage": "control",
+    "control_ids": "HTANBQ2DFDFPM EVV6IGIKJII2S FXN44NNRSP42S",
+    "views": "Z AA",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S277",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33987421,
+        47.61069924
+       ],
+       [
+        -122.3399882,
+        47.61066754
+       ],
+       [
+        -122.33994132,
+        47.61059045
+       ],
+       [
+        -122.33982733,
+        47.61062215
+       ],
+       [
+        -122.33987421,
+        47.61069924
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S277",
+    "name": "Upper hipped house",
+    "district": "Denny Hill",
+    "stage": "control",
+    "control_ids": "K4OS6Q3FNG7YG L32XPFIYDM5YC FSZAE4DCODD4Y",
+    "views": "Z AA AC",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S278",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33993578,
+        47.60909067
+       ],
+       [
+        -122.34002888,
+        47.60905056
+       ],
+       [
+        -122.33995027,
+        47.60896712
+       ],
+       [
+        -122.33985718,
+        47.60900723
+       ],
+       [
+        -122.33993578,
+        47.60909067
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S278",
+    "name": "Valley roof 1",
+    "district": "Denny Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V W X Y Z",
+    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S279",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33996096,
+        47.60920779
+       ],
+       [
+        -122.3400406,
+        47.60917348
+       ],
+       [
+        -122.33997629,
+        47.60910521
+       ],
+       [
+        -122.33989665,
+        47.60913952
+       ],
+       [
+        -122.33996096,
+        47.60920779
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S279",
+    "name": "Valley roof 2",
+    "district": "Denny Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V W X Y Z",
+    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S280",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33942231,
+        47.60875735
+       ],
+       [
+        -122.33952999,
+        47.60871095
+       ],
+       [
+        -122.33945138,
+        47.60862751
+       ],
+       [
+        -122.3393437,
+        47.6086739
+       ],
+       [
+        -122.33942231,
+        47.60875735
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S280",
+    "name": "Valley roof 3",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V W X Y Z",
+    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S281",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33887461,
+        47.60848143
+       ],
+       [
+        -122.33896546,
+        47.60844228
+       ],
+       [
+        -122.338894,
+        47.60836643
+       ],
+       [
+        -122.33880315,
+        47.60840557
+       ],
+       [
+        -122.33887461,
+        47.60848143
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S281",
+    "name": "Valley roof 4",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V W X Y Z",
+    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S282",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3386565,
+        47.60871777
+       ],
+       [
+        -122.33870866,
+        47.60877314
+       ],
+       [
+        -122.33882083,
+        47.60872482
+       ],
+       [
+        -122.33876866,
+        47.60866944
+       ],
+       [
+        -122.3386565,
+        47.60871777
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S282",
+    "name": "Valley roof 5",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V W X Y Z",
+    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S283",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33830813,
+        47.608281
+       ],
+       [
+        -122.33836072,
+        47.60833683
+       ],
+       [
+        -122.33849532,
+        47.60827884
+       ],
+       [
+        -122.33844273,
+        47.60822301
+       ],
+       [
+        -122.33830813,
+        47.608281
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S283",
+    "name": "Valley roof 6",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V W X Y Z",
+    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S284",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33725068,
+        47.60895713
+       ],
+       [
+        -122.33734826,
+        47.60891509
+       ],
+       [
+        -122.33726966,
+        47.60883165
+       ],
+       [
+        -122.33717207,
+        47.60887369
+       ],
+       [
+        -122.33725068,
+        47.60895713
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S284",
+    "name": "Valley roof 7",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V W X Y Z",
+    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S285",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33743783,
+        47.60892982
+       ],
+       [
+        -122.33752644,
+        47.60889164
+       ],
+       [
+        -122.33745498,
+        47.60881579
+       ],
+       [
+        -122.33736637,
+        47.60885397
+       ],
+       [
+        -122.33743783,
+        47.60892982
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S285",
+    "name": "Valley roof 8",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V W X Y Z",
+    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S286",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33757207,
+        47.60904262
+       ],
+       [
+        -122.33766573,
+        47.60900226
+       ],
+       [
+        -122.33759427,
+        47.60892641
+       ],
+       [
+        -122.33750061,
+        47.60896676
+       ],
+       [
+        -122.33757207,
+        47.60904262
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S286",
+    "name": "Valley roof 9",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V W X Y Z",
+    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S287",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33695837,
+        47.60907454
+       ],
+       [
+        -122.33689835,
+        47.60901082
+       ],
+       [
+        -122.33678618,
+        47.60905915
+       ],
+       [
+        -122.33684621,
+        47.60912287
+       ],
+       [
+        -122.33695837,
+        47.60907454
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S287",
+    "name": "Valley roof 10",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V W X Y Z",
+    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S288",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33643663,
+        47.60961713
+       ],
+       [
+        -122.33651514,
+        47.6095833
+       ],
+       [
+        -122.33644369,
+        47.60950744
+       ],
+       [
+        -122.33636517,
+        47.60954127
+       ],
+       [
+        -122.33643663,
+        47.60961713
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S288",
+    "name": "Valley roof 11",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V W X Y Z",
+    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S289",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33671437,
+        47.60983873
+       ],
+       [
+        -122.3368069,
+        47.60979886
+       ],
+       [
+        -122.3367283,
+        47.60971542
+       ],
+       [
+        -122.33663576,
+        47.60975529
+       ],
+       [
+        -122.33671437,
+        47.60983873
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S289",
+    "name": "Valley roof 12",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V W X Y Z",
+    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S290",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33696783,
+        47.60966554
+       ],
+       [
+        -122.33705095,
+        47.60962973
+       ],
+       [
+        -122.3369652,
+        47.6095387
+       ],
+       [
+        -122.33688209,
+        47.60957451
+       ],
+       [
+        -122.33696783,
+        47.60966554
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S290",
+    "name": "Valley roof 13",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V W X Y Z",
+    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S291",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3371045,
+        47.60988393
+       ],
+       [
+        -122.3371737,
+        47.60985411
+       ],
+       [
+        -122.33710225,
+        47.60977826
+       ],
+       [
+        -122.33703304,
+        47.60980807
+       ],
+       [
+        -122.3371045,
+        47.60988393
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S291",
+    "name": "Valley roof 14",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V W X Y Z",
+    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S292",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33745422,
+        47.60975458
+       ],
+       [
+        -122.33752556,
+        47.60972385
+       ],
+       [
+        -122.33744696,
+        47.6096404
+       ],
+       [
+        -122.33737562,
+        47.60967114
+       ],
+       [
+        -122.33745422,
+        47.60975458
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S292",
+    "name": "Valley roof 15",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V W X Y Z",
+    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S293",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33776926,
+        47.61005252
+       ],
+       [
+        -122.33771688,
+        47.60999692
+       ],
+       [
+        -122.33759125,
+        47.61005104
+       ],
+       [
+        -122.33764363,
+        47.61010664
+       ],
+       [
+        -122.33776926,
+        47.61005252
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S293",
+    "name": "Valley roof 16",
+    "district": "Denny Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V W X Y Z",
+    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S294",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.34072339,
+        47.6104683
+       ],
+       [
+        -122.34064488,
+        47.61050213
+       ],
+       [
+        -122.34073063,
+        47.61059316
+       ],
+       [
+        -122.34080914,
+        47.61055933
+       ],
+       [
+        -122.34072339,
+        47.6104683
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S294",
+    "name": "Valley roof 17",
+    "district": "Denny Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V W X Y Z",
+    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S317",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33959481,
+        47.60963216
+       ],
+       [
+        -122.33963385,
+        47.60961534
+       ],
+       [
+        -122.33959869,
+        47.60957802
+       ],
+       [
+        -122.33955965,
+        47.60959483
+       ],
+       [
+        -122.33959481,
+        47.60963216
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S317",
+    "name": "Barn by the boardwalk",
+    "district": "Denny Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "Peak at (520, 344) in V. Assumed local y of 375 m.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S318",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33787217,
+        47.61010987
+       ],
+       [
+        -122.33783501,
+        47.61007042
+       ],
+       [
+        -122.33772755,
+        47.61011672
+       ],
+       [
+        -122.33776471,
+        47.61015616
+       ],
+       [
+        -122.33787217,
+        47.61010987
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S318",
+    "name": "Board cabin at Third",
+    "district": "Denny Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "Y",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S319",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33637764,
+        47.60919466
+       ],
+       [
+        -122.33643931,
+        47.60916809
+       ],
+       [
+        -122.33638456,
+        47.60910996
+       ],
+       [
+        -122.33632288,
+        47.60913654
+       ],
+       [
+        -122.33637764,
+        47.60919466
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S319",
+    "name": "West cottage on Union",
+    "district": "Pike valley",
+    "stage": "control",
+    "control_ids": "OBCWOPQPJVGLY",
+    "views": "U X Y",
+    "notes": "Gable constrained in X, Y and later U. Wall width and roof pitch fitted in fit_union.py.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S320",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33626764,
+        47.60925949
+       ],
+       [
+        -122.33633351,
+        47.6092311
+       ],
+       [
+        -122.33627461,
+        47.60916857
+       ],
+       [
+        -122.33620873,
+        47.60919695
+       ],
+       [
+        -122.33626764,
+        47.60925949
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S320",
+    "name": "East cottage on Union",
+    "district": "Pike valley",
+    "stage": "control",
+    "control_ids": "2BCJJPSDS6VNA",
+    "views": "U X Y",
+    "notes": "Gable constrained in X, Y and later U. Wall width and roof pitch fitted in fit_union.py.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S321",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33683385,
+        47.60897089
+       ],
+       [
+        -122.33689924,
+        47.60894272
+       ],
+       [
+        -122.33686001,
+        47.60890107
+       ],
+       [
+        -122.33679462,
+        47.60892924
+       ],
+       [
+        -122.33683385,
+        47.60897089
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S321",
+    "name": "Third Avenue · paired vents",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "X",
+    "notes": "The north gable with two circular vents is read from X at about (673, 440). Depth needs a second observation.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S322",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33667415,
+        47.60920553
+       ],
+       [
+        -122.33672361,
+        47.60918422
+       ],
+       [
+        -122.33667666,
+        47.60913438
+       ],
+       [
+        -122.3366272,
+        47.60915569
+       ],
+       [
+        -122.33667415,
+        47.60920553
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S322",
+    "name": "Board barn by the fence",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "Y",
+    "notes": "Roof at (635, 523) in Y. Assumed local y of 217 m. Seek a second observation.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S323",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33654304,
+        47.60933496
+       ],
+       [
+        -122.33657391,
+        47.60936773
+       ],
+       [
+        -122.33663504,
+        47.60934139
+       ],
+       [
+        -122.33660417,
+        47.60930862
+       ],
+       [
+        -122.33654304,
+        47.60933496
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S323",
+    "name": "Middle shed",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "Y",
+    "notes": "Roof at (225, 592) in Y. Assumed local y of 234.35 m. Seek a second observation.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S324",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33664073,
+        47.609295
+       ],
+       [
+        -122.33666875,
+        47.60932474
+       ],
+       [
+        -122.33672685,
+        47.6092997
+       ],
+       [
+        -122.33669884,
+        47.60926997
+       ],
+       [
+        -122.33664073,
+        47.609295
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S324",
+    "name": "West shed",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "Y",
+    "notes": "Roof at (287, 574) in Y. Assumed local y of 226 m. Seek a second observation.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S325",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33657512,
+        47.60943322
+       ],
+       [
+        -122.33662706,
+        47.60941084
+       ],
+       [
+        -122.33659104,
+        47.60937261
+       ],
+       [
+        -122.33653911,
+        47.60939499
+       ],
+       [
+        -122.33657512,
+        47.60943322
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S325",
+    "name": "East shed",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "Y",
+    "notes": "Roof at (438, 586) in Y. Assumed local y of 226 m. Seek a second observation.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S326",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33605624,
+        47.60643297
+       ],
+       [
+        -122.33600765,
+        47.60638139
+       ],
+       [
+        -122.33589099,
+        47.60643165
+       ],
+       [
+        -122.33593959,
+        47.60648323
+       ],
+       [
+        -122.33605624,
+        47.60643297
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S326",
+    "name": "Second avenue cottage",
+    "district": "First Hill",
+    "stage": "control",
+    "control_ids": "A5PL2UZNG5MC4",
+    "views": "AC",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S327",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3333821,
+        47.60618723
+       ],
+       [
+        -122.33347901,
+        47.60614548
+       ],
+       [
+        -122.33339612,
+        47.60605749
+       ],
+       [
+        -122.33329921,
+        47.60609924
+       ],
+       [
+        -122.3333821,
+        47.60618723
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S327",
+    "name": "House 2",
+    "district": "First Hill",
+    "stage": "control",
+    "control_ids": "I2HVLPE2LGP7Q",
+    "views": "P U V X Y AD AH",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S328",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33685073,
+        47.60808434
+       ],
+       [
+        -122.33693149,
+        47.60804954
+       ],
+       [
+        -122.33686318,
+        47.60797702
+       ],
+       [
+        -122.33678242,
+        47.60801182
+       ],
+       [
+        -122.33685073,
+        47.60808434
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S328",
+    "name": "Slope study · valley",
+    "district": "Union & University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "Roof at (1485, 476) in V. Depth assumes local y of 119 m. Seek a second observation.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S329",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33737257,
+        47.60782128
+       ],
+       [
+        -122.33730947,
+        47.60775429
+       ],
+       [
+        -122.3371715,
+        47.60781374
+       ],
+       [
+        -122.3372346,
+        47.60788072
+       ],
+       [
+        -122.33737257,
+        47.60782128
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S329",
+    "name": "Slope study · second",
+    "district": "Union & University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "Roof at (2150, 497) in V. Depth assumes local y of 111 m. Seek a second observation.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S330",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33706764,
+        47.60750629
+       ],
+       [
+        -122.33701676,
+        47.60745228
+       ],
+       [
+        -122.33689786,
+        47.60750351
+       ],
+       [
+        -122.33694874,
+        47.60755752
+       ],
+       [
+        -122.33706764,
+        47.60750629
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S330",
+    "name": "Slope study · cottage",
+    "district": "Union & University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "Roof at (2225, 533) in V. Depth assumes local y of 70 m. Seek a second observation.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S331",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3352894,
+        47.60635754
+       ],
+       [
+        -122.33538586,
+        47.60631598
+       ],
+       [
+        -122.33531226,
+        47.60623784
+       ],
+       [
+        -122.33521579,
+        47.6062794
+       ],
+       [
+        -122.3352894,
+        47.60635754
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S331",
+    "name": "Slope study · spring",
+    "district": "First Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "Roof at (2093, 408) in V. Depth assumes local y of -106 m. Seek a second observation.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S332",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33756785,
+        47.60751942
+       ],
+       [
+        -122.33766544,
+        47.60747738
+       ],
+       [
+        -122.33759041,
+        47.60739773
+       ],
+       [
+        -122.33749282,
+        47.60743977
+       ],
+       [
+        -122.33756785,
+        47.60751942
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S332",
+    "name": "Slope study · west",
+    "district": "Union & University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "Roof at (100, 543) in W. Depth assumes local y of 95 m. Seek a second observation.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S333",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33729455,
+        47.60690133
+       ],
+       [
+        -122.33739349,
+        47.60685871
+       ],
+       [
+        -122.33730509,
+        47.60676487
+       ],
+       [
+        -122.33720616,
+        47.60680749
+       ],
+       [
+        -122.33729455,
+        47.60690133
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S333",
+    "name": "Slope study · white",
+    "district": "Union & University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "Roof at (365, 529) in W. Depth assumes local y of 26 m. Seek a second observation.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S334",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33772599,
+        47.60729133
+       ],
+       [
+        -122.33782111,
+        47.60725035
+       ],
+       [
+        -122.33773922,
+        47.60716341
+       ],
+       [
+        -122.3376441,
+        47.60720439
+       ],
+       [
+        -122.33772599,
+        47.60729133
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S334",
+    "name": "Slope study · twin",
+    "district": "Union & University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "Roof at (432, 528) in W. Depth assumes local y of 80 m. Seek a second observation.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S335",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33872738,
+        47.60821426
+       ],
+       [
+        -122.33878212,
+        47.60819068
+       ],
+       [
+        -122.33872531,
+        47.60813037
+       ],
+       [
+        -122.33867057,
+        47.60815396
+       ],
+       [
+        -122.33872738,
+        47.60821426
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S335",
+    "name": "Slope study · small",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "Roof at (669, 661) in W. Depth assumes local y of 207 m. Seek a second observation.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S370",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33430138,
+        47.60778567
+       ],
+       [
+        -122.33413313,
+        47.60785816
+       ],
+       [
+        -122.33430463,
+        47.60804022
+       ],
+       [
+        -122.33447288,
+        47.60796773
+       ],
+       [
+        -122.33430138,
+        47.60778567
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S370",
+    "name": "Territorial University",
+    "district": "Campus",
+    "stage": "control",
+    "control_ids": "NSDH6QBXL33S2 JU53PAB6RJ7GS",
+    "views": "F M N O P U V X Y AD AH AI AJ AL AM AV",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S371",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33522002,
+        47.60724591
+       ],
+       [
+        -122.33497325,
+        47.60735223
+       ],
+       [
+        -122.33506615,
+        47.60745084
+       ],
+       [
+        -122.33531291,
+        47.60734453
+       ],
+       [
+        -122.33522002,
+        47.60724591
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S371",
+    "name": "Dexter Horton home",
+    "district": "Campus",
+    "stage": "control",
+    "control_ids": "5FUGEKJWXOCEU 6E7VUAPITWI54",
+    "views": "U V Y",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S372",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33409849,
+        47.60846043
+       ],
+       [
+        -122.33400595,
+        47.6085003
+       ],
+       [
+        -122.33410492,
+        47.60860536
+       ],
+       [
+        -122.33419746,
+        47.60856549
+       ],
+       [
+        -122.33409849,
+        47.60846043
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S372",
+    "name": "Northeast building",
+    "district": "Campus",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AB",
+    "notes": "Campus silhouette only. Identity and roof form need review.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S373",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33351229,
+        47.60792728
+       ],
+       [
+        -122.33342256,
+        47.60796595
+       ],
+       [
+        -122.33353689,
+        47.60808732
+       ],
+       [
+        -122.33362663,
+        47.60804866
+       ],
+       [
+        -122.33351229,
+        47.60792728
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S373",
+    "name": "University stables",
+    "district": "Campus",
+    "stage": "control",
+    "control_ids": "DKGETP3COO3RC",
+    "views": "U V X",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S374",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33550525,
+        47.60825955
+       ],
+       [
+        -122.33540071,
+        47.60830459
+       ],
+       [
+        -122.33548646,
+        47.60839562
+       ],
+       [
+        -122.335591,
+        47.60835058
+       ],
+       [
+        -122.33550525,
+        47.60825955
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S374",
+    "name": "University Inn",
+    "district": "Campus",
+    "stage": "control",
+    "control_ids": "STEHZGTNBXUVU",
+    "views": "U",
+    "notes": "Simple campus mass tied to a later roof observation. Verify the opening date.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S375",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33376494,
+        47.6072529
+       ],
+       [
+        -122.3336788,
+        47.60729001
+       ],
+       [
+        -122.33374776,
+        47.60736321
+       ],
+       [
+        -122.3338339,
+        47.6073261
+       ],
+       [
+        -122.33376494,
+        47.6072529
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S375",
+    "name": "Professor’s Row",
+    "district": "Campus",
+    "stage": "control",
+    "control_ids": "YVRQ5PFB7M3JC",
+    "views": "X Y AD",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S376",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33357433,
+        47.60714689
+       ],
+       [
+        -122.33347495,
+        47.60718971
+       ],
+       [
+        -122.33353955,
+        47.60725829
+       ],
+       [
+        -122.33363893,
+        47.60721547
+       ],
+       [
+        -122.33357433,
+        47.60714689
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S376",
+    "name": "Professor’s Row 2",
+    "district": "Campus",
+    "stage": "control",
+    "control_ids": "CBVZM7DFAPX4O",
+    "views": "F U AD",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S377",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3341978,
+        47.60722746
+       ],
+       [
+        -122.33411177,
+        47.60726452
+       ],
+       [
+        -122.33418487,
+        47.60734212
+       ],
+       [
+        -122.3342709,
+        47.60730506
+       ],
+       [
+        -122.3341978,
+        47.60722746
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S377",
+    "name": "H1 cottage",
+    "district": "Campus",
+    "stage": "control",
+    "control_ids": "U2X3HK2ISYIZE",
+    "views": "V X Y AB",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S378",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33456163,
+        47.60711188
+       ],
+       [
+        -122.33448468,
+        47.60714503
+       ],
+       [
+        -122.33453541,
+        47.60719889
+       ],
+       [
+        -122.33461236,
+        47.60716573
+       ],
+       [
+        -122.33456163,
+        47.60711188
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S378",
+    "name": "Roadend cottage",
+    "district": "Campus",
+    "stage": "control",
+    "control_ids": "H2CN3N7ZSVLI2",
+    "views": "U V X Y AB",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S379",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33811702,
+        47.60523747
+       ],
+       [
+        -122.33800485,
+        47.6052858
+       ],
+       [
+        -122.33809774,
+        47.60538441
+       ],
+       [
+        -122.33820991,
+        47.60533609
+       ],
+       [
+        -122.33811702,
+        47.60523747
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S379",
+    "name": "North wharf building",
+    "district": "Waterfront",
+    "stage": "control",
+    "control_ids": "4SMJR34FTXY6Y",
+    "views": "B W AC",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S380",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33848519,
+        47.6059472
+       ],
+       [
+        -122.33833937,
+        47.60601002
+       ],
+       [
+        -122.33843227,
+        47.60610863
+       ],
+       [
+        -122.33857809,
+        47.60604581
+       ],
+       [
+        -122.33848519,
+        47.6059472
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S380",
+    "name": "Tiered dock house",
+    "district": "Waterfront",
+    "stage": "control",
+    "control_ids": "6MRMTPHRS4NOC",
+    "views": "B AC",
+    "notes": "",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S381",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33381133,
+        47.6074356
+       ],
+       [
+        -122.33387471,
+        47.60740829
+       ],
+       [
+        -122.33381683,
+        47.60734685
+       ],
+       [
+        -122.33375345,
+        47.60737415
+       ],
+       [
+        -122.33381133,
+        47.6074356
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S381",
+    "name": "Professor’s Row 0",
+    "district": "Campus",
+    "stage": "control",
+    "control_ids": "G6WNLVVW76KJK",
+    "views": "F N P U V Y AI AL",
+    "notes": "North peak fixed. Width and depth follow the campus study. The west and east walls are inferred.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S382",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33363271,
+        47.60201892
+       ],
+       [
+        -122.3335737,
+        47.60196375
+       ],
+       [
+        -122.33345948,
+        47.60201964
+       ],
+       [
+        -122.33351849,
+        47.6020748
+       ],
+       [
+        -122.33363271,
+        47.60201892
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S382",
+    "name": "First Yesler home",
+    "district": "Front Street",
+    "stage": "control",
+    "control_ids": "Z6QVLEEG67ZEO NYLMMRJ45U7R4",
+    "views": "AE AF AG AV",
+    "notes": "Two parapet corners fix the bearing and 7.57 m width. Sash and gallery taken from AE. Check what survived from 1859 to 1878.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S383",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33223108,
+        47.60266185
+       ],
+       [
+        -122.33216475,
+        47.60258404
+       ],
+       [
+        -122.33208007,
+        47.60261706
+       ],
+       [
+        -122.3321464,
+        47.60269487
+       ],
+       [
+        -122.33223108,
+        47.60266185
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S383",
+    "name": "Pioneer house",
+    "district": "Cherry & James",
+    "stage": "control",
+    "control_ids": "MYJOIE5FEZBYS ALD6OPOBQAQ74",
+    "views": "AE AF AG AV",
+    "notes": "Two outside posts fix a 7.01 m span. Four posts visible in AF and AG. Wall setback and roof estimated.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S384",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33431146,
+        47.59978777
+       ],
+       [
+        -122.33431146,
+        47.59988761
+       ],
+       [
+        -122.33452692,
+        47.59988761
+       ],
+       [
+        -122.33452692,
+        47.59978777
+       ],
+       [
+        -122.33431146,
+        47.59978777
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S384",
+    "name": "San Francisco Hotel",
+    "district": "Mill & Commercial",
+    "stage": "control",
+    "control_ids": "M6VJERJJKECRS",
+    "views": "AB AH AL",
+    "notes": "AH shows a two-storey hotel with a raised gallery. The chimney and gallery could move with the building. The high shoulder is a separate estimate.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S385",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33463564,
+        47.60313444
+       ],
+       [
+        -122.33456132,
+        47.60305555
+       ],
+       [
+        -122.33441887,
+        47.60311693
+       ],
+       [
+        -122.33449319,
+        47.60319582
+       ],
+       [
+        -122.33463564,
+        47.60313444
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S385",
+    "name": "Clock shop on Front",
+    "district": "Front Street",
+    "stage": "control",
+    "control_ids": "VZASFTWIWLKPC",
+    "views": "C G H S",
+    "notes": "The hanging clock is solved. Shop width, windows and cornice are inferred from C, G, H and S. Occupancy in 1878 uncertain.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "R323",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.33530791,
+     47.60298971
+    ]
+   },
+   "properties": {
+    "id": "R323",
+    "name": "Shake shed · second roof?",
+    "district": "Waterfront",
+    "stage": "review",
+    "control_ids": "XR2XQ7SULI3J6",
+    "views": "A S AB",
+    "notes": "Compare the small end gable in A and S to the long shed in B. Determine whether it is a separate structure.",
+    "source": "https://viewfinder.bmander.com/world?sta=2QNA3C2JHUCFM&focus=OZSCKINPTCMKM"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "R078",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.33531445,
+     47.60764863
+    ]
+   },
+   "properties": {
+    "id": "R078",
+    "name": "House north of Horton",
+    "district": "Campus",
+    "stage": "review",
+    "control_ids": "MGDE4C2DUAKEQ",
+    "views": "",
+    "notes": "Check continuity between early and late observations and find the ridge in 1878.",
+    "source": "https://viewfinder.bmander.com/world?sta=NZ74MNEBL6ZRE&focus=V2CR5XJUZXHUO"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "R058",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.34236866,
+     47.61067663
+    ]
+   },
+   "properties": {
+    "id": "R058",
+    "name": "Belltown roof",
+    "district": "Denny Hill",
+    "stage": "review",
+    "control_ids": "ORZSY74M42VCM",
+    "views": "",
+    "notes": "Confirm the date and extend the bluff terrain before fitting the roof.",
+    "source": "https://viewfinder.bmander.com/world?sta=IC3DTX24ASRCY&focus=4FO7LZHKQVYCG"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "R239",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.33893718,
+     47.60970709
+    ]
+   },
+   "properties": {
+    "id": "R239",
+    "name": "Blacksmith shop",
+    "district": "Denny Hill",
+    "stage": "review",
+    "control_ids": "X5RZFMQQ6UUAY 6MDTNF6W3ABJI",
+    "views": "",
+    "notes": "Two roof ends are available. Establish whether the shop stood in 1878.",
+    "source": "https://viewfinder.bmander.com/world?sta=WMD3NNRYLZK46&focus=Z6ZNVPAGBGMZE"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "R230",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.33901809,
+     47.60957933
+    ]
+   },
+   "properties": {
+    "id": "R230",
+    "name": "Stable at the foot of Denny Hill",
+    "district": "Denny Hill",
+    "stage": "review",
+    "control_ids": "SM5E6YQMPE5CW TL7GDEQ2KLFTW MEH45RKNYVYF4 FU2J5K5FTN6DM G3KSN3HCZW3XU",
+    "views": "",
+    "notes": "Later phase. The south end is dated to 1884. Do not backdate without new evidence.",
+    "source": "https://viewfinder.bmander.com/world?sta=WMD3NNRYLZK46&focus=Z6ZNVPAGBGMZE"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "R228",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.33843386,
+     47.60999492
+    ]
+   },
+   "properties": {
+    "id": "R228",
+    "name": "Horse stable · east",
+    "district": "Denny Hill",
+    "stage": "review",
+    "control_ids": "PJXRJHE4QYI74",
+    "views": "U",
+    "notes": "Check whether the stable belongs to the later transport corridor.",
+    "source": "https://viewfinder.bmander.com/world?sta=WMD3NNRYLZK46&focus=LSRBBWP743OZQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "R229",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.33843654,
+     47.60972729
+    ]
+   },
+   "properties": {
+    "id": "R229",
+    "name": "Lower Denny Hill gable",
+    "district": "Denny Hill",
+    "stage": "review",
+    "control_ids": "DE5SBJPYYUM4E",
+    "views": "U",
+    "notes": "Test against the earlier panorama before assigning a year.",
+    "source": "https://viewfinder.bmander.com/world?sta=WMD3NNRYLZK46&focus=LSRBBWP743OZQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "R155",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.33795643,
+     47.61013958
+    ]
+   },
+   "properties": {
+    "id": "R155",
+    "name": "Swedish church tower",
+    "district": "Denny Hill",
+    "stage": "review",
+    "control_ids": "7FQZHZUH3IIWE",
+    "views": "U",
+    "notes": "Check identity and construction date. The later panorama alone cannot establish an 1878 building.",
+    "source": "https://viewfinder.bmander.com/world?sta=WMD3NNRYLZK46&focus=LSRBBWP743OZQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "R130",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.33625599,
+     47.61230908
+    ]
+   },
+   "properties": {
+    "id": "R130",
+    "name": "Small barn in the valley",
+    "district": "Denny Hill",
+    "stage": "review",
+    "control_ids": "AWKKX45AR6VQ4",
+    "views": "",
+    "notes": "Verify the date of the first visible roof and terrain elevation.",
+    "source": "https://viewfinder.bmander.com/world?sta=DESLAFCHFSGPS&focus=5GDXB3JZ3FDOU"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "R176",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.33594426,
+     47.6045012
+    ]
+   },
+   "properties": {
+    "id": "R176",
+    "name": "John Denny home",
+    "district": "Front Street",
+    "stage": "review",
+    "control_ids": "7YWYY4A3QDORA",
+    "views": "AV",
+    "notes": "Last clear early evidence in 1871. Check the 1878 frontage.",
+    "source": "https://viewfinder.bmander.com/world?sta=KVYDAA6SNN3TQ&focus=FFP6G274WRNXG"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "R267",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33404309,
+        47.59995079
+       ],
+       [
+        -122.33404309,
+        47.59978597
+       ],
+       [
+        -122.33363746,
+        47.59978597
+       ],
+       [
+        -122.33363746,
+        47.59995079
+       ],
+       [
+        -122.33404309,
+        47.59995079
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "R267",
+    "name": "Arlington House",
+    "district": "Commercial Street",
+    "stage": "control",
+    "control_ids": "2VEQLSCJXKVGM",
+    "views": "W AL",
+    "notes": "Corner fixed by 267. AL looks north at the long south wall. Projected cornice ends give about 18.3 m on Commercial and 30.5 m in depth. W and AL support the building by 1881. Its presence in 1878 remains uncertain.",
+    "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "R222",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.33287944,
+     47.6023141
+    ]
+   },
+   "properties": {
+    "id": "R222",
+    "name": "Hillory Butler home",
+    "district": "Cherry & James",
+    "stage": "review",
+    "control_ids": "OV6KKLJ4MH6XW",
+    "views": "AE AF AV",
+    "notes": "Identify the house in AF and AE and check survival into 1878.",
+    "source": "https://viewfinder.bmander.com/world?sta=JBMLNIQFMHCZW&focus=Q4TPL4XNVZGHI"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "R251",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.33556685,
+     47.60519984
+    ]
+   },
+   "properties": {
+    "id": "R251",
+    "name": "Brown church",
+    "district": "First Hill",
+    "stage": "review",
+    "control_ids": "NXYHEFDXIQ5J4",
+    "views": "AV",
+    "notes": "Compare roof line and site with the two later spires.",
+    "source": "https://viewfinder.bmander.com/world?sta=KVYDAA6SNN3TQ&focus=FFP6G274WRNXG"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "R049",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.33102698,
+     47.60213314
+    ]
+   },
+   "properties": {
+    "id": "R049",
+    "name": "Episcopal spire",
+    "district": "Mill & Commercial",
+    "stage": "review",
+    "control_ids": "U3T2GOIIA5CWI",
+    "views": "T AU",
+    "notes": "Confirm building phase and match a street facade.",
+    "source": "https://viewfinder.bmander.com/world?sta=QF7PWVE3VL6M2&focus=T4ZHWOWX5WCMA"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "R306",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.33003318,
+     47.60116075
+    ]
+   },
+   "properties": {
+    "id": "R306",
+    "name": "Catholic spire",
+    "district": "Mill & Commercial",
+    "stage": "review",
+    "control_ids": "5QT7AXV2GHO56",
+    "views": "U V AU",
+    "notes": "Determine date and trace the footprint beneath the spire.",
+    "source": "https://viewfinder.bmander.com/world?sta=BJFL3VFU3HCQE&focus=U47TZBMJBAT6Y"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "R302",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.3365134,
+     47.6053384
+    ]
+   },
+   "properties": {
+    "id": "R302",
+    "name": "Foundry cupola",
+    "district": "Front Street",
+    "stage": "review",
+    "control_ids": "WAYMQT2ADXUSY",
+    "views": "",
+    "notes": "Verify the industrial parcel and date against the waterfront views.",
+    "source": "https://viewfinder.bmander.com/world?sta=E2H53KJRYPU7Q&focus=XO4XFU6MQKDD6"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "R188",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.33362376,
+     47.60232217
+    ]
+   },
+   "properties": {
+    "id": "R188",
+    "name": "Settler building",
+    "district": "Front Street",
+    "stage": "review",
+    "control_ids": "BOB2NWLZLQZNC",
+    "views": "AE AK AM AV",
+    "notes": "Use the southeast corner in AE to search later views for a surviving facade.",
+    "source": "https://viewfinder.bmander.com/world?sta=XBJQNM7K52GFK&focus=MQ26V5UFOKH4W"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "R290",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.33019946,
+     47.60201774
+    ]
+   },
+   "properties": {
+    "id": "R290",
+    "name": "County courthouse",
+    "district": "Mill & Commercial",
+    "stage": "review",
+    "control_ids": "XLV2NDMIOWUEC",
+    "views": "AU",
+    "notes": "Verify building phase against maps and contemporary photographs.",
+    "source": "https://viewfinder.bmander.com/world?sta=QF7PWVE3VL6M2&focus=T4ZHWOWX5WCMA"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S386",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33639403,
+        47.60879043
+       ],
+       [
+        -122.33643511,
+        47.60877273
+       ],
+       [
+        -122.33639998,
+        47.60873544
+       ],
+       [
+        -122.3363589,
+        47.60875314
+       ],
+       [
+        -122.33639403,
+        47.60879043
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S386",
+    "name": "Low board shed in X",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "X",
+    "notes": "Four roof picks in X at an assumed local y of 167 m. Check the depth with another station. The opening on the gable is interpreted.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S387",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33324279,
+        47.60161882
+       ],
+       [
+        -122.33332246,
+        47.60161882
+       ],
+       [
+        -122.33332246,
+        47.60152348
+       ],
+       [
+        -122.33324279,
+        47.60152348
+       ],
+       [
+        -122.33324279,
+        47.60161882
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S387",
+    "name": "Two-window shop by Occidental Grocery",
+    "district": "Mill & Commercial",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "I K",
+    "notes": "The taller false front immediately east of the grocery in I. Two upper windows are visible. K shows the row at an oblique angle. The assumed wall line sets the scale. Depth and survival to 1878 are uncertain.",
+    "source": "https://viewfinder.bmander.com/world?sta=4YFERV3576Q52&focus=EC4PHACMIYORQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S388",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33315671,
+        47.60161882
+       ],
+       [
+        -122.3332386,
+        47.60161882
+       ],
+       [
+        -122.3332386,
+        47.60154327
+       ],
+       [
+        -122.33315671,
+        47.60154327
+       ],
+       [
+        -122.33315671,
+        47.60161882
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S388",
+    "name": "Real estate office on Mill",
+    "district": "Mill & Commercial",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "I K",
+    "notes": "The shorter false front in I has a real-estate sign, an off-centre entrance and a divided display window. K shows the row obliquely. The proprietor, rear wall and dates of occupancy remain open.",
+    "source": "https://viewfinder.bmander.com/world?sta=4YFERV3576Q52&focus=EC4PHACMIYORQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S389",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33353703,
+        47.60161822
+       ],
+       [
+        -122.3336185,
+        47.60161822
+       ],
+       [
+        -122.3336185,
+        47.60150849
+       ],
+       [
+        -122.33353703,
+        47.60150849
+       ],
+       [
+        -122.33353703,
+        47.60161822
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S389",
+    "name": "Low gabled shop west of the grocery",
+    "district": "Mill & Commercial",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "E K",
+    "notes": "The front roof triangle is fitted in the January 1878 view E and eastward view K. The painted wording is unclear. I shows a different, taller front near the alley. The roof depth, openings and exact date of the change remain open.",
+    "source": "https://viewfinder.bmander.com/world?sta=BWGZBZKV4HBZS&focus=2IS7N5VOX7ICO"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S390",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33363523,
+        47.60161595
+       ],
+       [
+        -122.33370175,
+        47.60161595
+       ],
+       [
+        -122.33370175,
+        47.60153787
+       ],
+       [
+        -122.33363523,
+        47.60153787
+       ],
+       [
+        -122.33363523,
+        47.60161595
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33370838,
+        47.60161595
+       ],
+       [
+        -122.33379084,
+        47.60161595
+       ],
+       [
+        -122.33379084,
+        47.60153967
+       ],
+       [
+        -122.33370838,
+        47.60153967
+       ],
+       [
+        -122.33370838,
+        47.60161595
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S390",
+    "name": "Paired shopfronts east of Commercial",
+    "district": "Mill & Commercial",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "E K",
+    "notes": "E shows a second low gable in January 1878. K shows two groups of glazed bays and paneled bases under the awning. One site covers both fronts. The division, back walls and roof beside the corner are inferred. Occupants and the date of K are uncertain.",
+    "source": "https://viewfinder.bmander.com/world?sta=DXZZXEAQ3G4JQ&focus=JLHOM6JQDXII2"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S391",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33431843,
+        47.60131257
+       ],
+       [
+        -122.33431843,
+        47.60141222
+       ],
+       [
+        -122.33453122,
+        47.60141223
+       ],
+       [
+        -122.33453122,
+        47.60131257
+       ],
+       [
+        -122.33431843,
+        47.60131257
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S391",
+    "name": "West walk · two shop bays",
+    "district": "Commercial Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "M AI",
+    "notes": "M shows an awning continuing south of the curved parapet. The shop division and rear depth are inferred.",
+    "source": "https://viewfinder.bmander.com/world?sta=6ZIS2MAH76RBK&focus=D32GV6Y6TDLRO"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S392",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3343171,
+        47.60120823
+       ],
+       [
+        -122.3343171,
+        47.60131194
+       ],
+       [
+        -122.33448999,
+        47.60131194
+       ],
+       [
+        -122.33448999,
+        47.60120824
+       ],
+       [
+        -122.3343171,
+        47.60120823
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S392",
+    "name": "West walk · recessed store",
+    "district": "Commercial Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "M AM",
+    "notes": "The low fascia and shaded opening follow the west row in M. One mass spans the uncertain partition.",
+    "source": "https://viewfinder.bmander.com/world?sta=6ZIS2MAH76RBK&focus=D32GV6Y6TDLRO"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S393",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33431776,
+        47.60101666
+       ],
+       [
+        -122.33431776,
+        47.60110372
+       ],
+       [
+        -122.33454385,
+        47.60110372
+       ],
+       [
+        -122.33454386,
+        47.60101666
+       ],
+       [
+        -122.33431776,
+        47.60101666
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S393",
+    "name": "Horton bank · north neighbor",
+    "district": "Commercial Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "M AO",
+    "notes": "Low cornice and storefront beside the stone bank visible in AO and M. Rear depth estimated.",
+    "source": "https://viewfinder.bmander.com/world?sta=NCLGPH5XIQWEM&focus=2UW2M6WEM4CDY"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S394",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33432362,
+        47.60059707
+       ],
+       [
+        -122.33432362,
+        47.6007122
+       ],
+       [
+        -122.33453641,
+        47.6007122
+       ],
+       [
+        -122.33453641,
+        47.60059708
+       ],
+       [
+        -122.33432362,
+        47.60059707
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S394",
+    "name": "Beer Hall frontage",
+    "district": "Commercial Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "N O AI",
+    "notes": "N shows a projecting Beer Hall board and a lower shop beyond the miners’ supplies sign. Internal partitions unknown.",
+    "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S395",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33433093,
+        47.60039084
+       ],
+       [
+        -122.33433093,
+        47.60048887
+       ],
+       [
+        -122.33453042,
+        47.60048887
+       ],
+       [
+        -122.33453042,
+        47.60039084
+       ],
+       [
+        -122.33433093,
+        47.60039084
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S395",
+    "name": "West side · narrow display bays",
+    "district": "Commercial Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "N O",
+    "notes": "N shows dark, narrow openings beyond the two-storey shop. Wall depth and exact length inferred.",
+    "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S396",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33432495,
+        47.60030305
+       ],
+       [
+        -122.33432495,
+        47.60039012
+       ],
+       [
+        -122.33453774,
+        47.60039012
+       ],
+       [
+        -122.33453774,
+        47.60030305
+       ],
+       [
+        -122.33432495,
+        47.60030305
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S396",
+    "name": "Shop beside New England House",
+    "district": "Commercial Street",
+    "stage": "control",
+    "control_ids": "YGJM4KPF5JJ2K",
+    "views": "N O AD AH AV",
+    "notes": "Tall false front with an upper sign panel in O and projecting cornice in N. The earlier parapet is a siting guide only.",
+    "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S397",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33432122,
+        47.60024405
+       ],
+       [
+        -122.33432122,
+        47.60030224
+       ],
+       [
+        -122.33454731,
+        47.60030224
+       ],
+       [
+        -122.33454731,
+        47.60024405
+       ],
+       [
+        -122.33432122,
+        47.60024405
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S397",
+    "name": "New England House · north annex",
+    "district": "Commercial Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "N O",
+    "notes": "Shorter cornice adjoins the tall hotel. The bay division and use of the upper floor are uncertain.",
+    "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S398",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33432867,
+        47.6000808
+       ],
+       [
+        -122.33432867,
+        47.60024333
+       ],
+       [
+        -122.33463456,
+        47.60024333
+       ],
+       [
+        -122.33463456,
+        47.6000808
+       ],
+       [
+        -122.33432867,
+        47.6000808
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S398",
+    "name": "New England House",
+    "district": "Commercial Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "N O",
+    "notes": "Three storeys, six upper bays and cornice brackets in N and O. Placement bounded by the 1884 hotel lot and projected sidewalk. Back wall inferred.",
+    "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S399",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33403129,
+        47.60141573
+       ],
+       [
+        -122.33403129,
+        47.60129296
+       ],
+       [
+        -122.3338318,
+        47.60129296
+       ],
+       [
+        -122.3338318,
+        47.60141573
+       ],
+       [
+        -122.33403129,
+        47.60141573
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S399",
+    "name": "East arcade · northern shops",
+    "district": "Commercial Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "M AK AM",
+    "notes": "M shows several bays under a continuous awning. One volume represents the unresolved division behind the posts.",
+    "source": "https://viewfinder.bmander.com/world?sta=6ZIS2MAH76RBK&focus=D32GV6Y6TDLRO"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S400",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33402917,
+        47.60129215
+       ],
+       [
+        -122.33402917,
+        47.60121975
+       ],
+       [
+        -122.33384297,
+        47.60121975
+       ],
+       [
+        -122.33384297,
+        47.60129215
+       ],
+       [
+        -122.33402917,
+        47.60129215
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S400",
+    "name": "East arcade · covered walk",
+    "district": "Commercial Street",
+    "stage": "control",
+    "control_ids": "ZFR5BP5Z2OJQA 67KS4CSBRQ6Z4",
+    "views": "M AK AM AV",
+    "notes": "Two ends of the earlier parapet in AM and AK. M supports a continuous colonnade here. Exact 1878 tenancy unknown.",
+    "source": "https://viewfinder.bmander.com/world?sta=5V3A65FZUJ6FM&focus=YLKFQBLLJ2WKQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S401",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33403196,
+        47.60121912
+       ],
+       [
+        -122.33403196,
+        47.60111694
+       ],
+       [
+        -122.33379257,
+        47.60111694
+       ],
+       [
+        -122.33379257,
+        47.60121912
+       ],
+       [
+        -122.33403196,
+        47.60121912
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S401",
+    "name": "East arcade · middle storefronts",
+    "district": "Commercial Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "M AK",
+    "notes": "A lower parapet and a narrow run of posts continue toward Washington. Width approximates the visible roof break.",
+    "source": "https://viewfinder.bmander.com/world?sta=6ZIS2MAH76RBK&focus=D32GV6Y6TDLRO"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S402",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33403249,
+        47.60111631
+       ],
+       [
+        -122.33403249,
+        47.60097762
+       ],
+       [
+        -122.333833,
+        47.60097762
+       ],
+       [
+        -122.333833,
+        47.60111631
+       ],
+       [
+        -122.33403249,
+        47.60111631
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S402",
+    "name": "East arcade · south storefronts",
+    "district": "Commercial Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "M AJ AK",
+    "notes": "M shows a continuous covered sidewalk. Earlier shop divisions in AK may have changed. Depth is provisional.",
+    "source": "https://viewfinder.bmander.com/world?sta=6ZIS2MAH76RBK&focus=D32GV6Y6TDLRO"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S403",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33404712,
+        47.6007882
+       ],
+       [
+        -122.33404712,
+        47.60073181
+       ],
+       [
+        -122.33388753,
+        47.60073181
+       ],
+       [
+        -122.33388753,
+        47.6007882
+       ],
+       [
+        -122.33404712,
+        47.6007882
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S403",
+    "name": "Washington crossing · low shop",
+    "district": "Commercial Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "N AD AJ",
+    "notes": "Low storefront immediately north of the livery in N. The assignment of the wall behind its awning is uncertain.",
+    "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S404",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33404645,
+        47.60062766
+       ],
+       [
+        -122.33404646,
+        47.60052872
+       ],
+       [
+        -122.33386026,
+        47.60052872
+       ],
+       [
+        -122.33386026,
+        47.60062766
+       ],
+       [
+        -122.33404645,
+        47.60062766
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S404",
+    "name": "Low shop north of Brunswick",
+    "district": "Commercial Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "N O",
+    "notes": "N and O show a distinct step between the tall hotel and the stable. The bracket sign faces the street in N.",
+    "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S405",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33404858,
+        47.60024405
+       ],
+       [
+        -122.33404858,
+        47.60012991
+       ],
+       [
+        -122.33384909,
+        47.60012991
+       ],
+       [
+        -122.33384909,
+        47.60024405
+       ],
+       [
+        -122.33404858,
+        47.60024405
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S405",
+    "name": "Main Street · east corner shops",
+    "district": "Commercial Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "N O AJ",
+    "notes": "Low clapboard range with two distinct window groups south of the Brunswick. AJ shows the earlier Pony Saloon site. Interior divisions unknown.",
+    "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S406",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3348169,
+        47.59901872
+       ],
+       [
+        -122.33467619,
+        47.59901872
+       ],
+       [
+        -122.33467619,
+        47.59908509
+       ],
+       [
+        -122.3348169,
+        47.59908509
+       ],
+       [
+        -122.3348169,
+        47.59901872
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33475626,
+        47.59893921
+       ],
+       [
+        -122.33467619,
+        47.59893921
+       ],
+       [
+        -122.33467619,
+        47.59901872
+       ],
+       [
+        -122.33475626,
+        47.59901872
+       ],
+       [
+        -122.33475626,
+        47.59893921
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33480055,
+        47.59882465
+       ],
+       [
+        -122.33476039,
+        47.59882465
+       ],
+       [
+        -122.33476039,
+        47.59892215
+       ],
+       [
+        -122.33480055,
+        47.59892215
+       ],
+       [
+        -122.33480055,
+        47.59882465
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S406",
+    "name": "Felker House",
+    "district": "Jackson Street",
+    "stage": "control",
+    "control_ids": "YEYKJTR7M5G4W VHKFBZJIILQPA",
+    "views": "AL AP AQ AR",
+    "notes": "Built in 1853 and lost in the 1889 fire. Peiser’s circa 1880 print shows the five-bay Jackson Street front, crossed rails and east wing. The coal wharf view shows the west gable and returning gallery. The 1888 lodging footprint guides the ell. Yard, rear openings, shed extent and ground level are estimates.",
+    "source": "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2584"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S407",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33446692,
+        47.59885714
+       ],
+       [
+        -122.33446692,
+        47.59879202
+       ],
+       [
+        -122.3343145,
+        47.59879202
+       ],
+       [
+        -122.3343145,
+        47.59885714
+       ],
+       [
+        -122.33446692,
+        47.59885714
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S407",
+    "name": "Commercial · west gable dwelling",
+    "district": "Jackson Street",
+    "stage": "control",
+    "control_ids": "ORM5VXBDTU4PG",
+    "views": "AL AQ",
+    "notes": "The west peak is picked in AL. The 1888 dwelling footprint helps set depth. Its presence in 1878 is uncertain.",
+    "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S408",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33482141,
+        47.5987609
+       ],
+       [
+        -122.33475226,
+        47.5987609
+       ],
+       [
+        -122.33475226,
+        47.59882026
+       ],
+       [
+        -122.33482141,
+        47.59882026
+       ],
+       [
+        -122.33482141,
+        47.5987609
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S408",
+    "name": "Felker yard · low plank outbuilding",
+    "district": "Jackson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AL AQ",
+    "notes": "Low service roof below the shed chimney in AL. The partition and depth are estimates.",
+    "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S409",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33463855,
+        47.59873931
+       ],
+       [
+        -122.33463855,
+        47.59867005
+       ],
+       [
+        -122.33449225,
+        47.59867005
+       ],
+       [
+        -122.33449225,
+        47.59873931
+       ],
+       [
+        -122.33463855,
+        47.59873931
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S409",
+    "name": "King approach · cross-gabled workshop",
+    "district": "Jackson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AL AQ",
+    "notes": "Small dark gable between the shed and the ramp in AQ. Depth along the line of sight is assumed.",
+    "source": "https://viewfinder.bmander.com/world?sta=2Z7FHBCWTFGNS&focus=HH7ZPXYJ63YPU"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S410",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33446898,
+        47.5985194
+       ],
+       [
+        -122.33432667,
+        47.5985194
+       ],
+       [
+        -122.33432668,
+        47.59863093
+       ],
+       [
+        -122.33446898,
+        47.59863093
+       ],
+       [
+        -122.33446898,
+        47.5985194
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S410",
+    "name": "South end · shore store",
+    "district": "King Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AQ AS",
+    "notes": "Dark double-door building with a roof flue at the left of AS. Its south face is placed against the landing.",
+    "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S411",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33431457,
+        47.59859122
+       ],
+       [
+        -122.33425818,
+        47.59859122
+       ],
+       [
+        -122.33425818,
+        47.59864725
+       ],
+       [
+        -122.33431457,
+        47.59864725
+       ],
+       [
+        -122.33431457,
+        47.59859122
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S411",
+    "name": "King approach · yard shed",
+    "district": "Jackson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AS",
+    "notes": "The smaller roof behind the shore store in AS. Extent estimated.",
+    "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S412",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33402385,
+        47.59872312
+       ],
+       [
+        -122.33402385,
+        47.59865566
+       ],
+       [
+        -122.33388553,
+        47.59865566
+       ],
+       [
+        -122.33388553,
+        47.59872312
+       ],
+       [
+        -122.33402385,
+        47.59872312
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S412",
+    "name": "East bank · white gable house",
+    "district": "Jackson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AQ AS",
+    "notes": "The narrow two-storey white house at left in AS. The front is assumed close to the east fence line.",
+    "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S413",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33390575,
+        47.59853964
+       ],
+       [
+        -122.33390575,
+        47.5985909
+       ],
+       [
+        -122.33402278,
+        47.59859091
+       ],
+       [
+        -122.33402278,
+        47.59853964
+       ],
+       [
+        -122.33390575,
+        47.59853964
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S413",
+    "name": "East bank · low gable by the pier",
+    "district": "King Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AS",
+    "notes": "Pale gable and low wall immediately above the unfinished deck in AS. Function unknown.",
+    "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S414",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3339491,
+        47.59861402
+       ],
+       [
+        -122.3339491,
+        47.59864496
+       ],
+       [
+        -122.33402491,
+        47.59864496
+       ],
+       [
+        -122.33402491,
+        47.59861402
+       ],
+       [
+        -122.3339491,
+        47.59861402
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S414",
+    "name": "East bank · board shed",
+    "district": "Jackson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AS",
+    "notes": "Small near roof among the pickets at the end of the raised walk.",
+    "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S415",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33400775,
+        47.59938915
+       ],
+       [
+        -122.33392131,
+        47.59938915
+       ],
+       [
+        -122.33392131,
+        47.59950067
+       ],
+       [
+        -122.33400775,
+        47.59950067
+       ],
+       [
+        -122.33400775,
+        47.59938915
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S415",
+    "name": "Commercial · paired south gables",
+    "district": "Jackson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AL",
+    "notes": "Eastern gable of the light cottages seen to the right of the Arlington in AL. Street setback based on the 1884 sheet.",
+    "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S416",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3339096,
+        47.5993851
+       ],
+       [
+        -122.33380773,
+        47.5993851
+       ],
+       [
+        -122.33380773,
+        47.59950832
+       ],
+       [
+        -122.3339096,
+        47.59950832
+       ],
+       [
+        -122.3339096,
+        47.5993851
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S416",
+    "name": "Commercial · second gable",
+    "district": "Jackson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AL",
+    "notes": "Adjacent gable in AL. Occupant and construction date unresolved.",
+    "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S417",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33455144,
+        47.59932969
+       ],
+       [
+        -122.33446765,
+        47.59932969
+       ],
+       [
+        -122.33446765,
+        47.59940794
+       ],
+       [
+        -122.33455144,
+        47.59940794
+       ],
+       [
+        -122.33455144,
+        47.59932969
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S417",
+    "name": "North of Jackson · yard building",
+    "district": "Jackson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AL",
+    "notes": "Low dark south face across Jackson in AL. Position estimated to the west of the Peiser sightline.",
+    "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S418",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33401281,
+        47.59890229
+       ],
+       [
+        -122.33401281,
+        47.59880569
+       ],
+       [
+        -122.33378938,
+        47.59880569
+       ],
+       [
+        -122.33378938,
+        47.59890229
+       ],
+       [
+        -122.33401281,
+        47.59890229
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S418",
+    "name": "Commercial · eastern boarding house",
+    "district": "Jackson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AQ AS",
+    "notes": "Larger building behind the small white house in AS. Footprint informed by the 1884 boarding house. Use in 1878 unknown.",
+    "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S419",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33289697,
+        47.59846456
+       ],
+       [
+        -122.33289837,
+        47.59838451
+       ],
+       [
+        -122.33252486,
+        47.59838152
+       ],
+       [
+        -122.33252346,
+        47.59846157
+       ],
+       [
+        -122.33289697,
+        47.59846456
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S419",
+    "name": "King Street · freight depot",
+    "district": "King Street",
+    "stage": "control",
+    "control_ids": "ZGNOLN6TH3IWW MDJSRQMPCZ6DE",
+    "views": "AQ AS AU",
+    "notes": "Both ends of the long ridge are measured. West end follows the two upper windows and entrance visible in AS. Borrowed from the 1880 print.",
+    "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S420",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33214075,
+        47.59822625
+       ],
+       [
+        -122.33230566,
+        47.59822625
+       ],
+       [
+        -122.33230566,
+        47.59795102
+       ],
+       [
+        -122.33214075,
+        47.59795102
+       ],
+       [
+        -122.33214075,
+        47.59822625
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S420",
+    "name": "Railway · engine house",
+    "district": "King Street",
+    "stage": "control",
+    "control_ids": "4I6GZQHEPUJ5G",
+    "views": "AS AU",
+    "notes": "North ridge tip surveyed in the yard and Beacon Hill views. The length is read from the later Sanborn sheet.",
+    "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S421",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33319955,
+        47.59818967
+       ],
+       [
+        -122.33319955,
+        47.59823752
+       ],
+       [
+        -122.33332988,
+        47.59823752
+       ],
+       [
+        -122.33332988,
+        47.59818967
+       ],
+       [
+        -122.33319955,
+        47.59818967
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S421",
+    "name": "King Street · trackside cabin",
+    "district": "King Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AS",
+    "notes": "Small dark gable right of the tracks in AS. Position along the track is provisional.",
+    "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S422",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33307985,
+        47.59818077
+       ],
+       [
+        -122.33307985,
+        47.59822934
+       ],
+       [
+        -122.33317295,
+        47.59822934
+       ],
+       [
+        -122.33317295,
+        47.59818077
+       ],
+       [
+        -122.33307985,
+        47.59818077
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S422",
+    "name": "Railway · white office",
+    "district": "King Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AS",
+    "notes": "Second small gable next to the trackside cabin in AS. Use inferred.",
+    "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S423",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3345527,
+        47.59795947
+       ],
+       [
+        -122.33431331,
+        47.59795947
+       ],
+       [
+        -122.33431332,
+        47.59824189
+       ],
+       [
+        -122.33455271,
+        47.59824189
+       ],
+       [
+        -122.3345527,
+        47.59795947
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S423",
+    "name": "Sash and door works",
+    "district": "King Street",
+    "stage": "control",
+    "control_ids": "CPH2OM2LUOW6E IUVYAVFQ3RF5K KW5PYU7C7WPMC ZSEFCIVZJMCRK",
+    "views": "AQ AT AU",
+    "notes": "Sign ends, eave and smokestack are anchored. Earlier works interpreted from the 1880 print. The later outer sawmill and tower are omitted.",
+    "source": "https://viewfinder.bmander.com/world?sta=3IE6CZ3OOZ7FI&focus=PHEDH73K5YXK6"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S424",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33374083,
+        47.59853532
+       ],
+       [
+        -122.33374083,
+        47.59849485
+       ],
+       [
+        -122.33363976,
+        47.59849485
+       ],
+       [
+        -122.33363976,
+        47.59853532
+       ],
+       [
+        -122.33374083,
+        47.59853532
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S424",
+    "name": "Railway · yard store",
+    "district": "King Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AQ AS",
+    "notes": "Small shed at the head of the pile deck. Length estimated from the railway yard view.",
+    "source": "https://viewfinder.bmander.com/world?sta=2Z7FHBCWTFGNS&focus=HH7ZPXYJ63YPU"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S150",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33271372,
+        47.60063125
+       ],
+       [
+        -122.33261397,
+        47.60063125
+       ],
+       [
+        -122.33261397,
+        47.60076212
+       ],
+       [
+        -122.33271372,
+        47.60076212
+       ],
+       [
+        -122.33271372,
+        47.60063125
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S150",
+    "name": "White house on South Second",
+    "district": "Lava Beds",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "P AU",
+    "notes": "Four upper sashes and a blank south gable in P. The 66 ft street and visible windows suggest a closer, smaller building. The P/AU identification of point 178 is unresolved. This site uses the P estimate.",
+    "source": "https://viewfinder.bmander.com/world?sta=W6CV2RO7JXASE&focus=T6XVQBDTIYWPQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S425",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33312793,
+        47.60062406
+       ],
+       [
+        -122.33305358,
+        47.60062406
+       ],
+       [
+        -122.33305358,
+        47.60068072
+       ],
+       [
+        -122.33312793,
+        47.60068072
+       ],
+       [
+        -122.33312793,
+        47.60062406
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S425",
+    "name": "Twin-sash plank building",
+    "district": "Lava Beds",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "P",
+    "notes": "Two six-light windows in a weathered plank gable on piles. Width depends on the assumed Washington Street setback. Only P shows the openings clearly.",
+    "source": "https://viewfinder.bmander.com/world?sta=W6CV2RO7JXASE&focus=T6XVQBDTIYWPQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S426",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33304673,
+        47.60066183
+       ],
+       [
+        -122.33298742,
+        47.60066183
+       ],
+       [
+        -122.33298742,
+        47.60074233
+       ],
+       [
+        -122.33304673,
+        47.60074233
+       ],
+       [
+        -122.33304673,
+        47.60066183
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33305033,
+        47.60062271
+       ],
+       [
+        -122.33298383,
+        47.60062271
+       ],
+       [
+        -122.33298383,
+        47.60066183
+       ],
+       [
+        -122.33305033,
+        47.60066183
+       ],
+       [
+        -122.33305033,
+        47.60062271
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S426",
+    "name": "Yard gable and lean-to",
+    "district": "Lava Beds",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "P",
+    "notes": "P shows a broad shingled lean-to, a single south window and a brick chimney in front of the gable. Their connection and rear depth are estimates.",
+    "source": "https://viewfinder.bmander.com/world?sta=W6CV2RO7JXASE&focus=T6XVQBDTIYWPQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S427",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33302732,
+        47.60096944
+       ],
+       [
+        -122.33302732,
+        47.60104139
+       ],
+       [
+        -122.33323545,
+        47.60104139
+       ],
+       [
+        -122.33323545,
+        47.60096944
+       ],
+       [
+        -122.33302732,
+        47.60096944
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S427",
+    "name": "Wagon and blacksmith shop",
+    "district": "Lava Beds",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "P",
+    "notes": "The high board in P reads WAGON … BLACKSMITH SHOP. The shop faces the road in this interpretation. Its depth, doors, sign punctuation and survival to 1878 are uncertain.",
+    "source": "https://viewfinder.bmander.com/world?sta=W6CV2RO7JXASE&focus=T6XVQBDTIYWPQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S428",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33271491,
+        47.60062927
+       ],
+       [
+        -122.33271491,
+        47.60058376
+       ],
+       [
+        -122.33259721,
+        47.60058376
+       ],
+       [
+        -122.33259721,
+        47.60062927
+       ],
+       [
+        -122.33271491,
+        47.60062927
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S428",
+    "name": "Dark cross-gable beside white house",
+    "district": "Lava Beds",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "P",
+    "notes": "The upper sash, two lower sashes and entrance face west in P. The narrow front projects beyond the white wall. Whether the two structures communicated is unknown.",
+    "source": "https://viewfinder.bmander.com/world?sta=W6CV2RO7JXASE&focus=T6XVQBDTIYWPQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S429",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33262792,
+        47.60381637
+       ],
+       [
+        -122.3325799,
+        47.6037654
+       ],
+       [
+        -122.33247222,
+        47.60381179
+       ],
+       [
+        -122.33252024,
+        47.60386276
+       ],
+       [
+        -122.33262792,
+        47.60381637
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S429",
+    "name": "White gable behind the Yesler house",
+    "district": "First Hill",
+    "stage": "control",
+    "control_ids": "ONVT3CZ5CSOHS",
+    "views": "P AD AE AG AK AM AV",
+    "notes": "The low peak can be picked out below Three Posts in AG and AD. Its west end is fixed. Hidden dimensions, hillside cut and openings are estimates.",
+    "source": "https://viewfinder.bmander.com/world?sta=W6CV2RO7JXASE&focus=T6XVQBDTIYWPQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S430",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3324951,
+        47.60356836
+       ],
+       [
+        -122.3324488,
+        47.6035192
+       ],
+       [
+        -122.33235233,
+        47.60356076
+       ],
+       [
+        -122.33239864,
+        47.60360992
+       ],
+       [
+        -122.3324951,
+        47.60356836
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S430",
+    "name": "Small gable east of Three Posts",
+    "district": "First Hill",
+    "stage": "control",
+    "control_ids": "Y2YN7FVXSWIM6",
+    "views": "P AD AG AV",
+    "notes": "The low gable in P, AD, AG and AV has a central door with openings on either side in AG. Its length and the ground behind the house are inferred.",
+    "source": "https://viewfinder.bmander.com/world?sta=W6CV2RO7JXASE&focus=T6XVQBDTIYWPQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S431",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33187826,
+        47.60533985
+       ],
+       [
+        -122.33181566,
+        47.6052734
+       ],
+       [
+        -122.33169003,
+        47.60532753
+       ],
+       [
+        -122.33175263,
+        47.60539398
+       ],
+       [
+        -122.33187826,
+        47.60533985
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S431",
+    "name": "D. R. Lord home",
+    "district": "First Hill",
+    "stage": "control",
+    "control_ids": "GGK2CHTKYSHNO",
+    "views": "P AG AK AM AV",
+    "notes": "The ridge above Three Posts appears in P, AG, AK, AM and AV. A porch and a stack are interpreted from AG. Attribution follows the Viewfinder label. Footprint and local grade are estimates.",
+    "source": "https://viewfinder.bmander.com/world?sta=W6CV2RO7JXASE&focus=T6XVQBDTIYWPQ"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S432",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33267357,
+        47.59934733
+       ],
+       [
+        -122.33255169,
+        47.59934733
+       ],
+       [
+        -122.33255169,
+        47.5994136
+       ],
+       [
+        -122.33267357,
+        47.5994136
+       ],
+       [
+        -122.33267357,
+        47.59934733
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33255169,
+        47.59931629
+       ],
+       [
+        -122.33244639,
+        47.59931629
+       ],
+       [
+        -122.33244639,
+        47.59943987
+       ],
+       [
+        -122.33255169,
+        47.59943987
+       ],
+       [
+        -122.33255169,
+        47.59931629
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S432",
+    "name": "Charles and Ellander Plummer home",
+    "district": "Jackson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AB AW AX",
+    "notes": "The 1884 and 1888 Sanborn sheets show the cross wing on the northeast corner of Jackson and Occidental. Two street photographs guide the verandas and shutters. AB looks toward the property through a much larger stand of trees. Its individual roof is uncertain.",
+    "source": "https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1250"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S433",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33244128,
+        47.599297
+       ],
+       [
+        -122.33234273,
+        47.599297
+       ],
+       [
+        -122.33234273,
+        47.59934242
+       ],
+       [
+        -122.33244128,
+        47.59934242
+       ],
+       [
+        -122.33244128,
+        47.599297
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S433",
+    "name": "Plummer yard · service building",
+    "district": "Jackson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AW",
+    "notes": "The low service roof east of the Jackson gallery in AW is near the wood shed mapped in 1884. The roof shape and extent are inferred.",
+    "source": "https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1250"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S434",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33329078,
+        47.60016491
+       ],
+       [
+        -122.33320757,
+        47.60016491
+       ],
+       [
+        -122.33320757,
+        47.60028741
+       ],
+       [
+        -122.33329078,
+        47.60028741
+       ],
+       [
+        -122.33329078,
+        47.60016491
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S434",
+    "name": "Main Street · pale north gable",
+    "district": "Main and South Second",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AB AR",
+    "notes": "The pale triangle above the school roof in AB is a candidate for the gable under the trees in AR. Two upper openings are suggested in AB. The south end, windows and use are uncertain.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S435",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33333201,
+        47.60021264
+       ],
+       [
+        -122.33333201,
+        47.60027669
+       ],
+       [
+        -122.33350144,
+        47.6002767
+       ],
+       [
+        -122.33350144,
+        47.60021264
+       ],
+       [
+        -122.33333201,
+        47.60021264
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S435",
+    "name": "Main Street · long roof",
+    "district": "Main and South Second",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AB AR",
+    "notes": "The light ridge west of the pale gable in AB has a possible counterpart in AR. One continuous roof is assumed. The prints cannot resolve the number of occupancies or buildings below it.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S436",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33303344,
+        47.5995568
+       ],
+       [
+        -122.33303343,
+        47.59961184
+       ],
+       [
+        -122.33322628,
+        47.59961184
+       ],
+       [
+        -122.33322628,
+        47.5995568
+       ],
+       [
+        -122.33303344,
+        47.5995568
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S436",
+    "name": "South Second · old dwelling",
+    "district": "Main and South Second",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AB AR",
+    "notes": "The west side of South Second has a dwelling here in 1884, marked D. (Old) in 1888. Glover depicts small buildings along this side in 1878. Its presence that year is tentative. AB and AR give context only.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S437",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3326822,
+        47.59984515
+       ],
+       [
+        -122.33241887,
+        47.59984516
+       ],
+       [
+        -122.33241887,
+        47.59992745
+       ],
+       [
+        -122.3326822,
+        47.59992745
+       ],
+       [
+        -122.3326822,
+        47.59984515
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33264788,
+        47.59981493
+       ],
+       [
+        -122.33251595,
+        47.59981493
+       ],
+       [
+        -122.33251595,
+        47.59984515
+       ],
+       [
+        -122.33264788,
+        47.59984515
+       ],
+       [
+        -122.33264788,
+        47.59981493
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.3326814,
+        47.59982303
+       ],
+       [
+        -122.33264895,
+        47.59982303
+       ],
+       [
+        -122.33264895,
+        47.59984497
+       ],
+       [
+        -122.3326814,
+        47.59984497
+       ],
+       [
+        -122.3326814,
+        47.59982303
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S437",
+    "name": "Main Street · probable Seattle Soap Factory",
+    "district": "Main and South Second",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AB AR",
+    "notes": "Glover shows a tall chimney, two storeys and a low wing north of the Plummer home. Enoch & Heckson advertised at this intersection on April 1, 1878. By July 6 they had opened on Commercial Street. The southeast corner is inferred. AB and AR show the area through trees. Neither establishes the tenant or dimensions.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S438",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33272316,
+        47.60013639
+       ],
+       [
+        -122.33243855,
+        47.60013639
+       ],
+       [
+        -122.33243855,
+        47.60023263
+       ],
+       [
+        -122.33272316,
+        47.60023263
+       ],
+       [
+        -122.33272316,
+        47.60013639
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S438",
+    "name": "Main Street · probable Plummer stable",
+    "district": "Main and South Second",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AB AR",
+    "notes": "Glover draws a wide wagon entrance and two loft openings facing South Second. Seattle rented Mrs. Plummer’s stable for its fire engine. Property notices connect both the Plummers and W. H. Bow to lot 4 here in 1880. The 1878 occupant is uncertain. AB and AR provide context only.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "P01",
+   "properties": {
+    "id": "P01",
+    "name": "Capped gable and stepped shed",
+    "district": "Lava Beds",
+    "stage": "estimate",
+    "notes": "P and AV constrain the roof. The two shed bays and low yard follow P. The use of the building is uncertain.",
+    "views": "P AV",
+    "control_ids": "",
+    "source": ""
+   },
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33308165,
+        47.60151431
+       ],
+       [
+        -122.33298948,
+        47.60151431
+       ],
+       [
+        -122.33298948,
+        47.60161505
+       ],
+       [
+        -122.33308165,
+        47.60161505
+       ],
+       [
+        -122.33308165,
+        47.60151431
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33308065,
+        47.60147303
+       ],
+       [
+        -122.33304886,
+        47.60147303
+       ],
+       [
+        -122.33304886,
+        47.60151431
+       ],
+       [
+        -122.33308065,
+        47.60151431
+       ],
+       [
+        -122.33308065,
+        47.60147303
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33304886,
+        47.60145522
+       ],
+       [
+        -122.33299021,
+        47.60145522
+       ],
+       [
+        -122.33299021,
+        47.60151431
+       ],
+       [
+        -122.33304886,
+        47.60151431
+       ],
+       [
+        -122.33304886,
+        47.60145522
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "P02",
+   "properties": {
+    "id": "P02",
+    "name": "Plank shed across Mill",
+    "district": "Lava Beds",
+    "stage": "estimate",
+    "notes": "The peak and east eave appear in P and AV. The doors and depth are estimates.",
+    "views": "P AV",
+    "control_ids": "",
+    "source": ""
+   },
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33278513,
+        47.60179367
+       ],
+       [
+        -122.33269576,
+        47.60179367
+       ],
+       [
+        -122.33269576,
+        47.60187192
+       ],
+       [
+        -122.33278513,
+        47.60187192
+       ],
+       [
+        -122.33278513,
+        47.60179367
+       ]
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

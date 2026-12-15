@@ -1,0 +1,6187 @@
+[
+ {
+  "id": "S000",
+  "name": "Third Avenue schoolhouse",
+  "district": "First Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 308,
+    "id": "ZW57I7YGJU7ZG",
+    "feature": "schoolhouse west peak"
+   },
+   {
+    "i": 309,
+    "id": "H4ZGMOEREVZZG",
+    "feature": "schoolhouse east peak"
+   },
+   {
+    "i": 338,
+    "id": "HXFRDAYYDIWKU",
+    "feature": "First public school"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -90.83729,
+    -171.76373,
+    14.34451,
+    9.1128,
+    -0.04669
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S001",
+  "name": "Church with the old spire",
+  "district": "First Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 336,
+    "id": "HUZXFILVDPAAW",
+    "feature": "Old spire"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -234.08223,
+    -204.25366,
+    16,
+    11,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S002",
+  "name": "Plymouth church",
+  "district": "First Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 315,
+    "id": "JACN36KMFCMYW",
+    "feature": "plymouth spire"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -184.25724,
+    -97.30682,
+    16,
+    11,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S003",
+  "name": "Tall house",
+  "district": "First Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 245,
+    "id": "M2D2UBSIOJCNO",
+    "feature": "tall house"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -228.72157,
+    -237.66834,
+    12,
+    9.6,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S004",
+  "name": "Frye barn",
+  "district": "Front Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 90,
+    "id": "VGKHAGE7DJK3G",
+    "feature": "Frye barn"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -269.67245,
+    -272.75324,
+    11,
+    7.6,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S005",
+  "name": "House 5",
+  "district": "First Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 249,
+    "id": "S27RKCBLGIAGQ",
+    "feature": "house 5"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -131.77998,
+    -207.36186,
+    11,
+    9,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S006",
+  "name": "Frye home",
+  "district": "Front Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 89,
+    "id": "MXSL6UPWZEA6W",
+    "feature": "Frye Home"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -276.14236,
+    -298.76291,
+    8.6,
+    12,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S007",
+  "name": "House 6",
+  "district": "First Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 247,
+    "id": "QPFAPGYIY5PSC",
+    "feature": "house 6"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -234.7016,
+    -302.89659,
+    11,
+    9.4,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S008",
+  "name": "William H. Shoudy home",
+  "district": "First Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 255,
+    "id": "HMNLM45S6BSNY",
+    "feature": "William H. Shoudy home"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -249.86729,
+    -331.10878,
+    12,
+    10.1,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S009",
+  "name": "Twin gables · north",
+  "district": "First Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 246,
+    "id": "DGGVZB5M2JLFO",
+    "feature": "twin peaks north"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -200.57971,
+    -335.80033,
+    12,
+    9.5,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S010",
+  "name": "Twin gables · south",
+  "district": "First Hill",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "F"
+  ],
+  "notes": "",
+  "parts": [
+   [
+    -200.57971,
+    -345.30033,
+    12,
+    9.5,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S011",
+  "name": "Pioneer white house",
+  "district": "First Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 248,
+    "id": "UWTQNUPEIKKIS",
+    "feature": "pioneer white house"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -238.09737,
+    -369.65887,
+    10,
+    9,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S012",
+  "name": "House with square tower",
+  "district": "First Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 334,
+    "id": "PJDBX4YLEZRPO",
+    "feature": "Square tower front peak"
+   },
+   {
+    "i": 335,
+    "id": "5WUEJ3GOBV6UM",
+    "feature": "Square tower"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -94.08766,
+    -247.19307,
+    16,
+    14,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S013",
+  "name": "Blocky hillside building 2",
+  "district": "First Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 186,
+    "id": "TQKBGXISPROQK",
+    "feature": "blocky hillside building 2"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    150.7295,
+    -245.21071,
+    14,
+    13,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S014",
+  "name": "Hovse",
+  "district": "Front Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 258,
+    "id": "MS6NEIZZDPNHY",
+    "feature": "hovse"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -281.11142,
+    -99.23022,
+    15,
+    11,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S063",
+  "name": "Old dockhouse",
+  "district": "Waterfront",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 329,
+    "id": "TFOIDYVQBR5TI",
+    "feature": "old dockhouse west peak"
+   },
+   {
+    "i": 330,
+    "id": "74R3ALLTQUKE2",
+    "feature": "old dockhouse east peak"
+   },
+   {
+    "i": 253,
+    "id": "DGJ5Z7W2NML2G",
+    "feature": "old dockhouse SW corner bottom"
+   },
+   {
+    "i": 254,
+    "id": "A4H3UIF5FJETA",
+    "feature": "old dockhouse SW corner top"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -332.25,
+    -292.52,
+    13.4,
+    9.35,
+    0.01657
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S064",
+  "name": "New dockhouse",
+  "district": "Waterfront",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 319,
+    "id": "PECNDOL6ZQIZ4",
+    "feature": "new dockhouse porch knob"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -331.05,
+    -236.6,
+    9.3,
+    9,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S065",
+  "name": "Shake shed · long roof",
+  "district": "Waterfront",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 119,
+    "id": "RRKVSQMMGRP7W",
+    "feature": "shake shed west"
+   },
+   {
+    "i": 120,
+    "id": "CPCITSWMC2ANO",
+    "feature": "shake shed east"
+   },
+   {
+    "i": 118,
+    "id": "YAZLZA43DLEGQ",
+    "feature": "shake shed chimney"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -358.1666,
+    -436.16705,
+    12.23751,
+    6.83666,
+    0.00281
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S066",
+  "name": "Waterfront shed",
+  "district": "Waterfront",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 114,
+    "id": "BPNM7KRSBKFU4",
+    "feature": "shake shack shack"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -344.6422,
+    -435.19049,
+    4.8,
+    5.6,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S068",
+  "name": "Front h1",
+  "district": "Front Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 328,
+    "id": "NYOI4MRQSRRZ4",
+    "feature": "front h1"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -296.49021,
+    -330.94978,
+    9,
+    4.54051,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S069",
+  "name": "Front h2",
+  "district": "Front Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 327,
+    "id": "J2PLBFEMYRFBU",
+    "feature": "front h2"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -294.4821,
+    -353.32826,
+    13,
+    7.70829,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S070",
+  "name": "Front h3",
+  "district": "Front Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 326,
+    "id": "EOKUSYSLQNH66",
+    "feature": "front h3"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -295.58084,
+    -368.1672,
+    10,
+    5.60392,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S071",
+  "name": "Front h4",
+  "district": "Front Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 325,
+    "id": "IXM33Y7FSNJ42",
+    "feature": "front h4"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -297.78652,
+    -376.3896,
+    10,
+    4.83741,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S072",
+  "name": "A. A. Denny home",
+  "district": "Front Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 179,
+    "id": "EEKLKCCDJMEKS",
+    "feature": "A. A. Denny Home"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -298.97148,
+    -285.75342,
+    10,
+    8.6,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S073",
+  "name": "Front Street porch house",
+  "district": "Front Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 242,
+    "id": "LH7U7LOCPCJCU",
+    "feature": "front street porch"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -294.35122,
+    -241.24609,
+    12,
+    8.1,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S076",
+  "name": "West shop on Front",
+  "district": "Waterfront",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 196,
+    "id": "4Z6PJW4YTKNXI",
+    "feature": "p1"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -331.84661,
+    -460.6,
+    7.8,
+    10.5,
+    0
+   ],
+   [
+    -338.86,
+    -468.0,
+    4.65,
+    8.1,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S077",
+  "name": "Front Street shop · north",
+  "district": "Waterfront",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 195,
+    "id": "EDNLY4IUMCHXY",
+    "feature": "p2"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -332.0224,
+    -475.12,
+    7.8,
+    12.08,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S078",
+  "name": "Tea shop",
+  "district": "Waterfront",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 194,
+    "id": "PYYY6P6UMKZ42",
+    "feature": "p3"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -332.75367,
+    -496.26,
+    7.8,
+    8.67,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S079",
+  "name": "Grocery on Front",
+  "district": "Waterfront",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 87,
+    "id": "TPEH6ZLOZUT5M",
+    "feature": "third corner north"
+   },
+   {
+    "i": 271,
+    "id": "W5QNSELC4LXKY",
+    "feature": "groceries sign"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -333.84144,
+    -524.1,
+    7.8,
+    14.1,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S080",
+  "name": "Dark store on Front",
+  "district": "Waterfront",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 163,
+    "id": "B5YLVYAOW4M3G",
+    "feature": "big dark building front south top"
+   },
+   {
+    "i": 164,
+    "id": "WDWRYC5DD6TXE",
+    "feature": "big dark building chimney"
+   },
+   {
+    "i": 165,
+    "id": "FDQBMX4DWXCEK",
+    "feature": "big dark building north of mill"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -333.54752,
+    -541.0,
+    7.8,
+    18.18,
+    0
+   ],
+   [
+    -339.62159,
+    -536.50821,
+    6.45,
+    12.8,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S081",
+  "name": "Front Street shop · south",
+  "district": "Waterfront",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 174,
+    "id": "7GWGLIRHOPQWE",
+    "feature": "p2 south side"
+   },
+   {
+    "i": 195,
+    "id": "EDNLY4IUMCHXY",
+    "feature": "p2"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -332.74167,
+    -486.39852,
+    9,
+    10.70598,
+    -0.02254
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S082",
+  "name": "Elephant Store",
+  "district": "Front Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 172,
+    "id": "ZYEQ3ELXUMMA6",
+    "feature": "elephant NW corner top"
+   },
+   {
+    "i": 322,
+    "id": "ZSHTG7VSBQIJG",
+    "feature": "elephant sign"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -301.48,
+    -427.0,
+    9,
+    12.08,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S086",
+  "name": "Hardware shop",
+  "district": "Front Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 173,
+    "id": "DXXEHWZJTDMXY",
+    "feature": "hardware parapet"
+   },
+   {
+    "i": 317,
+    "id": "AIVQ2JWRNUXDI",
+    "feature": "hardware sign"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -301.42,
+    -481.0,
+    9,
+    17.68,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S091",
+  "name": "Seattle Bakery",
+  "district": "Waterfront",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "L"
+  ],
+  "notes": "",
+  "parts": [
+   [
+    -345.92227,
+    -582.2104,
+    9,
+    11,
+    -0.56723
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S092",
+  "name": "Drugstore and stove sign",
+  "district": "Waterfront",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 170,
+    "id": "YYTE6X4SEBETW",
+    "feature": "stoves second post"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -353.76581,
+    -577.21351,
+    9.45,
+    11,
+    -0.56723
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S095",
+  "name": "Occidental Grocery",
+  "district": "Mill & Commercial",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 279,
+    "id": "JOLQK6ZVQULXI",
+    "feature": "occidental corner west porch corner"
+   },
+   {
+    "i": 280,
+    "id": "ZHKXBON4IZT62",
+    "feature": "occidental corner east porch corner"
+   },
+   {
+    "i": 277,
+    "id": "Y4E2OZKTY2A3W",
+    "feature": "occidental grocery rear chimney"
+   },
+   {
+    "i": 278,
+    "id": "QJYIIX263SUQA",
+    "feature": "occidental grocery front chimney"
+   },
+   {
+    "i": 281,
+    "id": "SVJLKXHGJYG24",
+    "feature": "Occidental Grocery alley corner"
+   }
+  ],
+  "views": [],
+  "notes": "The hip roof, gallery, upstairs door, unequal sashes and glazed shopfront follow I. The side sign refers to carpentry and jobbing. Exact joinery and layout beyond the corner are inferred.",
+  "parts": [
+   [
+    -321.87349,
+    -631.53602,
+    10.6459,
+    11.55,
+    -0.53868
+   ]
+  ],
+  "mesh": "town",
+  "walk": "millrow"
+ },
+ {
+  "id": "S098",
+  "name": "Three-bay gabled store",
+  "district": "Mill & Commercial",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 227,
+    "id": "SOBA6CVTJOB2C",
+    "feature": "big downtown"
+   },
+   {
+    "i": 171,
+    "id": "JMB4ZGLFPXZ3A",
+    "feature": "big downtown chimney"
+   }
+  ],
+  "views": [],
+  "notes": "The peak and first chimney are solved. Three upper sashes and three transomed entrances follow photo I. The second chimney position and rear elevation are estimates.",
+  "parts": [
+   [
+    -302.1709,
+    -645.45934,
+    9.15,
+    14.4,
+    -0.53868
+   ]
+  ],
+  "mesh": "town",
+  "walk": "millrow"
+ },
+ {
+  "id": "S099",
+  "name": "Yesler’s steam mill",
+  "district": "Waterfront",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 321,
+    "id": "SEAUYATT5T74Y",
+    "feature": "yesler mill shed high"
+   },
+   {
+    "i": 103,
+    "id": "4MUKU6BZXSSMA",
+    "feature": "Yesler mill east point"
+   },
+   {
+    "i": 104,
+    "id": "HT3PT3F2OMHJW",
+    "feature": "Yesler smoke stack"
+   },
+   {
+    "i": 320,
+    "id": "TVDSNZEQFUKZC",
+    "feature": "yesler mill shed low"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -425.12318,
+    -524.9575,
+    62.0087,
+    12.94,
+    -0.59808
+   ],
+   [
+    -456.25516,
+    -500.84524,
+    16.60052,
+    11.4,
+    -0.59808
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S101",
+  "name": "Small wharf building",
+  "district": "Waterfront",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 100,
+    "id": "VGVPCZ4JCRO66",
+    "feature": "building nub"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -542.32711,
+    -470.81716,
+    8.8,
+    10.3,
+    -0.59808
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S102",
+  "name": "Freight house",
+  "district": "Waterfront",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 111,
+    "id": "JDON2IAUWSQBA",
+    "feature": "freight house north peak"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -609.0672,
+    -433.21414,
+    14.9,
+    37.4,
+    -0.59808
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S103",
+  "name": "Wharf-end warehouse",
+  "district": "Waterfront",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 331,
+    "id": "CELTNP5G3VXAO",
+    "feature": "Yesler wharf-end warehouse"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -568.24947,
+    -366.82837,
+    12.4,
+    29.6,
+    -0.04294
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S104",
+  "name": "Mill and Commercial · east corner",
+  "district": "Mill & Commercial",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 143,
+    "id": "YYQ4RSGRPYRNM",
+    "feature": "front bauble"
+   },
+   {
+    "i": 183,
+    "id": "4FJSNMDMOOPSO",
+    "feature": "mill street bauble east"
+   },
+   {
+    "i": 167,
+    "id": "WUCZ3T5HDAOXU",
+    "feature": "swoop right"
+   }
+  ],
+  "views": [
+   "K"
+  ],
+  "notes": "K shows five tall arched windows along Mill, a deep bracketed cornice and the projecting cover with iron braces. The finials anchor this face. The ground-floor divisions and the return along Commercial are inferred.",
+  "parts": [
+   [
+    -357.57113,
+    -615.32977,
+    18.37507,
+    21.48,
+    -3.68718
+   ]
+  ],
+  "mesh": "town",
+  "walk": "millcorner",
+  "source": "https://viewfinder.bmander.com/world?sta=DXZZXEAQ3G4JQ&focus=JLHOM6JQDXII2"
+ },
+ {
+  "id": "S105",
+  "name": "Mill and Commercial · west corner",
+  "district": "Mill & Commercial",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 169,
+    "id": "IRKOVU5VUSC5A",
+    "feature": "swoop"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -391.71979,
+    -594.23823,
+    21.97869,
+    20,
+    0.99999
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S112",
+  "name": "Gable behind the drugstore",
+  "district": "Waterfront",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 208,
+    "id": "ULPLF5PZPQY7K",
+    "feature": "peak north of mill"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -344.21999,
+    -560.17726,
+    8.2,
+    10,
+    -0.56723
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S114",
+  "name": "West frontage · low shop",
+  "district": "Waterfront",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "H"
+  ],
+  "notes": "",
+  "parts": [
+   [
+    -332.4,
+    -576.175,
+    9.05,
+    10.8,
+    1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S115",
+  "name": "West frontage · tall shop",
+  "district": "Waterfront",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "H"
+  ],
+  "notes": "",
+  "parts": [
+   [
+    -332.4,
+    -565.93,
+    11.26,
+    10.8,
+    1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S121",
+  "name": "Clothing shop",
+  "district": "Commercial Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 166,
+    "id": "7FRGXKYUU6B2E",
+    "feature": "CLOTHING H left"
+   }
+  ],
+  "views": [
+   "M",
+   "N",
+   "O"
+  ],
+  "notes": "South-facing clothing fascia in M and N. The earlier Dispatch frontage in AK is evidence for the site, not the 1878 sign.",
+  "parts": [
+   [
+    -393.67337,
+    -668.66019,
+    8.62,
+    14,
+    -2.13803
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=6ZIS2MAH76RBK&focus=D32GV6Y6TDLRO",
+  "walk": "arcade"
+ },
+ {
+  "id": "S123",
+  "name": "Livery",
+  "district": "Commercial Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 210,
+    "id": "YDUYOODIGJYL2",
+    "feature": "livery parapet south"
+   }
+  ],
+  "views": [
+   "N",
+   "O",
+   "AJ",
+   "AG"
+  ],
+  "notes": "The south parapet is visible across several dates. A broad stable opening and rear shed depth are inferred.",
+  "parts": [
+   [
+    -407.11499,
+    -694.17956,
+    11.43,
+    21,
+    -2.13803
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6",
+  "walk": "commercial"
+ },
+ {
+  "id": "S127",
+  "name": "Brunswick Hotel",
+  "district": "Commercial Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 252,
+    "id": "AXTSDGTDXVE5G",
+    "feature": "brunswick hotel facade top north"
+   },
+   {
+    "i": 156,
+    "id": "JAHBXASVV5VSG",
+    "feature": "brunswick hotel facade top south"
+   }
+  ],
+  "views": [
+   "N",
+   "O",
+   "AL"
+  ],
+  "notes": "31.51 m baseline. Two floors of arched sash above storefronts and a deep corbelled cornice. The rear theatre volume is uncertain.",
+  "parts": [
+   [
+    -423.61142,
+    -722.55603,
+    31.50527,
+    24,
+    -2.1522
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6",
+  "walk": "brunswick"
+ },
+ {
+  "id": "S130",
+  "name": "Commercial Street · stepped parapet",
+  "district": "Commercial Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 168,
+    "id": "MFGWM3AFXQUCQ",
+    "feature": "dress dash parapet"
+   }
+  ],
+  "views": [
+   "M",
+   "N"
+  ],
+  "notes": "Control 168 fixes the parapet at the south end. The sign band and bay spacing are inferred.",
+  "parts": [
+   [
+    -410.14188,
+    -629.46306,
+    11.44,
+    14,
+    1.00356
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=6ZIS2MAH76RBK&focus=D32GV6Y6TDLRO",
+  "walk": "arcade"
+ },
+ {
+  "id": "S132",
+  "name": "Bookbinder frontage",
+  "district": "Commercial Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 109,
+    "id": "5QKPHVUOXSZOE",
+    "feature": "bookbinder flagpole"
+   }
+  ],
+  "views": [
+   "N",
+   "O",
+   "AI"
+  ],
+  "notes": "The pole meets the tall roofline in N. Short frontage and larger rear volume inferred from the 1884 bookbindery lot.",
+  "parts": [
+   [
+    -436.23686,
+    -666.36665,
+    8.21,
+    17,
+    1.00356
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6",
+  "walk": "commercial"
+ },
+ {
+  "id": "S138",
+  "name": "Dexter Horton & Co.",
+  "district": "Commercial Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 85,
+    "id": "EK7ULQENKLTTG",
+    "feature": "horton bank right"
+   },
+   {
+    "i": 86,
+    "id": "7WVYRGCYNGQ3E",
+    "feature": "Horton bank left"
+   },
+   {
+    "i": 82,
+    "id": "B774HY7ODKO72",
+    "feature": "dexter horton datum"
+   }
+  ],
+  "views": [
+   "AO",
+   "M",
+   "N"
+  ],
+  "notes": "Control 82 fixes the bank’s top step at 10.6 ft in Viewfinder. The boards below it are estimated separately in M and AO. Neither observation establishes the road surface.",
+  "parts": [
+   [
+    -422.25715,
+    -645.74033,
+    9.63757,
+    16,
+    0.98475
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=NCLGPH5XIQWEM&focus=2UW2M6WEM4CDY",
+  "walk": "bank"
+ },
+ {
+  "id": "S139",
+  "name": "San Francisco Store",
+  "district": "Commercial Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 92,
+    "id": "EIEHB2N6GCTLM",
+    "feature": "san francisco store parapet left"
+   },
+   {
+    "i": 91,
+    "id": "WQUVD2M5MME4C",
+    "feature": "san francisco store parapet right"
+   }
+  ],
+  "views": [
+   "AN",
+   "N",
+   "O"
+  ],
+  "notes": "AN shows the bracketed cornice. N shows the miners’ supplies sign. The later shop name may differ.",
+  "parts": [
+   [
+    -446.72403,
+    -683.27488,
+    5.68,
+    13,
+    1.00356
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=G54BVEVXUXTG6&focus=X7IVS2L5HICV2",
+  "walk": "commercial"
+ },
+ {
+  "id": "S140",
+  "name": "W. A. Jennings",
+  "district": "Commercial Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 94,
+    "id": "TDLOIAHJ67ZNI",
+    "feature": "wa jennings left"
+   },
+   {
+    "i": 93,
+    "id": "MGQ5XILY2FG64",
+    "feature": "wa jennings right"
+   }
+  ],
+  "views": [
+   "AN",
+   "N"
+  ],
+  "notes": "N and AN constrain the short parapet and the tall divided glazing. The sign refers to an earlier occupant.",
+  "parts": [
+   [
+    -450.70994,
+    -687.83785,
+    6.14,
+    13,
+    1.00356
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=G54BVEVXUXTG6&focus=X7IVS2L5HICV2",
+  "walk": "commercial"
+ },
+ {
+  "id": "S141",
+  "name": "Occidental Hotel",
+  "district": "Mill & Commercial",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 263,
+    "id": "7C7OLJYYRNLFE",
+    "feature": "Occidental Hotel peak with pole"
+   },
+   {
+    "i": 284,
+    "id": "AB3SGNYEZW5U4",
+    "feature": "Hotel Seattle south peak"
+   },
+   {
+    "i": 283,
+    "id": "VX4C4VJIFXXAM",
+    "feature": "Hotel Seattle Porch COrner"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -265.49423,
+    -615.78734,
+    8.3358,
+    20.8,
+    -1.47522
+   ],
+   [
+    -272.09919,
+    -625.50848,
+    9.75707,
+    5.79492,
+    -1.47522
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S143",
+  "name": "Cabin above Mill",
+  "district": "Mill & Commercial",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 276,
+    "id": "7VMEOHP22UHUC",
+    "feature": "dark cabin west peak"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -240.64114,
+    -647.79613,
+    9.2,
+    13,
+    -2.13803
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S144",
+  "name": "Second and Mill · corner shop",
+  "district": "Mill & Commercial",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 282,
+    "id": "75P645OS7ZIYI",
+    "feature": "2nd and mill SW corner"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -294.63469,
+    -648.60135,
+    6.36154,
+    12,
+    2.57436
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S145",
+  "name": "Shop by the furniture store",
+  "district": "Mill & Commercial",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 177,
+    "id": "OMHHYAH5JJCYQ",
+    "feature": "furni window 1"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -280.70633,
+    -658.68356,
+    6.47,
+    12,
+    2.57436
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S146",
+  "name": "Furniture store",
+  "district": "Mill & Commercial",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 197,
+    "id": "PEZZUJY3O3JBC",
+    "feature": "furniture parapet east"
+   },
+   {
+    "i": 198,
+    "id": "KGMCHPD3QHBL2",
+    "feature": "furniture parapet west"
+   },
+   {
+    "i": 184,
+    "id": "JALRMSVY46K4A",
+    "feature": "furniture porch"
+   },
+   {
+    "i": 95,
+    "id": "BSIYQM2D4WR5A",
+    "feature": "furniture porch bottom"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -273.61686,
+    -663.45908,
+    9.57603,
+    15,
+    -3.67812
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S147",
+  "name": "Wisconsin House",
+  "district": "Mill & Commercial",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 185,
+    "id": "P6LPVMPGMK34U",
+    "feature": "wisconsin house"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -261.87364,
+    -670.43649,
+    15.88636,
+    14,
+    2.57436
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S148",
+  "name": "Dental office",
+  "district": "Mill & Commercial",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "K"
+  ],
+  "notes": "",
+  "parts": [
+   [
+    -248.91259,
+    -677.13776,
+    12.35,
+    11,
+    2.57436
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S149",
+  "name": "Harness shop",
+  "district": "Mill & Commercial",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 182,
+    "id": "CW3QZGPZRS442",
+    "feature": "harness porch"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -238.92602,
+    -683.40505,
+    10.87,
+    12,
+    2.57436
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S163",
+  "name": "Pioneer porch · southern house",
+  "district": "Mill & Commercial",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 285,
+    "id": "TYKJIHPBO2KVC",
+    "feature": "pioneer porch south"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -184.86135,
+    -620.28502,
+    9.8,
+    15,
+    -2.13803
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S164",
+  "name": "711 jefferson st",
+  "district": "Mill & Commercial",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 1,
+    "id": "UXSF6MQR3PHZ6",
+    "feature": "711 Jefferson St"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    304.72495,
+    -722.40761,
+    10,
+    14,
+    -2.13803
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S165",
+  "name": "77 jefferson west peak",
+  "district": "Mill & Commercial",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 18,
+    "id": "A47YUXH7BBJHG",
+    "feature": "77 Jefferson west peak"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    237.39139,
+    -687.50593,
+    10,
+    14,
+    -2.13803
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S202",
+  "name": "Yesler Hall",
+  "district": "Front Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 211,
+    "id": "FTYOOZL5P7CTE",
+    "feature": "back end of yesler hall"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -283.97372,
+    -521.43543,
+    12.26,
+    23.72,
+    1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S203",
+  "name": "Cherry Street · parapet shop",
+  "district": "Front Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 224,
+    "id": "UB5WIWMMPBBJC",
+    "feature": "parapet"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -262.4835,
+    -488.61753,
+    6.5,
+    11.2,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S205",
+  "name": "Cherry Street · narrow shop",
+  "district": "Cherry & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "Q",
+   "R"
+  ],
+  "notes": "",
+  "parts": [
+   [
+    -246.23,
+    -489.1,
+    6.8,
+    11.8,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S206",
+  "name": "Cherry Street · balcony shop",
+  "district": "Cherry & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "Q",
+   "R"
+  ],
+  "notes": "",
+  "parts": [
+   [
+    -238.355,
+    -488.88,
+    8.59,
+    12.4,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S207",
+  "name": "Cherry Street · undertaker",
+  "district": "Front Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "Q",
+   "R"
+  ],
+  "notes": "",
+  "parts": [
+   [
+    -271.25,
+    -488.71,
+    10.74,
+    10.2,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S208",
+  "name": "Cherry and Second · corner house",
+  "district": "Cherry & James",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 244,
+    "id": "B5MDLA72HTJ52",
+    "feature": "cherry and second NW corner chimney"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -228.32689,
+    -489.26689,
+    9.61,
+    8.96,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S209",
+  "name": "Hipped house on Cherry",
+  "district": "Cherry & James",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 175,
+    "id": "NI4LCX7EMHRIC",
+    "feature": "chimney 1"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -196.97474,
+    -524.29539,
+    13.33,
+    10.9,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S210",
+  "name": "Bay-window house",
+  "district": "Cherry & James",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 266,
+    "id": "Y3IPCIDLWT2KS",
+    "feature": "Fancy on cherry"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -83.86062,
+    -482.10422,
+    16.04,
+    10.6,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S211",
+  "name": "Upper Cherry · cross gable",
+  "district": "Cherry & James",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 243,
+    "id": "PHQJNWOFNWACU",
+    "feature": "uphill cherry"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -31.15048,
+    -482.85689,
+    8.93,
+    10.35,
+    -1.5708
+   ],
+   [
+    -30.62548,
+    -490.30189,
+    8.56,
+    6.11,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S213",
+  "name": "Hh give me a better name",
+  "district": "Cherry & James",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 97,
+    "id": "WH4SO7V3H5LVO",
+    "feature": "hh give me a better name"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    11.74076,
+    -457.53112,
+    9,
+    11,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S214",
+  "name": "Burnett home",
+  "district": "First Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 12,
+    "id": "P4VTXNSMGM65E",
+    "feature": "Burnett home west peak"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    1.02461,
+    -391.23967,
+    10.2,
+    11.5,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S215",
+  "name": "325 Columbia",
+  "district": "Cherry & James",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 214,
+    "id": "AWXM2VZLYSPXA",
+    "feature": "325 Columbia"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -40.89851,
+    -443.30335,
+    9.4,
+    11.6,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S216",
+  "name": "Three posts",
+  "district": "Cherry & James",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 215,
+    "id": "LFV2ZW7QURJSM",
+    "feature": "three posts"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -153.23883,
+    -480.87972,
+    9.82,
+    13,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S217",
+  "name": "C. C. Terry home",
+  "district": "Cherry & James",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 301,
+    "id": "EMZFBCDLJ7CEM",
+    "feature": "C. C. Terry Home"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -93.30387,
+    -579.53775,
+    14.6,
+    11.42,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S218",
+  "name": "First church",
+  "district": "Cherry & James",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 332,
+    "id": "FEJWBHEL5VFAK",
+    "feature": "First church steeple"
+   },
+   {
+    "i": 262,
+    "id": "YVWO3A2VWDOAQ",
+    "feature": "first church west spike"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -193.88268,
+    -445.4074,
+    10.12,
+    16.7,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S219",
+  "name": "Baptist church",
+  "district": "Cherry & James",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 333,
+    "id": "AEJD7A3BEDGV6",
+    "feature": "Baptist Spire"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    2.40634,
+    -547.17211,
+    14.31,
+    20.3,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S220",
+  "name": "Hip below the Baptist church",
+  "district": "Cherry & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "R"
+  ],
+  "notes": "",
+  "parts": [
+   [
+    -102.95,
+    -535.92,
+    11.17,
+    10.72,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S241",
+  "name": "Upper Cherry · gable 1",
+  "district": "Cherry & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "R"
+  ],
+  "notes": "",
+  "parts": [
+   [
+    -77.5,
+    -518.11,
+    7.4,
+    9,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S242",
+  "name": "Upper Cherry · gable 2",
+  "district": "Cherry & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "R"
+  ],
+  "notes": "",
+  "parts": [
+   [
+    -52.5,
+    -528.7,
+    8.3,
+    9,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S243",
+  "name": "Upper Cherry · gable 3",
+  "district": "Cherry & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "R"
+  ],
+  "notes": "",
+  "parts": [
+   [
+    -102.5,
+    -476.0,
+    8,
+    9,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S244",
+  "name": "Savery residence",
+  "district": "Denny Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 234,
+    "id": "ZBDAQYKCVJLDM",
+    "feature": "savery residence SW corner"
+   },
+   {
+    "i": 235,
+    "id": "HGNNYQNLDHNPU",
+    "feature": "savery residence NE corner"
+   },
+   {
+    "i": 236,
+    "id": "IENDZYUHIOIQA",
+    "feature": "savery residence SE corner"
+   },
+   {
+    "i": 189,
+    "id": "5CXOJ5BCMRBSU",
+    "feature": "savery bottom of house"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -225.82117,
+    333.60987,
+    8.16388,
+    10.29922,
+    -0.05662
+   ],
+   [
+    -226.375,
+    342.17,
+    6.35,
+    8.13,
+    1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S246",
+  "name": "Pike cottage",
+  "district": "Pike valley",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 310,
+    "id": "E56ANAPDMXAOQ",
+    "feature": "pike valley west peak"
+   },
+   {
+    "i": 305,
+    "id": "I6OBUXC5LXDOW",
+    "feature": "pike valley east peak"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -190.60977,
+    298.91235,
+    5.11097,
+    6.94417,
+    -1.61791
+   ],
+   [
+    -185.27061,
+    298.66061,
+    4.75097,
+    3.72,
+    -1.61791
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S248",
+  "name": "Gothic house below Third",
+  "district": "Pike valley",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 213,
+    "id": "OKGMOBWSU252O",
+    "feature": "peaky window"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -133.94856,
+    298.36876,
+    6.03,
+    10.434,
+    -1.5708
+   ],
+   [
+    -133.14756,
+    301.04276,
+    5.221,
+    5.02,
+    3.14159
+   ],
+   [
+    -132.37856,
+    293.30176,
+    4.67,
+    4.34,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S251",
+  "name": "Second Avenue house",
+  "district": "Pike valley",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 74,
+    "id": "C25KGIUNWZTK2",
+    "feature": "chimney 2"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -190.36903,
+    271.34484,
+    7.456,
+    10.7,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S252",
+  "name": "1410 Second",
+  "district": "Pike valley",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 75,
+    "id": "FOUB43WWLX44W",
+    "feature": "1410 2nd ave chimney"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -195.47527,
+    226.19653,
+    6.886,
+    9.281,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S253",
+  "name": "Third Avenue house and ell",
+  "district": "Pike valley",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 303,
+    "id": "4FVKDC5AWN7XE",
+    "feature": "big ell"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -91.80915,
+    162.49522,
+    7.244,
+    13.01,
+    -1.5708
+   ],
+   [
+    -95.92315,
+    154.35122,
+    6.518,
+    12.842,
+    -1.5708
+   ],
+   [
+    -94.44215,
+    158.24172,
+    1.285,
+    7.654,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S256",
+  "name": "Upper Denny Hill house",
+  "district": "Denny Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 123,
+    "id": "OJXHUDJI6L3RI",
+    "feature": "denny hill south face old house"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -184.05785,
+    512.49895,
+    6.125,
+    8.52,
+    -1.5708
+   ],
+   [
+    -180.04785,
+    510.89045,
+    3.92,
+    3.217,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S258",
+  "name": "Denny Hill · chimney house",
+  "district": "Denny Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 190,
+    "id": "EFDKELJZGXR6G",
+    "feature": "house 9 chimney"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -129.575,
+    483.45842,
+    8.763,
+    10.56,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S259",
+  "name": "White house in the valley",
+  "district": "Denny Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 311,
+    "id": "BPVFRVA52IGAK",
+    "feature": "denny hill white house peak"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -262.1177,
+    335.56703,
+    6.46335,
+    10.56,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S260",
+  "name": "A. A. Denny · measured ridge",
+  "district": "Pike valley",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 313,
+    "id": "XLDBSBDSR6FD4",
+    "feature": "AA denny west peak"
+   },
+   {
+    "i": 312,
+    "id": "LAVENWUTPS2VK",
+    "feature": "AA denny east peak"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -288.61702,
+    152.82217,
+    11.5,
+    10.44469,
+    -1.23308
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S261",
+  "name": "Second Avenue barn",
+  "district": "Union & University",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 48,
+    "id": "HYLO7LJRMOJFW",
+    "feature": "2nd barn house"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -232.73048,
+    137.77062,
+    8.8,
+    11.4,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S262",
+  "name": "Yesler college",
+  "district": "First Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 314,
+    "id": "XB2GZKLH5MPDS",
+    "feature": "Yesler College"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -236.77471,
+    -9.94116,
+    13.8,
+    17.55,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S263",
+  "name": "1318 third · roof",
+  "district": "Campus",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 2,
+    "id": "GRZGAL2TEZYHS",
+    "feature": "1318 3rd Ave"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -97.22696,
+    105.86489,
+    7.35,
+    12.4,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S264",
+  "name": "Cottage below third",
+  "district": "Union & University",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 113,
+    "id": "ZBKBKEF4XA2PM",
+    "feature": "small building midtown"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -125.92748,
+    109.23963,
+    7.1,
+    9.3,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S265",
+  "name": "Cabin north of university street",
+  "district": "Union & University",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 250,
+    "id": "K3YNVTQPGWXUU",
+    "feature": "north cabin"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -131.92781,
+    72.07405,
+    8.3,
+    8.61,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S266",
+  "name": "House below campus",
+  "district": "Pike valley",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 159,
+    "id": "4EBPFSGJZY3NE",
+    "feature": "old u district house 3"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -86.32006,
+    237.90317,
+    8.5,
+    10.61,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S267",
+  "name": "Pike · gable",
+  "district": "Pike valley",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 304,
+    "id": "PYD22BQCEIDT4",
+    "feature": "pike a1"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -89.7541,
+    253.6537,
+    5.45,
+    8.95,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S268",
+  "name": "Seventh house on the slope",
+  "district": "Denny Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 241,
+    "id": "RGFA26QSSG2XE",
+    "feature": "house 7"
+   },
+   {
+    "i": 122,
+    "id": "T7COQUUUADEBE",
+    "feature": "house 7 chimney"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -227.08929,
+    358.33684,
+    8.07,
+    11.9,
+    1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S269",
+  "name": "Twin gables on Denny Hill",
+  "district": "Denny Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 237,
+    "id": "CF7ERLDZOEF3C",
+    "feature": "house 8"
+   },
+   {
+    "i": 191,
+    "id": "3PYDMRX54ZLUE",
+    "feature": "house 8 west peak"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -186.6886,
+    388.79784,
+    7.32,
+    10.83,
+    0
+   ],
+   [
+    -185.45695,
+    392.1864,
+    7.6,
+    10.35,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S271",
+  "name": "G. moore home",
+  "district": "Denny Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 72,
+    "id": "BJ25A7OEB3S6S",
+    "feature": "G. Moore home"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -247.92667,
+    425.93068,
+    10.33,
+    13.09,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S272",
+  "name": "Picture shed east",
+  "district": "Denny Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 73,
+    "id": "TSTIFHV7FHUG4",
+    "feature": "picture shed east"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -243.42544,
+    401.68784,
+    2.85,
+    3.36,
+    1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S273",
+  "name": "Double house south",
+  "district": "Denny Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 270,
+    "id": "FQRJFBWNL75LO",
+    "feature": "double house south"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -283.20888,
+    539.94065,
+    11.24,
+    14,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S274",
+  "name": "Denny hill fancy",
+  "district": "Denny Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 324,
+    "id": "2V4YOS4EMVROG",
+    "feature": "denny hill fancy"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -231.02182,
+    545.85244,
+    9.61,
+    13,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S275",
+  "name": "Low hipped house",
+  "district": "Denny Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 238,
+    "id": "HTANBQ2DFDFPM",
+    "feature": "flatter roof SE corner"
+   },
+   {
+    "i": 272,
+    "id": "EVV6IGIKJII2S",
+    "feature": "flatter roof NE corner"
+   },
+   {
+    "i": 273,
+    "id": "FXN44NNRSP42S",
+    "feature": "flatter roof NW corner"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -229.86701,
+    472.37248,
+    10.15854,
+    11.25968,
+    1.51183
+   ],
+   [
+    -229.0,
+    481.065,
+    8.91,
+    7.47,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S277",
+  "name": "Upper hipped house",
+  "district": "Denny Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 275,
+    "id": "K4OS6Q3FNG7YG",
+    "feature": "denny hill house NE corner"
+   },
+   {
+    "i": 274,
+    "id": "L32XPFIYDM5YC",
+    "feature": "denny hill house NW corner"
+   },
+   {
+    "i": 233,
+    "id": "FSZAE4DCODD4Y",
+    "feature": "chimmy"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -192.23024,
+    482.60284,
+    9.26732,
+    9.26732,
+    2.9645
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S278",
+  "name": "Valley roof 1",
+  "district": "Denny Hill",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V",
+   "W",
+   "X",
+   "Y",
+   "Z"
+  ],
+  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+  "parts": [
+   [
+    -291.0,
+    332.5,
+    8.3,
+    11,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S279",
+  "name": "Valley roof 2",
+  "district": "Denny Hill",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V",
+   "W",
+   "X",
+   "Y",
+   "Z"
+  ],
+  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+  "parts": [
+   [
+    -285.0,
+    345.5,
+    7.1,
+    9,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S280",
+  "name": "Valley roof 3",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V",
+   "W",
+   "X",
+   "Y",
+   "Z"
+  ],
+  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+  "parts": [
+   [
+    -279.0,
+    280.5,
+    9.6,
+    11,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S281",
+  "name": "Valley roof 4",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V",
+   "W",
+   "X",
+   "Y",
+   "Z"
+  ],
+  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+  "parts": [
+   [
+    -260.0,
+    233.0,
+    8.1,
+    10,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S282",
+  "name": "Valley roof 5",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V",
+   "W",
+   "X",
+   "Y",
+   "Z"
+  ],
+  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+  "parts": [
+   [
+    -233.0,
+    255.0,
+    7.3,
+    10,
+    1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S283",
+  "name": "Valley roof 6",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V",
+   "W",
+   "X",
+   "Y",
+   "Z"
+  ],
+  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+  "parts": [
+   [
+    -238.0,
+    200.0,
+    7.36,
+    12,
+    1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S284",
+  "name": "Valley roof 7",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V",
+   "W",
+   "X",
+   "Y",
+   "Z"
+  ],
+  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+  "parts": [
+   [
+    -128.9,
+    211.5,
+    8.7,
+    11,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S285",
+  "name": "Valley roof 8",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V",
+   "W",
+   "X",
+   "Y",
+   "Z"
+  ],
+  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+  "parts": [
+   [
+    -142.0,
+    217.0,
+    7.9,
+    10,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S286",
+  "name": "Valley roof 9",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V",
+   "W",
+   "X",
+   "Y",
+   "Z"
+  ],
+  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+  "parts": [
+   [
+    -144.0,
+    233.0,
+    8.35,
+    10,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S287",
+  "name": "Valley roof 10",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V",
+   "W",
+   "X",
+   "Y",
+   "Z"
+  ],
+  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+  "parts": [
+   [
+    -94.0,
+    212.0,
+    8.4,
+    10,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S288",
+  "name": "Valley roof 11",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V",
+   "W",
+   "X",
+   "Y",
+   "Z"
+  ],
+  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+  "parts": [
+   [
+    -37.0,
+    241.0,
+    7,
+    10,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S289",
+  "name": "Valley roof 12",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V",
+   "W",
+   "X",
+   "Y",
+   "Z"
+  ],
+  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+  "parts": [
+   [
+    -42.0,
+    272.5,
+    8.25,
+    11,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S290",
+  "name": "Valley roof 13",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V",
+   "W",
+   "X",
+   "Y",
+   "Z"
+  ],
+  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+  "parts": [
+   [
+    -68.0,
+    266.0,
+    7.41,
+    12,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S291",
+  "name": "Valley roof 14",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V",
+   "W",
+   "X",
+   "Y",
+   "Z"
+  ],
+  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+  "parts": [
+   [
+    -63.0,
+    293.0,
+    6.17,
+    10,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S292",
+  "name": "Valley roof 15",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V",
+   "W",
+   "X",
+   "Y",
+   "Z"
+  ],
+  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+  "parts": [
+   [
+    -93.0,
+    294.5,
+    6.36,
+    11,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S293",
+  "name": "Valley roof 16",
+  "district": "Denny Hill",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V",
+   "W",
+   "X",
+   "Y",
+   "Z"
+  ],
+  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+  "parts": [
+   [
+    -86.4,
+    337.0,
+    7.33,
+    11.2,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S294",
+  "name": "Valley roof 17",
+  "district": "Denny Hill",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V",
+   "W",
+   "X",
+   "Y",
+   "Z"
+  ],
+  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
+  "parts": [
+   [
+    -251.0,
+    505.0,
+    7,
+    12,
+    0
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S317",
+  "name": "Barn by the boardwalk",
+  "district": "Denny Hill",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V"
+  ],
+  "notes": "Peak at (520, 344) in V. Assumed local y of 375 m.",
+  "parts": [
+   [
+    -234.62,
+    372.54,
+    3.48,
+    4.92,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S318",
+  "name": "Board cabin at Third",
+  "district": "Denny Hill",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "Y"
+  ],
+  "notes": "",
+  "parts": [
+   [
+    -90.31,
+    347.6,
+    5.2,
+    9.58,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S319",
+  "name": "West cottage on Union",
+  "district": "Pike valley",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 160,
+    "id": "OBCWOPQPJVGLY",
+    "feature": "old u district house 2"
+   }
+  ],
+  "views": [],
+  "notes": "Gable constrained in X, Y and later U. Wall width and roof pitch fitted in fit_union.py.",
+  "parts": [
+   [
+    -57.74581,
+    200.17094,
+    5.49835,
+    7.66259,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S320",
+  "name": "East cottage on Union",
+  "district": "Pike valley",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 161,
+    "id": "2BCJJPSDS6VNA",
+    "feature": "old u district house 1"
+   }
+  ],
+  "views": [],
+  "notes": "Gable constrained in X, Y and later U. Wall width and roof pitch fitted in fit_union.py.",
+  "parts": [
+   [
+    -47.08487,
+    201.51497,
+    5.87281,
+    8.24344,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S321",
+  "name": "Third Avenue · paired vents",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "X"
+  ],
+  "notes": "The north gable with two circular vents is read from X at about (673, 440). Depth needs a second observation.",
+  "parts": [
+   [
+    -100.21,
+    198.705,
+    5.83,
+    5.49,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S322",
+  "name": "Board barn by the fence",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "Y"
+  ],
+  "notes": "Roof at (635, 523) in Y. Assumed local y of 217 m. Seek a second observation.",
+  "parts": [
+   [
+    -75.35557,
+    213.715,
+    4.41,
+    6.57,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S323",
+  "name": "Middle shed",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "Y"
+  ],
+  "notes": "Roof at (225, 592) in Y. Assumed local y of 234.35 m. Seek a second observation.",
+  "parts": [
+   [
+    -59.82913,
+    226.0,
+    4.32,
+    5.45,
+    1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S324",
+  "name": "West shed",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "Y"
+  ],
+  "notes": "Roof at (287, 574) in Y. Assumed local y of 226 m. Seek a second observation.",
+  "parts": [
+   [
+    -68.27684,
+    226.0,
+    3.92,
+    5.18,
+    1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S325",
+  "name": "East shed",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "Y"
+  ],
+  "notes": "Roof at (438, 586) in Y. Assumed local y of 226 m. Seek a second observation.",
+  "parts": [
+   [
+    -55.5843,
+    231.83,
+    4.63,
+    5.04,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S326",
+  "name": "Second avenue cottage",
+  "district": "First Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 296,
+    "id": "A5PL2UZNG5MC4",
+    "feature": "house 1"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -194.39297,
+    -71.34613,
+    6.8,
+    10.4,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S327",
+  "name": "House 2",
+  "district": "First Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 295,
+    "id": "I2HVLPE2LGP7Q",
+    "feature": "house 2"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -49.01094,
+    -204.82422,
+    8.64,
+    11.6,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S328",
+  "name": "Slope study · valley",
+  "district": "Union & University",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V"
+  ],
+  "notes": "Roof at (1485, 476) in V. Depth assumes local y of 119 m. Seek a second observation.",
+  "parts": [
+   [
+    -154.92646,
+    114.22,
+    7.2,
+    9.56,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S329",
+  "name": "Slope study · second",
+  "district": "Union & University",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V"
+  ],
+  "notes": "Roof at (2150, 497) in V. Depth assumes local y of 111 m. Seek a second observation.",
+  "parts": [
+   [
+    -193.98371,
+    111.0,
+    8.83,
+    12.3,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S330",
+  "name": "Slope study · cottage",
+  "district": "Union & University",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V"
+  ],
+  "notes": "Roof at (2225, 533) in V. Depth assumes local y of 70 m. Seek a second observation.",
+  "parts": [
+   [
+    -194.31308,
+    70.0,
+    7.12,
+    10.6,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S331",
+  "name": "Slope study · spring",
+  "district": "First Hill",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "V"
+  ],
+  "notes": "Roof at (2093, 408) in V. Depth assumes local y of -106 m. Seek a second observation.",
+  "parts": [
+   [
+    -159.76948,
+    -111.15,
+    8.6,
+    10.3,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S332",
+  "name": "Slope study · west",
+  "district": "Union & University",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "W"
+  ],
+  "notes": "Roof at (100, 543) in W. Depth assumes local y of 95 m. Seek a second observation.",
+  "parts": [
+   [
+    -234.90002,
+    89.75,
+    8.7,
+    10.5,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S333",
+  "name": "Slope study · white",
+  "district": "Union & University",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "W"
+  ],
+  "notes": "Roof at (365, 529) in W. Depth assumes local y of 26 m. Seek a second observation.",
+  "parts": [
+   [
+    -254.5524,
+    19.815,
+    8.82,
+    12.37,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S334",
+  "name": "Slope study · twin",
+  "district": "Union & University",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "W"
+  ],
+  "notes": "Roof at (432, 528) in W. Depth assumes local y of 80 m. Seek a second observation.",
+  "parts": [
+   [
+    -258.44442,
+    74.27,
+    8.48,
+    11.46,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S335",
+  "name": "Slope study · small",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "W"
+  ],
+  "notes": "Roof at (669, 661) in W. Depth assumes local y of 207 m. Seek a second observation.",
+  "parts": [
+   [
+    -265.01368,
+    203.025,
+    4.88,
+    7.95,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S370",
+  "name": "Territorial University",
+  "district": "Campus",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 340,
+    "id": "NSDH6QBXL33S2",
+    "feature": "Territorial University Peak"
+   },
+   {
+    "i": 79,
+    "id": "JU53PAB6RJ7GS",
+    "feature": "base of column"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    0,
+    0,
+    15,
+    24,
+    0
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S371",
+  "name": "Dexter Horton home",
+  "district": "Campus",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 77,
+    "id": "5FUGEKJWXOCEU",
+    "feature": "Dexter horton home back chimney"
+   },
+   {
+    "i": 80,
+    "id": "6E7VUAPITWI54",
+    "feature": "dexter horton home west peak"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -87,
+    -19,
+    22,
+    13,
+    0
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S372",
+  "name": "Northeast building",
+  "district": "Campus",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "AB"
+  ],
+  "notes": "Campus silhouette only. Identity and roof form need review.",
+  "parts": [
+   [
+    49.8,
+    50,
+    8.25,
+    13.85,
+    0
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S373",
+  "name": "University stables",
+  "district": "Campus",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 158,
+    "id": "DKGETP3COO3RC",
+    "feature": "uw stables"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    55,
+    -22.6,
+    8,
+    16,
+    0
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S374",
+  "name": "University Inn",
+  "district": "Campus",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 157,
+    "id": "STEHZGTNBXUVU",
+    "feature": "university inn"
+   }
+  ],
+  "views": [],
+  "notes": "Simple campus mass tied to a later roof observation. Verify the opening date.",
+  "parts": [
+   [
+    -50.8754,
+    87.07241,
+    9.32,
+    12,
+    0
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S375",
+  "name": "Professor’s Row",
+  "district": "Campus",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 307,
+    "id": "YVRQ5PFB7M3JC",
+    "feature": "professor's row"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -1.4686,
+    -78.80513,
+    7.68,
+    9.65,
+    0
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S376",
+  "name": "Professor’s Row 2",
+  "district": "Campus",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 259,
+    "id": "CBVZM7DFAPX4O",
+    "feature": "professor's row 2"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    4.87684,
+    -96.75075,
+    8.86,
+    9.04,
+    0
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S377",
+  "name": "H1 cottage",
+  "district": "Campus",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 339,
+    "id": "U2X3HK2ISYIZE",
+    "feature": "h1 north peak"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -30.44325,
+    -63.41326,
+    7.67,
+    10.23,
+    0
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S378",
+  "name": "Roadend cottage",
+  "district": "Campus",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 297,
+    "id": "H2CN3N7ZSVLI2",
+    "feature": "roadend little house"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -60.82487,
+    -61.11767,
+    6.86,
+    7.1,
+    0
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S379",
+  "name": "North wharf building",
+  "district": "Waterfront",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 116,
+    "id": "4SMJR34FTXY6Y",
+    "feature": "dock north west"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -396.69466,
+    -90.29224,
+    10,
+    13,
+    0
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S380",
+  "name": "Tiered dock house",
+  "district": "Waterfront",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 112,
+    "id": "6MRMTPHRS4NOC",
+    "feature": "tiered dock house"
+   }
+  ],
+  "views": [],
+  "notes": "",
+  "parts": [
+   [
+    -376.14508,
+    -8.86718,
+    13,
+    13,
+    0
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S381",
+  "name": "Professor’s Row 0",
+  "district": "Campus",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 260,
+    "id": "G6WNLVVW76KJK",
+    "feature": "professor's row 0"
+   }
+  ],
+  "views": [],
+  "notes": "North peak fixed. Width and depth follow the campus study. The west and east walls are inferred.",
+  "parts": [
+   [
+    -0.16121,
+    -68.67409,
+    5.65,
+    8.1,
+    3.14159
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S382",
+  "name": "First Yesler home",
+  "district": "Front Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 298,
+    "id": "Z6QVLEEG67ZEO",
+    "feature": "first yesler home north"
+   },
+   {
+    "i": 299,
+    "id": "NYLMMRJ45U7R4",
+    "feature": "first yesler home south"
+   }
+  ],
+  "views": [],
+  "notes": "Two parapet corners fix the bearing and 7.57 m width. Sash and gallery taken from AE. Check what survived from 1859 to 1878.",
+  "parts": [
+   [
+    -304.07642,
+    -583.22799,
+    7.56958,
+    10.6,
+    -1.51173
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S383",
+  "name": "Pioneer house",
+  "district": "Cherry & James",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 286,
+    "id": "MYJOIE5FEZBYS",
+    "feature": "pioneer house north porch post"
+   },
+   {
+    "i": 300,
+    "id": "ALD6OPOBQAQ74",
+    "feature": "pioneer house south porch post"
+   }
+  ],
+  "views": [],
+  "notes": "Two outside posts fix a 7.01 m span. Four posts visible in AF and AG. Wall setback and roof estimated.",
+  "parts": [
+   [
+    -178.84782,
+    -581.25086,
+    9.98534,
+    7.35,
+    -1.61502
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S384",
+  "name": "San Francisco Hotel",
+  "district": "Mill & Commercial",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 181,
+    "id": "M6VJERJJKECRS",
+    "feature": "san francisco hotel chimney"
+   }
+  ],
+  "views": [],
+  "notes": "AH shows a two-storey hotel with a raised gallery. The chimney and gallery could move with the building. The high shoulder is a separate estimate.",
+  "parts": [
+   [
+    -489.768,
+    -752.5223,
+    11.1,
+    16.2,
+    1.00356
+   ]
+  ],
+  "mesh": "town",
+  "walk": "sfhotel"
+ },
+ {
+  "id": "S385",
+  "name": "Clock shop on Front",
+  "district": "Front Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 316,
+    "id": "VZASFTWIWLKPC",
+    "feature": "middle of clock"
+   }
+  ],
+  "views": [],
+  "notes": "The hanging clock is solved. Shop width, windows and cornice are inferred from C, G, H and S. Occupancy in 1878 uncertain.",
+  "parts": [
+   [
+    -300.20228,
+    -439.8411,
+    10.4,
+    12.7,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "R323",
+  "name": "Shake shed · second roof?",
+  "district": "Waterfront",
+  "stage": "review",
+  "controls": [
+   {
+    "i": 323,
+    "id": "XR2XQ7SULI3J6",
+    "feature": "shake shed"
+   }
+  ],
+  "views": [
+   "A",
+   "AB",
+   "S"
+  ],
+  "notes": "Compare the small end gable in A and S to the long shed in B. Determine whether it is a separate structure.",
+  "point": [
+   -357.8308730229445,
+   -421.0526535953963
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=2QNA3C2JHUCFM&focus=OZSCKINPTCMKM"
+ },
+ {
+  "id": "R078",
+  "name": "House north of Horton",
+  "district": "Campus",
+  "stage": "review",
+  "controls": [
+   {
+    "i": 78,
+    "id": "MGDE4C2DUAKEQ",
+    "feature": "house north of dexter"
+   }
+  ],
+  "views": [],
+  "notes": "Check continuity between early and late observations and find the ridge in 1878.",
+  "point": [
+   -79.93112511069722,
+   16.077943659867053
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=NZ74MNEBL6ZRE&focus=V2CR5XJUZXHUO"
+ },
+ {
+  "id": "R058",
+  "name": "Belltown roof",
+  "district": "Denny Hill",
+  "stage": "review",
+  "controls": [
+   {
+    "i": 58,
+    "id": "ORZSY74M42VCM",
+    "feature": "cute belltown house"
+   }
+  ],
+  "views": [],
+  "notes": "Confirm the date and extend the bluff terrain before fitting the roof.",
+  "point": [
+   -346.3899624097262,
+   585.004429838092
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=IC3DTX24ASRCY&focus=4FO7LZHKQVYCG"
+ },
+ {
+  "id": "R239",
+  "name": "Blacksmith shop",
+  "district": "Denny Hill",
+  "stage": "review",
+  "controls": [
+   {
+    "i": 239,
+    "id": "X5RZFMQQ6UUAY",
+    "feature": "blacksmith east"
+   },
+   {
+    "i": 240,
+    "id": "6MDTNF6W3ABJI",
+    "feature": "blacksmith west"
+   }
+  ],
+  "views": [],
+  "notes": "Two roof ends are available. Establish whether the shop stood in 1878.",
+  "point": [
+   -186.6996553629553,
+   355.45880263066897
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=WMD3NNRYLZK46&focus=Z6ZNVPAGBGMZE"
+ },
+ {
+  "id": "R230",
+  "name": "Stable at the foot of Denny Hill",
+  "district": "Denny Hill",
+  "stage": "review",
+  "controls": [
+   {
+    "i": 230,
+    "id": "SM5E6YQMPE5CW",
+    "feature": "stable west wall top north"
+   },
+   {
+    "i": 231,
+    "id": "TL7GDEQ2KLFTW",
+    "feature": "stable west wall bottom south"
+   },
+   {
+    "i": 232,
+    "id": "MEH45RKNYVYF4",
+    "feature": "stable west wall top south"
+   },
+   {
+    "i": 264,
+    "id": "FU2J5K5FTN6DM",
+    "feature": "stable south"
+   },
+   {
+    "i": 265,
+    "id": "G3KSN3HCZW3XU",
+    "feature": "stable north"
+   }
+  ],
+  "views": [],
+  "notes": "Later phase. The south end is dated to 1884. Do not backdate without new evidence.",
+  "point": [
+   -199.46295051302053,
+   346.7470565147457
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=WMD3NNRYLZK46&focus=Z6ZNVPAGBGMZE"
+ },
+ {
+  "id": "R228",
+  "name": "Horse stable · east",
+  "district": "Denny Hill",
+  "stage": "review",
+  "controls": [
+   {
+    "i": 228,
+    "id": "PJXRJHE4QYI74",
+    "feature": "horse stable east"
+   }
+  ],
+  "views": [
+   "U"
+  ],
+  "notes": "Check whether the stable belongs to the later transport corridor.",
+  "point": [
+   -137.58714668516978,
+   362.11373109434237
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=WMD3NNRYLZK46&focus=LSRBBWP743OZQ"
+ },
+ {
+  "id": "R229",
+  "name": "Lower Denny Hill gable",
+  "district": "Denny Hill",
+  "stage": "review",
+  "controls": [
+   {
+    "i": 229,
+    "id": "DE5SBJPYYUM4E",
+    "feature": "denny hill foot west peak"
+   }
+  ],
+  "views": [
+   "U"
+  ],
+  "notes": "Test against the earlier panorama before assigning a year.",
+  "point": [
+   -153.74465211063983,
+   337.12688265103714
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=WMD3NNRYLZK46&focus=LSRBBWP743OZQ"
+ },
+ {
+  "id": "R155",
+  "name": "Swedish church tower",
+  "district": "Denny Hill",
+  "stage": "review",
+  "controls": [
+   {
+    "i": 155,
+    "id": "7FQZHZUH3IIWE",
+    "feature": "Swedish protestant tower"
+   }
+  ],
+  "views": [
+   "U"
+  ],
+  "notes": "Check identity and construction date. The later panorama alone cannot establish an 1878 building.",
+  "point": [
+   -98.6686967496137,
+   356.39030922098385
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=WMD3NNRYLZK46&focus=LSRBBWP743OZQ"
+ },
+ {
+  "id": "R130",
+  "name": "Small barn in the valley",
+  "district": "Denny Hill",
+  "stage": "review",
+  "controls": [
+   {
+    "i": 130,
+    "id": "AWKKX45AR6VQ4",
+    "feature": "little barn"
+   }
+  ],
+  "views": [],
+  "notes": "Verify the date of the first visible roof and terrain elevation.",
+  "point": [
+   138.76722880674106,
+   491.1267125235405
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=DESLAFCHFSGPS&focus=5GDXB3JZ3FDOU"
+ },
+ {
+  "id": "R176",
+  "name": "John Denny home",
+  "district": "Front Street",
+  "stage": "review",
+  "controls": [
+   {
+    "i": 176,
+    "id": "7YWYY4A3QDORA",
+    "feature": "John Denny home"
+   }
+  ],
+  "views": [],
+  "notes": "Last clear early evidence in 1871. Check the 1878 frontage.",
+  "point": [
+   -307.891997712269,
+   -253.61198055901548
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=KVYDAA6SNN3TQ&focus=FFP6G274WRNXG"
+ },
+ {
+  "id": "R267",
+  "name": "Arlington House",
+  "district": "Commercial Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 267,
+    "id": "2VEQLSCJXKVGM",
+    "feature": "arlington house NW corner"
+   }
+  ],
+  "views": [
+   "AL",
+   "W"
+  ],
+  "notes": "Corner fixed by 267. AL looks north at the long south wall. Projected cornice ends give about 18.3 m on Commercial and 30.5 m in depth. W and AL support the building by 1881. Its presence in 1878 remains uncertain.",
+  "parts": [
+   [
+    -451.22212,
+    -773.03234,
+    18.325,
+    30.5,
+    -2.13803
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
+  "walk": "arlington"
+ },
+ {
+  "id": "R222",
+  "name": "Hillory Butler home",
+  "district": "Cherry & James",
+  "stage": "review",
+  "controls": [
+   {
+    "i": 222,
+    "id": "OV6KKLJ4MH6XW",
+    "feature": "Hillory Butler Home"
+   }
+  ],
+  "views": [
+   "AF",
+   "AE"
+  ],
+  "notes": "Identify the house in AF and AE and check survival into 1878.",
+  "point": [
+   -244.18813640026082,
+   -582.5148668125217
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=JBMLNIQFMHCZW&focus=Q4TPL4XNVZGHI"
+ },
+ {
+  "id": "R251",
+  "name": "Brown church",
+  "district": "First Hill",
+  "stage": "review",
+  "controls": [
+   {
+    "i": 251,
+    "id": "NXYHEFDXIQ5J4",
+    "feature": "brown church west peak"
+   }
+  ],
+  "views": [],
+  "notes": "Compare roof line and site with the two later spires.",
+  "point": [
+   -242.2230640115424,
+   -203.3482530652485
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=KVYDAA6SNN3TQ&focus=FFP6G274WRNXG"
+ },
+ {
+  "id": "R049",
+  "name": "Episcopal spire",
+  "district": "Mill & Commercial",
+  "stage": "review",
+  "controls": [
+   {
+    "i": 49,
+    "id": "U3T2GOIIA5CWI",
+    "feature": "Episcopal Spire"
+   }
+  ],
+  "views": [
+   "T"
+  ],
+  "notes": "Confirm building phase and match a street facade.",
+  "point": [
+   -137.5235866785467,
+   -674.3229116807456
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=QF7PWVE3VL6M2&focus=T4ZHWOWX5WCMA"
+ },
+ {
+  "id": "R306",
+  "name": "Catholic spire",
+  "district": "Mill & Commercial",
+  "stage": "review",
+  "controls": [
+   {
+    "i": 306,
+    "id": "5QT7AXV2GHO56",
+    "feature": "RC Spire"
+   }
+  ],
+  "views": [
+   "V",
+   "U"
+  ],
+  "notes": "Determine date and trace the footprint beneath the spire.",
+  "point": [
+   -132.5901934634408,
+   -805.6538046864404
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=BJFL3VFU3HCQE&focus=U47TZBMJBAT6Y"
+ },
+ {
+  "id": "R302",
+  "name": "Foundry cupola",
+  "district": "Front Street",
+  "stage": "review",
+  "controls": [
+   {
+    "i": 302,
+    "id": "WAYMQT2ADXUSY",
+    "feature": "foundry cupola"
+   }
+  ],
+  "views": [],
+  "notes": "Verify the industrial parcel and date against the waterfront views.",
+  "point": [
+   -293.9712478567528,
+   -152.11416182210957
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=E2H53KJRYPU7Q&focus=XO4XFU6MQKDD6"
+ },
+ {
+  "id": "R188",
+  "name": "Settler building",
+  "district": "Front Street",
+  "stage": "review",
+  "controls": [
+   {
+    "i": 188,
+    "id": "BOB2NWLZLQZNC",
+    "feature": "southeast edge of settler building"
+   }
+  ],
+  "views": [
+   "AE"
+  ],
+  "notes": "Use the southeast corner in AE to search later views for a surviving facade.",
+  "point": [
+   -290.907689274309,
+   -551.6883113841682
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=XBJQNM7K52GFK&focus=MQ26V5UFOKH4W"
+ },
+ {
+  "id": "R290",
+  "name": "County courthouse",
+  "district": "Mill & Commercial",
+  "stage": "review",
+  "controls": [
+   {
+    "i": 290,
+    "id": "XLV2NDMIOWUEC",
+    "feature": "county court house se corner"
+   }
+  ],
+  "views": [],
+  "notes": "Verify building phase against maps and contemporary photographs.",
+  "point": [
+   -91.93998494267493,
+   -718.5763924479164
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=QF7PWVE3VL6M2&focus=T4ZHWOWX5WCMA"
+ },
+ {
+  "id": "S386",
+  "name": "Low board shed in X",
+  "district": "Pike valley",
+  "stage": "estimate",
+  "views": [
+   "X"
+  ],
+  "controls": [],
+  "notes": "Four roof picks in X at an assumed local y of 167 m. Check the depth with another station. The opening on the gable is interpreted.",
+  "mesh": "town",
+  "parts": [
+   [
+    -82.01516,
+    164.3021,
+    3.66246,
+    4.9158,
+    3.14159
+   ]
+  ]
+ },
+ {
+  "id": "S387",
+  "name": "Two-window shop by Occidental Grocery",
+  "district": "Mill & Commercial",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "I",
+   "K"
+  ],
+  "notes": "The taller false front immediately east of the grocery in I. Two upper windows are visible. K shows the row at an oblique angle. The assumed wall line sets the scale. Depth and survival to 1878 are uncertain.",
+  "parts": [
+   [
+    -314.13833,
+    -635.89266,
+    5.99079,
+    10.6,
+    2.57436
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=4YFERV3576Q52&focus=EC4PHACMIYORQ",
+  "walk": "millrow"
+ },
+ {
+  "id": "S388",
+  "name": "Real estate office on Mill",
+  "district": "Mill & Commercial",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "I",
+   "K"
+  ],
+  "notes": "The shorter false front in I has a real-estate sign, an off-centre entrance and a divided display window. K shows the row obliquely. The proprietor, rear wall and dates of occupancy remain open.",
+  "parts": [
+   [
+    -308.15892,
+    -638.3977,
+    6.1571,
+    8.4,
+    2.57436
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=4YFERV3576Q52&focus=EC4PHACMIYORQ",
+  "walk": "millrow"
+ },
+ {
+  "id": "S389",
+  "name": "Low gabled shop west of the grocery",
+  "district": "Mill & Commercial",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "E",
+   "K"
+  ],
+  "notes": "The front roof triangle is fitted in the January 1878 view E and eastward view K. The painted wording is unclear. I shows a different, taller front near the alley. The roof depth, openings and exact date of the change remain open.",
+  "parts": [
+   [
+    -333.32084,
+    -624.70076,
+    6.12584,
+    12.2,
+    2.57436
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=BWGZBZKV4HBZS&focus=2IS7N5VOX7ICO",
+  "walk": "millwest"
+ },
+ {
+  "id": "S390",
+  "name": "Paired shopfronts east of Commercial",
+  "district": "Mill & Commercial",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "E",
+   "K"
+  ],
+  "notes": "E shows a second low gable in January 1878. K shows two groups of glazed bays and paneled bases under the awning. One site covers both fronts. The division, back walls and roof beside the corner are inferred. Occupants and the date of K are uncertain.",
+  "parts": [
+   [
+    -338.26449,
+    -619.76376,
+    5.00171,
+    8.68,
+    2.57436
+   ],
+   [
+    -343.3549,
+    -616.40224,
+    6.2,
+    8.48,
+    2.57436
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=DXZZXEAQ3G4JQ&focus=JLHOM6JQDXII2",
+  "walk": "westmill"
+ },
+ {
+  "id": "S391",
+  "name": "West walk · two shop bays",
+  "district": "Commercial Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "M",
+   "AI"
+  ],
+  "notes": "M shows an awning continuing south of the curved parapet. The shop division and rear depth are inferred.",
+  "parts": [
+   [
+    -399.04221,
+    -609.32277,
+    11.08,
+    16,
+    1.00356
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=6ZIS2MAH76RBK&focus=D32GV6Y6TDLRO",
+  "walk": "arcade"
+ },
+ {
+  "id": "S392",
+  "name": "West walk · recessed store",
+  "district": "Commercial Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "M",
+   "AM"
+  ],
+  "notes": "The low fascia and shaded opening follow the west row in M. One mass spans the uncertain partition.",
+  "parts": [
+   [
+    -403.80456,
+    -619.77603,
+    11.53,
+    13,
+    1.00356
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=6ZIS2MAH76RBK&focus=D32GV6Y6TDLRO",
+  "walk": "arcade"
+ },
+ {
+  "id": "S393",
+  "name": "Horton bank · north neighbor",
+  "district": "Commercial Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "AO",
+   "M"
+  ],
+  "notes": "Low cornice and storefront beside the stone bank visible in AO and M. Rear depth estimated.",
+  "parts": [
+   [
+    -417.475,
+    -637.41894,
+    9.68,
+    17,
+    1.00356
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=NCLGPH5XIQWEM&focus=2UW2M6WEM4CDY",
+  "walk": "arcade"
+ },
+ {
+  "id": "S394",
+  "name": "Beer Hall frontage",
+  "district": "Commercial Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "N",
+   "AI",
+   "O"
+  ],
+  "notes": "N shows a projecting Beer Hall board and a lower shop beyond the miners’ supplies sign. Internal partitions unknown.",
+  "parts": [
+   [
+    -441.65123,
+    -675.47969,
+    12.8,
+    16,
+    1.00356
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6",
+  "walk": "commercial"
+ },
+ {
+  "id": "S395",
+  "name": "West side · narrow display bays",
+  "district": "Commercial Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "N",
+   "O"
+  ],
+  "notes": "N shows dark, narrow openings beyond the two-storey shop. Wall depth and exact length inferred.",
+  "parts": [
+   [
+    -454.52412,
+    -695.59302,
+    10.9,
+    15,
+    1.00356
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6",
+  "walk": "commercial"
+ },
+ {
+  "id": "S396",
+  "name": "Shop beside New England House",
+  "district": "Commercial Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 221,
+    "id": "YGJM4KPF5JJ2K",
+    "feature": "parapet 2"
+   }
+  ],
+  "views": [
+   "N",
+   "O",
+   "AD"
+  ],
+  "notes": "Tall false front with an upper sign panel in O and projecting cornice in N. The earlier parapet is a siting guide only.",
+  "parts": [
+   [
+    -460.13808,
+    -704.31212,
+    9.68,
+    16,
+    1.00356
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6",
+  "walk": "commercial"
+ },
+ {
+  "id": "S397",
+  "name": "New England House · north annex",
+  "district": "Commercial Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "N",
+   "O"
+  ],
+  "notes": "Shorter cornice adjoins the tall hotel. The bay division and use of the upper floor are uncertain.",
+  "parts": [
+   [
+    -464.71068,
+    -711.08021,
+    6.47,
+    17,
+    1.00356
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6",
+  "walk": "commercial"
+ },
+ {
+  "id": "S398",
+  "name": "New England House",
+  "district": "Commercial Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "N",
+   "O"
+  ],
+  "notes": "Three storeys, six upper bays and cornice brackets in N and O. Placement bounded by the 1884 hotel lot and projected sidewalk. Back wall inferred.",
+  "parts": [
+   [
+    -474.34881,
+    -719.5833,
+    18.07,
+    23,
+    1.00356
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6",
+  "walk": "newengland"
+ },
+ {
+  "id": "S399",
+  "name": "East arcade · northern shops",
+  "district": "Commercial Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "M",
+   "AM",
+   "AK"
+  ],
+  "notes": "M shows several bays under a continuous awning. One volume represents the unresolved division behind the posts.",
+  "parts": [
+   [
+    -368.2417,
+    -630.00605,
+    13.65,
+    15,
+    -2.13803
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=6ZIS2MAH76RBK&focus=D32GV6Y6TDLRO",
+  "walk": "arcade"
+ },
+ {
+  "id": "S400",
+  "name": "East arcade · covered walk",
+  "district": "Commercial Street",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 199,
+    "id": "ZFR5BP5Z2OJQA",
+    "feature": "covered walk parapet south"
+   },
+   {
+    "i": 200,
+    "id": "67KS4CSBRQ6Z4",
+    "feature": "covered walk parapet"
+   }
+  ],
+  "views": [
+   "AM",
+   "AK",
+   "M"
+  ],
+  "notes": "Two ends of the earlier parapet in AM and AK. M supports a continuous colonnade here. Exact 1878 tenancy unknown.",
+  "parts": [
+   [
+    -374.40651,
+    -639.05007,
+    8.05,
+    14,
+    -2.13803
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=5V3A65FZUJ6FM&focus=YLKFQBLLJ2WKQ",
+  "walk": "arcade"
+ },
+ {
+  "id": "S401",
+  "name": "East arcade · middle storefronts",
+  "district": "Commercial Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "M",
+   "AK"
+  ],
+  "notes": "A lower parapet and a narrow run of posts continue toward Washington. Width approximates the visible roof break.",
+  "parts": [
+   [
+    -378.14894,
+    -648.25598,
+    11.36,
+    18,
+    -2.13803
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=6ZIS2MAH76RBK&focus=D32GV6Y6TDLRO",
+  "walk": "arcade"
+ },
+ {
+  "id": "S402",
+  "name": "East arcade · south storefronts",
+  "district": "Commercial Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "M",
+   "AJ",
+   "AK"
+  ],
+  "notes": "M shows a continuous covered sidewalk. Earlier shop divisions in AK may have changed. Depth is provisional.",
+  "parts": [
+   [
+    -386.67982,
+    -658.78059,
+    15.42,
+    15,
+    -2.13803
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=6ZIS2MAH76RBK&focus=D32GV6Y6TDLRO",
+  "walk": "arcade"
+ },
+ {
+  "id": "S403",
+  "name": "Washington crossing · low shop",
+  "district": "Commercial Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "N",
+   "AJ",
+   "AD"
+  ],
+  "notes": "Low storefront immediately north of the livery in N. The assignment of the wall behind its awning is uncertain.",
+  "parts": [
+   [
+    -406.01518,
+    -684.29202,
+    6.27,
+    12,
+    -2.13803
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6",
+  "walk": "commercial"
+ },
+ {
+  "id": "S404",
+  "name": "Low shop north of Brunswick",
+  "district": "Commercial Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "N",
+   "O"
+  ],
+  "notes": "N and O show a distinct step between the tall hotel and the stable. The bracket sign faces the street in N.",
+  "parts": [
+   [
+    -415.99113,
+    -701.90534,
+    11.0,
+    14,
+    -2.13803
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6",
+  "walk": "commercial"
+ },
+ {
+  "id": "S405",
+  "name": "Main Street · east corner shops",
+  "district": "Commercial Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "N",
+   "O",
+   "AJ"
+  ],
+  "notes": "Low clapboard range with two distinct window groups south of the Brunswick. AJ shows the earlier Pony Saloon site. Interior divisions unknown.",
+  "parts": [
+   [
+    -439.07422,
+    -738.77133,
+    12.69,
+    15,
+    -2.13803
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6",
+  "walk": "commercial"
+ },
+ {
+  "id": "S406",
+  "name": "Felker House",
+  "district": "Jackson Street",
+  "stage": "control",
+  "mesh": "town",
+  "parts": [
+   [
+    -557.46875,
+    -812.97982,
+    10.58,
+    7.38,
+    -0.56723
+   ],
+   [
+    -559.90332,
+    -821.04477,
+    6.02,
+    8.84,
+    -0.56723
+   ],
+   [
+    -570.28327,
+    -828.34785,
+    3.02,
+    10.84,
+    -0.56723
+   ]
+  ],
+  "controls": [
+   {
+    "i": 53,
+    "id": "YEYKJTR7M5G4W",
+    "feature": "Felker house west peak"
+   },
+   {
+    "i": 51,
+    "id": "VHKFBZJIILQPA",
+    "feature": "felker shed chimney"
+   }
+  ],
+  "views": [
+   "AP",
+   "AQ",
+   "AL",
+   "AR"
+  ],
+  "walk": "felker",
+  "source": "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2584",
+  "notes": "Built in 1853 and lost in the 1889 fire. Peiser’s circa 1880 print shows the five-bay Jackson Street front, crossed rails and east wing. The coal wharf view shows the west gable and returning gallery. The 1888 lodging footprint guides the ell. Yard, rear openings, shed extent and ground level are estimates."
+ },
+ {
+  "id": "S407",
+  "name": "Commercial · west gable dwelling",
+  "district": "Jackson Street",
+  "stage": "control",
+  "mesh": "town",
+  "parts": [
+   [
+    -548.48309,
+    -848.67202,
+    7.24,
+    11.46,
+    -2.13803
+   ]
+  ],
+  "controls": [
+   {
+    "i": 226,
+    "id": "ORM5VXBDTU4PG",
+    "feature": "north of standard oil, west peak"
+   }
+  ],
+  "views": [
+   "AL",
+   "AQ"
+  ],
+  "walk": "yards",
+  "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
+  "notes": "The west peak is picked in AL. The 1888 dwelling footprint helps set depth. Its presence in 1878 is uncertain."
+ },
+ {
+  "id": "S408",
+  "name": "Felker yard · low plank outbuilding",
+  "district": "Jackson Street",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -575.63477,
+    -835.85682,
+    5.2,
+    6.6,
+    -0.56723
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AL",
+   "AQ"
+  ],
+  "walk": "yards",
+  "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
+  "notes": "Low service roof below the shed chimney in AL. The partition and depth are estimates."
+ },
+ {
+  "id": "S409",
+  "name": "King approach · cross-gabled workshop",
+  "district": "Jackson Street",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -566.72351,
+    -852.85725,
+    7.7,
+    11,
+    -2.13803
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AQ",
+   "AL"
+  ],
+  "walk": "yards",
+  "source": "https://viewfinder.bmander.com/world?sta=2Z7FHBCWTFGNS&focus=HH7ZPXYJ63YPU",
+  "notes": "Small dark gable between the shed and the ramp in AQ. Depth along the line of sight is assumed."
+ },
+ {
+  "id": "S410",
+  "name": "South end · shore store",
+  "district": "King Street",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -563.8339,
+    -871.77206,
+    10.7,
+    12.4,
+    -0.56723
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AS",
+   "AQ"
+  ],
+  "walk": "king",
+  "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
+  "notes": "Dark double-door building with a roof flue at the left of AS. Its south face is placed against the landing."
+ },
+ {
+  "id": "S411",
+  "name": "King approach · yard shed",
+  "district": "Jackson Street",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -554.13351,
+    -872.14201,
+    4.24,
+    6.23,
+    -0.56723
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AS"
+  ],
+  "walk": "king",
+  "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
+  "notes": "The smaller roof behind the shore store in AS. Extent estimated."
+ },
+ {
+  "id": "S412",
+  "name": "East bank · white gable house",
+  "district": "Jackson Street",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -528.90839,
+    -878.96381,
+    7.5,
+    10.4,
+    -2.13803
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AS",
+   "AQ"
+  ],
+  "walk": "yards",
+  "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
+  "notes": "The narrow two-storey white house at left in AS. The front is assumed close to the east fence line."
+ },
+ {
+  "id": "S413",
+  "name": "East bank · low gable by the pier",
+  "district": "King Street",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -536.93036,
+    -890.21576,
+    5.7,
+    8.8,
+    1.00356
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AS"
+  ],
+  "walk": "king",
+  "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
+  "notes": "Pale gable and low wall immediately above the unfinished deck in AS. Function unknown."
+ },
+ {
+  "id": "S414",
+  "name": "East bank · board shed",
+  "district": "Jackson Street",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -534.53624,
+    -883.27516,
+    3.44,
+    5.7,
+    1.00356
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AS"
+  ],
+  "walk": "yards",
+  "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
+  "notes": "Small near roof among the pickets at the end of the raised walk."
+ },
+ {
+  "id": "S415",
+  "name": "Commercial · paired south gables",
+  "district": "Jackson Street",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -484.39933,
+    -807.72133,
+    6.5,
+    12.4,
+    -0.56723
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AL"
+  ],
+  "walk": "jackson",
+  "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
+  "notes": "Eastern gable of the light cottages seen to the right of the Arlington in AL. Street setback based on the 1884 sheet."
+ },
+ {
+  "id": "S416",
+  "name": "Commercial · second gable",
+  "district": "Jackson Street",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -477.57847,
+    -811.82956,
+    7.66,
+    13.7,
+    -0.56723
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AL"
+  ],
+  "walk": "jackson",
+  "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
+  "notes": "Adjacent gable in AL. Occupant and construction date unresolved."
+ },
+ {
+  "id": "S417",
+  "name": "North of Jackson · yard building",
+  "district": "Jackson Street",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -523.50707,
+    -792.83788,
+    6.3,
+    8.7,
+    -0.56723
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AL"
+  ],
+  "walk": "jackson",
+  "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
+  "notes": "Low dark south face across Jackson in AL. Position estimated to the west of the Peiser sightline."
+ },
+ {
+  "id": "S418",
+  "name": "Commercial · eastern boarding house",
+  "district": "Jackson Street",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -515.67694,
+    -865.69507,
+    10.74,
+    16.8,
+    -2.13803
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AS",
+   "AQ"
+  ],
+  "walk": "yards",
+  "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
+  "notes": "Larger building behind the small white house in AS. Footprint informed by the 1884 boarding house. Use in 1878 unknown."
+ },
+ {
+  "id": "S419",
+  "name": "King Street · freight depot",
+  "district": "King Street",
+  "stage": "control",
+  "mesh": "town",
+  "parts": [
+   [
+    -465.9453,
+    -954.18821,
+    8.9,
+    28.08668,
+    -2.14987
+   ]
+  ],
+  "controls": [
+   {
+    "i": 55,
+    "id": "ZGNOLN6TH3IWW",
+    "feature": "store house east"
+   },
+   {
+    "i": 56,
+    "id": "MDJSRQMPCZ6DE",
+    "feature": "store house west"
+   }
+  ],
+  "views": [
+   "AS",
+   "AQ",
+   "AU"
+  ],
+  "walk": "depot",
+  "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
+  "notes": "Both ends of the long ridge are measured. West end follows the two upper windows and entrance visible in AS. Borrowed from the 1880 print."
+ },
+ {
+  "id": "S420",
+  "name": "Railway · engine house",
+  "district": "King Street",
+  "stage": "control",
+  "mesh": "town",
+  "parts": [
+   [
+    -454.99368,
+    -1005.24873,
+    12.4,
+    30.6,
+    2.57436
+   ]
+  ],
+  "controls": [
+   {
+    "i": 54,
+    "id": "4I6GZQHEPUJ5G",
+    "feature": "locomotive house north peak"
+   }
+  ],
+  "views": [
+   "AS",
+   "AU"
+  ],
+  "walk": "depot",
+  "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
+  "notes": "North ridge tip surveyed in the yard and Beacon Hill views. The length is read from the later Sanborn sheet."
+ },
+ {
+  "id": "S421",
+  "name": "King Street · trackside cabin",
+  "district": "King Street",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -513.57639,
+    -951.45432,
+    5.32,
+    9.8,
+    1.00356
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AS"
+  ],
+  "walk": "depot",
+  "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
+  "notes": "Small dark gable right of the tracks in AS. Position along the track is provisional."
+ },
+ {
+  "id": "S422",
+  "name": "Railway · white office",
+  "district": "King Street",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -505.31555,
+    -957.84346,
+    5.4,
+    7,
+    1.00356
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AS"
+  ],
+  "walk": "depot",
+  "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
+  "notes": "Second small gable next to the trackside cabin in AS. Use inferred."
+ },
+ {
+  "id": "S423",
+  "name": "Sash and door works",
+  "district": "King Street",
+  "stage": "control",
+  "mesh": "town",
+  "parts": [
+   [
+    -594.41004,
+    -914.84338,
+    18,
+    31.4,
+    -0.56723
+   ]
+  ],
+  "controls": [
+   {
+    "i": 35,
+    "id": "CPH2OM2LUOW6E",
+    "feature": "Stetson and Post south eave"
+   },
+   {
+    "i": 39,
+    "id": "IUVYAVFQ3RF5K",
+    "feature": "sash and door factory sign south"
+   },
+   {
+    "i": 40,
+    "id": "KW5PYU7C7WPMC",
+    "feature": "sash and door factory sign north"
+   },
+   {
+    "i": 52,
+    "id": "ZSEFCIVZJMCRK",
+    "feature": "Stetson and post smoke stack"
+   }
+  ],
+  "views": [
+   "AT",
+   "AQ",
+   "AU"
+  ],
+  "walk": "works",
+  "source": "https://viewfinder.bmander.com/world?sta=3IE6CZ3OOZ7FI&focus=PHEDH73K5YXK6",
+  "notes": "Sign ends, eave and smokestack are anchored. Earlier works interpreted from the 1880 print. The later outer sawmill and tower are omitted."
+ },
+ {
+  "id": "S424",
+  "name": "Railway · yard store",
+  "district": "King Street",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -522.55463,
+    -905.99026,
+    4.5,
+    7.6,
+    -2.13803
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AQ",
+   "AS"
+  ],
+  "walk": "king",
+  "source": "https://viewfinder.bmander.com/world?sta=2Z7FHBCWTFGNS&focus=HH7ZPXYJ63YPU",
+  "notes": "Small shed at the head of the pile deck. Length estimated from the railway yard view."
+ },
+ {
+  "id": "S150",
+  "name": "White house on South Second",
+  "district": "Lava Beds",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -327.13697,
+    -742.89023,
+    7.5,
+    14.55,
+    -0.56723
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "P",
+   "AU"
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=W6CV2RO7JXASE&focus=T6XVQBDTIYWPQ",
+  "notes": "Four upper sashes and a blank south gable in P. The 66 ft street and visible windows suggest a closer, smaller building. The P/AU identification of point 178 is unresolved. This site uses the P estimate.",
+  "walk": "whitehouse"
+ },
+ {
+  "id": "S425",
+  "name": "Twin-sash plank building",
+  "district": "Lava Beds",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -356.85604,
+    -729.79661,
+    5.59,
+    6.3,
+    -0.56723
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "P"
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=W6CV2RO7JXASE&focus=T6XVQBDTIYWPQ",
+  "notes": "Two six-light windows in a weathered plank gable on piles. Width depends on the assumed Washington Street setback. Only P shows the openings clearly.",
+  "walk": "smithy"
+ },
+ {
+  "id": "S426",
+  "name": "Yard gable and lean-to",
+  "district": "Lava Beds",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -349.21507,
+    -728.11351,
+    4.46,
+    8.95,
+    -0.56723
+   ],
+   [
+    -352.78811,
+    -733.72207,
+    5.0,
+    4.35,
+    -0.56723
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "P"
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=W6CV2RO7JXASE&focus=T6XVQBDTIYWPQ",
+  "notes": "P shows a broad shingled lean-to, a single south window and a brick chimney in front of the gable. Their connection and rear depth are estimates.",
+  "walk": "smithy"
+ },
+ {
+  "id": "S427",
+  "name": "Wagon and blacksmith shop",
+  "district": "Lava Beds",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -338.34359,
+    -695.05205,
+    8.0,
+    15.65,
+    1.00356
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "P"
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=W6CV2RO7JXASE&focus=T6XVQBDTIYWPQ",
+  "notes": "The high board in P reads WAGON … BLACKSMITH SHOP. The shop faces the road in this interpretation. Its depth, doors, sign punctuation and survival to 1878 are uncertain.",
+  "walk": "smithy"
+ },
+ {
+  "id": "S428",
+  "name": "Dark cross-gable beside white house",
+  "district": "Lava Beds",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -332.03002,
+    -751.65955,
+    5.06,
+    8.85,
+    -2.13803
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "P"
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=W6CV2RO7JXASE&focus=T6XVQBDTIYWPQ",
+  "notes": "The upper sash, two lower sashes and entrance face west in P. The narrow front projects beyond the white wall. Whether the two structures communicated is unknown.",
+  "walk": "whitehouse"
+ },
+ {
+  "id": "S429",
+  "name": "White gable behind the Yesler house",
+  "district": "First Hill",
+  "stage": "control",
+  "mesh": "town",
+  "parts": [
+   [
+    -133.69493,
+    -455.16891,
+    6.72,
+    9.6,
+    -1.5708
+   ]
+  ],
+  "controls": [
+   {
+    "i": 99,
+    "id": "ONVT3CZ5CSOHS",
+    "feature": "white building behind yesler home"
+   }
+  ],
+  "views": [
+   "P"
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=W6CV2RO7JXASE&focus=T6XVQBDTIYWPQ",
+  "notes": "The low peak can be picked out below Three Posts in AG and AD. Its west end is fixed. Hidden dimensions, hillside cut and openings are estimates."
+ },
+ {
+  "id": "S430",
+  "name": "Small gable east of Three Posts",
+  "district": "First Hill",
+  "stage": "control",
+  "mesh": "town",
+  "parts": [
+   [
+    -140.58805,
+    -483.67071,
+    6.48,
+    8.6,
+    -1.5708
+   ]
+  ],
+  "controls": [
+   {
+    "i": 98,
+    "id": "Y2YN7FVXSWIM6",
+    "feature": "right of behind yesler home"
+   }
+  ],
+  "views": [
+   "P"
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=W6CV2RO7JXASE&focus=T6XVQBDTIYWPQ",
+  "notes": "The low gable in P, AD, AG and AV has a central door with openings on either side in AG. Its length and the ground behind the house are inferred."
+ },
+ {
+  "id": "S431",
+  "name": "D. R. Lord home",
+  "district": "First Hill",
+  "stage": "control",
+  "mesh": "town",
+  "parts": [
+   [
+    5.65487,
+    -343.61857,
+    8.76,
+    11.2,
+    -1.5708
+   ]
+  ],
+  "controls": [
+   {
+    "i": 216,
+    "id": "GGK2CHTKYSHNO",
+    "feature": "D. R. Lord Home"
+   }
+  ],
+  "views": [
+   "P"
+  ],
+  "source": "https://viewfinder.bmander.com/world?sta=W6CV2RO7JXASE&focus=T6XVQBDTIYWPQ",
+  "notes": "The ridge above Three Posts appears in P, AG, AK, AM and AV. A porch and a stack are interpreted from AG. Attribution follows the Viewfinder label. Footprint and local grade are estimates."
+ },
+ {
+  "id": "S432",
+  "name": "Charles and Ellander Plummer home",
+  "district": "Jackson Street",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -402.5178,
+    -868.38146,
+    9.16444,
+    7.36797,
+    -0.56723
+   ],
+   [
+    -395.45677,
+    -873.19372,
+    7.91723,
+    13.7401,
+    -0.56723
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AB",
+   "AW",
+   "AX"
+  ],
+  "walk": "plummer",
+  "source": "https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1250",
+  "notes": "The 1884 and 1888 Sanborn sheets show the cross wing on the northeast corner of Jackson and Occidental. Two street photographs guide the verandas and shutters. AB looks toward the property through a much larger stand of trees. Its individual roof is uncertain."
+ },
+ {
+  "id": "S433",
+  "name": "Plummer yard · service building",
+  "district": "Jackson Street",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -392.15594,
+    -882.99164,
+    7.41,
+    5.05,
+    -0.56723
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AW"
+  ],
+  "walk": "plummer",
+  "source": "https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1250",
+  "notes": "The low service roof east of the Jackson gallery in AW is near the wood shed mapped in 1884. The roof shape and extent are inferred."
+ },
+ {
+  "id": "S434",
+  "name": "Main Street · pale north gable",
+  "district": "Main and South Second",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -392.3642,
+    -763.36368,
+    6.2567,
+    13.62,
+    -0.56723
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AB",
+   "AR"
+  ],
+  "walk": "mainroofs",
+  "source": "https://www.loc.gov/item/75696660/",
+  "notes": "The pale triangle above the school roof in AB is a candidate for the gable under the trees in AR. Two upper openings are suggested in AB. The south end, windows and use are uncertain."
+ },
+ {
+  "id": "S435",
+  "name": "Main Street · long roof",
+  "district": "Main and South Second",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -401.88417,
+    -754.85971,
+    7.1222,
+    12.7393,
+    1.00356
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AB",
+   "AR"
+  ],
+  "walk": "mainroofs",
+  "source": "https://www.loc.gov/item/75696660/",
+  "notes": "The light ridge west of the pale gable in AB has a possible counterpart in AR. One continuous roof is assumed. The prints cannot resolve the number of occupancies or buildings below it."
+ },
+ {
+  "id": "S436",
+  "name": "South Second · old dwelling",
+  "district": "Main and South Second",
+  "stage": "estimate",
+  "mesh": "town",
+  "parts": [
+   [
+    -423.13994,
+    -828.36969,
+    6.12,
+    14.5,
+    1.00356
+   ]
+  ],
+  "controls": [],
+  "views": [
+   "AB",
+   "AR"
+  ],
+  "walk": "oldhouse",
+  "source": "https://www.loc.gov/item/75696660/",
+  "notes": "The west side of South Second has a dwelling here in 1884, marked D. (Old) in 1888. Glover depicts small buildings along this side in 1878. Its presence that year is tentative. AB and AR give context only."
+ },
+ {
+  "id": "S437",
+  "name": "Main Street · probable Seattle Soap Factory",
+  "district": "Main and South Second",
+  "stage": "estimate",
+  "mesh": "town",
+  "controls": [],
+  "views": [
+   "AB",
+   "AR"
+  ],
+  "walk": "soap",
+  "parts": [
+   [
+    -368.36197,
+    -823.45759,
+    19.8,
+    9.15,
+    -0.56723
+   ],
+   [
+    -373.71319,
+    -827.46498,
+    9.92,
+    3.36,
+    -0.56723
+   ],
+   [
+    -378.75641,
+    -823.73039,
+    2.44,
+    2.44,
+    -0.56723
+   ]
+  ],
+  "source": "https://www.loc.gov/item/75696660/",
+  "evidence": "survey/Seattle-Soap-Factory.pdf",
+  "notes": "Glover shows a tall chimney, two storeys and a low wing north of the Plummer home. Enoch & Heckson advertised at this intersection on April 1, 1878. By July 6 they had opened on Commercial Street. The southeast corner is inferred. AB and AR show the area through trees. Neither establishes the tenant or dimensions."
+ },
+ {
+  "id": "S438",
+  "name": "Main Street · probable Plummer stable",
+  "district": "Main and South Second",
+  "stage": "estimate",
+  "mesh": "town",
+  "controls": [],
+  "views": [
+   "AB",
+   "AR"
+  ],
+  "walk": "stable",
+  "parts": [
+   [
+    -352.47074,
+    -794.2699,
+    21.4,
+    10.7,
+    -0.56723
+   ]
+  ],
+  "source": "https://www.loc.gov/item/75696660/",
+  "evidence": "survey/stable.html",
+  "notes": "Glover draws a wide wagon entrance and two loft openings facing South Second. Seattle rented Mrs. Plummer’s stable for its fire engine. Property notices connect both the Plummers and W. H. Bow to lot 4 here in 1880. The 1878 occupant is uncertain. AB and AR provide context only."
+ }
+]

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Above the schoolhouse · Seattle, circa 1878</title>
+<style>
+@font-face{font-family:serifFace;src:url(../serif.woff2)}@font-face{font-family:labels;src:url(../sans.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#f4f0e7;color:#202f30;font:15px/1.6 labels,Arial,sans-serif}main{width:min(1180px,92%);margin:32px auto 58px}
+header,nav,.bar,.caption{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #263f4080;padding-bottom:15px}h1,h2{font-family:serifFace,Georgia,serif;font-weight:400;line-height:1.15;margin:0}h1{font-size:clamp(32px,4vw,52px);letter-spacing:-.03em;margin:10px 0}h2{font-size:24px}
+small{letter-spacing:.15em;text-transform:uppercase;font-size:11px;color:#49635f}
+a{color:#075d60;text-decoration-thickness:1px;text-underline-offset:4px}
+nav a{font-size:14px;padding:9px 15px;border:1px solid #255555;border-radius:3px;text-decoration:none}
+nav a:first-child{background:#183e40;color:white}
+section{display:grid;grid-template-columns:1.5fr 1fr;gap:4%;margin:14px 0 20px}
+.bar{min-height:54px} .caption{font-size:14px;padding:7px 0 16px}
+svg{width:100%;display:block;overflow:hidden;background:#e3ddcc;outline:1px solid #35302226}
+path{fill:none;stroke:currentColor;stroke-width:.87;stroke-linejoin:round;stroke-linecap:round}
+.marks{filter:drop-shadow(0 0 .45px white)}.a{color:#af3928}.b{color:#00656a}.c{color:#594182}.d{color:#34484a}
+#plan path{fill:currentColor;fill-opacity:.2}
+circle{fill:currentColor;stroke:white;stroke-width:.35}
+text{fill:white;text-anchor:middle;font:bold 5px Arial}
+label{font-size:13px;cursor:pointer}input{accent-color:#174a4d;vertical-align:middle}
+button{border:1px solid #49635f;border-radius:3px;padding:6px 12px;font:13px labels;cursor:pointer;color:inherit;background:none}
+button[aria-pressed=true]{background:#183e40;color:white}
+.clean .marks{visibility:hidden}
+footer{display:grid;grid-template-columns:repeat(3,1fr);gap:3%;border-top:1px solid #263f4080;padding-top:20px}p{margin:8px 0 16px}h2 b{font:16px labels;vertical-align:middle}
+aside{font-size:13px;color:#55625d;border-top:1px solid #263f4030;padding-top:14px}
+@media(max-width:780px){main{margin-top:18px}section,footer{display:block}article{padding-bottom:12px}.bar{min-height:60px}h2{font-size:21px}.caption{font-size:12px}header{gap:6px}}
+</style></head><body><main>
+<header><div><small>Seattle &nbsp; / &nbsp; circa 1878 &nbsp; / &nbsp; South Second</small>
+<h1>Above the schoolhouse</h1></div><nav><a href="../?place=mainroofs">Walk on Main Street</a><a href="../?place=plummer">Plummer home</a></nav></header>
+<section><div>
+<div class="bar"><h2>Two sightlines</h2><label><input id="lines" checked type="checkbox"> Show estimates</label></div>
+<svg aria-label="Cupola photograph with the pale gable and the lower ridge above the school roof" role="img" viewBox="525 368 293 108"><image href="10.jpg" width="2200" height="1508"/><g class="marks" id="AB"></g></svg>
+<div class="caption"><span>AB &nbsp; University cupola</span><a href="../?place=mainroofs&amp;photo=AB&amp;mark=roofs">Compare model ↗</a></div>
+<svg aria-label="Denny Hill view with the same two proposed rooflines under the trees" role="img" viewBox="937 508 293 108"><image href="5.jpg" width="2996" height="1648"/><g class="marks" id="AR"></g></svg>
+<div class="caption"><span>AR &nbsp; Denny Hill</span><a href="../?place=mainroofs&amp;photo=AR&amp;mark=roofs">Compare model ↗</a></div>
+<p>The two distant views suggest a pair of roofs north of Main Street. They appear close to Plummer’s trees from the cupola, but the gable falls about 100 metres farther north.</p>
+</div>
+<div><div class="bar"><h2>Sanborn plans</h2><div><button aria-pressed="true">1884</button> <button aria-pressed="false">1888</button></div></div>
+<svg id="plan" role="img" aria-label="Map with the two estimates north of Main and the old dwelling across South Second from Plummer" viewBox="0 118 145 174">
+<image id="sheet" href="main-block-1884.jpg" x="0" y="118" width="145" height="174"/>
+<g class="marks">
+<g class="a"><path d="M66.04 158.63h6.26v13.62h-6.26z M69.17 158.63v-7"/><circle cx="69.17" cy="148" r="4.1"/><text x="69.17" y="149.8">1</text></g>
+<g class="b"><path d="M50.2 159.82h12.74v7.12H50.2z M50.2 163.38H43"/><circle cx="40" cy="163.38" r="4.1"/><text x="40" y="165.1">2</text></g>
+<g class="c"><path d="M70.89 233.74h14.5v6.12h-14.5z M70.89 236.8H64"/><circle cx="60.5" cy="236.8" r="4.1"/><text x="60.5" y="238.6">3</text></g>
+<g class="d"><path d="M112.45 255.78h9.16v-2.92h7.92v13.74h-7.92v-3.45h-9.16z M125 252.86v-6"/><circle cx="125" cy="243" r="4.1"/><text x="125" y="244.8">P</text></g>
+</g></svg>
+<div class="caption"><span>North ↑ &nbsp; · &nbsp; P &nbsp; Plummer home</span><a href="../?place=oldhouse">Visit dwelling 3 ↗</a></div></div></section>
+<footer><article><h2 class="a"><b>01</b> &nbsp; North gable</h2><p>Two dark openings are visible below the pale peak. The model extends the ridge south toward Main. Its length and street entrance are inferred.</p></article>
+<article><h2 class="b"><b>02</b> &nbsp; Long roof</h2><p>A pale strip runs west beside the gable in both views. I modeled it as one roof. The photographs leave open how many buildings stood beneath it.</p></article>
+<article><h2 class="c"><b>03</b> &nbsp; Old dwelling</h2><p>This house appears on both later maps. Switch to 1888 to see “D. (Old)”. Its presence in 1878 is tentative, and the photographs do not isolate its roof.</p></article></footer>
+<aside>Both camera poses come from Viewfinder. The colored roof lines show a local fit to <a href="main-roofs.json">seven picks on each print</a>. The Sanborn plans from the Viewfinder tile layer postdate the photographs and show later buildings on the same blocks. <a href="https://www.loc.gov/item/75696660/">Glover’s 1878 panorama</a> gives a broader view of the streets and gardens.</aside>
+</main>
+<script>
+document.querySelector('#lines').onchange=e=>document.body.classList.toggle('clean',!e.target.checked);
+const buttons=document.querySelectorAll('button');
+for(const button of buttons)button.onclick=()=>{
+ for(const b of buttons)b.setAttribute('aria-pressed',b===button);
+ document.querySelector('#sheet').setAttribute('href','main-block-'+button.textContent+'.jpg');
+};
+fetch('main-roofs.json').then(r=>r.json()).then(({views})=>{
+ for(const [k,{fit:f}] of Object.entries(views)){
+  function label(n,[x,y]){
+   return '<path d="M'+x+' '+(y-3)+'v-10"/><circle cx="'+x+'" cy="'+(y-17)+'" r="5.2"/><text x="'+x+'" y="'+(y-15.2)+'">'+n+'</text>';
+  }
+  document.getElementById(k).innerHTML='<g class="a"><path d="M'+f[1]+'L'+f[0]+'L'+f[2]+'"/>'+label(1,f[0])+'</g><g class="b"><path d="M'+f[3]+'L'+f[4]+'L'+f[6]+'L'+f[5]+'Z"/>'+label(2,f[3].map((x,i)=>(x+f[4][i])/2))+'</g>';
+ }
+});
+</script></body></html>

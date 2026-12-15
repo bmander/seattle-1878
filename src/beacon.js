@@ -1,0 +1,81 @@
+import * as T from "three";
+
+// All four photographs and the walk use this same patch. The material
+// channel is negative in clearings and positive on built surfaces.
+export function beacon(data, scene, skyShader) {
+  const nl = data.indexOf(10);
+  const { bounds, origin, scale, verts, faces, trees } = JSON.parse(
+    new TextDecoder().decode(data.subarray(0, nl)),
+  );
+  let offset = nl + 1;
+  if (data.length !== offset + verts*8 + faces*12 + trees*16) throw Error("Truncated Beacon Hill");
+  function planes(Type, n, stride) {
+    const a = new Type(n * stride);
+    const b = new Uint8Array(a.buffer);
+    const bytes = stride * Type.BYTES_PER_ELEMENT;
+    for (let k=0; k<bytes; k++)
+      for (let j=k; j<b.length; j+=bytes) b[j] = data[offset++];
+    return a;
+  }
+  const packed = planes(Int16Array, verts, 4);
+  const pos = new Float32Array(verts * 3), kind = new Float32Array(verts);
+  for (let i=0; i<verts; i++) {
+    for (let j=0; j<3; j++) pos[3*i+j] = packed[4*i+j]*scale[j]+origin[j];
+    kind[i] = packed[4*i+3]*scale[3];
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute("position", new T.BufferAttribute(pos, 3));
+  geo.setAttribute("kind", new T.BufferAttribute(kind, 1));
+  geo.setIndex(new T.BufferAttribute(planes(Uint32Array, faces, 3), 1));
+  const shader = new T.ShaderMaterial({
+    side: T.DoubleSide,
+    vertexShader: `attribute float kind;
+    varying vec3 p;varying float k;
+    void main(){p=position;k=kind;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
+    fragmentShader: skyShader + `
+    varying vec3 p;varying float k;
+    void main(){
+      vec3 delta=p-cameraPosition;
+      float h=p.y+54.65;
+      vec3 n=normalize(cross(dFdx(p),dFdy(p)));
+      if(n.y<-.005)n=-n;
+      vec3 sun=normalize(vec3(-.36,.49,.92));
+      float lit=max(0.,dot(n,sun));
+      float close=1.-smoothstep(240.,880.,length(delta));
+      vec2 q=p.xz+vec2(1.27,.63)*h;
+      float field=noise(q*.058)*.41+noise(q*.21)*.32+noise(q*1.1)*.27;
+      float speck=noise(p.xz*3.81+vec2(h*2.));
+      float band=abs(fract(h*4.87)-.5);
+      float slat=1.-.26*(1.-smoothstep(.01,.11,band))*(1.-smoothstep(.22,.95,fwidth(h)*4.87));
+      vec3 c;
+      if(k<.5){
+        vec3 forest=vec3(.075,.102,.142)*(.5+1.05*field+.4*lit);
+        vec3 cut=mix(vec3(.097,.099,.117),vec3(.375,.342,.287),field);
+        cut*=.54+.38*lit+.34*field+.63*(speck-.5)*close;
+        c=mix(forest,cut,min(1.,-k))*(1.-.49*clamp(-k-1.,0.,1.));
+        c=mix(vec3(.255,.236,.231)*(.48+.73*field),c,smoothstep(.22,4.2,h));
+      }else{
+        int id=int(k+.5);
+        c=vec3(.14,.123,.117);
+        if(id==1)c=vec3(.56,.525,.476)*slat;
+        if(id==2)c=vec3(.243,.203,.181);
+        if(id==3)c=vec3(.208,.19,.189)*(.78+.36*speck);
+        if(id==4)c=vec3(.66,.63,.57);
+        if(id==5)c=vec3(.047,.039,.045);
+        if(id==6)c=vec3(.123,.152,.192);
+        if(id==8)c=vec3(.32,.213,.18);
+        if(id==9)c=vec3(.33,.289,.25);
+        if(id==10)c=vec3(.45,.393,.337);
+        if(id==11)c=vec3(.161,.142,.136)*slat;
+        c*=vec3(.34,.39,.5)+vec3(.75,.69,.58)*lit;
+        c*=.89+.18*speck;
+        if(id==7)c=vec3(.96,.646,.308);
+      }
+      gl_FragColor=vec4(mist(c,delta,h),1.);
+    }`,
+  });
+  const mesh = new T.Mesh(geo, shader);
+  mesh.name = "Beacon Hill and south flats";
+  scene.add(mesh);
+  return { bounds, grove: new Float32Array(data.slice(offset).buffer) };
+}

@@ -1,0 +1,21 @@
+Seattle, circa 1878 — regional terrain and cloud layer
+
+The modern regional elevation grid was sampled from Mapzen Terrain Tiles
+(Terrarium format), hosted by AWS. Elevations are reprojected and simplified
+for this reconstruction. The historic shoreline, grading near town, tidal
+stage, forest cover, snow, and atmospheric refraction are interpretive.
+
+https://registry.opendata.aws/terrain-tiles/
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain
+data courtesy of the U.S. Geological Survey.
+Global ETOPO1 terrain data, U.S. National Oceanic and Atmospheric Administration.
+Canada terrain data contains information licensed under the Open Government
+Licence – Canada. https://open.canada.ca/en/open-government-licence-canada
+
+The sky shader uses a log-luminance texture derived from Belfast Sunset
+(Pure Sky), Dimitrios Savva (photography), Jarod Guest (sky edits) and
+Greg Zaal (processing), via Poly Haven, CC0 1.0.
+https://polyhaven.com/a/belfast_sunset_puresky
+https://creativecommons.org/publicdomain/zero/1.0/

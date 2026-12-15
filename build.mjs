@@ -1,0 +1,86 @@
+import { build } from "esbuild";
+import {
+  readFileSync as read,
+  writeFileSync as write,
+  mkdirSync as mkdir,
+  copyFileSync as copy,
+} from "node:fs";
+const dir = "dist/";
+mkdir(dir, { recursive: true });
+const files = ["grounds.bin", "university.jpg"];
+for (const f of files) copy("public/" + f, dir + f);
+for (const [font, weight, file] of [
+  ["source-serif-4", 400, "serif"],
+  ["manrope", 600, "sans"],
+]) {
+  copy(
+    "node_modules/@fontsource/" + font + "/files/" + font + "-latin-" + weight + "-normal.woff2",
+    dir + file + ".woff2",
+  );
+}
+const license = ["three", "leaflet", "fflate", "@fontsource/manrope", "@fontsource/source-serif-4"]
+  .map((k) => k + "\n" + read("node_modules/" + k + "/LICENSE", "utf8"))
+  .join("\n\n");
+write(dir + "licenses.txt", license);
+const result = await build({
+  entryPoints: ["src/main.js"],
+  bundle: true,
+  write: false,
+  format: "iife",
+  target: "es2020",
+  minify: true,
+});
+const js = result.outputFiles[0].text;
+write(dir + "viewer.js", js);
+const html = read("src/index.html", "utf8").replace(
+  "/*CSS*/",
+  () =>
+    read("node_modules/leaflet/dist/leaflet.css", "utf8") + "\n" + read("src/style.css", "utf8"),
+);
+write(
+  dir + "index.html",
+  html.replace("<script>/*APP*/</script>", '<script src="viewer.js?v=stable1"></script>'),
+);
+import { cpSync } from "node:fs";
+cpSync("public/coast", "dist/coast", { recursive: true });
+cpSync("public/survey", "dist/survey", { recursive: true });
+
+cpSync("public/distance", "dist/distance", { recursive: true });
+
+// Share the decoded walking surfaces with the street section. Embed the
+// small schedule so the exported diagram also works independently offline.
+import { gunzipSync } from "node:zlib";
+const {place,inventory}=JSON.parse(gunzipSync(read("public/coast/index.gz")));
+const {grade,commercialWalks,hotelWalk,origin,angle,bankStep,bankWalkAO}=place;
+const sites=inventory.filter(q=>q.district==="Commercial Street"||["S104","S105","S384"].includes(q.id));
+write(dir+"commercial.html",read("src/commercial.html","utf8").replace("/*SCHEDULE*/",()=>
+  JSON.stringify({grade,commercialWalks,hotelWalk,origin,angle,bankStep,bankWalkAO,sites}).replaceAll("<","\\u003c")));
+copy("src/felker.html",dir+"felker.html");
+
+// Local plan drawn from the walkable meshes. Store only bank contours, not
+// the elevation grid, so this study can load without WebGL or a tile server.
+import {pointTrips} from "./src/peninsula.js";
+const south = place.peninsula;
+function contour(level){
+ const left=[],right=[];
+ for(const g of [south.north,south]){
+  for(let j=g.vs.length-1;j>=0;j--){
+   const row=g.grid[j], a=row.findIndex(h=>h>level),b=row.findLastIndex(h=>h>level);
+   if(a<0)continue;
+   const edge=(i,d)=>g.us[i+d]===undefined?g.us[i]:
+       +(g.us[i]+(g.us[i+d]-g.us[i])*(level-row[i])/(row[i+d]-row[i])).toFixed(2);
+   left.push([edge(a,-1),-g.vs[j]]);right.push([edge(b,1),-g.vs[j]]);
+  }
+ }
+ return left.concat(right.reverse());
+}
+const peninsulaSites=inventory.filter(i=>i.id>="S406"&&i.id<="S424").map(i=>({
+ ...i,parts:i.parts.map(([x,y,w,d,a])=>{
+   const X=x-origin[0],Y=y-origin[1];
+   return [X*Math.cos(angle)+Y*Math.sin(angle),X*Math.sin(angle)-Y*Math.cos(angle),w,d,(angle-a)*180/Math.PI]
+ })
+}));
+const plan={sites:peninsulaSites,levels:[-54.65,-53.5,-52,-50.48].map(contour),
+  routes:pointTrips,trees:south.trees,paths:south.paths,rail:south.rail};
+write(dir+"peninsula.html",read("src/peninsula.html","utf8").replace("/*DATA*/",()=>
+ JSON.stringify(plan).replaceAll("<","\\u003c")));
