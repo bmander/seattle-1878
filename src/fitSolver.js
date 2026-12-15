@@ -1,4 +1,4 @@
-import { sites, initial, bounds, transform } from "./fitGeometry.js";
+import { newDraft, sites, initial, bounds, fixed, transform } from "./fitGeometry.js";
 
 // Each observation is in its own scan's native pixels. An absent observation
 // contributes nothing, even when the camera sees the predicted position.
@@ -49,8 +49,9 @@ export function fit(draft, views) {
   const site = sites[draft.id],
     base = initial(site),
     limits = bounds(site);
-  const ids = base.map((_, i) => i).filter((i) => !draft.locked[i]);
+  const ids = base.map((_, i) => i).filter((i) => !draft.locked[i] && !fixed(site, i));
   const sigma = [1.5, 1.5, 0.6, 6, 1.8, 1.4, 0.75, 0.6, site.bands ? 0.32 : 1.5, 0.3];
+  if (site.front) sigma.splice(6, 4, 0.36, 0.58, 0.65, 0.44, 0.44);
   const picks = views
     .filter((q) => !draft.checks?.includes(q.letter))
     .flatMap((q) =>
@@ -111,4 +112,28 @@ export function fit(draft, views) {
 export function refit(draft, views) {
   const params = initial(sites[draft.id]).map((v, i) => (draft.locked[i] ? draft.params[i] : v));
   return fit({ ...draft, params }, views);
+}
+
+// Recompute from the same observations and held-out views as the individual
+// downloads. Neighbors never supply measurements to the active building.
+export function streetFits(views) {
+  return Object.fromEntries(
+    Object.entries(sites)
+      .filter(([, s]) => s.front)
+      .map(([id]) => [id, refit(newDraft(id, views), views)]),
+  );
+}
+
+// Different scans and lens settings can still share one optical center.
+// Include check views in this diagnostic, never in the normal equations.
+export function sharedCenters(rows, views) {
+  const enabled = new Set(rows.filter((r) => r.enabled).map((r) => r.letter));
+  const groups = new Map();
+  for (const { letter, cam } of views) {
+    if (!enabled.has(letter)) continue;
+    const key = cam.join(",");
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(letter);
+  }
+  return [...groups.values()].filter((group) => group.length > 1);
 }

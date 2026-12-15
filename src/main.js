@@ -1,7 +1,8 @@
 import { prepareFits, pickedSite } from "./fitWalk.js";
 import { funnels } from "./funnels.js";
 import {pointTrips,onPoint} from "./peninsula.js";
-import {sites as fitSites} from "./fitGeometry.js";
+import {streetFits} from "./fitSolver.js";
+import {sites as fitSites,camera as fitCamera} from "./fitGeometry.js";
 import { Vector3, TextureLoader, Raycaster } from "three";
 import { photos } from "../public/survey/controls.json";
 import { showMap } from "./atlas.js";
@@ -192,6 +193,8 @@ const sideTrips = new Map([
   ["pioneer", [53, 0.2, 0.44, 0.068]],
   ["commercial", [-1.85, -220.55, Math.PI / 2+.0367, .062]],
   ["newengland", [2,-187, Math.atan2(17,-14),.20]],
+  ["store", [0,-135,Math.atan2(8,-13),.24]],
+  ["jennings", [0,-138,Math.atan2(5,-14),.22]],
   ["bank", [2,-95, Math.atan2(12,-13),.12]],
   ["arcade", [7.7,-84, Math.PI/2,.02]],
   ["arlington", [-1,-185,Math.atan2(-20,18),.20]],
@@ -267,7 +270,7 @@ function visit(key, m = 0) {
     origin[1] + u * Math.sin(angle) + v * Math.cos(angle),
   );
   rotate(angle + az, elev);
-  const plate = pointTrips[key]?.[1] ?? {occidental:"J",commercial:"N",newengland:"N",bank:"AO",arcade:"M",arlington:"AL",brunswick:"N"}[key];
+  const plate = pointTrips[key]?.[1] ?? {occidental:"J",commercial:"N",newengland:"N",bank:"AO",store:"AN",jennings:"AN",arcade:"M",arlington:"AL",brunswick:"N"}[key];
   if (plate) comparison?.preferred(plate);
   if (key === "millrow") comparison?.preferred("I");
   if (key === "westmill" || key === "millcorner") comparison?.preferred("K");
@@ -779,7 +782,7 @@ async function init() {
   ]);
   city = JSON.parse(new TextDecoder().decode(info));
 
-  prepareFits(city,params);
+  prepareFits(city,params,params.get("street")==="1"?streetFits(photos.map(fitCamera)):{});
   viewer = createViewer(canvas, grounds, shore, ranges, probe, slope);
   const district=city.place.millPhases;
   const later=params.get("mill")==="later" || district.laterIds.includes(params.get("site"));

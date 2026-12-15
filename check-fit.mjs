@@ -6,6 +6,8 @@ import * as T from "three";
 import { decode } from "./src/scene.js";
 import {
   sites,
+  fixed,
+  valid,
   initial,
   camera,
   world,
@@ -18,12 +20,16 @@ import {
   transform,
 } from "./src/fitGeometry.js";
 import { extend } from "./src/city.js";
-import { measures, fit, rms, refit } from "./src/fitSolver.js";
+import { measures, fit, rms, refit, sharedCenters, streetFits } from "./src/fitSolver.js";
 import { applySite, pickedSite } from "./src/fitWalk.js";
 import survey from "./public/survey/controls.json" with { type: "json" };
 import chimney from "./public/survey/chimney.json" with { type: "json" };
 
 const views = survey.photos.map(camera);
+const sameStation = ["AK", "AM", "M"].map((letter) => ({ letter, enabled: true }));
+assert.deepEqual(sharedCenters(sameStation, views), [["AK", "AM"]]);
+sameStation[0].enabled = false;
+assert.deepEqual(sharedCenters(sameStation, views), []);
 const city = JSON.parse(gunzipSync(fs.readFileSync("public/coast/index.gz")));
 const near = (a, b, tolerance = 1e-7) => assert(Math.abs(a - b) < tolerance, a + " differs from " + b);
 const residence = newDraft("S432", views);
@@ -56,7 +62,10 @@ for (const [id, site] of Object.entries(sites)) {
     const saved = JSON.parse(fs.readFileSync("dist/survey/" + id + "-fit.json"));
     assert.deepEqual(saved, { ...d, params });
     const check = (r) => r.check && r.enabled;
-    assert.equal(rows.length, { S000: 88, S141: 54, S406: 29 }[id]);
+    assert.equal(
+      rows.length,
+      { S000: 88, S141: 54, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
+    );
     assert(rows.some(check) && rms(next) < rms(rows));
     // The wharf view is a counterexample to trusting in-sample improvement.
     assert.equal(rms(next, check) < rms(rows, check), id !== "S406");
@@ -75,7 +84,7 @@ for (const [id, site] of Object.entries(sites)) {
     assert.throws(() => validateDraft({ ...d, checks: ["missing"] }, views));
     assert.throws(() => validateDraft({ ...d, normalize: "yes" }, views));
     d.checks = [];
-    d.locked.fill(false);
+    d.locked = d.locked.map((_, i) => fixed(site, i));
     d.normalize = false;
   } else if (id !== "S432") {
     assert.equal(measures(d, views).length, 0);
@@ -83,7 +92,22 @@ for (const [id, site] of Object.entries(sites)) {
   }
   const prior = initial(site);
   // Test with synthetic evidence only. Never write these picks to the scene.
-  const truth = [0.8, 0.55, 0.2, 4, prior[4] * 1.06, prior[5] * 0.96, prior[6] + 0.3, prior[7] - 0.2];
+  let truth = [0.8, 0.55, 0.2, 4, prior[4] * 1.06, prior[5] * 0.96, prior[6] + 0.3, prior[7] - 0.2];
+  if (site.front) {
+    const invalid = prior.slice();
+    invalid[2] += 0.02;
+    assert(!valid(site, invalid));
+    assert.throws(() => applySite(structuredClone(city), id, invalid));
+    const unlocked = structuredClone(d);
+    unlocked.locked[2] = false;
+    assert.throws(() => validateDraft(unlocked, views));
+    truth = prior.map((x, i) =>
+      fixed(site, i)
+        ? x
+        : x + [0.21, id === "S138" ? -0.1 : -0.53, 0.17, 0.22, id === "S139" ? 0.12 : -0.18][i - 6],
+    );
+    assert(valid(site, truth));
+  }
   if (id === "S141") truth.push(0.27, -0.24);
   if (id === "S437") {
     truth.push(1.25);
@@ -116,7 +140,28 @@ for (const [id, site] of Object.entries(sites)) {
     const xyz = world(move(local([from[0], from[1], 0])));
     near(xyz[0], to[0]);
     near(xyz[1], to[1]);
-    near(to[4] - from[4], (4 * Math.PI) / 180);
+    near(to[4] - from[4], (truth[3] * Math.PI) / 180);
+    if (site.front) {
+      const shear = to[5] || 0;
+      near(shear, site.patch ? truth[7] / site.size[0] : 0);
+      assert.deepEqual(copy.place.bankStep, city.place.bankStep);
+      assert.deepEqual(copy.place.commercialWalks, city.place.commercialWalks);
+      if (site.patch) {
+        const terrain = extend({}, copy);
+        for (const u of [-0.4, 0.4]) {
+          const [a, b, w, d, angle] = to;
+          const x = u * w,
+            y = -d / 2 + x * shear;
+          const ok = (dy) =>
+            terrain.valid(
+              a + x * Math.cos(angle) - (y + dy) * Math.sin(angle),
+              b + x * Math.sin(angle) + (y + dy) * Math.cos(angle),
+            );
+          assert(!ok(0.12));
+          assert(ok(-0.61));
+        }
+      }
+    }
   }
   if (id === "S406") {
     const parts = (info) => info.inventory.find((s) => s.id === id).parts;
@@ -152,6 +197,32 @@ for (const [id, site] of Object.entries(sites)) {
     assert.equal(pickedSite({ object, face: { a: start } }), id);
     const original = pos.array.slice(3 * start, 3 * end);
     adjust(group);
+    if (site.addition?.tile === tile) {
+      const detail = group.children[1];
+      assert.equal(detail.userData.fitSite, id);
+      assert(detail.geometry.attributes.position.count > 0);
+    }
+    if (site.patch?.tile === tile) {
+      const detail = group.children[1];
+      assert.equal(pickedSite({ object: detail, face: { a: 0 } }), id);
+      const index = object.geometry.index;
+      const [a, b] = site.patch.hide;
+      let hidden = 0;
+      for (let j = 0; j < index.count; j += 3) {
+        const i = index.getX(j);
+        if (i < a || i >= b) continue;
+        assert.equal(index.getX(j + 1), i);
+        assert.equal(index.getX(j + 2), i);
+        hidden++;
+      }
+      assert(hidden > 100);
+      const verts = detail.geometry.attributes.position;
+      for (const [first, end, param] of site.patch.bands) {
+        assert(first >= 0 && end <= verts.count && first < end);
+        assert(Object.values(site.bands).includes(param));
+        assert(Number.isFinite(verts.getY(first)));
+      }
+    }
     if (site.windows) {
       const bands = new Map();
       for (const [a, b, param] of site.windows) for (let i = a; i < b; i++) bands.set(i, param);
@@ -169,8 +240,35 @@ for (const [id, site] of Object.entries(sites)) {
   }
 }
 console.log(
-  "Verified camera projections, six multi-view fits, locks, exclusions, mesh ranges and collision updates.",
+  "Verified camera projections, multi-view fits, locks, exclusions, mesh ranges and collision updates.",
 );
+
+// Apply all four together to the same streamed tile, then reload it.
+// A neighbor must not acquire duplicate overlays or the wrong picking ID.
+{
+  const fits = streetFits(views);
+  assert.equal(Object.keys(fits).length, 4);
+  const info = structuredClone(city);
+  const apply = Object.entries(fits).map(([id, params]) => {
+    assert.deepEqual(params, JSON.parse(fs.readFileSync("dist/survey/" + id + "-fit.json")).params);
+    return applySite(info, id, params);
+  });
+  const tile = sites.S139.patch.tile;
+  const bytes = gunzipSync(fs.readFileSync("public/coast/" + tile + ".bin"));
+  for (let n = 0; n < 2; n++) {
+    const group = new T.Group();
+    decode(bytes, JSON.parse(bytes.subarray(0, bytes.indexOf(10))), group, new T.MeshBasicMaterial());
+    for (const fn of apply) fn(group);
+    const ids = group.children.slice(1).map((object) => pickedSite({ object, face: { a: 0 } }));
+    assert.deepEqual(ids.sort(), Object.keys(fits).sort());
+    assert.equal(group.children[0].userData.fitted.length, 4);
+  }
+  const t = extend({}, info, true);
+  for (let v = -180; v <= -76; v += 0.25) assert(t.valid(...world([0, v, 0])));
+  const [u, v, z] = city.place.bankStep;
+  near(t.height(...world([u + 0.45, v - 0.5, 0])), z, 0.001);
+  console.log("Four Commercial Street drafts, shared tile reload, route and bank step verified.");
+}
 
 // Reproduce the one-pick experiment without seeding the ordinary draft.
 const s = sites.S437;

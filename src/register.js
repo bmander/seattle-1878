@@ -82,10 +82,10 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
     function add(shape){
       shape.bindTooltip(site.name,{sticky:true}).on("click",()=>select(site)).addTo(group);
     }
-    for(const [x,y,w,d,r] of site.parts||[]){
+    for(const [x,y,w,d,r,shear=0] of site.parts||[]){
       const corners=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([i,j])=>ll([
-        x+(i*w*Math.cos(r)-j*d*Math.sin(r))/2,
-        y+(i*w*Math.sin(r)+j*d*Math.cos(r))/2]));
+        x+(i*w*Math.cos(r)-(j*d+i*w*shear)*Math.sin(r))/2,
+        y+(i*w*Math.sin(r)+(j*d+i*w*shear)*Math.cos(r))/2]));
       add(L.polygon(corners,{color,weight:1.6,fillOpacity:.66}));
     }
     if(site.point)add(L.circleMarker(ll(site.point),{radius:5,color,weight:2,fillColor:"#ffefe2",fillOpacity:1}));

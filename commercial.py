@@ -179,12 +179,14 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
   B(4,x+w/2,Y-.1,h-.05,w,.12,.09)
  for side,u,e,reach in [('E',9.53,33.04,3.04),('W',-11.15,33.44,2.25)]:
   awning(side,u,11.5,e,-51.24,reach,8,4)
+ from fit_storefronts import fronts, replacement, bank_return
  for row in lots:
   key,side,wall,s,e,d,top,n,bays,paint,name,*_=row
   rand=Random(int(key[1:]))
   def pane():return rand.choice([6,6,6,6,6,8,9,10,11])
   u,v,rot,w=front(row,cp)
   x,y=frame(u,v,rot)
+  if key in fronts:t.fittings.begin(key)
   register(x+w/2,y+d/2,w,d,name)
   z=walk_z(side,(s+e)/2)
   hotel=n==3
@@ -213,6 +215,7 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
   x,y=frame(u,v,rot,1)
   cornice(c,y-.1,w,top-.11,trim,hotel or bank or key in ('S139','S397','S123'))
   if n>1:
+   ledge=len(t.bins[t.tile][0])
    B(trim,c,y-.17,z+H-.15,w,.39,.2)
   if hotel:
    for j in range(bays*3):
@@ -236,7 +239,10 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
      if m%3==0:L(28,(X,y-.34,z+3.14),arch(a,.92),.026,None,4)
    B(2,c,y-.34,z+4.48,8.36,.43,.62)
    lettering('DEXTER HORTON & CO.',c,y-.577,z+4.78,8.14,.55)
+   t.fittings.end()
+   t.fittings.runs[key]['addition']=bank_return(t,x,y,z,glass)
    continue
+  opening_start=len(t.bins[t.tile][0])
   unit=w/bays
   for j in range(bays+1):
    X=x+.11+(w-.22)*j/bays
@@ -264,6 +270,8 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
     if key=='S398':
      B(trim,X,y-.24,Z+2.74,1.81,.43,.16)
      for sign in (-1,1):B(trim,X+sign*.7,y-.23,Z+2.45,.12,.28,.36)
+  if key in fronts:
+   patch=replacement(t,key,opening_start,x,y,z,w,H,trim,glass,entry)
   title={'S127':'BRUNSWICK HOTEL','S398':'NEW ENGLAND HOUSE','S123':'LIVERY','S139':'MINERS SUPPLIES','S140':'W. A. JENNINGS','R267':'ARLINGTON HOUSE'}.get(key)
   if title:
    width=min(w-.37,len(title)*.61)
@@ -293,11 +301,17 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
      if not level and j in (1,4):entry(X,y-.1,z)
      elif key=='R267' and level:glass(X,y-.09,-44.35+(level-1)*3.62,.87,2.15,pane(),trim)
      else:glass(X,y-.08,z+level*H+.69,1.1,2.06,pane(),trim)
+  if key in fronts:
+   t.fittings.end()
+   t.fittings.runs[key]['patch']=patch
+   if key=='S139':patch['ledge']=[ledge,opening_start]
  # Projecting boards visible against the roadway in M and N.
  x,y=frame(0,0)
  for a,b in [(92,91),(94,93)]:
+  start=len(t.bins[t.tile][0])
   A,D=cp(a),cp(b)
   L(4,(x+A[0],y+A[1],A[2]),(x+D[0],y+D[1],D[2]),.116,None,4)
+  t.fittings.runs['S139' if a==92 else 'S140']['oldEdge']=[start,len(t.bins[t.tile][0])]
  for i in (109,221):
   u,v,h=cp(i)
   if i==109:L(22,(x+u,y+v,-51.9),(x+u,y+v,h+11.63),.069,.042)

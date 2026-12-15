@@ -305,7 +305,7 @@ export function extend(terrain, info, early=false) {
   const obbs = lots
     .concat(schoolLot ? [schoolLot] : [])
     .concat(pier.boxes)
-    .map(([x, y, w, d, r]) => [x, y, w / 2 + 0.29, d / 2 + 0.29, Math.cos(r), Math.sin(r)]);
+    .map(([x, y, w, d, r, shear=0]) => [x, y, w / 2 + 0.29, d / 2 + 0.29, Math.cos(r), Math.sin(r), shear]);
   const within = (x, y, [l, b, r, t], p = 0) =>
     x >= l - p && x <= r + p && y >= b - p && y <= t + p;
   const old = (x, y) =>
@@ -396,8 +396,10 @@ export function extend(terrain, info, early=false) {
     if (
       (y < -500 || pierHere || schoolLot) &&
       obbs.some(
-        ([a, b, w, d, c, s]) =>
-          Math.abs((x - a) * c + (y - b) * s) < w && Math.abs((y - b) * c - (x - a) * s) < d,
+        ([a, b, w, d, c, s, shear]) => {
+          const u=(x-a)*c+(y-b)*s;
+          return Math.abs(u)<w && Math.abs((y-b)*c-(x-a)*s-u*shear)<d;
+        },
       )
     )
       return false;

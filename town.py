@@ -146,12 +146,12 @@ def pole(m,a,b,r,R=None,N=7):
  for i in range(N):
   face(m,p[i-1],p[i],q[i],q[i-1])
   face(m,p[i],p[i-1],a);face(m,q[i-1],q[i],b)
-def write(name,data):
+def write(name,data,fileobj=None):
  a,b,signs=data
  v=np.array(a);pos=v[:,:3];lo=pos.min(0);step=np.maximum(pos.max(0)-lo,.001)/65535
  indices=np.array(b,'<i4')
  desc=dict(parts=[dict(name=name,origin=lo.tolist(),step=step.tolist(),count=len(v),indices=len(b))],signs=signs)
- with gzip.GzipFile(str(root/(name+'.bin')),'wb',compresslevel=5,mtime=0) as f:
+ with gzip.GzipFile(str(root/(name+'.bin')),'wb',compresslevel=5,mtime=0,fileobj=fileobj) as f:
   f.write((json.dumps(desc)+'\n').encode())
   f.write(np.rint((pos-lo)/step).astype('<u2').view('u1').T.tobytes())
   f.write(v[:,3:].astype('u1').T.tobytes())

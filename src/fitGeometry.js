@@ -20,6 +20,13 @@ export function fields(s) {
   const names = common.slice();
   names[4] = "Width";
   names[5] = "Depth";
+  if (s.front)
+    return [
+      ...names.slice(0, 6),
+      "Cornice height",
+      s === sites.S138 ? "Arch spring" : "End skew",
+      ...s.extra.map((a) => a[0]),
+    ];
   if (s.bands) names.push("Upper sash", "Attic sash");
   return names;
 }
@@ -36,20 +43,31 @@ export const initial = (s) => [
     .slice(8)
     .map(() => 0),
 ];
-export const bounds = (s) => [
-  [-6, 6],
-  [-6, 6],
-  [-1.8, 1.8],
-  [-30, 30],
-  ...s.size.map((v, i) => [v * (i === 3 ? 0.4 : 0.68), v * (i === 3 ? 2 : 1.32)]),
-  ...(factory(s) ? [[-2.5, 5]] : []),
-  ...(s.bands
+export const fixed = (s, i) => !!s.front && s.locks.includes(i);
+export const bounds = (s) =>
+  s.front
     ? [
-        [-0.35, 0.55],
-        [-0.45, 0.45],
+        ...initial(s)
+          .slice(0, 6)
+          .map((v) => [v, v]),
+        [s.size[2] - 0.7, s.size[2] + 0.7],
+        s === sites.S138 ? [-0.24, 0.24] : fixed(s, 7) ? [0, 0] : [-1.45, 1.45],
+        ...s.extra.map(([, lo, hi]) => [lo, hi]),
       ]
-    : []),
-];
+    : [
+        [-6, 6],
+        [-6, 6],
+        [-1.8, 1.8],
+        [-30, 30],
+        ...s.size.map((v, i) => [v * (i === 3 ? 0.4 : 0.68), v * (i === 3 ? 2 : 1.32)]),
+        ...(factory(s) ? [[-2.5, 5]] : []),
+        ...(s.bands
+          ? [
+              [-0.35, 0.55],
+              [-0.45, 0.45],
+            ]
+          : []),
+      ];
 export const valid = (s, p) =>
   Array.isArray(p) &&
   p.length === fields(s).length &&
@@ -80,6 +98,18 @@ export function transform(s, p) {
       j = (((y - v) * co - (x - u) * si) * p[5]) / W;
     // Chimney shafts follow the ridge, retaining their extension above it.
     const k = h - z;
+    if (s.front) {
+      // A shear along the lot leaves the side lot lines and street width
+      // alone. Above-grade heights scale about the existing threshold.
+      const bank = s === sites.S138;
+      const offset = bank ? p[8] * Math.max(0, (-W / 2 - j) / 0.53) : p[8] + (p[7] * i) / L;
+      const spring =
+        bank && j < -W / 2 + 1
+          ? p[7] * Math.max(0, Math.min(1, (k - 0.61) / 2.53, (4.48 - k) / 0.42))
+          : 0;
+      const hFit = k <= 0 ? k : (k * p[6]) / H;
+      return [x - offset * si, y + offset * co, z + hFit + spring + (band === undefined ? 0 : p[band])];
+    }
     const height =
       k < 0
         ? k
@@ -173,7 +203,7 @@ export function validateDraft(record, views) {
     Array.isArray(record.obs) ||
     !Array.isArray(record.locked) ||
     record.locked.length !== fields(s).length ||
-    record.locked.some((b) => typeof b !== "boolean")
+    record.locked.some((b, i) => typeof b !== "boolean" || (fixed(s, i) && !b))
   )
     throw Error("Incompatible building or parameters");
   const checks = record.checks ?? [];

@@ -116,6 +116,7 @@
           ><button id="matches" aria-pressed="false">Measurements</button>
         </div>
         <div id="panel">
+          <p class="worse" id="fitWarning" role="status" hidden></p>
           <section id="validation" hidden>
             <div class="sectionHead">
               <small>Photo errors · px RMS</small>
@@ -123,6 +124,10 @@
             </div>
             <p id="evidence"></p>
             <div id="results"></div>
+            <div id="streetTools" hidden>
+              <label class="check"><input id="neighbors" type="checkbox" />Show other storefronts in violet</label>
+              <a id="streetWalk" target="_blank" rel="noopener">Walk with all four drafts →</a>
+            </div>
             <p>
               Choose <b>Check</b> to leave a photograph out of the solve. Switch back to <b>Fit</b> to
               include it. Switching refits unlocked dimensions.

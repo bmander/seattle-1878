@@ -96,5 +96,7 @@ class Fittings:
   for i in [0,3]:pts[sh[i]][2]=z+4.08
   from fit_landmarks import landmarks
   specs.update(landmarks(self))
+  from fit_storefronts import storefronts
+  specs.update(storefronts(self))
   data=dict(origin=district.origin,angle=district.angle,sites=specs)
   Path('public/survey/architecture.json').write_text(json.dumps(data,indent=1,ensure_ascii=False)+'\n')
