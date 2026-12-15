@@ -1,5 +1,4 @@
 import trial from "../public/survey/S437-trial.json" with { type: "json" };
-
 import survey from "../public/survey/controls.json" with { type: "json" };
 import {
   sites,
@@ -14,7 +13,7 @@ import {
   newDraft,
   validateDraft,
 } from "./fitGeometry.js";
-import { fit, measures, rms } from "./fitSolver.js";
+import { fit, measures, rms, refit } from "./fitSolver.js";
 import { applied } from "./fitWalk.js";
 
 const sightlines = {
@@ -191,7 +190,7 @@ function paint(el, q, v, small) {
   for (const [a, b] of site.edges) if (pts[a] && pts[b]) line(xy(pts[a]), xy(pts[b]));
   const ink = "#10232b",
     mint = "#81ffe9",
-    gold = "#ffca72";
+    gold = draft.checks?.includes(q.letter) ? "#94caff" : "#ffca72";
   ctx.strokeStyle = "#10232b9c";
   ctx.lineWidth = small ? 2.1 : 3.4;
   ctx.stroke();
@@ -268,6 +267,81 @@ function draw() {
   $("houseLegend").hidden = id !== "S437" || !$("house").checked;
   $("legend").hidden = !active($("lines"));
 }
+const evidence = {
+  S000: "The roof peaks and window rows link Third Avenue to the cupola. Check O for the south windows in snow. The bell roof is a Viewfinder control.",
+  S141: "J and P constrain the hotel’s diagonal frontage. Try AV for a separate view of both gables. L informed the original model.",
+  S406: "The Peiser close-up AP helped set its own camera. Check the west gable in AQ from the coal wharf. The service shed stays fixed.",
+  S432: "Both porch photographs helped solve their own camera positions. Both contribute to the original reconstruction.",
+};
+function previewLink() {
+  return "./?place=" + site.walk + "&fit=" + id + "&shape=" + draft.params.join(",");
+}
+function rebuild() {
+  draft.params = refit(draft, views);
+}
+function toggleCheck(letter) {
+  change(() => {
+    const checks = new Set(draft.checks);
+    if (checks.has(letter)) checks.delete(letter);
+    else checks.add(letter);
+    draft.checks = [...checks];
+    rebuild();
+  });
+}
+$("normalize").onchange = () =>
+  change(() => {
+    draft.normalize = $("normalize").checked;
+    rebuild();
+  });
+function renderChecks(rows) {
+  $("evidence").textContent =
+    evidence[id] ||
+    "Only mark features you can identify. Photographs without measurements are absent from this comparison.";
+  $("normalize").checked = !!draft.normalize;
+  $("walkPreview").href = previewLink();
+  $("startingFit").hidden = !site.picks;
+  if (site.picks) $("startingFit").href = "survey/" + id + "-fit.json";
+  const original = measures(draft, views, initial(site));
+  const list = $("results");
+  list.replaceChildren();
+  const header = document.createElement("div");
+  header.className = "resultRow headerRow";
+  header.innerHTML = "<span>Photo</span><span>Base</span><span>Draft</span><span>Role</span>";
+  list.append(header);
+  for (const q of available) {
+    const l = q.letter,
+      group = rows.filter((r) => r.letter === l);
+    if (!group.length) continue;
+    const include = (r) => r.letter === l && r.enabled;
+    const before = rms(original, include),
+      now = rms(group, include);
+    const check = draft.checks?.includes(l);
+    const row = document.createElement("div");
+    row.className = "resultRow" + (q === primary ? " selected" : "");
+    const name = document.createElement("button");
+    name.textContent = l;
+    name.title = q.title;
+    name.setAttribute("aria-label", "Inspect " + l);
+    name.onclick = () => setPhoto(q);
+    const base = document.createElement("span"),
+      score = document.createElement("span");
+    base.textContent = fmt(before);
+    score.textContent = fmt(now);
+    if (now !== null && Math.abs(before - now) > 0.005) {
+      score.className = now < before ? "better" : "worse";
+      score.textContent = (now < before ? "↓ " : "↑ ") + score.textContent;
+    }
+    const toggle = document.createElement("button");
+    pressed(toggle, !!check);
+    toggle.textContent = check ? "Check" : "Fit";
+    toggle.title = check ? "Include " + l + " in the fit" : "Set " + l + " aside for checking";
+    toggle.setAttribute("aria-label", toggle.title);
+    toggle.onclick = () => toggleCheck(l);
+    row.append(name, base, score, toggle);
+    list.append(row);
+  }
+  if (!rows.length) list.textContent = "Mark a feature to start comparing.";
+}
 function renderMeasurements(rows) {
   const container = $("measurements");
   container.replaceChildren();
@@ -280,14 +354,18 @@ function renderMeasurements(rows) {
     const items = rows.filter((r) => r.letter === q.letter);
     if (!items.length) continue;
     const title = document.createElement("p");
-    title.textContent = q.letter + "  ·  " + fmt(rms(items)) + " px RMS";
+    title.textContent =
+      q.letter +
+      (items[0].check ? " · Check · " : " · Fit · ") +
+      fmt(rms(items, (r) => r.enabled)) +
+      " px RMS";
     container.append(title);
     for (const r of items.sort((a, b) => b.error - a.error)) {
       const div = document.createElement("div");
       div.className = "match";
       const check = document.createElement("input");
       check.type = "checkbox";
-      check.checked = r.use;
+      check.checked = r.enabled;
       check.setAttribute("aria-label", "Use " + r.letter + " " + r.key);
       check.onchange = () => change(() => (draft.obs[r.letter][r.key][2] = check.checked), true);
       const b = document.createElement("button");
@@ -313,10 +391,13 @@ function refresh(light = false) {
     used = rows.filter((r) => r.use);
   const count = new Set(used.map((r) => r.letter)).size;
   const r = rows.find((r) => r.letter === primary.letter && r.key === feature);
-  $("delta").textContent = r ? (r.use ? r.error.toFixed(1) + " px" : "Excluded") : "Unmarked";
+  $("delta").textContent = r ? (r.enabled ? r.error.toFixed(1) + " px" : "Excluded") : "Unmarked";
   $("remove").disabled = !r;
-  const here = rms(rows.filter((r) => r.letter === primary.letter));
-  $("resid").textContent = here == null ? "No observations" : fmt(here) + " px RMS";
+  const check = draft.checks?.includes(primary.letter);
+  $("legend").classList.toggle("held", !!check);
+  const here = rms(rows, (r) => r.enabled && r.letter === primary.letter);
+  $("resid").textContent =
+    (check ? "Check · " : "") + (here == null ? "No observations" : fmt(here) + " px RMS");
   $("rms").textContent = fmt(rms(rows)) + (used.length ? " px" : "");
   $("picks").textContent = used.length + " / " + count + (count === 1 ? " view" : " views");
   $("solve").disabled = !used.length || draft.locked.every(Boolean);
@@ -335,9 +416,11 @@ function refresh(light = false) {
   }
   for (const { b, q, info } of cards) {
     pressed(b, q === primary);
-    const subset = rows.filter((r) => r.letter === q.letter && r.use);
+    const subset = rows.filter((r) => r.letter === q.letter && r.enabled);
     info.textContent = subset.length
-      ? fmt(rms(subset)) + " px"
+      ? subset[0].check
+        ? "Check"
+        : fmt(rms(subset, (r) => r.enabled)) + " px"
       : coverage(site, draft.params, q)
         ? ""
         : "off frame";
@@ -345,7 +428,9 @@ function refresh(light = false) {
   const free = draft.locked.filter((v) => !v).length;
   const caution =
     count === 0
-      ? "No picks. The lines are predictions only. Check for occlusion before marking."
+      ? rows.length
+        ? "No active picks. Enable a view to fit the building."
+        : "No picks. The lines are predictions only. Check for occlusion before marking."
       : count === 1 || used.length * 2 < free
         ? "Sparse evidence. The starting dimensions influence this fit. Add another angle or lock uncertain values."
         : "Cameras stay fixed. Smaller residuals alone do not confirm a building’s identity or date.";
@@ -357,10 +442,12 @@ function refresh(light = false) {
       : id === "S438"
         ? "survey/stable.html"
         : "https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1250";
+  if (site.picks) a.href = primary.source || $("photoName").href;
   a.target = "_blank";
   a.rel = "noopener";
-  a.textContent = "Source →";
+  a.textContent = site.picks ? "Open photograph →" : "Source →";
   $("caution").append(a);
+  if (!$("validation").hidden) renderChecks(rows);
   if (!light && !$("measurements").hidden) renderMeasurements(rows);
   draw();
 }
@@ -403,6 +490,11 @@ function setPhoto(q) {
   else if (dx + card.offsetWidth > strip.clientWidth)
     strip.scrollLeft += dx + card.offsetWidth - strip.clientWidth;
 }
+function startingDraft() {
+  const d = newDraft(id, views);
+  if (site.picks) d.params = refit(d, views);
+  return d;
+}
 function loadSite(key, letter, imported, useTrial = false) {
   testing = useTrial && key === trial.id;
   if (!testing) url.searchParams.delete("trial");
@@ -430,7 +522,7 @@ function loadSite(key, letter, imported, useTrial = false) {
   } catch {
     announce("Could not read a compatible draft. Showing original geometry.");
   }
-  draft = testing ? validateDraft(structuredClone(trial), views) : saved || newDraft(id, views);
+  draft = testing ? validateDraft(structuredClone(trial), views) : saved || startingDraft();
   if (imported) {
     checkpoint();
     draft = imported;
@@ -440,11 +532,13 @@ function loadSite(key, letter, imported, useTrial = false) {
     ? "Temporary trial"
     : imported || saved
       ? "Saved locally"
-      : "Original model";
+      : site.picks
+        ? "Photo fit"
+        : "Original model";
   feature = site.feature;
   $("walk").href = "./?place=" + site.walk;
-  const preferred = ["AW", "AX", "AB", "AR", "AU"];
-  const rank = (q) => (preferred.includes(q.letter) ? preferred.indexOf(q.letter) : 10);
+  const preferred = site.preferred || ["AW", "AX", "AB", "AR", "AU"];
+  const rank = (q) => (preferred.includes(q.letter) ? preferred.indexOf(q.letter) : 100);
   available = views
     .filter(
       (q) => coverage(site, initial(site), q) || draft.obs[q.letter] || coverage(site, draft.params, q),
@@ -517,7 +611,7 @@ function loadSite(key, letter, imported, useTrial = false) {
   });
   $("fields").replaceChildren(...inputs.map((i) => i.el));
   setPhoto(primary);
-  choosePanel(testing ? "study" : "parameters");
+  choosePanel(testing ? "study" : site.picks ? "checks" : "parameters");
 }
 function screen(e) {
   const b = canvas.getBoundingClientRect();
@@ -657,8 +751,13 @@ $("compare").onchange = (e) => {
   secondary = byLetter(e.target.value);
   draw();
 };
-$("sites").onchange = (e) => loadSite(e.target.value, primary.letter);
-const panels = { parameters: "geometry", matches: "measurements", study: "chimney" };
+$("sites").onchange = (e) => loadSite(e.target.value);
+const panels = {
+  checks: "validation",
+  parameters: "geometry",
+  matches: "measurements",
+  study: "chimney",
+};
 function choosePanel(name) {
   for (const [tab, panel] of Object.entries(panels)) {
     pressed($(tab), tab === name);
@@ -691,7 +790,7 @@ $("help").onclick = () =>
 <p>Pick a roof corner or chimney that you can actually identify. Drag the mint model point onto it, or choose a feature and use <b>Place pick</b>. Gold rings are observations. Select the second photograph to swap views.</p>
 <p>With auto-fit on, moving a pick adjusts the unlocked dimensions across all active measurements. Lock values you trust, particularly with only one angle. The solver limits the influence of large errors and favors the original model when evidence is sparse.</p>
 <p>Use Measurements to exclude questionable picks. RMS is the root mean square distance in original scan pixels. Toggle Original (B) for a dashed reference outline. A smaller number can still result from a mistaken correspondence.</p>
-<p>East and north follow the local street grid. Spans scale the connected walls and wings together. Eave height is measured from the model datum and roof rise from eave to ridge. Stack shift adds height to the factory chimney alone. Fixed cameras include locally fitted AW and AX. Their 34 building picks helped construct the original model.</p>
+<p>East and north follow the local street grid. Spans scale the connected walls and wings together. Eave height is measured from the model datum and roof rise from eave to ridge. Stack shift adds height to the factory chimney alone. For oblique buildings, Width and Depth follow the building axes. Views lets you reserve whole photographs as checks. Fixed cameras include locally fitted AP, AW and AX. Their close-ups helped construct the original models. Upper sash moves the Occidental’s upper windows along the front and return. Attic sash moves the pair under the flag peak.</p>
 <p>Drafts are stored per building in this browser. Review to preview or apply them to your walk. Export JSON to share a fit. No edits go to Viewfinder.</p>`);
 $("files").onclick = () => ($("menu").hidden = !$("menu").hidden);
 document.addEventListener("click", (e) => {
@@ -730,7 +829,7 @@ $("reset").onclick = () => {
     '<h2>Reset draft?</h2><p>Restore the original measurements, dimensions and locks for this building. The applied walk is unchanged.</p><button class="primary" id="confirm">Reset draft</button>',
   );
   $("confirm").onclick = () => {
-    change(() => (draft = newDraft(id, views)));
+    change(() => (draft = startingDraft()));
     $("modal").close();
   };
 };
@@ -740,8 +839,13 @@ $("review").onclick = () => {
   const changed = start.some((x, i) => x !== initial(site)[i]);
   const rows = measures(draft, views);
   const n = new Set(rows.filter((r) => r.use).map((r) => r.letter)).size;
+  const check = (r) => r.enabled && r.check;
+  const ncheck = new Set(rows.filter(check).map((r) => r.letter)).size;
+  const oldChecks = rms(measures(draft, views, start), check),
+    newChecks = rms(rows, check);
   modal(`<h2>${site.name}</h2>
     <p>${n} contributing views · ${rows.filter((r) => r.use).length} picks<br>${n ? "RMS on these picks &nbsp; " + fmt(rms(measures(draft, views, start))) + " → " + fmt(rms(rows)) + " px" : "Manual adjustment without photo measurements"}</p>
+    ${ncheck ? `<p class="${newChecks > oldChecks ? "worse" : "better"}">${ncheck} check view${ncheck === 1 ? "" : "s"} · ${fmt(oldChecks)} → ${fmt(newChecks)} px RMS<br>${newChecks > oldChecks ? "The fit is worse on the photographs set aside." : "These photographs were left out of this fit."}</p>` : ""}
     <table><tr><th>Parameter</th><th>Walk</th><th>Draft</th></tr>${fields(site)
       .map(
         (k, i) =>
@@ -749,7 +853,7 @@ $("review").onclick = () => {
       )
       .join("")}</table>
     <p>${n < 2 ? "Limited photographic evidence. " : ""}Preview the mesh, entrances and nearby lots for conflicts. Applying changes this browser’s walk and map. Terrain and boardwalks stay fixed. Shared data and cameras are unchanged.</p>
-    <a id="preview" href="./?place=${site.walk}&fit=${id}&shape=${draft.params.join(",")}" target="_blank" rel="noopener">Preview in walk →</a>
+    <a id="preview" href="${previewLink()}" target="_blank" rel="noopener">Preview in walk →</a>
     <button class="primary" id="apply" ${diff ? "" : "disabled"}>Apply to my walk</button>
     ${changed ? '<button id="clear">Remove local fit</button>' : ""}`);
   function saveWalk(clear) {

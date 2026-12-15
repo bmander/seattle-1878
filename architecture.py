@@ -94,5 +94,7 @@ class Fittings:
    path('Chimney cap',k+' lip',k+' foot')
   sh=rect('Shed',x+2.54,y-3.64,x+12.7,y,z+3.04)
   for i in [0,3]:pts[sh[i]][2]=z+4.08
+  from fit_landmarks import landmarks
+  specs.update(landmarks(self))
   data=dict(origin=district.origin,angle=district.angle,sites=specs)
   Path('public/survey/architecture.json').write_text(json.dumps(data,indent=1,ensure_ascii=False)+'\n')

@@ -19,8 +19,7 @@ def build_place(t):
  OX,OY=origin
  B,L,F=t.box,t.pole,t.face
  boxes=[];buildings=[]
- from architecture import Fittings
- t.fittings=Fittings(t,boxes)
+ t.fittings.boxes=boxes
  def cp(i):
   x,y,z=t.CP[i]
   return *local(x,y),z
@@ -262,6 +261,7 @@ def build_place(t):
  deck=rail-1.01
  def hotel_frame(i=0,j=0,r=0,lod=0):
   return frame(u+i*cos(rot)-j*sin(rot),v+i*sin(rot)+j*cos(rot),rot+r,lod)
+ t.fittings.begin("S141")
  x,y=gable(u,v,2*half,length,z,eave,floor,rot,'Occidental Hotel')
  # South return. Carry both roof slopes into the taller roof, ending
  # each valley where the two planes meet. Keep the visible gable peak
@@ -280,7 +280,15 @@ def build_place(t):
   B(4,x+half+width/2,Y,eave-.22,width+.41,.16,.17)
  L(4,(x+end,y+ridge,h),(x+end+.19,y+ridge,h),.085)
  L(2,(x,y,z-.25),(x,y,z+7.1),.079,.043)
- for xx in [-.95,.95]:glass(x+xx,y-.048,eave+1.31,.74,1.35,6)
+ # Keep the frames, trim, muntins and panes together in a window fit.
+ hotel_sashes=[]
+ def hotel_glass(row,*args):
+  if row is None:return glass(*args)
+  assert t.tile=="base"
+  start=len(t.bins[t.tile][0])
+  glass(*args)
+  hotel_sashes.append([start,len(t.bins[t.tile][0]),row])
+ for xx in [-.95,.95]:hotel_glass(9,x+xx,y-.048,eave+1.31,.74,1.35,6)
  B(13,x,y-.146,eave+.075,4.92,.16,.47)
  lettering('OCCIDENTAL',x,y-.245,eave+.31,4.82,.46)
  # Chimneys and small rooflights on the James Street side.
@@ -316,7 +324,7 @@ def build_place(t):
  for f,zz in enumerate([floor,deck]):
   for i,dx in enumerate([-2.39,0,2.39,6.05,8.99,11.96]):
    if i==1 or (not f and i==4):entry(x+dx,y-.062,zz,2.55)
-   else:glass(x+dx,y-.055,zz+.58,.94,1.66,8 if (i+f)%3 else 6)
+   else:hotel_glass(8 if f else None,x+dx,y-.055,zz+.58,.94,1.66,8 if (i+f)%3 else 6)
  # Broad approach steps meet the estimated slope at the entrance.
  for j in range(4):
   B(22,x,y+offset-.16-.33*j,floor-.15*(j+1),4.88,.34,.162)
@@ -329,7 +337,7 @@ def build_place(t):
  glass(x,y-.06,eave+.39,.91,1.5,6)
  for f,zz in enumerate([floor,deck]):
   for i in (-1,0,1):
-   glass(x+1.86*i,y-.05,zz+.58,.91,1.66,8 if i==1-f else 6)
+   hotel_glass(8 if f else None,x+1.86*i,y-.05,zz+.58,.91,1.66,8 if i==1-f else 6)
  # Upper windows above the rising ground on James, and the back of
  # the return facing the hillside. The rear elevation is inferred.
  for i,j,r,w,bays in [(-half,length,-pi/2,length,9),(half,2*ridge,pi/2,length-2*ridge,6),
@@ -339,6 +347,9 @@ def build_place(t):
    X=x+(k+.5)*w/bays
    glass(X,y-.06,deck+.58,.92,1.69,8 if k%4==2 else 6)
    if i==end or (i==-half and k>=5):glass(X,y-.07,floor+.62,.92,1.64,6)
+ t.fittings.end()
+ t.fittings.runs["S141"]["windows"]=hotel_sashes
+ t.fittings.hotel=(u,v,z,h,rail,fitdata,length,floor,deck)
  # The uphill cabin behind the hotel is a separate control in J and K.
  a,b,h=cp(276)
  x,y=gable(a,b,9.2,13,h,-41.48,-47.28,-pi/2,'Cabin above Mill',18)

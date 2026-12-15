@@ -1,3 +1,4 @@
+import {sites as fitSites} from "./fitGeometry.js";
 import L from "leaflet";
 import {photos} from "../public/survey/controls.json";
 
@@ -33,7 +34,7 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
     const row=tag("div","","sources");
     for (const [i,p] of photos.entries()){
       const mark=site.matches[p.letter];
-      if(!mark&&!site.views.includes(p.letter))continue;
+      if(!mark&&!site.views.includes(p.letter)&&!fitSites[site.id]?.picks?.[p.letter])continue;
       const b=tag("button",p.letter);
       b.title=p.title;b.setAttribute("aria-label","Compare "+p.letter+" · "+p.title);
       b.onclick=()=>photo(i,mark||(site.id==="S437"?"stack":["S434","S435"].includes(site.id)?"roofs":null));
@@ -42,14 +43,14 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
     if(row.childElementCount){
       detail.append(tag("small",Object.keys(site.matches).length?"Inspect photographs":"Compare views"),row);
     }
-    if(["S432","S437","S438"].includes(site.id)){
+    if(fitSites[site.id]){
       const a=tag("a","Fit building to photographs ↗");
       a.href="fit.html?site="+site.id;
       detail.append(a,tag("br",""));
     }
-    if(site.walk){
+    if(site.walk || fitSites[site.id]){
       const walk=tag("button","Walk to this frontage","walkSite");
-      walk.onclick=()=>{$("atlas").close();visit(site.walk)};
+      walk.onclick=()=>{$("atlas").close();visit(site.walk || fitSites[site.id].walk)};
       detail.append(walk);
     }
     if(site.evidence){

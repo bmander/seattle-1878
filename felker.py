@@ -24,6 +24,7 @@ def build(t,frame,register,barrier,cp):
  import peninsula
  site=peninsula.landform(t,frame)
  x,y=frame(0,0)
+ t.fittings.begin("S406")
  for (a,b,w,d),label in zip(prof,['Felker House','Felker House · rear wing','Felker House · service shed']):
   register(x+a,y+b,w,d,label)
  # All positions below are relative to the west peak. The north wall
@@ -183,6 +184,8 @@ def build(t,frame,register,barrier,cp):
  # Steps offset to pass the centre column in the photograph.
  for j in range(3):
   deck(3.91,5.49,n+B+.315*j,n+B+.315*(j+1),z-(j+1)*.206)
+ t.fittings.end(exclude=(2,))  # Shed has a separate surveyed chimney.
+ t.fittings.peak=peak
  # Shed, independent solved chimney and enclosed service yard.
  a,c,w,d=prof[2];X=a-u;T=c-v
  h=stack[2]-2.04

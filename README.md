@@ -23,7 +23,7 @@ Open a fit from the building register, from a photograph with **Fit building**, 
 
 1. Compare two angles. Press **Frame** to enlarge a distant building or the zoom readout to see the whole plate. Drag empty space to pan. Press **G** to hide guides and **B** for a dashed outline of the original.
 2. Drag a mint point onto a feature you recognize. For crowded corners, select its name and use **Place pick**. Gold rings show measured locations. The other view updates as the building moves.
-3. Use the lock boxes beside dimensions you trust. **Auto-fit** runs on pick changes. With it off, collect several measurements, then choose **Fit all views**. The Measurements tab lists residuals in native scan pixels and lets you exclude uncertain picks without deleting them.
+3. Use the lock boxes beside dimensions you trust. **Auto-fit** runs on pick changes. With it off, collect several measurements, then choose **Fit views**. The Measurements tab lists residuals in native scan pixels and lets you exclude uncertain picks without deleting them.
 4. Use **Review fit** to compare the current walk with the draft on the same measurements, then preview a temporary shape or apply it to your local walk. Reload an already open walk to see new changes. **Remove local fit** restores the original building. **File → Reset draft** resets the editor independently. Export JSON before changing browsers or preview addresses. Importing replaces the corresponding draft and can be undone.
 
 The residence starts with 34 local building picks from AW and AX. The two fence markers per photograph stay fixed outside the fit. These same scans informed the original camera estimates, so their residuals are not independent validation. The stable and factory start without observations. The map drawing supplies their initial shapes. Adding new observations never updates the shared Viewfinder solve.
@@ -32,8 +32,27 @@ The solver fits eight bounded parameters per building. S437 has an additional st
 
 The applied fit changes the resident and streamed vertices, footprint polygons and collision boxes in this browser. Surrounding trees, service buildings, boardwalks and ground stay fixed. Large changes can create overlaps or expose foundations. Exported JSON contains site ID, baseline sizes, parameters, locks and native-pixel observations indexed by camera letter and feature name. Keep the matching camera snapshot with the file. No local adjustments overwrite the published geometry or GeoJSON.
 
+### Comparing fits across the city
+
+The following drafts open with measured picks, fixed floor elevations and fixed horizontal centers. **Views** compares the original building with the draft in each photograph. Select a photograph letter to inspect it. **Fit** includes its enabled points in the solver. **Check** sets the entire photo aside, marks its observations blue and reports their errors separately. Switching roles starts the unlocked parameters from the original model and refits. **Measurements** retains individual exclusions when switching a photo back. **Preview walk** opens a temporary local view. The published geometry stays unchanged.
+
+| Draft | Fitting photos | Check photos | Fit RMS, px | Check RMS, px |
+| --- | --- | --- | --- | --- |
+| [Occidental Hotel](http://127.0.0.1:3000/fit.html?site=S141&photo=P) | J, P · 27 picks | AV, K, L · 27 picks | 32.47 → 22.20 | 10.05 → 6.83 |
+| [Third Avenue schoolhouse](http://127.0.0.1:3000/fit.html?site=S000&photo=AB) | AB, AD, F, N, V · 67 picks | O, Y, X, M, AI, AJ, AL · 21 picks | 5.41 → 4.87 | 2.25 → 2.13 |
+| [Felker House](http://127.0.0.1:3000/fit.html?site=S406&photo=AP) | AP · 21 picks | AQ · 8 picks | 22.86 → 18.68 | 5.53 → 5.78 |
+
+The 171 observations include prior hand measurements, Viewfinder marks and new picks. Each check photo is excluded from this adjustment. Some contributed to the original geometry or camera solution, and the exposures span different years. Treat these as comparisons of two models on the same evidence. RMS pools all enabled two-dimensional errors in the specified group in native scan pixels. Compare each row against itself. The three new drafts use **Fit at a common 900 px width** to multiply each coordinate residual by 900 divided by the scan width before the robust loss. Displayed errors always use original pixels.
+
+- **Occidental Hotel.** Inspect [AV](http://127.0.0.1:3000/fit.html?site=S141&photo=AV) from across the livery. The paired gables, attic lights and window rows provide 16 new checks. Error there falls from 7.93 to 5.87 px. The candidate rotates a further −1.20° from the existing diagonal. Relative to the scaled model, **Upper sash** raises eight windows by 0.16 m and **Attic sash** lowers the two under the flag by 0.44 m. The latter is close to its −0.45 m limit. Eave identifications in J remain imprecise. L helped determine the original bearing.
+- **Third Avenue schoolhouse.** The roof anchors come from Viewfinder. The sash positions, eaves and sills use the original crop measurements in `fit_school.py` converted to the current scans without image shifts. Four upper windows in [the 1880 snow view](http://127.0.0.1:3000/fit.html?site=S000&photo=O) supplement the two peak checks there. The model turns +1.36°. Several residuals in AD point in the same direction, and Y gets slightly worse. The overall improvement is small.
+- **Felker House.** The local Peiser camera was previously calibrated using this building. The trial varies only eave height and roof rise. It improves AP but worsens the west gable and gallery comparison in [AQ](http://127.0.0.1:3000/fit.html?site=S406&photo=AQ). Keep the existing dimensions pending better evidence. The two chimney projections are close in AQ, so no cap was assigned. The separate service shed and its chimney remain fixed.
+
+The build writes importable drafts to `dist/survey/S141-fit.json`, `S000-fit.json` and `S406-fit.json`. The optional `checks` list and `normalize` flag travel with the draft. Existing drafts without these fields retain the original native-pixel objective. For the schoolhouse and hotel, width and depth use each building’s own axes. East and north shifts still follow the district grid.
+
 ### Extending the editor
 
+- `fit_landmarks.py` defines the new photo measurements, check sets and feature points. `town.py` and the individual building generators record the affected mesh ranges, including the two hotel window groups.
 - `architecture.py` records the vertex runs and collision boxes for each structure during `python3 town.py`. Its feature points use district metres and absolute model elevations. Keep `public/survey/architecture.json` alongside the matching baked tiles.
 - `python3 fit_scans.py` uses Pillow to refresh the filmstrip thumbnails and pixel dimensions when the camera snapshot or scans change.
 - `src/fitGeometry.js` shares the projection and transforms between editor and walk. `src/fitSolver.js` fits the active measurements. `src/fitWalk.js` applies the selected shapes as geometry streams in. `check-fit.mjs` checks independent projections, simulated recovery, fixed parameters, mesh boundaries and collision transforms.

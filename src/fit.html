@@ -107,14 +107,35 @@
         <section class="stats">
           <div><small>Reprojection RMS</small><output id="rms"></output></div>
           <div><small>Active picks</small><output id="picks"></output></div>
-          <button class="accent" id="solve">Fit all views</button>
+          <button class="accent" id="solve">Fit views</button>
         </section>
         <div class="tabs">
           <button id="study" aria-pressed="false" hidden>Chimney</button>
+          <button id="checks" aria-pressed="false">Views</button>
           <button id="parameters" aria-pressed="true">Geometry</button
           ><button id="matches" aria-pressed="false">Measurements</button>
         </div>
         <div id="panel">
+          <section id="validation" hidden>
+            <div class="sectionHead">
+              <small>Photo errors · px RMS</small>
+              <a target="_blank" rel="noopener" id="walkPreview">Preview walk →</a>
+            </div>
+            <p id="evidence"></p>
+            <div id="results"></div>
+            <p>
+              Choose <b>Check</b> to leave a photograph out of the solve. Switch back to <b>Fit</b> to
+              include it. Switching refits unlocked dimensions.
+            </p>
+            <label class="check"
+              ><input id="normalize" type="checkbox" />Fit at a common 900 px width</label
+            >
+            <p>
+              Common width reduces the influence of large scans. This table always shows errors in the
+              original pixels of each image.
+            </p>
+            <a id="startingFit" hidden download>Download starting fit ↓</a>
+          </section>
           <section id="chimney" hidden>
             <div class="sectionHead">
               <small>Single-view trial · AB</small>

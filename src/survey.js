@@ -292,7 +292,9 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}) {
     const candidates=Object.keys(sites).filter(id=>coverage(sites[id],initial(sites[id]),cam));
     const place=new URLSearchParams(location.search).get('place')||'';
     const selectedSite=(id==='stack'&&candidates.includes('S437')?'S437':null)||
-      candidates.find(id=>place.startsWith(sites[id].walk))||candidates[0];
+      candidates.find(id=>place.startsWith(sites[id].walk))||
+      candidates.filter(id=>sites[id].picks?.[q.letter]).sort((a,b)=>
+        coverage(sites[b],initial(sites[b]),cam).span-coverage(sites[a],initial(sites[a]),cam).span)[0]||candidates[0];
     $("fitPhoto").hidden=!selectedSite;
     if(selectedSite)$("fitPhoto").href="fit.html?site="+selectedSite+"&photo="+q.letter;
     if ($("atlas").open) $("atlas").close();

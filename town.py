@@ -404,7 +404,13 @@ def house(x,y,w,d,orient='S',stories=1,kind='',title='',color=None,peak=None,cus
    for j in [-1,1]:B(16,j*a,d/2,z+.24*k,.018,d,.015,13)
    B(16,0,-.015,z+.24*k,w,.024,.014,13)
 # Anchored landmarks
+from architecture import Fittings
+fittings=Fittings(sys.modules[__name__],[])
+fittings.begin("S000")
+school_start=len(obstacles)
 school=schoolhouse.build(sys.modules[__name__])
+fittings.end()
+fittings.runs["S000"]["obstacles"]=[school_start,len(obstacles)]
 # Keep the decoration stream stable on adjoining blocks.
 choice([2,4,24,1])
 for _ in range(4):choice([6,8,9,10,11])

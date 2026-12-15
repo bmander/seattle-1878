@@ -17,7 +17,8 @@ import {
   validateDraft,
   transform,
 } from "./src/fitGeometry.js";
-import { measures, fit, rms } from "./src/fitSolver.js";
+import { extend } from "./src/city.js";
+import { measures, fit, rms, refit } from "./src/fitSolver.js";
 import { applySite, pickedSite } from "./src/fitWalk.js";
 import survey from "./public/survey/controls.json" with { type: "json" };
 import chimney from "./public/survey/chimney.json" with { type: "json" };
@@ -48,13 +49,42 @@ for (const [id, site] of Object.entries(sites)) {
   assert.deepEqual(validateDraft(JSON.parse(JSON.stringify(d)), views), d);
   assert.throws(() => validateDraft({ ...d, params: [NaN] }, views));
   assert.throws(() => validateDraft({ ...d, obs: { AB: { [site.feature]: [-1, 4, true] } } }, views));
-  if (id !== "S432") {
+  if (site.picks) {
+    const rows = measures(d, views);
+    const params = refit(d, views);
+    const next = measures(d, views, params);
+    const saved = JSON.parse(fs.readFileSync("dist/survey/" + id + "-fit.json"));
+    assert.deepEqual(saved, { ...d, params });
+    const check = (r) => r.check && r.enabled;
+    assert.equal(rows.length, { S000: 88, S141: 54, S406: 29 }[id]);
+    assert(rows.some(check) && rms(next) < rms(rows));
+    // The wharf view is a counterexample to trusting in-sample improvement.
+    assert.equal(rms(next, check) < rms(rows, check), id !== "S406");
+    assert(params.slice(0, 3).every((n) => n === 0));
+    console.log(
+      id,
+      "fit and check RMS",
+      ...[rms(rows), rms(next), rms(rows, check), rms(next, check)].map((x) => x.toFixed(2)),
+    );
+    const test = structuredClone(d);
+    for (const l of d.checks) for (const m of Object.values(test.obs[l])) m[0] += 10;
+    assert.deepEqual(refit(test, views), params);
+    test.params = params;
+    test.checks = Object.keys(test.obs);
+    assert.deepEqual(refit(test, views), initial(site));
+    assert.throws(() => validateDraft({ ...d, checks: ["missing"] }, views));
+    assert.throws(() => validateDraft({ ...d, normalize: "yes" }, views));
+    d.checks = [];
+    d.locked.fill(false);
+    d.normalize = false;
+  } else if (id !== "S432") {
     assert.equal(measures(d, views).length, 0);
     assert.deepEqual(fit(d, views), initial(site));
   }
   const prior = initial(site);
   // Test with synthetic evidence only. Never write these picks to the scene.
   const truth = [0.8, 0.55, 0.2, 4, prior[4] * 1.06, prior[5] * 0.96, prior[6] + 0.3, prior[7] - 0.2];
+  if (id === "S141") truth.push(0.27, -0.24);
   if (id === "S437") {
     truth.push(1.25);
     d.locked[8] = false;
@@ -88,6 +118,27 @@ for (const [id, site] of Object.entries(sites)) {
     near(xyz[1], to[1]);
     near(to[4] - from[4], (4 * Math.PI) / 180);
   }
+  if (id === "S406") {
+    const parts = (info) => info.inventory.find((s) => s.id === id).parts;
+    assert.deepEqual(parts(city)[2], parts(copy)[2]);
+    const t = extend({}, copy);
+    for (const [a, b, c, d, z] of city.place.peninsula.decks) {
+      const [x, y, h] = world(move([(a + b) / 2, (c + d) / 2, z]));
+      near(t.height(x, y), h);
+    }
+  }
+  if (id === "S000") {
+    const t = extend({}, copy);
+    assert(!t.valid(...copy.school.lot.slice(0, 2)));
+    for (const [a, b, y, z] of city.school.treads) {
+      const [i, j] = city.school.axis,
+        [x0, y0] = city.school.origin;
+      const [x, y1, h] = world(
+        move(local([x0 + (i * (a + b)) / 2 - j * y, y0 + (j * (a + b)) / 2 + i * y, z])),
+      );
+      near(t.height(x, y1), h);
+    }
+  }
   for (const [tile, [start, end]] of Object.entries(site.tiles)) {
     const b = gunzipSync(fs.readFileSync("public/coast/" + tile + ".bin"));
     const group = new T.Group();
@@ -99,13 +150,26 @@ for (const [id, site] of Object.entries(sites)) {
     const unchanged = point(start ? start - 1 : end);
     const before = point(start);
     assert.equal(pickedSite({ object, face: { a: start } }), id);
+    const original = pos.array.slice(3 * start, 3 * end);
     adjust(group);
+    if (site.windows) {
+      const bands = new Map();
+      for (const [a, b, param] of site.windows) for (let i = a; i < b; i++) bands.set(i, param);
+      assert.equal(bands.size, 1720);
+      for (let i = start; i < end; i++) {
+        const j = 3 * (i - start);
+        const [x, z, y] = original.subarray(j, j + 3);
+        const expected = world(move(local([x, -y, z])));
+        if (bands.has(i)) expected[2] += truth[bands.get(i)];
+        expected.forEach((v, k) => near(point(i)[k], v, 0.0001));
+      }
+    }
     world(move(local(before))).forEach((v, i) => near(v, point(start)[i], 0.0001));
     assert.deepEqual(point(start ? start - 1 : end), unchanged);
   }
 }
 console.log(
-  "Verified camera projections, three multi-view fits, locks, exclusions, mesh ranges and collision updates.",
+  "Verified camera projections, six multi-view fits, locks, exclusions, mesh ranges and collision updates.",
 );
 
 // Reproduce the one-pick experiment without seeding the ordinary draft.

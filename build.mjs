@@ -88,3 +88,14 @@ write(dir+"peninsula.html",read("src/peninsula.html","utf8").replace("/*DATA*/",
 copy("src/fit.html",dir+"fit.html");
 copy("src/fit.css",dir+"fit.css");
 await build({entryPoints:["src/fit.js"],bundle:true,minify:true,target:"es2020",outfile:dir+"fit.js"});
+
+// Reproduce the editor's initial draft for inspection and offline exchange.
+import { camera, sites as fitSites, newDraft, validateDraft } from "./src/fitGeometry.js";
+import { refit } from "./src/fitSolver.js";
+const views = JSON.parse(read("public/survey/controls.json", "utf8")).photos.map(camera);
+for (const [id, site] of Object.entries(fitSites)) {
+  if (!site.picks) continue;
+  const draft = validateDraft(newDraft(id, views), views);
+  draft.params = refit(draft, views);
+  write(dir + "survey/" + id + "-fit.json", JSON.stringify(draft, null, 2) + "\n");
+}

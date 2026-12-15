@@ -57,6 +57,7 @@ function signs(meta, g) {
     const laterMill = ["FURNITURE","WISCONSIN HOUSE","J. S. MAGGS · DENTIST","HARNESS"].includes(title);
     const west = x < -320 && y > -550 && y < -450;
     const grocery = ["OCCIDENTAL GROCERY", "CARPENTER", "& JOBBING SHOP"].includes(title) && y < -617 && x < -300 && x > -330;
+    m.userData.sign=title;
     m.userData.laterMill = laterMill;
     m.userData.smithy = title==="WAGON & BLACKSMITH SHOP";
     m.onBeforeRender = (_renderer, _scene, camera) => {
@@ -212,6 +213,7 @@ export function extend(terrain, info, early=false) {
   const mill=place.millPhases;
   const without=(items,[first,end])=>items.slice(0,first).concat(items.slice(end));
   const obstacles=early?without(info.obstacles,mill.laterObstacles):info.obstacles;
+  const schoolLot=info.school?.lot;
   const grid=early ? info.grid.map((row,j)=>ys[j]>=-550 ? row : row.map((z,i)=>
     millHeight(...local(xs[i],ys[j]),z,41,LAVA))) : info.grid;
   const road=early && mill.vs.map(v=>mill.us.map(u=>millHeight(u,v,-51.55,46,LAVA)));
@@ -221,7 +223,8 @@ export function extend(terrain, info, early=false) {
     if (v < -242 || (v < -184 && u < -41) || (u>40 && v< -205)) {
       const point=place.peninsula;
       let top=-Infinity;
-      for(const [l,r,s,n,h] of point.decks) if(u>=l && u<=r && v>=s && v<=n) return h;
+      const [du,dv,dz]=point.deckFit ? point.deckFit(u,v) : [u,v,0];
+      for(const [l,r,s,n,h] of point.decks) if(du>=l && du<=r && dv>=s && dv<=n) return h+dz;
       for(const [a,b,dx,dy,len,r,z,rise] of point.paths) {
         const along=(u-a)*dx+(v-b)*dy;
         if(along>=0 && along<=len && Math.abs((v-b)*dx-(u-a)*dy)<=r)
@@ -300,6 +303,7 @@ export function extend(terrain, info, early=false) {
   }
   const lots=early ? without(place.boxes,mill.laterBoxes).concat(mill.early.flatMap(s=>s.parts)) : place.boxes;
   const obbs = lots
+    .concat(schoolLot ? [schoolLot] : [])
     .concat(pier.boxes)
     .map(([x, y, w, d, r]) => [x, y, w / 2 + 0.29, d / 2 + 0.29, Math.cos(r), Math.sin(r)]);
   const within = (x, y, [l, b, r, t], p = 0) =>
@@ -338,14 +342,14 @@ export function extend(terrain, info, early=false) {
   function height(x, y) {
     if (old(x, y)) return terrain.height(x, y) + plankRise(x, y);
     const school = info.school;
-    if (school && Math.abs(x - school.origin[0]) < 2 && Math.abs(y - school.origin[1]) < 5) {
+    if (school && Math.abs(x - school.origin[0]) < 8 && Math.abs(y - school.origin[1]) < 8) {
       const [a, b] = school.axis,
         dx = x - school.origin[0],
         dy = y - school.origin[1];
       const u = dx * a + dy * b,
         v = dy * a - dx * b;
       for (const [west, east, center, h] of school.treads)
-        if (u >= west && u <= east && Math.abs(v - center) < 0.945) return h;
+        if (u >= west && u <= east && Math.abs(v - center) < (school.width ?? 0.945)) return h;
     }
     const deck = ground(x, y);
     if (x < -325) {
@@ -376,7 +380,8 @@ export function extend(terrain, info, early=false) {
     );
   }
   const boxes = new Map();
-  for (const o of obstacles)
+  const oldSchool=schoolLot ? new Set(info.obstacles.slice(...info.school.replace)) : null;
+  for (const o of obstacles) if(!oldSchool?.has(o))
     for (let i = Math.floor((o[0] - 1) / 12); i <= Math.floor((o[2] + 1) / 12); i++)
       for (let j = Math.floor((o[1] - 1) / 12); j <= Math.floor((o[3] + 1) / 12); j++) {
         let k = i * 1000 + j;
@@ -389,7 +394,7 @@ export function extend(terrain, info, early=false) {
     if (!pierHere && deck === null && (x > 61 || y > 610 || y < -731 || x < -500)) return false;
     if (!pierHere && deck === null && x < -325 && !docks.some((o) => within(x, y, o))) return false;
     if (
-      (y < -500 || pierHere) &&
+      (y < -500 || pierHere || schoolLot) &&
       obbs.some(
         ([a, b, w, d, c, s]) =>
           Math.abs((x - a) * c + (y - b) * s) < w && Math.abs((y - b) * c - (x - a) * s) < d,

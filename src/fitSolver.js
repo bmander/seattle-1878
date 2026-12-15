@@ -7,16 +7,25 @@ export function measures(draft, views, p = draft.params) {
     move = transform(s, p),
     rows = [];
   for (const q of views) {
-    for (const [key, [x, y, use]] of Object.entries(draft.obs[q.letter] || {})) {
-      const xy = q.project(move(s.points[key]));
+    for (const [key, [x, y, enabled]] of Object.entries(draft.obs[q.letter] || {})) {
+      const xy = q.project(move(s.points[key], s.bands?.[key]));
       const delta = xy ? [xy[0] - x, xy[1] - y] : [1e5, 1e5];
-      rows.push({ letter: q.letter, key, use, delta, error: Math.hypot(...delta) });
+      const check = !!draft.checks?.includes(q.letter);
+      rows.push({
+        letter: q.letter,
+        key,
+        enabled,
+        check,
+        use: enabled && !check,
+        delta,
+        error: Math.hypot(...delta),
+      });
     }
   }
   return rows;
 }
-export function rms(rows) {
-  const used = rows.filter((r) => r.use);
+export function rms(rows, include = (r) => r.use) {
+  const used = rows.filter(include);
   return used.length ? Math.sqrt(used.reduce((t, r) => t + r.error ** 2, 0) / used.length) : null;
 }
 const dot = (a, b) => a.reduce((sum, x, i) => sum + x * b[i], 0);
@@ -41,20 +50,24 @@ export function fit(draft, views) {
     base = initial(site),
     limits = bounds(site);
   const ids = base.map((_, i) => i).filter((i) => !draft.locked[i]);
-  const sigma = [1.5, 1.5, 0.6, 6, 1.8, 1.4, 0.75, 0.6, 1.5];
-  const picks = views.flatMap((q) =>
-    Object.entries(draft.obs[q.letter] || {})
-      .filter(([, v]) => v[2])
-      .map(([key, xy]) => [q, site.points[key], xy]),
-  );
+  const sigma = [1.5, 1.5, 0.6, 6, 1.8, 1.4, 0.75, 0.6, site.bands ? 0.32 : 1.5, 0.3];
+  const picks = views
+    .filter((q) => !draft.checks?.includes(q.letter))
+    .flatMap((q) =>
+      Object.entries(draft.obs[q.letter] || {})
+        .filter(([, v]) => v[2])
+        .map(([key, xy]) => [q, site.points[key], xy, site.bands?.[key]]),
+    );
   if (!picks.length || !ids.length) return draft.params.slice();
   function residuals(p) {
     const move = transform(site, p),
       out = [];
-    for (const [q, pt, [x, y]] of picks) {
-      const v = q.project(move(pt));
+    for (const [q, pt, [x, y], band] of picks) {
+      const v = q.project(move(pt, band));
       if (!v) return null;
-      out.push(v[0] - x, v[1] - y);
+      // Equalize errors expressed as a fraction of each scan’s width.
+      const scale = draft.normalize ? 900 / q.w : 1;
+      out.push((v[0] - x) * scale, (v[1] - y) * scale);
     }
     // A mild prior keeps a one-view fit from drifting along the viewing ray.
     for (const i of ids) out.push(((p[i] - base[i]) * 2) / sigma[i]);
@@ -91,4 +104,11 @@ export function fit(draft, views) {
     } else if ((lambda *= 8) > 1e8) break;
   }
   return p;
+}
+
+// Start free parameters from their prior on every split. A check view must
+// not influence the fit through a previous solution, even with sparse data.
+export function refit(draft, views) {
+  const params = initial(sites[draft.id]).map((v, i) => (draft.locked[i] ? draft.params[i] : v));
+  return fit({ ...draft, params }, views);
 }

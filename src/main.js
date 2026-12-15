@@ -188,6 +188,7 @@ function seek(m) {
 }
 // Side trips rejoin the main walk at Mill and Commercial.
 const sideTrips = new Map([
+  ["occidental", [81, 0.2, 0.88, 0.18]],
   ["pioneer", [53, 0.2, 0.44, 0.068]],
   ["commercial", [-1.85, -220.55, Math.PI / 2+.0367, .062]],
   ["newengland", [2,-187, Math.atan2(17,-14),.20]],
@@ -204,6 +205,11 @@ const sideTrips = new Map([
   ["corner", [-9, -0.35, -0.43, 0.17]],
 ]);
 function visit(key, m = 0) {
+  if (key === "school") {
+    jump(242);
+    comparison?.preferred("AB");
+    return;
+  }
   if (key === "gardens") {
     chooseWalk("denny", 0);
     pose.gardens = true;
@@ -261,7 +267,7 @@ function visit(key, m = 0) {
     origin[1] + u * Math.sin(angle) + v * Math.cos(angle),
   );
   rotate(angle + az, elev);
-  const plate = pointTrips[key]?.[1] ?? {commercial:"N",newengland:"N",bank:"AO",arcade:"M",arlington:"AL",brunswick:"N"}[key];
+  const plate = pointTrips[key]?.[1] ?? {occidental:"J",commercial:"N",newengland:"N",bank:"AO",arcade:"M",arlington:"AL",brunswick:"N"}[key];
   if (plate) comparison?.preferred(plate);
   if (key === "millrow") comparison?.preferred("I");
   if (key === "westmill" || key === "millcorner") comparison?.preferred("K");

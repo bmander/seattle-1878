@@ -14,11 +14,28 @@ const common = [
   "Roof rise",
 ];
 const factory = (s) => s === sites.S437;
-export const fields = (s) => (factory(s) ? [...common, "Stack shift"] : common);
+export function fields(s) {
+  if (factory(s)) return [...common, "Stack shift"];
+  if (!s.spin) return common;
+  const names = common.slice();
+  names[4] = "Width";
+  names[5] = "Depth";
+  if (s.bands) names.push("Upper sash", "Attic sash");
+  return names;
+}
 // Keep previously exported drafts, applied fits and bookmarked walk previews usable.
 export const upgrade = (s, p) => (factory(s) && Array.isArray(p) && p.length === 8 ? [...p, 0] : p);
 export const storage = "sea1878.fit.v1.";
-export const initial = (s) => upgrade(s, [0, 0, 0, 0, ...s.size]);
+export const initial = (s) => [
+  0,
+  0,
+  0,
+  0,
+  ...s.size,
+  ...fields(s)
+    .slice(8)
+    .map(() => 0),
+];
 export const bounds = (s) => [
   [-6, 6],
   [-6, 6],
@@ -26,6 +43,12 @@ export const bounds = (s) => [
   [-30, 30],
   ...s.size.map((v, i) => [v * (i === 3 ? 0.4 : 0.68), v * (i === 3 ? 2 : 1.32)]),
   ...(factory(s) ? [[-2.5, 5]] : []),
+  ...(s.bands
+    ? [
+        [-0.35, 0.55],
+        [-0.45, 0.45],
+      ]
+    : []),
 ];
 export const valid = (s, p) =>
   Array.isArray(p) &&
@@ -44,12 +67,17 @@ export function local([x, y, z]) {
 export function transform(s, p) {
   const [u, v, z] = s.center,
     [L, W, H, R] = s.size;
-  const a = (p[3] * Math.PI) / 180,
+  // Undo each building's original bearing before scaling its own axes.
+  // The translation controls remain parallel to Mill and Commercial.
+  const spin = s.spin || 0,
+    co = Math.cos(spin),
+    si = Math.sin(spin);
+  const a = spin + (p[3] * Math.PI) / 180,
     C = Math.cos(a),
     S = Math.sin(a);
-  return ([x, y, h]) => {
-    const i = ((x - u) * p[4]) / L,
-      j = ((y - v) * p[5]) / W;
+  return ([x, y, h], band) => {
+    const i = (((x - u) * co + (y - v) * si) * p[4]) / L,
+      j = (((y - v) * co - (x - u) * si) * p[5]) / W;
     // Chimney shafts follow the ridge, retaining their extension above it.
     const k = h - z;
     const height =
@@ -62,7 +90,11 @@ export function transform(s, p) {
     // the plinth and the neck. Translate all the neck and crown rings as
     // a unit, leaving the flue opening, parapet, walls and foot intact.
     const extension = factory(s) && h > s.points["Chimney cap"][2] - 2.6 ? p[8] : 0;
-    return [u + p[0] + i * C - j * S, v + p[1] + i * S + j * C, z + p[2] + height + extension];
+    return [
+      u + p[0] + i * C - j * S,
+      v + p[1] + i * S + j * C,
+      z + p[2] + height + extension + (band === undefined ? 0 : p[band]),
+    ];
   };
 }
 export function camera(q) {
@@ -77,7 +109,9 @@ export function camera(q) {
 }
 export function projection(s, p, q) {
   const move = transform(s, p);
-  return Object.fromEntries(Object.entries(s.points).map(([k, v]) => [k, q.project(move(v))]));
+  return Object.fromEntries(
+    Object.entries(s.points).map(([k, v]) => [k, q.project(move(v, s.bands?.[k]))]),
+  );
 }
 export const within = (q, pt) => !!pt && pt[0] >= 0 && pt[0] <= q.w && pt[1] >= 0 && pt[1] <= q.h;
 export function coverage(s, p, q) {
@@ -93,6 +127,8 @@ export function coverage(s, p, q) {
 export function newDraft(id, views) {
   const site = sites[id],
     obs = {};
+  for (const [letter, picks] of Object.entries(site.picks || {}))
+    obs[letter] = Object.fromEntries(Object.entries(picks).map(([key, xy]) => [key, [...xy, true]]));
   if (id === "S432")
     for (const q of views)
       if (["AW", "AX"].includes(q.letter)) {
@@ -110,7 +146,9 @@ export function newDraft(id, views) {
     id,
     base: site.size,
     params: initial(site),
-    locked: fields(site).map((_, i) => i === 8),
+    locked: fields(site).map((_, i) => (factory(site) && i === 8) || !!site.locks?.includes(i)),
+    checks: [...(site.checks || [])],
+    normalize: !!site.picks,
     obs,
   };
 }
@@ -127,6 +165,7 @@ export function validateDraft(record, views) {
   if (
     !Object.hasOwn(sites, record?.id) ||
     record.schema !== 1 ||
+    (record.normalize !== undefined && typeof record.normalize !== "boolean") ||
     !valid(s, record.params) ||
     JSON.stringify(s.size) !== JSON.stringify(record.base) ||
     !record.obs ||
@@ -137,6 +176,13 @@ export function validateDraft(record, views) {
     record.locked.some((b) => typeof b !== "boolean")
   )
     throw Error("Incompatible building or parameters");
+  const checks = record.checks ?? [];
+  if (
+    !Array.isArray(checks) ||
+    checks.some((l) => !views.some((q) => q.letter === l)) ||
+    new Set(checks).size !== checks.length
+  )
+    throw Error("Invalid check photographs");
   for (const [l, row] of Object.entries(record.obs)) {
     const q = views.find((q) => q.letter === l);
     if (!q || !row || typeof row !== "object" || Array.isArray(row))
