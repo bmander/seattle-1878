@@ -11,18 +11,17 @@ npm test
 python3 -m http.server 3000 --bind 127.0.0.1 --directory dist
 ```
 
-Open [the walk](http://127.0.0.1:3000/) or [Main Street at South Second](http://127.0.0.1:3000/?place=stable). Serve the contents of `dist/` to deploy the viewer. The external map layers need a network connection.
+Open [the walk](http://127.0.0.1:3000/) or [Main Street at South Second](http://127.0.0.1:3000/?place=stable). Serve the contents of `dist/` to deploy the viewer. The location and comparison links below use this local server. The external map layers need a network connection.
 
 The Three.js viewer lives in `src/`. Edit the Python building generators and `register.json` to revise the city. See [Build and check](#build-and-check) for regeneration. The early Blender studies and working research archive are stored separately.
 
 ## Reconstruction notes
 
-
 The new 758.3 m walk heads south from Denny Hill via Second, Pike and Third to the university. The original Three.js walk follows a 999.5 m horizontal path from the Territorial University to the mill wharf. Another walk follows Cherry Street for 294.3 m between Front and Fourth. The scene extends the original university and Horton Blender export. Its geographic reference is the same Sanborn tile service used in [Viewfinder](https://viewfinder.bmander.com/). The map, camera comparisons and walk share one coordinate frame.
 
 ## The gable across Main
 
-[Approach from Main](?place=stable) · [Wagon doors on South Second](?place=stablefront) · [Drawing, parcel evidence and sources](dist/survey/stable.html)
+[Approach from Main](http://127.0.0.1:3000/?place=stable) · [Wagon doors on South Second](http://127.0.0.1:3000/?place=stablefront) · [Drawing, parcel evidence and sources](http://127.0.0.1:3000/survey/stable.html)
 
 **S438 · Probable Plummer stable.** Glover shows the white gable on the northeast corner of Main and South Second. The council authorized rental of Mrs. Plummer’s stable for the fire engine in 1876. Two 1880 property notices connect the Plummers and W. H. Bow to lot 4 of block 10, and an advertisement places Bow’s stable at the intersection that year. The exact link to the city’s engine house and the summer 1878 occupant remain uncertain. The model omits a sign and belfry. The fire department moved its bell to Columbia Street in April 1878.
 
@@ -32,7 +31,7 @@ Run `python stable.py` to update the register, followed by `python town.py`, `np
 
 ## The chimney north of the Plummer home
 
-[Stand on South Second](?place=soap) · [Look across Main](?place=soapmain) · [University cupola, AB](?place=soap&photo=AB&mark=stack) · [Denny Hill, AR](?place=soapmain&photo=AR&mark=stack) · [Drawing and newspaper clippings](dist/survey/Seattle-Soap-Factory.pdf)
+[Stand on South Second](http://127.0.0.1:3000/?place=soap) · [Look across Main](http://127.0.0.1:3000/?place=soapmain) · [University cupola, AB](http://127.0.0.1:3000/?place=soap&photo=AB&mark=stack) · [Denny Hill, AR](http://127.0.0.1:3000/?place=soapmain&photo=AR&mark=stack) · [Drawing and newspaper clippings](public/survey/Seattle-Soap-Factory.pdf)
 
 **S437 · Probable Seattle Soap Factory.** Glover’s 1878 drawing places a large chimney, a two-storey building and a low side wing on the southeast corner of Main and South Second, now Occidental Avenue South. Enoch & Heckson’s [April 1 advertisement](https://www.loc.gov/resource/sn83045610/1878-04-01/ed-1/?sp=4) names the intersection without specifying the corner. [By July 6](https://www.loc.gov/resource/sn83045610/1878-07-06/ed-1/?sp=3) the business had opened in the former hospital on Commercial Street. The model leaves the frontage unsigned and the chimney cold.
 
@@ -42,7 +41,7 @@ Run `python soap_works.py` to regenerate the register entry and camera projectio
 
 ## Roofs above the schoolhouse
 
-[Photo and map comparison](dist/survey/main-roofs.html) · [University cupola](?place=mainroofs&photo=AB&mark=roofs) · [Denny Hill](?place=mainroofs&photo=AR&mark=roofs) · [Main Street](?place=mainroofs) · [West side of South Second](?place=oldhouse)
+[Photo and map comparison](http://127.0.0.1:3000/survey/main-roofs.html) · [University cupola](http://127.0.0.1:3000/?place=mainroofs&photo=AB&mark=roofs) · [Denny Hill](http://127.0.0.1:3000/?place=mainroofs&photo=AR&mark=roofs) · [Main Street](http://127.0.0.1:3000/?place=mainroofs) · [West side of South Second](http://127.0.0.1:3000/?place=oldhouse)
 
 In the two photo comparisons, choose Photo or Model to inspect each silhouette, or drag the opacity slider. The two labels follow the model. Under Details choose **Main roofs** to change cameras. Reset the zoom to dismiss the labels. AR opens with a 12 m near clipping plane because the reconstructed Moore house surrounds the station. Turn off the foreground cut in Details to see the obstruction. Both photographs retain their original solved Viewfinder poses. The two sets of image picks are local hypotheses, separate from the shared control points.
 
@@ -62,7 +61,7 @@ Run `python fit_main_roofs.py`, then `python main_roofs.py`, `python town.py`, `
 
 ## The grove from the cupola and the Plummer home
 
-[Look south from the cupola](?place=plummer&photo=AB&grove=1), [walk to the corner](?place=plummer), or [come down Occidental](?place=plummerwalk). Open Details to move between AB and the two new street photographs. Select the same porch or gable in both street views to compare the fit. The street trees remain in the walk. AX has a switch to hide them because they obscure the west porch and are absent from that print.
+[Look south from the cupola](http://127.0.0.1:3000/?place=plummer&photo=AB&grove=1), [walk to the corner](http://127.0.0.1:3000/?place=plummer), or [come down Occidental](http://127.0.0.1:3000/?place=plummerwalk). Open Details to move between AB and the two new street photographs. Select the same porch or gable in both street views to compare the fit. The street trees remain in the walk. AX has a switch to hide them because they obscure the west porch and are absent from that print.
 
 The Plummer house was on the **northeast corner of South Jackson Street and Occidental Avenue South**, east of Commercial Street. The handwritten caption on [page 58 of the Prosch album](https://digitalcollections.lib.washington.edu/digital/collection/prosch_washington/id/271) and both street records agree on the corner. The 1884 and 1888 Sanborn layers show a distinctive T-shaped dwelling there. The short gallery faced Occidental and the cross wing ran north from Jackson. The house burned on June 6, 1889.
 
@@ -70,8 +69,8 @@ The fixed AB camera puts the house about 960 m away. The bracket projects the pl
 
 ### Two distinct camera angles
 
-* [AW · Jackson corner](?place=plummer&photo=AW&split=1) uses [UW Libraries, Asahel Curtis Collection 1250](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1250). It shows both verandas, a light picket fence, a low outbuilding and two trees in the street. UW gives a probable date of 1875–85 for the Curtis copy. The Prosch album gives 1865–70 for a matching scene. [Paul Dorpat's reproduction of the Peterson stereo pair and his column](https://pauldorpat.com/2016/11/19/seattle-now-then-jackson-st-and-first-avenue-south/) suggest the late 1870s. The column and library captions say northeast, despite a northwest label on the webpage. Dorpat quotes Roberta Frye Watt on the white siding, green blinds and decorative lattice.
-* [AX · West porch](?place=plummer&photo=AX&split=1) uses [Seattle Public Library, spl_shp_15007](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2211). SPL dates this Sammis view to 1885 and records the conflicting date on [UW Libraries, SEA3488](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/3659), about 1861–65. The two prints are copies of the same exposure. The second chimney in AX does not agree with the inferred rear stack in AW and was excluded from the AX fit.
+* [AW · Jackson corner](http://127.0.0.1:3000/?place=plummer&photo=AW&split=1) uses [UW Libraries, Asahel Curtis Collection 1250](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1250). It shows both verandas, a light picket fence, a low outbuilding and two trees in the street. UW gives a probable date of 1875–85 for the Curtis copy. The Prosch album gives 1865–70 for a matching scene. [Paul Dorpat's reproduction of the Peterson stereo pair and his column](https://pauldorpat.com/2016/11/19/seattle-now-then-jackson-st-and-first-avenue-south/) suggest the late 1870s. The column and library captions say northeast, despite a northwest label on the webpage. Dorpat quotes Roberta Frye Watt on the white siding, green blinds and decorative lattice.
+* [AX · West porch](http://127.0.0.1:3000/?place=plummer&photo=AX&split=1) uses [Seattle Public Library, spl_shp_15007](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2211). SPL dates this Sammis view to 1885 and records the conflicting date on [UW Libraries, SEA3488](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/3659), about 1861–65. The two prints are copies of the same exposure. The second chimney in AX does not agree with the inferred rear stack in AW and was excluded from the AX fit.
 
 The walk uses one shared house and a conjectural yard grade of 3.63 m in the project elevation frame. The 1884 footprint constrains the horizontal scale. The two photographs constrain relative heights, gallery dimensions, sash positions and camera poses. The back walls, extent of the shed, boardwalk, ground near the bay and spacing of most trees are inferred. The 1878 model retains railway structures that postdate the cupola picture. No changes were made to the shared Viewfinder data.
 
@@ -79,7 +78,7 @@ Run `python fit_plummer.py` to fit both local cameras and export the points, dim
 
 ## Beacon Hill · looking across the southern flats
 
-[Open AU with the split comparison](?photo=AU&split=1). Drag across the hip roof closest to the camera and follow the row of gables down to the isolated tree at the curve of the trestle. The hill also appears from the peninsula. This is distant scenery beyond the walking boundary. The photographs and the walk share one surface and one set of buildings.
+[Open AU with the split comparison](http://127.0.0.1:3000/?photo=AU&split=1). Drag across the hip roof closest to the camera and follow the row of gables down to the isolated tree at the curve of the trestle. The hill also appears from the peninsula. This is distant scenery beyond the walking boundary. The photographs and the walk share one surface and one set of buildings.
 
 The Viewfinder camera for AU remains at 47.594749197° N, 122.318337529° W, elevation 85.03 m. The old regional elevation grid put the ground here at about 33.6 m. The reconstruction sets it at 83.36 m by assuming 1.67 m from the ground to the lens. The same assumption applies at the other three stations. A high tripod, platform or roof would change those estimates.
 
@@ -92,7 +91,7 @@ Run `python beacon.py` from the project root with NumPy and SciPy after changing
 
 ## The Lava Beds · looking north on South Second
 
-[Enter the street](?place=lava), [walk up to the gables](?place=millgable), [stand by the shop](?place=smithy) or [look across to the white house](?place=whitehouse). Resume leads north to Mill Street. Shift+P opens [The Lava Beds](?place=lava&photo=P&split=1). Use Details → Compare the two gables to follow the same landmark to [AV](?place=lava&photo=AV&mark=S3SWM3BDEAVSM&split=1). Drag the split across the roof edges. In P, switch off **Earlier road and Mill frontage** to compare the same buildings at the later grade and restore the later shops near Mill.
+[Enter the street](http://127.0.0.1:3000/?place=lava), [walk up to the gables](http://127.0.0.1:3000/?place=millgable), [stand by the shop](http://127.0.0.1:3000/?place=smithy) or [look across to the white house](http://127.0.0.1:3000/?place=whitehouse). Resume leads north to Mill Street. Shift+P opens [The Lava Beds](http://127.0.0.1:3000/?place=lava&photo=P&split=1). Use Details → Compare the two gables to follow the same landmark to [AV](http://127.0.0.1:3000/?place=lava&photo=AV&mark=S3SWM3BDEAVSM&split=1). Drag the split across the roof edges. In P, switch off **Earlier road and Mill frontage** to compare the same buildings at the later grade and restore the later shops near Mill.
 
 P has a Viewfinder window of 1865–77. AV is [Viewfinder photo 18](https://viewfinder.bmander.com/api/blobs/ffc3cfaf5f7ee930f42ee74ec1125922835dbe386571bac8ed1ea9f4de4a21d5), a view across the livery stable with a derived window of 1862–65. These are station bounds, not exact exposure dates. The camera and image IDs in the local snapshot link to the original records. No changes were made to the shared bundle.
 
@@ -110,7 +109,7 @@ The light wooden buildings could move vertically. Their presence in P alone does
 
 Viewfinder point 178 places the white house about 100 m away. At that depth, the ray through its apparent front sill meets the wall at −57.4 m on the local datum, below the model water plane of −54.65 m. The near workshops and house have been fitted together using the two opposing wall bases as an approximation to a 66 ft right of way. If both are at equal depth and close to the property lines, that span implies about 62 m along the street from the camera and a sill level near −54.4 m. The resulting back wall is close to the Washington Street line. Setbacks and changes of grade introduce uncertainty.
 
-The default walk and P share the earlier buildings and lower road, an estimated 3 m below the later grade. Use **Route map → South Second at Mill → Later shops** to [walk the later frontage](?place=lava&mill=later). This choice applies to the block from every direction and stays in effect when returning from a photograph. Each photograph can still show the period it depicts. The controls in Details only affect the current comparison. The dates of the changeover and the grade are uncertain. The Viewfinder cameras are unchanged. At 1,500 pixels wide the revised walking model puts the white peak about 58 pixels left of the AU observation. Point 178 remains visible as a reference and no longer fixes this building.
+The default walk and P share the earlier buildings and lower road, an estimated 3 m below the later grade. Use **Route map → South Second at Mill → Later shops** to [walk the later frontage](http://127.0.0.1:3000/?place=lava&mill=later). This choice applies to the block from every direction and stays in effect when returning from a photograph. Each photograph can still show the period it depicts. The controls in Details only affect the current comparison. The dates of the changeover and the grade are uncertain. The Viewfinder cameras are unchanged. At 1,500 pixels wide the revised walking model puts the white peak about 58 pixels left of the AU observation. Point 178 remains visible as a reference and no longer fixes this building.
 
 Run `python3 fit_lava.py` to compare 26 hand-picked foreground features in P at 1,600 pixels wide. The median distance from the model projections to the picks falls from 81 to 2.4 pixels. The same features informed the fit, so the result measures image alignment and cannot establish the true depth or street level.
 
@@ -129,7 +128,7 @@ The midpoint of the closest approach supplies each pick. Separation measures con
 
 ### The capped gable and its yard
 
-[Check the Beacon Hill photographs](survey/mill-study.html) or [compare the south wall in P](?place=lava&photo=P&mark=S3SWM3BDEAVSM&split=1). The south lean-to has a shorter left bay and a deeper right bay. On the 1,600-pixel copy of P the two roof edges end around rows 323 and 336. The front sill is near row 379. The roof profile is visible, while the exact construction, unseen sides, door details and length of each bay are estimates. The same shed in the earlier view AV is conjectural.
+[Check the Beacon Hill photographs](http://127.0.0.1:3000/survey/mill-study.html) or [compare the south wall in P](http://127.0.0.1:3000/?place=lava&photo=P&mark=S3SWM3BDEAVSM&split=1). The south lean-to has a shorter left bay and a deeper right bay. On the 1,600-pixel copy of P the two roof edges end around rows 323 and 336. The front sill is near row 379. The roof profile is visible, while the exact construction, unseen sides, door details and length of each bay are estimates. The same shed in the earlier view AV is conjectural.
 
 On the default walk and in the early views P and AV, the yard continues to the sill at about −54.55 m, then rises behind it toward Mill. A floor at −54.12 m leaves about 43 cm above the yard. These are local model elevations, inferred from the frontage in P. They do not determine the original tide or road grade.
 
@@ -137,30 +136,30 @@ The comparison projects the west gable peak into the saved camera solutions. Thr
 
 ## South peninsula · Jackson and King streets
 
-[Explore the plan](peninsula.html), [start on the Jackson landing](?place=peninsula) or [follow the coal trestle home](?place=coal). Choose Resume to walk back along Commercial to Mill. Other entrances use the place keys jackson, beach, felkerwest, felker, veranda, yards, king, depot, works and rail. The walk includes exterior spaces only.
+[Explore the plan](http://127.0.0.1:3000/peninsula.html), [start on the Jackson landing](http://127.0.0.1:3000/?place=peninsula) or [follow the coal trestle home](http://127.0.0.1:3000/?place=coal). Choose Resume to walk back along Commercial to Mill. Other entrances use the place keys jackson, beach, felkerwest, felker, veranda, yards, king, depot, works and rail. The walk includes exterior spaces only.
 
 The reconstruction interprets late 1878. The plan covers Felker House and 18 additional sites (S407–S424). Four new sites have measured features. The other fourteen have estimated locations and dimensions from photographs. The register records those estimates and possible uses. The exposed east bank, back lots and land north of Jackson are particularly uncertain. We leave gaps where evidence runs out.
 
-* [AL looking north](?place=yards&photo=AL&split=1) includes the peak east of Felker (226). [SPL 5070](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1419) says 1878 while Viewfinder suggests 1881–82.
-* [AS](?place=king&photo=AS&split=1) and [AT](?place=works&photo=AT&split=1) correspond to the [right](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/3207) and [left](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/3204) portions of Peiser’s panorama dated October 15, 1880. The depot ridge (55, 56), engine house (54), factory eave, sign and stack (35, 39, 40, 52) and ramp (37) constrain the yard. [AU](?place=depot&photo=AU&split=1) gives a view across the flats.
+* [AL looking north](http://127.0.0.1:3000/?place=yards&photo=AL&split=1) includes the peak east of Felker (226). [SPL 5070](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1419) says 1878 while Viewfinder suggests 1881–82.
+* [AS](http://127.0.0.1:3000/?place=king&photo=AS&split=1) and [AT](http://127.0.0.1:3000/?place=works&photo=AT&split=1) correspond to the [right](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/3207) and [left](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/3204) portions of Peiser’s panorama dated October 15, 1880. The depot ridge (55, 56), engine house (54), factory eave, sign and stack (35, 39, 40, 52) and ramp (37) constrain the yard. [AU](http://127.0.0.1:3000/?place=depot&photo=AU&split=1) gives a view across the flats.
 * [Jackson wharf, 1882](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1443) and the [coal trestle, 1883](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1524) help place the trees, bank and approach. One tree uses control 294. The later tower and outer sawmill are omitted. The 1884 and 1888 sheets at [Seattle time map](https://bmander.com/seamap) inform dimensions and setbacks.
 * The waterline shows a single tide. The beach profile, yard elevations, pile heights, track curves and construction state are estimates. The Dexter Horton bank step (82) remains the sole fixed street benchmark. The model does not use timber building heights to determine the grade.
 * `peninsula.py` builds the terrain, wharves, buildings, grounds and collision surfaces with `felker.py`. The plan reads the same ground grid, site register and paths at build time. `src/peninsula.js` defines the walking branches. The three additional photo poses are from Viewfinder, with no changes to the shared solution.
 
 ## Felker House on Jackson Street · S406
 
-[Start across Jackson Street](?place=felker), [step onto the veranda](?place=veranda), [look east from the beach](?place=felkerwest) or [compare the photograph and render](felker.html). The walk continues down Commercial, turns west on Jackson and crosses to the entrance steps. The lower gallery is open to walkers. Only the exterior is modeled.
+[Start across Jackson Street](http://127.0.0.1:3000/?place=felker), [step onto the veranda](http://127.0.0.1:3000/?place=veranda), [look east from the beach](http://127.0.0.1:3000/?place=felkerwest) or [compare the photograph and render](http://127.0.0.1:3000/felker.html). The walk continues down Commercial, turns west on Jackson and crosses to the entrance steps. The lower gallery is open to walkers. Only the exterior is modeled.
 
 Captain Leonard Felker built the house in 1853. Mary Ann Conklin managed it, and it stood until the 1889 fire. See [Seattle Public Library 40452](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/3649). The library dates Theodore Peiser’s photograph to about 1880. [SPL 22965](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2584) supplies the comparison image. [SPL 11996](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1633) and 40452 show the same exposure. The 1878 scene borrows its details from this later print.
 
-* The west gable peak, Viewfinder YEYKJTR7M5G4W (53), sets the origin of the main block. The chimney VHKFBZJIILQPA (51) belongs to the separate service shed. [AQ from the coal wharf](?photo=AQ&mark=YEYKJTR7M5G4W&split=1) shows the west gable and returning gallery. [AL from King Street](?photo=AL&mark=VHKFBZJIILQPA&split=1) helps place the shed. AR shows the ridge at long range.
-* The [1888 sheet](survey/Felker-Map.jpg) from [Seattle time map](https://bmander.com/seamap) shows an L-shaped lodging house south of Jackson, west of Commercial. This later footprint constrains the estimate. The main block measures about 10.6 × 7.4 m, the east wing extends the total depth to 16.2 m, and the veranda projects about 1.8 m.
-* Run `python fit_felker.py` to reproduce the local fit for [AP](?place=felker&photo=AP&split=1). The fit uses roof and gallery corners plus opening positions, including interpolated rows, with soft dimension estimates from the map and west view. The 30 image positions give 6.34 px RMS at 1515 px wide. The camera and building share these constraints. The residual measures agreement with the assumptions. AP has one corresponding Viewfinder landmark. Its residual appears separately below. The shared Viewfinder solution is unchanged.
+* The west gable peak, Viewfinder YEYKJTR7M5G4W (53), sets the origin of the main block. The chimney VHKFBZJIILQPA (51) belongs to the separate service shed. [AQ from the coal wharf](http://127.0.0.1:3000/?photo=AQ&mark=YEYKJTR7M5G4W&split=1) shows the west gable and returning gallery. [AL from King Street](http://127.0.0.1:3000/?photo=AL&mark=VHKFBZJIILQPA&split=1) helps place the shed. AR shows the ridge at long range.
+* The [1888 sheet](public/survey/Felker-Map.jpg) from [Seattle time map](https://bmander.com/seamap) shows an L-shaped lodging house south of Jackson, west of Commercial. This later footprint constrains the estimate. The main block measures about 10.6 × 7.4 m, the east wing extends the total depth to 16.2 m, and the veranda projects about 1.8 m.
+* Run `python fit_felker.py` to reproduce the local fit for [AP](http://127.0.0.1:3000/?place=felker&photo=AP&split=1). The fit uses roof and gallery corners plus opening positions, including interpolated rows, with soft dimension estimates from the map and west view. The 30 image positions give 6.34 px RMS at 1515 px wide. The camera and building share these constraints. The residual measures agreement with the assumptions. AP has one corresponding Viewfinder landmark. Its residual appears separately below. The shared Viewfinder solution is unchanged.
 * `felker.py` builds both galleries, joinery, doors and transoms, divided sash, three house chimneys, shed, fence, slatted guard, firewood and laundry. The rear openings, shed dimensions, yard, vegetation, foreshore and ground beneath the porch are estimates. The roof peak helps place the house in this scene. Only the Dexter Horton bank’s top step remains the fixed street benchmark.
 
 ## Building register
 
-Open [the register](?map=register) from the route map. Search by name, site ID, control number or Viewfinder ID. Select a site and use its photo buttons. The triangles, blocks and lettering printed on the Sanborn sheets belong to those maps. Colored overlays show the modeled town. Open circles are research leads only. The GeoJSON download contains each modeled site as a MultiPolygon and each lead as a Point, in longitude and latitude.
+Open [the register](http://127.0.0.1:3000/?map=register) from the route map. Search by name, site ID, control number or Viewfinder ID. Select a site and use its photo buttons. The triangles, blocks and lettering printed on the Sanborn sheets belong to those maps. Colored overlays show the modeled town. Open circles are research leads only. The GeoJSON download contains each modeled site as a MultiPolygon and each lead as a Point, in longitude and latitude.
 
 The default walk has 212 modeled sites. The following totals describe the later frontage, with 217 modeled sites including detached sheds and warehouses. The register groups 227 generated footprints into 206 sites. Eleven more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
 
@@ -170,15 +169,15 @@ The default walk has 212 modeled sites. The following totals describe the later 
 
 ## Commercial Street from Mill through Main
 
-[Walk north](?place=commercial) or open the [plan and grade](commercial.html). The diagram is generated from the same mesh schedule, walk panels and inventory as the viewer. Select a footprint for sources. The diagram shows the 24 frontages in `commercial.py`, the two Mill corners and the San Francisco Hotel. This pass reworks eight sites and adds sixteen, including R267 from the research queue. Eleven of the 24 have at least one solved feature. Thirteen use photographic estimates. A continuous awning sometimes covers several shops whose dividing walls we cannot see. One volume can therefore represent several establishments.
+[Walk north](http://127.0.0.1:3000/?place=commercial) or open the [plan and grade](http://127.0.0.1:3000/commercial.html). The diagram is generated from the same mesh schedule, walk panels and inventory as the viewer. Select a footprint for sources. The diagram shows the 24 frontages in `commercial.py`, the two Mill corners and the San Francisco Hotel. This pass reworks eight sites and adds sixteen, including R267 from the research queue. Eleven of the 24 have at least one solved feature. Thirteen use photographic estimates. A continuous awning sometimes covers several shops whose dividing walls we cannot see. One volume can therefore represent several establishments.
 
 | Walking start | Comparison | What to check |
 | --- | --- | --- |
-| [East boardwalk](?place=arcade) | [M](?photo=M&split=1), AK, AM | Roof posts, stairs and exposed timber along the Washington crossing |
-| [Horton bank](?place=bank) | [AO](?photo=AO&split=1), M | Three arches and the fixed top step at control 82. The local boards change in AO. The AO camera lies inside the provisional shop across the road. A reversible photo cutaway opens this sightline. |
-| [Brunswick](?place=brunswick) | [N](?photo=N&split=1), O | The 31.51 m span between controls 252 and 156, three floors and low shops on either side |
-| [New England House](?place=newengland) | N, O | Bracketed cornice and six upper bays. The exact corners remain estimates. |
-| [Arlington House](?place=arlington) | [AL](?photo=AL&split=1), W | The northwest corner is solved. AL gives the short front and the long south return. The hotel is supported by 1881. Its inclusion in 1878 is provisional. |
+| [East boardwalk](http://127.0.0.1:3000/?place=arcade) | [M](http://127.0.0.1:3000/?photo=M&split=1), AK, AM | Roof posts, stairs and exposed timber along the Washington crossing |
+| [Horton bank](http://127.0.0.1:3000/?place=bank) | [AO](http://127.0.0.1:3000/?photo=AO&split=1), M | Three arches and the fixed top step at control 82. The local boards change in AO. The AO camera lies inside the provisional shop across the road. A reversible photo cutaway opens this sightline. |
+| [Brunswick](http://127.0.0.1:3000/?place=brunswick) | [N](http://127.0.0.1:3000/?photo=N&split=1), O | The 31.51 m span between controls 252 and 156, three floors and low shops on either side |
+| [New England House](http://127.0.0.1:3000/?place=newengland) | N, O | Bracketed cornice and six upper bays. The exact corners remain estimates. |
+| [Arlington House](http://127.0.0.1:3000/?place=arlington) | [AL](http://127.0.0.1:3000/?photo=AL&split=1), W | The northwest corner is solved. AL gives the short front and the long south return. The hotel is supported by 1881. Its inclusion in 1878 is provisional. |
 
 ### Reading different road surfaces
 
@@ -186,7 +185,7 @@ The project owner identifies four successive conditions. The original ground was
 
 Viewfinder locks the altitude of control 82 (B774HY7ODKO72) at 3.23088 m, or 10.6 ft. This is the bank's top step. The chart uses this benchmark as zero. In model coordinates its height is −51.76912 m, with a 55 m offset to Viewfinder altitude. The benchmark does not define contemporary mean sea level. Horizontal distance increases south from Mill (s = −v).
 
-The [photo comparisons](commercial.html) keep the step fixed while changing the bank sidewalk. Use `python3 fit_commercial.py` for per-frame ray intersections. The picks below use 900-pixel-wide frames.
+The [photo comparisons](http://127.0.0.1:3000/commercial.html) keep the step fixed while changing the bank sidewalk. Use `python3 fit_commercial.py` for per-frame ray intersections. The picks below use 900-pixel-wide frames.
 
 | View | Pick | Assumed plane | Height relative to top step |
 | --- | --- | --- | --- |
@@ -214,17 +213,17 @@ The final layout represents a late-1870s interpretation. The 1884 Sanborn tiles 
 
 ### Pioneer Place | Mill Street south side
 
-Follow the south side west from [the shops east of Occidental Grocery](?place=millrow) to [the first low gable](?place=millwest), [the two shopfronts](?place=westmill) and [the corner awning](?place=millcorner). Press Shift+P for the relevant photograph. The last two stops use the eastward view K. From the first low gable you can walk beneath the awnings all the way to Commercial.
+Follow the south side west from [the shops east of Occidental Grocery](http://127.0.0.1:3000/?place=millrow) to [the first low gable](http://127.0.0.1:3000/?place=millwest), [the two shopfronts](http://127.0.0.1:3000/?place=westmill) and [the corner awning](http://127.0.0.1:3000/?place=millcorner). Press Shift+P for the relevant photograph. The last two stops use the eastward view K. From the first low gable you can walk beneath the awnings all the way to Commercial.
 
 | Site | What the photographs show | Assumptions |
 |---|---|---|
-| [S387](?map=register&site=S387) | [I](?photo=I) shows a high false front immediately east of the grocery, two upstairs sashes and a divided storefront. | 5.99 m frontage at the assumed wall line. Rear depth 10.6 m. |
-| [S388](?map=register&site=S388) | A shorter parapet in I, a real estate sign, an offset entrance and a broad display window. | 6.16 m frontage, assumed depth 8.4 m. Only the trade is lettered. |
-| [S389](?map=register&site=S389) | The roof triangle and lean-to canopy appear in [E](?photo=E), dated January 1878, and [K](?photo=K). | The fitted span of 6.81 m includes the rake overhang. The wall is 6.13 m across. Depth 12.2 m is provisional. |
-| [S390](?map=register&site=S390) | E shows another lower gable. K shows divided glass above paneled bases and a continuous awning. | Two fronts, modeled together. Their widths are about 5.0 and 6.2 m. The partition, western roof and rear depths of 8.68 and 8.48 m are estimates. |
-| [S104](?map=register&site=S104) | [K](?photo=K&split=1) shows five arched openings, close-set cornice brackets and a broad cover with slender braces. | The corner keeps its footprint and controls. The doorway positions and bracing pattern are approximate. |
-| [S095](?map=register&site=S095) | I shows the grocery's crossed balcony rails, two unequal upper sashes, a dark balcony doorway, shop glass and a carpenter's sign on the return. | The fixed chimney and porch controls constrain the roof and gallery. The lower openings are partly obscured. |
-| [S098](?map=register&site=S098) | The gabled building beyond S388 has three transomed entrances and three upper windows in I. | Peak 227 and chimney 171 remain fixed. The rear stack and back wall are inferred. |
+| [S387](http://127.0.0.1:3000/?map=register&site=S387) | [I](http://127.0.0.1:3000/?photo=I) shows a high false front immediately east of the grocery, two upstairs sashes and a divided storefront. | 5.99 m frontage at the assumed wall line. Rear depth 10.6 m. |
+| [S388](http://127.0.0.1:3000/?map=register&site=S388) | A shorter parapet in I, a real estate sign, an offset entrance and a broad display window. | 6.16 m frontage, assumed depth 8.4 m. Only the trade is lettered. |
+| [S389](http://127.0.0.1:3000/?map=register&site=S389) | The roof triangle and lean-to canopy appear in [E](http://127.0.0.1:3000/?photo=E), dated January 1878, and [K](http://127.0.0.1:3000/?photo=K). | The fitted span of 6.81 m includes the rake overhang. The wall is 6.13 m across. Depth 12.2 m is provisional. |
+| [S390](http://127.0.0.1:3000/?map=register&site=S390) | E shows another lower gable. K shows divided glass above paneled bases and a continuous awning. | Two fronts, modeled together. Their widths are about 5.0 and 6.2 m. The partition, western roof and rear depths of 8.68 and 8.48 m are estimates. |
+| [S104](http://127.0.0.1:3000/?map=register&site=S104) | [K](http://127.0.0.1:3000/?photo=K&split=1) shows five arched openings, close-set cornice brackets and a broad cover with slender braces. | The corner keeps its footprint and controls. The doorway positions and bracing pattern are approximate. |
+| [S095](http://127.0.0.1:3000/?map=register&site=S095) | I shows the grocery's crossed balcony rails, two unequal upper sashes, a dark balcony doorway, shop glass and a carpenter's sign on the return. | The fixed chimney and porch controls constrain the roof and gallery. The lower openings are partly obscured. |
+| [S098](http://127.0.0.1:3000/?map=register&site=S098) | The gabled building beyond S388 has three transomed entrances and three upper windows in I. | Peak 227 and chimney 171 remain fixed. The rear stack and back wall are inferred. |
 
 Run `python3 fit_mill_row.py` to reproduce the measurements. For S387 and S388, the photographed parapets are fit to a vertical plane 10.6 m south of Mill's centre line, between the measured corner and gable. The RMS point distances on the 900-pixel-wide frame are 2.52 and 1.12 pixels. K gives an oblique view of the row. The two individual depths cannot be solved from these picks. S389 uses six picks in two frames with a 4.41 pixel RMS point distance. These residuals describe agreement with the chosen image points. They do not measure accuracy in metres.
 
@@ -251,7 +250,7 @@ On S104 the Mill face runs between finials 183 and 143. In K the eastern tip of 
 
 ### San Francisco Hotel grade
 
-Open [the hotel](?place=sfhotel) and press Shift+P to compare with AH. In the 2540 × 1564 scan the board edge falls near image row 1311 and the balcony fascia near row 906. Intersecting those rays with the assumed frontage near Commercial station −209 m gives roughly −49.0 and −45.3 m in model coordinates. The hotel gallery remains at −49.04 m in the walking scene. That estimate comes from the earlier AH photograph. The raised shoulder at −49.30 m is a separate provisional surface based on the owner's account of higher ground. The timber hotel could have moved. Its gallery and chimney do not constrain the later road centre.
+Open [the hotel](http://127.0.0.1:3000/?place=sfhotel) and press Shift+P to compare with AH. In the 2540 × 1564 scan the board edge falls near image row 1311 and the balcony fascia near row 906. Intersecting those rays with the assumed frontage near Commercial station −209 m gives roughly −49.0 and −45.3 m in model coordinates. The hotel gallery remains at −49.04 m in the walking scene. That estimate comes from the earlier AH photograph. The raised shoulder at −49.30 m is a separate provisional surface based on the owner's account of higher ground. The timber hotel could have moved. Its gallery and chimney do not constrain the later road centre.
 
 ## Camera funnels
 
@@ -275,7 +274,7 @@ Serve the contents of `dist/` over HTTP. Run `python3 -m http.server 3000 --dire
 
 ## The distant landscape
 
-Start at [Denny Hill](?place=denny) for the university and Mount Rainier together. [Mount Rainier](?place=rainier) faces the summit. [Elliott Bay](?place=sound) faces the water from the end of the wharf. Start the guide there to return to the mill. Both views are available from the map.
+Start at [Denny Hill](http://127.0.0.1:3000/?place=denny) for the university and Mount Rainier together. [Mount Rainier](http://127.0.0.1:3000/?place=rainier) faces the summit. [Elliott Bay](http://127.0.0.1:3000/?place=sound) faces the water from the end of the wharf. Start the guide there to return to the mill. Both views are available from the map.
 
 The terrain is in the same city grid as the cameras, in metres with a 32.5° rotation. The regional grid uses an azimuthal equidistant projection about the university. The outer relief extends to about 178 km, with a simple effective Earth radius of 7,350 km to approximate curvature and ordinary atmospheric refraction. The backdrop renders through the active camera, including zoom and shift in photo mode. Its separate depth pass preserves the precision of the town geometry. The two relief grids and the sky texture load once. Street detail still streams independently.
 
@@ -293,7 +292,7 @@ The street picks in trace.py use native tile pixels, measured from (300,70) in t
 
 ## Third Avenue schoolhouse
 
-Jump to stop 3 and press Shift+P. The camera opens at the schoolhouse in [AB](?stop=3&photo=AB&mark=ZW57I7YGJU7ZG). Choose **See AD** to look back at the south side and the two entrances from Washington Street. A reversible cutaway hides the intervening blocks in the magnified AD view. The full walk retains them. F, N and V also open on the school when following the west peak. AD predates the walk.
+Jump to stop 3 and press Shift+P. The camera opens at the schoolhouse in [AB](http://127.0.0.1:3000/?stop=3&photo=AB&mark=ZW57I7YGJU7ZG). Choose **See AD** to look back at the south side and the two entrances from Washington Street. A reversible cutaway hides the intervening blocks in the magnified AD view. The full walk retains them. F, N and V also open on the school when following the west peak. AD predates the walk.
 
 Run `python3 fit_school.py` to reproduce the fit. The 46 hand-measured window centres remain separate from Viewfinder’s measurements. The ridge endpoints (308, 309) and bell cap (338) fix the building in space. Each view’s mean roof residual is subtracted when comparing the window grid to the scan. The viewer and tests retain the original poses and unshifted projections. For the 12 visible windows in AB the RMS difference is 1.15 px at 900 px wide. These are fit residuals on the same observations used to estimate the model.
 
@@ -329,9 +328,9 @@ Only four street lamps remain. Viewfinder controls 101 and 102 locate the poles 
 
 ## Union Street north of the university
 
-Open [Union Street](?place=union) to face the cottages from the road. Head through the break in the pickets between the houses to reach the [back yards](?place=cottages). Start walk from either view to join the Denny Hill route at Third. This block uses the 66-foot reservation with a 1.36 m plank walk along the north side. The position of the walk within the reservation is an estimate.
+Open [Union Street](http://127.0.0.1:3000/?place=union) to face the cottages from the road. Head through the break in the pickets between the houses to reach the [back yards](http://127.0.0.1:3000/?place=cottages). Start walk from either view to join the Denny Hill route at Third. This block uses the 66-foot reservation with a 1.36 m plank walk along the north side. The position of the walk within the reservation is an estimate.
 
-[Compare the two gables in Y](?place=cottages&photo=Y&mark=OBCWOPQPJVGLY&split=1). Use See X for the oblique view or See U for the later skyline. Turn off the pins to examine the eaves. The two gable peaks are Viewfinder controls 160 and 161. The broad date ranges of X and Y leave the exact appearance in 1878 open to revision.
+[Compare the two gables in Y](http://127.0.0.1:3000/?place=cottages&photo=Y&mark=OBCWOPQPJVGLY&split=1). Use See X for the oblique view or See U for the later skyline. Turn off the pins to examine the eaves. The two gable peaks are Viewfinder controls 160 and 161. The broad date ranges of X and Y leave the exact appearance in 1878 open to revision.
 
 Run `python3 fit_union.py` to reproduce the dimensions in metres. The fit holds the north peak and street bearing fixed and uses hand-measured offsets from each peak to the two eaves in X, Y and U, plus the far ridge ends in X and Y. The roof edges include an assumed 32 cm side overhang and 26.5 cm end overhang. The errors below measure these local offsets in full scan pixels per coordinate. Absolute camera registration and the uncertainty in the roof controls are separate.
 
@@ -344,7 +343,7 @@ Run `python3 fit_union.py` to reproduce the dimensions in metres. The fit holds 
 
 ## Gardens and houses between campus and the bay
 
-Start at [University slope](?place=gardens) for a closer view from Denny Hill. The view opens up as you walk downhill. [Second below Union](?place=lowersecond) starts opposite a new house at street level. Compare with [V](?place=gardens&photo=V&split=1) and [W](?place=gardens&photo=W&split=1) from the lower station. V and W share a camera centre. A feature in both halves would give no stereo baseline. The later U view is useful for orientation, but its later street wall and retouched mountain are excluded from this pass.
+Start at [University slope](http://127.0.0.1:3000/?place=gardens) for a closer view from Denny Hill. The view opens up as you walk downhill. [Second below Union](http://127.0.0.1:3000/?place=lowersecond) starts opposite a new house at street level. Compare with [V](http://127.0.0.1:3000/?place=gardens&photo=V&split=1) and [W](http://127.0.0.1:3000/?place=gardens&photo=W&split=1) from the lower station. V and W share a camera centre. A feature in both halves would give no stereo baseline. The later U view is useful for orientation, but its later street wall and retouched mountain are excluded from this pass.
 
 The district in `middle_distance.py` retains ten houses with two kinds of evidence.
 
