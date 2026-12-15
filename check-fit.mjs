@@ -197,6 +197,19 @@ for (const [id, site] of Object.entries(sites)) {
       // Both west lights must survive streaming, share the fitted heads
       // and sills, and leave the published observations untouched.
       const ink = object.geometry.attributes.ink;
+      // The hood and cornice must move with their editor handles.
+      // The measured spire foot remains above the hoods.
+      const foot = world(site.points["Spire foot"])[2];
+      for (const name of ["Bell gable W", "Bell gable S", "Bell gable N", "Bell gable E",
+                          "Bell SW", "Bell NW", "Bell SE", "Bell NE"]) {
+        const marker = world(site.points[name]);
+        assert(marker[2] < foot);
+        let distance = Infinity;
+        for (let i = start; i < end; i++)
+          if (ink.getX(i) === 15)
+            distance = Math.min(distance, Math.hypot(...point(i).map((v,j) => v - marker[j])));
+        assert(distance < .03, name + " does not meet the roof");
+      }
       const panes = [];
       for (let i = start; i < end; i++)
         if (ink.getX(i) === 7 && ink.getW(i) === 255) panes.push(point(i));

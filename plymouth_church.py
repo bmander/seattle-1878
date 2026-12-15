@@ -2,7 +2,9 @@
 from math import cos, sin, pi
 from fit_plymouth import (west, east, south, north, cx, cy, r, plan, features,
                           west_lights, cap_drop, cap_overhang, cap_thickness,
-                          hood_drop, hood_rise)
+                          cornice_drop, gable_drop, cornice_radius, gable_depth,
+                          vent_drop, vent_width, vent_height,
+                          belt_drop, arch_ratio, cap_depth)
 
 # Rounded vertical fit (fit_plymouth.py). The bottom of the wall, stair
 # and bench cut are estimates. Heights are relative to the fixed finial.
@@ -55,23 +57,24 @@ def build(t):
         span = half+.35
         c = (x0+x1)/2
         L = x1-x0
-        top = h+(k-h)*.35/span-.04
+        top = h+(k-h)*.35/span
         box(wall,c,cy,floor,L,width,top-floor)
         for x in [x0,x1]:
             face(wall,(x,cy-half,top),(x,cy+half,top),(x,cy,k))
         for j in (-1,1):
             y = cy+j*span
-            face(roof,(x0-.35,cy,k),(x1+.35,cy,k),(x1+.35,y,h),(x0-.35,y,h))
+            face(roof,(x0-.35,cy,k),(x1+.35,cy,k),(x1+.35,y,h),(x0-.35,y,h),ao=31)
             box(5,c,y-j*.13,h-.18,L+.68,.32,.18)
             box(trim,c,y,h-.2,L+.76,.105,.23)
-            for x in [x0-.35,x1+.35]:
-                face(trim,(x,cy,k+.03),(x,y,h+.03),(x,y,h-.23),(x,cy,k-.23))
+            for x,inner in [(x0-.35,x0),(x1+.35,x1)]:
+                face(trim,(x,cy,k+.03),(x,y,h+.03),(x,y,h-.29),(x,cy,k-.29))
+                face(5,(x,cy,k-.29),(x,y,h-.29),(inner,y,h-.29),(inner,cy,k-.29))
             for x in [x0+.08,x1-.08]:
                 box(trim,x,cy+j*half,floor,.19,.15,h-floor)
         level(1)
         for j in [-1,1]:
             for x in [x0-.37,x1+.37]:
-                rod(shade,(x,cy,k-.25),(x,cy+j*span,h-.25),.047)
+                rod(shade,(x,cy,k-.29),(x,cy+j*span,h-.29),.047)
             box(trim,c,cy+j*half,h-.32,L,.18,.18)
         box(16,c,cy,k-.035,L+.78,.18,.1)
         level(0)
@@ -84,71 +87,87 @@ def build(t):
     _,(tx,ty,w,_),(nx,ny,nw,nd),_ = plan
     corners = [(-1,-1),(1,-1),(1,1),(-1,1)]
     cap = ridge - cap_drop
-    box(wall,nx,ny,floor,nw,nd,cap-floor)
+    belt = bell - belt_drop
+    # Only a shallow return is visible beyond the rake from Seneca.
+    # Stop the square plan at the eave and carry a pilaster up the front.
+    box(wall,nx,ny,floor,nw,nd,eave-floor)
+    x0 = nx-nw/2
+    depth = cap_depth
+    box(wall,x0+depth/2,ny,eave,depth,nd,cap-eave)
     for a,b in corners:
-        box(trim,nx+1.23*a,ny+1.23*b,floor,.21,.21,cap-floor)
-    for m,z,extra,h in [(trim,eave+.96,.10,.13),(shade,eave+1.09,.15,.075),
-                        (shade,cap-.49,.09,.18),(trim,cap-.31,.21,.14),
-                        (5,cap-.17,.27,.08),(trim,cap-.09,.32,.09),
+        box(trim,x0+.071 if a<0 else west,ny+1.23*b,floor,.21,.21,cap-floor)
+    for m,z,extra,h in [(shade,belt-.14,.08,.11),(trim,belt-.03,.16,.09),
+                        (5,cap-.49,.075,.09),(trim,cap-.4,.115,.19),
+                        (shade,cap-.21,.22,.12),(trim,cap-.09,.32,.09),
                         (roof,cap,cap_overhang,cap_thickness)]:
-        box(m,nx,ny,z,nw+2*extra,nd+2*extra,h)
+        box(m,x0+depth/2,ny,z,depth+2*extra,nd+2*extra,h)
 
-    # The projecting gables on the tower shelter the heads of the vents.
-    # Stop each cornice at its gable and turn it around the corner.
-    spring = bell - hood_drop
-    peak = bell + hood_rise
+    # The four projecting cornice returns and recessed soffits sit
+    # lower than the crest of the nave. The gable peaks do too.
+    spring = bell - cornice_drop
+    peak = bell - gable_drop
     box(wall,tx,ty,floor,w,w,spring-floor)
     for a,b in corners:
         box(trim,a*(r-.076),b*(r-.076),floor,.24,.24,spring-floor)
-        for m,z,outer,h in [(shade,-.24,r+.085,.15),(trim,-.09,r+.20,.13)]:
-            size = outer-1.03
+        for m,z,outer,h in [(trim,-.32,1.68,.13),(5,-.19,1.85,.085),
+                            (shade,-.105,1.93,.07),(trim,-.035,cornice_radius,.06)]:
+            size = outer-.95
             box(m,a*(outer-size/2),b*(outer-size/2),spring+z,size,size,h)
-    for z,b,h in [(eave+1.48,.055,.09),(eave+1.57,.115,.12)]:
-        box(trim,0,0,z,w+2*b,w+2*b,h)
+    for m,z,b,h in [(shade,-.145,.06,.105),(trim,-.04,.115,.09)]:
+        box(m,0,0,belt+z,w+2*b,w+2*b,h)
 
-    # A square skirt folds into the octagonal needle. Keep the taper
-    # seen above the Elephant Store in G and the fixed tip at 315.
+    # Fold the hips from the cornice corners into the octagonal spire.
+    # The measured spire foot stays independent of the later tower trim.
     tip = (0,0,-.38)
-    def ring(n,base):
+    def ring(n):
         a = (n+.5)*pi/4
-        u,v = cos(a),sin(a)
-        length = (r-.02)/max(abs(u),abs(v)) if base else 1.01
-        return (length*u,length*v,spring if base else bell+.91)
+        return (1.15*cos(a),1.15*sin(a),bell)
 
     for i in range(8):
-        p,q = ring(i,False),ring(i+1,False)
-        a,b = ring(i,True),ring(i+1,True)
+        p,q = ring(i),ring(i+1)
         if i%2==0:
-            corner = (1.83*(1 if a[0]>0 else -1),1.83*(1 if b[1]>0 else -1),spring)
-            face(roof,a,corner,p)
-            face(roof,corner,b,q)
+            corner = (cornice_radius*(1 if p[0]>0 else -1),
+                      cornice_radius*(1 if q[1]>0 else -1),spring)
             face(roof,p,corner,q)
-        else:
-            face(roof,a,b,q,p)
+            for end in [p,q]:
+                x,y = corner[:2]
+                if abs(end[0])>abs(end[1]):
+                    y = 1.04 if y>0 else -1.04
+                else:
+                    x = 1.04 if x>0 else -1.04
+                face(roof,end,corner,(x,y,spring))
         face(roof,p,q,tip)
         level(1)
-        rod(16,p,tip,.028)
+        rod(16,p,tip,.025)
         level(0)
 
     for j in [-1,1]:
         for axis in ['x','y']:
             def front(u,v,z):
                 return (j*v,u,z) if axis=='x' else (u,j*v,z)
-            face(wall,front(-1.1,r,spring),front(1.1,r,spring),front(0,r,peak))
+            face(wall,front(-1.04,r,spring),front(1.04,r,spring),front(0,r,peak))
+            apex = front(0,gable_depth,peak)
+            lo = 1.15*cos(pi/8)
+            half = 1.15*sin(pi/8)
+            # Close the back of the gable at the octagonal throat.
+            face(roof,front(-half,lo,bell),front(half,lo,bell),apex)
             for k in [-1,1]:
-                # Extrude the gable back into the spire skirt.
-                apex = front(0,1.91,peak+.09)
-                foot = front(k*1.26,1.91,spring-.04)
-                face(roof,apex,foot,front(k*1.26,.65,spring-.04),front(0,.65,peak+.09))
-                face(trim,apex,foot,front(k*1.26,1.91,spring-.25),front(0,1.91,peak-.12))
+                foot = front(k*1.04,cornice_radius,spring)
+                face(roof,apex,foot,front(k*half,lo,bell))
+                face(roof,foot,front(k*1.04,gable_depth,spring),apex)
+                # Fascia with a dark soffit and a narrow inner molding.
+                def rake(t,z=0,d=gable_depth):
+                    return front(k*1.04*t,d,peak+(spring-peak)*t+z)
+                face(trim,rake(0),rake(1),rake(1,-.184),rake(0,-.184))
+                face(5,rake(0,-.184),rake(1,-.184),rake(1,-.184,r),rake(0,-.184,r))
                 level(1)
-                rod(shade,front(0,1.65,peak-.21),front(k*1.1,1.65,spring-.04),.063)
-                # Curved brackets run from the jamb out to the pilaster.
-                for i in range(8):
-                    def scroll(t):
-                        a = pi*t/16
-                        return front(k*(.60+.87*sin(a)),r+.055,spring-.60-.89*(1-cos(a)))
-                    rod(trim,scroll(i),scroll(i+1),.052)
+                rod(shade,rake(0,-.22,r+.04),rake(1,-.22,r+.04),.05)
+                # A shallow cusp at the jamb runs into a curved bracket.
+                def scroll(t):
+                    return front(k*(.59+.87*t),r+.068,
+                                 spring-.64+.15*sin(t*pi)-.68*t**4)
+                for i in range(10):
+                    rod(trim,scroll(i/10),scroll((i+1)/10),.043)
                 level(0)
     rod(14,(0,0,-.6),(0,0,0),.038)
     t.pole(14,pt(0,0,-.43),pt(0,0,-.25),.12,.045,N=8)
@@ -161,12 +180,12 @@ def build(t):
         # to each pilaster with a short ogee just above the window.
         extent = (ny-nd/2-cy if j>0 else cy-r) + .04
         def mould(t):
-            return (west-.09,cy+j*(extent-.49)*(2*t-t*t),ridge-.92-3.67*t)
+            return (west-.09,cy+j*(extent-.49)*(2*t-t*t),ridge-1.32-3.69*t)
         def ogee(t):
-            return (west-.09,cy+j*(extent-.49+.49*t),ridge-4.59-.86*t*t*(3-2*t))
+            return (west-.09,cy+j*(extent-.49+.49*t),ridge-5.01-.52*t*t*(3-2*t))
         for curve,n in [(mould,14),(ogee,8)]:
             for i in range(n):
-                rod(trim,curve(i/n),curve((i+1)/n),.079)
+                rod(trim,curve(i/n),curve((i+1)/n),.062)
 
     # Work in elevation coordinates. On the two west windows, keep the
     # diagonal cames and upper tracery in the detail tile, with continuous
@@ -179,7 +198,7 @@ def build(t):
         def part(m,u,v,h,W,D,H):
             box(m,*p(u,v,h),*((D,W) if axis=='x' else (W,D)),H)
         a = width/2
-        rise = a*dict(vent=1.86,diamond=1.12,sash=.54).get(kind,1.36)
+        rise = a*dict(vent=1.78,diamond=arch_ratio,sash=.66).get(kind,1.36)
         spring = height-rise
         # Tag opalescent panes for the glass shader. Interpolate the same
         # UVs over the arch and the rectangular part below its spring.
@@ -221,13 +240,13 @@ def build(t):
             level(0)
         level(1)
         if kind=='vent':
-            for i in range(13):
-                h = (i+.5)*height/13
+            for i in range(11):
+                h = (i+.5)*height/11
                 span = width*(1-(max(0,h-spring)/rise)**2)
                 b = span/2
-                face(16,p(-b,.074,h+.06),p(b,.074,h+.06),
-                     p(b,.17,h-.035),p(-b,.17,h-.035))
-                part(shade,0,.163,h-.065,span,.044,.034)
+                face(16,p(-b,.074,h+.082),p(b,.074,h+.082),
+                     p(b,.17,h-.06),p(-b,.17,h-.06))
+                part(shade,0,.163,h-.077,span,.044,.039)
         elif kind=='diamond':
             part(16,0,.097,spring-.036,width,.085,.072)
             part(shade,0,.101,height+.17,.21,.15,.17)
@@ -243,20 +262,26 @@ def build(t):
                 rod(sash,p(j*.5*a,.09,spring),p(0,.09,height),.024)
             # Clip two families of slender diagonal strips to the jambs.
             # Flat strips avoid thousands of tiny cylinder triangles.
-            pitch = width/(4 if width>1.5 else 3)
+            pitch = width/(3 if width>1.5 else 2)
             for j in [-1,1]:
                 for i in range(-int(spring/pitch*1.55)-1,2):
                     b = i*pitch
-                    lo,hi = max(-a,b),min(a,b+spring/1.46)
+                    lo,hi = max(-a,b),min(a,b+spring/1.22)
                     if hi-lo < .02:
                         continue
                     def lead(u,h):
-                        return p(j*u,.083,1.46*(u-b)+h)
-                    face(sash,lead(lo,-.034),lead(hi,-.034),lead(hi,.034),lead(lo,.034))
+                        return p(j*u,.083,1.22*(u-b)+h)
+                    face(sash,lead(lo,-.022),lead(hi,-.022),lead(hi,.022),lead(lo,.022))
         else:
-            part(sash,0,.08,0,.052,.07,height)
+            part(shade if kind=='sash' else sash,0,.08,0,.065,.07,height)
             part(trim,0,.077,spring-.036,width,.074,.072)
-            if kind!='sash':
+            if kind=='sash':
+                # A projecting, segmental hood over the paired lights.
+                for sign in [-1,1]:
+                    for i in range(8):
+                        rod(trim,arc(i,.213,.128),arc(i+1,.213,.128),.054)
+                    part(trim,sign*(a+.15),.118,spring-.12,.19,.23,.145)
+            else:
                 for j in [-1,1]:
                     rod(sash,p(j*a,.084,spring),p(0,.084,spring+.78*a),.027)
             level(2)
@@ -274,7 +299,7 @@ def build(t):
         opening('x',1,16,cy+1.42*sign,floor+1.1,1.04,2.87,6)
         for axis in ['x','y']:
             x,y = (sign*r,0) if axis=='x' else (0,sign*r)
-            opening(axis,sign,x,y,bell-2.76,1.04,2.22,5,'vent')
+            opening(axis,sign,x,y,bell-vent_drop,vent_width,vent_height,5,'vent')
     for x,y,z,width,height in west_lights.values():
         opening('x',-1,x,y,floor+z,width,height,7,'diamond')
 
@@ -318,21 +343,7 @@ def build(t):
     for x,mid,span in [(west,cy,11),(-r,0,2*r),(nx-1.3,ny,nd)]:
         for i in range(1,8):
             box(23,x+.042,mid,floor-i*.178, .045,span-.1,.021)
-    level(2)
-    for i in range(1,30):
-        z = floor+i*.185
-        for j in [-1,1]:
-            box(shade,cx,cy+j*5.5,z,15,.024,.014)
-        box(shade,east,cy,z,.024,11,.014)
-    for i in range(1,64):
-        z = floor+i*.185
-        half = min(5.5,(ridge-z)*5.85/(ridge-eave))
-        box(shade,west,cy,z,.024,2*half,.014)
-        if z < cap:
-            box(shade,nx-nw/2,ny,z,.024,nd,.014)
-    for i in range(1,62):
-        z = floor+i*.18
-        box(shade,0,-r,z,w,.024,.014)
-        box(shade,-r,0,z,.024,w,.014)
+    # The wall shader already draws the siding. A second set of strips
+    # at a different pitch produced distracting bands in the close views.
     level(0)
     return dict(origin=[X,Y],axis=[0,1],width=1.25,treads=steps)

@@ -21,11 +21,17 @@ plan = [(cx,cy,east-west,north-south), (0,0,2*r,2*r),
 # west opening centres, sill heights above floor, glass widths and heights.
 # Later views supply proportions only. They have no shared camera solution.
 west_lights = {
-    'Nave': (west,4.41,1.29,2.04,5.76),
-    'Tower': (-r,0,1.42,1.32,4.98),
+    'Nave': (west,4.35,.68,1.82,5.59),
+    'Tower': (-r,0,.87,1.22,5.07),
 }
-cap_drop, cap_overhang, cap_thickness = 1.78, .36, .08
-hood_drop, hood_rise = 1.42, .46
+cap_drop, cap_overhang, cap_thickness = 2.24, .36, .08
+# The belfry rooflets sit below the spring of the needle. See
+# plymouth_elevations.py for the local comparisons with Olympic Hall.
+cornice_drop, gable_drop = 2.28, .61
+cornice_radius, gable_depth = 1.98, 2.08
+belt_drop, arch_ratio = 5.49, 1.06
+cap_depth = west - (plan[2][0]-plan[2][2]/2) + .06
+vent_drop, vent_width, vent_height = 3.78, 1.05, 2.10
 
 # Individual picks in the original scan pixels. Both west towers hide
 # parts of the main eave. The third north window is partly obscured.
@@ -104,13 +110,13 @@ def cage(run, tip, dimensions, floor):
     g.line('South return','South eave mid','Eave SE')
     for j,side in enumerate(['SW','SE','NE','NW']):
         x,y = (-r if j in (0,3) else r),(-r if j<2 else r)
-        g.add('Bell '+side,x,y,-bell-hood_drop)
+        g.add('Bell '+side,x/r*cornice_radius,y/r*cornice_radius,-bell-cornice_drop)
         g.add('Base '+side,x,y,-floor)
         g.line('Bell '+side,'Base '+side)
     for side,x,y,a,b in [('W',-r,0,'SW','NW'),('S',0,-r,'SW','SE'),
                          ('E',r,0,'SE','NE'),('N',0,r,'NW','NE')]:
         k = 'Bell gable '+side
-        g.add(k,x,y,-bell+hood_rise)
+        g.add(k,x/r*gable_depth,y/r*gable_depth,-bell-gable_drop)
         g.line('Bell '+a,k,'Bell '+b)
         g.line('Tip',k)
     # Offer the two front openings and north cap for future picks.
