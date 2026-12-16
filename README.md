@@ -97,7 +97,7 @@ The [1887 waterfront view](https://cdm16118.contentdm.oclc.org/digital/collectio
 
 ### House 5 near Third and Madison
 
-[Walk to the porch](http://127.0.0.1:3000/?place=house5porch) · [Both photographs and matching renders](http://127.0.0.1:3000/House-5-comparison.jpg) · [From the cupola, AB](http://127.0.0.1:3000/?photo=AB&mark=S27RKCBLGIAGQ) · [Peterson’s wharf panorama, F](http://127.0.0.1:3000/?photo=F&mark=S27RKCBLGIAGQ) · [Compare the gables](http://127.0.0.1:3000/fit.html?site=S005&photo=AB)
+[North shed roof](http://127.0.0.1:3000/?place=house5shed) · [Walk to the porch](http://127.0.0.1:3000/?place=house5porch) · [Both photographs and matching renders](http://127.0.0.1:3000/House-5-comparison.jpg) · [From the cupola, AB](http://127.0.0.1:3000/?photo=AB&mark=S27RKCBLGIAGQ) · [Peterson’s wharf panorama, F](http://127.0.0.1:3000/?photo=F&mark=S27RKCBLGIAGQ) · [Compare the gables](http://127.0.0.1:3000/fit.html?site=S005&photo=AB)
 
 The study “The Davis households” in the building panel brings together the city directories, the 1880 census, Jennie Davis Schermer’s memories and the Sanborn maps. Point 249 falls on the southern of two dwellings on the west side of Third, just north of Madison. The 1884–85 and 1887 directories place clothing merchant Simon Davis on this corner. The 1885–86 volume says northeast. His brother Jacob was also listed on this stretch of Third. The assignment to Simon is probable for the 1880s and less certain for 1878. The west wing and connecting porch are visible in F in 1878. Their arrangement agrees with the 1884 and 1888 Sanborn outlines.
 
@@ -107,9 +107,9 @@ The uphill section measures about 5.1 by 6.8 m. The chimney rises 1.1 m above th
 
 Run `python fit_house5.py` to reproduce the dimensions. Eight hand picks in AB give 1.37 px RMS. Five separate picks on the opposite peak and window centres in F give 2.25 px RMS. Both cameras helped locate 249, so these checks test the shape given that anchor. These errors exclude the two cap observations that the interactive editor also displays.
 
-From the wharf, the lower gable has four tall openings and a small loft opening. The porch spans the recess on the south side between this gable and the taller house. The fitted wing projects 8.08 m downhill and is 5.72 m across, with a lower return on the north side. The porch deck is one step below the uphill floor. The door and wooden stair are placed to give access from the Madison side.
+From the wharf, the lower gable has four tall openings and a small loft opening. The porch spans the recess on the south side between this gable and the taller house. The fitted wing projects 8.08 m downhill and is 5.72 m across, with a shallow shed roof on the north side. AB shows the change in roof pitch, but the tree and fence obscure the space below. The 1888 Sanborn map shows dashed edges on the downhill portion. The 1878 model interprets this as an open shelter with three estimated timber posts on bare ground. The porch deck is one step below the uphill floor. The door and wooden stair are placed to give access from the Madison side.
 
-The wing fit uses ten hand picks in F with approximate dimensions from the later maps. Its RMS residual is 1.29 px. Three roof readings in AB give 3.86 px RMS. The low north eave and porch slope were interpreted using both images, so these figures measure agreement with the reconstruction. The editor still fits the main block to AB, moves all three parts together and shows F as a check on that transformation. F helped shape the wing itself.
+The wing fit uses ten hand picks in F with approximate dimensions from the later maps. Its RMS residual is 1.29 px. Three roof readings in AB give 3.86 px RMS. The low north eave and porch slope were interpreted using both images, so these figures measure agreement with the reconstruction. The editor still fits the main block to AB, moves both wings and the open shelter together and shows F as a check on that transformation. F helped shape the wing itself.
 
 ### Brown Church at Second Avenue
 

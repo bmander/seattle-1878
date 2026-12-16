@@ -141,7 +141,7 @@ for (const t of [world, extend({}, map, true)]) {
 {
   const { origin: [x,y], treads } = map.house5;
   const parts = map.inventory.find(s=>s.id==="S005").parts;
-  assert.equal(parts.length,3);
+  assert.equal(parts.length,2);
   const [[cx,cy,w,d]] = parts;
   // The uphill floor is one step higher than the porch.
   const floor = JSON.parse(fs.readFileSync("public/survey/architecture.json")).sites.S005.center[2];
@@ -157,6 +157,13 @@ for (const t of [world, extend({}, map, true)]) {
       assert(t.clear(...path[i-1],...path[i]));
       assert(t.clear(...path[i],...path[i-1]));
     }
+    // Pass underneath the north shed from both ends, avoiding its three posts.
+    const shed = [path[1],[-131,-214],[-151,-214],[-154,-202],[-149,-203.15],[-141.5,-203.15]];
+    for (let i=1;i<shed.length;i++) {
+      assert(t.clear(...shed[i-1],...shed[i]) && t.clear(...shed[i],...shed[i-1]), "House 5 shed leg "+i);
+    }
+    for (const post of [-148.28,-145.18,-142.17]) assert(!t.valid(post,-202.26));
+    assert(t.clear(-146.7,-203.15,-146.7,-201.9));
     // Walk to the southwest viewpoint, up the stair and along the porch.
     const porch = [path[1],[-131,-214],[-152,-220],[x,y-3],[x,y+.55],[x-4.38,y+.55],[x+2.42,y+.55]];
     for (let i=1;i<porch.length;i++) {

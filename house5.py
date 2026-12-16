@@ -91,36 +91,47 @@ def build(t):
     front, left = west+rake,-span
     sy,ny = mid-radius+overhang,mid+radius-overhang
     top = wing_floor
-    returns = []
-    def room(x1,x2,y1,y2,z,porch=False):
-        x,y,w,d = (x1+x2)/2,(y1+y2)/2,x2-x1,y2-y1
-        returns.append([X+x,Y+y,w,d,0])
-        t.block(X+x,Y+y,w,d)
-        box(22,x,y,top-2.6,w-.08,d-.08,2.6)
-        box(wood,x,y,top-.2,w+.08,d+.08,.2)
-        if not porch:
-            box(wall,x,y,top,w,d,z-top)
-            return
-        # The overhang shields the clapboards and casings from skylight.
-        # Interpolate ambient visibility up the wall toward the soffit.
-        t.face(wall,(X+x1,Y+y1,Z+top,0,0,12),(X+x2,Y+y1,Z+top,0,0,8),
-               (X+x2,Y+y1,Z+z,0,0,1),(X+x1,Y+y1,Z+z,0,0,3))
-        face(wall,(x1,y1,top),(x1,y2,top),(x1,y2,z),(x1,y1,z))
-        face(wall,(x1,y2,top),(x2,y2,top),(x2,y2,z),(x1,y2,z))
     shoulder_n = pts['Wing N'][2]+(peak-pts['Wing N'][2])*overhang/radius
-    room(front,left,sy,ny,shoulder_n,porch=True)
-    box(wall,(front+left)/2,sy+.05,shoulder_n,left-front,.10,peak-drop+drop*overhang/radius-shoulder_n,ao=2)
-    # Short lower return under the break in the north roof slope.
+    cx, width, height = (front+left)/2, left-front, ny-sy
+    wing_lot = [X+cx,Y+mid,width,height,0]
+    t.block(*wing_lot[:4])
+    box(22,cx,mid,top-2.6,width-.08,height-.08,2.6)
+    box(wood,cx,mid,top-.2,width+.08,height+.08,.2)
+    # The porch and north shed shade the two long walls.
+    t.face(wall,(X+front,Y+sy,Z+top,0,0,12),(X+left,Y+sy,Z+top,0,0,8),
+           (X+left,Y+sy,Z+shoulder_n,0,0,1),(X+front,Y+sy,Z+shoulder_n,0,0,3))
+    face(wall,(front,sy,top),(front,ny,top),(front,ny,shoulder_n),(front,sy,shoulder_n))
+    face(wall,(front,ny,top),(left,ny,top),(left,ny,shoulder_n),(front,ny,shoulder_n),ao=13)
+    box(wall,cx,sy+.05,shoulder_n,width,.10,peak-drop+drop*overhang/radius-shoulder_n,ao=2)
+
+    # The break in the north slope reads as an open shed in AB. Retain
+    # the fitted eave, with three inferred supports over the existing yard.
     back, end = lean_y-.22,-4.45
     shed_z = pts['Lean-to'][2]
-    room(front,end,ny,back,shed_z)
-    face(15,pts['Wing N'],pts['Lean-to'],(end,lean_y,shed_z),(end,mid+radius,pts['Wing N'][2]))
-    for x in (front,end):
-        face(wall,(x,ny,shed_z),(x,ny,shoulder_n),(x,mid+radius,pts['Wing N'][2]),(x,back,shed_z))
-    box(wall,(end+front)/2,back-.055,shed_z,end-front,.11,.085)
+    start_y, start_z = pts['Wing N'][1:]
+    face(15,pts['Wing N'],pts['Lean-to'],(end,lean_y,shed_z),(end,start_y,start_z))
     box(trim,(end+west)/2,lean_y,shed_z-.16,end-west,.1,.18)
-    box(trim,front,back,top,.16,.16,shed_z-top)
-    box(trim,end,back,top,.16,.16,shed_z-top)
+    face(trim,(end,start_y,start_z),(end,lean_y,shed_z),
+         (end,lean_y,shed_z-.16),(end,start_y,start_z-.16))
+    beam = shed_z-.24
+    box(wood,(end+front)/2,back,beam,end-front+.17,.16,.18)
+    box(wood,(end+front)/2,ny+.065,start_z-.21,end-front,.13,.19)
+    for x in (front,(front+end)/2,end-.09):
+        ground = t.land(X+x,Y+back)-Z
+        box(wood,x,back,ground-.22,.14,.14,beam-ground+.22)
+        box(wood,x,back,beam-.105,.205,.18,.11)
+        t.block(X+x,Y+back,.14,.14)
+    level(1)
+    # Rafter tails over the outer plate, visible from the open ends.
+    for j in range(11):
+        x = front+(end-.09-front)*j/10
+        a,b = x-.038,x+.038
+        for u in [a,b]:
+            face(wood,(u,ny,start_z),(u,lean_y,shed_z),
+                 (u,lean_y,shed_z-.135),(u,ny,start_z-.135))
+        face(wood,(a,ny,start_z-.135),(b,ny,start_z-.135),
+             (b,lean_y,shed_z-.135),(a,lean_y,shed_z-.135))
+    level(0)
 
     # Cut valleys into the tall west roof. Split the low roof at the
     # original eave so there is no floating fascia across the junction.
@@ -239,7 +250,7 @@ def build(t):
     for j in range(1,8):
         box(24,(front+left)/2,edge+(sy-edge)*j/8,top+.003,w,.012,.008)
     level(0)
-    return dict(origin=[X+door,Y+edge],axis=[0,1],width=.935,treads=treads,returns=returns)
+    return dict(origin=[X+door,Y+edge],axis=[0,1],width=.935,treads=treads,wingLot=wing_lot)
 
 def yard(t):
     # In AB the crown is centred near column 1173 and overlaps the

@@ -341,30 +341,6 @@
         47.6056051
        ]
       ]
-     ],
-     [
-      [
-       [
-        -122.3345081,
-        47.60564849
-       ],
-       [
-        -122.33443855,
-        47.60567845
-       ],
-       [
-        -122.33445134,
-        47.60569203
-       ],
-       [
-        -122.33452089,
-        47.60566207
-       ],
-       [
-        -122.3345081,
-        47.60564849
-       ]
-      ]
      ]
     ]
    },
@@ -375,7 +351,7 @@
     "stage": "control",
     "control_ids": "S27RKCBLGIAGQ",
     "views": "F AB",
-    "notes": "Point 249 fixes the tall roof. F shows the downhill gable, four openings and a recessed porch. The roof returns, porch joinery, door and steps are estimated.",
+    "notes": "Point 249 fixes the tall roof. F shows the downhill gable, four openings and a recessed porch. The low north roof is interpreted as an open shed. Its posts, the porch joinery, door and steps are estimated.",
     "source": ""
    }
   },

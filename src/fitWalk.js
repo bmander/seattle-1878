@@ -106,6 +106,13 @@ export function applySite(info, id, p) {
     const entry = info[siteEntry[id]];
     entry.replace = s.obstacles;
     entry.lots = [...site.parts];
+    if (id === "S005") {
+      // Only the two enclosed sections are lots. Transform the north
+      // posts as individual obstacles so the space below stays walkable.
+      const [first, end] = s.obstacles;
+      for (const [a,b,c,d] of info.obstacles.slice(first + site.parts.length, end))
+        entry.lots.push(box([(a+c)/2, (b+d)/2, c-a, d-b, 0]));
+    }
     if (id === "S001") {
       const [a, b, c, d] = info.obstacles[s.obstacles[0] + 1];
       entry.lots.push(box([(a + c) / 2, (b + d) / 2, c - a, d - b, 0]));

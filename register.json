@@ -170,7 +170,7 @@
    }
   ],
   "views": [],
-  "notes": "Point 249 fixes the tall roof. F shows the downhill gable, four openings and a recessed porch. The roof returns, porch joinery, door and steps are estimated.",
+  "notes": "Point 249 fixes the tall roof. F shows the downhill gable, four openings and a recessed porch. The low north roof is interpreted as an open shed. Its posts, the porch joinery, door and steps are estimated.",
   "parts": [
    [
     -137.62998,
@@ -184,13 +184,6 @@
     -206.91186,
     8.08,
     5.72,
-    0
-   ],
-   [
-    -145.17998,
-    -203.15686,
-    6.2,
-    1.79,
     0
    ]
   ],

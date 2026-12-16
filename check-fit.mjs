@@ -192,6 +192,13 @@ for (const [id, site] of Object.entries(sites)) {
     const t = extend({}, copy);
     const entry = { S000: "school", S001: "church", S002: "plymouth", S005: "house5" }[id];
     for (const lot of copy[entry].lots) assert(!t.valid(...lot.slice(0, 2)));
+    if (id === "S005") {
+      assert.equal(copy.house5.lots.length, 5); // Two wings plus three posts.
+      for (const x of [-148.28,-145.18,-142.17]) {
+        const test = y => t.valid(...world(move(local([x,y,site.center[2]]))).slice(0,2));
+        assert(!test(-202.26) && test(-203.15));
+      }
+    }
     for (const [a, b, y, z] of city[entry].treads) {
       const [i, j] = city[entry].axis,
         [x0, y0] = city[entry].origin;
@@ -220,6 +227,17 @@ for (const [id, site] of Object.entries(sites)) {
         i += 3;
       }
       assert.equal(panes.length,16);
+      // The walk and the permanent mesh must agree on the open passage.
+      const shed = new T.Vector3(-146.7,-16.6,203.15);
+      object.material.side = T.DoubleSide;
+      function hits(direction, distance) {
+        return new T.Raycaster(shed, direction, 0, distance).intersectObject(object)
+          .some(hit => hit.face.a >= start && hit.face.a < end);
+      }
+      assert(hits(new T.Vector3(0,1,0), 2.6));  // Roof overhead
+      assert(!hits(new T.Vector3(0,0,-1), 1.9)); // No north wall
+      assert(!hits(new T.Vector3(-1,0,0), 2.2)); // Open downhill end
+      assert(!hits(new T.Vector3(1,0,0), 5.1));  // Open uphill end
       for (const [key,pt] of Object.entries(site.points)) {
         const target = world(pt);
         const delta = xyz => Math.hypot(...xyz.map((n,j) => n-target[j]));
