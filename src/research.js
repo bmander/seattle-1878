@@ -1,6 +1,7 @@
 // The register ID identifies the whole structure. A point number can also
 // be another structure's register number (notably point 324 vs site S324).
 const files = {
+  davis: ["The Davis households · census, directories and maps", "House-5.html"],
   smith: ["The Smith house? Directories, maps and clippings", "Smith-house.html"],
   later: ["Later photographs, 1884–1892", "Later-views-324.html"],
   front: ["Double house · compare reconstructions", "Front-and-Stewart.html"],
@@ -24,7 +25,11 @@ export const histories = {
     text: "In 1877, Mrs. H. R. Spangle advertised dressmaking at J. D. Smith’s house at Second and Stewart. The directories give no corner. The 1893 Sanborn map shows “Furnished Rooms” here on the northwest corner.",
     studies: ["smith", "later"],
   },
-  S005: { title: "Third Avenue near Madison", text: "In the university cupola view, point 249 falls on a chimney rising from the middle of a short ridge. The north gable has two windows on each floor. The upper pair reaches into the gable. Peterson’s wharf panorama shows a similar pair on the opposite end." },
+  S005: {
+    title: "Third and Madison · Simon Davis’s home?",
+    text: "The 1879 directory puts storekeeper S. Davis at this intersection. In 1880 the census recorded Simon, his wife, six children and his mother-in-law on Third. Two directories place him on this northwest corner, though one says northeast. The family’s move-in date is unknown.",
+    studies: ["davis"],
+  },
   S273: { studies: ["front"] },
   S001: { title: "Second Avenue", text: "The south roof in the wharf panorama and the north roof in AR each show two dormers. The earlier west peak in AV may belong to a different phase of the church." },
   S002: {
