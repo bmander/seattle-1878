@@ -1,3 +1,4 @@
+import house5
 import stewart as stewart_hill
 import plymouth_church,brown_church,schoolhouse,pioneer_place,cherry,denny_hill,sys,lava
 # Survey grid used by the original walk. X east along cross streets, Y up Front Street.
@@ -80,6 +81,7 @@ def profile(x,y):
   u,v=pioneer_place.local(x,y)
   h=blend(h,-51.61,min((u-103)/7,(145-u)/8,(-v-36)/15,(v+149)/16))
  h=stewart_hill.grade(x,y,h,CP)
+ h=house5.grade(x,y,h,CP[249])
  h=plymouth_church.grade(x,y,h,CP[315])
  return brown_church.grade(x,y,h,CP[336])
 cols=[-325,-319,-316,-307,-293,-275,-147,-71,109,155];rows=[-870,-744,-700,-111,-92,58,115,176,304,328,359,401,440,484,512,535,568,635,700,apron[1],apron[3]]+[y for y,z in frontGrade]
@@ -425,19 +427,30 @@ fittings.end()
 fittings.runs["S002"]["obstacles"]=[plymouth_start,len(obstacles)]
 choice([2,4,24,1])
 for _ in range(2):choice([6,8,9,10,11])
+# Point 249 is on the chimney, not a ridge endpoint.
+fittings.begin("S005")
+house5_start=len(obstacles)
+fifth=house5.build(sys.modules[__name__])
+fittings.end()
+fittings.runs["S005"]["obstacles"]=[house5_start,len(obstacles)]
 # Peterson panorama. Interpret the visible peak as the near end of each ridge.
 # The photo constrains a point, not the hidden depth or the number of rooms.
 for i,w,d,side,floors,rise in [
- (245,9.6,12,'W',2,3.24),(90,7.6,11,'W',1,2.9),(249,9,11,'W',2,3.52),
+ (245,9.6,12,'W',2,3.24),(90,7.6,11,'W',1,2.9),
  (89,8.6,12,'S',1,4.35),(247,9.4,11,'W',2,3.63),(255,10.1,12,'W',2,3.22),
  (246,9.5,12,'W',2,3.28),(248,9,10,'W',2,3.6),(334,14,16,'W',2,5.29),
  (186,13,14,'W',2,3.56),(258,11,15,'W',2,3.32)]:
+ if i==89:
+  # Preserve the trim and five glass choices of the former House 5.
+  rand.randrange(4)
+  for _ in range(4):rand.randrange(5)
+  rand.randrange(3)
  x,y,z=CP[i]
  xx=x+(d/2+.35)*(side=='W');yy=y+(d/2+.35)*(side=='S')
  floor=land(x,y)+.32
  house(xx,yy,w,d,side,floors,'barn' if i==90 else '',color=2 if i!=90 else 18,custom=(floor,z,rise))
  if i==246:house(xx,yy-w,w,d,side,2,color=2,custom=(floor,z-.12,rise))
- if side=='W' and i in [249,245,258,334]:
+ if side=='W' and i in [245,258,334]:
   chunk()
   for sign in [-1,1]:
    for j in range(4):
@@ -773,7 +786,9 @@ walkstrip(-326.08,-555.98,-326.08,-450,2.65)
 walkstrip(-323.62,-450,-323.62,-232,2.65)
 walkstrip(-309.5,-554,-309.5,-232,2.65)
 street.central()
-for x,y,Y in [(-311,-411,-312),(-211,-303,-240),(-112,-211,-150)]:
+# The cupola view shows the north gable and both sash pairs unobstructed.
+# Stop the inferred line on Third before the schoolhouse span.
+for x,y,Y in [(-311,-411,-312),(-211,-303,-240),(-112,-211,-164)]:
  prev=None
  for v in range(y,Y,24):
   x=street.edge("Second" if x<-160 else "Third",1,v,9.68 if x<-160 else 7.19)[0] if x>-300 else x
@@ -907,9 +922,10 @@ place=pioneer_place.build_place(sys.modules[__name__])
 cherry.build(sys.modules[__name__])
 denny_hill.build(sys.modules[__name__])
 mill_row.build(sys.modules[__name__])
+house5.yard(sys.modules[__name__])
 fittings.save()
 for k,data in bins.items():write(k,data)
-info=dict(stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

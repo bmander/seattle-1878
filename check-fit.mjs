@@ -64,11 +64,11 @@ for (const [id, site] of Object.entries(sites)) {
     const check = (r) => r.check && r.enabled;
     assert.equal(
       rows.length,
-      { S000: 88, S001: 28, S002: 20, S273: 13, S274: 14, S141: 54, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
+      { S000: 88, S001: 28, S002: 20, S005: 15, S273: 13, S274: 14, S141: 54, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
     );
     assert(rows.some(check) && rms(next) < rms(rows));
     // These drafts improve the training photos but lose on the checks.
-    assert.equal(rms(next, check) < rms(rows, check), !["S406","S001","S002","S273","S274"].includes(id));
+    assert.equal(rms(next, check) < rms(rows, check), !["S406","S001","S002","S005","S273","S274"].includes(id));
     assert(params.slice(0, 3).every((n) => n === 0));
     console.log(
       id,
@@ -113,10 +113,10 @@ for (const [id, site] of Object.entries(sites)) {
     truth.push(1.25);
     d.locked[8] = false;
   }
-  // The Stewart roofs span just a few dozen pixels in the distant views.
+  // The Stewart roofs and House 5 span just a few dozen pixels in the distant views.
   // Simulate higher resolution for the noiseless recovery test so the
   // regularization prior does not dominate the synthetic measurements.
-  const synthetic = city.stewart[id] ? views.map(q => ({
+  const synthetic = (city.stewart[id] || id === "S005") ? views.map(q => ({
     ...q, w:q.w*8, h:q.h*8, project:pt => q.project(pt)?.map(x => x*8) ?? null,
   })) : views;
   d.obs = {};
@@ -188,9 +188,9 @@ for (const [id, site] of Object.entries(sites)) {
       assert(t.valid(X,Y));
     }
   }
-  if (["S000", "S001", "S002"].includes(id)) {
+  if (["S000", "S001", "S002", "S005"].includes(id)) {
     const t = extend({}, copy);
-    const entry = { S000: "school", S001: "church", S002: "plymouth" }[id];
+    const entry = { S000: "school", S001: "church", S002: "plymouth", S005: "house5" }[id];
     for (const lot of copy[entry].lots) assert(!t.valid(...lot.slice(0, 2)));
     for (const [a, b, y, z] of city[entry].treads) {
       const [i, j] = city[entry].axis,
@@ -209,6 +209,34 @@ for (const [id, site] of Object.entries(sites)) {
       pos = object.geometry.attributes.position;
     assert(start >= 0 && end <= pos.count && end > start);
     const point = (i) => [pos.getX(i), -pos.getZ(i), pos.getY(i)];
+    if (id === "S005" && tile === "base") {
+      // Match the permanent geometry, even before detail tiles arrive.
+      const ink = object.geometry.attributes.ink;
+      const panes = [];
+      for (let i = start; i < end; i++) {
+        if (![6,9].includes(ink.getX(i))) continue;
+        const quad = Array.from({ length: 4 }, (_, j) => point(i+j));
+        panes.push(quad[0].map((_, j) => quad.reduce((sum,p) => sum+p[j]/4,0)));
+        i += 3;
+      }
+      assert.equal(panes.length,8);
+      for (const [key,pt] of Object.entries(site.points)) {
+        const target = world(pt);
+        const delta = xyz => Math.hypot(...xyz.map((n,j) => n-target[j]));
+        if (/upper|lower/.test(key)) {
+          assert(panes.some(xyz => delta(xyz) < .03),key);
+        } else if (key !== "Stack base") {
+          const material = key === "Chimney cap" ? 5 : 15;
+          let distance = Infinity;
+          for (let i = start; i < end; i++)
+            if (ink.getX(i) === material) distance = Math.min(distance,delta(point(i)));
+          assert(distance < .03,key);
+        }
+      }
+      const rows = measures(newDraft(id,views),views);
+      for (const [letter,limit] of [["AB",1.4],["F",2.3]])
+        assert(rms(rows, r => r.letter===letter && r.key!==site.feature) < limit,letter);
+    }
     if (id === "S002" && tile === "base") {
       // Both west lights must survive streaming, share the fitted heads
       // and sills, and leave the published observations untouched.

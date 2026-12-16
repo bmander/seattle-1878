@@ -213,6 +213,15 @@ const sideTrips = new Map([
   ["corner", [-9, -0.35, -0.43, 0.17]],
 ]);
 function visit(key, m = 0) {
+  if (key === "house5") {
+    jump(294);
+    crumbs = [point(s), [-131, -202]];
+    position(-131.2, -195.5);
+    rotate(-2.07, .168);
+    comparison?.preferred("AB");
+    updateUI();
+    return;
+  }
   if (key === "plymouth") {
     jump(414);
     crumbs = [point(s), [-217, -115]];
@@ -406,6 +415,7 @@ function updateUI() {
     else if (u >= 42 && u <= 139 && v < -12) title = "Lava Beds · South Second";
     else if (u > 15 && Math.abs(v) < 15) title = "Mill Street";
   }
+  if (Math.hypot(x+137.63, y+207.36) < 17) title = "House 5 · Third near Madison";
   if (x > -308 && x < 56 && y < -425 && y > -584) title = "First Hill";
   if (y < -493 && y > -519 && x >= -325 && x < 65) {
     title =

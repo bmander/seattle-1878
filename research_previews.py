@@ -17,7 +17,7 @@ photos = json.loads((survey / "controls.json").read_text())["photos"]
 city = json.loads(gzip.decompress(Path("public/coast/index.gz").read_bytes()))
 sizes = json.loads((survey / "thumb/sizes.json").read_text())
 # Readable frames chosen by eye, in scan pixels (centre x, centre y, width).
-details = {"S274": ("G", 347, 317, 112), "S273": ("G", 145, 348, 113),
+details = {"S005": ("AB", 1084, 621, 402), "S274": ("G", 347, 317, 112), "S273": ("G", 145, 348, 113),
            "S001": ("F",375,361,290), "S002": ("F",95,337,280),
            "S000": ("AB",704,587,865), "S138": ("AO",514,257,796),
            "S370": ("U",950,488,615)}

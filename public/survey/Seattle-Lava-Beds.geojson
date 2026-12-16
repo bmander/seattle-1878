@@ -297,24 +297,24 @@
      [
       [
        [
-        -122.3343289,
-        47.60564241
+        -122.33436923,
+        47.60563633
        ],
        [
-        -122.33420552,
-        47.60569556
+        -122.33431158,
+        47.60566117
        ],
        [
-        -122.33426983,
-        47.60576383
+        -122.33436031,
+        47.60571291
        ],
        [
-        -122.33439322,
-        47.60571068
+        -122.33441796,
+        47.60568807
        ],
        [
-        -122.3343289,
-        47.60564241
+        -122.33436923,
+        47.60563633
        ]
       ]
      ]
@@ -327,7 +327,7 @@
     "stage": "control",
     "control_ids": "S27RKCBLGIAGQ",
     "views": "F AB",
-    "notes": "",
+    "notes": "The chimney cap fixes the roof in space. The sill behind the fence, the grade beneath the house and the covered west entrance are estimates.",
     "source": ""
    }
   },

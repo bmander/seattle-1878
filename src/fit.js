@@ -293,6 +293,7 @@ const evidence = {
   S138: "The top step and wall plane stay fixed. AO and M span two walk levels. N and O check the distant cornice. Trim recess reaches its limit in the starting fit. The side window is inferred from AO alone.",
   S273: "270 is the west peak of the south wing. G and AC show the spacing between the gables. Check the second peak in AY and H. The rear lean-to and entrance are inferred.",
   S274: "324 appears to be the southwest corner of the gallery roof. Compare both returned edges in G and AC. H and AY are checks. The upper roof is indistinct.",
+  S005: "249 appears to mark the chimney cap. AB gives the north gable, the paired windows and the east eave. F checks the opposite gable. The fence hides the sill.",
   S002: "F and V constrain the roof relative to spire 315. AC and Z check the gable ends. Three later Olympic Hall photos guide the belfry, glass and cornice. Their local measurements are separate from this fit.",
   S001: "F and AR show two dormers on each slope. AC checks the south pair. Trees obscure the belfry in AB. AV checks the earlier west peak only. The steps and floor are inferred.",
   S000: "The roof peaks and window rows link Third Avenue to the cupola. Check O for the south windows in snow. The bell roof is a Viewfinder control.",

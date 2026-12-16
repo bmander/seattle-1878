@@ -24,6 +24,7 @@ export const histories = {
     text: "In 1877, Mrs. H. R. Spangle advertised dressmaking at J. D. Smith’s house at Second and Stewart. The directories give no corner. The 1893 Sanborn map shows “Furnished Rooms” here on the northwest corner.",
     studies: ["smith", "later"],
   },
+  S005: { title: "Third Avenue near Madison", text: "In the university cupola view, point 249 falls on a chimney rising from the middle of a short ridge. The north gable has two windows on each floor. The upper pair reaches into the gable. Peterson’s wharf panorama shows a similar pair on the opposite end." },
   S273: { studies: ["front"] },
   S001: { title: "Second Avenue", text: "The south roof in the wharf panorama and the north roof in AR each show two dormers. The earlier west peak in AV may belong to a different phase of the church." },
   S002: {
@@ -48,6 +49,7 @@ export function chapters(site) {
   const { id, district } = site;
   const result = [];
   const add = (...names) => result.push(...names);
+  if (id === "S005") add("House 5 near Third and Madison");
   if (id === "S274") add("Who lived at 124 Stewart?");
   if (["S273","S274","S439","S440"].includes(id)) add("Front and Stewart");
   if (id === "S001") add("Brown Church at Second Avenue");
@@ -74,7 +76,7 @@ export function chapters(site) {
   if (["Jackson Street","King Street"].includes(district)) add("South peninsula · Jackson and King streets");
   if (["King Street","Lava Beds"].includes(district)) add("Beacon Hill · looking across the southern flats");
   if (district === "Waterfront") add("The mill and Yesler’s wharf");
-  if (district === "First Hill" && !["S000","S001","S002"].includes(id)) add("Looking south from Denny Hill");
+  if (district === "First Hill" && !["S000","S001","S002","S005"].includes(id)) add("Looking south from Denny Hill");
   if (district === "Front Street") add("Front Street grade");
   if (district === "Cherry & James" || ["S202","S203","S207"].includes(id)) add("The Cherry Street ascent");
   if (["Denny Hill","Pike valley"].includes(district) && !["S273","S274","S439","S440"].includes(id))

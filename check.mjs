@@ -136,6 +136,24 @@ for (const t of [world, extend({}, map, true)]) {
     assert(t.clear(x,y-2,x,y-7) && t.clear(-217,-115,...point(414)));
   }
 }
+// House 5. Return through the opening in the west fence on Third.
+// The raised lot must meet the steps and keep the lower sashes clear.
+{
+  const { origin: [x,y], treads } = map.house5;
+  const [[cx,cy,w,d]] = map.inventory.find(s=>s.id==="S005").parts;
+  for (const t of [world, extend({}, map, true)]) {
+    assert(!t.valid(cx,cy));
+    for (const a of [-.5,.5]) for (const b of [-.5,.5])
+      assert(t.height(cx+a*w,cy+b*d) < treads[0][3]-.2);
+    for (const [lo,hi,v,z] of treads) assert.equal(t.height(x+(lo+hi)/2,y+v),z);
+    const path = [point(294), [-131,-202], [-131.2,-195.5]];
+    for (let i=1;i<path.length;i++) {
+      assert(t.clear(...path[i-1],...path[i]));
+      assert(t.clear(...path[i],...path[i-1]));
+    }
+    assert(t.clear(x-3.2,y,x-.5,y));
+  }
+}
 // Check every emissive lamp pane in the town tiles. House windows have
 // separate materials. The original Blender porch sconces stay on the house.
 const lamps = [
@@ -277,6 +295,10 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   camera.rotation.set(.49, .625 - Math.PI / 2, 0, "YXZ");
   camera.updateMatrixWorld();
   assert.equal(buildingAt(pick(baseScene, 405, 300), map, true)?.id, "S002");
+  camera.position.set(-131.2, world.height(-131.2,-195.5)+1.67, 195.5);
+  camera.rotation.set(.168, -2.07 - Math.PI / 2, 0, "YXZ");
+  camera.updateMatrixWorld();
+  assert.equal(buildingAt(pick(baseScene,405,300),map,true)?.id,"S005");
   camera.position.set(x, world.height(x,y)+1.67,-y);
   camera.rotation.set(0.215, -0.13 - Math.PI/2, 0, "YXZ");
   camera.updateMatrixWorld();

@@ -14,7 +14,7 @@ import { gunzipSync } from "fflate";
 import { decode } from "./scene.js";
 import patches from "../public/survey/storefronts.json" with { type: "json" };
 
-const siteEntry = { S000: "school", S001: "church", S002: "plymouth" };
+const siteEntry = { S000: "school", S001: "church", S002: "plymouth", S005: "house5" };
 
 // A detail tile can contain several fitted shops. Never renumber its
 // vertices or touch neighboring faces, including after a stream reload.
@@ -117,7 +117,8 @@ export function applySite(info, id, p) {
     const [along, across] = cross ? [dv, du] : [du, dv];
     entry.axis = [Math.cos(axis), Math.sin(axis)];
     entry.width = (entry.width ?? 0.945) * across;
-    entry.treads = entry.treads.map(([lo, hi, y, z]) => [lo * along, hi * along, y * across, z + p[2]]);
+    entry.treads = entry.treads.map(([lo, hi, y, z, ...width]) =>
+      [lo * along, hi * along, y * across, z + p[2], ...width.map(w => w * across)]);
   }
   if (id === "S406") {
     // Gallery and entry treads have their own walkable surfaces. Map a
