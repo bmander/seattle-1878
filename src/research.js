@@ -1,6 +1,7 @@
 // The register ID identifies the whole structure. A point number can also
 // be another structure's register number (notably point 324 vs site S324).
 const files = {
+  weed: ["The Weed and Leary house · dating the photographs", "Weed-Leary.html"],
   madison: ["Photographs F and AL · 1884 and 1888 plans", "Madison-comparison.jpg"],
   davis: ["The Davis households · census, directories and maps", "House-5.html"],
   smith: ["The Smith house? Directories, maps and clippings", "Smith-house.html"],
@@ -27,9 +28,9 @@ export const histories = {
     studies: ["smith", "later"],
   },
   S441: {
-    studies: ["madison"],
-    title: "Madison above Second · the bay-window house",
-    text: "A low pair of hipped roofs, tall windows and a shaded entry identify this house in the 1878 wharf panorama and a later view from King Street. Point 245 belongs to the roof in front. The 1884 and 1888 maps show a similar house across the alley from the Davis family. Its occupants are still unknown.",
+    studies: ["weed", "madison"],
+    title: "Two mayors at 208 Madison Street",
+    text: "Dr. Gideon Allen Weed built this house in 1876, the year Seattle elected him mayor. He saw patients here in the afternoons. The Prosch album records a sale to M. V. B. Stacey and a resale to John Leary, who lived here by 1882 and became mayor in 1884. Shops later took over much of the lawn along Second Avenue.",
   },
   S005: {
     title: "Third and Madison · Simon Davis’s home?",

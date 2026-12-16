@@ -73,7 +73,7 @@ def cage(run,d):
     import pioneer_place as district
     from fit_landmarks import Cage
     x,y,z,w,l,a,b,h,r = d
-    g=Cage(run,"Madison Street · bay-window house","madison",
+    g=Cage(run,"Madison Street · Dr. Weed house","madison",
            (*district.local(x,y),z),-district.angle,((a+b+1.55)/2,-l/2,0),
            [a+b+1.55,w+l,h,r],"West hip","F AL","AL")
     for name,(i,j,k) in features(d).items():

@@ -398,6 +398,7 @@ const photos = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos
       if (!url.startsWith("https://")) assert(fs.existsSync("dist/"+url),url);
     }
     assert.equal(record.docs.has("House-5.html"), site.id === "S005");
+    assert.equal(record.docs.has("Weed-Leary.html"), site.id === "S441");
     if (site.source) assert(record.docs.has(site.source));
     if (site.evidence) assert(record.docs.has(site.evidence));
     const cover=details[site.id];
