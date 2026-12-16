@@ -6267,5 +6267,41 @@
    ]
   ],
   "mesh": "town"
+ },
+ {
+  "id": "S441",
+  "name": "Madison Street bay-window house",
+  "district": "First Hill",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "F",
+   "AL"
+  ],
+  "notes": "The two hips, paired west windows and recessed porch in F also appear in AL. The 1884 Sanborn map places a cross-shaped dwelling above Second on block 46. The north wing, stairs and occupants remain uncertain.",
+  "parts": [
+   [
+    -175.5,
+    -199.69,
+    11.82,
+    7.43,
+    0
+   ],
+   [
+    -175.03,
+    -205.625,
+    7.78,
+    4.44,
+    0
+   ],
+   [
+    -175.03,
+    -193.4,
+    7.78,
+    5.15,
+    0
+   ]
+  ],
+  "mesh": "town"
  }
 ]

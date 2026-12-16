@@ -14,7 +14,7 @@ import { gunzipSync } from "fflate";
 import { decode } from "./scene.js";
 import patches from "../public/survey/storefronts.json" with { type: "json" };
 
-const siteEntry = { S000: "school", S001: "church", S002: "plymouth", S005: "house5" };
+const siteEntry = { S000: "school", S001: "church", S002: "plymouth", S005: "house5", S441: "madison" };
 
 // A detail tile can contain several fitted shops. Never renumber its
 // vertices or touch neighboring faces, including after a stream reload.
@@ -106,9 +106,9 @@ export function applySite(info, id, p) {
     const entry = info[siteEntry[id]];
     entry.replace = s.obstacles;
     entry.lots = [...site.parts];
-    if (id === "S005") {
-      // Only the two enclosed sections are lots. Transform the north
-      // posts as individual obstacles so the space below stays walkable.
+    if (id === "S005" || id === "S441") {
+      // Additional obstacles follow the fitted walls. These represent
+      // the separate north shed posts at S005 and the three bays at S441.
       const [first, end] = s.obstacles;
       for (const [a,b,c,d] of info.obstacles.slice(first + site.parts.length, end))
         entry.lots.push(box([(a+c)/2, (b+d)/2, c-a, d-b, 0]));
@@ -119,7 +119,7 @@ export function applySite(info, id, p) {
     }
     entry.origin = mapping([...entry.origin, s.center[2]]).slice(0, 2);
     // North-facing stair axes at Plymouth and House 5.
-    const cross = id === "S002" || id === "S005";
+    const cross = id === "S002" || id === "S005" || id === "S441";
     const axis = angle + s.spin + turn + (cross ? Math.PI / 2 : 0);
     const [along, across] = cross ? [dv, du] : [du, dv];
     entry.axis = [Math.cos(axis), Math.sin(axis)];

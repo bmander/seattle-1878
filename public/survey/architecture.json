@@ -3682,6 +3682,327 @@
     2
    ]
   },
+  "S441": {
+   "tiles": {
+    "base": [
+     756325,
+     758606
+    ],
+    "-3_-4_1": [
+     11912,
+     15294
+    ],
+    "-3_-4_2": [
+     7275,
+     9771
+    ]
+   },
+   "boxes": [],
+   "obstacles": [
+    11919,
+    11925
+   ],
+   "name": "Madison Street · bay-window house",
+   "walk": "madison",
+   "center": [
+    -49.5991370381252,
+    424.6075827220626,
+    -24.28
+   ],
+   "spin": 0.5672320068981571,
+   "size": [
+    11.82,
+    11.870000000000001,
+    8.65,
+    1.67
+   ],
+   "feature": "West hip",
+   "points": {
+    "West hip": [
+     -53.33249022087732,
+     424.8614041215441,
+     -13.96
+    ],
+    "South hip": [
+     -48.312974907170805,
+     423.4634573037195,
+     -13.96
+    ],
+    "Ridge": [
+     -50.3955481891231,
+     426.73244254769025,
+     -13.96
+    ],
+    "Valley": [
+     -51.82719695031046,
+     420.8464161440296,
+     -15.63
+    ],
+    "West corner": [
+     -57.77245365841775,
+     426.4376702676324,
+     -15.88
+    ],
+    "West sill": [
+     -57.77245365841775,
+     426.4376702676324,
+     -24.28
+    ],
+    "Porch corner": [
+     -53.780317568400854,
+     420.1712718252426,
+     -15.88
+    ],
+    "Porch sill": [
+     -53.780317568400854,
+     420.1712718252426,
+     -24.28
+    ],
+    "Return corner": [
+     -49.29466260726686,
+     417.76448983061704,
+     -15.88
+    ],
+    "Return sill": [
+     -49.29466260726686,
+     417.76448983061704,
+     -24.28
+    ],
+    "East corner": [
+     -42.733077158842605,
+     421.9446807835553,
+     -15.88
+    ],
+    "East sill": [
+     -42.733077158842605,
+     421.9446807835553,
+     -24.28
+    ],
+    "West north sash": [
+     -56.70018186348025,
+     424.5870363866658,
+     -17.8617
+    ],
+    "North bay": [
+     -57.17248107313547,
+     424.28614860599157,
+     -20.0415
+    ],
+    "West south sash": [
+     -54.76798799591208,
+     421.55409954054915,
+     -17.8617
+    ],
+    "South bay": [
+     -55.2402872055673,
+     421.25321175987494,
+     -20.0415
+    ],
+    "Return sash": [
+     -50.0690573282409,
+     418.8125417454226,
+     -17.8617
+    ],
+    "Madison sash": [
+     -45.96551291830353,
+     419.778680076963,
+     -17.8617
+    ],
+    "Madison bay": [
+     -46.13386872103296,
+     418.45016588295255,
+     -20.0415
+    ]
+   },
+   "edges": [
+    [
+     "West corner",
+     "West hip"
+    ],
+    [
+     "West hip",
+     "Ridge"
+    ],
+    [
+     "Ridge",
+     "South hip"
+    ],
+    [
+     "South hip",
+     "East corner"
+    ],
+    [
+     "West hip",
+     "Porch corner"
+    ],
+    [
+     "Porch corner",
+     "Valley"
+    ],
+    [
+     "Valley",
+     "Return corner"
+    ],
+    [
+     "Return corner",
+     "South hip"
+    ],
+    [
+     "West corner",
+     "Porch corner"
+    ],
+    [
+     "Porch corner",
+     "Porch sill"
+    ],
+    [
+     "Porch sill",
+     "West sill"
+    ],
+    [
+     "West sill",
+     "West corner"
+    ],
+    [
+     "Return sill",
+     "Return corner"
+    ],
+    [
+     "Return corner",
+     "East corner"
+    ],
+    [
+     "East corner",
+     "East sill"
+    ],
+    [
+     "West north sash",
+     "North bay"
+    ],
+    [
+     "West south sash",
+     "South bay"
+    ],
+    [
+     "Madison sash",
+     "Madison bay"
+    ]
+   ],
+   "picks": {
+    "F": {
+     "West hip": [
+      551,
+      314
+     ],
+     "South hip": [
+      581,
+      313
+     ],
+     "West corner": [
+      524,
+      325
+     ],
+     "Porch corner": [
+      560,
+      323
+     ],
+     "Return corner": [
+      593,
+      323
+     ],
+     "East corner": [
+      615,
+      324
+     ],
+     "West north sash": [
+      535,
+      336
+     ],
+     "West south sash": [
+      553,
+      336
+     ],
+     "Return sash": [
+      585,
+      335
+     ],
+     "Madison sash": [
+      604,
+      336
+     ],
+     "North bay": [
+      534,
+      350
+     ],
+     "South bay": [
+      552,
+      349
+     ],
+     "Madison bay": [
+      604,
+      349
+     ],
+     "West sill": [
+      524,
+      375
+     ],
+     "Porch sill": [
+      560,
+      374
+     ],
+     "Return sill": [
+      593,
+      373
+     ]
+    },
+    "AL": {
+     "West corner": [
+      130,
+      453
+     ],
+     "Porch corner": [
+      150,
+      453
+     ],
+     "Return corner": [
+      170,
+      453
+     ],
+     "East corner": [
+      190,
+      454
+     ],
+     "West sill": [
+      130,
+      486
+     ],
+     "Porch sill": [
+      150,
+      485
+     ],
+     "Return sill": [
+      170,
+      485
+     ],
+     "West hip": [
+      152,
+      446
+     ]
+    }
+   },
+   "preferred": [
+    "F",
+    "AL"
+   ],
+   "checks": [
+    "AL"
+   ],
+   "locks": [
+    0,
+    1,
+    2
+   ]
+  },
   "S273": {
    "tiles": {
     "base": [

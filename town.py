@@ -1,4 +1,4 @@
-import house5
+import house5, madison
 import stewart as stewart_hill
 import plymouth_church,brown_church,schoolhouse,pioneer_place,cherry,denny_hill,sys,lava
 # Survey grid used by the original walk. X east along cross streets, Y up Front Street.
@@ -81,6 +81,7 @@ def profile(x,y):
   u,v=pioneer_place.local(x,y)
   h=blend(h,-51.61,min((u-103)/7,(145-u)/8,(-v-36)/15,(v+149)/16))
  h=stewart_hill.grade(x,y,h,CP)
+ h=madison.grade(x,y,h)
  h=house5.grade(x,y,h,CP[249])
  h=plymouth_church.grade(x,y,h,CP[315])
  return brown_church.grade(x,y,h,CP[336])
@@ -926,9 +927,15 @@ mill_row.build(sys.modules[__name__])
 # so adding to this house does not reseed vegetation across the town.
 footprints.append(fifth.pop("wingLot"))
 house5.yard(sys.modules[__name__])
+fittings.begin("S441")
+madison_start=len(obstacles)
+bayhouse=madison.build(sys.modules[__name__])
+fittings.end()
+fittings.runs["S441"]["obstacles"]=[madison_start,len(obstacles)]
+madison.yard(sys.modules[__name__])
 fittings.save()
 for k,data in bins.items():write(k,data)
-info=dict(house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

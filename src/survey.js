@@ -168,13 +168,14 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     crop(left + rx / scale + (0.5 - rx) / n, top + ry / scale + (0.5 - ry) / n, n);
   }
   function inspect(id) {
+    const madison = id==="madison" && ["F","AL"].includes(q.letter);
     stack=id==="stack" && !!stackViews[q.letter];
     roofs=id==="roofs" && !!roofViews[q.letter];
     const p = q.marks.find((m) => m.id === id);
     selected = id = p?.id || null;
     // A camera can cover several editable sites. A selected control
     // should never send the walker to a different building's editor.
-    const fit = p && owners.has(id) ? owners.get(id) : suggestedFit;
+    const fit = madison ? "S441" : p && owners.has(id) ? owners.get(id) : suggestedFit;
     $("fitPhoto").hidden = !sites[fit];
     if (sites[fit]) $("fitPhoto").href = "fit.html?site="+fit+"&photo="+q.letter;
     const u = new URL(location.href);
@@ -183,7 +184,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     if (split) u.searchParams.set("split", "1");
     else u.searchParams.delete("split");
     if(!q.plummerSpan || id || roofs || stack)u.searchParams.delete("grove");
-    if(stack)u.searchParams.set("mark","stack");
+    if(madison)u.searchParams.set("mark","madison");
+    else if(stack)u.searchParams.set("mark","stack");
     else if(roofs)u.searchParams.set("mark","roofs");
     else if (id) u.searchParams.set("mark", id);
     else u.searchParams.delete("mark");
@@ -198,6 +200,14 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     if (q.credit) $("metric").textContent = p ? "Local fit · "+p.err.toFixed(1)+" px error" : q.marks.length+" local picks · "+q.rms.toFixed(1)+" px RMS";
     else if (!p && q.localFit) $("metric").textContent = "30 local image picks · 1 Viewfinder anchor";
     if (!p) {
+      if (["F","AL"].includes(q.letter)) {
+        const other = q.letter === "F" ? "AL" : "F";
+        const b = document.createElement("button");
+        b.textContent = "Madison house · " + (madison ? other : q.letter);
+        b.onclick = () => open(photos.findIndex(t => t.letter === (madison ? other : q.letter)), "madison");
+        $("connections").append(b);
+        if (madison) $("metric").textContent = "Madison above Second · estimated from F and AL";
+      }
       if(roofViews[q.letter]){
         for(const [letter,label] of [["AB","Cupola"],["AR","Denny Hill"]]){
           const b=document.createElement("button");
@@ -250,6 +260,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
         const [u,v]=stackViews[q.letter];
         crop(u,v+.018,q.letter==="AB"?8:10.5);
       }
+      else if(madison)crop(...(q.letter==="F"?[565/1600,345/905,10.2]:[158/1900,466/1278,12]));
       else if(roofs)crop(...(q.letter==="AB"?[.302,.292,7.4]:[.36,.348,10.6]));
       else if(grove)crop(.237,.283,4.6);
       else crop(0.5, 0.5, 1);

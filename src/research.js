@@ -1,6 +1,7 @@
 // The register ID identifies the whole structure. A point number can also
 // be another structure's register number (notably point 324 vs site S324).
 const files = {
+  madison: ["Photographs F and AL · 1884 and 1888 plans", "Madison-comparison.jpg"],
   davis: ["The Davis households · census, directories and maps", "House-5.html"],
   smith: ["The Smith house? Directories, maps and clippings", "Smith-house.html"],
   later: ["Later photographs, 1884–1892", "Later-views-324.html"],
@@ -24,6 +25,11 @@ export const histories = {
     title: "124 Stewart · J. D. Smith’s house?",
     text: "In 1877, Mrs. H. R. Spangle advertised dressmaking at J. D. Smith’s house at Second and Stewart. The directories give no corner. The 1893 Sanborn map shows “Furnished Rooms” here on the northwest corner.",
     studies: ["smith", "later"],
+  },
+  S441: {
+    studies: ["madison"],
+    title: "Madison above Second · the bay-window house",
+    text: "A low pair of hipped roofs, tall windows and a shaded entry identify this house in the 1878 wharf panorama and a later view from King Street. Point 245 belongs to the roof in front. The 1884 and 1888 maps show a similar house across the alley from the Davis family. Its occupants are still unknown.",
   },
   S005: {
     title: "Third and Madison · Simon Davis’s home?",
@@ -54,6 +60,7 @@ export function chapters(site) {
   const { id, district } = site;
   const result = [];
   const add = (...names) => result.push(...names);
+  if (id === "S441") add("Madison above Second");
   if (id === "S005") add("House 5 near Third and Madison");
   if (id === "S274") add("Who lived at 124 Stewart?");
   if (["S273","S274","S439","S440"].includes(id)) add("Front and Stewart");
@@ -81,7 +88,7 @@ export function chapters(site) {
   if (["Jackson Street","King Street"].includes(district)) add("South peninsula · Jackson and King streets");
   if (["King Street","Lava Beds"].includes(district)) add("Beacon Hill · looking across the southern flats");
   if (district === "Waterfront") add("The mill and Yesler’s wharf");
-  if (district === "First Hill" && !["S000","S001","S002","S005"].includes(id)) add("Looking south from Denny Hill");
+  if (district === "First Hill" && !["S000","S001","S002","S005","S441"].includes(id)) add("Looking south from Denny Hill");
   if (district === "Front Street") add("Front Street grade");
   if (district === "Cherry & James" || ["S202","S203","S207"].includes(id)) add("The Cherry Street ascent");
   if (["Denny Hill","Pike valley"].includes(district) && !["S273","S274","S439","S440"].includes(id))

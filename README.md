@@ -59,19 +59,20 @@ The following drafts open with measured picks, fixed floor elevations and fixed 
 | [Occidental Hotel](http://127.0.0.1:3000/fit.html?site=S141&photo=P) | J, P · 27 picks | AV, K, L · 27 picks | 32.47 → 22.20 | 10.05 → 6.83 |
 | [Third Avenue schoolhouse](http://127.0.0.1:3000/fit.html?site=S000&photo=AB) | AB, AD, F, N, V · 67 picks | O, Y, X, M, AI, AJ, AL · 21 picks | 5.41 → 4.87 | 2.25 → 2.13 |
 | [House 5](http://127.0.0.1:3000/fit.html?site=S005&photo=AB) | AB · 9 picks | F · 16 picks | 1.62 → 1.44 | 1.71 → 1.79 |
+| [Madison above Second](http://127.0.0.1:3000/fit.html?site=S441&photo=F) | F · 16 picks | AL · 8 picks | 1.31 → 1.26 | 2.84 → 2.86 |
 | [Brown Church](http://127.0.0.1:3000/fit.html?site=S001&photo=F) | F, AR · 17 picks | AC, AB, W, G, Z, AV · 11 picks | 4.43 → 3.27 | 6.69 → 7.57 |
 | [Plymouth Church](http://127.0.0.1:3000/fit.html?site=S002&photo=V) | V, F · 13 picks | AC, G, Z · 7 picks | 6.72 → 6.39 | 3.57 → 4.10 |
 | [Front Street double house](http://127.0.0.1:3000/fit.html?site=S273&photo=G) | G, AC · 8 picks | AY, H · 5 picks | 1.46 → 1.24 | 1.59 → 1.93 |
 | [Second and Stewart](http://127.0.0.1:3000/fit.html?site=S274&photo=G) | G, AC · 9 picks | AY, H · 5 picks | 2.55 → 2.14 | 3.12 → 3.67 |
 | [Felker House](http://127.0.0.1:3000/fit.html?site=S406&photo=AP) | AP · 21 picks | AQ · 8 picks | 22.86 → 18.68 | 5.53 → 5.78 |
 
-The 261 observations include prior hand measurements, Viewfinder marks and new picks. Each check photo is excluded from this adjustment. Some contributed to the original geometry or camera solution, and the exposures span different years. Treat these as comparisons of two models on the same evidence. RMS pools all enabled two-dimensional errors in the specified group in native scan pixels. Compare each row against itself. These eight drafts use **Fit at a common 900 px width** to multiply each coordinate residual by 900 divided by the scan width before the robust loss. Displayed errors always use original pixels.
+The 295 observations include prior hand measurements, Viewfinder marks and new picks. Each check photo is excluded from this adjustment. Some contributed to the original geometry or camera solution, and the exposures span different years. Treat these as comparisons of two models on the same evidence. RMS pools all enabled two-dimensional errors in the specified group in native scan pixels. Compare each row against itself. These eight drafts use **Fit at a common 900 px width** to multiply each coordinate residual by 900 divided by the scan width before the robust loss. Displayed errors always use original pixels.
 
 - **Occidental Hotel.** Inspect [AV](http://127.0.0.1:3000/fit.html?site=S141&photo=AV) from across the livery. The paired gables, attic lights and window rows provide 16 new checks. Error there falls from 7.93 to 5.87 px. The candidate rotates a further −1.20° from the existing diagonal. Relative to the scaled model, **Upper sash** raises eight windows by 0.16 m and **Attic sash** lowers the two under the flag by 0.44 m. The latter is close to its −0.45 m limit. Eave identifications in J remain imprecise. L helped determine the original bearing.
 - **Third Avenue schoolhouse.** The roof anchors come from Viewfinder. The sash positions, eaves and sills use the original crop measurements in `fit_school.py` converted to the current scans without image shifts. Four upper windows in [the 1880 snow view](http://127.0.0.1:3000/fit.html?site=S000&photo=O) supplement the two peak checks there. The model turns +1.36°. Several residuals in AD point in the same direction, and Y gets slightly worse. The overall improvement is small.
 - **Felker House.** The local Peiser camera was previously calibrated using this building. The trial varies only eave height and roof rise. It improves AP but worsens the west gable and gallery comparison in [AQ](http://127.0.0.1:3000/fit.html?site=S406&photo=AQ). Keep the existing dimensions pending better evidence. The two chimney projections are close in AQ, so no cap was assigned. The separate service shed and its chimney remain fixed.
 
-The build writes importable drafts to `dist/survey/S141-fit.json`, `S000-fit.json`, `S001-fit.json`, `S002-fit.json`, `S005-fit.json`, `S273-fit.json`, `S274-fit.json` and `S406-fit.json`. The optional `checks` list and `normalize` flag travel with the draft. Existing drafts without these fields retain the original native-pixel objective. For the churches, schoolhouse and hotel, width and depth use each building’s own axes. East and north shifts still follow the district grid.
+The build writes importable drafts to `dist/survey/S141-fit.json`, `S000-fit.json`, `S001-fit.json`, `S002-fit.json`, `S005-fit.json`, `S441-fit.json`, `S273-fit.json`, `S274-fit.json` and `S406-fit.json`. The optional `checks` list and `normalize` flag travel with the draft. Existing drafts without these fields retain the original native-pixel objective. For the churches, schoolhouse and hotel, width and depth use each building’s own axes. East and north shifts still follow the district grid.
 
 ### Front and Stewart
 
@@ -94,6 +95,16 @@ The [1882 directory, p. 56](https://cdm16118.contentdm.oclc.org/digital/collecti
 The [1893 Sanborn sheet](https://storage.googleapis.com/seatimemap/1893/19/83972/183093.png) shows a porch around three sides and two stories over a basement. In [September 1893](https://www.loc.gov/resource/sn83045604/1893-09-02/ed-1/?sp=6), an advertisement offered two furnished housekeeping rooms opposite the Denny Hotel with a “fine view of Sound and city.”
 
 The [1887 waterfront view](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1512) and [1886 First Hill photograph](https://digitalcollections.lib.washington.edu/digital/collection/prosch_washington/id/161) show possible later views of the gallery. In the waterfront scan the projected corner lies about 20 pixels above the candidate eave. These remain tentative identifications.
+
+### Madison above Second
+
+[Walk to the house](http://127.0.0.1:3000/?place=madison) · [Compare both photographs and maps](http://127.0.0.1:3000/Madison-comparison.jpg) · [Wharf panorama, F](http://127.0.0.1:3000/?photo=F&mark=madison) · [King Street, AL](http://127.0.0.1:3000/?photo=AL&mark=madison) · [Architectural fit](http://127.0.0.1:3000/fit.html?site=S441&photo=F)
+
+Site S441 stands north of Madison, on the Second Avenue side of the alley behind the Davis house. In Peterson’s June 1878 panorama the two tall west windows sit above projecting bays. A deep shadow separates that wall from a second hip facing Madison. In the later view from King Street the southern face is much more prominent. Viewfinder point 245 marks the smaller bright peak in front of the porch.
+
+The 1884 and 1888 Sanborn sheets show a dwelling with projections on three sides on block 46. They guide the outline and position. The northern service wing is shown low as in F. Its depth, the roof junction, rear windows, steps and terrace are estimates. The short fence follows the pale line climbing beside the house in F. Its exact length and picket spacing are inferred. The later maps show garden stairs farther downhill. Their date is uncertain and they are omitted.
+
+Run `python fit_madison.py` to repeat the joint fit. With fixed cameras the 16 hand picks in F give 1.31 px RMS and the eight in AL give 2.86 px RMS using square pixels on the bundled scans. The editor preserves the camera aspect ratio before resizing and reads 2.84 px for AL. Both helped locate the house, so neither error independently verifies it. In the editor a new fit uses F and reserves AL for comparison. The model adds no shared controls.
 
 ### House 5 near Third and Madison
 
@@ -329,10 +340,10 @@ Captain Leonard Felker built the house in 1853. Mary Ann Conklin managed it, and
 
 Open [the register](http://127.0.0.1:3000/?map=register) from the route map. Search by name, site ID, control number or Viewfinder ID. Select a site and use its photo buttons. The triangles, blocks and lettering printed on the Sanborn sheets belong to those maps. Colored overlays show the modeled town. Open circles are research leads only. The GeoJSON download contains each modeled site as a MultiPolygon and each lead as a Point, in longitude and latitude.
 
-The default walk has 213 modeled sites. The following totals describe the later frontage, with 218 modeled sites including detached sheds and warehouses. The register groups 236 generated footprints into 207 sites. Eleven more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
+The default walk has 214 modeled sites. The following totals describe the later frontage, with 219 modeled sites including detached sheds and warehouses. The register groups 240 generated footprints into 208 sites. Eleven more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
 
 * 128 sites use one or more Viewfinder features. A single chimney, sign or roof point can constrain the position without establishing the entire footprint, occupancy or date.
-* 90 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
+* 91 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
 * 17 leads remain outside the model. Open land means the reconstruction has no evidence-backed building there yet.
 
 ## Commercial Street from Mill through Main

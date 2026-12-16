@@ -213,6 +213,15 @@ const sideTrips = new Map([
   ["corner", [-9, -0.35, -0.43, 0.17]],
 ]);
 function visit(key, m = 0) {
+  if (key === "madison") {
+    jump(294);
+    crumbs = [point(s), [-131, -202], [-131, -214], [-171, -214]];
+    position(-194, -214);
+    rotate(.64, .26);
+    comparison?.preferred("F");
+    updateUI();
+    return;
+  }
   if (key === "house5shed") {
     jump(294);
     crumbs = [point(s), [-131, -202], [-131, -214], [-151, -214]];

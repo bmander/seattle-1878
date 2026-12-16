@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : url.startsWith("coast/") ? "house5shed1" : "";
+    url === "grounds.bin" ? "cottageAB1" : url.startsWith("coast/") ? "madison1" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -213,7 +213,7 @@ export function extend(terrain, info, early=false) {
   const mill=place.millPhases;
   const without=(items,[first,end])=>items.slice(0,first).concat(items.slice(end));
   const obstacles=early?without(info.obstacles,mill.laterObstacles):info.obstacles;
-  const entries = [info.school, info.church, info.plymouth, info.house5, ...Object.values(info.stewart ?? {})].filter(Boolean);
+  const entries = [info.school, info.church, info.plymouth, info.house5, info.madison, ...Object.values(info.stewart ?? {})].filter(Boolean);
   const fittedLots = entries.flatMap((e) => e.lots ?? []);
   const grid=early ? info.grid.map((row,j)=>ys[j]>=-550 ? row : row.map((z,i)=>
     millHeight(...local(xs[i],ys[j]),z,41,LAVA))) : info.grid;

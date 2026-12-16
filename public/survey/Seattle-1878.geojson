@@ -10451,6 +10451,97 @@
     "notes": "G shows a long pale wall, a dark pitched roof and a chimney to the left of the galleries. The white gable in AY may be its west end. The depth along the street, floors and openings are provisional.",
     "source": ""
    }
+  },
+  {
+   "type": "Feature",
+   "id": "S441",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33488433,
+        47.60549329
+       ],
+       [
+        -122.33475174,
+        47.60555041
+       ],
+       [
+        -122.33480484,
+        47.60560678
+       ],
+       [
+        -122.33493742,
+        47.60554965
+       ],
+       [
+        -122.33488433,
+        47.60549329
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33482467,
+        47.60547165
+       ],
+       [
+        -122.3347374,
+        47.60550924
+       ],
+       [
+        -122.33476913,
+        47.60554292
+       ],
+       [
+        -122.3348564,
+        47.60550533
+       ],
+       [
+        -122.33482467,
+        47.60547165
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33490949,
+        47.60556169
+       ],
+       [
+        -122.33482222,
+        47.60559929
+       ],
+       [
+        -122.33485902,
+        47.60563835
+       ],
+       [
+        -122.33494629,
+        47.60560075
+       ],
+       [
+        -122.33490949,
+        47.60556169
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S441",
+    "name": "Madison Street bay-window house",
+    "district": "First Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F AL",
+    "notes": "The two hips, paired west windows and recessed porch in F also appear in AL. The 1884 Sanborn map places a cross-shaped dwelling above Second on block 46. The north wing, stairs and occupants remain uncertain.",
+    "source": ""
+   }
   }
  ]
 }

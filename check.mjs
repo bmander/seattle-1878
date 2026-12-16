@@ -136,6 +136,30 @@ for (const t of [world, extend({}, map, true)]) {
     assert(t.clear(x,y-2,x,y-7) && t.clear(-217,-115,...point(414)));
   }
 }
+// S441 is set back from Madison. Walk up to the inner porch without
+// crossing either wing, and verify the bench beneath the service wing.
+{
+  const {origin:[x,y],treads}=map.madison;
+  const site=map.inventory.find(s=>s.id==="S441");
+  assert.deepEqual(site.views,["F","AL"]);
+  assert.equal(site.controls.length,0);
+  for (const t of [world,extend({},map,true)]) {
+    for (const [i,j,w,d] of site.parts) {
+      assert(!t.valid(i,j));
+      for (const a of [-.5,.5]) for (const b of [-.5,.5]) {
+        const dz=treads[0][3]-t.height(i+w*a,j+d*b);
+        assert(dz>.1 && dz<2.4);
+      }
+    }
+    for (const [lo,hi,v,z] of treads) assert.equal(t.height(x-v,y+(lo+hi)/2),z);
+    assert(!t.valid(-175.9,-208.75) && !t.valid(-182,-198.1) && !t.valid(-182,-201.7));
+    assert(!t.valid(-171,-210.65));
+    const walk=[point(294),[-131,-202],[-131,-214],[-171,-214],[-194,-214],[x,-211],[x,y+1.32]];
+    for (let i=1;i<walk.length;i++) {
+      assert(t.clear(...walk[i-1],...walk[i]) && t.clear(...walk[i],...walk[i-1]),"Madison leg "+i);
+    }
+  }
+}
 // House 5. Return through the opening in the west fence on Third.
 // The raised lot must meet the steps and keep the lower sashes clear.
 {
@@ -312,6 +336,10 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   camera.rotation.set(.49, .625 - Math.PI / 2, 0, "YXZ");
   camera.updateMatrixWorld();
   assert.equal(buildingAt(pick(baseScene, 405, 300), map, true)?.id, "S002");
+  camera.position.set(-194, world.height(-194,-214)+1.67, 214);
+  camera.rotation.set(.26, .64 - Math.PI / 2, 0, "YXZ");
+  camera.updateMatrixWorld();
+  assert.equal(buildingAt(pick(baseScene,405,300),map,true)?.id,"S441");
   camera.position.set(-131.2, world.height(-131.2,-195.5)+1.67, 195.5);
   camera.rotation.set(.168, -2.07 - Math.PI / 2, 0, "YXZ");
   camera.updateMatrixWorld();
@@ -412,6 +440,7 @@ const photos = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos
   assert.deepEqual(get("S001").references.map(v=>v.photo.letter), ["AV"]);
   assert.deepEqual(get("S370").points.map(p=>p.views.length), [16,4]);
   assert.equal(get("S437").points.length,0);
+  assert.deepEqual(get("S441").references.map(r=>[r.photo.letter,r.guide]),[["F","madison"],["AL","madison"]]);
   assert.equal(get("S432").points.reduce((n,p)=>n+p.views.length,0),34);
   // The phase switches both the actual meshes and their eligible lots.
   function roof([x,y]) {
@@ -1205,7 +1234,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(sites.length, features.length);
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   const count = stage => sites.filter(s => s.stage === stage).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[128,90,17]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[128,91,17]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){
