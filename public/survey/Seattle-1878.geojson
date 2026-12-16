@@ -317,6 +317,54 @@
         47.60563633
        ]
       ]
+     ],
+     [
+      [
+       [
+        -122.33446722,
+        47.6056051
+       ],
+       [
+        -122.33437659,
+        47.60564415
+       ],
+       [
+        -122.33441746,
+        47.60568754
+       ],
+       [
+        -122.3345081,
+        47.60564849
+       ],
+       [
+        -122.33446722,
+        47.6056051
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.3345081,
+        47.60564849
+       ],
+       [
+        -122.33443855,
+        47.60567845
+       ],
+       [
+        -122.33445134,
+        47.60569203
+       ],
+       [
+        -122.33452089,
+        47.60566207
+       ],
+       [
+        -122.3345081,
+        47.60564849
+       ]
+      ]
      ]
     ]
    },
@@ -327,7 +375,7 @@
     "stage": "control",
     "control_ids": "S27RKCBLGIAGQ",
     "views": "F AB",
-    "notes": "The chimney cap fixes the roof in space. The sill behind the fence, the grade beneath the house and the covered west entrance are estimates.",
+    "notes": "Point 249 fixes the tall roof. F shows the downhill gable, four openings and a recessed porch. The roof returns, porch joinery, door and steps are estimated.",
     "source": ""
    }
   },

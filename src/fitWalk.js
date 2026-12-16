@@ -111,8 +111,8 @@ export function applySite(info, id, p) {
       entry.lots.push(box([(a + c) / 2, (b + d) / 2, c - a, d - b, 0]));
     }
     entry.origin = mapping([...entry.origin, s.center[2]]).slice(0, 2);
-    // Plymouth's stair climbs north, perpendicular to the nave.
-    const cross = id === "S002";
+    // North-facing stair axes at Plymouth and House 5.
+    const cross = id === "S002" || id === "S005";
     const axis = angle + s.spin + turn + (cross ? Math.PI / 2 : 0);
     const [along, across] = cross ? [dv, du] : [du, dv];
     entry.axis = [Math.cos(axis), Math.sin(axis)];

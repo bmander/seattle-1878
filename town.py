@@ -922,6 +922,9 @@ place=pioneer_place.build_place(sys.modules[__name__])
 cherry.build(sys.modules[__name__])
 denny_hill.build(sys.modules[__name__])
 mill_row.build(sys.modules[__name__])
+# The return lies in the hand-planted yard. Register it after fir scatter
+# so adding to this house does not reseed vegetation across the town.
+footprints.extend(fifth.pop("returns"))
 house5.yard(sys.modules[__name__])
 fittings.save()
 for k,data in bins.items():write(k,data)

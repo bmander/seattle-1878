@@ -58,7 +58,7 @@ The following drafts open with measured picks, fixed floor elevations and fixed 
 | --- | --- | --- | --- | --- |
 | [Occidental Hotel](http://127.0.0.1:3000/fit.html?site=S141&photo=P) | J, P · 27 picks | AV, K, L · 27 picks | 32.47 → 22.20 | 10.05 → 6.83 |
 | [Third Avenue schoolhouse](http://127.0.0.1:3000/fit.html?site=S000&photo=AB) | AB, AD, F, N, V · 67 picks | O, Y, X, M, AI, AJ, AL · 21 picks | 5.41 → 4.87 | 2.25 → 2.13 |
-| [House 5](http://127.0.0.1:3000/fit.html?site=S005&photo=AB) | AB · 9 picks | F · 6 picks | 1.62 → 1.44 | 2.23 → 2.33 |
+| [House 5](http://127.0.0.1:3000/fit.html?site=S005&photo=AB) | AB · 9 picks | F · 16 picks | 1.62 → 1.44 | 1.71 → 1.79 |
 | [Brown Church](http://127.0.0.1:3000/fit.html?site=S001&photo=F) | F, AR · 17 picks | AC, AB, W, G, Z, AV · 11 picks | 4.43 → 3.27 | 6.69 → 7.57 |
 | [Plymouth Church](http://127.0.0.1:3000/fit.html?site=S002&photo=V) | V, F · 13 picks | AC, G, Z · 7 picks | 6.72 → 6.39 | 3.57 → 4.10 |
 | [Front Street double house](http://127.0.0.1:3000/fit.html?site=S273&photo=G) | G, AC · 8 picks | AY, H · 5 picks | 1.46 → 1.24 | 1.59 → 1.93 |
@@ -97,15 +97,19 @@ The [1887 waterfront view](https://cdm16118.contentdm.oclc.org/digital/collectio
 
 ### House 5 near Third and Madison
 
-[From the cupola, AB](http://127.0.0.1:3000/?photo=AB&mark=S27RKCBLGIAGQ) · [Peterson’s wharf panorama, F](http://127.0.0.1:3000/?photo=F&mark=S27RKCBLGIAGQ) · [Compare the gables](http://127.0.0.1:3000/fit.html?site=S005&photo=AB)
+[Walk to the porch](http://127.0.0.1:3000/?place=house5porch) · [Both photographs and matching renders](http://127.0.0.1:3000/House-5-comparison.jpg) · [From the cupola, AB](http://127.0.0.1:3000/?photo=AB&mark=S27RKCBLGIAGQ) · [Peterson’s wharf panorama, F](http://127.0.0.1:3000/?photo=F&mark=S27RKCBLGIAGQ) · [Compare the gables](http://127.0.0.1:3000/fit.html?site=S005&photo=AB)
 
-The study “The Davis households” in the building panel brings together the city directories, the 1880 census, Jennie Davis Schermer’s memories and the Sanborn maps. Point 249 falls on the southern of two dwellings on the west side of Third, just north of Madison. The 1884–85 and 1887 directories place clothing merchant Simon Davis on this corner. The 1885–86 volume says northeast. His brother Jacob was also listed on this stretch of Third. The assignment to Simon is probable for the 1880s and less certain for 1878. The maps show a rear extension by 1884. The fit below describes the main gabled section only.
+The study “The Davis households” in the building panel brings together the city directories, the 1880 census, Jennie Davis Schermer’s memories and the Sanborn maps. Point 249 falls on the southern of two dwellings on the west side of Third, just north of Madison. The 1884–85 and 1887 directories place clothing merchant Simon Davis on this corner. The 1885–86 volume says northeast. His brother Jacob was also listed on this stretch of Third. The assignment to Simon is probable for the 1880s and less certain for 1878. The west wing and connecting porch are visible in F in 1878. Their arrangement agrees with the 1884 and 1888 Sanborn outlines.
 
-In AB, the chimney stands between the ends of the ridge. Taking its cap as Viewfinder point 249 places a narrow house downhill from Third Avenue. The ridge runs roughly parallel to Third. Two rows of windows face north, with the upper pair extending above the eaves. No clear openings resolve on the east wall. The low roofs beyond the house overlap in projection and their connection to it is uncertain.
+In AB, the chimney stands between the ends of the ridge. Taking its cap as Viewfinder point 249 places a narrow house downhill from Third Avenue. The ridge runs roughly parallel to Third. Two rows of windows face north, with the upper pair extending above the eaves. No clear openings resolve on the east wall. The tree masks the roof junction. The far eave of the lower wing is visible to its right.
 
-The fitted walls measure about 5.1 by 6.8 m. The chimney rises 1.1 m above the ridge and the roof rises 2.3 m above the outer eaves. The model assumes straight walls aligned with Third, equal window spacing at both ends and modest roof overhangs. The dark tree overlaps the west edge of the house in AB. Its position just inside the fence is estimated. The inferred pole line along Third stops short of this sightline. The fence hides the lower wall. The floor, surrounding grade, covered west stoop, sash divisions and colours are interpretations. The house number is a survey label.
+The uphill section measures about 5.1 by 6.8 m. The chimney rises 1.1 m above the ridge and the roof rises 2.3 m above the outer eaves. The model assumes straight walls aligned with Third, equal window spacing at both ends and modest roof overhangs. The dark tree overlaps the west edge of the house in AB. Its position just inside the fence is estimated. The inferred pole line along Third stops short of this sightline. The fence hides the lower wall. The floor, surrounding grade, door, steps, railing, sash divisions and colours are interpretations. The house number is a survey label.
 
 Run `python fit_house5.py` to reproduce the dimensions. Eight hand picks in AB give 1.37 px RMS. Five separate picks on the opposite peak and window centres in F give 2.25 px RMS. Both cameras helped locate 249, so these checks test the shape given that anchor. These errors exclude the two cap observations that the interactive editor also displays.
+
+From the wharf, the lower gable has four tall openings and a small loft opening. The porch spans the recess on the south side between this gable and the taller house. The fitted wing projects 8.08 m downhill and is 5.72 m across, with a lower return on the north side. The porch deck is one step below the uphill floor. The door and wooden stair are placed to give access from the Madison side.
+
+The wing fit uses ten hand picks in F with approximate dimensions from the later maps. Its RMS residual is 1.29 px. Three roof readings in AB give 3.86 px RMS. The low north eave and porch slope were interpreted using both images, so these figures measure agreement with the reconstruction. The editor still fits the main block to AB, moves all three parts together and shows F as a check on that transformation. F helped shape the wing itself.
 
 ### Brown Church at Second Avenue
 

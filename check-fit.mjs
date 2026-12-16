@@ -64,7 +64,7 @@ for (const [id, site] of Object.entries(sites)) {
     const check = (r) => r.check && r.enabled;
     assert.equal(
       rows.length,
-      { S000: 88, S001: 28, S002: 20, S005: 15, S273: 13, S274: 14, S141: 54, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
+      { S000: 88, S001: 28, S002: 20, S005: 25, S273: 13, S274: 14, S141: 54, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
     );
     assert(rows.some(check) && rms(next) < rms(rows));
     // These drafts improve the training photos but lose on the checks.
@@ -214,16 +214,16 @@ for (const [id, site] of Object.entries(sites)) {
       const ink = object.geometry.attributes.ink;
       const panes = [];
       for (let i = start; i < end; i++) {
-        if (![6,9].includes(ink.getX(i))) continue;
+        if (![6,8,9].includes(ink.getX(i))) continue;
         const quad = Array.from({ length: 4 }, (_, j) => point(i+j));
         panes.push(quad[0].map((_, j) => quad.reduce((sum,p) => sum+p[j]/4,0)));
         i += 3;
       }
-      assert.equal(panes.length,8);
+      assert.equal(panes.length,16);
       for (const [key,pt] of Object.entries(site.points)) {
         const target = world(pt);
         const delta = xyz => Math.hypot(...xyz.map((n,j) => n-target[j]));
-        if (/upper|lower/.test(key)) {
+        if (/upper|lower|^Loft$|^West [1-4]$/.test(key)) {
           assert(panes.some(xyz => delta(xyz) < .03),key);
         } else if (key !== "Stack base") {
           const material = key === "Chimney cap" ? 5 : 15;
@@ -234,8 +234,11 @@ for (const [id, site] of Object.entries(sites)) {
         }
       }
       const rows = measures(newDraft(id,views),views);
+      const wing = r => /^(West |Wing |Porch |Loft)/.test(r.key);
+      assert.equal(rows.filter(wing).length,10);
+      assert(rms(rows, wing) < 1.35);
       for (const [letter,limit] of [["AB",1.4],["F",2.3]])
-        assert(rms(rows, r => r.letter===letter && r.key!==site.feature) < limit,letter);
+        assert(rms(rows, r => r.letter===letter && !wing(r) && r.key!==site.feature) < limit,letter);
     }
     if (id === "S002" && tile === "base") {
       // Both west lights must survive streaming, share the fitted heads

@@ -140,18 +140,28 @@ for (const t of [world, extend({}, map, true)]) {
 // The raised lot must meet the steps and keep the lower sashes clear.
 {
   const { origin: [x,y], treads } = map.house5;
-  const [[cx,cy,w,d]] = map.inventory.find(s=>s.id==="S005").parts;
+  const parts = map.inventory.find(s=>s.id==="S005").parts;
+  assert.equal(parts.length,3);
+  const [[cx,cy,w,d]] = parts;
+  // The uphill floor is one step higher than the porch.
+  const floor = JSON.parse(fs.readFileSync("public/survey/architecture.json")).sites.S005.center[2];
+  assert(Math.abs(floor - treads[0][3] - .21) < 1e-6);
   for (const t of [world, extend({}, map, true)]) {
     assert(!t.valid(cx,cy));
     for (const a of [-.5,.5]) for (const b of [-.5,.5])
-      assert(t.height(cx+a*w,cy+b*d) < treads[0][3]-.2);
-    for (const [lo,hi,v,z] of treads) assert.equal(t.height(x+(lo+hi)/2,y+v),z);
+      assert(t.height(cx+a*w,cy+b*d) < floor-.2);
+    for (const [a,b] of parts) assert(!t.valid(a,b));
+    for (const [lo,hi,v,z] of treads) assert.equal(t.height(x-v,y+(lo+hi)/2),z);
     const path = [point(294), [-131,-202], [-131.2,-195.5]];
     for (let i=1;i<path.length;i++) {
       assert(t.clear(...path[i-1],...path[i]));
       assert(t.clear(...path[i],...path[i-1]));
     }
-    assert(t.clear(x-3.2,y,x-.5,y));
+    // Walk to the southwest viewpoint, up the stair and along the porch.
+    const porch = [path[1],[-131,-214],[-152,-220],[x,y-3],[x,y+.55],[x-4.38,y+.55],[x+2.42,y+.55]];
+    for (let i=1;i<porch.length;i++) {
+      assert(t.clear(...porch[i-1],...porch[i]) && t.clear(...porch[i],...porch[i-1]), "House 5 porch leg "+i);
+    }
   }
 }
 // Check every emissive lamp pane in the town tiles. House windows have

@@ -1,7 +1,8 @@
 """First Hill, site S005. Offsets in the Third Avenue grid from chimney 249."""
-from fit_house5 import fit, floor, overhang, rake, glass, features
+from fit_house5 import fit, floor, overhang, rake, glass, features, fit_wing, wing_features, wing_floor, porch_y, lean_y
 
 dims = fit()
+wing = fit_wing(dims)
 cap, north, south, half, rise, spacing, upper, lower = dims
 span = half-overhang
 cy = (north-south)/2
@@ -23,8 +24,8 @@ def grade(x,y,h,anchor):
 def build(t):
     X,Y,Z = t.CP[249]
     wall, trim, wood, dark = 1,4,16,5
-    def box(m,x,y,z,w,d,h):
-        t.box(m,X+x,Y+y,Z+z,w,d,h)
+    def box(m,x,y,z,w,d,h,ao=25):
+        t.box(m,X+x,Y+y,Z+z,w,d,h,ao=ao)
     def face(m,*pts,**opts):
         t.face(m,*[(X+x,Y+y,Z+z) for x,y,z in pts],**opts)
     def level(n):
@@ -37,11 +38,10 @@ def build(t):
     box(wood,0,cy,floor-.22,2*span+.08,depth+.08,.22)
     shoulder = eave + rise*overhang/half
     box(wall,0,cy,floor,2*span,depth,shoulder-floor)
-    for sign in (-1,1):
-        x = sign*half
-        face(15,(0,-south,ridge),(0,north,ridge),(x,north,eave),(x,-south,eave),ao=31)
-        box(dark,x-sign*.15,cy,eave-.12,.33,north+south,.13)
-        box(trim,x,cy,eave-.15,.092,north+south+.08,.17)
+    x = half
+    face(15,(0,-south,ridge),(0,north,ridge),(x,north,eave),(x,-south,eave),ao=31)
+    box(dark,x-.15,cy,eave-.12,.33,north+south,.13)
+    box(trim,x,cy,eave-.15,.092,north+south+.08,.17)
     box(wood,0,cy,ridge-.055,.14,north+south+.05,.08)
     # Brick shaft and two corbelled courses. Keep a vertex at the measured cap.
     box(17,0,0,ridge-.42,.49,.54,cap+.29)
@@ -84,39 +84,162 @@ def build(t):
                 box(24,x,v+sign*.02,z+h+.095,2*a+.34,.18,.034)
                 level(0)
 
-    # The shaded side in F is partly hidden. A short west stoop with
-    # a light shed roof is conjectural, as are the panel mouldings.
-    left = -span
-    box(12,left-.053,0,floor,.115,1.04,2.19)
+    # One-storey cross wing, broad end toward the wharf. Use the same
+    # coordinates for the mesh, editor handles, collision and walk surface.
+    pts = wing_features(dims,wing)
+    west,mid,peak,radius,drop,_ = wing
+    front, left = west+rake,-span
+    sy,ny = mid-radius+overhang,mid+radius-overhang
+    top = wing_floor
+    returns = []
+    def room(x1,x2,y1,y2,z,porch=False):
+        x,y,w,d = (x1+x2)/2,(y1+y2)/2,x2-x1,y2-y1
+        returns.append([X+x,Y+y,w,d,0])
+        t.block(X+x,Y+y,w,d)
+        box(22,x,y,top-2.6,w-.08,d-.08,2.6)
+        box(wood,x,y,top-.2,w+.08,d+.08,.2)
+        if not porch:
+            box(wall,x,y,top,w,d,z-top)
+            return
+        # The overhang shields the clapboards and casings from skylight.
+        # Interpolate ambient visibility up the wall toward the soffit.
+        t.face(wall,(X+x1,Y+y1,Z+top,0,0,12),(X+x2,Y+y1,Z+top,0,0,8),
+               (X+x2,Y+y1,Z+z,0,0,1),(X+x1,Y+y1,Z+z,0,0,3))
+        face(wall,(x1,y1,top),(x1,y2,top),(x1,y2,z),(x1,y1,z))
+        face(wall,(x1,y2,top),(x2,y2,top),(x2,y2,z),(x1,y2,z))
+    shoulder_n = pts['Wing N'][2]+(peak-pts['Wing N'][2])*overhang/radius
+    room(front,left,sy,ny,shoulder_n,porch=True)
+    box(wall,(front+left)/2,sy+.05,shoulder_n,left-front,.10,peak-drop+drop*overhang/radius-shoulder_n,ao=2)
+    # Short lower return under the break in the north roof slope.
+    back, end = lean_y-.22,-4.45
+    shed_z = pts['Lean-to'][2]
+    room(front,end,ny,back,shed_z)
+    face(15,pts['Wing N'],pts['Lean-to'],(end,lean_y,shed_z),(end,mid+radius,pts['Wing N'][2]))
+    for x in (front,end):
+        face(wall,(x,ny,shed_z),(x,ny,shoulder_n),(x,mid+radius,pts['Wing N'][2]),(x,back,shed_z))
+    box(wall,(end+front)/2,back-.055,shed_z,end-front,.11,.085)
+    box(trim,(end+west)/2,lean_y,shed_z-.16,end-west,.1,.18)
+    box(trim,front,back,top,.16,.16,shed_z-top)
+    box(trim,end,back,top,.16,.16,shed_z-top)
+
+    # Cut valleys into the tall west roof. Split the low roof at the
+    # original eave so there is no floating fascia across the junction.
+    joint = pts["Valley"]
+    splits = []
+    for key,sign in [('Wing S',-1),('Wing N',1)]:
+        _,edge,z = pts[key]
+        v = mid+(edge-mid)*(peak-eave)/(peak-z)
+        splits.append(v)
+        corner = (-half,v,eave)
+        face(15,pts["West peak"],joint,corner,(west,v,eave),ao=31)
+        face(15,(west,v,eave),corner,(left,edge,z),pts[key],ao=31)
+        # Fill the strip between the eave line and the outer wall.
+        face(15,corner,(left,v,eave),(left,edge,z),ao=31)
+        face(15,joint,corner,(-half,(-south if sign<0 else north),eave),
+             (joint[0],(-south if sign<0 else north),peak),ao=31)
+        face(trim,pts["West peak"],pts[key],(west,edge,z-.17),(west,mid,peak-.17))
+        face(dark,(west,mid,peak-.17),(west,edge,z-.17),
+             (front,edge,z-.17),(front,mid,peak-.17))
+        y = edge-sign*overhang
+        high = z+(peak-z)*overhang/radius
+        if sign>0:
+            face(wall,(front,mid,shoulder_n),(front,y,high),(front,mid,peak))
+        else:
+            face(wall,(front,mid,shoulder_n),(front,y,shoulder_n),
+                 (front,y,high),(front,mid,peak))
+        if sign>0:
+            box(trim,(left+end)/2,edge,z-.15,left-end,.1,.16)
+        box(trim,front,y,top,.15,.15,high-top)
+    face(15,(0,-south,ridge),(0,north,ridge),(joint[0],north,peak),(joint[0],-south,peak),ao=31)
+    for a,b in [(-south,splits[0]),(splits[1],north)]:
+        box(dark,-half+.15,(a+b)/2,eave-.12,.33,b-a,.13)
+        box(trim,-half,(a+b)/2,eave-.15,.092,b-a,.17)
+    box(wood,(joint[0]+west)/2,mid,peak-.06,joint[0]-west,.145,.09)
+    face(trim,pts["Wing N"],pts["Lean-to"],(west,lean_y,shed_z-.16),
+         (west,mid+radius,pts["Wing N"][2]-.16))
+
+    def sash(x,y,z,a,b,pane,side=False):
+        # Local offsets toward the camera-facing side of each wall.
+        def frame(m,u,v,h,w,d,k):
+            if side: box(m,x+u,y-v,z+h,w,d,k,ao=6)
+            else: box(m,x-v,y+u,z+h,d,w,k)
+        frame(dark,0,-.05,-b-.056,2*a+.14,.09,2*b+.11)
+        def uv(u,h): return (x+u,y,z+h) if side else (x,y+u,z+h)
+        face(pane,uv(-a,-b),uv(a,-b),uv(a,b),uv(-a,b),uv=True)
+        level(1)
+        for i in [-1,1]:
+            frame(trim,i*(a+.05),0,-b-.05,.10,.09,2*b+.11)
+        frame(trim,0,.012,b,2*a+.28,.13,.105)
+        frame(trim,0,.028,-b-.085,2*a+.31,.19,.09)
+        frame(trim,0,.02,-.027,2*a,.054,.055)
+        level(2)
+        for i in [-1,1]:
+            frame(28,i*a/3,.023,-b,.025,.033,2*b)
+            frame(28,0,.023,i*b/2,2*a,.033,.027)
+        level(0)
+    for i in range(4):
+        sash(*pts['West '+str(i+1)],.34,.83,9 if i==2 else 6)
+    sash(*pts['Loft'],.285,.35,6)
+    for x,pane in [(-9.52,8),(-7.73,6),(-3.68,6)]:
+        sash(x,sy-glass,top+1.42,.37,.8,pane,True)
+    # A recessed door opens onto the gallery. Woodwork is interpretive.
+    door = -5.49
+    box(12,door,sy-.052,top,.98,.11,2.17)
     for i in (-1,1):
-        box(trim,left-.085,i*.575,floor,.14,.113,2.3)
-    box(trim,left-.1,0,floor+2.19,.17,1.36,.135)
-    face(15,(left,-1.74,floor+3.13),(left,1.74,floor+3.13),
-         (left-1.83,1.74,floor+2.59),(left-1.83,-1.74,floor+2.59))
-    box(trim,left-1.8,0,floor+2.44,.14,3.51,.17)
-    box(wood,left-.8,0,floor-.21,1.6,3.16,.21)
-    for i in (-1,1):
-        box(trim,left-1.5,i*1.47,floor,.112,.112,2.7)
-        box(22,left-1.5,i*1.47,floor-2,.16,.16,1.8)
-    treads = [[-1.6,0,0,Z+floor,1.58]]
-    for j in range(4):
-        u,z = -1.6-j*.3,floor-(j+1)*.18
-        box(wood,left+u-.15,0,z-.15,.31,1.61,.15)
-        treads.append([u-.3,u,0,Z+z,.805])
+        box(trim,door+i*.56,sy-.085,top,.13,.15,2.29)
+    box(trim,door,sy-.085,top+2.17,1.32,.16,.13)
     level(1)
     for i in (-1,1):
         for z,h in [(.19,.73),(1.07,.91)]:
-            box(13,left-.119,i*.215,floor+z,.037,.345,h)
-        box(trim,left-.82,i*1.47,floor+.86,1.44,.105,.085)
-        for j in range(8):
-            box(trim,left-.16-j*.167,i*1.47,floor,.048,.048,.86)
-        box(wood,left-2.2,i*.716,floor-1.05,1.17,.095,.29)
-    box(14,left-.145,.37,floor+.97,.109,.079,.079)
+            box(13,door+i*.215,sy-.12,top+z,.345,.037,h)
+    box(14,door+.37,sy-.15,top+.97,.079,.079,.09)
+    level(0)
+
+    # Low projecting porch, turning into the downhill roof at its eave.
+    # Keep the opening, deck and four treads present at every distance.
+    lip = pts['Porch W'][2]
+    face(15,pts['Wing S'],(left,mid-radius,peak-drop),pts['Porch E'],pts['Porch W'])
+    face(trim,pts['Wing S'],pts['Porch W'],(west,porch_y,lip-.16),(west,mid-radius,peak-drop-.16))
+    box(trim,(left+west)/2,porch_y,lip-.16,left-west,.115,.173)
+    edge = porch_y+.155
+    w = left-front
+    box(wood,(left+front)/2,(sy+edge)/2,top-.22,w,sy-edge,.22,ao=10)
+    box(dark,(left+front)/2,(sy+edge)/2,lip-.16,w,sy-edge,.08)
+    box(wood,(left+front)/2,edge+.10,top-.39,w,.18,.18)
+    box(dark,(left+front)/2,edge+.105,lip-.28,w,.16,.16)
+    posts = [front+.085,-8.47,door-.995,door+.995,left-.115]
+    for x in posts:
+        box(22,x,edge+.105,top-2.3,.19,.19,2.14)
+        box(trim,x,edge+.105,top,.127,.127,lip-top-.18)
+        level(1)
+        for z in [top+.09,lip-.42]:
+            box(trim,x,edge+.105,z,.177,.177,.15)
+        level(0)
+    # Axis points uphill along the stairs (+Y). The transverse coordinate
+    # runs west, including the offset of the landing from the stair centre.
+    treads = [[0,sy-edge,door-(left+front)/2,Z+top,w/2]]
+    for j in range(4):
+        z = top-.178*(j+1)
+        box(wood,door,edge-.30*j-.15,z-.175,1.87,.31,.175)
+        treads.append([-.30*(j+1),-.30*j,0,Z+z,.935])
+    level(1)
+    for x in [door-.84,door+.84]:
+        face(wood,(x,edge-1.2,top-.72),(x,edge,top-.02),
+             (x,edge,top-.32),(x,edge-1.2,top-1.02))
+    for a,b in zip(posts,posts[1:]):
+        if a < door < b: continue
+        box(wood,(a+b)/2,edge+.105,top+.86,b-a,.095,.085)
+        box(wood,(a+b)/2,edge+.105,top+.12,b-a,.075,.06)
+        n = round((b-a)/.17)
+        for j in range(1,n):
+            box(trim,a+j*(b-a)/n,edge+.105,top+.18,.041,.046,.68)
     level(2)
     for j in range(19):
         box(24,span,cy,floor+.209*(j+1),.018,depth-.3,.018)
+    for j in range(1,8):
+        box(24,(front+left)/2,edge+(sy-edge)*j/8,top+.003,w,.012,.008)
     level(0)
-    return dict(origin=[X+left,Y],axis=[1,0],width=.805,treads=treads)
+    return dict(origin=[X+door,Y+edge],axis=[0,1],width=.935,treads=treads,returns=returns)
 
 def yard(t):
     # In AB the crown is centred near column 1173 and overlaps the

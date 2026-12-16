@@ -269,9 +269,9 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       const pair = { X: [0.188, 0.431, 6.1], Y: [0.253, 0.51, 2.86], U: [0.382, 0.64, 5.55] };
       crop(...(pair[q.letter] || [...p.obs, 3]));
     } else if (p.i === 249) {
-      // The mark is above the ridge. Centre the two storeys below it.
-      if (q.letter === "AB") crop(1084/2200, 621/1508, 6.9);
-      else if (q.letter === "F") crop(713/1600, 319/905, 12);
+      // Keep both gables and the porch in view around the chimney mark.
+      if (q.letter === "AB") crop(1137/2200, 621/1508, 5.4);
+      else if (q.letter === "F") crop(696/1600, 319/905, 12);
       else crop(...p.obs, 3);
     } else if ([308, 309, 338].includes(p.i)) {
       const framing = {
