@@ -55,6 +55,16 @@ for (const [id, site] of Object.entries(sites)) {
   assert.deepEqual(validateDraft(JSON.parse(JSON.stringify(d)), views), d);
   assert.throws(() => validateDraft({ ...d, params: [NaN] }, views));
   assert.throws(() => validateDraft({ ...d, obs: { AB: { [site.feature]: [-1, 4, true] } } }, views));
+  if (id === "S072") {
+    const old = structuredClone(d);
+    old.obs.F.Chimney[0] += 1;
+    const expected = structuredClone(old);
+    for (const name of ["Crown", "Left jamb", "Right jamb"]) {
+      assert(!Object.hasOwn(site.points, name));
+      old.obs.F[name] = [605, 504, true];
+    }
+    assert.deepEqual(validateDraft(old, views), expected);
+  }
   if (site.picks) {
     const rows = measures(d, views);
     const params = refit(d, views);
@@ -64,7 +74,7 @@ for (const [id, site] of Object.entries(sites)) {
     const check = (r) => r.check && r.enabled;
     assert.equal(
       rows.length,
-      { S000: 88, S001: 28, S002: 20, S005: 25, S441: 24, S072: 25, S063: 47, S064: 52, S273: 13, S274: 14, S141: 54, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
+      { S000: 88, S001: 28, S002: 20, S005: 25, S441: 24, S072: 22, S063: 47, S064: 52, S273: 13, S274: 14, S141: 54, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
     );
     assert(rows.some(check) && rms(next) < rms(rows));
     // These drafts improve the training photos but lose on the checks.

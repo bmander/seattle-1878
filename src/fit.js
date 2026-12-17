@@ -293,7 +293,7 @@ const evidence = {
   S138: "The top step and wall plane stay fixed. AO and M span two walk levels. N and O check the distant cornice. Trim recess reaches its limit in the starting fit. The side window is inferred from AO alone.",
   S273: "270 is the west peak of the south wing. G and AC show the spacing between the gables. Check the second peak in AY and H. The rear lean-to and entrance are inferred.",
   S274: "324 appears to be the southwest corner of the gallery roof. Compare both returned edges in G and AC. H and AY are checks. The upper roof is indistinct.",
-  S072: "179 fixes the low west peak. AZ shows the south wall, both sashes and stack before grading. F shows a round head at the front. Check BA and AV for the earlier outline.",
+  S072: "179 fixes the low west peak. AZ shows the south wall, both sashes and stack before grading. Use F for the roof and chimney only. The dark silhouette crosses the rail. BA shows two sashes beside a pale left bay.",
   S063: "A shows the doors, sashes and blank north wall. F reveals a third storey at the water and the south stair. Check the landing in C and AC. G and H show the eastern peak. Access platforms stay with Front Street.",
   S064: "Point 319 fixes the porch finial. F shows the south windows and west gable. A and G constrain the Front Street gallery. AC, H and C check the outlines. The landing stays with the seawall.",
   S441: "F and AL constrain the two hips and the recessed porch. AL serves as a comparison when refitting to F here. The original model used both views. Point 245 belongs to the foreground house.",

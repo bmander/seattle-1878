@@ -213,11 +213,19 @@ export function validateDraft(record, views) {
     new Set(checks).size !== checks.length
   )
     throw Error("Invalid check photographs");
+  // Preserve hand-edited roof measurements in earlier S072 drafts. Three
+  // landmarks belonged to the silhouette in F and no longer exist on the wall.
+  const retired = record.id === "S072" ? ["Crown", "Left jamb", "Right jamb"] : [];
   for (const [l, row] of Object.entries(record.obs)) {
     const q = views.find((q) => q.letter === l);
     if (!q || !row || typeof row !== "object" || Array.isArray(row))
       throw Error("Unknown camera or invalid picks");
-    for (const [name, pt] of Object.entries(row)) {
+    if (retired.some(name => Object.hasOwn(row, name))) {
+      const picks = { ...row };
+      for (const name of retired) delete picks[name];
+      record = { ...record, obs: { ...record.obs, [l]: picks } };
+    }
+    for (const [name, pt] of Object.entries(record.obs[l])) {
       if (
         !Object.hasOwn(s.points, name) ||
         !Array.isArray(pt) ||

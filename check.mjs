@@ -202,7 +202,10 @@ for (const t of [world, extend({}, map, true)]) {
 }
 // S072 retains its lower floor behind the raised Front Street walk.
 {
-  const {origin:[x,y],treads}=map.dennyhome;
+  const {origin:[x,y],treads,width}=map.dennyhome;
+  const [[cx,cy,depth,span]]=map.inventory.find(s=>s.id==="S072").parts;
+  assert(Math.abs(x-(cx-depth/2))<.001);
+  assert(y-width>cy && y+width<cy+span/2, "Steps must reach the left bay");
   assert.equal(treads.length,11);
   const path=[point(609),[-315,-303],[-314,-295],[-312.8,-292],[-309.5,y],[x-.5,y]];
   for (const t of [world,extend({},map,true)]) {

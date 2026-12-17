@@ -1,9 +1,8 @@
 """The low west gable at point 179. The Denny attribution is provisional."""
-from math import pi, sin, cos
 from fit_denny_home import fit, landmarks, peak, over
 
 dims=fit()
-length,width,drop,height,stack,flue,first,last,offset,radius,crown=dims
+length,width,drop,height,stack,flue,first,last=dims
 x,Y,Z=peak
 W=x+over
 E=W+length
@@ -45,24 +44,20 @@ def build(t):
     box(17,u,Y,Z-.27,.47,.47,flue+.25)
     box(17,u,Y,top-.19,.588,.583,.16)
     box(shadow,u,Y,top-.033,.36,.35,.033)
-    # F shows a dark round head in front of pale siding. Interpret as
-    # a boarded pair and fanlight. The exact joinery is conjectural.
-    D=Y+offset
-    spring=Z-crown-radius
-    box(shadow,W-.055,D,floor,.13,2*radius,spring-floor)
-    for s in [-1,1]:
-        box(trim,W-.09,D+s*(radius+.065),floor,.16,.13,spring-floor)
-    for j in range(16):
-        def curve(k,r):
-            a=k*pi/16
-            return (W-.135,D+r*cos(a),spring+r*sin(a))
-        face(shadow,(W-.135,D,spring),curve(j,radius),curve(j+1,radius))
-        face(trim,curve(j,radius),curve(j,radius+.128),
-             curve(j+1,radius+.128),curve(j+1,radius))
-    # Two earlier sash positions, pale and indistinct after grading.
-    for y in (Y+1.47,Y-1.78):
-        box(trim,W-.055,y,floor+.71,.126,.94,1.54)
-        box(24,W-.12,y,floor+.79,.04,.79,1.38)
+    # BA: a pale north bay with a horizontal lintel, then two dark sashes.
+    # F masks the middle of the wall. Its silhouette is unlocated.
+    D=Y+1.78
+    windows=(Y+.12,Y-1.54)
+    box(shadow,W-.05,D,floor,.113,.96,2.15)
+    box(24,W-.109,D,floor+.035,.049,.89,2.06)
+    for sign in (-1,1):
+        box(trim,W-.096,D+sign*.52,floor,.156,.105,2.17)
+    box(trim,W-.107,D,floor+2.135,.19,1.17,.13)
+    box(wood,W-.11,D,floor-.035,.29,1.15,.07)
+    for y in windows:
+        box(shadow,W-.038,y,floor+.70,.106,.94,1.52)
+        face(6,(W-.10,y+.37,floor+.79),(W-.10,y-.37,floor+.79),
+             (W-.10,y-.37,floor+2.12),(W-.10,y+.37,floor+2.12),uv=True)
     for key,glass in [('South sash 1',8),('South sash 2',6)]:
         u,v,z=marks[key]
         box(shadow,u,S-.034,z-.78,.948,.106,1.56)
@@ -77,20 +72,21 @@ def build(t):
         box(28,u,S-.124,floor+.78,.039,.045,1.40)
         for j in range(1,6):
             box(28,u,S-.124,floor+.79+j*.23,.79,.049,.055 if j==3 else .025)
-    for y in (Y+1.47,Y-1.78):
-        box(trim,W-.117,y,floor+.67,.208,1.04,.079)
-        box(trim,W-.109,y,floor+2.23,.18,1.02,.094)
-        box(2,W-.145,y,floor+.79,.03,.035,1.38)
-    for j in range(10):
-        box(22,W-.125,D+radius*((j+.5)/5-1),floor+.025,.045,radius/5-.01,spring-floor-.098)
-    box(16,W-.154,D,spring-.082,.068,2*radius,.095)
-    for j in range(1,6):
-        a=j*pi/6
-        pole(16,(W-.152,D,spring),(W-.152,D+radius*cos(a),spring+radius*sin(a)),.018,N=4)
-    for s in (-1,1):
-        box(14,W-.165,D+s*.117,floor+.98,.078,.054,.147)
-        for z in (.3,1.9):
-            box(14,W-.154,D+s*(radius-.18),floor+z,.036,.31,.046)
+    for y in windows:
+        for sign in (-1,1):
+            box(trim,W-.108,y+sign*.414,floor+.71,.115,.094,1.49)
+        box(trim,W-.117,y,floor+.687,.208,1.04,.095)
+        box(trim,W-.109,y,floor+2.137,.18,1.02,.126)
+        box(trim,W-.121,y,floor+.776,.046,.034,1.36)
+        for j in range(1,6):
+            box(trim,W-.124,y,floor+.79+j*.22,.048,.754,.052 if j==3 else .021)
+    # Provisional single panelled door, with a plain head at sash height.
+    for dy in (-.392,0,.392):
+        box(paint,W-.137,D+dy,floor+.042,.033,.09,2.04)
+    for h in (.05,.89,1.97):
+        box(paint,W-.137,D,floor+h,.033,.89,.116)
+    box(trim,W-.107,D,floor+2.26,.22,1.2,.038)
+    box(14,W-.174,D-.39,floor+.94,.059,.053,.093)
     level(2)
     for j in range(1,int(height/.16)):
         h=.16*j
@@ -109,20 +105,21 @@ def build(t):
     end=W-.85
     high=t.land(-307,D)+.048
     low=floor-.045
+    half=.68
     steps=[]
     def tread(a,b,z):
-        box(43,(a+b)/2,D,z-.135,b-a,1.94,.135)
+        box(43,(a+b)/2,D,z-.135,b-a,2*half,.135)
         steps.append([a-W,b-W,0,z])
     tread(-308.18,start,high)
     for i in range(9):
         run=(end-start)/9
         tread(start+run*i,start+run*(i+1),high+(low-high)*(i+1)/9)
     tread(end,W,low)
-    for y in (D-.91,D+.91):
+    for y in (D-half+.06,D+half-.06):
         for a,z in [(start,high),(end,low)]:
             box(16,a,y,min(z-.23,t.land(a,y)-.1),.095,.095,z+.87-min(z-.23,t.land(a,y)-.1))
         pole(16,(start,y,high+.83),(end,y,low+.83),.071,N=4)
         pole(16,(start,y,high-.23),(end,y,low-.19),.128,N=4)
         t.block((start+end)/2,y,end-start,.09)
     level(0)
-    return dict(origin=[W,D],axis=[1,0],width=.97,treads=steps)
+    return dict(origin=[W,D],axis=[1,0],width=half,treads=steps)

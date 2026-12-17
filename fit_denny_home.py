@@ -1,8 +1,8 @@
 """Front near Marion, S072. Fit the low gable, keeping Viewfinder 179 fixed.
 
 Pixels measured on the native images, with the origin at top left. BA and
-AV are checks on the shell. The earlier windows are not observations of
-the dark round-headed feature in F.
+AV are checks on the shell. Exclude the dark silhouette in F. It may be
+in front of the house. The west openings follow BA by inspection only.
 """
 import math
 import numpy as np
@@ -20,8 +20,7 @@ picks = {
            'Chimney':(536,382.5), 'Front sill':(504,437.5),
            'South sash 1':(538,421), 'South sash 2':(568,422)},
     'F': {'NW rake':(580.3,506.6), 'SW rake':(624,506.6),
-          'Chimney':(620.3,481.6), 'Crown':(604.5,502.7),
-          'Left jamb':(598.5,509.2), 'Right jamb':(611.2,509.2)},
+          'Chimney':(620.3,481.6)},
     'BA': {'NW rake':(885,326.7), 'SW rake':(924,324.7),
            'Front sill':(905,347.6),'Chimney':(922.8,307.3),
            'South sash 1':(932,334.4)},
@@ -29,20 +28,17 @@ picks = {
 }
 
 def landmarks(d):
-    length,width,drop,height,stack,flue,first,last,offset,radius,crown=d
+    length,width,drop,height,stack,flue,first,last=d
     x,y,z=peak
     floor=z-height
     pts={'West ridge':peak, 'East ridge':(x+length+2*over,y,z),
-         'Front sill':(x+over,y,floor), 'Chimney':(x+stack,y,z+flue),
-         'Crown':(x+over-.12,y+offset,z-crown)}
+         'Front sill':(x+over,y,floor), 'Chimney':(x+stack,y,z+flue)}
     for side,sign in [('N',1),('S',-1)]:
         for end,r in [('W',0),('E',length+2*over)]:
             pts[side+end+' rake']=(x+r,y+sign*(width/2+over),z-drop)
             pts[side+end+' sill']=(x+(over if end=='W' else length+over),y+sign*width/2,floor)
     for i,u in enumerate([first,last],1):
         pts[f'South sash {i}']=(x+u,y-width/2-.10,floor+1.48)
-    for edge,sign in [('Left',1),('Right',-1)]:
-        pts[edge+' jamb']=(x+over-.12,y+offset+sign*radius,z-crown-radius)
     return pts
 
 def residual(d,k):
@@ -55,8 +51,8 @@ def residual(d,k):
 
 def fit():
     # A weak prior keeps the hidden threshold and stack within the lot.
-    prior=np.array([8.2,5.3,1.50,4.35,4.2,1.17,2.3,6.3,-.25,.77,1.08])
-    sigma=[1.8,.55,.18,.23,.7,.28,.65,.65,.35,.13,.17]
+    prior=np.array([8.2,5.3,1.50,4.35,4.2,1.17,2.3,6.3])
+    sigma=[1.8,.55,.18,.23,.7,.28,.65,.65]
     def error(d):
         return np.r_[residual(d,'F').ravel()/1.55,residual(d,'AZ').ravel()/2.,
                      (d-prior)/sigma]
@@ -79,7 +75,6 @@ def cage(run,d):
     g.line('NW rake','West ridge','SW rake')
     g.line('NE rake','East ridge','SE rake')
     g.line('West ridge','East ridge')
-    g.line('Left jamb','Crown','Right jamb')
     g.line('South sash 1','South sash 2')
     for k,obs in picks.items():
         for name,xy in obs.items():

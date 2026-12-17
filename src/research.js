@@ -39,7 +39,7 @@ export const histories = {
   S072: {
     title: "Which Denny house?",
     text: "Arthur Denny wrote that he built here and opened Seattle’s first post office in a log cabin in 1853. Emily Inez Denny remembered another family house on the same block. Viewfinder assigns the small white gable to Arthur. We cannot yet tie it to either early building or name its 1878 occupants.",
-    reconstruction: "The early photographs show the house before Front Street rose above its sill. In F the rail crosses the lower wall.",
+    reconstruction: "BA shows two sash windows beside a pale opening on the left. We model a single door there. Only F shows the rounded silhouette overlapping the street rail. Its position is unknown.",
     studies: ["dennyStudy","dennyMemoir","dennyFamily","dennyWinter","dennyLater"],
   },
   S063: {
