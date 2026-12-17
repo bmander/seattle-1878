@@ -25,6 +25,46 @@ import {
   point,
 } from "./src/itinerary.js";
 import assert from "node:assert/strict";
+import { parseView, viewHash, viewZoom, walkFov } from "./src/viewHash.js";
+// Compare the saved field of view with actual Three.js rays, including
+// portrait displays and the Denny Hill lens transition.
+{
+  const { degToRad, radToDeg } = t.MathUtils;
+  const cam = new t.PerspectiveCamera();
+  for (const aspect of [0.46, 1, 1.78, 2.5]) {
+    for (const zoom of [.65, 1, 2.3, 5]) {
+      for (const [x,y,gardens] of [[-308.4,-248.5,false],[-256,553,false],[-250,577,true]]) {
+        const pose = { x,y,gardens,zoom,yaw:degToRad(57.5+3*360),pitch:-0.14 };
+        cam.aspect = aspect;
+        cam.fov = walkFov(pose,aspect);
+        cam.zoom = zoom;
+        cam.updateProjectionMatrix();
+        const width = radToDeg(2 * Math.atan(1/cam.projectionMatrix.elements[0]));
+        const trip = y>0 ? "denny" : "";
+        const hash = viewHash(pose,aspect,trip,42.25);
+        assert.equal(new URLSearchParams(hash.slice(1)).get("az"), "0");
+        const v = parseView(hash);
+        assert(Math.abs(v.fov-width)<.000051);
+        assert(Math.abs(v.pitch-pose.pitch)<.00001);
+        assert(Math.hypot(v.x-x,v.y-y)<.0001);
+        assert.equal(v.trip,trip);
+        assert.equal(v.gardens,gardens);
+        assert.equal(v.distance,42.25);
+        const restored = viewZoom(v,aspect,v.fov);
+        assert(Math.abs(zoom-restored)<.0001);
+        assert.equal(viewHash({...v,zoom:restored},aspect,v.trip,v.distance),hash);
+      }
+    }
+  }
+  const link = "#lat=47.604537523&lng=-122.335986489&az=274.834&alt=9.74&fov=78.3211";
+  const v = parseView(link);
+  assert(Math.hypot(v.x+308.4,v.y+248.5)<.0001);
+  assert(Math.abs(Math.sin(v.yaw-2.49))<.00001 && Math.abs(v.pitch-.17)<.00001);
+  for (const bad of ["", "#lat=1", link.replace("9.74", "NaN"), link.replace("78.3211",""),
+                     link.replace("274.834","361"), link+"&walk=other,0",link+"&walk=main,-2"])
+    assert.equal(parseView(bad),null);
+  console.log("Verified walking links, geographic bearings and horizontal fields of view.");
+}
 const measurements = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos.flatMap(
   (p) => p.marks.filter((m) => m.modeled),
 );

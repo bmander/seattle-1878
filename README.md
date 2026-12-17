@@ -15,6 +15,14 @@ Open [the walk](http://127.0.0.1:3000/) or [Main Street at South Second](http://
 
 The Three.js viewer lives in `src/`. Edit the Python building generators and `register.json` to revise the city. See [Build and check](#build-and-check) for regeneration. The early Blender studies and working research archive are stored separately.
 
+## Share a walking view
+
+Copy the address bar after walking, turning or zooming. For example, [look toward Baxter’s gallery](http://127.0.0.1:3000/#lat=47.604537523&lng=-122.335986489&az=274.834&alt=9.74&fov=78.3211&walk=main,609).
+
+The fragment uses map latitude and longitude in degrees. `az` is clockwise from geographic north, `alt` is the angle above the horizon and `fov` is the horizontal field of view, all in degrees. The camera stands 1.67 m above the local walking surface. The lens stays within the viewer’s 0.65–5× zoom range, so very different screen shapes can limit how closely the framing matches.
+
+The optional `walk` value gives the route and distance in metres for Resume. A restored walk starts paused. The link saves the viewpoint and route progress. If a free walk crossed obstacles, Resume can hop back to the route. While comparing a photograph, `?photo=` and `?mark=` still select the photograph and detail. The fragment keeps the walking view to return to.
+
 ## Inspect a building on the walk
 
 [University](http://127.0.0.1:3000/?stop=1&site=S370) · [Schoolhouse](http://127.0.0.1:3000/?stop=3&site=S000) · [Brown Church](http://127.0.0.1:3000/?stop=4&site=S001) · [Plymouth Church](http://127.0.0.1:3000/?place=plymouth&site=S002)

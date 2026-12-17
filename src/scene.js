@@ -1,3 +1,4 @@
+import { walkFov } from "./viewHash.js";
 import { photoLens, travel } from "./photoGeometry.js";
 import { streetField } from "./streetField.js";
 import { horizon } from "./horizon.js";
@@ -291,19 +292,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope) {
       camera.near = 0.075;
       camera.position.set(pose.x, pose.z + 1.67, -pose.y);
       camera.rotation.set(pose.pitch, pose.yaw - Math.PI / 2, 0, "YXZ");
-      camera.fov = Math.min(
-        101,
-        Math.max(57, T.MathUtils.radToDeg(2 * Math.atan(0.55 / camera.aspect))),
-      );
-      // A narrower field from the overlook opens out over the first steps.
-      const overlook = T.MathUtils.smoothstep(pose.y, 539, 567);
-      const view = T.MathUtils.radToDeg(
-        2 *
-          Math.atan(
-            (pose.gardens ? 0.318 : 0.385) / Math.min(pose.gardens ? 2.48 : 1.72, camera.aspect),
-          ),
-      );
-      camera.fov += (Math.min(view, 79) - camera.fov) * overlook;
+      camera.fov = walkFov(pose, camera.aspect);
     } else {
       camera.near = 0.25;
       const { focus, phi, theta, radius, lens } = pose;

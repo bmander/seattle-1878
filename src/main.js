@@ -1,3 +1,4 @@
+import { parseView, viewHash, viewZoom } from "./viewHash.js";
 import { prepareFits } from "./fitWalk.js";
 import { buildingAt } from "./buildings.js";
 import { buildingInspector } from "./inspector.js";
@@ -598,6 +599,68 @@ function guide(dt) {
     play(false);
   }
 }
+// While comparing a photo, keep the walk as the return position. The
+// existing ?photo and ?mark parameters select the calibrated photo camera.
+const aspect = () => (canvas.clientWidth || 1) / (canvas.clientHeight || 1);
+let pendingHash, hashTimer, lastWrite = -Infinity;
+function writeView() {
+  clearTimeout(hashTimer);
+  hashTimer = null;
+  if (!pendingHash || pendingHash === location.hash) return;
+  lastWrite = performance.now();
+  try {
+    history.replaceState(history.state, "", pendingHash);
+  } catch (error) {
+    // Embedded and background documents can lose access to History.
+    if (error.name !== "SecurityError") throw error;
+  }
+}
+function queueView() {
+  const hash = viewHash(pose.photo ? oldPose : pose, aspect(), trip, s);
+  if (hash === pendingHash) return;
+  pendingHash = hash;
+  // Limit history writes during continuous movement, including the last
+  // update even when the renderer has already gone idle.
+  if (!hashTimer) {
+    const delay = lastWrite + 400 - performance.now();
+    if (delay <= 0) writeView();
+    else hashTimer = setTimeout(writeView, delay);
+  }
+}
+
+function restoreView() {
+  clearTimeout(hashTimer);
+  hashTimer = pendingHash = null;
+  const view = parseView(location.hash);
+  if (!view || !terrain.valid(view.x, view.y) || !Number.isFinite(terrain.height(view.x, view.y))) return;
+  if (pose.photo) comparison.close();
+  if ($("atlas").open) $("atlas").close();
+  flight = null;
+  document.querySelector("main").classList.remove("inFlight");
+  keys.clear();
+  stick = [0,0];
+  ptr = null;
+  if (view.trip !== undefined) {
+    if (trip !== view.trip || Math.abs(s - view.distance) > .00051)
+      chooseWalk(view.trip, view.distance);
+    pose.gardens = view.gardens;
+  }
+  // Preserve a named side trip's waypoints. A link off the guided route
+  // can skip an obstacle, so Resume may need a hop back to the route.
+  const { x, y } = view;
+  if (Math.hypot(pose.x-x, pose.y-y) > .001) {
+    const start = point(s);
+    crumbs = Math.hypot(start[0]-x, start[1]-y) < .001 ? [] :
+      [Object.assign(start, {hop: !terrain.clear(...start, x, y)})];
+    position(x, y);
+  }
+  play(false);
+  rotate(view.yaw, view.pitch);
+  setZoom(viewZoom(pose, aspect(), view.fov));
+  pose.zoom = zoomTarget;
+  changed = true;
+}
+
 function frame(now) {
   if ($("atlas").open) {last=now; requestAnimationFrame(frame); return;}
   const dt = clamp((now - last) * 0.001, 0, 0.35);
@@ -638,6 +701,7 @@ function frame(now) {
     move(d * (c * f + sn * r), d * (sn * f - c * r));
   } else if (!travelling && playing) guide(dt);
   if (dirty) {
+    queueView();
     streamer.update(pose);
     if (changed) updateUI();
 
@@ -693,6 +757,13 @@ function wire() {
         visit(b.dataset.place);
       }),
   );
+  // A map launch link should stop reopening the map once we resume walking.
+  if (params.has("map")) $("atlas").addEventListener("close", () => {
+    const url = new URL(location.href);
+    url.searchParams.delete("map");
+    if (params.get("map") === "register") url.searchParams.delete("site");
+    history.replaceState(history.state, "", url);
+  }, { once: true });
   $("map").onclick = () => {
     play(false);
     keys.clear();
@@ -954,6 +1025,15 @@ async function init() {
   jump(stops[(+params.get("stop") || 1) - 1]?.[0] || 0);
   visit(params.get("place"));
   if (wharf() && params.has("metres")) seek(Number(params.get("metres")) || 0);
+  restoreView();
+  queueView();
+  window.addEventListener("hashchange", restoreView);
+  // A copy from the address bar can precede the next animation frame.
+  window.addEventListener("blur", () => {
+    queueView();
+    writeView();
+  });
+  window.addEventListener("pagehide", writeView);
   if (params.has("photo"))
     comparison.open(
       Math.max(
