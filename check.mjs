@@ -200,18 +200,31 @@ for (const t of [world, extend({}, map, true)]) {
     }
   }
 }
-// S063. Reach the upper landing and the recessed paired doors from Front.
+// S063 stands beyond the wall. Cross the inclined bridge, then turn
+// north down to the double doors or climb west to the upper landing.
 {
   const [[x,y,length,width]] = map.inventory.find(s => s.id === "S063").parts;
   const south = y-width/2-.78;
-  const east = (x+length/2-325)/2;
+  const east = x+length/2+.8;
+  const wall = map.frontCut[2];
+  assert(wall-(x+length/2)>8 && wall-(x+length/2)<9);
   for (const t of [world,extend({},map,true)]) {
+    const lip=t.height(wall,y);
     assert(!t.valid(x,y));
-    assert(t.height(-333.35,south) > t.height(-325,south)+3);
-    assert(t.height(east,y) < t.height(-325,y)-.9);
+    assert(Math.abs(lip-t.height(-325,-248))<.5);
+    assert(!t.valid(-321,y) && !t.valid(-323,-266));
+    assert(!t.clear(-315,y,-321,y));
+    assert(t.height(-333.35,south)>lip+.9 && t.height(east,y)<lip-3);
+    let last=lip;
+    for (let u=wall-.1;u>east;u-=.15) {
+      const v=t.height(u,south);
+      assert(v<=last+.005 && last-v<.12);
+      last=v;
+    }
+    assert(last<lip-1.5);
     for (const path of [
-      [point(609),[-315,-303],[-310,-303],[-324,south],[-333.35,south]],
-      [[-322,y+4.02],[east,y+4.02],[east,y]],
+      [point(609),[-315,-303],[-310,-303],[-315,south],[east,south],[-333.35,south]],
+      [[-315,south],[east,south],[east,y]],
     ]) for(let i=1;i<path.length;i++) {
       assert(t.clear(...path[i-1],...path[i]) && t.clear(...path[i],...path[i-1]),"Brotherhood leg "+i);
     }
@@ -661,6 +674,11 @@ function onSurface(x, y) {
     .intersectObjects(baseScene.children)
     .some((hit) => Math.abs(hit.point.y - world.height(x, y)) < 0.025);
   assert(near, "No geometry underfoot at " + x + "," + y);
+}
+// The old fill and boardwalk must be absent even when looking down.
+for(const [x,y] of [[-321,-292],[-323,-268],[-321,-305]]) {
+  ray.set(new t.Vector3(x,-41,-y),new t.Vector3(0,-1,0));
+  assert(!ray.intersectObjects(baseScene.children).some(hit=>hit.point.y>-54.5));
 }
 for(const [a,b,c,d] of map.hallDeck) onSurface((a+c)/2,(b+d)/2);
 for(const [a,b,c,d] of map.baxterDeck) onSurface((a+c)/2,(b+d)/2);

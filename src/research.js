@@ -32,9 +32,9 @@ const files = {
 // Add new research here without touching the surveyed coordinates.
 export const histories = {
   S063: {
-    title: "A meeting hall on the seawall",
+    title: "A meeting hall beyond the seawall",
     text: "Two Seattle Public Library photographs identify the pale gable south of Baxter’s as the Occidental Brotherhood Building. In 1878, Ike Waddell invited members to the hall for a November 1 campaign meeting. He won the election for wreck master and made his opponent, L. Diller, his deputy. Waddell called Diller an influential member of the order.",
-    reconstruction: "Three storeys face the bay in F. From Front Street in A only two rise above the fill. The outside stair on the south wall leads to an upper door.",
+    reconstruction: "In A the street railing appears to run right past the doors. Matching it to the top of the log wall in F suggests about eight metres of water between the fill and the hall. The street here sits just below the grade at the YMCA. A sloping bridge meets the south stair. The steps down to the paired doors are inferred.",
     studies: ["hall","hallStreet","hallBay","hallMeeting","hallResult","hallLetter"],
   },
   S064: {

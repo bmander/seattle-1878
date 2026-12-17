@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : url.startsWith("coast/") ? "brotherhood1" : "";
+    url === "grounds.bin" ? "cottageAB1" : url.startsWith("coast/") ? "marion1" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -199,7 +199,9 @@ export function stream(viewer, info, invalidate, base, gables) {
   return { tiles, stats, update, gables };
 }
 export function extend(terrain, info, early=false) {
-  const { xs, ys, docks } = info;
+  const { xs, ys, docks, frontCut } = info;
+  const overWater = (x,y) => x < frontCut[0] ||
+    (x < frontCut[2] && y > frontCut[1] && y < frontCut[3]);
   const place = info.place,
     c = Math.cos(place.angle),
     s = Math.sin(place.angle);
@@ -353,9 +355,9 @@ export function extend(terrain, info, early=false) {
         if (u >= west && u <= east && Math.abs(v - center) < (halfWidth ?? entry.width ?? 0.945)) return h;
     }
     const deck = ground(x, y);
-    if (x < -325) {
+    if (overWater(x,y)) {
       if (deck !== null) return deck;
-      if (y > -300 && y < -286)
+      if (y > frontCut[1] && y < frontCut[3])
         for (const surface of info.hallDeck)
           if (within(x,y,surface)) return surface[4];
       if (x >= -338 && y > -250 && y < -232)
@@ -399,7 +401,7 @@ export function extend(terrain, info, early=false) {
     const deck = ground(x, y);
     const pierHere = x < -360 && onPier(x, y);
     if (!pierHere && deck === null && (x > 61 || y > 610 || y < -731 || x < -500)) return false;
-    if (!pierHere && deck === null && x < -325 && !docks.some((o) => within(x, y, o))) return false;
+    if (!pierHere && deck === null && overWater(x,y) && !docks.some((o) => within(x, y, o))) return false;
     if (
       (y < -500 || y > 500 || pierHere || fittedLots.length) &&
       obbs.some(

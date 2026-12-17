@@ -183,7 +183,7 @@ function addGrove(scene, material, items) {
   o.renderOrder = 2;
   scene.add(o);
 }
-function relief(data, scene, terrain, trees, local, bounds) {
+function relief(data, scene, terrain, trees, local, bounds, frontCut) {
   const nl = data.indexOf(10);
   const { x, y, step } = JSON.parse(new TextDecoder().decode(data.subarray(0, nl)));
   const n = x.length * y.length,
@@ -224,7 +224,11 @@ function relief(data, scene, terrain, trees, local, bounds) {
           if (Math.min(z, u, v, t) < -500 || Math.max(z, u, v, t) < 0) continue;
           // Preserve the seeded tree sequence outside the replacement.
           const inside = bounds && X > bounds[0] && X <= bounds[1] && Y > bounds[2] && Y <= bounds[3];
-          if (!inside) indices.push(p - w - 1, p - w, p, p - w - 1, p, p - 1);
+          // The coarse shore slopes up to the former street edge. Remove
+          // its overlapping cells under the hall and the bridge to the fill.
+          const inlet = frontCut && X <= frontCut[0] && X > frontCut[0] - 25 &&
+            Y > frontCut[1] && y[b - 1] < frontCut[3];
+          if (!inside && !inlet) indices.push(p - w - 1, p - w, p, p - w - 1, p, p - 1);
           if (!local || d > 8050 || Math.min(z, u, v, t) < 2.1) continue;
           const density =
             0.61 +
@@ -259,7 +263,7 @@ function relief(data, scene, terrain, trees, local, bounds) {
       addGrove(scene, trees, grove);
     }
 }
-export function horizon(shore, ranges, probe, world, slope) {
+export function horizon(shore, ranges, probe, world, slope, frontCut) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera();
   probe.wrapS = T.RepeatWrapping;
@@ -336,7 +340,7 @@ export function horizon(shore, ranges, probe, world, slope) {
   });
   const patch = beacon(slope, scene, fractal + air);
   addGrove(scene, trees, patch.grove);
-  relief(shore, scene, terrain, trees, true, patch.bounds);
+  relief(shore, scene, terrain, trees, true, patch.bounds, frontCut);
   relief(ranges, scene, terrain, trees, false);
   const sea = new T.Mesh(
     new T.PlaneGeometry(42000, 42000),

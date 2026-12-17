@@ -976,7 +976,7 @@ async function init() {
   city = JSON.parse(new TextDecoder().decode(info));
 
   prepareFits(city,params,params.get("street")==="1"?streetFits(photos.map(fitCamera)):{});
-  viewer = createViewer(canvas, grounds, shore, ranges, probe, slope);
+  viewer = createViewer(canvas, grounds, shore, ranges, probe, slope, city.frontCut);
   const district=city.place.millPhases;
   const later=params.get("mill")==="later" || district.laterIds.includes(params.get("site"));
   pose.earlyMill=!later;

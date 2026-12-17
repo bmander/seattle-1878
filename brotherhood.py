@@ -1,5 +1,6 @@
 """S063 on Front. The two gables face the street and Elliott Bay."""
 from fit_brotherhood import fit, features
+import front_wall
 
 dims = fit()
 X,Y,length,width,eave,peak,base,over,bay,top,street,foot,side,landing,lower,west_over,offset = dims
@@ -136,12 +137,15 @@ def access(t):
     # the street above the tidal landing. Rail and tread count inferred.
     lo,hi=S-1.55,S-.02
     a,b=side-1.04,side+1
-    curb=-325
-    end=curb-.94
-    h=t.land(curb,(lo+hi)/2)
+    # F shows a diagonal falling from the wall to the foot of the
+    # upper stair. The street does not extend to the doors.
+    curb=front_wall.FACE
+    end=E-.32
+    turn=E+1.61
+    h=-48.60
     platform(a,lo,b,hi,landing)
-    platform(end,lo,curb,hi,h)
-    count=18
+    platform(end,lo,turn,hi,h)
+    count=16
     run=(end-b)/count
     for i in range(count):
         z=landing+(h-landing)*(i+1)/count
@@ -163,23 +167,42 @@ def access(t):
     pole(16,(end,y,base+.16),(a,y,landing-.14),.105,N=4)
     pole(16,(b,y,base+.11),(end,y,h-.12),.133,N=4)
     t.block((a+end)/2,y,end-a,.1)
-    # In A a rail runs between the carriageway and the low doors. A
-    # short recessed flight along the wall reconciles the two elevations.
-    platform(E,Y-1.57,curb,Y+1.57,foot)
-    h=t.land(curb,Y+3.33)
-    for i in range(6):
-        platform(E,Y+1.57+i*.29,curb,Y+1.57+(i+1)*.29,foot+(h-foot)*(i+1)/6)
-    platform(E,Y+3.31,curb,Y+4.74,h)
-    for u,v in ((-300,lo),(S,Y+3.31),(Y+4.74,-282)):
-        count=max(1,round((v-u)/2.45))
-        for j in range(count+1):
-            y=u+(v-u)*j/count
-            z=t.land(curb,y)
-            box(22,curb,y,z-.19,.118,.118,1.23)
-            if j:
-                pole(22,prev,(curb,y,z+1),.064,N=4)
-            prev=(curb,y,z+1)
-        t.block(curb,(u+v)/2,.08,v-u)
+    # Narrow ramp on trestles across the gap. The crossing and both
+    # stairs use the same individual board heights for feet and mesh.
+    crest=t.land(curb,(lo+hi)/2)
+    n=26
+    for i in range(n):
+        l=turn+(curb-turn)*i/n
+        r=turn+(curb-turn)*(i+1)/n
+        platform(l,lo,r,hi,h+(crest-h)*(i+.5)/n)
+    for v in (lo+.06,hi-.06):
+        for z in (-.265,.86):
+            pole(16,(turn,v,h+z),(curb,v,crest+z),.117 if z<0 else .056,N=4)
+        for i in range(4):
+            x=turn+(curb-turn)*i/4
+            z=h+(crest-h)*i/4
+            bottom=-55.25 if i in (0,2) else z-.21
+            box(16,x,v,bottom,.135,.135,z+.91-bottom)
+        pole(22,(turn,v,-53.86),((turn+curb)/2,v,(h+crest)/2-.32),.11,N=4)
+        pole(22,((turn+curb)/2,v,-54.48),(curb-.29,v,crest-.31),.123,N=4)
+    # Follow the face north down to the wide doors. This lower flight
+    # is screened in A, so its run and number of treads are inferred.
+    toe=Y-1.57
+    start=toe-9*.31
+    platform(E,hi,turn,start,h)
+    for i in range(9):
+        platform(E,start+i*.31,turn,start+(i+1)*.31,h+(foot-h)*(i+1)/9)
+    platform(E,toe,turn,Y+1.57,foot)
+    for v,z in ((start,h),(toe,foot),(Y+1.5,foot)):
+        box(16,turn-.06,v,-55.23,.125,.125,z+56.14)
+        box(16,E+.11,v,-55.23,.145,.145,z+55.16)
+    for x in (E+.1,turn-.06):
+        pole(16,(x,start,h-.21),(x,toe,foot-.21),.115,N=4)
+    for v,w,u,z in ((hi,h,start,h),(start,h,toe,foot),(toe,foot,Y+1.5,foot)):
+        pole(16,(turn-.06,v,w+.87),(turn-.06,u,z+.87),.061,N=4)
+    pole(16,(turn-.06,Y+1.5,foot+.87),(E,Y+1.5,foot+.87),.061,N=4)
+    pole(16,(end,lo+.065,h+.94),(turn,lo+.065,h+.86),.07,N=4)
+    front_wall.build(t,lo,hi)
     # A person approaching from the street steps onto the upper flight.
     # It shares a plan area with the landing several metres below it.
     return sorted(deck,key=lambda surface: -surface[4])

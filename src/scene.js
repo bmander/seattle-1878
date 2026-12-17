@@ -140,7 +140,7 @@ function woodland(trees, material, scene) {
   flush();
 }
 
-export function createViewer(canvas, compressed, shore, ranges, probe, slope) {
+export function createViewer(canvas, compressed, shore, ranges, probe, slope, frontCut) {
   const renderer = new T.WebGLRenderer({
     canvas,
     powerPreference: "low-power",
@@ -190,7 +190,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope) {
   const terrain = makeTerrain(scene.getObjectByName("land"), meta.trees);
   woodland(terrain.woods, material, scene);
   const campus = [...scene.children];
-  const landscape = horizon(shore, ranges, probe, material.uniforms, slope);
+  const landscape = horizon(shore, ranges, probe, material.uniforms, slope, frontCut);
   function renderWorld(eye) {
     landscape(renderer, eye);
     renderer.autoClear = false;

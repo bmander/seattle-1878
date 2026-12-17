@@ -1,4 +1,4 @@
-import house5, madison
+import house5, madison, front_wall
 import stewart as stewart_hill
 import plymouth_church,brown_church,schoolhouse,pioneer_place,cherry,denny_hill,sys,lava
 # Survey grid used by the original walk. X east along cross streets, Y up Front Street.
@@ -80,6 +80,7 @@ def profile(x,y):
   target=interp(x,[(-325,-46.42),(-315,-46.32),(-306,-46.43),
                    (-302,-46.68),(-291,-46.58),(-275,-45.86)])
   h=blend(h,max(h,target),w*w*(3-2*w))
+ h=front_wall.grade(x,y,h,interp,blend)
  # Tie the grade under the two Cherry street views into the outer
  # blocks. Preserve Front Street and the separate slope above Mill.
  h=schoolhouse.grade(x,y,cherry.surface(x,y,h,interp,blend))
@@ -175,11 +176,13 @@ for j,y in enumerate(ys):
  for i,x in enumerate(xs):
   a.append((x,y,grid[j][i],41,0,0,26))
   if i*j==0:continue
+  if x<=front_wall.FACE and front_wall.SOUTH<y<=front_wall.NORTH:continue
   if x>-71 and x<=109 and y>-111 and y<=115 or x>-147 and x<=-71 and y>-92 and y<=58:continue
   k=len(a)-1;l=k-len(xs);b.extend([l-1,l,k,l-1,k,k-1])
 # Connect cut edges and cap exposed fill along the bluff.
 for x in [-147,-71,109,-325]:
  for j,y in enumerate(ys[:-1]):
+  if x==-325 and front_wall.SOUTH<=y<front_wall.NORTH:continue
   if (x==-325 and y< -220) or x==-147 and -92<=y<58 or x==-71 and (-111<=y<-92 or 58<=y<115) or x==109 and -111<=y<115:
    v=ys[j+1];h=land(x,y);k=land(x,v)
    face(22,(x,y,h),(x,v,k),(x,v,k-12),(x,y,h-12))
@@ -258,7 +261,9 @@ def wharf(x,y,w,d):
   for j in range(math.ceil(d/5)):
    X=x-w/2+.55+i*4;Y=y-d/2+.65+j*5
    dock_pile(X,Y,.22,-52.)
-for q in [(-329,-452,8,304),(-338,-438,26,22),(-339,-499,19,112),(-345,-560,36,48),(-344,-600,39,35),(-343,-638,36,41),(-387,-624,58,17),(-373,-560,34,51)]:wharf(*q)
+# Stop the older wharf at the return. Keep the water off Marion open.
+wharf(-329,(front_wall.SOUTH-604)/2,8,604+front_wall.SOUTH)
+for q in [(-338,-438,26,22),(-339,-499,19,112),(-345,-560,36,48),(-344,-600,39,35),(-343,-638,36,41),(-387,-624,58,17),(-373,-560,34,51)]:wharf(*q)
 # Skewed Mill Street wharf deck, striped into parallel strips for navigation
 for i in range(42):
  x=-326-i*2-1
@@ -501,12 +506,12 @@ fittings.end()
 fittings.runs["S063"]["obstacles"]=[hall_start,len(obstacles)]
 hall_deck=brotherhood.access(sys.modules[__name__])
 # Log seawall, seen in the panorama looking east.
-for y,length in [(-308,18),(-355,73),(-414,41),(-266,38)]:
+for y,length in [(-314.48,7.04),(-355,73),(-414,41)]:
  chunk(-325,y,1)
  for j in range(16):
   def course(v):return (-325.1,v,blend(-54.52,land(-325,v)-.14,j/15))
   pole(39,course(y-length/2),course(y+length/2),.204,.213)
- for j in range(0,length,5):
+ for j in range(0,math.ceil(length),5):
   pole(22,(-325.37,y-length/2+j,-54.8),(-325.37,y-length/2+j,land(-325,y-length/2+j)+.12),.147)
 # S064. Keep the access stair independent of the adjustable warehouse.
 import baxter
@@ -761,7 +766,11 @@ def walkstrip(x,y,X,Y,w):
   chunk(u,v,2)
   def P(t,s):
    xx=u+t*du+s*b;yy=v+t*dv+s*a;return xx,yy,land(xx,yy)+.065
-  face(choice([16,16,22,19]),P(0,-1),P(1,-1),P(1,1),P(0,1),ao=choice([16,20,21,24]))
+  # No west boardwalk over the open water in A. Keep the random
+  # sequence stable for all other walks, gardens and trees.
+  m,ao=choice([16,16,22,19]),choice([16,20,21,24])
+  if x==-323.62 and v<front_wall.NORTH and v+dv>front_wall.SOUTH:continue
+  face(m,P(0,-1),P(1,-1),P(1,1),P(0,1),ao=ao)
 walkstrip(-326.08,-555.98,-326.08,-450,2.65)
 walkstrip(-323.62,-450,-323.62,-232,2.65)
 walkstrip(-309.5,-554,-309.5,-232,2.65)
@@ -782,9 +791,8 @@ for x,y,Y in [(-311,-411,-312),(-211,-303,-240),(-112,-211,-164)]:
      def wire(a):return (x+s,py+(v-py)*a,blend(pz,h,a)+7.38-2.75*a*(1-a))
      pole(5,wire(j/5),wire((j+1)/5),.016,.016,4)
   prev=v,h;block(x,v,.28,.28)
-for v in range(-402,-231,3):
- # Leave the opening for the stair and stop at Baxter’s south wall.
- if -324<v< -309 or -300<=v< -282 or v>=-249:continue
+# Stop at the opening for the stair. The inset wall has its own rail.
+for v in range(-402,-321,3):
  chunk(-325,v,1);h=land(-325,v)
  box(22,-325,v,h,.14,.14,1.12)
  pole(22,(-325,v,h+1.02),(-325,v+3,land(-325,v+3)+1.02),.072,.072,4)
@@ -915,7 +923,7 @@ fittings.runs["S441"]["obstacles"]=[madison_start,len(obstacles)]
 madison.yard(sys.modules[__name__])
 fittings.save()
 for k,data in bins.items():write(k,data)
-info=dict(hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)
