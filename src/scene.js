@@ -286,7 +286,9 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, fr
       const cut = document.getElementById("cutaway").checked;
       // Earlier stations can be inside later structures. Keep the full
       // scene available by clearing the photo viewer cutaway checkbox.
-      const near = {10: 6, 5: 12}; // AR lies inside the Moore house.
+      // AR is inside the Moore house. In AZ the later wharf and piles
+      // intersect sightlines 11–29 m out. Its closest control is 239 m away.
+      const near = {10: 6, 5: 12, 14: 42};
       camera.near = cut ? near[q.j] ?? (material.uniforms.schoolCut.value ? 18 : 0.15) : 0.15;
     } else if (pose.walk) {
       camera.near = 0.075;

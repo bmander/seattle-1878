@@ -214,6 +214,15 @@ const sideTrips = new Map([
   ["corner", [-9, -0.35, -0.43, 0.17]],
 ]);
 function visit(key, m = 0) {
+  if (key === "dennyhome") {
+    jump(609);
+    crumbs = [point(s), [-315,-303], [-314,-295]];
+    position(-312.8,-292);
+    rotate(.54,-.10);
+    comparison?.preferred("AZ");
+    updateUI();
+    return;
+  }
   if (key === "brotherhood") {
     jump(609);
     crumbs = [point(s), [-315,-303]];

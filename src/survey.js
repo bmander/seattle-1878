@@ -49,7 +49,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     drag,
     selected = null,
     split = new URLSearchParams(location.search).get("split") === "1";
-  const cut = new Set([5, 56, 27, 1, 21, 10, 36, 4, 40, 66, 28, 18, "plummer-west"]);
+  const cut = new Set([14, 5, 56, 27, 1, 21, 10, 36, 4, 40, 66, 28, 18, "plummer-west"]);
   const frame = $("alignment"),
     port = $("viewport");
   const main = document.querySelector('main');
@@ -358,6 +358,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
           : "Undated · " + lo + " or later");
     $("occlusion").hidden = !cut.has(q.j);
     $("hideLabel").textContent =
+      q.j===14 ? "Clear the later wharf at the camera" :
       q.letter==="AR" ? "Clear the Moore house at the camera" : q.letter==="AX" ? "Hide the two street trees absent in this print" : q.j===28 ? "Earlier road and Mill frontage" : q.j===18 ? "Show earlier Mill frontage" : q.j === 66 ? "Cut away the opposite shop" : [36, 4, 40].includes(q.j) ? "Cut away later buildings in front" : q.j === 42
         ? "Hide blocks in front of school"
         : q.j === 10

@@ -600,8 +600,15 @@ box(17,-339.65,-469.6,-45.24,.79,.62,1.89)
 for i,d in [(328,9),(327,13),(326,10),(325,10)]:
  x,y,z=CP[i];fit=fits[str(i)]
  house(x+.35+d/2,y,fit['halfWidth']*2-.76,d,'W',1,color=1,custom=(land(x,y)+.33,z,fit['drop']-.16))
-x,y,z=CP[179]
-house(x+5.35,y,8.6,10,'W',1,color=1,custom=(land(x,y)+.33,z,2.4))
+# Preserve the old trim and glass draws for all subsequent buildings.
+choice([2,4,24,1])
+for _ in range(2):choice([6,8,9,10,11])
+import denny_home
+fittings.begin("S072")
+denny_start=len(obstacles)
+dennyhome=denny_home.build(sys.modules[__name__])
+fittings.end()
+fittings.runs["S072"]["obstacles"]=[denny_start,len(obstacles)]
 x,y,z=CP[242]
 # Across the street preserve porch 242. Clear its door and sashes on
 # the raised grade by taking the eave from the porch rather than an
@@ -923,7 +930,7 @@ fittings.runs["S441"]["obstacles"]=[madison_start,len(obstacles)]
 madison.yard(sys.modules[__name__])
 fittings.save()
 for k,data in bins.items():write(k,data)
-info=dict(frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

@@ -644,28 +644,29 @@
  },
  {
   "id": "S072",
-  "name": "A. A. Denny home",
+  "name": "A. A. Denny home (attributed)",
   "district": "Front Street",
   "stage": "control",
   "controls": [
    {
     "i": 179,
     "id": "EEKLKCCDJMEKS",
-    "feature": "A. A. Denny Home"
+    "feature": "West peak"
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Point 179 fixes the west peak. AZ shows the long wall and chimney before grading. F suggests a round-headed opening. The door, shuttered bays, stair and hidden elevations are interpretations. The Denny family occupied this site earlier. The occupant in 1878 is unknown.",
   "parts": [
    [
-    -298.97148,
+    -300.18533,
     -285.75342,
-    10,
-    8.6,
+    7.8123,
+    5.2969,
     0
    ]
   ],
-  "mesh": "town"
+  "mesh": "town",
+  "source": "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2547"
  },
  {
   "id": "S073",

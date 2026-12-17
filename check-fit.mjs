@@ -64,11 +64,11 @@ for (const [id, site] of Object.entries(sites)) {
     const check = (r) => r.check && r.enabled;
     assert.equal(
       rows.length,
-      { S000: 88, S001: 28, S002: 20, S005: 25, S441: 24, S063: 47, S064: 52, S273: 13, S274: 14, S141: 54, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
+      { S000: 88, S001: 28, S002: 20, S005: 25, S441: 24, S072: 25, S063: 47, S064: 52, S273: 13, S274: 14, S141: 54, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
     );
     assert(rows.some(check) && rms(next) < rms(rows));
     // These drafts improve the training photos but lose on the checks.
-    assert.equal(rms(next, check) < rms(rows, check), !["S406","S001","S002","S005","S441","S064","S273","S274"].includes(id));
+    assert.equal(rms(next, check) < rms(rows, check), !["S406","S001","S002","S005","S441","S072","S064","S273","S274"].includes(id));
     assert(params.slice(0, 3).every((n) => n === 0));
     console.log(
       id,
@@ -116,7 +116,7 @@ for (const [id, site] of Object.entries(sites)) {
   // The Stewart roofs and House 5 span just a few dozen pixels in the distant views.
   // Simulate higher resolution for the noiseless recovery test so the
   // regularization prior does not dominate the synthetic measurements.
-  const synthetic = (city.stewart[id] || id === "S005" || id === "S441" || id === "S063" || id === "S064") ? views.map(q => ({
+  const synthetic = (city.stewart[id] || id === "S005" || id === "S441" || id === "S072" || id === "S063" || id === "S064") ? views.map(q => ({
     ...q, w:q.w*8, h:q.h*8, project:pt => q.project(pt)?.map(x => x*8) ?? null,
   })) : views;
   d.obs = {};
@@ -188,9 +188,9 @@ for (const [id, site] of Object.entries(sites)) {
       assert(t.valid(X,Y));
     }
   }
-  if (["S000", "S001", "S002", "S005", "S441"].includes(id)) {
+  if (["S000", "S001", "S002", "S005", "S441", "S072"].includes(id)) {
     const t = extend({}, copy);
-    const entry = { S000: "school", S001: "church", S002: "plymouth", S005: "house5", S441: "madison" }[id];
+    const entry = { S000: "school", S001: "church", S002: "plymouth", S005: "house5", S441: "madison", S072: "dennyhome" }[id];
     for (const lot of copy[entry].lots) assert(!t.valid(...lot.slice(0, 2)));
     if (id === "S441") assert.equal(copy.madison.lots.length,6);
     if (id === "S005") {

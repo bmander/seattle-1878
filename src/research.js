@@ -1,6 +1,11 @@
 // The register ID identifies the whole structure. A point number can also
 // be another structure's register number (notably point 324 vs site S324).
 const files = {
+  dennyStudy: ["Four views of the low gable · photographs and fit", "Denny-Home.html"],
+  dennyMemoir: ["Arthur Denny · Pioneer Days on Puget Sound, pp. 39, 67", "https://archive.org/details/pioneerdaysonpug00denn/page/39/mode/2up"],
+  dennyFamily: ["Emily Inez Denny · Blazing the Way, pp. 61–62, 262", "https://archive.org/details/blazingwayortrue00denn/page/62/mode/2up"],
+  dennyLater: ["Peiser · the separate home near Union Street", "https://digitalcollections.lib.washington.edu/digital/collection/peiser/id/109"],
+  dennyWinter: ["George Moore · before the seawall", "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1453"],
   hall: ["Compare both gables · photographs and clippings", "Occidental-Brotherhood.html"],
   hallBay: ["F · Seattle Public Library, Elliott Bay", "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1414"],
   hallStreet: ["A · Seattle Public Library, Front Street", "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1461"],
@@ -31,6 +36,12 @@ const files = {
 
 // Add new research here without touching the surveyed coordinates.
 export const histories = {
+  S072: {
+    title: "Which Denny house?",
+    text: "Arthur Denny wrote that he built here and opened Seattle’s first post office in a log cabin in 1853. Emily Inez Denny remembered another family house on the same block. Viewfinder assigns the small white gable to Arthur. We cannot yet tie it to either early building or name its 1878 occupants.",
+    reconstruction: "The early photographs show the house before Front Street rose above its sill. In F the rail crosses the lower wall.",
+    studies: ["dennyStudy","dennyMemoir","dennyFamily","dennyWinter","dennyLater"],
+  },
   S063: {
     title: "A meeting hall beyond the seawall",
     text: "Two Seattle Public Library photographs identify the pale gable south of Baxter’s as the Occidental Brotherhood Building. In 1878, Ike Waddell invited members to the hall for a November 1 campaign meeting. He won the election for wreck master and made his opponent, L. Diller, his deputy. Waddell called Diller an influential member of the order.",
@@ -109,6 +120,7 @@ export function chapters(site) {
     add("The Lava Beds · looking north on South Second","How the foreground fits P");
   if (["Jackson Street","King Street"].includes(district)) add("South peninsula · Jackson and King streets");
   if (["King Street","Lava Beds"].includes(district)) add("Beacon Hill · looking across the southern flats");
+  if (id === "S072") add("The Denny site on Front Street");
   if (id === "S063") add("The Occidental Brotherhood Building");
   if (id === "S064") add("Baxter’s store at Front and Madison");
   else if (district === "Waterfront") add("The mill and Yesler’s wharf");

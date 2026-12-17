@@ -14,7 +14,7 @@ import { gunzipSync } from "fflate";
 import { decode } from "./scene.js";
 import patches from "../public/survey/storefronts.json" with { type: "json" };
 
-const siteEntry = { S000: "school", S001: "church", S002: "plymouth", S005: "house5", S441: "madison" };
+const siteEntry = { S072: "dennyhome", S000: "school", S001: "church", S002: "plymouth", S005: "house5", S441: "madison" };
 
 // A detail tile can contain several fitted shops. Never renumber its
 // vertices or touch neighboring faces, including after a stream reload.
@@ -116,9 +116,10 @@ export function applySite(info, id, p) {
     const entry = info[siteEntry[id]];
     entry.replace = s.obstacles;
     entry.lots = [...site.parts];
-    if (id === "S005" || id === "S441") {
+    if (id === "S005" || id === "S441" || id === "S072") {
       // Additional obstacles follow the fitted walls. These represent
-      // the separate north shed posts at S005 and the three bays at S441.
+      // the separate north shed posts at S005 and the three bays at S441,
+      // and the railings at S072.
       const [first, end] = s.obstacles;
       for (const [a,b,c,d] of info.obstacles.slice(first + site.parts.length, end))
         entry.lots.push(box([(a+c)/2, (b+d)/2, c-a, d-b, 0]));
@@ -135,7 +136,7 @@ export function applySite(info, id, p) {
     entry.axis = [Math.cos(axis), Math.sin(axis)];
     entry.width = (entry.width ?? 0.945) * across;
     entry.treads = entry.treads.map(([lo, hi, y, z, ...width]) =>
-      [lo * along, hi * along, y * across, z + p[2], ...width.map(w => w * across)]);
+      [lo * along, hi * along, y * across, id === "S072" ? move([s.center[0],s.center[1],z])[2] : z + p[2], ...width.map(w => w * across)]);
   }
   if (id === "S406") {
     // Gallery and entry treads have their own walkable surfaces. Map a

@@ -200,6 +200,18 @@ for (const t of [world, extend({}, map, true)]) {
     }
   }
 }
+// S072 retains its lower floor behind the raised Front Street walk.
+{
+  const {origin:[x,y],treads}=map.dennyhome;
+  assert.equal(treads.length,11);
+  const path=[point(609),[-315,-303],[-314,-295],[-312.8,-292],[-309.5,y],[x-.5,y]];
+  for (const t of [world,extend({},map,true)]) {
+    assert(!t.valid(x+1,y));
+    for (const [a,b,,z] of treads) assert.equal(t.height(x+(a+b)/2,y),z);
+    for(let i=1;i<path.length;i++)
+      assert(t.clear(...path[i-1],...path[i]) && t.clear(...path[i],...path[i-1]),"Denny home leg "+i);
+  }
+}
 // S063 stands beyond the wall. Cross the inclined bridge, then turn
 // north down to the double doors or climb west to the upper landing.
 {
@@ -435,6 +447,10 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   camera.rotation.set(.17,2.61-Math.PI/2,0,"YXZ");
   camera.updateMatrixWorld();
   assert.equal(buildingAt(pick(baseScene,405,300),map,true)?.id,"S063");
+  camera.position.set(-312.8,world.height(-312.8,-292)+1.67,292);
+  camera.rotation.set(-.10,.54-Math.PI/2,0,"YXZ");
+  camera.updateMatrixWorld();
+  assert.equal(buildingAt(pick(baseScene,405,300),map,true)?.id,"S072");
   camera.position.set(-308.4,world.height(-308.4,-248.5)+1.67,248.5);
   camera.rotation.set(.17,2.49-Math.PI/2,0,"YXZ");
   camera.updateMatrixWorld();
@@ -478,7 +494,7 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   console.log("Verified ground hops, zoom, sky, buildings, occlusion and wharf deck.");
 }
 assert.equal(controls.size, 191);
-assert.equal(measurements.length, 668);
+assert.equal(measurements.length, 693);
 for (const m of controls.values()) {
   // Rectangular chimney tops are anchored at the center of their caps.
   const radius = [74, 75, 77, 122, 233, 164, 171, 190, 277, 278, 181].includes(m.i) ? 0.5 : 0.34;
@@ -506,9 +522,14 @@ const photos = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos
     if (site.evidence) assert(record.docs.has(site.evidence));
     assert.equal(record.docs.has("Occidental-Brotherhood.html"), site.id === "S063");
     if (site.id === "S063") {
-      assert.equal(record.cameras.size,6);
+      assert.equal(record.cameras.size,7);
       assert.equal(details.S063.letter,"A");
       assert(site.name.includes("Brotherhood"));
+    }
+    assert.equal(record.docs.has("Denny-Home.html"), site.id === "S072");
+    if (site.id === "S072") {
+      assert.equal(record.cameras.size,4);
+      assert.equal(details.S072.letter,"AZ");
     }
     assert.equal(record.docs.has("Baxter.html"), site.id === "S064");
     if (site.id === "S064") {
@@ -546,16 +567,17 @@ const photos = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos
       }
     }
   }
+  assert.deepEqual(get("S072").points[0].views.map(v=>v.photo.letter),["F","AV","AZ","BA"]);
   const school = get("S000").points;
-  assert.deepEqual(school.map(p=>p.views.length), [12,13,7]);
+  assert.deepEqual(school.map(p=>p.views.length), [13,14,8]);
   assert(school.every(p=>p.views.some(v=>v.photo.letter==="AB")));
-  assert.deepEqual(get("S001").points[0].views.map(v=>v.photo.letter), ["F","G","W","Z","AB","AC","AR"]);
+  assert.deepEqual(get("S001").points[0].views.map(v=>v.photo.letter), ["F","G","W","Z","AB","AC","AR","AZ","BA"]);
   assert.deepEqual(get("S002").points[0].views.map(v=>v.photo.letter), ["F","G","V","AC","AY"]);
   for (const id of ["S273","S274"])
     assert.deepEqual(get(id).points[0].views.map(v=>v.photo.letter), ["G","H","AC","AY"]);
   assert.deepEqual(get("S002").references.map(v=>v.photo.letter), ["Z"]);
   assert.deepEqual(get("S001").references.map(v=>v.photo.letter), ["AV"]);
-  assert.deepEqual(get("S370").points.map(p=>p.views.length), [16,4]);
+  assert.deepEqual(get("S370").points.map(p=>p.views.length), [18,4]);
   assert.equal(get("S437").points.length,0);
   assert.deepEqual(get("S441").references.map(r=>[r.photo.letter,r.guide]),[["F","madison"],["AL","madison"]]);
   assert.equal(get("S432").points.reduce((n,p)=>n+p.views.length,0),34);
@@ -658,7 +680,7 @@ for(const q of photos){
 }
 console.log('Verified all '+photos.length+' camera funnels and cropped photographic overlays on desktop and mobile.');
 
-assert.equal(photos.map((p) => p.letter).join(""), "ABCDEFGHIJKLMNOPQRSTUVWXYZAAABACADAEAFAGAHAIAJAKALAMANAOAPAQARASATAUAVAWAXAY");
+assert.equal(photos.map((p) => p.letter).join(""), "ABCDEFGHIJKLMNOPQRSTUVWXYZAAABACADAEAFAGAHAIAJAKALAMANAOAPAQARASATAUAVAWAXAYAZBA");
 // The road should sit about one floor above the wharf. Check the
 // actual rendered terrain against the runtime collision surface.
 for (const q of photos.filter((q) => ["C", "E"].includes(q.letter))) {
@@ -680,6 +702,7 @@ for(const [x,y] of [[-321,-292],[-323,-268],[-321,-305]]) {
   ray.set(new t.Vector3(x,-41,-y),new t.Vector3(0,-1,0));
   assert(!ray.intersectObjects(baseScene.children).some(hit=>hit.point.y>-54.5));
 }
+for(const [a,b] of map.dennyhome.treads) onSurface(map.dennyhome.origin[0]+(a+b)/2,map.dennyhome.origin[1]);
 for(const [a,b,c,d] of map.hallDeck) onSurface((a+c)/2,(b+d)/2);
 for(const [a,b,c,d] of map.baxterDeck) onSurface((a+c)/2,(b+d)/2);
 onSurface(-315,-240);
@@ -1302,7 +1325,7 @@ for (const q of photos) {
     assert(q.marks.length===19 && q.marks.every(m=>m.id.startsWith("plummer-")));
   } else assert(Math.abs(rms - q.rms) < 0.002);
 }
-assert.equal(errors.length, 817);
+assert.equal(errors.length, 847);
 errors.sort((a, b) => a - b);
 console.log(
   errors.length,
