@@ -46,7 +46,9 @@
     "feature": "Old spire"
    }
   ],
-  "views": ["AV"],
+  "views": [
+   "AV"
+  ],
   "notes": "Spire 336. F and AR constrain the belfry, eaves and two dormers per side. AC checks the south roof. The doorway, lower sash and hillside cut are inferred. See R251 for the earlier west peak.",
   "parts": [
    [
@@ -6344,5 +6346,120 @@
    ]
   ],
   "mesh": "town"
+ },
+ {
+  "id": "S442",
+  "name": "Low gable on piles",
+  "district": "Below Front Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "AY",
+   "AC"
+  ],
+  "notes": "The narrow light end sits directly over the water in AY. A long low roof runs to the right. The bright triangle under the taller pair in AC is a possible second view. The pile platform is inferred.",
+  "parts": [
+   [
+    -400.95,
+    83,
+    12.1,
+    4.6,
+    0
+   ]
+  ],
+  "mesh": "town",
+  "walk": "strand"
+ },
+ {
+  "id": "S443",
+  "name": "Pale gable behind the landing",
+  "district": "Below Front Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "AY",
+   "AC"
+  ],
+  "notes": "A higher pale end with a dark opening in its long wall shows above the low roof in AY. The narrow white end behind the AC landing helps constrain the height.",
+  "parts": [
+   [
+    -394.8,
+    90,
+    8.4,
+    5.7,
+    0
+   ]
+  ],
+  "mesh": "town",
+  "walk": "strand"
+ },
+ {
+  "id": "S444",
+  "name": "Dark shed at the landing",
+  "district": "Below Front Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "AY",
+   "AC"
+  ],
+  "notes": "A dark broadside and a bright gable end stand beside the pale building in AY. The return in AC is difficult to separate from the adjacent roofs. The small flue is a reading of the smoke above this group.",
+  "parts": [
+   [
+    -387.0,
+    83.6,
+    10,
+    5.6,
+    0
+   ]
+  ],
+  "mesh": "town",
+  "walk": "strand"
+ },
+ {
+  "id": "S445",
+  "name": "Gable near University Street",
+  "district": "Below Front Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "AY",
+   "AC"
+  ],
+  "notes": "AY shows a separate ridge with a streaked roof south of the cluster. Its height and position along the bank are much less certain. The doors and boarding are inferred.",
+  "parts": [
+   [
+    -378.3,
+    67,
+    9.4,
+    6.2,
+    0
+   ]
+  ],
+  "mesh": "town",
+  "walk": "strand"
+ },
+ {
+  "id": "S446",
+  "name": "Small roof below Union",
+  "district": "Below Front Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "AY",
+   "AC"
+  ],
+  "notes": "AY shows a low isolated patch of roof by the water north of the group. AC gives the shoreline context. Its distance along the beach and even the extent of the enclosure are uncertain.",
+  "parts": [
+   [
+    -407.175,
+    179,
+    5.65,
+    3.75,
+    0
+   ]
+  ],
+  "mesh": "town",
+  "walk": "bluff"
  }
 ]

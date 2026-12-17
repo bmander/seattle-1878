@@ -35,8 +35,8 @@ def rays(photos):
     return result
 
 
-def tree(t, x, y, h, variant, spread, conifer=False):
-    z = t.land(x, y) - 0.18
+def tree(t, x, y, h, variant, spread, conifer=False, ground=None):
+    z = (ground or t.land)(x, y) - 0.18
     t.chunk()
     if h > 2.7:
         radius = min(0.29, h * 0.015)

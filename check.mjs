@@ -558,6 +558,8 @@ for (const letter of ["W","AR","Z"]) {
       assert(site.name.includes("Brotherhood"));
     }
     assert.equal(record.docs.has("Denny-Residence.html"), site.id === "S260");
+    assert.equal(record.docs.has("Front-Beach.html"), site.id === "S260" || site.district === "Below Front Street");
+    if (site.district === "Below Front Street") assert.deepEqual(references.map(r=>r.photo.letter), ["AC","AY"]);
     assert.equal(record.docs.has("Denny-Home.html"), site.id === "S072");
     if (site.id === "S072") {
       assert.equal(record.cameras.size,4);
@@ -739,6 +741,32 @@ for(const [a,b] of map.dennyhome.treads) onSurface(map.dennyhome.origin[0]+(a+b)
 for(const [a,b,c,d] of map.hallDeck) onSurface((a+c)/2,(b+d)/2);
 for(const [a,b,c,d] of map.baxterDeck) onSurface((a+c)/2,(b+d)/2);
 onSurface(-315,-240);
+// The beach and the narrow board return are walkable in both timelines.
+// Check against decoded triangles so a misordered deck bounds array can't
+// turn the whole hillside into a level platform.
+{
+  const [x,y,,,,,,via]=residences.get("strand");
+  assert.deepEqual(via.slice(4,4+map.strand.path.length),map.strand.path);
+  const route = [[-310.75,141.2], ...via.slice(3), [x,y], [-391,110], [-375,97],
+    [-374,79],[-377,79.15],[-391,79.15],[-393,79.57],[-408,79.88],[-408,85.8],[-399,86]];
+  for(const xy of route.slice(1)) onSurface(...xy);
+  for(const ground of [world,extend({},map,true)]) {
+    for(let j=1;j<route.length;j++) {
+      const a=route[j-1],b=route[j];
+      assert(ground.clear(...a,...b) && ground.clear(...b,...a), "Beach access at "+b);
+    }
+    for (const id of ["S442","S443","S444","S445","S446"]) {
+      const site=map.inventory.find(s=>s.id===id);
+      assert.deepEqual(site.views,["AY","AC"]);
+      assert(!ground.valid(...site.parts[0].slice(0,2)),id);
+    }
+    assert(ground.height(-325,154)-ground.height(x,y)>20);
+    assert(ground.height(-326,80)>-40);
+    assert(!ground.valid(-420,83) && !ground.valid(-440,145));
+    assert(ground.valid(-407.8,82));
+  }
+  console.log("Front Street bluff, beach, landing and five shore estimates checked");
+}
 // Check the entire Cherry branch in both directions, including the exact
 // endpoints where the viewer changes direction and the three cross streets.
 for (const [name, [x, y, , , join, , , via = []]] of residences) {
@@ -1415,7 +1443,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(sites.length, features.length);
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   const count = stage => sites.filter(s => s.stage === stage).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[128,91,17]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[128,96,17]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){

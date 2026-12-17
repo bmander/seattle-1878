@@ -10364,6 +10364,221 @@
   },
   {
    "type": "Feature",
+   "id": "S442",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33944485,
+        47.60655823
+       ],
+       [
+        -122.33930913,
+        47.60661671
+       ],
+       [
+        -122.339342,
+        47.6066516
+       ],
+       [
+        -122.33947772,
+        47.60659313
+       ],
+       [
+        -122.33944485,
+        47.60655823
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S442",
+    "name": "Low gable on piles",
+    "district": "Below Front Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AC AY",
+    "notes": "The narrow light end sits directly over the water in AY. A long low roof runs to the right. The bright triangle under the taller pair in AC is a possible second view. The pile platform is inferred.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S443",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3394012,
+        47.60664582
+       ],
+       [
+        -122.33930698,
+        47.60668642
+       ],
+       [
+        -122.33934772,
+        47.60672966
+       ],
+       [
+        -122.33944194,
+        47.60668906
+       ],
+       [
+        -122.3394012,
+        47.60664582
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S443",
+    "name": "Pale gable behind the landing",
+    "district": "Below Front Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AC AY",
+    "notes": "A higher pale end with a dark opening in its long wall shows above the low roof in AY. The narrow white end behind the AC landing helps constrain the height.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S444",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33927731,
+        47.60663148
+       ],
+       [
+        -122.33916515,
+        47.60667981
+       ],
+       [
+        -122.33920516,
+        47.60672229
+       ],
+       [
+        -122.33931733,
+        47.60667396
+       ],
+       [
+        -122.33927731,
+        47.60663148
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S444",
+    "name": "Dark shed at the landing",
+    "district": "Below Front Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AC AY",
+    "notes": "A dark broadside and a bright gable end stand beside the pale building in AY. The return in AC is difficult to separate from the adjacent roofs. The small flue is a reading of the smoke above this group.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S445",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3390556,
+        47.60654678
+       ],
+       [
+        -122.33895016,
+        47.6065922
+       ],
+       [
+        -122.33899447,
+        47.60663924
+       ],
+       [
+        -122.3390999,
+        47.60659381
+       ],
+       [
+        -122.3390556,
+        47.60654678
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S445",
+    "name": "Gable near University Street",
+    "district": "Below Front Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AC AY",
+    "notes": "AY shows a separate ridge with a streaked roof south of the cluster. Its height and position along the bank are much less certain. The doors and boarding are inferred.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S446",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.34016753,
+        47.60727519
+       ],
+       [
+        -122.34010416,
+        47.60730249
+       ],
+       [
+        -122.34013095,
+        47.60733094
+       ],
+       [
+        -122.34019433,
+        47.60730363
+       ],
+       [
+        -122.34016753,
+        47.60727519
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S446",
+    "name": "Small roof below Union",
+    "district": "Below Front Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AC AY",
+    "notes": "AY shows a low isolated patch of roof by the water north of the group. AC gives the shoreline context. Its distance along the beach and even the extent of the enclosure are uncertain.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
    "id": "P01",
    "properties": {
     "id": "P01",

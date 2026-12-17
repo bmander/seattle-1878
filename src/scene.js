@@ -140,7 +140,7 @@ function woodland(trees, material, scene) {
   flush();
 }
 
-export function createViewer(canvas, compressed, shore, ranges, probe, slope, frontCut) {
+export function createViewer(canvas, compressed, shore, ranges, probe, slope, frontCut, strandBounds) {
   const renderer = new T.WebGLRenderer({
     canvas,
     powerPreference: "low-power",
@@ -190,7 +190,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, fr
   const terrain = makeTerrain(scene.getObjectByName("land"), meta.trees);
   woodland(terrain.woods, material, scene);
   const campus = [...scene.children];
-  const landscape = horizon(shore, ranges, probe, material.uniforms, slope, frontCut);
+  const landscape = horizon(shore, ranges, probe, material.uniforms, slope, frontCut, strandBounds);
   function renderWorld(eye) {
     landscape(renderer, eye);
     renderer.autoClear = false;
@@ -305,9 +305,11 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, fr
       camera.fov = T.MathUtils.radToDeg(2 * Math.atan(frame / (2 * lens)));
     }
     const clearCupola = pose.photo?.j === 10 && document.getElementById("cutaway").checked;
+    const atStrand = strandBounds && pose.x >= strandBounds[0] && pose.x <= strandBounds[1] &&
+      pose.y >= strandBounds[2] && pose.y <= strandBounds[3];
     for (const m of campus)
       m.visible =
-        (panorama || (pose.x > -330 && pose.y > -325)) && !(clearCupola && m.name === "Woodland");
+        (panorama || (pose.x > -330 && pose.y > -325) || atStrand) && !(clearCupola && m.name === "Woodland");
     camera.updateProjectionMatrix();
     if(flight) travel(camera,flight);
     cameras?.draw(!pose.walk || !!pose.photo || !!flight);
@@ -319,7 +321,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, fr
     // world coordinates so the reflected geometry stays attached to its piles.
     const u = material.uniforms;
     u.seaPass.value = 0;
-    if (!flight && pose.walk && !pose.photo && pose.x < -370 && pose.y < -282) {
+    if (!flight && pose.walk && !pose.photo && pose.x < -370 && (pose.y < -282 || atStrand)) {
       mirror.copy(camera);
       mirror.layers.disable(1);
       mirror.position.y = 2 * -54.65 - camera.position.y;

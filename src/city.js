@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : url.startsWith("coast/") ? "arthur1" : "";
+    url === "grounds.bin" ? "cottageAB1" : url.startsWith("coast/") ? "strand1" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -221,6 +221,17 @@ export function extend(terrain, info, early=false) {
     millHeight(...local(xs[i],ys[j]),z,41,LAVA))) : info.grid;
   const road=early && mill.vs.map(v=>mill.us.map(u=>millHeight(u,v,-51.55,46,LAVA)));
   function ground(x, y) {
+    const shore = info.strand;
+    if (shore && x < shore.bounds[1] && x >= shore.bounds[0] &&
+        y >= shore.bounds[2] && y <= shore.bounds[3]) {
+      for (const [l,r,s,n,z] of shore.decks) if (x>=l && x<=r && y>=s && y<=n) return z;
+      const {xs,ys,grid} = shore, i = bin(xs,x), j = bin(ys,y);
+      const a=(x-xs[i])/(xs[i+1]-xs[i]), b=(y-ys[j])/(ys[j+1]-ys[j]);
+      const lo=grid[j], hi=grid[j+1];
+      const z = lo[i]*(1-Math.max(a,b)) + hi[i+1]*Math.min(a,b)
+        + lo[i+1]*Math.max(0,a-b) + hi[i]*Math.max(0,b-a);
+      return z < -54.53 ? null : z;
+    }
     const [u, v] = local(x, y),
       g = place.grade;
     if (v < -242 || (v < -184 && u < -41) || (u>40 && v< -205)) {

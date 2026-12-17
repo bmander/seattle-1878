@@ -501,6 +501,8 @@ function updateUI() {
                   : y > 171
                     ? "Union Street"
                     : "University Hill";
+  if (x < -319 && y > 12 && y < 290)
+    title = pose.z < -51 ? "Beach below Front Street" : "Front Street bluff";
   for (const [u, v, , , , , label] of residences.values())
     if (Math.hypot(u - x, v - y) < 4) title = label;
   if (onBoards() && !wharf() && !crumbs.length)
@@ -985,7 +987,7 @@ async function init() {
   city = JSON.parse(new TextDecoder().decode(info));
 
   prepareFits(city,params,params.get("street")==="1"?streetFits(photos.map(fitCamera)):{});
-  viewer = createViewer(canvas, grounds, shore, ranges, probe, slope, city.frontCut);
+  viewer = createViewer(canvas, grounds, shore, ranges, probe, slope, city.frontCut, city.strand.bounds);
   const district=city.place.millPhases;
   const later=params.get("mill")==="later" || district.laterIds.includes(params.get("site"));
   pose.earlyMill=!later;

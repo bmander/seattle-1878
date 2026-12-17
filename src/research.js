@@ -1,6 +1,7 @@
 // The register ID identifies the whole structure. A point number can also
 // be another structure's register number (notably point 324 vs site S324).
 const files = {
+  beachStudy: ["Compare five waterfront roofs · AY and AC", "Front-Beach.html"],
   arthurStudy: ["Portraits, house plans and roof fit", "Denny-Residence.html"],
   arthurCurtis: ["Seattle Public Library · Arthur Denny house, ca. 1890", "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1215"],
   arthur84: ["1884 Sanborn map · Front and Union", "https://www.loc.gov/item/sanborn09315_001/"],
@@ -44,7 +45,7 @@ export const histories = {
     title: "A house above Front Street",
     text: "Peiser’s portrait shows a stair through a retaining wall, paired arched windows and a porch with carved brackets. The north views show a much plainer wall and a long kitchen wing. The 1884 Sanborn plan already records the projecting bays. That conflicts with a later inscription dating construction to 1886. The University of Washington gives 1865.",
     reconstruction: "Point 313 fixes the front peak. The east peak follows the photographs and the block line, about 3.5 m south of survey point 312. The exact trim in 1878 remains uncertain.",
-    studies: ["arthurStudy","arthurCurtis","arthur84","arthur88"],
+    studies: ["arthurStudy","beachStudy","arthurCurtis","arthur84","arthur88"],
   },
   S072: {
     title: "Which Denny house?",
@@ -130,6 +131,7 @@ export function chapters(site) {
     add("The Lava Beds · looking north on South Second","How the foreground fits P");
   if (["Jackson Street","King Street"].includes(district)) add("South peninsula · Jackson and King streets");
   if (["King Street","Lava Beds"].includes(district)) add("Beacon Hill · looking across the southern flats");
+  if (district === "Below Front Street" || id === "S260") add("The beach below Front Street");
   if (id === "S260") add("The Denny residence near Union");
   if (id === "S072") add("The Denny site on Front Street");
   if (id === "S063") add("The Occidental Brotherhood Building");
@@ -163,6 +165,12 @@ export function researchFor(site, points) {
   if (["P01","P02"].includes(id)) study("mill");
   if (["S244","S246","S248","S251","S252","S253","S256","S258","S275","S277"].includes(id)) study("houses");
   if (district === "Union & University") study("slope");
+  if (district === "Below Front Street") {
+    study("beachStudy");
+    link("Harris · Seattle, 1875","https://spl.contentdm.oclc.org/digital/collection/p16118coll2/id/77");
+    study("arthur84");
+    study("arthur88");
+  }
   if (site.source) {
     const source = site.source;
     link(source.includes("loc.gov") ? files.map[0] : source.includes("washington.edu") ? "UW Libraries · collection record" :

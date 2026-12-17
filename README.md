@@ -354,10 +354,10 @@ Captain Leonard Felker built the house in 1853. Mary Ann Conklin managed it, and
 
 Open [the register](http://127.0.0.1:3000/?map=register) from the route map. Search by name, site ID, control number or Viewfinder ID. Select a site and use its photo buttons. The triangles, blocks and lettering printed on the Sanborn sheets belong to those maps. Colored overlays show the modeled town. Open circles are research leads only. The GeoJSON download contains each modeled site as a MultiPolygon and each lead as a Point, in longitude and latitude.
 
-The default walk has 214 modeled sites. The following totals describe the later frontage, with 219 modeled sites including detached sheds and warehouses. The register groups 240 generated footprints into 208 sites. Eleven more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
+The default walk has 219 modeled sites. The following totals describe the later frontage, with 224 modeled sites including detached sheds and warehouses. The register groups 250 generated footprints into 213 sites. Eleven more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
 
 * 128 sites use one or more Viewfinder features. A single chimney, sign or roof point can constrain the position without establishing the entire footprint, occupancy or date.
-* 91 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
+* 96 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
 * 17 leads remain outside the model. Open land means the reconstruction has no evidence-backed building there yet.
 
 ## Commercial Street from Mill through Main
@@ -498,6 +498,18 @@ The browser version already includes the school. To add the same geometry and sc
 Open `?photo=AB&mark=U2X3HK2ISYIZE` and alternate Photo and Model. The roof peak is Viewfinder control 339, also visible in V, X and Y. The door and both windows are measured from AB alone. The camera rays intersect a plane 7.5 cm outside the existing north wall. These twelve hand picks are separate from the bundle adjustment. The step count, finish and parts of the shadowed side wall remain estimates.
 
 Run `python3 fit_cottage.py` to recover the opening dimensions. The viewer already contains the rebuilt campus. To repeat the edit from the original Horton-Gloaming.blend campus, run `blender -b Horton-Gloaming.blend --python-exit-code 1 -P fit_cottage.py -P src/export_scene.py -- Campus-AB.blend` from the source root, then run `python3 src/bake.py` with NumPy and embreex installed. The resulting grounds.bin includes the stairs and the two six-over-six windows. The projection tests compare the final decoded corners against AB at the original 2428 × 1664 resolution.
+
+## The beach below Front Street
+
+[Compare the five roofs in AY and AC](http://127.0.0.1:3000/Front-Beach.html) · [Look down from the bluff](http://127.0.0.1:3000/?place=bluff) · [Stand on the beach](http://127.0.0.1:3000/?place=strand) · [Look back at the Denny house](http://127.0.0.1:3000/?place=arthur)
+
+[AY from the dock](http://127.0.0.1:3000/?photo=AY) and [AC from the south](http://127.0.0.1:3000/?photo=AC) show a bright cut across the hillside below the Denny gable. The darker bank below it runs down to a handful of roofs at the water. [AR](http://127.0.0.1:3000/?photo=AR) shows a broken line of fences and trees along Front. A light diagonal in the bank suggests a descent. Its exact route, the rails, the landing, the skiff and individual plantings are interpretations.
+
+The [1875 Harris plan](https://spl.contentdm.oclc.org/digital/collection/p16118coll2/id/77) labels the Denny block. The [1884 Sanborn](https://www.loc.gov/item/sanborn09315_001/) gives a short stretch of shoreline south of University. Its sheet ends at Front opposite the house. The [1888 plan](https://www.loc.gov/item/sanborn09315_002/) carries the line around the bend below Union. The earlier beach and tide level are estimates. We have left out the large industrial buildings shown on the later sheet.
+
+S442–S446 are photographic estimates. The low west end of S442 projects near the little bright gable at the water in AY. S443 rises behind it. The dark broadside, streaked roof to the south and isolated roof toward Union are more tentative. Looking from the south compresses the distance along the shore. Several roofs overlap, especially in AC. The register keeps both views with each site. No new survey controls or business names are assigned.
+
+Run `python shore_study.py` after `python town.py` to regenerate the roof overlays and plan.
 
 ## The Denny residence near Union
 

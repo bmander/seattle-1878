@@ -188,6 +188,15 @@ void main(){
    vec3 earth=mix(vec3(.018,.016,.016),vec3(.065,.048,.037),sand)*(.46+.56*sky);
    float sod=smoothstep(-52.2,-50.8,at.z+grit*.77);
    earth=mix(earth,mix(vec3(.01,.016,.013),vec3(.053,.047,.027),noise(at.xy*4.1)),sod);
+   // Wear on the unpaved diagonal and the damp band above high water.
+   if(at.y>0. && at.x< -324.9){
+     float wear=smoothstep(.35,.88,props.y/255.+.42*(sand-.5)+.24*(noise(at.xy*.74)-.5));
+     vec3 gravel=mix(vec3(.038,.027,.02),vec3(.16,.132,.091),grit2*.66);
+     earth=mix(earth,gravel*(.42+.33*sky),wear);
+     earth*=.75+.47*noise(at.xy*.95);
+     earth+=vec3(.018,.021,.031)*wear*smoothstep(.60,.88,noise(at.xy*vec2(.44,1.64)));
+     earth+=vec3(.034,.031,.02)*smoothstep(1.15,1.43,grit2);
+   }
    col=mix(wet,earth,shelf)*(.67+.5*grit2+.18*noise(at.xy*8.));
    col+=vec3(.031,.022,.012)*smoothstep(.73,.88,grit2)*grit;
  }
