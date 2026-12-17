@@ -64,7 +64,7 @@ for (const [id, site] of Object.entries(sites)) {
     const check = (r) => r.check && r.enabled;
     assert.equal(
       rows.length,
-      { S000: 88, S001: 28, S002: 20, S005: 25, S441: 24, S064: 52, S273: 13, S274: 14, S141: 54, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
+      { S000: 88, S001: 28, S002: 20, S005: 25, S441: 24, S063: 47, S064: 52, S273: 13, S274: 14, S141: 54, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
     );
     assert(rows.some(check) && rms(next) < rms(rows));
     // These drafts improve the training photos but lose on the checks.
@@ -116,7 +116,7 @@ for (const [id, site] of Object.entries(sites)) {
   // The Stewart roofs and House 5 span just a few dozen pixels in the distant views.
   // Simulate higher resolution for the noiseless recovery test so the
   // regularization prior does not dominate the synthetic measurements.
-  const synthetic = (city.stewart[id] || id === "S005" || id === "S441" || id === "S064") ? views.map(q => ({
+  const synthetic = (city.stewart[id] || id === "S005" || id === "S441" || id === "S063" || id === "S064") ? views.map(q => ({
     ...q, w:q.w*8, h:q.h*8, project:pt => q.project(pt)?.map(x => x*8) ?? null,
   })) : views;
   d.obs = {};
@@ -217,6 +217,25 @@ for (const [id, site] of Object.entries(sites)) {
       pos = object.geometry.attributes.position;
     assert(start >= 0 && end <= pos.count && end > start);
     const point = (i) => [pos.getX(i), -pos.getZ(i), pos.getY(i)];
+    if (id === "S063" && tile === "base") {
+      const ink = object.geometry.attributes.ink;
+      const glass = [];
+      for (let i=start;i<end;i++) {
+        if (![6,9].includes(ink.getX(i))) continue;
+        const quad = Array.from({length:4},(_,j)=>point(i+j));
+        glass.push(quad[0].map((_,j)=>quad.reduce((sum,p)=>sum+p[j]/4,0)));
+        i+=3;
+      }
+      // Three upper lights per gable, flanking pairs below and a low
+      // pair at water level. No stray window row on the blind wall.
+      assert.equal(glass.length,12);
+      for (const name of ["E1","E2","E3","W1","W2","W3","ES","EN","WN","WS","Lower north","Lower south"]) {
+        const target=world(site.points[name]);
+        assert(glass.some(q=>Math.hypot(...q.map((v,j)=>v-target[j]))<.075),name);
+      }
+      assert.equal(copy.brotherhood.lots.length,1);
+      assert.deepEqual(copy.hallDeck,city.hallDeck);
+    }
     if (id === "S064" && tile === "base") {
       const ink = object.geometry.attributes.ink;
       const panes = [];

@@ -417,7 +417,8 @@
  },
  {
   "id": "S063",
-  "name": "Old dockhouse",
+  "name": "Occidental Brotherhood Building",
+  "source": "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1461",
   "district": "Waterfront",
   "stage": "control",
   "controls": [
@@ -443,14 +444,14 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Viewfinder’s old dockhouse. Points 329 and 330 follow the ridge. Points 253 and 254 trace the southwest corner from the low landing to the eave. The rail hides the threshold in A. The stair runs, door panels, colours and piles are estimates.",
   "parts": [
    [
-    -332.25,
-    -292.52,
-    13.4,
-    9.35,
-    0.01657
+    -332.42,
+    -292.418,
+    12.534,
+    9.501,
+    0
    ]
   ],
   "mesh": "town"

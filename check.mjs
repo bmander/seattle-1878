@@ -200,6 +200,23 @@ for (const t of [world, extend({}, map, true)]) {
     }
   }
 }
+// S063. Reach the upper landing and the recessed paired doors from Front.
+{
+  const [[x,y,length,width]] = map.inventory.find(s => s.id === "S063").parts;
+  const south = y-width/2-.78;
+  const east = (x+length/2-325)/2;
+  for (const t of [world,extend({},map,true)]) {
+    assert(!t.valid(x,y));
+    assert(t.height(-333.35,south) > t.height(-325,south)+3);
+    assert(t.height(east,y) < t.height(-325,y)-.9);
+    for (const path of [
+      [point(609),[-315,-303],[-310,-303],[-324,south],[-333.35,south]],
+      [[-322,y+4.02],[east,y+4.02],[east,y]],
+    ]) for(let i=1;i<path.length;i++) {
+      assert(t.clear(...path[i-1],...path[i]) && t.clear(...path[i],...path[i-1]),"Brotherhood leg "+i);
+    }
+  }
+}
 // Front Street at Madison. Keep the S064 storefront on the raised grade
 // and the stair continuous down to the low timber apron in both phases.
 {
@@ -401,6 +418,10 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   camera.rotation.set(.49, .625 - Math.PI / 2, 0, "YXZ");
   camera.updateMatrixWorld();
   assert.equal(buildingAt(pick(baseScene, 405, 300), map, true)?.id, "S002");
+  camera.position.set(-310,world.height(-310,-303)+1.67,303);
+  camera.rotation.set(.17,2.61-Math.PI/2,0,"YXZ");
+  camera.updateMatrixWorld();
+  assert.equal(buildingAt(pick(baseScene,405,300),map,true)?.id,"S063");
   camera.position.set(-308.4,world.height(-308.4,-248.5)+1.67,248.5);
   camera.rotation.set(.17,2.49-Math.PI/2,0,"YXZ");
   camera.updateMatrixWorld();
@@ -470,6 +491,12 @@ const photos = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos
     assert.equal(record.docs.has("Weed-Leary.html"), site.id === "S441");
     if (site.source) assert(record.docs.has(site.source));
     if (site.evidence) assert(record.docs.has(site.evidence));
+    assert.equal(record.docs.has("Occidental-Brotherhood.html"), site.id === "S063");
+    if (site.id === "S063") {
+      assert.equal(record.cameras.size,6);
+      assert.equal(details.S063.letter,"A");
+      assert(site.name.includes("Brotherhood"));
+    }
     assert.equal(record.docs.has("Baxter.html"), site.id === "S064");
     if (site.id === "S064") {
       assert.equal(record.cameras.size,6);
@@ -635,6 +662,7 @@ function onSurface(x, y) {
     .some((hit) => Math.abs(hit.point.y - world.height(x, y)) < 0.025);
   assert(near, "No geometry underfoot at " + x + "," + y);
 }
+for(const [a,b,c,d] of map.hallDeck) onSurface((a+c)/2,(b+d)/2);
 for(const [a,b,c,d] of map.baxterDeck) onSurface((a+c)/2,(b+d)/2);
 onSurface(-315,-240);
 // Check the entire Cherry branch in both directions, including the exact

@@ -1,6 +1,12 @@
 // The register ID identifies the whole structure. A point number can also
 // be another structure's register number (notably point 324 vs site S324).
 const files = {
+  hall: ["Compare both gables · photographs and clippings", "Occidental-Brotherhood.html"],
+  hallBay: ["F · Seattle Public Library, Elliott Bay", "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1414"],
+  hallStreet: ["A · Seattle Public Library, Front Street", "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1461"],
+  hallResult: ["November 9, 1878 · Waddell’s first official act", "https://www.loc.gov/resource/sn83045610/1878-11-09/ed-1/?sp=3"],
+  hallLetter: ["November 14, 1878 · Letter to King County voters", "https://www.loc.gov/resource/sn83045610/1878-11-14/ed-1/?sp=2"],
+  hallMeeting: ["October 14, 1878 · The wreck master’s challenge", "https://www.loc.gov/resource/sn83045610/1878-10-14/ed-1/?sp=2"],
   baxter: ["Compare Front Street · photographs, maps and clippings", "Baxter.html"],
   baxterMeeting: ["June 4, 1878 · Library annual meeting", "https://www.loc.gov/resource/sn83045610/1878-06-04/ed-1/?sp=3"],
   baxterTrade: ["July 10, 1878 · Baxter’s advertisement", "https://www.loc.gov/resource/sn83045610/1878-07-10/ed-1/?sp=4"],
@@ -25,6 +31,12 @@ const files = {
 
 // Add new research here without touching the surveyed coordinates.
 export const histories = {
+  S063: {
+    title: "A meeting hall on the seawall",
+    text: "Two Seattle Public Library photographs identify the pale gable south of Baxter’s as the Occidental Brotherhood Building. In 1878, Ike Waddell invited members to the hall for a November 1 campaign meeting. He won the election for wreck master and made his opponent, L. Diller, his deputy. Waddell called Diller an influential member of the order.",
+    reconstruction: "Three storeys face the bay in F. From Front Street in A only two rise above the fill. The outside stair on the south wall leads to an upper door.",
+    studies: ["hall","hallStreet","hallBay","hallMeeting","hallResult","hallLetter"],
+  },
   S064: {
     title: "A library above a liquor wholesaler",
     text: "On Tuesday, June 4, 1878, the Seattle Library Association was due to elect officers at 7:30 upstairs at Front and Madison. The YMCA had given the library a room off its hall. Below, Sutcliffe Baxter’s firm sold imported liquor and tobacco to the trade and shipped furs to London.",
@@ -97,6 +109,7 @@ export function chapters(site) {
     add("The Lava Beds · looking north on South Second","How the foreground fits P");
   if (["Jackson Street","King Street"].includes(district)) add("South peninsula · Jackson and King streets");
   if (["King Street","Lava Beds"].includes(district)) add("Beacon Hill · looking across the southern flats");
+  if (id === "S063") add("The Occidental Brotherhood Building");
   if (id === "S064") add("Baxter’s store at Front and Madison");
   else if (district === "Waterfront") add("The mill and Yesler’s wharf");
   if (district === "First Hill" && !["S000","S001","S002","S005","S441"].includes(id)) add("Looking south from Denny Hill");

@@ -258,7 +258,7 @@ def wharf(x,y,w,d):
   for j in range(math.ceil(d/5)):
    X=x-w/2+.55+i*4;Y=y-d/2+.65+j*5
    dock_pile(X,Y,.22,-52.)
-for q in [(-329,-450,8,308),(-332,-292,14,13),(-338,-438,26,22),(-339,-499,19,112),(-345,-560,36,48),(-344,-600,39,35),(-343,-638,36,41),(-387,-624,58,17),(-373,-560,34,51)]:wharf(*q)
+for q in [(-329,-452,8,304),(-338,-438,26,22),(-339,-499,19,112),(-345,-560,36,48),(-344,-600,39,35),(-343,-638,36,41),(-387,-624,58,17),(-373,-560,34,51)]:wharf(*q)
 # Skewed Mill Street wharf deck, striped into parallel strips for navigation
 for i in range(42):
  x=-326-i*2-1
@@ -492,37 +492,14 @@ def roof(i,j,fit,base,n,kind='',paint=2):
  rotate(x,y,math.atan2(A[1]-B[1],A[0]-B[0]))
  house(x,y,fit['width'],fit['ridgeLength']-.7,'E',n,kind,color=paint,custom=(base,A[2],fit['rise']))
  rotate()
-# Dockhouse from both banks. The rear SW wall extends to the water and
-# its gable is asymmetric about the constrained ridge.
-se,ne,nw,sw=np.array(fits['dock']['eaves'])
-E,W=CP[330],CP[329]
-base=CP[253][2]
-chunk()
-for p,q in [(ne,nw),(sw,se),(nw,sw),(se,ne)]:
- face(2,p,q,(*q[:2],base),(*p[:2],base))
- pole(1,p,q,.12)
- pole(1,p,(*p[:2],base),.12)
-face(2,ne,se,E);face(2,sw,nw,W)
-face(15,ne,nw,W,E);face(15,sw,se,E,W)
-for p in (se,ne):pole(24,p,E,.12)
-for p in (nw,sw):pole(24,p,W,.12)
-block(-332.25,-292.52,13.4,9.35)
-footprints.append([-332.25,-292.52,13.4,9.35,0.01657])
-for side,peak in [(-1,W),(1,E)]:
- x=(-339.06 if side<0 else -325.42)
- for floor in range(3):
-  for bay in [-1,0,1]:
-   y=peak[1]+bay*2.38-.26
-   z=base+.74+floor*3.8
-   d=(bay==0 and floor==0) or (side==1 and floor==1 and bay==0)
-   box(4,x,y,z-.12,.14,1.34,2.35)
-   box(5,x+side*.09,y,z-.05,.09,1.13,2.21)
-   if d:continue
-   xx=x+side*.152
-   face(8 if (floor+bay)%4==1 else 6,(xx,y-.47,z),(xx,y+.47,z),(xx,y+.47,z+2.07),(xx,y-.47,z+2.07),uv=True)
-   box(5,xx+.02*side,y,z,.05,.055,2.1)
-   for t in [.66,1.35]:box(5,xx+.02*side,y,z+t,.05,1,.07)
- box(5,x,peak[1],peak[2]-2.47,.2,1.11,.44)
+# S063. Keep both stairs and the tidal platform fixed to Front.
+import brotherhood
+fittings.begin("S063")
+hall_start=len(obstacles)
+brotherhood.build(sys.modules[__name__])
+fittings.end()
+fittings.runs["S063"]["obstacles"]=[hall_start,len(obstacles)]
+hall_deck=brotherhood.access(sys.modules[__name__])
 # Log seawall, seen in the panorama looking east.
 for y,length in [(-308,18),(-355,73),(-414,41),(-266,38)]:
  chunk(-325,y,1)
@@ -807,7 +784,7 @@ for x,y,Y in [(-311,-411,-312),(-211,-303,-240),(-112,-211,-164)]:
   prev=v,h;block(x,v,.28,.28)
 for v in range(-402,-231,3):
  # Leave the opening for the stair and stop at Baxter’s south wall.
- if -324<v< -309 or -300<v< -284 or v>=-249:continue
+ if -324<v< -309 or -300<=v< -282 or v>=-249:continue
  chunk(-325,v,1);h=land(-325,v)
  box(22,-325,v,h,.14,.14,1.12)
  pole(22,(-325,v,h+1.02),(-325,v+3,land(-325,v+3)+1.02),.072,.072,4)
@@ -938,7 +915,7 @@ fittings.runs["S441"]["obstacles"]=[madison_start,len(obstacles)]
 madison.yard(sys.modules[__name__])
 fittings.save()
 for k,data in bins.items():write(k,data)
-info=dict(baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

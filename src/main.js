@@ -214,6 +214,15 @@ const sideTrips = new Map([
   ["corner", [-9, -0.35, -0.43, 0.17]],
 ]);
 function visit(key, m = 0) {
+  if (key === "brotherhood") {
+    jump(609);
+    crumbs = [point(s), [-315,-303]];
+    position(-310,-303);
+    rotate(2.61,.17);
+    comparison?.preferred("A");
+    updateUI();
+    return;
+  }
   if (key === "baxter") {
     jump(609);
     crumbs = [point(s), [-315.4,-251]];
@@ -495,6 +504,7 @@ function updateUI() {
             ? "Third Avenue"
             : "Union Street";
   if (x > -339 && x < -306 && y > -254 && y < -221) title = "Front & Madison";
+  if (x > -341 && x < -304 && y > -314 && y < -279) title = "Front near Marion";
   if (x > -218 && x < -171 && y > -116 && y < -84) title = "Plymouth Church";
   if (terrain.onPier(x, y))
     title = x < -564 ? "Wharf end" : x < -479 ? "Yesler’s Wharf" : "Yesler’s Mill";

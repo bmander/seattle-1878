@@ -93,6 +93,10 @@ export function researchPanel(site, points, references, openPhoto) {
   const first = site.parts?.[0];
   if (first) fact(site.parts.length > 1 ? "Main footprint" : "Model footprint",first[2].toFixed(1)+" × "+first[3].toFixed(1)+" m");
   if (points.length) fact("Measured in", cameras.size + (cameras.size === 1 ? " photograph" : " photographs"));
+  if (site.id === "S063") {
+    fact("Shape fitted from", "A and F");
+    fact("Checked against", "AC, C, G and H");
+  }
   if (site.id === "S064") {
     fact("Shape fitted from", "F, A and G");
     fact("Checked against", "AC, C and H");

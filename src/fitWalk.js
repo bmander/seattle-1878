@@ -100,14 +100,15 @@ export function applySite(info, id, p) {
     entry.width *= dv;
     entry.treads = entry.treads.map(([lo,hi,y,z,...width]) => [lo*du,hi*du,y*dv,z+p[2],...width.map(w => w*dv)]);
   }
-  if (id === "S064") {
+  if (id === "S064" || id === "S063") {
+    const key = id === "S064" ? "baxter" : "brotherhood";
     // The pier and its flight stay fixed to the seawall. Move the gallery
     // posts with the shell, retaining the original obstacle array indices.
     const [first,end] = s.obstacles;
-    info.baxter = {origin:site.parts[0].slice(0,2),axis:[1,0],treads:[],
+    info[key] = {origin:site.parts[0].slice(0,2),axis:[1,0],treads:[],
       replace:s.obstacles,lots:[...site.parts]};
     for (const [a,b,c,d] of info.obstacles.slice(first+1,end))
-      info.baxter.lots.push(box([(a+c)/2,(b+d)/2,c-a,d-b,0]));
+      info[key].lots.push(box([(a+c)/2,(b+d)/2,c-a,d-b,0]));
   }
   if (siteEntry[id]) {
     // Replace the original collision cells with oriented footprints.

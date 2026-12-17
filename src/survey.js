@@ -279,6 +279,13 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       // Keep the pair together when switching stations.
       const pair = { X: [0.188, 0.431, 6.1], Y: [0.253, 0.51, 2.86], U: [0.382, 0.64, 5.55] };
       crop(...(pair[q.letter] || [...p.obs, 3]));
+    } else if ([329,330,253,254].includes(p.i)) {
+      const framing = {
+        A: [988/1600,479/1045,1.77], F: [508/1600,515/905,3.98],
+        AC: [1486/1920,506/1225,9.1], C: [211/542,330/600,4.8],
+        H: [1120/2300,838/1705,7], G: [62/1400,480/915,4],
+      };
+      crop(...(framing[q.letter] || [...p.obs, 3]));
     } else if (p.i === 319) {
       // Center the building around the corner finial, which otherwise
       // leaves the west end or the foot of the staircase out of frame.
