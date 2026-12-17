@@ -10,12 +10,8 @@ export function walking(viewer, redraw, jump) {
     path = [],
     frame = 0,
     last = 0,
-    stickX = 0,
-    stickY = 0,
-    follow = false,
-    joystick = null;
+    follow = false;
   const nav = $("#guide"),
-    stick = $("#stick"),
     map = $("#map"),
     chart = $("#chart");
   const movingKeys = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift"];
@@ -124,9 +120,9 @@ export function walking(viewer, redraw, jump) {
       p.yaw += turn * dt * 1.58;
       follow = false;
     }
-    const f = key("w") + key("arrowup") - key("s") - key("arrowdown") - stickY;
-    const r = key("d") - key("a") + stickX;
-    const sprint = key("shift") || Math.hypot(stickX, stickY) > 0.94;
+    const f = key("w") + key("arrowup") - key("s") - key("arrowdown");
+    const r = key("d") - key("a");
+    const sprint = key("shift");
     const dist = dt * (sprint ? 5.2 : 2.55);
     if (f || r) {
       path = [];
@@ -158,15 +154,9 @@ export function walking(viewer, redraw, jump) {
       frame = requestAnimationFrame(tick);
     }
   }
-  function release() {
-    joystick = null;
-    stickX = stickY = 0;
-    $("#nub").style.transform = "none";
-  }
   function halt() {
     keys.clear();
     path = [];
-    release();
     cancelAnimationFrame(frame);
     frame = 0;
     nav.hidden = true;
@@ -229,27 +219,6 @@ export function walking(viewer, redraw, jump) {
     } else start();
     return true;
   }
-  function push(e) {
-    if (e.pointerId !== joystick) return;
-    const r = stick.getBoundingClientRect(),
-      dx = e.clientX - r.x - r.width / 2,
-      dy = e.clientY - r.y - r.height / 2;
-    const l = Math.max(r.width * 0.32, Math.hypot(dx, dy));
-    stickX = dx / l;
-    stickY = dy / l;
-    $("#nub").style.transform = "translate(" + stickX * 30 + "px," + stickY * 30 + "px)";
-    start();
-  }
-  stick.onpointerdown = (e) => {
-    halt();
-    joystick = e.pointerId;
-    stick.setPointerCapture(e.pointerId);
-    push(e);
-  };
-  stick.onpointermove = push;
-  stick.onlostpointercapture = (e) => {
-    if (e.pointerId === joystick) release();
-  };
   $("#guide").onclick = halt;
   $("#finder").onclick = () => {
     halt();

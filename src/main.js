@@ -7,6 +7,7 @@ import {pointTrips,onPoint} from "./peninsula.js";
 import {streetFits} from "./fitSolver.js";
 import {camera as fitCamera} from "./fitGeometry.js";
 import { Vector3, TextureLoader } from "three";
+import { walkInput } from "./walkInput.js";
 import { walkHit, landing } from "./hop.js";
 import controls from "../public/survey/controls.json" with { type: "json" };
 const { photos } = controls;
@@ -47,6 +48,7 @@ import {
 } from "./itinerary.js";
 const $ = (id) => document.getElementById(id),
   canvas = $("world"),
+  touchScreen = matchMedia("(pointer: coarse)"),
   params = new URLSearchParams(location.search);
 let viewer,
   city,
@@ -59,9 +61,8 @@ let viewer,
   pose = { walk: true, zoom: 1 },
   zoomTarget = 1,
   keys = new Set(),
-  stick = [0, 0],
   crumbs = [],
-  ptr = null,
+  input,
   dirty = true,
   settle = 0,
   following = true,
@@ -523,6 +524,10 @@ function updateUI() {
   if (terrain.onPier(x, y))
     title = x < -564 ? "Wharf end" : x < -479 ? "Yesler’s Wharf" : "Yesler’s Mill";
   document.querySelector("h1").textContent = title;
+  if (touchScreen.matches && !crumbs.length && s < total) {
+    $("note").textContent = "Drag to look   ·   Pinch to zoom   ·   Double-tap ground to hop";
+    return;
+  }
   $("note").textContent = playing
     ? crumbs.length
       ? "Retracing steps to the route"
@@ -663,8 +668,7 @@ function restoreView() {
   flight = null;
   document.querySelector("main").classList.remove("inFlight");
   keys.clear();
-  stick = [0,0];
-  ptr = null;
+  input.reset();
   if (view.trip !== undefined) {
     if (trip !== view.trip || Math.abs(s - view.distance) > .00051)
       chooseWalk(view.trip, view.distance);
@@ -692,8 +696,8 @@ function frame(now) {
   last = now;
   let k = (x) => +keys.has(x);
   const turn = k("arrowleft") - k("arrowright"),
-    f = k("w") + k("arrowup") - k("s") - k("arrowdown") - stick[1],
-    r = k("d") - k("a") + stick[0];
+    f = k("w") + k("arrowup") - k("s") - k("arrowdown"),
+    r = k("d") - k("a");
   // Render the landing frame before retracing another hop.
   const travelling = !!flight;
   if(flight) {
@@ -736,7 +740,7 @@ function frame(now) {
       !!flight || streamer.stats.waiting > 0 ||
       playing ||
       (!pose.photo && pose.zoom !== zoomTarget) ||
-      !!(r || f || turn || ptr || seekActive);
+      !!(r || f || turn || input.active || seekActive);
     viewer.draw(pose, effect, fast, flight, cameras);
     if (!pose.photo && !flight) inspector.draw();
     dirty = changed = false;
@@ -792,7 +796,7 @@ function wire() {
   $("map").onclick = () => {
     play(false);
     keys.clear();
-    stick = [0, 0];
+    input.reset();
     showMap(pose, city, jump, (i, id) => comparison.open(i, id), visit);
   };
   const overlay = () => {
@@ -809,6 +813,7 @@ function wire() {
   if (params.get("tiles") === "1") overlay();
   $("about").onclick = () => {
     play(false);
+    input.reset();
     $("notes").showModal();
   };
   for (let b of document.querySelectorAll(".close")) b.onclick = () => b.parentElement.close();
@@ -847,86 +852,43 @@ function wire() {
     },
     { passive: false },
   );
-  let tap=false, cleanClick=false, cleanPair=false;
-  let lastPick;
-  canvas.onpointerdown=e=>{
-    cleanClick=false;
-    lastPick=null;
-    if(flight || pose.photo || e.button!==0 || !e.isPrimary)return;
-    canvas.setPointerCapture(e.pointerId);
-    ptr=[e.clientX,e.clientY,e.pointerId];
-    tap=true;
-  };
-  canvas.onpointermove=e=>{
-    if(!ptr) {
-      if(e.pointerType!=='touch')cameras.hover(e.clientX,e.clientY);
-      return;
-    }
-    if(ptr[2]!==e.pointerId)return;
-    const dx=e.clientX-ptr[0],dy=e.clientY-ptr[1];
-    if(tap && Math.hypot(dx,dy)<6)return;
-    tap=false;
-    cameras.hover();
-    const k=1.68/(Math.max(385,canvas.clientHeight)*pose.zoom);
-    rotate(pose.yaw+dx*k,clamp(pose.pitch+dy*k,-1.3,1.32));
-    ptr=[e.clientX,e.clientY,e.pointerId];
-    following=false;
-    if(playing)updateUI();
-  };
-  canvas.onpointerup=e=>{
-    if(ptr && e.pointerId===ptr[2] && tap && Math.hypot(e.clientX-ptr[0],e.clientY-ptr[1])<7){
+  input = walkInput(canvas, {
+    enabled: () => !flight && !pose.photo && pose.walk,
+    hover: cameras.hover,
+    zoom: () => pose.zoom,
+    setZoom(value) {
+      // Track finger spacing directly. Wheel and reset still ease in.
+      setZoom(value);
+      pose.zoom = zoomTarget;
+      invalidate();
+    },
+    pan(dx, dy) {
+      const k = 1.68 / (Math.max(385, canvas.clientHeight) * pose.zoom);
+      rotate(pose.yaw + dx*k, clamp(pose.pitch + dy*k, -1.3, 1.32));
+      following = false;
+      if (playing) updateUI();
+    },
+    pick(x, y, touch) {
       inspector.close();
-      if(cameras.enter(e.clientX,e.clientY,e.pointerType==='touch'))return;
-      cleanClick=true;
-      const hit=walkHit(viewer,canvas,e.clientX,e.clientY);
-      // Share this tap with the ground hop without retaining a streamed mesh.
-      const dest=landing(hit,terrain);
-      lastPick={x:e.clientX,y:e.clientY,dest};
-      if(!dest){
-        const site=buildingAt(hit,city,pose.earlyMill);
-        if(site){
-          if(playing) play(false);
-          inspector.show(site,e.clientX);
+      if (cameras.enter(x, y, touch)) return null;
+      const hit = walkHit(viewer, canvas, x, y);
+      const dest = landing(hit, terrain);
+      if (!dest) {
+        const site = buildingAt(hit, city, pose.earlyMill);
+        if (site) {
+          if (playing) play(false);
+          inspector.show(site, x);
         }
       }
-    }
-    tap=false;
-  };
-  canvas.onpointerleave=()=>{if(!ptr)cameras.hover()};
-  canvas.onlostpointercapture=()=>{ptr=null;tap=false};
-  // Pointer capture can generate a browser double-click after a pan.
-  canvas.onclick = e => {
-    cleanPair = cleanClick && (e.detail === 1 || cleanPair);
-  };
-  canvas.ondblclick = e => {
-    if (!cleanPair || e.button !== 0 || flight || pose.photo || !pose.walk) return;
-    cleanPair=false;
-    const dest = lastPick?.x === e.clientX && lastPick.y === e.clientY
-      ? lastPick.dest : landing(walkHit(viewer, canvas, e.clientX, e.clientY), terrain);
-    if (!dest || Math.hypot(dest[0]-pose.x, dest[1]-pose.y) < 0.1) return;
-    crumbs.push(Object.assign([pose.x, pose.y], {hop:true}));
-    play(false);
-    hop(...dest);
-  };
-  const joy = $("stick"),
-    nub = joy.querySelector("i");
-  joy.onpointerdown = (e) => {
-    joy.setPointerCapture(e.pointerId);
-    joy.onpointermove(e);
-  };
-  joy.onpointermove = (e) => {
-    if (!joy.hasPointerCapture(e.pointerId)) return;
-    const b = joy.getBoundingClientRect(),
-      x = e.clientX - b.left - b.width / 2,
-      y = e.clientY - b.top - b.height / 2,
-      l = Math.max(31, Math.hypot(x, y));
-    stick = [x / l, y / l];
-    nub.style.transform = "translate(" + stick[0] * 30 + "px," + stick[1] * 30 + "px)";
-  };
-  joy.onlostpointercapture = () => {
-    stick = [0, 0];
-    nub.style.transform = "none";
-  };
+      return dest;
+    },
+    travel(dest) {
+      if (Math.hypot(dest[0]-pose.x, dest[1]-pose.y) < 0.1) return;
+      crumbs.push(Object.assign([pose.x, pose.y], {hop:true}));
+      play(false);
+      hop(...dest);
+    },
+  });
   window.onkeydown = (e) => {
     if(flight && !flight.hop)return;
     if (!e.repeat && e.key.toLowerCase() === "p" && !document.querySelector("dialog[open]")) {
@@ -970,7 +932,7 @@ function wire() {
   window.onkeyup = (e) => keys.delete(e.key.toLowerCase());
   window.onblur = () => {
     keys.clear();
-    stick = [0, 0];
+    input.reset();
   };
   document.onvisibilitychange = () => {
     if (document.hidden) play(false);
@@ -1028,8 +990,7 @@ async function init() {
   comparison = surveyUI(
     (q,fly) => {
       keys.clear();
-      stick = [0, 0];
-      ptr = null;
+      input.reset();
       play(false);
       if (!pose.photo) oldPose = { ...pose };
       const [x, y, z] = q.cam;
@@ -1053,8 +1014,7 @@ async function init() {
     if (flight || pose.photo) return null;
     play(false);
     keys.clear();
-    stick = [0,0];
-    ptr = null;
+    input.reset();
     updateUI();
     queueView();
     writeView();

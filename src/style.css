@@ -59,7 +59,6 @@ input,
 a,
 dialog,
 footer,
-#stick,
 nav {
   pointer-events: auto;
 }
@@ -355,31 +354,6 @@ a {
 #stops b {
   min-width: 22px;
 }
-#stick {
-  display: none;
-  width: 106px;
-  height: 106px;
-  background: #11182844;
-  border: 1px solid #ffffff64;
-  border-radius: 50%;
-  position: absolute;
-  bottom: 158px;
-  left: 5vw;
-  touch-action: none;
-}
-#stick i {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: #fff8;
-  border: 1px solid white;
-}
-@media (pointer: coarse) {
-  #stick {
-    display: grid;
-    place-items: center;
-  }
-}
 @media (max-width: 710px) {
   header,
   nav {
@@ -457,11 +431,6 @@ a {
   }
 }
 @media (max-height: 520px) {
-  #stick {
-    bottom: 101px;
-    width: 85px;
-    height: 85px;
-  }
   #note {
     display: none;
   }
@@ -1437,7 +1406,7 @@ main.photo #activeFits{display:none}
 #record .sources { margin-top: 6px }
 #record select { max-width: 100% }
 @media (max-width: 760px), (max-height: 550px) {
-  .hasBuilding footer, .hasBuilding #stick { display: none }
+  .hasBuilding footer { display: none }
   #building, #building.onLeft {
     left: auto; right: 12px; top: auto;
     bottom: max(12px, env(safe-area-inset-bottom));

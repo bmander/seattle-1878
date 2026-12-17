@@ -28,6 +28,64 @@ import {
 } from "./src/itinerary.js";
 import assert from "node:assert/strict";
 import { parseView, viewHash, viewZoom, walkFov } from "./src/viewHash.js";
+import { walkInput } from "./src/walkInput.js";
+// Fingers are separate pointers. Losing one capture must never turn the
+// other finger into a tap, or discard its position for subsequent panning.
+{
+  const canvas = {setPointerCapture() {}};
+  let zoom = 1, picks = 0;
+  const hops = [], pans = [];
+  const input = walkInput(canvas, {
+    enabled: () => true, hover() {},
+    zoom: () => zoom, setZoom: z => { zoom = z; },
+    pan: (x,y) => pans.push([x,y]),
+    pick: (x,y) => { picks++; return y > 0 ? [x,y] : null; },
+    travel: dest => hops.push(dest),
+  });
+  function send(type, id, x, y=300, timeStamp=0) {
+    canvas["onpointer"+type]({pointerType:"touch",pointerId:id,isPrimary:id===1,
+      button:0,clientX:x,clientY:y,timeStamp});
+    if (type==="up") canvas.onlostpointercapture({pointerId:id});
+  }
+  function tap(x, time, y=300) {
+    send("down",1,x,y,time);
+    send("up",1,x+3,y,time+65);
+  }
+  tap(100,0);
+  send("down",1,100);
+  send("down",2,200);
+  send("move",1,50);
+  send("move",2,250);
+  assert.equal(zoom,2);
+  send("move",2,100);
+  assert.equal(zoom,.5);
+  assert.deepEqual(pans,[]);
+  send("up",1,50);
+  assert(input.active);
+  send("move",2,118,295);
+  send("up",2,118,295);
+  assert.deepEqual(pans,[[18,-5]]);
+  assert.equal(picks,1);
+  assert(!input.active);
+  tap(100,200);
+  assert.equal(hops.length,0);
+  tap(114,460);
+  assert.deepEqual(hops,[[117,300]]);
+  // A synthetic double-click following the touch sequence cannot hop twice.
+  canvas.onclick({detail:2});
+  canvas.ondblclick({button:0});
+  tap(100,1000);
+  tap(100,1700);
+  tap(230,1900);
+  tap(230,2100,-1);
+  send("down",1,230);
+  send("cancel",1,230);
+  tap(230,2250);
+  input.reset();
+  tap(230,2400);
+  assert.equal(hops.length,1);
+  console.log("Verified touch zoom, pan, capture loss and double-tap travel");
+}
 // Compare the saved field of view with actual Three.js rays, including
 // portrait displays and the Denny Hill lens transition.
 {
