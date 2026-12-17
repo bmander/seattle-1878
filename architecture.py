@@ -108,6 +108,8 @@ class Fittings:
   specs['S063']=fit_brotherhood.cage(self.runs['S063'],brotherhood.dims)
   import fit_denny_home, denny_home
   specs['S072']=fit_denny_home.cage(self.runs['S072'],denny_home.dims)
+  import fit_arthur, arthur
+  specs['S260']=fit_arthur.cage(self.runs['S260'],arthur.dims)
   import fit_baxter, baxter
   specs['S064']=fit_baxter.cage(self.runs['S064'],baxter.dims)
   import fit_stewart

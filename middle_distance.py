@@ -228,19 +228,25 @@ def build(t, house, cap):
     t.rotate()
     t.chunk()
     trees = []
+    # Keep the seeded planting pattern when the Front/Union crossing moves.
+    import arthur
+    planting_lots = arthur.planting_lots(t.footprints)
+    planting_roads = [(a,b,r['halfWidth']) for r in t.streets['roads']
+                      for line in [r['points'] if r['name'] in ('Front','Union') else r['axis']]
+                      for a,b in zip(line,line[1:])]
 
     def free(x, y, r):
         if -147 < x and -92 < y < 58:
             return False
         if -71 < x and -111 < y < 115:
             return False
-        for (a, b), (u, v), w in t.roads:
+        for (a, b), (u, v), w in planting_roads:
             dx = u - a
             dy = v - b
             f = max(0, min(1, ((x - a) * dx + (y - b) * dy) / (dx * dx + dy * dy)))
             if hypot(x - a - dx * f, y - b - dy * f) < w + max(0.8, r * 0.32):
                 return False
-        for a, b, w, d, angle in t.footprints:
+        for a, b, w, d, angle in planting_lots:
             dx = x - a
             dy = y - b
             if (
@@ -255,7 +261,9 @@ def build(t, house, cap):
         # Keep the volunteer growth below the eaves in that sightline.
         if 218 < y < 286 and abs(x - (-75.36 - 0.14 * (y - 217))) < 8.4:
             h = min(h, 1.35 + 0.19 * h)
-        tree(t, x, y, h, rng.randrange(8), spread, fir)
+        variant = rng.randrange(8)
+        if not (-299 < x < -272 and 134 < y < 161):
+            tree(t, x, y, h, variant, spread, fir)
         trees.append((x, y, h * spread * 0.64))
 
     for name in ["crown", "elm"]:

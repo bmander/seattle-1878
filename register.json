@@ -2671,33 +2671,70 @@
  },
  {
   "id": "S260",
-  "name": "A. A. Denny · measured ridge",
-  "district": "Pike valley",
+  "name": "A. A. Denny residence",
+  "district": "Front & Union",
   "stage": "control",
   "controls": [
    {
     "i": 313,
     "id": "XLDBSBDSR6FD4",
-    "feature": "AA denny west peak"
+    "feature": "Front gable · fixed peak"
    },
    {
     "i": 312,
     "id": "LAVENWUTPS2VK",
-    "feature": "AA denny east peak"
+    "feature": "East peak · survey comparison"
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "313 anchors the front gable. We use the image marks for 312 with the block alignment from the Sanborn plans. The fitted east peak is 3.5 m south of the Viewfinder point. The porch, projecting bays and cut trim follow two close views. The exact date of the ornament, rear rooms and garden grade remain uncertain.",
   "parts": [
    [
-    -288.61702,
-    152.82217,
-    11.5,
-    10.44469,
-    -1.23308
+    -288.74208,
+    151.09184,
+    8.9646,
+    5.1972,
+    0.0
+   ],
+   [
+    -288.42438,
+    145.45254,
+    5.2,
+    6.0814,
+    0.0
+   ],
+   [
+    -279.82968,
+    150.91614,
+    8.8602,
+    4.8486,
+    0.0
+   ],
+   [
+    -282.31438,
+    145.95184,
+    7.02,
+    5.08,
+    0.0
+   ],
+   [
+    -293.64938,
+    151.09184,
+    0.85,
+    2.34,
+    0.0
+   ],
+   [
+    -288.42438,
+    141.98684,
+    2.34,
+    0.85,
+    0.0
    ]
   ],
-  "mesh": "town"
+  "mesh": "town",
+  "walk": "arthur",
+  "source": "https://digitalcollections.lib.washington.edu/digital/collection/peiser/id/109"
  },
  {
   "id": "S261",

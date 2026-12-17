@@ -136,6 +136,7 @@ export function dennyFocus(s, back = false) {
 // Eye-level starts. The distance along the southbound guide gives the
 // unobstructed point to walk back to when resuming the tour.
 export const residences = new Map([
+  ["arthur", [-310.75, 141.2, .335, .244, 507.47, "AR", "A. A. Denny residence", [[-211,185],[-305,188],[-310,179]]]],
   ["union", [-65.8, 184.6, 0.893, 0.117, 507.47, "X", "Union Street"]],
   ["cottages", [-52.62, 223, -1.54, 0.12, 507.47, "Y", "Cottage yards", [[-52.51, 185]]]],
   ["savery", [-215.5, 314, 2.175, 0.315, 282.4, "AA", "Savery residence"]],

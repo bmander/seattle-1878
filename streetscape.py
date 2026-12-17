@@ -15,6 +15,10 @@ def reserve(roads):
   line=[list(p) for p in r['points']]
   # The later sheet wanders across the porch lines at the sheet join.
   # Straighten these few blocks within the clear space between solved houses.
+  # The west edge is cropped at Union. Project the 1884 east lot line
+  # (about five metres west of 313) out by 33 ft to recover the centre.
+  if name=='Front':line[2][0]=-308.79
+  if name=='Union':line[0][0]=-308.79
   if name=='Second':
    for i,x in [(1,-208.8),(2,-210.10),(3,-210.8)]:line[i][0]=x
   if name=='Third':

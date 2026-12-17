@@ -68,6 +68,7 @@ The following drafts open with measured picks, fixed floor elevations and fixed 
 | [Third Avenue schoolhouse](http://127.0.0.1:3000/fit.html?site=S000&photo=AB) | AB, AD, F, N, V · 67 picks | O, Y, X, M, AI, AJ, AL · 21 picks | 5.41 → 4.87 | 2.25 → 2.13 |
 | [House 5](http://127.0.0.1:3000/fit.html?site=S005&photo=AB) | AB · 9 picks | F · 16 picks | 1.62 → 1.44 | 1.71 → 1.79 |
 | [Madison above Second](http://127.0.0.1:3000/fit.html?site=S441&photo=F) | F · 16 picks | AL · 8 picks | 1.31 → 1.26 | 2.84 → 2.86 |
+| [Denny residence near Union](http://127.0.0.1:3000/fit.html?site=S260&photo=AR) | AR, W · 21 picks | Z, G, AY · 4 picks | 5.20 → 5.16 | 3.58 → 3.60 |
 | [Denny site on Front Street](http://127.0.0.1:3000/fit.html?site=S072&photo=AZ) | F, AZ · 13 picks | BA, AV · 9 picks | 1.26 → 1.17 | 1.64 → 1.86 |
 | [Occidental Brotherhood Building](http://127.0.0.1:3000/fit.html?site=S063&photo=A) | A, F · 34 picks | AC, C, G, H · 13 picks | 3.95 → 3.75 | 4.39 → 4.29 |
 | [S. Baxter & Co.](http://127.0.0.1:3000/fit.html?site=S064&photo=F) | F, A, G · 37 picks | AC, H, C · 15 picks | 3.00 → 2.97 | 3.90 → 3.91 |
@@ -83,7 +84,7 @@ The 394 observations include prior hand measurements, Viewfinder marks and new p
 - **Third Avenue schoolhouse.** The roof anchors come from Viewfinder. The sash positions, eaves and sills use the original crop measurements in `fit_school.py` converted to the current scans without image shifts. Four upper windows in [the 1880 snow view](http://127.0.0.1:3000/fit.html?site=S000&photo=O) supplement the two peak checks there. The model turns +1.36°. Several residuals in AD point in the same direction, and Y gets slightly worse. The overall improvement is small.
 - **Felker House.** The local Peiser camera was previously calibrated using this building. The trial varies only eave height and roof rise. It improves AP but worsens the west gable and gallery comparison in [AQ](http://127.0.0.1:3000/fit.html?site=S406&photo=AQ). Keep the existing dimensions pending better evidence. The two chimney projections are close in AQ, so no cap was assigned. The separate service shed and its chimney remain fixed.
 
-The build writes importable drafts to `dist/survey/S141-fit.json`, `S000-fit.json`, `S001-fit.json`, `S002-fit.json`, `S005-fit.json`, `S441-fit.json`, `S063-fit.json`, `S064-fit.json`, `S072-fit.json`, `S273-fit.json`, `S274-fit.json` and `S406-fit.json`. The optional `checks` list and `normalize` flag travel with the draft. Existing drafts without these fields retain the original native-pixel objective. For the churches, schoolhouse and hotel, width and depth use each building’s own axes. East and north shifts still follow the district grid.
+The build writes importable drafts to `dist/survey/S141-fit.json`, `S000-fit.json`, `S001-fit.json`, `S002-fit.json`, `S005-fit.json`, `S441-fit.json`, `S063-fit.json`, `S064-fit.json`, `S072-fit.json`, `S260-fit.json`, `S273-fit.json`, `S274-fit.json` and `S406-fit.json`. The optional `checks` list and `normalize` flag travel with the draft. Existing drafts without these fields retain the original native-pixel objective. For the churches, schoolhouse and hotel, width and depth use each building’s own axes. East and north shifts still follow the district grid.
 
 ### Front and Stewart
 
@@ -498,6 +499,16 @@ Open `?photo=AB&mark=U2X3HK2ISYIZE` and alternate Photo and Model. The roof peak
 
 Run `python3 fit_cottage.py` to recover the opening dimensions. The viewer already contains the rebuilt campus. To repeat the edit from the original Horton-Gloaming.blend campus, run `blender -b Horton-Gloaming.blend --python-exit-code 1 -P fit_cottage.py -P src/export_scene.py -- Campus-AB.blend` from the source root, then run `python3 src/bake.py` with NumPy and embreex installed. The resulting grounds.bin includes the stairs and the two six-over-six windows. The projection tests compare the final decoded corners against AB at the original 2428 × 1664 resolution.
 
+## The Denny residence near Union
+
+[Walk to the house](http://127.0.0.1:3000/?place=arthur) · [Fit the roof](http://127.0.0.1:3000/fit.html?site=S260&photo=AR) · [Study the photographs](http://127.0.0.1:3000/Denny-Residence.html)
+
+[The Peiser photograph](https://digitalcollections.lib.washington.edu/digital/collection/peiser/id/109) places Arthur Denny’s home on the east side of Front between University and Union. The University of Washington gives 1865 as the construction year. The [Seattle Public Library print](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1215) preserves a conflicting inscription giving 1886. The [1884 Sanborn plan](https://www.loc.gov/item/sanborn09315_001/) already shows the cross wing, two bays and recessed porch at this site. The [1888 plan](https://www.loc.gov/item/sanborn09315_002/) confirms the outline. These later sources guide the 1878 trim and garden. The finish and the exact sequence of additions remain uncertain.
+
+[AR](http://127.0.0.1:3000/?photo=AR&mark=XLDBSBDSR6FD4) and [W](http://127.0.0.1:3000/?photo=W&mark=LAVENWUTPS2VK) show the north wall with one sash, the low rear roof and its two windows. Their similar bearings leave the depth of point 312 poorly constrained. Run `python3 fit_arthur.py` to reproduce the fit with 313 fixed and the ridge parallel to the mapped cross streets. The fitted east peak lies 3.5 m south of 312. Its projection falls within four native pixels of all three observations. The walking viewer keeps both original survey pins.
+
+At Union the 1884 sheet cuts off the far side of Front. Its east property line passes about five metres below the front gable. The adjusted street centre follows this line at a 33 ft offset, preserving the original map picks and the full 66 ft reservation. The height of the stone wall and the number of steps are estimates.
+
 ## The Denny site on Front Street
 
 [Walk to the house](http://127.0.0.1:3000/?place=dennyhome) · [Inspect the fit](http://127.0.0.1:3000/fit.html?site=S072&photo=AZ) · [Compare four photographs](http://127.0.0.1:3000/Denny-Home.html)
@@ -593,7 +604,7 @@ The 1884 sheet stops between Pike and Pine. The 1888 sheet supplies the northern
 
 | Control indices | Use in the reconstruction |
 |---|---|
-| 305, 310 and 312, 313 | Paired roof ends give bearing and length for the Pike cottage and the A. A. Denny home. |
+| 305, 310 and 312, 313 | Paired roof ends give bearing and length for the Pike cottage. At the Denny residence the map supplies the bearing and the image picks constrain length. |
 | 311, 160, 161 | White house in W and the two gables in Y. Single ends constrain height and position. The roofs are assumed to run along the local north axis. |
 | 189, 234, 235, 236 | Savery plinth and three eave corners. The balcony, arch and roof rail follow the reverse view AA. |
 | 238, 272, 273 and 233, 274, 275 | Two upper houses on opposite sides of Second. Roof pitch and the depth of the eastern house are inferred. |

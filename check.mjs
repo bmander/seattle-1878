@@ -1,3 +1,4 @@
+import { sites as fitSites, world as fitWorld, initial as fitStart, camera as fitCamera, projection as fitProject } from "./src/fitGeometry.js";
 import { researchFor } from "./src/research.js";
 import { buildingAt, evidence } from "./src/buildings.js";
 import { walkHit, landing } from "./src/hop.js";
@@ -69,11 +70,17 @@ const measurements = JSON.parse(fs.readFileSync("public/survey/controls.json")).
   (p) => p.marks.filter((m) => m.modeled),
 );
 const controls = new Map(measurements.map((m) => [m.id, { ...m, min: Infinity }]));
+// The mapped bearing at S260 constrains the east tip more tightly than
+// its survey depth. Verify the offset, the mesh and the original picks.
+const site260 = fitSites.S260, fittedEast = fitWorld(site260.points["East peak"]);
+const rawEast = controls.get("LAVENWUTPS2VK");
+assert.equal(rawEast.i,312);
+assert(Math.abs(rawEast.xyz[1]-fittedEast[1]-3.46)<.02 && Math.abs(rawEast.xyz[0]-fittedEast[0])<.3);
 function checkPoints(sc) {
   for (const mesh of sc.children) {
     const v = mesh.geometry.attributes.position.array;
     for (const mark of controls.values()) {
-      const [x, y, z] = mark.xyz;
+      const [x, y, z] = mark.i === 312 ? fittedEast : mark.xyz;
       for (let i = 0; i < v.length; i += 3) {
         const dx = v[i] - x;
         if (dx * dx > mark.min) continue;
@@ -198,6 +205,17 @@ for (const t of [world, extend({}, map, true)]) {
     for (let i=1;i<walk.length;i++) {
       assert(t.clear(...walk[i-1],...walk[i]) && t.clear(...walk[i],...walk[i-1]),"Madison leg "+i);
     }
+  }
+}
+// S260. Cross the boards, climb the stair and turn along the veranda.
+{
+  const {origin:[x,y],treads}=map.arthur;
+  for(const ground of [world,extend({},map,true)]) {
+    const path=[[-310.75,141.2],[-310.75,y-3.67],[x+1.6,y-3.67],[x+1.6,y-7.8]];
+    for(let i=1;i<path.length;i++) {
+      assert(ground.clear(...path[i-1],...path[i]) && ground.clear(...path[i],...path[i-1]));
+    }
+    for(const [a,b,v,z] of treads) assert.equal(ground.height(x+(a+b)/2,y+v),z);
   }
 }
 // S072 retains its lower floor behind the raised Front Street walk.
@@ -454,6 +472,10 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   camera.rotation.set(-.10,.54-Math.PI/2,0,"YXZ");
   camera.updateMatrixWorld();
   assert.equal(buildingAt(pick(baseScene,405,300),map,true)?.id,"S072");
+  camera.position.set(-310.75,world.height(-310.75,141.2)+1.67,-141.2);
+  camera.rotation.set(.244,.335-Math.PI/2,0,"YXZ");
+  camera.updateMatrixWorld();
+  assert.equal(buildingAt(pick(baseScene,405,300),map,true)?.id,"S260");
   camera.position.set(-308.4,world.height(-308.4,-248.5)+1.67,248.5);
   camera.rotation.set(.17,2.49-Math.PI/2,0,"YXZ");
   camera.updateMatrixWorld();
@@ -506,6 +528,12 @@ for (const m of controls.values()) {
 console.log(controls.size, "landmarks near decoded mesh vertices");
 import { toScene } from "./src/coords.js";
 const photos = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos;
+for (const letter of ["W","AR","Z"]) {
+  const q = fitCamera(photos.find(p=>p.letter===letter));
+  const m = q.marks.find(m=>m.i===312);
+  const pixel = fitProject(site260,fitStart(site260),q)["East peak"];
+  assert(Math.hypot(pixel[0]-m.obs[0]*q.w,pixel[1]-m.obs[1]*q.h)<4,letter);
+}
 // Check the entire research index, including both versions of Mill Street.
 {
   const details = JSON.parse(fs.readFileSync("public/survey/details/index.json"));
@@ -529,6 +557,7 @@ const photos = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos
       assert.equal(details.S063.letter,"A");
       assert(site.name.includes("Brotherhood"));
     }
+    assert.equal(record.docs.has("Denny-Residence.html"), site.id === "S260");
     assert.equal(record.docs.has("Denny-Home.html"), site.id === "S072");
     if (site.id === "S072") {
       assert.equal(record.cameras.size,4);
@@ -705,6 +734,7 @@ for(const [x,y] of [[-321,-292],[-323,-268],[-321,-305]]) {
   ray.set(new t.Vector3(x,-41,-y),new t.Vector3(0,-1,0));
   assert(!ray.intersectObjects(baseScene.children).some(hit=>hit.point.y>-54.5));
 }
+for(const [a,b,v] of map.arthur.treads) onSurface(map.arthur.origin[0]+(a+b)/2,map.arthur.origin[1]+v);
 for(const [a,b] of map.dennyhome.treads) onSurface(map.dennyhome.origin[0]+(a+b)/2,map.dennyhome.origin[1]);
 for(const [a,b,c,d] of map.hallDeck) onSurface((a+c)/2,(b+d)/2);
 for(const [a,b,c,d] of map.baxterDeck) onSurface((a+c)/2,(b+d)/2);

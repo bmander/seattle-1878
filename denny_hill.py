@@ -180,7 +180,15 @@ def build(t):
   house(x,y,p,w,hypot(u-x,v-y),z,rise,atan2(x-u,v-y),n,porch=porch)
  # V, W, X, Z. Two-end ridges retain their measured bearings.
  residences.build(t,fits)
- ridge(313,312,11.5,-26.23,3.02,2,1.67)
+ # Preserve the old pane draws for every subsequent house.
+ for _ in range(23):rnd.randrange(7)
+ import arthur
+ t.fittings.begin("S260")
+ first=len(t.obstacles)
+ t.arthur_entry=arthur.build(t)
+ t.fittings.end()
+ t.fittings.runs["S260"]["obstacles"]=[first,len(t.obstacles)]
+ reset()
  peak(48,8.8,11.4,-23.98,2.72,N,color=18)
  peak(314,13.8,17.55,-27.42,4.75,N,2,porch=1.82)
  # Cottages against campus and the ell seen between V and Y.
@@ -323,7 +331,9 @@ def build(t):
  u,v,_=cp(324)
  samples=t.footprints[:first]+t.footprints[last:]+[
    (a,b+7,11.24,14,0),(u,v+6.5,9.61,13,0),(-251,505,7,12,0)]
+ samples=arthur.planting_lots(samples)
  def occupied(x,y,pad):
+  if -299<x<-272 and 134<y<161:return True
   for a,b,w,d,r in t.footprints[first:last]:
    u=(x-a)*cos(r)+(y-b)*sin(r)
    v=(y-b)*cos(r)-(x-a)*sin(r)
