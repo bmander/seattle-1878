@@ -104,6 +104,8 @@ class Fittings:
   specs['S005']=fit_house5.cage(self.runs['S005'],self.t.CP[249],house5.dims)
   import fit_madison, madison
   specs['S441']=fit_madison.cage(self.runs['S441'],madison.dims)
+  import fit_baxter, baxter
+  specs['S064']=fit_baxter.cage(self.runs['S064'],baxter.dims)
   import fit_stewart
   specs.update(fit_stewart.cages(self.runs,self.t.CP))
   from fit_storefronts import storefronts

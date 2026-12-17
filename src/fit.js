@@ -293,6 +293,7 @@ const evidence = {
   S138: "The top step and wall plane stay fixed. AO and M span two walk levels. N and O check the distant cornice. Trim recess reaches its limit in the starting fit. The side window is inferred from AO alone.",
   S273: "270 is the west peak of the south wing. G and AC show the spacing between the gables. Check the second peak in AY and H. The rear lean-to and entrance are inferred.",
   S274: "324 appears to be the southwest corner of the gallery roof. Compare both returned edges in G and AC. H and AY are checks. The upper roof is indistinct.",
+  S064: "Point 319 fixes the porch finial. F shows the south windows and west gable. A and G constrain the Front Street gallery. AC, H and C check the outlines. The landing stays with the seawall.",
   S441: "F and AL constrain the two hips and the recessed porch. AL serves as a comparison when refitting to F here. The original model used both views. Point 245 belongs to the foreground house.",
   S005: "249 fixes the chimney. AB sets the uphill house. F checks its south gable and was used to size the downhill wing and porch. The two wings move together.",
   S002: "F and V constrain the roof relative to spire 315. AC and Z check the gable ends. Three later Olympic Hall photos guide the belfry, glass and cornice. Their local measurements are separate from this fit.",

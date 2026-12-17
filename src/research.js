@@ -1,7 +1,9 @@
 // The register ID identifies the whole structure. A point number can also
 // be another structure's register number (notably point 324 vs site S324).
 const files = {
-  baxter: ["Baxter’s store · photographs, clippings and maps", "Baxter.html"],
+  baxter: ["Compare Front Street · photographs, maps and clippings", "Baxter.html"],
+  baxterMeeting: ["June 4, 1878 · Library annual meeting", "https://www.loc.gov/resource/sn83045610/1878-06-04/ed-1/?sp=3"],
+  baxterTrade: ["July 10, 1878 · Baxter’s advertisement", "https://www.loc.gov/resource/sn83045610/1878-07-10/ed-1/?sp=4"],
   weed: ["The Weed and Leary house · dating the photographs", "Weed-Leary.html"],
   madison: ["Photographs F and AL · 1884 and 1888 plans", "Madison-comparison.jpg"],
   davis: ["The Davis households · census, directories and maps", "House-5.html"],
@@ -25,8 +27,9 @@ const files = {
 export const histories = {
   S064: {
     title: "A library above a liquor wholesaler",
-    text: "In 1878, S. Baxter & Co. sold imported wines, spirits and tobacco at Front and Madison. Upstairs, the YMCA set aside a room for the Seattle Library Association. John Webster lent out books here. The YMCA announced its move to Bethel Hall in May 1879.",
-    studies: ["baxter"],
+    text: "On Tuesday, June 4, 1878, the Seattle Library Association was due to elect officers at 7:30 upstairs at Front and Madison. The YMCA had given the library a room off its hall. Below, Sutcliffe Baxter’s firm sold imported liquor and tobacco to the trade and shipped furs to London.",
+    reconstruction: "In F, the street meets the south wall just below the middle row of windows. The shop door opens onto the raised boardwalk. A stair descends about 6.6 m to the landing.",
+    studies: ["baxter","baxterMeeting","baxterTrade"],
   },
   S274: {
     title: "124 Stewart · J. D. Smith’s house?",
@@ -136,5 +139,5 @@ export function researchFor(site, points) {
     ? "The photographic record identifies " + new Intl.ListFormat("en").format(features) +
       ". The full footprint, finishes and hidden walls remain estimates."
     : "The footprint is estimated. The reference views provide context. No measured feature is attached to this site.");
-  return { title: entry.title, summary, notes: entry.text ? site.notes : "", docs, chapters: chapters(site), cameras };
+  return { title: entry.title, summary, notes: entry.text ? [entry.reconstruction,site.notes].filter(Boolean).join(" ") : "", docs, chapters: chapters(site), cameras };
 }

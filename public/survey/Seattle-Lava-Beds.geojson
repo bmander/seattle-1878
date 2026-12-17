@@ -794,24 +794,24 @@
      [
       [
        [
-        -122.33634558,
-        47.60446173
+        -122.33633768,
+        47.60446054
        ],
        [
-        -122.33624127,
-        47.60450667
+        -122.33620353,
+        47.60451834
        ],
        [
-        -122.33630558,
-        47.60457494
+        -122.33626842,
+        47.60458722
        ],
        [
-        -122.33640989,
-        47.60453
+        -122.33640257,
+        47.60452942
        ],
        [
-        -122.33634558,
-        47.60446173
+        -122.33633768,
+        47.60446054
        ]
       ]
      ]
@@ -824,7 +824,7 @@
     "stage": "control",
     "control_ids": "PECNDOL6ZQIZ4",
     "views": "A C F G H AC",
-    "notes": "Viewfinder’s “new dockhouse” point 319 fixes the porch finial in six views. A shows the gallery at far right. F shows the rear wall with four windows across each of three rows. The footprint, interior and floors below Front Street are estimates.",
+    "notes": "Point 319 locates the turned finial in six photographs. F shows twelve south windows and a west gable. A and G show the gallery rail, canopy and hanging sign. The lettering, shop doors, north windows and exact stair run are estimates.",
     "source": "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1414"
    }
   },

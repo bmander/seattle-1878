@@ -73,6 +73,13 @@ def profile(x,y):
   if u>=44 and u<230 and -61<v<52:
    mill=interp(u,[(44,-51.65),(65,-51.55),(95,-51.02),(121,-50.65),(145,-48.38),(161,-46.77),(181,-44.12),(215,-40.58)])
    h=blend(h,mill+max(0,v-6)*.077,min(1,(u-44)/18,(230-u)/35,(52-v)/28,(v+61)/33))
+ # F places the lip of the Front Street fill near row 520. Tie the
+ # cross section into Madison and ease out before the Denny frontage.
+ if -281<y<-174 and x<-275:
+  w=min(1,(y+281)/26,(-174-y)/45)
+  target=interp(x,[(-325,-46.42),(-315,-46.32),(-306,-46.43),
+                   (-302,-46.68),(-291,-46.58),(-275,-45.86)])
+  h=blend(h,max(h,target),w*w*(3-2*w))
  # Tie the grade under the two Cherry street views into the outer
  # blocks. Preserve Front Street and the separate slope above Mill.
  h=schoolhouse.grade(x,y,cherry.surface(x,y,h,interp,blend))
@@ -524,27 +531,19 @@ for y,length in [(-308,18),(-355,73),(-414,41),(-266,38)]:
   pole(39,course(y-length/2),course(y+length/2),.204,.213)
  for j in range(0,length,5):
   pole(22,(-325.37,y-length/2+j,-54.8),(-325.37,y-length/2+j,land(-325,y-length/2+j)+.12),.147)
-# The solved finial, boathouse and porch at the near right edge of A.
-x,y,h=CP[319]
-chunk()
-pole(22,(x,y,-51.65),(x,y,h-.28),.115)
-pole(2,(x,y,h-.28),(x,y,h),.2,.026)
-block(x,y,.3,.3)
-# Two continuous galleries supported on the photographed corner post.
-for z in [-44.58,h-.53]:
- box(22,x-3.36,y+5,z-.22,7.1,10.17,.22)
- box(2,x+.19,y+5,z-.24,.14,10.3,.24)
- box(2,x-3.36,y,z-.24,7.24,.13,.24)
-for j in [0,4.8,9.84]:
- box(1,x,y+j,-51.71,.16,.16,12)
- box(22,x-4,y+j,-52.2,.17,.17,7.5)
- pole(16,(x,y+j,-45.87),(x-1.05,y+j,-44.76),.086)
-for j in range(46):box(2,x,y+.219*j,-44.58,.058,.058,1.04)
-for j in range(31):box(2,x-.219*j,y,-44.58,.058,.058,1.04)
-box(1,x,y+5,-43.59,.12,10,.12)
-box(1,x-3.35,y,-43.59,6.7,.13,.12)
-house(-331.05,-236.6,9,9.3,'E',3,color=18,custom=(-53.9,-36.3,2.85))
-wharf(-330,-236.6,10,10)
+# S064. Keep the access stair independent of the adjustable warehouse.
+import baxter
+fittings.begin("S064")
+baxter_start=len(obstacles)
+baxter.build(sys.modules[__name__])
+fittings.end()
+fittings.runs["S064"]["obstacles"]=[baxter_start,len(obstacles)]
+baxter_deck=baxter.landing(sys.modules[__name__])
+# Preserve trim and window draws from the former three-storey house.
+rand.randrange(4)
+for _ in range(3):
+ rand.randrange(5);rand.randrange(5)
+ if _:rand.randrange(3)
 
 roof(120,119,survey['photos'][1]['fit'],-53.41,1)
 chunk(-360,-436,1)
@@ -622,7 +621,10 @@ for i,d in [(328,9),(327,13),(326,10),(325,10)]:
 x,y,z=CP[179]
 house(x+5.35,y,8.6,10,'W',1,color=1,custom=(land(x,y)+.33,z,2.4))
 x,y,z=CP[242]
-house(x+7.72,y+4,8.1,12,'W',1,color=18,custom=(land(x,y)+.33,-42.32,2.43))
+# Across the street preserve porch 242. Clear its door and sashes on
+# the raised grade by taking the eave from the porch rather than an
+# independent guessed ridge below the door head.
+house(x+7.72,y+4,8.1,12,'W',1,color=18,custom=(land(x,y)+.10,z+2.98,2.43))
 chunk();box(15,x+.95,y+4,z-.12,1.9,8,.12)
 for j in range(5):box(1,x,y+j*2,-50.8,.11,.11,z+50.8)
 # Upper parapet corners on Front Street. Wall planes, widths and heights are set separately.
@@ -804,7 +806,8 @@ for x,y,Y in [(-311,-411,-312),(-211,-303,-240),(-112,-211,-164)]:
      pole(5,wire(j/5),wire((j+1)/5),.016,.016,4)
   prev=v,h;block(x,v,.28,.28)
 for v in range(-402,-231,3):
- if -324<v< -309 or -300<v< -284:continue
+ # Leave the opening for the stair and stop at Baxter’s south wall.
+ if -324<v< -309 or -300<v< -284 or v>=-249:continue
  chunk(-325,v,1);h=land(-325,v)
  box(22,-325,v,h,.14,.14,1.12)
  pole(22,(-325,v,h+1.02),(-325,v+3,land(-325,v+3)+1.02),.072,.072,4)
@@ -935,7 +938,7 @@ fittings.runs["S441"]["obstacles"]=[madison_start,len(obstacles)]
 madison.yard(sys.modules[__name__])
 fittings.save()
 for k,data in bins.items():write(k,data)
-info=dict(madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

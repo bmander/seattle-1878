@@ -160,6 +160,31 @@ for (const t of [world, extend({}, map, true)]) {
     }
   }
 }
+// Front Street at Madison. Keep the S064 storefront on the raised grade
+// and the stair continuous down to the low timber apron in both phases.
+{
+  const [[x,y,d]] = map.inventory.find(s => s.id === "S064").parts;
+  const flight = map.baxterDeck.slice(3);
+  const path = [point(609),[-315.4,-251],[-308.4,-248.5],[-324,-248],
+                [-336,-248],[-336,-234]];
+  assert.equal(flight.length,36);
+  for (const t of [world,extend({},map,true)]) {
+    assert(Math.abs(t.height(-325,-248)+46.42)<.04);
+    assert(Math.abs(t.height(x+d/2+.68,y)+46.4)<.05);
+    assert(!t.valid(x,y) && t.valid(x+d/2+.68,y));
+    assert(t.clear(-315,-290,-315,-180));
+    for(let i=1;i<path.length;i++) {
+      assert(t.clear(...path[i-1],...path[i]) && t.clear(...path[i],...path[i-1]),"Baxter leg "+i);
+    }
+    let prev=t.height(-325,-248);
+    for(const [a,b,c,d,z] of flight) {
+      const f=t.height((a+c)/2,(b+d)/2);
+      assert(prev>f && prev-f<.19 && Math.abs(f-z)<.001);
+      prev=f;
+    }
+    assert(Math.abs(prev-t.height(-336,-248))<.01);
+  }
+}
 // House 5. Return through the opening in the west fence on Third.
 // The raised lot must meet the steps and keep the lower sashes clear.
 {
@@ -336,6 +361,10 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   camera.rotation.set(.49, .625 - Math.PI / 2, 0, "YXZ");
   camera.updateMatrixWorld();
   assert.equal(buildingAt(pick(baseScene, 405, 300), map, true)?.id, "S002");
+  camera.position.set(-308.4,world.height(-308.4,-248.5)+1.67,248.5);
+  camera.rotation.set(.17,2.49-Math.PI/2,0,"YXZ");
+  camera.updateMatrixWorld();
+  assert.equal(buildingAt(pick(baseScene,405,300),map,true)?.id,"S064");
   camera.position.set(-194, world.height(-194,-214)+1.67, 214);
   camera.rotation.set(.26, .64 - Math.PI / 2, 0, "YXZ");
   camera.updateMatrixWorld();
@@ -566,6 +595,8 @@ function onSurface(x, y) {
     .some((hit) => Math.abs(hit.point.y - world.height(x, y)) < 0.025);
   assert(near, "No geometry underfoot at " + x + "," + y);
 }
+for(const [a,b,c,d] of map.baxterDeck) onSurface((a+c)/2,(b+d)/2);
+onSurface(-315,-240);
 // Check the entire Cherry branch in both directions, including the exact
 // endpoints where the viewer changes direction and the three cross streets.
 for (const [name, [x, y, , , join, , , via = []]] of residences) {

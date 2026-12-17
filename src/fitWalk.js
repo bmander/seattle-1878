@@ -100,6 +100,15 @@ export function applySite(info, id, p) {
     entry.width *= dv;
     entry.treads = entry.treads.map(([lo,hi,y,z,...width]) => [lo*du,hi*du,y*dv,z+p[2],...width.map(w => w*dv)]);
   }
+  if (id === "S064") {
+    // The pier and its flight stay fixed to the seawall. Move the gallery
+    // posts with the shell, retaining the original obstacle array indices.
+    const [first,end] = s.obstacles;
+    info.baxter = {origin:site.parts[0].slice(0,2),axis:[1,0],treads:[],
+      replace:s.obstacles,lots:[...site.parts]};
+    for (const [a,b,c,d] of info.obstacles.slice(first+1,end))
+      info.baxter.lots.push(box([(a+c)/2,(b+d)/2,c-a,d-b,0]));
+  }
   if (siteEntry[id]) {
     // Replace the original collision cells with oriented footprints.
     // Keep array indices intact for the Mill phases.
@@ -142,6 +151,12 @@ export function applySite(info, id, p) {
   for (const i of s.boxes) info.place.boxes[i] = box(info.place.boxes[i]);
   return (group) => {
     for (const mesh of group.children) {
+      if (id === "S064" && mesh.userData.sign === "S. BAXTER & CO.") {
+        const [x,y,z] = mapping([mesh.position.x,-mesh.position.z,mesh.position.y]);
+        mesh.position.set(x,z,-y);
+        mesh.rotation.y += turn;
+        mesh.scale.set(du,p[6]/s.size[2],1);
+      }
       if (id === "S141" && mesh.userData.sign === "OCCIDENTAL") {
         const [x, y, z] = mapping([mesh.position.x, -mesh.position.z, mesh.position.y]);
         mesh.position.set(x, z, -y);

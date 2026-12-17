@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : url.startsWith("coast/") ? "baxter1" : "";
+    url === "grounds.bin" ? "cottageAB1" : url.startsWith("coast/") ? "baxter2" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -18,7 +18,7 @@ function signs(meta, g) {
     c.height = 128;
     const ctx = c.getContext("2d");
     const painted = [
-      "PIONEER DRUG STORE",
+      "S. BAXTER & CO.", "PIONEER DRUG STORE",
       "SPRING-BEDS.",
       "SASH & DOOR FACTORY", "SEATTLE BAKERY",
       "S T O V E S",
@@ -213,7 +213,7 @@ export function extend(terrain, info, early=false) {
   const mill=place.millPhases;
   const without=(items,[first,end])=>items.slice(0,first).concat(items.slice(end));
   const obstacles=early?without(info.obstacles,mill.laterObstacles):info.obstacles;
-  const entries = [info.school, info.church, info.plymouth, info.house5, info.madison, ...Object.values(info.stewart ?? {})].filter(Boolean);
+  const entries = [info.school, info.church, info.plymouth, info.house5, info.madison, info.baxter, ...Object.values(info.stewart ?? {})].filter(Boolean);
   const fittedLots = entries.flatMap((e) => e.lots ?? []);
   const grid=early ? info.grid.map((row,j)=>ys[j]>=-550 ? row : row.map((z,i)=>
     millHeight(...local(xs[i],ys[j]),z,41,LAVA))) : info.grid;
@@ -355,6 +355,9 @@ export function extend(terrain, info, early=false) {
     const deck = ground(x, y);
     if (x < -325) {
       if (deck !== null) return deck;
+      if (x >= -338 && y > -250 && y < -232)
+        for (const surface of info.baxterDeck)
+          if (within(x,y,surface)) return surface[4];
       if (x < info.apron[0]) return -51.65;
       if (!within(x, y, info.apron)) {
         for (const flight of info.flights) {
