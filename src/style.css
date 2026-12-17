@@ -1536,3 +1536,89 @@ main.photo #activeFits{display:none}
 .reading .studyPhoto { max-height:200px }
 .reading .fieldText,.reading .studySummary { font-size:17px }
 .reading .studyFacts,.reading .fieldNote summary,.reading .studyLink { font-size:14px }
+
+/* Find all solved views covering one position on the walk. */
+#spotPhotos {padding:0 17px;font-size:13px}
+#spotPhotos svg, #spotReturn svg {color:var(--gold)}
+#spotList {
+  width:min(500px,94vw);max-width:94vw;padding:22px 0 0;
+  display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 14px 65px #02051085;
+}
+#spotList:not([open]) {display:none}
+#spotPlace,#spotTitle,#spotSummary {margin:0 24px}
+#spotPlace {font-size:11px;letter-spacing:1.8px;padding-right:45px}
+#spotTitle {font-size:31px;margin-top:8px;margin-right:62px}
+#spotSummary {font-size:13px;line-height:1.5;margin-top:8px;margin-bottom:17px;color:#c1ced6}
+#spotRows {overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#65717c transparent}
+#spotRows h3 {
+  font:11px ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;margin:0;
+  background:#1c2b38;color:#c1d6e1;padding:10px 24px;
+}
+.spotRow {
+  display:grid;grid-template-columns:104px 1fr 18px;gap:16px;
+  width:100%;padding:12px 22px;text-align:left;border:none;
+  border-top:1px solid #ffffff18;border-radius:0;background:none;
+}
+.spotRow[aria-current] {background:#48392b}
+.spotRow:focus-visible {outline-offset:-3px}
+.spotThumb {display:grid;place-items:center;background:#080e15;aspect-ratio:100/66;border-radius:6px;overflow:hidden}
+.spotThumb span {display:block;position:relative}
+.spotThumb img {display:block;width:100%;height:100%;position:absolute;inset:0}
+.spotThumb i,#walkPin::before {
+  position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:var(--gold);
+  width:7px;height:7px;box-shadow:0 0 0 1.5px #181816,0 0 0 2.5px #ffe6b7;
+}
+.spotCaption {display:grid;gap:4px;font:19px/1.17 display,Georgia}
+.spotCaption small {display:flex;align-items:center;gap:8px;font:12px ui,sans-serif;color:#bfcbd4}
+.spotCaption b {color:var(--gold);font-weight:400}
+.spotArrow {color:var(--gold);font:20px ui,sans-serif}
+.returnTools {display:flex;gap:7px;align-items:center;justify-self:start}
+#spotReturn {padding:0 12px;gap:6px;min-height:42px}
+#spotReturn svg {width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7}
+#walkPin {position:absolute;width:1px;height:1px;pointer-events:none;color:var(--gold);filter:drop-shadow(0 1px 3px #0009)}
+#walkPin::before {content:"";left:0;top:0;width:9px;height:9px;box-shadow:0 0 0 3px #131d25,0 0 0 5px var(--gold)}
+#walkPin::after {content:"";position:absolute;bottom:8px;left:-1px;width:2px;height:17px;background:currentColor}
+#walkPin span {
+  position:absolute;bottom:24px;transform:translateX(var(--offset));border:1px solid currentColor;
+  background:#111e2bf5;border-radius:6px;padding:5px 9px;white-space:nowrap;font:12px ui,sans-serif;
+}
+#walkPin.below::after {bottom:auto;top:8px}
+#walkPin.below span {bottom:auto;top:24px}
+header h1 {max-width:calc(93.4vw - 620px)}
+@media(max-width:1100px){
+  header h1 {max-width:calc(93.4vw - 410px)}
+  #photos span,#map span {display:none}
+  #photos,#map {padding:0}
+}
+@media(max-width:900px){
+  #spotPhotos span,#spotReturn span {display:none}
+  #spotPhotos {padding:0}
+  #spotReturn {min-height:38px;min-width:38px;padding:0}
+  header h1 {max-width:52vw}
+}
+@media(max-width:620px) {
+  .returnTools {flex-direction:column;gap:3px;align-items:start}
+  #spotReturn {width:100%;min-height:32px}
+  #spotList {padding-top:18px}
+  #spotPlace,#spotTitle,#spotSummary {margin-left:16px}
+  #spotTitle {font-size:26px}
+  #spotRows h3 {padding:9px 16px}
+  .spotRow {grid-template-columns:25% 1fr 14px;gap:11px;padding:11px 16px}
+  .spotCaption {font-size:17px}
+  .spotCaption small {font-size:11px;gap:6px;flex-wrap:wrap}
+}
+@media(max-width:510px){
+  header h1 {margin-top:30px;max-width:89vw}
+}
+@media(max-width:390px){
+  header h1 {margin-top:41px}
+  header .eyebrow svg {display:none}
+  header .eyebrow {font-size:9px;letter-spacing:1px}
+}
+@media(max-height:540px){
+  .returnTools {flex-direction:row;align-items:center}
+  #spotReturn {width:36px}
+  #spotSummary {margin:4px 17px 10px;font-size:12px}
+  #spotTitle {margin-top:2px;font-size:24px}
+}

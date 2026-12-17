@@ -1,3 +1,4 @@
+import { projectPoint } from "./photoGeometry.js";
 // Site-local metres. Yaw is relative to Mill Street. Fixed camera axes are
 // right, up and forward in the original east/north/elevation convention.
 import data from "../public/survey/architecture.json" with { type: "json" };
@@ -129,11 +130,9 @@ export function transform(s, p) {
 }
 export function camera(q) {
   const [w, h] = sizes[q.letter];
-  const f = 0.5 / Math.tan((Math.PI * q.fov) / 360);
   function project(pt) {
-    const [X, Y, Z] = world(pt).map((n, i) => n - q.cam[i]);
-    const [a, b, r] = q.axes.map((t) => t[0] * X + t[1] * Y + t[2] * Z);
-    return r <= 0.05 ? null : [w * (0.5 + (f * a) / r), h * (0.5 - (f * q.aspect * b) / r)];
+    const uv = projectPoint(q, world(pt));
+    return uv && [w*uv[0],h*uv[1]];
   }
   return { ...q, w, h, project };
 }

@@ -3,6 +3,7 @@ import { researchFor } from "./src/research.js";
 import { buildingAt, evidence } from "./src/buildings.js";
 import { walkHit, landing } from "./src/hop.js";
 import { blocked, makeWires } from "./src/funnels.js";
+import { photosAtSpot, frameSpot, sightlineBlocked } from "./src/spotPhotos.js";
 import { frustum, photoLens, toWorld } from "./src/photoGeometry.js";
 import {pointTrips,onPoint} from "./src/peninsula.js";
 import { decode } from "./src/scene.js";
@@ -690,6 +691,52 @@ for (const letter of ["P","AU"]) {
   assert(!blocked(scene,caster,new t.Vector3(0,0,-80)));
   assert(!blocked(scene,caster,new t.Vector3(100,0,-612)));
   console.log("Fixed wireframes, distant stations, occlusion and zoom verified");
+}
+// A photo search uses the entire solved catalog, including cameras behind
+// the walker. The ground point must coincide with the rendered lens.
+{
+  const spot = {x:-371,y:-36,z:world.height(-371,-36)};
+  const surfaces = [...baseScene.children,...campus.children].map(m=>m.geometry);
+  const results = photosAtSpot(photos,spot,surfaces);
+  assert.equal(results.length,11);
+  assert(results.some(m=>m.photo.letter==="B" && !m.obscured));
+  assert(results.some(m=>m.photo.letter==="AY"));
+  assert(results.some(m=>m.obscured));
+  assert.equal(new Set(results.map(m=>m.index)).size,results.length);
+  for(const [i,m] of results.entries()) {
+    assert.equal(m.photo,photos[m.index]);
+    assert(fs.existsSync("dist/survey/thumb/"+m.photo.letter+".jpg"));
+    if(i) {
+      const prev=results[i-1];
+      assert(prev.obscured===m.obscured ? prev.detail>=m.detail : m.obscured);
+    }
+  }
+  const camera = new t.PerspectiveCamera();
+  for (const q of photos) {
+    const crop = {left:0,top:0,scale:1}, w=1000, h=w/q.aspect;
+    photoLens(camera,{...q,crop},{x:0,y:0,width:w,screenW:w,screenH:h});
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    const p=toWorld([spot.x,spot.y,spot.z]).project(camera);
+    const match=results.find(m=>m.photo===q);
+    assert.equal(!!match,Math.abs(p.x)<=1 && Math.abs(p.y)<=1 && p.z<1,q.letter);
+    if(match) assert(Math.hypot(match.uv[0]-(1+p.x)/2,match.uv[1]-(1-p.y)/2)<1e-6);
+  }
+  const q = {cam:[0,0,1.67],axes:[[1,0,0],[0,0,1],[0,1,0]],fov:90,aspect:2};
+  const target={x:0,y:10,z:0};
+  assert.equal(frameSpot(q,{x:0,y:-10,z:0}),null);
+  assert.equal(frameSpot(q,{x:10.01,y:10,z:0}),null);
+  assert.equal(frameSpot(q,{x:0,y:10,z:6.68}),null);
+  assert.deepEqual(photosAtSpot([],target,[]),[]);
+  const wall=new t.BoxGeometry(3,4,1).translate(0,1,-5);
+  wall.setAttribute("ink",new t.Uint8BufferAttribute(new Uint8Array(wall.attributes.position.count),1));
+  assert(sightlineBlocked([wall],q,target));
+  wall.setDrawRange(0,0);
+  assert(!sightlineBlocked([wall],q,target));
+  wall.setDrawRange(0,Infinity);
+  wall.translate(5,0,0);
+  assert(!sightlineBlocked([wall],q,target));
+  console.log("Verified spot search, projected pins, obstruction grouping and geometry updates");
 }
 // The same four image rays must hit the corners of the floating scan and
 // all measured features must still align inside a full-window projection.

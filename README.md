@@ -23,6 +23,12 @@ The fragment uses map latitude and longitude in degrees. `az` is clockwise from 
 
 The optional `walk` value gives the route and distance in metres for Resume. A restored walk starts paused. The link saves the viewpoint and route progress. If a free walk crossed obstacles, Resume can hop back to the route. While comparing a photograph, `?photo=` and `?mark=` still select the photograph and detail. The fragment keeps the walking view to return to.
 
+## Photos of this spot
+
+The pin button at the top of the walk pauses movement and checks all 53 calibrated frames, including cameras outside the viewer’s current field of view. The dot on each thumbnail projects the ground under your feet. Select a row to fly to the camera. The pin stays aligned as you pan, zoom or fade the photograph. **Photos** brings back the list for the same position. **Walk** returns to your saved view. A link with `?photo=B&spot=1` uses the walk fragment to restore the marker.
+
+Results are grouped by estimated sightline, then sorted by image pixels per metre at your depth. The test uses the current town and campus geometry up to eye level. It omits streamed details and foliage cards. A building in the reconstruction may have been absent at the time of the exposure, so possible obstructions remain selectable. No full scan loads until you select a photograph.
+
 ## Inspect a building on the walk
 
 [University](http://127.0.0.1:3000/?stop=1&site=S370) · [Schoolhouse](http://127.0.0.1:3000/?stop=3&site=S000) · [Brown Church](http://127.0.0.1:3000/?stop=4&site=S001) · [Plymouth Church](http://127.0.0.1:3000/?place=plymouth&site=S002)

@@ -54,7 +54,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     port = $("viewport");
   const main = document.querySelector('main');
   let grove=false,roofs=false,stack=false;
-  let flew=false,request=0;
+  let flew=false,request=0,spot=null;
   const scan=$("original");
   async function loadPhoto(photo) {
     const current=++request;
@@ -147,6 +147,18 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       guide.style.width=(b-a)*scale*100+"%";
       guide.style.top=(.237-top)*scale*100+"%";
     }
+    // The walking pin is a projection, never a measured control. Keep it
+    // independent of the scan's opacity and the surveyed landmark layer.
+    const pin = $("walkPin");
+    pin.hidden = !spot;
+    if (spot) {
+      const x = (spot.uv[0]-left)*scale, y = (spot.uv[1]-top)*scale;
+      pin.hidden = x<0 || x>1 || y<0 || y>1;
+      pin.style.left = 100*x+"%";
+      pin.style.top = 100*y+"%";
+      pin.classList.toggle("below",y<.5);
+      pin.style.setProperty("--offset",x<.27?"-8%":x>.73?"-92%":"-50%");
+    }
     for (const el of $("pins").children) {
       const p = q.marks[+el.dataset.idx];
       for (const [node, xy] of [
@@ -163,11 +175,19 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     mix();
     dirty();
   }
-  function zoom(factor, rx = 0.5, ry = 0.5) {
+  function zoom(factor, rx, ry) {
+    // Button zoom targets the walker even near an edge. Wheel zoom stays
+    // anchored to the cursor so the rest of the print can be explored.
+    if (rx === undefined) {
+      if (spot) return crop(...spot.uv, scale * factor);
+      rx = ry = .5;
+    }
     const n = Math.max(1, Math.min(12, scale * factor));
     crop(left + rx / scale + (0.5 - rx) / n, top + ry / scale + (0.5 - ry) / n, n);
   }
   function inspect(id) {
+    if (id) spot=null;
+    $("spotReturn").hidden = !spot;
     const madison = id==="madison" && ["F","AL"].includes(q.letter);
     stack=id==="stack" && !!stackViews[q.letter];
     roofs=id==="roofs" && !!roofViews[q.letter];
@@ -180,10 +200,12 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     if (sites[fit]) $("fitPhoto").href = "fit.html?site="+fit+"&photo="+q.letter;
     const u = new URL(location.href);
     u.searchParams.set("photo", q.letter);
+    if (spot) u.searchParams.set("spot","1");
+    else u.searchParams.delete("spot");
     u.searchParams.delete("map");
     if (split) u.searchParams.set("split", "1");
     else u.searchParams.delete("split");
-    if(!q.plummerSpan || id || roofs || stack)u.searchParams.delete("grove");
+    if(spot || !q.plummerSpan || id || roofs || stack)u.searchParams.delete("grove");
     if(madison)u.searchParams.set("mark","madison");
     else if(stack)u.searchParams.set("mark","stack");
     else if(roofs)u.searchParams.set("mark","roofs");
@@ -256,7 +278,9 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
         $("connections").append(b);
       }
       grove=!!q.plummerSpan && new URLSearchParams(location.search).get("grove")==="1";
-      if(stack){
+      // Aim for about 80 metres across, retaining context on wide panoramas.
+      if (spot) crop(...spot.uv, Math.min(5, spot.width/80));
+      else if(stack){
         const [u,v]=stackViews[q.letter];
         crop(u,v+.018,q.letter==="AB"?8:10.5);
       }
@@ -319,7 +343,9 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       $("connections").append(b);
     });
   }
-  function open(i, id = null, fly = false) {
+  function open(i, id = null, fly = false, match = null) {
+    spot = match;
+    if (spot && active) details(false);
     if (!active) {
       flew=fly;
       if(fly) {
@@ -414,6 +440,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
   }
   function close() {
     active = false;
+    spot=null;
+    $("spotReturn").hidden=$("walkPin").hidden=true;
     request++;
     scan.hidden=true;
     scan.removeAttribute("src");
@@ -422,6 +450,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     details(false);
     const u = new URL(location.href);
     u.searchParams.delete("photo");
+    u.searchParams.delete("spot");
     u.searchParams.delete("grove");
     u.searchParams.delete("split");
     u.searchParams.delete("mark");
@@ -507,7 +536,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
   window.addEventListener(
     "keydown",
     (e) => {
-      if (!active) return;
+      if (!active || $("spotList").open) return;
       e.stopImmediatePropagation();
       if (e.key === "Escape") return close();
       if (e.target === $("mix") || e.target === $("feature")) return;

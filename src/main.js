@@ -11,6 +11,7 @@ import { walkHit, landing } from "./hop.js";
 import controls from "../public/survey/controls.json" with { type: "json" };
 const { photos } = controls;
 import { showMap } from "./atlas.js";
+import { spotList } from "./spotList.js";
 import { surveyUI } from "./survey.js";
 let comparison, oldPose, cameras, flight, inspector;
 function flyTo(target,animate) {
@@ -656,6 +657,7 @@ function restoreView() {
   hashTimer = pendingHash = null;
   const view = parseView(location.hash);
   if (!view || !terrain.valid(view.x, view.y) || !Number.isFinite(terrain.height(view.x, view.y))) return;
+  if ($("spotList").open) $("spotList").close();
   if (pose.photo) comparison.close();
   if ($("atlas").open) $("atlas").close();
   flight = null;
@@ -685,7 +687,7 @@ function restoreView() {
 }
 
 function frame(now) {
-  if ($("atlas").open) {last=now; requestAnimationFrame(frame); return;}
+  if ($("atlas").open || $("spotList").open) {last=now; requestAnimationFrame(frame); return;}
   const dt = clamp((now - last) * 0.001, 0, 0.35);
   last = now;
   let k = (x) => +keys.has(x);
@@ -944,6 +946,7 @@ function wire() {
       return;
     }
     if (e.repeat) return;
+    if (k === " " && e.target === $("spotPhotos")) return;
     if (k === " ") {
       e.preventDefault();
       toggle();
@@ -1045,10 +1048,24 @@ async function init() {
     city.fitParams,
     city.inventory,
   );
+  const surfaces = [block.getObjectByName("base"), ...["house","college","land"].map(name=>viewer.scene.getObjectByName(name))];
+  const spot = spotList(photos, surfaces.map(mesh=>mesh.geometry), () => {
+    if (flight || pose.photo) return null;
+    play(false);
+    keys.clear();
+    stick = [0,0];
+    ptr = null;
+    updateUI();
+    queueView();
+    writeView();
+    return pose;
+  }, match => comparison.open(match.index, null, true, match));
+  $("spotReturn").onclick = () => spot.show(pose.photo);
   jump(stops[(+params.get("stop") || 1) - 1]?.[0] || 0);
   visit(params.get("place"));
   if (wharf() && params.has("metres")) seek(Number(params.get("metres")) || 0);
   restoreView();
+  updateUI();
   queueView();
   window.addEventListener("hashchange", restoreView);
   // A copy from the address bar can precede the next animation frame.
@@ -1057,14 +1074,12 @@ async function init() {
     writeView();
   });
   window.addEventListener("pagehide", writeView);
-  if (params.has("photo"))
-    comparison.open(
-      Math.max(
-        0,
-        photos.findIndex((q) => q.letter === params.get("photo").toUpperCase()),
-      ),
-      params.get("mark"),
-    );
+  if (params.has("photo")) {
+    const i = photos.findIndex(q => q.letter === params.get("photo").toUpperCase());
+    const match = params.get("spot")==="1" && !params.has("mark")
+      ? spot.find(pose).find(m=>m.index===i) : null;
+    comparison.open(Math.max(0,i), params.get("mark"), false, match);
+  }
   else if (params.has("map")) $("map").click();
   else if (params.has("site") && params.get("ui") !== "0") {
     const site = city.inventory.concat(pose.earlyMill ? district.early : [])

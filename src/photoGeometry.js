@@ -2,6 +2,16 @@ import { Vector3, Matrix4, MathUtils } from 'three';
 
 export const toWorld = ([x,y,z]) => new Vector3(x,z,-y);
 
+// Normalized scan coordinates, measured from the top left. Keep the
+// unbounded projection for fitting features outside the image rectangle.
+export function projectPoint(q, xyz) {
+  const [x,y,z] = xyz.map((v,i) => v - q.cam[i]);
+  const [a,b,depth] = q.axes.map(t => t[0]*x + t[1]*y + t[2]*z);
+  if (depth <= .05) return null;
+  const f = .5 / Math.tan(q.fov * Math.PI / 360);
+  return [.5 + (f*a)/depth, .5 - (f*q.aspect*b)/depth];
+}
+
 // The plane distance is for display. Every corner stays on the corresponding
 // image ray, including at stations with several differently rolled exposures.
 export function frustum(q) {
