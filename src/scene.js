@@ -256,7 +256,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, fr
     camera.aspect = canvas.clientWidth / (canvas.clientHeight || 1);
     const panorama =
       pose.y > 88 ||
-      [74, 79, 22, 75, 16, 12, 20, 27, 56, 90, 23, 25, 44, 47, 58, 18, 28, 30, 35, 17, 76, 10, 57, 42].includes(
+      [74, 79, 22, 75, 13, 14, 16, 12, 20, 27, 56, 90, 23, 25, 44, 47, 58, 18, 28, 30, 35, 17, 76, 10, 57, 42].includes(
         pose.photo?.j,
       );
 
