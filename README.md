@@ -487,6 +487,14 @@ Open `?photo=AB&mark=U2X3HK2ISYIZE` and alternate Photo and Model. The roof peak
 
 Run `python3 fit_cottage.py` to recover the opening dimensions. The viewer already contains the rebuilt campus. To repeat the edit from the original Horton-Gloaming.blend campus, run `blender -b Horton-Gloaming.blend --python-exit-code 1 -P fit_cottage.py -P src/export_scene.py -- Campus-AB.blend` from the source root, then run `python3 src/bake.py` with NumPy and embreex installed. The resulting grounds.bin includes the stairs and the two six-over-six windows. The projection tests compare the final decoded corners against AB at the original 2428 × 1664 resolution.
 
+## Baxter’s store at Front and Madison
+
+[Photographs, newspapers and plans](http://127.0.0.1:3000/Baxter.html) · [Waterfront, F](http://127.0.0.1:3000/?photo=F&mark=PECNDOL6ZQIZ4) · [Porch from Madison, A](http://127.0.0.1:3000/?photo=A&mark=PECNDOL6ZQIZ4)
+
+The [Seattle Public Library copy of the 1878 Peterson panorama](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1414) identifies S. Baxter & Co. and the YMCA above. The [June 4, 1878 meeting notice](https://www.loc.gov/resource/sn83045610/1878-06-04/ed-1/?sp=3) places the Library Association over Baxter’s store. Directories give 923 Front in 1885 and the southwest corner of Front and Madison in 1887.
+
+Point 319 locates a finial, with the gallery at the right edge of A. The more prominent pale gable in A is S063, farther south. The water side of S064 in F shows three rows of four windows above the lowest level. The model predates this identification. A proposed 40-foot square building reported in 1876 has a conflicting corner description, so its dimensions have not been imposed on the mesh.
+
 ## The mill and Yesler’s wharf
 
 Continue from stop 8 with **Walk the wharf**, choose the blue line on the map, or start at `?place=wharf`. The 280.2 m walk follows the cargo lane out past the schooner to the freight house. Use `?place=wharf&metres=121` to start by the schooner. Walk back or start at `?place=inbound` to return to the mill. The diagonal north branch can be explored on foot. Switch on Models in the map to compare the deck and buildings with the 1884 layer.

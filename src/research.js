@@ -1,6 +1,7 @@
 // The register ID identifies the whole structure. A point number can also
 // be another structure's register number (notably point 324 vs site S324).
 const files = {
+  baxter: ["Baxter’s store · photographs, clippings and maps", "Baxter.html"],
   weed: ["The Weed and Leary house · dating the photographs", "Weed-Leary.html"],
   madison: ["Photographs F and AL · 1884 and 1888 plans", "Madison-comparison.jpg"],
   davis: ["The Davis households · census, directories and maps", "House-5.html"],
@@ -22,6 +23,11 @@ const files = {
 
 // Add new research here without touching the surveyed coordinates.
 export const histories = {
+  S064: {
+    title: "A library above a liquor wholesaler",
+    text: "In 1878, S. Baxter & Co. sold imported wines, spirits and tobacco at Front and Madison. Upstairs, the YMCA set aside a room for the Seattle Library Association. John Webster lent out books here. The YMCA announced its move to Bethel Hall in May 1879.",
+    studies: ["baxter"],
+  },
   S274: {
     title: "124 Stewart · J. D. Smith’s house?",
     text: "In 1877, Mrs. H. R. Spangle advertised dressmaking at J. D. Smith’s house at Second and Stewart. The directories give no corner. The 1893 Sanborn map shows “Furnished Rooms” here on the northwest corner.",
@@ -88,7 +94,8 @@ export function chapters(site) {
     add("The Lava Beds · looking north on South Second","How the foreground fits P");
   if (["Jackson Street","King Street"].includes(district)) add("South peninsula · Jackson and King streets");
   if (["King Street","Lava Beds"].includes(district)) add("Beacon Hill · looking across the southern flats");
-  if (district === "Waterfront") add("The mill and Yesler’s wharf");
+  if (id === "S064") add("Baxter’s store at Front and Madison");
+  else if (district === "Waterfront") add("The mill and Yesler’s wharf");
   if (district === "First Hill" && !["S000","S001","S002","S005","S441"].includes(id)) add("Looking south from Denny Hill");
   if (district === "Front Street") add("Front Street grade");
   if (district === "Cherry & James" || ["S202","S203","S207"].includes(id)) add("The Cherry Street ascent");

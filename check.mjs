@@ -401,6 +401,13 @@ const photos = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos
     assert.equal(record.docs.has("Weed-Leary.html"), site.id === "S441");
     if (site.source) assert(record.docs.has(site.source));
     if (site.evidence) assert(record.docs.has(site.evidence));
+    assert.equal(record.docs.has("Baxter.html"), site.id === "S064");
+    if (site.id === "S064") {
+      assert.equal(record.cameras.size,6);
+      assert.equal(details.S064.letter,"F");
+      assert.equal(details.S064.point,"PECNDOL6ZQIZ4");
+      assert(site.name.includes("Baxter"));
+    }
     const cover=details[site.id];
     if (cover) {
       const feature=points.find(p=>p.id===cover.point);
