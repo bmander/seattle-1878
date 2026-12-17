@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : url.startsWith("coast/") ? "strand1" : "";
+    url === "grounds.bin" ? "cottageAB1" : url.startsWith("coast/") ? "seneca1" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -224,7 +224,8 @@ export function extend(terrain, info, early=false) {
     const shore = info.strand;
     if (shore && x < shore.bounds[1] && x >= shore.bounds[0] &&
         y >= shore.bounds[2] && y <= shore.bounds[3]) {
-      for (const [l,r,s,n,z] of shore.decks) if (x>=l && x<=r && y>=s && y<=n) return z;
+      for (const [l,r,s,n,z,slope=0] of shore.decks)
+        if (x>=l && x<=r && y>=s && y<=n) return z + (x-l)*slope;
       const {xs,ys,grid} = shore, i = bin(xs,x), j = bin(ys,y);
       const a=(x-xs[i])/(xs[i+1]-xs[i]), b=(y-ys[j])/(ys[j+1]-ys[j]);
       const lo=grid[j], hi=grid[j+1];

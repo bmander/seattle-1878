@@ -136,7 +136,11 @@ export function dennyFocus(s, back = false) {
 // Eye-level starts. The distance along the southbound guide gives the
 // unobstructed point to walk back to when resuming the tour.
 const bluffApproach = [[-211,185],[-305,188],[-310,179],[-312,154]];
+const senecaApproach = [...bluffApproach,[-313,54],[-314,-37],[-325,-37],[-369,-37]];
 export const residences = new Map([
+  ["seneca", [-371,-36,1.885,.135,507.47,"B","Seneca Street landing",senecaApproach]],
+  ["northwharf", [-404,-113,.875,.073,507.47,"AY","North wharf warehouse",
+    [...senecaApproach,[-371,-81],[-371,-113]]]],
   ["bluff", [-320.8,154,3.55,-.267,507.47,"AY","Front Street bluff",bluffApproach]],
   ["strand", [-400,122,-1.59,-.045,507.47,"AC","Beach below Front Street",
     [...bluffApproach,[-325,154],[-333,154],[-345,141],[-351,140],[-363,150],[-379,137],[-391,139],[-399,144],[-399,130]]]],

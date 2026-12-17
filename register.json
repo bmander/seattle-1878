@@ -4226,8 +4226,8 @@
  },
  {
   "id": "S379",
-  "name": "North wharf building",
-  "district": "Waterfront",
+  "name": "North wharf warehouse",
+  "district": "Seneca wharves",
   "stage": "control",
   "controls": [
    {
@@ -4237,22 +4237,23 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Point 116 marks the west ridge end. AY and AC show the gable, B shows a wide sliding door and four windows facing south, and W shows the long roof from the north. The opposite doors, boarding and pier edge are inferred.",
   "parts": [
    [
-    -396.69466,
-    -90.29224,
-    10,
-    13,
+    -387.44466,
+    -96.79224,
+    18.5,
+    10.6,
     0
    ]
   ],
-  "mesh": "supplemental"
+  "mesh": "town",
+  "walk": "northwharf"
  },
  {
   "id": "S380",
   "name": "Tiered dock house",
-  "district": "Waterfront",
+  "district": "Seneca wharves",
   "stage": "control",
   "controls": [
    {
@@ -4261,18 +4262,28 @@
     "feature": "tiered dock house"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "AY"
+  ],
+  "notes": "Point 112 locates the high south gable. B shows stacked loading doors, an attic light and a lower roof falling to the west. AC gives a second angle. The 1884 Star Building label is nearby, but the shapes and dates do not establish a name for this structure.",
   "parts": [
    [
     -376.14508,
-    -8.86718,
-    13,
-    13,
+    -9.01718,
+    8.5,
+    12.7,
+    0
+   ],
+   [
+    -382.59508,
+    -9.96718,
+    4.4,
+    10.8,
     0
    ]
   ],
-  "mesh": "supplemental"
+  "mesh": "town",
+  "walk": "seneca"
  },
  {
   "id": "S381",
@@ -6461,5 +6472,52 @@
   ],
   "mesh": "town",
   "walk": "bluff"
+ },
+ {
+  "id": "S447",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Low warehouse beside the slip",
+  "district": "Seneca wharves",
+  "parts": [
+   [
+    -389.45,
+    -71.5,
+    27.5,
+    8.2,
+    0
+   ]
+  ],
+  "notes": "The light roof beyond the west end of S379 in AY aligns with the outer end of the long warehouse on the 1884 plan. The east end is hidden. Its length comes from the later map and its presence in 1878 is uncertain.",
+  "mesh": "town",
+  "walk": "seneca",
+  "views": [
+   "AY",
+   "B",
+   "AC"
+  ]
+ },
+ {
+  "id": "S448",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Narrow shed beside the trestle",
+  "district": "Seneca wharves",
+  "parts": [
+   [
+    -379.7,
+    -58.35,
+    8.5,
+    17.9,
+    0
+   ]
+  ],
+  "notes": "A low roof breaks the gap just to the right of the warehouse in B. The fit uses the small manufacturing footprint on the 1884 plan. The identification, roof direction and date are tentative. No specific business is assigned.",
+  "mesh": "town",
+  "walk": "seneca",
+  "views": [
+   "B",
+   "AY"
+  ]
  }
 ]

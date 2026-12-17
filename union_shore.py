@@ -13,6 +13,7 @@ import json
 import numpy as np
 from scipy.interpolate import RegularGridInterpolator
 from middle_distance import tree
+import seneca
 
 # Map constraints at University and the little bight below Union. Ease the
 # ends into the older distant mesh on its actual 16 m rows.
@@ -61,7 +62,7 @@ def build(t):
     heights = raw.transpose(1,2,0).copy().view('<i2')[:,:,0]*meta['step']
     original = RegularGridInterpolator((meta['y'],meta['x']),np.maximum(heights,-8))
     xs = list(range(-544,-464,8))+list(range(-464,-325,2))+[-325]
-    ys = list(range(0,305,2))
+    ys = list(range(-160,305,2))
     xx,yy = np.meshgrid(xs,ys)
     coarse = original((yy,xx))-54.65-(xx*xx+yy*yy)/14700000
     grid = []
@@ -89,6 +90,8 @@ def build(t):
                 z = min(z, roofs[key][0]-.61+max(0,gap-1)*.58)
             z = min(z,-52.74+max(0,abs(y-83)-6,x+385.5)*.48)
             z = coarse[j,i]+weight*(z-coarse[j,i])
+            if y < 36:
+                z = seneca.bank(t,x,y,top,coarse[j,i],z,ease)
             z += (top-z)*ease((x+328)/3)
             z = round(float(z),3)
             row.append(z)
@@ -207,7 +210,8 @@ def build(t):
                     timber(u,y+sign*(r+.015),floor,.046,.044,eave-floor,24)
         t.chunk()
     dress(t,ground,sites,rng)
-    return dict(xs=xs,ys=ys,grid=grid,bounds=[xs[0],xs[-1],ys[0],ys[-1]],decks=decks,path=path)
+    piers = seneca.build(t,ground,skiff)
+    return dict(xs=xs,ys=ys,grid=grid,bounds=[xs[0],xs[-1],ys[0],ys[-1]],decks=decks+piers,path=path)
 
 def dress(t,ground,sites,rng):
     U = rng.uniform
@@ -315,9 +319,11 @@ def dress(t,ground,sites,rng):
         t.box(22,x,79.51,-52.34,.22,.22,.47)
         t.box(16,x,79.51,-51.91,.43,.29,.091)
     # An open clinker skiff hauled up above the water. Dressing only.
-    x,y = -402.8,135.4
-    z = ground(x,y)+.05
-    t.rotate(x,y,-.32)
+    skiff(t,-402.8,135.4,ground(-402.8,135.4)+.05,-.32)
+
+
+def skiff(t,x,y,z,angle):
+    t.rotate(x,y,angle)
     t.chunk(x,y,1)
     def rib(i,side,k):
         f = i/12

@@ -66,7 +66,8 @@ def plan():
                 line.append((x,y))
         svg+=f'<polygon fill="{col}" points="{points(line+[(-260,206),(-260,52)])}"/>'
     svg+=rect(-319,55,20.12,150,'#cec4ab')
-    for a,b,c,d,_ in s['decks']:svg+=rect(a,c,b-a,d-c,'#5c493a')
+    for a,b,c,d,*_ in s['decks']:
+        if d>=55:svg+=rect(a,c,b-a,d-c,'#5c493a')
     route=[(-299,154),*s['path'],(-399,130),(-400,122),(-391,110),(-375,97),(-374,79),(-393,79.6),(-408,80)]
     svg+=f'<polyline stroke="#7d3931" fill="none" stroke-width="5" stroke-linejoin="round" stroke-dasharray="10 5" points="{points(route)}"/>'
     for x,y,w,h,_ in sites['S260']['parts']:svg+=rect(x-w/2,y-h/2,w,h,'#142f37')

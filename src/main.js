@@ -501,6 +501,8 @@ function updateUI() {
                   : y > 171
                     ? "Union Street"
                     : "University Hill";
+  if (x < -324 && y >= -119 && y <= 4)
+    title = y < -67 ? "North wharf" : "Foot of Seneca Street";
   if (x < -319 && y > 12 && y < 290)
     title = pose.z < -51 ? "Beach below Front Street" : "Front Street bluff";
   for (const [u, v, , , , , label] of residences.values())

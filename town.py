@@ -876,23 +876,6 @@ for x,y in [(-323,-426),(-311,-493),(-386,-561),(-430,-553)]:
     if j%2==0:pole(22,(X,Y,z+.61),pt(j),.032,.032,5)
    box(13,x+.936*a,Y,z+.8,.09,.11,.77)
   pole(22,(x+.74*a,y+1.2,z+.71),(x+.56*a,y+3.73,z+.45),.053)
-# Preserve the two wharves in the Windward view.
-chunk()
-def distantPeak(x,y,z,w,d,base):
- roof=z-w*.29
- box(2,x,y+d/2,base-3,w,d,roof-base+3)
- for v in (y,y+d):face(2,(x-w/2,v,roof),(x+w/2,v,roof),(x,v,z))
- for sign in [-1,1]:
-  face(15,(x,y,z),(x+sign*w*.5,y,roof),(x+sign*w*.5,y+d,roof),(x,y+d,z))
-  for j in range(2 if roof-base>5 else 1):
-   box(5,x+sign*w*.27,y-.02,base+.84+j*3.5,1.35,.16,1.73)
-# Distant wharves in the upper right of the Windward photograph.
-for i,w in [(116,10),(112,13)]:
- x,y,z=CP[i]
- box(22,(x-w/2-324)/2,y+7,-52, -324-x+w/2,14,.58)
- for k in np.arange(x,-324,4.5):
-  for v in (y+3,y+11):pole(22,(k,v,-54.91),(k,v,-51.96),.22)
- distantPeak(x,y,z,w,13,-51.45)
 # The tree and second pole just west of the existing pole in Kellog.
 # Depth inferred from the sidewalk. The crown is deliberately irregular.
 x,y=-312.2,-540.7

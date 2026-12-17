@@ -321,7 +321,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, fr
     // world coordinates so the reflected geometry stays attached to its piles.
     const u = material.uniforms;
     u.seaPass.value = 0;
-    if (!flight && pose.walk && !pose.photo && pose.x < -370 && (pose.y < -282 || atStrand)) {
+    if (!flight && pose.walk && !pose.photo && ((pose.x < -370 && pose.y < -282) || (atStrand && pose.x < -345))) {
       mirror.copy(camera);
       mirror.layers.disable(1);
       mirror.position.y = 2 * -54.65 - camera.position.y;

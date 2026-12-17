@@ -560,6 +560,7 @@ for (const letter of ["W","AR","Z"]) {
     assert.equal(record.docs.has("Denny-Residence.html"), site.id === "S260");
     assert.equal(record.docs.has("Front-Beach.html"), site.id === "S260" || site.district === "Below Front Street");
     if (site.district === "Below Front Street") assert.deepEqual(references.map(r=>r.photo.letter), ["AC","AY"]);
+    assert.equal(record.docs.has("Seneca.html"),site.district === "Seneca wharves");
     assert.equal(record.docs.has("Denny-Home.html"), site.id === "S072");
     if (site.id === "S072") {
       assert.equal(record.cameras.size,4);
@@ -741,6 +742,24 @@ for(const [a,b] of map.dennyhome.treads) onSurface(map.dennyhome.origin[0]+(a+b)
 for(const [a,b,c,d] of map.hallDeck) onSurface((a+c)/2,(b+d)/2);
 for(const [a,b,c,d] of map.baxterDeck) onSurface((a+c)/2,(b+d)/2);
 onSurface(-315,-240);
+// Cross both ramps, the inside trestle and the working aprons.
+{
+  const walk = [[-325,-37.25],[-345,-37.25],[-369,-37],[-370,-21],[-387,-21],
+    [-370,-21],[-369,-37],[-371,-81],[-371,-113],[-404,-113],[-404,-79.5],
+    [-369,-79.5],[-369,-82],[-342,-82],[-325,-82]];
+  for(const p of walk) onSurface(...p);
+  for(const t of [world,extend({},map,true)]) {
+    for(let i=1;i<walk.length;i++)
+      assert(t.clear(...walk[i-1],...walk[i]) && t.clear(...walk[i],...walk[i-1]), "Pier route "+walk[i]);
+    for (const p of [[-390,-37],[-391,-51],[-356,-51],[-409,-100]])
+      assert(!t.valid(...p),"Open water at "+p);
+    const wharves = map.inventory.filter(s=>s.district==="Seneca wharves");
+    assert.equal(wharves.length,4);
+    for (const site of wharves)
+      for(const [x,y] of site.parts) assert(!t.valid(x,y),site.id);
+  }
+  console.log("Seneca wharves, slip and two approaches verified");
+}
 // The beach and the narrow board return are walkable in both timelines.
 // Check against decoded triangles so a misordered deck bounds array can't
 // turn the whole hillside into a level platform.
@@ -1443,7 +1462,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(sites.length, features.length);
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   const count = stage => sites.filter(s => s.stage === stage).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[128,96,17]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[128,98,17]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){

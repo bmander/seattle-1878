@@ -6955,24 +6955,24 @@
      [
       [
        [
-        -122.33811702,
-        47.60523747
+        -122.33802306,
+        47.60522143
        ],
        [
-        -122.33800485,
-        47.6052858
+        -122.33781555,
+        47.60531084
        ],
        [
-        -122.33809774,
-        47.60538441
+        -122.3378913,
+        47.60539124
        ],
        [
-        -122.33820991,
-        47.60533609
+        -122.33809881,
+        47.60530184
        ],
        [
-        -122.33811702,
-        47.60523747
+        -122.33802306,
+        47.60522143
        ]
       ]
      ]
@@ -6980,12 +6980,12 @@
    },
    "properties": {
     "id": "S379",
-    "name": "North wharf building",
-    "district": "Waterfront",
+    "name": "North wharf warehouse",
+    "district": "Seneca wharves",
     "stage": "control",
     "control_ids": "4SMJR34FTXY6Y",
     "views": "B W AC AY",
-    "notes": "",
+    "notes": "Point 116 marks the west ridge end. AY and AC show the gable, B shows a wide sliding door and four windows facing south, and W shows the long roof from the north. The opposite doors, boarding and pier edge are inferred.",
     "source": ""
    }
   },
@@ -6998,24 +6998,48 @@
      [
       [
        [
-        -122.33848519,
-        47.6059472
+        -122.33845995,
+        47.60595807
        ],
        [
-        -122.33833937,
-        47.60601002
+        -122.33836461,
+        47.60599915
        ],
        [
-        -122.33843227,
-        47.60610863
+        -122.33845536,
+        47.60609549
        ],
        [
-        -122.33857809,
-        47.60604581
+        -122.3385507,
+        47.60605441
        ],
        [
-        -122.33848519,
-        47.6059472
+        -122.33845995,
+        47.60595807
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33850931,
+        47.60593681
+       ],
+       [
+        -122.33845995,
+        47.60595807
+       ],
+       [
+        -122.33853713,
+        47.60604
+       ],
+       [
+        -122.33858648,
+        47.60601873
+       ],
+       [
+        -122.33850931,
+        47.60593681
        ]
       ]
      ]
@@ -7024,11 +7048,11 @@
    "properties": {
     "id": "S380",
     "name": "Tiered dock house",
-    "district": "Waterfront",
+    "district": "Seneca wharves",
     "stage": "control",
     "control_ids": "6MRMTPHRS4NOC",
-    "views": "B AC",
-    "notes": "",
+    "views": "B AC AY",
+    "notes": "Point 112 locates the high south gable. B shows stacked loading doors, an attic light and a lower roof falling to the west. AC gives a second angle. The 1884 Star Building label is nearby, but the shapes and dates do not establish a name for this structure.",
     "source": ""
    }
   },
@@ -10574,6 +10598,92 @@
     "control_ids": "",
     "views": "AC AY",
     "notes": "AY shows a low isolated patch of roof by the water north of the group. AC gives the shoreline context. Its distance along the beach and even the extent of the enclosure are uncertain.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S447",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33828534,
+        47.60539096
+       ],
+       [
+        -122.33797688,
+        47.60552385
+       ],
+       [
+        -122.33803547,
+        47.60558606
+       ],
+       [
+        -122.33834393,
+        47.60545316
+       ],
+       [
+        -122.33828534,
+        47.60539096
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S447",
+    "name": "Low warehouse beside the slip",
+    "district": "Seneca wharves",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "B AC AY",
+    "notes": "The light roof beyond the west end of S379 in AY aligns with the outer end of the long warehouse on the 1884 plan. The east end is hidden. Its length comes from the later map and its presence in 1878 is uncertain.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S448",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33812873,
+        47.60554694
+       ],
+       [
+        -122.33803338,
+        47.60558802
+       ],
+       [
+        -122.33816129,
+        47.60572381
+       ],
+       [
+        -122.33825664,
+        47.60568273
+       ],
+       [
+        -122.33812873,
+        47.60554694
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S448",
+    "name": "Narrow shed beside the trestle",
+    "district": "Seneca wharves",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "B AY",
+    "notes": "A low roof breaks the gap just to the right of the warehouse in B. The fit uses the small manufacturing footprint on the 1884 plan. The identification, roof direction and date are tentative. No specific business is assigned.",
     "source": ""
    }
   },

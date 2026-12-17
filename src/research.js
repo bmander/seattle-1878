@@ -131,6 +131,7 @@ export function chapters(site) {
     add("The Lava Beds · looking north on South Second","How the foreground fits P");
   if (["Jackson Street","King Street"].includes(district)) add("South peninsula · Jackson and King streets");
   if (["King Street","Lava Beds"].includes(district)) add("Beacon Hill · looking across the southern flats");
+  if (district === "Seneca wharves") add("The wharves at Seneca Street");
   if (district === "Below Front Street" || id === "S260") add("The beach below Front Street");
   if (id === "S260") add("The Denny residence near Union");
   if (id === "S072") add("The Denny site on Front Street");
@@ -165,6 +166,11 @@ export function researchFor(site, points) {
   if (["P01","P02"].includes(id)) study("mill");
   if (["S244","S246","S248","S251","S252","S253","S256","S258","S275","S277"].includes(id)) study("houses");
   if (district === "Union & University") study("slope");
+  if (district === "Seneca wharves") {
+    link("Compare the roofs and wharf plan", "Seneca.html");
+    link("Sanborn · 1884 waterfront", files.arthur84[1]);
+    link("Sanborn · 1888 waterfront", files.arthur88[1]);
+  }
   if (district === "Below Front Street") {
     study("beachStudy");
     link("Harris · Seattle, 1875","https://spl.contentdm.oclc.org/digital/collection/p16118coll2/id/77");
