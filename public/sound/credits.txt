@@ -1,0 +1,88 @@
+SEATTLE AT DUSK     /     1 MAY 1878
+An imagined Wednesday evening a few minutes after sunset
+
+In the walk, wear headphones and turn to locate sounds. The speaker switches
+the scene on or off. There is a volume control in Field notes. The bay and
+air have no background sound. These are modern recordings and constructed
+sounds, not recordings or observations of Seattle in 1878.
+
+BIRDS
+The following are iNaturalist audio observations. Excerpts have been trimmed,
+filtered, denoised, level-matched and spatialized. Rates vary slightly between
+birds. Recordings credited CC BY are used under Creative Commons Attribution
+https://creativecommons.org/licenses/by/4.0/
+CC0 is the public domain dedication https://creativecommons.org/publicdomain/zero/1.0/
+Credit applies to the audio, not to photographs or other observation material.
+
+American robin
+  rdodhia, CC BY, Seattle, April 30, 2022, 7:57 pm
+  https://www.inaturalist.org/observations/114079467
+  rachelbuckthorn, CC0, Seattle
+  https://www.inaturalist.org/observations/272109271
+Song sparrow
+  user12, CC BY, Vashon, April 27, 2022, 8:10 and 8:12 pm
+  https://www.inaturalist.org/observations/113191236
+  https://www.inaturalist.org/observations/113191303
+  Joshua Morris, CC0, First Hill, Seattle
+  https://www.inaturalist.org/observations/157356382
+White-crowned sparrow
+  rdodhia, CC BY, Lawton Park, Seattle, May 1, 2022, 8:25 pm
+  https://www.inaturalist.org/observations/114540984
+  user12, CC BY, Vashon
+  https://www.inaturalist.org/observations/158485232
+Spotted towhee
+  Joshua Morris, CC0, Seward Park, Seattle
+  https://www.inaturalist.org/observations/117134671
+Pacific wren
+  Joshua Morris, CC0, Whatcom County
+  https://www.inaturalist.org/observations/83354106
+Killdeer
+  National Park Service Sound Gallery, public domain. Filtered excerpt.
+  https://www.nps.gov/subjects/sound/sounds-killdeer.htm
+  https://www.nps.gov/subjects/sound/gallery.htm
+
+May occurrence and habitat checked against Birds Connect Seattle, BirdWeb.
+https://birdweb.org/birdweb/bird/american_robin
+https://birdweb.org/birdweb/bird/song_sparrow
+https://birdweb.org/birdweb/bird/white-crowned_sparrow
+https://birdweb.org/birdweb/bird/spotted_towhee
+https://birdweb.org/birdweb/bird/pacific_wren
+https://birdweb.org/birdweb/bird/killdeer
+Present-day occurrence cannot establish a historic population. We estimate
+spacing and evening activity separately. The same modeled trees hold the same
+potential singers across visits. A bird may be silent for much of the walk.
+
+HOUSEHOLDS AND WORK
+Piano uses Alexander Holm's Salamander Grand Piano V2, CC BY 3.0.
+https://github.com/Tonejs/audio/tree/master/salamander
+https://creativecommons.org/licenses/by/3.0/
+The modern notes have been resampled, arranged into a short original study
+and filtered to suggest a piano heard through a house wall. No evidence
+places the particular pieces or players at these addresses.
+Dog sound file bark.mp3 is a filtered, faded, mono MP3 adaptation of
+"Barking of a dog" by Amada44, CC BY-SA 3.0. The adaptation is distributed
+under the same license. https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg
+The engines, saw, drive, hammering, cars, door and dishes are synthesized.
+
+The Seattle & Walla Walla reached Newcastle on February 5, 1878.
+https://www.historylink.org/File/247 (Greg Lange)
+The rail alignment and sash works draw on later views AS and AT from 1880.
+A second small milling sound near Seneca is a conjecture. Clarence Bagley,
+History of Seattle, vol. II, 1916, p. 627, puts Star Mills at the foot of
+Seneca from 1875 for a few years. Its precise site and hours are unknown.
+https://archive.org/details/historyofseattle02bagl
+
+LEVELS
+UK HSE, Noise control in sawmilling, reports 95–105 dB for manually fed
+re-saws without engineering controls. That is a modern operator exposure
+range, not a source measurement or a statement about Yesler's equipment.
+https://www.hse.gov.uk/noise/goodpractice/sawmilling.htm
+We assume 100 dBA two metres from the blade during a cut, 92 at the steam
+exhaust and 89 at the drive at the same radius. The shed is open. Each
+source loses about 6 dB per doubling, plus frequency-dependent air absorption
+at an assumed 12 C and 80 percent humidity. Allow at least 5–10 dB uncertainty.
+The estimates exclude individual barriers, reflections, weather gradients
+and masking. Playback adds soft reflections and a generic binaural head
+response. Loud sounds are compressed to protect headroom. Device volume
+sets actual listening levels. Never try to reproduce industrial SPL by ear.

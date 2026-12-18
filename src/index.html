@@ -25,6 +25,8 @@
 <button id="speed" title="Cycle walking speed">1×</button>
 <div id="track"><div id="caption"><span>University</span><em id="remaining"></em><span>Yesler’s Mill</span></div>
 <div id="rail"><div id="fill"></div><div id="dots"></div><input id="seek" type="range" min="0" step=".1" value="0" aria-label="Position along walk"></div></div>
+<button id="sound" disabled aria-pressed="false" aria-label="Evening sounds" title="Hear Seattle at dusk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="quiet" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M15 8.5a5 5 0 0 1 0 7M18 5a9.5 9.5 0 0 1 0 14"/></svg></button>
+<span id="soundStatus" role="status"></span>
 <button id="reset" title="Back to university (R)" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M4 10A8 8 0 1 1 5 17 M4 4V10H10"/></svg></button>
 </div></footer>
 </div>
@@ -89,6 +91,11 @@
 <dialog id="notes"><button class="close" aria-label="Close">×</button>
 <div class="eyebrow">Viewfinder &nbsp; / &nbsp; Field notes</div><h2>Seattle at dusk</h2>
 <p>Follow the purple route from Denny Hill to the Territorial University. The main walk continues past the Horton home, down Front Street through Pioneer Place to the steam mill on Elliott Bay.</p>
+<h3>Wednesday, May 1, 1878 · just after sunset</h3>
+<p>Tap the speaker beside Restart to listen. Headphones work best. Turn in place to follow the saw or listen for a robin behind you. Pausing the walk lets you listen from one spot.</p>
+<label class="soundLevel">Evening volume <input id="loudness" type="range" min="0" max="100" value="75"></label>
+<p id="millEstimate"></p>
+<p>This still evening is imagined. Modern Puget Sound recordings stand in for the spring birds. The mill running late, the piano practice and the timing of yard work are conjectures. <a href="sound/credits.txt" target="_blank" rel="noopener">Sound sources and acoustic estimates</a></p>
 <p>Look south from Denny Hill for Mount Rainier, or west from the end of Yesler’s wharf for the Olympics. In photograph U, Mount Rainier was hand-drawn onto the negative. The real summit falls beyond the right edge of U’s frame. Switch to W or Z to see where it falls in the model.</p>
 <p>Regional relief uses <a target="_blank" rel="noopener" href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> from USGS, NOAA and Canadian sources. The waterfront before filling, forests and weather are estimates. Clouds use <a target="_blank" rel="noopener" href="https://polyhaven.com/a/belfast_sunset_puresky">Belfast Sunset</a> by Dimitrios Savva, Jarod Guest and Greg Zaal. <a href="distance/credits.txt" target="_blank" rel="noopener">Terrain and sky credits</a></p>
 <p>North of campus, explore <a href="?place=union">Union Street</a> or the <a href="?place=cottages">cottage yards</a>. Compare the two gables in <a href="?place=cottages&amp;photo=Y&amp;mark=OBCWOPQPJVGLY&amp;split=1">photo Y</a>. The peaks are survey points. The street entrances, fence lines and depths of the sheds are estimates.</p>

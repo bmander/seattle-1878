@@ -15,6 +15,16 @@ Open [the walk](http://127.0.0.1:3000/) or [Main Street at South Second](http://
 
 The Three.js viewer lives in `src/`. Edit the Python building generators and `register.json` to revise the city. See [Build and check](#build-and-check) for regeneration. The early Blender studies and working research archive are stored separately.
 
+## A still evening on May 1, 1878
+
+Tap the speaker beside Restart to load the sound bank. Start with low volume and use stereo headphones. Turn the view to locate sources, or pause the guided walk and listen in place. Open **Field notes** to change the volume and see an estimate of the mill level at your current position. Muting or hiding the tab suspends audio. The scene has no continuous wind or water sound.
+
+This is an imagined Wednesday just after sunset. We assume the open mill is still working. The engine exhaust, drive and blade have separate positions. For a cut we use 100 dBA at 2 m from the blade, informed by [modern UK HSE operator exposure data](https://www.hse.gov.uk/noise/goodpractice/sawmilling.htm). Exhaust and drive levels at 2 m are guesses of 92 and 89 dBA. Allow at least 5–10 dB uncertainty. Each doubling of range costs about 6 dB plus air absorption in eight octave bands at 12 °C and 80% relative humidity. The calculation sums the received powers and assumes an unobstructed path. Playback adds short reflections, binaural filtering with Web Audio HRTF panners, travel time for discrete events and compression for loud nearby machinery. The estimates describe outdoor levels. Headphone output depends on your equipment and volume setting.
+
+The town has 81 potential songbird territories assigned to modeled vegetation. Robins sing in bouts above the gardens. Song sparrows, white-crowned sparrows and towhees sing less frequently, with Pacific wrens near woodland edges and the occasional killdeer on the flats. These are habitat and spacing assumptions. The modern field recordings include a [white-crowned sparrow in Seattle on May 1 at 8:25 pm](https://www.inaturalist.org/observations/114540984). Individual household activities, distant dogs, hammering, the quieter mill near Seneca, sash works and rail movements are interpretive.
+
+[Recording credits, licenses and assumptions](public/sound/credits.txt) accompany the bank. The regular build uses the checked-in audio files. To regenerate them separately, run `python3 soundscape.py ../sound-cache` with NumPy, SciPy, curl and FFmpeg. The script downloads the licensed samples on first use, synthesizes machinery and household sounds, and measures the encoded clips for the level model.
+
 ## Share a walking view
 
 Copy the address bar after walking, turning or zooming. For example, [look toward Baxter’s gallery](http://127.0.0.1:3000/#lat=47.604537523&lng=-122.335986489&az=274.834&alt=9.74&fov=78.3211&walk=main,609).

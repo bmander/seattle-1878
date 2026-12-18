@@ -28,6 +28,7 @@ import {
 } from "./src/itinerary.js";
 import assert from "node:assert/strict";
 import { parseView, viewHash, viewZoom, walkFov } from "./src/viewHash.js";
+import { townSounds, received, mill, millLevel, eveningScore, randomSeries } from "./src/evening.js";
 import { walkInput } from "./src/walkInput.js";
 // Fingers are separate pointers. Losing one capture must never turn the
 // other finger into a tap, or discard its position for subsequent panning.
@@ -166,6 +167,39 @@ const [campus, meta] = load("grounds.bin");
 const map = JSON.parse(z.gunzipSync(fs.readFileSync("public/coast/index.gz")));
 const world = extend(makeTerrain(campus.getObjectByName("land"), meta.trees), map);
 const [baseScene] = load("coast/base.bin");
+// Still evening. Check absolute reference levels and relative air loss,
+// the campus / working wharf contrast and the actual scheduled sample keys.
+{
+  const trees = makeTerrain(campus.getObjectByName("land"),meta.trees).woods;
+  const town=townSounds(map,world,trees,baseScene.getObjectByName("base").geometry);
+  const ear=([x,y])=>new t.Vector3(x,world.height(x,y)+1.67,-y);
+  const quad=ear(point(0)), hill=ear(point(0,denny)), pier=ear(point(30,wharfPath(map)));
+  assert(Math.abs(received(mill[2],2)-100)<.01);
+  assert(Math.abs(received(mill[2],4)-94)<.1);
+  assert(received(mill[2],500)-received(mill[2],1000)>7);
+  assert(millLevel(quad)>45 && millLevel(quad)<50);
+  assert(millLevel(hill)>39 && millLevel(hill)<44);
+  assert(millLevel(pier)>75 && millLevel(pier)<85);
+  assert(millLevel(quad,false)<millLevel(quad)-4);
+  assert(town.birds.some(b=>b.kind==="robin" && b.at.distanceTo(quad)<40));
+  assert(!town.birds.some(b=>b.at.distanceTo(pier)<50));
+  const seen=new Set(town.loops.map(s=>s.key));
+  const run=eveningScore(town,quad,randomSeries(12));
+  let lastBark=-Infinity;
+  for(let now=0;now<600;now+=.25)run(now,s=>{
+    seen.add(s.key);
+    assert(Number.isFinite(received(s,quad.distanceTo(s.at))));
+    if(s.key==="bark"){
+      assert(quad.distanceTo(s.at)>125 && now-lastBark>=87);
+      lastBark=now;
+    }
+  });
+  for(const id of ["engine","drive","cut0","song0","robin0","crown0","towhee0","wren0",
+    "killdeer0","cars0","cup1","piano0","bark","door"])assert(seen.has(id),id);
+  for(const name of ["evening.mp3","bark.mp3","credits.txt"])
+    assert(fs.readFileSync("dist/sound/"+name).equals(fs.readFileSync("public/sound/"+name)));
+  console.log("Verified evening sound levels, bird territories and ten minutes of scheduled events");
+}
 // Front and Stewart. Climb each approach, then turn the gallery corner.
 for (const t of [world, extend({}, map, true)]) {
   for (const [id, {origin:[x,y],axis:[c,s],treads}] of Object.entries(map.stewart)) {

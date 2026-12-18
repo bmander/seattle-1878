@@ -1,0 +1,217 @@
+import { Vector3, Quaternion } from "three";
+import { eveningScore, townSounds, received } from "./evening.js";
+import bank from "../public/sound/bank.json" with { type:"json" };
+
+const amp = db => 10**(db/20);
+export async function loadSounds(ctx) {
+  const read = async file => {
+    const r = await fetch("sound/"+file+".mp3");
+    if (!r.ok) throw new Error("Missing sound: "+file);
+    return ctx.decodeAudioData(await r.arrayBuffer());
+  };
+  const [evening,bark] = await Promise.all([read("evening"),read("bark")]);
+  return {evening,bark};
+}
+
+// A short stereo scattering tail for outdoor reflections. No continuous
+// background bed. The impulse decays completely in under half a second.
+function reflections(ctx, input, output) {
+  const ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*.46),ctx.sampleRate);
+  for(let c=0;c<2;c++){
+    const data=ir.getChannelData(c);
+    let seed=827+c*92, sample=0;
+    for(let i=0;i<data.length;i++){
+      const t=i/ctx.sampleRate;
+      if(t<.024) continue;
+      seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+      sample=.71*sample+.29*(seed/2147483648-1);
+      data[i]=sample*Math.exp(-13*(t-.024));
+    }
+    for(const [ms,v] of [[43,.91],[76,-.72],[137,.52]])
+      data[Math.round((ms+c*v*4)*ctx.sampleRate/1000)] += v;
+    const norm=.13/Math.sqrt(data.reduce((s,x)=>s+x*x,0));
+    for(let i=0;i<data.length;i++)data[i]*=norm;
+  }
+  const room=ctx.createConvolver();
+  room.normalize=false;
+  room.buffer=ir;
+  input.connect(room).connect(output);
+}
+
+// Three critically damped low passes approximate the air's spectral tilt.
+// Normalize their integrated A-weighted power so distance loss is applied
+// once, using the octave calculation in received().
+function transmission(source,distance,rate) {
+  const km=Math.max(.001,(distance-(source.ref||1))/1000);
+  const fc=Math.min(rate*.46,3490/Math.sqrt(km));
+  const c=Math.tan(Math.PI*fc/rate);
+  const power=bank[source.key].bands.reduce((sum,p,j)=>{
+    const ratio=Math.tan(Math.PI*62.5*2**j/rate)/c;
+    return sum+p/(1+ratio*ratio)**6;
+  },0);
+  return [fc,10*Math.log10(Math.max(power,1e-9))];
+}
+
+export function soundField(ctx,buffers,town,camera,random=Math.random) {
+  const output=ctx.createGain(), mix=ctx.createGain(), sum=ctx.createGain();
+  mix.connect(sum);
+  reflections(ctx,mix,sum);
+  const guard=ctx.createDynamicsCompressor();
+  guard.threshold.value=-10;
+  guard.ratio.value=12;
+  guard.knee.value=8;
+  guard.attack.value=.002;
+  guard.release.value=.28;
+  sum.connect(guard).connect(output);
+  output.gain.value=0;
+  output.connect(ctx.destination);
+  const active=new Set(), local=new Vector3(), inverse=new Quaternion();
+  const score=eveningScore(town,camera.position,random);
+  const epoch=ctx.currentTime;
+  let lastTick=-1;
+  function position(voice,now,fresh) {
+    const {source,pan,level,filters}=voice;
+    const d=local.subVectors(source.at,camera.position).length();
+    // Keep the audio listener at the origin. Rotate world bearings into
+    // ear coordinates, including the actual tilt and roll of photo cameras.
+    local.applyQuaternion(inverse).normalize();
+    const set=(param,value)=>{
+      if(fresh) param.value=value;
+      else param.setTargetAtTime(value,now,.032);
+    };
+    set(pan.positionX,local.x);
+    set(pan.positionY,local.y);
+    set(pan.positionZ,local.z);
+    if(Math.abs(d-voice.distance)<.06)return;
+    voice.distance=d;
+    const [fc,loss]=transmission(source,d,ctx.sampleRate);
+    for(const f of filters)set(f.frequency,fc);
+    const db=received(source,d);
+    // Preserve relative levels uphill. Taper close machinery above 60 dBA
+    // for headphone headroom. Device volume determines actual ear SPL.
+    const target=db<=60?db:60+11*(1-Math.exp((60-db)/11));
+    set(level.gain,amp(target-90-bank[source.key].db-loss));
+  }
+
+  function play(source,delay=0,loop=false) {
+    const d=camera.position.distanceTo(source.at);
+    if(!loop && received(source,d)<25) return;
+    const clip=bank[source.key], node=ctx.createBufferSource();
+    node.buffer=source.key==="bark"?buffers.bark:buffers.evening;
+    node.playbackRate.value=source.rate||1;
+    const pan=ctx.createPanner(), level=ctx.createGain();
+    pan.panningModel="HRTF";
+    pan.rolloffFactor=0;
+    let prev=node;
+    const filters=[];
+    for(let i=0;i<3;i++){
+      const f=ctx.createBiquadFilter();
+      f.type="lowpass";
+      f.Q.value=-6.0206;
+      prev.connect(f);
+      filters.push(f);
+      prev=f;
+    }
+    prev.connect(level).connect(pan).connect(mix);
+    const voice={source,level,pan,filters,distance:Infinity};
+    active.add(voice);
+    position(voice,ctx.currentTime,true);
+    node.onended=()=>{
+      active.delete(voice);
+      node.disconnect();
+      for(const filter of filters)filter.disconnect();
+      level.disconnect();
+      pan.disconnect();
+    };
+    if(loop) {
+      node.loop=true;
+      node.loopStart=clip.start;
+      node.loopEnd=clip.start+clip.length;
+      node.start(ctx.currentTime,clip.start);
+    } else {
+      // Compute travel time at emission. Avoid pitch sweeps during a hop.
+      node.start(ctx.currentTime+delay+d/339,clip.start,clip.length);
+    }
+  }
+  inverse.copy(camera.quaternion).invert();
+  for(const s of town.loops)play(s,0,true);
+  function move() {
+    inverse.copy(camera.quaternion).invert();
+    for(const voice of active)position(voice,ctx.currentTime,false);
+  }
+  function tick() {
+    const time=ctx.currentTime-epoch;
+    if(time-lastTick<.11)return;
+    lastTick=time;
+    score(time,play);
+  }
+  function volume(value) {
+    output.gain.setTargetAtTime(value,ctx.currentTime,.045);
+  }
+  return {move,tick,volume};
+}
+
+export function soundControls(viewer,city,terrain,base) {
+  const button=document.getElementById("sound");
+  const volume=document.getElementById("loudness");
+  const status=document.getElementById("soundStatus");
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio) {
+    button.hidden=true;
+    volume.disabled=true;
+    return;
+  }
+  let ctx,field,loading,interval,sleep,enabled=false;
+  const audible=()=>enabled && !document.hidden;
+  function apply() {
+    clearTimeout(sleep);
+    clearInterval(interval);
+    field?.volume(audible()?(volume.value/100)**1.5:0);
+    if(audible() && field) {
+      field.move();
+      field.tick();
+      interval=setInterval(field.tick,160);
+    } else if(!audible() && ctx) {
+      sleep=setTimeout(()=>ctx.suspend().catch(()=>{}),240);
+    }
+  }
+  function label(message) {
+    button.setAttribute("aria-pressed",enabled);
+    button.title=message;
+    status.textContent=message;
+    if (loading) button.setAttribute("aria-busy","true");
+    else button.removeAttribute("aria-busy");
+  }
+  async function toggle(on) {
+    enabled=on;
+    try {
+      if(on) {
+        ctx ||= new Audio();
+        clearTimeout(sleep);
+        const ready=ctx.resume();
+        if(!field && !loading) {
+          loading=loadSounds(ctx).then(buffers=>{
+            const town=townSounds(city,terrain,viewer.terrain.woods,base.geometry);
+            field=soundField(ctx,buffers,town,viewer.camera);
+          }).finally(()=>loading=null);
+        }
+        label(loading?"Loading evening sounds…":"Mute evening sounds");
+        await Promise.all([ready,loading]);
+      }
+      label(enabled?"Mute evening sounds":"Hear Seattle at dusk");
+    } catch(error) {
+      enabled=false;
+      console.warn("Evening audio unavailable",error);
+      label("Sound unavailable. Tap to retry.");
+    }
+    apply();
+  }
+  button.disabled=false;
+  button.onclick=()=>toggle(!enabled);
+  volume.oninput=()=>field?.volume(audible()?(volume.value/100)**1.5:0);
+  document.addEventListener("visibilitychange",()=>{
+    if(audible()) toggle(true);
+    else apply();
+  });
+  return ()=>{ if(audible()) field?.move(); };
+}

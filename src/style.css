@@ -1591,3 +1591,21 @@ header h1 {max-width:calc(93.4vw - 620px)}
   #spotSummary {margin:4px 17px 10px;font-size:12px}
   #spotTitle {margin-top:2px;font-size:24px}
 }
+
+/* The speaker is independent of the guided walk. */
+#sound {color:var(--gold);border-color:#ffd69754;background:transparent}
+#sound:hover {background:#ffffff16}
+#sound[aria-pressed=true] {background:var(--gold);color:#211b14}
+#sound[aria-pressed=true] .quiet,#sound[aria-pressed=false] .audible {display:none}
+#sound[aria-busy] svg {opacity:.45}
+#soundStatus {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.soundLevel {display:flex;align-items:center;gap:16px;color:var(--gold)}
+#loudness {max-width:55%;flex:1;min-width:0;height:32px;accent-color:var(--gold)}
+@media(max-width:710px) {
+  #bar {grid-template-columns:1fr auto auto auto;column-gap:6px}
+  #go {min-width:0;padding:0 8px;gap:6px}
+}
+@media(max-width:365px) {
+  #bar {padding-inline:8px;column-gap:3px}
+  #go {font-size:12px}
+}

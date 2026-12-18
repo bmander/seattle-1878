@@ -7,6 +7,8 @@ import {pointTrips,onPoint} from "./peninsula.js";
 import {streetFits} from "./fitSolver.js";
 import {camera as fitCamera} from "./fitGeometry.js";
 import { Vector3, TextureLoader } from "three";
+import { soundControls } from "./sound.js";
+import { mill, millLevel } from "./evening.js";
 import { walkInput } from "./walkInput.js";
 import { walkHit, landing } from "./hop.js";
 import controls from "../public/survey/controls.json" with { type: "json" };
@@ -25,7 +27,7 @@ function flyTo(target,animate) {
 }
 import { monitor } from "./monitor.js";
 import { plume } from "./smoke.js";
-let wind;
+let wind, moveListener;
 import { createViewer } from "./scene.js";
 import { bytes, unpack, stream, extend } from "./city.js";
 import {
@@ -742,6 +744,7 @@ function frame(now) {
       (!pose.photo && pose.zoom !== zoomTarget) ||
       !!(r || f || turn || input.active || seekActive);
     viewer.draw(pose, effect, fast, flight, cameras);
+    moveListener?.();
     if (!pose.photo && !flight) inspector.draw();
     dirty = changed = false;
     settle = fast ? now + 180 : 0;
@@ -814,6 +817,10 @@ function wire() {
   $("about").onclick = () => {
     play(false);
     input.reset();
+    const ear = viewer.camera.position;
+    const meters = Math.round(ear.distanceTo(mill[2].at));
+    const cut = Math.round(millLevel(ear)), idle = Math.round(millLevel(ear, false));
+    $("millEstimate").textContent = `From here, ${meters} m from Yesler’s saw, the mill alone would reach about ${cut} dBA during a cut and ${idle} dBA between cuts. These open-air estimates are independent of your playback volume.`;
     $("notes").showModal();
   };
   for (let b of document.querySelectorAll(".close")) b.onclick = () => b.parentElement.close();
@@ -908,7 +915,7 @@ function wire() {
       return;
     }
     if (e.repeat) return;
-    if (k === " " && e.target === $("spotPhotos")) return;
+    if (k === " " && (e.target === $("spotPhotos") || e.target === $("sound"))) return;
     if (k === " ") {
       e.preventDefault();
       toggle();
@@ -1010,6 +1017,7 @@ async function init() {
     city.inventory,
   );
   const surfaces = [block.getObjectByName("base"), ...["house","college","land"].map(name=>viewer.scene.getObjectByName(name))];
+  moveListener=soundControls(viewer,city,terrain,surfaces[0]);
   const spot = spotList(photos, surfaces.map(mesh=>mesh.geometry), () => {
     if (flight || pose.photo) return null;
     play(false);
