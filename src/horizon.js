@@ -183,7 +183,8 @@ function addGrove(scene, material, items) {
   o.renderOrder = 2;
   scene.add(o);
 }
-function relief(data, scene, terrain, trees, local, bounds, frontCut, strandBounds) {
+function relief(data, scene, terrain, trees, local, bounds, city) {
+  const frontCut = city?.frontCut, strandBounds = city?.strand.bounds;
   const nl = data.indexOf(10);
   const { x, y, step } = JSON.parse(new TextDecoder().decode(data.subarray(0, nl)));
   const n = x.length * y.length,
@@ -193,6 +194,22 @@ function relief(data, scene, terrain, trees, local, bounds, frontCut, strandBoun
   for (let i = 0; i < n; i++) {
     let q = ((data[offset + i] | (data[offset + n + i] << 8)) << 16) >> 16;
     h[i] = q === -32768 ? -10000 : q * step;
+  }
+  // The distant terrain was sampled before the creek was cut. Match
+  // the new south edge of the walking grid and taper into Beacon Hill.
+  if (local) {
+    const edge = city.grid[city.ys.indexOf(-870)];
+    const row = y.indexOf(-870);
+    x.forEach((X,i) => {
+      if (X < -224 || X > -48) return;
+      const right = city.xs.findIndex(p => p >= X), left = right-1;
+      const f = (X-city.xs[left])/(city.xs[right]-city.xs[left]);
+      const ground = edge[left]*(1-f)+edge[right]*f;
+      const correction = ground+54.65 - h[row*x.length+i];
+      for (let j=row; y[j]>bounds[3]; j--) {
+        h[j*x.length+i] += correction*T.MathUtils.smoothstep(y[j],bounds[3],-870);
+      }
+    });
   }
   let seed = 1878;
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
@@ -266,7 +283,7 @@ function relief(data, scene, terrain, trees, local, bounds, frontCut, strandBoun
       addGrove(scene, trees, grove);
     }
 }
-export function horizon(shore, ranges, probe, world, slope, frontCut, strandBounds) {
+export function horizon(shore, ranges, probe, world, slope, city) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera();
   probe.wrapS = T.RepeatWrapping;
@@ -343,7 +360,7 @@ export function horizon(shore, ranges, probe, world, slope, frontCut, strandBoun
   });
   const patch = beacon(slope, scene, fractal + air);
   addGrove(scene, trees, patch.grove);
-  relief(shore, scene, terrain, trees, true, patch.bounds, frontCut, strandBounds);
+  relief(shore, scene, terrain, trees, true, patch.bounds, city);
   relief(ranges, scene, terrain, trees, false);
   const sea = new T.Mesh(
     new T.PlaneGeometry(42000, 42000),
@@ -409,6 +426,6 @@ export function horizon(shore, ranges, probe, world, slope, frontCut, strandBoun
     camera.updateProjectionMatrix();
     sea.visible = world.seaPass.value >= 0;
     renderer.render(scene, camera);
-    renderer.clearDepth();
+    if (eye.position.z <= 944) renderer.clearDepth();
   };
 }

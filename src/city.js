@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : url.startsWith("coast/") ? "hill449" : "";
+    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "goodhelp1" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -223,6 +223,7 @@ export function extend(terrain, info, phase=0) {
   const grid=info.grid.map((row,j)=>ys[j]>=-550 ? row : row.map((z,i)=>
     millHeight(...local(xs[i],ys[j]),z,41,phase)));
   const road=phase && mill.vs.map(v=>mill.us.map(u=>millHeight(u,v,-51.55,46,phase)));
+  const creekCells = new Map(place.creek.cells.map(([x,y,h]) => [xs.indexOf(x)+xs.length*ys.indexOf(y),h]));
   function ground(x, y) {
     const shore = info.strand;
     if (shore && x < shore.bounds[1] && x >= shore.bounds[0] &&
@@ -397,6 +398,20 @@ export function extend(terrain, info, phase=0) {
       j = bin(ys, y),
       a = (x - xs[i]) / (xs[i + 1] - xs[i]),
       b = (y - ys[j]) / (ys[j + 1] - ys[j]);
+    // The hollow has a finer triangular mesh than the rest of the hill.
+    if (y < -740) {
+      const [u,v] = local(x,y);
+      const [west,east,south,north,top] = place.creek.bridge;
+      if (u>=west && u<=east && v>=south && v<=north) return top;
+      const patch = creekCells.get(i+xs.length*j);
+      if (patch) {
+        const n = Math.sqrt(patch.length)-1;
+        const col = Math.min(n-1,Math.floor(a*n)), row = Math.min(n-1,Math.floor(b*n));
+        const k = row*(n+1)+col, f = a*n-col, g = b*n-row;
+        return patch[k]*(1-Math.max(f,g)) + patch[k+n+2]*Math.min(f,g) +
+          patch[k+1]*Math.max(f-g,0) + patch[k+n+1]*Math.max(g-f,0);
+      }
+    }
     return (
       plankRise(x, y) +
       Math.max(
@@ -421,9 +436,11 @@ export function extend(terrain, info, phase=0) {
     const deck = ground(x, y);
     const pierHere = x < -360 && onPier(x, y);
     if (!pierHere && deck === null && (x > 61 || y > 610 || y < -731 || x < -500)) {
-      // Only open the new corridor along Mill and the reconstructed yard.
+      // Reach Washington via Third, including the footpath along the creek.
       const [u,v]=local(x,y);
-      if (u<180 || u>598 || v < (u>522 ? -33 : -16) || v>18 || y<ys[0]+1 || x>xs.at(-1)-1) return false;
+      const parish = u>=270 && u<=365 && v>=-102 && v<=0 && y>=-868;
+      const washington = u>=139 && u<270 && Math.abs(v+89)<=10;
+      if (!parish && !washington && (u<180 || u>598 || v < (u>522 ? -33 : -16) || v>18 || y<ys[0]+1 || x>xs.at(-1)-1)) return false;
     }
     if (!pierHere && deck === null && overWater(x,y) && !docks.some((o) => within(x, y, o))) return false;
     if (

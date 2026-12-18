@@ -7866,22 +7866,68 @@
   },
   {
    "type": "Feature",
-   "id": "R306",
+   "id": "S306",
    "geometry": {
-    "type": "Point",
+    "type": "MultiPolygon",
     "coordinates": [
-     -122.33003318,
-     47.60116075
+     [
+      [
+       [
+        -122.33005406,
+        47.60111963
+       ],
+       [
+        -122.32981084,
+        47.60111963
+       ],
+       [
+        -122.32981084,
+        47.60120187
+       ],
+       [
+        -122.33005406,
+        47.60120187
+       ],
+       [
+        -122.33005406,
+        47.60111963
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33007853,
+        47.60114753
+       ],
+       [
+        -122.33005406,
+        47.60114753
+       ],
+       [
+        -122.33005406,
+        47.60117397
+       ],
+       [
+        -122.33007853,
+        47.60117397
+       ],
+       [
+        -122.33007853,
+        47.60114753
+       ]
+      ]
+     ]
     ]
    },
    "properties": {
-    "id": "R306",
-    "name": "Catholic spire",
+    "id": "S306",
+    "name": "Our Lady of Good Help",
     "district": "Mill & Commercial",
-    "stage": "review",
+    "stage": "control",
     "control_ids": "5QT7AXV2GHO56",
     "views": "U V AU",
-    "notes": "Determine date and trace the footprint beneath the spire.",
+    "notes": "Point 306 fixes the cross. The churchyard grade, garden layout, creek banks and plank crossing are estimates. The later transepts are omitted.",
     "source": "https://viewfinder.bmander.com/world?sta=BJFL3VFU3HCQE&focus=U47TZBMJBAT6Y"
    }
   },

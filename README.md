@@ -376,11 +376,11 @@ Captain Leonard Felker built the house in 1853. Mary Ann Conklin managed it, and
 
 Open [the register](http://127.0.0.1:3000/?map=register) from the route map. Search by name, site ID, control number or Viewfinder ID. Select a site and use its photo buttons. The triangles, blocks and lettering printed on the Sanborn sheets belong to those maps. Colored overlays show the modeled town. Open circles are research leads only. The GeoJSON download contains each modeled site as a MultiPolygon and each lead as a Point, in longitude and latitude.
 
-The default 1878 walk has 227 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 222. The default register groups 256 generated footprints into 218 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
+The default 1878 walk has 228 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 223. The default register groups 258 generated footprints into 219 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
 
-* 128 sites use one or more Viewfinder features. A single chimney, sign or roof point can constrain the position without establishing the entire footprint, occupancy or date.
+* 129 sites use one or more Viewfinder features. A single chimney, sign or roof point can constrain the position without establishing the entire footprint, occupancy or date.
 * 99 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
-* 17 leads remain outside the model. Open land means the reconstruction has no evidence-backed building there yet.
+* 16 leads remain outside the model. Open land means the reconstruction has no evidence-backed building there yet.
 
 ## Commercial Street from Mill through Main
 
@@ -425,6 +425,16 @@ The final layout represents a late-1870s interpretation. The 1884 Sanborn tiles 
 3. Fit a specific building. Use multiple points for orientation where possible. With a single image, document the assumed depth and classify it as an estimate. Keep alternate identities out of the walk until resolved. Preserve the ID when changing the stage. Give a modeled record its parts as [x, y, width, depth, rotation in radians] in the town grid, rounded to five decimal places. Each part appears once. Use `mesh=town` for generated geometry. The supplemental outlines are only for pre-existing embedded geometry.
 4. Use `measured.py` for examples of constructing a house on a solved baseline. The resident shell, streamed joinery, map footprint and collisions share a coordinate frame. Reproject in each camera and check a withheld view if available. Note any inferred elevations in the record.
 5. Run `python3 verify.py`, `python3 town.py`, `npm run build` and `npm test`. Run `python3 inventory.py` alone when only metadata changed. It checks the registry against the footprint list and source IDs, then exports the map and GeoJSON. The counts in check.mjs are regression checks for this snapshot. Update them when the survey changes. Review the visible outlines, view dates and access from the street before promoting the result.
+
+### Our Lady of Good Help
+
+[Third Avenue entrance](http://127.0.0.1:3000/?place=goodhelp) · [Washington Street crossing](http://127.0.0.1:3000/?place=rockery) · [Six spire photographs and the 1878 grounds](public/survey/good-help/index.html)
+
+S306 takes the tip of the cross from Viewfinder point 306. Latitude and longitude were locked in the source adjustment. The estimated altitude has a reported standard deviation of 1.17 m. V shows the earlier skyline. U and the two later Beacon Hill photographs postdate the 1882 enlargement. AU may also show the larger church. Only the spire is used as a shared feature.
+
+The dimensions of the nave come from Paul Dorpat’s account. The original west entry and narrow tower follow the early photograph. The floor sits 22.2 m below the cross in this model. Neither the floor nor the creek bed has a surveyed height. The terrain falls into a local hollow without changing the lower Mill Street grade options.
+
+Walk through the opening in the fence on Third or enter from Washington by the south gate. The beds and rockery are behind the east wall. The creek reaches the edge of this study just south of the plank crossing. Its width, bends, fall and crossing design are illustrative.
 
 ### White gable on Mill Street
 
@@ -717,7 +727,7 @@ Rear walls, orchard planting, fences and the parked wagon are conjectural. The w
 
 Viewfinder dates Kellog’s Front Street view to 1878 and Peterson’s wharf panorama to June 1878. Other stations have date ranges or only a lower bound. They supply additional angles. The reconstructed town combines evidence from different dates. A lower bound alone does not establish a photograph’s year.
 
-The snapshot in public/survey/controls.json records station IDs, date windows, photo IDs, blob URLs, camera poses, horizontal fields of view, 274 solved points and 847 positions across 51 photographs. These include 846 Viewfinder observations and one local west peak pick in AP. Of those points, 218 occur in multiple photographs. The geometry uses 191 points with 693 observations. Eighty-three points serve as references only. Image coordinates are normalized from the top left. The original project uses a bottom-origin vertical coordinate. Use the stable ID strings for updates. Numeric indices are local to this export. The two extra photographs AW and AX add 38 local image picks, bringing the total to 53 photographs. AP, AW and AX link to library prints. The other views link to their source stations.
+The snapshot in public/survey/controls.json records station IDs, date windows, photo IDs, blob URLs, camera poses, horizontal fields of view, 274 solved points and 847 positions across 51 photographs. These include 846 Viewfinder observations and one local west peak pick in AP. Of those points, 218 occur in multiple photographs. The geometry uses 192 points with 696 observations. Eighty-two points serve as references only. Image coordinates are normalized from the top left. The original project uses a bottom-origin vertical coordinate. Use the stable ID strings for updates. Numeric indices are local to this export. The two extra photographs AW and AX add 38 local image picks, bringing the total to 53 photographs. AP, AW and AX link to library prints. The other views link to their source stations.
 
 | View | Viewfinder dates | Measurements | RMS at 900 px wide | Evidence and interpretation |
 |---|---|---:|---:|---|

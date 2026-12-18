@@ -150,6 +150,24 @@ void main(){
     local=mix(local,hill,blend);
    }
   }
+  // The street texture ends at the upper Mill blocks. Carry Third
+  // and Washington around the hollow in the south-of-Mill street frame.
+  if(at.y < -720. && at.x > -304.){
+   vec2 q=at.xy+vec2(361.81,586.67);
+   vec2 p=vec2(dot(q,vec2(.843391,-.537300)),dot(q,vec2(.537300,.843391)));
+   if(p.x>142. && p.x<373. && p.y< -3. && p.y> -127.){
+    vec2 lanes=abs(p-vec2(295.,-89.));
+    float edge=smoothstep(142.,162.,p.x)*(1.-smoothstep(353.,373.,p.x))*smoothstep(-127.,-100.,p.y);
+    bool third=lanes.x<lanes.y;
+    if((min(lanes.x,lanes.y)<dist || (p.x>165. && abs(p.y+89.)<11.)) && edge>0.){
+      dist=min(lanes.x,lanes.y);
+      local=third?p.yx:p;
+      width=mix(-2.,third?2.32:1.66,edge);
+    }
+    float gate=abs(p.y+61.53);
+    if(p.x>296. && p.x<308. && gate<dist){dist=gate; width=.89; local=p;}
+   }
+  }
   float patches=noise(at.xy*.31)+.48*noise(at.xy*1.41)-.74;
   float wheel=dist+.27*sin(local.x*.21)+.18*sin(local.x*.61)+.43*patches;
   float groundNoise=noise(at.xy*vec2(6.8,5.3));
@@ -226,6 +244,24 @@ void main(){
  }
  if(k==49){
    col=mix(vec3(.010,.016,.013),vec3(.053,.047,.027),noise(at.xy*4.1))*(.62+.56*grit);
+ }
+ if(at.y < -755. && at.x > -192. && at.x < -62.){
+   // Pale paint, greyed fence boards and the wash on the north line.
+   if(k==2 || k==4)col*=1.44;
+   if(k==29)col=vec3(.054,.056,.061)*(.46+.68*sky)*control*(.86+.23*grit);
+   if(k==20 || k==22 || k==23)col=mix(col,vec3(.038,.034,.031)*(.48+.66*grit)*sky,.38);
+   if(k==37 || k==38 || k==40)col*=1.95;
+ }
+ // Site 306 uses otherwise unused high shade values on landscape faces.
+ if(k==49 && props.w>99.5){
+   if(props.w<100.5){
+     vec2 flow=vec2(dot(at.xy,vec2(.84339,-.5373)),dot(at.xy,vec2(.5373,.84339)));
+     float wave=.58*noise(flow*vec2(3.,15.))+.42*noise(flow*vec2(9.,2.1));
+     float sky=pow(1.-abs(normalize(v).z),2.);
+     col=mix(vec3(.009,.016,.019),vec3(.165,.222,.317),sky*(.32+wave));
+     col+=vec3(.074,.083,.118)*smoothstep(.66,.85,wave)*grit;
+   }else if(props.w<101.5) col=vec3(.021,.014,.011)*(.47+grit);
+   else col=mix(vec3(.17,.093,.018),vec3(.31,.28,.237),noise(at.xy*4.));
  }
  if(k==48){
   vec2 uv=props.yz/255.;

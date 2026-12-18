@@ -4745,10 +4745,10 @@
   "source": "https://viewfinder.bmander.com/world?sta=QF7PWVE3VL6M2&focus=T4ZHWOWX5WCMA"
  },
  {
-  "id": "R306",
-  "name": "Catholic spire",
+  "id": "S306",
+  "name": "Our Lady of Good Help",
   "district": "Mill & Commercial",
-  "stage": "review",
+  "stage": "control",
   "controls": [
    {
     "i": 306,
@@ -4758,14 +4758,29 @@
   ],
   "views": [
    "V",
-   "U"
+   "U",
+   "AU"
   ],
-  "notes": "Determine date and trace the footprint beneath the spire.",
-  "point": [
-   -132.5901934634408,
-   -805.6538046864404
-  ],
-  "source": "https://viewfinder.bmander.com/world?sta=BJFL3VFU3HCQE&focus=U47TZBMJBAT6Y"
+  "notes": "Point 306 fixes the cross. The churchyard grade, garden layout, creek banks and plank crossing are estimates. The later transepts are omitted.",
+  "source": "https://viewfinder.bmander.com/world?sta=BJFL3VFU3HCQE&focus=U47TZBMJBAT6Y",
+  "mesh": "town",
+  "walk": "goodhelp",
+  "parts": [
+   [
+    -126.20235,
+    -809.72331,
+    18.288,
+    9.144,
+    -0.56723
+   ],
+   [
+    -134.69024,
+    -804.31593,
+    1.84,
+    2.94,
+    -0.56723
+   ]
+  ]
  },
  {
   "id": "R302",

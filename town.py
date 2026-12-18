@@ -1,3 +1,4 @@
+import good_help
 import mill_hill
 import house5, madison, front_wall, arthur
 import stewart as stewart_hill
@@ -94,7 +95,8 @@ def profile(x,y):
  h=madison.grade(x,y,h)
  h=house5.grade(x,y,h,CP[249])
  h=plymouth_church.grade(x,y,h,CP[315])
- return mill_hill.grade(x,y,brown_church.grade(x,y,h,CP[336]))
+ h=mill_hill.grade(x,y,brown_church.grade(x,y,h,CP[336]))
+ return good_help.grade(x,y,h)
 cols=[-325,-319,-316,-307,-293,-275,-147,-71,109,155];rows=[-870,-744,-700,-111,-92,58,115,176,304,328,359,401,440,484,512,535,568,635,700,apron[1],apron[3]]+[y for y,z in frontGrade]
 # Calibrated 1884 Sanborn linework, including the change of bearing at Mill.
 from streetscape import Streets
@@ -174,12 +176,16 @@ def write(name,data,fileobj=None):
   f.write(np.diff(indices,prepend=np.int32(0)).view('u1').reshape(-1,4).T.tobytes())
 # Terrain with shared vertices, cut around the original two Blender patches
 a,b,_=bins[tile]
+creek_indices=[]
 for j,y in enumerate(ys):
  for i,x in enumerate(xs):
   a.append((x,y,grid[j][i],41,0,0,26))
   if i*j==0:continue
   if x<=front_wall.FACE and front_wall.SOUTH<y<=front_wall.NORTH:continue
   if x>-71 and x<=109 and y>-111 and y<=115 or x>-147 and x<=-71 and y>-92 and y<=58:continue
+  if -875<y< -745 and -180<x< -60 and good_help.near_channel(xs[i-1],ys[j-1]):
+   creek_indices.append((i-1,j-1))
+   continue
   k=len(a)-1;l=k-len(xs);b.extend([l-1,l,k,l-1,k,k-1])
 # Connect cut edges and cap exposed fill along the bluff.
 for x in [-147,-71,109,-325]:
@@ -918,6 +924,7 @@ street.walk('Front',1,126,174,1.54)
 import union_shore
 strand=union_shore.build(sys.modules[__name__])
 mill_hill.build(sys.modules[__name__])
+good_help.build(sys.modules[__name__],creek_indices)
 fittings.save()
 for k,data in bins.items():write(k,data)
 info=dict(strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])

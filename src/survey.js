@@ -323,6 +323,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
         H: [1120/2300,838/1705,7], G: [62/1400,480/915,4],
       };
       crop(...(framing[q.letter] || [...p.obs, 3]));
+    } else if (p.i === 306) {
+      crop(p.obs[0],p.obs[1]+(q.letter==="AU" ? .019 : .026),q.letter==="AU"?9:10);
     } else if (p.i === 319) {
       // Center the building around the corner finial, which otherwise
       // leaves the west end or the foot of the staircase out of frame.

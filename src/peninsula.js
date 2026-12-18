@@ -2,6 +2,8 @@
 // each branch to Commercial Street, then joins the university-to-mill walk.
 const main = [[0,-279]], king = [...main,[0,-360],[0,-376]];
 export const pointTrips = {
+  goodhelp: [[288,-43,Math.atan2(-18,27),.267],"V",[[97,0],[182,0],[295,0]]],
+  rockery: [[341,-89,1.92,.174],"AU",[[97,0],[182,0],[295,0],[295,-89],[335,-89]]],
   millhill: [[552.5,-4.5,Math.atan2(-10.4,15.5),.161],"K",[[97,0],[182,0],[514,0]]],
   millgable: [[96,-47,Math.atan2(23,-10),.13],"P",[[97,0]]],
   lava: [[96.64,-155.4,Math.PI/2-.01,.039],"P",[[97,0]]],

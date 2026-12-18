@@ -248,11 +248,29 @@ for u,v,r,s,n,H in [(947,-711,38,12,79,14),(905,-716,42,18,49,15),(756,-694,13,1
  for _ in range(n):
   a=U(0,2*pi);f=U(0,1)**.5
   fir(u+r*cos(a)*f,v+s*sin(a)*f,U(.45,1.1)*H)
+# Do not plant procedural firs across measured lines of sight. Preserve
+# the individually placed trees above and consume the same random draws.
+camera=np.array(views[22]['origin'])
+targets=np.array([q['xyz'] for q in au['marks']])
+targets=np.array([(*local(a,b),h) for a,b,h in targets])
+rays=targets-camera
+lengths=np.sum(rays[:,:2]**2,axis=1)
+def obscures_mark(u,v,H):
+ offset=np.array([u,v])-camera[:2]
+ t=(rays[:,:2]@offset)/lengths
+ gap=np.linalg.norm(rays[:,:2]*t[:,None]-offset,axis=1)
+ if np.any((t>0)&(t<1)&(gap<.21*H)&(camera[2]+t*rays[:,2]<land(u,v)+H)):
+  return True
+ # The flanks of the church are also visible below the spire in AU.
+ a,b,c=cp(306)-camera
+ f=(a*offset[0]+b*offset[1])/(a*a+b*b)
+ return 0<f<1 and hypot(a*f-offset[0],b*f-offset[1])<9*f+.2*H and camera[2]+f*(c-20)<land(u,v)+H
 for i in range(2250):
  x=U(L,R);y=U(B,T)
  u,v=local(x,y)
  if U(0,1)<opening(np.array(u),np.array(v)) or land(u,v)<-51.5:continue
- fir(u,v,U(11,31))
+ H=U(11,31)
+ if not obscures_mark(u,v,H):fir(u,v,H)
 # Brush clumps, windfall and snag belts along the edges of the cut.
 for i in range(390):
  u,v=U(830,1140),U(-718,-577)

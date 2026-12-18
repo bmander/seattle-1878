@@ -650,8 +650,8 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   }
   console.log("Verified ground hops, zoom, sky, buildings, occlusion and wharf deck.");
 }
-assert.equal(controls.size, 191);
-assert.equal(measurements.length, 693);
+assert.equal(controls.size, 192);
+assert.equal(measurements.length, 696);
 for (const m of controls.values()) {
   // Rectangular chimney tops are anchored at the center of their caps.
   const radius = [74, 75, 77, 122, 233, 164, 171, 190, 277, 278, 181].includes(m.i) ? 0.5 : 0.34;
@@ -1105,6 +1105,33 @@ const O = map.place.origin,
   S = Math.sin(map.place.angle);
 function uv(u, v) {
   return [O[0] + u * C - v * S, O[1] + u * S + v * C];
+}
+// Our Lady of Good Help. The same physical spire must be visible in
+// all three in-app cameras, independently of the ground underneath it.
+{
+  const site = map.inventory.find(s=>s.id==="S306");
+  const {points} = evidence(site);
+  assert.deepEqual(points[0].views.map(v=>v.photo.letter).sort(), ["AU","U","V"]);
+  const [x,y,length,width] = site.parts[0];
+  assert.equal(length,18.288);
+  assert.equal(width,9.144);
+  assert(!world.valid(x,y));
+  for (const {photo,mark} of points[0].views) {
+    const aim = toWorld(mark.xyz);
+    aim.y -= .22;
+    const cam = toWorld(photo.cam);
+    ray.set(cam,aim.clone().sub(cam).normalize());
+    const hit = ray.intersectObjects(baseScene.children)[0];
+    assert(hit && hit.point.distanceTo(aim)<.1,"Spire obscured in "+photo.letter);
+    assert.equal(buildingAt(hit,map,false)?.id,site.id);
+  }
+  assert(world.clear(...uv(295,-61.53),...uv(305.6,-61.53)),"West gate");
+  assert(world.clear(...uv(329,-89),...uv(329,-51)),"Back garden");
+  assert(world.clear(...uv(120,-89),...uv(357,-89)),"Washington Street crossing");
+  assert(!world.valid(...uv(342,-78)),"Creek is open only at the crossing");
+  for(const p of [[341,-89],[336,-74],[344,-50],[338,-80]])onSurface(...uv(...p));
+  assert(world.height(...uv(341,-89))>world.height(...uv(341,-86)));
+  console.log("S306 spire, garden gates, channel and plank crossing verified");
 }
 // Walk up Mill, then check the sightline through the baked scene from K.
 // This is a single-view estimate. Keep the pixel checks out of the shared solve.
@@ -1668,7 +1695,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(sites.length, features.length);
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   const count = stage => sites.filter(s => s.stage === stage).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[128,99,17]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[129,99,16]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){
@@ -1878,6 +1905,17 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   const [x, y, h] = camera.cam;
   assert(x>bounds[0] && x<bounds[1] && y>bounds[2] && y<bounds[3]);
   assert(grove.length%4===0 && grove.every(Number.isFinite));
+  // A tree card is at most 41.2% of its height in width. Keep the
+  // entire cross visible through the foreground from the AU camera.
+  const spire = toWorld(camera.marks.find(m=>m.i===306).xyz);
+  const start = toWorld(camera.cam);
+  const delta = spire.clone().sub(start);
+  for(let i=0; i<grove.length; i+=4) {
+    const dx=grove[i]-start.x, dz=grove[i+2]-start.z;
+    const f=(dx*delta.x+dz*delta.z)/(delta.x**2+delta.z**2);
+    if(f<=0 || f>=1 || start.y+f*(delta.y-2.4)>grove[i+1]+grove[i+3])continue;
+    assert(Math.hypot(dx-f*delta.x,dz-f*delta.z)>.206*grove[i+3]+f*.82,"AU tree over cross");
+  }
   const geometry=mesh.geometry;
   const ray=new t.Raycaster(toWorld(camera.cam),new t.Vector3(0,-1,0));
   const ground=ray.intersectObject(mesh)[0];

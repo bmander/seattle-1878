@@ -140,7 +140,8 @@ function woodland(trees, material, scene) {
   flush();
 }
 
-export function createViewer(canvas, compressed, shore, ranges, probe, slope, frontCut, strandBounds) {
+export function createViewer(canvas, compressed, shore, ranges, probe, slope, city) {
+  const strandBounds = city.strand.bounds;
   const renderer = new T.WebGLRenderer({
     canvas,
     powerPreference: "low-power",
@@ -190,7 +191,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, fr
   const terrain = makeTerrain(scene.getObjectByName("land"), meta.trees);
   woodland(terrain.woods, material, scene);
   const campus = [...scene.children];
-  const landscape = horizon(shore, ranges, probe, material.uniforms, slope, frontCut, strandBounds);
+  const landscape = horizon(shore, ranges, probe, material.uniforms, slope, city);
   function renderWorld(eye) {
     landscape(renderer, eye);
     renderer.autoClear = false;
@@ -303,6 +304,12 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, fr
       camera.lookAt(focus);
       const frame = Math.max(28.8, 32 / Math.max(0.15, camera.aspect));
       camera.fov = T.MathUtils.radToDeg(2 * Math.atan(frame / (2 * lens)));
+    }
+    // From the far side of the flats, foreground groves need to occlude
+    // the town. Use the relief pass's depth range for this distant view.
+    if (camera.position.z > 944) {
+      camera.near = 1.2;
+      camera.far = 205000;
     }
     const clearCupola = pose.photo?.j === 10 && document.getElementById("cutaway").checked;
     const atStrand = strandBounds && pose.x >= strandBounds[0] && pose.x <= strandBounds[1] &&

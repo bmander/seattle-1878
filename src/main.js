@@ -473,6 +473,8 @@ function updateUI() {
     else if (Math.abs(u) < 16 && Math.abs(v) < 16) title = "Mill & Commercial";
     else if (u >= 42 && u < 112 && v >= -12 && v < 44) title = "Pioneer Place";
     else if (u >= 42 && u <= 139 && v < -12) title = "Lava Beds · South Second";
+    else if (u>270 && v< -22 && u<366 && v> -105)
+      title = v < -82 ? "Washington Street" : u>328 ? "The parish garden" : "Our Lady of Good Help";
     else if (u>520 && Math.abs(v)<36) title="Mill & South Seventh";
     else if (u>220 && Math.abs(v)<20) title="Mill Street hill";
     else if (u > 15 && Math.abs(v) < 15) title = "Mill Street";
@@ -964,7 +966,7 @@ async function init() {
   city = JSON.parse(new TextDecoder().decode(info));
 
   prepareFits(city,params,params.get("street")==="1"?streetFits(photos.map(fitCamera)):{});
-  viewer = createViewer(canvas, grounds, shore, ranges, probe, slope, city.frontCut, city.strand.bounds);
+  viewer = createViewer(canvas, grounds, shore, ranges, probe, slope, city);
   const district=city.place.millPhases;
   Object.assign(pose,millSettings(params,district));
   $("millPhase").value=pose.earlyMill?"early":"later";

@@ -1,6 +1,9 @@
 // The register ID identifies the whole structure. A point number can also
 // be another structure's register number (notably point 324 vs site S324).
 const files = {
+  goodHelp: ["Six views of the spire · early photograph and grounds", "survey/good-help/index.html"],
+  prefontaine: ["HistoryLink · Father Francis Xavier Prefontaine", "https://www.historylink.org/File/3633"],
+  firstChurch: ["Seattle Now & Then · the church before and after 1882", "https://pauldorpat.com/2017/03/11/seattle-now-then-our-lady-of-good-help/"],
   millHill: ["The white gable · photograph, directories and maps", "survey/mill-hill/index.html"],
   beachStudy: ["Compare five waterfront roofs · AY and AC", "Front-Beach.html"],
   arthurStudy: ["Portraits, house plans and roof fit", "Denny-Residence.html"],
@@ -43,6 +46,12 @@ const files = {
 
 // Add new research here without touching the surveyed coordinates.
 export const histories = {
+  S306: {
+    studies: ["goodHelp", "prefontaine", "firstChurch", "map"],
+    title: "Father Prefontaine’s garden",
+    text: "Seattle’s first Catholic church stood at Third and Washington. Father Francis Xavier Prefontaine cleared the wooded lot and helped build the chapel, dedicated in the fall of 1870. Behind it he grew flowers and vegetables and made a rockery beside the creek that drained First Hill.",
+    reconstruction: "The 30 by 60 foot nave faces Third. The earliest photograph shows the little projecting entry, a ladder, washing and a rough board fence. The larger church in the later panoramas gained its wings in 1882.",
+  },
   S449: {
     studies: ["millHill", "map"],
     title: "Could this be Charles Naher’s home?",
@@ -129,6 +138,7 @@ export function chapters(site) {
   const { id, district } = site;
   const result = [];
   const add = (...names) => result.push(...names);
+  if (id === "S306") add("Our Lady of Good Help");
   if (id === "S449") add("White gable on Mill Street");
   if (id === "S441") add("Madison above Second");
   if (id === "S005") add("House 5 near Third and Madison");
