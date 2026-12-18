@@ -90,6 +90,62 @@ def lot(part):
     u,v,l,w,r=part
     return [*world(u,v),l,w,angle+r]
 
+def school_fences(yard,school):
+    # Two lots, about .33 acre per Seattle Schools. AS shows successive
+    # pale runs down the slope. Only the west gable is surveyed. Assume
+    # a 120 ft square behind the south edge of Main's 66 ft reserve.
+    u,_,length,_,_=school
+    west,north=531.,-199.15
+    east,south=west+36.58,north-36.58
+    rng=Random(50)
+    posts=set()
+    def run(x,y,X,Y):
+        along=x!=X
+        distance=abs(X-x)+abs(Y-y)
+        yard.u,yard.v=(x+X)/2,(y+Y)/2
+        yard.block(yard.u,yard.v,distance if along else .14,.14 if along else distance)
+        def point(t):
+            a,b=x+(X-x)*t,y+(Y-y)*t
+            return a,b,yard.land(a,b)
+        bays=max(1,round(distance/2.35))
+        # Retain the white line from the railway yard even after the
+        # close boards and inner rails have streamed out.
+        yard.layer()
+        for i in range(bays+1):
+            a,b,z=point(i/bays)
+            if (a,b) not in posts:
+                posts.add((a,b))
+                yard.box(4,a,b,z-.18,.145,.145,1.75)
+                yard.box(4,a,b,z+1.57,.18,.18,.045)
+            if i:
+                c,d,h=point((i-1)/bays)
+                yard.face(4,(c,d,h-.16),(a,b,z-.16),(a,b,z+1.33),(c,d,h+1.33),ao=19)
+                yard.layer(1)
+                # Runs follow the boundary clockwise from inside the yard.
+                dx,dy=(b-d)*.069*bays/distance,(c-a)*.069*bays/distance
+                for r in (.34,1.13):
+                    yard.rod(24,(c+dx,d+dy,h+r),(a+dx,b+dy,z+r),.063,n=4)
+                yard.layer()
+        yard.layer(1)
+        n=round(distance/.17)
+        width=distance/n-.012
+        for i in range(n):
+            a,b,z=point((i+.5)/n)
+            yard.box(4,a,b,z-.125,width if along else .044,.044 if along else width,
+                     rng.uniform(1.51,1.59),rng.randint(22,28))
+        yard.layer()
+
+    # The school itself fronts Main. Leave an opening next to the
+    # west wall so the steps and the path into the yard stay clear.
+    run(west,north,542.3,north)
+    run(544.45,north,u-length/2,north)
+    run(u+length/2,north,east,north)
+    run(east,north,east,south)
+    run(east,south,west,south)
+    run(west,south,west,north)
+    # Interpret the lower pale line as a boundary one parcel downhill.
+    run(504,north-34,504,north)
+
 def build(t):
     from good_help import Parish
     ox,oy=origin
@@ -245,9 +301,17 @@ def build(t):
     for a,b,c,d in [(326,-228,349,-228),(349,-228,376,-241),(376,-241,376,-247),(376,-251,376,-255),
                     (402,-179,427,-179),(427,-179,427,-159),(432,-179,452,-179),
                     (452,-179,452,-147),(461,-148,461,-139),(461,-135,461,-118),
-                    (504,-199,531,-199),(531,-199,531,-219),(531,-219,566,-219)]:
+                    (504.15,-199.15,530.85,-199.15)]:
         yard.u,yard.v=(a+c)/2,(b+d)/2
         yard.fence(a,b,c,d)
+    school_fences(yard,parts["S050"][0])
+    # Freeze the vegetation sequence independently of changes to fences.
+    # The original cove used a colour and height draw for each of 1,529
+    # boards before placing the shore and hillside vegetation.
+    yard.rng=Random(187805)
+    for _ in range(1529):
+        yard.rng.choice((20,22,23))
+        yard.rng.random()
     for a,b,c,d in [(324,-218,377,-199),(318,-177,380,-116),(401,-251,436,-207),
                     (402,-167,422,-100),(505,-167,562,-121),(220,-176,280,-136)]:
         for i in range(27):

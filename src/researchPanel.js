@@ -105,6 +105,16 @@ export function researchPanel(site, points, references, openPhoto) {
     button.onclick = () => openPhoto(i,mark.id);
     panel.append(button);
   }
+  const trestle = site.id === "S050" && references.find(r => r.photo.letter === "AQ");
+  if (trestle) {
+    const button = el("button","studyPhoto");
+    const image = el("img","");
+    image.src = "survey/thumb/AQ.jpg";
+    image.alt = "Coal trestle with the hillside at the far left";
+    button.append(image, el("span","","AQ · Stetson and Post mill"), el("b","","View →"));
+    button.onclick = () => openPhoto(trestle.i,null);
+    panel.append(button);
+  }
   if (title) panel.append(el("h4","",title));
   panel.append(el("p","studySummary",summary));
   if (view?.photo.source) {

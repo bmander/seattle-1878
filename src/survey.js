@@ -352,7 +352,9 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       };
       crop(...(framing[q.letter] || [...p.obs, 3]));
     } else if (p.i === 50) {
-      crop(p.obs[0],p.obs[1]+(q.letter==="AU" ? .012 : .021),10);
+      // Keep both runs of pale fence below the gable in the King Street crop.
+      if (q.letter === "AS") crop(712/2000,359/1362,6.6);
+      else crop(p.obs[0],p.obs[1]+.012,10);
     } else if (p.i === 306) {
       crop(p.obs[0],p.obs[1]+(q.letter==="AU" ? .019 : .026),q.letter==="AU"?9:10);
     } else if (p.i === 319) {

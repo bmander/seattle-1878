@@ -42,6 +42,10 @@ const files = {
   slope: ["University slope · compare reconstructions", "University-Slope-Comparison.html"],
   houses: ["Denny Hill · six house studies", "survey/houses/index.html"],
   maggs: ["May 1, 1878 · J. S. Maggs’s advertisement, page 3", "https://www.loc.gov/resource/sn83045610/1878-05-01/ed-1/?sp=3"],
+  schoolYard: ["South School · fencing and wide views", "survey/gasworks/index.html#school"],
+  schoolDepot: ["AS · Railway yard, ca. 1880 · SPL 22751", "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2382"],
+  schoolMill: ["AQ · Stetson and Post mill, ca. 1882 · SPL 22761", "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2392"],
+  schoolLots: ["Seattle Public Schools · Gatzert history, pp. 159–160", "https://www.seattleschools.org/wp-content/uploads/2024/04/Building-for-Learning-2022-Gatzert.pdf"],
   southSchool: ["Bagley · History of Seattle, vol. I, p. 164", "https://archive.org/details/historyofseattle01bagl/page/164/mode/1up"],
   fire: ["May 8, 1878 · A Big Blaze", "https://washingtondigitalnewspapers.org/?a=d&d=DAILINT18780508.1.3"],
   gasworks: ["Gas Cove · photographs, map and newspaper accounts", "survey/gasworks/index.html"],
@@ -59,10 +63,10 @@ export const histories = {
     reconstruction: "The yard sits above Washington Street. In 1888 Sanborn marked a 20-foot descent along the church frontage from Mill to Washington. We used that later slope to estimate the earlier ground. Glover’s drawing suggests the creek’s course, though trees hide the bends. The 30 by 60 foot nave retains its small entrance, before the wings and long flights of steps seen in later photographs.",
   },
   S050: {
-    studies:["gasworks","southSchool"],
+    studies:["schoolYard","schoolDepot","schoolMill","schoolLots","southSchool"],
     title:"Two rooms for the south end",
     text:"In June 1873 the school district bought two lots on Main from Thomas Clancy for $765. Charles Coppin built a two-room school that year. Pupils south of Cherry Street attended here. Anna Theobalds was the first principal, assisted by Mary A. Smith.",
-    reconstruction:"The white gable looks down Main toward the creek.",
+    reconstruction:"Look below the white gable in the King Street photograph for pale fences running down the slope. We used the district’s 0.33-acre site to estimate the size of the schoolyard and carried the later fencing back to May 1878.",
   },
   S454: {
     studies:["gasworks","map","fire"],

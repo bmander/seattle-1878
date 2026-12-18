@@ -1198,6 +1198,11 @@ function uv(u, v) {
   const [peak]=evidence(school).points;
   assert.equal(peak.i,50);
   assert.deepEqual(peak.views.map(v=>v.photo.letter),["AS","AU"]);
+  assert.deepEqual(evidence(school).references.map(v=>v.photo.letter),["AQ"]);
+  assert(world.clear(...uv(543.35,-189),...uv(543.35,-217)), "South School gate");
+  for (const [u,v] of [[536,-199.15],[531,-212],[550,-235.73],[567.58,-221],[504,-214]]) {
+    assert(!world.valid(...uv(u,v)), "Schoolyard fence at "+[u,v]);
+  }
   for(const site of map.inventory.filter(s=>/^S(050|45[1-4])$/.test(s.id))){
     for(const [x,y] of site.parts)assert(!world.valid(x,y),site.id+" wall");
   }

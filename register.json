@@ -6630,10 +6630,11 @@
     -0.56723
    ]
   ],
-  "notes": "Point 50 fixes the west ridge end in AS and AU. The side toward Main, steps, and two-room plan are inferred.",
+  "notes": "Point 50 fixes the west ridge end in AS and AU. AQ shows the wider hillside. The Main Street entrance, gate and fence returns are estimates.",
   "mesh": "town",
   "walk": "southschool",
   "views": [
+   "AQ",
    "AS",
    "AU"
   ]

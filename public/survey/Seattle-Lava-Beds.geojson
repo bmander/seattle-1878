@@ -10953,8 +10953,8 @@
     "district": "Gas Cove",
     "stage": "control",
     "control_ids": "UYVJRDXSQII3A",
-    "views": "AS AU",
-    "notes": "Point 50 fixes the west ridge end in AS and AU. The side toward Main, steps, and two-room plan are inferred.",
+    "views": "AQ AS AU",
+    "notes": "Point 50 fixes the west ridge end in AS and AU. AQ shows the wider hillside. The Main Street entrance, gate and fence returns are estimates.",
     "source": ""
    }
   },
