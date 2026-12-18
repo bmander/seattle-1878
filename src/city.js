@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "goodhelp1" : "";
+    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "parishgrade1" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());

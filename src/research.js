@@ -1,6 +1,7 @@
 // The register ID identifies the whole structure. A point number can also
 // be another structure's register number (notably point 324 vs site S324).
 const files = {
+  parishGrade: ["Street elevations · Washington and Mill", "survey/good-help/index.html#grade"],
   goodHelp: ["Six views of the spire · early photograph and grounds", "survey/good-help/index.html"],
   prefontaine: ["HistoryLink · Father Francis Xavier Prefontaine", "https://www.historylink.org/File/3633"],
   firstChurch: ["Seattle Now & Then · the church before and after 1882", "https://pauldorpat.com/2017/03/11/seattle-now-then-our-lady-of-good-help/"],
@@ -47,10 +48,10 @@ const files = {
 // Add new research here without touching the surveyed coordinates.
 export const histories = {
   S306: {
-    studies: ["goodHelp", "prefontaine", "firstChurch", "map"],
+    studies: ["parishGrade", "goodHelp", "prefontaine", "firstChurch", "map"],
     title: "Father Prefontaine’s garden",
     text: "Seattle’s first Catholic church stood at Third and Washington. Father Francis Xavier Prefontaine cleared the wooded lot and helped build the chapel, dedicated in the fall of 1870. Behind it he grew flowers and vegetables and made a rockery beside the creek that drained First Hill.",
-    reconstruction: "The 30 by 60 foot nave faces Third. The earliest photograph shows the little projecting entry, a ladder, washing and a rough board fence. The larger church in the later panoramas gained its wings in 1882.",
+    reconstruction: "The yard sits above Washington Street. In 1888 Sanborn marked a 20-foot descent along the church frontage from Mill to Washington. We used that later slope to estimate the earlier ground. The 30 by 60 foot nave retains its small entrance, before the wings and long flights of steps seen in later photographs.",
   },
   S449: {
     studies: ["millHill", "map"],

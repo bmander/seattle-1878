@@ -432,7 +432,11 @@ The final layout represents a late-1870s interpretation. The 1884 Sanborn tiles 
 
 S306 takes the tip of the cross from Viewfinder point 306. Latitude and longitude were locked in the source adjustment. The estimated altitude has a reported standard deviation of 1.17 m. V shows the earlier skyline. U and the two later Beacon Hill photographs postdate the 1882 enlargement. AU may also show the larger church. Only the spire is used as a shared feature.
 
-The dimensions of the nave come from Paul Dorpat’s account. The original west entry and narrow tower follow the early photograph. The floor sits 22.2 m below the cross in this model. Neither the floor nor the creek bed has a surveyed height. The terrain falls into a local hollow without changing the lower Mill Street grade options.
+The dimensions of the nave come from Paul Dorpat’s account. The original west entry and narrow tower follow the early photograph. The floor sits 22.2 m below the cross in this model. Neither the floor nor the creek bed has a surveyed height. The lower Mill Street grade options remain independent.
+
+[Street grades and photographs](public/survey/good-help/index.html#grade) · The [1888 Sanborn atlas](https://www.loc.gov/item/sanborn09315_002/) gives heights relative to Elliott Bay tide water. Sheets 8 and 13 show 34, 50 and 80 ft along Mill and 14, 30 and 40 ft along Washington at the crossings of Third, Fourth and Fifth in the 1888 numbering. Glover in 1878 calls the church frontage Third. The shared 50 and 30 ft corners agree on both sheets.
+
+In `good_help.py` these readings guide two interpolated street profiles, with tide water provisionally at scene z = −55 m. The walk blends into the existing slopes outside this area. The 20 ft fall over about 89 m along the church block gives a mean grade of 6.8%. Neither the 1888 streets nor the steps of the enlarged church establish a precise 1878 grade. The gate path rises onto a small shoulder under the original nave. The south and rear banks fall toward Washington and the creek. Beacon Hill supplies a sightline check, not an elevation for a hidden street corner.
 
 Walk through the opening in the fence on Third or enter from Washington by the south gate. The beds and rockery are behind the east wall. The creek reaches the edge of this study just south of the plank crossing. Its width, bends, fall and crossing design are illustrative.
 

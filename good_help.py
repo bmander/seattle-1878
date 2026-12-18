@@ -1,6 +1,6 @@
 """Our Lady of Good Help before the 1882 enlargement, site S306.
 
-Local metres east along Mill and north along Third. Point 306 fixes the
+Local metres east along Mill and north along the church frontage. Point 306 fixes the
 cross. The two early views constrain proportions, not absolute elevations.
 """
 from math import sin, cos, pi, hypot, atan2, ceil
@@ -11,7 +11,14 @@ from mill_hill import smooth
 WIDTH, LENGTH = 30*.3048, 60*.3048
 SETBACK = 1.57  # centre of the bell frame behind the west gable
 FLOOR = -39.52
-BRIDGE = (337., 345., -90.6, -87.4, -43.28)
+# Street spot heights in feet, Sanborn 1888 sheets 8 & 13. The sheets
+# call this frontage Fourth, while Glover (1878) calls it Third.
+#                 u, Mill, Washington
+SECTIONS = ((198,34,14), (295,50,30), (390,80,40))
+FOOT = .3048
+ZERO = -55.  # adopt Elliott Bay tide water as approximate project sea level
+CROSSING = -89.
+
 
 def lots(point):
     u,v = local(*point[:2])
@@ -19,17 +26,51 @@ def lots(point):
             [*world(u-SETBACK-.92,v),1.84,2.94,angle]]
 
 def hollow(v):
-    # Southward fall across the lot, from the head of the visible reach.
-    return -42.70 + .032*(v+62)
+    # The open cut, unlike the later street, drops below the interpolation
+    # between the two Washington corners. The current runs south.
+    return ZERO + 8.80 + .060*(v-CROSSING)
+
+BRIDGE = (337., 345., CROSSING-1.6, CROSSING+1.6, hollow(CROSSING)+.22)
+
+def street_surface(u,v):
+    # Ease the western end of Washington down to the existing low ground
+    # behind the Mill shops. Do not extend the surveyed slope to the shore.
+    a,b = SECTIONS[:2] if u<SECTIONS[1][0] else SECTIONS[1:]
+    t=(u-a[0])/(b[0]-a[0])
+    mill=a[1]+(b[1]-a[1])*t
+    washington=a[2]+(b[2]-a[2])*t
+    if u<a[0]:
+        washington=a[2]+(11.2-a[2])*(a[0]-u)/(a[0]-137)
+    return ZERO+FOOT*(mill+(washington-mill)*v/CROSSING)
 
 def grade(x,y,h):
-    if y > -690 or x < -288 or x > 0: return h
-    u,v = local(x,y)
-    blend = smooth((u-202)/87)*smooth((403-u)/53)*smooth((-v-6)/43)*smooth((v+158)/46)
-    if not blend: return h
-    pad = FLOOR-.68 + .019*(u-310)+.021*(v+62)
-    yard = pad+(hollow(v)-pad)*smooth((u-326)/11)
-    return h+(yard-h)*blend
+    if y > -615 or x < -310 or x > 106: return h
+    u,v=local(x,y)
+    # Fade into the existing Mill approach, courthouse hill, and upper
+    # First Hill. Do not extrapolate a closed depression under the creek.
+    west=smooth((-v-33)/40)
+    blend=(smooth((u-169+34*west)/(29-22*west))*smooth((517-u)/112)*
+           smooth((34-v)/30)*smooth((v+180)/67))
+    if not blend:return h
+    ground=street_surface(u,max(-119,v))
+    # A shoulder under the nave. Preserve the short early entry, leaving
+    # more sill exposed on the south, and let the yard break down to the
+    # road on two sides. There was no full-width 1882 terrace here yet.
+    shoulder=sin(.34*v+1.5)+.52*sin(.57*v)
+    bench=(smooth((u-290+shoulder)/16)*smooth((v+86+.75*sin(u*.34))/20)*
+           smooth((-v-19)/27)*smooth((345-u)/11))
+    pad=FLOOR-.87-.018*(u-310)+.047*(v+62)
+    ground+=(pad-ground)*bench
+    # Keep some rough ground on the verges and a worn path up to the gate.
+    slope=smooth((u-294)/4)*smooth((332-u)/7)*smooth((v+86)/6)*smooth((-v-31)/8)
+    gate=smooth((307-u)/5)*smooth((2.8-abs(v+61.53))/1.6)
+    ground+=slope*(.099*sin(.75*u+.28*v)*sin(.58*v)-.10*gate)
+    # The creek runs behind the kitchen beds. Flatten the last few
+    # metres at the abutments so the water stays inside the incised banks.
+    ravine=(smooth((u-327)/10)*smooth((376-u)/30)*
+            smooth((-v-9)/35)*smooth((v+146)/33))
+    ground+=(hollow(v)-ground)*ravine
+    return h+(ground-h)*blend
 
 def course(v):
     return 341 + 1.27*sin(.161*(v+89)) + .44*sin(.38*(v+89))
@@ -187,7 +228,10 @@ class Parish:
                     box(13,x-2.1,y+s*k,z+a+.04,.04,.228,h-.08)
             box(14,x-2.13,y+s*.116,z+.96,.08,.076,.14)
             self.layer()
-        for i in range(4):box(22,x-2.12-.327*i,y,z-.195*(i+1),.37,2.11,.18)
+        # Seat the bottom riser in the baked slope at the west gate.
+        rise=(z-self.land(x-3.10,y))/4
+        for i in range(4):
+            self.box(22,x-2.12-.327*i,y,z-rise*(i+1)-.06,.37,2.11,rise+.047)
         self.block(x-2.62,y,1.49,2.1)
         # Square belfry, open dark lancets, octagonal shingled spire and cross.
         u=x+SETBACK
@@ -306,7 +350,7 @@ class Parish:
             for j in range(12):
                 self.face(29,cloth(j,0),cloth(j+1,0),cloth(j+1,1),cloth(j,1),ao=22+j%4)
         for x in [321.91,322.39]:
-            self.rod(16,(x,-54.8,FLOOR-.6),(x,-57.15,FLOOR+6.53),.043)
+            self.rod(16,(x,-54.8,self.land(x,-54.8)-.07),(x,-57.15,FLOOR+6.53),.043)
         for i in range(20):
             b,z=-54.9-i*.113,FLOOR-.27+.343*i
             self.rod(16,(321.91,b,z),(322.39,b,z),.029)
@@ -347,6 +391,16 @@ class Parish:
         for i in range(96):
             a,b=R.uniform(305.4,327),R.uniform(-77.6,-76.4)
             self.tuft(a,b,self.land(a,b),R.uniform(.18,.43),i%3==0)
+        # Leave the cartway, gate path and Washington crossing bare. Tufts
+        # follow the exposed shoulders, in small clumps rather than rows.
+        self.layer(1)
+        for i in range(92):
+            a,b=(R.uniform(299,304.8),R.uniform(-78,-43)) if i<50 else (
+                R.uniform(305,332),R.uniform(-84,-77))
+            for _ in range(R.randrange(2,6)):
+                u,v=a+R.uniform(-.64,.64),b+R.uniform(-.46,.46)
+                if abs(v-self.v)<1.66 or abs(u-329)<1.42:continue
+                self.tuft(u,v,self.land(u,v),R.uniform(.14,.39))
         # Small groves along the ravine. Keep the sight lines to the tower.
         for x,y,h in [(347,-83,15),(351,-73,23),(347,-56,17),(337,-43,13),
                       (350,-40,21),(365,-58,20),(350,-98,16),(327,-38,15),

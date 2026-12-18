@@ -1125,6 +1125,17 @@ function uv(u, v) {
     assert(hit && hit.point.distanceTo(aim)<.1,"Spire obscured in "+photo.letter);
     assert.equal(buildingAt(hit,map,false)?.id,site.id);
   }
+  // Later Sanborn street corners constrain the broad slope. The church
+  // floor stays independent of the estimated banks and stream channel.
+  const level = (u,v) => world.height(...uv(u,v)) + 55;
+  for (const [u,mill,wash] of [[198,34,14],[295,50,30],[390,80,40]]) {
+    assert(Math.abs(level(u,0)-mill*.3048)<.12,"Mill corner at "+u);
+    assert(Math.abs(level(u,-89)-wash*.3048)<.12,"Washington corner at "+u);
+  }
+  assert(level(305,-61.53)>level(295,-61.53)+2,"Entrance bank");
+  assert(level(320,-67)>level(320,-78)+1.8,"South bank");
+  assert(level(328,-62)>level(338,-62)+2.5,"Garden above the creek");
+  assert(world.clear(...uv(295,0),...uv(295,-89)),"Walk downhill to Washington");
   assert(world.clear(...uv(295,-61.53),...uv(305.6,-61.53)),"West gate");
   assert(world.clear(...uv(329,-89),...uv(329,-51)),"Back garden");
   assert(world.clear(...uv(120,-89),...uv(357,-89)),"Washington Street crossing");
