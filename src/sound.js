@@ -5,7 +5,7 @@ import bank from "../public/sound/bank.json" with { type:"json" };
 const amp = db => 10**(db/20);
 export async function loadSounds(ctx) {
   const read = async file => {
-    const r = await fetch("sound/"+file+".mp3");
+    const r = await fetch("sound/"+file+".mp3?v=steam2");
     if (!r.ok) throw new Error("Missing sound: "+file);
     return ctx.decodeAudioData(await r.arrayBuffer());
   };
@@ -95,7 +95,7 @@ export function soundField(ctx,buffers,town,camera,random=Math.random) {
 
   function play(source,delay=0,loop=false) {
     const d=camera.position.distanceTo(source.at);
-    if(!loop && received(source,d)<25) return;
+    if(!loop && !source.mill && received(source,d)<25) return;
     const clip=bank[source.key], node=ctx.createBufferSource();
     node.buffer=source.key==="bark"?buffers.bark:buffers.evening;
     node.playbackRate.value=source.rate||1;

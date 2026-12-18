@@ -174,21 +174,40 @@ const [baseScene] = load("coast/base.bin");
   const town=townSounds(map,world,trees,baseScene.getObjectByName("base").geometry);
   const ear=([x,y])=>new t.Vector3(x,world.height(x,y)+1.67,-y);
   const quad=ear(point(0)), hill=ear(point(0,denny)), pier=ear(point(30,wharfPath(map)));
-  assert(Math.abs(received(mill[2],2)-100)<.01);
-  assert(Math.abs(received(mill[2],4)-94)<.1);
+  assert(Math.abs(received(mill[2],2)-90)<.01);
+  assert(Math.abs(received(mill[2],4)-84)<.1);
   assert(received(mill[2],500)-received(mill[2],1000)>7);
-  assert(millLevel(quad)>45 && millLevel(quad)<50);
-  assert(millLevel(hill)>39 && millLevel(hill)<44);
-  assert(millLevel(pier)>75 && millLevel(pier)<85);
+  assert(millLevel(quad)>32 && millLevel(quad)<36);
+  assert(millLevel(hill)>26 && millLevel(hill)<30);
+  assert(millLevel(pier)>66 && millLevel(pier)<71);
   assert(millLevel(quad,false)<millLevel(quad)-4);
   assert(town.birds.some(b=>b.kind==="robin" && b.at.distanceTo(quad)<40));
   assert(!town.birds.some(b=>b.at.distanceTo(pier)<50));
   const seen=new Set(town.loops.map(s=>s.key));
   const run=eveningScore(town,quad,randomSeries(12));
-  let lastBark=-Infinity;
-  for(let now=0;now<600;now+=.25)run(now,s=>{
+  const bank=JSON.parse(fs.readFileSync("public/sound/bank.json"));
+  let lastBark=-Infinity, lastPuff=-Infinity, lastBlow=-Infinity, lastRun, lastSite;
+  let puffs=0, runs=0;
+  for(let now=0;now<600;now+=.25)run(now,(s,delay=0)=>{
     seen.add(s.key);
     assert(Number.isFinite(received(s,quad.distanceTo(s.at))));
+    if(s.key.startsWith("puff")){
+      assert(s.at===mill[0].at && s.mill);
+      if(delay)assert(delay===8/21 && lastPuff===now);
+      else {
+        assert(now-lastPuff>=7);
+        lastPuff=now;
+        puffs++;
+      }
+    }
+    if(s.key.startsWith("blow")){
+      assert(bank[s.key].length>1 && !delay && s.key!==lastRun);
+      assert(now-lastBlow>=12 && lastSite!==s.at);
+      lastSite=s.at;
+      lastRun=s.key;
+      lastBlow=now;
+      runs++;
+    }
     if(s.key==="bark"){
       assert(quad.distanceTo(s.at)>125 && now-lastBark>=87);
       lastBark=now;
@@ -196,7 +215,8 @@ const [baseScene] = load("coast/base.bin");
   });
   for(const id of ["engine","drive","cut0","song0","robin0","crown0","towhee0","wren0",
     "killdeer0","cars0","cup1","piano0","bark","door"])assert(seen.has(id),id);
-  for(const name of ["evening.mp3","bark.mp3","credits.txt"])
+  assert(puffs>=36 && puffs<87 && runs>=16 && runs<=50);
+  for(const name of ["bank.json","evening.mp3","bark.mp3","credits.txt"])
     assert(fs.readFileSync("dist/sound/"+name).equals(fs.readFileSync("public/sound/"+name)));
   console.log("Verified evening sound levels, bird territories and ten minutes of scheduled events");
 }

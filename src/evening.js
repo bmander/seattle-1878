@@ -7,19 +7,22 @@ import bank from "../public/sound/bank.json" with {type:"json"};
 // approximation. These are hypotheses, not measurements of the historic mill.
 const point = (x,y,z) => new Vector3(x,z,-y);
 export const mill = [
-  {key:"engine", at:point(-420.77,-540.19,-36), db:92, ref:2},
-  {key:"drive", at:point(-413,-533,-49), db:89, ref:2},
-  {key:"cut0", at:point(-430,-521.6,-48.7), db:100, ref:2},
+  {key:"engine", at:point(-420.77,-540.19,-36), db:78, ref:2, mill:true},
+  {key:"drive", at:point(-413,-533,-49), db:75, ref:2, mill:true},
+  {key:"cut0", at:point(-430,-521.6,-48.7), db:90, ref:2, mill:true},
 ];
 
 // ISO 9613-1, dB/km from 63 Hz to 8 kHz, 12 C, 80% RH at sea level.
 // Integrate powers, not decibels. The band weights include A weighting.
 const air = [.102,.361,1.048,2.133,3.742,8.468,26.57,95.58];
-export function received({key,db,ref=1}, distance) {
+export function received({key,db,ref=1,mill=false}, distance) {
   const d = Math.max(ref,distance);
   const km = (d-ref)/1000;
   const power = bank[key].bands.reduce((sum,v,i)=>sum+v*10**(-air[i]*km/10),0);
-  return db - 20*Math.log10(d/ref) + 10*Math.log10(power);
+  // Listening estimate for the mills. Leave the near field alone, then
+  // allow 1 dB per doubling for the mixed ground path, capped at 4 dB.
+  const excess = mill ? Math.max(0, Math.min(4, Math.log2(d/32))) : 0;
+  return db - excess - 20*Math.log10(d/ref) + 10*Math.log10(power);
 }
 export function millLevel(eye, cutting=true) {
   const sources = cutting ? mill : mill.slice(0,2);
@@ -88,8 +91,8 @@ export function townSounds(city,terrain,woods,geo) {
   return {
     birds:territories(perches(woods,geo)),
     loops:[...mill.slice(0,2),
-      {key:"grist",at:point(-380,-42,-49),db:80,ref:2},
-      {key:"plane",at:home("S423"),db:88,ref:2}],
+      {key:"grist",at:point(-380,-42,-49),db:70,ref:2,mill:true},
+      {key:"plane",at:home("S423"),db:78,ref:2,mill:true}],
     tracks:rail.slice(0,7).map(p=>point(...onPoint(city.place,p),p[2]+1.2)),
     shed:home("S420"), flats:point(-541,-895,-53.5),
     pianos:[home("S371",-6,4),home("S260",-3),home("S432",-3)],
@@ -112,15 +115,13 @@ export function eveningScore(town,listener,random=Math.random) {
     play({...mill[2],key,rate:between(.97,1.02)});
     return bank[key].length+between(9,23);
   });
-  let lastHammer=-1;
+  let lastHammer=-1, lastRun=-1;
   every(between(3,17),(play)=>{
+    // Each clip is a continuous run of real hammer blows. Vary the pace of the
+    // performance slightly, keeping the human rhythm inside each run.
     lastHammer=(lastHammer+1+Math.floor(random()*(town.work.length-1)))%town.work.length;
-    const at=town.work[lastHammer], pace=between(.39,.72), pitch=between(.86,1.14);
-    let delay=0;
-    for(let n=2+Math.floor(random()*5);n>0;n--){
-      play(emit("blow"+Math.floor(random()*4),at,between(94,100)-(delay?0:5),pitch),delay);
-      delay+=pace*between(.84,1.19);
-    }
+    lastRun=(lastRun+1+Math.floor(random()*5))%6;
+    play(emit("blow"+lastRun,town.work[lastHammer],between(92,97),between(.96,1.04)));
     return between(12,36);
   });
   every(between(4,38),play=>{
@@ -167,6 +168,18 @@ export function eveningScore(town,listener,random=Math.random) {
       return between(lo,hi);
     });
   }
+  // Usually the exhaust blends into the engine wash. Occasionally a
+  // stronger puff carries clear of the stack, sometimes with a weaker
+  // return half a revolution later (21 turns every 16 seconds).
+  let lastPuff=-1;
+  every(between(2,6),play=>{
+    lastPuff=(lastPuff+1+Math.floor(random()*3))%4;
+    const db=between(84,86);
+    const puff=(i,drop)=>({...mill[0],key:"puff"+i,db:db-drop,rate:between(.96,1.04)});
+    play(puff(lastPuff,0));
+    if(random()<.32)play(puff((lastPuff+1)%4,4),8/21);
+    return between(7,16);
+  });
   return (now,play)=>{
     for(const timer of timers) if(timer.due<=now)
       timer.due=now+timer.action(play);

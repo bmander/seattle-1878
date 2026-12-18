@@ -88,9 +88,21 @@ def hit(freqs, decay, size=1, brightness=1):
         x+=np.sin(tau*t*f*size+U(-.1,.1))*np.exp(-t/(decay*U(.6,1.1)))/(1+i*.48)
     return x*fade(t,.00045,.015)
 
-for i in range(4):
-    put("blow"+str(i),hit([158,304,495,983,2460,4200],.058,U(.93,1.06),1.75) +
-        .43*hit([830,3165,5330],.058,U(.97,1.02),.2))
+# Keep successive blows from each performance together. In particular
+# preserve the setting taps, changing resonance and the final decay.
+for file,low,phrases in [
+    ("207/207782_2046066",125,[(.10,1.97),(2.03,4.464)]),
+    ("337/337816_4451798",168,[(0,4.277)]),
+    ("342/342542_6148875",135,[(0,1.4)]),
+    ("496/496268_10773661",108,[(2.13,3.99),(7.30,8.72)]),
+]:
+    name=file.split("/")[1].split("_")[0]
+    recording=sample(name,"https://cdn.freesound.org/previews/"+file+"-hq.mp3")
+    recording=filt(recording,[low,10300],"bandpass",3)
+    for a,b in phrases:
+        i=sum(k.startswith("blow") for k in clips)
+        put("blow"+str(i),recording[round(a*sr):round(b*sr)])
+
 x=hit([76,132,211,336,527],.125,1,.32)
 add(x,.079,.65*hit([284,417,875,2102],.043))
 put("door",x)
@@ -101,41 +113,54 @@ for i in range(3):
     add(x,.8,.08*noise(time(.28),530,5400)*fade(time(.28),.16,.11))
     put("cup"+str(i),x)
 
-# A single slow shaft. Steam, rods, flywheel and saw each radiate from
-# their own part of the mill. No generic industrial or wind noise track.
-t=time(16.5)
-phase=t*1.3125+.026*np.sin(tau*t/4)+.035*np.sin(tau*t/8)
-p=phase*2 % 1
-burst=(1-np.exp(-p*34))*np.exp(-4.7*p)*(1+.17*np.sin(tau*phase))
-x=(.13+burst)*(noise(t,43,152)+.65*noise(t,166,385)+.22*noise(t,470,1700))
-x+=burst*(.68*np.sin(tau*phase*65)+.3*np.sin(tau*phase*132))
-for i in np.flatnonzero(np.diff(p)<0):
-    add(x,i/sr,.66*hit([82,168,344,692],.06,1,.4))
-put("engine",filt(x,39,"highpass"),True)
-mesh=phase*59
-x=.22*noise(t,72,430)+.06*noise(t,450,2000)
-for k in range(1,9):
-    x+=U(.09,.24)*np.sin(tau*mesh*k+.4*np.sin(tau*phase*4+k))/k**.62
-x*=.7+.29*np.sin(tau*phase*2.0)+.12*np.sin(tau*phase*5)
-for i in np.flatnonzero(np.diff(phase%1)<0):
-    add(x,i/sr,U(.22,.48)*hit([108,238,587,1080],.041,1,.55))
-    add(x,i/sr+.277,.24*hit([320,714,1294],.031))
-put("drive",x,True)
+# Yesler's open shed. One 78.75 rpm shaft, with slow governor hunting.
+# Keep the bed moving without striking the frame on each piston stroke.
+# 21 whole turns in the 16 s loop return every partial to the same phase.
+def mill_beds():
+    t=time(16.5)
+    shaft=tau*(t*21/16+.021*np.sin(tau*t/4)+.032*np.sin(tau*t/8)
+               +.047*np.sin(tau*t/16))
+    def roll(low,high):
+        # Equal-power overlap of uncorrelated noise at the loop seam.
+        x=noise(t,low,high)
+        n=sr//2
+        a=np.linspace(0,np.pi/2,n)
+        x[:n]=x[-n:]=x[:n]*np.sin(a)+x[-n:]*np.cos(a)
+        return x
+
+    # Low cylinder wash, the chest and a little continuous steam leakage.
+    # Very little energy below the first broad resonance of the machinery.
+    breath=1+.041*np.sin(2*shaft)+.019*np.sin(shaft+.4)
+    body=.48*roll(76,164)+.62*roll(138,343)+.26*roll(313,684)
+    chest=.24*roll(104,116)+.17*roll(191,213)+.09*roll(374,395)
+    leak=.105*roll(560,1470)+.029*roll(1500,3400)
+    x=(body+chest)*breath+leak*(1+.09*np.sin(tau*t*5/16))
+    put("engine",x*(1+.047*np.sin(tau*t*3/16)),True)
+
+    # Broad, overlapping pulley and bearing noise. A faint tooth tone in
+    # the mesh follows the same speed variations as the steam engine.
+    mesh=shaft*59
+    x=.42*roll(116,365)+.44*roll(338,795)+.15*roll(741,1670)
+    for k,level in enumerate([.062,.128,.161,.115,.083,.052,.038],1):
+        x+=level*np.sin(mesh*k+U(0,tau)+.14*np.sin(shaft+k))
+    x+=.21*roll(224,242)+.12*roll(452,475)+.09*roll(613,648)
+    x*=1+.036*np.sin(shaft)+.022*np.sin(2*shaft+1.5)+.06*np.sin(tau*t/8)
+    put("drive",x,True)
+
+mill_beds()
 for i,duration in enumerate([5.45,8.12,3.86]):
     t=time(duration)
-    load=fade(t,.43,.69)*(.78+.09*noise(t,.85,5.3)+.105*np.sin(tau*t*.61))
-    # Blade slows in the kerf. A tooth passing tone under the tearing fibres.
-    rev=tau*np.cumsum(7.03-.55*load+.043*noise(t,.5,2))/sr
+    # Feed the log gradually into the blade. Its pitch sags under load,
+    # then recovers as the cut clears. No percussive entry or end stop.
+    load=fade(t,.84,1.04)*(.82+.038*noise(t,.55,3.8)+.058*np.sin(tau*t*.61))
+    rev=tau*np.cumsum(7.03-.46*load+.023*noise(t,.5,2))/sr
     teeth=rev*(42 if i!=2 else 40)
-    chatter=(1+.19*np.sin(rev)+.19*np.sin(teeth)+.08*np.sin(teeth*2))
-    wood=noise(t,110,501)+.74*noise(t,470,1290)+.48*noise(t,1380,4910)+.19*noise(t,5150,9900)
-    x=chatter*wood*load
-    for j in range(1,8):
-        x+=(.08+.43*load)*np.sin(j*teeth+.27*np.sin(3*rev))/j**.64
-    x+=.13*noise(t,201,1470)
-    add(x,.16,1.2*hit([116,214,430,657],.12))
-    add(x,duration-.46,1.36*hit([97,230,486],.10))
-    put("cut"+str(i),x*fade(t,.16,.31))
+    wood=.6*noise(t,145,470)+.73*noise(t,380,1060)+.33*noise(t,940,2950)+.08*noise(t,3190,6800)
+    x=wood*load*(1+.054*np.sin(rev)+.117*np.sin(teeth))
+    for j in range(1,7):
+        x+=(.055+.22*load)*np.sin(j*teeth+.24*np.sin(3*rev))/j**.74
+    x+=.13*noise(t,215,1230)
+    put("cut"+str(i),x*fade(t,.51,.76))
 
 # Slow feed stones and a lighter planer. Uneven loading and belt seams.
 for name,hz in [("grist",69),("plane",184)]:
@@ -149,6 +174,7 @@ for name,hz in [("grist",69),("plane",184)]:
     else:
         x=filt(x,470,"lowpass")
     put(name,x,True)
+
 
 # A few cars taking up slack, iron on iron and a brief release of steam.
 for i in range(2):
@@ -202,6 +228,20 @@ for take in range(2):
     x+=signal.fftconvolve(x,ir/np.linalg.norm(ir))[:len(x)]*.38
     put("piano"+str(take),filt(x[:round(sr*(at+1))],1150,"lowpass",2))
 
+# A soft release of pressure at the stack. A warmer, hollow vowel at
+# the front gives way to air as the pressure falls. No impact transient.
+for i,width in enumerate([.88,1.04,1.15,.96]):
+    t=time(.94*width)
+    u=t/width
+    vent=(1-np.exp(-(u/.091)**2))*np.exp(-u/.18)
+    pitch=U(122,145)-36*(1-np.exp(-u/.19))
+    phase=tau*np.cumsum(pitch)/sr
+    body=.54*noise(t,85,200)+.56*noise(t,175,395)+.25*noise(t,332,630)
+    plume=.27*noise(t,470,1310)+.08*noise(t,1390,3170)
+    hollow=.35*np.sin(phase)+.13*np.sin(phase*2)
+    x=vent*((body+hollow)*np.exp(-u/.44)+plume*(1-np.exp(-u/.095)))
+    put("puff"+str(i),x*fade(t,.055,.2))
+
 # Measure the encoded file itself. Use A-weighted energy in octave bands
 # around the loudest 1 s (125 ms for impacts). Each level is RMS dBFS.
 file=out/"evening.mp3"
@@ -221,7 +261,7 @@ for name,clip in clips.items():
     k=round(clip["start"]*sr)
     x=data[k:k+round(clip["length"]*sr)]
     if name=="bark": x=bark
-    window=min(len(x),sr//8 if name.startswith(("blow","cars","cup","bark","door")) else sr)
+    window=min(len(x),sr//8 if name.startswith(("blow","cars","cup","bark","door","puff")) else sr)
     f=np.fft.rfftfreq(window,1/sr)
     ff=f*f
     a=1.2589*12194**2*ff**2/((ff+20.6**2)*np.sqrt((ff+107.7**2)*(ff+737.9**2))*(ff+12194**2))
@@ -231,5 +271,5 @@ for name,clip in clips.items():
     band=np.histogram(f,[0,*[125*2**j/np.sqrt(2) for j in range(7)],sr/2],weights=best)[0]
     clip["db"]=round(10*np.log10(best.sum()),2)
     clip["bands"]=np.round(band/best.sum(),6).tolist()
-    print(name,clip['db'],clip['bands']) if name in ('engine','drive','cut0','blow0','robin0','piano0','cars0') else None
+    print(name,clip['db'],clip['bands']) if name in ('engine','drive','cut0','blow0','robin0','piano0','cars0','puff0') else None
 (out/"bank.json").write_text(json.dumps(clips,indent=1)+"\n")

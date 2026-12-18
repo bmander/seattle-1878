@@ -820,7 +820,7 @@ function wire() {
     const ear = viewer.camera.position;
     const meters = Math.round(ear.distanceTo(mill[2].at));
     const cut = Math.round(millLevel(ear)), idle = Math.round(millLevel(ear, false));
-    $("millEstimate").textContent = `From here, ${meters} m from Yesler’s saw, the mill alone would reach about ${cut} dBA during a cut and ${idle} dBA between cuts. These open-air estimates are independent of your playback volume.`;
+    $("millEstimate").textContent = `From here, ${meters} m from Yesler’s saw, the mill alone would reach about ${cut} dBA during a cut and ${idle} dBA between cuts. These estimates exclude brief puffs of steam. Your playback volume is independent.`;
     $("notes").showModal();
   };
   for (let b of document.querySelectorAll(".close")) b.onclick = () => b.parentElement.close();

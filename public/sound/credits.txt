@@ -63,7 +63,17 @@ Dog sound file bark.mp3 is a filtered, faded, mono MP3 adaptation of
 "Barking of a dog" by Amada44, CC BY-SA 3.0. The adaptation is distributed
 under the same license. https://creativecommons.org/licenses/by-sa/3.0/
 https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg
-The engines, saw, drive, hammering, cars, door and dishes are synthesized.
+The engines, exhaust, saw, drive, cars, door and dishes are synthesized.
+Construction uses filtered excerpts from these Freesound recordings, all CC0.
+Each run retains the timing and relative force of successive strikes.
+  Hammering.wav by Dvideoguy
+  https://freesound.org/people/Dvideoguy/sounds/207782/
+  hammer v1.wav by blukotek
+  https://freesound.org/people/blukotek/sounds/337816/
+  Outside Hammer by sgrowe
+  https://freesound.org/people/sgrowe/sounds/342542/
+  Hammer, nail 1 by 16GPanskaToman_Kristian
+  https://freesound.org/people/16GPanskaToman_Kristian/sounds/496268/
 
 The Seattle & Walla Walla reached Newcastle on February 5, 1878.
 https://www.historylink.org/File/247 (Greg Lange)
@@ -78,10 +88,22 @@ UK HSE, Noise control in sawmilling, reports 95–105 dB for manually fed
 re-saws without engineering controls. That is a modern operator exposure
 range, not a source measurement or a statement about Yesler's equipment.
 https://www.hse.gov.uk/noise/goodpractice/sawmilling.htm
-We assume 100 dBA two metres from the blade during a cut, 92 at the steam
-exhaust and 89 at the drive at the same radius. The shed is open. Each
-source loses about 6 dB per doubling, plus frequency-dependent air absorption
-at an assumed 12 C and 80 percent humidity. Allow at least 5–10 dB uncertainty.
+A Seattle reporter described the distant hum of another mill, Stetson & Post,
+in 1883. We use that impression for the machinery in the walk.
+https://www.loc.gov/resource/sn83045611/1883-08-04/ed-1/?sp=2
+Keeping the mill running after sunset is artistic license. The local paper
+reported an agreement to suspend night shifts on April 15, 1878.
+https://www.loc.gov/resource/sn83045610/1878-04-15/ed-1/?sp=3
+
+At two metres we use 90 dBA for the saw cutting, 78 for the engine and 75
+for the drive. The field notes exclude short, stronger releases of steam.
+The assumed open shed gives no wall loss. Each doubling of range costs
+about 6 dB plus air absorption at an assumed 12 C and 80 percent humidity.
+For the mills we add 1 dB per doubling beyond 32 m, up to 4 dB total,
+as a rough allowance for mixed ground. For context see FTA Report 0123,
+pp. 14–15, on ground effects. The curve is a listening choice.
+https://www.transit.dot.gov/sites/fta.dot.gov/files/docs/research-innovation/118131/transit-noise-and-vibration-impact-assessment-manual-fta-report-no-0123_0.pdf
+Allow at least 5–10 dB uncertainty.
 The estimates exclude individual barriers, reflections, weather gradients
 and masking. Playback adds soft reflections and a generic binaural head
 response. Loud sounds are compressed to protect headroom. Device volume
