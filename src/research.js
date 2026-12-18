@@ -1,6 +1,7 @@
 // The register ID identifies the whole structure. A point number can also
 // be another structure's register number (notably point 324 vs site S324).
 const files = {
+  millHill: ["The white gable · photograph, directories and maps", "survey/mill-hill/index.html"],
   beachStudy: ["Compare five waterfront roofs · AY and AC", "Front-Beach.html"],
   arthurStudy: ["Portraits, house plans and roof fit", "Denny-Residence.html"],
   arthurCurtis: ["Seattle Public Library · Arthur Denny house, ca. 1890", "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1215"],
@@ -42,6 +43,12 @@ const files = {
 
 // Add new research here without touching the surveyed coordinates.
 export const histories = {
+  S449: {
+    studies: ["millHill", "map"],
+    title: "Could this be Charles Naher’s home?",
+    text: "Look above the shops at the far end of Mill Street. The small white gable resembles a solitary hillside cottage in Glover’s 1878 bird’s-eye view. The 1876 and 1879 directories place jeweler Charles Naher at Mill and Seventh. By 1884 the directory gives his home as the southwest corner. No record yet ties him directly to this photograph.",
+    reconstruction: "The 1888 fire insurance plan suggests a story and a half with a lower wing. The model sits about six metres closer to Mill to match the gable in K. The doors, sash layout, fence and trees are conjectural.",
+  },
   S148: {
     title: "J. S. Maggs’s dental office",
     text: "On May 1, 1878, Maggs advertised an upstairs office on Mill Street east of the Occidental Hotel. Patients could find it above the saddle and harness store.",
@@ -122,6 +129,7 @@ export function chapters(site) {
   const { id, district } = site;
   const result = [];
   const add = (...names) => result.push(...names);
+  if (id === "S449") add("White gable on Mill Street");
   if (id === "S441") add("Madison above Second");
   if (id === "S005") add("House 5 near Third and Madison");
   if (id === "S274") add("Who lived at 124 Stewart?");

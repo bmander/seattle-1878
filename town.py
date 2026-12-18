@@ -1,3 +1,4 @@
+import mill_hill
 import house5, madison, front_wall, arthur
 import stewart as stewart_hill
 import plymouth_church,brown_church,schoolhouse,pioneer_place,cherry,denny_hill,sys,lava
@@ -93,7 +94,7 @@ def profile(x,y):
  h=madison.grade(x,y,h)
  h=house5.grade(x,y,h,CP[249])
  h=plymouth_church.grade(x,y,h,CP[315])
- return brown_church.grade(x,y,h,CP[336])
+ return mill_hill.grade(x,y,brown_church.grade(x,y,h,CP[336]))
 cols=[-325,-319,-316,-307,-293,-275,-147,-71,109,155];rows=[-870,-744,-700,-111,-92,58,115,176,304,328,359,401,440,484,512,535,568,635,700,apron[1],apron[3]]+[y for y,z in frontGrade]
 # Calibrated 1884 Sanborn linework, including the change of bearing at Mill.
 from streetscape import Streets
@@ -916,6 +917,7 @@ madison.yard(sys.modules[__name__])
 street.walk('Front',1,126,174,1.54)
 import union_shore
 strand=union_shore.build(sys.modules[__name__])
+mill_hill.build(sys.modules[__name__])
 fittings.save()
 for k,data in bins.items():write(k,data)
 info=dict(strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])

@@ -170,7 +170,7 @@ export function showMap(pose, city, jump, photo, visit) {
         })
         .addTo(feature);
     }
-    for (const [key,name] of [["mainroofs","Main Street roofs"],["stable","Probable Plummer stable"],["soap","Probable soap factory"],["oldhouse","Old dwelling"],["plummer","Plummer home"],["plummerwalk","Occidental grove"],["lava","Lava Beds"],["coal","Coal trestle"],["depot","Depot"],["works","Sash and door works"],["peninsula","Jackson landing"],["beach","Beach"],["veranda","Felker House"]]){
+    for (const [key,name] of [["millhill","White gable on Mill"],["mainroofs","Main Street roofs"],["stable","Probable Plummer stable"],["soap","Probable soap factory"],["oldhouse","Old dwelling"],["plummer","Plummer home"],["plummerwalk","Occidental grove"],["lava","Lava Beds"],["coal","Coal trestle"],["depot","Depot"],["works","Sash and door works"],["peninsula","Jackson landing"],["beach","Beach"],["veranda","Felker House"]]){
       const [end,,via]=pointTrips[key];
       const path=[[0,0],...via,end].map(p=>ll(onPoint(city.place,p)));
       const open=()=>{$("atlas").close();visit(key)};

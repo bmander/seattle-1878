@@ -1106,6 +1106,25 @@ const O = map.place.origin,
 function uv(u, v) {
   return [O[0] + u * C - v * S, O[1] + u * S + v * C];
 }
+// Walk up Mill, then check the sightline through the baked scene from K.
+// This is a single-view estimate. Keep the pixel checks out of the shared solve.
+{
+  const site = map.inventory.find(q => q.id === "S449");
+  assert.equal(site.stage, "estimate");
+  assert.equal(site.parts.length, 2);
+  for (const [x,y] of site.parts) assert(!world.valid(x,y));
+  assert(world.clear(...uv(182,0), ...uv(514,0)));
+  assert(world.clear(...uv(514,0), ...uv(552.5,-4.5)));
+  const k = photos.find(p => p.letter === "K");
+  for (const [x,y] of [[343,685],[343,698],[333,695]]) {
+    const dir = new t.Vector3();
+    const screen = [x-600,496.5-y,600/Math.tan(k.fov*Math.PI/360)];
+    k.axes.forEach((a,i) => dir.addScaledVector(toWorld(a),screen[i]));
+    ray.set(toWorld(k.cam),dir.normalize());
+    const hit = ray.intersectObjects(baseScene.children)[0];
+    assert.equal(buildingAt(hit,map,false)?.id, site.id, "K at "+[x,y]);
+  }
+}
 // Test the route, continuous walkable veranda and all three footprints.
 {
  const site=map.inventory.find(q=>q.id==="S406");
@@ -1649,7 +1668,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(sites.length, features.length);
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   const count = stage => sites.filter(s => s.stage === stage).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[128,98,17]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[128,99,17]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){

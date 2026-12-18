@@ -376,10 +376,10 @@ Captain Leonard Felker built the house in 1853. Mary Ann Conklin managed it, and
 
 Open [the register](http://127.0.0.1:3000/?map=register) from the route map. Search by name, site ID, control number or Viewfinder ID. Select a site and use its photo buttons. The triangles, blocks and lettering printed on the Sanborn sheets belong to those maps. Colored overlays show the modeled town. Open circles are research leads only. The GeoJSON download contains each modeled site as a MultiPolygon and each lead as a Point, in longitude and latitude.
 
-The default walk has 221 modeled sites. The following totals describe the later frontage, with 226 modeled sites including detached sheds and warehouses. The register groups 255 generated footprints into 217 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
+The default 1878 walk has 227 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 222. The default register groups 256 generated footprints into 218 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
 
 * 128 sites use one or more Viewfinder features. A single chimney, sign or roof point can constrain the position without establishing the entire footprint, occupancy or date.
-* 98 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
+* 99 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
 * 17 leads remain outside the model. Open land means the reconstruction has no evidence-backed building there yet.
 
 ## Commercial Street from Mill through Main
@@ -425,6 +425,12 @@ The final layout represents a late-1870s interpretation. The 1884 Sanborn tiles 
 3. Fit a specific building. Use multiple points for orientation where possible. With a single image, document the assumed depth and classify it as an estimate. Keep alternate identities out of the walk until resolved. Preserve the ID when changing the stage. Give a modeled record its parts as [x, y, width, depth, rotation in radians] in the town grid, rounded to five decimal places. Each part appears once. Use `mesh=town` for generated geometry. The supplemental outlines are only for pre-existing embedded geometry.
 4. Use `measured.py` for examples of constructing a house on a solved baseline. The resident shell, streamed joinery, map footprint and collisions share a coordinate frame. Reproject in each camera and check a withheld view if available. Note any inferred elevations in the record.
 5. Run `python3 verify.py`, `python3 town.py`, `npm run build` and `npm test`. Run `python3 inventory.py` alone when only metadata changed. It checks the registry against the footprint list and source IDs, then exports the map and GeoJSON. The counts in check.mjs are regression checks for this snapshot. Update them when the survey changes. Review the visible outlines, view dates and access from the street before promoting the result.
+
+### White gable on Mill Street
+
+[Walk to S449](http://127.0.0.1:3000/?place=millhill) or [compare it with K](http://127.0.0.1:3000/?place=millhill&photo=K&mark=millhill&split=1). The [maps and directory entries](public/survey/mill-hill/index.html) suggest a possible home for Charles Naher on the southwest corner of Mill and South Seventh.
+
+In the 1200 × 993 scan the little cross gable peaks near (343, 680). Its position in K constrains a direction only. The model in `mill_hill.py` uses the proportions of the 1888 dwelling shifted about six metres toward Mill and two metres downhill. The upper approach and lot grade are estimates independent of the lower street settings. A second view showing the same roof and a known street corner would help test this placement.
 
 ### Pioneer Place | Mill Street south side
 

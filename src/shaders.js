@@ -138,6 +138,18 @@ void main(){
   float dist=ns?d.x:d.y;
   float width=ns?widths.x:widths.y;
   vec2 local=ns?at.yx:at.xy;
+  // Continue the east-west Mill trace beyond the street texture.
+  // The worn cartway narrows uphill within the 66-foot right of way.
+  if(at.y < -716. && at.x > -185.){
+   vec2 q=at.xy+vec2(361.81,586.67);
+   vec2 hill=vec2(dot(q,vec2(.843391,-.537300)),dot(q,vec2(.537300,.843391)));
+   if(hill.x>234. && (abs(hill.y)<21. || at.y < -760.)){
+    float blend=smoothstep(234.,282.,hill.x);
+    dist=mix(dist,abs(hill.y),blend);
+    width=mix(width,4.2-2.4*smoothstep(280.,562.,hill.x),blend);
+    local=mix(local,hill,blend);
+   }
+  }
   float patches=noise(at.xy*.31)+.48*noise(at.xy*1.41)-.74;
   float wheel=dist+.27*sin(local.x*.21)+.18*sin(local.x*.61)+.43*patches;
   float groundNoise=noise(at.xy*vec2(6.8,5.3));

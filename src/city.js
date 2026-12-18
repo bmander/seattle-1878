@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : url.startsWith("coast/") ? "star1878" : "";
+    url === "grounds.bin" ? "cottageAB1" : url.startsWith("coast/") ? "hill449" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -420,7 +420,11 @@ export function extend(terrain, info, phase=0) {
   function valid(x, y) {
     const deck = ground(x, y);
     const pierHere = x < -360 && onPier(x, y);
-    if (!pierHere && deck === null && (x > 61 || y > 610 || y < -731 || x < -500)) return false;
+    if (!pierHere && deck === null && (x > 61 || y > 610 || y < -731 || x < -500)) {
+      // Only open the new corridor along Mill and the reconstructed yard.
+      const [u,v]=local(x,y);
+      if (u<180 || u>598 || v < (u>522 ? -33 : -16) || v>18 || y<ys[0]+1 || x>xs.at(-1)-1) return false;
+    }
     if (!pierHere && deck === null && overWater(x,y) && !docks.some((o) => within(x, y, o))) return false;
     if (
       (y < -500 || y > 500 || pierHere || fittedLots.length) &&

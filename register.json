@@ -6512,5 +6512,34 @@
    "B",
    "AY"
   ]
+ },
+ {
+  "id": "S449",
+  "stage": "estimate",
+  "controls": [],
+  "name": "White gable on Mill Street",
+  "district": "Mill & Commercial",
+  "parts": [
+   [
+    111.12854,
+    -904.97971,
+    7.8,
+    8.5,
+    -0.56723
+   ],
+   [
+    107.47864,
+    -910.89501,
+    7,
+    5.4,
+    -0.56723
+   ]
+  ],
+  "notes": "The western gable follows photograph K. Mill and South Seventh is a proposed location. The 1888 Sanborn dwelling stands several metres farther south.",
+  "mesh": "town",
+  "walk": "millhill",
+  "views": [
+   "K"
+  ]
  }
 ]

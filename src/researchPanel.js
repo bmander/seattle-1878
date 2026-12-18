@@ -62,6 +62,16 @@ export function researchPanel(site, points, references, openPhoto) {
   const preview = previews[site.id];
   const view = preview && points.find(p => p.id === preview.point)?.views
     .find(v => v.photo.letter === preview.letter);
+  if (site.id === "S449") {
+    const k=references.find(r=>r.photo.letter==="K");
+    const button=el("button","studyPhoto");
+    const image=el("img","");
+    image.alt="White gable above the storefronts on Mill Street";
+    image.src="survey/mill-hill/K.jpg";
+    button.append(image,el("span","","K · Mill Street east"),el("b","","Compare →"));
+    button.onclick=()=>openPhoto(k.i,k.guide);
+    panel.append(button);
+  }
   if (view) {
     const { photo, i, mark } = view;
     const button = el("button","studyPhoto");

@@ -473,6 +473,8 @@ function updateUI() {
     else if (Math.abs(u) < 16 && Math.abs(v) < 16) title = "Mill & Commercial";
     else if (u >= 42 && u < 112 && v >= -12 && v < 44) title = "Pioneer Place";
     else if (u >= 42 && u <= 139 && v < -12) title = "Lava Beds · South Second";
+    else if (u>520 && Math.abs(v)<36) title="Mill & South Seventh";
+    else if (u>220 && Math.abs(v)<20) title="Mill Street hill";
     else if (u > 15 && Math.abs(v) < 15) title = "Mill Street";
   }
   if (Math.hypot(x+137.63, y+207.36) < 17) title = "House 5 · Third near Madison";

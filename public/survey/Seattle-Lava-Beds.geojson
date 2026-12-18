@@ -10665,6 +10665,73 @@
   },
   {
    "type": "Feature",
+   "id": "S449",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32664158,
+        47.60154687
+       ],
+       [
+        -122.32653784,
+        47.60154687
+       ],
+       [
+        -122.32653784,
+        47.60162332
+       ],
+       [
+        -122.32664158,
+        47.60162332
+       ],
+       [
+        -122.32664158,
+        47.60154687
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.32663493,
+        47.6014983
+       ],
+       [
+        -122.32654183,
+        47.6014983
+       ],
+       [
+        -122.32654183,
+        47.60154687
+       ],
+       [
+        -122.32663493,
+        47.60154687
+       ],
+       [
+        -122.32663493,
+        47.6014983
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S449",
+    "name": "White gable on Mill Street",
+    "district": "Mill & Commercial",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "K",
+    "notes": "The western gable follows photograph K. Mill and South Seventh is a proposed location. The 1888 Sanborn dwelling stands several metres farther south.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
    "id": "P01",
    "properties": {
     "id": "P01",
