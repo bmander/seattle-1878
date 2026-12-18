@@ -41,6 +41,11 @@ const files = {
   crossing: ["Commercial from Main · photograph study", "Commercial-Main.html"],
   slope: ["University slope · compare reconstructions", "University-Slope-Comparison.html"],
   houses: ["Denny Hill · six house studies", "survey/houses/index.html"],
+  hotelStable: ["The livery · compare the photographs and plans", "Occidental-Stable.html"],
+  hostler: ["C. Stevens · 1876 directory, p. 73", "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll2/id/10120"],
+  concord: ["The Occidental’s new omnibus · January 1878", "https://washingtondigitalnewspapers.org/?a=d&d=PSD18780126.1.6"],
+  collins: ["John Collins & Co. · June 1878", "https://washingtondigitalnewspapers.org/?a=d&d=PSD18780622.1.7"],
+  memorial: ["Garfield memorial · September 1881", "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1297"],
   harness84: ["No. 13 · Mill Street on the 1884 plan", "https://storage.googleapis.com/seatimemap/1884/19/83985/183113.png"],
   harness88: ["No. 13 · Mill Street on the 1888 plan", "https://storage.googleapis.com/seatimemap/1888/19/83985/183113.png"],
   maggs: ["May 1, 1878 · J. S. Maggs’s advertisement, page 3", "https://www.loc.gov/resource/sn83045610/1878-05-01/ed-1/?sp=3"],
@@ -87,6 +92,12 @@ export const histories = {
     title: "Could this be Charles Naher’s home?",
     text: "Look above the shops at the far end of Mill Street. The small white gable resembles a solitary hillside cottage in Glover’s 1878 bird’s-eye view. The 1876 and 1879 directories place jeweler Charles Naher at Mill and Seventh. By 1884 the directory gives his home as the southwest corner. No record yet ties him directly to this photograph.",
     reconstruction: "The 1888 fire insurance plan suggests a story and a half with a lower wing. The model sits about six metres closer to Mill to match the gable in K. The doors, sash layout, fence and trees are conjectural.",
+  },
+  S143: {
+    title: "The livery behind the Occidental?",
+    text: "The 1884 fire insurance map labels this spot “Livery.” John Collins & Co. ran the Occidental in 1878. The hotel sent its new Concord omnibus to meet the steamer City of Panama that January. C. Stevens, a hostler, appears at the hotel in the 1876 directory.",
+    reconstruction: "The hotel probably used this stable. Its separate ownership and the identity of its keeper in May 1878 remain uncertain.",
+    studies: ["hotelStable","hostler","concord","collins","memorial"],
   },
   S148: {
     title: "Across the alley from the harness shop",
@@ -181,6 +192,7 @@ export function chapters(site) {
   if (id === "S000") add("Third Avenue schoolhouse");
   if (id === "S377") add("The campus cottage in AB");
   if (id === "S141") add("Occidental Hotel");
+  if (id === "S143") add("The livery behind the Occidental · S143");
   if (id === "S384") add("San Francisco Hotel grade");
   if (["S127","S138","S139","S140"].includes(id)) add("Commercial Street storefronts");
   if (["S406","S408"].includes(id)) add("Felker House on Jackson Street · S406");

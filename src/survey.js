@@ -112,7 +112,11 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       left + 1 / scale >= 0.241 &&
       top <= 0.306 &&
       top + 1 / scale >= 0.245;
-    q.crop = { left, top, scale, schoolCut };
+    // AG looks across a later commercial frontage. Extend the optional
+    // cut only for a close-up containing the stable's measured peak.
+    const stableCut=q.j===40 && scale>=3 && left<=.695 && left+1/scale>=.695 &&
+      top<=.484 && top+1/scale>=.484;
+    q.crop = { left, top, scale, schoolCut, stableCut };
     $("occlusion").hidden = !cut.has(q.j) && !schoolCut;
     Object.assign($("original").style, {
       width: scale * 100 + "%",
@@ -340,6 +344,15 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     else if (q.letter === "AB" && p.i === 339) crop(0.266, 0.706, 2.48);
     // Keep the high chimney and raised walk in frame together.
     else if (q.letter === "AH" && p.i === 181) crop(.1, .493, 1.23);
+    else if (p.i===276) {
+      // Keep the raised threshold in frame as well as the west peak.
+      const stable={
+        AG:[830/1169,389/713,4.3], AV:[2597/3000,906/1612,8.2],
+        J:[5113/5891,2490/4303,2.85], K:[108/1200,706/993,4.9],
+        P:[2190/2838,395/1726,5.1],
+      };
+      crop(...(stable[q.letter] || [...p.obs,3]));
+    }
     else if (p.i === 182) {
       // In L the corner is at the extreme left. Include the post feet
       // below the signs. In K show the short return above the awning.

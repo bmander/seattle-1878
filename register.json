@@ -1631,25 +1631,25 @@
  },
  {
   "id": "S143",
-  "name": "Cabin above Mill",
+  "name": "Probable livery behind the Occidental",
   "district": "Mill & Commercial",
   "stage": "control",
   "controls": [
    {
     "i": 276,
     "id": "7VMEOHP22UHUC",
-    "feature": "dark cabin west peak"
+    "feature": "West peak behind the Occidental"
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "The west peak stays at 276. The roof follows James Street. The 1884 Sanborn plan calls the building here a livery. Continuity of the same structure and its use in 1878 are probable. The upper door, stair and small sash come from different views. The uphill doors are inferred.",
   "parts": [
    [
-    -240.64114,
-    -647.79613,
-    9.2,
-    13,
-    -2.13803
+    -239.3773,
+    -644.53925,
+    8.94,
+    13.0,
+    -1.6057
    ]
   ],
   "mesh": "town"

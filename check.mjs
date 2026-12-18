@@ -685,6 +685,17 @@ for (const letter of ["W","AR","Z"]) {
     for (const url of record.docs.keys()) {
       if (!url.startsWith("https://")) assert(fs.existsSync("dist/"+url.split("#")[0]),url);
     }
+    if (site.id==="S143") {
+      assert.equal(details.S143.letter,"AG");
+      assert.equal(record.cameras.size,5);
+      assert(record.docs.has("Occidental-Stable.html") && record.summary.includes("Stevens"));
+      const [x,y,w,d,rotation]=site.parts[0];
+      assert(Math.abs(rotation+Math.PI/2-map.place.angle-30.5*Math.PI/180)<.0001);
+      const [px,py]=points[0].views[0].mark.xyz;
+      assert(Math.hypot(x+Math.sin(rotation)*(d+.5)/2-px,
+                        y-Math.cos(rotation)*(d+.5)/2-py)<.001);
+      assert(w>8 && w<9.5 && !world.valid(x,y));
+    }
     if (["S148","S149"].includes(site.id)) {
       assert(record.docs.has("https://www.loc.gov/resource/sn83045610/1878-05-01/ed-1/?sp=3"));
       assert(record.chapters.includes("Pioneer Place | Mill Street south side"));

@@ -735,6 +735,20 @@ In `pioneer_place.py`, the origin is the route vertex at Mill and Commercial (�
 
 Try `?photo=K&mark=YYQ4RSGRPYRNM` to compare the same finial in K, L, M and N. J and P show the same hotel frontage from two directions. L looks west at the smaller gable. Use `?photo=J&split=1` for a movable comparison. The later Sanborn sheets guide street bearings. The photographed peaks and porch corner give the earlier Occidental a different outline from the later hotel. M and N guide frontage placement beyond Washington. Their road phases are unresolved. Rear elevations, street surfaces, canopies and lettering are interpretations. The sources span several years. The scene omits crowds, memorial decorations and snow.
 
+### The livery behind the Occidental · S143
+
+[Stand on Mill Street](http://127.0.0.1:3000/?place=hotelstable) and look across the yard. The tall, narrow door with the outside stair faces the hotel. In [Robinson’s view AG](http://127.0.0.1:3000/?photo=AG&mark=7VMEOHP22UHUC) you can see daylight under the building. [The Garfield memorial in J](http://127.0.0.1:3000/?photo=J&mark=7VMEOHP22UHUC) shows a pale boarded enclosure below that door and a small six-pane sash to its right. The [Seattle Public Library copy of J](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1297) dates the gathering to September 27, 1881. [AV](http://127.0.0.1:3000/?photo=AV&mark=7VMEOHP22UHUC) supplies the earliest apparent sighting in the project, provisionally dated 1862–65. The sequence suggests the same building survived for roughly two decades.
+
+**Why a stable?** On the [1884 Sanborn plan](https://www.loc.gov/item/sanborn09315_001/) the little rectangle at Second and Mill, beside the hotel coal and wood house, reads “Livery.” Its long walls run parallel to James. Both its position and bearing agree with the gable in the photographs. The [1888 plan](https://www.loc.gov/item/sanborn09315_002/) shows the enlarged hotel occupying the corner. [Paul Dorpat dates that expansion to 1887](https://pauldorpat.com/2014/09/20/seattle-now-then-the-occidental-hotel/). The footprint had disappeared by 1888. Whether the building was moved or dismantled is unknown.
+
+**The hotel and the horses.** A [June 1878 notice](https://washingtondigitalnewspapers.org/?a=d&d=PSD18780622.1.7) names John Collins & Co. as proprietors of the Occidental. The [Daily Intelligencer, September 12, 1879](https://washingtondigitalnewspapers.org/?a=d&d=DAILINT18790912.1.3) calls Collins the hotel’s “principal owner and proprietor.” The livery probably belonged to that property. No separate title or lease for the stable has been established.
+
+The [1876 directory, p. 73](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll2/id/10120) lists “Stevens, C, hostler, Occidental Hotel.” A hostler tended horses. The address associates Stevens with the hotel, but does not place him in this building in May 1878. The [Puget Sound Dispatch, January 26, 1878](https://washingtondigitalnewspapers.org/?a=d&d=PSD18780126.1.6) describes a new Concord omnibus serving the hotel. Its first trip met the steamer *City of Panama*. Townspeople could order it through the hotel. The report does not say where the team was kept.
+
+**A misleading address.** W. H. Bow appears at the Occidental in [1876](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll2/id/10094) and [1879](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll2/id/2619). His [1877 advertisement](https://washingtondigitalnewspapers.org/?a=d&d=DAILINT18770529.1.4) puts his Union Livery Stable at First and Main. There is no firm basis for putting his business here. The large building lettered LIVERY STABLE in the foreground of AG is also separate.
+
+**How the roof fits.** Run `python3 fit_hotel_stable.py`. Using a 13.5 m ridge estimated from the map, the roof edges relative to point 276 in AG, AV, J and [K](http://127.0.0.1:3000/?photo=K&mark=7VMEOHP22UHUC) give a bearing 30.5° north of Mill. The [Lava Beds view P](http://127.0.0.1:3000/?photo=P&mark=7VMEOHP22UHUC) was reserved as a check. Its visible eave fits better, though the peak itself still misses the photographed mark. All five cameras and the survey point stay fixed. The 1878 model assumes the enclosure and window visible in 1881 were already present. The rear doors and finishes are conjectural.
+
 ### Occidental Hotel
 
 The earlier wooden hotel has a continuous front facing southwest across Pioneer Place. It runs about 52° clockwise from east along Mill, roughly parallel to Front. The taller gable, the lower cross wing and the porch all use this bearing. The flagstaff peak (263), south peak (284) and porch corner (283) stay at their Viewfinder positions. The top of the railing marks the porch control.
@@ -774,7 +788,7 @@ The snapshot in public/survey/controls.json records station IDs, date windows, p
 | G · Elephant Store | 1878–1883 | 20 | 2.49 px | Four gable peaks also appear in F. The distant tree and houses suggest the Denny Hill skyline. |
 | H · North from Mill Street | 1871–1889 | 16 | 1.66 px | The opposite view of E places the western chimney and shop corners. The camera falls behind the inferred grocery block. |
 | I · Occidental Grocery | 1865 or later | 9 | 3.43 px | Two chimney tops, an eave and a porch span of 10.00 m constrain the corner grocery. |
-| J · Occidental Hotel | 1871 or later | 7 | 2.38 px | Two gables, the south gallery and the uphill cabin locate the hotel. |
+| J · Occidental Hotel | 1871 or later | 7 | 2.38 px | Two gables, the south gallery and the stable behind the hotel. |
 | K · Mill Street east | 1871 or later | 18 | 2.93 px | Paired finials set an 18.4 m frontage. The fixed camera is only about 0.12 m above the estimated wharf. |
 | L · Mill Street west | 1874 | 16 | 2.40 px | Kellog’s reverse view places the furniture store, Wisconsin House and the harness sign. |
 | M · Commercial Street north | 1877–81 | 18 | 3.05 px | The bank, projecting clothing sign and two cornices define the view toward Mill. |
@@ -812,7 +826,7 @@ The snapshot in public/survey/controls.json records station IDs, date windows, p
 | AS · King Street | 1877 or later | 5 | 0.25 px | Depot and rail yard. |
 | AT · Sash and door works | Undated | 7 | 4.18 px | Factory sign and stack. |
 | AU · Beacon Hill | 1878–88 | 29 | 1.99 px | Looking across the southern flats. |
-| AV · Across the livery stable | 1862–65 | 52 | 1.24 px | Compare the small roof cap in P and the plank shed near the hotel. |
+| AV · Across the livery stable | 1862–65 | 52 | 1.24 px | Compare the small roof cap in P and the probable livery behind the hotel. |
 | AW · Plummer home | Local, disputed | 19 | 5.40 px | West and south gables, chimneys and verandas. |
 | AX · West porch | Local, disputed | 19 | 7.82 px | West porch, corner post, eaves and upper sashes. |
 | AY · Peterson dock panorama | 1873–1883 | 15 | 1.78 px | Two peaks on Front, then two smaller roofs toward the corner gallery. |

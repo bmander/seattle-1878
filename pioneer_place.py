@@ -350,10 +350,8 @@ def build_place(t):
  t.fittings.end()
  t.fittings.runs["S141"]["windows"]=hotel_sashes
  t.fittings.hotel=(u,v,z,h,rail,fitdata,length,floor,deck)
- # The uphill cabin behind the hotel is a separate control in J and K.
- a,b,h=cp(276)
- x,y=gable(a,b,9.2,13,h,-41.48,-47.28,-pi/2,'Cabin above Mill',18)
- for j in [-2.36,2.36]:glass(x+j,y-.07,-45,1.18,1.82,6)
+ import hotel_stable
+ hotel_stable.build(t,frame,register,barrier,cp(276))
  # Opposite frontage on Mill. The two ends of the upper furniture cornice
  # determine the bearing, with a separate lower sidewalk post pick.
  later_start=len(boxes)
