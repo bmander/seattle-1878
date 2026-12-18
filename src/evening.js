@@ -7,8 +7,8 @@ import bank from "../public/sound/bank.json" with {type:"json"};
 // approximation. These are hypotheses, not measurements of the historic mill.
 const point = (x,y,z) => new Vector3(x,z,-y);
 export const mill = [
-  {key:"engine", at:point(-420.77,-540.19,-36), db:78, ref:2, mill:true},
-  {key:"drive", at:point(-413,-533,-49), db:75, ref:2, mill:true},
+  {key:"engine", at:point(-420.77,-540.19,-36), db:78, ref:2, mill:true, rpm:55},
+  {key:"drive", at:point(-413,-533,-49), db:74, ref:2, mill:true, rpm:86.25},
   {key:"cut0", at:point(-430,-521.6,-48.7), db:90, ref:2, mill:true},
 ];
 

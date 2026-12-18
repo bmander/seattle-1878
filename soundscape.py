@@ -144,30 +144,41 @@ def mill_beds():
         x[:n]=x[-n:]=x[:n]*np.sin(a)+x[-n:]*np.cos(a)
         return x
 
-    # Main saw engine. Eight turns in 16 s give 30 rpm and 16 breaths.
-    # A short low, hollow rush leads a softer and more diffuse trailing hiss.
-    shaft=crank(8,.55)
+    # Encode whole turns, then trim the main shaft from 56.25 to 55 rpm
+    # in Web Audio. Keep the low resonances while shortening the release.
+    main_turns,aux_turns=15,23
+    shaft=crank(main_turns,.55)
     jet,sweep=exhaust(shaft)
     body=.48*roll(76,164)+.62*roll(138,343)+.26*roll(313,684)
     pipe=.54*roll(104,127)+.41*roll(177,229)+.22*roll(346,411)
     steam=.36*roll(560,1470)+.105*roll(1500,3400)
-    x=body*(.65+1.64*jet+.09*sweep)+pipe*(.28+2.3*jet)
-    x+=steam*(.22+1.68*jet+.26*sweep)
+    x=body*(.68+1.14*jet+.08*sweep)+pipe*(.31+1.55*jet)
+    x+=steam*(.25+1.12*jet+.21*sweep)
     put("engine",x,True)
+    clips["engine"]["turns"]=main_turns
 
-    # Finishing engine and its belt drive share one spatial source. The
-    # quieter second exhaust slips past the main beat independently.
-    aux=crank(15,2.32)
+    # The smaller engine and finishing drive share a location. Its own
+    # exhaust has a higher, narrower throat and never follows the big saw.
+    aux=crank(aux_turns,2.32)
     jet,sweep=exhaust(aux)
-    mesh=aux*83
+    mesh=aux*54
     drive=.42*roll(116,365)+.44*roll(338,795)+.15*roll(741,1670)
-    x=drive*(.9+.41*jet+.05*sweep)
+    x=drive*(.93+.05*sweep)
     for k,level in enumerate([.062,.128,.161,.115,.083,.052,.038],1):
         x+=level*np.sin(mesh*k+U(0,tau)+.14*np.sin(aux+k))
     bearings=.21*roll(224,242)+.12*roll(452,475)+.09*roll(613,648)
-    x+=bearings*(1+1.25*jet)
+    x+=bearings
     x*=1+.025*np.sin(aux)+.06*np.sin(2*cycle)
+    # Independent noise keeps the jet distinct from the belts and leaves
+    # the seed for the rest of town unchanged.
+    small=np.random.default_rng(18780502)
+    def vent(low,high):
+        return norm(filt(small.normal(size=t.size),[low,high]))
+    throat=.52*vent(204,296)+.54*vent(410,768)+.24*vent(830,1780)
+    hiss=.21*vent(1200,3250)
+    x+=throat*(2.48*jet+.09*sweep)+hiss*(1.64*jet+.18*sweep)
     put("drive",x,True)
+    clips["drive"]["turns"]=aux_turns
 
 mill_beds()
 for i,duration in enumerate([5.45,8.12,3.86]):
@@ -269,16 +280,16 @@ for name,clip in clips.items():
     k=round(clip["start"]*sr)
     x=data[k:k+round(clip["length"]*sr)]
     if name=="bark": x=bark
-    if name=="engine":
-        # Check the actual encoded envelope, including the loop boundary.
-        # A release should stand out against the machinery once per second.
-        # Isolate the steam above the rumble of the cylinder.
+    if "turns" in clip:
+        # Test the measured modulation of the encoded steam, including the
+        # loop boundary. A double-acting cylinder releases twice per turn.
         steam=filt(x,[300,2300],order=2)
-        energy=np.mean(steam.reshape(-1,sr//20)**2,axis=1)
-        peaks,_=signal.find_peaks(10*np.log10(energy+1e-12),distance=14,prominence=4)
-        intervals=np.diff(peaks,append=peaks[:1]+len(energy))
-        if len(peaks)!=16 or max(abs(intervals-20))>3:
-            raise ValueError("Expected one exhaust beat per second in the encoded engine")
+        energy=np.mean(steam.reshape(-1,sr//100)**2,axis=1)
+        envelope=ndimage.gaussian_filter1d(energy,2,mode="wrap")
+        spectrum=abs(np.fft.rfft(envelope))
+        beats=2*clip["turns"]
+        if np.argmax(spectrum[4:])+4!=beats or spectrum[beats]<.05*spectrum[0]:
+            raise ValueError(f"Missing exhaust rhythm in {name}")
     window=min(len(x),sr//8 if name.startswith(("blow","cars","cup","bark","door")) else sr)
     f=np.fft.rfftfreq(window,1/sr)
     ff=f*f

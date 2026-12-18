@@ -97,10 +97,11 @@ are unknown. John Bourne describes double action and a timber sawing engine
 turning 35 rpm with vertical saws in A Catechism of the Steam Engine,
 questions 95–97 and 699. That example is from a different installation.
 https://www.gutenberg.org/ebooks/10998
-We assume a double-acting engine exhausting to air at 30 rpm. Two releases
-per turn give one chug per second. An assumed 14 to 1 step-up drives the
-circular saw. The engine slows about 5 percent during a cut. A second,
-quieter engine runs independently near 56 rpm with the finishing drive.
+We assume a double-acting engine exhausting to air at 55 rpm. Two releases
+per turn give 1.83 chugs per second. A roughly 7.6 to 1 step-up drives the
+circular saw. The engine slows about 5 percent during a cut. A smaller
+engine running independently at about 86 rpm drives the finishing machinery.
+Its lighter exhaust pulses 2.88 times a second.
 Both sounds are synthesized. Exhaust routes and positions are inferred.
 
 LEVELS
@@ -115,7 +116,7 @@ Keeping the mill running after sunset is artistic license. The local paper
 reported an agreement to suspend night shifts on April 15, 1878.
 https://www.loc.gov/resource/sn83045610/1878-04-15/ed-1/?sp=3
 
-At two metres we use 90 dBA for the saw cutting, 78 for the engine and 75
+At two metres we use 90 dBA for the saw cutting, 78 for the engine and 74
 for the finishing engine and drive combined. Exhaust is included.
 The assumed open shed gives no wall loss. Each doubling of range costs
 about 6 dB plus air absorption at an assumed 12 C and 80 percent humidity.

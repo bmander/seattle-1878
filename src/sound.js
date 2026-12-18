@@ -5,7 +5,7 @@ import bank from "../public/sound/bank.json" with { type:"json" };
 const amp = db => 10**(db/20);
 export async function loadSounds(ctx) {
   const read = async file => {
-    const r = await fetch("sound/"+file+".mp3?v=flywheel1");
+    const r = await fetch("sound/"+file+".mp3?v=twin55");
     if (!r.ok) throw new Error("Missing sound: "+file);
     return ctx.decodeAudioData(await r.arrayBuffer());
   };
@@ -93,24 +93,25 @@ export function soundField(ctx,buffers,town,camera,random=Math.random) {
     set(level.gain,amp(target-90-bank[source.key].db-loss));
   }
 
-  // The 30 rpm engine drives a roughly 420 rpm saw through step-up
+  // The 55 rpm engine drives a roughly 420 rpm saw through step-up
   // gearing. Match the dip baked into the cut, then let the governor
   // recover. Schedule against the audio clock, independent of frame rate.
   let sawEngine;
   function loadSaw(start,length) {
-    const rpm=sawEngine.playbackRate;
-    rpm.setValueAtTime(1,start);
-    rpm.linearRampToValueAtTime(.947,start+.84);
-    rpm.setValueAtTime(.947,start+length-1.04);
-    rpm.linearRampToValueAtTime(1.012,start+length+.15);
-    rpm.linearRampToValueAtTime(1,start+length+1.3);
+    const {rate,nominal}=sawEngine;
+    rate.setValueAtTime(nominal,start);
+    rate.linearRampToValueAtTime(.947*nominal,start+.84);
+    rate.setValueAtTime(.947*nominal,start+length-1.04);
+    rate.linearRampToValueAtTime(1.012*nominal,start+length+.15);
+    rate.linearRampToValueAtTime(nominal,start+length+1.3);
   }
   function play(source,delay=0,loop=false) {
     const d=camera.position.distanceTo(source.at);
     if(!loop && !source.mill && received(source,d)<25) return;
     const clip=bank[source.key], node=ctx.createBufferSource();
     node.buffer=source.key==="bark"?buffers.bark:buffers.evening;
-    node.playbackRate.value=source.rate||1;
+    const nominal=source.rpm ? source.rpm*clip.length/(60*clip.turns) : source.rate||1;
+    node.playbackRate.value=nominal;
     const pan=ctx.createPanner(), level=ctx.createGain();
     pan.panningModel="HRTF";
     pan.rolloffFactor=0;
@@ -136,7 +137,7 @@ export function soundField(ctx,buffers,town,camera,random=Math.random) {
       pan.disconnect();
     };
     if(loop) {
-      if(source.key==="engine") sawEngine=node;
+      if(source.key==="engine") sawEngine={rate:node.playbackRate,nominal};
       node.loop=true;
       node.loopStart=clip.start;
       node.loopEnd=clip.start+clip.length;

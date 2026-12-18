@@ -187,7 +187,13 @@ const [baseScene] = load("coast/base.bin");
   const run=eveningScore(town,quad,randomSeries(12));
   const bank=JSON.parse(fs.readFileSync("public/sound/bank.json"));
   let lastBark=-Infinity, lastCut=-Infinity, lastBlow=-Infinity, lastRun, lastSite;
-  assert.equal(bank.engine.length,16);
+  const engines=town.loops.filter(s=>s.rpm);
+  assert.deepEqual(engines.map(s=>s.rpm),[55,86.25]);
+  assert(engines[0].db>engines[1].db && engines[0].at.distanceTo(engines[1].at)>5);
+  for(const {key,rpm} of engines){
+    const {length,turns}=bank[key];
+    assert(Number.isInteger(turns) && Math.abs(rpm*length/(60*turns)-1)<.03);
+  }
   assert(!Object.keys(bank).some(k=>k.startsWith("puff")));
   let cuts=0, runs=0;
   for(let now=0;now<600;now+=.25)run(now,(s,delay=0)=>{
