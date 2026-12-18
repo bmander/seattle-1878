@@ -6556,5 +6556,57 @@
   "views": [
    "K"
   ]
+ },
+ {
+  "id": "S450",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Seattle Gas Light works",
+  "district": "Gas Cove",
+  "parts": [
+   [
+    -158.88599,
+    -1074.02495,
+    14.4,
+    14.4,
+    -0.56723
+   ],
+   [
+    -145.62293,
+    -1084.84582,
+    15,
+    8.1,
+    -0.56723
+   ],
+   [
+    -133.50936,
+    -1093.74871,
+    11,
+    9.4,
+    -0.56723
+   ],
+   [
+    -136.89435,
+    -1099.06207,
+    11,
+    3.2,
+    -0.56723
+   ],
+   [
+    -154.45093,
+    -1100.56417,
+    8.2,
+    12.6,
+    -0.56723
+   ]
+  ],
+  "notes": "The five footprints group the holder house, two gables, lean-to and coal shed. Their sizes, the wharf outline and the shoreline path are estimates.",
+  "mesh": "town",
+  "walk": "gasworks",
+  "views": [
+   "AS",
+   "AU"
+  ],
+  "source": "https://www.loc.gov/item/75696660/"
  }
 ]

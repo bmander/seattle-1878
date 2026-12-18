@@ -209,7 +209,7 @@ void main(){
   col+=vec3(.031,.026,.023)*road*closeDetail*smoothstep(1.19,1.4,grit2);
   col+=vec3(.018,.026,.042)*swale*rain*grit;
   if(k==41)col*=1.-.69*props.z/255.;
-  if(k==41 && at.y< -875. && at.x< -175. && at.z< -51.5){
+  if(k==41 && at.y< -875. && (at.x< -175. || at.y< -944.) && at.z< -51.5){
     float beach=(1.-smoothstep(-54.,-51.5,at.z+.35*patches))*smoothstep(875.,898.,-at.y);
     vec3 mud=mix(vec3(.014,.013,.016),vec3(.064,.052,.043),.53*grit2+.19*patches);
     col=mix(col,mud,beach);
@@ -250,12 +250,27 @@ void main(){
  if(k==49){
    col=mix(vec3(.010,.016,.013),vec3(.053,.047,.027),noise(at.xy*4.1))*(.62+.56*grit);
  }
- if(at.y < -755. && at.x > -192. && at.x < -62.){
+ if(at.y < -755. && at.y >= -944. && at.x > -192. && at.x < -62.){
    // Pale paint, greyed fence boards and the wash on the north line.
    if(k==2 || k==4)col*=1.44;
    if(k==29)col=vec3(.054,.056,.061)*(.46+.68*sky)*control*(.86+.23*grit);
    if(k==20 || k==22 || k==23)col=mix(col,vec3(.038,.034,.031)*(.48+.66*grit)*sky,.38);
    if(k==37 || k==38 || k==40)col*=1.95;
+ }
+ // Gas Cove. Darken the weathered timber under the buildings.
+ if(at.y < -1010. && at.y > -1150. && at.x> -206. && at.x< -94.){
+   vec2 q=at.xy+vec2(361.81,586.67);
+   vec2 p=vec2(dot(q,vec2(.843391,-.537300)),dot(q,vec2(.537300,.843391)));
+   if(k==63){
+     float d=length(p-vec2(433.,-302.))-6.85;
+     d=min(d,length(max(vec2(0.),abs(p-vec2(450.,-304.))-vec2(7.5,4.05))));
+     d=min(d,length(max(vec2(0.),abs(p-vec2(465.,-306.6))-vec2(5.5,6.3))));
+     d=min(d,length(max(vec2(0.),abs(p-vec2(451.,-322.))-vec2(4.1,6.3))));
+     col*=.33+.67*smoothstep(0.,2.3,d);
+     col+=vec3(.061,.022,.003)*grit*exp(-.38*dot(p-vec2(461.,-300.),p-vec2(461.,-300.)));
+   }
+   if(k==15)col*=1.4;
+   if(k==17)col*=1.-.64*smoothstep(-45.,-42.8,at.z+grit*.54);
  }
  // Site 306 uses otherwise unused high shade values on landscape faces.
  if(k==49 && props.w>99.5){

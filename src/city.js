@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "gascove1" : "";
+    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "gaslight1" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -232,6 +232,20 @@ export function extend(terrain, info, phase=0) {
     return !!p && Math.abs(u-p[0])<margin;
   }
   function ground(x, y) {
+    const gas = place.gasworks;
+    if (y < gas.ys.at(-1) && x>=gas.xs[0] && x<gas.xs.at(-1) && y>=gas.ys[0]) {
+      const [u,v]=local(x,y);
+      for(const [l,r,s,n,h] of gas.decks)
+        if(u>=l && u<=r && v>=s && v<=n)return h;
+      // No walking under the piles or stepping straight down off the dock.
+      if (u<289 || u>475 || v< -283 || v> -175 || (u>408 && v< -263.99) ||
+          (u>395 && v< -268)) return null;
+      const {xs,ys,grid}=gas, i=bin(xs,x), j=bin(ys,y);
+      const a=(x-xs[i])/(xs[i+1]-xs[i]), b=(y-ys[j])/(ys[j+1]-ys[j]);
+      const h=grid[j][i]*(1-Math.max(a,b))+grid[j+1][i+1]*Math.min(a,b)
+          +grid[j][i+1]*Math.max(a-b,0)+grid[j+1][i]*Math.max(b-a,0);
+      return h> -54.53 ? h : null;
+    }
     const shore = info.strand;
     if (shore && x < shore.bounds[1] && x >= shore.bounds[0] &&
         y >= shore.bounds[2] && y <= shore.bounds[3]) {
@@ -383,6 +397,7 @@ export function extend(terrain, info, phase=0) {
       }
     }
     const deck = ground(x, y);
+    if (y < ys[0] && deck !== null) return deck;
     if (overWater(x,y)) {
       if (deck !== null) return deck;
       if (y > frontCut[1] && y < frontCut[3])
@@ -449,7 +464,8 @@ export function extend(terrain, info, phase=0) {
       const washington = u>=139 && u<270 && Math.abs(v+89)<=10;
       const cove = v < -100 && y > ys[0]+1 && nearCreek(x,y,24);
       if (cove && height(x,y) < -54.55) return false;
-      if (!parish && !washington && !cove && (u<180 || u>598 || v < (u>522 ? -33 : -16) || v>18 || y<ys[0]+1 || x>xs.at(-1)-1)) return false;
+      const beach = u>297 && u<400 && v< -173 && v> -239 && y>=ys[0] && height(x,y)>-54.52;
+      if (!parish && !washington && !cove && !beach && (u<180 || u>598 || v < (u>522 ? -33 : -16) || v>18 || y<ys[0]+1 || x>xs.at(-1)-1)) return false;
     }
     if (!pierHere && deck === null && overWater(x,y) && !docks.some((o) => within(x, y, o))) return false;
     if (

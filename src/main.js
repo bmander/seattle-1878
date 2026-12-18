@@ -465,6 +465,8 @@ function updateUI() {
     else if(u>=91 && u<135 && v>= -184 && v< -156) title="Main · probable Plummer stable";
     else if(u>=92 && u<135 && v< -184 && v>= -222) title="Main · probable soap factory";
     else if(u>42 && u<=108 && v<=-147 && v > -205) title="Main and South Second";
+    else if(u>404 && v< -262 && v> -345) title="Seattle Gas Light works";
+    else if(u>303 && v< -188 && v> -288) title="Gas Cove";
     else if(u>86 && v < -254 && v> -277) title="Plummer home · Jackson";
     else if (u>235 && v<=-102 && terrain.nearCreek(x,y,25))
       title = v < -185 ? "Gas Cove" : "Creek below the church";

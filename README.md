@@ -376,10 +376,10 @@ Captain Leonard Felker built the house in 1853. Mary Ann Conklin managed it, and
 
 Open [the register](http://127.0.0.1:3000/?map=register) from the route map. Search by name, site ID, control number or Viewfinder ID. Select a site and use its photo buttons. The triangles, blocks and lettering printed on the Sanborn sheets belong to those maps. Colored overlays show the modeled town. Open circles are research leads only. The GeoJSON download contains each modeled site as a MultiPolygon and each lead as a Point, in longitude and latitude.
 
-The default 1878 walk has 228 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 223. The default register groups 258 generated footprints into 219 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
+The default 1878 walk has 229 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 224. The default register groups 263 generated footprints into 220 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
 
 * 129 sites use one or more Viewfinder features. A single chimney, sign or roof point can constrain the position without establishing the entire footprint, occupancy or date.
-* 99 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
+* 100 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
 * 16 leads remain outside the model. Open land means the reconstruction has no evidence-backed building there yet.
 
 ## Commercial Street from Mill through Main
@@ -439,6 +439,14 @@ The dimensions of the nave come from Paul Dorpat’s account. The original west 
 In `good_help.py` these readings guide two interpolated street profiles, with tide water provisionally at scene z = −55 m. The walk blends into the existing slopes outside this area. The 20 ft fall over about 89 m along the church block gives a mean grade of 6.8%. Neither the 1888 streets nor the steps of the enlarged church establish a precise 1878 grade. The gate path rises onto a small shoulder under the original nave. The south and rear banks fall toward Washington and the creek. Beacon Hill supplies a sightline check, not an elevation for a hidden street corner.
 
 Walk through the opening in the fence on Third or enter from Washington by the south gate. The beds and rockery are behind the east wall. From the Washington plank crossing the west bank leads downhill across Main to Gas Cove (`?place=gascove`). The [wider 1878 view](https://pauldorpat.com/wp-content/uploads/2017/03/x-1878-birdseye-seattle-so-end-detail.jpg) guides the course. The crossing, exact bends, channel width and fall are estimates. In the model the water descends 8.13 m from the crossing to the rendered tide at z = −54.65 m, then continues below the bay surface. The walk and the terrain mesh share the same channel samples.
+
+### Seattle Gas Light works · Gas Cove
+
+[Walk onto the approach](http://127.0.0.1:3000/?place=gasworks) or [see the map, photographs and period reports](public/survey/gasworks/index.html). From Washington, cross the plank bridge and follow the east bank to the beach. The gas works stand farther east around the head of the cove, near Fifth and Jackson. The large building beside the creek in Glover’s drawing stands separately.
+
+[No. 17 on Glover’s view](https://www.loc.gov/item/75696660/) supplies the arrangement of roofs and projecting wharf. [King Street, AS](http://127.0.0.1:3000/?photo=AS&mark=gasworks&split=1) constrains their apparent spacing. [Beacon Hill, AU](http://127.0.0.1:3000/?photo=AU&mark=gasworks&split=1) is a check on the general location of the piled landing. The structures in the two photographs cannot all be matched confidently. The 1888 Sanborn buildings belong to a later plant.
+
+S450 is one estimated site. The model in `gasworks.py` uses a 14.4 m polygonal enclosure, a wharf 2.05 m above the modeled tide, and a chimney rising 9.7 m above the deck. No Viewfinder control fixes those dimensions. The shore and walking surface share a two-metre grid whose outer rim joins the Beacon Hill mesh. Run `python3 beacon.py` and `python3 town.py` when changing the shore.
 
 ### White gable on Mill Street
 

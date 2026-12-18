@@ -42,6 +42,9 @@ const files = {
   slope: ["University slope · compare reconstructions", "University-Slope-Comparison.html"],
   houses: ["Denny Hill · six house studies", "survey/houses/index.html"],
   maggs: ["May 1, 1878 · J. S. Maggs’s advertisement, page 3", "https://www.loc.gov/resource/sn83045610/1878-05-01/ed-1/?sp=3"],
+  gasworks: ["Gas Cove · photographs, map and newspaper accounts", "survey/gasworks/index.html"],
+  gas1876: ["The Seattle Gas Works · October 19, 1876", "https://washingtondigitalnewspapers.org/?a=d&d=DAILINT18761019.1.2"],
+  gas1878: ["Coal from Nanaimo · July 20, 1878", "https://washingtondigitalnewspapers.org/?a=d&d=PSD18780720.1.6"],
   map: ["Glover’s 1878 bird’s-eye view", "https://www.loc.gov/item/75696660/"],
 };
 
@@ -52,6 +55,12 @@ export const histories = {
     title: "Father Prefontaine’s garden",
     text: "Seattle’s first Catholic church stood at Third and Washington. Father Francis Xavier Prefontaine cleared the wooded lot and helped build the chapel, dedicated in the fall of 1870. Behind it he grew flowers and vegetables and made a rockery beside the creek that drained First Hill. Follow its west bank past Main Street to Gas Cove.",
     reconstruction: "The yard sits above Washington Street. In 1888 Sanborn marked a 20-foot descent along the church frontage from Mill to Washington. We used that later slope to estimate the earlier ground. Glover’s drawing suggests the creek’s course, though trees hide the bends. The 30 by 60 foot nave retains its small entrance, before the wings and long flights of steps seen in later photographs.",
+  },
+  S450: {
+    studies: ["gasworks","map","gas1876","gas1878"],
+    title: "Coal for the city lamps",
+    text: "Here at the head of Gas Cove, workers heated coal in sealed vessels called retorts. The gas went into storage before flowing to lamps around Seattle. In October 1876 the Daily Intelligencer counted 130 meters and 18 street lamps. In July 1878 the schooner Mary Parker unloaded Nanaimo coal at the works.",
+    reconstruction: "Glover marks this wharf as No. 17. The many-sided building probably enclosed the gas holder. The iron holder installed in 1881 and the brick plant of 1882 came later.",
   },
   S449: {
     studies: ["millHill", "map"],
@@ -140,6 +149,7 @@ export function chapters(site) {
   const result = [];
   const add = (...names) => result.push(...names);
   if (id === "S306") add("Our Lady of Good Help");
+  if (id === "S450") add("Seattle Gas Light works · Gas Cove");
   if (id === "S449") add("White gable on Mill Street");
   if (id === "S441") add("Madison above Second");
   if (id === "S005") add("House 5 near Third and Madison");

@@ -39,7 +39,7 @@ const html = read("src/index.html", "utf8").replace(
 );
 write(
   dir + "index.html",
-  html.replace("<script>/*APP*/</script>", '<script src="viewer.js?v=gascove1"></script>'),
+  html.replace("<script>/*APP*/</script>", '<script src="viewer.js?v=gaslight1"></script>'),
 );
 import { cpSync } from "node:fs";
 cpSync("public/sound","dist/sound",{ recursive: true });

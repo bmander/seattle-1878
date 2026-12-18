@@ -79,10 +79,20 @@ for step,ext in [(9,(L,R,B,T)),(4,(-210,350,-2200,-1310)),(1.35,(46,285,-1890,-1
   for y in np.arange(b+step*.7,t-step*.35,step):
    nodes.append((x+U(-.28,.28)*step,y+U(-.28,.28)*step))
 nodes.extend(world(u,v) for u,v,z in controls if L+3<world(u,v)[0]<R-3 and B+3<world(u,v)[1]<T-3)
-nodes=np.array(nodes)
+# Share the rim of the new near-field beach. A ring of two-metre
+# edges keeps all the irregular relief triangles outside the walk.
+import gasworks as gas
+def inside(x,y):
+ return (x>gas.L)&(x<gas.R)&(y>gas.B)&(y<gas.T)
+nodes=[(x,y) for x,y in nodes if not inside(x,y)]
+nodes.extend((x,y) for x in range(gas.L,gas.R+1,2) for y in (gas.B,gas.T))
+nodes.extend((x,y) for y in range(gas.B+2,gas.T,2) for x in (gas.L,gas.R))
+nodes=np.array(list(dict.fromkeys(nodes)))
 tri=Delaunay(nodes)
 x,y=nodes.T
 z=surface_at(x,y)
+for i in np.flatnonzero((x>=gas.L)&(x<=gas.R)&(y>=gas.B)&(y<=gas.T)):
+ z[i]=gas.grade(x[i],y[i])
 height=LinearNDInterpolator(tri,z)
 def land(u,v):return float(height(*world(u,v)))
 for j,q in views.items():
@@ -107,7 +117,8 @@ u,v=local(x.copy(),y.copy())
 def opening(u,v):
  return fade(np.minimum.reduce([(-v-347+21*np.sin(u*.035))/108,(v+1230)/126,(1325-u)/150,(u-edge(v)+32)/40]))
 verts=np.c_[x,z,-y,-opening(u,v)].tolist()
-faces=tri.simplices[np.max(z[tri.simplices],axis=1)>=-54.66].tolist()
+centres=nodes[tri.simplices].mean(axis=1)
+faces=tri.simplices[(np.max(z[tri.simplices],axis=1)>=-54.66)&~inside(*centres.T)].tolist()
 trees=[]
 def fir(u,v,H):
  x,y=world(u,v)
@@ -316,7 +327,7 @@ for q in buildings:
  dx=np.maximum(0,np.abs(east-q['east']+.5*q['width'])-.5*q['width'])
  dy=np.maximum(0,np.abs(north-q['north']-.28*q['depth'])-.62*q['depth'])
  V[:len(nodes),3]-=.94*fade(1-np.hypot(dx,dy)/4.5)
-I=np.asarray(faces);G=np.asarray(trees)
+I=np.asarray(faces);G=np.asarray([p for p in trees if not inside(p[0],-p[2])])
 origin=[0,0,1600,0];scale=[.02,.02,.025,1/1024]
 def pack(v,dtype):
  return np.ascontiguousarray(v,dtype=dtype).view('u1').reshape(len(v),-1).T.tobytes()

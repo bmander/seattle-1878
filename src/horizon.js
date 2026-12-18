@@ -413,6 +413,6 @@ export function horizon(shore, ranges, probe, world, slope, city) {
     camera.updateProjectionMatrix();
     sea.visible = world.seaPass.value >= 0;
     renderer.render(scene, camera);
-    if (eye.position.z <= 944) renderer.clearDepth();
+    if (eye.position.z <= -city.place.gasworks.ys[0]) renderer.clearDepth();
   };
 }

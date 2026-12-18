@@ -1166,6 +1166,35 @@ function uv(u, v) {
   for(let v=-225;v>=-242;v--) assert(world.height(...uv(278,v))< -54.65,"Bar at "+v);
   console.log("S306 spire, gates, plank crossing and downhill channel to Gas Cove verified");
 }
+// The gas works are an estimate. Test the visible roof group and the
+// walk out to the berth without treating these rays as optical controls.
+{
+  const site=map.inventory.find(s=>s.id==="S450");
+  assert.equal(site.stage,"estimate");
+  assert.equal(site.parts.length,5);
+  assert.deepEqual(evidence(site).references.map(v=>v.guide),["gasworks","gasworks"]);
+  for(const [x,y] of site.parts) assert(!world.valid(x,y));
+  const pier=[[411.5,-262],[411.5,-292],[441,-292],[441,-313],[459,-313],[459,-336],[433,-336]];
+  for(let i=1;i<pier.length;i++){
+    const a=uv(...pier[i-1]),b=uv(...pier[i]);
+    assert(world.clear(...a,...b)&&world.clear(...b,...a),"Wharf access at "+pier[i]);
+    onSurface(...b);
+  }
+  assert(!world.valid(...uv(437,-323)),"Water between the piers");
+  for(const [letter,w,targets] of [["AS",2000,[[1040,465],[1082,437],[1156,470]]],
+                                  ["AU",1500,[[982,430],[997,430]]]]){
+    const q=photos.find(p=>p.letter===letter);
+    for(const [x,y] of targets){
+      const dir=new t.Vector3();
+      const screen=[x-w/2,w/2/q.aspect-y,w/2/Math.tan(q.fov*Math.PI/360)];
+      q.axes.forEach((axis,i)=>dir.addScaledVector(toWorld(axis),screen[i]));
+      ray.set(toWorld(q.cam),dir.normalize());
+      const hit=ray.intersectObjects(baseScene.children)[0];
+      assert.equal(buildingAt(hit,map,false)?.id,site.id,letter+" at "+[x,y]);
+    }
+  }
+  console.log("Gas Cove landing, coal berth and two camera views verified");
+}
 // Walk up Mill, then check the sightline through the baked scene from K.
 // This is a single-view estimate. Keep the pixel checks out of the shared solve.
 {
@@ -1728,7 +1757,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(sites.length, features.length);
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   const count = stage => sites.filter(s => s.stage === stage).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[129,99,16]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[129,100,16]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){

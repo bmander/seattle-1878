@@ -307,7 +307,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     }
     // From the far side of the flats, foreground groves need to occlude
     // the town. Use the relief pass's depth range for this distant view.
-    if (camera.position.z > 944) {
+    if (camera.position.z > -city.place.gasworks.ys[0]) {
       camera.near = 1.2;
       camera.far = 205000;
     }

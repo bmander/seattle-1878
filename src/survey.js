@@ -188,6 +188,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
   function inspect(id) {
     if (id) spot=null;
     $("spotReturn").hidden = !spot;
+    const gas = id==="gasworks" && ["AS","AU"].includes(q.letter);
     const millhill = id==="millhill" && q.letter==="K";
     const madison = id==="madison" && ["F","AL"].includes(q.letter);
     stack=id==="stack" && !!stackViews[q.letter];
@@ -197,7 +198,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     // A camera can cover several editable sites. A selected control
     // should never send the walker to a different building's editor.
     const fit = madison ? "S441" : p && owners.has(id) ? owners.get(id) : suggestedFit;
-    $("fitPhoto").hidden = millhill || !sites[fit];
+    $("fitPhoto").hidden = gas || millhill || !sites[fit];
     if (sites[fit]) $("fitPhoto").href = "fit.html?site="+fit+"&photo="+q.letter;
     const u = new URL(location.href);
     u.searchParams.set("photo", q.letter);
@@ -207,7 +208,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     if (split) u.searchParams.set("split", "1");
     else u.searchParams.delete("split");
     if(spot || !q.plummerSpan || id || roofs || stack)u.searchParams.delete("grove");
-    if(millhill)u.searchParams.set("mark","millhill");
+    if(gas)u.searchParams.set("mark","gasworks");
+    else if(millhill)u.searchParams.set("mark","millhill");
     else if(madison)u.searchParams.set("mark","madison");
     else if(stack)u.searchParams.set("mark","stack");
     else if(roofs)u.searchParams.set("mark","roofs");
@@ -224,6 +226,13 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     if (q.credit) $("metric").textContent = p ? "Local fit · "+p.err.toFixed(1)+" px error" : q.marks.length+" local picks · "+q.rms.toFixed(1)+" px RMS";
     else if (!p && q.localFit) $("metric").textContent = "30 local image picks · 1 Viewfinder anchor";
     if (!p) {
+      if (["AS","AU"].includes(q.letter)) {
+        const b=document.createElement("button");
+        b.textContent=gas ? "Full photograph" : "Gas works on the beach";
+        b.onclick=()=>inspect(gas ? null : "gasworks");
+        $("connections").append(b);
+        if(gas)$("metric").textContent="S450 · approximate site, no surveyed corners";
+      }
       if (q.letter==="K") {
         const b=document.createElement("button");
         b.textContent=millhill ? "Full Mill Street view" : "White gable up Mill Street";
@@ -292,6 +301,10 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       else if(stack){
         const [u,v]=stackViews[q.letter];
         crop(u,v+.018,q.letter==="AB"?8:10.5);
+      }
+      else if(gas){
+        if(split)$("mix").value=50;
+        crop(...(q.letter==="AS" ? [1085/2000,454/1362,5.2] : [976/1500,429/967,7]));
       }
       else if (millhill) {
         if (split) $("mix").value = 50;
