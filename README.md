@@ -438,7 +438,7 @@ The dimensions of the nave come from Paul Dorpat’s account. The original west 
 
 In `good_help.py` these readings guide two interpolated street profiles, with tide water provisionally at scene z = −55 m. The walk blends into the existing slopes outside this area. The 20 ft fall over about 89 m along the church block gives a mean grade of 6.8%. Neither the 1888 streets nor the steps of the enlarged church establish a precise 1878 grade. The gate path rises onto a small shoulder under the original nave. The south and rear banks fall toward Washington and the creek. Beacon Hill supplies a sightline check, not an elevation for a hidden street corner.
 
-Walk through the opening in the fence on Third or enter from Washington by the south gate. The beds and rockery are behind the east wall. The creek reaches the edge of this study just south of the plank crossing. Its width, bends, fall and crossing design are illustrative.
+Walk through the opening in the fence on Third or enter from Washington by the south gate. The beds and rockery are behind the east wall. From the Washington plank crossing the west bank leads downhill across Main to Gas Cove (`?place=gascove`). The [wider 1878 view](https://pauldorpat.com/wp-content/uploads/2017/03/x-1878-birdseye-seattle-so-end-detail.jpg) guides the course. The crossing, exact bends, channel width and fall are estimates. In the model the water descends 8.13 m from the crossing to the rendered tide at z = −54.65 m, then continues below the bay surface. The walk and the terrain mesh share the same channel samples.
 
 ### White gable on Mill Street
 

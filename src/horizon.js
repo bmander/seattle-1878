@@ -195,22 +195,6 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
     let q = ((data[offset + i] | (data[offset + n + i] << 8)) << 16) >> 16;
     h[i] = q === -32768 ? -10000 : q * step;
   }
-  // The distant terrain was sampled before the creek was cut. Match
-  // the new south edge of the walking grid and taper into Beacon Hill.
-  if (local) {
-    const edge = city.grid[city.ys.indexOf(-870)];
-    const row = y.indexOf(-870);
-    x.forEach((X,i) => {
-      if (X < -224 || X > -48) return;
-      const right = city.xs.findIndex(p => p >= X), left = right-1;
-      const f = (X-city.xs[left])/(city.xs[right]-city.xs[left]);
-      const ground = edge[left]*(1-f)+edge[right]*f;
-      const correction = ground+54.65 - h[row*x.length+i];
-      for (let j=row; y[j]>bounds[3]; j--) {
-        h[j*x.length+i] += correction*T.MathUtils.smoothstep(y[j],bounds[3],-870);
-      }
-    });
-  }
   let seed = 1878;
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   const size = local ? 52 : 72;
@@ -248,7 +232,10 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
           // Use the walkable bluff in place of the distant terrain surface.
           const strand = strandBounds && X > strandBounds[0] && X <= strandBounds[1] &&
             Y > strandBounds[2] && Y <= strandBounds[3];
-          if (!inside && !inlet && !strand) indices.push(p - w - 1, p - w, p, p - w - 1, p, p - 1);
+          // The extended town grid now reaches the Beacon Hill boundary.
+          // The former coarse ridge here would dam the outlet of Gas Cove.
+          const cove = local && X > -325 && X <= -80 && Y > bounds[3] && Y <= -870;
+          if (!inside && !inlet && !strand && !cove) indices.push(p - w - 1, p - w, p, p - w - 1, p, p - 1);
           if (!local || d > 8050 || Math.min(z, u, v, t) < 2.1) continue;
           const density =
             0.61 +

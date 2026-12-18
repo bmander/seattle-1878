@@ -22,7 +22,7 @@ export const fragment = `
 varying vec4 props;
 varying vec3 at;
 uniform bool cutaway,grocery,plummerCut,hillCut,schoolCut,bankAO,earlyMill,acrossLivery;
-uniform float streetCut;
+uniform float streetCut, seaTime;
 uniform float visibility;
 uniform sampler2D pine,hardwood;
 uniform vec3 palette[48];
@@ -209,6 +209,11 @@ void main(){
   col+=vec3(.031,.026,.023)*road*closeDetail*smoothstep(1.19,1.4,grit2);
   col+=vec3(.018,.026,.042)*swale*rain*grit;
   if(k==41)col*=1.-.69*props.z/255.;
+  if(k==41 && at.y< -875. && at.x< -175. && at.z< -51.5){
+    float beach=(1.-smoothstep(-54.,-51.5,at.z+.35*patches))*smoothstep(875.,898.,-at.y);
+    vec3 mud=mix(vec3(.014,.013,.016),vec3(.064,.052,.043),.53*grit2+.19*patches);
+    col=mix(col,mud,beach);
+  }
  }
  if(k==62){
    float shelf=smoothstep(-54.6,-53.45,at.z);
@@ -256,10 +261,17 @@ void main(){
  if(k==49 && props.w>99.5){
    if(props.w<100.5){
      vec2 flow=vec2(dot(at.xy,vec2(.84339,-.5373)),dot(at.xy,vec2(.5373,.84339)));
+     // Positive v points upstream. Move small glints with the current,
+     // fading them where the last riffle slips into still tidal water.
+     float drift=seaTime*1.45;
      float wave=.58*noise(flow*vec2(3.,15.))+.42*noise(flow*vec2(9.,2.1));
+     float ripple=noise(vec2(props.y/64.,(flow.y+drift)*7.1));
+     wave=mix(wave,ripple,.54*smoothstep(-54.65,-53.9,at.z));
      float sky=pow(1.-abs(normalize(v).z),2.);
      col=mix(vec3(.009,.016,.019),vec3(.165,.222,.317),sky*(.32+wave));
      col+=vec3(.074,.083,.118)*smoothstep(.66,.85,wave)*grit;
+     col=mix(vec3(.007,.010,.016)*(.68+.64*wave),col,smoothstep(-54.65,-53.6,at.z));
+     if(at.z< -54.42 && hash(floor(gl_FragCoord.xy))>smoothstep(-54.65,-54.42,at.z))discard;
    }else if(props.w<101.5) col=vec3(.021,.014,.011)*(.47+grit);
    else col=mix(vec3(.17,.093,.018),vec3(.31,.28,.237),noise(at.xy*4.));
  }

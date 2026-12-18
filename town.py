@@ -183,7 +183,7 @@ for j,y in enumerate(ys):
   if i*j==0:continue
   if x<=front_wall.FACE and front_wall.SOUTH<y<=front_wall.NORTH:continue
   if x>-71 and x<=109 and y>-111 and y<=115 or x>-147 and x<=-71 and y>-92 and y<=58:continue
-  if -875<y< -745 and -180<x< -60 and good_help.near_channel(xs[i-1],ys[j-1]):
+  if -875<y< -745 and -282<x< -60 and good_help.near_channel(xs[i-1],ys[j-1]):
    creek_indices.append((i-1,j-1))
    continue
   k=len(a)-1;l=k-len(xs);b.extend([l-1,l,k,l-1,k,k-1])

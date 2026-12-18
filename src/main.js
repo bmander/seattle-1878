@@ -466,6 +466,8 @@ function updateUI() {
     else if(u>=92 && u<135 && v< -184 && v>= -222) title="Main · probable soap factory";
     else if(u>42 && u<=108 && v<=-147 && v > -205) title="Main and South Second";
     else if(u>86 && v < -254 && v> -277) title="Plummer home · Jackson";
+    else if (u>235 && v<=-102 && terrain.nearCreek(x,y,25))
+      title = v < -185 ? "Gas Cove" : "Creek below the church";
     else if(u>86 && v <= -215 && v>= -254) title="Occidental grove";
     else if(v < -268 && v > -290) title = "Jackson Street";
     else if (u > -28 && u < -6 && v > -222 && v < -199) title = "San Francisco Hotel";
@@ -697,6 +699,8 @@ function restoreView() {
   changed = true;
 }
 
+let nextRipple = 0;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 function frame(now) {
   if ($("atlas").open || $("spotList").open) {last=now; requestAnimationFrame(frame); return;}
   const dt = clamp((now - last) * 0.001, 0, 0.35);
@@ -753,9 +757,14 @@ function frame(now) {
     if (!pose.photo && !flight) inspector.draw();
     dirty = changed = false;
     settle = fast ? now + 180 : 0;
-  } else if (settle && now >= settle) {
+    nextRipple = now + 100;
+  } else if ((settle && now >= settle) ||
+      (!settle && !pose.photo && !flight && !playing && !viewer.software &&
+       now >= nextRipple && !reducedMotion.matches && terrain.nearCreek(pose.x,pose.y,11))) {
+    // Animate just the view on the banks, leaving tile streaming idle.
     viewer.draw(pose, effect, false, null, cameras);
     settle = 0;
+    nextRipple = now + 100;
   }
   requestAnimationFrame(frame);
 }

@@ -18,6 +18,9 @@ SECTIONS = ((198,34,14), (295,50,30), (390,80,40))
 FOOT = .3048
 ZERO = -55.  # adopt Elliott Bay tide water as approximate project sea level
 CROSSING = -89.
+TIDE = -54.65
+MOUTH = -225.
+HEAD = -37.
 
 
 def lots(point):
@@ -25,10 +28,46 @@ def lots(point):
     return [[*world(u-SETBACK+LENGTH/2,v),LENGTH,WIDTH,angle],
             [*world(u-SETBACK-.92,v),1.84,2.94,angle]]
 
+def water(v):
+    # The crossing is 8.13 m above the modeled tide. Keep a slight fall
+    # even on the last gravel bar. Continue below tide to avoid a dry lip.
+    if v >= CROSSING:
+        return ZERO + 8.48 + .060*(v-CROSSING)
+    t=(v-CROSSING)/(MOUTH-CROSSING)
+    return TIDE+(ZERO+8.48-TIDE)*(1-t+.044*sin(2*pi*t))
+
 def hollow(v):
-    # The open cut, unlike the later street, drops below the interpolation
-    # between the two Washington corners. The current runs south.
-    return ZERO + 8.80 + .060*(v-CROSSING)
+    return water(v)+.32
+
+def course(v):
+    # Behind the parish on Glover's 1878 view, then south-west across
+    # Main into Gas Cove. The trees hide the individual bends.
+    down=max(0,-v-98)
+    bend=.51*(down-9) if down>=18 else .51*down**2/36
+    return (341-bend + 1.27*sin(.161*(v+89)) + .44*sin(.38*(v+89))
+            + smooth(down/21)*2.45*sin(.087*down))
+
+def estuary(x,y,u,v,h):
+    # Between Washington and Main, carry the open draw down to the flats.
+    # Broaden it into a beach at the tidal margin. Use the same southern
+    # edge as farfield.py and the Beacon Hill mesh at y=-944.
+    weight=smooth((-v-96)/28)*smooth((u-150)/67)*smooth((419-u)/61)
+    if weight:
+        d=u-course(v)
+        rise=max(0,abs(d)-3)
+        z=hollow(v)+rise*(.087 if d>0 else .044)
+        z+=.21*sin(.39*u+.12*v)*sin(.22*v)*smooth(rise/9)
+        h+=(z-h)*weight
+    if y < -870 and x < -100:
+        # The old ridge on the west side of the draw would wall off
+        # the cove. Taper it into the beach west of the mouth.
+        edge=x+325+(y+870)
+        if y< -910: edge=x+285+1.29*(y+910)
+        w=smooth((-870-y)/18)*smooth((-x-211)/44)
+        h+=w*(min(h,TIDE+.18*edge)-h)
+        seam=TIDE+min(20,.22*(x+241.16))
+        h+=smooth((-y-928)/16)*smooth((-x-126)/67)*(seam-h)
+    return h
 
 BRIDGE = (337., 345., CROSSING-1.6, CROSSING+1.6, hollow(CROSSING)+.22)
 
@@ -44,14 +83,14 @@ def street_surface(u,v):
     return ZERO+FOOT*(mill+(washington-mill)*v/CROSSING)
 
 def grade(x,y,h):
-    if y > -615 or x < -310 or x > 106: return h
+    if y > -615 or x > 106: return h
     u,v=local(x,y)
     # Fade into the existing Mill approach, courthouse hill, and upper
     # First Hill. Do not extrapolate a closed depression under the creek.
     west=smooth((-v-33)/40)
     blend=(smooth((u-169+34*west)/(29-22*west))*smooth((517-u)/112)*
            smooth((34-v)/30)*smooth((v+180)/67))
-    if not blend:return h
+    if not blend:return estuary(x,y,u,v,h)
     ground=street_surface(u,max(-119,v))
     # A shoulder under the nave. Preserve the short early entry, leaving
     # more sill exposed on the south, and let the yard break down to the
@@ -70,19 +109,22 @@ def grade(x,y,h):
     ravine=(smooth((u-327)/10)*smooth((376-u)/30)*
             smooth((-v-9)/35)*smooth((v+146)/33))
     ground+=(hollow(v)-ground)*ravine
-    return h+(ground-h)*blend
+    return estuary(x,y,u,v,h+(ground-h)*blend)
 
-def course(v):
-    return 341 + 1.27*sin(.161*(v+89)) + .44*sin(.38*(v+89))
+def width(v):
+    return .8+.14*sin(v*.56)+.09*sin(v*1.3)+1.25*smooth((-v-204)/22)
 
-def carve(u,v):
-    d = abs(u-course(v))
-    width = .8+.14*sin(v*.56)+.09*sin(v*1.3)
-    return .75*smooth((width+1.18-d)/1.6)*smooth((-v-36)/13)*smooth((v+109)/8)
+def bed(u,v,h):
+    # Make the waterline independent of triangulation on the 4 m hill
+    # grid. Feather the cross section back to it outside the wetted bed.
+    d=abs(u-course(v))-width(v)
+    cut=.75*smooth((1.18-d)/1.6)
+    blend=smooth((2.8-d)/1.6)*smooth((HEAD-v)/10)*smooth((v-MOUTH+10)/8)
+    return h+(hollow(v)-cut-h)*blend
 
 def near_channel(x,y):
     u,v=local(x,y)
-    return 331<u<348 and -115<v< -30
+    return MOUTH-16<v<HEAD+8 and abs(u-course(v))<12
 
 def channel(t,i,j):
     """Refine only cells along the cut. Boundary samples match the coarse
@@ -95,7 +137,7 @@ def channel(t,i,j):
     for b in range(n+1):
         for a in range(n+1):
             X,Y=x+dx*a/n,y+dy*b/n
-            z=round(t.land(X,Y)-carve(*local(X,Y)),3)
+            z=round(bed(*local(X,Y),t.land(X,Y)),3)
             h.append(z)
             k=len(verts)
             verts.append((X,Y,z,41,0,0,26))
@@ -125,8 +167,8 @@ class Parish:
     def box(self,m,x,y,z,w,d,h,ao=26):
         self.t.box(m,self.ox+x,self.oy+y,z,w,d,h,ao)
 
-    def face(self,m,*pts,ao=26):
-        self.t.face(m,*[self.xyz(*p) for p in pts],ao=ao)
+    def face(self,m,*pts,ao=26,uv=False):
+        self.t.face(m,*[self.xyz(*p) for p in pts],ao=ao,uv=uv)
 
     def rod(self,m,a,b,r,R=None,n=5):
         self.t.pole(m,self.xyz(*a),self.xyz(*b),r,R,n)
@@ -135,7 +177,7 @@ class Parish:
         self.t.place['boxes'].append([*world(u,v),w,d,angle+r])
 
     def land(self,u,v):
-        return self.t.land(*world(u,v))-carve(u,v)
+        return bed(u,v,self.t.land(*world(u,v)))
 
     def gable(self,x,y,w,d,z,h,r,over):
         # West-facing gable. Ivory water table, rake mouldings and boxed eaves.
@@ -280,15 +322,14 @@ class Parish:
         self.layer()
 
     def stream(self):
-        # Water intersects the cut instead of sitting on top of the sod.
-        # The strip disappears into the bank at each end of the mapped reach.
         self.layer()
-        for i in range(-109,-37):
-            def edge(v,s):return course(v)+s*1.86,v,hollow(v)-.32
-            self.face(49,edge(i,-1),edge(i,1),edge(i+1,1),edge(i+1,-1),ao=100)
-            if not -91<=i<=-88 and -105<=i<=-47:
+        # Each span continues under the banks, including under the bridge.
+        for i in range(int(MOUTH)-4,int(HEAD)):
+            def edge(v,s):return course(v)+s*(width(v)+.82),v,water(v)
+            self.face(49,edge(i,-1),edge(i,1),edge(i+1,1),edge(i+1,-1),ao=100,uv=True)
+            if not -91<=i<=-88 and i<=-43:
                 a,b=course(i),course(i+1)
-                self.block((a+b)/2,i+.5,hypot(b-a,1),1.71,atan2(1,b-a))
+                self.block((a+b)/2,i+.5,hypot(b-a,1),2*width(i+.5),atan2(1,b-a))
         # A provisional plank crossing on the line of Washington.
         l,r,s,n,z=BRIDGE
         for v in [s+.2,n-.2]:
@@ -434,16 +475,52 @@ class Parish:
                 self.t.face(53,*[self.xyz(x+s*r*cos(a),y+s*r*sin(a),z+d) for s,d in
                                  [(-1,0),(1,0),(1,1.74*r),(-1,1.74*r)]],uv=True,ao=R.randrange(8))
 
+    def banks(self):
+        # A wooded reach gives way to low vegetation on the tide flats.
+        R=self.rng
+        for i in range(510):
+            v=R.uniform(-220,-101)
+            u=course(v)+R.choice([-1,1])*(width(v)+R.uniform(.05,2.35))
+            self.layer(1,u,v)
+            if i%3==0:self.stone(u,v,R.uniform(.08,.42))
+            else:self.tuft(u,v,self.land(u,v),R.uniform(.14,.5))
+        for i in range(66):
+            v=R.uniform(-182,-111)
+            u=course(v)+R.choice([-1,1])*R.uniform(7.7,24)
+            z=self.land(u,v)
+            r=R.uniform(1.8,3.95)
+            self.layer()
+            self.rod(39,(u,v,z-.55),(u,v,z+3.6*r),.066*r,.042,6)
+            self.block(u,v,.14*r,.14*r)
+            for j in range(3):
+                a=i+j*pi/3
+                self.t.face(52,*[self.xyz(u+s*r*cos(a),v+s*r*sin(a),z+d) for s,d in
+                                 [(-1,0),(1,0),(1,5.4*r),(-1,5.4*r)]],uv=True,ao=R.randrange(8))
+
 def build(t,indices):
     # Keep the original vertex numbers used by architectural fitting.
     # mill_hill.extend prepended rows to the survey grid, so offset the
     # original row indices to the old southern edge.
     offset=t.ys.index(-870)
     patches=[channel(t,i,j+offset) for i,j in indices]
-    t.place['creek']=dict(bridge=BRIDGE,cells=patches)
+    # mill_hill.extend supplied the samples here, but only built faces
+    # east of x=-71. Complete the strip without moving earlier mesh IDs.
+    t.rotate()
+    t.chunk()
+    for j in range(offset):
+        for i,x in enumerate(t.xs[:-1]):
+            if x>=-71:break
+            if near_channel(x,t.ys[j]):
+                patches.append(channel(t,i,j))
+            else:
+                t.face(41,*[(t.xs[a],t.ys[b],t.grid[b][a]) for a,b in
+                           [(i,j),(i+1,j),(i+1,j+1),(i,j+1)]])
+    t.place['creek']=dict(bridge=BRIDGE,cells=patches,
+        profile=[[course(v),v,water(v)] for v in range(-47,int(MOUTH)-3,-1)])
     site=Parish(t)
     site.church()
     site.stream()
     site.grounds()
+    site.banks()
     t.rotate()
     t.chunk()

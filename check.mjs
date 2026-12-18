@@ -1142,7 +1142,29 @@ function uv(u, v) {
   assert(!world.valid(...uv(342,-78)),"Creek is open only at the crossing");
   for(const p of [[341,-89],[336,-74],[344,-50],[338,-80]])onSurface(...uv(...p));
   assert(world.height(...uv(341,-89))>world.height(...uv(341,-86)));
-  console.log("S306 spire, garden gates, channel and plank crossing verified");
+  // From the garden to the tidal outlet, check every metre of the
+  // profile against the walkable ground and sample the actual water mesh.
+  const {profile} = map.place.creek;
+  let previous = Infinity;
+  for(const [u,v,z] of profile){
+    const [x,y] = uv(u,v);
+    assert(z < previous, "Creek runs uphill at " + v);
+    previous = z;
+    if(Math.abs(v+89) <= 1.6) continue;
+    assert(world.height(x,y) < z-.10, "Dry bed at " + v);
+    assert(!world.valid(x,y), "Walkable creek at " + v);
+    if([-60,-115,-145,-185,-221].includes(v)){
+      ray.set(new t.Vector3(x,z+2,-y),new t.Vector3(0,-1,0));
+      const water = ray.intersectObjects(baseScene.children).find(hit=>{
+        const {ink} = hit.object.geometry.attributes;
+        return ink.getX(hit.face.a)===49 && ink.getW(hit.face.a)===100;
+      });
+      assert(water && Math.abs(water.point.y-z)<.03,"Water mesh at " + v);
+    }
+  }
+  assert.equal(profile.find(p=>p[1]===-225)[2],-54.65);
+  for(let v=-225;v>=-242;v--) assert(world.height(...uv(278,v))< -54.65,"Bar at "+v);
+  console.log("S306 spire, gates, plank crossing and downhill channel to Gas Cove verified");
 }
 // Walk up Mill, then check the sightline through the baked scene from K.
 // This is a single-view estimate. Keep the pixel checks out of the shared solve.

@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "parishgrade1" : "";
+    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "gascove1" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -224,6 +224,13 @@ export function extend(terrain, info, phase=0) {
     millHeight(...local(xs[i],ys[j]),z,41,phase)));
   const road=phase && mill.vs.map(v=>mill.us.map(u=>millHeight(u,v,-51.55,46,phase)));
   const creekCells = new Map(place.creek.cells.map(([x,y,h]) => [xs.indexOf(x)+xs.length*ys.indexOf(y),h]));
+  const reach = place.creek.profile;
+  function nearCreek(x,y,margin) {
+    if(y > -780 || x < -302 || x > -65) return false;
+    const [u,v]=local(x,y);
+    const p=reach[Math.round(reach[0][1]-v)];
+    return !!p && Math.abs(u-p[0])<margin;
+  }
   function ground(x, y) {
     const shore = info.strand;
     if (shore && x < shore.bounds[1] && x >= shore.bounds[0] &&
@@ -440,7 +447,9 @@ export function extend(terrain, info, phase=0) {
       const [u,v]=local(x,y);
       const parish = u>=270 && u<=365 && v>=-102 && v<=0 && y>=-868;
       const washington = u>=139 && u<270 && Math.abs(v+89)<=10;
-      if (!parish && !washington && (u<180 || u>598 || v < (u>522 ? -33 : -16) || v>18 || y<ys[0]+1 || x>xs.at(-1)-1)) return false;
+      const cove = v < -100 && y > ys[0]+1 && nearCreek(x,y,24);
+      if (cove && height(x,y) < -54.55) return false;
+      if (!parish && !washington && !cove && (u<180 || u>598 || v < (u>522 ? -33 : -16) || v>18 || y<ys[0]+1 || x>xs.at(-1)-1)) return false;
     }
     if (!pierHere && deck === null && overWater(x,y) && !docks.some((o) => within(x, y, o))) return false;
     if (
@@ -470,5 +479,5 @@ export function extend(terrain, info, phase=0) {
     }
     return true;
   }
-  return { height, valid, clear, local, onPier };
+  return { height, valid, clear, local, onPier, nearCreek };
 }

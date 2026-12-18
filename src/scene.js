@@ -328,6 +328,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     // world coordinates so the reflected geometry stays attached to its piles.
     const u = material.uniforms;
     u.seaPass.value = 0;
+    u.seaTime.value = performance.now() * 0.00037;
     if (!flight && pose.walk && !pose.photo && ((pose.x < -370 && pose.y < -282) || (atStrand && pose.x < -345))) {
       mirror.copy(camera);
       mirror.layers.disable(1);
@@ -335,7 +336,6 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       mirror.rotation.set(-pose.pitch, pose.yaw - Math.PI / 2, 0, "YXZ");
       mirror.updateMatrixWorld();
       u.reflectionVP.value.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse);
-      u.seaTime.value = performance.now() * 0.00037;
       u.reflection.value = null;
       u.seaPass.value = -1;
       renderer.setRenderTarget(tide);
@@ -351,5 +351,5 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     uniforms.amount.value = pose.photo ? 0 : effect;
     renderer.render(pass, screen);
   }
-  return { material, poses, draw, resize, scene, camera, renderer, terrain };
+  return { material, poses, draw, resize, scene, camera, renderer, terrain, software };
 }

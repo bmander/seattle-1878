@@ -50,8 +50,8 @@ export const histories = {
   S306: {
     studies: ["parishGrade", "goodHelp", "prefontaine", "firstChurch", "map"],
     title: "Father Prefontaine’s garden",
-    text: "Seattle’s first Catholic church stood at Third and Washington. Father Francis Xavier Prefontaine cleared the wooded lot and helped build the chapel, dedicated in the fall of 1870. Behind it he grew flowers and vegetables and made a rockery beside the creek that drained First Hill.",
-    reconstruction: "The yard sits above Washington Street. In 1888 Sanborn marked a 20-foot descent along the church frontage from Mill to Washington. We used that later slope to estimate the earlier ground. The 30 by 60 foot nave retains its small entrance, before the wings and long flights of steps seen in later photographs.",
+    text: "Seattle’s first Catholic church stood at Third and Washington. Father Francis Xavier Prefontaine cleared the wooded lot and helped build the chapel, dedicated in the fall of 1870. Behind it he grew flowers and vegetables and made a rockery beside the creek that drained First Hill. Follow its west bank past Main Street to Gas Cove.",
+    reconstruction: "The yard sits above Washington Street. In 1888 Sanborn marked a 20-foot descent along the church frontage from Mill to Washington. We used that later slope to estimate the earlier ground. Glover’s drawing suggests the creek’s course, though trees hide the bends. The 30 by 60 foot nave retains its small entrance, before the wings and long flights of steps seen in later photographs.",
   },
   S449: {
     studies: ["millHill", "map"],
