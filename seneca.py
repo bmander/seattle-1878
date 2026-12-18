@@ -4,7 +4,7 @@ The 1884 plan suggests the two slips and cross pier. Their exact 1878
 limits and the two approaches from Front are provisional.
 """
 import json
-from math import ceil, sin
+from math import ceil, cos, pi, sin
 from pathlib import Path
 from random import Random
 
@@ -20,9 +20,9 @@ PIERS = [
     (-407, -362, -28, -.5),
 ]
 APPROACHES = [(-366, -37.25, 5.8), (-362, -82, 4.6)]
-# Height of eave, ridge, siding. Both measured gables retain their
-# Viewfinder control as a vertex. The north pair use transverse ridges.
-ROOFS = {'S379': (-48.92, -45.50723, 22), 'S380': (-43.83, -40.32293, 24),
+# Height of eave, ridge, siding. S379 retains point 116. S380 reverses
+# the later move and uses the proportions of the south elevation in B.
+ROOFS = {'S379': (-48.92, -45.50723, 22), 'S380': (-44.92, -42.25, 24),
          'S447': (-49.08, -46.85, 24), 'S448': (-49.45, -47.53, 22)}
 TRANSVERSE = {'S380', 'S448'}
 
@@ -39,6 +39,10 @@ def bank(t, x, y, top, coarse, north, ease):
             slope = (t.land(-325,center)-LEVEL)/(-325-start)
             cap = LEVEL+(x-start)*slope-.6+max(0,abs(y-center)-width/2)*.56
             h = min(h,cap)
+    # The original mill straddled the bank. Bring the toe of the fill
+    # to the inshore sill, feathering it away on either side of the site.
+    apron = ease((x+367)/7)*ease((-350-x)/6)*ease((y+23)/8)*ease((3-y)/7)
+    h += max(0, LEVEL-.44-h)*apron
     h = coarse+(h-coarse)*ease((y+160)/42)
     return h+(north-h)*ease((y-2)/34)
 
@@ -53,6 +57,10 @@ def build(t,ground,skiff):
         decks.append([start,-325,y-w/2,y+w/2,LEVEL,(t.land(-325,y)-LEVEL)/(-325-start)])
     for deck in decks:
         build_deck(t,ground,rng,*deck)
+    # Short shore apron under the mill, independently framed so its
+    # support spacing and boards do not reseed the rest of the wharf.
+    decks.append([-362,-357.75,-19,-.5,LEVEL])
+    build_deck(t,ground,Random(380),*decks[-1])
     for sid,parts in sites.items():
         for part in parts:
             t.footprints.append(part)
@@ -182,26 +190,86 @@ def building(t,sid,parts):
         opening(False,1,12,.04,2.63,2.55)
         for u in (2.2,5.2,8.2,16.6):opening(False,1,u,1.32,.83,1.12,6)
     elif sid=='S380':
+        # Windward, original 4273 px scan. Peak (4200,860), eaves about
+        # (4132,902) and (4268,902), sill near row 994. The vertical scale
+        # comes from the gable width, independent of the later ridge Z.
+        # Freight openings narrow on each successive floor. The top hatch
+        # has a folded shutter and a short projecting tackle.
         for level in (0,1):
-            opening(True,-1,.05,.04+level*3.68,1.54 if level==0 else 1.17,2.5)
-            for v in (-2.47,2.44):
-                opening(True,-1,v,1.02+level*3.68,1.05,1.73,8 if level and v>0 else 6)
-            for u in (1.75,4.65,7.75,10.86):
-                opening(False,-1,u,.97+level*3.68,.97,1.74,6)
-        opening(True,-1,0,8.46,.74,.84,6)
-        opening(True,1,0,.06,1.72,2.5)
-        box(17,4.4,1.3,peak-1.44,.49,.54,2.06)
-        box(17,4.4,1.3,peak+.62,.61,.67,.14)
-        # Lean-to visible at the left of the gable in B.
-        _,_,extra,run,_ = parts[1]
-        high,low = -46.55,-48.98
-        box(paint,run/2,r+extra/2,base,run,extra,low-base)
-        for u in (0,run):
-            face(paint,(u,r,low),(u,r,high),(u,r+extra,low))
-        face(15,(-.19,r,high),(run+.14,r,high),(run+.14,r+extra+.24,low-.13),
-             (-.19,r+extra+.24,low-.13))
-        box(16,run/2,r+extra+.24,low-.25,run+.34,.107,.13)
-        opening(True,-1,r+2.33,.06,1.21,2.15)
+            floor = .28+level*3.24
+            for v in ((-2.54,2.48) if not level else (-2.18,2.09)):
+                opening(True,-1,v,floor+.83,.98,1.6,8 if level and v>0 else 6)
+            for sign in (-1,1):
+                for j,u in enumerate((1.92,4.64,7.59,10.34)):
+                    opening(False,sign,u,floor+.85,.91,1.56,8 if (level,j,sign)==(0,1,1) else 6)
+            for v in (-2.18,2.09):
+                opening(True,1,v,floor+.83,.98,1.6,6)
+        opening(True,1,0,.27,1.65,2.42)
+        opening(True,1,0,7.05,.73,1.12,6)
+        for floor,span,height in [(.28,1.63,2.47),(3.52,1.03,2.41),(7.02,.75,1.06)]:
+            z = base+floor
+            box(5,-.04,0,z,.095,span,height)
+            box(16,-.14,0,z-.13,.36,span+.36,.14)
+            box(trim,-.105,0,z+height,.19,span+.36,.13)
+            for side in (-1,1):
+                box(trim,-.105,side*(span+.105)/2,z,.16,.11,height)
+            t.chunk(x,y,1)
+            # Plank leaves folded against the wall. The attic has one.
+            for side in ((1,) if floor>7 else (-1,1)):
+                width = span if floor>7 else span/2
+                mid = side*(span/2+.13+width/2)
+                for j in range(6):
+                    box(22,-.115,mid+(j-2.5)*width/6,z,.088,width/6-.009,height)
+                for h in (.13,height-.21):
+                    box(16,-.17,mid,z+h,.062,width,.088)
+                    box(5,-.207,mid-side*width*.31,z+h+.02,.025,width*.58,.041)
+                beam((-.174,mid-side*width*.44,z+.21),(-.174,mid+side*width*.44,z+height-.16),.045,22)
+            t.chunk()
+        # Inferred boiler flue on the bank side. Keep the gable clear.
+        u,v = 7.65,-2.23
+        t.pole(5,pt(u,v,peak-1.81),pt(u,v,peak+1.12),.215,.203,12)
+        t.chunk(x,y,1)
+        for h in (-1.18,-.27,.51,1.05):
+            t.pole(16,pt(u,v,peak+h),pt(u,v,peak+h+.067),.233,N=12)
+        box(16,-.40,0,base+8.53,1.45,.18,.19)
+        beam((-.08,0,base+9.16),(-1,0,base+8.7),.057)
+        box(5,-.95,0,base+8.31,.13,.16,.25)
+        t.pole(16,pt(-.95,-.095,base+8.27),pt(-.95,.095,base+8.27),.124,N=10)
+        beam((-.94,0,base+8.27),(-.94,0,base+3.02),.019)
+        beam((-.83,0,base+8.29),(-.26,.81,base+1.33),.018)
+        box(16,-.23,.81,base+1.25,.16,.059,.38)
+        box(22,-.48,0,base,.74,2.01,.13)
+        box(22,-.33,0,base+.13,.45,1.91,.14)
+        for h in (3.29,6.71):
+            box(22,-.045,0,base+h,.108,2*r,.11)
+        # Close boarding on the loading face, above and below the eaves.
+        t.chunk(x,y,2)
+        for j in range(1,53):
+            h = j*.18
+            extent = r*min(1,(peak-base-h)/(peak-eave))
+            box(paint,-.008,0,base+h,.03,extent*2,.025)
+        # A small consignment at the door. Keep the hoist run clear.
+        t.chunk(x,y,1)
+        u,v = -.84,-2.9
+        for z1,z2,r1,r2 in [(0,.43,.272,.316),(.43,.86,.316,.272)]:
+            t.pole(22,pt(u,v,base+z1),pt(u,v,base+z2),r1,r2,14)
+        for h in (.06,.29,.54,.77):
+            t.pole(5,pt(u,v,base+h),pt(u,v,base+h+.032),.323-abs(h-.42)*.1,N=14)
+        t.block(*pt(u,v,base)[:2],.6,.6)
+        t.block(*pt(-.99,2.62,base)[:2],1.5,1.22)
+        for i,(u,v) in enumerate([(-.69,2.22),(-.7,2.94),(-1.29,2.51)]):
+            rings = []
+            for h,rad in [(0,.236),(.09,.324),(.36,.333),(.65,.27),(.79,.062),(.9,.117)]:
+                rings.append([(
+                    u+rad*.83*cos(j*pi/5)+h*h*.12*sin(i*4),
+                    v+rad*sin(j*pi/5)+h*h*.12*cos(i*4),
+                    base+h*(1-.056*i)+.019*sin(j*4+i)) for j in range(10)])
+            for l,m in zip(rings,rings[1:]):
+                for j in range(10):
+                    face(24,l[j-1],l[j],m[j],m[j-1])
+            t.pole(16,pt(*rings[-2][0]),pt(*rings[-2][5]),.025,N=5)
+            for j in range(10):
+                face(22,rings[-1][j-1],rings[-1][j],rings[-2][0])
     else:
         opening(True,-1,0,.04,1.98,2.26)
         if sid=='S448':
@@ -236,7 +304,7 @@ def quay(t,ground,rng):
             if i:
                 t.pole(22,(a-dx,b-dy,LEVEL+.14),(a,b,LEVEL+.14),.119,N=4)
             t.chunk()
-    for x,y in [(-401,-87),(-377,-108),(-392,-78),(-390,-13),(-365,-8),(-381,-24)]:
+    for x,y in [(-401,-87),(-377,-108),(-392,-78),(-390,-13),(-380,-5),(-381,-24)]:
         t.chunk(x,y,1)
         t.block(x,y,3.4,1.42)
         for j in range(5):
@@ -246,7 +314,7 @@ def quay(t,ground,rng):
             for s in (-1,1):
                 t.box(22,u+.41*s,y,z,.085,1.41,.94)
                 t.pole(22,(u-.45,y+s*.69,z+.06),(u+.45,y+s*.69,z+.84),.049,N=4)
-    for x,y in [(-398,-5),(-399,-99),(-368,-100),(-366,-19),(-394,-83)]:
+    for x,y in [(-398,-5),(-399,-99),(-368,-100),(-375,-16),(-394,-83)]:
         t.chunk(x,y,1)
         t.block(x,y,1.36,5.1)
         for i in range(6):

@@ -64,6 +64,10 @@ for j, batch in batches.items():
             left=max(0,min(scan.width-w,round(x-w/2)))
             top=max(0,min(scan.height-h,round(y-h/2)))
             detail=scan.crop((left,top,left+w,top+h)).convert("RGB")
+            if key=="S380" and j==56:
+                # The south gable is at the extreme edge of the full scan.
+                with Image.open("seneca_sources/56.png") as original:
+                    detail=original.crop((16,92,400,252)).convert("RGB")
             detail.thumbnail((720,300),Image.Resampling.LANCZOS)
             detail.save(out/f"{key}.jpg",quality=88,optimize=True)
 (out/"index.json").write_text(json.dumps(records,indent=2)+"\n")

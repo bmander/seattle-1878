@@ -6998,48 +6998,24 @@
      [
       [
        [
-        -122.33845995,
-        47.60595807
+        -122.33832039,
+        47.6060182
        ],
        [
-        -122.33836461,
-        47.60599915
+        -122.33823066,
+        47.60605686
        ],
        [
-        -122.33845536,
-        47.60609549
+        -122.33831778,
+        47.60614934
        ],
        [
-        -122.3385507,
-        47.60605441
+        -122.33840752,
+        47.60611068
        ],
        [
-        -122.33845995,
-        47.60595807
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.33850931,
-        47.60593681
-       ],
-       [
-        -122.33845995,
-        47.60595807
-       ],
-       [
-        -122.33853713,
-        47.60604
-       ],
-       [
-        -122.33858648,
-        47.60601873
-       ],
-       [
-        -122.33850931,
-        47.60593681
+        -122.33832039,
+        47.6060182
        ]
       ]
      ]
@@ -7047,12 +7023,12 @@
    },
    "properties": {
     "id": "S380",
-    "name": "Tiered dock house",
+    "name": "Star Mills · probable site",
     "district": "Seneca wharves",
     "stage": "control",
     "control_ids": "6MRMTPHRS4NOC",
     "views": "B AC AY",
-    "notes": "Point 112 locates the high south gable. B shows stacked loading doors, an attic light and a lower roof falling to the west. AC gives a second angle. The 1884 Star Building label is nearby, but the shapes and dates do not establish a name for this structure.",
+    "notes": "The walk reverses the reported move by about 40 ft along the wharf from point 112. The ridge in B, AC and the later Judkins panorama likely belongs to the enlarged mill. The original footprint, bank, stack and hoist are estimates. The low west roof is omitted.",
     "source": ""
    }
   },

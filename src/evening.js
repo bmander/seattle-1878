@@ -91,7 +91,7 @@ export function townSounds(city,terrain,woods,geo) {
   return {
     birds:territories(perches(woods,geo)),
     loops:[...mill.slice(0,2),
-      {key:"grist",at:point(-380,-42,-49),db:70,ref:2,mill:true},
+      {key:"grist",at:home("S380",1.8,1.0),db:70,ref:2,mill:true},
       {key:"plane",at:home("S423"),db:78,ref:2,mill:true}],
     tracks:rail.slice(0,7).map(p=>point(...onPoint(city.place,p),p[2]+1.2)),
     shed:home("S420"), flats:point(-541,-895,-53.5),

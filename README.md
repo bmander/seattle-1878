@@ -525,11 +525,15 @@ Run `python3 fit_cottage.py` to recover the opening dimensions. The viewer alrea
 
 [Seneca landing](http://127.0.0.1:3000/?place=seneca) · [North wharf](http://127.0.0.1:3000/?place=northwharf) · [Compare the photographs and map](http://127.0.0.1:3000/Seneca.html)
 
-Look across the water in [B](http://127.0.0.1:3000/?photo=B). The warehouse at left has a broad opening followed by four narrow windows. [AY](http://127.0.0.1:3000/?photo=AY) shows its west gable and the piles below. The roof runs inland about 18.5 m from point 116. [W](http://127.0.0.1:3000/?photo=W) looks back at the long roof from Denny Hill. The taller building at right in B presents its gable to the south. Point 112 fixes the ridge end above two loading doors. The two solved points leave vertical discrepancies in B. Neither camera nor control was moved.
+Look across the water in [B](http://127.0.0.1:3000/?photo=B). The warehouse at left has a broad opening followed by four narrow windows. [AY](http://127.0.0.1:3000/?photo=AY) shows its west gable and the piles below. The roof runs inland about 18.5 m from point 116. [W](http://127.0.0.1:3000/?photo=W) looks back at the long roof from Denny Hill.
+
+[Star Mills · Sources](http://127.0.0.1:3000/Star-Mills-Seneca.html) · [Compare two positions for S380](http://127.0.0.1:3000/Seneca.html#star)
+
+At the right edge of B two freight doors line up below a small hatch. The horizontal position of this peak agrees with control 112 in B, AC and the 1884–88 Judkins panorama. All three picks were used in the solve. The dates of B and AC remain open. In the walk, pin 112 stays at the likely later site, while the mill stands about 40 ft closer to Front Street, along the wharf. The [May 14, 1879 report](https://www.loc.gov/resource/sn83045610/1879-05-14/ed-1/?sp=3) describes the move and a large west addition. The model omits that wing. The gable width and height follow B, the depth borrows the shorter dimension of the planned building, and the stack, hoist and freight are interpretations. No camera or point was moved.
 
 The [1884 Sanborn plan](https://www.loc.gov/item/sanborn09315_001/) shows water between two piers and a narrow strip of decking along the inside. Its long warehouse and smaller manufacturing footprint suggest positions for two partly obscured roofs. Both S447 and S448 are estimates. [AC](http://127.0.0.1:3000/?photo=AC) compresses several roofs into one silhouette. The map postdates the walk by six years, and the [1888 sheet](https://www.loc.gov/item/sanborn09315_002/) shows further change.
 
-The deck heights, access ramps, slip limits, freight, skiff and planting are interpretations. The walk leaves water open between the piers and omits the later rail alignment. Run `python seneca_study.py` after `python town.py` to refresh the comparison.
+The deck heights, access ramps, slip limits, freight, skiff and planting are interpretations. The walk leaves water open between the piers and omits the later rail alignment. Run `python seneca_study.py` after `python town.py` to refresh the comparison. This uses SciPy and the original image crops and survey observations in `seneca_sources`. The photo bearings are checked again with point 112 withheld from all three camera fits.
 
 ## The beach below Front Street
 

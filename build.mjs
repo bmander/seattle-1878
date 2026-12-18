@@ -39,7 +39,7 @@ const html = read("src/index.html", "utf8").replace(
 );
 write(
   dir + "index.html",
-  html.replace("<script>/*APP*/</script>", '<script src="viewer.js?v=twin55"></script>'),
+  html.replace("<script>/*APP*/</script>", '<script src="viewer.js?v=star1878"></script>'),
 );
 import { cpSync } from "node:fs";
 cpSync("public/sound","dist/sound",{ recursive: true });
@@ -121,7 +121,7 @@ for (const site of inventory.concat(place.millPhases.early)) {
     const html = marked.parse(section.replaceAll("http://127.0.0.1:3000/", "./")
       .replaceAll("](public/", "]("));
     for (const [,url] of html.matchAll(/href="([^"]+)"/g)) {
-      if (!url.startsWith("https://") && !existsSync(dir + url.split("?")[0]))
+      if (!url.startsWith("https://") && !existsSync(dir + url.split(/[?#]/)[0]))
         throw Error("Missing study link " + url);
     }
     notes[name] = html.replaceAll('<a href=', '<a target="_blank" rel="noopener" href=');

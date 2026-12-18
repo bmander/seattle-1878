@@ -136,11 +136,16 @@ const site260 = fitSites.S260, fittedEast = fitWorld(site260.points["East peak"]
 const rawEast = controls.get("LAVENWUTPS2VK");
 assert.equal(rawEast.i,312);
 assert(Math.abs(rawEast.xyz[1]-fittedEast[1]-3.46)<.02 && Math.abs(rawEast.xyz[0]-fittedEast[0])<.3);
+// Keep the original ridge observations and check the inferred 1878
+// vertex separately. The 1879 report gives a displacement, not a level.
+const laterStar = controls.get("6MRMTPHRS4NOC");
+assert.equal(laterStar.i,112);
+const star1878 = [laterStar.xyz[0]+40*.3048, laterStar.xyz[1], -52+9.75];
 function checkPoints(sc) {
   for (const mesh of sc.children) {
     const v = mesh.geometry.attributes.position.array;
     for (const mark of controls.values()) {
-      const [x, y, z] = mark.i === 312 ? fittedEast : mark.xyz;
+      const [x, y, z] = mark.i === 312 ? fittedEast : mark.i === 112 ? star1878 : mark.xyz;
       for (let i = 0; i < v.length; i += 3) {
         const dx = v[i] - x;
         if (dx * dx > mark.min) continue;
@@ -183,6 +188,13 @@ const [baseScene] = load("coast/base.bin");
   assert(millLevel(quad,false)<millLevel(quad)-4);
   assert(town.birds.some(b=>b.kind==="robin" && b.at.distanceTo(quad)<40));
   assert(!town.birds.some(b=>b.at.distanceTo(pier)<50));
+  const grist = town.loops.find(s=>s.key==="grist").at;
+  const star = map.inventory.find(s=>s.id==="S380");
+  assert.equal(star.parts.length,1);
+  const [sx,sy,sw,sd] = star.parts[0];
+  assert(Math.abs(grist.x-sx)<sw/2 && Math.abs(-grist.z-sy)<sd/2);
+  assert(Math.hypot(star1878[0]-sx,star1878[1]-sy+sd/2)<.01);
+  assert(world.valid(laterStar.xyz[0],sy) && !world.valid(sx,sy));
   const seen=new Set(town.loops.map(s=>s.key));
   const run=eveningScore(town,quad,randomSeries(12));
   const bank=JSON.parse(fs.readFileSync("public/sound/bank.json"));
@@ -663,7 +675,7 @@ for (const letter of ["W","AR","Z"]) {
     assert(record.summary && record.chapters.length,site.id);
     for (const ch of record.chapters) assert(notes[ch],ch);
     for (const url of record.docs.keys()) {
-      if (!url.startsWith("https://")) assert(fs.existsSync("dist/"+url),url);
+      if (!url.startsWith("https://")) assert(fs.existsSync("dist/"+url.split("#")[0]),url);
     }
     assert.equal(record.docs.has("House-5.html"), site.id === "S005");
     assert.equal(record.docs.has("Weed-Leary.html"), site.id === "S441");
@@ -678,6 +690,11 @@ for (const letter of ["W","AR","Z"]) {
     assert.equal(record.docs.has("Denny-Residence.html"), site.id === "S260");
     assert.equal(record.docs.has("Front-Beach.html"), site.id === "S260" || site.district === "Below Front Street");
     if (site.district === "Below Front Street") assert.deepEqual(references.map(r=>r.photo.letter), ["AC","AY"]);
+    if (site.id === "S380") {
+      assert(record.docs.has("Star-Mills-Seneca.html"));
+      assert(fs.readFileSync("dist/Seneca.html","utf8").includes('id="star"'));
+      assert.equal(record.cameras.size,2);
+    }
     assert.equal(record.docs.has("Seneca.html"),site.district === "Seneca wharves");
     assert.equal(record.docs.has("Denny-Home.html"), site.id === "S072");
     if (site.id === "S072") {

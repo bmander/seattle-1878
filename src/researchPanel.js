@@ -89,10 +89,11 @@ export function researchPanel(site, points, references, openPhoto) {
   if (notes) panel.append(el("p","studySummary",notes));
   const facts = el("dl","studyFacts");
   function fact(k,v) { facts.append(el("dt","",k),el("dd","",v)); }
-  fact("Basis",status);
+  fact("Basis",site.id === "S380" ? "Estimated from later ridge" : status);
+  if (site.id === "S380") fact("From point 112", "About 40 ft inland");
   const first = site.parts?.[0];
   if (first) fact(site.parts.length > 1 ? "Main footprint" : "Model footprint",first[2].toFixed(1)+" × "+first[3].toFixed(1)+" m");
-  if (points.length) fact("Measured in", cameras.size + (cameras.size === 1 ? " photograph" : " photographs"));
+  if (points.length) fact(site.id === "S380" ? "Linked walk views" : "Measured in", cameras.size + (cameras.size === 1 ? " photograph" : " photographs"));
   if (site.id === "S260") {
     fact("Shape fitted from", "AR and W");
     fact("Checked against", "Z, G and AY");

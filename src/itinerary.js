@@ -138,7 +138,7 @@ export function dennyFocus(s, back = false) {
 const bluffApproach = [[-211,185],[-305,188],[-310,179],[-312,154]];
 const senecaApproach = [...bluffApproach,[-313,54],[-314,-37],[-325,-37],[-369,-37]];
 export const residences = new Map([
-  ["seneca", [-371,-36,1.885,.135,507.47,"B","Seneca Street landing",senecaApproach]],
+  ["seneca", [-371,-36,1.261,.144,507.47,"B","Seneca Street landing",senecaApproach]],
   ["northwharf", [-404,-113,.875,.073,507.47,"AY","North wharf warehouse",
     [...senecaApproach,[-371,-81],[-371,-113]]]],
   ["bluff", [-320.8,154,3.55,-.267,507.47,"AY","Front Street bluff",bluffApproach]],

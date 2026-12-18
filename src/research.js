@@ -41,6 +41,11 @@ const files = {
 
 // Add new research here without touching the surveyed coordinates.
 export const histories = {
+  S380: {
+    title: "A flour mill on shifting ground",
+    text: "Isaac W. Buzby ground wheat by steam at the foot of Seneca. In February 1878 the Daily Intelligencer reported that sliding fill from Front Street had knocked his machinery out of line. By May 1879 the mill stood about forty feet farther out over the bay. Crews were building a large addition on its west side.",
+    reconstruction: "B shows two loading doors and a smaller opening under the peak. The name comes from the directory, the later Star Building map label and the reported reuse of the mill. No legible sign confirms it.",
+  },
   S260: {
     title: "A house above Front Street",
     text: "Peiser’s portrait shows a stair through a retaining wall, paired arched windows and a porch with carved brackets. The north views show a much plainer wall and a long kitchen wing. The 1884 Sanborn plan already records the projecting bays. That conflicts with a later inscription dating construction to 1886. The University of Washington gives 1865.",
@@ -167,6 +172,10 @@ export function researchFor(site, points) {
   if (["S244","S246","S248","S251","S252","S253","S256","S258","S275","S277"].includes(id)) study("houses");
   if (district === "Union & University") study("slope");
   if (district === "Seneca wharves") {
+    if (id === "S380") {
+      link("Test the two positions · B, AC and Judkins", "Seneca.html#star");
+      link("Star Mills · Directory and newspaper clippings", "Star-Mills-Seneca.html");
+    }
     link("Compare the roofs and wharf plan", "Seneca.html");
     link("Sanborn · 1884 waterfront", files.arthur84[1]);
     link("Sanborn · 1888 waterfront", files.arthur88[1]);

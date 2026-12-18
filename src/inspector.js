@@ -127,6 +127,8 @@ export function buildingInspector(camera, openPhoto) {
 
     if (points.length) {
       const count = el("h3", "", (local ? "Local fit points" : "Control points") + " · " + points.length);
+      if (site.id === "S380") body.append(el("p","studySummary",
+        "Pin 112 marks the likely later ridge out on the wharf. The walk places the 1878 mill closer to the bank."));
       body.append(count, list, label, shots);
       if (local) list.classList.add("many");
       for (const [i, point] of points.entries()) {
