@@ -14,26 +14,40 @@ def check():
     sizes=json.loads((src/'thumb/sizes.json').read_text())
     def mark(k):
         return next(m for m in cameras[k]['marks'] if m['i']==182)
-    u,v=local(*mark('L')['xyz'][:2])
-    z=mark('L')['xyz'][2]
+    u,v,z=harness.corner(mark('L')['xyz'])
+    def observed(k):
+        return np.array(mark(k)['obs'])*sizes[k]
+    def focal(k):
+        return sizes[k][0]/2/tan(radians(cameras[k]['fov']/2))
     def pixel(k,du,dv,dz):
         q=cameras[k]
         a,b,d=np.array(q['axes'])@(np.r_[world(u+du,v+dv),z+dz]-q['cam'])
-        f=sizes[k][0]/2/tan(radians(q['fov']/2))
+        f=focal(k)
         return np.array(sizes[k])/2+f*np.array([a,-b])/d
-    # Invert L on a vertical plane parallel to Mill through the outer rail.
-    def rail(x,y):
+    # Intersect the L sightline with the plane through the measured
+    # column in K. Its unused row in K measures the vertical conflict.
+    def ray_l(x,y):
         q=cameras['L']
         w,h=sizes['L']
-        focal=.5*w/tan(radians(q['fov']/2))
-        ray=np.array(q['axes']).T@[x-w/2,h/2-y,focal]
-        eye=np.r_[local(*q['cam'][:2]),q['cam'][2]]
+        return np.array(q['axes']).T@[x-w/2,h/2-y,focal('L')]
+    origin=np.array(cameras['L']['cam'])
+    direction=ray_l(*observed('L'))
+    right,_,forward=np.array(cameras['K']['axes'])
+    normal=right-forward*(observed('K')[0]-sizes['K'][0]/2)/focal('K')
+    joint=origin+direction*(normal@(cameras['K']['cam']-origin))/(normal@direction)
+    delta=np.r_[local(*joint[:2]),joint[2]]-[u,v,z]
+    print('Exact L and K column, offset from 182 (m)',(delta+harness.RAIL_OFFSET).round(3))
+    print('Unconstrained K row error (px)',round(pixel('K',*delta)[1]-observed('K')[1],2))
+    assert np.linalg.norm(delta)<.08
+    def rail(x,y):
+        ray=ray_l(x,y)
+        eye=np.r_[local(*origin[:2]),origin[2]]
         c,s=np.cos(angle),np.sin(angle)
-        direction=np.array([c*ray[0]+s*ray[1],c*ray[1]-s*ray[0],ray[2]])
-        return (eye+direction*(v-eye[1])/direction[1]-[u,v,z])[[0,2]]
+        d=np.array([c*ray[0]+s*ray[1],c*ray[1]-s*ray[0],ray[2]])
+        return (eye+d*(v-eye[1])/d[1]-[u,v,z])[[0,2]]
     for k in ['L','K']:
-        print(k,'observed',np.round(np.array(mark(k)['obs'])*sizes[k],2),
-              'projected',pixel(k,0,0,0).round(2))
+        print(k,'observed',observed(k).round(2),'survey',pixel(k,*-np.array(harness.RAIL_OFFSET)).round(2),
+              'joint',pixel(k,0,0,0).round(2))
     pitch=harness.WIDTH/harness.BAYS
     print("Second upright (26,252), along street and up in metres:",rail(26,252).round(3))
     for du in [-pitch,pitch]:
@@ -52,7 +66,8 @@ def check():
         ('L',0,0,deck-harness.FASCIA,72,343),
         ('L',0,-harness.POST_INSET,harness.walk_z(u,u)-z,65,702),
         ('L',pitch,-harness.POST_INSET,harness.walk_z(u+pitch,u)-z,22,720),
-        ('K',0,-1.97,0,406,765),('K',0,-1.97,deck,407,776)]:
+        ('K',0,-harness.RETURN,0,406,765),('K',0,-harness.RETURN,deck,407,776),
+        ('K',0,-harness.REACH+.12,harness.TOP-z,409,711)]:
         fit=pixel(k,dx,dy,dz)
         print(k,(x,y),'->',fit.round(1),'error %.2f px'%np.linalg.norm(fit-[x,y]))
     assert pixel("L",pitch,0,0)[0]<30 and pixel("L",-pitch,0,0)[0]>100

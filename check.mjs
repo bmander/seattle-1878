@@ -4,7 +4,7 @@ import { buildingAt, evidence } from "./src/buildings.js";
 import { walkHit, landing } from "./src/hop.js";
 import { blocked, makeWires } from "./src/funnels.js";
 import { photosAtSpot, frameSpot, sightlineBlocked } from "./src/spotPhotos.js";
-import { frustum, photoLens, toWorld } from "./src/photoGeometry.js";
+import { frustum, photoLens, projectPoint, toWorld } from "./src/photoGeometry.js";
 import {pointTrips,onPoint} from "./src/peninsula.js";
 import { decode } from "./src/scene.js";
 import { prepareMill, millPhase, millSettings, GABLES, LOWER } from "./src/mill.js";
@@ -142,11 +142,17 @@ assert(Math.abs(rawEast.xyz[1]-fittedEast[1]-3.46)<.02 && Math.abs(rawEast.xyz[0
 const laterStar = controls.get("6MRMTPHRS4NOC");
 assert.equal(laterStar.i,112);
 const star1878 = [laterStar.xyz[0]+40*.3048, laterStar.xyz[1], -52+9.75];
+// Check the fitted rail joint as well as the original L and K picks below.
+const rawRail=controls.get("CW3QZGPZRS442");
+assert.equal(rawRail.i,182);
+const yaw=-32.5*Math.PI/180;
+const railJoint=[rawRail.xyz[0]-.72*Math.cos(yaw)+.22*Math.sin(yaw),
+                 rawRail.xyz[1]-.72*Math.sin(yaw)-.22*Math.cos(yaw),rawRail.xyz[2]+.012];
 function checkPoints(sc) {
   for (const mesh of sc.children) {
     const v = mesh.geometry.attributes.position.array;
     for (const mark of controls.values()) {
-      const [x, y, z] = mark.i === 312 ? fittedEast : mark.i === 112 ? star1878 : mark.xyz;
+      const [x, y, z] = mark.i === 312 ? fittedEast : mark.i === 112 ? star1878 : mark.i === 182 ? railJoint : mark.xyz;
       for (let i = 0; i < v.length; i += 3) {
         const dx = v[i] - x;
         if (dx * dx > mark.min) continue;
@@ -1910,13 +1916,23 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   const gallery=map.inventory.find(s=>s.id==="S149");
   const control=evidence(gallery).points[0];
   assert.equal(control.i,182);
-  const [u,v]=world.local(...control.views[0].mark.xyz);
-  const [cx,cy,width]=gallery.parts[0];
-  assert(Math.abs(world.local(cx,cy)[0]-width/2-u)<.01);
+  const [mx,my]=world.local(...control.views[0].mark.xyz);
+  const [cx,cy,width,depth]=gallery.parts[0], [cu,cv]=world.local(cx,cy);
+  const u=cu-width/2, v=cv+depth/2+2.07;
+  assert(Math.abs(u-mx+.72)<.01 && Math.abs(v-my+.22)<.01);
+  // Check the baked post at its rail joint, .106 m below the cap.
+  const cap=hits(u,v).find(h=>h.object.geometry.attributes.ink.getX(h.face.a)===192+4);
+  assert(cap && Math.abs(cap.point.y-.106-railJoint[2])<.04);
+  const joint=[...uv(u,v),cap.point.y-.106];
+  for (const [key,w,h,tolerance] of [["K",1200,993,2.9],["L",1000,735,3.2]]) {
+    const q=photos.find(p=>p.letter===key);
+    const [x,y]=projectPoint(q,joint), [a,b]=q.marks.find(m=>m.i===182).obs;
+    assert(Math.abs(w*(x-a))<.5 && Math.abs(h*(y-b))<tolerance,"Gallery corner in "+key);
+  }
   for (const terrain of [world,shopsLow]) {
     assert(terrain.valid(...uv(155,-15)), "Former shop blocks the alley");
     assert(terrain.clear(...uv(149,-8.6),...uv(166,-8.6)), "Walk under the gallery");
-    assert(!terrain.valid(...uv(u,v-.115)) && early.valid(...uv(u,v-.115)));
+    assert(!terrain.valid(...uv(u,v-.126)) && early.valid(...uv(u,v-.126)));
     // Probe every plank at its centre, clear of the open joints.
     const [lo,hi]=map.place.millPhases.harnessWalk, n=Math.ceil((hi-lo)/.26);
     for (let i=0;i<n;i++){

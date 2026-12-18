@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "gallery182" : "";
+    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "gallery182b" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -49,12 +49,15 @@ function signs(meta, g) {
     } else ctx.fillText(title, 512, 97, 958);
     const tex = new T.CanvasTexture(c);
     tex.anisotropy = 4;
+    const gallery = title === "SADDLERY & HARNESS" || title === "J. S. MAGGS · DENTIST";
     const mat = new T.ShaderMaterial({
-      uniforms: { hiddenShop: { value: false }, sign: { value: tex } },
+      // Retain the light and dark boards against each other in K. At
+      // this distance the lettering itself is below scan resolution.
+      uniforms: { haze: { value: gallery ? .65 : 1 }, hiddenShop: { value: false }, sign: { value: tex } },
       vertexShader:
         "varying vec2 st; varying float d; void main(){st=uv;vec4 p=modelViewMatrix*vec4(position,1.); d=-p.z;gl_Position=projectionMatrix*p;}",
       fragmentShader:
-        "uniform bool hiddenShop;uniform sampler2D sign;varying vec2 st;varying float d; void main(){if(hiddenShop)discard;gl_FragColor=vec4(mix(texture2D(sign,st).rgb*vec3(.46,.49,.56),vec3(.39,.42,.46),smoothstep(24.,180.,d)),1.);}",
+        "uniform float haze;uniform bool hiddenShop;uniform sampler2D sign;varying vec2 st;varying float d; void main(){if(hiddenShop)discard;gl_FragColor=vec4(mix(texture2D(sign,st).rgb*vec3(.46,.49,.56),vec3(.39,.42,.46),haze*smoothstep(24.,180.,d)),1.);}",
     });
     const m = new T.Mesh(new T.PlaneGeometry(w, h), mat);
     m.position.set(x, z, -y);

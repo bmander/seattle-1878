@@ -82,8 +82,8 @@ def profile(x,y):
  if -710<y<-645 and -270<x<-200:
   u,v=pioneer_place.local(x,y)
   if 139<u<173 and -22<v<-1:
-   from harness import walk_z
-   h=blend(h,min(h,walk_z(u,pioneer_place.local(*CP[182][:2])[0])-.19),
+   from harness import corner, walk_z
+   h=blend(h,min(h,walk_z(u,corner(CP[182])[0])-.19),
            min((u-139)/5,(173-u)/4,(-1-v)/4,(v+22)/7))
  # F places the lip of the Front Street fill near row 520. Tie the
  # cross section into Madison and ease out before the Denny frontage.

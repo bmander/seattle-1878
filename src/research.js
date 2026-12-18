@@ -97,7 +97,7 @@ export const histories = {
   S149: {
     title: "The saddle and harness store",
     text: "The harness sign appears in Kellog’s 1874 photograph looking west on Mill Street. On May 1, 1878, dentist J. S. Maggs used a saddle and harness store east of the Occidental Hotel to give directions to his office upstairs.",
-    reconstruction: "On the 1884 map, No. 13 is a narrow harness shop with a projection over the walk. Its west corner fits the crossed rails in K and L. We put both signs on that gallery. The later maps cannot establish the 1874 tenants or the exact sign supports.",
+    reconstruction: "On the 1884 map, No. 13 is a narrow harness shop with a projection over the walk. K shows a short crossed rail returning from the outer post to the storefront. Matching it with L places the post about 70 cm downhill of point 182. It still appears about two pixels low in K. We put both signs on the gallery. The later maps cannot establish the 1874 tenants or the exact sign supports.",
     studies: ["maggs","harness84","harness88"],
   },
   S380: {
