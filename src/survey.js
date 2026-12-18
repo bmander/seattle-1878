@@ -344,6 +344,19 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     else if (q.letter === "AB" && p.i === 339) crop(0.266, 0.706, 2.48);
     // Keep the high chimney and raised walk in frame together.
     else if (q.letter === "AH" && p.i === 181) crop(.1, .493, 1.23);
+    else if ([263,284,283].includes(p.i)) {
+      // Compare both ends of the gallery even when switching via a peak.
+      const hotel={
+        J:[3410/5891,2360/4303,1.52],
+        // The flag mark in P includes the back of the ridge. The
+        // lower gable and rail marks give closer comparisons.
+        P:p.i===263 ? [1495/2838,395/1726,3.27] : [1358/2838,391/1726,5.25],
+        L:p.i===283 ? [.90,315/735,2.38] : [948/1000,283/735,4.16],
+        K:[66/1200,755/993,4.95],
+        AV:[2150/3000,915/1612,7.5], AG:[536/1169,369/713,3.95],
+      };
+      crop(...(hotel[q.letter] || [...p.obs,3]));
+    }
     else if (p.i===276) {
       // Keep the raised threshold in frame as well as the west peak.
       const stable={

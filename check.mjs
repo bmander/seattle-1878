@@ -685,6 +685,10 @@ for (const letter of ["W","AR","Z"]) {
     for (const url of record.docs.keys()) {
       if (!url.startsWith("https://")) assert(fs.existsSync("dist/"+url.split("#")[0]),url);
     }
+    if (site.id==="S141") {
+      assert.equal(record.cameras.size,6);
+      assert(record.docs.has("Occidental-Hotel.html") && record.summary.includes("Collins"));
+    }
     if (site.id==="S143") {
       assert.equal(details.S143.letter,"AG");
       assert.equal(record.cameras.size,5);
@@ -1440,7 +1444,7 @@ const hotel = map.place.buildings.find(([name]) => name === "Occidental Hotel");
 const wing = map.place.buildings.find(([name]) => name === "Occidental south wing");
 const [, hx, hy, hw, hd, hr] = hotel;
 const wallAngle = ((hr - map.place.angle) * 180) / Math.PI;
-assert(Math.abs(wallAngle + 52) < 1, "Occidental must face across Pioneer Place");
+assert(Math.abs(wallAngle + 55.27) < .5, "Occidental must face across Pioneer Place");
 const hotelXY = (along, depth) => [
   hx + along * Math.cos(hr) - (depth - hd / 2) * Math.sin(hr),
   hy + along * Math.sin(hr) + (depth - hd / 2) * Math.cos(hr),
@@ -1449,10 +1453,19 @@ const atControl = (id, point) => {
   const [x, y] = measurements.find((m) => m.i === id).xyz;
   assert(Math.hypot(x - point[0], y - point[1]) < 0.02, "Off hotel control " + id);
 };
-atControl(263, hotelXY(0, 0));
+// The gable controls are at the projecting verges, outside the walls.
+assert(hd > 30 && hd < 32 && hw > 8.3 && hw < 8.8);
+atControl(263, hotelXY(0, -.64));
 assert.equal(wing[5], hr);
 const southEnd = hw / 2 + wing[3];
-atControl(284, hotelXY(southEnd, wing[4] / 2));
+atControl(284, hotelXY(southEnd+.53, wing[4] / 2));
+const gallery = map.place.boxes.find(([x,y,w,d,r])=>w>20 && w<22 && d<2.3 && Math.abs(r-hr)<.001);
+assert(gallery);
+atControl(283,[gallery[0]+(gallery[2]*Math.cos(hr)+gallery[3]*Math.sin(hr))/2,
+               gallery[1]+(gallery[2]*Math.sin(hr)-gallery[3]*Math.cos(hr))/2]);
+assert(!world.valid(...hotelXY(southEnd+.72,3)), "Mill gallery missing");
+for (const x of [-6,0,6,12]) assert(world.height(...hotelXY(x,-2.2)) < -50.3);
+
 const center = hotelXY((hw / 2 + southEnd) / 2, wing[4] / 2);
 assert(Math.hypot(wing[1] - center[0], wing[2] - center[1]) < 0.02);
 assert(!world.valid(hx, hy) && !world.valid(...center));

@@ -40,6 +40,8 @@ frontGrade=[(-613,-51.65),(-597,-51.35),(-568,-50.22),(-547,-49.64),
 apron=[-330.5,-556,-325,-450]
 frontAxis=list(reversed(next(r["points"] for r in streets["roads"] if r["name"]=="Front")))
 frontAxis=[(y,x) for x,y in frontAxis]
+import occidental, fit_occidental
+occidental_fit=fit_occidental.fit(survey["photos"])
 def profile(x,y):
  # grade controls estimated from roof and eave heights, not a surveyed elevation model
  r=interp(y,[(-680,-14),(-580,-12),(-440,-6),(-300,-3),(-194,0),(-120,0),(160,-4)])
@@ -110,6 +112,8 @@ def profile(x,y):
  if -944<=y< -912 and gasworks.L<=x<=gasworks.R:
   w=mill_hill.smooth((-912-y)/32)*mill_hill.smooth((x+270)/12)
   h+=w*(gasworks.grade(x,y)-h)
+ if -293<x<-235 and -642<y<-599:
+  h=occidental.yard(x,y,h,CP[263],occidental_fit["axes"])
  return h
 cols=[-325,-319,-316,-307,-293,-275,-147,-71,109,155];rows=[-870,-744,-700,-111,-92,58,115,176,304,328,359,401,440,484,512,535,568,635,700,apron[1],apron[3]]+[y for y,z in frontGrade]
 # Calibrated 1884 Sanborn linework, including the change of bearing at Mill.

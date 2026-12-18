@@ -167,7 +167,7 @@ export function applySite(info, id, p) {
         const [x, y, z] = mapping([mesh.position.x, -mesh.position.z, mesh.position.y]);
         mesh.position.set(x, z, -y);
         mesh.rotation.y += turn;
-        mesh.scale.set(du, p[7] / s.size[3], 1);
+        mesh.scale.set(du, p[6] / s.size[2], 1);
       }
       if (s.sign && mesh.userData.sign === s.sign) {
         const slope = s.patch ? p[7] / s.size[0] : 0;

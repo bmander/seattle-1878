@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "hotelstable1" : "";
+    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "occidental141a" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -26,7 +26,6 @@ function signs(meta, g) {
       "BRUNSWICK HOTEL",
       "WISCONSIN HOUSE", "WAGON & BLACKSMITH SHOP",
       "SAN FRANCISCO STORE",
-      "OCCIDENTAL",
       "REAL ESTATE",
       "OCCIDENTAL GROCERY",
       "CLOTHING", "MINER’S SUPPLIES", "BEER HALL",
@@ -49,7 +48,7 @@ function signs(meta, g) {
     } else ctx.fillText(title, 512, 97, 958);
     const tex = new T.CanvasTexture(c);
     tex.anisotropy = 4;
-    const gallery = title === "SADDLERY & HARNESS" || title === "J. S. MAGGS · DENTIST";
+    const gallery = title === "OCCIDENTAL" || title === "SADDLERY & HARNESS" || title === "J. S. MAGGS · DENTIST";
     const mat = new T.ShaderMaterial({
       // Retain the light and dark boards against each other in K. At
       // this distance the lettering itself is below scan resolution.

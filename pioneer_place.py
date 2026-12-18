@@ -235,9 +235,6 @@ def build_place(t):
  for south,north,h in [(-580.7,-571.65,-44.79),(-571.56,-560.3,-41.04)]:
   shop('',local(-327,south),local(-327,north),10.8,h,2 if north>-570 else 1,1,4,1.56,floor=-50.97)
  commercial_walks=commercial.build(t,frame,register,barrier,lettering,glass,entry,cornice,cp)
- # Occidental Hotel. Solved flag peak, south peak and porch handrail.
- u,v,z=cp(263);a,b,h=cp(284);p,q,rail=cp(283)
- x,y=frame(0,0)
  def gable(u,v,w,d,ridge,eave,z,spin,label,paint=2):
   x,y=frame(u,v,spin)
   register(x,y+d/2,w,d,label)
@@ -249,107 +246,8 @@ def build_place(t):
    L(4,(x,y,ridge),(X,y-.14,eave-.14),.116)
    B(4,X,y+d/2,eave-.22,.14,d+.36,.17)
   return x,y
- # One continuous elevation runs from the flag gable to the corner
- # of the smaller gable. Its bearing is solved independently of the
- # two street grids. Fit outputs are in metres, relative to the flag.
- from fit_occidental import fit
- fitdata=fit(t.survey['photos'])
- rot=radians(fitdata['rotation'])
- half,eave,end,ridge,post,offset=[fitdata[k] for k in ('half','eave','end','ridge','post','offset')]
- length=20.8
- floor=-49.74
- deck=rail-1.01
- def hotel_frame(i=0,j=0,r=0,lod=0):
-  return frame(u+i*cos(rot)-j*sin(rot),v+i*sin(rot)+j*cos(rot),rot+r,lod)
- t.fittings.begin("S141")
- x,y=gable(u,v,2*half,length,z,eave,floor,rot,'Occidental Hotel')
- # South return. Carry both roof slopes into the taller roof, ending
- # each valley where the two planes meet. Keep the visible gable peak
- # at the surveyed point even when the bearing is re-fitted.
- width=end-half
- B(2,x+half+width/2,y+ridge,floor-3,width,2*ridge,eave-floor+3)
- register(x+half+width/2,y+ridge,width,2*ridge,'Occidental south wing')
- apex=(x+end,y+ridge,h)
- F(2,(x+end,y,eave),(x+end,y+2*ridge,eave),apex)
- valley=(x+half*(z-h)/(z-eave),y+ridge,h)
- for sign in [-1,1]:
-  Y=y+ridge+sign*(ridge+.2)
-  tip=(x+end+.19,Y,eave-.16)
-  F(15,valley,(x+end+.19,y+ridge,h),tip,(x+half,Y,eave-.16))
-  L(4,apex,tip,.114)
-  B(4,x+half+width/2,Y,eave-.22,width+.41,.16,.17)
- L(4,(x+end,y+ridge,h),(x+end+.19,y+ridge,h),.085)
- L(2,(x,y,z-.25),(x,y,z+7.1),.079,.043)
- # Keep the frames, trim, muntins and panes together in a window fit.
- hotel_sashes=[]
- def hotel_glass(row,*args):
-  if row is None:return glass(*args)
-  assert t.tile=="base"
-  start=len(t.bins[t.tile][0])
-  glass(*args)
-  hotel_sashes.append([start,len(t.bins[t.tile][0]),row])
- for xx in [-.95,.95]:hotel_glass(9,x+xx,y-.048,eave+1.31,.74,1.35,6)
- B(13,x,y-.146,eave+.075,4.92,.16,.47)
- lettering('OCCIDENTAL',x,y-.245,eave+.31,4.82,.46)
- # Chimneys and small rooflights on the James Street side.
- for yy in [3.32,14.13]:
-  B(17,x-2.72,y+yy,eave+.9,.53,.65,3.57)
-  B(17,x-2.72,y+yy,eave+4.31,.73,.82,.24)
- for yy in [6.19,11.26,17.46]:
-  def pane(r,d):
-   return x-r,y+yy+d,z-(z-eave+.14)*r/(half+.27)+.04
-  for left,right,mat in [(2.04,2.99,4),(2.13,2.9,6)]:
-   pts=[pane(i,j) for i,j in [(left,-.55),(left,.55),(right,.55),(right,-.55)]]
-   if mat==6:pts=[(i,j,k+.02) for i,j,k in pts]
-   F(mat,*pts)
- # Front porch spans both wings. Control 283 is the top corner of
- # the railing. The deck is one rail height lower.
- left=-half-1.27
- for zz in [floor,deck]:
-  B(22,x+(left+post)/2,y+offset/2,zz-.22,post-left,-offset,.22)
-  B(4,x+(left+post)/2,y+offset,zz-.24,post-left,.17,.21)
-  B(22,x-half-.635,y+4.02,zz-.22,1.27,8.04,.22)
-  B(4,x+left,y+4.02,zz-.24,.17,8.04,.21)
- barrier(x+(left+post)/2,y+offset/2,post-left,-offset)
- barrier(x-half-.635,y+4.02,1.27,8.04)
- def balustrade(x,y,w,bays):
-  for j in range(bays+1):
-   X=x+w*j/bays
-   B(2,X,y,floor-2,.144,.144,rail-floor+2.14)
-   B(4,X,y,deck-.55,.23,.23,.43)
-   if j==bays:continue
-   for k in range(1,10):B(1,X+k*w/(10*bays),y,deck,.046,.056,rail-deck)
-  for zz in [rail,deck+.13]:B(4,x+w/2,y,zz-.052,w+.11,.16,.104)
- balustrade(x+left,y+offset,post-left,8)
- for f,zz in enumerate([floor,deck]):
-  for i,dx in enumerate([-2.39,0,2.39,6.05,8.99,11.96]):
-   if i==1 or (not f and i==4):entry(x+dx,y-.062,zz,2.55)
-   else:hotel_glass(8 if f else None,x+dx,y-.055,zz+.58,.94,1.66,8 if (i+f)%3 else 6)
- # Broad approach steps meet the estimated slope at the entrance.
- for j in range(4):
-  B(22,x,y+offset-.16-.33*j,floor-.15*(j+1),4.88,.34,.162)
- barrier(x,y+offset-.62,4.88,1.24)
- x,y=hotel_frame(left,8.04,-pi/2)
- balustrade(x,y,8.04-offset,4)
- x,y=hotel_frame(post,offset,pi/2)
- balustrade(x,y,-offset,1)
- x,y=hotel_frame(end,ridge,pi/2)
- glass(x,y-.06,eave+.39,.91,1.5,6)
- for f,zz in enumerate([floor,deck]):
-  for i in (-1,0,1):
-   hotel_glass(8 if f else None,x+1.86*i,y-.05,zz+.58,.91,1.66,8 if i==1-f else 6)
- # Upper windows above the rising ground on James, and the back of
- # the return facing the hillside. The rear elevation is inferred.
- for i,j,r,w,bays in [(-half,length,-pi/2,length,9),(half,2*ridge,pi/2,length-2*ridge,6),
-                      (end,2*ridge,pi,width,4),(half,length,pi,2*half,3)]:
-  x,y=hotel_frame(i,j,r)
-  for k in range(bays):
-   X=x+(k+.5)*w/bays
-   glass(X,y-.06,deck+.58,.92,1.69,8 if k%4==2 else 6)
-   if i==end or (i==-half and k>=5):glass(X,y-.07,floor+.62,.92,1.64,6)
- t.fittings.end()
- t.fittings.runs["S141"]["windows"]=hotel_sashes
- t.fittings.hotel=(u,v,z,h,rail,fitdata,length,floor,deck)
+ import occidental
+ occidental.build(t,frame,register,barrier,lettering,entry,cp)
  import hotel_stable
  hotel_stable.build(t,frame,register,barrier,cp(276))
  # Opposite frontage on Mill. The two ends of the upper furniture cornice

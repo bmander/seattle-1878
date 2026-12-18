@@ -93,67 +93,31 @@ def schoolhouse(run):
 
 
 def occidental(t):
-    u,v,z,h,rail,p,length,floor,deck=t.hotel
-    half,e,end,r,post,b=[p[k] for k in ('half','eave','end','ridge','post','offset')]
+    u,v,data=t.hotel
     from math import radians
-    g=Cage(t.runs['S141'],"Occidental Hotel","occidental",(u,v,0),radians(p['rotation']),
-           ((end-half)/2,length/2,floor),(end+half,length,e-floor,z-e),
-           "Flag peak","J P AV L K","L K AV")
-    for k,a,c in [('Left eave',-half,0),('Valley eave',half,0),('Corner',end,0),('Far eave',end,2*r),
-                  ('Back left',-half,length),('Back right',half,length)]:
-        g.add(k,a,c,e)
-    g.add('Flag peak',0,0,z)
-    g.add('Rear peak',0,length,z)
-    g.add('South peak',end,r,h)
-    g.add('Valley',half*(z-h)/(z-e),r,h)
+    pts=data['points']
+    half,_,e=pts['Valley eave']
+    length=pts['Rear peak'][1]
+    end=pts['South peak'][0]
+    g=Cage(t.runs['S141'],"Occidental Hotel","occidental",(u,v,0),radians(data['rotation']),
+           ((end-half)/2,length/2,hotel.FLOOR),(end+half,length,e-hotel.FLOOR,pts['Flag peak'][2]-e),
+           "Flag peak"," ".join(hotel.TRAIN+hotel.CHECK)," ".join(hotel.CHECK))
+    for key,p in pts.items():g.add(key,*p)
     g.line('Back left','Left eave','Flag peak','Valley eave','Corner','South peak','Far eave','Valley')
     g.line('Valley eave','Valley','South peak')
     g.line('Back left','Rear peak','Back right')
     g.line('Flag peak','Rear peak')
-    for side,a,k in [('Left',-half,'Left eave'),('Right',end,'Corner')]:
-        g.add(side+' sill',a,0,floor)
-        g.add(side+' rail',a-1.27 if a<0 else post,b,rail)
-        g.add(side+' post',a-1.27 if a<0 else post,b,floor)
+    for side,k in [('Left','Left eave'),('Right','Corner')]:
         g.line(k,side+' sill')
         g.line(side+' post',side+' rail')
-    g.line('Left rail','Right rail')
+    g.line('James rail','Left rail','Right rail','Mill rail')
     g.line('Left post','Right post')
     g.line('Left sill','Right sill')
-    for i,a in enumerate([-2.39,0,2.39,6.05,8.99,11.96]):
-        g.add('Front '+str(i+1),a,-.177,deck+(1.275 if i==1 else 1.41))
-    for i in range(3):
-        g.add('Return '+str(i+1),end+.172,r+1.86*(i-1),deck+1.41)
-    for i,a in enumerate([-.95,.95]):
-        g.add('Attic '+str(i+1),a,-.17,e+1.985)
-    g.add('South attic',end+.182,r,e+1.14)
     g.spec['bands'] = {k:8 for k in g.points if k.startswith(('Front ','Return ')) and k!='Front 2'}
     g.spec['bands'].update({'Attic 1':9,'Attic 2':9})
-    for l,obs in hotel.PICKS.items():
-        for k,pt in zip(['Left eave','Valley eave','Corner','Far eave'],obs):
-            if pt:
-                g.pick(l,k,pt[0]*sizes[l][0],pt[1]*sizes[l][1])
-    g.survey({263:'Flag peak',284:'South peak',283:'Right rail'},'J P L K')
-    # Independent window centres on the two elevations. Use the same
-    # numbering as the builder, left to right along the wall.
-    for l,groups in {
-        'J':{'Attic':[(2996,2100),(3261,2109)]},
-        'P':{'Attic':[(1204,351),(1229,351)], 'Front':[(1183,418),(1212,421),(1230,418),(1289,422),(1324,423),(1365,425)],
-             'Return':[(1412,427),(1449,428),(1484,433)],'South attic':[(1454,369)]},
-        'L':{'Return':[(935,330),(962,331),(988,332)],'South attic':[(962,270)]},
-        'K':{'Front':[None,None,None,None,(12,742),(66,744)]}
-    }.items():
-        for label,obs in groups.items():
-            for i,pt in enumerate(obs):
-                if pt:
-                    g.pick(l,label if len(obs)==1 else label+' '+str(i+1),*pt)
-    # AV shows both fronts. These hand picks from the livery panorama
-    # stay out of the fit, including the partially obscured front row.
-    for k,x,y in [('Flag peak',319,144),('South peak',542,170),('Valley eave',382,220),
-                  ('Corner',517,226),('Far eave',574,228),('Attic 1',307,200),('Attic 2',333,201),
-                  ('Front 1',285,244),('Front 2',319,250),('Front 3',341,247),('Front 4',404,251),
-                  ('Front 6',488,254),('Return 1',523,254),('Return 2',538,254),('Return 3',552,255),
-                  ('South attic',540,214)]:
-        g.pick('AV',k,1897+x*450/652,752+y*297/431)
+    for letter,obs in hotel.PICKS.items():
+        for name,pt in obs.items():g.pick(letter,name,*pt)
+    g.survey(hotel.CONTROLS,' '.join(hotel.TRAIN+hotel.CHECK))
     return g.spec
 
 

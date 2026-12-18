@@ -302,7 +302,7 @@ const evidence = {
   S002: "F and V constrain the roof relative to spire 315. AC and Z check the gable ends. Three later Olympic Hall photos guide the belfry, glass and cornice. Their local measurements are separate from this fit.",
   S001: "F and AR show two dormers on each slope. AC checks the south pair. Trees obscure the belfry in AB. AV checks the earlier west peak only. The steps and floor are inferred.",
   S000: "The roof peaks and window rows link Third Avenue to the cupola. Check O for the south windows in snow. The bell roof is a Viewfinder control.",
-  S141: "J and P constrain the hotel’s diagonal frontage. Try AV for a separate view of both gables. L informed the original model.",
+  S141: "J and P show opposite ends of the long eaves. L looks back along Mill. Check the two gables from AV, the gallery from K and the south windows from AG.",
   S406: "The Peiser close-up AP helped set its own camera. Check the west gable in AQ from the coal wharf. The service shed stays fixed.",
   S432: "Both porch photographs helped solve their own camera positions. Both contribute to the original reconstruction.",
 };

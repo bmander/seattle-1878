@@ -55,6 +55,23 @@ for (const [id, site] of Object.entries(sites)) {
   assert.deepEqual(validateDraft(JSON.parse(JSON.stringify(d)), views), d);
   assert.throws(() => validateDraft({ ...d, params: [NaN] }, views));
   assert.throws(() => validateDraft({ ...d, obs: { AB: { [site.feature]: [-1, 4, true] } } }, views));
+  if (id === "S141") {
+    // Compare the same 60 landmarks available before the hotel rebuild.
+    // Measured peaks and the handrail are fixed controls, not fit evidence.
+    const fixedMarks = new Set(["Flag peak","South peak","Right rail"]);
+    const added = new Set(["Sign","James rail","Mill rail","Wing stack","West stack"]);
+    assert.deepEqual(d.checks, ["AV","K","AG"]);
+    for(const [letter,n,limit] of [["J",13,35],["P",18,11],["L",5,5],
+                                   ["AV",16,5],["K",3,8.5],["AG",5,3]]) {
+      const q = views.find(v=>v.letter===letter);
+      const pixels = projection(site,initial(site),q);
+      const errors = Object.entries(d.obs[letter])
+        .filter(([k])=>!fixedMarks.has(k) && !added.has(k))
+        .map(([k,[x,y]])=>Math.hypot(pixels[k][0]-x,pixels[k][1]-y));
+      assert.equal(errors.length,n);
+      assert(Math.hypot(...errors)/Math.sqrt(n) < limit, "Hotel alignment in "+letter);
+    }
+  }
   if (id === "S072") {
     const old = structuredClone(d);
     old.obs.F.Chimney[0] += 1;
@@ -74,11 +91,11 @@ for (const [id, site] of Object.entries(sites)) {
     const check = (r) => r.check && r.enabled;
     assert.equal(
       rows.length,
-      { S000: 88, S001: 28, S002: 20, S005: 25, S441: 24, S072: 22, S260: 25, S063: 47, S064: 52, S273: 13, S274: 14, S141: 54, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
+      { S000: 88, S001: 28, S002: 20, S005: 25, S441: 24, S072: 22, S260: 25, S063: 47, S064: 52, S273: 13, S274: 14, S141: 83, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
     );
     assert(rows.some(check) && rms(next) < rms(rows));
     // These drafts improve the training photos but lose on the checks.
-    assert.equal(rms(next, check) < rms(rows, check), !["S406","S001","S002","S005","S441","S072","S260","S064","S273","S274"].includes(id));
+    assert.equal(rms(next, check) < rms(rows, check), !["S141","S406","S001","S002","S005","S441","S072","S260","S064","S273","S274"].includes(id));
     assert(params.slice(0, 3).every((n) => n === 0));
     console.log(
       id,
@@ -373,7 +390,7 @@ for (const [id, site] of Object.entries(sites)) {
     if (site.windows) {
       const bands = new Map();
       for (const [a, b, param] of site.windows) for (let i = a; i < b; i++) bands.set(i, param);
-      assert.equal(bands.size, 1720);
+      assert.equal(bands.size, 2920);
       for (let i = start; i < end; i++) {
         const j = 3 * (i - start);
         const [x, z, y] = original.subarray(j, j + 3);
