@@ -60,7 +60,7 @@ export function buildingAt(hit, city, early) {
       const u = dx*c + dy*s, v = dy*c - dx*s - u*shear;
       const distance = Math.hypot(Math.max(0, Math.abs(u)-w/2), Math.max(0, Math.abs(v)-d/2));
       // Allow for eaves, shop signs and the projecting university portico.
-      const overhang = site.id === "S370" && u < 0 && Math.abs(v) < 7 ? 3.7 : site.id === "S441" ? 1.45 : 1.15;
+      const overhang = site.id === "S149" && v < -d/2 ? 4.35 : site.id === "S370" && u < 0 && Math.abs(v) < 7 ? 3.7 : site.id === "S441" ? 1.45 : 1.15;
       if (distance <= overhang && distance < gap) {
         gap = distance;
         best = site;

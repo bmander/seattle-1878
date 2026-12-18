@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "schoolyard1" : "";
+    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "gallery182" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -18,7 +18,7 @@ function signs(meta, g) {
     c.height = 128;
     const ctx = c.getContext("2d");
     const painted = [
-      "S. BAXTER & CO.", "PIONEER DRUG STORE",
+      "SADDLERY & HARNESS", "S. BAXTER & CO.", "PIONEER DRUG STORE",
       "SPRING-BEDS.",
       "SASH & DOOR FACTORY", "SEATTLE BAKERY",
       "S T O V E S",
@@ -40,7 +40,13 @@ function signs(meta, g) {
     ctx.fillStyle = painted ? "#39261a" : "#e5cda5";
     ctx.textAlign = "center";
     ctx.font = "bold 94px Georgia,serif";
-    ctx.fillText(title, 512, 97, 958);
+    if (title === "J. S. MAGGS · DENTIST") {
+      ctx.save();
+      ctx.scale(1,.5);
+      ctx.fillText("J. S. MAGGS",512,104,924);
+      ctx.fillText("D E N T I S T",512,222,920);
+      ctx.restore();
+    } else ctx.fillText(title, 512, 97, 958);
     const tex = new T.CanvasTexture(c);
     tex.anisotropy = 4;
     const mat = new T.ShaderMaterial({
@@ -54,7 +60,7 @@ function signs(meta, g) {
     m.position.set(x, z, -y);
     const u=.843391*(x+361.81)-.5373*(y+586.67), v=.5373*(x+361.81)+.843391*(y+586.67);
     const nearerAV = u>4 && u<44 && v< -94 && v> -236 || u>53 && u<140 && v< -48 && v> -145;
-    const laterMill = ["FURNITURE","WISCONSIN HOUSE","J. S. MAGGS · DENTIST","HARNESS"].includes(title);
+    const laterMill = ["FURNITURE","WISCONSIN HOUSE","J. S. MAGGS · DENTIST","SADDLERY & HARNESS"].includes(title);
     const west = x < -320 && y > -550 && y < -450;
     const grocery = ["OCCIDENTAL GROCERY", "CARPENTER", "& JOBBING SHOP"].includes(title) && y < -617 && x < -300 && x > -330;
     m.userData.sign=title;
@@ -287,6 +293,10 @@ export function extend(terrain, info, phase=0) {
       const [a,b,theta,z] = place.groceryDeck;
       const dx=x-a, dy=y-b, cos=Math.cos(theta), sin=Math.sin(theta);
       if (Math.abs(dx*cos+dy*sin) <= 5.498 && Math.abs(dy*cos-dx*sin) <= 1.75) return z;
+    }
+    if (!early && u>145 && u<168) {
+      const [a,b,back,front,l,r] = mill.harnessWalk;
+      if(u>=a && u<=b && v>=back && v<=front) return l+(r-l)*(u-a)/(b-a);
     }
     if (v > -12 && v < -7 && u > 9 && u < 29) {
       const [a,b,c,d,z] = place.cornerWalk;

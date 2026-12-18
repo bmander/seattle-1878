@@ -1771,20 +1771,21 @@
  },
  {
   "id": "S148",
-  "name": "Dental office",
+  "name": "Three-window front west of the alley",
   "district": "Mill & Commercial",
   "stage": "estimate",
   "controls": [],
   "views": [
-   "K"
+   "K",
+   "L"
   ],
-  "notes": "",
+  "notes": "The pale front behind the signs in L is a separate building. Its eastern side wall and depth are inferred from the later plan.",
   "parts": [
    [
-    -248.91259,
-    -677.13776,
-    12.35,
-    11,
+    -252.43039,
+    -678.12768,
+    7.94,
+    16.55,
     2.57436
    ]
   ],
@@ -1799,17 +1800,17 @@
    {
     "i": 182,
     "id": "CW3QZGPZRS442",
-    "feature": "harness porch"
+    "feature": "Harness shop · west gallery rail"
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Point 182 locates the west end of the gallery. The rail and the boardwalk rise in the picture at different rates. The four bays and rear depth are estimates.",
   "parts": [
    [
-    -238.92602,
-    -683.40505,
-    10.87,
-    12,
+    -232.86822,
+    -688.96884,
+    5.56,
+    13.8,
     2.57436
    ]
   ],

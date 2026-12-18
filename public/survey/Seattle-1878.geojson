@@ -2782,24 +2782,24 @@
      [
       [
        [
-        -122.33217416,
-        47.60162296
+        -122.33223587,
+        47.60162341
        ],
        [
-        -122.3323384,
-        47.60162296
+        -122.33234146,
+        47.60162341
        ],
        [
-        -122.3323384,
-        47.60152402
+        -122.33234146,
+        47.60147456
        ],
        [
-        -122.33217416,
-        47.60152402
+        -122.33223587,
+        47.60147456
        ],
        [
-        -122.33217416,
-        47.60162296
+        -122.33223587,
+        47.60162341
        ]
       ]
      ]
@@ -2807,12 +2807,12 @@
    },
    "properties": {
     "id": "S148",
-    "name": "Dental office",
+    "name": "Three-window front west of the alley",
     "district": "Mill & Commercial",
     "stage": "estimate",
     "control_ids": "",
-    "views": "K",
-    "notes": "",
+    "views": "K L",
+    "notes": "The pale front behind the signs in L is a separate building. Its eastern side wall and depth are inferred from the later plan.",
     "source": ""
    }
   },
@@ -2825,24 +2825,24 @@
      [
       [
        [
-        -122.3320272,
-        47.60162818
+        -122.3319548,
+        47.60162334
        ],
        [
-        -122.33217176,
-        47.60162818
+        -122.33202875,
+        47.60162334
        ],
        [
-        -122.33217176,
-        47.60152025
+        -122.33202875,
+        47.60149922
        ],
        [
-        -122.3320272,
-        47.60152025
+        -122.3319548,
+        47.60149922
        ],
        [
-        -122.3320272,
-        47.60162818
+        -122.3319548,
+        47.60162334
        ]
       ]
      ]
@@ -2855,7 +2855,7 @@
     "stage": "control",
     "control_ids": "CW3QZGPZRS442",
     "views": "K L",
-    "notes": "",
+    "notes": "Point 182 locates the west end of the gallery. The rail and the boardwalk rise in the picture at different rates. The four bays and rear depth are estimates.",
     "source": ""
    }
   },

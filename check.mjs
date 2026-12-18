@@ -1902,9 +1902,29 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
     assert.equal(millPhase(pose),saved);
   }
   const shopsLow=extend({},map,LOWER), gablesHigh=extend({},map,GABLES);
-  for(const [u,v] of [[78.8,-19],[90,-16],[107,-17],[116,-17],[129,-17],[143,-16],[155,-15]]){
+  for(const [u,v] of [[78.8,-19],[90,-16],[107,-17],[116,-17],[129,-17],[143,-16],[164,-15]]){
     for(const [shops,gables] of [[world,gablesHigh],[shopsLow,early]])
       assert(!shops.valid(...uv(u,v)) && gables.valid(...uv(u,v)), "Incorrect shop collision "+[u,v]);
+  }
+  // Post 182 is the west end of the rail, open on the alley side.
+  const gallery=map.inventory.find(s=>s.id==="S149");
+  const control=evidence(gallery).points[0];
+  assert.equal(control.i,182);
+  const [u,v]=world.local(...control.views[0].mark.xyz);
+  const [cx,cy,width]=gallery.parts[0];
+  assert(Math.abs(world.local(cx,cy)[0]-width/2-u)<.01);
+  for (const terrain of [world,shopsLow]) {
+    assert(terrain.valid(...uv(155,-15)), "Former shop blocks the alley");
+    assert(terrain.clear(...uv(149,-8.6),...uv(166,-8.6)), "Walk under the gallery");
+    assert(!terrain.valid(...uv(u,v-.115)) && early.valid(...uv(u,v-.115)));
+    // Probe every plank at its centre, clear of the open joints.
+    const [lo,hi]=map.place.millPhases.harnessWalk, n=Math.ceil((hi-lo)/.26);
+    for (let i=0;i<n;i++){
+      const along=lo+(hi-lo)*(i+.5)/n;
+      const [x,y]=uv(along,-8.6);
+      const deck=hits(along,-8.6).find(h=>h.object.geometry.attributes.ink.getX(h.face.a)===192+22 && h.point.y< -45);
+      assert(deck && Math.abs(terrain.height(x,y)-deck.point.y)<.045, "Harness walk "+along);
+    }
   }
   for(const s of map.place.millPhases.early){
     for(const [x,y] of s.parts) assert(!early.valid(x,y),s.id+" missing wall");

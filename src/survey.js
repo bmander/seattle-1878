@@ -340,7 +340,12 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     else if (q.letter === "AB" && p.i === 339) crop(0.266, 0.706, 2.48);
     // Keep the high chimney and raised walk in frame together.
     else if (q.letter === "AH" && p.i === 181) crop(.1, .493, 1.23);
-    else if (p.i === 160 || p.i === 161) {
+    else if (p.i === 182) {
+      // In L the corner is at the extreme left. Include the post feet
+      // below the signs. In K show the short return above the awning.
+      if(q.letter==="L") crop(.17,.628,1.34);
+      else crop(397/1200,766/993,9.8);
+    } else if (p.i === 160 || p.i === 161) {
       // Keep the pair together when switching stations.
       const pair = { X: [0.188, 0.431, 6.1], Y: [0.253, 0.51, 2.86], U: [0.382, 0.64, 5.55] };
       crop(...(pair[q.letter] || [...p.obs, 3]));

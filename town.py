@@ -77,6 +77,14 @@ def profile(x,y):
   if u>=44 and u<230 and -61<v<52:
    mill=interp(u,[(44,-51.65),(65,-51.55),(95,-51.02),(121,-50.65),(145,-48.38),(161,-46.77),(181,-44.12),(215,-40.58)])
    h=blend(h,mill+max(0,v-6)*.077,min(1,(u-44)/18,(230-u)/35,(52-v)/28,(v+61)/33))
+ # Bed for the rising plank walk at the harness shop, clear of the
+ # cartway. Let the old slope resume behind the shop and at the alley.
+ if -710<y<-645 and -270<x<-200:
+  u,v=pioneer_place.local(x,y)
+  if 139<u<173 and -22<v<-1:
+   from harness import walk_z
+   h=blend(h,min(h,walk_z(u,pioneer_place.local(*CP[182][:2])[0])-.19),
+           min((u-139)/5,(173-u)/4,(-1-v)/4,(v+22)/7))
  # F places the lip of the Front Street fill near row 520. Tie the
  # cross section into Madison and ease out before the Denny frontage.
  if -281<y<-174 and x<-275:

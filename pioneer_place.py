@@ -374,11 +374,13 @@ def build_place(t):
  for j in range(3):B(2,x-3.21*(j+1),y,cp(95)[2]-.18,.137,.16,4.86)
  a,b,h=cp(185)
  shop('WISCONSIN HOUSE',(a,b),(121.35,b),14,h,2,24,2,1.95,floor=-49.42,bays=5)
- shop('J. S. MAGGS · DENTIST',(150,-10.14),(137.65,-10.14),11,-40.56,2,18,2,2,floor=-47.91)
- shop('HARNESS',(161.05,-9.56),(150.18,-9.56),12,-38.71,2,1,4,2.32,floor=-46.28)
- x,y=frame(*cp(182)[:2])
- L(1,(x,y,-46.7),(x,y,cp(182)[2]),.086,None,6)
- B(4,x-5.25,y,cp(182)[2]-.14,10.59,.13,.14)
+ import harness
+ harness_walk=harness.build(t,frame,register,barrier,glass,entry,lettering)
+ # Keep the previous 5- and 4-bay sash draws out of the hillside tree sequence.
+ for count in (5,4):
+  for j in range(count):
+   if j!=count//2:rng.choice(range(6))
+   rng.choice(range(6))
  # Rear doors and windows on the row facing Mill. South Second
  # approaches these ends of the buildings in view P.
  for a,b,d in [(cp(282)[:2],(86.75,cp(282)[1]),12),((110.33,cp(177)[1]),(103.86,cp(177)[1]),12),(cp(197)[:2],cp(198)[:2],15)]:
@@ -409,7 +411,7 @@ def build_place(t):
  soap_works.build(t,frame,register,barrier,glass,lava_walks)
  import stable
  stable.build(t,frame,register,barrier,glass,lava_walks)
- mill_phases=dict(us=us,vs=vs,early=early_sites,laterBoxes=later_boxes,
+ mill_phases=dict(us=us,vs=vs,harnessWalk=harness_walk,early=early_sites,laterBoxes=later_boxes,
                   laterObstacles=t.store_obstacles,laterIds=['S098','S144','S145','S146','S147','S148','S149'])
  def cottage(u,v,width,depth,ridge,bottom,spin,paint=1,title='House'):
   e=ridge-width*.32
