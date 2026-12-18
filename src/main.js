@@ -466,6 +466,11 @@ function updateUI() {
     else if(u>=92 && u<135 && v< -184 && v>= -222) title="Main · probable soap factory";
     else if(u>42 && u<=108 && v<=-147 && v > -205) title="Main and South Second";
     else if(u>404 && v< -262 && v> -345) title="Seattle Gas Light works";
+    else if(u>518 && u<574 && v< -179 && v> -228) title="Main · South School";
+    else if(u>108 && Math.abs(v+189)<10.1) title="Main Street";
+    else if(u>283 && u<305 && v< -96 && v>=-179) title="Third · below the church";
+    else if(u>=380 && u<=401 && v< -99 && v> -250) title="Road to the gas works";
+    else if(u>358 && u<518 && v< -99 && v> -179) title="Above Main Street";
     else if(u>303 && v< -188 && v> -288) title="Gas Cove";
     else if(u>86 && v < -254 && v> -277) title="Plummer home · Jackson";
     else if (u>235 && v<=-102 && terrain.nearCreek(x,y,25))

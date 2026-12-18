@@ -376,10 +376,10 @@ Captain Leonard Felker built the house in 1853. Mary Ann Conklin managed it, and
 
 Open [the register](http://127.0.0.1:3000/?map=register) from the route map. Search by name, site ID, control number or Viewfinder ID. Select a site and use its photo buttons. The triangles, blocks and lettering printed on the Sanborn sheets belong to those maps. Colored overlays show the modeled town. Open circles are research leads only. The GeoJSON download contains each modeled site as a MultiPolygon and each lead as a Point, in longitude and latitude.
 
-The default 1878 walk has 229 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 224. The default register groups 263 generated footprints into 220 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
+The default 1878 walk has 234 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 229. The default register groups 271 generated footprints into 225 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
 
-* 129 sites use one or more Viewfinder features. A single chimney, sign or roof point can constrain the position without establishing the entire footprint, occupancy or date.
-* 100 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
+* 130 sites use one or more Viewfinder features. A single chimney, sign or roof point can constrain the position without establishing the entire footprint, occupancy or date.
+* 104 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
 * 16 leads remain outside the model. Open land means the reconstruction has no evidence-backed building there yet.
 
 ## Commercial Street from Mill through Main
@@ -447,6 +447,20 @@ Walk through the opening in the fence on Third or enter from Washington by the s
 [No. 17 on Glover’s view](https://www.loc.gov/item/75696660/) supplies the arrangement of roofs and projecting wharf. [King Street, AS](http://127.0.0.1:3000/?photo=AS&mark=gasworks&split=1) constrains their apparent spacing. [Beacon Hill, AU](http://127.0.0.1:3000/?photo=AU&mark=gasworks&split=1) is a check on the general location of the piled landing. The structures in the two photographs cannot all be matched confidently. The 1888 Sanborn buildings belong to a later plant.
 
 S450 is one estimated site. The model in `gasworks.py` uses a 14.4 m polygonal enclosure, a wharf 2.05 m above the modeled tide, and a chimney rising 9.7 m above the deck. No Viewfinder control fixes those dimensions. The shore and walking surface share a two-metre grid whose outer rim joins the Beacon Hill mesh. Run `python3 beacon.py` and `python3 town.py` when changing the shore.
+
+### Main Street to Gas Cove
+
+[Main Street above the crossing](http://127.0.0.1:3000/?place=uppermain) · [South School](http://127.0.0.1:3000/?place=southschool) · [Shore sheds](http://127.0.0.1:3000/?place=coveyard)
+
+From the church, walk south on Third to Main. Turn uphill across the brook and take the first road to the right for the gas works. Main also runs west to South Second. The dirt strips represent wear inside the 66-foot reserves. The timber crossing and the turn onto the wharf are estimates. The dashed lines on the route map show the estimated cartways.
+
+[Sanborn sheet 13](https://www.loc.gov/resource/g4284sm.g4284sm_g093151888/?sp=15) labels the intersections along Main at Fourth, Fifth and Sixth with 20, 30 and 50 feet in 1888. At Fifth and Jackson the figure is 10 feet. We follow the general fall toward the water, leaving the creek open below the later street and more relief at the school. Street numbering changed. The church frontage called Third in Glover is Fourth on this sheet.
+
+[Bagley, vol. I, p. 164](https://archive.org/details/historyofseattle01bagl/page/164/mode/1up) dates the South School to 1873. AS and AU locate point 50. S050 takes this as the west peak of a gable running along Main. The building projects east from that point. The footprint remains provisional.
+
+[AS, King Street](http://127.0.0.1:3000/?photo=AS&mark=uppermain&split=1) shows a pale gable and a second house with a wing (S451 and S452). Farther down, the [two shore roofs](http://127.0.0.1:3000/?photo=AS&mark=coveyard&split=1) near the long fence suggest S453. All three borrow from an 1880 print. No completed house is assigned to Joe Surber, whose lot was only being cleared in April 1878. S454 comes from Glover alone. The [May 8 fire report](https://washingtondigitalnewspapers.org/?a=d&d=DAILINT18780508.1.3) does not pin the burned property to that drawing.
+
+The profiles, model schedule and street links are in `cove.py`. After changing heights, run `python3 beacon.py`, `python3 town.py`, `python3 research_previews.py`, `npm run build` and `npm test`.
 
 ### White gable on Mill Street
 
@@ -739,7 +753,7 @@ Rear walls, orchard planting, fences and the parked wagon are conjectural. The w
 
 Viewfinder dates Kellog’s Front Street view to 1878 and Peterson’s wharf panorama to June 1878. Other stations have date ranges or only a lower bound. They supply additional angles. The reconstructed town combines evidence from different dates. A lower bound alone does not establish a photograph’s year.
 
-The snapshot in public/survey/controls.json records station IDs, date windows, photo IDs, blob URLs, camera poses, horizontal fields of view, 274 solved points and 847 positions across 51 photographs. These include 846 Viewfinder observations and one local west peak pick in AP. Of those points, 218 occur in multiple photographs. The geometry uses 192 points with 696 observations. Eighty-two points serve as references only. Image coordinates are normalized from the top left. The original project uses a bottom-origin vertical coordinate. Use the stable ID strings for updates. Numeric indices are local to this export. The two extra photographs AW and AX add 38 local image picks, bringing the total to 53 photographs. AP, AW and AX link to library prints. The other views link to their source stations.
+The snapshot in public/survey/controls.json records station IDs, date windows, photo IDs, blob URLs, camera poses, horizontal fields of view, 274 solved points and 847 positions across 51 photographs. These include 846 Viewfinder observations and one local west peak pick in AP. Of those points, 218 occur in multiple photographs. The geometry uses 193 points with 698 observations. Eighty-one points serve as references only. Image coordinates are normalized from the top left. The original project uses a bottom-origin vertical coordinate. Use the stable ID strings for updates. Numeric indices are local to this export. The two extra photographs AW and AX add 38 local image picks, bringing the total to 53 photographs. AP, AW and AX link to library prints. The other views link to their source stations.
 
 | View | Viewfinder dates | Measurements | RMS at 900 px wide | Evidence and interpretation |
 |---|---|---:|---:|---|

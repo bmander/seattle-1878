@@ -1,5 +1,6 @@
 import good_help
 import gasworks
+import cove
 import mill_hill
 import house5, madison, front_wall, arthur
 import stewart as stewart_hill
@@ -97,9 +98,9 @@ def profile(x,y):
  h=house5.grade(x,y,h,CP[249])
  h=plymouth_church.grade(x,y,h,CP[315])
  h=mill_hill.grade(x,y,brown_church.grade(x,y,h,CP[336]))
- h=good_help.grade(x,y,h)
+ h=cove.adjust(x,y,good_help.grade(x,y,h))
  if -944<=y< -912 and gasworks.L<=x<=gasworks.R:
-  w=mill_hill.smooth((-912-y)/32)*mill_hill.smooth((x+242)/14)
+  w=mill_hill.smooth((-912-y)/32)*mill_hill.smooth((x+270)/12)
   h+=w*(gasworks.grade(x,y)-h)
  return h
 cols=[-325,-319,-316,-307,-293,-275,-147,-71,109,155];rows=[-870,-744,-700,-111,-92,58,115,176,304,328,359,401,440,484,512,535,568,635,700,apron[1],apron[3]]+[y for y,z in frontGrade]
@@ -931,6 +932,7 @@ strand=union_shore.build(sys.modules[__name__])
 mill_hill.build(sys.modules[__name__])
 good_help.build(sys.modules[__name__],creek_indices)
 gasworks.build(sys.modules[__name__])
+cove.build(sys.modules[__name__])
 fittings.save()
 for k,data in bins.items():write(k,data)
 info=dict(strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])

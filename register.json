@@ -6608,5 +6608,144 @@
    "AU"
   ],
   "source": "https://www.loc.gov/item/75696660/"
+ },
+ {
+  "id": "S050",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 50,
+    "id": "UYVJRDXSQII3A",
+    "feature": "South School gable"
+   }
+  ],
+  "name": "South School",
+  "district": "Gas Cove",
+  "parts": [
+   [
+    -5.19044,
+    -1055.1538,
+    14.1,
+    9.2,
+    -0.56723
+   ]
+  ],
+  "notes": "Point 50 fixes the west ridge end in AS and AU. The side toward Main, steps, and two-room plan are inferred.",
+  "mesh": "town",
+  "walk": "southschool",
+  "views": [
+   "AS",
+   "AU"
+  ]
+ },
+ {
+  "id": "S451",
+  "stage": "estimate",
+  "controls": [],
+  "name": "White gable above Main",
+  "district": "Gas Cove",
+  "parts": [
+   [
+    -32.35382,
+    -955.43907,
+    10.7,
+    8.55,
+    -0.56723
+   ]
+  ],
+  "notes": "The high pale gable above the pair of roofs at left in AS. Its west peak falls near pixel (248, 313). Depth along the ray, the rear wall and presence in May 1878 remain uncertain.",
+  "mesh": "town",
+  "walk": "uppermain",
+  "views": [
+   "AS"
+  ]
+ },
+ {
+  "id": "S452",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Main Street · house with a low wing",
+  "district": "Gas Cove",
+  "parts": [
+   [
+    -81.75261,
+    -967.83906,
+    10.1,
+    7.4,
+    1.00356
+   ],
+   [
+    -86.62552,
+    -964.02326,
+    4.9,
+    4.7,
+    -0.56723
+   ]
+  ],
+  "notes": "The broad roof below the white gable in AS sits near (362, 358). The lower roof at left may be separate. The model borrows this later appearance for May 1878.",
+  "mesh": "town",
+  "walk": "uppermain",
+  "views": [
+   "AS"
+  ]
+ },
+ {
+  "id": "S453",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Gas Cove · shore sheds",
+  "district": "Gas Cove",
+  "parts": [
+   [
+    -190.29645,
+    -1004.21533,
+    7.2,
+    4.5,
+    1.00356
+   ],
+   [
+    -188.7074,
+    -1016.61029,
+    4.6,
+    3.3,
+    -0.56723
+   ]
+  ],
+  "notes": "Two small roofs in AS rise beside the pale fence near the water. Glover draws small buildings west of the works. The match and the positions along the sightlines are uncertain.",
+  "mesh": "town",
+  "walk": "coveyard",
+  "views": [
+   "AS"
+  ],
+  "source": "https://www.loc.gov/item/75696660/"
+ },
+ {
+  "id": "S454",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Gas Cove · building on piles",
+  "district": "Gas Cove",
+  "parts": [
+   [
+    -225.17504,
+    -967.76695,
+    24.6,
+    9.4,
+    1.00356
+   ],
+   [
+    -215.38224,
+    -970.44859,
+    18.6,
+    9.3,
+    1.00356
+   ]
+  ],
+  "notes": "The long two-storey building west of No. 17 follows Glover’s 1878 drawing. The number of wings, gallery, and precise position are conjectural. No camera measurement fixes this site.",
+  "mesh": "town",
+  "walk": "coveyard",
+  "views": [],
+  "source": "https://www.loc.gov/item/75696660/",
+  "mapDetail": "survey/gasworks/17.jpg"
  }
 ]

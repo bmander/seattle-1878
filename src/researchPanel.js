@@ -62,6 +62,26 @@ export function researchPanel(site, points, references, openPhoto) {
   const preview = previews[site.id];
   const view = preview && points.find(p => p.id === preview.point)?.views
     .find(v => v.photo.letter === preview.letter);
+  if (site.mapDetail) {
+    const link=el("a","studyPhoto");
+    link.href=site.mapDetail;
+    link.target="_blank";
+    const image=el("img","");
+    image.src=site.mapDetail;
+    image.alt="Long waterfront building to the left of the gas works";
+    link.append(image,el("span","","Glover · 1878"),el("b","","Open map ↗"));
+    panel.append(link);
+  }
+  const as=references.find(r=>r.photo.letter==="AS" && ["uppermain","coveyard"].includes(r.guide));
+  if(as){
+    const button=el("button","studyPhoto");
+    const image=el("img","");
+    image.src="survey/gasworks/"+as.guide+".jpg";
+    image.alt=site.name;
+    button.append(image,el("span","","AS · King Street, 1880"),el("b","","Compare →"));
+    button.onclick=()=>openPhoto(as.i,as.guide);
+    panel.append(button);
+  }
   if (site.id === "S449" || site.id === "S450") {
     const gas=site.id==="S450";
     const k=references.find(r=>r.photo.letter===(gas?"AS":"K"));

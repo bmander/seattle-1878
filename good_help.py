@@ -327,7 +327,7 @@ class Parish:
         for i in range(int(MOUTH)-4,int(HEAD)):
             def edge(v,s):return course(v)+s*(width(v)+.82),v,water(v)
             self.face(49,edge(i,-1),edge(i,1),edge(i+1,1),edge(i+1,-1),ao=100,uv=True)
-            if not -91<=i<=-88 and i<=-43:
+            if not -91<=i<=-88 and not -191<=i<=-188 and i<=-43:
                 a,b=course(i),course(i+1)
                 self.block((a+b)/2,i+.5,hypot(b-a,1),2*width(i+.5),atan2(1,b-a))
         # A provisional plank crossing on the line of Washington.
@@ -487,6 +487,7 @@ class Parish:
         for i in range(66):
             v=R.uniform(-182,-111)
             u=course(v)+R.choice([-1,1])*R.uniform(7.7,24)
+            if abs(u-295)<6 or abs(v+189)<7:continue
             z=self.land(u,v)
             r=R.uniform(1.8,3.95)
             self.layer()

@@ -188,6 +188,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
   function inspect(id) {
     if (id) spot=null;
     $("spotReturn").hidden = !spot;
+    const main = q.letter==="AS" && ["uppermain","coveyard"].includes(id) ? id : null;
     const gas = id==="gasworks" && ["AS","AU"].includes(q.letter);
     const millhill = id==="millhill" && q.letter==="K";
     const madison = id==="madison" && ["F","AL"].includes(q.letter);
@@ -198,7 +199,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     // A camera can cover several editable sites. A selected control
     // should never send the walker to a different building's editor.
     const fit = madison ? "S441" : p && owners.has(id) ? owners.get(id) : suggestedFit;
-    $("fitPhoto").hidden = gas || millhill || !sites[fit];
+    $("fitPhoto").hidden = main || gas || millhill || !sites[fit];
     if (sites[fit]) $("fitPhoto").href = "fit.html?site="+fit+"&photo="+q.letter;
     const u = new URL(location.href);
     u.searchParams.set("photo", q.letter);
@@ -208,7 +209,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     if (split) u.searchParams.set("split", "1");
     else u.searchParams.delete("split");
     if(spot || !q.plummerSpan || id || roofs || stack)u.searchParams.delete("grove");
-    if(gas)u.searchParams.set("mark","gasworks");
+    if(main)u.searchParams.set("mark",main);
+    else if(gas)u.searchParams.set("mark","gasworks");
     else if(millhill)u.searchParams.set("mark","millhill");
     else if(madison)u.searchParams.set("mark","madison");
     else if(stack)u.searchParams.set("mark","stack");
@@ -226,6 +228,15 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     if (q.credit) $("metric").textContent = p ? "Local fit · "+p.err.toFixed(1)+" px error" : q.marks.length+" local picks · "+q.rms.toFixed(1)+" px RMS";
     else if (!p && q.localFit) $("metric").textContent = "30 local image picks · 1 Viewfinder anchor";
     if (!p) {
+      if(q.letter==="AS"){
+        for(const [key,label] of [["uppermain","Houses above Main"],["coveyard","Shore sheds"]]){
+          const b=document.createElement("button");
+          b.textContent=main===key ? "Full photograph" : label;
+          b.onclick=()=>inspect(main===key ? null : key);
+          $("connections").append(b);
+        }
+        if(main)$("metric").textContent="Positions estimated from the 1880 print";
+      }
       if (["AS","AU"].includes(q.letter)) {
         const b=document.createElement("button");
         b.textContent=gas ? "Full photograph" : "Gas works on the beach";
@@ -302,6 +313,10 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
         const [u,v]=stackViews[q.letter];
         crop(u,v+.018,q.letter==="AB"?8:10.5);
       }
+      else if(main){
+        if(split)$("mix").value=50;
+        crop(...(main==="uppermain" ? [312/2000,365/1362,6.1] : [761/2000,492/1362,8]));
+      }
       else if(gas){
         if(split)$("mix").value=50;
         crop(...(q.letter==="AS" ? [1085/2000,454/1362,5.2] : [976/1500,429/967,7]));
@@ -336,6 +351,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
         H: [1120/2300,838/1705,7], G: [62/1400,480/915,4],
       };
       crop(...(framing[q.letter] || [...p.obs, 3]));
+    } else if (p.i === 50) {
+      crop(p.obs[0],p.obs[1]+(q.letter==="AU" ? .012 : .021),10);
     } else if (p.i === 306) {
       crop(p.obs[0],p.obs[1]+(q.letter==="AU" ? .019 : .026),q.letter==="AU"?9:10);
     } else if (p.i === 319) {

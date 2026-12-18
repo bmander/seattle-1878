@@ -168,6 +168,29 @@ void main(){
     if(p.x>296. && p.x<308. && gate<dist){dist=gate; width=.89; local=p;}
    }
   }
+  // The Main Street cut and its shore spur. The graded strips occupy
+  // only the wagon tracks, with grass and drainage on the verges.
+  if(at.y < -800. && at.x > -365.){
+    vec2 q=at.xy+vec2(361.81,586.67);
+    vec2 p=vec2(dot(q,vec2(.843391,-.537300)),dot(q,vec2(.537300,.843391)));
+    if(p.x>=139. && p.x<584. && p.y< -75.){
+      vec2 w=p-vec2(390.,-250.);
+      vec2 spur=vec2(21.5,-14.);
+      float bend=length(w-spur*clamp(dot(w,spur)/dot(spur,spur),0.,1.));
+      float crossRoad=min(length(p-vec2(295.,clamp(p.y,-189.,-89.))),
+                          length(p-vec2(390.,clamp(p.y,-250.,-89.))));
+      float horizontal=min(length(p-vec2(min(p.x,563.),-189.)),
+                           length(p-vec2(min(p.x,390.),-89.)));
+      dist=min(bend,min(horizontal,crossRoad));
+      width=dist==horizontal ? (p.y< -133.?2.83-.94*smoothstep(310.,531.,p.x):1.66) : 2.23;
+      local=dist==bend?vec2(dot(w,normalize(spur)),dist):dist==horizontal?p:p.yx;
+      // Tracks through the openings in the yard fences.
+      float foot=length(p-vec2(321.,clamp(p.y,-235.,-189.)));
+      foot=min(foot,length(p-vec2(429.5,clamp(p.y,-189.,-174.))));
+      foot=min(foot,length(p-vec2(546.8,clamp(p.y,-199.,-189.))));
+      if(foot<dist-1.4){dist=foot; width=1.03; local=p.yx;}
+    }
+  }
   float patches=noise(at.xy*.31)+.48*noise(at.xy*1.41)-.74;
   float wheel=dist+.27*sin(local.x*.21)+.18*sin(local.x*.61)+.43*patches;
   float groundNoise=noise(at.xy*vec2(6.8,5.3));
@@ -212,7 +235,7 @@ void main(){
   if(k==41 && at.y< -875. && (at.x< -175. || at.y< -944.) && at.z< -51.5){
     float beach=(1.-smoothstep(-54.,-51.5,at.z+.35*patches))*smoothstep(875.,898.,-at.y);
     vec3 mud=mix(vec3(.014,.013,.016),vec3(.064,.052,.043),.53*grit2+.19*patches);
-    col=mix(col,mud,beach);
+    col=mix(col,mud,beach*(1.-.84*road));
   }
  }
  if(k==62){

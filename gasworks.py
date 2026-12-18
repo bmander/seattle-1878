@@ -7,7 +7,7 @@ from pioneer_place import world, local, angle
 from mill_hill import smooth
 
 # Replace this part of the Beacon Hill relief with walkable shore.
-L,R,B,T=-256,-48,-1168,-944
+L,R,B,T=-270,78,-1168,-944
 TIDE=-54.65
 DECK=-52.60
 # Holder house, long gable, furnace house, lean-to, separate bunker.
@@ -19,17 +19,8 @@ decks=[(420,475,-315,-289),(445,475,-332,-315),(431,475,-340,-332),
        (409,420,-294,-289),(409,414,-289,-264)]
 
 def grade(x,y):
-    u,v=local(x,y)
-    # Beach bends from the creek around the head of Gas Cove. Keep the
-    # gashouse on piles and ease a sandy path down to the landward end.
-    d=v+236+.40*(u-295)+max(0,u-378)*.16
-    d+=1.3*sin(.12*u)+.54*sin(.41*u)
-    z=TIDE+min(0,max(-5,d*.14))+max(0,d)*.092+.112*max(0,d-25)
-    z+=smooth(d/22)*(.31*sin(.33*u+.07*v)*sin(.23*v)+.18*cos(.8*v))
-    pad=smooth((13-abs(u-411.5))/9)*smooth((18-abs(v+265))/13)
-    apron=smooth((u-395)/18)*smooth((501-u)/23)*smooth((-v-270)/18)
-    z+=apron*(min(z,DECK-.86+.04*(v+289))-z)
-    return z+pad*(DECK-.09+.06*(v+264)-z)
+    from cove import surface
+    return surface(*local(x,y))
 
 def shore(t):
     xs=list(range(L,R+1,2))
@@ -222,6 +213,7 @@ def build(t):
         v=rng.uniform(-225,-173)-.34*(u-343)
         x,y=world(u,v)
         if not (L+5<x<R-4 and B+6<y<T-15) or v< -278:continue
+        if abs(v+189)<11 or abs(u-390)<10 or (u<423 and v< -240):continue
         z=grade(x,y)-DECK-.27
         frame(u,v)
         h=rng.uniform(7,17) if i%4==0 and v> -210-.3*(u-343) else 0

@@ -34,7 +34,7 @@ def compile_sites(buildings):
         used.add(sid)
         stage=site['stage']
         assert stage in ('control','estimate','review'),sid
-        assert site['controls'] or site['views'],sid
+        assert site['controls'] or site['views'] or (site.get('source') and site.get('mapDetail') and (Path('public')/site['mapDetail']).is_file()),sid
         assert set(site['views']) <= letters,sid
         for pt in site['controls']:
             row=points[pt['i']]

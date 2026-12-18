@@ -93,6 +93,11 @@ x,y=nodes.T
 z=surface_at(x,y)
 for i in np.flatnonzero((x>=gas.L)&(x<=gas.R)&(y>=gas.B)&(y<=gas.T)):
  z[i]=gas.grade(x[i],y[i])
+# Ease the relief into the school hill and the cove instead of
+# dropping from the new rim to the modern regraded DEM in one triangle.
+gap=np.hypot(np.maximum(0,np.maximum(gas.L-x,x-gas.R)),np.maximum(0,gas.B-y))
+for i in np.flatnonzero((gap>0)&(gap<92)):
+ z[i]+=float(fade(1-gap[i]/92))*(gas.grade(x[i],y[i])-z[i])
 height=LinearNDInterpolator(tri,z)
 def land(u,v):return float(height(*world(u,v)))
 for j,q in views.items():

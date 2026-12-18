@@ -234,7 +234,7 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
             Y > strandBounds[2] && Y <= strandBounds[3];
           // The extended town grid now reaches the Beacon Hill boundary.
           // The former coarse ridge here would dam the outlet of Gas Cove.
-          const cove = local && X > -325 && X <= -80 && Y > bounds[3] && Y <= -870;
+          const cove = local && X > -325 && X <= 155 && Y > bounds[3] && Y <= -870;
           if (!inside && !inlet && !strand && !cove) indices.push(p - w - 1, p - w, p, p - w - 1, p, p - 1);
           if (!local || d > 8050 || Math.min(z, u, v, t) < 2.1) continue;
           const density =

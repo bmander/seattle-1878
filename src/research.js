@@ -42,6 +42,8 @@ const files = {
   slope: ["University slope · compare reconstructions", "University-Slope-Comparison.html"],
   houses: ["Denny Hill · six house studies", "survey/houses/index.html"],
   maggs: ["May 1, 1878 · J. S. Maggs’s advertisement, page 3", "https://www.loc.gov/resource/sn83045610/1878-05-01/ed-1/?sp=3"],
+  southSchool: ["Bagley · History of Seattle, vol. I, p. 164", "https://archive.org/details/historyofseattle01bagl/page/164/mode/1up"],
+  fire: ["May 8, 1878 · A Big Blaze", "https://washingtondigitalnewspapers.org/?a=d&d=DAILINT18780508.1.3"],
   gasworks: ["Gas Cove · photographs, map and newspaper accounts", "survey/gasworks/index.html"],
   gas1876: ["The Seattle Gas Works · October 19, 1876", "https://washingtondigitalnewspapers.org/?a=d&d=DAILINT18761019.1.2"],
   gas1878: ["Coal from Nanaimo · July 20, 1878", "https://washingtondigitalnewspapers.org/?a=d&d=PSD18780720.1.6"],
@@ -55,6 +57,18 @@ export const histories = {
     title: "Father Prefontaine’s garden",
     text: "Seattle’s first Catholic church stood at Third and Washington. Father Francis Xavier Prefontaine cleared the wooded lot and helped build the chapel, dedicated in the fall of 1870. Behind it he grew flowers and vegetables and made a rockery beside the creek that drained First Hill. Follow its west bank past Main Street to Gas Cove.",
     reconstruction: "The yard sits above Washington Street. In 1888 Sanborn marked a 20-foot descent along the church frontage from Mill to Washington. We used that later slope to estimate the earlier ground. Glover’s drawing suggests the creek’s course, though trees hide the bends. The 30 by 60 foot nave retains its small entrance, before the wings and long flights of steps seen in later photographs.",
+  },
+  S050: {
+    studies:["gasworks","southSchool"],
+    title:"Two rooms for the south end",
+    text:"In June 1873 the school district bought two lots on Main from Thomas Clancy for $765. Charles Coppin built a two-room school that year. Pupils south of Cherry Street attended here. Anna Theobalds was the first principal, assisted by Mary A. Smith.",
+    reconstruction:"The white gable looks down Main toward the creek.",
+  },
+  S454: {
+    studies:["gasworks","map","fire"],
+    title:"At the creek mouth",
+    text:"Glover draws two long roofs and a gallery over the water. On May 7, six days after this walk, an empty two-storey building burned near the works. The newspaper locates the fire partly in Fifth and Jackson. It is unclear whether this was the same building.",
+    reconstruction:"The later King Street photograph cannot settle the identification.",
   },
   S450: {
     studies: ["gasworks","map","gas1876","gas1878"],
@@ -149,6 +163,7 @@ export function chapters(site) {
   const result = [];
   const add = (...names) => result.push(...names);
   if (id === "S306") add("Our Lady of Good Help");
+  if (district === "Gas Cove" && id !== "S450") add("Main Street to Gas Cove");
   if (id === "S450") add("Seattle Gas Light works · Gas Cove");
   if (id === "S449") add("White gable on Mill Street");
   if (id === "S441") add("Madison above Second");
@@ -204,6 +219,7 @@ export function researchFor(site, points) {
   const study = key => link(...files[key]);
   if (site.evidence) link(site.evidence.endsWith(".pdf") ? "Drawing and newspaper clippings · PDF" : "Drawing, parcel records and clippings", site.evidence);
   entry.studies?.forEach(study);
+  if (district === "Gas Cove") study("gasworks");
   if (["Jackson Street","King Street"].includes(district)) study("point");
   if (district === "Commercial Street" || ["S104","S105","S384"].includes(id)) {
     study("grade");

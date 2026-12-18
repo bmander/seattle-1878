@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "gaslight1" : "";
+    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "maincove1" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -238,8 +238,8 @@ export function extend(terrain, info, phase=0) {
       for(const [l,r,s,n,h] of gas.decks)
         if(u>=l && u<=r && v>=s && v<=n)return h;
       // No walking under the piles or stepping straight down off the dock.
-      if (u<289 || u>475 || v< -283 || v> -175 || (u>408 && v< -263.99) ||
-          (u>395 && v< -268)) return null;
+      if (u<289 || u>575 || v< -283 || v> -55 || (u>408 && u<476 && v< -264) ||
+          (u>395 && u<=408 && v< -268)) return null;
       const {xs,ys,grid}=gas, i=bin(xs,x), j=bin(ys,y);
       const a=(x-xs[i])/(xs[i+1]-xs[i]), b=(y-ys[j])/(ys[j+1]-ys[j]);
       const h=grid[j][i]*(1-Math.max(a,b))+grid[j+1][i+1]*Math.min(a,b)
@@ -260,6 +260,8 @@ export function extend(terrain, info, phase=0) {
     }
     const [u, v] = local(x, y),
       g = place.grade;
+    // Main straddles the oblique edge of the lower town surface.
+    if (x < -325 && u>=139 && Math.abs(v+189)<=10) return -51.55+.012*(u-139);
     if (v < -242 || (v < -184 && u < -41) || (u>40 && v< -205)) {
       const point=place.peninsula;
       let top=-Infinity;
@@ -425,6 +427,8 @@ export function extend(terrain, info, phase=0) {
       const [u,v] = local(x,y);
       const [west,east,south,north,top] = place.creek.bridge;
       if (u>=west && u<=east && v>=south && v<=north) return top;
+      const [l,r,s,n,z] = place.creek.main;
+      if (u>=l && u<=r && v>=s && v<=n) return z;
       const patch = creekCells.get(i+xs.length*j);
       if (patch) {
         const n = Math.sqrt(patch.length)-1;
@@ -465,7 +469,10 @@ export function extend(terrain, info, phase=0) {
       const cove = v < -100 && y > ys[0]+1 && nearCreek(x,y,24);
       if (cove && height(x,y) < -54.55) return false;
       const beach = u>297 && u<400 && v< -173 && v> -239 && y>=ys[0] && height(x,y)>-54.52;
-      if (!parish && !washington && !cove && !beach && (u<180 || u>598 || v < (u>522 ? -33 : -16) || v>18 || y<ys[0]+1 || x>xs.at(-1)-1)) return false;
+      const lower = y>=ys[0] && x>=xs[0] && x<xs.at(-1) &&
+        ((u>=139 && Math.abs(v+189)<=10) || (u>195 && u<575 && v<=-76 && v>=-237)) &&
+        height(x,y)>-54.52;
+      if (!lower && !parish && !washington && !cove && !beach && (u<180 || u>598 || v < (u>522 ? -33 : -16) || v>18 || y<ys[0]+1 || x>xs.at(-1)-1)) return false;
     }
     if (!pierHere && deck === null && overWater(x,y) && !docks.some((o) => within(x, y, o))) return false;
     if (

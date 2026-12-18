@@ -650,8 +650,8 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   }
   console.log("Verified ground hops, zoom, sky, buildings, occlusion and wharf deck.");
 }
-assert.equal(controls.size, 192);
-assert.equal(measurements.length, 696);
+assert.equal(controls.size, 193);
+assert.equal(measurements.length, 698);
 for (const m of controls.values()) {
   // Rectangular chimney tops are anchored at the center of their caps.
   const radius = [74, 75, 77, 122, 233, 164, 171, 190, 277, 278, 181].includes(m.i) ? 0.5 : 0.34;
@@ -719,6 +719,8 @@ for (const letter of ["W","AR","Z"]) {
       const feature=points.find(p=>p.id===cover.point);
       assert(feature?.views.some(v=>v.photo.letter===cover.letter),site.id);
       assert(fs.existsSync("dist/survey/details/"+site.id+".jpg"));
+    } else if(site.mapDetail) {
+      assert(!points.length && site.source && fs.existsSync("dist/"+site.mapDetail),site.id);
     } else assert(!points.length && references.length,site.id);
     for (const study of ["Smith-house.html","Later-views-324.html"]) {
       assert.equal(record.docs.has(study),site.id==="S274"||(site.id==="S275"&&study.startsWith("Later")));
@@ -1151,6 +1153,13 @@ function uv(u, v) {
     assert(z < previous, "Creek runs uphill at " + v);
     previous = z;
     if(Math.abs(v+89) <= 1.6) continue;
+    if(Math.abs(v+189) <= 2.45){
+      assert(world.height(x,y)>z+.5 && (Math.abs(v+189)>1.5 || world.valid(x,y)),"Main bridge deck");
+      ray.set(new t.Vector3(x,z+.2,-y),new t.Vector3(0,-1,0));
+      const hit=ray.intersectObjects(baseScene.children)[0];
+      assert(hit && Math.abs(hit.point.y-z)<.03,"Water under Main");
+      continue;
+    }
     assert(world.height(x,y) < z-.10, "Dry bed at " + v);
     assert(!world.valid(x,y), "Walkable creek at " + v);
     if([-60,-115,-145,-185,-221].includes(v)){
@@ -1165,6 +1174,35 @@ function uv(u, v) {
   assert.equal(profile.find(p=>p[1]===-225)[2],-54.65);
   for(let v=-225;v>=-242;v--) assert(world.height(...uv(278,v))< -54.65,"Bar at "+v);
   console.log("S306 spire, gates, plank crossing and downhill channel to Gas Cove verified");
+}
+// Main continues from the lower town to the two-room school. Look
+// for gaps in the two terrain joins, including the water under the planks.
+{
+  const at=(u,v)=>world.height(...uv(u,v));
+  for(const line of map.place.creek.lanes){
+    for(let i=1;i<line.length;i++){
+      const [x,y]=line[i-1], [X,Y]=line[i];
+      const a=uv(x,y), b=uv(X,Y);
+      assert(world.clear(...a,...b) && world.clear(...b,...a),"Gas Cove lane "+line[i]);
+      // Sample inside each segment. Test the two sides of the small
+      // step at the quantized leading edge of the wharf separately.
+      for(let k=0;k<10;k++)onSurface(...uv(x+(X-x)*k/10,y+(Y-y)*k/10));
+    }
+  }
+  for(const [x,y] of [[150,-189],[164,-189],[302,-189],[369,-189],[390,-175],[411.5,-263.96],[411.5,-264.04]])onSurface(...uv(x,y));
+  for(const [x,y,z] of [[390,-189,9.14],[390,-250,3.1],[411.5,-264,2.4],[545,-189,24.3]])
+    assert(Math.abs(at(x,y)+55-z)<.26,"Gas Cove slope at "+[x,y]);
+  for(let v=-190;v>=-250;v--)assert(at(390,v)<at(390,v+1),"Wharf road rises at "+v);
+  assert(world.clear(...uv(321,-189),...uv(321,-234)),"Waterfront gate");
+  const school=map.inventory.find(s=>s.id==="S050");
+  const [peak]=evidence(school).points;
+  assert.equal(peak.i,50);
+  assert.deepEqual(peak.views.map(v=>v.photo.letter),["AS","AU"]);
+  for(const site of map.inventory.filter(s=>/^S(050|45[1-4])$/.test(s.id))){
+    for(const [x,y] of site.parts)assert(!world.valid(x,y),site.id+" wall");
+  }
+  assert.equal(evidence(map.inventory.find(s=>s.id==="S454")).references.length,0);
+  console.log("Upper Main, creek bridge, waterfront gate and South School checked");
 }
 // The gas works are an estimate. Test the visible roof group and the
 // walk out to the berth without treating these rays as optical controls.
@@ -1181,16 +1219,17 @@ function uv(u, v) {
     onSurface(...b);
   }
   assert(!world.valid(...uv(437,-323)),"Water between the piers");
-  for(const [letter,w,targets] of [["AS",2000,[[1040,465],[1082,437],[1156,470]]],
-                                  ["AU",1500,[[982,430],[997,430]]]]){
+  for(const [letter,w,targets] of [["AS",2000,[[1040,465],[1082,437],[1156,470],
+                  [679,327,"S050"],[249,324,"S451"],[362,369,"S452"],[739,476,"S453"],[795,494,"S453"]]],
+                                  ["AU",1500,[[982,430],[997,430],[1302,380,"S050"]]]]){
     const q=photos.find(p=>p.letter===letter);
-    for(const [x,y] of targets){
+    for(const [x,y,expected=site.id] of targets){
       const dir=new t.Vector3();
       const screen=[x-w/2,w/2/q.aspect-y,w/2/Math.tan(q.fov*Math.PI/360)];
       q.axes.forEach((axis,i)=>dir.addScaledVector(toWorld(axis),screen[i]));
       ray.set(toWorld(q.cam),dir.normalize());
       const hit=ray.intersectObjects(baseScene.children)[0];
-      assert.equal(buildingAt(hit,map,false)?.id,site.id,letter+" at "+[x,y]);
+      assert.equal(buildingAt(hit,map,false)?.id,expected,letter+" at "+[x,y]);
     }
   }
   console.log("Gas Cove landing, coal berth and two camera views verified");
@@ -1757,7 +1796,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(sites.length, features.length);
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   const count = stage => sites.filter(s => s.stage === stage).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[129,100,16]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[130,104,16]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){
@@ -1766,7 +1805,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
     assert.equal(feature.properties.name,site.name);
     if(site.stage==="review") assert(!site.parts && site.source && site.notes);
     if(site.stage==="control") assert(site.controls.length && Object.keys(site.matches).length);
-    if(site.stage==="estimate") assert(site.views.length && !site.controls.length);
+    if(site.stage==="estimate") assert((site.views.length || site.mapDetail) && !site.controls.length);
     for(const c of site.controls)assert.equal(source.points[c.i].id,c.id);
     for(const view of site.views)assert(letters.has(view));
     for(const [l,id] of Object.entries(site.matches)){

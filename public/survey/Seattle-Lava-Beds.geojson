@@ -10917,6 +10917,293 @@
   },
   {
    "type": "Feature",
+   "id": "S050",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32691507,
+        47.59984242
+       ],
+       [
+        -122.32672755,
+        47.59984242
+       ],
+       [
+        -122.32672755,
+        47.59992517
+       ],
+       [
+        -122.32691507,
+        47.59992517
+       ],
+       [
+        -122.32691507,
+        47.59984242
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S050",
+    "name": "South School",
+    "district": "Gas Cove",
+    "stage": "control",
+    "control_ids": "UYVJRDXSQII3A",
+    "views": "AS AU",
+    "notes": "Point 50 fixes the west ridge end in AS and AU. The side toward Main, steps, and two-room plan are inferred.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S451",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32790968,
+        47.60047048
+       ],
+       [
+        -122.32776738,
+        47.60047048
+       ],
+       [
+        -122.32776738,
+        47.60054738
+       ],
+       [
+        -122.32790968,
+        47.60054738
+       ],
+       [
+        -122.32790968,
+        47.60047048
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S451",
+    "name": "White gable above Main",
+    "district": "Gas Cove",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AS",
+    "notes": "The high pale gable above the pair of roofs at left in AS. Its west peak falls near pixel (248, 313). Depth along the ray, the rear wall and presence in May 1878 remain uncertain.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S452",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3282548,
+        47.60013072
+       ],
+       [
+        -122.3282548,
+        47.60022156
+       ],
+       [
+        -122.32835322,
+        47.60022156
+       ],
+       [
+        -122.32835322,
+        47.60013072
+       ],
+       [
+        -122.3282548,
+        47.60013072
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.32841852,
+        47.6001604
+       ],
+       [
+        -122.32835335,
+        47.6001604
+       ],
+       [
+        -122.32835335,
+        47.60020268
+       ],
+       [
+        -122.32841852,
+        47.60020268
+       ],
+       [
+        -122.32841852,
+        47.6001604
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S452",
+    "name": "Main Street · house with a low wing",
+    "district": "Gas Cove",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AS",
+    "notes": "The broad roof below the white gable in AS sits near (362, 358). The lower roof at left may be separate. The model borrows this later appearance for May 1878.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S453",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32923165,
+        47.59934327
+       ],
+       [
+        -122.32923165,
+        47.59940803
+       ],
+       [
+        -122.3292915,
+        47.59940803
+       ],
+       [
+        -122.3292915,
+        47.59934328
+       ],
+       [
+        -122.32923165,
+        47.59934327
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.32918577,
+        47.59927447
+       ],
+       [
+        -122.32912459,
+        47.59927447
+       ],
+       [
+        -122.32912459,
+        47.59930415
+       ],
+       [
+        -122.32918577,
+        47.59930415
+       ],
+       [
+        -122.32918577,
+        47.59927447
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S453",
+    "name": "Gas Cove · shore sheds",
+    "district": "Gas Cove",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AS",
+    "notes": "Two small roofs in AS rise beside the pale fence near the water. Glover draws small buildings west of the works. The match and the positions along the sightlines are uncertain.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S454",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32985074,
+        47.59937296
+       ],
+       [
+        -122.32985074,
+        47.59959421
+       ],
+       [
+        -122.32997575,
+        47.59959422
+       ],
+       [
+        -122.32997576,
+        47.59937296
+       ],
+       [
+        -122.32985074,
+        47.59937296
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.3297224,
+        47.59942692
+       ],
+       [
+        -122.3297224,
+        47.59959421
+       ],
+       [
+        -122.32984608,
+        47.59959422
+       ],
+       [
+        -122.32984609,
+        47.59942692
+       ],
+       [
+        -122.3297224,
+        47.59942692
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S454",
+    "name": "Gas Cove · building on piles",
+    "district": "Gas Cove",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "",
+    "notes": "The long two-storey building west of No. 17 follows Glover’s 1878 drawing. The number of wings, gallery, and precise position are conjectural. No camera measurement fixes this site.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
    "id": "P01",
    "properties": {
     "id": "P01",

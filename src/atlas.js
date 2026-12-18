@@ -112,6 +112,13 @@ export function showMap(pose, city, jump, photo, visit) {
       const corners=[[0,-r],[len,-r],[len,r],[0,r]].map(([s,h])=>ll(onPoint(city.place,[u+a*s-b*h,v+b*s+a*h])));
       L.polygon(corners,{color:"#176484",weight:.45,fillOpacity:.14,interactive:false}).addTo(blocks);
     }
+    for(const [l,r,s,n] of [...city.place.gasworks.decks,city.place.creek.main]){
+      const corners=[[l,s],[r,s],[r,n],[l,n]].map(p=>ll(onPoint(city.place,p)));
+      L.polygon(corners,{color:"#176484",weight:.6,fillOpacity:.2,interactive:false}).addTo(blocks);
+    }
+    for(const lane of city.place.creek.lanes)
+      L.polyline(lane.map(p=>ll(onPoint(city.place,p))),{color:"#007867",dashArray:"5 4",weight:2})
+        .addTo(lines).bindTooltip("Estimated cartway");
     const pier = city.waterfront,
       ca = Math.cos(pier.angle),
       sa = Math.sin(pier.angle);
@@ -170,7 +177,7 @@ export function showMap(pose, city, jump, photo, visit) {
         })
         .addTo(feature);
     }
-    for (const [key,name] of [["goodhelp","Our Lady of Good Help"],["rockery","Parish garden and creek"],["gascove","Gas Cove · creek mouth"],["gasworks","Seattle Gas Light works"],["millhill","White gable on Mill"],["mainroofs","Main Street roofs"],["stable","Probable Plummer stable"],["soap","Probable soap factory"],["oldhouse","Old dwelling"],["plummer","Plummer home"],["plummerwalk","Occidental grove"],["lava","Lava Beds"],["coal","Coal trestle"],["depot","Depot"],["works","Sash and door works"],["peninsula","Jackson landing"],["beach","Beach"],["veranda","Felker House"]]){
+    for (const [key,name] of [["goodhelp","Our Lady of Good Help"],["rockery","Parish garden and creek"],["gascove","Gas Cove · creek mouth"],["gasworks","Seattle Gas Light works"],["uppermain","Upper Main Street"],["southschool","South School"],["coveyard","Gas Cove shore"],["millhill","White gable on Mill"],["mainroofs","Main Street roofs"],["stable","Probable Plummer stable"],["soap","Probable soap factory"],["oldhouse","Old dwelling"],["plummer","Plummer home"],["plummerwalk","Occidental grove"],["lava","Lava Beds"],["coal","Coal trestle"],["depot","Depot"],["works","Sash and door works"],["peninsula","Jackson landing"],["beach","Beach"],["veranda","Felker House"]]){
       const [end,,via]=pointTrips[key];
       const path=[[0,0],...via,end].map(p=>ll(onPoint(city.place,p)));
       const open=()=>{$("atlas").close();visit(key)};
