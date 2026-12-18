@@ -7,6 +7,7 @@ import { photosAtSpot, frameSpot, sightlineBlocked } from "./src/spotPhotos.js";
 import { frustum, photoLens, toWorld } from "./src/photoGeometry.js";
 import {pointTrips,onPoint} from "./src/peninsula.js";
 import { decode } from "./src/scene.js";
+import { prepareMill, millPhase, millSettings, GABLES, LOWER } from "./src/mill.js";
 import { extend } from "./src/city.js";
 import fs from "node:fs";
 import z from "node:zlib";
@@ -169,6 +170,7 @@ function load(file) {
   return [sc, m];
 }
 const [campus, meta] = load("grounds.bin");
+const LAVA = GABLES | LOWER;
 const map = JSON.parse(z.gunzipSync(fs.readFileSync("public/coast/index.gz")));
 const world = extend(makeTerrain(campus.getObjectByName("land"), meta.trees), map);
 const [baseScene] = load("coast/base.bin");
@@ -238,7 +240,7 @@ const [baseScene] = load("coast/base.bin");
   console.log("Verified evening sound levels, bird territories and ten minutes of scheduled events");
 }
 // Front and Stewart. Climb each approach, then turn the gallery corner.
-for (const t of [world, extend({}, map, true)]) {
+for (const t of [world, extend({}, map, LAVA)]) {
   for (const [id, {origin:[x,y],axis:[c,s],treads}] of Object.entries(map.stewart)) {
     const p = (u,v=0) => [x+c*u-s*v,y+s*u+c*v];
     const site = map.inventory.find(site => site.id === id);
@@ -267,7 +269,7 @@ for (const t of [world, extend({}, map, true)]) {
   const floor = treads[0][3];
   const [sx,sy] = point(414);
   const eye = world.height(sx,sy)+1.67;
-  for (const t of [world, extend({}, map, true)]) {
+  for (const t of [world, extend({}, map, LAVA)]) {
     for (let i=0; i<=64; i++) {
       const u=i/64-.5;
       for (const j of [-.5,.5]) {
@@ -295,7 +297,7 @@ for (const t of [world, extend({}, map, true)]) {
   assert(Math.hypot(x-tip[0],y-tip[1]) < .001);
   assert(Math.hypot(x-parts[1][0],y-parts[1][1]) < .001);
   assert(x < parts[0][0] && y < parts[0][1]);
-  for (const t of [world, extend({}, map, true)]) {
+  for (const t of [world, extend({}, map, LAVA)]) {
     for (const [cx, cy, w, d] of parts) {
       assert(!t.valid(cx,cy));
       for (let i=0; i<=64; i++) {
@@ -320,7 +322,7 @@ for (const t of [world, extend({}, map, true)]) {
   const site=map.inventory.find(s=>s.id==="S441");
   assert.deepEqual(site.views,["F","AL"]);
   assert.equal(site.controls.length,0);
-  for (const t of [world,extend({},map,true)]) {
+  for (const t of [world,extend({},map,LAVA)]) {
     for (const [i,j,w,d] of site.parts) {
       assert(!t.valid(i,j));
       for (const a of [-.5,.5]) for (const b of [-.5,.5]) {
@@ -340,7 +342,7 @@ for (const t of [world, extend({}, map, true)]) {
 // S260. Cross the boards, climb the stair and turn along the veranda.
 {
   const {origin:[x,y],treads}=map.arthur;
-  for(const ground of [world,extend({},map,true)]) {
+  for(const ground of [world,extend({},map,LAVA)]) {
     const path=[[-310.75,141.2],[-310.75,y-3.67],[x+1.6,y-3.67],[x+1.6,y-7.8]];
     for(let i=1;i<path.length;i++) {
       assert(ground.clear(...path[i-1],...path[i]) && ground.clear(...path[i],...path[i-1]));
@@ -356,7 +358,7 @@ for (const t of [world, extend({}, map, true)]) {
   assert(y-width>cy && y+width<cy+span/2, "Steps must reach the left bay");
   assert.equal(treads.length,11);
   const path=[point(609),[-315,-303],[-314,-295],[-312.8,-292],[-309.5,y],[x-.5,y]];
-  for (const t of [world,extend({},map,true)]) {
+  for (const t of [world,extend({},map,LAVA)]) {
     assert(!t.valid(x+1,y));
     for (const [a,b,,z] of treads) assert.equal(t.height(x+(a+b)/2,y),z);
     for(let i=1;i<path.length;i++)
@@ -371,7 +373,7 @@ for (const t of [world, extend({}, map, true)]) {
   const east = x+length/2+.8;
   const wall = map.frontCut[2];
   assert(wall-(x+length/2)>8 && wall-(x+length/2)<9);
-  for (const t of [world,extend({},map,true)]) {
+  for (const t of [world,extend({},map,LAVA)]) {
     const lip=t.height(wall,y);
     assert(!t.valid(x,y));
     assert(Math.abs(lip-t.height(-325,-248))<.5);
@@ -401,7 +403,7 @@ for (const t of [world, extend({}, map, true)]) {
   const path = [point(609),[-315.4,-251],[-308.4,-248.5],[-324,-248],
                 [-336,-248],[-336,-234]];
   assert.equal(flight.length,36);
-  for (const t of [world,extend({},map,true)]) {
+  for (const t of [world,extend({},map,LAVA)]) {
     assert(Math.abs(t.height(-325,-248)+46.42)<.04);
     assert(Math.abs(t.height(x+d/2+.68,y)+46.4)<.05);
     assert(!t.valid(x,y) && t.valid(x+d/2+.68,y));
@@ -428,7 +430,7 @@ for (const t of [world, extend({}, map, true)]) {
   // The uphill floor is one step higher than the porch.
   const floor = JSON.parse(fs.readFileSync("public/survey/architecture.json")).sites.S005.center[2];
   assert(Math.abs(floor - treads[0][3] - .21) < 1e-6);
-  for (const t of [world, extend({}, map, true)]) {
+  for (const t of [world, extend({}, map, LAVA)]) {
     assert(!t.valid(cx,cy));
     for (const a of [-.5,.5]) for (const b of [-.5,.5])
       assert(t.height(cx+a*w,cy+b*d) < floor-.2);
@@ -676,6 +678,10 @@ for (const letter of ["W","AR","Z"]) {
     for (const ch of record.chapters) assert(notes[ch],ch);
     for (const url of record.docs.keys()) {
       if (!url.startsWith("https://")) assert(fs.existsSync("dist/"+url.split("#")[0]),url);
+    }
+    if (["S148","S149"].includes(site.id)) {
+      assert(record.docs.has("https://www.loc.gov/resource/sn83045610/1878-05-01/ed-1/?sp=3"));
+      assert(record.chapters.includes("Pioneer Place | Mill Street south side"));
     }
     assert.equal(record.docs.has("House-5.html"), site.id === "S005");
     assert.equal(record.docs.has("Weed-Leary.html"), site.id === "S441");
@@ -929,7 +935,7 @@ onSurface(-315,-240);
     [-370,-21],[-369,-37],[-371,-81],[-371,-113],[-404,-113],[-404,-79.5],
     [-369,-79.5],[-369,-82],[-342,-82],[-325,-82]];
   for(const p of walk) onSurface(...p);
-  for(const t of [world,extend({},map,true)]) {
+  for(const t of [world,extend({},map,LAVA)]) {
     for(let i=1;i<walk.length;i++)
       assert(t.clear(...walk[i-1],...walk[i]) && t.clear(...walk[i],...walk[i-1]), "Pier route "+walk[i]);
     for (const p of [[-390,-37],[-391,-51],[-356,-51],[-409,-100]])
@@ -950,7 +956,7 @@ onSurface(-315,-240);
   const route = [[-310.75,141.2], ...via.slice(3), [x,y], [-391,110], [-375,97],
     [-374,79],[-377,79.15],[-391,79.15],[-393,79.57],[-408,79.88],[-408,85.8],[-399,86]];
   for(const xy of route.slice(1)) onSurface(...xy);
-  for(const ground of [world,extend({},map,true)]) {
+  for(const ground of [world,extend({},map,LAVA)]) {
     for(let j=1;j<route.length;j++) {
       const a=route[j-1],b=route[j];
       assert(ground.clear(...a,...b) && ground.clear(...b,...a), "Beach access at "+b);
@@ -1712,21 +1718,41 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
 // Verify the same South Second lots, triangulated grade and occluders on
 // foot and in P, even after opening AV or inspecting the later frontage.
 {
-  const {prepareMill,millPhase,LAVA,LIVERY,LATER}=await import("./src/mill.js");
   assert(!residences.has("millgable") && pointTrips.millgable);
   const earlyLots=JSON.parse(fs.readFileSync("public/survey/Seattle-Lava-Beds.geojson")).features;
   assert(map.place.millPhases.early.every(s=>pointTrips[s.walk]&&earlyLots.some(l=>l.id===s.id)));
   assert(!earlyLots.some(l=>map.place.millPhases.laterIds.includes(l.id)));
-  const early=extend(makeTerrain(campus.getObjectByName("land"),meta.trees),map,true);
+  const early=extend(makeTerrain(campus.getObjectByName("land"),meta.trees),map,LAVA);
   const apply=prepareMill(baseScene,map.place);
-  const walk={walk:true,earlyMill:true};
-  assert.equal(millPhase(walk,false),LAVA);
-  assert.equal(millPhase({...walk,photo:{j:28}},true),LAVA);
-  assert.equal(millPhase({...walk,photo:{j:28}},false),LATER);
-  assert.equal(millPhase({...walk,photo:{j:18}},true),LIVERY);
-  assert.equal(millPhase({...walk,earlyMill:false},true),LATER);
+  const settings=query=>millSettings(new URLSearchParams(query),map.place.millPhases);
+  const walk=settings("");
+  assert.deepEqual(walk,{earlyMill:false,lowGrade:true});
+  assert.equal(millPhase(walk),LOWER);
+  assert.equal(millPhase(settings("mill=later")),LOWER);
+  assert.equal(millPhase(settings("mill=early")),LAVA);
+  assert.equal(millPhase(settings("millGrade=high")),0);
+  assert.equal(millPhase(settings("mill=early&millGrade=high")),GABLES);
+  assert.equal(millPhase(settings("site=P01")),LAVA);
+  assert.equal(millPhase(settings("site=S149&mill=early")),LOWER);
+  for(const query of ["","mill=early&millGrade=high"]){
+    const pose=settings(query), saved=millPhase(pose);
+    pose.photo={j:28};
+    assert.equal(millPhase(pose,true),LAVA);
+    assert.equal(millPhase(pose,false),LOWER);
+    assert.equal(millPhase(pose,true,false),GABLES);
+    assert.equal(millPhase(pose,false,false),0);
+    pose.photo={j:18};
+    assert.equal(millPhase(pose,true),GABLES);
+    assert.equal(millPhase(pose,true,true),LAVA);
+    pose.photo={j:23};
+    assert.equal(millPhase(pose,true),saved & LOWER);
+    pose.photo=null;
+    assert.equal(millPhase(pose),saved);
+  }
+  const shopsLow=extend({},map,LOWER), gablesHigh=extend({},map,GABLES);
   for(const [u,v] of [[78.8,-19],[90,-16],[107,-17],[116,-17],[129,-17],[143,-16],[155,-15]]){
-    assert(!world.valid(...uv(u,v)) && early.valid(...uv(u,v)), "Hidden shop blocked "+[u,v]);
+    for(const [shops,gables] of [[world,gablesHigh],[shopsLow,early]])
+      assert(!shops.valid(...uv(u,v)) && gables.valid(...uv(u,v)), "Incorrect shop collision "+[u,v]);
   }
   for(const s of map.place.millPhases.early){
     for(const [x,y] of s.parts) assert(!early.valid(x,y),s.id+" missing wall");
@@ -1797,17 +1823,28 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   const chimney=()=>hits(...early.local(...stack)).some(h=>h.point.y>stack[2]-.1);
   assert(!chimney(),"Detached later shop chimney");
   assert(!shops(),"Old shops intercepting funnel clicks");
-  for(const [u,v] of [[85.4,-30],[84,-37],[88,-15],[97,-25],[97,-44],[97,-55],[97,-105],[97,-154],[97,-174],
-      ...map.place.lavaWalks.map(([a,b,c,d])=>[(a+b)/2,(c+d)/2])]){
-    const contact=hits(u,v).find(h=>[41,46,63].includes(h.object.geometry.attributes.ink.getX(h.face.a)));
-    assert(contact&&Math.abs(contact.point.y-heightAt(u,v))<.035,"Ground mismatch "+[u,v,contact?.point.y,heightAt(u,v)]);
+  for(const [phase,terrain] of [[LAVA,early],[LOWER,shopsLow],[0,world],[GABLES,gablesHigh],[LOWER,shopsLow]]){
+    apply(phase);
+    assert.equal(shops(),!(phase & GABLES));
+    assert.equal(chimney(),shops());
+    const street=terrain.height(...uv(97,-105));
+    assert(Math.abs(street+(phase & LOWER ? 54.55 : 51.55))<.01);
+    const gables=phase & LOWER ? early : gablesHigh;
+    for(const v of map.place.millPhases.vs){
+      for(const u of [91,94,97,100,103]){
+        const xy=uv(u,v);
+        assert(Math.abs(terrain.height(...xy)-gables.height(...xy))<1e-5,"Frontage changed grade at "+[u,v]);
+      }
+    }
+    for(const [u,v] of [[85.4,-30],[84,-37],[88,-15],[97,-25],[97,-44],[97,-55],[97,-105],[97,-154],[97,-174],
+        ...map.place.lavaWalks.map(([a,b,c,d])=>[(a+b)/2,(c+d)/2])]){
+      const contact=hits(u,v).find(h=>[41,46,63].includes(h.object.geometry.attributes.ink.getX(h.face.a)));
+      const ground=terrain.height(...uv(u,v));
+      assert(contact&&Math.abs(contact.point.y-ground)<.035,"Ground mismatch "+[phase,u,v,contact?.point.y,ground]);
+    }
   }
-  apply(LIVERY); apply(LATER);
-  assert(shops()&&chimney(),"Later Mill frontage failed to return");
-  apply(LAVA);
-  assert(!shops());
-  apply(LATER);
-  console.log("Verified both Mill phases, walking heights, collision lots and occlusion");
+  apply(0);
+  console.log("Verified Mill storefronts and gables on both grades, collision lots and occlusion");
 }
 
 // Check the rendered relief after packing, in the same coordinate frame

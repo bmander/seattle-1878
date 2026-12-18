@@ -36,11 +36,24 @@ const files = {
   crossing: ["Commercial from Main · photograph study", "Commercial-Main.html"],
   slope: ["University slope · compare reconstructions", "University-Slope-Comparison.html"],
   houses: ["Denny Hill · six house studies", "survey/houses/index.html"],
+  maggs: ["May 1, 1878 · J. S. Maggs’s advertisement, page 3", "https://www.loc.gov/resource/sn83045610/1878-05-01/ed-1/?sp=3"],
   map: ["Glover’s 1878 bird’s-eye view", "https://www.loc.gov/item/75696660/"],
 };
 
 // Add new research here without touching the surveyed coordinates.
 export const histories = {
+  S148: {
+    title: "J. S. Maggs’s dental office",
+    text: "On May 1, 1878, Maggs advertised an upstairs office on Mill Street east of the Occidental Hotel. Patients could find it above the saddle and harness store.",
+    reconstruction: "The model puts the two signs on neighboring storefronts. The precise position of the office entrance is uncertain.",
+    studies: ["maggs"],
+  },
+  S149: {
+    title: "The saddle and harness store",
+    text: "The harness sign appears in Kellog’s 1874 photograph looking west on Mill Street. On May 1, 1878, dentist J. S. Maggs used a saddle and harness store east of the Occidental Hotel to give directions to his office upstairs.",
+    reconstruction: "The sign and advertisement support this trade on the block. The proprietor and the exact extent of the premises remain uncertain.",
+    studies: ["maggs"],
+  },
   S380: {
     title: "A flour mill on shifting ground",
     text: "Isaac W. Buzby ground wheat by steam at the foot of Seneca. In February 1878 the Daily Intelligencer reported that sliding fill from Front Street had knocked his machinery out of line. By May 1879 the mill stood about forty feet farther out over the bay. Crews were building a large addition on its west side.",
@@ -127,7 +140,7 @@ export function chapters(site) {
   if (["S434","S435","S436","S437","S438"].includes(id)) add("Roofs above the schoolhouse");
   if (district === "Commercial Street" || ["S104","S105","S384"].includes(id))
     add("Commercial Street from Mill through Main","Reading different road surfaces");
-  if (["S095","S098","S104","S387","S388","S389","S390"].includes(id))
+  if (["S095","S098","S104","S144","S145","S146","S147","S148","S149","S387","S388","S389","S390"].includes(id))
     add("Pioneer Place | Mill Street south side","Mill Street toward Commercial");
   if (district === "Mill & Commercial") add("Pioneer Place and the commercial district");
   if (["S382","S383","S384","S385","S386","S381"].includes(id)) add("First six studies");

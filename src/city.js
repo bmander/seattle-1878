@@ -1,4 +1,4 @@
-import { LAVA, millPhase, millHeight, prepareMill } from "./mill.js";
+import { GABLES, millPhase, millHeight, prepareMill } from "./mill.js";
 import * as T from "three";
 import { gunzipSync } from "fflate";
 import { decode } from "./scene.js";
@@ -82,6 +82,7 @@ export function stream(viewer, info, invalidate, base, gables) {
   // exposes an empty lot while waiting for a new request to finish.
   const applyBase = prepareMill(base,info.place);
   let phase = 0;
+  applyBase(phase);
   gables.visible=false;
   viewer.scene.add(gables);
   const tiles = info.tiles.filter(id=>!id.endsWith("_3")).map((id) => {
@@ -153,12 +154,13 @@ export function stream(viewer, info, invalidate, base, gables) {
         (missing ? missing + " delayed" : waiting ? waiting + " loading" : "up to date");
   }
   function update(p) {
-    const next=millPhase(p,document.getElementById("cutaway").checked);
+    const next=millPhase(p,document.getElementById("cutaway").checked,
+      document.getElementById("photoLowGrade").checked);
     if(next!==phase){
       phase=next;
       applyBase(phase);
-      gables.visible=!!phase;
-      viewer.material.uniforms.earlyMill.value=!!phase;
+      gables.visible=!!(phase & GABLES);
+      viewer.material.uniforms.earlyMill.value=gables.visible;
       for(const tile of tiles)tile.applyMill?.(phase);
     }
     const x = p.x,
@@ -198,7 +200,8 @@ export function stream(viewer, info, invalidate, base, gables) {
   }
   return { tiles, stats, update, gables };
 }
-export function extend(terrain, info, early=false) {
+export function extend(terrain, info, phase=0) {
+  const early = !!(phase & GABLES);
   const { xs, ys, docks, frontCut } = info;
   const overWater = (x,y) => x < frontCut[0] ||
     (x < frontCut[2] && y > frontCut[1] && y < frontCut[3]);
@@ -217,9 +220,9 @@ export function extend(terrain, info, early=false) {
   const obstacles=early?without(info.obstacles,mill.laterObstacles):info.obstacles;
   const entries = [info.school, info.church, info.plymouth, info.house5, info.madison, info.baxter, info.brotherhood, info.dennyhome, info.arthur, ...Object.values(info.stewart ?? {})].filter(Boolean);
   const fittedLots = entries.flatMap((e) => e.lots ?? []);
-  const grid=early ? info.grid.map((row,j)=>ys[j]>=-550 ? row : row.map((z,i)=>
-    millHeight(...local(xs[i],ys[j]),z,41,LAVA))) : info.grid;
-  const road=early && mill.vs.map(v=>mill.us.map(u=>millHeight(u,v,-51.55,46,LAVA)));
+  const grid=info.grid.map((row,j)=>ys[j]>=-550 ? row : row.map((z,i)=>
+    millHeight(...local(xs[i],ys[j]),z,41,phase)));
+  const road=phase && mill.vs.map(v=>mill.us.map(u=>millHeight(u,v,-51.55,46,phase)));
   function ground(x, y) {
     const shore = info.strand;
     if (shore && x < shore.bounds[1] && x >= shore.bounds[0] &&
@@ -273,8 +276,8 @@ export function extend(terrain, info, early=false) {
         if (u >= west && u <= east && v >= back && v <= front) return z;
     if (u >= 40 && u <= 139 && v >= -205 && v <= -11) {
       for(const [a,b,c,d,z] of place.lavaWalks)
-        if(u>=a && u<=b && v>=c && v<=d)return early?millHeight(u,v,z,63,LAVA):z;
-      if(!early)return -51.55;
+        if(u>=a && u<=b && v>=c && v<=d)return millHeight(u,v,z,63,phase);
+      if(!phase)return -51.55;
       const {us,vs}=mill,i=bin(us,u),j=bin(vs,v);
       const a=(u-us[i])/(us[i+1]-us[i]),b=(v-vs[j])/(vs[j+1]-vs[j]);
       return road[j][i]*(1-Math.max(a,b))+road[j+1][i+1]*Math.min(a,b)

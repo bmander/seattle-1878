@@ -385,7 +385,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     $("occlusion").hidden = !cut.has(q.j);
     $("hideLabel").textContent =
       [13,14].includes(q.j) ? "Clear the later wharf at the camera" :
-      q.letter==="AR" ? "Clear the Moore house at the camera" : q.letter==="AX" ? "Hide the two street trees absent in this print" : q.j===28 ? "Earlier road and Mill frontage" : q.j===18 ? "Show earlier Mill frontage" : q.j === 66 ? "Cut away the opposite shop" : [36, 4, 40].includes(q.j) ? "Cut away later buildings in front" : q.j === 42
+      q.letter==="AR" ? "Clear the Moore house at the camera" : q.letter==="AX" ? "Hide the two street trees absent in this print" : [28,18].includes(q.j) ? "Show earlier Mill frontage" : q.j === 66 ? "Cut away the opposite shop" : [36, 4, 40].includes(q.j) ? "Cut away later buildings in front" : q.j === 42
         ? "Hide blocks in front of school"
         : q.j === 10
           ? "Hide cupola frame and campus trees"
@@ -395,6 +395,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
               ? "Hide the grocery block"
               : "Hide foreground shops";
     $("cutaway").checked = true;
+    $("photoGrade").hidden = ![28,18].includes(q.j);
+    $("photoLowGrade").checked = q.j === 28;
     $("picnote").textContent = q.letter==="AB"
       ? "The Plummer lot projects among the trees above and left of the schoolhouse. Several yards contribute to the skyline. The roof identification is tentative. "+q.notes : q.notes;
     if(roofViews[q.letter])$("picnote").textContent="The pale gable and long ridge may be the same pair in AB and AR. The two sightlines meet north of Main. The labels follow the estimated roofs. "+$("picnote").textContent;
@@ -467,7 +469,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
   });
   $("feature").onchange = () => inspect($("feature").value);
   $("exit").onclick = close;
-  $("cutaway").onchange = dirty;
+  $("cutaway").onchange = $("photoLowGrade").onchange = dirty;
   $("pinsOn").onchange = () => ($("pins").hidden = !$("pinsOn").checked);
   $("mix").oninput = mix;
   $("wipe").onclick = () => {

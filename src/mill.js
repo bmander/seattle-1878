@@ -1,9 +1,21 @@
-// The two frontages occupy the same lots. Use one phase for rendering,
-// surface heights, the register and collisions, independent of walk position.
-export const LATER = 0, LAVA = 1, LIVERY = 2;
-export function millPhase(pose, checked) {
-  if (!pose.photo) return pose.walk && pose.earlyMill ? LAVA : LATER;
-  return !checked ? LATER : pose.photo.j === 28 ? LAVA : pose.photo.j === 18 ? LIVERY : LATER;
+// The two frontages occupy the same lots. Their dates do not fix the
+// street grade. Cache one surface for each combination on tile decode.
+export const GABLES = 1, LOWER = 2;
+export function millSettings(params, district) {
+  const site = params.get("site");
+  return {
+    earlyMill: district.early.some(s => s.id === site) ||
+      (params.get("mill") === "early" && !district.laterIds.includes(site)),
+    lowGrade: params.get("millGrade") !== "high",
+  };
+}
+
+export function millPhase(pose, checked, photoLow) {
+  const j = pose.photo?.j;
+  const comparison = j === 28 || j === 18; // Lava Beds P and the view across the livery AV
+  const early = pose.photo ? comparison && checked : pose.earlyMill;
+  const low = comparison ? (photoLow ?? (j === 28)) : pose.lowGrade;
+  return (early ? GABLES : 0) | (low ? LOWER : 0);
 }
 
 const clamp = v => Math.max(0, Math.min(1, v));
@@ -12,22 +24,24 @@ function smooth(a,b,x) {
   return t*t*(3-2*t);
 }
 export function millHeight(u,v,z,k,phase) {
-  if (!phase || k===43 || u<=52 || u>=139 || v<=-181 || v>=-11) return z;
+  if (k===43 || u<=52 || u>=139 || v<=-181 || v>=-11) return z;
   const sx = clamp(Math.min((u-52)/16,(139-u)/10));
   const sy = clamp(Math.min((v+181)/36,(-30-v)/21));
-  // Keep both lots north of Main level. The early street descends
+  // Keep both lots north of Main level. The lower street descends
   // across the yard to the east and north, clear of both roof frames.
   const yardEdge = Math.max(clamp((u-76)/15),clamp((v+155)/26));
   // Retain the Main Street pad under S438 and the two walks.
   // Blend back to South Second at the existing grid lines.
   const stableLot = clamp((u-97)/6)*clamp((-v-145)/10);
-  const drop = phase===LAVA ? 3*sx*sy*yardEdge*(1-stableLot) : 0;
+  const drop = phase & LOWER ? 3*sx*sy*yardEdge*(1-stableLot) : 0;
   if (k!==41 && k!==46) return z-drop;
-  // The yard in both early views rises to Mill behind the shed.
+  // Keep the coarse hillside (41) below both yard surfaces. Otherwise
+  // interpolation across the lot changes the west edge of the road.
+  // The detailed yard (46) steps down to the shed only inside the lot.
   const flare = Math.max(0,Math.min(19,(-v-24)*.65));
-  const yard = smooth(76,81,u+flare)*(1-smooth(90,103,u))
+  const yard = smooth(76,81,u+flare)*(1-smooth(89,91,u))
              * smooth(-68,-51,v)*(1-smooth(-23,-11,v));
-  const depth = Math.max(drop,3*yard);
+  const depth = (k===41 || (phase & GABLES)) ? Math.max(drop,3*yard) : drop;
   if (k===41) return z+smooth(0,.75,depth)*Math.min(0,-51.85-depth-z);
   return z-depth;
 }
@@ -40,10 +54,10 @@ export function prepareMill(group,place) {
   for (const m of group.children) {
     const geo=m.geometry, {position:p,ink}=geo.attributes;
     if (!ink) {
-      if (m.userData.laterMill) updates.push(q=>{m.visible=!q;});
+      if (m.userData.laterMill) updates.push(q=>{m.visible=!(q & GABLES);});
       if (m.userData.smithy) {
         const z=m.position.y;
-        updates.push(q=>{m.position.y=z-(q===LAVA?3:0);});
+        updates.push(q=>{m.position.y=z-(q & LOWER ? 3 : 0);});
       }
       continue;
     }
@@ -58,8 +72,8 @@ export function prepareMill(group,place) {
       const x=p.getX(i)-place.origin[0],dy=y-place.origin[1];
       const u=x*c+dy*s,v=dy*c-x*s;
       if(u<=52||u>=139||v<=-181||v>=-11)continue;
-      const z=p.getY(i), low=millHeight(u,v,z,k,LAVA);
-      if(low!==z)edits.push([i,z,low,millHeight(u,v,z,k,LIVERY)]);
+      const z=p.getY(i), both=millHeight(u,v,z,k,GABLES | LOWER);
+      if(both!==z)edits.push([i,millHeight(u,v,z,k,0),millHeight(u,v,z,k,GABLES),millHeight(u,v,z,k,LOWER),both]);
     }
     if(stores){
       // Stable partition once on decode. Three.js uses drawRange for
@@ -72,7 +86,7 @@ export function prepareMill(group,place) {
         else {idx[end++]=i;idx[end++]=idx[j+1];idx[end++]=idx[j+2];}
       }
       idx.set(later,end);
-      updates.push(q=>geo.setDrawRange(0,q?end:idx.length));
+      updates.push(q=>geo.setDrawRange(0,q & GABLES ? end : idx.length));
     }
     if(edits.length) updates.push(q=>{
       for(const row of edits)p.setY(row[0],row[1+q]);
@@ -80,7 +94,7 @@ export function prepareMill(group,place) {
       geo.computeBoundingSphere();
     });
   }
-  let previous=LATER;
+  let previous;
   return phase=>{
     if(previous===phase)return;
     for(const set of updates)set(phase);

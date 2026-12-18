@@ -1251,7 +1251,7 @@ a {
 }
 
 #layout label.maptools { margin: 10px 0; font-size: 13px; color: #d5e1eb }
-#millPhase { min-width: 136px; color: #f6e3c0 }
+#millPhase, #millGrade { min-width: 136px; color: #f6e3c0 }
 
 #groveSpan {
   position: absolute;

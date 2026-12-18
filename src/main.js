@@ -29,6 +29,7 @@ import { monitor } from "./monitor.js";
 import { plume } from "./smoke.js";
 let wind, moveListener;
 import { createViewer } from "./scene.js";
+import { millPhase, millSettings } from "./mill.js";
 import { bytes, unpack, stream, extend } from "./city.js";
 import {
   cherry,
@@ -963,24 +964,31 @@ async function init() {
   prepareFits(city,params,params.get("street")==="1"?streetFits(photos.map(fitCamera)):{});
   viewer = createViewer(canvas, grounds, shore, ranges, probe, slope, city.frontCut, city.strand.bounds);
   const district=city.place.millPhases;
-  const later=params.get("mill")==="later" || district.laterIds.includes(params.get("site"));
-  pose.earlyMill=!later;
-  $("millPhase").value=later?"later":"early";
+  Object.assign(pose,millSettings(params,district));
+  $("millPhase").value=pose.earlyMill?"early":"later";
+  $("millGrade").value=pose.lowGrade?"low":"high";
   const block=unpack(base,viewer.material);
   city.fitGeometry?.(block);
   viewer.scene.add(block);
   const gables=unpack(await bytes("coast/"+city.tiles.find(id=>id.endsWith("_3"))+".bin"),viewer.material);
   wind = plume(viewer.scene);
   streamer = stream(viewer, city, invalidate, block, gables);
-  terrain = extend(viewer.terrain, city,pose.earlyMill);
-  $("millPhase").onchange=()=>{
-    pose.earlyMill=$("millPhase").value==="early";
-    terrain=extend(viewer.terrain,city,pose.earlyMill);
+  terrain = extend(viewer.terrain, city,millPhase(pose));
+  $("millPhase").onchange=$("millGrade").onchange=()=>{
+    if (pose.photo) comparison.close();
+    const early=$("millPhase").value==="early";
+    const frontageChanged=early!==pose.earlyMill;
+    pose.earlyMill=early;
+    pose.lowGrade=$("millGrade").value==="low";
+    terrain=extend(viewer.terrain,city,millPhase(pose));
     const url=new URL(location.href);
-    if(pose.earlyMill) url.searchParams.delete("mill");
-    else url.searchParams.set("mill","later");
-    url.searchParams.delete("site");
-    history.replaceState(null,"",url);
+    if(early) url.searchParams.set("mill","early");
+    else url.searchParams.delete("mill");
+    if(pose.lowGrade) url.searchParams.delete("millGrade");
+    else url.searchParams.set("millGrade","high");
+    if(frontageChanged) url.searchParams.delete("site");
+    history.replaceState(history.state,"",url);
+    if(!frontageChanged) return position(pose.x,pose.y);
     // Switching while standing inside a newly occupied lot needs a
     // safe landing. Otherwise preserve the view and current zoom.
     const blocked = crumbs.some((a, i) => a.hop
