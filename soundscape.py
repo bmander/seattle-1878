@@ -113,13 +113,29 @@ for i in range(3):
     add(x,.8,.08*noise(time(.28),530,5400)*fade(time(.28),.16,.11))
     put("cup"+str(i),x)
 
-# Yesler's open shed. One 78.75 rpm shaft, with slow governor hunting.
-# Keep the bed moving without striking the frame on each piston stroke.
-# 21 whole turns in the 16 s loop return every partial to the same phase.
+# Reconstructed machinery, after Colman's 1875 refit. See the sources and
+# limits in credits.txt. Whole turns over 16 s keep both valve cycles seamless.
 def mill_beds():
     t=time(16.5)
-    shaft=tau*(t*21/16+.021*np.sin(tau*t/4)+.032*np.sin(tau*t/8)
-               +.047*np.sin(tau*t/16))
+    cycle=tau*t/16
+
+    def crank(turns,offset):
+        # Small governor corrections and twice-per-turn flywheel speed ripple.
+        angle=turns*cycle+offset+.066*np.sin(2*cycle+offset)+.033*np.sin(3*cycle-offset)
+        return angle+.008*np.sin(2*angle)
+
+    def exhaust(angle):
+        # One port opens on each half-turn. Initial blowdown through an
+        # opening valve, then the piston sweeps the last steam out more slowly.
+        # Use crank angle so the whole release stretches under load.
+        stroke=(angle/np.pi)%1
+        opening=1-np.exp(-(stroke/.048)**2)
+        closing=np.clip((1-stroke)/.18,0,1)**2
+        pressure=1+.12*np.cos(angle)+.09*np.sin(3*cycle+.7)+.06*np.cos(5*cycle)
+        jet=pressure*opening*closing*np.exp(-stroke/.148)
+        sweep=np.sin(np.pi*stroke)**2*pressure
+        return jet,sweep
+
     def roll(low,high):
         # Equal-power overlap of uncorrelated noise at the loop seam.
         x=noise(t,low,high)
@@ -128,23 +144,29 @@ def mill_beds():
         x[:n]=x[-n:]=x[:n]*np.sin(a)+x[-n:]*np.cos(a)
         return x
 
-    # Low cylinder wash, the chest and a little continuous steam leakage.
-    # Very little energy below the first broad resonance of the machinery.
-    breath=1+.041*np.sin(2*shaft)+.019*np.sin(shaft+.4)
+    # Main saw engine. Eight turns in 16 s give 30 rpm and 16 breaths.
+    # A short low, hollow rush leads a softer and more diffuse trailing hiss.
+    shaft=crank(8,.55)
+    jet,sweep=exhaust(shaft)
     body=.48*roll(76,164)+.62*roll(138,343)+.26*roll(313,684)
-    chest=.24*roll(104,116)+.17*roll(191,213)+.09*roll(374,395)
-    leak=.105*roll(560,1470)+.029*roll(1500,3400)
-    x=(body+chest)*breath+leak*(1+.09*np.sin(tau*t*5/16))
-    put("engine",x*(1+.047*np.sin(tau*t*3/16)),True)
+    pipe=.54*roll(104,127)+.41*roll(177,229)+.22*roll(346,411)
+    steam=.36*roll(560,1470)+.105*roll(1500,3400)
+    x=body*(.65+1.64*jet+.09*sweep)+pipe*(.28+2.3*jet)
+    x+=steam*(.22+1.68*jet+.26*sweep)
+    put("engine",x,True)
 
-    # Broad, overlapping pulley and bearing noise. A faint tooth tone in
-    # the mesh follows the same speed variations as the steam engine.
-    mesh=shaft*59
-    x=.42*roll(116,365)+.44*roll(338,795)+.15*roll(741,1670)
+    # Finishing engine and its belt drive share one spatial source. The
+    # quieter second exhaust slips past the main beat independently.
+    aux=crank(15,2.32)
+    jet,sweep=exhaust(aux)
+    mesh=aux*83
+    drive=.42*roll(116,365)+.44*roll(338,795)+.15*roll(741,1670)
+    x=drive*(.9+.41*jet+.05*sweep)
     for k,level in enumerate([.062,.128,.161,.115,.083,.052,.038],1):
-        x+=level*np.sin(mesh*k+U(0,tau)+.14*np.sin(shaft+k))
-    x+=.21*roll(224,242)+.12*roll(452,475)+.09*roll(613,648)
-    x*=1+.036*np.sin(shaft)+.022*np.sin(2*shaft+1.5)+.06*np.sin(tau*t/8)
+        x+=level*np.sin(mesh*k+U(0,tau)+.14*np.sin(aux+k))
+    bearings=.21*roll(224,242)+.12*roll(452,475)+.09*roll(613,648)
+    x+=bearings*(1+1.25*jet)
+    x*=1+.025*np.sin(aux)+.06*np.sin(2*cycle)
     put("drive",x,True)
 
 mill_beds()
@@ -228,20 +250,6 @@ for take in range(2):
     x+=signal.fftconvolve(x,ir/np.linalg.norm(ir))[:len(x)]*.38
     put("piano"+str(take),filt(x[:round(sr*(at+1))],1150,"lowpass",2))
 
-# A soft release of pressure at the stack. A warmer, hollow vowel at
-# the front gives way to air as the pressure falls. No impact transient.
-for i,width in enumerate([.88,1.04,1.15,.96]):
-    t=time(.94*width)
-    u=t/width
-    vent=(1-np.exp(-(u/.091)**2))*np.exp(-u/.18)
-    pitch=U(122,145)-36*(1-np.exp(-u/.19))
-    phase=tau*np.cumsum(pitch)/sr
-    body=.54*noise(t,85,200)+.56*noise(t,175,395)+.25*noise(t,332,630)
-    plume=.27*noise(t,470,1310)+.08*noise(t,1390,3170)
-    hollow=.35*np.sin(phase)+.13*np.sin(phase*2)
-    x=vent*((body+hollow)*np.exp(-u/.44)+plume*(1-np.exp(-u/.095)))
-    put("puff"+str(i),x*fade(t,.055,.2))
-
 # Measure the encoded file itself. Use A-weighted energy in octave bands
 # around the loudest 1 s (125 ms for impacts). Each level is RMS dBFS.
 file=out/"evening.mp3"
@@ -261,7 +269,17 @@ for name,clip in clips.items():
     k=round(clip["start"]*sr)
     x=data[k:k+round(clip["length"]*sr)]
     if name=="bark": x=bark
-    window=min(len(x),sr//8 if name.startswith(("blow","cars","cup","bark","door","puff")) else sr)
+    if name=="engine":
+        # Check the actual encoded envelope, including the loop boundary.
+        # A release should stand out against the machinery once per second.
+        # Isolate the steam above the rumble of the cylinder.
+        steam=filt(x,[300,2300],order=2)
+        energy=np.mean(steam.reshape(-1,sr//20)**2,axis=1)
+        peaks,_=signal.find_peaks(10*np.log10(energy+1e-12),distance=14,prominence=4)
+        intervals=np.diff(peaks,append=peaks[:1]+len(energy))
+        if len(peaks)!=16 or max(abs(intervals-20))>3:
+            raise ValueError("Expected one exhaust beat per second in the encoded engine")
+    window=min(len(x),sr//8 if name.startswith(("blow","cars","cup","bark","door")) else sr)
     f=np.fft.rfftfreq(window,1/sr)
     ff=f*f
     a=1.2589*12194**2*ff**2/((ff+20.6**2)*np.sqrt((ff+107.7**2)*(ff+737.9**2))*(ff+12194**2))
@@ -271,5 +289,5 @@ for name,clip in clips.items():
     band=np.histogram(f,[0,*[125*2**j/np.sqrt(2) for j in range(7)],sr/2],weights=best)[0]
     clip["db"]=round(10*np.log10(best.sum()),2)
     clip["bands"]=np.round(band/best.sum(),6).tolist()
-    print(name,clip['db'],clip['bands']) if name in ('engine','drive','cut0','blow0','robin0','piano0','cars0','puff0') else None
+    print(name,clip['db'],clip['bands']) if name in ('engine','drive','cut0','blow0','robin0','piano0','cars0') else None
 (out/"bank.json").write_text(json.dumps(clips,indent=1)+"\n")

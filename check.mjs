@@ -186,19 +186,18 @@ const [baseScene] = load("coast/base.bin");
   const seen=new Set(town.loops.map(s=>s.key));
   const run=eveningScore(town,quad,randomSeries(12));
   const bank=JSON.parse(fs.readFileSync("public/sound/bank.json"));
-  let lastBark=-Infinity, lastPuff=-Infinity, lastBlow=-Infinity, lastRun, lastSite;
-  let puffs=0, runs=0;
+  let lastBark=-Infinity, lastCut=-Infinity, lastBlow=-Infinity, lastRun, lastSite;
+  assert.equal(bank.engine.length,16);
+  assert(!Object.keys(bank).some(k=>k.startsWith("puff")));
+  let cuts=0, runs=0;
   for(let now=0;now<600;now+=.25)run(now,(s,delay=0)=>{
     seen.add(s.key);
     assert(Number.isFinite(received(s,quad.distanceTo(s.at))));
-    if(s.key.startsWith("puff")){
-      assert(s.at===mill[0].at && s.mill);
-      if(delay)assert(delay===8/21 && lastPuff===now);
-      else {
-        assert(now-lastPuff>=7);
-        lastPuff=now;
-        puffs++;
-      }
+    if(s.key.startsWith("cut")){
+      assert(s.at===mill[2].at && s.mill && s.cutting && !delay);
+      assert(now-lastCut>=9 && bank[s.key].length>2);
+      lastCut=now+bank[s.key].length;
+      cuts++;
     }
     if(s.key.startsWith("blow")){
       assert(bank[s.key].length>1 && !delay && s.key!==lastRun);
@@ -215,7 +214,7 @@ const [baseScene] = load("coast/base.bin");
   });
   for(const id of ["engine","drive","cut0","song0","robin0","crown0","towhee0","wren0",
     "killdeer0","cars0","cup1","piano0","bark","door"])assert(seen.has(id),id);
-  assert(puffs>=36 && puffs<87 && runs>=16 && runs<=50);
+  assert(cuts>=18 && cuts<47 && runs>=16 && runs<=50);
   for(const name of ["bank.json","evening.mp3","bark.mp3","credits.txt"])
     assert(fs.readFileSync("dist/sound/"+name).equals(fs.readFileSync("public/sound/"+name)));
   console.log("Verified evening sound levels, bird territories and ten minutes of scheduled events");

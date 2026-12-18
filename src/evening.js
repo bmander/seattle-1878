@@ -112,7 +112,7 @@ export function eveningScore(town,listener,random=Math.random) {
   const emit=(key,at,db,rate=1)=>({key,at,db,rate});
   every(between(2,10), (play)=>{
     const key=pick(["cut0","cut1","cut2"]);
-    play({...mill[2],key,rate:between(.97,1.02)});
+    play({...mill[2],key,cutting:true});
     return bank[key].length+between(9,23);
   });
   let lastHammer=-1, lastRun=-1;
@@ -168,18 +168,6 @@ export function eveningScore(town,listener,random=Math.random) {
       return between(lo,hi);
     });
   }
-  // Usually the exhaust blends into the engine wash. Occasionally a
-  // stronger puff carries clear of the stack, sometimes with a weaker
-  // return half a revolution later (21 turns every 16 seconds).
-  let lastPuff=-1;
-  every(between(2,6),play=>{
-    lastPuff=(lastPuff+1+Math.floor(random()*3))%4;
-    const db=between(84,86);
-    const puff=(i,drop)=>({...mill[0],key:"puff"+i,db:db-drop,rate:between(.96,1.04)});
-    play(puff(lastPuff,0));
-    if(random()<.32)play(puff((lastPuff+1)%4,4),8/21);
-    return between(7,16);
-  });
   return (now,play)=>{
     for(const timer of timers) if(timer.due<=now)
       timer.due=now+timer.action(play);

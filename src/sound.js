@@ -5,7 +5,7 @@ import bank from "../public/sound/bank.json" with { type:"json" };
 const amp = db => 10**(db/20);
 export async function loadSounds(ctx) {
   const read = async file => {
-    const r = await fetch("sound/"+file+".mp3?v=steam2");
+    const r = await fetch("sound/"+file+".mp3?v=flywheel1");
     if (!r.ok) throw new Error("Missing sound: "+file);
     return ctx.decodeAudioData(await r.arrayBuffer());
   };
@@ -93,6 +93,18 @@ export function soundField(ctx,buffers,town,camera,random=Math.random) {
     set(level.gain,amp(target-90-bank[source.key].db-loss));
   }
 
+  // The 30 rpm engine drives a roughly 420 rpm saw through step-up
+  // gearing. Match the dip baked into the cut, then let the governor
+  // recover. Schedule against the audio clock, independent of frame rate.
+  let sawEngine;
+  function loadSaw(start,length) {
+    const rpm=sawEngine.playbackRate;
+    rpm.setValueAtTime(1,start);
+    rpm.linearRampToValueAtTime(.947,start+.84);
+    rpm.setValueAtTime(.947,start+length-1.04);
+    rpm.linearRampToValueAtTime(1.012,start+length+.15);
+    rpm.linearRampToValueAtTime(1,start+length+1.3);
+  }
   function play(source,delay=0,loop=false) {
     const d=camera.position.distanceTo(source.at);
     if(!loop && !source.mill && received(source,d)<25) return;
@@ -124,13 +136,16 @@ export function soundField(ctx,buffers,town,camera,random=Math.random) {
       pan.disconnect();
     };
     if(loop) {
+      if(source.key==="engine") sawEngine=node;
       node.loop=true;
       node.loopStart=clip.start;
       node.loopEnd=clip.start+clip.length;
       node.start(ctx.currentTime,clip.start);
     } else {
       // Compute travel time at emission. Avoid pitch sweeps during a hop.
-      node.start(ctx.currentTime+delay+d/339,clip.start,clip.length);
+      const start=ctx.currentTime+delay+d/339;
+      if(source.cutting && sawEngine) loadSaw(start,clip.length);
+      node.start(start,clip.start,clip.length);
     }
   }
   inverse.copy(camera.quaternion).invert();

@@ -83,6 +83,26 @@ History of Seattle, vol. II, 1916, p. 627, puts Star Mills at the foot of
 Seneca from 1875 for a few years. Its precise site and hours are unknown.
 https://archive.org/details/historyofseattle02bagl
 
+YESLER'S MILL
+Bagley describes two engines in the mill opened in 1869. One drove the
+upper and lower circular saws, the other the planer, edger and cutoff saws.
+Clarence Bagley, History of Seattle, vol. I, 1916, p. 230
+https://archive.org/details/historyofseattle01bagl/page/230/mode/1up
+The Puget Sound Dispatch reported that Colman's refit left only the building.
+"Repairs to the Mill", June 17, 1875, p. 3
+https://www.loc.gov/resource/sn84022793/1875-06-17/ed-1/?sp=3
+
+We imagine a similar division of work in 1878. Exact engine specifications
+are unknown. John Bourne describes double action and a timber sawing engine
+turning 35 rpm with vertical saws in A Catechism of the Steam Engine,
+questions 95–97 and 699. That example is from a different installation.
+https://www.gutenberg.org/ebooks/10998
+We assume a double-acting engine exhausting to air at 30 rpm. Two releases
+per turn give one chug per second. An assumed 14 to 1 step-up drives the
+circular saw. The engine slows about 5 percent during a cut. A second,
+quieter engine runs independently near 56 rpm with the finishing drive.
+Both sounds are synthesized. Exhaust routes and positions are inferred.
+
 LEVELS
 UK HSE, Noise control in sawmilling, reports 95–105 dB for manually fed
 re-saws without engineering controls. That is a modern operator exposure
@@ -96,7 +116,7 @@ reported an agreement to suspend night shifts on April 15, 1878.
 https://www.loc.gov/resource/sn83045610/1878-04-15/ed-1/?sp=3
 
 At two metres we use 90 dBA for the saw cutting, 78 for the engine and 75
-for the drive. The field notes exclude short, stronger releases of steam.
+for the finishing engine and drive combined. Exhaust is included.
 The assumed open shed gives no wall loss. Each doubling of range costs
 about 6 dB plus air absorption at an assumed 12 C and 80 percent humidity.
 For the mills we add 1 dB per doubling beyond 32 m, up to 4 dB total,
