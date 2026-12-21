@@ -39,7 +39,7 @@ const html = read("src/index.html", "utf8").replace(
 );
 write(
   dir + "index.html",
-  html.replace("<script>/*APP*/</script>", '<script src="viewer.js?v=stacy2"></script>'),
+  html.replace("<script>/*APP*/</script>", '<script src="viewer.js?v=block31c"></script>'),
 );
 import { cpSync } from "node:fs";
 cpSync("public/sound","dist/sound",{ recursive: true });
@@ -94,6 +94,22 @@ await build({entryPoints:["src/fit.js"],bundle:true,minify:true,target:"es2020",
 import { camera, sites as fitSites, newDraft, validateDraft } from "./src/fitGeometry.js";
 import { refit } from "./src/fitSolver.js";
 const views = JSON.parse(read("public/survey/controls.json", "utf8")).photos.map(camera);
+// Keep the local observations separate from the shared camera measurements.
+import { projectPoint } from "./src/photoGeometry.js";
+const block31 = inventory.filter(s=>s.ridgePicks).map(({id,name,notes,ridgePicks,ridgePoint})=>{
+  const plates = Object.entries(ridgePicks).map(([letter,[x,y,span,role]])=>{
+    const q = views.find(v=>v.letter===letter);
+    const {w,h,title,j,window} = q;
+    const [u,v] = projectPoint(q,ridgePoint);
+    const years = [window.captured_at_lower,window.captured_at_upper].map(d=>d?.slice(0,4));
+    const date = !years[1] ? years[0]+" or later" : years[0]===years[1] ? years[0] : years.join("–");
+    return {letter,title,date,file:j+".jpg",w,h,x,y,span,role,model:[u*w,v*h]};
+  });
+  return {id,name,notes,plates};
+});
+write(dir+"survey/block31.html",read("src/block31.html","utf8")
+  .replace("/*STUDY*/",()=>JSON.stringify(block31).replaceAll("<","\\u003c")));
+
 for (const [id, site] of Object.entries(fitSites)) {
   if (!site.picks) continue;
   const draft = validateDraft(newDraft(id, views), views);

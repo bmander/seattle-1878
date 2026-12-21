@@ -534,7 +534,7 @@ console.log(map.tiles.length, "detail files decoded and validated");
   }
   // Columbia reservations and lots must agree in the walk and register.
   const hillside = map.inventory.filter(s => s.detailS);
-  assert.equal(hillside.length, 19);
+  assert.equal(hillside.length, 22);
   assert.equal(hillside.filter(s => s.stage==="control").length, 3);
   for (const site of hillside) {
     if (site.stage==="estimate")
@@ -551,6 +551,28 @@ console.log(map.tiles.length, "detail files decoded and validated");
   }
   assert(world.clear(-314,-405,-307,-402.36));
   assert(world.clear(-229.5,-403.86,-209,-404.12));
+  // Walk east on the planks all the way to the uphill gate.
+  for(let x=-210;x<=-167.45;x+=.5){
+    const run=map.walks.find(([a,b,c,d,w])=>a<=x && c>=x &&
+      Math.abs(b+421)<1 && Math.abs(d+421)<1 && w>1.8);
+    assert(run,"South sidewalk at "+x);
+    assert(world.valid(x,run[1]));
+  }
+  const south=hillside.filter(s=>s.ridgePicks);
+  assert.deepEqual(south.map(s=>s.id),["S497","S498","S499"]);
+  for(const [x,y] of [[-217.4,-416.2],[-225.8,-442],[-176,-417.4]])assert(world.valid(x,y));
+  for(const {id} of south){
+    const {origin:[x,y],treads}=map.columbia[id];
+    const gate=id==="S499"?-167.45:-211.4, porch=x+treads[0][1]-.69;
+    if(id==="S499")assert(world.clear(gate,-421,gate,y) && world.clear(gate,y,gate,-421));
+    assert(world.clear(gate,y,porch,y) && world.clear(porch,y,gate,y),id+" stairs");
+    let last=world.height(gate,y);
+    for(let u=gate;u<=porch;u+=.04){
+      const h=world.height(u,y);
+      assert(world.valid(u,y) && Math.abs(h-last)<.24,id+" tread at "+u);
+      last=h;
+    }
+  }
   const veranda=map.columbia.S485;
   // Follow the north plank line through both perpendicular sidewalks.
   // A clear dirt crossing alone would pass the collision check.
@@ -762,6 +784,25 @@ for (const letter of ["W","AR","Z"]) {
     for (const ch of record.chapters) assert(notes[ch],ch);
     for (const url of record.docs.keys()) {
       if (!url.startsWith("https://")) assert(fs.existsSync("dist/"+(url.split(/[?#]/)[0] || "index.html")),url);
+    }
+    if(site.ridgePicks){
+      assert.equal(points.length,0);
+      assert(record.docs.has("survey/block31.html#"+site.id));
+      const limits={
+        S497:{S:.1,T:1,AL:4,AM:12,AD:54},
+        S498:{S:.1,AD:28},
+        S499:{S:.1,T:1,AL:10},
+      }[site.id];
+      assert.deepEqual(Object.keys(site.ridgePicks),Object.keys(limits));
+      assert.equal(references.length,site.views.length);
+      for(const {photo,guide} of references){
+        assert.equal(guide,site.id);
+        const {letter,w,h}=fitCamera(photo);
+        const [x,y]=site.ridgePicks[letter];
+        const [i,j]=projectPoint(photo,site.ridgePoint);
+        const delta=Math.hypot(i*w-x,j*h-y);
+        assert(delta<limits[letter],site.id+" ridge in "+letter+" off by "+delta+" px");
+      }
     }
     if (site.id==="S485") {
       const dir="dist/survey/stacy/";
@@ -1861,7 +1902,7 @@ for (const q of photos) {
     const {position,ink}=baseScene.children[0].geometry.attributes;
     const roofs=[];
     for(let j=0;j<position.count;j++){
-      if(ink.getX(j)!==15 || position.getZ(j)<350 || position.getZ(j)>405) continue;
+      if(ink.getX(j)!==15 || position.getZ(j)<350 || position.getZ(j)>460) continue;
       const p=new t.Vector3().fromBufferAttribute(position,j);
       const x=p.x,y=-p.z;
       p.project(camera);
@@ -2007,7 +2048,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(sites.length, features.length);
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   const count = stage => sites.filter(s => s.stage === stage).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[130,146,16]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[130,149,16]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){

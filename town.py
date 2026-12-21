@@ -872,7 +872,7 @@ for x,y in [tuple(CP[102][:2]),tuple(CP[101][:2])]:
 def fir(x,y,s):
  h=land(x,y)
  # Keep the old scatter sequence outside the area planted by hand.
- garden=(-305<x< -147 and -216<y<90) or peterson.replaced(x,y) or (-308<x<-125 and -414<y<-397)
+ garden=(-305<x< -147 and -216<y<90) or peterson.replaced(x,y) or (-308<x<-125 and -414<y<-397) or (-210<x<-130 and -467<y<-414)
  if not garden:
   chunk(x,y,1);pole(39,(x,y,h-.6),(x,y,h+s),s*.016,.02,5)
  for i in range(12):
@@ -899,7 +899,7 @@ for i in range(10200):
   # No verge tufts through the Columbia planks. Preserve the seeded draws.
   if -308<u<-131 and abs(v-street.edge('Columbia',1,u,8.33)[1])<1.15:continue
   if -456<v<-345 and abs(abs(u-street.edge("Second",1,v,0)[0])-8.36)<1.21:continue
-  if -252<u<-184 and abs(v-street.edge("Columbia",-1,u,8.33)[1])<1.15:continue
+  if -252<u<-146 and abs(v-street.edge("Columbia",-1,u,8.33)[1])<1.15:continue
   face(tint,(u-.072,v-.04,h-.11),(u+.042,v+.04,h-.076),top)
 # Bits of street furniture and maritime freight
 for x,y in [(-326,-455),(-310,-467),(-326,-497),(-310,-558),(-353,-584),(-367,-574),(-382,-564)]:

@@ -2603,8 +2603,8 @@
    },
    "boxes": [],
    "obstacles": [
-    12174,
-    12176
+    12172,
+    12174
    ],
    "name": "Frye barn",
    "walk": "marion4",
@@ -2838,8 +2838,8 @@
    },
    "boxes": [],
    "obstacles": [
-    12176,
-    12177
+    12174,
+    12175
    ],
    "name": "Frye home",
    "walk": "marion6",
@@ -3178,8 +3178,8 @@
    },
    "boxes": [],
    "obstacles": [
-    12177,
-    12191
+    12175,
+    12189
    ],
    "name": "House 6",
    "walk": "marion7",
@@ -3433,8 +3433,8 @@
    },
    "boxes": [],
    "obstacles": [
-    12191,
-    12192
+    12189,
+    12190
    ],
    "name": "First gable south of Marion",
    "walk": "marion68",
@@ -4921,8 +4921,8 @@
    },
    "boxes": [],
    "obstacles": [
-    11723,
-    11729
+    11721,
+    11727
    ],
    "name": "Madison Street · Dr. Weed house",
    "walk": "madison",
@@ -6066,8 +6066,8 @@
    },
    "boxes": [],
    "obstacles": [
-    5289,
-    5304
+    5287,
+    5302
    ],
    "name": "A. A. Denny · Front near Union",
    "walk": "arthur",

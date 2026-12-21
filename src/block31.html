@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>South of Columbia · Seattle 1878</title>
+<style>
+@font-face{font-family:SerifText;src:url(../serif.woff2)}
+@font-face{font-family:Sans;src:url(../sans.woff2)}
+*{box-sizing:border-box}
+body{max-width:1170px;padding:28px 4vw 58px;margin:auto;background:#101a24;color:#fff5e5;font:15px/1.55 Sans,system-ui}
+header,nav,footer,.caption{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.caption{justify-content:space-between}
+small{color:#ffc984;text-transform:uppercase;letter-spacing:.15em}
+a{color:#ffce8c;text-underline-offset:4px}
+h1,h2,p{font:normal clamp(34px,5vw,56px)/1.1 SerifText,Georgia;margin:.3em 0 .45em}
+h2{font-size:29px}
+p{font-size:18px;line-height:1.46;color:#d5dce0}
+nav{margin-bottom:21px}
+nav a,button{font:inherit;text-decoration:none;background:#182632;border:1px solid #41515e;border-radius:7px;padding:9px 14px;text-align:left;cursor:pointer;color:inherit}
+nav a:hover,button:hover,[aria-current=true],[aria-pressed=true]{color:#ffd295;border-color:#ffc87f;background:#372f27}
+main{display:grid;grid-template-columns:2.1fr 1fr;align-items:start;gap:30px}
+#plates{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+button{padding:6px 13px}
+figure{margin:0}
+#plate{position:relative;aspect-ratio:1.47;overflow:hidden;border-radius:7px;background:#080f16}
+img,#pick,#model{position:absolute}
+#pick,#model{transform:translate(-50%,-50%);filter:drop-shadow(0 1px 2px #161921)}
+#pick{border:2px solid #66ffee;width:32px;height:32px;border-radius:50%}
+#model{width:20px;height:20px;background:linear-gradient(#ffc058 0 0) center/100% 2px no-repeat,linear-gradient(#ffc058 0 0) center/2px 100% no-repeat}
+#plate.hide span{display:none}
+.caption,footer{margin-top:12px;font-size:14px}
+#legend{color:#9aefe7}
+#legend b{color:#ffc058}
+#explain,footer{border-top:1px solid #394753;padding-top:14px;color:#adbfc8}
+#explain{margin-top:20px}
+input{accent-color:#ffd295}
+footer{margin-top:26px}
+@media(max-width:800px){main{display:block}aside{margin-top:23px}nav a{flex:auto;font-size:14px}body{padding-top:16px}button{padding:6px 10px}}
+</style>
+<header><small>Seattle 1878 · Block 31</small><a href="../?photo=S&mark=block31">Compare the whole row ↗</a></header>
+<h1>South of Columbia</h1>
+<nav aria-label="Houses">
+<a href="#S497">S497 · Corner porch</a><a href="#S498">S498 · Beyond the church</a><a href="#S499">S499 · Uphill</a>
+</nav>
+<main>
+<figure>
+<div id="plates" role="group" aria-label="Views"></div>
+<div id="plate"><img alt="" id="scan"><span id="pick"></span><span id="model"></span></div>
+<figcaption aria-live="polite">
+<div class="caption"><strong id="title"></strong><label><input type="checkbox" checked> Marks</label></div>
+<div class="caption"><span id="legend">○ Photo pick &nbsp; <b>+ Model peak</b></span><span id="error"></span></div>
+<div class="caption"><a id="compare"></a><a id="full">Full scan ↗</a></div>
+</figcaption>
+</figure>
+<aside>
+<small id="site"></small>
+<h2></h2>
+<p></p>
+<a id="walk">Walk to the house →</a>
+<div id="explain">Each fit starts with Peterson’s view S from 1880–81. A second camera sets the distance along that sightline. The other photographs test the result. Offsets use pixels in each original scan. A close fit alone cannot date a roof to May 1878.</div>
+</aside>
+</main>
+<footer>
+Later evidence
+<a href="https://www.loc.gov/item/sanborn09315_001/">Sanborn · 1884</a>
+<a href="https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2226">Peiser · 1886</a>
+<a href="https://viewfinder.bmander.com/">Viewfinder cameras</a>
+</footer>
+<script>
+const houses=/*STUDY*/;
+const el=s=>document.querySelector(s);
+const plan={S497:[295,224],S498:[228,478],S499:[659,280]};
+const stops={S497:"southColumbia",S498:"churchRow",S499:"columbiaHill"};
+function openHouse(){
+  const house=houses.find(s=>"#"+s.id===location.hash) || houses[0];
+  const {id,name,notes,plates}=house;
+  for(const a of document.querySelectorAll("nav a"))a.setAttribute("aria-current",a.hash==="#"+id);
+  el("#walk").href="../?place="+stops[id];
+  el("#site").textContent=id+" · Estimated";
+  el("h2").textContent=name;
+  el("p").textContent=notes;
+  const [x,y]=plan[id];
+  const views=[...plates,{letter:"Plan",file:"block31.jpg",title:"Sanborn · block 31",date:"1884",w:945,h:820,x,y,span:895,role:"Approximate lot"}];
+  if(id==="S497")views.push({letter:"Porch",file:"stacy/peiser.jpg",title:"Peiser · right edge of the parade",date:"1886",w:5533,h:3445,x:4660,y:1440,span:2100,role:"Stair and porch trim"});
+  const list=el("#plates");
+  list.replaceChildren();
+  for(const view of views){
+    const b=document.createElement("button");
+    b.textContent=view.letter;
+    b.onclick=()=>{
+      for(const other of list.children)other.setAttribute("aria-pressed",other===b);
+      show(house,view);
+    };
+    list.append(b);
+  }
+  list.firstChild.click();
+}
+function show({id},{letter,file,title,date,w,h,x,y,span,role,model}){
+  const photo=!!model, porch=letter==="Porch";
+  const height=span/1.47;
+  const left=Math.max(0,Math.min(w-span,x-span/2));
+  const top=Math.max(0,Math.min(h-height,y-height*.4));
+  const locate=(point,u,v)=>{
+    point.style.left=100*(u-left)/span+"%";
+    point.style.top=100*(v-top)/height+"%";
+  };
+  const scan=el("#scan");
+  scan.src=file;
+  scan.alt=title+" · "+role;
+  scan.style.width=100*w/span+"%";
+  locate(scan,0,0);
+  locate(el("#pick"),x,y);
+  if(photo)locate(el("#model"),...model);
+  el("#model").hidden=!photo;
+  el("#pick").hidden=el("label").hidden=porch;
+  el("#title").textContent=title+" · "+date;
+  el("#legend").hidden=!photo;
+  el("#error").textContent=role+(photo?" · "+Math.hypot(model[0]-x,model[1]-y).toFixed(1)+" px":"");
+  el("#full").href=file;
+  el("#compare").textContent=photo?"Open in the viewer →":"";
+  el("#compare").hidden=!photo;
+  el("#compare").href="../?photo="+letter+"&mark="+id;
+}
+el("input").onchange=e=>el("#plate").classList.toggle("hide",!e.target.checked);
+window.onhashchange=openHouse;
+openHouse();
+</script>
+</html>

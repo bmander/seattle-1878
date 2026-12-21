@@ -7938,5 +7938,192 @@
    1270,
    319
   ]
+ },
+ {
+  "id": "S497",
+  "stage": "estimate",
+  "controls": [],
+  "mesh": "town",
+  "ridgePicks": {
+   "S": [
+    1568,
+    425,
+    454,
+    "West gable"
+   ],
+   "T": [
+    619,
+    469,
+    246,
+    "Depth"
+   ],
+   "AL": [
+    703,
+    505,
+    178,
+    "Check"
+   ],
+   "AM": [
+    1001,
+    469,
+    192,
+    "Possible earlier roof"
+   ],
+   "AD": [
+    2369,
+    1187,
+    620,
+    "Possible earlier roof"
+   ]
+  },
+  "name": "Porch house opposite the Stacy corner",
+  "district": "Columbia Street",
+  "parts": [
+   [
+    -194.91309,
+    -430.20968,
+    9.32,
+    6.52,
+    0
+   ],
+   [
+    -188.87309,
+    -430.00968,
+    2.76,
+    9.18,
+    0
+   ]
+  ],
+  "notes": "Two narrow upstairs windows sit above the veranda in Peterson S. Across the bay, T separates the roof from the Methodist church. The white triangle in AL supports the position. AM and AD may show it before 1878. The 1884 plan shows a dwelling with a porch on two sides and a rear wing. Peiser’s 1886 parade view catches the stairs, brackets and fence at its right edge. The entrance, trim date and presence of this house in May 1878 are uncertain.",
+  "views": [
+   "S",
+   "T",
+   "AL",
+   "AM",
+   "AD"
+  ],
+  "detailS": [
+   1568,
+   425
+  ],
+  "ridgePoint": [
+   -199.89309,
+   -430.20968,
+   -29.32895
+  ],
+  "rayGap": 0.02
+ },
+ {
+  "id": "S498",
+  "stage": "estimate",
+  "controls": [],
+  "mesh": "town",
+  "ridgePicks": {
+   "S": [
+    1846,
+    455,
+    323,
+    "West gable"
+   ],
+   "AD": [
+    2804,
+    1251,
+    575,
+    "Tentative depth"
+   ]
+  },
+  "name": "Gabled house south of the Methodist church",
+  "district": "Columbia Street",
+  "parts": [
+   [
+    -194.29034,
+    -454.04773,
+    8.56,
+    5.72,
+    0
+   ],
+   [
+    -188.05034,
+    -454.94773,
+    3.92,
+    3.78,
+    0
+   ]
+  ],
+  "notes": "Look immediately right of the church in Peterson S, below the higher white triangle. A tree interrupts the pair of windows. The gable above a porch in AD is a possible earlier view. Its sightline misses the one from S by about a metre. The first dwelling south of the church in the 1884 plan supports the lot choice. Its exact setback, rear addition and presence in May 1878 remain uncertain.",
+  "views": [
+   "S",
+   "AD"
+  ],
+  "detailS": [
+   1846,
+   455
+  ],
+  "ridgePoint": [
+   -198.89034,
+   -454.04773,
+   -32.66311
+  ],
+  "rayGap": 1.1
+ },
+ {
+  "id": "S499",
+  "stage": "estimate",
+  "controls": [],
+  "mesh": "town",
+  "ridgePicks": {
+   "S": [
+    1556,
+    403,
+    325,
+    "Lower peak"
+   ],
+   "T": [
+    696,
+    452,
+    235,
+    "Tentative depth"
+   ],
+   "AL": [
+    824,
+    490,
+    184,
+    "Possible match"
+   ]
+  },
+  "name": "Uphill house on Columbia",
+  "district": "Columbia Street",
+  "parts": [
+   [
+    -159.8475,
+    -428.94137,
+    5.32,
+    5.42,
+    0
+   ],
+   [
+    -154.0475,
+    -433.01137,
+    6.28,
+    14.45,
+    0
+   ]
+  ],
+  "notes": "A low pale gable peeks over the dark verge of the corner house in S. The small triangle left of the steeple in T suggests a location midway up the block. AL offers a weaker check through the trees. The 1884 map labels a boarding house here. Its use in 1878 is unknown. The model joins the lower gable to the longer roof behind it. They could be separate buildings, and the whole group may be later.",
+  "views": [
+   "S",
+   "T",
+   "AL"
+  ],
+  "detailS": [
+   1556,
+   403
+  ],
+  "ridgePoint": [
+   -162.8275,
+   -428.94137,
+   -25.7086
+  ],
+  "rayGap": 0.11
  }
 ]

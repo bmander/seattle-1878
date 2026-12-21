@@ -376,10 +376,10 @@ Captain Leonard Felker built the house in 1853. Mary Ann Conklin managed it, and
 
 Open [the register](http://127.0.0.1:3000/?map=register) from the route map. Search by name, site ID, control number or Viewfinder ID. Select a site and use its photo buttons. The triangles, blocks and lettering printed on the Sanborn sheets belong to those maps. Colored overlays show the modeled town. Open circles are research leads only. The GeoJSON download contains each modeled site as a MultiPolygon and each lead as a Point, in longitude and latitude.
 
-The default 1878 walk has 276 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 271. The default register groups 322 generated footprints into 267 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
+The default 1878 walk has 279 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 274. The default register groups 329 generated footprints into 270 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
 
 * 130 sites use one or more Viewfinder features. A single chimney, sign or roof point can constrain the position without establishing the entire footprint, occupancy or date.
-* 146 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
+* 149 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
 * 16 leads remain outside the model. Open land means the reconstruction has no evidence-backed building there yet.
 
 ## Commercial Street from Mill through Main
@@ -765,6 +765,18 @@ The project dates S to 1880–81. The strongest evidence for the May 1878 scene 
 * **Above the canopy.** S492–S496 represent the most legible upper silhouettes. The small distant fragments without a separable outline remain unmodeled. Tree crowns represent groups of foliage. Their trunks, the cellar heights, paint, obscured entrances and rear walls are conjectural.
 
 The local picks in `columbia.py` use the full 1920 × 1483 scan. They are separate from Viewfinder measurements. Run `python3 columbia.py` before rebuilding the town and research previews after changes to those picks.
+
+### South of Columbia · block 31
+
+[Walk to the southeast corner of Second and Columbia](http://127.0.0.1:3000/?place=southColumbia), [look along the church row](http://127.0.0.1:3000/?place=churchRow) or [compare the three roofs](http://127.0.0.1:3000/survey/block31.html). The two-window gable opposite S485 gives the best starting point. Find it just left of the Methodist church in [Peterson S](http://127.0.0.1:3000/?photo=S&mark=block31).
+
+* **S497, the porch house.** Follow the west peak in S to the white gable in [T](http://127.0.0.1:3000/?photo=T&mark=S497). The fitted point projects about 3 scan pixels from the peak picked independently in [AL from King Street](http://127.0.0.1:3000/?photo=AL&mark=S497). The rays from S and T meet at about 21°. Moving the T pick just two pixels to the right shifts the fitted peak by 0.84 m. AM and AD offer possible earlier glimpses but disagree by 11 and 52 pixels respectively. The [1884 Sanborn plan](https://www.loc.gov/item/sanborn09315_001/) gives the two-sided porch and rear wing. At the right edge of [Peiser’s 1886 view](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2226), a stair rises from the fenced path to a porch with cutout brackets.
+* **S498, beyond the church.** The lower of the two white triangles immediately south of the church appears above dark foliage. The tentative match in [AD](http://127.0.0.1:3000/?photo=AD&mark=S498) misses by 26 pixels, with a gap of 1.1 m between the two sightlines. The upper triangle is already represented by S429.
+* **S499, [up Columbia](http://127.0.0.1:3000/?place=columbiaHill).** A partly hidden gable in S lines up with a small peak in T. The possible peak in AL lies about 9 pixels away. The 1884 plan labels this site as a boarding house. The connection between the lower gable and the long roof behind it is an interpretation.
+
+S and T give evidence from 1880 or later. None of these matches establishes occupancy or even the presence of the exact structure on May 1, 1878. The church provides a landmark, although the central steeple and the older corner spike belong to different periods. Fences, garden trees, wing depths and lot grades are approximate.
+
+Run `python3 south_columbia.py` to reproduce the sightline checks. Each fit takes the point on the S ray closest to the second ray. Other photographs have no weight. A small gap measures agreement between the selected rays, with no allowance for an incorrect match or camera uncertainty. Picks are local to this reconstruction. Rebuild with `python3 columbia.py`, `python3 town.py`, `python3 research_previews.py` and `npm run build`.
 
 ## From the wharf · Peterson F
 

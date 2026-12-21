@@ -1,10 +1,10 @@
-"""North side of Columbia in Peterson S. Run before town.py to update the register.
+"""Both sides of Columbia in Peterson S. Run before town.py to update the register.
 
 One local pick per visible silhouette, in original scan pixels. X is a
 depth hypothesis in the street grid. Never write these picks to the solve.
 """
 import json
-import stacy
+import stacy, south_columbia
 from math import radians, tan, ceil, cos, pi, sin
 from pathlib import Path
 from middle_distance import tree
@@ -61,6 +61,7 @@ rows = {
  496:(1270,319,-105,8.75,6.25,2.63,24,'Gable at the head of the view',
       'The small light triangle above the dark trees has a second ridge behind it. Only the nearer roof has a distinct enough outline to place.'),
 }
+rows.update(south_columbia.rows())
 # Preserve independent F picks for the three roofs first traced there.
 front = {475:(1535,344),476:(1431,392),477:(1539,455)}
 controls = {11:248,70:326,71:325}
@@ -80,6 +81,7 @@ def parts(n):
     d,w = rows[n][3:5]
     X = x if n in across-{475,485} or n in hips else x+over+d/2
     lots = [[X,y,d,w,0]]
+    if n in south_columbia.houses:lots.append(south_columbia.wing(n,lots[0]))
     if n==485:lots.append(stacy.kitchen(lots[0]))
     if n==71:lots.append([X+.72,y-4.20,d-1.56,3.08,0])
     if n==484:lots.append([X+.21,y+3.97,d-.54,2.58,0])
@@ -96,7 +98,13 @@ def register():
             sites.append(old)
         views={475:['F','T'],476:['F'],477:['F','AZ'],488:['F'],489:['F'],491:['F'],492:['T']}
         note=row[-1]
-        if n==485:
+        if n in south_columbia.picks:
+            old["ridgePicks"]=south_columbia.picks[n]
+            peak,gap=south_columbia.fit(n)
+            old["ridgePoint"]=peak.round(5).tolist()
+            old["rayGap"]=round(float(gap),2)
+            views[n]=[k for k in old["ridgePicks"] if k!="S"]
+        elif n==485:
             # Other roof glimpses are local references only. No shared controls.
             plates=json.loads((survey/'stacy/views.json').read_text())
             views[n]=[k for k,v in plates.items() if 'image' not in v and k!='S']
@@ -113,7 +121,7 @@ def grade(x,y,h):
     if -282<x<-238 and -402<y<-368:
         a=min(1,(x+282)/15,(-238-x)/10,(y+402)/4,(-368-y)/9)
         h+=a*max(0,-41.35+.058*(x+260)-.61*min(1,max(0,(-y-389)/4))-h)
-    return stacy.grade(x,y,h)
+    return south_columbia.grade(x,y,stacy.grade(x,y,h))
 
 def house(t,n):
     if n==485:return stacy.build(t,parts(n),anchor(n))
@@ -127,6 +135,8 @@ def house(t,n):
     e=z-drop
     two=n in (11,475,492,493,494,495,496)
     floor=min(e-(4.95 if two else 2.12),max(t.land(west,Y)+.36,e-(6.35 if two else 3.82)))
+    if n in south_columbia.houses:
+        floor={497:-35.76,498:-39.02,499:-30.46}[n]
     # The lowest house fronts stand on the fill, with the sills just
     # above the timber edge. The rake picks fix the ridge independently.
     if n in (70,71,477):floor=t.land(west,Y)+.34
@@ -138,7 +148,8 @@ def house(t,n):
         # Descend west from the edge of the porch. End at local grade.
         count=1
         while count<15 and floor-t.land(a-count*.28,b)>.193*(count+1):count+=1
-        delta=(floor-t.land(a-count*.28,b))/(count+1)
+        rise=.111 if n in south_columbia.houses else 0
+        delta=(floor-t.land(a-count*.28,b)-rise)/(count+1)
         for j in range(count):
             h=floor-(j+1)*delta
             deck(a-(j+1)*.28,a-j*.28,b-width/2,b+width/2,h)
@@ -255,7 +266,91 @@ def house(t,n):
         gable(X,Y,w if side else d,d if side else w,z,e,side)
 
     # Opening patterns belong to the particular elevation in the scans.
-    if n==70:
+    if n in south_columbia.houses:
+        # The south-side yards rise sharply behind the stair. The
+        # uphill wing is separately registered against the map.
+        a,b,L,D,_=parts(n)[1]
+        high={497:e-.55,498:e-.96,499:e+.36}[n]
+        wall(a,b,L,D,high)
+        if n==499:
+            # The long cross roof and its pointed centre window in S.
+            crest=z+2.36
+            gable(a,b,D,L,crest,high,True)
+            length=L/2+.14
+            gable(east+length/2,b,length,3.50,crest-.11,high+.04)
+            opening(east,b,high+.19,.83,1.56)
+            opening(a,b-D/2,high+.12,.76,1.36,True)
+            for j in (-1,1):
+                opening(a+j*1.43,b-D/2,floor+.67,.85,1.64,True)
+            # Side lights toward the boardwalk on Columbia.
+            for x0,y0 in ((west+1.21,north),(west+4.07,north),(a-1.48,b+D/2),(a+1.48,b+D/2)):
+                t.rotate(x0,y0,pi)
+                opening(x0,y0,floor+.54,.84,1.46,True,lit=x0>a)
+                t.rotate()
+            t.rotate(a,b+D/2,pi)
+            opening(a,b+D/2,high+.22,.84,1.48,True)
+            t.rotate()
+            opening(east,b-2.54,floor+.64,.92,1.63)
+            opening(east,b-5.55,floor+.64,.92,1.63,lit=True)
+            B(17,a,b+.29,crest-.89,.48,.57,1.84)
+            B(17,a,b+.29,crest+.89,.62,.67,.12)
+        else:
+            gable(a,b,D,L,high+L*.39,high,True)
+            opening(a,b-D/2,floor+.56,.73,1.25,True)
+        # Main porch and return along Columbia. The Peiser crop supplies
+        # the bracket profile and broad stair, but no view into the door.
+        front=west-(1.82 if n==497 else 1.49)
+        end=north+(1.58 if n==497 else 0)
+        top,edge=floor+2.96,floor+2.63
+        if n==499:top,edge=floor+2.45,floor+2.26
+        outer=end
+        deck(front,west,south,outer,floor)
+        A,C=(front,south,edge),(front,outer,edge)
+        D,E=(west,north,top),(west,south,top)
+        F(15,A,C,D,E)
+        panel(1,A,C,.17);panel(1,A,E)
+        posts=[(front,v,False) for v in (south,Y-1.09,Y+1.09,outer)]
+        if n==497:
+            deck(west,east,north,end,floor)
+            F(15,C,(east,end,edge),(east,north,top),D)
+            panel(1,C,(east,end,edge),.17)
+            panel(1,(east,end,edge),(east,north,top))
+            posts.extend((front+(east-front)*j/5,end,True) for j in range(1,6))
+            for j in (1.44,4.69,7.81):
+                # Mirror the south-facing lights to the street side.
+                t.rotate(west+j,north,pi)
+                opening(west+j,north,floor+.57,.88,1.66,True,lit=j==4.69)
+                t.rotate()
+        for u,v,along in posts:
+            low=t.land(u,v)-.18
+            B(16,u,v,low,.19,.19,floor-low)
+            B(1,u,v,floor,.12,.12,edge-floor)
+            B(4,u,v,floor,.22,.22,.23)
+            B(4,u,v,edge-.32,.22,.22,.135)
+            t.block(u,v,.13,.13)
+            level(1)
+            for sign in (-1,1):
+                if along and u==east and sign>0:continue
+                if not along and (v==south and sign<0 or v==outer and sign>0):continue
+                def point(k,h):
+                    return (u+sign*k if along else u,v if along else v+sign*k,edge-h)
+                for i,j in [((.05,.76),(.24,.39)),((.24,.39),(.54,.17)),
+                            ((.07,.37),(.32,.19))]:
+                    t.pole(4,point(*i),point(*j),.045,N=4)
+            level()
+        stairs(front,Y,1.82)
+        opening(west,Y,floor+.035,.98,2.13 if n!=499 else 2.03,door=True)
+        for sign in (-1,1):
+            opening(west,Y+sign*w*.312,floor+.59,.89,1.48,lit=sign==1)
+            if n!=499:
+                opening(west,Y+sign*(1.08 if n==497 else 1.29),e+.055,.77,1.46)
+        if n==497:
+            # Tall stack immediately behind the dark verge in Peterson.
+            B(17,west+1.84,Y+.03,z-1.03,.55,.57,2.15)
+            B(17,west+1.84,Y+.03,z+1.02,.69,.71,.15)
+        if n==498:
+            B(17,east-.74,Y+.57,z-1.64,.48,.55,2.43)
+    elif n==70:
         opening(west,Y,e+.13,.71,1.39)
         gallery(west-1.69,west,south,north,e-.05,e-.63)
         stairs(west-1.69,Y)
@@ -310,7 +405,7 @@ def house(t,n):
         for k in range(2 if two else 1):
             for j in (.39,.74):
                 opening(west+d*j,south,floor+.69+k*(e-floor)/2,.84,1.5,True,lit=(j==.39 and n in (11,71)))
-        if n not in (475,496):
+        if n not in (475,496) and n not in south_columbia.houses:
             a,b=X+d*.17,Y+(.66 if n!=487 else -w*.31)
             if n==487:a=east-.51
             if n==484:a,b=X+.77,Y+.71
@@ -334,6 +429,7 @@ def build(t,index):
 
     s=t.street
     stacy.street_corner(t)
+    south_columbia.grounds(t,porches)
     for lo,hi in [(-306,-282),(-280,-265),(-263,-257),(-255,-233),(-196.6,-185),(-183,-166)]:
         s.rail('Columbia',1,lo,hi,paint=20 if -282<lo<-200 else 1,height=1.02)
     # The pale Front enclosure is close-boarded, with a break at the door.
@@ -371,6 +467,13 @@ def build(t,index):
     return porches
 
 crowns=[
+ # Dark masses backing the houses above Second in S. Only the apparent
+ # crown positions are constrained. Leave the two controlled peaks clear.
+ (1510,307,-138),(1539,322,-96),(1560,340,-138),(1590,320,-82),
+ (1604,302,-55),(1625,317,-73),(1648,362,-140),(1684,370,-95),
+ (1706,379,-84),(1730,360,-70),(1755,326,-59),(1793,333,-82),
+ (1792,374,-106),(1820,366,-64),(1863,353,-96),(1896,330,-87),
+ (1899,393,-149),
  (628,477,-275),(803,477,-269),
  (662,404,-247),(821,362,-212),(982,397,-237),(1036,418,-236),
  (1081,430,-234),(1150,467,-232),(1111,364,-193),

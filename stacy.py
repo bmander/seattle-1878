@@ -341,7 +341,7 @@ def street_corner(t):
             else:s.boards(x,y,*s.edge('Second',side,end,8.36),1.86)
             if sign==1:crossing.append(x-side*.93)
             limit=x+side*.93
-            other=(-307 if side<0 else -131.5) if sign==1 else (-252 if side<0 else -184)
+            other=(-307 if side<0 else -131.5) if sign==1 else (-252 if side<0 else -146)
             s.walk('Columbia',sign,min(limit,other),max(limit,other),width=width,off=off)
     s.walk('Columbia',1,*crossing,width=WALK_WIDTH,off=WALK_OFFSET)
     # Sparse uprights at the street edge, outside the walking line.
@@ -350,12 +350,6 @@ def street_corner(t):
         z=t.land(x,y)
         t.box(16,x,y,z-.13,.115,.115,1.36)
         t.block(x,y,.115,.115)
-    # The southeast pickets return east toward the church. Keep a break
-    # for the path visible beyond the tree in the parade photographs.
-    corner=s.edge('Second',1,-422.4)[0]
-    s.rail('Columbia',-1,corner,-203,1,height=1.01)
-    s.rail('Columbia',-1,-201.43,-185,1,height=1.01)
-    s.rail('Second',1,-438,s.edge('Columbia',-1,corner)[1],1,height=1.01)
     s.rail('Second',1,-389.99,-372,1,height=1.01)
     for i,(x,y,h) in enumerate([(-201.15,-420.46,5.5),(-231,-386.2,6.1),
                                  (-207.41,-386,6.47),(-207.55,-380.9,4.84)]):

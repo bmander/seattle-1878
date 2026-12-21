@@ -197,7 +197,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     const gas = id==="gasworks" && ["AS","AU"].includes(q.letter);
     const millhill = id==="millhill" && q.letter==="K";
     const boardwalk = q.letter==="S" && id==="columbiaWalk";
-    const hillside = boardwalk || (q.letter==="S" && id==="columbia");
+    const block31=q.letter==="S" && id==="block31";
+    const hillside = block31 || boardwalk || (q.letter==="S" && id==="columbia");
     wharfSite = id && inventory.find(s => s.id === id && (
       (q.letter === "F" && s.detailF) ||
       (s.detailS && s.views.includes(q.letter)) ||
@@ -222,7 +223,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     else u.searchParams.delete("split");
     if(spot || !q.plummerSpan || id || roofs || stack)u.searchParams.delete("grove");
     if(wharfSite)u.searchParams.set("mark",wharfSite.id);
-    else if(hillside)u.searchParams.set("mark",boardwalk ? "columbiaWalk" : "columbia");
+    else if(hillside)u.searchParams.set("mark",block31 ? "block31" : boardwalk ? "columbiaWalk" : "columbia");
     else if(main)u.searchParams.set("mark",main);
     else if(gas)u.searchParams.set("mark","gasworks");
     else if(millhill)u.searchParams.set("mark","millhill");
@@ -245,6 +246,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       if(wharfSite || hillside) {
         $("metric").textContent = hillside ? "Columbia Street · Front to Third" : wharfSite.id+" · "+wharfSite.name+" · estimated";
         const b=document.createElement("button");
+        if (block31) $("metric").textContent="South of Columbia · Methodist church and neighbors";
+        if (wharfSite?.ridgePicks) $("metric").textContent+=" · "+wharfSite.ridgePicks[q.letter][3];
         if (wharfSite?.id==="S485") $("metric").textContent+=" · "+stacy[q.letter].status;
         b.textContent="Full photograph";
         b.onclick=()=>inspect(null);
@@ -331,10 +334,15 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       grove=!!q.plummerSpan && new URLSearchParams(location.search).get("grove")==="1";
       // Aim for about 80 metres across, retaining context on wide panoramas.
       if (spot) crop(...spot.uv, Math.min(5, spot.width/80));
+      else if(block31) crop(1610/1920,443/1483,3.15);
       else if(boardwalk) crop(1190/1920,535/1483,4.1);
       else if(hillside) crop(958/1920,485/1483,2.22);
       else if(wharfSite){
-        if(wharfSite.id==="S485"){
+        if(wharfSite.ridgePicks){
+          const [x,y,span]=wharfSite.ridgePicks[q.letter];
+          const {w,h}=camera(q);
+          crop(x/w,(y+span*.075)/h,Math.min(12,w/span));
+        } else if(wharfSite.id==="S485"){
           const [x,y,width,height]=stacy[q.letter].box;
           const {w,h}=camera(q);
           crop((x+width/2)/w,(y+height/2)/h, Math.min(12,w/(2.6*width),h/(2.6*height)));

@@ -13250,6 +13250,207 @@
   },
   {
    "type": "Feature",
+   "id": "S497",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33344406,
+        47.60366032
+       ],
+       [
+        -122.33333952,
+        47.60370536
+       ],
+       [
+        -122.33338611,
+        47.60375482
+       ],
+       [
+        -122.33349065,
+        47.60370978
+       ],
+       [
+        -122.33344406,
+        47.60366032
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33333145,
+        47.60369679
+       ],
+       [
+        -122.33330049,
+        47.60371013
+       ],
+       [
+        -122.33336609,
+        47.60377976
+       ],
+       [
+        -122.33339704,
+        47.60376642
+       ],
+       [
+        -122.33333145,
+        47.60369679
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S497",
+    "name": "Porch house opposite the Stacy corner",
+    "district": "Columbia Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "S T AD AL AM",
+    "notes": "Two narrow upstairs windows sit above the veranda in Peterson S. Across the bay, T separates the roof from the Methodist church. The white triangle in AL supports the position. AM and AD may show it before 1878. The 1884 plan shows a dwelling with a porch on two sides and a rear wing. Peiser’s 1886 parade view catches the stairs, brackets and fence at its right edge. The entrance, trim date and presence of this house in May 1878 are uncertain.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S498",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33326533,
+        47.60348737
+       ],
+       [
+        -122.33316931,
+        47.60352874
+       ],
+       [
+        -122.33321019,
+        47.60357213
+       ],
+       [
+        -122.3333062,
+        47.60353076
+       ],
+       [
+        -122.33326533,
+        47.60348737
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33316981,
+        47.60352927
+       ],
+       [
+        -122.33312584,
+        47.60354821
+       ],
+       [
+        -122.33315286,
+        47.60357689
+       ],
+       [
+        -122.33319682,
+        47.60355794
+       ],
+       [
+        -122.33316981,
+        47.60352927
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S498",
+    "name": "Gabled house south of the Methodist church",
+    "district": "Columbia Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "S AD",
+    "notes": "Look immediately right of the church in Peterson S, below the higher white triangle. A tree interrupts the pair of windows. The gable above a porch in AD is a possible earlier view. Its sightline misses the one from S by about a metre. The first dwelling south of the church in the 1884 plan supports the lot choice. Its exact setback, rear addition and presence in May 1878 remain uncertain.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S499",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3330413,
+        47.60385324
+       ],
+       [
+        -122.33298163,
+        47.60387895
+       ],
+       [
+        -122.33302036,
+        47.60392006
+       ],
+       [
+        -122.33308003,
+        47.60389435
+       ],
+       [
+        -122.3330413,
+        47.60385324
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33292028,
+        47.60381382
+       ],
+       [
+        -122.33284984,
+        47.60384417
+       ],
+       [
+        -122.3329531,
+        47.60395378
+       ],
+       [
+        -122.33302354,
+        47.60392344
+       ],
+       [
+        -122.33292028,
+        47.60381382
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S499",
+    "name": "Uphill house on Columbia",
+    "district": "Columbia Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "S T AL",
+    "notes": "A low pale gable peeks over the dark verge of the corner house in S. The small triangle left of the steeple in T suggests a location midway up the block. AL offers a weaker check through the trees. The 1884 map labels a boarding house here. Its use in 1878 is unknown. The model joins the lower gable to the longer roof behind it. They could be separate buildings, and the whole group may be later.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
    "id": "P01",
    "properties": {
     "id": "P01",

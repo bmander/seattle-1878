@@ -209,7 +209,8 @@ export function chapters(site) {
   const result = [];
   const add = (...names) => result.push(...names);
   if (id === "S306") add("Our Lady of Good Help");
-  if (site.detailS) add("Columbia hillside · Peterson S");
+  if (site.ridgePicks) add("South of Columbia · block 31");
+  else if (site.detailS) add("Columbia hillside · Peterson S");
   if (district === "Peterson waterfront") add("From the wharf · Peterson F");
   if (district === "Gas Cove" && id !== "S450") add("Main Street to Gas Cove");
   if (id === "S450") add("Seattle Gas Light works · Gas Cove");
@@ -268,13 +269,20 @@ export function researchFor(site, points) {
     if (!docs.has(url)) docs.set(url, label);
   }
   const study = key => link(...files[key]);
+  if (site.ridgePicks) {
+    link("Block 31 · compare the rooflines", "survey/block31.html#"+id);
+    link("Look up Columbia · Peterson S", "?photo=S&mark=block31");
+    link("Stand across from this house","?place="+({S497:"southColumbia",S498:"churchRow",S499:"columbiaHill"})[id]);
+    link("Sanborn · Seattle in 1884", "https://www.loc.gov/item/sanborn09315_001/");
+    if(id==="S497")link("The porch at right · Peiser, 1886","https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2226");
+  }
   if (id==="S485") {
     link("Second and Columbia · eight photographs", "survey/stacy/index.html");
     link("Compare the boardwalk · Peterson S", "?photo=S&mark=columbiaWalk");
     link("Climb Columbia across Second", "?place=columbiaWalk");
     link("Walk to the veranda", "?place=stacy");
   }
-  if (site.detailS) {
+  if (site.detailS && !site.ridgePicks) {
     link("Compare the whole hillside · Peterson S", "?photo=S&mark=columbia");
     link("Walk uphill from Front", "?place=columbia");
     link("Sanborn · 1884, blocks 36 and 37", files.arthur84[1]);
