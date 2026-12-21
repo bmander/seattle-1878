@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block 28 · Seattle in 1878</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1240px;padding:24px 4vw 54px;background:#101b26;color:#fcf6ec;font:15px/1.48 system-ui,sans-serif}
+small{color:#ffc885;letter-spacing:.16em;text-transform:uppercase;font-weight:650}
+a{color:#ffd594;text-underline-offset:4px}h1,h2,p{font:normal clamp(32px,4.2vw,52px)/1.12 Georgia,serif;margin:.3em 0 .46em}
+h2{font-size:29px}p{font-size:18px;line-height:1.5;color:#dbe4eb}
+header,nav,footer,.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+header{justify-content:space-between}nav{margin:18px 0 24px}
+nav a,button,select{border:1px solid #546372;border-radius:6px;background:#192a39;font:600 14px system-ui;color:inherit;padding:10px 14px;cursor:pointer;text-decoration:none}
+nav a:hover,button:hover,button[aria-pressed=true]{border-color:#fac581;color:#ffda9f;background:#352e25}
+main{display:grid;grid-template-columns:1.67fr 1fr;gap:26px}
+figure{margin:0}img,svg{display:block;width:100%;border-radius:6px}
+#plan{position:relative;background:#eff0e9}#plan svg{position:absolute;inset:0}
+polygon{cursor:pointer;fill:#13446b77;stroke:#11466b;stroke-width:2.6}
+.solved{fill:#03685e99;stroke:#034f47}polygon:hover,polygon.active{stroke:#a34d02;fill:#ffb747b8;stroke-width:4}
+.row,figcaption,footer{font-size:14px;color:#b7c7d3;margin:10px 0}
+input{accent-color:#fdc482;min-width:80px;flex:1}select{width:100%;margin-bottom:16px;text-overflow:ellipsis}
+#links{display:flex;gap:12px;flex-wrap:wrap}#walk{display:inline-block;margin:3px 0 15px}
+#evidence{margin:12px 0 6px}footer{padding-top:16px;border-top:1px solid #415363;gap:18px}section{margin-top:24px}
+[hidden]{display:none!important}
+@media(max-width:760px){main{display:block}nav{gap:6px}nav a{flex:auto;text-align:center;font-size:13px;padding:8px}select{margin:8px 0}header{font-size:13px}}
+</style>
+<header><small>Seattle 1878 &nbsp; / &nbsp; Block 28</small><a href="../../?place=block28">Start on Second →</a></header>
+<h1>From Cherry to the Occidental</h1>
+<nav><a href="../../?place=masonic">Masonic Hall</a><a href="../../?place=dispatch">Dispatch offices</a><a href="../../?place=butler">Butler yard</a><a href="../../?place=jamesAlley">Through the alley</a></nav>
+<main>
+<figure>
+<div id="plan"><img src="plat.jpg" alt="Sanborn plan of block 28 in 1884, with Cherry at top and James at bottom"><svg viewBox="0 0 950 860" aria-label="Building footprints"></svg></div>
+<label class="row">1884 plan<input type="range" min="0" max="100" value="92" aria-label="Opacity of reconstructed lots">1878 outlines</label>
+<figcaption>Select a building to read its evidence. Green marks a site with measured features. Blue marks an estimate. The four street corners align the later plan approximately. Some walls and lot divisions changed.</figcaption>
+</figure>
+<aside>
+<select aria-label="Choose a building"></select>
+<article aria-live="polite"><small id="basis"></small><h2></h2><p></p></article>
+<a id="walk"></a>
+<img id="evidence" alt="">
+<div id="links"></div>
+</aside>
+</main>
+<section id="walkthrough">
+<h2>Looking toward the Occidental</h2>
+<div class="row" id="angles">
+<button data-angle="high" aria-pressed="true">Above Second &amp; Cherry</button>
+<button data-angle="masonic" aria-pressed="false">Front Street</button>
+<button data-angle="dispatch" aria-pressed="false">James Street</button>
+<button id="earlier" aria-pressed="false" hidden>Show previous model</button>
+</div>
+<figure>
+<img id="render" src="high.webp" width="1500" height="1000" style="height:auto" alt="Looking across the back yards toward the hotel from above Second and Cherry">
+<figcaption id="description" aria-live="polite">The alley leads toward the lights of the Occidental. The two houses on Second stand to the left. The long roofs at right face Front Street.</figcaption>
+</figure>
+</section>
+<section>
+<h2>The block in Glover’s drawing</h2>
+<img src="glover.jpg" alt="The covered shops of Front Street below Masonic Hall, with the Occidental across James">
+<p>Follow the covered walk from Cherry at left to the tall gable marked 12, Masonic Hall. The next few roofs give way to trees before the little corner building. Across James at right, the Occidental’s balcony wraps around the hotel.</p>
+</section>
+<footer><a href="https://www.loc.gov/item/75696660/">Glover, 1878 · Library of Congress</a><a href="key.jpg">Drawing key</a><a href="https://www.loc.gov/item/sanborn09315_001/">Sanborn, 1884 · Library of Congress</a><a href="https://viewfinder.bmander.com/">Viewfinder · cameras and map layer</a></footer>
+<script>
+const sites=/*SITES*/;
+const $=s=>document.querySelector(s);
+const menu=$("select"),overlay=$("svg");
+const photos={
+  high: $("#description").textContent,
+  masonic: "The gable of Masonic Hall rises over Jamieson’s shop. The outside stair climbs the north wall, on the left.",
+  dispatch: "From the hotel, looking across James toward the probable Dispatch offices and the smaller adjoining premises."
+};
+const angles=document.querySelectorAll("[data-angle]"), earlier=$("#earlier");
+function render(angle,previous=false){
+  for (const b of angles) b.setAttribute("aria-pressed",b.dataset.angle===angle);
+  earlier.hidden=angle==="high";
+  earlier.setAttribute("aria-pressed",previous);
+  earlier.textContent=previous?"Show new model":"Show previous model";
+  $("#render").src=(previous?"before":"")+angle+".webp";
+  $("#render").alt=$("#description").textContent=previous?
+    "Previous model of "+(angle==="masonic"?"Front":"James")+" Street from the same camera position.":photos[angle];
+}
+for(const b of angles)b.onclick=()=>render(b.dataset.angle);
+earlier.onclick=()=>render($('[data-angle][aria-pressed="true"]').dataset.angle,earlier.getAttribute("aria-pressed")!=="true");
+function point(x,y){
+ const a=(x+308.86)/77.12, b=(-514.45-a*1.32-y)/71.5;
+ return [117+781*a-11*b,70+7*a+730*b];
+}
+function select(id){
+ const site=sites.find(s=>s.id===id)||sites[0];
+ menu.value=site.id;
+ overlay.querySelectorAll("polygon").forEach(p=>p.classList.toggle("active",p.dataset.id===site.id));
+ $("#basis").textContent=site.id+" · "+(site.controls.length?"Viewfinder controls":"Estimated footprint");
+ $("h2").textContent=site.name;
+ $("p").textContent=site.notes;
+ $("#walk").href="../../?place="+(site.walk||"masonic");
+ $("#walk").textContent="Walk to this part of the block →";
+ const img=$("#evidence");
+ img.src=site.controls.length?"../details/"+site.id+".jpg":"glover.jpg";
+ img.alt=site.controls.length?site.name:"Glover’s drawing, 1878";
+ $("#links").replaceChildren();
+ function link(label,url){
+   const el=document.createElement("a");el.textContent=label;el.href=url;$("#links").append(el);
+ }
+ for(const [l,m] of Object.entries(site.matches))link("Photo "+l,"../../?photo="+l+"&mark="+m);
+ for(const l of site.views)link("View "+l,"../../?photo="+l);
+ if(!site.controls.length)link("See Glover’s drawing","glover.jpg");
+}
+for(const site of sites){
+ menu.add(new Option(site.id+"  ·  "+site.name,site.id));
+ for(const [x,y,w,d,a] of site.parts){
+   const poly=document.createElementNS(overlay.namespaceURI,"polygon");
+   const c=Math.cos(a),s=Math.sin(a);
+   poly.setAttribute("points",[[-1,-1],[-1,1],[1,1],[1,-1]].map(([i,j])=>
+     point(x+(i*w*c-j*d*s)/2,y+(i*w*s+j*d*c)/2).join(",")).join(" "));
+   poly.dataset.id=site.id;
+   if(site.controls.length)poly.classList.add("solved");
+   const title=document.createElementNS(overlay.namespaceURI,"title");
+   title.textContent=site.name;poly.append(title);
+   poly.onclick=()=>location.hash=site.id;
+   overlay.append(poly);
+ }
+}
+menu.onchange=()=>location.hash=menu.value;
+const slider=$("input");
+slider.oninput=()=>overlay.style.opacity=slider.value/100;
+slider.oninput();
+window.onhashchange=()=>select(location.hash.slice(1));
+window.onhashchange();
+</script>
+</html>

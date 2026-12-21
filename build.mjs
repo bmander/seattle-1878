@@ -39,7 +39,7 @@ const html = read("src/index.html", "utf8").replace(
 );
 write(
   dir + "index.html",
-  html.replace("<script>/*APP*/</script>", '<script src="viewer.js?v=methodist3"></script>'),
+  html.replace("<script>/*APP*/</script>", '<script src="viewer.js?v=block28a"></script>'),
 );
 import { cpSync } from "node:fs";
 cpSync("public/sound","dist/sound",{ recursive: true });
@@ -53,6 +53,10 @@ cpSync("public/distance", "dist/distance", { recursive: true });
 import { gunzipSync } from "node:zlib";
 const {place,inventory}=JSON.parse(gunzipSync(read("public/coast/index.gz")));
 const {grade,commercialWalks,hotelWalk,origin,angle,bankStep,bankWalkAO}=place;
+const block28=inventory.filter(q=>q.district==="Front & James")
+  .concat(inventory.filter(q=>q.id==="S202" || q.id==="S382"));
+write(dir+"survey/block28/index.html",read("src/block28.html","utf8").replace("/*SITES*/",()=>
+  JSON.stringify(block28).replaceAll("<","\\u003c")));
 const sites=inventory.filter(q=>q.district==="Commercial Street"||["S104","S105","S384"].includes(q.id));
 write(dir+"commercial.html",read("src/commercial.html","utf8").replace("/*SCHEDULE*/",()=>
   JSON.stringify({grade,commercialWalks,hotelWalk,origin,angle,bankStep,bankWalkAO,sites}).replaceAll("<","\\u003c")));

@@ -225,7 +225,27 @@ const southColumbia = new Map([
   ["churchRow", [-225.8,-442,.18,.18,86]],
   ["columbiaHill", [-176,-417.4,-.82,.285,72]],
 ]);
+// Start on a public right of way and retrace the street or alley to Cherry.
+const block28 = new Map([
+  ["masonic", [-320,-553,.61,.213,78,0,"AM"]],
+  ["dispatch", [-274,-600,.95,.196,72,48.22,"H",[[-270.7,-595]]]],
+  ["butler", [-253,-596,.94,.116,62,48.22,"AF",[[-270.7,-594]]]],
+  ["block28", [-220,-538,-2.44,.102,75,97.06,"R"]],
+  ["jamesAlley", [-270.7,-591,1.56,.112,69,48.22,"AM"]],
+]);
 function visit(key, m = 0) {
+  if (block28.has(key)) {
+    const [x,y,yaw,pitch,field,join,letter,via=[]]=block28.get(key);
+    chooseWalk("cherry",join);
+    crumbs=[point(s),...via];
+    position(x,y);
+    rotate(yaw,pitch);
+    setZoom(viewZoom(pose,aspect(),Math.max(48,2*Math.atan(aspect()*Math.tan(field*Math.PI/360)/1.5)*180/Math.PI)));
+    pose.zoom=zoomTarget;
+    comparison?.preferred(letter);
+    updateUI();
+    return;
+  }
   const block31=southColumbia.get(key);
   if (block31 || key==="columbia" || key==="columbiaUpper" || key==="stacy" || key==="columbiaWalk") {
     jump(609);

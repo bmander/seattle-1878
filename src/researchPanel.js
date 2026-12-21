@@ -80,7 +80,7 @@ export function researchPanel(site, points, references, openPhoto) {
     link.target="_blank";
     const image=el("img","");
     image.src=site.mapDetail;
-    image.alt="Long waterfront building to the left of the gas works";
+    image.alt=site.district==="Front & James" ? "Block 28 above Front Street in Glover’s 1878 drawing" : "Long waterfront building to the left of the gas works";
     link.append(image,el("span","","Glover · 1878"),el("b","","Open map ↗"));
     panel.append(link);
   }

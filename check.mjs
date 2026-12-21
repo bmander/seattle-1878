@@ -756,8 +756,8 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   }
   console.log("Verified ground hops, zoom, sky, buildings, occlusion and wharf deck.");
 }
-assert.equal(controls.size, 193);
-assert.equal(measurements.length, 698);
+assert.equal(controls.size, 196);
+assert.equal(measurements.length, 709);
 for (const m of controls.values()) {
   // Rectangular chimney tops are anchored at the center of their caps.
   const radius = [74, 75, 77, 122, 233, 164, 171, 190, 277, 278, 181].includes(m.i) ? 0.5 : 0.34;
@@ -2088,7 +2088,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(sites.length, features.length);
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   const count = stage => sites.filter(s => s.stage === stage).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[130,149,16]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[132,163,14]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){
@@ -2105,6 +2105,32 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
       assert(site.controls.some(c=>c.id===id));
     }
   }
+  const block = sites.filter(site=>site.district==="Front & James");
+  assert.equal(block.length,16);
+  assert(!sites.some(s=>s.id==="R188" || s.id==="R222"));
+  for (const site of block) {
+    const [x,y,w,d,a]=site.parts[0];
+    assert(!world.valid(x,y),"No collision at "+site.id);
+    const dx=(Math.abs(w*Math.cos(a))+Math.abs(d*Math.sin(a)))/2;
+    const dy=(Math.abs(w*Math.sin(a))+Math.abs(d*Math.cos(a)))/2;
+    assert(x-dx > -309 && x+dx < -231 && y-dy > -588 && y+dy < -515,site.id);
+  }
+  for(const [id,indices] of [["S500",[203,188]],["S501",[222]]]){
+    const s=sites.find(s=>s.id===id);
+    assert.deepEqual(s.controls.map(p=>p.i),indices);
+    assert.equal(evidence(s).points.flatMap(p=>p.views).length,id==="S500"?8:3);
+  }
+  for (const path of [
+    [[-319,-504.32],[-320,-553]], [[-222,-505.12],[-220,-538]],
+    [[-270.7,-504.74],[-270.7,-595],[-274,-600]],
+    [[-270.7,-594],[-253,-596]],
+    [[-309.47,-513],[-309.47,-525],[-310.02,-529],[-310.02,-574],[-312.8,-579],[-312.8,-589.25],[-303,-589.25],[-301,-588.05],[-230.25,-589.48],[-230.25,-513.42]],
+  ]) for (let j=1;j<path.length;j++) {
+    const a=path[j-1],b=path[j];
+    assert(world.clear(...a,...b) && world.clear(...b,...a),"Block 28 blocked "+a+" to "+b);
+  }
+  assert(world.height(-244.4,-582.5)<-46.5,"Buried Butler threshold");
+  console.log("Block 28 controls, alley, sidewalks and house pad verified");
   const paired = sites.filter(s=>s.id==="S009"||s.id==="S010");
   assert.equal(paired.length,2);
   assert.equal(paired[1].controls.length,0);

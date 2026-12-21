@@ -282,7 +282,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     material.uniforms.plummerCut.value = pose.photo?.letter === "AX" && document.getElementById("cutaway").checked;
     material.uniforms.bankAO.value = pose.photo?.letter === "AO";
     material.uniforms.streetCut.value = document.getElementById("cutaway").checked
-      ? ({36: 33, 4: 57, 40: pose.photo?.crop?.stableCut ? 251 : 207, 66: 18}[pose.photo?.j] || 0) : 0;
+      ? pose.photo?.crop?.blockCut ?? ({36: 33, 4: 57, 40: pose.photo?.crop?.stableCut ? 251 : 207, 66: 18}[pose.photo?.j] || 0) : 0;
     camera.far = panorama ? 2250 : 1800;
     material.uniforms.cutaway.value =
       pose.photo?.j === 56 && document.getElementById("cutaway").checked;

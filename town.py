@@ -1,3 +1,4 @@
+import block28
 import methodist
 import columbia, peterson, twin_gables, marion
 import good_help
@@ -116,6 +117,7 @@ def profile(x,y):
   h+=w*(gasworks.grade(x,y)-h)
  if -293<x<-235 and -642<y<-599:
   h=occidental.yard(x,y,h,CP[263],occidental_fit["axes"])
+ h=block28.grade(x,y,h)
  return methodist.grade(x,y,columbia.grade(x,y,marion.grade(x,y,h)))
 cols=[-325,-319,-316,-307,-293,-275,-147,-71,109,155];rows=[-870,-744,-700,-111,-92,58,115,176,304,328,359,401,440,484,512,535,568,635,700,apron[1],apron[3]]+[y for y,z in frontGrade]
 # Calibrated 1884 Sanborn linework, including the change of bearing at Mill.
@@ -831,6 +833,7 @@ def walkstrip(x,y,X,Y,w):
   # No west boardwalk over the open water in A. Keep the random
   # sequence stable for all other walks, gardens and trees.
   m,ao=choice([16,16,22,19]),choice([16,20,21,24])
+  if x==-309.5 and v< -512.8:continue  # Covered walk in block28
   if x==-323.62 and v<front_wall.NORTH and v+dv>front_wall.SOUTH:continue
   face(m,P(0,-1),P(1,-1),P(1,1),P(0,1),ao=ao)
 walkstrip(-326.08,-555.98,-326.08,-450,2.65)
@@ -903,7 +906,7 @@ for i in range(10200):
   if -252<u<-146 and abs(v-street.edge("Columbia",-1,u,8.33)[1])<1.15:continue
   face(tint,(u-.072,v-.04,h-.11),(u+.042,v+.04,h-.076),top)
 # Bits of street furniture and maritime freight
-for x,y in [(-326,-455),(-310,-467),(-326,-497),(-310,-558),(-353,-584),(-367,-574),(-382,-564)]:
+for x,y in [(-326,-455),(-310,-467),(-326,-497),(-306.1,-575.37),(-353,-584),(-367,-574),(-382,-564)]:
  z=land(x,y);chunk(x,y,2);block(x,y,1.45,1.07)
  for i in range(2):
   X=x-.36+i*.74;Y=y+U(-.17,.17);r=U(.25,.35);h=U(.82,1.16)
@@ -914,7 +917,7 @@ for x,y in [(-326,-455),(-310,-467),(-326,-497),(-310,-558),(-353,-584),(-367,-5
    pole(13,(X+r*.85*cos(a),Y+r*.85*sin(a),z),(X+r*cos(a),Y+r*sin(a),z+.46*h),.007,.007,4)
    pole(13,(X+r*cos(a),Y+r*sin(a),z+.46*h),(X+r*.85*cos(a),Y+r*.85*sin(a),z+h),.007,.007,4)
 for _ in range(24):rand.getrandbits(32)
-for x,y in [(-325,-441),(-311,-539),(-390,-558),(-347,-584)]:
+for x,y in [(-325,-441),(-305.5,-573.39),(-390,-558),(-347,-584)]:
  z=land(x,y);chunk(x,y,2);block(x,y,1.6,2.45)
  for j in range(2):
   X=x+j*.64
@@ -937,19 +940,9 @@ for x,y in [(-323,-426),(-311,-493),(-386,-561),(-430,-553)]:
     if j%2==0:pole(22,(X,Y,z+.61),pt(j),.032,.032,5)
    box(13,x+.936*a,Y,z+.8,.09,.11,.77)
   pole(22,(x+.74*a,y+1.2,z+.71),(x+.56*a,y+3.73,z+.45),.053)
-# The tree and second pole just west of the existing pole in Kellog.
-# Depth inferred from the sidewalk. The crown is deliberately irregular.
-x,y=-312.2,-540.7
-chunk(x,y,1);h=land(x,y);block(x,y,.42,.42)
-pole(39,(x,y,h-.3),(x+.18,y,h+8.21),.215,.085)
-for j in range(27):
- a=2.4*j;r=U(1.04,2.64)
- u=x+r*cos(a);v=y+r*sin(a);w=h+U(4.4,9.6)-r*.38
- pole(39,(x,y,h+2.9),(u,v,w),.076,.028,5)
- for k in range(30):
-  b=U(0,2*pi);q=U(-1.3,1.3);l=U(.42,1.31)
-  c=u+l*cos(b);d=v+l*sin(b);f=w+q
-  face(choice([38,37,40]),(u,v,w),(c,d,f),(c+.5*cos(b+1.3),d+.5*sin(b+1.3),f+U(.16,.73)))
+# Kellog's pole stays on the outer edge of the walk. The tree beside
+# the exterior stair now uses the same foliage as the rest of block 28.
+chunk(-311.7,-529.6,1)
 pole(22,(-311.7,-529.6,-51.73),(-311.7,-529.6,-34.9),.091,.066)
 block(-311.7,-529.6,.19,.19)
 # Hanging grocery board under the transom, visible looking south.
@@ -986,6 +979,7 @@ twins=twin_gables.build(sys.modules[__name__],twin_index)
 marion_walk=marion.build(sys.modules[__name__],marion_indices)
 columbia_walk=columbia.build(sys.modules[__name__],marion_indices)
 methodist.grounds(sys.modules[__name__],methodist_walk)
+block28.build(sys.modules[__name__])
 fittings.save()
 for k,data in bins.items():write(k,data)
 info=dict(methodist=methodist_walk,columbia=columbia_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])

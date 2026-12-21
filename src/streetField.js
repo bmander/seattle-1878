@@ -9,7 +9,10 @@ export function streetField() {
     h = 2880,
     data = new Uint8Array(w * h * 4);
   for (let i = 0; i < data.length; i += 4) data[i] = data[i + 2] = 255;
-  for (const { name, axis } of survey.roads) {
+  // The service lane on the 1884 plan has lighter wear and no public
+  // street reservation. End its track in the adjoining cartways.
+  const alley = { name: "Block 28 alley", axis: [[-270.7,-505],[-270.7,-597]] };
+  for (const { name, axis } of [...survey.roads,alley]) {
     for (let k = 1; k < axis.length; k++) {
       const [x, y] = axis[k - 1],
         [u, v] = axis[k],
@@ -34,6 +37,7 @@ export function streetField() {
           const shore = T.MathUtils.smoothstep(-X, 135, 319);
           const lower = T.MathUtils.smoothstep(-Y, 80, 510);
           let wear = 1.58 + 1.65 * shore * lower + 0.6 * lower;
+          if (name === alley.name) wear = 1.32;
           if (name === "Front") wear = 2.3 + 3.75 * T.MathUtils.smoothstep(-Y, 60, 385);
           if (name === "Cherry") wear = 1.82 + 3.04 * shore;
           if (name === "Mill") wear = 5.62;

@@ -117,8 +117,21 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     // cut only for a close-up containing the stable's measured peak.
     const stableCut=q.j===40 && scale>=3 && left<=.695 && left+1/scale>=.695 &&
       top<=.484 && top+1/scale>=.484;
-    q.crop = { left, top, scale, schoolCut, stableCut };
-    $("occlusion").hidden = !cut.has(q.j) && !schoolCut;
+    // At these early stations the later commercial roofs can completely
+    // hide the measured gables. Only cut back to a selected, visible mark.
+    const target = selected && scale >= 3 && q.marks.find(m => m.id === selected &&
+      [188,203,222].includes(m.i) && m.obs[0]>=left && m.obs[0]<=left+1/scale &&
+      m.obs[1]>=top && m.obs[1]<=top+1/scale);
+    let blockCut;
+    if (target) {
+      const peak = target.i===222 ? target : q.marks.find(m=>m.i===203) || target;
+      const depth = Math.hypot(...peak.xyz.map((v,i)=>v-q.cam[i]));
+      blockCut = depth - (peak.i===222 ? 2.6 : peak.i===203 ? 8 : 20);
+    }
+    q.crop = { left, top, scale, schoolCut, stableCut, blockCut };
+    $("occlusion").hidden = !cut.has(q.j) && !schoolCut && !blockCut;
+    if (q.j===18) $("hideLabel").textContent=blockCut ? "Clear foreground and show earlier Mill frontage" : "Show earlier Mill frontage";
+    if (q.j===42) $("hideLabel").textContent=blockCut ? "Clear foreground before Masonic Hall" : "Hide blocks in front of school";
     Object.assign($("original").style, {
       width: scale * 100 + "%",
       height: scale * 100 + "%",
@@ -406,6 +419,15 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
              G:[607/1400,548/915,5.2], AC:[1691/1920,488/1225,8] },
     };
     if (marion[p.i]?.[q.letter]) crop(...marion[p.i][q.letter]);
+    else if ([188,203,222].includes(p.i)) {
+      const {w,h}=camera(q);
+      const frame=({
+        AM:[1133,558,540],AK:[314,687,567],AD:[2228,1420,632],
+        AV:p.i===222?[2011,908,276]:[1456,884,357],
+        AE:p.i===222?[1080,416,340]:[111,337,343],AF:[661,373,318],
+      })[q.letter];
+      if(frame) crop(frame[0]/w,frame[1]/h,w/frame[2]);
+    }
     else if (p.i===332 || p.i===262) {
       const {w,h}=camera(q);
       const [dx,dy,span]=({S:[0,101,383],AD:[39,89,525],P:[20,32,304],

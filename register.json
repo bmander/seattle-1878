@@ -1971,8 +1971,11 @@
     "feature": "back end of yesler hall"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "H",
+   "E"
+  ],
+  "notes": "The rear eave is measured in the two Cherry Street views. Glover shows a tall square front at the lower end. The added western section connects that roof to the covered walk on Front. Its windows and sign are inferred.",
   "parts": [
    [
     -283.97372,
@@ -1980,9 +1983,17 @@
     12.26,
     23.72,
     1.5708
+   ],
+   [
+    -302.085,
+    -521.43,
+    12.12,
+    12.37,
+    -1.5708
    ]
   ],
-  "mesh": "town"
+  "mesh": "town",
+  "walk": "masonic"
  },
  {
   "id": "S203",
@@ -4750,29 +4761,6 @@
   "walk": "arlington"
  },
  {
-  "id": "R222",
-  "name": "Hillory Butler home",
-  "district": "Cherry & James",
-  "stage": "review",
-  "controls": [
-   {
-    "i": 222,
-    "id": "OV6KKLJ4MH6XW",
-    "feature": "Hillory Butler Home"
-   }
-  ],
-  "views": [
-   "AF",
-   "AE"
-  ],
-  "notes": "Identify the house in AF and AE and check survival into 1878.",
-  "point": [
-   -244.18813640026082,
-   -582.5148668125217
-  ],
-  "source": "https://viewfinder.bmander.com/world?sta=JBMLNIQFMHCZW&focus=Q4TPL4XNVZGHI"
- },
- {
   "id": "R251",
   "name": "Brown church",
   "district": "First Hill",
@@ -4871,28 +4859,6 @@
    -152.11416182210957
   ],
   "source": "https://viewfinder.bmander.com/world?sta=E2H53KJRYPU7Q&focus=XO4XFU6MQKDD6"
- },
- {
-  "id": "R188",
-  "name": "Settler building",
-  "district": "Front Street",
-  "stage": "review",
-  "controls": [
-   {
-    "i": 188,
-    "id": "BOB2NWLZLQZNC",
-    "feature": "southeast edge of settler building"
-   }
-  ],
-  "views": [
-   "AE"
-  ],
-  "notes": "Use the southeast corner in AE to search later views for a surviving facade.",
-  "point": [
-   -290.907689274309,
-   -551.6883113841682
-  ],
-  "source": "https://viewfinder.bmander.com/world?sta=XBJQNM7K52GFK&focus=MQ26V5UFOKH4W"
  },
  {
   "id": "R290",
@@ -8126,5 +8092,392 @@
    -25.7086
   ],
   "rayGap": 0.11
+ },
+ {
+  "id": "S500",
+  "name": "Masonic Hall and Jamieson’s shop",
+  "district": "Front & James",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 203,
+    "id": "KF5X5X6QN4POG",
+    "feature": "West gable peak"
+   },
+   {
+    "i": 188,
+    "id": "BOB2NWLZLQZNC",
+    "feature": "Southeast eave"
+   }
+  ],
+  "views": [
+   "H",
+   "E"
+  ],
+  "notes": "The three upper openings and long south eave recur in AK, AM and AV. Glover labels this roof 12, Masonic Hall. W. G. Jamieson fitted up the lower floor for watches, jewelry, silverware and musical goods in January 1878. The sign lettering is conjectural.",
+  "parts": [
+   [
+    -298.98782,
+    -547.1247,
+    8.44321,
+    15.63026,
+    -1.5708
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://www.loc.gov/item/75696660/",
+  "walk": "masonic"
+ },
+ {
+  "id": "S501",
+  "name": "Hillory Butler house · probable site",
+  "district": "Front & James",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 222,
+    "id": "OV6KKLJ4MH6XW",
+    "feature": "West gable peak"
+   }
+  ],
+  "views": [],
+  "notes": "The small white gable above Yesler’s house is measured in AE, AF and AV. The name comes from Viewfinder. The little house on James in Glover is a possible continuation. Its survival on this exact spot in May 1878 and its occupant are uncertain.",
+  "parts": [
+   [
+    -239.11314,
+    -582.51487,
+    6.18,
+    9.62,
+    -1.5708
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://www.loc.gov/item/75696660/",
+  "walk": "butler"
+ },
+ {
+  "id": "S502",
+  "name": "House behind Masonic Hall",
+  "district": "Front & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [],
+  "notes": "J. L. Jamieson advertised a temporary watch repair room at his residence behind Masonic Hall. A dwelling appears in the rear yard on the 1884 sheet. Its roof, orientation and identification with the watchmaker’s home are estimates.",
+  "parts": [
+   [
+    -280.66,
+    -546.64,
+    7.56,
+    8.98,
+    -1.5708
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://www.loc.gov/item/75696660/",
+  "mapDetail": "survey/block28/glover.jpg",
+  "walk": "jamesAlley"
+ },
+ {
+  "id": "S503",
+  "name": "Dispatch Building · likely site",
+  "district": "Front & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [],
+  "notes": "The Dispatch printed its James Street address in April 1878. On May 1 Dr. G. V. Calhoun advertised office No. 1 in the building opposite the Occidental. The tall range beside the alley in Glover is a likely match. Its exact frontage and lettering are inferred.",
+  "parts": [
+   [
+    -262.55,
+    -577.66,
+    8.5,
+    16.84,
+    0.0
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://www.loc.gov/item/75696660/",
+  "mapDetail": "survey/block28/glover.jpg",
+  "walk": "dispatch"
+ },
+ {
+  "id": "S504",
+  "name": "James Street office · west",
+  "district": "Front & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [],
+  "notes": "An attorney advertised next door to the Dispatch in January 1878. The 1884 plan shows two one-storey law offices to the east. The division and use of this particular doorway in May are uncertain.",
+  "parts": [
+   [
+    -255.34,
+    -581.875,
+    4.73,
+    9.17,
+    0.0
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://www.loc.gov/item/75696660/",
+  "mapDetail": "survey/block28/glover.jpg",
+  "walk": "dispatch"
+ },
+ {
+  "id": "S505",
+  "name": "James Street office · east",
+  "district": "Front & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [],
+  "notes": "Glover shows a low roof beside the taller James Street range. Two offices are separated here in 1884. Carrying both divisions back six years is tentative.",
+  "parts": [
+   [
+    -250.19,
+    -582.255,
+    4.65,
+    8.41,
+    0.0
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://www.loc.gov/item/75696660/",
+  "mapDetail": "survey/block28/glover.jpg",
+  "walk": "dispatch"
+ },
+ {
+  "id": "S506",
+  "name": "Narrow shop below Yesler Hall",
+  "district": "Front & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "H",
+   "E"
+  ],
+  "notes": "A low section adjoins the high corner in Glover. The later plan shows a narrow office here. The canopy continues along Front in both street views.",
+  "parts": [
+   [
+    -301.285,
+    -529.92,
+    4.26,
+    13.97,
+    -1.5708
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://www.loc.gov/item/75696660/",
+  "mapDetail": "survey/block28/glover.jpg",
+  "walk": "masonic"
+ },
+ {
+  "id": "S507",
+  "name": "Front Street hardware range",
+  "district": "Front & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "H",
+   "E"
+  ],
+  "notes": "Glover shows a deep range here. The hardware label and depth come from the later plan. The projecting sign seen down Front in H belongs farther north, so the business here in May is uncertain.",
+  "parts": [
+   [
+    -296.1,
+    -534.66,
+    5.18,
+    24.34,
+    -1.5708
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://www.loc.gov/item/75696660/",
+  "mapDetail": "survey/block28/glover.jpg",
+  "walk": "masonic"
+ },
+ {
+  "id": "S508",
+  "name": "Shop beside the outside stair",
+  "district": "Front & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "H"
+  ],
+  "notes": "A narrow unit ends the run before the outside stair in H. The later map marks a bakery and oven. There is no firm identification of a baker here in May.",
+  "parts": [
+   [
+    -302.065,
+    -539.34,
+    3.54,
+    12.41,
+    -1.5708
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://www.loc.gov/item/75696660/",
+  "mapDetail": "survey/block28/glover.jpg",
+  "walk": "masonic"
+ },
+ {
+  "id": "S509",
+  "name": "Front Street shop · north of the trees",
+  "district": "Front & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "H",
+   "E"
+  ],
+  "notes": "A low parapet follows the hall under the common awning in Glover. The division follows the later express office. Its 1878 tenant is unknown.",
+  "parts": [
+   [
+    -300.18,
+    -554.91,
+    5.93,
+    16.18,
+    -1.5708
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://www.loc.gov/item/75696660/",
+  "mapDetail": "survey/block28/glover.jpg",
+  "walk": "masonic"
+ },
+ {
+  "id": "S510",
+  "name": "Middle shop on the covered walk",
+  "district": "Front & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "E",
+   "H"
+  ],
+  "notes": "The stepped parapets in E and Glover support a short front here. Its width follows the bay later occupied by a candy manufactory. The later use and brick construction are omitted.",
+  "parts": [
+   [
+    -300.445,
+    -561.02,
+    5.69,
+    15.65,
+    -1.5708
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://www.loc.gov/item/75696660/",
+  "mapDetail": "survey/block28/glover.jpg",
+  "walk": "masonic"
+ },
+ {
+  "id": "S511",
+  "name": "End shop at the garden",
+  "district": "Front & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "H",
+   "E"
+  ],
+  "notes": "The continuous covered walk ends at the trees before the first Yesler house. Glover and H suggest a low shop at the break. The later lot division supplies its approximate width.",
+  "parts": [
+   [
+    -300.925,
+    -567.82,
+    7.23,
+    14.69,
+    -1.5708
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://www.loc.gov/item/75696660/",
+  "mapDetail": "survey/block28/glover.jpg",
+  "walk": "masonic"
+ },
+ {
+  "id": "S512",
+  "name": "Second Street · taller gable",
+  "district": "Front & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [],
+  "notes": "Glover shows a pair of gabled roofs below Second. The taller mass is placed near the lodging range on the 1884 sheet. Its setback, gallery and openings are interpretations.",
+  "parts": [
+   [
+    -242.83,
+    -548.65,
+    8.02,
+    13.78,
+    1.5708
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://www.loc.gov/item/75696660/",
+  "mapDetail": "survey/block28/glover.jpg",
+  "walk": "block28"
+ },
+ {
+  "id": "S513",
+  "name": "Second Street · southern gable",
+  "district": "Front & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [],
+  "notes": "The adjoining narrower roof is interpreted as a separate dwelling on the same uphill frontage. The later plan has a different arrangement, so this position is approximate.",
+  "parts": [
+   [
+    -241.53,
+    -558.68,
+    7.46,
+    11.38,
+    1.5708
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://www.loc.gov/item/75696660/",
+  "mapDetail": "survey/block28/glover.jpg",
+  "walk": "block28"
+ },
+ {
+  "id": "S514",
+  "name": "Loft on the east side of the alley",
+  "district": "Front & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [],
+  "notes": "The taller of the back buildings in Glover is placed near the outbuilding opposite the hall yard on the later plat. A loft and double doors are inferred.",
+  "parts": [
+   [
+    -262.58,
+    -555.6,
+    5.86,
+    7.64,
+    -1.5708
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://www.loc.gov/item/75696660/",
+  "mapDetail": "survey/block28/glover.jpg",
+  "walk": "jamesAlley"
+ },
+ {
+  "id": "S515",
+  "name": "Small shed west of the alley",
+  "district": "Front & James",
+  "stage": "estimate",
+  "controls": [],
+  "views": [],
+  "notes": "A low detached roof stands beside the larger service range in the drawing. Its relation to the later outbuildings is uncertain.",
+  "parts": [
+   [
+    -275.68,
+    -561.72,
+    4.65,
+    5.48,
+    -1.5708
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://www.loc.gov/item/75696660/",
+  "mapDetail": "survey/block28/glover.jpg",
+  "walk": "jamesAlley"
  }
 ]

@@ -350,7 +350,10 @@ def build_place(t):
   z=t.land(a,b) if a<=155 else ridge(a,b)
   if a>155:h=max(2,t.peterson.backdrop(a,b,z+h)-z)
   x,y=frame(u,v)
-  L(39,(x,y,z-.71),(x,y,z+h),.021*h,.037,5)
+  # Preserve the other seeded trees when clearing the James cartway
+  # and the new shop porches and alley at block 28.
+  plant=not (-275<a<-231 and -601<b<-584)
+  if plant:L(39,(x,y,z-.71),(x,y,z+h),.021*h,.037,5)
   for k in range(9):
    f=k/9
    r=h*(.12*(1-f)+.014 if not broad else .19*sin(.5+f*2.5))
@@ -359,7 +362,8 @@ def build_place(t):
     u0=j*.898+k*2.47
     def leaf(a):
      return (x+r*rng.uniform(.74,1.29)*cos(a),y+r*rng.uniform(.74,1.27)*sin(a),top+r*rng.uniform(-.32,.36))
-    F(rng.choice([37,38,40]),(x,y,top+.146*h),leaf(u0),leaf(u0+.86))
+    branch=rng.choice([37,38,40]),(x,y,top+.146*h),leaf(u0),leaf(u0+.86)
+    if plant:F(*branch)
  for j in range(120):
   X=rng.uniform(166,358);Y=rng.uniform(-856,-536)
   tree(*local(X,Y),rng.uniform(5,21),j%6==0)

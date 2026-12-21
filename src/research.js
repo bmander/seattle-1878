@@ -208,6 +208,7 @@ export function chapters(site) {
   const { id, district } = site;
   const result = [];
   const add = (...names) => result.push(...names);
+  if (district === "Front & James" || id === "S202") add("From Cherry to the Occidental · block 28");
   if (id === "S218") add("The Little White Church");
   if (id === "S306") add("Our Lady of Good Help");
   if (site.ridgePicks) add("South of Columbia · block 31");
@@ -270,6 +271,25 @@ export function researchFor(site, points) {
     if (!docs.has(url)) docs.set(url, label);
   }
   const study = key => link(...files[key]);
+  if (district === "Front & James" || id === "S202") {
+    link("Block 28 · compare the maps and walk the block","survey/block28/index.html#"+id);
+    link("Sanborn · Seattle, 1884","https://www.loc.gov/item/sanborn09315_001/");
+    const paper=(caption,issue)=>link(caption,"https://washingtondigitalnewspapers.org/?a=d&d="+issue);
+    if(id==="S500"){
+      paper("Show windows and sidewalk · December 28, 1877","DAILINT18771228.1.3");
+      paper("Jamieson moves in · January 12, 1878","PSD18780112.1.5");
+    }
+    if(id==="S501") link("1879 directory · Hillory Butler","https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll2/id/2618");
+    if(id==="S502") {
+      paper("Watch repair behind the hall · May 10, 1878","DAILINT18780510.1.1");
+      paper("J. L. Jamieson · July 20, 1878","PSD18780720.1.4");
+    }
+    if(["S503","S504","S505"].includes(id)){
+      paper("Next door to the Dispatch · January 15, 1878","DAILINT18780115.1.1");
+      paper("Dispatch · James Street, April 13, 1878","PSD18780413.1.2");
+      paper("Calhoun’s office · May 1, 1878","DAILINT18780501.1.1");
+    }
+  }
   if (["S218","S497","S498"].includes(id)) {
     link("Compare the church and parsonage", "survey/methodist/index.html");
     link("The White Church · Seattle Public Library, 15012","https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2216");
