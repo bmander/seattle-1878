@@ -29,8 +29,6 @@ roofs = {
  458:(465,316,-78,7,10,2.1,1,24,'gable','','Spring slope · small gable','A low triangular end and a darker roof appear below Professor’s Row. F does not show the base.'),
  459:(600,298,-97,7.6,9,2.5,1,1,'gable','','Gable beside the schoolhouse','The little pale peak just north of the schoolhouse clears the roof of the Weed house in F. Its separation from the school is estimated.'),
  460:(357,468,-302,5.4,8,1.8,1,2,'front','','Narrow Front Street building','A pale square front and short roof stand just south of porch 242. The image does not establish continuity with the earlier John Denny site.'),
- 461:(665,463,-302,6.9,10,2.35,1,1,'front','BA','Stepped front beside the Denny gable','Three tall openings face the bay under a raised central board. BA shows the earlier arrangement next to the little gable. The ridge behind is uncertain.'),
- 462:(791,380,-235,6.2,6.35,2.15,1,22,'loft','AZ','Small gable above the Frye home','The end shows between trees above the Frye roof. A small building in the same opening in AZ supports a short footprint on the lower side of Second.'),
  463:(851,310,-157,8,11,2.85,2,1,'gallery','AB','Gallery above Madison','Two attic openings and a shaded band across the front distinguish the bright gable uphill from the Frye home. AB looks back across this slope, but the school hides part of the block.'),
  464:(916,318,-140,7,9,2.7,1,20,'gable','','Dark roof beside the gallery','A smaller gable sits between the gallery house and the square tower. Its lower wall merges into the fence line.'),
  465:(1064,301,-101,8,9,2.5,2,1,'gable','S','Third · gable south of the tower','The pale upper wall and dark roof appear at the left edge of S above the long low roof. The intervening walls are hidden.'),
@@ -108,7 +106,6 @@ def building(t,n,row):
     side=form in ('side','veranda','pierSide')
     floor=({478:-54.06,479:-53.12,480:-53.31,481:-53.17}[n] if pier
            else t.land(west,Y)+min(.83,max(.31,z-rise-3.63*levels-.1-t.land(west,Y))))
-    if n==461:floor=-47.34
     eave=z-rise
     trim=16 if pier or form=='loft' else 1
     box,face=t.box,t.face
@@ -140,11 +137,7 @@ def building(t,n,row):
         box(trim,X,Y+s*(w/2+.02),eave-.14,d+.21,.13,.16)
     if form=='front':
         box(paint,west-.34,Y,eave-.1,.24,w,rise+.04)
-        span=w*.46 if n==461 else w+.18
-        box(trim,west-.36,Y,z-.14,.34,span,.22)
-        if n==461:
-            box(paint,west-.35,Y,z-.2,.27,span,.62)
-            face(paint,(west-.49,Y-span/2,z+.42),(west-.49,Y+span/2,z+.42),(west-.49,Y,z+1.36))
+        box(trim,west-.36,Y,z-.14,.34,w+.18,.22)
     if not pier and form not in ('loft','front') and n not in (458,459,471):
         a,b=(X,Y+.23*w) if side else (X+d*.19,Y)
         box(17,a,b,z-.85,.51,.54,1.49)
@@ -175,10 +168,7 @@ def building(t,n,row):
     box(18,door-.08,Y,floor,.07,1.02,2.18)
     for j in range(levels):
         for s in ([-1,1] if j==0 else [-1,0,1]):
-            if n==461:
-                sash(door,Y+s*w*.31,floor+.83,1.08,2.26)
-            else:
-                sash(door,Y+s*w*.31,floor+j*step+.64,.94,min(step-.94,1.78),lit=(n+3*j+s)%13==0)
+            sash(door,Y+s*w*.31,floor+j*step+.64,.94,min(1.78,step-.94),lit=(n+3*j+s)%13==0)
         for k in range(1,4):
             a=west+k*d/4
             sill=floor+j*step+.73
@@ -269,13 +259,6 @@ def build(t):
     for n,row in roofs.items():
         building(t,n,row)
     t.chunk()
-    # The west wall under the long Frye eave shows two dark sashes.
-    x,y,z=t.CP[89]
-    x-=4.43
-    for v in (y+3.25,y+9.1):
-        b=t.land(*t.CP[89][:2])+1.34
-        t.box(1,x+.05,v,b-.09,.17,1.22,1.94)
-        t.face(6,(x-.05,v-.45,b),(x-.05,v+.45,b),(x-.05,v+.45,b+1.71),(x-.05,v-.45,b+1.71),uv=True)
     # S shows the portico across the wide house and the porch next door.
     for idx,depth in [(327,2.1),(326,1.55)]:
         x,y,z=t.CP[idx]

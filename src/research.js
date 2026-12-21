@@ -72,7 +72,14 @@ const twins = {
   text: "Two homes shared the long porch at the southeast corner of Second and Marion. Look between the middle posts for the two doors. The 1884 Sanborn plan shows a pair of one-and-a-half-storey dwellings, each with a short rear wing. In 1888 the map labels the pair “Furnished Rms.”",
   reconstruction: "Peterson’s two wharf views set the width and porch height. The pierced brackets and rail follow a close view from about 1887–88. The stairs, paint and date of the ornament are uncertain.",
 };
+const marionSites = new Set(["S004","S006","S007","S068","S461","S462"]);
 export const histories = {
+  S004: { title: "Frye barn", text: "Look just north of the house in AZ. The ridge ends above a narrow boarded wall and the roof continues down over a lower bay. By June 1878 the stepped front on Front Street hides much of this end of the barn." },
+  S006: { title: "The Frye home on Marion", text: "The house was already here when the photographer of AZ looked across the beach. Follow the south gable, attic window and chimney in G to distinguish it from the trees and fence in Peterson’s later waterfront view. The three views suggest a main block about 6.9 by 8.5 metres." },
+  S007: { title: "House 6 above the Frye home", text: "The clearest view comes in winter. Follow the fence uphill from the Frye home in BA to the tall white gable. The ridge is still visible through the trees in F. The Viewfinder number identifies the house in the photographs. Its occupant remains unknown." },
+  S068: { title: "The first gable south of Marion", text: "The corner looks like a very small cottage from the wharf. Looking along Front in G reveals a much longer building running uphill. The gable near this spot in the earlier photograph AZ is a different control point." },
+  S461: { title: "The stepped front on Front Street", text: "The tall front appears about 1.7 metres higher in F than in the winter view BA, assuming the same frontage line. The top corners give that estimate. Both window centres and both lower corners agree. This is consistent with the building being raised during street work. Its identity and the cause of the shift remain uncertain." },
+  S462: { title: "Small gable near Second Street", text: "The short ridge peeking out over the trees above the Frye home may be the roof in AZ and BA. Its sightlines meet at a shallow angle. Keeping the walls behind the Second Street fence moves the near peak about 1.7 metres from the intersection, so its position and depth remain uncertain." },
   S009: { ...twins, title: "The Marion end · later 822 Second" },
   S010: { ...twins, title: "The south half · later 820 Second" },
   S306: {
@@ -236,7 +243,8 @@ export function chapters(site) {
   if (id === "S063") add("The Occidental Brotherhood Building");
   if (id === "S064") add("Baxter’s store at Front and Madison");
   else if (district === "Waterfront") add("The mill and Yesler’s wharf");
-  if (id === "S009" || id === "S010") add("The twin gables at Second and Marion");
+  if (marionSites.has(id)) add("Six buildings on Marion");
+  else if (id === "S009" || id === "S010") add("The twin gables at Second and Marion");
   else if (district === "First Hill" && !["S000","S001","S002","S005","S441"].includes(id)) add("Looking south from Denny Hill");
   if (district === "Front Street") add("Front Street grade");
   if (district === "Cherry & James" || ["S202","S203","S207"].includes(id)) add("The Cherry Street ascent");
@@ -254,6 +262,8 @@ export function researchFor(site, points) {
     if (!docs.has(url)) docs.set(url, label);
   }
   const study = key => link(...files[key]);
+  if (id==="S461") link("Test the earlier height · BA and F","Marion.html#case");
+  if (marionSites.has(id)) link("Nine views · compare the rooflines","Marion.html#"+id);
   if (site.evidence) link(site.evidence.endsWith(".pdf") ? "Drawing and newspaper clippings · PDF" : "Drawing, parcel records and clippings", site.evidence);
   entry.studies?.forEach(study);
   if (district === "Gas Cove") study("gasworks");

@@ -2168,3 +2168,40 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   }
   console.log("AU camera clearance",ground.distance.toFixed(3),"m and 12 hillside roof controls verified");
 }
+
+// Native scan diagnostics are distinct from the scaled fitting-tool picks.
+{
+  const {studies,scans,facade}=JSON.parse(fs.readFileSync("public/survey/marion.json"));
+  assert(fs.existsSync("dist/Marion.html"));
+  assert.equal(Object.keys(scans).length,9);
+  let marks=0, crossings=0;
+  for (const [id,site] of Object.entries(studies)){
+    const item=map.inventory.find(s=>s.id===id);
+    assert.deepEqual(site.parts,item.parts);
+    if(site.cp)assert(site.rays.Peak.gap<.12,id);
+    for(const [l,v] of Object.entries(site.views)){
+      assert(photos.find(p=>p.letter===l).j===scans[l]);
+      const keys=Object.keys(v.marks);
+      marks+=keys.length;
+      for(const line of site.lines) for (const key of line)assert(v.model[key],id+" "+key);
+      if(keys.length>=3)assert(v.offset.rms<=v.rms+.01);
+      else assert.equal(v.offset,null);
+    }
+    for(const [key,r] of Object.entries(site.rays)){
+      crossings++;
+      assert(r.angle>=5 && r.scans.length>=2);
+      for(const l of r.scans)assert(site.views[l].marks[key]);
+      if(id==="S461")assert(!r.scans.includes("BA"));
+    }
+  }
+  assert.equal(marks,112);
+  assert.equal(crossings,27);
+  assert(studies.S006.views.BA.check && studies.S006.views.BA.rms<2.2);
+  const BA=studies.S461.views.BA;
+  assert(BA.check && BA.rms>13 && BA.offset.rms<2 && BA.offset.up< -1.5);
+  assert(facade.lift>1.5 && facade.lift<1.9 && facade.heldRms<.15);
+  assert(Object.keys(facade.pairs).length===6);
+  const [x,,width]=studies.S462.parts[0];
+  assert(x+width/2<=-228);
+  console.log("Verified Marion intersections, winter checks and frontage height comparison.");
+}

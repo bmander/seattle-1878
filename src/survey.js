@@ -195,7 +195,10 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     const main = q.letter==="AS" && ["uppermain","coveyard"].includes(id) ? id : null;
     const gas = id==="gasworks" && ["AS","AU"].includes(q.letter);
     const millhill = id==="millhill" && q.letter==="K";
-    wharfSite = q.letter === "F" && inventory.find(s => s.id === id && s.detailF);
+    wharfSite = id && inventory.find(s => s.id === id && (
+      (q.letter === "F" && s.detailF) ||
+      (["S004","S461","S462"].includes(s.id) && s.views.includes(q.letter))
+    ));
     const madison = id==="madison" && ["F","AL"].includes(q.letter);
     stack=id==="stack" && !!stackViews[q.letter];
     roofs=id==="roofs" && !!roofViews[q.letter];
@@ -323,8 +326,15 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       // Aim for about 80 metres across, retaining context on wide panoramas.
       if (spot) crop(...spot.uv, Math.min(5, spot.width/80));
       else if(wharfSite){
-        const [u,v]=wharfSite.detailF;
-        crop(u/1600,(v+22)/905,7);
+        if(q.letter==="BA"){
+          const [u,v]={S461:[960,300],S462:[1085,245],S004:[940,291]}[wharfSite.id];
+          crop(u/1400,v/585,4.6);
+        } else if(q.letter==="AC") crop(1600/1920,490/1225,8);
+        else if(q.letter==="AZ") crop(893/1600,300/687,6.5);
+        else {
+          const [u,v]=wharfSite.detailF;
+          crop(u/1600,(v+22)/905,7);
+        }
       }
       else if(stack){
         const [u,v]=stackViews[q.letter];
@@ -355,7 +365,19 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       N: [1080/1920, 683/1259, 12], O: [1052/1920, 655/1222, 12],
       AL: [405/1900, 498/1278, 12], T: [65/2586, 456/1124, 12],
     };
-    if (p.i===246 && twins[q.letter]) crop(...twins[q.letter]);
+    // Compare the whole Marion slope from the Frye ridge. Other surveyed
+    // marks open closer to the individual gable, including partial views.
+    const marion = {
+      89: { F:[823/1600,426/905,3.08], AZ:[771/1600,324/687,2.74],
+            BA:[1088/1400,265/585,2.53], G:[1020/1400,435/915,4.4], AB:[1680/2200,680/1508,7] },
+      90: { F:[656/1600,456/905,7], AZ:[644/1600,366/687,6.2], AV:[579/3000,821/1612,12] },
+      247: { F:[965/1600,395/905,7], BA:[1240/1400,231/585,5.4],
+             AL:[166/1900,505/1278,9], AB:[1419/2200,637/1508,7] },
+      328: { F:[1004/1600,490/905,8.2], S:[80/1920,635/1483,9.5],
+             G:[607/1400,548/915,5.2], AC:[1691/1920,488/1225,8] },
+    };
+    if (marion[p.i]?.[q.letter]) crop(...marion[p.i][q.letter]);
+    else if (p.i===246 && twins[q.letter]) crop(...twins[q.letter]);
     else if (p.i===269 && q.letter==="P") crop(.485,.294,2.55);
     else if(p.i===269 && q.letter==="AV") crop(.76,.597,7);
     else if(p.i===178 && q.letter==="P") crop(.866,.35,1.54);

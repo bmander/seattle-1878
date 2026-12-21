@@ -287,6 +287,10 @@ function draw() {
   $("legend").hidden = !active($("lines"));
 }
 const evidence = {
+  S004: "90 fixes the barn peak. AZ separates the north lean-to from the main span. The fence hides the foot. AV checks the short ridge.",
+  S006: "89 fixes the south peak. Compare the two west windows in AZ and F with BA. G resolves the attic sash. AB is only a ridge check through the trees.",
+  S007: "247 fixes the near gable. BA shows the lower north wing and the small peak on the porch. AL and AB check the ridge alone.",
+  S068: "328 is the first peak south of Marion. F and S show one west sash and the cluster of openings uphill. G looks back along the street.",
   S139: "AN shows a single loft sash. N and AJ show the projecting cornice from the south. Check the snow view O. Base uses the revised openings at the starting dimensions.",
   S140: "Five capitals divide the four tall lights in AN. N and O show the edge of the cornice. Omit snow and walk levels. Base uses the revised openings at the starting dimensions.",
   S127: "Thirteen lights per row in N, numbered north to south. Check O for the arched middle row and square heads above. Base uses the same count before fitting.",

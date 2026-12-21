@@ -219,6 +219,20 @@ const sideTrips = new Map([
   ["corner", [-9, -0.35, -0.43, 0.17]],
 ]);
 function visit(key, m = 0) {
+  const marionViews = {
+    marion4: [-291,-282,.48,.20], marion6: [-287,-316,.89,.24],
+    marion7: [-253,-316,.76,.35], marion68: [-315,-323,-.5,.18],
+  };
+  if (marionViews[key]) {
+    const [x,y,yaw,pitch] = marionViews[key];
+    jump(609);
+    crumbs=[point(s),[-315,-316],[x,-316],[x,y]];
+    position(x,y);
+    rotate(yaw,pitch);
+    comparison?.preferred(key==="marion4"?"AZ":key==="marion7"?"BA":"F");
+    updateUI();
+    return;
+  }
   if (key === "dennyhome") {
     jump(609);
     crumbs = [point(s), [-315,-303], [-314,-295]];

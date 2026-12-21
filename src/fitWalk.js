@@ -92,6 +92,18 @@ export function applySite(info, id, p) {
   const site = info.inventory.find((x) => x.id === id);
   site.parts = site.parts.map((part, i) => (s.fixedParts?.includes(i) ? part : box(part)));
   const turn = (p[3] * Math.PI) / 180;
+  if (info.marion?.[id]) {
+    const entry = info.marion[id];
+    const [first,end] = s.obstacles;
+    entry.replace = s.obstacles;
+    entry.lots = [...site.parts];
+    for(const [a,b,c,d] of info.obstacles.slice(first+site.parts.length,end))
+      entry.lots.push(box([(a+c)/2,(b+d)/2,c-a,d-b,0]));
+    entry.origin = mapping([...entry.origin,s.center[2]]).slice(0,2);
+    entry.axis = [Math.cos(turn),Math.sin(turn)];
+    entry.treads = entry.treads.map(([a,b,v,z,w]) =>
+      [a*du,b*du,v*dv,move([s.center[0],s.center[1],z])[2],w*dv]);
+  }
   if (info.stewart?.[id]) {
     const entry = info.stewart[id];
     entry.origin = mapping([...entry.origin, s.center[2]]).slice(0,2);

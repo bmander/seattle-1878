@@ -96,6 +96,10 @@ class Fittings:
   for i in [0,3]:pts[sh[i]][2]=z+4.08
   from fit_landmarks import landmarks
   specs.update(landmarks(self))
+  import fit_marion
+  for i in fit_marion.ids:
+   key=f"S{i:03d}"
+   specs[key]=fit_marion.cage(i,self.runs[key])
   import brown_church, fit_brown
   specs['S001']=fit_brown.cage(self.runs['S001'], self.t.CP[336], brown_church.dimensions, brown_church.floor_drop)
   import plymouth_church, fit_plymouth

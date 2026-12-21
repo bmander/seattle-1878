@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marion Street · Six buildings in nine views</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:clamp(14px,2.5vw,36px);max-width:1330px;background:#111a22;color:#faf2df;font:16px/1.5 system-ui}
+header,nav,.row,#tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header,.row,#tools{justify-content:space-between}
+h1,h2{font:normal clamp(27px,4vw,46px)/1.15 Georgia,serif;margin:.15em 0}h2{font-size:26px}p{margin:.6em 0;color:#d2dbe1}small{font-size:12px;font-weight:bold;color:#f4cc8a;letter-spacing:1.6px}
+button,select,a{color:#ffda95;background:none;border:1px solid #495969;border-radius:22px;text-decoration:none;padding:8px 14px;font:600 14px system-ui;cursor:pointer}
+option{color:#172634;background:#f7f1e6}select{max-width:100%}button:hover,a:hover,select:hover{background:#213444}button[aria-pressed=true]{background:#ffda95;color:#111a22;border-color:#ffda95}
+#tools{margin:18px 0 12px}nav{gap:5px}nav button{padding:7px 13px}
+#plate{display:block;width:100%;background:#26323b;border-radius:7px;overflow:hidden;touch-action:pan-y}svg text{font:bold 5px system-ui;fill:#fff7e3;paint-order:stroke;stroke:#09131d;stroke-width:1.6;stroke-linejoin:round}
+#caption{font:15px/1.45 system-ui;color:#b4c6d2;margin:9px 0 15px}b{color:#ffda95}
+#toggle{display:flex;flex-wrap:wrap;gap:16px;font-size:14px}input{accent-color:#ffc979}#slider{width:min(250px,40vw);vertical-align:middle}
+article{border-top:1px solid #45505b;padding-top:20px;display:grid;grid-template-columns:1fr 1.1fr;gap:5%;margin:18px 0 40px}
+table{font-size:14px;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:7px 0;border-bottom:1px solid #32404b;text-align:right}td:first-child,th:first-child{text-align:left}th{color:#aac1d0;font-weight:500}
+footer{border-top:1px solid #45505b;color:#b4c6d2;font-size:14px;padding-top:12px}footer p{max-width:95ch}
+@media(max-width:760px){article{display:block}article section{margin-bottom:25px}nav{gap:3px}nav button{padding:7px 8px}body{font-size:15px}select{font-size:13px}}
+#shift{font-size:14px;color:#b4f5dd}#shift label{cursor:pointer}#shift input{accent-color:#8ce6ce}
+#case{margin:28px 0;border:1px solid #485662;padding:clamp(14px,2vw,24px);border-radius:10px}#case p{max-width:86ch}
+#case h2{margin:8px 0}#panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:15px 0}#panels svg{display:block;width:100%;border-radius:5px;margin:6px 0}
+#panels section{font-size:14px;color:#cee1eb}#panels strong{color:#fff7da}
+#test{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+@media(max-width:600px){#panels{grid-template-columns:1fr}}
+</style>
+<header><div><small>SEATTLE 1878 &nbsp; / &nbsp; PHOTO STUDY</small><h1>Up Marion from Front</h1></div><a id="walk">Open the walk ↗</a></header>
+<div id="tools"><nav id="nav" aria-label="Photographs"></nav><select id="house" aria-label="Building"></select></div>
+<svg id="plate" xmlns="http://www.w3.org/2000/svg" aria-label="Historical photograph with measured points and projected building outlines"></svg>
+<div id="caption"></div>
+<div class="row"><div id="toggle"><label><input id="lines" type="checkbox" checked> Projected edges</label><label><input id="dots" type="checkbox" checked> Photo marks</label><label><input type="checkbox" id="all" checked> Neighbours</label></div>
+<label id="comparison" hidden>Photo <input type="range" id="slider" min="0" max="100" value="0"> Model</label></div>
+<p id="shift"><label><input id="trial" type="checkbox"> Test a shift</label> &nbsp; <span id="result"></span></p>
+<article>
+<section><small id="number"></small><h2 id="title"></h2><p id="notes"></p><p id="measure"></p><a id="edit">Open fitting tool ↗</a></section>
+<section><small>SIGHTLINE INTERSECTIONS</small><table><thead><tr><th>Feature</th><th>Scans</th><th>Angle</th><th>Gap</th></tr></thead><tbody id="table"></tbody></table></section>
+</article>
+<section id="case">
+<small>FRONT STREET &nbsp; / &nbsp; S461</small>
+<h2>Was the tall front raised?</h2>
+<p>The winter view shows a tall square front below the barn. In June 1878 it appears higher, with a lower section on its left. Compare the two window centres, the top corners and the bottom of the tall panel.</p>
+<div id="panels"><section><strong>BA · Winter, 1871–77</strong><svg id="winter" viewBox="885 256 178 111"></svg>Gold shows the 1878 position. Mint shows the test height.</section><section><strong>F · June 1878</strong><svg id="summer" viewBox="580 416 195 121.6"></svg>The low section is excluded from the comparison.</section></div>
+<div id="test"><label>Lower the front in BA &nbsp;<input type="range" min="0" max="3" step=".01" value="1.7" id="drop"></label><b id="metres"></b><button id="restore">Fit top corners</button><button id="zero">No shift</button></div>
+<p id="diagnosis"></p>
+<p>These estimates assume the same building on the same frontage line. Letting the earlier facade sit two metres farther uphill or downhill changes the inferred rise to about 1.6–1.8 m. The close agreement is consistent with a lift. It cannot prove the building’s identity, the method used, or a change of grade across the block.</p>
+</section>
+<footer><p><b>Reading the overlay</b> · White dots are observations in the original scans. Gold lines show where the selected building projects from the 1878 model, including hidden edges. Blue outlines show nearby buildings with observations in that view. Choose a building to see its measurements. The 1878 ground, trees and buildings can differ from earlier photographs.</p>
+<p><b>Reading the table</b> · Each feature is triangulated on its own using the fixed Viewfinder cameras. The angle is the widest acute crossing of its sightlines. The gap is the distance from that free solution to the constrained model point. We omit angles below 5°. These gaps measure agreement with the model. They cannot establish survey accuracy. The ridge controls contributed to the original camera solutions.</p>
+<p>The Frye home and barn appear before the Front Street fill in AZ. The winter photograph BA shows House 6 above them and a lower street frontage. The shift test slides the whole selected structure horizontally across the view and vertically, at fixed horizontal range. The dashed mint outline is a diagnostic. Camera errors and uncertain marks can also cause shifts. No correction is applied to the town. The small gable behind the barn remains unplaced.</p></footer>
+<script>
+const data=/*STUDY*/, media=/*IMAGES*/{}, model=/*RENDERS*/{};
+const $=id=>document.getElementById(id), buildings=data.studies;
+const views={
+ F:[823,426,1600/3.08,905/3.08,"Peterson from the wharf · June 1878"],
+ AZ:[771,324,1600/2.74,687/2.74,"Front Street before the fill · 1865–71"],
+ BA:[1088,265,1400/2.53,585/2.53,"Winter waterfront · 1871–77"],
+ G:[840,489,630,294,"The Elephant Store · looking north along Front"],
+ S:[155,622,310,180,"Peterson · Columbia hillside"],
+ AV:[566,804,302,140,"Across the livery stable · the barn in the distance"],
+ AB:[1550,651,530,251,"University cupola · ridge marks in the trees"],
+ AL:[165,492,240,130,"From King Street · House 6 in foliage"],
+ AC:[1634,480,260,120,"South of Yesler’s wharf · possible match for the stepped front"]
+};
+const base="./";
+let [key,requested]=location.hash.slice(1).split("-");
+if(!Object.hasOwn(buildings,key))key="S006";
+let scan=Object.hasOwn(buildings[key].views,requested)?requested:"F";
+for(const l of Object.keys(views)){
+ const b=document.createElement("button"); b.textContent=l;b.title=views[l][4];
+ b.onclick=()=>{scan=l;if(!buildings[key].views[l])key=Object.keys(buildings).find(k=>buildings[k].views[l]);draw()};
+ $("nav").append(b);
+}
+for(const [k,h] of Object.entries(buildings))$("house").add(new Option(k+" · "+h.name,k));
+$("house").onchange=e=>{key=e.target.value;if(!buildings[key].views[scan])scan="F";draw()};
+for(const k of ["lines","dots","all","trial"])$(k).onchange=draw;
+function blend(){const r=$("render");if(r)r.setAttribute("opacity",$("slider").value/100)}
+$("slider").oninput=blend;
+function imageURL(l){return media[l]||"survey/"+data.scans[l]+".jpg"}
+function draw(){
+ const h=buildings[key],v=h.views[scan], [cx,cy,w,t,title]=views[scan],left=cx-w/2,top=cy-t/2;
+ $("house").value=key;
+ for(const b of $("nav").children)b.setAttribute("aria-pressed",b.textContent===scan);
+ $("shift").hidden=!v.offset;
+ if(v.offset){
+  const {right,up,rms}=v.offset;
+  $("result").textContent=Math.abs(right).toFixed(2)+" m "+(right>0?"right":"left")+" · "+Math.abs(up).toFixed(2)+" m "+(up>0?"up":"down")+" · "+v.rms.toFixed(2)+" → "+rms.toFixed(2)+" px RMS at fixed range";
+ }
+ const plate=$("plate");
+ plate.setAttribute("viewBox",[left,top,w,t].join(" "));
+ plate.style.aspectRatio=w+"/"+t;
+ plate.replaceChildren();
+ function svg(tag,attrs){
+  const el=document.createElementNS(plate.namespaceURI,tag);
+  for(const [k,x] of Object.entries(attrs))el.setAttribute(k,x);
+  plate.append(el);return el;
+ }
+ const [W,H]=data.sizes[scan];
+ svg("image",{href:imageURL(scan),width:W,height:H});
+ $("comparison").hidden=!model[scan];
+ if(model[scan])svg("image",{id:"render",href:model[scan],x:left,y:top,width:w,height:t,preserveAspectRatio:"none"});
+ blend();
+ for(const [k,b] of Object.entries(buildings).sort(([a],[c])=>Number(a===key)-Number(c===key))){
+  const one=k===key,q=b.views[scan];if(!q||(!one&&!$("all").checked))continue;
+  const color=one?"#ffd27c":"#8de6ff";
+  if($("lines").checked)for(const edge of b.lines){
+   const pts=edge.map(n=>q.model[n].join(",")).join(" ");
+   for(const bg of [true,false])svg("polyline",{points:pts,stroke:bg?"#0a1622":color,fill:"none",opacity:bg?.45:one?.97:.73,"stroke-width":(bg?3.1:one?1.65:1.25),"vector-effect":"non-scaling-stroke"});
+  }
+  if(one && q.offset && $("trial").checked){
+   const lines=k==="S461"&&scan==="BA"?[outline]:b.lines;
+   for(const edge of lines)svg("polyline",{points:edge.map(n=>q.offset.model[n].join(",")).join(" "),stroke:"#64ffcb",fill:"none","stroke-dasharray":"6 3","stroke-width":2,"vector-effect":"non-scaling-stroke"});
+  }
+  if($("dots").checked)for(const [name,[x,y]] of Object.entries(q.marks)){
+    const dot=svg("circle",{cx:x,cy:y,r:w*(one?.0036:.0025),stroke:"#141a21","stroke-width":w*.0011,fill:"#fff"});
+    const label=document.createElementNS(plate.namespaceURI,"title");
+    label.textContent=k+" · "+name;dot.append(label);
+  }
+  if($("lines").checked){
+    const [x,y]=q.model.Peak;
+    const label=svg("text",{x,y:y-w*.009,"text-anchor":"middle",style:"cursor:pointer;font-size:"+w*Math.max(.012,10/plate.clientWidth)+"px;stroke-width:"+w*.003+"px;fill:"+color});
+    label.textContent=k;label.onclick=()=>{key=k;draw()};
+  }
+ }
+ $("caption").textContent=scan+" · "+title;
+ $("number").textContent=key+"   /   "+(h.cp?"VIEWFINDER "+h.cp:"PROVISIONAL");
+ $("title").textContent=h.name;
+ $("notes").textContent=h.notes;
+ const [, ,a,b]=h.parts[0];
+ const count=Object.keys(v.marks).length;
+ $("measure").innerHTML="<b>"+a.toFixed(1)+" × "+b.toFixed(1)+" m</b> main walls<br>"+scan+" · "+count+(count===1?" mark":" marks")+" · "+v.rms.toFixed(2)+" px RMS"+(v.check?" · comparison":"");
+ $("edit").hidden=!h.cp;
+ $("edit").href=base+"fit.html?site="+key+"&photo="+scan;
+ $("walk").href=base+"?photo="+scan+"&mark="+(key==="S004" && scan==="BA" ? key : data.controls[key]||key);
+ $("table").replaceChildren();
+ for(const [name,r] of Object.entries(h.rays)){
+   const tr=$("table").insertRow();
+   for(const v of [name,r.scans.join(" "),r.angle.toFixed(1)+"°",r.gap.toFixed(2)+" m"])tr.insertCell().textContent=v;
+ }
+}
+const outline=["Left cap","Right cap","Right foot","Left foot","Left cap"];
+const facade=data.facade;
+function panel(l,id){
+ const el=$(id), [width,height]=data.sizes[l], q=buildings.S461.views[l];
+ function shape(tag,attrs){
+  const node=document.createElementNS(el.namespaceURI,tag);
+  for(const [n,v] of Object.entries(attrs))node.setAttribute(n,v);
+  el.append(node);return node;
+ }
+ shape("image",{href:imageURL(l),width,height});
+ const marks=outline.slice(0,4).map(name=>q.marks[name]).concat(facade.windows[l]);
+ function trace(color){
+  const line=shape("polyline",{fill:"none",stroke:color,"stroke-width":.78});
+  const windows=[0,1].map(()=>shape("circle",{fill:"none",stroke:color,"stroke-width":.75,r:2.5}));
+  return points=>{
+   line.setAttribute("points",[...points.slice(0,4),points[0]].join(" "));
+   windows.forEach((node,i)=>{node.setAttribute("cx",points[i+4][0]);node.setAttribute("cy",points[i+4][1])});
+  }
+ }
+ if(l==="BA"){
+  trace("#ffd27c")(facade.baseline);
+  const move=trace("#63ffcc");
+  $("drop").oninput=()=>{
+   const d=Number($("drop").value);
+   $("metres").textContent=d.toFixed(2)+" m";
+   move(facade.baseline.map(([x,y],i)=>[x+d*(facade.lowered[i][0]-x)/3,y+d*(facade.lowered[i][1]-y)/3]));
+  };
+  $("restore").onclick=()=>{$("drop").value=facade.lift.toFixed(2);$("drop").oninput()};
+  $("zero").onclick=()=>{$("drop").value=0;$("drop").oninput()};
+  $("restore").onclick();
+ }else trace("#ffd27c")(marks);
+ for(const [cx,cy] of marks)shape("circle",{cx,cy,r:1.25,stroke:"#172634","stroke-width":.5,fill:"white"});
+}
+panel("BA","winter");panel("F","summer");
+const range=Object.values(facade.pairs).map(v=>v.up);
+$("diagnosis").textContent="The top corners suggest a rise of "+facade.lift.toFixed(1)+" m (about 5 ft 7 in). Across all six pairs, including the four points withheld from that estimate, the apparent changes range from "+Math.min(...range).toFixed(2)+" to "+Math.max(...range).toFixed(2)+" m. The Frye house and barn show shifts of less than 0.2 m vertically in the same winter photograph.";
+draw();
+</script>
+</html>

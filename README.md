@@ -376,7 +376,7 @@ Captain Leonard Felker built the house in 1853. Mary Ann Conklin managed it, and
 
 Open [the register](http://127.0.0.1:3000/?map=register) from the route map. Search by name, site ID, control number or Viewfinder ID. Select a site and use its photo buttons. The triangles, blocks and lettering printed on the Sanborn sheets belong to those maps. Colored overlays show the modeled town. Open circles are research leads only. The GeoJSON download contains each modeled site as a MultiPolygon and each lead as a Point, in longitude and latitude.
 
-The default 1878 walk has 263 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 258. The default register groups 304 generated footprints into 254 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
+The default 1878 walk has 263 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 258. The default register groups 307 generated footprints into 254 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
 
 * 130 sites use one or more Viewfinder features. A single chimney, sign or roof point can constrain the position without establishing the entire footprint, occupancy or date.
 * 133 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
@@ -723,6 +723,18 @@ Open `survey/houses/` for matching views of the previous and current geometry. D
 
 The three upper lots at 123, 190 and 275 have estimated cuts into the slope to keep their uphill entries clear. Window spacing and porch depths follow visible elevations where possible. Occluded walls, rear wings, ornament, finishes and lighting are conjectural. A still frame adds short-range contact shading using the depth buffer. The moving view skips this pass.
 
+## Six buildings on Marion
+
+[Compare the rooflines in nine views](http://127.0.0.1:3000/Marion.html). In [AZ, before Front Street was filled](http://127.0.0.1:3000/?photo=AZ&mark=MXSL6UPWZEA6W), look for the Frye home and barn. The house shows two windows toward the water and a gable facing Marion. A long lean-to extends north of the barn. Both buildings reappear above the new street frontage in [Peterson’s June 1878 photograph](http://127.0.0.1:3000/?photo=F&mark=MXSL6UPWZEA6W). The earlier scan has a broad date range, so we cannot date their construction from it.
+
+The fit keeps the Viewfinder cameras and four existing roof controls fixed. Measurements of the Frye home in F, AZ and G give a main block about 6.9 by 8.5 metres. Across nine marks in [the snow view BA](http://127.0.0.1:3000/?photo=BA&mark=MXSL6UPWZEA6W), withheld from that dimension fit, the root mean square error is about two pixels. Some of the same ridge points helped solve the cameras. Windows and roof edges are more informative checks than the ridges alone.
+
+House 6 stands farther up Marion. The narrow gable south of the street belongs to a long house. Two other identifications remain tentative. [Compare the stepped frontage in BA and F](http://127.0.0.1:3000/Marion.html#case). Holding the facade plane fixed, its two top corners indicate a rise of about 1.7 metres. Four separate checks at the lower corners and window centres agree. A two-metre change in assumed depth shifts the result by about seven centimetres. This makes a lift plausible. It leaves the earlier street level unresolved.
+
+For the small uphill gable the three sightlines span only about 15°. Keeping the rear wall out of Second Street puts the near peak 1.7 metres from its free intersection. One partly hidden roof directly behind the barn lacks a reliable match and is omitted.
+
+Run `python3 fit_marion.py` to reproduce the fits, individual sightline intersections and local register entries. Then run `python3 town.py`, `python3 research_previews.py` and `npm run build`. The walk keeps the 1878 street and yard when comparing earlier photographs.
+
 ## The twin gables at Second and Marion
 
 The two adjoining houses face west across Second. S009 is the Marion end. S010 is its southern neighbour. In the [photographs and plans](Twin-Gables.html) the row of six porch openings continues across the party line. Each door occupies the innermost opening of its half.
@@ -737,7 +749,7 @@ On the [1884 plan](https://www.loc.gov/item/sanborn09315_001/) look for 13 and 1
 
 [Peterson’s wharf view](http://127.0.0.1:3000/?photo=F) is dated June 1, 1878 in Viewfinder, a month after the evening of the walk. Start at the low white gallery above the Frye house, follow the slope past the square tower, then look below the twin gables. Four small shore buildings meet the water at the right edge. The dark trees between the roofs leave a clear diagonal up Madison.
 
-S455–S483 are 29 estimated sites. Each begins with a roof pick in the 1600 × 905 scan. The street grid, terrain, available space and plausible wall height constrain the distance along each ray. The register names describe visible shapes. They do not identify the residents. Windows, doors, hidden walls and the extent of the platforms are provisional.
+S455–S483 are 29 estimated sites. S461 and S462 now use the Marion study above. Each of the other 27 begins with a roof pick in the 1600 × 905 scan. The street grid, terrain, available space and plausible wall height constrain the distance along each ray. The register names describe visible shapes. They do not identify the residents. Windows, doors, hidden walls and the extent of the platforms are provisional.
 
 * [S · Columbia hillside](http://127.0.0.1:3000/?photo=S) continues the shore sheds to the south. The two photographs are taken from positions only about 16 metres apart. They show roof order more clearly than depth.
 * [AZ · Before the fill](http://127.0.0.1:3000/?photo=AZ) shows a similar shallow gable with a side porch at the end of the row. [AL · From King](http://127.0.0.1:3000/?photo=AL) provides a more oblique view of the paired peaks uphill. Neither view establishes exact 1878 property lines.

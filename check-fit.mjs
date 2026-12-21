@@ -91,11 +91,11 @@ for (const [id, site] of Object.entries(sites)) {
     const check = (r) => r.check && r.enabled;
     assert.equal(
       rows.length,
-      { S000: 88, S001: 28, S002: 20, S005: 25, S441: 24, S072: 22, S260: 25, S063: 47, S064: 52, S273: 13, S274: 14, S141: 83, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
+      { S004: 15, S006: 33, S007: 16, S068: 18, S000: 88, S001: 28, S002: 20, S005: 25, S441: 24, S072: 22, S260: 25, S063: 47, S064: 52, S273: 13, S274: 14, S141: 83, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
     );
     assert(rows.some(check) && rms(next) < rms(rows));
     // These drafts improve the training photos but lose on the checks.
-    assert.equal(rms(next, check) < rms(rows, check), !["S141","S406","S001","S002","S005","S441","S072","S260","S064","S273","S274"].includes(id));
+    assert.equal(rms(next, check) < rms(rows, check), !["S004","S007","S068","S141","S406","S001","S002","S005","S441","S072","S260","S064","S273","S274"].includes(id));
     assert(params.slice(0, 3).every((n) => n === 0));
     console.log(
       id,
@@ -143,7 +143,7 @@ for (const [id, site] of Object.entries(sites)) {
   // The Stewart roofs and House 5 span just a few dozen pixels in the distant views.
   // Simulate higher resolution for the noiseless recovery test so the
   // regularization prior does not dominate the synthetic measurements.
-  const synthetic = (city.stewart[id] || id === "S005" || id === "S441" || id === "S260" || id === "S072" || id === "S063" || id === "S064") ? views.map(q => ({
+  const synthetic = (city.marion[id] || city.stewart[id] || id === "S005" || id === "S441" || id === "S260" || id === "S072" || id === "S063" || id === "S064") ? views.map(q => ({
     ...q, w:q.w*8, h:q.h*8, project:pt => q.project(pt)?.map(x => x*8) ?? null,
   })) : views;
   d.obs = {};
@@ -205,6 +205,15 @@ for (const [id, site] of Object.entries(sites)) {
       near(t.height(x, y), h);
     }
   }
+  if (city.marion[id]) {
+    const t=extend({},copy);
+    const {origin:[x,y],treads}=city.marion[id];
+    for (const [a,b,v,h] of treads) {
+      const [X,Y,Z]=world(move(local([x+(a+b)/2,y+v,h])));
+      near(t.height(X,Y),Z);
+    }
+    for(const [x,y] of copy.marion[id].lots)assert(!t.valid(x,y));
+  }
   if (city.stewart[id]) {
     const t = extend({}, copy);
     const {origin:[x,y],axis:[c,s],treads} = city.stewart[id];
@@ -244,6 +253,18 @@ for (const [id, site] of Object.entries(sites)) {
       pos = object.geometry.attributes.position;
     assert(start >= 0 && end <= pos.count && end > start);
     const point = (i) => [pos.getX(i), -pos.getZ(i), pos.getY(i)];
+    if (city.marion[id] && tile === "base") {
+      // Check the actual roof, not just another projection of the editor cage.
+      for(const key of ["Peak","Far peak","Left rake","Right rake","Far left rake","Far right rake"]){
+        const target=world(site.points[key]);
+        let gap=Infinity;
+        for(let i=start;i<end;i++) if(object.geometry.attributes.ink.getX(i)===15)
+          gap=Math.min(gap,Math.hypot(...point(i).map((n,k)=>n-target[k])));
+        assert(gap<.03,id+" "+key);
+      }
+      const rows=measures(newDraft(id,views),views);
+      assert(rms(rows)<4 && rms(rows,r=>r.check)<3,id+" reprojection");
+    }
     if (id === "S063" && tile === "base") {
       const ink = object.geometry.attributes.ink;
       const glass = [];

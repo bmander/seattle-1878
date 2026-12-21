@@ -39,7 +39,7 @@ const html = read("src/index.html", "utf8").replace(
 );
 write(
   dir + "index.html",
-  html.replace("<script>/*APP*/</script>", '<script src="viewer.js?v=twinGables1"></script>'),
+  html.replace("<script>/*APP*/</script>", '<script src="viewer.js?v=marion1"></script>'),
 );
 import { cpSync } from "node:fs";
 cpSync("public/sound","dist/sound",{ recursive: true });
@@ -107,6 +107,11 @@ import { marked } from "marked";
 import { chapters } from "./src/research.js";
 import { existsSync } from "node:fs";
 cpSync("public/research", dir, {recursive:true});
+const marion = JSON.parse(read("public/survey/marion.json","utf8"));
+marion.sizes = JSON.parse(read("public/survey/thumb/sizes.json","utf8"));
+marion.controls = Object.fromEntries(inventory.filter(s=>marion.studies[s.id]).map(s=>[s.id,s.controls[0]?.id]));
+write(dir+"Marion.html",read("src/marion.html","utf8")
+  .replace("/*STUDY*/",()=>JSON.stringify(marion).replaceAll("<","\\u003c")));
 const sections = new Map();
 for (const section of read("README.md","utf8").split(/^#{2,4} /m)) {
   const [heading, ...body] = section.split("\n");

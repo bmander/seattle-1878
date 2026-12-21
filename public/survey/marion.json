@@ -1,0 +1,3944 @@
+{
+ "studies": {
+  "S004": {
+   "name": "Frye barn",
+   "notes": "The barn’s narrow gable and long lean-to appear in AZ, BA and F. The boards at its foot disappear into the fence, so the floor height is estimated.",
+   "lines": [
+    [
+     "Peak",
+     "Far peak"
+    ],
+    [
+     "Peak",
+     "Left rake",
+     "Far left rake",
+     "Far peak"
+    ],
+    [
+     "Left rake",
+     "Left foot",
+     "Far left foot",
+     "Far left rake"
+    ],
+    [
+     "Peak",
+     "Right rake",
+     "Far right rake",
+     "Far peak"
+    ],
+    [
+     "Right rake",
+     "Right foot",
+     "Far right foot",
+     "Far right rake"
+    ],
+    [
+     "Left foot",
+     "Right foot"
+    ],
+    [
+     "Left foot",
+     "Lean foot",
+     "Lean-to",
+     "Left rake"
+    ]
+   ],
+   "cp": 90,
+   "parts": [
+    [
+     -272.31055,
+     -272.75324,
+     5.9038,
+     4.7091,
+     0
+    ],
+    [
+     -272.31055,
+     -268.35469,
+     5.9038,
+     4.088,
+     0
+    ]
+   ],
+   "views": {
+    "AZ": {
+     "marks": {
+      "Left rake": [
+       610,
+       367
+      ],
+      "Right rake": [
+       641,
+       365
+      ],
+      "Far peak": [
+       667,
+       348
+      ],
+      "Far right rake": [
+       684,
+       365
+      ],
+      "Lean-to": [
+       589,
+       378
+      ],
+      "Peak": [
+       625.962,
+       347.183
+      ]
+     },
+     "model": {
+      "Peak": [
+       625.389,
+       347.814
+      ],
+      "Far peak": [
+       667.453,
+       348.899
+      ],
+      "Left rake": [
+       609.71,
+       367.593
+      ],
+      "Left foot": [
+       613.621,
+       406.696
+      ],
+      "Far left rake": [
+       651.776,
+       368.386
+      ],
+      "Far left foot": [
+       652.298,
+       406.907
+      ],
+      "Right rake": [
+       641.841,
+       365.75
+      ],
+      "Right foot": [
+       642.581,
+       405.442
+      ],
+      "Far right rake": [
+       683.916,
+       366.579
+      ],
+      "Far right foot": [
+       681.265,
+       405.673
+      ],
+      "Lean-to": [
+       587.463,
+       378.987
+      ],
+      "Lean foot": [
+       588.957,
+       407.763
+      ]
+     },
+     "rms": 1.24,
+     "check": false,
+     "offset": {
+      "right": 0.023,
+      "up": 0.101,
+      "rms": 0.83,
+      "model": {
+       "Peak": [
+        625.587,
+        346.904
+       ],
+       "Far peak": [
+        667.647,
+        348.001
+       ],
+       "Left rake": [
+        609.907,
+        366.686
+       ],
+       "Left foot": [
+        613.818,
+        405.788
+       ],
+       "Far left rake": [
+        651.97,
+        367.493
+       ],
+       "Far left foot": [
+        652.492,
+        406.012
+       ],
+       "Right rake": [
+        642.04,
+        364.833
+       ],
+       "Right foot": [
+        642.78,
+        404.525
+       ],
+       "Far right rake": [
+        684.111,
+        365.676
+       ],
+       "Far right foot": [
+        681.461,
+        404.768
+       ],
+       "Lean-to": [
+        587.658,
+        378.088
+       ],
+       "Lean foot": [
+        589.152,
+        406.864
+       ]
+      }
+     }
+    },
+    "F": {
+     "marks": {
+      "Left rake": [
+       614,
+       461
+      ],
+      "Right rake": [
+       650,
+       461
+      ],
+      "Lean-to": [
+       588,
+       471
+      ],
+      "Peak": [
+       632.258,
+       444.342
+      ]
+     },
+     "model": {
+      "Peak": [
+       632.551,
+       443.812
+      ],
+      "Far peak": [
+       658.789,
+       444.148
+      ],
+      "Left rake": [
+       614.556,
+       461.192
+      ],
+      "Left foot": [
+       617.989,
+       496.467
+      ],
+      "Far left rake": [
+       641.017,
+       461.222
+      ],
+      "Far left foot": [
+       642.282,
+       495.923
+      ],
+      "Right rake": [
+       651.2,
+       460.413
+      ],
+      "Right foot": [
+       650.981,
+       496.003
+      ],
+      "Far right rake": [
+       677.206,
+       460.456
+      ],
+      "Far right foot": [
+       674.898,
+       495.463
+      ],
+      "Lean-to": [
+       588.635,
+       470.858
+      ],
+      "Lean foot": [
+       589.704,
+       496.865
+      ]
+     },
+     "rms": 0.85,
+     "check": false,
+     "offset": {
+      "right": -0.083,
+      "up": -0.032,
+      "rms": 0.46,
+      "model": {
+       "Peak": [
+        631.878,
+        444.08
+       ],
+       "Far peak": [
+        658.128,
+        444.412
+       ],
+       "Left rake": [
+        613.886,
+        461.46
+       ],
+       "Left foot": [
+        617.318,
+        496.735
+       ],
+       "Far left rake": [
+        640.358,
+        461.484
+       ],
+       "Far left foot": [
+        641.623,
+        496.186
+       ],
+       "Right rake": [
+        650.525,
+        460.682
+       ],
+       "Right foot": [
+        650.306,
+        496.272
+       ],
+       "Far right rake": [
+        676.543,
+        460.721
+       ],
+       "Far right foot": [
+        674.234,
+        495.728
+       ],
+       "Lean-to": [
+        587.967,
+        471.124
+       ],
+       "Lean foot": [
+        589.037,
+        497.131
+       ]
+      }
+     }
+    },
+    "BA": {
+     "marks": {
+      "Left rake": [
+       919,
+       292
+      ],
+      "Right rake": [
+       951,
+       291
+      ],
+      "Lean-to": [
+       896,
+       301
+      ]
+     },
+     "model": {
+      "Peak": [
+       936.064,
+       275.287
+      ],
+      "Far peak": [
+       960.241,
+       276.117
+      ],
+      "Left rake": [
+       920.405,
+       291.217
+      ],
+      "Left foot": [
+       923.926,
+       322.571
+      ],
+      "Far left rake": [
+       944.71,
+       291.803
+      ],
+      "Far left foot": [
+       946.249,
+       322.677
+      ],
+      "Right rake": [
+       952.776,
+       289.59
+      ],
+      "Right foot": [
+       953.09,
+       321.376
+      ],
+      "Far right rake": [
+       976.818,
+       290.207
+      ],
+      "Far right foot": [
+       975.194,
+       321.5
+      ],
+      "Lean-to": [
+       897.715,
+       300.478
+      ],
+      "Lean foot": [
+       899.008,
+       323.592
+      ]
+     },
+     "rms": 1.91,
+     "check": false,
+     "offset": {
+      "right": -0.229,
+      "up": -0.119,
+      "rms": 0.4,
+      "model": {
+       "Peak": [
+        934.425,
+        276.199
+       ],
+       "Far peak": [
+        958.625,
+        277.015
+       ],
+       "Left rake": [
+        918.775,
+        292.123
+       ],
+       "Left foot": [
+        922.295,
+        323.476
+       ],
+       "Far left rake": [
+        943.103,
+        292.696
+       ],
+       "Far left foot": [
+        944.639,
+        323.57
+       ],
+       "Right rake": [
+        951.128,
+        290.506
+       ],
+       "Right foot": [
+        951.443,
+        322.289
+       ],
+       "Far right rake": [
+        975.194,
+        291.108
+       ],
+       "Far right foot": [
+        973.569,
+        322.4
+       ],
+       "Lean-to": [
+        896.097,
+        301.378
+       ],
+       "Lean foot": [
+        897.389,
+        324.491
+       ]
+      }
+     }
+    },
+    "AV": {
+     "marks": {
+      "Far peak": [
+       605,
+       810
+      ],
+      "Peak": [
+       574.526,
+       809.211
+      ]
+     },
+     "model": {
+      "Peak": [
+       574.964,
+       808.782
+      ],
+      "Far peak": [
+       607.633,
+       809.532
+      ],
+      "Left rake": [
+       568.929,
+       819.579
+      ],
+      "Left foot": [
+       570.212,
+       842.479
+      ],
+      "Far left rake": [
+       601.526,
+       820.232
+      ],
+      "Far left foot": [
+       600.184,
+       842.896
+      ],
+      "Right rake": [
+       580.451,
+       819.978
+      ],
+      "Right foot": [
+       580.59,
+       842.998
+      ],
+      "Far right rake": [
+       613.198,
+       820.632
+      ],
+      "Far right foot": [
+       610.686,
+       843.414
+      ],
+      "Lean-to": [
+       560.958,
+       825.19
+      ],
+      "Lean foot": [
+       561.319,
+       842.034
+      ]
+     },
+     "rms": 1.94,
+     "check": true,
+     "offset": null
+    }
+   },
+   "rays": {
+    "Peak": {
+     "xyz": [
+      -275.543,
+      -272.779,
+      -38.198
+     ],
+     "angle": 36.1,
+     "scans": [
+      "AZ",
+      "F",
+      "AV"
+     ],
+     "rms": 0.7,
+     "gap": 0.03
+    },
+    "Far peak": {
+     "xyz": [
+      -270.04,
+      -273.677,
+      -38.185
+     ],
+     "angle": 19.96,
+     "scans": [
+      "AZ",
+      "AV"
+     ],
+     "rms": 0.46,
+     "gap": 1.32
+    },
+    "Left rake": {
+     "xyz": [
+      -275.129,
+      -269.753,
+      -40.259
+     ],
+     "angle": 16.51,
+     "scans": [
+      "AZ",
+      "F",
+      "BA"
+     ],
+     "rms": 0.7,
+     "gap": 0.55
+    },
+    "Right rake": {
+     "xyz": [
+      -275.363,
+      -275.055,
+      -40.31
+     ],
+     "angle": 16.69,
+     "scans": [
+      "AZ",
+      "F",
+      "BA"
+     ],
+     "rms": 0.98,
+     "gap": 0.35
+    },
+    "Lean-to": {
+     "xyz": [
+      -274.559,
+      -265.6,
+      -41.364
+     ],
+     "angle": 16.36,
+     "scans": [
+      "AZ",
+      "F",
+      "BA"
+     ],
+     "rms": 0.86,
+     "gap": 1.12
+    }
+   }
+  },
+  "S006": {
+   "name": "Frye home",
+   "notes": "The south peak is point 89. Two windows on the long west wall recur in AZ and BA. F supplies the chimney and the rising fence. The exact door and path are inferred.",
+   "lines": [
+    [
+     "Peak",
+     "Far peak"
+    ],
+    [
+     "Peak",
+     "Left rake",
+     "Far left rake",
+     "Far peak"
+    ],
+    [
+     "Left rake",
+     "Left foot",
+     "Far left foot",
+     "Far left rake"
+    ],
+    [
+     "Peak",
+     "Right rake",
+     "Far right rake",
+     "Far peak"
+    ],
+    [
+     "Right rake",
+     "Right foot",
+     "Far right foot",
+     "Far right rake"
+    ],
+    [
+     "Left foot",
+     "Right foot"
+    ]
+   ],
+   "cp": 89,
+   "parts": [
+    [
+     -276.14236,
+     -300.61771,
+     6.887,
+     8.4704,
+     0
+    ]
+   ],
+   "views": {
+    "F": {
+     "marks": {
+      "Far peak": [
+       801,
+       428
+      ],
+      "Left rake": [
+       855,
+       455
+      ],
+      "Right rake": [
+       883,
+       454
+      ],
+      "Far left rake": [
+       789,
+       456
+      ],
+      "Chimney": [
+       826,
+       420
+      ],
+      "Attic": [
+       868,
+       444
+      ],
+      "West near": [
+       836,
+       469
+      ],
+      "West far": [
+       810,
+       469
+      ],
+      "Peak": [
+       869.819,
+       425.512
+      ]
+     },
+     "model": {
+      "Peak": [
+       867.759,
+       425.868
+      ],
+      "Far peak": [
+       799.367,
+       427.72
+      ],
+      "Left rake": [
+       854.461,
+       453.983
+      ],
+      "Left foot": [
+       853.866,
+       481.633
+      ],
+      "Far left rake": [
+       785.497,
+       455.478
+      ],
+      "Far left foot": [
+       788.914,
+       482.692
+      ],
+      "Right rake": [
+       881.683,
+       454.174
+      ],
+      "Right foot": [
+       879.201,
+       481.257
+      ],
+      "Far right rake": [
+       813.826,
+       455.634
+      ],
+      "Far right foot": [
+       815.22,
+       482.299
+      ],
+      "Chimney": [
+       825.52,
+       420.638
+      ],
+      "Attic": [
+       866.932,
+       441.346
+      ],
+      "Attic head": [
+       866.835,
+       435.371
+      ],
+      "Attic sill": [
+       867.03,
+       447.321
+      ],
+      "West near": [
+       833.895,
+       467.256
+      ],
+      "West far": [
+       808.172,
+       467.749
+      ]
+     },
+     "rms": 2.21,
+     "check": false,
+     "offset": {
+      "right": 0.188,
+      "up": -0.086,
+      "rms": 1.33,
+      "model": {
+       "Peak": [
+        869.376,
+        426.573
+       ],
+       "Far peak": [
+        800.962,
+        428.415
+       ],
+       "Left rake": [
+        856.096,
+        454.695
+       ],
+       "Left foot": [
+        855.499,
+        482.345
+       ],
+       "Far left rake": [
+        787.108,
+        456.181
+       ],
+       "Far left foot": [
+        790.526,
+        483.395
+       ],
+       "Right rake": [
+        883.283,
+        454.871
+       ],
+       "Right foot": [
+        880.802,
+        481.955
+       ],
+       "Far right rake": [
+        815.404,
+        456.322
+       ],
+       "Far right foot": [
+        816.8,
+        482.989
+       ],
+       "Chimney": [
+        827.127,
+        421.338
+       ],
+       "Attic": [
+        868.549,
+        442.051
+       ],
+       "Attic head": [
+        868.451,
+        436.076
+       ],
+       "Attic sill": [
+        868.647,
+        448.026
+       ],
+       "West near": [
+        835.523,
+        467.966
+       ],
+       "West far": [
+        809.791,
+        468.455
+       ]
+      }
+     }
+    },
+    "AZ": {
+     "marks": {
+      "Far peak": [
+       768,
+       323
+      ],
+      "Left rake": [
+       806,
+       353
+      ],
+      "Right rake": [
+       855,
+       352
+      ],
+      "Far left rake": [
+       746,
+       354
+      ],
+      "Attic": [
+       829,
+       337
+      ],
+      "West near": [
+       789,
+       365
+      ],
+      "West far": [
+       768,
+       366
+      ],
+      "Far left foot": [
+       750,
+       386
+      ],
+      "Peak": [
+       831.133,
+       319.278
+      ]
+     },
+     "model": {
+      "Peak": [
+       834.9,
+       320.284
+      ],
+      "Far peak": [
+       772.289,
+       324.589
+      ],
+      "Left rake": [
+       810.673,
+       351.764
+      ],
+      "Left foot": [
+       811.164,
+       383.314
+      ],
+      "Far left rake": [
+       747.972,
+       355.45
+      ],
+      "Far left foot": [
+       752.052,
+       386.166
+      ],
+      "Right rake": [
+       859.897,
+       353.048
+      ],
+      "Right foot": [
+       856.947,
+       383.977
+      ],
+      "Far right rake": [
+       797.295,
+       356.642
+      ],
+      "Far right foot": [
+       797.923,
+       386.769
+      ],
+      "Chimney": [
+       793.798,
+       315.551
+      ],
+      "Attic": [
+       834.238,
+       337.941
+      ],
+      "Attic head": [
+       834.109,
+       331.138
+      ],
+      "Attic sill": [
+       834.367,
+       344.746
+      ],
+      "West near": [
+       792.381,
+       367.466
+      ],
+      "West far": [
+       768.981,
+       368.726
+      ]
+     },
+     "rms": 4.07,
+     "check": false,
+     "offset": {
+      "right": -0.357,
+      "up": 0.123,
+      "rms": 1.79,
+      "model": {
+       "Peak": [
+        831.408,
+        319.154
+       ],
+       "Far peak": [
+        768.87,
+        323.481
+       ],
+       "Left rake": [
+        807.147,
+        350.622
+       ],
+       "Left foot": [
+        807.64,
+        382.172
+       ],
+       "Far left rake": [
+        744.521,
+        354.332
+       ],
+       "Far left foot": [
+        748.599,
+        385.047
+       ],
+       "Right rake": [
+        856.434,
+        351.926
+       ],
+       "Right foot": [
+        853.482,
+        382.854
+       ],
+       "Far right rake": [
+        793.904,
+        355.544
+       ],
+       "Far right foot": [
+        794.527,
+        385.668
+       ],
+       "Chimney": [
+        790.342,
+        314.432
+       ],
+       "Attic": [
+        830.746,
+        336.81
+       ],
+       "Attic head": [
+        830.617,
+        330.007
+       ],
+       "Attic sill": [
+        830.875,
+        343.614
+       ],
+       "West near": [
+        788.878,
+        366.33
+       ],
+       "West far": [
+        765.506,
+        367.6
+       ]
+      }
+     }
+    },
+    "G": {
+     "marks": {
+      "Chimney": [
+       981,
+       401
+      ],
+      "Attic": [
+       1020,
+       446
+      ],
+      "Attic head": [
+       1020,
+       432
+      ],
+      "Attic sill": [
+       1020,
+       460
+      ],
+      "Peak": [
+       1021.573,
+       411.871
+      ]
+     },
+     "model": {
+      "Peak": [
+       1020.69,
+       410.854
+      ],
+      "Far peak": [
+       976.207,
+       415.754
+      ],
+      "Left rake": [
+       949.175,
+       476.411
+      ],
+      "Left foot": [
+       953.043,
+       540.282
+      ],
+      "Far left rake": [
+       907.543,
+       478.574
+      ],
+      "Far left foot": [
+       913.617,
+       539.791
+      ],
+      "Right rake": [
+       1091.947,
+       476.714
+      ],
+      "Right foot": [
+       1085.669,
+       540.17
+      ],
+      "Far right rake": [
+       1044.619,
+       478.85
+      ],
+      "Far right foot": [
+       1041.25,
+       539.687
+      ],
+      "Chimney": [
+       981.312,
+       399.42
+      ],
+      "Attic": [
+       1020.026,
+       446.897
+      ],
+      "Attic head": [
+       1020.003,
+       432.987
+      ],
+      "Attic sill": [
+       1020.049,
+       460.808
+      ],
+      "West near": [
+       938.602,
+       506.45
+      ],
+      "West far": [
+       923.028,
+       506.791
+      ]
+     },
+     "rms": 1.17,
+     "check": false,
+     "offset": {
+      "right": 0.005,
+      "up": 0.001,
+      "rms": 1.17,
+      "model": {
+       "Peak": [
+        1020.79,
+        410.827
+       ],
+       "Far peak": [
+        976.303,
+        415.729
+       ],
+       "Left rake": [
+        949.275,
+        476.384
+       ],
+       "Left foot": [
+        953.144,
+        540.255
+       ],
+       "Far left rake": [
+        907.639,
+        478.549
+       ],
+       "Far left foot": [
+        913.713,
+        539.765
+       ],
+       "Right rake": [
+        1092.048,
+        476.687
+       ],
+       "Right foot": [
+        1085.77,
+        540.144
+       ],
+       "Far right rake": [
+        1044.715,
+        478.825
+       ],
+       "Far right foot": [
+        1041.346,
+        539.661
+       ],
+       "Chimney": [
+        981.411,
+        399.394
+       ],
+       "Attic": [
+        1020.127,
+        446.87
+       ],
+       "Attic head": [
+        1020.104,
+        432.96
+       ],
+       "Attic sill": [
+        1020.15,
+        460.782
+       ],
+       "West near": [
+        938.701,
+        506.424
+       ],
+       "West far": [
+        923.126,
+        506.765
+       ]
+      }
+     }
+    },
+    "BA": {
+     "marks": {
+      "Far peak": [
+       1089,
+       255
+      ],
+      "Left rake": [
+       1135,
+       278
+      ],
+      "Right rake": [
+       1160,
+       278
+      ],
+      "Far left rake": [
+       1072,
+       280
+      ],
+      "West near": [
+       1115,
+       290
+      ],
+      "West far": [
+       1094,
+       291
+      ],
+      "Far left foot": [
+       1077,
+       307
+      ],
+      "Attic": [
+       1145,
+       267
+      ],
+      "Peak": [
+       1146.307,
+       252.754
+      ]
+     },
+     "model": {
+      "Peak": [
+       1146.232,
+       252.72
+      ],
+      "Far peak": [
+       1084.482,
+       256.284
+      ],
+      "Left rake": [
+       1133.866,
+       277.649
+      ],
+      "Left foot": [
+       1133.786,
+       302.625
+      ],
+      "Far left rake": [
+       1071.73,
+       280.82
+      ],
+      "Far left foot": [
+       1075.233,
+       305.208
+      ],
+      "Right rake": [
+       1160.023,
+       278.629
+      ],
+      "Right foot": [
+       1158.12,
+       303.104
+      ],
+      "Far right rake": [
+       1098.583,
+       281.725
+      ],
+      "Far right foot": [
+       1100.178,
+       305.636
+      ],
+      "Chimney": [
+       1107.813,
+       249.051
+      ],
+      "Attic": [
+       1145.711,
+       266.696
+      ],
+      "Attic head": [
+       1145.535,
+       261.312
+      ],
+      "Attic sill": [
+       1145.888,
+       272.081
+      ],
+      "West near": [
+       1115.499,
+       290.165
+      ],
+      "West far": [
+       1092.315,
+       291.273
+      ]
+     },
+     "rms": 1.96,
+     "check": true,
+     "offset": {
+      "right": 0.116,
+      "up": 0.006,
+      "rms": 1.74,
+      "model": {
+       "Peak": [
+        1147.142,
+        252.643
+       ],
+       "Far peak": [
+        1085.372,
+        256.209
+       ],
+       "Left rake": [
+        1134.784,
+        277.574
+       ],
+       "Left foot": [
+        1134.703,
+        302.551
+       ],
+       "Far left rake": [
+        1072.628,
+        280.746
+       ],
+       "Far left foot": [
+        1076.131,
+        305.136
+       ],
+       "Right rake": [
+        1160.925,
+        278.555
+       ],
+       "Right foot": [
+        1159.023,
+        303.031
+       ],
+       "Far right rake": [
+        1099.466,
+        281.652
+       ],
+       "Far right foot": [
+        1101.063,
+        305.564
+       ],
+       "Chimney": [
+        1108.713,
+        248.975
+       ],
+       "Attic": [
+        1146.621,
+        266.621
+       ],
+       "Attic head": [
+        1146.444,
+        261.236
+       ],
+       "Attic sill": [
+        1146.798,
+        272.006
+       ],
+       "West near": [
+        1116.41,
+        290.09
+       ],
+       "West far": [
+        1093.22,
+        291.199
+       ]
+      }
+     }
+    },
+    "AB": {
+     "marks": {
+      "Peak": [
+       1678.772,
+       668.418
+      ]
+     },
+     "model": {
+      "Peak": [
+       1677.104,
+       674.227
+      ],
+      "Far peak": [
+       1737.613,
+       684.315
+      ],
+      "Left rake": [
+       1703.081,
+       703.804
+      ],
+      "Left foot": [
+       1701.895,
+       735.08
+      ],
+      "Far left rake": [
+       1763.684,
+       714.366
+      ],
+      "Far left foot": [
+       1758.896,
+       745.552
+      ],
+      "Right rake": [
+       1648.798,
+       708.695
+      ],
+      "Right foot": [
+       1651.462,
+       739.915
+      ],
+      "Far right rake": [
+       1709.023,
+       719.455
+      ],
+      "Far right foot": [
+       1708.132,
+       750.57
+      ],
+      "Chimney": [
+       1717.017,
+       672.342
+      ],
+      "Attic": [
+       1677.465,
+       691.93
+      ],
+      "Attic head": [
+       1677.683,
+       685.146
+      ],
+      "Attic sill": [
+       1677.247,
+       698.71
+      ],
+      "West near": [
+       1719.932,
+       721.499
+      ],
+      "West far": [
+       1742.511,
+       725.533
+      ]
+     },
+     "rms": 6.04,
+     "check": true,
+     "offset": null
+    }
+   },
+   "rays": {
+    "Peak": {
+     "xyz": [
+      -276.15,
+      -305.068,
+      -36.713
+     ],
+     "angle": 49.54,
+     "scans": [
+      "F",
+      "AZ",
+      "G",
+      "BA",
+      "AB"
+     ],
+     "rms": 3.28,
+     "gap": 0.08
+    },
+    "Far peak": {
+     "xyz": [
+      -278.406,
+      -297.717,
+      -36.796
+     ],
+     "angle": 17.47,
+     "scans": [
+      "F",
+      "AZ",
+      "BA"
+     ],
+     "rms": 1.58,
+     "gap": 2.77
+    },
+    "Left rake": {
+     "xyz": [
+      -281.504,
+      -306.038,
+      -40.245
+     ],
+     "angle": 17.9,
+     "scans": [
+      "F",
+      "AZ",
+      "BA"
+     ],
+     "rms": 0.51,
+     "gap": 1.91
+    },
+    "Far left rake": {
+     "xyz": [
+      -281.122,
+      -297.082,
+      -40.066
+     ],
+     "angle": 17.65,
+     "scans": [
+      "F",
+      "AZ",
+      "BA"
+     ],
+     "rms": 1.31,
+     "gap": 1.6
+    },
+    "Far left foot": {
+     "xyz": [
+      -280.82,
+      -297.304,
+      -43.412
+     ],
+     "angle": 16.35,
+     "scans": [
+      "AZ",
+      "BA"
+     ],
+     "rms": 1.08,
+     "gap": 1.55
+    },
+    "Right rake": {
+     "xyz": [
+      -274.244,
+      -306.081,
+      -40.072
+     ],
+     "angle": 17.54,
+     "scans": [
+      "F",
+      "AZ",
+      "BA"
+     ],
+     "rms": 0.4,
+     "gap": 2.05
+    },
+    "Chimney": {
+     "xyz": [
+      -276.89,
+      -300.035,
+      -36.109
+     ],
+     "angle": 49.15,
+     "scans": [
+      "F",
+      "G"
+     ],
+     "rms": 0.86,
+     "gap": 0.11
+    },
+    "Attic": {
+     "xyz": [
+      -276.131,
+      -304.777,
+      -38.585
+     ],
+     "angle": 49.53,
+     "scans": [
+      "F",
+      "AZ",
+      "G",
+      "BA"
+     ],
+     "rms": 2.81,
+     "gap": 0.2
+    },
+    "West near": {
+     "xyz": [
+      -281.118,
+      -303.209,
+      -41.573
+     ],
+     "angle": 17.83,
+     "scans": [
+      "F",
+      "AZ",
+      "BA"
+     ],
+     "rms": 1.81,
+     "gap": 1.64
+    },
+    "West far": {
+     "xyz": [
+      -280.605,
+      -299.726,
+      -41.531
+     ],
+     "angle": 17.68,
+     "scans": [
+      "F",
+      "AZ",
+      "BA"
+     ],
+     "rms": 1.51,
+     "gap": 1.14
+    }
+   }
+  },
+  "S007": {
+   "name": "House 6",
+   "notes": "The snow view BA shows three openings under an attic window and a lower wing to the north. Trees conceal most of the ground floor in F. The south porch and rear roof are estimates.",
+   "lines": [
+    [
+     "Peak",
+     "Far peak"
+    ],
+    [
+     "Peak",
+     "Left rake",
+     "Far left rake",
+     "Far peak"
+    ],
+    [
+     "Left rake",
+     "Left foot",
+     "Far left foot",
+     "Far left rake"
+    ],
+    [
+     "Peak",
+     "Right rake",
+     "Far right rake",
+     "Far peak"
+    ],
+    [
+     "Right rake",
+     "Right foot",
+     "Far right foot",
+     "Far right rake"
+    ],
+    [
+     "Left foot",
+     "Right foot"
+    ],
+    [
+     "Join foot",
+     "Wing foot",
+     "Wing eave",
+     "Join eave"
+    ],
+    [
+     "Wing eave",
+     "Wing ridge",
+     "Join ridge"
+    ]
+   ],
+   "cp": 247,
+   "parts": [
+    [
+     -235.16265,
+     -302.89659,
+     10.2579,
+     5.186,
+     0
+    ],
+    [
+     -234.8516,
+     -295.09794,
+     4.74,
+     10.4113,
+     0
+    ]
+   ],
+   "views": {
+    "F": {
+     "marks": {
+      "Left rake": [
+       951,
+       380
+      ],
+      "Right rake": [
+       986,
+       380
+      ],
+      "Far peak": [
+       1004,
+       360
+      ],
+      "Peak": [
+       968.702,
+       359.249
+      ]
+     },
+     "model": {
+      "Peak": [
+       969.23,
+       358.978
+      ],
+      "Far peak": [
+       1001.167,
+       361.862
+      ],
+      "Left rake": [
+       949.47,
+       383.744
+      ],
+      "Left foot": [
+       952.8,
+       425.415
+      ],
+      "Far left rake": [
+       981.839,
+       385.933
+      ],
+      "Far left foot": [
+       983.556,
+       426.403
+      ],
+      "Right rake": [
+       989.954,
+       382.34
+      ],
+      "Right foot": [
+       989.587,
+       424.433
+      ],
+      "Far right rake": [
+       1021.438,
+       384.584
+      ],
+      "Far right foot": [
+       1019.577,
+       425.452
+      ],
+      "Attic": [
+       970.003,
+       379.648
+      ],
+      "Wing eave": [
+       887.343,
+       397.383
+      ],
+      "Wing foot": [
+       890.296,
+       427.629
+      ],
+      "Porch corner": [
+       1029.932,
+       391.464
+      ],
+      "Join eave": [
+       960.814,
+       394.997
+      ],
+      "Join foot": [
+       962.178,
+       425.716
+      ],
+      "Wing ridge": [
+       895.531,
+       386.344
+      ],
+      "Join ridge": [
+       968.607,
+       383.82
+      ]
+     },
+     "rms": 3.51,
+     "check": false,
+     "offset": {
+      "right": -0.003,
+      "up": 0.251,
+      "rms": 2.94,
+      "model": {
+       "Peak": [
+        969.174,
+        357.047
+       ],
+       "Far peak": [
+        1001.112,
+        359.985
+       ],
+       "Left rake": [
+        949.414,
+        381.821
+       ],
+       "Left foot": [
+        952.744,
+        423.492
+       ],
+       "Far left rake": [
+        981.784,
+        384.062
+       ],
+       "Far left foot": [
+        983.502,
+        424.529
+       ],
+       "Right rake": [
+        989.898,
+        380.401
+       ],
+       "Right foot": [
+        989.531,
+        422.495
+       ],
+       "Far right rake": [
+        1021.383,
+        382.7
+       ],
+       "Far right foot": [
+        1019.522,
+        423.567
+       ],
+       "Attic": [
+        969.947,
+        377.717
+       ],
+       "Wing eave": [
+        887.289,
+        395.5
+       ],
+       "Wing foot": [
+        890.242,
+        425.747
+       ],
+       "Porch corner": [
+        1029.877,
+        389.574
+       ],
+       "Join eave": [
+        960.759,
+        393.088
+       ],
+       "Join foot": [
+        962.123,
+        423.808
+       ],
+       "Wing ridge": [
+        895.477,
+        384.475
+       ],
+       "Join ridge": [
+        968.552,
+        381.924
+       ]
+      }
+     }
+    },
+    "BA": {
+     "marks": {
+      "Left rake": [
+       1225,
+       221
+      ],
+      "Right rake": [
+       1266,
+       220
+      ],
+      "Far peak": [
+       1275,
+       198
+      ],
+      "Attic": [
+       1246,
+       216
+      ],
+      "Left foot": [
+       1230,
+       254
+      ],
+      "Right foot": [
+       1265,
+       254
+      ],
+      "Wing eave": [
+       1171,
+       237
+      ],
+      "Wing foot": [
+       1173,
+       261
+      ],
+      "Porch corner": [
+       1302,
+       224
+      ],
+      "Peak": [
+       1245.081,
+       196.437
+      ]
+     },
+     "model": {
+      "Peak": [
+       1244.714,
+       195.401
+      ],
+      "Far peak": [
+       1276.216,
+       198.683
+      ],
+      "Left rake": [
+       1226.86,
+       218.55
+      ],
+      "Left foot": [
+       1230.627,
+       256.467
+      ],
+      "Far left rake": [
+       1258.652,
+       221.257
+      ],
+      "Far left foot": [
+       1260.846,
+       258.172
+      ],
+      "Right rake": [
+       1264.261,
+       216.094
+      ],
+      "Right foot": [
+       1264.637,
+       254.583
+      ],
+      "Far right rake": [
+       1295.45,
+       218.888
+      ],
+      "Far right foot": [
+       1294.333,
+       256.347
+      ],
+      "Attic": [
+       1245.778,
+       214.242
+      ],
+      "Wing eave": [
+       1170.46,
+       233.193
+      ],
+      "Wing foot": [
+       1173.668,
+       260.632
+      ],
+      "Porch corner": [
+       1303.429,
+       224.902
+      ],
+      "Join eave": [
+       1238.029,
+       228.957
+      ],
+      "Join foot": [
+       1239.82,
+       256.986
+      ],
+      "Wing ridge": [
+       1178.215,
+       223.336
+      ],
+      "Join ridge": [
+       1245.509,
+       218.946
+      ]
+     },
+     "rms": 2.43,
+     "check": false,
+     "offset": {
+      "right": -0.04,
+      "up": -0.124,
+      "rms": 2.26,
+      "model": {
+       "Peak": [
+        1244.458,
+        196.279
+       ],
+       "Far peak": [
+        1275.967,
+        199.541
+       ],
+       "Left rake": [
+        1226.606,
+        219.425
+       ],
+       "Left foot": [
+        1230.373,
+        257.341
+       ],
+       "Far left rake": [
+        1258.403,
+        222.11
+       ],
+       "Far left foot": [
+        1260.597,
+        259.026
+       ],
+       "Right rake": [
+        1264.003,
+        216.977
+       ],
+       "Right foot": [
+        1264.38,
+        255.465
+       ],
+       "Far right rake": [
+        1295.199,
+        219.749
+       ],
+       "Far right foot": [
+        1294.082,
+        257.208
+       ],
+       "Attic": [
+        1245.523,
+        215.12
+       ],
+       "Wing eave": [
+        1170.213,
+        234.046
+       ],
+       "Wing foot": [
+        1173.421,
+        261.485
+       ],
+       "Porch corner": [
+        1303.176,
+        225.766
+       ],
+       "Join eave": [
+        1237.776,
+        229.826
+       ],
+       "Join foot": [
+        1239.567,
+        257.854
+       ],
+       "Wing ridge": [
+        1177.969,
+        224.184
+       ],
+       "Join ridge": [
+        1245.257,
+        219.809
+       ]
+      }
+     }
+    },
+    "AB": {
+     "marks": {
+      "Peak": [
+       1418.563,
+       602.767
+      ]
+     },
+     "model": {
+      "Peak": [
+       1419.161,
+       605.71
+      ],
+      "Far peak": [
+       1330.094,
+       611.804
+      ],
+      "Left rake": [
+       1436.938,
+       640.976
+      ],
+      "Left foot": [
+       1431.834,
+       696.864
+      ],
+      "Far left rake": [
+       1347.71,
+       647.654
+      ],
+      "Far left foot": [
+       1347.095,
+       704.033
+      ],
+      "Right rake": [
+       1400.162,
+       634.763
+      ],
+      "Right foot": [
+       1398.504,
+       690.616
+      ],
+      "Far right rake": [
+       1311.45,
+       641.264
+      ],
+      "Far right foot": [
+       1314.209,
+       697.614
+      ],
+      "Attic": [
+       1417.403,
+       633.361
+      ],
+      "Wing eave": [
+       1480.593,
+       669.514
+      ],
+      "Wing foot": [
+       1475.655,
+       712.061
+      ],
+      "Porch corner": [
+       1305.591,
+       649.569
+      ],
+      "Join eave": [
+       1409.958,
+       657.102
+      ],
+      "Join foot": [
+       1406.735,
+       698.987
+      ],
+      "Wing ridge": [
+       1458.896,
+       654.9
+      ],
+      "Join ridge": [
+       1388.443,
+       642.765
+      ]
+     },
+     "rms": 3.0,
+     "check": true,
+     "offset": null
+    },
+    "AL": {
+     "marks": {
+      "Peak": [
+       165.976,
+       495.246
+      ]
+     },
+     "model": {
+      "Peak": [
+       166.446,
+       493.822
+      ],
+      "Far peak": [
+       208.968,
+       495.125
+      ],
+      "Left rake": [
+       158.918,
+       508.215
+      ],
+      "Left foot": [
+       160.352,
+       533.253
+      ],
+      "Far left rake": [
+       201.401,
+       509.347
+      ],
+      "Far left foot": [
+       200.782,
+       534.055
+      ],
+      "Right rake": [
+       173.7,
+       508.29
+      ],
+      "Right foot": [
+       173.784,
+       533.452
+      ],
+      "Far right rake": [
+       216.253,
+       509.428
+      ],
+      "Far right foot": [
+       214.275,
+       534.257
+      ],
+      "Attic": [
+       166.869,
+       506.213
+      ],
+      "Wing eave": [
+       144.471,
+       514.772
+      ],
+      "Wing foot": [
+       145.96,
+       533.099
+      ],
+      "Porch corner": [
+       218.452,
+       513.829
+      ],
+      "Join eave": [
+       171.641,
+       514.981
+      ],
+      "Join foot": [
+       172.546,
+       533.495
+      ],
+      "Wing ridge": [
+       154.982,
+       508.057
+      ],
+      "Join ridge": [
+       182.187,
+       508.194
+      ]
+     },
+     "rms": 1.5,
+     "check": true,
+     "offset": null
+    }
+   },
+   "rays": {
+    "Peak": {
+     "xyz": [
+      -240.551,
+      -302.917,
+      -27.533
+     ],
+     "angle": 33.84,
+     "scans": [
+      "F",
+      "BA",
+      "AB",
+      "AL"
+     ],
+     "rms": 1.73,
+     "gap": 0.06
+    }
+   }
+  },
+  "S068": {
+   "name": "First gable south of Marion",
+   "notes": "A single window faces Front. F and S show a row of openings farther up Marion. The offset of the rear wall is uncertain.",
+   "lines": [
+    [
+     "Peak",
+     "Far peak"
+    ],
+    [
+     "Peak",
+     "Left rake",
+     "Far left rake",
+     "Far peak"
+    ],
+    [
+     "Left rake",
+     "Left foot",
+     "Far left foot",
+     "Far left rake"
+    ],
+    [
+     "Peak",
+     "Right rake",
+     "Far right rake",
+     "Far peak"
+    ],
+    [
+     "Right rake",
+     "Right foot",
+     "Far right foot",
+     "Far right rake"
+    ],
+    [
+     "Left foot",
+     "Right foot"
+    ]
+   ],
+   "cp": 328,
+   "parts": [
+    [
+     -295.53306,
+     -330.94978,
+     11.0943,
+     5.3348,
+     0
+    ]
+   ],
+   "views": {
+    "F": {
+     "marks": {
+      "Left rake": [
+       963,
+       485
+      ],
+      "Right rake": [
+       1013,
+       485
+      ],
+      "Far peak": [
+       1027,
+       463
+      ],
+      "Far right rake": [
+       1056,
+       486
+      ],
+      "West sash": [
+       983,
+       498
+      ],
+      "Right foot": [
+       1010,
+       517
+      ],
+      "Peak": [
+       986.796,
+       464.513
+      ]
+     },
+     "model": {
+      "Peak": [
+       988.638,
+       463.134
+      ],
+      "Far peak": [
+       1030.499,
+       463.123
+      ],
+      "Left rake": [
+       963.099,
+       485.519
+      ],
+      "Left foot": [
+       966.89,
+       515.963
+      ],
+      "Far left rake": [
+       1005.707,
+       484.684
+      ],
+      "Far left foot": [
+       1007.513,
+       514.091
+      ],
+      "Right rake": [
+       1015.178,
+       484.727
+      ],
+      "Right foot": [
+       1014.323,
+       515.516
+      ],
+      "Far right rake": [
+       1056.256,
+       483.913
+      ],
+      "Far right foot": [
+       1053.613,
+       513.644
+      ],
+      "West sash": [
+       985.567,
+       496.764
+      ]
+     },
+     "rms": 2.83,
+     "check": false,
+     "offset": {
+      "right": -0.222,
+      "up": -0.084,
+      "rms": 1.69,
+      "model": {
+       "Peak": [
+        986.507,
+        463.974
+       ],
+       "Far peak": [
+        1028.444,
+        463.932
+       ],
+       "Left rake": [
+        960.979,
+        486.354
+       ],
+       "Left foot": [
+        964.771,
+        516.795
+       ],
+       "Far left rake": [
+        1003.663,
+        485.488
+       ],
+       "Far left foot": [
+        1005.466,
+        514.894
+       ],
+       "Right rake": [
+        1013.034,
+        485.57
+       ],
+       "Right foot": [
+        1012.181,
+        516.356
+       ],
+       "Far right rake": [
+        1054.189,
+        484.725
+       ],
+       "Far right foot": [
+        1051.546,
+        514.454
+       ],
+       "West sash": [
+        983.438,
+        497.601
+       ]
+      }
+     }
+    },
+    "S": {
+     "marks": {
+      "Right rake": [
+       79,
+       633
+      ],
+      "Far peak": [
+       100,
+       599
+      ],
+      "Far right rake": [
+       148,
+       637
+      ],
+      "West sash": [
+       33,
+       654
+      ],
+      "Right foot": [
+       78,
+       682
+      ],
+      "Far right foot": [
+       148,
+       671
+      ],
+      "Peak": [
+       37.484,
+       600.592
+      ]
+     },
+     "model": {
+      "Peak": [
+       34.426,
+       600.901
+      ],
+      "Far peak": [
+       103.195,
+       599.673
+      ],
+      "Left rake": [
+       -6.353,
+       636.684
+      ],
+      "Left foot": [
+       0.738,
+       684.805
+      ],
+      "Far left rake": [
+       64.065,
+       633.877
+      ],
+      "Far left foot": [
+       67.748,
+       680.088
+      ],
+      "Right rake": [
+       77.825,
+       634.641
+      ],
+      "Right foot": [
+       77.332,
+       683.119
+      ],
+      "Far right rake": [
+       144.773,
+       631.914
+      ],
+      "Far right foot": [
+       141.325,
+       678.457
+      ],
+      "West sash": [
+       30.434,
+       654.103
+      ]
+     },
+     "rms": 4.91,
+     "check": false,
+     "offset": {
+      "right": 0.134,
+      "up": 0.056,
+      "rms": 4.39,
+      "model": {
+       "Peak": [
+        36.492,
+        600.003
+       ],
+       "Far peak": [
+        105.162,
+        598.815
+       ],
+       "Left rake": [
+        -4.288,
+        635.784
+       ],
+       "Left foot": [
+        2.8,
+        683.901
+       ],
+       "Far left rake": [
+        66.032,
+        633.017
+       ],
+       "Far left foot": [
+        69.716,
+        679.223
+       ],
+       "Right rake": [
+        79.889,
+        633.738
+       ],
+       "Right foot": [
+        79.393,
+        682.211
+       ],
+       "Far right rake": [
+        146.738,
+        631.051
+       ],
+       "Far right foot": [
+        143.291,
+        677.589
+       ],
+       "West sash": [
+        32.498,
+        653.201
+       ]
+      }
+     }
+    },
+    "G": {
+     "marks": {
+      "Left rake": [
+       597,
+       554
+      ],
+      "Right rake": [
+       620,
+       556
+      ],
+      "Peak": [
+       607.545,
+       502.338
+      ]
+     },
+     "model": {
+      "Peak": [
+       607.293,
+       503.305
+      ],
+      "Far peak": [
+       871.969,
+       503.532
+      ],
+      "Left rake": [
+       596.614,
+       556.217
+      ],
+      "Left foot": [
+       603.446,
+       629.565
+      ],
+      "Far left rake": [
+       857.177,
+       555.812
+      ],
+      "Far left foot": [
+       852.769,
+       628.343
+      ],
+      "Right rake": [
+       618.318,
+       557.18
+      ],
+      "Right foot": [
+       623.405,
+       632.71
+      ],
+      "Far right rake": [
+       887.365,
+       556.749
+      ],
+      "Far right foot": [
+       880.116,
+       631.414
+      ],
+      "West sash": [
+       608.342,
+       584.696
+      ]
+     },
+     "rms": 1.85,
+     "check": false,
+     "offset": {
+      "right": 0.033,
+      "up": 0.062,
+      "rms": 0.85,
+      "model": {
+       "Peak": [
+        608.073,
+        501.857
+       ],
+       "Far peak": [
+        872.737,
+        502.102
+       ],
+       "Left rake": [
+        597.382,
+        554.792
+       ],
+       "Left foot": [
+        604.215,
+        628.138
+       ],
+       "Far left rake": [
+        857.933,
+        554.404
+       ],
+       "Far left foot": [
+        853.527,
+        626.932
+       ],
+       "Right rake": [
+        619.112,
+        555.706
+       ],
+       "Right foot": [
+        624.197,
+        631.238
+       ],
+       "Far right rake": [
+        888.145,
+        555.294
+       ],
+       "Far right foot": [
+        880.897,
+        629.959
+       ],
+       "West sash": [
+        609.12,
+        583.251
+       ]
+      }
+     }
+    },
+    "AC": {
+     "marks": {
+      "Peak": [
+       1689.229,
+       488.609
+      ]
+     },
+     "model": {
+      "Peak": [
+       1690.42,
+       488.573
+      ],
+      "Far peak": [
+       1736.898,
+       488.771
+      ],
+      "Left rake": [
+       1683.571,
+       498.625
+      ],
+      "Left foot": [
+       1684.916,
+       512.83
+      ],
+      "Far left rake": [
+       1729.864,
+       498.774
+      ],
+      "Far left foot": [
+       1729.141,
+       512.908
+      ],
+      "Right rake": [
+       1696.919,
+       498.974
+      ],
+      "Right foot": [
+       1697.08,
+       513.266
+      ],
+      "Far right rake": [
+       1743.568,
+       499.123
+      ],
+      "Far right foot": [
+       1741.615,
+       513.342
+      ],
+      "West sash": [
+       1689.541,
+       504.16
+      ]
+     },
+     "rms": 1.19,
+     "check": true,
+     "offset": null
+    }
+   },
+   "rays": {
+    "Peak": {
+     "xyz": [
+      -301.352,
+      -331.043,
+      -41.595
+     ],
+     "angle": 58.01,
+     "scans": [
+      "F",
+      "S",
+      "G",
+      "AC"
+     ],
+     "rms": 1.92,
+     "gap": 0.09
+    },
+    "Left rake": {
+     "xyz": [
+      -301.32,
+      -328.003,
+      -43.804
+     ],
+     "angle": 57.63,
+     "scans": [
+      "F",
+      "G"
+     ],
+     "rms": 0.26,
+     "gap": 0.09
+    },
+    "Right rake": {
+     "xyz": [
+      -301.262,
+      -333.838,
+      -43.838
+     ],
+     "angle": 58.4,
+     "scans": [
+      "F",
+      "S",
+      "G"
+     ],
+     "rms": 1.57,
+     "gap": 0.1
+    }
+   }
+  },
+  "S461": {
+   "name": "Stepped front beside the Denny gable",
+   "notes": "The high front and paired windows are visible in F and probably BA. The lower north section is clear only in F. The match in AC remains tentative.",
+   "lines": [
+    [
+     "Low foot",
+     "Low cap",
+     "Step",
+     "Left cap",
+     "Right cap",
+     "Right foot",
+     "Left foot",
+     "Low foot"
+    ],
+    [
+     "Step",
+     "Left foot"
+    ]
+   ],
+   "cp": null,
+   "parts": [
+    [
+     -300.6425,
+     -295.5679,
+     7.8098,
+     6.0387,
+     0
+    ],
+    [
+     -301.4974,
+     -290.99375,
+     6.1,
+     3.1096,
+     0
+    ]
+   ],
+   "views": {
+    "F": {
+     "marks": {
+      "Left cap": [
+       652,
+       465
+      ],
+      "Right cap": [
+       700,
+       465
+      ],
+      "Low cap": [
+       628,
+       483
+      ],
+      "Left foot": [
+       652,
+       520
+      ],
+      "Right foot": [
+       700,
+       520
+      ],
+      "Low foot": [
+       628,
+       520
+      ],
+      "Rear eave": [
+       739,
+       486
+      ]
+     },
+     "model": {
+      "Peak": [
+       676.0,
+       466.0
+      ],
+      "Far peak": [
+       712.995,
+       465.919
+      ],
+      "Left rake": [
+       650.283,
+       487.61
+      ],
+      "Left foot": [
+       652.837,
+       520.111
+      ],
+      "Far left rake": [
+       687.749,
+       486.978
+      ],
+      "Far left foot": [
+       689.119,
+       518.694
+      ],
+      "Right rake": [
+       702.647,
+       486.784
+      ],
+      "Right foot": [
+       701.061,
+       519.668
+      ],
+      "Far right rake": [
+       739.15,
+       486.168
+      ],
+      "Far right foot": [
+       736.483,
+       518.249
+      ],
+      "Left cap": [
+       651.997,
+       465.293
+      ],
+      "Right cap": [
+       700.2,
+       464.315
+      ],
+      "Low cap": [
+       627.812,
+       483.883
+      ],
+      "Low foot": [
+       628.366,
+       520.335
+      ],
+      "Rear eave": [
+       739.15,
+       486.168
+      ],
+      "Step": [
+       652.276,
+       483.477
+      ],
+      "Left sash": [
+       672.979,
+       502.943
+      ],
+      "Right sash": [
+       688.014,
+       502.754
+      ]
+     },
+     "rms": 0.72,
+     "check": false,
+     "offset": {
+      "right": -0.038,
+      "up": 0.012,
+      "rms": 0.62,
+      "model": {
+       "Peak": [
+        675.651,
+        465.891
+       ],
+       "Far peak": [
+        712.655,
+        465.814
+       ],
+       "Left rake": [
+        649.936,
+        487.502
+       ],
+       "Left foot": [
+        652.489,
+        520.003
+       ],
+       "Far left rake": [
+        687.41,
+        486.873
+       ],
+       "Far left foot": [
+        688.78,
+        518.589
+       ],
+       "Right rake": [
+        702.296,
+        486.675
+       ],
+       "Right foot": [
+        700.709,
+        519.559
+       ],
+       "Far right rake": [
+        738.808,
+        486.061
+       ],
+       "Far right foot": [
+        736.141,
+        518.143
+       ],
+       "Left cap": [
+        651.649,
+        465.185
+       ],
+       "Right cap": [
+        699.849,
+        464.206
+       ],
+       "Low cap": [
+        627.465,
+        483.775
+       ],
+       "Low foot": [
+        628.019,
+        520.228
+       ],
+       "Rear eave": [
+        738.808,
+        486.061
+       ],
+       "Step": [
+        651.928,
+        483.369
+       ],
+       "Left sash": [
+        672.63,
+        502.835
+       ],
+       "Right sash": [
+        687.663,
+        502.645
+       ]
+      }
+     }
+    },
+    "AC": {
+     "marks": {
+      "Left cap": [
+       1593,
+       485
+      ],
+      "Right cap": [
+       1607,
+       485
+      ],
+      "Right foot": [
+       1607,
+       510
+      ]
+     },
+     "model": {
+      "Peak": [
+       1600.621,
+       485.679
+      ],
+      "Far peak": [
+       1632.603,
+       485.823
+      ],
+      "Left rake": [
+       1593.81,
+       495.318
+      ],
+      "Left foot": [
+       1594.058,
+       510.379
+      ],
+      "Far left rake": [
+       1625.655,
+       495.431
+      ],
+      "Far left foot": [
+       1624.915,
+       510.44
+      ],
+      "Right rake": [
+       1607.136,
+       495.657
+      ],
+      "Right foot": [
+       1606.322,
+       510.825
+      ],
+      "Far right rake": [
+       1639.246,
+       495.77
+      ],
+      "Far right foot": [
+       1637.414,
+       510.886
+      ],
+      "Left cap": [
+       1594.522,
+       485.017
+      ],
+      "Right cap": [
+       1606.795,
+       485.237
+      ],
+      "Low cap": [
+       1588.134,
+       493.284
+      ],
+      "Low foot": [
+       1587.827,
+       510.152
+      ],
+      "Rear eave": [
+       1639.246,
+       495.77
+      ],
+      "Step": [
+       1594.368,
+       493.434
+      ],
+      "Left sash": [
+       1599.394,
+       502.719
+      ],
+      "Right sash": [
+       1603.218,
+       502.836
+      ]
+     },
+     "rms": 1.09,
+     "check": false,
+     "offset": {
+      "right": -0.049,
+      "up": 0.084,
+      "rms": 1.01,
+      "model": {
+       "Peak": [
+        1600.412,
+        485.319
+       ],
+       "Far peak": [
+        1632.395,
+        485.464
+       ],
+       "Left rake": [
+        1593.602,
+        494.96
+       ],
+       "Left foot": [
+        1593.851,
+        510.02
+       ],
+       "Far left rake": [
+        1625.448,
+        495.073
+       ],
+       "Far left foot": [
+        1624.707,
+        510.083
+       ],
+       "Right rake": [
+        1606.926,
+        495.295
+       ],
+       "Right foot": [
+        1606.112,
+        510.463
+       ],
+       "Far right rake": [
+        1639.036,
+        495.409
+       ],
+       "Far right foot": [
+        1637.205,
+        510.525
+       ],
+       "Left cap": [
+        1594.314,
+        484.659
+       ],
+       "Right cap": [
+        1606.586,
+        484.875
+       ],
+       "Low cap": [
+        1587.927,
+        492.927
+       ],
+       "Low foot": [
+        1587.621,
+        509.795
+       ],
+       "Rear eave": [
+        1639.036,
+        495.409
+       ],
+       "Step": [
+        1594.16,
+        493.075
+       ],
+       "Left sash": [
+        1599.185,
+        502.358
+       ],
+       "Right sash": [
+        1603.009,
+        502.475
+       ]
+      }
+     }
+    },
+    "BA": {
+     "marks": {
+      "Left cap": [
+       949,
+       301
+      ],
+      "Right cap": [
+       990,
+       300
+      ],
+      "Left foot": [
+       950,
+       350
+      ],
+      "Right foot": [
+       990,
+       349
+      ]
+     },
+     "model": {
+      "Peak": [
+       969.762,
+       287.472
+      ],
+      "Far peak": [
+       1004.065,
+       288.408
+      ],
+      "Left rake": [
+       947.41,
+       307.308
+      ],
+      "Left foot": [
+       950.078,
+       336.057
+      ],
+      "Far left rake": [
+       981.984,
+       307.807
+      ],
+      "Far left foot": [
+       983.572,
+       335.935
+      ],
+      "Right rake": [
+       993.559,
+       305.225
+      ],
+      "Right foot": [
+       992.598,
+       334.494
+      ],
+      "Far right rake": [
+       1027.574,
+       305.776
+      ],
+      "Far right foot": [
+       1025.59,
+       334.404
+      ],
+      "Left cap": [
+       948.625,
+       287.488
+      ],
+      "Right cap": [
+       991.096,
+       285.326
+      ],
+      "Low cap": [
+       927.631,
+       304.587
+      ],
+      "Low foot": [
+       928.587,
+       336.846
+      ],
+      "Rear eave": [
+       1027.574,
+       305.776
+      ],
+      "Step": [
+       949.107,
+       303.594
+      ],
+      "Left sash": [
+       967.587,
+       320.331
+      ],
+      "Right sash": [
+       980.846,
+       319.786
+      ]
+     },
+     "rms": 14.24,
+     "check": true,
+     "offset": {
+      "right": -0.157,
+      "up": -1.733,
+      "rms": 1.2,
+      "model": {
+       "Peak": [
+        968.905,
+        301.624
+       ],
+       "Far peak": [
+        1003.232,
+        302.25
+       ],
+       "Left rake": [
+        946.555,
+        321.373
+       ],
+       "Left foot": [
+        949.224,
+        350.139
+       ],
+       "Far left rake": [
+        981.154,
+        321.566
+       ],
+       "Far left foot": [
+        982.74,
+        349.72
+       ],
+       "Right rake": [
+        992.701,
+        319.478
+       ],
+       "Right foot": [
+        991.739,
+        348.751
+       ],
+       "Far right rake": [
+        1026.739,
+        319.716
+       ],
+       "Far right foot": [
+        1024.755,
+        348.357
+       ],
+       "Left cap": [
+        947.771,
+        301.553
+       ],
+       "Right cap": [
+        990.237,
+        299.565
+       ],
+       "Low cap": [
+        926.779,
+        318.569
+       ],
+       "Low foot": [
+        927.734,
+        350.84
+       ],
+       "Rear eave": [
+        1026.739,
+        319.716
+       ],
+       "Step": [
+        948.253,
+        317.665
+       ],
+       "Left sash": [
+        966.731,
+        334.481
+       ],
+       "Right sash": [
+        979.988,
+        333.991
+       ]
+      }
+     }
+    }
+   },
+   "rays": {
+    "Right foot": {
+     "xyz": [
+      -304.461,
+      -298.261,
+      -47.155
+     ],
+     "angle": 32.83,
+     "scans": [
+      "F",
+      "AC"
+     ],
+     "rms": 0.63,
+     "gap": 0.48
+    },
+    "Left cap": {
+     "xyz": [
+      -305.38,
+      -292.884,
+      -41.134
+     ],
+     "angle": 32.09,
+     "scans": [
+      "F",
+      "AC"
+     ],
+     "rms": 0.06,
+     "gap": 0.66
+    },
+    "Right cap": {
+     "xyz": [
+      -304.708,
+      -298.505,
+      -41.207
+     ],
+     "angle": 32.87,
+     "scans": [
+      "F",
+      "AC"
+     ],
+     "rms": 0.35,
+     "gap": 0.14
+    }
+   }
+  },
+  "S462": {
+   "name": "Small gable above the Frye home",
+   "notes": "The likely match in AZ and BA lies close to the Second Street fence. The model keeps the east wall inside the lot. The roof ends are clearer than the lower wall and door.",
+   "lines": [
+    [
+     "Peak",
+     "Far peak"
+    ],
+    [
+     "Peak",
+     "Left rake",
+     "Far left rake",
+     "Far peak"
+    ],
+    [
+     "Left rake",
+     "Left foot",
+     "Far left foot",
+     "Far left rake"
+    ],
+    [
+     "Peak",
+     "Right rake",
+     "Far right rake",
+     "Far peak"
+    ],
+    [
+     "Right rake",
+     "Right foot",
+     "Far right foot",
+     "Far right rake"
+    ],
+    [
+     "Left foot",
+     "Right foot"
+    ]
+   ],
+   "cp": null,
+   "parts": [
+    [
+     -230.36465,
+     -273.43725,
+     4.7127,
+     4.3448,
+     0
+    ]
+   ],
+   "views": {
+    "F": {
+     "marks": {
+      "Left rake": [
+       778,
+       395
+      ],
+      "Right rake": [
+       809,
+       396
+      ],
+      "Far peak": [
+       811,
+       380
+      ],
+      "Peak": [
+       794,
+       380
+      ]
+     },
+     "model": {
+      "Peak": [
+       794.0,
+       380.0
+      ],
+      "Far peak": [
+       811.118,
+       381.07
+      ],
+      "Left rake": [
+       778.543,
+       395.28
+      ],
+      "Left foot": [
+       781.513,
+       422.219
+      ],
+      "Far left rake": [
+       795.81,
+       396.15
+      ],
+      "Far left foot": [
+       797.046,
+       422.69
+      ],
+      "Right rake": [
+       810.026,
+       394.223
+      ],
+      "Right foot": [
+       809.623,
+       421.424
+      ],
+      "Far right rake": [
+       826.99,
+       395.112
+      ],
+      "Far right foot": [
+       824.913,
+       421.908
+      ]
+     },
+     "rms": 1.2,
+     "check": false,
+     "offset": {
+      "right": -0.059,
+      "up": -0.015,
+      "rms": 1.12,
+      "model": {
+       "Peak": [
+        793.575,
+        380.113
+       ],
+       "Far peak": [
+        810.699,
+        381.181
+       ],
+       "Left rake": [
+        778.12,
+        395.392
+       ],
+       "Left foot": [
+        781.09,
+        422.331
+       ],
+       "Far left rake": [
+        795.392,
+        396.261
+       ],
+       "Far left foot": [
+        796.628,
+        422.801
+       ],
+       "Right rake": [
+        809.6,
+        394.336
+       ],
+       "Right foot": [
+        809.197,
+        421.537
+       ],
+       "Far right rake": [
+        826.57,
+        395.223
+       ],
+       "Far right foot": [
+        824.492,
+        422.02
+       ]
+      }
+     }
+    },
+    "AZ": {
+     "marks": {
+      "Peak": [
+       889,
+       278
+      ],
+      "Left rake": [
+       876,
+       296
+      ],
+      "Right rake": [
+       902,
+       295
+      ],
+      "Far peak": [
+       919,
+       279
+      ],
+      "Far right rake": [
+       932,
+       296
+      ],
+      "Right foot": [
+       903,
+       326
+      ]
+     },
+     "model": {
+      "Peak": [
+       885.694,
+       279.848
+      ],
+      "Far peak": [
+       914.232,
+       281.389
+      ],
+      "Left rake": [
+       871.211,
+       297.644
+      ],
+      "Left foot": [
+       874.818,
+       328.037
+      ],
+      "Far left rake": [
+       899.777,
+       298.987
+      ],
+      "Far left foot": [
+       900.549,
+       328.954
+      ],
+      "Right rake": [
+       900.981,
+       295.401
+      ],
+      "Right foot": [
+       901.422,
+       326.299
+      ],
+      "Far right rake": [
+       929.499,
+       296.782
+      ],
+      "Far right foot": [
+       927.114,
+       327.242
+      ]
+     },
+     "rms": 3.63,
+     "check": false,
+     "offset": {
+      "right": 0.366,
+      "up": 0.142,
+      "rms": 1.66,
+      "model": {
+       "Peak": [
+        888.686,
+        278.621
+       ],
+       "Far peak": [
+        917.193,
+        280.176
+       ],
+       "Left rake": [
+        874.189,
+        296.423
+       ],
+       "Left foot": [
+        877.798,
+        326.817
+       ],
+       "Far left rake": [
+        902.723,
+        297.78
+       ],
+       "Far left foot": [
+        903.5,
+        327.746
+       ],
+       "Right rake": [
+        903.989,
+        294.169
+       ],
+       "Right foot": [
+        904.428,
+        325.068
+       ],
+       "Far right rake": [
+        932.474,
+        295.563
+       ],
+       "Far right foot": [
+        930.091,
+        326.022
+       ]
+      }
+     }
+    },
+    "BA": {
+     "marks": {
+      "Peak": [
+       1085,
+       219
+      ],
+      "Left rake": [
+       1071,
+       235
+      ],
+      "Right rake": [
+       1099,
+       234
+      ],
+      "Far peak": [
+       1100,
+       220
+      ],
+      "Far right rake": [
+       1113,
+       235
+      ],
+      "Left foot": [
+       1075,
+       258
+      ]
+     },
+     "model": {
+      "Peak": [
+       1085.771,
+       220.746
+      ],
+      "Far peak": [
+       1102.05,
+       221.973
+      ],
+      "Left rake": [
+       1071.981,
+       234.981
+      ],
+      "Left foot": [
+       1075.091,
+       259.272
+      ],
+      "Far left rake": [
+       1088.353,
+       236.044
+      ],
+      "Far left foot": [
+       1089.824,
+       259.987
+      ],
+      "Right rake": [
+       1100.528,
+       233.156
+      ],
+      "Right foot": [
+       1100.592,
+       257.818
+      ],
+      "Far right rake": [
+       1116.708,
+       234.248
+      ],
+      "Far right foot": [
+       1115.171,
+       258.552
+      ]
+     },
+     "rms": 2.3,
+     "check": true,
+     "offset": {
+      "right": -0.226,
+      "up": 0.094,
+      "rms": 1.63,
+      "model": {
+       "Peak": [
+        1084.246,
+        220.185
+       ],
+       "Far peak": [
+        1100.54,
+        221.418
+       ],
+       "Left rake": [
+        1070.464,
+        234.42
+       ],
+       "Left foot": [
+        1073.573,
+        258.709
+       ],
+       "Far left rake": [
+        1086.85,
+        235.489
+       ],
+       "Far left foot": [
+        1088.319,
+        259.429
+       ],
+       "Right rake": [
+        1098.995,
+        232.591
+       ],
+       "Right foot": [
+        1099.06,
+        257.25
+       ],
+       "Far right rake": [
+        1115.191,
+        233.69
+       ],
+       "Far right foot": [
+        1113.653,
+        257.99
+       ]
+      }
+     }
+    }
+   },
+   "rays": {
+    "Peak": {
+     "xyz": [
+      -231.478,
+      -272.612,
+      -28.892
+     ],
+     "angle": 14.86,
+     "scans": [
+      "F",
+      "AZ",
+      "BA"
+     ],
+     "rms": 1.05,
+     "gap": 1.73
+    },
+    "Far peak": {
+     "xyz": [
+      -225.253,
+      -272.007,
+      -28.74
+     ],
+     "angle": 14.64,
+     "scans": [
+      "F",
+      "AZ",
+      "BA"
+     ],
+     "rms": 1.2,
+     "gap": 2.91
+    },
+    "Left rake": {
+     "xyz": [
+      -230.613,
+      -269.639,
+      -30.95
+     ],
+     "angle": 14.78,
+     "scans": [
+      "F",
+      "AZ",
+      "BA"
+     ],
+     "rms": 0.84,
+     "gap": 2.74
+    },
+    "Right rake": {
+     "xyz": [
+      -232.078,
+      -275.212,
+      -31.213
+     ],
+     "angle": 14.94,
+     "scans": [
+      "F",
+      "AZ",
+      "BA"
+     ],
+     "rms": 1.06,
+     "gap": 1.12
+    },
+    "Far right rake": {
+     "xyz": [
+      -224.791,
+      -273.701,
+      -30.949
+     ],
+     "angle": 13.53,
+     "scans": [
+      "AZ",
+      "BA"
+     ],
+     "rms": 0.76,
+     "gap": 3.67
+    }
+   }
+  }
+ },
+ "facade": {
+  "windows": {
+   "F": [
+    [
+     673,
+     503
+    ],
+    [
+     688,
+     503
+    ]
+   ],
+   "BA": [
+    [
+     967,
+     334
+    ],
+    [
+     980,
+     334
+    ]
+   ]
+  },
+  "lift": 1.705,
+  "baseline": [
+   [
+    948.624,
+    287.229
+   ],
+   [
+    990.928,
+    285.94
+   ],
+   [
+    991.665,
+    334.815
+   ],
+   [
+    949.341,
+    335.979
+   ],
+   [
+    967.606,
+    320.381
+   ],
+   [
+    980.837,
+    320.005
+   ]
+  ],
+  "lowered": [
+   [
+    949.35,
+    311.512
+   ],
+   [
+    991.679,
+    310.522
+   ],
+   [
+    992.416,
+    359.428
+   ],
+   [
+    950.068,
+    360.291
+   ],
+   [
+    968.344,
+    344.815
+   ],
+   [
+    981.582,
+    344.533
+   ]
+  ],
+  "pairs": {
+   "Left cap": {
+    "up": 1.701,
+    "north": -0.005
+   },
+   "Right cap": {
+    "up": 1.708,
+    "north": -0.19
+   },
+   "Left foot": {
+    "up": 1.731,
+    "north": 0.034
+   },
+   "Right foot": {
+    "up": 1.721,
+    "north": -0.294
+   },
+   "Left sash": {
+    "up": 1.668,
+    "north": -0.145
+   },
+   "Right sash": {
+    "up": 1.706,
+    "north": -0.178
+   }
+  },
+  "heldRms": 0.024,
+  "depthTest": [
+   1.773,
+   1.637
+  ]
+ },
+ "scans": {
+  "F": 16,
+  "G": 12,
+  "S": 17,
+  "AB": 10,
+  "AC": 57,
+  "AL": 29,
+  "AV": 18,
+  "AZ": 14,
+  "BA": 13
+ }
+}

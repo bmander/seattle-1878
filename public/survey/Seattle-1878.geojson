@@ -254,24 +254,48 @@
      [
       [
        [
-        -122.33541332,
-        47.6044853
+        -122.33542466,
+        47.60449583
        ],
        [
-        -122.33528994,
-        47.60453845
+        -122.33535844,
+        47.60452436
        ],
        [
-        -122.33534425,
-        47.60459611
+        -122.33539209,
+        47.60456008
        ],
        [
-        -122.33546763,
-        47.60454295
+        -122.33545831,
+        47.60453155
        ],
        [
-        -122.33541332,
-        47.6044853
+        -122.33542466,
+        47.60449583
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33545831,
+        47.60453155
+       ],
+       [
+        -122.33539209,
+        47.60456008
+       ],
+       [
+        -122.3354213,
+        47.60459109
+       ],
+       [
+        -122.33548752,
+        47.60456256
+       ],
+       [
+        -122.33545831,
+        47.60453155
        ]
       ]
      ]
@@ -283,8 +307,8 @@
     "district": "Front Street",
     "stage": "control",
     "control_ids": "VGKHAGE7DJK3G",
-    "views": "F AV AZ",
-    "notes": "",
+    "views": "F AV AZ BA",
+    "notes": "The barn’s narrow gable and long lean-to appear in AZ, BA and F. The boards at its foot disappear into the fence, so the floor height is estimated.",
     "source": ""
    }
   },
@@ -364,24 +388,24 @@
      [
       [
        [
-        -122.33527085,
-        47.60424584
+        -122.3352606,
+        47.6042493
        ],
        [
-        -122.33517439,
-        47.6042874
+        -122.33518335,
+        47.60428258
        ],
        [
-        -122.33526014,
-        47.60437843
+        -122.33524388,
+        47.60434683
        ],
        [
-        -122.3353566,
-        47.60433687
+        -122.33532113,
+        47.60431355
        ],
        [
-        -122.33527085,
-        47.60424584
+        -122.3352606,
+        47.6042493
        ]
       ]
      ]
@@ -394,7 +418,7 @@
     "stage": "control",
     "control_ids": "MXSL6UPWZEA6W",
     "views": "F G AB AZ BA",
-    "notes": "",
+    "notes": "The south peak is point 89. Two windows on the long west wall recur in AZ and BA. F supplies the chimney and the rising fence. The exact door and path are inferred.",
     "source": ""
    }
   },
@@ -407,24 +431,48 @@
      [
       [
        [
-        -122.33479924,
-        47.60441881
+        -122.3348153,
+        47.60443436
        ],
        [
-        -122.33467586,
-        47.60447197
+        -122.33470025,
+        47.60448393
        ],
        [
-        -122.33474303,
-        47.60454328
+        -122.3347373,
+        47.60452327
        ],
        [
-        -122.33486641,
-        47.60449012
+        -122.33485236,
+        47.6044737
        ],
        [
-        -122.33479924,
-        47.60441881
+        -122.3348153,
+        47.60443436
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33481793,
+        47.60448853
+       ],
+       [
+        -122.33476476,
+        47.60451144
+       ],
+       [
+        -122.33483916,
+        47.60459042
+       ],
+       [
+        -122.33489232,
+        47.60456751
+       ],
+       [
+        -122.33481793,
+        47.60448853
        ]
       ]
      ]
@@ -437,7 +485,7 @@
     "stage": "control",
     "control_ids": "QPFAPGYIY5PSC",
     "views": "F AB AL BA",
-    "notes": "",
+    "notes": "The snow view BA shows three openings under an attic window and a lower wing to the north. Trees conceal most of the ground floor in F. The south porch and rear roof are estimates.",
     "source": ""
    }
   },
@@ -1019,24 +1067,24 @@
      [
       [
        [
-        -122.33529798,
-        47.60393067
+        -122.33529616,
+        47.60392722
        ],
        [
-        -122.33519703,
-        47.60397417
+        -122.33517171,
+        47.60398084
        ],
        [
-        -122.33522948,
-        47.60400861
+        -122.33520984,
+        47.60402131
        ],
        [
-        -122.33533043,
-        47.60396511
+        -122.33533428,
+        47.60396769
        ],
        [
-        -122.33529798,
-        47.60393067
+        -122.33529616,
+        47.60392722
        ]
       ]
      ]
@@ -1044,12 +1092,12 @@
    },
    "properties": {
     "id": "S068",
-    "name": "Front h1",
+    "name": "First gable south of Marion",
     "district": "Front Street",
     "stage": "control",
     "control_ids": "NYOI4MRQSRRZ4",
     "views": "F G S AC",
-    "notes": "",
+    "notes": "A single window faces Front. F and S show a row of openings farther up Marion. The offset of the rear wall is uncertain.",
     "source": ""
    }
   },
@@ -11866,24 +11914,48 @@
      [
       [
        [
-        -122.33557118,
-        47.60420964
+        -122.33558536,
+        47.60417619
        ],
        [
-        -122.33545901,
-        47.60425796
+        -122.33549776,
+        47.60421394
        ],
        [
-        -122.33550831,
-        47.6043103
+        -122.33554091,
+        47.60425974
        ],
        [
-        -122.33562048,
-        47.60426198
+        -122.33562851,
+        47.604222
        ],
        [
-        -122.33557118,
-        47.60420964
+        -122.33558536,
+        47.60417619
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33562851,
+        47.604222
+       ],
+       [
+        -122.33556009,
+        47.60425148
+       ],
+       [
+        -122.33558231,
+        47.60427507
+       ],
+       [
+        -122.33565073,
+        47.60424559
+       ],
+       [
+        -122.33562851,
+        47.604222
        ]
       ]
      ]
@@ -11895,8 +11967,8 @@
     "district": "Peterson waterfront",
     "stage": "estimate",
     "control_ids": "",
-    "views": "F BA",
-    "notes": "Three tall openings face the bay under a raised central board. BA shows the earlier arrangement next to the little gable. The ridge behind is uncertain.",
+    "views": "F AC BA",
+    "notes": "The high front and paired windows are visible in F and probably BA. The lower north section is clear only in F. The match in AC remains tentative.",
     "source": ""
    }
   },
@@ -11909,24 +11981,24 @@
      [
       [
        [
-        -122.33495483,
-        47.60467691
+        -122.3349439,
+        47.6046976
        ],
        [
-        -122.3348836,
-        47.6047076
+        -122.33489104,
+        47.60472038
        ],
        [
-        -122.3349279,
-        47.60475463
+        -122.33492209,
+        47.60475334
        ],
        [
-        -122.33499913,
-        47.60472394
+        -122.33497495,
+        47.60473056
        ],
        [
-        -122.33495483,
-        47.60467691
+        -122.3349439,
+        47.6046976
        ]
       ]
      ]
@@ -11938,8 +12010,8 @@
     "district": "Peterson waterfront",
     "stage": "estimate",
     "control_ids": "",
-    "views": "F AZ",
-    "notes": "The end shows between trees above the Frye roof. A small building in the same opening in AZ supports a short footprint on the lower side of Second.",
+    "views": "F AZ BA",
+    "notes": "The likely match in AZ and BA lies close to the Second Street fence. The model keeps the east wall inside the lot. The roof ends are clearer than the lower wall and door.",
     "source": ""
    }
   },
