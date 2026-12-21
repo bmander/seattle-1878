@@ -8,7 +8,7 @@ import { frustum, photoLens, projectPoint, toWorld } from "./src/photoGeometry.j
 import {pointTrips,onPoint} from "./src/peninsula.js";
 import { decode } from "./src/scene.js";
 import { prepareMill, millPhase, millSettings, GABLES, LOWER } from "./src/mill.js";
-import { extend } from "./src/city.js";
+import { extend, prepareMethodist } from "./src/city.js";
 import fs from "node:fs";
 import z from "node:zlib";
 import * as t from "three";
@@ -766,6 +766,46 @@ for (const m of controls.values()) {
 console.log(controls.size, "landmarks near decoded mesh vertices");
 import { toScene } from "./src/coords.js";
 const photos = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos;
+// A change of church silhouette must survive the independent switch of
+// Mill Street frontages. The inactive tower cannot intercept picking rays.
+{
+  const [scene]=load("coast/base.bin");
+  const mill=prepareMill(scene,map.place);
+  const geo=scene.getObjectByName("base").geometry;
+  const church=prepareMethodist(geo,map.methodist);
+  const {origin:[x,y],spire,pinnacles}=map.methodist;
+  const indices=geo.index.array, start=indices.indexOf(spire[0]), split=indices.indexOf(pinnacles[0]);
+  assert.equal(start+spire[1],split);
+  const original=indices.slice(start,split+pinnacles[1]);
+  const sightings=photos.filter(q=>q.marks.some(m=>m.i===262 || m.i===332));
+  assert.equal(sightings.length,12);
+  for(const q of [null,...sightings,null]){
+    mill(q?.letter==="P"?LAVA:LOWER);
+    church(q);
+    const early=q?.marks.some(m=>m.i===262);
+    const active=early?split:start, len=early?pinnacles[1]:spire[1];
+    assert.deepEqual(indices.slice(active,active+len),original.slice(active-start,active-start+len));
+    const hidden=early?indices.subarray(start,split):indices.subarray(split,split+pinnacles[1]);
+    assert(hidden.every(i=>i===hidden[0]));
+    const peak=early?262:332;
+    const [X,Y,Z]=measurements.find(m=>m.i===peak).xyz;
+    let best=Infinity;
+    for(let j=active;j<active+len;j++){
+      const p=geo.attributes.position, i=indices[j];
+      best=Math.min(best,Math.hypot(p.getX(i)-X,p.getY(i)-Z,p.getZ(i)+Y));
+    }
+    assert(best<.05,"Active Methodist tip "+peak);
+  }
+  assert(world.clear(-211.5,y,x-.65,y) && world.clear(x-.65,y,-211.5,y));
+  let h=world.height(-211.5,y);
+  for(let a=-211.46;a<x-.65;a+=.04){
+    const next=world.height(a,y);
+    assert(world.valid(a,y) && Math.abs(next-h)<.215,"Church approach "+a);
+    h=next;
+  }
+  assert(!world.valid(x+2,y));
+  console.log("First Methodist steps, spire and early pinnacles verified");
+}
 for (const letter of ["W","AR","Z"]) {
   const q = fitCamera(photos.find(p=>p.letter===letter));
   const m = q.marks.find(m=>m.i===312);

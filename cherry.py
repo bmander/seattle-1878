@@ -3,6 +3,7 @@ Q and R are the paired uphill views. S and T are used across the slope.
 Dimensions between the surveyed controls are interpretations."""
 from math import pi,cos,sin,hypot,atan2,ceil
 from random import Random
+import methodist
 
 def replaced(x,y):
  return (-295<x<30 and -552<y<-437) or (x==-86 and y==-558)
@@ -239,7 +240,7 @@ def build(t):
  t.block(x-10.73,y,3.77,2.35)
  for s in [-1,1]:B(4,x+.845*s,y,h-.15,1.69,.41,.16)
  chimney(x+2.1,y+4.21,h-.36)
- # First church at Second, with the steep central needle seen in S.
+ # Baptist church above Cherry.
  def church(i,w,d,z,e,ridge,spireBase):
   x,y,top=cp(i)
   front=x-1.72
@@ -266,7 +267,7 @@ def build(t):
     for a in (-1,1):L(4,(u+a*.8,y+k*w/2-.17,z+5.28),(u,y+k*w/2-.17,z+6.07),.081)
   frame(x,y)
   # Open bell chamber on a square plinth.
-  b=1.56 if i==332 else 1.28
+  b=1.28
   B(2,x,y,ridge-2,2*b,2*b,spireBase-ridge+2)
   for level in (spireBase,spireBase+2.41):B(4,x,y,level-.19,b*2+.56,b*2+.56,.22)
   B(5,x,y,spireBase,b*1.88,b*1.88,2.29)
@@ -277,10 +278,7 @@ def build(t):
   L(15,(x,y,spireBase+2.41),(x,y,top-.43),b*1.53,.096,8)
   L(14,(x,y,top-.57),(x,y,top),.064,.026)
   return x,y
- church(332,10.12,16.7,-38.94,-31.59,-27.46,-27.01)
- x,y,z=cp(262)
- L(4,(x,y,z-6.4),(x,y,z),.157,.021)
- B(2,x,y,z-5.72,.62,.54,2.36)
+ methodist_walk=methodist.build(t)
  church(333,14.31,20.3,-14.77,-6.34,.13,.85)
  # A second hipped roof just down the slope from the Baptist cupola.
  home(-108.31,-535.92,11.17,10.72,-27.54,-20.22,-18.08,2,24,True,3)
@@ -384,3 +382,4 @@ def build(t):
   B(1,x,y,z-.18,.25,.25,1.62)
   L(4,(x,y,z+1.39),(x,y,z+1.65),.22,.029,4)
  t.rotate();t.chunk()
+ return methodist_walk

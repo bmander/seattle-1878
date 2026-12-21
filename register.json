@@ -2309,33 +2309,34 @@
  },
  {
   "id": "S218",
-  "name": "First church",
-  "district": "Cherry & James",
+  "name": "First Methodist Episcopal Church",
+  "district": "Columbia Street",
   "stage": "control",
   "controls": [
    {
     "i": 332,
     "id": "FEJWBHEL5VFAK",
-    "feature": "First church steeple"
+    "feature": "Central spire · later form"
    },
    {
     "i": 262,
     "id": "YVWO3A2VWDOAQ",
-    "feature": "first church west spike"
+    "feature": "West pinnacle · early form"
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "The Little White Church was dedicated on May 15, 1855. The congregation dates a photograph showing a tall, pale spire to 1878. The library dates copies later. The walk uses the spire, while seven earlier viewpoints show the square belfry with four corner pinnacles. The date of the alteration is unresolved.",
   "parts": [
    [
-    -193.88268,
+    -193.24268,
     -445.4074,
-    10.12,
-    16.7,
+    7.68,
+    18.28,
     -1.5708
    ]
   ],
-  "mesh": "town"
+  "mesh": "town",
+  "source": "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2216"
  },
  {
   "id": "S219",
@@ -7976,7 +7977,7 @@
     "Possible earlier roof"
    ]
   },
-  "name": "Porch house opposite the Stacy corner",
+  "name": "First Methodist parsonage",
   "district": "Columbia Street",
   "parts": [
    [
@@ -7994,7 +7995,7 @@
     0
    ]
   ],
-  "notes": "Two narrow upstairs windows sit above the veranda in Peterson S. Across the bay, T separates the roof from the Methodist church. The white triangle in AL supports the position. AM and AD may show it before 1878. The 1884 plan shows a dwelling with a porch on two sides and a rear wing. Peiser’s 1886 parade view catches the stairs, brackets and fence at its right edge. The entrance, trim date and presence of this house in May 1878 are uncertain.",
+  "notes": "The Seattle Public Library caption identifies the corner house as the parsonage built in 1875. Two narrow upstairs windows sit above the veranda in Peterson S. Across the bay, T separates the roof from the Methodist church. The white triangle in AL supports the position. AM and AD may show it before 1878. The 1884 plan shows a dwelling with a porch on two sides and a rear wing. Peiser’s 1886 parade view catches the stairs, brackets and fence at its right edge. The 1879 directory places the clergyman Isaac Dillon at this corner. The exact stair, trim date and May 1878 occupancy are uncertain.",
   "views": [
    "S",
    "T",
@@ -8032,7 +8033,7 @@
     "Tentative depth"
    ]
   },
-  "name": "Gabled house south of the Methodist church",
+  "name": "Atwood house · probable site",
   "district": "Columbia Street",
   "parts": [
    [
@@ -8050,7 +8051,7 @@
     0
    ]
   ],
-  "notes": "Look immediately right of the church in Peterson S, below the higher white triangle. A tree interrupts the pair of windows. The gable above a porch in AD is a possible earlier view. Its sightline misses the one from S by about a metre. The first dwelling south of the church in the 1884 plan supports the lot choice. Its exact setback, rear addition and presence in May 1878 remain uncertain.",
+  "notes": "A library caption calls the house beyond the church the Atwood house. This is the lower gable to the right of the church in Peterson S. The identification is tentative. A tree interrupts the pair of windows. The gable above a porch in AD is a possible earlier view. Its sightline misses the one from S by about a metre. The first dwelling south of the church in the 1884 plan supports the lot choice. Its exact setback, rear addition and presence in May 1878 remain uncertain.",
   "views": [
    "S",
    "AD"

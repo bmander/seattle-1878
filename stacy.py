@@ -351,7 +351,7 @@ def street_corner(t):
         t.box(16,x,y,z-.13,.115,.115,1.36)
         t.block(x,y,.115,.115)
     s.rail('Second',1,-389.99,-372,1,height=1.01)
-    for i,(x,y,h) in enumerate([(-201.15,-420.46,5.5),(-231,-386.2,6.1),
+    for i,(x,y,h) in enumerate([(-200.13,-419.61,8.02),(-231,-386.2,6.1),
                                  (-207.41,-386,6.47),(-207.55,-380.9,4.84)]):
-        tree(t,x,y,h,i+1,.39)
+        tree(t,x,y,h,i+1,.302 if i==0 else .39)
     t.chunk()

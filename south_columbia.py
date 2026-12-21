@@ -49,10 +49,10 @@ peaks={n:fit(n)[0] for n in picks}
 # Body length, gable width, drop from ridge, paint. The lengths, wings and
 # returns are scaled from Sanborn 1884 block 31 and remain provisional.
 houses={
- 497:(9.32,6.52,3.48,2,"Porch house opposite the Stacy corner",
-      "Two narrow upstairs windows sit above the veranda in Peterson S. Across the bay, T separates the roof from the Methodist church. The white triangle in AL supports the position. AM and AD may show it before 1878. The 1884 plan shows a dwelling with a porch on two sides and a rear wing. Peiser’s 1886 parade view catches the stairs, brackets and fence at its right edge. The entrance, trim date and presence of this house in May 1878 are uncertain."),
- 498:(8.56,5.72,2.85,1,"Gabled house south of the Methodist church",
-      "Look immediately right of the church in Peterson S, below the higher white triangle. A tree interrupts the pair of windows. The gable above a porch in AD is a possible earlier view. Its sightline misses the one from S by about a metre. The first dwelling south of the church in the 1884 plan supports the lot choice. Its exact setback, rear addition and presence in May 1878 remain uncertain."),
+ 497:(9.32,6.52,3.48,2,"First Methodist parsonage",
+      "The Seattle Public Library caption identifies the corner house as the parsonage built in 1875. Two narrow upstairs windows sit above the veranda in Peterson S. Across the bay, T separates the roof from the Methodist church. The white triangle in AL supports the position. AM and AD may show it before 1878. The 1884 plan shows a dwelling with a porch on two sides and a rear wing. Peiser’s 1886 parade view catches the stairs, brackets and fence at its right edge. The 1879 directory places the clergyman Isaac Dillon at this corner. The exact stair, trim date and May 1878 occupancy are uncertain."),
+ 498:(8.56,5.72,2.85,1,"Atwood house · probable site",
+      "A library caption calls the house beyond the church the Atwood house. This is the lower gable to the right of the church in Peterson S. The identification is tentative. A tree interrupts the pair of windows. The gable above a porch in AD is a possible earlier view. Its sightline misses the one from S by about a metre. The first dwelling south of the church in the 1884 plan supports the lot choice. Its exact setback, rear addition and presence in May 1878 remain uncertain."),
  499:(5.32,5.42,2.35,24,"Uphill house on Columbia",
       "A low pale gable peeks over the dark verge of the corner house in S. The small triangle left of the steeple in T suggests a location midway up the block. AL offers a weaker check through the trees. The 1884 map labels a boarding house here. Its use in 1878 is unknown. The model joins the lower gable to the longer roof behind it. They could be separate buildings, and the whole group may be later.")
 }
@@ -101,8 +101,8 @@ def grounds(t,porches):
     s.boards(-167.45,s.edge('Columbia',-1,-167.45,9.23)[1],-167.45,y+.6,1.2)
     s.boards(-168.05,y,foot,y,1.2)
     for i,(a,b,h,r) in enumerate([
-        (-207,-424.95,1.04,.7),(-206,-435.5,1.24,.66),(-202.6,-436.23,4.75,.43),
-        (-199.4,-436.51,4.42,.47),(-186.08,-436.6,5.7,.39),(-188,-423.42,1.2,.48),
+        (-207,-424.95,1.04,.7),(-206,-435.5,1.24,.66),(-202.6,-436.23,2.04,.42),
+        (-199.4,-436.51,1.71,.46),(-186.08,-436.6,5.7,.39),(-188,-423.42,1.2,.48),
         (-177.8,-431.42,5.5,.41),(-174.7,-435.4,5.9,.42),(-172.6,-440,7.8,.45),
         (-163.1,-438.7,5.27,.46),(-170.3,-424.8,2.16,.4),(-151.5,-446.7,6.41,.46),
         (-196.8,-459.7,4.55,.55),(-188.3,-463,5.75,.46),(-205.5,-452,2.1,.56)]):

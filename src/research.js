@@ -208,6 +208,7 @@ export function chapters(site) {
   const { id, district } = site;
   const result = [];
   const add = (...names) => result.push(...names);
+  if (id === "S218") add("The Little White Church");
   if (id === "S306") add("Our Lady of Good Help");
   if (site.ridgePicks) add("South of Columbia · block 31");
   else if (site.detailS) add("Columbia hillside · Peterson S");
@@ -269,6 +270,17 @@ export function researchFor(site, points) {
     if (!docs.has(url)) docs.set(url, label);
   }
   const study = key => link(...files[key]);
+  if (["S218","S497","S498"].includes(id)) {
+    link("Compare the church and parsonage", "survey/methodist/index.html");
+    link("The White Church · Seattle Public Library, 15012","https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2216");
+    link("First Church · illustrated timeline","https://firstchurchseattle.org/about/history/timeline/");
+  }
+  if (id==="S218") {
+    link("Stand on Second","?place=whiteChurch");
+    link("Earlier tower · Front from Washington","?photo=AD&mark=YVWO3A2VWDOAQ");
+    link("Central spire · Peterson","?photo=S&mark=FEJWBHEL5VFAK");
+    link("Early drawing · Seattle Public Library, 23062","https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2614");
+  }
   if (site.ridgePicks) {
     link("Block 31 · compare the rooflines", "survey/block31.html#"+id);
     link("Look up Columbia · Peterson S", "?photo=S&mark=block31");

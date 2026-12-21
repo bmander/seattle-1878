@@ -1,3 +1,4 @@
+import methodist
 import columbia, peterson, twin_gables, marion
 import good_help
 import gasworks
@@ -115,7 +116,7 @@ def profile(x,y):
   h+=w*(gasworks.grade(x,y)-h)
  if -293<x<-235 and -642<y<-599:
   h=occidental.yard(x,y,h,CP[263],occidental_fit["axes"])
- return columbia.grade(x,y,marion.grade(x,y,h))
+ return methodist.grade(x,y,columbia.grade(x,y,marion.grade(x,y,h)))
 cols=[-325,-319,-316,-307,-293,-275,-147,-71,109,155];rows=[-870,-744,-700,-111,-92,58,115,176,304,328,359,401,440,484,512,535,568,635,700,apron[1],apron[3]]+[y for y,z in frontGrade]
 # Calibrated 1884 Sanborn linework, including the change of bearing at Mill.
 from streetscape import Streets
@@ -959,7 +960,7 @@ for j in [-326.51,-329.44]:pole(5,(j,-527,-44.49),(j,-527,-43.23),.037)
 pole(22,(-329.96,-527,-43.23),(-326.14,-527,-43.23),.087)
 mask=0
 place=pioneer_place.build_place(sys.modules[__name__])
-cherry.build(sys.modules[__name__])
+methodist_walk=cherry.build(sys.modules[__name__])
 denny_hill.build(sys.modules[__name__])
 mill_row.build(sys.modules[__name__])
 # The return lies in the hand-planted yard. Register it after fir scatter
@@ -984,9 +985,10 @@ peterson_sky=peterson.build(sys.modules[__name__])
 twins=twin_gables.build(sys.modules[__name__],twin_index)
 marion_walk=marion.build(sys.modules[__name__],marion_indices)
 columbia_walk=columbia.build(sys.modules[__name__],marion_indices)
+methodist.grounds(sys.modules[__name__],methodist_walk)
 fittings.save()
 for k,data in bins.items():write(k,data)
-info=dict(columbia=columbia_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(methodist=methodist_walk,columbia=columbia_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

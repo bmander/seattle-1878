@@ -406,6 +406,13 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
              G:[607/1400,548/915,5.2], AC:[1691/1920,488/1225,8] },
     };
     if (marion[p.i]?.[q.letter]) crop(...marion[p.i][q.letter]);
+    else if (p.i===332 || p.i===262) {
+      const {w,h}=camera(q);
+      const [dx,dy,span]=({S:[0,101,383],AD:[39,89,525],P:[20,32,304],
+        AH:[25,48,284],AV:[10,26,185],T:[0,54,263],AL:[0,37,201]})[q.letter] ||
+        [p.i===262?12:0,36,230];
+      crop(p.obs[0]+dx/w,p.obs[1]+dy/h,w/span);
+    }
     else if (p.i===246 && twins[q.letter]) crop(...twins[q.letter]);
     else if (p.i===269 && q.letter==="P") crop(.485,.294,2.55);
     else if(p.i===269 && q.letter==="AV") crop(.76,.597,7);

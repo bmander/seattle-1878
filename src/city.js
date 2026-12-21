@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "block31c" : "";
+    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "methodist3" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -85,10 +85,38 @@ export function unpack(b, mat) {
   signs(m, g);
   return g;
 }
+// Resolve spans after prepareMill has partitioned its own index ranges.
+// Collapse the inactive triangles so both depth and picking see one tower.
+export function prepareMethodist(geometry, schedule) {
+  const index = geometry.index;
+  function span([first, count]) {
+    const start = index.array.indexOf(first);
+    if (start < 0 || start%3 || start+count>index.count) throw Error("Invalid church indices");
+    const saved = index.array.slice(start,start+count);
+    return visible => {
+      if (visible) index.array.set(saved,start);
+      else index.array.fill(first,start,start+count);
+      index.addUpdateRange(start,count);
+    };
+  }
+  const spire=span(schedule.spire), pinnacles=span(schedule.pinnacles);
+  let previous;
+  return photo => {
+    const early = !!photo?.marks?.some(mark => mark.i===262);
+    if (early===previous) return;
+    spire(!early);
+    pinnacles(early);
+    index.needsUpdate=true;
+    previous=early;
+  };
+}
+
 export function stream(viewer, info, invalidate, base, gables) {
   // Keep the small gable tile resident with the base. A switch never
   // exposes an empty lot while waiting for a new request to finish.
   const applyBase = prepareMill(base,info.place);
+  const church=prepareMethodist(base.getObjectByName("base").geometry,info.methodist);
+  church(null);
   let phase = 0;
   applyBase(phase);
   gables.visible=false;
@@ -162,6 +190,7 @@ export function stream(viewer, info, invalidate, base, gables) {
         (missing ? missing + " delayed" : waiting ? waiting + " loading" : "up to date");
   }
   function update(p) {
+    church(p.photo);
     const next=millPhase(p,document.getElementById("cutaway").checked,
       document.getElementById("photoLowGrade").checked);
     if(next!==phase){
@@ -226,7 +255,7 @@ export function extend(terrain, info, phase=0) {
   const mill=place.millPhases;
   const without=(items,[first,end])=>items.slice(0,first).concat(items.slice(end));
   const obstacles=early?without(info.obstacles,mill.laterObstacles):info.obstacles;
-  const entries = [info.school, info.church, info.plymouth, info.house5, info.madison, info.baxter, info.brotherhood, info.dennyhome, info.arthur, ...Object.values(info.stewart ?? {}), ...Object.values(info.marion ?? {}), ...Object.values(info.columbia ?? {})].filter(Boolean);
+  const entries = [info.school, info.church, info.methodist, info.plymouth, info.house5, info.madison, info.baxter, info.brotherhood, info.dennyhome, info.arthur, ...Object.values(info.stewart ?? {}), ...Object.values(info.marion ?? {}), ...Object.values(info.columbia ?? {})].filter(Boolean);
   const fittedLots = entries.flatMap((e) => e.lots ?? []);
   const grid=info.grid.map((row,j)=>ys[j]>=-550 ? row : row.map((z,i)=>
     millHeight(...local(xs[i],ys[j]),z,41,phase)));

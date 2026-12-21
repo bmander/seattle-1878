@@ -220,6 +220,8 @@ const sideTrips = new Map([
 ]);
 const southColumbia = new Map([
   ["southColumbia", [-217.4,-416.2,-.69,.205,65]],
+  ["methodist", [-226,-427,-.65,.306,66]],
+  ["whiteChurch", [-225,-445.4,0,.359,70]],
   ["churchRow", [-225.8,-442,.18,.18,86]],
   ["columbiaHill", [-176,-417.4,-.82,.285,72]],
 ]);
