@@ -71,11 +71,11 @@ section{grid-template-columns:1fr;gap:15px}figure{max-width:360px}
 <h2>Who lived here in 1878?</h2>
 <p>That remains open. The Seattle Public Library transcribes a note on the Peiser print as “M.V.B. Stacy house on corner built by J.T. Jordan.” The note names a builder but gives no construction date.</p>
 <p>The city directory lists M. V. B. Stacy at the Occidental Hotel in <a href="https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll2/id/2643">1879, p. 66</a>. By <a href="https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll2/id/967">1882, p. 57</a>, he lived on Columbia between Second and Third. The <a href="https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll2/id/1199">1884–85 directory, p. 190</a>, specifies the northeast corner.</p>
-<p>The early roof match in AD makes a pre-1878 house likely. The later photographs show the fence, retaining boards, lamp and veranda trim clearly. Their dates of installation are unknown.</p>
+<p>The early roof match in AD makes a pre-1878 house likely. The later photographs show the fence, retaining boards, lamp and veranda trim clearly. Their dates of installation are unknown. The reconstruction borrows the corner carpentry and leaves the lamp, overhead lines and street railway out of the May 1878 view.</p>
 </div>
 </section>
 <details><summary>Check the sightlines and scan coordinates</summary>
-<p>Two rays through the west peak in S and AD pass about <b id="gap"></b> apart. Their midpoint is roughly a metre from the modeled west peak. The south peak is harder to locate in S, where we use the end of the ridge. The table tests that second estimate against the other cameras. Small misses alone cannot identify a building.</p>
+<p>Two rays through the west peak in S and AD pass about <b id="gap"></b> apart. Their midpoint is within a metre of the modeled west peak. The south peak is harder to locate in S, where we use the end of the ridge. The table tests that second estimate against the other cameras. Small misses alone cannot identify a building.</p>
 <table><thead><tr><th>View</th><th>West (px)</th><th>South (px)</th><th>South miss</th></tr></thead><tbody></tbody></table>
 <p>Coordinates start at the upper left of each scan. For each peak we use the midpoint of the shortest line joining the S and AD rays. The miss is the perpendicular distance from the south estimate to each additional ray, in project metres. Picks are approximate and local to this study. No camera or shared control was adjusted. Peiser and Judkins have no camera solve in this study.</p>
 </details>
@@ -148,8 +148,9 @@ function setup(views,{photos},sizes){
     $("title").textContent=v.title;$("note").textContent=v.note;
     $("source").textContent=(v.credit||"Viewfinder · "+k)+" →";
     $("source").href=v.url||"https://viewfinder.bmander.com/world?sta="+q.station+"&focus="+q.photo;
-    $("walk").hidden=!q||location.protocol==="file:"||location.protocol==="about:";
-    $("walk").href="../../?photo="+k+"&mark=S485";
+    $("walk").hidden=location.protocol==="file:"||location.protocol==="about:";
+    $("walk").textContent=q?"Compare in the walk →":"Walk to Second and Columbia →";
+    $("walk").href=q?"../../?photo="+k+"&mark=S485":"../../?place=stacy";
     img.alt=v.title;
     for(const id of ["outline","west","south"])$(id).hidden=true;
     img.src=v.image||"../"+q.j+".jpg";

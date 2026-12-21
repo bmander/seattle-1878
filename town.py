@@ -898,6 +898,8 @@ for i in range(10200):
   top=(u+U(-.18,.18),v+.06,h+U(.11,.46))
   # No verge tufts through the Columbia planks. Preserve the seeded draws.
   if -308<u<-131 and abs(v-street.edge('Columbia',1,u,8.33)[1])<1.15:continue
+  if -456<v<-345 and abs(abs(u-street.edge("Second",1,v,0)[0])-8.36)<1.21:continue
+  if -252<u<-184 and abs(v-street.edge("Columbia",-1,u,8.33)[1])<1.15:continue
   face(tint,(u-.072,v-.04,h-.11),(u+.042,v+.04,h-.076),top)
 # Bits of street furniture and maritime freight
 for x,y in [(-326,-455),(-310,-467),(-326,-497),(-310,-558),(-353,-584),(-367,-574),(-382,-564)]:

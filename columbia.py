@@ -4,6 +4,7 @@ One local pick per visible silhouette, in original scan pixels. X is a
 depth hypothesis in the street grid. Never write these picks to the solve.
 """
 import json
+import stacy
 from math import radians, tan, ceil, cos, pi, sin
 from pathlib import Path
 from middle_distance import tree
@@ -35,8 +36,8 @@ rows = {
       'The shallow rake, light trim and open south gallery in AZ make a good match for the corner house in F and S. The window pattern differs. This model follows the later openings and leaves the gallery open along the side.'),
  484:(1108,501,-261.4,7.24,5.28,2.71,1,'White cottage by the uphill walk',
       'Look for the two windows at different distances from the peak and the long low roof on the left. A small dwelling with a south porch occupies this part of block 37 in 1884. The similar plan helps place the cottage, though it cannot date it.'),
- 485:(1175,431,-207.35,6.9,9.35,2.88,2,'Veranda house at Second and Columbia',
-      'The narrow attic opening faces Second. AD shows a broader gable facing Columbia above the same veranda, suggesting the house was here before 1878. An inscription on Peiser’s 1886 parade photograph names M. V. B. Stacy and credits J. T. Jordan as builder. The 1884–85 directory confirms the northeast corner. Stacy was listed at the Occidental Hotel in 1879. The 1878 occupant and the date of the veranda trim remain unknown.'),
+ 485:(1175,431,stacy.TIP,stacy.DEPTH,stacy.SPAN,stacy.DROP,2,'Veranda house at Second and Columbia',
+      'The narrow attic opening faces Second. AD shows a broader gable facing Columbia above the same veranda, suggesting the house was here before 1878. An inscription on Peiser’s 1886 parade photograph names M. V. B. Stacy and credits J. T. Jordan as builder. The 1884–85 directory confirms the northeast corner. Stacy was listed at the Occidental Hotel in 1879. The model borrows the paired posts, railing above the veranda, pointed fence and retaining boards from the two 1886 prints. The gate, yard level and kitchen wing are estimates. The 1878 occupant and the date of the trim remain unknown.'),
  486:(1066,477,-245.65,6.95,10.1,2.16,24,'Long roof behind the white cottage',
       'Only the long dark roof and a strip of wall are legible through the foliage. The one-storey dwelling running back from Columbia in block 37 on the 1884 plan suggests this ridge direction.'),
  487:(1238,397,-179,8.8,5.05,2.55,1,'Chimney house on upper Columbia',
@@ -79,6 +80,7 @@ def parts(n):
     d,w = rows[n][3:5]
     X = x if n in across-{475,485} or n in hips else x+over+d/2
     lots = [[X,y,d,w,0]]
+    if n==485:lots.append(stacy.kitchen(lots[0]))
     if n==71:lots.append([X+.72,y-4.20,d-1.56,3.08,0])
     if n==484:lots.append([X+.21,y+3.97,d-.54,2.58,0])
     return [[round(k,5) for k in p] for p in lots]
@@ -111,9 +113,10 @@ def grade(x,y,h):
     if -282<x<-238 and -402<y<-368:
         a=min(1,(x+282)/15,(-238-x)/10,(y+402)/4,(-368-y)/9)
         h+=a*max(0,-41.35+.058*(x+260)-.61*min(1,max(0,(-y-389)/4))-h)
-    return h
+    return stacy.grade(x,y,h)
 
 def house(t,n):
+    if n==485:return stacy.build(t,parts(n),anchor(n))
     X,Y,d,w,_ = parts(n)[0]
     x,y,z=anchor(n)
     drop,paint=rows[n][5:7]
@@ -239,14 +242,14 @@ def house(t,n):
             F(15,a,mid,(X,Y,z),(X,Y-w*.14,z))
             F(15,mid,b,(X,Y+w*.14,z),(X,Y,z))
             panel(1,a,b)
-    elif n in (475,485):
+    elif n==475:
         # A transverse main ridge with a steep west-facing centre peak.
         gable(X+.45,Y,w,d-.9,z+.06,e,True)
-        gable(west+d*.29,Y,d*.58,3.51 if n==475 else 3.43,z,e)
+        gable(west+d*.29,Y,d*.58,3.51,z,e)
         # Return the transverse eaves to the wall on each side of the peak.
         F(15,(west-.25,north+.32,e-.19),(west-.25,south-.32,e-.19),
           (west+.8,south-.32,e+.16),(west+.8,north+.32,e+.16))
-        opening(west,Y,e+.05,.51,1.99 if n==475 else 1.67,arch=True)
+        opening(west,Y,e+.05,.51,1.99,arch=True)
     else:
         side=n in across
         gable(X,Y,w if side else d,d if side else w,z,e,side)
@@ -294,11 +297,6 @@ def house(t,n):
         else:
             for k in [-1,1]:opening(west,Y+k*1.54,floor+1.15,.72,1.13)
         if n==476:B(16,west-.074,Y,e+.21,.13,.82,1.09)
-    elif n==485:
-        gallery(west-1.63,west,south-.8,north,e+.14,e-.27)
-        stairs(west-1.63,Y,1.55)
-        gallery(west,east,south-1.04,south,e+.11,e-.28,True)
-        for j in [-2.74,0,2.57]:opening(west,Y+j,floor+(.6 if j else .04),.87,1.55 if j else 2.12,door=not j,lit=j<0)
     else:
         if n in (11,487,492,495,496):opening(west,Y,e+.07,.85,1.38,arch=n==492)
         if n==492:
@@ -311,8 +309,8 @@ def house(t,n):
     if not shed:
         for k in range(2 if two else 1):
             for j in (.39,.74):
-                opening(west+d*j,south,floor+.69+k*(e-floor)/2,.84,1.5,True,lit=(j==.39 and n in (485,11,71)))
-        if n not in (475,485,496):
+                opening(west+d*j,south,floor+.69+k*(e-floor)/2,.84,1.5,True,lit=(j==.39 and n in (11,71)))
+        if n not in (475,496):
             a,b=X+d*.17,Y+(.66 if n!=487 else -w*.31)
             if n==487:a=east-.51
             if n==484:a,b=X+.77,Y+.71
@@ -335,9 +333,8 @@ def build(t,index):
         if entry['treads']:porches[f'S{n:03d}']=entry
 
     s=t.street
-    for lo,hi in [(-307,-229.5),(-209,-131.5)]:
-        s.walk('Columbia',1,lo,hi,width=1.86,off=8.33)
-    for lo,hi in [(-306,-282),(-280,-265),(-263,-257),(-255,-233),(-209,-205),(-203,-185),(-183,-166)]:
+    stacy.street_corner(t)
+    for lo,hi in [(-306,-282),(-280,-265),(-263,-257),(-255,-233),(-196.6,-185),(-183,-166)]:
         s.rail('Columbia',1,lo,hi,paint=20 if lo>-282 else 1,height=1.02)
     # The pale Front enclosure is close-boarded, with a break at the door.
     for lo,hi in [(-400.2,-387.38),(-385.91,-381.4)]:

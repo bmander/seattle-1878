@@ -61,7 +61,10 @@ export function buildingAt(hit, city, early) {
       const u = dx*c + dy*s, v = dy*c - dx*s - u*shear;
       const distance = Math.hypot(Math.max(0, Math.abs(u)-w/2), Math.max(0, Math.abs(v)-d/2));
       // Allow for eaves, shop signs and the projecting university portico.
-      const overhang = (site.id === "S009" || site.id === "S010") && u < -w/2 ? 1.71 : site.id === "S141" ? (v < -d/2 ? 3.8 : 2.45) : site.id === "S143" && v < -d/2 ? 1.55 : site.id === "S149" && v < -d/2 ? 4.35 : site.id === "S370" && u < 0 && Math.abs(v) < 7 ? 3.7 : site.id === "S441" ? 1.45 : 1.15;
+      // Both arms of S485’s veranda belong to the main house.
+      const porch = site.id==="S485" && x===site.parts[0][0] &&
+        u>=-w/2-1.38 && u<=w/2+.14 && v>=-d/2-1.56 && v<=d/2+.14;
+      const overhang = porch ? 2.1 : (site.id === "S009" || site.id === "S010") && u < -w/2 ? 1.71 : site.id === "S141" ? (v < -d/2 ? 3.8 : 2.45) : site.id === "S143" && v < -d/2 ? 1.55 : site.id === "S149" && v < -d/2 ? 4.35 : site.id === "S370" && u < 0 && Math.abs(v) < 7 ? 3.7 : site.id === "S441" ? 1.45 : 1.15;
       if (distance <= overhang && distance < gap) {
         gap = distance;
         best = site;

@@ -219,13 +219,17 @@ const sideTrips = new Map([
   ["corner", [-9, -0.35, -0.43, 0.17]],
 ]);
 function visit(key, m = 0) {
-  if (key==="columbia" || key==="columbiaUpper") {
+  if (key==="columbia" || key==="columbiaUpper" || key==="stacy") {
     jump(609);
     const upper=key==="columbiaUpper";
-    const [x,y]=upper ? [-224,-404] : [-314,-405];
+    const [x,y]=key==="stacy" ? [-217.7,-415.1] : upper ? [-224,-404] : [-314,-405];
     crumbs=[point(s),[-315,-405],[x,y]];
     position(x,y);
-    rotate(upper ? 2.81 : .31, upper ? -.07 : .15);
+    if(key==="stacy") {
+      rotate(.94,.143);
+      setZoom(viewZoom(pose,aspect(),Math.max(46,2*Math.atan(.35*aspect())*180/Math.PI)));
+      pose.zoom=zoomTarget;
+    } else rotate(upper ? 2.81 : .31, upper ? -.07 : .15);
     comparison?.preferred("S");
     updateUI();
     return;

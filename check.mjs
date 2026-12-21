@@ -539,11 +539,27 @@ console.log(map.tiles.length, "detail files decoded and validated");
       const [x,y] = part, lot = rect(part);
       assert(!world.valid(x,y),site.id+" missing collision");
       assert(streets.every(s => gap(lot,s)>0),site.id+" in a street");
-      assert(blocks.every(b=> (b.x===x && b.y===y) || gap(lot,b)>0),site.id+" overlaps a lot");
+      // A connected wing can share one wall with the parent footprint.
+      assert(blocks.every(b=> (b.x===x && b.y===y) || gap(lot,b)>0 ||
+        (gap(lot,b)>-1e-8 && site.parts.some(([u,v])=>b.x===u && b.y===v))),site.id+" overlaps a lot");
     }
   }
   assert(world.clear(-314,-405,-307,-402.36));
   assert(world.clear(-229.5,-403.86,-209,-404.12));
+  const veranda=map.columbia.S485;
+  const around=[[-210.7,-350],[-210.7,-404.1],[-198.24,-404.1],
+    [-198.24,-401.04],[-208.21,-401.04],[-208.21,-396.4]];
+  for (const terrain of [world,extend({},map,LAVA)]) {
+    for (let i=1;i<around.length;i++){
+      const a=around[i-1],b=around[i];
+      assert(terrain.clear(...a,...b) && terrain.clear(...b,...a),"Second to S485, leg "+i);
+    }
+    assert(!terrain.valid(-209,-396.4) && !terrain.valid(-205,-402.4));
+    assert(terrain.clear(-228,-412,-188,-412));
+    assert(terrain.clear(-219,-445,-219,-362));
+    assert(terrain.height(-204,-401.04)===veranda.floor);
+    assert(terrain.height(-208.21,-396.4)===veranda.floor);
+  }
   const cottage=map.columbia.S484;
   const [cx,cy]=cottage.origin;
   const [left,,porchY]=cottage.treads[0];
@@ -733,6 +749,14 @@ for (const letter of ["W","AR","Z"]) {
         assert.equal(ref.guide,site.id);
         const {w,h}=fitCamera(ref.photo),[x,y,a,b]=v.box;
         assert(x>=0 && y>=0 && x+a<=w && y+b<=h,k);
+        const [west,south]=map.columbia.S485.peaks;
+        function error(pt,obs) {
+          const [i,j]=projectPoint(ref.photo,pt);
+          return Math.hypot(w*i-obs[0],h*j-obs[1]);
+        }
+        if(k==="S")assert(error(west,v.west)<1 && error(south,v.south)<3);
+        if(k==="AD")assert(error(west,v.west)<16 && error(south,v.south)<25);
+        if(k==="AI" || k==="AM")assert(error(south,v.south)<10);
         for (const [i,j] of [v.west,v.south].filter(Boolean))
           assert(x<i && i<x+a && y<j && j<y+b,k);
       }
