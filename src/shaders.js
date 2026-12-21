@@ -313,6 +313,8 @@ void main(){
    }else if(props.w<101.5) col=vec3(.021,.014,.011)*(.47+grit);
    else col=mix(vec3(.17,.093,.018),vec3(.31,.28,.237),noise(at.xy*4.));
  }
+ // Light, weathered north footway visible across Second in Peterson S.
+ bool columbiaBoards=at.y> -406. && at.y< -400. && at.x> -307. && at.x< -131.5;
  if(k==48){
   vec2 uv=props.yz/255.;
   float knot=noise(vec2(uv.x*9.,uv.y*1.6)+floor(props.w));
@@ -320,6 +322,7 @@ void main(){
   float sheen=smoothstep(.47,.94,.75*noise(at.xy*.67)+.46*grit);
   col=vec3(.062,.052,.045)*(.49+.39*knot+.41*split)*shade*shade;
   col+=vec3(.038,.049,.082)*(.17+sheen)*(.63+.57*grit);
+  if(columbiaBoards)col=col*1.35+vec3(.025,.022,.019);
   col*=.62+.38*smoothstep(.0,.066,min(uv.x,1.-uv.x));
  }
  if(k==50 || k==51){
@@ -569,7 +572,7 @@ void main(){
     float stain=props.w>10.?.33:stockTone*mix(1.-.76*slot,.79,farSlats);
     col=vec3(.126,.128,.142)*stain*(.66+.31*grit+.24*stock);
    }else{
-    col=vec3(.079,.082,.099)*(.57+.59*grit+.35*stock);
+    col=(columbiaBoards ? vec3(.148,.143,.139) : vec3(.079,.082,.099))*(.57+.59*grit+.35*stock);
    }
  }
  if(k==53){

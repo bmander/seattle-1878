@@ -196,7 +196,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     const main = q.letter==="AS" && ["uppermain","coveyard"].includes(id) ? id : null;
     const gas = id==="gasworks" && ["AS","AU"].includes(q.letter);
     const millhill = id==="millhill" && q.letter==="K";
-    const hillside = q.letter==="S" && id==="columbia";
+    const boardwalk = q.letter==="S" && id==="columbiaWalk";
+    const hillside = boardwalk || (q.letter==="S" && id==="columbia");
     wharfSite = id && inventory.find(s => s.id === id && (
       (q.letter === "F" && s.detailF) ||
       (s.detailS && s.views.includes(q.letter)) ||
@@ -221,7 +222,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     else u.searchParams.delete("split");
     if(spot || !q.plummerSpan || id || roofs || stack)u.searchParams.delete("grove");
     if(wharfSite)u.searchParams.set("mark",wharfSite.id);
-    else if(hillside)u.searchParams.set("mark","columbia");
+    else if(hillside)u.searchParams.set("mark",boardwalk ? "columbiaWalk" : "columbia");
     else if(main)u.searchParams.set("mark",main);
     else if(gas)u.searchParams.set("mark","gasworks");
     else if(millhill)u.searchParams.set("mark","millhill");
@@ -330,6 +331,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       grove=!!q.plummerSpan && new URLSearchParams(location.search).get("grove")==="1";
       // Aim for about 80 metres across, retaining context on wide panoramas.
       if (spot) crop(...spot.uv, Math.min(5, spot.width/80));
+      else if(boardwalk) crop(1190/1920,535/1483,4.1);
       else if(hillside) crop(958/1920,485/1483,2.22);
       else if(wharfSite){
         if(wharfSite.id==="S485"){

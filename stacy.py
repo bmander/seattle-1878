@@ -11,21 +11,32 @@ from middle_distance import tree
 TIP, DEPTH, SPAN, DROP = -207.92, 7.18, 7.74, 2.79
 CROSS = 2.39
 GATE = -198.24
-YARD = -35.69
+FLOOR = -35.415
+# Approximate elevations below the north boards in S. Use the two Second
+# walks and the fence corner as depth cues. The upper and lower ends tie
+# back into the existing hillside, where the line is harder to follow.
+PROFILE = [(-304,-48.84),(-291,-47.92),(-263,-43.73),(-244,-41.86),
+           (-220,-39.62),(-209,-38.04),(-196.6,-36.21),(-176,-33.54),
+           (-164,-31.7),(-141,-26.46),(-134,-25.02)]
+WALK_WIDTH, WALK_OFFSET = 1.48, 8.52
 
 def grade(x,y,h):
-    # The old interpolated slope came up through the uphill half of the
-    # gallery. Leave room for the retained lot behind the two street walks.
-    if -234 < x < -182 and -434 < y < -365:
-        weight=min(1,(x+234)/13,(-182-x)/12,(y+434)/22,(-365-y)/21)
-        street=-36.65+.036*(x+219)+.048*(y+403)
-        street+=.006*max(0,x+209)+.045*min(0,y+412)
-        # The road rises toward Third. The yard behind the boards stays
-        # nearly level. Ease into the original hillside beyond the kitchen.
-        if y>=-403.9 and x>=-212.3:
-            street=min(street,YARD-.065+.28*max(0,x+194.64)+.16*max(0,y+388))
-        return h+weight*(street-h)
-    return h
+    if not (PROFILE[0][0]<x<PROFILE[-1][0] and -445<y<-365):return h
+    for (a,b),(c,d) in zip(PROFILE,PROFILE[1:]):
+        if x<=c:
+            street=b+(x-a)*(d-b)/(c-a)
+            break
+    # A slight crossfall towards the cartway. Leave the lower cottage
+    # shelf in place, then carry the incline beneath the entire Stacy lot.
+    street+=.016*max(y+404,-15)+.03*min(0,y+419)
+    north=min(1,max(0,(x+259)/20))
+    w=min(1,(x-PROFILE[0][0])/12,(PROFILE[-1][0]-x)/7,(y+445)/25,
+          (-395+30*north-y)/(5+17*north))
+    return h+max(0,w)*(street-h)
+
+def bank(x):
+    # Same rise as Columbia, with a low timber retaining edge.
+    return -35.69+.1475*(x+196.6)
 
 def kitchen(main):
     x,y,d,w,_=main
@@ -35,7 +46,7 @@ def build(t,parts,peak):
     (X,Y,d,w,_),(kx,ky,kd,kw,_)=parts
     x,_,z=peak
     west,east,south,north=X-d/2,X+d/2,Y-w/2,Y+w/2
-    floor=YARD+.275
+    floor=FLOOR
     eave,roof=z-DROP,z-3.08
     px,py=west-1.24,south-1.42
     B,F=t.box,t.face
@@ -53,7 +64,7 @@ def build(t,parts,peak):
         lod()
     def wall(a,b,c,d,h):
         lod()
-        slab(16,a+.03,b-.03,c+.03,d-.03,floor,1.63)
+        slab(16,a+.03,b-.03,c+.03,d-.03,floor,3.1)
         slab(2,a,b,c,d,h,h-floor,17)
         slab(1,a-.046,b+.046,c-.046,d+.046,floor+.13,.16)
         for u in [a+.047,b-.047]:
@@ -165,10 +176,19 @@ def build(t,parts,peak):
             B(4,*pt(u,h,off),*((w,d) if side else (d,w)),b)
         for base,h,thick in [(-.237,.226,.157),(.014,.061,.094),(.539,.067,.122)]:
             bar(length/2,roof+base,length,thick,h)
+        # The gallery stays level while its sill climbs away from the ground.
+        B(16,*pt(length/2,floor-.39,.12),*((length,.18) if side else (.18,length)),.19)
         step=(length-.24)/4
         for i in range(5):
             u=.12+i*step
             if i or side:
+                base=bank(pt(u,0,.12)[0])-.16
+                B(16,*pt(u,base,.12),.196,.196,floor-.38-base)
+                if i<4 and floor-base>1.32:
+                    lod(1)
+                    t.pole(16,pt(u, floor-1.11,.12),pt(u+.73,floor-.35,.12),.077,N=4)
+                    t.pole(16,pt(u+step,floor-1.11,.12),pt(u+step-.73,floor-.35,.12),.077,N=4)
+                    lod()
                 bar(u,roof,.108,.108,.66)
                 bar(u,roof+.636,.17,.158,.049)
                 bar(u,floor,.256,.155,.15,.12)
@@ -205,17 +225,30 @@ def build(t,parts,peak):
         for h in (0,.54):
             B(1,(a+b)/2 if side else east,north if side else (a+b)/2,
               roof+h,*((b-a,.08) if side else (.08,b-a)),.067)
-    # Enter at the uphill end of the gallery, keeping the west fence intact.
-    slab(22,east,east+.34,py,south,floor-.14,.165)
-    walking(east,east+.34,py,south,floor-.14)
-    courtyard(t,walking)
+    yard=courtyard(t,X,Y)
+    # Turn west from the open gate onto three short veranda steps.
+    def tread(l,r,s,n,h):
+        slab(22,l,r,s,n,h,h-t.land(l,s)+.12)
+        B(16,(l+r)/2,s+.035,h-.067,r-l,.08,.06)
+        walking(l,r,s,n,h)
+    landing=bank(GATE+.71)+.035
+    gate_y=t.street.edge('Columbia',1,GATE)[1]
+    foot=t.street.edge('Columbia',1,GATE,WALK_OFFSET)[1]+WALK_WIDTH/2-.14
+    walk=t.land(GATE,foot)+.111
+    run=(gate_y-foot)/2
+    for i in range(2):
+        tread(GATE-.71,GATE+.71,foot+run*i,foot+run*(i+1),
+              walk+(landing-walk)*(i+1)/3)
+    tread(GATE-.71,GATE+.71,gate_y,south,landing)
+    run=(GATE-.71-east)/3
+    for i in range(3):
+        tread(east+i*run,east+(i+1)*run,py,south,floor+(landing-floor)*(i+1)/4)
     lod()
-    return dict(origin=[X,Y],axis=[1,0],treads=treads,
+    return dict(origin=[X,Y],axis=[1,0],treads=treads,bank=yard,
                 peaks=[[x,Y,z],[ridge,south-.32,z]],floor=floor)
 
-def courtyard(t,walking):
-    # Retain a level patch on the hill. Read the two fence lines from the
-    # survey so the corner follows the change of bearing on Columbia.
+def courtyard(t,X,Y):
+    # Both the surface mesh and the walking surface rise eastward.
     B,F,s=t.box,t.face,t.street
     x,y=s.edge('Second',1,-402.4)
     for i in range(3):
@@ -225,24 +258,17 @@ def courtyard(t,walking):
     q=s.edge('Columbia',1,right)
     r=s.edge('Second',1,back)
     t.chunk()
-    F(25,(x,y,YARD),(*q,YARD),(right,back,YARD),(*r,YARD))
-    walking(x,right,q[1],back,YARD)
-    # A narrow path from the opening around to the end of the veranda.
-    B(22,GATE,-401.491,YARD-.077,1.24,1.93,.093)
-    B(22,-199.47,-401.03,YARD-.077,1.22,1.11,.093)
-    # Close the retained edge below the open gate, down to the footway.
-    B(22,GATE,q[1]+.016,YARD-.25,1.43,.09,.25)
-    F(16,(*q,YARD),(right,back,YARD),(right,back,YARD-.36),(*q,YARD-.36))
+    F(25,*[(u,v,bank(u)) for u,v in [(x,y),q,(right,back),r]])
 
     def fence(name,a,b):
         x0,y0=a
         dx,dy=b[0]-x0,b[1]-y0
-        s.fences.append([name,1,*a,*b])
+        if name:s.fences.append([name,1,*a,*b])
         length=hypot(dx,dy)
         n=ceil(length/2.55)
         def p(f,h):
-            return (x0+dx*f,y0+dy*f,YARD+h)
-        along=name=='Columbia'
+            return (x0+dx*f,y0+dy*f,bank(x0+dx*f)+h)
+        along=abs(dx)>abs(dy)
         def post(f,l,w,z,h,mat=4):
             B(mat,*p(f,z),*((l,w) if along else (w,l)),h)
         t.chunk()
@@ -254,7 +280,7 @@ def courtyard(t,walking):
         t.chunk(x0,y0,1)
         for k in range(n+1):
             f=k/n
-            if k or along:
+            if along or 0<k<n:
                 post(f,.157,.157,-.16,1.31)
                 post(f,.20,.20,1.10,.052)
                 t.pole(1,p(f,1.152),p(f,1.24),.129,.03,4)
@@ -273,34 +299,57 @@ def courtyard(t,walking):
     fence('Columbia',(x,y),s.edge('Columbia',1,GATE-.71))
     fence('Columbia',s.edge('Columbia',1,GATE+.71),q)
     fence('Second',(x,y),r)
+    fence(None,r,(right,back))
+    fence(None,q,(right,back))
     # Swing the gate into the lot beside the way in.
+    z=bank(GATE+.71)+.055
+    y=s.edge('Columbia',1,GATE)[1]
     t.chunk(GATE,y,1)
-    B(1,GATE+.68,y+.68,YARD+.058,.052,1.32,.72)
-    t.pole(4,(GATE+.647,y+.04,YARD+.1),(GATE+.647,y+1.32,YARD+.73),.056,N=4)
+    for h in (.16,.81):
+        B(1,GATE+.68,y+.68,z+h,.056,1.32,.079)
+        B(16,GATE+.645,y+.19,z+h,.023,.31,.042)
+    for j in range(9):
+        v=y+.08+.15*j
+        B(4,GATE+.727,v,z+.075,.042,.087,.84)
+        F(4,(GATE+.707,v-.044,z+.915),(GATE+.707,v+.044,z+.915),
+          (GATE+.707,v,z+1.0))
+    t.pole(4,(GATE+.675,y+.09,z+.23),(GATE+.675,y+1.27,z+.81),.048,N=4)
     t.block(GATE+.68,y+.68,.052,1.32)
     t.chunk()
     for i in range(13):
-        tree(t,-208.45+.679*i,-402.07,.55+.175*(i%3),i%8,.54,ground=lambda u,v:YARD)
+        tree(t,-208.45+.679*i,-402.07,.55+.175*(i%3),i%8,.54,ground=lambda u,v:bank(u))
     for i in (0,1,2):
-        tree(t,-208.22+4.04*i,-401.98,1.77-.2*i,i,.229,ground=lambda u,v:YARD)
+        tree(t,-208.22+4.04*i,-401.98,1.77-.2*i,i,.229,ground=lambda u,v:bank(u))
     for i in range(5):
-        tree(t,-208.39+i*1.74,-391.24,1.87+(i%3)*.35,i,.58,ground=lambda u,v:YARD)
+        tree(t,-208.39+i*1.74,-391.24,1.87+(i%3)*.35,i,.58,ground=lambda u,v:bank(u))
+
+    return [x-X,right-X,q[1]-Y,back-Y,bank(x),bank(right)]
 
 def street_corner(t):
     s=t.street
     # Finish each run at the inside edge of the perpendicular run. The
-    # boardwalk remains continuous around the corners, with dirt between.
+    # northern footway continues across Second in Peterson's view.
+    crossing=[]
     for side in (-1,1):
         for sign,end in [(1,-349.69 if side==1 else -345),(-1,-455)]:
-            start=s.edge('Columbia',sign,-219+side*8.36,8.33)[1]-sign*.93
+            width,off=(WALK_WIDTH,WALK_OFFSET) if sign==1 else (1.86,8.33)
+            start=s.edge('Columbia',sign,-219+side*8.36,off)[1]-sign*width/2
             x,y=s.edge('Second',side,start,8.36)
             if sign==1 and side==1:
                 s.boards(x,y,*s.edge('Second',1,-355,8.36),1.86)
                 s.boards(*s.edge('Second',1,-355,8.36),-209.66,end,1.86)
             else:s.boards(x,y,*s.edge('Second',side,end,8.36),1.86)
+            if sign==1:crossing.append(x-side*.93)
             limit=x+side*.93
             other=(-307 if side<0 else -131.5) if sign==1 else (-252 if side<0 else -184)
-            s.walk('Columbia',sign,min(limit,other),max(limit,other),width=1.86,off=8.33)
+            s.walk('Columbia',sign,min(limit,other),max(limit,other),width=width,off=off)
+    s.walk('Columbia',1,*crossing,width=WALK_WIDTH,off=WALK_OFFSET)
+    # Sparse uprights at the street edge, outside the walking line.
+    for x in (-205.6,-200.1,-194.5,-188.8,-183.2):
+        _,y=s.edge('Columbia',1,x,7.70)
+        z=t.land(x,y)
+        t.box(16,x,y,z-.13,.115,.115,1.36)
+        t.block(x,y,.115,.115)
     # The southeast pickets return east toward the church. Keep a break
     # for the path visible beyond the tree in the parade photographs.
     corner=s.edge('Second',1,-422.4)[0]

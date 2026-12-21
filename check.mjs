@@ -179,6 +179,11 @@ const [campus, meta] = load("grounds.bin");
 const LAVA = GABLES | LOWER;
 const map = JSON.parse(z.gunzipSync(fs.readFileSync("public/coast/index.gz")));
 const world = extend(makeTerrain(campus.getObjectByName("land"), meta.trees), map);
+function northWalk(x) {
+  const y=-403.87-(x+219.11)*(x< -219.11 ? .01963 : .00560);
+  return [x,y,world.height(x,y)];
+}
+
 const [baseScene] = load("coast/base.bin");
 // Still evening. Check absolute reference levels and relative air loss,
 // the campus / working wharf contrast and the actual scheduled sample keys.
@@ -547,6 +552,19 @@ console.log(map.tiles.length, "detail files decoded and validated");
   assert(world.clear(-314,-405,-307,-402.36));
   assert(world.clear(-229.5,-403.86,-209,-404.12));
   const veranda=map.columbia.S485;
+  // Follow the north plank line through both perpendicular sidewalks.
+  // A clear dirt crossing alone would pass the collision check.
+  let previous=northWalk(-307);
+  for(let x=-306.75;x<=-132;x+=.25){
+    const [u,v,h]=northWalk(x);
+    assert(map.walks.some(([a,b,c,d,w])=>{
+      const k=Math.max(0,Math.min(1,((c-a)*(u-a)+(d-b)*(v-b))/((c-a)**2+(d-b)**2)));
+      return Math.hypot(u-a-k*(c-a),v-b-k*(d-b))<w/2;
+    }),"Missing boards on Columbia at "+x);
+    assert(h>previous[2] && h-previous[2]<.075,"Columbia slope at "+x);
+    assert(world.clear(previous[0],previous[1],u,v) && world.clear(u,v,previous[0],previous[1]));
+    previous=[u,v,h];
+  }
   const around=[[-210.7,-350],[-210.7,-404.1],[-198.24,-404.1],
     [-198.24,-401.04],[-208.21,-401.04],[-208.21,-396.4]];
   for (const terrain of [world,extend({},map,LAVA)]) {
@@ -557,6 +575,15 @@ console.log(map.tiles.length, "detail files decoded and validated");
     assert(!terrain.valid(-209,-396.4) && !terrain.valid(-205,-402.4));
     assert(terrain.clear(-228,-412,-188,-412));
     assert(terrain.clear(-219,-445,-219,-362));
+    const rise=terrain.height(-197.5,-391)-terrain.height(-208,-391);
+    assert(rise>1.4 && rise<1.7,"Yard must climb toward Third");
+    assert(!terrain.valid(-196.6,-395) && !terrain.valid(-202,-390),"Lot returns");
+    let last=terrain.height(-198.24,-404);
+    for(let i=1;i<=60;i++){
+      const h=terrain.height(-198.24,-404+i*.05);
+      assert(h>=last-.002 && h-last<.20,"Gate step "+i);
+      last=h;
+    }
     assert(terrain.height(-204,-401.04)===veranda.floor);
     assert(terrain.height(-208.21,-396.4)===veranda.floor);
   }
@@ -754,7 +781,14 @@ for (const letter of ["W","AR","Z"]) {
           const [i,j]=projectPoint(ref.photo,pt);
           return Math.hypot(w*i-obs[0],h*j-obs[1]);
         }
-        if(k==="S")assert(error(west,v.west)<1 && error(south,v.south)<3);
+        if(k==="S"){
+          assert(error(west,v.west)<1 && error(south,v.south)<3);
+          // Approximate centres of the light strip in Peterson, scan pixels.
+          // Each hypothesized station should project inside the strip.
+          for(const [x,u,j] of [[-263,1192,600],[-244,1223,575],[-229,1244,556],
+            [-220,1253,547],[-209,1259,532],[-198,1271,512],[-186,1282,501],[-165,1305,475]])
+            assert(error(northWalk(x),[u,j])<7,"Columbia walk in S at "+x);
+        }
         if(k==="AD")assert(error(west,v.west)<16 && error(south,v.south)<25);
         if(k==="AI" || k==="AM")assert(error(south,v.south)<10);
         for (const [i,j] of [v.west,v.south].filter(Boolean))

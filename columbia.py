@@ -37,7 +37,7 @@ rows = {
  484:(1108,501,-261.4,7.24,5.28,2.71,1,'White cottage by the uphill walk',
       'Look for the two windows at different distances from the peak and the long low roof on the left. A small dwelling with a south porch occupies this part of block 37 in 1884. The similar plan helps place the cottage, though it cannot date it.'),
  485:(1175,431,stacy.TIP,stacy.DEPTH,stacy.SPAN,stacy.DROP,2,'Veranda house at Second and Columbia',
-      'The narrow attic opening faces Second. AD shows a broader gable facing Columbia above the same veranda, suggesting the house was here before 1878. An inscription on Peiser’s 1886 parade photograph names M. V. B. Stacy and credits J. T. Jordan as builder. The 1884–85 directory confirms the northeast corner. Stacy was listed at the Occidental Hotel in 1879. The model borrows the paired posts, railing above the veranda, pointed fence and retaining boards from the two 1886 prints. The gate, yard level and kitchen wing are estimates. The 1878 occupant and the date of the trim remain unknown.'),
+      'The narrow attic opening faces Second. AD shows a broader gable facing Columbia above the same veranda, suggesting the house was here before 1878. An inscription on Peiser’s 1886 parade photograph names M. V. B. Stacy and credits J. T. Jordan as builder. The 1884–85 directory confirms the northeast corner. Stacy was listed at the Occidental Hotel in 1879. The model borrows the paired posts, railing above the veranda, pointed fence and retaining boards from the two 1886 prints. Peterson shows the plank walk climbing across Second beside the pickets. The yard follows Columbia uphill beneath a level veranda. The slope, gate, back fence and kitchen wing are estimates. The 1878 occupant and the date of the trim remain unknown.'),
  486:(1066,477,-245.65,6.95,10.1,2.16,24,'Long roof behind the white cottage',
       'Only the long dark roof and a strip of wall are legible through the foliage. The one-storey dwelling running back from Columbia in block 37 on the 1884 plan suggests this ridge direction.'),
  487:(1238,397,-179,8.8,5.05,2.55,1,'Chimney house on upper Columbia',
@@ -335,7 +335,7 @@ def build(t,index):
     s=t.street
     stacy.street_corner(t)
     for lo,hi in [(-306,-282),(-280,-265),(-263,-257),(-255,-233),(-196.6,-185),(-183,-166)]:
-        s.rail('Columbia',1,lo,hi,paint=20 if lo>-282 else 1,height=1.02)
+        s.rail('Columbia',1,lo,hi,paint=20 if -282<lo<-200 else 1,height=1.02)
     # The pale Front enclosure is close-boarded, with a break at the door.
     for lo,hi in [(-400.2,-387.38),(-385.91,-381.4)]:
         s.rail('Front',1,lo,hi,paint=1,style='rail',height=1.51)
@@ -358,7 +358,7 @@ def build(t,index):
             tree(t,-267.45,y+.45,.76+.13*(j%4),j%8,.66)
     for a,b,c,d in [(-282,-400.9,-282,-386),(-282,-386,-270,-386),
                     (-274,-374,-274,-384),(-254,-388,-232,-388),
-                    (-209,-390,-192,-390),(-190,-401,-190,-384)]:
+                    (-196.6,-390,-192,-390),(-190,-401,-190,-384)]:
         s.panel(a,b,c,d,20,'rail',1.0)
     # Use crowns to trace the breaks in the hillside canopy, keeping the
     # narrow gap at the paired peaks and the open walk beside the gardens.
