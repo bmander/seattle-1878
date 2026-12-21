@@ -53,7 +53,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
   const frame = $("alignment"),
     port = $("viewport");
   const main = document.querySelector('main');
-  let grove=false,roofs=false,stack=false;
+  let grove=false,roofs=false,stack=false,wharfSite=null;
   let flew=false,request=0,spot=null;
   const scan=$("original");
   async function loadPhoto(photo) {
@@ -195,6 +195,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     const main = q.letter==="AS" && ["uppermain","coveyard"].includes(id) ? id : null;
     const gas = id==="gasworks" && ["AS","AU"].includes(q.letter);
     const millhill = id==="millhill" && q.letter==="K";
+    wharfSite = q.letter === "F" && inventory.find(s => s.id === id && s.detailF);
     const madison = id==="madison" && ["F","AL"].includes(q.letter);
     stack=id==="stack" && !!stackViews[q.letter];
     roofs=id==="roofs" && !!roofViews[q.letter];
@@ -203,7 +204,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     // A camera can cover several editable sites. A selected control
     // should never send the walker to a different building's editor.
     const fit = madison ? "S441" : p && owners.has(id) ? owners.get(id) : suggestedFit;
-    $("fitPhoto").hidden = main || gas || millhill || !sites[fit];
+    $("fitPhoto").hidden = !!wharfSite || main || gas || millhill || !sites[fit];
     if (sites[fit]) $("fitPhoto").href = "fit.html?site="+fit+"&photo="+q.letter;
     const u = new URL(location.href);
     u.searchParams.set("photo", q.letter);
@@ -213,7 +214,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     if (split) u.searchParams.set("split", "1");
     else u.searchParams.delete("split");
     if(spot || !q.plummerSpan || id || roofs || stack)u.searchParams.delete("grove");
-    if(main)u.searchParams.set("mark",main);
+    if(wharfSite)u.searchParams.set("mark",wharfSite.id);
+    else if(main)u.searchParams.set("mark",main);
     else if(gas)u.searchParams.set("mark","gasworks");
     else if(millhill)u.searchParams.set("mark","millhill");
     else if(madison)u.searchParams.set("mark","madison");
@@ -232,6 +234,13 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     if (q.credit) $("metric").textContent = p ? "Local fit · "+p.err.toFixed(1)+" px error" : q.marks.length+" local picks · "+q.rms.toFixed(1)+" px RMS";
     else if (!p && q.localFit) $("metric").textContent = "30 local image picks · 1 Viewfinder anchor";
     if (!p) {
+      if(wharfSite) {
+        $("metric").textContent = wharfSite.id+" · "+wharfSite.name+" · estimated";
+        const b=document.createElement("button");
+        b.textContent="Full photograph";
+        b.onclick=()=>inspect(null);
+        $("connections").append(b);
+      }
       if(q.letter==="AS"){
         for(const [key,label] of [["uppermain","Houses above Main"],["coveyard","Shore sheds"]]){
           const b=document.createElement("button");
@@ -313,6 +322,10 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       grove=!!q.plummerSpan && new URLSearchParams(location.search).get("grove")==="1";
       // Aim for about 80 metres across, retaining context on wide panoramas.
       if (spot) crop(...spot.uv, Math.min(5, spot.width/80));
+      else if(wharfSite){
+        const [u,v]=wharfSite.detailF;
+        crop(u/1600,(v+22)/905,7);
+      }
       else if(stack){
         const [u,v]=stackViews[q.letter];
         crop(u,v+.018,q.letter==="AB"?8:10.5);
@@ -559,7 +572,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     mix();
   };
   $("one").onclick = () => {
-    if(roofs||stack)return inspect(null);
+    if(roofs||stack||wharfSite)return inspect(null);
     const url=new URL(location.href);
     url.searchParams.delete("grove");
     history.replaceState(null,"",url);

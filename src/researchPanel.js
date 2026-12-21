@@ -62,6 +62,18 @@ export function researchPanel(site, points, references, openPhoto) {
   const preview = previews[site.id];
   const view = preview && points.find(p => p.id === preview.point)?.views
     .find(v => v.photo.letter === preview.letter);
+  if (site.detailF) {
+    const ref = references.find(r => r.photo.letter === "F");
+    const button = el("button","studyPhoto");
+    const image = el("img","");
+    image.src = "survey/details/" + site.id + ".jpg";
+    image.alt = site.name;
+    button.append(image,el("span","","F · June 1878"),el("b","","Compare →"));
+    button.onclick = () => openPhoto(ref.i,ref.guide);
+    panel.append(button);
+    for (const {photo} of references)
+      if (photo.source) docs.set(photo.source, photo.letter + " · " + photo.title);
+  }
   if (site.mapDetail) {
     const link=el("a","studyPhoto");
     link.href=site.mapDetail;

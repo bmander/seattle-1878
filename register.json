@@ -6749,5 +6749,756 @@
   "views": [],
   "source": "https://www.loc.gov/item/75696660/",
   "mapDetail": "survey/gasworks/17.jpg"
+ },
+ {
+  "id": "S455",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Long eave by Plymouth",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -191.15,
+    -112.07644,
+    9,
+    8,
+    0
+   ]
+  ],
+  "notes": "The light wall at the left of F runs across the slope below a dark crown. The end behind the church is uncertain.",
+  "mesh": "town",
+  "views": [
+   "F"
+  ],
+  "detailF": [
+   102,
+   355
+  ]
+ },
+ {
+  "id": "S456",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Gallery north of Brown Church",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -234.65,
+    -183.68022,
+    10,
+    8.5,
+    0
+   ]
+  ],
+  "notes": "The west gable rises over a deep shadow and a row of slender porch posts. The side facing the church is hard to separate from the garden.",
+  "mesh": "town",
+  "views": [
+   "F"
+  ],
+  "detailF": [
+   243,
+   383
+  ]
+ },
+ {
+  "id": "S457",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Pale roof below the campus",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -99.15,
+    -98.90071,
+    11,
+    8,
+    0
+   ]
+  ],
+  "notes": "The long pale building just left of the Brown Church spire is partly screened by trees. The ridge direction is provisional.",
+  "mesh": "town",
+  "views": [
+   "F"
+  ],
+  "detailF": [
+   352,
+   320
+  ]
+ },
+ {
+  "id": "S458",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Spring slope · small gable",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -72.65,
+    -113.54761,
+    10,
+    7,
+    0
+   ]
+  ],
+  "notes": "A low triangular end and a darker roof appear below Professor’s Row. F does not show the base.",
+  "mesh": "town",
+  "views": [
+   "F"
+  ],
+  "detailF": [
+   465,
+   316
+  ]
+ },
+ {
+  "id": "S459",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Gable beside the schoolhouse",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -92.15,
+    -159.6865,
+    9,
+    7.6,
+    0
+   ]
+  ],
+  "notes": "The little pale peak just north of the schoolhouse clears the roof of the Weed house in F. Its separation from the school is estimated.",
+  "mesh": "town",
+  "views": [
+   "F"
+  ],
+  "detailF": [
+   600,
+   298
+  ]
+ },
+ {
+  "id": "S460",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Narrow Front Street building",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -297.65,
+    -250.77837,
+    8,
+    5.4,
+    0
+   ]
+  ],
+  "notes": "A pale square front and short roof stand just south of porch 242. The image does not establish continuity with the earlier John Denny site.",
+  "mesh": "town",
+  "views": [
+   "F"
+  ],
+  "detailF": [
+   357,
+   468
+  ]
+ },
+ {
+  "id": "S461",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Stepped front beside the Denny gable",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -296.65,
+    -292.5746,
+    10,
+    6.9,
+    0
+   ]
+  ],
+  "notes": "Three tall openings face the bay under a raised central board. BA shows the earlier arrangement next to the little gable. The ridge behind is uncertain.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "BA"
+  ],
+  "detailF": [
+   665,
+   463
+  ]
+ },
+ {
+  "id": "S462",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Small gable above the Frye home",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -231.475,
+    -274.00904,
+    6.35,
+    6.2,
+    0
+   ]
+  ],
+  "notes": "The end shows between trees above the Frye roof. A small building in the same opening in AZ supports a short footprint on the lower side of Second.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "AZ"
+  ],
+  "detailF": [
+   791,
+   380
+  ]
+ },
+ {
+  "id": "S463",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Gallery above Madison",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -151.15,
+    -245.58742,
+    11,
+    8,
+    0
+   ]
+  ],
+  "notes": "Two attic openings and a shaded band across the front distinguish the bright gable uphill from the Frye home. AB looks back across this slope, but the school hides part of the block.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "AB"
+  ],
+  "detailF": [
+   851,
+   310
+  ]
+ },
+ {
+  "id": "S464",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Dark roof beside the gallery",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -135.15,
+    -249.88074,
+    9,
+    7,
+    0
+   ]
+  ],
+  "notes": "A smaller gable sits between the gallery house and the square tower. Its lower wall merges into the fence line.",
+  "mesh": "town",
+  "views": [
+   "F"
+  ],
+  "detailF": [
+   916,
+   318
+  ]
+ },
+ {
+  "id": "S465",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Third · gable south of the tower",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -96.15,
+    -262.29045,
+    9,
+    8,
+    0
+   ]
+  ],
+  "notes": "The pale upper wall and dark roof appear at the left edge of S above the long low roof. The intervening walls are hidden.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S"
+  ],
+  "detailF": [
+   1064,
+   301
+  ]
+ },
+ {
+  "id": "S466",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Third · paired peaks, north",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -95.15,
+    -275.00869,
+    9,
+    6.5,
+    0
+   ]
+  ],
+  "notes": "F and S show a small triangular peak immediately behind the long veranda. The corresponding pair in AL suggests a higher tier.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S",
+   "AL"
+  ],
+  "detailF": [
+   1131,
+   293
+  ]
+ },
+ {
+  "id": "S467",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Third · paired peaks, south",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -84.15,
+    -277.98207,
+    9,
+    7.1,
+    0
+   ]
+  ],
+  "notes": "The taller of two light roof ends behind the veranda. AL suggests these houses stand further uphill than the veranda. The gap between them is uncertain.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S",
+   "AL"
+  ],
+  "detailF": [
+   1166,
+   284
+  ]
+ },
+ {
+  "id": "S468",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Long veranda above Marion",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -146.15,
+    -294.70891,
+    11,
+    12,
+    0
+   ]
+  ],
+  "notes": "The broad shingled slope and white open porch are particularly clear in S. A low roof crosses the sightline to the paired peaks in AL.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S",
+   "AL"
+  ],
+  "detailF": [
+   1150,
+   307
+  ]
+ },
+ {
+  "id": "S469",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Small roof over the orchard",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -72.65,
+    -287.21978,
+    10,
+    7,
+    0
+   ]
+  ],
+  "notes": "Just above the dark trees in F and S, a white rake turns into a short roof running uphill.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S"
+  ],
+  "detailF": [
+   1232,
+   289
+  ]
+ },
+ {
+  "id": "S470",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Upper Marion · high gable",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -48.15,
+    -288.59691,
+    9,
+    8,
+    0
+   ]
+  ],
+  "notes": "Above the twin houses, the rake of a small pale gable breaks through the crowns. The grade and depth are approximate.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S"
+  ],
+  "detailF": [
+   1277,
+   268
+  ]
+ },
+ {
+  "id": "S471",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Upper Marion · low gable",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -34.15,
+    -306.35755,
+    7,
+    7,
+    0
+   ]
+  ],
+  "notes": "A single pale triangle below the skyline building, with a dark flank to the right in S. The fence and trees conceal its base.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S"
+  ],
+  "detailF": [
+   1386,
+   277
+  ]
+ },
+ {
+  "id": "S472",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Upper slope · narrow north roof",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -103.65,
+    -336.47645,
+    8,
+    6,
+    0
+   ]
+  ],
+  "notes": "A narrow light peak to the left of the broader roof above the white house. The ridge ends are difficult to separate in S.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S"
+  ],
+  "detailF": [
+   1459,
+   276
+  ]
+ },
+ {
+  "id": "S473",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Upper slope · broad south roof",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -87.15,
+    -338.77073,
+    9,
+    8,
+    0
+   ]
+  ],
+  "notes": "A broad white gable above a stand of trees. Its wall below the eaves is mostly hidden in both wharf views.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S"
+  ],
+  "detailF": [
+   1493,
+   280
+  ]
+ },
+ {
+  "id": "S474",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Roof above the steep pair",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -141.65,
+    -358.7063,
+    8,
+    6,
+    0
+   ]
+  ],
+  "notes": "A light gable at the right margin of F stands uphill from the steep paired roofs in S. The rear elevation is unknown.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S"
+  ],
+  "detailF": [
+   1550,
+   302
+  ]
+ },
+ {
+  "id": "S475",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Steep gable near Second",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -202.15,
+    -369.07171,
+    9,
+    7,
+    0
+   ]
+  ],
+  "notes": "S separates this steep roof from the white house to its north. Only one of the close peaks is assigned a footprint.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S"
+  ],
+  "detailF": [
+   1541,
+   344
+  ]
+ },
+ {
+  "id": "S476",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Weathered gable below the terrace",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -261.65,
+    -369.06123,
+    8,
+    6.4,
+    0
+   ]
+  ],
+  "notes": "F and S show an unpainted end with a deep rake below the terrace of the twin houses. Its lower storey is screened by Front Street.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S"
+  ],
+  "detailF": [
+   1435,
+   392
+  ]
+ },
+ {
+  "id": "S477",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Broad gable at the end of the row",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -298.65,
+    -388.14294,
+    10,
+    10.4,
+    0
+   ]
+  ],
+  "notes": "The low pitch, asymmetric openings and open south side recur at the right of AZ and beyond the four measured Front Street gables in S.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S",
+   "AZ"
+  ],
+  "detailF": [
+   1546,
+   456
+  ]
+ },
+ {
+  "id": "S478",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Low shed at the waterline",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -349.65,
+    -385.21173,
+    6,
+    3,
+    0
+   ]
+  ],
+  "notes": "The smallest shed stands lower and further out than its neighbours. The water hides its foundation.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S"
+  ],
+  "detailF": [
+   1383,
+   571
+  ]
+ },
+ {
+  "id": "S479",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Pile shed with a loft window",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -345.65,
+    -390.5907,
+    8,
+    4.5,
+    0
+   ]
+  ],
+  "notes": "A bright square under the ridge and the open piles beneath the floor recur in S. The depth and working platform are inferred.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S"
+  ],
+  "detailF": [
+   1462,
+   540
+  ]
+ },
+ {
+  "id": "S480",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Shore shed · cross roof",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -342.15,
+    -395.436,
+    7,
+    4.7,
+    0
+   ]
+  ],
+  "notes": "A short side roof fills the gap between the taller gable and the row continuing south in S. The shared deck is conjectural.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S"
+  ],
+  "detailF": [
+   1547,
+   552
+  ]
+ },
+ {
+  "id": "S481",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Shore shed · south gable",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -347.15,
+    -401.0259,
+    7,
+    4,
+    0
+   ]
+  ],
+  "notes": "Only the rake reaches the edge of F. S supplies the rest of the front and its height relative to the northern shed.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S"
+  ],
+  "detailF": [
+   1600,
+   542
+  ]
+ },
+ {
+  "id": "S482",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Long eave below the square tower",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -139.15,
+    -266.93645,
+    9,
+    9.3,
+    0
+   ]
+  ],
+  "notes": "The low light wall runs in front of the larger gable in F. S shows the same horizontal roof just inside the left margin.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S"
+  ],
+  "detailF": [
+   1009,
+   317
+  ]
+ },
+ {
+  "id": "S483",
+  "stage": "estimate",
+  "controls": [],
+  "name": "Small building behind Front Street",
+  "district": "Peterson waterfront",
+  "parts": [
+   [
+    -252.65,
+    -345.36995,
+    8,
+    5.5,
+    0
+   ]
+  ],
+  "notes": "A short pale front and sloping dark roof rise behind the wide porch on Front. S gives the clearest view of this secondary building.",
+  "mesh": "town",
+  "views": [
+   "F",
+   "S"
+  ],
+  "detailF": [
+   1250,
+   420
+  ]
  }
 ]

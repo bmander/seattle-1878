@@ -376,10 +376,10 @@ Captain Leonard Felker built the house in 1853. Mary Ann Conklin managed it, and
 
 Open [the register](http://127.0.0.1:3000/?map=register) from the route map. Search by name, site ID, control number or Viewfinder ID. Select a site and use its photo buttons. The triangles, blocks and lettering printed on the Sanborn sheets belong to those maps. Colored overlays show the modeled town. Open circles are research leads only. The GeoJSON download contains each modeled site as a MultiPolygon and each lead as a Point, in longitude and latitude.
 
-The default 1878 walk has 234 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 229. The default register groups 271 generated footprints into 225 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
+The default 1878 walk has 263 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 258. The default register groups 300 generated footprints into 254 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
 
 * 130 sites use one or more Viewfinder features. A single chimney, sign or roof point can constrain the position without establishing the entire footprint, occupancy or date.
-* 104 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
+* 133 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
 * 16 leads remain outside the model. Open land means the reconstruction has no evidence-backed building there yet.
 
 ## Commercial Street from Mill through Main
@@ -722,6 +722,18 @@ Open `survey/houses/` for matching views of the previous and current geometry. D
 `residences.py` builds separate street and distance meshes. AA supplies the pattern for the Savery balcony, the arched opening, the three-sided bay, entrance steps and fence. V and X guide the Pike cottage. The peaked window at 213 anchors the cross gable. The return wing and porch at 303 are interpretations of the silhouette visible from the hill. The two chimney tops at 74 and 75 stay at their solved positions. A later view down Second (Viewfinder photo VPJH4TIR5BXKK, “Pine street southward”) suggests shallow hipped roofs. Viewfinder lists June 20, 1884 and flags the date window as inconsistent, so this is only a guide to roof shape. With these roofs the new wall heights are 6.52 and 6.41 m across two stories. Those heights depend on the estimated ground and roof slopes.
 
 The three upper lots at 123, 190 and 275 have estimated cuts into the slope to keep their uphill entries clear. Window spacing and porch depths follow visible elevations where possible. Occluded walls, rear wings, ornament, finishes and lighting are conjectural. A still frame adds short-range contact shading using the depth buffer. The moving view skips this pass.
+
+## From the wharf · Peterson F
+
+[Peterson’s wharf view](http://127.0.0.1:3000/?photo=F) is dated June 1, 1878 in Viewfinder, a month after the evening of the walk. Start at the low white gallery above the Frye house, follow the slope past the square tower, then look below the twin gables. Four small shore buildings meet the water at the right edge. The dark trees between the roofs leave a clear diagonal up Madison.
+
+S455–S483 are 29 estimated sites. Each begins with a roof pick in the 1600 × 905 scan. The street grid, terrain, available space and plausible wall height constrain the distance along each ray. The register names describe visible shapes. They do not identify the residents. Windows, doors, hidden walls and the extent of the platforms are provisional.
+
+* [S · Columbia hillside](http://127.0.0.1:3000/?photo=S) continues the shore sheds to the south. The two photographs are taken from positions only about 16 metres apart. They show roof order more clearly than depth.
+* [AZ · Before the fill](http://127.0.0.1:3000/?photo=AZ) shows a similar shallow gable with a side porch at the end of the row. [AL · From King](http://127.0.0.1:3000/?photo=AL) provides a more oblique view of the paired peaks uphill. Neither view establishes exact 1878 property lines.
+* The solitary fir near the middle and the broad crowns around Brown Church and the terrace follow the silhouettes in F. Each crown can stand for several overlapping trees. Species, planting positions and individual heights are estimates.
+
+The same geometry appears on the walk and in all photo views. Run `python3 peterson.py` after changing the picks or assumed distances, then `python3 town.py` to rebuild the town and GIS files. These observations stay local to the reconstruction.
 
 ## Front Street grade
 

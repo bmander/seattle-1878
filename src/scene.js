@@ -1,7 +1,7 @@
 import { walkFov } from "./viewHash.js";
 import { photoLens, travel } from "./photoGeometry.js";
 import { streetField } from "./streetField.js";
-import { horizon } from "./horizon.js";
+import { horizon, wharfSkyline } from "./horizon.js";
 import { makeTerrain } from "./terrain.js";
 import * as T from "three";
 import { gunzipSync } from "fflate";
@@ -189,6 +189,12 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
   });
   decode(bytes, meta, scene, material);
   const terrain = makeTerrain(scene.getObjectByName("land"), meta.trees);
+  // Keep the planted campus locations and lower the old background firs
+  // that obscure the school and the isolated tree in Peterson’s panorama.
+  for (const tree of terrain.woods) {
+    const [kind,x,y,z,s]=tree;
+    if (kind==="Fir") tree[4]=Math.max(.2,(wharfSkyline(city.peterson,x,y,z+20*s)-z)/20);
+  }
   woodland(terrain.woods, material, scene);
   const campus = [...scene.children];
   const landscape = horizon(shore, ranges, probe, material.uniforms, slope, city);
@@ -291,7 +297,9 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       // Its crossbeam intersects AZ below the peak at 44 m. The closest
       // measured feature in either photo is more than 230 m away.
       const near = {10: 6, 5: 12, 13: 68, 14: 68};
-      camera.near = cut ? near[q.j] ?? (material.uniforms.schoolCut.value ? 18 : 0.15) : 0.15;
+      // F and S look over open water. Preserve depth precision for
+      // window casings and fences several hundred metres up the hill.
+      camera.near = q.letter === "F" || q.letter === "S" ? 4 : cut ? near[q.j] ?? (material.uniforms.schoolCut.value ? 18 : 0.15) : 0.15;
     } else if (pose.walk) {
       camera.near = 0.075;
       camera.position.set(pose.x, pose.z + 1.67, -pose.y);

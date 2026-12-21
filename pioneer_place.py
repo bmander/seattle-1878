@@ -332,7 +332,7 @@ def build_place(t):
  def ridge(x,y):
   height=t.interp(x,[(110,4),(190,7),(232,11.4),(300,31.5),(375,19)])+1.48*sin(y*.046+x*.018)
   # Carry the distant skyline north through the new panorama frames.
-  return height+t.blend(0,4*sin(y*.036+x*.01)-6,(y+555)/105)
+  return t.peterson.backdrop(x,y,height+t.blend(0,4*sin(y*.036+x*.01)-6,(y+555)/105),7)
  x,y=frame(0,0)
  t.rotate()
  for i in range(22):
@@ -348,6 +348,7 @@ def build_place(t):
  def tree(u,v,h,broad=False):
   a,b=world(u,v)
   z=t.land(a,b) if a<=155 else ridge(a,b)
+  if a>155:h=max(2,t.peterson.backdrop(a,b,z+h)-z)
   x,y=frame(u,v)
   L(39,(x,y,z-.71),(x,y,z+h),.021*h,.037,5)
   for k in range(9):

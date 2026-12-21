@@ -11204,6 +11204,1253 @@
   },
   {
    "type": "Feature",
+   "id": "S455",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33566808,
+        47.60608692
+       ],
+       [
+        -122.33556713,
+        47.60613042
+       ],
+       [
+        -122.3356243,
+        47.6061911
+       ],
+       [
+        -122.33572525,
+        47.60614761
+       ],
+       [
+        -122.33566808,
+        47.60608692
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S455",
+    "name": "Long eave by Plymouth",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F",
+    "notes": "The light wall at the left of F runs across the slope below a dark crown. The end behind the church is uncertain.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S456",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33564816,
+        47.60532923
+       ],
+       [
+        -122.335536,
+        47.60537755
+       ],
+       [
+        -122.33559674,
+        47.60544203
+       ],
+       [
+        -122.3357089,
+        47.60539371
+       ],
+       [
+        -122.33564816,
+        47.60532923
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S456",
+    "name": "Gallery north of Brown Church",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F",
+    "notes": "The west gable rises over a deep shadow and a row of slender porch posts. The side facing the church is hard to separate from the garden.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S457",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33474152,
+        47.60662664
+       ],
+       [
+        -122.33461814,
+        47.6066798
+       ],
+       [
+        -122.3346753,
+        47.60674048
+       ],
+       [
+        -122.33479868,
+        47.60668732
+       ],
+       [
+        -122.33474152,
+        47.60662664
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S457",
+    "name": "Pale roof below the campus",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F",
+    "notes": "The long pale building just left of the Brown Church spire is partly screened by trees. The ridge direction is provisional.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S458",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33433758,
+        47.6066498
+       ],
+       [
+        -122.33422541,
+        47.60669813
+       ],
+       [
+        -122.33427543,
+        47.60675123
+       ],
+       [
+        -122.3343876,
+        47.6067029
+       ],
+       [
+        -122.33433758,
+        47.6066498
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S458",
+    "name": "Spring slope · small gable",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F",
+    "notes": "A low triangular end and a darker roof appear below Professor’s Row. F does not show the base.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S459",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33421885,
+        47.60620571
+       ],
+       [
+        -122.3341179,
+        47.60624921
+       ],
+       [
+        -122.33417221,
+        47.60630686
+       ],
+       [
+        -122.33427316,
+        47.60626337
+       ],
+       [
+        -122.33421885,
+        47.60620571
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S459",
+    "name": "Gable beside the schoolhouse",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F",
+    "notes": "The little pale peak just north of the schoolhouse clears the roof of the Weed house in F. Its separation from the school is estimated.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S460",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3358752,
+        47.60453238
+       ],
+       [
+        -122.33578547,
+        47.60457104
+       ],
+       [
+        -122.33582406,
+        47.604612
+       ],
+       [
+        -122.33591379,
+        47.60457334
+       ],
+       [
+        -122.3358752,
+        47.60453238
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S460",
+    "name": "Narrow Front Street building",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F",
+    "notes": "A pale square front and short roof stand just south of porch 242. The image does not establish continuity with the earlier John Denny site.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S461",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33557118,
+        47.60420964
+       ],
+       [
+        -122.33545901,
+        47.60425796
+       ],
+       [
+        -122.33550831,
+        47.6043103
+       ],
+       [
+        -122.33562048,
+        47.60426198
+       ],
+       [
+        -122.33557118,
+        47.60420964
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S461",
+    "name": "Stepped front beside the Denny gable",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F BA",
+    "notes": "Three tall openings face the bay under a raised central board. BA shows the earlier arrangement next to the little gable. The ridge behind is uncertain.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S462",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33495483,
+        47.60467691
+       ],
+       [
+        -122.3348836,
+        47.6047076
+       ],
+       [
+        -122.3349279,
+        47.60475463
+       ],
+       [
+        -122.33499913,
+        47.60472394
+       ],
+       [
+        -122.33495483,
+        47.60467691
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S462",
+    "name": "Small gable above the Frye home",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F AZ",
+    "notes": "The end shows between trees above the Frye roof. A small building in the same opening in AZ supports a short footprint on the lower side of Second.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S463",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33427659,
+        47.60526262
+       ],
+       [
+        -122.33415321,
+        47.60531578
+       ],
+       [
+        -122.33421037,
+        47.60537647
+       ],
+       [
+        -122.33433376,
+        47.60532331
+       ],
+       [
+        -122.33427659,
+        47.60526262
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S463",
+    "name": "Gallery above Madison",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F AB",
+    "notes": "Two attic openings and a shaded band across the front distinguish the bright gable uphill from the Frye home. AB looks back across this slope, but the school hides part of the block.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S464",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3340588,
+        47.605316
+       ],
+       [
+        -122.33395785,
+        47.6053595
+       ],
+       [
+        -122.33400787,
+        47.6054126
+       ],
+       [
+        -122.33410882,
+        47.6053691
+       ],
+       [
+        -122.3340588,
+        47.605316
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S464",
+    "name": "Dark roof beside the gallery",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F",
+    "notes": "A smaller gable sits between the gallery house and the square tower. Its lower wall merges into the fence line.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S465",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3335291,
+        47.60540655
+       ],
+       [
+        -122.33342815,
+        47.60545004
+       ],
+       [
+        -122.33348532,
+        47.60551072
+       ],
+       [
+        -122.33358627,
+        47.60546723
+       ],
+       [
+        -122.3335291,
+        47.60540655
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S465",
+    "name": "Third · gable south of the tower",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S",
+    "notes": "The pale upper wall and dark roof appear at the left edge of S above the long low roof. The intervening walls are hidden.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S466",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33343236,
+        47.60532059
+       ],
+       [
+        -122.33333141,
+        47.60536408
+       ],
+       [
+        -122.33337786,
+        47.60541339
+       ],
+       [
+        -122.33347881,
+        47.6053699
+       ],
+       [
+        -122.33343236,
+        47.60532059
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S466",
+    "name": "Third · paired peaks, north",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S AL",
+    "notes": "F and S show a small triangular peak immediately behind the long veranda. The corresponding pair in AL suggests a higher tier.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S467",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33328559,
+        47.60534892
+       ],
+       [
+        -122.33318464,
+        47.60539241
+       ],
+       [
+        -122.33323537,
+        47.60544627
+       ],
+       [
+        -122.33333632,
+        47.60540278
+       ],
+       [
+        -122.33328559,
+        47.60534892
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S467",
+    "name": "Third · paired peaks, south",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S AL",
+    "notes": "The taller of two light roof ends behind the veranda. AL suggests these houses stand further uphill than the veranda. The gap between them is uncertain.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S468",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3338552,
+        47.60489899
+       ],
+       [
+        -122.33373182,
+        47.60495215
+       ],
+       [
+        -122.33381757,
+        47.60504318
+       ],
+       [
+        -122.33394095,
+        47.60499002
+       ],
+       [
+        -122.3338552,
+        47.60489899
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S468",
+    "name": "Long veranda above Marion",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S AL",
+    "notes": "The broad shingled slope and white open porch are particularly clear in S. A low roof crosses the sightline to the paired peaks in AL.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S469",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33309655,
+        47.60533238
+       ],
+       [
+        -122.33298439,
+        47.60538071
+       ],
+       [
+        -122.33303441,
+        47.60543381
+       ],
+       [
+        -122.33314657,
+        47.60538548
+       ],
+       [
+        -122.33309655,
+        47.60533238
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S469",
+    "name": "Small roof over the orchard",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S",
+    "notes": "Just above the dark trees in F and S, a white rake turns into a short roof running uphill.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S470",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33280272,
+        47.60543896
+       ],
+       [
+        -122.33270177,
+        47.60548245
+       ],
+       [
+        -122.33275894,
+        47.60554314
+       ],
+       [
+        -122.33285989,
+        47.60549964
+       ],
+       [
+        -122.33280272,
+        47.60543896
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S470",
+    "name": "Upper Marion · high gable",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S",
+    "notes": "Above the twin houses, the rake of a small pale gable breaks through the crowns. The grade and depth are approximate.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S471",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33251113,
+        47.60538051
+       ],
+       [
+        -122.33243261,
+        47.60541434
+       ],
+       [
+        -122.33248264,
+        47.60546744
+       ],
+       [
+        -122.33256115,
+        47.60543361
+       ],
+       [
+        -122.33251113,
+        47.60538051
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S471",
+    "name": "Upper Marion · low gable",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S",
+    "notes": "A single pale triangle below the skyline building, with a dark flank to the right in S. The fence and trees conceal its base.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S472",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33308465,
+        47.60481755
+       ],
+       [
+        -122.33299491,
+        47.60485621
+       ],
+       [
+        -122.33303779,
+        47.60490173
+       ],
+       [
+        -122.33312752,
+        47.60486307
+       ],
+       [
+        -122.33308465,
+        47.60481755
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S472",
+    "name": "Upper slope · narrow north roof",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S",
+    "notes": "A narrow light peak to the left of the broader roof above the white house. The ridge ends are difficult to separate in S.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S473",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33288164,
+        47.60486988
+       ],
+       [
+        -122.33278069,
+        47.60491338
+       ],
+       [
+        -122.33283786,
+        47.60497406
+       ],
+       [
+        -122.33293881,
+        47.60493057
+       ],
+       [
+        -122.33288164,
+        47.60486988
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S473",
+    "name": "Upper slope · broad south roof",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S",
+    "notes": "A broad white gable above a stand of trees. Its wall below the eaves is mostly hidden in both wharf views.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S474",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33335203,
+        47.60446528
+       ],
+       [
+        -122.3332623,
+        47.60450394
+       ],
+       [
+        -122.33330517,
+        47.60454946
+       ],
+       [
+        -122.3333949,
+        47.6045108
+       ],
+       [
+        -122.33335203,
+        47.60446528
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S474",
+    "name": "Roof above the steep pair",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S",
+    "notes": "A light gable at the right margin of F stands uphill from the steep paired roofs in S. The rear elevation is unknown.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S475",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3339586,
+        47.60408807
+       ],
+       [
+        -122.33385765,
+        47.60413157
+       ],
+       [
+        -122.33390767,
+        47.60418467
+       ],
+       [
+        -122.33400862,
+        47.60414117
+       ],
+       [
+        -122.3339586,
+        47.60408807
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S475",
+    "name": "Steep gable near Second",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S",
+    "notes": "S separates this steep roof from the white house to its north. Only one of the close peaks is assigned a footprint.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S476",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3346226,
+        47.6038053
+       ],
+       [
+        -122.33453287,
+        47.60384396
+       ],
+       [
+        -122.3345786,
+        47.60389251
+       ],
+       [
+        -122.33466834,
+        47.60385385
+       ],
+       [
+        -122.3346226,
+        47.6038053
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S476",
+    "name": "Weathered gable below the terrace",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S",
+    "notes": "F and S show an unpainted end with a deep rake below the terrace of the twin houses. Its lower storey is screened by Front Street.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S477",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33489819,
+        47.60346175
+       ],
+       [
+        -122.33478602,
+        47.60351007
+       ],
+       [
+        -122.33486034,
+        47.60358896
+       ],
+       [
+        -122.33497251,
+        47.60354064
+       ],
+       [
+        -122.33489819,
+        47.60346175
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S477",
+    "name": "Broad gable at the end of the row",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S AZ",
+    "notes": "The low pitch, asymmetric openings and open south side recur at the right of AZ and beyond the four measured Front Street gables in S.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S478",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33549519,
+        47.60327525
+       ],
+       [
+        -122.33542789,
+        47.60330424
+       ],
+       [
+        -122.33544933,
+        47.603327
+       ],
+       [
+        -122.33551663,
+        47.60329801
+       ],
+       [
+        -122.33549519,
+        47.60327525
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S478",
+    "name": "Low shed at the waterline",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S",
+    "notes": "The smallest shed stands lower and further out than its neighbours. The water hides its foundation.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S479",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33541775,
+        47.60324325
+       ],
+       [
+        -122.33532801,
+        47.60328192
+       ],
+       [
+        -122.33536017,
+        47.60331605
+       ],
+       [
+        -122.3354499,
+        47.60327739
+       ],
+       [
+        -122.33541775,
+        47.60324325
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S479",
+    "name": "Pile shed with a loft window",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S",
+    "notes": "A bright square under the ridge and the open piles beneath the floor recur in S. The depth and working platform are inferred.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S480",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33533754,
+        47.60322507
+       ],
+       [
+        -122.33525903,
+        47.6032589
+       ],
+       [
+        -122.33529261,
+        47.60329455
+       ],
+       [
+        -122.33537113,
+        47.60326072
+       ],
+       [
+        -122.33533754,
+        47.60322507
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S480",
+    "name": "Shore shed · cross roof",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S",
+    "notes": "A short side roof fills the gap between the taller gable and the row continuing south in S. The shared deck is conjectural.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S481",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33535618,
+        47.60316116
+       ],
+       [
+        -122.33527767,
+        47.60319499
+       ],
+       [
+        -122.33530625,
+        47.60322533
+       ],
+       [
+        -122.33538476,
+        47.6031915
+       ],
+       [
+        -122.33535618,
+        47.60316116
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S481",
+    "name": "Shore shed · south gable",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S",
+    "notes": "Only the rake reaches the edge of F. S supplies the rest of the front and its height relative to the northern shed.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S482",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33397357,
+        47.60515857
+       ],
+       [
+        -122.33387262,
+        47.60520206
+       ],
+       [
+        -122.33393908,
+        47.60527261
+       ],
+       [
+        -122.33404003,
+        47.60522912
+       ],
+       [
+        -122.33397357,
+        47.60515857
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S482",
+    "name": "Long eave below the square tower",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S",
+    "notes": "The low light wall runs in front of the larger gable in F. S shows the same horizontal roof just inside the left margin.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S483",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33469416,
+        47.60403193
+       ],
+       [
+        -122.33460443,
+        47.60407059
+       ],
+       [
+        -122.33464373,
+        47.60411231
+       ],
+       [
+        -122.33473346,
+        47.60407365
+       ],
+       [
+        -122.33469416,
+        47.60403193
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S483",
+    "name": "Small building behind Front Street",
+    "district": "Peterson waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "F S",
+    "notes": "A short pale front and sloping dark roof rise behind the wide porch on Front. S gives the clearest view of this secondary building.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
    "id": "P01",
    "properties": {
     "id": "P01",

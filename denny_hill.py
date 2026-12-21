@@ -321,9 +321,15 @@ def build(t):
  # Close the eastern edge of the panorama with a forested slope.
  for j in range(157):
   y=-870+10*j
-  def edge(v,k):return (155+k*120,v,land(155,v)+k*(31+9*sin(.012*v)))
+  def edge(v,k):
+   h=land(155,v)
+   far=t.peterson.backdrop(275,v,h+31+9*sin(.012*v),6)
+   return 155+k*120,v,h+(far-h)*k
   F(41,edge(y,0),edge(y,1),edge(y+10,1),edge(y+10,0))
-  x=U(168,252);evergreen(x,y,edge(y,(x-155)/120)[2],U(12,35))
+  x=U(168,252)
+  z=edge(y,(x-155)/120)[2]
+  h=U(12,35)
+  evergreen(x,y,z,max(2,t.peterson.backdrop(x,y,z+h)-z))
  # Orchard silhouettes share the same cutout foliage as the lower gardens.
  # Preserve the original random stream across the rest of the valley.
  # These three retired envelopes affect sampling only, never collisions.

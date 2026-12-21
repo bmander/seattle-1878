@@ -262,7 +262,7 @@ def build(t, house, cap):
         if 218 < y < 286 and abs(x - (-75.36 - 0.14 * (y - 217))) < 8.4:
             h = min(h, 1.35 + 0.19 * h)
         variant = rng.randrange(8)
-        if not (-299 < x < -272 and 134 < y < 161):
+        if not (-299 < x < -272 and 134 < y < 161) and not t.peterson.on_lot(x,y):
             tree(t, x, y, h, variant, spread, fir)
         trees.append((x, y, h * spread * 0.64))
 

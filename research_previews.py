@@ -1,7 +1,7 @@
 """Make compact details of measured features for the walking inspector.
 
 Run after updating the survey or register. Uses only original scan pixels.
-Reference-only sites keep the existing, uncropped camera thumbnails.
+Sites with local roof picks in F receive crops without measured point IDs.
 """
 import gzip
 import json
@@ -52,6 +52,10 @@ for site in city["inventory"]:
         pref = details[key][0] if key in details else prefer.get(key)
         score = (code==pref,min(4,len(marks))**.5 * min(35,scale))
         choices.append((score,code,photo["j"],marks[0]["id"],x,y,width))
+    if site.get("detailF"):
+        u,v = site["detailF"]
+        j = next(p["j"] for p in photos if p["letter"]=="F")
+        batches[j].append((key,u,v+22,214))
     if choices:
         _,code,j,point,x,y,width = max(choices)
         batches[j].append((key,x,y,width))

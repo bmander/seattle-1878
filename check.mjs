@@ -513,6 +513,20 @@ console.log(map.tiles.length, "detail files decoded and validated");
     rect([(x + a) / 2, (y + b) / 2, Math.hypot(a - x, b - y), w * 2, Math.atan2(b - y, a - x)]),
   );
   const blocks = map.buildings.map(rect);
+  const waterfront = map.inventory.filter(site => site.detailF);
+  assert.equal(waterfront.length,29);
+  for (const site of waterfront) {
+    const ref=evidence(site).references.find(v=>v.photo.letter==="F");
+    assert.equal(ref.guide,site.id);
+    assert(fs.existsSync("dist/survey/details/"+site.id+".jpg"));
+  }
+  for (const site of waterfront) {
+    const [x,y] = site.parts[0];
+    const k = blocks.findIndex(b => Math.hypot(x-b.x,y-b.y)<.0001);
+    assert(k>=0 && !world.valid(x,y),site.id+" collision");
+    assert(streets.every(s => gap(blocks[k],s)>0),site.id+" in a street");
+    assert(blocks.every((b,j) => k===j || gap(blocks[k],b)>0),site.id+" overlaps another lot");
+  }
   for (const id of ["S387", "S388", "S389", "S390", "S150", "S425", "S426", "S427", "S428"]) {
     const site = map.inventory.find(s => s.id === id);
     assert(site.stage === "estimate" && site.walk && site.source);
@@ -1725,6 +1739,25 @@ for (const q of photos) {
     }
     console.log("AB cottage openings, maximum error on scan", residual.toFixed(2), "px");
   }
+  if(q.letter==="F"){
+    // Verify a roof vertex at each image pick in the always-loaded mesh.
+    // This checks the constructed sightline, not the assumed depth.
+    const {position,ink}=baseScene.children[0].geometry.attributes;
+    const roofs=[];
+    for(let j=0;j<position.count;j++){
+      if(ink.getX(j)!==15) continue;
+      const p=new t.Vector3().fromBufferAttribute(position,j);
+      const x=p.x,y=-p.z;
+      p.project(camera);
+      roofs.push([x,y,(1+p.x)*800,(1-p.y)*452.5]);
+    }
+    for(const site of map.inventory.filter(s=>s.detailF)){
+      const [u,v]=site.detailF, [x,y,d,w]=site.parts[0];
+      assert(site.stage==="estimate" && site.views.includes("F"));
+      assert(roofs.some(([a,b,i,j])=> Math.abs(x-a)<d/2+.5 && Math.abs(y-b)<w/2+.5 &&
+        Math.hypot(i-u,j-v)<.3),site.id+" missing roof pick in F");
+    }
+  }
   if(q.letter==="AB" || q.letter==="AR"){
     const stackProjection=JSON.parse(fs.readFileSync('public/survey/chimney.json'));
     const [sx,sy,sz]=stackProjection.tip;
@@ -1831,7 +1864,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(sites.length, features.length);
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   const count = stage => sites.filter(s => s.stage === stage).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[130,104,16]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[130,133,16]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){

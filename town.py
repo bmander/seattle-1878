@@ -1,3 +1,4 @@
+import peterson
 import good_help
 import gasworks
 import cove
@@ -843,7 +844,7 @@ for x,y in [tuple(CP[102][:2]),tuple(CP[101][:2])]:
 def fir(x,y,s):
  h=land(x,y)
  # Keep the old scatter sequence outside the area planted by hand.
- garden=-305<x< -147 and -216<y<90
+ garden=(-305<x< -147 and -216<y<90) or peterson.replaced(x,y)
  if not garden:
   chunk(x,y,1);pole(39,(x,y,h-.6),(x,y,h+s),s*.016,.02,5)
  for i in range(12):
@@ -945,9 +946,10 @@ mill_hill.build(sys.modules[__name__])
 good_help.build(sys.modules[__name__],creek_indices)
 gasworks.build(sys.modules[__name__])
 cove.build(sys.modules[__name__])
+peterson_sky=peterson.build(sys.modules[__name__])
 fittings.save()
 for k,data in bins.items():write(k,data)
-info=dict(strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

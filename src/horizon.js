@@ -183,6 +183,27 @@ function addGrove(scene, material, items) {
   o.renderOrder = 2;
   scene.add(o);
 }
+// A single world-space upper bound for the speculative trees and the
+// duplicate low-resolution strip behind First Hill. The walkable terrain,
+// surveyed buildings and range beyond the synthetic crest are untouched.
+export function wharfSkyline(profile, x, y, z, clearance=0) {
+  // Only the added trees extend beyond the hand-built ridge.
+  const end = clearance ? 535 : 1050;
+  if (!profile || x < -110 || x > end || y < -490 || y > 530) return z;
+  const {eye:[a,b,c],rim}=profile;
+  const k=(x-a)/(rim[0][0]-a), north=b+(y-b)/k;
+  if (north > rim[0][1]+80 || north < rim.at(-1)[1]-95) return z;
+  for (let j=1; j<rim.length; ++j) {
+    const [,u,p]=rim[j-1], [,v,q]=rim[j];
+    if(north<v && j<rim.length-1) continue;
+    const t=Math.min(1,Math.max(0,(north-v)/(u-v)));
+    const ceiling=c+(q+t*(p-q)-c)*k-clearance;
+    const weight=Math.max(0,Math.min(1,(end-x)/120,1-(north-u)/80,1-(v-north)/95));
+    return z + weight*Math.min(0,ceiling-z);
+  }
+  return z;
+}
+
 function relief(data, scene, terrain, trees, local, bounds, city) {
   const frontCut = city?.frontCut, strandBounds = city?.strand.bounds;
   const nl = data.indexOf(10);
@@ -194,6 +215,9 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
   for (let i = 0; i < n; i++) {
     let q = ((data[offset + i] | (data[offset + n + i] << 8)) << 16) >> 16;
     h[i] = q === -32768 ? -10000 : q * step;
+    if (local && x[i%x.length] > 155 && x[i%x.length] < 535 && h[i] > 0) {
+      h[i] = 54.65 + wharfSkyline(city.peterson,x[i%x.length],y[Math.floor(i/x.length)],h[i]-54.65,6);
+    }
   }
   let seed = 1878;
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
@@ -257,7 +281,11 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
               u * Math.max(0, r - s) +
               v * Math.max(0, s - r) +
               t * Math.min(r, s);
-            if (!inside) grove.push(xx, base - 56.6 - (d * d) / 14700000, -yy, height);
+            if (!inside) {
+              const root=base - 56.6 - (d*d)/14700000;
+              const crown=wharfSkyline(city.peterson,xx,yy,root+height);
+              grove.push(xx,root,-yy,Math.max(2,crown-root));
+            }
           }
         }
       if (!indices.length) continue;

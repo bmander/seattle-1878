@@ -186,6 +186,7 @@ export function chapters(site) {
   const result = [];
   const add = (...names) => result.push(...names);
   if (id === "S306") add("Our Lady of Good Help");
+  if (district === "Peterson waterfront") add("From the wharf · Peterson F");
   if (district === "Gas Cove" && id !== "S450") add("Main Street to Gas Cove");
   if (id === "S450") add("Seattle Gas Light works · Gas Cove");
   if (id === "S449") add("White gable on Mill Street");
