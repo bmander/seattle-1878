@@ -376,10 +376,10 @@ Captain Leonard Felker built the house in 1853. Mary Ann Conklin managed it, and
 
 Open [the register](http://127.0.0.1:3000/?map=register) from the route map. Search by name, site ID, control number or Viewfinder ID. Select a site and use its photo buttons. The triangles, blocks and lettering printed on the Sanborn sheets belong to those maps. Colored overlays show the modeled town. Open circles are research leads only. The GeoJSON download contains each modeled site as a MultiPolygon and each lead as a Point, in longitude and latitude.
 
-The default 1878 walk has 263 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 258. The default register groups 307 generated footprints into 254 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
+The default 1878 walk has 276 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 271. The default register groups 322 generated footprints into 267 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
 
 * 130 sites use one or more Viewfinder features. A single chimney, sign or roof point can constrain the position without establishing the entire footprint, occupancy or date.
-* 133 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
+* 146 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
 * 16 leads remain outside the model. Open land means the reconstruction has no evidence-backed building there yet.
 
 ## Commercial Street from Mill through Main
@@ -748,6 +748,19 @@ The near north peak is Viewfinder 246. The other peak is about 48 pixels to the 
 On the [1884 plan](https://www.loc.gov/item/sanborn09315_001/) look for 13 and 12 in block 36. The one-storey wings enclose a court, with a shed across its back by [1888](https://www.loc.gov/item/sanborn09315_002/). That later map gives 822 and 820 Second and labels the pair as furnished rooms. The dwellings facing Marion uphill and the Stetson and Post row across Marion are separate. Neither the 1878 occupants nor the original use of the rooms has been established.
 
 [Peiser and Judkins in 1886](https://pauldorpat.com/2018/04/28/seattle-now-then-5/) show the roof depth, two stacks and the broad south wall. [Peiser’s parade photograph](https://pauldorpat.com/2011/12/03/seattle-now-then-peisers-parade/) resolves the window divisions, cutwork and corner post. The porch is visible in the earlier photographs. The exact trim, shed, and two end stairs on the raised walk are interpretations.
+
+## Columbia hillside · Peterson S
+
+[Compare the hillside](http://127.0.0.1:3000/?photo=S&mark=columbia) or [walk up Columbia from Front](http://127.0.0.1:3000/?place=columbia). Follow the pale boardwalk on the north side of the road. The long white fence at its foot turns uphill past the open garden. A short bank carries the group of sheds above it. [Look back from Second](http://127.0.0.1:3000/?place=columbiaUpper) to see how much of each roof the neighboring houses hide.
+
+The project dates S to 1880–81. The strongest evidence for the May 1878 scene is the overlap at the left edge with [Peterson F in June 1878](http://127.0.0.1:3000/?photo=F&mark=S475). The two cameras were only about 16 metres apart. The same roof in both photographs gives a useful check on its shape but little leverage on its distance.
+
+* **Front Street.** Points 326 and 325 locate the two pale cottages. [G along Front](http://127.0.0.1:3000/?photo=G&mark=IXM33Y7FSNJ42) helps separate their ridges. Compare the broad end house S477 with the [early view AZ](http://127.0.0.1:3000/?photo=AZ&mark=S477). The side gallery is a stronger clue than the arrangement of the windows.
+* **Below Second.** [Point 248](http://127.0.0.1:3000/?photo=S&mark=UWTQNUPEIKKIS) ties the white house to several views along Commercial. The steep pair to its right in [T](http://127.0.0.1:3000/?photo=T&mark=S475) is a candidate match. The two peaks are modeled as a cross gable. S476 and S488 are the overlapping weathered gables lower down. S489, S490 and S491 form the band of low roofs to their right.
+* **The uphill walk.** The [1884 Sanborn plan](https://www.loc.gov/item/sanborn09315_001/) shows small dwellings along the Columbia edge of blocks 37 and 36. Their scale and street setbacks inform the cottage S484 and the veranda house S485. By 1884 the Front Street end had already changed substantially. The later plan cannot establish which houses stood here in May 1878.
+* **Above the canopy.** S492–S496 represent the most legible upper silhouettes. The small distant fragments without a separable outline remain unmodeled. Tree crowns represent groups of foliage. Their trunks, the cellar heights, paint, obscured entrances and rear walls are conjectural.
+
+The local picks in `columbia.py` use the full 1920 × 1483 scan. They are separate from Viewfinder measurements. Run `python3 columbia.py` before rebuilding the town and research previews after changes to those picks.
 
 ## From the wharf · Peterson F
 

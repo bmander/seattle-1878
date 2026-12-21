@@ -72,7 +72,7 @@ class Streets:
    a=x+dx*j;b=y+dy*j;z=t.land(a,b)
    # Preserve the outline of the pale fences seen across the valley.
    # Individual pickets, rails and posts take over at walking distance.
-   if 436>b>-222 and a>-307 and j<n:
+   if j<n and ((436>b>-222 and a>-307) or (-405<b<-370 and -307<a<-130)):
     t.chunk()
     c,e=a+dx,b+dy;g=t.land(c,e)
     if style=='picket':
@@ -109,7 +109,7 @@ class Streets:
   length=hypot(u-x,v-y);n=max(1,ceil(length/.285))
   dx=(u-x)/n;dy=(v-y)/n
   wx=width*.5*(v-y)/length;wy=width*.5*(x-u)/length
-  if -210<y<446 and x>-307:
+  if (-210<y<446 and x>-307) or (-406<y<-400 and -310<x<-130):
    t.chunk()
    count=ceil(length/2.44)
    def edge(j,s):

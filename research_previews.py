@@ -17,7 +17,8 @@ photos = json.loads((survey / "controls.json").read_text())["photos"]
 city = json.loads(gzip.decompress(Path("public/coast/index.gz").read_bytes()))
 sizes = json.loads((survey / "thumb/sizes.json").read_text())
 # Readable frames chosen by eye, in scan pixels (centre x, centre y, width).
-details = {"S004": ("AZ",641,368,198), "S006": ("AZ",812,353,224),
+details = {"S011": ("S",820,458,245), "S070": ("S",584,622,315), "S071": ("S",722,622,300),
+           "S004": ("AZ",641,368,198), "S006": ("AZ",812,353,224),
            "S007": ("BA",1233,227,215), "S068": ("F",1003,491,174), "S009": ("F",1317,360,230), "S141": ("J", 3402, 2380, 4010), "S143": ("AG", 827, 386, 268), "S149": ("L", 140, 331, 446), "S050": ("AS",694,355,208), "S306": ("AU",1214,364,162), "S379": ("B",1423,352,198), "S380": ("B",1565,332,171),
            "S260": ("AR",1153,754,513), "S005": ("AB", 1084, 621, 402), "S274": ("G", 347, 317, 112), "S273": ("G", 145, 348, 113),
            "S001": ("F",375,361,290), "S002": ("F",95,337,280),
@@ -56,7 +57,11 @@ for site in city["inventory"]:
     if key=="S010":
         _,x,y,width=details["S009"]
         batches[next(p["j"] for p in photos if p["letter"]=="F")].append((key,x,y,width))
-    if site.get("detailF"):
+    if site.get("detailS") and not choices:
+        u,v = site["detailS"]
+        j = next(p["j"] for p in photos if p["letter"]=="S")
+        batches[j].append((key,u,v+30,284 if key=="S477" else 231))
+    elif site.get("detailF"):
         u,v = site["detailF"]
         j = next(p["j"] for p in photos if p["letter"]=="F")
         batches[j].append((key,u,v+22,214))

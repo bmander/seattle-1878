@@ -41,9 +41,6 @@ roofs = {
  472:(1459,276,-108,6,8,2.6,2,2,'gable','S','Upper slope · narrow north roof','A narrow light peak to the left of the broader roof above the white house. The ridge ends are difficult to separate in S.'),
  473:(1493,280,-92,8,9,3,2,1,'gable','S','Upper slope · broad south roof','A broad white gable above a stand of trees. Its wall below the eaves is mostly hidden in both wharf views.'),
  474:(1550,302,-146,6,8,2.5,1,24,'gable','S','Roof above the steep pair','A light gable at the right margin of F stands uphill from the steep paired roofs in S. The rear elevation is unknown.'),
- 475:(1541,344,-207,7,9,3.2,1,2,'gable','S','Steep gable near Second','S separates this steep roof from the white house to its north. Only one of the close peaks is assigned a footprint.'),
- 476:(1435,392,-266,6.4,8,2.9,2,22,'loft','S','Weathered gable below the terrace','F and S show an unpainted end with a deep rake below the terrace of the twin houses. Its lower storey is screened by Front Street.'),
- 477:(1546,456,-304,10.4,10,2.55,1,20,'porch','S AZ','Broad gable at the end of the row','The low pitch, asymmetric openings and open south side recur at the right of AZ and beyond the four measured Front Street gables in S.'),
  478:(1383,571,-353,3,6,1.1,1,22,'pier','S','Low shed at the waterline','The smallest shed stands lower and further out than its neighbours. The water hides its foundation.'),
  479:(1462,540,-350,4.5,8,1.95,1,18,'pier','S','Pile shed with a loft window','A bright square under the ridge and the open piles beneath the floor recur in S. The depth and working platform are inferred.'),
  480:(1547,552,-346,4.7,7,1.5,1,22,'pierSide','S','Shore shed · cross roof','A short side roof fills the gap between the taller gable and the row continuing south in S. The shared deck is conjectural.'),
@@ -196,7 +193,7 @@ hardwoods=[
  (894,382,-248),(918,372,-242),(1009,356,-206),(1034,332,-206),(1055,351,-206),
  (1112,415,-260),(1201,303,-162),(1231,297,-147),(1255,307,-135),(1302,284,-106),
  (1381,307,-189),(1418,305,-190),(1467,303,-201),(1491,314,-207),
- (1511,385,-262),(1524,404,-270),(1572,276,-158),(1592,290,-172)]
+ (1511,385,-269),(1524,404,-272),(1572,276,-158)]
 conifers=[(719,266,-88),(772,213,-58),(817,258,-60),(908,243,-55),
           (1152,249,-63),(1190,251,-44),(1226,239,-54),(1348,217,55),(1437,225,45)]
 
@@ -260,7 +257,7 @@ def build(t):
         building(t,n,row)
     t.chunk()
     # S shows the portico across the wide house and the porch next door.
-    for idx,depth in [(327,2.1),(326,1.55)]:
+    for idx,depth in [(327,2.1)]:
         x,y,z=t.CP[idx]
         w=t.fits[str(idx)]['halfWidth']*2-.76
         porch(t,x+over,y,w,t.land(x,y)+.33,2.65,depth)

@@ -31,7 +31,7 @@ export function evidence(site) {
     if (measured.has(i) || !(site.views.includes(photo.letter) || fit?.picks?.[photo.letter])) continue;
     // Compare the unmeasured half with its neighbour's ridge in the same frame.
     const guide = site.id === "S010" ? photo.marks.find(m => m.i === 246)?.id : ["S451","S452"].includes(site.id) ? "uppermain" : site.id === "S453" ? "coveyard" : site.id === "S450" ? "gasworks" : site.id === "S449" ? "millhill" : site.id === "S441" ? "madison" : site.id === "S437" ? "stack" : ["S434", "S435"].includes(site.id) ? "roofs" : null;
-    references.push({ i, photo, guide: (site.detailF && photo.letter === "F") || ["S004","S461","S462"].includes(site.id) ? site.id : guide });
+    references.push({ i, photo, guide: site.detailS || (site.detailF && photo.letter === "F") || ["S004","S461","S462"].includes(site.id) ? site.id : guide });
   }
   return { points, references };
 }

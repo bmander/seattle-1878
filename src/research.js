@@ -209,6 +209,7 @@ export function chapters(site) {
   const result = [];
   const add = (...names) => result.push(...names);
   if (id === "S306") add("Our Lady of Good Help");
+  if (site.detailS) add("Columbia hillside · Peterson S");
   if (district === "Peterson waterfront") add("From the wharf · Peterson F");
   if (district === "Gas Cove" && id !== "S450") add("Main Street to Gas Cove");
   if (id === "S450") add("Seattle Gas Light works · Gas Cove");
@@ -267,6 +268,11 @@ export function researchFor(site, points) {
     if (!docs.has(url)) docs.set(url, label);
   }
   const study = key => link(...files[key]);
+  if (site.detailS) {
+    link("Compare the whole hillside · Peterson S", "?photo=S&mark=columbia");
+    link("Walk uphill from Front", "?place=columbia");
+    link("Sanborn · 1884, blocks 36 and 37", files.arthur84[1]);
+  }
   if (id==="S461") link("Test the earlier height · BA and F","Marion.html#case");
   if (marionSites.has(id)) link("Nine views · compare the rooflines","Marion.html#"+id);
   if (site.evidence) link(site.evidence.endsWith(".pdf") ? "Drawing and newspaper clippings · PDF" : "Drawing, parcel records and clippings", site.evidence);

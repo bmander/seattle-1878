@@ -527,6 +527,27 @@ console.log(map.tiles.length, "detail files decoded and validated");
     assert(streets.every(s => gap(blocks[k],s)>0),site.id+" in a street");
     assert(blocks.every((b,j) => k===j || gap(blocks[k],b)>0),site.id+" overlaps another lot");
   }
+  // Columbia reservations and lots must agree in the walk and register.
+  const hillside = map.inventory.filter(s => s.detailS);
+  assert.equal(hillside.length, 19);
+  assert.equal(hillside.filter(s => s.stage==="control").length, 3);
+  for (const site of hillside) {
+    if (site.stage==="estimate")
+      assert.equal(evidence(site).references.find(v=>v.photo.letter==="S")?.guide,site.id);
+    assert(fs.existsSync("dist/survey/details/"+site.id+".jpg"));
+    for (const part of site.parts) {
+      const [x,y] = part, lot = rect(part);
+      assert(!world.valid(x,y),site.id+" missing collision");
+      assert(streets.every(s => gap(lot,s)>0),site.id+" in a street");
+      assert(blocks.every(b=> (b.x===x && b.y===y) || gap(lot,b)>0),site.id+" overlaps a lot");
+    }
+  }
+  assert(world.clear(-314,-405,-307,-402.36));
+  assert(world.clear(-229.5,-403.86,-209,-404.12));
+  const cottage=map.columbia.S484;
+  const [cx,cy]=cottage.origin;
+  const [left,,porchY]=cottage.treads[0];
+  assert(world.clear(cx+left-3.9,cy+porchY,cx+left+.5,cy+porchY),"Columbia porch stairs");
   for (const id of ["S387", "S388", "S389", "S390", "S150", "S425", "S426", "S427", "S428"]) {
     const site = map.inventory.find(s => s.id === id);
     assert(site.stage === "estimate" && site.walk && site.source);
@@ -697,7 +718,7 @@ for (const letter of ["W","AR","Z"]) {
     assert(record.summary && record.chapters.length,site.id);
     for (const ch of record.chapters) assert(notes[ch],ch);
     for (const url of record.docs.keys()) {
-      if (!url.startsWith("https://")) assert(fs.existsSync("dist/"+url.split("#")[0]),url);
+      if (!url.startsWith("https://")) assert(fs.existsSync("dist/"+(url.split(/[?#]/)[0] || "index.html")),url);
     }
     if (site.id==="S141") {
       assert.equal(record.cameras.size,6);
@@ -1759,6 +1780,33 @@ for (const q of photos) {
     }
     assert(ends.every(d=>d<2.5),"Second and Marion in "+q.letter+" "+ends);
   }
+  if (q.letter==="S") {
+    // Scan coordinates in S include local sightlines, not independent
+    // control measurements. Verify the baked roof, including hip ridges.
+    const {position,ink}=baseScene.children[0].geometry.attributes;
+    const roofs=[];
+    for(let j=0;j<position.count;j++){
+      if(ink.getX(j)!==15 || position.getZ(j)<350 || position.getZ(j)>405) continue;
+      const p=new t.Vector3().fromBufferAttribute(position,j);
+      const x=p.x,y=-p.z;
+      p.project(camera);
+      roofs.push([x,y,(1+p.x)*960,(1-p.y)*741.5]);
+    }
+    for(const site of map.inventory.filter(s=>s.detailS)){
+      const [u,v]=site.detailS, [x,y,d,w]=site.parts[0];
+      const r=roofs.filter(([a,b])=>Math.abs(x-a)<d/2+.5 && Math.abs(y-b)<w/2+.5);
+      // The three long eaves are picked halfway along the transverse ridge.
+      if (["S486","S489","S491"].includes(site.id)) {
+        const ends=r.filter(([a,b])=>Math.abs(a-x)<.03 && Math.abs(Math.abs(b-y)-w/2-.32)<.03);
+        assert(ends.length,site.id+" transverse ridge");
+        const left=ends.find(p=>p[1]<y), right=ends.find(p=>p[1]>y);
+        assert(left && right);
+        r.push([x,y,(left[2]+right[2])/2,(left[3]+right[3])/2]);
+      }
+      const err=Math.min(...r.map(([,,i,j])=>Math.hypot(i-u,j-v)));
+      assert(err<3,site.id+" near ridge in S, pixel error "+err);
+    }
+  }
   if(q.letter==="F"){
     // Verify a roof vertex at each image pick in the always-loaded mesh.
     // This checks the constructed sightline, not the assumed depth.
@@ -1884,7 +1932,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(sites.length, features.length);
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   const count = stage => sites.filter(s => s.stage === stage).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[130,133,16]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[130,146,16]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){

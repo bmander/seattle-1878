@@ -219,6 +219,17 @@ const sideTrips = new Map([
   ["corner", [-9, -0.35, -0.43, 0.17]],
 ]);
 function visit(key, m = 0) {
+  if (key==="columbia" || key==="columbiaUpper") {
+    jump(609);
+    const upper=key==="columbiaUpper";
+    const [x,y]=upper ? [-224,-404] : [-314,-405];
+    crumbs=[point(s),[-315,-405],[x,y]];
+    position(x,y);
+    rotate(upper ? 2.81 : .31, upper ? -.07 : .15);
+    comparison?.preferred("S");
+    updateUI();
+    return;
+  }
   const marionViews = {
     marion4: [-291,-282,.48,.20], marion6: [-287,-316,.89,.24],
     marion7: [-253,-316,.76,.35], marion68: [-315,-323,-.5,.18],

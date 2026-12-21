@@ -1,4 +1,4 @@
-import peterson, twin_gables, marion
+import columbia, peterson, twin_gables, marion
 import good_help
 import gasworks
 import cove
@@ -115,7 +115,7 @@ def profile(x,y):
   h+=w*(gasworks.grade(x,y)-h)
  if -293<x<-235 and -642<y<-599:
   h=occidental.yard(x,y,h,CP[263],occidental_fit["axes"])
- return marion.grade(x,y,h)
+ return columbia.grade(x,y,marion.grade(x,y,h))
 cols=[-325,-319,-316,-307,-293,-275,-147,-71,109,155];rows=[-870,-744,-700,-111,-92,58,115,176,304,328,359,401,440,484,512,535,568,635,700,apron[1],apron[3]]+[y for y,z in frontGrade]
 # Calibrated 1884 Sanborn linework, including the change of bearing at Mill.
 from streetscape import Streets
@@ -488,10 +488,10 @@ for i,w,d,side,floors,rise in [
   rand.randrange(3)
  x,y,z=CP[i]
  xx=x+(d/2+.35)*(side=='W');yy=y+(d/2+.35)*(side=='S')
- if i in (90,89,247):
+ if i in (90,89,247,248):
   # Preserve the seeded sampling area and decoration stream, then
   # install the surveyed lots after planting below.
-  key={90:4,89:6,247:7}[i]
+  key={90:4,89:6,247:7,248:11}[i]
   marion_indices[key]=len(footprints)
   footprints.append([xx,yy,d if side=='W' else w,w if side=='W' else d,0])
   if i!=90:
@@ -647,8 +647,8 @@ box(17,-339.65,-469.6,-45.24,.79,.62,1.89)
 # side of the roof and drops the roof edge 0.16 m below the wall datum.
 for i,d in [(328,9),(327,13),(326,10),(325,10)]:
  x,y,z=CP[i];fit=fits[str(i)]
- if i==328:
-  marion_indices[68]=len(footprints)
+ if i in (325,326,328):
+  marion_indices[{328:68,326:70,325:71}[i]]=len(footprints)
   footprints.append([x+.35+d/2,y,d,fit['halfWidth']*2-.76,0])
   rand.randrange(4)
   for _ in range(2):rand.randrange(5)
@@ -838,9 +838,10 @@ walkstrip(-309.5,-554,-309.5,-232,2.65)
 street.central()
 # The cupola view shows the north gable and both sash pairs unobstructed.
 # Stop the inferred line on Third before the schoolhouse span.
-for x,y,Y in [(-311,-411,-316),(-211,-303,-240),(-112,-211,-164)]:
+# End the inferred Front line at the corner, outside the Columbia crossing.
+for x,y,Y in [(-311,-399,-316),(-211,-303,-240),(-112,-211,-164)]:
  prev=None
- for v in range(y,Y,24):
+ for v in ([-399,-363,-339] if x==-311 else range(y,Y,24)):
   x=street.edge("Second" if x<-160 else "Third",1,v,9.68 if x<-160 else 7.19)[0] if x>-300 else x
   h=land(x,v);chunk(x,v,1)
   pole(39,(x,v,h-.38),(x,v,h+7.9),.16,.086)
@@ -871,7 +872,7 @@ for x,y in [tuple(CP[102][:2]),tuple(CP[101][:2])]:
 def fir(x,y,s):
  h=land(x,y)
  # Keep the old scatter sequence outside the area planted by hand.
- garden=(-305<x< -147 and -216<y<90) or peterson.replaced(x,y)
+ garden=(-305<x< -147 and -216<y<90) or peterson.replaced(x,y) or (-308<x<-125 and -414<y<-397)
  if not garden:
   chunk(x,y,1);pole(39,(x,y,h-.6),(x,y,h+s),s*.016,.02,5)
  for i in range(12):
@@ -893,7 +894,11 @@ for i in range(10200):
  chunk(x,y,2);h=land(x,y)
  for j in range(3):
   u=x+U(-.26,.26);v=y+U(-.19,.19)
-  face(choice([38,39,37,22]),(u-.072,v-.04,h-.11),(u+.042,v+.04,h-.076),(u+U(-.18,.18),v+.06,h+U(.11,.46)))
+  tint=choice([38,39,37,22])
+  top=(u+U(-.18,.18),v+.06,h+U(.11,.46))
+  # No verge tufts through the Columbia planks. Preserve the seeded draws.
+  if -308<u<-131 and abs(v-street.edge('Columbia',1,u,8.33)[1])<1.15:continue
+  face(tint,(u-.072,v-.04,h-.11),(u+.042,v+.04,h-.076),top)
 # Bits of street furniture and maritime freight
 for x,y in [(-326,-455),(-310,-467),(-326,-497),(-310,-558),(-353,-584),(-367,-574),(-382,-564)]:
  z=land(x,y);chunk(x,y,2);block(x,y,1.45,1.07)
@@ -976,9 +981,10 @@ cove.build(sys.modules[__name__])
 peterson_sky=peterson.build(sys.modules[__name__])
 twins=twin_gables.build(sys.modules[__name__],twin_index)
 marion_walk=marion.build(sys.modules[__name__],marion_indices)
+columbia_walk=columbia.build(sys.modules[__name__],marion_indices)
 fittings.save()
 for k,data in bins.items():write(k,data)
-info=dict(marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(columbia=columbia_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

@@ -195,8 +195,10 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     const main = q.letter==="AS" && ["uppermain","coveyard"].includes(id) ? id : null;
     const gas = id==="gasworks" && ["AS","AU"].includes(q.letter);
     const millhill = id==="millhill" && q.letter==="K";
+    const hillside = q.letter==="S" && id==="columbia";
     wharfSite = id && inventory.find(s => s.id === id && (
       (q.letter === "F" && s.detailF) ||
+      (s.detailS && s.views.includes(q.letter)) ||
       (["S004","S461","S462"].includes(s.id) && s.views.includes(q.letter))
     ));
     const madison = id==="madison" && ["F","AL"].includes(q.letter);
@@ -207,7 +209,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     // A camera can cover several editable sites. A selected control
     // should never send the walker to a different building's editor.
     const fit = madison ? "S441" : p && owners.has(id) ? owners.get(id) : suggestedFit;
-    $("fitPhoto").hidden = !!wharfSite || main || gas || millhill || !sites[fit];
+    $("fitPhoto").hidden = !!wharfSite || hillside || main || gas || millhill || !sites[fit];
     if (sites[fit]) $("fitPhoto").href = "fit.html?site="+fit+"&photo="+q.letter;
     const u = new URL(location.href);
     u.searchParams.set("photo", q.letter);
@@ -218,6 +220,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     else u.searchParams.delete("split");
     if(spot || !q.plummerSpan || id || roofs || stack)u.searchParams.delete("grove");
     if(wharfSite)u.searchParams.set("mark",wharfSite.id);
+    else if(hillside)u.searchParams.set("mark","columbia");
     else if(main)u.searchParams.set("mark",main);
     else if(gas)u.searchParams.set("mark","gasworks");
     else if(millhill)u.searchParams.set("mark","millhill");
@@ -237,8 +240,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     if (q.credit) $("metric").textContent = p ? "Local fit · "+p.err.toFixed(1)+" px error" : q.marks.length+" local picks · "+q.rms.toFixed(1)+" px RMS";
     else if (!p && q.localFit) $("metric").textContent = "30 local image picks · 1 Viewfinder anchor";
     if (!p) {
-      if(wharfSite) {
-        $("metric").textContent = wharfSite.id+" · "+wharfSite.name+" · estimated";
+      if(wharfSite || hillside) {
+        $("metric").textContent = hillside ? "Columbia Street · Front to Third" : wharfSite.id+" · "+wharfSite.name+" · estimated";
         const b=document.createElement("button");
         b.textContent="Full photograph";
         b.onclick=()=>inspect(null);
@@ -325,8 +328,15 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       grove=!!q.plummerSpan && new URLSearchParams(location.search).get("grove")==="1";
       // Aim for about 80 metres across, retaining context on wide panoramas.
       if (spot) crop(...spot.uv, Math.min(5, spot.width/80));
+      else if(hillside) crop(958/1920,485/1483,2.22);
       else if(wharfSite){
-        if(q.letter==="BA"){
+        if(q.letter==="S"){
+          const [u,v]=wharfSite.detailS;
+          crop(u/1920,(v+32)/1483,6.4);
+        } else if(q.letter==="T") crop((wharfSite.id==="S475"?167:433)/2586,449/1124,9);
+        else if(q.letter==="AZ" && wharfSite.id==="S477") crop(1383/1600,351/687,6.5);
+        else if(q.letter==="F" && !wharfSite.detailF) crop(1510/1600,410/905,6.3);
+        else if(q.letter==="BA"){
           const [u,v]={S461:[960,300],S462:[1085,245],S004:[940,291]}[wharfSite.id];
           crop(u/1400,v/585,4.6);
         } else if(q.letter==="AC") crop(1600/1920,490/1225,8);
@@ -368,6 +378,9 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     // Compare the whole Marion slope from the Frye ridge. Other surveyed
     // marks open closer to the individual gable, including partial views.
     const marion = {
+      325: { S:[735/1920,605/1483,6.6], G:[833/1400,532/915,3.3], F:[1448/1600,456/905,6.5] },
+      326: { S:[588/1920,612/1483,6.2], G:[838/1400,502/915,3.3], F:[1344/1600,465/905,7] },
+      248: { S:[842/1920,456/1483,6.4], F:[1490/1600,368/905,7], AZ:[1513/1600,249/687,8.5] },
       89: { F:[823/1600,426/905,3.08], AZ:[771/1600,324/687,2.74],
             BA:[1088/1400,265/585,2.53], G:[1020/1400,435/915,4.4], AB:[1680/2200,680/1508,7] },
       90: { F:[656/1600,456/905,7], AZ:[644/1600,366/687,6.2], AV:[579/3000,821/1612,12] },
