@@ -13043,12 +13043,12 @@
    },
    "properties": {
     "id": "S485",
-    "name": "Veranda house above Second",
+    "name": "Veranda house at Second and Columbia",
     "district": "Columbia Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "S",
-    "notes": "The slit of an attic window interrupts the roof above a longer porch. The 1884 plan shows a dwelling with a gallery around the corner of Second and Columbia. The darker ridge behind could belong to that same house. Its presence in May 1878 is provisional. Peterson’s S is dated 1880–81 in the project.",
+    "views": "P S AD AI AJ AM",
+    "notes": "The narrow attic opening faces Second. AD shows a broader gable facing Columbia above the same veranda, suggesting the house was here before 1878. An inscription on Peiser’s 1886 parade photograph names M. V. B. Stacy and credits J. T. Jordan as builder. The 1884–85 directory confirms the northeast corner. Stacy was listed at the Occidental Hotel in 1879. The 1878 occupant and the date of the veranda trim remain unknown.",
     "source": ""
    }
   },

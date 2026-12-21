@@ -35,8 +35,8 @@ rows = {
       'The shallow rake, light trim and open south gallery in AZ make a good match for the corner house in F and S. The window pattern differs. This model follows the later openings and leaves the gallery open along the side.'),
  484:(1108,501,-261.4,7.24,5.28,2.71,1,'White cottage by the uphill walk',
       'Look for the two windows at different distances from the peak and the long low roof on the left. A small dwelling with a south porch occupies this part of block 37 in 1884. The similar plan helps place the cottage, though it cannot date it.'),
- 485:(1175,431,-207.35,6.9,9.35,2.88,2,'Veranda house above Second',
-      'The slit of an attic window interrupts the roof above a longer porch. The 1884 plan shows a dwelling with a gallery around the corner of Second and Columbia. The darker ridge behind could belong to that same house.'),
+ 485:(1175,431,-207.35,6.9,9.35,2.88,2,'Veranda house at Second and Columbia',
+      'The narrow attic opening faces Second. AD shows a broader gable facing Columbia above the same veranda, suggesting the house was here before 1878. An inscription on Peiser’s 1886 parade photograph names M. V. B. Stacy and credits J. T. Jordan as builder. The 1884–85 directory confirms the northeast corner. Stacy was listed at the Occidental Hotel in 1879. The 1878 occupant and the date of the veranda trim remain unknown.'),
  486:(1066,477,-245.65,6.95,10.1,2.16,24,'Long roof behind the white cottage',
       'Only the long dark roof and a strip of wall are legible through the foliage. The one-storey dwelling running back from Columbia in block 37 on the 1884 plan suggests this ridge direction.'),
  487:(1238,397,-179,8.8,5.05,2.55,1,'Chimney house on upper Columbia',
@@ -94,7 +94,11 @@ def register():
             sites.append(old)
         views={475:['F','T'],476:['F'],477:['F','AZ'],488:['F'],489:['F'],491:['F'],492:['T']}
         note=row[-1]
-        if n>=484 and 'F' not in views.get(n,[]):
+        if n==485:
+            # Other roof glimpses are local references only. No shared controls.
+            plates=json.loads((survey/'stacy/views.json').read_text())
+            views[n]=[k for k,v in plates.items() if 'image' not in v and k!='S']
+        elif n>=484 and 'F' not in views.get(n,[]):
             note+=' Its presence in May 1878 is provisional. Peterson’s S is dated 1880–81 in the project.'
         old.update(name=row[-2],district='Columbia Street',parts=parts(n),notes=note,
                    views=[] if n in controls else ['S',*views.get(n,[])],detailS=row[:2])

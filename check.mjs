@@ -720,6 +720,23 @@ for (const letter of ["W","AR","Z"]) {
     for (const url of record.docs.keys()) {
       if (!url.startsWith("https://")) assert(fs.existsSync("dist/"+(url.split(/[?#]/)[0] || "index.html")),url);
     }
+    if (site.id==="S485") {
+      const dir="dist/survey/stacy/";
+      const plates=JSON.parse(fs.readFileSync(dir+"views.json"));
+      assert(record.docs.has("survey/stacy/index.html"));
+      assert.equal(points.length,0);
+      assert.equal(references.length,6);
+      assert.deepEqual(plates.S.west,site.detailS);
+      for (const [k,v] of Object.entries(plates)) {
+        if (v.image) {assert(fs.existsSync(dir+v.image));continue;}
+        const ref=references.find(r=>r.photo.letter===k);
+        assert.equal(ref.guide,site.id);
+        const {w,h}=fitCamera(ref.photo),[x,y,a,b]=v.box;
+        assert(x>=0 && y>=0 && x+a<=w && y+b<=h,k);
+        for (const [i,j] of [v.west,v.south].filter(Boolean))
+          assert(x<i && i<x+a && y<j && j<y+b,k);
+      }
+    }
     if (site.id==="S141") {
       assert.equal(record.cameras.size,6);
       assert(record.docs.has("Occidental-Hotel.html") && record.summary.includes("Collins"));

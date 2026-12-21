@@ -268,6 +268,7 @@ export function researchFor(site, points) {
     if (!docs.has(url)) docs.set(url, label);
   }
   const study = key => link(...files[key]);
+  if (id==="S485") link("Second and Columbia · eight photographs", "survey/stacy/index.html");
   if (site.detailS) {
     link("Compare the whole hillside · Peterson S", "?photo=S&mark=columbia");
     link("Walk uphill from Front", "?place=columbia");

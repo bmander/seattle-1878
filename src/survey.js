@@ -1,6 +1,7 @@
 import {sites,initial,camera,coverage,projection,transform,world} from "./fitGeometry.js";
 import controls from "../public/survey/controls.json" with { type: "json" };
 const { photos } = controls;
+import stacy from "../public/survey/stacy/views.json" with { type: "json" };
 import {views as roofViews} from "../public/survey/main-roofs.json";
 import {views as baseStackViews} from "../public/survey/chimney.json";
 const $ = (id) => document.getElementById(id);
@@ -243,6 +244,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       if(wharfSite || hillside) {
         $("metric").textContent = hillside ? "Columbia Street · Front to Third" : wharfSite.id+" · "+wharfSite.name+" · estimated";
         const b=document.createElement("button");
+        if (wharfSite?.id==="S485") $("metric").textContent+=" · "+stacy[q.letter].status;
         b.textContent="Full photograph";
         b.onclick=()=>inspect(null);
         $("connections").append(b);
@@ -330,7 +332,11 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       if (spot) crop(...spot.uv, Math.min(5, spot.width/80));
       else if(hillside) crop(958/1920,485/1483,2.22);
       else if(wharfSite){
-        if(q.letter==="S"){
+        if(wharfSite.id==="S485"){
+          const [x,y,width,height]=stacy[q.letter].box;
+          const {w,h}=camera(q);
+          crop((x+width/2)/w,(y+height/2)/h, Math.min(12,w/(2.6*width),h/(2.6*height)));
+        } else if(q.letter==="S"){
           const [u,v]=wharfSite.detailS;
           crop(u/1920,(v+32)/1483,6.4);
         } else if(q.letter==="T") crop((wharfSite.id==="S475"?167:433)/2586,449/1124,9);

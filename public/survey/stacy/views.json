@@ -1,0 +1,44 @@
+{
+  "Peiser": {
+    "title":"The veranda at Second and Columbia", "date":"May 13, 1886", "status":"Identified",
+    "image":"peiser.jpg", "box":[2155,456,1330,1130],
+    "credit":"Theodore E. Peiser · Seattle Public Library, 15040", "url":"https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2226",
+    "note":"Look north along Second. The narrow gable faces the avenue. The broad gable faces Columbia, with three tall windows below. Paired posts support the veranda and a patterned railing runs along its roof. The pickets stand on a timber wall that steps down toward Second."
+  },
+  "Judkins": {
+    "title":"The crossing and the schoolchildren", "date":"June 23, 1886", "status":"Same corner",
+    "image":"judkins.jpg", "box":[623,168,293,262],
+    "credit":"David Judkins · MOHAI, reproduced by Paul Dorpat", "url":"https://pauldorpat.com/2018/04/28/seattle-now-then-5/",
+    "note":"Children line the east side of Second toward Marion. Follow the fence downhill to the corner, then up the avenue to the tall Stetson & Post row. Judkins stood very near Peiser’s position. These two exposures show how the walks connect, but give little leverage on depth."
+  },
+  "S": {
+    "title":"Looking straight up Columbia", "date":"1880–81", "status":"Starting view",
+    "box":[1125,426,119,97], "west":[1175,431], "south":[1226,430],
+    "note":"Follow the pale boardwalk up the left side of Columbia. Just beyond Second, the slim attic opening sits above a long bright strip of veranda. The far end of the ridge is hard to separate from the lighter houses behind. This is our starting view for S485."
+  },
+  "AD": {
+    "title":"Front Street from Washington", "date":"1871–74", "status":"Strong match",
+    "box":[1740,1172,266,149], "west":[1799,1194], "south":[1882,1196],
+    "note":"Above the long dark shop roof, look for the narrow pale triangle with a slit, then the broader gable with a dark window on its right. A continuous porch turns below them. This oblique view separates the two faces that almost overlap in Peterson’s photograph."
+  },
+  "AI": {
+    "title":"Commercial from Main", "date":"1871–84", "status":"Probable",
+    "box":[1352,631,88,73], "south":[1392,642],
+    "note":"Look just left of the pole and between the trees. A tall dark window fills the broad south gable above a bright strip of veranda. The west end disappears in the foliage. This Peiser copy helps check the south end of the ridge."
+  },
+  "AM": {
+    "title":"Commercial at Washington", "date":"1871–74", "status":"Candidate",
+    "box":[775,461,43,29], "south":[795,469],
+    "note":"The little dark-edged triangle just above the foreground parapet falls close to the predicted south peak. The wall below is hidden. That is too little detail to identify the house independently."
+  },
+  "P": {
+    "title":"The Lava Beds", "date":"1865–77", "status":"Candidate",
+    "box":[598,241,98,70], "south":[663,253],
+    "note":"The broad gable appears between the trees and a nearer pale roof. The line through this peak misses the predicted position by about 2.7 metres. The smaller feature to its left is indistinct. Keep this view as a lead."
+  },
+  "AJ": {
+    "title":"Commercial by the Pony Saloon", "date":"1871–84", "status":"Uncertain",
+    "box":[1094,544,48,37], "south":[1117,551],
+    "note":"A pale gable and a dark upright appear above the low roof by the pole. There are several overlapping roofs here. The apparent window and faint roof edge are too blurred for a firm match."
+  }
+}
