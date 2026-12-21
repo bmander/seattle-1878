@@ -349,7 +349,14 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       return;
     }
     // The surveyed peak sits high and to the right of the full cottage in AB.
-    if (p.i===269 && q.letter==="P") crop(.485,.294,2.55);
+    // Both dwellings can be compared from the north ridge control.
+    const twins = {
+      F: [1317/1600, 360/905, 9], S: [548/1920, 438/1483, 8.8],
+      N: [1080/1920, 683/1259, 12], O: [1052/1920, 655/1222, 12],
+      AL: [405/1900, 498/1278, 12], T: [65/2586, 456/1124, 12],
+    };
+    if (p.i===246 && twins[q.letter]) crop(...twins[q.letter]);
+    else if (p.i===269 && q.letter==="P") crop(.485,.294,2.55);
     else if(p.i===269 && q.letter==="AV") crop(.76,.597,7);
     else if(p.i===178 && q.letter==="P") crop(.866,.35,1.54);
     else if (q.letter==="AQ" && p.i===53) crop(.166,.42,4.6);

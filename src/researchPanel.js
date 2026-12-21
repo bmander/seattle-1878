@@ -62,7 +62,7 @@ export function researchPanel(site, points, references, openPhoto) {
   const preview = previews[site.id];
   const view = preview && points.find(p => p.id === preview.point)?.views
     .find(v => v.photo.letter === preview.letter);
-  if (site.detailF) {
+  if (site.detailF || site.id === "S010") {
     const ref = references.find(r => r.photo.letter === "F");
     const button = el("button","studyPhoto");
     const image = el("img","");

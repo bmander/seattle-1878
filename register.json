@@ -279,13 +279,27 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "The near tip of this ridge is Viewfinder point 246. The second ridge is set 6.60 m to the south.",
   "parts": [
    [
-    -200.57971,
+    -202.57471,
     -335.80033,
-    12,
-    9.5,
+    8.05,
+    6.6,
+    0
+   ],
+   [
+    -196.04971,
+    -334.35033,
+    5.0,
+    3.7,
+    0
+   ],
+   [
+    -192.24971,
+    -337.10033,
+    2.6,
+    4,
     0
    ]
   ],
@@ -298,15 +312,34 @@
   "stage": "estimate",
   "controls": [],
   "views": [
-   "F"
+   "F",
+   "S",
+   "T",
+   "N",
+   "O",
+   "AL"
   ],
-  "notes": "",
+  "notes": "The south ridge is estimated from the separation of the peaks in F and S. Control 246 belongs to the north house.",
   "parts": [
    [
-    -200.57971,
-    -345.30033,
-    12,
-    9.5,
+    -202.57471,
+    -342.40033,
+    8.05,
+    6.6,
+    0
+   ],
+   [
+    -196.04971,
+    -343.85033,
+    5.0,
+    3.7,
+    0
+   ],
+   [
+    -192.24971,
+    -341.10033,
+    2.6,
+    4,
     0
    ]
   ],

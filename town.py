@@ -1,4 +1,4 @@
-import peterson
+import peterson, twin_gables
 import good_help
 import gasworks
 import cove
@@ -487,9 +487,18 @@ for i,w,d,side,floors,rise in [
   rand.randrange(3)
  x,y,z=CP[i]
  xx=x+(d/2+.35)*(side=='W');yy=y+(d/2+.35)*(side=='S')
+ if i==246:
+  # Keep the old exclusion rectangles during seeded planting only.
+  twin_index=len(footprints)
+  for offset in (0,-w):
+   footprints.append([xx,yy+offset,d,w,0])
+   rand.randrange(4)
+   for _ in range(4):rand.randrange(5)
+   rand.randrange(3)
+  continue
  floor=land(x,y)+.32
  house(xx,yy,w,d,side,floors,'barn' if i==90 else '',color=2 if i!=90 else 18,custom=(floor,z,rise))
- if i==246:house(xx,yy-w,w,d,side,2,color=2,custom=(floor,z-.12,rise))
+
  if side=='W' and i in [245,258,334]:
   chunk()
   for sign in [-1,1]:
@@ -947,9 +956,10 @@ good_help.build(sys.modules[__name__],creek_indices)
 gasworks.build(sys.modules[__name__])
 cove.build(sys.modules[__name__])
 peterson_sky=peterson.build(sys.modules[__name__])
+twins=twin_gables.build(sys.modules[__name__],twin_index)
 fittings.save()
 for k,data in bins.items():write(k,data)
-info=dict(peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

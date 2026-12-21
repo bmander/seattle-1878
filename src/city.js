@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "petersonF1" : "";
+    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "twinGables1" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -410,6 +410,10 @@ export function extend(terrain, info, phase=0) {
           return bottom+(top-bottom)*(u-lo)/(hi-lo);
       }
     }
+    // Specific treads precede the overlapping deck at Second and Marion.
+    if (info.twins && Math.abs(x-info.twins[0][0])<4 && Math.abs(y-info.twins[0][1])<18)
+      for (const tread of info.twins)
+        if (within(x,y,tread)) return tread[4];
     const deck = ground(x, y);
     if (y < ys[0] && deck !== null) return deck;
     if (overWater(x,y)) {

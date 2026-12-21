@@ -376,7 +376,7 @@ Captain Leonard Felker built the house in 1853. Mary Ann Conklin managed it, and
 
 Open [the register](http://127.0.0.1:3000/?map=register) from the route map. Search by name, site ID, control number or Viewfinder ID. Select a site and use its photo buttons. The triangles, blocks and lettering printed on the Sanborn sheets belong to those maps. Colored overlays show the modeled town. Open circles are research leads only. The GeoJSON download contains each modeled site as a MultiPolygon and each lead as a Point, in longitude and latitude.
 
-The default 1878 walk has 263 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 258. The default register groups 300 generated footprints into 254 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
+The default 1878 walk has 263 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 258. The default register groups 304 generated footprints into 254 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
 
 * 130 sites use one or more Viewfinder features. A single chimney, sign or roof point can constrain the position without establishing the entire footprint, occupancy or date.
 * 133 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
@@ -722,6 +722,16 @@ Open `survey/houses/` for matching views of the previous and current geometry. D
 `residences.py` builds separate street and distance meshes. AA supplies the pattern for the Savery balcony, the arched opening, the three-sided bay, entrance steps and fence. V and X guide the Pike cottage. The peaked window at 213 anchors the cross gable. The return wing and porch at 303 are interpretations of the silhouette visible from the hill. The two chimney tops at 74 and 75 stay at their solved positions. A later view down Second (Viewfinder photo VPJH4TIR5BXKK, “Pine street southward”) suggests shallow hipped roofs. Viewfinder lists June 20, 1884 and flags the date window as inconsistent, so this is only a guide to roof shape. With these roofs the new wall heights are 6.52 and 6.41 m across two stories. Those heights depend on the estimated ground and roof slopes.
 
 The three upper lots at 123, 190 and 275 have estimated cuts into the slope to keep their uphill entries clear. Window spacing and porch depths follow visible elevations where possible. Occluded walls, rear wings, ornament, finishes and lighting are conjectural. A still frame adds short-range contact shading using the depth buffer. The moving view skips this pass.
+
+## The twin gables at Second and Marion
+
+The two adjoining houses face west across Second. S009 is the Marion end. S010 is its southern neighbour. In the [photographs and plans](Twin-Gables.html) the row of six porch openings continues across the party line. Each door occupies the innermost opening of its half.
+
+The near north peak is Viewfinder 246. The other peak is about 48 pixels to the right in F and 71 in S. A separation of 6.60 m gives about 48 and 71 pixels at the two solved cameras. N and O look along the ungabled wall towards the much lower return. T has a noticeable offset even at 246. AL shows the roofs above trees. All six camera poses remain unchanged.
+
+On the [1884 plan](https://www.loc.gov/item/sanborn09315_001/) look for 13 and 12 in block 36. The one-storey wings enclose a court, with a shed across its back by [1888](https://www.loc.gov/item/sanborn09315_002/). That later map gives 822 and 820 Second and labels the pair as furnished rooms. The dwellings facing Marion uphill and the Stetson and Post row across Marion are separate. Neither the 1878 occupants nor the original use of the rooms has been established.
+
+[Peiser and Judkins in 1886](https://pauldorpat.com/2018/04/28/seattle-now-then-5/) show the roof depth, two stacks and the broad south wall. [Peiser’s parade photograph](https://pauldorpat.com/2011/12/03/seattle-now-then-peisers-parade/) resolves the window divisions, cutwork and corner post. The porch is visible in the earlier photographs. The exact trim, shed, and two end stairs on the raised walk are interpretations.
 
 ## From the wharf · Peterson F
 

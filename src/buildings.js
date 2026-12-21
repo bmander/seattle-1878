@@ -29,7 +29,8 @@ export function evidence(site) {
   const references = [];
   for (const [i, photo] of photos.entries()) {
     if (measured.has(i) || !(site.views.includes(photo.letter) || fit?.picks?.[photo.letter])) continue;
-    const guide = ["S451","S452"].includes(site.id) ? "uppermain" : site.id === "S453" ? "coveyard" : site.id === "S450" ? "gasworks" : site.id === "S449" ? "millhill" : site.id === "S441" ? "madison" : site.id === "S437" ? "stack" : ["S434", "S435"].includes(site.id) ? "roofs" : null;
+    // Compare the unmeasured half with its neighbour's ridge in the same frame.
+    const guide = site.id === "S010" ? photo.marks.find(m => m.i === 246)?.id : ["S451","S452"].includes(site.id) ? "uppermain" : site.id === "S453" ? "coveyard" : site.id === "S450" ? "gasworks" : site.id === "S449" ? "millhill" : site.id === "S441" ? "madison" : site.id === "S437" ? "stack" : ["S434", "S435"].includes(site.id) ? "roofs" : null;
     references.push({ i, photo, guide: site.detailF && photo.letter === "F" ? site.id : guide });
   }
   return { points, references };
@@ -60,7 +61,7 @@ export function buildingAt(hit, city, early) {
       const u = dx*c + dy*s, v = dy*c - dx*s - u*shear;
       const distance = Math.hypot(Math.max(0, Math.abs(u)-w/2), Math.max(0, Math.abs(v)-d/2));
       // Allow for eaves, shop signs and the projecting university portico.
-      const overhang = site.id === "S141" ? (v < -d/2 ? 3.8 : 2.45) : site.id === "S143" && v < -d/2 ? 1.55 : site.id === "S149" && v < -d/2 ? 4.35 : site.id === "S370" && u < 0 && Math.abs(v) < 7 ? 3.7 : site.id === "S441" ? 1.45 : 1.15;
+      const overhang = (site.id === "S009" || site.id === "S010") && u < -w/2 ? 1.71 : site.id === "S141" ? (v < -d/2 ? 3.8 : 2.45) : site.id === "S143" && v < -d/2 ? 1.55 : site.id === "S149" && v < -d/2 ? 4.35 : site.id === "S370" && u < 0 && Math.abs(v) < 7 ? 3.7 : site.id === "S441" ? 1.45 : 1.15;
       if (distance <= overhang && distance < gap) {
         gap = distance;
         best = site;

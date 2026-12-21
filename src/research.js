@@ -1,6 +1,10 @@
 // The register ID identifies the whole structure. A point number can also
 // be another structure's register number (notably point 324 vs site S324).
 const files = {
+  paired: ["Photographs and plans · 1878–88", "Twin-Gables.html"],
+  parade: ["Paul Dorpat · Peiser’s Parade", "https://pauldorpat.com/2011/12/03/seattle-now-then-peisers-parade/"],
+  second: ["Peiser and Judkins · Second Avenue in 1886", "https://pauldorpat.com/2018/04/28/seattle-now-then-5/"],
+  marion: ["The block across Marion · Watkins and the Sanborn plan", "https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/"],
   parishGrade: ["Street elevations · Washington and Mill", "survey/good-help/index.html#grade"],
   goodHelp: ["Six views of the spire · early photograph and grounds", "survey/good-help/index.html"],
   prefontaine: ["HistoryLink · Father Francis Xavier Prefontaine", "https://www.historylink.org/File/3633"],
@@ -63,7 +67,14 @@ const files = {
 };
 
 // Add new research here without touching the surveyed coordinates.
+const twins = {
+  studies: ["paired", "parade", "second", "marion"],
+  text: "Two homes shared the long porch at the southeast corner of Second and Marion. Look between the middle posts for the two doors. The 1884 Sanborn plan shows a pair of one-and-a-half-storey dwellings, each with a short rear wing. In 1888 the map labels the pair “Furnished Rms.”",
+  reconstruction: "Peterson’s two wharf views set the width and porch height. The pierced brackets and rail follow a close view from about 1887–88. The stairs, paint and date of the ornament are uncertain.",
+};
 export const histories = {
+  S009: { ...twins, title: "The Marion end · later 822 Second" },
+  S010: { ...twins, title: "The south half · later 820 Second" },
   S306: {
     studies: ["parishGrade", "goodHelp", "prefontaine", "firstChurch", "map"],
     title: "Father Prefontaine’s garden",
@@ -225,7 +236,8 @@ export function chapters(site) {
   if (id === "S063") add("The Occidental Brotherhood Building");
   if (id === "S064") add("Baxter’s store at Front and Madison");
   else if (district === "Waterfront") add("The mill and Yesler’s wharf");
-  if (district === "First Hill" && !["S000","S001","S002","S005","S441"].includes(id)) add("Looking south from Denny Hill");
+  if (id === "S009" || id === "S010") add("The twin gables at Second and Marion");
+  else if (district === "First Hill" && !["S000","S001","S002","S005","S441"].includes(id)) add("Looking south from Denny Hill");
   if (district === "Front Street") add("Front Street grade");
   if (district === "Cherry & James" || ["S202","S203","S207"].includes(id)) add("The Cherry Street ascent");
   if (["Denny Hill","Pike valley"].includes(district) && !["S273","S274","S439","S440"].includes(id))

@@ -1739,6 +1739,26 @@ for (const q of photos) {
     }
     console.log("AB cottage openings, maximum error on scan", residual.toFixed(2), "px");
   }
+  if (["F","S","N","O"].includes(q.letter)) {
+    // Project both built ridge ends independently into the original scans.
+    const [w,h,u,v] = {
+      F:[1600,905,1338,325], S:[1920,1483,575,384],
+      N:[1920,1259,1079,659], O:[1920,1222,1050,629],
+    }[q.letter];
+    const {position,ink}=baseScene.children[0].geometry.attributes;
+    const [x,y,z]=q.marks.find(m=>m.i===246).xyz;
+    const ends=[Infinity,Infinity];
+    for(let i=0;i<position.count;i++) {
+      if(ink.getX(i)!==15 || Math.abs(position.getX(i)-x)>.04 || Math.abs(position.getY(i)-z)>.04) continue;
+      const p=new t.Vector3().fromBufferAttribute(position,i);
+      const k=Math.abs(-p.z-y)<.05 ? 0 : 1;
+      p.project(camera);
+      const d=k===0 ? Math.hypot((1+p.x)*w/2-q.marks.find(m=>m.i===246).obs[0]*w,
+        (1-p.y)*h/2-q.marks.find(m=>m.i===246).obs[1]*h) : Math.hypot((1+p.x)*w/2-u,(1-p.y)*h/2-v);
+      ends[k]=Math.min(ends[k],d);
+    }
+    assert(ends.every(d=>d<2.5),"Second and Marion in "+q.letter+" "+ends);
+  }
   if(q.letter==="F"){
     // Verify a roof vertex at each image pick in the always-loaded mesh.
     // This checks the constructed sightline, not the assumed depth.
@@ -1881,6 +1901,22 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
       assert(site.controls.some(c=>c.id===id));
     }
   }
+  const paired = sites.filter(s=>s.id==="S009"||s.id==="S010");
+  assert.equal(paired.length,2);
+  assert.equal(paired[1].controls.length,0);
+  assert.deepEqual(paired[1].views.slice().sort(),Object.keys(paired[0].matches).sort());
+  for (const s of paired) {
+    const [x,y]=s.parts[0];
+    assert(world.clear(-209.6,y,-209.6,-339.1));
+    assert(world.clear(-209.6,-339.1+Math.sign(y+339.1)*1.1,-207.28,-339.1+Math.sign(y+339.1)*1.1));
+    assert(world.clear(-209.6,y,-209.6,-339.1+Math.sign(y+339.1)*11));
+    for(const [a,b] of s.parts)assert(!world.valid(a,b));
+  }
+  for (const [a,b,c,d,h] of map.twins) {
+    assert(Math.abs(world.height((a+c)/2,(b+d)/2)-h)<.01);
+  }
+  onSurface(-209.6,-339.1);
+  onSurface(-208.4,-338);
   for(const id of ["S381","S382","S383","S384","S385","S386","S387","S388","S389","S390","S098"]){
     for (const [x,y] of sites.find(s=>s.id===id).parts)
       assert(!world.valid(x,y),'Unblocked building '+id);
