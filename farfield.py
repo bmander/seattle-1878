@@ -152,8 +152,9 @@ def mix(a, b, t):
 
 
 def bend(x, y, h):
-    """The relief h, passing through the levels printed at the crossings."""
-    a, b, feet = np.array(OUTSKIRTS["levels"]["points"], float).T[:3]
+    """The relief h, passing through the levels printed at the crossings and those read in photographs."""
+    levels = OUTSKIRTS["levels"]
+    a, b, feet = np.array(levels["points"] + levels["photographs"], float).T[:3]
     sea = np.array(OUTSKIRTS["high_water"]["points"], float)
     sea = sea[(sea[:, 1] > 280) & (sea[:, 1] < 1550)]
     here = np.r_[np.c_[a, b], sea]

@@ -72,7 +72,10 @@
   {"name": "columbia east", "kind": "picket", "height": 1.2, "paint": 1, "photo": "S", "note": "The upper end of the same fence.", "line": [[-145.2, -402.63], [-133.5, -402.69]]},
   {"name": "second yard", "kind": "boards", "height": 1.8, "paint": 22, "photo": "S", "note": "Tight boards on the west side of Second north of Columbia. A shed door stands among them.", "line": [[-229.4, -378.6], [-229.5, -387.0]]},
   {"name": "skyline", "kind": "rail", "height": 1.2, "paint": 1, "photo": "F", "note": "A long pale fence on the skyline between two houses of Sixth.", "line": [[152.0, -253.0], [152.0, -290.5]]},
-  {"name": "hill farm", "kind": "boards", "height": 1.5, "paint": 1, "photo": "S", "note": "A white fence before the long low roof on the hill.", "line": [[356.2, -477.5], [356.2, -502.5]]},
+  {"name": "hill farm", "kind": "boards", "height": 1.5, "paint": 1, "photo": "S", "note": "A white fence before the long roof of the white house on Cherry above Seventh.", "line": [[318.5, -471], [318.5, -500]]},
+  {"name": "brow fence", "kind": "rail", "height": 1.2, "paint": 2, "photo": "J", "note": "A long pale fence climbs the brow from the cottage S2000 to the dark house S1402. R and T show it too.", "line": [[305.0, -664.5], [299.0, -670.0], [295.0, -677.0]]},
+  {"name": "long house boards", "kind": "boards", "height": 1.5, "paint": 1, "photo": "J", "note": "White boards on the brow below the long house S1404. T shows them too.", "line": [[275.5, -727.5], [275.5, -757.0]]},
+  {"name": "grey house boards", "kind": "boards", "height": 1.5, "paint": 22, "photo": "J", "note": "Unpainted boards below the small grey house S1406, turning up beside it.", "line": [[262.0, -767.5], [256.5, -767.5], [256.5, -780.0]]},
   {"name": "terry west", "kind": "boards", "height": 1.4, "paint": 1, "photo": "AV", "note": "White boards on the bank above Third, before the house of C. C. Terry, in the 1860s.", "line": [[-99.0, -553.0], [-99.0, -587.5]], "gates": [[-99.0, -571]]},
   {"name": "terry south", "kind": "boards", "height": 1.4, "paint": 1, "photo": "AL", "note": "The same fence turns up James. AV of the 1860s and AL of 1881 to 1882 see it from two places and agree, so it stood in 1878.", "line": [[-99.0, -587.5], [-77.0, -587.8], [-54.0, -588.2]]}
  ]

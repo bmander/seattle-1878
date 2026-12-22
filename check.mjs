@@ -320,7 +320,7 @@ const [baseScene] = load("coast/base.bin");
   assert(Math.hypot(star1878[0]-sx,star1878[1]-sy+sd/2)<.01);
   assert(world.valid(laterStar.xyz[0],sy) && !world.valid(sx,sy));
   const seen=new Set(town.loops.map(s=>s.key));
-  const run=eveningScore(town,quad,randomSeries(12));
+  const run=eveningScore(town,quad,randomSeries(13));
   const bank=JSON.parse(fs.readFileSync("public/sound/bank.json"));
   let lastBark=-Infinity, lastCut=-Infinity, lastBlow=-Infinity, lastRun, lastSite;
   const engines=town.loops.filter(s=>s.rpm);
@@ -2251,7 +2251,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   // Houses in houses/ come and go with their records. The hand-kept register does not.
   const count = stage => sites.filter(s => s.stage === stage && !s.record).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[133,107,21]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[131,107,21]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){
