@@ -6,6 +6,7 @@ from math import pi, sin, cos
 import json
 from pathlib import Path
 from pioneer_place import world,angle
+from inventory import save_sites
 
 west,north,length,width=111.8,-198.65,19.8,9.15
 south=north-width
@@ -28,14 +29,11 @@ def register_site():
   k=2*d*tan(radians(q['fov'])/2)
   views[q['letter']]=[.5+x/k,.5-y*q['aspect']/k]
  Path('public/survey/chimney.json').write_text(json.dumps(dict(tip=tip,views=views),indent=1)+'\n')
- f=Path("register.json")
- rows=[r for r in json.loads(f.read_text()) if r['id']!='S437']
- rows.append(dict(id='S437',name=name,district='Main and South Second',
+ save_sites([dict(id='S437',name=name,district='Main and South Second',
   stage='estimate',mesh='town',controls=[],views=['AB','AR'],walk='soap',
   parts=[[round(i,5) for i in (*world(u,v),w,d,angle)] for u,v,w,d in parts],
   source='https://www.loc.gov/item/75696660/',evidence='survey/Seattle-Soap-Factory.pdf',
-  notes="Glover shows a tall chimney, two storeys and a low wing north of the Plummer home. Enoch & Heckson advertised at this intersection on April 1, 1878. By July 6 they had opened on Commercial Street. The southeast corner is inferred. AB and AR show the area through trees. Neither establishes the tenant or dimensions."))
- f.write_text(json.dumps(rows,ensure_ascii=False,indent=1)+'\n')
+  notes="Glover shows a tall chimney, two storeys and a low wing north of the Plummer home. Enoch & Heckson advertised at this intersection on April 1, 1878. By July 6 they had opened on Commercial Street. The southeast corner is inferred. AB and AR show the area through trees. Neither establishes the tenant or dimensions.")])
 if __name__=='__main__':register_site()
 
 def build(t,frame,register,barrier,glass,walks):

@@ -2,7 +2,8 @@
 
 import numpy as np
 from scipy.optimize import least_squares
-from fit_denny import points, project, photos
+from fit_denny import points
+from viewfinder import photos, project
 
 WIDTH = {"X": 1600, "Y": 1200, "U": 2342}
 # Visible peak, left & right eaves, then the opposite end of the ridge
@@ -33,7 +34,7 @@ def solve():
                 # control can differ by several pixels between exposures.
                 def delta(offset):
                     return (
-                        (project(label, points[i] + offset) - project(label, points[i]))
+                        (project(label, points[i] + offset, 900) - project(label, points[i], 900))
                         * WIDTH[label]
                         / 900
                     )

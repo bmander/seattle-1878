@@ -3,7 +3,7 @@ UW Curtis 1250, SPL 2211. Plan prior from the georeferenced 1884 Sanborn.
 Run after placing the two attributed library JPGs in public/survey.
 No shared Viewfinder points or cameras modified.
 """
-from math import sin,cos,tan,atan,pi,degrees
+from math import sin,cos,tan,atan,degrees
 from pathlib import Path
 import numpy as np, json
 from scipy.optimize import least_squares
@@ -108,11 +108,11 @@ def export():
  file.write_text(json.dumps(index,ensure_ascii=False,separators=(',',':')))
  Path('public/survey/plummer-fit.json').write_text(json.dumps(dict(d=d.tolist(),level=level,about="Local dimensions in metres. Coordinates run east and north from Mill and Commercial. See fit_plummer.py."),indent=1))
  import plummer
- reg=Path('register.json')
- rows=[q for q in json.loads(reg.read_text()) if q['id'] not in ['S432','S433']]
+ from inventory import save_sites
+ rows=[]
  for sid,name,lots,views,note in [
  ('S432','Charles and Ellander Plummer home',plummer.parts()[:2],['AB','AW','AX'],'The 1884 and 1888 Sanborn sheets show the cross wing on the northeast corner of Jackson and Occidental. Two street photographs guide the verandas and shutters. AB looks toward the property through a much larger stand of trees. Its individual roof is uncertain.'),
  ('S433','Plummer yard · service building',plummer.parts()[2:],['AW'],'The low service roof east of the Jackson gallery in AW is near the wood shed mapped in 1884. The roof shape and extent are inferred.')]:
   rows.append(dict(id=sid,name=name,district='Jackson Street',stage='estimate',mesh='town',parts=[[round(f,5) for f in (*pl.world(u,v),w,h,pl.angle)] for u,v,w,h in lots],controls=[],views=views,walk='plummer',source=index['photos'][-2]['source'],notes=note))
- reg.write_text(json.dumps(rows,ensure_ascii=False,indent=1))
+ save_sites(rows)
 if __name__=='__main__':export()

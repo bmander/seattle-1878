@@ -1,4 +1,5 @@
 """Export a picking cage and the exact baked vertex and collision runs it controls."""
+from contextlib import contextmanager
 from pathlib import Path
 import json
 import pioneer_place as district
@@ -20,6 +21,15 @@ class Fittings:
    lo=self.offsets.get(k,0)
    if len(d[0])>lo: tiles[k]=[lo,len(d[0])]
   self.runs[self.site]=dict(tiles=tiles,boxes=[i for i in range(self.start,len(self.boxes)) if i-self.start not in exclude])
+
+ @contextmanager
+ def record(self,site):
+  """Record the mesh and the walking obstacles added within the block."""
+  first=len(self.t.obstacles)
+  self.begin(site)
+  yield
+  self.end()
+  self.runs[site]['obstacles']=[first,len(self.t.obstacles)]
 
  def save(self):
   import plummer as p, soap_works as f, stable as s

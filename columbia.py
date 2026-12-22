@@ -5,19 +5,15 @@ depth hypothesis in the street grid. Never write these picks to the solve.
 """
 import json
 import stacy, south_columbia
-from math import radians, tan, ceil, cos, pi, sin
+from math import ceil, cos, pi, sin
 from pathlib import Path
 from middle_distance import tree
 from peterson import survey, ray as wharf
+from viewfinder import photos, sight
 
-scan = next(p for p in json.loads((survey/'controls.json').read_text())['photos'] if p['letter']=='S')
-W,H = json.loads((survey/'thumb/sizes.json').read_text())['S']
-f = W/(2*tan(radians(scan['fov']/2)))
 
 def ray(u,v,x):
-    a,b,c = scan['cam']
-    dx,dy,dz = [i*(u-W/2)+j*(H/2-v)+k*f for i,j,k in zip(*scan['axes'])]
-    return x,b+(x-a)*dy/dx,c+(x-a)*dz/dx
+    return sight('S',u,v,x)
 
 # Pick, west rake X (centre for cross ridges), length, width, drop,
 # wall finish, short name, evidence. Local positive Y goes towards Marion.
@@ -71,7 +67,7 @@ over = .32
 
 def anchor(n):
     if n in controls:
-        return next(m['xyz'] for m in scan['marks'] if m['i']==controls[n])
+        return next(m['xyz'] for m in photos['S']['marks'] if m['i']==controls[n])
     u,v,x = rows[n][:3]
     if n in front:return wharf(*front[n],x)
     return ray(u,v,x)

@@ -5,7 +5,6 @@ the west gables. The more frontal G gives eave drops and gallery spans.
 All coordinates here are local to the two existing Viewfinder controls.
 """
 from math import radians, sin, cos
-import json
 from pathlib import Path
 
 # The 1888 map bends from the street trace (13.8 degrees) to a slightly
@@ -115,8 +114,7 @@ if __name__=='__main__':
     from math import tan
     from scipy.optimize import least_squares
     root = Path('public/survey')
-    photos = {q['letter']:q for q in json.loads((root/'controls.json').read_text())['photos']}
-    sizes = json.loads((root/'thumb/sizes.json').read_text())
+    from viewfinder import photos, sizes
     def errors(params, views):
         separation,length,slope,drop = params
         c,s = cos(radians(slope)),sin(radians(slope))

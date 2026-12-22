@@ -3,22 +3,18 @@
 Run python3 peterson.py to refresh the estimated lots after changing picks.
 These sightlines are deliberately separate from Viewfinder observations.
 """
-from math import cos, sin, pi, radians, tan, ceil
+from math import cos, sin, pi, ceil
 import json
 from pathlib import Path
 from random import Random
 from middle_distance import tree as orchard_tree
+from viewfinder import photos, sight
 
 survey = Path('public/survey')
-camera = next(p for p in json.loads((survey/'controls.json').read_text())['photos'] if p['letter']=='F')
-W,H = json.loads((survey/'thumb/sizes.json').read_text())['F']
-focal = W / (2*tan(radians(camera['fov']/2)))
 
 def ray(u,v,x):
     """Intersect a photographic bearing with an assumed station up the slope."""
-    a,b,c = camera['cam']
-    dx,dy,dz = [i*(u-W/2)+j*(H/2-v)+k*focal for i,j,k in zip(*camera['axes'])]
-    return x, b+(x-a)*dy/dx, c+(x-a)*dz/dx
+    return sight('F',u,v,x)
 
 # West rake tip (or near edge of ridge), x station, frontage, depth, roof
 # rise, storeys, finish, form, other reference views, description.
@@ -265,7 +261,7 @@ def build(t):
         for pick in picks:
             tree(t,pick,fir)
     t.chunk()
-    return dict(eye=camera['cam'],rim=[ray(u,v,275) for u,v in skyline])
+    return dict(eye=photos['F']['cam'],rim=[ray(u,v,275) for u,v in skyline])
 
 if __name__=='__main__':
     register()

@@ -3,12 +3,10 @@
 Native scan rows along an edge are correlated. The RMS values below
 measure agreement with the tracing, not independent survey errors.
 """
-import math
 import numpy as np
 from scipy.optimize import least_squares
-from fit_landmarks import sizes
-from fit_school import photos
 from front_wall import FACE, CREST, RAIL
+from viewfinder import project
 
 # A looking down Front. Column, foot of rail, top of rail.
 street = np.array([
@@ -21,12 +19,7 @@ wharf = np.array([(342,519), (414,520), (625,521), (689,521)])
 
 
 def line(camera, east, height, columns):
-    q = photos[camera]
-    w, h = sizes[camera]
-    ends = np.array([[east, north, height] for north in (-249, -311)])
-    x, y, z = np.array(q['axes']) @ (ends - q['cam']).T
-    f = w / (2 * math.tan(math.radians(q['fov'] / 2)))
-    u, v = w / 2 + f*x/z, h / 2 - f*y/z
+    u, v = project(camera, [[east, north, height] for north in (-249, -311)]).T
     return v[0] + (columns - u[0]) * (v[1] - v[0]) / (u[1] - u[0])
 
 

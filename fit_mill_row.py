@@ -4,7 +4,7 @@ The parapets have no independent depth. Their shared v comes from the street
 line between the grocery and the tall gabled store. Roof picks for the low
 gable are the outer trim, including the projection in front of the wall.
 """
-from fit_denny import project
+from viewfinder import project
 from pioneer_place import world
 import numpy as np
 from scipy.optimize import least_squares
@@ -19,7 +19,7 @@ GABLE = { # east rake end, peak, west rake end
 }
 
 def pixel(letter,u,v,h):
-    return project(letter,np.array([*world(u,v),h]))
+    return project(letter,[*world(u,v),h],900)
 
 def solve(verbose=False):
     results={}

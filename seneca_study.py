@@ -11,11 +11,11 @@ from PIL import Image
 
 from fit_star import scenarios
 from seneca import ROOFS, TRANSVERSE
+from viewfinder import photos, project
 
 survey = Path('public/survey')
 city = json.load(gzip.open('public/coast/index.gz'))
 sites = {s['id']:s for s in city['inventory'] if s['id'] in ROOFS}
-photos = {p['letter']:p for p in json.loads((survey/'controls.json').read_text())['photos']}
 colors = dict(zip(ROOFS, ['#ffbf50','#82f2fc','#9ce78a','#ff9fb6']))
 
 
@@ -41,8 +41,6 @@ def outline(key,lines):
 def scan(letter,box,caption):
     q = photos[letter]
     image = Image.open(survey/f"{q['j']}.jpg").convert('RGB')
-    w,h = image.size
-    f = w/(2*math.tan(math.radians(q['fov']/2)))
     crop = image.crop(box)
     svg = ''
     for key,(eave,z,_) in ROOFS.items():
@@ -51,8 +49,7 @@ def scan(letter,box,caption):
         a,b = (dy/2,dx/2) if cross else (dx/2,dy/2)
         def vertex(u,v,height):
             p = (x-v,y+u,height) if cross else (x+u,y+v,height)
-            l,m,d = np.array(q['axes'])@(np.array(p)-q['cam'])
-            return (np.array([w/2-box[0],h/2-box[1]])+np.array([l,-m])*f/d)*960/crop.width
+            return (project(letter,p)-box[:2])*960/crop.width
         lines = [[vertex(-a,0,z),vertex(a,0,z)]]
         edge = eave-.27*(z-eave)/b
         for v in (-b-.27,b+.27):

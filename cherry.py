@@ -1,7 +1,7 @@
 """Cherry from Front to Fourth. Coordinates in the common university frame.
 Q and R are the paired uphill views. S and T are used across the slope.
 Dimensions between the surveyed controls are interpretations."""
-from math import pi,cos,sin,hypot,atan2,ceil
+from math import pi,cos,sin
 from random import Random
 import methodist
 

@@ -8,9 +8,9 @@ from scipy.optimize import least_squares
 import json
 from math import tan,radians
 from pioneer_place import world
+from viewfinder import photos as images
 
 root=Path('public/survey')
-images={q['letter']:q for q in json.loads((root/'controls.json').read_text())['photos']}
 sizes={'AB':(2200,1508),'AR':(2996,1648),'W':(2543,1438)}
 # North peak, east/west corners at the rake. Then east and west ends
 # of the second ridge and its north drip line, less distinct on both.

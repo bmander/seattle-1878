@@ -1,9 +1,8 @@
 """Occidental Brotherhood Building, S063. Native scan pixels, fixed cameras."""
-import math
 import numpy as np
 from scipy.optimize import least_squares
-from fit_landmarks import Cage, sizes
-from fit_school import photos
+from fit_landmarks import Cage
+from viewfinder import photos, project, sizes
 
 controls = {329:"West ridge",330:"East ridge",253:"SW sill",254:"SW eave"}
 views = "A F AC C G H"
@@ -53,13 +52,9 @@ def observations(k):
     return d
 
 def residuals(d,k):
-    q=photos[k]
-    w,h=sizes[k]
     f=features(d)
     obs=observations(k)
-    x,y,z=np.array(q["axes"])@(np.array([f[key] for key in obs])-q["cam"]).T
-    uv=np.array([w,h])/2+np.stack([x,-y],axis=1)*w/(2*z[:,None]*math.tan(math.radians(q["fov"]/2)))
-    return uv-np.array(list(obs.values()))
+    return project(k,[f[key] for key in obs])-np.array(list(obs.values()))
 
 def fit():
     # A and F show opposite faces. The wall orientation follows Front.

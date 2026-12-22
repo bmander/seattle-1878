@@ -4,11 +4,10 @@ Pixels measured on the native images, with the origin at top left. BA and
 AV are checks on the shell. Exclude the dark silhouette in F. It may be
 in front of the house. The west openings follow BA by inspection only.
 """
-import math
 import numpy as np
 from scipy.optimize import least_squares
-from fit_landmarks import Cage, sizes
-from fit_school import photos
+from fit_landmarks import Cage
+from viewfinder import photos, project
 
 views = 'F AZ BA AV'
 checks = 'BA AV'
@@ -42,12 +41,8 @@ def landmarks(d):
     return pts
 
 def residual(d,k):
-    q=photos[k]
-    w,h=sizes[k]
-    f=w/(2*math.tan(math.radians(q['fov']/2)))
     pts=landmarks(d)
-    x,y,z=np.array(q['axes'])@(np.array([pts[key] for key in picks[k]])-q['cam']).T
-    return [w/2,h/2]+f*np.stack([x,-y],axis=1)/z[:,None]-np.array(list(picks[k].values()))
+    return project(k,[pts[key] for key in picks[k]])-np.array(list(picks[k].values()))
 
 def fit():
     # A weak prior keeps the hidden threshold and stack within the lot.

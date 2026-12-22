@@ -1,6 +1,7 @@
 """The six roofs at Marion. Local +u is up the ridge, +v to the
 right of somebody looking at the nearer gable. Elevations are absolute.
 """
+from contextlib import nullcontext
 from math import ceil
 from fit_marion import anchor, dims, frame, ids, over, parts, points
 
@@ -205,13 +206,9 @@ def build(t,index):
         if i in ids:
             t.footprints[index[i]]=lots[0]
             t.footprints.extend(lots[1:])
-            t.fittings.begin(key)
         else:t.footprints.extend(lots)
-        first=len(t.obstacles)
-        entries[key]=building(t,i)
-        if i in ids:
-            t.fittings.end()
-            t.fittings.runs[key]['obstacles']=[first,len(t.obstacles)]
+        with t.fittings.record(key) if i in ids else nullcontext():
+            entries[key]=building(t,i)
     # The orchard fence skirts the house and turns up the north side
     # of Marion. Break it for the side approach. No change to the ROW.
     t.chunk()

@@ -5,12 +5,12 @@ hand picks on magnified image excerpts. A shared window grid is fit to the
 long walls, with independent spacing on the gables.
 """
 from pathlib import Path
-import json, math
+import math
 import numpy as np
 from scipy.optimize import least_squares
 
 ROOT=Path(__file__).resolve().parent
-photos={q['letter']:q for q in json.loads((ROOT/'public/survey/controls.json').read_text())['photos']}
+from viewfinder import photos
 cp={m['i']:np.array(m['xyz']) for m in photos['AB']['marks']}
 origin=cp[308]
 length=np.linalg.norm(cp[309]-origin)

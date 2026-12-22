@@ -6,7 +6,6 @@ Only the west ridge tip and the outbuilding chimney are survey anchors.
 """
 from math import pi,cos,sin,ceil
 from random import Random
-from commercial import cols,sections
 W,D,E,H,G,B,Y,A,O=10.58,7.38,2.24,8.41,5.15,1.77,16.22,6.02,.25
 
 def parts(peak,stack):

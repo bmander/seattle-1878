@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 import numpy as np
 from scipy.optimize import least_squares
-from fit_school import photos
-from fit_landmarks import sizes, Cage
+from fit_landmarks import Cage
+from viewfinder import photos, project, sizes
 from math import radians, tan
 import pioneer_place as district
 
@@ -80,12 +80,6 @@ for i,k in ids.items():
         for m in q['marks']:
             if m['i']==k:
                 picks[i].setdefault(l,{})['Peak']=np.round(np.array(m['obs'])*sizes[l],3).tolist()
-
-def project(l,xyz):
-    q=photos[l]
-    w,h=sizes[l]
-    x,y,z=np.array(q['axes'])@(np.array(xyz)-q['cam']).T
-    return [w/2,h/2]+w/2/tan(radians(q['fov']/2))*np.array([x/z,-y/z]).T
 
 def anchor(i,d):
     if i in ids:return anchors[i]

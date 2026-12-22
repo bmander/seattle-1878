@@ -1,5 +1,5 @@
 """Bake visibility, compact mesh attributes and write the viewer's static resource."""
-import numpy as np, json,gzip,sys
+import numpy as np, json,gzip
 from embreex.rtcore_scene import EmbreeScene
 from embreex.mesh_construction import TriangleMesh
 inp=np.load('scene.npz')

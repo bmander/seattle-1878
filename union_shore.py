@@ -4,7 +4,7 @@ AY and AC supply silhouettes. The later West Street sheets give the bend of
 the shore, not the limit of dry sand in 1878. See the notes in README.md.
 """
 from bisect import bisect_right
-from math import ceil, cos, hypot, pi, sin
+from math import ceil, cos, hypot, sin
 from pathlib import Path
 from random import Random
 import gzip

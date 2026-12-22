@@ -446,36 +446,24 @@ def house(x,y,w,d,orient='S',stories=1,kind='',title='',color=None,peak=None,cus
 # Anchored landmarks
 from architecture import Fittings
 fittings=Fittings(sys.modules[__name__],[])
-fittings.begin("S000")
-school_start=len(obstacles)
-school=schoolhouse.build(sys.modules[__name__])
-fittings.end()
-fittings.runs["S000"]["obstacles"]=[school_start,len(obstacles)]
+with fittings.record("S000"):
+ school=schoolhouse.build(sys.modules[__name__])
 # Keep the decoration stream stable on adjoining blocks.
 choice([2,4,24,1])
 for _ in range(4):choice([6,8,9,10,11])
 choice([6,8,9])
-fittings.begin("S001")
-church_start=len(obstacles)
-church=brown_church.build(sys.modules[__name__])
-fittings.end()
-fittings.runs["S001"]["obstacles"]=[church_start,len(obstacles)]
+with fittings.record("S001"):
+ church=brown_church.build(sys.modules[__name__])
 # Preserve the former trim and sash draws for every subsequent lot.
 choice([2,4,24,1])
 for _ in range(2):choice([6,8,9,10,11])
-fittings.begin("S002")
-plymouth_start=len(obstacles)
-plymouth=plymouth_church.build(sys.modules[__name__])
-fittings.end()
-fittings.runs["S002"]["obstacles"]=[plymouth_start,len(obstacles)]
+with fittings.record("S002"):
+ plymouth=plymouth_church.build(sys.modules[__name__])
 choice([2,4,24,1])
 for _ in range(2):choice([6,8,9,10,11])
 # Point 249 is on the chimney, not a ridge endpoint.
-fittings.begin("S005")
-house5_start=len(obstacles)
-fifth=house5.build(sys.modules[__name__])
-fittings.end()
-fittings.runs["S005"]["obstacles"]=[house5_start,len(obstacles)]
+with fittings.record("S005"):
+ fifth=house5.build(sys.modules[__name__])
 marion_indices={}
 # Peterson panorama. Interpret the visible peak as the near end of each ridge.
 # The photo constrains a point, not the hidden depth or the number of rooms.
@@ -550,11 +538,8 @@ def roof(i,j,fit,base,n,kind='',paint=2):
  rotate()
 # S063. Keep both stairs and the tidal platform fixed to Front.
 import brotherhood
-fittings.begin("S063")
-hall_start=len(obstacles)
-brotherhood.build(sys.modules[__name__])
-fittings.end()
-fittings.runs["S063"]["obstacles"]=[hall_start,len(obstacles)]
+with fittings.record("S063"):
+ brotherhood.build(sys.modules[__name__])
 hall_deck=brotherhood.access(sys.modules[__name__])
 # Log seawall, seen in the panorama looking east.
 for y,length in [(-314.48,7.04),(-355,73),(-414,41)]:
@@ -566,11 +551,8 @@ for y,length in [(-314.48,7.04),(-355,73),(-414,41)]:
   pole(22,(-325.37,y-length/2+j,-54.8),(-325.37,y-length/2+j,land(-325,y-length/2+j)+.12),.147)
 # S064. Keep the access stair independent of the adjustable warehouse.
 import baxter
-fittings.begin("S064")
-baxter_start=len(obstacles)
-baxter.build(sys.modules[__name__])
-fittings.end()
-fittings.runs["S064"]["obstacles"]=[baxter_start,len(obstacles)]
+with fittings.record("S064"):
+ baxter.build(sys.modules[__name__])
 baxter_deck=baxter.landing(sys.modules[__name__])
 # Preserve trim and window draws from the former three-storey house.
 rand.randrange(4)
@@ -661,11 +643,8 @@ for i,d in [(328,9),(327,13),(326,10),(325,10)]:
 choice([2,4,24,1])
 for _ in range(2):choice([6,8,9,10,11])
 import denny_home
-fittings.begin("S072")
-denny_start=len(obstacles)
-dennyhome=denny_home.build(sys.modules[__name__])
-fittings.end()
-fittings.runs["S072"]["obstacles"]=[denny_start,len(obstacles)]
+with fittings.record("S072"):
+ dennyhome=denny_home.build(sys.modules[__name__])
 x,y,z=CP[242]
 # Across the street preserve porch 242. Clear its door and sashes on
 # the raised grade by taking the eave from the porch rather than an
@@ -960,11 +939,8 @@ mill_row.build(sys.modules[__name__])
 # so adding to this house does not reseed vegetation across the town.
 footprints.append(fifth.pop("wingLot"))
 house5.yard(sys.modules[__name__])
-fittings.begin("S441")
-madison_start=len(obstacles)
-bayhouse=madison.build(sys.modules[__name__])
-fittings.end()
-fittings.runs["S441"]["obstacles"]=[madison_start,len(obstacles)]
+with fittings.record("S441"):
+ bayhouse=madison.build(sys.modules[__name__])
 madison.yard(sys.modules[__name__])
 # Install the Denny frontage after the seeded garden fences.
 street.walk('Front',1,126,174,1.54)
