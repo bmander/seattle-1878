@@ -299,7 +299,7 @@ function gap(a, b) {
   assert.deepEqual(open.map(r=>r.id), [], "Print buildings without an answer");
   assert.deepEqual(absent.map(r=>r.id).sort(), ["C184", "H169", "H170", "H197", "H198", "H199", "N89"], "README names every building that is left out");
   // The building of a print entry stands in the walk, not only in the photographs of 1880 and later.
-  for (const r of built) assert(!houses[r.is]?.since, `Print ${r.id} is ${r.is}, which is later`);
+  for (const r of built) assert(!houses[r.is]?.since && !known.get(r.is).later, `Print ${r.id} is ${r.is}, which is later`);
   console.log(`Verified ${Object.keys(houses).length} houses. Of ${drawn.length} buildings of the 1878 print ${built.length} stand, as ${new Set(built.map(r=>r.is)).size} buildings. Left out on purpose: ${absent.map(r=>r.id).join(", ") || "none"}`);
 }
 // The ground beyond the town's own grid, as horizon.js hands it to the walk.
@@ -705,11 +705,12 @@ console.log(map.tiles.length, "detail files decoded and validated");
   assert(!world.valid(-504.6, -606.0), "Planks over the slip");
   for (const [x, y] of [[-900,900],[-700,1000],[-500,500],[-450,-1500],[1500,0],[700,2600]]) assert(!world.valid(x, y), `Open water or far country at ${[x, y]}`);
   let houses = 0;
-  for (const { id, parts, walk } of map.inventory)
+  for (const { id, parts, walk, later } of map.inventory)
     for (const [x, y] of parts ?? [])
       if (outer.beyond(x, y) && id !== "S698" && walk !== "depot") {
         houses++;
-        assert(!world.valid(x, y), "One can walk through " + id);
+        // Six buildings on Beacon Hill stand only when AU is open.
+        assert.equal(world.valid(x, y), !!later, (later ? "Nothing should stand in the walk at " : "One can walk through ") + id);
       }
   assert(houses > 150);
   // No step where the town's grid meets the relief around it.
@@ -2714,8 +2715,22 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   const scene = new t.Scene();
   const { bounds, forest, grove, show } = beacon(buffer, scene, "");
   assert(forest.length>4*2000 && forest.every(Number.isFinite));
-  show("logged");
   const mesh = scene.children[0];
+  // The walk of 1878 has the eight houses of the print, clear of the firs, and
+  // AU has them all.
+  mesh.material = mesh.material.map(()=>new t.MeshBasicMaterial({side:t.DoubleSide}));
+  const kinds = mesh.geometry.attributes.kind;
+  const down = (x, y) => new t.Raycaster(toWorld([x, y, 120]), new t.Vector3(0,-1,0)).intersectObject(mesh);
+  const slopeHouses = map.inventory.filter(s=>s.district==="Beacon Hill");
+  assert.deepEqual([slopeHouses.length, slopeHouses.filter(s=>s.later).length], [14, 6]);
+  for (const state of ["1878","logged"]) {
+    show(state);
+    for (const {id, later, parts:[[x, y]]} of slopeHouses)
+      assert.equal(kinds.getX(down(x, y)[0].face.a)>.5, state==="logged" || !later, `${id} in ${state}`);
+  }
+  for (const {id, parts:[[x, y, w, d, a]]} of slopeHouses.filter(s=>!s.later))
+    for (let i=0; i<forest.length; i+=4)
+      assert(Math.hypot(forest[i]-x, -forest[i+2]-y)>Math.max(w,d)/2+4, "Fir against "+id);
   const camera = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos.find(p=>p.letter==="AU");
   const [x, y, h] = camera.cam;
   assert(x>bounds[0] && x<bounds[1] && y>bounds[2] && y<bounds[3]);

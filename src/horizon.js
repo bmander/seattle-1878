@@ -492,6 +492,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     patch.show(state);
     forest.visible = state !== "logged";
     logged.visible = !forest.visible;
+    wood.visible = forest.visible;
   }
   // Far plants stand in both passes, so that those before a house cover it.
   const groves = {};
@@ -502,6 +503,11 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
       x, z - d, -y, kind === "Fir" || kind === "Young" ? Math.max(5.8, h) : Math.min(5.7, h));
   }
   const near = new T.Group();
+  // The firs of Beacon Hill that one can walk among.
+  const wood = addGrove(near, trees, patch.forest.filter((_, i) => {
+    const k = 4 * Math.floor(i / 4);
+    return patch.forest[k] > -400 && patch.forest[k] < 460 && patch.forest[k + 2] < 1800;
+  }));
   for (const items of Object.values(groves)) {
     addGrove(scene, trees, items);
     addGrove(near, trees, items);

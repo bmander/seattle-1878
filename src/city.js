@@ -432,8 +432,9 @@ export function extend(terrain, info, phase=0) {
   const obbs = lots
     .concat(fittedLots)
     .concat(pier.boxes)
-    // The houses that beacon.py builds are known only from the register.
-    .concat(info.inventory.filter((s) => s.district === "Beacon Hill").flatMap((s) => s.parts ?? []))
+    // The houses that beacon.py builds are known only from the register. The later
+    // ones stand only in the photograph AU.
+    .concat(info.inventory.filter((s) => s.district === "Beacon Hill" && !s.later).flatMap((s) => s.parts ?? []))
     .map(([x, y, w, d, r, shear=0]) => [x, y, w / 2 + 0.29, d / 2 + 0.29, Math.cos(r), Math.sin(r), shear]);
   const within = (x, y, [l, b, r, t], p = 0) =>
     x >= l - p && x <= r + p && y >= b - p && y <= t + p;

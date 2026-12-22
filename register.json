@@ -7084,7 +7084,7 @@
    }
   ],
   "views": [],
-  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+  "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. No house in Glover’s print of 1878 has been matched to it, so it may be later. It stands only when AU is open.",
   "parts": [
    [
     179.212,
@@ -7094,14 +7094,15 @@
     -0.56723
    ],
    [
-    194.829,
-    -1813.333,
-    5.1,
-    6.25,
+    195.141,
+    -1812.731,
+    3.6,
+    6.5,
     -0.56723
    ]
   ],
-  "mesh": "supplemental"
+  "mesh": "supplemental",
+  "later": true
  },
  {
   "id": "S1721",
@@ -7121,24 +7122,25 @@
    }
   ],
   "views": [],
-  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+  "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. No house in Glover’s print of 1878 has been matched to it, so it may be later. It stands only when AU is open.",
   "parts": [
    [
-    164.94,
-    -1832.086,
-    9.141,
-    7.3,
+    165.774,
+    -1830.778,
+    9.14,
+    8.2,
     -0.56723
    ],
    [
-    170.14,
-    -1829.102,
-    6.1,
-    4.02,
+    171.827,
+    -1832.53,
+    2.93,
+    3.57,
     -0.56723
    ]
   ],
-  "mesh": "supplemental"
+  "mesh": "supplemental",
+  "later": true
  },
  {
   "id": "S1722",
@@ -7153,7 +7155,7 @@
    }
   ],
   "views": [],
-  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+  "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. No house in Glover’s print of 1878 has been matched to it, so it may be later. It stands only when AU is open.",
   "parts": [
    [
     133.772,
@@ -7163,14 +7165,15 @@
     -0.56723
    ],
    [
-    140.151,
-    -1775.025,
-    2.8,
+    140.509,
+    -1775.254,
+    2.05,
     5.45,
     -0.56723
    ]
   ],
-  "mesh": "supplemental"
+  "mesh": "supplemental",
+  "later": true
  },
  {
   "id": "S1723",
@@ -7185,13 +7188,13 @@
    }
   ],
   "views": [],
-  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+  "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. Glover’s print of 1878 already draws it. It stands in the walk too.",
   "parts": [
    [
-    88.652,
-    -1744.897,
-    11.2,
-    7.45,
+    97.927,
+    -1751.451,
+    11.09,
+    5.84,
     -0.56723
    ]
   ],
@@ -7210,13 +7213,13 @@
    }
   ],
   "views": [],
-  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+  "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. Glover’s print of 1878 already draws it. It stands in the walk too.",
   "parts": [
    [
-    -24.679,
-    -1487.031,
-    12.1,
-    8.17,
+    -16.559,
+    -1487.133,
+    7.88,
+    8.22,
     -0.56723
    ]
   ],
@@ -7235,13 +7238,13 @@
    }
   ],
   "views": [],
-  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+  "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. Glover’s print of 1878 already draws it. It stands in the walk too.",
   "parts": [
    [
-    -29.902,
-    -1497.652,
-    11.0,
-    8.13,
+    -22.359,
+    -1497.643,
+    8.11,
+    7.52,
     -0.56723
    ]
   ],
@@ -7260,13 +7263,13 @@
    }
   ],
   "views": [],
-  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+  "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. Glover’s print of 1878 already draws it. It stands in the walk too.",
   "parts": [
    [
-    -41.345,
-    -1503.437,
-    11.5,
-    7.86,
+    -33.765,
+    -1503.811,
+    6.1,
+    6.58,
     -0.56723
    ]
   ],
@@ -7285,13 +7288,20 @@
    }
   ],
   "views": [],
-  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+  "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. Glover’s print of 1878 already draws it. It stands in the walk too.",
   "parts": [
    [
-    -7.091,
-    -1526.036,
-    10.9,
-    7.65,
+    -5.906,
+    -1526.888,
+    7.69,
+    5.31,
+    -0.56723
+   ],
+   [
+    -0.658,
+    -1528.281,
+    2.66,
+    3.6,
     -0.56723
    ]
   ],
@@ -7306,13 +7316,13 @@
   "views": [
    "AU"
   ],
-  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+  "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. Glover’s print of 1878 already draws it. It stands in the walk too.",
   "parts": [
    [
-    -74.649,
-    -1479.543,
-    8.14,
-    6.5,
+    -74.02,
+    -1475.29,
+    4.03,
+    8.29,
     -0.56723
    ]
   ],
@@ -7327,13 +7337,13 @@
   "views": [
    "AU"
   ],
-  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+  "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. Glover’s print of 1878 already draws it. It stands in the walk too.",
   "parts": [
    [
-    -133.832,
-    -1438.756,
-    9.8,
-    7.7,
+    -142.046,
+    -1432.415,
+    8.93,
+    8.87,
     -0.56723
    ]
   ],
@@ -7348,13 +7358,13 @@
   "views": [
    "AU"
   ],
-  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+  "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. Glover’s print of 1878 already draws it. It stands in the walk too.",
   "parts": [
    [
-    37.091,
-    -1565.491,
-    7.3,
-    9.6,
+    45.305,
+    -1575.342,
+    3.6,
+    7.61,
     -0.56723
    ]
   ],
@@ -7373,17 +7383,18 @@
    }
   ],
   "views": [],
-  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+  "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. No house in Glover’s print of 1878 has been matched to it, so it may be later. It stands only when AU is open.",
   "parts": [
    [
-    -155.664,
-    -1589.227,
-    8.3,
-    6.2,
+    -148.672,
+    -1585.974,
+    6,
+    13,
     -0.56723
    ]
   ],
-  "mesh": "supplemental"
+  "mesh": "supplemental",
+  "later": true
  },
  {
   "id": "S1732",
@@ -7394,38 +7405,54 @@
   "views": [
    "AU"
   ],
-  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+  "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. No house in Glover’s print of 1878 has been matched to it, so it may be later. It stands only when AU is open.",
   "parts": [
    [
-    107.436,
-    -1715.773,
+    108.265,
+    -1715.589,
     5.15,
     7.3,
     -0.56723
    ]
   ],
-  "mesh": "supplemental"
+  "mesh": "supplemental",
+  "later": true
  },
  {
   "id": "S1733",
-  "name": "South gable at the lower bend",
+  "name": "Pair of gables at the lower bend",
   "district": "Beacon Hill",
   "stage": "estimate",
   "controls": [],
   "views": [
    "AU"
   ],
-  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+  "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. No house in Glover’s print of 1878 has been matched to it, so it may be later. It stands only when AU is open.",
   "parts": [
    [
-    6.956,
-    -1553.051,
-    11.5,
-    6.6,
+    14.289,
+    -1560.794,
+    6.71,
+    4.12,
+    -0.56723
+   ],
+   [
+    21.181,
+    -1562.677,
+    6.84,
+    4.49,
+    -0.56723
+   ],
+   [
+    24.604,
+    -1559.315,
+    4.2,
+    4.8,
     -0.56723
    ]
   ],
-  "mesh": "supplemental"
+  "mesh": "supplemental",
+  "later": true
  },
  {
   "id": "S1069",
