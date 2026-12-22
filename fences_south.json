@@ -11,6 +11,9 @@
   {"kind": "boards", "height": 1.4, "paint": 22, "photo": "AL", "line": [[-481.54, -793.77], [-483.47, -796.81]]},
   {"kind": "boards", "height": 1.4, "paint": 22, "photo": "AL", "line": [[-484.17, -797.91], [-488.68, -804.99]]},
   {"kind": "boards", "height": 1.4, "paint": 22, "photo": "AL", "line": [[-489.38, -806.09], [-493.36, -812.33]]},
-  {"kind": "picket", "height": 1.1, "paint": 2, "photo": "AL", "line": [[-493.38, -812.55], [-497.04, -818.29]]}
+  {"kind": "picket", "height": 1.1, "paint": 2, "photo": "AL", "line": [[-493.38, -812.55], [-497.04, -818.29]]},
+  {"kind": "picket", "height": 1.15, "paint": 22, "photo": "AS", "line": [[-541.06, -891.49], [-537.52, -893.75]]},
+  {"kind": "picket", "height": 1.15, "paint": 22, "photo": "AS", "line": [[-535.84, -894.83], [-525.97, -901.11], [-529.88, -894.59]]},
+  {"kind": "boards", "height": 1.5, "paint": 2, "photo": "AS", "line": [[-489.64, -905.88], [-496.08, -909.48]]}
  ]
 }

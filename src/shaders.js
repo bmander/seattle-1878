@@ -21,7 +21,7 @@ float noise(vec2 p){
 export const fragment = `
 varying vec4 props;
 varying vec3 at;
-uniform bool yardLater,cutaway,grocery,plummerCut,hillCut,schoolCut,bankAO,earlyMill,acrossLivery;
+uniform bool yardLater,yardStore,cutaway,grocery,plummerCut,hillCut,schoolCut,bankAO,earlyMill,acrossLivery;
 uniform float streetCut, seaTime;
 uniform float visibility;
 uniform sampler2D pine,hardwood;
@@ -40,12 +40,12 @@ void main(){
  vec3 v=eye-at;
  float depth=length(v);
  int k=int(props.x+.5);
- bool yard=at.y< -900. || (at.x< -560. && at.y< -850.);
+ bool yard=at.y< -900. || (at.x< -555. && at.y< -850.);
  if(k>=192){if(at.y >= -550. && hillCut)discard;k-=192;}else if(k>=128){if(yard ? yardLater : cutaway)discard; k-=128;}else if(k>=64){
    // The two tree trunks outside the Plummer fence are absent in AX.
    // South of them are the depot of 1880 and a store of 1883. The depot
    // replaces the freight sheds of 1878.
-   if(yard ? !yardLater : at.y < -810. ? plummerCut : grocery)discard;
+   if(yard ? !(at.x< -552. ? yardStore : yardLater) : at.y < -810. ? plummerCut : grocery)discard;
    k-=64;
  }
  // Only the boards and steps immediately at the bank change in AO.

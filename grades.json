@@ -205,6 +205,10 @@
   "note": "Height added west of the carriageway.",
   "profile": [[242, 0], [263, 0.22], [277, 0.43], [290, 0.86], [307, 0.8], [321, 0.56], [337, 0.2], [351, 0]]},
  "jackson_yard": -51.37,
+ "jackson_bank": {
+  "note": "[x, y] of the bank from South Second to Third below Jackson, and [metres inside it, elevation]. The map of 1884 draws the bank. AU shows land out to it, AS the grass bank and driftwood east of Third and bushes on the point south of Jackson, and the print of 1878 a planted point there. The line lies between the map and AS, and leaves the creek mouth open. The heights are estimates.",
+  "line": [[-448, -880], [-457, -898], [-450, -914], [-430, -922], [-410, -927], [-388, -934], [-372, -934], [-356, -926], [-343, -927], [-325, -935], [-300, -938], [-284, -937], [-274, -922], [-268, -895], [-266, -860], [-266, -780], [-448, -780]],
+  "profile": [[-14, -57], [0, -54.65], [5, -53.2], [12, -52.1], [20, -51.7], [40, -51.5]]},
  "beach_foot": -53.66,
  "west_flat_limit": -51.58,
  "sea_floor": -55.6

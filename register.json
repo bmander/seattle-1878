@@ -5118,7 +5118,7 @@
   ],
   "walk": "king",
   "source": "https://viewfinder.bmander.com/world?sta=2Z7FHBCWTFGNS&focus=HH7ZPXYJ63YPU",
-  "notes": "Dark board building with its west gable toward the wharf in AQ. A small door and two windows are visible. AL shows open ground up to about u -28 and does not reach the building. The place in depth and the length are estimated. Glover draws two long stores here in 1878. AQ shows one."
+  "notes": "Dark board building with its west gable toward the wharf in AQ. A small door and two windows are visible. AS of October 1880 shows planking and open deck here, and AL has open ground up to about 28 metres west of Commercial Street, so the store came after them. The place in depth and the length are estimated. Glover draws two long stores here in 1878."
  },
  {
   "id": "S411",
@@ -5155,7 +5155,7 @@
     -882.80982,
     7.95,
     12.3,
-    0.95357
+    0.95356
    ]
   ],
   "controls": [],
@@ -5361,7 +5361,7 @@
     -967.18616,
     6.1,
     8,
-    1.00357
+    1.00356
    ]
   ],
   "controls": [],
@@ -5384,7 +5384,7 @@
     -976.36743,
     4.1,
     6,
-    1.00357
+    1.00356
    ]
   ],
   "controls": [],
@@ -6135,42 +6135,42 @@
   "district": "Gas Cove",
   "parts": [
    [
-    -158.88599,
-    -1074.02495,
+    -157.81139,
+    -1072.33816,
     14.4,
     14.4,
     -0.56723
    ],
    [
-    -145.62293,
-    -1084.84582,
-    15,
+    -144.54833,
+    -1083.15904,
+    15.0,
     8.1,
     -0.56723
    ],
    [
-    -133.50936,
-    -1093.74871,
-    11,
+    -132.43476,
+    -1092.06193,
+    11.0,
     9.4,
     -0.56723
    ],
    [
-    -136.89435,
-    -1099.06207,
-    11,
+    -135.81975,
+    -1097.37529,
+    11.0,
     3.2,
     -0.56723
    ],
    [
-    -154.45093,
-    -1100.56417,
+    -152.30173,
+    -1097.1906,
     8.2,
     12.6,
     -0.56723
    ]
   ],
-  "notes": "The five footprints group the holder house, two gables, lean-to and coal shed. Their sizes, the wharf outline and the shoreline path are estimates.",
+  "notes": "The five footprints group the holder house, two gables, lean-to and coal shed. AS of October 1880 shows them side by side. The places across the view follow its corrected camera, within about 3 metres. The distance, the sizes, the wharf outline and the shoreline path are estimates.",
   "mesh": "town",
   "walk": "gasworks",
   "views": [
@@ -6193,8 +6193,8 @@
   "district": "Gas Cove",
   "parts": [
    [
-    -5.19044,
-    -1055.1538,
+    -1.35099,
+    -1070.53996,
     14.1,
     9.2,
     -0.56723
@@ -6217,14 +6217,14 @@
   "district": "Gas Cove",
   "parts": [
    [
-    -32.35382,
-    -955.43907,
+    17.05619,
+    -996.99507,
     10.7,
     8.55,
     -0.56723
    ]
   ],
-  "notes": "The high pale gable above the pair of roofs at left in AS. Its west peak falls near pixel (248, 313). Depth along the ray, the rear wall and presence in May 1878 remain uncertain.",
+  "notes": "The high pale gable above the pair of roofs at left in AS. Its west peak falls near pixel (268, 292) of the photograph. The place follows the corrected camera of AS, at the distance where the hillside meets the foot of the house. That distance, the rear wall and presence in May 1878 remain uncertain.",
   "mesh": "town",
   "walk": "uppermain",
   "views": [
@@ -6239,21 +6239,21 @@
   "district": "Gas Cove",
   "parts": [
    [
-    -81.75261,
-    -967.83906,
+    -20.84121,
+    -1015.53657,
     10.1,
     7.4,
     1.00356
    ],
    [
-    -86.62552,
-    -964.02326,
+    -17.28689,
+    -1009.02682,
     4.9,
     4.7,
     -0.56723
    ]
   ],
-  "notes": "The broad roof below the white gable in AS sits near (362, 358). The lower roof at left may be separate. The model borrows this later appearance for May 1878.",
+  "notes": "The broad roof below the white gable in AS, with a lower part at its left. The sightline passes just north of Main at the distance used here, which is a guess. The house is set about 3 metres above its foot in the picture, to follow the hillside. The model borrows this later appearance for May 1878.",
   "mesh": "town",
   "walk": "uppermain",
   "views": [
@@ -6268,15 +6268,15 @@
   "district": "Gas Cove",
   "parts": [
    [
-    -190.29645,
-    -1004.21533,
+    -125.84862,
+    -1035.19478,
     7.2,
     4.5,
     1.00356
    ],
    [
-    -188.7074,
-    -1016.61029,
+    -130.53127,
+    -1043.47564,
     4.6,
     3.3,
     -0.56723

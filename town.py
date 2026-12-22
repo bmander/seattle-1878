@@ -4,7 +4,7 @@ import columbia, peterson, twin_gables, marion
 import good_help
 import gasworks
 import cove
-import mill_hill
+import mill_hill, peninsula
 import house5, madison, front_wall, arthur, harness
 from grades import TIDE, ZERO, bench, grades, plane
 import campus
@@ -108,6 +108,8 @@ def profile(x,y):
  if -293<x<-235 and -642<y<-599:
   h=occidental.yard(x,y,h,CP[263],occidental_fit["axes"])
  h=bench("block28",x,y,h)
+ # The bank below Jackson, which the first estimate let fall away too soon.
+ if x<-238 and y<-845:h=max(h,peninsula.bank(x,y))
  return methodist.grade(x,y,columbia.grade(x,y,marion.grade(x,y,h)))
 cols=[-325,-319,-316,-307,-293,-275,-147,-71,109,155];rows=[-870,-744,-700,-111,-92,58,115,176,304,328,359,401,440,484,512,535,568,635,700,apron[1],apron[3]]+[y for y,z in frontGrade]
 # Calibrated 1884 Sanborn linework, including the change of bearing at Mill.

@@ -268,7 +268,8 @@ function gap(a, b) {
   assert.deepEqual(Object.keys(corrections.points).sort(), [...named,"37","50","54","55","56"].sort());
   for (const [i,xyz] of Object.entries(corrections.points)) {
     const from = surveyed.flatMap(p=>p.marks).find(m=>m.i===+i).xyz;
-    assert(Math.hypot(...xyz.map((v,k)=>v-from[k]))<15, "Surveyed point "+i+" moved too far");
+    // AS and AU meet at a narrow angle at point 50, so it slides with the camera.
+    assert(Math.hypot(...xyz.map((v,k)=>v-from[k]))<(i==="50" ? 20 : 15), "Surveyed point "+i+" moved too far");
   }
   console.log(`Verified ${files.length} buildings described by files`);
 }
@@ -1568,16 +1569,16 @@ function uv(u, v) {
   assert.equal(site.parts.length,5);
   assert.deepEqual(evidence(site).references.map(v=>v.guide),["gasworks","gasworks"]);
   for(const [x,y] of site.parts) assert(!world.valid(x,y));
-  const pier=[[411.5,-262],[411.5,-287],[441,-287],[441,-308],[459,-308],[459,-331],[433,-331]];
+  const pier=[[411.5,-262],[411.5,-288.5],[441,-288.5],[441,-309.7],[457.3,-309.7],[457.3,-332],[433,-332]];
   for(let i=1;i<pier.length;i++){
     const a=uv(...pier[i-1]),b=uv(...pier[i]);
     assert(world.clear(...a,...b)&&world.clear(...b,...a),"Wharf access at "+pier[i]);
     onSurface(...b);
   }
-  assert(!world.valid(...uv(437,-318)),"Water between the piers");
-  for(const [letter,w,targets] of [["AS",2000,[[1040,465],[1082,437],[1156,470],
-                  [679,327,"S050"],[249,324,"S451"],[362,369,"S452"],[739,476,"S453"],[795,494,"S453"]]],
-                                  ["AU",1500,[[982,430],[997,430],[1302,380,"S050"]]]]){
+  assert(!world.valid(...uv(437,-320)),"Water between the piers");
+  for(const [letter,w,targets] of [["AS",2000,[[1040,465],[1086,452],[1156,477],
+                  [679,327,"S050"],[249,324,"S451"],[437,350,"S452"],[739,476,"S453"],[795,494,"S453"]]],
+                                  ["AU",1500,[[982,430],[997,430],[1302,383,"S050"]]]]){
     const q=photos.find(p=>p.letter===letter);
     for(const [x,y,expected=site.id] of targets){
       const dir=new t.Vector3();
@@ -1675,11 +1676,12 @@ for(const id of ["S432","S433"]){
 }
 assert(world.clear(...uv(98,-279),...uv(98,-216)));
 assert(world.clear(...uv(98,-257),...uv(110,-257)));
-// The depot S419 was built after W, so it does not stand in the walk of 1878.
+// AS has no store S410, so it is later than October 1880. The depot S419 was
+// built after W, over open water. Neither stands in the walk of 1878.
 const yardSites=map.inventory.filter(s=>/^S4(0[7-9]|1[0-9]|2[0-3])$/.test(s.id));
 assert.equal(yardSites.length,16);
 for(const site of yardSites){
- for(const [x,y] of site.parts)assert.equal(world.valid(x,y),site.id==="S419",site.id+" collision");
+ for(const [x,y] of site.parts)assert.equal(world.valid(x,y),site.id==="S410",site.id+" collision");
 }
 for(const id of ["S1921","S1699","S1920"]){
  const site=map.inventory.find(s=>s.id===id);

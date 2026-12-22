@@ -42,12 +42,32 @@ def interp(x,p):
 
 # Plan traces in metres south of Mill. Change of slope visible at the top
 # of the beach in SPL 5110 / 5200. Edges between exposures are interpolated.
+def shore(x,y):
+ # Metres inside the bank between Commercial and Third, negative on the flats.
+ line=levels["jackson_bank"]["line"];inside=False;near=1e9
+ for (a,b),(c,d) in zip(line,line[1:]+line[:1]):
+  t=max(0,min(1,((x-a)*(c-a)+(y-b)*(d-b))/((c-a)**2+(d-b)**2)))
+  near=min(near,hypot(x-a-t*(c-a),y-b-t*(d-b)))
+  if (b>y)!=(d>y) and x<(c-a)*(y-b)/(d-b)+a:inside=not inside
+ return near if inside else -near
+
+def bank(x,y):
+ return interp(shore(x,y),levels["jackson_bank"]["profile"])
+
 # AS shows water in the pool south of the pier, so the beach ends below it.
 def terrain(u,v,end=352):
+ h=spit(u,v,end)
+ if u<56 or v>-184:return h
+ from pioneer_place import world
+ x,y=world(u,v)
+ # East of -325 the regional ground takes over, with the same bank.
+ return max(h,bank(x,y)-.3*max(0,x+325))
+
+def spit(u,v,end=352):
  s=-v
  if s<=242 and -41<=u<=40:return interp(u,list(zip(cols,sections[0])))
  west=interp(s,[(184,-41),(193,-66),(219,-61),(241,-54),(268,-52),(278,-54),(290,-56),(304,-56),(312,-56.5),(322,-56.5),(331,-56),(340,-54),(347,-40),(354,-12),(361,0)])
- east=interp(s,[(205,139),(235,145),(269,143),(277,136),(288,106),(301,91),(320,75),(337,56),(346,31),(356,15),(361,2)])
+ east=interp(s,[(205,139),(235,145),(269,143),(277,136),(288,106),(301,91),(320,77),(337,70),(346,64),(352,48),(356,15),(361,2)])
  lateral=min(u-west,east-u)
  wiggle=.65*sin(u*.54+v*.43)+.39*sin(v*1.2-u*.37)+.31*sin(v*.92+u*1.67)
  dist=min(lateral,end-s)
@@ -85,10 +105,10 @@ def landform(t,frame):
     if extension and (-41<=u<40 or (u>=40 and v>=-205)):continue
     corners=pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)
     if max(q[2] for q in corners)<-54.8:continue
-    road=(-9.03<=u<10 or (-288<=v<-270 and -55<=u<135) or (88<=u<108 and v>=-300))
+    road=(-9.03<=u<10 or (-288<=v<-270 and -55<=u<186) or (88<=u<108 and v>=-300))
     t.face(62 if min(q[2] for q in corners)<-52.12 else 46 if road else 49,*corners)
   return dict(us=us,vs=vs,grid=heights)
- us=sorted(set(cols+list(range(-90,-40))+list(range(-40,41,2))+list(range(40,144,2))+[-61.3,-60.69,139]))
+ us=sorted(set(cols+list(range(-90,-40))+list(range(-40,41,2))+list(range(40,144,2))+list(range(146,234,3))+[-61.3,-60.69,139]))
  vs=sorted(set(list(range(-383,-241,2))+list(range(-379,-240,2))+[-316.42,-242]))
  g=grid(us,vs)
  g['north']=grid(us,[-242,-239,-235,-231,-227,-223,-219,-215,-211,-208,-205,-201,-197,-193,-190,-187,-184],True)
@@ -103,7 +123,7 @@ def schedule(cp):
  (407,'Commercial · house with a gallery',-19.3,-326.1,6.24,11.46,-pi/2,-50.3,-43.79,-46.26,1,'cottage','AL AQ',[],'AL and AQ agree on the west gable to about 5 pixels. A clapboard addition stands against it, and a gallery runs along the south side. The depth toward the street is estimated from the 1888 dwelling. Its presence in 1878 is uncertain.'),
  (408,'Felker yard · low board shed',-46.15,-334.8,5.1,7.7,0,-51.6,-48.55,-50.05,22,'lean','AL AQ',[],'Low gabled board shed at the foot of AL. Both side eaves are visible there, and the west side in AQ. Floor estimated.'),
  (409,'King approach · gabled board shed',-30.5,-325.4,5.2,4.9,-pi/2,-50.45,-46.72,-47.86,23,'lean','AQ AL',[],'Small gabled shed west of the white house in AL, with a lower annex on its west end. The gable also shows in AQ.'),
- (410,'South end · shore store',-18,-350.1,9.35,14,-pi/2,-51.4,-44.6,-47.8,22,'stores','AQ',[],'Dark board building with its west gable toward the wharf in AQ. A small door and two windows are visible. AL shows open ground up to about u -28 and does not reach the building. The place in depth and the length are estimated. Glover draws two long stores here in 1878. AQ shows one.'),
+ (410,'South end · shore store',-18,-350.1,9.35,14,-pi/2,-51.4,-44.6,-47.8,22,'stores','AQ',[],'Dark board building with its west gable toward the wharf in AQ. A small door and two windows are visible. AS of October 1880 shows planking and open deck here, and AL has open ground up to about 28 metres west of Commercial Street, so the store came after them. The place in depth and the length are estimated. Glover draws two long stores here in 1878.'),
   (411,'King Street · small board shed',12.1,-351.9,2.3,2.6,0,-51.16,-47.4,-48.65,22,'lean','AS',[],'Small shed with a gable to the south, behind the board shop in AS.'),
   (413,'King Street · board shop',3.5,-348.9,7.95,12.3,pi/2-.05,-51.16,-45.8,-48.4,22,'shop','AS',[],'The dark board building at the left of AS. The roof has two strips of skylight and a stovepipe. Two tall windows face the pier. Glover draws a gabled barn here with a wide door toward Commercial. AS sees only a part of the west gable, and it is blank there.'),
   (414,'King Street · outhouse',17.8,-353.9,1.5,1.5,0,-51.16,-48.6,-49.3,22,'lean','AS',[],'The outhouse at the picket fence beside the open pier in AS.'),
@@ -204,7 +224,7 @@ def build(t,frame,register,barrier,cp,g):
  deck(84.5,-391,161,-391,17.4,z,None,True)
  deck(104,-409.5,161,-409.5,19.4,z,None,True)
  # The sash works and the wharf of the gabled building behind them, from AT.
- deck(-43,-403.6,3,-403.6,40.8,z,None,True)
+ deck(-43,-403.15,3,-403.15,41.7,z,None,True)
  deck(3,-410.5,37,-410.5,29,z,None,True)
  deck(110.6,-419.2,110.6,-462.5,13,z,None,True)
  # Low outer landing with rough-sawn boards and a line of mooring posts.
@@ -217,7 +237,7 @@ def build(t,frame,register,barrier,cp,g):
  deck(90,-365.5,123,-365.5,11.4,z,None,True)
  t.mask=0
  # A railing beside the pool, and one along the plank street.
- for (u,v),(A,D) in [((-12.8,-362.2),(-12.8,-370.6)),((57.9,-332),(57.9,-352.8))]:
+ for (u,v),(A,D) in [((-5,-359.2),(-5,-370.2)),((86.4,-332),(81.6,-357))]:
   n=max(1,round(hypot(A-u,D-v)/2.1))
   for j in range(n+1):box(22,u+(A-u)*j/n,v+(D-v)*j/n,z,.11,.11,1.05)
   for dh in (.52,1):pole(23,(u,v,z+dh),(A,D,z+dh),.05,None,4)
@@ -344,8 +364,8 @@ def build(t,frame,register,barrier,cp,g):
   if sid in REDRAWN:
    for j in range(REDRAWN[sid]):rng.choice([6]*6)
    draw=Random(sid)
-  # The depot of 1880 leaves the walk of 1878 open.
-  if sid==419:t.mask=64;t.footprints.append([*t.transform(x,y),w,d,t.angle])
+  # The depot of 1880 and the store of 1883 leave the walk of 1878 open.
+  if sid in (410,419):t.mask=64;t.footprints.append([*t.transform(x,y),w,d,t.angle])
   else:register(x,y,w,d,title)
   r=w/2;s=d/2
   trim=4 if wall in [1,2,24] else 2 if wall==20 else 23
@@ -582,7 +602,7 @@ def build(t,frame,register,barrier,cp,g):
  # Deciduous crowns in the AQ / AL silhouettes. Small bank scrub breaks
  # the exposed face into irregular patches. Keep a path around the trees.
  trees=[*[None]*18,(-45,-249,7.6),
-        None,None,(25,-343,6.3),(30,-337,5.6),
+        None,None,(25,-343,2.6),(30,-337,2.4),  # low in AS
         (13,-295,8.5),(25,-292,8.4),(35,-307,9.3),(40,-312,10.4),
         None,(30,-265,7.14),(49,-256,8.3),(52,-264,7.1)]
  # Point 294 is the foot of a tree seen from the north in W, AB and AR, which
@@ -620,7 +640,19 @@ def build(t,frame,register,barrier,cp,g):
  yard=[(-53.2,-302.6,10.4),(-46.3,-304.4,10.3),(-49.4,-308.2,9.4),(-24.66,-288.35,8.1),(-16.84,-288.35,8.2),
        (30.6,-325.2,9.2),(12.5,-246.8,4.2),(-35.6,-310.6,2.6),
        # A small fir and two bushes in AS.
-       (47.1,-328.3,3.1),(57.4,-342,3.4),(73.3,-331.9,3.6)]
+       (47.1,-328.3,3.1),(45,-351,2.6),(80,-338,3.2),
+       # The clump beside the white house in AS, and the tall tree behind it.
+       (48,-336.5,5.6),(48,-341,5.4),(84,-325,12.5)]
+ # Young trees in rows on the point south of Jackson. Glover draws about
+ # thirty in 1878, and AS shows bushes there. Places and sizes are estimates.
+ orchard=Random(1884)
+ for i in range(7):
+  for j in range(4):
+   U=98+i*12+orchard.uniform(-2,2);V=-297-j*9.5+orchard.uniform(-1.6,1.6);S=orchard.uniform(2.6,4.3)
+   X,Y=pioneer_place.world(U,V)
+   # The barn S1920 and the sheds by the plank street keep their ground.
+   if (U<127 and V>-317) or (U<129 and V<-332):continue
+   if shore(X,Y)>7 and hypot(X+377,Y+923.5)>9:yard.append((U,V,S))
  g['trees']=[q for q in trees if q]+yard
  stream=rng
  for index,tree in enumerate(trees+yard):
@@ -661,7 +693,9 @@ def build(t,frame,register,barrier,cp,g):
  plummer.build(t,frame,register,barrier,cp)
  # Driftwood on exposed strand and grasses on the lip of the bank.
  for j in range(6550):
-  U=rng.uniform(-82,103) if j<3500 else rng.uniform(-80,-37);V=rng.uniform(-366,-248) if j<3500 else rng.uniform(-341,-271);Z=terrain(U,V,359)
+  U=rng.uniform(-82,103) if j<3500 else rng.uniform(-80,-37);V=rng.uniform(-366,-248) if j<3500 else rng.uniform(-341,-271);Z=spit(U,V,359)
+  # The bank south of Jackson came later, so its place in the stream stays.
+  Q=terrain(U,V);dry=abs(Q-Z)>.05
   if Z < -54.6 or abs(V+278)<3 or abs(U)<10:continue
   angle=rng.uniform(0,pi)
   lod(U,V,1)
@@ -671,12 +705,14 @@ def build(t,frame,register,barrier,cp,g):
    if j%4==0:
     length=rng.uniform(.47,4.1)
     P,Q=U+cos(angle)*length,V+sin(angle)*length
-    put(rng.choice([16,22,23,39]),(U,V,Z+.074),(P,Q,terrain(P,Q)+.048),rng.uniform(.06,.18),.048)
+    wood=rng.choice([16,22,23,39]);r=rng.uniform(.06,.18)
+    if not dry:pole(wood,(U,V,Z+.074),(P,Q,terrain(P,Q)+.048),r,.048)
    else:
     r=rng.uniform(.058,.26)
-    put(19,(U,V,Z-.13),(U+.067,V,Z+r*.41),r,.64*r,5)
+    if not dry:pole(19,(U,V,Z-.13),(U+.067,V,Z+r*.41),r,.64*r,5)
   elif 88<U<108 and V>=-298:continue
   elif Z<-52.1 or (U>36 and abs(V+279)>11) or (U< -52 and V<-283):
+   if dry:Z=terrain(U,V)
    for a0 in range(3):
     dx=cos(angle+a0)*.36;dy=sin(angle+a0)*.36
     F(53,(*p(U-dx,V-dy,Z-.32),0,0,j%8),(*p(U+dx,V+dy,Z-.32),255,0,j%8),(*p(U+dx,V+dy,Z+.43),255,255,j%8),(*p(U-dx,V-dy,Z+.43),0,255,j%8))

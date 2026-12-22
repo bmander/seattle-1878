@@ -218,6 +218,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       schoolCut: { value: false },
       plummerCut: { value: false },
       yardLater: { value: false },
+      yardStore: { value: false },
       bankAO: { value: false },
       streetCut: { value: 0 },
       visibility: { value: 0 },
@@ -331,6 +332,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       !!pose.photo?.crop?.schoolCut && document.getElementById("cutaway").checked;
     material.uniforms.plummerCut.value = pose.photo?.letter === "AX" && document.getElementById("cutaway").checked;
     material.uniforms.yardLater.value = slopeState(pose.photo) !== "1878";
+    material.uniforms.yardStore.value = pose.photo?.letter === "AQ";
     material.uniforms.bankAO.value = pose.photo?.letter === "AO";
     material.uniforms.streetCut.value = document.getElementById("cutaway").checked
       ? pose.photo?.crop?.blockCut ?? ({36: 33, 4: 57, 40: pose.photo?.crop?.stableCut ? 251 : 207, 66: 18}[pose.photo?.j] || 0) : 0;
