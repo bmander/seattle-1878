@@ -1,4 +1,4 @@
-import block28, trees
+import block28, hilltop, trees
 import methodist
 import columbia, peterson, twin_gables, marion
 import good_help
@@ -171,7 +171,7 @@ def first(x,y):return profile(x,y)+settled(x,y)+lifted(x,y)+lowered(x,y)+raised(
 known=[(q["x"],q["y"],q["kept"],RBFInterpolator([p[:2] for p in q["levels"]],[0 if z is None else z-first(x,y) for x,y,z in q["levels"]],kernel='linear',smoothing=.5))
        for q in grades["second_avenue"]["slopes"].values()]
 def surface(x,y):
- h=first(x,y)
+ h=first(x,y)+float(hilltop.lift(x,y))
  for (a,b),(c,d),kept,fill in known:
   w=min([1,(x-a)/14,(b-x)/14,(y-c)/14,(d-y)/14]+[hypot(max(p-x,x-q,0),max(r-y,y-s,0))/9 for p,q,r,s in kept])
   if w>0:h+=w*w*(3-2*w)*float(fill([[x,y]])[0])

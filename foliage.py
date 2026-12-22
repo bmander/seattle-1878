@@ -11,9 +11,12 @@ from pathlib import Path
 from random import Random
 import json
 
+import numpy as np
+
 import glover
 import houses
 import trees
+from cameras import Camera
 from pioneer_place import world
 
 STEP = 13
@@ -47,6 +50,36 @@ class Index:
 
     def near(self, x, y):
         return self.cells.get((floor(x/40), floor(y/40)), ())
+
+
+def traced(ground, free):
+    """The firs and dead trunks that G shows on Denny Hill, firs.json."""
+    book = json.loads(Path('firs.json').read_text())
+    camera = Camera(book['photo'])
+    o, rows = camera.position, []
+    for q in book['firs']+book['snags']:
+        fir = len(q) == 5
+        u, foot = (q[3], q[4]) if fir else (q[0], q[2])
+        ray = np.ravel(camera.rays(np.array([float(u)]), np.array([float(foot)]))[1])
+        ray = ray/hypot(*ray[:2])
+        far = np.arange(850., 1300, 4)
+        over = [o[2]+ray[2]*r-ground(o[0]+ray[0]*r, o[1]+ray[1]*r) for r in far]
+        # Where the sightline meets the hill, or passes closest above it.
+        i = next((i for i, h in enumerate(over) if h <= 0), int(np.argmin(np.divide(over, far))))
+        # A house or a street there hides the foot, which is then farther back.
+        while not free(o[0]+ray[0]*far[i], o[1]+ray[1]*far[i]):
+            i += 1
+        x, y = o[0]+ray[0]*far[i], o[1]+ray[1]*far[i]
+        z = ground(x, y)
+        def height(v):
+            up = np.ravel(camera.rays(np.array([float(q[0])]), np.array([float(v)]))[1])
+            return o[2]+up[2]/hypot(*up[:2])*far[i]-z
+        top, turn = height(q[1]), .37*len(rows) % 6
+        rows.append(['Snag', round(x, 1), round(y, 1), round(z, 2), round(top*(.93 if fir else 1), 1), round(turn, 1)])
+        if fir:
+            low = max(0, height(q[2]))
+            rows.append(['Fir', round(x, 1), round(y, 1), round(z+low, 2), round(top-low, 1), round(turn, 1)])
+    return rows
 
 
 def build(t):
@@ -97,6 +130,11 @@ def build(t):
                 return
         taken.setdefault(cell, []).append((x, y, wide))
         made.append([kind, round(x, 1), round(y, 1), round(z, 2), round(h, 1), round(turn, 1)])
+
+    made += traced(lambda x, y: t.land(x, y) if y <= ys[-1] else houses.distant(x, y),
+                   lambda x, y: not any(abs(x-a) < w/2+2 and abs(y-b) < d/2+2 for a, b, w, d in built.near(x, y))
+                   and all(gap(x, y, p, q) > w+1.5 for p, q, w in ways.near(x, y)))
+    taken.update({(floor(x/8), floor(y/8)): [(x, y, 1)] for _, x, y, *_ in made})
 
     # Fruit trees, a shade tree and currant bushes around the dwellings.
     for site in houses.sites():

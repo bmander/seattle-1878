@@ -623,7 +623,7 @@ Streets and cleared land beyond the surveyed streets come from Glover's print of
 
 `foliage.py` plants the land that no photograph shows. None of its plants is evidence. The print suggests the pattern: rows of small round trees around the houses, tall firs left standing among the lots, brush on the bluff, and unbroken forest from about Tenth eastward and north of Cedar. Stumps, felled trunks and dead firs follow Peterson's view No. 1 of 1878 and a view of the shore from about 1881. Firs stand on the bluff north of Pike as in the Peterson view of about 1876. Nothing is planted in a street, against a wall or between a camera and a point measured in its photograph. The firs behind First Hill are held below the skyline of Peterson's panorama.
 
-`trees.py` then tests every tree against F, S, V and W, the four photographs that look over the town. `trees.json` outlines the dark masses of foliage in each. A tree that would stand before a wall, a roof or the sky in one of them is made lower, or left out. This applies to the hand-placed trees as well. About one tree in nine is left out for this reason and as many are lowered. Run it after `town.py` when houses or plants have moved, then run `town.py` again.
+`trees.py` then tests every tree against F, S, V, W and G, the five photographs that look over the town. `trees.json` outlines the dark masses of foliage in each. A tree that would stand before a wall, a roof or the sky in one of them is made lower, or left out. This applies to the hand-placed trees as well. About one tree in nine is left out for this reason and as many are lowered. Run it after `town.py` when houses or plants have moved, then run `town.py` again.
 
 ### Where the photographs and the print disagree
 
@@ -664,6 +664,10 @@ East of Fifth the first model was up to 9 m too low. The modern relief there has
 Second Avenue from Spring to Union was up to 5 m too high. The heights circled in 1888 agree with the feet of the houses and fences in V, W and AY. `second_avenue` in `grades.json` sets the ground by those heights. `third_avenue` raises two slopes that F and S show 1 to 3 m higher.
 
 Elsewhere the ground still differs from the heights printed in 1888 and 1893. It is up to 6 m higher along Third and Fourth from Marion to James, and 2 to 5 m off at some crossings on Denny Hill. There the photographs of surveyed houses fix the older ground, or disagree among themselves, and the streets may have been cut before the maps were made.
+
+The top of Denny Hill was 5 to 12 m too low on its east side. G and AC look at the hill from two places, and one surface now meets the outline in both to about 1.5 m. `hilltop.py` adds it to the ground, from `summit` in `grades.json`. The heights printed in 1893 at three crossings beside the summit lie 5 to 6 m below it. Those streets had probably been cut down by then. The ridge north of Virginia is less certain, because only AC shows its outline.
+
+G also shows the trees that the loggers left on the hill, tall firs with bare stems and dead trunks. `firs.json` traces 62 of them, and `foliage.py` sets each where its sightline meets the hill. AC, taken later, shows most of them gone.
 
 The ground between Second and Third at Union was about 3 m too high. V and X agree with the 100 and 114 ft printed at its corners in 1888. `below_union` in `grades.json` lowers it.
 

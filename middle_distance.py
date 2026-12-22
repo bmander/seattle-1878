@@ -8,7 +8,8 @@ import trees
 # Full scan coordinates, top-left origin. Y is an assumed lot line or depth.
 # These are monocular constraints, never counted as solved control points.
 readings = {
-    "crown": ("W", 753, 426, 113),
+    # The big fir at Front and Seneca. G sees it too, which fixes its distance.
+    "crown": ("W", 757, 428, -12),
     "elm": ("V", 1950, 327, -58),
 }
 
@@ -260,7 +261,7 @@ def build(t, house, cap):
     for name in ["crown", "elm"]:
         x, y, z = R[name]
         assert free(x, y, 1.5), name
-        plant(x, y, z - t.land(x, y) + 0.35, 0.283 if name == "crown" else 0.405)
+        plant(x, y, z - t.land(x, y) + 0.35, 0.23 if name == "crown" else 0.405, name == "crown")
     # Orchard rows set across the slope. Leave the cleared fields open.
     for a, b, n, m in [
         (-284, 126, 4, 2),
