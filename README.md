@@ -814,6 +814,9 @@ Older and newer views were compared as well:
 * W also has a gable that faces north near S1550. T puts the ridge of S1550 the other way. The gable may belong to Yesler’s wharf, and it is left open.
 * AB (1871 to 1877) shows gabled roofs about where S1549, S1550 and S2100 stand. It is too coarse to say more.
 * Watkins’ plates of 1882 show the wharves rebuilt after the fire, with ballast and new piles. Nothing in them is older than T, so they changed nothing.
+* A (1878 to 1883) looks over the ground of S2100 and has no shed there. That agrees with a date after the fire.
+
+E was also searched for the houses south of Mill that rest on the print alone. All of them lie behind nearer buildings in it. F looks north along the shore and sees none of them. W is too coarse there to tell one small house from the next. Their evidence stays the print.
 
 ### The limits of the walk
 
