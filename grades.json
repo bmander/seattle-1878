@@ -311,12 +311,16 @@
  }
 },
 "second_avenue": {
- "note": "Ground given by its height, town.py. Rows are [x, y, elevation], or null where the ground stays. The circled heights of 1888 at Second and at Front agree with the feet of houses and fences in V, W and AY. The first estimate had Second at University 5 m too high. Below Sixth and Columbia the feet of three houses in S and T, with AL, stand 6 to 7 m above the first estimate. The printed 214 ft at the crossing agrees.",
+ "note": "Ground given by its height, town.py. Rows are [x, y, elevation], or null where the ground stays. The circled heights of 1888 at Second and at Front agree with the feet of houses and fences in V, W and AY. The level at -236, -24 is under the house S262 in G. The first estimate had Second at University 5 m too high. Below Sixth and Columbia the feet of three houses in S and T, with AL, stand 6 to 7 m above the first estimate. The printed 214 ft at the crossing agrees.",
  "slopes": {
   "Spring to Union": {"x": [-300, -149], "y": [-84, 196], "kept": [[-196, -171.5, -99, -84]],
-   "levels": [[-210, 54, -30.6], [-212, -39, -31.5], [-210, 187, -24.5], [-203, 136, -24.5], [-203, 74, -27.7], [-203, 28, -29.8], [-192, -69, -27.4], [-196, 32, -28.3], [-170.8, 99, -24.8], [-152.9, 113, -23.6], [-176.3, 71, -24.9], [-176.7, 23.5, -26.9], [-184, -1.7, -26.7], [-180.5, -25, -25.0], [-158, 99.7, -23.0], [-155.8, 3.5, -22.6], [-189, 161, -24.3], [-191.4, 147.6, -24.6], [-227, 143, -26.9], [-287, 35.5, -32.5], [-281, 7.2, -32.3], [-267.6, -26, -34.4], [-268, 169, -26.0], [-260.8, 152, -26.1]]},
+   "levels": [[-210, 54, -30.6], [-212, -39, -31.5], [-236, -24, -32.1], [-210, 187, -24.5], [-203, 136, -24.5], [-203, 74, -27.7], [-203, 28, -29.8], [-192, -69, -27.4], [-196, 32, -28.3], [-170.8, 99, -24.8], [-152.9, 113, -23.6], [-176.3, 71, -24.9], [-176.7, 23.5, -26.9], [-184, -1.7, -26.7], [-180.5, -25, -25.0], [-158, 99.7, -23.0], [-155.8, 3.5, -22.6], [-189, 161, -24.3], [-191.4, 147.6, -24.6], [-227, 143, -26.9], [-287, 35.5, -32.5], [-281, 7.2, -32.3], [-267.6, -26, -34.4], [-268, 169, -26.0], [-260.8, 152, -26.1]]},
   "Front at Pike": {"x": [-318, -262], "y": [222, 340], "kept": [],
    "levels": [[-293, 297, -20.7], [-290.5, 290, -19.9], [-286, 209, -25.0], [-293, 324, -19.6], [-306, 315, -22.1], [-268, 290, null], [-268, 320, null], [-275, 250, null]]},
+  "Union below Second": {"note": "The feet of the fences on both sides of Union, and of the brick house S261, in V and W. The two views agree within 0.2 m. The first estimate was 1 to 2 m too high.",
+   "x": [-292, -204], "y": [130, 240], "kept": [],
+   "levels": [[-221, 196.2, -25.0], [-230, 196, -25.3], [-238, 195.9, -25.5], [-247, 196.3, -25.8], [-255.6, 196.6, -26.2], [-225, 175, -25.7], [-240, 175.6, -26.2], [-247, 176, -26.2], [-261, 176.5, -26.6], [-227, 148, -27.0], [-233, 147.5, -27.1], [-221, 212, -23.8],
+    [-210, 187, null], [-210, 160, null], [-210, 212, null], [-221, 226, null], [-250, 232, null], [-280, 232, null], [-286, 190, null], [-280, 160, null], [-265, 148, null], [-245, 138, null], [-227, 138, null]]},
   "Columbia below Sixth": {"x": [78, 169], "y": [-490, -375], "kept": [],
    "levels": [[133, -430, 9.5], [133, -437, 9.6], [131, -442, 9.6], [146, -450.5, 9.0], [155, -416, 10.0], [155, -437, 9.6],
     [84, -415, null], [84, -450, null], [90, -385, null], [90, -480, null], [120, -478, null], [150, -482, null], [125, -384, null], [160, -384, null]]}

@@ -679,7 +679,7 @@ The top of Denny Hill was 5 to 12 m too low on its east side. G and AC look at t
 
 G also shows the trees that the loggers left on the hill, tall firs with bare stems and dead trunks. `firs.json` traces 62 of them, and `foliage.py` sets each where its sightline meets the hill. AC, taken later, shows most of them gone.
 
-The ground between Second and Third at Union was about 3 m too high. V and X agree with the 100 and 114 ft printed at its corners in 1888. `below_union` in `grades.json` lowers it.
+The ground between Second and Third at Union was about 3 m too high. V and X agree with the 100 and 114 ft printed at its corners in 1888. `below_union` in `grades.json` lowers it. West of Second the feet of the fences along Union, and of the brick house S261, stand 1 to 2 m lower still in V and W. `Union below Second` sets that ground.
 
 S251, S252 and S277 were built after 1878. Z (1878–83) shows and measures all three. Peterson’s view of 1878 does not: matched to AY within a pixel, it has a gabled house, a shed and orchard at S251, open sky at S252’s roof and open slope at S277. V, X, G and the print agree. They are review sites now, like the stable R230, and their survey points stay as references.
 
@@ -862,11 +862,11 @@ The 1884 sheet stops between Pike and Pine. The 1888 sheet supplies the northern
 | 189, 234, 235, 236 | Savery plinth and three eave corners. The house is later than 1878 and is not built. |
 | 238, 272, 273 and 233, 274, 275 | Two upper houses on opposite sides of Second. Roof pitch and the depth of the eastern house are inferred. |
 | 73, 123, 190, 191, 237 | Shed near X, two houses above Pine and the gables on either side of Second. |
-| 2, 48, 74, 75, 113, 159, 213, 250, 303, 304, 314 | Cottages and outbuildings on the way to campus. The dormer, ell, and chimney positions constrain individual features. Other walls and wings are estimates. |
+| 2, 48, 74, 75, 113, 159, 213, 250, 303, 304 | Cottages and outbuildings on the way to campus. The dormer, ell, and chimney positions constrain individual features. Other walls and wings are estimates. |
 
 Run `python3 fit_denny.py` to reproduce the additional hand fits. Six eave picks in V and X give an estimated 5.11 m wall width and 2.56 m drop from ridge to eaves at the Pike cottage, with 3.12 px RMS at 900 px wide. The white house in W comes out at 6.46 m across. The original Y-only estimates for the two cottage gables are retained for comparison. The walk now uses the multi-view roof fit described above. These picks are separate from the Viewfinder observations. An exact roof match does not establish the foundation height or rear depth. Unmeasured infill, trees, lot lines, window light and street surfaces are interpretations.
 
-The Savery residence (S244) and house seven (S268) are left out of the walk. V and X, two views of 1871 to 1881, show open pasture on both lots, and Glover draws no building there in 1878. Both appear in AA, which has a streetcar and so dates from 1884 or later. They stay in the register as review sites, and their survey points stay as references. U includes later buildings that the walk omits.
+The Savery residence (S244) and house seven (S268) are left out of the walk. V and X, two views of 1871 to 1881, show open pasture on both lots, and Glover draws no building there in 1878. Both appear in AA, which has a streetcar and so dates from 1884 or later. They stay in the register as review sites, and their survey points stay as references. The University Inn (S374) is left out for the same reason. V, X and Y show open slope there, and only U, from 1884 or later, has the building. Yesler's College, which holds survey point 314, stands in Z and AC but not in G, W or AY, so it came later than those views. The site S262 is now the older house next to it, at Seneca and Second. U includes later buildings that the walk omits.
 
 ### House studies on the hill
 

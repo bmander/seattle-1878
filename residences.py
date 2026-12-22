@@ -203,7 +203,7 @@ class Front:
    self.b(17,x,y,z+k,w,w+.14,h)
   self.b(5,x,y,z-.051,.339,.443,.051)
 
-def shell(f,w,d,z,e,p,paint=2,trim=4,hip=False,brackets=False,falsefront=False):
+def shell(f,w,d,z,e,p,paint=2,trim=4,hip=False,brackets=False,falsefront=False,ridge=None):
  """Edges run around the perimeter. Return four independent elevations."""
  f.start()
  f.block(0,d/2,w,d,True)
@@ -232,7 +232,7 @@ def shell(f,w,d,z,e,p,paint=2,trim=4,hip=False,brackets=False,falsefront=False):
   X=s*(w/2+.342)
   if hip:
    y=d/2+s*(d/2+.34)
-   run=max(0.,(d-w)*.5)
+   run=max(0.,(d-w)*.5) if ridge is None else ridge/2
    f.face(15,(-abs(X),y,e),(abs(X),y,e),(0,d/2+s*run,p))
    f.face(15,(X,-.34,e),(X,d+.34,e),(0,d/2+run,p),(0,d/2-run,p))
   else:
@@ -249,29 +249,38 @@ def shell(f,w,d,z,e,p,paint=2,trim=4,hip=False,brackets=False,falsefront=False):
 def pike(t,width,rise):
  p,q=t.CP[310],t.CP[305]
  v=q-p;d=hypot(*v[:2]);z=-19.676
- f=Front(t,*p[:2],atan2(-v[0],v[1]))
+ # The gable overhang ends at the surveyed point, so the wall stands behind it.
+ f=Front(t,*(p[:2]+v[:2]/d*.25),atan2(-v[0],v[1]));d-=.5
  front,south,back,north=shell(f,width,d,z,p[2]-rise,p[2],3,4)
  # Narrow west gable and deep three-bay gallery as seen in V.
- f.gallery(0,z,width-.09,1.51,2.902,3,4,False,.05)
+ # It turns the north corner.
+ f.gallery(-.4,z,width+.71,1.51,2.902,3,4,False,.45)
  f.door(0,z,4,True)
  for x in [-1.613,1.613]:f.window(x,z+.587,.677,1.764,x<0,4,16,2,6,False)
  f.window(0,z+3.859,.536,1.099,0,4,16,2,4,False,'point')
- north.window(-1.93,z+.812,.78,1.508,0,4,16,3,4,False)
- north.window(.896,z+.812,.78,1.508,1,4,16,3,4,False)
+ north.window(-1.65,z+1.176,.7,1.25,0,4,16,3,4,False)
  for x in [-1.75,1.75]:south.window(x,z+.82,.795,1.63,x<0,4,16,3,4)
  f.flue(.31,4.12,p[2]+.67)
- # V shows a lower lean-to and a side entrance east of the ridge.
+ # V shows a lower lean-to east of the ridge, in line with the north wall.
  annex=f.offset(0,d+.013)
- annex.block(0,1.86,width-.36,3.72,True)
+ deep=3.35
+ annex.block(0,deep/2,width-.1,deep,True)
  for sign in (-1,1):
-  u=sign*(width/2-.18)
-  side=annex.offset(u,1.86,sign*E)
-  side.wall(3.72,z,z+2.538,1,4)
-  side.face(1,(-1.86,0,z+2.536),(1.86,0,z+2.536),(-1.86*sign,0,z+3.361))
-  side.window(0,z+.56,.714,1.469,0,4,16,3,4,False)
- annex.offset(0,3.72,N).wall(width-.36,z,z+2.537,1,4)
+  u=sign*(width/2-.05)
+  side=annex.offset(u,deep/2,sign*E)
+  side.wall(deep,z,z+2.75,1,4)
+  side.face(1,(-deep/2,0,z+2.75),(deep/2,0,z+2.75),(-deep/2*sign,0,z+3.5))
+  side.window(-.34*sign,z+1.176,.7,1.25,0,4,16,3,4,False)
+ annex.offset(0,deep,N).wall(width-.1,z,z+2.75,1,4)
  annex.start()
- annex.face(15,(-width/2,0,z+3.4),(width/2,0,z+3.4),(width/2,4,z+2.51),(-width/2,4,z+2.51))
+ annex.face(15,(-width/2-.1,0,z+3.54),(width/2+.1,0,z+3.54),(width/2+.1,deep+.28,z+2.76),(-width/2-.1,deep+.28,z+2.76))
+ # A white wing under a low gable stands farther east, on its lot of 1884.
+ # V and Z show its north wall. A dark bay is left open between the two.
+ wing=Front(t,-180.8,304,N)
+ a,b,c,e=shell(wing,5.6,8.2,-19,-16.95,-16.05,1,4)
+ a.window(-.8,-18.1,.62,.75,0,4,16,2,2,False)
+ a.window(1.95,-18.05,.3,.75,0,4,16,1,2,False)
+ c.door(0,-19)
 
 def gothic(t):
  # X shows a sharply pitched north gable on the right-angle wing.
@@ -307,41 +316,30 @@ def gothic(t):
  b.window(-.641,z+.318,.833,1.484,0,4,16,3,4,False)
 
 def third(t):
- # The 303 peak is at the west end of the long ridge in X.
+ # One long house, west gable at point 303, with a cross gable at the north
+ # end of its east half. V, X and Y agree. The south side is not seen.
  x,y,p=t.CP[303]
- z=-16.574
- f=Front(t,x,y,W)
- w=7.244;d=13.01;e=-11.964
- west,south,east,north=shell(f,w,d,z,e,p,2,4)
- west.window(0,e+.032,.719,1.578,0,4,16,2,4,False)
- west.window(-1.645,z+.83,.831,1.871,0,4,16,2,6,shutters=True)
- west.door(1.039,z,4,True)
- west.steps(1.039,0,z,1.632)
- east.window(0,e+.067,.801,1.512,0,4,16)
- for j in [-1,1]:
-  east.window(1.68*j,z+.786,.869,1.953,0,4,16)
- # A continuous shaded return and an independently roofed street wing.
- north.gallery(1.155,z,9.831,1.971,3.19,4,4,False,.935)
- north.door(.935,z,4,True)
- for j in [-2.471,3.941]:north.window(j,z+.729,.869,1.971,j<0,4,16)
- west.flue(.761,d*.57,p+.867)
- wing=Front(t,x-4.03,y-8.144,W)
- front,side,back,inner=shell(wing,6.518,12.842,z,e-.196,p-.467,2,4)
- front.window(0,e-.23,.84,1.6,0,4,16,2,4,False)
- front.bay(0,z,3.844,3.377,1.062,4)
- for k in [-4.19,-1.237,2.872]:side.window(k,z+.814,.842,1.937,k<0,4,16)
- inner.window(4.63,z+.817,.85,1.911,1,4,16)
- back.window(0,z+.88,.84,1.74,0,4,16)
- wing.flue(-.77,3.79,p+.157)
- # Enclose the gap between the street wing and the long house under a
- # lower roof. Only its recessed front is visible from across Third.
- link=Front(t,x+.045,y-4.2535,W)
- link.block(0,3.827,1.285,7.654,True)
- link.b(22,0,3.827,z-3.8,1.286,7.654,3.8,12)
- link.b(2,0,3.827,z,1.286,7.654,3.724,18)
- link.b(15,0,3.827,z+3.724,1.286,7.97,.12)
- link.b(4,0,-.09,z+3.576,1.286,.196,.15)
- link.window(0,z+.977,.671,1.546,0,4,16,2,4,False)
+ z=-15.9;e=-12.1
+ f=Front(t,x+.35,y-.1,W)
+ f.start();f.b(22,0,4.35,-21,6.9,8.6,21+z,14)
+ west,south,east,north=shell(f,7,8.7,z,e,p+.05,2,4)
+ west.window(2.5,-12.25,.62,1.05,0,4,16,2,2,False)
+ west.window(-1.7,z+.8,.8,1.8,0,4,16,2,4)
+ west.window(1.7,z+.8,.8,1.8,0,4,16,2,4)
+ for u in (-1.7,1.7):east.window(u,z+.8,.8,1.8)
+ east.window(0,-11.9,.75,1.4)
+ for u in (-2.8,2.8):south.window(u,z+.8,.8,1.8)
+ south.door(0,z);south.steps(0,0,z,1.4)
+ wing=Front(t,-91.4,170,N)
+ wing.start();wing.b(22,0,3.8,-20.5,4.15,7.4,20.5+z,14)
+ face,_,_,_=shell(wing,4.25,7.6,z,e,p-.07,2,4)
+ face.window(.13,-12.85,.75,1.55,0,4,16,2,4)
+ face.window(.13,-15.6,.75,1.45,0,4,16,2,4)
+ # The porch fills the corner and turns along the west front.
+ north.door(.6,z,4,True)
+ north.gallery(2.45,z,5.2,3.3,2.4,2,4,False,.3)
+ west.gallery(-1.7,z,10.2,1.95,2.4,4,4,False,3)
+ f.flue(0,3.75,-6.75)
 
 def upper_hill(t):
  # In Z the closest outbuilding presents a side slope to the lens.
@@ -388,21 +386,28 @@ def upper_hill(t):
 
 def white(t,w,rise):
  x,y,p=t.CP[311];z=-16.315
- q=Front(t,x,y,N)
- a,b,c,d=shell(q,w,10.56,z,p-rise,p,3,4)
+ # Its ridge is about eight metres long in W and Z.
+ q=Front(t,x,y,N);deep=7.5
+ a,b,c,d=shell(q,w,deep,z,p-rise,p+.15,3,4)
  # The pair of sash openings in W sits left of center on both floors.
  for k in range(2):
   for i in [-1.269,.486]:a.window(i,z+.727+2.763*k,.756,1.629,k==0 and i<0,4,16,3,4,False)
-  for i in [-2.51,1.311]:b.window(i,z+.641+2.70*k,.713,1.55,0,4,16,3,4,False)
-  c.window(-1.525,z+.663+2.72*k,.79,1.633,k==1,4,16)
+  for i in [-2.3,1.311]:b.window(i,z+.641+2.70*k,.713,1.55,0,4,16,3,4,False)
  a.door(1.978,z,4);a.steps(1.978,0,z,1.325)
- c.door(1.361,z,4);c.steps(1.361,0,z,1.466)
- a.flue(.037,4.762,p+.714)
+ a.flue(.037,2.95,p+1.27)
+ # A small roof on the west side shows at the edge of W.
+ b.start()
+ b.face(15,(-3.75,0,-11.3),(-1.7,0,-11.3),(-1.7,-1.05,-11.75),(-3.75,-1.05,-11.75))
+ b.b(4,-2.72,-1.02,-11.9,2.1,.08,.16)
+ # Z has a lower dark roof behind.
+ rear=Front(t,-260.6,328.7,S)
+ g,_,_,_=shell(rear,3.1,4.65,z,-11.6,-9.95,24,4)
+ g.door(0,z,4);g.steps(0,0,z,1.4)
 
 def build(t,fits):
- pike(t,*fits['pike'])
- gothic(t)
- third(t)
- upper_hill(t)
- white(t,*fits['white'])
+ for fn,args,moved in ((pike,fits['pike'],1),(gothic,(),0),(third,(),1),(upper_hill,(),0),(white,fits['white'],1)):
+  first=len(t.footprints)
+  fn(t,*args)
+  # Footprints refitted to the photographs. measured.py keeps the planting still.
+  if moved:t.refitted=t.refitted+t.footprints[first:]
  t.rotate();t.chunk()
