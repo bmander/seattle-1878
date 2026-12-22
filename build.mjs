@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   copyFileSync as copy,
   cpSync,
@@ -24,6 +25,9 @@ function page(source, name, slot, data) {
   const json = JSON.stringify(data).replaceAll("<", "\\u003c");
   write(dir + name, read(source, "utf8").replace("/*" + slot + "*/", () => json));
 }
+// Name a script by its contents, so a cached copy never outlives a release.
+const versioned = (name) =>
+  name + "?v=" + createHash("sha256").update(read(dir + name)).digest("hex").slice(0, 10);
 for (const f of ["grounds.bin", "university.jpg"]) copy("public/" + f, dir + f);
 for (const [font, weight, file] of [
   ["source-serif-4", 400, "serif"],
@@ -55,7 +59,7 @@ const html = read("src/index.html", "utf8").replace(
 );
 write(
   dir + "index.html",
-  html.replace("<script>/*APP*/</script>", '<script src="viewer.js?v=block28a"></script>'),
+  html.replace("<script>/*APP*/</script>", `<script src="${versioned("viewer.js")}"></script>`),
 );
 for (const folder of ["sound", "coast", "survey", "distance"])
   cpSync("public/" + folder, dir + folder, { recursive: true });
@@ -98,9 +102,9 @@ const plan={sites:peninsulaSites,levels:[-54.65,-53.5,-52,-50.48].map(contour),
   routes:pointTrips,trees:south.trees,paths:south.paths,rail:south.rail};
 page("src/peninsula.html","peninsula.html","DATA",plan);
 
-copy("src/fit.html",dir+"fit.html");
 copy("src/fit.css",dir+"fit.css");
 await build({entryPoints:["src/fit.js"],bundle:true,minify:true,target:"es2020",outfile:dir+"fit.js"});
+write(dir+"fit.html",read("src/fit.html","utf8").replace("/*APP*/",()=>versioned("fit.js")));
 
 // Reproduce the editor's initial draft for inspection and offline exchange.
 const views = readJSON("public/survey/controls.json").photos.map(camera);
