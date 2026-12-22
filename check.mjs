@@ -265,9 +265,9 @@ function gap(a, b) {
 }
 {
   // Houses in houses/ stand in the bake with their evidence. Every building of the census of the 1878 print is accounted for.
-  const read = (folder,skip) => fs.readdirSync(folder).filter(f=>f.endsWith(".json") && !f.startsWith(skip))
+  const read = (folder,skip) => fs.readdirSync(folder).filter(f=>f.endsWith(".json") && !skip.test(f))
     .map(f=>JSON.parse(fs.readFileSync(folder+"/"+f,"utf8")));
-  const houses = Object.assign({}, ...read("houses","-"));
+  const houses = Object.assign({}, ...read("houses",/^-/));
   const known = new Map(map.inventory.map(s=>[s.id,s]));
   for (const [id,q] of Object.entries(houses)) {
     assert(known.get(id)?.parts.length===1+(q.wings?.length ?? 0), id+": run town.py");
@@ -275,7 +275,7 @@ function gap(a, b) {
     assert(Math.hypot(x-q.at[0],y-q.at[1])<.01 && Math.abs(w-q.size[0])<.01 && Math.abs(d-q.size[1])<.01, id+": run town.py");
     for (const k of ["place","size","shape"]) assert(["photograph","document","map","print","guess"].includes(q.evidence[k]), id);
   }
-  const drawn = read("glover","ties").flat();
+  const drawn = read("glover",/^(ties|ground)/).flat();
   assert.equal(new Set(drawn.map(r=>r.id)).size, drawn.length);
   for (const r of drawn.filter(r=>r.is))
     assert(r.is==="absent" ? r.why && ["photograph","document","map"].includes(r.source) : known.get(r.is)?.parts, `Print ${r.id} is ${r.is}`);
@@ -2199,7 +2199,8 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   const features = JSON.parse(fs.readFileSync('public/survey/Seattle-1878.geojson')).features;
   assert.equal(sites.length, features.length);
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
-  const count = stage => sites.filter(s => s.stage === stage).length;
+  // Houses in houses/ come and go with their records. The hand-kept register does not.
+  const count = stage => sites.filter(s => s.stage === stage && !s.record).length;
   assert.deepEqual([count('control'),count('estimate'),count('review')],[131,161,15]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));

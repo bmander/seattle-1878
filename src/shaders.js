@@ -27,7 +27,8 @@ uniform float visibility;
 uniform sampler2D pine,hardwood;
 uniform vec3 palette[48];
 ${air}
-uniform sampler2D streetField;
+uniform sampler2D streetField,outskirts;
+uniform vec4 reach;
 ${grain}
 float bulb(vec3 p){return 1./(.6+dot(p,p)*2.);}
 float streak(vec3 refl,vec3 light){
@@ -196,6 +197,8 @@ void main(){
   float groundNoise=noise(at.xy*vec2(6.8,5.3));
   float furrows=noise(local*vec2(.37,6.73));
   float road=1.-smoothstep(width-.76,width+1.41,dist+1.81*patches+.48*(grit-.5));
+  // Outlying streets that no survey of ours covers.
+  road=max(road,smoothstep(.45,.95,texture2D(outskirts,(at.xy-reach.xy)/reach.zw).r+.28*patches));
   float swale=1.-smoothstep(.08,.71,abs(dist-6.86+patches*.7));
   float worn=smoothstep(1.,4.86,width);
   // Uneven paired wagon ruts fade out across patches of unbroken turf.

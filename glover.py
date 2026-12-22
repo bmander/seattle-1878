@@ -79,6 +79,26 @@ def corner(a, b, reach=700):
     raise ValueError(f'{a} does not meet {b}')
 
 
+def outskirts():
+    """Streets and cleared land beyond the surveyed streets, for the ground of the viewer.
+    From ground_<area>.json: {"roads": {"Ninth": ["Spring", "Mill"], "a lane": [[x, y], …]}, "cleared": [[[x, y], …]]}.
+    A street of streets() runs between two others. "Fifth 2" is a second stretch of Fifth."""
+    roads, cleared = [], []
+    for path in sorted(folder.glob('ground_*.json')):
+        plan = json.loads(path.read_text())
+        for name, ends in plan.get('roads', {}).items():
+            street = name.rstrip(' 0123456789')
+            if isinstance(ends[0], str):
+                line = streets()[street]
+                a, b = [corner(street, e) if isinstance(e, str) else np.array(e) for e in ends]
+                way = (line[-1]-line[0])/hypot(*(line[-1]-line[0]))
+                a, b = sorted((a, b), key=lambda p: p@way)
+                ends = [a, *[p for p in line if a@way < p@way < b@way], b]
+            roads.append(dict(name=name, points=np.round(ends, 1).tolist(), width=5))
+        cleared += plan.get('cleared', [])
+    return dict(roads=roads, cleared=cleared)
+
+
 def places(names):
     return np.array([corner(*k.split(' & ')) if ' & ' in k else json.loads(k) for k in names])
 
@@ -128,7 +148,7 @@ def tie():
 def census(area=None):
     rows = []
     for path in sorted(folder.glob('*.json')):
-        if not path.stem.startswith('ties') and area in (None, path.stem):
+        if not path.stem.startswith(('ties', 'ground')) and area in (None, path.stem):
             rows += [r | {'area': path.stem} for r in json.loads(path.read_text())]
     assert len({r['id'] for r in rows}) == len(rows), 'two entries of the census share an id'
     return rows

@@ -77,6 +77,25 @@ class Gable:
                    (q['ridge front'][0], y, p['ridge']-.05))
 
 
+class Piles:
+    """A deck on rows of piles. Fields: x, y, top of the deck, foot of the piles."""
+    def points(self, p):
+        return {f'{side} {row}': (x, y, p['top']) for side, x in zip(('left', 'right'), p['x']) for row, y in zip(('front', 'back'), p['y'])}
+
+    def edges(self, p):
+        return [('left front', 'right front'), ('left front', 'left back'), ('right front', 'right back')]
+
+    def draw(self, f, p):
+        (l, r), (a, b), top = p['x'], p['y'], p['top']
+        f.start()
+        box(f, 16, (l, r), (a, b), (top-.3, top))
+        n, m = [max(2, round((q-o)/3)+1) for o, q in ((l, r), (a, b))]
+        for i in range(n):
+            for j in range(m):
+                x, y = l+.2+(r-l-.4)*i/(n-1), a+.2+(b-a-.4)*j/(m-1)
+                box(f, 16, (x-.13, x+.13), (y-.13, y+.13), (p['foot'], top-.3))
+
+
 class Hip:
     """A hipped roof. Fields: x, y, eave, ridge, over (eaves past the walls).
     The ridge runs along the longer side. A square plan gives a pyramid."""
@@ -347,5 +366,5 @@ class Awning:
             box(f, trim, (x-.07, x+.07), (y-.07, y+.07), (p['foot'], top-.3))
 
 
-kinds = dict(walls=Walls(), gable=Gable(), hip=Hip(), lean=Lean(), cornice=Cornice(), windows=Windows(), bays=Bays(),
+kinds = dict(walls=Walls(), gable=Gable(), hip=Hip(), piles=Piles(), lean=Lean(), cornice=Cornice(), windows=Windows(), bays=Bays(),
              chimney=Chimney(), sign=Sign(), opening=Opening(), awning=Awning())
