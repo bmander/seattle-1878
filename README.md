@@ -765,6 +765,23 @@ S251, S252 and S277 were built after 1878. Z (1878–83) shows and measures all 
 
 The slope below Front is logged and bare in all three. How much of it was cut by 1878 is not known, so the firs of the print stay. Houses that stand only in these views were left out as later: the hall at Battery, a second square house on Blanchard, a two storey house at Front south of the octagon, five houses on the east side of Second from Virginia to Blanchard, and most of the block east of Front between Blanchard and Bell. No view shows the houses above Second north of Bell. Their records say so.
 
+### Peterson's view of 1878 north of Pine
+
+`python3 fit_hill.py north` places one more plate of 1882, Watkins 5219, which adjoins the left plate on the north. It shares 13 details with that plate. At the same spot it looks along azimuth −7.6° with a focal length of 1851 px at 1500 px wide. The details fall 1.5 px from their picks, 1.8 px when left out, and at least 58 px when shuffled. All of them lie in one narrow strip at its right edge. No house of the model stands in its field, so it settles nothing about the houses of the print. S696 and S697 lie outside it on the left.
+
+Peterson's AY is the only photograph dated to 1878 that reaches this ground. A large print of it and an enlargement of Denny Hill, both in [Paul Dorpat's article](https://pauldorpat.com/2009/10/13/another-edge-clipping-1878/), are matched to our scan within 0.1 px in `fit_quay.py`. They change these buildings. G, taken between 1878 and 1883, agrees where it is named.
+
+- S271, the Moore house, was drawn 10 m wide. AY and G both show a gable 6 m wide with an open lean-to on the west.
+- S256 is shorter with a longer wing. S258 has lower eaves. S440 is shorter and stands 12 m farther back. AY and G agree on each to about 2 px.
+- S2160, a dark shed behind the row on Pine, is new. Its sightlines in AY and G meet within 0.3 px. Of 1,090 false pairs of roofs, 26 pass the same test. S2161, a hut at a fence, is new and less certain.
+- S682, a tall house at Front and Pine, is gone. AY shows a fence, brush and a hut there. The view from the water has a house there by about 1881. The print's tall house with a low wing is S800, just south of Pine.
+- S683 is possibly a small gabled cottage below Stewart, and S684 possibly a pale roof near it. S687 is moved to an open shed that AY shows.
+- AY shows open ground where S680, S685 and S821 were drawn. They now stand on the nearest ground that AY does not show. Those places are guesses.
+
+S677 and S678 are two white gables that stand close together. Which is which is not certain between AY, AC and the view from the water. Their places leave 1 to 5 px in each view. Left of x 80 AY reads 2 to 3 px off, because its last survey point is at x 128. The house of William Bell, S628, is 1.8 m higher and now meets its roof in Watkins 5227 within 3 px instead of 21.
+
+The outline of Denny Hill in AY lies 2.0 px above the bare ground of the model on average, from 0.5 px below to 3.4 px above. One pixel is about 0.85 m there. Brush can account for that, so the ground is unchanged. Trees hide the knoll at Lenora from the same test. A large pale wall at AY x 148 to 158, below Pike, is not explained by the model. Neither is a dark roof line above the north gable of S273. The houses that no photograph found so far shows keep the places of the print and the maps.
+
 ### The coal wharf at Pike Street
 
 `coal_wharf.py` builds S698, the wharf of the Seattle Coal and Transportation Company. [Peterson's view of about 1876](https://pauldorpat.com/peterson-pike-wharf-c76web/) shows a low deck on piles, a trestle above it for the coal cars, and a long bunker at the outer end. Glover's print of 1878 gives its place, its length of about 270 m and the bend toward the incline. Heights and timbers are estimates. The accounts of its end differ: [PCAD](https://pcad.lib.washington.edu/building/20069) has shipworm bring it down in 1877, and [Paul Dorpat](https://pauldorpat.com/2010/07/18/seattle-now-then-pike-pier/) has it abandoned in 1878. The print draws it whole, so it stands in the model. The print also ends the wharf in an arm to the north. Its length over the water there is not to scale, so 36 m is an estimate.

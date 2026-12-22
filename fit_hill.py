@@ -12,7 +12,14 @@ half card at twice its size. The one place, the three directions and lenses and
 the centres of the two cropped copies are solved together from points that
 other photographs fixed, and from points that left and right share.
 
-    python3 fit_hill.py     solve, then test with points left out and with false pairs
+    python3 fit_hill.py          solve, then test with points left out and with false pairs
+    python3 fit_hill.py north    the plate that adjoins "left" on the north, Watkins 5219
+
+5219 looks along Denny Hill to the woods beyond Sixth. It shares only a narrow
+strip with "left". Its picks are pixels of the left half, columns 98 to 740, of
+the stereo card in the 1500 x 762 copy in Paul Dorpat's
+article "A Room with a View atop the WAC Roof". The same details are given in
+"left" at 1200 wide.
 """
 import numpy as np
 from scipy.optimize import least_squares
@@ -46,6 +53,13 @@ SHARED = np.array([
     (1298.5, 609, 144.9, 502.5), (1390, 597, 240.9, 478.5), (1550.5, 436.5, 393.9, 303), (1532.5, 352.5, 370.5, 220.5),
     (1565.5, 327, 402, 192)])
 START = np.array([-166, 574, 28])
+# Name, pixel in 5219, pixel in left at 1200 wide.
+NORTH = [('far corner of the fence', 738.5, 159.5, 28, 203), ('fence at the tree', 716.5, 185, 9.5, 223.5),
+         ('door', 720.5, 247, 16, 276), ('foot of the house corner', 738.5, 256.5, 33, 285.5),
+         ('post, top', 736, 291, 31.8, 312), ('post, foot', 736, 303.5, 31.8, 323.5), ('bend of the path', 720, 304.5, 20, 325),
+         ('ridge, west', 701, 368, 4.7, 378), ('ridge, east', 736.3, 368, 35.5, 377.3), ('chimney', 716.7, 364, 18, 373.7),
+         ('end of the porch', 733.5, 378, 32, 386.7), ('pale spot', 716.5, 395, 19.5, 400.3), ('second spot', 722.5, 388.5, 23.5, 394.5)]
+NORTH_CENTRE = np.array([423.5, 350])
 
 
 def basis(azimuth, tilt, roll):
@@ -111,9 +125,60 @@ def size(p, known):
     return np.r_[np.hypot(*a.T), np.hypot(*b.T)*np.exp(p[6]-p[10])]
 
 
+def north(p):
+    """The direction and lens of 5219 from the strip it shares with left, and two tests."""
+    import houses
+    seen = np.array([n[1:3] for n in NORTH])
+    points = []
+    for ray in rays(p, 'left', np.array([n[3:] for n in NORTH])*SIZE['left'][0]/1200):
+        for far in range(20, 900):
+            q = p[:3]+ray*far
+            ground = houses.ground(*q[:2])
+            if ground is not None and q[2] < ground:
+                break
+        points.append(q)
+    points = np.array(points)
+
+    def place(q, spots):
+        right, up, ahead = basis(*q[3:6])
+        d = spots-q[:3]
+        return NORTH_CENTRE+np.exp(q[6])*np.c_[d@right, -(d@up)]/(d@ahead)[:, None]
+
+    def camera(rows, picks, loose):
+        def residual(q):
+            return np.r_[((place(q, points[rows])-picks[rows])/.7).ravel(), (q[:3]-p[:3])/loose, q[5]/.02]
+        return min((least_squares(residual, np.r_[p[:3], np.radians(a), -.1, 0, np.log(1800)], x_scale=[1, 1, 1, .01, .01, .01, .1],
+                                  max_nfev=300) for a in (-15, -7, 2)), key=lambda s: s.cost).x
+
+    every = np.arange(len(NORTH))
+    for name, loose in (('at the camera of left', 1e-4), ('free to move', 3)):
+        q = camera(every, seen, loose)
+        out = [np.hypot(*(place(camera(np.delete(every, i), seen, loose), points)-seen)[i]) for i in every]
+        rng, false = np.random.default_rng(5), []
+        for _ in range(20):
+            o = rng.permutation(len(every))
+            false.append(rms(np.hypot(*(place(camera(every, seen[o], loose), points)-seen[o]).T)))
+        print('5219,', name, q[:3].round(1), 'azimuth %.1f tilt %.1f roll %.1f' % tuple(np.degrees(q[3:6])), 'focal length %.0f px of 1500' % np.exp(q[6]),
+              'rms %.1f, left out %.1f, shuffled %.0f to %.0f px' % (rms(np.hypot(*(place(q, points)-seen).T)), rms(out), min(false), max(false)))
+        if name.startswith('at'):
+            q0 = q
+    right, up, ahead = basis(*q0[3:6])
+    count = 0
+    for i, r in houses.records().items():
+        spot = np.array([[*r['at'], houses.ground(*r['at']) or 0]])
+        if (spot[0]-q0[:3])@ahead > 5 and 98 < place(q0, spot)[0][0] < 740:
+            count += 1
+            print('in the field:', i, r['name'])
+    print(count, 'modelled houses in the field')
+
+
 if __name__ == '__main__':
     fit = solve()
     p = fit.x
+    import sys
+    if sys.argv[1:] == ['north']:
+        north(p)
+        sys.exit()
     error = np.sqrt(np.diag(np.linalg.inv(fit.jac.T@fit.jac)))
     print('camera', p[:3].round(1), '+-', error[:3].round(1))
     for name in SIZE:

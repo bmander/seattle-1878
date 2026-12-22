@@ -305,9 +305,9 @@ class Lot:
         return entry
 
     def cottage(self,high):
-        f = 5.13 if high else 1.33
+        f = lots_below['floors'][self.key]
         (u,v,w,d),rear = lots[self.key]
-        self.gable(v,w,d,f,2.79 if high else 3.27)
+        self.gable(v,w,d,f,2.9 if high else 3.27)
         self.lean(*rear,f,f+3.37)
         self.flue(w*.58,.34,self.z+.77)
         for j in range(2 if high else 1):

@@ -2652,19 +2652,19 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Peterson’s view of 1878 and G agree within 1.5 px on a main block 6.7 m long with a long low wing on the east.",
   "parts": [
    [
     -184.05785,
     512.49895,
-    6.125,
-    8.52,
+    5.4,
+    6.7,
     -1.5708
    ],
    [
-    -180.04785,
+    -178.25785,
     510.89045,
-    3.92,
+    4.9,
     3.217,
     3.14159
    ]
@@ -2684,13 +2684,13 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Peterson’s view of 1878 and G put the eaves 0.6 m lower than first drawn. The two agree within 2 px.",
   "parts": [
    [
-    -129.575,
-    483.45842,
-    8.763,
-    10.56,
+    -130.475,
+    484.92442,
+    8.6,
+    9.4,
     0
    ]
   ],
@@ -3076,13 +3076,20 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Peterson’s view of 1878 and G show a narrow gable, 6 m wide, with an open lean-to on the west. The depth follows the ridge in the view of 1878.",
   "parts": [
    [
     -247.92667,
-    425.93068,
-    10.33,
-    13.09,
+    423.38568,
+    5.9,
+    8,
+    0
+   ],
+   [
+    -253.17667,
+    423.78568,
+    4.6,
+    5.6,
     0
    ]
   ],
@@ -3126,7 +3133,7 @@
    }
   ],
   "views": [],
-  "notes": "Point 270 marks the west peak of the south wing. Two separate gables in G, AC and AY suggest paired Front-facing wings. The 1888 double dwelling on block 208 is farther north and supplies only a plan analogy. The court, doors, stairs and rear roof are inferred.",
+  "notes": "Point 270 marks the west peak of the south wing. Two separate gables in G, AC and AY suggest paired Front-facing wings. The 1888 double dwelling on block 208 is farther north and supplies only a plan analogy. The court, doors, stairs and rear roof are inferred. Peterson’s view of 1878 shows both white gables within 1 px of the model. A dark roof line 3 px above the north gable is not explained.",
   "parts": [
    [
     -279.33173,
@@ -5796,20 +5803,20 @@
    "G",
    "AY"
   ],
-  "notes": "G shows a long pale wall, a dark pitched roof and a chimney to the left of the galleries. The white gable in AY may be its west end. The depth along the street, floors and openings are provisional.",
+  "notes": "G shows a long pale wall, a dark pitched roof and a chimney to the left of the galleries. The white gable in AY may be its west end. The depth along the street, floors and openings are provisional. In both views its east end meets the corner of the gallery house. That puts it 12 m farther back from Stewart and makes it 3 m shorter than first drawn.",
   "parts": [
    [
-    -240.50913,
-    540.81626,
-    9.8,
-    7.15,
+    -239.34511,
+    551.98271,
+    6.8,
+    5.4,
     0.29322
    ],
    [
-    -234.56727,
-    543.27874,
-    3,
-    4.35,
+    -235.80487,
+    554.09615,
+    1.2,
+    3.0,
     0.29322
    ]
   ],
