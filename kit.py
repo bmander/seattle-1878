@@ -1,11 +1,13 @@
 """Pieces of a building. Each names the points a photograph can show and
 draws itself with the same numbers, so a fit and the mesh cannot disagree.
+"edges" pairs the points that a clear line joins (witness.py).
 
 Metres in the frame of the front wall: x runs to the right for someone
 facing it, y into the building, z is the elevation. A piece is a record in
 buildings/*.json. Its numbers may be expressions of the building's sizes.
 A piece with "on": [x, y, degrees] sits on another wall: its own frame starts
-there, turned counterclockwise.
+there, turned counterclockwise. One with "walk": false can be picked but is not
+built: a board of another year.
 """
 GLASS, DARK, SHINGLE, BRICK, SHADOW = 46, 5, 15, 17, 22
 
@@ -19,6 +21,9 @@ def box(f, m, x, y, z, ao=25):
     f.b(m, sum(x)/2, sum(y)/2, z[0], x[1]-x[0], y[1]-y[0], z[1]-z[0], ao)
 
 
+RECTANGLE = [('left bottom', 'right bottom'), ('right bottom', 'right top'), ('right top', 'left top'), ('left top', 'left bottom')]
+
+
 class Walls:
     """A block with clapboards on the front. Fields: x, y, z limits, paint."""
     def points(self, p):
@@ -26,6 +31,9 @@ class Walls:
                 for row, y in zip(('', 'back '), p['y'])
                 for side, x in zip(('left', 'right'), p['x'])
                 for end, z in zip(('bottom', 'top'), p['z'])}
+
+    def edges(self, p):
+        return [e for e in RECTANGLE if e != RECTANGLE[0]]+[(f'{s} top', f'back {s} top') for s in ('left', 'right')]+[(f'back {s} bottom', f'back {s} top') for s in ('left', 'right')]
 
     def draw(self, f, p):
         (l, r), (a, b), (lo, hi) = across(p, 'x', 'y', 'z')
@@ -51,6 +59,10 @@ class Gable:
                 for name, x, z in (('left eave', l-over, p['eave']), ('right eave', r+over, p['eave']),
                                    ('ridge', c, p['ridge']))}
 
+    def edges(self, p):
+        return [(f'{a} front', f'{a} back') for a in ('left eave', 'ridge', 'right eave')]+[
+            (f'{a} {row}', f'ridge {row}') for a in ('left eave', 'right eave') for row in ('front', 'back')]
+
     def draw(self, f, p):
         q = self.points(p)
         f.start()
@@ -72,6 +84,9 @@ class Cornice:
         y, e = p.get('y', 0), p.get('end', 0)
         return {'left outer': (l-e, y-p['out'], p['top']), 'left wall': (l-e, y, p['top']),
                 'right outer': (r+e, y-p['out'], p['top']), 'right wall': (r+e, y, p['top'])}
+
+    def edges(self, p):
+        return [('left outer', 'right outer'), ('left wall', 'left outer'), ('right outer', 'right wall')]
 
     def draw(self, f, p):
         (l, r), out, high = p['x'], p['out'], p['high']
@@ -105,6 +120,10 @@ class Windows:
                 q[f'{i} hood left'], q[f'{i} hood right'] = (x-a, y+.12-cap['out'], z), (x+a, y+.12-cap['out'], z)
         return q
 
+    def edges(self, p):
+        return [(f'{i} {a}', f'{i} {b}') for i in range(1, len(p['at'])+1) for a, b in (
+            ('sill left', 'sill right'), ('sill right', 'head right'), ('head right', 'head left'), ('head left', 'sill left'))]
+
     def draw(self, f, p):
         cap, y = p.get('hood'), p.get('y', 0)
         g = f.offset(0, y) if y else f
@@ -137,6 +156,9 @@ class Bays:
         for end, z in zip(('foot', 'top'), p['z']):
             q[end+' left'], q[end+' right'] = [(p['piers'][i], -.08, z) for i in (0, -1)]
         return q
+
+    def edges(self, p):
+        return [('top left', 'top right')]
 
     def draw(self, f, p):
         (lo, hi), half, trim = p['z'], p['wide']/2, p.get('trim', 4)
@@ -175,6 +197,9 @@ class Chimney:
     def points(self, p):
         return {'top': (p['x'], p['y'], p['z'][1])}
 
+    def edges(self, p):
+        return []
+
     def draw(self, f, p):
         w, (lo, hi) = p.get('wide', .55), p['z']
         f.start()
@@ -185,11 +210,15 @@ class Chimney:
 
 
 class Sign:
-    """A board. Fields: x limits, z limits, out from the wall, lean of its top edge, text."""
+    """A board. Fields: x limits, z limits, out from the wall, lean of its top edge,
+    text, foot of a post under its far end."""
     def points(self, p):
         y, lean = -p.get('out', .1), p.get('lean', 0)
         return {f'{side} {end}': (x, y-t, z) for side, x in zip(('left', 'right'), p['x'])
                 for end, z, t in zip(('bottom', 'top'), p['z'], (0, lean))}
+
+    def edges(self, p):
+        return RECTANGLE
 
     def draw(self, f, p):
         q, paint = self.points(p), p.get('paint', 13)
@@ -202,6 +231,9 @@ class Sign:
         for x in p['x']:
             x += .1 if x == p['x'][0] else -.1
             f.line(DARK, (x, 0, p['z'][1]), (x, back[2][1], p['z'][1]), .02, None, 4)
+        if 'post' in p:
+            x, y = max(p['x'], key=abs), -p.get('out', .1)
+            box(f, p.get('trim', 4), (x-.07, x+.07), (y+.02, y+.16), (p['post'], p['z'][1]+.05))
         if p.get('text'):
             x, y, z = [sum(c)/4 for c in zip(*board)]
             f.text(p['text'], x, y-p.get('lean', 0)/2-.04, z,
@@ -213,6 +245,9 @@ class Opening:
     def points(self, p):
         return {f'{side} {end}': (x, -.05, z) for side, x in zip(('left', 'right'), p['x'])
                 for end, z in zip(('bottom', 'top'), p['z'])}
+
+    def edges(self, p):
+        return RECTANGLE[1:]
 
     def draw(self, f, p):
         (l, r), (lo, hi), trim = p['x'], p['z'], p.get('trim', 4)
@@ -230,13 +265,17 @@ class Awning:
     """A roof on posts over the walk. Fields: x limits, top and out of the outer
     edge, rise back to the wall, foot of the posts, posts."""
     def points(self, p):
-        return {f'{side} {row}': (x, y, z) for side, x in zip(('left', 'right'), p['x'])
+        q = {f'post {i}': (x, y, (p['foot']+p['top'])/2) for i, (x, y) in enumerate(self.posts(p), 1)}
+        return q | {f'{side} {row}': (x, y, z) for side, x in zip(('left', 'right'), p['x'])
                 for row, y, z in (('outer', -p['out'], p['top']), ('wall', 0, p['top']+p.get('rise', .3)))}
 
     def posts(self, p):
         """Places of the posts along the outer edge."""
         (l, r), n = p['x'], p['posts']
         return [(l+.12+(r-l-.24)*i/(n-1), .1-p['out']) for i in range(n)]
+
+    def edges(self, p):
+        return [('left outer', 'right outer'), ('left wall', 'left outer'), ('right outer', 'right wall')]
 
     def draw(self, f, p):
         (l, r), out, top, trim = p['x'], p['out'], p['top'], p.get('trim', 4)

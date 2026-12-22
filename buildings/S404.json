@@ -3,21 +3,23 @@
  "district": "Commercial Street",
  "at": ["wall", "north"],
  "facing": "west",
- "sizes": {"wall": 8.878, "north": -120.447, "wide": 8.616, "floor": -52.0, "crown": -44.899, "proud": 0.412, "head": -48.8},
- "priors": {"wall": [9.2, 1], "north": [-121, 1], "wide": [5, 2], "floor": [-52, 0.1], "crown": [-45.2, 1], "proud": [0.6, 0.3], "head": [-48.8, 0.3]},
+ "sizes": {"wall": 8.885, "north": -120.458, "wide": 8.555, "floor": -52.0, "crown": -44.899, "proud": 0.416, "head": -48.8,
+  "awnr": 7.095, "awntop": -47.847, "kerb": 6.765, "awnrise": 0.221, "canl": 3.242, "canr": 10.107, "cantop": -48.923, "canout": 1.732, "canrise": 0.261},
+ "priors": {"wall": [9.2, 1], "north": [-121, 1], "wide": [5, 2], "floor": [-52, 0.1], "crown": [-45.2, 1], "proud": [0.6, 0.3], "head": [-48.8, 0.3],
+  "awnr": [7.1, 1.5], "awntop": [-47.6, 1], "kerb": [6.4, 1], "awnrise": [0.25, 0.2], "canl": [7.1, 1.5], "canr": [9.9, 0.3], "cantop": [-48.6, 1], "canout": [2.4, 1], "canrise": [0.05, 0.2]},
  "touches": {"north": ["S123", "south"]},
  "pieces": {
   "front": {"kind": "walls", "x": [0, "wide"], "y": [0, 13], "z": ["floor", "crown-.05"], "paint": 1, "trim": 4},
   "cornice": {"kind": "cornice", "x": [0, "wide"], "top": "crown", "out": "proud", "high": 0.35, "end": 0.1},
-  "awning": {"kind": "awning", "x": [0, 7.1], "top": -47.62, "out": "wall-6.4", "rise": 0.25, "foot": "floor", "posts": 3, "paint": 15},
-  "canopy": {"kind": "awning", "x": ["wide-1.5", "wide+.6"], "top": -48.6, "out": "wall-6.5", "rise": 0.05, "foot": "floor", "posts": 2, "paint": 15},
+  "awning": {"kind": "awning", "x": [0, "awnr"], "top": "awntop", "out": "wall-kerb", "rise": "awnrise", "foot": "floor", "posts": 3, "paint": 15},
+  "canopy": {"kind": "awning", "x": ["canl", "canr"], "top": "cantop", "out": "canout", "rise": "canrise", "foot": "floor", "posts": 2, "paint": 15},
   "shops": {"kind": "bays", "piers": [0.15, "wide*.36", "wide*.64", "wide-.15"], "wide": 0.22, "z": ["floor", "head"], "transom": 0.3, "panes": 3, "doors": [2]}
  },
  "footprint": ["front"],
- "guessed": ["Depth of 13 m", "Shop openings, hidden by the awnings", "Width of the lower canopy"],
+ "guessed": ["Depth of 13 m", "Shop openings, hidden by the awnings", "How far the lower canopy runs under the awning. It ends at the corner of the hotel"],
  "fit": ["N", "O"],
  "picks": {
-  "N": {"cornice left outer": [1391, 662], "cornice right outer": [1421, 645], "cornice right wall": [1437, 643], "front right bottom to front right top": [[1435, 712], [1435, 660]]},
-  "O": {"cornice left outer": [1418, 615], "cornice right outer": [1455, 592], "cornice right wall": [1477, 590], "front left bottom to front left top": [[1428.5, 690], [1428.5, 625]], "front right bottom to front right top": [[1477, 680], [1477, 605]]}
+  "N": {"awning right outer": [1356, 748], "awning right wall": [1428, 741], "canopy right outer": [1379, 782], "canopy right wall": [null, 775], "canopy left outer": [1350, 796], "cornice left outer": [1391, 662], "cornice right outer": [1421, 645], "cornice right wall": [1437, 643], "front right bottom to front right top": [[1435, 712], [1435, 660]]},
+  "O": {"awning right outer": [1390, 706], "awning right wall": [1470, 697], "canopy right outer": [1425, 739], "canopy right wall": [null, 732], "cornice left outer": [1418, 615], "cornice right outer": [1455, 592], "cornice right wall": [1477, 590], "front left bottom to front left top": [[1428.5, 690], [1428.5, 625]], "front right bottom to front right top": [[1477, 680], [1477, 605]]}
  }
 }

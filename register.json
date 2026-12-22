@@ -1435,9 +1435,9 @@
   "notes": "Tall false front over a long pitched roof. O reads Livery on its board. The stable is in every photograph of the street from the 1860s on. Guessed: Depth of 24 m. Width of the stable door. Eaves, hidden by the shop next door. Loft windows, faint in O. How far north its awning ran. North and rear walls.",
   "parts": [
    [
-    -406.14797,
-    -695.55387,
-    9.593,
+    -406.15606,
+    -695.56472,
+    9.586,
     23.7,
     -2.13803
    ]
@@ -1468,12 +1468,12 @@
    "O",
    "AL"
   ],
-  "notes": "Three storeys with thirteen windows in each upper row, arched below and square above. The 1884 plan gives the length of the front. Guessed: Depth of 25 m, from the 1884 plan. Count and spacing of the shop openings. Lettering of the board. Place of the chimney along the depth. The San Francisco Store board in N, taken to hang from this wall. North, south and rear walls.",
+  "notes": "Three storeys with thirteen windows in each upper row, arched below and square above. The 1884 plan gives the length of the front. Guessed: Depth of 25 m, from the 1884 plan. Count and spacing of the shop openings. Lettering of the board. Place of the chimney along the depth. North, south and rear walls.",
   "parts": [
    [
-    -421.0054,
-    -720.51691,
-    28.548,
+    -420.98214,
+    -720.48785,
+    28.534,
     24.6,
     -2.13803
    ]
@@ -1531,12 +1531,12 @@
    "AI",
    "AN"
   ],
-  "notes": "Long two-storey house, gable to the street, with a flagpole at its peak. AN shows the shingled south slope, two upper windows, an awning and L. A. Treen's board. T shows its long roof from across the bay, which places it along the street. A brick building replaced it by the 1884 plan. Guessed: What stood under the south end of the awning, beside the house. Shop openings on the ground floor. North and rear walls. Depth, from the far end of the ridge in AN.",
+  "notes": "Long two-storey house, gable to the street, with a flagpole at its peak. AN shows the shingled south slope, two upper windows, and an awning. T shows its long roof from across the bay, which places it along the street. A brick building replaced it by the 1884 plan. Guessed: The awning in O, under deep snow, and in AN, which stops short of the shop next door. The walk follows N. Shop openings on the ground floor. North and rear walls. Depth, from the far end of the ridge in AN.",
   "parts": [
    [
-    -441.68362,
-    -663.91875,
-    9.13,
+    -441.84273,
+    -664.24482,
+    9.017,
     28.0,
     1.00356
    ]
@@ -1609,12 +1609,12 @@
    "AJ",
    "AN"
   ],
-  "notes": "Clapboard store with a loft behind a bracketed false front. AN and O name it on the projecting board. In N the board reads Miner's Supplies. Guessed: Depth of 18 m. Roof behind the false front. Which board hung here in 1878: O has a lower and longer one.",
+  "notes": "Clapboard store with a loft behind a bracketed false front. AN and O name it on the projecting board. In N the board reads Miner's Supplies. Guessed: Depth of 18 m. Roof behind the false front. Which board hung here in 1878: the walk follows N.",
   "parts": [
    [
-    -452.28945,
-    -689.1093,
-    8.7,
+    -452.28408,
+    -689.10086,
+    8.69,
     17.7,
     1.00356
    ]
@@ -1648,9 +1648,9 @@
   "notes": "Brick store with an iron front of four tall bays. The sign over the parapet in AN names groceries, hardware, wines, liquors and cigars. The 1884 plan marks one storey of brick. Guessed: Depth of 22 m. Whether the board above the parapet was still up in 1878. Which bays held doors.",
   "parts": [
    [
-    -458.55198,
-    -695.79972,
-    9.337,
+    -458.55182,
+    -695.79389,
+    9.357,
     22,
     1.00356
    ]
@@ -5092,27 +5092,27 @@
    "AI",
    "AN"
   ],
-  "notes": "A small shop, a board fence and a one-storey shop with a bracketed cornice, from AN. AN reads Furniture on the small shop. In N a Beer Hall board hangs there instead. The 1884 plan shows a later saloon on the whole lot. Guessed: Depths behind the fronts. The shed behind the fence. Trade of the shop with the bracketed cornice.",
+  "notes": "A small shop, a board fence and a one-storey shop with a bracketed cornice, from AN. AN reads Furniture on the small shop. In N a Beer Hall board hangs there instead. The 1884 plan shows a later saloon on the whole lot. Guessed: Depths behind the fronts. The shed behind the fence. The shop with the bracketed cornice as L. A. Treen's, from the board in front of it.",
   "parts": [
    [
-    -444.96594,
-    -686.77339,
-    3.104,
-    8.827,
+    -445.08049,
+    -686.70101,
+    3.095,
+    9.092,
     1.00356
    ],
    [
-    -446.98243,
-    -679.86325,
-    6.385,
+    -447.23559,
+    -679.76184,
+    6.294,
     8,
     1.00356
    ],
    [
-    -440.4435,
-    -677.33045,
-    4.914,
-    12.308,
+    -440.62134,
+    -677.36952,
+    4.849,
+    12.586,
     1.00356
    ]
   ],
@@ -5157,9 +5157,9 @@
   "notes": "Two storeys with a bracketed cornice. O reads part of its board as FURNITURE. Guessed: Depth of 17 m. Roof behind the parapet. First words of the board, which O does not resolve.",
   "parts": [
    [
-    -461.49698,
-    -704.51886,
-    8.521,
+    -461.49933,
+    -704.52626,
+    8.522,
     16.7,
     1.00356
    ]
@@ -5181,9 +5181,9 @@
   "notes": "Three storeys behind a false front, with a pitched roof across the lot. N was taken between 1877 and 1881, O on 10 January 1880. Guessed: Depth of 23 m, from the 1884 lot. Height of the ridge, hidden by the false front. Place of the chimney and the window on the south wall along the depth. Which shop openings held doors. Back and north walls. Color, beyond a middle tone in both photographs.",
   "parts": [
    [
-    -471.57641,
-    -714.60058,
-    19.294,
+    -471.56866,
+    -714.59958,
+    19.268,
     22.5,
     1.00356
    ]
@@ -5312,12 +5312,12 @@
    "N",
    "O"
   ],
-  "notes": "One tall storey with a plain cornice. N and O show a long awning continuing from the livery and a lower canopy against the hotel. The 1884 plan has a brick block here. Guessed: Depth of 13 m. Shop openings, hidden by the awnings. Width of the lower canopy.",
+  "notes": "One tall storey with a plain cornice. N and O show a long awning continuing from the livery and a lower canopy against the hotel. The 1884 plan has a brick block here. Guessed: Depth of 13 m. Shop openings, hidden by the awnings. How far the lower canopy runs under the awning. It ends at the corner of the hotel.",
   "parts": [
    [
-    -415.87114,
-    -700.14989,
-    8.616,
+    -415.85476,
+    -700.13721,
+    8.555,
     13,
     -2.13803
    ]
@@ -5340,16 +5340,16 @@
   "notes": "A low shop against the Brunswick and a taller false front. The 1884 plan has another shop on the corner of Main, where N shows open ground. O shows a covered walk here in January 1880 that N does not. Guessed: Depths of 12 and 15 m. Slope of the low shop's roof. Extent of the dark boarding on Main Street, cut by the edge of N.",
   "parts": [
    [
-    -435.4006,
-    -730.6468,
-    4.03,
+    -435.37174,
+    -730.60709,
+    4.022,
     12,
     -2.13803
    ],
    [
-    -436.88422,
-    -735.91997,
-    6.359,
+    -436.85402,
+    -735.87815,
+    6.362,
     14.836,
     -2.13803
    ]

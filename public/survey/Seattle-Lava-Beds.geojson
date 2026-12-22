@@ -2324,24 +2324,24 @@
      [
       [
        [
-        -122.33404594,
-        47.60071708
+        -122.33404595,
+        47.60071692
        ],
        [
-        -122.33404594,
-        47.60063079
+        -122.33404595,
+        47.6006307
        ],
        [
-        -122.33373074,
-        47.60063079
+        -122.33373075,
+        47.6006307
        ],
        [
-        -122.33373074,
-        47.60071708
+        -122.33373075,
+        47.60071692
        ],
        [
-        -122.33404594,
-        47.60071708
+        -122.33404595,
+        47.60071692
        ]
       ]
      ]
@@ -2367,24 +2367,24 @@
      [
       [
        [
-        -122.33404019,
-        47.60054116
+        -122.33404014,
+        47.60054143
        ],
        [
-        -122.33404019,
-        47.60028439
+        -122.33404014,
+        47.60028479
        ],
        [
-        -122.33371302,
-        47.60028439
+        -122.33371297,
+        47.60028479
        ],
        [
-        -122.33371302,
-        47.60054116
+        -122.33371297,
+        47.60054143
        ],
        [
-        -122.33404019,
-        47.60054116
+        -122.33404014,
+        47.60054143
        ]
       ]
      ]
@@ -2397,7 +2397,7 @@
     "stage": "control",
     "control_ids": "AXTSDGTDXVE5G JAHBXASVV5VSG",
     "views": "N O AL",
-    "notes": "Three storeys with thirteen windows in each upper row, arched below and square above. The 1884 plan gives the length of the front. Guessed: Depth of 25 m, from the 1884 plan. Count and spacing of the shop openings. Lettering of the board. Place of the chimney along the depth. The San Francisco Store board in N, taken to hang from this wall. North, south and rear walls.",
+    "notes": "Three storeys with thirteen windows in each upper row, arched below and square above. The 1884 plan gives the length of the front. Guessed: Depth of 25 m, from the 1884 plan. Count and spacing of the shop openings. Lettering of the board. Place of the chimney along the depth. North, south and rear walls.",
     "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
    }
   },
@@ -2453,24 +2453,24 @@
      [
       [
        [
-        -122.33432679,
-        47.60070112
+        -122.33432625,
+        47.60069839
        ],
        [
-        -122.33432679,
-        47.60078324
+        -122.33432625,
+        47.60077949
        ],
        [
-        -122.33469918,
-        47.60078324
+        -122.33469863,
+        47.60077949
        ],
        [
-        -122.33469918,
-        47.60070112
+        -122.33469863,
+        47.60069839
        ],
        [
-        -122.33432679,
-        47.60070112
+        -122.33432625,
+        47.60069839
        ]
       ]
      ]
@@ -2483,7 +2483,7 @@
     "stage": "control",
     "control_ids": "5QKPHVUOXSZOE",
     "views": "N O T AI AN",
-    "notes": "Long two-storey house, gable to the street, with a flagpole at its peak. AN shows the shingled south slope, two upper windows, an awning and L. A. Treen's board. T shows its long roof from across the bay, which places it along the street. A brick building replaced it by the 1884 plan. Guessed: What stood under the south end of the awning, beside the house. Shop openings on the ground floor. North and rear walls. Depth, from the far end of the ridge in AN.",
+    "notes": "Long two-storey house, gable to the street, with a flagpole at its peak. AN shows the shingled south slope, two upper windows, and an awning. T shows its long roof from across the bay, which places it along the street. A brick building replaced it by the 1884 plan. Guessed: The awning in O, under deep snow, and in AN, which stops short of the shop next door. The walk follows N. Shop openings on the ground floor. North and rear walls. Depth, from the far end of the ridge in AN.",
     "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
    }
   },
@@ -2540,23 +2540,23 @@
       [
        [
         -122.33433424,
-        47.60046071
+        47.60046085
        ],
        [
         -122.33433424,
-        47.60053896
+        47.60053901
        ],
        [
         -122.33456964,
-        47.60053896
+        47.60053901
        ],
        [
         -122.33456964,
-        47.60046071
+        47.60046085
        ],
        [
         -122.33433424,
-        47.60046071
+        47.60046085
        ]
       ]
      ]
@@ -2569,7 +2569,7 @@
     "stage": "control",
     "control_ids": "EIEHB2N6GCTLM WQUVD2M5MME4C",
     "views": "N O AJ AN",
-    "notes": "Clapboard store with a loft behind a bracketed false front. AN and O name it on the projecting board. In N the board reads Miner's Supplies. Guessed: Depth of 18 m. Roof behind the false front. Which board hung here in 1878: O has a lower and longer one.",
+    "notes": "Clapboard store with a loft behind a bracketed false front. AN and O name it on the projecting board. In N the board reads Miner's Supplies. Guessed: Depth of 18 m. Roof behind the false front. Which board hung here in 1878: the walk follows N.",
     "source": "https://viewfinder.bmander.com/world?sta=G54BVEVXUXTG6&focus=X7IVS2L5HICV2"
    }
   },
@@ -2582,24 +2582,24 @@
      [
       [
        [
-        -122.33432808,
-        47.60037683
+        -122.33432812,
+        47.60037679
        ],
        [
-        -122.33432808,
-        47.60046081
+        -122.33432812,
+        47.60046095
        ],
        [
-        -122.33462067,
-        47.60046081
+        -122.33462071,
+        47.60046095
        ],
        [
-        -122.33462067,
-        47.60037683
+        -122.33462071,
+        47.60037679
        ],
        [
-        -122.33432808,
-        47.60037683
+        -122.33432812,
+        47.60037679
        ]
       ]
      ]
@@ -8220,72 +8220,72 @@
      [
       [
        [
-        -122.33432779,
-        47.60053899
+        -122.33432783,
+        47.60053903
        ],
        [
-        -122.33432779,
-        47.60056691
+        -122.33432783,
+        47.60056686
        ],
        [
-        -122.33444519,
-        47.60056691
+        -122.33444875,
+        47.60056686
        ],
        [
-        -122.33444519,
-        47.60053899
+        -122.33444875,
+        47.60053903
        ],
        [
-        -122.33432779,
-        47.60053899
+        -122.33432783,
+        47.60053903
        ]
       ]
      ],
      [
       [
        [
-        -122.33440529,
-        47.60056691
+        -122.33440885,
+        47.60056686
        ],
        [
-        -122.33440529,
-        47.60062434
+        -122.33440885,
+        47.60062347
        ],
        [
-        -122.33451168,
-        47.60062434
+        -122.33451525,
+        47.60062347
        ],
        [
-        -122.33451168,
-        47.60056691
+        -122.33451525,
+        47.60056686
        ],
        [
-        -122.33440529,
-        47.60056691
+        -122.33440885,
+        47.60056686
        ]
       ]
      ],
      [
       [
        [
-        -122.3343214,
-        47.60062434
+        -122.33432126,
+        47.60062347
        ],
        [
-        -122.33432139,
-        47.60066853
+        -122.33432126,
+        47.60066709
        ],
        [
-        -122.33448508,
-        47.60066853
+        -122.33448865,
+        47.60066709
        ],
        [
-        -122.33448508,
-        47.60062434
+        -122.33448865,
+        47.60062347
        ],
        [
-        -122.3343214,
-        47.60062434
+        -122.33432126,
+        47.60062347
        ]
       ]
      ]
@@ -8298,7 +8298,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "N O AI AN",
-    "notes": "A small shop, a board fence and a one-storey shop with a bracketed cornice, from AN. AN reads Furniture on the small shop. In N a Beer Hall board hangs there instead. The 1884 plan shows a later saloon on the whole lot. Guessed: Depths behind the fronts. The shed behind the fence. Trade of the shop with the bracketed cornice.",
+    "notes": "A small shop, a board fence and a one-storey shop with a bracketed cornice, from AN. AN reads Furniture on the small shop. In N a Beer Hall board hangs there instead. The 1884 plan shows a later saloon on the whole lot. Guessed: Depths behind the fronts. The shed behind the fence. The shop with the bracketed cornice as L. A. Treen's, from the board in front of it.",
     "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
    }
   },
@@ -8332,24 +8332,24 @@
      [
       [
        [
-        -122.33433406,
-        47.60030013
+        -122.33433403,
+        47.60030006
        ],
        [
-        -122.33433406,
-        47.60037677
+        -122.33433403,
+        47.60037671
        ],
        [
-        -122.33455616,
-        47.60037677
+        -122.33455613,
+        47.60037671
        ],
        [
-        -122.33455616,
-        47.60030013
+        -122.33455613,
+        47.60030006
        ],
        [
-        -122.33433406,
-        47.60030013
+        -122.33433403,
+        47.60030006
        ]
       ]
      ]
@@ -8375,24 +8375,24 @@
      [
       [
        [
-        -122.3343365,
-        47.60012649
+        -122.33433642,
+        47.60012666
        ],
        [
-        -122.3343365,
-        47.60030003
+        -122.33433642,
+        47.60029996
        ],
        [
-        -122.33463574,
-        47.60030003
+        -122.33463566,
+        47.60029996
        ],
        [
-        -122.33463574,
-        47.6001265
+        -122.33463566,
+        47.60012666
        ],
        [
-        -122.3343365,
-        47.60012649
+        -122.33433642,
+        47.60012666
        ]
       ]
      ]
@@ -8590,24 +8590,24 @@
      [
       [
        [
-        -122.334051,
-        47.60063083
+        -122.33405091,
+        47.60063073
        ],
        [
-        -122.334051,
-        47.60055334
+        -122.33405091,
+        47.60055379
        ],
        [
-        -122.33387811,
-        47.60055334
+        -122.33387802,
+        47.60055379
        ],
        [
-        -122.33387811,
-        47.60063083
+        -122.33387802,
+        47.60063073
        ],
        [
-        -122.334051,
-        47.60063083
+        -122.33405091,
+        47.60063073
        ]
       ]
      ]
@@ -8620,7 +8620,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "N O",
-    "notes": "One tall storey with a plain cornice. N and O show a long awning continuing from the livery and a lower canopy against the hotel. The 1884 plan has a brick block here. Guessed: Depth of 13 m. Shop openings, hidden by the awnings. Width of the lower canopy.",
+    "notes": "One tall storey with a plain cornice. N and O show a long awning continuing from the livery and a lower canopy against the hotel. The 1884 plan has a brick block here. Guessed: Depth of 13 m. Shop openings, hidden by the awnings. How far the lower canopy runs under the awning. It ends at the corner of the hotel.",
     "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
    }
   },
@@ -8633,48 +8633,48 @@
      [
       [
        [
-        -122.33404548,
-        47.60028449
+        -122.33404544,
+        47.60028489
        ],
        [
-        -122.33404548,
-        47.60024824
+        -122.33404544,
+        47.60024872
        ],
        [
-        -122.33388589,
-        47.60024824
+        -122.33388585,
+        47.60024872
        ],
        [
-        -122.33388589,
-        47.60028449
+        -122.33388585,
+        47.60028489
        ],
        [
-        -122.33404548,
-        47.60028449
+        -122.33404544,
+        47.60028489
        ]
       ]
      ],
      [
       [
        [
-        -122.3340433,
-        47.60024779
+        -122.33404326,
+        47.60024827
        ],
        [
-        -122.3340433,
-        47.6001906
+        -122.33404326,
+        47.60019105
        ],
        [
-        -122.33384599,
-        47.6001906
+        -122.33384595,
+        47.60019105
        ],
        [
-        -122.33384599,
-        47.60024779
+        -122.33384595,
+        47.60024827
        ],
        [
-        -122.3340433,
-        47.60024779
+        -122.33404326,
+        47.60024827
        ]
       ]
      ]

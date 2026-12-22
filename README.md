@@ -99,20 +99,27 @@ A building measured from photographs has one file in `buildings/`, named by its 
 - `points`, the surveyed points that are part of the building. They follow it instead of holding a camera in place
 - `touches`, a size that must meet a neighbour, written as the neighbour and an expression of its sizes: `"south": ["S398", "south+wide"]`
 - `limits`, picks with `{"min": 564}` or `{"max": …}` in place of a coordinate. They count only when the model passes them
+- `"walk": false` on a piece, usually a board of another year. It takes picks and helps the fit but is not built
 - `guessed`, what no photograph settles, and `fit`, the photographs that take part. Picks in any other photograph only test the result
 
 One solver fits all these buildings together with the cameras that saw them. The commands need NumPy, SciPy, embreex and opencv-python-headless:
 
-- `python3 building.py draft S399` starts a file from the building's row in `commercial.py`, a plain box with a shop front. `compare` draws it over any photograph. The file replaces the row, which can then go.
+- `python3 building.py draft S399` starts a file from the building's row in `commercial.py`, a plain box with a shop front. If one lot of the 1884 map lies under more than half of it, that lot gives its width, depth and storeys. `compare` draws it over any photograph. The file replaces the row, which can then go.
 - `python3 building.py elevation S398 N` straightens a scan onto the front wall with a grid of metres. Read first sizes here.
 - `python3 picking.py N 225 20 620 330` enlarges part of a scan. Every grid line is labelled with its native pixel. Read picks here.
 - `python3 building.py snap S398` looks for the steepest change of tone beside each picked line and lists how far the line would move. Add `--write` to move the lines where at least nine tenths of the edge agrees. It can choose the wrong one of two parallel edges, so look at `compare` afterwards.
-- `python3 building.py fit` solves the sizes and lists their uncertainty, the error in each photograph and the worst picks. It marks a size that rests mostly on its prior. Add `--write` to store the sizes and cameras and update the register.
+- `python3 building.py fit` solves the sizes and lists their uncertainty, the error in each photograph and the worst picks. It marks a size that rests mostly on its prior. It ends with every photograph that shows these buildings, used or not. Add `--write` to store the sizes and cameras and update the register.
 - `python3 building.py check S398` predicts each group of picks from a fit that never saw it. The first line for each photograph takes the cameras from the neighbours alone. A large error means that only one photograph shows that part.
 - `python3 building.py compare S398` puts the scan, the model outline with the picks, and the model side by side in `build/compare/`. Add `--baked` for the town as last generated.
+- `python3 witness.py S398` prints that last list on its own: the years of each photograph, how much of the building it shows and whether the edges of the model lie on edges of the scan. It also gives the error of every surveyed point on the building and names the part of the building that would fit it better.
+- `python3 sanborn.py S398` lists the lots of the 1884 map under a building and how far the map puts each wall from ours. `sheet S398` draws the map with its lots and our footprints.
 - `python3 sightlines.py S398` lists the photographs that see a building, when they may have been taken and how large it appears in each. A photograph taken before the building went up is listed too, so read the dates.
 
 Then run `python3 town.py`, `npm run build` and `npm test`.
+
+**Which photographs agree.** `witness.py` slides the model over the scan by up to 20 px at 900 wide. A photograph agrees when fewer than 1% of the other places match as well as the model's own. This is a hint and no more. In `python3 witness.py chance` the 27 views used in the fits pass in 67% of cases, and places known to be wrong pass in 8%. Look at `compare` before using a starred photograph. The list of surveyed points is firmer, because it rests on marks made by hand.
+
+**The 1884 map as data.** `sanborn.json` holds 1,873 outlines traced from the colours of the map: 1,748 wooden, 49 brick, 34 stone and 42 iron. For both sides of Commercial between Mill and Main it also holds the storeys and lettering, read by eye. `python3 sanborn.py trace` downloads the map to `build/sanborn/` and traces it again, and keeps those notes. Lettering that crosses a wall can split a lot or join two, so check the sheet before relying on one.
 
 **Cameras.** The Viewfinder poses in `controls.json` stay as they are. `cameras.json` holds a move, a turn and a change of lens for each photograph that took part in a fit, with its uncertainty, and the new places of the surveyed points that belong to a building. `src/controls.js` applies both for the viewer. The older drafts in the editor keep the original poses.
 
@@ -124,22 +131,23 @@ N and O moved 6 and 8 m with their lenses 3 to 5% wider. They now fit distant bu
 
 | Site | Along the street, m | Photographs | Error, px | Cameras from neighbours, px |
 | --- | --- | --- | --- | --- |
-| S132 Gabled house | 103.5–112.6 ± 1.0 | T, AN, N, O | 1.6–2.2 | 1.8–2.3 |
-| S394 Furniture shop and beer hall | 116.3–130.7 ± 0.4 | AN, N, O | 3.1–4.3 | 3.2–4.6 |
-| S139 San Francisco Store | 130.7–139.4 ± 0.3 | AN, AJ, N, O | 1.5–2.5 | 1.8–2.8 |
-| S140 W. A. Jennings | 139.4–148.7 ± 0.3 | AN, N, O | 1.7–2.6 | 1.9–2.6 |
-| S397 Furniture shop | 148.7–157.2 ± 0.3 | N, O | 1.1–1.3 | 1.1–1.4 |
+| S132 Gabled house | 103.9–112.9 ± 0.9 | T, AN, N, O | 1.7–2.3 | 2.0–2.7 |
+| S394 Furniture shop and beer hall | 116.4–130.7 ± 0.4 | AN, N, O | 2.7–4.3 | 2.8–4.6 |
+| S139 San Francisco Store | 130.7–139.4 ± 0.3 | AN, AJ, N, O | 1.5–2.3 | 1.8–2.8 |
+| S140 W. A. Jennings | 139.3–148.7 ± 0.3 | AN, N, O | 1.6–2.6 | 1.9–2.7 |
+| S397 Furniture shop | 148.7–157.2 ± 0.3 | N, O | 1.1–1.3 | 1.2–1.4 |
 | S398 New England House | 157.2–176.5 ± 0.3 | N, O | 1.3–1.6 | 1.4–1.7 |
 | S123 Livery stable | 110.9–120.5 ± 0.3 | N, O | 1.3–1.4 | 1.5–1.8 |
-| S404 Shop beside the livery | 120.5–129.1 ± 0.3 | N, O | 2.1 | 2.1 |
-| S127 Brunswick Hotel | 130.4–159.0 ± 0.4 | N, O, AL | 1.0–2.1 | 1.2–2.2 |
-| S405 East corner shops | 159.0–169.4 ± 0.3 | N, O | 0.9–1.3 | 1.3–1.5 |
+| S404 Shop beside the livery | 120.5–129.0 ± 0.3 | N, O | 1.9–2.3 | 2.0–2.4 |
+| S127 Brunswick Hotel | 130.4–158.9 ± 0.4 | N, O, AL | 1.1–2.0 | 1.3–2.0 |
+| S405 East corner shops | 158.9–169.3 ± 0.3 | N, O | 0.9–1.3 | 1.4–1.5 |
 
-- **The 1884 map** gives the lot lines within 0.6 m. AL is a separate test. It sees the whole front of the Brunswick from King Street with 28 other surveyed points around it. With AL in the fit the hotel comes out at 28.6 ± 0.3 m, and the camera of AL moves only 0.3 m.
+- **The 1884 map.** The fitted walls lie between 0.4 m north and 1.9 m south of its lines. The gap grows toward Main. The hotels are 0.4 and 1.0 m wider than on the map. AL is a separate test. It sees the whole front of the Brunswick from King Street with 28 other surveyed points around it. With AL in the fit the hotel comes out at 28.5 ± 0.3 m, and the camera of AL moves only 0.3 m.
 - **Taken out.** S395 stood on ground that the map and photographs give to other buildings. S396 rested on point 221, a parapet of the 1860s that is gone in AN, N and O, and is now a question for review. S403 was a low shop north of the livery. AJ, N and O all show the wall of the clothing shop through that lot, so it is open ground.
 - **Raised buildings.** Some of these houses were jacked up in these years. Heights therefore rest on N and O where they show them, and the earlier photographs mostly settle shapes and widths. The San Francisco Store reads the same height within a few centimetres in AN, AJ, N and O. That suggests it was not raised between them.
 - **Weakest.** S394 combines three small structures, seen well only in AN. AL still puts the cornice of New England House about 5 px too high. The covered walk at the east corner in O is not modeled.
-- **Changing boards.** The San Francisco Store and Miner's Supplies share a front in different photographs, as do Furniture and Beer Hall. The walk follows N.
+- **Changing boards.** Boards and awnings are measured like walls, and each lists the photographs that show it. SAN FRANCISCO STORE hangs over the same shop on the west side in AN and O (1880). In N (1877–81) that shop reads MINER'S SUPPLIES, and the San Francisco Store board is across the street beside the Brunswick. In the same way FURNITURE in AN becomes BEER HALL in N. The walk follows N. L. A. Treen's board hangs in front of S394, not the gabled house. The outer edge of the awning on S132 is not measured in O, where deep snow covers it.
+- **North of Washington.** The buildings between Mill and Washington are not fitted yet and stand too far south. The bank, S138, is as wide as on the 1884 map, 9.6 m, but the map puts it 4.3 m further north.
 
 ### Comparing fits across the city
 
