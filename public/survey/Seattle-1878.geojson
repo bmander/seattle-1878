@@ -14039,7 +14039,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F AC",
-    "notes": "F, of June 1878, shows a long white house just south of Plymouth Church, with its roof running along Second and a low addition at the north end. An open veranda ran round the west and south sides of the upper floor, above a closed lower floor. Glover draws the same veranda, and the plan of 1884 has the house in this place. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: The veranda is drawn as a closed wall with windows. Back. Doors.",
+    "notes": "F, of June 1878, shows a long white house just south of Plymouth Church, with its roof running along Second and a low addition at the north end. An open veranda ran round the west and south sides of the upper floor, above a closed lower floor. Glover draws the same veranda, and the plan of 1884 has the house in this place. F shows three wide openings under its roof on the west, three more on the south, a dark band in the south gable and one low opening near the north end. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: The veranda is drawn as a closed wall with dark openings. Back. Doors.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -14326,7 +14326,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F",
-    "notes": "Peterson photographed this white house from the wharves in June 1878. Its gable faces Second above a porch with curved brackets, with two windows under the roof. A house of the 1884 plan has the same south wall. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance up the slope. Rear walls. Doors. Windows of the south side.",
+    "notes": "Peterson photographed this white house from the wharves in June 1878. Its gable faces Second above a porch with curved brackets, with two windows under the roof. A house of the 1884 plan has the same south wall. Two tall openings show in the south wall. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance up the slope. Rear walls. Doors.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -14673,16 +14673,16 @@
         47.60548682
        ],
        [
-        -122.3325881,
-        47.60539275
+        -122.33261669,
+        47.6054231
        ],
        [
-        -122.3324894,
-        47.60543528
+        -122.33254939,
+        47.60545209
        ],
        [
-        -122.332578,
-        47.60552934
+        -122.33260941,
+        47.60551581
        ],
        [
         -122.33267671,
@@ -14723,7 +14723,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F S T AL",
-    "notes": "Four photographs, one of June 1878, show parts of a long low house here above the trees: a dark roof, a white wall and a small gable of grey boards to the west. A dwelling stands here on the 1884 map, and Glover draws a house with a wing. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Which part of the plan stood in 1878. Openings. Back.",
+    "notes": "Four photographs, one of June 1878, show parts of a long low house here above the trees: a dark roof, a white wall and a small gable of grey boards to the west. A dwelling stands here on the 1884 map, and Glover draws a house with a wing. White walls farther up the hill show in F and S where the south end of the 1884 plan would hide them, so the house of 1878 is drawn shorter than that plan. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Openings. Back.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -15200,24 +15200,48 @@
      [
       [
        [
-        -122.33454727,
-        47.6037563
+        -122.3345512,
+        47.60376047
        ],
        [
-        -122.3345144,
-        47.6037214
+        -122.33451833,
+        47.60372558
        ],
        [
-        -122.33445831,
-        47.60374557
+        -122.33446224,
+        47.60374974
        ],
        [
-        -122.33449118,
-        47.60378046
+        -122.33449512,
+        47.60378463
        ],
        [
-        -122.33454727,
-        47.6037563
+        -122.3345512,
+        47.60376047
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33455223,
+        47.60377496
+       ],
+       [
+        -122.33454223,
+        47.60376434
+       ],
+       [
+        -122.33450633,
+        47.6037798
+       ],
+       [
+        -122.33451634,
+        47.60379042
+       ],
+       [
+        -122.33455223,
+        47.60377496
        ]
       ]
      ]
@@ -15230,7 +15254,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F S",
-    "notes": "Both wharf views, one of June 1878, show a shed of rough boards with a dark roof, on the bank below the pale range. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Exact distance up the slope. Openings. Depth.",
+    "notes": "Both wharf views, one of June 1878, show a shed of rough boards with a dark roof, on the bank below the pale range. A lower part of the same boards stands at its north end. No window shows in the west wall. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Exact distance up the slope. Depth.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22727,8 +22751,8 @@
     "district": "Spring and Madison",
     "stage": "estimate",
     "control_ids": "",
-    "views": "AY",
-    "notes": "AY of 1878 shows a large gable with white bargeboards and a long pale roof above the trees. Both edges of the gable fall on the west front of a house on the 1884 plan. Trees hide everything below the eaves. Glover draws a low gabled house with a porch, but AY puts the ridge almost 6 m higher than a low house would have it. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Storeys. Height of the floor. Openings.",
+    "views": "F AY",
+    "notes": "AY of 1878 shows a large gable with white bargeboards and a long pale roof above the trees. Both edges of the gable fall on the west front of a house on the 1884 plan. Trees hide everything below the eaves. Glover draws a low gabled house with a porch, but AY puts the ridge almost 6 m higher than a low house would have it. F, of June 1878, shows the south slope of the same roof at the same height, at the left edge of the picture. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Storeys. Height of the floor. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -23871,7 +23895,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "V",
-    "notes": "Photograph V, of 1877 to 1881, shows a white house of two storeys with a gable to Seneca Street and a long wing running west from it. The 1884 plan has a house of the same shape at the south-west corner of Third and Seneca, and Glover draws a gabled house with a side wing there. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Openings. South side. Chimney.",
+    "notes": "Photograph V, of 1877 to 1881, shows a white house of two storeys with a gable to Seneca Street and a long wing running west from it. The 1884 plan has a house of the same shape at the south-west corner of Third and Seneca, and Glover draws a gabled house with a side wing there. V shows two windows in the wing and one under the peak. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Openings of the ground floor. South side. Chimney.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -25634,8 +25658,8 @@
      [
       [
        [
-        -122.33438118,
-        47.60536779
+        -122.33438476,
+        47.60537159
        ],
        [
         -122.33434045,
@@ -25646,12 +25670,12 @@
         47.60536322
        ],
        [
-        -122.33429145,
-        47.60540646
+        -122.33429502,
+        47.60541025
        ],
        [
-        -122.33438118,
-        47.60536779
+        -122.33438476,
+        47.60537159
        ]
       ]
      ]
@@ -25664,7 +25688,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F",
-    "notes": "A low range with a boarded wall runs north from the gallery house toward Madison in F. Glover draws a barn with latticed boards at that corner. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: North end. Depth. Openings.",
+    "notes": "A low range with a boarded wall runs north from the gallery house toward Madison in F. Glover draws a barn with latticed boards at that corner. The lower part of the wall is of darker boards. No door or window is clear in it. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: North end. Depth.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
