@@ -36723,48 +36723,24 @@
      [
       [
        [
-        -122.32957296,
-        47.60682724
+        -122.32977745,
+        47.60692044
        ],
        [
-        -122.32971588,
-        47.60697896
+        -122.3296774,
+        47.60681424
        ],
        [
-        -122.32979888,
-        47.6069432
+        -122.3295944,
+        47.60685
        ],
        [
-        -122.32965597,
-        47.60679148
+        -122.32969444,
+        47.6069562
        ],
        [
-        -122.32957296,
-        47.60682724
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.32970852,
-        47.6069544
-       ],
-       [
-        -122.32972281,
-        47.60696957
-       ],
-       [
-        -122.32974524,
-        47.60695991
-       ],
-       [
-        -122.32973095,
-        47.60694474
-       ],
-       [
-        -122.32970852,
-        47.6069544
+        -122.32977745,
+        47.60692044
        ]
       ]
      ]
@@ -36777,7 +36753,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "The district's second public school was built in 1877 with two rooms on one storey, on land bought at Sixth and Madison in 1875. Glover numbers it among the public schools and draws six openings and a belfry. A larger building replaced it in 1883. Evidence: place from the 1878 print, size from the 1878 print, shape from the document. Guessed: Exact place and size. The belfry. Heights. Rear walls and paint.",
+    "notes": "The school district built it in 1877 with two rooms, in place of a temporary building of 1875 at Sixth and Madison. A photograph dated about 1880 shows a steep gable, plain clapboards, four windows and a door along one side and a high boarded basement. A larger school replaced it in 1883, and this building was moved to Eighth and Marion. Evidence: place from the 1878 print, size from the photograph, shape from the photograph. Guessed: Exact place and length. Which side faced Sixth. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },

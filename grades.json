@@ -208,7 +208,10 @@
  "note": "Beyond the walkable town, farfield.py. The modern relief is bent to pass through these levels and fades back to itself away from them.",
  "levels": {
   "note": "Heights circled at the street crossings, read from the Sanborn sheets of 1893 or, where those have none, of 1888. Rows are [x, y, feet, year]. On First Hill the sheets of 1893 agree with the modern ground to a few feet, those of 1888 are often rounded to tens. Denny Hill was removed after 1898 and survives only in these numbers. Some crossings had been cut or filled since 1878.",
-  "points": [
+  "photographs": [
+    [36, -255, 163, 1878], [37, -288, 160, 1878], [38, -307, 157, 1878]
+   ],
+   "points": [
    [16, -1269, 67, 1893], [65, -1192, 97, 1893], [32, -1062, 97, 1893], [166, -1038, 172, 1893],
    [-50, -1006, 58, 1893], [-81, -878, 47, 1893], [63, -860, 115, 1893], [273, -892, 265, 1888], [370, -888, 280, 1888],
    [464, -892, 290, 1888], [559, -890, 290, 1888], [-163, -825, 25, 1893], [-30, -800, 85, 1893], [89, -788, 115, 1893], [162, -782, 180, 1888],

@@ -5,7 +5,7 @@ from math import pi,cos,sin,atan2,hypot
 from random import Random
 from fit_denny import solve
 from grades import grades
-import residences, middle_distance, north_union
+import houses, residences, middle_distance, north_union
 
 levels=grades["denny_hill"]
 xs,sections=levels["x"],levels["sections"]
@@ -295,16 +295,11 @@ def build(t):
  for i in range(119):
   x=U(58,154);y=U(121,566)
   if t.rd(x,y)>1:evergreen(x,y,land(x,y),U(9,34))
- # Close the eastern edge of the panorama with a forested slope.
+ # Firs along the eastern edge of the panorama.
  for j in range(157):
   y=-870+10*j
-  def edge(v,k):
-   h=land(155,v)
-   far=t.peterson.backdrop(275,v,h+31+9*sin(.012*v),6)
-   return 155+k*120,v,h+(far-h)*k
-  F(41,edge(y,0),edge(y,1),edge(y+10,1),edge(y+10,0))
   x=U(168,252)
-  z=edge(y,(x-155)/120)[2]
+  z=float(houses.distant(x,y))
   h=U(12,35)
   evergreen(x,y,z,max(2,t.peterson.backdrop(x,y,z+h)-z))
  # Orchard silhouettes share the same cutout foliage as the lower gardens.

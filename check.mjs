@@ -1582,6 +1582,15 @@ function uv(u, v) {
   }
 }
 // Test the route, continuous walkable veranda and all three footprints.
+// The far landscape is the ground east of the walk. Slopes left in the town's
+// mesh would bury the houses there.
+{
+  const {position,ink}=baseScene.getObjectByName("base").geometry.attributes;
+  let ground=0;
+  for(let i=0;i<ink.count;i++)
+    if(ink.getX(i)%64===41 && position.getX(i)>160 && -position.getZ(i)>-860 && -position.getZ(i)<700)ground++;
+  assert.equal(ground,0,"Ground of the town's mesh east of the walk");
+}
 {
  const site=map.inventory.find(q=>q.id==="S406");
  assert.equal(site.parts.length,3);

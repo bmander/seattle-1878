@@ -3,6 +3,7 @@ along Commercial. All heights use the same datum as town.py. Station poses
 and control positions are immutable. See README for source qualifications."""
 from math import sin,cos,pi,hypot,atan2,radians,ceil
 from random import Random
+import houses
 origin=(-361.81,-586.67)
 angle=radians(-32.5)
 C,S=cos(angle),sin(angle)
@@ -328,27 +329,15 @@ def build_place(t):
  for j in range(5):
   L(1,(x,y+j*2.3,h-4.85),(x,y+j*2.3,h),.082)
  B(2,x+1.06,y+4.6,h-.16,2.41,9.67,.16)
- # Distant hillside extends beyond the walking mesh. Two independent
- # Jefferson roof points locate the distant skyline seen above the hotel.
- def ridge(x,y):
-  height=t.interp(x,[(110,4),(190,7),(232,11.4),(300,31.5),(375,19)])+1.48*sin(y*.046+x*.018)
-  # Carry the distant skyline north through the new panorama frames.
-  return t.peterson.backdrop(x,y,height+t.blend(0,4*sin(y*.036+x*.01)-6,(y+555)/105),7)
  x,y=frame(0,0)
  t.rotate()
- for i in range(22):
-  for j in range(100):
-   l=155+10*i;b=-872+10*j
-   def pt(u,v):
-    return u,v,t.land(155,v) if u==155 else ridge(u,v)
-   F(41,pt(l,b),pt(l+10,b),pt(l+10,b+10),pt(l,b+10))
  for i in [1,18]:
   a,b,h=cp(i)
   cottage(a,b,10,14,h,h-9.67,-pi/2,2,'Jefferson house')
  # Mixed hedges, orchard trees and receding houses above the hotel.
  def tree(u,v,h,broad=False):
   a,b=world(u,v)
-  z=t.land(a,b) if a<=155 else ridge(a,b)
+  z=t.land(a,b) if a<=155 else houses.distant(a,b)
   if a>155:h=max(2,t.peterson.backdrop(a,b,z+h)-z)
   x,y=frame(u,v)
   # Preserve the other seeded trees when clearing the James cartway

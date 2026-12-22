@@ -124,13 +124,20 @@ def axis(xs,lo,hi):
  a=sorted({x for x in xs if lo<=x<=hi});return [round(x+i*(y-x)/n,3) for x,y in zip(a,a[1:]) for n in [math.ceil((y-x)/4)] for i in range(n)]+[hi]
 xs=axis(cols,-325,155);ys=axis(rows,-870,700)
 # East of Fifth, where no photograph shows the ground, it takes the heights
-# printed at the crossings. The campus and the house S013 keep theirs.
+# printed at the crossings. The campus and the houses S013 and S431 keep theirs.
+# The change fades out toward Fourth, where the older ground is trusted, except
+# from Marion to Madison. There the photographs agree with the printed heights.
 from scipy.interpolate import RBFInterpolator
-printed=[(x,y,feet*.3048+ZERO) for x,y,feet,_ in grades["outskirts"]["levels"]["points"] if 50<x<200 and -870<y<420]
-settle=RBFInterpolator([p[:2] for p in printed],[z-profile(x,y) for x,y,z in printed],smoothing=30)
+def marion_to_madison(y):
+ w=max(0,min(1,(y+345)/30,(-195-y)/25));return w*w*(3-2*w)
+outer=grades["outskirts"]["levels"]
+levels=[(x,y,feet*.3048+ZERO-profile(x,y)) for x,y,feet,_ in outer["points"]+outer["photographs"]
+        if (50<x<200 or -30<x<50 and marion_to_madison(y)) and -870<y<420]
+levels+=[(18,y,0) for y in range(-850,430,40) if not marion_to_madison(y)]
+settle=RBFInterpolator([p[:2] for p in levels],[p[2] for p in levels],smoothing=30)
 def settled(x,y):
- kept=max(hypot(max(0,-71-x,x-112),max(0,-115-y,y-118)),0) ,hypot(x-151,y+245)-9
- w=min([(x-18)/42,(y+868)/40,(440-y)/60]+[d/38 for d in kept])
+ kept=max(hypot(max(0,-71-x,x-112),max(0,-115-y,y-118)),0),hypot(x-151,y+245)-9,hypot(x-6,y+344)-9
+ w=min([(x-18+36*marion_to_madison(y))/30,(y+868)/40,(440-y)/60]+[d/38 for d in kept])
  if w<=0:return 0
  w=min(1,w)
  return w*w*(3-2*w)*float(settle([[x,y]])[0])
