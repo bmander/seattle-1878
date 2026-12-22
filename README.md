@@ -155,6 +155,8 @@ E. S. Glover drew the whole town from above the bay in 1878. [His print](https:/
 
 `glover.py` ties the print to the map through street corners marked by hand. `python3 glover.py crop 4600 3000 5400 3500` enlarges a part of it with the streets and our buildings drawn in. `python3 glover.py sheet -330 -510 -110 -310` maps the same buildings over the 1884 lots. The census in `glover/<area>.json` lists each building drawn and the site that answers for it, or the better source that shows it was not there. `python3 glover.py status` lists what is missing.
 
+`python3 houses.py views -150 -200` shows a place in every photograph that covers it, with the date of each.
+
 `houses.py` turns short records in `houses/<area>.json` into buildings. Each record states which source decided its place, its size and its shape, and what is guessed. `python3 houses.py check` finds overlaps, houses in streets and claims without a source. `python3 houses.py compare S600 N` draws a house over a photograph. The register takes these sites from the records, so they are not in `register.json`. Run `python3 glover.py pictures` before the bake.
 
 ### Comparing fits across the city

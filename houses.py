@@ -4,6 +4,8 @@
     python3 houses.py compare S600 N O          scan, model outline and model in build/compare/
     python3 houses.py fit S600 [--write]        fit place and size to its picks, cameras fixed
     python3 houses.py points S600               names and places of the points a photograph can show
+    python3 houses.py views X Y [LETTERS]       the place in every photograph that covers it, build/compare/views_X_Y.jpg
+    python3 houses.py see LETTER                a whole photograph with the footprints of the model, build/compare/see_N.jpg
     python3 houses.py ground X Y                heights of whatever the baked town has at a place
 
 Authority. Sources that disagree are taken in this order: a photograph, a
@@ -401,6 +403,65 @@ def check(only=None):
     return len(problems)
 
 
+def views(x, y, letters=()):
+    """Crop every photograph around a place on the ground. A blue post 6 m high stands there."""
+    import cv2
+    import picking
+    from cameras import Camera
+    from sightlines import town
+    from viewfinder import dated, photos
+    from witness import shown
+    z = ground(x, y)
+    z = -51.65 if z is None else z
+    post, tiles = np.array([[x, y, z], [x, y, z+6]]), []
+    for letter in letters or photos:
+        camera = Camera(letter)
+        (u, v), top = camera.project(post)
+        w, h = camera.size
+        if not (np.isfinite([u, v]).all() and -.02*w < u < 1.02*w and -.1*h < v < 1.1*h):
+            continue
+        far = np.linalg.norm(camera.position-post[0])
+        high = max(8, abs(v-top[1]))
+        r = min(max(3.2*high, .035*w), .3*w)
+        l, t = [int(max(0, q)) for q in (u-r, v-high/2-r*.75)]
+        cut = picking.scan(letter)[t:int(v-high/2+r*.75), l:int(u+r)]
+        if not cut.size:
+            continue
+        k = 460/cut.shape[1]
+        cut = cv2.cvtColor(cv2.resize(cut, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC), cv2.COLOR_GRAY2BGR)[:345]
+        cv2.line(cut, (int((u-l)*k), int((v-t)*k)), (int((top[0]-l)*k), int((top[1]-t)*k)), (255, 90, 0), 1, cv2.LINE_AA)
+        tile = cv2.copyMakeBorder(cut, 22, 345-cut.shape[0]+4, 0, 460-cut.shape[1]+4, cv2.BORDER_CONSTANT, value=(255, 255, 255))
+        clear = shown(town(1), camera.position, post[1:]+(0, 0, 1)).all()
+        text = f'{letter}  {dated(letter)}  {far:.0f} m  {"open" if clear else "behind something in the model"}  {u:.0f},{v:.0f}'
+        cv2.putText(tile, text, (3, 15), 0, .42, (0, 0, 0), 1, cv2.LINE_AA)
+        print(text)
+        tiles.append((far, tile))
+    tiles = [t for _, t in sorted(tiles, key=lambda q: q[0])]
+    if not tiles:
+        return None
+    tiles += [np.full_like(tiles[0], 255)]*(-len(tiles) % 3)
+    return np.vstack([np.hstack(tiles[i:i+3]) for i in range(0, len(tiles), 3)])
+
+
+def see(letter, wide=1600):
+    """A whole photograph with every footprint and site number of the model, at floor height."""
+    import cv2
+    import picking
+    from cameras import Camera
+    from glover import label, standing
+    camera = Camera(letter)
+    k = wide/camera.size[0]
+    image = cv2.cvtColor(cv2.resize(picking.scan(letter), None, fx=k, fy=k, interpolation=cv2.INTER_AREA), cv2.COLOR_GRAY2BGR)
+    for key, site in standing().items():
+        for part in site['parts']:
+            z = ground(*part[:2])
+            q = camera.project(np.c_[corners(part), [-51.65 if z is None else z]*4])*k
+            if np.isfinite(q).all() and (q.max(0) > 0).all() and (q.min(0) < (wide, image.shape[0])).all() and np.ptp(q[:, 0]) < wide:
+                cv2.polylines(image, [q.round().astype(int)], True, (220, 90, 0), 1, cv2.LINE_AA)
+                label(image, key, q.mean(0), (190, 70, 0), .35)
+    return image
+
+
 def fit(key, write):
     from block import Block
     from cameras import Camera, rms
@@ -453,6 +514,15 @@ if __name__ == '__main__':
             z -= float(hit['tfar'][0])
             print(f'{z:8.2f}  material {scene.ink[hit["primID"][0]]}')
             z -= .02
+    elif command in ('views', 'see'):
+        import cv2
+        (here/'build/compare').mkdir(parents=True, exist_ok=True)
+        picture = see(rest[0]) if command == 'see' else views(float(rest[0]), float(rest[1]), rest[2:])
+        path = here/f'build/compare/{command}_{"_".join(rest[:2])}.jpg'
+        if picture is None:
+            sys.exit('No photograph covers it.')
+        cv2.imwrite(str(path), picture)
+        print(path)
     elif command == 'compare':
         import cv2
         from building import compare, preview
