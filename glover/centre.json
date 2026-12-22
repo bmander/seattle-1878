@@ -71,7 +71,7 @@
  {"id": "C70", "at": [5970, 3535], "what": "Elephant Store block, letter A", "is": "S082"},
  {"id": "C71", "at": [6035, 3522], "what": "narrow two-storey building beside it", "is": "S385"},
  {"id": "C72", "at": [6085, 3525], "what": "gable with a porch behind Front", "is": "S1025"},
- {"id": "C73", "at": [6080, 3480], "what": "fire engine house, number 15", "is": "S1026"},
+ {"id": "C73", "at": [6080, 3480], "what": "fire engine house, number 15", "is": null, "why": "The house is worked out, but the straight walking legs to the views whiteChurch and churchRow cross its lot."},
  {"id": "C74", "at": [6145, 3470], "what": "small house below Second, north", "is": "S1027"},
  {"id": "C75", "at": [6185, 3470], "what": "small house below Second, south", "is": "S1028"},
  {"id": "C76", "at": [6145, 3500], "what": "gabled house in the yard", "is": "S1029"},
