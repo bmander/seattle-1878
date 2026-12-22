@@ -1669,12 +1669,24 @@ for(const id of ["S432","S433"]){
 }
 assert(world.clear(...uv(98,-279),...uv(98,-216)));
 assert(world.clear(...uv(98,-257),...uv(110,-257)));
-for(const site of map.inventory.filter(s=>/^S4(0[7-9]|1[0-9]|2[0-4])$/.test(s.id))){
- for(const [x,y] of site.parts)assert(!world.valid(x,y),site.id+" collision");
+// The store S410 is only in AQ of 1883 and AL has open ground there. The depot
+// S419 was built after W. Neither stands in the walk of 1878.
+const yardSites=map.inventory.filter(s=>/^S4(0[7-9]|1[0-9]|2[0-3])$/.test(s.id));
+assert.equal(yardSites.length,17);
+for(const site of yardSites){
+ for(const [x,y] of site.parts)assert.equal(world.valid(x,y),site.id==="S410",site.id+" collision");
 }
+for(const id of ["S1921","S1699","S1920"]){
+ const site=map.inventory.find(s=>s.id===id);
+ for(const [x,y] of site.parts)assert(!world.valid(x,y),id+" collision");
+}
+// A plank street, the pier by the pool and both decks of the coal wharf.
+for(const [u,v,z] of [[65.5,-345,-51.22],[10,-357.5,-51.16],[-138,-338.6,-51.16],[-157,-341,-47.4],[-300,-291.8,-51.16]])
+ assert(Math.abs(world.height(...uv(u,v))-z)<.06,"Yard deck "+[u,v,world.height(...uv(u,v))]);
+assert(!world.valid(...uv(10,-366)),"The pool is open water");
 assert(world.height(...uv(-48,-293))-world.height(...uv(-67,-300))>3.5);
 assert(!world.valid(...uv(-93,-305)));
-assert(!world.valid(...uv(18,-373.04)));
+assert(!world.valid(...uv(18,-373.6)));
 console.log("All peninsula and South Second starts on rendered ground. All return legs clear both ways.");
 // Commercial views are not an eye-height calibration set. O is a
 // snow view, AO has a locked camera height and M and N may span grades.
@@ -2246,7 +2258,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   // Houses in houses/ come and go with their records. The hand-kept register does not.
   const count = stage => sites.filter(s => s.stage === stage && !s.record).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[135,109,20]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[135,108,20]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){

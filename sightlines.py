@@ -109,7 +109,8 @@ def town(detail=1):
         points, ink, faces = decode(path)
         kind = ink[faces[:, 0]]
         # 64 to 127 mark parts of the earlier Mill frontage, off by default.
-        keep = (kind < 64) | (kind >= 128)
+        # South of y=-900 they mark the depot of 1880, which the photographs show.
+        keep = (kind < 64) | (kind >= 128) | (points[faces[:, 0], 1] < -900)
         triangles.append(points[faces[keep]])
         inks.append(kind[keep] % 64)
     return Model(np.concatenate(triangles), np.concatenate(inks))

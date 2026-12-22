@@ -17,14 +17,15 @@ def interp(x,p):
 
 # Plan traces in metres south of Mill. Change of slope visible at the top
 # of the beach in SPL 5110 / 5200. Edges between exposures are interpolated.
-def terrain(u,v):
+# AS shows water in the pool south of the pier, so the beach ends below it.
+def terrain(u,v,end=352):
  s=-v
  if s<=242 and -41<=u<=40:return interp(u,list(zip(cols,sections[0])))
  west=interp(s,[(184,-41),(193,-66),(219,-61),(241,-54),(268,-52),(278,-54),(290,-56),(304,-56),(312,-54),(322,-49),(331,-38),(342,-24),(353,-10),(361,0)])
  east=interp(s,[(205,139),(235,145),(269,143),(277,136),(288,106),(301,91),(320,75),(337,56),(346,31),(356,15),(361,2)])
  lateral=min(u-west,east-u)
  wiggle=.65*sin(u*.54+v*.43)+.39*sin(v*1.2-u*.37)+.31*sin(v*.92+u*1.67)
- dist=min(lateral,359-s)
+ dist=min(lateral,end-s)
  d=dist+wiggle*max(0,min(1,(6-dist)/5))
  # Approach Jackson gradually, crest just west of the carriageway.
  center=interp(s,levels["crest"])
@@ -41,6 +42,7 @@ def terrain(u,v):
   foot=levels["beach_foot"]+.15*wiggle
   slope=max(0,min(1,-d/(5.6+sin(v*.56))))
   land=land*(1-slope)+foot*slope-max(0,-d-6)*.067
+  if end<359:land-=max(0,s-end-4)*.22
  if u>40 and s<=242:land=min(land,FLAT)
  if u<-41 and s<=242:land=min(land,levels["west_flat_limit"])
  return max(levels["sea_floor"],land)
@@ -72,28 +74,29 @@ def schedule(cp):
  i,j,k=cp(56);r,s,q=cp(55)
  e,f,g=cp(54)
  return [
- (407,'Commercial · west gable dwelling',a+5.73,b,7.24,11.46,-pi/2,-49.97,h,-46.5,1,'cottage','AL AQ',[226],'The west peak is picked in AL. The 1888 dwelling footprint helps set depth. Its presence in 1878 is uncertain.'),
- (408,'Felker yard · low plank outbuilding',-46.45,-325.05,5.2,6.6,0,-50.25,-46.63,-48.04,22,'lean','AL AQ',[],'Low service roof below the shed chimney in AL. The partition and depth are estimates.'),
- (409,'King approach · cross-gabled workshop',-29.8,-334.6,7.7,11,-pi/2,-50.44,-45.34,-47.3,23,'work','AQ AL',[],'Small dark gable between the shed and the ramp in AQ. Depth along the line of sight is assumed.'),
- (410,'South end · shore store',-17.2,-349,10.7,12.4,0,-51.05,-44.55,-46.97,22,'stores','AS AQ',[],'Dark double-door building with a roof flue at the left of AS. Its south face is placed against the landing.'),
- (411,'King approach · yard shed',-8.82,-344.1,4.24,6.23,0,-50.69,-46.96,-48.01,23,'lean','AS',[],'The smaller roof behind the shore store in AS. Extent estimated.'),
- (412,'East bank · white gable house',16.12,-336.3,7.5,10.4,-pi/2,-50.52,-42.25,-44.38,1,'tall','AS AQ',[],'The narrow two-storey white house at left in AS. The front is assumed close to the east fence line.'),
- (413,'East bank · low gable by the pier',15.4,-350.1,5.7,8.8,pi/2,-50.96,-46.79,-48.49,2,'cottage','AS',[],'Pale gable and low wall immediately above the unfinished deck in AS. Function unknown.'),
- (414,'East bank · board shed',13.69,-342.96,3.44,5.7,pi/2,-50.81,-47.47,-48.4,22,'lean','AS',[],'Small near roof among the pickets at the end of the raised walk.'),
+ (407,'Commercial · west gable dwelling',a+5.6,b,6.2,11.2,-pi/2,-50.5,h,-47.0,1,'cottage','AL AQ',[226],'The west peak is picked in AL, which also gives the eave and the floor. The length and the presence of the house in 1878 are uncertain.'),
+ (408,'Felker yard · narrow board shed',-45.5,-325,3.5,5.2,-pi/2,-50.3,-46.45,-47.4,22,'lean','AL AQ',[],'A narrow board shed below the shed chimney in AL. Its west gable is measured there. The length is a guess.'),
+ (409,'King approach · small shed on the shore',-46.2,-335,4.5,7.6,0,-51.8,-48.6,-50.1,23,'lean','AQ AL',[],'A small low shed near the edge of the shore deck in AQ and AL. It stands lower than its neighbors. The length is a guess.'),
+ (410,'South end · shore store',-31,-347.3,10.6,10,-pi/2,-51.05,-42.5,-46,22,'stores','AQ',[],'A dark board building with a door and two windows in its west gable in AQ of 1883. AL of 1881 or 1882 shows open ground at this place, so it shows only with the later photographs of the yard and not in the walk. The length along King Street is a guess.'),
+ (411,'King approach · yard shed',.9,-350.4,2.4,3.3,0,-51.16,-47.35,-49.1,23,'lean','AS',[],'A very small shed with a gable to the south, against the east end of the board shop in AS.'),
+ (412,'East bank · small house',15.8,-334,5.5,6,0,-50.92,-47.35,-48.8,1,'cottage','AS',[],'Only a low roof shows at the left edge of AS, in front of the white house. The map of 1884 gives the place and the size.'),
+ (413,'King Street · board shop',-6.8,-347,8.5,9.85,pi/2-.13,-51.16,-45.7,-48.3,22,'shop','AS',[],'The dark board building at the left of AS. The roof has two strips of skylight and a stovepipe. Two tall windows face the pier and the west gable is blank. Use unknown.'),
+ (414,'East bank · outhouse',6.1,-352.6,1.6,1.6,0,-51.16,-48.6,-49.3,22,'lean','AS',[],'The outhouse at the picket fence beside the open pier in AS.'),
  (415,'Commercial · paired south gables',15.38,-252.3,6.5,12.4,0,-50.95,-44.16,-46.07,2,'cottage','AL',[],'Eastern gable of the light cottages seen to the right of the Arlington in AL. Street setback based on the 1884 sheet.'),
  (416,'Commercial · second gable',23.34,-252.1,7.66,13.7,0,-50.96,-44.15,-46.63,24,'cottage','AL',[],'Adjacent gable in AL. Occupant and construction date unresolved.'),
  (417,'North of Jackson · yard building',-25.6,-260.76,6.3,8.7,0,-50.73,-46.48,-47.9,22,'work','AL',[],'Low dark south face across Jackson in AL. Position estimated to the west of the Peiser sightline.'),
  (418,'Commercial · eastern boarding house',20.15,-318,10.74,16.8,-pi/2,-50.47,-41.91,-44.37,20,'boarding','AS AQ',[],'Larger building behind the small white house in AS. Footprint informed by the 1884 boarding house. Use in 1878 unknown.'),
- (419,'King Street · freight depot',(i+r)/2,(j+s)/2,8.9,hypot(r-i,s-j),atan2(s-j,r-i)-pi/2,-51.16,(k+q)/2,-43.98,2,'depot','AS AQ AU',[55,56],'Both ends of the long ridge are measured. West end follows the two upper windows and entrance visible in AS. Borrowed from the 1880 print.'),
- (420,'Railway · engine house',e,f-15.3,12.4,30.6,pi,-51.16,g,-47.47,22,'engine','AS AU',[54],'North ridge tip surveyed in the yard and Beacon Hill views. The length is read from the later Sanborn sheet.'),
- (421,'King Street · trackside cabin',68,-389.2,5.32,9.8,pi/2,-51.16,-46.95,-48.16,23,'work','AS',[],'Small dark gable right of the tracks in AS. Position along the track is provisional.'),
- (422,'Railway · white office',78.4,-390.15,5.4,7,pi/2,-51.16,-46.77,-48.19,1,'cottage','AS',[],'Second small gable next to the trackside cabin in AS. Use inferred.'),
+ (419,'King Street · freight depot',(i+r)/2,(j+s)/2,8.9,hypot(r-i,s-j),atan2(s-j,r-i)-pi/2,-51.16,(k+q)/2,-43.98,2,'depot','AS AQ AU',[55,56],'Both ends of the long ridge are measured. The west end follows the two upper windows and the entrance in AS of October 1880. W of 1877 to 1879 has open water at this place and the print of 1878 has no such building. It therefore shows only with AS, AT, AQ and AU and not in the walk of 1878.'),
+ (420,'Railway · engine house',e,f-13.7,11,27.4,pi,-51.16,g,-46.9,22,'engine','AS AT AU',[54],'The north ridge tip is surveyed in AS and AU. AT shows the south end. The print of 1878 does not draw it, so it may be a year or two too early here.'),
+ (421,'King Street · trackside cabin',81.6,-387.9,6.6,8,pi/2,-51.16,-46.1,-48.1,23,'work','AS',[],'The board shed right of the tracks in AS, on the lumber deck.'),
+ (422,'Railway · white office',88.8,-395.7,4.6,6,pi/2,-51.16,-46.75,-47.9,1,'cottage','AS',[],'The small white building behind the board shed in AS. Its use is inferred.'),
  (423,'Sash and door works',m+9,n+15.7,18,31.4,0,-51.16,-42.42,z,22,'factory','AT AQ AU',[35,39,40,52],'Sign ends, eave and smokestack are anchored. Earlier works interpreted from the 1880 print. The later outer sawmill and tower are omitted.'),
- (424,'Railway · yard store',36,-355.68,4.5,7.6,-pi/2,-51.16,-47.55,-48.9,23,'lean','AQ AS',[],'Small shed at the head of the pile deck. Length estimated from the railway yard view.'),
  ]
 
 def build(t,frame,register,barrier,cp,g):
- rng=Random(1879)
+ # Windows and pickets draw from their own numbers. The plants below keep
+ # the draws they had before the yard was redrawn from AS.
+ rng=Random(1878)
  F,B,L=t.face,t.box,t.pole
  x,y=frame(0,0)
  def p(u,v,z):return x+u,y+v,z
@@ -106,7 +109,7 @@ def build(t,frame,register,barrier,cp,g):
  def deck(u,v,a,b,w,z,h=None,piers=False,rail=False):
   if h==None:h=z
   span=hypot(a-u,b-v); dx=(a-u)/span;dy=(b-v)/span
-  paths.append([u,v,dx,dy,span,w/2,z,(h-z)/span])
+  if t.mask!=64:paths.append([u,v,dx,dy,span,w/2,z,(h-z)/span])
   def at(s,l=0,d=0):return (u+dx*s-dy*l,v+dy*s+dx*l,z+(h-z)*s/span+d)
   def V(s,l,d=0):return p(*at(s,l,d))
   lod()
@@ -137,15 +140,12 @@ def build(t,frame,register,barrier,cp,g):
   lod()
  # Raised walks on the approaches, stopping at 66 ft crossings.
  for u in (-8.81,8.68):
-  for a,b in [(243,258),(258,268.5),(289,306),(306,320),(320,337),(337,342.2)]:
+  for a,b in [(243,258),(258,268.5),(289,306),(306,320),(320,331)]:
    deck(u,-a,u,-b,1.86,terrain(u,-a)+.17,terrain(u,-b)+.17)
  deck(-12,-287,-30,-287,1.81,-50.13,-49.81)
  deck(-30,-287,-42.4,-287,1.81,-49.81,-49.81)
  deck(-51.3,-297,-51.3,-311,1.48,-49.47,-49.69)
- deck(-51.3,-311,-50.6,-324,1.48,-49.69,-50.21,True)
- deck(-50.6,-324,-42.3,-330.3,1.48,-50.21,-50.51,True)
- deck(-42.3,-330.3,-34.7,-340.3,1.48,-50.51,-50.86,True)
- deck(-34.7,-340.3,-22.7,-350,1.48,-50.86,-51.04,True)
+ deck(-51.3,-311,-52,-333,1.48,-49.69,-51.16,True)
  # One modest pile landing aligned with Jackson, as seen from the south.
  deck(-47,-278.35,-69,-278.35,4.6,-50.01,-51.4,True)
  deck(-69,-278.35,-119,-278.35,4.6,-51.4,None,True)
@@ -156,71 +156,138 @@ def build(t,frame,register,barrier,cp,g):
  deck(108.4,-270.11,136.5,-270.11,1.6,-51.225,-51.23)
  deck(87.68,-244.8,87.68,-223.4,1.47,-51.29,-51.36)
  # King Street pile work and its eastward continuation across the flats.
+ # The plan comes from AS, drawn out on the level of the deck.
  z=-51.16
- deck(0,-347.5,0,-364,12,-50.96,z,True)
- deck(-32,-360.55,7,-360.55,19.5,z,None,True)
- deck(7,-365.8,45,-365.8,9,z,None,True)
- deck(45,-365.2,129,-365.2,10.25,z,None,True)
- # The open bays visible left of the depot in AS have no walking surface.
- for i in range(11):
-  U=7.2+3.68*i
-  for V in [-352,-356.2,-360.3]:
-   pole(39,(U,V,-55.45),(U,V,z-.19),.146)
-  box(22,U,-356.72,z-.38,.26,9.53,.265)
- for j in range(5):box(23,26,-352-j*1.89,z-.145,38,.145,.132)
- for j in range(6):box(16,20+j*.37,-357,z-.021,.33,8.4,.086)
- deck(-33,-376,161,-376,12.4,z,None,True)
- deck(61,-389,161,-389,14,z,None,True)
- deck(123,-407,161,-407,23,z,None,True)
- deck(-43,-403,3,-403,42,z,None,True)
- deck(-40,-376,3,-376,15,z,None,True)
- deck(-1,-403,27,-403,9.5,z,None,True)
+ # Commercial Street bends west around the board shop to the yard.
+ deck(-2,-333.6,-16,-342.6,7,-50.77,z,True)
+ deck(-16,-339.6,-16,-354.6,7,z,None,True)
+ deck(-52,-331,-56,-354.6,24,z,None,True)
+ deck(-66,-362.9,-13,-362.9,16.6,z,None,True)
+ deck(-46,-377.2,161,-377.2,12,z,None,True)
+ # The pier north of the pool. AS shows it stripped to its caps in 1880.
+ # The print of 1878 still draws it planked.
+ deck(-13,-357.5,34,-357.5,9,z,None,True)
+ deck(34,-365.6,73,-365.6,11.2,z,None,True)
+ # The plank street from the lots to the yard.
+ deck(65.5,-325.5,65.5,-360,15,-51.3,z,True)
+ # Lumber and the engine house south of the tracks.
+ deck(65,-391.5,161,-391.5,16.6,z,None,True)
+ deck(104,-409.5,161,-409.5,19.4,z,None,True)
+ # The sash works and the wharf of the gabled building behind them, from AT.
+ deck(-43,-403.6,3,-403.6,40.8,z,None,True)
+ deck(3,-410.5,37,-410.5,29,z,None,True)
+ deck(110.6,-419.2,110.6,-462.5,13,z,None,True)
  # Low outer landing with rough-sawn boards and a line of mooring posts.
  deck(-36,-416,-80,-416,9.3,z,None,True)
- # Coal trestle. Two straight landward sections, a curve and a higher
- # seaward section. Only the bottom of the ramp has a measured height.
- a,b,h=cp(37)
- way=[(158,-375.1,z),(37,-375.1,z),(a,b,h),(-65,-370.1,-47.08),(-102,-365,-45.65),(-128,-355,-45.52),(-160,-337,-45.52),(-188,-325.1,-45.52),(-213,-319.8,-45.52),(-239,-313.9,-45.52),(-271,-305,-45.52)]
- # Smooth the tangent at successive bends, retaining the surveyed knots.
- knots=way
- way=[]
- for i,(a0,b0) in enumerate(zip(knots,knots[1:])):
-  l=knots[max(0,i-1)];r=knots[min(i+2,len(knots)-1)]
-  steps=1 if i==0 else max(2,round(hypot(a0[0]-b0[0],a0[1]-b0[1])/6.4))
-  for j in range(steps):
-   f=j/steps
-   way.append(tuple(a+(b-a)*f+.5*f*(1-f)*((1-f)*(a*2-left-b)+f*(2*b-a-right)) for left,a,b,right in zip(l,a0,b0,r)))
- way.append(knots[-1])
- g['rail']=way
+ # Decks of one date. The freight sheds of the print stood in 1878,
+ # the depot in October 1880. See the shader for the two masks.
+ t.mask=128
+ deck(73,-341.5,97,-341.5,13,z,None,True)
+ t.mask=64
+ deck(73,-365.8,129,-365.8,10.8,z,None,True)
+ t.mask=0
+ # A railing beside the pool, and one along the plank street.
+ for (u,v),(A,D) in [((-12.8,-362.2),(-12.8,-370.6)),((57.9,-332),(57.9,-352.8))]:
+  n=max(1,round(hypot(A-u,D-v)/2.1))
+  for j in range(n+1):box(22,u+(A-u)*j/n,v+(D-v)*j/n,z,.11,.11,1.05)
+  for dh in (.52,1):pole(23,(u,v,z+dh),(A,D,z+dh),.05,None,4)
+  stop((u+A)/2,(v+D)/2,abs(A-u)+.1,abs(D-v)+.1)
+ # Narrow-gauge track. Rails three feet apart, laid along a smooth line.
+ def smooth(knots,step=5):
+  line=[]
+  for i,(a0,b0) in enumerate(zip(knots,knots[1:])):
+   l=knots[max(0,i-1)];r=knots[min(i+2,len(knots)-1)]
+   n=max(1,round(hypot(a0[0]-b0[0],a0[1]-b0[1])/step))
+   for j in range(n):
+    f=j/n
+    line.append(tuple(.5*(2*a+(b-c)*f+(2*c-5*a+4*b-d)*f*f+(3*a-c-3*b+d)*f**3) for c,a,b,d in zip(l,a0,b0,r)))
+  return line+[tuple(knots[-1])]
+ def track(line,ties=True):
+  for (u,v,H),(A,D,K) in zip(line,line[1:]):
+   length=hypot(A-u,D-v)
+   if length<.01:continue
+   dx=(A-u)/length;dy=(D-v)/length
+   def at(s,l,d):return u+dx*s-dy*l,v+dy*s+dx*l,H+(K-H)*s/length+d
+   lod((u+A)/2,(v+D)/2)
+   for l in (-.457,.457):
+    pole(5,at(-.05,l,.075),at(length+.05,l,.075),.06,None,4)
+    pole(14,at(-.05,l,.135),at(length+.05,l,.135),.034,None,4)
+   if ties:
+    for j in range(ceil(length/.68)):
+     s=(j+.5)*length/ceil(length/.68);U,V,_=at(s,0,0);lod(U,V,1)
+     pole(16,at(s,-.95,.02),at(s,.95,.02),.075,None,4)
+  lod()
+ # Coal wharf. W and AQ show a low deck at the level of the yard and beside
+ # it a single high track that climbs all the way out. AQ gives the edges and
+ # W the heights. W follows it to about u -336.
+ knots=[(-22,-373.2,z),(-26,-372.2,z),(-42,-370.4,-50.55),(-61.6,-367.9,-49.8),(-79,-363.2,-49.2),(-102,-357,-48.65),(-128,-349.4,-48.05),(-157,-341,-47.4),(-180,-335.2,-47),(-200,-331.2,-46.65),(-213,-328.5,-46.35),(-227,-325.3,-46.05),(-243,-320.8,-45.8),(-271,-311,-45.4),(-303,-300,-45.2),(-336,-288.6,-45.1)]
+ way=g['rail']=smooth(knots,6.4)
  for i,((u,v,H),(A,D,K)) in enumerate(zip(way,way[1:])):
   length=hypot(A-u,D-v);dx=(A-u)/length;dy=(D-v)/length
-  def track(s,l,d):return u+dx*s-dy*l,v+dy*s+dx*l,H+(K-H)*s/length+d
-  if u<=-16:
-   deck(*track(-.16,0,0)[:2],*track(length+.16,0,0)[:2],7.65,H,K,True)
-   # Timber bents carry the ramp above the lower wharf deck.
-   for l in [-3.52,3.52]:
-    pole(22,track(0,l,-.56),track(length,l,-4.57),.115,None,4)
-    pole(22,track(0,l,-4.57),track(length,l,-.56),.115,None,4)
-    pole(23,track(0,l,.089),track(length,l,.089),.116,None,4)
-  for l in [-2.52,-1.6,.83,1.75]:
-   pole(5,track(-.12,l,.152),track(length+.12,l,.152),.067,None,4)
-   pole(14,track(-.12,l,.216),track(length+.12,l,.216),.037,None,4)
-  for j in range(ceil(length/.68)):
-   s=(j+.5)*length/ceil(length/.68);U,V,H0=track(s,0,0);lod(U,V,1)
-   for off in [-2.06,1.29]:pole(16,track(s,off-1.02,.053),track(s,off+1.02,.053),.092,None,4)
-  lod()
- # Pedestrian link alongside the ramp with a low edge timber. No new lamps.
- deck(-14,-364,-66,-365.2,2.23,z,-47.08,True,True)
- deck(-65.8,-365.2,-65.8,-369,2.26,-47.08,None,True)
- deck(-271,-305,-284,-299,12,-45.52,None,True)
- deck(-65,-370,-65,-381,5.1,-47.08,None,True)
- # A deck at the foot of the shore store and piled service yards.
- deck(-28,-350,-10,-350,10.4,-51.14,None,True)
- deck(9.8,-347.95,41,-347.95,7.65,z,None,True)
+  def on(s,l,d):return u+dx*s-dy*l,v+dy*s+dx*l,H+(K-H)*s/length+d
+  if u>-25.9:continue
+  wide=4.2 if u>-227.1 else 7.65
+  deck(*on(-.16,0,0)[:2],*on(length+.16,0,0)[:2],wide,H,K,True)
+  for l in [-wide/2+.3,wide/2-.3]:
+   pole(23,on(0,l,.089),on(length,l,.089),.116,None,4)
+   if H-z>1.6:
+    # Timber braces between the bents stop above the lower deck.
+    pole(22,on(0,l,-.56),on(length,l,max(-4.57,z+.3-H)),.115,None,4)
+    pole(22,on(0,l,max(-4.57,z+.3-H)),on(length,l,-.56),.115,None,4)
+ far=[p for p in way if p[0]<-226.9]
+ def beside(line,l):
+  result=[]
+  for i,(u,v,H) in enumerate(line):
+   a=line[max(0,i-1)];b=line[min(i+1,len(line)-1)];n=hypot(b[0]-a[0],b[1]-a[1])
+   result.append((u-(b[1]-a[1])/n*l,v+(b[0]-a[0])/n*l,H))
+  return result
+ track([p for p in way if p[0]>-227.1])
+ # A switch, then two tracks to the end.
+ for l in (-1.75,1.75):
+  line=beside(far,l);line[0]=far[0]
+  track(line)
+ low=[(-61,-364.4),(-79,-355.6),(-107,-347),(-138,-338.6),(-176,-328.3),(-201,-323.2),(-229,-317),(-245,-311.4),(-268,-302.8),(-300,-291.8),(-333,-280.3)]
+ lower=[p[:2] for p in smooth([(*p,0) for p in low],7)]
+ for (u,v),(A,D) in zip(lower,lower[1:]):
+  n=hypot(A-u,D-v);e=.35/n
+  deck(u-(A-u)*e,v-(D-v)*e,A+(A-u)*e,D+(D-v)*e,11,z,None,True)
+ # Three tracks on the low deck, joined at the yard. Their number is from AQ.
+ for l in (-3.2,0,3.2):
+  line=beside([(*p,z) for p in lower],l)
+  track(smooth([(-24,-376.6 if l<0 else -374.6,z),(-44,-370.2+l*.5,z)]+line[:1],5)[:-1]+line,False)
+ # The raised coal track of AS. It climbs from the yard beside the pool and
+ # ends in the air above the plank street. AQ of 1883 shows it as well.
+ # No source tells whether it stood in 1878.
+ a,b,h=cp(37)
+ ramp=[(a,b,h),(6,-369.05,-50.6),(40,-369.7,-49.6),(66.5,-370,-49.16)]
+ for (u,v,H),(A,D,K) in zip(ramp,ramp[1:]):
+  deck(u,v,A,D,2.7,H,K,True)
+ box(22,66.2,-370,-49.1,.3,2.6,.35)
+ # The surveyed foot of the ramp, a short timber between the rails.
+ box(22,a,b,h-.1,.36,.36,.14)
+ track([(-24,-368.9,z),*ramp],True)
+ # The cupola of the barn S1920, from AS.
+ box(22,77.5,-304.5,-41.2,2.2,4.6,2.4)
+ box(15,77.5,-304.5,-38.8,2.8,5.2,.15)
+ # Yard tracks and switches, traced from AS on the level of the deck.
+ X,Y=18,-373.6
+ for line in [
+  [(-8,-373.6),(95,-373.6),(161,-376.6)],
+  [(-24,-371.6),(-10,-376.4),(10,-377),(40,-377),(70,-376.6),(161,-376.6)],
+  [(0,-380.5),(20,-377.9),(40,-376.6),(55,-375.2),(70,-373.7),(80,-373.6)],
+  [(-24,-376.8),(-6,-380),(30,-380.2),(75,-380.2),(120,-379.9),(161,-379.4)],
+  [(-24,-379.3),(-6,-381.4),(30,-381.6),(74,-381.6)],
+  [(-22,-374.6),(-8,-381.4),(3,-386.4)]]:
+  track(smooth([(*p,z) for p in line]),False)
+ # The line of 1877 crosses the deck to the first trestle at the southeast
+ # corner. No photograph shows this end of it. The curve is the easiest one
+ # that clears the sheds and the engine house.
+ from grades import grades as levels
+ first=levels['beacon_hill']['first_trestle']['points']
+ track(smooth([(*p,z) for p in [(74,-381.6),(92,-384),(107,-391),(122,-402.6),*first[:2]]])[:-2],False)
  # The railway leaves the yard over the flats, beyond the walk, in beacon.py.
  # The covered car is visible in Peiser. Place it on the north track.
  # Body details borrow common narrow-gauge joinery.
- X,Y=18,-373.04
  box(16,X,Y,z+.92,8.98,2.24,.28)
  box(23,X,Y,z+1.19,8.17,2.19,2.34)
  stop(X,Y,9.13,2.34)
@@ -243,7 +310,9 @@ def build(t,frame,register,barrier,cp,g):
  # for the houses, sheds and industrial structures.
  for sid,title,U,V,w,d,spin,fl,ridge,eave,wall,kind,frames,controls,note in schedule(cp):
   x,y=frame(U,V,spin)
-  register(x,y,w,d,title)
+  # The depot of 1880 and the store of 1883 leave the walk of 1878 open.
+  if sid in (410,419):t.mask=64;t.footprints.append([*t.transform(x,y),w,d,t.angle])
+  else:register(x,y,w,d,title)
   r=w/2;s=d/2
   trim=4 if wall in [1,2,24] else 2 if wall==20 else 23
   box(wall,0,0,fl,w,d,eave-fl)
@@ -259,14 +328,16 @@ def build(t,frame,register,barrier,cp,g):
    F(15,p(0,-s-.21,ridge),p(a,-s-.21,eave-.12),p(a,s+.21,eave-.12),p(0,s+.21,ridge))
    box(trim,a,0,eave-.27,.107,d+.46,.176)
   box(19,0,0,ridge-.025,.149,d+.46,.059)
-  if kind not in ['engine','lean','factory']:
+  if kind not in ['engine','lean','factory','shop']:
    ht=1.31 if sid==410 else .88
    box(17,-.47,-s*.42,ridge-1.1,.46,.43,ht+1.1)
    box(17,-.47,-s*.42,ridge+ht-.08,.58,.53,.124)
-  if sid==412:
-   box(2,0,-s-.85,fl-.2,w,1.7,.2)
-   for j in [-r+.12,0,r-.12]:box(4,j,-s-1.58,fl-.61,.13,.13,3.41)
-   F(15,p(-r,-s,fl+3.18),p(r,-s,fl+3.18),p(r,-s-1.74,fl+2.81),p(-r,-s-1.74,fl+2.81))
+  if sid==413:
+   # Two strips of glass in the south slope, and a stovepipe.
+   for j in (-1.7,.9):
+    def slope(a,b,up=.03):return p(-r*a,b,ridge-(ridge-eave)*a+up)
+    F(6,slope(.12,j),slope(.12,j+.55),slope(.62,j+.55),slope(.62,j),uv=True)
+   pole(5,(.25,-s*.62,ridge-.4),(.25,-s*.62,ridge+1.2),.11,None,8)
   lod(0,0,1)
   def aperture(face,u,Z,width=.87,ht=1.61,door=False):
    side=abs(face)==2;sign=1 if face>0 else -1
@@ -288,30 +359,43 @@ def build(t,frame,register,barrier,cp,g):
     F(lit,*(p(*P(a,.086,b)) for a,b in [(-width/2,0),(width/2,0),(width/2,ht),(-width/2,ht)]),uv=True)
     for j in [-1,1]:rect(trim,j*width/6,.113,0,.031,.044,ht)
     for j in [.25,.5,.75]:rect(trim,0,.121,ht*j,width,.051,.059 if j==.5 else .029)
-    if sid in (407,412,419) and face<0:
+    if sid==407 and face<0:
      for j in [-1,1]:rect(16,j*(width*.71+.15),.084,-.035,width*.39,.073,ht+.05)
-  for face in [-1,1]:
+  if kind=='shop':
+   for T in (-1.9,1.7):aperture(-2,T,fl+.75,.85,1.75)
+  if sid==410:
+   aperture(-1,0,fl+.02,1.5,2.5,True)
+   for T in (-3.4,3.4):aperture(-1,T,fl+.95,.95,1.7)
+  if sid==421:
+   for T in (-1.7,1.5):aperture(1,T,fl+1,.95,1.3)
+  for face in [] if kind=='shop' else [-1] if sid==421 else [1] if sid==410 else [-1,1]:
    if kind in ['factory','engine','stores','lean','work']:
     nr=2 if w>8 else 1
     for j in range(nr):aperture(face,(j+.5-nr*.5)*w/nr,fl+.02,min(3.7,w/nr*.57),min(3.7,eave-fl-.3),True)
     if ridge-eave>1.5:aperture(face,0,eave+.19,.74,.82)
    else:
-    count=4 if kind=='boarding' else 2 if sid in (412,419) else 3
+    count=4 if kind=='boarding' else 2 if sid in (412,419,422) else 3
     for j in range(count):
      u=(j-(count-1)*.5)*w/(count+.48)
+     if sid==419 and face==-1:
+      # A door and two windows below, two windows above, no shutters.
+      if j==0:aperture(face,-.4*w,fl+.06,1.05,2.6,True)
+      for Z in (.95,4.1):aperture(face,(.2 if j else -.21)*w,fl+Z,.95,1.9)
+      continue
      door=(face==-1 and j==(0 if sid==419 else count//2))
      aperture(face,u,fl+(.06 if door else .84),1.09 if door else .88,2.42 if door else 1.57,door)
      if eave-fl>5.5:aperture(face,u,fl+3.78,.9,1.68)
-    if ridge-eave>1.65:aperture(face,0,eave+.13,.63,.97)
-  for face in [-2,2]:
+    if ridge-eave>1.65 and sid!=419:aperture(face,0,eave+.13,.63,.97)
+  for face in [-2,2] if d>2 and kind!='shop' else []:
    nr=max(1,int(d/(4.1 if kind in ['engine','stores'] else 3.06)))
    for j in range(nr):
     T=d*((j+.5)/nr-.5)
     if kind in ['factory','depot'] and j in (1,nr-2):aperture(face,T,fl,2.32,2.69,True)
     else:aperture(face,T,fl+.93,.88,min(1.6,eave-fl-1.21))
     if eave-fl>5.5:aperture(face,T,fl+3.91,.85,1.54)
-   if kind in ('stores','factory','work','engine','lean'):
+   if kind in ('stores','factory','work','engine','lean','shop'):
     for j in range(ceil(d/.27)):box(16,face*(r+.01)/2,-s+.27*j,fl,.047,.026,eave-fl)
+  t.mask=0
   lod()
  x,y=frame(0,0)
  # Small pitched west-facing sign, transcribed from the 1880 photograph.
@@ -350,15 +434,16 @@ def build(t,frame,register,barrier,cp,g):
  for ends in [
   (-31.3,-290,-11,-290,True),(-11,-290,-11,-302,True),(-11,-304,-11,-316.5,True),
   (-11,-316.5,-30.85,-316.5,True),(-30.85,-316.5,-30.85,-311),
-  (-10.4,-326,-10.4,-338),(-10.4,-326,-26,-326),(-26,-326,-26,-330),
-  (-26,-340,-15,-340),(-33,-321,-24,-321),(-36,-318,-36,-326),
+  # Four runs of pickets below the hotel yard, from AL.
+  (-31.9,-326.6,-31.5,-336.7),(-43.2,-323,-34.1,-323),(-34.5,-310.5,-34.1,-323),(-27.1,-331.4,-20.4,-332.2),
   (10.5,-290,33,-290,True),(10.5,-290,10.5,-307,True),(10.5,-309,10.5,-317,True),
   (10.5,-319,10.5,-330,True),(10.5,-330,29,-330,True),(29,-330,29,-316,False,False),
-  (10.5,-331,10.5,-335),(10.5,-338,10.5,-341),(17,-346,32,-346),
-  (33,-345,33,-336,False,False),(21.7,-341,21.7,-333),
+  # The garden beside the open pier in AS, and white boards by the hut.
+  (3.2,-352.6,3.2,-341),(7.4,-352.6,17.6,-352.6),(17.6,-352.6,17.6,-345.5),
+  (52.8,-334.8,51.6,-340.2,True),
   (10.5,-268,34,-268,True),(10.5,-268,10.5,-254,True),(10.5,-251,10.5,-238,True),
   (34,-268,34,-250,False,False),(-41,-268,-26,-268),(-41,-250,-41,-268,False,False),
-  (-49.79,-300.5,-49.79,-309),(-41,-322,-41,-326)]:
+  (-49.79,-300.5,-49.79,-309)]:
   fence(*ends)
  # Fence positions are estimates. Gates face the two galleries.
  for lo,hi in [(-269.15,-257.62),(-256.16,-233)]:
@@ -377,15 +462,17 @@ def build(t,frame,register,barrier,cp,g):
  box(2,107.94,-263.4,-51.45,.14,11.45,.33)
  for A,D in [(107.98,124.98),(126.34,137.53)]:
   for h in (-51.29,-50.21):box(4,(A+D)/2,-269.15,h,D-A,.16,.178)
+ rng=Random(1879);rng.getrandbits(32*4244)
  # Deciduous crowns in the AQ / AL silhouettes. Small bank scrub breaks
  # the exposed face into irregular patches. Keep a path around the trees.
+ # AL shows two street trees on Jackson and an open yard behind the hotel.
  trees=[(-53.7,-288.4,10.1),(-51.2,-286.8,9.3),(-54.1,-291.4,9.8),
         (-53.45,-303.7,11.4),(-51.2,-305.1,10.25),(-49,-310.9,11.81),
-        (-46.9,-307.8,9.91),(-48.25,-313.6,9.1),(-34.4,-313,7.21),
-        (-36.9,-323.8,8.9),(-40.2,-329.9,6.67),(-31.8,-319.7,6.9),
-        (-24.1,-311.65,8.73),(-17.1,-310,7.81),(-12.7,-302.4,7.17),
-        (-26,-295.7,6.92),(-36.1,-307.5,6.4),(-31,-253,9.3),(-45,-249,7.6),
-        (13,-326,8.3),(26,-333.1,8.9),(25,-343,7.1),(30,-337,5.6),
+        (-46.9,-307.8,9.91),(-48.25,-313.6,9.1),(-34.4,-313,1.6),
+        (-21.6,-284.7,9.5),(-33,-300.6,3.2),(-15.4,-284.9,9.5),
+        (-24.1,-311.65,1.6),(-17.1,-310,1.6),(-12.7,-302.4,1.7),
+        (-26,-295.7,1.5),(-36.1,-307.5,6.4),(-31,-253,9.3),(-45,-249,7.6),
+        (13,-326,8.3),(50,-326.7,9.9),(25,-343,7.1),(30,-337,5.6),
         (13,-295,8.5),(25,-292,8.4),(35,-307,9.3),(40,-312,10.4),
         (19,-261,6.9),(30,-265,7.14),(49,-256,8.3),(52,-264,7.1)]
  a,b,h=cp(294)
@@ -414,7 +501,9 @@ def build(t,frame,register,barrier,cp,g):
  trees.extend([(108.85,-218.84,4.7),(110.34,-221.55,6.91),
                (114.07,-224.17,8.11),(122.7,-222.28,6.25),
                (127.3,-216.74,5.19),(130.19,-218.32,8.82),
-               (133.74,-215.43,10.46),(135.85,-225.05,6.96)])
+               (133.74,-215.43,10.46),(135.85,-225.05,6.96),
+               # A small fir and two bushes in AS.
+               (26,-328.9,3.1),(36.5,-346.3,3.4),(47.5,-333.5,3.6)])
  g['trees']=trees
  for index,(U,V,S) in enumerate(trees):
   if index==old_count:
@@ -448,18 +537,20 @@ def build(t,frame,register,barrier,cp,g):
  plummer.build(t,frame,register,barrier,cp)
  # Driftwood on exposed strand and grasses on the lip of the bank.
  for j in range(6550):
-  U=rng.uniform(-82,103) if j<3500 else rng.uniform(-80,-37);V=rng.uniform(-366,-248) if j<3500 else rng.uniform(-341,-271);Z=terrain(U,V)
+  U=rng.uniform(-82,103) if j<3500 else rng.uniform(-80,-37);V=rng.uniform(-366,-248) if j<3500 else rng.uniform(-341,-271);Z=terrain(U,V,359)
   if Z < -54.6 or abs(V+278)<3 or abs(U)<10:continue
   angle=rng.uniform(0,pi)
   lod(U,V,1)
+  # The beach is shorter than when this scatter was drawn. Skip what lay beyond.
+  put=pole if terrain(U,V)>Z-.05 else lambda *_:None
   if Z<-53.48:
    if j%4==0:
     length=rng.uniform(.47,4.1)
     P,Q=U+cos(angle)*length,V+sin(angle)*length
-    pole(rng.choice([16,22,23,39]),(U,V,Z+.074),(P,Q,terrain(P,Q)+.048),rng.uniform(.06,.18),.048)
+    put(rng.choice([16,22,23,39]),(U,V,Z+.074),(P,Q,terrain(P,Q)+.048),rng.uniform(.06,.18),.048)
    else:
     r=rng.uniform(.058,.26)
-    pole(19,(U,V,Z-.13),(U+.067,V,Z+r*.41),r,.64*r,5)
+    put(19,(U,V,Z-.13),(U+.067,V,Z+r*.41),r,.64*r,5)
   elif 88<U<108 and V>=-298:continue
   elif Z<-52.1 or (U>36 and abs(V+279)>11) or (U< -52 and V<-283):
    for a0 in range(3):
@@ -470,21 +561,10 @@ def build(t,frame,register,barrier,cp,g):
   U=rng.uniform(-90,-69);V=rng.choice([-294,-330,-350])+rng.uniform(-4,4)
   lod(U,V,1)
   pole(39,(U,V,-55.53),(U+.3,V+rng.uniform(-.29,.29),rng.uniform(-54.09,-52.8)),.19,.127)
- for u,v in [(-71,-339),(-93,-348),(-97,-408),(-84,-427),(-69,-430),(47,-424)]:
+ for u,v in [(-76,-330),(-97,-332),(-97,-408),(-84,-427),(-69,-430),(47,-431)]:
   lod()
   for i in range(12):
    V=v+i*.355
    pole(rng.choice([16,22,39]),(u+rng.random(),V,-54.58),(u+rng.uniform(11,14),V+.22,-54.59),.168,.139,7)
   for U in [u+2,u+10]:pole(23,(U,v-.18,-54.45),(U,v+4.14,-54.45),.109)
- for U,V in [(-25,-359),(-30,-353),(28,-366.9),(57,-360),(87,-363),(110,-371.6),(-12,-414),(-33,-395),(-63,-416)]:
-  lod(U,V,1)
-  stop(U,V,5.5,2.18)
-  for k in range(8):
-   for l in range(5):
-    box(23 if k%3 else 22,U+rng.uniform(-.13,.13),V+(l-2)*.41,z+.149*k,5.02,.39,.135)
-  for i in range(2):
-   P=U+1.76*i-2;Q=V+2.1
-   pole(23,(P,Q,z),(P,Q,z+.81),.286,None,10)
-   for H in [.09,.68]:pole(5,(P,Q,z+H),(P,Q,z+H+.046),.298,None,10)
-   stop(P,Q,.59,.59)
  lod()

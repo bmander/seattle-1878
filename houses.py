@@ -32,6 +32,7 @@ A record. Only the first group is required. Metres, in the frame of town.py.
      "print": [px, py],           place on the print of 1878, native pixels
      "lot": [x, y],               a place inside its lot on the 1884 map
      "photos": ["N"],             photographs that show it
+     "until": 1879,               stands in the walk, hidden in the photographs of the railway yard from 1880
      "links": ["https://…"],      documents
      "images": {"https://…": "Peiser, 1884, Seattle Public Library"},
                                   photographs outside our set, by the page of their collection
@@ -71,7 +72,7 @@ TIDE = -54.65
 GLASS = {6, 7, 8, 9, 10, 11, 46, 47}
 FIELDS = {'name', 'about', 'at', 'size', 'facing', 'turn', 'storeys', 'evidence', 'district', 'guessed', 'print', 'lot', 'photos', 'links', 'images',
           'roof', 'ridge', 'wall', 'rise', 'floor', 'front', 'piles', 'porch', 'balcony', 'chimneys', 'paint', 'trim', 'columns', 'title', 'wings',
-          'picks', 'fit', 'free'}
+          'picks', 'fit', 'free', 'until'}
 
 
 @lru_cache(None)
@@ -341,8 +342,10 @@ def build(t):
             t.block(x, y, w, d)
         x, y = b.row['at']
         t.home = 'outer' if x > 480 or y > 680 else 'base'
+        # Gone by the photographs of 1880. See the yard in shaders.js.
+        t.mask = 128 if 'until' in b.row else 0
         b.place(t, register, lambda x, y, w, d: t.block(x, y, w, d))
-    t.home = 'base'
+    t.home, t.mask = 'base', 0
 
 
 def corners(part, grow=0):
