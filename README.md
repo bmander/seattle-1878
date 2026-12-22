@@ -694,7 +694,7 @@ The first model had a false ridge between Third and Fifth south of James. At Fou
 
 **Down Fourth from the University.** [Moore’s stereo](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/133), about 1874, was not solved. With the eye on the roof of the University, Fourth falls 150 pixels from its place in a picture 768 wide. It agrees with the gable, the lean-to and the porch of S375. S381 was not yet there, and S884 had no mansard.
 
-East of Fifth the first model was up to 9 m too low. The modern relief there has the cut of Interstate 5 in it. `farfield.py` now fills the cut with a surface through the printed heights, and the two agree to about 0.6 m. Photographs of about 1880 put the brow of First Hill higher than the printed crossings, by 2 to 6 m between James and Jefferson and about 3 m between Marion and Columbia. The levels are the feet of houses there, listed as `photographs` under `outskirts` in `grades.json`.
+East of Fifth the first model was up to 9 m too low. The modern relief there has the cut of Interstate 5 in it. `farfield.py` now fills the cut with a surface through the printed heights, and the two agree to about 0.6 m. Photographs of about 1880 put the brow of First Hill higher than the printed crossings, by 2 to 6 m between James and Jefferson and about 3 m between Marion and Columbia. The levels are the feet of houses there, listed as `photographs` under `outskirts` in `grades.json`. Between Madison and Marion the brow is set by the skyline in five photographs and now reaches 18 to 20 m, 1 to 3 m higher than before. It hides fourteen houses of the print from the wharves.
 
 Second Avenue from Spring to Union was up to 5 m too high. The heights circled in 1888 agree with the feet of the houses and fences in V, W and AY. `second_avenue` in `grades.json` sets the ground by those heights. `third_avenue` raises two slopes that F and S show 1 to 3 m higher.
 
@@ -880,6 +880,26 @@ Some later buildings are not in the model. Watkins shows a hipped house with fiv
 A [stereo view up Commercial by Huntington](https://pauldorpat.com/2016/11/19/seattle-now-then-jackson-st-and-first-avenue-south/commercial-n-fm-jackson-huntington-web/) shows the San Francisco Hotel with its gallery, as AH does. The Arlington House is not there yet, so the view is older than the print. Its camera is not solved, and nothing in the model rests on it.
 
 The records of 32 houses state that no photograph found so far shows them. Copies of AU on other mounts are no sharper than ours.
+
+## The slope from Mill to Spring in Watkins 5211
+
+[Watkins 5211](https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/watkins-central-waterfront-fm-king-st-coal-wharf-1882-web/) of 1882 shows First Hill in one frame. `python3 fit_slope.py` solves its camera again with nine survey points on the hill. The camera of `fit_south.py` missed them by 1.1 px across and 2.1 px down. The new one meets points left out of the fit to 1.2 px across and 1.3 px down. With the points shuffled the error is 124 px at best. One pixel is 0.4 to 0.7 m there.
+
+The photograph fixes the direction of a house to about a metre and its distance to 10 to 20 m. T stands almost in the same line and helps little with the distance. S and AL bring it to about 2 m where they show the same house. Elsewhere the distance comes from the lot or the print, and the record says so.
+
+* The white gable of S1013 is in 5211, S, T and F. The rays from the first three pass within 0.3 m of one place, 4 m from where the model had it.
+* S1316, S1317 and S1322 keep their distance and move 4 to 7 m along the slope. S1311 and S1316 are lower than Glover draws them. S1344 has two full storeys.
+* Watkins 5213 shows S1328, S1336 and S1337.
+* The narrow white gable of S1024 is in S, 5211, T and AL. The four rays meet within a metre on its lot of 1884. It had been taken for a later gable on S496, which stands in front of it.
+* Five houses of the print are left out: S1357, S1358 and S1385 to S1387. S, of the summer of 1878, shows their ground with no house on it, and F of June 1878 shows the same for the first two. `glover/hill.json` gives the reason for each. S1368, S1382, S1383 and S1408 stay, although photographs of 1880 to 1882 show bare ground or skyline there. In the views of 1878 the brow or trees hide their ground, so nothing of that year overrules the print. They may have gone by 1880.
+* S shows S1776, S1880 and S1881, which Glover does not draw, so they stood in 1878.
+* Most other small houses of the slope are behind trees, behind the brow or lost among other roofs. Their records say so.
+
+As a control the outline of each moved house was compared with the edges in 5211 and T, and then put down at 150 other places within 60 m. The eight moved houses beat 94 % of these places at the middle, and 28 houses known from other photographs 85 %. A match by direction alone proves nothing: S1295, S1313 and S1321 have a light shape in the right direction and no better score than chance, and their records call them possible.
+
+The next frame north, on the same site, was taken from the same standpoint. Details left out of its fit are met to 1.7 px across and 1.8 px down. Smoke and blur hide the small houses in it, and nothing in the model rests on it.
+
+Watkins also shows buildings later than the print, which are not in the model: the courthouse of 1882, the Stetson and Post terrace, the hospital with its tower, the cupola house near Madison and Sixth, a large house on the skyline near Marion, and several white blocks east of Fifth.
 
 ## Streets, boardwalks and lights
 
