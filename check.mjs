@@ -263,6 +263,24 @@ function gap(a, b) {
   }
   console.log(`Verified ${files.length} buildings described by files`);
 }
+{
+  // Houses in houses/ stand in the bake with their evidence. Every building of the census of the 1878 print is accounted for.
+  const read = (folder,skip) => fs.readdirSync(folder).filter(f=>f.endsWith(".json") && !f.startsWith(skip))
+    .map(f=>JSON.parse(fs.readFileSync(folder+"/"+f,"utf8")));
+  const houses = Object.assign({}, ...read("houses","-"));
+  const known = new Map(map.inventory.map(s=>[s.id,s]));
+  for (const [id,q] of Object.entries(houses)) {
+    assert(known.get(id)?.parts.length===1+(q.wings?.length ?? 0), id+": run town.py");
+    const [x,y,w,d] = known.get(id).parts[0];
+    assert(Math.hypot(x-q.at[0],y-q.at[1])<.01 && Math.abs(w-q.size[0])<.01 && Math.abs(d-q.size[1])<.01, id+": run town.py");
+    for (const k of ["place","size","shape"]) assert(["photograph","document","map","print","guess"].includes(q.evidence[k]), id);
+  }
+  const drawn = read("glover","ties").flat();
+  assert.equal(new Set(drawn.map(r=>r.id)).size, drawn.length);
+  for (const r of drawn.filter(r=>r.is))
+    assert(r.is==="absent" ? r.why && ["photograph","document","map"].includes(r.source) : known.get(r.is)?.parts, `Print ${r.id} is ${r.is}`);
+  console.log(`Verified ${Object.keys(houses).length} houses, ${drawn.filter(r=>r.is).length} of ${drawn.length} buildings of the 1878 print`);
+}
 const world = extend(makeTerrain(campus.getObjectByName("land"), meta.trees), map);
 function northWalk(x) {
   const y=-403.87-(x+219.11)*(x< -219.11 ? .01963 : .00560);

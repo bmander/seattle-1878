@@ -149,6 +149,14 @@ N and O moved 6 and 8 m with their lenses 3 to 5% wider. They now fit distant bu
 - **Changing boards.** Boards and awnings are measured like walls, and each lists the photographs that show it. SAN FRANCISCO STORE hangs over the same shop on the west side in AN and O (1880). In N (1877–81) that shop reads MINER'S SUPPLIES, and the San Francisco Store board is across the street beside the Brunswick. In the same way FURNITURE in AN becomes BEER HALL in N. The walk follows N. L. A. Treen's board hangs in front of S394, not the gabled house. The outer edge of the awning on S132 is not measured in O, where deep snow covers it.
 - **North of Washington.** The buildings between Mill and Washington are not fitted yet and stand too far south. The bank, S138, is as wide as on the 1884 map, 9.6 m, but the map puts it 4.3 m further north.
 
+### The rest of the town · Glover’s print of 1878
+
+E. S. Glover drew the whole town from above the bay in 1878. [His print](https://www.loc.gov/item/75696660/) sets the scope: each building he drew is to stand in the model. It does not settle what stood there. Sources that disagree are taken in this order: photographs, documents of the time, the 1884 map, the print.
+
+`glover.py` ties the print to the map through street corners marked by hand. `python3 glover.py crop 4600 3000 5400 3500` enlarges a part of it with the streets and our buildings drawn in. `python3 glover.py sheet -330 -510 -110 -310` maps the same buildings over the 1884 lots. The census in `glover/<area>.json` lists each building drawn and the site that answers for it, or the better source that shows it was not there. `python3 glover.py status` lists what is missing.
+
+`houses.py` turns short records in `houses/<area>.json` into buildings. Each record states which source decided its place, its size and its shape, and what is guessed. `python3 houses.py check` finds overlaps, houses in streets and claims without a source. `python3 houses.py compare S600 N` draws a house over a photograph. The register takes these sites from the records, so they are not in `register.json`. Run `python3 glover.py pictures` before the bake.
+
 ### Comparing fits across the city
 
 The following drafts open with measured picks, fixed floor elevations and fixed horizontal centers. **Views** compares the original building with the draft in each photograph. Select a photograph letter to inspect it. **Fit** includes its enabled points in the solver. **Check** sets the entire photo aside, marks its observations blue and reports their errors separately. Switching roles starts the unlocked parameters from the original model and refits. **Measurements** retains individual exclusions when switching a photo back. **Preview walk** opens a temporary local view. The published geometry stays unchanged.

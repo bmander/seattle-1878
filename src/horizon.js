@@ -219,6 +219,9 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
       h[i] = 54.65 + wharfSkyline(city.peterson,x[i%x.length],y[Math.floor(i/x.length)],h[i]-54.65,6);
     }
   }
+  // No forest around the buildings that stand beyond the walkable town.
+  const lots = local ? city.inventory.filter(s=>s.parts).flatMap(s=>s.parts) : [];
+  const cleared = (u,v) => lots.some(([a,b,w,d])=>Math.abs(a-u)<w/2+22 && Math.abs(b-v)<d/2+22);
   let seed = 1878;
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   const size = local ? 52 : 72;
@@ -281,7 +284,7 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
               u * Math.max(0, r - s) +
               v * Math.max(0, s - r) +
               t * Math.min(r, s);
-            if (!inside) {
+            if (!inside && !cleared(xx,yy)) {
               const root=base - 56.6 - (d*d)/14700000;
               const crown=wharfSkyline(city.peterson,xx,yy,root+height);
               grove.push(xx,root,-yy,Math.max(2,crown-root));

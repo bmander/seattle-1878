@@ -235,7 +235,7 @@ def preview(buildings):
     old = {s['id']: s for s in register()}
     for b in buildings:
         floor = min(z for _, _, z in b.points().values())
-        for part in old[b.key]['parts']+b.footprints():
+        for part in old.get(b.key, {}).get("parts", [])+b.footprints():
             keep &= ~(inside(centre, part, .45) & (centre[:, 2] > floor+.12))
             keep &= ~(inside(centre, part, -.05) & (centre[:, 2] > floor-3.2))
         start = len(sketch.triangles)

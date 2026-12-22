@@ -208,6 +208,7 @@ export function chapters(site) {
   const { id, district } = site;
   const result = [];
   const add = (...names) => result.push(...names);
+  if (site.record) return ["The rest of the town · Glover’s print of 1878"];
   if (district === "Front & James" || id === "S202") add("From Cherry to the Occidental · block 28");
   if (id === "S218") add("The Little White Church");
   if (id === "S306") add("Our Lady of Good Help");
@@ -271,6 +272,10 @@ export function researchFor(site, points) {
     if (!docs.has(url)) docs.set(url, label);
   }
   const study = key => link(...files[key]);
+  if (site.record) {
+    link(files.map[0], "https://www.loc.gov/item/75696660/");
+    for (const url of site.links ?? []) link(new URL(url).hostname.replace("www.","") + " · document", url);
+  }
   if (district === "Front & James" || id === "S202") {
     link("Block 28 · compare the maps and walk the block","survey/block28/index.html#"+id);
     link("Sanborn · Seattle, 1884","https://www.loc.gov/item/sanborn09315_001/");

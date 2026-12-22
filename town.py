@@ -945,6 +945,8 @@ marion_walk=marion.build(sys.modules[__name__],marion_indices)
 columbia_walk=columbia.build(sys.modules[__name__],marion_indices)
 methodist.grounds(sys.modules[__name__],methodist_walk)
 block28.build(sys.modules[__name__])
+import houses
+houses.build(sys.modules[__name__])
 fittings.save()
 for k,data in bins.items():write(k,data)
 info=dict(methodist=methodist_walk,columbia=columbia_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])

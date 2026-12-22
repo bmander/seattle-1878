@@ -77,6 +77,62 @@ class Gable:
                    (q['ridge front'][0], y, p['ridge']-.05))
 
 
+class Hip:
+    """A hipped roof. Fields: x, y, eave, ridge, over (eaves past the walls).
+    The ridge runs along the longer side. A square plan gives a pyramid."""
+    def points(self, p):
+        o = p.get('over', .35)
+        (l, r), (a, b) = [(q[0]-o, q[1]+o) for q in (p['x'], p['y'])]
+        half = min(r-l, b-a)/2
+        c, m = (l+r)/2, (a+b)/2
+        tips = [(c, a+half), (c, b-half)] if b-a > r-l else [(l+half, m), (r-half, m)]
+        return {'left eave front': (l, a, p['eave']), 'right eave front': (r, a, p['eave']),
+                'left eave back': (l, b, p['eave']), 'right eave back': (r, b, p['eave']),
+                'ridge front': (*tips[0], p['ridge']), 'ridge back': (*tips[1], p['ridge'])}
+
+    def edges(self, p):
+        return [('left eave front', 'right eave front'), ('left eave front', 'left eave back'),
+                ('right eave front', 'right eave back'), ('ridge front', 'ridge back')]
+
+    def draw(self, f, p):
+        q = self.points(p)
+        lf, rf, lb, rb, s, t = [q[k] for k in ('left eave front', 'right eave front', 'left eave back', 'right eave back', 'ridge front', 'ridge back')]
+        deep = s[0] == t[0]
+        sides = [(lf, rf, s), (rf, rb, t, s), (rb, lb, t), (lb, lf, s, t)] if deep else [(lf, rf, t, s), (rf, rb, t), (rb, lb, s, t), (lb, lf, s)]
+        f.start()
+        for side in sides:
+            f.face(p.get('paint', SHINGLE), *side)
+        f.face(SHADOW, *[(x, y, z-.1) for x, y, z in (lf, rf, rb, lb)])
+        for a, b in ((lf, rf), (rf, rb), (rb, lb), (lb, lf)):
+            f.line(p.get('trim', 4), *[(x, y, z-.06) for x, y, z in (a, b)], .07)
+
+
+class Lean:
+    """A roof with one slope. Fields: x, y, front and back heights, base of the wall under it."""
+    def points(self, p):
+        l, r = p['x']
+        o = p.get('over', .25)
+        (a, b), (h, k) = p['y'], (p['front'], p['back'])
+        return {f'{side} {row}': (x, y, z) for side, x in (('left', l-o), ('right', r+o))
+                for row, y, z in (('front', a-o, h), ('back', b, k))}
+
+    def edges(self, p):
+        return [('left front', 'right front'), ('left back', 'right back'), ('left front', 'left back'), ('right front', 'right back')]
+
+    def draw(self, f, p):
+        q = self.points(p)
+        roof = [q[k] for k in ('left front', 'right front', 'right back', 'left back')]
+        f.start()
+        f.face(p.get('paint', SHINGLE), *roof)
+        f.face(SHADOW, *[(x, y, z-.1) for x, y, z in roof])
+        # The walls end level. Close the wedges between them and the slope.
+        (a, b), low = p['y'], p['base']
+        for x in p['x']:
+            f.face(p.get('gable', 1), (x, a, low), (x, b, low), (x, b, p['back']-.05), (x, a, p['front']-.05))
+        for y, z in ((a, p['front']), (b, p['back'])):
+            f.face(p.get('gable', 1), (p['x'][0], y, low), (p['x'][1], y, low), (p['x'][1], y, z-.05), (p['x'][0], y, z-.05))
+
+
 class Cornice:
     """Mouldings on brackets. Fields: x limits, top, out, high, y of the wall, brackets, drop."""
     def points(self, p):
@@ -291,5 +347,5 @@ class Awning:
             box(f, trim, (x-.07, x+.07), (y-.07, y+.07), (p['foot'], top-.3))
 
 
-kinds = dict(walls=Walls(), gable=Gable(), cornice=Cornice(), windows=Windows(), bays=Bays(),
+kinds = dict(walls=Walls(), gable=Gable(), hip=Hip(), lean=Lean(), cornice=Cornice(), windows=Windows(), bays=Bays(),
              chimney=Chimney(), sign=Sign(), opening=Opening(), awning=Awning())
