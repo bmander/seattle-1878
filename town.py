@@ -6,7 +6,7 @@ import gasworks
 import cove
 import mill_hill
 import house5, madison, front_wall, arthur, harness
-from grades import TIDE, bench, grades, plane
+from grades import TIDE, ZERO, bench, grades, plane
 import stewart as stewart_hill
 import plymouth_church,brown_church,schoolhouse,pioneer_place,cherry,denny_hill,sys,lava
 # Survey grid used by the original walk. X east along cross streets, Y up Front Street.
@@ -123,7 +123,18 @@ for a,b,w in samples:
 def axis(xs,lo,hi):
  a=sorted({x for x in xs if lo<=x<=hi});return [round(x+i*(y-x)/n,3) for x,y in zip(a,a[1:]) for n in [math.ceil((y-x)/4)] for i in range(n)]+[hi]
 xs=axis(cols,-325,155);ys=axis(rows,-870,700)
-grid=[[round(profile(x,y),3) for x in xs] for y in ys]
+# East of Fifth, where no photograph shows the ground, it takes the heights
+# printed at the crossings. The campus and the house S013 keep theirs.
+from scipy.interpolate import RBFInterpolator
+printed=[(x,y,feet*.3048+ZERO) for x,y,feet,_ in grades["outskirts"]["levels"]["points"] if 50<x<200 and -870<y<420]
+settle=RBFInterpolator([p[:2] for p in printed],[z-profile(x,y) for x,y,z in printed],smoothing=30)
+def settled(x,y):
+ kept=max(hypot(max(0,-71-x,x-112),max(0,-115-y,y-118)),0) ,hypot(x-151,y+245)-9
+ w=min([(x-18)/42,(y+868)/40,(440-y)/60]+[d/38 for d in kept])
+ if w<=0:return 0
+ w=min(1,w)
+ return w*w*(3-2*w)*float(settle([[x,y]])[0])
+grid=[[round(profile(x,y)+settled(x,y),3) for x in xs] for y in ys]
 def land(x,y):
  if x< -325:
   if not (apron[0]<=x and apron[1]<=y<=apron[3]):return -51.65
