@@ -216,6 +216,6 @@
  {"id": "H221", "at": [7750, 2768], "what": "Low house, gable to the south", "is": "S1409"},
  {"id": "H222", "at": [7832, 2734], "what": "One and a half storeys with gables to the west and south, porch on the south", "is": "S1410", "why": "The avenues above Sixth are drawn closer together than they lay. The place follows the street corners drawn round it."},
  {"id": "H223", "at": [7862, 2767], "what": "Low house, gable to the south", "is": "S1411", "why": "The avenues above Sixth are drawn closer together than they lay. The place follows the street corners drawn round it."},
- {"id": "H225", "at": [8450, 3112], "what": "one and a half storeys with a small gable over the long side and a low porch wing to the south, on upper Mill Street", "is": "S1413"},
- {"id": "H226", "at": [8545, 3095], "what": "small low building beside upper Mill Street", "is": "S1414"}
+ {"id": "H225", "at": [8450, 3112], "what": "one and a half storeys with a small gable over the long side and a low porch wing to the south, on upper Mill Street", "is": "S1413", "why": "The print draws upper Mill Street out of scale, and its street corners put this place north of the street. The building is drawn on the south side, so the model keeps it beside that side of the true street."},
+ {"id": "H226", "at": [8545, 3095], "what": "small low building beside upper Mill Street", "is": "S1414", "why": "The print draws upper Mill Street out of scale, and its street corners put this place north of the street. The building is drawn on the south side, so the model keeps it beside that side of the true street."}
 ]
