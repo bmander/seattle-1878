@@ -8577,24 +8577,48 @@
      [
       [
        [
-        -122.3345527,
-        47.59795947
+        -122.33455271,
+        47.59801253
        ],
        [
         -122.33431331,
-        47.59795947
+        47.59801253
        ],
        [
         -122.33431332,
-        47.59824189
+        47.59818972
        ],
        [
         -122.33455271,
-        47.59824189
+        47.59818972
        ],
        [
-        -122.3345527,
-        47.59795947
+        -122.33455271,
+        47.59801253
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33455138,
+        47.59819017
+       ],
+       [
+        -122.33437981,
+        47.59819017
+       ],
+       [
+        -122.33437981,
+        47.59824369
+       ],
+       [
+        -122.33455138,
+        47.59824369
+       ],
+       [
+        -122.33455138,
+        47.59819017
        ]
       ]
      ]
@@ -8607,7 +8631,7 @@
     "stage": "control",
     "control_ids": "CPH2OM2LUOW6E IUVYAVFQ3RF5K KW5PYU7C7WPMC ZSEFCIVZJMCRK",
     "views": "AQ AT AU",
-    "notes": "Sign ends, eave and smokestack are anchored. Earlier works interpreted from the 1880 print. The later outer sawmill and tower are omitted.",
+    "notes": "The sign ends, eave and smokestack are anchored. The north gable stands at the smokestack in AQ and in a stereo view labelled about 1878, which also has a gable at the south end. A hipped addition of six metres there shows in AT and AQ, and appears with them only. The outer sawmill and tower are omitted.",
     "source": "https://viewfinder.bmander.com/world?sta=3IE6CZ3OOZ7FI&focus=PHEDH73K5YXK6"
    }
   },
@@ -42233,7 +42257,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "T AC",
-    "notes": "A long low shed runs along the wharf south of Yesler's, behind a large barn. Two photographs from the south and west, one of 1878 to 1883 and one of about 1880 or later, show its east gable and long south side. It is shorter there than on the map of 1884. Glover draws it in 1878. It is set on the wharf of that map, a few metres north of where its line of sight first put it. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors and windows. North side.",
+    "notes": "A long low shed runs along the wharf south of Yesler's, behind a large barn. Two photographs from the south and west, one of 1878 to 1883 and one of about 1880 or later, show its east gable and long south side. It is shorter there than on the map of 1884. Glover draws it in 1878. It is set on the wharf of that map, a few metres north of where its line of sight first put it. Its south wall and east gable have no windows in the southern view. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors and windows on the west and north.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -42276,7 +42300,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "T AC",
-    "notes": "A gabled barn stands on the north side of the south wharf, its door to the water. Two photographs from the south place it and show one storey under a steep roof. Glover gives it two storeys in 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear openings.",
+    "notes": "A gabled barn stands on the north side of the south wharf, its door to the water. Two photographs from the south place it and show one storey under a steep roof. Glover gives it two storeys in 1878. The door stands south of the middle of the west gable. The southern view shows one small window in the south wall and a lean-to at its east end. The lean-to is left out, because no earlier view has it. By 1880 ballast lay heaped on the wharf beside the barn, and the heap is left out for the same reason. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -42319,7 +42343,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AC",
-    "notes": "A gabled shed of upright boards stands at the edge of the south wharf, a little askew. A photograph taken between 1878 and 1883 shows it, and Glover draws it in 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Doors.",
+    "notes": "A gabled shed of upright boards stands at the edge of the south wharf, a little askew. A photograph taken between 1878 and 1883 shows it, and Glover draws it in 1878. Its south wall and east gable are blank. The western view of about 1880 does not show it: the wharf was bare here then. So the shed of the southern view may be a second one on this place. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Doors.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -42362,7 +42386,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "T",
-    "notes": "A long shed of upright boards stands on the wharf west of Commercial Street, its plain south gable to the bay. A photograph from across the water, of about 1880 or later, shows it with a smaller shed against its west side. Glover draws the pair in 1878, and the map of 1884 gives the same outline. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors and windows on the north and east sides.",
+    "notes": "A long shed of upright boards stands on the wharf west of Commercial Street, its plain south gable to the bay. A photograph from across the water, of about 1880 or later, shows it with a smaller shed against its west side. Glover draws the pair in 1878, and the map of 1884 gives the same outline. Its west wall and south gable are blank. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors and windows on the north and east sides.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -49012,24 +49036,24 @@
      [
       [
        [
-        -122.33401142,
-        47.59813266
+        -122.33403675,
+        47.59812425
        ],
        [
-        -122.33401142,
-        47.59803373
+        -122.33402247,
+        47.59803392
        ],
        [
-        -122.33375474,
-        47.59803373
+        -122.33382411,
+        47.59804826
        ],
        [
-        -122.33375474,
-        47.59813266
+        -122.33383838,
+        47.59813859
        ],
        [
-        -122.33401142,
-        47.59813266
+        -122.33403675,
+        47.59812425
        ]
       ]
      ]
@@ -49041,8 +49065,8 @@
     "district": "Railroad wharf",
     "stage": "estimate",
     "control_ids": "",
-    "views": "AT",
-    "notes": "A long gabled building on the wharf behind the sash works. The photograph of the works of October 1880 shows its roof beside the great sign, and the map of 1884 has a building on this lot. Glover draws a tall building with rows of openings here in 1878. The photographs leave no room for one so high. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors and windows.",
+    "views": "AQ AT",
+    "notes": "A long gabled building on the wharf behind the sash works. The photograph of the works of October 1880 shows its roof beside the great sign, and that of 1883 shows its north wall beside the smokestack. A stereo view of the coal wharf labelled about 1878 has it too. The map of 1884 has a building on this lot. Glover draws a tall building with rows of openings here in 1878. The photographs leave no room for one so high. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -49055,24 +49079,24 @@
      [
       [
        [
-        -122.3339763,
-        47.59798064
+        -122.33400981,
+        47.59798279
        ],
        [
-        -122.33379011,
-        47.59798064
+        -122.33382467,
+        47.59799617
        ],
        [
-        -122.33379011,
-        47.59803101
+        -122.33383258,
+        47.59804625
        ],
        [
-        -122.3339763,
-        47.59803101
+        -122.33401772,
+        47.59803287
        ],
        [
-        -122.3339763,
-        47.59798064
+        -122.33400981,
+        47.59798279
        ]
       ]
      ]
