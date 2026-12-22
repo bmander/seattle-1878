@@ -157,12 +157,12 @@ def rotate(x=0,y=0,a=0):
  cx,cy,angle=x,y,a
 S=64
 bins=defaultdict(lambda:[[],[],[]])
-tile='base'
+tile=home='base'
 mask=0
 def chunk(x=0,y=0,l=0):
  global tile
  x,y=transform(x,y)
- tile='base' if not l else f'{math.floor(x/S)}_{math.floor(y/S)}_{l}'
+ tile=home if not l else f'{math.floor(x/S)}_{math.floor(y/S)}_{l}'
 def face(m,*pts,ao=26,uv=False):
  a,b,_=bins[tile];i=len(a)
  for j,p in enumerate(pts):
@@ -186,16 +186,17 @@ def pole(m,a,b,r,R=None,N=7):
  for i in range(N):
   face(m,p[i-1],p[i],q[i],q[i-1])
   face(m,p[i],p[i-1],a);face(m,q[i-1],q[i],b)
-def write(name,data,fileobj=None):
- a,b,signs=data
- v=np.array(a);pos=v[:,:3];lo=pos.min(0);step=np.maximum(pos.max(0)-lo,.001)/65535
- indices=np.array(b,'<i4')
- desc=dict(parts=[dict(name=name,origin=lo.tolist(),step=step.tolist(),count=len(v),indices=len(b))],signs=signs)
+def write(name,*tiles,fileobj=None):
+ parts=[];packed=[]
+ for (a,b,signs),part in zip(tiles,[name,'outer']):
+  v=np.array(a);pos=v[:,:3];lo=pos.min(0);step=np.maximum(pos.max(0)-lo,.001)/65535
+  indices=np.array(b,'<i4')
+  parts.append(dict(name=part,origin=lo.tolist(),step=step.tolist(),count=len(v),indices=len(b)))
+  packed+=[np.rint((pos-lo)/step).astype('<u2').view('u1').T.tobytes(),v[:,3:].astype('u1').T.tobytes(),
+           np.diff(indices,prepend=np.int32(0)).view('u1').reshape(-1,4).T.tobytes()]
  with gzip.GzipFile(str(root/(name+'.bin')),'wb',compresslevel=5,mtime=0,fileobj=fileobj) as f:
-  f.write((json.dumps(desc)+'\n').encode())
-  f.write(np.rint((pos-lo)/step).astype('<u2').view('u1').T.tobytes())
-  f.write(v[:,3:].astype('u1').T.tobytes())
-  f.write(np.diff(indices,prepend=np.int32(0)).view('u1').reshape(-1,4).T.tobytes())
+  f.write((json.dumps(dict(parts=parts,signs=[s for t in tiles for s in t[2]]))+'\n').encode())
+  for block in packed:f.write(block)
 # Terrain with shared vertices, cut around the original two Blender patches
 a,b,_=bins[tile]
 creek_indices=[]
@@ -958,11 +959,16 @@ methodist.grounds(sys.modules[__name__],methodist_walk)
 block28.build(sys.modules[__name__])
 import houses
 houses.build(sys.modules[__name__])
+import coal_wharf
+coal_wharf.build(sys.modules[__name__])
 import foliage
 plants=foliage.build(sys.modules[__name__])
 print(len(plants),'plants beyond the photographs')
 fittings.save()
-for k,data in bins.items():write(k,data)
+# Houses beyond the old edges are a mesh of their own in the first file. In the
+# mesh of the town they would coarsen the steps of its coordinates.
+outside_town=bins.pop('outer')
+for k,data in bins.items():write(k,data,*([outside_town] if k=='base' else []))
 # Tiles of an earlier bake that nothing stands on now.
 for old in root.glob('*_*_*.bin'):
  if old.stem not in bins:old.unlink()

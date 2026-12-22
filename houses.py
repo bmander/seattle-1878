@@ -335,7 +335,10 @@ def build(t):
         def register(x, y, w, d, _):
             t.footprints.append([x, y, w, d, t.angle])
             t.block(x, y, w, d)
+        x, y = b.row['at']
+        t.home = 'outer' if x > 480 or y > 680 else 'base'
         b.place(t, register, lambda x, y, w, d: t.block(x, y, w, d))
+    t.home = 'base'
 
 
 def corners(part, grow=0):
