@@ -435,7 +435,6 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   // Far plants stand in both passes, so that those before a house cover it.
   const groves = {};
   for (const [kind, x, y, z, h] of plants) {
-    if (kind === "Stump") continue;
     const d = (x * x + y * y) / 14700000;
     // The card shows a hardwood below 5.76 m and a fir above.
     (groves[Math.floor(x / 200) + "," + Math.floor(y / 200)] ??= []).push(

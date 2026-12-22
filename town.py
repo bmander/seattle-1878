@@ -959,6 +959,8 @@ methodist.grounds(sys.modules[__name__],methodist_walk)
 block28.build(sys.modules[__name__])
 import houses
 houses.build(sys.modules[__name__])
+import coal_wharf
+coal_wharf.build(sys.modules[__name__])
 import foliage
 plants=foliage.build(sys.modules[__name__])
 print(len(plants),'plants beyond the photographs')

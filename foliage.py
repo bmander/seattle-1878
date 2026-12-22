@@ -3,7 +3,7 @@
 Nothing here is evidence. The print of 1878 shows which land was cleared
 (glover/ground_*.json), rows of fruit trees around the houses, brush on the
 bluff and tall firs left standing among the lots. Photographs of the 1870s add
-the stumps. Each place is drawn from its own seed, so a new house moves only
+the stumps, felled trunks and tall dead firs. Each place is drawn from its own seed, so a new house moves only
 the plants beside it. Views, streets and walks stay open.
 """
 from math import cos, floor, hypot, pi, sin
@@ -16,7 +16,7 @@ import houses
 
 STEP = 13
 # Land with hand-made planting, from photographs: left as it is.
-PLANTED = [(-325, 25, -870, 520), (-545, -325, -160, 304), (-71, 112, -115, 118)]
+PLANTED = [(-325, 25, -870, 520), (-545, -325, -160, 304), (-490, -325, 304, 338), (-71, 112, -115, 118)]
 
 
 def inside(x, y, ring):
@@ -116,9 +116,15 @@ def build(t):
                 continue
             clump = .5+.5*sin(x*.021+1.7*sin(y*.013))*cos(y*.019-x*.006)
             if x < shore+75 and y > 280:  # the bluff
-                if what < .42:
+                # Firs still covered it north of Pike in the view of 1876. Farther
+                # north the view of about 1881 shows stumps and felled trunks.
+                if y < 640 and what < .34:
+                    plant('Fir', x, y, 12+17*size, turn, 2.4)
+                elif y > 640 and what < .3:
+                    plant('Log' if what < .14 else 'Stump', x, y, 4+9*size if what < .14 else .7+1.2*size, turn, .8)
+                elif what < .62:
                     plant('Brush', x, y, 1.2+1.8*size, turn, 1, .8)
-                elif what < .62*clump+.42:
+                elif what < .3*clump+.62:
                     plant('Alder', x, y, 3.5+3*size, turn, 1.6)
                 continue
             if any(inside(x, y, ring) for ring in plan['cleared']):
@@ -128,8 +134,12 @@ def build(t):
                     plant('Fir', x, y, 15+19*size, turn, 3.2, 4)
                 elif what < .2*wild:
                     plant('Fir', x, y, 3+6*size, turn, 1.2)
-                elif what < .2+.17*wild:
+                elif what < .2+.15*wild:
                     plant('Stump', x, y, .7+1.3*size*size, turn, .8)
+                elif what < .2+.19*wild:
+                    plant('Log', x, y, 4+8*size, turn, .8)
+                elif what < .2+.225*wild:
+                    plant('Snag', x, y, 9+20*size, turn, .5, 4)
                 elif what < .5+.16*clump:
                     plant('Brush', x, y, .9+1.3*size, turn, .9, .8)
                 elif what > .97:

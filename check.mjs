@@ -2199,7 +2199,7 @@ assert(sound.height(-4250, 0) > 40 && sound.height(636, 0) > 75);
   // Plants keep out of houses and away from the hand-planted ground.
   const parts = map.inventory.flatMap((s) => s.parts || []);
   for (const [kind, x, y] of map.foliage) {
-    assert(["Fir", "Fruit", "Maple", "Alder", "Brush", "Stump"].includes(kind));
+    assert(["Fir", "Fruit", "Maple", "Alder", "Brush", "Stump", "Log", "Snag"].includes(kind));
     assert(!(x > -325 && x < 25 && y > -870 && y < 520), "Plant among photographs at " + [x, y]);
     assert(!parts.some(([a, b, w, d]) => Math.abs(a - x) < w / 2 && Math.abs(b - y) < d / 2), "Plant in a house at " + [x, y]);
   }
@@ -2223,7 +2223,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   // Houses in houses/ come and go with their records. The hand-kept register does not.
   const count = stage => sites.filter(s => s.stage === stage && !s.record).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[131,161,15]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[131,162,15]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){
