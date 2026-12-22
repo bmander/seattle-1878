@@ -504,8 +504,13 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   const hills = relief(shore, scene, terrain, trees, true, patch.bounds, city, stock);
   relief(ranges, scene, terrain, trees, false);
   scene.add(hem(city, terrain));
+  // Smaller faces near the town. With two triangles of 42 km the water was left
+  // out in some directions, seen from low on the beach.
+  const lines = [-21000, -6000, -2500, -1200, -600, -300, 0, 300, 600, 1200, 2500, 6000, 21000];
+  const water = new T.PlaneGeometry(42000, 42000, lines.length - 1, lines.length - 1), at = water.attributes.position;
+  for (let i = 0; i < at.count; i++) at.setXY(i, lines[i % lines.length], -lines[Math.floor(i / lines.length)]);
   const sea = new T.Mesh(
-    new T.PlaneGeometry(42000, 42000),
+    water,
     new T.ShaderMaterial({
       uniforms: {
         ...uniforms,
