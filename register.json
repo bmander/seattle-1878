@@ -562,7 +562,7 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "S shows the west gable from the bay: a loft door with a small light beside it, and a wide door between two windows.",
   "parts": [
    [
     -358.1666,
@@ -691,7 +691,7 @@
    }
   ],
   "views": [],
-  "notes": "Both wharf views show two tall windows facing Front, with the entrance set back to the right. G separates the chimneys and the receding roofs. Point 325 locates the gable. The depth of the side room is estimated.",
+  "notes": "Both wharf views show two tall windows facing Front, with the entrance set back to the right. G separates the chimneys and the receding roofs. Point 325 locates the gable. S and F show the second part as its own gable, with the ridge running south, a porch in the corner and a chimney. G gives the distance of its ridge from the street, and the valley of the two roofs agrees. The rear is not seen.",
   "parts": [
    [
     -297.96652,
@@ -701,10 +701,10 @@
     0
    ],
    [
-    -297.24652,
-    -380.5896,
-    8.14,
-    3.08,
+    -295.49652,
+    -380.6596,
+    5.6,
+    3.29,
     0
    ]
   ],
@@ -967,14 +967,14 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "S shows five narrow sash in one row upstairs, a pale band under them and the sign at the upper left. The front runs south to the clock shop. The shop front below, the roof and the depth are inferred.",
   "parts": [
    [
-    -301.48,
-    -427.0,
+    -301.92048,
+    -427.35,
+    12.75,
     9,
-    12.08,
-    0
+    -1.5708
    ]
   ],
   "mesh": "town"
@@ -2211,14 +2211,16 @@
     "feature": "hh give me a better name"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "T"
+  ],
+  "notes": "S and T show a long roof from north to south with a steep gable in its middle, over a recessed veranda. They put the ridge about 1.2 m east of point 97, which rests on the two Cherry Street views and AG. The point is kept as a reference. The rear, the depth and the inner wall of the veranda are estimates.",
   "parts": [
    [
-    11.74076,
-    -457.53112,
-    9,
-    11,
+    7.2,
+    -452.75,
+    10.8,
+    6.2,
     -1.5708
    ]
   ],
@@ -2236,15 +2238,24 @@
     "feature": "Burnett home west peak"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "S"
+  ],
+  "notes": "S, T and AL show a white west gable over a dark veranda and a lower wing to the north. They place it 5 m east and 2.5 m north of point 12, which rests mostly on views of 1865 to 1877. The point is kept as a reference. In S it falls 16 pixels to the right of the peak. The wing is seen only from the west. Rear walls and depth are estimates.",
   "parts": [
    [
-    1.02461,
-    -391.23967,
-    10.2,
-    11.5,
+    5.05,
+    -388.7,
+    5.8,
+    9.5,
     -1.5708
+   ],
+   [
+    4.7,
+    -383.39,
+    5,
+    4.8,
+    3.14159
    ]
   ],
   "mesh": "town"
@@ -2262,14 +2273,21 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "S shows the west gable with one attic sash, a tall stack behind the peak and a long low range to the south. T and AL add a small gable to the north. The rear is not seen.",
   "parts": [
    [
-    -40.89851,
+    -41.19851,
     -443.30335,
-    9.4,
-    11.6,
+    5.8,
+    10.5,
     -1.5708
+   ],
+   [
+    -39.94851,
+    -451.55835,
+    6,
+    10.69,
+    0
    ]
   ],
   "mesh": "town"
@@ -2287,13 +2305,13 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "A white house with a long roof, a small gable over a veranda and a wide south gable stands here in P, AG, AD and AM, views of 1865 to 1877, and on the print of 1878. It is gone from T of about 1880, from AL of 1881–82 and from the 1884 map. The lines of the four views do not meet well. The place may be 5 m off, and point 215 is kept as a reference. Its marks in the two Cherry Street views belong to another roof. The photographs put the roof about 1.5 m higher than here, over ground that the printed street heights support.",
   "parts": [
    [
-    -153.23883,
-    -480.87972,
-    9.82,
-    13,
+    -157.8,
+    -477.6,
+    9.4,
+    5.6,
     -1.5708
    ]
   ],
@@ -2342,12 +2360,12 @@
    }
   ],
   "views": [],
-  "notes": "The Little White Church was dedicated on May 15, 1855. The congregation dates a photograph showing a tall, pale spire to 1878. The library dates copies later. The walk uses the spire, while seven earlier viewpoints show the square belfry with four corner pinnacles. The date of the alteration is unresolved.",
+  "notes": "The Little White Church was dedicated on May 15, 1855. The congregation dates a photograph showing a tall, pale spire to 1878. The library dates copies later. The walk uses the spire, while seven earlier viewpoints show the square belfry with four corner pinnacles. The date of the alteration is unresolved. The spire and hall stand half a metre north of point 332, where S shows them.",
   "parts": [
    [
     -193.24268,
-    -445.4074,
-    7.68,
+    -444.9324,
+    7,
     18.28,
     -1.5708
    ]
@@ -3941,12 +3959,12 @@
    }
   ],
   "views": [],
-  "notes": "The hanging clock is solved. Shop width, windows and cornice are inferred from C, G, H and S. Occupancy in 1878 uncertain.",
+  "notes": "The hanging clock is solved. S shows a front of 6.5 m with a small pediment, two tall sash and a narrow door between them, and crossed rails on the deck over the walk. The clock hangs at the south corner. Shop front and depth are inferred. Occupancy in 1878 uncertain.",
   "parts": [
    [
     -300.20228,
-    -439.8411,
-    10.4,
+    -437.15,
+    6.5,
     12.7,
     -1.5708
    ]
@@ -5443,10 +5461,10 @@
   "mesh": "town",
   "parts": [
    [
-    -133.69493,
-    -455.16891,
-    6.72,
-    9.6,
+    -137.7,
+    -456.5,
+    6.6,
+    8,
     -1.5708
    ]
   ],
@@ -5458,10 +5476,12 @@
    }
   ],
   "views": [
-   "P"
+   "P",
+   "S",
+   "T"
   ],
   "source": "https://viewfinder.bmander.com/world?sta=W6CV2RO7JXASE&focus=T6XVQBDTIYWPQ",
-  "notes": "The low peak can be picked out below Three Posts in AG and AD. Its west end is fixed. Hidden dimensions, hillside cut and openings are estimates."
+  "notes": "S and T show a white west gable with a small attic sash and a low dark roof in front. They place it 3.5 m west of point 99, which rests on seven views of 1865 to 1877. AG and P show a boarded barn at that place. It may be the same building before it was painted, or an earlier one. The point is kept as a reference. Depth, openings below the eave and the hillside cut are estimates."
  },
  {
   "id": "S430",
@@ -6393,21 +6413,21 @@
   "district": "Columbia Street",
   "parts": [
    [
-    -257.46,
+    -258.76,
     -397.1179,
-    7.24,
-    5.28,
+    4.64,
+    3.6,
     0
    ],
    [
-    -257.25,
-    -393.1479,
-    6.7,
-    2.58,
+    -258.55,
+    -393.6679,
+    4.1,
+    3.3,
     0
    ]
   ],
-  "notes": "Look for the two windows at different distances from the peak and the long low roof on the left. A small dwelling with a south porch occupies this part of block 37 in 1884. The similar plan helps place the cottage, though it cannot date it. Its presence in May 1878 is provisional. Peterson’s S is dated 1880–81 in the project.",
+  "notes": "Look for the two windows at different distances from the peak and the long low roof on the left. A small dwelling with a south porch occupies this part of block 37 in 1884. The similar plan helps place the cottage, though it cannot date it. S sets the narrow gable and the lean-to to its north. The depth of 4.6 m follows the plan. Its presence in May 1878 is provisional. Peterson’s S is dated 1880–81 in the project.",
   "views": [
    "S"
   ],
@@ -6502,13 +6522,20 @@
    ],
    [
     -188.87309,
-    -430.00968,
+    -430.77468,
     2.76,
-    9.18,
+    7.65,
+    0
+   ],
+   [
+    -190.00309,
+    -425.36968,
+    5.6,
+    3.16,
     0
    ]
   ],
-  "notes": "The Seattle Public Library caption identifies the corner house as the parsonage built in 1875. Two narrow upstairs windows sit above the veranda in Peterson S. Across the bay, T separates the roof from the Methodist church. The white triangle in AL supports the position. AM and AD may show it before 1878. The 1884 plan shows a dwelling with a porch on two sides and a rear wing. Peiser’s 1886 parade view catches the stairs, brackets and fence at its right edge. The 1879 directory places the clergyman Isaac Dillon at this corner. The exact stair, trim date and May 1878 occupancy are uncertain.",
+  "notes": "The Seattle Public Library caption identifies the corner house as the parsonage built in 1875. Two narrow upstairs windows sit above the veranda in Peterson S. Across the bay, T separates the roof from the Methodist church. The white triangle in AL supports the position. AM and AD may show it before 1878. The 1884 plan shows a dwelling with a porch on two sides and a rear wing. S also shows a white cross gable at the north end, over the return of the porch. Peiser’s 1886 parade view catches the stairs, brackets and fence at its right edge. The 1879 directory places the clergyman Isaac Dillon at this corner. The exact stair, trim date and May 1878 occupancy are uncertain.",
   "views": [
    "S",
    "T",

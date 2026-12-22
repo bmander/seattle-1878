@@ -19,7 +19,6 @@ def sites(cp):
  yield 427,'Wagon and blacksmith shop',85.85,-78.8,8.0,15.65,pi/2,-45.21,-47.78,-51.2,16
  yield 428,'Dark cross-gable beside white house',109.34,-123.15,5.06,8.85,-pi/2,-44.23,-46.53,-51.30,16
  for sid,name,i,w,d,rise,h,paint in [
-  (429,'White gable behind the Yesler house',99,6.72,9.6,2.05,5.04,2),
   (430,'Small gable east of Three Posts',98,6.48,8.6,1.74,4.82,1),
   (431,'D. R. Lord home',216,8.76,11.2,2.66,6.18,2)]:
   u,v,z=cp(i)
@@ -31,7 +30,7 @@ def parts(row):
  if sid==426:yield [*world(u,v-2.175),5.00,4.35,angle]
 
 def grade(x,y,h):
- # Three measured ridge ends sit at or very close to the old interpolated
+ # These measured ridge ends sit at or very close to the old interpolated
  # terrain. Ease into small level house pads without moving the controls.
  for a,b,w,d,z,radius in grades["ridge_pads"]["pads"]:
   dist=max(0,abs(x-a)-w/2-2.5,abs(y-b)-d/2-2.5)
@@ -169,8 +168,8 @@ def build(t,frame,register,barrier,cp,glass,entry,lettering):
    t.chunk(x,y,2);planks(x,y,w,z,e,top-e)
    x,y=frame(u+d*.5,v-w/2,0,2);planks(x,y,d,z,e)
   else:
-   # Three separate cross-street roofs. AD and AG show plank sides
-   # and plain ends below Three Posts, a gallery at the upper house.
+   # Two separate cross-street roofs. S429, the third, is in measured.py.
+   # AG shows a plain end below Three Posts, a gallery at the upper house.
    if sid==431:
     entry(x,y-.04,z,2.52)
     for a in [-2.56,2.56]:glass(x+a,y-.05,z+.61,1.05,1.69,6)
@@ -181,8 +180,7 @@ def build(t,frame,register,barrier,cp,glass,entry,lettering):
     B(17,x+1.5,y+6.2,top-1.41,.49,.56,2)
    else:
     door(x,y,z,1.05,2.11)
-    if sid==430:
-     for k in [-1.94,1.94]:glass(x+k,y-.08,z+.71,.76,1.21,6)
+    for k in [-1.94,1.94]:glass(x+k,y-.08,z+.71,.76,1.21,6)
    x,y=frame(u+w*cos(r)/2,v+w*sin(r)/2,r+pi/2,1)
    for j in range(3):glass(x+d*(j+.5)/3,y-.06,z+.7,.89,1.42,6)
  # Interrupted plank runs along each group of doors and a narrow crossing.

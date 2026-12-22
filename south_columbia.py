@@ -47,7 +47,7 @@ peaks={n:fit(n)[0] for n in picks}
 # returns are scaled from Sanborn 1884 block 31 and remain provisional.
 houses={
  497:(9.32,6.52,3.48,2,"First Methodist parsonage",
-      "The Seattle Public Library caption identifies the corner house as the parsonage built in 1875. Two narrow upstairs windows sit above the veranda in Peterson S. Across the bay, T separates the roof from the Methodist church. The white triangle in AL supports the position. AM and AD may show it before 1878. The 1884 plan shows a dwelling with a porch on two sides and a rear wing. Peiser’s 1886 parade view catches the stairs, brackets and fence at its right edge. The 1879 directory places the clergyman Isaac Dillon at this corner. The exact stair, trim date and May 1878 occupancy are uncertain."),
+      "The Seattle Public Library caption identifies the corner house as the parsonage built in 1875. Two narrow upstairs windows sit above the veranda in Peterson S. Across the bay, T separates the roof from the Methodist church. The white triangle in AL supports the position. AM and AD may show it before 1878. The 1884 plan shows a dwelling with a porch on two sides and a rear wing. S also shows a white cross gable at the north end, over the return of the porch. Peiser’s 1886 parade view catches the stairs, brackets and fence at its right edge. The 1879 directory places the clergyman Isaac Dillon at this corner. The exact stair, trim date and May 1878 occupancy are uncertain."),
  498:(8.56,5.72,2.85,1,"Atwood house · probable site",
       "A library caption calls the house beyond the church the Atwood house. This is the lower gable to the right of the church in Peterson S. The identification is tentative. A tree interrupts the pair of windows. The gable above a porch in AD is a possible earlier view. Its sightline misses the one from S by about a metre. The first dwelling south of the church in the 1884 plan supports the lot choice. Its exact setback, rear addition and presence in May 1878 remain uncertain."),
 }
@@ -57,8 +57,14 @@ def rows():
 
 def wing(n,main):
     x,y,d,w,_=main
-    if n==497:return [x+d/2+1.38,y+.20,2.76,9.18,0]
+    if n==497:return [x+d/2+1.38,y-.565,2.76,7.65,0]
     return [x+d/2+1.96,y-.9,3.92,3.78,0]
+
+def north(main):
+    """The north part of the parsonage, against the main block. S gives its
+    ridge and west eave. Its ridge runs north, 9.9 m behind the west gable."""
+    x,y,d,w,_=main
+    return [x-d/2+9.57,y+w/2+1.58,5.6,3.16,0]
 
 def grade(x,y,h):
     # Keep the uphill returns clear of the natural hill. Preserve the
@@ -94,7 +100,7 @@ def grounds(t,porches):
     s.boards(-168.05,y,foot,y,1.2)
     for i,(a,b,h,r) in enumerate([
         (-207,-424.95,1.04,.7),(-206,-435.5,1.24,.66),(-202.6,-436.23,2.04,.42),
-        (-199.4,-436.51,1.71,.46),(-186.08,-436.6,5.7,.39),(-188,-423.42,1.2,.48),
+        (-199.4,-436.51,1.71,.46),(-186.08,-436.6,5.7,.39),(-187.9,-423.1,1.2,.4),
         (-177.8,-431.42,5.5,.41),(-174.7,-435.4,5.9,.42),(-172.6,-440,7.8,.45),
         (-163.1,-438.7,5.27,.46),(-170.3,-424.8,2.16,.4),(-151.5,-446.7,6.41,.46),
         (-196.8,-459.7,4.55,.55),(-188.3,-463,5.75,.46),(-205.5,-452,2.1,.56)]):
