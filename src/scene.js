@@ -88,7 +88,7 @@ function woodland(trees, material, scene) {
     const ring = (a, r, v) => [x + r * Math.cos(a), y + r * Math.sin(a), z + v * h];
     if (kind === "Young") {
       // A low fir with its boughs down to the ground, in a few faces.
-      const wide = s * 0.24 * 10;
+      const wide = s * 0.3 * 10;
       for (let i = 0; i < 4; i++)
         for (let j = 0; j < 5; j++) {
           const a = rot + i * 1.9 + j * 1.257 + rand() * 0.2, base = 0.04 + 0.22 * i;

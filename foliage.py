@@ -119,6 +119,9 @@ def build(t):
         z = t.land(x, y) if xs[0] <= x <= xs[-1] and ys[0] <= y <= ys[-1] else houses.distant(x, y)
         if z < houses.TIDE+1.5:
             return
+        # AY shows close scrub on this bank in 1878, and one old fir: glover/ground_yards.json.
+        if kind == 'Fir' and x < -255 and 330 < y < 760:
+            h = min(h, 9)
         if kind == 'Fir':
             h = max(2, houses.skyline(x, y, z+h, 0, 1050)-z)
         if kind in ('Fir', 'Fruit', 'Maple', 'Alder'):

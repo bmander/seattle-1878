@@ -17,7 +17,8 @@ import houses
 import trees
 
 # The width of a crown for its height, and the room it needs beside a wall.
-CROWN = {'Fir': .17, 'Young': .24, 'Fruit': .31, 'Maple': .31, 'Alder': .31, 'Brush': .5, 'Stump': .5, 'Log': .1, 'Snag': .05}
+REACH = 61    # src/city.js lets nobody walk farther east
+CROWN = {'Fir': .17, 'Young': .3, 'Fruit': .31, 'Maple': .31, 'Alder': .31, 'Brush': .5, 'Stump': .5, 'Log': .1, 'Snag': .05}
 
 
 @lru_cache(None)
@@ -32,13 +33,13 @@ def outlines():
 
 
 def walks(t):
-    """Plank walks. Beyond the walkable town they are a strip of the same pale colour."""
+    """Plank walks. Beyond Fifth, where nobody can walk, they are a strip of the same pale colour."""
     from fences import ground
     height = ground(t)
     kept, t.street.rng = t.street.rng, Random(187869)
     for row in book()['walks']:
         for (x, y), (u, v) in zip(row['line'], row['line'][1:]):
-            if max(x, u) < t.xs[-1]:
+            if min(x, u) < REACH:
                 t.street.boards(x, y, u, v, row['width'])
                 continue
             n = ceil(hypot(u-x, v-y)/6)
@@ -104,6 +105,13 @@ def plants(t, made):
         taken.setdefault(cell, []).append((x, y, min(wide, 2.5)))
         rows.append([kind, round(float(x), 1), round(float(y), 1), round(float(z), 2), round(float(h), 1), round(turn, 1)])
 
+    for mark in book()['landmarks']:
+        for i, (kind, x, y, h, low) in enumerate(mark['rows']):
+            z, turn = height(x, y), i*1.7 % 6.28
+            taken.setdefault((floor(x/8), floor(y/8)), []).append((x, y, 2.5))
+            if low:
+                rows.append(['Snag', x, y, round(float(z), 2), round(h*.93, 1), round(turn, 1)])
+            rows.append([kind, x, y, round(float(z+low), 2), round(h-low, 1), round(turn, 1)])
     for i, (kind, x, y, h) in enumerate(book()['trees']):
         plant(kind, x, y, h, i*2.4 % 6.28)
     for group in book()['groups']:

@@ -2252,9 +2252,10 @@ assert(sound.height(-4250, 0) > 40 && sound.height(636, 0) > 75);
     return b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a ? !odd : odd;
   }, false);
   const near = (x, y) => [[0, 0], [0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1]].map(([a, b]) => [x + a, y + b]);
-  const placed = (kind, x, y) => yards.trees.some(([k, a, b]) => k === kind && Math.hypot(a - x, b - y) < 0.1) ||
+  const placed = (kind, x, y) => yards.landmarks.some((g) => g.rows.some(([, a, b]) => Math.hypot(a - x, b - y) < 0.1)) ||
+    yards.trees.some(([k, a, b]) => k === kind && Math.hypot(a - x, b - y) < 0.1) ||
     yards.groups.some((g) => g.mix.some(([k]) => k === kind) && near(x, y).some((p) => within(...p, g.ring)));
-  for (const row of [...yards.groups, ...yards.walks, ...yards.worn, ...yards.rough]) assert(row.photo);
+  for (const row of [...yards.landmarks, ...yards.groups, ...yards.walks, ...yards.worn, ...yards.rough]) assert(row.photo);
   const parts = map.inventory.flatMap((s) => s.parts || []);
   for (const [kind, x, y] of map.foliage) {
     assert(["Fir", "Fruit", "Maple", "Alder", "Brush", "Stump", "Log", "Snag", "Young"].includes(kind));
