@@ -2,7 +2,7 @@ import {pointTrips,onPoint} from "./peninsula.js";
 import {register} from "./register.js";
 import L from "leaflet";
 import { fromScene } from "./coords.js";
-import controls from "../public/survey/controls.json" with { type: "json" };
+import { photos } from "./controls.js";
 import streets from "../public/survey/streets.json";
 import { boardwalkPath, wharfPath, denny, cherry, path, point, stops } from "./itinerary.js";
 const $ = (id) => document.getElementById(id);
@@ -82,7 +82,7 @@ export function showMap(pose, city, jump, photo, visit) {
       ...denny.map(ll),
       ll([0, 0]),
       ...wharfPath(city).map(ll),
-      ...controls.photos.map((q) => [q.lat, q.lng]),
+      ...photos.map((q) => [q.lat, q.lng]),
     ]);
     fit = () =>
       atlas.fitBounds(fits, {
@@ -185,7 +185,7 @@ export function showMap(pose, city, jump, photo, visit) {
       L.circleMarker(path.at(-1),{radius:6,weight:2,color:"white",fillColor:"#a64229",fillOpacity:1}).addTo(feature).bindTooltip(name).on("click",open);
     }
     const cameras = [];
-    for (const [i, q] of controls.photos.entries()) {
+    for (const [i, q] of photos.entries()) {
       const loc = [q.lat, q.lng],
         f = q.axes[2],
         a = Math.atan2(f[1], f[0]),

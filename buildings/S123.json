@@ -1,0 +1,35 @@
+{
+ "about": ["Livery stable", "Tall false front over a long pitched roof. O reads Livery on its board. The stable is in every photograph of the street from the 1860s on."],
+ "district": "Commercial Street",
+ "at": ["wall", "south+wide"],
+ "facing": "west",
+ "sizes": {"wall": 8.959, "south": -120.451, "wide": 9.593, "floor": -52.0, "crown": -42.477, "proud": 0.499, "ridge": -42.532, "eave": -46.0,
+  "signl": 1.503, "signr": 7.699, "signlow": -44.318, "signhigh": -43.579, "head": -48.6},
+ "priors": {"wall": [9.05, 0.15], "south": [-120.73, 0.3], "wide": [9.3, 2], "floor": [-52, 0.1], "crown": [-42.6, 1], "proud": [0.6, 0.3], "ridge": [-43.1, 1], "eave": [-46, 0.8],
+  "signl": [1.5, 1.5], "signr": [7.5, 1.5], "signlow": [-45.2, 1], "signhigh": [-44, 1], "head": [-48.6, 0.3]},
+ "pieces": {
+  "front": {"kind": "walls", "x": [0, "wide"], "y": [0, 0.3], "z": ["floor", "crown-.05"], "paint": 4, "trim": 4},
+  "body": {"kind": "walls", "x": [0, "wide"], "y": [0.3, 24], "z": ["floor", "eave"], "paint": 1, "trim": 4},
+  "roof": {"kind": "gable", "x": [0, "wide"], "y": [0.3, 24], "eave": "eave", "ridge": "ridge", "over": 0.2},
+  "cornice": {"kind": "cornice", "x": [0, "wide"], "top": "crown", "out": "proud", "high": 0.4, "end": 0.1},
+  "sign": {"kind": "sign", "x": ["signl", "signr"], "z": ["signlow", "signhigh"], "out": 0.06, "text": "LIVERY", "paint": 4},
+  "stalls": {"kind": "opening", "x": ["wide*.32", "wide*.68"], "z": ["floor", "head"], "door": 0},
+  "awning": {"kind": "awning", "x": [0, "wide"], "top": -47.62, "out": "wall-6.4", "rise": 0.25, "foot": "floor", "posts": 4, "paint": 15},
+  "office": {"kind": "windows", "at": ["wide*.14", "wide*.86"], "sill": "floor+1", "high": 1.8, "wide": 0.9, "panes": [2, 4]},
+  "loft": {"kind": "windows", "at": ["wide*.3", "wide*.5", "wide*.7"], "sill": "floor+4", "high": 1.6, "wide": 0.8, "panes": [2, 4]}
+ },
+ "footprint": ["body"],
+ "guessed": ["Depth of 24 m", "Width of the stable door", "Eaves, hidden by the shop next door", "Loft windows, faint in O", "How far north its awning ran", "North and rear walls"],
+ "fit": ["N", "O"],
+ "picks": {
+  "N": {
+   "cornice left outer": [1362, 607], "cornice right outer": [1387, 583], "front left bottom to front left top": [[1373, 660], [1373, 615]],
+   "front right bottom to front right top": [[1404.5, 650], [1404.5, 600]], "roof ridge front to roof ridge back": [[1410, 595.5], [1445, 597]]
+  },
+  "O": {
+   "cornice left outer": [1377, 557], "cornice right outer": [1412, 530], "front left bottom to front left top": [[1391.5, 680], [1391.5, 570]],
+   "front right bottom to front right top": [[1432, 610], [1432, 560]], "roof ridge front to roof ridge back": [[1440, 544.5], [1494, 547.5]],
+   "sign left top": [1396, 585], "sign right top": [1424, 573], "sign left bottom": [1397, 607], "sign right bottom": [1424, 598]
+  }
+ }
+}

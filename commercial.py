@@ -38,12 +38,9 @@ def section(v,z):
   return (z-drop*crown)*(1-outside)+FLAT*outside
  return [h(u) for u in cols]
 sections=[section(v,z) for v,z in grade]
-# The walk and the next shop end where the buildings fitted to photographs do.
-def fitted(key):
- return json.loads((Path(__file__).resolve().parent/'buildings'/(key+'.json')).read_text())['sizes']
-hotel,shop=fitted('S398'),fitted('S397')
+# The west walk ends where New England House, fitted to photographs, does.
+hotel=json.loads((Path(__file__).resolve().parent/'buildings/S398.json').read_text())['sizes']
 hotel_south=round(-hotel['south'],2)
-shop_north=round(-shop['south']-shop['wide'],2)
 # Walk panels: west/east, southward limits, two plank edges, start/end Z.
 # M shows a near continuous elevated walk. N places the two Main Street
 # shoulders at different heights. No deck bridges either cross street.
@@ -56,21 +53,21 @@ walks=[
  ('E',33.1,55,6.27,10.59,-51.84,-51.97),
  ('E',55,81.95,6.27,10.55,-51.97,-52.20),
  ('E',81.95,90.58,6.27,10.45,-52.20,-52.16),
- ('W',103.1,124.26,-12.85,-8.73,-51.97,-51.85),
- ('W',124.26,136.16,-14.55,-8.73,-51.85,-51.71),
- ('W',136.16,156.92,-14.5,-8.73,-51.71,-51.4),
- ('W',156.92,hotel_south,-12.0,-8.73,-51.4,-51.15),
- ('E',102.95,121,6.55,9.24,-52.16,-52.04),
- ('E',121,131.9,6.55,9.34,-52.04,-51.95),
- ('E',131.9,163.42,6.42,9.36,-51.95,-51.68),
- ('E',163.42,176.15,6.48,9.28,-51.68,-51.54),
+ ('W',102.5,130.7,-12.3,-8.73,-51.97,-51.62),
+ ('W',130.7,148.7,-12.3,-8.73,-51.62,-51.37),
+ ('W',148.7,157.2,-12.3,-8.73,-51.37,-51.2),
+ ('W',157.2,hotel_south,-12.3,-8.73,-51.2,-51.05),
+ ('E',102.5,120.5,6.4,9.1,-52.16,-52.04),
+ ('E',120.5,130.4,6.4,9.1,-52.04,-51.95),
+ ('E',130.4,159,6.4,9.45,-51.95,-51.42),
+ ('E',159,176.15,6.4,9.45,-51.42,-51.32),
  ('E',196.05,214.38,6.67,9.64,-51.20,-51.20)]
 def walk_z(side,s):
  for a,l,r,_,__,z,k in walks:
   if a==side and l-.01<=s<=r+.01:return z+(k-z)*(s-l)/(r-l)
  raise ValueError((side,s))
 # Siting schedule. Width is an interval along the street, except at the
-# two measured bank and Brunswick walls, where the endpoints govern.
+# measured bank wall, where the endpoints govern.
 # Buildings measured from photographs have a file in buildings/ instead.
 # ID, side, wall u, start, end, depth, top, floors, bays, material, name,
 # source frame(s), controls, evidence and limitations.
@@ -80,28 +77,17 @@ lots=[
  ('S130','W',-10.77,56.34,67.78,14,-44.94,1,4,24,'Commercial Street · stepped parapet','M N',[168],'Control 168 fixes the parapet at the south end. The sign band and bay spacing are inferred.'),
  ('S393','W',-11.18,67.87,77.55,17,-46.09,1,3,1,'Horton bank · north neighbor','AO M',[],'Low cornice and storefront beside the stone bank visible in AO and M. Rear depth estimated.'),
  ('S138','W',-11.25,77.63,87.27,16,-45.867,1,3,24,'Dexter Horton & Co.','AO M N',[85,86,82],'Stone front with three arched openings in AO. Control 82 fixes the top step. M and AO show different walk levels. Roof and return inferred.'),
- ('S132','W',-11.45,103.1,111.31,17,-40.17,2,3,20,'Bookbinder frontage','N O AI',[109],'The pole meets the tall roofline in N. Short frontage and larger rear volume inferred from the 1884 bookbindery lot.'),
- ('S394','W',-11.62,111.4,124.2,16,-46.0,1,5,18,'Beer Hall frontage','N AI O',[],'N shows a projecting Beer Hall board and a lower shop beyond the miners’ supplies sign. Internal partitions unknown.'),
- ('S139','W',-13.21,124.26,129.94,13,-42.48,2,3,24,'San Francisco Store','AN N O',[92,91],'AN shows the bracketed cornice. N shows the miners’ supplies sign. The later shop name may differ.'),
- ('S140','W',-14.12,130.02,136.16,13,-44.6,1,3,2,'W. A. Jennings','AN N',[94,93],'N and AN constrain the short parapet and the tall divided glazing. The sign refers to an earlier occupant.'),
- ('S395','W',-12.17,136.23,147.13,15,-45.15,1,4,20,'West side · narrow display bays','N O',[],'N shows dark, narrow openings beyond the two-storey shop. Wall depth and exact length inferred.'),
- ('S396','W',-11.72,147.21,shop_north,16,-43.74,2,3,24,'Shop beside New England House','N O AD',[221],'Tall false front with an upper sign panel in O and projecting cornice in N. The earlier parapet is a siting guide only.'),
  ('S399','E',10.36,33.18,46.83,15,-46.42,1,5,2,'East arcade · northern shops','M AM AK',[],'M shows several bays under a continuous awning. One volume represents the unresolved division behind the posts.'),
  ('S400','E',10.52,46.92,54.97,14,-46.895,1,3,1,'East arcade · covered walk','AM AK M',[199,200],'Two ends of the earlier parapet in AM and AK. M supports a continuous colonnade here. Exact 1878 tenancy unknown.'),
  ('S401','E',10.31,55.04,66.4,18,-46.20,1,4,20,'East arcade · middle storefronts','M AK',[],'A lower parapet and a narrow run of posts continue toward Washington. Width approximates the visible roof break.'),
  ('S402','E',10.27,66.47,81.89,15,-45.87,1,6,24,'East arcade · south storefronts','M AJ AK',[],'M shows a continuous covered sidewalk. Earlier shop divisions in AK may have changed. Depth is provisional.'),
  ('S121','E',10.18,81.96,90.58,14,-44.82,1,3,2,'Clothing shop','M N O',[166],'South-facing clothing fascia in M and N. The earlier Dispatch frontage in AK is evidence for the site, not the 1878 sign.'),
- ('S403','E',9.17,102.95,109.22,12,-46.29,1,2,1,'Washington crossing · low shop','N AJ AD',[],'Low storefront immediately north of the livery in N. The assignment of the wall behind its awning is uncertain.'),
- ('S123','E',9.055,109.3,120.73,21,-42.54,2,4,20,'Livery','N O AJ AG',[210],'The south parapet is visible across several dates. A broad stable opening and rear shed depth are inferred.'),
- ('S404','E',9.22,120.8,131.8,14,-44.97,1,4,18,'Low shop north of Brunswick','N O',[],'N and O show a distinct step between the tall hotel and the stable. The bracket sign faces the street in N.'),
- ('S127','E',8.9,131.89,163.39,24,-35.92,3,14,1,'Brunswick Hotel','N O AL',[252,156],'31.51 m baseline. Two floors of arched sash above storefronts and a deep corbelled cornice. The rear theatre volume is uncertain.'),
  ('R267','E',9.473,196.055,214.38,30.50,-35.424,3,6,24,'Arlington House','AL W',[267],'Corner fixed by 267. AL looks north at the long south wall. Projected cornice ends give about 18.3 m on Commercial and 30.5 m in depth. W and AL support the building by 1881. Its presence in 1878 remains uncertain.')]
 
 def front(row,cp):
  key,side,u,s,e=row[:5]
- if key in ('S138','S127'):
-  i,j=(86,85) if key=='S138' else (252,156)
-  u,v,_=cp(i);a,b,_=cp(j)
+ if key=='S138':
+  u,v,_=cp(86);a,b,_=cp(85)
   return u,v,atan2(b-v,a-u),hypot(a-u,b-v)
  return (u,-s,-pi/2,e-s) if side=='E' else (u,-e,pi/2,e-s)
 
@@ -145,7 +131,7 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
     B(wood,x+u,y-a,height(a)-2,.18,.18,1.92)
    B(wood,x+(l+r)/2,y-a,height(a)-.26,r-l,.14,.17)
  # Short open flights. Use the same slab limits to collide and draw.
- for side,stops in [('W',[22,40.4,60.7,76.2,85.6,105,123,143,161,178]),('E',[22.3,40,59.34,72.9,83.5,104.6,119,139,158,174,199])]:
+ for side,stops in [('W',[22,40.4,60.7,76.2,85.6,105,123,143,161,174]),('E',[22.3,40,59.34,72.9,83.5,104.6,119,139,158,174,199])]:
   for a in stops:
    _,_,_,l,r,_,_=next(q for q in walks if q[0]==side and q[1]<a<q[2])
    u,sign=(l,-1) if side=='E' else (r,1)
@@ -181,9 +167,12 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
   B(4,x+w/2,Y-.1,h-.05,w,.12,.09)
  for side,u,e,reach in [('E',9.53,33.04,3.04),('W',-11.15,33.44,2.25)]:
   awning(side,u,11.5,e,-51.24,reach,8,4)
- from fit_storefronts import fronts, replacement, bank_return
+ from fit_storefronts import fronts, bank_return
+ from building import described  # it needs this module's frame
+ measured=described('Commercial Street')
  for row in lots:
   key,side,wall,s,e,d,top,n,bays,paint,name,*_=row
+  if key in [one.key for one in measured]:continue
   rand=Random(int(key[1:]))
   def pane():return rand.choice([6,6,6,6,6,8,9,10,11])
   u,v,rot,w=front(row,cp)
@@ -211,13 +200,12 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
     X=x+w*(.32+.38*j);Y=y+d*(.23+.47*j)
     B(17,X,Y,eve-.16,.52,.61,top-eve+.43)
     B(17,X,Y,top+.21,.65,.73,.17)
-  if side=='E' and s<91 or side=='W' and s<77 or key in ('S403','S123','S404','S395'):
-   edge=(6.51 if e<91 else 6.83) if side=='E' else -8.67 if e<91 else -9.05
+  if side=='E' and s<91 or side=='W' and s<77:
+   edge=6.51 if side=='E' else -8.67
    awning(side,wall,s,e,z,abs(edge-wall),max(3,round(w/2.62)+1),trim)
   x,y=frame(u,v,rot,1)
-  cornice(c,y-.1,w,top-.11,trim,hotel or bank or key in ('S139','S123'))
+  cornice(c,y-.1,w,top-.11,trim,hotel or bank)
   if n>1:
-   ledge=len(t.bins[t.tile][0])
    B(trim,c,y-.17,z+H-.15,w,.39,.2)
   if hotel:
    for j in range(bays*3):
@@ -244,7 +232,6 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
    t.fittings.end()
    t.fittings.runs[key]['addition']=bank_return(t,x,y,z,glass)
    continue
-  opening_start=len(t.bins[t.tile][0])
   unit=w/bays
   for j in range(bays+1):
    X=x+.11+(w-.22)*j/bays
@@ -254,14 +241,7 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
    B(trim,X,y-.14,high-.32,.32,.36,.2)
   for j in range(bays):
    X=x+(j+.5)*unit
-   # Livery doors occupy a double bay.
-   if key=='S123' and j in (1,2):
-    B(5,X,y-.19,z,unit,.15,3.39)
-    for a in range(9):
-     B(13,X+unit*((a+.5)/9-.5),y-.29,z,unit/9-.022,.12,3.16)
-    sign=1 if j==1 else -1
-    L(16,(X-sign*unit*.45,y-.36,z+.18),(X+sign*unit*.45,y-.36,z+2.99),.09,None,4)
-   elif j==bays//2 or hotel and j%5==4 or key=='S391' and j==0:
+   if j==bays//2 or hotel and j%5==4 or key=='S391' and j==0:
     entry(X,y-.11,z,min(3.21,H-.32))
    else:
     glass(X,y-.102,z+.46,min(unit-.57,2.86),min(3.1,H-.82),pane(),trim,True)
@@ -269,9 +249,7 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
     Z=z+H*level+.58
     wid=min(1.22,unit-.78)
     glass(X,y-.091,Z,wid,min(2.58,H-1.14),pane(),trim,False,hotel)
-  if key in fronts:
-   patch=replacement(t,key,opening_start,x,y,z,w,H,trim,glass,entry)
-  title={'S127':'BRUNSWICK HOTEL','S123':'LIVERY','S139':'MINERS SUPPLIES','S140':'W. A. JENNINGS','R267':'ARLINGTON HOUSE'}.get(key)
+  title={'R267':'ARLINGTON HOUSE'}.get(key)
   if title:
    width=min(w-.37,len(title)*.61)
    high=z+H-.41 if n>1 else top-1.32
@@ -291,8 +269,8 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
     if j in (2,6):entry(X,y-.1,z,3.12)
     else:glass(X,y-.08,z+.83,1.19,2.48,pane(),trim)
   # Openings on the opposite return are conjectural.
-  if key in ('R267','S132','S121','S403'):
-   north=key in ('R267','S132','S403')
+  if key in ('R267','S121'):
+   north=key=='R267'
    x,y=frame(wall+(d if side=='E' else 0) if north else wall-(d if side=='W' else 0),-s if north else -e,pi if north else 0,1)
    for j in range(max(3,int(d/3.31))):
     X=x+2+j*3.31
@@ -300,27 +278,12 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
      if not level and j in (1,4):entry(X,y-.1,z)
      elif key=='R267' and level:glass(X,y-.09,-44.35+(level-1)*3.62,.87,2.15,pane(),trim)
      else:glass(X,y-.08,z+level*H+.69,1.1,2.06,pane(),trim)
-  if key in fronts:
-   t.fittings.end()
-   t.fittings.runs[key]['patch']=patch
-   if key=='S139':patch['ledge']=[ledge,opening_start]
- from building import described  # it needs this module's frame
- for one in described('Commercial Street'):
-  one.place(t,register)
- # Projecting boards visible against the roadway in M and N.
+ for one in measured:
+  one.place(t,register,barrier)
+ # The flagpole at the peak of the gabled house on Washington.
  x,y=frame(0,0)
- for a,b in [(92,91),(94,93)]:
-  start=len(t.bins[t.tile][0])
-  A,D=cp(a),cp(b)
-  L(4,(x+A[0],y+A[1],A[2]),(x+D[0],y+D[1],D[2]),.116,None,4)
-  t.fittings.runs['S139' if a==92 else 'S140']['oldEdge']=[start,len(t.bins[t.tile][0])]
- for i in (109,221):
-  u,v,h=cp(i)
-  if i==109:L(22,(x+u,y+v,-51.9),(x+u,y+v,h+11.63),.069,.042)
-  if i==221:
-   B(4,x+u-.89,y+v,h-.14,1.83,.18,.15)
-   L(4,(x+u,y+v,h-.14),(x+u-1.25,y+v,h-.74),.078,None,4)
-  else:B(4,x+u-.13,y+v,h-.13,.35,.22,.14)
+ u,v,h=cp(109)
+ L(22,(x+u,y+v,h-.4),(x+u,y+v,h+11.63),.069,.042)
  u,v,h=cp(82)
  assert abs(h-step_z)<1e-5, 'Review the locked bank benchmark'
  # The north end of the top landing is point 82. Keep the usable
@@ -337,14 +300,13 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
   B(60,x+r-.125+.25*j,y-(s+e)/2,ao_walk-.025,.25,1.9,Z-ao_walk+.021)
  for j in range(7):
   B(61,x-8.48,y-78.15-j*1.42,ao_walk-.95,.16,.16,.79)
- for text,u,s,span,height,h in [('CLOTHING',10.36,90.504,-3.82,1.19,-48.87),('SAN FRANCISCO STORE',9.29,121.5,-5.19,.92,-45.46),('BEER HALL',-11.84,116.75,4.14,.77,-46.65),('MINER’S SUPPLIES',-13.31,128.9,4.55,1.27,-44.45)]:
-  x,y=frame(u,-s,0,1)
-  if text=='CLOTHING':
-   B(4,x+span/2,y,h-height/2,abs(span),.13,height)
-   B(4,x+7.356-u,y,h-.14,.11,.18,.28)
-  else:B(2,x+span/2,y,h-height/2,abs(span),.13,height)
-  lettering(text,x+span/2,y-.09,h,abs(span)-.05,height*.91)
-  L(5,(x,y,h+1.1),(x+span,y,h+1.1),.058,None,4)
-  for frac in (.12,.85):
-   L(5,(x+span*frac,y,h+1.1),(x+span*frac,y,h+height/2),.031,None,4)
+ # The clothing shop's board faces the crossing.
+ u,s,span,height,h=10.36,90.504,-3.82,1.19,-48.87
+ x,y=frame(u,-s,0,1)
+ B(4,x+span/2,y,h-height/2,abs(span),.13,height)
+ B(4,x+7.356-u,y,h-.14,.11,.18,.28)
+ lettering('CLOTHING',x+span/2,y-.09,h,abs(span)-.05,height*.91)
+ L(5,(x,y,h+1.1),(x+span,y,h+1.1),.058,None,4)
+ for frac in (.12,.85):
+  L(5,(x+span*frac,y,h+1.1),(x+span*frac,y,h+height/2),.031,None,4)
  return panels

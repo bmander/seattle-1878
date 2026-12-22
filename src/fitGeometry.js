@@ -25,7 +25,7 @@ export function fields(s) {
     return [
       ...names.slice(0, 6),
       "Cornice height",
-      s === sites.S138 ? "Arch spring" : "End skew",
+      "Arch spring",
       ...s.extra.map((a) => a[0]),
     ];
   if (s.bands) names.push("Upper sash", "Attic sash");
@@ -52,7 +52,7 @@ export const bounds = (s) =>
           .slice(0, 6)
           .map((v) => [v, v]),
         [s.size[2] - 0.7, s.size[2] + 0.7],
-        s === sites.S138 ? [-0.24, 0.24] : fixed(s, 7) ? [0, 0] : [-1.45, 1.45],
+        [-0.24, 0.24],
         ...s.extra.map(([, lo, hi]) => [lo, hi]),
       ]
     : [
@@ -100,12 +100,10 @@ export function transform(s, p) {
     // Chimney shafts follow the ridge, retaining their extension above it.
     const k = h - z;
     if (s.front) {
-      // A shear along the lot leaves the side lot lines and street width
-      // alone. Above-grade heights scale about the existing threshold.
-      const bank = s === sites.S138;
-      const offset = bank ? p[8] * Math.max(0, (-W / 2 - j) / 0.53) : p[8] + (p[7] * i) / L;
+      // Above-grade heights scale about the existing threshold.
+      const offset = p[8] * Math.max(0, (-W / 2 - j) / 0.53);
       const spring =
-        bank && j < -W / 2 + 1
+        j < -W / 2 + 1
           ? p[7] * Math.max(0, Math.min(1, (k - 0.61) / 2.53, (4.48 - k) / 0.42))
           : 0;
       const hFit = k <= 0 ? k : (k * p[6]) / H;

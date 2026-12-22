@@ -1,0 +1,37 @@
+{
+ "about": ["Gabled house at Washington Street", "Long two-storey house, gable to the street, with a flagpole at its peak. AN shows the shingled south slope, two upper windows, an awning and L. A. Treen's board. T shows its long roof from across the bay, which places it along the street. A brick building replaced it by the 1884 plan."],
+ "district": "Commercial Street",
+ "at": ["wall", "north-wide"],
+ "facing": "east",
+ "sizes": {"wall": -11.859, "north": -103.502, "wide": 9.13, "floor": -51.9, "eave": -44.004, "ridge": -40.428, "over": 0.52, "lap": 0.808, "back": 28.0,
+  "sash1": 2.466, "sash2": 4.732, "sill": -45.998, "high": 1.98},
+ "priors": {"wall": [-12, 1], "north": [-105, 4], "wide": [13, 4], "floor": [-51.9, 0.1], "eave": [-45, 2], "ridge": [-40.3, 2], "over": [0.5, 0.2], "lap": [0.6, 0.4], "back": [28, 4],
+  "sash1": [5, 1.5], "sash2": [8, 1.5], "sill": [-47, 1], "high": [1.9, 0.4]},
+ "pieces": {
+  "house": {"kind": "walls", "x": [0, "wide"], "y": [0, "back"], "z": ["floor", "eave"], "paint": 1, "trim": 4},
+  "roof": {"kind": "gable", "x": [0, "wide"], "y": [0, "back"], "eave": "eave", "ridge": "ridge", "over": "over", "lap": "lap"},
+  "upper": {"kind": "windows", "at": ["sash1", "sash2"], "sill": "sill", "high": "high", "wide": 0.8, "panes": [2, 4]},
+  "awning": {"kind": "awning", "x": [-3.2, "wide"], "top": -47.95, "out": 3.1, "rise": 0.25, "foot": "floor", "posts": 5, "paint": 15},
+  "board": {"kind": "sign", "on": [0.3, 0, -90], "x": [0.1, 2.35], "z": [-49.5, -48.82], "out": 0, "text": "L. A. TREEN", "paint": 4},
+  "shops": {"kind": "bays", "piers": {"first": 0.3, "step": "(wide-.6)/5", "count": 6}, "wide": 0.25, "z": ["floor", "floor+3"], "transom": 0.4, "panes": 2, "doors": [2, 4]}
+ },
+ "footprint": ["house"],
+ "guessed": ["What stood under the south end of the awning, beside the house", "Shop openings on the ground floor", "North and rear walls", "Depth, from the far end of the ridge in AN"],
+ "points": {"109": "roof ridge front"},
+ "fit": ["AN", "N", "O", "T"],
+ "picks": {
+  "T": {"roof left eave front": [2380, 578], "roof ridge front to roof ridge back": [[2330, 537], [2230, 536]], "roof left eave front to roof left eave back": [[2370, 578], [2210, 578]]},
+  "AN": {
+   "roof left eave front": [952, 231], "roof ridge front to roof ridge back": [[1000, 120], [660, 143]], "roof left eave front to roof left eave back": [[930, 233], [640, 246]],
+   "house left bottom to house left top": [[931, 440], [931, 260]], "upper 1 middle": [962.5, 282], "upper 2 middle": [989, 282]
+  },
+  "N": {
+   "roof ridge front to roof ridge back": [[798, 553], [620, 553.5]], "roof left eave front to roof left eave back": [[790, 639], [706, 638]],
+   "roof right eave front": [819, 655], "house left bottom to house left top": [[773, 714], [773, 686]]
+  },
+  "O": {
+   "roof ridge front to roof ridge back": [[785, 508], [700, 510.5]], "roof left eave front to roof left eave back": [[775, 607.5], [690, 611.5]],
+   "roof left eave front": [779.5, 607.5], "roof right eave front": [809, 631], "house left bottom to house left top": [[757.5, 655], [757.5, 612]]
+  }
+ }
+}

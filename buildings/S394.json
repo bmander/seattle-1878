@@ -1,0 +1,33 @@
+{
+ "about": ["Furniture shop and beer hall", "A small shop, a board fence and a one-storey shop with a bracketed cornice, from AN. AN reads Furniture on the small shop. In N a Beer Hall board hangs there instead. The 1884 plan shows a later saloon on the whole lot."],
+ "district": "Commercial Street",
+ "at": ["wall", "south"],
+ "facing": "east",
+ "sizes": {"wall": -11.761, "south": -130.658, "small": 3.104, "smalltop": -46.858, "hall": 9.489, "wide": 14.403, "floor": -51.715, "crown": -46.253, "proud": 0.274, "head": -48.188, "fence": -48.146, "shopin": 0.173, "hallin": -0.308},
+ "priors": {"wall": [-12, 1], "south": [-131, 1.5], "small": [3, 1], "smalltop": [-47.3, 1], "hall": [7.5, 2], "wide": [11, 2], "floor": [-51.8, 0.15], "crown": [-47, 1], "proud": [0.4, 0.2], "head": [-48.6, 1], "fence": [-49.2, 1], "shopin": [0, 1], "hallin": [0, 1]},
+ "touches": {"south": ["S139", "south+wide"]},
+ "pieces": {
+  "shop": {"kind": "walls", "x": [0, "small"], "y": ["shopin", 9], "z": ["floor", "smalltop"], "paint": 4, "trim": 4},
+  "shop cap": {"kind": "cornice", "x": [0, "small"], "y": "shopin", "top": "smalltop+.05", "out": 0.15, "high": 0.22, "end": 0},
+  "shop door": {"kind": "opening", "on": [0, "shopin", 0], "x": [0.35, "small-.3"], "z": ["floor", "head"], "door": 1},
+  "fence": {"kind": "walls", "x": ["small", "hall"], "y": [0.2, 0.35], "z": ["floor", "fence"], "paint": 16, "trim": 16},
+  "shed": {"kind": "walls", "x": ["small", "hall"], "y": [6, 14], "z": ["floor", "fence+1.6"], "paint": 16, "trim": 16},
+  "hall": {"kind": "walls", "x": ["hall", "wide"], "y": ["hallin", 12], "z": ["floor", "crown-.05"], "paint": 4, "trim": 4},
+  "cap": {"kind": "cornice", "x": ["hall", "wide"], "y": "hallin", "top": "crown", "out": "proud", "high": 0.25, "end": "proud*.5", "brackets": 4, "drop": 0.5},
+  "shops": {"kind": "bays", "on": [0, "hallin", 0], "piers": ["hall+.15", "hall+(wide-hall)*.4", "hall+(wide-hall)*.7", "wide-.15"], "wide": 0.2, "z": ["floor", "head"], "transom": 0.15, "panes": 3, "rows": 3, "sill": 0.6, "doors": [2]},
+  "board": {"kind": "sign", "on": [0.8, "shopin", -90], "x": [0.1, 3.6], "z": [-48.47, -48.04], "out": 0, "text": "BEER HALL", "paint": 4}
+ },
+ "footprint": ["shop", "shed", "hall"],
+ "guessed": ["Depths behind the fronts", "The shed behind the fence", "Trade of the shop with the bracketed cornice"],
+ "fit": ["AN", "N", "O"],
+ "picks": {
+  "AN": {
+   "shop right bottom to shop right top": [[694, 375], [694, 330]], "shop right top": [694, 312], "fence left top to fence right top": [[700, 379], [815, 379]],
+   "cap left wall": [821, 301], "cap left outer": [835, 294], "cap right outer": [910, 314], "hall left bottom to hall left top": [[831, 490], [831, 330]], "hall left bottom": [831, 540], "hall right bottom to hall right top": [[899, 360], [899, 335]], "shops top left": [832, 385]
+  },
+  "N": {
+   "shop right bottom to shop right top": [[718, 850], [718, 720]], "cap left wall": [745, 703], "cap left outer": [762, 703], "cap right outer": [790, 711], "hall left bottom to hall left top": [[766, 742], [766, 722]], "hall right bottom to hall right top": [[778, 742], [778, 726]], "shop right top": [720, 708]
+  },
+  "O": {"shop right bottom to shop right top": [[699.5, 730], [699.5, 706]], "cap left wall": [729, null]}
+ }
+}

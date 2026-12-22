@@ -1,5 +1,6 @@
 """Buildings described by data: fit them to photographs and check the result.
 
+    python3 building.py draft S399         start a file from the building's row in commercial.py
     python3 building.py fit                solve every building and camera, and report the errors
     python3 building.py fit --write        also store them and update the register
     python3 building.py check              predict picks from fits that never saw them
@@ -9,7 +10,9 @@
 
 A file in buildings/ lists sizes, the pieces built from them (kit.py), and
 picks: where a named point of a piece appears in a scan, in native pixels.
-Only sizes with a prior are solved, all buildings together (block.py).
+"points" names the surveyed points that are part of the building and follow it.
+"plan" gives sizes read off the 1884 insurance map, each with its tolerance.
+Only sizes with a prior or a plan are solved, all buildings together (block.py).
 Pictures land in build/compare/.
 """
 from functools import lru_cache
@@ -48,6 +51,7 @@ class Building:
         self.data = json.loads(self.path.read_text())
         self.key = key
         self.sizes = dict(self.data['sizes'])
+        self.priors = self.data['priors'] | self.data.get('plan', {})
 
     def number(self, value, sizes):
         """Evaluate expressions of the sizes anywhere inside a value."""
@@ -86,6 +90,18 @@ class Building:
                 result[f'{name} {label}'] = (x+p*c-q*s, y+p*s+q*c, z)
         return result
 
+    def picks(self, letter):
+        """The picks in one photograph, with the surveyed points it marks on this building."""
+        from cameras import Camera
+        camera = Camera(letter)
+        marked = {name: camera.sighted(int(i)) for i, name in self.data.get('points', {}).items()}
+        return {k: v.tolist() for k, v in marked.items() if v is not None} | self.data['picks'].get(letter, {})
+
+    def surveyed(self):
+        """Places of the surveyed points on this building, by number."""
+        where = self.points()
+        return {int(i): where[name] for i, name in self.data.get('points', {}).items()}
+
     def footprints(self):
         """Rows [x, y, width, depth, angle] of the pieces that stand on the ground."""
         x, y, a = self.frame()
@@ -107,11 +123,20 @@ class Building:
         t.rotate()
         t.chunk()
 
-    def place(self, t, register):
-        """Draw into the town. Register the footprints with its collisions and city plan."""
+    def place(self, t, register, barrier):
+        """Draw into the town. Register the footprints and posts with its collisions and city plan."""
         for x, y, w, d, a in self.footprints():
             t.rotate(x, y, a)
             register(x, y, w, d, self.data['about'][0])
+        front = Front(t, *self.frame())
+        for _, piece in self.pieces():
+            if piece['kind'] == 'awning':
+                l, m, turn = piece.get('on', (0, 0, 0))
+                for x, y in kinds['awning'].posts(piece):
+                    wall = front.offset(l, m, turn*pi/180)
+                    spot = wall.xy(x, y)
+                    t.rotate(*spot, wall.a)
+                    barrier(*spot, .14, .14)
         self.draw(t)
 
     def piece(self, pick):
@@ -213,7 +238,7 @@ def compare(b, model, letters=None, wide=700):
     for letter in letters or b.data['picks']:
         camera = Camera(letter)
         w, h = camera.size.astype(int)
-        marks = Sightings(b.data['picks'].get(letter, {}))
+        marks = Sightings(b.picks(letter))
         seen = camera.project(list(where.values()))
         shown = np.concatenate([marks.low[(marks.low == marks.high).all(axis=1)], marks.on.reshape(-1, 2), seen])
         lo = np.maximum(np.nanmin(shown, axis=0)-.03*w, 0).astype(int)
@@ -268,15 +293,59 @@ def elevation(b, letter, scale=40):
     return flat
 
 
+def point(i):
+    """A surveyed point in the frame of the streets."""
+    from viewfinder import photos
+    x, y, z = next(m['xyz'] for q in photos.values() for m in q['marks'] if m['i'] == i)
+    return *place.local(x, y), z
+
+
+def draft(key):
+    """Start a file from a row of commercial.py: a box with a shop front, not yet measured."""
+    import commercial
+    row = next(r for r in commercial.lots if r[0] == key)
+    _, side, _, _, _, deep, top, floors, bays, paint, name, views, _, story = row
+    u, v, _, wide = commercial.front(row, point)
+    end = 'north' if side == 'E' else 'south'
+    floor = commercial.walk_z(side, sum(row[3:5])/2)
+    guess = dict(wall=(u, 1), **{end: (v, 2)}, wide=(wide, 2), floor=(floor, .1), crown=(top, 1), proud=(.6, .3), head=(floor+3.3, .7))
+    pieces = dict(
+        front=dict(kind='walls', x=[0, 'wide'], y=[0, deep], z=['floor', 'crown-.05'], paint=paint, trim=4),
+        cornice=dict(kind='cornice', x=[0, 'wide'], top='crown', out='proud', high=.4, end=.1),
+        shops=dict(kind='bays', piers=dict(first=.2, step=f'(wide-.4)/{bays}', count=bays+1), wide=.25, z=['floor', 'head'], transom=.4, panes=2, doors=[bays//2+1]))
+    if floors > 1:
+        pieces['upper'] = dict(kind='windows', at=dict(first=f'wide/{2*bays}', step=f'wide/{bays}', count=bays),
+                               sill='head+1.2', high=1.8, wide=.9, panes=[2, 4])
+    record = dict(about=[name, story], district='Commercial Street', at=['wall', end],
+                  facing='west' if side == 'E' else 'east', sizes={k: round(x, 2) for k, (x, _) in guess.items()},
+                  priors={k: [round(x, 2), t] for k, (x, t) in guess.items()}, pieces=pieces, footprint=['front'],
+                  guessed=[f'Depth of {deep} m', 'Everything not yet picked in a photograph'], fit=[], picks={})
+    path = folder/(key+'.json')
+    assert not path.exists(), f'{path} is there already'
+    lines = []
+    for field, value in record.items():
+        if field == 'pieces':
+            value = '{\n'+',\n'.join(f'  "{k}": {json.dumps(p)}' for k, p in value.items())+'\n }'
+        else:
+            value = json.dumps(value, ensure_ascii=False)
+        lines.append(f' "{field}": {value}')
+    path.write_text('{\n'+',\n'.join(lines)+'\n}\n')
+    print(f'Wrote {path}. See it over the photographs with\n  python3 building.py compare {key} {views}\n'
+          'Add picks and name their photographs in "fit". The file replaces the row in commercial.py, which can go.')
+
+
 def tell(block):
-    from cameras import Camera, rms
+    from cameras import NONE, Camera, rms
     for key, b in block.buildings.items():
         print(key, b.data['about'][0])
         for (k, name), spread in block.spread.items():
             if k == key:
-                guess = spread > .7*b.data['priors'][name][1]
-                print(f'  {name:14} {block.sizes[key][name]:9.2f} ± {spread:.2f} m'+('   mostly the prior' if guess else ''))
+                guess = spread > .7*b.priors[name][1]
+                source = 'plan' if name in b.data.get('plan', {}) else 'prior'
+                print(f'  {name:14} {block.sizes[key][name]:9.2f} ± {spread:.2f} m'+(f'   mostly the {source}' if guess else ''))
         for letter in b.data['picks']:
+            if not b.picks(letter):
+                continue
             gaps = block.misses(key, letter)
             worst = sorted(gaps, key=gaps.get, reverse=True)[:4]
             print(f"  {letter:3}{'fitted' if letter in b.data['fit'] else 'check '} {len(gaps):3} picks  {rms(gaps.values()):.2f} px RMS")
@@ -286,10 +355,10 @@ def tell(block):
             print(f'  {letter:3}limits', ', '.join(f"{n} {'kept' if g < .05 else f'passed by {g:.1f} px'}" for n, g in gaps.items()))
     for letter, spread in block.drift.items():
         camera = block.cameras[letter]
-        before, after = Camera(letter, np.zeros(6)).miss(), camera.miss()
+        before, after = Camera(letter, NONE).miss(), camera.miss()
         move = camera.correction[:3]
         print(f'Camera {letter} moved {np.round(move, 2)} ± {np.round(spread[:3], 2)} m and turned '
-              f'{np.round(np.degrees(camera.correction[3:]), 2)}°. Surveyed points {before:.2f} px, now {after:.2f}')
+              f'{np.round(np.degrees(camera.correction[3:6]), 2)}°, lens x{np.exp(camera.correction[6]):.3f}. Surveyed points {before:.2f} px, now {after:.2f}')
 
 
 def snapped(b, write):
@@ -316,25 +385,30 @@ if __name__ == '__main__':
     command, *rest = sys.argv[1:] or ['fit']
     named = [k for k in rest if k[0] in 'SR' and k[1:].isdigit()]
     letters = [k for k in rest if k.isalpha() and k.isupper()]
-    chosen = [Building(k) for k in named] or described()
+    chosen = [] if command == 'draft' else [Building(k) for k in named] or described()
     # Everything is solved at once, so that a photograph has one camera for the whole town.
-    if command == 'fit':
+    if command == 'draft':
+        for key in named:
+            draft(key)
+    elif command == 'fit':
         from block import Block
         from cameras import store
         block = Block(described()).solve()
         tell(block)
         if '--write' in rest:
-            store(block.cameras, block.drift)
+            points = {}
             for key, one in block.buildings.items():
                 one.sizes = {k: round(float(v), 3) for k, v in block.sizes[key].items()}
                 one.store()
                 one.enter()
+                points |= one.surveyed()
+            store(block.cameras, block.drift, points)
     elif command == 'check':
         from concurrent.futures import ProcessPoolExecutor
         from block import predict
         from cameras import rms
         jobs = [(b.key, letter, piece) for b in chosen for letter, piece in [(None, None), *dict.fromkeys(
-            (letter, b.piece(k)) for letter in b.data['fit'] for k in b.data['picks'][letter])]]
+            (letter, b.piece(k)) for letter in b.data['fit'] for k in b.picks(letter))]]
         with ProcessPoolExecutor(4) as pool:
             for (key, _, piece), result in zip(jobs, pool.map(predict, [described()]*len(jobs), *zip(*jobs))):
                 for letter, gaps in result.items():

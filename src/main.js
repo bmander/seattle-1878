@@ -1,11 +1,9 @@
 import { Vector3, TextureLoader } from "three";
-import controls from "../public/survey/controls.json" with { type: "json" };
+import { photos } from "./controls.js";
 import { showMap } from "./atlas.js";
 import { buildingAt } from "./buildings.js";
 import { bytes, unpack, stream, extend } from "./city.js";
 import { mill, millLevel } from "./evening.js";
-import { camera as fitCamera } from "./fitGeometry.js";
-import { streetFits } from "./fitSolver.js";
 import { prepareFits } from "./fitWalk.js";
 import { funnels } from "./funnels.js";
 import { walkHit, landing } from "./hop.js";
@@ -24,7 +22,6 @@ import { parseView, viewHash, viewZoom } from "./viewHash.js";
 import { walkInput } from "./walkInput.js";
 import { walks } from "./walks.js";
 
-const { photos } = controls;
 const $ = (id) => document.getElementById(id),
   canvas = $("world"),
   touchScreen = matchMedia("(pointer: coarse)"),
@@ -606,7 +603,7 @@ async function init() {
   ]);
   city = JSON.parse(new TextDecoder().decode(info));
 
-  prepareFits(city,params,params.get("street")==="1"?streetFits(photos.map(fitCamera)):{});
+  prepareFits(city,params);
   viewer = createViewer(canvas, grounds, shore, ranges, probe, slope, city);
   const district=city.place.millPhases;
   Object.assign(pose,millSettings(params,district));

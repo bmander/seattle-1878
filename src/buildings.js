@@ -1,7 +1,6 @@
 import { sites } from "./fitGeometry.js";
 import { pickedSite } from "./fitWalk.js";
-import controls from "../public/survey/controls.json" with { type: "json" };
-const { photos } = controls;
+import { photos } from "./controls.js";
 
 // A scan can observe several controls on one structure. Keep the actual
 // marks, including their original image coordinates, keyed by persistent ID.

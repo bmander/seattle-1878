@@ -1,0 +1,37 @@
+{
+ "about": ["San Francisco Store", "Clapboard store with a loft behind a bracketed false front. AN and O name it on the projecting board. In N the board reads Miner's Supplies."],
+ "district": "Commercial Street",
+ "at": ["wall", "south"],
+ "facing": "east",
+ "sizes": {"wall": -12.119, "south": -139.361, "wide": 8.7, "floor": -51.568, "crown": -43.363, "proud": 0.807, "ledge": -47.45, "ledgeout": 0.172,
+  "sash": 4.445, "sill": -46.604, "high": 1.772, "sashw": 0.868, "head": -47.889, "pier1": 0.666, "pier2": 3.685, "pier3": 5.328, "pier4": 8.123},
+ "priors": {"wall": [-12.3, 1], "floor": [-51.4, 0.5], "crown": [-42.9, 1], "proud": [0.7, 0.3], "ledge": [-47.2, 1], "ledgeout": [0.4, 0.3],
+  "sash": [3.9, 1], "sill": [-46.6, 1], "high": [2, 0.5], "sashw": [0.8, 0.2], "head": [-47.9, 1], "pier1": [0.3, 0.5], "pier2": [3.1, 1], "pier3": [4.4, 1], "pier4": [7.3, 0.7]},
+ "plan": {"south": [-138.6, 0.6], "wide": [8.0, 0.6]},
+ "touches": {"south": ["S140", "south+wide"]},
+ "pieces": {
+  "front": {"kind": "walls", "x": [0, "wide"], "y": [0, 0.3], "z": ["floor", "crown-.05"], "paint": 4, "trim": 4},
+  "body": {"kind": "walls", "x": [0, "wide"], "y": [0.3, 18], "z": ["floor", "crown-1.9"], "paint": 4, "trim": 4},
+  "roof": {"kind": "gable", "x": [0, "wide"], "y": [0.3, 18], "eave": "crown-1.9", "ridge": "crown-.5", "over": 0.05},
+  "cornice": {"kind": "cornice", "x": [0, "wide"], "top": "crown", "out": "proud", "high": 0.45, "end": "proud*.5", "brackets": 4, "drop": 1.1},
+  "loft": {"kind": "windows", "at": ["sash"], "sill": "sill", "high": "high", "wide": "sashw", "panes": [2, 4]},
+  "ledge": {"kind": "cornice", "x": [0, "wide"], "top": "ledge", "out": "ledgeout", "high": 0.3, "end": 0},
+  "shops": {"kind": "bays", "piers": ["pier1", "pier2", "pier3", "pier4"], "wide": 0.26, "z": ["floor", "head"], "transom": 0.15, "panes": 4, "rows": 2, "sill": 0.7, "doors": [2]},
+  "board": {"kind": "sign", "on": ["wide-3.4", 0, -90], "x": [0.1, 2.9], "z": [-46.3, -45.28], "out": 0, "text": "MINER'S SUPPLIES", "paint": 4}
+ },
+ "footprint": ["body"],
+ "guessed": ["Depth of 18 m", "Roof behind the false front", "Which board hung here in 1878: O has a lower and longer one"],
+ "points": {"92": "cornice left outer", "91": "cornice right outer"},
+ "fit": ["AN", "AJ", "N", "O"],
+ "picks": {
+  "AN": {
+   "cornice left wall": [377, 55], "front right bottom to front right top": [[620, 540], [623, 200]], "ledge right outer": [624, 333],
+   "loft 1 head left": [512, 174], "loft 1 head right": [535, 178], "loft 1 sill left": [512, 272], "loft 1 sill right": [535, 276],
+   "shops foot left": [414, 556], "shops foot right": [612, 548], "shops top right": [612, 354],
+   "shops pier 1": [416, null], "shops pier 2": [502, null], "shops pier 3": [545, null], "shops pier 4": [612, null]
+  },
+  "AJ": {"cornice left wall": [394, 444]},
+  "N": {"cornice left wall": [650, 558], "loft 1 head right": [684, 628], "ledge right outer": [713, 727], "front right bottom to front right top": [[702, 820], [702, 620]], "cornice left outer to cornice right outer": [[690, 561], [722, 583]]},
+  "O": {"cornice left wall": [622, 505], "loft 1 head right": [661, 585], "ledge right outer": [696, 695], "front right bottom to front right top": [[682, 700], [681.5, 600]], "cornice left outer to cornice right outer": [[665, 508], [704, 539]]}
+ }
+}

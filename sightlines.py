@@ -4,7 +4,7 @@ Embree returns the first surface along every ray, so a picture of the model
 has exactly the pixels of the scan and knows what hides what. Needs embreex:
 pip install embreex
 
-    python3 sightlines.py            coverage of every building, best seen first
+    python3 sightlines.py            coverage of every building with the dates of the photographs, best seen first
     python3 sightlines.py S070 S071  the photographs of some buildings
 """
 from collections import defaultdict
@@ -19,7 +19,7 @@ from embreex.mesh_construction import TriangleMesh
 from embreex.rtcore_scene import EmbreeScene
 
 from cameras import Camera
-from viewfinder import photos, sizes
+from viewfinder import dated, photos, sizes
 
 public = Path(__file__).resolve().parent/'public'
 WATER, HILL = 45, 41
@@ -154,4 +154,4 @@ if __name__ == '__main__':
     for key in wanted:
         views = sorted(seen[key].items(), key=lambda t: -t[1][0])
         print(key, names[key]['stage'], names[key]['name'])
-        print('   ', ', '.join(f'{letter} {n} px at {100*m:.0f} cm' for letter, (n, m) in views[:9]))
+        print('   ', ', '.join(f'{letter} ({dated(letter)}) {n} px at {100*m:.0f} cm' for letter, (n, m) in views[:9]))

@@ -14,7 +14,7 @@ import {
   newDraft,
   validateDraft,
 } from "./fitGeometry.js";
-import { fit, measures, rms, refit, sharedCenters, streetFits } from "./fitSolver.js";
+import { fit, measures, rms, refit, sharedCenters } from "./fitSolver.js";
 import { localFit } from "./fitWalk.js";
 
 const sightlines = {
@@ -29,7 +29,6 @@ const sightlines = {
 
 const $ = (id) => document.getElementById(id);
 const views = survey.photos.map(camera);
-let street;
 const url = new URL(location.href);
 const option = (v, label) => new Option(label, v);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -173,23 +172,6 @@ function paint(el, q, v, small) {
     ctx.stroke();
     ctx.restore();
   }
-  if (site.front && $("neighbors").checked) {
-    ctx.save();
-    ctx.beginPath();
-    for (const [key, params] of Object.entries(street)) {
-      const neighbor = sites[key];
-      if (key === id || !neighbor.picks[q.letter]) continue;
-      const cage = projection(neighbor, params, q);
-      for (const [a, b] of neighbor.edges) if (cage[a] && cage[b]) line(xy(cage[a]), xy(cage[b]));
-    }
-    ctx.strokeStyle = "#21172caa";
-    ctx.lineWidth = small ? 2 : 3;
-    ctx.stroke();
-    ctx.strokeStyle = "#e3b7ff";
-    ctx.lineWidth = small ? 1 : 1.5;
-    ctx.stroke();
-    ctx.restore();
-  }
   if (active($("baseline"))) {
     const old = projection(site, initial(site), q);
     ctx.beginPath();
@@ -291,9 +273,6 @@ const evidence = {
   S006: "89 fixes the south peak. Compare the two west windows in AZ and F with BA. G resolves the attic sash. AB is only a ridge check through the trees.",
   S007: "247 fixes the near gable. BA shows the lower north wing and the small peak on the porch. AL and AB check the ridge alone.",
   S068: "328 is the first peak south of Marion. F and S show one west sash and the cluster of openings uphill. G looks back along the street.",
-  S139: "AN shows a single loft sash. N and AJ show the projecting cornice from the south. Check the snow view O. Base uses the revised openings at the starting dimensions.",
-  S140: "Five capitals divide the four tall lights in AN. N and O show the edge of the cornice. Omit snow and walk levels. Base uses the revised openings at the starting dimensions.",
-  S127: "Thirteen lights per row in N, numbered north to south. Check O for the arched middle row and square heads above. Base uses the same count before fitting.",
   S138: "The top step and wall plane stay fixed. AO and M span two walk levels. N and O check the distant cornice. Trim recess reaches its limit in the starting fit. The side window is inferred from AO alone.",
   S273: "270 is the west peak of the south wing. G and AC show the spacing between the gables. Check the second peak in AY and H. The rear lean-to and entrance are inferred.",
   S274: "324 appears to be the southwest corner of the gallery roof. Compare both returned edges in G and AC. H and AY are checks. The upper roof is indistinct.",
@@ -336,8 +315,6 @@ function renderChecks(rows) {
     "Only mark features you can identify. Photographs without measurements are absent from this comparison.";
   $("normalize").checked = !!draft.normalize;
   $("walkPreview").href = previewLink();
-  $("streetTools").hidden = !site.front;
-  if (site.front) $("streetWalk").href = previewLink() + "&street=1";
   $("startingFit").hidden = !site.picks;
   if (site.picks) $("startingFit").href = "survey/" + id + "-fit.json";
   const original = measures(draft, views, initial(site));
@@ -567,13 +544,7 @@ function loadSite(key, letter, imported, useTrial = false) {
   pressed($("baseline"), testing);
   id = key;
   site = sites[key];
-  if (site.front) street ??= streetFits(views);
-  $("baseline").textContent = site.patch ? "Base" : "Original";
-  $("baseline").title = site.patch
-    ? "Show revised openings at the starting dimensions (B)"
-    : "Show the original outline as a dashed line (B)";
   $("restore").textContent = site.front ? "Restore starting dimensions" : "Restore original geometry";
-  $("neighbors").checked = site.front && url.searchParams.get("street") === "1";
   $("sites").value = key;
   undo.length = redo.length = 0;
   imgs.clear();
@@ -836,12 +807,6 @@ function choosePanel(name) {
   refresh();
 }
 for (const tab of Object.keys(panels)) $(tab).onclick = () => choosePanel(tab);
-$("neighbors").onchange = () => {
-  if ($("neighbors").checked) url.searchParams.set("street", "1");
-  else url.searchParams.delete("street");
-  history.replaceState(null, "", url);
-  draw();
-};
 $("house").onchange = () => {
   pressed($("lines"), true);
   draw();
@@ -866,7 +831,7 @@ $("help").onclick = () =>
 <p>With auto-fit on, moving a pick adjusts the unlocked dimensions across all active measurements. Lock values you trust, particularly with only one angle. The solver limits the influence of large errors and favors the original model when evidence is sparse.</p>
 <p>Use Measurements to exclude questionable picks. RMS is the root mean square distance in original scan pixels. Toggle Original (B) for a dashed reference outline. A smaller number can still result from a mistaken correspondence.</p>
 <p>East and north follow the local street grid. Spans scale the connected walls and wings together. Eave height is measured from the model datum and roof rise from eave to ridge. Stack shift adds height to the factory chimney alone. For oblique buildings, Width and Depth follow the building axes. Views lets you reserve whole photographs as checks. Fixed cameras include locally fitted AP, AW and AX. Their close-ups helped construct the original models. Upper sash moves the Occidental’s upper windows along the front and return. Attic sash moves the pair under the flag peak.</p>
-<p>Commercial Street keeps floors and lot widths fixed. Setback moves the wall inward. End skew is the right end’s additional setback relative to the left, split about the midpoint. Cornice height runs from floor to cap. Display lift moves the shop ledge and Capital lift stretches the glazing up to the column heads. Arch spring raises or lowers the bank arches. Trim recess reduces the depth of the bank’s projecting trim. The violet guides and four-building preview use the other buildings’ starting fits. Only your current building contributes editable measurements. Sash shifts move an entire window row in metres. For revised opening counts the baseline shows those same openings before adjustment.</p>
+<p>The bank on Commercial Street keeps its floor and lot width fixed. Cornice height runs from floor to cap. Arch spring raises or lowers the arches. Trim recess reduces the depth of the projecting trim.</p>
 <p>Drafts are stored per building in this browser. Review to preview or apply them to your walk. Export JSON to share a fit. No edits go to Viewfinder.</p>`);
 $("files").onclick = () => ($("menu").hidden = !$("menu").hidden);
 document.addEventListener("click", (e) => {
@@ -923,7 +888,7 @@ $("review").onclick = () => {
   modal(`<h2>${site.name}</h2>
     <p>${n} contributing views · ${rows.filter((r) => r.use).length} picks<br>${n ? "RMS on these picks &nbsp; " + fmt(rms(measures(draft, views, start))) + " → " + fmt(rms(rows)) + " px" : "Manual adjustment without photo measurements"}</p>
     ${ncheck ? `<p class="${newChecks > oldChecks ? "worse" : "better"}">${ncheck} check view${ncheck === 1 ? "" : "s"} · ${fmt(oldChecks)} → ${fmt(newChecks)} px RMS<br>${newChecks > oldChecks ? "The fit is worse on the photographs set aside." : "These photographs were left out of this fit."}</p>` : ""}
-    <table><tr><th>Parameter</th><th>${site.patch && !changed ? "Base" : "Walk"}</th><th>Draft</th></tr>${fields(
+    <table><tr><th>Parameter</th><th>Walk</th><th>Draft</th></tr>${fields(
       site,
     )
       .map(
@@ -931,7 +896,6 @@ $("review").onclick = () => {
           `<tr><td>${k} ${i === 3 ? "°" : "m"}</td><td>${fmt(start[i])}</td><td>${fmt(draft.params[i])}</td></tr>`,
       )
       .join("")}</table>
-    ${site.patch ? "<p>The comparison holds the revised opening count constant. Preview and Apply replace the original openings as well as adjusting the dimensions.</p>" : ""}
     <p>${n < 2 ? "Limited photographic evidence. " : ""}Preview the mesh, entrances and nearby lots for conflicts. Applying changes this browser’s walk and map. Terrain and boardwalks stay fixed. Shared data and cameras are unchanged.</p>
     <a id="preview" href="${previewLink()}" target="_blank" rel="noopener">Preview in walk →</a>
     <button class="primary" id="apply" ${diff ? "" : "disabled"}>Apply to my walk</button>

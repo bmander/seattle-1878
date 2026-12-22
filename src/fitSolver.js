@@ -116,14 +116,6 @@ export function refit(draft, views) {
 
 // Recompute from the same observations and held-out views as the individual
 // downloads. Neighbors never supply measurements to the active building.
-export function streetFits(views) {
-  return Object.fromEntries(
-    Object.entries(sites)
-      .filter(([, s]) => s.front)
-      .map(([id]) => [id, refit(newDraft(id, views), views)]),
-  );
-}
-
 // Different scans and lens settings can still share one optical center.
 // Include check views in this diagnostic, never in the normal equations.
 export function sharedCenters(rows, views) {
