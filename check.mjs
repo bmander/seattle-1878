@@ -143,7 +143,8 @@ assert(Math.abs(rawEast.xyz[1]-fittedEast[1]-3.46)<.02 && Math.abs(rawEast.xyz[0
 // vertex separately. The 1879 report gives a displacement, not a level.
 const laterStar = controls.get("6MRMTPHRS4NOC");
 assert.equal(laterStar.i,112);
-const star1878 = [laterStar.xyz[0]+40*.3048, laterStar.xyz[1], -52+9.75];
+// B and the larger print of AY cross at the south gable of the mill of 1878.
+const star1878 = [-372.6, -49.996, -42.9];
 // Check the fitted rail joint as well as the original L and K picks below.
 const rawRail=controls.get("CW3QZGPZRS442");
 assert.equal(rawRail.i,182);
@@ -321,7 +322,7 @@ const [baseScene] = load("coast/base.bin");
   const [sx,sy,sw,sd] = star.parts[0];
   assert(Math.abs(grist.x-sx)<sw/2 && Math.abs(-grist.z-sy)<sd/2);
   assert(Math.hypot(star1878[0]-sx,star1878[1]-sy+sd/2)<.01);
-  assert(world.valid(laterStar.xyz[0],sy) && !world.valid(sx,sy));
+  assert(world.valid(-384,sy) && !world.valid(sx,sy));
   const seen=new Set(town.loops.map(s=>s.key));
   const run=eveningScore(town,quad,randomSeries(13));
   const bank=JSON.parse(fs.readFileSync("public/sound/bank.json"));
@@ -1150,7 +1151,8 @@ for (const letter of ["P","AU"]) {
 // A photo search uses the entire solved catalog, including cameras behind
 // the walker. The ground point must coincide with the rendered lens.
 {
-  const spot = {x:-371,y:-36,z:world.height(-371,-36)};
+  // B looks past the board barns, which stood there by June 1878.
+  const spot = {x:-374,y:-125,z:world.height(-374,-125)};
   const surfaces = [...baseScene.children,...campus.children].map(m=>m.geometry);
   const results = photosAtSpot(photos,spot,surfaces);
   assert.equal(results.length,11);
@@ -1263,14 +1265,14 @@ for(const [a,b,c,d] of map.baxterDeck) onSurface((a+c)/2,(b+d)/2);
 onSurface(-315,-240);
 // Cross both ramps, the inside trestle and the working aprons.
 {
-  const walk = [[-325,-37.25],[-345,-37.25],[-369,-37],[-370,-21],[-387,-21],
-    [-370,-21],[-369,-37],[-371,-81],[-371,-113],[-404,-113],[-404,-79.5],
-    [-369,-79.5],[-369,-82],[-342,-82],[-325,-82]];
+  const walk = [[-325,-37.25],[-345,-37.25],[-367,-36],[-370,-21],[-387,-21],
+    [-370,-21],[-383.7,-34],[-383.7,-63],[-373.6,-66],[-373.6,-113],[-373.6,-135],[-373.6,-218],[-373.6,-135],
+    [-404,-135],[-440,-135],[-404,-135],[-404,-113],[-404,-73],[-373.6,-73],[-364,-75],[-342,-75],[-325,-75]];
   for(const p of walk) onSurface(...p);
   for(const t of [world,extend({},map,LAVA)]) {
     for(let i=1;i<walk.length;i++)
       assert(t.clear(...walk[i-1],...walk[i]) && t.clear(...walk[i],...walk[i-1]), "Pier route "+walk[i]);
-    for (const p of [[-390,-37],[-391,-51],[-356,-51],[-409,-100]])
+    for (const p of [[-390,-37],[-391,-51],[-355.5,-51],[-421,-100],[-425,-105]])
       assert(!t.valid(...p),"Open water at "+p);
     const wharves = map.inventory.filter(s=>s.district==="Seneca wharves");
     assert.equal(wharves.length,4);

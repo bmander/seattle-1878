@@ -427,6 +427,10 @@
   ]}
 },
 "benches": {
+ "trinity": {
+  "note": "The lot of Trinity church, houses/centre.json S1046. T and J cross on the south end of its ridge at -27.8, and the photograph of the 1870s puts the floor 9.3 m lower.",
+  "x": [-172, -138], "ease_x": [14, 8], "y": [-696, -650], "ease_y": [14, 10], "ease": "smooth", "mode": "cut",
+  "level": -37.3, "slopes": [{"along": "x", "per_metre": 0.12, "from": -153}]},
  "mill_yards": {
   "note": "Low yards behind the Mill shops, in u and v.",
   "x": [50, 180], "ease_x": [24, 35], "y": [null, -35], "ease_y": [null, 32], "ease": "linear", "mode": "set",

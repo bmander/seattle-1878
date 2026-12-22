@@ -5,7 +5,7 @@ import good_help
 import gasworks
 import cove
 import mill_hill, peninsula
-import house5, madison, front_wall, arthur, harness
+import house5, madison, front_wall, arthur, harness, foreshore
 from grades import TIDE, ZERO, bench, grades, plane
 import campus
 import stewart as stewart_hill
@@ -108,6 +108,7 @@ def profile(x,y):
  if -293<x<-235 and -642<y<-599:
   h=occidental.yard(x,y,h,CP[263],occidental_fit["axes"])
  h=bench("block28",x,y,h)
+ h=bench("trinity",x,y,h)
  # The bank below Jackson, which the first estimate let fall away too soon.
  if x<-238 and y<-845:h=max(h,peninsula.bank(x,y))
  return methodist.grade(x,y,columbia.grade(x,y,marion.grade(x,y,h)))
@@ -359,8 +360,8 @@ def wharf(x,y,w,d):
   for j in range(math.ceil(d/5)):
    X=x-w/2+.55+i*4;Y=y-d/2+.65+j*5
    dock_pile(X,Y,.22,-52.)
-# Stop the older wharf at the return. Keep the water off Marion open.
-wharf(-329,(front_wall.SOUTH-604)/2,8,604+front_wall.SOUTH)
+# F shows open beach below the log wall from Marion to Columbia, no deck.
+wharf(-329,(foreshore.DECK_END-604)/2,8,604+foreshore.DECK_END)
 for q in [(-338,-438,26,22),(-339,-499,19,112),(-345,-560,36,48),(-344,-600,39,35),(-343,-638,36,41),(-387,-624,58,17),(-373,-560,34,51)]:wharf(*q)
 # Skewed Mill Street wharf deck, striped into parallel strips for navigation
 for i in range(42):
@@ -598,7 +599,7 @@ with fittings.record("S063"):
  brotherhood.build(sys.modules[__name__])
 hall_deck=brotherhood.access(sys.modules[__name__])
 # Log seawall, seen in the panorama looking east.
-for y,length in [(-314.48,7.04),(-355,73),(-414,41)]:
+for y,length in [(-358.05,66.9),(-414,41)]:
  chunk(-325,y,1)
  for j in range(16):
   def course(v):return (-325.1,v,blend(-54.52,land(-325,v)-.14,j/15))
@@ -653,6 +654,7 @@ for side in [-1,1]:
   pole(22,(x+i,yy,-54.42),(x+i+1.39,yy+side*.36,-51.63),.15)
 pole(16,(x+d,y,-50.57),(x+d,y,-49.74),.15)
 rotate()
+foreshore.deckhouse(sys.modules[__name__],x,y,math.atan2(b[1]-s[1],b[0]-s[0]))
 x,y,z=CP[115];box(16,x,y,z-.6,.55,.33,.6)
 rotate()
 # Raft outlines derived by intersecting rays through the log ends with
@@ -1011,6 +1013,7 @@ madison.yard(sys.modules[__name__])
 street.walk('Front',1,126,174,1.54)
 import union_shore
 strand=union_shore.build(sys.modules[__name__])
+foreshore.build(sys.modules[__name__])
 mill_hill.build(sys.modules[__name__])
 good_help.build(sys.modules[__name__],creek_indices)
 gasworks.build(sys.modules[__name__])

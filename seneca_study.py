@@ -100,11 +100,10 @@ def mill_comparison():
     x,y,w,d,_ = sites['S380']['parts'][0]
     early = [x,y-d/2,ROOFS['S380'][1]]
     later = raw['xyz']
-    assert abs(early[0]-later[0]-40*.3048)<.01
     html = '''<section id="star"><header>S380 &nbsp; / &nbsp; Star Mills</header>
     <h2>Which side of the move?</h2>
     <p>By <a href="https://www.loc.gov/resource/sn83045610/1879-05-14/ed-1/?sp=3">May 14, 1879</a> Buzby had shifted his mill roughly forty feet out over the water. The Judkins panorama is later than the move. If its high gable is the mill, where would the same gable have appeared in 1878?</p>
-    <p>Use the markers to compare <b>horizontal position</b>. Each short line gives the bearing to the south end of the ridge. A white ring marks the actual Viewfinder pick. The three picks helped solve point 112, so their agreement cannot independently date the photographs.</p>
+    <p>A larger print of AY settles where the mill stood in June 1878. Its bearing to the south gable crosses that of B at the gold marker. Use the markers to compare <b>horizontal position</b>. Each short line gives the bearing to the south end of the ridge. A white ring marks the actual Viewfinder pick. The three picks helped solve point 112, so their agreement cannot independently date the photographs.</p>
     <div class="switch" role="group" aria-label="Mill bearings">
     <button data-mode="both" aria-pressed="true">Both sites</button>
     <button data-mode="early" aria-pressed="false"><i style="--key:#ffbd58"></i>1878 estimate</button>
@@ -140,7 +139,7 @@ def mill_comparison():
         return f'<article>{fig}<div><h3>{title}</h3><p>{note}</p>{stats}</div></article>'
     html+=plate(photos['B'],(4273,2826),(3873,759),Image.open(src/'56.png'),
         'B · Windward, 1877 or later',
-        'Two doorways and a small upper hatch line up on the south face. A lower roof slopes west. Moving the peak inland puts it beyond the right edge of the scan. B gives us the best elevation and a plausible view of the addition.')
+        'Two doorways and a small upper hatch line up on the south face. A lower roof slopes west. The gold and blue markers lie on the same bearing here, so B alone cannot choose between them. B gives us the best elevation. The low roof is in AY too.')
     html+=plate(photos['AC'],(1920,1225),(923,435),Image.open(survey/'57.jpg').crop((923,435,1082,532)),
         'AC · South of Yesler’s wharf, 1878–83',
         'The high roof rises just left of the plume. The earlier bearing falls near the smoke, where the nearer warehouse cuts across the view. The plume alone cannot locate a mill. This date range spans the move.')
@@ -149,21 +148,21 @@ def mill_comparison():
         'Looking south reverses the order. The mark sits on the far end of the dark ridge. Follow it right to the light north gable. Using that nearer peak would shift the comparison by almost half the separation between sites.')
     html+=plate(photos['AY'],(768,457),(201,228),Image.open(survey/'15.jpg').crop((201,228,351,310)),
         'AY · Peterson dock panorama, 1873–83',
-        'The lower warehouse and a pale streak behind it obscure the inshore site. There is no secure peak to mark here. This could be an earlier view, but the date window even includes years before the mill opened.')
+        'The larger print, lettered 1878, resolves the pale streak behind the warehouse. It is the west slope of the mill, with the peak of the south gable and a small window at its right end and the lean-to at its left. The eave, the peak and the edge of the lean-to all meet the bearings of B within a metre at the gold marker.')
     rows=scenarios(photos,src,later,early)
     html+='''<h2>Checking the dates without the ridge</h2>
-    <p>We refit each camera’s position, orientation and field of view without 112. That left eight landmarks in B, 21 in AC and 26 in Judkins. Then we used only the horizontal locations of the three ridge marks to test four possible sequences. Judkins always comes after the move.</p>
+    <p>We refit each camera’s position, orientation and field of view without 112. That left eight landmarks in B, 21 in AC and 26 in Judkins. Then we used only the horizontal locations of the three ridge marks to test four possible sequences. This test was made before the larger print of AY was found. Judkins always comes after the move.</p>
     <table><thead><tr><th>B</th><th>AC</th><th>Later peak<br>Local x, y (m)</th><th>RMS miss</th></tr></thead><tbody>'''
     for b,a,cx,cy,miss in rows:
         html+=f'<tr><td>{b}</td><td>{a}</td><td>{cx:.1f}, {cy:.1f}</td><td>{miss:.2f} m</td></tr>'
     html+='</tbody></table>'
     html+='<article>'+plan((early,later,rows[2][2:4]))+'''<div><h3>The gap between the piers</h3>
-    <p>The blue dot marks point 112 near the Star Building label. Gold shows the proposed earlier position. The white dot is the later peak predicted if only B predates the move. All three dots refer to the south end of the ridge.</p></div></article>'''
+    <p>The blue dot marks point 112 near the Star Building label. Gold shows the position from B and AY. The white dot is the later peak predicted if only B predates the move. All three dots refer to the south end of the ridge.</p></div></article>'''
     return html+'''
     <p>The first row fits best. The bearings also allow B to be earlier than the other two views, but that puts the later peak in the gap between the wharves on the 1884 plan. None gives an exact map match. The other landmarks come from the same survey, and errors in the wharf alignment, the chosen ridge end or the direction of the move could change the result.</p>
     <details><summary>How to read the numbers</summary><p>The local grid uses x for distance inland and y for distance north along Front Street. Each bearing is a line at the surveyed ridge height. We shift any earlier bearing 12.192 m toward the bay, then solve for the point nearest all three lines. The last column gives the root mean square perpendicular distance from that point to those lines. It measures agreement between rays. The uncertainty of the building’s location is larger. The markers above use the original cameras, which remain unchanged.</p></details>
     <h2>What goes into the walk</h2>
-    <p>We treat the photographed ridge as the probable later site and shift it 12.2 m toward Front Street along the wharf. That direction is inferred. The low western roof may belong to the reported addition, so it is absent in 1878. The 1884 map locates the Star Building in this stretch of wharf, though its outline sits farther south.</p>
+    <p>The mill stands where B and AY cross, with its lean-to. Point 112 stays as the ridge of the later, enlarged mill, about 40 m farther north. The report of 1879 gives the move as about forty feet, so either point 112 marks another part of the enlarged building or the report is rough.</p>
     <p>In B the gable spans roughly 136 pixels across the eaves and rises about 134 pixels from the apparent sill. The walk gives the timber core an 8 m width, a 9.75 m deck-to-ridge height and a provisional depth of 12.2 m. The last dimension borrows the shorter side of the planned 40 × 67 ft mill. Its reported 40 ft height concerns the enlarged building.</p>
     <p>The joint solve puts the peak about 23 pixels high in B and 15 pixels low in Judkins. The walk takes the older building’s proportions from the façade. The stack, tackle, window details, cargo and shoreline are interpretations. <a href="Star-Mills-Seneca.html">Read the directory and newspaper clippings ↗</a></p></section>
     <script>
@@ -196,17 +195,17 @@ table{width:100%;max-width:650px;border-collapse:collapse;font:15px/1.4 system-u
 </style>
 <header>Seattle · 1878 &nbsp; / &nbsp; Waterfront study</header><main>
 <h1>The Seneca wharves</h1>
-<p>The warehouse and the flour mill frame the landing. Compare the two positions proposed for Star Mills, then check all four reconstructed roofs against the wharves.</p>'''+mill_comparison()+'''<h2>The landing in 1878</h2><p>The outlines include hidden roof edges. S380 shows the inferred earlier position.</p>
+<p>The warehouse and the flour mill frame the landing. Compare the two positions proposed for Star Mills, then check the reconstructed roofs against the wharves.</p>'''+mill_comparison()+'''<h2>The landing in 1878</h2><p>The outlines include hidden roof edges. S380 stands where B and AY cross.</p>
 <nav aria-label="Show roof outlines"><button data-key="all" aria-pressed="true">All roofs</button><button data-key="off" aria-pressed="false">Originals</button>'''
 for key,color in colors.items():
     doc+=f'<button data-key="{key}" aria-pressed="false"><i style="--key:{color}"></i>{key}</button>'
 doc+='''</nav><p id="note" aria-live="polite"></p>'''
-doc+=scan('B',(1330,278,1600,394),'Look for the large door and four sash windows at left, then the two loading doors above one another at right. The gold ridge sits a little low. The reconstructed mill peak is beyond this frame.')
-doc+=scan('AY',(199,218,375,319),'The small pale roof at left may be the outer end of S447. The yellow ridge of S379 runs inland from control 116.')
-doc+=scan('AC',(934,431,1114,526),'From south of Yesler’s wharf, the roofs overlap. The match for the narrow pink shed is especially uncertain.')
+doc+=scan('B',(1330,278,1600,394),'Look for the large door and four sash windows at left, then the two loading doors above one another at right. The gold ridge sits a little low.')
+doc+=scan('AY',(199,218,375,319),'The small pale roof at left is the lean-to of the mill, S448. The yellow ridge of S379 runs inland from control 116.')
+doc+=scan('AC',(934,431,1114,526),'From south of Yesler’s wharf, the roofs overlap. None can be matched with certainty.')
 doc+='''<article>'''+plan()+'''<div><h2>Six years later</h2>
-<p>The 1884 map shows a warehouse along the south lip of the slip and a narrower footprint running across its end. These guide S447 and S448. The map alone cannot date either structure to 1878.</p>
-<p>S379 follows point 116. The blue footprint represents the proposed earlier mill by the bank. The outlined gables use the original Viewfinder cameras. Select Originals to see the unmarked scans.</p></div></article></main>
+<p>The 1884 map shows a warehouse along the south lip of the slip and a narrower footprint running across its end. Neither is in the large print of AY, so both came later.</p>
+<p>S379 follows point 116. The blue footprint is the mill of 1878. The outlined gables use the original Viewfinder cameras. Select Originals to see the unmarked scans.</p></div></article></main>
 <script>const notes='''+json.dumps({k:v['name']+'. '+v['notes'] for k,v in sites.items()})+''';
 for(const button of document.querySelectorAll("nav button"))button.onclick=()=>{
  const id=button.dataset.key;

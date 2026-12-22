@@ -182,6 +182,6 @@
  {"id": "C181", "at": [5850, 3825], "what": "open end of the long shed", "is": "S099", "why": "The site includes the low shed that A shows at the west end of the mill."},
  {"id": "C182", "at": [5210, 3585], "what": "number 14, three storeys on the water side, west of Front at Madison", "is": "S063", "why": "The print draws the shore out of scale. Matched by the order along Front."},
  {"id": "C183", "at": [5480, 3602], "what": "tiny cabin on a float below the log wall", "is": "S478", "why": "Peterson’s S shows a low shed on a platform at the waterline, first in the row."},
- {"id": "C184", "at": [5752, 3625], "what": "tank or lookout on a trestle tower behind the wharf", "is": "S1708"},
+ {"id": "C184", "at": [5752, 3625], "what": "tank or lookout on a trestle tower behind the wharf", "is": "absent", "why": "Peterson’s S shows the whole shore at Columbia and no tower. It is of the summer of 1878: the same scow, leaning shed, covered skiff and pile of boards lie on the shore in F, of June 1878.", "source": "photograph"},
  {"id": "C185", "at": [6612, 3551], "what": "small shed between the house behind the hall and the shed by the trees", "is": "S1709"}
 ]

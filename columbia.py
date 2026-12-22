@@ -85,7 +85,7 @@ def register():
             plates=json.loads((survey/'stacy/views.json').read_text())
             views[n]=[k for k,v in plates.items() if 'image' not in v and k!='S']
         elif n>=484 and 'F' not in views.get(n,[]):
-            note+=' Its presence in May 1878 is provisional. Peterson’s S is dated 1880–81 in the project.'
+            note+=' Peterson’s S is of the summer of 1878.'
         old.update(name=row[-2],district='Columbia Street',parts=parts(n),notes=note,
                    views=[] if n in controls else ['S',*views.get(n,[])],detailS=row[:2])
         if n in front:old['detailF']=front[n]
