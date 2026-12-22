@@ -21097,24 +21097,24 @@
      [
       [
        [
-        -122.33860591,
-        47.60577646
+        -122.33853802,
+        47.6057044
        ],
        [
-        -122.33852739,
-        47.60581029
+        -122.33845726,
+        47.60573919
        ],
        [
-        -122.33859171,
-        47.60587856
+        -122.33853587,
+        47.60582263
        ],
        [
-        -122.33867022,
-        47.60584473
+        -122.33861663,
+        47.60578784
        ],
        [
-        -122.33860591,
-        47.60577646
+        -122.33853802,
+        47.6057044
        ]
       ]
      ]
@@ -21127,7 +21127,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AY",
-    "notes": "A shed with a pale roof stood on the outer deck north of the mill warehouses. Peterson’s view of 1878 shows its dark south gable and part of the pale west wall. Glover draws a broad gable here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Openings.",
+    "notes": "A shed with a pale roof stood on the outer deck north of the mill warehouses. Peterson’s view of 1878 shows its south gable of upright boards and its pale west wall. Glover draws a broad gable here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance from the water. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -21140,24 +21140,24 @@
      [
       [
        [
-        -122.33831494,
-        47.60529182
+        -122.33829543,
+        47.60525437
        ],
        [
-        -122.33828207,
-        47.60525692
+        -122.33826256,
+        47.60521947
        ],
        [
-        -122.33822599,
-        47.60528109
+        -122.3382177,
+        47.6052388
        ],
        [
-        -122.33825886,
-        47.60531598
+        -122.33825057,
+        47.6052737
        ],
        [
-        -122.33831494,
-        47.60529182
+        -122.33829543,
+        47.60525437
        ]
       ]
      ]
@@ -21170,7 +21170,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AY",
-    "notes": "A small pale building stood on tall posts above the deck, just north of the long dark warehouse, in Peterson’s view of 1878. Glover draws a small building of two storeys. Evidence: place from the photograph, size from a guess, shape from the photograph. Guessed: Distance from the water. Depth. Openings.",
+    "notes": "A small pale building stood on tall posts above the deck, just north of the long dark warehouse, in Peterson’s view of 1878. A timber frame like that of a pile driver stood in front of it. Glover draws a small building of two storeys. Evidence: place from the photograph, size from a guess, shape from the photograph. Guessed: Distance from the water. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -21843,8 +21843,8 @@
     "district": "Seneca and University",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a two-storey gabled house with a porch along two sides. The 1884 plan has a house on that ground. A dark tree hides it in Peterson’s view of 1878. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "AY",
+    "notes": "Glover draws a gabled house with a porch along two sides, and the 1884 plan has a house on that ground. Trees hide its walls in Peterson’s view of 1878. A long roof that fits the place shows above its neighbour, too low for the two storeys Glover draws. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -21857,48 +21857,48 @@
      [
       [
        [
-        -122.33749329,
-        47.60649364
+        -122.33750503,
+        47.60650778
        ],
        [
-        -122.33742898,
-        47.60642537
+        -122.33745787,
+        47.60645771
        ],
        [
-        -122.33726073,
-        47.60649786
+        -122.33735243,
+        47.60650314
        ],
        [
-        -122.33732504,
-        47.60656613
+        -122.3373996,
+        47.6065532
        ],
        [
-        -122.33749329,
-        47.60649364
+        -122.33750503,
+        47.60650778
        ]
       ]
      ],
      [
       [
        [
-        -122.33731432,
-        47.60655475
+        -122.33738673,
+        47.60653955
        ],
        [
-        -122.33727859,
-        47.60651682
+        -122.33735386,
+        47.60650466
        ],
        [
-        -122.33724046,
-        47.60653325
+        -122.33723048,
+        47.60655781
        ],
        [
-        -122.33727619,
-        47.60657118
+        -122.33726335,
+        47.60659271
        ],
        [
-        -122.33731432,
-        47.60655475
+        -122.33738673,
+        47.60653955
        ]
       ]
      ]
@@ -21911,7 +21911,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AY",
-    "notes": "Peterson’s view of 1878 shows a pale house above Front Street with its gable to the bay, a porch and a long south wall. Glover draws a gabled house with a porch and a back wing. The outlines of 1884 lie a few metres off. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back. North side.",
+    "notes": "Peterson’s view of 1878 shows a pale house on the bank above Front Street, with its gable and porch to the bay and a long low wing behind. Glover draws a gabled house with a porch and a back wing. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back. North side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22035,12 +22035,12 @@
    },
    "properties": {
     "id": "S834",
-    "name": "Low building with a lantern",
+    "name": "Board building with a lantern",
     "district": "Spring and Madison",
     "stage": "estimate",
     "control_ids": "",
     "views": "AY",
-    "notes": "A low square building of boards with a hipped roof stood above Front, south of Spring. Peterson’s view of 1878 shows five openings in its west wall and a vent on the roof. Glover draws the same roof with a louvred lantern. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Use. Back.",
+    "notes": "A square building of upright boards stood above Front, south of Spring. Peterson’s view of 1878 shows a door between two pairs of windows, a hipped roof with a large square lantern, and a tall dark stack behind. Glover draws the same roof and lantern. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Use. Back.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -34547,48 +34547,48 @@
      [
       [
        [
-        -122.32970249,
-        47.60282081
+        -122.32979681,
+        47.60292095
        ],
        [
-        -122.32961888,
-        47.60273206
+        -122.32971321,
+        47.60283219
        ],
        [
-        -122.3295527,
-        47.60276057
+        -122.32964703,
+        47.6028607
        ],
        [
-        -122.32963631,
-        47.60284933
+        -122.32973063,
+        47.60294946
        ],
        [
-        -122.32970249,
-        47.60282081
+        -122.32979681,
+        47.60292095
        ]
       ]
      ],
      [
       [
        [
-        -122.32963597,
-        47.60284947
+        -122.3297303,
+        47.6029496
        ],
        [
-        -122.32960667,
-        47.60281837
+        -122.329701,
+        47.6029185
        ],
        [
-        -122.3295405,
-        47.60284688
+        -122.32963482,
+        47.60294701
        ],
        [
-        -122.32956979,
-        47.60287798
+        -122.32966412,
+        47.60297811
        ],
        [
-        -122.32963597,
-        47.60284947
+        -122.3297303,
+        47.6029496
        ]
       ]
      ]
