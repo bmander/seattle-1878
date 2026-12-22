@@ -5,7 +5,7 @@ from math import pi,cos,sin,atan2,hypot
 from random import Random
 from fit_denny import solve
 from grades import grades
-import residences, middle_distance, north_union
+import houses, residences, middle_distance, north_union, trees
 
 levels=grades["denny_hill"]
 xs,sections=levels["x"],levels["sections"]
@@ -159,6 +159,7 @@ def build(t):
   x,y,p=cp(i);u,v,h=cp(j)
   house(x,y,p,w,hypot(u-x,v-y),z,rise,atan2(x-u,v-y),n,porch=porch)
  # V, W, X, Z. Two-end ridges retain their measured bearings.
+ t.refitted=[]
  residences.build(t,fits)
  # Preserve the old pane draws for every subsequent house.
  for _ in range(23):rnd.randrange(7)
@@ -166,23 +167,16 @@ def build(t):
  with t.fittings.record("S260"):
   t.arthur_entry=arthur.build(t)
  reset()
- peak(48,8.8,11.4,-23.98,2.72,N,color=18)
- peak(314,13.8,17.55,-27.42,4.75,N,2,porch=1.82)
- # Cottages against campus and the ell seen between V and Y.
- peak(2,7.35,12.4,-16.89,2.47,N,2,color=1)
- peak(113,7.1,9.3,-18.64,3.2,N,1,color=24)
- peak(250,8.3,8.61,-20.22,3.64,S,2)
+ # Five houses once drawn here by rule now follow the photographs in measured.py.
+ for _ in range(10+33+21+10+17):rnd.randrange(7)
+ import measured
+ measured.north(t)
  # Preserve pane samples for the rest of the valley when retiring the two cottages.
  for _ in range(20):rnd.randrange(7)
  # The measured eastern eave does not sit on the ridge.
  x,y,e=cp(159)
  house(x,y-4.25,e+2.66,8.5,10.61,-15.71,2.66,W,1,porch=1.76)
  peak(304,5.45,8.95,-16.74,1.76,N,color=24)
- # Back up the hill from the street-level photograph AA.
- t.mask=192
- peak(241,8.07,11.9,-14.32,3.74,E,porch=1.58)
- chimney(122)
- t.mask=0
  peak(237,7.32,10.83,-12.3,3.28,S,porch=1.74)
  peak(191,7.6,10.35,-12.27,3.32,W,porch=1.71)
  peak(72,10.33,13.09,-7.22,3.53,S,2)
@@ -193,40 +187,9 @@ def build(t):
  first=len(t.footprints)
  stewart.build(t)
  last=len(t.footprints)
- # Three observed eave corners constrain each of these hips. Retain
- # quadrilateral footprints, including the small departures from square.
- def hip(ids,z,rise,trim=4):
-  pts=[cp(i) for i in ids]
-  if len(pts)==2:
-   # The near eave in Z fixes width and bearing. Rear depth is inferred.
-   x,y,_=pts[0]-pts[1]
-   pts.append(pts[1]+[y,-x,0])
-  corners=[pts[0],pts[1],pts[2],pts[0]+pts[2]-pts[1]]
-  x,y,e=sum(corners)/4;reset()
-  a=atan2(*(corners[1]-corners[0])[:2][::-1])
-  w=hypot(*(corners[1]-corners[0])[:2]);d=hypot(*(corners[2]-corners[1])[:2])
-  t.rotate(x,y,a);t.block(x,y,w,d);t.footprints.append([x,y,w,d,a])
-  for j,P in enumerate(corners):
-   Q=corners[(j+1)%4]
-   X,Y,_=(P+Q)/2;l=hypot(*(Q-P)[:2]);r=atan2(Q[1]-P[1],Q[0]-P[0])
-   reset()
-   F(2,(*P[:2],z),(*Q[:2],z),Q,P)
-   F(22,(*P[:2],z),(*Q[:2],z),(*Q[:2],z-4.2),(*P[:2],z-4.2))
-   F(15,P,Q,(x,y,e+rise))
-   t.rotate(X,Y,r)
-   B(trim,X,Y,e-.23,l+.39,.4,.22)
-   B(trim,X,Y,e-.36,l+.13,.21,.11)
-   t.chunk(X,Y,1)
-   for k in range(12):B(trim,X+l*(k/12-.458),Y-.1,e-.53,.097,.156,.21)
-   if ids[0]!=275:facade(X,Y,r,l,z,e,2,3 if j==0 else 2,1 if j==0 else 0,trim)
-  if ids[0]==275:residences.upper_front(t,corners,z,e)
-  reset()
-  return (corners[0]+corners[1])/2,a,w
- hip([238,272,273],.03,1.46)
- house(-229,484.8,4.88,8.91,7.47,1.12,.87,N,hip=True,color=24)
- # The missing SW corner follows by completing the parallelogram.
- hip([275,274],2.24,2.44)
- chimney(233)
+ # A hipped house on Second above Pine, measured in Z and AA, came after 1878.
+ # Its pane draws keep the windows of the houses that follow.
+ for _ in range(17+8):rnd.randrange(7)
  # Ancillary roofs read off the photos at an assumed lot depth.
  # Window locations and depths here are interpretations, not controls.
  for x,y,p,w,d,z,rise,a,n,porch in [
@@ -239,6 +202,12 @@ def build(t):
   (-42,278,-11.5,8.25,11,-16.8,2.38,N,1,1.1),(-68,272,-11.87,7.41,12,-16.44,2.16,N,1,0),
   (-63,298,-12.46,6.17,10,-17.45,2.03,N,1,0),(-93,300,-11.12,6.36,11,-16.75,2.43,N,1,0),(-92,337,-10.9,7.33,11.2,-16.02,2.47,W,1,0),
   (-251,499,4.3,7,12,-2.3,2.8,S,1,0)]:
+  if (x,y) in [(-279,286),(-260,238),(-228,255),(-232,200),(-128.9,217),(-142,222),(-144,238),(-93,300),(-291,338),(-285,350),(-99,212)]:
+   # Open ground in V, W, X and Y, or rebuilt from them in houses/campus.json.
+   # The draws keep the paint and the lit windows of the others.
+   rnd.randrange(4)
+   for _ in range(n*(3+2*max(2,round(d/3.56))+max(2,round(w/3.56)))-1):rnd.randrange(7)
+   continue
   if (x,y) in [(-79,224),(-251,499)]:
    rnd.randrange(4)
    for _ in range(10):rnd.randrange(7)
@@ -261,7 +230,6 @@ def build(t):
  t.north=north_union.build(t)
  state=rnd.getstate()
  middle_distance.build(t,house,cap)
- import measured
  measured.build(t)
  rnd.setstate(state)
  t.street.hill()
@@ -274,20 +242,26 @@ def build(t):
  reset()
  # Trunks stay visible at panorama distances. Irregular silhouettes
  # frame the clearing and soften the remote terrain seams.
- def evergreen(x,y,z,h):
+ import glover
+ from foliage import inside
+ def evergreen(x,y,z,h,seen=False,bare=0):
+  # The plates of 1882 (fit_hill.py) show no living fir on the cleared slope.
+  if any(inside(x,y,ring) for ring in glover.ground('open')):h=0
+  elif not seen:h=trees.fit(x,y,h,h*.19,z)
   t.chunk()
-  L(39,(x,y,z-.28),(x,y,z+h),h*.014,.028,5)
+  if h:L(39,(x,y,z-.28),(x,y,z+h),h*.014,.028,5)
   # Three crossed crowns stay fixed as the eye moves through the clearing.
   # Reuse the old variation samples so the solved ridge keeps its plantings.
   for k in range(54):
    r=U(.63,1.23)
    rnd.choice([38,40,40])
-   if k%18:continue
+   if k%18 or not h:continue
    v=x*.93+y*.31+k*pi/54
    w=h*(.136+.059*r)
    def branch(j,z):return (x+j*w*cos(v),y+j*w*sin(v),z)
-   F(52,branch(-1,z),branch(1,z),branch(1,z+h),branch(-1,z+h),uv=True,ao=int(100*r)%8)
- x,y,z=cp(212);evergreen(x,y,land(x,y),z-land(x,y))
+   low=z+h*bare
+   F(52,branch(-1,low),branch(1,low),branch(1,z+h),branch(-1,z+h),uv=True,ao=int(100*r)%8)
+ x,y,z=cp(212);evergreen(x,y,land(x,y),z-land(x,y),seen=True,bare=.52)
  for i in range(124):
   x=U(-314,95);y=U(591,689)
   if y<612 and -244<x< -88:continue
@@ -295,16 +269,11 @@ def build(t):
  for i in range(119):
   x=U(58,154);y=U(121,566)
   if t.rd(x,y)>1:evergreen(x,y,land(x,y),U(9,34))
- # Close the eastern edge of the panorama with a forested slope.
+ # Firs along the eastern edge of the panorama.
  for j in range(157):
   y=-870+10*j
-  def edge(v,k):
-   h=land(155,v)
-   far=t.peterson.backdrop(275,v,h+31+9*sin(.012*v),6)
-   return 155+k*120,v,h+(far-h)*k
-  F(41,edge(y,0),edge(y,1),edge(y+10,1),edge(y+10,0))
   x=U(168,252)
-  z=edge(y,(x-155)/120)[2]
+  z=float(houses.distant(x,y))
   h=U(12,35)
   evergreen(x,y,z,max(2,t.peterson.backdrop(x,y,z+h)-z))
  # Orchard silhouettes share the same cutout foliage as the lower gardens.
@@ -312,11 +281,11 @@ def build(t):
  # These three retired envelopes affect sampling only, never collisions.
  a,b,_=cp(270)
  u,v,_=cp(324)
- samples=t.footprints[:first]+t.footprints[last:]+[
+ samples=measured.planting(t,t.footprints[:first]+t.footprints[last:])+[
    (a,b+7,11.24,14,0),(u,v+6.5,9.61,13,0),(-251,505,7,12,0)]
  samples=arthur.planting_lots(samples)
  def occupied(x,y,pad):
-  if -299<x<-272 and 134<y<161:return True
+  if -299<x<-272 and 134<y<161 or measured.covered(t,x,y,pad*.3):return True
   for a,b,w,d,r in t.footprints[first:last]:
    u=(x-a)*cos(r)+(y-b)*sin(r)
    v=(y-b)*cos(r)-(x-a)*sin(r)

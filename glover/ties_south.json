@@ -1,0 +1,41 @@
+{
+ "streets": {
+  "Main": [[-512.4, -711.3], [-23.2, -1022.9]],
+  "Jackson": [[-571.0, -784.8], [-292.7, -962.1]],
+  "King": [[-623.9, -867.9], [-345.6, -1045.2]],
+  "South Third": [[-191.4, -685.8], [-410.6, -1029.9]],
+  "South Fourth": [[-104.9, -736.1], [-261.8, -982.4]],
+  "South Fifth": [[-21.4, -789.3], [-135.3, -968.1]],
+  "South Sixth": [[62.1, -842.5], [-51.8, -1021.3]],
+  "Mill South East": [[-192.6, -693.3], [110.0, -888.4]],
+  "Washington South East": [[-157.7, -824.6], [61.6, -964.3]],
+  "Commercial South": [[-411.0, -662.0], [-577.6, -923.5]],
+  "South Second South": [[-327.5, -715.2], [-494.1, -976.7]]
+ },
+ "corners": {
+  "Commercial & Washington": [6923, 3849],
+  "Commercial South & Main": [7232, 3964],
+  "South Second & Washington": [7206, 3751],
+  "South Second South & Main": [7508, 3852],
+  "South Third & Washington": [7455, 3663],
+  "South Third & Main": [7730, 3741],
+  "Commercial South & Jackson": [7522, 4074],
+  "South Second South & Jackson": [7782, 3940],
+  "Commercial South & King": [7975, 4192],
+  "South Second South & King": [8260, 4105],
+  "South Fourth & Washington": [7704, 3556],
+  "South Fourth & Mill South East": [7464, 3464],
+  "South Fifth & Washington South East": [7998, 3456],
+  "South Fifth & Mill South East": [7782, 3368],
+  "South Sixth & Washington South East": [8210, 3372],
+  "South Sixth & Mill South East": [8010, 3312],
+  "[-158.9, -1074.0]": [8494, 3540],
+  "[-5.2, -1055.2]": [8512, 3376],
+  "[-133.5, -1093.7]": [8626, 3470],
+  "[-568.2, -366.8]": [5080, 3822],
+  "[-609.1, -433.2]": [5334, 4048],
+  "[-554.4, -557.7]": [6160, 4062],
+  "[-587.1, -530.9]": [6040, 4092],
+  "[-506.1, -638.2]": [6577, 4036]
+ }
+}

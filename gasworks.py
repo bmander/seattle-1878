@@ -10,12 +10,12 @@ from mill_hill import smooth
 L,R,B,T=-270,78,-1168,-944
 DECK=-52.60
 # Holder house, long gable, furnace house, lean-to, separate bunker.
-parts=[(433,-302,14.4,14.4),(450,-304,15,8.1),(465,-305,11,9.4),
-       (465,-311.3,11,3.2),(451,-322,8.2,12.6)]
+parts=[(433,-300,14.4,14.4),(450,-302,15,8.1),(465,-303,11,9.4),
+       (465,-309.3,11,3.2),(451,-318,8.2,12.6)]
 lots=[[*world(u,v),w,d,angle] for u,v,w,d in parts]
 # The connecting planks run down the beach. A cargo berth projects south.
-decks=[(420,475,-315,-289),(445,475,-332,-315),(431,475,-340,-332),
-       (409,420,-294,-289),(409,414,-289,-264)]
+decks=[(420,475,-312,-286),(445,475,-328,-312),(431,475,-336,-328),
+       (409,420,-291,-286),(409,414,-286,-264)]
 
 def grade(x,y):
     from cove import surface
@@ -50,7 +50,7 @@ def build(t):
     t.place['boxes'].extend(lots[1:])
     # Follow the facets of the holder instead of blocking its square lot.
     for i in range(4):
-        t.place['boxes'].append([*world(433,-302),13.35,5.55,angle+i*pi/4])
+        t.place['boxes'].append([*world(433,-300),13.35,5.55,angle+i*pi/4])
     rng=Random(1878)
     def frame(u,v,a=0):
         nonlocal X,Y
@@ -84,7 +84,7 @@ def build(t):
             box(16,0,b*side,-.32,2*a,.14,.31)
             for i in range(nx):
                 box(13,(2*(i+.5)/nx-1)*a,b*side,-.19,.1,.18,.1)
-    for x,y in [(432,-339),(446,-339),(460,-339),(474,-339),(421,-314),(440,-314),(421,-300)]:
+    for x,y in [(432,-335),(446,-335),(460,-335),(474,-335),(421,-311),(440,-311),(421,-297)]:
         frame(x,y)
         rod(22,(0,0,-2.6),(0,0,.88),.21,10)
         for z in (.18,.69):rod(13,(0,0,z),(0,0,z+.09),.226,10)
@@ -111,16 +111,17 @@ def build(t):
 
     # The polygon on Glover is interpreted as a boarded enclosure. The
     # moving bell and its guides cannot be resolved in the photographs.
-    frame(433,-302)
+    # The height of the roof is from AS.
+    frame(433,-300)
     N=8
     def rim(i,r,z):
         a=(i-.5)*2*pi/N
         return r*cos(a),r*sin(a),z
     for i in range(N):
         face(24,rim(i,7.2,0),rim(i+1,7.2,0),rim(i+1,7.2,4.35),rim(i,7.2,4.35))
-        face(15,rim(i,7.66,4.32),rim(i+1,7.66,4.32),(0,0,7.25))
+        face(15,rim(i,7.66,4.32),rim(i+1,7.66,4.32),(0,0,8.95))
         rod(16,rim(i,7.66,4.32),rim(i+1,7.66,4.32),.14)
-        rod(16,rim(i,7.66,4.33),(0,0,7.28),.062)
+        rod(16,rim(i,7.66,4.33),(0,0,8.98),.062)
         rod(16,rim(i,7.23,0),rim(i,7.23,4.36),.116)
         tile(1)
         for z in [.18,3.94]:rod(16,rim(i,7.29,z),rim(i+1,7.29,z),.10)
@@ -128,7 +129,7 @@ def build(t):
         if i==1:door(6.66*a,6.66*b,a,b,1.47,2.36)
         else:window(6.66*a,6.66*b,1.85,.85,1.46,a,b)
         tile()
-    rod(13,(0,0,7.14),(0,0,7.49),.29,8)
+    rod(13,(0,0,8.84),(0,0,9.19),.29,8)
 
     def gable(dx,dy,eave,rise,wall):
         a,b=dx/2,dy/2
@@ -144,7 +145,7 @@ def build(t):
                 rod(16,(s*(a+.34),f*(b+.4),eave-.09),(s*(a+.34),0,eave+rise),.114)
         box(16,0,0,eave+rise-.028,dx+.82,.2,.14)
         tile(1)
-    frame(450,-304)
+    frame(450,-302)
     gable(15,8.1,4.08,2.01,20)
     door(-7.5,0,-1,0)
     window(-7.5,0,4,.72,1.03,-1,0)
@@ -152,7 +153,7 @@ def build(t):
         door(0,4.05*s,0,s,2.36)
         for x in [-5,-2.84,3.75,5.74]:window(x,4.05*s,1.31,.96,1.79,0,s,8 if x==3.75 else 6)
 
-    frame(465,-305)
+    frame(465,-303)
     gable(11,9.4,4.68,2.16,22)
     # Raised ventilator, shed on the water side, and a stepped stack.
     tile()
@@ -182,12 +183,12 @@ def build(t):
         rod(13,(-7.6,y,.18),(-8.1,y,.18),.11,8)
 
     # Coal house, framed openings and low bins on the landing.
-    frame(451,-322,pi/2)
+    frame(451,-318,pi/2)
     gable(12.6,8.2,3.49,1.88,23)
     for s in (-1,1):
         door(s*6.3,0,s,0,3.73,3.26)
         for i in range(-5,6,2):box(16,i,s*4.12,0,.17,.14,3.49)
-    for u,v,w,d in [(464,-323,6.3,4.3),(469,-329,4,3.34)]:
+    for u,v,w,d in [(464,-319,6.3,4.3),(469,-325,4,3.34)]:
         frame(u,v)
         t.place['boxes'].append([X,Y,w,d,angle])
         for s in (-1,1):
@@ -199,7 +200,7 @@ def build(t):
             x,y=rng.uniform(-.43,.43)*w,rng.uniform(-.42,.42)*d
             z=1.43-.62*hypot(x/w,y/d)
             rod(5,(x,y,.91),(x+.16,y+.09,z+rng.uniform(-.13,.23)),rng.uniform(.17,.39),5)
-    for u,v in [(442,-309),(442,-310),(456,-309.32),(458,-303),(448,-329.4)]:
+    for u,v in [(442,-307),(442,-308),(456,-307.32),(458,-301),(448,-325.4)]:
         frame(u,v)
         tile(1)
         rod(22,(0,0,0),(0,0,1),.37,12)
@@ -215,19 +216,25 @@ def build(t):
         if abs(v+189)<11 or abs(u-390)<10 or (u<423 and v< -240):continue
         z=grade(x,y)-DECK-.27
         frame(u,v)
+        # The sheds S453 stand here in AS. The draws stay in step.
+        clear=not (435<u<445 and -266<v<-245)
         h=rng.uniform(7,17) if i%4==0 and v> -210-.3*(u-343) else 0
         if h:
-            rod(39,(0,0,z),(0,0,z+.75*h),.165,6)
-            t.place['boxes'].append([X,Y,.33,.33,angle])
+            if clear:
+                rod(39,(0,0,z),(0,0,z+.75*h),.165,6)
+                t.place['boxes'].append([X,Y,.33,.33,angle])
         else:
             tile(1)
-            if i%3==0:rod(22,(0,0,z),(0,0,z+rng.uniform(.6,1.39)),.29,7)
+            if i%3==0:
+                top=z+rng.uniform(.6,1.39)
+                if clear:rod(22,(0,0,z),(0,0,top),.29,7)
             h=rng.uniform(.68,2.6)
         for j in range(3):
             a=i+j*pi/3
             r=h*(.18 if h>4 else .58)
-            face(52 if h>4 else 53,*[(b*r*cos(a),b*r*sin(a),z+d*h)
-                 for b,d in [(-1,0),(1,0),(1,1),(-1,1)]],uv=True,ao=rng.randrange(8))
+            shade=rng.randrange(8)
+            if clear:face(52 if h>4 else 53,*[(b*r*cos(a),b*r*sin(a),z+d*h)
+                 for b,d in [(-1,0),(1,0),(1,1),(-1,1)]],uv=True,ao=shade)
     for i in range(65):
         u=rng.uniform(322,401)
         v=-231-.43*(u-295)+rng.uniform(-3,4)

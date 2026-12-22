@@ -1,0 +1,32 @@
+{
+"roads": {
+ "Fourth": ["Columbia", "Terrace"], "Fifth": ["Pine", "Terrace"], "Sixth": ["Pine", "Jefferson"], "Seventh": ["Pike", "Jefferson"],
+ "Eighth": ["Union", "James"], "Ninth": ["Seneca", "James"], "Tenth": ["Seneca", "Madison"],
+ "Pine": ["Fifth", "Sixth"], "Pike": ["Fifth", "Seventh"], "Union": ["Fifth", "Eighth"], "University": ["Fifth", "Seventh"],
+ "Seneca": ["Fifth", "Tenth"], "Spring": ["Fifth", "Tenth"], "Madison": ["Fifth", "Tenth"], "Marion": ["Fifth", "Ninth"],
+ "Columbia": ["Fifth", "Ninth"], "Cherry": ["Fifth", "Ninth"], "James": ["Fifth", "Ninth"], "Jefferson": ["Fourth", "Eighth"],
+ "Front": ["Cedar", "Pine"], "West": ["Cedar", "Virginia"], "Second": ["Cedar", "Stewart"], "Third": ["Cedar", "Blanchard"],
+ "Fourth 2": ["Cedar", "Bell"], "Fifth 2": ["Vine", "Bell"],
+ "Virginia": ["West", "Second"], "Lenora": ["West", "Second"], "Blanchard": ["West", "Third"], "Bell": ["West", "Fifth"],
+ "Battery": ["West", "Fifth"], "Wall": ["West", "Fifth"], "Vine": ["West", "Fifth"], "Cedar": ["West", "Fourth"],
+ "Mill Street to the Hill": [[60, -858], [150, -862], [245, -862]],
+ "Lane off Pike": [[34.8, 345], [34.8, 225]],
+ "Railway to Lake Union": [[-14, 312], [36, 336], [83, 410], [139, 494], [420, 935], [700, 1375], [966, 1790]]
+},
+"cleared": [
+ [[-780, 1400], [-560, 1470], [-300, 1560], [-200, 1520], [-190, 1330], [-130, 1220], [-110, 1100], [-190, 920], [-200, 800], [-100, 850],
+  [-20, 790], [41, 690], [100, 560], [156, 470], [253, 434], [425, 340], [445, 160], [430, -10], [420, -30], [564, -20], [644, -75],
+  [670, -190], [590, -320], [622, -464], [523, -557], [464, -740], [389, -770], [247, -769], [109, -781], [71, -800], [0, -934],
+  [-325, -934], [-325, 700], [-560, 660], [-690, 1050], [-760, 1300]]
+],
+"logged": [
+ [[176, -612], [258, -612], [318, -645], [318, -800], [176, -800]],
+ [[158, -326], [226, -330], [240, -372], [226, -426], [158, -418]]
+],
+ "open": [
+  [[-25, 440], [260, 440], [425, 340], [445, 160], [430, -10], [250, -30], [112, -30], [112, 118], [-25, 170]]
+ ],
+ "thicket": [
+  [[108, 176], [166, 172], [186, 120], [184, 62], [113, 62]]
+ ]
+}

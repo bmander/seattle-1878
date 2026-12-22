@@ -40,7 +40,7 @@ footer{margin-top:26px}
 <header><small>Seattle 1878 · Block 31</small><a href="../?photo=S&mark=block31">Compare the whole row ↗</a></header>
 <h1>South of Columbia</h1>
 <nav aria-label="Houses">
-<a href="#S497">S497 · Parsonage</a><a href="#S498">S498 · Atwood house?</a><a href="#S499">S499 · Uphill</a>
+<a href="#S497">S497 · Parsonage</a><a href="#S498">S498 · Atwood house?</a>
 </nav>
 <main>
 <figure>
@@ -69,8 +69,8 @@ footer{margin-top:26px}
 <script>
 const houses=/*STUDY*/;
 const el=s=>document.querySelector(s);
-const plan={S497:[295,224],S498:[228,478],S499:[659,280]};
-const stops={S497:"southColumbia",S498:"churchRow",S499:"columbiaHill"};
+const plan={S497:[295,224],S498:[228,478]};
+const stops={S497:"southColumbia",S498:"churchRow"};
 function openHouse(){
   const house=houses.find(s=>"#"+s.id===location.hash) || houses[0];
   const {id,name,notes,plates}=house;

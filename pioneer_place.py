@@ -3,6 +3,7 @@ along Commercial. All heights use the same datum as town.py. Station poses
 and control positions are immutable. See README for source qualifications."""
 from math import sin,cos,pi,hypot,atan2,radians,ceil
 from random import Random
+import houses, trees
 origin=(-361.81,-586.67)
 angle=radians(-32.5)
 C,S=cos(angle),sin(angle)
@@ -231,10 +232,10 @@ def build_place(t):
  B(18,x+3.18,y+6.4,-51.8,6.45,12.8,h+51.63)
  B(4,x+3.18,y+.1,h-.16,6.5,.2,.16)
  register(x+3.18,y+6.4,6.45,12.8,'Rear of Front Street store')
- # Two stores on the west side of Front in H, set back from the
- # sightline toward the grocery in I. Their depths are estimates.
+ # Two stores here gave way to those of H in front_street.py. The lamps and
+ # glass of the later shops still depend on their random numbers.
  for south,north,h in [(-580.7,-571.65,-44.79),(-571.56,-560.3,-41.04)]:
-  shop('',local(-327,south),local(-327,north),10.8,h,2 if north>-570 else 1,1,4,1.56,floor=-50.97)
+  t.retired(shop,'',local(-327,south),local(-327,north),10.8,h,2 if north>-570 else 1,1,4,1.56,floor=-50.97)
  commercial_walks=commercial.build(t,frame,register,barrier,lettering,glass,entry,cornice,cp)
  def gable(u,v,w,d,ridge,eave,z,spin,label,paint=2):
   x,y=frame(u,v,spin)
@@ -310,50 +311,45 @@ def build_place(t):
  stable.build(t,frame,register,barrier,glass,lava_walks)
  mill_phases=dict(us=us,vs=vs,harnessWalk=harness_walk,early=early_sites,laterBoxes=later_boxes,
                   laterObstacles=t.store_obstacles,laterIds=['S098','S144','S145','S146','S147','S148','S149'])
- def cottage(u,v,width,depth,ridge,bottom,spin,paint=1,title='House'):
-  e=ridge-width*.32
-  x,y=gable(u,v,width,depth,ridge,e,bottom,spin,title,paint)
-  for j in [-1,1]:
-   glass(x+j*width*.31,y-.071,bottom+.76,1.04,1.58,rng.choice([6,6,8]))
-   if e-bottom>5.3:glass(x+j*width*.31,y-.071,bottom+3.54,1.04,1.47,6)
-  entry(x,y-.068,bottom)
-  B(17,x+width*.217,y+depth*.53,e,.48,.62,ridge-e+.58)
-  if e-bottom>3.2:glass(x,y-.045,e+.04,.78,1.01,6)
-  return x,y
  # The corner opposite the grocery and the block above James. Keep the
  # triangular open ground between Front and the hotel clear.
  a,b,h=cp(285)
- x,y=cottage(a+2,b+4.5,9.8,15,h+5.21,h-3.44,-pi/2,2,'Pioneer porch house')
- x,y=frame(a,b)
- for j in range(5):
-  L(1,(x,y+j*2.3,h-4.85),(x,y+j*2.3,h),.082)
- B(2,x+1.06,y+4.6,h-.16,2.41,9.67,.16)
- # Distant hillside extends beyond the walking mesh. Two independent
- # Jefferson roof points locate the distant skyline seen above the hotel.
- def ridge(x,y):
-  height=t.interp(x,[(110,4),(190,7),(232,11.4),(300,31.5),(375,19)])+1.48*sin(y*.046+x*.018)
-  # Carry the distant skyline north through the new panorama frames.
-  return t.peterson.backdrop(x,y,height+t.blend(0,4*sin(y*.036+x*.01)-6,(y+555)/105),7)
+ # S163. AV and T together put its ridge north and south on the lot of 1884,
+ # with one long veranda to the west. The gable faces south.
+ z=-37
+ x,y=gable(*local(-184.2,-629),6,11.8,-29.2,-32.5,z,-angle,'Pioneer porch house',2)
+ for u in (-1.5,1.5):glass(x+u,y-.071,z+.76,1.04,1.58,rng.choice([6,6,8]))
+ glass(x,y-.045,-32.4,.78,1.2,6)
+ B(17,x+.4,y+7,-31.5,.6,.6,3.2)
+ B(2,x+.2,y-2.6,z-1.5,5.6,5.2,5);register(x+.2,y-2.6,5.6,5.2,'Pioneer porch house');B(15,x+.2,y-2.6,z+3.5,6,5.5,.16)
+ x,y=frame(*local(-187.2,-617.2),-pi/2-angle)
+ F(15,(x-.6,y-2.7,-33.95),(x+17.3,y-2.7,-33.95),(x+17.3,y+.02,-33.1),(x-.6,y+.02,-33.1))
+ B(4,x+8.35,y-2.66,-34.12,17.9,.1,.18)
+ B(22,x+8.35,y-1.3,z-.16,17.9,2.7,.16);barrier(x+8.35,y-1.3,17.9,2.7)
+ for j in range(8):L(1,(x-.4+j*2.5,y-2.6,z-2.2),(x-.4+j*2.5,y-2.6,-34),.082)
+ for u in (1.6,4.6,10.2):glass(x+u,y-.07,z+.76,1.04,1.7,6)
+ for u in (7.4,14):entry(x+u,y-.068,z,2.6)
  x,y=frame(0,0)
  t.rotate()
- for i in range(22):
-  for j in range(100):
-   l=155+10*i;b=-872+10*j
-   def pt(u,v):
-    return u,v,t.land(155,v) if u==155 else ridge(u,v)
-   F(41,pt(l,b),pt(l+10,b),pt(l+10,b+10),pt(l,b+10))
- for i in [1,18]:
-  a,b,h=cp(i)
-  cottage(a,b,10,14,h,h-9.67,-pi/2,2,'Jefferson house')
+ # S164 and S165 stand in houses/hill.json now. Keep the draws of their glass.
+ for i in range(4):rng.choice([6,6,8])
  # Mixed hedges, orchard trees and receding houses above the hotel.
+ import glover
+ from foliage import inside
  def tree(u,v,h,broad=False):
   a,b=world(u,v)
-  z=t.land(a,b) if a<=155 else ridge(a,b)
+  z=t.land(a,b) if a<=155 else houses.distant(a,b)
   if a>155:h=max(2,t.peterson.backdrop(a,b,z+h)-z)
   x,y=frame(u,v)
   # Preserve the other seeded trees when clearing the James cartway
   # and the new shop porches and alley at block 28.
-  plant=not (-275<a<-231 and -601<b<-584)
+  # J, S and T show no green trees on the logged slopes of First Hill,
+  # nor do the plates of 1882 above Denny Hill's foot.
+  plant=not (-275<a<-231 and -601<b<-584) and not any(inside(a,b,ring) for ring in glover.logged()+glover.ground('open'))
+  # Nor before the church in J and T, where only bushes stand among the houses.
+  if hypot(a+161.3,b+677.7)<1:plant=False
+  if -190<a<-170 and -656<b<-646:h*=.4
+  if plant:h=trees.fit(a,b,h,h*.19,z);plant=h>0
   if plant:L(39,(x,y,z-.71),(x,y,z+h),.021*h,.037,5)
   for k in range(9):
    f=k/9

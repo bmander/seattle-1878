@@ -51,10 +51,6 @@
     "letter": "S",
     "point": "TQKBGXISPROQK"
   },
-  "S014": {
-    "letter": "G",
-    "point": "MS6NEIZZDPNHY"
-  },
   "S063": {
     "letter": "A",
     "point": "74R3ALLTQUKE2"
@@ -98,10 +94,6 @@
   "S076": {
     "letter": "H",
     "point": "4Z6PJW4YTKNXI"
-  },
-  "S077": {
-    "letter": "H",
-    "point": "EDNLY4IUMCHXY"
   },
   "S078": {
     "letter": "C",
@@ -231,14 +223,6 @@
     "letter": "J",
     "point": "TYKJIHPBO2KVC"
   },
-  "S164": {
-    "letter": "J",
-    "point": "UXSF6MQR3PHZ6"
-  },
-  "S165": {
-    "letter": "J",
-    "point": "A47YUXH7BBJHG"
-  },
   "S202": {
     "letter": "R",
     "point": "FTYOOZL5P7CTE"
@@ -291,10 +275,6 @@
     "letter": "R",
     "point": "AEJD7A3BEDGV6"
   },
-  "S244": {
-    "letter": "AA",
-    "point": "ZBDAQYKCVJLDM"
-  },
   "S246": {
     "letter": "V",
     "point": "I6OBUXC5LXDOW"
@@ -302,14 +282,6 @@
   "S248": {
     "letter": "U",
     "point": "OKGMOBWSU252O"
-  },
-  "S251": {
-    "letter": "Z",
-    "point": "C25KGIUNWZTK2"
-  },
-  "S252": {
-    "letter": "Z",
-    "point": "FOUB43WWLX44W"
   },
   "S253": {
     "letter": "V",
@@ -335,10 +307,6 @@
     "letter": "W",
     "point": "HYLO7LJRMOJFW"
   },
-  "S262": {
-    "letter": "Z",
-    "point": "XB2GZKLH5MPDS"
-  },
   "S263": {
     "letter": "V",
     "point": "GRZGAL2TEZYHS"
@@ -359,10 +327,6 @@
     "letter": "Y",
     "point": "PYD22BQCEIDT4"
   },
-  "S268": {
-    "letter": "AA",
-    "point": "T7COQUUUADEBE"
-  },
   "S269": {
     "letter": "AA",
     "point": "3PYDMRX54ZLUE"
@@ -382,14 +346,6 @@
   "S274": {
     "letter": "G",
     "point": "2V4YOS4EMVROG"
-  },
-  "S275": {
-    "letter": "AA",
-    "point": "HTANBQ2DFDFPM"
-  },
-  "S277": {
-    "letter": "Z",
-    "point": "K4OS6Q3FNG7YG"
   },
   "S319": {
     "letter": "Y",
@@ -418,10 +374,6 @@
   "S373": {
     "letter": "V",
     "point": "DKGETP3COO3RC"
-  },
-  "S374": {
-    "letter": "U",
-    "point": "STEHZGTNBXUVU"
   },
   "S375": {
     "letter": "AD",
@@ -475,10 +427,6 @@
     "letter": "AU",
     "point": "5QT7AXV2GHO56"
   },
-  "S396": {
-    "letter": "AV",
-    "point": "YGJM4KPF5JJ2K"
-  },
   "S400": {
     "letter": "AM",
     "point": "67KS4CSBRQ6Z4"
@@ -530,5 +478,49 @@
   "S501": {
     "letter": "AF",
     "point": "OV6KKLJ4MH6XW"
+  },
+  "S1720": {
+    "letter": "AU",
+    "point": "4C466RGQKTXMO"
+  },
+  "S1721": {
+    "letter": "AU",
+    "point": "AP3N32KHXH26K"
+  },
+  "S1722": {
+    "letter": "AU",
+    "point": "JYNOSL4GSQ2TQ"
+  },
+  "S1723": {
+    "letter": "AU",
+    "point": "7XSMUYSEFDDJ6"
+  },
+  "S1724": {
+    "letter": "AU",
+    "point": "QJSGPJTEKVXBW"
+  },
+  "S1725": {
+    "letter": "AU",
+    "point": "R3PD4ZXUP6A2E"
+  },
+  "S1726": {
+    "letter": "AU",
+    "point": "A4SRWPB52O54A"
+  },
+  "S1727": {
+    "letter": "AU",
+    "point": "EIZNRCTT7GHPE"
+  },
+  "S1731": {
+    "letter": "AU",
+    "point": "EE6QWIAYJJEKW"
+  },
+  "S164": {
+    "letter": "J",
+    "point": "UXSF6MQR3PHZ6"
+  },
+  "S165": {
+    "letter": "J",
+    "point": "A47YUXH7BBJHG"
   }
 }

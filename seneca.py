@@ -1,7 +1,9 @@
 """The waterfront at Seneca. Coordinates are metres in the street grid.
 
-The 1884 plan suggests the two slips and cross pier. Their exact 1878
-limits and the two approaches from Front are provisional.
+Two large prints of Peterson's view AY, taken in June 1878, show one
+continuous deck from the landing arm to the board barns below Madison, and
+the log wall under Front. fit_quay.py turns their pixels into places.
+The inshore edge of the deck and the two approaches are provisional.
 """
 import json
 from math import ceil, cos, pi, sin
@@ -11,26 +13,40 @@ from random import Random
 from grades import grades
 from middle_distance import tree
 
-LEVEL = -52.0
+# The foot of S379 lies 7.2 m below its ridge, point 116, in both AY and B.
+LEVEL = -52.7
 beach = grades["north_shore"]["seneca"]
-# West, east, south, north. Leave the central basin and the two inshore
-# openings wet. The deck is continuous at the joins, even at low detail.
+# West, east, south, north. The slip west of the mill stays wet. The deck is
+# continuous at the joins, even at low detail.
 PIERS = [
-    (-405.5, -362, -115, -65.5),
-    (-374.5, -366, -65.5, -28),
-    (-386.5, -374.5, -65.5, -47),
+    (-405.5, -362, -133, -65.5),
+    (-362, -350, -133, -77.6),
+    (-386.5, -357, -65.5, -41),
+    (-386.5, -366, -41, -28),
     (-407, -362, -28, -.5),
+    # Under the pile driver, and the arm to the steamer landing.
+    (-418, -405.5, -121, -86),
+    (-452, -405.5, -141, -121),
+    # South to the board barns.
+    (-405.5, -376, -137, -133),
+    (-376, -357, -222, -133),
+    (-357, -343, -205, -133),
 ]
-APPROACHES = [(-366, -37.25, 5.8), (-362, -82, 4.6)]
-# Height of eave, ridge, siding. S379 retains point 116. S380 reverses
-# the later move and uses the proportions of the south elevation in B.
-ROOFS = {'S379': (-48.92, -45.50723, 22), 'S380': (-44.92, -42.25, 24),
-         'S447': (-49.08, -46.85, 24), 'S448': (-49.45, -47.53, 22)}
+# The planks of the older plan drew these random numbers. Freight, piles and
+# plants keep their places if they are drawn again.
+OLDER = (43.5, 8.5, 12, 45, 41, 37)
+APPROACHES = [(-366, -37.25, 5.8), (-362, -75, 4.6)]
+# Logs laid flat against the bank below Front, from y to y, and the foot.
+LOG_WALLS = [(-54.5, 22, -46.8), (-95, -71.5, -46.4)]
+# Height of eave, ridge, siding. S379 retains point 116. The bearings of B and
+# AY cross at the south gable of S380 and at the edge of its lean-to, S448.
+ROOFS = {'S379': (-49.12, -45.50723, 22), 'S380': (-45.6, -42.9, 24),
+         'S447': (-45.4, -43.9, 22), 'S448': (-49.2, -46.3, 24)}
 TRANSVERSE = {'S380', 'S448'}
 
 
 def bank(t, x, y, top, coarse, north, ease):
-    edge = t.interp(y, [(-160,-336),(-110,-344),(-91,-351),(-67,-355),
+    edge = t.interp(y, [(-224,-332),(-200,-337),(-160,-337),(-110,-344),(-91,-351),(-67,-355),
                        (-40,-349),(-18,-361),(0,-366),(36,-397)])
     d = x-edge+.62*sin(.32*y)
     h = t.interp(d,beach)
@@ -41,11 +57,11 @@ def bank(t, x, y, top, coarse, north, ease):
             slope = (t.land(-325,center)-LEVEL)/(-325-start)
             cap = LEVEL+(x-start)*slope-.6+max(0,abs(y-center)-width/2)*.56
             h = min(h,cap)
-    # The original mill straddled the bank. Bring the toe of the fill
-    # to the inshore sill, feathering it away on either side of the site.
-    apron = ease((x+367)/7)*ease((-350-x)/6)*ease((y+23)/8)*ease((3-y)/7)
-    h += max(0, LEVEL-.44-h)*apron
-    h = coarse+(h-coarse)*ease((y+160)/42)
+    # The log walls stand clear of the bank below them.
+    for low,high,foot in LOG_WALLS:
+        h = min(h, foot+max(0,low-y,y-high)*1.1+max(0,-341-x)*-.35)
+    # Onto the older distant slope just south of the board barns.
+    h = coarse+(h-coarse)*ease((y+224)/12)
     return h+(north-h)*ease((y-2)/34)
 
 
@@ -57,22 +73,23 @@ def build(t,ground,skiff):
     decks = [[*rect,LEVEL] for rect in PIERS]
     for start,y,w in APPROACHES:
         decks.append([start,-325,y-w/2,y+w/2,LEVEL,(t.land(-325,y)-LEVEL)/(-325-start)])
-    for deck in decks:
-        build_deck(t,ground,rng,*deck)
-    # Short shore apron under the mill, independently framed so its
-    # support spacing and boards do not reseed the rest of the wharf.
-    decks.append([-362,-357.75,-19,-.5,LEVEL])
-    build_deck(t,ground,Random(380),*decks[-1])
+    for i,deck in enumerate(decks):
+        build_deck(t,ground,Random(380+i),*deck)
+    for long in OLDER:
+        for _ in range(2+ceil(long/.265)):rng.randint(19,28)
+    log_walls(t,ground)
+    vents(t)
+    landing(t,ground)
     for sid,parts in sites.items():
         for part in parts:
             t.footprints.append(part)
             t.block(*part[:4])
         building(t,sid,parts)
     quay(t,ground,rng)
-    # A moored skiff tucked under the inshore side of the slip.
-    skiff(t,-376.14,-40.8,-54.76,.08)
-    t.chunk(-376,-41,1)
-    t.pole(16,(-376.34,-38.34,-54.05),(-374.3,-37.15,-51.66),.023,N=4)
+    # A moored skiff in the slip.
+    skiff(t,-389.4,-42.8,-54.76,.08)
+    t.chunk(-389,-43,1)
+    t.pole(16,(-389.6,-40.34,-54.05),(-386.4,-39.15,-52.36),.023,N=4)
     t.chunk()
     return decks
 
@@ -119,6 +136,108 @@ def build_deck(t,ground,rng,a,b,c,d,floor,slope=0):
     t.chunk()
 
 
+def log_walls(t,ground):
+    """Cribbing of whole logs under Front, butts of the cross ties showing."""
+    rng = Random(18780604)
+    for low,high,foot in LOG_WALLS:
+        # Lower where an approach passes over.
+        cuts = [low,high]+[y+s*(w/2+.45) for _,y,w in APPROACHES for s in (-1,1) if low<y<high]
+        cuts = sorted(v for v in cuts if low<=v<=high)
+        cuts = [a+(b-a)*i/ceil((b-a)/8.5) for a,b in zip(cuts,cuts[1:]) for i in range(ceil((b-a)/8.5))]+[high]
+        for a,b in zip(cuts,cuts[1:]):
+            crossed = [y for _,y,w in APPROACHES if abs((a+b)/2-y)<w/2+.4]
+            top = min(t.land(-325,a),t.land(-325,b))-(2.1 if crossed else .12)
+            t.chunk()
+            t.face(5,(-328.35,a,foot-.6),(-328.35,b,foot-.6),(-328.35,b,top),(-328.35,a,top))
+            if not crossed:t.box(22,-326.7,(a+b)/2,top-.1,3.5,b-a,.1)
+            rows = ceil((top-foot)/.44)
+            for j in range(rows+1):
+                z = foot+(top-.18-foot)*j/rows
+                x = -328.62-(rows-j)*.035
+                t.pole(39,(x,a-rng.uniform(-.1,.5),z),(x,b+rng.uniform(-.1,.5),z),.225,.2,6)
+            t.chunk(-328,(a+b)/2,1)
+            for j in range(0,rows+1,2):
+                z = foot+(top-.18-foot)*(j+.5)/rows
+                x = -328.62-(rows-j)*.035
+                for k in range(4):
+                    y = a+(b-a)*(k+.5+(.25 if j%4 else -.25))/4
+                    t.pole(5,(x-.36,y,z),(x+.2,y,z),.15,.15,6)
+            if not crossed:t.block(-328.5,(a+b)/2,.7,b-a)
+    t.chunk()
+
+
+def vents(t):
+    """The white louvred vents on the ridges of the two board barns."""
+    # Middle on the ridge, height of the ridge, length, width, turn.
+    for x,y,z,l,w,a in [(-345.6,-171.3,-45.15,3.6,1.5,0),(-359.6,-198.3,-44.7,4.6,1.9,pi/2-.223)]:
+        t.rotate(x,y,a)
+        t.chunk()
+        t.box(5,x,y,z-.5,l-.3,w-.3,1.3)
+        for s in (-1,1):
+            for j in range(4):t.box(2,x,y+s*(w/2-.12),z-.25+j*.24,l-.2,.07,.1)
+            for e in (-1,1):t.box(2,x+e*(l/2-.1),y+s*(w/2-.12),z-.5,.12,.12,1.3)
+            t.face(2,(x-l/2-.2,y,z+1.25),(x+l/2+.2,y,z+1.25),(x+l/2+.2,y+s*(w/2+.25),z+.75),(x-l/2-.2,y+s*(w/2+.25),z+.75))
+    t.rotate()
+    t.chunk()
+
+
+def landing(t,ground):
+    """The loading slope at the root of the arm, the close piles along the
+    outer edge, and the pile driver with its boiler house."""
+    rng = Random(18780605)
+    def pile(x,y,z,r=.2):t.pole(39,(x,y,min(ground(x,y)-.3,-55.6)),(x,y,z),r,r*.85,6)
+    # Outer edges, west to east and then south.
+    edge = [(-452,-121),(-452,-141),(-405.5,-141),(-405.5,-137),(-376.2,-137),(-376.2,-222),(-357,-222)]
+    for i,((x,y),(u,v)) in enumerate(zip(edge,edge[1:])):
+        length = abs(u-x)+abs(v-y)
+        n = ceil(length/1.55)
+        for j in range(n):
+            if not j%10:t.chunk()
+            k = (j+rng.uniform(.3,.7))/n
+            a,b = x+(u-x)*k,y+(v-y)*k
+            # Leave the slope open.
+            if i==1 and -434<a<-428:continue
+            tall = j%4==0
+            z = LEVEL+(rng.uniform(.5,1.2) if tall else -.35)
+            pile(a,b,z,.17)
+            if tall:t.block(a,b,.34,.34)
+        t.chunk()
+        t.box(22,(x+u)/2,(y+v)/2,LEVEL,max(.26,abs(u-x)),max(.26,abs(v-y)),.24)
+    # Planks from the deck down to the water.
+    t.chunk()
+    l,r = -433.5,-428.5
+    t.face(43,(l,-147.5,-55.1),(r,-147.5,-55.1),(r,-141,LEVEL),(l,-141,LEVEL),uv=True,ao=24)
+    t.face(16,(l,-141,LEVEL-.2),(r,-141,LEVEL-.2),(r,-147.5,-55.3),(l,-147.5,-55.3))
+    for x in (l,r):t.pole(16,(x,-147.5,-55.2),(x,-141,LEVEL-.1),.14,N=4)
+    # Pile driver. The top is at row 509 of the larger print, about 13.7 m
+    # above the deck if it stood where the legs meet the rail.
+    x,y,top = -409.6,-96,LEVEL+13.7
+    t.chunk()
+    for s in (-1,1):
+        t.pole(22,(x-2.1,y+s*2.1,LEVEL),(x+.1,y+s*.45,top),.15,.1,5)
+        t.pole(22,(x+2.3,y+s*1.6,LEVEL),(x+.5,y+s*.4,top-.5),.13,.09,5)
+        t.box(16,x-.9,y+s*.38,LEVEL,.2,.16,13)
+    for k in (.2,.42,.64,.84):
+        w = 2.1-1.65*k;z = LEVEL+13.7*k
+        t.box(22,x-2.1+2.2*k,y,z,.13,2*w,.16)
+        t.pole(22,(x-2.1+2.2*k,y-w,z),(x-2.1+2.2*(k-.2),y+w+.3,LEVEL+13.7*(k-.2)),.06,N=4)
+        for s in (-1,1):t.pole(22,(x-2.1+2.2*k,y+s*w,z),(x+2.3-1.8*k,y+s*(1.6-1.2*k),z),.06,N=4)
+    t.box(5,x-.9,y,LEVEL+5.2,.55,.6,1.1)
+    t.box(16,x+.1,y,top-.1,.9,1.3,.22)
+    t.block(x,y,4.6,4.4)
+    # Bushes and small trees on the bank at Spring, north of the board barns.
+    for _ in range(26):
+        u,v = rng.uniform(-336,-327.5),rng.uniform(-150,-119)
+        tree(t,u,v,rng.uniform(2.5,6.8),rng.randrange(8),.45,False,ground)
+    for _ in range(46):
+        tree(t,rng.uniform(-333.5,-326.8),rng.uniform(-221,-151),rng.uniform(.8,2.8),rng.randrange(8),.55,False,ground)
+    x,y = -411,-103.5
+    t.box(2,x,y,LEVEL,2.6,3,2.25)
+    t.face(24,(x-1.45,y-1.65,LEVEL+2.25),(x+1.45,y-1.65,LEVEL+2.45),(x+1.45,y+1.65,LEVEL+2.45),(x-1.45,y+1.65,LEVEL+2.25))
+    t.block(x,y,2.6,3)
+    t.chunk()
+
+
 def building(t,sid,parts):
     x,y,w,d,_ = parts[0]
     eave,peak,paint = ROOFS[sid]
@@ -134,9 +253,25 @@ def building(t,sid,parts):
         t.pole(mat,pt(*p),pt(*q),size,N=4)
     def face(mat,*points,**kw):
         t.face(mat,*(pt(*p) for p in points),**kw)
-    trim = 2 if sid in ('S380','S447') else 24
+    trim = 2 if sid=='S380' else 24
     base = LEVEL+.035
     t.chunk()
+    if sid=='S448':
+        # Against the west wall of the mill. The bay side is low and blank.
+        # B shows a door at the south end.
+        l,e,s,n = x-w/2,x+w/2,y-d/2,y+d/2
+        t.box(paint,x,y,base,w,d,eave-base)
+        for v in (s,n):t.face(paint,(l,v,eave),(e,v,eave),(e,v,peak))
+        low = eave-.3*(peak-eave)/w
+        t.face(15,(e,s-.2,peak),(e,n+.2,peak),(l-.3,n+.2,low),(l-.3,s-.2,low))
+        t.box(16,l-.3,y,low-.12,.14,d+.45,.14)
+        t.box(5,x+.5,s-.04,base,1.15,.09,2.2)
+        for u in (-.65,.65):t.box(trim,x+.5+u,s-.08,base,.12,.12,2.3)
+        t.box(trim,x+.5,s-.09,base+2.2,1.5,.14,.13)
+        t.chunk(x,y,2)
+        for j in range(1,ceil(d/.33)):t.box(paint,l-.017,s+j*d/ceil(d/.33),base,.038,.035,eave-base)
+        t.chunk()
+        return
     box(paint,length/2,0,base,length,width,eave-base)
     box(16,length/2,0,base,length+.07,width+.08,.18)
     for u in (0,length):
@@ -273,15 +408,9 @@ def building(t,sid,parts):
             for j in range(10):
                 face(22,rings[-1][j-1],rings[-1][j],rings[-2][0])
     else:
-        opening(True,-1,0,.04,1.98,2.26)
-        if sid=='S448':
-            opening(True,1,-1.16,.07,1.85,2.17)
-            opening(True,1,2,1.02,.88,1.06,8)
-            opening(True,1,0,2.94,.78,.57,6)
-        for sign in (-1,1):
-            opening(False,sign,length*.39,.04,2.21,2.3)
-            for u in (1.68,length*.67,length-.1*length):
-                opening(False,sign,u,1.24,.93,.89,6 if sign<0 else 8)
+        # AY shows only the top of the wall and the roof.
+        opening(False,-1,length*.39,.04,2.21,2.3)
+        opening(True,1,0,.04,1.98,2.26)
     t.chunk(x,y,2)
     for side in [-1,1]:
         for j in range(1,ceil(length/.33)):
@@ -292,8 +421,8 @@ def building(t,sid,parts):
 
 def quay(t,ground,rng):
     # High fender piles, timber curbs and freight. Keep working edges open.
-    for x,y,n,dx,dy in [(-405.28,-114,11,0,4.62),(-406.77,-27,7,0,4.23),
-                         (-403,-114.75,9,4.65,0),(-404,-27.79,6,4.6,0),
+    for x,y,n,dx,dy in [(-405.28,-85.5,11,0,1.9),(-406.77,-27,7,0,4.23),
+                         (-450,-121.2,9,3.6,0),(-404,-27.79,6,4.6,0),
                          (-404,-65.72,4,4.5,0),(-386.3,-65,4,0,5.5)]:
         t.chunk()
         for i in range(n):
@@ -322,18 +451,20 @@ def quay(t,ground,rng):
         for i in range(6):
             for j in range(4):
                 t.box(22 if j%2 else 24,x-.5+j*.33,y,LEVEL+i*.123,.315,rng.uniform(4.2,5.1),.117)
-    for x,y in [(-374.24,-37.15),(-374.24,-45.5),(-366.31,-48),
-                (-379.3,-47.3),(-383.9,-47.3),(-366.31,-62.1)]:
+    for x,y in [(-386.1,-37.15),(-386.1,-45.5),(-386.1,-53),
+                (-386.1,-60),(-440,-140.4),(-426,-140.4)]:
         t.chunk(x,y,1)
         t.box(16,x,y,LEVEL,.23,.23,.38)
         t.box(22,x,y,LEVEL+.32,.25,.65,.12)
         t.block(x,y,.21,.38)
     for y in (-46.6,-42.5,-37,-31.5,-28.3):
         t.chunk()
-        t.pole(39,(-374.67,y,-55.9),(-374.67,y,LEVEL+.11),.19,.18,8)
+        t.pole(39,(-386.7,y,-55.9),(-386.7,y,LEVEL+.11),.19,.18,8)
     for _ in range(240):
         x,y = rng.uniform(-355,-326),rng.uniform(-131,16)
         if ground(x,y)<-53.4 or any(abs(y-v)<w/2+2 for _,v,w in APPROACHES):continue
         h=rng.uniform(1,8.7)
+        # Logs and bare earth in AY, with a green gully between the two walls.
+        if y<-24 and not -71<y<-55:h=max(.8,h*.28)
         tree(t,x,y,h,rng.randrange(8),.37,False,ground)
     t.chunk()

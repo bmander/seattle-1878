@@ -1,6 +1,7 @@
 """Yesler's mill. Local u runs east along the surveyed ridge, v faces the bay's north shore."""
 from math import atan2, ceil, cos, sin, pi, hypot
 from random import Random
+import foreshore
 from grades import TIDE
 
 DECK = -51.65
@@ -68,7 +69,11 @@ class Yard:
             [(-85,-39.5),(-45,-39.5),(-45,22),(-85,16)],
             [(-45,-54.5),(-7,-53.4),(-7,15),(-21,25.4),(-45,22)],
             [(-7,-64.3),(44,-63.5),(44,14.1),(-7,15)],
-            [(44,-34),(81,-34),(81,17),(44,14.1)]]
+            [(44,-34),(81,-34),(81,17),(44,14.1)],
+            # Lumber wharf north of the 1884 line. W puts its water edge here,
+            # and the Peterson view of 1878 has two schooners along it.
+            [(-112,12.55),(-85,16),(-45,22),(-21,25.4),(-62,43),(-90,54),(-118,58)],
+            [(-112,12.55),(-118,58),(-150,45.5)]]
         for poly in self.decks:
             self.tile()
             for b,c in zip(poly[1:],poly[2:]):
@@ -78,7 +83,7 @@ class Yard:
                     if all((u-a)*(y-b)>=(v-b)*(x-a) for (a,b),(u,v) in zip(poly,poly[1:]+poly[:1])):
                         self.tile(x,y,1)
                         self.rod(39,(x,y,SEA-.6),(x,y,DECK),.24,.19)
-        outline=[(44,14.1),(-7,15),(-21,25.4),(-45,22),(-85,16),branch,(-179.5,71),(-195.4,61.5),
+        outline=[(44,14.1),(-7,15),(-21,25.4),(-62,43),(-90,54),(-118,58),(-150,45.5),(-179.5,71),(-195.4,61.5),
                  fork,west,foot,step,corner,(-85,-43.35),(-85,-39.5),(-45,-39.5),
                  (-45,-54.5),(-7,-53.4),(-7,-64.3),(44,-63.5),(44,-34),(58,-34)]
         for (u,v),(a,b) in zip(outline,outline[1:]):
@@ -234,10 +239,10 @@ class Yard:
                 for k in (-1,1):box(22,x+k*1.25,v+side*5.53,DECK,.24,.24,1.4)
         face(51,(u,v-5.74,h-2.25),(u,v+5.74,h-2.25),(u,v,h))
 
-    def freight(self,idx,w,d):
+    def freight(self,idx,w,d,rise,white=False):
         # Only one end of each ridge is fixed. Extend south, keeping the cargo lane clear.
         u,v,h=self.mark(idx)
-        e=h-w*.257
+        e=h-rise
         self.tile()
         self.solid(u,v-d/2,w,d,True)
         self.box(51,u,v-d/2,DECK,w,d,e-DECK)
@@ -253,6 +258,9 @@ class Yard:
             self.tile()
             y=v if s>0 else v-d
             self.face(51,(u-w/2,y,e),(u+w/2,y,e),(u,y,h))
+            if white:
+                self.box(1,u,y+s*.04,DECK,w,.05,e-DECK)
+                self.face(1,(u-w/2,y+s*.066,e),(u+w/2,y+s*.066,e),(u,y+s*.066,h-.02))
             self.box(5,u,y+s*.03,DECK,3.85,.2,min(3.82,e-DECK-.16))
             self.tile(u,y,1)
             for i in [-1,1]:
@@ -302,10 +310,79 @@ class Yard:
                     return (u+r*cos(t),v+1.04+r*sin(t),DECK+.047)
                 rod(20,loop(i),loop(i+1),.039,n=4)
 
-    def schooner(self):
+    def berth(self,u,v,turn):
+        # The same yard with its origin and axis at a mooring.
+        b=Yard(self.t)
+        b.x,b.y=self.xy(u,v)
+        b.a=self.a+turn
+        b.solids=self.solids
+        self.t.rotate(b.x,b.y,b.a)
+        return b
+
+    def logs(self):
+        # Peterson 1878 and W: saw logs fill the cove between the wharf,
+        # the bank and the end branch. Bundles lie at mixed angles.
+        cove=[(-396,-446),(-376,-410),(-378,-352),(-402,-318),(-450,-306),(-520,-304),
+              (-544,-338),(-530,-384),(-486,-388),(-440,-424)]
+        def inside(x,y):
+            n=False
+            for (a,b),(c,d) in zip(cove,cove[1:]+cove[:1]):
+                if (b>y)!=(d>y) and x<(c-a)*(y-b)/(d-b)+a:n=not n
+            return n
+        self.t.rotate()
+        r=self.r
+        y=-446.
+        while y<-304:
+            x=-544+r.uniform(0,6)
+            turn=r.gauss(1.35,.16)
+            while x<-374:
+                if r.random()<.12:turn=r.gauss(1.35,.4)
+                length=r.uniform(7,15)
+                a,b=cos(turn)*length/2,sin(turn)*length/2
+                clear=not any(hypot(x-u,y-v)<k for u,v,k in self.keep)
+                if clear and inside(x+a,y+b) and inside(x-a,y-b) and r.random()<.86:
+                    self.t.chunk()
+                    size=r.uniform(.24,.46)
+                    wood=r.choice([39,39,22,23,20])
+                    # F and AY show where the logs end and open water begins.
+                    if all(foreshore.inside(x+k*a,y+k*b,foreshore.COVE) for k in (-1,1)):
+                        self.t.pole(wood,(x-a,y-b,SEA+.06),(x+a,y+b,SEA+.09),size,size*.8,5)
+                x+=r.uniform(.8,1.9)
+            y+=r.uniform(8,11)
+        self.t.rotate(self.x,self.y,self.a)
+
+    def lantern_store(self):
+        # A long low store under a steep roof. Point 100 is its louvred lantern.
+        # Ridge from the ruins of July 1879 and AC: level at -46 for 18 m.
+        w,d,top,eave=8.4,18.4,-46.,-49.3
+        x,y,_=self.t.CP[100]
+        b=Yard(self.t)
+        b.x,b.y=x+.53*1.3,y+.848*1.3
+        b.a=self.a
+        b.solids=self.solids
+        self.t.rotate(b.x,b.y,b.a)
+        b.tile()
+        b.solid(0,0,w,d,True)
+        b.box(16,0,0,DECK,w,d,eave-DECK)
+        for s in (-1,1):
+            o=s*(w/2+.35)
+            b.face(15,(0,-d/2-.35,top),(0,d/2+.35,top),(o,d/2+.35,eave-.2),(o,-d/2-.35,eave-.2))
+            b.face(1 if s<0 else 16,(-w/2,s*d/2,eave),(w/2,s*d/2,eave),(0,s*d/2,top))
+            for v in (-5,0,5):b.window(s*(w/2+.02),v,DECK+.95,1,1.05,end=True)
+        b.box(1,0,-d/2-.04,DECK,w,.06,eave-DECK)
+        b.box(5,0,-d/2-.1,DECK,1.9,.1,2.1)
+        for u in (-2.6,2.6):b.window(u,-d/2-.13,DECK+.8,1.5,1.2)
+        # Awning on brackets over the front.
+        b.face(22,(-w/2,-d/2-.05,eave+.15),(w/2,-d/2-.05,eave+.15),(w/2,-d/2-2.1,eave-.3),(-w/2,-d/2-2.1,eave-.3))
+        for u in (-w/2+.2,0,w/2-.2):b.rod(1,(u,-d/2-.05,eave-1.1),(u,-d/2-1.8,eave-.28),.05,n=4)
+        b.box(22,0,-1.2,top-.35,1.35,1.5,1.35)
+        for z in (.1,.32,.54,.76):b.box(5,0,-1.2,top+z,1.4,1.55,.07)
+        for s in (-1,1):b.face(15,(0,-2.15,top+1.5),(0,-.25,top+1.5),(s*.95,-.25,top+.95),(s*.95,-2.15,top+.95))
+        self.t.rotate(self.x,self.y,self.a)
+
+    def schooner(self,X=-65,Y=-45.3):
         # A representative vessel, moored starboard side in. Loft stations
         # are distance to midships, half breadth and sheer above the water.
-        X,Y=-65,-45.3
         stations=[(-19,.02,3.77),(-17,1.54,3.45),(-14,3.04,3.14),(-10,3.93,2.91),
                   (-5,4.31,2.73),(1,4.43,2.68),(7,4.19,2.82),(12,3.69,3.06),
                   (15,3.1,3.3),(16.8,2.44,3.59)]
@@ -383,28 +460,22 @@ class Yard:
             rope(a,b,.19,.029)
         for a,b in [((-14,3.04,3.3),(-16.364,5.8,3.39)),((13,3.46,3.28),(16.364,5.8,3.39))]:
             rope(a,b,.79,.06)
-        # Log boom beyond the berth.
-        for j in range(27):
-            u,v=6+j*.76,-79+self.r.uniform(-.65,.65)
-            self.tile(u,v,1)
-            self.rod(39,(u,v,SEA+.089),(u+.34,v+12+self.r.uniform(-1,1),SEA+.08),.342,.27,8)
-        for v in [-80,-65]:self.rod(22,(5,v,SEA+.08),(27,v,SEA+.08),.34,.29)
 
 def build(t):
     yard=Yard(t)
     yard.solids=[]
     yard.wharf()
     yard.sawmill()
-    yard.freight(100,8.8,10.3)
-    yard.freight(111,14.9,37.4)
-    # The long axis of the north warehouse is skew to the mill. Read
-    # its bearing from the tile, fixing the end to the solved 3D point.
+    yard.lantern_store()
+    yard.freight(111,10.9,38.5,3.39)
+    # Bearings and sizes of both warehouses come from W, AC and the view of
+    # the ruins of 27 July 1879, solved together. See README.
     north=Yard(t)
     north.x,north.y,_=t.CP[331]
-    north.a+=atan2(17.8,28.7)
+    north.a=.06
     t.rotate(north.x,north.y,north.a)
     north.solids=yard.solids
-    north.freight(331,12.4,29.6)
+    north.freight(331,9,30.1,3.09,True)
     t.rotate(yard.x,yard.y,yard.a)
     for u,v,n in [(65,2,13),(68,5,10),(47,-14,8),(32,-14,13),(28.1,-16.2,8),
                   (4,-14,14),(-4,-12,11),(-12,-12,6),(-15,-8,17),(-24,5,12),(-21,8,8),
@@ -415,6 +486,17 @@ def build(t):
                   (22,-52,13),(27,-49,18),(33,-52,12),(13,-49,14),(-63,8,9),(-77,5,11)]:
         yard.lumber(u,v,DECK,n)
     yard.schooner()
+    # Two two-masted schooners lie at the north edge in the view of 1878,
+    # their bowsprits pointing apart.
+    yard.keep=[]
+    for u,v,turn in [(-39.5,39.6,pi-.405),(-86,58.5,-.33)]:
+        ship=yard.berth(u,v,turn)
+        ship.schooner(0,0)
+        yard.keep+=[(*ship.xy(k,0),7) for k in (-24,-16,-8,0,8,16)]
+    t.rotate(yard.x,yard.y,yard.a)
+    yard.logs()
+    for u,v,n in [(-55,30,16),(-68,33,14),(-79,38,18),(-92,40,15),(-104,45,17),(-101,31,12),(-88,27,16),(-73,24,13)]:
+        yard.lumber(u,v,DECK,n)
     yard.cargo()
     route=[t.streets['path'][-1][:2]]+[yard.xy(u,v) for u,v in
         [(54,-19.6),(22,-19.8),(-3,-21),(-25,-23),(-42,-29),(-57,-32),(-71,-32),(-91,-33),

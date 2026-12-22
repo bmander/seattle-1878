@@ -20,7 +20,7 @@ from grades import TIDE, grades
 # ends into the older distant mesh on its actual 16 m rows.
 waterline = [(0,-404),(39,-396),(57,-394),(84,-401),(111,-403),
              (130,-407),(156,-409),(180,-421),(194,-428),(222,-424),
-             (247,-439),(275,-463),(304,-479)]
+             (247,-438),(275,-447),(304,-458)]
 # The turns are an interpretation of the light diagonal across the bluff.
 path = [(-325,154),(-333,154),(-345,141),(-351,140),(-363,150),
         (-379,137),(-391,139),(-399,144)]
@@ -66,7 +66,8 @@ def build(t):
     heights = raw.transpose(1,2,0).copy().view('<i2')[:,:,0]*meta['step']
     original = RegularGridInterpolator((meta['y'],meta['x']),np.maximum(heights,-8))
     xs = list(range(-544,-464,8))+list(range(-464,-325,2))+[-325]
-    ys = list(range(-160,305,2))
+    # From Madison, where the timber face begins, to the bight below Union.
+    ys = list(range(-224,305,2))
     xx,yy = np.meshgrid(xs,ys)
     coarse = original((yy,xx))+TIDE-(xx*xx+yy*yy)/14700000
     grid = []
@@ -89,7 +90,8 @@ def build(t):
             z += rough*ease(d/19)*ease((-325-x)/12)*ease((tread-1)/7)
             if d>0:
                 z -= .16*(1-ease(tread/2))*ease((-325-x)/5)
-            for key,(a,b,w,h,_) in sites.items():
+            for key,(a,b,w,h,turned) in sites.items():
+                if turned:w,h=h,w
                 gap = max(abs(a-x)-w/2,abs(b-y)-h/2)
                 z = min(z, roofs[key][0]-.61+max(0,gap-1)*.58)
             z = min(z,levels["union_landing"]["level"]+max(0,abs(y-83)-6,x+385.5)*.48)
@@ -141,13 +143,17 @@ def build(t):
             t.face(48,(x,c,z+.006),(u,c,z+.006),(u,d,z+.006),(x,d,z+.006),uv=True,ao=rng.randint(18,27))
         for y in (c,d):
             timber((a+b)/2,y,z-.29,b-a,.18,.25)
-    for key,(x,y,length,width,_) in sites.items():
+    for key,(x,y,length,width,turned) in sites.items():
+        # S445 lies along the shore.
+        t.rotate(x,y,turned)
         a,b = x-length/2,x+length/2
         r = width/2
         floor,eave,peak,paint = roofs[key]
         t.chunk()
         t.footprints.append(sites[key])
         t.block(x,y,length,width)
+        def pile(u,v,z,turned=turned,x=x,y=y):
+            t.pole(39,(u,v,min(z-.4,(ground(x-(v-y),y+u-x) if turned else ground(u,v))-.23)),(u,v,z),.16,.134,7)
         timber(x,y,floor-.26,length+.12,width+.16,.26,16)
         timber(x,y,floor,length,width,eave-floor,paint)
         for u in np.linspace(a+.17,b-.17,ceil(length/2.4)+1):
@@ -213,6 +219,7 @@ def build(t):
                 for sign in (-1,1):
                     timber(u,y+sign*(r+.015),floor,.046,.044,eave-floor,24)
         t.chunk()
+    t.rotate()
     dress(t,ground,sites,rng)
     piers = seneca.build(t,ground,skiff)
     return dict(xs=xs,ys=ys,grid=grid,bounds=[xs[0],xs[-1],ys[0],ys[-1]],decks=decks+piers,path=path)

@@ -9,8 +9,10 @@ from fit_plymouth import (west, east, cx, cy, r, plan, features,
 
 # Rounded vertical fit (fit_plymouth.py). The bottom of the wall, stair
 # and bench cut are estimates. Heights are relative to the fixed finial.
-dimensions = (8.43, 15.39, 8.34, 16.78)
+dimensions = (8.56, 15.41, 8.69, 16.78)
 floor_drop = 21.04
+# F shows a needle 9 pixels wide at its foot, V one 11 wide.
+throat = .8
 
 
 def grade(x,y,h,tip):
@@ -41,7 +43,8 @@ def build(t):
     for x,y,w,d in plan:
         t.footprints.append([X+x,Y+y,w,d,0])
         t.block(X+x,Y+y,w,d)
-        box(22,x,y,floor-3.6,w-.1,d-.1,3.6)
+        # F shows pale boards going on down to the ground.
+        box(wall,x,y,floor-3.6,w-.1,d-.1,3.6)
         box(shade,x,y,floor-.15,w+.12,d+.12,.17)
 
     # The nave and shallow east projection have separate gables. Extend
@@ -74,7 +77,7 @@ def build(t):
         level(0)
 
     gable(west,east,11,eave,ridge)
-    gable(east-.1,16,6.3,eave-.58,eave+2.54)
+    gable(east-.1,east+1.7,6.3,eave-.58,eave+2.54)
 
     # The Germania Hall view shows a square, corniced north projection.
     # Its top is below the main peak but well above the nave eaves.
@@ -115,7 +118,7 @@ def build(t):
     tip = (0,0,-.38)
     def ring(n):
         a = (n+.5)*pi/4
-        return (1.15*cos(a),1.15*sin(a),bell)
+        return (throat*cos(a),throat*sin(a),bell)
 
     for i in range(8):
         p,q = ring(i),ring(i+1)
@@ -141,8 +144,8 @@ def build(t):
                 return (j*v,u,z) if axis=='x' else (u,j*v,z)
             face(wall,front(-1.04,r,spring),front(1.04,r,spring),front(0,r,peak))
             apex = front(0,gable_depth,peak)
-            lo = 1.15*cos(pi/8)
-            half = 1.15*sin(pi/8)
+            lo = throat*cos(pi/8)
+            half = throat*sin(pi/8)
             # Close the back of the gable at the octagonal throat.
             face(roof,front(-half,lo,bell),front(half,lo,bell),apex)
             for k in [-1,1]:
@@ -290,7 +293,7 @@ def build(t):
         for i,k in enumerate(['West','Middle','East']):
             x = points[k+' sash'][0]
             opening('y',sign,x,cy+5.5*sign,floor+.94,1.12,head-floor-.94,6 if i!=1 else 7,'sash')
-        opening('x',1,16,cy+1.42*sign,floor+1.1,1.04,2.87,6)
+        opening('x',1,east+1.7,cy+1.42*sign,floor+1.1,1.04,2.87,6)
         for axis in ['x','y']:
             x,y = (sign*r,0) if axis=='x' else (0,sign*r)
             opening(axis,sign,x,y,bell-vent_drop,vent_width,vent_height,5,'vent')
@@ -336,7 +339,7 @@ def build(t):
     # The timber skirt is most exposed by the west face and landing.
     for x,mid,span in [(west,cy,11),(-r,0,2*r),(nx-1.3,ny,nd)]:
         for i in range(1,8):
-            box(23,x+.042,mid,floor-i*.178, .045,span-.1,.021)
+            box(2,x+.042,mid,floor-i*.178, .045,span-.1,.021)
     # The wall shader already draws the siding. A second set of strips
     # at a different pitch produced distracting bands in the close views.
     level(0)

@@ -1,10 +1,14 @@
 import * as T from "three";
 
-// All four photographs and the walk use this same patch. The material
-// channel is negative in clearings and positive on built surfaces.
+// The ground is shared. The walk has the first trestle and the forest of 1878.
+// Photographs of the 1880s bring the line on the shore, and AU the logged slope.
+// The material channel is negative in clearings and positive on built surfaces.
+const later = { AS: "shore", AT: "shore", AQ: "shore", U: "shore", AU: "logged" };
+export const slopeState = (photo) => later[photo?.letter] ?? "1878";
+
 export function beacon(data, scene, skyShader) {
   const nl = data.indexOf(10);
-  const { bounds, origin, scale, verts, faces, trees } = JSON.parse(
+  const { bounds, origin, scale, verts, faces, trees, forest, marks } = JSON.parse(
     new TextDecoder().decode(data.subarray(0, nl)),
   );
   let offset = nl + 1;
@@ -29,10 +33,12 @@ export function beacon(data, scene, skyShader) {
   geo.setIndex(new T.BufferAttribute(planes(Uint32Array, faces, 3), 1));
   const shader = new T.ShaderMaterial({
     side: T.DoubleSide,
+    uniforms: { logged: { value: 0 } },
     vertexShader: `attribute float kind;
     varying vec3 p;varying float k;
     void main(){p=position;k=kind;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
     fragmentShader: skyShader + `
+    uniform float logged;
     varying vec3 p;varying float k;
     void main(){
       vec3 delta=p-cameraPosition;
@@ -49,10 +55,12 @@ export function beacon(data, scene, skyShader) {
       float slat=1.-.26*(1.-smoothstep(.01,.11,band))*(1.-smoothstep(.22,.95,fwidth(h)*4.87));
       vec3 c;
       if(k<.5){
-        vec3 forest=vec3(.075,.102,.142)*(.5+1.05*field+.4*lit);
+        // Take the light of the surrounding hills toward the northern edge.
+        float far=dot(n,normalize(vec3(-.8,.72,-.54)));
+        vec3 forest=vec3(.075,.102,.142)*(.5+1.05*field+.4*mix(far,lit,smoothstep(944.,1150.,p.z)));
         vec3 cut=mix(vec3(.097,.099,.117),vec3(.375,.342,.287),field);
         cut*=.54+.38*lit+.34*field+.63*(speck-.5)*close;
-        c=mix(forest,cut,min(1.,-k))*(1.-.49*clamp(-k-1.,0.,1.));
+        c=mix(forest,cut,min(1.,-k)*logged)*(1.-.49*clamp(-k-1.,0.,1.)*logged);
         c=mix(vec3(.255,.236,.231)*(.48+.73*field),c,smoothstep(.22,4.2,h));
       }else{
         int id=int(k+.5);
@@ -74,8 +82,21 @@ export function beacon(data, scene, skyShader) {
       gl_FragColor=vec4(mist(c,delta,h),1.);
     }`,
   });
-  const mesh = new T.Mesh(geo, shader);
+  const mesh = new T.Mesh(geo, [shader]);
   mesh.name = "Beacon Hill and south flats";
   scene.add(mesh);
-  return { bounds, grove: new Float32Array(data.slice(offset).buffer) };
+  const plants = new Float32Array(data.slice(offset).buffer);
+  let state;
+  function show(next) {
+    if (state === next) return;
+    state = next;
+    shader.uniforms.logged.value = +(state === "logged");
+    const [from, to] = { 1878: [marks.ground, marks.first], shore: [marks.first, marks.shore],
+      logged: [marks.first, faces] }[state];
+    geo.clearGroups();
+    geo.addGroup(0, 3 * marks.ground, 0);
+    geo.addGroup(3 * from, 3 * (to - from), 0);
+  }
+  show("1878");
+  return { bounds, forest: plants.subarray(0, 4 * forest), grove: plants.subarray(4 * forest), show };
 }

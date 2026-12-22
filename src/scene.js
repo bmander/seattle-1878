@@ -2,6 +2,7 @@ import { walkFov } from "./viewHash.js";
 import { photoLens, travel } from "./photoGeometry.js";
 import { streetField } from "./streetField.js";
 import { horizon, wharfSkyline } from "./horizon.js";
+import { slopeState } from "./beacon.js";
 import { makeTerrain } from "./terrain.js";
 import * as T from "three";
 import { gunzipSync } from "fflate";
@@ -45,6 +46,7 @@ export function decode(bytes, meta, scene, material) {
     offset += k * 4;
     const mesh = batch(pos, attrs, idx, material);
     mesh.name = name;
+    if (meta.lift) mesh.userData.lift = meta.lift;
     scene.add(mesh);
   }
   if (offset !== bytes.length) throw new Error("Incomplete scene data");
@@ -140,6 +142,41 @@ function woodland(trees, material, scene) {
   flush();
 }
 
+const heights = { Fir: 20, Brush: 1.3 };
+// What the clearing left behind. Stumps, felled trunks and dead firs, from foliage.py.
+const WOOD = ["Stump", "Log", "Snag"];
+function timber(rows, material, scene) {
+  const pos = [], colors = [];
+  for (const [kind, x, y, z, h, turn] of rows) {
+    const r = kind === "Snag" ? h * 0.013 + 0.08 : 0.34 + 0.21 * (turn % 1), sides = kind === "Stump" ? 7 : 5;
+    const top = kind === "Snag" ? 0.25 : kind === "Log" ? 0.7 : 1, foot = kind === "Log" ? 1 : 1.5;
+    // A trunk along its own axis, laid down for a log.
+    const spot = (i, w, v) => {
+      const a = turn + (i * 2 * Math.PI) / sides, p = w * Math.cos(a), q = w * Math.sin(a);
+      return kind === "Log"
+        ? [x + v * Math.cos(turn) - p * Math.sin(turn), z + r * 0.7 + q, -y - v * Math.sin(turn) - p * Math.cos(turn)]
+        : [x + p, z + v, -y - q];
+    };
+    const low = kind === "Log" ? -h / 2 : -0.3, high = kind === "Log" ? h / 2 : h;
+    const jag = (i) => (kind === "Stump" ? h * 0.1 * (Math.cos(i * 0.9) - 1) : 0);
+    for (let i = 0; i < sides; i++) {
+      const a = spot(i, r * foot, low), b = spot(i + 1, r * foot, low),
+        c = spot(i, r * top, high + jag(i)), d = spot(i + 1, r * top, high + jag(i + 1));
+      pos.push(...a, ...b, ...d, ...a, ...d, ...c, ...c, ...d, ...spot(0, 0, high * (kind === "Stump" ? 0.93 : 1)));
+      for (let k = 0; k < 9; k++) colors.push(k < 6 ? 39 : 22, 0, 0, 19);
+    }
+  }
+  if (!pos.length) return;
+  const mesh = batch(new Float32Array(pos), new Uint8Array(colors), null, material);
+  mesh.name = "Stumps and logs";
+  scene.add(mesh);
+}
+// Plants inside the walkable ground, as woodland() draws them.
+function planting(rows, material, scene) {
+  woodland(rows.map(([kind, x, y, z, h, turn]) =>
+    [kind, x, y, z, h / (heights[kind] || 10), turn]), material, scene);
+}
+
 export function createViewer(canvas, compressed, shore, ranges, probe, slope, city) {
   const strandBounds = city.strand.bounds;
   const renderer = new T.WebGLRenderer({
@@ -173,11 +210,15 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       reflectionVP: { value: new T.Matrix4() },
       seaTime: { value: 0 },
       streetField: { value: streetField() },
+      outskirts: { value: null },
+      reach: { value: null },
       hillCut: { value: false },
       earlyMill: { value: false },
       acrossLivery: { value: false },
       schoolCut: { value: false },
       plummerCut: { value: false },
+      yardLater: { value: false },
+      yardStore: { value: false },
       bankAO: { value: false },
       streetCut: { value: 0 },
       visibility: { value: 0 },
@@ -188,7 +229,10 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     side: T.DoubleSide,
   });
   decode(bytes, meta, scene, material);
-  const terrain = makeTerrain(scene.getObjectByName("land"), meta.trees);
+  // Campus trees that the wharf panoramas do not show, from trees.json.
+  const cut = new Map(city.campusCuts.map(([x, y, s]) => [`${x},${y}`, s]));
+  const kept = meta.trees.map(([k, x, y, z, s, ...r]) => [k, x, y, z, s * (cut.get(`${x},${y}`) ?? 1), ...r]).filter((q) => q[4] > 0);
+  const terrain = makeTerrain(scene.getObjectByName("land"), kept);
   // Keep the planted campus locations and lower the old background firs
   // that obscure the school and the isolated tree in Peterson’s panorama.
   for (const tree of terrain.woods) {
@@ -197,7 +241,13 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
   }
   woodland(terrain.woods, material, scene);
   const campus = [...scene.children];
-  const landscape = horizon(shore, ranges, probe, material.uniforms, slope, city);
+  const close = ([, x, y]) => x > city.xs[0] - 60 && x < 185 && y > city.ys[0] && y < city.ys.at(-1) + 40;
+  const plants = city.foliage.filter(([kind]) => !WOOD.includes(kind));
+  planting(plants.filter(close), material, scene);
+  timber(city.foliage.filter(([kind]) => WOOD.includes(kind)), material, scene);
+  const { render: landscape, slopes, cover } = horizon(
+    shore, ranges, probe, material.uniforms, slope, city, plants.filter(p => !close(p)));
+  scene.add(...cover);
   function renderWorld(eye) {
     landscape(renderer, eye);
     renderer.autoClear = false;
@@ -267,6 +317,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
         pose.photo?.j,
       );
 
+    slopes(pose.photo);
     material.uniforms.visibility.value = pose.photo
       ? panorama
         ? 1
@@ -280,6 +331,8 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     material.uniforms.schoolCut.value =
       !!pose.photo?.crop?.schoolCut && document.getElementById("cutaway").checked;
     material.uniforms.plummerCut.value = pose.photo?.letter === "AX" && document.getElementById("cutaway").checked;
+    material.uniforms.yardLater.value = slopeState(pose.photo) !== "1878";
+    material.uniforms.yardStore.value = pose.photo?.letter === "AQ";
     material.uniforms.bankAO.value = pose.photo?.letter === "AO";
     material.uniforms.streetCut.value = document.getElementById("cutaway").checked
       ? pose.photo?.crop?.blockCut ?? ({36: 33, 4: 57, 40: pose.photo?.crop?.stableCut ? 251 : 207, 66: 18}[pose.photo?.j] || 0) : 0;
@@ -296,10 +349,13 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       // AR is inside the Moore house. AZ and BA look past the later wharf.
       // Its crossbeam intersects AZ below the peak at 44 m. The closest
       // measured feature in either photo is more than 230 m away.
-      const near = {10: 6, 5: 12, 13: 68, 14: 68};
+      const near = {10: 6, 5: 32, 13: 68, 14: 68};
       // F and S look over open water. Preserve depth precision for
       // window casings and fences several hundred metres up the hill.
-      camera.near = q.letter === "F" || q.letter === "S" ? 4 : cut ? near[q.j] ?? (material.uniforms.schoolCut.value ? 18 : 0.15) : 0.15;
+      // AP looks past the houses on Commercial and Jackson that Glover draws at
+      // its camera. B is older than the high stores on Front and was taken behind
+      // them. G and R were taken in upper rooms of the shops. AR is older than the shed below it.
+      camera.near = q.letter === "AP" ? 36 : q.letter === "B" ? 40 : q.letter === "F" || q.letter === "S" ? 4 : q.letter === "G" ? 1.2 : q.letter === "R" ? 6 : cut ? near[q.j] ?? (material.uniforms.schoolCut.value ? 18 : 0.15) : 0.15;
     } else if (pose.walk) {
       camera.near = 0.075;
       camera.position.set(pose.x, pose.z + 1.67, -pose.y);

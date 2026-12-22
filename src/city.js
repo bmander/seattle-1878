@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "block3" : "";
+    url === "grounds.bin" ? "third2" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "block3" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -22,7 +22,7 @@ function signs(meta, g) {
       "SPRING-BEDS.",
       "SASH & DOOR FACTORY", "SEATTLE BAKERY",
       "S T O V E S",
-      "ELEPHANT STORE",
+      "ELEPHANT STORE", "GROCERIES", "HARDWARE", "BOOTS & SHOES", "BATHS",
       "BRUNSWICK HOTEL",
       "WISCONSIN HOUSE", "WAGON & BLACKSMITH SHOP",
       "SAN FRANCISCO STORE",
@@ -255,7 +255,7 @@ export function extend(terrain, info, phase=0) {
   const mill=place.millPhases, lower=place.lowerTown;
   const without=(items,[first,end])=>items.slice(0,first).concat(items.slice(end));
   const obstacles=early?without(info.obstacles,mill.laterObstacles):info.obstacles;
-  const entries = [info.school, info.church, info.methodist, info.plymouth, info.house5, info.madison, info.baxter, info.brotherhood, info.dennyhome, info.arthur, ...Object.values(info.stewart ?? {}), ...Object.values(info.marion ?? {}), ...Object.values(info.columbia ?? {})].filter(Boolean);
+  const entries = [info.school, info.church, info.methodist, info.plymouth, info.house5, info.madison, info.baxter, info.brotherhood, info.dennyhome, info.arthur, ...Object.values(info.stewart ?? {}), ...Object.values(info.marion ?? {}), ...Object.values(info.columbia ?? {}), ...Object.values(info.front ?? {})].filter(Boolean);
   const fittedLots = entries.flatMap((e) => e.lots ?? []);
   const grid=info.grid.map((row,j)=>ys[j]>=-550 ? row : row.map((z,i)=>
     millHeight(...local(xs[i],ys[j]),z,41,phase,lower)));
@@ -530,7 +530,7 @@ export function extend(terrain, info, phase=0) {
       )
     )
       return false;
-    if (old(x, y)) return terrain.valid(x, y);
+    if (old(x, y) && !terrain.valid(x, y)) return false;
     return !(boxes.get(Math.floor(x / 12) * 1000 + Math.floor(y / 12)) || []).some((o) =>
       within(x, y, o, 0.32),
     );

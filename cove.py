@@ -70,9 +70,9 @@ def schedule(cp):
     u,v=local(*cp[:2])
     return {
         'S050':[(u+7.05,v,14.1,9.2,0)],
-        'S451':[(476,-134,10.7,8.55,0)],
-        'S452':[(441,-171,10.1,7.4,pi/2),(434.84,-170.4,4.9,4.7,0)],
-        'S453':[(369,-260,7.2,4.5,pi/2),(377,-269.6,4.6,3.3,0)],
+        'S451':[(540,-142.5,10.7,8.55,0)],
+        'S452':[(518,-178.5,10.1,7.4,pi/2),(517.5,-171.1,4.9,4.7,0)],
+        'S453':[(440,-251.5,7.2,4.5,pi/2),(440.5,-261,4.6,3.3,0)],
         'S454':[(320,-248,24.6,9.4,pi/2),(329.7,-245,18.6,9.3,pi/2)]}
 
 def lot(part):
@@ -84,7 +84,7 @@ def school_fences(yard,school):
     # pale runs down the slope. Only the west gable is surveyed. Assume
     # a 120 ft square behind the south edge of Main's 66 ft reserve.
     u,_,length,_,_=school
-    west,north=531.,-199.15
+    west,north=542.5,-199.15
     east,south=west+36.58,north-36.58
     rng=Random(50)
     posts=set()
@@ -126,8 +126,8 @@ def school_fences(yard,school):
 
     # The school itself fronts Main. Leave an opening next to the
     # west wall so the steps and the path into the yard stay clear.
-    run(west,north,542.3,north)
-    run(544.45,north,u-length/2,north)
+    run(west,north,553.8,north)
+    run(555.95,north,u-length/2,north)
     run(u+length/2,north,east,north)
     run(east,north,east,south)
     run(east,south,west,south)
@@ -262,11 +262,11 @@ def build(t):
             face(15,(x-1,w,sill+3),(x+1,w,sill+3),(x+1,w+1.3,sill+2.55),(x-1,w+1.3,sill+2.55))
 
     wing('S050',0,t.CP[50][2]-7.86,4.62,3.24,2,5)
-    wing('S451',0,-29.28,5.88,2.86,2,3,2)
-    wing('S452',0,-37.04,5.36,2.19,1,3,2)
-    wing('S452',1,-37.04,3.02,1.31,20,1,small=True)
-    wing('S453',0,-52.73,2.88,1.19,23,2,small=True)
-    wing('S453',1,-53.8,1.99,.80,20,1,small=True)
+    wing('S451',0,-23.93,5.88,2.86,2,3,2)
+    wing('S452',0,-32.1,5.36,2.19,1,3,2)
+    wing('S452',1,-32.1,3.02,1.31,20,1,small=True)
+    wing('S453',0,-49.47,2.88,1.19,23,2,small=True)
+    wing('S453',1,-50.3,1.99,.80,20,1,small=True)
     wing('S454',0,-52.53,6.38,2.14,20,7,2)
     wing('S454',1,-52.53,5.99,2.06,2,5,2)
     t.rotate(*origin,angle)
@@ -288,12 +288,14 @@ def build(t):
             t.chunk(self.ox+self.u,self.oy+self.v,n)
     yard=Yard()
     for a,b,c,d in [(326,-228,349,-228),(349,-228,376,-241),(376,-241,376,-247),(376,-251,376,-255),
-                    (402,-179,427,-179),(427,-179,427,-159),(432,-179,452,-179),
-                    (452,-179,452,-147),(461,-148,461,-139),(461,-135,461,-118),
-                    (504.15,-199.15,530.85,-199.15)]:
+                    (402,-179,427,-179),(427,-179,427,-159),(504,-182,504,-162),
+                    (529,-182,529,-162),(525,-157,525,-147),(525,-143,525,-126),
+                    (504.15,-199.15,542.35,-199.15)]:
         yard.u,yard.v=(a+c)/2,(b+d)/2
         yard.fence(a,b,c,d)
     school_fences(yard,parts["S050"][0])
+    def beside(x,y):
+        return any(abs(x-u)<8 and abs(y-v)<8 for key in ('S451','S452','S453') for u,v,*_ in parts[key])
     # Freeze the vegetation sequence independently of changes to fences.
     # The original cove used a colour and height draw for each of 1,529
     # boards before placing the shore and hillside vegetation.
@@ -316,12 +318,14 @@ def build(t):
             if i%4==0:
                 yard.layer()
                 h=yard.rng.uniform(5,14)
+                shade=[yard.rng.randrange(8) for _ in range(3)]
+                if beside(x,y):continue
                 yard.rod(39,(x,y,z-.35),(x,y,z+.67*h),.11,.042)
                 yard.block(x,y,.22,.22)
                 for j in range(3):
                     r=i+j*pi/3
                     t.face(52,*[yard.xyz(x+k*cos(r)*h*.21,y+k*sin(r)*h*.21,z+f*h)
-                           for k,f in [(-1,0),(1,0),(1,1),(-1,1)]],uv=True,ao=yard.rng.randrange(8))
+                           for k,f in [(-1,0),(1,0),(1,1),(-1,1)]],uv=True,ao=shade[j])
     # The dark timber line above the school in AS. Stop short of the
     # Mill road, and break it into groves apart from the cleared lots.
     for i in range(146):
@@ -329,6 +333,8 @@ def build(t):
         y=yard.v=yard.rng.uniform(-158,-52)
         if (x<535 and y<-109) or sin(x*.16)+cos(y*.12)<-.74:continue
         h=yard.rng.uniform(8,23)
+        shade=[yard.rng.randrange(8) for _ in range(3)]
+        if beside(x,y):continue
         z=yard.land(x,y)
         yard.layer()
         yard.rod(39,(x,y,z-.6),(x,y,z+.67*h),.2,.065)
@@ -336,6 +342,6 @@ def build(t):
         for j in range(3):
             r=i+j*pi/3
             t.face(52,*[yard.xyz(x+k*cos(r)*h*.16,y+k*sin(r)*h*.16,z+f*h)
-                        for k,f in [(-1,0),(1,0),(1,1),(-1,1)]],uv=True,ao=yard.rng.randrange(8))
+                        for k,f in [(-1,0),(1,0),(1,1),(-1,1)]],uv=True,ao=shade[j])
     t.rotate()
     t.chunk()

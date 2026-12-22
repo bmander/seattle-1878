@@ -8,10 +8,8 @@
  "Floors, decks and plank walks are not ground. They stay with their buildings.",
  "After an edit run town.py, then beacon.py if the southern shore or Beacon Hill changed."
 ],
-
 "tide": -54.65,
 "sanborn_zero": -55.0,
-
 "hillside": {
  "note": "Base surface, town.py. Estimated from roof and eave heights, not a surveyed elevation model. Rows are [x, elevation, share]. North and south along the hill, share times the value of 'along_y' is added.",
  "stations": [
@@ -19,16 +17,40 @@
   [-153, -23, 0.85], [-118, -17.1, 1], [-101, -16.6, 1], [-70, -11, 1], [10, 1, 1], [150, 8, 1]],
  "along_y": [[-680, -14], [-580, -12], [-440, -6], [-300, -3], [-194, 0], [-120, 0], [160, -4]]
 },
-
 "horton_lot": {
- "note": "Ground meeting the three open sides of the Horton house lot, which is part of the baked campus. The walk through the lot uses the west plane too (streetscape.py).",
+ "note": "The baked campus west of x -71: Third from Spring to University and the Horton house lot, campus.py. The map of 1888 prints Third at 125 ft at Spring, 126 to 130 ft at Seneca and 120 ft at University. V, about 1880, shows the feet of the houses on both sides, and U, a few years later, agrees at the Horton house. West, south and north are the first estimate, which town.py still blends outward from.",
+ "heights": {
+  "note": "Elevations at the x and y stations. Run campus.py after a change.",
+  "x": [-147, -138, -130, -124, -115, -108, -104, -101, -97, -88, -77, -71],
+  "y": [-92, -84, -73, -60, -45, -34.5, -15, 7, 20, 37, 50, 58],
+  "rows": [
+   [-17.3, -16.95, -16.9, -17.33, -17.23, -16.98, -16.8, -16.5, -15.9, -14.4, -12.4, -11.0],
+   [-17.9, -17.3, -17.1, -17.28, -17.18, -16.93, -16.6, -16.2, -15.5, -14.6, -12.7, -11.3],
+   [-18.2, -17.5, -17.2, -17.21, -17.11, -16.86, -16.4, -15.9, -15.3, -14.3, -12.8, -12.0],
+   [-18.6, -17.6, -17.2, -17.13, -17.03, -16.78, -16.2, -15.8, -15.2, -14.2, -12.7, -11.4],
+   [-19.1, -17.9, -17.3, -17.04, -16.94, -16.69, -16.1, -15.8, -15.0, -14.1, -13.0, -12.1],
+   [-19.42, -18.2, -17.5, -17.06, -16.96, -16.71, -16.0, -15.9, -14.4, -13.6, -12.9, -12.4],
+   [-20.03, -18.9, -18.1, -17.38, -17.28, -17.03, -16.6, -16.5, -16.0, -14.5, -13.2, -12.2],
+   [-20.71, -19.2, -18.6, -17.74, -17.64, -17.39, -17.3, -17.2, -15.8, -14.1, -12.9, -12.6],
+   [-21.0, -19.3, -18.9, -17.96, -17.86, -17.61, -17.2, -16.7, -16.0, -14.8, -13.5, -12.6],
+   [-21.2, -19.3, -19.0, -18.24, -18.14, -17.89, -17.0, -16.3, -15.95, -15.6, -14.5, -13.2],
+   [-21.3, -19.3, -18.9, -18.45, -18.35, -18.1, -17.3, -16.7, -16.2, -15.3, -14.2, -13.4],
+   [-21.0, -19.0, -18.6, -18.57, -18.47, -18.22, -16.9, -16.2, -15.8, -15.3, -14.8, -14.3]]},
+ "terrace": {"note": "The yard inside the retaining wall rises as one piece. The lift starts at the first x, is whole from the second to the third and ends at the last.", "x": [-104, -101, -75.5, -71], "y": [-34.5, 7], "lift": 3.5,
+  "bank": {"note": "More at the foot of S1790, which stands near -11.8 in V. [x, metres added], from the first y and in full from the second.", "x": [[-86, 0], [-79, 1.5], [-77, 1.5], [-75.5, 0.4], [-73, 0.5], [-71, 0]], "y": [-10, -3]}},
+ "house": {
+  "note": "[older elevation, metres added]. V, U and Y show the Horton eaves near -5.5 and the foot of its walls near -12.3, so the walls lose 3 m and the roof hardly moves. 'low' is for the veranda and the kitchen behind.",
+  "walls": [-97, -26.3, -75.4, -11.3],
+  "main": [[-15.7, 3.5], [-12.3, 2.55], [-9.66, 1.05], [-7.1, 0.55], [-4.2, 0.5], [-3.6, 0]],
+  "low": [[-15.7, 3.5], [-11.2, 1.55], [-9.5, 1.55]]},
+ "trees_note": "Feet of the bare trees in the mesh.",
+ "trees": [[-102, -3.9], [-103.2, -23.65], [-87, -2], [-77, -5], [-101.3, -36], [-80, -34.3], [-74, -25], [-107, 12], [-100, 14]],
  "west": {"level": -19.81, "slopes": [{"along": "y", "per_metre": -0.031, "from": -22}, {"along": "x", "per_metre": 0.157, "below": -147}]},
  "south": {"level": -17.64, "slopes": [{"along": "x", "per_metre": 0.222, "above": -101}]},
  "north": [[-101, -22.25], [-71, -15.4]]
 },
-
 "denny_hill": {
- "note": "Front across Second, Third and the low ground to the east, denny_hill.py. Follows the drop through Pike and the ridge between Second and Third. Camera and roof heights constrain the section, not every patch of ground. Each section is [y, elevations at the x stations].",
+ "note": "Front across Second, Third and the low ground to the east, denny_hill.py. Follows the drop through Pike and the ridge between Second and Third. Camera and roof heights constrain the section, not every patch of ground. The last two sections meet the street heights on the Sanborn sheets of 1893. Each section is [y, elevations at the x stations].",
  "x": [-325, -286, -261, -230, -211, -190, -161, -129, -96, -54, 0, 95, 155],
  "sections": [
   [0,   [-45, -36, -32, -28, -27, -26, -23, -20, -18, -10, 0, 5, 6]],
@@ -49,33 +71,84 @@
   [512, [-10, -5, -1.2, 3.5, 4, 6.6, 6, 4, -2, -8, -16, -22, -24]],
   [536, [-9, -3, 1, 5, 9, 12.3, 13, 9, 2, -6, -13, -19, -21]],
   [568, [-7, -2, 3, 9, 14, 20.8, 22.8, 16, 6, -4, -10, -15, -17]],
-  [601, [-5, 0, 5, 11, 17, 23, 26, 22, 12, 1, -7, -14, -15]],
-  [700, [-9, -6, -2, 0, 6, 12, 14, 13, 9, 0, -8, -13, -15]]],
+  [601, [-15, -6, 2, 10, 17, 23, 26, 22, 12, 1, -6, -18, -22]],
+  [700, [-14.5, -8, -3, -1, 2, 4, 5.5, 7, 8.3, 8.4, 2, -17, -23]]],
  "camera_knoll": {"note": "The high camera at Z sits west of Judkins.", "at": [-170, 569], "radius": 10, "height": 2.68},
  "house_lots": {
   "note": "Shallow cuts into the uphill side of the three steepest house lots. Rows are [x, y, half width, half depth, elevation].",
-  "pads": [[-130.5, 484, 9, 9, -0.235], [-184, 513, 9, 6, 5.362], [-192, 484, 8, 6, 1.764]]}
+  "pads": [[-130.5, 484, 9, 9, -0.235], [-184, 513, 9, 6, 5.362], [-192, 484, 8, 6, 1.764]]},
+ "summit": {
+   "note": "Metres added to the first estimate of the hilltop, hilltop.py. G and AC (both 1878-83) show the outline of the hill from two places, and the two agree within about 1.5 m. The first estimate had the east shoulder 5 to 12 m too low. The houses on the south slope keep the feet that G shows. The streets printed in 1893 at Third and Stewart, Second and Stewart, and Third and Pine lie 5 to 6 m below this ground. They had probably been cut down by then. The knoll west of Second at Lenora, near -300, 780, was 4 to 10 m too low. Peterson’s view of 1878, H and AC show the octagon house and four neighbours on top of it, with their feet at 0 to 6 m, and the map of 1893 prints 201 ft at Second and Lenora and draws the bank that was left when Front was cut. The three houses on Pine had come to stand 1 to 2 m above the feet that G and AC show. The ridge from Virginia to Blanchard was 3 to 7 m too low. Its outline in AC, its outline from the water in about 1881 and the feet of three houses in Watkins 5226 of 1882 agree within about 2 m, fit_belltown.py. At Third and Lenora the street printed in 1893 lies about 4 m below it. The dip at Virginia is about 2 m deeper, from one house in Watkins 5226.",
+   "x": [-440.0, -420.0, -400.0, -380.0, -360.0, -340.0, -320.0, -300.0, -280.0, -260.0, -240.0, -220.0, -200.0, -180.0, -160.0, -140.0, -120.0, -100.0, -80.0, -60.0, -40.0, -20.0, 0.0, 20.0, 40.0, 60.0, 80.0, 100.0, 120.0, 140.0, 160.0, 180.0],
+   "y": [440.0, 460.0, 480.0, 500.0, 520.0, 540.0, 560.0, 580.0, 600.0, 620.0, 640.0, 660.0, 680.0, 700.0, 720.0, 740.0, 760.0, 780.0, 800.0, 820.0, 840.0, 860.0, 880.0, 900.0, 920.0, 940.0, 960.0, 980.0, 1000.0, 1020.0, 1040.0],
+   "add": [
+   [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+   [0.0, 0.0, -0.7, -2.1, -2.9, -2.2, -0.9, -0.5, -0.5, -0.4, -0.2, 0.0, -1.3, -1.3, -0.5, -1.0, -1.5, -1.4, -0.5, 0.1, 0.2, 0.1, 0.2, 0.1, 0.2, 0.2, 0.4, 0.4, 0.3, 0.3, 0.1, 0.0],
+   [0.0, -0.5, -1.4, -3.1, -4.1, -3.4, -1.9, -1.4, -0.8, -0.4, -0.2, -0.2, -0.3, -0.6, -0.3, -0.4, -0.9, -1.0, -0.6, -0.2, 0.0, 0.1, 0.2, 0.2, 0.3, 0.4, 0.6, 0.7, 0.6, 0.5, 0.2, 0.0],
+   [0.0, -0.5, -1.3, -3.2, -4.4, -3.9, -2.3, -1.8, -0.7, -0.2, -0.2, 0.0, 0.1, 0.0, -0.1, -0.2, -0.3, -0.6, -0.6, -0.6, -0.2, 0.1, 0.4, 0.3, 0.3, 0.3, 0.5, 0.5, 0.4, 0.3, 0.0, 0.0],
+   [0.0, -0.3, -1.0, -2.8, -4.2, -3.7, -1.8, -0.7, 0.0, 0.0, 0.0, -0.1, -0.6, -0.4, -0.4, -0.3, -0.5, -0.4, -0.5, -0.3, -0.1, 0.2, 0.5, 0.3, 0.1, 0.0, 0.1, 0.0, -0.1, -0.3, -0.3, 0.0],
+   [0.0, 0.0, -0.7, -2.4, -3.9, -3.4, -1.4, -0.1, 0.0, 0.0, 0.0, 0.0, -2.1, -1.4, -0.6, -0.2, -0.6, -0.4, 0.1, 0.6, 0.8, 0.6, 0.5, 0.0, -0.4, -0.6, -0.7, -0.9, -1.1, -1.2, -0.7, 0.0],
+   [0.0, 0.0, -0.5, -2.3, -3.9, -3.4, -1.6, -0.7, -0.1, -0.2, 0.0, -0.1, -2.5, -1.9, -0.5, 0.7, 0.1, 0.8, 2.1, 2.9, 2.5, 1.5, 0.9, 0.2, -0.5, -1.0, -1.4, -1.9, -2.1, -2.2, -1.3, 0.0],
+   [0.0, -0.1, -0.4, -2.0, -3.1, -2.4, -0.5, 0.2, -0.1, -0.5, -1.1, -2.3, -4.3, -2.8, -0.2, 2.5, 2.5, 3.9, 5.5, 6.1, 4.7, 2.5, 1.6, 0.9, 0.1, -0.7, -1.5, -1.9, -2.1, -2.0, -1.1, 0.0],
+   [0.0, -0.1, -0.4, -1.6, -2.2, -1.3, 2.8, 2.8, 0.2, -1.0, -2.1, -3.7, -5.6, -4.9, -1.8, 2.0, 5.1, 8.1, 9.5, 9.9, 7.7, 3.9, 3.1, 2.4, 1.1, -0.2, -1.2, -1.5, -1.4, -1.1, -0.4, 0.0],
+   [0.0, 0.0, -0.3, -1.6, -2.3, -1.2, 1.5, 1.7, 0.1, -1.1, -2.2, -3.6, -5.0, -4.5, -2.1, 1.8, 6.1, 9.9, 12.5, 13.3, 11.4, 8.1, 5.9, 4.1, 1.8, -0.1, -1.4, -1.5, -1.4, -0.8, -0.2, 0.0],
+   [0.0, 0.2, -0.3, -1.6, -2.1, -1.4, 0.1, 0.3, 0.0, -0.9, -1.6, -2.7, -3.9, -3.6, -2.0, 1.4, 5.4, 9.3, 11.9, 13.0, 11.8, 9.9, 7.1, 4.5, 2.0, -0.1, -1.3, -1.5, -1.4, -0.8, 0.0, 0.0],
+   [0.0, 0.0, -0.6, -1.5, -1.9, -1.1, 0.1, 0.2, 0.1, -0.3, -0.5, -1.6, -2.8, -2.9, -2.0, 0.3, 3.7, 7.0, 9.4, 10.3, 10.1, 8.8, 6.5, 4.1, 1.9, 0.1, -1.0, -1.2, -1.3, -0.7, 0.0, 0.0],
+   [0.0, -0.3, -0.9, -1.6, -1.4, -0.3, 0.8, 1.0, 0.5, -0.7, -1.7, -2.4, -2.5, -2.3, -2.1, -0.6, 1.8, 4.2, 5.9, 6.7, 6.7, 6.0, 4.5, 2.9, 1.3, -0.1, -0.7, -0.9, -1.0, -0.7, 0.0, 0.0],
+   [0.0, -0.3, -1.0, -1.1, -0.1, 2.2, 4.1, 4.6, 3.0, 1.9, 0.4, -0.1, -0.1, -0.4, -0.7, -0.1, 1.3, 2.4, 3.0, 3.2, 3.8, 3.8, 3.5, 2.8, 1.8, 1.0, 0.5, -0.1, -0.3, -0.1, 0.0, 0.0],
+   [0.0, -0.4, -0.6, 0.5, 3.3, 6.5, 8.2, 7.9, 5.3, 2.7, 1.5, 0.7, -0.1, -0.6, -0.9, -1.1, -1.2, -1.1, -1.0, -1.2, -0.8, -0.5, -0.6, -0.6, -0.8, -0.9, -0.7, -0.6, -0.7, -0.5, -0.2, 0.0],
+   [0.0, -0.3, -0.3, 1.3, 6.1, 13.0, 10.2, 12.7, 7.2, 3.6, 1.3, 1.5, 0.9, -0.2, -0.4, -1.1, -2.0, -2.7, -2.8, -2.9, -2.7, -2.2, -1.9, -1.6, -1.5, -1.2, -0.7, -0.5, -0.4, -0.3, 0.0, 0.0],
+   [0.0, -0.1, 0.2, 1.6, 7.6, 15.0, 6.3, 8.3, 8.1, 5.3, 3.4, 3.6, 3.8, 2.6, 1.1, -0.4, -1.8, -2.8, -3.2, -3.2, -3.1, -2.7, -2.2, -1.8, -1.5, -1.1, -0.6, -0.3, -0.2, -0.1, 0.1, 0.0],
+   [0.0, 0.2, 1.2, 3.6, 9.3, 13.5, 10.7, 9.6, 9.5, 6.9, 4.8, 5.7, 7.1, 5.3, 2.8, 0.7, -0.9, -2.2, -2.7, -2.7, -2.7, -2.4, -2.0, -1.6, -1.2, -0.8, -0.4, -0.1, 0.0, 0.0, 0.1, 0.0],
+   [-0.1, 0.7, 1.9, 3.2, 5.5, 9.6, 13.5, 10.4, 10.8, 8.1, 5.6, 6.4, 7.1, 5.5, 3.7, 1.3, 0.2, -1.3, -2.1, -2.2, -2.2, -2.0, -1.7, -1.4, -1.0, -0.6, -0.2, 0.1, 0.1, 0.1, 0.1, 0.0],
+   [0.0, 1.0, 2.3, 1.5, -2.6, 3.6, 12.1, 12.2, 13.3, 10.8, 8.1, 6.6, 5.3, 4.3, 4.1, 2.7, 1.3, -0.3, -1.5, -1.5, -1.6, -1.5, -1.3, -1.1, -0.7, -0.4, 0.0, 0.2, 0.3, 0.3, 0.2, 0.0],
+   [0.0, 1.1, 2.2, 2.3, 3.2, 6.4, 9.5, 9.5, 11.7, 11.6, 9.5, 6.6, 4.4, 4.5, 4.8, 3.6, 2.0, 0.3, -0.8, -0.8, -0.9, -0.9, -0.8, -0.6, -0.4, -0.1, 0.2, 0.3, 0.4, 0.3, 0.3, 0.0],
+   [0.0, 0.8, 1.6, 2.7, 6.0, 7.5, 7.0, 6.6, 8.3, 9.8, 9.3, 6.4, 3.8, 4.2, 4.7, 3.6, 2.2, 0.6, -0.4, -0.3, -0.4, -0.4, -0.3, -0.2, 0.0, 0.2, 0.4, 0.4, 0.4, 0.3, 0.2, 0.0],
+   [0.0, 0.4, 1.1, 2.3, 3.9, 4.0, 3.4, 3.3, 5.1, 6.9, 7.0, 5.5, 3.8, 3.5, 3.6, 2.9, 1.8, 0.5, -0.3, 0.0, 0.0, 0.0, 0.1, 0.1, 0.3, 0.5, 0.6, 0.6, 0.4, 0.3, 0.2, 0.0],
+   [0.0, 0.3, 0.9, 1.0, 1.6, 1.4, 1.2, 1.8, 3.0, 3.9, 4.3, 3.6, 2.8, 2.3, 2.6, 2.0, 1.3, 0.2, -0.2, 0.2, 0.3, 0.3, 0.2, 0.3, 0.5, 0.7, 0.8, 0.7, 0.6, 0.4, 0.3, 0.0],
+   [0.0, 0.3, 0.8, 0.7, 0.3, -0.2, 0.1, 0.7, 1.5, 2.1, 2.1, 1.7, 1.5, 1.5, 1.6, 1.3, 0.7, 0.0, -0.2, 0.3, 0.3, 0.3, 0.2, 0.3, 0.5, 0.8, 0.9, 0.8, 0.6, 0.5, 0.3, 0.0],
+   [0.0, 0.4, 0.6, 0.4, -0.3, -0.9, -0.6, -0.1, 0.5, 0.7, 0.5, 0.2, 0.4, 0.7, 0.9, 0.7, 0.4, -0.1, -0.2, 0.3, 0.3, 0.3, 0.2, 0.3, 0.5, 0.8, 0.9, 0.8, 0.6, 0.4, 0.3, 0.0],
+   [0.0, 0.4, 0.5, 0.1, -0.4, -1.0, -1.0, -0.7, -0.3, -0.2, -0.3, -0.4, -0.3, 0.0, 0.3, 0.3, 0.2, -0.3, -0.1, 0.3, 0.3, 0.3, 0.2, 0.4, 0.6, 0.8, 0.8, 0.8, 0.7, 0.5, 0.3, 0.0],
+   [0.0, 0.4, 0.4, 0.0, -0.5, -0.8, -0.8, -0.8, -0.7, -0.5, -0.6, -0.6, -0.5, -0.3, -0.1, 0.0, -0.1, -0.2, 0.0, 0.2, 0.2, 0.2, 0.3, 0.5, 0.6, 0.8, 0.8, 0.7, 0.6, 0.5, 0.3, 0.0],
+   [0.0, 0.4, 0.3, -0.1, -0.4, -0.6, -0.6, -0.5, -0.3, -0.4, -0.4, -0.3, -0.3, -0.2, -0.1, 0.0, 0.0, 0.0, 0.2, 0.2, 0.1, 0.2, 0.3, 0.4, 0.6, 0.6, 0.6, 0.6, 0.6, 0.5, 0.3, 0.0],
+   [0.0, 0.3, 0.2, 0.0, -0.3, -0.3, -0.3, -0.2, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, 0.0, 0.0, 0.1, 0.1, 0.1, 0.1, 0.0, 0.2, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.4, 0.2, 0.0],
+   [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]
+  },
+  "below_union": {
+  "note": "[x, y, height added] between Second and Third at Union, town.py. The map of 1888 prints 100 ft at Second and 114 ft at Third, and V and X show the houses there on that lower ground. Zero rows hold the ground of the measured houses.",
+  "points": [
+   [-210, 187, -2.6], [-114, 186, -3.2], [-137, 216, -2.9], [-128, 200, -3], [-157, 211, -3.4], [-195, 226, -1.2],
+   [-245, 187, 0], [-232, 138, 0], [-190, 271, 0], [-191, 299, 0], [-134, 290, 0], [-160, 270, 0], [-92, 162, 0], [-94, 212, 0], [-86, 238, 0],
+   [-126, 109, 0], [-155, 114, 0], [-188, 161, -0.9], [-190, 120, 0], [-240, 240, 0]]}
 },
-
 "front_street": {
  "note": "Crown of Front, [y, elevation], town.py. Street-level cameras C and E bound the grade at their stations. The crest between them follows the storefronts in both views. Fitted separately from the pier deck.",
  "profile": [
   [-613, -51.65], [-597, -51.35], [-568, -50.22], [-547, -49.64], [-529, -49.39], [-510, -48.99], [-488, -48.73],
   [-478, -48.72], [-456, -48.99], [-424, -48.84], [-387, -48.89], [-317, -48.97], [-291, -48.99], [-225, -48.71],
   [-160, -48.36], [-121, -47.64], [-92, -44.5]],
- "fill_at_madison": {
+ "to_columbia": {
+   "note": "Crown of Front between Cherry and Marion, [y, elevation], front_wall.py. A and G place the foot of one pole at -47.9 near Marion, within 0.2 m of each other. S shows the top of the timber wall between -47.9 and -48.45, and G and S show the plank walk about 0.3 m above the street. The profile above was 0.4 to 0.8 m lower. The lots on the east side keep it.",
+   "profile": [[-456, -48.99], [-424, -48.6], [-404, -48.4], [-387, -48.25], [-371, -48.1], [-358, -47.9], [-336, -47.5], [-317, -46.95]]
+  },
+  "fill_at_madison": {
   "note": "Cross section of the Front Street fill, [x, elevation]. F places its lip near row 520.",
   "section": [[-325, -46.42], [-315, -46.32], [-306, -46.43], [-302, -46.68], [-291, -46.58], [-275, -45.86]]},
+ "north_of_madison": {
+  "note": "[x, y, height added] to the older slope from Madison to Pine. AY, the Peterson view of 1878, and the heights circled at the crossings in 1888 and 1893 both set Front higher than the first estimate. Zero rows hold the ground of the surveyed houses.",
+  "points": [
+   [-312, -205, 0], [-297, -154, 3.9], [-312, -133, 5.4], [-312, -92, 6.4], [-312, -32, 7.2], [-282, -6, 4.8], [-312, 56, 4.6], [-312, 120, 2.6],
+   [-312, 183, 1.5], [-325, 248, 3.8], [-312, 315, 3.2], [-312, 380, 1.6], [-312, 440, 0],
+   [-281, -99, 0], [-289, 151, 0.3], [-245, -200, 0], [-245, -100, 0], [-245, -10, 0], [-245, 60, 0], [-245, 138, 0], [-245, 220, 0], [-245, 315, 0], [-245, 420, 0]]},
  "front_wall": {
   "note": "Lot behind the timber wall between Marion and Baxter's, front_wall.py. 'behind' is [x, rise above the crest] from the wall face inland.",
   "crest": -46.84,
   "behind": [[-313, 0.085], [-307, -0.04]]}
 },
-
 "cherry_street": {
  "note": "Cherry from Front to Fourth, [x, elevation], cherry.py. A shallow first block, a nearly level crossing at Second and two steeper runs above. Selected levels from sightlines through the wagon road in R.",
  "profile": [
-  [-305, -48.86], [-290, -47.5], [-272, -46.11], [-261, -45.6], [-237, -43.53], [-225, -43.11], [-216, -42.92],
+  [-305, -48.86], [-290, -47.5], [-272, -46.11], [-261, -45.7], [-249, -45.1], [-237, -44.1], [-225, -43.35], [-216, -42.95],
   [-204, -42.08], [-190, -41.13], [-155, -34.67], [-135, -30.34], [-124, -29.28], [-114, -29.09], [-91, -27.33],
   [-62, -22.14], [-41, -17.74], [-25, -16.2], [-15, -16.12], [3, -14.45], [19, -10.1], [51, -4.48], [89, 1.58], [121, 3.97]],
  "rise_north": {
@@ -85,7 +158,6 @@
   "note": "[x, y, reach in x, reach in y, depth]",
   "rows": [[-45, -444, 36, 39, 0.98], [0, -388, 42, 48, 1.6]]}
 },
-
 "columbia_street": {
  "note": "Line under the boards north of Columbia in S, [x, elevation], stacy.py. The Second walks and the fence corner are the depth cues. The upper and lower ends tie back into the hillside, where the line is harder to follow.",
  "profile": [
@@ -95,30 +167,25 @@
   "note": "South side of Columbia, south_columbia.py. Rows are [x, y, half width, half depth, elevation].",
   "pads": [[-192, -430, 6.9, 5.0, -35.96], [-154.8, -433, 3.9, 8.0, -30.67]]}
 },
-
 "ridge_pads": {
- "note": "Level house pads under three measured ridge ends, lava.py. Rows are [x, y, width, depth, elevation, distance to regain the slope].",
- "pads": [[-133.7, -455.17, 9.6, 6.72, -31.91, 14], [-140.59, -483.67, 8.6, 6.48, -34.37, 14], [5.65, -343.62, 11.2, 8.76, -11.19, 23]]
+ "note": "Level house pads, lava.py. The first is S429 in measured.py, the others are under measured ridge ends. Rows are [x, y, width, depth, elevation, distance to regain the slope].",
+ "pads": [[-138.7, -456.5, 9.9, 7.6, -33.5, 12], [-140.59, -483.67, 8.6, 6.48, -34.37, 14], [5.65, -343.62, 11.2, 8.76, -11.19, 23]]
 },
-
 "school_yard": {
  "note": "Third Avenue school, schoolhouse.py. Matches the low skirt in AB.",
  "plane": {"level": -11.58, "slopes": [{"along": "x", "per_metre": 0.019, "from": -98}, {"along": "y", "per_metre": 0.005, "from": -171.75}]}
 },
-
 "stewart_lots": {
  "note": "Shaved uphill edges on Stewart, stewart.py. The ground stops this far below the floor. S273 takes its floor from fit_stewart.py. The other two are estimates.",
  "below_floor": 0.31,
  "floors": {"S439": 1.33, "S440": 5.13}
 },
-
 "lower_town": {
  "note": "The nearly level ground south of Mill, in u and v. The viewer reads this record from the baked index (place.lowerTown).",
  "level": -51.55,
  "main_street": {"note": "Main begins to climb here.", "from": 139, "per_metre": 0.012},
  "early_drop": 3
 },
-
 "mill_street": {
  "note": "Mill east of the hotel, [u, elevation], town.py. The furniture post base in L fixes the lower slope. The uphill camera sets an approximate upper bound.",
  "profile": [[44, -51.65], [65, -51.55], [95, -51.02], [121, -50.65], [145, -48.38], [161, -46.77], [181, -44.12], [215, -40.58]],
@@ -127,7 +194,6 @@
   "ramp": {"level": -51.53, "slopes": [{"along": "x", "per_metre": 0.0788, "from": -19.82}, {"along": "y", "per_metre": 0.012, "from": 0}]},
   "yard": {"level": -5.64, "slopes": [{"along": "x", "per_metre": 0.019, "from": 566}, {"along": "y", "per_metre": 0.009, "from": -14.35}]}}
 },
-
 "commercial_street": {
  "note": "Single provisional walking profile, [metres south of Mill, elevation], commercial.py. Do not refit from camera eye level, timber sills or roof heights.",
  "profile": [
@@ -136,7 +202,6 @@
   [196, -51.51], [200, -51.40], [203, -51.40], [217, -51.40], [222, -51.42], [242, -51.58]],
  "hotel_shoulder": {"note": "Local ground assumption, independent of the AH balcony. Rises at the hotel, since N and O show Main level at the opposite corner.", "level": -49.30, "from": 199, "over": 4}
 },
-
 "south_end": {
  "note": "South of Main to the end of the spit, peninsula.py. All levels are hypotheses for this edition. Profiles are [metres south of Mill, elevation].",
  "crest": [[205, -51.55], [242, -51.58], [259, -51.13], [278, -50.45], [294, -50.27], [312, -50.37], [332, -50.83], [352, -51.28], [360, -51.34]],
@@ -144,11 +209,14 @@
   "note": "Height added west of the carriageway.",
   "profile": [[242, 0], [263, 0.22], [277, 0.43], [290, 0.86], [307, 0.8], [321, 0.56], [337, 0.2], [351, 0]]},
  "jackson_yard": -51.37,
+ "jackson_bank": {
+  "note": "[x, y] of the bank from South Second to Third below Jackson, and [metres inside it, elevation]. The map of 1884 draws the bank. AU shows land out to it, AS the grass bank and driftwood east of Third and bushes on the point south of Jackson, and the print of 1878 a planted point there. The line lies between the map and AS, and leaves the creek mouth open. The heights are estimates.",
+  "line": [[-448, -880], [-457, -898], [-450, -914], [-430, -922], [-410, -927], [-388, -934], [-372, -934], [-356, -926], [-343, -927], [-325, -935], [-300, -938], [-284, -937], [-274, -922], [-268, -895], [-266, -860], [-266, -780], [-448, -780]],
+  "profile": [[-14, -57], [0, -54.65], [5, -53.2], [12, -52.1], [20, -51.7], [40, -51.5]]},
  "beach_foot": -53.66,
  "west_flat_limit": -51.58,
  "sea_floor": -55.6
 },
-
 "washington_street": {
  "note": "Street spot heights in feet, Sanborn 1888 sheets 8 and 13, good_help.py. Rows are [u, Mill, Washington]. The sheets call this frontage Fourth, while Glover (1878) calls it Third.",
  "spot_heights_feet": [[198, 34, 14], [295, 50, 30], [390, 80, 40]],
@@ -158,7 +226,6 @@
   "level": -0.87,
   "slopes": [{"along": "x", "per_metre": -0.018, "from": 310}, {"along": "y", "per_metre": 0.047, "from": -62}]}
 },
-
 "creek": {
  "note": "Water level along the creek behind the parish, by v, good_help.py. The crossing height is above sanborn_zero. Upstream it rises per metre, downstream it falls to the tide at the mouth.",
  "crossing": {"v": -89.0, "height": 8.48},
@@ -166,7 +233,6 @@
  "mouth": -225.0,
  "bank_above_water": 0.32
 },
-
 "main_street": {
  "note": "Lower Main and Gas Cove, cove.py. Metres above sanborn_zero. Printed levels in feet on Sanborn sheet 13 (1888) suggest the broad descent. The creek is still open in 1878. Main is cut down into the gully, with the older shoulder left above it under the houses and South School. No surveyed 1878 sills. Each section is [v, heights at the u stations].",
  "u": [139, 198, 260, 295, 302, 340, 390, 440, 490, 545, 605, 710],
@@ -185,21 +251,19 @@
   [-470, [-7, -7, -7, -7, -7, -7, -7, -7, -6, -5, -3, 5]]],
  "roof_benches": {
   "note": "Gentle benches under the photographed roofs, including point 50. Rows are [u, v, half width, half depth, height].",
-  "pads": [[552, -204, 9, 6, 25.3], [476, -134, 6, 5, 24.85], [441, -171, 6, 6, 16.85], [369, -260, 6, 4, 1.64]]},
+  "pads": [[563.5, -215, 9, 6, 24.75], [540, -142.5, 6, 5, 30.2], [518, -178.5, 6, 6, 21.9], [440, -251.5, 6, 4, 4.9]]},
  "bridge_approach": -52.17,
  "sand_tongue": {"note": "Head of the large pile platform.", "level": -52.69, "slopes": [{"along": "y", "per_metre": 0.032, "from": -235}]},
  "fence_shelf": {"note": "Shallow shelf beneath the fence and sheds visible in King Street.", "level": -54.22, "slopes": [{"along": "y", "per_metre": 0.085, "from": -269}]},
  "cartway": {"note": "Drops to deck level before it runs out on the piles.", "level": -52.65, "slopes": [{"along": "y", "per_metre": 0.06, "above": -250}], "head_rise": 0.74},
  "cove_beach": {"level": -53.65, "slopes": [{"along": "y", "per_metre": 0.044, "from": -289}]}
 },
-
 "north_shore": {
  "note": "Beach profiles as [metres inland from the waterline, elevation]. The bank rises from the last level to the edge of the town grid.",
  "seneca": [[-27, -60], [-5, -55.15], [0, -54.65], [5, -53.9]],
  "union": [[-28, -60], [-5, -55.5], [0, -54.65], [7, -53.6], [12, -52.86]],
  "union_landing": {"note": "Highest ground at the landing, union_shore.py.", "level": -52.74}
 },
-
 "beacon_hill": {
  "note": "Regraded west slope, in u and v, beacon.py. The surface also passes through the photo stations at eye height.",
  "roof_heights": {
@@ -211,6 +275,11 @@
   "points": [
    [-1300, 876], [-1080, 840], [-940, 793], [-820, 738], [-755, 701], [-717, 686], [-630, 635], [-530, 585], [-496, 569],
    [-448, 558], [-410, 560], [-365, 532], [-280, 400], [-180, 258]]},
+ "first_trestle": {
+  "note": "[u, v] of the Seattle and Walla Walla line of 1877. The bend and the piles from AU, the run beyond v=-800 from W, both met at the deck of the yard. Relaid on the shore by October 1880, AS.",
+  "points": [
+   [138, -416.8], [152, -427.5], [170, -438], [205, -457], [267, -479], [347, -515], [409, -551], [462, -608], [498, -680], [516, -765], [528, -880],
+   [556, -1040], [598, -1250], [614, -1399], [634, -1597], [655, -1730]]},
  "contours": {
   "note": "[u, v, elevation]. Broad interfluves beyond visible cuts, and intermediate contours where there are no surviving optical points. Keep the nose falling away from AU.",
   "points": [
@@ -223,8 +292,145 @@
    [595, -387, -49], [680, -390, -33], [760, -350, -21], [928, -345, -4], [1086, -298, 2],
    [1390, -1000, 35], [1390, -780, 27], [1400, -580, 11], [1000, -1170, -26]]}
 },
-
+"jefferson": {
+  "note": "Between Third and Fifth from James to Mill, town.py. Rows are [x, y, elevation]. The first estimate had a false ridge here, 12 m above the 80 ft printed at Fourth and Jefferson in 1888. T shows the courthouse and the gable of S1329 on the lower slope. The levels are the printed heights, the Mill readings of good_help.py and the foot of the courthouse in T. Along James the last three keep the ground under the Baptist church and the Terry home, which the photographs fix 4 to 6 m above the heights printed there.",
+  "levels": [[-25, -694, -30.62], [-26, -784, -30.62], [75, -698, -16.9], [89, -788, -19.95], [-113, -745, -39.76], [-195, -693, -44.64], [-107, -712, -34.2], [71, -603, -10.5], [-24, -600, -16.2], [-125, -598, -30.1], [-93, -596, -27.4]],
+  "x": [-142, 80], "ease_x": [25, 18], "y": [-832, -604], "ease_y": [40, 56]
+ },
+"third_avenue": {
+ "note": "Two slopes just west of Third that the first estimate had 2 to 3 m too low, town.py. Rows are [x, y, metres added]. F, with AC, S and AL, shows the feet of the houses there. Zero rows hold ground that the photographs confirm, and the crossings. \"kept\" is Third itself, which meets the printed heights, and the lot of Plymouth Church, whose survey sets its own yard.",
+ "Spring to Union": {
+  "note": "Ground given by its height, as under second_avenue. The corners are the map of 1888. V shows the feet of S849, S848, S1786 and S328 west of Third and a fence at -103.5 east of it. X shows the foot of S265. The ground at the campus edge comes from horton_lot.",
+  "x": [-172, -71], "y": [44, 214], "kept": [], "smoothing": 0.03,
+  "levels": [
+   [-121, 58, -18.52], [-121, 66, -18.64], [-121, 76, -18.78], [-121, 86, -18.92], [-121, 96, -19.06], [-121, 106, -19.21], [-121, 116, -19.35], [-121, 126, -19.49], [-121, 136, -19.64], [-121, 146, -19.78], [-121, 156, -19.92], [-121, 166, -20.06], [-121, 176, -20.21], [-121, 186, -20.35], [-121, 198, -20.2], [-121, 210, -20.05],
+   [-115, 58, -18.47], [-115, 66, -18.59], [-115, 76, -18.73], [-115, 86, -18.87], [-115, 96, -19.01], [-115, 106, -19.16], [-115, 116, -19.3], [-115, 126, -19.44], [-115, 136, -19.59], [-115, 146, -19.73], [-115, 156, -19.87], [-115, 166, -20.01], [-115, 176, -20.16], [-115, 186, -20.3], [-115, 198, -20.15], [-115, 210, -20.0],
+   [-107, 58, -18.27], [-107, 66, -18.39], [-107, 76, -18.53], [-107, 86, -18.67], [-107, 96, -18.81], [-107, 106, -18.96], [-107, 116, -19.10], [-107, 126, -19.24], [-107, 136, -19.39], [-107, 146, -19.53], [-107, 156, -19.67], [-107, 166, -19.81], [-107, 176, -19.96], [-107, 186, -20.10], [-107, 198, -19.95], [-107, 210, -19.80],
+   [-103.5, 75, -15.95], [-103.5, 94, -16.65], [-101, 113, -17.4], [-101, 133, -17.7],
+   [-147, 58, -21.0], [-138, 58, -19.0], [-130, 58, -18.6], [-104, 58, -16.9], [-97, 58, -15.8], [-88, 58, -15.3],
+   [-132, 74, -17.9], [-138, 74, -18.6], [-131.7, 97.6, -17.8], [-138, 97.6, -18.3], [-126, 109, -18.9], [-136, 133, -19.5], [-147, 85, -20.8],
+   [-158, 99.7, -22.9], [-152.9, 113, -24.0], [-160, 75, -23.4], [-165, 130, -24.2],
+   [-92, 75, -15.3], [-92, 94, -15.9], [-97, 106, -17.0], [-92, 162.5, -16.6], [-96, 154.4, -17.1], [-82.4, 165, -15.6], [-92, 197, -16.7], [-80, 130, -15.0], [-80, 90, -14.8]]},
+ "slopes": {
+  "Madison to Marion": {"x": [-194, -120], "y": [-318, -230], "kept": [[-129, -109, -320, -230]],
+   "points": [[-153, -238, 0.8], [-132, -248, 1.4], [-161, -249.5, 1.7], [-163, -270, 1.5], [-164, -278, 2.6], [-162, -300, 2.3], [-134.7, -276.4, 0], [-138, -302, 0], [-120, -240, 0], [-120, -275, 0], [-120, -305, 0], [-192, -245, 0], [-192, -275, 0], [-192, -305, 0]]},
+  "above Spring": {"x": [-192, -72], "y": [-139, -80], "kept": [[-196, -171.5, -99, -84], [-129, -109, -140, -80]],
+   "points": [[-170, -114.5, 1.6], [-156, -114, 2.6], [-139.4, -112, 1.9], [-110, -112, 1.6], [-89, -115, 2.1], [-190, -115, 0], [-137, -93, 0.6], [-91, -83.5, 0], [-73.7, -114, 0], [-181, -137, 0], [-150, -137, 0.3], [-120, -137, 0], [-90, -137, 0]]}
+ }
+},
+"second_avenue": {
+ "note": "Ground given by its height, town.py. Rows are [x, y, elevation], or null where the ground stays. The circled heights of 1888 at Second and at Front agree with the feet of houses and fences in V, W and AY. The level at -236, -24 is under the house S262 in G. The first estimate had Second at University 5 m too high. Below Sixth and Columbia the feet of three houses in S and T, with AL, stand 6 to 7 m above the first estimate. The printed 214 ft at the crossing agrees.",
+ "slopes": {
+  "Third from Columbia to James": {"x": [-185, -60], "y": [-606, -374], "kept": [], "smoothing": 0.03,
+   "note": "Third in its cutting. The first estimate carried Third over a ridge at Columbia and Cherry, 4 to 5 m above the heights printed there in 1884. S, 1880 to 1881, shows the fence at the north-west corner of Third and Columbia on ground near -29.5, as printed. R of January 1880, T and AL put the foot of the fence east of Third at Cherry near -31, about 2 m above the printed height, with a steep bank from the street up to the lots. T gives the same side at -31.0, -30.5 and -30.3 farther south, and the feet of the houses on the bank near -25. At James the photographs keep the older ground. F of 1878 does not reach this crossing, so a cut made between 1878 and 1880 is not excluded.",
+   "levels": [
+    [-118, -378, null], [-104, -394, null], [-110, -390, null], [-149.6, -397.5, -29.1], [-162.8, -398.6, null], [-138, -384, null], [-90, -385, null], [-180, -412, null],
+    [-170, -412, -33.2], [-160, -412, -32.2], [-150, -412, -31.2], [-140, -412, -30.2], [-127, -412, -29.1], [-115, -412, -28.7], [-105, -412, -28.0], [-98, -412, -26.2],
+    [-90, -412, null], [-76, -412, null], [-160, -404, -32], [-150, -404, -31], [-140, -404, -30], [-127, -404, -28.9], [-115, -402, -27.6], [-126, -432, -30.0],
+    [-115, -432, -29.7], [-105, -432, -29.25], [-98, -432, -27.4], [-90, -432, null], [-76, -432, null], [-140, -432, -30.6], [-151, -432, null], [-170, -432, null],
+    [-126, -458, -30.9], [-115, -458, -30.6], [-105, -458, -30.15], [-98, -458, -28.3], [-90, -458, null], [-76, -458, null], [-140, -458, null], [-155, -458, null],
+    [-172, -458, null], [-126, -484, -31.6], [-115, -484, -31.3], [-105, -484, -30.85], [-98, -484, -28.8], [-90, -484, null], [-76, -484, null], [-140, -484, null],
+    [-155, -484, null], [-172, -484, null], [-126, -508, -32.2], [-115, -508, -31.9], [-105, -508, -31.45], [-98, -508, -29.6], [-90, -508, -27.1], [-76, -508, null],
+    [-133, -508, -32.6], [-140, -508, -33.3], [-150, -508, -34.7], [-160, -508, -36.2], [-175, -508, -38.5], [-126, -532, -31.9], [-115, -532, -31.6], [-105, -532, -31.15],
+    [-98, -532, -28.6], [-90, -532, -25.4], [-76, -532, null], [-140, -532, -33.2], [-150, -532, -34.4], [-160, -532, -36], [-175, -532, null], [-126, -548, -31.4],
+    [-115, -548, -31.1], [-105, -548, -30.65], [-98, -548, -28.2], [-90, -548, -25.2], [-76, -548, null], [-140, -548, -32.8], [-150, -548, -34], [-160, -548, null],
+    [-175, -548, null], [-126, -566, -30.8], [-115, -566, -30.5], [-105, -566, -30.05], [-98, -566, -27.8], [-90, -566, -24.8], [-76, -566, null], [-140, -566, -32],
+    [-150, -566, null], [-172, -566, null], [-126, -582, -30.3], [-115, -582, -30], [-105, -582, -29.55], [-98, -582, -27.6], [-90, -582, -25.0], [-76, -582, null],
+    [-140, -582, null], [-155, -582, null], [-172, -582, null], [-172, -600, null], [-155, -600, null], [-140, -600, null], [-126, -600, null], [-115, -600, null],
+    [-105, -600, null], [-98, -600, null], [-90, -600, null], [-76, -600, null]]},
+  "Spring to Union": {"x": [-300, -149], "y": [-84, 196], "kept": [[-196, -171.5, -99, -84]],
+   "levels": [[-210, 54, -30.6], [-212, -39, -31.5], [-236, -24, -32.1], [-210, 187, -24.5], [-203, 136, -24.5], [-203, 74, -27.7], [-203, 28, -29.8], [-192, -69, -27.4], [-196, 32, -28.3], [-170.8, 99, -24.8], [-152.9, 113, -23.6], [-176.3, 71, -24.9], [-176.7, 23.5, -26.9], [-184, -1.7, -26.7], [-180.5, -25, -25.0], [-158, 99.7, -23.0], [-155.8, 3.5, -22.6], [-189, 161, -24.3], [-191.4, 147.6, -24.6], [-227, 143, -26.9], [-287, 35.5, -32.5], [-281, 7.2, -32.3], [-267.6, -26, -34.4], [-268, 169, -26.0], [-260.8, 152, -26.1]]},
+  "Front at Pike": {"x": [-318, -262], "y": [222, 340], "kept": [],
+   "levels": [[-293, 297, -20.7], [-290.5, 290, -19.9], [-286, 209, -25.0], [-293, 324, -19.6], [-306, 315, -22.1], [-268, 290, null], [-268, 320, null], [-275, 250, null]]},
+  "Garden below the Moore house": {"note": "The foot of the dark gabled house S822 in Peterson’s view of 1878 and in AC.", "x": [-292, -236], "y": [374, 432], "kept": [],
+   "levels": [[-266, 401, -7.3], [-259, 398, -7.3], [-289, 401, null], [-283, 420, null], [-283, 382, null], [-266, 378, null], [-266, 428, null], [-248, 424, null], [-241, 401, null], [-248, 380, null]]},
+  "Front below Pine": {"note": "The foot of the house S800, on the bay side of Front, in Peterson’s view of 1878 and in AC. The street printed 108 ft at Pike and 139 ft at Pine passes at the same height.", "x": [-345, -288], "y": [366, 432], "kept": [],
+   "levels": [[-322, 394, -16.8], [-316, 394, -16.3], [-317, 410, -15.3], [-317, 378, -17.8], [-303, 394, null], [-303, 410, null], [-303, 378, null], [-322, 428, null], [-322, 366, null]]},
+  "Union below Second": {"note": "The feet of the fences on both sides of Union, and of the brick house S261, in V and W. The two views agree within 0.2 m. The first estimate was 1 to 2 m too high.",
+   "x": [-292, -204], "y": [130, 240], "kept": [],
+   "levels": [[-221, 196.2, -25.0], [-230, 196, -25.3], [-238, 195.9, -25.5], [-247, 196.3, -25.8], [-255.6, 196.6, -26.2], [-225, 175, -25.7], [-240, 175.6, -26.2], [-247, 176, -26.2], [-261, 176.5, -26.6], [-227, 148, -27.0], [-233, 147.5, -27.1], [-221, 212, -23.8],
+    [-210, 187, null], [-210, 160, null], [-210, 212, null], [-221, 226, null], [-250, 232, null], [-280, 232, null], [-286, 190, null], [-280, 160, null], [-265, 148, null], [-245, 138, null], [-227, 138, null]]},
+  "James to Jefferson below Third": {"note": "The feet of the houses below Trinity church in J, T and AL. The first estimate was 1 to 1.5 m too low.", "x": [-204, -150], "y": [-694, -612], "kept": [], "levels": [[-183, -643, -36.5], [-183, -651, -36.5], [-176, -647, -36.0], [-171, -655, -36.3], [-184, -674, -37.7], [-170, -673, -35.9], [-188, -625, -37.1], [-200, -640, null], [-200, -660, null], [-200, -680, null], [-180, -690, null], [-165, -690, null], [-152, -660, null], [-152, -640, null], [-175, -615, null], [-152, -620, null]]},
+  "Columbia below Sixth": {"x": [78, 169], "y": [-490, -375], "kept": [],
+   "levels": [[133, -430, 9.5], [133, -437, 9.6], [131, -442, 9.6], [146, -450.5, 9.0], [155, -416, 10.0], [155, -437, 9.6],
+    [84, -415, null], [84, -450, null], [90, -385, null], [90, -480, null], [120, -478, null], [150, -482, null], [125, -384, null], [160, -384, null]]}
+ }
+},
+"east_of_fourth": {
+ "note": "Ground given by its height, as under second_avenue, town.py. Two adjoining plates of Watkins, 1882, taken from one spot on Denny Hill (fit_hill.py), show the feet of the houses and fences here. A foot is where the ray of the plate stands over the lot of the map of 1888. The first estimate, from the heights printed at the crossings, lay 2 to 5 m lower. The streets were probably cut down between 1882 and 1888. Expected error 1 m along Fourth, 1.5 m at Fifth and 2 m at Sixth. The rows at y 205 and 250 without a house are guesses between them. The ground beyond the walkable town is under outskirts.",
+ "Pike valley": {"x": [-44, 215], "y": [166, 426], "kept": [], "smoothing": 0.5, "levels": [
+   [-4, 388, -18.5], [-4, 367, -18], [-4, 341, -17.6], [36, 343, -16.9], [36, 324, -15.9], [36, 303, -15.4], [36, 285, -13.7], [36, 268, -12.4],
+   [4, 301, -16], [38.5, 273, -11.6], [47.5, 336, -16.7], [47.5, 322, -15], [58, 352, -17.3], [66, 363, -19.3], [67, 301, -13.8], [67, 290, -13.6],
+   [83, 280, -14.2], [83, 258, -13], [83, 240, -11.6], [83, 213, -10.6], [83, 195, -10], [102, 255, -14.4], [102, 241, -12.4], [98, 379, -20.7],
+   [124, 344, -18.3], [163, 361, -20.5], [158, 327, -16.7], [158, 256, -14.1], [60, 232, -11.4], [39, 222, -9], [24, 202, -12], [-30, 356, -16.3],
+   [-45, 170, null], [-45, 215, null], [-45, 260, null], [-45, 305, null], [-45, 350, null], [-45, 400, null], [-4, 205, -14], [-4, 250, -15.6],
+   [20, 250, -14.4], [191, 157, -9.3], [196, 205, -12.4], [194.5, 238, -14.3], [196, 295, -13.3], [201, 330, -15.5], [210, 372, -20.6], [130, 205, -11.8],
+   [0, 168, null], [40, 168, null], [83, 168, null], [130, 168, null], [0, 424, null], [40, 424, null], [83, 424, null], [130, 424, null],
+   [190, 424, null]]}
+},
+"outskirts": {
+ "note": "Beyond the walkable town, farfield.py. The modern relief is bent to pass through these levels and fades back to itself away from them.",
+ "levels": {
+  "note": "Heights circled at the street crossings, read from the Sanborn sheets of 1893 or, where those have none, of 1888. Rows are [x, y, feet, year]. On First Hill the sheets of 1893 agree with the modern ground to a few feet, those of 1888 are often rounded to tens. Denny Hill was removed after 1898 and survives only in these numbers. Some crossings had been cut or filled since 1878. The rows of photographs are the feet of houses and of the brow in photographs of about 1880 and earlier, reckoned to feet. Above Seventh between James and Jefferson they are 2 to 6 m above the printed crossings, at the brow between Marion and Columbia about 3 m. The rows of 1882, between Sixth and Eighth north of University, are feet in two plates of Watkins (fit_hill.py), good to about 2 m.",
+  "photographs": [
+    [36, -255, 163, 1878], [37, -288, 160, 1878], [38, -307, 157, 1878],
+    [144.5, -243, 207.3, 1878], [164, -249, 224.4, 1878],
+    [237, -625, 224, 1878], [234, -650, 228, 1878], [313, -660, 285, 1878], [298, -718, 287, 1878], [203, -718, 208, 1878], [281, -735, 288, 1878], [298, -681, 287, 1878], [259, -778, 266, 1878], [230, -683, 224, 1878],
+    [203, -338, 243, 1878], [214, -372, 241, 1878], [322, -487, 238, 1878],
+    [216, 202, 143.4, 1882], [194.5, 238, 133.5, 1882], [195, 258, 134.2, 1882], [201, 270, 134.8, 1882], [196, 295, 136.8, 1882], [258, 385, 123.0, 1882], [263, 358, 130.6, 1882],
+    [260, 322, 138.5, 1882], [235, 358, 124.7, 1882], [355, 158, 160.8, 1882], [258, 136, 149.0, 1882], [234, 156, 154.9, 1882], [251, 158, 160.8, 1882], [255, 100, 169.3, 1882],
+    [258, 31, 185.4, 1882], [257, 65, 177.8, 1882], [201, 100, 161.1, 1882], [288, 98, 171.3, 1882], [191, 157, 149.9, 1882], [191, 109, 160.8, 1882], [191, 52, 169.9, 1882], [203, 7, 201.1, 1882]
+   ],
+   "points": [
+   [16, -1269, 67, 1893], [65, -1192, 97, 1893], [32, -1062, 97, 1893], [166, -1038, 172, 1893],
+   [-50, -1006, 58, 1893], [-81, -878, 47, 1893], [63, -860, 115, 1893], [273, -892, 265, 1888], [370, -888, 280, 1888],
+   [464, -892, 290, 1888], [559, -890, 290, 1888], [-163, -825, 25, 1893], [-30, -800, 85, 1893], [89, -788, 115, 1893], [162, -782, 180, 1888],
+   [264, -786, 275, 1888], [367, -790, 310, 1888], [466, -791, 300, 1888], [559, -793, 300, 1888], [-196, -691, 34, 1888], [-25, -694, 80, 1888],
+   [75, -698, 125, 1893], [170, -697, 175, 1893], [271, -699, 262, 1893], [366, -699, 310, 1893], [466, -701, 320, 1893], [562, -704, 316, 1893],
+   [-277, -640, 30, 1888], [71, -603, 146, 1893], [172, -605, 173, 1893], [272, -605, 221, 1893], [368, -605, 267, 1893], [468, -607, 310, 1893],
+   [562, -608, 310, 1893], [-322, -590, 15, 1888], [-222, -595, 36, 1888], [-125, -598, 68, 1888], [-24, -600, 106, 1888], [-321, -503, 20, 1888],
+   [-222, -504, 42, 1888], [-123, -504, 70, 1888], [-26, -510, 125, 1888], [72, -510, 172, 1893], [171, -511, 190, 1893], [268, -513, 208, 1893],
+   [368, -513, 258, 1893], [468, -514, 305, 1888], [564, -516, 310, 1893], [-22, -422, 130, 1888], [-321, -408, 25, 1888], [-221, -418, 60, 1888],
+   [-122, -409, 86, 1893], [74, -415, 157, 1893], [172, -416, 214, 1893], [270, -417, 215, 1893], [370, -419, 256, 1893], [465, -420, 302, 1893],
+   [571, -420, 310, 1893], [-316, -318, 30, 1888], [-217, -317, 70, 1888], [-121, -318, 105, 1893], [-22, -321, 134, 1893], [74, -321, 178, 1893],
+   [172, -324, 234, 1893], [270, -326, 235, 1893], [369, -326, 245, 1893], [466, -329, 290, 1893], [567, -329, 315, 1893], [-317, -221, 30, 1888],
+   [-215, -219, 80, 1888], [-119, -228, 119, 1893], [-22, -231, 156, 1893], [76, -231, 183, 1893], [174, -232, 225, 1893], [272, -235, 240, 1893],
+   [375, -232, 250, 1893], [473, -233, 275, 1893], [569, -233, 306, 1893], [-314, -133, 46, 1888], [-213, -132, 90, 1888], [-118, -136, 123, 1893],
+   [-20, -137, 164, 1893], [77, -138, 193, 1893], [175, -140, 226, 1893], [277, -140, 227, 1893], [376, -141, 238, 1893], [474, -141, 256, 1893],
+   [571, -143, 306, 1893], [-300, -32, 60, 1888], [-212, -39, 77, 1893], [-119, -38, 125, 1893], [-14, -40, 172, 1893], [82, -41, 193, 1893],
+   [176, -45, 214, 1893], [278, -45, 208, 1893], [377, -47, 225, 1893], [-312, 56, 70, 1888], [-210, 54, 80, 1893], [-113, 53, 120, 1893],
+   [181, 50, 173, 1893], [274, 47, 175, 1893], [378, 46, 160, 1893], [477, 42, 225, 1893], [84, 179, 140, 1893], [178, 179, 134, 1893],
+   [277, 175, 151, 1893], [378, 175, 152, 1893], [476, 176, 175, 1893], [572, 176, 250, 1893], [-310, 183, 90, 1888], [-210, 187, 100, 1888],
+   [-114, 186, 114, 1888], [-12, 180, 125, 1893], [-306, 315, 108, 1893], [-204, 318, 112, 1893], [-109, 311, 116, 1888], [-13, 314, 117, 1893],
+   [85, 310, 119, 1893], [185, 307, 120, 1893], [287, 308, 135, 1893], [380, 314, 150, 1888], [575, 304, 175, 1893], [-395, 477, 70, 1893],
+   [-305, 442, 139, 1893], [-203, 440, 150, 1893], [-112, 444, 138, 1893], [-13, 440, 120, 1893], [87, 438, 101, 1893], [187, 436, 92, 1893],
+   [289, 434, 108, 1893], [387, 438, 151, 1893], [476, 437, 168, 1893], [-298, 506, 145, 1893], [-525, 573, 15, 1893], [-208, 543, 190, 1893],
+   [-111, 570, 202, 1893], [-19, 599, 165, 1893], [-431, 602, 95, 1893], [-338, 633, 120, 1888], [77, 629, 124, 1893], [169, 646, 110, 1888],
+   [-563, 697, 23, 1893], [-247, 672, 190, 1888], [-146, 687, 199, 1893], [-54, 714, 208, 1893], [-467, 724, 89, 1893], [-375, 757, 130, 1888],
+   [44, 745, 150, 1893], [132, 773, 106, 1893], [-280, 784, 180, 1888], [-185, 815, 223, 1893], [-504, 849, 78, 1893], [-408, 877, 103, 1893],
+   [-92, 843, 210, 1893], [5, 871, 175, 1893], [-310, 913, 163, 1893], [-222, 938, 213, 1893], [-543, 979, 76, 1893],
+   [-446, 1007, 95, 1893], [-127, 966, 231, 1893], [-34, 995, 203, 1893], [-348, 1036, 122, 1893], [-258, 1054, 148, 1893],
+   [62, 1024, 145, 1893], [-578, 1099, 65, 1893], [-161, 1083, 194, 1893], [-67, 1110, 197, 1893], [28, 1139, 183, 1893], [-699, 1168, 25, 1893],
+   [-608, 1193, 68, 1893], [-725, 1253, 26, 1893], [-508, 1222, 100, 1893], [-414, 1248, 109, 1893], [-629, 1282, 60, 1893], [-536, 1310, 90, 1893],
+   [-322, 1278, 100, 1888], [-228, 1310, 114, 1893], [-9, 1267, 164, 1893], [-751, 1342, 25, 1893], [-657, 1371, 63, 1893], [-442, 1336, 101, 1893],
+   [-350, 1371, 108, 1893], [-134, 1332, 151, 1893], [-38, 1365, 163, 1893], [-777, 1430, 15, 1893], [-562, 1399, 90, 1893], [-469, 1426, 101, 1893],
+   [-254, 1399, 112, 1893], [-161, 1425, 122, 1893], [-41, 1437, 123, 1888], [-682, 1461, 60, 1893], [-588, 1488, 99, 1893], [-374, 1459, 112, 1893],
+   [-280, 1485, 118, 1893], [-494, 1513, 113, 1893], [-401, 1544, 113, 1888], [-186, 1514, 119, 1893], [-294, 1586, 120, 1888]
+  ]},
+ "high_water": {
+  "note": "[x, y] along the shore north of Seneca, from the Sanborn sheets of 1884 and 1888. North of 1540 and under the railway between 200 and 300 the line is interpolated.",
+  "points": [
+   [-363, -48], [-366, 0], [-381, 34], [-399, 84], [-400, 104], [-407, 141], [-424, 200], [-439, 250],
+   [-447, 275], [-458, 304], [-464, 350], [-471, 404], [-484, 449], [-501, 498], [-516, 541], [-532, 600],
+   [-557, 707], [-586, 771], [-621, 886], [-636, 943], [-693, 1068], [-725, 1171], [-764, 1350], [-796, 1421],
+   [-807, 1536], [-875, 1720], [-987, 2000], [-1090, 2700]
+  ]}
+},
 "benches": {
+ "trinity": {
+  "note": "The lot of Trinity church, houses/centre.json S1046. T and J cross on the south end of its ridge at -27.8, and the photograph of the 1870s puts the floor 9.3 m lower.",
+  "x": [-172, -138], "ease_x": [14, 8], "y": [-696, -650], "ease_y": [14, 10], "ease": "smooth", "mode": "cut",
+  "level": -37.3, "slopes": [{"along": "x", "per_metre": 0.12, "from": -153}]},
  "mill_yards": {
   "note": "Low yards behind the Mill shops, in u and v.",
   "x": [50, 180], "ease_x": [24, 35], "y": [null, -35], "ease_y": [null, 32], "ease": "linear", "mode": "set",

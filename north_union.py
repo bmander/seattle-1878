@@ -205,43 +205,15 @@ def barn(t, ridge, w, d, rise, angle, large=False, low=False):
         walls[1].window(-1.54, z + 1.42, 0.89, 0.88, 0, 22, 16, 3, 2, False)
 
 
-def corner(t):
-    # Compact gable with paired round vents in X, about (673,440).
-    n, l, s, r = shell(
-        Front(t, -100.21, 201.45, N), 5.83, 5.49, -15.74, -12.22, -9.86, 2
-    )
-    for u in [-0.76, 0.76]:
-        n.start()
-        n.line(4, (u, -0.03, -11.37), (u, -0.095, -11.37), 0.229, None, 12)
-        n.line(5, (u, -0.098, -11.37), (u, -0.102, -11.37), 0.17, None, 12)
-    for q in [n, l, s, r]:
-        for u in [-1.29, 1.29]:
-            if q == r and u > 0:
-                q.door(u, -15.74)
-                q.steps(u, 0, -15.74, 1.42)
-            else:
-                q.window(u, -15, 0.79, 1.96, int(u > 0 and q == s), cols=3)
-    s.window(0, -12, 0.75, 1.26, hood=False)
-    n.flue(0.28, 3.17, -9.14)
-
-
 def build(t):
     first = len(t.footprints)
     dims = solve()
     a, b = [cottage(t, i, dims[i]) for i in (160, 161)]
-    corner(t)
     ridges = sheds()
     barn(t, ridges["barn"], 4.41, 6.57, 2.15, N, True)
     barn(t, ridges["middle"], 4.32, 5.45, 1.61, E)
     barn(t, ridges["west"], 3.92, 5.18, 1.55, E)
     barn(t, ridges["east"], 4.63, 5.04, 1.63, N)
-    # Small low gable on the far side of the road in X. The roof
-    # boards project 24 cm beyond the end wall in the local frame.
-    from fit_crossing import solve as fit_gable
-    peak, w, d, h, residual = fit_gable()
-    assert residual < 1.0
-    ridges["crossing"] = peak
-    barn(t, peak - [0, .24, 0], w, d, h, N, low=True)
     t.rotate()
     t.chunk()
     return dict(

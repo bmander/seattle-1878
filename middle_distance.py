@@ -3,18 +3,13 @@
 from math import pi, cos, sin, tan, radians, hypot
 from random import Random
 
+import trees
+
 # Full scan coordinates, top-left origin. Y is an assumed lot line or depth.
 # These are monocular constraints, never counted as solved control points.
 readings = {
-    "valley": ("V", 1485, 476, 119),
-    "second": ("V", 2150, 497, 111),
-    "cottage": ("V", 2225, 533, 70),
-    "spring": ("V", 2093, 408, -106),
-    "west": ("W", 100, 543, 95),
-    "white": ("W", 365, 529, 26),
-    "twin": ("W", 432, 528, 80),
-    "small": ("W", 669, 661, 207),
-    "crown": ("W", 753, 426, 113),
+    # The big fir at Front and Seneca. G sees it too, which fixes its distance.
+    "crown": ("W", 757, 428, -12),
     "elm": ("V", 1950, 327, -58),
 }
 
@@ -37,6 +32,9 @@ def rays(photos):
 
 def tree(t, x, y, h, variant, spread, conifer=False, ground=None):
     z = (ground or t.land)(x, y) - 0.18
+    h = trees.fit(x, y, h, h * spread, z)
+    if not h:
+        return
     t.chunk()
     if h > 2.7:
         radius = min(0.29, h * 0.015)
@@ -176,17 +174,12 @@ def build(t, house, cap):
             B(4, x + j * w / 2, y + d * 0.5, z - 0.08, 0.076, d + 0.09, 0.147)
         t.rotate()
 
-    # Two controls not previously represented. 296 is known here only from AC.
+    # Point 296 is known here only from AC.
     home(296, 6.8, 10.4, 2.43, W, 1, 2, 1.23)
-    home(295, 8.64, 11.6, 2.82, N, 2, 1, 1.42)
-    home("valley", 7.2, 9.56, 3.72, N, 1, 2, 1.41)
-    home("second", 8.83, 12.3, 3.16, W, 2, 1, 1.05)
-    home("cottage", 7.12, 10.6, 2.52, W, 1, 24, 1.12)
-    home("spring", 8.6, 10.3, 2.8, N, 2, 2)
-    home("west", 8.7, 10.5, 3.64, N, 1, 24, 1.58)
-    home("white", 8.82, 12.37, 3.36, N, 2, 1, 1.84)
-    home("twin", 8.48, 11.46, 3.96, N, 2, 2, 1.36)
-    home("small", 4.88, 7.95, 3.08, N, 1, 1)
+    # The house at point 295 is in measured.py. Keep the draw of its chimney.
+    U(0, 1)
+    # S328 and S331 now stand in houses/campus.json. Keep the draws that follow.
+    U(0, 1), U(0, 1)
     count = len(t.footprints) - first
     # Boardwalks descend on both sides, with breaks at crossings.
     for side in (-1, 1):
@@ -230,7 +223,8 @@ def build(t, house, cap):
     trees = []
     # Keep the seeded planting pattern when the Front/Union crossing moves.
     import arthur
-    planting_lots = arthur.planting_lots(t.footprints)
+    import measured
+    planting_lots = arthur.planting_lots(measured.planting(t, t.footprints))
     planting_roads = [(a,b,r['halfWidth']) for r in t.streets['roads']
                       for line in [r['points'] if r['name'] in ('Front','Union') else r['axis']]
                       for a,b in zip(line,line[1:])]
@@ -262,14 +256,14 @@ def build(t, house, cap):
         if 218 < y < 286 and abs(x - (-75.36 - 0.14 * (y - 217))) < 8.4:
             h = min(h, 1.35 + 0.19 * h)
         variant = rng.randrange(8)
-        if not (-299 < x < -272 and 134 < y < 161) and not t.peterson.on_lot(x,y):
+        if not (-299 < x < -272 and 134 < y < 161) and not t.peterson.on_lot(x,y) and not measured.covered(t, x, y, 1):
             tree(t, x, y, h, variant, spread, fir)
         trees.append((x, y, h * spread * 0.64))
 
     for name in ["crown", "elm"]:
         x, y, z = R[name]
         assert free(x, y, 1.5), name
-        plant(x, y, z - t.land(x, y) + 0.35, 0.283 if name == "crown" else 0.405)
+        plant(x, y, z - t.land(x, y) + 0.35, 0.23 if name == "crown" else 0.405, name == "crown")
     # Orchard rows set across the slope. Leave the cleared fields open.
     for a, b, n, m in [
         (-284, 126, 4, 2),

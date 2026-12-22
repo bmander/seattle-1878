@@ -21,13 +21,14 @@ float noise(vec2 p){
 export const fragment = `
 varying vec4 props;
 varying vec3 at;
-uniform bool cutaway,grocery,plummerCut,hillCut,schoolCut,bankAO,earlyMill,acrossLivery;
+uniform bool yardLater,yardStore,cutaway,grocery,plummerCut,hillCut,schoolCut,bankAO,earlyMill,acrossLivery;
 uniform float streetCut, seaTime;
 uniform float visibility;
 uniform sampler2D pine,hardwood;
 uniform vec3 palette[48];
 ${air}
-uniform sampler2D streetField;
+uniform sampler2D streetField,outskirts;
+uniform vec4 reach;
 ${grain}
 float bulb(vec3 p){return 1./(.6+dot(p,p)*2.);}
 float streak(vec3 refl,vec3 light){
@@ -39,9 +40,12 @@ void main(){
  vec3 v=eye-at;
  float depth=length(v);
  int k=int(props.x+.5);
- if(k>=192){if(at.y >= -550. && hillCut)discard;k-=192;}else if(k>=128){if(cutaway)discard; k-=128;}else if(k>=64){
+ bool yard=at.y< -900. || (at.x< -555. && at.y< -850.);
+ if(k>=192){if(at.y >= -550. && hillCut)discard;k-=192;}else if(k>=128){if(yard ? yardLater : cutaway)discard; k-=128;}else if(k>=64){
    // The two tree trunks outside the Plummer fence are absent in AX.
-   if(at.y < -810. ? plummerCut : grocery)discard;
+   // South of them are the depot of 1880 and a store of 1883. The depot
+   // replaces the freight sheds of 1878.
+   if(yard ? !(at.x< -552. ? yardStore : yardLater) : at.y < -810. ? plummerCut : grocery)discard;
    k-=64;
  }
  // Only the boards and steps immediately at the bank change in AO.
@@ -196,6 +200,8 @@ void main(){
   float groundNoise=noise(at.xy*vec2(6.8,5.3));
   float furrows=noise(local*vec2(.37,6.73));
   float road=1.-smoothstep(width-.76,width+1.41,dist+1.81*patches+.48*(grit-.5));
+  // Outlying streets that no survey of ours covers.
+  road=max(road,smoothstep(.45,.95,texture2D(outskirts,(at.xy-reach.xy)/reach.zw).r+.28*patches));
   float swale=1.-smoothstep(.08,.71,abs(dist-6.86+patches*.7));
   float worn=smoothstep(1.,4.86,width);
   // Uneven paired wagon ruts fade out across patches of unbroken turf.

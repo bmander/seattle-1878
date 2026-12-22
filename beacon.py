@@ -112,6 +112,9 @@ def opening(u,v):
 verts=np.c_[x,z,-y,-opening(u,v)].tolist()
 centres=nodes[tri.simplices].mean(axis=1)
 faces=tri.simplices[(np.max(z[tri.simplices],axis=1)>=-54.66)&~inside(*centres.T)].tolist()
+# Three states share the ground. 1878 has the first trestle and the standing
+# forest. The line on the shore came by 1880, the logged slope of AU later.
+marks=dict(ground=len(faces))
 trees=[]
 def fir(u,v,H):
  x,y=world(u,v)
@@ -137,6 +140,22 @@ def beam(k,A,D,w,h):
  for (i,j,m),(r,s,t) in zip(P,P[1:]+P[:1]):face(k,(i,j,m),(r,s,t),(r,s,t-h),(i,j,m-h))
 # Material 1 white boards, 2 weathered wood, 3 shingle, 4 trim, 5 shadow,
 # 6 window, 7 warm glass, 8 brick, 9 earth, 10 lumber, 11 dark wall.
+# The first trestle left the yard by its outer corner and crossed the flats
+# in a long arc. W shows it standing. AU has only its piles, on the same course.
+z=-51.16
+first=np.array(hill["first_trestle"]["points"])
+arc=np.r_[0,np.cumsum(np.linalg.norm(np.diff(first,axis=0),axis=1))]
+course=CubicSpline(arc,first)
+bents=round(arc[-1]/5)
+for i,t in enumerate(np.linspace(0,arc[-1],bents+1)):
+ u,v=course(t);du,dv=course(t,1)
+ if i:
+  beam(2,prev,(u,v,z),3.62,.51)
+  for side in (-1,1):
+   beam(5,(prev[0]-side*dv*.53,prev[1]+side*du*.53,z+.11),(u-side*dv*.53,v+side*du*.53,z+.11),.11,.16)
+ for k in (-1,1):box(11,u-k*dv*1.43,v+k*du*1.43,-55.13,.37,.37,3.84)
+ prev=u,v,z
+marks['first']=len(faces)
 buildings=[]
 def house(label,x,y,w,d,e,r,wall=1,hip=False,front='',south=(),chimneys=(),ids=(),base=None):
  # x,y = southeast eave. Gables run E-W. Windows specified in metres
@@ -228,9 +247,11 @@ line([(943,-673),(921,-672),(898,-671),(854,-659),(823,-645),(773,-637),(721,-63
 line([(714,-719),(721,-654),(739,-613),(740,-547),(734,-497)],3.56,9,.16,.3)
 # Trestle bends off the existing yard track. Picks on AU intersected with
 # z=-51.16. The final stretch follows the visible shoreline.
-knots=np.array([(410,-382.975),(452,-397),(488,-417),(545,-449),(574,-475),(596,-511),(633,-587),(656,-633),(680,-694),(700,-744),(729,-796)])
+# West of u=410 the run is straight, as far as the yard.
+knots=np.array([(158,-375.1),(240,-375.1),(320,-375.2),(365,-376.7),(410,-382.975),(452,-397),(488,-417),(545,-449),(574,-475),(596,-511),(633,-587),(656,-633),(680,-694),(700,-744),(729,-796)])
 arc=np.r_[0,np.cumsum(np.linalg.norm(np.diff(knots,axis=0),axis=1))]
 track=CubicSpline(arc,knots)
+shore=len(faces)
 for i,t in enumerate(np.linspace(0,arc[-1],round(arc[-1]/4)+1)):
  u,v=track(t);du,dv=track(t,1)
  z=-51.16
@@ -242,9 +263,11 @@ for i,t in enumerate(np.linspace(0,arc[-1],round(arc[-1]/4)+1)):
    beam(5,(prev[0]-side*dv*.53,prev[1]+side*du*.53,z+.11),(u-side*dv*.53,v+side*du*.53,z+.11),.11,.16)
  for k in (-1,1):box(11,u-k*dv*1.43,v+k*du*1.43,-55.13,.37,.37,3.84)
  prev=u,v,z
-# The second line in AU has exposed piles. No deck assumed.
+faces[marks['first']:]=faces[shore:]+faces[marks['first']:shore]
+marks['shore']=marks['first']+len(faces)-shore
+# The piles of the first line in AU, without a deck.
 for t in np.arange(0,1,.009):
- u=150+463*t;v=-447-112*t-226*t*t
+ u,v=course(t*760)
  box(2,u,v,-55,.41,.42,2.53+U(-.24,.24))
 # One solved trestle tree, and small remnant groves visible in AU.
 u,v,z=feet[43];fir(u,v,drops[43])
@@ -269,12 +292,32 @@ def obscures_mark(u,v,H):
  a,b,c=cp(306)-camera
  f=(a*offset[0]+b*offset[1])/(a*a+b*b)
  return 0<f<1 and hypot(a*f-offset[0],b*f-offset[1])<9*f+.2*H and camera[2]+f*(c-20)<land(u,v)+H
+# V, W and AS agree on tree tops 40 to 45 m above the hill.
+logged,trees=trees,[]
+standing=[]
+def rooted(u,v):
+ x,y=world(u,v)
+ return not inside(x,y)
 for i in range(2250):
  x=U(L,R);y=U(B,T)
  u,v=local(x,y)
  if U(0,1)<opening(np.array(u),np.array(v)) or land(u,v)<-51.5:continue
  H=U(11,31)
- if not obscures_mark(u,v,H):fir(u,v,H)
+ if obscures_mark(u,v,H):continue
+ if rooted(u,v):standing.append((u,v,H))
+# The same hill in 1878: closed forest where AU has the cut and its houses.
+# A second random stream leaves the later scene as it was.
+wood=Random(1878)
+for u,v,H in standing:fir(u,v,min(46,H*1.5+4))
+for i in range(5200):
+ x=wood.uniform(L,R);y=wood.uniform(B,T)
+ u,v=local(x,y);H=wood.uniform(25,46)
+ if wood.random()>.25+.75*float(opening(np.array(u),np.array(v))) or land(u,v)<-51.5:continue
+ # Smaller growth along the shore, where AS shows brush below the firs.
+ H*=min(1,.3+max(0,u-edge(v))/190)
+ if rooted(u,v):fir(u,v,H)
+forest,trees=trees,logged
+for u,v,H in standing:fir(u,v,H)
 # Brush clumps, windfall and snag belts along the edges of the cut.
 for i in range(390):
  u,v=U(830,1140),U(-718,-577)
@@ -320,13 +363,13 @@ for q in buildings:
  dx=np.maximum(0,np.abs(east-q['east']+.5*q['width'])-.5*q['width'])
  dy=np.maximum(0,np.abs(north-q['north']-.28*q['depth'])-.62*q['depth'])
  V[:len(nodes),3]-=.94*fade(1-np.hypot(dx,dy)/4.5)
-I=np.asarray(faces);G=np.asarray([p for p in trees if not inside(p[0],-p[2])])
-origin=[0,0,1600,0];scale=[.02,.02,.025,1/1024]
+I=np.asarray(faces);G=np.asarray(forest+[p for p in trees if not inside(p[0],-p[2])])
+origin=[0,0,1600,0];scale=[.025,.02,.025,1/1024]
 def pack(v,dtype):
  return np.ascontiguousarray(v,dtype=dtype).view('u1').reshape(len(v),-1).T.tobytes()
 raw=np.rint((V-origin)/scale)
 assert abs(raw).max()<32767 and I.max()<len(V) and np.isfinite(G).all()
-meta=dict(bounds=[L,R,B,T],origin=origin,scale=scale,verts=len(V),faces=len(I),trees=len(G),buildings=buildings)
+meta=dict(bounds=[L,R,B,T],origin=origin,scale=scale,verts=len(V),faces=len(I),trees=len(G),forest=len(forest),marks=marks,buildings=buildings)
 block=json.dumps(meta,separators=(',',':')).encode()+b'\n'+pack(raw,'<i2')+pack(I,'<u4')+G.astype('<f4').tobytes()
 dest=out/'beacon.gz'
 dest.write_bytes(gzip.compress(block,compresslevel=7,mtime=0))

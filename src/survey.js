@@ -49,7 +49,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     drag,
     selected = null,
     split = new URLSearchParams(location.search).get("split") === "1";
-  const cut = new Set([13, 14, 5, 56, 27, 1, 21, 10, 36, 4, 40, 66, 28, 18, "plummer-west"]);
+  const cut = new Set([13, 14, 5, 56, 27, 10, 36, 4, 40, 66, 28, 18, "plummer-west"]);
   const frame = $("alignment"),
     port = $("viewport");
   const main = document.querySelector('main');
@@ -361,7 +361,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
         } else if(q.letter==="S"){
           const [u,v]=wharfSite.detailS;
           crop(u/1920,(v+32)/1483,6.4);
-        } else if(q.letter==="T") crop((wharfSite.id==="S475"?167:433)/2586,449/1124,9);
+        } else if(q.letter==="T") crop(433/2586,449/1124,9);
         else if(q.letter==="AZ" && wharfSite.id==="S477") crop(1383/1600,351/687,6.5);
         else if(q.letter==="F" && !wharfSite.detailF) crop(1510/1600,410/905,6.3);
         else if(q.letter==="BA"){
@@ -566,11 +566,9 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
         ? "Hide blocks in front of school"
         : q.j === 10
           ? "Hide cupola frame and campus trees"
-          : [1, 21].includes(q.j)
-            ? "Hide Savery and house seven"
-            : q.j === 27
-              ? "Hide the grocery block"
-              : "Hide foreground shops";
+          : q.j === 27
+            ? "Hide the grocery block"
+            : "Hide foreground shops";
     $("cutaway").checked = true;
     $("photoGrade").hidden = ![28,18].includes(q.j);
     $("photoLowGrade").checked = q.j === 28;

@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from math import asinh, cos, hypot, pi, radians, sin, tan
 import subprocess
+import hilltop
 
 C = Path("far-cache")
 C.mkdir(exist_ok=True)
@@ -62,10 +63,12 @@ import numpy as np
 import json, gzip
 from PIL import Image
 from scipy.ndimage import map_coordinates
-from scipy.interpolate import RegularGridInterpolator
+from scipy.interpolate import RBFInterpolator, RegularGridInterpolator
+from scipy.spatial import cKDTree
 from functools import lru_cache
-from grades import TIDE
+from grades import TIDE, ZERO, grades
 
+OUTSKIRTS = grades["outskirts"]
 lat, lon = 47.60791294304874, -122.33430300313955
 c, s = cos(radians(32.5)), sin(radians(32.5))
 
@@ -148,6 +151,30 @@ def mix(a, b, t):
     return a + (b - a) * t
 
 
+def bend(x, y, h):
+    """The relief h, passing through the levels printed at the crossings and those read in photographs."""
+    levels = OUTSKIRTS["levels"]
+    a, b, feet = np.array(levels["points"] + levels["photographs"], float).T[:3]
+    sea = np.array(OUTSKIRTS["high_water"]["points"], float)
+    sea = sea[(sea[:, 1] > 280) & (sea[:, 1] < 1550)]
+    here = np.r_[np.c_[a, b], sea]
+    level = np.r_[feet * 0.3048 + ZERO - TIDE, np.zeros(len(sea))]
+    gone = level - np.maximum(dem(*here.T, 12) - 1.7, 0)
+    grid = np.stack([x, y], -1).reshape(-1, 2)
+    apart = cKDTree(here).query(grid)[0]
+    near = apart < 330
+    change = np.zeros(len(grid))
+    change[near] = RBFInterpolator(here, gone, neighbors=40, smoothing=20)(grid[near])
+    bent = np.where(h > -1, h + (change * ease(330, 110, apart)).reshape(h.shape), h)
+    # Interstate 5 is cut into the modern hill between Sixth and Eighth.
+    # There the ground runs straight between the printed levels.
+    w = ease(120, 150, x) * ease(390, 330, x) * ease(-960, -900, y) * ease(520, 440, y)
+    road = w.ravel() > 0
+    plain = bent.copy().ravel()
+    plain[road] = RBFInterpolator(here, level, neighbors=30, kernel="linear")(grid[road])
+    return mix(bent, plain.reshape(h.shape), w)
+
+
 def coast(x, y, r):
     h = dem(x, y, 12)
     h = mix(h, dem(x, y, 10), ease(7600, 9200, r))
@@ -156,55 +183,53 @@ def coast(x, y, r):
     south = (y < -740) & (y > -6000) & (x > -4040) & (x < 535) & (h < 11)
     h = np.where(south, np.minimum(h, (h - 8) * 2), h)
     h = np.clip(h - 1.7, -7, None)
-    # Retreat the lower shoreline to the foot of the bluff.
+    h = bend(x, y, h)
+    h = np.where(h > 0, np.maximum(h + hilltop.lift(x, y), .3), h)
+    sea = np.array(OUTSKIRTS["high_water"]["points"])
+    # South of Seneca the town's own surfaces hide this line.
     sh = np.interp(
         y,
-        [-1100, -910, -870, -680, -345, -220, 0, 270, 580, 740, 1250, 1720, 2000, 2700],
-        [
-            -40,
-            -285,
-            -325,
-            -325,
-            -325,
-            -339,
-            -432,
-            -516,
-            -602,
-            -659,
-            -768,
-            -875,
-            -987,
-            -1090,
-        ],
+        np.r_[-1100, -910, -870, -680, -345, -220, sea[:, 1]],
+        np.r_[-40, -285, -325, -325, -325, -339, sea[:, 0]],
     )
+    # A narrow beach below a bluff no steeper than the bank in AY.
+    d = x - sh
+    north = (y > -150) & (y < 2700) & (x > -2500)
+    h = np.where(north & (d > 0), np.minimum(h, np.maximum(0.09 * d, 0.62 * (d - 14))), h)
+    h = np.where(north & (d > 0) & (d < 60), np.maximum(h, 0.05 * d), h)
     inside = (x >= -325) & (x <= 155) & (y >= -870) & (y <= 700)
     t = json.load(gzip.open("public/coast/index.gz"))
     edge = RegularGridInterpolator((t["ys"], t["xs"]), t["grid"])
     ax = np.clip(x, -325, 155)
-    ay = np.clip(y, -870, 700)
+    # East of the town its grid reaches a little farther south.
+    ay = np.clip(y, np.where(x >= 155, -944, -870), 700)
     z = edge((ay, ax)) - TIDE
-    d = np.hypot(x - ax, y - ay)
-    # Original northern ridge links to the reconstructed Denny Hill section.
-    h = mix(z, h, ease(0, 285, d))
-    # Preserve the modeled clearing, blend beneath the hand-built First Hill strip.
-    k = ease(0, 1, (x - 155) / 120)
-    crest = z + 31 + 9 * np.sin(0.012 * ay)
-    east = mix(mix(z, crest, k), h, ease(275, 535, x))
-    h = mix(h, east, ease(155, 180, x) * ease(210, 0, np.abs(ay - y)))
-    # North side of the waterfront. No modern land through the wharf or station cameras.
-    west = (x < -325) & (x > -2500) & (y < 2350) & (y >= -870)
-    ramp = mix(-1, z, np.clip((x - sh) / np.maximum(-325 - sh, 1), 0, 1) ** 0.74)
-    h = np.where(west, mix(ramp, h, ease(700, 1050, y)), h)
-    h = np.where(
-        (x < sh) & (x > -3500) & (y < 2100) & (y >= -1150), np.minimum(h, -3), h
-    )
+    # Meet the edge of the walkable town within a block.
+    # On the east the printed heights at Fifth and Sixth already set both sides.
+    # North of Stewart the knoll at Lenora begins 40 m beyond that edge.
+    wide = np.where(x > 155, 40, 90 - 45 * ease(0, 30, y - 700) * ease(-450, -400, x))
+    h = mix(z, h, ease(0, wide, np.hypot(x - ax, y - ay)))
+    # The bank below Front, under the beach that union_shore.py lays on it.
+    ramp = mix(-1, z, np.clip(d / np.maximum(-325 - sh, 1), 0, 1) ** 0.74)
+    west = (x < -325) & (x > -2500) & (y >= -870)
+    h = np.where(west, mix(ramp, h, ease(300, 420, y)), h)
+    h = np.where((d < 0) & (x > -3500) & (y < 2700) & (y >= -1150), np.minimum(h, np.maximum(-7, 0.055 * d - 0.3)), h)
     h = np.where(
         (y < -870) & (y > -1190) & (x >= -325) & (x <= 155),
         mix(h, np.minimum(h, (x - sh) * 0.22), ease(-870, -919, y)),
         h,
     )
-    # A slight overlap keeps the two quantized surfaces joined at the edge.
-    h = np.where(inside, z + 0.08, h)
+    # The far edge stays under every bend of the near one. A hem in the page
+    # hides the slit between them.
+    near = np.arange(-16, 17, 2)
+    low = np.min(
+        [
+            edge((np.clip(ay + v, -944, 700), np.clip(ax + u, -325, 155)))
+            for u, v in [*((n, 0) for n in near), *((0, n) for n in near)]
+        ],
+        axis=0,
+    )
+    h = np.where(inside | ((x == 155) & (y > -960) & (y < 0)), low - TIDE - 0.05, h)
     return np.where(inside & (x > -325) & (x < 155) & (y > -870) & (y < 700), np.nan, h)
 
 

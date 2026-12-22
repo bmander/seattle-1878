@@ -1,12 +1,13 @@
-import block28
+import block28, hilltop, trees
 import methodist
 import columbia, peterson, twin_gables, marion
 import good_help
 import gasworks
 import cove
-import mill_hill
-import house5, madison, front_wall, arthur, harness
-from grades import TIDE, bench, grades, plane
+import mill_hill, peninsula
+import house5, madison, front_wall, arthur, harness, foreshore
+from grades import TIDE, ZERO, bench, grades, plane
+import campus
 import stewart as stewart_hill
 import plymouth_church,brown_church,schoolhouse,pioneer_place,cherry,denny_hill,sys,lava
 # Survey grid used by the original walk. X east along cross streets, Y up Front Street.
@@ -107,6 +108,9 @@ def profile(x,y):
  if -293<x<-235 and -642<y<-599:
   h=occidental.yard(x,y,h,CP[263],occidental_fit["axes"])
  h=bench("block28",x,y,h)
+ h=bench("trinity",x,y,h)
+ # The bank below Jackson, which the first estimate let fall away too soon.
+ if x<-238 and y<-845:h=max(h,peninsula.bank(x,y))
  return methodist.grade(x,y,columbia.grade(x,y,marion.grade(x,y,h)))
 cols=[-325,-319,-316,-307,-293,-275,-147,-71,109,155];rows=[-870,-744,-700,-111,-92,58,115,176,304,328,359,401,440,484,512,535,568,635,700,apron[1],apron[3]]+[y for y,z in frontGrade]
 # Calibrated 1884 Sanborn linework, including the change of bearing at Mill.
@@ -123,7 +127,78 @@ for a,b,w in samples:
 def axis(xs,lo,hi):
  a=sorted({x for x in xs if lo<=x<=hi});return [round(x+i*(y-x)/n,3) for x,y in zip(a,a[1:]) for n in [math.ceil((y-x)/4)] for i in range(n)]+[hi]
 xs=axis(cols,-325,155);ys=axis(rows,-870,700)
-grid=[[round(profile(x,y),3) for x in xs] for y in ys]
+# East of Fifth, where no photograph shows the ground, it takes the heights
+# printed at the crossings. The campus and the house S431 keep theirs.
+# The change fades out toward Fourth, where the older ground is trusted, except
+# from Marion to Madison. There the photographs agree with the printed heights.
+from scipy.interpolate import RBFInterpolator
+def marion_to_madison(y):
+ w=max(0,min(1,(y+345)/30,(-195-y)/25));return w*w*(3-2*w)
+outer=grades["outskirts"]["levels"]
+levels=[(x,y,feet*.3048+ZERO-profile(x,y)) for x,y,feet,_ in outer["points"]+outer["photographs"]
+        if (50<x<200 or -30<x<50 and marion_to_madison(y)) and -870<y<420]
+levels+=[(18,y,0) for y in range(-850,430,40) if not marion_to_madison(y)]
+settle=RBFInterpolator([p[:2] for p in levels],[p[2] for p in levels],smoothing=2)
+def settled(x,y):
+ kept=max(hypot(max(0,-71-x,x-112),max(0,-115-y,y-118)),0),hypot(x-6,y+344)-9
+ w=min([(x-18+36*marion_to_madison(y))/30,(y+868)/40,(440-y)/60]+[d/38 for d in kept])
+ if w<=0:return 0
+ w=min(1,w)
+ return w*w*(3-2*w)*float(settle([[x,y]])[0])
+# Front from Madison to Pine, by the view of 1878 and the printed heights.
+front_rise=grades["front_street"]["north_of_madison"]["points"]
+lift=RBFInterpolator([p[:2] for p in front_rise],[p[2] for p in front_rise],kernel='linear',smoothing=1)
+def lifted(x,y):
+ w=min(1,(-245-x)/14,(y+205)/20,(440-y)/30)
+ return 0 if w<=0 else w*w*(3-2*w)*max(0,float(lift([[x,y]])[0]))
+# The block below Union, by V, X and the heights printed at Second and Third.
+hollow=grades["denny_hill"]["below_union"]["points"]
+drop=RBFInterpolator([p[:2] for p in hollow],[p[2] for p in hollow],kernel='linear',smoothing=.5)
+def lowered(x,y):
+ w=min(1,(x+245)/14,(-86-x)/12,(y-112)/14,(292-y)/14)
+ return 0 if w<=0 else w*w*(3-2*w)*min(0,float(drop([[x,y]])[0]))
+# Two slopes west of Third, by the feet of the houses in F.
+terraces=[(q["x"],q["y"],q["kept"],RBFInterpolator([p[:2] for p in q["points"]],[p[2] for p in q["points"]],kernel='linear',smoothing=.3))
+          for q in grades["third_avenue"]["slopes"].values()]
+def raised(x,y):
+ rise=0
+ for (a,b),(c,d),kept,fill in terraces:
+  w=min(1,(x-a)/10,(b-x)/10,(y-c)/10,(d-y)/10)
+  w=min([w]+[hypot(max(p-x,x-q,0),max(r-y,y-s,0))/9 for p,q,r,s in kept])
+  if w>0:rise+=w*w*(3-2*w)*max(0,float(fill([[x,y]])[0]))
+ return rise
+# The steep blocks from James to Mill, by the printed heights and T.
+steep=grades["jefferson"]
+slope_south=RBFInterpolator([p[:2] for p in steep["levels"]],[p[2] for p in steep["levels"]],kernel='linear',smoothing=0)
+def first(x,y):return profile(x,y)+settled(x,y)+lifted(x,y)+lowered(x,y)+raised(x,y)
+# Where the maps and the photographs give the height itself. Each record starts
+# from the ground that the ones before it leave.
+known=[]
+def given(x,y):
+ h=first(x,y)+float(hilltop.lift(x,y))
+ for (a,b),(c,d),kept,fill in known:
+  w=min([1,(x-a)/14,(b-x)/14,(y-c)/14,(d-y)/14]+[hypot(max(p-x,x-q,0),max(r-y,y-s,0))/9 for p,q,r,s in kept])
+  if w>0:h+=w*w*(3-2*w)*float(fill([[x,y]])[0])
+ return h
+for q in [*grades["second_avenue"]["slopes"].values(),grades["third_avenue"]["Spring to Union"],grades["east_of_fourth"]["Pike valley"]]:
+ known.append((q["x"],q["y"],q["kept"],RBFInterpolator([p[:2] for p in q["levels"]],[0 if z is None else z-given(x,y) for x,y,z in q["levels"]],kernel='linear',smoothing=q.get("smoothing",.5))))
+yard=campus.load()
+def surface(x,y):
+ # The baked campus has its own ground. The slopes around it meet its edge.
+ u,v=min(campus.EAST,max(campus.WEST,x)),min(campus.NORTH,max(campus.SOUTH,y))
+ gap=hypot(x-u,y-v)
+ if not gap:return float(yard(x,y))
+ h=given(x,y)
+ if gap<16:
+  w=1-gap/16
+  h+=w*w*(3-2*w)*(float(yard(u,v))-given(u,v))
+ w=min([1]+[side for at,lohi,ease in ((x,steep["x"],steep["ease_x"]),(y,steep["y"],steep["ease_y"]))
+            for side in ((at-lohi[0])/ease[0],(lohi[1]-at)/ease[1])])
+ # Mill and the creek beyond it keep the levels of good_help.py.
+ w=min(w,(pioneer_place.local(x,y)[1]-1)/14)
+ if w<=0:return h
+ return h+w*w*(3-2*w)*(float(slope_south([[x,y]])[0])-h)
+grid=[[round(surface(x,y),3) for x in xs] for y in ys]
 def land(x,y):
  if x< -325:
   if not (apron[0]<=x and apron[1]<=y<=apron[3]):return -51.65
@@ -146,12 +221,12 @@ def rotate(x=0,y=0,a=0):
  cx,cy,angle=x,y,a
 S=64
 bins=defaultdict(lambda:[[],[],[]])
-tile='base'
+tile=home='base'
 mask=0
 def chunk(x=0,y=0,l=0):
  global tile
  x,y=transform(x,y)
- tile='base' if not l else f'{math.floor(x/S)}_{math.floor(y/S)}_{l}'
+ tile=home if not l else f'{math.floor(x/S)}_{math.floor(y/S)}_{l}'
 def face(m,*pts,ao=26,uv=False):
  a,b,_=bins[tile];i=len(a)
  for j,p in enumerate(pts):
@@ -175,16 +250,17 @@ def pole(m,a,b,r,R=None,N=7):
  for i in range(N):
   face(m,p[i-1],p[i],q[i],q[i-1])
   face(m,p[i],p[i-1],a);face(m,q[i-1],q[i],b)
-def write(name,data,fileobj=None):
- a,b,signs=data
- v=np.array(a);pos=v[:,:3];lo=pos.min(0);step=np.maximum(pos.max(0)-lo,.001)/65535
- indices=np.array(b,'<i4')
- desc=dict(parts=[dict(name=name,origin=lo.tolist(),step=step.tolist(),count=len(v),indices=len(b))],signs=signs)
+def write(name,*tiles,fileobj=None):
+ parts=[];packed=[]
+ for (a,b,signs),part in zip(tiles,[name,'outer']):
+  v=np.array(a);pos=v[:,:3];lo=pos.min(0);step=np.maximum(pos.max(0)-lo,.001)/65535
+  indices=np.array(b,'<i4')
+  parts.append(dict(name=part,origin=lo.tolist(),step=step.tolist(),count=len(v),indices=len(b)))
+  packed+=[np.rint((pos-lo)/step).astype('<u2').view('u1').T.tobytes(),v[:,3:].astype('u1').T.tobytes(),
+           np.diff(indices,prepend=np.int32(0)).view('u1').reshape(-1,4).T.tobytes()]
  with gzip.GzipFile(str(root/(name+'.bin')),'wb',compresslevel=5,mtime=0,fileobj=fileobj) as f:
-  f.write((json.dumps(desc)+'\n').encode())
-  f.write(np.rint((pos-lo)/step).astype('<u2').view('u1').T.tobytes())
-  f.write(v[:,3:].astype('u1').T.tobytes())
-  f.write(np.diff(indices,prepend=np.int32(0)).view('u1').reshape(-1,4).T.tobytes())
+  f.write((json.dumps(dict(parts=parts,signs=[s for t in tiles for s in t[2]]))+'\n').encode())
+  for block in packed:f.write(block)
 # Terrain with shared vertices, cut around the original two Blender patches
 a,b,_=bins[tile]
 creek_indices=[]
@@ -240,10 +316,14 @@ for y,sign in ((bottom,-1),(upper,1)):
 face(45,(-1100,-1400,TIDE),(500,-1400,TIDE),(500,700,TIDE),(-1100,700,TIDE))
 obstacles=[];footprints=[];docks=[]
 def block(x,y,w,d):
- if angle:
-  for i in range(math.ceil(w)):
-   for j in range(math.ceil(d)):
-    u,v=transform(x-w/2+i+.5,y-d/2+j+.5);obstacles.append([round(u-.49,2),round(v-.49,2),round(u+.49,2),round(v+.49,2)])
+ if angle and abs(sin(2*angle))<1e-6:
+  x,y=transform(x,y)
+  if abs(sin(angle))>.5:w,d=d,w
+ elif angle:
+  n,m=math.ceil(w),math.ceil(d)
+  for i in range(n):
+   for j in range(m):
+    u,v=transform(x+w*((i+.5)/n-.5),y+d*((j+.5)/m-.5));obstacles.append([round(u-.49,2),round(v-.49,2),round(u+.49,2),round(v+.49,2)])
   return
  obstacles.append([round(x-w*.5,2),round(y-d*.5,2),round(x+w*.5,2),round(y+d*.5,2)])
 # The old Mill wharf was a union of rectangles extending inland.
@@ -280,8 +360,8 @@ def wharf(x,y,w,d):
   for j in range(math.ceil(d/5)):
    X=x-w/2+.55+i*4;Y=y-d/2+.65+j*5
    dock_pile(X,Y,.22,-52.)
-# Stop the older wharf at the return. Keep the water off Marion open.
-wharf(-329,(front_wall.SOUTH-604)/2,8,604+front_wall.SOUTH)
+# F shows open beach below the log wall from Marion to Columbia, no deck.
+wharf(-329,(foreshore.DECK_END-604)/2,8,604+foreshore.DECK_END)
 for q in [(-338,-438,26,22),(-339,-499,19,112),(-345,-560,36,48),(-344,-600,39,35),(-343,-638,36,41),(-387,-624,58,17),(-373,-560,34,51)]:wharf(*q)
 # Skewed Mill Street wharf deck, striped into parallel strips for navigation
 for i in range(42):
@@ -488,20 +568,15 @@ for i,w,d,side,floors,rise in [
    for _ in range(4):rand.randrange(5)
    rand.randrange(3)
   continue
+ if i in (186,245,255,258,334):
+  # Built in measured.py, or in houses/campus.json for 258. Keep the draws of its former trim and glass.
+  rand.randrange(4)
+  for _ in range(4):rand.randrange(5)
+  rand.randrange(3)
+  continue
  floor=land(x,y)+.32
  house(xx,yy,w,d,side,floors,'barn' if i==90 else '',color=2 if i!=90 else 18,custom=(floor,z,rise))
 
- if side=='W' and i in [245,258,334]:
-  chunk()
-  for sign in [-1,1]:
-   for j in range(4):
-    u=xx+d*((j+.5)/4-.5);v=y+sign*(w*.5+.06)
-    for k in range(floors):
-     q=floor+(k+.21)*(z-rise-.1-floor)/floors
-     box(5,u,v,q-.07,1.14,.12,1.97)
-     a=v+.08*sign
-     face(9 if (i+j+k*2)%6==0 else 6,(u-.46,a,q),(u+.46,a,q),(u+.46,a,q+1.8),(u-.46,a,q+1.8),uv=True)
-     box(1,u,a,q-.11,1.29,.12,.12)
  # Keep a few dark sashes visible at panorama distance.
  chunk()
  if side=='W' and i!=90:
@@ -512,13 +587,6 @@ for i,w,d,side,floors,rise in [
 # in sequence so the existing collection of downtown lots stays fixed.
 rand.randrange(4)
 for _ in range(4):rand.randrange(5)
-x,y,z=CP[335]
-chunk();base=land(x,y)
-box(2,x,y,base-1,3.65,3.85,z-base+.68)
-box(1,x,y,z-.37,3.93,4.12,.37)
-for j in [-1,1]:box(5,x-1.83,y+.68*j,z-2.75,.1,.78,1.85)
-pole(1,(x,y,z-.1),(x,y,z),.27)
-block(x,y,3.65,3.85)
 # Fitted roof endpoints from Viewfinder. Small overhang included in length.
 def roof(i,j,fit,base,n,kind='',paint=2):
  A,B=CP[i],CP[j];x,y=(A[:2]+B[:2])/2
@@ -531,7 +599,7 @@ with fittings.record("S063"):
  brotherhood.build(sys.modules[__name__])
 hall_deck=brotherhood.access(sys.modules[__name__])
 # Log seawall, seen in the panorama looking east.
-for y,length in [(-314.48,7.04),(-355,73),(-414,41)]:
+for y,length in [(-358.05,66.9),(-414,41)]:
  chunk(-325,y,1)
  for j in range(16):
   def course(v):return (-325.1,v,blend(-54.52,land(-325,v)-.14,j/15))
@@ -586,6 +654,7 @@ for side in [-1,1]:
   pole(22,(x+i,yy,-54.42),(x+i+1.39,yy+side*.36,-51.63),.15)
 pole(16,(x+d,y,-50.57),(x+d,y,-49.74),.15)
 rotate()
+foreshore.deckhouse(sys.modules[__name__],x,y,math.atan2(b[1]-s[1],b[0]-s[0]))
 x,y,z=CP[115];box(16,x,y,z-.6,.55,.33,.6)
 rotate()
 # Raft outlines derived by intersecting rays through the log ends with
@@ -627,39 +696,46 @@ for i,d in [(328,9),(327,13),(326,10),(325,10)]:
   rand.randrange(4)
   for _ in range(2):rand.randrange(5)
   continue
- house(x+.35+d/2,y,fit['halfWidth']*2-.76,d,'W',1,color=1,custom=(land(x,y)+.33,z,fit['drop']-.16))
+ # The wall stands behind a deep porch, front_street.py. S gives the floor.
+ house(x+2.32+(d-2)/2,y,fit['halfWidth']*2-.76,d-2,'W',1,color=1,custom=(-47.4,z,fit['drop']-.16))
 # Preserve the old trim and glass draws for all subsequent buildings.
 choice([2,4,24,1])
 for _ in range(2):choice([6,8,9,10,11])
 import denny_home
 with fittings.record("S072"):
  dennyhome=denny_home.build(sys.modules[__name__])
-x,y,z=CP[242]
-# Across the street preserve porch 242. Clear its door and sashes on
-# the raised grade by taking the eave from the porch rather than an
-# independent guessed ridge below the door head.
-house(x+7.72,y+4,8.1,12,'W',1,color=18,custom=(land(x,y)+.10,z+2.98,2.43))
-chunk();box(15,x+.95,y+4,z-.12,1.9,8,.12)
-for j in range(5):box(1,x,y+j*2,-50.8,.11,.11,z+50.8)
-# Upper parapet corners on Front Street. Wall planes, widths and heights are set separately.
+# The house at point 242 is in measured.py. Keep its trim and glass draws.
+choice([2,4,24,1])
+for _ in range(2):choice([6,8,9,10,11])
+# The shops of Front Street are in front_street.py. Draw their older versions into
+# nothing, because every later building depends on the random numbers they take.
+def retired(draw,*a,**k):
+ global bins,tile
+ kept=bins,tile,len(obstacles),len(footprints)
+ bins=defaultdict(lambda:[[],[],[]])
+ draw(*a,**k)
+ bins,tile=kept[:2];del obstacles[kept[2]:],footprints[kept[3]:]
 def shop(side,x,y,w,top,title,n=2,dep=9):
  s=1 if side=='E' else -1
  house(x-s*(dep/2+.84),y,w,dep,side,n,'shop',title,parapet=top)
 mask=128
 for i,y,w,t in [(196,-460.6,10.5,'HATS'),(195,-475.12,12.08,'BOOTS & SHOES'),(194,-496.26,8.67,'TEAS'),(87,-524.1,14.1,'GROCERIES'),(163,-541,18.18,'MERCHANTS')]:
  x,_,h=CP[i] if i in CP else {87:(-329.1,0,-38.57),163:(-328.81,0,-39.21)}[i]
- shop('E',x,y,w,h,t,dep=7.8 if y<-450 else 10)
+ retired(shop,'E',x,y,w,h,t,dep=7.8 if y<-450 else 10)
 A,B=CP[195],CP[174];x,y=(A[:2]+B[:2])/2
 rotate(x,y,math.atan2(A[1]-B[1],A[0]-B[0])-pi/2)
-shop('E',x,y,np.linalg.norm(A[:2]-B[:2]),A[2],'PROVISIONS');rotate()
+retired(shop,'E',x,y,np.linalg.norm(A[:2]-B[:2]),A[2],'PROVISIONS');rotate()
 mask=0
-shop('W',-306.82,-427,12.08,-37.94,'')
-shop('W',-306.76,-481,17.68,-40.9,'HARDWARE')
+# The Elephant Store, S082, is in measured.py. Keep the draws of its former paint and glass.
+rand.randrange(7);rand.randrange(4)
+for floor in range(2):
+ for n in (5,6,6,5,6,6,3)[:6+floor]:rand.randrange(n)
+retired(shop,'W',-306.76,-481,17.68,-40.9,'HARDWARE')
 chunk()
-for x,y,z,txt,rot in [(-307.446,-478.467,-40.931,'HARDWARE',0),(-326.76,-513.36,-43.14,'GROCERIES',0)]:
- box(22,x,y,z-.59,4.47,.1,1.18)
- bins[tile][2].append([txt,x,y+.066,z,'N',4.4,1.11,0])
- bins[tile][2].append([txt,x,y-.066,z,'S',4.4,1.11,0])
+for x,y,z,txt,w in [(-308.0,-478.467,-40.931,'HARDWARE',3.36),(-326.76,-513.36,-43.14,'GROCERIES',4.47)]:
+ box(1,x,y,z-.59,w,.1,1.18)
+ bins[tile][2].append([txt,x,y+.066,z,'N',w-.07,1.11,0])
+ bins[tile][2].append([txt,x,y-.066,z,'S',w-.07,1.11,0])
  pole(5,(x,y,z+.6),(x,y,z+3.6),.039)
 # Lamps, projecting storefront signs and clock
 chunk()
@@ -684,15 +760,6 @@ for sign in [-1,1]:
   pole(5,(x+.49*cos(a),Y,z+.49*sin(a)),(x+.57*cos(a),Y,z+.57*sin(a)),.025)
  for a,r in [(.42,.34),(2.22,.495)]:
   pole(5,(x,Y,z),(x+r*cos(a),Y,z+r*sin(a)),.035)
-# Balustrade above covered sidewalk at the Elephant Store
-for x,y in [(-308.54,-427)]:
- z=land(-306 if y==-427 else -305.56,y)+.43+2.96+1
- box(1,x,y,z,.105,12,1*.105)
- for j in range(7):
-  t=y-6+2*j
-  box(1,x,t,z-1,.125,.125,1.05)
-  if j<6:
-   for a in [0,1]:pole(1,(x,t,z-a),(x,t+2,z-1+a),.051)
 x,y,z=CP[322]
 bins[tile][2].append(['ELEPHANT STORE',x-.91,y-2.35,z-.31,'W',4.71,.79,0])
 box(1,x,y-.11,z-.1,.21,.22,.11)
@@ -802,6 +869,7 @@ def walkstrip(x,y,X,Y,w):
   # sequence stable for all other walks, gardens and trees.
   m,ao=choice([16,16,22,19]),choice([16,20,21,24])
   if x==-309.5 and v< -512.8:continue  # Covered walk in block28
+  if x==-309.5 and v>-401.4:continue  # Raised walk in front_street.py
   if x==-323.62 and v<front_wall.NORTH and v+dv>front_wall.SOUTH:continue
   face(m,P(0,-1),P(1,-1),P(1,1),P(0,1),ao=ao)
 walkstrip(-326.08,-555.98,-326.08,-450,2.65)
@@ -811,20 +879,22 @@ street.central()
 # The cupola view shows the north gable and both sash pairs unobstructed.
 # Stop the inferred line on Third before the schoolhouse span.
 # End the inferred Front line at the corner, outside the Columbia crossing.
-for x,y,Y in [(-311,-399,-316),(-211,-303,-240),(-112,-211,-164)]:
+# A and G give the feet of the three poles on Front.
+front_poles={-413.9:-307.5,-332.5:-309,-271:-307.3}
+for x,y,Y in [(-309,-413.9,-271),(-211,-303,-240),(-112,-211,-164)]:
  prev=None
- for v in ([-399,-363,-339] if x==-311 else range(y,Y,24)):
-  x=street.edge("Second" if x<-160 else "Third",1,v,9.68 if x<-160 else 7.19)[0] if x>-300 else x
+ for v in (front_poles if y==-413.9 else range(y,Y,24)):
+  x=street.edge("Second" if x<-160 else "Third",1,v,9.68 if x<-160 else 7.19)[0] if x>-300 else front_poles[v]
   h=land(x,v);chunk(x,v,1)
   pole(39,(x,v,h-.38),(x,v,h+7.9),.16,.086)
   box(39,x,v,h+7.25,1.83,.12,.11)
   if prev:
    for s in [-.68,.68]:
-    py,pz=prev
+    px,py,pz=prev
     for j in range(5):
-     def wire(a):return (x+s,py+(v-py)*a,blend(pz,h,a)+7.38-2.75*a*(1-a))
+     def wire(a):return (blend(px,x,a)+s,py+(v-py)*a,blend(pz,h,a)+7.38-2.75*a*(1-a))
      pole(5,wire(j/5),wire((j+1)/5),.016,.016,4)
-  prev=v,h;block(x,v,.28,.28)
+  prev=x,v,h;block(x,v,.28,.28)
 # Stop at the opening for the stair. The inset wall has its own rail.
 for v in range(-402,-321,3):
  chunk(-325,v,1);h=land(-325,v)
@@ -845,6 +915,8 @@ def fir(x,y,s):
  h=land(x,y)
  # Keep the old scatter sequence outside the area planted by hand.
  garden=(-305<x< -147 and -216<y<90) or peterson.replaced(x,y) or (-308<x<-125 and -414<y<-397) or (-210<x<-130 and -467<y<-414)
+ if not garden:s=trees.fit(x,y,s,s*.172,h)
+ garden=garden or not s
  if not garden:
   chunk(x,y,1);pole(39,(x,y,h-.6),(x,y,h+s),s*.016,.02,5)
  for i in range(12):
@@ -855,8 +927,14 @@ def fir(x,y,s):
    args=choice([38,40,40]),(x,y,z+s*.137),p(-.3,.62),p(0,U(.87,1.3)),p(.3,.65)
    if not garden:face(*args)
  if not garden and s>5:block(x,y,.22,.22)
+# Lots as they stood when the scatter was sown. Houses that have moved since keep
+# their old place here, or every later draw would change.
+sown=[lot for lot in footprints if tuple(lot[:2]) not in {(-233.89223,-203.37366),(-243.14223,-202.72366)}]+[
+ (-234.08223,-204.25366,16,11,0),(-249.86729,-331.10878,12,10.1,0),(-94.08766,-247.19307,16,14,0),
+ (-301.42,-481,9,17.68,0),(150.7295,-245.21071,14,13,0),(-294.35122,-241.24609,12,8.1,0),
+ (-281.11142,-99.23022,15,11,0)]
 def outside(x,y):
- return (x< -148 or y< -114 or y>116 or x>110) and not (-311<x<-288 and -595<y<-570) and not (-191<x<-165 and -593<y<-568) and not cherry.replaced(x,y) and rd(x,y)>2.7 and not any(abs(x-a)<w/2+3 and abs(y-b)<d/2+3 for a,b,w,d,_ in footprints)
+ return (x< -148 or y< -114 or y>116 or x>110) and not (-311<x<-288 and -595<y<-570) and not (-191<x<-165 and -593<y<-568) and not cherry.replaced(x,y) and rd(x,y)>2.7 and not any(abs(x-a)<w/2+3 and abs(y-b)<d/2+3 for a,b,w,d,_ in sown)
 for i in range(1090):
  x=U(-299,85);y=U(-570,90)
  if not (y> -15 and -284<x< -186) and outside(x,y) and (y> -65 or rand.random()<.18):fir(x,y,U(5,14))
@@ -915,7 +993,7 @@ pole(22,(-311.7,-529.6,-51.73),(-311.7,-529.6,-34.9),.091,.066)
 block(-311.7,-529.6,.19,.19)
 # Hanging grocery board under the transom, visible looking south.
 mask=128
-box(13,-327.89,-527,-45.23,3.64,.12,.8)
+box(1,-327.89,-527,-45.23,3.64,.12,.8)
 bins[tile][2].append(['GROCERIES',-327.89,-526.926,-44.83,'N',3.6,.78,0])
 for j in [-326.51,-329.44]:pole(5,(j,-527,-44.49),(j,-527,-43.23),.037)
 pole(22,(-329.96,-527,-43.23),(-326.14,-527,-43.23),.087)
@@ -935,6 +1013,7 @@ madison.yard(sys.modules[__name__])
 street.walk('Front',1,126,174,1.54)
 import union_shore
 strand=union_shore.build(sys.modules[__name__])
+foreshore.build(sys.modules[__name__])
 mill_hill.build(sys.modules[__name__])
 good_help.build(sys.modules[__name__],creek_indices)
 gasworks.build(sys.modules[__name__])
@@ -945,9 +1024,29 @@ marion_walk=marion.build(sys.modules[__name__],marion_indices)
 columbia_walk=columbia.build(sys.modules[__name__],marion_indices)
 methodist.grounds(sys.modules[__name__],methodist_walk)
 block28.build(sys.modules[__name__])
+import front_street
+front_walk=front_street.build(sys.modules[__name__])
+import houses
+houses.build(sys.modules[__name__])
+import coal_wharf
+coal_wharf.build(sys.modules[__name__])
+import fences
+fences.build(sys.modules[__name__])
+import foliage
+plants=foliage.build(sys.modules[__name__])
+print(len(plants),'plants beyond the photographs')
 fittings.save()
-for k,data in bins.items():write(k,data)
-info=dict(methodist=methodist_walk,columbia=columbia_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+Path('build').mkdir(exist_ok=True)
+Path('build/planted.json').write_text(json.dumps(trees.planted))
+# Houses beyond the old edges are a mesh of their own in the first file. In the
+# mesh of the town they would coarsen the steps of its coordinates.
+outside_town=bins.pop('outer')
+for k,data in bins.items():write(k,data,*([outside_town] if k=='base' else []))
+# Tiles of an earlier bake that nothing stands on now.
+for old in root.glob('*_*_*.bin'):
+ if old.stem not in bins:old.unlink()
+import glover
+info=dict(campusCuts=[[x,y,trees.cuts()[key]] for x,y,*_ in trees.campus() if (key:=(round(x,1),round(y,1))) in trees.cuts()],outskirts=glover.outskirts(),foliage=plants,methodist=methodist_walk,columbia=columbia_walk,front=front_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

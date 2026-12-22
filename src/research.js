@@ -138,7 +138,7 @@ export const histories = {
   S380: {
     title: "A flour mill on shifting ground",
     text: "Isaac W. Buzby ground wheat by steam at the foot of Seneca. In February 1878 the Daily Intelligencer reported that sliding fill from Front Street had knocked his machinery out of line. By May 1879 the mill stood about forty feet farther out over the bay. Crews were building a large addition on its west side.",
-    reconstruction: "B shows two loading doors and a smaller opening under the peak. The name comes from the directory, the later Star Building map label and the reported reuse of the mill. No legible sign confirms it.",
+    reconstruction: "B shows two loading doors and a smaller opening under the peak. A larger print of AY, June 1878, shows the same gable and lean-to from the wharf. The two bearings cross at the foot of Seneca Street, so the mill stands there. The name comes from the directory, the later Star Building map label and the reported reuse of the mill. No legible sign confirms it.",
   },
   S260: {
     title: "A house above Front Street",
@@ -180,7 +180,7 @@ export const histories = {
     studies: ["davis"],
   },
   S273: { studies: ["front"] },
-  S001: { title: "Second Avenue", text: "The south roof in the wharf panorama and the north roof in AR each show two dormers. The earlier west peak in AV may belong to a different phase of the church." },
+  S001: { title: "Second Avenue", text: "The south roof in the wharf panorama and the north roof in AR each show two dormers. The mansard roof was new by 1878. Earlier views show a low gable." },
   S002: {
     title: "First Plymouth Congregational Church",
     text: "Dedicated in 1873, this church stood on Second near Spring. Later photographers captured it as Olympic Hall. Their closer views reveal a diamond-paned west window and pointed louvers. Those details may have changed since 1878.",
@@ -197,7 +197,6 @@ export const histories = {
     reconstruction: "Opposite views of the long roof put its ridge near 32 metres. Two gable peaks and the corner of the rail fix its position. The rear openings, steps and slope beneath the gallery are estimates.",
     studies: ["occidental","collins","concord","memorial","hotelStable"],
   },
-  S275: { text: "Looking up Second from Pike in AA, the three-window front stands in front of 124 Stewart. Point 238 marks the nearer southeast eave. The distant gallery house is mostly hidden.", studies: ["later"] },
   S406: { title: "Jackson Street · 1853–1889", text: "Captain Leonard Felker built this house in 1853. Mary Ann Conklin managed it. The west peak locates the main building, while the second measured feature belongs to a separate service shed.", studies: ["felker"] },
   S432: { studies: ["main","map"] },
   S433: { studies: ["main","map"] },
@@ -208,6 +207,7 @@ export function chapters(site) {
   const { id, district } = site;
   const result = [];
   const add = (...names) => result.push(...names);
+  if (site.record) return ["The rest of the town · Glover’s print of 1878"];
   if (district === "Front & James" || id === "S202") add("From Cherry to the Occidental · block 28");
   if (id === "S218") add("The Little White Church");
   if (id === "S306") add("Our Lady of Good Help");
@@ -239,12 +239,12 @@ export function chapters(site) {
   if (["S095","S098","S104","S144","S145","S146","S147","S148","S149","S387","S388","S389","S390"].includes(id))
     add("Pioneer Place | Mill Street south side","Mill Street toward Commercial");
   if (district === "Mill & Commercial") add("Pioneer Place and the commercial district");
-  if (["S382","S383","S384","S385","S386","S381"].includes(id)) add("First six studies");
+  if (["S382","S383","S384","S385","S381"].includes(id)) add("First five studies");
   if (["P01","P02"].includes(id)) add("Two earlier gables near Mill","The capped gable and its yard");
   if (district === "Lava Beds" || ["S429","S430","S431"].includes(id))
     add("The Lava Beds · looking north on South Second","How the foreground fits P");
   if (["Jackson Street","King Street"].includes(district)) add("South peninsula · Jackson and King streets");
-  if (["King Street","Lava Beds"].includes(district)) add("Beacon Hill · looking across the southern flats");
+  if (["King Street","Lava Beds","Beacon Hill"].includes(district)) add("Beacon Hill · looking across the southern flats");
   if (district === "Seneca wharves") add("The wharves at Seneca Street");
   if (district === "Below Front Street" || id === "S260") add("The beach below Front Street");
   if (id === "S260") add("The Denny residence near Union");
@@ -257,7 +257,8 @@ export function chapters(site) {
   else if (district === "First Hill" && !["S000","S001","S002","S005","S441"].includes(id)) add("Looking south from Denny Hill");
   if (district === "Front Street") add("Front Street grade");
   if (district === "Cherry & James" || ["S202","S203","S207"].includes(id)) add("The Cherry Street ascent");
-  if (["Denny Hill","Pike valley"].includes(district) && !["S273","S274","S439","S440"].includes(id))
+  if (id === "S698") add("The coal wharf at Pike Street");
+  if (["Denny Hill","Pike valley"].includes(district) && !["S698","S273","S274","S439","S440"].includes(id))
     add("House studies on the hill","Looking south from Denny Hill");
   if (["Union & University","Campus"].includes(district)) add("Gardens and houses between campus and the bay","Union Street north of the university");
   return result;
@@ -271,6 +272,15 @@ export function researchFor(site, points) {
     if (!docs.has(url)) docs.set(url, label);
   }
   const study = key => link(...files[key]);
+  if (site.record) {
+    link(files.map[0], "https://www.loc.gov/item/75696660/");
+    for (const [url,label] of Object.entries(site.links ?? {})) link(label + " · " + new URL(url).hostname.replace("www.",""), url);
+  }
+  if (id === "S698") {
+    link("Peterson’s wharf view, about 1876 · Paul Dorpat", "https://pauldorpat.com/peterson-pike-wharf-c76web/");
+    link("The ruins, about 1881 · Paul Dorpat", "https://pauldorpat.com/2010/07/18/seattle-now-then-pike-pier/");
+    link("The collapse of 1877 · PCAD, King Street wharf", "https://pcad.lib.washington.edu/building/20069");
+  }
   if (district === "Front & James" || id === "S202") {
     link("Block 28 · compare the maps and walk the block","survey/block28/index.html#"+id);
     link("Sanborn · Seattle, 1884","https://www.loc.gov/item/sanborn09315_001/");
@@ -304,7 +314,7 @@ export function researchFor(site, points) {
   if (site.ridgePicks) {
     link("Block 31 · compare the rooflines", "survey/block31.html#"+id);
     link("Look up Columbia · Peterson S", "?photo=S&mark=block31");
-    link("Stand across from this house","?place="+({S497:"southColumbia",S498:"churchRow",S499:"columbiaHill"})[id]);
+    link("Stand across from this house","?place="+({S497:"southColumbia",S498:"churchRow"})[id]);
     link("Sanborn · Seattle in 1884", "https://www.loc.gov/item/sanborn09315_001/");
     if(id==="S497")link("The porch at right · Peiser, 1886","https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2226");
   }
@@ -331,7 +341,7 @@ export function researchFor(site, points) {
   }
   if (["S434","S435","S436","S437"].includes(id)) study("main");
   if (["P01","P02"].includes(id)) study("mill");
-  if (["S244","S246","S248","S251","S252","S253","S256","S258","S275","S277"].includes(id)) study("houses");
+  if (["S246","S248","S253","S256","S258"].includes(id)) study("houses");
   if (district === "Union & University") study("slope");
   if (district === "Seneca wharves") {
     if (id === "S380") {

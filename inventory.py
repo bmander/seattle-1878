@@ -28,7 +28,8 @@ def save_sites(records):
     path.write_text(json.dumps(rows+list(fresh.values()),ensure_ascii=False,indent=1)+'\n')
 
 def compile_sites(buildings):
-    sites=read('register.json')
+    import houses
+    sites=read('register.json')+houses.sites()
     photos=read('public/survey/controls.json')['photos']
     points=read('source-index.json')['points']
     letters={p['letter'] for p in photos}

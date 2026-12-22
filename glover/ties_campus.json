@@ -1,0 +1,23 @@
+{
+ "corners": {
+  "Front & Pike": [3100, 3215],
+  "Front & Union": [3490, 3272],
+  "Front & University": [3870, 3322],
+  "Front & Seneca": [4235, 3365],
+  "Front & Spring": [4610, 3408],
+  "Second & Pine": [3090, 3097],
+  "Second & Pike": [3405, 3165],
+  "Second & Union": [3885, 3208],
+  "Second & University": [4205, 3250],
+  "Second & Seneca": [4560, 3287],
+  "Third & Pine": [3410, 3056],
+  "Third & Pike": [3820, 3108],
+  "Third & Union": [4225, 3160],
+  "Third & University": [4500, 3188],
+  "Third & Seneca": [4790, 3217],
+  "Fourth & Pine": [3735, 3017],
+  "Fourth & Pike": [4190, 3065],
+  "Fourth & Union": [4530, 3108],
+  "Fourth & Seneca": [5145, 3120]
+ }
+}
