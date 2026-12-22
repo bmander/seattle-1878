@@ -604,9 +604,11 @@ def lines(t, place):
 # At Pine it keeps to the bed between the houses of both sides, as the print draws it.
 PIKE = [(61.4, 376), (47, 353.3), (34, 335.5), (17, 323.5), (-5, 315.5), (-30, 312.6), (-60, 312.5), (-160, 313.5), (-270, 315.5),
         (-300, 319), (-325.6, 324.5)]
-LAKE = [(224, 627), (180, 558), (143, 500), (112, 453.5), (86, 414.6), (61.4, 376)]
-# The rest of the way to Lake Union. Beyond the edge of the woods the line is a guess.
-WOODS = [(966, 1790), (833, 1582.5), (700, 1375), (560, 1155), (420, 935), (315, 770), (224, 627)]
+LAKE = [(218, 740), (203, 680), (188, 630), (172, 590), (153, 548), (132, 500), (109, 455), (86, 414.6), (61.4, 376)]
+# The rest of the way to Lake Union, from the shore of the 1888 Sanborn sheet down Rollin, now
+# Westlake Avenue, which took over the grade. Between Ninth and Eighth the 1893 sheet draws the
+# trestle of the electric railway that was built on it. South of that the line keeps to the floor of the valley.
+WOODS = [(705, 1691), (647, 1602), (508, 1381), (370, 1165), (317, 1082), (281, 1000), (240, 850), (218, 740)]
 
 
 def build(t, place):
@@ -642,7 +644,7 @@ def build(t, place):
     t.chunk()
     # The train of the Seattle Coal and Transportation Company behind Pike and Fifth.
     line = Track(lake)
-    train(t, line, 158, 6, WALK, taken)
+    train(t, line, 262, 6, WALK, taken)
     t.mask = 0
     rails(t, line)
     t.mask = WALK

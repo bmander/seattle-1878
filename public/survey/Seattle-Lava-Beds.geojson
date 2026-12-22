@@ -49047,8 +49047,8 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AQ",
-    "notes": "A long low shed belongs to the sash and door works on the railroad wharf. A photograph from the coal trestle of 1883 shows its shingled roof, a square hatch in the north gable, and board walls that stop short of the deck. Glover draws it in 1878 with an arched opening, and the map of 1884 gives nearly the same outline. In W, taken before 1879, the bay is open here, so W is older than the works. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East side. Openings below the boards.",
-    "source": "https://www.loc.gov/item/75696660/"
+    "notes": "A photograph from the coal trestle of 1883 shows this long low shed south of the sash works, with a shingled roof, a square hatch in the north gable and board walls that stop short of the deck. The map of 1884 gives nearly the same outline. A stereo view labelled about 1878 looks over this place and has no such roof. The print of 1878 has another shed here, across this one. So it appears only with the later photographs. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East side. Openings below the boards.",
+    "source": ""
    }
   },
   {
@@ -51623,7 +51623,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "W",
-    "notes": "W, of 1877 to 1879, shows a long dark roof over a pale wall between S1539 and S1546. Its two ends fit a shed 24 m long on the lines of the wharf, with the floor and height of its neighbour S1546. How far out it stands along the sightline is a guess. The wharf of the 1884 plan lies there, beside S1546. Later views and the 1884 plan have nothing there, so it probably burned in July 1879. Glover draws only one long shed on this side. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance along the sightline. Width. Doors.",
+    "notes": "W, of 1877 to 1879, shows a long dark roof over a pale wall between S1539 and S1546. Its two ends fit a shed 24 m long on the lines of the wharf, with the floor and height of its neighbour S1546. The wharf of the 1884 plan lies there, beside S1546, with open water before and behind it. The view from the University, a few years older, has a long roof about here as well. Later views and the 1884 plan have nothing there, so it probably burned in July 1879. Glover draws only one long shed on this side. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Width. Doors.",
     "source": ""
    }
   },
@@ -51992,6 +51992,183 @@
     "control_ids": "",
     "views": "G AY",
     "notes": "A white hut hardly wider than a door stands at the corner of the fence behind the upper house in photograph G. Peterson’s view of 1878 shows a pale upright shape of the same size in line with it. It is probably a privy. Glover leaves it out. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Door. Use.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S2170",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33604723,
+        47.60102499
+       ],
+       [
+        -122.33604723,
+        47.60096293
+       ],
+       [
+        -122.33581582,
+        47.60096293
+       ],
+       [
+        -122.33581582,
+        47.60102499
+       ],
+       [
+        -122.33604723,
+        47.60102499
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S2170",
+    "name": "East shed on the middle wharf",
+    "district": "Yesler's wharf",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, of 1877 to 1879, shows a third dark roof east of the two long sheds of the wharf, at the same height. Its ends fit a shed 17 m long. It can only stand on this wharf, since the ground before and behind it is open water. T, of about 1880, has sawn lumber here and no shed, so it was gone by then, perhaps in the fire of July 1879. Glover draws only one long shed on this wharf. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Width. Doors.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S2171",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33469448,
+        47.5982091
+       ],
+       [
+        -122.33500436,
+        47.5982091
+       ],
+       [
+        -122.33500436,
+        47.59813175
+       ],
+       [
+        -122.33469448,
+        47.59813175
+       ],
+       [
+        -122.33469448,
+        47.5982091
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33469448,
+        47.59826846
+       ],
+       [
+        -122.33500436,
+        47.59826846
+       ],
+       [
+        -122.33500436,
+        47.5982091
+       ],
+       [
+        -122.33469448,
+        47.5982091
+       ],
+       [
+        -122.33469448,
+        47.59826846
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S2171",
+    "name": "Long shed of the sash works",
+    "district": "Railroad wharf",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "",
+    "notes": "A long low shed ran west from the side of the sash works. The print of 1878 draws it with a great arched doorway in its west gable and a roof that runs down farther on the north side. A stereo view from the coal wharf, labelled about 1878, shows the same two slopes and the west gable. They give a length of 34 m, 11 m from the ridge to the north eave and 4 m to the south. A photograph of 1883 has only its east end. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: South wall. Floor.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S2172",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33455211,
+        47.59820907
+       ],
+       [
+        -122.33469441,
+        47.59820907
+       ],
+       [
+        -122.33469441,
+        47.59813172
+       ],
+       [
+        -122.33455211,
+        47.59813172
+       ],
+       [
+        -122.33455211,
+        47.59820907
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33455211,
+        47.59826843
+       ],
+       [
+        -122.33469441,
+        47.59826843
+       ],
+       [
+        -122.33469441,
+        47.59820907
+       ],
+       [
+        -122.33455211,
+        47.59820907
+       ],
+       [
+        -122.33455211,
+        47.59826843
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S2172",
+    "name": "East end of the long shed of the sash works",
+    "district": "Railroad wharf",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AQ",
+    "notes": "The end of the long shed against the sash works. It still stood in 1883, when the coal trestle view shows its roof falling to the water on the north side, with a board wall below. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: South wall. Floor.",
     "source": ""
    }
   },

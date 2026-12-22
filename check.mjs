@@ -693,7 +693,7 @@ console.log(map.tiles.length, "detail files decoded and validated");
 // Everything that is modelled can be walked to: the hills around the surveyed town, the shore and the wharves.
 {
   const spots = [[400,-90,"First Hill"],[172,-230,"Sixth & Madison"],[-420,1200,"Belltown"],[140,-1700,"Beacon Hill"],[-40,-1480,"Beach below Beacon Hill"],
-    [420,935,"Coal railway to Lake Union"],[-600,372.3,"Pike Street coal wharf"],[-400,326.8,"Coal incline at Pike"],
+    [281,1000,"Coal railway to Lake Union"],[-600,372.3,"Pike Street coal wharf"],[-400,326.8,"Coal incline at Pike"],
     [-572.4,-545,"Harrington & Smith’s Wharf"],[-604.6,-586.2,"Wharf south of Washington Street"],[-462,-600,"Behind Commercial Street"],[-529.1,-607.3,"Wharf south of Washington Street"],
     [-333,-340,"Beach below Front Street"],[-462,-925,"Plank street · South Second"]];
   for (const [x, y, name] of spots) {
