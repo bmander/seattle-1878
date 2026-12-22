@@ -84,7 +84,7 @@ Open a fit from the building register, from a photograph with **Fit building**, 
 
 The residence starts with 34 local building picks from AW and AX. The two fence markers per photograph stay fixed outside the fit. These same scans informed the original camera estimates, so their residuals are not independent validation. The stable and factory start without observations. The map drawing supplies their initial shapes. Adding new observations never updates the shared Viewfinder solve.
 
-The standard building model has eight bounded parameters. Commercial Street has separate façade controls described below. S437 has an additional stack shift in metres, locked at zero by default. It extends the tapered shaft and moves the neck and lip together. Older drafts and preview links get a zero shift. East and north shifts follow the local Mill Street and South Second axes. Rotation is in degrees about the footprint center. The two spans scale the connected wings together. Floor shift moves the building vertically. Eave height and roof rise scale the walls and roof separately. Openings move with their walls. The solver minimizes a soft-L1 loss on pixel differences with a 4 px transition and weak quadratic penalties toward the original dimensions. These penalties stabilize sparse fits. With only one view, lock depth or position and look for a second bearing. Reported RMS excludes penalties and disabled measurements.
+The standard building model has eight bounded parameters. The bank on Commercial Street has separate façade controls described below. S437 has an additional stack shift in metres, locked at zero by default. It extends the tapered shaft and moves the neck and lip together. Older drafts and preview links get a zero shift. East and north shifts follow the local Mill Street and South Second axes. Rotation is in degrees about the footprint center. The two spans scale the connected wings together. Floor shift moves the building vertically. Eave height and roof rise scale the walls and roof separately. Openings move with their walls. The solver minimizes a soft-L1 loss on pixel differences with a 4 px transition and weak quadratic penalties toward the original dimensions. These penalties stabilize sparse fits. With only one view, lock depth or position and look for a second bearing. Reported RMS excludes penalties and disabled measurements.
 
 The applied fit changes the resident and streamed vertices, footprint polygons and collision boxes in this browser. Surrounding trees, service buildings, boardwalks and ground stay fixed. Large changes can create overlaps or expose foundations. Exported JSON contains site ID, baseline sizes, parameters, locks and native-pixel observations indexed by camera letter and feature name. Keep the matching camera snapshot with the file. No local adjustments overwrite the published geometry or GeoJSON.
 
@@ -95,37 +95,51 @@ A building measured from photographs has one file in `buildings/`, named by its 
 - `sizes`, in metres, and `priors`, the expected value and spread of every size the fit may change
 - `pieces`, the walls, roofs, cornices, windows and shop fronts made from those sizes. `kit.py` draws each piece and names the points a photograph can show, from the same numbers
 - `picks`, the native scan pixels where those points appear. Name an edge by the two points it joins, `"cornice left outer to cornice right outer": [[445, 21], [585, 199]]`, to say only that the edge runs through two places. Their position along it does not count. Use `null` for a coordinate of a single point that the photograph does not give
+- `plan`, sizes read off the 1884 Sanborn map with their tolerance. They work like priors
+- `points`, the surveyed points that are part of the building. They follow it instead of holding a camera in place
 - `touches`, a size that must meet a neighbour, written as the neighbour and an expression of its sizes: `"south": ["S398", "south+wide"]`
 - `limits`, picks with `{"min": 564}` or `{"max": …}` in place of a coordinate. They count only when the model passes them
 - `guessed`, what no photograph settles, and `fit`, the photographs that take part. Picks in any other photograph only test the result
 
 One solver fits all these buildings together with the cameras that saw them. The commands need NumPy, SciPy, embreex and opencv-python-headless:
 
+- `python3 building.py draft S399` starts a file from the building's row in `commercial.py`, a plain box with a shop front. `compare` draws it over any photograph. The file replaces the row, which can then go.
 - `python3 building.py elevation S398 N` straightens a scan onto the front wall with a grid of metres. Read first sizes here.
 - `python3 picking.py N 225 20 620 330` enlarges part of a scan. Every grid line is labelled with its native pixel. Read picks here.
 - `python3 building.py snap S398` looks for the steepest change of tone beside each picked line and lists how far the line would move. Add `--write` to move the lines where at least nine tenths of the edge agrees. It can choose the wrong one of two parallel edges, so look at `compare` afterwards.
 - `python3 building.py fit` solves the sizes and lists their uncertainty, the error in each photograph and the worst picks. It marks a size that rests mostly on its prior. Add `--write` to store the sizes and cameras and update the register.
 - `python3 building.py check S398` predicts each group of picks from a fit that never saw it. The first line for each photograph takes the cameras from the neighbours alone. A large error means that only one photograph shows that part.
 - `python3 building.py compare S398` puts the scan, the model outline with the picks, and the model side by side in `build/compare/`. Add `--baked` for the town as last generated.
-- `python3 sightlines.py S398` lists the photographs that see a building and how large it appears in each.
+- `python3 sightlines.py S398` lists the photographs that see a building, when they may have been taken and how large it appears in each. A photograph taken before the building went up is listed too, so read the dates.
 
 Then run `python3 town.py`, `npm run build` and `npm test`.
 
-**Cameras.** The Viewfinder poses in `controls.json` stay as they are, and the viewer still uses them, so its photo comparison shows these buildings a few pixels off. They fit points across the whole town, which can leave a camera a few decimetres out for the houses right in front of it. `cameras.json` holds a small move and turn for each photograph that took part in a fit, with its uncertainty. The surveyed points stay fixed and pull on the solution. Changes of lens, distortion and image center were tried too. They helped with some buildings and hurt with others, so the lens keeps its Viewfinder value.
+**Cameras.** The Viewfinder poses in `controls.json` stay as they are. `cameras.json` holds a move, a turn and a change of lens for each photograph that took part in a fit, with its uncertainty, and the new places of the surveyed points that belong to a building. `src/controls.js` applies both for the viewer. The older drafts in the editor keep the original poses.
 
-N moved 0.3 m and O 0.5 m, and each turned by less than half a degree. That costs about 0.2 px RMS at the surveyed points. `fit` prints the current figures.
+**Surveyed points.** They stay fixed and pull on the cameras, with one exception. The survey measured this block from N and O, which both look along the street, so distances along it were weak. It gave the Brunswick 31.5 m where the 1884 map shows 28.2 m, and it put Jennings where the map has the furniture shop. Seven points on five buildings (91, 92, 93, 94, 109, 156 and 252) now follow the fitted buildings. They moved between 1.5 m, at the north end of the Brunswick, and 13 m, at the south corner of Jennings. The corner of the livery, 210, keeps its place. Eight photographs agree on it and so does the map.
 
-The first block is Commercial Street north of Main, from N and O:
+N and O moved 6 and 8 m with their lenses 3 to 5% wider. They now fit distant buildings a little worse: the schoolhouse windows in N went from under 2.1 to 2.8 px. AN had no other surveyed point to hold it and moved 25 m, to the east boardwalk near Main. T moved 5 m, mostly along its line of sight.
 
-| Site | RMS at 900 px, N and O | Cameras from the neighbours only | Limits |
-| --- | --- | --- | --- |
-| New England House | 1.2 and 1.6 px | 1.6 and 1.9 px | The ridge, rear depth and chimney are estimates. |
-| Furniture shop beside it | 1.3 and 1.1 px | 1.4 and 1.2 px | The south corner is tied to the hotel. |
-| East corner shops | 1.4 and 0.8 px | 2.3 and 3.5 px | O shows only the north edge, so the sizes rest on N. The covered walk in O is not modeled. |
+**Commercial Street between Washington and Main.** Errors are RMS at 900 px. The last column uses cameras fitted without the building.
 
-Positions along the street are the least certain, about ±0.4 m. The fit puts the north end of the furniture shop at station −156.2 m. The shop next door was placed separately at −156.9 m before any of these fits and now starts where the furniture shop ends. `commercial.py` reads that joint and the end of the boardwalk from the fitted files. If a new fit moves the joint, `town.py` asks for the footprint of S396 in `register.json` to be brought up to date.
+| Site | Along the street, m | Photographs | Error, px | Cameras from neighbours, px |
+| --- | --- | --- | --- | --- |
+| S132 Gabled house | 103.5–112.6 ± 1.0 | T, AN, N, O | 1.6–2.2 | 1.8–2.3 |
+| S394 Furniture shop and beer hall | 116.3–130.7 ± 0.4 | AN, N, O | 3.1–4.3 | 3.2–4.6 |
+| S139 San Francisco Store | 130.7–139.4 ± 0.3 | AN, AJ, N, O | 1.5–2.5 | 1.8–2.8 |
+| S140 W. A. Jennings | 139.4–148.7 ± 0.3 | AN, N, O | 1.7–2.6 | 1.9–2.6 |
+| S397 Furniture shop | 148.7–157.2 ± 0.3 | N, O | 1.1–1.3 | 1.1–1.4 |
+| S398 New England House | 157.2–176.5 ± 0.3 | N, O | 1.3–1.6 | 1.4–1.7 |
+| S123 Livery stable | 110.9–120.5 ± 0.3 | N, O | 1.3–1.4 | 1.5–1.8 |
+| S404 Shop beside the livery | 120.5–129.1 ± 0.3 | N, O | 2.1 | 2.1 |
+| S127 Brunswick Hotel | 130.4–159.0 ± 0.4 | N, O, AL | 1.0–2.1 | 1.2–2.2 |
+| S405 East corner shops | 159.0–169.4 ± 0.3 | N, O | 0.9–1.3 | 1.3–1.5 |
 
-AL gives a separate limit on New England House. Nothing on this lot rises above row 564 there. The fitted cornice passes it by 1 to 2 px at 900 wide, which is within the error of AL itself.
+- **The 1884 map** gives the lot lines within 0.6 m. AL is a separate test. It sees the whole front of the Brunswick from King Street with 28 other surveyed points around it. With AL in the fit the hotel comes out at 28.6 ± 0.3 m, and the camera of AL moves only 0.3 m.
+- **Taken out.** S395 stood on ground that the map and photographs give to other buildings. S396 rested on point 221, a parapet of the 1860s that is gone in AN, N and O, and is now a question for review. S403 was a low shop north of the livery. AJ, N and O all show the wall of the clothing shop through that lot, so it is open ground.
+- **Raised buildings.** Some of these houses were jacked up in these years. Heights therefore rest on N and O where they show them, and the earlier photographs mostly settle shapes and widths. The San Francisco Store reads the same height within a few centimetres in AN, AJ, N and O. That suggests it was not raised between them.
+- **Weakest.** S394 combines three small structures, seen well only in AN. AL still puts the cornice of New England House about 5 px too high. The covered walk at the east corner in O is not modeled.
+- **Changing boards.** The San Francisco Store and Miner's Supplies share a front in different photographs, as do Furniture and Beer Hall. The walk follows N.
 
 ### Comparing fits across the city
 
@@ -235,27 +249,15 @@ Each column refits its own local cameras. Distances are measured in the resized 
 
 The diagonal beside the tower in F suggests a stair. The south entrance, landing height, hillside cut, precise opening dimensions, colors and interior glow are inferred. `plymouth_church.py` generates the walls and all twelve walking surfaces from the same dimensions. Both Mill phases use the same church.
 
-### Commercial Street storefronts
+### The bank on Commercial Street
 
-[Walk with all four drafts](http://127.0.0.1:3000/?place=store&street=1) or [compare the adjoining shops in AN](http://127.0.0.1:3000/fit.html?site=S139&photo=AN&street=1). In **Views**, turn on the violet guides to see neighboring fits where both buildings have observations. Their guides cannot be picked. **Walk with all four drafts** previews the current edit with the other three starting fits, without saving any of them to the walk.
+[Open the draft](http://127.0.0.1:3000/fit.html?site=S138&photo=AO). It fits AO and M with 13 picks, 24.06 → 15.87 px, and checks N and O with 3 picks, 10.30 → 5.03 px, in native pixels. The other shop fronts that had drafts here are now measured in `buildings/`.
 
-The four studies use 108 observations from six scans. For the west shops, the cornice ends from Viewfinder are supplemented by hand picks on the short return, window openings and capitals. N and O show both sides of the street. O is the January 1880 snow scene. The table gives native-pixel RMS before and after fitting dimensions. Both columns use the revised opening counts. The check views were excluded from each building’s adjustment, though some of their marks contributed to the underlying cameras and initial geometry. The oblique views are close in bearing, so these checks give limited information about depth.
+The trim recess reaches its 0.33 m bound. The checks cover only the distant cornice. The three arches in AO still have appreciable errors. One window on the south return comes from intersecting image rays in AO with the assumed wall plane and is excluded from scoring. The footprint, the landing at control 82, the two walk phases, street profile and camera poses remain fixed.
 
-| Building | Fitting photos | Check photos | Fit RMS, px | Check RMS, px |
-| --- | --- | --- | --- | --- |
-| [San Francisco Store](http://127.0.0.1:3000/fit.html?site=S139&photo=AN&street=1) | AN, N, AJ · 16 picks | O · 6 picks | 55.79 → 12.71 | 37.78 → 18.59 |
-| [W. A. Jennings](http://127.0.0.1:3000/fit.html?site=S140&photo=AN&street=1) | AN, N · 12 picks | O · 4 picks | 44.54 → 7.75 | 27.99 → 9.52 |
-| [Brunswick Hotel](http://127.0.0.1:3000/fit.html?site=S127&photo=N) | N · 28 picks | O · 26 picks | 27.94 → 6.39 | 35.76 → 12.08 |
-| [Dexter Horton & Co.](http://127.0.0.1:3000/fit.html?site=S138&photo=AO) | AO, M · 13 picks | N, O · 3 picks | 24.06 → 15.87 | 10.30 → 5.03 |
+In the east arcade, AK and AM have identical optical centers. They give a useful view of the earlier awning but no second baseline for its projection into the road. Individual post matches to the later arcade in M are uncertain, so the posts stay as drawn. The fitter warns when enabled measurements share a camera position, including across the fit/check split.
 
-- **West shops.** AN shows one loft sash at the San Francisco Store and five capitals separating four bays at Jennings. The store’s display ledge is harder to locate in the street views. The names identify the sites across several dates. Tenancy, lettering and door details in 1878 remain uncertain.
-- **Brunswick.** N and O show 13 sash centers in each of two rows. The middle row has arched trim and the upper row has straight heads. Only N contributes to the solve. Seven broad lower openings are an interpretation of the shopfront below those rows.
-- **Bank.** The trim recess reaches its 0.33 m bound. The checks cover only the distant cornice. The three arches in AO still have appreciable errors. One window on the south return comes from intersecting image rays in AO with the assumed wall plane. It is excluded from scoring. The landing at control 82, the two walk phases, street profile and camera poses remain fixed.
-- **East arcade.** AK and AM have identical optical centers. They give a useful view of the earlier awning but no second baseline for its projection into the road. Individual post matches to the later arcade in M are uncertain. The posts stay as drawn. The fitter now warns when enabled measurements share a camera position, including across the fit/check split.
-
-The storefront controls fix lot widths, depths and floor elevations. Setback displaces a shop inward and end skew changes the difference between its two ends. The map and walking collisions use the same shear as the mesh. Cornice height scales above the floor. Individual shifts then move the display ledge, capitals or sash rows. The bank has a fixed footprint and separate arch and trim controls. These adjustments cannot determine when timber structures were raised or lowered.
-
-Run `python3 town.py` to regenerate `public/survey/architecture.json` and `public/survey/storefronts.json` together. The latter contains compressed alternative details built with the town generator. Applying a draft substitutes those openings on every tile load. The ordinary walk uses the original geometry. `npm run build` writes importable fits under `dist/survey/` for S139, S140, S127 and S138. The observations, assumed opening layout and withheld views are in `fit_storefronts.py`.
+Run `python3 town.py` to regenerate `public/survey/architecture.json` and `public/survey/storefronts.json` together. The latter holds the compressed window on the return. `npm run build` writes the importable fit to `dist/survey/S138-fit.json`. The observations are in `fit_storefronts.py`.
 
 ### Extending the editor
 
@@ -431,13 +433,13 @@ The default 1878 walk has 295 modeled sites including detached sheds and warehou
 
 ## Commercial Street from Mill through Main
 
-[Walk north](http://127.0.0.1:3000/?place=commercial) or open the [plan and grade](http://127.0.0.1:3000/commercial.html). The diagram is generated from the same mesh schedule, walk panels and inventory as the viewer. Select a footprint for sources. The diagram shows the 24 frontages in `commercial.py` and `buildings/`, the two Mill corners and the San Francisco Hotel. This pass reworks eight sites and adds sixteen, including R267 from the research queue. Eleven of the 24 have at least one solved feature. Thirteen use photographic estimates. A continuous awning sometimes covers several shops whose dividing walls we cannot see. One volume can therefore represent several establishments.
+[Walk north](http://127.0.0.1:3000/?place=commercial) or open the [plan and grade](http://127.0.0.1:3000/commercial.html). The diagram is generated from the same mesh schedule, walk panels and inventory as the viewer. Select a footprint for sources. The diagram shows the 21 frontages in `commercial.py` and `buildings/`, the two Mill corners and the San Francisco Hotel. Ten of the 21 are fitted to photographs. The others are photographic estimates around a few solved features. A continuous awning sometimes covers several shops whose dividing walls we cannot see. One volume can therefore represent several establishments.
 
 | Walking start | Comparison | What to check |
 | --- | --- | --- |
 | [East boardwalk](http://127.0.0.1:3000/?place=arcade) | [M](http://127.0.0.1:3000/?photo=M&split=1), AK, AM | Roof posts, stairs and exposed timber along the Washington crossing |
 | [Horton bank](http://127.0.0.1:3000/?place=bank) | [AO](http://127.0.0.1:3000/?photo=AO&split=1), M | Three arches and the fixed top step at control 82. The local boards change in AO. The AO camera lies inside the provisional shop across the road. A reversible photo cutaway opens this sightline. |
-| [Brunswick](http://127.0.0.1:3000/?place=brunswick) | [N](http://127.0.0.1:3000/?photo=N&split=1), O | The 31.51 m span between controls 252 and 156, three floors and low shops on either side |
+| [Brunswick](http://127.0.0.1:3000/?place=brunswick) | [N](http://127.0.0.1:3000/?photo=N&split=1), O | Thirteen windows in each upper row, the bracketed cornice and low shops on either side. AL shows the whole front from the south. |
 | [New England House](http://127.0.0.1:3000/?place=newengland) | N, O | Five third-floor windows over six in two groups, eight shop openings and the bracketed cornice. Fitted in `buildings/S398.json`. |
 | [Arlington House](http://127.0.0.1:3000/?place=arlington) | [AL](http://127.0.0.1:3000/?photo=AL&split=1), W | The northwest corner is solved. AL gives the short front and the long south return. The hotel is supported by 1881. Its inclusion in 1878 is provisional. |
 
@@ -936,7 +938,7 @@ The snapshot in public/survey/controls.json records station IDs, date windows, p
 | K · Mill Street east | 1871 or later | 18 | 2.93 px | Paired finials set an 18.4 m frontage. The fixed camera is only about 0.12 m above the estimated wharf. |
 | L · Mill Street west | 1874 | 16 | 2.40 px | Kellog’s reverse view places the furniture store, Wisconsin House and the harness sign. |
 | M · Commercial Street north | 1877–81 | 18 | 3.05 px | The bank, projecting clothing sign and two cornices define the view toward Mill. |
-| N · Commercial Street shops | 1877–81 | 26 | 2.03 px | Two upper corners set a 31.5 m frontage on the Brunswick. The bank and corner shops repeat in M. |
+| N · Commercial Street shops | 1877–81 | 26 | 2.03 px | The survey set a 31.5 m frontage on the Brunswick, since corrected to 28.6 m. The bank and corner shops repeat in M. |
 | O · Commercial Street in snow | 10 January 1880 | 20 | 2.13 px | This later photograph checks the neighboring shop fronts. |
 | P · The Lava Beds | 1865–77 | 19 | 4.77 px | Earlier view from South Second toward both hotel peaks. The low houses and sheds are approximate. |
 | Q · Cherry from Front | 1871–88 | 9 | 2.80 px | Shop parapets and chimneys align the street. The station date range is wide. |

@@ -15,6 +15,12 @@ photos = {q['letter']:q for q in json.loads((survey/'controls.json').read_text()
 sizes = json.loads((survey/'thumb/sizes.json').read_text())
 
 
+def dated(letter):
+    """The years a photograph may have been taken."""
+    first, last = [d and d[:4] for d in (photos[letter]['window'].get(f'captured_at_{k}') for k in ('lower', 'upper'))]
+    return first if first == last else f'{first}-{last[2:]}' if first and last else f'{first} or later' if first else f'by {last}' if last else 'undated'
+
+
 def project(letter, points, width=None):
     """Pixel positions of one point or a list of points.
 

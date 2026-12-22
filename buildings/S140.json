@@ -1,0 +1,39 @@
+{
+ "about": ["W. A. Jennings", "Brick store with an iron front of four tall bays. The sign over the parapet in AN names groceries, hardware, wines, liquors and cigars. The 1884 plan marks one storey of brick."],
+ "district": "Commercial Street",
+ "at": ["wall", "south"],
+ "facing": "east",
+ "sizes": {"wall": -11.956, "south": -148.687, "wide": 9.337, "floor": -51.463, "crown": -44.541, "ledge": -45.62, "ledgeout": 0.464, "ledgel": -0.088, "ledger": 9.812,
+  "iron": 0.097, "pier1": 0.009, "pier2": 2.323, "pier3": 4.589, "pier4": 6.77, "pier5": 9.101, "head": -46.3, "capital": -46.862,
+  "signl": 3.73, "signr": 7.045, "signlow": -45.447, "signhigh": -44.493},
+ "priors": {"wall": [-12.3, 1], "floor": [-51.4, 0.5], "crown": [-44.2, 1], "ledge": [-45.2, 1], "ledgeout": [0.7, 0.4], "ledgel": [0, 0.5], "ledger": [9.1, 0.7],
+  "iron": [0.12, 0.03], "pier1": [0.4, 0.5], "pier2": [2.6, 1], "pier3": [4.6, 1], "pier4": [6.7, 1], "pier5": [8.7, 0.7], "head": [-46.3, 1], "capital": [-47, 1],
+  "signl": [4, 2], "signr": [6.6, 2], "signlow": [-45, 1], "signhigh": [-43.6, 1]},
+ "plan": {"south": [-147.8, 0.6], "wide": [9.2, 0.6]},
+ "touches": {"south": ["S397", "south+wide"]},
+ "pieces": {
+  "front": {"kind": "walls", "x": [0, "wide"], "y": [0, 22], "z": ["floor", "crown"], "paint": 17, "trim": 17},
+  "ledge": {"kind": "cornice", "x": ["ledgel", "ledger"], "top": "ledge", "out": "ledgeout", "high": 0.35, "end": 0, "brackets": 5, "drop": 0.9},
+  "shops": {"kind": "bays", "on": [0, "-iron", 0], "piers": ["pier1", "pier2", "pier3", "pier4", "pier5"], "wide": 0.34, "z": ["floor", "capital"], "transom": 1.1, "panes": 2, "rows": 1, "sill": 0.25, "doors": [2, 3]},
+  "frieze": {"kind": "sign", "x": ["pier1", "pier5"], "z": ["capital", "head+.5"], "out": "iron+.05", "paint": 4},
+  "sign": {"kind": "sign", "x": ["signl", "signr"], "z": ["signlow", "signhigh"], "out": 0.12, "text": "W. A. JENNINGS"}
+ },
+ "footprint": ["front"],
+ "guessed": ["Depth of 22 m", "Whether the board above the parapet was still up in 1878", "Which bays held doors"],
+ "points": {"94": "ledge left outer", "93": "ledge right outer"},
+ "fit": ["AN", "N", "O"],
+ "picks": {
+  "AN": {
+   "ledge left wall": [28, 125], "front left top to front right top": [[45, 46], [195, 80]],
+   "shops pier 1": [40, null], "shops pier 2": [148, null], "shops pier 3": [242, null], "shops pier 4": [323, null], "shops pier 5": [401, null],
+   "shops top left": [39, 218], "shops top right": [400, 273], "shops foot left": [40, 572], "shops foot right": [402, 557],
+   "sign left bottom": [205, 143], "sign right bottom": [330, 170], "sign left top": [207, 78], "sign right top": [330, 108]
+  },
+  "N": {
+   "ledge left wall": [601, 624], "shops top right": [664, 687], "front right bottom to front right top": [[662, 850], [662, 740]]
+  },
+  "O": {
+   "ledge left wall": [563, 576], "shops top right": [640, 648], "front right bottom to front right top": [[639.5, 830], [639.5, 700]]
+  }
+ }
+}

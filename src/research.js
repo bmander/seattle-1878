@@ -228,7 +228,7 @@ export function chapters(site) {
   if (id === "S141") add("Occidental Hotel");
   if (id === "S143") add("The livery behind the Occidental · S143");
   if (id === "S384") add("San Francisco Hotel grade");
-  if (["S127","S138","S139","S140"].includes(id)) add("Commercial Street storefronts");
+  if (id === "S138") add("Commercial Street storefronts");
   if (["S406","S408"].includes(id)) add("Felker House on Jackson Street · S406");
   if (["S432","S433"].includes(id)) add("The grove from the cupola and the Plummer home","Two distinct camera angles");
   if (id === "S438") add("The gable across Main");

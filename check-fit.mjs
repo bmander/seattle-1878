@@ -20,7 +20,7 @@ import {
   transform,
 } from "./src/fitGeometry.js";
 import { extend } from "./src/city.js";
-import { measures, fit, rms, refit, sharedCenters, streetFits } from "./src/fitSolver.js";
+import { measures, fit, rms, refit, sharedCenters } from "./src/fitSolver.js";
 import { applySite, pickedSite } from "./src/fitWalk.js";
 import survey from "./public/survey/controls.json" with { type: "json" };
 import chimney from "./public/survey/chimney.json" with { type: "json" };
@@ -91,7 +91,7 @@ for (const [id, site] of Object.entries(sites)) {
     const check = (r) => r.check && r.enabled;
     assert.equal(
       rows.length,
-      { S004: 15, S006: 33, S007: 16, S068: 18, S000: 88, S001: 28, S002: 20, S005: 25, S441: 24, S072: 22, S260: 25, S063: 47, S064: 52, S273: 13, S274: 14, S141: 83, S406: 29, S139: 22, S140: 16, S127: 54, S138: 16 }[id],
+      { S004: 15, S006: 33, S007: 16, S068: 18, S000: 88, S001: 28, S002: 20, S005: 25, S441: 24, S072: 22, S260: 25, S063: 47, S064: 52, S273: 13, S274: 14, S141: 83, S406: 29, S138: 16 }[id],
     );
     assert(rows.some(check) && rms(next) < rms(rows));
     // These drafts improve the training photos but lose on the checks.
@@ -131,7 +131,7 @@ for (const [id, site] of Object.entries(sites)) {
     truth = prior.map((x, i) =>
       fixed(site, i)
         ? x
-        : x + [0.21, id === "S138" ? -0.1 : -0.53, 0.17, 0.22, id === "S139" ? 0.12 : -0.18][i - 6],
+        : x + [0.21, -0.1, 0.17][i - 6],
     );
     assert(valid(site, truth));
   }
@@ -175,25 +175,8 @@ for (const [id, site] of Object.entries(sites)) {
     near(xyz[1], to[1]);
     near(to[4] - from[4], (truth[3] * Math.PI) / 180);
     if (site.front) {
-      const shear = to[5] || 0;
-      near(shear, site.patch ? truth[7] / site.size[0] : 0);
       assert.deepEqual(copy.place.bankStep, city.place.bankStep);
       assert.deepEqual(copy.place.commercialWalks, city.place.commercialWalks);
-      if (site.patch) {
-        const terrain = extend({}, copy);
-        for (const u of [-0.4, 0.4]) {
-          const [a, b, w, d, angle] = to;
-          const x = u * w,
-            y = -d / 2 + x * shear;
-          const ok = (dy) =>
-            terrain.valid(
-              a + x * Math.cos(angle) - (y + dy) * Math.sin(angle),
-              b + x * Math.sin(angle) + (y + dy) * Math.cos(angle),
-            );
-          assert(!ok(0.12));
-          assert(ok(-0.61));
-        }
-      }
     }
   }
   if (id === "S406") {
@@ -387,27 +370,6 @@ for (const [id, site] of Object.entries(sites)) {
       assert.equal(detail.userData.fitSite, id);
       assert(detail.geometry.attributes.position.count > 0);
     }
-    if (site.patch?.tile === tile) {
-      const detail = group.children[1];
-      assert.equal(pickedSite({ object: detail, face: { a: 0 } }), id);
-      const index = object.geometry.index;
-      const [a, b] = site.patch.hide;
-      let hidden = 0;
-      for (let j = 0; j < index.count; j += 3) {
-        const i = index.getX(j);
-        if (i < a || i >= b) continue;
-        assert.equal(index.getX(j + 1), i);
-        assert.equal(index.getX(j + 2), i);
-        hidden++;
-      }
-      assert(hidden > 100);
-      const verts = detail.geometry.attributes.position;
-      for (const [first, end, param] of site.patch.bands) {
-        assert(first >= 0 && end <= verts.count && first < end);
-        assert(Object.values(site.bands).includes(param));
-        assert(Number.isFinite(verts.getY(first)));
-      }
-    }
     if (site.windows) {
       const bands = new Map();
       for (const [a, b, param] of site.windows) for (let i = a; i < b; i++) bands.set(i, param);
@@ -428,31 +390,26 @@ console.log(
   "Verified camera projections, multi-view fits, locks, exclusions, mesh ranges and collision updates.",
 );
 
-// Apply all four together to the same streamed tile, then reload it.
-// A neighbor must not acquire duplicate overlays or the wrong picking ID.
+// The bank is the only street front still drafted. It keeps its step,
+// and the route past it stays open. A reload does not repeat the overlay.
 {
-  const fits = streetFits(views);
-  assert.equal(Object.keys(fits).length, 4);
+  const { params } = JSON.parse(fs.readFileSync("dist/survey/S138-fit.json"));
   const info = structuredClone(city);
-  const apply = Object.entries(fits).map(([id, params]) => {
-    assert.deepEqual(params, JSON.parse(fs.readFileSync("dist/survey/" + id + "-fit.json")).params);
-    return applySite(info, id, params);
-  });
-  const tile = sites.S139.patch.tile;
+  const apply = applySite(info, "S138", params);
+  const tile = sites.S138.addition.tile;
   const bytes = gunzipSync(fs.readFileSync("public/coast/" + tile + ".bin"));
   for (let n = 0; n < 2; n++) {
     const group = new T.Group();
     decode(bytes, JSON.parse(bytes.subarray(0, bytes.indexOf(10))), group, new T.MeshBasicMaterial());
-    for (const fn of apply) fn(group);
-    const ids = group.children.slice(1).map((object) => pickedSite({ object, face: { a: 0 } }));
-    assert.deepEqual(ids.sort(), Object.keys(fits).sort());
-    assert.equal(group.children[0].userData.fitted.length, 4);
+    apply(group);
+    assert.deepEqual(group.children.slice(1).map((object) => pickedSite({ object, face: { a: 0 } })), ["S138"]);
+    assert.equal(group.children[0].userData.fitted.length, 1);
   }
   const t = extend({}, info, true);
   for (let v = -180; v <= -76; v += 0.25) assert(t.valid(...world([0, v, 0])));
   const [u, v, z] = city.place.bankStep;
   near(t.height(...world([u + 0.45, v - 0.5, 0])), z, 0.001);
-  console.log("Four Commercial Street drafts, shared tile reload, route and bank step verified.");
+  console.log("Bank draft, tile reload, route and bank step verified.");
 }
 
 // Reproduce the one-pick experiment without seeding the ordinary draft.

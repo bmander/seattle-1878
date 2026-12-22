@@ -2367,24 +2367,24 @@
      [
       [
        [
-        -122.33404865,
-        47.60073109
+        -122.33404594,
+        47.60071708
        ],
        [
-        -122.33404865,
-        47.60062829
+        -122.33404594,
+        47.60063079
        ],
        [
-        -122.33376936,
-        47.60062829
+        -122.33373074,
+        47.60063079
        ],
        [
-        -122.33376936,
-        47.60073109
+        -122.33373074,
+        47.60071708
        ],
        [
-        -122.33404865,
-        47.60073109
+        -122.33404594,
+        47.60071708
        ]
       ]
      ]
@@ -2392,12 +2392,12 @@
    },
    "properties": {
     "id": "S123",
-    "name": "Livery",
+    "name": "Livery stable",
     "district": "Commercial Street",
     "stage": "control",
     "control_ids": "YDUYOODIGJYL2",
     "views": "N O AD AG AH AI AJ AV",
-    "notes": "The south parapet is visible across several dates. A broad stable opening and rear shed depth are inferred.",
+    "notes": "Tall false front over a long pitched roof. O reads Livery on its board. The stable is in every photograph of the street from the 1860s on. Guessed: Depth of 24 m. Width of the stable door. Eaves, hidden by the shop next door. Loft windows, faint in O. How far north its awning ran. North and rear walls.",
     "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
    }
   },
@@ -2410,24 +2410,24 @@
      [
       [
        [
-        -122.33404788,
-        47.60052791
+        -122.33404019,
+        47.60054116
        ],
        [
-        -122.33405381,
-        47.60024457
+        -122.33404019,
+        47.60028439
        ],
        [
-        -122.33373466,
-        47.60024151
+        -122.33371302,
+        47.60028439
        ],
        [
-        -122.33372872,
-        47.60052485
+        -122.33371302,
+        47.60054116
        ],
        [
-        -122.33404788,
-        47.60052791
+        -122.33404019,
+        47.60054116
        ]
       ]
      ]
@@ -2440,7 +2440,7 @@
     "stage": "control",
     "control_ids": "AXTSDGTDXVE5G JAHBXASVV5VSG",
     "views": "N O AL",
-    "notes": "31.51 m baseline. Two floors of arched sash above storefronts and a deep corbelled cornice. The rear theatre volume is uncertain.",
+    "notes": "Three storeys with thirteen windows in each upper row, arched below and square above. The 1884 plan gives the length of the front. Guessed: Depth of 25 m, from the 1884 plan. Count and spacing of the shop openings. Lettering of the board. Place of the chimney along the depth. The San Francisco Store board in N, taken to hang from this wall. North, south and rear walls.",
     "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
    }
   },
@@ -2496,24 +2496,24 @@
      [
       [
        [
-        -122.33432136,
-        47.60071301
+        -122.33432679,
+        47.60070112
        ],
        [
-        -122.33432135,
-        47.60078685
+        -122.33432679,
+        47.60078324
        ],
        [
-        -122.33454745,
-        47.60078685
+        -122.33469918,
+        47.60078324
        ],
        [
-        -122.33454745,
-        47.60071301
+        -122.33469918,
+        47.60070112
        ],
        [
-        -122.33432136,
-        47.60071301
+        -122.33432679,
+        47.60070112
        ]
       ]
      ]
@@ -2521,12 +2521,12 @@
    },
    "properties": {
     "id": "S132",
-    "name": "Bookbinder frontage",
+    "name": "Gabled house at Washington Street",
     "district": "Commercial Street",
     "stage": "control",
     "control_ids": "5QKPHVUOXSZOE",
     "views": "N O T AI AN",
-    "notes": "The pole meets the tall roofline in N. Short frontage and larger rear volume inferred from the 1884 bookbindery lot.",
+    "notes": "Long two-storey house, gable to the street, with a flagpole at its peak. AN shows the shingled south slope, two upper windows, an awning and L. A. Treen's board. T shows its long roof from across the bay, which places it along the street. A brick building replaced it by the 1884 plan. Guessed: What stood under the south end of the awning, beside the house. Shop openings on the ground floor. North and rear walls. Depth, from the far end of the ridge in AN.",
     "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
    }
   },
@@ -2582,24 +2582,24 @@
      [
       [
        [
-        -122.33434476,
-        47.60054545
+        -122.33433424,
+        47.60046071
        ],
        [
-        -122.33434476,
-        47.60059654
+        -122.33433424,
+        47.60053896
        ],
        [
-        -122.33451765,
-        47.60059654
+        -122.33456964,
+        47.60053896
        ],
        [
-        -122.33451766,
-        47.60054545
+        -122.33456964,
+        47.60046071
        ],
        [
-        -122.33434476,
-        47.60054545
+        -122.33433424,
+        47.60046071
        ]
       ]
      ]
@@ -2612,7 +2612,7 @@
     "stage": "control",
     "control_ids": "EIEHB2N6GCTLM WQUVD2M5MME4C",
     "views": "N O AJ AN",
-    "notes": "AN shows the bracketed cornice. N shows the miners’ supplies sign. The later shop name may differ.",
+    "notes": "Clapboard store with a loft behind a bracketed false front. AN and O name it on the projecting board. In N the board reads Miner's Supplies. Guessed: Depth of 18 m. Roof behind the false front. Which board hung here in 1878: O has a lower and longer one.",
     "source": "https://viewfinder.bmander.com/world?sta=G54BVEVXUXTG6&focus=X7IVS2L5HICV2"
    }
   },
@@ -2625,24 +2625,24 @@
      [
       [
        [
-        -122.33435686,
-        47.6004895
+        -122.33432808,
+        47.60037683
        ],
        [
-        -122.33435686,
-        47.60054473
+        -122.33432808,
+        47.60046081
        ],
        [
-        -122.33452976,
-        47.60054473
+        -122.33462067,
+        47.60046081
        ],
        [
-        -122.33452976,
-        47.6004895
+        -122.33462067,
+        47.60037683
        ],
        [
-        -122.33435686,
-        47.6004895
+        -122.33432808,
+        47.60037683
        ]
       ]
      ]
@@ -2655,7 +2655,7 @@
     "stage": "control",
     "control_ids": "TDLOIAHJ67ZNI MGQ5XILY2FG64",
     "views": "N O AN",
-    "notes": "N and AN constrain the short parapet and the tall divided glazing. The sign refers to an earlier occupant.",
+    "notes": "Brick store with an iron front of four tall bays. The sign over the parapet in AN names groceries, hardware, wines, liquors and cigars. The 1884 plan marks one storey of brick. Guessed: Depth of 22 m. Whether the board above the parapet was still up in 1878. Which bays held doors.",
     "source": "https://viewfinder.bmander.com/world?sta=G54BVEVXUXTG6&focus=X7IVS2L5HICV2"
    }
   },
@@ -8521,24 +8521,72 @@
      [
       [
        [
-        -122.33432362,
-        47.60059707
+        -122.33432779,
+        47.60053899
        ],
        [
-        -122.33432362,
-        47.6007122
+        -122.33432779,
+        47.60056691
        ],
        [
-        -122.33453641,
-        47.6007122
+        -122.33444519,
+        47.60056691
        ],
        [
-        -122.33453641,
-        47.60059708
+        -122.33444519,
+        47.60053899
        ],
        [
-        -122.33432362,
-        47.60059707
+        -122.33432779,
+        47.60053899
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33440529,
+        47.60056691
+       ],
+       [
+        -122.33440529,
+        47.60062434
+       ],
+       [
+        -122.33451168,
+        47.60062434
+       ],
+       [
+        -122.33451168,
+        47.60056691
+       ],
+       [
+        -122.33440529,
+        47.60056691
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.3343214,
+        47.60062434
+       ],
+       [
+        -122.33432139,
+        47.60066853
+       ],
+       [
+        -122.33448508,
+        47.60066853
+       ],
+       [
+        -122.33448508,
+        47.60062434
+       ],
+       [
+        -122.3343214,
+        47.60062434
        ]
       ]
      ]
@@ -8546,55 +8594,12 @@
    },
    "properties": {
     "id": "S394",
-    "name": "Beer Hall frontage",
+    "name": "Furniture shop and beer hall",
     "district": "Commercial Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "N O AI",
-    "notes": "N shows a projecting Beer Hall board and a lower shop beyond the miners’ supplies sign. Internal partitions unknown.",
-    "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S395",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33433093,
-        47.60039084
-       ],
-       [
-        -122.33433093,
-        47.60048887
-       ],
-       [
-        -122.33453042,
-        47.60048887
-       ],
-       [
-        -122.33453042,
-        47.60039084
-       ],
-       [
-        -122.33433093,
-        47.60039084
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S395",
-    "name": "West side · narrow display bays",
-    "district": "Commercial Street",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "N O",
-    "notes": "N shows dark, narrow openings beyond the two-storey shop. Wall depth and exact length inferred.",
+    "views": "N O AI AN",
+    "notes": "A small shop, a board fence and a one-storey shop with a bracketed cornice, from AN. AN reads Furniture on the small shop. In N a Beer Hall board hangs there instead. The 1884 plan shows a later saloon on the whole lot. Guessed: Depths behind the fronts. The shed behind the fence. Trade of the shop with the bracketed cornice.",
     "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
    }
   },
@@ -8602,42 +8607,20 @@
    "type": "Feature",
    "id": "S396",
    "geometry": {
-    "type": "MultiPolygon",
+    "type": "Point",
     "coordinates": [
-     [
-      [
-       [
-        -122.33432495,
-        47.60030908
-       ],
-       [
-        -122.33432495,
-        47.60039012
-       ],
-       [
-        -122.33453774,
-        47.60039012
-       ],
-       [
-        -122.33453774,
-        47.60030908
-       ],
-       [
-        -122.33432495,
-        47.60030908
-       ]
-      ]
-     ]
+     -122.33430862,
+     47.60039013
     ]
    },
    "properties": {
     "id": "S396",
-    "name": "Shop beside New England House",
+    "name": "Earlier parapet beside Jennings",
     "district": "Commercial Street",
-    "stage": "control",
+    "stage": "review",
     "control_ids": "YGJM4KPF5JJ2K",
-    "views": "N O AD AH AV",
-    "notes": "Tall false front with an upper sign panel in O and projecting cornice in N. The earlier parapet is a siting guide only.",
+    "views": "AD AH AV",
+    "notes": "A false front in views from the 1860s and early 1870s. The 1884 plan and photographs AN, N and O leave no lot for it. Determine which later building took its place.",
     "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
    }
   },
@@ -8650,24 +8633,24 @@
      [
       [
        [
-        -122.33433178,
-        47.60023426
+        -122.33433406,
+        47.60030013
        ],
        [
-        -122.33433178,
-        47.60030911
+        -122.33433406,
+        47.60037677
        ],
        [
-        -122.33455388,
-        47.60030911
+        -122.33455616,
+        47.60037677
        ],
        [
-        -122.33455388,
-        47.60023426
+        -122.33455616,
+        47.60030013
        ],
        [
-        -122.33433178,
-        47.60023426
+        -122.33433406,
+        47.60030013
        ]
       ]
      ]
@@ -8693,24 +8676,24 @@
      [
       [
        [
-        -122.33433452,
-        47.60006102
+        -122.3343365,
+        47.60012649
        ],
        [
-        -122.33433452,
-        47.60023426
+        -122.3343365,
+        47.60030003
        ],
        [
-        -122.33463376,
-        47.60023426
+        -122.33463574,
+        47.60030003
        ],
        [
-        -122.33463376,
-        47.60006102
+        -122.33463574,
+        47.6001265
        ],
        [
-        -122.33433452,
-        47.60006102
+        -122.3343365,
+        47.60012649
        ]
       ]
      ]
@@ -8901,49 +8884,6 @@
   },
   {
    "type": "Feature",
-   "id": "S403",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33404712,
-        47.6007882
-       ],
-       [
-        -122.33404712,
-        47.60073181
-       ],
-       [
-        -122.33388753,
-        47.60073181
-       ],
-       [
-        -122.33388753,
-        47.6007882
-       ],
-       [
-        -122.33404712,
-        47.6007882
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S403",
-    "name": "Washington crossing · low shop",
-    "district": "Commercial Street",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "N AD AJ",
-    "notes": "Low storefront immediately north of the livery in N. The assignment of the wall behind its awning is uncertain.",
-    "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
-   }
-  },
-  {
-   "type": "Feature",
    "id": "S404",
    "geometry": {
     "type": "MultiPolygon",
@@ -8951,24 +8891,24 @@
      [
       [
        [
-        -122.33404645,
-        47.60062766
+        -122.334051,
+        47.60063083
        ],
        [
-        -122.33404646,
-        47.60052872
+        -122.334051,
+        47.60055334
        ],
        [
-        -122.33386026,
-        47.60052872
+        -122.33387811,
+        47.60055334
        ],
        [
-        -122.33386026,
-        47.60062766
+        -122.33387811,
+        47.60063083
        ],
        [
-        -122.33404645,
-        47.60062766
+        -122.334051,
+        47.60063083
        ]
       ]
      ]
@@ -8976,12 +8916,12 @@
    },
    "properties": {
     "id": "S404",
-    "name": "Low shop north of Brunswick",
+    "name": "Shop between the livery and the Brunswick",
     "district": "Commercial Street",
     "stage": "estimate",
     "control_ids": "",
     "views": "N O",
-    "notes": "N and O show a distinct step between the tall hotel and the stable. The bracket sign faces the street in N.",
+    "notes": "One tall storey with a plain cornice. N and O show a long awning continuing from the livery and a lower canopy against the hotel. The 1884 plan has a brick block here. Guessed: Depth of 13 m. Shop openings, hidden by the awnings. Width of the lower canopy.",
     "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
    }
   },
@@ -8994,48 +8934,48 @@
      [
       [
        [
-        -122.33404946,
-        47.60024452
+        -122.33404548,
+        47.60028449
        ],
        [
-        -122.33404946,
-        47.6002058
+        -122.33404548,
+        47.60024824
        ],
        [
-        -122.33388987,
-        47.6002058
+        -122.33388589,
+        47.60024824
        ],
        [
-        -122.33388987,
-        47.60024452
+        -122.33388589,
+        47.60028449
        ],
        [
-        -122.33404946,
-        47.60024452
+        -122.33404548,
+        47.60028449
        ]
       ]
      ],
      [
       [
        [
-        -122.33404727,
-        47.60020535
+        -122.3340433,
+        47.60024779
        ],
        [
-        -122.33404727,
-        47.60014868
+        -122.3340433,
+        47.6001906
        ],
        [
-        -122.33384997,
-        47.60014868
+        -122.33384599,
+        47.6001906
        ],
        [
-        -122.33384997,
-        47.60020535
+        -122.33384599,
+        47.60024779
        ],
        [
-        -122.33404727,
-        47.60020535
+        -122.3340433,
+        47.60024779
        ]
       ]
      ]
@@ -9043,12 +8983,12 @@
    },
    "properties": {
     "id": "S405",
-    "name": "Main Street · east corner shops",
+    "name": "Shops south of the Brunswick",
     "district": "Commercial Street",
     "stage": "estimate",
     "control_ids": "",
     "views": "N O AJ",
-    "notes": "A low shop against the Brunswick and a taller false front on the corner. O shows a covered walk here in January 1880 that N does not. Guessed: Depths of 12 and 15 m. Slope of the low shop's roof. Extent of the dark boarding on Main Street, cut by the edge of N.",
+    "notes": "A low shop against the Brunswick and a taller false front. The 1884 plan has another shop on the corner of Main, where N shows open ground. O shows a covered walk here in January 1880 that N does not. Guessed: Depths of 12 and 15 m. Slope of the low shop's roof. Extent of the dark boarding on Main Street, cut by the edge of N.",
     "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
    }
   },

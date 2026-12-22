@@ -1,0 +1,51 @@
+{
+ "about": ["Brunswick Hotel", "Three storeys with thirteen windows in each upper row, arched below and square above. The 1884 plan gives the length of the front."],
+ "district": "Commercial Street",
+ "at": ["wall", "north"],
+ "facing": "west",
+ "sizes": {"wall": 9.291, "north": -130.417, "wide": 28.548, "floor": -51.8, "crown": -36.808, "proud": 0.936, "cap": -35.901, "capout": 0.214, "ledge": -46.773, "ledgeout": 0.719,
+  "first": 1.907, "step1": 2.08, "gap1": 0.144, "step2": 2.001, "gap2": 0.192, "step3": 2.189, "gap3": 0.008, "step4": 2.026,
+  "sill2": -45.893, "high2": 2.425, "sill3": -42.08, "high3": 2.394, "sash": 1.0, "head": -47.7},
+ "priors": {"wall": [9.3, 1], "floor": [-51.8, 0.5], "crown": [-36, 1], "proud": [1.3, 0.5], "cap": [-35, 1], "capout": [0.4, 0.3], "ledge": [-47.2, 1], "ledgeout": [0.8, 0.4],
+  "first": [1.2, 0.6], "step1": [2.1, 0.4], "gap1": [0.2, 0.3], "step2": [2.1, 0.4], "gap2": [0.2, 0.3], "step3": [2.1, 0.4], "gap3": [0.2, 0.3], "step4": [2.1, 0.4],
+  "sill2": [-46.2, 1], "high2": [2.4, 0.4], "sill3": [-42, 1], "high3": [2.4, 0.4], "sash": [1.0, 0.2], "head": [-47.7, 1]},
+ "plan": {"north": [-129.0, 0.6], "wide": [28.2, 0.6]},
+ "pieces": {
+  "front": {"kind": "walls", "x": [0, "wide"], "y": [0, 0.4], "z": ["floor", "crown-.05"], "paint": 4, "trim": 4},
+  "body": {"kind": "walls", "x": [0, "wide"], "y": [0.4, 25], "z": ["floor", "crown-1.2"], "paint": 18, "trim": 4},
+  "roof": {"kind": "gable", "x": [0, "wide"], "y": [0.4, 25], "eave": "crown-1.2", "ridge": "crown-.2", "over": 0.05},
+  "cornice": {"kind": "cornice", "x": [0, "wide"], "top": "crown", "out": "proud", "high": 0.75, "end": 0, "brackets": 14, "drop": 1.5},
+  "parapet": {"kind": "walls", "x": [0, "wide"], "y": [0, 0.5], "z": ["crown-.1", "cap-.05"], "paint": 4, "trim": 4, "footing": false},
+  "cap": {"kind": "cornice", "x": [0, "wide"], "top": "cap", "out": "capout", "high": 0.25, "end": 0},
+  "middle": {"kind": "windows", "at": ["first", "first+step1", "first+2*step1", "first+2*step1+gap1+step2", "first+2*step1+gap1+2*step2", "first+2*step1+gap1+3*step2", "first+2*step1+gap1+3*step2+gap2+step3", "first+2*step1+gap1+3*step2+gap2+2*step3", "first+2*step1+gap1+3*step2+gap2+3*step3", "first+2*step1+gap1+3*step2+gap2+3*step3+gap3+step4", "first+2*step1+gap1+3*step2+gap2+3*step3+gap3+2*step4", "first+2*step1+gap1+3*step2+gap2+3*step3+gap3+3*step4", "first+2*step1+gap1+3*step2+gap2+3*step3+gap3+4*step4"], "sill": "sill2", "high": "high2", "wide": "sash", "arched": true, "panes": [2, 2], "lit": [2, 7]},
+  "upper": {"kind": "windows", "at": ["first", "first+step1", "first+2*step1", "first+2*step1+gap1+step2", "first+2*step1+gap1+2*step2", "first+2*step1+gap1+3*step2", "first+2*step1+gap1+3*step2+gap2+step3", "first+2*step1+gap1+3*step2+gap2+2*step3", "first+2*step1+gap1+3*step2+gap2+3*step3", "first+2*step1+gap1+3*step2+gap2+3*step3+gap3+step4", "first+2*step1+gap1+3*step2+gap2+3*step3+gap3+2*step4", "first+2*step1+gap1+3*step2+gap2+3*step3+gap3+3*step4", "first+2*step1+gap1+3*step2+gap2+3*step3+gap3+4*step4"], "sill": "sill3", "high": "high3", "wide": "sash", "hood": {"high": 0.35, "side": 0.2, "out": 0.28}, "panes": [2, 2], "lit": [4]},
+  "ledge": {"kind": "cornice", "x": [0, "wide"], "top": "ledge", "out": "ledgeout", "high": 0.5, "end": 0, "brackets": 8, "drop": 0.7},
+  "shops": {"kind": "bays", "piers": {"first": 0.25, "step": "(wide-.5)/9", "count": 10}, "wide": 0.38, "z": ["floor", "head"], "transom": 0.7, "panes": 2, "doors": [2, 5, 8]},
+  "sign": {"kind": "sign", "x": ["wide*.5-4", "wide*.5+4"], "z": ["head+.05", "ledge-.1"], "out": 0.5, "text": "BRUNSWICK HOTEL"},
+  "board": {"kind": "sign", "on": [6.1, 0, 90], "x": [-3.84, -0.1], "z": [-46.57, -46.03], "out": 0, "text": "SAN FRANCISCO STORE", "paint": 4},
+  "chimney": {"kind": "chimney", "x": "wide*.42", "y": 5, "z": ["crown-1", "crown+1.2"], "wide": 0.9}
+ },
+ "footprint": ["body"],
+ "guessed": ["Depth of 25 m, from the 1884 plan", "Count and spacing of the shop openings", "Lettering of the board", "Place of the chimney along the depth", "The San Francisco Store board in N, taken to hang from this wall", "North, south and rear walls"],
+ "points": {"252": "cap left outer", "156": "cap right outer"},
+ "fit": ["N", "O", "AL"],
+ "picks": {
+  "AL": {
+   "front right bottom to front right top": [[1011.5, 640], [1011.5, 555]], "cornice left outer": [913, null],
+   "upper 1 middle": [926, null], "upper 7 middle": [964, null], "upper 13 middle": [1005, null]
+  },
+  "N": {
+   "cornice left outer": [1418, 361], "cornice left outer to cornice right outer": [[1440, 330], [1560, 163]], "cornice right outer": [1590, 128], "cornice right wall": [1644, 128],
+   "front left bottom to front left top": [[1449.5, 640], [1449.5, 420]], "front right bottom to front right top": [[1645, 640], [1644.5, 200]],
+   "ledge left outer": [1425, 726], "ledge right outer": [1604, 652],
+   "middle 1 middle": [1455, 627], "middle 2 middle": [1466, 620], "middle 3 middle": [1475, 616], "middle 4 middle": [1486, 611], "middle 5 middle": [1498, 605], "middle 6 middle": [1509, 600], "middle 7 middle": [1524, 594], "middle 8 middle": [1539, 588], "middle 9 middle": [1560, 580], "middle 10 middle": [1570, 575], "middle 11 middle": [1585, 568], "middle 12 middle": [1604, 561], "middle 13 middle": [1624, 550],
+   "upper 1 middle": [1455, 492], "upper 2 middle": [1466, 484], "upper 3 middle": [1475, 477], "upper 4 middle": [1486, 467], "upper 5 middle": [1498, 457], "upper 6 middle": [1509, 448], "upper 7 middle": [1524, 436], "upper 8 middle": [1539, 424], "upper 9 middle": [1554, 412], "upper 10 middle": [1569, 399], "upper 11 middle": [1585, 385], "upper 12 middle": [1603, 371], "upper 13 middle": [1623, 352]
+  },
+  "O": {
+   "cornice left outer": [1462, 274], "front left bottom to front left top": [[1502, 620], [1500, 330]], "front right bottom to front right top": [[1796, 560], [1784, 80]],
+   "ledge right outer": [1757, 574],
+   "middle 1 middle": [1508, 573], "middle 2 middle": [1524, 567], "middle 3 middle": [1537, 561], "middle 4 middle": [1554, 555], "middle 5 middle": [1571, 547], "middle 6 middle": [1588, 540], "middle 7 middle": [1610, 531], "middle 8 middle": [1633, 522], "middle 9 middle": [1657, 511], "middle 10 middle": [1681, 500], "middle 11 middle": [1704, 491], "middle 12 middle": [1731, 479], "middle 13 middle": [1762, 466],
+   "upper 1 middle": [1507, 430], "upper 2 middle": [1522, 418], "upper 3 middle": [1535, 407], "upper 4 middle": [1551, 394], "upper 5 middle": [1568, 381], "upper 6 middle": [1584, 367], "upper 7 middle": [1606, 349], "upper 8 middle": [1628, 331], "upper 9 middle": [1651, 314], "upper 10 middle": [1677, 293], "upper 11 middle": [1701, 272], "upper 12 middle": [1729, 250], "upper 13 middle": [1760, 224]
+  }
+ }
+}

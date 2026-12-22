@@ -1,13 +1,14 @@
 """Fit neighbouring buildings and the cameras that saw them, all at once.
 
-Every photograph named in a building's 'fit' may move a little (cameras.py)
-while the surveyed points stay where they are. That keeps one camera for the
-whole street, and lets the uncertainty of the camera reach the sizes.
+Every photograph named in a building's 'fit' may move (cameras.py) while the
+surveyed points stay where they are, apart from those that follow a building.
+That keeps one camera for the whole street, and lets the uncertainty of the
+camera reach the sizes. Lot lines of a map come in as priors.
 """
 import numpy as np
 from scipy.optimize import least_squares
 
-from cameras import LOOSE, Camera
+from cameras import NONE, Camera
 
 PICK, TOUCH = 1.5, .05  # expected errors: a pick in pixels at 900 wide, two touching walls in metres
 STEP = 1e-6
@@ -63,11 +64,11 @@ class Block:
         for b in buildings:
             limits = b.data.get('limits', {})
             known = b.points()
-            missing = [n for marks in (*b.data['picks'].values(), *limits.values())
+            missing = [n for marks in (*map(b.picks, b.data['picks']), *limits.values())
                        for k in marks for n in ends(k) if n not in known]
             assert not missing, f'{b.key} has no {missing}'
             for letter in b.data['fit']:
-                marks = {k: v for k, v in b.data['picks'][letter].items() if (b.key, letter, b.piece(k)) != leave}
+                marks = {k: v for k, v in b.picks(letter).items() if (b.key, letter, b.piece(k)) != leave}
                 if marks:
                     solved.add(letter)
                     self.views.append((b.key, letter, Sightings(marks)))
@@ -78,15 +79,16 @@ class Block:
                           if other in self.buildings]
         self.letters = [] if cameras else sorted(solved)
         self.fixed = {q: Camera(q) for q in letters} | (cameras or {})
-        self.columns = [(b.key, n) for b in buildings for n in b.data['priors']]
-        self.expected, self.loose = np.array([self.buildings[k].data['priors'][n] for k, n in self.columns], float).T
+        self.give = np.reshape([self.fixed[q].loose for q in self.letters], (-1, len(NONE)))
+        self.columns = [(b.key, n) for b in buildings for n in b.priors]
+        self.expected, self.loose = np.array([self.buildings[k].priors[n] for k, n in self.columns], float).T
         self.count = len(self.columns)
 
     def unpack(self, values):
         sizes = {k: dict(b.sizes) for k, b in self.buildings.items()}
         for (key, name), v in zip(self.columns, values):
             sizes[key][name] = v
-        turns = values[self.count:].reshape(-1, 6)*LOOSE
+        turns = values[self.count:].reshape(-1, len(NONE))*self.give
         return sizes, self.fixed | {q: Camera(q, t) for q, t in zip(self.letters, turns)}
 
     def seen(self, view, points, cameras):
@@ -126,7 +128,7 @@ class Block:
                 rows = [(n, self.seen(v, shifted, cameras)) for n, v in enumerate(self.views) if v[0] == key]
                 rows.append((ties, self.touching(sizes)))
             else:
-                letter = self.letters[(i-self.count)//6]
+                letter = self.letters[(i-self.count)//len(NONE)]
                 rows = [(n, self.seen(v, points[v[0]], cameras)) for n, v in enumerate(self.views) if v[1] == letter]
                 rows.append((controls, self.controls(cameras)))
             for n, row in rows:
@@ -136,20 +138,20 @@ class Block:
 
     def solve(self):
         start = np.r_[[self.buildings[k].sizes[n] for k, n in self.columns],
-                      *[self.fixed[q].correction/LOOSE for q in self.letters]]
+                      *[self.fixed[q].correction/self.fixed[q].loose for q in self.letters]]
         solved = least_squares(lambda v: np.concatenate(self.parts(v)), start, self.slopes,
                                x_scale=np.r_[self.loose, np.ones(len(start)-self.count)])
         assert solved.success, 'The block did not settle'
         self.sizes, self.cameras = self.unpack(solved.x)
         spread = np.sqrt(np.diag(np.linalg.inv(solved.jac.T@solved.jac)))
         self.spread = dict(zip(self.columns, spread))
-        self.drift = dict(zip(self.letters, spread[self.count:].reshape(-1, 6)*LOOSE))
+        self.drift = dict(zip(self.letters, spread[self.count:].reshape(-1, len(NONE))*self.give))
         return self
 
     def misses(self, key, letter, marks=None):
         """Distance in pixels at 900 wide for every pick of a building in a photograph."""
         b = self.buildings[key]
-        s = Sightings(b.data['picks'][letter] if marks is None else marks)
+        s = Sightings(b.picks(letter) if marks is None else marks)
         gap = np.sqrt(np.nansum(s.errors(self.cameras[letter], b.points(self.sizes[key]))**2, axis=1))
         return dict(zip(s.names, gap.tolist()))
 
@@ -162,5 +164,5 @@ def predict(buildings, key, letter=None, piece=None):
         cameras = Block([o for o in buildings if o is not b]).solve().cameras
         block = Block([b], cameras=cameras).solve()
         return {q: block.misses(key, q) for q in b.data['fit']}
-    group = {k: v for k, v in b.data['picks'][letter].items() if b.piece(k) == piece}
+    group = {k: v for k, v in b.picks(letter).items() if b.piece(k) == piece}
     return {letter: Block(buildings, leave=(key, letter, piece)).solve().misses(key, letter, group)}

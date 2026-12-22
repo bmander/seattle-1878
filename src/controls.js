@@ -1,0 +1,43 @@
+import survey from "../public/survey/controls.json" with { type: "json" };
+import corrections from "../cameras.json" with { type: "json" };
+import { fromScene } from "./coords.js";
+import { projectPoint } from "./photoGeometry.js";
+
+// The Viewfinder survey with the poses and points that building.py corrected
+// while fitting houses to the photographs. See cameras.py for the record.
+function turned(axes, [a, b, c]) {
+  const angle = Math.hypot(a, b, c);
+  if (!angle) return axes;
+  const [x, y, z] = [a, b, c].map((v) => v / angle),
+    s = Math.sin(angle),
+    k = Math.cos(angle),
+    t = 1 - k;
+  const rows = [
+    [t * x * x + k, t * x * y - s * z, t * x * z + s * y],
+    [t * x * y + s * z, t * y * y + k, t * y * z - s * x],
+    [t * x * z - s * y, t * y * z + s * x, t * z * z + k],
+  ];
+  return rows.map((row) => [0, 1, 2].map((i) => row.reduce((sum, v, j) => sum + v * axes[j][i], 0)));
+}
+function posed(q) {
+  const c = corrections.cameras[q.letter];
+  if (!c) return q;
+  const cam = q.cam.map((v, i) => v + c.move[i]);
+  const half = Math.atan(Math.tan((q.fov * Math.PI) / 360) / Math.exp(c.lens));
+  const place = fromScene({ x: cam[0], y: cam[2], z: -cam[1] });
+  return { ...q, ...place, cam, axes: turned(q.axes, c.turn), fov: (half * 360) / Math.PI };
+}
+function corrected(q) {
+  const marks = q.marks.map((m) => (corrections.points[m.i] ? { ...m, xyz: corrections.points[m.i] } : m));
+  if (!corrections.cameras[q.letter] && marks.every((m, i) => m === q.marks[i])) return q;
+  // The stored errors, in pixels at 900 wide, belong to the old poses and places.
+  const now = { ...posed(q) };
+  now.marks = marks.map((m) => {
+    const fit = projectPoint(now, m.xyz);
+    return { ...m, fit, err: 900 * Math.hypot(fit[0] - m.obs[0], (fit[1] - m.obs[1]) / q.aspect) };
+  });
+  now.rms = Math.sqrt(now.marks.reduce((sum, m) => sum + m.err ** 2, 0) / now.marks.length);
+  now.notes += " The buildings here have since been fitted to the photographs and the 1884 map, which moved this view or its marks.";
+  return now;
+}
+export const photos = survey.photos.map(corrected);

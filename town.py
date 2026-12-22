@@ -18,6 +18,8 @@ root=Path("public/coast");root.mkdir(exist_ok=True)
 survey=json.loads(Path('public/survey/controls.json').read_text())
 fits=json.loads(Path('public/survey/facades.json').read_text())
 CP={q['i']:np.array(q['xyz']) for p in reversed(survey["photos"]) for q in p['marks']}
+# Surveyed points that belong to a building fitted to photographs follow it.
+CP|={int(i):np.array(p) for i,p in json.loads(Path('cameras.json').read_text())['points'].items()}
 streets=json.loads(Path('public/survey/streets.json').read_text())
 rand=random.Random(1878)
 U=rand.uniform; choice=rand.choice

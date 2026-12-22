@@ -41,13 +41,13 @@ class Walls:
 
 
 class Gable:
-    """A pitched roof with its ridge along y. Fields: x, y, eave, ridge."""
+    """A pitched roof with its ridge along y. Fields: x, y, eave, ridge, lap past the front."""
     def points(self, p):
         (l, r), (a, b) = p['x'], p['y']
         over, out = p.get('over', .3), p.get('ends', .25)
         c = p.get('at', (l+r)/2)
         return {f'{name} {row}': (x, y, z)
-                for row, y in (('front', a), ('back', b+out))
+                for row, y in (('front', a-p.get('lap', 0)), ('back', b+out))
                 for name, x, z in (('left eave', l-over, p['eave']), ('right eave', r+over, p['eave']),
                                    ('ridge', c, p['ridge']))}
 
@@ -91,7 +91,8 @@ class Cornice:
 
 
 class Windows:
-    """A row of sash. Fields: at (centres), sill, high, wide, hood, y of the wall."""
+    """A row of sash. Fields: at (centres), sill, high (to the spring of an arch),
+    wide, hood, arched, y of the wall."""
     def points(self, p):
         q, y, w = {}, p.get('y', 0)-.12, p['wide']/2
         cap = p.get('hood')
@@ -110,7 +111,8 @@ class Windows:
         trim = p.get('trim', 4)
         cols, rows = p.get('panes', (2, 2))
         for i, x in enumerate(p['at']):
-            g.window(x, p['sill'], p['wide'], p['high'], i in p.get('lit', ()), trim, 16, cols, rows, False)
+            g.window(x, p['sill'], p['wide'], p['high'], i in p.get('lit', ()), trim, 16, cols, rows, False,
+                     'round' if p.get('arched') else '')
             if cap:
                 g.start()
                 z, a, out = p['sill']+p['high'], p['wide']/2+cap['side'], cap['out']
@@ -224,5 +226,31 @@ class Opening:
         box(f, trim, (l-.06, r+.06), (-.12, .02), (hi, hi+.12))
 
 
+class Awning:
+    """A roof on posts over the walk. Fields: x limits, top and out of the outer
+    edge, rise back to the wall, foot of the posts, posts."""
+    def points(self, p):
+        return {f'{side} {row}': (x, y, z) for side, x in zip(('left', 'right'), p['x'])
+                for row, y, z in (('outer', -p['out'], p['top']), ('wall', 0, p['top']+p.get('rise', .3)))}
+
+    def posts(self, p):
+        """Places of the posts along the outer edge."""
+        (l, r), n = p['x'], p['posts']
+        return [(l+.12+(r-l-.24)*i/(n-1), .1-p['out']) for i in range(n)]
+
+    def draw(self, f, p):
+        (l, r), out, top, trim = p['x'], p['out'], p['top'], p.get('trim', 4)
+        q = self.points(p)
+        f.start()
+        roof = [q[k] for k in ('left outer', 'right outer', 'right wall', 'left wall')]
+        f.face(p.get('paint', SHINGLE), *roof)
+        f.face(SHADOW, *[(x, y, z-.1) for x, y, z in roof])
+        box(f, trim, (l, r), (-out, .12-out), (top-.32, top))
+        for x in (l, r):
+            f.line(trim, (x, -out, top-.05), (x, 0, top+p.get('rise', .3)-.05), .08, None, 4)
+        for x, y in self.posts(p):
+            box(f, trim, (x-.07, x+.07), (y-.07, y+.07), (p['foot'], top-.3))
+
+
 kinds = dict(walls=Walls(), gable=Gable(), cornice=Cornice(), windows=Windows(), bays=Bays(),
-             chimney=Chimney(), sign=Sign(), opening=Opening())
+             chimney=Chimney(), sign=Sign(), opening=Opening(), awning=Awning())

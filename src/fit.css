@@ -823,13 +823,6 @@ th:first-child {
 #validation p {
   margin: 8px 0 11px;
 }
-#streetTools {
-  padding: 10px 0 4px;
-}
-#streetTools .check {
-  margin-bottom: 6px;
-}
-#streetTools a,
 #startingFit,
 #walkPreview,
 .better {

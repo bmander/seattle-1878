@@ -1,6 +1,5 @@
 import {sites,initial,camera,coverage,projection,transform,world} from "./fitGeometry.js";
-import controls from "../public/survey/controls.json" with { type: "json" };
-const { photos } = controls;
+import { photos } from "./controls.js";
 import stacy from "../public/survey/stacy/views.json" with { type: "json" };
 import {views as roofViews} from "../public/survey/main-roofs.json";
 import {views as baseStackViews} from "../public/survey/chimney.json";
