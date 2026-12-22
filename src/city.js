@@ -239,7 +239,7 @@ export function stream(viewer, info, invalidate, base, gables) {
 }
 export function extend(terrain, info, phase=0) {
   const early = !!(phase & GABLES);
-  const { xs, ys, docks, frontCut } = info;
+  const { xs, ys, docks, frontCut } = info, outland = terrain.outland;
   const overWater = (x,y) => x < frontCut[0] ||
     (x < frontCut[2] && y > frontCut[1] && y < frontCut[3]);
   const place = info.place,
@@ -444,6 +444,7 @@ export function extend(terrain, info, phase=0) {
       for (const tread of info.twins)
         if (within(x,y,tread)) return tread[4];
     const deck = ground(x, y);
+    if (outland?.beyond(x, y)) return deck ?? outland.height(x, y);
     if (y < ys[0] && deck !== null) return deck;
     if (overWater(x,y)) {
       if (deck !== null) return deck;
@@ -503,37 +504,38 @@ export function extend(terrain, info, phase=0) {
         if (!boxes.has(k)) boxes.set(k, []);
         boxes.get(k).push(o);
       }
+  const turned = new Map();
+  for (const lot of obbs) {
+    const [x, y, w, d, , , shear] = lot, r = Math.hypot(w, d + w * Math.abs(shear));
+    for (let i = Math.floor((x - r) / 12); i <= Math.floor((x + r) / 12); i++)
+      for (let j = Math.floor((y - r) / 12); j <= Math.floor((y + r) / 12); j++) {
+        const k = i * 1000 + j;
+        if (!turned.has(k)) turned.set(k, []);
+        turned.get(k).push(lot);
+      }
+  }
+  // Walls, with room for the walker's shoulders.
+  function built(x, y) {
+    const here = Math.floor(x / 12) * 1000 + Math.floor(y / 12);
+    return (turned.get(here) ?? []).some(([a, b, w, d, c, s, shear]) => {
+      const u = (x-a)*c + (y-b)*s;
+      return Math.abs(u) < w && Math.abs((y-b)*c - (x-a)*s - u*shear) < d;
+    }) || (boxes.get(here) ?? []).some((o) => within(x, y, o, 0.32));
+  }
   function valid(x, y) {
     const deck = ground(x, y);
     const pierHere = x < -360 && onPier(x, y);
-    if (!pierHere && deck === null && (x > 61 || y > 610 || y < -731 || x < -500)) {
-      // Reach Washington via Third, including the footpath along the creek.
-      const [u,v]=local(x,y);
-      const parish = u>=270 && u<=365 && v>=-102 && v<=0 && y>=-868;
-      const washington = u>=139 && u<270 && Math.abs(v+89)<=10;
-      const cove = v < -100 && y > ys[0]+1 && nearCreek(x,y,24);
-      if (cove && height(x,y) < -54.55) return false;
-      const beach = u>297 && u<400 && v< -173 && v> -239 && y>=ys[0] && height(x,y)>-54.52;
-      const lower = y>=ys[0] && x>=xs[0] && x<xs.at(-1) &&
-        ((u>=139 && Math.abs(v+189)<=10) || (u>195 && u<575 && v<=-76 && v>=-237)) &&
-        height(x,y)>-54.52;
-      if (!lower && !parish && !washington && !cove && !beach && (u<180 || u>598 || v < (u>522 ? -33 : -16) || v>18 || y<ys[0]+1 || x>xs.at(-1)-1)) return false;
+    if (!pierHere && deck === null) {
+      const far = x < xs[0] ? y > 304 : x > xs.at(-1) || y > ys.at(-1) || y < ys[0];
+      if (far && !outland?.within(x, y)) return false;
+      // Dry land, down to the line of the tide.
+      const z = height(x, y);
+      if (z === null || z < -54.52) return false;
+      if (far) return !built(x, y);
     }
     if (!pierHere && deck === null && overWater(x,y) && !docks.some((o) => within(x, y, o))) return false;
-    if (
-      (y < -500 || y > 500 || pierHere || fittedLots.length) &&
-      obbs.some(
-        ([a, b, w, d, c, s, shear]) => {
-          const u=(x-a)*c+(y-b)*s;
-          return Math.abs(u)<w && Math.abs((y-b)*c-(x-a)*s-u*shear)<d;
-        },
-      )
-    )
-      return false;
     if (old(x, y) && !terrain.valid(x, y)) return false;
-    return !(boxes.get(Math.floor(x / 12) * 1000 + Math.floor(y / 12)) || []).some((o) =>
-      within(x, y, o, 0.32),
-    );
+    return !built(x, y);
   }
   function clear(x, y, X, Y) {
     let h = height(x, y);

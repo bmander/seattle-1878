@@ -1,5 +1,6 @@
 import { beacon, slopeState } from "./beacon.js";
 import { bounds as reach, growth, mask } from "./outskirts.js";
+import { outland, unpackRelief } from "./outland.js";
 // World-space backdrop. The distance pass has its own depth buffer range so
 // a ridge a hundred kilometres away doesn't cost precision on a nearby window.
 import * as T from "three";
@@ -206,21 +207,20 @@ export function wharfSkyline(profile, x, y, z, clearance=0) {
   return z;
 }
 
+// The relief around the town, with its crest under the skyline of the panorama.
+export function nearRelief(data, city) {
+  const land = unpackRelief(data), { x, y, h } = land;
+  for (let i = 0; i < h.length; i++) {
+    const at = x[i % x.length];
+    if (at > 155 && at < 535 && h[i] > 0)
+      h[i] = 54.65 + wharfSkyline(city.peterson, at, y[Math.floor(i / x.length)], h[i] - 54.65, 1);
+  }
+  return land;
+}
+
 function relief(data, scene, terrain, trees, local, bounds, city) {
   const frontCut = city?.frontCut, strandBounds = city?.strand.bounds;
-  const nl = data.indexOf(10);
-  const { x, y, step } = JSON.parse(new TextDecoder().decode(data.subarray(0, nl)));
-  const n = x.length * y.length,
-    offset = nl + 1;
-  if (data.length !== offset + 2 * n) throw Error("Truncated relief");
-  const h = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    let q = ((data[offset + i] | (data[offset + n + i] << 8)) << 16) >> 16;
-    h[i] = q === -32768 ? -10000 : q * step;
-    if (local && x[i%x.length] > 155 && x[i%x.length] < 535 && h[i] > 0) {
-      h[i] = 54.65 + wharfSkyline(city.peterson,x[i%x.length],y[Math.floor(i/x.length)],h[i]-54.65,1);
-    }
-  }
+  const { x, y, h } = local ? nearRelief(data, city) : unpackRelief(data);
   // The forest leaves room for the streets and houses beyond the walkable town.
   const lots = local ? city.inventory.filter(s=>s.parts).flatMap(s=>s.parts) : [];
   const grows = local && growth(city.outskirts,lots);
@@ -536,5 +536,5 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     renderer.render(scene, camera);
     if (eye.position.z <= -city.place.gasworks.ys[0]) renderer.clearDepth();
   }
-  return { render, slopes, cover: [...cover, near] };
+  return { render, slopes, cover: [...cover, near], ground: outland(nearRelief(shore, city), patch.ground, city) };
 }

@@ -82,6 +82,8 @@ export function beacon(data, scene, skyShader) {
       gl_FragColor=vec4(mist(c,delta,h),1.);
     }`,
   });
+  // The land itself comes first, then the buildings and the lines.
+  const ground = { position: pos, index: geo.index.array, count: marks.ground, bounds };
   const mesh = new T.Mesh(geo, [shader]);
   mesh.name = "Beacon Hill and south flats";
   scene.add(mesh);
@@ -98,5 +100,5 @@ export function beacon(data, scene, skyShader) {
     geo.addGroup(3 * from, 3 * (to - from), 0);
   }
   show("1878");
-  return { bounds, forest: plants.subarray(0, 4 * forest), grove: plants.subarray(4 * forest), show };
+  return { bounds, ground, forest: plants.subarray(0, 4 * forest), grove: plants.subarray(4 * forest), show };
 }

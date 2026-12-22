@@ -245,9 +245,10 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
   const plants = city.foliage.filter(([kind]) => !WOOD.includes(kind));
   planting(plants.filter(close), material, scene);
   timber(city.foliage.filter(([kind]) => WOOD.includes(kind)), material, scene);
-  const { render: landscape, slopes, cover } = horizon(
+  const { render: landscape, slopes, cover, ground } = horizon(
     shore, ranges, probe, material.uniforms, slope, city, plants.filter(p => !close(p)));
   scene.add(...cover);
+  terrain.outland = ground;
   function renderWorld(eye) {
     landscape(renderer, eye);
     renderer.autoClear = false;
