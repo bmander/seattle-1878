@@ -634,6 +634,8 @@ S1717, a shed on Front at Spring, is moved. Peterson’s view of 1878 and AC sho
 
 The same rule leaves out S251, S252 and S277, below, which the print does not draw.
 
+Peterson’s view of 1878 and F, of June 1878, were searched for buildings that the model lacked. F had none. Peterson’s view had three small sheds on the shore that Glover leaves out: S1718, S1719 and S1734. It also moved S801, S803–S806 and S814, up to 15 m, from their places on the print.
+
 Most houses away from the photographed streets rest on the print alone for their shape. Their doors, windows and heights are guesses, and each record in `houses/` says which.
 
 ### Older estimates checked against the photographs
