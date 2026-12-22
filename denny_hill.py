@@ -265,12 +265,17 @@ def build(t):
  reset()
  # Trunks stay visible at panorama distances. Irregular silhouettes
  # frame the clearing and soften the remote terrain seams.
- import glover
- from foliage import inside
+ import glover,yards
+ from foliage import gap,inside
+ ways=[(p,q) for r in glover.outskirts()['roads'] for p,q in zip(r['points'],r['points'][1:])]
  def evergreen(x,y,z,h,seen=False,bare=0):
   # The plates of 1882 (fit_hill.py) show no living fir on the cleared slope.
   if any(inside(x,y,ring) for ring in glover.ground('open')):h=0
-  elif not seen:h=trees.fit(x,y,h,h*.21,z)
+  elif not seen:
+   h=trees.fit(x,y,h,h*.21,z)
+   # No trunk stands in a street or on the railway.
+   if h and any(gap(x,y,p,q)<3.2 for p,q in ways):h=0
+   if h:h=max(2,yards.under(x,y,z+h)-z)
   t.chunk()
   if h:L(39,(x,y,z-.28),(x,y,z+h),h*.014,.028,5)
   # Three crossed crowns stay fixed as the eye moves through the clearing.
@@ -321,6 +326,8 @@ def build(t):
    x=X+U(-13,13);y=Y+U(-14,14)
    if t.rd(x,y)>5 and all(abs(x-a)>w*.5+2 or abs(y-b)>d*.5+2 for a,b,w,d,_ in samples):
     size=h*U(.73,1.23)
+    # AY shows only brush below the houses on Stewart.
+    if y>465:size=min(size,1.8)
     if not occupied(x,y,3.5):orchard(x,y,size)
  # Logging remnants in the Pike clearing and at the summit.
  for i in range(220):

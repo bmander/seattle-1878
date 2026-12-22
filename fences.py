@@ -70,7 +70,10 @@ def ground(t):
             a, b = a-i, b-j
             z = campus()
             return z[j, i]*(1-max(a, b))+z[j, i+1]*max(0, a-b)+z[j+1, i]*max(0, b-a)+z[j+1, i+1]*min(a, b)
-        return distant(x, y) if x > t.xs[-1] else t.land(x, y)
+        # North of Pike the town's grid ends at the top of the bank.
+        west, south, _, north = t.apron
+        bank = x < t.xs[0] and y > 345 and not (west <= x and south <= y <= north)
+        return distant(x, y) if x > t.xs[-1] or bank else t.land(x, y)
     return height
 
 

@@ -17,6 +17,7 @@ import numpy as np
 import glover
 import houses
 import trees
+import yards
 from cameras import Camera
 from pioneer_place import world
 
@@ -128,7 +129,7 @@ def build(t):
         if kind == 'Fir' and x < -255 and 330 < y < 760:
             h = min(h, 9)
         if kind == 'Fir':
-            h = max(2, houses.skyline(x, y, z+h, 0, 1050)-z)
+            h = max(2, yards.under(x, y, houses.skyline(x, y, z+h, 0, 1050))-z)
         if kind in ('Fir', 'Fruit', 'Maple', 'Alder'):
             h = trees.fit(x, y, h, wide, z)
             if h < 1.2:

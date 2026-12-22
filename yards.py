@@ -29,7 +29,29 @@ def book():
 def outlines():
     """Worn ground, along lines, and rough ground, in rings, for src/outskirts.js."""
     return dict(worn=[{k: r[k] for k in ('points', 'width', 'wear')} for r in book()['worn']],
-                rough=[{k: r[k] for k in ('ring', 'dark')} for r in book()['rough']])
+                rough=[{k: r[k] for k in ('ring', 'dark')} for r in book()['rough']], skyline=skyline())
+
+
+@lru_cache(1)
+def skyline():
+    """The edge of the northern hill in AY: the eye, and rows of bearing and slope."""
+    from cameras import Camera
+    row = book()['skyline']
+    camera = Camera(row['photo'])
+    u, v = np.array(row['points'], float).T
+    ray = np.array([np.ravel(camera.rays(np.array([a]), np.array([b]))[1]) for a, b in zip(u, v)])
+    rim = np.c_[np.arctan2(ray[:, 1], ray[:, 0]), ray[:, 2]/np.hypot(ray[:, 0], ray[:, 1])]
+    return dict(eye=[round(float(c), 2) for c in camera.position], rim=[[round(float(a), 5), round(float(b), 5)] for a, b in rim[::-1]])
+
+
+def under(x, y, z):
+    """The height z of a tree top, no higher than that edge. The page has the same in horizon.js."""
+    (a, b, c), rim = skyline().values()
+    turn, slope = np.array(rim).T
+    way = np.arctan2(y-b, x-a)
+    if y < 420 or not turn[0] <= way <= turn[-1]:
+        return z
+    return min(z, float(c+np.interp(way, turn, slope)*np.hypot(x-a, y-b)))
 
 
 def walks(t):

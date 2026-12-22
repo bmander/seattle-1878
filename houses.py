@@ -54,6 +54,7 @@ A record. Only the first group is required. Metres, in the frame of town.py.
      "hipped": 2,                 the left end of a gable that runs across slopes, over this length
      "lantern": [x, y, wide, high],  a square lantern on the roof with a hip of its own,
      "stack": [x, y, wide, top],     and a square stack. Centre from the left front corner, top above the floor
+     "sides": 8,                  eight equal walls inside the size, under a pointed roof
      "wings": [{"at": [x, y], "size": [w, d], "storeys": 1, "roof": …}],
                                   left front corner, from that of the main block, looking at the front
      "picks": {"N": {"roof ridge front": [512, 300], "body left bottom to body left top": [[..], [..]]}},
@@ -68,6 +69,7 @@ from pathlib import Path
 from random import Random
 
 from eras import GONE, LATER, YARD, mark
+from kit import ring
 import gzip
 import json
 import sys
@@ -84,7 +86,7 @@ TIDE = -54.65
 GLASS = {6, 7, 8, 9, 10, 11, 46, 47}
 FIELDS = {'name', 'about', 'at', 'size', 'facing', 'turn', 'storeys', 'evidence', 'district', 'guessed', 'print', 'lot', 'photos', 'links', 'images',
           'roof', 'ridge', 'wall', 'rise', 'floor', 'front', 'piles', 'porch', 'balcony', 'chimneys', 'paint', 'trim', 'columns', 'title', 'wings',
-           'picks', 'fit', 'free', 'crown', 'hipped', 'lantern', 'stack', 'until', 'since', 'controls', 'blank', 'openings'}
+           'picks', 'fit', 'free', 'crown', 'hipped', 'lantern', 'stack', 'until', 'since', 'controls', 'blank', 'openings', 'sides'}
 
 
 @lru_cache(None)
@@ -197,6 +199,18 @@ def pieces(row, floor):
             made[name+'piles'] = dict(kind='piles', x=[l-.5, l+w+.5], y=[a-.5, a+d+.5], top=floor-.03, foot=floor-row['piles'])
         made[name+'body'] = dict(kind='walls', x=x, y=y, z=[floor, eave], paint=coat, trim=trim, **({'footing': False} if 'piles' in row else {}))
         shop = main and front == 'shop'
+        if main and row.get('sides') == 8:
+            made['body']['kind'] = 'eight'
+            made['roof'] = dict(kind='spire', x=x, y=y, eave=eave, ridge=eave+rise, trim=trim)
+            q = ring(made['body'])
+            for i, (u, v) in enumerate(q):
+                for k in range(full):
+                    if i == k == 0:
+                        made['door'] = dict(kind='opening', x=[w/2-.55, w/2+.55], z=[floor, floor+2.5], door=True, trim=trim)
+                    else:
+                        half = hypot(q[(i+1) % 8][0]-u, q[(i+1) % 8][1]-v)/2
+                        made[f'side {i+1} sash {k+1}'] = dict(kind='windows', on=[u, v, 45*i], at=[half], sill=floor+.75+k*3.05, high=1.75, wide=.85, trim=trim)
+            return eave
         if roof == 'gable':
             side = dict(on=[l+w, a, 90], x=[0, d], y=[0, w]) if along else dict(x=x, y=y)
             made[name+'roof'] = dict(kind='gable', **side, eave=eave, ridge=eave+rise, gable=coat, trim=trim, **({'hip': r['hipped']} if along and 'hipped' in r else {}))

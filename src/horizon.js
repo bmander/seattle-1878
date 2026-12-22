@@ -267,6 +267,17 @@ export function wharfSkyline(profile, x, y, z, clearance=0) {
   return z;
 }
 
+// The edge of the northern hill in Peterson's view of 1878. See under() in yards.py.
+function hillSkyline(edge, x, y, z) {
+  if (!edge || y < 420) return z;
+  const { eye: [a, b, c], rim } = edge, way = Math.atan2(y - b, x - a);
+  for (let i = 1; i < rim.length; i++) {
+    const [p, s] = rim[i - 1], [q, r] = rim[i];
+    if (way >= p && way <= q) return Math.min(z, c + (s + ((r - s) * (way - p)) / (q - p)) * Math.hypot(x - a, y - b));
+  }
+  return z;
+}
+
 // The relief around the town, with its crest under the skyline of the panorama.
 export function nearRelief(data, city) {
   const land = unpackRelief(data), { x, y, h } = land;
@@ -358,7 +369,7 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
             // Thin by place, not by chance, to keep the sequence.
             if (!inside && grows(xx,yy) > (Math.abs(xx*7.31+yy*3.77) % 1)) {
               const root=base - 56.6 - (d*d)/14700000;
-              const crown=wharfSkyline(city.peterson,xx,yy,root+height);
+              const crown=hillSkyline(city.outskirts?.skyline,xx,yy,wharfSkyline(city.peterson,xx,yy,root+height));
               grove.push(xx,root,-yy,Math.max(2,crown-root));
             }
           }
