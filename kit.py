@@ -25,7 +25,9 @@ RECTANGLE = [('left bottom', 'right bottom'), ('right bottom', 'right top'), ('r
 
 
 class Walls:
-    """A block with clapboards on the front. Fields: x, y, z limits, paint."""
+    """A block with clapboards on the front. Fields: x, y, z limits, paint.
+    "under" is what it stands on: footing (dark boards), boards (the siding
+    carried down), posts, or nothing. "foot" is the lowest ground beneath."""
     def points(self, p):
         return {f'{row}{side} {end}': (x, y, z)
                 for row, y in zip(('', 'back '), p['y'])
@@ -40,12 +42,25 @@ class Walls:
         paint, trim = p.get('paint', 1), p.get('trim', 4)
         f.start()
         box(f, paint, (l, r), (a, b), (lo, hi))
-        if p.get('footing', True):
-            box(f, SHADOW, (l+.04, r-.04), (a+.04, b-.04), (lo-3, lo), 13)
+        under, foot = p.get('under', 'footing' if p.get('footing', True) else ''), min(p.get('foot', lo-3), lo-.3)
+        if under == 'footing':
+            box(f, SHADOW, (l+.04, r-.04), (a+.04, b-.04), (min(foot, lo-3), lo), 13)
+        elif under == 'boards':
+            # The siding goes on down to the ground, below a board at floor height.
+            box(f, paint, (l+.02, r-.02), (a+.02, b-.02), (foot, lo), 20)
+            box(f, trim, (l-.04, r+.04), (a-.04, b+.04), (lo-.16, lo+.02), 22)
+        elif under == 'posts':
+            box(f, SHADOW, (l+.03, r-.03), (a+.03, b-.03), (lo-.24, lo), 15)
+            n, m = [max(2, round((q-o)/2.6)+1) for o, q in ((l, r), (a, b))]
+            for i in range(n):
+                for j in range(m):
+                    if i in (0, n-1) or j in (0, m-1):
+                        x, y = l+.13+(r-l-.26)*i/(n-1), a+.13+(b-a-.26)*j/(m-1)
+                        box(f, 16, (x-.09, x+.09), (y-.09, y+.09), (foot, lo-.2))
         f.start(1)
         for x in (l, r):
             for y in (a, b):
-                f.b(trim, x, y, lo, .17, .17, hi-lo, 21)
+                f.b(trim, x, y, foot if under == 'boards' else lo, .17, .17, hi-(foot if under == 'boards' else lo), 21)
 
 
 class Gable:
@@ -187,7 +202,9 @@ class Cornice:
 
 class Windows:
     """A row of sash. Fields: at (centres), sill, high (to the spring of an arch),
-    wide, hood, arched, y of the wall."""
+    wide, hood, arched, y of the wall. "raised" gives single windows a higher sill,
+    where the ground stands against the wall, "heads" a lower head, under a roof.
+    None leaves one out."""
     def points(self, p):
         q, y, w = {}, p.get('y', 0)-.12, p['wide']/2
         cap = p.get('hood')
@@ -210,7 +227,11 @@ class Windows:
         trim = p.get('trim', 4)
         cols, rows = p.get('panes', (2, 2))
         for i, x in enumerate(p['at']):
-            g.window(x, p['sill'], p['wide'], p['high'], i in p.get('lit', ()), trim, 16, cols, rows, False,
+            sill = p.get('raised', {}).get(i, p['sill'])
+            head = p.get('heads', {}).get(i, p['sill']+p['high'])
+            if sill is None or head is None:
+                continue
+            g.window(x, sill, p['wide'], head-sill, i in p.get('lit', ()), trim, 16, cols, rows, False,
                      'round' if p.get('arched') else '')
             if cap:
                 g.start()
@@ -367,9 +388,75 @@ class Awning:
         box(f, trim, (l, r), (-out, .12-out), (top-.32, top))
         for x in (l, r):
             f.line(trim, (x, -out, top-.05), (x, 0, top+p.get('rise', .3)-.05), .08, None, 4)
-        for x, y in self.posts(p):
-            box(f, trim, (x-.07, x+.07), (y-.07, y+.07), (p['foot'], top-.3))
+        for i, (x, y) in enumerate(self.posts(p)):
+            box(f, trim, (x-.07, x+.07), (y-.07, y+.07), (p.get('feet', {}).get(i, p['foot']), top-.3))
+
+
+class Stairs:
+    """Open wooden steps down to the ground. Fields: x limits, y of the top
+    edge, z (foot, top), steps, run. They go out along -y."""
+    def points(self, p):
+        return {}
+
+    def edges(self, p):
+        return []
+
+    def draw(self, f, p):
+        (l, r), y, (lo, hi), n, run = p['x'], p['y'], p['z'], p['steps'], p['run']
+        rise = (hi-lo)/n
+        f.start()
+        for i in range(1, n):
+            z, v = hi-rise*i, y-run*i
+            box(f, 20, (l, r), (v-.03, v+run), (z-.05, z), 24)
+            box(f, SHADOW, (l+.05, r-.05), (v+run-.06, v+run-.02), (z, z+rise-.04), 14)
+        for x in (l+.04, r-.04):
+            f.face(16, (x, y, hi-.03), (x, y-run*n, lo), (x, y-run*n, lo-.3), (x, y, hi-.36))
+        if hi-lo > 1:
+            # A rail on both sides of a high flight.
+            for x in (l+.05, r-.05):
+                f.line(16, (x, y, hi+.88), (x, y-run*(n-1), lo+rise+.88), .04, None, 4)
+                for v, z in ((y-.04, hi), (y-run*(n-1), lo+rise)):
+                    box(f, 16, (x-.045, x+.045), (v-.045, v+.045), (z-.3, z+.9))
+
+
+class Ramp:
+    """Planks up to a wide door. Fields: x limits, y of the top edge, z (foot, top), run."""
+    def points(self, p):
+        return {}
+
+    def edges(self, p):
+        return []
+
+    def draw(self, f, p):
+        (l, r), y, (lo, hi), run = p['x'], p['y'], p['z'], p['run']
+        f.start()
+        n = max(2, round(run/.6))
+        at = lambda i: (y-run*i/n, hi+(lo-hi)*i/n)
+        for i in range(n):
+            (v, z), (u, w) = at(i), at(i+.94)
+            f.face(20, (l, v, z), (r, v, z), (r, u, w), (l, u, w), ao=20+i % 4)
+        for x in (l+.03, r-.03):
+            f.face(16, (x, y, hi-.02), (x, y-run, lo-.02), (x, y-run, lo-.4), (x, y, lo-.4))
+
+
+class Railing:
+    """A rail with two bars on posts. Fields: runs (pairs of points), z of the floor."""
+    def points(self, p):
+        return {}
+
+    def edges(self, p):
+        return []
+
+    def draw(self, f, p):
+        f.start()
+        for (a, b), (c, d) in p['runs']:
+            for z in (.5, .92):
+                f.line(16, (a, b, p['z']+z), (c, d, p['z']+z), .035, None, 4)
+            n = max(1, round(((a-c)**2+(b-d)**2)**.5/1.8))
+            for i in range(n+1):
+                x, y = a+(c-a)*i/n, b+(d-b)*i/n
+                box(f, 16, (x-.045, x+.045), (y-.045, y+.045), (p['z'], p['z']+.95))
 
 
 kinds = dict(walls=Walls(), gable=Gable(), hip=Hip(), piles=Piles(), lean=Lean(), cornice=Cornice(), windows=Windows(), bays=Bays(),
-             chimney=Chimney(), sign=Sign(), opening=Opening(), awning=Awning())
+             chimney=Chimney(), sign=Sign(), opening=Opening(), awning=Awning(), stairs=Stairs(), ramp=Ramp(), railing=Railing())

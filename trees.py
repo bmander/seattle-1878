@@ -49,6 +49,30 @@ def room(x, y):
     return best
 
 
+@lru_cache(1)
+def tracks():
+    """The wagon roads by the 40 m squares around them: two ends and half the width."""
+    import glover
+    streets = json.loads((path.parent/'public/survey/streets.json').read_text())['roads']
+    lines = [(p, q, r['width']/2) for r in glover.outskirts()['roads'] for p, q in zip(r['points'], r['points'][1:])]
+    lines += [(p, q, 4) for r in streets for p, q in zip(r.get('axis') or r['points'], (r.get('axis') or r['points'])[1:])]
+    cells = {}
+    for (a, b), (c, d), w in lines:
+        for i in range(floor((min(a, c)-6)/40), floor((max(a, c)+6)/40)+1):
+            for j in range(floor((min(b, d)-6)/40), floor((max(b, d)+6)/40)+1):
+                cells.setdefault((i, j), []).append((a, b, c-a, d-b, w))
+    return cells
+
+
+def travelled(x, y):
+    """Is this in the way of a wagon?"""
+    for a, b, u, v, w in tracks().get((floor(x/40), floor(y/40)), ()):
+        t = min(1, max(0, ((x-a)*u+(y-b)*v)/(u*u+v*v or 1)))
+        if hypot(x-a-t*u, y-b-t*v) < w+.4:
+            return True
+    return False
+
+
 def clear(x, y, h, wide):
     """The height at which a crown stays out of every house. It narrows with the
     tree. A tree that would keep less than a quarter of its height is left out."""
@@ -61,7 +85,7 @@ def clear(x, y, h, wide):
 def fit(x, y, h, wide, foot):
     """The height that a tree may have here, 0 for none. wide is half the crown's width."""
     planted.append([round(float(v), 2) for v in (x, y, h, wide, foot)])
-    return clear(x, y, h*cuts().get((round(float(x), 1), round(float(y), 1)), 1), wide)
+    return 0 if travelled(x, y) else clear(x, y, h*cuts().get((round(float(x), 1), round(float(y), 1)), 1), wide)
 
 
 def campus():

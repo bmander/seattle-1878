@@ -4,6 +4,7 @@ positive depth toward the interior. Control indices match the photo viewer.
 Only the documented corners/peaks and chimney caps are survey constraints.
 """
 from math import sin,cos,atan2,pi,hypot,ceil
+import underpinning
 
 S,E,N,W=0,pi/2,pi,-pi/2
 
@@ -46,6 +47,11 @@ class Front:
   for s in (-1,1):self.b(trim,s*(w/2-.06),-.034,z,.163,.103,h,21)
  def window(self,x,z,w=.81,h=1.84,lit=0,trim=4,sash=16,cols=2,rows=4,
             hood=True,arch='',shutters=False):
+  # Where the bank stands against the wall the sill is higher, or there is no window.
+  g=self.bank(x)
+  if g>z+.1:
+   h-=g+.16-z;z=g+.16
+   if h<.65:return
   # A permanent recessed pane plus streamed jambs, sash, sill and muntins.
   self.start()
   self.b(5,x,-.039,z-.076,w+.14,.12,h+.152,13)
@@ -96,7 +102,14 @@ class Front:
     self.b(28,u,-.074,z,w*.455,.098,h)
     for r in range(17):self.b(16,u,-.13,z+.06+r*(h-.14)/16,w*.371,.048,.041)
     for j in [0,.48,.96]:self.b(16,u,-.137,z+h*j,w*.45,.047,.086)
+ def bank(self,x):
+  # The ground outside a wall. Nothing over the water.
+  g=underpinning.bank(*self.xy(x,-.5))
+  return -99 if g is None else g
  def door(self,x,z,trim=4,glass=False):
+  # A door in the bank opens at the ground, where its wall is high enough.
+  g=self.bank(x)
+  if .25<g-z and g+.05+2.64<getattr(self,'eave',99):z=g+.05
   self.start()
   self.b(5,x,-.048,z,1.21,.128,2.53)
   self.start(1)
@@ -211,6 +224,7 @@ def shell(f,w,d,z,e,p,paint=2,trim=4,hip=False,brackets=False,falsefront=False,r
  for j,q in enumerate(walls):
   L=d if j%2 else w
   q.wall(L,z,e,paint,trim)
+  q.eave=e
   if falsefront and j==0:continue
   if j%2 or hip:
    q.start()
@@ -280,7 +294,7 @@ def pike(t,width,rise):
  a,b,c,e=shell(wing,5.6,8.2,-19,-16.95,-16.05,1,4)
  a.window(-.8,-18.1,.62,.75,0,4,16,2,2,False)
  a.window(1.95,-18.05,.3,.75,0,4,16,1,2,False)
- c.door(0,-19)
+ c.door(0,-19);c.steps(0,0,-19,1.4)
 
 def gothic(t):
  # X shows a sharply pitched north gable on the right-angle wing.

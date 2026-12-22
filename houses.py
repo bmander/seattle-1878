@@ -63,6 +63,7 @@ from math import cos, floor as whole, hypot, pi, radians, sin
 from pathlib import Path
 from random import Random
 
+import underpinning
 from eras import GONE, LATER, YARD, mark
 import gzip
 import json
@@ -162,10 +163,136 @@ def land(x, y):
     return grid[j][i]*(1-max(a, b))+grid[j+1][i+1]*min(a, b)+grid[j][i+1]*max(0, a-b)+grid[j+1][i]*max(0, b-a)
 
 
+@lru_cache(None)
+def beacon():
+    """The slope of Beacon Hill, as beacon.js draws it: its triangles by squares of 16 m."""
+    raw = gzip.decompress((here/'public/distance/beacon.gz').read_bytes())
+    end = raw.index(b'\n')+1
+    head = json.loads(raw[:end])
+    n, f = head['verts'], head['marks']['ground']
+    pos = np.frombuffer(raw, 'u1', 8*n, end).reshape(8, n).T.copy().view('<i2').reshape(n, 4)[:, :3]*head['scale'][:3]+head['origin'][:3]
+    faces = np.frombuffer(raw, 'u1', 12*head['faces'], end+8*n).reshape(12, head['faces']).T.copy().view('<u4')[:f]
+    t = pos[faces][:, :, [0, 2, 1]]*(1, -1, 1)
+    cells = {}
+    low, high = (t[:, :, :2].min(1)//16).astype(int), (t[:, :, :2].max(1)//16).astype(int)
+    for k in range(f):
+        for i in range(low[k, 0], high[k, 0]+1):
+            for j in range(low[k, 1], high[k, 1]+1):
+                cells.setdefault((i, j), []).append(k)
+    return head['bounds'], t, cells
+
+
+def slope(x, y):
+    """Height on Beacon Hill and the southern flats, or None elsewhere."""
+    if y > -944:
+        return None
+    (l, r, s, n), t, cells = beacon()
+    if not (l < x <= r and s < y <= n):
+        return None
+    t = t[cells.get((int(x//16), int(y//16)), [])]
+    if not len(t):
+        return None
+    u, v, w = t[:, 1]-t[:, 0], t[:, 2]-t[:, 0], np.array([x, y])-t[:, 0, :2]
+    area = u[:, 0]*v[:, 1]-u[:, 1]*v[:, 0]
+    area[area == 0] = np.inf
+    p, q = (w[:, 0]*v[:, 1]-w[:, 1]*v[:, 0])/area, (u[:, 0]*w[:, 1]-u[:, 1]*w[:, 0])/area
+    hit = (p > -1e-6) & (q > -1e-6) & (p+q < 1+1e-6)
+    return float((t[hit, 0, 2]+p[hit]*u[hit, 2]+q[hit]*v[hit, 2]).max()) if hit.any() else None
+
+
+def hollow(x, y):
+    """The hand-made ground south of Washington, as src/city.js walks on it. None elsewhere."""
+    from pioneer_place import local
+    place = book()
+    u, v = local(x, y)
+    if v < -242 or v < -184 and u < -41 or u > 40 and v < -205:
+        point = place['peninsula']
+        top = [z+rise*along for a, b, dx, dy, long, r, z, rise in point['paths']
+               if 0 <= (along := (u-a)*dx+(v-b)*dy) <= long and abs((v-b)*dx-(u-a)*dy) <= r]
+        part = point if v < -242 else point['north']
+        us, vs = part['us'], part['vs']
+        if us[0] <= u <= us[-1] and vs[0] <= v <= vs[-1]:
+            top.append(level(us, vs, part['grid'], u, v))
+        return max(top, default=None)
+    if 40 <= u <= 139 and -205 <= v <= -11:
+        return place['lowerTown']['level']
+    rows = [r[0] for r in place['grade']]
+    if -41 <= u <= 40 and rows[0] <= v <= rows[-1]:
+        return level(place['sectionU'], rows, place['sections'], u, v)
+    return None
+
+
+def book():
+    """The hand-made ground of the last bake, or of this one once town.py has it."""
+    return baked()['place']
+
+
+@lru_cache(None)
+def lawn():
+    """The ground of the old campus model by its columns and rows, as src/terrain.js reads it."""
+    import campus
+    _, parts = campus.read('public/grounds.bin')
+    points, ink = parts[-1][0], parts[-1][1][:, 0]
+    p = points[ink == 25]
+    p = p[p[:, 0] >= -71.01]
+    z = np.zeros((252, 201))
+    z[np.rint((p[:, 1]+111)*251/226).astype(int), np.rint((p[:, 0]+71)/.9).astype(int)] = p[:, 2]
+    return z, campus.load()
+
+
+def level(us, vs, grid, x, y):
+    """Height on a grid whose cells are split from south-west to north-east."""
+    i = min(len(us)-2, max(0, int(np.searchsorted(us, x, 'right'))-1))
+    j = min(len(vs)-2, max(0, int(np.searchsorted(vs, y, 'right'))-1))
+    a, b = (x-us[i])/(us[i+1]-us[i]), (y-vs[j])/(vs[j+1]-vs[j])
+    return float(grid[j][i]*(1-max(a, b))+grid[j+1][i+1]*min(a, b)+grid[j][i+1]*max(0, a-b)+grid[j+1][i]*max(0, b-a))
+
+
+def under(x, y):
+    """The ground at the foot of a wall as one walks on it, or None over the wharves.
+    src/city.js and src/outland.js have the same rules."""
+    if -71 <= x < 109 and -111 <= y < 115:
+        z = lawn()[0]
+        return level(np.arange(201)*.9-71, np.arange(252)*226/251-111, z, x, y)
+    if -147 <= x < -71 and -92 <= y <= 58:
+        return float(lawn()[1](x, y))
+    town = baked()
+    xs, ys = town['xs'], town['ys']
+    if x > xs[-1] or y > ys[-1] or x < xs[0] and y > 304:
+        # A strip joins the edge of the town to the first line of the relief.
+        us, vs, _ = shore()
+        for beside, edge, line, u, v in ((xs[-1] < x and ys[0] < y < ys[-1], xs[-1], us[us > xs[-1]][0], x, y), (y > ys[-1] and xs[0] < x < xs[-1], ys[-1], vs[vs > ys[-1]][0], y, x), (x < xs[0] and y < ys[-1], xs[0], us[us < xs[0]][-1], x, y)):
+            if beside and abs(u-edge) < abs(line-edge):
+                t = (u-edge)/(line-edge)
+                place = (lambda w: (v, w)) if edge == ys[-1] else (lambda w: (w, v))
+                return land(*place(edge))*(1-t)+distant(*place(line+(1e-6 if line > edge else -1e-6)))*t
+        return ground(x, y) if x > xs[0] else distant(x, y)
+    beach = town['strand']
+    l, r, a, b = beach['bounds']
+    if l <= x < r and a <= y <= b:
+        for l, r, a, b, z, *more in beach['decks']:
+            if l <= x <= r and a <= y <= b:
+                return z+(x-l)*(more[0] if more else 0)
+        z = level(beach['xs'], beach['ys'], beach['grid'], x, y)
+        return z if z > -54.6 else None
+    made = hollow(x, y)
+    z = ground(x, y)
+    if made is not None:
+        return max(made, z) if x >= xs[0] and y >= ys[0] and z is not None else made
+    return z
+
+
+def FACING_OF(row):
+    from building import FACING
+    return FACING[row['facing']]+radians(row.get('turn', 0))
+
+
 def ground(x, y):
     """Elevation of the ground, or None where a record has to give its floor:
     the wharves and the hand-made ground south of Washington."""
     xs, ys = baked()['xs'], baked()['ys']
+    if (hill := slope(x, y)) is not None:
+        return hill
     if xs[0] <= x <= xs[-1] and ys[0] <= y <= ys[-1]:
         return land(x, y)
     if y < ys[0] and x < 420 or x < xs[0] and y < 520:
@@ -215,6 +342,9 @@ def pieces(row, floor):
             return eave
         if front == 'shed' or front == 'barn' and main:
             made[name+'door'] = dict(kind='opening', x=[l+w*.5-min(1.4, w*.3), l+w*.5+min(1.4, w*.3)], z=[floor, floor+min(3, wall-.3)], trim=trim)
+            if a:
+                # A wing that does not reach the front has its door in its own wall.
+                made[name+'door'] |= dict(on=[l, a, 0], x=[w*.5-min(1.4, w*.3), w*.5+min(1.4, w*.3)])
             if front == 'shed':
                 return eave
         if front == 'church' and main:
@@ -308,7 +438,17 @@ def house(key, row=None):
                 z = ground(*q['at'])
                 assert z is not None, f'{key} needs a "floor": try houses.py ground {q["at"][0]} {q["at"][1]}'
                 z += .5
-            body = pieces(q, z)
+            frame = self.frame(dict(x=q['at'][0], y=q['at'][1], wide=q['size'][0], deep=q['size'][1], turn=q.get('turn', 0)))
+            if 'floor' not in q and 'piles' not in q:
+                # Out of the bank. Where a photograph shows the roof, the eaves stay.
+                body = pieces(q, z)
+                up = underpinning.lift(body, frame, under)
+                if q['evidence']['shape'] == 'photograph' and up > 0:
+                    wall = body['body']['z'][1]-z
+                    up = max(0, min(up, wall-2.55*max(1, whole(q['storeys']))))
+                    q = self.row = q | dict(wall=round(wall-up, 3))
+                z += max(0, up)
+            body = underpinning.settle(key, q, pieces(q, z), frame, under)
             wall = body['body']['z'][1]-z
             rise = body['roof']['ridge']-body['roof']['eave'] if 'ridge' in body.get('roof', {}) else 0
             self.sizes = dict(x=q['at'][0], y=q['at'][1], wide=q['size'][0], deep=q['size'][1], floor=z, wall=wall, rise=rise, turn=q.get('turn', 0))
@@ -322,7 +462,17 @@ def house(key, row=None):
         def shaped(self, sizes):
             s = sizes or self.sizes
             q = self.row | dict(at=[s['x'], s['y']], size=[s['wide'], s['deep']], wall=s['wall'])
-            return pieces(q | (dict(rise=s['rise']) if s['rise'] else {}), s['floor'])
+            made = pieces(q | (dict(rise=s['rise']) if s['rise'] else {}), s['floor'])
+            return underpinning.settle(self.key, self.row, made, self.frame(s), under)
+
+        def place(self, t, register, barrier):
+            super().place(t, register, barrier)
+            for piece, x, y, w, d in underpinning.barriers(self.data['pieces']):
+                a = self.frame()[2]+radians(piece.get('on', (0, 0, 0))[2])
+                at = underpinning.spot(piece, self.frame(), x, y)
+                t.rotate(*at, a)
+                barrier(*at, w, d)
+            t.rotate()
 
         def pieces(self, sizes=None):
             yield from self.shaped(sizes).items()
@@ -363,8 +513,8 @@ def sites(rows=None):
 def build(t):
     """Draw all of them into the town."""
     # The ground under this bake, not that of the last one.
-    global land
-    land = t.land
+    global land, book
+    land, book = t.land, lambda: t.place
     for b in houses():
         def register(x, y, w, d, _):
             t.footprints.append([x, y, w, d, t.angle])

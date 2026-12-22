@@ -198,8 +198,16 @@ function forestAtlas() {
   return m;
 }
 
-function addGrove(scene, material, items) {
+// kinds gives the plants their names and heights. Without it a card is a fir, or a
+// shrub when it is low.
+function addGrove(scene, material, items, stock, kinds) {
   if (!items.length) return;
+  if (stock)
+    for (let i = 0; i < items.length; i += 4)
+      {
+      const [kind, h] = kinds?.[i / 4] ?? [items[i + 3] < 5.76 ? "Maple" : "Fir", items[i + 3]];
+      stock.push([kind, items[i], -items[i + 2], items[i + 1], h, (Math.abs(items[i]) * 7.3) % 6]);
+    }
   const g = new T.InstancedBufferGeometry();
   g.setAttribute(
     "position",
@@ -249,7 +257,7 @@ export function nearRelief(data, city) {
   return land;
 }
 
-function relief(data, scene, terrain, trees, local, bounds, city) {
+function relief(data, scene, terrain, trees, local, bounds, city, stock) {
   const frontCut = city?.frontCut, strandBounds = city?.strand.bounds;
   const { x, y, h } = local ? nearRelief(data, city) : unpackRelief(data);
   // The forest leaves room for the streets and houses beyond the walkable town.
@@ -289,8 +297,9 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
           const inside = bounds && X > bounds[0] && X <= bounds[1] && Y > bounds[2] && Y <= bounds[3];
           // The coarse shore slopes up to the former street edge. Remove
           // its overlapping cells under the hall and the bridge to the fill.
-          const inlet = frontCut && X <= frontCut[0] && X > frontCut[0] - 25 &&
-            Y > frontCut[1] && y[b - 1] < frontCut[3];
+          // North of Mill Street it would hang over the beach and the wharves.
+          const inlet = frontCut && X <= frontCut[0] && (X > frontCut[0] - 25 &&
+            Y > frontCut[1] && y[b - 1] < frontCut[3] || X > frontCut[0] - 11 && Y > -640 && y[b - 1] < strandBounds[2]);
           // Use the walkable bluff in place of the distant terrain surface.
           const strand = strandBounds && X > strandBounds[0] && X <= strandBounds[1] &&
             Y > strandBounds[2] && Y <= strandBounds[3];
@@ -341,7 +350,7 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
       const ground = new T.Mesh(g, terrain);
       ground.name = local ? "Sound" : "Ranges";
       scene.add(ground);
-      addGrove(scene, trees, grove);
+      addGrove(scene, trees, grove, stock);
       if (cover.length) {
         const shape = new T.BufferGeometry();
         shape.setAttribute("position", g.getAttribute("position"));
@@ -440,10 +449,13 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   });
   world.pine.value = forestAtlas();
   world.hardwood.value = hardwoodAtlas();
+  // Around the eye the cards give way to solid trees, west, south, east and north of
+  // them. scene.js builds those from the stock.
+  const stand = { value: new T.Vector4() }, stock = [];
   const trees = new T.ShaderMaterial({
-    uniforms: { pine: world.pine, brush: world.hardwood },
+    uniforms: { pine: world.pine, brush: world.hardwood, stand },
     side: T.DoubleSide,
-    vertexShader: `attribute vec4 root;varying vec2 st;varying vec3 p;varying float tone; varying float shrub;
+    vertexShader: `uniform vec4 stand;attribute vec4 root;varying vec2 st;varying vec3 p;varying float tone; varying float shrub;
   void main(){
     shrub=1.-step(5.76,root.w);
     float k=fract(root.w*49.64);
@@ -454,6 +466,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     p.y+=position.y*root.w;
     tone=.58+.57*k+.25*position.y;
     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+    if(root.x>=stand.x&&-root.z>=stand.y&&root.x<stand.z&&-root.z<stand.w)gl_Position=vec4(2.,2.,2.,1.);
   }`,
     fragmentShader:
       air +
@@ -466,7 +479,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   }`,
   });
   const patch = beacon(slope, scene, fractal + air + outskirts, { outskirts: world.outskirts, reach: world.reach });
-  const forest = addGrove(scene, trees, patch.forest), logged = addGrove(scene, trees, patch.grove);
+  const forest = addGrove(scene, trees, patch.forest, stock), logged = addGrove(scene, trees, patch.grove);
   function slopes(photo) {
     const state = slopeState(photo);
     patch.show(state);
@@ -474,19 +487,21 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     logged.visible = !forest.visible;
   }
   // Far plants stand in both passes, so that those before a house cover it.
-  const groves = {};
+  const groves = {}, names = {};
   for (const [kind, x, y, z, h] of plants) {
     const d = (x * x + y * y) / 14700000;
     // The card shows a hardwood below 5.76 m and a fir above.
-    (groves[Math.floor(x / 200) + "," + Math.floor(y / 200)] ??= []).push(
+    const cell = Math.floor(x / 200) + "," + Math.floor(y / 200);
+    (names[cell] ??= []).push([kind, h]);
+    (groves[cell] ??= []).push(
       x, z - d, -y, kind === "Fir" || kind === "Young" ? Math.max(5.8, h) : Math.min(5.7, h));
   }
   const near = new T.Group();
-  for (const items of Object.values(groves)) {
-    addGrove(scene, trees, items);
+  for (const [cell, items] of Object.entries(groves)) {
+    addGrove(scene, trees, items, stock, names[cell]);
     addGrove(near, trees, items);
   }
-  const hills = relief(shore, scene, terrain, trees, true, patch.bounds, city);
+  const hills = relief(shore, scene, terrain, trees, true, patch.bounds, city, stock);
   relief(ranges, scene, terrain, trees, false);
   scene.add(hem(city, terrain));
   const sea = new T.Mesh(
@@ -565,5 +580,5 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     renderer.render(scene, camera);
     if (!shared) renderer.clearDepth();
   }
-  return { render, slopes, cover: [...cover, near], ground: outland(nearRelief(shore, city), patch.ground, city) };
+  return { render, slopes, stand, stock, cover: [...cover, near], ground: outland(nearRelief(shore, city), patch.ground, city) };
 }
