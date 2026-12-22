@@ -166,8 +166,15 @@ def raised(x,y):
 # The steep blocks from James to Mill, by the printed heights and T.
 steep=grades["jefferson"]
 slope_south=RBFInterpolator([p[:2] for p in steep["levels"]],[p[2] for p in steep["levels"]],kernel='linear',smoothing=0)
+def first(x,y):return profile(x,y)+settled(x,y)+lifted(x,y)+lowered(x,y)+raised(x,y)
+# Where the maps and the photographs give the height itself.
+known=[(q["x"],q["y"],q["kept"],RBFInterpolator([p[:2] for p in q["levels"]],[0 if z is None else z-first(x,y) for x,y,z in q["levels"]],kernel='linear',smoothing=.5))
+       for q in grades["second_avenue"]["slopes"].values()]
 def surface(x,y):
- h=profile(x,y)+settled(x,y)+lifted(x,y)+lowered(x,y)+raised(x,y)
+ h=first(x,y)
+ for (a,b),(c,d),kept,fill in known:
+  w=min([1,(x-a)/14,(b-x)/14,(y-c)/14,(d-y)/14]+[hypot(max(p-x,x-q,0),max(r-y,y-s,0))/9 for p,q,r,s in kept])
+  if w>0:h+=w*w*(3-2*w)*float(fill([[x,y]])[0])
  w=min([1]+[side for at,lohi,ease in ((x,steep["x"],steep["ease_x"]),(y,steep["y"],steep["ease_y"]))
             for side in ((at-lohi[0])/ease[0],(lohi[1]-at)/ease[1])])
  # Mill and the creek beyond it keep the levels of good_help.py.
@@ -292,10 +299,14 @@ for y,sign in ((bottom,-1),(upper,1)):
 face(45,(-1100,-1400,TIDE),(500,-1400,TIDE),(500,700,TIDE),(-1100,700,TIDE))
 obstacles=[];footprints=[];docks=[]
 def block(x,y,w,d):
- if angle:
-  for i in range(math.ceil(w)):
-   for j in range(math.ceil(d)):
-    u,v=transform(x-w/2+i+.5,y-d/2+j+.5);obstacles.append([round(u-.49,2),round(v-.49,2),round(u+.49,2),round(v+.49,2)])
+ if angle and abs(sin(2*angle))<1e-6:
+  x,y=transform(x,y)
+  if abs(sin(angle))>.5:w,d=d,w
+ elif angle:
+  n,m=math.ceil(w),math.ceil(d)
+  for i in range(n):
+   for j in range(m):
+    u,v=transform(x+w*((i+.5)/n-.5),y+d*((j+.5)/m-.5));obstacles.append([round(u-.49,2),round(v-.49,2),round(u+.49,2),round(v+.49,2)])
   return
  obstacles.append([round(x-w*.5,2),round(y-d*.5,2),round(x+w*.5,2),round(y+d*.5,2)])
 # The old Mill wharf was a union of rectangles extending inland.

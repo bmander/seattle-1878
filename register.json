@@ -3171,81 +3171,6 @@
   "source": "https://viewfinder.bmander.com/world?sta=V2NHLL5H3G63K&focus=XJQQIOQ7ITMFK"
  },
  {
-  "id": "S278",
-  "name": "Valley roof 1",
-  "district": "Denny Hill",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "V",
-   "W",
-   "X",
-   "Y",
-   "Z"
-  ],
-  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-  "parts": [
-   [
-    -291.0,
-    332.5,
-    8.3,
-    11,
-    3.14159
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S279",
-  "name": "Valley roof 2",
-  "district": "Denny Hill",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "V",
-   "W",
-   "X",
-   "Y",
-   "Z"
-  ],
-  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-  "parts": [
-   [
-    -285.0,
-    345.5,
-    7.1,
-    9,
-    3.14159
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S287",
-  "name": "Valley roof 10",
-  "district": "Pike valley",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "V",
-   "W",
-   "X",
-   "Y",
-   "Z"
-  ],
-  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-  "parts": [
-   [
-    -94.0,
-    212.0,
-    8.4,
-    10,
-    -1.5708
-   ]
-  ],
-  "mesh": "town"
- },
- {
   "id": "S288",
   "name": "Valley roof 11",
   "district": "Pike valley",
@@ -3463,27 +3388,6 @@
   "mesh": "town"
  },
  {
-  "id": "S321",
-  "name": "Third Avenue · paired vents",
-  "district": "Pike valley",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "X"
-  ],
-  "notes": "The north gable with two circular vents is read from X at about (673, 440). Depth needs a second observation.",
-  "parts": [
-   [
-    -100.21,
-    198.705,
-    5.83,
-    5.49,
-    3.14159
-   ]
-  ],
-  "mesh": "town"
- },
- {
   "id": "S322",
   "name": "Board barn by the fence",
   "district": "Pike valley",
@@ -3612,27 +3516,6 @@
     -204.82422,
     8.64,
     11.6,
-    3.14159
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S328",
-  "name": "Slope study · valley",
-  "district": "Union & University",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "V"
-  ],
-  "notes": "Roof at (1485, 476) in V. Depth assumes local y of 119 m. Seek a second observation.",
-  "parts": [
-   [
-    -154.92646,
-    114.22,
-    7.2,
-    9.56,
     3.14159
    ]
   ],
@@ -4454,27 +4337,6 @@
    -718.5763924479164
   ],
   "source": "https://viewfinder.bmander.com/world?sta=QF7PWVE3VL6M2&focus=T4ZHWOWX5WCMA"
- },
- {
-  "id": "S386",
-  "name": "Low board shed in X",
-  "district": "Pike valley",
-  "stage": "estimate",
-  "views": [
-   "X"
-  ],
-  "controls": [],
-  "notes": "Four roof picks in X at an assumed local y of 167 m. Check the depth with another station. The opening on the gable is interpreted.",
-  "mesh": "town",
-  "parts": [
-   [
-    -82.01516,
-    164.3021,
-    3.66246,
-    4.9158,
-    3.14159
-   ]
-  ]
  },
  {
   "id": "S387",

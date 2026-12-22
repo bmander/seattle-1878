@@ -372,6 +372,7 @@ def check(only=None):
     roads = [(np.array(a), np.array(b), r['halfWidth'] if 'halfWidth' in r else r.get('width', 12)/2)
              for r in json.loads((here/'public/survey/streets.json').read_text())['roads'] for a, b in zip(r['points'], r['points'][1:])]
     from pioneer_place import world
+    walks = np.concatenate([np.linspace(w[:2], w[2:4], max(2, round(hypot(w[2]-w[0], w[3]-w[1])))) for w in baked()['walks'] if hypot(w[2]-w[0], w[3]-w[1]) > 15])
     creek = [(*world(u, v), 1.6, 1.6, 0) for u, v, _ in baked()['place']['creek']['profile']]
     made = {}
     for key, q in records().items():
@@ -419,6 +420,9 @@ def check(only=None):
                 into = half-np.hypot(*(np.array(part[:2])-a-t*(z-a)))
                 if into > 0:
                     say(f'stands in a street, {into:.1f} m in')
+            near = walks[np.hypot(*(walks-part[:2]).T) < 25]
+            if (into := max((depth(part, (*p, .7, .7, 0)) for p in near), default=-1)) > 0:
+                say(f'stands {into:.1f} m over a sidewalk')
             if any(hypot(part[0]-c[0], part[1]-c[1]) < 30 and depth(part, c) > 0 for c in creek):
                 say('stands in the creek')
         for other, rows in [(k, s['parts']) for k, s in fixed.items()]+[(k, r) for k, r in made.items() if k != key]:

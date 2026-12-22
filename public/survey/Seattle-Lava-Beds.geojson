@@ -4985,135 +4985,6 @@
   },
   {
    "type": "Feature",
-   "id": "S278",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33993578,
-        47.60909067
-       ],
-       [
-        -122.34002888,
-        47.60905056
-       ],
-       [
-        -122.33995027,
-        47.60896712
-       ],
-       [
-        -122.33985718,
-        47.60900723
-       ],
-       [
-        -122.33993578,
-        47.60909067
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S278",
-    "name": "Valley roof 1",
-    "district": "Denny Hill",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "V W X Y Z",
-    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S279",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33996096,
-        47.60920779
-       ],
-       [
-        -122.3400406,
-        47.60917348
-       ],
-       [
-        -122.33997629,
-        47.60910521
-       ],
-       [
-        -122.33989665,
-        47.60913952
-       ],
-       [
-        -122.33996096,
-        47.60920779
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S279",
-    "name": "Valley roof 2",
-    "district": "Denny Hill",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "V W X Y Z",
-    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S287",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33695837,
-        47.60907454
-       ],
-       [
-        -122.33689835,
-        47.60901082
-       ],
-       [
-        -122.33678618,
-        47.60905915
-       ],
-       [
-        -122.33684621,
-        47.60912287
-       ],
-       [
-        -122.33695837,
-        47.60907454
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S287",
-    "name": "Valley roof 10",
-    "district": "Pike valley",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "V W X Y Z",
-    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
    "id": "S288",
    "geometry": {
     "type": "MultiPolygon",
@@ -5501,49 +5372,6 @@
   },
   {
    "type": "Feature",
-   "id": "S321",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33683385,
-        47.60897089
-       ],
-       [
-        -122.33689924,
-        47.60894272
-       ],
-       [
-        -122.33686001,
-        47.60890107
-       ],
-       [
-        -122.33679462,
-        47.60892924
-       ],
-       [
-        -122.33683385,
-        47.60897089
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S321",
-    "name": "Third Avenue · paired vents",
-    "district": "Pike valley",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "X",
-    "notes": "The north gable with two circular vents is read from X at about (673, 440). Depth needs a second observation.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
    "id": "S322",
    "geometry": {
     "type": "MultiPolygon",
@@ -5797,49 +5625,6 @@
     "control_ids": "I2HVLPE2LGP7Q",
     "views": "P U V X Y AD AH",
     "notes": "",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S328",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33685073,
-        47.60808434
-       ],
-       [
-        -122.33693149,
-        47.60804954
-       ],
-       [
-        -122.33686318,
-        47.60797702
-       ],
-       [
-        -122.33678242,
-        47.60801182
-       ],
-       [
-        -122.33685073,
-        47.60808434
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S328",
-    "name": "Slope study · valley",
-    "district": "Union & University",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "V",
-    "notes": "Roof at (1485, 476) in V. Depth assumes local y of 119 m. Seek a second observation.",
     "source": ""
    }
   },
@@ -6957,49 +6742,6 @@
     "views": "AU",
     "notes": "Verify building phase against maps and contemporary photographs.",
     "source": "https://viewfinder.bmander.com/world?sta=QF7PWVE3VL6M2&focus=T4ZHWOWX5WCMA"
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S386",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33639403,
-        47.60879043
-       ],
-       [
-        -122.33643511,
-        47.60877273
-       ],
-       [
-        -122.33639998,
-        47.60873544
-       ],
-       [
-        -122.3363589,
-        47.60875314
-       ],
-       [
-        -122.33639403,
-        47.60879043
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S386",
-    "name": "Low board shed in X",
-    "district": "Pike valley",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "X",
-    "notes": "Four roof picks in X at an assumed local y of 167 m. Check the depth with another station. The opening on the gable is interpreted.",
-    "source": ""
    }
   },
   {
@@ -12499,6 +12241,140 @@
   },
   {
    "type": "Feature",
+   "id": "S278",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33996502,
+        47.60897516
+       ],
+       [
+        -122.33993173,
+        47.60893981
+       ],
+       [
+        -122.3398504,
+        47.60897484
+       ],
+       [
+        -122.3398837,
+        47.60901019
+       ],
+       [
+        -122.33996502,
+        47.60897516
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33998739,
+        47.6089989
+       ],
+       [
+        -122.33996638,
+        47.6089766
+       ],
+       [
+        -122.33988506,
+        47.60901164
+       ],
+       [
+        -122.33990607,
+        47.60903394
+       ],
+       [
+        -122.33998739,
+        47.6089989
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S278",
+    "name": "Dark cottage at Front and Pike",
+    "district": "Front and Pike",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "A dark weathered cottage stood on the east side of Front above Pike in W, a photograph of about 1880. Its gable faces the hill, and the roof runs down over a low north side with two sash windows. The 1884 plan has a longer building there. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: West front. South side. Depth.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S279",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33951439,
+        47.60933402
+       ],
+       [
+        -122.33961826,
+        47.60928927
+       ],
+       [
+        -122.33957745,
+        47.60924596
+       ],
+       [
+        -122.33947359,
+        47.60929071
+       ],
+       [
+        -122.33951439,
+        47.60933402
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33958507,
+        47.60932703
+       ],
+       [
+        -122.33963005,
+        47.60930765
+       ],
+       [
+        -122.33961433,
+        47.60929096
+       ],
+       [
+        -122.33956935,
+        47.60931034
+       ],
+       [
+        -122.33958507,
+        47.60932703
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S279",
+    "name": "Weathered cottage below the hill",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "A low weathered cottage with a lean-to stood in a fenced yard at the foot of Denny Hill in W, a photograph of about 1880. Ladders and boards lean on its walls. The 1884 plan has a building of its size there. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: South side. East end.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
    "id": "S281",
    "geometry": {
     "type": "MultiPolygon",
@@ -12549,48 +12425,48 @@
      [
       [
        [
-        -122.33715735,
-        47.60875846
+        -122.33730276,
+        47.60889801
        ],
        [
-        -122.33709229,
-        47.60878649
+        -122.33719915,
+        47.60878802
        ],
        [
-        -122.33720662,
-        47.60890786
+        -122.33713869,
+        47.60881406
        ],
        [
-        -122.33727168,
-        47.60887983
+        -122.3372423,
+        47.60892406
        ],
        [
-        -122.33715735,
-        47.60875846
+        -122.33730276,
+        47.60889801
        ]
       ]
      ],
      [
       [
        [
-        -122.33722465,
-        47.60872947
+        -122.33736013,
+        47.60886081
        ],
        [
-        -122.33715735,
-        47.60875846
+        -122.33726495,
+        47.60875977
        ],
        [
-        -122.33722452,
-        47.60882977
+        -122.33719922,
+        47.60878809
        ],
        [
-        -122.33729182,
-        47.60880077
+        -122.3372944,
+        47.60888913
        ],
        [
-        -122.33722465,
-        47.60872947
+        -122.33736013,
+        47.60886081
        ]
       ]
      ]
@@ -12603,7 +12479,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "V X",
-    "notes": "A large white house with its gable to the north and a lower wing on the west stood behind the cottage below Third in V and X, two views from Denny Hill of about 1880. The 1884 plan has both parts at the corner of Union. Glover draws two storeys with porches on two sides. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front. Porch. Openings.",
+    "notes": "A large white house of two storeys stood on the west side of Third at Union in V, a photograph of about 1880. A long lean-to runs along its west side, down the slope. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Street front. Porch. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -12616,48 +12492,72 @@
      [
       [
        [
-        -122.33730117,
-        47.60889272
+        -122.33730218,
+        47.60890141
        ],
        [
-        -122.33737263,
-        47.60896858
+        -122.33737471,
+        47.6089784
        ],
        [
-        -122.33742647,
-        47.60894538
+        -122.33742552,
+        47.60895651
        ],
        [
-        -122.33735501,
-        47.60886953
+        -122.33735299,
+        47.60887951
        ],
        [
-        -122.33730117,
-        47.60889272
+        -122.33730218,
+        47.60890141
        ]
       ]
      ],
      [
       [
        [
-        -122.33734643,
-        47.60886042
+        -122.33736156,
+        47.60888862
        ],
        [
-        -122.33739288,
-        47.60890973
+        -122.33738171,
+        47.60891001
        ],
        [
-        -122.33747813,
-        47.608873
+        -122.33746247,
+        47.60887521
        ],
        [
-        -122.33743168,
-        47.60882369
+        -122.33744232,
+        47.60885382
        ],
        [
-        -122.33734643,
-        47.60886042
+        -122.33736156,
+        47.60888862
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.3373537,
+        47.60888027
+       ],
+       [
+        -122.33736156,
+        47.60888862
+       ],
+       [
+        -122.33744232,
+        47.60885382
+       ],
+       [
+        -122.33743446,
+        47.60884548
+       ],
+       [
+        -122.3373537,
+        47.60888027
        ]
       ]
      ]
@@ -12670,7 +12570,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "V X",
-    "notes": "A white cottage of two gables at right angles stands on tall posts below Third in V and X, two views from Denny Hill of about 1880. The 1884 plan has the same outline. Glover draws a cottage. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front. South wall.",
+    "notes": "A white cottage with a rear wing stood on posts west of Third in V, a photograph of about 1880. Steps lead up to its porch on the sloping ground. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Street front. South wall.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -12683,48 +12583,24 @@
      [
       [
        [
-        -122.33756277,
-        47.60877788
+        -122.33756966,
+        47.60880403
        ],
        [
-        -122.33762446,
-        47.6087513
+        -122.33762025,
+        47.60878223
        ],
        [
-        -122.33759874,
-        47.60872399
+        -122.33759752,
+        47.60875811
        ],
        [
-        -122.33753705,
-        47.60875057
+        -122.33754694,
+        47.6087799
        ],
        [
-        -122.33756277,
-        47.60877788
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.33760092,
-        47.6087849
-       ],
-       [
-        -122.33763009,
-        47.60877234
-       ],
-       [
-        -122.33761437,
-        47.60875565
-       ],
-       [
-        -122.3375852,
-        47.60876821
-       ],
-       [
-        -122.33760092,
-        47.6087849
+        -122.33756966,
+        47.60880403
        ]
       ]
      ]
@@ -12737,8 +12613,118 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "V X",
-    "notes": "A low gabled shed with a lean-to stood in the yard behind the white cottage in V and X, two views from Denny Hill of about 1880. The 1884 plan has small sheds on this spot. Glover draws one storey with a lean-to in front. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: South side. Openings.",
+    "notes": "A low gabled shed stood in the yard behind the white cottage in V and X, two views from Denny Hill of about 1880. Its west gable stands taller than its long side. The 1884 plan has a small shed on this spot. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: South side. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S287",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33683054,
+        47.60896378
+       ],
+       [
+        -122.33678695,
+        47.60891751
+       ],
+       [
+        -122.33668062,
+        47.60896332
+       ],
+       [
+        -122.33672421,
+        47.6090096
+       ],
+       [
+        -122.33683054,
+        47.60896378
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33686179,
+        47.60904182
+       ],
+       [
+        -122.33680048,
+        47.60897673
+       ],
+       [
+        -122.33674956,
+        47.60899867
+       ],
+       [
+        -122.33681087,
+        47.60906376
+       ],
+       [
+        -122.33686179,
+        47.60904182
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S287",
+    "name": "White house at Third and Union",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V X Y",
+    "notes": "A white house stood at the north-east corner of Third and Union in V, X and Y, three views of about 1880. Its gable and porch face Third, with two small round vents under the peak. A low wing runs north. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East end.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S328",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33688108,
+        47.60803874
+       ],
+       [
+        -122.33683949,
+        47.60799459
+       ],
+       [
+        -122.33677006,
+        47.6080245
+       ],
+       [
+        -122.33681164,
+        47.60806865
+       ],
+       [
+        -122.33688108,
+        47.60803874
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S328",
+    "name": "Pale roof among the fruit trees",
+    "district": "Union and University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "V, a photograph of about 1880, shows a broad pale roof among fruit trees below Third. Trees hide the walls. The 1884 plan has a small building of that width there, and Glover draws a small shed. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Walls. Openings. Height.",
+    "source": ""
    }
   },
   {
@@ -12750,24 +12736,24 @@
      [
       [
        [
-        -122.33712258,
-        47.6075481
+        -122.3368644,
+        47.60760329
        ],
        [
-        -122.33707256,
-        47.607495
+        -122.33681702,
+        47.607553
        ],
        [
-        -122.33696937,
-        47.60753946
+        -122.33671226,
+        47.60759814
        ],
        [
-        -122.33701939,
-        47.60759256
+        -122.33675964,
+        47.60764843
        ],
        [
-        -122.33712258,
-        47.6075481
+        -122.3368644,
+        47.60760329
        ]
       ]
      ]
@@ -12779,8 +12765,8 @@
     "district": "Union and University",
     "stage": "estimate",
     "control_ids": "",
-    "views": "V",
-    "notes": "A white house with its gable to Second, a cross gable on the north and two chimneys stands north of University Street in V, a view from Denny Hill of about 1880. Glover draws a hipped roof and a porch along two sides here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Street front. South wall.",
+    "views": "V AY",
+    "notes": "A house with its gable to Second and a dark roof stood behind the orchard north of University Street in V, a photograph of about 1880. Peterson’s view of 1878 shows the same gable. Glover draws a hipped roof and a porch along two sides. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Walls below the eaves. South side. Porch.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -12825,6 +12811,49 @@
     "views": "F AC",
     "notes": "F, of June 1878, shows a small house behind the long one by Plymouth Church, with a light roof, a white west wall and a dark south gable. Photograph AC, taken from another side, puts it here. Trees hide its lower part. Glover draws a small gabled house in this group. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Height of the wall below the trees. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S386",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33640502,
+        47.60879455
+       ],
+       [
+        -122.33644462,
+        47.60877749
+       ],
+       [
+        -122.3364076,
+        47.6087382
+       ],
+       [
+        -122.33636801,
+        47.60875526
+       ],
+       [
+        -122.33640502,
+        47.60879455
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S386",
+    "name": "Board shed behind Third at Union",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V X",
+    "notes": "A shed of dark boards with a light roof stood behind the houses on the east side of Third in V and X, two views from Denny Hill of about 1880. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: South side. Distance from Third. Openings.",
+    "source": ""
    }
   },
   {
@@ -21114,24 +21143,24 @@
      [
       [
        [
-        -122.33978455,
-        47.60873511
+        -122.33978702,
+        47.60875154
        ],
        [
-        -122.33974525,
-        47.60869339
+        -122.33974386,
+        47.60870572
        ],
        [
-        -122.33963981,
-        47.60873882
+        -122.33964347,
+        47.60874898
        ],
        [
-        -122.33967912,
-        47.60878054
+        -122.33968663,
+        47.60879479
        ],
        [
-        -122.33978455,
-        47.60873511
+        -122.33978702,
+        47.60875154
        ]
       ]
      ]
@@ -21144,7 +21173,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "W",
-    "notes": "Two dark board sheds with false fronts stood at Front and Pike in a photograph of about 1880, one behind the other as seen from the hill. The 1884 plan gives their outlines. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front. Year of building.",
+    "notes": "A dark board building with a false front stood at Front and Pike in W, a photograph of about 1880. It is the nearer of two. Someone lettered ‘Seattle W.T.’ on its roof, probably on the photograph itself. The 1884 plan gives its outline. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Street front. Year of building.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -21157,24 +21186,24 @@
      [
       [
        [
-        -122.33974081,
-        47.6086937
+        -122.33971521,
+        47.60870612
        ],
        [
-        -122.33969794,
-        47.60864819
+        -122.33966977,
+        47.60865787
        ],
        [
-        -122.33954988,
-        47.60871198
+        -122.33955098,
+        47.60870905
        ],
        [
-        -122.33959275,
-        47.60875749
+        -122.33959643,
+        47.6087573
        ],
        [
-        -122.33974081,
-        47.6086937
+        -122.33971521,
+        47.60870612
        ]
       ]
      ]
@@ -21187,7 +21216,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "W",
-    "notes": "Two dark board sheds with false fronts stood at Front and Pike in a photograph of about 1880, one behind the other as seen from the hill. The 1884 plan gives their outlines. Glover draws a cross gable and a porch here. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front. Year of building.",
+    "notes": "A dark board building with a false front stood at Front and Pike in W, a photograph of about 1880. It is the farther of two and the longer. The 1884 plan gives its outline, and Glover draws a cross gable and a porch here. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Street front. Year of building.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -21200,24 +21229,24 @@
      [
       [
        [
-        -122.33911093,
-        47.60812046
+        -122.33908813,
+        47.60812538
        ],
        [
-        -122.33904662,
-        47.60805219
+        -122.33903325,
+        47.60806713
        ],
        [
-        -122.33891202,
-        47.60811018
+        -122.33892579,
+        47.60811342
        ],
        [
-        -122.33897633,
-        47.60817846
+        -122.33898067,
+        47.60817168
        ],
        [
-        -122.33911093,
-        47.60812046
+        -122.33908813,
+        47.60812538
        ]
       ]
      ]
@@ -21243,48 +21272,48 @@
      [
       [
        [
-        -122.33850531,
-        47.60793455
+        -122.33851481,
+        47.60794113
        ],
        [
-        -122.33856812,
-        47.60790749
+        -122.33857314,
+        47.607916
        ],
        [
-        -122.33851095,
-        47.60784681
+        -122.33851597,
+        47.60785531
        ],
        [
-        -122.33844814,
-        47.60787387
+        -122.33845764,
+        47.60788044
        ],
        [
-        -122.33850531,
-        47.60793455
+        -122.33851481,
+        47.60794113
        ]
       ]
      ],
      [
       [
        [
-        -122.33853143,
-        47.60794889
+        -122.33853757,
+        47.60795691
        ],
        [
-        -122.3385763,
-        47.60792956
+        -122.33859141,
+        47.60793372
        ],
        [
-        -122.33855915,
-        47.60791136
+        -122.33857426,
+        47.60791551
        ],
        [
-        -122.33851428,
-        47.60793069
+        -122.33852042,
+        47.60793871
        ],
        [
-        -122.33853143,
-        47.60794889
+        -122.33853757,
+        47.60795691
        ]
       ]
      ]
@@ -21310,48 +21339,24 @@
      [
       [
        [
-        -122.33785017,
-        47.6067302
+        -122.33784213,
+        47.60679264
        ],
        [
-        -122.33776156,
-        47.60663614
+        -122.33780697,
+        47.60675532
        ],
        [
-        -122.33769426,
-        47.60666513
+        -122.33771544,
+        47.60679475
        ],
        [
-        -122.33778287,
-        47.60675919
+        -122.3377506,
+        47.60683207
        ],
        [
-        -122.33785017,
-        47.6067302
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.33780769,
-        47.60667172
-       ],
-       [
-        -122.33777482,
-        47.60663682
-       ],
-       [
-        -122.33772996,
-        47.60665615
-       ],
-       [
-        -122.33776283,
-        47.60669105
-       ],
-       [
-        -122.33780769,
-        47.60667172
+        -122.33784213,
+        47.60679264
        ]
       ]
      ]
@@ -21363,8 +21368,8 @@
     "district": "Seneca and University",
     "stage": "estimate",
     "control_ids": "",
-    "views": "AY",
-    "notes": "A narrow white gable faced the bay south of University Street in Peterson’s view of 1878, with trees on both sides. The 1884 plan has a small house of that width there. Glover draws two gables at right angles. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Side walls. Yard side.",
+    "views": "W AY",
+    "notes": "A narrow white gable faced the bay south of University Street in Peterson’s view of 1878, with trees on both sides. W, a view from Denny Hill of about 1880, shows its plain gabled roof. The 1884 plan has a house of that width there. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: North and south walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -21377,48 +21382,24 @@
      [
       [
        [
-        -122.33761049,
-        47.60662391
+        -122.33758035,
+        47.60661594
        ],
        [
-        -122.33755689,
-        47.60656702
+        -122.33752912,
+        47.60656155
        ],
        [
-        -122.33739425,
-        47.60663709
+        -122.33743972,
+        47.60660006
        ],
        [
-        -122.33744785,
-        47.60669398
+        -122.33749095,
+        47.60665445
        ],
        [
-        -122.33761049,
-        47.60662391
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.33749579,
-        47.60669466
-       ],
-       [
-        -122.3374815,
-        47.60667948
-       ],
-       [
-        -122.33744785,
-        47.60669398
-       ],
-       [
-        -122.33746214,
-        47.60670915
-       ],
-       [
-        -122.33749579,
-        47.60669466
+        -122.33758035,
+        47.60661594
        ]
       ]
      ]
@@ -21430,8 +21411,8 @@
     "district": "Seneca and University",
     "stage": "estimate",
     "control_ids": "",
-    "views": "AY",
-    "notes": "Glover draws a gabled house with a porch along two sides, and the 1884 plan has a house on that ground. Trees hide its walls in Peterson’s view of 1878. A long roof that fits the place shows above its neighbour, too low for the two storeys Glover draws. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "W AY",
+    "notes": "W, a view from Denny Hill of about 1880, shows the roof and white west gable of this house among trees. The same roof shows above its neighbour in Peterson’s view of 1878. Glover draws a gabled house with a porch along two sides. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Openings. Porch.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -21511,24 +21492,48 @@
      [
       [
        [
-        -122.33719483,
-        47.60649319
+        -122.33715994,
+        47.60642685
        ],
        [
-        -122.33713624,
-        47.60643099
+        -122.33713121,
+        47.60639636
        ],
        [
-        -122.33707567,
-        47.60645708
+        -122.33707872,
+        47.60641898
        ],
        [
-        -122.33713426,
-        47.60651929
+        -122.33710745,
+        47.60644947
        ],
        [
-        -122.33719483,
-        47.60649319
+        -122.33715994,
+        47.60642685
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33715873,
+        47.60644231
+       ],
+       [
+        -122.33714872,
+        47.60643169
+       ],
+       [
+        -122.33710431,
+        47.60645082
+       ],
+       [
+        -122.33711431,
+        47.60646144
+       ],
+       [
+        -122.33715873,
+        47.60644231
        ]
       ]
      ]
@@ -21541,7 +21546,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AY",
-    "notes": "A small white cottage with a white fence stood above the corner of Front and Seneca in Peterson’s view of 1878. Two windows show in its south end. Glover draws a low shed. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance from Front. Back.",
+    "notes": "A small white cottage with a white fence stood above the corner of Front and Seneca in Peterson’s view of 1878. W, a view from Denny Hill of about 1880, shows a second gable on its north side. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance from Front. Back.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22075,24 +22080,48 @@
      [
       [
        [
-        -122.33822688,
-        47.60922759
+        -122.33814687,
+        47.60918032
        ],
        [
-        -122.33816686,
-        47.60916387
+        -122.33813594,
+        47.60916872
        ],
        [
-        -122.33810405,
-        47.60919094
+        -122.33810768,
+        47.6091809
        ],
        [
-        -122.33816407,
-        47.60925466
+        -122.33811861,
+        47.6091925
        ],
        [
-        -122.33822688,
-        47.60922759
+        -122.33814687,
+        47.60918032
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33817753,
+        47.60921873
+       ],
+       [
+        -122.33816181,
+        47.60920204
+       ],
+       [
+        -122.33813691,
+        47.60921277
+       ],
+       [
+        -122.33815263,
+        47.60922946
+       ],
+       [
+        -122.33817753,
+        47.60921873
        ]
       ]
      ]
@@ -22105,7 +22134,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "V",
-    "notes": "A small shed stood in the field west of Third in views from the hill. Glover draws a low building in front of the large house at Pike. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: West side. Year of building.",
+    "notes": "V, a photograph of about 1880, shows two small board sheds side by side in a yard west of Third: one with a gable roof, one narrow and upright. The 1884 plan has two small buildings there. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: West side. Year of building.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22118,72 +22147,72 @@
      [
       [
        [
-        -122.33768471,
-        47.60931828
+        -122.3376639,
+        47.60932181
        ],
        [
-        -122.33774188,
-        47.60937897
+        -122.33772107,
+        47.6093825
        ],
        [
-        -122.33791012,
-        47.60930648
+        -122.33788932,
+        47.60931001
        ],
        [
-        -122.33785296,
-        47.6092458
+        -122.33783215,
+        47.60924932
        ],
        [
-        -122.33768471,
-        47.60931828
+        -122.3376639,
+        47.60932181
        ]
       ]
      ],
      [
       [
        [
-        -122.33758016,
-        47.60919056
+        -122.33750747,
+        47.60921602
        ],
        [
-        -122.3376459,
-        47.60926035
+        -122.33756428,
+        47.60927632
        ],
        [
-        -122.3377749,
-        47.60920478
+        -122.33770449,
+        47.60921591
        ],
        [
-        -122.33770915,
-        47.60913499
+        -122.33764768,
+        47.60915561
        ],
        [
-        -122.33758016,
-        47.60919056
+        -122.33750747,
+        47.60921602
        ]
       ]
      ],
      [
       [
        [
-        -122.33766834,
-        47.60925069
+        -122.33763831,
+        47.60924443
        ],
        [
-        -122.33771836,
-        47.60930379
+        -122.33769755,
+        47.60930731
        ],
        [
-        -122.33778566,
-        47.60927479
+        -122.33776485,
+        47.60927832
        ],
        [
-        -122.33773564,
-        47.60922169
+        -122.33770561,
+        47.60921543
        ],
        [
-        -122.33766834,
-        47.60925069
+        -122.33763831,
+        47.60924443
        ]
       ]
      ]
@@ -22196,7 +22225,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "V",
-    "notes": "A white house with a hipped roof stood west of Third, south of the Gothic house, with a lower wing to the south under a dark roof. It shows in a view from the hill of about 1880 and again in 1882. Glover draws two storeys and a lower wing. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front. Link between the parts. Year of building.",
+    "notes": "A white house with a hipped roof stood west of Third in V, a photograph of about 1880, with a lower wing to the south under a dark hipped roof. Both show again in 1882. X, a little older, shows a barn there instead. Glover draws two storeys and a lower wing. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Street front. Link between the parts. Year of building.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22209,48 +22238,24 @@
      [
       [
        [
-        -122.3376585,
-        47.60822581
+        -122.3376436,
+        47.60823026
        ],
        [
-        -122.33760848,
-        47.60817271
+        -122.33759623,
+        47.60817996
        ],
        [
-        -122.33748061,
-        47.6082278
+        -122.33750874,
+        47.60821766
        ],
        [
-        -122.33753063,
-        47.6082809
+        -122.33755611,
+        47.60826795
        ],
        [
-        -122.3376585,
-        47.60822581
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.33752348,
-        47.60827332
-       ],
-       [
-        -122.33748775,
-        47.60823539
-       ],
-       [
-        -122.33744289,
-        47.60825472
-       ],
-       [
-        -122.33747862,
-        47.60829265
-       ],
-       [
-        -122.33752348,
-        47.60827332
+        -122.3376436,
+        47.60823026
        ]
       ]
      ]
@@ -22263,7 +22268,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "V",
-    "notes": "A white house with its gable to Second stood south of Union in a photograph of about 1880. Glover draws a porch on it. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front. South wall.",
+    "notes": "A white house with its gable to Second stood south of Union behind a hedge in a photograph of about 1880. Glover draws a porch on it. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Street front. South wall.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22276,48 +22281,72 @@
      [
       [
        [
-        -122.33756234,
-        47.60812541
+        -122.33756502,
+        47.60814206
        ],
        [
-        -122.33750517,
-        47.60806472
+        -122.33748413,
+        47.60805619
        ],
        [
-        -122.33733692,
-        47.60813721
+        -122.33744476,
+        47.60807315
        ],
        [
-        -122.33739409,
-        47.60819789
+        -122.33752565,
+        47.60815902
        ],
        [
-        -122.33756234,
-        47.60812541
+        -122.33756502,
+        47.60814206
        ]
       ]
      ],
      [
       [
        [
-        -122.33752197,
-        47.60816626
+        -122.33754796,
+        47.60810889
        ],
        [
-        -122.33750625,
-        47.60814957
+        -122.33751709,
+        47.60807612
        ],
        [
-        -122.33743335,
-        47.60818098
+        -122.33750699,
+        47.60808046
        ],
        [
-        -122.33744907,
-        47.60819767
+        -122.33753786,
+        47.60811324
        ],
        [
-        -122.33752197,
-        47.60816626
+        -122.33754796,
+        47.60810889
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33751135,
+        47.60814385
+       ],
+       [
+        -122.33745776,
+        47.60808696
+       ],
+       [
+        -122.33732877,
+        47.60814253
+       ],
+       [
+        -122.33738236,
+        47.60819943
+       ],
+       [
+        -122.33751135,
+        47.60814385
        ]
       ]
      ]
@@ -22330,7 +22359,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "V",
-    "notes": "A large white house of two gables at right angles stood among fruit trees on the east side of Second, south of Union, in a photograph of about 1880. Glover draws the same form. The 1884 plan gives its outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: South wall. Back.",
+    "notes": "A large white house of two gables at right angles stood among fruit trees on the east side of Second, south of Union, in a photograph of about 1880. Glover draws the same form. The 1884 plan gives its outline. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: South wall. Back.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22343,48 +22372,24 @@
      [
       [
        [
-        -122.33681645,
-        47.60827187
+        -122.33682578,
+        47.60828603
        ],
        [
-        -122.33677072,
-        47.60822332
+        -122.33677011,
+        47.60822694
        ],
        [
-        -122.33672697,
-        47.60824217
+        -122.33673635,
+        47.60824149
        ],
        [
-        -122.33677271,
-        47.60829072
+        -122.33679201,
+        47.60830058
        ],
        [
-        -122.33681645,
-        47.60827187
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.33684276,
-        47.60825627
-       ],
-       [
-        -122.33681846,
-        47.60823048
-       ],
-       [
-        -122.3367893,
-        47.60824304
-       ],
-       [
-        -122.33681359,
-        47.60826883
-       ],
-       [
-        -122.33684276,
-        47.60825627
+        -122.33682578,
+        47.60828603
        ]
       ]
      ]
@@ -22396,8 +22401,8 @@
     "district": "Union and University",
     "stage": "estimate",
     "control_ids": "",
-    "views": "U",
-    "notes": "Photograph U, of 1884 to 1888, shows a small white house of one storey with a window in its north gable and a dark lean-to on its west side. The 1884 plan has a small building of two parts in the same place, and Glover draws a low gabled house here. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: East wall. Door.",
+    "views": "U V",
+    "notes": "A small white house with a gable to the north stood below Third in V, a photograph of about 1880. A view of a few years later shows it with a dark lean-to on the west. Glover draws a low gabled house here. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: East wall. Door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22410,24 +22415,48 @@
      [
       [
        [
-        -122.33641095,
-        47.60800294
+        -122.33654743,
+        47.6080222
        ],
        [
-        -122.33645954,
-        47.60805452
+        -122.33650056,
+        47.60797244
        ],
        [
-        -122.33659414,
-        47.60799653
+        -122.33640735,
+        47.60801259
        ],
        [
-        -122.33654555,
-        47.60794495
+        -122.33645422,
+        47.60806236
        ],
        [
-        -122.33641095,
-        47.60800294
+        -122.33654743,
+        47.6080222
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33659679,
+        47.60800093
+       ],
+       [
+        -122.33654991,
+        47.60795117
+       ],
+       [
+        -122.33650056,
+        47.60797243
+       ],
+       [
+        -122.33654743,
+        47.6080222
+       ],
+       [
+        -122.33659679,
+        47.60800093
        ]
       ]
      ]
@@ -22440,7 +22469,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "V",
-    "notes": "A white one-storey house stood west of Third in a photograph of about 1880. Glover draws a porch on it. The 1884 plan gives its outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front. South wall.",
+    "notes": "A white one-storey house stood west of Third in a photograph of about 1880, with its gable to the west and a lean-to on that side. X, an older view, does not show it. Glover draws a porch. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Street front. South wall.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22453,24 +22482,24 @@
      [
       [
        [
-        -122.33701213,
-        47.60784097
+        -122.337001,
+        47.60785024
        ],
        [
-        -122.33695496,
-        47.60778028
+        -122.33694469,
+        47.60779047
        ],
        [
-        -122.33687645,
-        47.60781411
+        -122.33685496,
+        47.60782913
        ],
        [
-        -122.33693361,
-        47.6078748
+        -122.33691126,
+        47.60788891
        ],
        [
-        -122.33701213,
-        47.60784097
+        -122.337001,
+        47.60785024
        ]
       ]
      ]
@@ -22482,8 +22511,8 @@
     "district": "Union and University",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a small shed in the middle of the block. The 1884 plan marks a small stable there. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "V AY",
+    "notes": "A tall dark-roofed building with a boarded west gable stood in the middle of the block in V, a photograph of about 1880, and in Peterson’s view of 1878. The 1884 plan marks a stable there. Glover draws a small shed. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Walls below the eaves. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22496,24 +22525,48 @@
      [
       [
        [
-        -122.33678431,
-        47.60722248
+        -122.33677063,
+        47.60723039
        ],
        [
-        -122.33674,
-        47.60717545
+        -122.33672361,
+        47.60718048
        ],
        [
-        -122.33659867,
-        47.60723634
+        -122.3366184,
+        47.60722581
        ],
        [
-        -122.33664298,
-        47.60728337
+        -122.33666542,
+        47.60727572
        ],
        [
-        -122.33678431,
-        47.60722248
+        -122.33677063,
+        47.60723039
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33679531,
+        47.60721976
+       ],
+       [
+        -122.33674829,
+        47.60716985
+       ],
+       [
+        -122.33672361,
+        47.60718048
+       ],
+       [
+        -122.33677063,
+        47.60723039
+       ],
+       [
+        -122.33679531,
+        47.60721976
        ]
       ]
      ]
@@ -22526,7 +22579,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "V",
-    "notes": "A white one-storey house stood on the east side of Second, south of University Street, in a photograph of about 1880. Glover draws a back wing. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front. South wall.",
+    "notes": "A white one-storey house stood on the east side of Second, south of University Street, in a photograph of about 1880. A small porch or annex stands at its west end. Glover draws a back wing. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Street front. South wall.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22539,24 +22592,24 @@
      [
       [
        [
-        -122.33666362,
-        47.60706758
+        -122.33651393,
+        47.60724096
        ],
        [
-        -122.33660217,
-        47.60700235
+        -122.33647334,
+        47.60719787
        ],
        [
-        -122.33646308,
-        47.60706227
+        -122.33639236,
+        47.60723277
        ],
        [
-        -122.33652454,
-        47.60712751
+        -122.33643295,
+        47.60727585
        ],
        [
-        -122.33666362,
-        47.60706758
+        -122.33651393,
+        47.60724096
        ]
       ]
      ]
@@ -22564,12 +22617,12 @@
    },
    "properties": {
     "id": "S852",
-    "name": "House with a low wing on Second",
+    "name": "Cottage set back from Second",
     "district": "Seneca and University",
     "stage": "estimate",
     "control_ids": "",
-    "views": "V",
-    "notes": "A pale house of one and a half storeys with a low wing toward the street stood on Second above Seneca in a photograph of about 1880. Glover draws a porch along two sides. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front. South wall.",
+    "views": "V AY",
+    "notes": "A cottage set back from Second shows its long roof and west gable in V, a photograph of about 1880, and its white gable in Peterson’s view of 1878. Glover draws a low cottage with a porch around it, set back in its yard. The 1884 plan has larger houses there. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Walls below the eaves. Porch. Year it went.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22582,24 +22635,24 @@
      [
       [
        [
-        -122.33597266,
-        47.60747406
+        -122.33599657,
+        47.60747074
        ],
        [
-        -122.33602268,
-        47.60752716
+        -122.33603766,
+        47.60751436
        ],
        [
-        -122.33614606,
-        47.607474
+        -122.33612728,
+        47.60747574
        ],
        [
-        -122.33609604,
-        47.6074209
+        -122.3360862,
+        47.60743213
        ],
        [
-        -122.33597266,
-        47.60747406
+        -122.33599657,
+        47.60747074
        ]
       ]
      ]
@@ -22611,8 +22664,8 @@
     "district": "Seneca and University",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a one-storey gabled cottage with a porch. The 1884 plan has a dwelling of this shape there. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "V",
+    "notes": "A low white cottage stood west of Third, south of University Street, in V, a photograph of about 1880. Glover draws a one-storey gabled cottage with a porch. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: East front. South side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22625,24 +22678,24 @@
      [
       [
        [
-        -122.33584665,
-        47.60743237
+        -122.33584676,
+        47.60743189
        ],
        [
-        -122.33589096,
-        47.6074794
+        -122.33589135,
+        47.60747923
        ],
        [
-        -122.33599864,
-        47.607433
+        -122.33597245,
+        47.60744429
        ],
        [
-        -122.33595433,
-        47.60738597
+        -122.33592786,
+        47.60739695
        ],
        [
-        -122.33584665,
-        47.60743237
+        -122.33584676,
+        47.60743189
        ]
       ]
      ]
@@ -22654,8 +22707,8 @@
     "district": "Seneca and University",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a small gabled house. The 1884 plan has a dwelling of this size there. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "V",
+    "notes": "A white gabled house stood below Third in V, a photograph of about 1880, between a low cottage and a larger house. Glover draws a small gabled house. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: East front. Walls below the eaves.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22668,24 +22721,24 @@
      [
       [
        [
-        -122.33585096,
-        47.60732813
+        -122.33577958,
+        47.60736016
        ],
        [
-        -122.33590098,
-        47.60738123
+        -122.33582975,
+        47.60741342
        ],
        [
-        -122.33598399,
-        47.60734547
+        -122.3359399,
+        47.60736596
        ],
        [
-        -122.33593397,
-        47.60729237
+        -122.33588973,
+        47.60731271
        ],
        [
-        -122.33585096,
-        47.60732813
+        -122.33577958,
+        47.60736016
        ]
       ]
      ]
@@ -22697,8 +22750,8 @@
     "district": "Seneca and University",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a one-storey gabled cottage with a porch. The 1884 plan has a dwelling there. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "V",
+    "notes": "The largest of three white houses in a row stood below Third in V, a photograph of about 1880. Its west gable is clear above the others. Glover draws a one-storey gabled cottage with a porch. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: East front. South side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22754,24 +22807,24 @@
      [
       [
        [
-        -122.33616086,
-        47.60680003
+        -122.33614351,
+        47.60680815
        ],
        [
-        -122.33609132,
-        47.60682999
+        -122.3360936,
+        47.60682965
        ],
        [
-        -122.33615277,
-        47.60689523
+        -122.33615505,
+        47.60689489
        ],
        [
-        -122.33622231,
-        47.60686527
+        -122.33620496,
+        47.60687338
        ],
        [
-        -122.33616086,
-        47.60680003
+        -122.33614351,
+        47.60680815
        ]
       ]
      ]
@@ -22783,8 +22836,8 @@
     "district": "Seneca and University",
     "stage": "estimate",
     "control_ids": "",
-    "views": "AY",
-    "notes": "A pale gabled cottage stood north of Seneca between Second and Third in Peterson’s view of 1878. The 1884 plan gives its outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: South front. East wall.",
+    "views": "V AY",
+    "notes": "A pale gabled cottage stood north of Seneca between Second and Third in Peterson’s view of 1878. Its north gable shows above the nearer roofs in V, a view of about 1880. The 1884 plan gives its outline. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: South front. East wall.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -23701,48 +23754,48 @@
      [
       [
        [
-        -122.33573579,
-        47.60772648
+        -122.33570901,
+        47.60773722
        ],
        [
-        -122.3356872,
-        47.6076749
+        -122.33566063,
+        47.60768586
        ],
        [
-        -122.33554138,
-        47.60773772
+        -122.33555048,
+        47.60773332
        ],
        [
-        -122.33558998,
-        47.6077893
+        -122.33559886,
+        47.60778467
        ],
        [
-        -122.33573579,
-        47.60772648
+        -122.33570901,
+        47.60773722
        ]
       ]
      ],
      [
       [
        [
-        -122.33558283,
-        47.60778172
+        -122.33559172,
+        47.60777709
        ],
        [
-        -122.33555139,
-        47.60774834
+        -122.33555599,
+        47.60773916
        ],
        [
-        -122.33547848,
-        47.60777975
+        -122.33545134,
+        47.60778425
        ],
        [
-        -122.33550992,
-        47.60781313
+        -122.33548706,
+        47.60782218
        ],
        [
-        -122.33558283,
-        47.60778172
+        -122.33559172,
+        47.60777709
        ]
       ]
      ]
@@ -23754,8 +23807,8 @@
     "district": "Below the campus",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A gabled house stood on the east side of Third, south of University Street, in Watkins’s view of 1882. Glover draws it with porches. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front. Year of building.",
+    "views": "V",
+    "notes": "A white gabled house stood on the east side of Third, south of University Street, in V, a photograph of about 1880, with a low wing behind it. Watkins shows it again in 1882. Glover draws it with porches. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Street front. South side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -49571,6 +49624,288 @@
     "control_ids": "",
     "views": "S T AL",
     "notes": "A gable of dark boards stands behind the veranda house at Second and Columbia. The photograph is of 1880 or 1881, and the 1884 plan has a shed of this width on the spot. Glover does not draw it, so it may be later than 1878. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Whether it stood by 1878. Doors. Lower walls.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1786",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33682446,
+        47.60790833
+       ],
+       [
+        -122.33680024,
+        47.60788262
+       ],
+       [
+        -122.33675302,
+        47.60790296
+       ],
+       [
+        -122.33677724,
+        47.60792868
+       ],
+       [
+        -122.33682446,
+        47.60790833
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33686484,
+        47.60789094
+       ],
+       [
+        -122.33684198,
+        47.60786666
+       ],
+       [
+        -122.3368016,
+        47.60788406
+       ],
+       [
+        -122.33682446,
+        47.60790833
+       ],
+       [
+        -122.33686484,
+        47.60789094
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1786",
+    "name": "Boarded shed below Third",
+    "district": "Union and University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "U V",
+    "notes": "V, a photograph of about 1880, shows a small boarded building with a white part at its west end, low on the slope below Third. A view of a few years later shows two openings in its north wall. The 1884 plan has a small building there. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: South side. Use.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1787",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33613826,
+        47.60718884
+       ],
+       [
+        -122.3360996,
+        47.6071478
+       ],
+       [
+        -122.336013,
+        47.60718511
+       ],
+       [
+        -122.33605166,
+        47.60722614
+       ],
+       [
+        -122.33613826,
+        47.60718884
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1787",
+    "name": "Long low shed above Seneca",
+    "district": "Seneca and University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "V, a photograph of about 1880, shows a long low shed with a pale gable at its west end, in the block above Seneca between Second and Third. The 1884 plan has small sheds on that spot. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: South side. Use.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1788",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33642692,
+        47.60701434
+       ],
+       [
+        -122.33638112,
+        47.60696572
+       ],
+       [
+        -122.33628219,
+        47.60700834
+       ],
+       [
+        -122.33632799,
+        47.60705697
+       ],
+       [
+        -122.33642692,
+        47.60701434
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1788",
+    "name": "House in the yard above Seneca",
+    "district": "Seneca and University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V AY",
+    "notes": "V, a photograph of about 1880, shows the long roof and west end of a house set back from Second above Seneca. Peterson’s view of 1878 shows its light roof. The 1884 plan has a building of its size there. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Walls below the eaves. Openings.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1789",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33831241,
+        47.60781792
+       ],
+       [
+        -122.33833204,
+        47.60780946
+       ],
+       [
+        -122.33832061,
+        47.60779732
+       ],
+       [
+        -122.33830098,
+        47.60780578
+       ],
+       [
+        -122.33831241,
+        47.60781792
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1789",
+    "name": "Outhouse in the field below Union",
+    "district": "Union and University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "A white outhouse with a dark door stood in the field behind the Denny house in W, a photograph of about 1880. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1790",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33521159,
+        47.60757502
+       ],
+       [
+        -122.33516828,
+        47.60752905
+       ],
+       [
+        -122.33506386,
+        47.60757404
+       ],
+       [
+        -122.33510716,
+        47.60762001
+       ],
+       [
+        -122.33521159,
+        47.60757502
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1790",
+    "name": "House behind the porches on Third",
+    "district": "Below the campus",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "V, a photograph of about 1880, shows a gabled white house on the slope between Third and the university, behind the house with porches. The 1884 plan has a house there. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: South side. Openings.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1791",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33754421,
+        47.60868536
+       ],
+       [
+        -122.33749184,
+        47.60862976
+       ],
+       [
+        -122.33744966,
+        47.60864793
+       ],
+       [
+        -122.33750204,
+        47.60870353
+       ],
+       [
+        -122.33754421,
+        47.60868536
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1791",
+    "name": "Low shed in the yard below Third",
+    "district": "Union and University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "V, a photograph of about 1880, shows a low pale shed in the yard below Third, beside a taller one. The 1884 plan has a cluster of small sheds on this spot. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: South side. East part.",
     "source": ""
    }
   },

@@ -8,7 +8,6 @@ import trees
 # Full scan coordinates, top-left origin. Y is an assumed lot line or depth.
 # These are monocular constraints, never counted as solved control points.
 readings = {
-    "valley": ("V", 1485, 476, 119),
     "crown": ("W", 753, 426, 113),
     "elm": ("V", 1950, 327, -58),
 }
@@ -177,8 +176,8 @@ def build(t, house, cap):
     # Two controls not previously represented. 296 is known here only from AC.
     home(296, 6.8, 10.4, 2.43, W, 1, 2, 1.23)
     home(295, 8.64, 11.6, 2.82, N, 2, 1, 1.42)
-    home("valley", 7.2, 9.56, 3.72, N, 1, 2, 1.41)
-    U(0, 1)  # S331 now stands in houses/campus.json. Keep the draws that follow.
+    # S328 and S331 now stand in houses/campus.json. Keep the draws that follow.
+    U(0, 1), U(0, 1)
     count = len(t.footprints) - first
     # Boardwalks descend on both sides, with breaks at crossings.
     for side in (-1, 1):

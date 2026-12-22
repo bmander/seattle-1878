@@ -10,6 +10,7 @@ from grades import grades, plane
 horton=grades["horton_lot"]["west"]
 HALF=33*.3048
 WALK=HALF-1.47
+THIRD_WALK=[(196,216,WALK-1.3,WALK-1.3),(216,222,WALK-1.3,WALK),(222,302,WALK,WALK)]
 
 def reserve(roads):
  for r in roads:
@@ -162,6 +163,9 @@ class Streets:
      # The low porch at 75 breaks the otherwise straight east walk.
      for lo,hi,left,right in [(195,214,WALK,WALK),(214,223,WALK,6.87),(223,233,6.87,6.87),(233,244,6.87,WALK),(244,303,WALK,WALK)]:
       self.boards(*self.edge(name,side,lo,left),*self.edge(name,side,hi,right),1.38)
+    elif name=='Third' and side==-1 and a==196:
+     # The tall house at Union stands on the street line.
+     for lo,hi,left,right in THIRD_WALK:self.boards(*self.edge(name,side,lo,left),*self.edge(name,side,hi,right),1.38)
     else:self.walk(name,side,a,b)
   # Diagonal boards link the four corners around Second and Pike.
   for east in [-1,1]:
@@ -173,7 +177,7 @@ class Streets:
   a=self.edge('Pike',-1,-126,WALK)
   b=self.edge('Third',-1,302,WALK)
   self.boards(*a,*b,1.38)
-  self.route=[self.edge('Pike',-1,-199.1,WALK),a,b,self.edge('Third',-1,196,WALK)]
+  self.route=[self.edge('Pike',-1,-199.1,WALK),a,b,*(self.edge('Third',-1,lo,left) for lo,_,left,_ in reversed(THIRD_WALK))]
   # Gate openings on the two original corner properties.
   t.mask=192
   corner=self.edge('Second',-1,324)[0]
