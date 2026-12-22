@@ -847,11 +847,13 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   }
   console.log("Verified ground hops, zoom, sky, buildings, occlusion and wharf deck.");
 }
-assert.equal(controls.size, 179);
-assert.equal(measurements.length, 666);
+assert.equal(controls.size, 176);
+assert.equal(measurements.length, 660);
 for (const m of controls.values()) {
   // Rectangular chimney tops are anchored at the center of their caps.
-  const radius = [77, 164, 171, 190, 277, 278, 181].includes(m.i) ? 0.5 : 0.34;
+  // Point 100 is the middle of a roof lantern. The survey is good to .9 m in
+  // height there, and fit_wharf.py places the lantern from a closer view.
+  const radius = [77, 164, 171, 190, 277, 278, 181].includes(m.i) ? 0.5 : m.i === 100 ? 1.2 : 0.34;
   assert(m.min < radius * radius, m.name + " nearest vertex is " + Math.sqrt(m.min) + " m away");
 }
 console.log(controls.size, "landmarks near decoded mesh vertices");
@@ -2246,7 +2248,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   // Houses in houses/ come and go with their records. The hand-kept register does not.
   const count = stage => sites.filter(s => s.stage === stage && !s.record).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[133,110,21]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[133,107,21]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){

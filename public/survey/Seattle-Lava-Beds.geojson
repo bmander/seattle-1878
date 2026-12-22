@@ -3808,48 +3808,72 @@
      [
       [
        [
-        -122.33863394,
-        47.60926368
+        -122.33863105,
+        47.6092648
        ],
        [
-        -122.33860015,
-        47.60922379
+        -122.33859727,
+        47.60922491
        ],
        [
-        -122.33852001,
-        47.60925483
+        -122.3385229,
+        47.60925371
        ],
        [
-        -122.33855379,
-        47.60929472
+        -122.33855668,
+        47.6092936
        ],
        [
-        -122.33863394,
-        47.60926368
+        -122.33863105,
+        47.6092648
        ]
       ]
      ],
      [
       [
        [
-        -122.33855245,
-        47.60929337
+        -122.3385562,
+        47.60929327
        ],
        [
-        -122.33852105,
-        47.60925629
+        -122.33852308,
+        47.60925416
        ],
        [
-        -122.33847812,
-        47.60927292
+        -122.33848442,
+        47.60926913
        ],
        [
-        -122.33850952,
-        47.60931
+        -122.33851754,
+        47.60930824
        ],
        [
-        -122.33855245,
-        47.60929337
+        -122.3385562,
+        47.60929327
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33847189,
+        47.60935879
+       ],
+       [
+        -122.3385347,
+        47.60933172
+       ],
+       [
+        -122.33847611,
+        47.60926952
+       ],
+       [
+        -122.33841329,
+        47.60929658
+       ],
+       [
+        -122.33847189,
+        47.60935879
        ]
       ]
      ]
@@ -3862,7 +3886,7 @@
     "stage": "control",
     "control_ids": "E56ANAPDMXAOQ I6OBUXC5LXDOW",
     "views": "V X Z",
-    "notes": "",
+    "notes": "The two roof ends are surveyed. V and Z show a lean-to in line with the north wall and, past an open bay, a white wing under a low gable on its own lot of 1884. The south sides are guesses.",
     "source": ""
    }
   },
@@ -4008,72 +4032,48 @@
      [
       [
        [
-        -122.3365928,
-        47.60869794
+        -122.33658729,
+        47.60869795
        ],
        [
-        -122.33654104,
-        47.60864299
+        -122.33653727,
+        47.60864485
        ],
        [
-        -122.33639511,
-        47.60870586
+        -122.33643968,
+        47.60868689
        ],
        [
-        -122.33644687,
-        47.60876081
+        -122.3364897,
+        47.60873999
        ],
        [
-        -122.3365928,
-        47.60869794
+        -122.33658729,
+        47.60869795
        ]
       ]
      ],
      [
       [
        [
-        -122.33657721,
-        47.60861393
+        -122.33651916,
+        47.60877108
        ],
        [
-        -122.33653064,
-        47.60856449
+        -122.33656683,
+        47.60875054
        ],
        [
-        -122.33638659,
-        47.60862655
+        -122.33651252,
+        47.60869289
        ],
        [
-        -122.33643317,
-        47.60867599
+        -122.33646485,
+        47.60871343
        ],
        [
-        -122.33657721,
-        47.60861393
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.33654061,
-        47.60864329
-       ],
-       [
-        -122.33653143,
-        47.60863354
-       ],
-       [
-        -122.33644557,
-        47.60867053
-       ],
-       [
-        -122.33645476,
-        47.60868028
-       ],
-       [
-        -122.33654061,
-        47.60864329
+        -122.33651916,
+        47.60877108
        ]
       ]
      ]
@@ -4086,7 +4086,7 @@
     "stage": "control",
     "control_ids": "4FVKDC5AWN7XE",
     "views": "U V X Y",
-    "notes": "",
+    "notes": "V, X and Y show one long house with its west gable at point 303, a cross gable to the north at its east half, and a porch in the corner between them that turns along the west front. The older model had two long gables side by side. The length of the west porch and the openings on the south and east are guesses.",
     "source": ""
    }
   },
@@ -4217,16 +4217,40 @@
         47.60921617
        ],
        [
-        -122.3396395,
-        47.60913606
+        -122.33966137,
+        47.60915928
        ],
        [
-        -122.339567,
-        47.6091673
+        -122.33958887,
+        47.60919051
        ],
        [
         -122.33964246,
         47.6092474
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33959227,
+        47.60913949
+       ],
+       [
+        -122.3395575,
+        47.60915447
+       ],
+       [
+        -122.33959073,
+        47.60918974
+       ],
+       [
+        -122.3396255,
+        47.60917476
+       ],
+       [
+        -122.33959227,
+        47.60913949
        ]
       ]
      ]
@@ -4239,7 +4263,7 @@
     "stage": "control",
     "control_ids": "BPVFRVA52IGAK",
     "views": "W Z AY",
-    "notes": "",
+    "notes": "The north front follows W. The ridge is about eight metres long in W and Z, shorter than first drawn. Z shows a lower dark roof behind, and W a small roof on the west side. The south walls are guesses.",
     "source": ""
    }
   },
@@ -4415,24 +4439,48 @@
      [
       [
        [
-        -122.33788932,
-        47.60789783
+        -122.33796087,
+        47.60790465
        ],
        [
-        -122.33798803,
-        47.60785531
+        -122.33790799,
+        47.60784852
        ],
        [
-        -122.33790656,
-        47.60776883
+        -122.33779852,
+        47.60789568
        ],
        [
-        -122.33780786,
-        47.60781136
+        -122.33785139,
+        47.60795182
        ],
        [
-        -122.33788932,
-        47.60789783
+        -122.33796087,
+        47.60790465
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33789674,
+        47.60777231
+       ],
+       [
+        -122.33786959,
+        47.60774348
+       ],
+       [
+        -122.33781687,
+        47.60776619
+       ],
+       [
+        -122.33784403,
+        47.60779502
+       ],
+       [
+        -122.33789674,
+        47.60777231
        ]
       ]
      ]
@@ -4444,8 +4492,8 @@
     "district": "Union & University",
     "stage": "control",
     "control_ids": "HYLO7LJRMOJFW",
-    "views": "W Z",
-    "notes": "",
+    "views": "V W Z",
+    "notes": "V shows the north side and W the west gable of one long house with its ridge from east to west, on a lot of 1884. It stands farther east and lower than first drawn. Its north wall has one window. W and Z show a low shed behind it. The shed's roof form, and the openings on the south and east, are guesses.",
     "source": ""
    }
   },
@@ -4458,24 +4506,48 @@
      [
       [
        [
-        -122.33687309,
-        47.6067932
+        -122.33683383,
+        47.60660713
        ],
        [
-        -122.33702788,
-        47.60672651
+        -122.33677809,
+        47.60654797
        ],
        [
-        -122.33690248,
-        47.60659338
+        -122.33667378,
+        47.60659291
        ],
        [
-        -122.33674769,
-        47.60666007
+        -122.33672951,
+        47.60665208
        ],
        [
-        -122.33687309,
-        47.6067932
+        -122.33683383,
+        47.60660713
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33686905,
+        47.60657756
+       ],
+       [
+        -122.33682832,
+        47.60653432
+       ],
+       [
+        -122.33678233,
+        47.60655414
+       ],
+       [
+        -122.33682306,
+        47.60659738
+       ],
+       [
+        -122.33686905,
+        47.60657756
        ]
       ]
      ]
@@ -4483,12 +4555,12 @@
    },
    "properties": {
     "id": "S262",
-    "name": "Yesler college",
-    "district": "First Hill",
-    "stage": "control",
-    "control_ids": "XB2GZKLH5MPDS",
-    "views": "Z AC",
-    "notes": "",
+    "name": "House at Seneca and Second",
+    "district": "Union & University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "G W AC AY",
+    "notes": "A white house of two storeys with a hipped roof, a low wing to the west and a porch to the east. G shows the south front with four windows on each floor. W shows the back, and AY of 1878 the west side. The plan of 1884 gives the same outline, and Glover draws one house here. Z and AC, views of 1878 to 1883, also show a second long building beside it to the north, named Yesler's College on the plan of 1884. G, W and AY show no building there, so the college came later and is left out. Survey point 314 belongs to the college. The east and north openings are partly guessed.",
     "source": ""
    }
   },
@@ -4501,24 +4573,24 @@
      [
       [
        [
-        -122.33615314,
-        47.60831093
+        -122.3362236,
+        47.60832467
        ],
        [
-        -122.33623558,
-        47.60827541
+        -122.33617573,
+        47.60827385
        ],
        [
-        -122.33614697,
-        47.60818135
+        -122.33608712,
+        47.60831202
        ],
        [
-        -122.33606453,
-        47.60821687
+        -122.33613499,
+        47.60836285
        ],
        [
-        -122.33615314,
-        47.60831093
+        -122.3362236,
+        47.60832467
        ]
       ]
      ]
@@ -4531,7 +4603,7 @@
     "stage": "control",
     "control_ids": "GRZGAL2TEZYHS",
     "views": "U V Y",
-    "notes": "",
+    "notes": "V and U show a white house of two storeys under a low roof, with a gable to the west at point 2, a hipped east end, a small gable over the north front and a porch to the west. X, which may be older, shows open ground on the lot, so the date of building is uncertain. The south and east walls and most openings are guesses. The foundation is carried down to the estimated ground.",
     "source": ""
    }
   },
@@ -4544,24 +4616,24 @@
      [
       [
        [
-        -122.3364895,
-        47.60818547
+        -122.33651091,
+        47.60814425
        ],
        [
-        -122.33656914,
-        47.60815116
+        -122.33655379,
+        47.60818977
        ],
        [
-        -122.33650268,
-        47.60808061
+        -122.33663567,
+        47.60815449
        ],
        [
-        -122.33642305,
-        47.60811492
+        -122.33659279,
+        47.60810897
        ],
        [
-        -122.3364895,
-        47.60818547
+        -122.33651091,
+        47.60814425
        ]
       ]
      ]
@@ -4574,7 +4646,7 @@
     "stage": "control",
     "control_ids": "ZBKBKEF4XA2PM",
     "views": "U V X",
-    "notes": "",
+    "notes": "Point 113 is the east end of a ridge that runs from east to west, as V and X show. The walls are about four metres high. V shows one small opening high in the north wall. The depth follows the plan of 1884. The other openings are guesses.",
     "source": ""
    }
   },
@@ -4587,24 +4659,48 @@
      [
       [
        [
-        -122.3363136,
-        47.60776941
+        -122.33631977,
+        47.60788439
        ],
        [
-        -122.33622051,
-        47.60780952
+        -122.33638371,
+        47.60785684
        ],
        [
-        -122.33628203,
-        47.60787483
+        -122.33630681,
+        47.60777521
        ],
        [
-        -122.33637513,
-        47.60783472
+        -122.33624287,
+        47.60780276
        ],
        [
-        -122.3363136,
-        47.60776941
+        -122.33631977,
+        47.60788439
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.3364602,
+        47.60785268
+       ],
+       [
+        -122.33641376,
+        47.60780337
+       ],
+       [
+        -122.33635655,
+        47.60782802
+       ],
+       [
+        -122.336403,
+        47.60787732
+       ],
+       [
+        -122.3364602,
+        47.60785268
        ]
       ]
      ]
@@ -4617,7 +4713,7 @@
     "stage": "control",
     "control_ids": "K3YNVTQPGWXUU",
     "views": "X AZ BA",
-    "notes": "X shows one storey under the gable, with two attic windows and its foot near -17.6. The first model had two storeys on ground 3 m lower.",
+    "notes": "X shows a north gable with a pair of small arched windows. V and X show a lower west gable whose north slope sweeps down over a porch. Point 250 is the south end of the main ridge. The exact curve of the roof, the south and east sides and the lower windows are guesses.",
     "source": ""
    }
   },
@@ -5891,24 +5987,24 @@
      [
       [
        [
-        -122.33409849,
-        47.60846043
+        -122.33418068,
+        47.60856818
        ],
        [
-        -122.33400595,
-        47.6085003
+        -122.33413066,
+        47.60851508
        ],
        [
-        -122.33410492,
-        47.60860536
+        -122.33402747,
+        47.60855954
        ],
        [
-        -122.33419746,
-        47.60856549
+        -122.33407749,
+        47.60861264
        ],
        [
-        -122.33409849,
-        47.60846043
+        -122.33418068,
+        47.60856818
        ]
       ]
      ]
@@ -5920,8 +6016,8 @@
     "district": "Campus",
     "stage": "estimate",
     "control_ids": "",
-    "views": "AB",
-    "notes": "Campus silhouette only. Identity and roof form need review.",
+    "views": "U X AB",
+    "notes": "X shows a white house of two storeys with a hipped roof, and fixes its north front and west side. U, a view of 1884 or later, and the plan of 1884 show a longer house, so it was probably extended to the south. The openings away from the north front are guesses.",
     "source": ""
    }
   },
@@ -5972,43 +6068,21 @@
    "type": "Feature",
    "id": "S374",
    "geometry": {
-    "type": "MultiPolygon",
+    "type": "Point",
     "coordinates": [
-     [
-      [
-       [
-        -122.33550525,
-        47.60825955
-       ],
-       [
-        -122.33540071,
-        47.60830459
-       ],
-       [
-        -122.33548646,
-        47.60839562
-       ],
-       [
-        -122.335591,
-        47.60835058
-       ],
-       [
-        -122.33550525,
-        47.60825955
-       ]
-      ]
-     ]
+     -122.33549586,
+     47.60832759
     ]
    },
    "properties": {
     "id": "S374",
     "name": "University Inn",
     "district": "Campus",
-    "stage": "control",
+    "stage": "review",
     "control_ids": "STEHZGTNBXUVU",
     "views": "U",
-    "notes": "Simple campus mass tied to a later roof observation. Verify the opening date.",
-    "source": ""
+    "notes": "Later phase. V, X and Y, views of 1871 to 1884, show open slope on this spot, and Glover leaves the building out in 1878. Only U, a view of 1884 or later, shows it. Do not backdate without new evidence.",
+    "source": "https://viewfinder.bmander.com/world?sta=WMD3NNRYLZK46&focus=STEHZGTNBXUVU"
    }
   },
   {
@@ -7727,71 +7801,71 @@
       [
        [
         -122.3348169,
-        47.59901872
+        47.59901795
        ],
        [
-        -122.33467619,
-        47.59901872
+        -122.33466928,
+        47.59901795
        ],
        [
-        -122.33467619,
-        47.59908509
-       ],
-       [
-        -122.3348169,
-        47.59908509
+        -122.33466928,
+        47.59908586
        ],
        [
         -122.3348169,
-        47.59901872
+        47.59908586
+       ],
+       [
+        -122.3348169,
+        47.59901795
        ]
       ]
      ],
      [
       [
        [
-        -122.33475626,
-        47.59893921
+        -122.3347524,
+        47.59891946
        ],
        [
-        -122.33467619,
-        47.59893921
+        -122.33466928,
+        47.59891946
        ],
        [
-        -122.33467619,
-        47.59901872
+        -122.33466928,
+        47.59901795
        ],
        [
-        -122.33475626,
-        47.59901872
+        -122.3347524,
+        47.59901795
        ],
        [
-        -122.33475626,
-        47.59893921
+        -122.3347524,
+        47.59891946
        ]
       ]
      ],
      [
       [
        [
-        -122.33480055,
-        47.59882465
+        -122.33481551,
+        47.59884197
        ],
        [
-        -122.33476039,
-        47.59882465
+        -122.33475952,
+        47.59884197
        ],
        [
-        -122.33476039,
-        47.59892215
+        -122.33475952,
+        47.59891239
        ],
        [
-        -122.33480055,
-        47.59892215
+        -122.33481551,
+        47.59891239
        ],
        [
-        -122.33480055,
-        47.59882465
+        -122.33481551,
+        47.59884197
        ]
       ]
      ]
@@ -7804,7 +7878,7 @@
     "stage": "control",
     "control_ids": "YEYKJTR7M5G4W VHKFBZJIILQPA",
     "views": "AL AP AQ AR",
-    "notes": "Built in 1853 and lost in the 1889 fire. Peiser’s circa 1880 print shows the five-bay Jackson Street front, crossed rails and east wing. The coal wharf view shows the west gable and returning gallery. The 1888 lodging footprint guides the ell. Yard, rear openings, shed extent and ground level are estimates.",
+    "notes": "Built in 1853 and lost in the 1889 fire. Peiser’s circa 1880 print shows the five-bay Jackson Street front, crossed rails and east wing. The coal wharf view shows the west gable and returning gallery. The 1888 lodging footprint guides the ell. The view from the coal wharf railway, with the coal wharf view, fixes the rear wing, its shuttered south gable and the plank lean-to behind it. They agree with each other to a few pixels. The lean-to had been drawn too long and with a ridge. Yard, ground level and openings out of sight are estimates.",
     "source": "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2584"
    }
   },
@@ -7817,24 +7891,48 @@
      [
       [
        [
-        -122.33446692,
-        47.59885714
+        -122.33450196,
+        47.5988092
        ],
        [
-        -122.33446692,
-        47.59879202
+        -122.33450196,
+        47.59875307
        ],
        [
-        -122.3343145,
-        47.59879202
+        -122.33434955,
+        47.59875307
        ],
        [
-        -122.3343145,
-        47.59885714
+        -122.33434955,
+        47.5988092
        ],
        [
-        -122.33446692,
-        47.59885714
+        -122.33450196,
+        47.5988092
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33453814,
+        47.5987537
+       ],
+       [
+        -122.33450196,
+        47.5987537
+       ],
+       [
+        -122.33450196,
+        47.59878743
+       ],
+       [
+        -122.33453814,
+        47.59878743
+       ],
+       [
+        -122.33453814,
+        47.5987537
        ]
       ]
      ]
@@ -7842,12 +7940,12 @@
    },
    "properties": {
     "id": "S407",
-    "name": "Commercial · west gable dwelling",
+    "name": "Commercial · house with a gallery",
     "district": "Jackson Street",
     "stage": "control",
     "control_ids": "ORM5VXBDTU4PG",
     "views": "AL AQ",
-    "notes": "The west peak is picked in AL. The 1888 dwelling footprint helps set depth. Its presence in 1878 is uncertain.",
+    "notes": "The west peak is measured in AL (point 226). Its surveyed distance does not fit AQ, which puts the peak about 5 m farther south. AL and AQ agree on the place used here to about 5 pixels. A clapboard addition stands against the gable, and a gallery runs along the south side. The depth toward the street is estimated from the 1888 dwelling. Its presence in 1878 is uncertain.",
     "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW"
    }
   },
@@ -7860,24 +7958,24 @@
      [
       [
        [
-        -122.33482141,
-        47.5987609
+        -122.33481676,
+        47.59866826
        ],
        [
-        -122.33475226,
-        47.5987609
+        -122.33474893,
+        47.59866826
        ],
        [
-        -122.33475226,
-        47.59882026
+        -122.33474893,
+        47.59873751
        ],
        [
-        -122.33482141,
-        47.59882026
+        -122.33481676,
+        47.59873751
        ],
        [
-        -122.33482141,
-        47.5987609
+        -122.33481676,
+        47.59866826
        ]
       ]
      ]
@@ -7885,12 +7983,12 @@
    },
    "properties": {
     "id": "S408",
-    "name": "Felker yard · low plank outbuilding",
+    "name": "Felker yard · low board shed",
     "district": "Jackson Street",
     "stage": "estimate",
     "control_ids": "",
     "views": "AL AQ",
-    "notes": "Low service roof below the shed chimney in AL. The partition and depth are estimates.",
+    "notes": "Low gabled board shed at the foot of AL. Both side eaves are visible there, and the west side in AQ. Floor estimated.",
     "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW"
    }
   },
@@ -7903,24 +8001,48 @@
      [
       [
        [
-        -122.33463855,
-        47.59873931
+        -122.33460729,
+        47.59881081
        ],
        [
-        -122.33463855,
-        47.59867005
+        -122.33460729,
+        47.59876404
        ],
        [
-        -122.33449225,
-        47.59867005
+        -122.33454213,
+        47.59876404
        ],
        [
-        -122.33449225,
-        47.59873931
+        -122.33454213,
+        47.59881081
        ],
        [
-        -122.33463855,
-        47.59873931
+        -122.33460729,
+        47.59881081
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33462791,
+        47.59876764
+       ],
+       [
+        -122.33460729,
+        47.59876764
+       ],
+       [
+        -122.33460729,
+        47.59879193
+       ],
+       [
+        -122.33462791,
+        47.59879193
+       ],
+       [
+        -122.33462791,
+        47.59876764
        ]
       ]
      ]
@@ -7928,12 +8050,12 @@
    },
    "properties": {
     "id": "S409",
-    "name": "King approach · cross-gabled workshop",
+    "name": "King approach · gabled board shed",
     "district": "Jackson Street",
     "stage": "estimate",
     "control_ids": "",
     "views": "AL AQ",
-    "notes": "Small dark gable between the shed and the ramp in AQ. Depth along the line of sight is assumed.",
+    "notes": "Small gabled shed west of the white house in AL, with a lower annex on its west end. The gable also shows in AQ.",
     "source": "https://viewfinder.bmander.com/world?sta=2Z7FHBCWTFGNS&focus=HH7ZPXYJ63YPU"
    }
   },
@@ -7946,24 +8068,24 @@
      [
       [
        [
-        -122.33446898,
-        47.5985194
+        -122.33450156,
+        47.59860732
        ],
        [
-        -122.33432667,
-        47.5985194
+        -122.33450156,
+        47.59852322
        ],
        [
-        -122.33432668,
-        47.59863093
+        -122.33431537,
+        47.59852322
        ],
        [
-        -122.33446898,
-        47.59863093
+        -122.33431537,
+        47.59860732
        ],
        [
-        -122.33446898,
-        47.5985194
+        -122.33450156,
+        47.59860732
        ]
       ]
      ]
@@ -7975,95 +8097,9 @@
     "district": "King Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "AQ AS",
-    "notes": "Dark double-door building with a roof flue at the left of AS. Its south face is placed against the landing.",
-    "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S411",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33431457,
-        47.59859122
-       ],
-       [
-        -122.33425818,
-        47.59859122
-       ],
-       [
-        -122.33425818,
-        47.59864725
-       ],
-       [
-        -122.33431457,
-        47.59864725
-       ],
-       [
-        -122.33431457,
-        47.59859122
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S411",
-    "name": "King approach · yard shed",
-    "district": "Jackson Street",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "AS",
-    "notes": "The smaller roof behind the shore store in AS. Extent estimated.",
-    "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S412",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33402385,
-        47.59872312
-       ],
-       [
-        -122.33402385,
-        47.59865566
-       ],
-       [
-        -122.33388553,
-        47.59865566
-       ],
-       [
-        -122.33388553,
-        47.59872312
-       ],
-       [
-        -122.33402385,
-        47.59872312
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S412",
-    "name": "East bank · white gable house",
-    "district": "Jackson Street",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "AQ AS",
-    "notes": "The narrow two-storey white house at left in AS. The front is assumed close to the east fence line.",
-    "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
+    "views": "AQ",
+    "notes": "Dark board building with its west gable toward the wharf in AQ. A small door and two windows are visible. AL does not reach it. The length toward Commercial Street is estimated. Glover draws two long stores here; AQ shows one.",
+    "source": "https://viewfinder.bmander.com/world?sta=2Z7FHBCWTFGNS&focus=HH7ZPXYJ63YPU"
    }
   },
   {
@@ -8075,24 +8111,24 @@
      [
       [
        [
-        -122.33390575,
-        47.59853964
+        -122.33399552,
+        47.59856302
        ],
        [
-        -122.33390575,
-        47.5985909
+        -122.33399552,
+        47.59849736
        ],
        [
-        -122.33402278,
-        47.59859091
+        -122.33387183,
+        47.59849736
        ],
        [
-        -122.33402278,
-        47.59853964
+        -122.33387183,
+        47.59856302
        ],
        [
-        -122.33390575,
-        47.59853964
+        -122.33399552,
+        47.59856302
        ]
       ]
      ]
@@ -8100,12 +8136,12 @@
    },
    "properties": {
     "id": "S413",
-    "name": "East bank · low gable by the pier",
+    "name": "East bank · board barn by the pier",
     "district": "King Street",
     "stage": "estimate",
     "control_ids": "",
     "views": "AS",
-    "notes": "Pale gable and low wall immediately above the unfinished deck in AS. Function unknown.",
+    "notes": "Dark gabled board barn at the left of AS, with a flue in the south slope. Glover draws a wide door toward Commercial. The stored camera of AS does not fit the near ground, so the place is good to about 5 metres.",
     "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
    }
   },
@@ -8118,24 +8154,24 @@
      [
       [
        [
-        -122.3339491,
-        47.59861402
+        -122.33385255,
+        47.59850816
        ],
        [
-        -122.3339491,
-        47.59864496
+        -122.33380999,
+        47.59850816
        ],
        [
-        -122.33402491,
-        47.59864496
+        -122.33380999,
+        47.59854863
        ],
        [
-        -122.33402491,
-        47.59861402
+        -122.33385255,
+        47.59854863
        ],
        [
-        -122.3339491,
-        47.59861402
+        -122.33385255,
+        47.59850816
        ]
       ]
      ]
@@ -8148,7 +8184,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AS",
-    "notes": "Small near roof among the pickets at the end of the raised walk.",
+    "notes": "Small shed with a south gable behind the barn in AS. Place approximate, like the barn.",
     "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
    }
   },
@@ -8161,24 +8197,24 @@
      [
       [
        [
-        -122.33400775,
-        47.59938915
+        -122.33394565,
+        47.59955064
        ],
        [
-        -122.33392131,
-        47.59938915
+        -122.33394565,
+        47.59948093
        ],
        [
-        -122.33392131,
-        47.59950067
+        -122.33380866,
+        47.59948093
        ],
        [
-        -122.33400775,
-        47.59950067
+        -122.33380866,
+        47.59955064
        ],
        [
-        -122.33400775,
-        47.59938915
+        -122.33394565,
+        47.59955064
        ]
       ]
      ]
@@ -8186,12 +8222,12 @@
    },
    "properties": {
     "id": "S415",
-    "name": "Commercial · paired south gables",
+    "name": "Commercial · north twin gable",
     "district": "Jackson Street",
     "stage": "estimate",
     "control_ids": "",
     "views": "AL",
-    "notes": "Eastern gable of the light cottages seen to the right of the Arlington in AL. Street setback based on the 1884 sheet.",
+    "notes": "North one of two white gables right of the Arlington in AL. An arched porch faces Commercial Street. The front stands at the street line of the 1884 sheet, and the picture then gives its width and heights.",
     "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW"
    }
   },
@@ -8204,24 +8240,24 @@
      [
       [
        [
-        -122.3339096,
-        47.5993851
+        -122.33394565,
+        47.59946578
        ],
        [
-        -122.33380773,
-        47.5993851
+        -122.33394565,
+        47.59939382
        ],
        [
-        -122.33380773,
-        47.59950832
+        -122.33380866,
+        47.59939382
        ],
        [
-        -122.3339096,
-        47.59950832
+        -122.33380866,
+        47.59946578
        ],
        [
-        -122.3339096,
-        47.5993851
+        -122.33394565,
+        47.59946578
        ]
       ]
      ]
@@ -8229,12 +8265,12 @@
    },
    "properties": {
     "id": "S416",
-    "name": "Commercial · second gable",
+    "name": "Commercial · south twin gable",
     "district": "Jackson Street",
     "stage": "estimate",
     "control_ids": "",
     "views": "AL",
-    "notes": "Adjacent gable in AL. Occupant and construction date unresolved.",
+    "notes": "South one of the two white gables in AL, with the same arched porch. Occupant and construction date unresolved.",
     "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW"
    }
   },
@@ -8290,24 +8326,24 @@
      [
       [
        [
-        -122.33401281,
-        47.59890229
+        -122.33398887,
+        47.59889716
        ],
        [
-        -122.33401281,
-        47.59880569
-       ],
-       [
-        -122.33378938,
-        47.59880569
+        -122.33398887,
+        47.5988342
        ],
        [
         -122.33378938,
-        47.59890229
+        47.5988342
        ],
        [
-        -122.33401281,
-        47.59890229
+        -122.33378938,
+        47.59889716
+       ],
+       [
+        -122.33398887,
+        47.59889716
        ]
       ]
      ]
@@ -8315,12 +8351,12 @@
    },
    "properties": {
     "id": "S418",
-    "name": "Commercial · eastern boarding house",
+    "name": "Commercial · boarding house with a veranda",
     "district": "Jackson Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "AQ AS",
-    "notes": "Larger building behind the small white house in AS. Footprint informed by the 1884 boarding house. Use in 1878 unknown.",
+    "views": "AQ",
+    "notes": "White west gable with two upper windows over a veranda, in AQ. The picture gives the width and height at the street line of the 1884 sheet, where a boarding house stands. The length follows that sheet.",
     "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
    }
   },
@@ -8376,24 +8412,24 @@
      [
       [
        [
-        -122.33214075,
-        47.59822625
+        -122.3321981,
+        47.59828735
        ],
        [
-        -122.33230566,
-        47.59822625
+        -122.33236301,
+        47.59828735
        ],
        [
-        -122.33230566,
-        47.59795102
+        -122.33236301,
+        47.59799054
        ],
        [
-        -122.33214075,
-        47.59795102
+        -122.3321981,
+        47.59799054
        ],
        [
-        -122.33214075,
-        47.59822625
+        -122.3321981,
+        47.59828735
        ]
       ]
      ]
@@ -8405,8 +8441,8 @@
     "district": "King Street",
     "stage": "control",
     "control_ids": "4I6GZQHEPUJ5G",
-    "views": "AS AU",
-    "notes": "North ridge tip surveyed in the yard and Beacon Hill views. The length is read from the later Sanborn sheet.",
+    "views": "AQ AS AT AU",
+    "notes": "Long board shed with a row of windows. AQ gives both ends of its ridge and AT its south end, and they agree. Point 54, the north ridge tip, was measured in AS and AU at a weak angle and falls 6 metres too far south. AQ and AT also show a second, higher shed at the south end. It is left out, because no view before 1880 has it.",
     "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
    }
   },
@@ -8537,49 +8573,6 @@
     "views": "AQ AT AU",
     "notes": "Sign ends, eave and smokestack are anchored. Earlier works interpreted from the 1880 print. The later outer sawmill and tower are omitted.",
     "source": "https://viewfinder.bmander.com/world?sta=3IE6CZ3OOZ7FI&focus=PHEDH73K5YXK6"
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S424",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33374083,
-        47.59853532
-       ],
-       [
-        -122.33374083,
-        47.59849485
-       ],
-       [
-        -122.33363976,
-        47.59849485
-       ],
-       [
-        -122.33363976,
-        47.59853532
-       ],
-       [
-        -122.33374083,
-        47.59853532
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S424",
-    "name": "Railway · yard store",
-    "district": "King Street",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "AQ AS",
-    "notes": "Small shed at the head of the pile deck. Length estimated from the railway yard view.",
-    "source": "https://viewfinder.bmander.com/world?sta=2Z7FHBCWTFGNS&focus=HH7ZPXYJ63YPU"
    }
   },
   {
@@ -42078,24 +42071,24 @@
      [
       [
        [
-        -122.33736104,
-        47.60168756
+        -122.33736276,
+        47.6017073
        ],
        [
-        -122.33726795,
-        47.60168756
+        -122.33726967,
+        47.6017073
        ],
        [
-        -122.33726795,
-        47.60184047
+        -122.33726967,
+        47.6018602
        ],
        [
-        -122.33736104,
-        47.60184047
+        -122.33736276,
+        47.6018602
        ],
        [
-        -122.33736104,
-        47.60168756
+        -122.33736276,
+        47.6017073
        ]
       ]
      ]
@@ -42121,24 +42114,24 @@
      [
       [
        [
-        -122.33726404,
-        47.60169139
+        -122.33726576,
+        47.60171113
        ],
        [
-        -122.33717095,
-        47.60169139
+        -122.33717266,
+        47.60171113
        ],
        [
-        -122.33717095,
-        47.60184429
+        -122.33717266,
+        47.60186403
        ],
        [
-        -122.33726404,
-        47.60184429
+        -122.33726576,
+        47.60186403
        ],
        [
-        -122.33726404,
-        47.60169139
+        -122.33726576,
+        47.60171113
        ]
       ]
      ]
@@ -47272,24 +47265,24 @@
      [
       [
        [
-        -122.33402817,
-        47.59959961
+        -122.33403202,
+        47.59962344
        ],
        [
-        -122.33402817,
-        47.59954565
+        -122.33403202,
+        47.59957577
        ],
        [
-        -122.33387788,
-        47.59954565
+        -122.33393494,
+        47.59957577
        ],
        [
-        -122.33387788,
-        47.59959961
+        -122.33393494,
+        47.59962344
        ],
        [
-        -122.33402817,
-        47.59959961
+        -122.33403202,
+        47.59962344
        ]
       ]
      ]
@@ -47301,8 +47294,8 @@
     "district": "Jackson Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A low gabled house on Commercial Street. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "views": "AL",
+    "notes": "A low gabled board house on Commercial Street with a painted front of one narrow window. A photograph from the coal wharf railway shows its west gable, south wall and roof. Glover draws it in 1878, and the map of 1884 gives a longer outline. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors and windows behind the front.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -48863,48 +48856,48 @@
      [
       [
        [
-        -122.33372488,
-        47.59878386
+        -122.3338532,
+        47.59874063
        ],
        [
-        -122.33372488,
-        47.59874069
+        -122.3338532,
+        47.59869746
        ],
        [
-        -122.33363843,
-        47.59874069
+        -122.33376675,
+        47.59869746
        ],
        [
-        -122.33363843,
-        47.59878386
+        -122.33376675,
+        47.59874063
        ],
        [
-        -122.33372488,
-        47.59878386
+        -122.3338532,
+        47.59874063
        ]
       ]
      ],
      [
       [
        [
-        -122.33371424,
-        47.59882524
+        -122.33384256,
+        47.598782
        ],
        [
-        -122.33371424,
-        47.59878386
+        -122.33384256,
+        47.59874063
        ],
        [
-        -122.33364774,
-        47.59878386
+        -122.33377606,
+        47.59874063
        ],
        [
-        -122.33364774,
-        47.59882524
+        -122.33377606,
+        47.598782
        ],
        [
-        -122.33371424,
-        47.59882524
+        -122.33384256,
+        47.598782
        ]
       ]
      ]
@@ -48916,8 +48909,8 @@
     "district": "King Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "AS",
-    "notes": "A narrow white house with rooms under the roof and a low side wing stands between Commercial Street and the tide flats. A photograph from the coal wharf shows its west gable. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Side wing. Rear openings.",
+    "views": "AQ AS",
+    "notes": "A narrow white house with rooms under the roof and a low side wing stands between Commercial Street and the tide flats. A photograph from the railway works shows its west gable, and one from the coal wharf shows the peak and chimney above the roofs in front. The place fits both. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Side wing. Rear openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -50792,6 +50785,135 @@
     "views": "S",
     "notes": "S, a photograph of 1880 to 1881, shows a long low roof on the hill behind a white fence, among cleared ground. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Walls. Depth. Use.",
     "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1840",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33479417,
+        47.59883235
+       ],
+       [
+        -122.33479417,
+        47.59880626
+       ],
+       [
+        -122.33474895,
+        47.59880626
+       ],
+       [
+        -122.33474895,
+        47.59883235
+       ],
+       [
+        -122.33479417,
+        47.59883235
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1840",
+    "name": "Clapboard privy in the Felker yard",
+    "district": "Jackson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AL AQ",
+    "notes": "A narrow gabled outhouse in white clapboards stands on posts south of the plank lean-to. A photograph from the coal wharf railway shows its south wall and roof, and one from the coal wharf shows the west gable. It is not in Glover's view of 1878 and could be a few years newer. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Door.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1841",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33430875,
+        47.5986889
+       ],
+       [
+        -122.33430875,
+        47.59873297
+       ],
+       [
+        -122.33439786,
+        47.59873297
+       ],
+       [
+        -122.33439786,
+        47.5986889
+       ],
+       [
+        -122.33430875,
+        47.5986889
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1841",
+    "name": "Low house south of the white house",
+    "district": "Jackson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AQ",
+    "notes": "A long shingled roof with its eave to the yard stands south of the white house with a gallery. A photograph from the coal wharf shows the roof, a dark wall and a small pale door. Glover's wide house with a raised middle roof may be the two together. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance from the camera. Depth. Front on Commercial Street.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1842",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33431264,
+        47.5988243
+       ],
+       [
+        -122.33431264,
+        47.59886387
+       ],
+       [
+        -122.3343818,
+        47.59886387
+       ],
+       [
+        -122.3343818,
+        47.5988243
+       ],
+       [
+        -122.33431264,
+        47.5988243
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1842",
+    "name": "Small white gable on Commercial Street",
+    "district": "Jackson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AQ",
+    "notes": "A small white gabled building with a round opening high in its west wall. A photograph from the coal wharf shows the gable behind the Felker sheds. From the railway it is hidden by the white house with a gallery. Glover draws a small gabled house between that house and the Felker yard. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance from the camera. Depth. Front on Commercial Street.",
+    "source": "https://www.loc.gov/item/75696660/"
    }
   },
   {
