@@ -147,7 +147,13 @@ lift=RBFInterpolator([p[:2] for p in front_rise],[p[2] for p in front_rise],kern
 def lifted(x,y):
  w=min(1,(-245-x)/14,(y+205)/20,(440-y)/30)
  return 0 if w<=0 else w*w*(3-2*w)*max(0,float(lift([[x,y]])[0]))
-grid=[[round(profile(x,y)+settled(x,y)+lifted(x,y),3) for x in xs] for y in ys]
+# The block below Union, by V, X and the heights printed at Second and Third.
+hollow=grades["denny_hill"]["below_union"]["points"]
+drop=RBFInterpolator([p[:2] for p in hollow],[p[2] for p in hollow],kernel='linear',smoothing=.5)
+def lowered(x,y):
+ w=min(1,(x+245)/14,(-86-x)/12,(y-112)/14,(292-y)/14)
+ return 0 if w<=0 else w*w*(3-2*w)*min(0,float(drop([[x,y]])[0]))
+grid=[[round(profile(x,y)+settled(x,y)+lifted(x,y)+lowered(x,y),3) for x in xs] for y in ys]
 def land(x,y):
  if x< -325:
   if not (apron[0]<=x and apron[1]<=y<=apron[3]):return -51.65

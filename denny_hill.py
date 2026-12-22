@@ -239,6 +239,12 @@ def build(t):
   (-42,278,-11.5,8.25,11,-16.8,2.38,N,1,1.1),(-68,272,-11.87,7.41,12,-16.44,2.16,N,1,0),
   (-63,298,-12.46,6.17,10,-17.45,2.03,N,1,0),(-93,300,-11.12,6.36,11,-16.75,2.43,N,1,0),(-92,337,-10.9,7.33,11.2,-16.02,2.47,W,1,0),
   (-251,499,4.3,7,12,-2.3,2.8,S,1,0)]:
+  if (x,y) in [(-279,286),(-260,238),(-228,255),(-232,200),(-128.9,217),(-142,222),(-144,238),(-93,300)]:
+   # Open ground in V, W, X and Y, or rebuilt from them in houses/campus.json.
+   # The draws keep the paint and the lit windows of the others.
+   rnd.randrange(4)
+   for _ in range(n*(3+2*max(2,round(d/3.56))+max(2,round(w/3.56)))-1):rnd.randrange(7)
+   continue
   if (x,y) in [(-79,224),(-251,499)]:
    rnd.randrange(4)
    for _ in range(10):rnd.randrange(7)

@@ -628,6 +628,14 @@ Streets and cleared land beyond the surveyed streets come from Glover's print of
 
 Five buildings of the print are not in the model, because a photograph shows open ground there. They are P29 and P36 in `glover/campus.json`, C159 and C160 in `glover/centre.json`, and J143 in `glover/south.json`. Most houses away from the photographed streets rest on the print alone for their shape. Their doors, windows and heights are guesses, and each record in `houses/` says which.
 
+### Older estimates checked against the photographs
+
+Fourteen early sites below Pike and at University stood on guessed depths. Drawn over V, W, X, Y and Z, nine had nothing to show for them. S282, S283 and S292 stood on open field, S280 matched no roof, S329 and S335 repeated S851 and S828, and S332–S334 were roofs further off. They are gone. S281, S284, S285, S286 and S330 are rebuilt from the photographs in `houses/campus.json`.
+
+The ground between Second and Third at Union was about 3 m too high. V and X agree with the 100 and 114 ft printed at its corners in 1888. `below_union` in `grades.json` lowers it.
+
+S251, S252 and S277 are measured in Z, but earlier views show open ground and Glover leaves them out. They stay in the model and may be a year or two too early.
+
 ### The coal wharf at Pike Street
 
 `coal_wharf.py` builds S698, the wharf of the Seattle Coal and Transportation Company. [Peterson's view of about 1876](https://pauldorpat.com/peterson-pike-wharf-c76web/) shows a low deck on piles, a trestle above it for the coal cars, and a long bunker at the outer end. Glover's print of 1878 gives its place, its length of about 270 m and the bend toward the incline. Heights and timbers are estimates. The accounts of its end differ: [PCAD](https://pcad.lib.washington.edu/building/20069) has shipworm bring it down in 1877, and [Paul Dorpat](https://pauldorpat.com/2010/07/18/seattle-now-then-pike-pier/) has it abandoned in 1878. The print draws it whole, so it stands in the model.

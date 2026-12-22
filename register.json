@@ -2598,7 +2598,7 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Z places this house. V and X, earlier views, show open field here, and Glover leaves it out in 1878. It may date from just after the print.",
   "parts": [
    [
     -190.36903,
@@ -2623,7 +2623,7 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Z places this house. V and X, earlier views, show open field here, and Glover leaves it out in 1878. It may date from just after the print.",
   "parts": [
    [
     -195.47527,
@@ -3251,7 +3251,7 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Z, AA and AC place this house. G, an earlier view, shows open slope here, and Glover leaves the house out in 1878. It may date from just after the print.",
   "parts": [
    [
     -192.23024,
@@ -3308,181 +3308,6 @@
     345.5,
     7.1,
     9,
-    3.14159
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S280",
-  "name": "Valley roof 3",
-  "district": "Pike valley",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "V",
-   "W",
-   "X",
-   "Y",
-   "Z"
-  ],
-  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-  "parts": [
-   [
-    -279.0,
-    280.5,
-    9.6,
-    11,
-    3.14159
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S281",
-  "name": "Valley roof 4",
-  "district": "Pike valley",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "V",
-   "W",
-   "X",
-   "Y",
-   "Z"
-  ],
-  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-  "parts": [
-   [
-    -260.0,
-    233.0,
-    8.1,
-    10,
-    3.14159
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S282",
-  "name": "Valley roof 5",
-  "district": "Pike valley",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "V",
-   "W",
-   "X",
-   "Y",
-   "Z"
-  ],
-  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-  "parts": [
-   [
-    -233.0,
-    255.0,
-    7.3,
-    10,
-    1.5708
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S283",
-  "name": "Valley roof 6",
-  "district": "Pike valley",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "V",
-   "W",
-   "X",
-   "Y",
-   "Z"
-  ],
-  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-  "parts": [
-   [
-    -238.0,
-    200.0,
-    7.36,
-    12,
-    1.5708
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S284",
-  "name": "Valley roof 7",
-  "district": "Pike valley",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "V",
-   "W",
-   "X",
-   "Y",
-   "Z"
-  ],
-  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-  "parts": [
-   [
-    -128.9,
-    211.5,
-    8.7,
-    11,
-    3.14159
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S285",
-  "name": "Valley roof 8",
-  "district": "Pike valley",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "V",
-   "W",
-   "X",
-   "Y",
-   "Z"
-  ],
-  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-  "parts": [
-   [
-    -142.0,
-    217.0,
-    7.9,
-    10,
-    3.14159
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S286",
-  "name": "Valley roof 9",
-  "district": "Pike valley",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "V",
-   "W",
-   "X",
-   "Y",
-   "Z"
-  ],
-  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-  "parts": [
-   [
-    -144.0,
-    233.0,
-    8.35,
-    10,
     3.14159
    ]
   ],
@@ -3608,31 +3433,6 @@
     293.0,
     6.17,
     10,
-    3.14159
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S292",
-  "name": "Valley roof 15",
-  "district": "Pike valley",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "V",
-   "W",
-   "X",
-   "Y",
-   "Z"
-  ],
-  "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-  "parts": [
-   [
-    -93.0,
-    294.5,
-    6.36,
-    11,
     3.14159
    ]
   ],
@@ -3932,48 +3732,6 @@
   "mesh": "town"
  },
  {
-  "id": "S329",
-  "name": "Slope study · second",
-  "district": "Union & University",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "V"
-  ],
-  "notes": "Roof at (2150, 497) in V. Depth assumes local y of 111 m. Seek a second observation.",
-  "parts": [
-   [
-    -193.98371,
-    111.0,
-    8.83,
-    12.3,
-    -1.5708
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S330",
-  "name": "Slope study · cottage",
-  "district": "Union & University",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "V"
-  ],
-  "notes": "Roof at (2225, 533) in V. Depth assumes local y of 70 m. Seek a second observation.",
-  "parts": [
-   [
-    -194.31308,
-    70.0,
-    7.12,
-    10.6,
-    -1.5708
-   ]
-  ],
-  "mesh": "town"
- },
- {
   "id": "S331",
   "name": "Slope study · spring",
   "district": "First Hill",
@@ -3989,90 +3747,6 @@
     -111.15,
     8.6,
     10.3,
-    3.14159
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S332",
-  "name": "Slope study · west",
-  "district": "Union & University",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "W"
-  ],
-  "notes": "Roof at (100, 543) in W. Depth assumes local y of 95 m. Seek a second observation.",
-  "parts": [
-   [
-    -234.90002,
-    89.75,
-    8.7,
-    10.5,
-    3.14159
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S333",
-  "name": "Slope study · white",
-  "district": "Union & University",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "W"
-  ],
-  "notes": "Roof at (365, 529) in W. Depth assumes local y of 26 m. Seek a second observation.",
-  "parts": [
-   [
-    -254.5524,
-    19.815,
-    8.82,
-    12.37,
-    3.14159
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S334",
-  "name": "Slope study · twin",
-  "district": "Union & University",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "W"
-  ],
-  "notes": "Roof at (432, 528) in W. Depth assumes local y of 80 m. Seek a second observation.",
-  "parts": [
-   [
-    -258.44442,
-    74.27,
-    8.48,
-    11.46,
-    3.14159
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S335",
-  "name": "Slope study · small",
-  "district": "Pike valley",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "W"
-  ],
-  "notes": "Roof at (669, 661) in W. Depth assumes local y of 207 m. Seek a second observation.",
-  "parts": [
-   [
-    -265.01368,
-    203.025,
-    4.88,
-    7.95,
     3.14159
    ]
   ],

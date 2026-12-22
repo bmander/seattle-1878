@@ -63,7 +63,7 @@
  {"id": "P63", "at": [3355, 3133], "what": "one and a half storeys, gable, back wing", "is": "S269"},
  {"id": "P64", "at": [3490, 3112], "what": "two storeys, two gables at right angles, porches", "is": "S842"},
  {"id": "P65", "at": [3567, 3107], "what": "one and a half storeys, gable, porch", "is": "S843"},
- {"id": "P66", "at": [3640, 3165], "what": "one and a half storeys, gable, porch, wing", "is": "S251"},
+ {"id": "P66", "at": [3640, 3165], "what": "one and a half storeys, gable, porch, wing", "is": "S246"},
  {"id": "P67", "at": [3795, 3148], "what": "large, two storeys, two gables, porch between", "is": "S248"},
  {"id": "P68", "at": [3802, 3164], "what": "low building in front of the large house", "is": "S844"},
  {"id": "P69", "at": [3860, 3158], "what": "two storeys, low roof, lower front wing", "is": "S845"},

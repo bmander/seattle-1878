@@ -50,7 +50,13 @@
  "camera_knoll": {"note": "The high camera at Z sits west of Judkins.", "at": [-170, 569], "radius": 10, "height": 2.68},
  "house_lots": {
   "note": "Shallow cuts into the uphill side of the three steepest house lots. Rows are [x, y, half width, half depth, elevation].",
-  "pads": [[-130.5, 484, 9, 9, -0.235], [-184, 513, 9, 6, 5.362], [-192, 484, 8, 6, 1.764]]}
+  "pads": [[-130.5, 484, 9, 9, -0.235], [-184, 513, 9, 6, 5.362], [-192, 484, 8, 6, 1.764]]},
+ "below_union": {
+  "note": "[x, y, height added] between Second and Third at Union, town.py. The map of 1888 prints 100 ft at Second and 114 ft at Third, and V and X show the houses there on that lower ground. Zero rows hold the ground of the measured houses.",
+  "points": [
+   [-210, 187, -2.6], [-114, 186, -3.2], [-137, 216, -2.9], [-128, 200, -3], [-157, 211, -3.4], [-195, 226, -1.2],
+   [-245, 187, 0], [-232, 138, 0], [-190, 271, 0], [-191, 299, 0], [-134, 290, 0], [-160, 270, 0], [-92, 162, 0], [-94, 212, 0], [-86, 238, 0],
+   [-126, 109, 0], [-155, 114, 0], [-188, 161, -0.9], [-190, 120, 0], [-240, 240, 0]]}
 },
 "front_street": {
  "note": "Crown of Front, [y, elevation], town.py. Street-level cameras C and E bound the grade at their stations. The crest between them follows the storefronts in both views. Fitted separately from the pier deck.",

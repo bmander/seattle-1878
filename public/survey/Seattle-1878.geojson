@@ -4328,7 +4328,7 @@
     "stage": "control",
     "control_ids": "C25KGIUNWZTK2",
     "views": "Z",
-    "notes": "",
+    "notes": "Z places this house. V and X, earlier views, show open field here, and Glover leaves it out in 1878. It may date from just after the print.",
     "source": ""
    }
   },
@@ -4371,7 +4371,7 @@
     "stage": "control",
     "control_ids": "FOUB43WWLX44W",
     "views": "Z",
-    "notes": "",
+    "notes": "Z places this house. V and X, earlier views, show open field here, and Glover leaves it out in 1878. It may date from just after the print.",
     "source": ""
    }
   },
@@ -5543,7 +5543,7 @@
     "stage": "control",
     "control_ids": "K4OS6Q3FNG7YG L32XPFIYDM5YC FSZAE4DCODD4Y",
     "views": "Z AA AC",
-    "notes": "",
+    "notes": "Z, AA and AC place this house. G, an earlier view, shows open slope here, and Glover leaves the house out in 1878. It may date from just after the print.",
     "source": ""
    }
   },
@@ -5626,307 +5626,6 @@
     "id": "S279",
     "name": "Valley roof 2",
     "district": "Denny Hill",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "V W X Y Z",
-    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S280",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33942231,
-        47.60875735
-       ],
-       [
-        -122.33952999,
-        47.60871095
-       ],
-       [
-        -122.33945138,
-        47.60862751
-       ],
-       [
-        -122.3393437,
-        47.6086739
-       ],
-       [
-        -122.33942231,
-        47.60875735
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S280",
-    "name": "Valley roof 3",
-    "district": "Pike valley",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "V W X Y Z",
-    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S281",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33887461,
-        47.60848143
-       ],
-       [
-        -122.33896546,
-        47.60844228
-       ],
-       [
-        -122.338894,
-        47.60836643
-       ],
-       [
-        -122.33880315,
-        47.60840557
-       ],
-       [
-        -122.33887461,
-        47.60848143
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S281",
-    "name": "Valley roof 4",
-    "district": "Pike valley",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "V W X Y Z",
-    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S282",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.3386565,
-        47.60871777
-       ],
-       [
-        -122.33870866,
-        47.60877314
-       ],
-       [
-        -122.33882083,
-        47.60872482
-       ],
-       [
-        -122.33876866,
-        47.60866944
-       ],
-       [
-        -122.3386565,
-        47.60871777
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S282",
-    "name": "Valley roof 5",
-    "district": "Pike valley",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "V W X Y Z",
-    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S283",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33830813,
-        47.608281
-       ],
-       [
-        -122.33836072,
-        47.60833683
-       ],
-       [
-        -122.33849532,
-        47.60827884
-       ],
-       [
-        -122.33844273,
-        47.60822301
-       ],
-       [
-        -122.33830813,
-        47.608281
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S283",
-    "name": "Valley roof 6",
-    "district": "Pike valley",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "V W X Y Z",
-    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S284",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33725068,
-        47.60895713
-       ],
-       [
-        -122.33734826,
-        47.60891509
-       ],
-       [
-        -122.33726966,
-        47.60883165
-       ],
-       [
-        -122.33717207,
-        47.60887369
-       ],
-       [
-        -122.33725068,
-        47.60895713
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S284",
-    "name": "Valley roof 7",
-    "district": "Pike valley",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "V W X Y Z",
-    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S285",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33743783,
-        47.60892982
-       ],
-       [
-        -122.33752644,
-        47.60889164
-       ],
-       [
-        -122.33745498,
-        47.60881579
-       ],
-       [
-        -122.33736637,
-        47.60885397
-       ],
-       [
-        -122.33743783,
-        47.60892982
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S285",
-    "name": "Valley roof 8",
-    "district": "Pike valley",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "V W X Y Z",
-    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S286",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33757207,
-        47.60904262
-       ],
-       [
-        -122.33766573,
-        47.60900226
-       ],
-       [
-        -122.33759427,
-        47.60892641
-       ],
-       [
-        -122.33750061,
-        47.60896676
-       ],
-       [
-        -122.33757207,
-        47.60904262
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S286",
-    "name": "Valley roof 9",
-    "district": "Pike valley",
     "stage": "estimate",
     "control_ids": "",
     "views": "V W X Y Z",
@@ -6141,49 +5840,6 @@
    "properties": {
     "id": "S291",
     "name": "Valley roof 14",
-    "district": "Pike valley",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "V W X Y Z",
-    "notes": "Estimated from the valley panoramas. Listed views are search leads. Identify the individual ridge and record pixel picks.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S292",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33745422,
-        47.60975458
-       ],
-       [
-        -122.33752556,
-        47.60972385
-       ],
-       [
-        -122.33744696,
-        47.6096404
-       ],
-       [
-        -122.33737562,
-        47.60967114
-       ],
-       [
-        -122.33745422,
-        47.60975458
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S292",
-    "name": "Valley roof 15",
     "district": "Pike valley",
     "stage": "estimate",
     "control_ids": "",
@@ -6753,92 +6409,6 @@
   },
   {
    "type": "Feature",
-   "id": "S329",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33737257,
-        47.60782128
-       ],
-       [
-        -122.33730947,
-        47.60775429
-       ],
-       [
-        -122.3371715,
-        47.60781374
-       ],
-       [
-        -122.3372346,
-        47.60788072
-       ],
-       [
-        -122.33737257,
-        47.60782128
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S329",
-    "name": "Slope study · second",
-    "district": "Union & University",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "V",
-    "notes": "Roof at (2150, 497) in V. Depth assumes local y of 111 m. Seek a second observation.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S330",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33706764,
-        47.60750629
-       ],
-       [
-        -122.33701676,
-        47.60745228
-       ],
-       [
-        -122.33689786,
-        47.60750351
-       ],
-       [
-        -122.33694874,
-        47.60755752
-       ],
-       [
-        -122.33706764,
-        47.60750629
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S330",
-    "name": "Slope study · cottage",
-    "district": "Union & University",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "V",
-    "notes": "Roof at (2225, 533) in V. Depth assumes local y of 70 m. Seek a second observation.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
    "id": "S331",
    "geometry": {
     "type": "MultiPolygon",
@@ -6877,178 +6447,6 @@
     "control_ids": "",
     "views": "V",
     "notes": "Roof at (2093, 408) in V. Depth assumes local y of -106 m. Seek a second observation.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S332",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33756785,
-        47.60751942
-       ],
-       [
-        -122.33766544,
-        47.60747738
-       ],
-       [
-        -122.33759041,
-        47.60739773
-       ],
-       [
-        -122.33749282,
-        47.60743977
-       ],
-       [
-        -122.33756785,
-        47.60751942
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S332",
-    "name": "Slope study · west",
-    "district": "Union & University",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "W",
-    "notes": "Roof at (100, 543) in W. Depth assumes local y of 95 m. Seek a second observation.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S333",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33729455,
-        47.60690133
-       ],
-       [
-        -122.33739349,
-        47.60685871
-       ],
-       [
-        -122.33730509,
-        47.60676487
-       ],
-       [
-        -122.33720616,
-        47.60680749
-       ],
-       [
-        -122.33729455,
-        47.60690133
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S333",
-    "name": "Slope study · white",
-    "district": "Union & University",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "W",
-    "notes": "Roof at (365, 529) in W. Depth assumes local y of 26 m. Seek a second observation.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S334",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33772599,
-        47.60729133
-       ],
-       [
-        -122.33782111,
-        47.60725035
-       ],
-       [
-        -122.33773922,
-        47.60716341
-       ],
-       [
-        -122.3376441,
-        47.60720439
-       ],
-       [
-        -122.33772599,
-        47.60729133
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S334",
-    "name": "Slope study · twin",
-    "district": "Union & University",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "W",
-    "notes": "Roof at (432, 528) in W. Depth assumes local y of 80 m. Seek a second observation.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S335",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33872738,
-        47.60821426
-       ],
-       [
-        -122.33878212,
-        47.60819068
-       ],
-       [
-        -122.33872531,
-        47.60813037
-       ],
-       [
-        -122.33867057,
-        47.60815396
-       ],
-       [
-        -122.33872738,
-        47.60821426
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S335",
-    "name": "Slope study · small",
-    "district": "Pike valley",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "W",
-    "notes": "Roof at (669, 661) in W. Depth assumes local y of 207 m. Seek a second observation.",
     "source": ""
    }
   },
@@ -15099,6 +14497,293 @@
     "views": "AU",
     "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
     "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S281",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33887176,
+        47.608424
+       ],
+       [
+        -122.33891214,
+        47.6084066
+       ],
+       [
+        -122.3388907,
+        47.60838385
+       ],
+       [
+        -122.33885032,
+        47.60840124
+       ],
+       [
+        -122.33887176,
+        47.608424
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S281",
+    "name": "White shed in the field below Union",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W Z",
+    "notes": "A small white shed stood at the corner of a fenced field between Front and Second. It shows in W and Z, two views from Denny Hill of about 1880. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: South side.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S284",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33715735,
+        47.60875846
+       ],
+       [
+        -122.33709229,
+        47.60878649
+       ],
+       [
+        -122.33720662,
+        47.60890786
+       ],
+       [
+        -122.33727168,
+        47.60887983
+       ],
+       [
+        -122.33715735,
+        47.60875846
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33722465,
+        47.60872947
+       ],
+       [
+        -122.33715735,
+        47.60875846
+       ],
+       [
+        -122.33722452,
+        47.60882977
+       ],
+       [
+        -122.33729182,
+        47.60880077
+       ],
+       [
+        -122.33722465,
+        47.60872947
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S284",
+    "name": "Tall house at Third and Union",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V X",
+    "notes": "A large white house with its gable to the north and a lower wing on the west stood behind the cottage below Third in V and X, two views from Denny Hill of about 1880. The 1884 plan has both parts at the corner of Union. Glover draws two storeys with porches on two sides. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front. Porch. Openings.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S285",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33730117,
+        47.60889272
+       ],
+       [
+        -122.33737263,
+        47.60896858
+       ],
+       [
+        -122.33742647,
+        47.60894538
+       ],
+       [
+        -122.33735501,
+        47.60886953
+       ],
+       [
+        -122.33730117,
+        47.60889272
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33734643,
+        47.60886042
+       ],
+       [
+        -122.33739288,
+        47.60890973
+       ],
+       [
+        -122.33747813,
+        47.608873
+       ],
+       [
+        -122.33743168,
+        47.60882369
+       ],
+       [
+        -122.33734643,
+        47.60886042
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S285",
+    "name": "White cottage below Third",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V X",
+    "notes": "A white cottage of two gables at right angles stands on tall posts below Third in V and X, two views from Denny Hill of about 1880. The 1884 plan has the same outline. Glover draws a cottage. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front. South wall.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S286",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33756277,
+        47.60877788
+       ],
+       [
+        -122.33762446,
+        47.6087513
+       ],
+       [
+        -122.33759874,
+        47.60872399
+       ],
+       [
+        -122.33753705,
+        47.60875057
+       ],
+       [
+        -122.33756277,
+        47.60877788
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33760092,
+        47.6087849
+       ],
+       [
+        -122.33763009,
+        47.60877234
+       ],
+       [
+        -122.33761437,
+        47.60875565
+       ],
+       [
+        -122.3375852,
+        47.60876821
+       ],
+       [
+        -122.33760092,
+        47.6087849
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S286",
+    "name": "Shed behind the cottage below Third",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V X",
+    "notes": "A low gabled shed with a lean-to stood in the yard behind the white cottage in V and X, two views from Denny Hill of about 1880. The 1884 plan has small sheds on this spot. Glover draws one storey with a lean-to in front. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: South side. Openings.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S330",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33712258,
+        47.6075481
+       ],
+       [
+        -122.33707256,
+        47.607495
+       ],
+       [
+        -122.33696937,
+        47.60753946
+       ],
+       [
+        -122.33701939,
+        47.60759256
+       ],
+       [
+        -122.33712258,
+        47.6075481
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S330",
+    "name": "White house above University",
+    "district": "Union and University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "A white house with its gable to Second, a cross gable on the north and two chimneys stands north of University Street in V, a view from Denny Hill of about 1880. Glover draws a hipped roof and a porch along two sides here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Street front. South wall.",
+    "source": "https://www.loc.gov/item/75696660/"
    }
   },
   {

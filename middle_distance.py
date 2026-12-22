@@ -7,13 +7,7 @@ from random import Random
 # These are monocular constraints, never counted as solved control points.
 readings = {
     "valley": ("V", 1485, 476, 119),
-    "second": ("V", 2150, 497, 111),
-    "cottage": ("V", 2225, 533, 70),
     "spring": ("V", 2093, 408, -106),
-    "west": ("W", 100, 543, 95),
-    "white": ("W", 365, 529, 26),
-    "twin": ("W", 432, 528, 80),
-    "small": ("W", 669, 661, 207),
     "crown": ("W", 753, 426, 113),
     "elm": ("V", 1950, 327, -58),
 }
@@ -180,13 +174,7 @@ def build(t, house, cap):
     home(296, 6.8, 10.4, 2.43, W, 1, 2, 1.23)
     home(295, 8.64, 11.6, 2.82, N, 2, 1, 1.42)
     home("valley", 7.2, 9.56, 3.72, N, 1, 2, 1.41)
-    home("second", 8.83, 12.3, 3.16, W, 2, 1, 1.05)
-    home("cottage", 7.12, 10.6, 2.52, W, 1, 24, 1.12)
     home("spring", 8.6, 10.3, 2.8, N, 2, 2)
-    home("west", 8.7, 10.5, 3.64, N, 1, 24, 1.58)
-    home("white", 8.82, 12.37, 3.36, N, 2, 1, 1.84)
-    home("twin", 8.48, 11.46, 3.96, N, 2, 2, 1.36)
-    home("small", 4.88, 7.95, 3.08, N, 1, 1)
     count = len(t.footprints) - first
     # Boardwalks descend on both sides, with breaks at crossings.
     for side in (-1, 1):
