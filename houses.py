@@ -39,7 +39,8 @@ A record. Only the first group is required. Metres, in the frame of town.py.
      "ridge": "in",               gable end on the front; "across" runs along the front
      "wall": 3.2, "rise": 2,      metres from floor to eave, eave to ridge
      "floor": -30.2,              elevation, otherwise .5 m above the ground at the middle
-     "front": "house",            or shop (false front and shop windows), barn, shed, stilts
+     "front": "house",            or shop (false front and shop windows), barn, shed
+     "piles": 4,                  stands on a deck with piles of this length instead of a footing
      "porch": "full",             or door, none. "balcony": true adds an upper gallery
      "chimneys": 1, "paint": 2, "trim": 4, "columns": 2,
      "title": "GROCERIES",        lettering read in a source
@@ -66,7 +67,7 @@ ORDER = ('photograph', 'document', 'map', 'print')
 LOOSE = {'photograph': (2, 1.5), 'document': (6, 2), 'map': (1.5, .8), 'print': (12, 2.5), 'guess': (12, 3)}
 TIDE = -54.65
 FIELDS = {'name', 'about', 'at', 'size', 'facing', 'turn', 'storeys', 'evidence', 'district', 'guessed', 'print', 'lot', 'photos', 'links', 'images',
-          'roof', 'ridge', 'wall', 'rise', 'floor', 'front', 'porch', 'balcony', 'chimneys', 'paint', 'trim', 'columns', 'title', 'wings',
+          'roof', 'ridge', 'wall', 'rise', 'floor', 'front', 'piles', 'porch', 'balcony', 'chimneys', 'paint', 'trim', 'columns', 'title', 'wings',
           'picks', 'fit', 'free'}
 
 
@@ -176,7 +177,9 @@ def pieces(row, floor):
         rise = r.get('rise', {'hip': min(w, d)*.27, 'lean': .9, 'flat': 0}.get(roof, span*(.42 if half else .32)))
         coat = r.get('paint', paint)
         x, y = [l, l+w], [a, a+d]
-        made[name+'body'] = dict(kind='walls', x=x, y=y, z=[floor, eave], paint=coat, trim=trim)
+        if 'piles' in row:
+            made[name+'piles'] = dict(kind='piles', x=[l-.5, l+w+.5], y=[a-.5, a+d+.5], top=floor-.03, foot=floor-row['piles'])
+        made[name+'body'] = dict(kind='walls', x=x, y=y, z=[floor, eave], paint=coat, trim=trim, **({'footing': False} if 'piles' in row else {}))
         shop = main and front == 'shop'
         if roof == 'gable':
             side = dict(on=[l+w, a, 90], x=[0, d], y=[0, w]) if along else dict(x=x, y=y)
