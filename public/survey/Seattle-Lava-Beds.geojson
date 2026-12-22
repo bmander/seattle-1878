@@ -53,24 +53,48 @@
      [
       [
        [
-        -122.3355195,
-        47.60515193
+        -122.33554181,
+        47.60516791
        ],
        [
-        -122.33534003,
-        47.60522925
+        -122.33534776,
+        47.60525152
        ],
        [
-        -122.33541864,
-        47.60531269
+        -122.33540464,
+        47.6053119
        ],
        [
-        -122.3355981,
-        47.60523537
+        -122.33559869,
+        47.60522829
        ],
        [
-        -122.3355195,
-        47.60515193
+        -122.33554181,
+        47.60516791
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33557228,
+        47.60518017
+       ],
+       [
+        -122.33555882,
+        47.60518596
+       ],
+       [
+        -122.33559097,
+        47.6052201
+       ],
+       [
+        -122.33560443,
+        47.6052143
+       ],
+       [
+        -122.33557228,
+        47.60518017
        ]
       ]
      ]
@@ -82,8 +106,8 @@
     "district": "First Hill",
     "stage": "control",
     "control_ids": "HUZXFILVDPAAW",
-    "views": "F G W Z AB AC AR AV AZ BA",
-    "notes": "Spire 336. F and AR constrain the belfry, eaves and two dormers per side. AC checks the south roof. The doorway, lower sash and hillside cut are inferred. See R251 for the earlier west peak.",
+    "views": "F G W Z AB AC AR AZ BA",
+    "notes": "F, of June 1878, shows a flat deck with a white edge over steep slate sides, two dormers on the south and a white bay at the back. AR shows the same roof from the north, AC from the south. BA and AZ show an older low gable, so the mansard was new. F and AR agree when the spire stands 0.9 m north of point 336. The brown of the walls follows the old name and the dark south wall in F. The front, the lower part of the bay and the ground at the back are guessed.",
     "source": ""
    }
   },
@@ -96,24 +120,24 @@
      [
       [
        [
-        -122.33575892,
-        47.60624049
+        -122.33574923,
+        47.60623773
        ],
        [
-        -122.33559068,
-        47.60631298
+        -122.33557964,
+        47.6063108
        ],
        [
-        -122.33566928,
-        47.60639642
+        -122.33565824,
+        47.60639424
        ],
        [
-        -122.33583753,
-        47.60632393
+        -122.33582784,
+        47.60632117
        ],
        [
-        -122.33575892,
-        47.60624049
+        -122.33574923,
+        47.60623773
        ]
       ]
      ],
@@ -144,48 +168,48 @@
      [
       [
        [
-        -122.33582369,
-        47.60629417
+        -122.33581399,
+        47.60629141
        ],
        [
-        -122.33579452,
-        47.60630673
+        -122.33578483,
+        47.60630398
        ],
        [
-        -122.3358131,
-        47.60632645
+        -122.33580341,
+        47.6063237
        ],
        [
-        -122.33584226,
-        47.60631389
+        -122.33583257,
+        47.60631113
        ],
        [
-        -122.33582369,
-        47.60629417
+        -122.33581399,
+        47.60629141
        ]
       ]
      ],
      [
       [
        [
-        -122.33560747,
-        47.6063308
+        -122.33559643,
+        47.60632863
        ],
        [
-        -122.3355884,
-        47.60633902
+        -122.33557736,
+        47.60633684
        ],
        [
-        -122.33563342,
-        47.60638681
+        -122.33562238,
+        47.60638463
        ],
        [
-        -122.33565249,
-        47.60637859
+        -122.33564145,
+        47.60637642
        ],
        [
-        -122.33560747,
-        47.6063308
+        -122.33559643,
+        47.60632863
        ]
       ]
      ]
@@ -198,7 +222,7 @@
     "stage": "control",
     "control_ids": "JACN36KMFCMYW",
     "views": "F G V Z AC AY",
-    "notes": "Spire 315 anchors the southwest tower. V and F constrain the roof. The plan follows Sanborn block 53 (1884). Local comparisons with three Olympic Hall views (1899–1903) guide the lower belfry, west windows and shallow north cornice. The stair and hillside cut are inferred.",
+    "notes": "Spire 315 anchors the southwest tower. V and F give the roof, the narrow needle and the place of the nave. The plan follows Sanborn block 53 (1884). Local comparisons with three Olympic Hall views (1899–1903) guide the lower belfry, west windows and shallow north cornice. F shows pale boards below the floor and a stair at the south side. The hillside cut is inferred.",
     "source": ""
    }
   },
@@ -498,24 +522,24 @@
      [
       [
        [
-        -122.33477086,
-        47.60412644
+        -122.33482612,
+        47.60418368
        ],
        [
-        -122.33463626,
-        47.60418443
+        -122.33478824,
+        47.60414348
        ],
        [
-        -122.33470843,
-        47.60426105
+        -122.33468729,
+        47.60418697
        ],
        [
-        -122.33484303,
-        47.60420306
+        -122.33472517,
+        47.60422718
        ],
        [
-        -122.33477086,
-        47.60412644
+        -122.33482612,
+        47.60418368
        ]
       ]
      ]
@@ -528,7 +552,7 @@
     "stage": "control",
     "control_ids": "HMNLM45S6BSNY",
     "views": "F S AV AZ",
-    "notes": "",
+    "notes": "F shows a small white gable with a slit near its top. Point 255 is the peak. The gable is 5.7 m wide over the eaves. Roofs on Second hide the lower walls, so the windows, the door and the depth are guesses.",
     "source": ""
    }
   },
@@ -723,24 +747,24 @@
      [
       [
        [
-        -122.33436499,
-        47.60390885
+        -122.33436892,
+        47.60391303
        ],
        [
-        -122.33430868,
-        47.60393311
+        -122.33431261,
+        47.60393729
        ],
        [
-        -122.33435585,
-        47.60398318
+        -122.33435191,
+        47.60397901
        ],
        [
-        -122.33441215,
-        47.60395892
+        -122.33440822,
+        47.60395475
        ],
        [
-        -122.33436499,
-        47.60390885
+        -122.33436892,
+        47.60391303
        ]
       ]
      ]
@@ -753,7 +777,7 @@
     "stage": "control",
     "control_ids": "UWTQNUPEIKKIS",
     "views": "F S AH AJ AL AZ",
-    "notes": "Follow the small dark attic window above the trees in F and S. Point 248 links this gable to the white house in AZ and the long views along Commercial. The main roof is distinct from the steeper peaks to its right. The junction at the rear is uncertain.",
+    "notes": "Follow the small dark attic window above the trees in F and S. Point 248 links this gable to the white house in AZ and the long views along Commercial. The main roof is distinct from the steeper peaks to its right. F shows no chimney and a dark porch or hedge under the gable. The junction at the rear is uncertain.",
     "source": ""
    }
   },
@@ -766,24 +790,72 @@
      [
       [
        [
-        -122.33363167,
-        47.60549136
+        -122.33372364,
+        47.60559297
        ],
        [
-        -122.33345221,
-        47.60556869
+        -122.3336336,
+        47.60549739
        ],
        [
-        -122.33355225,
-        47.60567489
+        -122.33342497,
+        47.60558728
        ],
        [
-        -122.33373171,
-        47.60559756
+        -122.33351501,
+        47.60568286
        ],
        [
-        -122.33363167,
-        47.60549136
+        -122.33372364,
+        47.60559297
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33343933,
+        47.60562428
+       ],
+       [
+        -122.33347149,
+        47.60565842
+       ],
+       [
+        -122.33348607,
+        47.60565214
+       ],
+       [
+        -122.33345391,
+        47.605618
+       ],
+       [
+        -122.33343933,
+        47.60562428
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33374941,
+        47.60561866
+       ],
+       [
+        -122.3337244,
+        47.60559211
+       ],
+       [
+        -122.33368458,
+        47.60560926
+       ],
+       [
+        -122.3337096,
+        47.60563581
+       ],
+       [
+        -122.33374941,
+        47.60561866
        ]
       ]
      ]
@@ -796,7 +868,7 @@
     "stage": "control",
     "control_ids": "PJDBX4YLEZRPO 5WUEJ3GOBV6UM",
     "views": "F M N O S U V AL",
-    "notes": "Number 3 on the key of Glover’s 1878 print, at Third and Madison.",
+    "notes": "Number 3 on the key of Glover’s 1878 print, at Third and Madison. F shows a wide white gable and a plain square tower at its northwest corner, with a flat top and no opening. Point 334 is the peak of the gable. S shows a wide round arch in the front and a narrower one beside it. The 1884 plan gives the small east end. The doors, the side windows and the depth of the tower roof are guesses.",
     "source": ""
    }
   },
@@ -809,24 +881,48 @@
      [
       [
        [
-        -122.33089217,
-        47.60669813
+        -122.33101554,
+        47.60676667
        ],
        [
-        -122.33073513,
-        47.60676579
+        -122.33095051,
+        47.60669764
        ],
        [
-        -122.33082803,
-        47.6068644
+        -122.33087424,
+        47.6067305
        ],
        [
-        -122.33098506,
-        47.60679675
+        -122.33093926,
+        47.60679953
        ],
        [
-        -122.33089217,
-        47.60669813
+        -122.33101554,
+        47.60676667
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33094714,
+        47.60669909
+       ],
+       [
+        -122.33091999,
+        47.60667026
+       ],
+       [
+        -122.33086391,
+        47.60669443
+       ],
+       [
+        -122.33089106,
+        47.60672325
+       ],
+       [
+        -122.33094714,
+        47.60669909
        ]
       ]
      ]
@@ -834,12 +930,12 @@
    },
    "properties": {
     "id": "S013",
-    "name": "Blocky hillside building 2",
+    "name": "Tall white house on Sixth",
     "district": "First Hill",
     "stage": "control",
     "control_ids": "TQKBGXISPROQK",
     "views": "F S T AL",
-    "notes": "",
+    "notes": "F shows a tall white front with a low hipped roof, one stack in the middle, a porch at the right and a low south wing. Point 186 is on the stack. S, T and AL set the distance from the camera. The front is over-exposed in F, so its windows are guesses.",
     "source": ""
    }
   },
@@ -1011,7 +1107,7 @@
     "stage": "control",
     "control_ids": "RRKVSQMMGRP7W CPCITSWMC2ANO YAZLZA43DLEGQ",
     "views": "A B S AB AC",
-    "notes": "",
+    "notes": "S shows the west gable from the bay: a loft door with a small light beside it, and a wide door between two windows.",
     "source": ""
    }
   },
@@ -1220,24 +1316,24 @@
      [
       [
        [
-        -122.33495215,
-        47.60355808
+        -122.33491702,
+        47.60357135
        ],
        [
-        -122.33486084,
-        47.60359742
+        -122.33485421,
+        47.60359841
        ],
        [
-        -122.33488285,
-        47.60362078
+        -122.33487772,
+        47.60362337
        ],
        [
-        -122.33497415,
-        47.60358145
+        -122.33494053,
+        47.60359631
        ],
        [
-        -122.33495215,
-        47.60355808
+        -122.33491702,
+        47.60357135
        ]
       ]
      ]
@@ -1250,7 +1346,7 @@
     "stage": "control",
     "control_ids": "IXM33Y7FSNJ42",
     "views": "F G S",
-    "notes": "Both wharf views show two tall windows facing Front, with the entrance set back to the right. G separates the chimneys and the receding roofs. Point 325 locates the gable. The depth of the side room is estimated.",
+    "notes": "Both wharf views show two tall windows facing Front, with the entrance set back to the right. G separates the chimneys and the receding roofs. Point 325 locates the gable. S and F show the second part as its own gable, with the ridge running south, a porch in the corner and a chimney. G gives the distance of its ridge from the street, and the valley of the two roofs agrees. The rear is not seen.",
     "source": ""
    }
   },
@@ -1293,7 +1389,7 @@
     "stage": "control",
     "control_ids": "EEKLKCCDJMEKS",
     "views": "F AV AZ BA",
-    "notes": "Point 179 fixes the west peak. AZ shows the long wall and chimney before grading. BA shows two sash windows and a pale opening to their left. The single door and steps there are inferred. The dark shape in F overlaps the rail and may be in the foreground. The Denny family occupied this site earlier. The occupant in 1878 is unknown.",
+    "notes": "Point 179 fixes the west peak. AZ shows the long wall and chimney before grading. BA shows two sash windows and a pale opening to their left. The single door and steps there are inferred. The dark round-topped shape in F reaches below the edge of Front Street, so it stands in front of the street wall and not in the house. The Denny family occupied this site earlier. The occupant in 1878 is unknown.",
     "source": "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2547"
    }
   },
@@ -1306,24 +1402,24 @@
      [
       [
        [
-        -122.3359191,
-        47.60460072
+        -122.33593667,
+        47.6045963
        ],
        [
-        -122.3357845,
-        47.60465871
+        -122.33584424,
+        47.60463612
        ],
        [
-        -122.33584238,
-        47.60472016
+        -122.33593142,
+        47.60472867
        ],
        [
-        -122.33597698,
-        47.60466217
+        -122.33602385,
+        47.60468885
        ],
        [
-        -122.3359191,
-        47.60460072
+        -122.33593667,
+        47.6045963
        ]
       ]
      ]
@@ -1331,12 +1427,12 @@
    },
    "properties": {
     "id": "S073",
-    "name": "Front Street porch house",
+    "name": "Board house on Front Street",
     "district": "Front Street",
     "stage": "control",
     "control_ids": "LH7U7LOCPCJCU",
     "views": "A F",
-    "notes": "",
+    "notes": "F looks across Front at a long shingle roof over old boards, with three pale window frames. Point 242 is the southwest corner of the eave. No porch shows. The upright boards, the end walls and the back are guesses. By 1884 shops stood here.",
     "source": ""
    }
   },
@@ -1655,24 +1751,24 @@
      [
       [
        [
-        -122.33464066,
-        47.60314936
+        -122.33473181,
+        47.60323875
        ],
        [
-        -122.33453971,
-        47.60319285
+        -122.33464071,
+        47.60314203
        ],
        [
-        -122.33462603,
-        47.60328448
+        -122.33453976,
+        47.60318552
        ],
        [
-        -122.33472698,
-        47.60324099
+        -122.33463086,
+        47.60328224
        ],
        [
-        -122.33464066,
-        47.60314936
+        -122.33473181,
+        47.60323875
        ]
       ]
      ]
@@ -1685,7 +1781,7 @@
     "stage": "control",
     "control_ids": "ZYEQ3ELXUMMA6 ZSHTG7VSBQIJG",
     "views": "A C G H S T",
-    "notes": "",
+    "notes": "S shows five narrow sash in one row upstairs, a pale band under them and the sign at the upper left. The front runs south to the clock shop. The shop front below, the roof and the depth are inferred.",
     "source": ""
    }
   },
@@ -3299,24 +3395,24 @@
      [
       [
        [
-        -122.33099573,
-        47.60450655
+        -122.33106034,
+        47.6045393
        ],
        [
-        -122.33093142,
-        47.60443828
+        -122.33098317,
+        47.60445738
        ],
        [
-        -122.33080804,
-        47.60449144
+        -122.33091362,
+        47.60448734
        ],
        [
-        -122.33087235,
-        47.60455971
+        -122.3309908,
+        47.60456926
        ],
        [
-        -122.33099573,
-        47.60450655
+        -122.33106034,
+        47.6045393
        ]
       ]
      ]
@@ -3328,8 +3424,8 @@
     "district": "Cherry & James",
     "stage": "control",
     "control_ids": "WH4SO7V3H5LVO",
-    "views": "Q R S AG",
-    "notes": "",
+    "views": "Q R S T AG",
+    "notes": "S and T show a long roof from north to south with a steep gable in its middle, over a recessed veranda. They put the ridge about 1.2 m east of point 97, which rests on the two Cherry Street views and AG. The point is kept as a reference. The rear, the depth and the inner wall of the veranda are estimates.",
     "source": ""
    }
   },
@@ -3342,24 +3438,48 @@
      [
       [
        [
-        -122.33159673,
-        47.60496097
+        -122.33154279,
+        47.60498784
        ],
        [
-        -122.33152384,
-        47.6048836
+        -122.33150134,
+        47.60494384
        ],
        [
-        -122.33139485,
-        47.60493917
+        -122.33139479,
+        47.60498975
        ],
        [
-        -122.33146774,
-        47.60501655
+        -122.33143623,
+        47.60503375
        ],
        [
-        -122.33159673,
-        47.60496097
+        -122.33154279,
+        47.60498784
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33149977,
+        47.60505767
+       ],
+       [
+        -122.33155585,
+        47.60503351
+       ],
+       [
+        -122.33152155,
+        47.60499709
+       ],
+       [
+        -122.33146547,
+        47.60502126
+       ],
+       [
+        -122.33149977,
+        47.60505767
        ]
       ]
      ]
@@ -3371,8 +3491,8 @@
     "district": "First Hill",
     "stage": "control",
     "control_ids": "P4VTXNSMGM65E",
-    "views": "P T AD AG AK AL AM AV",
-    "notes": "",
+    "views": "P S T AD AG AK AL AM AV",
+    "notes": "S, T and AL show a white west gable over a dark veranda and a lower wing to the north. They place it 5 m east and 2.5 m north of point 12, which rests mostly on views of 1865 to 1877. The point is kept as a reference. In S it falls 16 pixels to the right of the peak. The wing is seen only from the west. Rear walls and depth are estimates.",
     "source": ""
    }
   },
@@ -3385,24 +3505,48 @@
      [
       [
        [
-        -122.33169263,
-        47.60436016
+        -122.33167697,
+        47.60434772
        ],
        [
-        -122.33162546,
-        47.60428886
+        -122.33163552,
+        47.60430372
        ],
        [
-        -122.33149535,
-        47.60434491
+        -122.33151775,
+        47.60435446
        ],
        [
-        -122.33156252,
-        47.60441622
+        -122.33155919,
+        47.60439846
        ],
        [
-        -122.33169263,
-        47.60436016
+        -122.33167697,
+        47.60434772
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.3315198,
+        47.60423947
+       ],
+       [
+        -122.3314525,
+        47.60426846
+       ],
+       [
+        -122.33152889,
+        47.60434955
+       ],
+       [
+        -122.33159619,
+        47.60432056
+       ],
+       [
+        -122.3315198,
+        47.60423947
        ]
       ]
      ]
@@ -3415,7 +3559,7 @@
     "stage": "control",
     "control_ids": "AWXM2VZLYSPXA",
     "views": "P R S T AL",
-    "notes": "",
+    "notes": "S shows the west gable with one attic sash, a tall stack behind the peak and a long low range to the south. T and AL add a small gable to the north. The rear is not seen.",
     "source": ""
    }
   },
@@ -3428,24 +3572,24 @@
      [
       [
        [
-        -122.33269356,
-        47.60353043
+        -122.33272515,
+        47.60354956
        ],
        [
-        -122.33262338,
-        47.60345594
+        -122.33265798,
+        47.60347825
        ],
        [
-        -122.33247757,
-        47.60351876
+        -122.33259517,
+        47.60350531
        ],
        [
-        -122.33254774,
-        47.60359326
+        -122.33266234,
+        47.60357662
        ],
        [
-        -122.33269356,
-        47.60353043
+        -122.33272515,
+        47.60354956
        ]
       ]
      ]
@@ -3458,7 +3602,7 @@
     "stage": "control",
     "control_ids": "LFV2ZW7QURJSM",
     "views": "P Q R AD AG AM",
-    "notes": "",
+    "notes": "A white house with a long roof, a small gable over a veranda and a wide south gable stands here in P, AG, AD and AM, views of 1865 to 1877, and on the print of 1878. It is gone from T of about 1880, from AL of 1881–82 and from the 1884 map. The lines of the four views do not meet well. The place may be 5 m off, and point 215 is kept as a reference. Its marks in the two Cherry Street views belong to another roof. The photographs put the roof about 1.5 m higher than here, over ground that the printed street heights support.",
     "source": ""
    }
   },
@@ -3514,24 +3658,24 @@
      [
       [
        [
-        -122.33341771,
-        47.60358532
+        -122.33341867,
+        47.60358634
        ],
        [
-        -122.33336283,
-        47.60352706
+        -122.33336865,
+        47.60353324
        ],
        [
-        -122.33315779,
-        47.6036154
+        -122.33316361,
+        47.60362158
        ],
        [
-        -122.33321267,
-        47.60367366
+        -122.33321363,
+        47.60367468
        ],
        [
-        -122.33341771,
-        47.60358532
+        -122.33341867,
+        47.60358634
        ]
       ]
      ]
@@ -3544,7 +3688,7 @@
     "stage": "control",
     "control_ids": "FEJWBHEL5VFAK YVWO3A2VWDOAQ",
     "views": "P S T Z AD AH AK AL AM AR AU AV",
-    "notes": "The Little White Church was dedicated on May 15, 1855. The congregation dates a photograph showing a tall, pale spire to 1878. The library dates copies later. The walk uses the spire, while seven earlier viewpoints show the square belfry with four corner pinnacles. The date of the alteration is unresolved.",
+    "notes": "The Little White Church was dedicated on May 15, 1855. The congregation dates a photograph showing a tall, pale spire to 1878. The library dates copies later. The walk uses the spire, while seven earlier viewpoints show the square belfry with four corner pinnacles. The date of the alteration is unresolved. The spire and hall stand half a metre north of point 332, where S shows them.",
     "source": "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2216"
    }
   },
@@ -4473,7 +4617,7 @@
     "stage": "control",
     "control_ids": "K3YNVTQPGWXUU",
     "views": "X AZ BA",
-    "notes": "",
+    "notes": "X shows one storey under the gable, with two attic windows and its foot near -17.6. The first model had two storeys on ground 3 m lower.",
     "source": ""
    }
   },
@@ -5594,24 +5738,48 @@
      [
       [
        [
-        -122.3333821,
-        47.60618723
+        -122.33336171,
+        47.60617548
        ],
        [
-        -122.33347901,
-        47.60614548
+        -122.33344359,
+        47.6061402
        ],
        [
-        -122.33339612,
-        47.60605749
+        -122.33336606,
+        47.6060579
        ],
        [
-        -122.33329921,
-        47.60609924
+        -122.33328418,
+        47.60609318
        ],
        [
-        -122.3333821,
-        47.60618723
+        -122.33336171,
+        47.60617548
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33322788,
+        47.60610037
+       ],
+       [
+        -122.33327147,
+        47.60614664
+       ],
+       [
+        -122.33331633,
+        47.60612731
+       ],
+       [
+        -122.33327274,
+        47.60608104
+       ],
+       [
+        -122.33322788,
+        47.60610037
        ]
       ]
      ]
@@ -5619,12 +5787,12 @@
    },
    "properties": {
     "id": "S327",
-    "name": "House 2",
+    "name": "Long house at Fourth and Madison",
     "district": "First Hill",
     "stage": "control",
     "control_ids": "I2HVLPE2LGP7Q",
     "views": "P U V X Y AD AH",
-    "notes": "",
+    "notes": "F shows a long roof broadside with a covered way below the eave and two chimneys. Y shows a white gable at the north end. The 1884 plan gives the walls and calls it a dwelling of one and a half storeys. F puts the north gable 1.7 m south of point 295. The upper lot and trees hide the lower walls. The east wing comes from the plan alone. Windows and doors are guesses.",
     "source": ""
    }
   },
@@ -5710,7 +5878,7 @@
     "stage": "control",
     "control_ids": "5FUGEKJWXOCEU 6E7VUAPITWI54",
     "views": "U V Y",
-    "notes": "",
+    "notes": "V, U and Y show the eaves near -5.5 and the foot of the walls near -12.3. The first model had the roof right and the floor 3.5 m too low. Its walls are now 3 m shorter, with lower windows and a lower veranda. Y shows no tall trees on the north lawn. Guessed: the yard wall, the steps and the planting.",
     "source": ""
    }
   },
@@ -6306,24 +6474,24 @@
      [
       [
        [
-        -122.33463564,
-        47.60313444
+        -122.33464093,
+        47.60314007
        ],
        [
-        -122.33456132,
-        47.60305555
+        -122.33459449,
+        47.60309076
        ],
        [
-        -122.33441887,
-        47.60311693
+        -122.33445203,
+        47.60315213
        ],
        [
-        -122.33449319,
-        47.60319582
+        -122.33449848,
+        47.60320144
        ],
        [
-        -122.33463564,
-        47.60313444
+        -122.33464093,
+        47.60314007
        ]
       ]
      ]
@@ -6336,7 +6504,7 @@
     "stage": "control",
     "control_ids": "VZASFTWIWLKPC",
     "views": "C G H S",
-    "notes": "The hanging clock is solved. Shop width, windows and cornice are inferred from C, G, H and S. Occupancy in 1878 uncertain.",
+    "notes": "The hanging clock is solved. S shows a front of 6.5 m with a small pediment, two tall sash and a narrow door between them, and crossed rails on the deck over the walk. The clock hangs at the south corner. Shop front and depth are inferred. Occupancy in 1878 uncertain.",
     "source": ""
    }
   },
@@ -8662,24 +8830,24 @@
      [
       [
        [
-        -122.33262792,
-        47.60381637
+        -122.33265393,
+        47.60379033
        ],
        [
-        -122.3325799,
-        47.6037654
+        -122.33260677,
+        47.60374026
        ],
        [
-        -122.33247222,
-        47.60381179
+        -122.33251703,
+        47.60377893
        ],
        [
-        -122.33252024,
-        47.60386276
+        -122.33256419,
+        47.60382899
        ],
        [
-        -122.33262792,
-        47.60381637
+        -122.33265393,
+        47.60379033
        ]
       ]
      ]
@@ -8691,8 +8859,8 @@
     "district": "First Hill",
     "stage": "control",
     "control_ids": "ONVT3CZ5CSOHS",
-    "views": "P AD AE AG AK AM AV",
-    "notes": "The low peak can be picked out below Three Posts in AG and AD. Its west end is fixed. Hidden dimensions, hillside cut and openings are estimates.",
+    "views": "P S T AD AE AG AK AM AV",
+    "notes": "S and T show a white west gable with a small attic sash and a low dark roof in front. They place it 3.5 m west of point 99, which rests on seven views of 1865 to 1877. AG and P show a boarded barn at that place. It may be the same building before it was painted, or an earlier one. The point is kept as a reference. Depth, openings below the eave and the hillside cut are estimates.",
     "source": "https://viewfinder.bmander.com/world?sta=W6CV2RO7JXASE&focus=T6XVQBDTIYWPQ"
    }
   },
@@ -10508,48 +10676,48 @@
      [
       [
        [
-        -122.33437486,
-        47.60361881
+        -122.33438086,
+        47.60362518
        ],
        [
-        -122.33429365,
-        47.6036538
+        -122.33432882,
+        47.6036476
        ],
        [
-        -122.33433138,
-        47.60369385
+        -122.33435454,
+        47.60367491
        ],
        [
-        -122.33441259,
-        47.60365886
+        -122.33440659,
+        47.60365249
        ],
        [
-        -122.33437486,
-        47.60361881
+        -122.33438086,
+        47.60362518
        ]
       ]
      ],
      [
       [
        [
-        -122.33440749,
-        47.60366148
+        -122.3344012,
+        47.60365481
        ],
        [
-        -122.33433234,
-        47.60369386
+        -122.33435521,
+        47.60367462
        ],
        [
-        -122.33435077,
-        47.60371343
+        -122.33437879,
+        47.60369965
        ],
        [
-        -122.33442593,
-        47.60368105
+        -122.33442478,
+        47.60367984
        ],
        [
-        -122.33440749,
-        47.60366148
+        -122.3344012,
+        47.60365481
        ]
       ]
      ]
@@ -10562,7 +10730,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S",
-    "notes": "Look for the two windows at different distances from the peak and the long low roof on the left. A small dwelling with a south porch occupies this part of block 37 in 1884. The similar plan helps place the cottage, though it cannot date it. Its presence in May 1878 is provisional. Peterson’s S is dated 1880–81 in the project.",
+    "notes": "Look for the two windows at different distances from the peak and the long low roof on the left. A small dwelling with a south porch occupies this part of block 37 in 1884. The similar plan helps place the cottage, though it cannot date it. S sets the narrow gable and the lean-to to its north. The depth of 4.6 m follows the plan. Its presence in May 1878 is provisional. Peterson’s S is dated 1880–81 in the project.",
     "source": ""
    }
   },
@@ -10674,16 +10842,40 @@
         47.60371013
        ],
        [
-        -122.33336609,
-        47.60377976
+        -122.33335515,
+        47.60376816
        ],
        [
-        -122.33339704,
-        47.60376642
+        -122.33338611,
+        47.60375482
        ],
        [
         -122.33333145,
         47.60369679
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33341471,
+        47.6037425
+       ],
+       [
+        -122.3333519,
+        47.60376956
+       ],
+       [
+        -122.33337448,
+        47.60379353
+       ],
+       [
+        -122.33343729,
+        47.60376647
+       ],
+       [
+        -122.33341471,
+        47.6037425
        ]
       ]
      ]
@@ -10696,7 +10888,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S T AD AL AM",
-    "notes": "The Seattle Public Library caption identifies the corner house as the parsonage built in 1875. Two narrow upstairs windows sit above the veranda in Peterson S. Across the bay, T separates the roof from the Methodist church. The white triangle in AL supports the position. AM and AD may show it before 1878. The 1884 plan shows a dwelling with a porch on two sides and a rear wing. Peiser’s 1886 parade view catches the stairs, brackets and fence at its right edge. The 1879 directory places the clergyman Isaac Dillon at this corner. The exact stair, trim date and May 1878 occupancy are uncertain.",
+    "notes": "The Seattle Public Library caption identifies the corner house as the parsonage built in 1875. Two narrow upstairs windows sit above the veranda in Peterson S. Across the bay, T separates the roof from the Methodist church. The white triangle in AL supports the position. AM and AD may show it before 1878. The 1884 plan shows a dwelling with a porch on two sides and a rear wing. S also shows a white cross gable at the north end, over the return of the porch. Peiser’s 1886 parade view catches the stairs, brackets and fence at its right edge. The 1879 directory places the clergyman Isaac Dillon at this corner. The exact stair, trim date and May 1878 occupancy are uncertain.",
     "source": ""
    }
   },
@@ -24189,24 +24381,24 @@
      [
       [
        [
-        -122.33350991,
-        47.60616708
+        -122.33336868,
+        47.60629672
        ],
        [
-        -122.33354921,
-        47.60620881
+        -122.33333867,
+        47.60626486
        ],
        [
-        -122.33361651,
-        47.60617981
+        -122.33328932,
+        47.60628612
        ],
        [
-        -122.33357721,
-        47.60613809
+        -122.33331933,
+        47.60631798
        ],
        [
-        -122.33350991,
-        47.60616708
+        -122.33336868,
+        47.60629672
        ]
       ]
      ]
@@ -24218,8 +24410,8 @@
     "district": "Below the campus",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a small house between the schoolhouse and Fourth, the southern one of two. F, of June 1878, shows a fence and trees where the print puts it. It may have stood a few metres off. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Exact place. Depth. Height. Openings.",
+    "views": "F",
+    "notes": "Glover draws a small house between the schoolhouse and Fourth, the southern one of two. F, of June 1878, shows a small gable just left of the long roof at Fourth and Madison. It fits a low house up the slope near Fourth better than a tall one at the place in the print. The distance is a guess. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance from the camera. Depth. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -36107,7 +36299,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low house, gable to the south. It stood between Sixth and Seventh, Marion and Columbia. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a low house, gable to the south. It stood between Sixth and Seventh, Marion and Columbia. S shows only stumps and the edge of a dark wood along this line of sight. The house would stand behind the rise. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -36198,7 +36390,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the south, low wings on the north and south. It stood between Sixth and Seventh, Marion and Columbia. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the south, low wings on the north and south. It stood between Sixth and Seventh, Marion and Columbia. S shows only stumps and the edge of a dark wood along this line of sight. The house would stand behind the rise. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -36241,7 +36433,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Glover draws an upper gable over a veranda on two sides. The insurance map of 1888 has a house here with porches on two sides. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. The veranda along the second side. Heights. Rear walls and paint.",
+    "notes": "Glover draws an upper gable over a veranda on two sides. The insurance map of 1888 has a house here with porches on two sides. In S it would stand behind the houses below Sixth, so its place rests on the print. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. The veranda along the second side. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -36308,7 +36500,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one storey, gable to the south, low wing on the south. It stood between Sixth and Seventh, Columbia and Cherry. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a house of one storey, gable to the south, low wing on the south. It stood between Sixth and Seventh, Columbia and Cherry. In S it would stand behind the houses below Sixth, so its place rests on the print. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -36364,24 +36556,72 @@
      [
       [
        [
-        -122.32972102,
-        47.60525018
+        -122.32978401,
+        47.60532542
        ],
        [
-        -122.32968958,
-        47.6052168
+        -122.32971684,
+        47.60525411
        ],
        [
-        -122.32961555,
-        47.60524869
+        -122.32965403,
+        47.60528117
        ],
        [
-        -122.32964699,
-        47.60528207
+        -122.3297212,
+        47.60535248
        ],
        [
-        -122.32972102,
-        47.60525018
+        -122.32978401,
+        47.60532542
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.3297146,
+        47.60525508
+       ],
+       [
+        -122.32968173,
+        47.60522018
+       ],
+       [
+        -122.32961218,
+        47.60525014
+       ],
+       [
+        -122.32964505,
+        47.60528504
+       ],
+       [
+        -122.3297146,
+        47.60525508
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.32967377,
+        47.60521508
+       ],
+       [
+        -122.32964804,
+        47.60518777
+       ],
+       [
+        -122.32959645,
+        47.60521
+       ],
+       [
+        -122.32962217,
+        47.60523731
+       ],
+       [
+        -122.32967377,
+        47.60521508
        ]
       ]
      ]
@@ -36389,12 +36629,12 @@
    },
    "properties": {
     "id": "S1347",
-    "name": "Narrow house at Sixth and Columbia",
+    "name": "Long house at Sixth and Columbia",
     "district": "Cherry to Terrace",
     "stage": "estimate",
     "control_ids": "",
-    "views": "S T",
-    "notes": "A narrow, upright house with its gable to the west. Glover draws it by the crossing of Sixth and Columbia, and photographs of about 1880 show it behind a long white fence. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Heights. Rear walls and paint.",
+    "views": "S T AL",
+    "notes": "S and T show a long low house with a dark veranda, a taller white part at its south and a small gable beyond. It stood just below the crossing of Sixth and Columbia, behind a long white fence. AL shows the roofs. Glover draws a narrow, upright house here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -49906,6 +50146,780 @@
     "control_ids": "",
     "views": "V",
     "notes": "V, a photograph of about 1880, shows a low pale shed in the yard below Third, beside a taller one. The 1884 plan has a cluster of small sheds on this spot. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: South side. East part.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1792",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3380412,
+        47.6093092
+       ],
+       [
+        -122.33805335,
+        47.60932209
+       ],
+       [
+        -122.33807466,
+        47.60931291
+       ],
+       [
+        -122.33806251,
+        47.60930001
+       ],
+       [
+        -122.3380412,
+        47.6093092
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1792",
+    "name": "Small gabled shed in the yard below Third",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "V, a photograph of about 1880, shows a small gabled shed east of the outhouse in the yard south of Pike. The 1884 plan has a shed near this spot. A fence hides its foot. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back. Floor.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1793",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33821188,
+        47.60934977
+       ],
+       [
+        -122.33822422,
+        47.60934445
+       ],
+       [
+        -122.33821636,
+        47.60933611
+       ],
+       [
+        -122.33820402,
+        47.60934142
+       ],
+       [
+        -122.33821188,
+        47.60934977
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1793",
+    "name": "Outhouse in the yard south of Pike",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "V, a photograph of about 1880, shows an outhouse of upright boards with a tall dark door, at the corner of the yard south of Pike. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1794",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33807332,
+        47.60929056
+       ],
+       [
+        -122.33813613,
+        47.6092635
+       ],
+       [
+        -122.33810898,
+        47.60923467
+       ],
+       [
+        -122.33804616,
+        47.60926173
+       ],
+       [
+        -122.33807332,
+        47.60929056
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1794",
+    "name": "Low shed with windows in the yard below Third",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "V, a photograph of about 1880, shows a long low shed with three openings in its north wall, west of the small gabled shed. A fence hides its foot. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back. Floor.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1795",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33798158,
+        47.60923837
+       ],
+       [
+        -122.33802869,
+        47.60921807
+       ],
+       [
+        -122.33799582,
+        47.60918318
+       ],
+       [
+        -122.33794871,
+        47.60920348
+       ],
+       [
+        -122.33798158,
+        47.60923837
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1795",
+    "name": "Shed with a pale roof below Third",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "V, a photograph of about 1880, shows a shed of boards with a broad pale roof behind the low sheds of this yard. The 1884 plan has two sheds side by side near this spot. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1796",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33807867,
+        47.60914642
+       ],
+       [
+        -122.33813587,
+        47.60912177
+       ],
+       [
+        -122.33810586,
+        47.60908991
+       ],
+       [
+        -122.33804865,
+        47.60911456
+       ],
+       [
+        -122.33807867,
+        47.60914642
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1796",
+    "name": "Boarded shed behind the cottage at Second and Pike",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "V, a photograph of about 1880, shows a long low shed of upright boards under a pale roof, next to two small sheds. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1797",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33925445,
+        47.60880514
+       ],
+       [
+        -122.33927688,
+        47.60879547
+       ],
+       [
+        -122.33926402,
+        47.60878182
+       ],
+       [
+        -122.33924159,
+        47.60879148
+       ],
+       [
+        -122.33925445,
+        47.60880514
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1797",
+    "name": "White shed at the end of the lane",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows a small white shed at the north end of the grey board fence between Union and Pike. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back. Roof.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1798",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33903041,
+        47.60833965
+       ],
+       [
+        -122.33907976,
+        47.60831839
+       ],
+       [
+        -122.33904832,
+        47.60828501
+       ],
+       [
+        -122.33899897,
+        47.60830627
+       ],
+       [
+        -122.33903041,
+        47.60833965
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1798",
+    "name": "Small white building with a hipped roof north of Union",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows a small white building with a dark hipped roof behind the garden north of Union. The roof of a nearer house hides its west side. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: West side. Openings.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1799",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33803839,
+        47.60648807
+       ],
+       [
+        -122.33808841,
+        47.60654117
+       ],
+       [
+        -122.33814674,
+        47.60651604
+       ],
+       [
+        -122.33809671,
+        47.60646294
+       ],
+       [
+        -122.33803839,
+        47.60648807
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1799",
+    "name": "Boarded gable on the bay side of Front",
+    "district": "Seneca and University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows the gable of a building of bare boards against the water, on the bay side of Front below University. Trees and a roof hide its foot. The 1884 plan has houses along this edge. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Exact distance. Foot. Length.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1800",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33783995,
+        47.60684071
+       ],
+       [
+        -122.33788594,
+        47.6068209
+       ],
+       [
+        -122.33785664,
+        47.6067898
+       ],
+       [
+        -122.33781065,
+        47.60680961
+       ],
+       [
+        -122.33783995,
+        47.60684071
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1800",
+    "name": "White gable at University Street",
+    "district": "Seneca and University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows a small steep white gable above the wing of the Denny house. It stands before the narrow house south of University. The wing hides the rest. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Exact distance. Foot. Length.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1801",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33978365,
+        47.60931084
+       ],
+       [
+        -122.33980945,
+        47.60929973
+       ],
+       [
+        -122.33978802,
+        47.60927697
+       ],
+       [
+        -122.33976222,
+        47.60928809
+       ],
+       [
+        -122.33978365,
+        47.60931084
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1801",
+    "name": "Lean-to in the yard behind the gable at Pike",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows a lean-to with a sloping roof of wide boards against the yard fence. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Floor.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1802",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33981184,
+        47.60942028
+       ],
+       [
+        -122.33982754,
+        47.60941351
+       ],
+       [
+        -122.3398061,
+        47.60939075
+       ],
+       [
+        -122.3397904,
+        47.60939752
+       ],
+       [
+        -122.33981184,
+        47.60942028
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1802",
+    "name": "Board shed in the garden north of Pike",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows a low shed with a roof of wide boards behind the pickets of the next lot. It is the first of a row of three. The fence hides its foot. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back. Floor.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1803",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33983371,
+        47.60941085
+       ],
+       [
+        -122.33986512,
+        47.60939732
+       ],
+       [
+        -122.33984368,
+        47.60937456
+       ],
+       [
+        -122.33981227,
+        47.6093881
+       ],
+       [
+        -122.33983371,
+        47.60941085
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1803",
+    "name": "Board shed in the garden north of Pike",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows a low shed with a roof of wide boards behind the pickets of the next lot. It is the middle one of a row of three. The fence hides its foot. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back. Floor.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1804",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33992008,
+        47.60937364
+       ],
+       [
+        -122.33994363,
+        47.60936349
+       ],
+       [
+        -122.3399222,
+        47.60934074
+       ],
+       [
+        -122.33989864,
+        47.60935088
+       ],
+       [
+        -122.33992008,
+        47.60937364
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1804",
+    "name": "Board shed in the garden north of Pike",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows a low shed with a roof of wide boards behind the pickets of the next lot. It stands apart at the west end of the row. The fence hides its foot. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back. Floor.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1805",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33977486,
+        47.60825779
+       ],
+       [
+        -122.33981917,
+        47.60830482
+       ],
+       [
+        -122.33987749,
+        47.60827969
+       ],
+       [
+        -122.33983319,
+        47.60823266
+       ],
+       [
+        -122.33977486,
+        47.60825779
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1805",
+    "name": "Dark shed on the bluff below Pike",
+    "district": "Front and Pike",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows a dark shed of boards with a gable, beside the white pair of houses on the bay side of Front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: West end. Piles.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1806",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33988167,
+        47.60827576
+       ],
+       [
+        -122.33996468,
+        47.60824
+       ],
+       [
+        -122.3399218,
+        47.60819448
+       ],
+       [
+        -122.3398388,
+        47.60823024
+       ],
+       [
+        -122.33988167,
+        47.60827576
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1806",
+    "name": "Open shed on the bluff below Pike",
+    "district": "Front and Pike",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows a long pale roof on short posts next to the dark shed, over the edge of the bluff. It runs out of the frame. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: West end. Piles.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1807",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32681924,
+        47.60597303
+       ],
+       [
+        -122.32673706,
+        47.6058858
+       ],
+       [
+        -122.32668098,
+        47.60590996
+       ],
+       [
+        -122.32676315,
+        47.6059972
+       ],
+       [
+        -122.32681924,
+        47.60597303
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1807",
+    "name": "Low shed behind a white fence on the hill",
+    "district": "Upper First Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "S",
+    "notes": "S, a photograph of 1880 to 1881, shows a long low roof on the hill behind a white fence, among cleared ground. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Walls. Depth. Use.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1880",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32946446,
+        47.60521888
+       ],
+       [
+        -122.32942873,
+        47.60518095
+       ],
+       [
+        -122.32936816,
+        47.60520704
+       ],
+       [
+        -122.32940389,
+        47.60524497
+       ],
+       [
+        -122.32946446,
+        47.60521888
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1880",
+    "name": "White cottage below Sixth",
+    "district": "Cherry to Terrace",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "S T",
+    "notes": "S and T show a second low white house to the right of the long house at Sixth and Columbia, a little higher up. AL shows its roof. Glover does not draw it, so it may be later than 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Openings. Rear walls and paint.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1881",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33088809,
+        47.6053307
+       ],
+       [
+        -122.33086093,
+        47.60530187
+       ],
+       [
+        -122.33080934,
+        47.6053241
+       ],
+       [
+        -122.33083649,
+        47.60535293
+       ],
+       [
+        -122.33088809,
+        47.6053307
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1881",
+    "name": "White gable at Fifth above Columbia",
+    "district": "First Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "S T",
+    "notes": "S and T show a small white house with its gable to the west, above the Burnett home. Glover does not draw it at this place, so it may be later than 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Openings. Rear walls and paint.",
     "source": ""
    }
   },

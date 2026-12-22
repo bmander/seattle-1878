@@ -4,24 +4,22 @@ Run python fit_plymouth.py for the vertical fit. The 1884 Sanborn outline
 (Second, block 53) gives plan proportions, with its TOWER at the southwest.
 The camera and point estimates in the shared survey are never modified.
 """
-from math import tan, radians
-from pathlib import Path
-import json
 import numpy as np
 
 # Map at z20, rotated into street axes, ~9.94 pixels/m. The main body
 # spans ~150 by 110 pixels. Origin at centre of 32px square marked TOWER.
-west, east, south, north = -.7, 14.3, -.7, 10.3
+# V and F then put the nave .5 m farther east and .65 m farther south.
+west, east, south, north = -.25, 14.87, -1.35, 9.65
 cx, cy = (west+east)/2, (north+south)/2
 r = 1.6
 plan = [(cx,cy,east-west,north-south), (0,0,2*r,2*r),
-        (-.3,8.25,2.6,2.6), (15.15,cy,1.7,6.3)]
+        (.15,7.6,2.6,2.6), (15.72,cy,1.7,6.3)]
 
 # Second and Spring (c. 1902) and Germania Hall (c. 1903). Estimated
 # west opening centres, sill heights above floor, glass widths and heights.
 # Later views supply proportions only. They have no shared camera solution.
 west_lights = {
-    'Nave': (west,4.35,.68,1.82,5.59),
+    'Nave': (west,3.8,.68,1.82,5.59),
     'Tower': (-r,0,.87,1.22,5.07),
 }
 cap_drop, cap_overhang, cap_thickness = 2.24, .36, .08
@@ -40,7 +38,7 @@ picks = {
           'Eave NW': (2349,476), 'East sash': (2236,488),
           'Middle sash': (2277,488), 'West sash': (2318,487),
           'Spire foot': (2356,410)},
-    'F': {'West peak': (20.5,329), 'Spire foot': (38.5,330),
+    'F': {'West peak': (20,328.5), 'Spire foot': (40,330),
           'South return': (55,366), 'South eave mid': (72,366.5)},
     'AC': {'West peak': (1619,389), 'Spire foot': (1629,389.5)},
     'Z': {'Tip': (94,446), 'Eave NE': (45,498), 'East peak': (46,477)},
@@ -57,31 +55,25 @@ def features(dim):
         for edge,y in [('N',north+.35),('S',south-.35)]:
             pts['Eave '+edge+side] = (x,y,-eave)
     for i,name in enumerate(['West','Middle','East']):
-        pts[name+' sash'] = (3.04+i*4.48,north+.05,-head)
+        pts[name+' sash'] = (2.72+i*4.48,north+.05,-head)
     return pts
 
 
 def solve():
     from scipy.optimize import least_squares
-    photos = json.loads(Path('public/survey/controls.json').read_text())['photos']
-    sizes = json.loads(Path('public/survey/thumb/sizes.json').read_text())
+    from cameras import Camera
+    from viewfinder import photos
+    tip = next(np.array(m['xyz']) for q in photos.values() for m in q['marks'] if m['i']==315)
     def errors(d, letters):
         result = []
-        for q in photos:
-            l = q['letter']
-            if l not in letters:
-                continue
-            m = next(m for m in q['marks'] if m['i']==315)
-            w,h = sizes[l]
-            f = .5/tan(radians(q['fov'])/2)
-            def pixel(p):
-                a,b,z = np.array(q['axes']) @ (np.array(m['xyz']) + p - q['cam'])
-                return np.array([w*(.5+f*a/z),h*(.5-f*q['aspect']*b/z)])
-            offset = np.array(m['obs'])*[w,h]-pixel((0,0,0))
+        for l in letters:
+            camera = Camera(l)
+            pixel = lambda p: camera.project((tip+p)[None])[0]
+            offset = camera.sighted(315)-pixel((0,0,0))
             for k,xy in picks[l].items():
                 result.extend(pixel(features(d)[k])+offset-xy)
         return np.array(result)
-    fit = least_squares(errors, [8,15,8,16], args=(['F','V'],),loss='soft_l1')
+    fit = least_squares(errors, [8.6,15.4,8.7,16.8], args=(['F','V'],),loss='soft_l1')
     print('Ridge, eave, spire foot, window head below 315 (m)',fit.x.round(3))
     for l in ['V','F','AC']:
         print(l, 'tip-relative offsets (px)',errors(fit.x,[l]).reshape(-1,2).round(1))

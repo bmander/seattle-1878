@@ -5,9 +5,8 @@ separately so the historic tile registration and the guide remain intact.
 """
 from math import hypot,ceil,cos,sin
 from random import Random
-from grades import grades, plane
+from fences import book
 
-horton=grades["horton_lot"]["west"]
 HALF=33*.3048
 WALK=HALF-1.47
 THIRD_WALK=[(196,216,WALK-1.3,WALK-1.3),(216,222,WALK-1.3,WALK),(222,302,WALK,WALK)]
@@ -65,21 +64,32 @@ class Streets:
   # Split at survey bends. Track each section independently for collisions.
   self.edge(name,side,start)
   stations=[start]+[u for u,v in self.paths[name,side,HALF] if start<u<end]+[end]
+  # A photograph contradicts these. Spend their random numbers and move on.
+  gone=any((name,side,start,end)==(q['street'],q['side'],q['from'],q['to']) for q in book()['instead'])
   for a,b in zip(stations,stations[1:]):
    p=self.edge(name,side,a);q=self.edge(name,side,b)
+   if gone:
+    l=hypot(q[0]-p[0],q[1]-p[1]);n=max(1,ceil(l/2.14))
+    if style=='picket':
+     for k in range(n*(max(1,round(l/n/.209))-1)):self.rng.random()
+    continue
    self.fences.append([name,side,*p,*q])
    self.panel(*p,*q,paint,style,height)
- def panel(self,x,y,u,v,paint=2,style='picket',height=1.16):
-  t=self.t;t.rotate()
+ def panel(self,x,y,u,v,paint=2,style='picket',height=1.16,land=None,far=False):
+  # Styles are picket, rail, boards (tight, upright) and low (planks that hold a bank).
+  t=self.t;t.rotate();land=land or t.land;tight=style in ('boards','low')
   l=hypot(u-x,v-y);n=max(1,ceil(l/2.14));dx=(u-x)/n;dy=(v-y)/n
   for j in range(n+1):
-   a=x+dx*j;b=y+dy*j;z=t.land(a,b)
+   a=x+dx*j;b=y+dy*j;z=land(a,b)
    # Preserve the outline of the pale fences seen across the valley.
    # Individual pickets, rails and posts take over at walking distance.
-   if j<n and ((436>b>-222 and a>-307) or (-405<b<-370 and -307<a<-130)):
+   if j<n and (far or (436>b>-222 and a>-307) or (-405<b<-370 and -307<a<-130)):
     t.chunk()
-    c,e=a+dx,b+dy;g=t.land(c,e)
-    if style=='picket':
+    c,e=a+dx,b+dy;g=land(c,e)
+    if tight:
+     # Solid at every distance. The seams and posts come with the near tiles.
+     t.face(paint,(a,b,z-.12),(c,e,g-.12),(c,e,g+height),(a,b,z+height),ao=23)
+    elif style=='picket':
      t.face(54,(a,b,z+.09),(c,e,g+.09),(c,e,g+height),(a,b,z+height),ao=paint)
     else:
      for k in [.22,height-.23]:
@@ -88,15 +98,26 @@ class Streets:
    t.box(paint,a,b,z-.18,.134,.134,height+.29)
    if style=='picket':t.pole(paint,(a,b,z+height+.105),(a,b,z+height+.22),.092,.016,4)
    if j==n:break
-   h=t.land(a+dx,b+dy)
-   for level in (.26,height-.18):
+   h=land(a+dx,b+dy)
+   for level in () if style=='low' else (.26,height-.18):
     t.pole(paint,(a,b,z+level),(a+dx,b+dy,h+level),.055,None,4)
    t.block(a+dx/2,b+dy/2,abs(dx)+.095,abs(dy)+.095)
-   if style!='picket':continue
+   if style=='rail':continue
    t.chunk(a,b,2)
+   if tight:
+    # Boards on both faces of the sheet, of slightly different heights and shades.
+    count=max(1,round((height if style=='low' else l/n)/.21))
+    ex,ey=-dy/(l/n)*.018,dx/(l/n)*.018
+    for k in range(count):
+     f,q=k/count+.04/count,(k+.96)/count;shade=self.rng.randint(15,29);top=self.rng.uniform(-.02,.03)
+     for s in (-1,1):
+      def P(m,r):return a+dx*m+s*ex,b+dy*m+s*ey,z+(h-z)*m+r
+      p=[P(0,f*height),P(1,f*height),P(1,q*height),P(0,q*height)] if style=='low' else [P(f,.03),P(q,.03),P(q,height+top),P(f,height+top)]
+      t.face(paint,*p,ao=shade)
+    continue
    count=max(1,round(l/n/.209))
    for k in range(1,count):
-    f=k/count;X=a+dx*f;Y=b+dy*f;g=t.land(X,Y)
+    f=k/count;X=a+dx*f;Y=b+dy*f;g=land(X,Y)
     w,d=(.107,.052) if abs(dx)>abs(dy) else (.052,.107)
     H=g+height+self.rng.uniform(-.021,.021)
     t.box(paint,X,Y,g+.032,w,d,H-g-.032)
@@ -118,7 +139,7 @@ class Streets:
    count=ceil(length/2.44)
    def edge(j,s):
     a=x+(u-x)*j/count+wx*s;b=y+(v-y)*j/count+wy*s
-    z=plane(horton,a,b) if -147<a<-104 and -92<b<58 else t.land(a,b)
+    z=float(t.yard(a,b)) if -147<a<-104 and -92<b<58 else t.land(a,b)
     return (a,b,z+.083)
    for j in range(count):t.face(55,edge(j,-1),edge(j+1,-1),edge(j+1,1),edge(j,1))
   self.walks.append([x,y,u,v,width])
@@ -129,7 +150,7 @@ class Streets:
    top=self.rng.uniform(.105,.118)
    def P(k,s,h=top):
     a=X+dx*k+wx*s;b=Y+dy*k+wy*s
-    grade=plane(horton,a,b) if -147<a<-104 and -92<b<58 else t.land(a,b)
+    grade=float(t.yard(a,b)) if -147<a<-104 and -92<b<58 else t.land(a,b)
     return a,b,grade+h
    tint=self.rng.choice((19,21,23,25,26,27))
    t.face(48,P(0,-1),P(.963,-1),P(.963,1),P(0,1),ao=tint,uv=True)

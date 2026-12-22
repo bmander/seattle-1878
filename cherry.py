@@ -218,13 +218,10 @@ def build(t):
  porch(x+5.7,y-10.5,h-10.51,8.7,2.03,3.47,4,4,True)
  side(x+1.42,y-4.39,-pi/2,6.11,h-10.51,2,2)
  side(x+9.98,y-10.5,pi/2,6.11,h-10.51,2,2)
- # Gables in the wider panoramas. Only the specified ends of their
- # ridges are controlled. The hidden dimensions are approximate.
- for i,w,d,n,rise,H,paint in [(97,9,11,2,3.21,8.52,24),(12,10.2,11.5,1,3.6,7.46,2),
-                             (214,9.4,11.6,1,3.29,6.29,1),(215,9.82,13,2,3.46,11.2,18)]:
-  x,y,h=cp(i)
-  home(x,y,w,d,h-H,h-rise,h,n,paint,False,3)
-  chimney(x+d*.71,y+1.93,h+.43)
+ # S213 to S216 are in measured.py. Keep the glass draws of the four
+ # houses that stood here before, for the one after them.
+ for d,n in [(11,2),(11.5,1),(11.6,1),(13,2)]:
+  for _ in range(3*n-1+2*n*round(d/3.44)+3*n):rng.choice(range(5))
  # C. C. Terry. Its western cornice and shallow hip are particularly
  # legible across the bay. Use the control as the center of the crown.
  x,y,h=cp(301)

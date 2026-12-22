@@ -147,13 +147,20 @@ const star1878 = [laterStar.xyz[0]+40*.3048, laterStar.xyz[1], -52+9.75];
 const rawRail=controls.get("CW3QZGPZRS442");
 assert.equal(rawRail.i,182);
 const yaw=-32.5*Math.PI/180;
+// F and AR together set the spire of the Brown Church north of the surveyed tip,
+// and F the north gable of S327 south of point 295.
+const surveyedAt = i => [...controls.values()].find(m => m.i === i).xyz;
+const spire1878 = fitWorld(fitSites.S001.points.Tip), gable1878 = [-47.75, -200.685, 1.72];
+for (const [i, at, far] of [[336, spire1878, 1], [295, gable1878, 2.2]]) assert(Math.hypot(...at.map((v,k)=>v-surveyedAt(i)[k])) < far, "Point "+i);
 const railJoint=[rawRail.xyz[0]-.72*Math.cos(yaw)+.22*Math.sin(yaw),
                  rawRail.xyz[1]-.72*Math.sin(yaw)-.22*Math.cos(yaw),rawRail.xyz[2]+.012];
+// S shows the Methodist spire half a metre north of its solved point.
+const spire332 = measurements.find(m=>m.i===332).xyz.map((v,k)=>v+[0,.475,.09][k]);
 function checkPoints(sc) {
   for (const mesh of sc.children) {
     const v = mesh.geometry.attributes.position.array;
     for (const mark of controls.values()) {
-      const [x, y, z] = mark.i === 312 ? fittedEast : mark.i === 112 ? star1878 : mark.i === 182 ? railJoint : mark.xyz;
+      const [x, y, z] = mark.i === 312 ? fittedEast : mark.i === 112 ? star1878 : mark.i === 182 ? railJoint : mark.i === 336 ? spire1878 : mark.i === 295 ? gable1878 : mark.i === 332 ? spire332 : mark.xyz;
       for (let i = 0; i < v.length; i += 3) {
         const dx = v[i] - x;
         if (dx * dx > mark.min) continue;
@@ -840,8 +847,8 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   }
   console.log("Verified ground hops, zoom, sky, buildings, occlusion and wharf deck.");
 }
-assert.equal(controls.size, 183);
-assert.equal(measurements.length, 691);
+assert.equal(controls.size, 179);
+assert.equal(measurements.length, 666);
 for (const m of controls.values()) {
   // Rectangular chimney tops are anchored at the center of their caps.
   const radius = [77, 164, 171, 190, 277, 278, 181].includes(m.i) ? 0.5 : 0.34;
@@ -872,7 +879,7 @@ import { photos } from "./src/controls.js";
     const hidden=early?indices.subarray(start,split):indices.subarray(split,split+pinnacles[1]);
     assert(hidden.every(i=>i===hidden[0]));
     const peak=early?262:332;
-    const [X,Y,Z]=measurements.find(m=>m.i===peak).xyz;
+    const [X,Y,Z]=early ? measurements.find(m=>m.i===peak).xyz : spire332;
     let best=Infinity;
     for(let j=active;j<active+len;j++){
       const p=geo.attributes.position, i=indices[j];
@@ -1050,7 +1057,7 @@ for (const letter of ["W","AR","Z"]) {
   for (const id of ["S273","S274"])
     assert.deepEqual(get(id).points[0].views.map(v=>v.photo.letter), ["G","H","AC","AY"]);
   assert.deepEqual(get("S002").references.map(v=>v.photo.letter), ["Z"]);
-  assert.deepEqual(get("S001").references.map(v=>v.photo.letter), ["AV"]);
+  assert.deepEqual(get("S001").references.map(v=>v.photo.letter), []);
   assert.deepEqual(get("S370").points.map(p=>p.views.length), [18,4]);
   assert.equal(get("S437").points.length,0);
   assert.deepEqual(get("S441").references.map(r=>[r.photo.letter,r.guide]),[["F","madison"],["AL","madison"]]);
@@ -1216,6 +1223,23 @@ function onSurface(x, y) {
     .intersectObjects(baseScene.children)
     .some((hit) => Math.abs(hit.point.y - world.height(x, y)) < 0.025);
   assert(near, "No geometry underfoot at " + x + "," + y);
+}
+// Third passes the heights printed in 1888 and falls evenly to Union. The
+// Horton house keeps its eaves and stands on the foot seen in V and U.
+{
+  for (const [y, z] of [[-136, -17.5], [-38, -16.9], [53, -18.4], [186, -20.3]])
+    assert(Math.abs(world.height(-115, y) - z) < 0.35, "Third at y " + y);
+  for (let y = -30; y < 180; y += 10)
+    assert(world.height(-115, y + 10) < world.height(-115, y) + 0.3, "A rise on Third at y " + y);
+  for (const [x, y, z] of [[-94.8, 36.9, -15.7], [-131.7, 97.6, -17.5], [-134, 20, -18.7], [-90, -16, -12.2]])
+    assert(Math.abs(world.height(x, y) - z) < 0.7, "Foot at " + [x, y]);
+  for (const x of [-143, -120, -109, -99, -90, -80, -73])
+    for (const y of [-90, -70.5, -40.5, 12.5, 40.5, 57]) {
+      ray.set(new t.Vector3(x, world.height(x, y) + 3, -y), new t.Vector3(0, -1, 0));
+      const near = ray.intersectObject(campus.getObjectByName("land"))
+        .some((hit) => Math.abs(hit.point.y - world.height(x, y) + 0.05) < 0.17);
+      assert(near, "Campus ground at " + [x, y]);
+    }
 }
 // The old fill and boardwalk must be absent even when looking down.
 for(const [x,y] of [[-321,-292],[-323,-268],[-321,-305]]) {
@@ -1416,9 +1440,9 @@ console.log(
   "Verified Cherry Street in both directions",
   heights.map((h) => h.toFixed(2)),
 );
-// Both Cherry views measure the same nine controls. They stay at the
+// Both Cherry views measure the same seven controls. They stay at the
 // same XYZ positions as the corresponding panorama features.
-for (const i of [175, 211, 215, 224, 243, 244, 266, 333, 97]) {
+for (const i of [175, 211, 224, 243, 244, 266, 333]) {
   const marks = photos.slice(16, 18).map((q) => q.marks.find((m) => m.i === i));
   assert(marks.every((m) => m.modeled));
   assert.deepEqual(marks[0].xyz, marks[1].xyz);
@@ -2498,7 +2522,9 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   const { beacon } = await import("./src/beacon.js");
   const buffer = new Uint8Array(z.gunzipSync(fs.readFileSync("public/distance/beacon.gz")));
   const scene = new t.Scene();
-  const { bounds, grove } = beacon(buffer, scene, "");
+  const { bounds, forest, grove, show } = beacon(buffer, scene, "");
+  assert(forest.length>4*2000 && forest.every(Number.isFinite));
+  show("logged");
   const mesh = scene.children[0];
   const camera = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos.find(p=>p.letter==="AU");
   const [x, y, h] = camera.cam;

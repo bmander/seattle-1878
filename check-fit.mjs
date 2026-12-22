@@ -91,7 +91,7 @@ for (const [id, site] of Object.entries(sites)) {
     const check = (r) => r.check && r.enabled;
     assert.equal(
       rows.length,
-      { S004: 15, S006: 33, S007: 16, S068: 18, S000: 88, S001: 28, S002: 20, S005: 25, S441: 24, S072: 22, S260: 25, S063: 47, S064: 52, S273: 13, S274: 14, S141: 83, S406: 29, S138: 16 }[id],
+      { S004: 15, S006: 33, S007: 16, S068: 18, S000: 88, S001: 30, S002: 20, S005: 25, S441: 24, S072: 22, S260: 25, S063: 47, S064: 52, S273: 13, S274: 14, S141: 83, S406: 29, S138: 16 }[id],
     );
     assert(rows.some(check) && rms(next) < rms(rows));
     // These drafts improve the training photos but lose on the checks.

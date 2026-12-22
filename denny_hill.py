@@ -265,7 +265,7 @@ def build(t):
  reset()
  # Trunks stay visible at panorama distances. Irregular silhouettes
  # frame the clearing and soften the remote terrain seams.
- def evergreen(x,y,z,h,seen=False):
+ def evergreen(x,y,z,h,seen=False,bare=0):
   if not seen:h=trees.fit(x,y,h,h*.19,z)
   t.chunk()
   if h:L(39,(x,y,z-.28),(x,y,z+h),h*.014,.028,5)
@@ -278,8 +278,9 @@ def build(t):
    v=x*.93+y*.31+k*pi/54
    w=h*(.136+.059*r)
    def branch(j,z):return (x+j*w*cos(v),y+j*w*sin(v),z)
-   F(52,branch(-1,z),branch(1,z),branch(1,z+h),branch(-1,z+h),uv=True,ao=int(100*r)%8)
- x,y,z=cp(212);evergreen(x,y,land(x,y),z-land(x,y),seen=True)
+   low=z+h*bare
+   F(52,branch(-1,low),branch(1,low),branch(1,z+h),branch(-1,z+h),uv=True,ao=int(100*r)%8)
+ x,y,z=cp(212);evergreen(x,y,land(x,y),z-land(x,y),seen=True,bare=.52)
  for i in range(124):
   x=U(-314,95);y=U(591,689)
   if y<612 and -244<x< -88:continue

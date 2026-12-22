@@ -1,4 +1,4 @@
-import block28, trees
+import block28, hilltop, trees
 import methodist
 import columbia, peterson, twin_gables, marion
 import good_help
@@ -7,6 +7,7 @@ import cove
 import mill_hill
 import house5, madison, front_wall, arthur, harness
 from grades import TIDE, ZERO, bench, grades, plane
+import campus
 import stewart as stewart_hill
 import plymouth_church,brown_church,schoolhouse,pioneer_place,cherry,denny_hill,sys,lava
 # Survey grid used by the original walk. X east along cross streets, Y up Front Street.
@@ -167,14 +168,27 @@ def raised(x,y):
 steep=grades["jefferson"]
 slope_south=RBFInterpolator([p[:2] for p in steep["levels"]],[p[2] for p in steep["levels"]],kernel='linear',smoothing=0)
 def first(x,y):return profile(x,y)+settled(x,y)+lifted(x,y)+lowered(x,y)+raised(x,y)
-# Where the maps and the photographs give the height itself.
-known=[(q["x"],q["y"],q["kept"],RBFInterpolator([p[:2] for p in q["levels"]],[0 if z is None else z-first(x,y) for x,y,z in q["levels"]],kernel='linear',smoothing=.5))
-       for q in grades["second_avenue"]["slopes"].values()]
-def surface(x,y):
- h=first(x,y)
+# Where the maps and the photographs give the height itself. Each record starts
+# from the ground that the ones before it leave.
+known=[]
+def given(x,y):
+ h=first(x,y)+float(hilltop.lift(x,y))
  for (a,b),(c,d),kept,fill in known:
   w=min([1,(x-a)/14,(b-x)/14,(y-c)/14,(d-y)/14]+[hypot(max(p-x,x-q,0),max(r-y,y-s,0))/9 for p,q,r,s in kept])
   if w>0:h+=w*w*(3-2*w)*float(fill([[x,y]])[0])
+ return h
+for q in [*grades["second_avenue"]["slopes"].values(),grades["third_avenue"]["Spring to Union"]]:
+ known.append((q["x"],q["y"],q["kept"],RBFInterpolator([p[:2] for p in q["levels"]],[0 if z is None else z-given(x,y) for x,y,z in q["levels"]],kernel='linear',smoothing=q.get("smoothing",.5))))
+yard=campus.load()
+def surface(x,y):
+ # The baked campus has its own ground. The slopes around it meet its edge.
+ u,v=min(campus.EAST,max(campus.WEST,x)),min(campus.NORTH,max(campus.SOUTH,y))
+ gap=hypot(x-u,y-v)
+ if not gap:return float(yard(x,y))
+ h=given(x,y)
+ if gap<16:
+  w=1-gap/16
+  h+=w*w*(3-2*w)*(float(yard(u,v))-given(u,v))
  w=min([1]+[side for at,lohi,ease in ((x,steep["x"],steep["ease_x"]),(y,steep["y"],steep["ease_y"]))
             for side in ((at-lohi[0])/ease[0],(lohi[1]-at)/ease[1])])
  # Mill and the creek beyond it keep the levels of good_help.py.
@@ -551,7 +565,7 @@ for i,w,d,side,floors,rise in [
    for _ in range(4):rand.randrange(5)
    rand.randrange(3)
   continue
- if i==245:
+ if i in (186,245,255,334):
   # Built in measured.py. Keep the draws of its former trim and glass.
   rand.randrange(4)
   for _ in range(4):rand.randrange(5)
@@ -560,7 +574,7 @@ for i,w,d,side,floors,rise in [
  floor=land(x,y)+.32
  house(xx,yy,w,d,side,floors,'barn' if i==90 else '',color=2 if i!=90 else 18,custom=(floor,z,rise))
 
- if side=='W' and i in [258,334]:
+ if i==258:
   chunk()
   for sign in [-1,1]:
    for j in range(4):
@@ -581,13 +595,6 @@ for i,w,d,side,floors,rise in [
 # in sequence so the existing collection of downtown lots stays fixed.
 rand.randrange(4)
 for _ in range(4):rand.randrange(5)
-x,y,z=CP[335]
-chunk();base=land(x,y)
-box(2,x,y,base-1,3.65,3.85,z-base+.68)
-box(1,x,y,z-.37,3.93,4.12,.37)
-for j in [-1,1]:box(5,x-1.83,y+.68*j,z-2.75,.1,.78,1.85)
-pole(1,(x,y,z-.1),(x,y,z),.27)
-block(x,y,3.65,3.85)
 # Fitted roof endpoints from Viewfinder. Small overhang included in length.
 def roof(i,j,fit,base,n,kind='',paint=2):
  A,B=CP[i],CP[j];x,y=(A[:2]+B[:2])/2
@@ -703,13 +710,9 @@ for _ in range(2):choice([6,8,9,10,11])
 import denny_home
 with fittings.record("S072"):
  dennyhome=denny_home.build(sys.modules[__name__])
-x,y,z=CP[242]
-# Across the street preserve porch 242. Clear its door and sashes on
-# the raised grade by taking the eave from the porch rather than an
-# independent guessed ridge below the door head.
-house(x+7.72,y+4,8.1,12,'W',1,color=18,custom=(land(x,y)+.10,z+2.98,2.43))
-chunk();box(15,x+.95,y+4,z-.12,1.9,8,.12)
-for j in range(5):box(1,x,y+j*2,-50.8,.11,.11,z+50.8)
+# The house at point 242 is in measured.py. Keep its trim and glass draws.
+choice([2,4,24,1])
+for _ in range(2):choice([6,8,9,10,11])
 # Upper parapet corners on Front Street. Wall planes, widths and heights are set separately.
 def shop(side,x,y,w,top,title,n=2,dep=9):
  s=1 if side=='E' else -1
@@ -722,7 +725,10 @@ A,B=CP[195],CP[174];x,y=(A[:2]+B[:2])/2
 rotate(x,y,math.atan2(A[1]-B[1],A[0]-B[0])-pi/2)
 shop('E',x,y,np.linalg.norm(A[:2]-B[:2]),A[2],'PROVISIONS');rotate()
 mask=0
-shop('W',-306.82,-427,12.08,-37.94,'')
+# The Elephant Store, S082, is in measured.py. Keep the draws of its former paint and glass.
+rand.randrange(7);rand.randrange(4)
+for floor in range(2):
+ for n in (5,6,6,5,6,6,3)[:6+floor]:rand.randrange(n)
 shop('W',-306.76,-481,17.68,-40.9,'HARDWARE')
 chunk()
 for x,y,z,txt,rot in [(-307.446,-478.467,-40.931,'HARDWARE',0),(-326.76,-513.36,-43.14,'GROCERIES',0)]:
@@ -753,15 +759,6 @@ for sign in [-1,1]:
   pole(5,(x+.49*cos(a),Y,z+.49*sin(a)),(x+.57*cos(a),Y,z+.57*sin(a)),.025)
  for a,r in [(.42,.34),(2.22,.495)]:
   pole(5,(x,Y,z),(x+r*cos(a),Y,z+r*sin(a)),.035)
-# Balustrade above covered sidewalk at the Elephant Store
-for x,y in [(-308.54,-427)]:
- z=land(-306 if y==-427 else -305.56,y)+.43+2.96+1
- box(1,x,y,z,.105,12,1*.105)
- for j in range(7):
-  t=y-6+2*j
-  box(1,x,t,z-1,.125,.125,1.05)
-  if j<6:
-   for a in [0,1]:pole(1,(x,t,z-a),(x,t+2,z-1+a),.051)
 x,y,z=CP[322]
 bins[tile][2].append(['ELEPHANT STORE',x-.91,y-2.35,z-.31,'W',4.71,.79,0])
 box(1,x,y-.11,z-.1,.21,.22,.11)
@@ -926,8 +923,13 @@ def fir(x,y,s):
    args=choice([38,40,40]),(x,y,z+s*.137),p(-.3,.62),p(0,U(.87,1.3)),p(.3,.65)
    if not garden:face(*args)
  if not garden and s>5:block(x,y,.22,.22)
+# Lots as they stood when the scatter was sown. Houses that have moved since keep
+# their old place here, or every later draw would change.
+sown=[lot for lot in footprints if tuple(lot[:2]) not in {(-233.89223,-203.37366),(-243.14223,-202.72366)}]+[
+ (-234.08223,-204.25366,16,11,0),(-249.86729,-331.10878,12,10.1,0),(-94.08766,-247.19307,16,14,0),
+ (150.7295,-245.21071,14,13,0),(-294.35122,-241.24609,12,8.1,0)]
 def outside(x,y):
- return (x< -148 or y< -114 or y>116 or x>110) and not (-311<x<-288 and -595<y<-570) and not (-191<x<-165 and -593<y<-568) and not cherry.replaced(x,y) and rd(x,y)>2.7 and not any(abs(x-a)<w/2+3 and abs(y-b)<d/2+3 for a,b,w,d,_ in footprints)
+ return (x< -148 or y< -114 or y>116 or x>110) and not (-311<x<-288 and -595<y<-570) and not (-191<x<-165 and -593<y<-568) and not cherry.replaced(x,y) and rd(x,y)>2.7 and not any(abs(x-a)<w/2+3 and abs(y-b)<d/2+3 for a,b,w,d,_ in sown)
 for i in range(1090):
  x=U(-299,85);y=U(-570,90)
  if not (y> -15 and -284<x< -186) and outside(x,y) and (y> -65 or rand.random()<.18):fir(x,y,U(5,14))
@@ -1020,6 +1022,8 @@ import houses
 houses.build(sys.modules[__name__])
 import coal_wharf
 coal_wharf.build(sys.modules[__name__])
+import fences
+fences.build(sys.modules[__name__])
 import foliage
 plants=foliage.build(sys.modules[__name__])
 print(len(plants),'plants beyond the photographs')
