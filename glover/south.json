@@ -1,0 +1,2434 @@
+[
+ {
+  "id": "J1",
+  "at": [
+   6735,
+   3736
+  ],
+  "what": "large two-storey corner block, seven upper windows on Commercial, awning on posts"
+ },
+ {
+  "id": "J2",
+  "at": [
+   6771,
+   3761
+  ],
+  "what": "low narrow front south of the corner block, gable to the walk"
+ },
+ {
+  "id": "J3",
+  "at": [
+   6804,
+   3758
+  ],
+  "what": "low shop, dark roof behind a covered walk"
+ },
+ {
+  "id": "J4",
+  "at": [
+   6830,
+   3765
+  ],
+  "what": "low shop, dark roof behind a covered walk"
+ },
+ {
+  "id": "J5",
+  "at": [
+   6852,
+   3780
+  ],
+  "what": "low shop with false front behind the covered walk"
+ },
+ {
+  "id": "J6",
+  "at": [
+   6881,
+   3783
+  ],
+  "what": "one-storey shop behind the covered walk, roof higher"
+ },
+ {
+  "id": "J7",
+  "at": [
+   6907,
+   3798
+  ],
+  "what": "one-storey shop by the corner house, awning on posts"
+ },
+ {
+  "id": "J8",
+  "at": [
+   6951,
+   3813
+  ],
+  "what": "two-storey corner house, gable to Commercial, long side on Washington, awning"
+ },
+ {
+  "id": "J9",
+  "at": [
+   6995,
+   3791
+  ],
+  "what": "one-storey shop with a flat roof on Washington, east of the corner house"
+ },
+ {
+  "id": "J10",
+  "at": [
+   7024,
+   3787
+  ],
+  "what": "low lean-to shop on Washington"
+ },
+ {
+  "id": "J11",
+  "at": [
+   6823,
+   3699
+  ],
+  "what": "two-storey store with false front on Mill, long gable"
+ },
+ {
+  "id": "J12",
+  "at": [
+   6863,
+   3699
+  ],
+  "what": "low gable at the back of the row on Mill"
+ },
+ {
+  "id": "J13",
+  "at": [
+   6889,
+   3688
+  ],
+  "what": "two-storey store with false front on Mill, long gable"
+ },
+ {
+  "id": "J14",
+  "at": [
+   6936,
+   3692
+  ],
+  "what": "low lean-to at the east side of the two-storey store"
+ },
+ {
+  "id": "J15",
+  "at": [
+   6867,
+   3714
+  ],
+  "what": "small shed in the yard, gable"
+ },
+ {
+  "id": "J16",
+  "at": [
+   6896,
+   3706
+  ],
+  "what": "very small shed beside it"
+ },
+ {
+  "id": "J17",
+  "at": [
+   6936,
+   3714
+  ],
+  "what": "small shed near South Second"
+ },
+ {
+  "id": "J18",
+  "at": [
+   6962,
+   3728
+  ],
+  "what": "small outbuilding, gable"
+ },
+ {
+  "id": "J19",
+  "at": [
+   6892,
+   3739
+  ],
+  "what": "small house in the yard, gable to the south-west, window"
+ },
+ {
+  "id": "J20",
+  "at": [
+   6933,
+   3758
+  ],
+  "what": "small outbuilding with a hipped roof"
+ },
+ {
+  "id": "J21",
+  "at": [
+   6980,
+   3703
+  ],
+  "what": "two-storey gabled house on South Second, dark south wall"
+ },
+ {
+  "id": "J22",
+  "at": [
+   6606,
+   3820
+  ],
+  "what": "two-storey corner block, brick-dark south wall, flat roof, three upper windows to the water"
+ },
+ {
+  "id": "J23",
+  "at": [
+   6570,
+   3758
+  ],
+  "what": "gabled store with false front on Mill, west of the corner block"
+ },
+ {
+  "id": "J24",
+  "at": [
+   6606,
+   3754
+  ],
+  "what": "second gabled store with false front on Mill"
+ },
+ {
+  "id": "J25",
+  "at": [
+   6522,
+   3776
+  ],
+  "what": "gabled store with false front on Mill, farther west"
+ },
+ {
+  "id": "J26",
+  "at": [
+   6507,
+   3787
+  ],
+  "what": "low gable behind the stores on Mill"
+ },
+ {
+  "id": "J27",
+  "at": [
+   6522,
+   3809
+  ],
+  "what": "small shed towards the wharf"
+ },
+ {
+  "id": "J28",
+  "at": [
+   6698,
+   3809
+  ],
+  "what": "gabled store with false front on Commercial, three attic windows to the west"
+ },
+ {
+  "id": "J29",
+  "at": [
+   6661,
+   3827
+  ],
+  "what": "small square house behind it"
+ },
+ {
+  "id": "J30",
+  "at": [
+   6625,
+   3846
+  ],
+  "what": "small shed with lean-to behind the row"
+ },
+ {
+  "id": "J31",
+  "at": [
+   6603,
+   3849
+  ],
+  "what": "very small shed"
+ },
+ {
+  "id": "J32",
+  "at": [
+   6669,
+   3857
+  ],
+  "what": "long low gable, rear of the row"
+ },
+ {
+  "id": "J33",
+  "at": [
+   6716,
+   3835
+  ],
+  "what": "gabled store with false front on Commercial"
+ },
+ {
+  "id": "J34",
+  "at": [
+   6749,
+   3838
+  ],
+  "what": "gabled store with false front on Commercial"
+ },
+ {
+  "id": "J35",
+  "at": [
+   6779,
+   3857
+  ],
+  "what": "gabled store on Commercial, next to the flat roof"
+ },
+ {
+  "id": "J36",
+  "at": [
+   6812,
+   3857
+  ],
+  "what": "flat-roofed corner building at Washington, dark south wall"
+ },
+ {
+  "id": "J38",
+  "at": [
+   6716,
+   3890
+  ],
+  "what": "one-storey building with a hipped roof at the back of the row, on Washington"
+ },
+ {
+  "id": "J39",
+  "at": [
+   6760,
+   3879
+  ],
+  "what": "two-storey flat-roofed building on Washington, behind the bank"
+ },
+ {
+  "id": "J40",
+  "at": [
+   6870,
+   3915
+  ],
+  "what": "large two-storey gabled building with false front, long south wall, door to the wharf"
+ },
+ {
+  "id": "J41",
+  "at": [
+   6936,
+   3897
+  ],
+  "what": "small gabled shop with stepped false front"
+ },
+ {
+  "id": "J42",
+  "at": [
+   6958,
+   3908
+  ],
+  "what": "small gabled shop"
+ },
+ {
+  "id": "J43",
+  "at": [
+   6995,
+   3915
+  ],
+  "what": "gabled shop with false front"
+ },
+ {
+  "id": "J44",
+  "at": [
+   6900,
+   3919
+  ],
+  "what": "low lean-to behind the shops, two windows"
+ },
+ {
+  "id": "J45",
+  "at": [
+   6947,
+   3930
+  ],
+  "what": "low row behind the shops, windows to the water"
+ },
+ {
+  "id": "J46",
+  "at": [
+   6544,
+   3886
+  ],
+  "what": "small shed with a hipped roof on the wharf"
+ },
+ {
+  "id": "J47",
+  "at": [
+   6581,
+   3904
+  ],
+  "what": "small shed with a lean roof on the wharf"
+ },
+ {
+  "id": "J48",
+  "at": [
+   6529,
+   3934
+  ],
+  "what": "larger gabled warehouse on the wharf, two windows and a door"
+ },
+ {
+  "id": "J49",
+  "at": [
+   6742,
+   3967
+  ],
+  "what": "two-storey narrow building on the wharf with a gable behind it"
+ },
+ {
+  "id": "J50",
+  "at": [
+   6804,
+   3985
+  ],
+  "what": "long gabled shed on the wharf, wide door to the west"
+ },
+ {
+  "id": "J51",
+  "at": [
+   7026,
+   3660
+  ],
+  "what": "two-storey gabled building east of South Second, gallery toward Mill, outside stair at the back"
+ },
+ {
+  "id": "J52",
+  "at": [
+   7048,
+   3627
+  ],
+  "what": "gabled shop with false front on Mill"
+ },
+ {
+  "id": "J53",
+  "at": [
+   7066,
+   3609
+  ],
+  "what": "gabled shop with false front on Mill, taller"
+ },
+ {
+  "id": "J54",
+  "at": [
+   7106,
+   3612
+  ],
+  "what": "one-and-a-half storey gabled house, false front on Mill"
+ },
+ {
+  "id": "J55",
+  "at": [
+   7086,
+   3629
+  ],
+  "what": "low addition behind it"
+ },
+ {
+  "id": "J56",
+  "at": [
+   7139,
+   3609
+  ],
+  "what": "two-storey house with a hipped roof, polygonal two-storey gallery at the back"
+ },
+ {
+  "id": "J57",
+  "at": [
+   7183,
+   3583
+  ],
+  "what": "two-storey house with a hipped roof and cross wing at Mill and South Third"
+ },
+ {
+  "id": "J58",
+  "at": [
+   7220,
+   3590
+  ],
+  "what": "one-and-a-half storey gabled house on South Third"
+ },
+ {
+  "id": "J59",
+  "at": [
+   7176,
+   3620
+  ],
+  "what": "small shed in the yard"
+ },
+ {
+  "id": "J60",
+  "at": [
+   7205,
+   3629
+  ],
+  "what": "small shed in the yard"
+ },
+ {
+  "id": "J61",
+  "at": [
+   7191,
+   3601
+  ],
+  "what": "small lean-to by the two-storey house"
+ },
+ {
+  "id": "J62",
+  "at": [
+   7216,
+   3609
+  ],
+  "what": "small addition"
+ },
+ {
+  "id": "J63",
+  "at": [
+   7238,
+   3598
+  ],
+  "what": "low gabled house on South Third"
+ },
+ {
+  "id": "J64",
+  "at": [
+   7253,
+   3611
+  ],
+  "what": "low gabled house on South Third"
+ },
+ {
+  "id": "J65",
+  "at": [
+   7282,
+   3618
+  ],
+  "what": "low gabled house on South Third"
+ },
+ {
+  "id": "J66",
+  "at": [
+   7249,
+   3631
+  ],
+  "what": "long low shed behind them"
+ },
+ {
+  "id": "J67",
+  "at": [
+   7301,
+   3634
+  ],
+  "what": "gabled shop with false front on South Third"
+ },
+ {
+  "id": "J68",
+  "at": [
+   7326,
+   3642
+  ],
+  "what": "gabled shop with false front on South Third"
+ },
+ {
+  "id": "J69",
+  "at": [
+   7367,
+   3664
+  ],
+  "what": "long one-storey false-front shop at the corner of Washington and South Third"
+ },
+ {
+  "id": "J70",
+  "at": [
+   7337,
+   3671
+  ],
+  "what": "one-storey shop on Washington"
+ },
+ {
+  "id": "J71",
+  "at": [
+   7304,
+   3678
+  ],
+  "what": "one-storey shop with stepped false front on Washington"
+ },
+ {
+  "id": "J72",
+  "at": [
+   7235,
+   3697
+  ],
+  "what": "tall two-storey house with false front on Washington, long blank side"
+ },
+ {
+  "id": "J73",
+  "at": [
+   7191,
+   3695
+  ],
+  "what": "low addition west of it"
+ },
+ {
+  "id": "J74",
+  "at": [
+   7271,
+   3704
+  ],
+  "what": "lean-to porch or shop at its front"
+ },
+ {
+  "id": "J75",
+  "at": [
+   7147,
+   3667
+  ],
+  "what": "small lone shed in the yard"
+ },
+ {
+  "id": "J76",
+  "at": [
+   7033,
+   3719
+  ],
+  "what": "barn with gambrel-like roof on South Second"
+ },
+ {
+  "id": "J77",
+  "at": [
+   7040,
+   3752
+  ],
+  "what": "house with a broad hipped roof, two parts"
+ },
+ {
+  "id": "J78",
+  "at": [
+   7106,
+   3754
+  ],
+  "what": "low gabled shed on Washington"
+ },
+ {
+  "id": "J79",
+  "at": [
+   7128,
+   3757
+  ],
+  "what": "low lean-to beside it"
+ },
+ {
+  "id": "J37",
+  "at": [
+   6825,
+   3713
+  ],
+  "what": "low building with a dark rear wall between the corner block and the two-storey store"
+ },
+ {
+  "id": "J80",
+  "at": [
+   7026,
+   3838
+  ],
+  "what": "long one-storey corner building at Washington, four attic windows to Commercial, awning on posts"
+ },
+ {
+  "id": "J81",
+  "at": [
+   7054,
+   3849
+  ],
+  "what": "low shop behind the same awning"
+ },
+ {
+  "id": "J82",
+  "at": [
+   7069,
+   3857
+  ],
+  "what": "low shop behind the same awning"
+ },
+ {
+  "id": "J83",
+  "at": [
+   7081,
+   3878
+  ],
+  "what": "small gabled front between two awnings"
+ },
+ {
+  "id": "J84",
+  "at": [
+   7109,
+   3884
+  ],
+  "what": "low shop with an awning"
+ },
+ {
+  "id": "J85",
+  "at": [
+   7130,
+   3886
+  ],
+  "what": "low shop with an awning"
+ },
+ {
+  "id": "J86",
+  "at": [
+   7167,
+   3909
+  ],
+  "what": "one-storey shop with false front and awning"
+ },
+ {
+  "id": "J87",
+  "at": [
+   7216,
+   3912
+  ],
+  "what": "wide one-storey shop, four windows on its south side, awning"
+ },
+ {
+  "id": "J88",
+  "at": [
+   7274,
+   3909
+  ],
+  "what": "small house with low wings on Main"
+ },
+ {
+  "id": "J89",
+  "at": [
+   7296,
+   3893
+  ],
+  "what": "two-storey store with false front, gable to Main, side wing"
+ },
+ {
+  "id": "J90",
+  "at": [
+   7342,
+   3881
+  ],
+  "what": "one-and-a-half storey gable on Main, awning"
+ },
+ {
+  "id": "J91",
+  "at": [
+   7363,
+   3847
+  ],
+  "what": "gabled house behind Main"
+ },
+ {
+  "id": "J92",
+  "at": [
+   7376,
+   3863
+  ],
+  "what": "low shop on Main, awning"
+ },
+ {
+  "id": "J93",
+  "at": [
+   7391,
+   3847
+  ],
+  "what": "low gabled building by the corner"
+ },
+ {
+  "id": "J94",
+  "at": [
+   7412,
+   3851
+  ],
+  "what": "one-storey corner building at Main and South Second, awning"
+ },
+ {
+  "id": "J95",
+  "at": [
+   7296,
+   3835
+  ],
+  "what": "two-storey gabled house on South Second, gable to the yard"
+ },
+ {
+  "id": "J96",
+  "at": [
+   7342,
+   3835
+  ],
+  "what": "large gabled building with false front on South Second, wide opening at the back"
+ },
+ {
+  "id": "J97",
+  "at": [
+   7270,
+   3826
+  ],
+  "what": "small gabled house behind South Second"
+ },
+ {
+  "id": "J98",
+  "at": [
+   7256,
+   3805
+  ],
+  "what": "square one-storey house on South Second"
+ },
+ {
+  "id": "J99",
+  "at": [
+   7207,
+   3801
+  ],
+  "what": "large gabled building at Washington and South Second, false fronts, windows on the south end"
+ },
+ {
+  "id": "J100",
+  "at": [
+   7184,
+   3829
+  ],
+  "what": "tiny shed in the yard"
+ },
+ {
+  "id": "J101",
+  "at": [
+   7159,
+   3817
+  ],
+  "what": "small lean-to behind the Washington shops"
+ },
+ {
+  "id": "J102",
+  "at": [
+   7167,
+   3808
+  ],
+  "what": "gabled shop on Washington"
+ },
+ {
+  "id": "J103",
+  "at": [
+   7121,
+   3814
+  ],
+  "what": "gabled shop on Washington, long blank side"
+ },
+ {
+  "id": "J104",
+  "at": [
+   7075,
+   3831
+  ],
+  "what": "tiny shed behind them"
+ },
+ {
+  "id": "J105",
+  "at": [
+   7087,
+   3823
+  ],
+  "what": "gabled shop with false front on Washington, two windows at the back"
+ },
+ {
+  "id": "J106",
+  "at": [
+   7022,
+   3946
+  ],
+  "what": "very long gabled building with false front on Commercial"
+ },
+ {
+  "id": "J107",
+  "at": [
+   7025,
+   4015
+  ],
+  "what": "three-storey boarding house over a basement at the shore end of Main, wide dark roof with a cross gable"
+ },
+ {
+  "id": "J108",
+  "at": [
+   7120,
+   3975
+  ],
+  "what": "large two-storey gabled building at Commercial and Main, dark south wall"
+ },
+ {
+  "id": "J109",
+  "at": [
+   7163,
+   3966
+  ],
+  "what": "porch at its front on Commercial"
+ },
+ {
+  "id": "J110",
+  "at": [
+   6954,
+   4009
+  ],
+  "what": "one-and-a-half storey house with a cross wing on the wharf side"
+ },
+ {
+  "id": "J111",
+  "at": [
+   6925,
+   4046
+  ],
+  "what": "shed on the wharf, slatted side, wide door to the south"
+ },
+ {
+  "id": "J112",
+  "at": [
+   7180,
+   3996
+  ],
+  "what": "two-storey gabled building at Main, round attic window over three openings"
+ },
+ {
+  "id": "J113",
+  "at": [
+   7212,
+   4004
+  ],
+  "what": "one-storey gabled shop with false front beside it"
+ },
+ {
+  "id": "J114",
+  "at": [
+   7236,
+   4018
+  ],
+  "what": "gabled shop, two windows at the back"
+ },
+ {
+  "id": "J115",
+  "at": [
+   7264,
+   4026
+  ],
+  "what": "gabled shop with false front"
+ },
+ {
+  "id": "J116",
+  "at": [
+   7286,
+   4030
+  ],
+  "what": "gabled shop with false front, higher back door"
+ },
+ {
+  "id": "J117",
+  "at": [
+   7300,
+   4032
+  ],
+  "what": "small gabled shop"
+ },
+ {
+  "id": "J118",
+  "at": [
+   7312,
+   4038
+  ],
+  "what": "gabled shop with false front"
+ },
+ {
+  "id": "J119",
+  "at": [
+   7320,
+   4052
+  ],
+  "what": "gabled house, two windows at the back"
+ },
+ {
+  "id": "J120",
+  "at": [
+   7358,
+   4058
+  ],
+  "what": "gabled house with porch on Commercial, long south side"
+ },
+ {
+  "id": "J121",
+  "at": [
+   7328,
+   4072
+  ],
+  "what": "low addition behind it"
+ },
+ {
+  "id": "J122",
+  "at": [
+   7176,
+   4032
+  ],
+  "what": "low building on the bluff, two windows"
+ },
+ {
+  "id": "J123",
+  "at": [
+   7171,
+   4060
+  ],
+  "what": "small gabled house on the bluff"
+ },
+ {
+  "id": "J124",
+  "at": [
+   7238,
+   4072
+  ],
+  "what": "small gabled house on the bluff"
+ },
+ {
+  "id": "J125",
+  "at": [
+   7280,
+   4084
+  ],
+  "what": "small gabled house on the bluff"
+ },
+ {
+  "id": "J126",
+  "at": [
+   7302,
+   4104
+  ],
+  "what": "small gabled house on the bluff, four windows"
+ },
+ {
+  "id": "J127",
+  "at": [
+   7330,
+   4122
+  ],
+  "what": "small hipped house on the bluff"
+ },
+ {
+  "id": "J128",
+  "at": [
+   7378,
+   4112
+  ],
+  "what": "small shed on Jackson"
+ },
+ {
+  "id": "J129",
+  "at": [
+   7373,
+   3972
+  ],
+  "what": "large hotel, two rows of upper windows over an arcade, stepped gable to Commercial"
+ },
+ {
+  "id": "J130",
+  "at": [
+   7494,
+   3939
+  ],
+  "what": "long low row with many openings, east of the hotel"
+ },
+ {
+  "id": "J131",
+  "at": [
+   7403,
+   3990
+  ],
+  "what": "gabled store beside the hotel, two windows"
+ },
+ {
+  "id": "J132",
+  "at": [
+   7439,
+   3979
+  ],
+  "what": "gabled shop behind it"
+ },
+ {
+  "id": "J133",
+  "at": [
+   7452,
+   4001
+  ],
+  "what": "low gabled house"
+ },
+ {
+  "id": "J134",
+  "at": [
+   7498,
+   4016
+  ],
+  "what": "gabled house with a low front part"
+ },
+ {
+  "id": "J135",
+  "at": [
+   7546,
+   4016
+  ],
+  "what": "gabled house with a small front porch"
+ },
+ {
+  "id": "J136",
+  "at": [
+   7483,
+   3902
+  ],
+  "what": "small house, west side of South Second"
+ },
+ {
+  "id": "J137",
+  "at": [
+   7507,
+   3889
+  ],
+  "what": "small gabled house behind it"
+ },
+ {
+  "id": "J138",
+  "at": [
+   7531,
+   3902
+  ],
+  "what": "small house with a lean roof"
+ },
+ {
+  "id": "J139",
+  "at": [
+   7581,
+   3915
+  ],
+  "what": "gabled house on South Second"
+ },
+ {
+  "id": "J140",
+  "at": [
+   7683,
+   3953
+  ],
+  "what": "gabled house at Jackson and South Second"
+ },
+ {
+  "id": "J141",
+  "at": [
+   7641,
+   3979
+  ],
+  "what": "small shed on Jackson"
+ },
+ {
+  "id": "J142",
+  "at": [
+   7430,
+   4082
+  ],
+  "what": "gabled house at Jackson and Commercial, north side"
+ },
+ {
+  "id": "J143",
+  "at": [
+   7405,
+   4095
+  ],
+  "what": "low addition west of it"
+ },
+ {
+  "id": "J144",
+  "at": [
+   7483,
+   4225
+  ],
+  "what": "large L-shaped hotel with galleries, trees along the fence"
+ },
+ {
+  "id": "J145",
+  "at": [
+   7557,
+   4217
+  ],
+  "what": "low gabled shed behind it"
+ },
+ {
+  "id": "J146",
+  "at": [
+   7592,
+   4206
+  ],
+  "what": "small two-storey gabled house"
+ },
+ {
+  "id": "J147",
+  "at": [
+   7626,
+   4173
+  ],
+  "what": "wide house with a raised middle roof, small front porch"
+ },
+ {
+  "id": "J148",
+  "at": [
+   7722,
+   4214
+  ],
+  "what": "long gabled store with false front at King"
+ },
+ {
+  "id": "J149",
+  "at": [
+   7762,
+   4228
+  ],
+  "what": "second long gabled store with false front at King"
+ },
+ {
+  "id": "J150",
+  "at": [
+   7733,
+   4008
+  ],
+  "what": "wide gabled house on Jackson"
+ },
+ {
+  "id": "J151",
+  "at": [
+   7768,
+   3990
+  ],
+  "what": "two-storey house with a chimney on Jackson"
+ },
+ {
+  "id": "J152",
+  "at": [
+   7802,
+   3992
+  ],
+  "what": "lower part on its east side"
+ },
+ {
+  "id": "J153",
+  "at": [
+   7700,
+   4078
+  ],
+  "what": "gabled house with a front porch, a rear wing and bay"
+ },
+ {
+  "id": "J155",
+  "at": [
+   7597,
+   3852
+  ],
+  "what": "tall factory with a great square chimney at the front"
+ },
+ {
+  "id": "J156",
+  "at": [
+   7644,
+   3852
+  ],
+  "what": "long lower part at its south side"
+ },
+ {
+  "id": "J157",
+  "at": [
+   7740,
+   3793
+  ],
+  "what": "small shed in the field"
+ },
+ {
+  "id": "J158",
+  "at": [
+   7780,
+   3791
+  ],
+  "what": "small shed in the field"
+ },
+ {
+  "id": "J159",
+  "at": [
+   7780,
+   3832
+  ],
+  "what": "small gabled house in the field"
+ },
+ {
+  "id": "J160",
+  "at": [
+   7831,
+   3848
+  ],
+  "what": "wide house with a low hipped roof"
+ },
+ {
+  "id": "J161",
+  "at": [
+   7795,
+   3885
+  ],
+  "what": "one-and-a-half storey gabled house on Jackson"
+ },
+ {
+  "id": "J162",
+  "at": [
+   7765,
+   3892
+  ],
+  "what": "its low front part"
+ },
+ {
+  "id": "J163",
+  "at": [
+   7852,
+   3870
+  ],
+  "what": "low lean-to row on Jackson"
+ },
+ {
+  "id": "J164",
+  "at": [
+   7901,
+   3848
+  ],
+  "what": "small gabled house on Jackson"
+ },
+ {
+  "id": "J165",
+  "at": [
+   7923,
+   3835
+  ],
+  "what": "small gabled house on Jackson"
+ },
+ {
+  "id": "J166",
+  "at": [
+   7509,
+   3811
+  ],
+  "what": "large gabled stable at Main and South Second, stepped front, dark side"
+ },
+ {
+  "id": "J167",
+  "at": [
+   7538,
+   3705
+  ],
+  "what": "small shed south of the Washington houses"
+ },
+ {
+  "id": "J168",
+  "at": [
+   7846,
+   4034
+  ],
+  "what": "small shed in the lots"
+ },
+ {
+  "id": "J169",
+  "at": [
+   7886,
+   4036
+  ],
+  "what": "gabled house"
+ },
+ {
+  "id": "J170",
+  "at": [
+   7926,
+   4050
+  ],
+  "what": "gabled house with a porch"
+ },
+ {
+  "id": "J171",
+  "at": [
+   8002,
+   4054
+  ],
+  "what": "gabled house by the plank street"
+ },
+ {
+  "id": "J172",
+  "at": [
+   7962,
+   4070
+  ],
+  "what": "very small shed"
+ },
+ {
+  "id": "J173",
+  "at": [
+   7836,
+   4068
+  ],
+  "what": "gabled house with a porch and side wing"
+ },
+ {
+  "id": "J174",
+  "at": [
+   7798,
+   4116
+  ],
+  "what": "large house with cross wings and a small porch"
+ },
+ {
+  "id": "J175",
+  "at": [
+   7864,
+   4130
+  ],
+  "what": "gabled barn, wide door to Commercial"
+ },
+ {
+  "id": "J176",
+  "at": [
+   7914,
+   4104
+  ],
+  "what": "very small shed"
+ },
+ {
+  "id": "J177",
+  "at": [
+   8140,
+   4034
+  ],
+  "what": "gabled building at the end of the plank street, south-east"
+ },
+ {
+  "id": "J178",
+  "at": [
+   8186,
+   4038
+  ],
+  "what": "second building beside it, higher"
+ },
+ {
+  "id": "J179",
+  "at": [
+   7906,
+   4334
+  ],
+  "what": "long gabled shed of the sash works, dark arched openings"
+ },
+ {
+  "id": "J180",
+  "at": [
+   8086,
+   4326
+  ],
+  "what": "great two-storey works, arched openings, smokestack"
+ },
+ {
+  "id": "J181",
+  "at": [
+   8186,
+   4242
+  ],
+  "what": "tall building on the wharf, rows of openings, door"
+ },
+ {
+  "id": "J182",
+  "at": [
+   8230,
+   4246
+  ],
+  "what": "lower part at its south side"
+ },
+ {
+  "id": "J183",
+  "at": [
+   7267,
+   3555
+  ],
+  "what": "store with false front at Mill and South Third, small porch"
+ },
+ {
+  "id": "J184",
+  "at": [
+   7297,
+   3553
+  ],
+  "what": "low addition behind it"
+ },
+ {
+  "id": "J185",
+  "at": [
+   7323,
+   3543
+  ],
+  "what": "small gabled house"
+ },
+ {
+  "id": "J186",
+  "at": [
+   7347,
+   3537
+  ],
+  "what": "small shed"
+ },
+ {
+  "id": "J187",
+  "at": [
+   7368,
+   3535
+  ],
+  "what": "small gabled house"
+ },
+ {
+  "id": "J188",
+  "at": [
+   7393,
+   3545
+  ],
+  "what": "small gabled house"
+ },
+ {
+  "id": "J189",
+  "at": [
+   7413,
+   3548
+  ],
+  "what": "small gabled house"
+ },
+ {
+  "id": "J190",
+  "at": [
+   7363,
+   3590
+  ],
+  "what": "two-storey house with a cross gable on South Third"
+ },
+ {
+  "id": "J191",
+  "at": [
+   7360,
+   3605
+  ],
+  "what": "its low front part"
+ },
+ {
+  "id": "J192",
+  "at": [
+   7377,
+   3615
+  ],
+  "what": "low gabled house on South Third"
+ },
+ {
+  "id": "J193",
+  "at": [
+   7403,
+   3618
+  ],
+  "what": "low gabled house on South Third"
+ },
+ {
+  "id": "J194",
+  "at": [
+   7463,
+   3627
+  ],
+  "what": "tall two-storey corner store at Washington, false front, awning"
+ },
+ {
+  "id": "J195",
+  "at": [
+   7523,
+   3607
+  ],
+  "what": "low shop on Washington, east of the corner store"
+ },
+ {
+  "id": "J196",
+  "at": [
+   7300,
+   3753
+  ],
+  "what": "two-storey house at Washington and South Second, twelve windows to the street"
+ },
+ {
+  "id": "J197",
+  "at": [
+   7258,
+   3752
+  ],
+  "what": "lean-to porch at its street side"
+ },
+ {
+  "id": "J198",
+  "at": [
+   7353,
+   3780
+  ],
+  "what": "one-and-a-half storey double-gabled house, front porch"
+ },
+ {
+  "id": "J199",
+  "at": [
+   7363,
+   3730
+  ],
+  "what": "gabled shop with false front on Washington"
+ },
+ {
+  "id": "J200",
+  "at": [
+   7393,
+   3713
+  ],
+  "what": "gabled shop with false front on Washington"
+ },
+ {
+  "id": "J201",
+  "at": [
+   7420,
+   3707
+  ],
+  "what": "gabled shop with false front on Washington"
+ },
+ {
+  "id": "J202",
+  "at": [
+   7450,
+   3695
+  ],
+  "what": "gabled shop with false front on Washington"
+ },
+ {
+  "id": "J203",
+  "at": [
+   7480,
+   3690
+  ],
+  "what": "tall gabled store with stepped false front at South Third"
+ },
+ {
+  "id": "J204",
+  "at": [
+   7447,
+   3715
+  ],
+  "what": "low part behind the shops"
+ },
+ {
+  "id": "J205",
+  "at": [
+   7423,
+   3753
+  ],
+  "what": "two-storey gabled house in the block, outside stair"
+ },
+ {
+  "id": "J206",
+  "at": [
+   7448,
+   3743
+  ],
+  "what": "lean-to at its east side"
+ },
+ {
+  "id": "J207",
+  "at": [
+   7510,
+   3693
+  ],
+  "what": "small hipped porch or shed behind the corner store"
+ },
+ {
+  "id": "J154",
+  "at": [
+   7566,
+   3590
+  ],
+  "what": "one-storey shop on Washington, four openings"
+ },
+ {
+  "id": "J208",
+  "at": [
+   7596,
+   3630
+  ],
+  "what": "long two-storey gabled store with false front at Washington and South Third, awning"
+ },
+ {
+  "id": "J209",
+  "at": [
+   7576,
+   3662
+  ],
+  "what": "low front between two buildings"
+ },
+ {
+  "id": "J210",
+  "at": [
+   7600,
+   3666
+  ],
+  "what": "two-storey gabled house on South Third"
+ },
+ {
+  "id": "J236",
+  "at": [
+   7640,
+   3674
+  ],
+  "what": "second two-storey gabled house on South Third"
+ },
+ {
+  "id": "J211",
+  "at": [
+   7678,
+   3666
+  ],
+  "what": "low shed behind them"
+ },
+ {
+  "id": "J212",
+  "at": [
+   7716,
+   3666
+  ],
+  "what": "one-and-a-half storey hipped house in the block"
+ },
+ {
+  "id": "J213",
+  "at": [
+   7660,
+   3614
+  ],
+  "what": "gabled store with false front on Washington"
+ },
+ {
+  "id": "J214",
+  "at": [
+   7696,
+   3606
+  ],
+  "what": "low addition beside it"
+ },
+ {
+  "id": "J215",
+  "at": [
+   7704,
+   3590
+  ],
+  "what": "gabled store with false front on Washington"
+ },
+ {
+  "id": "J216",
+  "at": [
+   7704,
+   3622
+  ],
+  "what": "small gabled shed"
+ },
+ {
+  "id": "J217",
+  "at": [
+   7724,
+   3630
+  ],
+  "what": "small gabled shed"
+ },
+ {
+  "id": "J218",
+  "at": [
+   7746,
+   3626
+  ],
+  "what": "small gabled house"
+ },
+ {
+  "id": "J219",
+  "at": [
+   7766,
+   3614
+  ],
+  "what": "small gabled house"
+ },
+ {
+  "id": "J220",
+  "at": [
+   7786,
+   3606
+  ],
+  "what": "small gabled house on South Fourth"
+ },
+ {
+  "id": "J221",
+  "at": [
+   7694,
+   3636
+  ],
+  "what": "tiny shed"
+ },
+ {
+  "id": "J222",
+  "at": [
+   7788,
+   3636
+  ],
+  "what": "gabled house in the block"
+ },
+ {
+  "id": "J223",
+  "at": [
+   7756,
+   3654
+  ],
+  "what": "small gabled house in the block"
+ },
+ {
+  "id": "J224",
+  "at": [
+   7774,
+   3674
+  ],
+  "what": "small gabled house on Main"
+ },
+ {
+  "id": "J225",
+  "at": [
+   7820,
+   3674
+  ],
+  "what": "small gabled house on Main"
+ },
+ {
+  "id": "J226",
+  "at": [
+   7850,
+   3664
+  ],
+  "what": "tiny shed on Main"
+ },
+ {
+  "id": "J227",
+  "at": [
+   7862,
+   3634
+  ],
+  "what": "gabled house on South Fourth"
+ },
+ {
+  "id": "J228",
+  "at": [
+   7892,
+   3640
+  ],
+  "what": "gabled house at Main and South Fourth"
+ },
+ {
+  "id": "J229",
+  "at": [
+   7684,
+   3518
+  ],
+  "what": "church with a tall spire over the front gable, entry porch, stair on the south side"
+ },
+ {
+  "id": "J230",
+  "at": [
+   7600,
+   3502
+  ],
+  "what": "one-and-a-half storey house north of the church, long porch"
+ },
+ {
+  "id": "J231",
+  "at": [
+   7708,
+   3438
+  ],
+  "what": "gabled house with a side wing on Mill"
+ },
+ {
+  "id": "J232",
+  "at": [
+   7766,
+   3446
+  ],
+  "what": "small gabled house in the garden"
+ },
+ {
+  "id": "J233",
+  "at": [
+   7774,
+   3426
+  ],
+  "what": "small gabled house in the garden"
+ },
+ {
+  "id": "J234",
+  "at": [
+   7866,
+   3456
+  ],
+  "what": "small square tower-like outbuilding among trees"
+ },
+ {
+  "id": "J235",
+  "at": [
+   7420,
+   3506
+  ],
+  "what": "house with two gables and chimneys at Mill and South Fourth"
+ },
+ {
+  "id": "J237",
+  "at": [
+   7878,
+   3388
+  ],
+  "what": "tall narrow store with false front on Mill, blank west side"
+ },
+ {
+  "id": "J238",
+  "at": [
+   7906,
+   3362
+  ],
+  "what": "narrow two-storey gabled house on Mill"
+ },
+ {
+  "id": "J239",
+  "at": [
+   7942,
+   3368
+  ],
+  "what": "gabled house on Mill with a small front porch"
+ },
+ {
+  "id": "J240",
+  "at": [
+   7992,
+   3354
+  ],
+  "what": "long house with a hipped roof and a cross gable, chimney"
+ },
+ {
+  "id": "J244",
+  "at": [
+   8064,
+   3384
+  ],
+  "what": "long one-storey building, row of windows and doors, gable roof"
+ },
+ {
+  "id": "J241",
+  "at": [
+   7908,
+   3526
+  ],
+  "what": "small shed on Washington among firs"
+ },
+ {
+  "id": "J242",
+  "at": [
+   7916,
+   3576
+  ],
+  "what": "small gabled house with a side wing"
+ },
+ {
+  "id": "J243",
+  "at": [
+   7934,
+   3594
+  ],
+  "what": "tiny shed"
+ },
+ {
+  "id": "J245",
+  "at": [
+   8220,
+   3400
+  ],
+  "what": "narrow two-storey gabled house at Washington"
+ },
+ {
+  "id": "J246",
+  "at": [
+   8240,
+   3407
+  ],
+  "what": "low part beside it"
+ },
+ {
+  "id": "J247",
+  "at": [
+   8300,
+   3420
+  ],
+  "what": "small double-gabled house"
+ },
+ {
+  "id": "J248",
+  "at": [
+   8330,
+   3273
+  ],
+  "what": "large square house with a raised middle roof and verandas on all sides"
+ },
+ {
+  "id": "J249",
+  "at": [
+   8387,
+   3237
+  ],
+  "what": "small gabled house in the firs"
+ },
+ {
+  "id": "J250",
+  "at": [
+   8507,
+   3377
+  ],
+  "what": "large gabled school with five windows on its side, number 11"
+ },
+ {
+  "id": "J251",
+  "at": [
+   8512,
+   3383
+  ],
+  "what": "small porch at its south side"
+ },
+ {
+  "id": "J252",
+  "at": [
+   8537,
+   3387
+  ],
+  "what": "tiny shed beside it"
+ },
+ {
+  "id": "J253",
+  "at": [
+   8250,
+   3588
+  ],
+  "what": "very large two-storey L-shaped building on piles, galleries on both ends"
+ },
+ {
+  "id": "J254",
+  "at": [
+   8138,
+   3556
+  ],
+  "what": "tiny house on the bank north of it"
+ },
+ {
+  "id": "J255",
+  "at": [
+   8374,
+   3496
+  ],
+  "what": "low shed on the slope"
+ },
+ {
+  "id": "J256",
+  "at": [
+   8406,
+   3516
+  ],
+  "what": "small shed on the slope"
+ },
+ {
+  "id": "J257",
+  "at": [
+   8376,
+   3536
+  ],
+  "what": "small shed on the slope"
+ },
+ {
+  "id": "J258",
+  "at": [
+   8494,
+   3540
+  ],
+  "what": "round gas holder with a conical roof"
+ },
+ {
+  "id": "J259",
+  "at": [
+   8546,
+   3512
+  ],
+  "what": "gabled gas works building"
+ },
+ {
+  "id": "J260",
+  "at": [
+   8626,
+   3470
+  ],
+  "what": "retort house with a tall stack and a roof vent"
+ },
+ {
+  "id": "J261",
+  "at": [
+   8650,
+   3502
+  ],
+  "what": "gabled building at the wharf edge"
+ },
+ {
+  "id": "J262",
+  "at": [
+   8757,
+   3333
+  ],
+  "what": "small gabled house in the firs"
+ },
+ {
+  "id": "J263",
+  "at": [
+   8970,
+   3373
+  ],
+  "what": "two-storey house on piles over the beach, long gallery"
+ },
+ {
+  "id": "J264",
+  "at": [
+   9033,
+   3367
+  ],
+  "what": "second two-storey house on piles beside it"
+ },
+ {
+  "id": "J265",
+  "at": [
+   8997,
+   3297
+  ],
+  "what": "long low gabled house with a wing"
+ },
+ {
+  "id": "J266",
+  "at": [
+   9083,
+   3287
+  ],
+  "what": "one-and-a-half storey house with a low front part"
+ },
+ {
+  "id": "J267",
+  "at": [
+   9140,
+   3280
+  ],
+  "what": "wide low gabled house"
+ },
+ {
+  "id": "J268",
+  "at": [
+   9183,
+   3280
+  ],
+  "what": "two-storey house with a low part"
+ },
+ {
+  "id": "J269",
+  "at": [
+   9227,
+   3283
+  ],
+  "what": "small shed"
+ },
+ {
+  "id": "J270",
+  "at": [
+   9170,
+   3333
+  ],
+  "what": "two-storey gabled house with a side wing above the bluff"
+ },
+ {
+  "id": "J271",
+  "at": [
+   9210,
+   3350
+  ],
+  "what": "small shed beside it"
+ },
+ {
+  "id": "J272",
+  "at": [
+   9130,
+   3220
+  ],
+  "what": "small house uphill"
+ },
+ {
+  "id": "J273",
+  "at": [
+   9210,
+   3210
+  ],
+  "what": "gabled house with a side wing uphill"
+ },
+ {
+  "id": "J274",
+  "at": [
+   5080,
+   3820
+  ],
+  "what": "great board warehouse at the outer end of the wharf"
+ },
+ {
+  "id": "J275",
+  "at": [
+   5332,
+   4048
+  ],
+  "what": "long warehouse at the south-west corner of the wharf, arched doors"
+ },
+ {
+  "id": "J276",
+  "at": [
+   5456,
+   3998
+  ],
+  "what": "low shed with a cross gable, wide doors to the lane"
+ },
+ {
+  "id": "J277",
+  "at": [
+   5576,
+   3966
+  ],
+  "what": "gabled shed, door in the gable"
+ },
+ {
+  "id": "J278",
+  "at": [
+   5604,
+   3962
+  ],
+  "what": "second gabled shed close behind it"
+ },
+ {
+  "id": "J279",
+  "at": [
+   5650,
+   3966
+  ],
+  "what": "small shed in front of them"
+ },
+ {
+  "id": "J280",
+  "at": [
+   5684,
+   3946
+  ],
+  "what": "long gabled building with a small roof lantern"
+ },
+ {
+  "id": "J281",
+  "at": [
+   5732,
+   3936
+  ],
+  "what": "store with a lean-to porch on posts"
+ },
+ {
+  "id": "J282",
+  "at": [
+   6076,
+   3923
+  ],
+  "what": "two-storey house with a low part along its west side"
+ },
+ {
+  "id": "J283",
+  "at": [
+   6160,
+   3914
+  ],
+  "what": "one-and-a-half storey gabled house"
+ },
+ {
+  "id": "J284",
+  "at": [
+   6195,
+   3903
+  ],
+  "what": "long gabled store with false front on Mill"
+ },
+ {
+  "id": "J285",
+  "at": [
+   6248,
+   3896
+  ],
+  "what": "two-storey gabled store with false front on Mill"
+ },
+ {
+  "id": "J286",
+  "at": [
+   6274,
+   3861
+  ],
+  "what": "second two-storey gabled store with false front"
+ },
+ {
+  "id": "J287",
+  "at": [
+   6278,
+   3888
+  ],
+  "what": "small low part behind it"
+ },
+ {
+  "id": "J288",
+  "at": [
+   6309,
+   3861
+  ],
+  "what": "low gabled shop with false front on Mill"
+ },
+ {
+  "id": "J289",
+  "at": [
+   6340,
+   3870
+  ],
+  "what": "small shed behind it"
+ },
+ {
+  "id": "J290",
+  "at": [
+   6362,
+   3861
+  ],
+  "what": "two-storey gabled building with false front on Mill, first of three"
+ },
+ {
+  "id": "J291",
+  "at": [
+   6399,
+   3855
+  ],
+  "what": "two-storey gabled building, second of three"
+ },
+ {
+  "id": "J292",
+  "at": [
+   6426,
+   3850
+  ],
+  "what": "two-storey gabled building, third of three"
+ },
+ {
+  "id": "J293",
+  "at": [
+   6465,
+   3841
+  ],
+  "what": "gabled building with false front beside them, two storeys"
+ },
+ {
+  "id": "J294",
+  "at": [
+   6446,
+   3901
+  ],
+  "what": "barn or warehouse with two wide openings"
+ },
+ {
+  "id": "J295",
+  "at": [
+   6397,
+   3903
+  ],
+  "what": "low shed on its west side"
+ },
+ {
+  "id": "J296",
+  "at": [
+   6428,
+   3954
+  ],
+  "what": "gabled shed on the wharf, wide doors"
+ },
+ {
+  "id": "J298",
+  "at": [
+   6045,
+   4094
+  ],
+  "what": "shed with a flat arched door at the end of the middle wharf"
+ },
+ {
+  "id": "J299",
+  "at": [
+   6160,
+   4072
+  ],
+  "what": "long shed behind it"
+ },
+ {
+  "id": "J300",
+  "at": [
+   6238,
+   4185
+  ],
+  "what": "two-storey warehouse at the end of the south wharf, loading doors"
+ },
+ {
+  "id": "J301",
+  "at": [
+   6275,
+   4206
+  ],
+  "what": "small gabled shed beside it"
+ },
+ {
+  "id": "J302",
+  "at": [
+   6577,
+   4038
+  ],
+  "what": "gabled board building on the wharf"
+ },
+ {
+  "id": "J303",
+  "at": [
+   6523,
+   4049
+  ],
+  "what": "low lean-to at its west side"
+ },
+ {
+  "id": "J304",
+  "at": [
+   8367,
+   4288
+  ],
+  "what": "small gabled shed at the edge of the works wharf"
+ },
+ {
+  "id": "J305",
+  "at": [
+   8536,
+   4178
+  ],
+  "what": "gabled warehouse on the southernmost wharf"
+ }
+]
