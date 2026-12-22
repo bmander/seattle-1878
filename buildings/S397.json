@@ -20,7 +20,7 @@
  },
  "footprint": ["body"],
  "guessed": ["Depth of 17 m", "Roof behind the parapet", "First words of the board, which O does not resolve"],
- "touches": {"south": "S398.south+S398.wide"},
+ "touches": {"south": ["S398", "south+wide"]},
  "fit": ["N", "O"],
  "picks": {
   "N": {

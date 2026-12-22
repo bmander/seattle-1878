@@ -6,16 +6,24 @@ buildings right in front of it. cameras.json records small moves and turns
 found together with those buildings by building.py, which holds the surveyed
 points fixed. Photographs without a record keep the Viewfinder pose.
 """
+from collections import Counter
 from math import radians, tan
 from pathlib import Path
 import json
 
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 from viewfinder import photos, sizes
 
 path = Path(__file__).resolve().parent/'cameras.json'
-MOVE, TURN = .7, .01  # expected size of a correction, metres and radians
+records = json.loads(path.read_text())
+LOOSE = np.repeat([.7, .01], 3)  # expected size of a correction, metres and radians
+sightings = Counter(m['id'] for q in photos.values() for m in q['marks'])
+
+
+def rms(values):
+    return float(np.sqrt(np.mean(np.square(list(values)))))
 
 
 class Camera:
@@ -25,12 +33,13 @@ class Camera:
         q = photos[letter]
         self.letter = letter
         if correction is None:
-            record = json.loads(path.read_text()).get(letter) if path.exists() else None
+            record = records.get(letter)
             correction = record['move']+record['turn'] if record else np.zeros(6)
         self.correction = np.asarray(correction, float)
         self.position = np.array(q['cam'])+self.correction[:3]
-        self.axes = rotation(self.correction[3:])@np.array(q['axes'])
+        self.axes = Rotation.from_rotvec(self.correction[3:]).as_matrix()@np.array(q['axes'])
         self.size = np.array(sizes[letter], float)
+        self.scale = 900/self.size[0]  # errors are given for a scan 900 wide
         self.focal = self.size[0]/(2*tan(radians(q['fov']/2)))
 
     def project(self, points):
@@ -46,40 +55,28 @@ class Camera:
         ray = (u[..., None]-self.size[0]/2)*right+(self.size[1]/2-v[..., None])*up+self.focal*forward
         return self.position, ray/np.linalg.norm(ray, axis=-1, keepdims=True)
 
+    def strays(self):
+        """Errors at the surveyed points in pixels at 900 wide."""
+        marks = photos[self.letter]['marks']
+        return (self.project([m['xyz'] for m in marks])-self.size*[m['obs'] for m in marks])*self.scale
+
     def controls(self):
-        """Errors at the surveyed points in pixels of a scan 900 wide, and their weights.
+        """The same errors weighted for a fit.
 
         A point seen in only two photographs leans on this very camera, so it counts for half.
         """
-        marks = photos[self.letter]['marks']
-        seen = self.project([m['xyz'] for m in marks])
-        error = (seen-self.size*[m['obs'] for m in marks])*900/self.size[0]
-        return error, np.array([.5 if sightings[m['id']] > 2 else .25 for m in marks])
+        weight = [.5 if sightings[m['id']] > 2 else .25 for m in photos[self.letter]['marks']]
+        return self.strays()*np.array(weight)[:, None]
 
-
-sightings = {}
-for photo in photos.values():
-    for mark in photo['marks']:
-        sightings[mark['id']] = sightings.get(mark['id'], 0)+1
-
-
-def rotation(turn):
-    """Matrix for a small turn about the camera's own axes."""
-    angle = np.linalg.norm(turn)
-    if angle < 1e-15:
-        return np.eye(3)
-    x, y, z = turn/angle
-    k = np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]])
-    return np.eye(3)+np.sin(angle)*k+(1-np.cos(angle))*k@k
+    def miss(self):
+        return rms(np.linalg.norm(self.strays(), axis=1))
 
 
 def store(cameras, spreads):
     """Record corrections with their uncertainty and the error left at the surveyed points."""
-    rows = json.loads(path.read_text()) if path.exists() else {}
-    for letter, camera in cameras.items():
-        before, after = [np.sqrt(np.mean(np.sum(Camera(letter, c).controls()[0]**2, axis=1)))
-                         for c in (np.zeros(6), camera.correction)]
-        rows[letter] = dict(move=camera.correction[:3].round(4).tolist(), turn=camera.correction[3:].round(6).tolist(),
-                            spread=np.round(spreads[letter], 5).tolist(),
-                            controls=[round(float(before), 2), round(float(after), 2)])
-    path.write_text('{\n'+',\n'.join(f' {json.dumps(k)}: {json.dumps(rows[k])}' for k in sorted(rows))+'\n}\n')
+    for letter, spread in spreads.items():
+        camera = cameras[letter]
+        records[letter] = dict(move=camera.correction[:3].round(4).tolist(), turn=camera.correction[3:].round(6).tolist(),
+                               spread=np.round(spread, 5).tolist(),
+                               controls=[round(c.miss(), 2) for c in (Camera(letter, np.zeros(6)), camera)])
+    path.write_text('{\n'+',\n'.join(f' {json.dumps(k)}: {json.dumps(records[k])}' for k in sorted(records))+'\n}\n')

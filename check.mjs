@@ -190,13 +190,24 @@ const map = JSON.parse(z.gunzipSync(fs.readFileSync("public/coast/index.gz")));
   assert.deepEqual(map.place.grade,
     grades.commercial_street.profile.map(([s,h])=>[-s,h]).reverse(), stale);
 }
-// Depth in metres of the overlap of two footprints [x, y, width, depth, angle], or 0.
-function overlap(a,b) {
-  const sides=[a,b].map(([,,w,d,r])=>[[Math.cos(r)*w/2,Math.sin(r)*w/2],[-Math.sin(r)*d/2,Math.cos(r)*d/2]]);
-  return Math.max(0,Math.min(...sides.flat().map(([u,v])=>{
-    const n=Math.hypot(u,v), reach=sides.flat().reduce((t,[x,y])=>t+Math.abs(x*u+y*v)/n,0);
-    return reach-Math.abs((b[0]-a[0])*u+(b[1]-a[1])*v)/n;
-  })));
+// Oriented footprints [x, y, width, depth, angle] and the space between two, negative where they overlap.
+const rect = ([x, y, w, d, a]) => ({
+  x,
+  y,
+  r: [w / 2, d / 2],
+  axes: [
+    [Math.cos(a), Math.sin(a)],
+    [-Math.sin(a), Math.cos(a)],
+  ],
+});
+function gap(a, b) {
+  const size = (p, u, v) =>
+    p.axes.reduce((total, [x, y], i) => total + p.r[i] * Math.abs(x * u + y * v), 0);
+  return Math.max(
+    ...[...a.axes, ...b.axes].map(
+      ([u, v]) => Math.abs((a.x - b.x) * u + (a.y - b.y) * v) - size(a, u, v) - size(b, u, v),
+    ),
+  );
 }
 {
   // Buildings described in buildings/ agree with the register, the bake and the scans.
@@ -216,13 +227,15 @@ function overlap(a,b) {
     const inside = (letter,[x,y]) => x>=0 && y>=0 && x<=scans[letter][0] && y<=scans[letter][1];
     for (const [letter,marks] of Object.entries(b.picks))
       for (const [name,mark] of Object.entries(marks))
-        assert(name.includes(" to ")
-          ? mark.length===2 && mark.every(p=>inside(letter,p)) && Math.hypot(mark[1][0]-mark[0][0],mark[1][1]-mark[0][1])>5
-          : mark.length===2 && mark.some(v=>v!==null) && inside(letter,mark.map(v=>v ?? 0)), `${id} ${letter} ${name}`);
+        assert(mark.length===2 && (name.includes(" to ")
+          ? mark.every(p=>inside(letter,p)) && Math.hypot(mark[1][0]-mark[0][0],mark[1][1]-mark[0][1])>5
+          : mark.some(v=>v!==null) && inside(letter,mark.map(v=>v ?? 0))), `${id} ${letter} ${name}`);
     // A better fit may move a wall. It must not end up inside the house next door.
-    const others = sites.filter(s=>s.id!==id && s.id[0]==="S");
-    for (const mine of site.parts) for (const other of others) for (const part of other.parts)
-      assert(overlap(mine,part)<.3, `${id} runs ${overlap(mine,part).toFixed(2)} m into ${other.id}`);
+    const others = sites.filter(s=>s.id!==id && s.parts);
+    for (const mine of site.parts) for (const other of others) for (const part of other.parts) {
+      const into = -gap(rect(mine),rect(part));
+      assert(into<.3, `${id} runs ${into} m into ${other.id}`);
+    }
   }
   // Corrected cameras stay close to the Viewfinder poses and to the surveyed points.
   for (const [letter,c] of Object.entries(JSON.parse(fs.readFileSync("cameras.json","utf8")))) {
@@ -550,24 +563,6 @@ console.log(map.tiles.length, "detail files decoded and validated");
 // Check the new downhill building lots against oriented footprints and street edges.
 {
   const { first, homes, sheds, plants, rays } = map.slope;
-  const rect = ([x, y, w, d, a]) => ({
-    x,
-    y,
-    r: [w / 2, d / 2],
-    axes: [
-      [Math.cos(a), Math.sin(a)],
-      [-Math.sin(a), Math.cos(a)],
-    ],
-  });
-  function gap(a, b) {
-    const size = (p, u, v) =>
-      p.axes.reduce((total, [x, y], i) => total + p.r[i] * Math.abs(x * u + y * v), 0);
-    return Math.max(
-      ...[...a.axes, ...b.axes].map(
-        ([u, v]) => Math.abs((a.x - b.x) * u + (a.y - b.y) * v) - size(a, u, v) - size(b, u, v),
-      ),
-    );
-  }
   const streets = map.roads.map(([[x, y], [a, b], w]) =>
     rect([(x + a) / 2, (y + b) / 2, Math.hypot(a - x, b - y), w * 2, Math.atan2(b - y, a - x)]),
   );
