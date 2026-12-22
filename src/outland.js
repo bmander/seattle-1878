@@ -27,27 +27,39 @@ function bin(a, v) {
   return i;
 }
 
-// Height on a mesh, from its triangles sorted into squares.
+// Height on a mesh, from its triangles sorted into squares. The lists of all
+// squares stand in one array, so that a slope of 150,000 triangles is sorted
+// between two frames.
 export function onMesh({ position, index, count }, [west, east, south, north]) {
   const size = 8, wide = Math.ceil((east - west) / size), high = Math.ceil((north - south) / size);
-  const corner = (k) => [position[3 * k], -position[3 * k + 2], position[3 * k + 1]];
-  const squares = Array.from({ length: wide * high }, () => []);
+  const spans = new Int32Array(4 * count), start = new Uint32Array(wide * high + 1);
+  const column = (v) => Math.floor((v - west) / size), row = (v) => Math.floor((v - south) / size);
   for (let f = 0; f < count; f++) {
-    const p = [0, 1, 2].map((i) => corner(index[3 * f + i]));
-    const [i, k] = [0, 1].map((a) => Math.max(0, Math.floor((Math.min(...p.map((q) => q[a])) - [west, south][a]) / size)));
-    const [j, l] = [0, 1].map((a) => Math.min([wide, high][a] - 1, Math.floor((Math.max(...p.map((q) => q[a])) - [west, south][a]) / size)));
-    for (let a = i; a <= j; a++) for (let b = k; b <= l; b++) squares[b * wide + a].push(f);
+    const p = 3 * index[3 * f], q = 3 * index[3 * f + 1], r = 3 * index[3 * f + 2];
+    const y0 = -position[p + 2], y1 = -position[q + 2], y2 = -position[r + 2];
+    const i = Math.max(0, column(Math.min(position[p], position[q], position[r]))), k = Math.max(0, row(Math.min(y0, y1, y2)));
+    const j = Math.min(wide - 1, column(Math.max(position[p], position[q], position[r]))), l = Math.min(high - 1, row(Math.max(y0, y1, y2)));
+    spans[4 * f] = i, spans[4 * f + 1] = j, spans[4 * f + 2] = k, spans[4 * f + 3] = l;
+    for (let b = k; b <= l; b++) for (let a = i; a <= j; a++) start[b * wide + a + 1]++;
   }
+  for (let c = 0; c < wide * high; c++) start[c + 1] += start[c];
+  const faces = new Uint32Array(start[wide * high]), next = start.slice();
+  for (let f = 0; f < count; f++)
+    for (let b = spans[4 * f + 2]; b <= spans[4 * f + 3]; b++)
+      for (let a = spans[4 * f]; a <= spans[4 * f + 1]; a++) faces[next[b * wide + a]++] = f;
   return (x, y) => {
-    const list = squares[Math.floor((y - south) / size) * wide + Math.floor((x - west) / size)];
+    const i = column(x), j = row(y), c = j * wide + i;
     let top = null;
-    for (const f of list ?? []) {
-      const [[a, b, z0], [c, d, z1], [u, v, z2]] = [0, 1, 2].map((i) => corner(index[3 * f + i]));
-      const area = (c - a) * (v - b) - (d - b) * (u - a);
+    if (i < 0 || j < 0 || i >= wide || j >= high) return top;
+    for (let n = start[c]; n < start[c + 1]; n++) {
+      const f = 3 * faces[n], p = 3 * index[f], q = 3 * index[f + 1], r = 3 * index[f + 2];
+      const a = position[p], b = -position[p + 2], z0 = position[p + 1];
+      const c0 = position[q] - a, d0 = -position[q + 2] - b, u0 = position[r] - a, v0 = -position[r + 2] - b;
+      const area = c0 * v0 - d0 * u0;
       if (!area) continue;
-      const s = ((x - a) * (v - b) - (y - b) * (u - a)) / area, t = ((c - a) * (y - b) - (d - b) * (x - a)) / area;
+      const s = ((x - a) * v0 - (y - b) * u0) / area, t = (c0 * (y - b) - d0 * (x - a)) / area;
       if (s < -1e-6 || t < -1e-6 || s + t > 1 + 1e-6) continue;
-      const z = z0 + s * (z1 - z0) + t * (z2 - z0);
+      const z = z0 + s * (position[q + 1] - z0) + t * (position[r + 1] - z0);
       if (top === null || z > top) top = z;
     }
     return top;

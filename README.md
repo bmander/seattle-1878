@@ -159,6 +159,10 @@ E. S. Glover drew the whole town from above the bay in 1878. [His print](https:/
 
 `houses.py` turns short records in `houses/<area>.json` into buildings. Each record states which source decided its place, its size and its shape, and what is guessed. `python3 houses.py check` finds overlaps, houses in streets and claims without a source. `python3 houses.py compare S600 N` draws a house over a photograph. The register takes these sites from the records, so they are not in `register.json`. Run `python3 glover.py pictures` before the bake.
 
+`underpinning.py` fits each of these houses to the slope that it stands on: boards or posts under a floor that the ground leaves, steps or a ramp to a high door, a rail round a high porch, windows raised out of the bank. Where the height of the floor is a guess, the house rises out of the bank, and a shop keeps its floor by the street. No photograph shows most of these parts. Their form follows the houses on slopes in S, E, V and Z.
+
+`node standing.mjs` measures from the baked meshes how every building stands: walls that end in the air, doors without a way down or buried, windows cut by the ground, buildings that overlap or stand in a street, fences and plank walks that float or run through a house, trees in streets. `node standing.mjs doors` lists every finding of one kind. `npm test` holds the counts down. What is left are mostly sites fitted to photographs, whose floors were measured before the ground around them. S215, S406, S1024, S494, S1036, S1315 and S1700 stand deep in the bank.
+
 ### Comparing fits across the city
 
 The following drafts open with measured picks, fixed floor elevations and fixed horizontal centers. **Views** compares the original building with the draft in each photograph. Select a photograph letter to inspect it. **Fit** includes its enabled points in the solver. **Check** sets the entire photo aside, marks its observations blue and reports their errors separately. Switching roles starts the unlocked parameters from the original model and refits. **Measurements** retains individual exclusions when switching a photo back. **Preview walk** opens a temporary local view. The published geometry stays unchanged.
@@ -646,6 +650,8 @@ Streets and cleared land beyond the surveyed streets come from Glover's print of
 `trees.py` then tests every tree against F, S, V, W and G, the five photographs that look over the town. `trees.json` outlines the dark masses of foliage in each. A tree that would stand before a wall, a roof or the sky in one of them is made lower, or left out. This applies to the hand-placed trees as well. About one tree in nine is left out for this reason and as many are lowered. Run it after `town.py` when houses or plants have moved, then run `town.py` again.
 
 No crown grows into a house. `clear()` in `trees.py` measures the room between a trunk and the nearest wall. Beside a house a tree is narrower or lower, and it is left out if less than a quarter of it would remain. `npm test` checks every footprint.
+
+Trees far from the walk are drawn as crossed planes. Those within 50 m of the eye stand solid.
 
 Two orchards follow the print directly. It fills the block between Third and Fourth south of James with rows of fruit trees, and T shows round crowns in rows there. At Fifth and Cherry it draws small trees along two sides of a block. The photographs show only low growth there, so these are young trees.
 

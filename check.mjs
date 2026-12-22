@@ -13,6 +13,7 @@ import { nearRelief } from "./src/horizon.js";
 import { beacon } from "./src/beacon.js";
 import { outland, stitch } from "./src/outland.js";
 import { decode } from "./src/scene.js";
+import { Surfaces, measure, extras } from "./standing.mjs";
 import { prepareMill, millPhase, millSettings, GABLES, LOWER } from "./src/mill.js";
 import { extend, prepareMethodist } from "./src/city.js";
 import fs from "node:fs";
@@ -622,10 +623,45 @@ function checkLamps(group) {
   }
 }
 checkLamps(baseScene);
-for (let id of map.tiles) checkLamps(load("coast/" + id + ".bin")[0]);
+const surfaces = new Surfaces();
+for (const group of [campus, baseScene]) for (const mesh of group.children) if (mesh.name !== "land") surfaces.add(mesh);
+for (let id of map.tiles) {
+  const group = load("coast/" + id + ".bin")[0];
+  checkLamps(group);
+  if (!id.endsWith("_3")) for (const mesh of group.children) surfaces.add(mesh);
+}
 assert.equal(seen.size, 4);
 console.log("Four downtown lamps, including both measured poles");
 console.log(map.tiles.length, "detail files decoded and validated");
+// How the buildings stand on their ground. standing.mjs lists every finding.
+{
+  const woods = makeTerrain(campus.getObjectByName("land"), meta.trees).woods;
+  const { found, shapes } = measure(world, map, surfaces, extras(map, woods));
+  const of = (kind) => found.filter((f) => f.kind === kind), ids = (kind) => [...new Set(of(kind).map((f) => f.id))];
+  assert(Object.values(shapes).filter((sides) => sides.length).length > 900, "Too few buildings were measured");
+  for (const kind of ["overlap", "fences", "planks", "plants"]) assert.deepEqual(of(kind), [], kind);
+  // The sheds on the roadway of Yesler's wharf, S121 and S138 on Commercial, and a
+  // cottage of the print that lies on the line of the railway.
+  const roadway = ["S101", "S102", "S121", "S138", "S1205", "S1541"];
+  assert.deepEqual(ids("street").filter((id) => !roadway.includes(id)), [], "Buildings in a street");
+  // Of about 170 doors without a way down, 170 bare wall ends and 450 windows cut by
+  // the ground in the first count, these are left. Most belong to sites that were
+  // fitted to photographs. A new building must not add to them.
+  const most = { doors: 36, loft: 17, air: 90, windows: 52, sunk: 180 };
+  for (const [kind, n] of Object.entries(most)) assert(of(kind).length <= n, `${of(kind).length} findings of the kind ${kind}, node standing.mjs ${kind} lists them`);
+  // What houses.py builds stands on something, and one can leave it by the door.
+  const drawn = new Set(map.inventory.filter((s) => s.record).map((s) => s.id));
+  const own = (kind, least) => ids(kind).filter((id) => drawn.has(id) && of(kind).some((f) => f.id === id && f.size > least));
+  // S1688 and S1706 stand on piles over the beach.
+  assert.deepEqual(own("air", 0.3).filter((id) => !["S1688", "S1706"].includes(id)), [], "Walls in the air");
+  // A photographed roof leaves S1315 deep in the bank. S1066 and S1070 to S1072
+  // have their floors half a metre over a deck.
+  assert.deepEqual(own("doors", 0.75).filter((id) => id !== "S1315"), [], "Doors out of reach");
+  console.log("Verified how", Object.keys(shapes).length, "buildings stand on the ground");
+}
+// The wharves carry no plants.
+for (const [kind, x, y] of map.foliage)
+  assert(!map.strand.decks.some(([a, b, c, d]) => x > a && x < b && y > c && y < d), kind + " on a wharf at " + [x, y]);
 // No crown or bush grows into a house. trees.py narrows or drops those that would.
 {
   const parts = map.inventory.flatMap((s) => (s.parts || []).map(([x, y, w, d, a = 0]) =>

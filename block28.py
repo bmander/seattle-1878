@@ -148,6 +148,7 @@ def dispatch(t):
         back.window(j*2.52,z+4.13,1,1.88)
     f.door(0,z,2,True)
     back.door(1,z+.95)
+    back.steps(1,0,z+.95,1.4)
     for i in range(5):
         west.window(-6.32+i*3.16,z+4.18,.97,1.95,i==3,2)
         east.window(-6.32+i*3.16,z+4.18,.97,1.95,i==1,2)

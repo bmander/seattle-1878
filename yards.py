@@ -112,6 +112,8 @@ def plants(t, made):
         cell = floor(x/8), floor(y/8)
         if any(hypot(x-a, y-b) < .62*(min(wide, 2.5)+w) for i in (-1, 0, 1) for j in (-1, 0, 1) for a, b, w in taken.get((cell[0]+i, cell[1]+j), ())):
             return
+        if any(l <= x <= r and a <= y <= b for l, r, a, b, *_ in t.strand['decks']):
+            return
         z = height(x, y)
         if not np.isfinite(z) or z < houses.TIDE+1.5:
             return

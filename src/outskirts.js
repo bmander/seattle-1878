@@ -20,6 +20,17 @@ function inside(x, y, ring) {
   return odd;
 }
 
+// The trees of the old campus model without those where a house or a track is by now.
+export function standing(woods, { inventory, outskirts, roads }) {
+  const lots = inventory.filter((s) => s.record && s.parts).flatMap((s) => s.parts);
+  const ways = outskirts.roads.flatMap((r) => r.points.slice(1).map((q, i) => [r.points[i], q, r.width / 2 + 0.5]))
+    .concat(roads.map(([a, b]) => [a, b, 4]));
+  return woods.filter(([, x, y]) => !ways.some(([p, q, w]) => gap(x, y, p, q) < w) && !lots.some(([a, b, w, d, turn = 0]) => {
+    const c = Math.cos(turn), s = Math.sin(turn);
+    return Math.abs((x - a) * c + (y - b) * s) < w / 2 + 0.5 && Math.abs((y - b) * c - (x - a) * s) < d / 2 + 0.5;
+  }));
+}
+
 // How freely the forest may grow: 0 on tracks and around houses, a few
 // survivors in cleared land, 1 beyond.
 export function growth({ roads, cleared }, parts) {

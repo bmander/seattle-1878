@@ -598,6 +598,8 @@ void main(){
     col=(columbiaBoards ? vec3(.148,.143,.139) : vec3(.079,.082,.099))*(.57+.59*grit+.35*stock);
    }
  }
+ // A plane of leaves seen from its edge is only a line.
+ if((k==52 || k==53) && abs(dot(normalize(cross(dFdx(at),dFdy(at))),v))<.035*depth)discard;
  if(k==53){
    vec2 uv=vec2((props.w+props.y/255.)*.125,props.z/255.);
    vec4 leaves=texture2D(hardwood,uv);
