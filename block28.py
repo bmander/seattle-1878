@@ -112,8 +112,8 @@ def butler(t):
     flue(f,.36,5.9,peak+.88,2.7)
 
 
-def shop(t, y, w, depth, height, paint, trim, name="", upper=False):
-    f = Front(t,-308.27,y,W)
+def shop(t, y, w, depth, height, paint, trim, name="", upper=False, x=-308.27):
+    f = Front(t,x,y,W)
     z = t.land(f.x,y)+.36
     eave = z+(6.76 if upper else 3.39)
     _,side,back,north = shell(f,w,depth,z,eave,z+height-.31,paint,trim,falsefront=True)
@@ -127,7 +127,7 @@ def shop(t, y, w, depth, height, paint, trim, name="", upper=False):
             f.window(w*u,z+4.15,1.16,1.91,u>0,trim)
     if name:
         lettering(f,name,z+3.04 if upper else z+height-.99,w-.66,.54)
-    canopy(f,w+.08,z+3.36,max(2,round(w/2.72)),trim,3.52)
+    canopy(f,w+.08,z+3.36,max(2,round(w/2.72)),trim,3.52+x+308.27)
     floor = max(z,t.land(*back.xy(0,0))+.16)
     back.door(0,floor)
     for u in (-1,1):
@@ -220,8 +220,14 @@ def build(t):
     dispatch(t)                                  # S503
     office(t,-255.34,4.73,9.17,1)
     office(t,-250.19,4.65,8.41,22)
-    # The corner hall's western section meets the existing CP211 shell.
-    shop(t,-521.43,12.12,12.37,8.23,18,4,"YESLER’S HALL",True)  # S202
+    # The corner hall's western section meets the existing CP211 shell. E and H
+    # show two fronts here, the south one higher with an open frame on top.
+    for y,w,top in ((-518.4,6.55,-41.9),(-524.65,5.85,-40.35)):
+        z=t.land(-306.1,y)+.36
+        shop(t,y,w,10.2,top-z,18 if y>-520 else 1,4,upper=True,x=-306.1)  # S202
+    f=Front(t,-306.1,-524.65,W)
+    for u in (-2.6,2.6):f.line(4,(u,.1,-40.35),(u,.1,-38.9),.05,n=4)
+    f.line(4,(-2.6,.1,-38.9),(2.6,.1,-38.9),.05,n=4)
     shop(t,-529.92,4.26,13.97,4.98,22,2)         # S506
     shop(t,-534.66,5.18,24.34,5.61,2,4)
     shop(t,-539.34,3.54,12.41,4.73,18,2)
@@ -276,12 +282,14 @@ def grounds(t):
     s.panel(-287,-574,-299,-574,2,'picket')
     # A pale gap in H, the band of trees in E and Glover's yard between
     # the shops and Yesler's house. Individual stems are interpretive.
-    trees=[(-312.35,-540.7,8.55),(-309,-573.54,7.66),(-304.8,-574.8,7.3),(-297,-576,6.84),
+    # H shows the foot of the first by the walk near James, and E its crown, 13 m high.
+    trees=[(-311.32,-590.5,13.4),(-309,-573.54,7.66),(-304.8,-574.8,7.3),(-297,-576,6.84),
            (-291,-574.92,8.28),(-283,-575,7.18),(-281,-568,5.3),
            (-250,-565.8,6.4),(-252,-543.9,7.73),(-254,-538,6.86),
            (-240,-533,5.8),(-249,-527,7.7),(-256,-522,6.27),
            (-277.6,-532.85,6.52),(-287.2,-552.6,5.12),(-243,-572.3,6.44)]
     for j,(x,y,h) in enumerate(trees):
         tree(t,x,y,h,j%8,.38)
+    tree(t,-311.59,-584.5,6.5,3,.25)    # A slim one beside it in H
     t.rotate()
     t.chunk()

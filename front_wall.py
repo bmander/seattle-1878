@@ -15,6 +15,15 @@ RAIL = .93
 cut = [WEST,SOUTH,FACE,NORTH]
 
 def grade(x,y,h,interp,blend):
+    # The street climbs to the wall from Columbia. A, G and S agree on it.
+    street=grades["front_street"]["to_columbia"]["profile"]
+    if street[0][0]<y<street[-1][0] and x < -303:
+        w=min(1,(-303-x)/2.6)
+        h=blend(h,max(h,interp(y,street)-.011*min(9,abs(x+314))),w*w*(3-2*w))
+    # Columbia climbs from the raised street without a dip at the corner.
+    if -430<y<-394 and -307 < x < -270:
+        w=min(1,(y+430)/8,(-394-y)/5)
+        h=blend(h,max(h,interp(y,street)-.077+.022*(x+307)),w)
     if not (-366 < y < -249 and x < -303.38):
         return h
     # Keep the lower lot under Denny's measured gable. The east boardwalk

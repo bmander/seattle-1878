@@ -1,6 +1,7 @@
 {
  "about": "Fences that photographs show, for fences.py. A row has a kind (picket, rail, tight boards or low retaining boards), a height in metres, a paint (1 white, 2 pale, 22 weathered, 16 dark boards), the letter of the photograph and a line of x, y points along its foot. Most follow a street or lot line near the foot seen in the photograph, because the ground of the model is up to 3 m off there. A gate is an opening of 1.5 m. The rows of 'instead' name older fences of streetscape.py that these photographs contradict.",
  "instead": [
+  {"street": "Front", "side": 1, "from": -280, "to": -260, "photo": "A", "why": "Houses and their sunken lots reach the plank walk here."},
   {"street": "Second", "side": -1, "from": 262, "to": 288, "photo": "V", "why": "The boards of the whole block replace it."},
   {"street": "Second", "side": 1, "from": 201, "to": 227.3, "photo": "V", "why": "The fence turns off Second at the first lot line."},
   {"street": "Second", "side": 1, "from": 229.45, "to": 245, "photo": "V", "why": "Open field."},
@@ -74,6 +75,13 @@
   {"name": "skyline", "kind": "rail", "height": 1.2, "paint": 1, "photo": "F", "note": "A long pale fence on the skyline between two houses of Sixth.", "line": [[152.0, -253.0], [152.0, -290.5]]},
   {"name": "hill farm", "kind": "boards", "height": 1.5, "paint": 1, "photo": "S", "note": "A white fence before the long low roof on the hill.", "line": [[356.2, -477.5], [356.2, -502.5]]},
   {"name": "terry west", "kind": "boards", "height": 1.4, "paint": 1, "photo": "AV", "note": "White boards on the bank above Third, before the house of C. C. Terry, in the 1860s.", "line": [[-99.0, -553.0], [-99.0, -587.5]], "gates": [[-99.0, -571]]},
-  {"name": "terry south", "kind": "boards", "height": 1.4, "paint": 1, "photo": "AL", "note": "The same fence turns up James. AV of the 1860s and AL of 1881 to 1882 see it from two places and agree, so it stood in 1878.", "line": [[-99.0, -587.5], [-77.0, -587.8], [-54.0, -588.2]]}
+  {"name": "terry south", "kind": "boards", "height": 1.4, "paint": 1, "photo": "AL", "note": "The same fence turns up James. AV of the 1860s and AL of 1881 to 1882 see it from two places and agree, so it stood in 1878.", "line": [[-99.0, -587.5], [-77.0, -587.8], [-54.0, -588.2]]},
+  {"name": "second hill", "kind": "boards", "height": 1.5, "paint": 1, "photo": "G", "note": "Tall white boards up the east side of Second from Pine toward Stewart. Peterson’s view of 1878 shows them best. Its sightlines and those of G meet the ground on the same line. They run on to about y 538, over the unopened end of Stewart, where the model keeps the street clear.", "line": [[-195.0, 527.5], [-195.0, 502.0]]},
+  {"name": "second hill low", "kind": "boards", "height": 1.5, "paint": 22, "photo": "G", "note": "The same fence goes on down to Pine in duller boards.", "line": [[-195.0, 502.0], [-198.2, 484.0], [-198.6, 461.8]]},
+  {"name": "S688 front", "kind": "boards", "height": 1.0, "paint": 1, "photo": "G", "note": "White boards from the corner of Second to the first house on Pine.", "line": [[-198.6, 461.8], [-194.2, 461.8]]},
+  {"name": "pine yards", "kind": "boards", "height": 1.2, "paint": 22, "photo": "G", "note": "Boards behind the row of houses on Pine.", "line": [[-195.3, 503.0], [-176.0, 502.5]]},
+  {"name": "S256 yard", "kind": "boards", "height": 1.3, "paint": 2, "photo": "G", "note": "Pale boards climb behind the upper house, turn, and come down on the east side of its yard.", "line": [[-174.0, 526.5], [-164.0, 536.4], [-160.0, 536.6], [-160.0, 525.0]]},
+  {"name": "second below pine", "kind": "boards", "height": 1.2, "paint": 2, "photo": "G", "note": "Pale boards along the east side of Second below Pine.", "line": [[-198.9, 424.0], [-198.9, 381.0]]},
+  {"name": "second west rail", "kind": "rail", "height": 1.0, "paint": 22, "photo": "AY", "note": "A low pale line on the west side of Second above Pine in Peterson’s view of 1878. It is set on the street line.", "line": [[-219.0, 519.0], [-219.0, 486.0]]}
  ]
 }

@@ -130,6 +130,7 @@ import { walkInput } from "./src/walkInput.js";
   console.log("Verified walking links, geographic bearings and horizontal fields of view.");
 }
 // Point 221 is a parapet of the 1860s, gone in the later views of the street.
+// Point 173 is a reference only: R shows its corner 6 m south of where C and H put it.
 const measurements = photos.flatMap((p) => p.marks.filter((m) => m.modeled && m.i !== 221));
 const controls = new Map(measurements.map((m) => [m.id, { ...m, min: Infinity }]));
 // The mapped bearing at S260 constrains the east tip more tightly than
@@ -479,8 +480,9 @@ for (const t of [world, extend({}, map, LAVA)]) {
   const {origin:[x,y],treads,width}=map.dennyhome;
   const [[cx,cy,depth,span]]=map.inventory.find(s=>s.id==="S072").parts;
   assert(Math.abs(x-(cx-depth/2))<.001);
-  assert(y-width>cy && y+width<cy+span/2, "Steps must reach the left bay");
-  assert.equal(treads.length,11);
+  assert(y-width>cy && y+width<cy+span/2, "The step must face the left bay");
+  // A shows the plank walk unbroken here, so one step up to it replaces the stair down.
+  assert.equal(treads.length,1);
   const path=[point(609),[-315,-303],[-314,-295],[-312.8,-292],[-309.5,y],[x-.5,y]];
   for (const t of [world,extend({},map,LAVA)]) {
     assert(!t.valid(x+1,y));
@@ -852,8 +854,8 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
 }
 // Points 243, 244 and 285 are references only. Their solved depths disagree
 // with the map of 1884 and with T, AL or AV.
-assert.equal(controls.size, 173);
-assert.equal(measurements.length, 647);
+assert.equal(controls.size, 169);
+assert.equal(measurements.length, 641);
 for (const m of controls.values()) {
   // Rectangular chimney tops are anchored at the center of their caps.
   // Point 100 is the middle of a roof lantern. The survey is good to .9 m in
@@ -1033,7 +1035,7 @@ for (const letter of ["W","AR","Z"]) {
       assert(!points.length && site.source && fs.existsSync("dist/"+site.mapDetail),site.id);
     } else assert(!points.length && references.length,site.id);
     for (const study of ["Smith-house.html","Later-views-324.html"]) {
-      assert.equal(record.docs.has(study),site.id==="S274"||(site.id==="S275"&&study.startsWith("Later")));
+      assert.equal(record.docs.has(study),site.id==="S274");
     }
   }
   console.log("Verified research records for",all.length,"sites and",Object.keys(details).length,"measured details.");
@@ -2112,7 +2114,9 @@ for (const q of photos) {
     }
     for(const site of map.inventory.filter(s=>s.detailS)){
       const [u,v]=site.detailS, [x,y,d,w]=site.parts[0];
-      const r=roofs.filter(([a,b])=>Math.abs(x-a)<d/2+.5 && Math.abs(y-b)<w/2+.5);
+      // The gable of S070 reaches over its porch, 1.7 m west of the wall.
+      const reach=site.id==="S070"?2.2:.5;
+      const r=roofs.filter(([a,b])=>Math.abs(x-a)<d/2+reach && Math.abs(y-b)<w/2+.5);
       const err=Math.min(...r.map(([,,i,j])=>Math.hypot(i-u,j-v)));
       assert(err<3,site.id+" near ridge in S, pixel error "+err);
     }
@@ -2265,7 +2269,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   // Houses in houses/ come and go with their records. The hand-kept register does not.
   const count = stage => sites.filter(s => s.stage === stage && !s.record).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[133,108,21]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[131,115,22]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){

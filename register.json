@@ -652,7 +652,7 @@
  },
  {
   "id": "S069",
-  "name": "Front h2",
+  "name": "Gable over a deep porch",
   "district": "Front Street",
   "stage": "control",
   "controls": [
@@ -663,12 +663,12 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "G and S show the gable reaching over a deep porch that turns along the south wall, with a gangway from the plank walk over the low lot. Point 327 is the tip of the gable. S gives the floor. The depth of the house is an estimate.",
   "parts": [
    [
-    -294.4821,
+    -293.5121,
     -353.32826,
-    13,
+    11,
     7.70829,
     0
    ]
@@ -691,9 +691,9 @@
   "notes": "The narrow attic sash sits above a shallow full-width porch. G looks along the side of the roof and separates its ridge from the cottage next door. The peak is Viewfinder point 326.",
   "parts": [
    [
-    -295.61084,
+    -294.76584,
     -368.1672,
-    10,
+    8.31,
     5.58,
     0
    ]
@@ -753,7 +753,7 @@
    }
   ],
   "views": [],
-  "notes": "Point 179 fixes the west peak. AZ shows the long wall and chimney before grading. BA shows two sash windows and a pale opening to their left. The single door and steps there are inferred. The dark round-topped shape in F reaches below the edge of Front Street, so it stands in front of the street wall and not in the house. The Denny family occupied this site earlier. The occupant in 1878 is unknown.",
+  "notes": "Point 179 fixes the west peak. AZ shows the long wall and chimney before grading. BA shows two sash windows and a pale opening to their left. The single door there is inferred. A shows the plank walk running unbroken past the house, so the stair that the model once had there is gone. The dark round-topped shape in F reaches below the edge of Front Street, so it stands in front of the street wall and not in the house. The Denny family occupied this site earlier. The occupant in 1878 is unknown.",
   "parts": [
    [
     -300.18533,
@@ -779,7 +779,7 @@
    }
   ],
   "views": [],
-  "notes": "F looks across Front at a long shingle roof over old boards, with three pale window frames. Point 242 is the southwest corner of the eave. No porch shows. The upright boards, the end walls and the back are guesses. By 1884 shops stood here.",
+  "notes": "F looks across Front at a long shingle roof over old boards, with three pale window frames. Point 242 is the southwest corner of the eave. A looks along the west side from above and shows a sunken strip between the wall and the plank walk. No porch shows. The end walls and the back are guesses. By 1884 shops stood here.",
   "parts": [
    [
     -297.60922,
@@ -793,7 +793,7 @@
  },
  {
   "id": "S076",
-  "name": "West shop on Front",
+  "name": "Bracketed store on Front",
   "district": "Waterfront",
   "stage": "control",
   "controls": [
@@ -804,14 +804,14 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "C and H show a two-storey front under a bracketed cornice. Point 196 is its north corner. The model had it as the south corner, and the store stood 10 m too far north. The low part behind is the lean-to of the wharf views. Windows under the canopy are inferred.",
   "parts": [
    [
-    -331.84661,
-    -460.6,
-    7.8,
-    10.5,
-    0
+    -332.0,
+    -471.15,
+    10.4,
+    9,
+    1.5708
    ],
    [
     -338.86,
@@ -825,25 +825,22 @@
  },
  {
   "id": "S077",
-  "name": "Front Street shop · north",
+  "name": "Low gabled store north of the bracketed one",
   "district": "Waterfront",
-  "stage": "control",
-  "controls": [
-   {
-    "i": 195,
-    "id": "EDNLY4IUMCHXY",
-    "feature": "p2"
-   }
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "A",
+   "C"
   ],
-  "views": [],
-  "notes": "",
+  "notes": "A looks down on its shingle roof, its white corner board and the dark clapboards of its north wall. C shows the end of its lower cornice. A and C agree on the top at -40.9. The shop front is not seen. The two-storey shop once modelled south of point 195 is open ground in C and H.",
   "parts": [
    [
-    -332.0224,
-    -475.12,
-    7.8,
-    12.08,
-    0
+    -334.0,
+    -459.6,
+    8.3,
+    13.4,
+    1.5708
    ]
   ],
   "mesh": "town"
@@ -860,15 +857,18 @@
     "feature": "p3"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "C",
+   "H"
+  ],
+  "notes": "Point 194 is the north corner of the top. H and C put the building south of it, so it moved 8 m. The pixels of H give a front of 7 to 8 m. G was taken from its upper room. Windows are inferred except in height.",
   "parts": [
    [
-    -332.75367,
-    -496.26,
-    7.8,
-    8.67,
-    0
+    -332.3,
+    -504.3,
+    7.3,
+    8,
+    1.5708
    ]
   ],
   "mesh": "town"
@@ -891,14 +891,14 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "E and H agree on a white clapboard front of 9.4 m with two narrow hooded windows and a slit between them. Point 87 is the north corner of its cornice. One wider building stood here in the model.",
   "parts": [
    [
-    -333.84144,
-    -524.1,
+    -333.3,
+    -521.6,
+    9.3,
     7.8,
-    14.1,
-    0
+    1.5708
    ]
   ],
   "mesh": "town"
@@ -926,14 +926,14 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "E, of January 1878, shows three hooded windows between a bracketed cornice and a canopy. H shows the shingle roof and the chimney behind it. The front is 9.3 m wide in both. The model had 18 m. The rear part is known from the wharf views.",
   "parts": [
    [
-    -333.54752,
-    -541.0,
+    -333.15,
+    -545.05,
+    9.2,
     7.8,
-    18.18,
-    0
+    1.5708
    ],
    [
     -339.62159,
@@ -947,7 +947,7 @@
  },
  {
   "id": "S081",
-  "name": "Front Street shop · south",
+  "name": "Tall white store on Front",
   "district": "Waterfront",
   "stage": "control",
   "controls": [
@@ -963,14 +963,14 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "The largest front of the row in C and H, white and blank above three narrow windows. Points 174 and 195 are the ends of its cornice. A shows the ridge running 18.5 m back from the street. The staff stands behind the cornice.",
   "parts": [
    [
-    -332.74167,
-    -486.39852,
-    9,
-    10.70598,
-    -0.02254
+    -337.1,
+    -486.7,
+    10.7,
+    18.5,
+    1.5708
    ]
   ],
   "mesh": "town"
@@ -993,10 +993,10 @@
    }
   ],
   "views": [],
-  "notes": "S shows five narrow sash in one row upstairs, a pale band under them and the sign at the upper left. The front runs south to the clock shop. The shop front below, the roof and the depth are inferred.",
+  "notes": "S shows five narrow sash in one row upstairs and a pale band under them. G reads the board over the two south windows and shows a heavy bracketed cornice. The front runs south to the clock shop. The shop front below, the roof and the depth are inferred.",
   "parts": [
    [
-    -301.92048,
+    -301.52048,
     -427.35,
     12.75,
     9,
@@ -1012,25 +1012,20 @@
   "stage": "control",
   "controls": [
    {
-    "i": 173,
-    "id": "DXXEHWZJTDMXY",
-    "feature": "hardware parapet"
-   },
-   {
     "i": 317,
     "id": "AIVQ2JWRNUXDI",
     "feature": "hardware sign"
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "C and H meet within 3 cm on the south end of its gallery roof and on the hanging board. C and H show a gallery upstairs with bent braces, a boarded parapet that is higher over the south half, and the HARDWARE board hung across the walk. The north end is not clear, and Glover draws another false front there.",
   "parts": [
    [
-    -301.42,
-    -481.0,
+    -301.8,
+    -476.4,
+    9.8,
     9,
-    17.68,
-    0
+    -1.5708
    ]
   ],
   "mesh": "town"
@@ -1371,20 +1366,20 @@
  },
  {
   "id": "S114",
-  "name": "West frontage · low shop",
+  "name": "West frontage · low bracketed shop",
   "district": "Waterfront",
   "stage": "estimate",
   "controls": [],
   "views": [
    "H"
   ],
-  "notes": "",
+  "notes": "H looks over a one-storey shop with a bracketed cornice and a flat canopy. Its place along the street depends on the line of the front, which the other shops give. E looks past it.",
   "parts": [
    [
-    -332.4,
-    -576.175,
-    9.05,
-    10.8,
+    -332.0,
+    -577.6,
+    7.1,
+    9,
     1.5708
    ]
   ],
@@ -1392,20 +1387,20 @@
  },
  {
   "id": "S115",
-  "name": "West frontage · tall shop",
+  "name": "West frontage · gabled shop",
   "district": "Waterfront",
   "stage": "estimate",
   "controls": [],
   "views": [
    "H"
   ],
-  "notes": "",
+  "notes": "H shows a low shingled gable with narrow windows between the bracketed shop and the dark store. The model had a two-storey block here, which would hide the dark store in H.",
   "parts": [
    [
-    -332.4,
-    -565.93,
-    11.26,
-    10.8,
+    -332.3,
+    -569.85,
+    8,
+    9.6,
     1.5708
    ]
   ],
@@ -2020,7 +2015,7 @@
    "R",
    "T"
   ],
-  "notes": "The rear eave is measured in the two Cherry Street views. They show clapboards, one door and tall narrow windows along Cherry, over an open foundation. The map of 1884 and the ridge in T give a roof 8.7 m wide, with a lean-to behind that is a guess. Glover shows a tall square front at the lower end. The added western section connects that roof to the covered walk on Front. Its windows and sign are inferred.",
+  "notes": "The rear eave is measured in the two Cherry Street views. They show clapboards, one door and tall narrow windows along Cherry, over an open foundation. The map of 1884 and the ridge in T give a roof 8.7 m wide, with a lean-to behind that is a guess. E and H show two square fronts at the lower end, a lower one at the corner and a higher one with an open frame on top. E sets their line within half a metre. Their windows and the shop fronts are inferred.",
   "parts": [
    [
     -283.97372,
@@ -2037,10 +2032,17 @@
     0
    ],
    [
-    -302.085,
-    -521.43,
-    12.12,
-    12.37,
+    -301.0,
+    -518.4,
+    6.55,
+    10.2,
+    -1.5708
+   ],
+   [
+    -301.0,
+    -524.65,
+    5.85,
+    10.2,
     -1.5708
    ]
   ],
@@ -3261,7 +3263,7 @@
   "id": "S275",
   "name": "Low hipped house",
   "district": "Denny Hill",
-  "stage": "control",
+  "stage": "review",
   "controls": [
    {
     "i": 238,
@@ -3280,24 +3282,12 @@
    }
   ],
   "views": [],
-  "notes": "",
-  "parts": [
-   [
-    -229.86701,
-    472.37248,
-    10.15854,
-    11.25968,
-    1.51183
-   ],
-   [
-    -229.0,
-    481.065,
-    8.91,
-    7.47,
-    3.14159
-   ]
+  "notes": "Later phase. Peterson’s view of 1878 shows a bare fenced slope across this lot, behind the Moore house, and so do G and AC. Z and AA (1884 or later) measure the house. Glover draws a hipped house with a verandah near here. Do not backdate without new evidence.",
+  "point": [
+   -229.86701,
+   472.37248
   ],
-  "mesh": "town"
+  "source": "https://viewfinder.bmander.com/world?sta=V2NHLL5H3G63K&focus=XJQQIOQ7ITMFK"
  },
  {
   "id": "S277",
@@ -6388,8 +6378,8 @@
   "district": "Columbia Street",
   "parts": [
    [
-    -298.38,
-    -387.38982,
+    -297.7,
+    -387.25688,
     9.4,
     8.72,
     0
@@ -7491,5 +7481,137 @@
    ]
   ],
   "mesh": "supplemental"
+ },
+ {
+  "id": "S1069",
+  "name": "Shop on Front at Cherry, south",
+  "district": "Waterfront",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "H",
+   "C"
+  ],
+  "notes": "H shows two square fronts of two storeys side by side south of the open lot. This is the south one. Its cornice is lower than that of the tea shop. B looks down on open beach here, and its date is open after 1877. The trade, the depth and the lower windows are not known.",
+  "parts": [
+   [
+    -332.6,
+    -511.6,
+    6.5,
+    8,
+    1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S1901",
+  "name": "Grey front between the grocery and the bracketed store",
+  "district": "Waterfront",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "E",
+   "H"
+  ],
+  "notes": "E and H show a second square front beside the grocery, lower and darker, with two hooded windows. The parting of the two is clear in both. The depth and the shop windows are guesses.",
+  "parts": [
+   [
+    -333.3,
+    -531.15,
+    8.4,
+    7.8,
+    1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S1900",
+  "name": "Low shop beside the tea shop",
+  "district": "Waterfront",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "G",
+   "C"
+  ],
+  "notes": "G looks down on its shingle roof and the back of its low square front from the next upper room. In C and H the lot between the two high stores shows only a canopy, which fits. G does not show the high stores north of it. They are in A, C, H and Glover’s print of 1878, so G may be a little older. The shop front is inferred.",
+  "parts": [
+   [
+    -332.0,
+    -496.35,
+    7.8,
+    8,
+    1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S1902",
+  "name": "White shop at Front and Cherry",
+  "district": "Front Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "C",
+   "H",
+   "R"
+  ],
+  "notes": "R, of January 1880, looks at its white clapboard south wall from across Front: 5.4 m deep, with a tall sash, a boarded opening and a lower white wall that carries on along Cherry. C and H show its false front with a panel and a tall narrow window. The three lines of sight meet within half a metre on the south-west corner. Point 173 in the survey is the corner of its cornice, from C and H alone, whose lines run almost parallel, so it fell 6 m too far north. F, E and AY do not reach this corner. C and H are not dated, so 1878 is likely and not proved.",
+  "parts": [
+   [
+    -304.65,
+    -492.1,
+    6.2,
+    5.4,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S1903",
+  "name": "Boarded front between the hardware shop and the corner",
+  "district": "Front Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "C"
+  ],
+  "notes": "C shows about 3 m of a boarded front with a small panel between the gallery of the hardware shop and the white corner shop. The corner shop hides the rest, so its width, roof and depth are inferred.",
+  "parts": [
+   [
+    -303.0,
+    -485.2,
+    7.1,
+    7,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S460",
+  "name": "Stepped front near Madison",
+  "district": "Front Street",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "F",
+   "A"
+  ],
+  "notes": "F, of June 1878, shows one white front in three steps, highest in the middle, with a door between two windows. The clapboards of its north wall show over the low shed. A looks along the same wall and puts the front 1.2 m farther west than the first estimate. The depth and the back are guesses. A also shows a tall square front farther south, which AC does not show and F hides, so its date is open and it is left out.",
+  "parts": [
+   [
+    -298.65,
+    -250.7,
+    9.1,
+    9,
+    -1.5708
+   ]
+  ],
+  "mesh": "town"
  }
 ]

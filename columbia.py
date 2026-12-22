@@ -25,7 +25,7 @@ rows = {
      'Both wharf views show two tall windows facing Front, with the entrance set back to the right. G separates the chimneys and the receding roofs. Point 325 locates the gable. S and F show the second part as its own gable, with the ridge running south, a porch in the corner and a chimney. G gives the distance of its ridge from the street, and the valley of the two roofs agrees. The rear is not seen.'),
  11:(789,440,None,5.02,5.5,2.85,1,'White house below Second',
      'Follow the small dark attic window above the trees in F and S. Point 248 links this gable to the white house in AZ and the long views along Commercial. The main roof is distinct from the steeper peaks to its right. F shows no chimney and a dark porch or hedge under the gable. The junction at the rear is uncertain.'),
- 477:(870,583,-303.4,9.4,8.72,2.32,20,'Low gable at Front and Columbia',
+ 477:(870,583,-302.72,9.4,8.72,2.32,20,'Low gable at Front and Columbia',
       'The shallow rake, light trim and open south gallery in AZ make a good match for the corner house in F and S. The window pattern differs. This model follows the later openings and leaves the gallery open along the side.'),
  484:(1108,501,-261.4,4.64,3.6,1.85,1,'White cottage by the uphill walk',
       'Look for the two windows at different distances from the peak and the long low roof on the left. A small dwelling with a south porch occupies this part of block 37 in 1884. The similar plan helps place the cottage, though it cannot date it. S sets the narrow gable and the lean-to to its north. The depth of 4.6 m follows the plan.'),
@@ -37,6 +37,11 @@ rows.update(south_columbia.rows())
 front = {477:(1539,455)}
 controls = {11:248,70:326,71:325}
 over = .32
+# Floors at the level of the plank walk on Front. G shows its height and S the
+# bases of the walls. The lots behind stay lower.
+floors = {70:-47.55,71:-47.75,477:-47.85}
+# The gable of 70 covers its porch, so the wall stands back from the point.
+porch = {70:1.69}
 
 def anchor(n):
     if n in controls:
@@ -48,7 +53,8 @@ def anchor(n):
 def parts(n):
     x,y,z = anchor(n)
     d,w = rows[n][3:5]
-    X = x+over+d/2
+    d -= porch.get(n,0)
+    X = x+over+porch.get(n,0)+d/2
     lots = [[X,y,d,w,0]]
     if n in south_columbia.houses:lots.append(south_columbia.wing(n,lots[0]))
     if n==485:lots.append(stacy.kitchen(lots[0]))
@@ -104,7 +110,7 @@ def house(t,n):
         floor={497:-35.76,498:-39.02}[n]
     # The lowest house fronts stand on the fill, with the sills just
     # above the timber edge. The rake picks fix the ridge independently.
-    if n in (70,71,477):floor=t.land(west,Y)+.34
+    if n in floors:floor=floors[n]
     treads=[]
     def deck(x0,x1,y0,y1,h):
         B(22,(x0+x1)/2,(y0+y1)/2,h-.18,x1-x0,y1-y0,.18)
@@ -199,7 +205,8 @@ def house(t,n):
             level()
     level()
     wall(X,Y,d,w,e+.04)
-    gable(X,Y,d,w,z,e)
+    reach=porch.get(n,0)
+    gable(X-reach/2,Y,d+reach,w,z,e)
 
     # Opening patterns belong to the particular elevation in the scans.
     if n in south_columbia.houses:
@@ -268,9 +275,18 @@ def house(t,n):
         if n==498:
             B(17,east-.74,Y+.57,z-1.64,.48,.55,2.43)
     elif n==70:
-        opening(west,Y,e+.13,.71,1.39)
-        gallery(west-1.69,west,south,north,e-.05,e-.63)
-        stairs(west-1.69,Y)
+        front=west-reach
+        opening(front,Y,e+.13,.71,1.39)
+        deck(front,west,south,north,floor)
+        B(paint,front+.06,Y,e-.42,.14,w,.46)
+        for k in range(4):
+            v=south+.09+(w-.18)*k/3
+            B(16,front+.07,v,t.land(front,v)-.2,.17,.17,floor-t.land(front,v)+.05)
+            B(1,front+.07,v,floor,.14,.14,e-.42-floor)
+        for k in (.45,.95):
+            for a,b in ((south,Y-.9),(Y+.9,north)):t.pole(1,(front+.07,a,floor+k),(front+.07,b,floor+k),.045,N=4)
+        # A level gangway crosses the low ground from the walk.
+        deck(-304.4,front,Y-.7,Y+.7,floor)
         for k in [-1,0,1]:opening(west,Y+k*1.59,floor+(.7 if k else .04),.91,1.74 if k else 2.39,door=not k)
     elif n==71:
         # The south part has its own gable, which runs into the main roof.
@@ -339,14 +355,6 @@ def build(t,index):
     south_columbia.grounds(t,porches)
     for lo,hi in [(-306,-282),(-280,-265),(-263,-257),(-255,-233),(-196.6,-185),(-183,-166)]:
         s.rail('Columbia',1,lo,hi,paint=20 if -282<lo<-200 else 1,height=1.02)
-    # The pale Front enclosure is close-boarded, with a break at the door.
-    for lo,hi in [(-400.2,-387.38),(-385.91,-381.4)]:
-        s.rail('Front',1,lo,hi,paint=1,style='rail',height=1.51)
-        N=ceil((hi-lo)/.186)
-        for j in range(N):
-            x,y=s.edge('Front',1,lo+(j+.5)*(hi-lo)/N)
-            t.chunk()
-            t.box(1,x,y,t.land(x,y)+.044,.052,(hi-lo)/N-.008,1.43)
     # Low retaining timbers and shrubs mark the break in the bank.
     for j in range(13):
         y=-397.75+j*1.78

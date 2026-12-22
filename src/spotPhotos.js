@@ -41,7 +41,8 @@ export function sightlineBlocked(geometries, photo, spot) {
   const eye = new Vector3(spot.x, spot.z+1.67, -spot.y);
   const ray = new Ray(toWorld(photo.cam)).lookAt(eye);
   const far = ray.origin.distanceTo(eye)-.1;
-  const near = ({10:6, 5:12, 13:68, 14:68})[photo.j] ?? .15;
+  // B (56) is older than the high stores on Front that now stand by its camera.
+  const near = ({10:6, 5:12, 13:68, 14:68, 56:64})[photo.j] ?? .15;
   const a = new Vector3(), b = new Vector3(), c = new Vector3(), hit = new Vector3();
   for (const geo of geometries) {
     const { position:p, ink } = geo.attributes;

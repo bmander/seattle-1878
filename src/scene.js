@@ -353,8 +353,9 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       // F and S look over open water. Preserve depth precision for
       // window casings and fences several hundred metres up the hill.
       // AP looks past the houses on Commercial and Jackson that Glover draws at
-      // its camera, B past the shops on Front. AR is older than the shed below it.
-      camera.near = q.letter === "AP" ? 36 : q.letter === "B" ? 19 : q.letter === "F" || q.letter === "S" ? 4 : cut ? near[q.j] ?? (material.uniforms.schoolCut.value ? 18 : 0.15) : 0.15;
+      // its camera. B is older than the high stores on Front and was taken behind
+      // them. G and R were taken in upper rooms of the shops. AR is older than the shed below it.
+      camera.near = q.letter === "AP" ? 36 : q.letter === "B" ? 40 : q.letter === "F" || q.letter === "S" ? 4 : q.letter === "G" ? 1.2 : q.letter === "R" ? 6 : cut ? near[q.j] ?? (material.uniforms.schoolCut.value ? 18 : 0.15) : 0.15;
     } else if (pose.walk) {
       camera.near = 0.075;
       camera.position.set(pose.x, pose.z + 1.67, -pose.y);

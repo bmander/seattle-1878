@@ -98,28 +98,13 @@ def build(t):
                 box(wood,X,v,floor+h,length,.02,.011,14)
     for j in range(5):
         box(17,x+stack,Y,Z+.07+j*.211,.488,.488,.038)
-    # Inferred timber descent to a threshold below the 1878 boardwalk.
-    # Keep the earlier lot and the street elevations independent.
+    # A shows the plank walk of Front running unbroken past the house, above its
+    # floor. One low step leads from the street onto the walk (front_street.py).
+    # How people reached the door below the walk is not known.
     level(0)
-    start=-306.96
-    end=W-.85
-    high=t.land(-307,D)+.048
-    low=floor-.045
     half=.68
-    steps=[]
-    def tread(a,b,z):
-        box(43,(a+b)/2,D,z-.135,b-a,2*half,.135)
-        steps.append([a-W,b-W,0,z])
-    tread(-308.18,start,high)
-    for i in range(9):
-        run=(end-start)/9
-        tread(start+run*i,start+run*(i+1),high+(low-high)*(i+1)/9)
-    tread(end,W,low)
-    for y in (D-half+.06,D+half-.06):
-        for a,z in [(start,high),(end,low)]:
-            box(16,a,y,min(z-.23,t.land(a,y)-.1),.095,.095,z+.87-min(z-.23,t.land(a,y)-.1))
-        pole(16,(start,y,high+.83),(end,y,low+.83),.071,N=4)
-        pole(16,(start,y,high-.23),(end,y,low-.19),.128,N=4)
-        t.block((start+end)/2,y,end-start,.09)
+    step=(-308.18,-306.9,t.land(-307,D)+.048)
+    box(43,(step[0]+step[1])/2,D,step[2]-.135,step[1]-step[0],2*half,.135)
+    steps=[[step[0]-W,step[1]-W,0,step[2]]]
     level(0)
     return dict(origin=[W,D],axis=[1,0],width=half,treads=steps)
