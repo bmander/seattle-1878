@@ -100,9 +100,17 @@ def outskirts():
 
 
 @lru_cache(None)
+def ground(kind):
+    """Rings of ground_town.json: "logged", or "open" and "thicket", below."""
+    return json.loads((folder/'ground_town.json').read_text())[kind]
+
+
+@lru_cache(None)
 def logged():
-    """Bare hillside with stumps and trunks and no green trees, in J, S and T. "logged" in ground_town.json."""
-    return json.loads((folder/'ground_town.json').read_text())['logged']
+    """Bare hillside with stumps and trunks and no green trees, in J, S and T. "logged" in ground_town.json.
+    "open" is cleared ground without a living fir and "thicket" the low trees by the
+    University, both in the plates of 1882 from Denny Hill (fit_hill.py)."""
+    return ground('logged')
 
 
 def places(names):

@@ -179,7 +179,7 @@ def given(x,y):
   w=min([1,(x-a)/14,(b-x)/14,(y-c)/14,(d-y)/14]+[hypot(max(p-x,x-q,0),max(r-y,y-s,0))/9 for p,q,r,s in kept])
   if w>0:h+=w*w*(3-2*w)*float(fill([[x,y]])[0])
  return h
-for q in [*grades["second_avenue"]["slopes"].values(),grades["third_avenue"]["Spring to Union"]]:
+for q in [*grades["second_avenue"]["slopes"].values(),grades["third_avenue"]["Spring to Union"],grades["east_of_fourth"]["Pike valley"]]:
  known.append((q["x"],q["y"],q["kept"],RBFInterpolator([p[:2] for p in q["levels"]],[0 if z is None else z-given(x,y) for x,y,z in q["levels"]],kernel='linear',smoothing=q.get("smoothing",.5))))
 yard=campus.load()
 def surface(x,y):

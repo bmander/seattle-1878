@@ -355,15 +355,30 @@
     [84, -415, null], [84, -450, null], [90, -385, null], [90, -480, null], [120, -478, null], [150, -482, null], [125, -384, null], [160, -384, null]]}
  }
 },
+"east_of_fourth": {
+ "note": "Ground given by its height, as under second_avenue, town.py. Two adjoining plates of Watkins, 1882, taken from one spot on Denny Hill (fit_hill.py), show the feet of the houses and fences here. A foot is where the ray of the plate stands over the lot of the map of 1888. The first estimate, from the heights printed at the crossings, lay 2 to 5 m lower. The streets were probably cut down between 1882 and 1888. Expected error 1 m along Fourth, 1.5 m at Fifth and 2 m at Sixth. The rows at y 205 and 250 without a house are guesses between them. The ground beyond the walkable town is under outskirts.",
+ "Pike valley": {"x": [-44, 215], "y": [166, 426], "kept": [], "smoothing": 0.5, "levels": [
+   [-4, 388, -18.5], [-4, 367, -18], [-4, 341, -17.6], [36, 343, -16.9], [36, 324, -15.9], [36, 303, -15.4], [36, 285, -13.7], [36, 268, -12.4],
+   [4, 301, -16], [38.5, 273, -11.6], [47.5, 336, -16.7], [47.5, 322, -15], [58, 352, -17.3], [66, 363, -19.3], [67, 301, -13.8], [67, 290, -13.6],
+   [83, 280, -14.2], [83, 258, -13], [83, 240, -11.6], [83, 213, -10.6], [83, 195, -10], [102, 255, -14.4], [102, 241, -12.4], [98, 379, -20.7],
+   [124, 344, -18.3], [163, 361, -20.5], [158, 327, -16.7], [158, 256, -14.1], [60, 232, -11.4], [39, 222, -9], [24, 202, -12], [-30, 356, -16.3],
+   [-45, 170, null], [-45, 215, null], [-45, 260, null], [-45, 305, null], [-45, 350, null], [-45, 400, null], [-4, 205, -14], [-4, 250, -15.6],
+   [20, 250, -14.4], [191, 157, -9.3], [196, 205, -12.4], [194.5, 238, -14.3], [196, 295, -13.3], [201, 330, -15.5], [210, 372, -20.6], [130, 205, -11.8],
+   [0, 168, null], [40, 168, null], [83, 168, null], [130, 168, null], [0, 424, null], [40, 424, null], [83, 424, null], [130, 424, null],
+   [190, 424, null]]}
+},
 "outskirts": {
  "note": "Beyond the walkable town, farfield.py. The modern relief is bent to pass through these levels and fades back to itself away from them.",
  "levels": {
-  "note": "Heights circled at the street crossings, read from the Sanborn sheets of 1893 or, where those have none, of 1888. Rows are [x, y, feet, year]. On First Hill the sheets of 1893 agree with the modern ground to a few feet, those of 1888 are often rounded to tens. Denny Hill was removed after 1898 and survives only in these numbers. Some crossings had been cut or filled since 1878. The rows of photographs are the feet of houses and of the brow in photographs of about 1880 and earlier, reckoned to feet. Above Seventh between James and Jefferson they are 2 to 6 m above the printed crossings, at the brow between Marion and Columbia about 3 m.",
+  "note": "Heights circled at the street crossings, read from the Sanborn sheets of 1893 or, where those have none, of 1888. Rows are [x, y, feet, year]. On First Hill the sheets of 1893 agree with the modern ground to a few feet, those of 1888 are often rounded to tens. Denny Hill was removed after 1898 and survives only in these numbers. Some crossings had been cut or filled since 1878. The rows of photographs are the feet of houses and of the brow in photographs of about 1880 and earlier, reckoned to feet. Above Seventh between James and Jefferson they are 2 to 6 m above the printed crossings, at the brow between Marion and Columbia about 3 m. The rows of 1882, between Sixth and Eighth north of University, are feet in two plates of Watkins (fit_hill.py), good to about 2 m.",
   "photographs": [
     [36, -255, 163, 1878], [37, -288, 160, 1878], [38, -307, 157, 1878],
     [144.5, -243, 207.3, 1878], [164, -249, 224.4, 1878],
     [237, -625, 224, 1878], [234, -650, 228, 1878], [313, -660, 285, 1878], [298, -718, 287, 1878], [203, -718, 208, 1878], [281, -735, 288, 1878], [298, -681, 287, 1878], [259, -778, 266, 1878], [230, -683, 224, 1878],
-    [203, -338, 243, 1878], [214, -372, 241, 1878], [322, -487, 238, 1878]
+    [203, -338, 243, 1878], [214, -372, 241, 1878], [322, -487, 238, 1878],
+    [216, 202, 143.4, 1882], [194.5, 238, 133.5, 1882], [195, 258, 134.2, 1882], [201, 270, 134.8, 1882], [196, 295, 136.8, 1882], [258, 385, 123.0, 1882], [263, 358, 130.6, 1882],
+    [260, 322, 138.5, 1882], [235, 358, 124.7, 1882], [355, 158, 160.8, 1882], [258, 136, 149.0, 1882], [234, 156, 154.9, 1882], [251, 158, 160.8, 1882], [255, 100, 169.3, 1882],
+    [258, 31, 185.4, 1882], [257, 65, 177.8, 1882], [201, 100, 161.1, 1882], [288, 98, 171.3, 1882], [191, 157, 149.9, 1882], [191, 109, 160.8, 1882], [191, 52, 169.9, 1882], [203, 7, 201.1, 1882]
    ],
    "points": [
    [16, -1269, 67, 1893], [65, -1192, 97, 1893], [32, -1062, 97, 1893], [166, -1038, 172, 1893],
