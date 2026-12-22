@@ -7,19 +7,17 @@ from math import sin, cos, pi, hypot, atan2, ceil
 from random import Random
 from pioneer_place import world, local, angle
 from mill_hill import smooth
+from grades import TIDE, ZERO, grades, plane
 
 WIDTH, LENGTH = 30*.3048, 60*.3048
 SETBACK = 1.57  # centre of the bell frame behind the west gable
 FLOOR = -39.52
-# Street spot heights in feet, Sanborn 1888 sheets 8 & 13. The sheets
-# call this frontage Fourth, while Glover (1878) calls it Third.
-#                 u, Mill, Washington
-SECTIONS = ((198,34,14), (295,50,30), (390,80,40))
+levels = grades["washington_street"]
+SECTIONS = levels["spot_heights_feet"]
 FOOT = .3048
-ZERO = -55.  # adopt Elliott Bay tide water as approximate project sea level
-CROSSING = -89.
-TIDE = -54.65
-MOUTH = -225.
+creek = grades["creek"]
+CROSSING = creek["crossing"]["v"]
+MOUTH = creek["mouth"]
 HEAD = -37.
 
 
@@ -29,15 +27,16 @@ def lots(point):
             [*world(u-SETBACK-.92,v),1.84,2.94,angle]]
 
 def water(v):
-    # The crossing is 8.13 m above the modeled tide. Keep a slight fall
+    # Keep a slight fall
     # even on the last gravel bar. Continue below tide to avoid a dry lip.
+    crossing = ZERO+creek["crossing"]["height"]
     if v >= CROSSING:
-        return ZERO + 8.48 + .060*(v-CROSSING)
+        return crossing + creek["upstream_per_metre"]*(v-CROSSING)
     t=(v-CROSSING)/(MOUTH-CROSSING)
-    return TIDE+(ZERO+8.48-TIDE)*(1-t+.044*sin(2*pi*t))
+    return TIDE+(crossing-TIDE)*(1-t+.044*sin(2*pi*t))
 
 def hollow(v):
-    return water(v)+.32
+    return water(v)+creek["bank_above_water"]
 
 def course(v):
     # Behind the parish on Glover's 1878 view, then south-west across
@@ -79,7 +78,8 @@ def street_surface(u,v):
     mill=a[1]+(b[1]-a[1])*t
     washington=a[2]+(b[2]-a[2])*t
     if u<a[0]:
-        washington=a[2]+(11.2-a[2])*(a[0]-u)/(a[0]-137)
+        end=levels["west_end_feet"]
+        washington=a[2]+(end["height"]-a[2])*(a[0]-u)/(a[0]-end["at"])
     return ZERO+FOOT*(mill+(washington-mill)*v/CROSSING)
 
 def grade(x,y,h):
@@ -98,7 +98,7 @@ def grade(x,y,h):
     shoulder=sin(.34*v+1.5)+.52*sin(.57*v)
     bench=(smooth((u-290+shoulder)/16)*smooth((v+86+.75*sin(u*.34))/20)*
            smooth((-v-19)/27)*smooth((345-u)/11))
-    pad=FLOOR-.87-.018*(u-310)+.047*(v+62)
+    pad=plane(levels["church_yard"],u,v,FLOOR)
     ground+=(pad-ground)*bench
     # Keep some rough ground on the verges and a worn path up to the gate.
     slope=smooth((u-294)/4)*smooth((332-u)/7)*smooth((v+86)/6)*smooth((-v-31)/8)

@@ -1,6 +1,7 @@
 """S260, Front between University and Union. Local east, north, floor in metres."""
 from math import pi, sin, cos, sqrt, hypot
 from fit_arthur import west,fit
+from grades import bench
 
 dims=fit()
 L,w,r,h,stack,flue,sash,tail,low,stack2,left,right,stackTop=dims
@@ -24,13 +25,7 @@ def planting_lots(all_lots):
     return [p for p in all_lots if p not in lots]+[(-288.61702,152.82217,11.5,10.44469,-1.23308)]
 
 def grade(x,y,z):
-    if not -303<x<-266 or not 129<y<166:return z
-    a,b=x-X,y-Y
-    # The street stays below the garden. The visible bank and stair bridge
-    # the space between the sidewalk and this gently raised house platform.
-    f=min(1,(a+3.9)/3.5,(24-a)/6,(b+20)/8,(13-b)/7)
-    f=max(0,f)
-    return z+(Z-.69-z)*f*f*(3-2*f)
+    return bench("arthur",x-X,y-Y,z,Z)
 
 def build(t):
     t.rotate()

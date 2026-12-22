@@ -4,6 +4,7 @@ Peterson S and AD constrain the visible roof. Peiser and Judkins resolve the
 carpentry. The northern return, service ell and garden terrace are interpretations.
 """
 from math import ceil, hypot
+from grades import grades
 from middle_distance import tree
 
 # West rake, wall dimensions, eave drop. The asymmetric roof puts the south
@@ -12,12 +13,8 @@ TIP, DEPTH, SPAN, DROP = -207.92, 7.18, 7.74, 2.79
 CROSS = 2.39
 GATE = -198.24
 FLOOR = -35.415
-# Approximate elevations below the north boards in S. Use the two Second
-# walks and the fence corner as depth cues. The upper and lower ends tie
-# back into the existing hillside, where the line is harder to follow.
-PROFILE = [(-304,-48.84),(-291,-47.92),(-263,-43.73),(-244,-41.86),
-           (-220,-39.62),(-209,-38.04),(-196.6,-36.21),(-176,-33.54),
-           (-164,-31.7),(-141,-26.46),(-134,-25.02)]
+# Approximate elevations below the north boards in S, continued into the hill.
+PROFILE = grades["columbia_street"]["profile"]
 WALK_WIDTH, WALK_OFFSET = 1.48, 8.52
 
 def grade(x,y,h):

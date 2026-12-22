@@ -23,7 +23,9 @@ function smooth(a,b,x) {
   const t = clamp((x-a)/(b-a));
   return t*t*(3-2*t);
 }
-export function millHeight(u,v,z,k,phase) {
+// lower is place.lowerTown: the level of these yards, and how far the
+// earlier street lay beneath them.
+export function millHeight(u,v,z,k,phase,lower) {
   if (k===43 || u<=52 || u>=139 || v<=-181 || v>=-11) return z;
   const sx = clamp(Math.min((u-52)/16,(139-u)/10));
   const sy = clamp(Math.min((v+181)/36,(-30-v)/21));
@@ -33,7 +35,7 @@ export function millHeight(u,v,z,k,phase) {
   // Retain the Main Street pad under S438 and the two walks.
   // Blend back to South Second at the existing grid lines.
   const stableLot = clamp((u-97)/6)*clamp((-v-145)/10);
-  const drop = phase & LOWER ? 3*sx*sy*yardEdge*(1-stableLot) : 0;
+  const drop = phase & LOWER ? lower.earlyDrop*sx*sy*yardEdge*(1-stableLot) : 0;
   if (k!==41 && k!==46) return z-drop;
   // Keep the coarse hillside (41) below both yard surfaces. Otherwise
   // interpolation across the lot changes the west edge of the road.
@@ -42,7 +44,7 @@ export function millHeight(u,v,z,k,phase) {
   const yard = smooth(76,81,u+flare)*(1-smooth(89,91,u))
              * smooth(-68,-51,v)*(1-smooth(-23,-11,v));
   const depth = (k===41 || (phase & GABLES)) ? Math.max(drop,3*yard) : drop;
-  if (k===41) return z+smooth(0,.75,depth)*Math.min(0,-51.85-depth-z);
+  if (k===41) return z+smooth(0,.75,depth)*Math.min(0,lower.level-.3-depth-z);
   return z-depth;
 }
 
@@ -50,14 +52,14 @@ export function millHeight(u,v,z,k,phase) {
 // the fragment shader alone leaves an invisible wall for funnel clicks.
 export function prepareMill(group,place) {
   const c=Math.cos(place.angle),s=Math.sin(place.angle);
-  const updates=[];
+  const updates=[], lower=place.lowerTown;
   for (const m of group.children) {
     const geo=m.geometry, {position:p,ink}=geo.attributes;
     if (!ink) {
       if (m.userData.laterMill) updates.push(q=>{m.visible=!(q & GABLES);});
       if (m.userData.smithy) {
         const z=m.position.y;
-        updates.push(q=>{m.position.y=z-(q & LOWER ? 3 : 0);});
+        updates.push(q=>{m.position.y=z-(q & LOWER ? lower.earlyDrop : 0);});
       }
       continue;
     }
@@ -72,8 +74,8 @@ export function prepareMill(group,place) {
       const x=p.getX(i)-place.origin[0],dy=y-place.origin[1];
       const u=x*c+dy*s,v=dy*c-x*s;
       if(u<=52||u>=139||v<=-181||v>=-11)continue;
-      const z=p.getY(i), both=millHeight(u,v,z,k,GABLES | LOWER);
-      if(both!==z)edits.push([i,millHeight(u,v,z,k,0),millHeight(u,v,z,k,GABLES),millHeight(u,v,z,k,LOWER),both]);
+      const z=p.getY(i), both=millHeight(u,v,z,k,GABLES | LOWER,lower);
+      if(both!==z)edits.push([i,...[0,GABLES,LOWER].map(q=>millHeight(u,v,z,k,q,lower)),both]);
     }
     if(stores){
       // Stable partition once on decode. Three.js uses drawRange for

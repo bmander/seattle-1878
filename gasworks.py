@@ -8,7 +8,6 @@ from mill_hill import smooth
 
 # Replace this part of the Beacon Hill relief with walkable shore.
 L,R,B,T=-270,78,-1168,-944
-TIDE=-54.65
 DECK=-52.60
 # Holder house, long gable, furnace house, lean-to, separate bunker.
 parts=[(433,-302,14.4,14.4),(450,-304,15,8.1),(465,-305,11,9.4),

@@ -12,6 +12,7 @@ def local(x,y):
 def world(u,v):
  return origin[0]+C*u-S*v,origin[1]+S*u+C*v
 import commercial
+from grades import FLAT, grades
 from commercial import grade,cols as section_u,sections
 
 def build_place(t):
@@ -298,7 +299,7 @@ def build_place(t):
  vs=[-205,-181,-155,-145,-129,-112,-74,-51,-46,-42,-38,-34,-30,-29,-27,-25,-23,-21,-19,-17,-15,-13,-11]
  for a,b in zip(vs,vs[1:]):
   for l,r in zip(us,us[1:]):
-   F(46,(x+l,y+a,-51.55),(x+r,y+a,-51.55),(x+r,y+b,-51.55),(x+l,y+b,-51.55))
+   F(46,(x+l,y+a,FLAT),(x+r,y+a,FLAT),(x+r,y+b,FLAT),(x+l,y+b,FLAT))
  import lava
  lava_walks,early_sites=lava.build(t,frame,register,barrier,cp,glass,entry,lettering)
  import main_roofs
@@ -393,4 +394,6 @@ def build_place(t):
  import felker
  peninsula=felker.build(t,frame,register,barrier,cp)
  t.rotate();t.chunk()
- return dict(millPhases=mill_phases,lavaWalks=lava_walks,peninsula=peninsula,bankStep=cp(82),bankWalkAO=commercial.ao_walk,commercialWalks=commercial_walks,cornerWalk=corner_walk,origin=origin,angle=angle,grade=grade,sectionU=section_u,sections=sections,boxes=boxes,buildings=buildings)
+ lower=grades["lower_town"]
+ lower_town=dict(level=FLAT,main=[lower["main_street"]["from"],lower["main_street"]["per_metre"]],earlyDrop=lower["early_drop"])
+ return dict(lowerTown=lower_town,millPhases=mill_phases,lavaWalks=lava_walks,peninsula=peninsula,bankStep=cp(82),bankWalkAO=commercial.ao_walk,commercialWalks=commercial_walks,cornerWalk=corner_walk,origin=origin,angle=angle,grade=grade,sectionU=section_u,sections=sections,boxes=boxes,buildings=buildings)

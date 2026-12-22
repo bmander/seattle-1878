@@ -1,4 +1,5 @@
 """First Hill, site S005. Offsets in the Third Avenue grid from chimney 249."""
+from grades import bench
 from fit_house5 import fit, floor, overhang, rake, glass, features, fit_wing, wing_features, wing_floor, porch_y, lean_y
 
 dims = fit()
@@ -11,14 +12,7 @@ ridge, eave = -cap, -cap-rise
 
 
 def grade(x,y,h,anchor):
-    # Estimated yard. Meet Third on the uphill side without changing the
-    # carriageway. Leave more of the timber skirt exposed toward the water.
-    u,v = x-anchor[0],y-anchor[1]
-    t = min(1,(u+24)/16,(13-u)/8,(19-abs(v))/11)
-    if t <= 0:
-        return h
-    bench = anchor[2]+floor-.55+.064*u+.016*v
-    return h + max(0,bench-h)*t*t*(3-2*t)
+    return bench("house5",x-anchor[0],y-anchor[1],h,anchor[2]+floor)
 
 
 def build(t):

@@ -6,6 +6,7 @@ import json
 from math import pi,sin,cos
 from pioneer_place import world, angle
 from inventory import save_sites
+from grades import FLAT
 
 N,E,W,A,B,C,D=json.loads(Path('public/survey/main-roofs.json').read_text())['corners']
 # Centre, width across the gable, ridge length, angle, peak and drip line.
@@ -124,7 +125,7 @@ def build(t,frame,register,barrier,glass,entry,walks):
                (73.24,-157.6,5.1),(49.61,-168.55,2.36),(62.54,-168.1,2.26),
                (65.73,-173,2.61),(73.67,-171.8,3.07)]:
   t.chunk()
-  z=-51.55
+  z=FLAT
   if H>5:
    barrier(x+U,y+V,.35,.35)
    rod(39,(x+U,y+V,z-.53),(x+U+.16,y+V,z+H*.74),.019*H,.0045*H,7)
@@ -148,5 +149,5 @@ def build(t,frame,register,barrier,glass,entry,walks):
   n=round((b-a)/1.94)
   for j in range(n+1):
    box(39,x+a+(b-a)*j/n,y+v,-51.89,.133,.132,rng.uniform(1.33,1.48))
-  for k in [.31,.84]:box(22,x+(a+b)/2,y+v-.053,-51.55+k,b-a,.084,.124)
+  for k in [.31,.84]:box(22,x+(a+b)/2,y+v-.053,FLAT+k,b-a,.084,.124)
  t.chunk()

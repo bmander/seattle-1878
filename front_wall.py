@@ -4,11 +4,13 @@ The timber face follows an existing terrain grid line, inside the mapped
 right of way. See fit_front_wall.py for the image observations.
 """
 from math import ceil
+from grades import grades
 
 WEST = -325
 FACE = -317.74
 SOUTH, NORTH = -310.96, -249.159
-CREST = -46.84
+lot = grades["front_street"]["front_wall"]
+CREST = lot["crest"]
 RAIL = .93
 cut = [WEST,SOUTH,FACE,NORTH]
 
@@ -22,7 +24,7 @@ def grade(x,y,h,interp,blend):
     # grid columns bracketing its frontage at their previous elevations.
     bank=interp(y,[(-305,-303.38),(-294,-305.72),(-277,-305.72),(-265,-303.38)])
     shoulder=max(0,min(1,(bank-x)/(bank+307)))
-    z=CREST+interp(x,[(FACE,0),(-313,.085),(-307,-.04)])
+    z=CREST+interp(x,[(FACE,0),*lot["behind"]])
     return blend(h,z,shoulder*w*w*(3-2*w))
 
 def build(t,lo,hi):

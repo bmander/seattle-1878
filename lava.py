@@ -5,6 +5,7 @@ not building centers. The earlier Mill frontage shares one tile between walking 
 from math import cos,sin,pi
 from random import Random
 from pioneer_place import angle,world
+from grades import grades
 
 def sites(cp):
  # id, label, u, v, width, depth, spin, ridge, eave, floor, paint
@@ -32,10 +33,8 @@ def parts(row):
 def grade(x,y,h):
  # Three measured ridge ends sit at or very close to the old interpolated
  # terrain. Ease into small level house pads without moving the controls.
- for a,b,w,d,z in [(-133.7,-455.17,9.6,6.72,-31.91),(-140.59,-483.67,8.6,6.48,-34.37),
-                   (5.65,-343.62,11.2,8.76,-11.19)]:
+ for a,b,w,d,z,radius in grades["ridge_pads"]["pads"]:
   dist=max(0,abs(x-a)-w/2-2.5,abs(y-b)-d/2-2.5)
-  radius=14 if a<0 else 23
   if dist<radius and h>z:
    t=dist/radius
    h=z+(h-z)*t*t*(3-2*t)

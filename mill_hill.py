@@ -4,6 +4,7 @@ The proposed Seventh Street address is a hypothesis, not a control.
 from math import cos,sin,pi
 from random import Random
 from pioneer_place import world,local,angle
+from grades import grades, plane
 
 # West wall, centre of the cross gable, floor and roof levels. The plan
 # uses the proportions of the dwelling in the 1888 Sanborn, block 344.
@@ -18,6 +19,8 @@ def smooth(t):
     t=min(1,max(0,t))
     return t*t*(3-2*t)
 
+upper=grades["mill_street"]["upper"]
+
 def grade(x,y,h):
     # Only the uphill approach. Leave the separate lower road and its
     # grade switch untouched. Clear the sightline to the foot of K's wall.
@@ -25,10 +28,10 @@ def grade(x,y,h):
     u,v=local(x,y)
     w=smooth((u-292)/85)*smooth((42-abs(v))/20)*smooth((615-u)/30)
     if not w:return h
-    ramp=-51.53+.0788*(u+19.82)+.012*v
+    ramp=plane(upper["ramp"],u,v)
     pad=smooth((u-552)/12)*smooth((589-u)/11)*smooth((-v-2)/8)*smooth((35+v)/8)
-    bench=-5.64+.019*(u-566)+.009*(v-V)
-    return h+w*(ramp+pad*(bench-ramp)-h)
+    yard=plane(upper["yard"],u,v)
+    return h+w*(ramp+pad*(yard-ramp)-h)
 
 def extend(t):
     # The yard falls just beyond the former edge of the walking grid.

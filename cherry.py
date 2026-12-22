@@ -4,25 +4,20 @@ Dimensions between the surveyed controls are interpretations."""
 from math import pi,cos,sin
 from random import Random
 import methodist
+from grades import grades
 
 def replaced(x,y):
  return (-295<x<30 and -552<y<-437) or (x==-86 and y==-558)
 
-# A shallow first block, a nearly level crossing at Second and two steeper
-# runs above. Selected levels from sightlines through the wagon road in R.
-profile=[(-305,-48.86),(-290,-47.5),(-272,-46.11),(-261,-45.6),(-237,-43.53),
- (-225,-43.11),(-216,-42.92),(-204,-42.08),(-190,-41.13),(-155,-34.67),
- (-135,-30.34),(-124,-29.28),(-114,-29.09),(-91,-27.33),(-62,-22.14),
- (-41,-17.74),(-25,-16.2),(-15,-16.12),(3,-14.45),(19,-10.1),(51,-4.48),(89,1.58),(121,3.97)]
+levels=grades["cherry_street"]
+profile=levels["profile"]
 def surface(x,y,h,interp,blend):
  if x<=-305 or x>=155 or y<=-588 or y>=-348:return h
  grade=interp(x,profile)
- # The rise to Columbia is modest beside the wharf. Farther inland
- # the gables in S and T set the upper limit on the crest.
- grade+=interp(y,[(-588,-1.72),(-537,0),(-503,0),(-470,.85),(-438,2.34),(-390,3.18),(-348,4)])*min(1,(x+305)/100)
+ grade+=interp(y,levels["rise_north"]["profile"])*min(1,(x+305)/100)
  if x> -80:
-  grade-=max(0,1-abs(x+45)/36)*max(0,1-abs(y+444)/39)*.98
-  grade-=max(0,1-abs(x)/42)*max(0,1-abs(y+388)/48)*1.6
+  for a,b,w,d,depth in levels["hollows"]["rows"]:
+   grade-=max(0,1-abs(x-a)/w)*max(0,1-abs(y-b)/d)*depth
  strength=min((x+305)/17,(155-x)/50,(y+588)/52,(-348-y)/44,1)
  # Preserve the earlier waterfront grade on the far side of Columbia.
  if x< -100 and y>-452:strength*=max(0,(-y-407)/45)

@@ -1,6 +1,7 @@
 """Bay-window house between Second and the alley, site S441."""
 from math import hypot
 from fit_madison import fit, features
+from grades import bench
 
 dims = fit()
 X,Y,Z,w,length,offset,span,H,rise = dims
@@ -12,13 +13,7 @@ mid = (L+R)/2
 marks = features(dims)
 
 def grade(x,y,h):
-    # A bench above the steep Second Avenue frontage. Blend back to the
-    # existing ground before either street, the alley or the next yard.
-    weight = min(1,(x+201)/16,(-163-x)/6,(y+216)/7,(-180-y)/9)
-    if weight<=0:
-        return h
-    bench = Z-.85+.038*(x-X)+.012*(y-Y)
-    return h+max(0,bench-h)*weight**2*(3-2*weight)
+    return bench("madison",x,y,h,Z,(X,Y))
 
 def build(t):
     box,face,pole=t.box,t.face,t.pole

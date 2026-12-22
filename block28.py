@@ -10,17 +10,6 @@ from measured import flue
 from middle_distance import tree
 
 
-def grade(x, y, h):
-    # At the old interpolated grade only 2.7 m separated 222 from the
-    # ground. AE and AF show almost that much height in the gable alone.
-    # Ease down into the James yard and rejoin Second above the back wall.
-    if -266 < x < -220 and -605 < y < -554:
-        t = min(1, (x+266)/16, (-220-x)/13, (y+605)/15, (-554-y)/17)
-        level = -47.02 + .044*(x+244) + .024*(y+583)
-        h += t*t*(3-2*t)*min(0, level-h)
-    return h
-
-
 def lettering(f, text, z, width, height=.55, depth=-.29):
     f.start(1)
     f.b(13, 0, depth+.065, z-height/2-.055, width+.12, .118, height+.11)

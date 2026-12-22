@@ -14,6 +14,7 @@ import numpy as np
 from scipy.interpolate import RegularGridInterpolator
 from middle_distance import tree
 import seneca
+from grades import TIDE, grades
 
 # Map constraints at University and the little bight below Union. Ease the
 # ends into the older distant mesh on its actual 16 m rows.
@@ -36,6 +37,9 @@ decks = [
     [-404.3, -390.1, 86.2, 86.95, -52.34],
     [-392.6, -376.06, 78.58, 79.8, -52.34],
 ]
+
+levels = grades["north_shore"]
+beach = levels["union"]
 
 def ease(v):
     u = max(0,min(1,v))
@@ -64,7 +68,7 @@ def build(t):
     xs = list(range(-544,-464,8))+list(range(-464,-325,2))+[-325]
     ys = list(range(-160,305,2))
     xx,yy = np.meshgrid(xs,ys)
-    coarse = original((yy,xx))-54.65-(xx*xx+yy*yy)/14700000
+    coarse = original((yy,xx))+TIDE-(xx*xx+yy*yy)/14700000
     grid = []
     vertices,indices,_ = t.bins['base']
     for j,y in enumerate(ys):
@@ -79,8 +83,8 @@ def build(t):
             # Strand, low bench and the woody bank above it. Break up the
             # slope with two small draws but keep the approach smooth.
             k = (d-12)/(-325-shore-12)
-            z = t.interp(d,[(-28,-60),(-5,-55.5),(0,-54.65),(7,-53.6),(12,-52.86)])
-            z += (top+52.86)*ease(k)
+            z = t.interp(d,beach)
+            z += (top-beach[-1][1])*ease(k)
             rough = (1.22*sin(.082*y+.055*x)+.74*sin(.21*y-.13*x)+.31*sin(.6*y+x*.427))
             z += rough*ease(d/19)*ease((-325-x)/12)*ease((tread-1)/7)
             if d>0:
@@ -88,7 +92,7 @@ def build(t):
             for key,(a,b,w,h,_) in sites.items():
                 gap = max(abs(a-x)-w/2,abs(b-y)-h/2)
                 z = min(z, roofs[key][0]-.61+max(0,gap-1)*.58)
-            z = min(z,-52.74+max(0,abs(y-83)-6,x+385.5)*.48)
+            z = min(z,levels["union_landing"]["level"]+max(0,abs(y-83)-6,x+385.5)*.48)
             z = coarse[j,i]+weight*(z-coarse[j,i])
             if y < 36:
                 z = seneca.bank(t,x,y,top,coarse[j,i],z,ease)

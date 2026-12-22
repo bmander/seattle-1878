@@ -5,7 +5,8 @@ import good_help
 import gasworks
 import cove
 import mill_hill
-import house5, madison, front_wall, arthur
+import house5, madison, front_wall, arthur, harness
+from grades import TIDE, bench, grades, plane
 import stewart as stewart_hill
 import plymouth_church,brown_church,schoolhouse,pioneer_place,cherry,denny_hill,sys,lava
 # Survey grid used by the original walk. X east along cross streets, Y up Front Street.
@@ -32,33 +33,28 @@ def interp(x,L):
  for (u,v),(a,b) in zip(L,L[1:]):
   if x<=a:return blend(v,b,(x-u)/(a-u))
  return L[-1][1]
-# Elevations in the local model datum. Fit the longitudinal grade separately
-# from the pier deck. Street-level cameras C and E bound the grade at their
-# stations. The crest between them follows the storefronts in both views.
-frontGrade=[(-613,-51.65),(-597,-51.35),(-568,-50.22),(-547,-49.64),
-            (-529,-49.39),(-510,-48.99),(-488,-48.73),(-478,-48.72),
-            (-456,-48.99),(-424,-48.84),(-387,-48.89),(-317,-48.97),
-            (-291,-48.99),(-225,-48.71),(-160,-48.36),(-121,-47.64),(-92,-44.5)]
+frontGrade=grades["front_street"]["profile"]
 # West shops stand on a raised timber apron above the working wharves.
 apron=[-330.5,-556,-325,-450]
 frontAxis=list(reversed(next(r["points"] for r in streets["roads"] if r["name"]=="Front")))
 frontAxis=[(y,x) for x,y in frontAxis]
 import occidental, fit_occidental
 occidental_fit=fit_occidental.fit(survey["photos"])
+horton=grades["horton_lot"]
 def profile(x,y):
- # grade controls estimated from roof and eave heights, not a surveyed elevation model
- r=interp(y,[(-680,-14),(-580,-12),(-440,-6),(-300,-3),(-194,0),(-120,0),(160,-4)])
- h=interp(x,[(-325,-51.65),(-310,-51.55),(-291,-48.8),(-245,-39+.43*r),(-226,-33+.66*r),(-212,-32+.7*r),(-153,-23+.85*r),(-118,-17.1+r),(-101,-16.6+r),(-70,-11+r),(10,1+r),(150,8+r)])
+ hillside=grades["hillside"]
+ r=interp(y,hillside["along_y"])
+ h=interp(x,[(a,z+share*r) for a,z,share in hillside["stations"]])
  h+=.32*sin(y*.044+x*.021)*min(1,max(0,(x+310)/55))
 
  if -147<=x<=-71 and y<=-92:
-  h=blend(-17.64+max(0,x+101)*.222,h,(-92-y)/28)
+  h=blend(plane(horton["south"],x,y),h,(-92-y)/28)
  if x>=-71 and y<=-111:
   h=blend(float(np.interp(x,np.linspace(-71,109,201),hill[0])),h,(-111-y)/34)
  if x< -115 and y>=-120:
-  h=blend(h,-19.81-.031*(y+22)+min(0,x+147)*.157,(y+120)/28)
+  h=blend(h,plane(horton["west"],x,y),(y+120)/28)
  if -147<=x<=-71 and y>=58:
-  h=blend(blend(-22.25,-15.4,(x+101)/30),h,(y-58)/28)
+  h=blend(interp(x,horton["north"]),h,(y-58)/28)
  if x>=-71 and y>=115:
   h=blend(float(np.interp(x,np.linspace(-71,109,201),hill[-1])),h,(y-115)/30)
  h=denny_hill.surface(x,y,h,interp,blend)
@@ -71,31 +67,22 @@ def profile(x,y):
   strength=min(1,(-92-y)/29,(y+613)/16)
   level=max(level,h) if y<-540 else level
   h=blend(h,level,strength*min(1,(-275-x)/18))
- # Mill climbs east of the hotel. The furniture post base in L fixes the
- # lower slope. The uphill camera sets an approximate upper bound.
+ # Mill climbs east of the hotel.
  if y < -550 and x > -326:
   u,v=pioneer_place.local(x,y)
-  if v < -35 and 50<u<180:
-   h=blend(h,-51.59+max(0,u-105)*.052,min(1,(-v-35)/32,(u-50)/24,(180-u)/35))
+  h=bench("mill_yards",u,v,h)
  if y < -552 and x > -326:
   u,v=pioneer_place.local(x,y)
   if u>=44 and u<230 and -61<v<52:
-   mill=interp(u,[(44,-51.65),(65,-51.55),(95,-51.02),(121,-50.65),(145,-48.38),(161,-46.77),(181,-44.12),(215,-40.58)])
+   mill=interp(u,grades["mill_street"]["profile"])
    h=blend(h,mill+max(0,v-6)*.077,min(1,(u-44)/18,(230-u)/35,(52-v)/28,(v+61)/33))
- # Bed for the rising plank walk at the harness shop, clear of the
- # cartway. Let the old slope resume behind the shop and at the alley.
  if -710<y<-645 and -270<x<-200:
   u,v=pioneer_place.local(x,y)
-  if 139<u<173 and -22<v<-1:
-   from harness import corner, walk_z
-   h=blend(h,min(h,walk_z(u,corner(CP[182])[0])-.19),
-           min((u-139)/5,(173-u)/4,(-1-v)/4,(v+22)/7))
- # F places the lip of the Front Street fill near row 520. Tie the
- # cross section into Madison and ease out before the Denny frontage.
+  h=bench("harness",u,v,h,harness.walk_z(u,harness.corner(CP[182])[0]))
+ # Tie the cross section of the fill into Madison and ease out before the Denny frontage.
  if -281<y<-174 and x<-275:
   w=min(1,(y+281)/26,(-174-y)/45)
-  target=interp(x,[(-325,-46.42),(-315,-46.32),(-306,-46.43),
-                   (-302,-46.68),(-291,-46.58),(-275,-45.86)])
+  target=interp(x,grades["front_street"]["fill_at_madison"]["section"])
   h=blend(h,max(h,target),w*w*(3-2*w))
  h=front_wall.grade(x,y,h,interp,blend)
  # Tie the grade under the two Cherry street views into the outer
@@ -104,7 +91,7 @@ def profile(x,y):
  if -175<x<38 and -510<y<-310:h=lava.grade(x,y,h)
  if y<-610 and -326<x<-257:
   u,v=pioneer_place.local(x,y)
-  h=blend(h,-51.61,min((u-103)/7,(145-u)/8,(-v-36)/15,(v+149)/16))
+  h=bench("south_second",u,v,h)
  h=arthur.grade(x,y,h)
  h=stewart_hill.grade(x,y,h,CP)
  h=madison.grade(x,y,h)
@@ -117,7 +104,7 @@ def profile(x,y):
   h+=w*(gasworks.grade(x,y)-h)
  if -293<x<-235 and -642<y<-599:
   h=occidental.yard(x,y,h,CP[263],occidental_fit["axes"])
- h=block28.grade(x,y,h)
+ h=bench("block28",x,y,h)
  return methodist.grade(x,y,columbia.grade(x,y,marion.grade(x,y,h)))
 cols=[-325,-319,-316,-307,-293,-275,-147,-71,109,155];rows=[-870,-744,-700,-111,-92,58,115,176,304,328,359,401,440,484,512,535,568,635,700,apron[1],apron[3]]+[y for y,z in frontGrade]
 # Calibrated 1884 Sanborn linework, including the change of bearing at Mill.
@@ -248,7 +235,7 @@ for y,sign in ((bottom,-1),(upper,1)):
   pole(16,(x,y,h+1),(x,y+sign*count*.32,-50.65),.067)
   box(16,x,y+sign*count*.32,-51.68,.105,.105,1.05)
  flights.append(dict(y=y,sign=sign,depth=.32,steps=steps))
-face(45,(-1100,-1400,-54.65),(500,-1400,-54.65),(500,700,-54.65),(-1100,700,-54.65))
+face(45,(-1100,-1400,TIDE),(500,-1400,TIDE),(500,700,TIDE),(-1100,700,TIDE))
 obstacles=[];footprints=[];docks=[]
 def block(x,y,w,d):
  if angle:

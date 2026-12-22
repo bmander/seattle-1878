@@ -10,6 +10,9 @@ import numpy as np
 from scipy.interpolate import RBFInterpolator, RegularGridInterpolator, LinearNDInterpolator, CubicSpline
 from scipy.spatial import Delaunay
 from pioneer_place import world, local
+from grades import TIDE, grades
+
+hill=grades["beacon_hill"]
 
 out=Path('public/distance')
 points=json.load(open('source-index.json'))['points']
@@ -23,28 +26,13 @@ eye=1.67
 stations=np.array([q['origin'] for q in views.values()])
 au=next(q for q in json.load(open('public/survey/controls.json'))['photos'] if q['letter']=='AU')
 assert np.allclose([*world(*views[22]['origin'][:2]),views[22]['origin'][2]],au['cam'])
-# Measured optical points above estimated ground. The 3 eaves on b1 share
-# a level. B0 is a ridge. Do not flatten the hill to the roofs.
-drops={28:5.56,29:5.56,30:3.53,31:3.53,289:3.53,288:4.48,287:5.24,
-       38:3.2,41:5.92,42:6.38,44:6.48,45:7.5,43:20.85,0:5.4,33:8.3,32:6.5,34:14.5,36:5.8}
+drops={int(i):dz for i,dz in hill["roof_heights"].items() if i!="note"}
 feet={i:cp(i)-[0,0,dz] for i,dz in drops.items()}
-# Shore break traced from AU with the water plane at -54.65. The bend
-# nearest town and the southern taper are interpolated.
-strand=[(-1300,876),(-1080,840),(-940,793),(-820,738),(-755,701),(-717,686),
-        (-630,635),(-530,585),(-496,569),(-448,558),(-410,560),(-365,532),(-280,400),(-180,258)]
+strand=hill["shoreline"]["points"]
 edge=lambda v:np.interp(v,*zip(*strand))
 guides=[(u,v,z-eye) for u,v,z in stations]+list(feet.values())
-guides.extend([(u,v,-54.65) for v,u in strand])
-# Broad interfluves beyond visible cuts, and intermediate contours where
-# there are no surviving optical points. Keep the nose falling away from AU.
-guides.extend([(1125,-741,2.28),(1131,-738,2.32),(1132,-731,2.39),(1137,-738,3.14),(1144,-754,8.3),(1173,-770,21.6),(1198,-761,30.4),
- (1180,-806,25),(1170,-1020,17),(1100,-1030,-2),(1040,-1050,-21),(1125,-865,5),
- (1010,-865,-16),(940,-860,-30),(860,-810,-41),(772,-754,-47),(859,-711,-37),
- (1030,-688,-12),(1090,-672,1),(1185,-648,23),(1270,-812,36),(1280,-1050,41),
- (940,-582,-24),(860,-586,-34),(724,-593,-46),(645,-590,-53.1),(686,-519,-47),
- (766,-490,-34),(911,-464,-17),(1090,-478,5),(1200,-460,16),(1300,-585,19),
- (595,-387,-49),(680,-390,-33),(760,-350,-21),(928,-345,-4),(1086,-298,2),
- (1390,-1000,35),(1390,-780,27),(1400,-580,11),(1000,-1170,-26)])
+guides.extend([(u,v,TIDE) for v,u in strand])
+guides.extend(hill["contours"]["points"])
 controls=np.array(guides)
 surface=RBFInterpolator(controls[:,:2],controls[:,2],kernel='thin_plate_spline')
 with gzip.open(out/'shore.gz') as f:
@@ -59,7 +47,7 @@ def fade(t):
  return t*t*(3-2*t)
 def surface_at(x,y):
  u,v=local(x.copy(),y.copy())
- old=dem(np.c_[y,x])-54.65-(x*x+y*y)/14700000
+ old=dem(np.c_[y,x])+TIDE-(x*x+y*y)/14700000
  weight=fade(np.minimum.reduce([(x-L)/105,(R-x)/145,(y-B)/140,(T-y)/175,(v+1260)/146,(-v-182)/150,(1490-u)/205]))
  z=surface(np.c_[u,v])
  # Preserve the optical constraints through small-scale irregularities.
@@ -67,8 +55,8 @@ def surface_at(x,y):
  dist=np.minimum.reduce([np.hypot(u-i,v-j) for i,j,k in controls])
  z+=residual*fade(dist/19)
  d=u-edge(v)+2*np.sin(v*.128)+.9*np.sin(v*.37)
- z=np.where(d<0,-54.65+np.maximum(-6,d*.095),np.maximum(-54.65+np.minimum(1.1,d*.064),z))
- z=np.where(d<10,np.minimum(z,-54.65+np.maximum(0,d*.24)),z)
+ z=np.where(d<0,TIDE+np.maximum(-6,d*.095),np.maximum(TIDE+np.minimum(1.1,d*.064),z))
+ z=np.where(d<10,np.minimum(z,TIDE+np.maximum(0,d*.24)),z)
  return old+(z-old)*weight
 # Original edge vertices alone on the boundary so the TIN meets the coarse mesh.
 nodes=[(x,y) for x in a if L<=x<=R for y in (B,T)]+[(x,y) for y in b if B<y<T for x in (L,R)]
