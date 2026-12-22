@@ -474,31 +474,6 @@
   "mesh": "town"
  },
  {
-  "id": "S014",
-  "name": "Hovse",
-  "district": "Front Street",
-  "stage": "control",
-  "controls": [
-   {
-    "i": 258,
-    "id": "MS6NEIZZDPNHY",
-    "feature": "hovse"
-   }
-  ],
-  "views": [],
-  "notes": "",
-  "parts": [
-   [
-    -281.11142,
-    -99.23022,
-    15,
-    11,
-    0
-   ]
-  ],
-  "mesh": "town"
- },
- {
   "id": "S063",
   "name": "Occidental Brotherhood Building",
   "source": "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1461",
@@ -638,7 +613,7 @@
    }
   ],
   "views": [],
-  "notes": "A single window faces Front. F and S show a row of openings farther up Marion. The offset of the rear wall is uncertain.",
+  "notes": "A single window faces Front. F and S show a pair of sashes, a window, a door and a last window along Marion. The foot of the front agrees with F within 2 px and lies level with the plank walk. S puts it 0.3 to 0.5 m higher. The offset of the rear wall is uncertain.",
   "parts": [
    [
     -295.53306,
@@ -926,13 +901,13 @@
    }
   ],
   "views": [],
-  "notes": "E, of January 1878, shows three hooded windows between a bracketed cornice and a canopy. H shows the shingle roof and the chimney behind it. The front is 9.3 m wide in both. The model had 18 m. The rear part is known from the wharf views.",
+  "notes": "E, of January 1878, shows three hooded windows between a bracketed cornice and a canopy. H shows the shingle roof and the chimney behind it. The front is 9.3 m wide in both. H follows the roof back for 10 m at least. The rear part is known from the wharf views.",
   "parts": [
    [
-    -333.15,
+    -334.75,
     -545.05,
     9.2,
-    7.8,
+    11,
     1.5708
    ],
    [
@@ -1018,7 +993,7 @@
    }
   ],
   "views": [],
-  "notes": "C and H meet within 3 cm on the south end of its gallery roof and on the hanging board. C and H show a gallery upstairs with bent braces, a boarded parapet that is higher over the south half, and the HARDWARE board hung across the walk. The north end is not clear, and Glover draws another false front there.",
+  "notes": "C and H meet within 3 cm on the south end of its gallery roof and on the hanging board. C and H show a gallery upstairs with bent braces, a boarded parapet that is higher over the south half, and the HARDWARE board hung across the walk. Its parapet stands 1 m higher in H than in C, and the model takes the middle. North of it both views look over open ground to the white side wall of the clock shop, so this is the tall front that Glover draws here.",
   "parts": [
    [
     -301.8,
@@ -3993,13 +3968,13 @@
    }
   ],
   "views": [],
-  "notes": "Two outside posts fix a 7.01 m span. Four posts visible in AF and AG. Wall setback and roof estimated.",
+  "notes": "AF, AG and AV, all before 1872, show a long house with its ridge along the slope, a gable at each end and three open bays let into the middle of the front. Two outside posts fix the bays at 7.01 m. AF gives the whole front, 13.1 m. AV and AG put the eave near -33.2 and the ridge near -31.1. T, about 1880, shows only its white front between trees. The depth follows the 1884 plan and the back is a guess.",
   "parts": [
    [
-    -178.84782,
-    -581.25086,
-    9.98534,
-    7.35,
+    -179.9895,
+    -581.15029,
+    13.1,
+    8.6,
     -1.61502
    ]
   ],
@@ -7560,6 +7535,27 @@
     9.1,
     9,
     -1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S2024",
+  "name": "Union Market",
+  "district": "Waterfront",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "H"
+  ],
+  "notes": "H shows a low shop with a hipped roof south of the bracketed one, a board roof on posts round it and the words UNION MARKET on two boards. The eave, the hip and the posts give its place within about 2 m. A brick building stood on this ground by 1884, so H is older than that. No document we hold dates the market. Its depth, back and openings are guesses.",
+  "parts": [
+   [
+    -332.2,
+    -583.4,
+    4.5,
+    8,
+    1.5708
    ]
   ],
   "mesh": "town"

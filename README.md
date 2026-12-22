@@ -460,7 +460,7 @@ Open [the register](http://127.0.0.1:3000/?map=register) from the route map. Sea
 
 The default 1878 walk has 295 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 290. The default register groups 346 generated footprints into 286 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
 
-* 132 sites use one or more Viewfinder features. A single chimney, sign or roof point can constrain the position without establishing the entire footprint, occupancy or date.
+* 131 sites use one or more Viewfinder features. A single chimney, sign or roof point can constrain the position without establishing the entire footprint, occupancy or date.
 * 163 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
 * 14 leads remain outside the model. Open land means the reconstruction has no evidence-backed building there yet.
 
@@ -592,7 +592,7 @@ On S104 the Mill face runs between finials 183 and 143. In K the eastern tip of 
 |---|---|---|
 | S381 · Professor’s Row 0 | F, V, Y | Control 260 fixes the gable peak. The original auxiliary campus model supplies estimated dimensions. |
 | S382 · First Yesler home | AE, AF, AG | The two upper parapet corners give a 7.57 m baseline. Front openings follow the 1859 view. The rear depth and continuity through 1878 are inferred. |
-| S383 · Pioneer house | AF, AG | Outer post tops fix 7.01 m across a three-bay porch. The wall is set back an estimated 1.77 m. |
+| S383 · Pioneer house | AF, AG, AV | Outer post tops fix 7.01 m across a three-bay porch, let into the middle of a front of 13.1 m. The wall is set back an estimated 1.77 m. |
 | S384 · San Francisco Hotel | AH, AB | Two storeys per project owner. AH records the earlier gallery and balcony. The chimney cap is the single solved point. |
 | S385 · Clock shop on Front | C, G, H, S | The clock is measured. S gives the width, the pediment and the upper openings. The shop front, occupant and date are uncertain. |
 
@@ -974,7 +974,7 @@ C and E are interpreted as street-level photographs. The new camera clearances a
 
 ## The shops and walks of Front Street
 
-`front_street.py` holds the raised plank walk between Madison and Columbia, its fences, and the shops of the west side from James to Columbia. A looks along them from the north, G from the upper room of a shop at Cherry, C, E and H from the street. E is Kellog’s view of January 1878. C, H and G have no close date. G and B show no sign of the high stores S076 and S081 that stand in C and H, so they are probably older. The white shop at Cherry (S1902) comes from C, H and R, the snow view of January 1880.
+`front_street.py` holds the raised plank walk between Madison and Columbia, its fences, and the shops of the west side from James to Columbia. A looks along them from the north, G from the upper room of a shop at Cherry, C, E and H from the street. The Union Market (S2024) shows only in H. E is Kellog’s view of January 1878. C, H and G have no close date. G and B show no sign of the high stores S076 and S081 that stand in C and H, so they are probably older. The white shop at Cherry (S1902) comes from C, H and R, the snow view of January 1880.
 
 ## Pioneer Place and the commercial district
 
@@ -1022,9 +1022,9 @@ The [1876 directory, p. 73](https://cdm16118.contentdm.oclc.org/digital/collecti
 
 The green route follows the four intersections traced from the 1884 Sanborn layer. In `cherry.py`, the cross streets come out at −48.92, −43.21, −31.93 and −16.26 m in model coordinates. The profile is an interpretation of the street and sightlines in Q and R. The implied rise of about 33 m is approximate. The Front Street grade stays fixed. The new slope blends into the neighboring blocks.
 
-Third stood on a false ridge between Columbia and James. S shows the corner of Columbia near the height printed in 1884, 5 m lower. R, T and AL put the foot of the fence east of Third at Cherry 2.7 m lower, which is still 2 m above the printed height, with a steep bank up to the lots. `Third from Columbia to James` in `grades.json` holds these levels. No photograph of June 1878 reaches the crossing, so the street may have been cut between 1878 and 1880. At Fourth, and at Third and James, the same photographs keep the ground 4 to 6 m above the printed heights.
+Third stood on a false ridge between Columbia and James. S shows the corner of Columbia near the height printed in 1884, 5 m lower. R, T and AL put the foot of the fence east of Third at Cherry 2.7 m lower, which is still 2 m above the printed height, with a steep bank up to the lots. `Third from Columbia to James` in `grades.json` holds these levels. No photograph of June 1878 reaches the crossing, so the street may have been cut between 1878 and 1880. At Fourth, and at Third and James, the same photographs keep the ground 4 to 6 m above the printed heights. The foot of the fence at Third and James stands within 0.7 m of the model in AG, AV and AL, three views from 1865 to 1882. The 68 ft printed there in 1888 is 4 m lower, so the street was cut later. The ground below Trinity church is raised by 1 to 1.5 m, to the feet of the houses in J, T and AL.
 
-The houses of the street follow R and Q on the outlines of 1884, with T, AL and AV for the depth. The building at point 224 is one of 20 m with a stepped front, not a narrow shop. The Terry house is a Gothic cottage. S163 on James has its ridge along the slope. S1038 shows only in Q and was gone by January 1880. The undertaker's shop and the shed behind it are in the photographs but not in the print, and may be later than 1878.
+The houses of the street follow R and Q on the outlines of 1884, with T, AL and AV for the depth. The building at point 224 is one of 20 m with a stepped front, not a narrow shop. The Terry house is a Gothic cottage. S163 on James has its ridge along the slope. The barn at Fourth and James (S2023) stands in AG and AV before 1872, in R in January 1880, and on the plan of 1884. S1038 shows only in Q and was gone by January 1880. The undertaker's shop and the shed behind it are in the photographs but not in the print, and may be later than 1878.
 
 Open `?place=cherry&photo=Q&split=1` and compare R, taken a little farther north. Look for the projecting shop signs, timber gallery rail, long side of Yesler Hall, chimney over the hip roof on the right, the bay on the left and the Baptist cupola. The spring-bed and undertaker signs are visible in both. The two photographs share nine measured points and have little separation between their cameras. They are useful for identifying details but weak for determining depth on their own. For the upper slope, S and T add views from across the water. Use `?photo=Q&mark=AEJD7A3BEDGV6` to switch among the cupola observations.
 

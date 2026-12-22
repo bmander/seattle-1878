@@ -50,21 +50,53 @@ def yesler(t):
     flue(a,.72,8.81,h+.32)
 
 def pioneer(t):
-    # AF and AG show three open bays. The controls are on the posts,
-    # not on the wall. The gallery posts sit 12 cm behind the outer edge.
+    # AF, AG and AV, all before 1872. A long front under one roof, with three
+    # open bays let into the middle and a gable at each end. The controls are
+    # on the posts. AF gives the ends of the front, AV and AG eave and ridge.
     posts,w,h=baseline(t,286,300)
-    f=posts.offset(0,1.77)
-    z=h-2.97
-    a,b,c,d=shell(f,w+2.98,7.35,z,h+.85,h+2.89,2,4,True)
-    a.gallery(0,z,w,1.89,h-z,3)
-    a.door(0,z)
-    for s in [-1,1]:
-        a.window(s*2.37,z+.76,.92,1.6,s<0,4,16,2,4,False)
-        c.window(s*2.39,z+1.01,.87,1.45)
-    a.steps(0,-1.89,z,1.52)
-    for side in (b,d):
-        for x in [-1.8,1.64]:side.window(x,z+.9,.86,1.61)
-    flue(a,-2,3.85,h+3.52)
+    wide,deep,recess=13.1,8.6,1.77
+    z,eave,ridge=h-2.97,h+1.2,h+3.3
+    front=posts.offset(-.05,0)
+    f=posts.offset(-.05,recess)
+    room=(wide-w-.3)/2
+    front.start()
+    front.block(0,deep/2,wide,deep,True)
+    south=front.offset(wide/2,deep/2,E)
+    back=front.offset(0,deep,N)
+    north=front.offset(-wide/2,deep/2,W)
+    for side in (south,north):
+        side.wall(deep,z,eave,2,4)
+        side.gable(deep,eave,ridge-eave,4,2)
+        for x in (-2.2,1.9):side.window(x,z+.9,.86,1.61)
+    back.wall(wide,z,eave,2,4)
+    f.wall(w+.3,z,eave,2,4)
+    for s in (-1,1):
+        end=front.offset(s*(wide-room)/2,0)
+        end.wall(room,z,eave,2,4)
+        end.window(0,z+.8,.9,1.6,s<0,4,16,2,4,False)
+        front.offset(s*(wide/2-room),recess/2,-s*E).wall(recess,z,eave,2,4)
+        f.window(s*2.37,z+.76,.92,1.6,s<0,4,16,2,4,False)
+        back.window(s*3.4,z+1.01,.87,1.45)
+    # The band of wall over the open bays.
+    front.start()
+    front.b(2,0,.06,h-.08,w+.3,.16,eave-h+.08)
+    front.start()
+    u=wide/2+.27
+    for v,y in ((-.34,deep/2),(deep+.34,deep/2)):
+        front.face(15,(-u,v,eave-.12),(u,v,eave-.12),(u,y,ridge),(-u,y,ridge))
+        front.face(16,(-u,v,eave-.15),(u,v,eave-.15),(u,y,ridge-.12),(-u,y,ridge-.12),ao=15)
+        front.line(4,(-u,v,eave-.17),(u,v,eave-.17),.06,n=4)
+        for x in (-u,u):front.line(4,(x,v,eave-.17),(x,y,ridge-.06),.06,n=4)
+    f.start()
+    f.b(22,0,-recess/2,z-.218,w+.3,recess,.213)
+    f.start(1)
+    for j in range(4):
+        front.start(1)
+        front.b(4,w*(j/3-.5)+.05,0,z,.15,.15,h-z)
+        front.b(4,w*(j/3-.5)+.05,0,h-.2,.24,.24,.12)
+    f.door(0,z)
+    front.steps(0,0,z,1.52)
+    flue(front,-2,deep/2,h+3.95)
 
 def professor(t):
     # F shows a narrow west gable of two storeys and an attic. Point 260 is

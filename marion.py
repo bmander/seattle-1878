@@ -167,8 +167,9 @@ def building(t,i):
         sheet(2,(4.84,R+1.63,floor+4.48),(7.56,R+1.63,floor+4.48),(6.2,R+1.63,floor+6.85))
         opening(6.2,R+1.63,floor+4.7,.59,1.12,1)
     elif i==68:
-        opening(over,-.46,floor+1.06,1.06,1.84)
-        for u in (5.55,7.40,10.44):opening(u,R,floor+.87,.88,1.95,1)
+        # S gives the sills and the pair of sashes toward the street.
+        opening(over,-.27,floor+1.2,.75,1.52)
+        for u,w in ((5.73,1.5),(7.75,.88),(10.44,.8)):opening(u,R,floor+1.12,w,1.62,1)
         opening(8.94,R,floor,1,2.48,1,door=True)
         steps(8.94,R,.68,True)
     elif i==461:

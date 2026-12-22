@@ -345,6 +345,9 @@ def build_place(t):
   # and the new shop porches and alley at block 28.
   # J, S and T show no green trees on the logged slopes of First Hill.
   plant=not (-275<a<-231 and -601<b<-584) and not any(inside(a,b,ring) for ring in glover.logged())
+  # Nor before the church in J and T, where only bushes stand among the houses.
+  if hypot(a+161.3,b+677.7)<1:plant=False
+  if -190<a<-170 and -656<b<-646:h*=.4
   if plant:h=trees.fit(a,b,h,h*.19,z);plant=h>0
   if plant:L(39,(x,y,z-.71),(x,y,z+h),.021*h,.037,5)
   for k in range(9):

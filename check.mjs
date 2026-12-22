@@ -853,9 +853,10 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   console.log("Verified ground hops, zoom, sky, buildings, occlusion and wharf deck.");
 }
 // Points 243, 244 and 285 are references only. Their solved depths disagree
-// with the map of 1884 and with T, AL or AV.
-assert.equal(controls.size, 169);
-assert.equal(measurements.length, 641);
+// with the map of 1884 and with T, AL or AV. Point 258 joins the gable of S014
+// in AY to other houses in G, AC and BA.
+assert.equal(controls.size, 168);
+assert.equal(measurements.length, 637);
 for (const m of controls.values()) {
   // Rectangular chimney tops are anchored at the center of their caps.
   // Point 100 is the middle of a roof lantern. The survey is good to .9 m in
@@ -2269,7 +2270,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   // Houses in houses/ come and go with their records. The hand-kept register does not.
   const count = stage => sites.filter(s => s.stage === stage && !s.record).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[129,115,22]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[128,116,22]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){

@@ -941,49 +941,6 @@
   },
   {
    "type": "Feature",
-   "id": "S014",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33679188,
-        47.60572375
-       ],
-       [
-        -122.33662363,
-        47.60579623
-       ],
-       [
-        -122.33670223,
-        47.60587968
-       ],
-       [
-        -122.33687048,
-        47.60580719
-       ],
-       [
-        -122.33679188,
-        47.60572375
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S014",
-    "name": "Hovse",
-    "district": "Front Street",
-    "stage": "control",
-    "control_ids": "MS6NEIZZDPNHY",
-    "views": "G AC AY BA",
-    "notes": "",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
    "id": "S063",
    "geometry": {
     "type": "MultiPolygon",
@@ -1193,7 +1150,7 @@
     "stage": "control",
     "control_ids": "NYOI4MRQSRRZ4",
     "views": "F G S AC",
-    "notes": "A single window faces Front. F and S show a row of openings farther up Marion. The offset of the rear wall is uncertain.",
+    "notes": "A single window faces Front. F and S show a pair of sashes, a window, a door and a last window along Marion. The foot of the front agrees with F within 2 px and lies level with the plank walk. S puts it 0.3 to 0.5 m higher. The offset of the rear wall is uncertain.",
     "source": ""
    }
   },
@@ -1649,12 +1606,12 @@
         47.60222212
        ],
        [
-        -122.33422163,
-        47.60218443
+        -122.33425752,
+        47.60216896
        ],
        [
-        -122.33415589,
-        47.60211464
+        -122.33419178,
+        47.60209918
        ],
        [
         -122.3340684,
@@ -1695,7 +1652,7 @@
     "stage": "control",
     "control_ids": "B5YLVYAOW4M3G WDWRYC5DD6TXE FDQBMX4DWXCEK",
     "views": "A E H M N O AI AM",
-    "notes": "E, of January 1878, shows three hooded windows between a bracketed cornice and a canopy. H shows the shingle roof and the chimney behind it. The front is 9.3 m wide in both. The model had 18 m. The rear part is known from the wharf views.",
+    "notes": "E, of January 1878, shows three hooded windows between a bracketed cornice and a canopy. H shows the shingle roof and the chimney behind it. The front is 9.3 m wide in both. H follows the roof back for 10 m at least. The rear part is known from the wharf views.",
     "source": ""
    }
   },
@@ -1824,7 +1781,7 @@
     "stage": "control",
     "control_ids": "AIVQ2JWRNUXDI",
     "views": "C H",
-    "notes": "C and H meet within 3 cm on the south end of its gallery roof and on the hanging board. C and H show a gallery upstairs with bent braces, a boarded parapet that is higher over the south half, and the HARDWARE board hung across the walk. The north end is not clear, and Glover draws another false front there.",
+    "notes": "C and H meet within 3 cm on the south end of its gallery roof and on the hanging board. C and H show a gallery upstairs with bent braces, a boarded parapet that is higher over the south half, and the HARDWARE board hung across the walk. Its parapet stands 1 m higher in H than in C, and the model takes the middle. North of it both views look over open ground to the white side wall of the clock shop, so this is the tall front that Glover draws here.",
     "source": ""
    }
   },
@@ -6775,24 +6732,24 @@
      [
       [
        [
-        -122.33223108,
-        47.60266185
+        -122.33226216,
+        47.60266642
        ],
        [
-        -122.33216475,
-        47.60258404
+        -122.33217513,
+        47.60256435
        ],
        [
-        -122.33208007,
-        47.60261706
+        -122.33207605,
+        47.60260298
        ],
        [
-        -122.3321464,
-        47.60269487
+        -122.33216307,
+        47.60270506
        ],
        [
-        -122.33223108,
-        47.60266185
+        -122.33226216,
+        47.60266642
        ]
       ]
      ]
@@ -6805,7 +6762,7 @@
     "stage": "control",
     "control_ids": "MYJOIE5FEZBYS ALD6OPOBQAQ74",
     "views": "AE AF AG AV",
-    "notes": "Two outside posts fix a 7.01 m span. Four posts visible in AF and AG. Wall setback and roof estimated.",
+    "notes": "AF, AG and AV, all before 1872, show a long house with its ridge along the slope, a gable at each end and three open bays let into the middle of the front. Two outside posts fix the bays at 7.01 m. AF gives the whole front, 13.1 m. AV and AG put the eave near -33.2 and the ridge near -31.1. T, about 1880, shows only its white front between trees. The depth follows the 1884 plan and the back is a guess.",
     "source": ""
    }
   },
@@ -12969,6 +12926,140 @@
     "views": "A F",
     "notes": "F, of June 1878, shows one white front in three steps, highest in the middle, with a door between two windows. The clapboards of its north wall show over the low shed. A looks along the same wall and puts the front 1.2 m farther west than the first estimate. The depth and the back are guesses. A also shows a tall square front farther south, which AC does not show and F hides, so its date is open and it is left out.",
     "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S2024",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33379937,
+        47.60188432
+       ],
+       [
+        -122.33383153,
+        47.60191846
+       ],
+       [
+        -122.33392126,
+        47.6018798
+       ],
+       [
+        -122.33388911,
+        47.60184566
+       ],
+       [
+        -122.33379937,
+        47.60188432
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S2024",
+    "name": "Union Market",
+    "district": "Waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "H",
+    "notes": "H shows a low shop with a hipped roof south of the bracketed one, a board roof on posts round it and the words UNION MARKET on two boards. The eave, the hip and the posts give its place within about 2 m. A brick building stood on this ground by 1884, so H is older than that. No document we hold dates the market. Its depth, back and openings are guesses.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S014",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33697852,
+        47.60584841
+       ],
+       [
+        -122.33693421,
+        47.60580138
+       ],
+       [
+        -122.33677718,
+        47.60586904
+       ],
+       [
+        -122.33682148,
+        47.60591607
+       ],
+       [
+        -122.33697852,
+        47.60584841
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33692075,
+        47.60580718
+       ],
+       [
+        -122.33688217,
+        47.60576622
+       ],
+       [
+        -122.33681487,
+        47.60579521
+       ],
+       [
+        -122.33685345,
+        47.60583617
+       ],
+       [
+        -122.33692075,
+        47.60580718
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33685345,
+        47.60583618
+       ],
+       [
+        -122.33681487,
+        47.60579521
+       ],
+       [
+        -122.33678122,
+        47.60580971
+       ],
+       [
+        -122.3368198,
+        47.60585067
+       ],
+       [
+        -122.33685345,
+        47.60583618
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S014",
+    "name": "House with a steep gable at Front and Spring",
+    "district": "Front Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AC AY",
+    "notes": "AY of 1878 and AC show a narrow steep gable with a finial toward the bay, a lower wing with its roof along the slope to the south, and a porch with white posts in the corner. The 1884 plan has the same L with a porch on the east side of the south wing, and its west wall puts the gable where AY has it, within half a pixel. AC puts it 6 m farther north. Glover draws a house of two storeys with cross gables and a porch round the corner. The model had a square block of two storeys here that AY looks over. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: North side. Back. Openings.",
+    "source": "https://www.loc.gov/item/75696660/"
    }
   },
   {
@@ -27071,49 +27162,6 @@
   },
   {
    "type": "Feature",
-   "id": "S1033",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33446801,
-        47.60292557
-       ],
-       [
-        -122.33439369,
-        47.60284667
-       ],
-       [
-        -122.33421422,
-        47.602924
-       ],
-       [
-        -122.33428854,
-        47.60300289
-       ],
-       [
-        -122.33446801,
-        47.60292557
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S1033",
-    "name": "False front on Front north of Cherry",
-    "district": "Front Street",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a tall building with a false front beside the corner shop on Front. The 1884 plan has a frame building on the lot. The south end of the row is outside the edge of Peterson’s S. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Shop windows.",
-    "source": "https://www.loc.gov/item/75696660/"
-   }
-  },
-  {
-   "type": "Feature",
    "id": "S1034",
    "geometry": {
     "type": "MultiPolygon",
@@ -27629,6 +27677,30 @@
         47.60244517
        ]
       ]
+     ],
+     [
+      [
+       [
+        -122.33180832,
+        47.60240889
+       ],
+       [
+        -122.33178403,
+        47.6023831
+       ],
+       [
+        -122.33174589,
+        47.60239953
+       ],
+       [
+        -122.33177019,
+        47.60242532
+       ],
+       [
+        -122.33180832,
+        47.60240889
+       ]
+      ]
      ]
     ]
    },
@@ -27638,8 +27710,8 @@
     "district": "Jefferson Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "T",
-    "notes": "A broad pale roof stands among the trees south of James in T. The 1884 plan has a dwelling with a north wing at that place. Glover draws a house with a lower part. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Openings. Back.",
+    "views": "J T",
+    "notes": "A dwelling with a north wing on the 1884 plan. T, about 1880, shows its small west gable and the end of its roof above the long roof of the house on James, and J of 1881 the top of the same gable. AV and AG, of the 1860s, do not show it. Glover draws a house with a lower part. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Openings. Back. Porch.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -27652,24 +27724,24 @@
      [
       [
        [
-        -122.33176102,
-        47.60217119
+        -122.33176973,
+        47.60215784
        ],
        [
-        -122.33171386,
-        47.60212113
+        -122.33170399,
+        47.60208805
        ],
        [
-        -122.33165553,
-        47.60214626
+        -122.33163333,
+        47.6021185
        ],
        [
-        -122.33170269,
-        47.60219632
+        -122.33169907,
+        47.60218829
        ],
        [
-        -122.33176102,
-        47.60217119
+        -122.33176973,
+        47.60215784
        ]
       ]
      ]
@@ -27677,12 +27749,12 @@
    },
    "properties": {
     "id": "S1043",
-    "name": "Small house west of Trinity church",
+    "name": "Gabled house below Trinity church",
     "district": "Jefferson Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A small gabled house stands in the open part of the block on the print. The 1884 plan has two small dwellings in line there. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "J T AG AL AV",
+    "notes": "A house of a storey and a half with its ridge along the slope and two windows to the west. It is in AV and AG of the 1860s, in T of about 1880, in AL and in J of 1881. The five views together set its walls within a metre. Glover draws it in the open part of the block, and the 1884 plan has two small dwellings in line there. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back. Porch.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -27695,24 +27767,24 @@
      [
       [
        [
-        -122.33157674,
-        47.60214715
+        -122.33157117,
+        47.60214208
        ],
        [
-        -122.33152386,
-        47.60209101
+        -122.33152115,
+        47.60208898
        ],
        [
-        -122.3314689,
-        47.60211469
+        -122.33146731,
+        47.60211217
        ],
        [
-        -122.33152177,
-        47.60217083
+        -122.33151733,
+        47.60216527
        ],
        [
-        -122.33157674,
-        47.60214715
+        -122.33157117,
+        47.60214208
        ]
       ]
      ]
@@ -27724,8 +27796,8 @@
     "district": "Jefferson Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "T",
-    "notes": "A low building with a pale side wall stands between the house and Trinity church in T. It is on the 1884 plan. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Openings.",
+    "views": "J T AL",
+    "notes": "A low building with a pale side wall stands between the house and Trinity church in T and J. It is on the 1884 plan and on the print. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -27738,48 +27810,48 @@
      [
       [
        [
-        -122.33132527,
-        47.60231627
+        -122.33132813,
+        47.60231931
        ],
        [
-        -122.33126525,
-        47.60225255
+        -122.33128097,
+        47.60226924
        ],
        [
-        -122.33115757,
-        47.60229895
+        -122.33118002,
+        47.60231274
        ],
        [
-        -122.33121759,
-        47.60236267
+        -122.33122718,
+        47.6023628
        ],
        [
-        -122.33132527,
-        47.60231627
+        -122.33132813,
+        47.60231931
        ]
       ]
      ],
      [
       [
        [
-        -122.33136301,
-        47.60231281
+        -122.33123049,
+        47.60229099
        ],
        [
-        -122.33128727,
-        47.6022324
+        -122.33121477,
+        47.6022743
        ],
        [
-        -122.3312581,
-        47.60224497
+        -122.33118112,
+        47.6022888
        ],
        [
-        -122.33133385,
-        47.60232538
+        -122.33119684,
+        47.60230549
        ],
        [
-        -122.33136301,
-        47.60231281
+        -122.33123049,
+        47.60229099
        ]
       ]
      ]
@@ -27791,8 +27863,8 @@
     "district": "Jefferson Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "T",
-    "notes": "A gabled house with a sloping roof in front stands north of Trinity church in T. Glover draws a two-storey house with a lean-to. It may be the rectory. No document we have read says so. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Openings. Use.",
+    "views": "J T AG AL",
+    "notes": "A narrow gabled house of two storeys north of Trinity church. AG, before 1871, shows two windows above two in its west gable. T, AL and J show the same gable. A small porch stands on the south side. It may be the rectory. No document we have read says so. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back. Use.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -27825,54 +27897,6 @@
         47.60210968
        ]
       ]
-     ],
-     [
-      [
-       [
-        -122.33123624,
-        47.60206776
-       ],
-       [
-        -122.33119051,
-        47.60201921
-       ],
-       [
-        -122.33104469,
-        47.60208203
-       ],
-       [
-        -122.33109043,
-        47.60213058
-       ],
-       [
-        -122.33123624,
-        47.60206776
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.33126765,
-        47.60205423
-       ],
-       [
-        -122.33122192,
-        47.60200568
-       ],
-       [
-        -122.33119051,
-        47.60201921
-       ],
-       [
-        -122.33123624,
-        47.60206776
-       ],
-       [
-        -122.33126765,
-        47.60205423
-       ]
-      ]
      ]
     ]
    },
@@ -27883,7 +27907,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "T",
-    "notes": "Number 6 on Glover’s key, at Third and Jefferson. T shows a tall west gable and a lower nave behind it running south, with an aisle roof below. The outline is on the 1884 plan. The tall separate tower in T is left out: the print shows none in 1878. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Windows. Date of the tower.",
+    "notes": "Number 6 on Glover’s key, at Third and Jefferson. T shows the west gable of the nave above a house that stands in front of it. The outline is on the 1884 plan. The bell tower at its south side is a separate record. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -27939,24 +27963,24 @@
      [
       [
        [
-        -122.33055523,
-        47.60200604
+        -122.33053198,
+        47.60200647
        ],
        [
-        -122.33046519,
-        47.60191046
+        -122.33046195,
+        47.60193213
        ],
        [
-        -122.33027675,
-        47.60199165
+        -122.33025556,
+        47.60202105
        ],
        [
-        -122.33036679,
-        47.60208723
+        -122.33032559,
+        47.60209539
        ],
        [
-        -122.33055523,
-        47.60200604
+        -122.33053198,
+        47.60200647
        ]
       ]
      ]
@@ -27969,7 +27993,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "T",
-    "notes": "Number 8 on Glover’s key. A low hipped building with a line of posts along its west side stands at the south end of Third in T, where the 1884 plan has a frame building of this size. A corner of it is one of the points already surveyed for the project. Glover draws a high fence around the yard. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Openings. Rooms. Yard fence.",
+    "notes": "Number 8 on Glover’s key. A low hipped building with a line of posts along its west side stands at the south end of Third in T, which gives the width of its front. The 1884 plan has a frame building there. A corner of it is one of the points already surveyed for the project. Glover draws a high fence around the yard. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Openings. Rooms. Yard fence.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -51611,6 +51635,30 @@
      [
       [
        [
+        -122.33400195,
+        47.60277231
+       ],
+       [
+        -122.33394586,
+        47.60279647
+       ],
+       [
+        -122.3339723,
+        47.60282454
+       ],
+       [
+        -122.33402839,
+        47.60280037
+       ],
+       [
+        -122.33400195,
+        47.60277231
+       ]
+      ]
+     ],
+     [
+      [
+       [
         -122.33407398,
         47.60279353
        ],
@@ -51641,7 +51689,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "R",
-    "notes": "R of January 1880 shows a shed of upright boards behind the shop of Coulter & Shillestad, with a gable roof, a stovepipe and a lower lean-to. No photograph of 1878 looks into this yard and the bird's-eye view leaves it out, so the shed may be later. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Door. Rear walls.",
+    "notes": "R of January 1880 shows a shed of upright boards behind the shop of Coulter & Shillestad, with a gable roof, a stovepipe and a lower lean-to. A dark board wall runs from it to Cherry, beside the white corner shop, where the 1884 plan has a frame building. No photograph of 1878 looks into this yard and the bird's-eye view leaves it out, so the shed may be later. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Door. Rear walls.",
     "source": ""
    }
   },
@@ -51771,6 +51819,202 @@
     "control_ids": "",
     "views": "J R T",
     "notes": "A small house with its long side to the west and a chimney, among brush on the brow of the hill. A long fence climbs from it to the dark house S1402. A sharp view of 1871 or later, one of about 1880 and one of January 1880 show it. Glover leaves it out. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Openings. Depth. Rear walls.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S2020",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33143114,
+        47.60202858
+       ],
+       [
+        -122.33136254,
+        47.60195576
+       ],
+       [
+        -122.33128627,
+        47.60198862
+       ],
+       [
+        -122.33135487,
+        47.60206144
+       ],
+       [
+        -122.33143114,
+        47.60202858
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33146684,
+        47.6020196
+       ],
+       [
+        -122.33144111,
+        47.60199229
+       ],
+       [
+        -122.3314097,
+        47.60200582
+       ],
+       [
+        -122.33143543,
+        47.60203313
+       ],
+       [
+        -122.33146684,
+        47.6020196
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S2020",
+    "name": "Gabled house in front of Trinity church",
+    "district": "Jefferson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "J T",
+    "notes": "A white house of two low storeys with its ridge along the slope, directly west of the church. J of 1881 shows its long west side, and T the roof with the church above it. A small pale lean-to stands at its north-west corner. It is on the 1884 plan. Glover draws a two-storey house with a lean-to there. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back. Openings.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S2021",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33156307,
+        47.60194934
+       ],
+       [
+        -122.33150448,
+        47.60188714
+       ],
+       [
+        -122.33144839,
+        47.6019113
+       ],
+       [
+        -122.33150699,
+        47.6019735
+       ],
+       [
+        -122.33156307,
+        47.60194934
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S2021",
+    "name": "Old boarded house below Trinity church",
+    "district": "Jefferson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "J T",
+    "notes": "A low building of weathered boards with a gabled roof and a chimney, west of the white house. J of 1881 and T of about 1880 show it. It is not on the print or on the 1884 plan. Its boards were old in 1881, so it is taken to have stood in 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Date. Back. Openings.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S2022",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33108461,
+        47.60212189
+       ],
+       [
+        -122.33106531,
+        47.60210141
+       ],
+       [
+        -122.33103503,
+        47.60211446
+       ],
+       [
+        -122.33105432,
+        47.60213494
+       ],
+       [
+        -122.33108461,
+        47.60212189
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S2022",
+    "name": "Bell tower of Trinity church",
+    "district": "Jefferson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "J T V",
+    "notes": "A square white tower with a steep gabled top, on the south side of the nave. T of about 1880 and J of 1881 show it, and V, before the middle of 1879, shows its top. The print draws a small block there and the 1884 plan has a projection. The church added it by 1879 at the latest. Its state in 1878 rests on the print. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Openings. Date.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S2023",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33068621,
+        47.60324907
+       ],
+       [
+        -122.33062118,
+        47.60318004
+       ],
+       [
+        -122.33055052,
+        47.60321049
+       ],
+       [
+        -122.33061554,
+        47.60327952
+       ],
+       [
+        -122.33068621,
+        47.60324907
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S2023",
+    "name": "Barn at Fourth and James",
+    "district": "Cherry & James",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "R AG AV",
+    "notes": "A tall barn of upright boards with a pale south gable, at the north-west corner of the crossing. AV and AG of the 1860s show it, R of January 1880 shows its dark west wall under snow, and the 1884 plan has a building there. It stood through 1878, though Glover leaves it out. The three views agree within half a metre. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors. Back.",
     "source": ""
    }
   }
