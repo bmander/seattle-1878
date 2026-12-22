@@ -147,13 +147,18 @@ const star1878 = [laterStar.xyz[0]+40*.3048, laterStar.xyz[1], -52+9.75];
 const rawRail=controls.get("CW3QZGPZRS442");
 assert.equal(rawRail.i,182);
 const yaw=-32.5*Math.PI/180;
+// F and AR together set the spire of the Brown Church north of the surveyed tip,
+// and F the north gable of S327 south of point 295.
+const surveyedAt = i => [...controls.values()].find(m => m.i === i).xyz;
+const spire1878 = fitWorld(fitSites.S001.points.Tip), gable1878 = [-47.75, -200.685, 1.72];
+for (const [i, at, far] of [[336, spire1878, 1], [295, gable1878, 2.2]]) assert(Math.hypot(...at.map((v,k)=>v-surveyedAt(i)[k])) < far, "Point "+i);
 const railJoint=[rawRail.xyz[0]-.72*Math.cos(yaw)+.22*Math.sin(yaw),
                  rawRail.xyz[1]-.72*Math.sin(yaw)-.22*Math.cos(yaw),rawRail.xyz[2]+.012];
 function checkPoints(sc) {
   for (const mesh of sc.children) {
     const v = mesh.geometry.attributes.position.array;
     for (const mark of controls.values()) {
-      const [x, y, z] = mark.i === 312 ? fittedEast : mark.i === 112 ? star1878 : mark.i === 182 ? railJoint : mark.xyz;
+      const [x, y, z] = mark.i === 312 ? fittedEast : mark.i === 112 ? star1878 : mark.i === 182 ? railJoint : mark.i === 336 ? spire1878 : mark.i === 295 ? gable1878 : mark.xyz;
       for (let i = 0; i < v.length; i += 3) {
         const dx = v[i] - x;
         if (dx * dx > mark.min) continue;
@@ -1050,7 +1055,7 @@ for (const letter of ["W","AR","Z"]) {
   for (const id of ["S273","S274"])
     assert.deepEqual(get(id).points[0].views.map(v=>v.photo.letter), ["G","H","AC","AY"]);
   assert.deepEqual(get("S002").references.map(v=>v.photo.letter), ["Z"]);
-  assert.deepEqual(get("S001").references.map(v=>v.photo.letter), ["AV"]);
+  assert.deepEqual(get("S001").references.map(v=>v.photo.letter), []);
   assert.deepEqual(get("S370").points.map(p=>p.views.length), [18,4]);
   assert.equal(get("S437").points.length,0);
   assert.deepEqual(get("S441").references.map(r=>[r.photo.letter,r.guide]),[["F","madison"],["AL","madison"]]);

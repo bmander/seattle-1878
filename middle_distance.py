@@ -173,9 +173,10 @@ def build(t, house, cap):
             B(4, x + j * w / 2, y + d * 0.5, z - 0.08, 0.076, d + 0.09, 0.147)
         t.rotate()
 
-    # Two controls not previously represented. 296 is known here only from AC.
+    # Point 296 is known here only from AC.
     home(296, 6.8, 10.4, 2.43, W, 1, 2, 1.23)
-    home(295, 8.64, 11.6, 2.82, N, 2, 1, 1.42)
+    # The house at point 295 is in measured.py. Keep the draw of its chimney.
+    U(0, 1)
     # S328 and S331 now stand in houses/campus.json. Keep the draws that follow.
     U(0, 1), U(0, 1)
     count = len(t.footprints) - first

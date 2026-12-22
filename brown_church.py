@@ -1,29 +1,37 @@
 """Brown Church at Second. Local x points uphill, y north, z from the spire tip.
 
-The west peak in AV predates the 1878 wharf view. Retain the existing lot
-and check that peak independently. No photographic control on the doorstep.
+F, of June 1878, shows a flat deck with a white edge over steep slate sides,
+two dormers on the south and a white bay at the back. AR shows the same roof
+from the north. BA and AZ show an earlier low gable, so the mansard was new.
 """
 from math import cos, sin, pi
 from fit_brown import features
 from grades import bench
 
-# Rounded fit from fit_brown.py. Drops from 336, half tower, dormer
-# distances west, offset from ridge, and drop to dormer glass centres.
-dimensions = (7.21, 11.11, 15.05, 1.29, 10.19, 4.38, 4.08, 13.10)
-floor_drop = 19.9
+# Rounded fit from fit_brown.py. First where the spire stands from 336, then
+# the deck west, east, half its width and its drop, the eave out and its drop,
+# half the tower, the drop to its cornice, and the two dormers west.
+shift = (.08, .88, .28)
+dimensions = (-15.32, .98, 3.48, 11.16, .86, 14.94, 1.32, 7.28, 9.98, 4.32)
+floor_drop = 20.18
+
+
+def spire(tip):
+    return [float(a+b) for a,b in zip(tip,shift)]
 
 
 def grade(x,y,h,tip):
-    return bench("brown_church",x-tip[0],y-tip[1],h,tip[2]-floor_drop)
+    return bench("brown_church",x-tip[0],y-tip[1],h,tip[2]+shift[2]-floor_drop)
 
 
 def build(t):
-    X,Y,Z = t.CP[336]
+    X,Y,Z = spire(t.CP[336])
     pts = features(dimensions)
-    bell, ridge, eave, r, *_ = dimensions
-    h, top, base, sill = -eave, -ridge, -bell, -floor_drop
-    west, east, half = -15.28, .72, 5.5
-    cx = (east+west)/2
+    deck_west, deck_east, deck, top, out, eave, r, bell, *_ = dimensions
+    h, top, base, sill = -eave, -top, -bell, -floor_drop
+    # The walls stand under the slate. The eave runs 0.36 m beyond them.
+    west, east, half = deck_west-.5, deck_east+.5, deck+.5
+    cx, long = (east+west)/2, east-west
     wall, trim, paint, roof = 18, 24, 2, 15
 
     def point(x,y,z):
@@ -41,45 +49,69 @@ def build(t):
     def level(n):
         t.chunk(X+cx,Y,n)
 
-    # Continuous skirt on the downhill side. Keep the openings and the
-    # silhouette resident even when the trim and fine joinery stream out.
+    def ring(grow,z):
+        """Corners of the deck moved outward."""
+        a,b,c = deck_west-grow,deck_east+grow,deck+grow
+        return [(a,-c,z),(b,-c,z),(b,c,z),(a,c,z)]
+
+    # Keep the openings and the silhouette resident even when the trim and
+    # fine joinery stream out.
     level(0)
-    t.footprints.append([X+cx,Y,16,11,0])
-    t.block(X+cx,Y,16,11)
-    t.block(X+(east+r)/2,Y,r-east,2*r)
-    box(22,cx,0,sill-4,15.85,10.85,4)
-    box(wall,cx,0,sill,16,11,h-sill)
-    for x in [west,east]:
-        face(wall,(x,-half,h),(x,half,h),(x,0,top))
+    t.footprints.append([X+cx,Y,long,2*half,0])
+    t.block(X+cx,Y,long,2*half)
+    box(22,cx,0,sill-4,long-.15,2*half-.15,4)
+    box(wall,cx,0,sill,long,2*half,h-sill)
+    lower, upper = ring(.56,h+.06), ring(-.14,top-.3)
+    for i in range(4):
+        face(roof,lower[i-1],lower[i],upper[i],upper[i-1])
+    # A white cornice closes the slate, and the deck lies inside it.
+    box(4,cx,0,top-.34,deck_east-deck_west-.12,2*deck-.12,.2)
+    box(4,cx,0,top-.16,deck_east-deck_west,2*deck,.16)
+    box(roof,cx,0,top,deck_east-deck_west-.3,2*deck-.3,.03)
+    # The eave is a gutter on a boxed soffit.
+    box(paint,cx,0,h-.1,deck_east-deck_west+2*out,2*(deck+out),.16)
+    box(trim,cx,0,h-.33,long+.3,2*half+.3,.24)
     for j in [-1,1]:
-        face(roof,(-15.63,0,top),(1.07,0,top),(1.07,j*5.85,h),(-15.63,j*5.85,h))
-        box(trim,cx,j*5.8,h-.16,16.73,.14,.18)
-        for x in [-15.63,1.07]:
-            face(trim,(x,0,top+.02),(x,j*5.87,h+.02),(x,j*5.87,h-.19),(x,0,top-.19))
-        box(trim,cx,j*half,sill-.14,16.09,.18,.2)
+        box(trim,cx,j*half,sill-.14,long+.09,.18,.2)
         for x in [west+.09,east-.09]:
             box(trim,x,j*half,sill,.19,.15,h-sill)
-        box(trim,cx+j*8,0,sill-.14,.18,11,.2)
+        box(trim,cx+j*long/2,0,sill-.14,.18,2*half,.2)
 
-    # A single tall vent per face above a square tower. The pale spire
-    # starts on a square skirt and folds into an eight-sided needle.
-    box(22,0,0,sill-1,2*r-.08,2*r-.08,1)
-    box(wall,0,0,sill,2*r,2*r,top-sill)
-    box(trim,r,0,sill-.14,.18,2*r,.18)
+    # The white bay under the back eave, seen in F over the shrubs. Its door,
+    # the landing and what carries them below the shrubs are inferred.
+    back, v, w = west-1.2, .65, 4.5
+    foot = -18.45
+    t.footprints.append([X+west-.6,Y+v,1.2,w,0])
+    t.block(X+west-.6,Y+v,1.2,w)
+    box(paint,west-.6,v,foot,1.2,w,h-.34-foot)
+    box(22,west-.6,v,sill-4,1.1,w-.1,foot-sill+4)
+    box(5,back-.02,v+.3,foot+.02,.06,.86,2.55)
+    for j in [-1,1]:
+        box(4,back,v+j*(w/2-.09),foot,.1,.2,h-.4-foot)
+        box(4,back-.04,v+.3+j*.5,foot,.1,.13,2.62)
+    box(4,back-.04,v+.3,foot+2.57,.12,1.2,.13)
+    box(4,back-.45,v,foot-.24,1,w+.1,.24)
+    for j in range(5):
+        y = v+(j-2)*(w-.1)/4
+        box(4,back-.88,y,foot-.75,.11,.11,.55)
+        box(23,back-.88,y,sill-4,.14,.14,foot-sill+3.3)
+    box(4,back-.88,v,foot-.8,.09,w,.1)
+
+    # A tall vent in each face of the square white tower. The spire starts on
+    # a square skirt, folds into an eight-sided needle and ends in a dark rod.
     box(1,0,0,top,2*r,2*r,base-top)
-    for z,span,depth in [(top-.13,r+.14,.2),(base-.23,r+.12,.13),(base-.1,r+.21,.14)]:
+    for z,span,depth in [(top,r+.1,.18),(base-.23,r+.12,.13),(base-.1,r+.24,.14)]:
         box(paint,0,0,z,2*span,2*span,depth)
+    def eight(a,z,radius):
+        return (radius*cos(a),radius*sin(a),z)
     for i in range(8):
         a,b = i*pi/4,(i+1)*pi/4
-        def ring(t,z,radius):
-            return (radius*cos(t),radius*sin(t),z)
-        def skirt(t):
-            return ring(t,base+.04,(r+.17)/max(abs(cos(t)),abs(sin(t))))
-        p,q = ring(a,base+.65,r+.025),ring(b,base+.65,r+.025)
-        face(1,skirt(a),skirt(b),q,p)
-        face(1,p,q,(0,0,-.65))
-    rod(14,(0,0,-.93),(0,0,0),.044)
-    rod(14,(0,-.25,-.33),(0,.25,-.33),.036)
+        def skirt(a):
+            return eight(a,base+.04,(r+.2)/max(abs(cos(a)),abs(sin(a))))
+        rows = [[skirt(k),eight(k,base+.55,r*1.22),eight(k,base+1.8,r*.98),eight(k,0,.16)] for k in (a,b)]
+        for p,q,u,v1 in zip(rows[0],rows[1],rows[1][1:],rows[0][1:]):
+            face(1,p,q,u,v1)
+    rod(5,(0,0,-.1),(0,0,1.8),.12)
 
     # Work in elevation coordinates so the glazing has consistent UVs
     # on both gables, both long walls and all four faces of the lantern.
@@ -114,36 +146,35 @@ def build(t):
 
     for j in [-1,1]:
         for axis in ['x','y']:
-            opening(axis,j,0,r,(top+base)/2-1.02,.96,2.04,5,True)
-        for i in range(5):
-            opening('y',j,cx+(i-2)*2.91,half,sill+1.02,1.09,3.04,7 if i%2 else 6)
-        for end in [-1,1]:
-            opening('x',end,3.29*j,east if end>0 else -west,sill+1.02,1.09,3.04,6)
+            opening(axis,j,0,r,-10.05,.98,2.2,5,True)
+        # F shows the white frame nearest Second, AR two more on the north.
+        for i in range(4):
+            opening('y',j,-3.7-3.2*i,half,-18.85,1.05,3.2,7 if i%2 else 6)
+        opening('x',1,2.45*j,east,-18.85,1.05,3.2,6)
         for end in ['west','east']:
             x,v,k = pts[('North' if j>0 else 'South')+' '+end+' dormer']
             level(0)
-            # Cheeks die into the main roof. The windows sit just above it.
+            # A box stands on the slate. Its back is lost in the roof.
+            a,b = k-1.15,k+1.0
+            box(1,x,j*(abs(v)-.45),a,1.3,.9,b-a)
             for s in [-1,1]:
-                a = x+.54*s
-                face(1,(a,v,k-.83),(a,v,k+.89),(a,j*1.4,k+.89))
-                face(roof,(x,v+j*.14,k+1.21),(a+.12*s,v+j*.14,k+.87),
-                     (a+.12*s,j*1.4,k+.87),(x,j*1.05,k+1.21))
-                rod(paint,(x,v+j*.14,k+1.21),(a+.12*s,v+j*.14,k+.87),.065)
-            face(1,(x-.54,v,k+.85),(x+.54,v,k+.85),(x,v,k+1.21))
-            opening('y',j,x,abs(v),k-.71,.83,1.42,7)
+                face(roof,(x,v+j*.13,b+.36),(x+.78*s,v+j*.13,b-.03),(x+.78*s,j*2.9,b-.03),(x,j*2.9,b+.36))
+                rod(paint,(x,v+j*.13,b+.34),(x+.76*s,v+j*.13,b-.04),.065)
+            face(1,(x-.65,v,b),(x+.65,v,b),(x,v,b+.33))
+            opening('y',j,x,abs(v),k-1.0,.74,1.85,7)
 
     # Entrance and stair are inferred. Return exactly the same treads
     # for the walking surface that we render here.
     level(0)
-    box(5,r,0,sill,.15,1.94,3.16)
+    box(5,east,0,sill,.15,1.94,3.16)
     for j in [-1,1]:
-        box(12,r+.09,j*.406,sill,.085,.79,2.56)
-        box(trim,r+.11,j*.9,sill,.19,.17,3.13)
-    box(trim,r+.12,0,sill+3.1,.21,2.1,.17)
-    face(9,(r+.1,-.8,sill+2.62),(r+.1,.8,sill+2.62),
-         (r+.1,.8,sill+3.05),(r+.1,-.8,sill+3.05),uv=True)
+        box(12,east+.09,j*.406,sill,.085,.79,2.56)
+        box(trim,east+.11,j*.9,sill,.19,.17,3.13)
+    box(trim,east+.12,0,sill+3.1,.21,2.1,.17)
+    face(9,(east+.1,-.8,sill+2.62),(east+.1,.8,sill+2.62),
+         (east+.1,.8,sill+3.05),(east+.1,-.8,sill+3.05),uv=True)
     steps=[]
-    for i,(a,b) in enumerate([(r,r+1.25),(r+1.25,r+1.59),(r+1.59,r+1.93)]):
+    for i,(a,b) in enumerate([(east,east+1.25),(east+1.25,east+1.59),(east+1.59,east+1.93)]):
         z=sill-.18*i
         box(22,(a+b)/2,0,z-.55,b-a,2.56,.53)
         box(20,(a+b)/2,0,z-.06,b-a+.04,2.61,.06)
@@ -151,31 +182,29 @@ def build(t):
     level(1)
     for j in [-1,1]:
         for k in [.22,1.27]:
-            box(13,r+.15,j*.406,sill+k,.04,.56,.85)
-        box(14,r+.19,j*.115,sill+1.12,.07,.075,.16)
-        for a in [r,r+1.18,r+1.89]:
-            box(trim,a,j*1.23,sill-.54,.105,.105,1.44 if a<r+1.8 else 1.07)
-        box(trim,r+.59,j*1.23,sill+.86,1.31,.13,.1)
-        rod(trim,(r+1.18,j*1.23,sill+.91),(r+1.89,j*1.23,sill+.54),.06)
+            box(13,east+.15,j*.406,sill+k,.04,.56,.85)
+        box(14,east+.19,j*.115,sill+1.12,.07,.075,.16)
+        for a in [east,east+1.18,east+1.89]:
+            box(trim,a,j*1.23,sill-.54,.105,.105,1.44 if a<east+1.8 else 1.07)
+        box(trim,east+.59,j*1.23,sill+.86,1.31,.13,.1)
+        rod(trim,(east+1.18,j*1.23,sill+.91),(east+1.89,j*1.23,sill+.54),.06)
         for x in [-r,r]:
             box(paint,x,j*r,top,.145,.145,base-top)
-        box(trim,r,j*r,sill,.16,.16,top-sill)
         # Tall exposed western foundation with a timber water table.
         for i in range(8):
-            box(23,west+i*2.12,j*5.45,sill-3.95,.16,.16,3.94)
+            box(23,west+i*2.12,j*(half-.05),sill-3.95,.16,.16,3.94)
         for i in range(4):
             x = west+2.12*i
-            rod(23,(x,j*5.52,sill-.24),(x+2.12,j*5.52,sill-1.97+i*.29),.085)
-    for i in range(12):
-        box(23,west+.035,-5.28+i*.96,sill-3.95,.21,.16,3.94)
+            rod(23,(x,j*(half+.02),sill-.24),(x+2.12,j*(half+.02),sill-1.97+i*.29),.085)
+    for i in range(9):
+        box(23,west+.035,-half+.2+i*(half-.2)/4,sill-3.95,.21,.16,3.94)
     for i in range(1,16):
-        box(16,west+.068,0,sill-.20*i,.032,10.81,.024)
+        box(16,west+.068,0,sill-.20*i,.032,2*half-.19,.024)
     level(2)
-    for i in range(1,24):
+    for i in range(1,26):
         z = sill+.194*i
         for j in [-1,1]:
-            box(22,cx,j*half,z,16,.031,.018)
-            box(22,cx+j*8,0,z,.031,11,.018)
-        box(22,r,0,z,.031,2*r,.018)
+            box(22,cx,j*half,z,long,.031,.018)
+            box(22,cx+j*long/2,0,z,.031,2*half,.018)
     level(0)
     return dict(origin=[X,Y],axis=[1,0],width=1.28,treads=steps)
