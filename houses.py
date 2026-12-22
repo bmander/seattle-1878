@@ -369,6 +369,8 @@ def check(only=None):
     fixed = {s['id']: s for s in json.loads((here/'register.json').read_text()) if s.get('parts')}
     roads = [(np.array(a), np.array(b), r['halfWidth'] if 'halfWidth' in r else r.get('width', 12)/2)
              for r in json.loads((here/'public/survey/streets.json').read_text())['roads'] for a, b in zip(r['points'], r['points'][1:])]
+    from pioneer_place import world
+    creek = [(*world(u, v), 1.6, 1.6, 0) for u, v, _ in baked()['place']['creek']['profile']]
     made = {}
     for key, q in records().items():
         def say(text):
@@ -413,6 +415,8 @@ def check(only=None):
                 into = half-np.hypot(*(np.array(part[:2])-a-t*(z-a)))
                 if into > 0:
                     say(f'stands in a street, {into:.1f} m in')
+            if any(hypot(part[0]-c[0], part[1]-c[1]) < 30 and depth(part, c) > 0 for c in creek):
+                say('stands in the creek')
         for other, rows in [(k, s['parts']) for k, s in fixed.items()]+[(k, r) for k, r in made.items() if k != key]:
             into = max((depth(p, r) for p in made[key] for r in rows if hypot(p[0]-r[0], p[1]-r[1]) < 60), default=-1)
             if into > .3:

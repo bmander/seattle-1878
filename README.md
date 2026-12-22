@@ -628,7 +628,7 @@ Streets and cleared land beyond the surveyed streets come from Glover's print of
 
 All 964 buildings that we count on the print have a place in the model. A second pass over the whole print, with every counted building marked, added eight to the first count. Three of those already stood in the model.
 
-A [newspaper notice of Glover’s sketch](https://pauldorpat.com/2009/10/13/another-edge-clipping-1878/) gives it “more than 1,200 buildings”. The notice was written to win subscribers for the print. The count here takes a house and its wings as one building, and counts only what the lithograph shows. We have found no list of the buildings of 1878 to settle the difference.
+A [newspaper notice of Glover’s sketch](https://pauldorpat.com/2009/10/13/another-edge-clipping-1878/) gives it “more than 1,200 buildings”. The count here takes a house and its wings as one building. Counted by separate roofed blocks, with each wing, addition and shed by itself, the same buildings come to 1,202. The notice may have counted that way. We have found no list of the buildings of 1878 to prove it.
 
 S1708 is a small tower on the wharf at Columbia. S, of 1880 or 1881, shows none there. No photograph dated 1878 covers its place, so the print decides.
 
