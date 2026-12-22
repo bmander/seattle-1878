@@ -191,7 +191,8 @@ def coast(x, y, r):
     t = json.load(gzip.open("public/coast/index.gz"))
     edge = RegularGridInterpolator((t["ys"], t["xs"]), t["grid"])
     ax = np.clip(x, -325, 155)
-    ay = np.clip(y, -870, 700)
+    # East of the town its grid reaches a little farther south.
+    ay = np.clip(y, np.where(x >= 155, -944, -870), 700)
     z = edge((ay, ax)) - TIDE
     # Meet the edge of the walkable town within a block.
     h = mix(z, h, ease(0, 90, np.hypot(x - ax, y - ay)))
@@ -210,12 +211,12 @@ def coast(x, y, r):
     near = np.arange(-16, 17, 2)
     low = np.min(
         [
-            edge((np.clip(ay + v, -870, 700), np.clip(ax + u, -325, 155)))
+            edge((np.clip(ay + v, -944, 700), np.clip(ax + u, -325, 155)))
             for u, v in [*((n, 0) for n in near), *((0, n) for n in near)]
         ],
         axis=0,
     )
-    h = np.where(inside, low - TIDE - 0.05, h)
+    h = np.where(inside | ((x == 155) & (y > -960) & (y < 0)), low - TIDE - 0.05, h)
     return np.where(inside & (x > -325) & (x < 155) & (y > -870) & (y < 700), np.nan, h)
 
 
