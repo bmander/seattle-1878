@@ -35,7 +35,7 @@ levels=grades["south_end"]
 fences=json.loads((Path(__file__).resolve().parent/'fences_south.json').read_text())
 # Rows of the schedule changed after a photograph, and the draws of the
 # random stream their windows used before. The rest of the town keeps its own.
-REDRAWN={407:26,408:0,409:16,410:0,413:64,415:30,416:30,418:74}
+REDRAWN={407:26,408:0,409:16,410:0,413:64,415:30,416:30,418:74,423:18}
 
 def interp(x,p):
  i=min(len(p)-2,max(0,bisect_right([q[0] for q in p],x)-1))
@@ -137,7 +137,7 @@ def schedule(cp):
   (420,'Railway · engine house',142,-397.5,12.4,33,pi,-51.16,-45,-47.6,22,'engine','AQ AS AT AU',[54],'Long board shed with a row of windows and a vent on the ridge. The north end agrees in AQ and AS, the south end in AQ and AT. AQ and AT also show a second, higher shed at the south end. It is left out, because no view before 1880 has it. The print of 1878 draws open water south of the track here, and W, of 1877 to 1879, sees only trees in this direction. It therefore shows only with the photographs of 1880 and later.'),
   (421,'King Street · trackside cabin',104.5,-384.6,6.1,8,pi/2,-51.16,-46.5,-48.3,23,'work','AS',[],'The board shed right of the tracks in AS of October 1880, on the lumber deck. The print of 1878 draws no building beside the track here, so it shows only with the photographs of 1880 and later.'),
   (422,'Railway · white office',110.6,-391.6,4.1,6,pi/2,-51.16,-46.8,-47.75,1,'cottage','AS',[],'The small white building behind the board shed in AS of October 1880. Its use is inferred. The print of 1878 does not draw it, so it shows only with the photographs of 1880 and later.'),
- (423,'Sash and door works',m+9,n+15.7,18,31.4,0,-51.16,-42.42,z,22,'factory','AT AQ AU',[35,39,40,52],'Sign ends, eave and smokestack are anchored. Earlier works interpreted from the 1880 print. The later outer sawmill and tower are omitted. W, taken before the fire of July 1879, has open bay here, so it is older than the works that the print of 1878 draws.'),
+ (423,'Sash and door works',m+9,n+15.75,18,19.7,0,-51.16,-42.42,z,22,'factory','AT AQ AU',[35,39,40,52],'The sign ends, the eave and the smokestack are anchored. AQ of 1883 and a stereo view of the coal wharf, labelled about 1878, both show the north gable at the smokestack, with a lean-to under it. In the stereo view the south end is a gable as well. AT of October 1880 and AQ show a hipped addition of six metres there, so the addition appears only with the later photographs. The openings are interpreted. W, taken before the fire of July 1879, has open bay here, so it is older than the works that the print of 1878 draws.'),
  ]
 
 def build(t,frame,register,barrier,cp,g):
@@ -525,6 +525,20 @@ def build(t,frame,register,barrier,cp,g):
   pole(22,(U,V,H-.25),(U+1.64,V,H-2.65),.068,None,4)
  box(2,(a+c)/2,(b+d)/2,(h+k)/2-1.46,.35,b-d,1.46)
  t.bins[t.tile][2].append(['SASH & DOOR FACTORY',*t.transform(x+(a+c)/2-.188,y+(b+d)/2),(h+k)/2-.73,'W',b-d,1.47,t.angle])
+ # The hipped addition at the south end, and the lean-to at the north gable.
+ m,n,z=cp(35);l,r,far,near=m,m+18,n,n+5.9;ridge=-42.42;top=(m+9,near,ridge)
+ t.mask=64
+ box(22,m+9,(far+near)/2,-51.16,18,near-far,z+51.16)
+ for q in ((l-.28,near),(l-.28,far-.2),(r+.28,far-.2)),((r+.28,far-.2),(r+.28,near)):
+  for (a,b),(c,d) in zip(q,q[1:]):F(15,p(a,b,z-.12),p(c,d,z-.12),p(*top))
+ t.mask=0
+ l,r,near,far=m+.1,m+13,n+25.65,n+31.6;low=z-1.9
+ register(x+(l+r)/2,y+(near+far)/2,r-l,far-near,'')
+ box(22,(l+r)/2,(near+far)/2,-51.4,r-l,far-near,low+51.4)
+ for u in (l,r):F(22,p(u,near,low),p(u,far,low),p(u,near,z-.15))
+ F(15,p(l-.2,near,z-.02),p(r+.2,near,z-.02),p(r+.2,far+.25,low+.03),p(l-.2,far+.25,low+.03))
+ for k in range(1,ceil((r-l)/.4)):box(16,l+.4*k,far+.012,-51.2,.03,.026,low+51.1)
+ box(16,m+4,far+.03,-51.16,2.6,.09,2.4)
  a,b,h=cp(52)
  box(17,a,b,-51.28,1.43,1.46,4.73)
  pole(5,(a,b,-46.55),(a,b,h),.52,.34,11)
