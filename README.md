@@ -855,7 +855,7 @@ The photograph fixes the direction of a house to about a metre and its distance 
 * S1316, S1317 and S1322 keep their distance and move 4 to 7 m along the slope. S1311 and S1316 are lower than Glover draws them. S1344 has two full storeys.
 * Watkins 5213 shows S1328, S1336 and S1337.
 * The narrow white gable of S1024 is in S, 5211, T and AL. The four rays meet within a metre on its lot of 1884. It had been taken for a later gable on S496, which stands in front of it.
-* Nine houses of the print are left out: S1357, S1358, S1368, S1382, S1383, S1385 to S1387 and S1408. S, of the summer of 1878, shows the ground of S1357, S1358 and S1385 to S1387 with no house on it. F of June 1878 shows the first two as well. For the other four the brow or trees stand in the way in S, and the reason is the bare slope or skyline in two or more photographs of 1880 to 1882, so a house pulled down by then is not excluded. `glover/hill.json` gives the reason for each.
+* Five houses of the print are left out: S1357, S1358 and S1385 to S1387. S, of the summer of 1878, shows their ground with no house on it, and F of June 1878 shows the same for the first two. `glover/hill.json` gives the reason for each. S1368, S1382, S1383 and S1408 stay, although photographs of 1880 to 1882 show bare ground or skyline there. In the views of 1878 the brow or trees hide their ground, so nothing of that year overrules the print. They may have gone by 1880.
 * S shows S1776, S1880 and S1881, which Glover does not draw, so they stood in 1878.
 * Most other small houses of the slope are behind trees, behind the brow or lost among other roofs. Their records say so.
 
