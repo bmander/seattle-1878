@@ -240,7 +240,7 @@ export function chapters(site) {
   if (["S095","S098","S104","S144","S145","S146","S147","S148","S149","S387","S388","S389","S390"].includes(id))
     add("Pioneer Place | Mill Street south side","Mill Street toward Commercial");
   if (district === "Mill & Commercial") add("Pioneer Place and the commercial district");
-  if (["S382","S383","S384","S385","S386","S381"].includes(id)) add("First six studies");
+  if (["S382","S383","S384","S385","S381"].includes(id)) add("First five studies");
   if (["P01","P02"].includes(id)) add("Two earlier gables near Mill","The capped gable and its yard");
   if (district === "Lava Beds" || ["S429","S430","S431"].includes(id))
     add("The Lava Beds · looking north on South Second","How the foreground fits P");

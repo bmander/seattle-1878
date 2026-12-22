@@ -571,7 +571,7 @@ For S390, `western_picks()` intersects rays with an assumed wall at v = −10.92
 
 On S104 the Mill face runs between finials 183 and 143. In K the eastern tip of the cover at (478, 492) projects about 3.79 m from the wall and 4.81 m above the floor if it ends in the same plane as the eastern finial. Arched heads near x = 609, 630, 658, 713 and 780 determine the irregular spacing of the upper windows. The model retains the existing estimate for the Commercial return.
 
-### First six studies
+### First five studies
 
 | Site | Source | What constrains it |
 |---|---|---|
@@ -580,7 +580,6 @@ On S104 the Mill face runs between finials 183 and 143. In K the eastern tip of 
 | S383 · Pioneer house | AF, AG | Outer post tops fix 7.01 m across a three-bay porch. The wall is set back an estimated 1.77 m. |
 | S384 · San Francisco Hotel | AH, AB | Two storeys per project owner. AH records the earlier gallery and balcony. The chimney cap is the single solved point. |
 | S385 · Clock shop on Front | C, G, H, S | The clock is measured. Shop walls, occupant and date are uncertain. |
-| S386 · Low board shed | X | Four roof picks in fit_crossing.py constrain the roof at assumed northing 167 m. The 0.50 px residual per coordinate describes the fit to those picks, with no independent depth check. |
 
 ### San Francisco Hotel grade
 
@@ -622,7 +621,9 @@ The shore north of Seneca follows the high-water line of the 1884 and 1888 sheet
 
 Streets and cleared land beyond the surveyed streets come from Glover's print of 1878, with street lines from the later sheets. They are listed in `glover/ground_town.json`. A street appears there only if the print draws it as opened. The railway from the Pike Street bunkers to Lake Union leaves town on the line of today's Westlake Avenue. Its course beyond the edge of the woods continues that line.
 
-`foliage.py` plants the land that no photograph shows. None of its plants is evidence. The print suggests the pattern: rows of small round trees around the houses, tall firs left standing among the lots, brush on the bluff, and unbroken forest from about Tenth eastward and north of Cedar. Stumps, felled trunks and dead firs follow Peterson's view No. 1 of 1878 and a view of the shore from about 1881. Firs stand on the bluff north of Pike as in the Peterson view of about 1876. Hand-placed trees in the photographed part stay as they were. Nothing is planted in a street, against a wall or between a camera and a point measured in its photograph. The firs behind First Hill are held below the skyline of Peterson's panorama.
+`foliage.py` plants the land that no photograph shows. None of its plants is evidence. The print suggests the pattern: rows of small round trees around the houses, tall firs left standing among the lots, brush on the bluff, and unbroken forest from about Tenth eastward and north of Cedar. Stumps, felled trunks and dead firs follow Peterson's view No. 1 of 1878 and a view of the shore from about 1881. Firs stand on the bluff north of Pike as in the Peterson view of about 1876. Nothing is planted in a street, against a wall or between a camera and a point measured in its photograph. The firs behind First Hill are held below the skyline of Peterson's panorama.
+
+`trees.py` then tests every tree against F, S, V and W, the four photographs that look over the town. `trees.json` outlines the dark masses of foliage in each. A tree that would stand before a wall, a roof or the sky in one of them is made lower, or left out. This applies to the hand-placed trees as well. About one tree in nine is left out for this reason and as many are lowered. Run it after `town.py` when houses or plants have moved, then run `town.py` again.
 
 ### Where the photographs and the print disagree
 
@@ -654,9 +655,15 @@ Of the 704 houses in `houses/`, 550 rest on the print alone for their shape. The
 
 Fourteen early sites below Pike and at University stood on guessed depths. Drawn over V, W, X, Y and Z, nine had nothing to show for them. S282, S283 and S292 stood on open field, S280 matched no roof, S329 and S335 repeated S851 and S828, and S332–S334 were roofs further off. They are gone. S281, S284, S285, S286 and S330 are rebuilt from the photographs in `houses/campus.json`.
 
+The hill was then tested in the same way from F, S, V and W, strip by strip. The town was drawn from the camera of each photograph and compared with it roof by roof. Thirty-nine of the first estimates were wrong. The house that the photograph shows now stands in place of 35 of them. The other four, S321, S471, S472 and S488, matched nothing and are gone. S244 and S268 are review sites now: the photographs nearest 1878 show open ground there.
+
 The first model had a false ridge between Third and Fifth south of James. At Fourth and Jefferson it stood 12 m above the 80 ft printed there in 1888. T gives an independent check. On the lower slope the gable of S1329 falls on the white gable in T without being moved, where before it stood 8 m too high, and the courthouse meets its own foot. `jefferson` in `grades.json` lowers the ground.
 
-Elsewhere the ground still differs from the heights printed in 1888 and 1893. It is up to 6 m higher along Third and Fourth from Marion to James, and 2 to 5 m off at some crossings of Second and on Denny Hill. There the photographs of surveyed houses fix the older ground, or disagree among themselves, and the streets may have been cut before the maps were made.
+East of Fifth the first model was up to 9 m too low. The modern relief there has the cut of Interstate 5 in it. `farfield.py` now fills the cut with a surface through the printed heights, and the two agree to about 0.6 m.
+
+Second Avenue from Spring to Union was up to 5 m too high. The heights circled in 1888 agree with the feet of the houses and fences in V, W and AY. `second_avenue` in `grades.json` sets the ground by those heights. `third_avenue` raises two slopes that F and S show 1 to 3 m higher.
+
+Elsewhere the ground still differs from the heights printed in 1888 and 1893. It is up to 6 m higher along Third and Fourth from Marion to James, and 2 to 5 m off at some crossings on Denny Hill. There the photographs of surveyed houses fix the older ground, or disagree among themselves, and the streets may have been cut before the maps were made.
 
 The ground between Second and Third at Union was about 3 m too high. V and X agree with the 100 and 114 ft printed at its corners in 1888. `below_union` in `grades.json` lowers it.
 
@@ -899,11 +906,11 @@ Run `python3 methodist_study.py` with NumPy and SciPy to reproduce the local cam
 
 ### South of Columbia · block 31
 
-[Walk to the southeast corner of Second and Columbia](http://127.0.0.1:3000/?place=southColumbia), [look along the church row](http://127.0.0.1:3000/?place=churchRow) or [compare the three roofs](http://127.0.0.1:3000/survey/block31.html). The two-window gable of the parsonage opposite S485 gives the best starting point. Find it just left of the Methodist church in [Peterson S](http://127.0.0.1:3000/?photo=S&mark=block31).
+[Walk to the southeast corner of Second and Columbia](http://127.0.0.1:3000/?place=southColumbia), [look along the church row](http://127.0.0.1:3000/?place=churchRow) or [compare the roofs](http://127.0.0.1:3000/survey/block31.html). The two-window gable of the parsonage opposite S485 gives the best starting point. Find it just left of the Methodist church in [Peterson S](http://127.0.0.1:3000/?photo=S&mark=block31).
 
 * **S497, the parsonage.** Follow the west peak in S to the white gable in [T](http://127.0.0.1:3000/?photo=T&mark=S497). The fitted point projects about 3 scan pixels from the peak picked independently in [AL from King Street](http://127.0.0.1:3000/?photo=AL&mark=S497). The rays from S and T meet at about 21°. Moving the T pick just two pixels to the right shifts the fitted peak by 0.84 m. AM and AD offer possible earlier glimpses but disagree by 11 and 52 pixels respectively. The [1884 Sanborn plan](https://www.loc.gov/item/sanborn09315_001/) gives the two-sided porch and rear wing. At the right edge of [Peiser’s 1886 view](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2226), a stair rises from the fenced path to a porch with cutout brackets.
 * **S498, probably the Atwood house.** The lower of the two white triangles immediately south of the church appears above dark foliage. The tentative match in [AD](http://127.0.0.1:3000/?photo=AD&mark=S498) misses by 26 pixels, with a gap of 1.1 m between the two sightlines. The upper triangle is already represented by S429.
-* **S499, [up Columbia](http://127.0.0.1:3000/?place=columbiaHill).** A partly hidden gable in S lines up with a small peak in T. The possible peak in AL lies about 9 pixels away. The 1884 plan labels this site as a boarding house. The connection between the lower gable and the long roof behind it is an interpretation.
+* **S499, [up Columbia](http://127.0.0.1:3000/?place=columbiaHill).** The gable partly hidden in S is now drawn from the photographs in `houses/`. The 1884 plan labels this site as a boarding house.
 
 S and T give evidence from 1880 or later. The [caption on the close view](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2216) dates the corner parsonage to 1875 and names the house beyond the church as the Atwood house. The identification of S498 with that house remains tentative. The church and parsonage are [shown together here](http://127.0.0.1:3000/survey/methodist/index.html). Fences, garden trees, wing depths and lot grades are approximate.
 
@@ -913,7 +920,7 @@ Run `python3 south_columbia.py` to reproduce the sightline checks. Each fit take
 
 [Peterson’s wharf view](http://127.0.0.1:3000/?photo=F) is dated June 1, 1878 in Viewfinder, a month after the evening of the walk. Start at the low white gallery above the Frye house, follow the slope past the square tower, then look below the twin gables. Four small shore buildings meet the water at the right edge. The dark trees between the roofs leave a clear diagonal up Madison.
 
-S455–S483 were 29 estimated sites. S461 and S462 now use the Marion study above, and S459 and S469 are in `houses/`. Each of the other 25 begins with a roof pick in the 1600 × 905 scan. The street grid, terrain, available space and plausible wall height constrain the distance along each ray. The register names describe visible shapes. They do not identify the residents. Windows, doors, hidden walls and the extent of the platforms are provisional.
+S455–S483 began as 29 estimated sites, each from one roof pick in the 1600 × 905 scan. S461 and S462 now use the Marion study above. The others were tested by drawing the model from the camera of F and laying the photograph over it. Those that matched a roof are refitted, most of them in `houses/`. Those that matched nothing are gone. The register names describe visible shapes. They do not identify the residents. Windows, doors, hidden walls and the extent of the platforms are provisional.
 
 * [S · Columbia hillside](http://127.0.0.1:3000/?photo=S) continues the shore sheds to the south. The two photographs are taken from positions only about 16 metres apart. They show roof order more clearly than depth.
 * [AZ · Before the fill](http://127.0.0.1:3000/?photo=AZ) shows a similar shallow gable with a side porch at the end of the row. [AL · From King](http://127.0.0.1:3000/?photo=AL) provides a more oblique view of the paired peaks uphill. Neither view establishes exact 1878 property lines.
