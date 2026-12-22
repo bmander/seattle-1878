@@ -13861,24 +13861,24 @@
      [
       [
        [
-        -122.33434059,
-        47.60664715
+        -122.33421015,
+        47.60676814
        ],
        [
-        -122.33424413,
-        47.60668871
+        -122.3341344,
+        47.60668773
        ],
        [
-        -122.33429022,
-        47.60673763
+        -122.33406934,
+        47.60671576
        ],
        [
-        -122.33438668,
-        47.60669607
+        -122.33414509,
+        47.60679616
        ],
        [
-        -122.33434059,
-        47.60664715
+        -122.33421015,
+        47.60676814
        ]
       ]
      ]
@@ -13886,13 +13886,13 @@
    },
    "properties": {
     "id": "S458",
-    "name": "Low white house behind Third",
+    "name": "House below Fourth at Spring",
     "district": "Below the campus",
     "stage": "estimate",
     "control_ids": "",
-    "views": "F",
-    "notes": "Peterson’s view of June 1878 shows a small house with a white west gable. Its grey roof runs back over a low south side with a window and posts. The 1884 plan has buildings at this place. The distance is taken from that plan. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Exact distance. North side. East end. Porch.",
-    "source": ""
+    "views": "",
+    "notes": "Glover draws a house of one and a half storeys with a porch between Third and Fourth, just north of Spring. The 1884 plan has a dwelling with a porch there, and U shows it. In F, of June 1878, dark trees fill this place, and the fence of the yard above is clear over it, so nothing here stood higher than about -4.7 m. The house is therefore kept low. It may be newer than F. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Whether it stood by June 1878. Height. Openings. Back.",
+    "source": "https://www.loc.gov/item/75696660/"
    }
   },
   {
@@ -15224,72 +15224,72 @@
      [
       [
        [
-        -122.33275549,
-        47.60443549
+        -122.3327461,
+        47.60442887
        ],
        [
-        -122.3326726,
-        47.6043475
+        -122.33267036,
+        47.60434846
        ],
        [
-        -122.33260306,
-        47.60437746
+        -122.33260081,
+        47.60437843
        ],
        [
-        -122.33268595,
-        47.60446545
+        -122.33267656,
+        47.60445884
        ],
        [
-        -122.33275549,
-        47.60443549
+        -122.3327461,
+        47.60442887
        ]
       ]
      ],
      [
       [
        [
-        -122.33272145,
-        47.60439684
+        -122.33271992,
+        47.60439856
        ],
        [
-        -122.33269644,
-        47.60437029
+        -122.33269705,
+        47.60437429
        ],
        [
-        -122.33265998,
-        47.60438599
+        -122.33266116,
+        47.60438975
        ],
        [
-        -122.33268499,
-        47.60441254
+        -122.33268402,
+        47.60441403
        ],
        [
-        -122.33272145,
-        47.60439684
+        -122.33271992,
+        47.60439856
        ]
       ]
      ],
      [
       [
        [
-        -122.33266523,
-        47.60444346
+        -122.33265584,
+        47.60443684
        ],
        [
-        -122.3326295,
-        47.60440553
+        -122.33262011,
+        47.60439891
        ],
        [
-        -122.33254649,
-        47.60444129
+        -122.3325371,
+        47.60443467
        ],
        [
-        -122.33258222,
-        47.60447922
+        -122.33257283,
+        47.6044726
        ],
        [
-        -122.33266523,
-        47.60444346
+        -122.33265584,
+        47.60443684
        ]
       ]
      ]
@@ -15302,7 +15302,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S T AD AL",
-    "notes": "A photograph of the early 1870s shows this house whole: a long roof, a small pointed gable in the middle and a veranda toward Third. Glover still draws it so in 1878. The taller white gable that seems to stand at its south end in other views is S1024, farther up the hill. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Rear wing. Exact depth.",
+    "notes": "A photograph of the early 1870s shows this house whole: a long roof, a small pointed gable in the middle and a veranda toward Third. S, T and that photograph agree on its ends and on the foot of its walls. Glover still draws it so in 1878. The taller white gable that seems to stand at its south end in other views is S1024, farther up the hill. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear wing. Exact depth.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -23736,48 +23736,24 @@
      [
       [
        [
-        -122.3347178,
-        47.60607165
+        -122.33474225,
+        47.60616456
        ],
        [
-        -122.33476782,
-        47.60612475
+        -122.33489031,
+        47.60610077
        ],
        [
-        -122.33487326,
-        47.60607932
+        -122.334836,
+        47.60604312
        ],
        [
-        -122.33482324,
-        47.60602622
+        -122.33468794,
+        47.60610691
        ],
        [
-        -122.3347178,
-        47.60607165
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.33482896,
-        47.60603229
-       ],
-       [
-        -122.33486469,
-        47.60607022
-       ],
-       [
-        -122.33490507,
-        47.60605282
-       ],
-       [
-        -122.33486934,
-        47.60601489
-       ],
-       [
-        -122.33482896,
-        47.60603229
+        -122.33474225,
+        47.60616456
        ]
       ]
      ]
@@ -23785,12 +23761,12 @@
    },
    "properties": {
     "id": "S862",
-    "name": "Two-storey house at Spring and Third",
+    "name": "Tall square house at Spring and Third",
     "district": "Second and Spring",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a two-storey gabled house with a back wing near the corner of Spring and Third. The 1884 plan has a house of this shape there. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "F U V",
+    "notes": "F, of June 1878, shows a tall house with a low hipped roof, a white west wall and a south wall in shade. V shows its white north wall beside a dark tree. The sight lines of the north-west eave in the two views meet within 0.1 m, on the lot at Spring and Third where the 1884 plan has a two-storey dwelling. U shows the same roof some years later. Glover draws a two-storey house here. The model once placed this picture on S878, a house in line behind it. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Openings. East front. Porch. Foundation below the trees.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -23803,24 +23779,24 @@
      [
       [
        [
-        -122.33475401,
-        47.60592595
+        -122.33485215,
+        47.60594978
        ],
        [
-        -122.33479117,
-        47.60596539
+        -122.33481356,
+        47.60590882
        ],
        [
-        -122.33487417,
-        47.60592963
+        -122.33472832,
+        47.60594555
        ],
        [
-        -122.33483701,
-        47.60589018
+        -122.3347669,
+        47.60598651
        ],
        [
-        -122.33475401,
-        47.60592595
+        -122.33485215,
+        47.60594978
        ]
       ]
      ]
@@ -23828,12 +23804,12 @@
    },
    "properties": {
     "id": "S863",
-    "name": "Low gable below Third",
+    "name": "White gable below Third",
     "district": "Second and Spring",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a one-storey gabled house. The 1884 plan has a small building of that size there. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "F",
+    "notes": "F, of June 1878, shows a small house with a white west gable. Its grey roof runs back over a low south side with windows and a white rail, high above the slope. It hides part of the tall house S862 behind it, so it stands in front, where the 1884 plan has a dwelling of this size and Glover draws a small gabled house. The model once had this picture as a separate house behind Third. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Exact distance. North side. East end. Rail and south porch are left out.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -24487,24 +24463,24 @@
      [
       [
        [
-        -122.33489795,
-        47.60690904
+        -122.33490835,
+        47.60690669
        ],
        [
-        -122.3348565,
-        47.60686504
+        -122.33486405,
+        47.60685966
        ],
        [
-        -122.33475555,
-        47.60690854
+        -122.33472496,
+        47.60691958
        ],
        [
-        -122.334797,
-        47.60695253
+        -122.33476927,
+        47.60696662
        ],
        [
-        -122.33489795,
-        47.60690904
+        -122.33490835,
+        47.60690669
        ]
       ]
      ]
@@ -24516,8 +24492,8 @@
     "district": "Below the campus",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a gabled house of one and a half storeys with a porch on the east side of Third. The 1884 plan has a house there. Taller houses hide the place in Peterson’s view of 1878. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "V",
+    "notes": "V, of 1877 to 1879, shows a long grey roof here with a white gable toward Third and a white north wall. A tree hides the lower front. The 1884 plan has a dwelling of this length on the lot. Glover draws a gabled house with a porch. Nearer houses hide the place in Peterson’s view of 1878. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Porch. Openings. Foot of the walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -24622,12 +24598,12 @@
    },
    "properties": {
     "id": "S877",
-    "name": "Two-storey house on Third above Spring",
+    "name": "House on Third above Spring",
     "district": "Below the campus",
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Glover draws a two-storey house with a low roof and a porch on the east side of Third, one house north of Spring. The 1884 plan has a house of this width there. Its rear half is left out, because photographs show the tall hipped house next door standing on part of that ground in 1878. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Depth. Height. Openings.",
+    "notes": "Glover draws a house of two storeys with a low roof and a porch on the east side of Third, one house north of Spring. The 1884 plan has a house of this width there. In V, of 1877 to 1879, the wall of the Central School is clear over this spot, so nothing here stood higher than about -10.5 m. The house is therefore kept low. It may be newer than V. Its rear half is left out, because the tall hipped house S878 stands on part of that ground. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Whether the upper storey was built by 1878. Depth. Height. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -24669,8 +24645,8 @@
     "district": "Below the campus",
     "stage": "estimate",
     "control_ids": "",
-    "views": "F V",
-    "notes": "Peterson’s view of June 1878 shows a tall house with a low hipped roof, a white west wall and a south wall in shade. A view from the north shows the same roof. Glover draws a tall square house with a hipped roof here. Trees hide the lower walls. The house on the 1884 plan reaches nearer to Third and may be a later one. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Height of the floor. Openings. Porch.",
+    "views": "V",
+    "notes": "V, of 1877 to 1879, shows a house with a low hipped roof and a white north wall here, between the schoolhouse and Third. Trees hide the lower walls. Glover draws a tall square house with a hipped roof here. In Peterson’s view of June 1878 the tall house S862 on the other side of Third stands exactly in line and hides it. The house on the 1884 plan reaches nearer to Third and may be a later one. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Exact distance. Depth. Height of the floor. Openings. Porch.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -26323,72 +26299,24 @@
      [
       [
        [
-        -122.33241626,
-        47.60475334
+        -122.33245695,
+        47.60473795
        ],
        [
-        -122.33234624,
-        47.604679
+        -122.33239836,
+        47.60467574
        ],
        [
-        -122.33227669,
-        47.60470896
+        -122.33232657,
+        47.60470667
        ],
        [
-        -122.33234672,
-        47.6047833
+        -122.33238517,
+        47.60476887
        ],
        [
-        -122.33241626,
-        47.60475334
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.33243808,
-        47.60473968
-       ],
-       [
-        -122.3324095,
-        47.60470933
-       ],
-       [
-        -122.33238482,
-        47.60471997
-       ],
-       [
-        -122.33241341,
-        47.60475031
-       ],
-       [
-        -122.33243808,
-        47.60473968
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.33240092,
-        47.60470023
-       ],
-       [
-        -122.33237234,
-        47.60466989
-       ],
-       [
-        -122.33234767,
-        47.60468052
-       ],
-       [
-        -122.33237625,
-        47.60471086
-       ],
-       [
-        -122.33240092,
-        47.60470023
+        -122.33245695,
+        47.60473795
        ]
       ]
      ]
@@ -26396,12 +26324,12 @@
    },
    "properties": {
     "id": "S1023",
-    "name": "Low triple-roofed house below Fourth",
+    "name": "Long grey roof below Fourth",
     "district": "Columbia Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws three low roofs joined together in front of the square house near Fourth. Outbuildings and a small dwelling are on this ground on the 1884 plan. In the summer of 1878 trees hide most of this ground, with a low light wall between them that may be this house. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact position. Depth. Openings.",
+    "views": "S T AL",
+    "notes": "T and AL, of about 1880 and 1881, show a low house here with a long grey roof along the slope and a white wall under it. The two sight lines to each end of the eave meet within 0.3 m. A view of 1882 shows the same roof. In S, of the summer of 1878, the dark roof and a low light wall can be made out between the trees. Glover draws three low roofs joined together on this ground. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Back. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -26414,72 +26342,72 @@
      [
       [
        [
-        -122.33222024,
-        47.60478128
+        -122.33216393,
+        47.60477674
        ],
        [
-        -122.33214592,
-        47.60470239
+        -122.33208675,
+        47.60469482
        ],
        [
-        -122.33205619,
-        47.60474105
+        -122.33203067,
+        47.60471898
        ],
        [
-        -122.3321305,
-        47.60481994
+        -122.33210784,
+        47.60480091
        ],
        [
-        -122.33222024,
-        47.60478128
+        -122.33216393,
+        47.60477674
        ]
       ]
      ],
      [
       [
        [
-        -122.33219144,
-        47.60473397
+        -122.33220439,
+        47.60473265
        ],
        [
-        -122.33216285,
-        47.60470362
+        -122.33217223,
+        47.60469852
        ],
        [
-        -122.33210677,
-        47.60472779
+        -122.33211391,
+        47.60472364
        ],
        [
-        -122.33213535,
-        47.60475813
+        -122.33214606,
+        47.60475778
        ],
        [
-        -122.33219144,
-        47.60473397
+        -122.33220439,
+        47.60473265
        ]
       ]
      ],
      [
       [
        [
-        -122.33222944,
-        47.60481784
+        -122.33215204,
+        47.60470721
        ],
        [
-        -122.33220229,
-        47.60478901
+        -122.33213347,
+        47.60468749
        ],
        [
-        -122.33214621,
-        47.60481317
+        -122.33209533,
+        47.60470392
        ],
        [
-        -122.33217336,
-        47.604842
+        -122.33211391,
+        47.60472364
        ],
        [
-        -122.33222944,
-        47.60481784
+        -122.33215204,
+        47.60470721
        ]
       ]
      ]
@@ -26492,7 +26420,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S T AL",
-    "notes": "The narrow white gable of this house stands above the trees below Fourth in the summer of 1878 and in three later views. The four sight lines meet within a metre, on the lot where the 1884 plan has a dwelling. A long roof runs behind the gable at the same height. Glover draws a large house with two gables, a front porch and a north wing. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: North wing. Porch. Openings. Rear walls.",
+    "notes": "The narrow white gable of this house stands above the trees below Fourth in the summer of 1878 and in three later views. The four sight lines meet within a metre, on the lot where the 1884 plan has a dwelling. A long roof runs behind the gable at the same height. S and T set its ends, 3 m farther south than the plan. Glover draws a large house with two gables, a front porch and a north wing. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: North wing. Porch. Openings. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -33908,7 +33836,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a cottage, gable to the west. The insurance map of 1884 has a building on this ground between Fourth and Fifth, Spring and Madison. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a cottage, gable to the west. The insurance map of 1884 has a building on this ground between Fourth and Fifth, Spring and Madison. Dark trees fill this place in F and S of 1878, and no roof shows between them. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -34806,72 +34734,72 @@
      [
       [
        [
-        -122.33056503,
-        47.60393315
+        -122.33055901,
+        47.6039368
        ],
        [
-        -122.33048214,
-        47.60384515
+        -122.33047612,
+        47.60384881
        ],
        [
-        -122.33041484,
-        47.60387415
+        -122.33041331,
+        47.60387587
        ],
        [
-        -122.33049773,
-        47.60396214
+        -122.3304962,
+        47.60396387
        ],
        [
-        -122.33056503,
-        47.60393315
+        -122.33055901,
+        47.6039368
        ]
       ]
      ],
      [
       [
        [
-        -122.33054571,
-        47.60387748
+        -122.33055019,
+        47.60387555
        ],
        [
-        -122.33050569,
-        47.603835
+        -122.33051089,
+        47.60383383
        ],
        [
-        -122.33044961,
-        47.60385917
+        -122.33047276,
+        47.60385026
        ],
        [
-        -122.33048962,
-        47.60390165
+        -122.33051206,
+        47.60389198
        ],
        [
-        -122.33054571,
-        47.60387748
+        -122.33055019,
+        47.60387555
        ]
       ]
      ],
      [
       [
        [
-        -122.33048344,
-        47.60394697
+        -122.33048191,
+        47.60394869
        ],
        [
-        -122.33041484,
-        47.60387415
+        -122.33041331,
+        47.60387587
        ],
        [
-        -122.33037109,
-        47.60389299
+        -122.33036956,
+        47.60389472
        ],
        [
-        -122.33043969,
-        47.60396582
+        -122.33043816,
+        47.60396754
        ],
        [
-        -122.33048344,
-        47.60394697
+        -122.33048191,
+        47.60394869
        ]
       ]
      ]
@@ -34884,7 +34812,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "R T AL",
-    "notes": "A cottage of one and a half storeys on Fourth Street, just north of the Baptist church, with a gable to the street and a veranda. Photographs of 1880 to 1882 show its roofs beside the church. The insurance map of 1884 gives its outline, and the bird's-eye view of 1878 draws the same two gables. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear walls. Paint.",
+    "notes": "A house of one and a half storeys on Fourth Street, just north of the Baptist church. R, of January 1880, shows its west gable with one window and a long roof behind it with two chimneys. T and a view of 1882 show the same gable and a veranda beside it. The insurance map of 1884 gives the outline, and the bird's-eye view of 1878 draws the same two gables. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear walls. Paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -35232,24 +35160,24 @@
      [
       [
        [
-        -122.32886617,
-        47.60439794
+        -122.32889904,
+        47.60443284
        ],
        [
-        -122.32891548,
-        47.60445028
+        -122.32894835,
+        47.60448518
        ],
        [
-        -122.32902316,
-        47.60440389
+        -122.32905603,
+        47.60443878
        ],
        [
-        -122.32897385,
-        47.60435155
+        -122.32900672,
+        47.60438644
        ],
        [
-        -122.32886617,
-        47.60439794
+        -122.32889904,
+        47.60443284
        ]
       ]
      ]
@@ -35261,8 +35189,8 @@
     "district": "Cherry to Terrace",
     "stage": "estimate",
     "control_ids": "",
-    "views": "T",
-    "notes": "A low light house, the upper of two neighbors that a photograph of about 1880 and one of 1882 show between Fifth and Sixth, with the spacing on Glover's view. They stand about four metres south of his place. He draws a high basement, which the photographs do not show. Evidence: place from the photograph, size from the 1878 print, shape from the photograph. Guessed: Distance up the slope. Basement. Rear walls and paint.",
+    "views": "",
+    "notes": "Glover draws a house of one storey on a high basement here, at Sixth and Cherry. The two roofs in T and in a view of 1882 that were once taken for this house and its neighbor meet farther up the hill, near S1393. No photograph found so far shows this house for certain. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -35562,48 +35490,72 @@
      [
       [
        [
-        -122.32871313,
-        47.60339264
+        -122.32866499,
+        47.60339259
        ],
        [
-        -122.32865882,
-        47.60333499
+        -122.32862283,
+        47.60334783
        ],
        [
-        -122.32853432,
-        47.60338863
+        -122.32854431,
+        47.60338166
        ],
        [
-        -122.32858863,
-        47.60344628
+        -122.32858647,
+        47.60342641
        ],
        [
-        -122.32871313,
-        47.60339264
+        -122.32866499,
+        47.60339259
        ]
       ]
      ],
      [
       [
        [
-        -122.32867776,
-        47.60346675
+        -122.32870786,
+        47.6034381
        ],
        [
-        -122.32863846,
-        47.60342502
+        -122.32869071,
+        47.60341989
        ],
        [
-        -122.32858911,
-        47.60344629
+        -122.32863463,
+        47.60344406
        ],
        [
-        -122.32862841,
-        47.60348801
+        -122.32865178,
+        47.60346226
        ],
        [
-        -122.32867776,
-        47.60346675
+        -122.32870786,
+        47.6034381
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.32866604,
+        47.60343053
+       ],
+       [
+        -122.32864031,
+        47.60340322
+       ],
+       [
+        -122.3286089,
+        47.60341675
+       ],
+       [
+        -122.32863463,
+        47.60344406
+       ],
+       [
+        -122.32866604,
+        47.60343053
        ]
       ]
      ]
@@ -35616,7 +35568,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "T",
-    "notes": "A photograph of about 1880 and one of 1882 show a low house with a gable to the west and a light wing on the north, as Glover draws it. It stands about seven metres north of its place on his view. Evidence: place from the photograph, size from the 1878 print, shape from the photograph. Guessed: Distance up the slope. Steps. Rear walls and paint.",
+    "notes": "A photograph of about 1880 and one of 1882 show a low house on a high basement, with its roof along the slope, a small light wing on the north and a dark porch between them. The two sight lines meet about seven metres north of its place on Glover’s view. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance up the slope to about 9 m. Steps. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -51454,24 +51406,72 @@
      [
       [
        [
-        -122.33068621,
-        47.60324907
+        -122.33074588,
+        47.60324629
        ],
        [
-        -122.33062118,
-        47.60318004
+        -122.33070157,
+        47.60319926
        ],
        [
-        -122.33055052,
-        47.60321049
+        -122.33063203,
+        47.60322922
        ],
        [
-        -122.33061554,
-        47.60327952
+        -122.33067633,
+        47.60327625
        ],
        [
-        -122.33068621,
-        47.60324907
+        -122.33074588,
+        47.60324629
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33069706,
+        47.60329825
+       ],
+       [
+        -122.33062417,
+        47.60322088
+       ],
+       [
+        -122.33055687,
+        47.60324987
+       ],
+       [
+        -122.33062976,
+        47.60332725
+       ],
+       [
+        -122.33069706,
+        47.60329825
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33071953,
+        47.60333549
+       ],
+       [
+        -122.33068808,
+        47.60330212
+       ],
+       [
+        -122.33064546,
+        47.60332048
+       ],
+       [
+        -122.3306769,
+        47.60335386
+       ],
+       [
+        -122.33071953,
+        47.60333549
        ]
       ]
      ]
@@ -51479,12 +51479,12 @@
    },
    "properties": {
     "id": "S2023",
-    "name": "Barn at Fourth and James",
+    "name": "House at Fourth and James",
     "district": "Cherry & James",
     "stage": "estimate",
     "control_ids": "",
-    "views": "R AG AV",
-    "notes": "A tall barn of upright boards with a pale south gable, at the north-west corner of the crossing. AV and AG of the 1860s show it, R of January 1880 shows its dark west wall under snow, and the 1884 plan has a building there. It stood through 1878, though Glover leaves it out. The three views agree within half a metre. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors. Back.",
+    "views": "R T AL",
+    "notes": "R of January 1880, T, AL and a view of 1882 show a dwelling of one and a half storeys here, with a white west gable and a long roof across behind it. The 1884 plan has the same outline. AV and AG of the 1860s show a barn of upright boards a few metres farther south, which was gone by 1880. The date of the change is not known. Glover leaves the corner empty. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Whether the house or the older barn stood in 1878. Openings. Back.",
     "source": ""
    }
   },

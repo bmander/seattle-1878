@@ -1368,10 +1368,10 @@ function onSurface(x, y) {
     .some((hit) => Math.abs(hit.point.y - world.height(x, y)) < 0.025);
   assert(near, "No geometry underfoot at " + x + "," + y);
 }
-// Third passes the heights printed in 1888 and falls evenly to Union. The
+// Third passes the heights printed in 1888 as far as Seneca, then the walk seen in V and X. The
 // Horton house keeps its eaves and stands on the foot seen in V and U.
 {
-  for (const [y, z] of [[-136, -17.5], [-38, -16.9], [53, -18.4], [186, -20.3]])
+  for (const [y, z] of [[-136, -17.5], [-38, -16.9], [53, -16.6], [186, -17.5]])
     assert(Math.abs(world.height(-115, y) - z) < 0.35, "Third at y " + y);
   for (let y = -30; y < 180; y += 10)
     assert(world.height(-115, y + 10) < world.height(-115, y) + 0.3, "A rise on Third at y " + y);

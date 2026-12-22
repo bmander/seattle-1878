@@ -151,13 +151,10 @@ def move_land(ground, points, rest, triangles):
     triangles = triangles[~street]
     x, y = points[:, 0].copy(), points[:, 1].copy()
     west = x < EAST-.01
-    # Each tree and shrub moves with the ground at its foot.
-    plant = np.isin(ink, [36, 37, 38, 39, 40]) & west
-    label = ink == 36
-    trunks = np.array(lot['trees'], float)
-    d = np.hypot(x[label & west, None]-trunks[:, 0], y[label & west, None]-trunks[:, 1])
-    weight = 1/(d**6+1e-6)
-    by = ground.lift(*trunks.T)
+    # The nine tall bare trees around the house are left out. V and AY show its walls without them.
+    triangles = triangles[~(ink[triangles] == 36).any(1)]
+    # Each shrub moves with the ground at its foot.
+    plant = np.isin(ink, [37, 38, 39, 40]) & west
     lift = np.zeros(len(points))
     ground_only = west & ~plant
     # A mesh row on a terrace wall belongs to the ground outside it.
@@ -165,7 +162,6 @@ def move_land(ground, points, rest, triangles):
     within = (x > terrace['x'][0]) & (y > a+.02) & (y < b-.02)
     lift[ground_only] = ground.lift(x, y, within)[ground_only]
     lift[plant] = ground.lift(x, y, within)[plant]
-    lift[label & west] = (weight*by).sum(1)/weight.sum(1)
     points[:, 2] += lift
     xs = np.unique(np.concatenate([ground.xs[ground.xs <= -101], np.arange(-147, -103, 4)]))
     ys = np.arange(SOUTH, NORTH+1.)
