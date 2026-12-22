@@ -2,16 +2,19 @@
 
 Plan axes are east along Jackson and north along Commercial. Roof and
 gallery dimensions come from fit_felker.py, rounded to centimetres.
+The wing and the plank lean-to behind it follow AL and AQ, which agree on
+their corners, with AP and the outline of the 1888 insurance sheet.
 Only the west ridge tip and the outbuilding chimney are survey anchors.
 """
 from math import pi,cos,sin,ceil
 from random import Random
-W,D,E,H,G,B,Y,A,O=10.58,7.38,2.24,8.41,5.15,1.77,16.22,6.02,.25
+W,D,E,H,G,B,Y,A,O=11.10,7.55,2.24,8.41,5.15,1.77,18.50,6.25,.25
+LEAN=4.21,7.83
 
 def parts(peak,stack):
  u,v,z=peak
  a,b,h=stack
- return [(u+W/2,v,W,D),(u+W-A/2,v-Y/2,A,Y-D),(a+.3,b+3.26,3.02,10.84)]
+ return [(u+W/2,v,W,D),(u+W-A/2,v-Y/2,A,Y-D),(a-.23,b+3.68,*LEAN)]
 
 def build(t,frame,register,barrier,cp):
  box,F,L=t.box,t.face,t.pole
@@ -24,7 +27,7 @@ def build(t,frame,register,barrier,cp):
  site=peninsula.landform(t,frame)
  x,y=frame(0,0)
  t.fittings.begin("S406")
- for (a,b,w,d),label in zip(prof,['Felker House','Felker House · rear wing','Felker House · service shed']):
+ for (a,b,w,d),label in zip(prof,['Felker House','Felker House · rear wing','Felker House · plank lean-to']):
   register(x+a,y+b,w,d,label)
  # All positions below are relative to the west peak. The north wall
  # faces Jackson. The narrower wing shares the east clapboard wall.
@@ -73,7 +76,7 @@ def build(t,frame,register,barrier,cp):
    for side in [-1,1]:b(4,X+side*(w/2-.04),T+sign*(d/2-.04),z,.155,.155,top-z)
  roof(W/2,0,W,D,top,ridge)
  # Extend the ell ridge into the south slope of the main roof.
- roof(W-A/2,(D/2-Y-.72)/2,Y-D/2-.72,A,top-.015,top+1.53,True)
+ roof(W-A/2,(D/2-Y-.72)/2,Y-D/2-.72,A,top-.015,top+1.80,True)
  for X in [.52,W-.54]:stack_at(X,0,top+.54,ridge+1.01,.49)
  stack_at(W-1.28,-6.7,top-.21,top+1.85,.47)
  # Window coordinates are measured at the face. Three lights across each
@@ -121,7 +124,7 @@ def build(t,frame,register,barrier,cp):
   else:opening('N',X,n,z+.94,.83,1.77,lit=[6,9,6,6,8][j])
   if j==2:opening('N',X,n,g+.03,.94,2.36,'door')
   else:opening('N',X,n,g+.49,.81,1.82,lit=[6,8,6,9,6][j])
- for face,line,centres in [('E',W,[-9.94,-6.27,-2.06,0,2.06]),('W',0,[-2.08,0,2.08]),('W',W-A,[-10.2,-6.63])]:
+ for face,line,centres in [('E',W,[-11.6,-7.2,-2.06,0,2.06]),('W',0,[-2.08,0,2.08]),('W',W-A,[-11.9,-7.4])]:
   for j,T in enumerate(centres):
    for level,base in enumerate([z+.94,g+.53]):
     if face=='E' and j==2 and level==0:
@@ -130,11 +133,14 @@ def build(t,frame,register,barrier,cp):
      continue
     opening(face,T,line,base,.77,1.65,lit=rng.choice([6,6,6,8,9]))
  opening('W',0,0,top+.26,.64,1.03)
- for X in (W-A+1.59,W-1.59):
+ # AL shows the rear gable. Three of its four windows are shuttered.
+ for X in (W-A+1.86,W-1.86):
   for Z in [z+.94,g+.53]:
    opening('S',X,n-Y,Z,.95,1.62,lit=rng.choice([6,8,6]))
-   for k in [-1,1]:b(16,X+k*.79,n-Y-.08,Z-.03,.396,.095,1.69)
- opening('S',W-A/2,n-Y,top+.12,.51,.8)
+   shut=Z>g or X>W-A/2
+   for k in [-1,1]:b(16,X+k*(.245 if shut else .79),n-Y-(.2 if shut else .08),Z-.03,.47 if shut else .396,.06 if shut else .095,1.69)
+ opening('S',W-A/2,n-Y,top+.12,.72,1.0)
+ for k in [-1,1]:b(16,W-A/2+k*.62,n-Y-.08,top+.09,.35,.095,1.06)
  for X in (1.21,3.06):
   for Z in (z+.92,g+.54):opening('S',X,-n,Z,.75,1.61)
  # Two galleries on the north and west. Leave the boards open around
@@ -185,15 +191,37 @@ def build(t,frame,register,barrier,cp):
   deck(3.91,5.49,n+B+.315*j,n+B+.315*(j+1),z-(j+1)*.206)
  t.fittings.end(exclude=(2,))  # Shed has a separate surveyed chimney.
  t.fittings.peak=peak
- # Shed, independent solved chimney and enclosed service yard.
+ # The lean-to behind the wing. Its roof falls to the west in two slopes.
+ # The shingled part is high on the east. A lower strip has a board roof.
  a,c,w,d=prof[2];X=a-u;T=c-v
- h=stack[2]-2.04
- b(22,X,T,z-2.5,w,d,h-z+2.5)
- roof(X,T,d,w,h,h+1.02,True,True)
- stack_at(stack[0]-u,stack[1]-v,h-.1,stack[2],.387)
- for Q in [-2.7,1.06,3.42]:
-  opening('E',T+Q,X+w/2,h-1.72,.64,1.04,lit=6)
- opening('W',T-.1,X-w/2,h-2.21,.91,2.01,'door')
+ foot=stack[2]-5.0
+ west,east,south,north=X-w/2,X+w/2,T-d/2,T+d/2
+ low,high=stack[2]-1.39,stack[2]-.17
+ def lean(l,r,s,e,lo,hi,cover,reach):
+  # A plank room with a single slope, low on the west.
+  b(22,(l+r)/2,(s+e)/2,foot-2,r-l,e-s,lo-foot+2)
+  for y0 in (s,e):wall(22,(l,y0,lo),(r,y0,lo),(r,y0,hi))
+  wall(22,(r,s,lo),(r,e,lo),(r,e,hi),(r,s,hi))
+  k=(hi-lo)/(r-l);L0,L1=l-reach,r+.06
+  top0,top1=lo-k*reach+.05,hi+.06*k+.05
+  wall(cover,(L0,s-.14,top0),(L1,s-.14,top1),(L1,e+.14,top1),(L0,e+.14,top0))
+  for y0 in (s-.14,e+.14):wall(22,(L0,y0,top0-.1),(L1,y0,top1-.1),(L1,y0,top1),(L0,y0,top0))
+  wall(22,(L0,s-.14,top0-.1),(L0,e+.14,top0-.1),(L0,e+.14,top0),(L0,s-.14,top0))
+  lod(1)
+  for j in range(1,ceil((r-l)/.24)):
+   q=l+.24*j
+   for y0 in (s-.012,e+.012):b(16,q,y0,foot,.022,.03,lo+k*(q-l)-foot)
+  for j in range(1,ceil((e-s)/.24)):
+   for x0 in (l-.012,r+.012):b(16,x0,s+.24*j,foot,.03,.022,(lo if x0<X else hi)-foot)
+  if cover==22:
+   for j in range(1,ceil((e-s)/.3)):wall(16,(L0,s+.3*j,top0+.012),(L1,s+.3*j,top1+.012),(L1,s+.3*j+.03,top1+.012),(L0,s+.3*j+.03,top0+.012))
+  lod(0)
+ lean(west,east,south,north,low,high,15,.05)
+ lean(west-3.3,west,south+.3,south+4.75,low-1.36,low-.16,22,.2)
+ block(west-1.65,south+2.52,3.3,4.45)
+ stack_at(stack[0]-u,stack[1]-v,low+.3,stack[2],.387)
+ for Q in [-1.9,1.9]:opening('E',T+Q,X+w/2,high-2.2,.64,1.04,lit=6)
+ opening('W',north-1.5,X-w/2,foot+.05,.91,2.01,'door')
  lod(1)
  # Pickets, hinged gate and loose wood pile visible to camera left.
  def fence(a,c,l,r,h):

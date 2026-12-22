@@ -148,10 +148,11 @@ const rawRail=controls.get("CW3QZGPZRS442");
 assert.equal(rawRail.i,182);
 const yaw=-32.5*Math.PI/180;
 // F and AR together set the spire of the Brown Church north of the surveyed tip,
-// and F the north gable of S327 south of point 295.
+// and F the north gable of S327 south of point 295. AV, T and AL put the west
+// gable of the Terry house on the lot of 1884, north-east of point 301.
 const surveyedAt = i => [...controls.values()].find(m => m.i === i).xyz;
-const spire1878 = fitWorld(fitSites.S001.points.Tip), gable1878 = [-47.75, -200.685, 1.72];
-for (const [i, at, far] of [[336, spire1878, 1], [295, gable1878, 2.2]]) assert(Math.hypot(...at.map((v,k)=>v-surveyedAt(i)[k])) < far, "Point "+i);
+const spire1878 = fitWorld(fitSites.S001.points.Tip), gable1878 = [-47.75, -200.685, 1.72], terry1878 = [-91, -577.9, -15.3];
+for (const [i, at, far] of [[336, spire1878, 1], [295, gable1878, 2.2], [301, terry1878, 2.9]]) assert(Math.hypot(...at.map((v,k)=>v-surveyedAt(i)[k])) < far, "Point "+i);
 const railJoint=[rawRail.xyz[0]-.72*Math.cos(yaw)+.22*Math.sin(yaw),
                  rawRail.xyz[1]-.72*Math.sin(yaw)-.22*Math.cos(yaw),rawRail.xyz[2]+.012];
 // S shows the Methodist spire half a metre north of its solved point.
@@ -160,7 +161,7 @@ function checkPoints(sc) {
   for (const mesh of sc.children) {
     const v = mesh.geometry.attributes.position.array;
     for (const mark of controls.values()) {
-      const [x, y, z] = mark.i === 312 ? fittedEast : mark.i === 112 ? star1878 : mark.i === 182 ? railJoint : mark.i === 336 ? spire1878 : mark.i === 295 ? gable1878 : mark.i === 332 ? spire332 : mark.xyz;
+      const [x, y, z] = mark.i === 312 ? fittedEast : mark.i === 112 ? star1878 : mark.i === 182 ? railJoint : mark.i === 336 ? spire1878 : mark.i === 295 ? gable1878 : mark.i === 301 ? terry1878 : mark.i === 332 ? spire332 : mark.xyz;
       for (let i = 0; i < v.length; i += 3) {
         const dx = v[i] - x;
         if (dx * dx > mark.min) continue;
@@ -244,11 +245,12 @@ function gap(a, b) {
     }
   }
   // Corrected cameras stay close to the Viewfinder poses and to the surveyed points.
-  // Only AN, left without a surveyed point of its own, may go farther.
+  // AN has no surveyed point of its own, and the five of AS left its lens free,
+  // so fit_yard.py solves AS from the yard. These two may go farther.
   const corrections = JSON.parse(fs.readFileSync("cameras.json","utf8"));
   const surveyed = JSON.parse(fs.readFileSync("public/survey/controls.json","utf8")).photos;
   for (const [letter,c] of Object.entries(corrections.cameras)) {
-    const free = letter==="AN";
+    const free = letter==="AN" || letter==="AS";
     assert(scans[letter] && c.move.length===3 && c.turn.length===3, letter);
     assert(Math.hypot(...c.move)<(free ? 30 : 10) && Math.hypot(...c.turn)<(free ? .2 : .02), letter+" moved too far");
     assert(Math.abs(c.lens)<(free ? .5 : .06), letter+" changed its lens");
@@ -261,9 +263,9 @@ function gap(a, b) {
     assert(Math.abs(turn-Math.hypot(...c.turn))<1e-4, letter);
     assert(Math.abs(Math.tan(was.fov*Math.PI/360)/Math.tan(q.fov*Math.PI/360)-Math.exp(c.lens))<1e-9, letter);
   }
-  // The points that move are the ones a building names, and they stay near the survey.
+  // The points that move are the ones a building names and the five of fit_yard.py. They stay near the survey.
   const named = files.flatMap(f=>Object.keys(JSON.parse(fs.readFileSync("buildings/"+f,"utf8")).points ?? {}));
-  assert.deepEqual(Object.keys(corrections.points).sort(), named.sort());
+  assert.deepEqual(Object.keys(corrections.points).sort(), [...named,"37","50","54","55","56"].sort());
   for (const [i,xyz] of Object.entries(corrections.points)) {
     const from = surveyed.flatMap(p=>p.marks).find(m=>m.i===+i).xyz;
     assert(Math.hypot(...xyz.map((v,k)=>v-from[k]))<15, "Surveyed point "+i+" moved too far");
@@ -847,11 +849,15 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   }
   console.log("Verified ground hops, zoom, sky, buildings, occlusion and wharf deck.");
 }
-assert.equal(controls.size, 180);
-assert.equal(measurements.length, 668);
+// Points 243, 244 and 285 are references only. Their solved depths disagree
+// with the map of 1884 and with T, AL or AV.
+assert.equal(controls.size, 173);
+assert.equal(measurements.length, 647);
 for (const m of controls.values()) {
   // Rectangular chimney tops are anchored at the center of their caps.
-  const radius = [77, 164, 171, 190, 277, 278, 181].includes(m.i) ? 0.5 : 0.34;
+  // Point 100 is the middle of a roof lantern. The survey is good to .9 m in
+  // height there, and fit_wharf.py places the lantern from a closer view.
+  const radius = [77, 164, 171, 190, 277, 278, 181].includes(m.i) ? 0.5 : m.i === 100 ? 1.2 : 0.34;
   assert(m.min < radius * radius, m.name + " nearest vertex is " + Math.sqrt(m.min) + " m away");
 }
 console.log(controls.size, "landmarks near decoded mesh vertices");
@@ -1435,14 +1441,14 @@ for (const reverse of [false, true]) {
   }
 }
 const heights = cherry.map(([x, y]) => world.height(x, y));
-assert(heights.every((h, i) => Math.abs(h - [-48.93, -43, -29, -16.2][i]) < 0.45));
+assert(heights.every((h, i) => Math.abs(h - [-48.93, -43, -31.9, -16.2][i]) < 0.45));
 console.log(
   "Verified Cherry Street in both directions",
   heights.map((h) => h.toFixed(2)),
 );
-// Both Cherry views measure the same seven controls. They stay at the
+// Both Cherry views measure the same five modeled controls. They stay at the
 // same XYZ positions as the corresponding panorama features.
-for (const i of [175, 211, 224, 243, 244, 266, 333]) {
+for (const i of [175, 211, 224, 266, 333]) {
   const marks = photos.slice(16, 18).map((q) => q.marks.find((m) => m.i === i));
   assert(marks.every((m) => m.modeled));
   assert.deepEqual(marks[0].xyz, marks[1].xyz);
@@ -1544,8 +1550,8 @@ function uv(u, v) {
   assert.equal(peak.i,50);
   assert.deepEqual(peak.views.map(v=>v.photo.letter),["AS","AU"]);
   assert.deepEqual(evidence(school).references.map(v=>v.photo.letter),["AQ"]);
-  assert(world.clear(...uv(543.35,-189),...uv(543.35,-217)), "South School gate");
-  for (const [u,v] of [[536,-199.15],[531,-212],[550,-235.73],[567.58,-221],[504,-214]]) {
+  assert(world.clear(...uv(554.85,-189),...uv(554.85,-217)), "South School gate");
+  for (const [u,v] of [[547,-199.15],[542.5,-212],[561,-235.73],[579.08,-221],[504,-214]]) {
     assert(!world.valid(...uv(u,v)), "Schoolyard fence at "+[u,v]);
   }
   for(const site of map.inventory.filter(s=>/^S(050|45[1-4])$/.test(s.id))){
@@ -1562,13 +1568,13 @@ function uv(u, v) {
   assert.equal(site.parts.length,5);
   assert.deepEqual(evidence(site).references.map(v=>v.guide),["gasworks","gasworks"]);
   for(const [x,y] of site.parts) assert(!world.valid(x,y));
-  const pier=[[411.5,-262],[411.5,-292],[441,-292],[441,-313],[459,-313],[459,-336],[433,-336]];
+  const pier=[[411.5,-262],[411.5,-287],[441,-287],[441,-308],[459,-308],[459,-331],[433,-331]];
   for(let i=1;i<pier.length;i++){
     const a=uv(...pier[i-1]),b=uv(...pier[i]);
     assert(world.clear(...a,...b)&&world.clear(...b,...a),"Wharf access at "+pier[i]);
     onSurface(...b);
   }
-  assert(!world.valid(...uv(437,-323)),"Water between the piers");
+  assert(!world.valid(...uv(437,-318)),"Water between the piers");
   for(const [letter,w,targets] of [["AS",2000,[[1040,465],[1082,437],[1156,470],
                   [679,327,"S050"],[249,324,"S451"],[362,369,"S452"],[739,476,"S453"],[795,494,"S453"]]],
                                   ["AU",1500,[[982,430],[997,430],[1302,380,"S050"]]]]){
@@ -1669,24 +1675,23 @@ for(const id of ["S432","S433"]){
 }
 assert(world.clear(...uv(98,-279),...uv(98,-216)));
 assert(world.clear(...uv(98,-257),...uv(110,-257)));
-// The store S410 is only in AQ of 1883 and AL has open ground there. The depot
-// S419 was built after W. Neither stands in the walk of 1878.
+// The depot S419 was built after W, so it does not stand in the walk of 1878.
 const yardSites=map.inventory.filter(s=>/^S4(0[7-9]|1[0-9]|2[0-3])$/.test(s.id));
-assert.equal(yardSites.length,17);
+assert.equal(yardSites.length,16);
 for(const site of yardSites){
- for(const [x,y] of site.parts)assert.equal(world.valid(x,y),site.id==="S410",site.id+" collision");
+ for(const [x,y] of site.parts)assert.equal(world.valid(x,y),site.id==="S419",site.id+" collision");
 }
 for(const id of ["S1921","S1699","S1920"]){
  const site=map.inventory.find(s=>s.id===id);
  for(const [x,y] of site.parts)assert(!world.valid(x,y),id+" collision");
 }
 // A plank street, the pier by the pool and both decks of the coal wharf.
-for(const [u,v,z] of [[65.5,-345,-51.22],[10,-357.5,-51.16],[-138,-338.6,-51.16],[-157,-341,-47.4],[-300,-291.8,-51.16]])
+for(const [u,v,z] of [[93,-345,-51.22],[20,-358,-51.16],[-138,-338.6,-51.16],[-157,-341,-47.4],[-300,-291.8,-51.16]])
  assert(Math.abs(world.height(...uv(u,v))-z)<.06,"Yard deck "+[u,v,world.height(...uv(u,v))]);
-assert(!world.valid(...uv(10,-366)),"The pool is open water");
+assert(!world.valid(...uv(20,-366)),"The pool is open water");
 assert(world.height(...uv(-48,-293))-world.height(...uv(-67,-300))>3.5);
 assert(!world.valid(...uv(-93,-305)));
-assert(!world.valid(...uv(18,-373.6)));
+assert(!world.valid(...uv(32.5,-373.7)));
 console.log("All peninsula and South Second starts on rendered ground. All return legs clear both ways.");
 // Commercial views are not an eye-height calibration set. O is a
 // snow view, AO has a locked camera height and M and N may span grades.
@@ -2258,7 +2263,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   // Houses in houses/ come and go with their records. The hand-kept register does not.
   const count = stage => sites.filter(s => s.stage === stage && !s.record).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[135,108,20]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[133,108,21]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){

@@ -1,6 +1,6 @@
 // Waypoints in the same local metre frame as peninsula.py. Resume retraces
 // each branch to Commercial Street, then joins the university-to-mill walk.
-const main = [[0,-279]], king = [...main,[0,-333],[-16,-342.6],[-16,-376]];
+const main = [[0,-279]], king = [...main,[0,-333],[-6.8,-344.8],[-7,-376]];
 // Up the single high track of the coal wharf.
 const climb = [[-22,-373.2],[-42,-370.4],[-61.6,-367.9],[-102,-357],[-128,-349.4],[-157,-341],[-180,-335.2],[-200,-331.2],
   [-213,-328.5],[-227,-325.3],[-243,-320.8]];
@@ -34,7 +34,7 @@ export const pointTrips = {
   yards: [[-2,-332,Math.atan2(11,-18),.074],"AL",main],
   king: [[1,-374.2,Math.atan2(18,-22),.072],"AS", king],
   works: [[-37,-393,-.42,.17],"AT", [...king,[-37,-376]]],
-  depot: [[71,-364.5,-.035,.066],"AS", [...king,[71,-377]]],
+  depot: [[78,-364.5,-.035,.066],"AS", [...king,[78,-377]]],
   rail: [[-146,-344.4, -.506,.01],"AQ", [...king,...climb.slice(0,5)]],
   coal: [[-270,-311.4,-.30,-.022],"AQ",[...king,...climb]],
   beach: [[-67,-300,.15,.126],"AQ",[...main,[-61.3,-283.6],[-61.3,-296.7]]],

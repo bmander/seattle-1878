@@ -1207,7 +1207,7 @@
  },
  {
   "id": "S101",
-  "name": "Small wharf building",
+  "name": "Store with a lantern on Yesler’s wharf",
   "district": "Waterfront",
   "stage": "control",
   "controls": [
@@ -1218,13 +1218,13 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "A low store with a steep roof and a louvred lantern, point 100. A view of the ruins of 27 July 1879 and AC fix the ridge. The lean-to porch of the print is its awning.",
   "parts": [
    [
-    -542.32711,
-    -470.81716,
-    8.8,
-    10.3,
+    -538.73835,
+    -465.45872,
+    8.4,
+    18.4,
     -0.59808
    ]
   ],
@@ -1243,13 +1243,13 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Size and bearing from W, AC and a view of the ruins of 27 July 1879, solved together.",
   "parts": [
    [
-    -609.0672,
-    -433.21414,
-    14.9,
-    37.4,
+    -609.37689,
+    -433.66867,
+    10.9,
+    38.5,
     -0.59808
    ]
   ],
@@ -1268,14 +1268,14 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Size and bearing from W, AC and a view of the ruins of 27 July 1879, solved together. Its north gable is white in W and its south gable in the ruins.",
   "parts": [
    [
-    -568.24947,
-    -366.82837,
-    12.4,
-    29.6,
-    -0.04294
+    -566.71174,
+    -367.06493,
+    9,
+    30.1,
+    0.06
    ]
   ],
   "mesh": "town"
@@ -1928,15 +1928,25 @@
     "feature": "pioneer porch south"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "AV",
+   "T"
+  ],
+  "notes": "A long house on James above Second. AV, of the 1860s, shows its roof along the slope, a gable at the south end and a veranda along the whole west side. T, about 1880, shows the same roof. Together they set the ridge within 2 m, on the outline of 1884. Point 285 is the north end of the edge of the veranda. Its solved place is 5 m farther west than AV and that outline allow. The low part at the south is a guess from the map.",
   "parts": [
    [
-    -184.86135,
-    -620.28502,
-    9.8,
-    15,
-    -2.13803
+    -184.2,
+    -623.1,
+    6,
+    11.8,
+    0.0
+   ],
+   [
+    -184.0,
+    -631.6,
+    5.6,
+    5.2,
+    0.0
    ]
   ],
   "mesh": "town"
@@ -2005,16 +2015,26 @@
   ],
   "views": [
    "H",
-   "E"
+   "E",
+   "Q",
+   "R",
+   "T"
   ],
-  "notes": "The rear eave is measured in the two Cherry Street views. Glover shows a tall square front at the lower end. The added western section connects that roof to the covered walk on Front. Its windows and sign are inferred.",
+  "notes": "The rear eave is measured in the two Cherry Street views. They show clapboards, one door and tall narrow windows along Cherry, over an open foundation. The map of 1884 and the ridge in T give a roof 8.7 m wide, with a lean-to behind that is a guess. Glover shows a tall square front at the lower end. The added western section connects that roof to the covered walk on Front. Its windows and sign are inferred.",
   "parts": [
    [
     -283.97372,
-    -521.43543,
-    12.26,
+    -519.65543,
+    8.7,
     23.72,
     1.5708
+   ],
+   [
+    -283.97372,
+    -525.75543,
+    23.72,
+    3.5,
+    0
    ],
    [
     -302.085,
@@ -2029,7 +2049,7 @@
  },
  {
   "id": "S203",
-  "name": "Cherry Street · parapet shop",
+  "name": "Cherry Street · stepped front",
   "district": "Front Street",
   "stage": "control",
   "controls": [
@@ -2039,14 +2059,17 @@
     "feature": "parapet"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "Q",
+   "R"
+  ],
+  "notes": "One building of about 20 m under one roof, ridge toward Cherry. Q and R show a stepped front of clapboards, a lower shoulder on the west with two windows, a taller part, and a railed balcony on posts over the sidewalk. The map of 1884 divides the ground floor into four shops. The shop fronts and the rear are guesses.",
   "parts": [
    [
-    -262.4835,
-    -488.61753,
-    6.5,
-    11.2,
+    -255.61675,
+    -489.31753,
+    20.2335,
+    8.9,
     0
    ]
   ],
@@ -2062,13 +2085,13 @@
    "Q",
    "R"
   ],
-  "notes": "",
+  "notes": "Q and R show a small parapet between the stepped front and the gabled shop, with a balcony rail of crossed bars before it. Its width comes from the space between them. The ground floor is hidden behind the posts.",
   "parts": [
    [
-    -246.23,
-    -489.1,
-    6.8,
-    11.8,
+    -243.4,
+    -489.6,
+    4.1,
+    10,
     0
    ]
   ],
@@ -2084,13 +2107,13 @@
    "Q",
    "R"
   ],
-  "notes": "",
+  "notes": "Q and R show a gable to Cherry with a shingled west slope, and a balcony with a rail of crossed bars. The openings are guesses.",
   "parts": [
    [
-    -238.355,
-    -488.88,
-    8.59,
-    12.4,
+    -237.6,
+    -488.7,
+    7.4,
+    12,
     0
    ]
   ],
@@ -2106,13 +2129,13 @@
    "Q",
    "R"
   ],
-  "notes": "",
+  "notes": "Coulter & Shillestad, undertakers. R of January 1880 names both on the board, and Q only O. C. Shillestad. Both show one low storey behind a square clapboard front, a dark side wall, an awning on posts and a second board for spring beds. The bird's-eye view of 1878 leaves the shop out, so it may be later. A gap of 6 m separates it from the next building.",
   "parts": [
    [
-    -271.25,
-    -488.71,
-    10.74,
-    10.2,
+    -275.95,
+    -489.95,
+    6.9,
+    7.9,
     0
    ]
   ],
@@ -2130,15 +2153,18 @@
     "feature": "cherry and second NW corner chimney"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "Q",
+   "R"
+  ],
+  "notes": "The gable at the corner of Second, higher than the shop beside it. Q and R show the wide eaves, the chimney, a balcony that turns the corner and a long board across the roofs that ends in \"papers, glass, etc.\" The beginning of the text is hidden, and trees hide the side on Second. Point 244 is the chimney. AL sees it 31 pixels away from the solved place, so the model follows Q, R and the outline of 1884 instead.",
   "parts": [
    [
-    -228.32689,
-    -489.26689,
-    9.61,
-    8.96,
-    -1.5708
+    -230.35,
+    -490.0,
+    6.7,
+    9,
+    0
    ]
   ],
   "mesh": "town"
@@ -2155,8 +2181,12 @@
     "feature": "chimney 1"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "Q",
+   "R",
+   "T"
+  ],
+  "notes": "Q and R show the hipped roof, bracketed eaves, a veranda with slim posts and a rail on its roof, a picket fence and a low wing toward Third. T agrees with the eaves and the roof. The height of the wing is known better than its openings.",
   "parts": [
    [
     -196.97474,
@@ -2164,6 +2194,13 @@
     13.33,
     10.9,
     -1.5708
+   ],
+   [
+    -186.30474,
+    -519.6,
+    4.8,
+    11.4,
+    1.5708
    ]
   ],
   "mesh": "town"
@@ -2180,13 +2217,16 @@
     "feature": "Fancy on cherry"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "Q",
+   "R"
+  ],
+  "notes": "Q and R agree on the west front within half a metre: round-headed windows, a bay of two storeys, an arcade below on the right with a plain wall above it, a narrow second bay at the south corner, brackets and cresting along the eaves. A veranda runs along the south side at the level of the upper floor. The other sides are guesses.",
   "parts": [
    [
     -83.86062,
-    -482.10422,
-    16.04,
+    -482.47422,
+    15.3,
     10.6,
     -1.5708
    ]
@@ -2205,21 +2245,26 @@
     "feature": "uphill cherry"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "Q",
+   "R",
+   "T",
+   "AL"
+  ],
+  "notes": "R and Q show a gable to the west with scalloped boards, a long roof to the south of it, and a gallery on Cherry. Point 243 is the tip of the west gable. Solved from nearly parallel views, it falls in Fourth Street. R, Q, T and AL together put the gable 10 m farther west, on the outline of 1884, and the model follows them.",
   "parts": [
    [
-    -31.15048,
-    -482.85689,
-    8.93,
-    10.35,
+    -42.4,
+    -484.2,
+    8,
+    8.8,
     -1.5708
    ],
    [
-    -30.62548,
-    -490.30189,
-    8.56,
-    6.11,
+    -42.4,
+    -488.4,
+    8.8,
+    9.2,
     0
    ]
   ],
@@ -2355,15 +2400,34 @@
     "feature": "C. C. Terry Home"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "AV",
+   "T",
+   "AL",
+   "R"
+  ],
+  "notes": "A Gothic cottage of one storey and an attic. AV, of the 1860s, shows white walls, two gables toward Third, finials and a veranda. Glover draws the same two gables and the wing on James in 1878, and T and AL show the south gable. The map of 1884 gives the outline. Point 301 is the tip of that gable, solved 2.7 m too far south-west. In AV the north part seems to reach some metres farther than on the map.",
   "parts": [
    [
-    -93.30387,
-    -579.53775,
-    14.6,
-    11.42,
+    -85.0,
+    -577.9,
+    5.2,
+    12,
     -1.5708
+   ],
+   [
+    -82.1,
+    -571.05,
+    8,
+    8.9,
+    3.14159
+   ],
+   [
+    -73.0,
+    -575.3,
+    4.7,
+    12.2,
+    1.5708
    ]
   ],
   "mesh": "town"
@@ -2411,14 +2475,18 @@
     "feature": "Baptist Spire"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "R",
+   "T",
+   "AL"
+  ],
+  "notes": "R shows the west gable above the house in front, a half-round vent in it, and an open octagon of posts on a square base with a wide low cap and a rod. T, AL and the map of 1884 give a width near 11 m. The door and the tall windows are guesses. The view of 1878 draws columns before the front, which no photograph shows.",
   "parts": [
    [
-    2.40634,
+    4.35634,
     -547.17211,
-    14.31,
-    20.3,
+    10.8,
+    24.2,
     -1.5708
    ]
   ],
@@ -2426,20 +2494,22 @@
  },
  {
   "id": "S220",
-  "name": "Hip below the Baptist church",
+  "name": "Hipped house above Third",
   "district": "Cherry & James",
   "stage": "estimate",
   "controls": [],
   "views": [
-   "R"
+   "R",
+   "T",
+   "AL"
   ],
-  "notes": "",
+  "notes": "R of January 1880 shows the west front: two tall storeys, three windows above, two windows and a doorway below, and a railed porch on the right. The map of 1884 gives the outline on the bank above Third. T shows the same roof and white walls. The other sides are guesses.",
   "parts": [
    [
-    -102.95,
-    -535.92,
-    11.17,
-    10.72,
+    -86.0,
+    -536.5,
+    11.7,
+    10,
     -1.5708
    ]
   ],
@@ -2497,22 +2567,33 @@
     "feature": "pike valley east peak"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "V",
+   "X",
+   "Z"
+  ],
+  "notes": "The two roof ends are surveyed. V and Z show a lean-to in line with the north wall and, past an open bay, a white wing under a low gable on its own lot of 1884. The south sides are guesses.",
   "parts": [
    [
     -190.60977,
     298.91235,
     5.11097,
-    6.94417,
+    6.44417,
     -1.61791
    ],
    [
-    -185.27061,
-    298.66061,
-    4.75097,
-    3.72,
+    -185.70513,
+    298.6811,
+    5.01097,
+    3.35,
     -1.61791
+   ],
+   [
+    -180.8,
+    299.9,
+    5.6,
+    8.2,
+    3.14159
    ]
   ],
   "mesh": "town"
@@ -2608,29 +2689,25 @@
     "feature": "big ell"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "V",
+   "Y"
+  ],
+  "notes": "V, X and Y show one long house with its west gable at point 303, a cross gable to the north at its east half, and a porch in the corner between them that turns along the west front. The older model had two long gables side by side. The length of the west porch and the openings on the south and east are guesses.",
   "parts": [
    [
-    -91.80915,
-    162.49522,
-    7.244,
-    13.01,
+    -93.61415,
+    162.39522,
+    7.0,
+    8.7,
     -1.5708
    ],
    [
-    -95.92315,
-    154.35122,
-    6.518,
-    12.842,
-    -1.5708
-   ],
-   [
-    -94.44215,
-    158.24172,
-    1.285,
-    7.654,
-    -1.5708
+    -91.4,
+    166.2,
+    4.25,
+    7.6,
+    3.14159
    ]
   ],
   "mesh": "town"
@@ -2704,15 +2781,24 @@
     "feature": "denny hill white house peak"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "Z"
+  ],
+  "notes": "The north front follows W. The ridge is about eight metres long in W and Z, shorter than first drawn. Z shows a lower dark roof behind, and W a small roof on the west side. The south walls are guesses.",
   "parts": [
    [
     -262.1177,
-    335.56703,
+    337.09703,
     6.46335,
-    10.56,
+    7.5,
     3.14159
+   ],
+   [
+    -260.6,
+    331.025,
+    3.1,
+    4.65,
+    0.0
    ]
   ],
   "mesh": "town"
@@ -2796,40 +2882,55 @@
     "feature": "2nd barn house"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "V"
+  ],
+  "notes": "V shows the north side and W the west gable of one long house with its ridge from east to west, on a lot of 1884. It stands farther east and lower than first drawn. Its north wall has one window. W and Z show a low shed behind it. The shed's roof form, and the openings on the south and east, are guesses.",
   "parts": [
    [
-    -232.73048,
-    137.77062,
-    8.8,
-    11.4,
-    3.14159
+    -227.58048,
+    143.30062,
+    7.4,
+    9.76,
+    -1.5708
+   ],
+   [
+    -233.95,
+    130.1,
+    3.8,
+    4.7,
+    -1.5708
    ]
   ],
   "mesh": "town"
  },
  {
   "id": "S262",
-  "name": "Yesler college",
-  "district": "First Hill",
-  "stage": "control",
-  "controls": [
-   {
-    "i": 314,
-    "id": "XB2GZKLH5MPDS",
-    "feature": "Yesler College"
-   }
+  "name": "House at Seneca and Second",
+  "district": "Union & University",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "G",
+   "W",
+   "AY",
+   "AC"
   ],
-  "views": [],
-  "notes": "",
+  "notes": "A white house of two storeys with a hipped roof, a low wing to the west and a porch to the east. G shows the south front with four windows on each floor. W shows the back, and AY of 1878 the west side. The plan of 1884 gives the same outline, and Glover draws one house here. Z and AC, views of 1878 to 1883, also show a second long building beside it to the north, named Yesler's College on the plan of 1884. G, W and AY show no building there, so the college came later and is left out. Survey point 314 belongs to the college. The east and north openings are partly guessed.",
   "parts": [
    [
-    -236.77471,
-    -9.94116,
-    13.8,
-    17.55,
-    3.14159
+    -233.85,
+    -24.1,
+    7.8,
+    9.3,
+    -1.5708
+   ],
+   [
+    -240.45,
+    -24.4,
+    5.7,
+    4.1,
+    -1.5708
    ]
   ],
   "mesh": "town"
@@ -2846,15 +2947,17 @@
     "feature": "1318 3rd Ave"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "V"
+  ],
+  "notes": "V and U show a white house of two storeys under a low roof, with a gable to the west at point 2, a hipped east end, a small gable over the north front and a porch to the west. X, which may be older, shows open ground on the lot, so the date of building is uncertain. The south and east walls and most openings are guesses. The foundation is carried down to the estimated ground.",
   "parts": [
    [
-    -97.22696,
-    105.86489,
-    7.35,
-    12.4,
-    3.14159
+    -93.25,
+    112.85,
+    6.7,
+    7.9,
+    -1.5708
    ]
   ],
   "mesh": "town"
@@ -2871,15 +2974,18 @@
     "feature": "small building midtown"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "V",
+   "X"
+  ],
+  "notes": "Point 113 is the east end of a ridge that runs from east to west, as V and X show. The walls are about four metres high. V shows one small opening high in the north wall. The depth follows the plan of 1884. The other openings are guesses.",
   "parts": [
    [
-    -125.92748,
-    109.23963,
-    7.1,
-    9.3,
-    3.14159
+    -129.84748,
+    113.88963,
+    6.0,
+    7.3,
+    1.5708
    ]
   ],
   "mesh": "town"
@@ -2896,15 +3002,24 @@
     "feature": "north cabin"
    }
   ],
-  "views": [],
-  "notes": "X shows one storey under the gable, with two attic windows and its foot near -17.6. The first model had two storeys on ground 3 m lower.",
+  "views": [
+   "X"
+  ],
+  "notes": "X shows a north gable with a pair of small arched windows. V and X show a lower west gable whose north slope sweeps down over a porch. Point 250 is the south end of the main ridge. The exact curve of the roof, the south and east sides and the lower windows are guesses.",
   "parts": [
    [
-    -131.92781,
-    72.07405,
-    8.3,
-    8.61,
-    0
+    -132.45,
+    73.41952,
+    5.7,
+    10.76095,
+    3.14159
+   ],
+   [
+    -137.85,
+    78.25,
+    6.5,
+    5.1,
+    -1.5708
    ]
   ],
   "mesh": "town"
@@ -3639,19 +3754,21 @@
   "stage": "estimate",
   "controls": [],
   "views": [
+   "X",
+   "U",
    "AB"
   ],
-  "notes": "Campus silhouette only. Identity and roof form need review.",
+  "notes": "X shows a white house of two storeys with a hipped roof, and fixes its north front and west side. U, a view of 1884 or later, and the plan of 1884 show a longer house, so it was probably extended to the south. The openings away from the north front are guesses.",
   "parts": [
    [
-    49.8,
-    50,
-    8.25,
-    13.85,
-    0
+    51.5,
+    53.0,
+    7.0,
+    9.2,
+    -1.5708
    ]
   ],
-  "mesh": "supplemental"
+  "mesh": "town"
  },
  {
   "id": "S373",
@@ -3682,7 +3799,7 @@
   "id": "S374",
   "name": "University Inn",
   "district": "Campus",
-  "stage": "control",
+  "stage": "review",
   "controls": [
    {
     "i": 157,
@@ -3691,17 +3808,12 @@
    }
   ],
   "views": [],
-  "notes": "Simple campus mass tied to a later roof observation. Verify the opening date.",
-  "parts": [
-   [
-    -50.8754,
-    87.07241,
-    9.32,
-    12,
-    0
-   ]
+  "notes": "Later phase. V, X and Y, views of 1871 to 1884, show open slope on this spot, and Glover leaves the building out in 1878. Only U, a view of 1884 or later, shows it. Do not backdate without new evidence.",
+  "point": [
+   -50.8754,
+   87.07241
   ],
-  "mesh": "supplemental"
+  "source": "https://viewfinder.bmander.com/world?sta=WMD3NNRYLZK46&focus=STEHZGTNBXUVU"
  },
  {
   "id": "S375",
@@ -4850,24 +4962,24 @@
   "mesh": "town",
   "parts": [
    [
-    -557.46875,
-    -812.97982,
-    10.58,
-    7.38,
+    -557.24947,
+    -813.11952,
+    11.1,
+    7.55,
     -0.56723
    ],
    [
-    -559.90332,
-    -821.04477,
-    6.02,
-    8.84,
+    -560.17426,
+    -822.22384,
+    6.25,
+    10.95,
     -0.56723
    ],
    [
-    -570.28327,
-    -828.34785,
-    3.02,
-    10.84,
+    -570.5046,
+    -827.70886,
+    4.21,
+    7.83,
     -0.56723
    ]
   ],
@@ -4891,21 +5003,28 @@
   ],
   "walk": "felker",
   "source": "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2584",
-  "notes": "Built in 1853 and lost in the 1889 fire. Peiser’s circa 1880 print shows the five-bay Jackson Street front, crossed rails and east wing. The coal wharf view shows the west gable and returning gallery. The 1888 lodging footprint guides the ell. Yard, rear openings, shed extent and ground level are estimates."
+  "notes": "Built in 1853 and lost in the 1889 fire. Peiser’s circa 1880 print shows the five-bay Jackson Street front, crossed rails and east wing. The coal wharf view shows the west gable and returning gallery. The 1888 lodging footprint guides the ell. The view from the coal wharf railway, with the coal wharf view, fixes the rear wing, its shuttered south gable and the plank lean-to behind it. They agree with each other to a few pixels. The lean-to had been drawn too long and with a ridge. Yard, ground level and openings out of sight are estimates."
  },
  {
   "id": "S407",
-  "name": "Commercial · west gable dwelling",
+  "name": "Commercial · house with a gallery",
   "district": "Jackson Street",
   "stage": "control",
   "mesh": "town",
   "parts": [
    [
-    -548.59273,
-    -848.60217,
-    6.2,
-    11.2,
+    -553.30086,
+    -851.33007,
+    6.24,
+    11.46,
     -2.13803
+   ],
+   [
+    -559.91183,
+    -848.5116,
+    2.72,
+    3.75,
+    -0.56723
    ]
   ],
   "controls": [
@@ -4921,21 +5040,21 @@
   ],
   "walk": "yards",
   "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
-  "notes": "The west peak is picked in AL, which also gives the eave and the floor. The length and the presence of the house in 1878 are uncertain."
+  "notes": "The west peak is measured in AL (point 226). Its surveyed distance does not fit AQ, which puts the peak about 5 m farther south. AL and AQ agree on the place used here to about 5 pixels. A clapboard addition stands against the gable, and a gallery runs along the south side. The depth toward the street is estimated from the 1888 dwelling. Its presence in 1878 is uncertain."
  },
  {
   "id": "S408",
-  "name": "Felker yard · narrow board shed",
+  "name": "Felker yard · low board shed",
   "district": "Jackson Street",
   "stage": "estimate",
   "mesh": "town",
   "parts": [
    [
-    -574.80668,
-    -836.32509,
-    3.5,
-    5.2,
-    -2.13803
+    -580.62042,
+    -844.24108,
+    5.1,
+    7.7,
+    -0.56723
    ]
   ],
   "controls": [],
@@ -4945,20 +5064,27 @@
   ],
   "walk": "yards",
   "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
-  "notes": "A narrow board shed below the shed chimney in AL. Its west gable is measured there. The length is a guess."
+  "notes": "Low gabled board shed at the foot of AL. Both side eaves are visible there, and the west side in AQ. Floor estimated."
  },
  {
   "id": "S409",
-  "name": "King approach · small shed on the shore",
+  "name": "King approach · gabled board shed",
   "district": "Jackson Street",
   "stage": "estimate",
   "mesh": "town",
   "parts": [
    [
-    -580.77005,
-    -844.38289,
-    4.5,
-    7.6,
+    -562.37073,
+    -844.72194,
+    5.2,
+    4.9,
+    -2.13803
+   ],
+   [
+    -565.54737,
+    -843.70603,
+    1.55,
+    2.7,
     -0.56723
    ]
   ],
@@ -4969,7 +5095,7 @@
   ],
   "walk": "yards",
   "source": "https://viewfinder.bmander.com/world?sta=2Z7FHBCWTFGNS&focus=HH7ZPXYJ63YPU",
-  "notes": "A small low shed near the edge of the shore deck in AQ and AL. It stands lower than its neighbors. The length is a guess."
+  "notes": "Small gabled shed west of the white house in AL, with a lower annex on its west end. The gable also shows in AQ."
  },
  {
   "id": "S410",
@@ -4979,10 +5105,10 @@
   "mesh": "town",
   "parts": [
    [
-    -574.55929,
-    -862.92356,
-    10.6,
-    10,
+    -565.09964,
+    -872.26995,
+    9.35,
+    14,
     -2.13803
    ]
   ],
@@ -4991,21 +5117,21 @@
    "AQ"
   ],
   "walk": "king",
-  "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "A dark board building with a door and two windows in its west gable in AQ of 1883. AL of 1881 or 1882 shows open ground at this place, so it shows only with the later photographs of the yard and not in the walk. The length along King Street is a guess."
+  "source": "https://viewfinder.bmander.com/world?sta=2Z7FHBCWTFGNS&focus=HH7ZPXYJ63YPU",
+  "notes": "Dark board building with its west gable toward the wharf in AQ. A small door and two windows are visible. AL shows open ground up to about u -28 and does not reach the building. The place in depth and the length are estimated. Glover draws two long stores here in 1878. AQ shows one."
  },
  {
   "id": "S411",
-  "name": "King approach · yard shed",
+  "name": "King Street · small board shed",
   "district": "Jackson Street",
   "stage": "estimate",
   "mesh": "town",
   "parts": [
    [
-    -549.32073,
-    -882.67793,
-    2.4,
-    3.3,
+    -540.6807,
+    -889.96078,
+    2.3,
+    2.6,
     -0.56723
    ]
   ],
@@ -5015,30 +5141,7 @@
   ],
   "walk": "king",
   "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "A very small shed with a gable to the south, against the east end of the board shop in AS."
- },
- {
-  "id": "S412",
-  "name": "East bank · small house",
-  "district": "Jackson Street",
-  "stage": "estimate",
-  "mesh": "town",
-  "parts": [
-   [
-    -527.94248,
-    -876.85208,
-    5.5,
-    6,
-    -0.56723
-   ]
-  ],
-  "controls": [],
-  "views": [
-   "AS"
-  ],
-  "walk": "yards",
-  "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "Only a low roof shows at the left edge of AS, in front of the white house. The map of 1884 gives the place and the size."
+  "notes": "Small shed with a gable to the south, behind the board shop in AS."
  },
  {
   "id": "S413",
@@ -5048,11 +5151,11 @@
   "mesh": "town",
   "parts": [
    [
-    -553.98803,
-    -875.67319,
-    8.5,
-    9.85,
-    0.87356
+    -546.32196,
+    -882.80982,
+    7.95,
+    12.3,
+    0.95357
    ]
   ],
   "controls": [],
@@ -5061,20 +5164,20 @@
   ],
   "walk": "king",
   "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "The dark board building at the left of AS. The roof has two strips of skylight and a stovepipe. Two tall windows face the pier and the west gable is blank. Use unknown."
+  "notes": "The dark board building at the left of AS. The roof has two strips of skylight and a stovepipe. Two tall windows face the pier. Glover draws a gabled barn here with a wide door toward Commercial. AS sees only a part of the west gable, and it is blank there."
  },
  {
   "id": "S414",
-  "name": "East bank · outhouse",
+  "name": "King Street · outhouse",
   "district": "Jackson Street",
   "stage": "estimate",
   "mesh": "town",
   "parts": [
    [
-    -546.11715,
-    -887.32735,
-    1.6,
-    1.6,
+    -536.94796,
+    -894.71017,
+    1.5,
+    1.5,
     -0.56723
    ]
   ],
@@ -5088,17 +5191,17 @@
  },
  {
   "id": "S415",
-  "name": "Commercial · paired south gables",
+  "name": "Commercial · north twin gable",
   "district": "Jackson Street",
   "stage": "estimate",
   "mesh": "town",
   "parts": [
    [
-    -484.39933,
-    -807.72133,
-    6.5,
-    12.4,
-    -0.56723
+    -474.62433,
+    -804.60546,
+    7.75,
+    10.3,
+    -2.13803
    ]
   ],
   "controls": [],
@@ -5107,21 +5210,21 @@
   ],
   "walk": "jackson",
   "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
-  "notes": "Eastern gable of the light cottages seen to the right of the Arlington in AL. Street setback based on the 1884 sheet."
+  "notes": "North one of two white gables right of the Arlington in AL. An arched porch faces Commercial Street. The front stands at the street line of the 1884 sheet, and the picture then gives its width and heights."
  },
  {
   "id": "S416",
-  "name": "Commercial · second gable",
+  "name": "Commercial · south twin gable",
   "district": "Jackson Street",
   "stage": "estimate",
   "mesh": "town",
   "parts": [
    [
-    -477.57847,
-    -811.82956,
-    7.66,
-    13.7,
-    -0.56723
+    -479.76091,
+    -812.66829,
+    8,
+    10.3,
+    -2.13803
    ]
   ],
   "controls": [],
@@ -5130,7 +5233,7 @@
   ],
   "walk": "jackson",
   "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
-  "notes": "Adjacent gable in AL. Occupant and construction date unresolved."
+  "notes": "South one of the two white gables in AL, with the same arched porch. Occupant and construction date unresolved."
  },
  {
   "id": "S417",
@@ -5157,27 +5260,26 @@
  },
  {
   "id": "S418",
-  "name": "Commercial · eastern boarding house",
+  "name": "Commercial · boarding house with a veranda",
   "district": "Jackson Street",
   "stage": "estimate",
   "mesh": "town",
   "parts": [
    [
-    -515.67694,
-    -865.69507,
-    10.74,
-    16.8,
+    -514.2194,
+    -865.08223,
+    7,
+    15,
     -2.13803
    ]
   ],
   "controls": [],
   "views": [
-   "AS",
    "AQ"
   ],
   "walk": "yards",
   "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "Larger building behind the small white house in AS. Footprint informed by the 1884 boarding house. Use in 1878 unknown."
+  "notes": "White west gable with two upper windows over a veranda, in AQ. The picture gives the width and height at the street line of the 1884 sheet, where a boarding house stands. The length follows that sheet."
  },
  {
   "id": "S419",
@@ -5187,11 +5289,11 @@
   "mesh": "town",
   "parts": [
    [
-    -465.9453,
-    -954.18821,
-    8.9,
-    28.08668,
-    -2.14987
+    -469.0442,
+    -951.24395,
+    7.4,
+    23.80307,
+    -2.11551
    ]
   ],
   "controls": [
@@ -5223,10 +5325,10 @@
   "mesh": "town",
   "parts": [
    [
-    -454.134,
-    -1003.8993,
-    11,
-    27.4,
+    -455.62501,
+    -998.21464,
+    12.4,
+    33,
     2.57436
    ]
   ],
@@ -5238,13 +5340,14 @@
    }
   ],
   "views": [
+   "AQ",
    "AS",
    "AT",
    "AU"
   ],
   "walk": "depot",
   "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "The north ridge tip is surveyed in AS and AU. AT shows the south end. The print of 1878 does not draw it, so it may be a year or two too early here."
+  "notes": "Long board shed with a row of windows and a vent on the ridge. The north end agrees in AQ and AS, the south end in AQ and AT. AQ and AT also show a second, higher shed at the south end. It is left out, because no view before 1880 has it. The print of 1878 does not draw the engine house, so it may be a year or two too early here."
  },
  {
   "id": "S421",
@@ -5254,11 +5357,11 @@
   "mesh": "town",
   "parts": [
    [
-    -501.40778,
-    -957.66519,
-    6.6,
+    -480.32102,
+    -967.18616,
+    6.1,
     8,
-    1.00356
+    1.00357
    ]
   ],
   "controls": [],
@@ -5277,11 +5380,11 @@
   "mesh": "town",
   "parts": [
    [
-    -499.52629,
-    -968.1122,
-    4.6,
+    -478.93743,
+    -976.36743,
+    4.1,
     6,
-    1.00356
+    1.00357
    ]
   ],
   "controls": [],

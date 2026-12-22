@@ -1,0 +1,16 @@
+{
+ "about": "Fences near King, Jackson and Commercial that photographs show, for peninsula.py. Same meaning as fences.json: kind (picket, boards, rails, low), height in metres, paint (1 white, 2 pale, 22 weathered), letter of the photograph, and x, y points along the foot. The gates in the board fence on Commercial are inferred.",
+ "fences": [
+  {"kind": "picket", "height": 1.15, "paint": 22, "photo": "AL", "line": [[-573.4, -837.46], [-565.89, -842.24]]},
+  {"kind": "boards", "height": 1.5, "paint": 2, "photo": "AL", "line": [[-561.22, -833.24], [-565.27, -841.45]]},
+  {"kind": "picket", "height": 1.15, "paint": 22, "photo": "AL", "line": [[-559.09, -833.89], [-557.69, -837.74], [-558.5, -842.92]]},
+  {"kind": "picket", "height": 1.15, "paint": 2, "photo": "AL", "line": [[-565.99, -846.68], [-567.0, -849.01], [-568.57, -853.34]]},
+  {"kind": "picket", "height": 1.15, "paint": 2, "photo": "AL", "line": [[-571.63, -849.02], [-568.57, -853.34]]},
+  {"kind": "picket", "height": 1.15, "paint": 22, "photo": "AL", "line": [[-563.26, -851.51], [-561.4, -852.69]]},
+  {"kind": "boards", "height": 1.5, "paint": 22, "photo": "AL", "line": [[-575.07, -830.23], [-576.35, -833.44], [-577.47, -836.41], [-579.67, -839.87]]},
+  {"kind": "boards", "height": 1.4, "paint": 22, "photo": "AL", "line": [[-481.54, -793.77], [-483.47, -796.81]]},
+  {"kind": "boards", "height": 1.4, "paint": 22, "photo": "AL", "line": [[-484.17, -797.91], [-488.68, -804.99]]},
+  {"kind": "boards", "height": 1.4, "paint": 22, "photo": "AL", "line": [[-489.38, -806.09], [-493.36, -812.33]]},
+  {"kind": "picket", "height": 1.1, "paint": 2, "photo": "AL", "line": [[-493.38, -812.55], [-497.04, -818.29]]}
+ ]
+}

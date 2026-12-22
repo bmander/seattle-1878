@@ -3,7 +3,8 @@
 The Viewfinder solution in public/survey/controls.json stays as it is. It fits
 points across the town, which can leave a camera out of place for the buildings
 right in front of it. cameras.json records moves, turns and small changes of
-lens found together with those buildings by building.py. Photographs without a
+lens found together with those buildings by building.py,
+and by fit_yard.py for AS. Photographs without a
 record keep the Viewfinder pose.
 
 The fit holds the surveyed points still, except those that a building file
@@ -24,8 +25,10 @@ here = Path(__file__).resolve().parent
 path = here/'cameras.json'
 stored = json.loads(path.read_text())
 records, places = stored['cameras'], {int(i): p for i, p in stored['points'].items()}
+# Points that fit_yard.py places together with the camera of AS.
+YARD = {37, 50, 54, 55, 56}
 # Surveyed points that follow a building.
-followers = {int(i) for f in (here/'buildings').glob('*.json') for i in json.loads(f.read_text()).get('points', {})}
+followers = YARD | {int(i) for f in (here/'buildings').glob('*.json') for i in json.loads(f.read_text()).get('points', {})}
 # Expected size of a correction: metres east, north and up, three turns in radians, a factor of the lens.
 LOOSE = np.array([5, 5, 1, .02, .02, .02, .02])
 NONE = np.zeros(7)
@@ -99,6 +102,7 @@ def store(cameras, spreads, points):
         records[letter] = dict(move=move.round(4).tolist(), turn=turn.round(6).tolist(), lens=round(float(lens[0]), 6),
                                spread=np.round(spread, 5).tolist(),
                                controls=[round(c.miss(), 2) for c in (Camera(letter, NONE), camera)])
+    points = places | points
     parts = {'cameras': records, 'points': {i: np.round(points[i], 4).tolist() for i in sorted(points)}}
     path.write_text('{\n'+',\n'.join(f' "{name}": {{\n'+',\n'.join(
         f'  {json.dumps(str(k))}: {json.dumps(rows[k])}' for k in sorted(rows))+'\n }' for name, rows in parts.items())+'\n}\n')

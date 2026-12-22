@@ -324,11 +324,21 @@ def build_place(t):
  # The corner opposite the grocery and the block above James. Keep the
  # triangular open ground between Front and the hotel clear.
  a,b,h=cp(285)
- x,y=cottage(a+2,b+4.5,9.8,15,h+5.21,h-3.44,-pi/2,2,'Pioneer porch house')
- x,y=frame(a,b)
- for j in range(5):
-  L(1,(x,y+j*2.3,h-4.85),(x,y+j*2.3,h),.082)
- B(2,x+1.06,y+4.6,h-.16,2.41,9.67,.16)
+ # S163. AV and T together put its ridge north and south on the lot of 1884,
+ # with one long veranda to the west. The gable faces south.
+ z=-37
+ x,y=gable(*local(-184.2,-629),6,11.8,-29.2,-32.5,z,-angle,'Pioneer porch house',2)
+ for u in (-1.5,1.5):glass(x+u,y-.071,z+.76,1.04,1.58,rng.choice([6,6,8]))
+ glass(x,y-.045,-32.4,.78,1.2,6)
+ B(17,x+.4,y+7,-31.5,.6,.6,3.2)
+ B(2,x+.2,y-2.6,z-1.5,5.6,5.2,5);register(x+.2,y-2.6,5.6,5.2,'Pioneer porch house');B(15,x+.2,y-2.6,z+3.5,6,5.5,.16)
+ x,y=frame(*local(-187.2,-617.2),-pi/2-angle)
+ F(15,(x-.6,y-2.7,-33.95),(x+17.3,y-2.7,-33.95),(x+17.3,y+.02,-33.1),(x-.6,y+.02,-33.1))
+ B(4,x+8.35,y-2.66,-34.12,17.9,.1,.18)
+ B(22,x+8.35,y-1.3,z-.16,17.9,2.7,.16);barrier(x+8.35,y-1.3,17.9,2.7)
+ for j in range(8):L(1,(x-.4+j*2.5,y-2.6,z-2.2),(x-.4+j*2.5,y-2.6,-34),.082)
+ for u in (1.6,4.6,10.2):glass(x+u,y-.07,z+.76,1.04,1.7,6)
+ for u in (7.4,14):entry(x+u,y-.068,z,2.6)
  x,y=frame(0,0)
  t.rotate()
  for i in [1,18]:

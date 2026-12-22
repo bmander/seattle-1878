@@ -1,7 +1,7 @@
 """Site studies. Local metres, positive depth into a facade.
 Use immutable Viewfinder points. All unmeasured surfaces remain conjectural.
 """
-from math import atan2, hypot, pi
+from math import atan2, cos, hypot, pi, sin
 from kit import kinds
 from residences import Front, shell, E, W, N, S
 import pioneer_place as place
@@ -516,6 +516,204 @@ def shoudy(t):
         for u in (-1.35,1.35):c.window(u,z+.75+k*2.95,.82,1.6)
     a.door(-1.2,z)
     a.steps(-1.2,0,z,1.4)
+
+# North of Spring. The houses below were refitted to V, W, X and Y, with the
+# lots of 1884. These footprints of the earlier versions, and the envelopes
+# they had, still steer the seeded planting, so no other tree moves.
+RETIRED=[(-232.73048,137.77062,8.8,11.4,3.14159),(-236.77471,-9.94116,13.8,17.55,3.14159),
+         (-97.22696,105.86489,7.35,12.4,3.14159),(-125.92748,109.23963,7.1,9.3,3.14159),
+         (-131.92781,72.07405,8.3,8.61,0),
+         (-190.60977,298.91235,5.11097,6.94417,-1.61791),(-185.27061,298.66061,4.75097,3.72,-1.61791),
+         (-91.80915,162.49522,7.244,13.01,-1.5708),(-95.92315,154.35122,6.518,12.842,-1.5708),
+         (-94.44215,158.24172,1.285,7.654,-1.5708),(-262.1177,335.56703,6.46335,10.56,3.14159)]
+
+def planting(t,lots):
+    """The footprints that steer the seeded planting."""
+    return [r for r in lots if r not in t.refitted]+RETIRED
+
+def covered(t,x,y,pad=.4):
+    """Whether a plant would stand in a refitted house."""
+    for a,b,w,d,r in t.refitted:
+        u,v=(x-a)*cos(r)+(y-b)*sin(r),(y-b)*cos(r)-(x-a)*sin(r)
+        if abs(u)<w/2+pad and abs(v)<d/2+pad:return True
+    return False
+
+def base(f,x,w,d,z,foot):
+    # A closed foundation down to ground that may lie well below the floor.
+    f.start()
+    f.b(22,x,d/2,foot,w,d,z-foot,16)
+
+def prism(f,line,d,z,foot,paint=1,trim=4,body=None,over=.3,record=True):
+    """A house drawn from its gable. line holds the roof as (x,height), left to
+    right on the front f. body narrows the walls where the roof runs on over a
+    porch. Returns the front, right, back and left elevations."""
+    a,b=body or (line[0][0],line[-1][0])
+    def roof(x):
+        for (p,h),(q,k) in zip(line,line[1:]):
+            if x<=q:return h+(k-h)*(x-p)/(q-p)
+        return line[-1][1]
+    m,w=(a+b)/2,b-a
+    base(f,m,w,d,z,foot)
+    f.block(m,d/2,w,d,record)
+    top=[(a,roof(a))]+[(x,h) for x,h in line if a<x<b]+[(b,roof(b))]
+    for (p,h),(q,k) in zip(top,top[1:]):
+        for y in (0,d):f.face(paint,(p,y,z),(q,y,z),(q,y,k),(p,y,h),ao=24)
+    for x,h in (top[0],top[-1]):f.face(paint,(x,0,z),(x,d,z),(x,d,h),(x,0,h),ao=22)
+    # The slopes run on past the walls, with boards along rakes and eaves.
+    edge=list(line)
+    for i,j in ((0,1),(-1,-2)):
+        (p,h),(q,k)=line[i],line[j]
+        s=over/hypot(q-p,k-h)
+        edge[i]=(p-(q-p)*s,h-(k-h)*s)
+    for (p,h),(q,k) in zip(edge,edge[1:]):
+        f.face(15,(p,-.265,h+.05),(q,-.265,k+.05),(q,d+.265,k+.05),(p,d+.265,h+.05))
+        f.face(16,(p,-.265,h-.1),(q,-.265,k-.1),(q,d+.265,k-.1),(p,d+.265,h-.1),ao=14)
+        for y in (-.27,d+.27):f.face(trim,(p,y,h-.12),(q,y,k-.12),(q,y,k+.06),(p,y,h+.06))
+    for x,h in (edge[0],edge[-1]):f.b(trim,x,d/2,h-.12,.09,d+.54,.18)
+    f.start(1)
+    for x,h in (top[0],top[-1]):
+        for y in (0,d):f.b(trim,x,y,z,.15,.15,h-z-.05)
+    f.b(trim,m,0,z-.1,w+.1,.1,.17)
+    return [f.offset(m,0),f.offset(b,d/2,E),f.offset(m,d,N),f.offset(a,d/2,W)]
+
+def second(t):
+    # S261. W has the west gable at point 48, V the north side. The south
+    # and east sides are not seen.
+    x,y,h=t.CP[48]
+    z=-26.8
+    f=Front(t,x+.27,y-.17,W)
+    west,south,east,north=shell(f,7.4,9.76,z,-22.1,h-.2,18,4)
+    north.window(.13,-25.7,.72,1.5,0,4,16,2,4,False)
+    east.door(0,z);east.steps(0,0,z,1.3)
+    for u in (-2.6,2.6):south.window(u,z+1.1,.75,1.5)
+    # The low shed behind it, with two dark openings to the north, is in W and Z.
+    shed=Front(t,-236.3,130.1,W)
+    a,b,c,d=prism(shed,[(-1.9,-24.35),(.1,-21.95),(1.9,-24.35)],4.7,-27.1,-28.4,1,22)
+    d.start()
+    for u in (.6,-2):d.b(5,u,-.03,-27.1,.6,.1,2.5)
+
+def seneca(t):
+    # S262. G looks at the south front, W at the back. The plan of 1884 has
+    # two storeys, a low wing to the west and a porch to the east.
+    z,e=-31.15,-24.75
+    f=Front(t,-238.5,-24.1,W)
+    west,south,east,north=shell(f,7.8,9.3,z,e,-22.75,1,4,True,True,ridge=4.4)
+    for i,x in enumerate((-237.4,-235.2,-232.85,-230.5)):
+        for k,(sill,high) in enumerate(((-30.45,1.85),(-27.2,1.65))):
+            south.window(x+233.85,sill,.72,high,(i,k)==(2,0),4,16,2,4)
+    north.window(1.65,-27.1,.75,1.75)
+    for u in (-2.2,2.2):east.window(u,-27.2,.75,1.65)
+    east.door(0,z,4,True)
+    east.gallery(0,z,7.5,1.8,2.95,3)
+    f.flue(0,4.5,-21.15)
+    # Its low hip meets the main wall below the upper windows.
+    wing=Front(t,-238.4,-24.4,W)
+    base(wing,0,5.7,-4.1,z,-34.8)
+    wing.block(0,-2.05,5.7,4.1,True)
+    wing.b(1,0,-2.05,z,5.7,4.1,-28-z)
+    lip,back=(-3.15,3.15),-4.4
+    wing.face(15,(lip[0],back,-28),(lip[1],back,-28),(1.1,0,-25.95),(-1.1,0,-25.95))
+    for s,u in ((-1,lip[0]),(1,lip[1])):wing.face(15,(u,back,-28),(u,0,-28),(s*1.1,0,-25.95))
+    wing.b(4,0,-2.2,-28.2,6.3,4.4,.2)
+
+def studio(t):
+    # S263. V and U show two storeys of white boards under a low roof, with
+    # the west gable at point 2 and the east end hipped. X, an earlier view,
+    # shows the lot open.
+    x,y,h=t.CP[2]
+    z,e,p=-15.5,-9.95,h+.06
+    ridge=y+.2
+    west,east,north,south=-97.2,-89.3,116.2,109.5
+    f=Front(t,west,ridge,W)
+    n,s,d=ridge-north,ridge-south,east-west
+    base(f,(n+s)/2,s-n,d,z,-19)
+    f.block((n+s)/2,d/2,s-n,d,True)
+    f.b(1,(n+s)/2,d/2,z,s-n,d,e-z)
+    f.face(1,(n,0,e),(s,0,e),(0,0,p-.05),ao=24)
+    k,m=n-.3,s+.3
+    f.face(15,(k,-.26,e-.05),(0,-.26,p),(0,d-3.1,p),(k,d+.3,e-.05))
+    f.face(15,(m,-.26,e-.05),(0,-.26,p),(0,d-3.1,p),(m,d+.3,e-.05))
+    f.face(15,(k,d+.3,e-.05),(m,d+.3,e-.05),(0,d-3.1,p))
+    for u in (k,m):
+        f.face(4,(u,-.28,e-.2),(0,-.28,p-.16),(0,-.28,p),(u,-.28,e-.03))
+        f.b(4,u,d/2,e-.2,.1,d+.56,.17)
+    f.b(4,(k+m)/2,d+.3,e-.2,m-k,.1,.17)
+    # The small gable over the north front.
+    g=Front(t,-93.1,north,N)
+    g.start()
+    g.face(1,(-1.55,-.02,e),(1.55,-.02,e),(0,-.02,-8.72))
+    for u in (-1.8,1.8):
+        g.face(15,(u,-.28,e-.1),(0,-.28,-8.66),(0,3.6,-8.66),(u*.9,.5,e+.06))
+        g.face(4,(u,-.3,e-.25),(0,-.3,-8.82),(0,-.3,-8.64),(u,-.3,e-.08))
+    g=Front(t,(west+east)/2,north,N)
+    g.window(-.37,-12,.75,1.65);g.window(-.2,-14.85,.75,1.85)
+    f=f.offset((n+s)/2,0)
+    f.window(-1.9,-12.05,.75,1.6)
+    f.door(0,z,4)
+    f.window(1.9,-14.85,.75,1.75)
+    f.gallery(0,z,s-n,1.7,2.85,3,4)
+    back=Front(t,east,(north+south)/2,E)
+    for u in (-1.7,1.7):back.window(u,-14.85,.75,1.75);back.window(u,-12.05,.75,1.6)
+
+def cottage(t):
+    # S264. The ridge runs west from point 113. The north side in V has one
+    # small opening high in the wall. The other sides are guesses.
+    x,y,h=t.CP[113]
+    z=-17.7
+    f=Front(t,x-.27,y,E)
+    base(f,0,6,7.3,z,-21)
+    east,north,west,south=shell(f,6,7.3,z,-13.75,h-.03,24,4)
+    north.window(-.1,-15.25,.6,.75,0,4,16,2,2,False)
+    east.door(-1.3,z);east.steps(-1.3,0,z,1.3)
+    east.window(1.3,z+.8,.78,1.6)
+    for q in (east,west):q.window(0,-13.3,.7,1.2,0,4,16,2,2,False)
+    for u in (-2,2):south.window(u,z+.8,.78,1.6)
+
+def swept(t):
+    # S265. X has the north gable with its pair of arched windows, V and X the
+    # west gable, whose north slope sweeps down over a porch.
+    x,y,h=t.CP[250]
+    z,foot=-17.6,-23.6
+    f=Front(t,x,78.8,N)
+    north,west,south,east=prism(f,[(x+129.6,-12.1),(0,h-.1),(x+135.3,-13.6)],78.8-y-.27,z,foot,2)
+    for X in (-131.85,-132.9):
+        f.window(x-X,-13.5,.46,.95,0,4,16,1,2,False,'round')
+    for u in (-1.2,1.2):north.window(u,z+.8,.75,1.6)
+    south.door(.9,z);south.steps(.9,0,z,1.3);south.window(-1.3,z+.8,.78,1.6)
+    for u in (-2.8,0,2.8):east.window(u,z+.8,.78,1.7,u==0)
+    w=Front(t,-140.4,78.2,W)
+    a,b,c,d=prism(w,[(-6.8,-16.1),(-5.1,-15.4),(-3.4,-14.1),(-1.7,-12.45),(0,-10.7),(3.2,-13.4)],5.1,z,foot,2,body=(-3.3,3.2))
+    d.door(-.9,z);b.window(0,z+.8,.75,1.6)
+    w.start()
+    w.b(22,-4.95,2,-23.4,3.2,4,5.3,14)
+    w.b(16,-4.95,2,-18.1,3.3,4.2,.16)
+    w.block(-4.95,2,3.2,4)
+    for v in (.1,2,3.9):w.b(4,-6.5,v,-17.95,.13,.13,1.95)
+    for v in (-17.2,-17.65):
+        w.b(4,-6.5,2,v,.07,3.9,.08);w.b(4,-4.9,.1,v,3.2,.07,.08)
+
+def northeast(t):
+    # S372. X fixes the north-west corner, the eaves and the openings of the
+    # north front. The depth is that of the west side in X. U, after 1884,
+    # and the plan of 1884 show a longer house.
+    z,e=.8,6.7
+    f=Front(t,46.9,53,W)
+    west,south,east,north=shell(f,7,9.2,z,e,9.8,1,4,True)
+    for sill,high in ((2.5,1.4),(5.1,1.3)):
+        for u in (-2.86,-.77,1.43,3.73):north.window(u,sill,.7,high)
+        for u in (-2.6,-.2,1.95):west.window(u,sill,.7,high)
+        for u in (-1.9,1.9):east.window(u,sill,.7,high)
+        for u in (-2.8,0,2.8):
+            if u or sill>4:south.window(u,sill,.7,high)
+    south.door(0,z);south.steps(0,0,z,1.4)
+
+def north(t):
+    """The houses north of Spring. They draw no random numbers."""
+    first=len(t.footprints)
+    for fn in (second,seneca,studio,cottage,swept,northeast):
+        fn(t)
+        t.rotate();t.chunk()
+    t.refitted=t.refitted+t.footprints[first:]
 
 def build(t):
     for name,fn in [('professor',professor),('row',row),('tall',tall),('yesler',yesler),('pioneer',pioneer),('hotel',hotel),('clock',clock),

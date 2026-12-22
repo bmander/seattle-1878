@@ -26,6 +26,9 @@ from grades import grades
 lot = grades['horton_lot']
 WEST, EAST, SOUTH, NORTH = -147, -71, -92, 58
 terrace = lot['terrace']
+# Two blocks of the older model that the town no longer uses: x, y, width, depth.
+# S372 is built from X in measured.py, and S374 is later than 1878.
+RETIRED = [(49.8, 50, 8.25, 13.85), (-50.8754, 87.07241, 9.32, 12)]
 
 
 def read(path):
@@ -178,6 +181,21 @@ def move_land(ground, points, rest, triangles):
     return points[used], rest[used], (np.cumsum(used)-1)[triangles]
 
 
+def without(part, raw, points, triangles):
+    """The bytes of a part without the retired blocks. The rest keeps its exact numbers."""
+    corners = points[triangles]
+    gone = np.zeros(len(triangles), bool)
+    for x, y, w, d in RETIRED:
+        gone |= ((abs(corners[..., 0]-x) < w/2+1.5) & (abs(corners[..., 1]-y) < d/2+1.5)).all(1)
+    assert gone.any()
+    kept = triangles[~gone].ravel()
+    used = np.unique(kept)
+    vertices = np.frombuffer(raw[:10*len(points)], 'u1').reshape(10, -1)[:, used]
+    steps = np.diff(np.searchsorted(used, kept), prepend=0).astype('<i4').view('u1').reshape(-1, 4).T
+    part.update(count=len(used), indices=len(kept))
+    return vertices.tobytes()+steps.tobytes()
+
+
 def main(source, target='public/grounds.bin'):
     meta, parts = read(source)
     assert 'lift' not in meta, 'Start from the unmoved file'
@@ -195,7 +213,7 @@ def main(source, target='public/grounds.bin'):
     for part, (points, rest, triangles) in zip(meta['parts'], parts):
         length = 10*part['count']+4*part['indices']
         if part['name'] == 'college':
-            blocks.append(raw[at:at+length])
+            blocks.append(without(part, raw[at:at+length], points, triangles))
         else:
             low = points.min(0)
             step = np.maximum(np.ptp(points, axis=0), 1e-6)/65535
