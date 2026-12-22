@@ -392,7 +392,7 @@
  },
  {
   "id": "S012",
-  "name": "House with square tower",
+  "name": "First Presbyterian Church",
   "district": "First Hill",
   "stage": "control",
   "controls": [
@@ -408,7 +408,7 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Number 3 on the key of Glover’s 1878 print, at Third and Madison.",
   "parts": [
    [
     -94.08766,

@@ -395,7 +395,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
       col=mix(col,dirt,smoothstep(.3,.75,use.r+.3*(tuft-.5)));
     }
     // Bare clay where the sea cuts into the land.
-    float raw=smoothstep(.1,.24,1.-n.y)*smoothstep(1.5,5.,h)*smoothstep(48.,20.,h)*smoothstep(.34,.62,noise(p.xz*vec2(.031,.027))*.7+.3*tuftAt);
+    float raw=smoothstep(.1,.24,1.-n.y)*smoothstep(1.5,5.,h)*smoothstep(26.,9.,h)*smoothstep(.44,.68,noise(p.xz*vec2(.031,.027))*.7+.3*tuftAt);
     col=mix(col,vec3(.262,.249,.236)*(.5+.4*light)*(.7+.6*texture1),.8*raw);
     float snow=smoothstep(1320.,2050.,h+390.*(light-.55)+300.*(texture2-.5));
     vec3 ice=mix(vec3(.276,.346,.493),vec3(.952,.922,.927),smoothstep(.04,.91,light));
