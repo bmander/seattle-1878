@@ -99,6 +99,12 @@ def outskirts():
     return dict(roads=roads, cleared=cleared)
 
 
+@lru_cache(None)
+def logged():
+    """Bare hillside with stumps and trunks and no green trees, in J, S and T. "logged" in ground_town.json."""
+    return json.loads((folder/'ground_town.json').read_text())['logged']
+
+
 def places(names):
     return np.array([corner(*k.split(' & ')) if ' & ' in k else json.loads(k) for k in names])
 

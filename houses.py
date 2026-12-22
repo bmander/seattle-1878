@@ -47,7 +47,8 @@ A record. Only the first group is required. Metres, in the frame of town.py.
      "wings": [{"at": [x, y], "size": [w, d], "storeys": 1, "roof": …}],
                                   left front corner, from that of the main block, looking at the front
      "picks": {"N": {"roof ridge front": [512, 300], "body left bottom to body left top": [[..], [..]]}},
-     "fit": ["N"], "free": ["x", "y"]   sizes the picks may move, all by default
+     "fit": ["N"], "free": ["x", "y"],  sizes the picks may move, all by default
+     "controls": [{"i": 1, "id": "…", "feature": "west peak"}]   survey points on it, as in register.json
     }
 Picks work as in buildings/. A building with a file there needs no record here.
 """
@@ -71,7 +72,7 @@ TIDE = -54.65
 GLASS = {6, 7, 8, 9, 10, 11, 46, 47}
 FIELDS = {'name', 'about', 'at', 'size', 'facing', 'turn', 'storeys', 'evidence', 'district', 'guessed', 'print', 'lot', 'photos', 'links', 'images',
           'roof', 'ridge', 'wall', 'rise', 'floor', 'front', 'piles', 'porch', 'balcony', 'chimneys', 'paint', 'trim', 'columns', 'title', 'wings',
-          'picks', 'fit', 'free'}
+          'picks', 'fit', 'free', 'controls'}
 
 
 @lru_cache(None)
@@ -317,7 +318,7 @@ def sites(rows=None):
         b = house(key, q)
         rank = ', '.join(f'{k} from {"a guess" if v == "guess" else "the "+{"map": "1884 map", "print": "1878 print"}.get(v, v)}' for k, v in q['evidence'].items())
         notes = q['about']+f' Evidence: {rank}.'+(' Guessed: '+'. '.join(q['guessed'])+'.' if q.get('guessed') else '')
-        site = dict(id=key, stage='estimate', controls=[], name=q['name'], district=q.get('district', 'Town'), parts=b.footprints(), record=q['file'],
+        site = dict(id=key, stage='control' if q.get('controls') else 'estimate', controls=q.get('controls', []), name=q['name'], district=q.get('district', 'Town'), parts=b.footprints(), record=q['file'],
                     notes=notes, mesh='town', views=q.get('photos', []))
         picture = f'survey/print/{key}.jpg'
         if (here/'public'/picture).is_file():

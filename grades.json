@@ -358,10 +358,12 @@
 "outskirts": {
  "note": "Beyond the walkable town, farfield.py. The modern relief is bent to pass through these levels and fades back to itself away from them.",
  "levels": {
-  "note": "Heights circled at the street crossings, read from the Sanborn sheets of 1893 or, where those have none, of 1888. Rows are [x, y, feet, year]. On First Hill the sheets of 1893 agree with the modern ground to a few feet, those of 1888 are often rounded to tens. Denny Hill was removed after 1898 and survives only in these numbers. Some crossings had been cut or filled since 1878.",
+  "note": "Heights circled at the street crossings, read from the Sanborn sheets of 1893 or, where those have none, of 1888. Rows are [x, y, feet, year]. On First Hill the sheets of 1893 agree with the modern ground to a few feet, those of 1888 are often rounded to tens. Denny Hill was removed after 1898 and survives only in these numbers. Some crossings had been cut or filled since 1878. The rows of photographs are the feet of houses and of the brow in photographs of about 1880 and earlier, reckoned to feet. Above Seventh between James and Jefferson they are 2 to 6 m above the printed crossings, at the brow between Marion and Columbia about 3 m.",
   "photographs": [
     [36, -255, 163, 1878], [37, -288, 160, 1878], [38, -307, 157, 1878],
-    [144.5, -243, 207.3, 1878], [164, -249, 224.4, 1878]
+    [144.5, -243, 207.3, 1878], [164, -249, 224.4, 1878],
+    [237, -625, 224, 1878], [234, -650, 228, 1878], [313, -660, 285, 1878], [298, -718, 287, 1878], [203, -718, 208, 1878], [281, -735, 288, 1878], [298, -681, 287, 1878], [259, -778, 266, 1878], [230, -683, 224, 1878],
+    [203, -338, 243, 1878], [214, -372, 241, 1878], [322, -487, 238, 1878]
    ],
    "points": [
    [16, -1269, 67, 1893], [65, -1192, 97, 1893], [32, -1062, 97, 1893], [166, -1038, 172, 1893],

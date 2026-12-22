@@ -311,16 +311,6 @@ def build_place(t):
  stable.build(t,frame,register,barrier,glass,lava_walks)
  mill_phases=dict(us=us,vs=vs,harnessWalk=harness_walk,early=early_sites,laterBoxes=later_boxes,
                   laterObstacles=t.store_obstacles,laterIds=['S098','S144','S145','S146','S147','S148','S149'])
- def cottage(u,v,width,depth,ridge,bottom,spin,paint=1,title='House'):
-  e=ridge-width*.32
-  x,y=gable(u,v,width,depth,ridge,e,bottom,spin,title,paint)
-  for j in [-1,1]:
-   glass(x+j*width*.31,y-.071,bottom+.76,1.04,1.58,rng.choice([6,6,8]))
-   if e-bottom>5.3:glass(x+j*width*.31,y-.071,bottom+3.54,1.04,1.47,6)
-  entry(x,y-.068,bottom)
-  B(17,x+width*.217,y+depth*.53,e,.48,.62,ridge-e+.58)
-  if e-bottom>3.2:glass(x,y-.045,e+.04,.78,1.01,6)
-  return x,y
  # The corner opposite the grocery and the block above James. Keep the
  # triangular open ground between Front and the hotel clear.
  a,b,h=cp(285)
@@ -341,10 +331,11 @@ def build_place(t):
  for u in (7.4,14):entry(x+u,y-.068,z,2.6)
  x,y=frame(0,0)
  t.rotate()
- for i in [1,18]:
-  a,b,h=cp(i)
-  cottage(a,b,10,14,h,h-9.67,-pi/2,2,'Jefferson house')
+ # S164 and S165 stand in houses/hill.json now. Keep the draws of their glass.
+ for i in range(4):rng.choice([6,6,8])
  # Mixed hedges, orchard trees and receding houses above the hotel.
+ import glover
+ from foliage import inside
  def tree(u,v,h,broad=False):
   a,b=world(u,v)
   z=t.land(a,b) if a<=155 else houses.distant(a,b)
@@ -352,7 +343,8 @@ def build_place(t):
   x,y=frame(u,v)
   # Preserve the other seeded trees when clearing the James cartway
   # and the new shop porches and alley at block 28.
-  plant=not (-275<a<-231 and -601<b<-584)
+  # J, S and T show no green trees on the logged slopes of First Hill.
+  plant=not (-275<a<-231 and -601<b<-584) and not any(inside(a,b,ring) for ring in glover.logged())
   if plant:h=trees.fit(a,b,h,h*.19,z);plant=h>0
   if plant:L(39,(x,y,z-.71),(x,y,z+h),.021*h,.037,5)
   for k in range(9):

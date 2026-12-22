@@ -3,7 +3,8 @@
 Nothing here is evidence. The print of 1878 shows which land was cleared
 (glover/ground_*.json), rows of fruit trees around the houses, brush on the
 bluff and tall firs left standing among the lots. Photographs of the 1870s add
-the stumps, felled trunks and tall dead firs. Each place is drawn from its own seed, so a new house moves only
+the stumps, felled trunks and tall dead firs, and two slopes of First Hill
+with nothing else ("logged"). Each place is drawn from its own seed, so a new house moves only
 the plants beside it. Views, streets and walks stay open.
 """
 from math import cos, floor, hypot, pi, sin
@@ -176,7 +177,16 @@ def build(t):
                 elif what < .3*clump+.62:
                     plant('Alder', x, y, 3.5+3*size, turn, 1.6)
                 continue
-            if any(inside(x, y, ring) for ring in plan['cleared']):
+            if any(inside(x, y, ring) for ring in glover.logged()):
+                if what < .2:
+                    plant('Stump', x, y, .7+1.5*size*size, turn, .8)
+                elif what < .33:
+                    plant('Log', x, y, 5+9*size, turn, .8)
+                elif what < .37:
+                    plant('Snag', x, y, 12+20*size, turn, .5, 4)
+                elif what < .7:
+                    plant('Brush', x, y, .8+1.2*size, turn, .9, .8)
+            elif any(inside(x, y, ring) for ring in plan['cleared']):
                 # Farther out, less has been cleared away.
                 wild = min(1, max(.25, (x-60)/330, (y-520)/300))
                 if what < .11*wild*clump:

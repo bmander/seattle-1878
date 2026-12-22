@@ -2891,92 +2891,6 @@
   },
   {
    "type": "Feature",
-   "id": "S164",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.32581593,
-        47.60395058
-       ],
-       [
-        -122.32581593,
-        47.60386063
-       ],
-       [
-        -122.32562973,
-        47.60386063
-       ],
-       [
-        -122.32562973,
-        47.60395058
-       ],
-       [
-        -122.32581593,
-        47.60395058
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S164",
-    "name": "711 jefferson st",
-    "district": "Mill & Commercial",
-    "stage": "control",
-    "control_ids": "UXSF6MQR3PHZ6",
-    "views": "J T U",
-    "notes": "",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S165",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.32682058,
-        47.60388993
-       ],
-       [
-        -122.32682058,
-        47.60379999
-       ],
-       [
-        -122.32663439,
-        47.60379999
-       ],
-       [
-        -122.32663439,
-        47.60388993
-       ],
-       [
-        -122.32682058,
-        47.60388993
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S165",
-    "name": "77 jefferson west peak",
-    "district": "Mill & Commercial",
-    "stage": "control",
-    "control_ids": "A47YUXH7BBJHG",
-    "views": "J U",
-    "notes": "",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
    "id": "S202",
    "geometry": {
     "type": "MultiPolygon",
@@ -12710,6 +12624,164 @@
     "control_ids": "",
     "views": "A F",
     "notes": "F, of June 1878, shows one white front in three steps, highest in the middle, with a door between two windows. The clapboards of its north wall show over the low shed. A looks along the same wall and puts the front 1.2 m farther west than the first estimate. The depth and the back are guesses. A also shows a tall square front farther south, which AC does not show and F hides, so its date is open and it is left out.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S164",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32583508,
+        47.60392558
+       ],
+       [
+        -122.3257972,
+        47.60388537
+       ],
+       [
+        -122.32570747,
+        47.60392404
+       ],
+       [
+        -122.32574534,
+        47.60396424
+       ],
+       [
+        -122.32583508,
+        47.60392558
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.32579047,
+        47.60388827
+       ],
+       [
+        -122.32575975,
+        47.60385566
+       ],
+       [
+        -122.32570366,
+        47.60387982
+       ],
+       [
+        -122.32573439,
+        47.60391244
+       ],
+       [
+        -122.32579047,
+        47.60388827
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.32575077,
+        47.60385952
+       ],
+       [
+        -122.32573362,
+        47.60384132
+       ],
+       [
+        -122.32569549,
+        47.60385775
+       ],
+       [
+        -122.32571264,
+        47.60387595
+       ],
+       [
+        -122.32575077,
+        47.60385952
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S164",
+    "name": "High house on Jefferson Street",
+    "district": "Upper First Hill",
+    "stage": "control",
+    "control_ids": "UXSF6MQR3PHZ6",
+    "views": "J T U",
+    "notes": "A white house on the brow of the hill, 711 Jefferson Street. A sharp view up the hill from the foot of James Street, of 1871 or later, and one of about 1880 show it, and a third of the middle 1880s its long north side. The gable faces west, with one window over a pair, on a boarded basement with a door. A lower wing with two windows stands on the south, and a low shed beyond it. The view of 1878 draws the same house. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth of the wings. Rear walls.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S165",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32684049,
+        47.6038663
+       ],
+       [
+        -122.32680047,
+        47.60382382
+       ],
+       [
+        -122.32672196,
+        47.60385765
+       ],
+       [
+        -122.32676197,
+        47.60390013
+       ],
+       [
+        -122.32684049,
+        47.6038663
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.3268501,
+        47.60390161
+       ],
+       [
+        -122.3268301,
+        47.60388037
+       ],
+       [
+        -122.32677962,
+        47.60390212
+       ],
+       [
+        -122.32679963,
+        47.60392336
+       ],
+       [
+        -122.3268501,
+        47.60390161
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S165",
+    "name": "Porch house below Seventh and Jefferson",
+    "district": "Upper First Hill",
+    "stage": "control",
+    "control_ids": "A47YUXH7BBJHG",
+    "views": "J U",
+    "notes": "A white house of one and a half storeys, 77 Jefferson. A sharp view of 1871 or later shows its gable to the west with two upper windows, a porch across the front under it, and a tall narrow addition on the north. The survey also finds its peak in a view of the middle 1880s. The view of about 1880 is too faint here, and Glover leaves the house out. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Rear walls.",
     "source": ""
    }
   },
@@ -32342,24 +32414,48 @@
      [
       [
        [
-        -122.33260537,
-        47.6076291
+        -122.33246736,
+        47.60761818
        ],
        [
-        -122.33255106,
-        47.60757145
+        -122.33241305,
+        47.60756053
        ],
        [
-        -122.33247255,
-        47.60760528
+        -122.33233453,
+        47.60759436
        ],
        [
-        -122.33252686,
-        47.60766293
+        -122.33238884,
+        47.60765201
        ],
        [
-        -122.33260537,
-        47.6076291
+        -122.33246736,
+        47.60761818
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33240407,
+        47.6075644
+       ],
+       [
+        -122.33232976,
+        47.60748551
+       ],
+       [
+        -122.33226919,
+        47.6075116
+       ],
+       [
+        -122.3323435,
+        47.60759049
+       ],
+       [
+        -122.33240407,
+        47.6075644
        ]
       ]
      ]
@@ -32371,8 +32467,8 @@
     "district": "First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "F V",
-    "notes": "A house of one and a half storeys with a deep porch under its west gable. A photograph taken from the wharves in June 1878 and one of 1877–81 show it, and the insurance map of 1884 gives its outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: The veranda along the second side. Heights. Rear walls and paint.",
+    "views": "F V X",
+    "notes": "A house of one and a half storeys with a deep porch under its west gable and a long lower wing on the south. Photographs of June 1878 and of 1877 to 1879 show it, and one of 1871 to 1881 its north side. The first two place it 9 m from an outline on the insurance map of 1884, which gives only its width. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: The veranda along the second side. Depth of the wing. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -32634,24 +32730,24 @@
      [
       [
        [
-        -122.33105873,
-        47.60841117
+        -122.33106834,
+        47.60836278
        ],
        [
-        -122.33112805,
-        47.60848475
+        -122.33097544,
+        47.60826416
        ],
        [
-        -122.33118637,
-        47.60845962
+        -122.33090814,
+        47.60829316
        ],
        [
-        -122.33111706,
-        47.60838604
+        -122.33100104,
+        47.60839177
        ],
        [
-        -122.33105873,
-        47.60841117
+        -122.33106834,
+        47.60836278
        ]
       ]
      ]
@@ -32663,8 +32759,8 @@
     "district": "First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the south. It stood between Sixth and Seventh, Seneca and Spring. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "X",
+    "notes": "A long low house of one storey and a loft, alone in a clearing before the forest above Sixth. A view north of the campus, of 1871 to 1881, shows its long side. Glover draws a house of one and a half storeys here, gable to the south. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -35389,24 +35485,24 @@
      [
       [
        [
-        -122.32835773,
-        47.60329408
+        -122.32834418,
+        47.60328136
        ],
        [
-        -122.32831057,
-        47.60324401
+        -122.32829702,
+        47.6032313
        ],
        [
-        -122.32818719,
-        47.60329717
+        -122.32817363,
+        47.60328446
        ],
        [
-        -122.32823435,
-        47.60334724
+        -122.3282208,
+        47.60333452
        ],
        [
-        -122.32835773,
-        47.60329408
+        -122.32834418,
+        47.60328136
        ]
       ]
      ]
@@ -35432,24 +35528,24 @@
      [
       [
        [
-        -122.3279642,
-        47.60369825
+        -122.3279442,
+        47.60367701
        ],
        [
-        -122.32789703,
-        47.60362694
+        -122.32787703,
+        47.6036057
        ],
        [
-        -122.32782076,
-        47.6036598
+        -122.32780075,
+        47.60363856
        ],
        [
-        -122.32788793,
-        47.60373111
+        -122.32786792,
+        47.60370987
        ],
        [
-        -122.3279642,
-        47.60369825
+        -122.3279442,
+        47.60367701
        ]
       ]
      ]
@@ -35475,72 +35571,72 @@
      [
       [
        [
-        -122.32774296,
-        47.60349603
+        -122.32763596,
+        47.60349627
        ],
        [
-        -122.32782157,
-        47.60357947
+        -122.32771457,
+        47.60357971
        ],
        [
-        -122.32788775,
-        47.60355096
+        -122.32778075,
+        47.6035512
        ],
        [
-        -122.32780914,
-        47.60346752
+        -122.32770214,
+        47.60346776
        ],
        [
-        -122.32774296,
-        47.60349603
+        -122.32763596,
+        47.60349627
        ]
       ]
      ],
      [
       [
        [
-        -122.32783423,
-        47.60357433
+        -122.32772723,
+        47.60357458
        ],
        [
-        -122.32785424,
-        47.60359557
+        -122.32774724,
+        47.60359582
        ],
        [
-        -122.32789574,
-        47.60357769
+        -122.32778874,
+        47.60357794
        ],
        [
-        -122.32787573,
-        47.60355645
+        -122.32776873,
+        47.6035567
        ],
        [
-        -122.32783423,
-        47.60357433
+        -122.32772723,
+        47.60357458
        ]
       ]
      ],
      [
       [
        [
-        -122.32772661,
-        47.60346628
+        -122.32761961,
+        47.60346653
        ],
        [
-        -122.32775091,
-        47.60349207
+        -122.32764391,
+        47.60349232
        ],
        [
-        -122.32780026,
-        47.60347081
+        -122.32769326,
+        47.60347105
        ],
        [
-        -122.32777596,
-        47.60344502
+        -122.32766896,
+        47.60344526
        ],
        [
-        -122.32772661,
-        47.60346628
+        -122.32761961,
+        47.60346653
        ]
       ]
      ]
@@ -35552,8 +35648,8 @@
     "district": "Cherry to Terrace",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the south, small additions at both ends. It stood between Fifth and Sixth, James and Jefferson. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "T",
+    "notes": "A house of one and a half storeys with its long side to the west. A view of about 1880 shows its pale roof just behind the tall white gable S1323. Glover draws small additions at both ends. Evidence: place from the photograph, size from the photograph, shape from the 1878 print. Guessed: Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -35633,24 +35729,24 @@
      [
       [
        [
-        -122.32750732,
-        47.60319817
+        -122.32742371,
+        47.60331364
        ],
        [
-        -122.32754662,
-        47.60323989
+        -122.32736941,
+        47.60325599
        ],
        [
-        -122.32759598,
-        47.60321863
+        -122.32731332,
+        47.60328016
        ],
        [
-        -122.32755667,
-        47.60317691
+        -122.32736763,
+        47.60333781
        ],
        [
-        -122.32750732,
-        47.60319817
+        -122.32742371,
+        47.60331364
        ]
       ]
      ]
@@ -35658,12 +35754,12 @@
    },
    "properties": {
     "id": "S1327",
-    "name": "Shed at Sixth and Jefferson",
+    "name": "Low house at Sixth and Jefferson",
     "district": "Cherry to Terrace",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a small low building, gable to the south. It stood between Fifth and Sixth, Jefferson and Terrace. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "T",
+    "notes": "A low pale house with a row of openings beside the Jefferson Street walk. A view of about 1880 shows it, and Glover draws a small low building here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Openings. Depth. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -36422,24 +36518,24 @@
      [
       [
        [
-        -122.32909727,
-        47.60599668
+        -122.32850502,
+        47.60581994
        ],
        [
-        -122.32903296,
-        47.60592841
+        -122.3284407,
+        47.60575167
        ],
        [
-        -122.32895781,
-        47.60596079
+        -122.32836555,
+        47.60578405
        ],
        [
-        -122.32902212,
-        47.60602906
+        -122.32842986,
+        47.60585232
        ],
        [
-        -122.32909727,
-        47.60599668
+        -122.32850502,
+        47.60581994
        ]
       ]
      ]
@@ -36447,12 +36543,12 @@
    },
    "properties": {
     "id": "S1342",
-    "name": "Cottage at Sixth and Columbia",
+    "name": "Cottage at Seventh and Columbia",
     "district": "First Hill",
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low house, gable to the south. It stood between Sixth and Seventh, Marion and Columbia. S shows only stumps and the edge of a dark wood along this line of sight. The house would stand behind the rise. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a low house, gable to the south. Photographs of about 1880 show only logged ground where the print would put it, north of Columbia. It is placed a little farther south, behind the long house S1347, where they could not show it. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -36465,72 +36561,72 @@
      [
       [
        [
-        -122.32898615,
-        47.60601683
+        -122.32855524,
+        47.6056682
        ],
        [
-        -122.32893185,
-        47.60595917
+        -122.32850093,
+        47.60561054
        ],
        [
-        -122.32887352,
-        47.6059843
+        -122.32844261,
+        47.60563567
        ],
        [
-        -122.32892783,
-        47.60604196
+        -122.32849691,
+        47.60569332
        ],
        [
-        -122.32898615,
-        47.60601683
+        -122.32855524,
+        47.6056682
        ]
       ]
      ],
      [
       [
        [
-        -122.32901237,
-        47.60605704
+        -122.32858146,
+        47.60570841
        ],
        [
-        -122.32897807,
-        47.60602063
+        -122.32854716,
+        47.605672
        ],
        [
-        -122.32892872,
-        47.60604189
+        -122.3284978,
+        47.60569326
        ],
        [
-        -122.32896301,
-        47.6060783
+        -122.3285321,
+        47.60572967
        ],
        [
-        -122.32901237,
-        47.60605704
+        -122.32858146,
+        47.60570841
        ]
       ]
      ],
      [
       [
        [
-        -122.32893192,
-        47.60595925
+        -122.32850101,
+        47.60561062
        ],
        [
-        -122.32889762,
-        47.60592284
+        -122.32846671,
+        47.60557421
        ],
        [
-        -122.32883929,
-        47.60594797
+        -122.32840838,
+        47.60559934
        ],
        [
-        -122.32887359,
-        47.60598438
+        -122.32844268,
+        47.60563575
        ],
        [
-        -122.32893192,
-        47.60595925
+        -122.32850101,
+        47.60561062
        ]
       ]
      ]
@@ -36543,7 +36639,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the south, low wings on the north and south. It stood between Sixth and Seventh, Marion and Columbia. S shows only stumps and the edge of a dark wood along this line of sight. The house would stand behind the rise. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the south, low wings on the north and south. Photographs of about 1880 show only logged ground where the print would put it, north of Columbia. It is placed a little farther south, behind nearer houses, where they could not show it. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -36556,24 +36652,24 @@
      [
       [
        [
-        -122.32900857,
-        47.60543129
+        -122.32928187,
+        47.60520583
        ],
        [
-        -122.32896569,
-        47.60538578
+        -122.32922756,
+        47.60514818
        ],
        [
-        -122.32886474,
-        47.60542927
+        -122.32914904,
+        47.60518201
        ],
        [
-        -122.32890762,
-        47.60547479
+        -122.32920335,
+        47.60523966
        ],
        [
-        -122.32900857,
-        47.60543129
+        -122.32928187,
+        47.60520583
        ]
       ]
      ]
@@ -36585,8 +36681,8 @@
     "district": "Upper First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws an upper gable over a veranda on two sides. The insurance map of 1888 has a house here with porches on two sides. In S it would stand behind the houses below Sixth, so its place rests on the print. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. The veranda along the second side. Heights. Rear walls and paint.",
+    "views": "T",
+    "notes": "A photograph of about 1880 shows a broad grey gable here, over the roof of the gallery house S1307. Trees hide it in the view from the wharves. Glover draws an upper gable over a veranda on two sides. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance from the camera. Depth. Openings. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -37039,24 +37135,24 @@
      [
       [
        [
-        -122.32977745,
-        47.60692044
+        -122.3295939,
+        47.60699845
        ],
        [
-        -122.3296774,
-        47.60681424
+        -122.32945098,
+        47.60684674
        ],
        [
-        -122.3295944,
-        47.60685
+        -122.32936125,
+        47.6068854
        ],
        [
-        -122.32969444,
-        47.6069562
+        -122.32950417,
+        47.60703711
        ],
        [
-        -122.32977745,
-        47.60692044
+        -122.3295939,
+        47.60699845
        ]
       ]
      ]
@@ -37068,8 +37164,8 @@
     "district": "First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "The school district built it in 1877 with two rooms, in place of a temporary building of 1875 at Sixth and Madison. A photograph dated about 1880 shows a steep gable, plain clapboards, four windows and a door along one side and a high boarded basement. A larger school replaced it in 1883, and this building was moved to Eighth and Marion. Evidence: place from the 1878 print, size from the photograph, shape from the photograph. Guessed: Exact place and length. Which side faced Sixth. Rear walls and paint.",
+    "views": "T V AL",
+    "notes": "The school district built it in 1877 with two rooms, in place of a temporary building of 1875 at Sixth and Madison. A photograph dated about 1880 shows a steep gable, plain clapboards, four windows and a door along one side and a high boarded basement. A view from Denny Hill of 1877 to 1879 shows the long white building on the brow, its gable to the north, and one of 1881 to 1882 its roof on the skyline. Together they give the place and the length. A larger school replaced it in 1883, and this building was moved to Eighth and Marion. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Which side faced Sixth. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -38756,24 +38852,24 @@
      [
       [
        [
-        -122.32627201,
-        47.60674469
+        -122.32795559,
+        47.60610465
        ],
        [
-        -122.32621484,
-        47.606684
+        -122.32789842,
+        47.60604396
        ],
        [
-        -122.32609146,
-        47.60673716
+        -122.32777504,
+        47.60609712
        ],
        [
-        -122.32614862,
-        47.60679785
+        -122.32783221,
+        47.60615781
        ],
        [
-        -122.32627201,
-        47.60674469
+        -122.32795559,
+        47.60610465
        ]
       ]
      ]
@@ -38781,12 +38877,12 @@
    },
    "properties": {
     "id": "S1384",
-    "name": "Veranda house at Ninth and Columbia",
+    "name": "Veranda house at Seventh and Columbia",
     "district": "Upper First Hill",
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, upper gable over a veranda on two sides. It stood between Eighth and Ninth, Columbia and Cherry. The insurance map of 1888 shows a house of similar form here. Its place and outline follow that map. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: The veranda along the second side. Whether the house of 1888 is the same one. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, upper gable over a veranda on two sides. Photographs of about 1880 show clear sky where the print would put it, above Eighth. It is placed lower, behind nearer houses, where they could not show it. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: The veranda along the second side. Whether the house of 1888 is the same one. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -38842,48 +38938,48 @@
      [
       [
        [
-        -122.32668329,
-        47.60641712
+        -122.32696965,
+        47.60619883
        ],
        [
-        -122.32661898,
-        47.60634885
+        -122.32690534,
+        47.60613056
        ],
        [
-        -122.32654383,
-        47.60638123
+        -122.32683019,
+        47.60616294
        ],
        [
-        -122.32660814,
-        47.6064495
+        -122.3268945,
+        47.60623121
        ],
        [
-        -122.32668329,
-        47.60641712
+        -122.32696965,
+        47.60619883
        ]
       ]
      ],
      [
       [
        [
-        -122.32660259,
-        47.60635623
+        -122.32688896,
+        47.60613794
        ],
        [
-        -122.32656329,
-        47.60631451
+        -122.32684965,
+        47.60609622
        ],
        [
-        -122.32650497,
-        47.60633964
+        -122.32679133,
+        47.60612135
        ],
        [
-        -122.32654427,
-        47.60638136
+        -122.32683063,
+        47.60616307
        ],
        [
-        -122.32660259,
-        47.60635623
+        -122.32688896,
+        47.60613794
        ]
       ]
      ]
@@ -38896,7 +38992,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one storey, posts along the west front, low wing on the south. It stood between Eighth and Ninth, Columbia and Cherry. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a house of one storey, posts along the west front, low wing on the south. No photograph shows it. It is placed behind the white house S1388, where the photographs could not show it. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -39019,72 +39115,48 @@
      [
       [
        [
-        -122.32739685,
-        47.6057375
+        -122.32723371,
+        47.60582379
        ],
        [
-        -122.32733397,
-        47.60567075
+        -122.32716226,
+        47.60574793
        ],
        [
-        -122.32724424,
-        47.60570941
+        -122.32708374,
+        47.60578176
        ],
        [
-        -122.32730712,
-        47.60577616
+        -122.3271552,
+        47.60585762
        ],
        [
-        -122.32739685,
-        47.6057375
+        -122.32723371,
+        47.60582379
        ]
       ]
      ],
      [
       [
        [
-        -122.32741943,
-        47.60578323
+        -122.327252,
+        47.60586496
        ],
        [
-        -122.32738227,
-        47.60574379
+        -122.32721913,
+        47.60583007
        ],
        [
-        -122.3273217,
-        47.60576988
+        -122.32716305,
+        47.60585423
        ],
        [
-        -122.32735886,
-        47.60580933
+        -122.32719592,
+        47.60588913
        ],
        [
-        -122.32741943,
-        47.60578323
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.32737051,
-        47.60569447
-       ],
-       [
-        -122.32734407,
-        47.6056664
-       ],
-       [
-        -122.3272891,
-        47.60569008
-       ],
-       [
-        -122.32731554,
-        47.60571815
-       ],
-       [
-        -122.32737051,
-        47.60569447
+        -122.327252,
+        47.60586496
        ]
       ]
      ]
@@ -39096,8 +39168,8 @@
     "district": "Upper First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "T",
-    "notes": "Glover draws three small gables to the west and low ranges on the north. A photograph of 1880 or later shows a white house in this direction, and the insurance map of 1888 has one with a wing on the north. Evidence: place from the photograph, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Heights. Rear walls and paint.",
+    "views": "S T",
+    "notes": "A white house with a long roof along the slope. A photograph of about 1880 shows its front with a lower part on the north, and one of 1880 to 1881 the long roof over a white fence. The two sight lines meet here. Glover draws three small gables to the west and low ranges on the north, and the insurance map of 1888 has a house with a wing on the north. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Small gables that Glover draws. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -39392,24 +39464,24 @@
      [
       [
        [
-        -122.32699865,
-        47.60424595
+        -122.32700674,
+        47.60415662
        ],
        [
-        -122.32707225,
-        47.60432409
+        -122.32695958,
+        47.60410655
        ],
        [
-        -122.32713843,
-        47.60429557
+        -122.32689901,
+        47.60413265
        ],
        [
-        -122.32706483,
-        47.60421744
+        -122.32694617,
+        47.60418271
        ],
        [
-        -122.32699865,
-        47.60424595
+        -122.32700674,
+        47.60415662
        ]
       ]
      ]
@@ -39421,8 +39493,8 @@
     "district": "Upper First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the south. It stood between Sixth and Seventh, James and Jefferson. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "J T",
+    "notes": "A sharp view up the hill from the foot of James Street, of 1871 or later, and one of about 1880 show a plain pale house here with its long side to the west. The view of 1878 draws one and a half storeys with the gable to the south. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Openings. Depth. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -39435,24 +39507,48 @@
      [
       [
        [
-        -122.32736283,
-        47.60428687
+        -122.32721365,
+        47.60435115
        ],
        [
-        -122.32727708,
-        47.60419585
+        -122.32714791,
+        47.60428136
        ],
        [
-        -122.32719856,
-        47.60422967
+        -122.32707612,
+        47.60431229
        ],
        [
-        -122.32728431,
-        47.6043207
+        -122.32714186,
+        47.60438208
        ],
        [
-        -122.32736283,
-        47.60428687
+        -122.32721365,
+        47.60435115
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.32716922,
+        47.60427218
+       ],
+       [
+        -122.32714921,
+        47.60425094
+       ],
+       [
+        -122.32705948,
+        47.6042896
+       ],
+       [
+        -122.32707948,
+        47.60431084
+       ],
+       [
+        -122.32716922,
+        47.60427218
        ]
       ]
      ]
@@ -39464,8 +39560,8 @@
     "district": "Upper First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "T",
-    "notes": "An upper storey over a veranda on two sides, as Glover draws it. A photograph of 1880 or later shows a long white house in two tiers here. Evidence: place from the photograph, size from the photograph, shape from the 1878 print. Guessed: The veranda along the second side. Depth. Heights. Rear walls and paint.",
+    "views": "J T",
+    "notes": "A sharp view up the hill from the foot of James Street, of 1871 or later, and one of about 1880 show a grey roof along the slope over a white veranda that also runs round the south end. Glover draws the same. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Openings behind the trees. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -39478,48 +39574,24 @@
      [
       [
        [
-        -122.32765784,
-        47.60397314
+        -122.32738632,
+        47.60391843
        ],
        [
-        -122.32759353,
-        47.60390487
+        -122.32731058,
+        47.60383802
        ],
        [
-        -122.32751838,
-        47.60393725
+        -122.32722084,
+        47.60387668
        ],
        [
-        -122.32758269,
-        47.60400552
+        -122.32729659,
+        47.60395709
        ],
        [
-        -122.32765784,
-        47.60397314
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.32766794,
-        47.60396879
-       ],
-       [
-        -122.32764078,
-        47.60393997
-       ],
-       [
-        -122.32758582,
-        47.60396365
-       ],
-       [
-        -122.32761297,
-        47.60399247
-       ],
-       [
-        -122.32766794,
-        47.60396879
+        -122.32738632,
+        47.60391843
        ]
       ]
      ]
@@ -39527,12 +39599,12 @@
    },
    "properties": {
     "id": "S1398",
-    "name": "Cottage at Sixth and James (2)",
+    "name": "Low house above Sixth and James",
     "district": "Upper First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low house with gables to the west and south. It stood between Sixth and Seventh, James and Jefferson. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "J T U",
+    "notes": "A sharp view up the hill from the foot of James Street, of 1871 or later, and one of about 1880 show the roof of a low broad house with white ends above the garden trees. A view of the middle 1880s shows a hipped roof with a veranda round it at this place. Glover draws a low house here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Openings. Depth. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -39545,24 +39617,24 @@
      [
       [
        [
-        -122.32682967,
-        47.60347147
+        -122.32690387,
+        47.60345817
        ],
        [
-        -122.32687254,
-        47.60351699
+        -122.32686742,
+        47.60341948
        ],
        [
-        -122.32696228,
-        47.60347832
+        -122.32678891,
+        47.60345331
        ],
        [
-        -122.3269194,
-        47.60343281
+        -122.32682535,
+        47.603492
        ],
        [
-        -122.32682967,
-        47.60347147
+        -122.32690387,
+        47.60345817
        ]
       ]
      ]
@@ -39570,12 +39642,12 @@
    },
    "properties": {
     "id": "S1399",
-    "name": "House beside the Jefferson Street walk",
+    "name": "White gable beside the Jefferson Street walk",
     "district": "Upper First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "T",
-    "notes": "A low gabled house beside the Jefferson Street walk. A photograph of 1880 or later shows a white house at this height on the slope, and the insurance map of 1888 has a dwelling here. Evidence: place from the photograph, size from the photograph, shape from the 1878 print. Guessed: Depth. Heights. Rear walls and paint.",
+    "views": "J T U",
+    "notes": "A white house beside the long stepped walk of Jefferson Street. A sharp view up the hill from the foot of James Street, of 1871 or later, and one of about 1880 show its gable to the west with two tall windows, on a high boarded footing, and a low house against its north side, S1400. A view of the middle 1880s shows both. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -39588,24 +39660,24 @@
      [
       [
        [
-        -122.32645389,
-        47.6033337
+        -122.32693792,
+        47.60350268
        ],
        [
-        -122.32647819,
-        47.60335949
+        -122.32690505,
+        47.60346779
        ],
        [
-        -122.32653651,
-        47.60333436
+        -122.32685569,
+        47.60348905
        ],
        [
-        -122.32651222,
-        47.60330857
+        -122.32688856,
+        47.60352395
        ],
        [
-        -122.32645389,
-        47.6033337
+        -122.32693792,
+        47.60350268
        ]
       ]
      ]
@@ -39613,12 +39685,12 @@
    },
    "properties": {
     "id": "S1400",
-    "name": "Shed at Seventh and Terrace",
+    "name": "Low house on piles beside the Jefferson Street walk",
     "district": "Upper First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a small low building, gable to the west. It stood between Sixth and Seventh, Jefferson and Terrace. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "J T",
+    "notes": "A low white house on posts, joined to the north side of the white gable S1399. A sharp view of 1871 or later shows its long roof with a veranda under it, and the view of about 1880 the same pair. Glover draws a small building on the other side of S1399. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -39631,48 +39703,48 @@
      [
       [
        [
-        -122.32686614,
-        47.60293267
+        -122.32703804,
+        47.60296952
        ],
        [
-        -122.32680683,
-        47.60286971
+        -122.32697873,
+        47.60290655
        ],
        [
-        -122.32674851,
-        47.60289484
+        -122.32692041,
+        47.60293168
        ],
        [
-        -122.32680782,
-        47.6029578
+        -122.32697972,
+        47.60299465
        ],
        [
-        -122.32686614,
-        47.60293267
+        -122.32703804,
+        47.60296952
        ]
       ]
      ],
      [
       [
        [
-        -122.32690222,
-        47.60298335
+        -122.32704689,
+        47.6029913
        ],
        [
-        -122.32685791,
-        47.60293632
+        -122.32702974,
+        47.60297309
        ],
        [
-        -122.32680856,
-        47.60295758
+        -122.32698039,
+        47.60299436
        ],
        [
-        -122.32685286,
-        47.60300462
+        -122.32699754,
+        47.60301256
        ],
        [
-        -122.32690222,
-        47.60298335
+        -122.32704689,
+        47.6029913
        ]
       ]
      ]
@@ -39684,8 +39756,8 @@
     "district": "Upper First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one storey, gable to the south, low wing on the north. It stood between Sixth and Seventh, Jefferson and Terrace. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "T",
+    "notes": "A view of about 1880 shows a low pale house with a row of dark openings here. Glover draws one storey, gable to the south, and a low wing on the north. Evidence: place from the photograph, size from the photograph, shape from the 1878 print. Guessed: Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -39698,48 +39770,24 @@
      [
       [
        [
-        -122.32492237,
-        47.6048307
+        -122.32612059,
+        47.60421528
        ],
        [
-        -122.32486806,
-        47.60477305
+        -122.32606771,
+        47.60415914
        ],
        [
-        -122.32479291,
-        47.60480543
+        -122.32600041,
+        47.60418814
        ],
        [
-        -122.32484722,
-        47.60486308
+        -122.32605329,
+        47.60424427
        ],
        [
-        -122.32492237,
-        47.6048307
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.32484756,
-        47.60486294
-       ],
-       [
-        -122.32482755,
-        47.6048417
-       ],
-       [
-        -122.32477819,
-        47.60486296
-       ],
-       [
-        -122.3247982,
-        47.6048842
-       ],
-       [
-        -122.32484756,
-        47.60486294
+        -122.32612059,
+        47.60421528
        ]
       ]
      ]
@@ -39747,79 +39795,12 @@
    },
    "properties": {
     "id": "S1402",
-    "name": "House at Eighth and Jefferson",
+    "name": "Dark house on the brow at Jefferson Street",
     "district": "Upper First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the south, porch with a rail to the west. It stood between Eighth and Ninth, James and Jefferson. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
-    "source": "https://www.loc.gov/item/75696660/"
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S1403",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.3247574,
-        47.60416594
-       ],
-       [
-        -122.32471452,
-        47.60412042
-       ],
-       [
-        -122.32464722,
-        47.60414942
-       ],
-       [
-        -122.3246901,
-        47.60419493
-       ],
-       [
-        -122.3247574,
-        47.60416594
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.32471452,
-        47.60412042
-       ],
-       [
-        -122.32468308,
-        47.60408705
-       ],
-       [
-        -122.32461578,
-        47.60411604
-       ],
-       [
-        -122.32464722,
-        47.60414942
-       ],
-       [
-        -122.32471452,
-        47.60412042
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S1403",
-    "name": "House at Eighth and Jefferson (2)",
-    "district": "Upper First Hill",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "T U",
-    "notes": "A white house on the skyline at Eighth and Jefferson. Two photographs, one of about 1880 and one of the middle 1880s, show it standing alone against the sky, with two rows of windows. The bird's-eye view of 1878 draws it with one and a half storeys over a high basement, gable to the west and a small wing on the south. The insurance map of 1888 has a house on the same lot. Evidence: place from the photograph, size from the photograph, shape from the 1878 print. Guessed: Roof. Rear walls.",
+    "views": "J R T",
+    "notes": "A dark house alone on the brow of the hill above Seventh, with a big roof along the slope and something light below its eave. A sharp view of 1871 or later, one of about 1880 and one of January 1880 in snow show it. Glover draws one and a half storeys with a porch to the west. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Openings. Depth. Porch. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -39832,48 +39813,48 @@
      [
       [
        [
-        -122.32458215,
-        47.60394391
+        -122.32592276,
+        47.60373743
        ],
        [
-        -122.32447353,
-        47.6038286
+        -122.3258413,
+        47.60365096
        ],
        [
-        -122.32438267,
-        47.60386775
+        -122.325774,
+        47.60367995
        ],
        [
-        -122.32449129,
-        47.60398305
+        -122.32585546,
+        47.60376643
        ],
        [
-        -122.32458215,
-        47.60394391
+        -122.32592276,
+        47.60373743
        ]
       ]
      ],
      [
       [
        [
-        -122.32459224,
-        47.60393956
+        -122.32588253,
+        47.60367798
        ],
        [
-        -122.32455294,
-        47.60389784
+        -122.32585252,
+        47.60364612
        ],
        [
-        -122.32449798,
-        47.60392151
+        -122.32581326,
+        47.60366304
        ],
        [
-        -122.32453728,
-        47.60396324
+        -122.32584327,
+        47.6036949
        ],
        [
-        -122.32459224,
-        47.60393956
+        -122.32588253,
+        47.60367798
        ]
       ]
      ]
@@ -39881,12 +39862,12 @@
    },
    "properties": {
     "id": "S1404",
-    "name": "Cottage at Eighth and Terrace",
+    "name": "Long house on the brow beyond Jefferson Street",
     "district": "Upper First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low house with gables to the west and south. It stood between Eighth and Ninth, Jefferson and Terrace. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "J T",
+    "notes": "A sharp view up the hill from the foot of James Street, of 1871 or later, and one of about 1880 show a long low house on the brow with two chimneys. A gable faces west at its south end, and a porch runs along the rest. A white board fence stands below it. Glover draws the same house. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -39899,24 +39880,24 @@
      [
       [
        [
-        -122.3237867,
-        47.60410639
+        -122.32512069,
+        47.60383345
        ],
        [
-        -122.32380814,
-        47.60412915
+        -122.32514212,
+        47.60385621
        ],
        [
-        -122.32386646,
-        47.60410402
+        -122.32520045,
+        47.60383108
        ],
        [
-        -122.32384503,
-        47.60408126
+        -122.32517901,
+        47.60380832
        ],
        [
-        -122.3237867,
-        47.60410639
+        -122.32512069,
+        47.60383345
        ]
       ]
      ]
@@ -39929,7 +39910,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a small shed. It stood between Eighth and Ninth, Jefferson and Terrace. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a small shed behind the long house S1404. It is moved with that house, which photographs place much nearer Seventh than the print does. No photograph shows the shed. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -39942,24 +39923,24 @@
      [
       [
        [
-        -122.32522285,
-        47.60323382
+        -122.3258843,
+        47.60331996
        ],
        [
-        -122.32518855,
-        47.60319741
+        -122.32585,
+        47.60328355
        ],
        [
-        -122.32510555,
-        47.60323317
+        -122.32578046,
+        47.60331351
        ],
        [
-        -122.32513985,
-        47.60326958
+        -122.32581476,
+        47.60334992
        ],
        [
-        -122.32522285,
-        47.60323382
+        -122.3258843,
+        47.60331996
        ]
       ]
      ]
@@ -39967,12 +39948,12 @@
    },
    "properties": {
     "id": "S1406",
-    "name": "Cottage at Seventh and Terrace",
+    "name": "Small grey house above Seventh and Terrace",
     "district": "Upper First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a cottage, gable to the west. It stood between Seventh and Eighth, Jefferson and Terrace. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "J T",
+    "notes": "The northern of two small houses above Seventh. A sharp view of 1871 or later shows an unpainted gable to the west, with two boarded windows, inside a long board fence. A view of about 1880 shows it at the edge of the picture. Glover draws the pair. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -39985,24 +39966,48 @@
      [
       [
        [
-        -122.3250316,
-        47.60330449
+        -122.32580641,
+        47.60323728
        ],
        [
-        -122.32500731,
-        47.6032787
+        -122.32577354,
+        47.60320238
        ],
        [
-        -122.32493215,
-        47.60331108
+        -122.325704,
+        47.60323235
        ],
        [
-        -122.32495645,
-        47.60333687
+        -122.32573687,
+        47.60326724
        ],
        [
-        -122.3250316,
-        47.60330449
+        -122.32580641,
+        47.60323728
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.32581264,
+        47.60325059
+       ],
+       [
+        -122.32580193,
+        47.60323921
+       ],
+       [
+        -122.32576828,
+        47.60325371
+       ],
+       [
+        -122.32577899,
+        47.60326509
+       ],
+       [
+        -122.32581264,
+        47.60325059
        ]
       ]
      ]
@@ -40010,12 +40015,12 @@
    },
    "properties": {
     "id": "S1407",
-    "name": "Shed at Eighth and Terrace",
+    "name": "Small white house above Seventh and Terrace",
     "district": "Upper First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a small low building, gable to the west. It stood between Seventh and Eighth, Jefferson and Terrace. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "J",
+    "notes": "The southern of two small houses above Seventh. A sharp view of 1871 or later shows its white gable to the west and a small porch on the north side, on a high footing. Glover draws the pair. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -40189,49 +40194,6 @@
     "views": "",
     "notes": "Drawn on the bird's-eye view of 1878 as a low house, gable to the south. It stood between Ninth and Tenth, Cherry and James. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S1412",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33244666,
-        47.60749913
-       ],
-       [
-        -122.3323895,
-        47.60743844
-       ],
-       [
-        -122.3322549,
-        47.60749643
-       ],
-       [
-        -122.33231206,
-        47.60755712
-       ],
-       [
-        -122.33244666,
-        47.60749913
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S1412",
-    "name": "House above Fifth and Spring",
-    "district": "First Hill",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "F V",
-    "notes": "A photograph taken from the wharves in June 1878 shows this gabled house on the skyline between the gabled house on Fifth and the mansion. Glover leaves it out, or draws it as one with its neighbor. The insurance map of 1888 has a house here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Heights. Openings and paint.",
-    "source": ""
    }
   },
   {
@@ -50906,49 +50868,6 @@
   },
   {
    "type": "Feature",
-   "id": "S1807",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.32681924,
-        47.60597303
-       ],
-       [
-        -122.32673706,
-        47.6058858
-       ],
-       [
-        -122.32668098,
-        47.60590996
-       ],
-       [
-        -122.32676315,
-        47.6059972
-       ],
-       [
-        -122.32681924,
-        47.60597303
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S1807",
-    "name": "Low shed behind a white fence on the hill",
-    "district": "Upper First Hill",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "S",
-    "notes": "S, a photograph of 1880 to 1881, shows a long low roof on the hill behind a white fence, among cleared ground. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Walls. Depth. Use.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
    "id": "S1840",
    "geometry": {
     "type": "MultiPolygon",
@@ -51355,6 +51274,49 @@
     "control_ids": "",
     "views": "AY",
     "notes": "A low building with a pale roof and a dark window stands beside the gallery house, toward Second, in Peterson’s view of 1878. Glover leaves it out. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Roof. Distance from the house.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S2000",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32614655,
+        47.60441525
+       ],
+       [
+        -122.32611082,
+        47.60437732
+       ],
+       [
+        -122.32606147,
+        47.60439859
+       ],
+       [
+        -122.32609719,
+        47.60443651
+       ],
+       [
+        -122.32614655,
+        47.60441525
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S2000",
+    "name": "Cottage on the brow at Seventh and James",
+    "district": "Upper First Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "J R T",
+    "notes": "A small house with its long side to the west and a chimney, among brush on the brow of the hill. A long fence climbs from it to the dark house S1402. A sharp view of 1871 or later, one of about 1880 and one of January 1880 show it. Glover leaves it out. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Openings. Depth. Rear walls.",
     "source": ""
    }
   },

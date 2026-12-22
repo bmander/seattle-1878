@@ -227,14 +227,6 @@
     "letter": "J",
     "point": "TYKJIHPBO2KVC"
   },
-  "S164": {
-    "letter": "J",
-    "point": "UXSF6MQR3PHZ6"
-  },
-  "S165": {
-    "letter": "J",
-    "point": "A47YUXH7BBJHG"
-  },
   "S202": {
     "letter": "R",
     "point": "FTYOOZL5P7CTE"
@@ -526,5 +518,13 @@
   "S1731": {
     "letter": "AU",
     "point": "EE6QWIAYJJEKW"
+  },
+  "S164": {
+    "letter": "J",
+    "point": "UXSF6MQR3PHZ6"
+  },
+  "S165": {
+    "letter": "J",
+    "point": "A47YUXH7BBJHG"
   }
 }
