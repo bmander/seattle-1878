@@ -4293,86 +4293,42 @@
    "type": "Feature",
    "id": "S251",
    "geometry": {
-    "type": "MultiPolygon",
+    "type": "Point",
     "coordinates": [
-     [
-      [
-       [
-        -122.33846393,
-        47.60905372
-       ],
-       [
-        -122.33841065,
-        47.60899717
-       ],
-       [
-        -122.33829063,
-        47.60904887
-       ],
-       [
-        -122.33834391,
-        47.60910543
-       ],
-       [
-        -122.33846393,
-        47.60905372
-       ]
-      ]
-     ]
+     -122.33837728,
+     47.6090513
     ]
    },
    "properties": {
     "id": "S251",
     "name": "Second Avenue house",
     "district": "Pike valley",
-    "stage": "control",
+    "stage": "review",
     "control_ids": "C25KGIUNWZTK2",
     "views": "Z",
-    "notes": "Z places this house. V and X, earlier views, show open field here, and Glover leaves it out in 1878. The print also leaves out S259, which W and Z show, so its silence does not settle the date. The house may be a year or two later.",
-    "source": ""
+    "notes": "Later phase. Peterson’s view of 1878 shows a gabled house, a shed and orchard across this lot, and no hipped roof. V and X show open field, and Glover leaves the house out. Do not backdate without new evidence.",
+    "source": "https://viewfinder.bmander.com/world?sta=V2NHLL5H3G63K&focus=XJQQIOQ7ITMFK"
    }
   },
   {
    "type": "Feature",
    "id": "S252",
    "geometry": {
-    "type": "MultiPolygon",
+    "type": "Point",
     "coordinates": [
-     [
-      [
-       [
-        -122.33818859,
-        47.60868783
-       ],
-       [
-        -122.33813938,
-        47.6086356
-       ],
-       [
-        -122.33803528,
-        47.60868045
-       ],
-       [
-        -122.33808449,
-        47.60873269
-       ],
-       [
-        -122.33818859,
-        47.60868783
-       ]
-      ]
-     ]
+     -122.33811194,
+     47.60868414
     ]
    },
    "properties": {
     "id": "S252",
     "name": "1410 Second",
     "district": "Pike valley",
-    "stage": "control",
+    "stage": "review",
     "control_ids": "FOUB43WWLX44W",
     "views": "Z",
-    "notes": "Z places this house. V and X, earlier views, show open field here, and Glover leaves it out in 1878. The print also leaves out S259, which W and Z show, so its silence does not settle the date. The house may be a year or two later.",
-    "source": ""
+    "notes": "Later phase. Peterson’s view of 1878 shows open sky where this roof would stand. V and X show open field, and Glover leaves the house out. Do not backdate without new evidence.",
+    "source": "https://viewfinder.bmander.com/world?sta=V2NHLL5H3G63K&focus=XJQQIOQ7ITMFK"
    }
   },
   {
@@ -5508,43 +5464,21 @@
    "type": "Feature",
    "id": "S277",
    "geometry": {
-    "type": "MultiPolygon",
+    "type": "Point",
     "coordinates": [
-     [
-      [
-       [
-        -122.33987421,
-        47.61069924
-       ],
-       [
-        -122.3399882,
-        47.61066754
-       ],
-       [
-        -122.33994132,
-        47.61059045
-       ],
-       [
-        -122.33982733,
-        47.61062215
-       ],
-       [
-        -122.33987421,
-        47.61069924
-       ]
-      ]
-     ]
+     -122.33990777,
+     47.61064484
     ]
    },
    "properties": {
     "id": "S277",
     "name": "Upper hipped house",
     "district": "Denny Hill",
-    "stage": "control",
+    "stage": "review",
     "control_ids": "K4OS6Q3FNG7YG L32XPFIYDM5YC FSZAE4DCODD4Y",
     "views": "Z AA AC",
-    "notes": "Z, AA and AC place this house. G, an earlier view, shows open slope here, and Glover leaves the house out in 1878. The print also leaves out S259, which W and Z show, so its silence does not settle the date. The house may be a year or two later.",
-    "source": ""
+    "notes": "Later phase. Peterson’s view of 1878 shows open slope here, with S256 in plain sight behind. G shows open slope, and Glover leaves the house out. Do not backdate without new evidence.",
+    "source": "https://viewfinder.bmander.com/world?sta=V2NHLL5H3G63K&focus=XJQQIOQ7ITMFK"
    }
   },
   {
@@ -48932,6 +48866,49 @@
     "control_ids": "",
     "views": "AS",
     "notes": "A small white house stands at the edge of the woods above the beach road. A photograph of October 1880 shows it, and Glover draws it in 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Doors and windows.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1717",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33699935,
+        47.60533821
+       ],
+       [
+        -122.33704938,
+        47.60539131
+       ],
+       [
+        -122.33709873,
+        47.60537004
+       ],
+       [
+        -122.33704871,
+        47.60531694
+       ],
+       [
+        -122.33699935,
+        47.60533821
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1717",
+    "name": "Board shed on Front at Spring",
+    "district": "Bay shore",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "",
+    "notes": "Glover draws a shed of upright boards at the west edge of Front, just north of Spring. Peterson’s view of 1878 and AC show bare roadway where the print puts it, and a clump of trees from there south. The shed stands behind the trees, about 15 m south of its place on the print. No photograph shows it. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place. Door. Posts.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   }

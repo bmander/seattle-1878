@@ -624,11 +624,15 @@ Streets and cleared land beyond the surveyed streets come from Glover's print of
 
 `foliage.py` plants the land that no photograph shows. None of its plants is evidence. The print suggests the pattern: rows of small round trees around the houses, tall firs left standing among the lots, brush on the bluff, and unbroken forest from about Tenth eastward and north of Cedar. Stumps, felled trunks and dead firs follow Peterson's view No. 1 of 1878 and a view of the shore from about 1881. Firs stand on the bluff north of Pike as in the Peterson view of about 1876. Hand-placed trees in the photographed part stay as they were. Nothing is planted in a street, against a wall or between a camera and a point measured in its photograph. The firs behind First Hill are held below the skyline of Peterson's panorama.
 
-### What the print shows and the model leaves out
+### Where the photographs and the print disagree
 
-One building of the print is not in the model. P29 in `glover/campus.json` is a shed west of Front, where Peterson’s view of 1878 shows a bare cut bank.
+All 956 buildings of the print have a place in the model.
 
-A photograph overrules the print only when it was taken in 1878. Four other buildings stand where a photograph shows open ground. AR (1865–81) is older than the views W and Z. B is dated 1877 or later and AP about 1880. So S823, S1068, S1069 and S1676 follow the print, and the 1884 map where it shows them. AP, AR and B look past them. In the same way a photograph that may be of 1878 keeps a house the print leaves out.
+A photograph overrules the print only when it was taken in 1878, and only for the ground it shows. Four buildings stand where a photograph of another date shows open ground. AR (1865–81) is older than the views W and Z. B is dated 1877 or later and AP about 1880. So S823, S1068, S1069 and S1676 follow the print, and the 1884 map where it shows them. AP, AR and B look past them.
+
+S1717, a shed on Front at Spring, is moved. Peterson’s view of 1878 and AC show bare roadway where the print draws it. Trees hide the next 30 m to the south in both, so it stands behind them, about 15 m from its place on the print.
+
+The same rule leaves out S251, S252 and S277, below, which the print does not draw.
 
 Most houses away from the photographed streets rest on the print alone for their shape. Their doors, windows and heights are guesses, and each record in `houses/` says which.
 
@@ -638,7 +642,7 @@ Fourteen early sites below Pike and at University stood on guessed depths. Drawn
 
 The ground between Second and Third at Union was about 3 m too high. V and X agree with the 100 and 114 ft printed at its corners in 1888. `below_union` in `grades.json` lowers it.
 
-S251, S252 and S277 are measured in Z (1878–83). Earlier views show open ground and Glover leaves them out. He also leaves out S259, which W and Z show, so they stay. They may be a year or two too early.
+S251, S252 and S277 were built after 1878. Z (1878–83) shows and measures all three. Peterson’s view of 1878 does not: matched to AY within a pixel, it has a gabled house, a shed and orchard at S251, open sky at S252’s roof and open slope at S277. V, X, G and the print agree. They are review sites now, like the stable R230, and their survey points stay as references.
 
 ### The coal wharf at Pike Street
 

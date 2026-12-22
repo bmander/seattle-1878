@@ -398,31 +398,6 @@ def gothic(t):
  a.door(0,z-.277)
  b.window(-.641,z+.318,.833,1.484,0,4,16,3,4,False)
 
-def second(t):
- # Shallow hips and two full stories appear on the north faces in the
- # 1884 view down Second. Hold each measured chimney top in world space.
- for i,w,d,z,wall,rise,paint,trim in [
-  (74,7.456,10.7,-20.137,6.522,1.438,2,4),
-  (75,6.886,9.281,-20.968,6.409,1.069,1,16)]:
-  x,y,p=t.CP[i]
-  f=Front(t,x-d*.524,y,W)
-  a,b,c,n=shell(f,w,d,z,z+wall,z+wall+rise,paint,trim,True,True)
-  a.door(-2.143,z,trim,True)
-  if i==74:
-   a.gallery(0,z,w-.127,1.889,3.17,3,trim,False,-2.143)
-  else:
-   a.gallery(-2.143,z,2.657,1.67,2.94,1,trim,False,-2.143)
-  for k in [0,1]:
-   h=1.934-.146*k
-   H=z+.661+3.27*k
-   for j in [-1,0,1]:
-    if k or j!=-1:a.window(2.143*j,H,.903,h,(k+j)%3==1,trim,16,1,2)
-   for j in [-1,1]:
-    n.window(j*d*.24,H,.887,h,j==1 and k==0,trim,16,2,4)
-    b.window(j*d*.265,H,.889,h,j==-1 and k==1,trim,16,2,4)
-    c.window(j*1.778,H,.835,h,0,trim)
-  Front(t,x,y).flue(0,0,p)
-
 def third(t):
  # The 303 peak is at the west end of the long ridge in X.
  x,y,p=t.CP[303]
@@ -520,34 +495,7 @@ def build(t,fits):
  savery(t)
  pike(t,*fits['pike'])
  gothic(t)
- second(t)
  third(t)
  upper_hill(t)
  white(t,*fits['white'])
- t.rotate();t.chunk()
-
-def upper_front(t,corners,z,e):
- ne,nw,sw,se=corners
- def wall(A,B):
-  return Front(t,*((A+B)*.5)[:2],atan2(B[1]-A[1],B[0]-A[0]))
- for j,(a,b) in enumerate([(ne,nw),(nw,sw),(sw,se),(se,ne)]):
-  q=wall(a,b);l=hypot(*(b-a)[:2])
-  q.b(4,0,-.237,e-.13,l+.65,.416,.118)
-  q.b(1,0,-.106,e-.519,l+.27,.187,.113)
-  for s in [-1,1]:
-   q.b(4,s*(l/2-.1),-.051,z,.191,.127,e-z-.22)
-  if j==1:
-   q.gallery(0,z,l-.23,1.755,3.114,3,4,False,-2.753)
-   q.door(-2.753,z,4,True)
-   q.bay(1.967,z,3.325,3.014,.79,4)
-  for k in (0,1):
-   for n,x in enumerate(([-1.712,.346] if j==0 else [-2.753,-.376,2.371] if j==1 else [-2.41,2.41])):
-    if j==1 and not k:continue
-    q.window(x,z+.7+k*3.176,.84,1.736,k==n,4,16,1,2,True)
- q=wall(ne,nw)
- q.start(1)
- for dx in [-.275,.275]:
-  q.line(22,(dx,-.156,e+.048),(dx,3.99,e+2.16),.04,None,5)
- for j in range(12):
-  q.line(20,(-.296,-.11+j*.36,e+.088+j*.183),(.296,-.11+j*.36,e+.088+j*.183),.032,None,4)
  t.rotate();t.chunk()

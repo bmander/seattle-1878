@@ -2589,7 +2589,7 @@
   "id": "S251",
   "name": "Second Avenue house",
   "district": "Pike valley",
-  "stage": "control",
+  "stage": "review",
   "controls": [
    {
     "i": 74,
@@ -2598,23 +2598,18 @@
    }
   ],
   "views": [],
-  "notes": "Z places this house. V and X, earlier views, show open field here, and Glover leaves it out in 1878. The print also leaves out S259, which W and Z show, so its silence does not settle the date. The house may be a year or two later.",
-  "parts": [
-   [
-    -190.36903,
-    271.34484,
-    7.456,
-    10.7,
-    -1.5708
-   ]
+  "notes": "Later phase. Peterson’s view of 1878 shows a gabled house, a shed and orchard across this lot, and no hipped roof. V and X show open field, and Glover leaves the house out. Do not backdate without new evidence.",
+  "point": [
+   -190.36903,
+   271.34484
   ],
-  "mesh": "town"
+  "source": "https://viewfinder.bmander.com/world?sta=V2NHLL5H3G63K&focus=XJQQIOQ7ITMFK"
  },
  {
   "id": "S252",
   "name": "1410 Second",
   "district": "Pike valley",
-  "stage": "control",
+  "stage": "review",
   "controls": [
    {
     "i": 75,
@@ -2623,17 +2618,12 @@
    }
   ],
   "views": [],
-  "notes": "Z places this house. V and X, earlier views, show open field here, and Glover leaves it out in 1878. The print also leaves out S259, which W and Z show, so its silence does not settle the date. The house may be a year or two later.",
-  "parts": [
-   [
-    -195.47527,
-    226.19653,
-    6.886,
-    9.281,
-    -1.5708
-   ]
+  "notes": "Later phase. Peterson’s view of 1878 shows open sky where this roof would stand. V and X show open field, and Glover leaves the house out. Do not backdate without new evidence.",
+  "point": [
+   -195.47527,
+   226.19653
   ],
-  "mesh": "town"
+  "source": "https://viewfinder.bmander.com/world?sta=V2NHLL5H3G63K&focus=XJQQIOQ7ITMFK"
  },
  {
   "id": "S253",
@@ -3232,7 +3222,7 @@
   "id": "S277",
   "name": "Upper hipped house",
   "district": "Denny Hill",
-  "stage": "control",
+  "stage": "review",
   "controls": [
    {
     "i": 275,
@@ -3251,17 +3241,12 @@
    }
   ],
   "views": [],
-  "notes": "Z, AA and AC place this house. G, an earlier view, shows open slope here, and Glover leaves the house out in 1878. The print also leaves out S259, which W and Z show, so its silence does not settle the date. The house may be a year or two later.",
-  "parts": [
-   [
-    -192.23024,
-    482.60284,
-    9.26732,
-    9.26732,
-    2.9645
-   ]
+  "notes": "Later phase. Peterson’s view of 1878 shows open slope here, with S256 in plain sight behind. G shows open slope, and Glover leaves the house out. Do not backdate without new evidence.",
+  "point": [
+   -192.23024,
+   482.60284
   ],
-  "mesh": "town"
+  "source": "https://viewfinder.bmander.com/world?sta=V2NHLL5H3G63K&focus=XJQQIOQ7ITMFK"
  },
  {
   "id": "S278",

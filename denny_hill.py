@@ -197,10 +197,6 @@ def build(t):
  # quadrilateral footprints, including the small departures from square.
  def hip(ids,z,rise,trim=4):
   pts=[cp(i) for i in ids]
-  if len(pts)==2:
-   # The near eave in Z fixes width and bearing. Rear depth is inferred.
-   x,y,_=pts[0]-pts[1]
-   pts.append(pts[1]+[y,-x,0])
   corners=[pts[0],pts[1],pts[2],pts[0]+pts[2]-pts[1]]
   x,y,e=sum(corners)/4;reset()
   a=atan2(*(corners[1]-corners[0])[:2][::-1])
@@ -218,15 +214,11 @@ def build(t):
    B(trim,X,Y,e-.36,l+.13,.21,.11)
    t.chunk(X,Y,1)
    for k in range(12):B(trim,X+l*(k/12-.458),Y-.1,e-.53,.097,.156,.21)
-   if ids[0]!=275:facade(X,Y,r,l,z,e,2,3 if j==0 else 2,1 if j==0 else 0,trim)
-  if ids[0]==275:residences.upper_front(t,corners,z,e)
+   facade(X,Y,r,l,z,e,2,3 if j==0 else 2,1 if j==0 else 0,trim)
   reset()
   return (corners[0]+corners[1])/2,a,w
  hip([238,272,273],.03,1.46)
  house(-229,484.8,4.88,8.91,7.47,1.12,.87,N,hip=True,color=24)
- # The missing SW corner follows by completing the parallelogram.
- hip([275,274],2.24,2.44)
- chimney(233)
  # Ancillary roofs read off the photos at an assumed lot depth.
  # Window locations and depths here are interpretations, not controls.
  for x,y,p,w,d,z,rise,a,n,porch in [

@@ -342,7 +342,7 @@ export function researchFor(site, points) {
   }
   if (["S434","S435","S436","S437"].includes(id)) study("main");
   if (["P01","P02"].includes(id)) study("mill");
-  if (["S244","S246","S248","S251","S252","S253","S256","S258","S275","S277"].includes(id)) study("houses");
+  if (["S244","S246","S248","S253","S256","S258","S275"].includes(id)) study("houses");
   if (district === "Union & University") study("slope");
   if (district === "Seneca wharves") {
     if (id === "S380") {
