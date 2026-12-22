@@ -15,6 +15,14 @@ Open [the walk](http://127.0.0.1:3000/) or [Main Street at South Second](http://
 
 The Three.js viewer lives in `src/`. Edit the Python building generators and `register.json` to revise the city. See [Build and check](#build-and-check) for regeneration. The early Blender studies and working research archive are stored separately.
 
+## Publish the walk
+
+Pushing to `main` runs [Publish Seattle 1878](https://github.com/bmander/seattle-1878/actions/workflows/pages.yml). The workflow installs the locked dependencies with Node.js 24, builds the viewer and runs the tests. Only a passing build can deploy `dist/` to [the live walk](https://bmander.github.io/seattle-1878/). Include the regenerated tiles and survey data in your commit when changing the Python models.
+
+GitHub Pages serves the project directly from this repository with **Settings → Pages → Source → GitHub Actions**. The workflow uses GitHub’s built-in token. Leave the separate `bmander.github.io` repository alone when publishing the walk.
+
+Use **Run workflow** on `main` to republish without a new commit. Check [revision.txt](https://bmander.github.io/seattle-1878/revision.txt) for the commit currently served.
+
 ## A still evening on May 1, 1878
 
 Tap the speaker beside Restart to load the sound bank. Start with low volume and use stereo headphones. Turn the view to locate sources, or pause the guided walk and listen in place. Open **Field notes** to change the volume and see an estimate of the mill level at your current position. Muting or hiding the tab suspends audio. The scene has no continuous wind or water sound.
