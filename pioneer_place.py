@@ -232,10 +232,10 @@ def build_place(t):
  B(18,x+3.18,y+6.4,-51.8,6.45,12.8,h+51.63)
  B(4,x+3.18,y+.1,h-.16,6.5,.2,.16)
  register(x+3.18,y+6.4,6.45,12.8,'Rear of Front Street store')
- # Two stores on the west side of Front in H, set back from the
- # sightline toward the grocery in I. Their depths are estimates.
+ # Two stores here gave way to those of H in front_street.py. The lamps and
+ # glass of the later shops still depend on their random numbers.
  for south,north,h in [(-580.7,-571.65,-44.79),(-571.56,-560.3,-41.04)]:
-  shop('',local(-327,south),local(-327,north),10.8,h,2 if north>-570 else 1,1,4,1.56,floor=-50.97)
+  t.retired(shop,'',local(-327,south),local(-327,north),10.8,h,2 if north>-570 else 1,1,4,1.56,floor=-50.97)
  commercial_walks=commercial.build(t,frame,register,barrier,lettering,glass,entry,cornice,cp)
  def gable(u,v,w,d,ridge,eave,z,spin,label,paint=2):
   x,y=frame(u,v,spin)

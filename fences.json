@@ -1,6 +1,7 @@
 {
  "about": "Fences that photographs show, for fences.py. A row has a kind (picket, rail, tight boards or low retaining boards), a height in metres, a paint (1 white, 2 pale, 22 weathered, 16 dark boards), the letter of the photograph and a line of x, y points along its foot. Most follow a street or lot line near the foot seen in the photograph, because the ground of the model is up to 3 m off there. A gate is an opening of 1.5 m. The rows of 'instead' name older fences of streetscape.py that these photographs contradict.",
  "instead": [
+  {"street": "Front", "side": 1, "from": -280, "to": -260, "photo": "A", "why": "Houses and their sunken lots reach the plank walk here."},
   {"street": "Second", "side": -1, "from": 262, "to": 288, "photo": "V", "why": "The boards of the whole block replace it."},
   {"street": "Second", "side": 1, "from": 201, "to": 227.3, "photo": "V", "why": "The fence turns off Second at the first lot line."},
   {"street": "Second", "side": 1, "from": 229.45, "to": 245, "photo": "V", "why": "Open field."},

@@ -339,7 +339,8 @@ def elephant(t):
     # sign at the upper left. The shops below are behind the deck of the walk.
     x,y,top=t.CP[172]
     mid,wide=-427.35,12.75
-    f=Front(t,x+.4,mid,W)
+    # A and G put the wall 0.4 m farther back and give the cornice its depth.
+    f=Front(t,x+.8,mid,W)
     z=t.land(x+.8,mid)+.43
     fittings(f,dict(kind='walls',x=[-wide/2,wide/2],y=[0,9],z=[z,top-.75],paint=1))
     f.block(0,4.5,wide,9,True)
@@ -349,14 +350,16 @@ def elephant(t):
     for u in (-wide/2+.05,wide/2-.05):
         f.face(1,(u,0,top-.75),(u,9,top-.75),(u,0,top-.2))
     # The surveyed corner is the north end of the crown.
-    fittings(f,dict(kind='cornice',x=[-(y-mid),wide/2],top=top,out=.4,high=.4,brackets=0))
+    fittings(f,dict(kind='cornice',x=[-(y-mid),wide/2],top=top,out=.8,high=.4,brackets=7,drop=.55))
+    # G reads the board over the two south windows.
     f.start()
-    f.b(4,3.9,-.06,-40.85,4.5,.08,.35)
+    f.b(1,3.9,-.06,-40.9,4.5,.08,.5)
+    t.bins[t.tile][2].append(['GROCERIES',*f.xy(3.9,-.12),-40.65,'S',4.1,.4,f.a])
     f.b(4,0,-.06,-44.3,wide,.12,.55)
     for v in (-423.55,-425.65,-427.73,-429.82,-431.91):f.window(mid-v,-42.95,.72,1.6,v<-429,4,16,2,4,False)
-    fittings(f,dict(kind='awning',x=[-wide/2,wide/2],top=-44.35,out=2.3,rise=.2,foot=z-.05,posts=5,paint=16))
+    fittings(f,dict(kind='awning',x=[-wide/2,wide/2],top=-44.35,out=2.7,rise=.2,foot=z-.05,posts=5,paint=16))
     f.start()
-    f.block(0,-1.1,wide,2.2);f.b(22,0,-1.1,z-.23,wide,2.2,.21)
+    f.block(0,-1.3,wide,2.6);f.b(22,0,-1.3,z-.23,wide,2.6,.21)
     for u in (-4.6,-1.7,1.7,4.6):f.window(u,z+.5,2.1,2.2,u>0,4,16,3,2,False)
     f.door(0,z,4,True)
     rear=f.offset(0,9,N)
@@ -476,7 +479,9 @@ def boards(t):
     # F looks across Front at a long shingle roof over old boards, with
     # three pale window frames. Point 242 is the southwest corner of the eave.
     x,y,_=t.CP[242]
-    z,eave,h=-46.4,-43.78,-40.42
+    # A looks along the west eave. It is 0.4 m lower than the first estimate
+    # at its near end, and the wall goes down past the walk into the lot.
+    z,eave,h=-46.9,-44.02,-40.6
     w,l=8.24,12.2
     f=Front(t,x+.342+w/2,y-.02+.265,S)
     a,b,c,d=shell(f,w,l,z,eave,h,24,22)

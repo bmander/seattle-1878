@@ -703,7 +703,8 @@ for i,d in [(328,9),(327,13),(326,10),(325,10)]:
   rand.randrange(4)
   for _ in range(2):rand.randrange(5)
   continue
- house(x+.35+d/2,y,fit['halfWidth']*2-.76,d,'W',1,color=1,custom=(land(x,y)+.33,z,fit['drop']-.16))
+ # The wall stands behind a deep porch, front_street.py. S gives the floor.
+ house(x+2.32+(d-2)/2,y,fit['halfWidth']*2-.76,d-2,'W',1,color=1,custom=(-47.4,z,fit['drop']-.16))
 # Preserve the old trim and glass draws for all subsequent buildings.
 choice([2,4,24,1])
 for _ in range(2):choice([6,8,9,10,11])
@@ -713,28 +714,35 @@ with fittings.record("S072"):
 # The house at point 242 is in measured.py. Keep its trim and glass draws.
 choice([2,4,24,1])
 for _ in range(2):choice([6,8,9,10,11])
-# Upper parapet corners on Front Street. Wall planes, widths and heights are set separately.
+# The shops of Front Street are in front_street.py. Draw their older versions into
+# nothing, because every later building depends on the random numbers they take.
+def retired(draw,*a,**k):
+ global bins,tile
+ kept=bins,tile,len(obstacles),len(footprints)
+ bins=defaultdict(lambda:[[],[],[]])
+ draw(*a,**k)
+ bins,tile=kept[:2];del obstacles[kept[2]:],footprints[kept[3]:]
 def shop(side,x,y,w,top,title,n=2,dep=9):
  s=1 if side=='E' else -1
  house(x-s*(dep/2+.84),y,w,dep,side,n,'shop',title,parapet=top)
 mask=128
 for i,y,w,t in [(196,-460.6,10.5,'HATS'),(195,-475.12,12.08,'BOOTS & SHOES'),(194,-496.26,8.67,'TEAS'),(87,-524.1,14.1,'GROCERIES'),(163,-541,18.18,'MERCHANTS')]:
  x,_,h=CP[i] if i in CP else {87:(-329.1,0,-38.57),163:(-328.81,0,-39.21)}[i]
- shop('E',x,y,w,h,t,dep=7.8 if y<-450 else 10)
+ retired(shop,'E',x,y,w,h,t,dep=7.8 if y<-450 else 10)
 A,B=CP[195],CP[174];x,y=(A[:2]+B[:2])/2
 rotate(x,y,math.atan2(A[1]-B[1],A[0]-B[0])-pi/2)
-shop('E',x,y,np.linalg.norm(A[:2]-B[:2]),A[2],'PROVISIONS');rotate()
+retired(shop,'E',x,y,np.linalg.norm(A[:2]-B[:2]),A[2],'PROVISIONS');rotate()
 mask=0
 # The Elephant Store, S082, is in measured.py. Keep the draws of its former paint and glass.
 rand.randrange(7);rand.randrange(4)
 for floor in range(2):
  for n in (5,6,6,5,6,6,3)[:6+floor]:rand.randrange(n)
-shop('W',-306.76,-481,17.68,-40.9,'HARDWARE')
+retired(shop,'W',-306.76,-481,17.68,-40.9,'HARDWARE')
 chunk()
-for x,y,z,txt,rot in [(-307.446,-478.467,-40.931,'HARDWARE',0),(-326.76,-513.36,-43.14,'GROCERIES',0)]:
- box(22,x,y,z-.59,4.47,.1,1.18)
- bins[tile][2].append([txt,x,y+.066,z,'N',4.4,1.11,0])
- bins[tile][2].append([txt,x,y-.066,z,'S',4.4,1.11,0])
+for x,y,z,txt,w in [(-308.0,-478.467,-40.931,'HARDWARE',3.36),(-326.76,-513.36,-43.14,'GROCERIES',4.47)]:
+ box(1,x,y,z-.59,w,.1,1.18)
+ bins[tile][2].append([txt,x,y+.066,z,'N',w-.07,1.11,0])
+ bins[tile][2].append([txt,x,y-.066,z,'S',w-.07,1.11,0])
  pole(5,(x,y,z+.6),(x,y,z+3.6),.039)
 # Lamps, projecting storefront signs and clock
 chunk()
@@ -868,6 +876,7 @@ def walkstrip(x,y,X,Y,w):
   # sequence stable for all other walks, gardens and trees.
   m,ao=choice([16,16,22,19]),choice([16,20,21,24])
   if x==-309.5 and v< -512.8:continue  # Covered walk in block28
+  if x==-309.5 and v>-401.4:continue  # Raised walk in front_street.py
   if x==-323.62 and v<front_wall.NORTH and v+dv>front_wall.SOUTH:continue
   face(m,P(0,-1),P(1,-1),P(1,1),P(0,1),ao=ao)
 walkstrip(-326.08,-555.98,-326.08,-450,2.65)
@@ -877,20 +886,22 @@ street.central()
 # The cupola view shows the north gable and both sash pairs unobstructed.
 # Stop the inferred line on Third before the schoolhouse span.
 # End the inferred Front line at the corner, outside the Columbia crossing.
-for x,y,Y in [(-311,-399,-316),(-211,-303,-240),(-112,-211,-164)]:
+# A and G give the feet of the three poles on Front.
+front_poles={-413.9:-307.5,-332.5:-309,-271:-307.3}
+for x,y,Y in [(-309,-413.9,-271),(-211,-303,-240),(-112,-211,-164)]:
  prev=None
- for v in ([-399,-363,-339] if x==-311 else range(y,Y,24)):
-  x=street.edge("Second" if x<-160 else "Third",1,v,9.68 if x<-160 else 7.19)[0] if x>-300 else x
+ for v in (front_poles if y==-413.9 else range(y,Y,24)):
+  x=street.edge("Second" if x<-160 else "Third",1,v,9.68 if x<-160 else 7.19)[0] if x>-300 else front_poles[v]
   h=land(x,v);chunk(x,v,1)
   pole(39,(x,v,h-.38),(x,v,h+7.9),.16,.086)
   box(39,x,v,h+7.25,1.83,.12,.11)
   if prev:
    for s in [-.68,.68]:
-    py,pz=prev
+    px,py,pz=prev
     for j in range(5):
-     def wire(a):return (x+s,py+(v-py)*a,blend(pz,h,a)+7.38-2.75*a*(1-a))
+     def wire(a):return (blend(px,x,a)+s,py+(v-py)*a,blend(pz,h,a)+7.38-2.75*a*(1-a))
      pole(5,wire(j/5),wire((j+1)/5),.016,.016,4)
-  prev=v,h;block(x,v,.28,.28)
+  prev=x,v,h;block(x,v,.28,.28)
 # Stop at the opening for the stair. The inset wall has its own rail.
 for v in range(-402,-321,3):
  chunk(-325,v,1);h=land(-325,v)
@@ -927,7 +938,7 @@ def fir(x,y,s):
 # their old place here, or every later draw would change.
 sown=[lot for lot in footprints if tuple(lot[:2]) not in {(-233.89223,-203.37366),(-243.14223,-202.72366)}]+[
  (-234.08223,-204.25366,16,11,0),(-249.86729,-331.10878,12,10.1,0),(-94.08766,-247.19307,16,14,0),
- (150.7295,-245.21071,14,13,0),(-294.35122,-241.24609,12,8.1,0)]
+ (-301.42,-481,9,17.68,0),(150.7295,-245.21071,14,13,0),(-294.35122,-241.24609,12,8.1,0)]
 def outside(x,y):
  return (x< -148 or y< -114 or y>116 or x>110) and not (-311<x<-288 and -595<y<-570) and not (-191<x<-165 and -593<y<-568) and not cherry.replaced(x,y) and rd(x,y)>2.7 and not any(abs(x-a)<w/2+3 and abs(y-b)<d/2+3 for a,b,w,d,_ in sown)
 for i in range(1090):
@@ -988,7 +999,7 @@ pole(22,(-311.7,-529.6,-51.73),(-311.7,-529.6,-34.9),.091,.066)
 block(-311.7,-529.6,.19,.19)
 # Hanging grocery board under the transom, visible looking south.
 mask=128
-box(13,-327.89,-527,-45.23,3.64,.12,.8)
+box(1,-327.89,-527,-45.23,3.64,.12,.8)
 bins[tile][2].append(['GROCERIES',-327.89,-526.926,-44.83,'N',3.6,.78,0])
 for j in [-326.51,-329.44]:pole(5,(j,-527,-44.49),(j,-527,-43.23),.037)
 pole(22,(-329.96,-527,-43.23),(-326.14,-527,-43.23),.087)
@@ -1018,6 +1029,8 @@ marion_walk=marion.build(sys.modules[__name__],marion_indices)
 columbia_walk=columbia.build(sys.modules[__name__],marion_indices)
 methodist.grounds(sys.modules[__name__],methodist_walk)
 block28.build(sys.modules[__name__])
+import front_street
+front_walk=front_street.build(sys.modules[__name__])
 import houses
 houses.build(sys.modules[__name__])
 import coal_wharf
@@ -1038,7 +1051,7 @@ for k,data in bins.items():write(k,data,*([outside_town] if k=='base' else []))
 for old in root.glob('*_*_*.bin'):
  if old.stem not in bins:old.unlink()
 import glover
-info=dict(campusCuts=[[x,y,trees.cuts()[key]] for x,y,*_ in trees.campus() if (key:=(round(x,1),round(y,1))) in trees.cuts()],outskirts=glover.outskirts(),foliage=plants,methodist=methodist_walk,columbia=columbia_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(campusCuts=[[x,y,trees.cuts()[key]] for x,y,*_ in trees.campus() if (key:=(round(x,1),round(y,1))) in trees.cuts()],outskirts=glover.outskirts(),foliage=plants,methodist=methodist_walk,columbia=columbia_walk,front=front_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

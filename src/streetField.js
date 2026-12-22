@@ -38,7 +38,7 @@ export function streetField() {
           const lower = T.MathUtils.smoothstep(-Y, 80, 510);
           let wear = 1.58 + 1.65 * shore * lower + 0.6 * lower;
           if (name === alley.name) wear = 1.32;
-          if (name === "Front") wear = 2.3 + 3.75 * T.MathUtils.smoothstep(-Y, 60, 385);
+          if (name === "Front") wear = 2.3 + 5 * T.MathUtils.smoothstep(-Y, 60, 235); // A and G show bare earth from walk to wall
           if (name === "Cherry") wear = 1.82 + 3.04 * shore;
           if (name === "Mill") wear = 5.62;
           if (name === "Pike") wear = 2.55;

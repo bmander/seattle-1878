@@ -167,9 +167,12 @@ class Streets:
   # Third by the original Blender yard has its own linear grade.
   for side in (-1,1):
    for a,b in [(-91.8,-50.7),(-29,42)]:self.walk('Third',side,a,b,1.34,7.06 if side==1 else WALK)
-  for name,a,b in [('Madison',-205,-130),('Marion',-305,-230)]:
+  # The walks of Marion stop short of the higher plank walk of Front.
+  for name,a,b in [('Madison',-205,-130),('Marion',-303,-230)]:
    for side in (-1,1):
     self.walk(name,side,a,b,1.42,6.28 if name=='Marion' and side<0 else 7.41)
+    if name=='Marion':
+     for _ in range(7):self.rng.uniform(0,1);self.rng.choice((0,)*6)   # the boards left out
   for name,side,a,b in [('Third',-1,-168,-146),('Third',-1,-200,-184),('Second',1,-210,-190),('Second',1,-268,-248),('Second',-1,-197,-184),('Second',-1,-288,-268),('Third',1,-284,-264),('Third',1,-162,-145),('Front',1,-280,-260),('Marion',-1,-279,-257)]:
    self.rail(name,side,a,b,22,'rail')
  def hill(self):
