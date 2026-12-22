@@ -361,8 +361,9 @@ def follow(t, track, s, cars, kind, taken, make=coal_car, **options):
 
 def rails(t, line):
     """The rails and ties of the lake railway, which no other file draws."""
-    for s in range(0, int(line.arc[-1])-4, 4):
-        f = Frame(t, line.at(s), line.at(s+4), 0)
+    n = round(line.arc[-1]/4)
+    for i in range(n):
+        f = Frame(t, line.at(line.arc[-1]*i/n), line.at(line.arc[-1]*(i+1)/n), 0)
         x, y, _ = f.o
         t.chunk()
         for l in (-GAUGE, GAUGE):
@@ -401,7 +402,7 @@ def boom(t):
 
 
 def lines(t, place):
-    """The four railways, each as points in the direction that its engine faces."""
+    """The railways, each as points in the direction that its engine faces."""
     import numpy as np
     from scipy.interpolate import CubicSpline
 
@@ -415,25 +416,32 @@ def lines(t, place):
     trestle = [(*world(*q), -51.05) for q in CubicSpline(arc, knots)(np.arange(330, -1, -3))]
     knots = np.array(LAKE)
     arc = np.r_[0, np.cumsum(np.hypot(*np.diff(knots, axis=0).T))]
-    way = CubicSpline(arc, knots)(np.arange(0, arc[-1], 4))
+    way = CubicSpline(arc, knots)(np.linspace(0, arc[-1], round(arc[-1]/4)))
     ground = fences.ground(t)
     lake = [(x, y, ground(x, y)+.2) for x, y in way]
+    knots = np.array(WOODS)
+    arc = np.r_[0, np.cumsum(np.hypot(*np.diff(knots, axis=0).T))]
+    woods = [(x, y, ground(x, y)+.2) for x, y in CubicSpline(arc, knots)(np.linspace(0, arc[-1], round(arc[-1]/4)))]
     a, b = coal_wharf.END, coal_wharf.SHORE
     pike = [(*a, coal_wharf.TRACK+.1), (*b, coal_wharf.TRACK+.1)]
     knots = np.array(PIKE)
     arc = np.r_[0, np.cumsum(np.hypot(*np.diff(knots, axis=0).T))]
-    street = [(x, y, ground(x, y)+.17) for x, y in CubicSpline(arc, knots)(np.arange(0, arc[-1]+4, 4))]
-    return coal, trestle, lake, pike, street
+    street = [(x, y, ground(x, y)+.17) for x, y in CubicSpline(arc, knots)(np.linspace(0, arc[-1], round(arc[-1]/4)))]
+    return coal, trestle, lake, pike, street, woods
 
 
 # From the woods to Pike Street, on the line of glover/ground_town.json.
 # The print shows the track running on down Pike to the wharf. It lay in the street.
-PIKE = [(62, 356), (45, 334), (22, 319), (-8, 313), (-60, 312.5), (-160, 313.5), (-270, 315.5), (-300, 319), (-325.6, 324.5)]
-LAKE = [(224, 627), (180, 558), (143, 500), (115, 451), (91, 408), (62, 356)]
+# At Pine it keeps to the bed between the houses of both sides, as the print draws it.
+PIKE = [(61.4, 376), (47, 353.3), (34, 335.5), (17, 323.5), (-5, 315.5), (-30, 312.6), (-60, 312.5), (-160, 313.5), (-270, 315.5),
+        (-300, 319), (-325.6, 324.5)]
+LAKE = [(224, 627), (180, 558), (143, 500), (112, 453.5), (86, 414.6), (61.4, 376)]
+# The rest of the way to Lake Union. Beyond the edge of the woods the line is a guess.
+WOODS = [(966, 1790), (833, 1582.5), (700, 1375), (560, 1155), (420, 935), (315, 770), (224, 627)]
 
 
 def build(t, place):
-    coal, trestle, lake, pike, street = lines(t, place)
+    coal, trestle, lake, pike, street, woods = lines(t, place)
     t.rotate()
     t.home = 'outer'
     t.chunk()
@@ -468,6 +476,10 @@ def build(t, place):
     rails(t, line)
     t.mask = WALK
     rails(t, Track(street))
+    t.mask = 0
+    t.home = 'outer'
+    rails(t, Track(woods))
+    t.home = 'base'
     t.mask = 0
     for f, long, wide in taken:
         x, y, _ = f.p(long/2, 0, 0)

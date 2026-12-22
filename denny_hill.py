@@ -266,12 +266,15 @@ def build(t):
  # Trunks stay visible at panorama distances. Irregular silhouettes
  # frame the clearing and soften the remote terrain seams.
  import glover,yards
- from foliage import inside
+ from foliage import gap,inside
+ ways=[(p,q) for r in glover.outskirts()['roads'] for p,q in zip(r['points'],r['points'][1:])]
  def evergreen(x,y,z,h,seen=False,bare=0):
   # The plates of 1882 (fit_hill.py) show no living fir on the cleared slope.
   if any(inside(x,y,ring) for ring in glover.ground('open')):h=0
   elif not seen:
    h=trees.fit(x,y,h,h*.21,z)
+   # No trunk stands in a street or on the railway.
+   if h and any(gap(x,y,p,q)<3.2 for p,q in ways):h=0
    if h:h=max(2,yards.under(x,y,z+h)-z)
   t.chunk()
   if h:L(39,(x,y,z-.28),(x,y,z+h),h*.014,.028,5)
