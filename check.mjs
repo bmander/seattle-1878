@@ -8,6 +8,10 @@ import { frustum, photoLens, projectPoint, toWorld } from "./src/photoGeometry.j
 import {pointTrips,onPoint} from "./src/peninsula.js";
 import { findPlace } from "./src/places.js";
 import { walks } from "./src/walks.js";
+import { placeName } from "./src/placeName.js";
+import { nearRelief } from "./src/horizon.js";
+import { beacon } from "./src/beacon.js";
+import { outland, stitch } from "./src/outland.js";
 import { decode } from "./src/scene.js";
 import { prepareMill, millPhase, millSettings, GABLES, LOWER } from "./src/mill.js";
 import { extend, prepareMethodist } from "./src/city.js";
@@ -298,7 +302,15 @@ function gap(a, b) {
   for (const r of built) assert(!houses[r.is]?.since, `Print ${r.id} is ${r.is}, which is later`);
   console.log(`Verified ${Object.keys(houses).length} houses. Of ${drawn.length} buildings of the 1878 print ${built.length} stand, as ${new Set(built.map(r=>r.is)).size} buildings. Left out on purpose: ${absent.map(r=>r.id).join(", ") || "none"}`);
 }
-const world = extend(makeTerrain(campus.getObjectByName("land"), meta.trees), map);
+// The ground beyond the town's own grid, as horizon.js hands it to the walk.
+const gunzip = (path) => {
+  const data = fs.readFileSync(path);
+  return new Uint8Array(data[0] === 31 ? z.gunzipSync(data) : data);
+};
+const relief = nearRelief(gunzip("public/distance/shore.gz"), map);
+const slope = beacon(gunzip("public/distance/beacon.gz"), new t.Scene(), "").ground;
+const outer = outland(relief, slope, map);
+const world = extend(Object.assign(makeTerrain(campus.getObjectByName("land"), meta.trees), { outland: outer }), map);
 function northWalk(x) {
   const y=-403.87-(x+219.11)*(x< -219.11 ? .01963 : .00560);
   return [x,y,world.height(x,y)];
@@ -670,7 +682,64 @@ console.log(map.tiles.length, "detail files decoded and validated");
       if (other.name !== name)
         assert(Math.min(...line.flatMap(([x, y]) => other.line.map(([u, v]) => Math.hypot(x - u, y - v)))) > (beam + other.beam) / 2, name + " and " + other.name);
   }
+  for (const { name, beam, line } of hulls)
+    for (const [x, y] of line)
+      for (let i = 0; i < 12; i++) {
+        const a = x + Math.cos(i * Math.PI / 6) * beam / 2, b = y + Math.sin(i * Math.PI / 6) * beam / 2;
+        assert(world.planks(...world.local(a, b)) === null && world.coalWharf(a, b) === null, name + " lies under a wharf");
+      }
   console.log("Verified", hulls.length, "vessels clear of wharves");
+}
+// Everything that is modelled can be walked to: the hills around the surveyed town, the shore and the wharves.
+{
+  const spots = [[400,-90,"First Hill"],[172,-230,"Sixth & Madison"],[-420,1200,"Belltown"],[140,-1700,"Beacon Hill"],[-40,-1480,"Beach below Beacon Hill"],
+    [420,935,"Coal railway to Lake Union"],[-600,372.3,"Pike Street coal wharf"],[-400,326.8,"Coal incline at Pike"],
+    [-572.4,-545,"Harrington & Smith’s Wharf"],[-604.6,-586.2,"Wharf south of Washington Street"],[-500,-620,"Behind Commercial Street"],
+    [-333,-340,"Beach below Front Street"],[-462,-925,"Plank street · South Second"]];
+  for (const [x, y, name] of spots) {
+    const h = world.height(x, y);
+    assert(world.valid(x, y) && Number.isFinite(h), `${name} is out of reach at ${[x, y]}`);
+    assert.equal(placeName({ x, y, z: h }, world), name);
+  }
+  for (const [x, y] of [[-900,900],[-700,1000],[-500,500],[-450,-1500],[1500,0],[700,2600]]) assert(!world.valid(x, y), `Open water or far country at ${[x, y]}`);
+  let houses = 0;
+  for (const { id, parts, walk } of map.inventory)
+    for (const [x, y] of parts ?? [])
+      if (outer.beyond(x, y) && id !== "S698" && walk !== "depot") {
+        houses++;
+        assert(!world.valid(x, y), "One can walk through " + id);
+      }
+  assert(houses > 150);
+  // No step where the town's grid meets the relief around it.
+  const [east, south, north] = [map.xs.at(-1), map.ys[0], map.ys.at(-1)];
+  let worst = 0;
+  const across = (x, y, dx, dy) => {
+    const [a, b] = [-0.05, 0.05].map((k) => world.height(x + dx * k, y + dy * k));
+    worst = Math.max(worst, Math.abs(a - b));
+  };
+  for (let y = south + 5; y < north; y += 7) across(east, y, 1, 0);
+  for (let x = -324; x < east; x += 7) across(x, north, 0, 1);
+  for (let x = -60; x < east; x += 7) across(x, south, 0, 1);
+  assert(worst < .25, "Step at the edge of the town " + worst);
+  // The walker's feet are on the triangles of the relief and of the strip that joins it.
+  const feet = ({ position, index, count }) => {
+    let off = 0, seen = 0;
+    for (let f = 0; f < count * 3; f += 3 * Math.max(1, Math.floor(count / 400))) {
+      const [x, h, y] = [0, 1, 2].map((k) => (position[index[f] * 3 + k] + position[index[f + 1] * 3 + k] + position[index[f + 2] * 3 + k]) / 3);
+      const [u, v] = [1, 2].map((n) => [0, 2].map((k) => position[index[f + n] * 3 + k] - position[index[f] * 3 + k]));
+      if (Math.abs(u[0] * v[1] - u[1] * v[0]) < .01) continue; // stands on its edge
+      const got = outer.height(x, -y);
+      if (got === null || !outer.beyond(x, -y)) continue;
+      seen++;
+      off = Math.max(off, Math.abs(got - h));
+    }
+    assert(seen > 50 && off < .01, `${seen} triangles, ${off} m off`);
+  };
+  feet(stitch(relief, map));
+  feet(slope);
+  assert(world.clear(-325.4, 324.5, -477.9, 330) && world.clear(-478.1, 330, -730, 412), "The coal track is one walk from Front to its end");
+  assert(world.clear(-330, -318, -324, -316) && world.clear(-333, -323, -333, -334), "Way down to the beach at Marion");
+  console.log("Verified the walk beyond the surveyed town,", houses, "buildings, step at its edge", worst.toFixed(3));
 }
 // Check the new downhill building lots against oriented footprints and street edges.
 {

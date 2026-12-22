@@ -172,7 +172,7 @@ export function makeTerrain(land, woods) {
   block(-91.34, -34.5, -71.6, -34.5);
   block(-101, 6.5, -71.6, 6.5);
   function valid(x, y) {
-    if (y >= 115 || x > 70) return false;
+    if (y >= 115 || x >= 109) return false;
     const list = grid.get(tile(x, y));
     if (list)
       for (const [a, b, c, d] of list) if (x >= a && x <= c && y >= b && y <= d) return false;

@@ -68,6 +68,7 @@ for step,ext in [(9,(L,R,B,T)),(4,(-210,350,-2200,-1310)),(1.35,(46,285,-1890,-1
   for y in np.arange(b+step*.7,t-step*.35,step):
    nodes.append((x+U(-.28,.28)*step,y+U(-.28,.28)*step))
 nodes.extend(world(u,v) for u,v,z in controls if L+3<world(u,v)[0]<R-3 and B+3<world(u,v)[1]<T-3)
+baked=json.load(gzip.open('public/coast/index.gz'))
 # Share the rim of the new near-field beach. A ring of two-metre
 # edges keeps all the irregular relief triangles outside the walk.
 import gasworks as gas
@@ -75,23 +76,28 @@ def inside(x,y):
  return (x>gas.L)&(x<gas.R)&(y>gas.B)&(y<gas.T)
 nodes=[(x,y) for x,y in nodes if not inside(x,y)]
 nodes.extend((x,y) for x in range(gas.L,gas.R+1,2) for y in (gas.B,gas.T))
+nodes.extend((x,T) for x in baked['xs'] if x>gas.R)
 nodes.extend((x,y) for y in range(gas.B+2,gas.T,2) for x in (gas.L,gas.R))
 nodes=np.array(list(dict.fromkeys(nodes)))
 tri=Delaunay(nodes)
 x,y=nodes.T
 z=surface_at(x,y)
+town=RegularGridInterpolator((baked['ys'],baked['xs']),baked['grid'])
+yard=RegularGridInterpolator((baked['place']['gasworks']['ys'],baked['place']['gasworks']['xs']),baked['place']['gasworks']['grid'])
 for i in np.flatnonzero((x>=gas.L)&(x<=gas.R)&(y>=gas.B)&(y<=gas.T)):
- z[i]=gas.grade(x[i],y[i])
+ z[i]=yard((y[i],x[i]))
 # Ease the relief into the school hill and the cove instead of
 # dropping from the new rim to the modern regraded DEM in one triangle.
 gap=np.hypot(np.maximum(0,np.maximum(gas.L-x,x-gas.R)),np.maximum(0,gas.B-y))
 for i in np.flatnonzero((gap>0)&(gap<92)):
  z[i]+=float(fade(1-gap[i]/92))*(gas.grade(x[i],y[i])-z[i])
-# East of the beach the relief meets the last row of the walkable town.
-from houses import land as street
-rim=np.flatnonzero((y==T)&(x>=gas.R));rim=rim[np.argsort(x[rim])];rim=x[rim],z[rim].copy()
-for i in np.flatnonzero((x>gas.R)&(x<=155)&(y>T-80)):
- z[i]+=float(fade(1-(T-y[i])/80))*(street(x[i],T)-np.interp(x[i],*rim))
+# People walk south across this line from Mill and Main, so it keeps the
+# height of the town and gives way to the slope within 40 metres.
+EAST=155
+along=(x>gas.R)&(x<EAST+5)&(y<=T)&(y>T-40)
+line=np.c_[np.minimum(x[along],EAST),np.full(along.sum(),float(T))]
+lift=town(line[:,::-1])-LinearNDInterpolator(tri,z)(line)
+z[along]+=lift*fade(1-(T-y[along])/40)*fade(1-(x[along]-EAST)/5)
 height=LinearNDInterpolator(tri,z)
 def land(u,v):return float(height(*world(u,v)))
 for j,q in views.items():

@@ -632,7 +632,7 @@ The region is based on modern [Terrain Tiles](https://registry.opendata.aws/terr
 
 Front Street from Madison to Pine stands up to 7 m higher than in the first model. AY, the Peterson view of 1878, and the heights printed in 1888 and 1893 agree on it. The change is listed under `front_street` in `grades.json`.
 
-The shore north of Seneca follows the high-water line of the 1884 and 1888 sheets. The narrow beach and the clay bluff behind it are generalised. The tidal flats, vegetation, snow cover and fog remain estimates. The extra ground is outside the walkable area. The sky uses cloud luminance from the CC0 [Belfast Sunset (Pure Sky)](https://polyhaven.com/a/belfast_sunset_puresky) panorama with custom blue-hour lighting. The sky is illustrative. See [source credits](public/distance/credits.txt).
+The shore north of Seneca follows the high-water line of the 1884 and 1888 sheets. The narrow beach and the clay bluff behind it are generalised. The tidal flats, vegetation, snow cover and fog remain estimates. The ground within 150 m of any building or street can be walked (see [The limits of the walk](#the-limits-of-the-walk)). The sky uses cloud luminance from the CC0 [Belfast Sunset (Pure Sky)](https://polyhaven.com/a/belfast_sunset_puresky) panorama with custom blue-hour lighting. The sky is illustrative. See [source credits](public/distance/credits.txt).
 
 Streets and cleared land beyond the surveyed streets come from Glover's print of 1878, with street lines from the later sheets. They are listed in `glover/ground_town.json`. A street appears there only if the print draws it as opened. Columbia ends at Fifth, because S (summer of 1878) looks straight up it and shows stumps and brush above that corner. The railway from the Pike Street bunkers to Lake Union leaves town on the line of today's Westlake Avenue. Its course beyond the edge of the woods continues that line.
 
@@ -674,7 +674,7 @@ S241, S242 and S243 were early guesses at gables in R. That photograph, of Janua
 
 F, of June 1878, shows a fence, a garden or grass where the print puts S882, S883, S1354 and S1355. A place read from the print can be 12 m out, and trees and roofs hide ground that near. So the four stay. S883 now stands farther up the slope, where F shows a small gable. The other three keep the place in the print, and their records say it.
 
-Of the 704 houses in `houses/`, 550 rest on the print alone for their shape. Their doors, windows and heights are guesses, and each record says which.
+Of the 775 houses in `houses/`, 427 rest on the print alone for their shape. Their doors, windows and heights are guesses, and each record says which.
 
 ### The numbers on the print
 
@@ -707,7 +707,7 @@ We could not find a 16 on this copy of the print. A blot covers Second near Jame
 
 ### Ships and trains
 
-`bay.py` builds the ships and trains of the walk. Two of the ships are in W: a large ship at the end of the coal trestle and a bark near Seneca. Both show in W as well. All others come from the print: two ships at the Pike Street coal wharf and one at anchor, a schooner at the southern wharf, a steamer off Yesler’s wharf and another in the bay, two sternwheelers, and a side-wheeler lettered J. B. Libby. The print also draws a coal train on the high track, a passenger train on the first trestle, small coal cars with roofs on the wharf at Pike, and a train on the lake railway near Pike and Fifth. Glover used such things as signs of trade. Their places are his, and their build is typical of the time. No photograph except W shows any of them, so the photo views hide them. Every vessel floats at the tide of the model. `npm test` checks that each lies clear of the wharves and of the others.
+`bay.py` builds the ships and trains of the walk. Two of the ships are in W: a large ship at the end of the coal trestle and a bark near Seneca. Both show in W as well. All others come from the print: two ships at the Pike Street coal wharf and one at anchor, a schooner at the southern wharf, two in the slip beside it, a steamer off Yesler’s wharf and another in the bay, two sternwheelers, and a side-wheeler lettered J. B. Libby. The print also draws a coal train on the high track, a passenger train on the first trestle, small coal cars with roofs on the wharf at Pike, and a train on the lake railway near Pike and Fifth. Glover used such things as signs of trade. Their places are his, and their build is typical of the time. No photograph except W shows any of them, so the photo views hide them. Every vessel floats at the tide of the model. `npm test` checks that each lies clear of the wharves and of the others.
 
 ### Two plates from Denny Hill, 1882
 
@@ -785,6 +785,20 @@ The outline of Denny Hill in AY lies 2.0 px above the bare ground of the model o
 ### The coal wharf at Pike Street
 
 `coal_wharf.py` builds S698, the wharf of the Seattle Coal and Transportation Company. [Peterson's view of about 1876](https://pauldorpat.com/peterson-pike-wharf-c76web/) shows a low deck on piles, a trestle above it for the coal cars, and a long bunker at the outer end. Glover's print of 1878 gives its place, its length of about 270 m and the bend toward the incline. Heights and timbers are estimates. The accounts of its end differ: [PCAD](https://pcad.lib.washington.edu/building/20069) has shipworm bring it down in 1877, and [Paul Dorpat](https://pauldorpat.com/2010/07/18/seattle-now-then-pike-pier/) has it abandoned in 1878. The print draws it whole, so it stands in the model. The print also ends the wharf in an arm to the north. Its length over the water there is not to scale, so 36 m is an estimate.
+
+The print leads the track across Front just north of the large false front, S803, and draws its rails on down Pike. The model does the same. The rails on Pike belong to the walk of 1878 only, since the line was given up soon after. Both the track and the deck below it can be walked.
+
+### The wharves south of Yesler’s
+
+`wharves.py` builds two wharves, the slip between them and the planked ground behind Commercial Street. The print of 1878 draws all of it, with the sheds. The outlines come from the 1884 map, which names the longer one Harrington & Smith’s Wharf. The basin that the map adds is later and is left out. North of S1533 the map has water where the print draws planks, and we follow the map. The deck lies about a metre below Yesler’s wharf, at the height of the sheds in T. That is an estimate. The sheds stood alone in the water in earlier versions of this model. S2100, the shed that W shows out in the bay, now stands on the southern wharf along its line of sight.
+
+### The limits of the walk
+
+One can walk wherever something is modelled: First Hill, the streets to Lake Union, Belltown, Beacon Hill, the beach at Marion, and the wharves. The limits are the tide line, the walls of buildings, and 150 m from the nearest building or street. The coal wharf at Pike and the wharves above are open to their ends.
+
+The town has a grid of its own. Beyond it the walk uses the relief of `shore.gz` and the slope of Beacon Hill in `beacon.gz`. `src/outland.js` reads the height from the same triangles that are drawn, and lays a strip of triangles along the edge of the grid so that the two meet. Before that the edge was a ditch, up to 4.4 m deep, that could not be seen from the old limits of the walk. Eight sheds stand on piles over the water and cannot be reached on foot: S478, S481, S810, S1060, S1061, S1076, S1079 and S1080.
+
+On this ground the woods of the relief stand among the houses, so the near and the far view are drawn with one range of depth. `npm test` checks that each district can be reached, that no outlying house can be walked through, that there is no step at the edge, and that the feet stay on the drawn ground.
 
 ## Cartography and dating
 
@@ -1244,7 +1258,7 @@ The check holds all 47 Viewfinder poses and the local AP pose fixed. Reprojectin
 
 The old dockhouse width estimated from A alone was 7.59 m. F places the southwest wall farther from the ridge. An earlier fit of the eaves to five hand picks in A and F gave 9.37 m with a residual of 3.46 px RMS at 840 px wide. S063 now uses the full building fit in `fit_brotherhood.py`, giving a width of 9.50 m. Run `python3 fit_brotherhood.py` from the repository root to print residuals for each feature. Additional two-view fits in F and G set four street gable widths and roof drops. See fitfacades.py and public/survey/facades.json for picks, dimensions and residuals. The earlier one-view fits remain in controls.json for comparison. The shed uses its single-view fit with 6.35 px eave RMS at 900 px wide.
 
-Street grades, building depths, storefront text, the earlier shoreline, log rafts, foliage, Denny Hill terrain and lighting are interpretations. The distant scenery extends beyond the walkable area. B, H, V, X, AB, the school detail of AD, AE, AF, AG and AO offer reversible cutaways confined to photo mode. The physical walk retains its selected frontage. Early camera stations can be near or below the later street grade. The cutaways hide foreground geometry for comparison.
+Street grades, building depths, storefront text, the earlier shoreline, log rafts, foliage, Denny Hill terrain and lighting are interpretations. The distant scenery extends beyond the ground that can be walked. B, H, V, X, AB, the school detail of AD, AE, AF, AG and AO offer reversible cutaways confined to photo mode. The physical walk retains its selected frontage. Early camera stations can be near or below the later street grade. The cutaways hide foreground geometry for comparison.
 
 ## Build and check
 

@@ -11,7 +11,8 @@ from math import atan2, hypot
 
 DECK, TRACK = -51.4, -44.6
 SHORE, END = (-478, 330), (-733, 413)
-INCLINE = [(-329, 314, -28.2), (-405, 321, -35.6), (-478, 330, TRACK)]
+# The print leads the track over Front north of S803. It starts level with the street.
+INCLINE = [(-325.6, 324.5, -23.55), (-405, 327, -35.6), (-478, 330, TRACK)]
 
 
 PART = [round((SHORE[0]+END[0])/2, 3), round((SHORE[1]+END[1])/2, 3),
@@ -25,6 +26,17 @@ _n = PART[2]
 _d = (END[0]-SHORE[0])/_n, (END[1]-SHORE[1])/_n
 _s, _l = _n-5, -8.5-ARM/2
 HEAD = [round(SHORE[0]+_d[0]*_s-_d[1]*_l, 3), round(SHORE[1]+_d[1]*_s+_d[0]*_l, 3), 10, ARM, PART[4]]
+
+
+def walks():
+    """Where one can walk: [x, y, z, x, y, z, right, left]. The track lies over the deck."""
+    at = lambda s, l=0: (SHORE[0]+_d[0]*s-_d[1]*l, SHORE[1]+_d[1]*s+_d[0]*l)
+    runs = [(*p, *q, -1.6, 1.6) for p, q in zip(INCLINE, INCLINE[1:])]
+    runs.append((*SHORE, TRACK, *END, TRACK, -1.6, 1.6))
+    head = [(*at(_n-5, -1.6), TRACK, *at(_n-5, -8.5-ARM), TRACK, -1.6, 1.6),
+            (*at(_n-5, -8.5), DECK, *at(_n-5, -8.5-ARM), DECK, -5, 5)]
+    return [[round(k, 3) for k in run] for run in
+            (*runs, *head, (*SHORE, DECK, *at(175), DECK, -4.5, 4.5), (*at(175), DECK, *END, DECK, -8.5, 8.5))]
 
 
 def build(t):

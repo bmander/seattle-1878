@@ -31,6 +31,11 @@ VESSELS = {
         beam=8.8, deck=4.6, masts=((.8, 34), (.53, 36), (.26, 32)), square=(0, 1, 2), yards=(.38, .6, .8))),
     'schooner at the southern wharf': ('ship', (-508, -1080), (-481, -1063), dict(
         beam=7.4, deck=2.7, masts=((.68, 25), (.36, 26)), square=(), yards=())),
+    # The print puts three small schooners in the slip south of Yesler's.
+    'schooner in the slip': ('ship', (-526.2, -593.7), (-546.3, -580.9), dict(
+        beam=6.4, deck=2.3, masts=((.68, 21), (.34, 22)), square=(), yards=())),
+    'schooner farther out in the slip': ('ship', (-585.4, -556.1), (-564.3, -569.5), dict(
+        beam=6.8, deck=2.5, masts=((.68, 23), (.34, 24)), square=(), yards=())),
     'steamer off Yesler’s wharf': ('steamer', (-559, -612), (-584, -622), dict(beam=5.4, masts=(.86,))),
     'propeller steamer in the bay': ('steamer', (-551, -322), (-589, -338), dict(beam=6.6, masts=(.84, .26))),
     'sternwheeler at Union Street': ('stern', (-500, 178), (-526, 150), dict(beam=7)),
@@ -413,15 +418,20 @@ def lines(t, place):
     lake = [(x, y, ground(x, y)+.2) for x, y in way]
     a, b = coal_wharf.END, coal_wharf.SHORE
     pike = [(*a, coal_wharf.TRACK+.1), (*b, coal_wharf.TRACK+.1)]
-    return coal, trestle, lake, pike
+    knots = np.array(PIKE)
+    arc = np.r_[0, np.cumsum(np.hypot(*np.diff(knots, axis=0).T))]
+    street = [(x, y, ground(x, y)+.17) for x, y in CubicSpline(arc, knots)(np.arange(0, arc[-1]+4, 4))]
+    return coal, trestle, lake, pike, street
 
 
 # From the woods to Pike Street, on the line of glover/ground_town.json.
+# The print shows the track running on down Pike to the wharf. It lay in the street.
+PIKE = [(62, 356), (45, 334), (22, 319), (-8, 313), (-60, 312.5), (-160, 313.5), (-270, 315.5), (-300, 319), (-325.6, 324.5)]
 LAKE = [(224, 627), (180, 558), (143, 500), (115, 451), (91, 408), (62, 356)]
 
 
 def build(t, place):
-    coal, trestle, lake, pike = lines(t, place)
+    coal, trestle, lake, pike, street = lines(t, place)
     t.rotate()
     t.home = 'outer'
     t.chunk()
@@ -454,6 +464,9 @@ def build(t, place):
     train(t, line, 158, 6, WALK, taken)
     t.mask = 0
     rails(t, line)
+    t.mask = WALK
+    rails(t, Track(street))
+    t.mask = 0
     for f, long, wide in taken:
         x, y, _ = f.p(long/2, 0, 0)
         t.rotate(x, y, atan2(f.d[1], f.d[0]))

@@ -840,22 +840,8 @@ import mill
 waterfront=mill.build(sys.modules[__name__])
 # Preserve draw positions in the old city-wide generator after separating mill details.
 for _ in range(1261):rand.getrandbits(32)
-# Distant moored schooners
-for x,y,k in [(-503,-638,.77),(-646,-526,.69)]:
- chunk()
- for s in [-1,1]:
-  face(5,(x,y-22*k,-50),(x+s*4*k,y-10*k,-50.4),(x+s*2*k,y-9*k,-54.72),(x,y-18*k,-54.72))
-  face(13,(x+s*4*k,y-10*k,-50.4),(x+s*4*k,y+13*k,-50.24),(x+s*2*k,y+12*k,-54.8),(x+s*2*k,y-9*k,-54.72))
-  face(5,(x+s*4*k,y+13*k,-50.24),(x,y+20*k,-49.35),(x,y+14*k,-54.7),(x+s*2*k,y+12*k,-54.8))
- box(22,x,y,-51,7*k,26*k,.6)
- for i in [-9,1,9]:
-  H=(23-abs(i)*.45)*k
-  pole(23,(x,y+i*k,-51),(x,y+i*k,-50+H),.23,.066)
-  for t in [.46,.69,.88]:
-   w=(1.2-t)*9*k
-   pole(13,(x-w,y+i*k,-50+t*H),(x+w,y+i*k,-50+t*H),.09)
-   pole(16,(x-w,y+i*k,-50+t*H+.12),(x+w,y+i*k,-50+t*H+.12),.19)
-  for u,v in [(3,0),(-3,0),(0,11),(0,-11)]:pole(5,(x+u*k,y+(i+v)*k,-50),(x,y+i*k,-50+H),.032,.025,4)
+import wharves
+wharves.build(sys.modules[__name__])
 # Plank walks, roadside poles, oil lamps, rails
 def walkstrip(x,y,X,Y,w):
  n=math.ceil(hypot(x-X,y-Y)/.285)
@@ -1051,7 +1037,7 @@ for k,data in bins.items():write(k,data,*([outside_town] if k=='base' else []))
 for old in root.glob('*_*_*.bin'):
  if old.stem not in bins:old.unlink()
 import glover
-info=dict(bay=shipping,campusCuts=[[x,y,trees.cuts()[key]] for x,y,*_ in trees.campus() if (key:=(round(x,1),round(y,1))) in trees.cuts()],outskirts=glover.outskirts()|yards.outlines(),foliage=plants,methodist=methodist_walk,columbia=columbia_walk,front=front_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(bay=shipping,pike=coal_wharf.walks(),wharves=dict(decks=wharves.DECKS,street=wharves.STREET,high=wharves.HIGH,low=wharves.LOW),campusCuts=[[x,y,trees.cuts()[key]] for x,y,*_ in trees.campus() if (key:=(round(x,1),round(y,1))) in trees.cuts()],outskirts=glover.outskirts()|yards.outlines(),foliage=plants,methodist=methodist_walk,columbia=columbia_walk,front=front_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

@@ -221,7 +221,7 @@ def build(t,frame,register,barrier,cp,g):
  deck(-4.6,-358,52,-358,8.8,z,None,True)
  deck(52,-365.5,90,-365.5,11.4,z,None,True)
  # The plank street from the lots to the yard.
- deck(96,-325.5,90.5,-359.8,19,-51.3,z,True)
+ deck(96,-325.5,90.26,-361.3,19,-51.3,z-.02,True)
  # Lumber south of the tracks.
  deck(84.5,-391,161,-391,17.4,z,None,True)
  # The sash works and the wharf of the gabled building behind them, from AT.

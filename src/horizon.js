@@ -1,5 +1,6 @@
 import { beacon, slopeState } from "./beacon.js";
 import { bounds as reach, growth, mask } from "./outskirts.js";
+import { outland, rim, stitch, unpackRelief } from "./outland.js";
 // World-space backdrop. The distance pass has its own depth buffer range so
 // a ridge a hundred kilometres away doesn't cost precision on a nearby window.
 import * as T from "three";
@@ -237,25 +238,24 @@ export function wharfSkyline(profile, x, y, z, clearance=0) {
   return z;
 }
 
+// The relief around the town, with its crest under the skyline of the panorama.
+export function nearRelief(data, city) {
+  const land = unpackRelief(data), { x, y, h } = land;
+  for (let i = 0; i < h.length; i++) {
+    const at = x[i % x.length];
+    if (at > 155 && at < 535 && h[i] > 0)
+      h[i] = 54.65 + wharfSkyline(city.peterson, at, y[Math.floor(i / x.length)], h[i] - 54.65, 1);
+  }
+  return land;
+}
+
 function relief(data, scene, terrain, trees, local, bounds, city) {
   const frontCut = city?.frontCut, strandBounds = city?.strand.bounds;
-  const nl = data.indexOf(10);
-  const { x, y, step } = JSON.parse(new TextDecoder().decode(data.subarray(0, nl)));
-  const n = x.length * y.length,
-    offset = nl + 1;
-  if (data.length !== offset + 2 * n) throw Error("Truncated relief");
-  const h = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    let q = ((data[offset + i] | (data[offset + n + i] << 8)) << 16) >> 16;
-    h[i] = q === -32768 ? -10000 : q * step;
-    if (local && x[i%x.length] > 155 && x[i%x.length] < 535 && h[i] > 0) {
-      h[i] = 54.65 + wharfSkyline(city.peterson,x[i%x.length],y[Math.floor(i/x.length)],h[i]-54.65,1);
-    }
-  }
+  const { x, y, h } = local ? nearRelief(data, city) : unpackRelief(data);
   // The forest leaves room for the streets and houses beyond the walkable town.
   const lots = local ? city.inventory.filter(s=>s.parts).flatMap(s=>s.parts) : [];
   const grows = local && growth(city.outskirts,lots);
-  const hills = [];
+  const hills = [], beside = local ? rim(city) : () => false;
   let seed = 1878;
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   const size = local ? 52 : 72;
@@ -297,10 +297,10 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
           // The extended town grid now reaches the Beacon Hill boundary.
           // The former coarse ridge here would dam the outlet of Gas Cove.
           const cove = local && X > -325 && X <= 155 && Y > bounds[3] && Y <= -870;
-          if (!inside && !inlet && !strand && !cove) {
+          if (!inside && !inlet && !strand && !cove && !beside(X, Y, x[a - 1], y[b - 1])) {
             indices.push(p - w - 1, p - w, p, p - w - 1, p, p - 1);
             // Ground that can hide a house, or the foot of one.
-            if (local && X < 1000 && X > -1400 && Y > -870 && Y < 1800 && (X > 155 || Y > 700 || (X <= -325 && Y > 520)))
+            if (local && X < 1300 && X > -1400 && Y > -870 && Y < 2100 && (X > 155 || Y > 700 || (X <= -325 && Y > 520)))
               cover.push(...indices.slice(-6));
           }
           if (!local || d > 8050 || Math.min(z, u, v, t) < 2.1) continue;
@@ -349,6 +349,16 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
         hills.push(shape);
       }
     }
+  if (local) {
+    const { position, index } = stitch({ x, y, h }, city);
+    const shape = new T.BufferGeometry();
+    shape.setAttribute("position", new T.Float32BufferAttribute(position, 3));
+    shape.setIndex(index);
+    const seam = new T.Mesh(shape, terrain);
+    seam.name = "Seam";
+    scene.add(seam);
+    hills.push(shape);
+  }
   return hills;
 }
 // The near ground bends every few metres and the far ground every sixteen.
@@ -545,14 +555,15 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     hill.renderOrder = -10;
     return hill;
   });
-  function render(renderer, eye) {
+  // shared: the town keeps the depths of this pass, and so its range.
+  function render(renderer, eye, shared) {
     camera.copy(eye);
-    camera.near = 1.2;
+    if (!shared) camera.near = 1.2;
     camera.far = 205000;
     camera.updateProjectionMatrix();
     sea.visible = world.seaPass.value >= 0;
     renderer.render(scene, camera);
-    if (eye.position.z <= -city.place.gasworks.ys[0]) renderer.clearDepth();
+    if (!shared) renderer.clearDepth();
   }
-  return { render, slopes, cover: [...cover, near] };
+  return { render, slopes, cover: [...cover, near], ground: outland(nearRelief(shore, city), patch.ground, city) };
 }

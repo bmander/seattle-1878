@@ -1,0 +1,138 @@
+// The ground beyond the grid of the town: the relief of shore.gz and the slope
+// of beacon.gz, as horizon.js and beacon.js draw them, and how far one may walk.
+const SEA = -54.65, bend = 14700000;
+
+// Heights of a relief file, by rows from the south. Cells that are not drawn
+// are far below the ground.
+export function unpackRelief(data) {
+  const nl = data.indexOf(10);
+  const { x, y, step } = JSON.parse(new TextDecoder().decode(data.subarray(0, nl)));
+  const n = x.length * y.length, offset = nl + 1;
+  if (data.length !== offset + 2 * n) throw Error("Truncated relief");
+  const h = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const q = ((data[offset + i] | (data[offset + n + i] << 8)) << 16) >> 16;
+    h[i] = q === -32768 ? -10000 : q * step;
+  }
+  return { x, y, h };
+}
+
+function bin(a, v) {
+  let i = 0, j = a.length - 1;
+  while (j - i > 1) {
+    const m = (i + j) >> 1;
+    if (a[m] <= v) i = m;
+    else j = m;
+  }
+  return i;
+}
+
+// Height on a mesh, from its triangles sorted into squares.
+export function onMesh({ position, index, count }, [west, east, south, north]) {
+  const size = 8, wide = Math.ceil((east - west) / size), high = Math.ceil((north - south) / size);
+  const corner = (k) => [position[3 * k], -position[3 * k + 2], position[3 * k + 1]];
+  const squares = Array.from({ length: wide * high }, () => []);
+  for (let f = 0; f < count; f++) {
+    const p = [0, 1, 2].map((i) => corner(index[3 * f + i]));
+    const [i, k] = [0, 1].map((a) => Math.max(0, Math.floor((Math.min(...p.map((q) => q[a])) - [west, south][a]) / size)));
+    const [j, l] = [0, 1].map((a) => Math.min([wide, high][a] - 1, Math.floor((Math.max(...p.map((q) => q[a])) - [west, south][a]) / size)));
+    for (let a = i; a <= j; a++) for (let b = k; b <= l; b++) squares[b * wide + a].push(f);
+  }
+  return (x, y) => {
+    const list = squares[Math.floor((y - south) / size) * wide + Math.floor((x - west) / size)];
+    let top = null;
+    for (const f of list ?? []) {
+      const [[a, b, z0], [c, d, z1], [u, v, z2]] = [0, 1, 2].map((i) => corner(index[3 * f + i]));
+      const area = (c - a) * (v - b) - (d - b) * (u - a);
+      if (!area) continue;
+      const s = ((x - a) * (v - b) - (y - b) * (u - a)) / area, t = ((c - a) * (y - b) - (d - b) * (x - a)) / area;
+      if (s < -1e-6 || t < -1e-6 || s + t > 1 + 1e-6) continue;
+      const z = z0 + s * (z1 - z0) + t * (z2 - z0);
+      if (top === null || z > top) top = z;
+    }
+    return top;
+  };
+}
+
+// A strip that joins the edge of the town's ground to the first line of the
+// relief beyond it. Both sides keep their own points, so no ditch and no gap is
+// left between the two. rim() says which cells of the relief it replaces.
+export function rim({ xs, ys }) {
+  const [west, east, south, north] = [xs[0], xs.at(-1), ys[0], ys.at(-1)];
+  // The north-east corners of the cells beside the edge. The shore south of
+  // y 304 has ground of its own.
+  return (x, y, px, py) =>
+    (px === east && y > south && py <= north) || (py === north && x > west && px <= east) ||
+    (x === west && y > STRAND && py <= north);
+}
+const STRAND = 304;
+
+export function stitch({ x: xs, y: ys, h }, { xs: us, ys: vs, grid }) {
+  const [west, east, south, north] = [us[0], us.at(-1), vs[0], vs.at(-1)];
+  const position = [], index = [];
+  const point = (x, y, z) => (position.push(x, z, -y), position.length / 3 - 1);
+  const relief = (i, j) => point(xs[i], ys[j], Math.max(-8, h[j * xs.length + i]) + SEA - (xs[i] ** 2 + ys[j] ** 2) / bend);
+  const i0 = xs.indexOf(west), i1 = xs.indexOf(east), j0 = ys.indexOf(south), j1 = ys.indexOf(north);
+  const j2 = ys.findIndex((y) => y >= STRAND);
+  // Round the edge from its south-east corner to the shore north of Union.
+  const inner = [], outer = [];
+  vs.forEach((y, j) => inner.push(point(east, y, grid[j].at(-1))));
+  for (let i = us.length - 2; i >= 0; i--) inner.push(point(us[i], north, grid.at(-1)[i]));
+  for (let j = vs.length - 2; j >= 0 && vs[j] > ys[j2]; j--) inner.push(point(west, vs[j], grid[j][0]));
+  const k = vs.findLastIndex((y) => y <= ys[j2]), t = (ys[j2] - vs[k]) / (vs[k + 1] - vs[k]);
+  inner.push(point(west, ys[j2], grid[k][0] * (1 - t) + grid[k + 1][0] * t));
+  for (let j = j0; j <= j1 + 1; j++) outer.push(relief(i1 + 1, j));
+  for (let i = i1; i >= i0 - 1; i--) outer.push(relief(i, j1 + 1));
+  for (let j = j1; j >= j2; j--) outer.push(relief(i0 - 1, j));
+  const from = (a, b) => Math.hypot(position[3 * a] - position[3 * b], position[3 * a + 2] - position[3 * b + 2]);
+  // Take the shorter of the two diagonals each time.
+  let i = 0, j = 0;
+  while (i < inner.length - 1 || j < outer.length - 1)
+    if (j === outer.length - 1 || (i < inner.length - 1 && from(inner[i + 1], outer[j]) <= from(inner[i], outer[j + 1])))
+      index.push(inner[i], outer[j], inner[++i]);
+    else index.push(inner[i], outer[j], outer[++j]);
+  return { position, index, count: index.length / 3, bounds: [xs[i0 - 1], xs[i1 + 1], south, ys[j1 + 1]] };
+}
+
+// Squares of 20 m within reach of a building or a street.
+function near(places, reach) {
+  const size = 20, r = Math.ceil(reach / size), key = (i, j) => i * 100000 + j, seen = new Set(), within = new Set();
+  for (const [x, y] of places) {
+    const i = Math.floor(x / size), j = Math.floor(y / size);
+    if (seen.has(key(i, j))) continue;
+    seen.add(key(i, j));
+    for (let a = -r; a <= r; a++)
+      for (let b = -r; b <= r; b++) if (a * a + b * b <= r * r) within.add(key(i + a, j + b));
+  }
+  return (x, y) => within.has(key(Math.floor(x / size), Math.floor(y / size)));
+}
+
+export function outland({ x: xs, y: ys, h }, slope, city) {
+  // The slope of Beacon Hill has many triangles. Sort them when someone goes there.
+  let slopeAt;
+  const edge = stitch({ x: xs, y: ys, h }, city), seam = onMesh(edge, edge.bounds), beside = rim(city);
+  const [west, east, low, high] = [city.xs[0], city.xs.at(-1), city.ys[0], city.ys.at(-1)];
+  const places = city.inventory.filter((s) => s.parts).flatMap((s) => s.parts);
+  for (const { points } of city.outskirts.roads)
+    points.slice(1).forEach(([x, y], i) => {
+      const [a, b] = points[i], n = Math.ceil(Math.hypot(x - a, y - b) / 20);
+      for (let k = 0; k <= n; k++) places.push([a + ((x - a) * k) / n, b + ((y - b) * k) / n]);
+    });
+  return {
+    // Where the walk leaves the town's own surfaces. The wharves keep theirs.
+    beyond: (x, y) => x > east || y > high || y < low || (x < west && y > 304),
+    within: near(places, 150),
+    height(x, y) {
+      const [l, r, s, n] = slope.bounds;
+      if (x > l && x <= r && y > s && y <= n) return (slopeAt ??= onMesh(slope, slope.bounds))(x, y);
+      // Points on a line of the relief belong to the cell north or east of it.
+      const i = bin(xs, x), j = bin(ys, y), w = xs.length, k = j * w + i;
+      if (beside(xs[i + 1], ys[j + 1], xs[i], ys[j])) return seam(x, y);
+      const z = (k, i, j) => Math.max(-8, h[k]) + SEA - (xs[i] ** 2 + ys[j] ** 2) / bend;
+      if (Math.min(h[k], h[k + 1], h[k + w], h[k + w + 1]) < -500) return null;
+      const a = (x - xs[i]) / (xs[i + 1] - xs[i]), b = (y - ys[j]) / (ys[j + 1] - ys[j]);
+      return z(k, i, j) * (1 - Math.max(a, b)) + z(k + w + 1, i + 1, j + 1) * Math.min(a, b) +
+        z(k + 1, i + 1, j) * Math.max(0, a - b) + z(k + w, i, j + 1) * Math.max(0, b - a);
+    },
+  };
+}

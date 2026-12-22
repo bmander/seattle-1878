@@ -17,6 +17,8 @@ DECK_END = -388
 RAFTS = [
     [(-452,-212),(-456.3,-230.7),(-450.4,-258.7),(-432,-278),(-412,-284),(-380,-273),(-392.3,-222),(-405.4,-197),(-427,-196)],
     [(-487.3,-294.1),(-494,-312.6),(-487.3,-331.8),(-468.8,-346.9),(-451.6,-343.5),(-449.3,-320.7),(-454.1,-298.2),(-461,-291.3),(-475.3,-288.3)]]
+# A low walk of two logs and planks across the foot of the opening.
+WALK = [(-333, -303, -54.1), (-333, -310.5, -53.7), (-333, -318, -53.3), (-333, -325, -53.55), (-333, -332, -54.12)]
 # Outline of the logs between the wharf and the open water, F and AY.
 COVE = [(-514.2,-339.6),(-502.4,-330.1),(-483.8,-336.9),(-468.8,-346.9),(-453.5,-351.8),(-431.4,-351.9),(-419.5,-357),
         (-410.5,-369.6),(-410.8,-384.2),(-404,-400),(-394,-446),(-440,-426),(-486,-390),(-501.9,-369.1)]
@@ -30,10 +32,24 @@ def inside(x, y, ring):
     return odd
 
 
+def keep(t, end):
+    """The ground laid between two calls, for the walker's feet."""
+    vertices, indices, _ = t.bins['base']
+    if not end:
+        keep.start = len(vertices), len(indices)
+        return
+    v, i = keep.start
+    mesh = t.place.setdefault('foreshore', dict(vertices=[], faces=[], walk=[list(p) for p in WALK]))
+    shift = len(mesh['vertices'])-v
+    mesh['vertices'] += [[round(k, 3) for k in p[:3]] for p in vertices[v:]]
+    mesh['faces'] += [k+shift for k in indices[i:]]
+
+
 def beach(t):
     """Sand and drift logs from the wall down to the water."""
     rng = Random(18780606)
     vertices, indices, _ = t.bins['base']
+    keep(t, 0)
     lines = (0, 3, 7, 11, 15, 19)
     count = ceil((-310-DECK_END)/3)
     for j in range(count+1):
@@ -50,6 +66,7 @@ def beach(t):
             if i and j:
                 b = v-len(lines)
                 indices.extend((b-1, v, b, b-1, v-1, v))
+    keep(t, 1)
     for _ in range(46):
         y = rng.choice((rng.uniform(DECK_END+3, -328), rng.uniform(-385, -345)))
         x, a, n = -325-rng.uniform(1.4, 10), rng.gauss(pi/2, .35), rng.uniform(2.5, 7)
@@ -73,6 +90,7 @@ def opening(t):
     rows, columns = 8, 9
     at = lambda i, j: (-325-reach*i/rows, low+(high-low)*j/columns, z(i/rows, low+(high-low)*j/columns))
     vertices, indices, _ = t.bins['base']
+    keep(t, 0)
     for i in range(rows+1):
         for j in range(columns+1):
             v = len(vertices)
@@ -80,6 +98,7 @@ def opening(t):
             if i and j:
                 b = v-columns-1
                 indices.extend((b-1, b, v, b-1, v, v-1))
+    keep(t, 1)
     for _ in range(26):
         u, y = rng.uniform(.12, .9), rng.uniform(low+1, high-1)
         a, n = rng.gauss(0, .7), rng.uniform(1.8, 4.6)
@@ -98,9 +117,8 @@ def opening(t):
             if j % 3 == 1:
                 t.pole(39, (-325-out*.8, y-.5, h+.2), (-325-out*.8, y+.5, h+.2), .16, .16, 6)
         t.pole(39, (-325-reach, y-side*.35, -53.4), (-325.3, y-side*.35, top-.9), .2, .16, 6)
-    # A low walk of two logs and planks crosses the foot of the opening.
     t.chunk()
-    points = [(-333, -303, -54.1), (-333, -310.5, -53.7), (-333, -318, -53.3), (-333, -325, -53.55), (-333, -332, -53.9)]
+    points = WALK
     for p, q in zip(points, points[1:]):
         t.chunk()
         for s in (-.36, .36):

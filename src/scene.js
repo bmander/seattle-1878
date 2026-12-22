@@ -257,11 +257,13 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
   const plants = city.foliage.filter(([kind]) => !WOOD.includes(kind));
   planting(plants.filter(close), material, scene);
   timber(city.foliage.filter(([kind]) => WOOD.includes(kind)), material, scene);
-  const { render: landscape, slopes, cover } = horizon(
+  const { render: landscape, slopes, cover, ground } = horizon(
     shore, ranges, probe, material.uniforms, slope, city, plants.filter(p => !close(p)));
   scene.add(...cover);
+  terrain.outland = ground;
+  let shared = false;
   function renderWorld(eye) {
-    landscape(renderer, eye);
+    landscape(renderer, eye, shared);
     renderer.autoClear = false;
     renderer.render(scene, eye);
     renderer.autoClear = true;
@@ -382,10 +384,13 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       const frame = Math.max(28.8, 32 / Math.max(0.15, camera.aspect));
       camera.fov = T.MathUtils.radToDeg(2 * Math.atan(frame / (2 * lens)));
     }
-    // From the far side of the flats, foreground groves need to occlude
-    // the town. Use the relief pass's depth range for this distant view.
-    if (camera.position.z > -city.place.gasworks.ys[0]) {
-      camera.near = 1.2;
+    // Beyond the town's own ground, and in photographs from the far side of
+    // the flats, the woods of the relief stand before the town. There the two
+    // passes share one range of depth.
+    const beyond = pose.walk && !pose.photo && terrain.outland.beyond(pose.x, pose.y);
+    shared = beyond || camera.position.z > -city.place.gasworks.ys[0];
+    if (shared) {
+      camera.near = beyond ? 0.3 : 1.2;
       camera.far = 205000;
     }
     const clearCupola = pose.photo?.j === 10 && document.getElementById("cutaway").checked;

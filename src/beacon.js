@@ -87,11 +87,14 @@ export function beacon(data, scene, skyShader, ground) {
       gl_FragColor=vec4(mist(c,delta,h),1.);
     }`,
   });
-  // Ground beside the town that can hide the foot of a house, like the hills of horizon.js.
+  // The land itself comes first, then the buildings and the lines.
+  const land = { position: pos, index: geo.index.array, count: marks.ground, bounds };
+  // Ground that can hide the foot of a house, like the hills of horizon.js, as
+  // far as one can walk.
   const near = [];
   for (let i = 0; i < 3 * marks.ground; i += 3) {
     const corners = [0, 1, 2].map((j) => geo.index.array[i + j]);
-    if (corners.every((k) => pos[3*k] > 84 && pos[3*k] < 460 && pos[3*k+2] < 1200)) near.push(...corners);
+    if (corners.every((k) => pos[3*k] > -400 && pos[3*k] < 460 && pos[3*k+2] < 2100 && pos[3*k+1] > -54.7)) near.push(...corners);
   }
   const hill = new T.BufferGeometry();
   hill.setAttribute("position", geo.getAttribute("position"));
@@ -112,5 +115,5 @@ export function beacon(data, scene, skyShader, ground) {
     geo.addGroup(3 * from, 3 * (to - from), 0);
   }
   show("1878");
-  return { bounds, forest: plants.subarray(0, 4 * forest), grove: plants.subarray(4 * forest), show, hill };
+  return { bounds, ground: land, forest: plants.subarray(0, 4 * forest), grove: plants.subarray(4 * forest), show, hill };
 }

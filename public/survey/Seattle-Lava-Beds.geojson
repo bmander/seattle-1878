@@ -4114,48 +4114,48 @@
      [
       [
        [
-        -122.3400994,
-        47.61091376
+        -122.3400866,
+        47.61091541
        ],
        [
-        -122.34005563,
-        47.6108673
+        -122.34004801,
+        47.61087445
        ],
        [
-        -122.33996006,
-        47.61090847
+        -122.33997286,
+        47.61090683
        ],
        [
-        -122.34000383,
-        47.61095494
+        -122.34001145,
+        47.61094779
        ],
        [
-        -122.3400994,
-        47.61091376
+        -122.3400866,
+        47.61091541
        ]
       ]
      ],
      [
       [
        [
-        -122.33996277,
-        47.61093997
+        -122.33993719,
+        47.61095099
        ],
        [
-        -122.34000674,
-        47.61092102
+        -122.33999215,
+        47.61092731
        ],
        [
-        -122.33998375,
-        47.61089662
+        -122.33996917,
+        47.6109029
        ],
        [
-        -122.33993978,
-        47.61091556
+        -122.3399142,
+        47.61092658
        ],
        [
-        -122.33996277,
-        47.61093997
+        -122.33993719,
+        47.61095099
        ]
       ]
      ]
@@ -4168,7 +4168,7 @@
     "stage": "control",
     "control_ids": "OJXHUDJI6L3RI",
     "views": "G Z AY",
-    "notes": "",
+    "notes": "Peterson’s view of 1878 and G agree within 1.5 px on a main block 6.7 m long with a long low wing on the east.",
     "source": ""
    }
   },
@@ -4181,24 +4181,24 @@
      [
       [
        [
-        -122.33922251,
-        47.61089289
+        -122.33924631,
+        47.61090446
        ],
        [
-        -122.33912422,
-        47.61093524
+        -122.33914985,
+        47.61094602
        ],
        [
-        -122.33919968,
-        47.61101535
+        -122.33921702,
+        47.61101732
        ],
        [
-        -122.33929797,
-        47.610973
+        -122.33931348,
+        47.61097576
        ],
        [
-        -122.33922251,
-        47.61089289
+        -122.33924631,
+        47.61090446
        ]
       ]
      ]
@@ -4211,7 +4211,7 @@
     "stage": "control",
     "control_ids": "EFDKELJZGXR6G",
     "views": "G U AA AC AY",
-    "notes": "",
+    "notes": "Peterson’s view of 1878 and G put the eaves 0.6 m lower than first drawn. The two agree within 2 px.",
     "source": ""
    }
   },
@@ -4915,24 +4915,48 @@
      [
       [
        [
-        -122.34013869,
-        47.60987118
+        -122.34011384,
+        47.60988188
        ],
        [
-        -122.34002282,
-        47.6099211
+        -122.34004767,
+        47.60991039
        ],
        [
-        -122.34011636,
-        47.61002039
+        -122.34010483,
+        47.60997108
        ],
        [
-        -122.34023223,
-        47.60997047
+        -122.34017101,
+        47.60994257
        ],
        [
-        -122.34013869,
-        47.60987118
+        -122.34011384,
+        47.60988188
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.34017687,
+        47.60987179
+       ],
+       [
+        -122.34012528,
+        47.60989402
+       ],
+       [
+        -122.34016529,
+        47.6099365
+       ],
+       [
+        -122.34021689,
+        47.60991427
+       ],
+       [
+        -122.34017687,
+        47.60987179
        ]
       ]
      ]
@@ -4945,7 +4969,7 @@
     "stage": "control",
     "control_ids": "BJ25A7OEB3S6S",
     "views": "G Z AC AY",
-    "notes": "",
+    "notes": "Peterson’s view of 1878 and G show a narrow gable, 6 m wide, with an open lean-to on the west. The depth follows the ridge in the view of 1878.",
     "source": ""
    }
   },
@@ -5103,7 +5127,7 @@
     "stage": "control",
     "control_ids": "FQRJFBWNL75LO",
     "views": "G H AC AY",
-    "notes": "Point 270 marks the west peak of the south wing. Two separate gables in G, AC and AY suggest paired Front-facing wings. The 1888 double dwelling on block 208 is farther north and supplies only a plan analogy. The court, doors, stairs and rear roof are inferred.",
+    "notes": "Point 270 marks the west peak of the south wing. Two separate gables in G, AC and AY suggest paired Front-facing wings. The 1888 double dwelling on block 208 is farther north and supplies only a plan analogy. The court, doors, stairs and rear roof are inferred. Peterson’s view of 1878 shows both white gables within 1 px of the model. A dark roof line 3 px above the north gable is not explained.",
     "source": ""
    }
   },
@@ -9404,48 +9428,48 @@
      [
       [
        [
-        -122.34087172,
-        47.61079874
+        -122.34093427,
+        47.61090443
        ],
        [
-        -122.34078673,
-        47.61086556
+        -122.3408753,
+        47.6109508
        ],
        [
-        -122.34085882,
-        47.6109075
+        -122.34092975,
+        47.61098247
        ],
        [
-        -122.34094382,
-        47.61084067
+        -122.34098872,
+        47.6109361
        ],
        [
-        -122.34087172,
-        47.61079874
+        -122.34093427,
+        47.61090443
        ]
       ]
      ],
      [
       [
        [
-        -122.3408073,
-        47.61087753
+        -122.34089748,
+        47.6109637
        ],
        [
-        -122.34078128,
-        47.61089798
+        -122.34088708,
+        47.61097188
        ],
        [
-        -122.34082514,
-        47.6109235
+        -122.34091732,
+        47.61098948
        ],
        [
-        -122.34085116,
-        47.61090304
+        -122.34092773,
+        47.61098129
        ],
        [
-        -122.3408073,
-        47.61087753
+        -122.34089748,
+        47.6109637
        ]
       ]
      ]
@@ -9458,7 +9482,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "G AY",
-    "notes": "G shows a long pale wall, a dark pitched roof and a chimney to the left of the galleries. The white gable in AY may be its west end. The depth along the street, floors and openings are provisional.",
+    "notes": "G shows a long pale wall, a dark pitched roof and a chimney to the left of the galleries. The white gable in AY may be its west end. The depth along the street, floors and openings are provisional. In both views its east end meets the corner of the gallery house. That puts it 12 m farther back from Stewart and makes it 3 m shorter than first drawn.",
     "source": ""
    }
   },
@@ -16826,96 +16850,96 @@
      [
       [
        [
-        -122.34696576,
-        47.61381995
+        -122.34695275,
+        47.61383118
        ],
        [
-        -122.34688571,
-        47.61377255
+        -122.3468787,
+        47.61378734
        ],
        [
-        -122.34680687,
-        47.61383346
+        -122.34679461,
+        47.61385231
        ],
        [
-        -122.34688692,
-        47.61388085
+        -122.34686866,
+        47.61389615
        ],
        [
-        -122.34696576,
-        47.61381995
+        -122.34695275,
+        47.61383118
        ]
       ]
      ],
      [
       [
        [
-        -122.34682039,
-        47.61381755
+        -122.34680738,
+        47.61382879
        ],
        [
-        -122.34677035,
-        47.61378793
+        -122.34675734,
+        47.61379917
        ],
        [
-        -122.3467283,
-        47.61382042
+        -122.34671529,
+        47.61383165
        ],
        [
-        -122.34677834,
-        47.61385004
+        -122.34676533,
+        47.61386127
        ],
        [
-        -122.34682039,
-        47.61381755
+        -122.34680738,
+        47.61382879
        ]
       ]
      ],
      [
       [
        [
-        -122.34684827,
-        47.613852
+        -122.34683526,
+        47.61386323
        ],
        [
-        -122.34680725,
-        47.6138277
+        -122.34679424,
+        47.61383894
        ],
        [
-        -122.34674067,
-        47.61387914
+        -122.34672766,
+        47.61389037
        ],
        [
-        -122.3467817,
-        47.61390343
+        -122.34676868,
+        47.61391466
        ],
        [
-        -122.34684827,
-        47.613852
+        -122.34683526,
+        47.61386323
        ]
       ]
      ],
      [
       [
        [
-        -122.34694551,
-        47.613796
+        -122.34693249,
+        47.61380723
        ],
        [
-        -122.34691348,
-        47.61377704
+        -122.34690047,
+        47.61378828
        ],
        [
-        -122.34690472,
-        47.61378381
+        -122.34689171,
+        47.61379504
        ],
        [
-        -122.34693674,
-        47.61380277
+        -122.34692373,
+        47.613814
        ],
        [
-        -122.34694551,
-        47.613796
+        -122.34693249,
+        47.61380723
        ]
       ]
      ]
@@ -16928,7 +16952,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "William Nathaniel Bell, whose claim became Belltown, moved with his family into this house in 1875, as Paul Dorpat relates. A later photograph shows the carved boards of the gable, bay windows, two brick chimneys and a low wing set back on the south. Watkins’s view of 1882 gives its height. The insurance map of 1884 gives the outline. The print of 1878 draws the wing as a second building. From the water, about 1881, its long roof and the gable toward the bay stand above the bluff. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Windows of the hidden sides. Rear wing.",
+    "notes": "William Nathaniel Bell, whose claim became Belltown, moved with his family into this house in 1875, as Paul Dorpat relates. A later photograph shows the carved boards of the gable, bay windows, two brick chimneys and a low wing set back on the south. Watkins’s view of 1882 gives its height. The insurance map of 1884 gives the outline. The print of 1878 draws the wing as a second building. From the water, about 1881, its long roof and the gable toward the bay stand above the bluff. The joint fit of three later views puts its floor 1.8 m higher than the model first had it. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Windows of the hidden sides. Rear wing.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -17234,7 +17258,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A low shed below the corner house in the print of 1878. Watkins’s view of 1882 shows sheds here, and the insurance map of 1884 gives the outline of one. In that view they stand about 1.5 m lower than the model has them. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Height. Door.",
+    "notes": "A low shed below the corner house in the print of 1878. Watkins’s view of 1882 shows sheds here, and the insurance map of 1884 gives the outline of one. The sunlit shed in that view and the shed of the model agree within about 0.6 m. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Height. Door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -18643,48 +18667,48 @@
      [
       [
        [
-        -122.34369515,
-        47.61254465
+        -122.34367945,
+        47.61255141
        ],
        [
-        -122.34360109,
-        47.61248896
+        -122.34358539,
+        47.61249572
        ],
        [
-        -122.34353539,
-        47.61253971
+        -122.34351969,
+        47.61254648
        ],
        [
-        -122.34362945,
-        47.6125954
+        -122.34361375,
+        47.61260217
        ],
        [
-        -122.34369515,
-        47.61254465
+        -122.34367945,
+        47.61255141
        ]
       ]
      ],
      [
       [
        [
-        -122.3437049,
-        47.61258628
+        -122.34368919,
+        47.61259304
        ],
        [
-        -122.34366887,
-        47.61256495
+        -122.34365317,
+        47.61257172
        ],
        [
-        -122.34362945,
-        47.6125954
+        -122.34361375,
+        47.61260217
        ],
        [
-        -122.34366548,
-        47.61261673
+        -122.34364977,
+        47.6126235
        ],
        [
-        -122.3437049,
-        47.61258628
+        -122.34368919,
+        47.61259304
        ]
       ]
      ]
@@ -18697,7 +18721,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "H AC AY",
-    "notes": "A square house of two storeys with a low hip roof and wide eaves stands on top of the knoll in H, AC and Peterson’s view of 1878. It looks dark there because the side in view is in shade. Watkins 5226 of 1882 shows it pale, with three windows above and two and a door below on the south side, two chimneys at the middle of the roof and a low part on the north. The insurance map of 1888 shows a dwelling of two storeys with a verandah there. Glover draws a small gabled house of one storey near this place. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Windows of the hidden sides. Whether the low north part stood in 1878.",
+    "notes": "A square house of two storeys with a low hip roof and wide eaves stands on top of the knoll in H, AC and Peterson’s view of 1878. It looks dark there because the side in view is in shade. Watkins 5226 of 1882 shows it pale, with three windows above and two and a door below on the south side, two chimneys at the middle of the roof and a low part on the north. The insurance map of 1888 shows a dwelling of two storeys with a verandah there. Glover draws a small gabled house of one storey near this place. H, AC and Peterson’s view together put it 1.4 m farther east and 0.9 m higher than the first fit. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Windows of the hidden sides. Whether the low north part stood in 1878.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -19581,24 +19605,24 @@
      [
       [
        [
-        -122.341953,
-        47.61039659
+        -122.34198258,
+        47.61039451
        ],
        [
-        -122.34188595,
-        47.6103569
+        -122.34191553,
+        47.61035482
        ],
        [
-        -122.34180711,
-        47.61041781
+        -122.34183669,
+        47.61041573
        ],
        [
-        -122.34187416,
-        47.6104575
+        -122.34190373,
+        47.61045542
        ],
        [
-        -122.341953,
-        47.61039659
+        -122.34198258,
+        47.61039451
        ]
       ]
      ]
@@ -19611,7 +19635,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AC AY",
-    "notes": "A white gable faces the bay below Front in Peterson’s view of 1878 and in AC, with a long pale side to the south. The insurance map of 1888 shows a dwelling of two parts here. Glover draws it taller, with a low porch on the side of the bay. It stands plainly in the view from the water of about 1881, with two windows in the south side. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Windows and door. Side of the entrance.",
+    "notes": "A white gable faces the bay below Front in Peterson’s view of 1878 and in AC, with a long pale side to the south. The insurance map of 1888 shows a dwelling of two parts here. Glover draws it taller, with a low porch on the side of the bay. It stands plainly in the view from the water of about 1881, with two windows in the south side. Two white gables stand close together here in every view. Which gable is which house is not certain between Peterson’s view, AC and the view from the water. The place is a compromise that leaves 1 to 5 px in each. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Windows and door. Side of the entrance.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -19624,48 +19648,48 @@
      [
       [
        [
-        -122.34216888,
-        47.61099562
+        -122.3422407,
+        47.6110116
        ],
        [
-        -122.34210884,
-        47.61096007
+        -122.34218066,
+        47.61097605
        ],
        [
-        -122.34203175,
-        47.61101962
+        -122.34210357,
+        47.6110356
        ],
        [
-        -122.34209179,
-        47.61105517
+        -122.34216361,
+        47.61107115
        ],
        [
-        -122.34216888,
-        47.61099562
+        -122.3422407,
+        47.6110116
        ]
       ]
      ],
      [
       [
        [
-        -122.34208979,
-        47.61105399
+        -122.34216161,
+        47.61106997
        ],
        [
-        -122.34204576,
-        47.61102792
+        -122.34211758,
+        47.6110439
        ],
        [
-        -122.34198882,
-        47.61107191
+        -122.34206064,
+        47.61108789
        ],
        [
-        -122.34203285,
-        47.61109797
+        -122.34210467,
+        47.61111395
        ],
        [
-        -122.34208979,
-        47.61105399
+        -122.34216161,
+        47.61106997
        ]
       ]
      ]
@@ -19678,7 +19702,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AC AY",
-    "notes": "A narrow white gable faces the bay above Front in Peterson’s view of 1878 and in AC. The insurance map of 1888 has a dwelling in two parts here, and Glover draws a house of one and a half storeys with a low wing behind. The view from the water of about 1881 shows its white gable behind the larger house below Front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Windows and door. Rear wing.",
+    "notes": "A narrow white gable faces the bay above Front in Peterson’s view of 1878 and in AC. The insurance map of 1888 has a dwelling in two parts here, and Glover draws a house of one and a half storeys with a low wing behind. The view from the water of about 1881 shows its white gable behind the larger house below Front. Two white gables stand close together here in every view. Which gable is which house is not certain between Peterson’s view, AC and the view from the water. The place is a compromise that leaves 1 to 5 px in each. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Windows and door. Rear wing.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -19745,7 +19769,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "The print of 1878 shows a house of one and a half storeys over a high basement on the slope below Second. The insurance map of 1888 has a dwelling here. No photograph found so far shows it. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door. Height of the basement.",
+    "notes": "The print of 1878 shows a house of one and a half storeys over a high basement on the slope below Second. The insurance map of 1888 has a dwelling here. In Peterson’s view of 1878 a pale front with two windows under a dark roof stands behind the west gable on Stewart. It is possibly this house. The front would then stand about 30 m nearer to Stewart than the map has it, so the map keeps the place. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door. Height of the basement.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -19758,24 +19782,24 @@
      [
       [
        [
-        -122.3417434,
-        47.61011038
+        -122.34159903,
+        47.60984873
        ],
        [
-        -122.34169736,
-        47.61008313
+        -122.34156301,
+        47.6098274
        ],
        [
-        -122.34166232,
-        47.6101102
+        -122.34153497,
+        47.60984905
        ],
        [
-        -122.34170835,
-        47.61013745
+        -122.341571,
+        47.60987038
        ],
        [
-        -122.3417434,
-        47.61011038
+        -122.34159903,
+        47.60984873
        ]
       ]
      ]
@@ -19788,7 +19812,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A small shed below Front Street, against the trees, in the print of 1878. No photograph found so far shows it. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Door.",
+    "notes": "A small shed below Front Street, against the trees, in the print of 1878. Peterson’s view of 1878 shows no shed at the place where the print would put it, in front of the white house on Front. The model stands it lower on the slope, where trees hide the ground in that view. That place is a guess. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Door. Place on the slope.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -19837,73 +19861,6 @@
   },
   {
    "type": "Feature",
-   "id": "S682",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.3411494,
-        47.60984165
-       ],
-       [
-        -122.34119585,
-        47.60989096
-       ],
-       [
-        -122.34129568,
-        47.60984795
-       ],
-       [
-        -122.34124923,
-        47.60979864
-       ],
-       [
-        -122.3411494,
-        47.60984165
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.34120604,
-        47.60988337
-       ],
-       [
-        -122.34124892,
-        47.60992888
-       ],
-       [
-        -122.34131622,
-        47.60989989
-       ],
-       [
-        -122.34127334,
-        47.60985437
-       ],
-       [
-        -122.34120604,
-        47.60988337
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S682",
-    "name": "House at Front and Pine",
-    "district": "Pine Street",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "",
-    "notes": "The print of 1878 shows a tall house with a low wing and porch toward the north. The insurance map of 1888 has a dwelling at the corner. The view from the water of about 1881 shows a tall white gable toward the bay, a steep roof with a chimney at the ridge and a long side to the south. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Windows and door. Length of the north wing.",
-    "source": "https://www.loc.gov/item/75696660/"
-   }
-  },
-  {
-   "type": "Feature",
    "id": "S683",
    "geometry": {
     "type": "MultiPolygon",
@@ -19911,72 +19868,48 @@
      [
       [
        [
-        -122.34093999,
-        47.61033378
+        -122.34084074,
+        47.61057929
        ],
        [
-        -122.34087495,
-        47.61029527
+        -122.34079133,
+        47.61055055
        ],
        [
-        -122.34081363,
-        47.61034265
+        -122.34073149,
+        47.6105976
        ],
        [
-        -122.34087867,
-        47.61038115
+        -122.3407809,
+        47.61062634
        ],
        [
-        -122.34093999,
-        47.61033378
+        -122.34084074,
+        47.61057929
        ]
       ]
      ],
      [
       [
        [
-        -122.34095827,
-        47.61030874
+        -122.34077585,
+        47.61062341
        ],
        [
-        -122.34090824,
-        47.61027912
+        -122.34073956,
+        47.61060229
        ],
        [
-        -122.34088195,
-        47.61029942
+        -122.34071701,
+        47.61062002
        ],
        [
-        -122.34093199,
-        47.61032904
+        -122.34075331,
+        47.61064114
        ],
        [
-        -122.34095827,
-        47.61030874
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.34087067,
-        47.61037641
-       ],
-       [
-        -122.34082464,
-        47.61034916
-       ],
-       [
-        -122.3407931,
-        47.61037353
-       ],
-       [
-        -122.34083913,
-        47.61040078
-       ],
-       [
-        -122.34087067,
-        47.61037641
+        -122.34077585,
+        47.61062341
        ]
       ]
      ]
@@ -19988,8 +19921,8 @@
     "district": "Pine Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A low house with a wing at each end in the print of 1878. No photograph found so far shows it. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door.",
+    "views": "AY",
+    "notes": "Peterson’s view of 1878 shows a small gabled cottage below the houses on Stewart, white on the west, with two windows on the south and a low part behind. Glover draws a low house with a wing toward Second near this place. The two are possibly the same. The photograph fixes the direction, not the distance. The south side of Stewart follows the print. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance from the camera. Rear wing. North side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -20002,24 +19935,24 @@
      [
       [
        [
-        -122.34071895,
-        47.6103849
+        -122.34062825,
+        47.61063513
        ],
        [
-        -122.34069036,
-        47.61035456
+        -122.34060967,
+        47.61061541
        ],
        [
-        -122.34064101,
-        47.61037582
+        -122.34058051,
+        47.61062797
        ],
        [
-        -122.34066959,
-        47.61040616
+        -122.34059908,
+        47.6106477
        ],
        [
-        -122.34071895,
-        47.6103849
+        -122.34062825,
+        47.61063513
        ]
       ]
      ]
@@ -20031,8 +19964,8 @@
     "district": "Pine Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A small shed between two low houses in the print of 1878. No photograph found so far shows it. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Door.",
+    "views": "AY",
+    "notes": "A small shed between two low houses in the print of 1878. Peterson’s view of that year shows brush where the print would put it. A small pale roof in the brush farther up the slope is possibly this shed, and the model stands there. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Door. Distance from the camera.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -20045,24 +19978,24 @@
      [
       [
        [
-        -122.34052869,
-        47.61029091
+        -122.34028122,
+        47.61020397
        ],
        [
-        -122.34047867,
-        47.61023781
+        -122.34024192,
+        47.61016225
        ],
        [
-        -122.34039455,
-        47.61027405
+        -122.34018023,
+        47.61018883
        ],
        [
-        -122.34044457,
-        47.61032715
+        -122.34021953,
+        47.61023055
        ],
        [
-        -122.34052869,
-        47.61029091
+        -122.34028122,
+        47.61020397
        ]
       ]
      ]
@@ -20075,7 +20008,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A low house with three windows on each side and a nearly flat roof in the print of 1878. No photograph found so far shows it. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door.",
+    "notes": "A low house with three windows on each side and a nearly flat roof in the print of 1878. Peterson’s view of that year shows open brush where the print would put it. The model stands it behind the Moore house, the nearest ground that this view does not show. That place is a guess. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door. Place behind the Moore house.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -20131,24 +20064,24 @@
      [
       [
        [
-        -122.33981842,
-        47.61086353
+        -122.33986446,
+        47.61105805
        ],
        [
-        -122.33979698,
-        47.61084078
+        -122.33980614,
+        47.61108318
        ],
        [
-        -122.33976333,
-        47.61085527
+        -122.33982472,
+        47.6111029
        ],
        [
-        -122.33978477,
-        47.61087803
+        -122.33988304,
+        47.61107777
        ],
        [
-        -122.33981842,
-        47.61086353
+        -122.33986446,
+        47.61105805
        ]
       ]
      ]
@@ -20160,8 +20093,8 @@
     "district": "Denny Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "G",
-    "notes": "A small shed in the print of 1878. Photograph G shows a small white outbuilding on the same slope. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Door.",
+    "views": "AY",
+    "notes": "Peterson’s view of 1878 shows a low shed with a pale roof and an open dark front on the slope behind the upper house. The print has a small shed near this place. Photograph G, of 1878 to 1883, shows a fence and brush there and no shed. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Back wall.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -20496,7 +20429,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A house of one and a half storeys with a low side wing in the print of 1878. The insurance map of 1888 shows a dwelling of one and a half storeys here with a wing on the south. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
+    "notes": "A house of one and a half storeys with a low side wing in the print of 1878. The insurance map of 1888 shows a dwelling of one and a half storeys here with a wing on the south. Watkins 5219 of 1882 looks past this place, which lies outside its field. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -20539,7 +20472,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A small building with a wide door in the print of 1878, in the clearing north of Pine. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Door.",
+    "notes": "A small building with a wide door in the print of 1878, in the clearing north of Pine. Watkins 5219 of 1882 looks past this place, which lies outside its field. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -20582,7 +20515,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A house of one storey with three windows to the south in the print of 1878. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door.",
+    "notes": "A house of one storey with three windows to the south in the print of 1878. Watkins 5219 of 1882 looks past this place, which lies outside its field. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -20625,7 +20558,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A low house at the edge of the forest in the print of 1878. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door.",
+    "notes": "A low house at the edge of the forest in the print of 1878. Watkins 5219 of 1882 looks past this place, which lies outside its field. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -20692,7 +20625,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Two roofs at right angles among scattered trees, the farther of two houses beyond Stewart Street in the print of 1878. No photograph found so far shows it. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door.",
+    "notes": "Two roofs at right angles among scattered trees, the farther of two houses beyond Stewart Street in the print of 1878. No photograph found so far shows it. Watkins 5219 of 1882 looks past this place, which lies outside its field. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -20735,7 +20668,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A small house among scattered trees in the print of 1878, beyond Stewart Street. No photograph found so far shows it. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door.",
+    "notes": "A small house among scattered trees in the print of 1878, beyond Stewart Street. No photograph found so far shows it. Watkins 5219 of 1882 looks past this place, which lies outside its field. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -20802,7 +20735,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AC AY",
-    "notes": "Peterson’s view of 1878 shows a pale house of two low storeys on the bay side of Front, gable to the water, with a lower part at the back. AC shows its tall pale side. It fits the dwelling of two storeys that the insurance map of 1888 has here. Glover draws one building on this side of the street and gives it a false front. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Windows and door. Street front.",
+    "notes": "Peterson’s view of 1878 shows a pale house of two low storeys on the bay side of Front, gable to the water, with a lower part at the back. AC shows its tall pale side. It fits the dwelling of two storeys that the insurance map of 1888 has here. Glover draws one building on this side of the street and gives it a false front. Glover also draws a tall house with a low wing north of Pine. The view of 1878 has only a fence and brush there, and this is the only tall house on the bay side near Pine. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Windows and door. Street front.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -20815,24 +20748,24 @@
      [
       [
        [
-        -122.34069467,
-        47.60888101
+        -122.34070813,
+        47.60887521
        ],
        [
-        -122.34073755,
-        47.60892653
+        -122.34075101,
+        47.60892073
        ],
        [
-        -122.3408385,
-        47.60888303
+        -122.34085196,
+        47.60887723
        ],
        [
-        -122.34079562,
-        47.60883752
+        -122.34080908,
+        47.60883172
        ],
        [
-        -122.34069467,
-        47.60888101
+        -122.34070813,
+        47.60887521
        ]
       ]
      ]
@@ -21723,24 +21656,24 @@
      [
       [
        [
-        -122.34034146,
-        47.60987035
+        -122.34019626,
+        47.60980493
        ],
        [
-        -122.34029859,
-        47.60982483
+        -122.34016053,
+        47.609767
        ],
        [
-        -122.3402425,
-        47.609849
+        -122.34011118,
+        47.60978827
        ],
        [
-        -122.34028538,
-        47.60989451
+        -122.34014691,
+        47.6098262
        ],
        [
-        -122.34034146,
-        47.60987035
+        -122.34019626,
+        47.60980493
        ]
       ]
      ]
@@ -21753,7 +21686,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Glover draws a cottage with a small porch wing between the Moore house and Front. The dark cottage S822 hides the place in Peterson’s view of 1878, and trees hide it in G. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Depth. Height. Openings.",
+    "notes": "Glover draws a cottage with a small porch wing between the Moore house and Front. Peterson’s view of 1878 shows open brush where the print would put it. The model stands it behind the dark cottage S822, which hides the ground there. That place is a guess. Trees hide it in G. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Height. Openings. Place behind the dark cottage.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -42270,24 +42203,24 @@
      [
       [
        [
-        -122.336763,
-        47.60099913
+        -122.33676248,
+        47.6010257
        ],
        [
-        -122.336763,
-        47.60093707
+        -122.33676248,
+        47.60096364
        ],
        [
-        -122.33647307,
-        47.60093707
+        -122.33647255,
+        47.60096364
        ],
        [
-        -122.33647307,
-        47.60099913
+        -122.33647255,
+        47.6010257
        ],
        [
-        -122.336763,
-        47.60099913
+        -122.33676248,
+        47.6010257
        ]
       ]
      ]
@@ -42300,7 +42233,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "T AC",
-    "notes": "A long low shed runs along the wharf south of Yesler's, behind a large barn. Two photographs from the south and west, one of 1878 to 1883 and one of about 1880 or later, show its east gable and long south side. It is shorter there than on the map of 1884. Glover draws it in 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors and windows. North side.",
+    "notes": "A long low shed runs along the wharf south of Yesler's, behind a large barn. Two photographs from the south and west, one of 1878 to 1883 and one of about 1880 or later, show its east gable and long south side. It is shorter there than on the map of 1884. Glover draws it in 1878. It is set on the wharf of that map, a few metres north of where its line of sight first put it. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors and windows. North side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -51282,24 +51215,24 @@
      [
       [
        [
-        -122.34069299,
-        47.61095672
+        -122.34067206,
+        47.61096015
        ],
        [
-        -122.34064918,
-        47.61099056
+        -122.34063352,
+        47.61098993
        ],
        [
-        -122.34068521,
-        47.61101188
+        -122.34066554,
+        47.61100888
        ],
        [
-        -122.34072901,
-        47.61097805
+        -122.34070408,
+        47.61097911
        ],
        [
-        -122.34069299,
-        47.61095672
+        -122.34067206,
+        47.61096015
        ]
       ]
      ]
@@ -51564,24 +51497,24 @@
      [
       [
        [
-        -122.33656599,
-        47.6013069
+        -122.3364513,
+        47.60102453
        ],
        [
-        -122.33656599,
-        47.60124484
+        -122.3364513,
+        47.60096247
        ],
        [
-        -122.33625079,
-        47.60124484
+        -122.33612679,
+        47.60096246
        ],
        [
-        -122.33625079,
-        47.6013069
+        -122.33612679,
+        47.60102453
        ],
        [
-        -122.33656599,
-        47.6013069
+        -122.3364513,
+        47.60102453
        ]
       ]
      ]
@@ -51594,7 +51527,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "W",
-    "notes": "W, of 1877 to 1879, shows a long dark roof over a pale wall between S1539 and S1546. Its two ends fit a shed 24 m long on the lines of the wharf, with the floor and height of its neighbour S1546. How far out it stands along the sightline is a guess. Later views and the 1884 plan have nothing there, so it probably burned in July 1879. Glover draws only one long shed on this side. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance along the sightline. Width. Doors.",
+    "notes": "W, of 1877 to 1879, shows a long dark roof over a pale wall between S1539 and S1546. Its two ends fit a shed 24 m long on the lines of the wharf, with the floor and height of its neighbour S1546. How far out it stands along the sightline is a guess. The wharf of the 1884 plan lies there, beside S1546. Later views and the 1884 plan have nothing there, so it probably burned in July 1879. Glover draws only one long shed on this side. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance along the sightline. Width. Doors.",
     "source": ""
    }
   },
@@ -51877,6 +51810,92 @@
     "control_ids": "",
     "views": "W",
     "notes": "At the left edge of W, of 1877 to 1879, a small shed with a pale roof and dark posts stands east of the weathered cottage. Bushes hide its foot. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Floor. Openings.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S2160",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33954965,
+        47.61086949
+       ],
+       [
+        -122.33949132,
+        47.61089462
+       ],
+       [
+        -122.33952419,
+        47.61092951
+       ],
+       [
+        -122.33958252,
+        47.61090438
+       ],
+       [
+        -122.33954965,
+        47.61086949
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S2160",
+    "name": "Dark shed behind Third and Pine",
+    "district": "Denny Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "G AY",
+    "notes": "A dark building with a low pale-edged roof stands behind the row of houses on Pine in Peterson’s view of 1878. Photograph G shows the same dark shape. The two lines of sight cross at this place within 0.3 px. Glover leaves it out. A house of 4 to 5 m fits, but the use is not known. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Door. Use.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S2161",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33978777,
+        47.6110687
+       ],
+       [
+        -122.33977206,
+        47.61107546
+       ],
+       [
+        -122.33978207,
+        47.61108608
+       ],
+       [
+        -122.33979777,
+        47.61107932
+       ],
+       [
+        -122.33978777,
+        47.6110687
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S2161",
+    "name": "Hut at the fence above Pine",
+    "district": "Denny Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "G AY",
+    "notes": "A white hut hardly wider than a door stands at the corner of the fence behind the upper house in photograph G. Peterson’s view of 1878 shows a pale upright shape of the same size in line with it. It is probably a privy. Glover leaves it out. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Door. Use.",
     "source": ""
    }
   },
