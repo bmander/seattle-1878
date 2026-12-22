@@ -1,7 +1,9 @@
 """Buildings described by data: fit them to photographs and check the result.
 
     python3 building.py draft S399         start a file from the building's row in commercial.py
-    python3 building.py fit                solve every building and camera, and report the errors
+                                           and its lot on the 1884 map (sanborn.py)
+    python3 building.py fit                solve every building and camera, report the errors and
+                                           every other photograph that shows them (witness.py)
     python3 building.py fit --write        also store them and update the register
     python3 building.py check              predict picks from fits that never saw them
     python3 building.py snap S398 --write  move the picked lines onto the edges in the scans
@@ -11,6 +13,7 @@
 A file in buildings/ lists sizes, the pieces built from them (kit.py), and
 picks: where a named point of a piece appears in a scan, in native pixels.
 "points" names the surveyed points that are part of the building and follow it.
+A piece with "walk": false is a board that hung there in other years.
 "plan" gives sizes read off the 1884 insurance map, each with its tolerance.
 Only sizes with a prior or a plan are solved, all buildings together (block.py).
 Pictures land in build/compare/.
@@ -72,6 +75,15 @@ class Building:
             words = {k: record[k] for k in ('kind', 'text', 'note') if k in record}
             yield name, words | {k: self.number(v, sizes) for k, v in record.items() if k not in words}
 
+    def built(self):
+        """The pieces that stand in the walk."""
+        return [(name, piece) for name, piece in self.pieces() if piece.get('walk', True)]
+
+    def boards(self):
+        """The lettered boards, each with the photographs that show it."""
+        seen = {name: [q for q in self.data['picks'] if any(self.piece(k) == name for k in self.data['picks'][q])] for name in self.data['pieces']}
+        return [(p['text'], seen[name], p.get('walk', True)) for name, p in self.pieces() if p.get('text')]
+
     def frame(self, sizes=None):
         """World position of the left end of the front, and its direction."""
         u, v = self.number(self.data['at'], sizes or self.sizes)
@@ -89,6 +101,10 @@ class Building:
                 p, q = l+p*k-q*n, m+p*n+q*k
                 result[f'{name} {label}'] = (x+p*c-q*s, y+p*s+q*c, z)
         return result
+
+    def edges(self):
+        """Pairs of named points with a clear line between them, for the boards of the walk only."""
+        return [(f'{name} {a}', f'{name} {b}') for name, piece in self.built() for a, b in kinds[piece['kind']].edges(piece)]
 
     def picks(self, letter):
         """The picks in one photograph, with the surveyed points it marks on this building."""
@@ -116,7 +132,7 @@ class Building:
 
     def draw(self, t):
         front = Structure(t, *self.frame())
-        for _, piece in self.pieces():
+        for _, piece in self.built():
             l, m, turn = piece.get('on', (0, 0, 0))
             wall = Structure(t, *front.xy(l, m), front.a+turn*pi/180)
             kinds[piece['kind']].draw(wall, piece)
@@ -129,7 +145,7 @@ class Building:
             t.rotate(x, y, a)
             register(x, y, w, d, self.data['about'][0])
         front = Front(t, *self.frame())
-        for _, piece in self.pieces():
+        for _, piece in self.built():
             if piece['kind'] == 'awning':
                 l, m, turn = piece.get('on', (0, 0, 0))
                 for x, y in kinds['awning'].posts(piece):
@@ -215,16 +231,21 @@ def preview(buildings):
     base = town(2)
     centre = base.triangles.mean(axis=1)
     keep = np.ones(len(centre), bool)
-    sketch = Sketch()
+    sketch, spans = Sketch(), {}
     old = {s['id']: s for s in register()}
     for b in buildings:
         floor = min(z for _, _, z in b.points().values())
         for part in old[b.key]['parts']+b.footprints():
             keep &= ~(inside(centre, part, .45) & (centre[:, 2] > floor+.12))
             keep &= ~(inside(centre, part, -.05) & (centre[:, 2] > floor-3.2))
+        start = len(sketch.triangles)
         b.draw(sketch)
-    return Model(np.concatenate([base.triangles[keep], sketch.triangles]),
-                 np.concatenate([base.ink[keep], sketch.inks]))
+        spans[b.key] = start, len(sketch.triangles)
+    model = Model(np.concatenate([base.triangles[keep], sketch.triangles]),
+                  np.concatenate([base.ink[keep], sketch.inks]))
+    # Which triangles are whose.
+    model.spans = {k: np.add(span, int(keep.sum())) for k, span in spans.items()}
+    return model
 
 
 def compare(b, model, letters=None, wide=700):
@@ -301,13 +322,26 @@ def point(i):
 
 
 def draft(key):
-    """Start a file from a row of commercial.py: a box with a shop front, not yet measured."""
+    """Start a file from a row of commercial.py: a box with a shop front, not yet measured.
+
+    A lot of the 1884 map under most of it gives the width, depth and storeys.
+    """
     import commercial
+    import sanborn
     row = next(r for r in commercial.lots if r[0] == key)
     _, side, _, _, _, deep, top, floors, bays, paint, name, views, _, story = row
     u, v, _, wide = commercial.front(row, point)
     end = 'north' if side == 'E' else 'south'
     floor = commercial.walk_z(side, sum(row[3:5])/2)
+    site = next(s for s in json.loads((folder.parent/'register.json').read_text()) if s['id'] == key)
+    lots = sanborn.under(site['parts'][0])
+    plan, told = {}, []
+    if lots and lots[0][0] > .5:
+        lot = lots[0][1]
+        us, vs = np.transpose([place.local(*p) for p in lot['outline']])
+        plan = {end: [round(float(vs.max() if side == 'E' else vs.min()), 1), 1.5], 'wide': [round(float(np.ptp(vs)), 1), .6]}
+        v, wide, deep, floors = plan[end][0], plan['wide'][0], round(float(np.ptp(us)), 1), lot.get('storeys', floors)
+        told = [f'The lot on the 1884 map, {sanborn.named(lot)}, taken for this building']
     guess = dict(wall=(u, 1), **{end: (v, 2)}, wide=(wide, 2), floor=(floor, .1), crown=(top, 1), proud=(.6, .3), head=(floor+3.3, .7))
     pieces = dict(
         front=dict(kind='walls', x=[0, 'wide'], y=[0, deep], z=['floor', 'crown-.05'], paint=paint, trim=4),
@@ -318,8 +352,8 @@ def draft(key):
                                sill='head+1.2', high=1.8, wide=.9, panes=[2, 4])
     record = dict(about=[name, story], district='Commercial Street', at=['wall', end],
                   facing='west' if side == 'E' else 'east', sizes={k: round(x, 2) for k, (x, _) in guess.items()},
-                  priors={k: [round(x, 2), t] for k, (x, t) in guess.items()}, pieces=pieces, footprint=['front'],
-                  guessed=[f'Depth of {deep} m', 'Everything not yet picked in a photograph'], fit=[], picks={})
+                  priors={k: [round(x, 2), t] for k, (x, t) in guess.items() if k not in plan}, **({'plan': plan} if plan else {}), pieces=pieces, footprint=['front'],
+                  guessed=[f'Depth of {deep} m', *told, 'Everything not yet picked in a photograph'], fit=[], picks={})
     path = folder/(key+'.json')
     assert not path.exists(), f'{path} is there already'
     lines = []
@@ -331,11 +365,13 @@ def draft(key):
         lines.append(f' "{field}": {value}')
     path.write_text('{\n'+',\n'.join(lines)+'\n}\n')
     print(f'Wrote {path}. See it over the photographs with\n  python3 building.py compare {key} {views}\n'
+          +''.join(f'{share:.0%} of it stood on: {sanborn.named(lot)}\n' for share, lot, *_ in lots)+
           'Add picks and name their photographs in "fit". The file replaces the row in commercial.py, which can go.')
 
 
 def tell(block):
     from cameras import NONE, Camera, rms
+    from viewfinder import dated
     for key, b in block.buildings.items():
         print(key, b.data['about'][0])
         for (k, name), spread in block.spread.items():
@@ -353,6 +389,9 @@ def tell(block):
         for letter, marks in b.data.get('limits', {}).items():
             gaps = block.misses(key, letter, marks)
             print(f'  {letter:3}limits', ', '.join(f"{n} {'kept' if g < .05 else f'passed by {g:.1f} px'}" for n, g in gaps.items()))
+        for text, seen, walk in b.boards():
+            when = ', '.join(f'{q} ({dated(q)})' for q in seen) or 'no picks'
+            print(f"  Board {text}: {when}. {'Hangs in the walk' if walk else 'Left out of the walk'}")
     for letter, spread in block.drift.items():
         camera = block.cameras[letter]
         before, after = Camera(letter, NONE).miss(), camera.miss()
@@ -391,14 +430,18 @@ if __name__ == '__main__':
         for key in named:
             draft(key)
     elif command == 'fit':
+        import witness
         from block import Block
         from cameras import store
         block = Block(described()).solve()
         tell(block)
+        for key, one in block.buildings.items():
+            one.sizes = {k: round(float(v), 3) for k, v in block.sizes[key].items()}
+        print('\nAll photographs that show these buildings. A star marks one that agrees and was not used. One wrong place in twelve does too, so look.')
+        witness.tell(list(block.buildings.values()), block.cameras)
         if '--write' in rest:
             points = {}
             for key, one in block.buildings.items():
-                one.sizes = {k: round(float(v), 3) for k, v in block.sizes[key].items()}
                 one.store()
                 one.enter()
                 points |= one.surveyed()

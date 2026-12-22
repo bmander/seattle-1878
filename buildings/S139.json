@@ -3,10 +3,12 @@
  "district": "Commercial Street",
  "at": ["wall", "south"],
  "facing": "east",
- "sizes": {"wall": -12.119, "south": -139.361, "wide": 8.7, "floor": -51.568, "crown": -43.363, "proud": 0.807, "ledge": -47.45, "ledgeout": 0.172,
-  "sash": 4.445, "sill": -46.604, "high": 1.772, "sashw": 0.868, "head": -47.889, "pier1": 0.666, "pier2": 3.685, "pier3": 5.328, "pier4": 8.123},
+ "sizes": {"wall": -12.119, "south": -139.346, "wide": 8.69, "floor": -51.525, "crown": -43.366, "proud": 0.802, "ledge": -47.427, "ledgeout": 0.171,
+  "sash": 4.446, "sill": -46.589, "high": 1.761, "sashw": 0.866, "head": -47.858, "pier1": 0.684, "pier2": 3.699, "pier3": 5.339, "pier4": 8.125,
+  "miner": 5.227, "minerin": 0.073, "minerout": 2.89, "minerlow": -46.322, "minerhigh": -45.239, "store": 5.108, "storein": 0.203, "storeout": 4.0, "storelow": -47.295, "storehigh": -46.731},
  "priors": {"wall": [-12.3, 1], "floor": [-51.4, 0.5], "crown": [-42.9, 1], "proud": [0.7, 0.3], "ledge": [-47.2, 1], "ledgeout": [0.4, 0.3],
-  "sash": [3.9, 1], "sill": [-46.6, 1], "high": [2, 0.5], "sashw": [0.8, 0.2], "head": [-47.9, 1], "pier1": [0.3, 0.5], "pier2": [3.1, 1], "pier3": [4.4, 1], "pier4": [7.3, 0.7]},
+  "sash": [3.9, 1], "sill": [-46.6, 1], "high": [2, 0.5], "sashw": [0.8, 0.2], "head": [-47.9, 1], "pier1": [0.3, 0.5], "pier2": [3.1, 1], "pier3": [4.4, 1], "pier4": [7.3, 0.7],
+  "miner": [5.3, 2], "minerin": [0.1, 0.5], "minerout": [2.9, 1], "minerlow": [-46.3, 1], "minerhigh": [-45.3, 1], "store": [7, 3], "storein": [0.3, 0.7], "storeout": [3.5, 1.2], "storelow": [-47, 1], "storehigh": [-46.2, 1]},
  "plan": {"south": [-138.6, 0.6], "wide": [8.0, 0.6]},
  "touches": {"south": ["S140", "south+wide"]},
  "pieces": {
@@ -17,21 +19,23 @@
   "loft": {"kind": "windows", "at": ["sash"], "sill": "sill", "high": "high", "wide": "sashw", "panes": [2, 4]},
   "ledge": {"kind": "cornice", "x": [0, "wide"], "top": "ledge", "out": "ledgeout", "high": 0.3, "end": 0},
   "shops": {"kind": "bays", "piers": ["pier1", "pier2", "pier3", "pier4"], "wide": 0.26, "z": ["floor", "head"], "transom": 0.15, "panes": 4, "rows": 2, "sill": 0.7, "doors": [2]},
-  "board": {"kind": "sign", "on": ["wide-3.4", 0, -90], "x": [0.1, 2.9], "z": [-46.3, -45.28], "out": 0, "text": "MINER'S SUPPLIES", "paint": 4}
+  "board": {"kind": "sign", "on": ["miner", 0, -90], "x": ["minerin", "minerout"], "z": ["minerlow", "minerhigh"], "out": 0, "text": "MINER'S SUPPLIES", "paint": 4},
+  "store board": {"kind": "sign", "on": ["store", 0, -90], "x": ["storein", "storeout"], "z": ["storelow", "storehigh"], "out": 0, "text": "SAN FRANCISCO STORE", "paint": 4, "post": "floor", "walk": false}
  },
  "footprint": ["body"],
- "guessed": ["Depth of 18 m", "Roof behind the false front", "Which board hung here in 1878: O has a lower and longer one"],
+ "guessed": ["Depth of 18 m", "Roof behind the false front", "Which board hung here in 1878: the walk follows N"],
  "points": {"92": "cornice left outer", "91": "cornice right outer"},
  "fit": ["AN", "AJ", "N", "O"],
  "picks": {
   "AN": {
+   "store board left top": [545, 282], "store board right top": [739, 277], "store board right bottom": [739, 310], "store board left bottom": [545, 313],
    "cornice left wall": [377, 55], "front right bottom to front right top": [[620, 540], [623, 200]], "ledge right outer": [624, 333],
    "loft 1 head left": [512, 174], "loft 1 head right": [535, 178], "loft 1 sill left": [512, 272], "loft 1 sill right": [535, 276],
    "shops foot left": [414, 556], "shops foot right": [612, 548], "shops top right": [612, 354],
    "shops pier 1": [416, null], "shops pier 2": [502, null], "shops pier 3": [545, null], "shops pier 4": [612, null]
   },
   "AJ": {"cornice left wall": [394, 444]},
-  "N": {"cornice left wall": [650, 558], "loft 1 head right": [684, 628], "ledge right outer": [713, 727], "front right bottom to front right top": [[702, 820], [702, 620]], "cornice left outer to cornice right outer": [[690, 561], [722, 583]]},
-  "O": {"cornice left wall": [622, 505], "loft 1 head right": [661, 585], "ledge right outer": [696, 695], "front right bottom to front right top": [[682, 700], [681.5, 600]], "cornice left outer to cornice right outer": [[665, 508], [704, 539]]}
+  "N": {"board left top": [686, 645], "board right top": [789, 643], "board right bottom": [788, 682], "board left bottom": [686, 685], "cornice left wall": [650, 558], "loft 1 head right": [684, 628], "ledge right outer": [713, 727], "front right bottom to front right top": [[702, 820], [702, 620]], "cornice left outer to cornice right outer": [[690, 561], [722, 583]]},
+  "O": {"store board left top": [665, 666], "store board right top": [822, 664], "store board right bottom": [822, 688], "cornice left wall": [622, 505], "loft 1 head right": [661, 585], "ledge right outer": [696, 695], "front right bottom to front right top": [[682, 700], [681.5, 600]], "cornice left outer to cornice right outer": [[665, 508], [704, 539]]}
  }
 }

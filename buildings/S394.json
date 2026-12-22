@@ -3,8 +3,10 @@
  "district": "Commercial Street",
  "at": ["wall", "south"],
  "facing": "east",
- "sizes": {"wall": -11.761, "south": -130.658, "small": 3.104, "smalltop": -46.858, "hall": 9.489, "wide": 14.403, "floor": -51.715, "crown": -46.253, "proud": 0.274, "head": -48.188, "fence": -48.146, "shopin": 0.173, "hallin": -0.308},
- "priors": {"wall": [-12, 1], "south": [-131, 1.5], "small": [3, 1], "smalltop": [-47.3, 1], "hall": [7.5, 2], "wide": [11, 2], "floor": [-51.8, 0.15], "crown": [-47, 1], "proud": [0.4, 0.2], "head": [-48.6, 1], "fence": [-49.2, 1], "shopin": [0, 1], "hallin": [0, 1]},
+ "sizes": {"wall": -12.029, "south": -130.654, "small": 3.095, "smalltop": -46.833, "hall": 9.389, "wide": 14.238, "floor": -51.634, "crown": -46.226, "proud": 0.27, "head": -48.138, "fence": -48.073, "shopin": -0.092, "hallin": -0.586,
+  "beer": 0.817, "beerin": 0.071, "beerout": 3.822, "beerlow": -48.502, "beerhigh": -48.042, "furnl": -0.525, "furnr": 4.294, "furnlow": -48.603, "furnhigh": -48.109, "furnout": 0.168},
+ "priors": {"wall": [-12, 1], "south": [-131, 1.5], "small": [3, 1], "smalltop": [-47.3, 1], "hall": [7.5, 2], "wide": [11, 2], "floor": [-51.8, 0.15], "crown": [-47, 1], "proud": [0.4, 0.2], "head": [-48.6, 1], "fence": [-49.2, 1], "shopin": [0, 1], "hallin": [0, 1],
+  "beer": [0.8, 2], "beerin": [0.1, 0.5], "beerout": [3.6, 1], "beerlow": [-48.5, 1], "beerhigh": [-48, 1], "furnl": [0, 1.5], "furnr": [4.5, 1.5], "furnlow": [-48.1, 1], "furnhigh": [-47.3, 1], "furnout": [0.3, 0.4]},
  "touches": {"south": ["S139", "south+wide"]},
  "pieces": {
   "shop": {"kind": "walls", "x": [0, "small"], "y": ["shopin", 9], "z": ["floor", "smalltop"], "paint": 4, "trim": 4},
@@ -15,17 +17,20 @@
   "hall": {"kind": "walls", "x": ["hall", "wide"], "y": ["hallin", 12], "z": ["floor", "crown-.05"], "paint": 4, "trim": 4},
   "cap": {"kind": "cornice", "x": ["hall", "wide"], "y": "hallin", "top": "crown", "out": "proud", "high": 0.25, "end": "proud*.5", "brackets": 4, "drop": 0.5},
   "shops": {"kind": "bays", "on": [0, "hallin", 0], "piers": ["hall+.15", "hall+(wide-hall)*.4", "hall+(wide-hall)*.7", "wide-.15"], "wide": 0.2, "z": ["floor", "head"], "transom": 0.15, "panes": 3, "rows": 3, "sill": 0.6, "doors": [2]},
-  "board": {"kind": "sign", "on": [0.8, "shopin", -90], "x": [0.1, 3.6], "z": [-48.47, -48.04], "out": 0, "text": "BEER HALL", "paint": 4}
+  "board": {"kind": "sign", "on": ["beer", "shopin", -90], "x": ["beerin", "beerout"], "z": ["beerlow", "beerhigh"], "out": 0, "text": "BEER HALL", "paint": 4},
+  "furniture board": {"kind": "sign", "x": ["furnl", "furnr"], "z": ["furnlow", "furnhigh"], "out": "furnout", "text": "FURNITURE", "paint": 4, "walk": false}
  },
  "footprint": ["shop", "shed", "hall"],
- "guessed": ["Depths behind the fronts", "The shed behind the fence", "Trade of the shop with the bracketed cornice"],
+ "guessed": ["Depths behind the fronts", "The shed behind the fence", "The shop with the bracketed cornice as L. A. Treen's, from the board in front of it"],
  "fit": ["AN", "N", "O"],
  "picks": {
   "AN": {
+   "furniture board left top": [621, 366], "furniture board right top": [721, 377], "furniture board right bottom": [721, 399.5], "furniture board left bottom": [621, 393],
    "shop right bottom to shop right top": [[694, 375], [694, 330]], "shop right top": [694, 312], "fence left top to fence right top": [[700, 379], [815, 379]],
    "cap left wall": [821, 301], "cap left outer": [835, 294], "cap right outer": [910, 314], "hall left bottom to hall left top": [[831, 490], [831, 330]], "hall left bottom": [831, 540], "hall right bottom to hall right top": [[899, 360], [899, 335]], "shops top left": [832, 385]
   },
   "N": {
+   "board left top": [711, 750], "board right top": [841, 750], "board right bottom": [841, 766], "board left bottom": [711, 766],
    "shop right bottom to shop right top": [[718, 850], [718, 720]], "cap left wall": [745, 703], "cap left outer": [762, 703], "cap right outer": [790, 711], "hall left bottom to hall left top": [[766, 742], [766, 722]], "hall right bottom to hall right top": [[778, 742], [778, 726]], "shop right top": [720, 708]
   },
   "O": {"shop right bottom to shop right top": [[699.5, 730], [699.5, 706]], "cap left wall": [729, null]}
