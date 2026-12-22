@@ -8,9 +8,12 @@ from math import pi, cos, sin, ceil
 from grades import bench
 from middle_distance import tree
 
-WIDTH, LENGTH = 7.68, 18.28
+WIDTH, LENGTH = 7.0, 18.28
 FLOOR, EAVE, RIDGE = -37.62, -33.45, -31.08
 FRONT_OFFSET = 1.87
+# S shows the spire and the gable half a metre north of point 332. T and AL
+# leave this open. Metres to add to the solved point.
+SHIFT = 0, .475, .09
 
 def grade(x,y,z):
     return bench("methodist",x,y,z,FLOOR)
@@ -20,7 +23,7 @@ def build(t):
     t.chunk()
     B,F,L=t.box,t.face,t.pole
     verts,indices,_=t.bins["base"]
-    tx,cy,tip=t.CP[332]
+    tx,cy,tip=t.CP[332]+SHIFT
     front=tx-FRONT_OFFSET
     t.footprints.append([front+LENGTH/2,cy,WIDTH,LENGTH,-pi/2])
     t.block(front+LENGTH/2,cy,LENGTH,WIDTH)
@@ -75,7 +78,7 @@ def build(t):
             B(4,u,v-.114,base+height+.075,width+.37,.27,.102)
             B(19,u,v-.116,base+height+.178,width+.42,.30,.034)
         for sign in (-1,1):
-            sash(x+sign*1.97,y,z+.84,1.01,2.39,6 if early else 8)
+            sash(x+sign*2.05,y,z+.84,1.01,2.39,6 if early else 8)
         # Light double doors, narrow dark trim and a shallow pediment.
         B(16,x,y-.093,z,2.03,.216,3.46)
         B(3,x,y-.203,z,1.74,.085,3.31)
@@ -131,7 +134,7 @@ def build(t):
                     L(4,(X,Y,cap+.37),(X,Y,cap+1.29),.261,.014,4)
             return
         # Pale tapered faces divided by the dark ribs visible in SPL 2216.
-        radius=1.235
+        radius=.98
         crown=tip-.8
         def spoke(i,rad,z):
             u=pi/8+i*pi/4
@@ -151,7 +154,7 @@ def build(t):
     # active faces for sightline tests, picking and drawing together.
     start,n=len(verts),len(indices)
     hall(front,cy,WIDTH,LENGTH,FLOOR,EAVE,RIDGE)
-    tower(tx,cy,RIDGE-1.34,-27.91,1.48)
+    tower(tx,cy,RIDGE-1.34,-27.91,1.43)
     # Roof ladder and a small stove flue visible behind the parsonage.
     u=tx+4.24
     for sign in (-1,1):

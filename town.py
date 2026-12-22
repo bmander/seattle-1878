@@ -725,7 +725,10 @@ A,B=CP[195],CP[174];x,y=(A[:2]+B[:2])/2
 rotate(x,y,math.atan2(A[1]-B[1],A[0]-B[0])-pi/2)
 shop('E',x,y,np.linalg.norm(A[:2]-B[:2]),A[2],'PROVISIONS');rotate()
 mask=0
-shop('W',-306.82,-427,12.08,-37.94,'')
+# The Elephant Store, S082, is in measured.py. Keep the draws of its former paint and glass.
+rand.randrange(7);rand.randrange(4)
+for floor in range(2):
+ for n in (5,6,6,5,6,6,3)[:6+floor]:rand.randrange(n)
 shop('W',-306.76,-481,17.68,-40.9,'HARDWARE')
 chunk()
 for x,y,z,txt,rot in [(-307.446,-478.467,-40.931,'HARDWARE',0),(-326.76,-513.36,-43.14,'GROCERIES',0)]:
@@ -756,15 +759,6 @@ for sign in [-1,1]:
   pole(5,(x+.49*cos(a),Y,z+.49*sin(a)),(x+.57*cos(a),Y,z+.57*sin(a)),.025)
  for a,r in [(.42,.34),(2.22,.495)]:
   pole(5,(x,Y,z),(x+r*cos(a),Y,z+r*sin(a)),.035)
-# Balustrade above covered sidewalk at the Elephant Store
-for x,y in [(-308.54,-427)]:
- z=land(-306 if y==-427 else -305.56,y)+.43+2.96+1
- box(1,x,y,z,.105,12,1*.105)
- for j in range(7):
-  t=y-6+2*j
-  box(1,x,t,z-1,.125,.125,1.05)
-  if j<6:
-   for a in [0,1]:pole(1,(x,t,z-a),(x,t+2,z-1+a),.051)
 x,y,z=CP[322]
 bins[tile][2].append(['ELEPHANT STORE',x-.91,y-2.35,z-.31,'W',4.71,.79,0])
 box(1,x,y-.11,z-.1,.21,.22,.11)

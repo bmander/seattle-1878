@@ -164,8 +164,8 @@
   "pads": [[-192, -430, 6.9, 5.0, -35.96], [-154.8, -433, 3.9, 8.0, -30.67]]}
 },
 "ridge_pads": {
- "note": "Level house pads under three measured ridge ends, lava.py. Rows are [x, y, width, depth, elevation, distance to regain the slope].",
- "pads": [[-133.7, -455.17, 9.6, 6.72, -31.91, 14], [-140.59, -483.67, 8.6, 6.48, -34.37, 14], [5.65, -343.62, 11.2, 8.76, -11.19, 23]]
+ "note": "Level house pads, lava.py. The first is S429 in measured.py, the others are under measured ridge ends. Rows are [x, y, width, depth, elevation, distance to regain the slope].",
+ "pads": [[-138.7, -456.5, 9.9, 7.6, -33.5, 12], [-140.59, -483.67, 8.6, 6.48, -34.37, 14], [5.65, -343.62, 11.2, 8.76, -11.19, 23]]
 },
 "school_yard": {
  "note": "Third Avenue school, schoolhouse.py. Matches the low skirt in AB.",
@@ -311,12 +311,15 @@
  }
 },
 "second_avenue": {
- "note": "Ground given by its height, town.py. Rows are [x, y, elevation], or null where the ground stays. The circled heights of 1888 at Second and at Front agree with the feet of houses and fences in V, W and AY. The first estimate had Second at University 5 m too high.",
+ "note": "Ground given by its height, town.py. Rows are [x, y, elevation], or null where the ground stays. The circled heights of 1888 at Second and at Front agree with the feet of houses and fences in V, W and AY. The first estimate had Second at University 5 m too high. Below Sixth and Columbia the feet of three houses in S and T, with AL, stand 6 to 7 m above the first estimate. The printed 214 ft at the crossing agrees.",
  "slopes": {
   "Spring to Union": {"x": [-300, -149], "y": [-84, 196], "kept": [[-196, -171.5, -99, -84]],
    "levels": [[-210, 54, -30.6], [-212, -39, -31.5], [-210, 187, -24.5], [-203, 136, -24.5], [-203, 74, -27.7], [-203, 28, -29.8], [-192, -69, -27.4], [-196, 32, -28.3], [-170.8, 99, -24.8], [-152.9, 113, -23.6], [-176.3, 71, -24.9], [-176.7, 23.5, -26.9], [-184, -1.7, -26.7], [-180.5, -25, -25.0], [-158, 99.7, -23.0], [-155.8, 3.5, -22.6], [-189, 161, -24.3], [-191.4, 147.6, -24.6], [-227, 143, -26.9], [-287, 35.5, -32.5], [-281, 7.2, -32.3], [-267.6, -26, -34.4], [-268, 169, -26.0], [-260.8, 152, -26.1]]},
   "Front at Pike": {"x": [-318, -262], "y": [222, 340], "kept": [],
-   "levels": [[-293, 297, -20.7], [-290.5, 290, -19.9], [-286, 209, -25.0], [-293, 324, -19.6], [-306, 315, -22.1], [-268, 290, null], [-268, 320, null], [-275, 250, null]]}
+   "levels": [[-293, 297, -20.7], [-290.5, 290, -19.9], [-286, 209, -25.0], [-293, 324, -19.6], [-306, 315, -22.1], [-268, 290, null], [-268, 320, null], [-275, 250, null]]},
+  "Columbia below Sixth": {"x": [78, 169], "y": [-490, -375], "kept": [],
+   "levels": [[133, -430, 9.5], [133, -437, 9.6], [131, -442, 9.6], [146, -450.5, 9.0], [155, -416, 10.0], [155, -437, 9.6],
+    [84, -415, null], [84, -450, null], [90, -385, null], [90, -480, null], [120, -478, null], [150, -482, null], [125, -384, null], [160, -384, null]]}
  }
 },
 "outskirts": {

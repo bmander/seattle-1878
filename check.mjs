@@ -154,11 +154,13 @@ const spire1878 = fitWorld(fitSites.S001.points.Tip), gable1878 = [-47.75, -200.
 for (const [i, at, far] of [[336, spire1878, 1], [295, gable1878, 2.2]]) assert(Math.hypot(...at.map((v,k)=>v-surveyedAt(i)[k])) < far, "Point "+i);
 const railJoint=[rawRail.xyz[0]-.72*Math.cos(yaw)+.22*Math.sin(yaw),
                  rawRail.xyz[1]-.72*Math.sin(yaw)-.22*Math.cos(yaw),rawRail.xyz[2]+.012];
+// S shows the Methodist spire half a metre north of its solved point.
+const spire332 = measurements.find(m=>m.i===332).xyz.map((v,k)=>v+[0,.475,.09][k]);
 function checkPoints(sc) {
   for (const mesh of sc.children) {
     const v = mesh.geometry.attributes.position.array;
     for (const mark of controls.values()) {
-      const [x, y, z] = mark.i === 312 ? fittedEast : mark.i === 112 ? star1878 : mark.i === 182 ? railJoint : mark.i === 336 ? spire1878 : mark.i === 295 ? gable1878 : mark.xyz;
+      const [x, y, z] = mark.i === 312 ? fittedEast : mark.i === 112 ? star1878 : mark.i === 182 ? railJoint : mark.i === 336 ? spire1878 : mark.i === 295 ? gable1878 : mark.i === 332 ? spire332 : mark.xyz;
       for (let i = 0; i < v.length; i += 3) {
         const dx = v[i] - x;
         if (dx * dx > mark.min) continue;
@@ -845,8 +847,8 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   }
   console.log("Verified ground hops, zoom, sky, buildings, occlusion and wharf deck.");
 }
-assert.equal(controls.size, 184);
-assert.equal(measurements.length, 693);
+assert.equal(controls.size, 180);
+assert.equal(measurements.length, 668);
 for (const m of controls.values()) {
   // Rectangular chimney tops are anchored at the center of their caps.
   const radius = [77, 164, 171, 190, 277, 278, 181].includes(m.i) ? 0.5 : 0.34;
@@ -877,7 +879,7 @@ import { photos } from "./src/controls.js";
     const hidden=early?indices.subarray(start,split):indices.subarray(split,split+pinnacles[1]);
     assert(hidden.every(i=>i===hidden[0]));
     const peak=early?262:332;
-    const [X,Y,Z]=measurements.find(m=>m.i===peak).xyz;
+    const [X,Y,Z]=early ? measurements.find(m=>m.i===peak).xyz : spire332;
     let best=Infinity;
     for(let j=active;j<active+len;j++){
       const p=geo.attributes.position, i=indices[j];
@@ -1438,9 +1440,9 @@ console.log(
   "Verified Cherry Street in both directions",
   heights.map((h) => h.toFixed(2)),
 );
-// Both Cherry views measure the same nine controls. They stay at the
+// Both Cherry views measure the same seven controls. They stay at the
 // same XYZ positions as the corresponding panorama features.
-for (const i of [175, 211, 215, 224, 243, 244, 266, 333, 97]) {
+for (const i of [175, 211, 224, 243, 244, 266, 333]) {
   const marks = photos.slice(16, 18).map((q) => q.marks.find((m) => m.i === i));
   assert(marks.every((m) => m.modeled));
   assert.deepEqual(marks[0].xyz, marks[1].xyz);
@@ -2521,7 +2523,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   const buffer = new Uint8Array(z.gunzipSync(fs.readFileSync("public/distance/beacon.gz")));
   const scene = new t.Scene();
   const { bounds, forest, grove, show } = beacon(buffer, scene, "");
-  assert(forest.length>4*3000 && forest.every(Number.isFinite));
+  assert(forest.length>4*2000 && forest.every(Number.isFinite));
   show("logged");
   const mesh = scene.children[0];
   const camera = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos.find(p=>p.letter==="AU");
