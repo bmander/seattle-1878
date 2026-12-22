@@ -302,5 +302,8 @@
  {"id": "J302", "at": [6577, 4038], "what": "gabled board building on the wharf", "is": "S1549", "why": "The print draws the wharves and the point out of scale. Matched by the order along the street and the wharf."},
  {"id": "J303", "at": [6523, 4049], "what": "low lean-to at its west side", "is": "S1550", "why": "The print draws the wharves and the point out of scale. Matched by the order along the street and the wharf."},
  {"id": "J304", "at": [8367, 4288], "what": "small gabled shed at the edge of the works wharf", "is": "S1703", "why": "The print draws the wharves and the point out of scale. Matched by the order along the street and the wharf."},
- {"id": "J305", "at": [8536, 4178], "what": "gabled warehouse on the southernmost wharf", "is": "S1704", "why": "The print draws the wharves and the point out of scale. Matched by the order along the street and the wharf."}
+ {"id": "J305", "at": [8536, 4178], "what": "gabled warehouse on the southernmost wharf", "is": "S1704", "why": "The print draws the wharves and the point out of scale. Matched by the order along the street and the wharf."},
+ {"id": "J306", "at": [8006, 3885], "what": "broad low house on the garden point at the tide flats", "is": "S1705"},
+ {"id": "J307", "at": [7962, 3612], "what": "tiny house at the corner of Main", "is": "S1706"},
+ {"id": "J308", "at": [8541, 3462], "what": "small shed beside the stack of the gas works", "is": "S1707", "why": "The print draws the point out of scale. It stands beside the retort house."}
 ]

@@ -39,7 +39,7 @@ A record. Only the first group is required. Metres, in the frame of town.py.
      "ridge": "in",               gable end on the front; "across" runs along the front
      "wall": 3.2, "rise": 2,      metres from floor to eave, eave to ridge
      "floor": -30.2,              elevation, otherwise .5 m above the ground at the middle
-     "front": "house",            or shop (false front and shop windows), barn, shed
+     "front": "house",            or shop (false front and shop windows), barn, shed, tank (no openings)
      "piles": 4,                  stands on a deck with piles of this length instead of a footing
      "porch": "full",             or door, none. "balcony": true adds an upper gallery
      "chimneys": 1, "paint": 2, "trim": 4, "columns": 2,
@@ -200,6 +200,8 @@ def pieces(row, floor):
                                  z=[floor, floor+3.05], transom=.45, panes=2, doors=[n//2+1], trim=trim)
             if row.get('title'):
                 made['board'] = dict(kind='sign', text=row['title'], x=[l+w*.12, l+w*.88], z=[floor+3.25, floor+3.95], out=.3)
+        if front == 'tank':
+            return eave
         if front == 'shed' or front == 'barn' and main:
             made[name+'door'] = dict(kind='opening', x=[l+w*.5-min(1.4, w*.3), l+w*.5+min(1.4, w*.3)], z=[floor, floor+min(3, wall-.3)], trim=trim)
             if front == 'shed':
@@ -235,7 +237,7 @@ def pieces(row, floor):
     eave = block('', 0, 0, w, d, row, True)
     for i, wing in enumerate(row.get('wings', []), 1):
         block(f'wing {i} ', *wing['at'], *wing['size'], wing, False)
-    porch = row.get('porch', 'none' if front in ('barn', 'shed') else 'full' if front == 'shop' else 'door')
+    porch = row.get('porch', 'none' if front in ('barn', 'shed', 'tank') else 'full' if front == 'shop' else 'door')
     if porch != 'none':
         c = sum(made['door']['x'])/2 if 'door' in made else w/2
         x, out = ([.05, w-.05], 2) if porch == 'full' else ([max(0, c-1.1), min(w, c+1.1)], 1.3)
@@ -248,7 +250,7 @@ def pieces(row, floor):
         if row.get('balcony'):
             made['gallery'] = dict(kind='awning', x=x, top=top+2.9, out=out, rise=.35, foot=top+.1, posts=made['porch']['posts'], trim=trim)
     ridge = made['roof'].get('ridge', eave) if 'roof' in made else eave
-    for i in range(row.get('chimneys', 0 if front in ('barn', 'shed') else 1)):
+    for i in range(row.get('chimneys', 0 if front in ('barn', 'shed', 'tank') else 1)):
         made[f'chimney {i+1}' if i else 'chimney'] = dict(kind='chimney', x=w*(.5 if i % 2 == 0 else .72), y=d*(.68 if i == 0 else .3), z=[eave-.3, ridge+.9])
     # Lamps in a few windows, always the same ones. The walk is at dusk.
     if front in ('house', 'shop'):

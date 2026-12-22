@@ -626,7 +626,11 @@ Streets and cleared land beyond the surveyed streets come from Glover's print of
 
 ### Where the photographs and the print disagree
 
-All 956 buildings of the print have a place in the model.
+All 964 buildings that we count on the print have a place in the model. A second pass over the whole print, with every counted building marked, added eight to the first count. Three of those already stood in the model.
+
+A [newspaper notice of Glover’s sketch](https://pauldorpat.com/2009/10/13/another-edge-clipping-1878/) gives it “more than 1,200 buildings”. The notice was written to win subscribers for the print. The count here takes a house and its wings as one building, and counts only what the lithograph shows. We have found no list of the buildings of 1878 to settle the difference.
+
+S1708 is a small tower on the wharf at Columbia. S, of 1880 or 1881, shows none there. No photograph dated 1878 covers its place, so the print decides.
 
 A photograph overrules the print only when it was taken in 1878, and only for the ground it shows. Four buildings stand where a photograph of another date shows open ground. AR (1865–81) is older than the views W and Z. B is dated 1877 or later and AP about 1880. So S823, S1068, S1069 and S1676 follow the print, and the 1884 map where it shows them. AP, AR and B look past them.
 

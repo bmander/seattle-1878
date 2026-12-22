@@ -13,6 +13,7 @@ import json
 
 import glover
 import houses
+from pioneer_place import world
 
 STEP = 13
 # Land with hand-made planting, from photographs: left as it is.
@@ -57,6 +58,10 @@ def build(t):
     built = Index(lots, lambda r: (r[0]-r[2]/2-14, r[1]-r[3]/2-14, r[0]+r[2]/2+14, r[1]+r[3]/2+14))
     lines = [(p, q, r['width']/2) for r in plan['roads'] for p, q in zip(r['points'], r['points'][1:])]
     lines += [(p[:2], q[:2], w) for p, q, w in t.roads]
+    creek = t.place['creek']
+    course = [world(u, v) for u, v, _ in creek['profile']]
+    lines += [(p, q, .6) for p, q in zip(course, course[1:])]
+    lines += [(world(l, (a+b)/2), world(r, (a+b)/2), (b-a)/2) for l, r, a, b, _ in (creek['bridge'], creek['main'])]
     ways = Index(lines, lambda r: (min(r[0][0], r[1][0])-14, min(r[0][1], r[1][1])-14, max(r[0][0], r[1][0])+14, max(r[0][1], r[1][1])+14))
     photos = json.loads(Path('public/survey/controls.json').read_text())['photos']
     sights = [(p['cam'], m['xyz']) for p in photos for m in p['marks']]

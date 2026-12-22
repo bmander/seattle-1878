@@ -144,5 +144,6 @@
  {"id": "P144", "at": [5235, 3128], "what": "one and a half storeys, cross gable, wing", "is": "S381"},
  {"id": "P145", "at": [5315, 3132], "what": "one storey, gable, trellised porch", "is": "S375"},
  {"id": "P146", "at": [5400, 3140], "what": "cross gables, wing", "is": "S376"},
- {"id": "P147", "at": [5470, 3147], "what": "mansard tower and a long lower wing with porches", "is": "S884"}
+ {"id": "P147", "at": [5470, 3147], "what": "mansard tower and a long lower wing with porches", "is": "S884"},
+ {"id": "P148", "at": [4966, 3548], "what": "number 5, four storeys on the water side, stair at the back", "is": "S064", "why": "The print draws the shore out of scale. Matched by the order along Front."}
 ]

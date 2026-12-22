@@ -48398,6 +48398,221 @@
   },
   {
    "type": "Feature",
+   "id": "S1705",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33197909,
+        47.59912614
+       ],
+       [
+        -122.33197909,
+        47.5990452
+       ],
+       [
+        -122.33188599,
+        47.5990452
+       ],
+       [
+        -122.33188599,
+        47.59912614
+       ],
+       [
+        -122.33197909,
+        47.59912614
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1705",
+    "name": "Low house on the garden point",
+    "district": "Jackson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "",
+    "notes": "A broad low house stands on a planted point at the edge of the tide flats. It is known only from Glover's view of 1878. The later map puts this place over the flats, so the house stands on piles here. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Doors and windows.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1706",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33004931,
+        47.60009569
+       ],
+       [
+        -122.32999079,
+        47.60009569
+       ],
+       [
+        -122.32999079,
+        47.60013526
+       ],
+       [
+        -122.33004931,
+        47.60013526
+       ],
+       [
+        -122.33004931,
+        47.60009569
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1706",
+    "name": "Tiny house on Main east of South Fourth",
+    "district": "Main Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "",
+    "notes": "A tiny house stands at the edge of Main Street. It is known only from Glover's view of 1878. It is set east of the creek, about 12 m from its place on the print. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Doors and windows.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1707",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32805312,
+        47.59905546
+       ],
+       [
+        -122.32805312,
+        47.59901768
+       ],
+       [
+        -122.32800524,
+        47.59901768
+       ],
+       [
+        -122.32800524,
+        47.59905546
+       ],
+       [
+        -122.32805312,
+        47.59905546
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1707",
+    "name": "Shed beside the gas works stack",
+    "district": "Gas works",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "",
+    "notes": "A small shed stands beside the stack of the retort house. It is known only from Glover's view of 1878. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Doors and windows.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1708",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33527574,
+        47.60302973
+       ],
+       [
+        -122.33525573,
+        47.60300849
+       ],
+       [
+        -122.33522432,
+        47.60302202
+       ],
+       [
+        -122.33524433,
+        47.60304326
+       ],
+       [
+        -122.33527574,
+        47.60302973
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1708",
+    "name": "Tower on the wharf at Columbia",
+    "district": "Waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "",
+    "notes": "Glover draws a small closed box on a tower of braced posts behind the wharf buildings. It may have held a water tank. Peterson’s S, of 1880 or 1881, shows no tower here. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Use. Exact place and size. Height. Bracing.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1709",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3335746,
+        47.60235548
+       ],
+       [
+        -122.33354817,
+        47.60232742
+       ],
+       [
+        -122.33351676,
+        47.60234095
+       ],
+       [
+        -122.3335432,
+        47.60236902
+       ],
+       [
+        -122.3335746,
+        47.60235548
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1709",
+    "name": "Small shed behind the shops on Front",
+    "district": "Front Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "",
+    "notes": "Glover draws a small shed here. The 1884 plan has one of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Door.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
    "id": "S1711",
    "geometry": {
     "type": "MultiPolygon",
