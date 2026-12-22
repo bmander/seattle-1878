@@ -27310,24 +27310,24 @@
      [
       [
        [
-        -122.32991494,
-        47.60225205
+        -122.32994696,
+        47.60224252
        ],
        [
-        -122.32987207,
-        47.60220653
+        -122.3298998,
+        47.60219245
        ],
        [
-        -122.32982047,
-        47.60222876
+        -122.32985045,
+        47.60221371
        ],
        [
-        -122.32986335,
-        47.60227428
+        -122.32989761,
+        47.60226378
        ],
        [
-        -122.32991494,
-        47.60225205
+        -122.32994696,
+        47.60224252
        ]
       ]
      ]
@@ -27335,12 +27335,12 @@
    },
    "properties": {
     "id": "S1053",
-    "name": "Gabled house on Jefferson above the courthouse",
+    "name": "Shed on Jefferson above the courthouse, west",
     "district": "Jefferson Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "T",
-    "notes": "Glover draws three small sheds on Jefferson below Fourth. A photograph of about 1880 or later shows a white house with its gable to the west here, two windows above and two openings below. The 1884 plan has a building of this width on the same ground. The house may have replaced one of the sheds. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Depth. Back. Whether the house stood by 1878.",
+    "views": "",
+    "notes": "One of three sheds that Glover draws on Jefferson below Fourth. The 1884 plan has several small buildings there. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Which small building of 1884 it is.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -35152,48 +35152,48 @@
      [
       [
        [
-        -122.32813206,
-        47.60282183
+        -122.32811777,
+        47.60280666
        ],
        [
-        -122.32807061,
-        47.60275659
+        -122.32805632,
+        47.60274142
        ],
        [
-        -122.32795844,
-        47.60280492
+        -122.32794415,
+        47.60278975
        ],
        [
-        -122.32801989,
-        47.60287016
+        -122.3280056,
+        47.60285499
        ],
        [
-        -122.32813206,
-        47.60282183
+        -122.32811777,
+        47.60280666
        ]
       ]
      ],
      [
       [
        [
-        -122.32801918,
-        47.6028694
+        -122.32800489,
+        47.60285423
        ],
        [
-        -122.32796201,
-        47.60280871
+        -122.32794772,
+        47.60279354
        ],
        [
-        -122.32791715,
-        47.60282804
+        -122.32790285,
+        47.60281287
        ],
        [
-        -122.32797431,
-        47.60288873
+        -122.32796002,
+        47.60287356
        ],
        [
-        -122.32801918,
-        47.6028694
+        -122.32800489,
+        47.60285423
        ]
       ]
      ]
@@ -35305,48 +35305,48 @@
      [
       [
        [
-        -122.32866081,
-        47.60263988
+        -122.32866009,
+        47.60263912
        ],
        [
-        -122.32871512,
-        47.60269753
+        -122.32870725,
+        47.60268919
        ],
        [
-        -122.32882279,
-        47.60265114
+        -122.32881493,
+        47.60264279
        ],
        [
-        -122.32876849,
-        47.60259349
+        -122.32876777,
+        47.60259273
        ],
        [
-        -122.32866081,
-        47.60263988
+        -122.32866009,
+        47.60263912
        ]
       ]
      ],
      [
       [
        [
-        -122.32872745,
-        47.60269222
+        -122.32871959,
+        47.60268387
        ],
        [
-        -122.32878176,
-        47.60274987
+        -122.3287739,
+        47.60274152
        ],
        [
-        -122.32886476,
-        47.60271411
+        -122.3288412,
+        47.60271253
        ],
        [
-        -122.32881046,
-        47.60265646
+        -122.32878689,
+        47.60265488
        ],
        [
-        -122.32872745,
-        47.60269222
+        -122.32871959,
+        47.60268387
        ]
       ]
      ]
@@ -35358,8 +35358,8 @@
     "district": "Cherry to Terrace",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a gabled house of two storeys on the steep slope below Jefferson, with a high basement and a second wing on the north. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Depth. Heights. Rear walls and paint.",
+    "views": "T",
+    "notes": "A photograph of 1880 or later shows this white house on the steep slope below Jefferson, its gable to the west with two windows in it and two openings below. Glover draws a high basement and a second wing on the north, where the photograph shows only something low. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. North wing. Basement. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },

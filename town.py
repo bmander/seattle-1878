@@ -153,7 +153,18 @@ drop=RBFInterpolator([p[:2] for p in hollow],[p[2] for p in hollow],kernel='line
 def lowered(x,y):
  w=min(1,(x+245)/14,(-86-x)/12,(y-112)/14,(292-y)/14)
  return 0 if w<=0 else w*w*(3-2*w)*min(0,float(drop([[x,y]])[0]))
-grid=[[round(profile(x,y)+settled(x,y)+lifted(x,y)+lowered(x,y),3) for x in xs] for y in ys]
+# The steep blocks from James to Mill, by the printed heights and T.
+steep=grades["jefferson"]
+slope_south=RBFInterpolator([p[:2] for p in steep["levels"]],[p[2] for p in steep["levels"]],kernel='linear',smoothing=0)
+def surface(x,y):
+ h=profile(x,y)+settled(x,y)+lifted(x,y)+lowered(x,y)
+ w=min([1]+[side for at,lohi,ease in ((x,steep["x"],steep["ease_x"]),(y,steep["y"],steep["ease_y"]))
+            for side in ((at-lohi[0])/ease[0],(lohi[1]-at)/ease[1])])
+ # Mill and the creek beyond it keep the levels of good_help.py.
+ w=min(w,(pioneer_place.local(x,y)[1]-1)/14)
+ if w<=0:return h
+ return h+w*w*(3-2*w)*(float(slope_south([[x,y]])[0])-h)
+grid=[[round(surface(x,y),3) for x in xs] for y in ys]
 def land(x,y):
  if x< -325:
   if not (apron[0]<=x and apron[1]<=y<=apron[3]):return -51.65

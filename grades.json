@@ -216,6 +216,11 @@
    [595, -387, -49], [680, -390, -33], [760, -350, -21], [928, -345, -4], [1086, -298, 2],
    [1390, -1000, 35], [1390, -780, 27], [1400, -580, 11], [1000, -1170, -26]]}
 },
+"jefferson": {
+  "note": "Between Third and Fifth from James to Mill, town.py. Rows are [x, y, elevation]. The first estimate had a false ridge here, 12 m above the 80 ft printed at Fourth and Jefferson in 1888. T shows the courthouse and the gable of S1329 on the lower slope. The levels are the printed heights, the Mill readings of good_help.py and the foot of the courthouse in T. Along James the last three keep the ground under the Baptist church and the Terry home, which the photographs fix 4 to 6 m above the heights printed there.",
+  "levels": [[-25, -694, -30.62], [-26, -784, -30.62], [75, -698, -16.9], [89, -788, -19.95], [-113, -745, -39.76], [-195, -693, -44.64], [-107, -712, -34.2], [71, -603, -10.5], [-24, -600, -16.2], [-125, -598, -30.1], [-93, -596, -27.4]],
+  "x": [-142, 80], "ease_x": [25, 18], "y": [-832, -604], "ease_y": [40, 56]
+ },
 "outskirts": {
  "note": "Beyond the walkable town, farfield.py. The modern relief is bent to pass through these levels and fades back to itself away from them.",
  "levels": {

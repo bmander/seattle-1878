@@ -640,7 +640,7 @@ The same rule leaves out S251, S252 and S277, below, which the print does not dr
 
 Peterson’s view of 1878 and F, of June 1878, were searched for buildings that the model lacked. F had none. Peterson’s view had three small sheds on the shore that Glover leaves out: S1718, S1719 and S1734. It also moved S801, S803–S806 and S814, up to 15 m, from their places on the print.
 
-The houses away from the photographed streets were tested against every camera in the set. A line of sight reached 159 of those that rested on the print, and 142 of these were large enough in a photograph to look at. Thirty could be told for certain or nearly so, and now follow the photograph in shape, place or both. So does S1532, which touches one of them. Trees, blur, nearer roofs, or a choice between two buildings leave the others as the print has them. The scan showed S1329 and S1344 to be claimed for photographs that show other houses, so they are back on the print. S459 and S469 had been drawn from the gables of S865 and S1012. They are now the low house and the shed that the print draws there.
+The houses away from the photographed streets were tested against every camera in the set. A line of sight reached 159 of those that rested on the print, and 142 of these were large enough in a photograph to look at. Twenty-nine could be told for certain or nearly so, and now follow the photograph in shape, place or both. So does S1532, which touches one of them. Trees, blur, nearer roofs, or a choice between two buildings leave the others as the print has them. S1344 had been claimed for photographs that show another house, so it is back on the print. S459 and S469 had been drawn from the gables of S865 and S1012. They are now the low house and the shed that the print draws there.
 
 F, of June 1878, shows a fence, a garden or grass where the print puts S882, S883, S1354 and S1355. A place read from the print can be 12 m out, and trees and roofs hide ground that near. So the four stay, and their records say it.
 
@@ -649,6 +649,10 @@ Of the 703 houses in `houses/`, 551 rest on the print alone for their shape. The
 ### Older estimates checked against the photographs
 
 Fourteen early sites below Pike and at University stood on guessed depths. Drawn over V, W, X, Y and Z, nine had nothing to show for them. S282, S283 and S292 stood on open field, S280 matched no roof, S329 and S335 repeated S851 and S828, and S332–S334 were roofs further off. They are gone. S281, S284, S285, S286 and S330 are rebuilt from the photographs in `houses/campus.json`.
+
+The first model had a false ridge between Third and Fifth south of James. At Fourth and Jefferson it stood 12 m above the 80 ft printed there in 1888. T gives an independent check. On the lower slope the gable of S1329 falls on the white gable in T without being moved, where before it stood 8 m too high, and the courthouse meets its own foot. `jefferson` in `grades.json` lowers the ground.
+
+Elsewhere the ground still differs from the heights printed in 1888 and 1893. It is up to 6 m higher along Third and Fourth from Marion to James, and 2 to 5 m off at some crossings of Second and on Denny Hill. There the photographs of surveyed houses fix the older ground, or disagree among themselves, and the streets may have been cut before the maps were made.
 
 The ground between Second and Third at Union was about 3 m too high. V and X agree with the 100 and 114 ft printed at its corners in 1888. `below_union` in `grades.json` lowers it.
 
