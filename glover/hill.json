@@ -207,7 +207,7 @@
  {"id": "H212", "at": [7978, 3048], "what": "Small low building, gable to the west", "is": "S1400"},
  {"id": "H213", "at": [8000, 3100], "what": "One storey, gable to the south, low wing on the north", "is": "S1401"},
  {"id": "H214", "at": [7972, 2826], "what": "One and a half storeys, gable to the south, porch with a rail to the west", "is": "S1402"},
- {"id": "H215", "at": [8080, 2847], "what": "One and a half storeys over a high basement, gable to the west, small wing on the south", "is": "S1403"},
+ {"id": "H215", "at": [8080, 2847], "what": "One and a half storeys over a high basement, gable to the west, small wing on the south", "is": "S164"},
  {"id": "H216", "at": [8165, 2862], "what": "Low house with gables to the west and south", "is": "S1404"},
  {"id": "H217", "at": [8217, 2818], "what": "Small shed", "is": "S1405"},
  {"id": "H218", "at": [8178, 2952], "what": "Cottage, gable to the west", "is": "S1406"},

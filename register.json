@@ -1947,56 +1947,6 @@
   "mesh": "town"
  },
  {
-  "id": "S164",
-  "name": "711 jefferson st",
-  "district": "Mill & Commercial",
-  "stage": "control",
-  "controls": [
-   {
-    "i": 1,
-    "id": "UXSF6MQR3PHZ6",
-    "feature": "711 Jefferson St"
-   }
-  ],
-  "views": [],
-  "notes": "",
-  "parts": [
-   [
-    304.72495,
-    -722.40761,
-    10,
-    14,
-    -2.13803
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S165",
-  "name": "77 jefferson west peak",
-  "district": "Mill & Commercial",
-  "stage": "control",
-  "controls": [
-   {
-    "i": 18,
-    "id": "A47YUXH7BBJHG",
-    "feature": "77 Jefferson west peak"
-   }
-  ],
-  "views": [],
-  "notes": "",
-  "parts": [
-   [
-    237.39139,
-    -687.50593,
-    10,
-    14,
-    -2.13803
-   ]
-  ],
-  "mesh": "town"
- },
- {
   "id": "S202",
   "name": "Yesler Hall",
   "district": "Front Street",
