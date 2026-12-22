@@ -2400,69 +2400,6 @@
   "mesh": "town"
  },
  {
-  "id": "S241",
-  "name": "Upper Cherry · gable 1",
-  "district": "Cherry & James",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "R"
-  ],
-  "notes": "",
-  "parts": [
-   [
-    -77.5,
-    -518.11,
-    7.4,
-    9,
-    -1.5708
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S242",
-  "name": "Upper Cherry · gable 2",
-  "district": "Cherry & James",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "R"
-  ],
-  "notes": "",
-  "parts": [
-   [
-    -52.5,
-    -528.7,
-    8.3,
-    9,
-    -1.5708
-   ]
-  ],
-  "mesh": "town"
- },
- {
-  "id": "S243",
-  "name": "Upper Cherry · gable 3",
-  "district": "Cherry & James",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "R"
-  ],
-  "notes": "",
-  "parts": [
-   [
-    -102.5,
-    -476.0,
-    8,
-    9,
-    -1.5708
-   ]
-  ],
-  "mesh": "town"
- },
- {
   "id": "S244",
   "name": "Savery residence",
   "district": "Denny Hill",

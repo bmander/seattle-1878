@@ -3937,135 +3937,6 @@
   },
   {
    "type": "Feature",
-   "id": "S241",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.3315469,
-        47.60361452
-       ],
-       [
-        -122.33149402,
-        47.60355838
-       ],
-       [
-        -122.33139307,
-        47.60360188
-       ],
-       [
-        -122.33144595,
-        47.60365801
-       ],
-       [
-        -122.3315469,
-        47.60361452
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S241",
-    "name": "Upper Cherry · gable 1",
-    "district": "Cherry & James",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "R",
-    "notes": "",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S242",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33119402,
-        47.60365841
-       ],
-       [
-        -122.33113471,
-        47.60359545
-       ],
-       [
-        -122.33103376,
-        47.60363895
-       ],
-       [
-        -122.33109307,
-        47.60370191
-       ],
-       [
-        -122.33119402,
-        47.60365841
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S242",
-    "name": "Upper Cherry · gable 2",
-    "district": "Cherry & James",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "R",
-    "notes": "",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S243",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33213037,
-        47.60381541
-       ],
-       [
-        -122.3320732,
-        47.60375473
-       ],
-       [
-        -122.33197225,
-        47.60379822
-       ],
-       [
-        -122.33202942,
-        47.6038589
-       ],
-       [
-        -122.33213037,
-        47.60381541
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S243",
-    "name": "Upper Cherry · gable 3",
-    "district": "Cherry & James",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "R",
-    "notes": "",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
    "id": "S244",
    "geometry": {
     "type": "MultiPolygon",
@@ -14345,6 +14216,73 @@
     "views": "AU",
     "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
     "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S242",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33106827,
+        47.60374086
+       ],
+       [
+        -122.3310354,
+        47.60370596
+       ],
+       [
+        -122.33095239,
+        47.60374172
+       ],
+       [
+        -122.33098526,
+        47.60377662
+       ],
+       [
+        -122.33106827,
+        47.60374086
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33101969,
+        47.60371273
+       ],
+       [
+        -122.33097682,
+        47.60366721
+       ],
+       [
+        -122.33090952,
+        47.60369621
+       ],
+       [
+        -122.33095239,
+        47.60374172
+       ],
+       [
+        -122.33101969,
+        47.60371273
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S242",
+    "name": "Two-storey house at Fourth and Cherry",
+    "district": "Cherry & James",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "",
+    "notes": "Glover draws a gabled house of two storeys on this corner in 1878, with a lower wing on the south. The map of 1884 has a dwelling of this outline. A photograph taken in the snow of January 1880 shows the corner bare, so the house of 1884 may be a later one. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows. Rear walls and paint.",
+    "source": "https://www.loc.gov/item/75696660/"
    }
   },
   {
@@ -38466,48 +38404,48 @@
      [
       [
        [
-        -122.32716248,
-        47.60597499
+        -122.3272436,
+        47.60601842
        ],
        [
-        -122.32708387,
-        47.60589154
+        -122.32721287,
+        47.6059858
        ],
        [
-        -122.32700872,
-        47.60592392
+        -122.32713436,
+        47.60601963
        ],
        [
-        -122.32708732,
-        47.60600737
+        -122.32716508,
+        47.60605225
        ],
        [
-        -122.32716248,
-        47.60597499
+        -122.3272436,
+        47.60601842
        ]
       ]
      ],
      [
       [
        [
-        -122.32717257,
-        47.60597064
+        -122.32728034,
+        47.60604738
        ],
        [
-        -122.3271397,
-        47.60593574
+        -122.32725104,
+        47.60601628
        ],
        [
-        -122.32708474,
-        47.60595942
+        -122.32718823,
+        47.60604334
        ],
        [
-        -122.32711761,
-        47.60599432
+        -122.32721753,
+        47.60607444
        ],
        [
-        -122.32717257,
-        47.60597064
+        -122.32728034,
+        47.60604738
        ]
       ]
      ]
@@ -38519,8 +38457,8 @@
     "district": "Upper First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low house with gables to the west and south. It stood between Seventh and Eighth, Columbia and Cherry. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "T",
+    "notes": "A photograph of 1880 or later shows a small white house here, the south half taller than the north. Glover draws the same two parts in 1878. It stood between Seventh and Eighth, Columbia and Cherry. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Doors and windows. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -41119,24 +41057,24 @@
      [
       [
        [
-        -122.33555226,
-        47.60141645
+        -122.33530659,
+        47.60133248
        ],
        [
-        -122.33555226,
-        47.601331
+        -122.33492091,
+        47.60133248
        ],
        [
-        -122.33513998,
-        47.601331
+        -122.33492091,
+        47.60141343
        ],
        [
-        -122.33513998,
-        47.60141645
+        -122.33530659,
+        47.60141343
        ],
        [
-        -122.33555226,
-        47.60141645
+        -122.33530659,
+        47.60133248
        ]
       ]
      ]
@@ -41148,8 +41086,8 @@
     "district": "Yesler's wharf",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A barn or warehouse with two wide openings stands on the wharf side of the Mill Street row. Its place comes from the map of 1884 and its size from Glover's view of 1878. Evidence: place from the 1884 map, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Heights. Doors and windows.",
+    "views": "T",
+    "notes": "A dark barn or warehouse with two wide openings stands on the wharf side of the Mill Street row. A photograph of 1880 or later shows its west gable, with a tall light opening in it, beside the gable of the next warehouse. The map of 1884 draws the building longer to the west. Its size comes from Glover's view and the map. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Length. West gable's opening. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -41162,24 +41100,24 @@
      [
       [
        [
-        -122.33561336,
-        47.6014084
+        -122.33536415,
+        47.60140816
        ],
        [
-        -122.33561336,
-        47.60133824
+        -122.33536415,
+        47.60133801
        ],
        [
-        -122.3355575,
-        47.60133824
+        -122.33530829,
+        47.60133801
        ],
        [
-        -122.3355575,
-        47.6014084
+        -122.33530829,
+        47.60140816
        ],
        [
-        -122.33561336,
-        47.6014084
+        -122.33536415,
+        47.60140816
        ]
       ]
      ]

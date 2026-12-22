@@ -278,11 +278,6 @@ def build(t):
  # A second hipped roof just down the slope from the Baptist cupola.
  home(-108.31,-535.92,11.17,10.72,-27.54,-20.22,-18.08,2,24,True,3)
  t.rotate();t.chunk()
- # The narrower gables midway up the rise in R are seen end-on.
- for x,y,w,rise in [(-82,-518.11,7.4,3.84),(-57,-528.7,8.3,3.74),(-107,-476,8,3.21)]:
-  z=land(x,y)+.64
-  home(x,y,w,9,z,z+3.88,z+3.88+rise,1,1,False,0)
-  chimney(x+6.15,y,z+4.18+rise)
  # Paling fences, hedges and gates. Follow the traced line of Cherry
  # independently of the local slope rather than using a flat strip.
  centerline=next(r['points'] for r in t.streets['roads'] if r['name']=='Cherry')

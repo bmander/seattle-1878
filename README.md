@@ -642,9 +642,13 @@ Peterson’s view of 1878 and F, of June 1878, were searched for buildings that 
 
 The houses away from the photographed streets were tested against every camera in the set. A line of sight reached 159 of those that rested on the print, and 142 of these were large enough in a photograph to look at. Twenty-nine could be told for certain or nearly so, and now follow the photograph in shape, place or both. So does S1532, which touches one of them. Trees, blur, nearer roofs, or a choice between two buildings leave the others as the print has them. S1344 had been claimed for photographs that show another house, so it is back on the print. S459 and S469 had been drawn from the gables of S865 and S1012. They are now the low house and the shed that the print draws there.
 
+Two buildings in T that had matched nothing were found later. The dark gable beside S1533 is the warehouse S1528, which stood 18 m too far west. The small white house above Seventh is S1388, moved 11 m north.
+
+S241, S242 and S243 were early guesses at gables in R. That photograph, of January 1880, shows bare snow at S241 and nothing in front of the bay-window house at S243. The print and the map of 1884 show nothing there either, so both are gone. S242 is now the house that the print draws at Fourth and Cherry, on the outline of 1884. R shows that corner bare too, so the house of 1884 may be a later one.
+
 F, of June 1878, shows a fence, a garden or grass where the print puts S882, S883, S1354 and S1355. A place read from the print can be 12 m out, and trees and roofs hide ground that near. So the four stay, and their records say it.
 
-Of the 703 houses in `houses/`, 551 rest on the print alone for their shape. Their doors, windows and heights are guesses, and each record says which.
+Of the 704 houses in `houses/`, 550 rest on the print alone for their shape. Their doors, windows and heights are guesses, and each record says which.
 
 ### Older estimates checked against the photographs
 
