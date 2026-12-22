@@ -1,0 +1,71 @@
+import * as T from "three";
+
+// Streets, clearings and yards beyond the surveyed streets, from glover.py.
+// A mask over the ground, red for wagon tracks and green for cleared land.
+const [left, bottom, wide, high] = [-1400, -1000, 2400, 2800], scale = 0.75;
+export const bounds = new T.Vector4(left, bottom, wide, high);
+
+function gap(x, y, [a, b], [c, d]) {
+  const u = c - a, v = d - b;
+  const t = Math.min(1, Math.max(0, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1)));
+  return Math.hypot(x - a - t * u, y - b - t * v);
+}
+function inside(x, y, ring) {
+  let odd = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [a, b] = ring[i], [c, d] = ring[j];
+    if (b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a) odd = !odd;
+  }
+  return odd;
+}
+
+// How freely the forest may grow: 0 on tracks and around houses, a few
+// survivors in cleared land, 1 beyond.
+export function growth({ roads, cleared }, parts) {
+  return (x, y) => {
+    if (parts.some(([a, b, w, d]) => Math.abs(a - x) < w / 2 + 12 && Math.abs(b - y) < d / 2 + 12)) return 0;
+    if (roads.some((r) => r.points.some((p, i) => i && gap(x, y, r.points[i - 1], p) < 9))) return 0;
+    return cleared.some((ring) => inside(x, y, ring)) ? 0.1 : 1;
+  };
+}
+
+export function mask({ roads, cleared }, parts) {
+  const canvas = document.createElement("canvas");
+  canvas.width = wide * scale;
+  canvas.height = high * scale;
+  const g = canvas.getContext("2d");
+  g.fillStyle = "black";
+  g.fillRect(0, 0, canvas.width, canvas.height);
+  g.setTransform(scale, 0, 0, scale, -left * scale, -bottom * scale);
+  g.globalCompositeOperation = "lighter";
+  g.lineCap = g.lineJoin = "round";
+  function trace(points) {
+    g.beginPath();
+    for (const p of points) g.lineTo(...p);
+  }
+  g.fillStyle = "rgb(0,190,0)";
+  for (const ring of cleared) {
+    trace(ring);
+    g.fill();
+  }
+  // Yards end softly. The filter would be ignored in some browsers.
+  g.fillStyle = "rgb(0,34,0)";
+  for (const [x, y, w, d] of parts)
+    for (const r of [4, 7, 10, 14]) {
+      g.beginPath();
+      g.ellipse(x, y, w / 2 + r, d / 2 + r, 0, 0, 7);
+      g.fill();
+    }
+  g.globalCompositeOperation = "lighten";
+  for (const { points, width } of roads)
+    for (const [w, c] of [[1.9, 90], [1.4, 160], [0.9, 255]]) {
+      trace(points);
+      g.strokeStyle = `rgb(${c},0,0)`;
+      g.lineWidth = width * w;
+      g.stroke();
+    }
+  const texture = new T.CanvasTexture(canvas);
+  texture.flipY = false;
+  texture.colorSpace = T.NoColorSpace;
+  return texture;
+}

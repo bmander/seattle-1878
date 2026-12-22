@@ -173,6 +173,8 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       reflectionVP: { value: new T.Matrix4() },
       seaTime: { value: 0 },
       streetField: { value: streetField() },
+      outskirts: { value: null },
+      reach: { value: null },
       hillCut: { value: false },
       earlyMill: { value: false },
       acrossLivery: { value: false },
@@ -197,7 +199,8 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
   }
   woodland(terrain.woods, material, scene);
   const campus = [...scene.children];
-  const landscape = horizon(shore, ranges, probe, material.uniforms, slope, city);
+  const { render: landscape, cover } = horizon(shore, ranges, probe, material.uniforms, slope, city);
+  scene.add(...cover);
   function renderWorld(eye) {
     landscape(renderer, eye);
     renderer.autoClear = false;
