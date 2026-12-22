@@ -25,12 +25,14 @@ lots = {
         (depth+1.26,spacing/2,2.52,spacing+wing)],
     'S274': [(gallery_w/2,gallery_d/2,gallery_w,gallery_d)],
     'S439': [(4.05,0,8.1,6.35),(9.8,0,3.4,4.35)],
-    'S440': [(4.9,0,9.8,7.15),(11.3,.64,3,4.35)],
+    'S440': [(3.4,0,6.8,5.4),(7.4,1.,1.2,3.)],
 }
 # AY is the best evidence for the intervening gable. Its assumed
 # setback fixes the range of the ray. Neither cottage is a survey fix.
+# S440 meets the gallery house at the same corner in AY and in G. The two
+# lines of sight put it farther back and make it shorter than first drawn.
 origins = {'S273':270, 'S274':324, 'S439':(-265.6,535.,8.4),
-           'S440':(-245.2,539.4,13.55)}
+           'S440':(-242.6,551.,14.42)}
 
 def base(key, cp):
     anchor = origins[key]

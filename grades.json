@@ -178,7 +178,7 @@
 "stewart_lots": {
  "note": "Shaved uphill edges on Stewart, stewart.py. The ground stops this far below the floor. S273 takes its floor from fit_stewart.py. The other two are estimates.",
  "below_floor": 0.31,
- "floors": {"S439": 1.33, "S440": 5.13}
+ "floors": {"S439": 1.33, "S440": 6.0}
 },
 "lower_town": {
  "note": "The nearly level ground south of Mill, in u and v. The viewer reads this record from the baked index (place.lowerTown).",

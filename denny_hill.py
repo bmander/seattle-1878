@@ -158,6 +158,29 @@ def build(t):
  def ridge(i,j,w,z,rise,n,porch):
   x,y,p=cp(i);u,v,h=cp(j)
   house(x,y,p,w,hypot(u-x,v-y),z,rise,atan2(x-u,v-y),n,porch=porch)
+ def moore(x,y,p):
+  # Peterson's view of 1878 and G both show a narrow gable, 6 m wide, with an
+  # open lean-to under a lower roof on the west. Its depth follows the ridge.
+  first=len(t.footprints)
+  w,d,z,rise=5.9,8,-5.2,2.9
+  house(x,y,p,w,d,z,rise,S,1)
+  # Pane draws of the larger house that stood here before.
+  for _ in range(19):rnd.randrange(7)
+  a,b=x-w/2-4.6,x-w/2
+  u,v=y+1.6,y+7.2
+  high,low=p-rise-.15,p-rise-1.95
+  t.rotate();t.chunk()
+  t.block((a+b)/2,(u+v)/2,b-a,v-u)
+  t.footprints.append([(a+b)/2,(u+v)/2,b-a,v-u,0])
+  B(22,(a+b)/2,(u+v)/2,z-4.1,b-a,v-u,4.1)
+  B(16,(a+b)/2,(u+v)/2,z-.12,b-a,v-u,.16)
+  B(22,(a+b)/2,v-.06,z,b-a,.12,low-z)
+  F(22,(a,v,low),(b,v,low),(b,v,high))
+  B(22,a+.06,(u+v)/2,z,.12,v-u,low-z)
+  F(15,(a-.25,u-.25,low),(b,u-.25,high),(b,v+.25,high),(a-.25,v+.25,low))
+  for q in (a+.08,(a+b)/2,b-.08):B(16,q,u+.08,z,.15,.15,low-z+(high-low)*(q-a)/(b-a))
+  t.refitted=t.refitted+t.footprints[first:]
+  reset()
  # V, W, X, Z. Two-end ridges retain their measured bearings.
  t.refitted=[]
  residences.build(t,fits)
@@ -179,7 +202,7 @@ def build(t):
  peak(304,5.45,8.95,-16.74,1.76,N,color=24)
  peak(237,7.32,10.83,-12.3,3.28,S,porch=1.74)
  peak(191,7.6,10.35,-12.27,3.32,W,porch=1.71)
- peak(72,10.33,13.09,-7.22,3.53,S,2)
+ moore(*cp(72))
  peak(73,2.85,3.36,-9.32,1.73,E,color=22,simple=True)
  # Keep the window-light sequence for the unaffected houses.
  for _ in range(27+27):rnd.randrange(7)
