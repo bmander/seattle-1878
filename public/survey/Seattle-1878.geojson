@@ -14393,24 +14393,24 @@
      [
       [
        [
-        -122.35097688,
-        47.61413385
+        -122.35095443,
+        47.61412006
        ],
        [
-        -122.35082078,
-        47.61404143
+        -122.35079832,
+        47.61402764
        ],
        [
-        -122.35076296,
-        47.61408609
+        -122.35074051,
+        47.6140723
        ],
        [
-        -122.35091906,
-        47.61417851
+        -122.35089661,
+        47.61416473
        ],
        [
-        -122.35097688,
-        47.61413385
+        -122.35095443,
+        47.61412006
        ]
       ]
      ]
@@ -14423,7 +14423,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "The print of 1878 shows a long building of two storeys with rows of small windows, end on to Vine above the beach. The insurance map of 1888 has a building of the same long shape on that lot. Its use is not known. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door. Use.",
+    "notes": "The print of 1878 shows a long building of two storeys with rows of small windows, end on to Vine above the beach. The insurance map of 1888 has a building of the same long shape on that lot. Its use is not known. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door. Use. Set two metres back from Vine Street.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -18429,48 +18429,48 @@
      [
       [
        [
-        -122.34231086,
-        47.61069794
+        -122.34232747,
+        47.61068545
        ],
        [
-        -122.34236289,
-        47.61072875
+        -122.34237951,
+        47.61071626
        ],
        [
-        -122.34244173,
-        47.61066784
+        -122.34245835,
+        47.61065535
        ],
        [
-        -122.3423897,
-        47.61063704
+        -122.34240632,
+        47.61062455
        ],
        [
-        -122.34231086,
-        47.61069794
+        -122.34232747,
+        47.61068545
        ]
       ]
      ],
      [
       [
        [
-        -122.34228683,
-        47.61072197
+        -122.34230344,
+        47.61070948
        ],
        [
-        -122.34232685,
-        47.61074567
+        -122.34234347,
+        47.61073318
        ],
        [
-        -122.34235489,
-        47.61072401
+        -122.3423715,
+        47.61071152
        ],
        [
-        -122.34231486,
-        47.61070031
+        -122.34233148,
+        47.61068782
        ],
        [
-        -122.34228683,
-        47.61072197
+        -122.34230344,
+        47.61070948
        ]
       ]
      ]
@@ -18483,7 +18483,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A house of one and a half storeys, gable to the bay, in the print of 1878. The insurance map of 1888 shows a narrow dwelling here on the lower side of Front. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
+    "notes": "A house of one and a half storeys, gable to the bay, in the print of 1878. The insurance map of 1888 shows a narrow dwelling here on the lower side of Front. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door. Set two metres back from Front Street.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -18496,48 +18496,48 @@
      [
       [
        [
-        -122.34181728,
-        47.6103891
+        -122.34186224,
+        47.6103548
        ],
        [
-        -122.34188433,
-        47.6104288
+        -122.34192928,
+        47.6103945
        ],
        [
-        -122.34194565,
-        47.61038142
+        -122.34199061,
+        47.61034713
        ],
        [
-        -122.3418786,
-        47.61034173
+        -122.34192356,
+        47.61030743
        ],
        [
-        -122.34181728,
-        47.6103891
+        -122.34186224,
+        47.6103548
        ]
       ]
      ],
      [
       [
        [
-        -122.34185717,
-        47.61044978
+        -122.34190213,
+        47.61041548
        ],
        [
-        -122.34189119,
-        47.61046992
+        -122.34193615,
+        47.61043562
        ],
        [
-        -122.34195076,
-        47.6104239
+        -122.34199572,
+        47.6103896
        ],
        [
-        -122.34191674,
-        47.61040376
+        -122.3419617,
+        47.61036946
        ],
        [
-        -122.34185717,
-        47.61044978
+        -122.34190213,
+        47.61041548
        ]
       ]
      ]
@@ -18550,7 +18550,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A tall house in the print of 1878, with a low porch on the side of the bay. The insurance map of 1888 shows a dwelling of two parts here. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
+    "notes": "A tall house in the print of 1878, with a low porch on the side of the bay. The insurance map of 1888 shows a dwelling of two parts here. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door. Set five metres back from Front Street.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -19113,48 +19113,48 @@
      [
       [
        [
-        -122.33974218,
-        47.61046287
+        -122.33976222,
+        47.61045904
        ],
        [
-        -122.33967264,
-        47.61049283
+        -122.33969716,
+        47.61048707
        ],
        [
-        -122.33972051,
-        47.61054366
+        -122.33974433,
+        47.61053713
        ],
        [
-        -122.33979006,
-        47.6105137
+        -122.33980938,
+        47.6105091
        ],
        [
-        -122.33974218,
-        47.61046287
+        -122.33976222,
+        47.61045904
        ]
       ]
      ],
      [
       [
        [
-        -122.3397203,
-        47.61052669
+        -122.33970145,
+        47.61049162
        ],
        [
-        -122.33963841,
-        47.61056197
+        -122.33964985,
+        47.61051385
        ],
        [
-        -122.33968129,
-        47.61060748
+        -122.33969273,
+        47.61055936
        ],
        [
-        -122.33976317,
-        47.6105722
+        -122.33974433,
+        47.61053713
        ],
        [
-        -122.3397203,
-        47.61052669
+        -122.33970145,
+        47.61049162
        ]
       ]
      ]
@@ -19167,7 +19167,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "G Z AC",
-    "notes": "A white house with its gable to Pine and a lower wing on the east stands clearly above the street in photograph G. The print of 1878 shows it as one of three here, and the insurance map of 1888 gives the outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Rear windows.",
+    "notes": "A white house with its gable to Pine and a lower wing on the east stands clearly above the street in photograph G. The print of 1878 shows it as one of three here, and the insurance map of 1888 gives the outline. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear windows. Depth.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -19180,48 +19180,48 @@
      [
       [
        [
-        -122.33953871,
-        47.61056493
+        -122.33954223,
+        47.61056448
        ],
        [
-        -122.33948487,
-        47.61058813
+        -122.33948951,
+        47.6105872
        ],
        [
-        -122.33955347,
-        47.61066095
+        -122.33955811,
+        47.61066002
        ],
        [
-        -122.33960731,
-        47.61063776
+        -122.33961083,
+        47.61063731
        ],
        [
-        -122.33953871,
-        47.61056493
+        -122.33954223,
+        47.61056448
        ]
       ]
      ],
      [
       [
        [
-        -122.33951703,
-        47.61062226
+        -122.3394891,
+        47.61058844
        ],
        [
-        -122.33946992,
-        47.61064256
+        -122.33944199,
+        47.61060874
        ],
        [
-        -122.33950565,
-        47.61068049
+        -122.33947558,
+        47.61064439
        ],
        [
-        -122.33955276,
-        47.61066019
+        -122.33952269,
+        47.61062409
        ],
        [
-        -122.33951703,
-        47.61062226
+        -122.3394891,
+        47.61058844
        ]
       ]
      ]
@@ -19234,7 +19234,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "G Z AC",
-    "notes": "A narrow gable with one window over another and a chimney at the ridge faces Pine in photograph G, with a second roof behind it. The insurance map of 1888 gives the outline and the print of 1878 shows two roofs at right angles. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Rear windows.",
+    "notes": "A narrow gable with one window over another and a chimney at the ridge faces Pine in photograph G, with a low wing beside it. The insurance map of 1888 gives the outline and the print of 1878 shows two roofs at right angles. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear windows. Depth.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -19247,72 +19247,72 @@
      [
       [
        [
-        -122.33931999,
-        47.61065917
+        -122.33932519,
+        47.61065799
        ],
        [
-        -122.33925044,
-        47.61068913
+        -122.33926237,
+        47.61068506
        ],
        [
-        -122.3392976,
-        47.6107392
+        -122.33930954,
+        47.61073512
        ],
        [
-        -122.33936715,
-        47.61070923
+        -122.33937235,
+        47.61070806
        ],
        [
-        -122.33931999,
-        47.61065917
+        -122.33932519,
+        47.61065799
        ]
       ]
      ],
      [
       [
        [
-        -122.33939295,
-        47.61069812
+        -122.33939815,
+        47.61069694
        ],
        [
-        -122.33926956,
-        47.61075128
+        -122.33927476,
+        47.6107501
        ],
        [
-        -122.33929386,
-        47.61077707
+        -122.33929906,
+        47.61077589
        ],
        [
-        -122.33941724,
-        47.61072391
+        -122.33942244,
+        47.61072274
        ],
        [
-        -122.33939295,
-        47.61069812
+        -122.33939815,
+        47.61069694
        ]
       ]
      ],
      [
       [
        [
-        -122.33925044,
-        47.61068913
+        -122.33926809,
+        47.61069113
        ],
        [
-        -122.33921567,
-        47.61070411
+        -122.33921537,
+        47.61071384
        ],
        [
-        -122.33925712,
-        47.61074811
+        -122.33925396,
+        47.6107548
        ],
        [
-        -122.33929189,
-        47.61073313
+        -122.33930668,
+        47.61073209
        ],
        [
-        -122.33925044,
-        47.61068913
+        -122.33926809,
+        47.61069113
        ]
       ]
      ]
@@ -19325,7 +19325,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "G AC",
-    "notes": "The third of a row of gabled houses on Pine. Photographs G and AC show its white gable, the insurance map of 1888 its outline, and the print of 1878 two roofs at right angles. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Rear rooms. Windows.",
+    "notes": "The third of a row of gabled houses on Pine. Photographs G and AC show its white gable, the insurance map of 1888 its outline, and the print of 1878 two roofs at right angles. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear rooms. Windows. Depth.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -19448,24 +19448,24 @@
      [
       [
        [
-        -122.33754758,
-        47.61159663
+        -122.33759552,
+        47.6115973
        ],
        [
-        -122.33751185,
-        47.6115587
+        -122.33755979,
+        47.61155937
        ],
        [
-        -122.33745128,
-        47.6115848
+        -122.33749922,
+        47.61158547
        ],
        [
-        -122.33748701,
-        47.61162272
+        -122.33753495,
+        47.6116234
        ],
        [
-        -122.33754758,
-        47.61159663
+        -122.33759552,
+        47.6115973
        ]
       ]
      ]
@@ -19491,24 +19491,24 @@
      [
       [
        [
-        -122.33736759,
-        47.61158886
+        -122.33742367,
+        47.6115647
        ],
        [
-        -122.33733186,
-        47.61155093
+        -122.33738794,
+        47.61152677
        ],
        [
-        -122.33724773,
-        47.61158718
+        -122.33730382,
+        47.61156301
        ],
        [
-        -122.33728346,
-        47.6116251
+        -122.33733955,
+        47.61160094
        ],
        [
-        -122.33736759,
-        47.61158886
+        -122.33742367,
+        47.6115647
        ]
       ]
      ]
@@ -19577,48 +19577,48 @@
      [
       [
        [
-        -122.33736583,
-        47.61299732
+        -122.33784975,
+        47.61357799
        ],
        [
-        -122.3373301,
-        47.61295939
+        -122.33781402,
+        47.61354006
        ],
        [
-        -122.33725158,
-        47.61299322
+        -122.33773551,
+        47.61357389
        ],
        [
-        -122.33728731,
-        47.61303115
+        -122.33777124,
+        47.61361182
        ],
        [
-        -122.33736583,
-        47.61299732
+        -122.33784975,
+        47.61357799
        ]
       ]
      ],
      [
       [
        [
-        -122.33738901,
-        47.61303532
+        -122.33787294,
+        47.61361599
        ],
        [
-        -122.33735686,
-        47.61300118
+        -122.33784078,
+        47.61358185
        ],
        [
-        -122.33730077,
-        47.61302535
+        -122.3377847,
+        47.61360602
        ],
        [
-        -122.33733293,
-        47.61305948
+        -122.33781685,
+        47.61364015
        ],
        [
-        -122.33738901,
-        47.61303532
+        -122.33787294,
+        47.61361599
        ]
       ]
      ]
@@ -19644,24 +19644,24 @@
      [
       [
        [
-        -122.33768907,
-        47.61250346
+        -122.33783848,
+        47.61316427
        ],
        [
-        -122.33764262,
-        47.61245416
+        -122.33779203,
+        47.61311496
        ],
        [
-        -122.33758653,
-        47.61247832
+        -122.33773595,
+        47.61313912
        ],
        [
-        -122.33763298,
-        47.61252763
+        -122.3377824,
+        47.61318843
        ],
        [
-        -122.33768907,
-        47.61250346
+        -122.33783848,
+        47.61316427
        ]
       ]
      ]
@@ -23884,8 +23884,8 @@
      [
       [
        [
-        -122.33499658,
-        47.60415459
+        -122.33498657,
+        47.60414397
        ],
        [
         -122.3349194,
@@ -23896,12 +23896,12 @@
         47.60410939
        ],
        [
-        -122.33491133,
-        47.60419132
+        -122.33490133,
+        47.6041807
        ],
        [
-        -122.33499658,
-        47.60415459
+        -122.33498657,
+        47.60414397
        ]
       ]
      ]
@@ -23914,7 +23914,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F S",
-    "notes": "A long low house under a dark roof, with a post at its north corner and fruit trees in front, stands behind the Front Street cottages in two of Peterson’s wharf views. A boarded skirt carries it over the slope. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. South end. Position of the door.",
+    "notes": "A long low house under a dark roof, with a post at its north corner and fruit trees in front, stands behind the Front Street cottages in two of Peterson’s wharf views. A boarded skirt carries it over the slope. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. North end. South end. Position of the door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -23927,24 +23927,24 @@
      [
       [
        [
-        -122.33438079,
-        47.60539249
+        -122.33438118,
+        47.60536779
        ],
        [
-        -122.33432506,
-        47.60533332
+        -122.33434045,
+        47.60532456
        ],
        [
-        -122.33423532,
-        47.60537198
+        -122.33425072,
+        47.60536322
        ],
        [
-        -122.33429106,
-        47.60543115
+        -122.33429145,
+        47.60540646
        ],
        [
-        -122.33438079,
-        47.60539249
+        -122.33438118,
+        47.60536779
        ]
       ]
      ]
@@ -23957,7 +23957,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F",
-    "notes": "A low range with a boarded wall runs north from the gallery house toward Madison in F. Glover draws a barn with latticed boards at that corner. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Openings.",
+    "notes": "A low range with a boarded wall runs north from the gallery house toward Madison in F. Glover draws a barn with latticed boards at that corner. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: North end. Depth. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
