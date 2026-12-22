@@ -636,17 +636,17 @@ Streets and cleared land beyond the surveyed streets come from Glover's print of
 
 ### Where the photographs and the print disagree
 
-All 964 buildings that we count on the print have a place in the model. A second pass over the whole print, with every counted building marked, added eight to the first count. Three of those already stood in the model.
+Of the 964 buildings that we count on the print, 962 have a place in the model. The records of the other two, J174 and N89 in `glover/`, say why they are left out. A second pass over the whole print, with every counted building marked, added eight to the first count. Three of those already stood in the model.
 
 A [newspaper notice of Glover’s sketch](https://pauldorpat.com/2009/10/13/another-edge-clipping-1878/) gives it “more than 1,200 buildings”. The count here takes a house and its wings as one building. Counted by separate roofed blocks, with each wing, addition and shed by itself, the same buildings come to 1,202. The notice may have counted that way. We have found no list of the buildings of 1878 to prove it.
 
 S1708 is a small tower on the wharf at Columbia. S, of 1880 or 1881, shows none there. No photograph dated 1878 covers its place, so the print decides.
 
-A photograph overrules the print only when it was taken in 1878, and only for the ground it shows. Four buildings stand where a photograph of another date shows open ground. AR (1865–81) is older than the views W and Z. B is dated 1877 or later and AP about 1880. So S823, S1068, S1069 and S1676 follow the print, and the 1884 map where it shows them. AP, AR and B look past them.
+A photograph overrules the print only when it was taken in 1878, and only for the ground it shows. Three buildings stand where a photograph of another date shows open ground. AR (1865–81) is older than the views W and Z. B is dated 1877 or later and AP about 1880. So S1068, S1069 and S1676 follow the print, and the 1884 map where it shows them. AP, AR and B look past them. A fourth, S823, is gone: the shed that the print draws there is S272, which G shows.
 
 S1717, a shed on Front at Spring, is moved. Peterson’s view of 1878 and AC show bare roadway where the print draws it. Trees hide the next 30 m to the south in both, so it stands behind them, about 15 m from its place on the print.
 
-The same rule leaves out S251, S252 and S277, below, which the print does not draw.
+The same rule leaves out S251, S252, S275 and S277, below. The print draws a house near S275, but not the other three.
 
 Peterson’s view of 1878 and F, of June 1878, were searched for buildings that the model lacked. F had none. Peterson’s view had three small sheds on the shore that Glover leaves out: S1718, S1719 and S1734. It also moved S801, S803–S806 and S814, up to 15 m, from their places on the print.
 
@@ -678,9 +678,15 @@ Elsewhere the ground still differs from the heights printed in 1888 and 1893. It
 
 The top of Denny Hill was 5 to 12 m too low on its east side. G and AC look at the hill from two places, and one surface now meets the outline in both to about 1.5 m. `hilltop.py` adds it to the ground, from `summit` in `grades.json`. The heights printed in 1893 at three crossings beside the summit lie 5 to 6 m below it. Those streets had probably been cut down by then. The ridge north of Virginia is less certain, because only AC shows its outline.
 
+The knoll on Front at Lenora was 4 to 10 m too low. The octagonal house and its neighbours stand on it against the sky in H, in AC and in Peterson’s view of 1878. The map of 1893 prints 201 ft on the lots there, and draws a bank and stairs down to Front, so the street had been cut into the hill. The older height, 130 ft, is on the map of 1888. The model has the lots of the photographs and the street of 1888.
+
+The heights of 1893 also disagree with the model at six other points. Four of them, near (-208, 543), (-111, 570), (-19, 599) and (-112, 444), are 5 to 6 m below ground that G and AC show against the sky or under the feet of houses. Those streets were cut later, and the hill keeps its height. Two, near (-563, 697) and (-751, 1342), are the decks of streets and railways built over the beach after 1878. The beach stays low.
+
 G also shows the trees that the loggers left on the hill, tall firs with bare stems and dead trunks. `firs.json` traces 62 of them, and `foliage.py` sets each where its sightline meets the hill. AC, taken later, shows most of them gone.
 
 The ground between Second and Third at Union was about 3 m too high. V and X agree with the 100 and 114 ft printed at its corners in 1888. `below_union` in `grades.json` lowers it. West of Second the feet of the fences along Union, and of the brick house S261, stand 1 to 2 m lower still in V and W. `Union below Second` sets that ground.
+
+S275, the hipped house on Second above Pine, is a later house too. Z and AA measure it. Peterson’s view of 1878, G and AC show a bare fenced slope there.
 
 S251, S252 and S277 were built after 1878. Z (1878–83) shows and measures all three. Peterson’s view of 1878 does not: matched to AY within a pixel, it has a gabled house, a shed and orchard at S251, open sky at S252’s roof and open slope at S277. V, X, G and the print agree. They are review sites now, like the stable R230, and their survey points stay as references.
 

@@ -197,7 +197,6 @@ export const histories = {
     reconstruction: "Opposite views of the long roof put its ridge near 32 metres. Two gable peaks and the corner of the rail fix its position. The rear openings, steps and slope beneath the gallery are estimates.",
     studies: ["occidental","collins","concord","memorial","hotelStable"],
   },
-  S275: { text: "Looking up Second from Pike in AA, the three-window front stands in front of 124 Stewart. Point 238 marks the nearer southeast eave. The distant gallery house is mostly hidden.", studies: ["later"] },
   S406: { title: "Jackson Street · 1853–1889", text: "Captain Leonard Felker built this house in 1853. Mary Ann Conklin managed it. The west peak locates the main building, while the second measured feature belongs to a separate service shed.", studies: ["felker"] },
   S432: { studies: ["main","map"] },
   S433: { studies: ["main","map"] },
@@ -342,7 +341,7 @@ export function researchFor(site, points) {
   }
   if (["S434","S435","S436","S437"].includes(id)) study("main");
   if (["P01","P02"].includes(id)) study("mill");
-  if (["S246","S248","S253","S256","S258","S275"].includes(id)) study("houses");
+  if (["S246","S248","S253","S256","S258"].includes(id)) study("houses");
   if (district === "Union & University") study("slope");
   if (district === "Seneca wharves") {
     if (id === "S380") {

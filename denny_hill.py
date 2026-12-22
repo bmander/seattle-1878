@@ -187,32 +187,9 @@ def build(t):
  first=len(t.footprints)
  stewart.build(t)
  last=len(t.footprints)
- # Three observed eave corners constrain each of these hips. Retain
- # quadrilateral footprints, including the small departures from square.
- def hip(ids,z,rise,trim=4):
-  pts=[cp(i) for i in ids]
-  corners=[pts[0],pts[1],pts[2],pts[0]+pts[2]-pts[1]]
-  x,y,e=sum(corners)/4;reset()
-  a=atan2(*(corners[1]-corners[0])[:2][::-1])
-  w=hypot(*(corners[1]-corners[0])[:2]);d=hypot(*(corners[2]-corners[1])[:2])
-  t.rotate(x,y,a);t.block(x,y,w,d);t.footprints.append([x,y,w,d,a])
-  for j,P in enumerate(corners):
-   Q=corners[(j+1)%4]
-   X,Y,_=(P+Q)/2;l=hypot(*(Q-P)[:2]);r=atan2(Q[1]-P[1],Q[0]-P[0])
-   reset()
-   F(2,(*P[:2],z),(*Q[:2],z),Q,P)
-   F(22,(*P[:2],z),(*Q[:2],z),(*Q[:2],z-4.2),(*P[:2],z-4.2))
-   F(15,P,Q,(x,y,e+rise))
-   t.rotate(X,Y,r)
-   B(trim,X,Y,e-.23,l+.39,.4,.22)
-   B(trim,X,Y,e-.36,l+.13,.21,.11)
-   t.chunk(X,Y,1)
-   for k in range(12):B(trim,X+l*(k/12-.458),Y-.1,e-.53,.097,.156,.21)
-   facade(X,Y,r,l,z,e,2,3 if j==0 else 2,1 if j==0 else 0,trim)
-  reset()
-  return (corners[0]+corners[1])/2,a,w
- hip([238,272,273],.03,1.46)
- house(-229,484.8,4.88,8.91,7.47,1.12,.87,N,hip=True,color=24)
+ # A hipped house on Second above Pine, measured in Z and AA, came after 1878.
+ # Its pane draws keep the windows of the houses that follow.
+ for _ in range(17+8):rnd.randrange(7)
  # Ancillary roofs read off the photos at an assumed lot depth.
  # Window locations and depths here are interpretations, not controls.
  for x,y,p,w,d,z,rise,a,n,porch in [

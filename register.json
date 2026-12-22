@@ -3191,7 +3191,7 @@
   "id": "S275",
   "name": "Low hipped house",
   "district": "Denny Hill",
-  "stage": "control",
+  "stage": "review",
   "controls": [
    {
     "i": 238,
@@ -3210,24 +3210,12 @@
    }
   ],
   "views": [],
-  "notes": "",
-  "parts": [
-   [
-    -229.86701,
-    472.37248,
-    10.15854,
-    11.25968,
-    1.51183
-   ],
-   [
-    -229.0,
-    481.065,
-    8.91,
-    7.47,
-    3.14159
-   ]
+  "notes": "Later phase. Peterson’s view of 1878 shows a bare fenced slope across this lot, behind the Moore house, and so do G and AC. Z and AA (1884 or later) measure the house. Glover draws a hipped house with a verandah near here. Do not backdate without new evidence.",
+  "point": [
+   -229.86701,
+   472.37248
   ],
-  "mesh": "town"
+  "source": "https://viewfinder.bmander.com/world?sta=V2NHLL5H3G63K&focus=XJQQIOQ7ITMFK"
  },
  {
   "id": "S277",
