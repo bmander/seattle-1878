@@ -52,14 +52,18 @@ def profile(x,y):
 
  if -147<=x<=-71 and y<=-92:
   h=blend(plane(horton["south"],x,y),h,(-92-y)/28)
- if x>=-71 and y<=-111:
+ if -71<=x<109 and y<=-111:
   h=blend(float(np.interp(x,np.linspace(-71,109,201),hill[0])),h,(-111-y)/34)
  if x< -115 and y>=-120:
   h=blend(h,plane(horton["west"],x,y),(y+120)/28)
  if -147<=x<=-71 and y>=58:
   h=blend(interp(x,horton["north"]),h,(y-58)/28)
- if x>=-71 and y>=115:
+ if -71<=x<109 and y>=115:
   h=blend(float(np.interp(x,np.linspace(-71,109,201),hill[-1])),h,(y-115)/30)
+ # East of the campus the ground starts from the edge of the campus mesh too.
+ if x>=109:
+  gap=hypot((x-109)/44,(y-115)/30 if y>115 else (-111-y)/34 if y<-111 else 0)
+  h=blend(float(np.interp(y,np.linspace(-111,115,252),hill[:,-1])),h,gap)
  h=denny_hill.surface(x,y,h,interp,blend)
  if x<=-275 and -613<y<-92:
   # Keep a shallow crown across Front, then meet the existing east hillside.
@@ -167,9 +171,10 @@ def raised(x,y):
   w=min([w]+[hypot(max(p-x,x-q,0),max(r-y,y-s,0))/9 for p,q,r,s in kept])
   if w>0:rise+=w*w*(3-2*w)*max(0,float(fill([[x,y]])[0]))
  return rise
-# The steep blocks from James to Mill, by the printed heights and T.
-steep=grades["jefferson"]
-slope_south=RBFInterpolator([p[:2] for p in steep["levels"]],[p[2] for p in steep["levels"]],kernel='linear',smoothing=0)
+# The steep blocks from James to Mill, by the printed heights and T, and Mill
+# above Fifth, by the printed heights.
+steep=[(q,RBFInterpolator([p[:2] for p in q["levels"]],[p[2] for p in q["levels"]],kernel='linear',smoothing=0))
+       for q in (grades["jefferson"],grades["mill_at_fifth"])]
 def first(x,y):return profile(x,y)+settled(x,y)+lifted(x,y)+lowered(x,y)+raised(x,y)
 # Where the maps and the photographs give the height itself. Each record starts
 # from the ground that the ones before it leave.
@@ -192,12 +197,13 @@ def surface(x,y):
  if gap<16:
   w=1-gap/16
   h+=w*w*(3-2*w)*(float(yard(u,v))-given(u,v))
- w=min([1]+[side for at,lohi,ease in ((x,steep["x"],steep["ease_x"]),(y,steep["y"],steep["ease_y"]))
-            for side in ((at-lohi[0])/ease[0],(lohi[1]-at)/ease[1])])
- # Mill and the creek beyond it keep the levels of good_help.py.
- w=min(w,(pioneer_place.local(x,y)[1]-1)/14)
- if w<=0:return h
- return h+w*w*(3-2*w)*(float(slope_south([[x,y]])[0])-h)
+ for q,slope in steep:
+  w=min([1]+[side for at,lohi,ease in ((x,q["x"],q["ease_x"]),(y,q["y"],q["ease_y"]))
+             for side in ((at-lohi[0])/ease[0],(lohi[1]-at)/ease[1])])
+  # Mill below Fifth and the creek beyond it keep the levels of good_help.py.
+  if q is steep[0][0]:w=min(w,(pioneer_place.local(x,y)[1]-1)/14)
+  if w>0:h+=w*w*(3-2*w)*(float(slope([[x,y]])[0])-h)
+ return h
 grid=[[round(surface(x,y),3) for x in xs] for y in ys]
 def land(x,y):
  if x< -325:
