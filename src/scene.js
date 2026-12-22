@@ -339,11 +339,12 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       // AR is inside the Moore house. AZ and BA look past the later wharf.
       // Its crossbeam intersects AZ below the peak at 44 m. The closest
       // measured feature in either photo is more than 230 m away.
-      const near = {10: 6, 5: 12, 13: 68, 14: 68};
+      const near = {10: 6, 5: 32, 13: 68, 14: 68};
       // F and S look over open water. Preserve depth precision for
       // window casings and fences several hundred metres up the hill.
-      // AP looks out past the house on Commercial that stands at its camera.
-      camera.near = q.letter === "AP" ? 16 : q.letter === "F" || q.letter === "S" ? 4 : cut ? near[q.j] ?? (material.uniforms.schoolCut.value ? 18 : 0.15) : 0.15;
+      // AP looks past the houses on Commercial and Jackson that Glover draws at
+      // its camera, B past the shops on Front. AR is older than the shed below it.
+      camera.near = q.letter === "AP" ? 36 : q.letter === "B" ? 19 : q.letter === "F" || q.letter === "S" ? 4 : cut ? near[q.j] ?? (material.uniforms.schoolCut.value ? 18 : 0.15) : 0.15;
     } else if (pose.walk) {
       camera.near = 0.075;
       camera.position.set(pose.x, pose.z + 1.67, -pose.y);

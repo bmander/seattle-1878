@@ -4027,7 +4027,7 @@
     "stage": "control",
     "control_ids": "C25KGIUNWZTK2",
     "views": "Z",
-    "notes": "Z places this house. V and X, earlier views, show open field here, and Glover leaves it out in 1878. It may date from just after the print.",
+    "notes": "Z places this house. V and X, earlier views, show open field here, and Glover leaves it out in 1878. The print also leaves out S259, which W and Z show, so its silence does not settle the date. The house may be a year or two later.",
     "source": ""
    }
   },
@@ -4070,7 +4070,7 @@
     "stage": "control",
     "control_ids": "FOUB43WWLX44W",
     "views": "Z",
-    "notes": "Z places this house. V and X, earlier views, show open field here, and Glover leaves it out in 1878. It may date from just after the print.",
+    "notes": "Z places this house. V and X, earlier views, show open field here, and Glover leaves it out in 1878. The print also leaves out S259, which W and Z show, so its silence does not settle the date. The house may be a year or two later.",
     "source": ""
    }
   },
@@ -5242,7 +5242,7 @@
     "stage": "control",
     "control_ids": "K4OS6Q3FNG7YG L32XPFIYDM5YC FSZAE4DCODD4Y",
     "views": "Z AA AC",
-    "notes": "Z, AA and AC place this house. G, an earlier view, shows open slope here, and Glover leaves the house out in 1878. It may date from just after the print.",
+    "notes": "Z, AA and AC place this house. G, an earlier view, shows open slope here, and Glover leaves the house out in 1878. The print also leaves out S259, which W and Z show, so its silence does not settle the date. The house may be a year or two later.",
     "source": ""
    }
   },
@@ -20818,6 +20818,49 @@
   },
   {
    "type": "Feature",
+   "id": "S823",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.34005584,
+        47.60971613
+       ],
+       [
+        -122.34002011,
+        47.6096782
+       ],
+       [
+        -122.33992141,
+        47.60972073
+       ],
+       [
+        -122.33995714,
+        47.60975866
+       ],
+       [
+        -122.34005584,
+        47.60971613
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S823",
+    "name": "Shed behind the Moore house",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "",
+    "notes": "Glover draws a small building beside the cottage south of the Moore house. The 1884 plan has one of its size. AR shows bushes here, but it lacks the white house below, which W and Z show, so it is the older view. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
    "id": "S824",
    "geometry": {
     "type": "MultiPolygon",
@@ -27440,6 +27483,92 @@
     "control_ids": "",
     "views": "S",
     "notes": "A white building of two storeys toward the water, with a dark roof and small windows, shows at the right edge of Peterson’s S. Its wall runs out of the picture. Glover draws a tall building there with a rounded front and an outside stair. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: South end. Front on the street. Roof ridge.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1068",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33435638,
+        47.6024639
+       ],
+       [
+        -122.33441069,
+        47.60252155
+       ],
+       [
+        -122.33449818,
+        47.60248386
+       ],
+       [
+        -122.33444387,
+        47.60242621
+       ],
+       [
+        -122.33435638,
+        47.6024639
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1068",
+    "name": "Shop on Front at Cherry, north",
+    "district": "Waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "B H",
+    "notes": "Glover draws the row on the west side of Front running past the end of Cherry without a break, and H shows its false fronts and covered walk from the south. Which of them stood on this lot is not clear. Peterson photographed the wharf from an upper window near here, so the shop is kept low. B looks down on open beach here. Its date is open after 1877, so the shop may have come after it. Evidence: place from the 1884 map, size from a guess, shape from a guess. Guessed: Height. Width. Depth. Shop windows. Trade.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1069",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33430064,
+        47.60240473
+       ],
+       [
+        -122.33435352,
+        47.60246087
+       ],
+       [
+        -122.33444101,
+        47.60242317
+       ],
+       [
+        -122.33438813,
+        47.60236704
+       ],
+       [
+        -122.33430064,
+        47.60240473
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1069",
+    "name": "Shop on Front at Cherry, south",
+    "district": "Waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "B H",
+    "notes": "Glover draws the row on the west side of Front running past the end of Cherry without a break, and H shows its false fronts and covered walk from the south. Which of them stood on this lot is not clear. Peterson photographed the wharf from an upper window near here, so the shop is kept low. B looks down on open beach here. Its date is open after 1877, so the shop may have come after it. Evidence: place from the 1884 map, size from a guess, shape from a guess. Guessed: Height. Width. Depth. Shop windows. Trade.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -47059,6 +47188,49 @@
     "control_ids": "",
     "views": "AL",
     "notes": "A low gabled house of dark boards stands at the corner of Jackson and Commercial. A tree hides most of it in a photograph from King Street. Glover draws it in 1878. Evidence: place from the photograph, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Doors and windows.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1676",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33446433,
+        47.5993343
+       ],
+       [
+        -122.33440448,
+        47.5993343
+       ],
+       [
+        -122.33440448,
+        47.59936758
+       ],
+       [
+        -122.33446433,
+        47.59936758
+       ],
+       [
+        -122.33446433,
+        47.5993343
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1676",
+    "name": "Low addition on Jackson Street",
+    "district": "Jackson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "",
+    "notes": "A low addition west of the corner house. It is known only from Glover's view of 1878. AP shows an open yard here, but it is dated only to about 1880. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },

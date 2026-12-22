@@ -626,7 +626,11 @@ Streets and cleared land beyond the surveyed streets come from Glover's print of
 
 ### What the print shows and the model leaves out
 
-Five buildings of the print are not in the model, because a photograph shows open ground there. They are P29 and P36 in `glover/campus.json`, C159 and C160 in `glover/centre.json`, and J143 in `glover/south.json`. Most houses away from the photographed streets rest on the print alone for their shape. Their doors, windows and heights are guesses, and each record in `houses/` says which.
+One building of the print is not in the model. P29 in `glover/campus.json` is a shed west of Front, where Peterson’s view of 1878 shows a bare cut bank.
+
+A photograph overrules the print only when it was taken in 1878. Four other buildings stand where a photograph shows open ground. AR (1865–81) is older than the views W and Z. B is dated 1877 or later and AP about 1880. So S823, S1068, S1069 and S1676 follow the print, and the 1884 map where it shows them. AP, AR and B look past them. In the same way a photograph that may be of 1878 keeps a house the print leaves out.
+
+Most houses away from the photographed streets rest on the print alone for their shape. Their doors, windows and heights are guesses, and each record in `houses/` says which.
 
 ### Older estimates checked against the photographs
 
@@ -634,7 +638,7 @@ Fourteen early sites below Pike and at University stood on guessed depths. Drawn
 
 The ground between Second and Third at Union was about 3 m too high. V and X agree with the 100 and 114 ft printed at its corners in 1888. `below_union` in `grades.json` lowers it.
 
-S251, S252 and S277 are measured in Z, but earlier views show open ground and Glover leaves them out. They stay in the model and may be a year or two too early.
+S251, S252 and S277 are measured in Z (1878–83). Earlier views show open ground and Glover leaves them out. He also leaves out S259, which W and Z show, so they stay. They may be a year or two too early.
 
 ### The coal wharf at Pike Street
 
