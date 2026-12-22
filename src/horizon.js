@@ -389,7 +389,11 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     if(st.x>0.&&st.y>0.&&st.x<1.&&st.y<1.){
       vec2 use=texture2D(outskirts,st).rg;
       float tuft=tuftAt*.6+noise(p.xz*.83)*.4;
-      vec3 field=mix(vec3(.058,.068,.062),vec3(.132,.142,.118),tuft)*(.8+.5*light);
+      vec3 field=mix(vec3(.058,.066,.05),vec3(.134,.14,.098),tuft)*(.8+.5*light);
+      // Undergrowth between the trees and on the bluff, like the ground of the town.
+      vec2 rim=min(st,1.-st);
+      vec3 scrub=mix(vec3(.046,.052,.036),vec3(.112,.113,.07),tuft)*(.8+.5*light);
+      col=mix(col,scrub,.85*smoothstep(0.,.12,min(rim.x,rim.y))*smoothstep(1.5,5.,h));
       vec3 dirt=vec3(.205,.196,.196)*(.66+.4*light)*(.72+.5*noise(p.xz*vec2(.61,.53)));
       col=mix(col,field,smoothstep(.08,.6,use.g+.25*(tuft-.5)));
       col=mix(col,dirt,smoothstep(.3,.75,use.r+.3*(tuft-.5)));
