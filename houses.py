@@ -46,6 +46,10 @@ A record. Only the first group is required. Metres, in the frame of town.py.
      "piles": 4,                  stands on a deck with piles of this length instead of a footing
      "porch": "full",             or door, none. "balcony": true adds an upper gallery
      "chimneys": 1, "paint": 2, "trim": 4, "columns": 2,
+     "steps": "front",            the way down from a high porch leads forward and not to its nearer side,
+                                  and a shed has steps and no ramp. Both keep a sidewalk open.
+                                  A number: the platform of a shop is that deep and meets the
+                                  boards of the street without steps
      "title": "GROCERIES",        lettering read in a source
      "hipped": 2,                 the left end of a gable that runs across slopes, over this length
      "lantern": [x, y, wide, high],  a square lantern on the roof with a hip of its own,
@@ -81,7 +85,7 @@ TIDE = -54.65
 GLASS = {6, 7, 8, 9, 10, 11, 46, 47}
 FIELDS = {'name', 'about', 'at', 'size', 'facing', 'turn', 'storeys', 'evidence', 'district', 'guessed', 'print', 'lot', 'photos', 'links', 'images',
           'roof', 'ridge', 'wall', 'rise', 'floor', 'front', 'piles', 'porch', 'balcony', 'chimneys', 'paint', 'trim', 'columns', 'title', 'wings',
-           'picks', 'fit', 'free', 'crown', 'hipped', 'lantern', 'stack', 'until', 'since', 'controls'}
+           'picks', 'fit', 'free', 'crown', 'hipped', 'lantern', 'stack', 'steps', 'until', 'since', 'controls'}
 
 
 @lru_cache(None)
@@ -443,11 +447,13 @@ def house(key, row=None):
                 # Out of the bank. Where a photograph shows the roof, the eaves stay.
                 body = pieces(q, z)
                 up = underpinning.lift(body, frame, under)
-                if q['evidence']['shape'] == 'photograph' and up > 0:
+                if q.get('front') == 'shop' and q['evidence']['shape'] != 'photograph':
+                    up = min(up, underpinning.street(body, frame, under)-z) if up > 0 else up
+                elif q['evidence']['shape'] == 'photograph' and up > 0:
                     wall = body['body']['z'][1]-z
                     up = max(0, min(up, wall-2.55*max(1, whole(q['storeys']))))
                     q = self.row = q | dict(wall=round(wall-up, 3))
-                z += max(0, up)
+                z += up
             body = underpinning.settle(key, q, pieces(q, z), frame, under)
             wall = body['body']['z'][1]-z
             rise = body['roof']['ridge']-body['roof']['eave'] if 'ridge' in body.get('roof', {}) else 0

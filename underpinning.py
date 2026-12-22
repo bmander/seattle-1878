@@ -59,6 +59,15 @@ def lift(made, frame, ground):
     return min(1.4, max(high, default=0))
 
 
+def street(made, frame, ground):
+    """The floor of a shop: a step above its street, though the back then stands
+    in the bank, up to 1.6 m of it."""
+    body = made['body']
+    front = [z for k in (0, .25, .5, .75, 1) if (z := ground(*spot({}, frame, body['x'][0]+k*(body['x'][1]-body['x'][0]), -.5))) is not None]
+    bank = levels(body, frame, ground, [])
+    return max(max(front)+.2, max(bank)-1.6)
+
+
 @lru_cache(None)
 def lots():
     """Every building, to keep steps out of the neighbours."""
@@ -110,6 +119,34 @@ def flight(on, x, y, top, frame, ground, free=lambda *_: True):
     return dict(kind='stairs', x=list(x), y=y, z=[float(g), top], steps=n, run=RUN, **base)
 
 
+def forward(row, made):
+    """Bring a front door out of the wing that stands before it. Returns the y of
+    the wall that then has the door."""
+    door = made.get('door')
+    if not door or row.get('front', 'house') != 'house' or row.get('porch') == 'full':
+        return 0
+    if not any(w in g.lower() for g in row.get('guessed', ()) for w in ('opening', 'front', 'door', 'window')):
+        return 0
+    at, x, name = 0, sum(door['x'])/2, None
+    for n, body in sorted(bodies(made), key=lambda p: -p[1]['y'][0]):
+        if n != 'body' and body['y'][0] < at-.3 and body['y'][1] > at-.3 and body['x'][0]-.1 < x < body['x'][1]+.1:
+            at, name = body['y'][0], n
+            wall = body
+            x = min(max(x, body['x'][0]+.75), body['x'][1]-.75)
+    if not name or wall['x'][1]-wall['x'][0] < 1.9 or wall['z'][1]-door['z'][0] < 2:
+        return 0
+    if 'deck' in made:
+        made.pop('deck'), made.pop('porch')
+    sash = made.get(name[:-4]+'front sash 1')
+    if sash:
+        # In the place of the window nearest to it.
+        i = min(range(len(sash['at'])), key=lambda i: abs(sash['at'][i]-x))
+        x = min(max(sash['at'][i], wall['x'][0]+.75), wall['x'][1]-.75)
+        sash['heads'] = {j: None for j, u in enumerate(sash['at']) if j == i or abs(u-x) < 1.1}
+    made['door'] = door | dict(on=[0, at, 0], x=[x-.5, x+.5], z=[door['z'][0], min(door['z'][1], wall['z'][1]-.14)])
+    return at
+
+
 def settle(key, row, made, frame, ground):
     """Fit the pieces of a house to its ground. Only drawing changes."""
     walls = bodies(made)
@@ -131,6 +168,9 @@ def settle(key, row, made, frame, ground):
     edge = -.5 if 'piles' in made else 0
 
     # The front door, with the porch before it.
+    base = forward(row, made)
+    if base:
+        edge = base
     door, deck = made.get('door'), made.get('deck')
     if front == 'shop' and 'shops' in made:
         bays = made['shops']
@@ -139,10 +179,10 @@ def settle(key, row, made, frame, ground):
         edge = min(edge, -.16)
     if door and front not in OPEN:
         c, sill = sum(door['x'])/2, door['z'][0]
-        here = ground(*spot({}, frame, c, -.5))
+        here = ground(*spot({}, frame, c, base-.5))
         if here is not None:
             up = here-sill+.06
-            if up > .2 and front != 'shop' and sill+up+2.1 < eave:
+            if up > .2 and front != 'shop' and not base and sill+up+2.1 < eave:
                 door['z'] = [sill+up, min(door['z'][1]+up, eave-.12)]
                 sill += up
                 if deck:
@@ -154,16 +194,17 @@ def settle(key, row, made, frame, ground):
             if front == 'shop':
                 porch = made.get('porch')
                 out = porch['out'] if porch else 1.5
+                boards = isinstance(row.get('steps'), (int, float))
                 ahead = [z for x in made['body']['x']+[c] if (z := ground(*spot({}, frame, x, -out-.2))) is not None]
                 if ahead and sill-min(ahead) > .35:
                     # A walk of planks before the shop, on posts where the ground falls.
-                    deck = made['deck'] = dict(kind='walls', x=list(made['body']['x']), y=[-out-.1, 0], z=[sill-.2, sill-.02], paint=16, trim=16)
+                    deck = made['deck'] = dict(kind='walls', x=list(made['body']['x']), y=[-(row['steps'] if boards else out+.1), 0], z=[sill-.2, sill-.02], paint=16, trim=16)
             wide = 2.4 if front == 'shop' else 4.4 if front == 'church' else 1.3
             if front == 'church' and sill-here > .6:
                 for i in (1, 2, 3):
                     made.pop(f'step {i}', None)
-            if not deck and sill-here > (.35 if edge == 0 else 9):
-                deck = made['landing'] = dict(kind='walls', x=[c-wide/2-.1, c+wide/2+.1], y=[-1.15, 0], z=[sill-.2, sill-.02], paint=16, trim=16)
+            if not deck and sill-here > (.35 if edge == base else 9):
+                deck = made['landing'] = dict(kind='walls', x=[c-wide/2-.1, c+wide/2+.1], y=[base-1.15, base], z=[sill-.2, sill-.02], paint=16, trim=16)
             if deck:
                 edge = deck['y'][0]
                 found = [z for x, y in outline(deck, [p for _, p in walls], .1) if (z := ground(*spot({}, frame, x, y))) is not None]
@@ -171,15 +212,15 @@ def settle(key, row, made, frame, ground):
                 if sill-min(found, default=here) > .5:
                     deck['under'] = 'posts'
             before = ground(*spot({}, frame, c, edge-.4))
-            if before is not None and sill-before > LEAST:
+            if before is not None and sill-before > LEAST and not (front == 'shop' and boards):
                 top = sill-.02
                 l, r = deck['x'] if deck else (c-wide/2, c+wide/2)
                 wide = min(wide, r-l)
                 m = min(r-wide/2, max(l+wide/2, c))
-                deep = min(1.1, -edge)
+                deep = min(1.1, base-edge)
                 ways = [flight(None, [m-wide/2, m+wide/2], edge, top, frame, ground, free)]
-                if deck and not (ways[0] and ways[0]['steps'] < 9):
-                    ways += [flight([r, -deep, 90], [.05, deep], 0, top, frame, ground, free), flight([l, 0, -90], [.05, deep], 0, top, frame, ground, free)]
+                if deck and row.get('steps') != 'front' and not (ways[0] and ways[0]['steps'] < 9):
+                    ways += [flight([r, base-deep, 90], [.05, deep], 0, top, frame, ground, free), flight([l, base, -90], [.05, deep], 0, top, frame, ground, free)]
                 ways = [w for w in ways if w is not None]
                 if ways:
                     best = min(ways, key=lambda w: w.get('steps', 0))
@@ -189,8 +230,8 @@ def settle(key, row, made, frame, ground):
                     # A rail round a high porch, open at the steps.
                     way, gap = made.get('stairs', {}).get('on'), [m-wide/2, m+wide/2]
                     runs = [[[l+.06, edge+.06], [r-.06, edge+.06]]] if way or 'stairs' not in made else [[[l+.06, edge+.06], [gap[0], edge+.06]], [[gap[1], edge+.06], [r-.06, edge+.06]]]
-                    far = -deep-.05
-                    runs += [[[l+.06, edge+.06], [l+.06, far if way and way[2] < 0 else -.05]], [[r-.06, edge+.06], [r-.06, far if way and way[2] > 0 else -.05]]]
+                    far = base-deep-.05
+                    runs += [[[l+.06, edge+.06], [l+.06, far if way and way[2] < 0 else base-.05]], [[r-.06, edge+.06], [r-.06, far if way and way[2] > 0 else base-.05]]]
                     made['railing'] = dict(kind='railing', runs=[q for q in runs if hypot(q[0][0]-q[1][0], q[0][1]-q[1][1]) > .35], z=top)
     porch = made.get('porch')
     if porch and not deck:
@@ -229,7 +270,7 @@ def settle(key, row, made, frame, ground):
                 g = at(door, y-run-.1)
                 run = max(1.1, min(5.5, (floor-(floor-drop if g is None else g))*2.4))
             clear = all(free(*spot(door, frame, x, y-run*k/3-.1)) for x in door['x'] for k in range(4))
-            if drop < 1.7 and clear:
+            if drop < 1.7 and clear and row.get('steps') != 'front':
                 made[name[:-4]+'ramp'] = dict(kind='ramp', x=door['x'], y=y, z=[float(floor-drop if g is None else g), floor], run=run, **way)
             else:
                 m = sum(door['x'])/2
@@ -251,6 +292,8 @@ def settle(key, row, made, frame, ground):
         if front == 'shop' and 'front' in made and not part and 'front sash' in name:
             end, gable = made['front']['z'][1]-.35, False
         for i, x in enumerate(piece['at']):
+            if piece.get('heads', {}).get(i, 0) is None:
+                continue
             u = x-(body['x'][0] if not part and not piece.get('on') else 0 if piece.get('on') else body['x'][0])
             top = end-.22
             if gable:
@@ -284,10 +327,11 @@ def settle(key, row, made, frame, ground):
 
 
 def barriers(made):
-    """What nobody walks through, in the frame of the front: x, y, width, depth."""
+    """What nobody walks through, in the frame of the front: x, y, width, depth.
+    A deck two metres up leaves the ground under it open."""
     for name in ('deck', 'landing'):
         p = made.get(name)
-        if p and p.get('under') == 'posts':
+        if p and p.get('under') == 'posts' and p['z'][0]-p['foot'] < 2.4:
             yield {}, sum(p['x'])/2, sum(p['y'])/2, p['x'][1]-p['x'][0], p['y'][1]-p['y'][0]
     for p in made.values():
         if p['kind'] == 'stairs' or p['kind'] == 'ramp' and p['z'][1]-p['z'][0] > .5:

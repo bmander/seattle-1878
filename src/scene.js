@@ -54,7 +54,7 @@ export function decode(bytes, meta, scene, material) {
 }
 
 // Rebuild the tree crowns at the placements exported from Blender.
-function woodland(trees, material, scene, fine = false) {
+function woodland(trees, material, scene, near = false) {
   let seed = 1847;
   const rand = () => (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296;
   let pos = [],
@@ -87,21 +87,22 @@ function woodland(trees, material, scene, fine = false) {
     const h = s * (conifer ? 20 : brush ? 1.3 : 10),
       w = s * (conifer ? 3.2 : brush ? 1 : 3.1);
     const ring = (a, r, v) => [x + r * Math.cos(a), y + r * Math.sin(a), z + v * h];
-    if (fine && kind === "Fir young") {
+    if (kind === "Fir young") {
       // A low fir with its boughs down to the ground.
-      for (let i = 0; i < 8; i++)
-        for (let j = 0; j < 8; j++) {
-          const a = rot + i * 1.9 + j * 0.785 + rand() * 0.2, base = 0.06 + 0.115 * i;
+      const tiers = near ? 8 : 5, boughs = near ? 8 : 6;
+      for (let i = 0; i < tiers; i++)
+        for (let j = 0; j < boughs; j++) {
+          const a = rot + i * 1.9 + (j * 6.283) / boughs + rand() * 0.2, base = 0.06 + (0.92 / tiers) * i;
           const r = 0.3 * h * (1.04 - base) * (0.75 + rand() * 0.45), low = base - 0.04 - rand() * 0.05;
-          const tip = ring(a, r, low), top = ring(a, 0, Math.min(1, base + 0.17)), m = rand() > 0.5 ? 38 : 40;
-          face(top, ring(a - 0.36, r * 0.72, low + 0.01), tip, m);
-          face(top, tip, ring(a + 0.36, r * 0.72, low + 0.01), m);
+          const tip = ring(a, r, low), top = ring(a, 0, Math.min(1, base + 1.36 / tiers)), m = rand() > 0.5 ? 38 : 40;
+          face(top, ring(a - 2.9 / boughs, r * 0.72, low + 0.01), tip, m);
+          face(top, tip, ring(a + 2.9 / boughs, r * 0.72, low + 0.01), m);
         }
       continue;
     }
     if (conifer) {
       const close = kind === "Evergreen",
-        tall = fine && h > 9,
+        tall = near && h > 9,
         levels = close ? 27 : tall ? 22 : 15,
         boughs = tall ? 11 : 8;
       for (let j = 0; j < 5; j++)
@@ -187,9 +188,9 @@ function timber(rows, material, scene) {
 }
 // Firs with every bough. Other plants as middle_distance.py bakes them: a trunk, and
 // leaves on planes that cross in it and stay in place as one walks past.
-function planting(rows, material, scene) {
+function planting(rows, material, scene, near = false) {
   const firs = rows.filter(([kind]) => kind === "Fir" || kind === "Young");
-  if (firs.length) woodland(firs.map(([kind, x, y, z, h, turn]) => [kind === "Young" ? "Fir young" : kind, x, y, z, h / 20, turn]), material, scene, true);
+  if (firs.length) woodland(firs.map(([kind, x, y, z, h, turn]) => [kind === "Young" ? "Fir young" : kind, x, y, z, h / 20, turn]), material, scene, near);
   const squares = new Map();
   for (const row of rows) {
     if (row[0] === "Fir" || row[0] === "Young") continue;
@@ -258,7 +259,7 @@ function nearWood(stock, stand, material, scene) {
     for (const key of wanted) {
       if (built.has(key)) continue;
       const square = new T.Group();
-      planting(cells.get(key), material, square);
+      planting(cells.get(key), material, square, true);
       built.set(key, square);
       group.add(square);
     }

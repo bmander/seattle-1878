@@ -109,6 +109,8 @@ def build(t):
     seen = Index(sights, lambda r: (min(r[0][0], r[1][0])-6, min(r[0][1], r[1][1])-6, max(r[0][0], r[1][0])+6, max(r[0][1], r[1][1])+6))
     xs, ys = t.xs, t.ys
     made, taken = [], {}
+    # The planks of the wharves.
+    decked = lambda x, y: any(l <= x <= r and a <= y <= b for l, r, a, b, *_ in t.strand['decks'])
 
     def plant(kind, x, y, h, turn, wide, room=1.6, drawn=False):
         """Add a plant unless something stands there. wide is the crown's radius."""
@@ -120,6 +122,8 @@ def build(t):
             return
         cell = floor(x/8), floor(y/8)
         if any(hypot(x-a, y-b) < .8*(wide+w) for i in (-1, 0, 1) for j in (-1, 0, 1) for a, b, w in taken.get((cell[0]+i, cell[1]+j), ())):
+            return
+        if decked(x, y):
             return
         z = t.land(x, y) if xs[0] <= x <= xs[-1] and ys[0] <= y <= ys[-1] else houses.distant(x, y)
         if z < houses.TIDE+1.5:
@@ -146,7 +150,7 @@ def build(t):
         made.append([kind, round(x, 1), round(y, 1), round(z, 2), round(h, 1), round(turn, 1)])
 
     made += traced(lambda x, y: t.land(x, y) if y <= ys[-1] else houses.distant(x, y),
-                   lambda x, y: not any(abs(x-a) < w/2+2 and abs(y-b) < d/2+2 for a, b, w, d in built.near(x, y))
+                   lambda x, y: not decked(x, y) and not any(abs(x-a) < w/2+2 and abs(y-b) < d/2+2 for a, b, w, d in built.near(x, y))
                    and all(gap(x, y, p, q) > w+1.5 for p, q, w in ways.near(x, y)))
     taken.update({(floor(x/8), floor(y/8)): [(x, y, 1)] for _, x, y, *_ in made})
 

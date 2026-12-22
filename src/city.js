@@ -459,9 +459,20 @@ export function extend(terrain, info, phase=0) {
     1 / ((x - u) ** 2 + (y - v) ** 2),
     w / 2,
   ]);
+  // The walk asks for heights many times a frame, so the boards lie sorted by squares.
+  const walkways = new Map(), square = (v) => Math.floor(v / 10);
+  for (const board of boards) {
+    const [a, b, dx, dy, , half] = board, r = half + 0.2;
+    for (let i = square(Math.min(a, a + dx) - r); i <= square(Math.max(a, a + dx) + r); i++)
+      for (let j = square(Math.min(b, b + dy) - r); j <= square(Math.max(b, b + dy) + r); j++) {
+        const key = i * 10000 + j;
+        if (!walkways.has(key)) walkways.set(key, []);
+        walkways.get(key).push(board);
+      }
+  }
   function plankRise(x, y) {
     let rise = 0;
-    for (const [a, b, dx, dy, k, half] of boards) {
+    for (const [a, b, dx, dy, k, half] of walkways.get(square(x) * 10000 + square(y)) ?? []) {
       const t = Math.max(0, Math.min(1, ((x - a) * dx + (y - b) * dy) * k));
       const dist = Math.hypot(x - a - t * dx, y - b - t * dy);
       rise = Math.max(rise, 0.111 * (1 - T.MathUtils.smoothstep(dist, half - 0.18, half + 0.13)));

@@ -65,7 +65,9 @@ export class Surfaces {
   walls(x, y, nx, ny, reach = 0.4) {
     const result = [];
     for (const t of new Set([...this.near(this.steep, x - nx * reach, y - ny * reach), ...this.near(this.steep, x + nx * reach, y + ny * reach)])) {
-      const d = [0, 1, 2].map((i) => (t[i][0] - x) * ny - (t[i][1] - y) * nx);
+      const d0 = (t[0][0] - x) * ny - (t[0][1] - y) * nx, d1 = (t[1][0] - x) * ny - (t[1][1] - y) * nx, d2 = (t[2][0] - x) * ny - (t[2][1] - y) * nx;
+      if (d0 < 0 === d1 < 0 && d1 < 0 === d2 < 0) continue;
+      const d = [d0, d1, d2];
       const cut = [];
       for (let i = 0; i < 3; i++) {
         const j = (i + 1) % 3;
@@ -90,7 +92,8 @@ export class Surfaces {
   // Levels at a point, from below.
   floors(x, y) {
     const result = [];
-    for (const [a, b, c, m] of this.near(this.level, x, y)) {
+    for (const [a, b, c] of this.near(this.level, x, y)) {
+      if ((x < a[0] && x < b[0] && x < c[0]) || (x > a[0] && x > b[0] && x > c[0]) || (y < a[1] && y < b[1] && y < c[1]) || (y > a[1] && y > b[1] && y > c[1])) continue;
       const area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
       const s = ((x - a[0]) * (c[1] - a[1]) - (y - a[1]) * (c[0] - a[0])) / area, t = ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])) / area;
       if (s < -1e-3 || t < -1e-3 || s + t > 1.001) continue;
@@ -162,7 +165,13 @@ export function measure(world, map, surfaces, { later = new Set(), trees = [], f
   const around = (x, y) => cells.get(Math.floor(x / 16) * 1e4 + Math.floor(y / 16)) ?? [];
   const within = (x, y, room = 0) => around(x, y).find((p) => inside(p.part, x, y) > room);
   // Over the bay the walk has no ground. There the tide is, or a deck.
+  const known = new Map();
   const land = (x, y) => {
+    const key = Math.round(x * 200) * 4e6 + Math.round(y * 200);
+    if (!known.has(key)) known.set(key, lies(x, y));
+    return known.get(key);
+  };
+  const lies = (x, y) => {
     const z = world.height(x, y) ?? -54.65;
     if (Math.abs(z + 51.65) > 1e-3) return Math.max(z, -54.65);
     return surfaces.floors(x, y).filter((h) => h < z + 0.4).at(-1) ?? -54.65;
@@ -248,9 +257,9 @@ export function measure(world, map, surfaces, { later = new Set(), trees = [], f
 
   // Buildings in each other and in the roads.
   for (let i = 0; i < parts.length; i++)
-    for (const q of parts.slice(i + 1)) {
-      const p = parts[i];
-      if (p.id === q.id || Math.hypot(p.part[0] - q.part[0], p.part[1] - q.part[1]) > 60) continue;
+    for (let j = i + 1; j < parts.length; j++) {
+      const p = parts[i], q = parts[j];
+      if (p.id === q.id || Math.abs(p.part[0] - q.part[0]) > 60 || Math.abs(p.part[1] - q.part[1]) > 60) continue;
       const into = depth(p.part, q.part);
       if (into > 0.3) say("overlap", into, p.id, (p.part[0] + q.part[0]) / 2, (p.part[1] + q.part[1]) / 2, q.id);
     }
@@ -259,6 +268,7 @@ export function measure(world, map, surfaces, { later = new Set(), trees = [], f
   for (const { id, part } of parts) {
     let worst = 0, name;
     for (const [a, b, half, road] of roads) {
+      if (gap(part[0], part[1], a, b) > 60) continue;
       const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2);
       for (let k = 0; k <= n; k++) {
         const x = a[0] + ((b[0] - a[0]) * k) / n, y = a[1] + ((b[1] - a[1]) * k) / n;
@@ -346,7 +356,7 @@ export function extras(map, woods) {
   return { later, trees, fences };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { world, map, surfaces, woods } = load();
   const { found, shapes } = measure(world, map, surfaces, extras(map, woods));
   fs.mkdirSync("build", { recursive: true });
