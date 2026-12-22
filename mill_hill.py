@@ -38,7 +38,7 @@ def extend(t):
     # The yard falls just beyond the former edge of the walking grid.
     # Add rows after the original bake to preserve existing vertex IDs.
     rows=t.axis([-944,-870],-944,-870)[:-1]
-    land=[[round(t.profile(x,y),3) for x in t.xs] for y in rows]
+    land=[[round(t.surface(x,y),3) for x in t.xs] for y in rows]
     t.ys[:0]=rows
     t.grid[:0]=land
     t.rotate()
