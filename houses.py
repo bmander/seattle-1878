@@ -45,6 +45,10 @@ A record. Only the first group is required. Metres, in the frame of town.py.
                                   church (double door between two tall windows, three more on each side)
      "piles": 4,                  stands on a deck with piles of this length instead of a footing
      "porch": "full",             or door, none. "balcony": true adds an upper gallery
+     "blank": ["right", "back"],  walls without doors or windows: front, right, back, left
+     "openings": [{"side": "right", "at": 5.2, "wide": .7, "sill": 2, "high": .6}],
+                                  windows seen in a source, by their middle from the left end of the wall
+                                  as one faces it. With "door": true a doorway, with "hatch": true a shutter
      "chimneys": 1, "paint": 2, "trim": 4, "columns": 2,
      "title": "GROCERIES",        lettering read in a source
      "hipped": 2,                 the left end of a gable that runs across slopes, over this length
@@ -80,7 +84,7 @@ TIDE = -54.65
 GLASS = {6, 7, 8, 9, 10, 11, 46, 47}
 FIELDS = {'name', 'about', 'at', 'size', 'facing', 'turn', 'storeys', 'evidence', 'district', 'guessed', 'print', 'lot', 'photos', 'links', 'images',
           'roof', 'ridge', 'wall', 'rise', 'floor', 'front', 'piles', 'porch', 'balcony', 'chimneys', 'paint', 'trim', 'columns', 'title', 'wings',
-           'picks', 'fit', 'free', 'crown', 'hipped', 'lantern', 'stack', 'until', 'since', 'controls'}
+           'picks', 'fit', 'free', 'crown', 'hipped', 'lantern', 'stack', 'until', 'since', 'controls', 'blank', 'openings'}
 
 
 @lru_cache(None)
@@ -271,6 +275,17 @@ def pieces(row, floor):
         made['porch'] = dict(kind='awning', x=x, top=top, out=out, rise=.35, foot=floor-.02, posts=max(2, round((x[1]-x[0])/2.6)+1), trim=trim)
         if row.get('balcony'):
             made['gallery'] = dict(kind='awning', x=x, top=top+2.9, out=out, rise=.35, foot=top+.1, posts=made['porch']['posts'], trim=trim)
+    walls = dict(front=[0, 0, 0], right=[w, 0, 90], back=[w, d, 180], left=[0, d, -90])
+    for name in list(made):
+        side = name.split()[0]
+        if side in row.get('blank', []) and 'sash' in name or name == 'door' and 'front' in row.get('blank', []):
+            del made[name]
+    for i, o in enumerate(row.get('openings', []), 1):
+        low, on = floor+o.get('sill', 0), walls[o['side']]
+        if o.get('door') or o.get('hatch'):
+            made[f'opening {i}'] = dict(kind='opening', on=on, x=[o['at']-o['wide']/2, o['at']+o['wide']/2], z=[low, low+o['high']], trim=o.get('trim', trim))
+        else:
+            made[f'opening {i}'] = dict(kind='windows', on=on, at=[o['at']], sill=low, high=o['high'], wide=o['wide'], trim=trim)
     ridge = made['roof'].get('ridge', eave) if 'roof' in made else eave
     for i in range(row.get('chimneys', 0 if front in ('barn', 'shed', 'tank', 'church') else 1)):
         made[f'chimney {i+1}' if i else 'chimney'] = dict(kind='chimney', x=w*(.5 if i % 2 == 0 else .72), y=d*(.68 if i == 0 else .3), z=[eave-.3, ridge+.9])

@@ -694,13 +694,15 @@ console.log(map.tiles.length, "detail files decoded and validated");
 {
   const spots = [[400,-90,"First Hill"],[172,-230,"Sixth & Madison"],[-420,1200,"Belltown"],[140,-1700,"Beacon Hill"],[-40,-1480,"Beach below Beacon Hill"],
     [420,935,"Coal railway to Lake Union"],[-600,372.3,"Pike Street coal wharf"],[-400,326.8,"Coal incline at Pike"],
-    [-572.4,-545,"Harrington & Smith’s Wharf"],[-604.6,-586.2,"Wharf south of Washington Street"],[-500,-620,"Behind Commercial Street"],
+    [-572.4,-545,"Harrington & Smith’s Wharf"],[-604.6,-586.2,"Wharf south of Washington Street"],[-462,-600,"Behind Commercial Street"],[-529.1,-607.3,"Wharf south of Washington Street"],
     [-333,-340,"Beach below Front Street"],[-462,-925,"Plank street · South Second"]];
   for (const [x, y, name] of spots) {
     const h = world.height(x, y);
     assert(world.valid(x, y) && Number.isFinite(h), `${name} is out of reach at ${[x, y]}`);
     assert.equal(placeName({ x, y, z: h }, world), name);
   }
+  // The slip runs in as far as the back of the sheds, as T, the print and the view of 1881 show.
+  assert(!world.valid(-504.6, -606.0), "Planks over the slip");
   for (const [x, y] of [[-900,900],[-700,1000],[-500,500],[-450,-1500],[1500,0],[700,2600]]) assert(!world.valid(x, y), `Open water or far country at ${[x, y]}`);
   let houses = 0;
   for (const { id, parts, walk } of map.inventory)
