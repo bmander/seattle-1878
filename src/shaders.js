@@ -201,7 +201,8 @@ void main(){
   float furrows=noise(local*vec2(.37,6.73));
   float road=1.-smoothstep(width-.76,width+1.41,dist+1.81*patches+.48*(grit-.5));
   // Outlying streets that no survey of ours covers.
-  road=max(road,smoothstep(.45,.95,texture2D(outskirts,(at.xy-reach.xy)/reach.zw).r+.28*patches));
+  vec3 use=texture2D(outskirts,(at.xy-reach.xy)/reach.zw).rgb;
+  road=max(road,smoothstep(.45,.95,use.r+.28*patches));
   float swale=1.-smoothstep(.08,.71,abs(dist-6.86+patches*.7));
   float worn=smoothstep(1.,4.86,width);
   // Uneven paired wagon ruts fade out across patches of unbroken turf.
@@ -231,6 +232,10 @@ void main(){
    verge+=vec3(.016,.013,.004)*slope*smoothstep(.43,.81,field)*tuft;
    soil+=vec3(.015,.014,.013)*slope*(.35+.71*furrows);
   }
+  // Brush and burnt ground, in patches. Bare earth stays the paler of the two.
+  verge*=1.-.62*smoothstep(.2,.7,use.b+.45*patches);
+  // The eye loses the furrows of a track with distance, and it reads paler.
+  soil*=1.+.5*smoothstep(45.,190.,depth);
   col=mix(verge,soil,max(road,path*.85));
   float grit2=noise(at.xy*18.7)+.56*noise(at.xy*39.8);
   float closeDetail=1.-smoothstep(8.,27.,depth);
