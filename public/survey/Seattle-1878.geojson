@@ -3132,24 +3132,48 @@
      [
       [
        [
-        -122.33204384,
-        47.60235837
+        -122.33190805,
+        47.60223688
        ],
        [
-        -122.33204384,
-        47.60227022
+        -122.33184075,
+        47.60226588
        ],
        [
-        -122.33184435,
-        47.60227022
+        -122.33192508,
+        47.60235539
        ],
        [
-        -122.33184435,
-        47.60235837
+        -122.33199238,
+        47.60232639
        ],
        [
-        -122.33204384,
-        47.60235837
+        -122.33190805,
+        47.60223688
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33186641,
+        47.60219937
+       ],
+       [
+        -122.3318036,
+        47.60222643
+       ],
+       [
+        -122.33184075,
+        47.60226588
+       ],
+       [
+        -122.33190357,
+        47.60223882
+       ],
+       [
+        -122.33186641,
+        47.60219937
        ]
       ]
      ]
@@ -3161,8 +3185,8 @@
     "district": "Mill & Commercial",
     "stage": "control",
     "control_ids": "TYKJIHPBO2KVC",
-    "views": "J AF AG AV",
-    "notes": "",
+    "views": "J T AF AG AV",
+    "notes": "A long house on James above Second. AV, of the 1860s, shows its roof along the slope, a gable at the south end and a veranda along the whole west side. T, about 1880, shows the same roof. Together they set the ridge within 2 m, on the outline of 1884. Point 285 is the north end of the edge of the veranda. Its solved place is 5 m farther west than AV and that outline allow. The low part at the south is a guess from the map.",
     "source": ""
    }
   },
@@ -3261,8 +3285,8 @@
      [
       [
        [
-        -122.33358533,
-        47.60259598
+        -122.33361077,
+        47.60262298
        ],
        [
         -122.33367294,
@@ -3273,12 +3297,36 @@
         47.60257435
        ],
        [
-        -122.33385139,
-        47.60248135
+        -122.33387683,
+        47.60250835
        ],
        [
-        -122.33358533,
-        47.60259598
+        -122.33361077,
+        47.60262298
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33385182,
+        47.6024818
+       ],
+       [
+        -122.33358576,
+        47.60259643
+       ],
+       [
+        -122.33361077,
+        47.60262298
+       ],
+       [
+        -122.33387683,
+        47.60250835
+       ],
+       [
+        -122.33385182,
+        47.6024818
        ]
       ]
      ],
@@ -3314,8 +3362,8 @@
     "district": "Front Street",
     "stage": "control",
     "control_ids": "FTYOOZL5P7CTE",
-    "views": "E H Q R",
-    "notes": "The rear eave is measured in the two Cherry Street views. Glover shows a tall square front at the lower end. The added western section connects that roof to the covered walk on Front. Its windows and sign are inferred.",
+    "views": "E H Q R T",
+    "notes": "The rear eave is measured in the two Cherry Street views. They show clapboards, one door and tall narrow windows along Cherry, over an open foundation. The map of 1884 and the ridge in T give a roof 8.7 m wide, with a lean-to behind that is a guess. Glover shows a tall square front at the lower end. The added western section connects that roof to the covered walk on Front. Its windows and sign are inferred.",
     "source": ""
    }
   },
@@ -3328,24 +3376,24 @@
      [
       [
        [
-        -122.33375207,
-        47.60287978
+        -122.33375528,
+        47.60288319
        ],
        [
-        -122.33367916,
-        47.60291119
+        -122.33352833,
+        47.60298097
        ],
        [
-        -122.33375919,
-        47.60299615
+        -122.33359193,
+        47.60304848
        ],
        [
-        -122.3338321,
-        47.60296474
+        -122.33381888,
+        47.6029507
        ],
        [
-        -122.33375207,
-        47.60287978
+        -122.33375528,
+        47.60288319
        ]
       ]
      ]
@@ -3353,12 +3401,12 @@
    },
    "properties": {
     "id": "S203",
-    "name": "Cherry Street · parapet shop",
+    "name": "Cherry Street · stepped front",
     "district": "Front Street",
     "stage": "control",
     "control_ids": "UB5WIWMMPBBJC",
     "views": "Q R",
-    "notes": "",
+    "notes": "One building of about 20 m under one roof, ridge toward Cherry. Q and R show a stepped front of clapboards, a lower shoulder on the west with two windows, a taller part, and a railed balcony on posts over the sidewalk. The map of 1884 divides the ground floor into four shops. The shop fronts and the rear are guesses.",
     "source": ""
    }
   },
@@ -3371,24 +3419,24 @@
      [
       [
        [
-        -122.33356585,
-        47.60295166
+        -122.33352182,
+        47.6029749
        ],
        [
-        -122.33348957,
-        47.60298453
+        -122.33347583,
+        47.60299471
        ],
        [
-        -122.33357389,
-        47.60307404
+        -122.33354729,
+        47.60307057
        ],
        [
-        -122.33365017,
-        47.60304118
+        -122.33359328,
+        47.60305076
        ],
        [
-        -122.33356585,
-        47.60295166
+        -122.33352182,
+        47.6029749
        ]
       ]
      ]
@@ -3401,7 +3449,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "Q R",
-    "notes": "",
+    "notes": "Q and R show a small parapet between the stepped front and the gabled shop, with a balcony rail of crossed bars before it. Its width comes from the space between them. The ground floor is hidden behind the posts.",
     "source": ""
    }
   },
@@ -3414,24 +3462,24 @@
      [
       [
        [
-        -122.33348698,
-        47.60298479
+        -122.33347456,
+        47.6029942
        ],
        [
-        -122.33339063,
-        47.6030263
+        -122.33339155,
+        47.60302996
        ],
        [
-        -122.33347924,
-        47.60312036
+        -122.3334773,
+        47.60312099
        ],
        [
-        -122.33357559,
-        47.60307885
+        -122.33356031,
+        47.60308522
        ],
        [
-        -122.33348698,
-        47.60298479
+        -122.33347456,
+        47.6029942
        ]
       ]
      ]
@@ -3444,7 +3492,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "Q R",
-    "notes": "",
+    "notes": "Q and R show a gable to Cherry with a shingled west slope, and a balcony with a rail of crossed bars. The openings are guesses.",
     "source": ""
    }
   },
@@ -3457,24 +3505,24 @@
      [
       [
        [
-        -122.33387709,
-        47.60283026
+        -122.33390763,
+        47.60281614
        ],
        [
-        -122.33375662,
-        47.60288216
+        -122.33383023,
+        47.60284949
        ],
        [
-        -122.33382951,
-        47.60295954
+        -122.33388668,
+        47.60290941
        ],
        [
-        -122.33394998,
-        47.60290763
+        -122.33396408,
+        47.60287607
        ],
        [
-        -122.33387709,
-        47.60283026
+        -122.33390763,
+        47.60281614
        ]
       ]
      ]
@@ -3487,7 +3535,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "Q R",
-    "notes": "",
+    "notes": "Coulter & Shillestad, undertakers. R of January 1880 names both on the board, and Q only O. C. Shillestad. Both show one low storey behind a square clapboard front, a dark side wall, an awning on posts and a second board for spring beds. The bird's-eye view of 1878 leaves the shop out, so it may be later. A gap of 6 m separates it from the next building.",
     "source": ""
    }
   },
@@ -3500,24 +3548,24 @@
      [
       [
        [
-        -122.33345245,
-        47.6031129
+        -122.33339074,
+        47.60303244
        ],
        [
-        -122.33338378,
-        47.60304
+        -122.33331559,
+        47.60306482
        ],
        [
-        -122.33328328,
-        47.6030833
+        -122.3333799,
+        47.60313309
        ],
        [
-        -122.33335195,
-        47.6031562
+        -122.33345505,
+        47.60310071
        ],
        [
-        -122.33345245,
-        47.6031129
+        -122.33339074,
+        47.60303244
        ]
       ]
      ]
@@ -3530,7 +3578,7 @@
     "stage": "control",
     "control_ids": "B5MDLA72HTJ52",
     "views": "Q R AB AL",
-    "notes": "",
+    "notes": "The gable at the corner of Second, higher than the shop beside it. Q and R show the wide eaves, the chimney, a balcony that turns the corner and a long board across the roofs that ends in \"papers, glass, etc.\" The beginning of the text is hidden, and trees hide the side on Second. Point 244 is the chimney. AL sees it 31 pixels away from the solved place, so the model follows Q, R and the outline of 1884 instead.",
     "source": ""
    }
   },
@@ -3563,6 +3611,30 @@
         47.60300812
        ]
       ]
+     ],
+     [
+      [
+       [
+        -122.33259868,
+        47.60308042
+       ],
+       [
+        -122.33263298,
+        47.60311683
+       ],
+       [
+        -122.33276085,
+        47.60306174
+       ],
+       [
+        -122.33272655,
+        47.60302533
+       ],
+       [
+        -122.33259868,
+        47.60308042
+       ]
+      ]
      ]
     ]
    },
@@ -3572,8 +3644,8 @@
     "district": "Cherry & James",
     "stage": "control",
     "control_ids": "NI4LCX7EMHRIC",
-    "views": "Q R AK AM",
-    "notes": "",
+    "views": "Q R T AK AM",
+    "notes": "Q and R show the hipped roof, bracketed eaves, a veranda with slim posts and a rail on its roof, a picket fence and a low wing toward Third. T agrees with the eaves and the roof. The height of the wing is known better than its openings.",
     "source": ""
    }
   },
@@ -3586,8 +3658,8 @@
      [
       [
        [
-        -122.33191538,
-        47.60388581
+        -122.33191009,
+        47.6038802
        ],
        [
         -122.33180076,
@@ -3598,12 +3670,12 @@
         47.60381536
        ],
        [
-        -122.33179648,
-        47.60393704
+        -122.33179119,
+        47.60393142
        ],
        [
-        -122.33191538,
-        47.60388581
+        -122.33191009,
+        47.6038802
        ]
       ]
      ]
@@ -3616,7 +3688,7 @@
     "stage": "control",
     "control_ids": "Y3IPCIDLWT2KS",
     "views": "Q R T AL",
-    "notes": "",
+    "notes": "Q and R agree on the west front within half a metre: round-headed windows, a bay of two storeys, an arcade below on the right with a plain wall above it, a narrow second bay at the south corner, brackets and cresting along the eaves. A veranda runs along the south side at the level of the upper floor. The other sides are guesses.",
     "source": ""
    }
   },
@@ -3629,48 +3701,48 @@
      [
       [
        [
-        -122.33129196,
-        47.60410847
+        -122.33139653,
+        47.60404413
        ],
        [
-        -122.33122815,
-        47.60404073
+        -122.33133936,
+        47.60398345
        ],
        [
-        -122.33111206,
-        47.60409074
+        -122.33124066,
+        47.60402597
        ],
        [
-        -122.33117587,
-        47.60415848
+        -122.33129782,
+        47.60408666
        ],
        [
-        -122.33129196,
-        47.60410847
+        -122.33139653,
+        47.60404413
        ]
       ]
      ],
      [
       [
        [
-        -122.3311691,
-        47.60400181
+        -122.33130506,
+        47.60394703
        ],
        [
-        -122.33107308,
-        47.60404318
+        -122.33120636,
+        47.60398956
        ],
        [
-        -122.33111674,
-        47.60408952
+        -122.3312721,
+        47.60405935
        ],
        [
-        -122.33121276,
-        47.60404816
+        -122.33137081,
+        47.60401682
        ],
        [
-        -122.3311691,
-        47.60400181
+        -122.33130506,
+        47.60394703
        ]
       ]
      ]
@@ -3683,7 +3755,7 @@
     "stage": "control",
     "control_ids": "PHQJNWOFNWACU",
     "views": "P Q R T AL",
-    "notes": "",
+    "notes": "R and Q show a gable to the west with scalloped boards, a long roof to the south of it, and a gallery on Cherry. Point 243 is the tip of the west gable. Solved from nearly parallel views, it falls in Fourth Street. R, Q, T and AL together put the gable 10 m farther west, on the outline of 1884, and the model follows them.",
     "source": ""
    }
   },
@@ -3916,24 +3988,72 @@
      [
       [
        [
-        -122.33132451,
-        47.60309363
+        -122.33121274,
+        47.60310913
        ],
        [
-        -122.33122018,
-        47.60298288
+        -122.33117558,
+        47.60306969
        ],
        [
-        -122.33109209,
-        47.60303807
+        -122.33104098,
+        47.60312768
        ],
        [
-        -122.33119642,
-        47.60314882
+        -122.33107814,
+        47.60316712
        ],
        [
-        -122.33132451,
-        47.60309363
+        -122.33121274,
+        47.60310913
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33113022,
+        47.60323747
+       ],
+       [
+        -122.33121995,
+        47.60319881
+       ],
+       [
+        -122.33115635,
+        47.60313129
+       ],
+       [
+        -122.33106662,
+        47.60316996
+       ],
+       [
+        -122.33113022,
+        47.60323747
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33092563,
+        47.60320777
+       ],
+       [
+        -122.33095921,
+        47.60324342
+       ],
+       [
+        -122.33109606,
+        47.60318447
+       ],
+       [
+        -122.33106247,
+        47.60314881
+       ],
+       [
+        -122.33092563,
+        47.60320777
        ]
       ]
      ]
@@ -3945,8 +4065,8 @@
     "district": "Cherry & James",
     "stage": "control",
     "control_ids": "EMZFBCDLJ7CEM",
-    "views": "T AG AL AV",
-    "notes": "",
+    "views": "R T AG AL AV",
+    "notes": "A Gothic cottage of one storey and an attic. AV, of the 1860s, shows white walls, two gables toward Third, finials and a veranda. Glover draws the same two gables and the wing on James in 1878, and T and AL show the south gable. The map of 1884 gives the outline. Point 301 is the tip of that gable, solved 2.7 m too far south-west. In AV the north part seems to reach some metres farther than on the map.",
     "source": ""
    }
   },
@@ -4002,24 +4122,24 @@
      [
       [
        [
-        -122.33053101,
-        47.60377912
+        -122.33051847,
+        47.60376581
        ],
        [
-        -122.33042875,
-        47.60367057
+        -122.33044129,
+        47.60368388
        ],
        [
-        -122.33020105,
-        47.60376867
+        -122.33016985,
+        47.60380083
        ],
        [
-        -122.33030331,
-        47.60387722
+        -122.33024702,
+        47.60388276
        ],
        [
-        -122.33053101,
-        47.60377912
+        -122.33051847,
+        47.60376581
        ]
       ]
      ]
@@ -4032,7 +4152,7 @@
     "stage": "control",
     "control_ids": "AEJD7A3BEDGV6",
     "views": "Q R T U V Y AL",
-    "notes": "",
+    "notes": "R shows the west gable above the house in front, a half-round vent in it, and an open octagon of posts on a square base with a wide low cap and a rod. T, AL and the map of 1884 give a width near 11 m. The door and the tall windows are guesses. The view of 1878 draws columns before the front, which no photograph shows.",
     "source": ""
    }
   },
@@ -4045,24 +4165,24 @@
      [
       [
        [
-        -122.33172821,
-        47.60336657
+        -122.3315318,
+        47.60344783
        ],
        [
-        -122.33164839,
-        47.60328184
+        -122.3314482,
+        47.60335908
        ],
        [
-        -122.33152815,
-        47.60333364
+        -122.33133603,
+        47.60340741
        ],
        [
-        -122.33160797,
-        47.60341837
+        -122.33141963,
+        47.60349616
        ],
        [
-        -122.33172821,
-        47.60336657
+        -122.3315318,
+        47.60344783
        ]
       ]
      ]
@@ -4070,12 +4190,12 @@
    },
    "properties": {
     "id": "S220",
-    "name": "Hip below the Baptist church",
+    "name": "Hipped house above Third",
     "district": "Cherry & James",
     "stage": "estimate",
     "control_ids": "",
-    "views": "R",
-    "notes": "",
+    "views": "R T AL",
+    "notes": "R of January 1880 shows the west front: two tall storeys, three windows above, two windows and a doorway below, and a railed porch on the right. The map of 1884 gives the outline on the bank above Third. T shows the same roof and white walls. The other sides are guesses.",
     "source": ""
    }
   },
@@ -12667,48 +12787,48 @@
      [
       [
        [
-        -122.33106827,
-        47.60374086
+        -122.33105736,
+        47.60374769
        ],
        [
-        -122.3310354,
-        47.60370596
+        -122.3310202,
+        47.60370824
        ],
        [
-        -122.33095239,
-        47.60374172
+        -122.33095066,
+        47.60373821
        ],
        [
-        -122.33098526,
-        47.60377662
+        -122.33098781,
+        47.60377765
        ],
        [
-        -122.33106827,
-        47.60374086
+        -122.33105736,
+        47.60374769
        ]
       ]
      ],
      [
       [
        [
-        -122.33101969,
-        47.60371273
+        -122.3310101,
+        47.60371259
        ],
        [
-        -122.33097682,
-        47.60366721
+        -122.3309758,
+        47.60367618
        ],
        [
-        -122.33090952,
-        47.60369621
+        -122.33091972,
+        47.60370035
        ],
        [
-        -122.33095239,
-        47.60374172
+        -122.33095402,
+        47.60373676
        ],
        [
-        -122.33101969,
-        47.60371273
+        -122.3310101,
+        47.60371259
        ]
       ]
      ]
@@ -12716,12 +12836,12 @@
    },
    "properties": {
     "id": "S242",
-    "name": "Two-storey house at Fourth and Cherry",
+    "name": "Small house at Fourth and Cherry",
     "district": "Cherry & James",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a gabled house of two storeys on this corner in 1878, with a lower wing on the south. The map of 1884 has a dwelling of this outline. A photograph taken in the snow of January 1880 shows the corner bare, so the house of 1884 may be a later one. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows. Rear walls and paint.",
+    "views": "R T AL",
+    "notes": "A low house of one storey and an attic, gable to the west, with one attic window over two below, a chimney and a lower wing on the south. R of January 1880 shows its front across the snow, and T and AL its roof. The bird's-eye view of 1878 draws a gabled house with a low wing on this corner, but gives it two storeys. The map of 1884 has the outline. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Door. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -27004,24 +27124,24 @@
      [
       [
        [
-        -122.33231977,
-        47.60324645
+        -122.33231048,
+        47.60323658
        ],
        [
-        -122.33222974,
-        47.60315087
+        -122.33223188,
+        47.60315314
        ],
        [
-        -122.33213552,
-        47.60319146
+        -122.33214215,
+        47.6031918
        ],
        [
-        -122.33222555,
-        47.60328704
+        -122.33222075,
+        47.60327524
        ],
        [
-        -122.33231977,
-        47.60324645
+        -122.33231048,
+        47.60323658
        ]
       ]
      ]
@@ -27033,8 +27153,8 @@
     "district": "Cherry & James",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A side-gabled house stands on Cherry behind the hipped house on the print. The 1884 plan has a dwelling at the corner of Third. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "Q",
+    "notes": "A low hipped house of one storey behind a fence of light boards at Third and Cherry. Q shows its north-west corner, eaves and roof beside the large hipped house. The bird's-eye view of 1878 has a house here and the map of 1884 a dwelling. R of January 1880, T and AL show a bare garden, so the house was gone by 1880, and the dwelling of 1884 may be another. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Openings. Depth. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -27133,96 +27253,120 @@
      [
       [
        [
-        -122.33190518,
-        47.60289505
+        -122.33186319,
+        47.60290117
        ],
        [
-        -122.33179942,
-        47.60278278
+        -122.33177622,
+        47.6027659
        ],
        [
-        -122.33170744,
-        47.60282241
+        -122.33168597,
+        47.60279244
        ],
        [
-        -122.3318132,
-        47.60293468
+        -122.33177294,
+        47.60292771
        ],
        [
-        -122.33190518,
-        47.60289505
+        -122.33186319,
+        47.60290117
        ]
       ]
      ],
      [
       [
        [
-        -122.33189588,
-        47.60287346
+        -122.33186277,
+        47.60289149
        ],
        [
-        -122.33187015,
-        47.60284615
+        -122.33184474,
+        47.60286344
        ],
        [
-        -122.33181631,
-        47.60286935
+        -122.33179107,
+        47.60287923
        ],
        [
-        -122.33184204,
-        47.60289666
+        -122.3318091,
+        47.60290727
        ],
        [
-        -122.33189588,
-        47.60287346
+        -122.33186277,
+        47.60289149
        ]
       ]
      ],
      [
       [
        [
-        -122.33185015,
-        47.60282491
+        -122.33183678,
+        47.60285107
        ],
        [
-        -122.33182442,
-        47.6027976
+        -122.33181875,
+        47.60282303
        ],
        [
-        -122.33177058,
-        47.6028208
+        -122.33176509,
+        47.60283881
        ],
        [
-        -122.33179631,
-        47.60284811
+        -122.33178312,
+        47.60286685
        ],
        [
-        -122.33185015,
-        47.60282491
+        -122.33183678,
+        47.60285107
        ]
       ]
      ],
      [
       [
        [
-        -122.33191419,
-        47.60293809
+        -122.33186467,
+        47.60279972
        ],
        [
-        -122.33188274,
-        47.60290471
+        -122.3318302,
+        47.6027461
        ],
        [
-        -122.33183115,
-        47.60292694
+        -122.33173263,
+        47.60277479
        ],
        [
-        -122.33186259,
-        47.60296032
+        -122.3317671,
+        47.60282841
        ],
        [
-        -122.33191419,
-        47.60293809
+        -122.33186467,
+        47.60279972
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33186001,
+        47.60294134
+       ],
+       [
+        -122.3318388,
+        47.60290834
+       ],
+       [
+        -122.33178513,
+        47.60292412
+       ],
+       [
+        -122.33180635,
+        47.60295712
+       ],
+       [
+        -122.33186001,
+        47.60294134
        ]
       ]
      ]
@@ -27234,8 +27378,8 @@
     "district": "Cherry & James",
     "stage": "estimate",
     "control_ids": "",
-    "views": "T",
-    "notes": "A white house with a steep roof and two sharp dormers stands among trees at Third and James in T. Glover draws one of the largest houses in this part of town there, with two gables, a bay and a side porch. The outline is on the 1884 plan. The names of its builders and owners are not settled here. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Openings. Back. Owner.",
+    "views": "T AL",
+    "notes": "A white house of two storeys in the shape of an L. AL shows a wide gable to the west at the south end, reaching down to the ground, and beside it the recess and a smaller gable. T shows two small gables in the long roof and the wide one on the right. The two photographs together put the wide gable on the south-west wing of the map of 1884, which stands at an angle of 9 degrees to the street. Glover draws one of the largest houses in this part of town there. The names of its builders and owners are not settled here. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Openings. Back. Owner.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -34640,48 +34784,48 @@
      [
       [
        [
-        -122.33037225,
-        47.60353097
+        -122.33038274,
+        47.60364589
        ],
        [
-        -122.33028364,
-        47.60343691
+        -122.33031986,
+        47.60357914
        ],
        [
-        -122.33022532,
-        47.60346204
+        -122.33024134,
+        47.60361297
        ],
        [
-        -122.33031392,
-        47.6035561
+        -122.33030422,
+        47.60367972
        ],
        [
-        -122.33037225,
-        47.60353097
+        -122.33038274,
+        47.60364589
        ]
       ]
      ],
      [
       [
        [
-        -122.33038235,
-        47.60352662
+        -122.33039741,
+        47.60362464
        ],
        [
-        -122.33034519,
-        47.60348718
+        -122.33035168,
+        47.60357609
        ],
        [
-        -122.33030032,
-        47.60350651
+        -122.3302956,
+        47.60360026
        ],
        [
-        -122.33033748,
-        47.60354595
+        -122.33034133,
+        47.6036488
        ],
        [
-        -122.33038235,
-        47.60352662
+        -122.33039741,
+        47.60362464
        ]
       ]
      ]
@@ -34689,12 +34833,12 @@
    },
    "properties": {
     "id": "S1309",
-    "name": "Two-storey house at Fourth and James",
+    "name": "Gothic house beside the Baptist church",
     "district": "Cherry to Terrace",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of two storeys, centre gable and high porch to the west. It stood between Fourth and Fifth, Cherry and James. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "R",
+    "notes": "A house of a storey and a half just south of the Baptist church, with a steep gable to Fourth Street, a pointed window in it and a roof across behind. R of January 1880 shows the gable and the north end. The bird's-eye view of 1878 draws the same centre gable, with a high porch, and gives it two full storeys. The map of 1884 has the outline. A second house on that map, nearer James, is not on the view of 1878 and is left out. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Lower storey. Porch, left out. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -51343,6 +51487,73 @@
     "control_ids": "",
     "views": "W",
     "notes": "A plain gabled shed between the wharf stores and the warehouse at the end of the north branch. A photograph of the ruins of July 1879 shows its south gable and east side. A photograph from Denny Hill, of 1877 to 1879, shows its north-east corner. The map of 1884 has two small warehouses about here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Openings on the north and west sides.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1940",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33402839,
+        47.60280037
+       ],
+       [
+        -122.3339723,
+        47.60282454
+       ],
+       [
+        -122.33401518,
+        47.60287005
+       ],
+       [
+        -122.33407126,
+        47.60284589
+       ],
+       [
+        -122.33402839,
+        47.60280037
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33407398,
+        47.60279353
+       ],
+       [
+        -122.33403696,
+        47.60280948
+       ],
+       [
+        -122.33406554,
+        47.60283982
+       ],
+       [
+        -122.33410256,
+        47.60282387
+       ],
+       [
+        -122.33407398,
+        47.60279353
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1940",
+    "name": "Board shed behind the undertaker",
+    "district": "Cherry & James",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "R",
+    "notes": "R of January 1880 shows a shed of upright boards behind the shop of Coulter & Shillestad, with a gable roof, a stovepipe and a lower lean-to. No photograph of 1878 looks into this yard and the bird's-eye view leaves it out, so the shed may be later. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Door. Rear walls.",
     "source": ""
    }
   }
