@@ -2183,6 +2183,28 @@ for (const at of [
 ])
   assert(sound.height(...at) < 0);
 assert(sound.height(-4250, 0) > 40 && sound.height(636, 0) > 75);
+// The hills beyond the walk pass through the heights printed at the crossings.
+{
+  const { levels, high_water: sea } = JSON.parse(fs.readFileSync("grades.json")).outskirts;
+  const off = levels.points
+    .filter(([x, y]) => x > 260 || y > 800 || (x < -420 && y > 440))
+    .map(([x, y, feet]) => sound.height(x, y) - 54.65 + 55 - feet * 0.3048);
+  assert(off.length > 100);
+  const rms = Math.sqrt(off.reduce((s, v) => s + v * v, 0) / off.length);
+  assert(rms < 3.5, "Street heights beyond the walk, RMS " + rms);
+  for (const [x, y] of sea.points.filter(([, y]) => y > 330)) {
+    assert(sound.height(x - 40, y) < 0, "Bay at " + y);
+    assert(sound.height(x + 45, y) > 0, "Shore at " + y);
+  }
+  // Plants keep out of houses and away from the hand-planted ground.
+  const parts = map.inventory.flatMap((s) => s.parts || []);
+  for (const [kind, x, y] of map.foliage) {
+    assert(["Fir", "Fruit", "Maple", "Alder", "Brush", "Stump", "Log", "Snag"].includes(kind));
+    assert(!(x > -325 && x < 25 && y > -870 && y < 520), "Plant among photographs at " + [x, y]);
+    assert(!parts.some(([a, b, w, d]) => Math.abs(a - x) < w / 2 && Math.abs(b - y) < d / 2), "Plant in a house at " + [x, y]);
+  }
+  console.log("Verified", off.length, "street heights, RMS", rms.toFixed(1), "m, and", map.foliage.length, "plants");
+}
 const [eastward, northward, summit] = elevationGrid("ranges").peak();
 assert(summit > 4250 && summit < 4450);
 const bearing =
@@ -2201,7 +2223,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   // Houses in houses/ come and go with their records. The hand-kept register does not.
   const count = stage => sites.filter(s => s.stage === stage && !s.record).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[131,161,15]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[131,162,15]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){

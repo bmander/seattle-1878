@@ -54,6 +54,7 @@ Picks work as in buildings/. A building with a file there needs no record here.
 from functools import lru_cache
 from math import cos, floor as whole, hypot, pi, radians, sin
 from pathlib import Path
+from random import Random
 import gzip
 import json
 import sys
@@ -100,10 +101,10 @@ def shore():
     return x, y, h.reshape(len(y), len(x))*head['step']
 
 
-def skyline(x, y, z, clearance=6):
+def skyline(x, y, z, clearance=6, end=535):
     """The cap that horizon.js puts on the far slope behind First Hill."""
     profile = baked()['peterson']
-    if x < -110 or x > 535 or y < -490 or y > 530:
+    if x < -110 or x > end or y < -490 or y > 530:
         return z
     (a, b, c), rim = profile['eye'], profile['rim']
     k = (x-a)/(rim[0][0]-a)
@@ -116,7 +117,7 @@ def skyline(x, y, z, clearance=6):
             continue
         t = min(1, max(0, (north-v)/(u-v)))
         ceiling = c+(q+t*(p-q)-c)*k-clearance
-        weight = max(0, min(1, (535-x)/120, 1-(north-u)/80, 1-(v-north)/95))
+        weight = max(0, min(1, (end-x)/120, 1-(north-u)/80, 1-(v-north)/95))
         return z+weight*min(0, ceiling-z)
     return z
 
@@ -249,6 +250,12 @@ def pieces(row, floor):
     ridge = made['roof'].get('ridge', eave) if 'roof' in made else eave
     for i in range(row.get('chimneys', 0 if front in ('barn', 'shed') else 1)):
         made[f'chimney {i+1}' if i else 'chimney'] = dict(kind='chimney', x=w*(.5 if i % 2 == 0 else .72), y=d*(.68 if i == 0 else .3), z=[eave-.3, ridge+.9])
+    # Lamps in a few windows, always the same ones. The walk is at dusk.
+    if front in ('house', 'shop'):
+        rng = Random(str(row['at']))
+        for part in made.values():
+            if part['kind'] == 'windows':
+                part['lit'] = [i for i in range(len(part['at'])) if rng.random() < .14]
     return made
 
 
@@ -328,7 +335,10 @@ def build(t):
         def register(x, y, w, d, _):
             t.footprints.append([x, y, w, d, t.angle])
             t.block(x, y, w, d)
+        x, y = b.row['at']
+        t.home = 'outer' if x > 480 or y > 680 else 'base'
         b.place(t, register, lambda x, y, w, d: t.block(x, y, w, d))
+    t.home = 'base'
 
 
 def corners(part, grow=0):

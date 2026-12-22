@@ -17,7 +17,9 @@ const lens = (least, field) => ({ least, tangent: Math.tan(field * Math.PI / 360
 // Along Front Street, east on Columbia to the houses and churches.
 const COLUMBIA = [-315,-405];
 function columbia(x, y, yaw, pitch, framing) {
-  return { join: 609, via: [COLUMBIA,[x,y]], at: [x,y], look: [yaw,pitch], photo: "S", lens: framing };
+  // Down Second to the views south of Columbia: the engine house stands on the way.
+  const corner = y < -420 ? [[x,-405]] : [];
+  return { join: 609, via: [COLUMBIA,...corner,[x,y]], at: [x,y], look: [yaw,pitch], photo: "S", lens: framing };
 }
 // Along Front Street, east on Marion.
 function marion(x, y, yaw, pitch, photo) {

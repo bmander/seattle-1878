@@ -286,7 +286,7 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
               xx = X - r * (X - x[a - 1]),
               yy = Y - s * (Y - y[b - 1]);
             const height =
-              (0.5 + rand() * 0.84) * (17 + 12 * density) * Math.min(1, 0.42 + beyond / 420);
+              (0.5 + rand() * 0.84) * (17 + 12 * density) * Math.min(1, 0.7 + beyond / 420);
             const base =
               z * (1 - Math.max(r, s)) +
               u * Math.max(0, r - s) +
@@ -317,7 +317,27 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
     }
   return hills;
 }
-export function horizon(shore, ranges, probe, world, slope, city) {
+// The near ground bends every few metres and the far ground every sixteen.
+// A hem below the edge of the first closes the slits between them.
+function hem({ xs, ys, grid }, material) {
+  const pos = [], index = [];
+  const n = ys.length - 1, m = xs.length - 1;
+  const edges = [xs.map((x, i) => [x, ys[n], grid[n][i]]), ys.map((y, j) => [xs[m], y, grid[j][m]]),
+    ys.flatMap((y, j) => (y >= 304 ? [[xs[0], y, grid[j][0]]] : []))];
+  for (const edge of edges)
+    edge.forEach(([x, y, z], i) => {
+      const k = pos.length / 3;
+      pos.push(x, z, -y, x, z - 6, -y);
+      if (i) index.push(k - 2, k - 1, k, k - 1, k + 1, k);
+    });
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+  g.setIndex(index);
+  const mesh = new T.Mesh(g, material);
+  mesh.name = "Hem";
+  return mesh;
+}
+export function horizon(shore, ranges, probe, world, slope, city, plants) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera();
   probe.wrapS = T.RepeatWrapping;
@@ -361,18 +381,26 @@ export function horizon(shore, ranges, probe, world, slope, city) {
     float texture1=.5*noise(q*.027)+.32*noise(q*.077)+.18*noise(q*.23);
     float texture2=noise(q*.0031)*.68+noise(q*.009)*.32;
     float forest=.74*texture1+.26*texture2;
+    float tuftAt=noise(p.xz*.17);
     vec3 col=vec3(.075,.102,.142)*(.45+1.03*forest+.42*light);
     col+=vec3(.115,.101,.058)*smoothstep(.61,.87,texture2)*exp(-d*.0004);
     col=mix(vec3(.284,.261,.253)*(.44+.68*texture1),col,smoothstep(.7,5.3,h));
     vec2 st=(vec2(p.x,-p.z)-reach.xy)/reach.zw;
     if(st.x>0.&&st.y>0.&&st.x<1.&&st.y<1.){
       vec2 use=texture2D(outskirts,st).rg;
-      float tuft=noise(p.xz*.17)*.6+noise(p.xz*.83)*.4;
-      vec3 field=mix(vec3(.052,.056,.049),vec3(.118,.112,.083),tuft)*(.62+.5*light);
-      vec3 dirt=vec3(.128,.113,.101)*(.62+.4*light)*(.72+.5*noise(p.xz*vec2(.61,.53)));
+      float tuft=tuftAt*.6+noise(p.xz*.83)*.4;
+      vec3 field=mix(vec3(.058,.066,.05),vec3(.134,.14,.098),tuft)*(.8+.5*light);
+      // Undergrowth between the trees and on the bluff, like the ground of the town.
+      vec2 rim=min(st,1.-st);
+      vec3 scrub=mix(vec3(.046,.052,.036),vec3(.112,.113,.07),tuft)*(.8+.5*light);
+      col=mix(col,scrub,.85*smoothstep(0.,.12,min(rim.x,rim.y))*smoothstep(1.5,5.,h));
+      vec3 dirt=vec3(.205,.196,.196)*(.66+.4*light)*(.72+.5*noise(p.xz*vec2(.61,.53)));
       col=mix(col,field,smoothstep(.08,.6,use.g+.25*(tuft-.5)));
       col=mix(col,dirt,smoothstep(.3,.75,use.r+.3*(tuft-.5)));
     }
+    // Bare clay where the sea cuts into the land.
+    float raw=smoothstep(.1,.24,1.-n.y)*smoothstep(1.5,5.,h)*smoothstep(26.,9.,h)*smoothstep(.44,.68,noise(p.xz*vec2(.031,.027))*.7+.3*tuftAt);
+    col=mix(col,vec3(.262,.249,.236)*(.5+.4*light)*(.7+.6*texture1),.8*raw);
     float snow=smoothstep(1320.,2050.,h+390.*(light-.55)+300.*(texture2-.5));
     vec3 ice=mix(vec3(.276,.346,.493),vec3(.952,.922,.927),smoothstep(.04,.91,light));
     col=mix(col,ice*(.87+.24*texture1),snow);
@@ -403,13 +431,27 @@ export function horizon(shore, ranges, probe, world, slope, city) {
     vec4 sampleTree=shrub>.5?texture2D(brush,st):texture2D(pine,st);
     float a=sampleTree.a;
     if(a<.34)discard;
-    gl_FragColor=vec4(mist((vec3(.064,.092,.125)+shrub*sampleTree.r*vec3(.18,.16,.095))*tone,p-cameraPosition,p.y+54.65),1.);
+    gl_FragColor=vec4(mist((vec3(.064,.092,.125)+shrub*sampleTree.r*vec3(.098,.104,.07))*tone,p-cameraPosition,p.y+54.65),1.);
   }`,
   });
   const patch = beacon(slope, scene, fractal + air);
   addGrove(scene, trees, patch.grove);
+  // Far plants stand in both passes, so that those before a house cover it.
+  const groves = {};
+  for (const [kind, x, y, z, h] of plants) {
+    const d = (x * x + y * y) / 14700000;
+    // The card shows a hardwood below 5.76 m and a fir above.
+    (groves[Math.floor(x / 200) + "," + Math.floor(y / 200)] ??= []).push(
+      x, z - d, -y, kind === "Fir" ? Math.max(5.8, h) : Math.min(5.7, h));
+  }
+  const near = new T.Group();
+  for (const items of Object.values(groves)) {
+    addGrove(scene, trees, items);
+    addGrove(near, trees, items);
+  }
   const hills = relief(shore, scene, terrain, trees, true, patch.bounds, city);
   relief(ranges, scene, terrain, trees, false);
+  scene.add(hem(city, terrain));
   const sea = new T.Mesh(
     new T.PlaneGeometry(42000, 42000),
     new T.ShaderMaterial({
@@ -485,5 +527,5 @@ export function horizon(shore, ranges, probe, world, slope, city) {
     renderer.render(scene, camera);
     if (eye.position.z <= -city.place.gasworks.ys[0]) renderer.clearDepth();
   }
-  return { render, cover };
+  return { render, cover: [...cover, near] };
 }

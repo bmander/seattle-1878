@@ -392,7 +392,7 @@
  },
  {
   "id": "S012",
-  "name": "House with square tower",
+  "name": "First Presbyterian Church",
   "district": "First Hill",
   "stage": "control",
   "controls": [
@@ -408,7 +408,7 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Number 3 on the key of Glover’s 1878 print, at Third and Madison.",
   "parts": [
    [
     -94.08766,
@@ -8449,5 +8449,26 @@
   "source": "https://www.loc.gov/item/75696660/",
   "mapDetail": "survey/block28/glover.jpg",
   "walk": "jamesAlley"
+ },
+ {
+  "id": "S698",
+  "name": "Coal wharf at Pike Street",
+  "district": "Denny Hill",
+  "stage": "estimate",
+  "controls": [],
+  "views": [],
+  "notes": "The Seattle Coal and Transportation Company brought Newcastle coal here from Lake Union on a narrow railway. A Peterson view of about 1876 shows the low deck, the trestle above it and the long bunker. The print of 1878 gives the place, the length and the bend. Accounts differ on whether shipworm brought it down in 1877 or it was given up in 1878. Its height and timbers are estimates.",
+  "parts": [
+   [
+    -605.5,
+    371.5,
+    268.168,
+    17,
+    5.96851
+   ]
+  ],
+  "mesh": "town",
+  "source": "https://www.loc.gov/item/75696660/",
+  "mapDetail": "survey/block28/glover.jpg"
  }
 ]

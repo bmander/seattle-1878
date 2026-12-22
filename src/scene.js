@@ -140,6 +140,41 @@ function woodland(trees, material, scene) {
   flush();
 }
 
+const heights = { Fir: 20, Brush: 1.3 };
+// What the clearing left behind. Stumps, felled trunks and dead firs, from foliage.py.
+const WOOD = ["Stump", "Log", "Snag"];
+function timber(rows, material, scene) {
+  const pos = [], colors = [];
+  for (const [kind, x, y, z, h, turn] of rows) {
+    const r = kind === "Snag" ? h * 0.013 + 0.08 : 0.34 + 0.21 * (turn % 1), sides = kind === "Stump" ? 7 : 5;
+    const top = kind === "Snag" ? 0.25 : kind === "Log" ? 0.7 : 1, foot = kind === "Log" ? 1 : 1.5;
+    // A trunk along its own axis, laid down for a log.
+    const spot = (i, w, v) => {
+      const a = turn + (i * 2 * Math.PI) / sides, p = w * Math.cos(a), q = w * Math.sin(a);
+      return kind === "Log"
+        ? [x + v * Math.cos(turn) - p * Math.sin(turn), z + r * 0.7 + q, -y - v * Math.sin(turn) - p * Math.cos(turn)]
+        : [x + p, z + v, -y - q];
+    };
+    const low = kind === "Log" ? -h / 2 : -0.3, high = kind === "Log" ? h / 2 : h;
+    const jag = (i) => (kind === "Stump" ? h * 0.1 * (Math.cos(i * 0.9) - 1) : 0);
+    for (let i = 0; i < sides; i++) {
+      const a = spot(i, r * foot, low), b = spot(i + 1, r * foot, low),
+        c = spot(i, r * top, high + jag(i)), d = spot(i + 1, r * top, high + jag(i + 1));
+      pos.push(...a, ...b, ...d, ...a, ...d, ...c, ...c, ...d, ...spot(0, 0, high * (kind === "Stump" ? 0.93 : 1)));
+      for (let k = 0; k < 9; k++) colors.push(k < 6 ? 39 : 22, 0, 0, 19);
+    }
+  }
+  if (!pos.length) return;
+  const mesh = batch(new Float32Array(pos), new Uint8Array(colors), null, material);
+  mesh.name = "Stumps and logs";
+  scene.add(mesh);
+}
+// Plants inside the walkable ground, as woodland() draws them.
+function planting(rows, material, scene) {
+  woodland(rows.map(([kind, x, y, z, h, turn]) =>
+    [kind, x, y, z, h / (heights[kind] || 10), turn]), material, scene);
+}
+
 export function createViewer(canvas, compressed, shore, ranges, probe, slope, city) {
   const strandBounds = city.strand.bounds;
   const renderer = new T.WebGLRenderer({
@@ -199,7 +234,12 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
   }
   woodland(terrain.woods, material, scene);
   const campus = [...scene.children];
-  const { render: landscape, cover } = horizon(shore, ranges, probe, material.uniforms, slope, city);
+  const close = ([, x, y]) => x > city.xs[0] - 60 && x < 185 && y > city.ys[0] && y < city.ys.at(-1) + 40;
+  const plants = city.foliage.filter(([kind]) => !WOOD.includes(kind));
+  planting(plants.filter(close), material, scene);
+  timber(city.foliage.filter(([kind]) => WOOD.includes(kind)), material, scene);
+  const { render: landscape, cover } = horizon(
+    shore, ranges, probe, material.uniforms, slope, city, plants.filter(p => !close(p)));
   scene.add(...cover);
   function renderWorld(eye) {
     landscape(renderer, eye);

@@ -6,7 +6,7 @@ import gasworks
 import cove
 import mill_hill
 import house5, madison, front_wall, arthur, harness
-from grades import TIDE, bench, grades, plane
+from grades import TIDE, ZERO, bench, grades, plane
 import stewart as stewart_hill
 import plymouth_church,brown_church,schoolhouse,pioneer_place,cherry,denny_hill,sys,lava
 # Survey grid used by the original walk. X east along cross streets, Y up Front Street.
@@ -123,7 +123,18 @@ for a,b,w in samples:
 def axis(xs,lo,hi):
  a=sorted({x for x in xs if lo<=x<=hi});return [round(x+i*(y-x)/n,3) for x,y in zip(a,a[1:]) for n in [math.ceil((y-x)/4)] for i in range(n)]+[hi]
 xs=axis(cols,-325,155);ys=axis(rows,-870,700)
-grid=[[round(profile(x,y),3) for x in xs] for y in ys]
+# East of Fifth, where no photograph shows the ground, it takes the heights
+# printed at the crossings. The campus and the house S013 keep theirs.
+from scipy.interpolate import RBFInterpolator
+printed=[(x,y,feet*.3048+ZERO) for x,y,feet,_ in grades["outskirts"]["levels"]["points"] if 50<x<200 and -870<y<420]
+settle=RBFInterpolator([p[:2] for p in printed],[z-profile(x,y) for x,y,z in printed],smoothing=30)
+def settled(x,y):
+ kept=max(hypot(max(0,-71-x,x-112),max(0,-115-y,y-118)),0) ,hypot(x-151,y+245)-9
+ w=min([(x-18)/42,(y+868)/40,(440-y)/60]+[d/38 for d in kept])
+ if w<=0:return 0
+ w=min(1,w)
+ return w*w*(3-2*w)*float(settle([[x,y]])[0])
+grid=[[round(profile(x,y)+settled(x,y),3) for x in xs] for y in ys]
 def land(x,y):
  if x< -325:
   if not (apron[0]<=x and apron[1]<=y<=apron[3]):return -51.65
@@ -146,12 +157,12 @@ def rotate(x=0,y=0,a=0):
  cx,cy,angle=x,y,a
 S=64
 bins=defaultdict(lambda:[[],[],[]])
-tile='base'
+tile=home='base'
 mask=0
 def chunk(x=0,y=0,l=0):
  global tile
  x,y=transform(x,y)
- tile='base' if not l else f'{math.floor(x/S)}_{math.floor(y/S)}_{l}'
+ tile=home if not l else f'{math.floor(x/S)}_{math.floor(y/S)}_{l}'
 def face(m,*pts,ao=26,uv=False):
  a,b,_=bins[tile];i=len(a)
  for j,p in enumerate(pts):
@@ -175,16 +186,17 @@ def pole(m,a,b,r,R=None,N=7):
  for i in range(N):
   face(m,p[i-1],p[i],q[i],q[i-1])
   face(m,p[i],p[i-1],a);face(m,q[i-1],q[i],b)
-def write(name,data,fileobj=None):
- a,b,signs=data
- v=np.array(a);pos=v[:,:3];lo=pos.min(0);step=np.maximum(pos.max(0)-lo,.001)/65535
- indices=np.array(b,'<i4')
- desc=dict(parts=[dict(name=name,origin=lo.tolist(),step=step.tolist(),count=len(v),indices=len(b))],signs=signs)
+def write(name,*tiles,fileobj=None):
+ parts=[];packed=[]
+ for (a,b,signs),part in zip(tiles,[name,'outer']):
+  v=np.array(a);pos=v[:,:3];lo=pos.min(0);step=np.maximum(pos.max(0)-lo,.001)/65535
+  indices=np.array(b,'<i4')
+  parts.append(dict(name=part,origin=lo.tolist(),step=step.tolist(),count=len(v),indices=len(b)))
+  packed+=[np.rint((pos-lo)/step).astype('<u2').view('u1').T.tobytes(),v[:,3:].astype('u1').T.tobytes(),
+           np.diff(indices,prepend=np.int32(0)).view('u1').reshape(-1,4).T.tobytes()]
  with gzip.GzipFile(str(root/(name+'.bin')),'wb',compresslevel=5,mtime=0,fileobj=fileobj) as f:
-  f.write((json.dumps(desc)+'\n').encode())
-  f.write(np.rint((pos-lo)/step).astype('<u2').view('u1').T.tobytes())
-  f.write(v[:,3:].astype('u1').T.tobytes())
-  f.write(np.diff(indices,prepend=np.int32(0)).view('u1').reshape(-1,4).T.tobytes())
+  f.write((json.dumps(dict(parts=parts,signs=[s for t in tiles for s in t[2]]))+'\n').encode())
+  for block in packed:f.write(block)
 # Terrain with shared vertices, cut around the original two Blender patches
 a,b,_=bins[tile]
 creek_indices=[]
@@ -947,13 +959,21 @@ methodist.grounds(sys.modules[__name__],methodist_walk)
 block28.build(sys.modules[__name__])
 import houses
 houses.build(sys.modules[__name__])
+import coal_wharf
+coal_wharf.build(sys.modules[__name__])
+import foliage
+plants=foliage.build(sys.modules[__name__])
+print(len(plants),'plants beyond the photographs')
 fittings.save()
-for k,data in bins.items():write(k,data)
+# Houses beyond the old edges are a mesh of their own in the first file. In the
+# mesh of the town they would coarsen the steps of its coordinates.
+outside_town=bins.pop('outer')
+for k,data in bins.items():write(k,data,*([outside_town] if k=='base' else []))
 # Tiles of an earlier bake that nothing stands on now.
 for old in root.glob('*_*_*.bin'):
  if old.stem not in bins:old.unlink()
 import glover
-info=dict(outskirts=glover.outskirts(),methodist=methodist_walk,columbia=columbia_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(outskirts=glover.outskirts(),foliage=plants,methodist=methodist_walk,columbia=columbia_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)
