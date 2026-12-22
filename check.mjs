@@ -604,7 +604,7 @@ console.log(map.tiles.length, "detail files decoded and validated");
   );
   const blocks = map.buildings.map(rect);
   const waterfront = map.inventory.filter(site => site.detailF);
-  assert.equal(waterfront.length,29);
+  assert.equal(waterfront.length,27);
   for (const site of waterfront) {
     const ref=evidence(site).references.find(v=>v.photo.letter==="F");
     assert.equal(ref.guide,site.id);
@@ -2232,7 +2232,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   // Houses in houses/ come and go with their records. The hand-kept register does not.
   const count = stage => sites.filter(s => s.stage === stage && !s.record).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[137,153,18]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[137,151,18]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){

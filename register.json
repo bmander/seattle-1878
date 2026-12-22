@@ -6515,31 +6515,6 @@
   ]
  },
  {
-  "id": "S459",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Gable beside the schoolhouse",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -92.15,
-    -159.6865,
-    9,
-    7.6,
-    0
-   ]
-  ],
-  "notes": "The little pale peak just north of the schoolhouse clears the roof of the Weed house in F. Its separation from the school is estimated.",
-  "mesh": "town",
-  "views": [
-   "F"
-  ],
-  "detailF": [
-   600,
-   298
-  ]
- },
- {
   "id": "S460",
   "stage": "estimate",
   "controls": [],
@@ -6781,32 +6756,6 @@
   "detailF": [
    1150,
    307
-  ]
- },
- {
-  "id": "S469",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Small roof over the orchard",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -72.65,
-    -287.21978,
-    10,
-    7,
-    0
-   ]
-  ],
-  "notes": "Just above the dark trees in F and S, a white rake turns into a short roof running uphill.",
-  "mesh": "town",
-  "views": [
-   "F",
-   "S"
-  ],
-  "detailF": [
-   1232,
-   289
   ]
  },
  {

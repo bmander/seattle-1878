@@ -640,7 +640,11 @@ The same rule leaves out S251, S252 and S277, below, which the print does not dr
 
 Peterson’s view of 1878 and F, of June 1878, were searched for buildings that the model lacked. F had none. Peterson’s view had three small sheds on the shore that Glover leaves out: S1718, S1719 and S1734. It also moved S801, S803–S806 and S814, up to 15 m, from their places on the print.
 
-Most houses away from the photographed streets rest on the print alone for their shape. Their doors, windows and heights are guesses, and each record in `houses/` says which.
+The houses away from the photographed streets were tested against every camera in the set. A line of sight reached 159 of those that rested on the print, and 142 of these were large enough in a photograph to look at. Thirty-one could be told for certain or nearly so, and now follow the photograph in shape, place or both. Trees, blur, nearer roofs, or a choice between two buildings leave the others as the print has them. The scan showed S1329 and S1344 to be claimed for photographs that show other houses, so they are back on the print. S459 and S469 had been drawn from the gables of S865 and S1012. They are now the low house and the shed that the print draws there.
+
+F, of June 1878, shows a fence, a garden or grass where the print puts S882, S883, S1354 and S1355. A place read from the print can be 12 m out, and trees and roofs hide ground that near. So the four stay, and their records say it.
+
+Of the 703 houses in `houses/`, 551 rest on the print alone for their shape. Their doors, windows and heights are guesses, and each record says which.
 
 ### Older estimates checked against the photographs
 
@@ -901,7 +905,7 @@ Run `python3 south_columbia.py` to reproduce the sightline checks. Each fit take
 
 [Peterson’s wharf view](http://127.0.0.1:3000/?photo=F) is dated June 1, 1878 in Viewfinder, a month after the evening of the walk. Start at the low white gallery above the Frye house, follow the slope past the square tower, then look below the twin gables. Four small shore buildings meet the water at the right edge. The dark trees between the roofs leave a clear diagonal up Madison.
 
-S455–S483 are 29 estimated sites. S461 and S462 now use the Marion study above. Each of the other 27 begins with a roof pick in the 1600 × 905 scan. The street grid, terrain, available space and plausible wall height constrain the distance along each ray. The register names describe visible shapes. They do not identify the residents. Windows, doors, hidden walls and the extent of the platforms are provisional.
+S455–S483 were 29 estimated sites. S461 and S462 now use the Marion study above, and S459 and S469 are in `houses/`. Each of the other 25 begins with a roof pick in the 1600 × 905 scan. The street grid, terrain, available space and plausible wall height constrain the distance along each ray. The register names describe visible shapes. They do not identify the residents. Windows, doors, hidden walls and the extent of the platforms are provisional.
 
 * [S · Columbia hillside](http://127.0.0.1:3000/?photo=S) continues the shore sheds to the south. The two photographs are taken from positions only about 16 metres apart. They show roof order more clearly than depth.
 * [AZ · Before the fill](http://127.0.0.1:3000/?photo=AZ) shows a similar shallow gable with a side porch at the end of the row. [AL · From King](http://127.0.0.1:3000/?photo=AL) provides a more oblique view of the paired peaks uphill. Neither view establishes exact 1878 property lines.

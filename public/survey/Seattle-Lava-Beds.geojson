@@ -10822,49 +10822,6 @@
   },
   {
    "type": "Feature",
-   "id": "S459",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33421885,
-        47.60620571
-       ],
-       [
-        -122.3341179,
-        47.60624921
-       ],
-       [
-        -122.33417221,
-        47.60630686
-       ],
-       [
-        -122.33427316,
-        47.60626337
-       ],
-       [
-        -122.33421885,
-        47.60620571
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S459",
-    "name": "Gable beside the schoolhouse",
-    "district": "Peterson waterfront",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "F",
-    "notes": "The little pale peak just north of the schoolhouse clears the roof of the Weed house in F. Its separation from the school is estimated.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
    "id": "S460",
    "geometry": {
     "type": "MultiPolygon",
@@ -11271,49 +11228,6 @@
     "control_ids": "",
     "views": "F S AL",
     "notes": "The broad shingled slope and white open porch are particularly clear in S. A low roof crosses the sightline to the paired peaks in AL.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S469",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33309655,
-        47.60533238
-       ],
-       [
-        -122.33298439,
-        47.60538071
-       ],
-       [
-        -122.33303441,
-        47.60543381
-       ],
-       [
-        -122.33314657,
-        47.60538548
-       ],
-       [
-        -122.33309655,
-        47.60533238
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S469",
-    "name": "Small roof over the orchard",
-    "district": "Peterson waterfront",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "F S",
-    "notes": "Just above the dark trees in F and S, a white rake turns into a short roof running uphill.",
     "source": ""
    }
   },
@@ -14416,6 +14330,116 @@
     "control_ids": "",
     "views": "V",
     "notes": "A white house with its gable to Second, a cross gable on the north and two chimneys stands north of University Street in V, a view from Denny Hill of about 1880. Glover draws a hipped roof and a porch along two sides here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Street front. South wall.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S459",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33417741,
+        47.60629061
+       ],
+       [
+        -122.33425031,
+        47.6062592
+       ],
+       [
+        -122.33420744,
+        47.60621369
+       ],
+       [
+        -122.33413453,
+        47.6062451
+       ],
+       [
+        -122.33417741,
+        47.60629061
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33425746,
+        47.60626679
+       ],
+       [
+        -122.33429672,
+        47.60624987
+       ],
+       [
+        -122.33426813,
+        47.60621953
+       ],
+       [
+        -122.33422888,
+        47.60623644
+       ],
+       [
+        -122.33425746,
+        47.60626679
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S459",
+    "name": "Low house on Spring below the schoolhouse",
+    "district": "Below the campus",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "",
+    "notes": "Glover draws a house of one storey with a side wing here, between the schoolhouse and Spring. A gable seen from the wharves was once taken for it, but that is the house S865, nearer the water. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Exact place. Size. Height. Openings.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S469",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33311927,
+        47.60538412
+       ],
+       [
+        -122.33308712,
+        47.60534999
+       ],
+       [
+        -122.33304225,
+        47.60536932
+       ],
+       [
+        -122.33307441,
+        47.60540345
+       ],
+       [
+        -122.33311927,
+        47.60538412
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S469",
+    "name": "Shed in the garden below Fourth",
+    "district": "First Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "",
+    "notes": "Glover draws a small shed in the garden west of the cross-gabled house. Trees hide its place in the photographs from the wharves. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Exact place. Size. Height.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -19062,24 +19086,24 @@
      [
       [
        [
-        -122.33981433,
-        47.61098474
+        -122.33968378,
+        47.61087462
        ],
        [
-        -122.33977574,
-        47.61094378
+        -122.33965377,
+        47.61084276
        ],
        [
-        -122.33970844,
-        47.61097277
+        -122.33960666,
+        47.61086305
        ],
        [
-        -122.33974703,
-        47.61101373
+        -122.33963667,
+        47.61089491
        ],
        [
-        -122.33981433,
-        47.61098474
+        -122.33968378,
+        47.61087462
        ]
       ]
      ]
@@ -19091,8 +19115,8 @@
     "district": "Denny Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A small house of one storey with a low roof in the print of 1878. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door.",
+    "views": "G AC",
+    "notes": "Photograph G, of 1878 to 1883, shows a small house of one storey with a pale roof behind the middle house on Pine. The same roof is faint in AC. Glover draws a small low house behind the same row. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Windows and door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22074,24 +22098,48 @@
      [
       [
        [
-        -122.33672285,
-        47.60825034
+        -122.33681645,
+        47.60827187
        ],
        [
-        -122.33676858,
-        47.60829889
+        -122.33677072,
+        47.60822332
        ],
        [
-        -122.33682467,
-        47.60827473
+        -122.33672697,
+        47.60824217
        ],
        [
-        -122.33677893,
-        47.60822618
+        -122.33677271,
+        47.60829072
        ],
        [
-        -122.33672285,
-        47.60825034
+        -122.33681645,
+        47.60827187
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33684276,
+        47.60825627
+       ],
+       [
+        -122.33681846,
+        47.60823048
+       ],
+       [
+        -122.3367893,
+        47.60824304
+       ],
+       [
+        -122.33681359,
+        47.60826883
+       ],
+       [
+        -122.33684276,
+        47.60825627
        ]
       ]
      ]
@@ -22103,8 +22151,8 @@
     "district": "Union and University",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a low gabled house south of Union. The 1884 plan has a small building of two parts there. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "U",
+    "notes": "Photograph U, of 1884 to 1888, shows a small white house of one storey with a window in its north gable and a dark lean-to on its west side. The 1884 plan has a small building of two parts in the same place, and Glover draws a low gabled house here. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: East wall. Door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22504,48 +22552,48 @@
      [
       [
        [
-        -122.33528658,
-        47.60677253
+        -122.33535062,
+        47.60688571
        ],
        [
-        -122.33535375,
-        47.60684383
+        -122.33541567,
+        47.60685768
        ],
        [
-        -122.33547713,
-        47.60679068
+        -122.33531563,
+        47.60675148
        ],
        [
-        -122.33540996,
-        47.60671937
+        -122.33525058,
+        47.60677951
        ],
        [
-        -122.33528658,
-        47.60677253
+        -122.33535062,
+        47.60688571
        ]
       ]
      ],
      [
       [
        [
-        -122.33541544,
-        47.60681726
+        -122.33541567,
+        47.60685768
        ],
        [
-        -122.33543974,
-        47.60684305
+        -122.33549419,
+        47.60682385
        ],
        [
-        -122.33549582,
-        47.60681888
+        -122.33543703,
+        47.60676317
        ],
        [
-        -122.33547152,
-        47.60679309
+        -122.33535851,
+        47.60679699
        ],
        [
-        -122.33541544,
-        47.60681726
+        -122.33541567,
+        47.60685768
        ]
       ]
      ]
@@ -22557,8 +22605,8 @@
     "district": "Second and Spring",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a gabled house of one and a half storeys with a side wing at the south-west corner of Third and Seneca. The 1884 plan has a house of this shape there. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "V",
+    "notes": "Photograph V, of 1877 to 1881, shows a white house of two storeys with a gable to Seneca Street and a long wing running west from it. The 1884 plan has a house of the same shape at the south-west corner of Third and Seneca, and Glover draws a gabled house with a side wing there. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Openings. South side. Chimney.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22901,48 +22949,48 @@
      [
       [
        [
-        -122.33448867,
-        47.60574806
+        -122.33445192,
+        47.60577349
        ],
        [
-        -122.33454869,
-        47.60581178
+        -122.33450194,
+        47.60582659
        ],
        [
-        -122.33464964,
-        47.60576829
+        -122.33459728,
+        47.60578552
        ],
        [
-        -122.33458962,
-        47.60570457
+        -122.33454726,
+        47.60573242
        ],
        [
-        -122.33448867,
-        47.60574806
+        -122.33445192,
+        47.60577349
        ]
       ]
      ],
      [
       [
        [
-        -122.33445095,
-        47.60577498
+        -122.33442408,
+        47.60579082
        ],
        [
-        -122.33449382,
-        47.60582049
+        -122.33446696,
+        47.60583633
        ],
        [
-        -122.33453869,
-        47.60580116
+        -122.33449836,
+        47.6058228
        ],
        [
-        -122.33449582,
-        47.60575565
+        -122.33445549,
+        47.60577729
        ],
        [
-        -122.33445095,
-        47.60577498
+        -122.33442408,
+        47.60579082
        ]
       ]
      ]
@@ -22954,8 +23002,8 @@
     "district": "Second and Spring",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a two-storey gabled house with a low wing in front, on the west side of Third. The 1884 plan has a house of this shape there. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "F N",
+    "notes": "Peterson’s view F, of 1878, shows its white west gable and dark roof over the roof of the Weed house, with a strip of the south wall beside it. The same roof stands behind a nearer building in N. Glover draws a two-storey gabled house here, behind the Weed house, and the 1884 plan gives it a low part in front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Openings. East front. Low front wing.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -23733,24 +23781,48 @@
      [
       [
        [
-        -122.3338475,
-        47.60610695
+        -122.33387756,
+        47.60620918
        ],
        [
-        -122.33381534,
-        47.60607282
+        -122.33391121,
+        47.60619468
        ],
        [
-        -122.33375926,
-        47.60609698
+        -122.33389335,
+        47.60617571
        ],
        [
-        -122.33379141,
-        47.60613112
+        -122.3338597,
+        47.60619021
        ],
        [
-        -122.3338475,
-        47.60610695
+        -122.33387756,
+        47.60620918
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33384287,
+        47.60619746
+       ],
+       [
+        -122.33387652,
+        47.60618296
+       ],
+       [
+        -122.33385866,
+        47.606164
+       ],
+       [
+        -122.33382501,
+        47.6061785
+       ],
+       [
+        -122.33384287,
+        47.60619746
        ]
       ]
      ]
@@ -23762,8 +23834,8 @@
     "district": "Below the campus",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a small shed east of the public schoolhouse. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Depth. Height. Openings.",
+    "views": "AB",
+    "notes": "Photograph AB, of 1871 to 1877, shows two small board sheds with sloping roofs, one a little behind the other, just east of the public schoolhouse. Glover draws one small shed here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Door. South side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -23806,7 +23878,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Glover draws a small gabled house between the schoolhouse and Fourth. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Depth. Height. Openings.",
+    "notes": "Glover draws a small gabled house between the schoolhouse and Fourth. F, of June 1878, shows a fence and trees where the print puts it. It may have stood a few metres off. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Exact place. Depth. Height. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -23849,7 +23921,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Glover draws a small house between the schoolhouse and Fourth, the southern one of two. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Depth. Height. Openings.",
+    "notes": "Glover draws a small house between the schoolhouse and Fourth, the southern one of two. F, of June 1878, shows a fence and trees where the print puts it. It may have stood a few metres off. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Exact place. Depth. Height. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -23862,48 +23934,72 @@
      [
       [
        [
-        -122.33355711,
-        47.6070207
+        -122.33352223,
+        47.60702719
        ],
        [
-        -122.33349995,
-        47.60696001
+        -122.33346221,
+        47.60696347
        ],
        [
-        -122.333399,
-        47.6070035
+        -122.3333478,
+        47.60701277
        ],
        [
-        -122.33345616,
-        47.60706419
+        -122.33340782,
+        47.60707649
        ],
        [
-        -122.33355711,
-        47.6070207
+        -122.33352223,
+        47.60702719
        ]
       ]
      ],
      [
       [
        [
-        -122.33346331,
-        47.60707178
+        -122.33357051,
+        47.60706505
        ],
        [
-        -122.33339185,
-        47.60699592
+        -122.3335312,
+        47.60702333
        ],
        [
-        -122.33333577,
-        47.60702008
+        -122.33347736,
+        47.60704652
        ],
        [
-        -122.33340722,
-        47.60709594
+        -122.33351667,
+        47.60708824
        ],
        [
-        -122.33346331,
-        47.60707178
+        -122.33357051,
+        47.60706505
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33356224,
+        47.60706381
+       ],
+       [
+        -122.33352937,
+        47.60702892
+       ],
+       [
+        -122.33348563,
+        47.60704776
+       ],
+       [
+        -122.3335185,
+        47.60708266
+       ],
+       [
+        -122.33356224,
+        47.60706381
        ]
       ]
      ]
@@ -23915,8 +24011,8 @@
     "district": "Campus",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a house with a mansard tower and a long lower wing with porches at the corner of Fourth and Spring. The 1884 plan has a large house of irregular outline there. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "U V",
+    "notes": "The mansard tower with its dormers stands at the north end of the house in photographs V, of 1877 to 1881, and U, of 1884 to 1888. Glover draws the same tower and the long lower part beside it at the corner of Fourth and Spring. The 1884 plan gives the outline. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Openings. Rear rooms.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -24125,24 +24221,24 @@
      [
       [
        [
-        -122.33590882,
-        47.60448354
+        -122.3358821,
+        47.60448865
        ],
        [
-        -122.33586166,
-        47.60443347
+        -122.33583923,
+        47.60444314
        ],
        [
-        -122.33573828,
-        47.60448663
+        -122.33574725,
+        47.60448276
        ],
        [
-        -122.33578544,
-        47.60453669
+        -122.33579013,
+        47.60452828
        ],
        [
-        -122.33590882,
-        47.60448354
+        -122.3358821,
+        47.60448865
        ]
       ]
      ]
@@ -24154,8 +24250,8 @@
     "district": "Front Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a small gabled building with a porch between the narrow building and the Denny home. A dwelling of this width is on the same ground on the 1884 plan. No photograph we hold shows its front. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "F AC",
+    "notes": "F, of June 1878, shows a low porch house beside the narrow building on Front, partly hidden by the Brotherhood Building. The porch runs across its front, with a rail and dark openings behind it. AC shows the same porch from the south. Glover draws a small gabled building with a porch here, and the 1884 plan has a dwelling on the same ground. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Depth. Doors and windows behind the porch. South side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -24168,24 +24264,24 @@
      [
       [
        [
-        -122.33560165,
-        47.60482704
+        -122.3355674,
+        47.60486099
        ],
        [
-        -122.33555305,
-        47.60477545
+        -122.33550309,
+        47.60479272
        ],
        [
-        -122.3354521,
-        47.60481895
+        -122.33543803,
+        47.60482075
        ],
        [
-        -122.3355007,
-        47.60487053
+        -122.33550234,
+        47.60488902
        ],
        [
-        -122.33560165,
-        47.60482704
+        -122.3355674,
+        47.60486099
        ]
       ]
      ]
@@ -24193,12 +24289,12 @@
    },
    "properties": {
     "id": "S1001",
-    "name": "Two-storey house on Madison below Second",
+    "name": "House on Madison below Second",
     "district": "Front Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a two-storey gabled house on Madison between Front and Second. The 1884 plan has a house on that ground. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "F AC",
+    "notes": "A house with a broad side-gabled roof stands between Front and Second just south of Madison. F, of June 1878, shows its roof and pale west wall over the roof of the Brotherhood Building. AC shows the same roof from the south-west, with two windows high in the south gable. The 1884 plan has a house of this outline here. Glover turns the gable to the front. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Height of the floor. Doors. Windows of the west side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -24646,48 +24742,48 @@
      [
       [
        [
-        -122.3328493,
-        47.60562148
+        -122.33291419,
+        47.60558073
        ],
        [
-        -122.33279642,
-        47.60556535
+        -122.33284559,
+        47.6055079
        ],
        [
-        -122.33272688,
-        47.60559531
+        -122.3327839,
+        47.60553448
        ],
        [
-        -122.33277975,
-        47.60565144
+        -122.3328525,
+        47.60560731
        ],
        [
-        -122.3328493,
-        47.60562148
+        -122.33291419,
+        47.60558073
        ]
       ]
      ],
      [
       [
        [
-        -122.33286666,
-        47.60565666
+        -122.33293641,
+        47.60555409
        ],
        [
-        -122.33283808,
-        47.60562631
+        -122.33288639,
+        47.60550099
        ],
        [
-        -122.33278873,
-        47.60564758
+        -122.33284713,
+        47.60551791
        ],
        [
-        -122.33281731,
-        47.60567792
+        -122.33289715,
+        47.60557101
        ],
        [
-        -122.33286666,
-        47.60565666
+        -122.33293641,
+        47.60555409
        ]
       ]
      ]
@@ -24699,8 +24795,8 @@
     "district": "First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "The print has a low house with a gable at its south end and two wings in the middle of the block. The 1884 plan has a dwelling of several small parts there. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings. Wings.",
+    "views": "F S",
+    "notes": "Photographs from the wharves, of June 1878 and about 1880, show a low white house here, with a gable to the west and a longer roof behind it, above a dark tree. Glover draws a low house with a cross gable, and the 1884 plan has a dwelling of several small parts. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Exact distance up the slope. Openings. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -26913,24 +27009,24 @@
      [
       [
        [
-        -122.32994696,
-        47.60224252
+        -122.32991494,
+        47.60225205
        ],
        [
-        -122.3298998,
-        47.60219245
+        -122.32987207,
+        47.60220653
        ],
        [
-        -122.32985045,
-        47.60221371
+        -122.32982047,
+        47.60222876
        ],
        [
-        -122.32989761,
-        47.60226378
+        -122.32986335,
+        47.60227428
        ],
        [
-        -122.32994696,
-        47.60224252
+        -122.32991494,
+        47.60225205
        ]
       ]
      ]
@@ -26938,12 +27034,12 @@
    },
    "properties": {
     "id": "S1053",
-    "name": "Shed on Jefferson above the courthouse, west",
+    "name": "Gabled house on Jefferson above the courthouse",
     "district": "Jefferson Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "One of three sheds that Glover draws on Jefferson below Fourth. The 1884 plan has several small buildings there. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Which small building of 1884 it is.",
+    "views": "T",
+    "notes": "Glover draws three small sheds on Jefferson below Fourth. A photograph of about 1880 or later shows a white house with its gable to the west here, two windows above and two openings below. The 1884 plan has a building of this width on the same ground. The house may have replaced one of the sheds. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Depth. Back. Whether the house stood by 1878.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30135,24 +30231,24 @@
      [
       [
        [
-        -122.33367289,
-        47.60846436
+        -122.33365811,
+        47.60847713
        ],
        [
-        -122.33361215,
-        47.60839989
+        -122.33357021,
+        47.60838383
        ],
        [
-        -122.3335426,
-        47.60842985
+        -122.33347599,
+        47.60842442
        ],
        [
-        -122.33360334,
-        47.60849433
+        -122.33356389,
+        47.60851773
        ],
        [
-        -122.33367289,
-        47.60846436
+        -122.33365811,
+        47.60847713
        ]
       ]
      ]
@@ -30160,12 +30256,12 @@
    },
    "properties": {
     "id": "S1242",
-    "name": "Cottage at Fifth and University (2)",
+    "name": "Two-storey house at Fifth and University",
     "district": "East of the University",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low house, gable to the south, posts along the west front. The insurance map of 1884 has a building on this ground between Fourth and Fifth, University and Seneca. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Rear walls and paint.",
+    "views": "U X",
+    "notes": "Two photographs, one taken before 1882 and one after 1884, show the same white house of two storeys here, gable to the north and a row of windows on the west. The later one shows a small porch on the west. Glover draws it lower, with posts along the west front. The insurance map of 1884 has a building on this ground. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear walls and the south end.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30178,24 +30274,48 @@
      [
       [
        [
-        -122.33339696,
-        47.60755626
+        -122.33333971,
+        47.60766038
        ],
        [
-        -122.33331059,
-        47.60759348
+        -122.33341598,
+        47.60762752
        ],
        [
-        -122.33339991,
-        47.6076883
+        -122.33333738,
+        47.60754408
        ],
        [
-        -122.33348628,
-        47.60765109
+        -122.33326111,
+        47.60757694
        ],
        [
-        -122.33339696,
-        47.60755626
+        -122.33333971,
+        47.60766038
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33337713,
+        47.60764319
+       ],
+       [
+        -122.33341639,
+        47.60762628
+       ],
+       [
+        -122.33337923,
+        47.60758683
+       ],
+       [
+        -122.33333997,
+        47.60760374
+       ],
+       [
+        -122.33337713,
+        47.60764319
        ]
       ]
      ]
@@ -30203,12 +30323,12 @@
    },
    "properties": {
     "id": "S1243",
-    "name": "Cottage at Fifth and Seneca",
+    "name": "House at Fifth and Seneca (3)",
     "district": "First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a cottage, gable and porch to the south. The insurance map of 1884 has a building on this ground between Fourth and Fifth, Seneca and Spring. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Rear walls and paint.",
+    "views": "F U",
+    "notes": "A photograph taken from the wharves in June 1878 shows a white house with a west gable and a roof running south. One taken from the north after 1884 shows the gable and porch on the north. Glover draws a cottage with its gable and porch to the south. The insurance map of 1884 has a building on this ground. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth of the west wing. South end. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30221,48 +30341,48 @@
      [
       [
        [
-        -122.33285502,
-        47.60735091
+        -122.33285937,
+        47.60737144
        ],
        [
-        -122.33278642,
-        47.60727809
+        -122.33277362,
+        47.60728041
        ],
        [
-        -122.3327023,
-        47.60731434
+        -122.3327052,
+        47.60730989
        ],
        [
-        -122.3327709,
-        47.60738716
+        -122.33279095,
+        47.60740091
        ],
        [
-        -122.33285502,
-        47.60735091
+        -122.33285937,
+        47.60737144
        ]
       ]
      ],
      [
       [
        [
-        -122.33291237,
-        47.60738166
+        -122.33291936,
+        47.60738825
        ],
        [
-        -122.33287521,
-        47.60734222
+        -122.33289078,
+        47.6073579
        ],
        [
-        -122.33275744,
-        47.60739296
+        -122.33277412,
+        47.60740816
        ],
        [
-        -122.33279459,
-        47.6074324
+        -122.33280271,
+        47.60743851
        ],
        [
-        -122.33291237,
-        47.60738166
+        -122.33291936,
+        47.60738825
        ]
       ]
      ]
@@ -30270,12 +30390,12 @@
    },
    "properties": {
     "id": "S1244",
-    "name": "Two-storey house at Fifth and Spring",
+    "name": "House at Fifth and Spring (2)",
     "district": "First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of two storeys, gable to the south, porch to the west, low wing on the north. The insurance map of 1884 has a building on this ground between Fourth and Fifth, Seneca and Spring. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Rear walls and paint.",
+    "views": "F U",
+    "notes": "A photograph taken from the wharves in June 1878 shows its long roof with one chimney over a white west wall. One taken from the north after 1884 shows the north gable with a low range in front. It is lower than the two storeys Glover draws. The insurance map of 1884 has a building on this ground. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Porch. South end. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -31574,48 +31694,96 @@
      [
       [
        [
-        -122.33163383,
-        47.60780134
+        -122.33180366,
+        47.60787534
        ],
        [
-        -122.33167813,
-        47.60784837
+        -122.3317222,
+        47.60778886
        ],
        [
-        -122.33179927,
-        47.60779618
+        -122.33166948,
+        47.60781157
        ],
        [
-        -122.33175497,
-        47.60774915
+        -122.33175095,
+        47.60789805
        ],
        [
-        -122.33163383,
-        47.60780134
+        -122.33180366,
+        47.60787534
        ]
       ]
      ],
      [
       [
        [
-        -122.33169944,
-        47.60783919
+        -122.33173566,
+        47.60778306
        ],
        [
-        -122.3317609,
-        47.60790443
+        -122.33169993,
+        47.60774513
        ],
        [
-        -122.33181249,
-        47.6078822
+        -122.33162815,
+        47.60777606
        ],
        [
-        -122.33175104,
-        47.60781696
+        -122.33166388,
+        47.60781399
        ],
        [
-        -122.33169944,
-        47.60783919
+        -122.33173566,
+        47.60778306
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33175517,
+        47.60782051
+       ],
+       [
+        -122.33173445,
+        47.60779851
+       ],
+       [
+        -122.33170529,
+        47.60781108
+       ],
+       [
+        -122.33172601,
+        47.60783307
+       ],
+       [
+        -122.33175517,
+        47.60782051
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.3318452,
+        47.60790436
+       ],
+       [
+        -122.33181376,
+        47.60787099
+       ],
+       [
+        -122.33176216,
+        47.60789322
+       ],
+       [
+        -122.3317936,
+        47.60792659
+       ],
+       [
+        -122.3318452,
+        47.60790436
        ]
       ]
      ]
@@ -31627,8 +31795,8 @@
     "district": "First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "F",
-    "notes": "A photograph taken from the wharves in June 1878 shows its long roof and chimneys on the skyline. Glover draws a mansion of many gables with a veranda along Spring Street. The insurance map of 1888 has a two-storey house of this form here. Evidence: place from the photograph, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Heights. Rear walls and paint.",
+    "views": "F U",
+    "notes": "A photograph taken from the wharves in June 1878 shows its long roof and chimneys on the skyline. One taken from the north after 1884 shows the whole house, white, with tall gables, a veranda to the west and a low wing on the north. Glover draws a mansion of many gables. The insurance map of 1888 has a two-storey house of this form here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear walls. Whether the low north wing stood in 1878.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -33439,24 +33607,24 @@
      [
       [
        [
-        -122.33056163,
-        47.60457234
+        -122.33056262,
+        47.60453406
        ],
        [
-        -122.33060593,
-        47.60461937
+        -122.33060049,
+        47.60457426
        ],
        [
-        -122.33072258,
-        47.60456911
+        -122.33066218,
+        47.60454768
        ],
        [
-        -122.33067828,
-        47.60452208
+        -122.33062431,
+        47.60450748
        ],
        [
-        -122.33056163,
-        47.60457234
+        -122.33056262,
+        47.60453406
        ]
       ]
      ]
@@ -33464,12 +33632,12 @@
    },
    "properties": {
     "id": "S1306",
-    "name": "Cottage at Fifth and Columbia (2)",
+    "name": "Small building at Fifth and Columbia",
     "district": "Cherry to Terrace",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low house, gable to the west, posts along the south side. It stood between Fourth and Fifth, Columbia and Cherry. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "S",
+    "notes": "A small unpainted building behind the houses at Fifth and Columbia. A photograph of about 1880 shows its weathered gable, and the insurance map of 1884 has a one-storey building of the same size here. The bird's-eye view of 1878 draws it as a low house, gable to the west. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Door and east side. Use.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -33549,48 +33717,48 @@
      [
       [
        [
-        -122.3300488,
-        47.60407398
+        -122.32971572,
+        47.60408364
        ],
        [
-        -122.33010811,
-        47.60413694
+        -122.32975859,
+        47.60412916
        ],
        [
-        -122.33018326,
-        47.60410456
+        -122.32985618,
+        47.60408711
        ],
        [
-        -122.33012395,
+        -122.3298133,
         47.6040416
        ],
        [
-        -122.3300488,
-        47.60407398
+        -122.32971572,
+        47.60408364
        ]
       ]
      ],
      [
       [
        [
-        -122.33002751,
-        47.604039
+        -122.32968285,
+        47.60404875
        ],
        [
-        -122.33005681,
-        47.6040701
+        -122.32971572,
+        47.60408364
        ],
        [
-        -122.33011514,
-        47.60404497
+        -122.3298133,
+        47.6040416
        ],
        [
-        -122.33008584,
-        47.60401387
+        -122.32978043,
+        47.60400671
        ],
        [
-        -122.33002751,
-        47.604039
+        -122.32968285,
+        47.60404875
        ]
       ]
      ]
@@ -33602,8 +33770,8 @@
     "district": "Cherry to Terrace",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of two storeys, gable to the west, behind the church. It stood between Fourth and Fifth, Cherry and James. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "R T AL",
+    "notes": "A tall white house on Fifth Street below Cherry, two full storeys and an attic under a steep gable. Photographs of 1880 to 1882 show the gable and its rows of windows standing above the church. The bird's-eye view of 1878 draws it with two storeys, gable to the west, behind the church. The insurance map of 1888 gives its outline, with a low wing on the south. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Wing. Porch. East front.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -33683,48 +33851,72 @@
      [
       [
        [
-        -122.33068371,
-        47.60387081
+        -122.33056503,
+        47.60393315
        ],
        [
-        -122.3305901,
-        47.60377144
+        -122.33048214,
+        47.60384515
        ],
        [
-        -122.33051495,
-        47.60380382
+        -122.33041484,
+        47.60387415
        ],
        [
-        -122.33060856,
-        47.60390319
+        -122.33049773,
+        47.60396214
        ],
        [
-        -122.33068371,
-        47.60387081
+        -122.33056503,
+        47.60393315
        ]
       ]
      ],
      [
       [
        [
-        -122.3306395,
-        47.60380881
+        -122.33054571,
+        47.60387748
        ],
        [
-        -122.3306002,
-        47.60376709
+        -122.33050569,
+        47.603835
        ],
        [
-        -122.33054524,
-        47.60379077
+        -122.33044961,
+        47.60385917
        ],
        [
-        -122.33058454,
-        47.60383249
+        -122.33048962,
+        47.60390165
        ],
        [
-        -122.3306395,
-        47.60380881
+        -122.33054571,
+        47.60387748
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33048344,
+        47.60394697
+       ],
+       [
+        -122.33041484,
+        47.60387415
+       ],
+       [
+        -122.33037109,
+        47.60389299
+       ],
+       [
+        -122.33043969,
+        47.60396582
+       ],
+       [
+        -122.33048344,
+        47.60394697
        ]
       ]
      ]
@@ -33736,8 +33928,8 @@
     "district": "Cherry to Terrace",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a cottage with two gables to the west. It stood between Fourth and Fifth, Cherry and James. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "R T AL",
+    "notes": "A cottage of one and a half storeys on Fourth Street, just north of the Baptist church, with a gable to the street and a veranda. Photographs of 1880 to 1882 show its roofs beside the church. The insurance map of 1884 gives its outline, and the bird's-eye view of 1878 draws the same two gables. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear walls. Paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -34018,48 +34210,48 @@
      [
       [
        [
-        -122.32949625,
-        47.60427418
+        -122.32944539,
+        47.60446459
        ],
        [
-        -122.32937334,
-        47.60414371
+        -122.32937107,
+        47.6043857
        ],
        [
-        -122.32929819,
-        47.60417608
+        -122.32929816,
+        47.60441711
        ],
        [
-        -122.3294211,
-        47.60430656
+        -122.32937248,
+        47.604496
        ],
        [
-        -122.32949625,
-        47.60427418
+        -122.32944539,
+        47.60446459
        ]
       ]
      ],
      [
       [
        [
-        -122.32942143,
-        47.60430641
+        -122.32947254,
+        47.60434945
        ],
        [
-        -122.32932139,
-        47.60420021
+        -122.32938679,
+        47.60425842
        ],
        [
-        -122.32925521,
-        47.60422873
+        -122.32931276,
+        47.60429032
        ],
        [
-        -122.32935525,
-        47.60433493
+        -122.32939851,
+        47.60438134
        ],
        [
-        -122.32942143,
-        47.60430641
+        -122.32947254,
+        47.60434945
        ]
       ]
      ]
@@ -34067,12 +34259,12 @@
    },
    "properties": {
     "id": "S1315",
-    "name": "Two-storey house at Fifth and Cherry (2)",
+    "name": "Double house at Fifth and Cherry",
     "district": "Cherry to Terrace",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as two large two-storey ranges side by side, gables to the south. It stood between Fifth and Sixth, Cherry and James. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "R T V",
+    "notes": "Two long ranges side by side near Fifth and Cherry, gables to the north and south. A photograph of January 1880 shows both roofs under snow, with chimneys along the ridge, and two others show the pale north ends and the farther roof beside the church. The bird's-eye view of 1878 draws the same pair with two storeys. Both were gone by the insurance map of 1888. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Number of storeys: the lower walls are hidden in the photographs. Doors, windows and porch. Paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -34865,8 +35057,8 @@
     "district": "Cherry to Terrace",
     "stage": "estimate",
     "control_ids": "",
-    "views": "T",
-    "notes": "A gabled house of two storeys on the steep slope below Jefferson. Glover draws a high basement and a second wing on the north. A photograph of 1880 or later shows the gable with two upper windows. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Heights. Rear walls and paint.",
+    "views": "",
+    "notes": "Drawn on the bird's-eye view of 1878 as a gabled house of two storeys on the steep slope below Jefferson, with a high basement and a second wing on the north. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Depth. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -35678,8 +35870,8 @@
     "district": "Upper First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "S T",
-    "notes": "Glover draws an upper gable over a veranda on two sides. Photographs of about 1880 show a broad white house here, and the insurance map of 1888 has one with porches on two sides. Evidence: place from the photograph, size from the photograph, shape from the 1878 print. Guessed: The veranda along the second side. Depth. Heights. Rear walls and paint.",
+    "views": "",
+    "notes": "Glover draws an upper gable over a veranda on two sides. The insurance map of 1888 has a house here with porches on two sides. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. The veranda along the second side. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -36181,7 +36373,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, porch to the west, low wing on the south. It stood between Fifth and Sixth, Madison and Marion. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: The veranda along the second side. Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, porch to the west, low wing on the south. It stood between Fifth and Sixth, Madison and Marion. A photograph of June 1878 shows a garden and trees where the print puts it. It may have stood a few metres off. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place. The veranda along the second side. Heights. Rear walls and paint. Size.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -36224,7 +36416,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a cottage, gable to the south. It stood between Fifth and Sixth, Madison and Marion. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a cottage, gable to the south. It stood between Fifth and Sixth, Madison and Marion. A photograph of June 1878 shows grass and fences where the print puts it. It may have stood a few metres off. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place. Heights. Rear walls and paint. Size.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -36438,24 +36630,24 @@
      [
       [
        [
-        -122.33102016,
-        47.60605763
+        -122.33082518,
+        47.60619549
        ],
        [
-        -122.33098586,
-        47.60602122
+        -122.33079589,
+        47.60616439
        ],
        [
-        -122.33091071,
-        47.60605359
+        -122.33072073,
+        47.60619676
        ],
        [
-        -122.33094501,
-        47.60609001
+        -122.33075003,
+        47.60622787
        ],
        [
-        -122.33102016,
-        47.60605763
+        -122.33082518,
+        47.60619549
        ]
       ]
      ]
@@ -36467,8 +36659,8 @@
     "district": "First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a narrow house, gable to the west. It stood between Fifth and Sixth, Madison and Marion. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "F S",
+    "notes": "Two photographs taken from the wharves, one in June 1878, show a small grey house with its gable to the west, below the tall white house at Sixth and Marion. Glover draws a narrow house, gable to the west. It stood between Fifth and Sixth, Madison and Marion. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Exact distance up the slope. Depth. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -38786,48 +38978,48 @@
      [
       [
        [
-        -122.32477117,
-        47.60417386
+        -122.3247574,
+        47.60416594
        ],
        [
-        -122.32472401,
-        47.6041238
+        -122.32471452,
+        47.60412042
        ],
        [
-        -122.32465895,
-        47.60415183
+        -122.32464722,
+        47.60414942
        ],
        [
-        -122.32470612,
-        47.60420189
+        -122.3246901,
+        47.60419493
        ],
        [
-        -122.32477117,
-        47.60417386
+        -122.3247574,
+        47.60416594
        ]
       ]
      ],
      [
       [
        [
-        -122.32470612,
-        47.60420189
+        -122.32471452,
+        47.60412042
        ],
        [
-        -122.32465895,
-        47.60415183
+        -122.32468308,
+        47.60408705
        ],
        [
-        -122.3245939,
-        47.60417986
+        -122.32461578,
+        47.60411604
        ],
        [
-        -122.32464106,
-        47.60422992
+        -122.32464722,
+        47.60414942
        ],
        [
-        -122.32470612,
-        47.60420189
+        -122.32471452,
+        47.60412042
        ]
       ]
      ]
@@ -38839,8 +39031,8 @@
     "district": "Upper First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys over a high basement, gable to the west, small wing on the south. It stood between Eighth and Ninth, Jefferson and Terrace. The insurance map of 1888 shows a house of similar form here. Its place and outline follow that map. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Whether the house of 1888 is the same one. Heights. Rear walls and paint.",
+    "views": "T U",
+    "notes": "A white house on the skyline at Eighth and Jefferson. Two photographs, one of about 1880 and one of the middle 1880s, show it standing alone against the sky, with two rows of windows. The bird's-eye view of 1878 draws it with one and a half storeys over a high basement, gable to the west and a small wing on the south. The insurance map of 1888 has a house on the same lot. Evidence: place from the photograph, size from the photograph, shape from the 1878 print. Guessed: Roof. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -40755,24 +40947,24 @@
      [
       [
        [
-        -122.33504685,
-        47.6011493
+        -122.33505487,
+        47.60111899
        ],
        [
-        -122.33504685,
-        47.60110164
+        -122.33505487,
+        47.60107581
        ],
        [
-        -122.33495376,
-        47.60110164
+        -122.33490326,
+        47.60107581
        ],
        [
-        -122.33495376,
-        47.6011493
+        -122.33490326,
+        47.60111899
        ],
        [
-        -122.33504685,
-        47.6011493
+        -122.33505487,
+        47.60111899
        ]
       ]
      ]
@@ -40780,12 +40972,12 @@
    },
    "properties": {
     "id": "S1531",
-    "name": "Lean-to shed on the wharf",
+    "name": "Small shed on the wharf",
     "district": "Yesler's wharf",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A small shed with a sloping roof on the same wharf. Its place comes from the map of 1884 and its size from Glover's view of 1878. Evidence: place from the 1884 map, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Heights. Doors and windows.",
+    "views": "T",
+    "notes": "A small gabled shed stands by itself on the wharf, with a window in its west gable and two doors toward the water. A photograph from across the bay, of about 1880 or later, shows it. Glover draws it in 1878, and the map of 1884 gives its place. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: North and east sides.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -40798,24 +40990,24 @@
      [
       [
        [
-        -122.33531547,
-        47.60107828
+        -122.33525301,
+        47.60106206
        ],
        [
-        -122.33515721,
-        47.60107828
+        -122.33514662,
+        47.60106206
        ],
        [
-        -122.33515721,
-        47.60115653
+        -122.33514662,
+        47.60112232
        ],
        [
-        -122.33531547,
-        47.60115653
+        -122.33525301,
+        47.60112232
        ],
        [
-        -122.33531547,
-        47.60107828
+        -122.33525301,
+        47.60106206
        ]
       ]
      ]
@@ -40827,8 +41019,8 @@
     "district": "Yesler's wharf",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A gabled warehouse with two windows and a door stands on the wharf. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "views": "T",
+    "notes": "A low building with an open front stands against the east end of the dark warehouse. A photograph from across the bay, of about 1880 or later, shows its pale roof. The map of 1884 has a building here. Glover draws a larger one in 1878, so this may be a later form. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear openings. Form in 1878.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -40841,24 +41033,24 @@
      [
       [
        [
-        -122.33555222,
-        47.60115387
+        -122.33552126,
+        47.60112309
        ],
        [
-        -122.33555222,
-        47.60106033
+        -122.33552126,
+        47.60104394
        ],
        [
-        -122.33532081,
-        47.60106033
+        -122.33528054,
+        47.60104394
        ],
        [
-        -122.33532081,
-        47.60115387
+        -122.33528054,
+        47.60112309
        ],
        [
-        -122.33555222,
-        47.60115387
+        -122.33552126,
+        47.60112309
        ]
       ]
      ]
@@ -40870,8 +41062,8 @@
     "district": "Yesler's wharf",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A gabled shed on the wharf with wide doors to the water. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "views": "T",
+    "notes": "A dark gabled warehouse stands on the wharf with a loading hatch high in its west gable and two doors in its long south side. A photograph from across the bay, of about 1880 or later, shows it. Glover draws it in 1878, and the map of 1884 gives nearly the same outline. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors on the north and east sides.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -41166,24 +41358,24 @@
      [
       [
        [
-        -122.33792751,
-        47.60176271
+        -122.33785675,
+        47.60173527
        ],
        [
-        -122.33773866,
-        47.60176271
+        -122.33763332,
+        47.60173527
        ],
        [
-        -122.33773866,
-        47.60181308
+        -122.33763332,
+        47.60179823
        ],
        [
-        -122.33792751,
-        47.60181308
+        -122.33785675,
+        47.60179823
        ],
        [
-        -122.33792751,
-        47.60176271
+        -122.33785675,
+        47.60173527
        ]
       ]
      ]
@@ -41195,8 +41387,8 @@
     "district": "Yesler's wharf",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A low shed with a cross gable and wide doors to the lane of the wharf. The model leaves out the cross gable. Its place comes from the map of 1884 and its size from Glover's view of 1878. Evidence: place from the 1884 map, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Heights. Doors and windows.",
+    "views": "W AC",
+    "notes": "A low shed stands against the east side of the great freight house on Yesler's wharf. One photograph from the south, of 1878 to 1883, shows its long roof and east gable. Another from Denny Hill, of 1877 to 1881, shows the north side with a small cross gable, as Glover draws it in 1878. The model leaves out the cross gable. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Exact depth. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -41338,24 +41530,24 @@
      [
       [
        [
-        -122.33716679,
-        47.60177715
+        -122.33710548,
+        47.60179776
        ],
        [
-        -122.337087,
-        47.60177715
+        -122.33701903,
+        47.60179776
        ],
        [
-        -122.337087,
-        47.60192106
+        -122.33701903,
+        47.6018958
        ],
        [
-        -122.33716679,
-        47.60192106
+        -122.33710548,
+        47.6018958
        ],
        [
-        -122.33716679,
-        47.60177715
+        -122.33710548,
+        47.60179776
        ]
       ]
      ]
@@ -41367,8 +41559,8 @@
     "district": "Yesler's wharf",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A long gabled building with a small lantern on its roof. The model leaves out the lantern. Its place comes from the map of 1884 and its size from Glover's view of 1878. Evidence: place from the 1884 map, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Heights. Doors and windows.",
+    "views": "AC",
+    "notes": "A gabled building with a small lantern on its roof stands in the row on Yesler's wharf. A photograph from the south, of 1878 to 1883, shows its south gable with a light board across it, and the lantern behind. Glover draws the lantern in 1878. The model leaves it out. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Exact distance along the wharf. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -41424,24 +41616,24 @@
      [
       [
        [
-        -122.33673582,
-        47.60103327
+        -122.336763,
+        47.60099913
        ],
        [
-        -122.33673582,
-        47.60096491
+        -122.336763,
+        47.60093707
        ],
        [
-        -122.3363262,
-        47.60096491
+        -122.33647307,
+        47.60093707
        ],
        [
-        -122.3363262,
-        47.60103327
+        -122.33647307,
+        47.60099913
        ],
        [
-        -122.33673582,
-        47.60103327
+        -122.336763,
+        47.60099913
        ]
       ]
      ]
@@ -41453,8 +41645,8 @@
     "district": "Yesler's wharf",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A long shed on the wharf south of Yesler's. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "views": "T AC",
+    "notes": "A long low shed runs along the wharf south of Yesler's, behind a large barn. Two photographs from the south and west, one of 1878 to 1883 and one of about 1880 or later, show its east gable and long south side. It is shorter there than on the map of 1884. Glover draws it in 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors and windows. North side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -41553,24 +41745,24 @@
      [
       [
        [
-        -122.33536075,
-        47.60070138
+        -122.33534102,
+        47.60067911
        ],
        [
-        -122.33548044,
-        47.60070138
+        -122.33545938,
+        47.60067911
        ],
        [
-        -122.33548044,
-        47.60053858
+        -122.33545938,
+        47.60051721
        ],
        [
-        -122.33536075,
-        47.60053858
+        -122.33534102,
+        47.60051721
        ],
        [
-        -122.33536075,
-        47.60070138
+        -122.33534102,
+        47.60067911
        ]
       ]
      ]
@@ -41582,8 +41774,8 @@
     "district": "Wharves below Commercial Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A gabled board building on the wharf west of Commercial Street. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "views": "T",
+    "notes": "A long shed of upright boards stands on the wharf west of Commercial Street, its plain south gable to the bay. A photograph from across the water, of about 1880 or later, shows it with a smaller shed against its west side. Glover draws the pair in 1878, and the map of 1884 gives the same outline. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors and windows on the north and east sides.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -41596,24 +41788,24 @@
      [
       [
        [
-        -122.33565059,
-        47.60066991
+        -122.33560314,
+        47.60065443
        ],
        [
-        -122.33565059,
-        47.60061325
+        -122.33560314,
+        47.60060136
        ],
        [
-        -122.33548834,
-        47.60061325
+        -122.33546616,
+        47.60060136
        ],
        [
-        -122.33548834,
-        47.60066991
+        -122.33546616,
+        47.60065443
        ],
        [
-        -122.33565059,
-        47.60066991
+        -122.33560314,
+        47.60065443
        ]
       ]
      ]
@@ -41621,12 +41813,12 @@
    },
    "properties": {
     "id": "S1550",
-    "name": "Lean-to on the wharf",
+    "name": "Small shed on the wharf",
     "district": "Wharves below Commercial Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A low lean-to at the west side of the board building. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "views": "T",
+    "notes": "A low gabled shed of upright boards stands against the west side of the long shed. A photograph from across the bay, of about 1880 or later, shows its pale roof and small square windows. Glover draws a low part here in 1878, and the map of 1884 gives its place. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -41768,24 +41960,24 @@
      [
       [
        [
-        -122.33509865,
-        47.60062314
+        -122.33508762,
+        47.60060908
        ],
        [
-        -122.33509865,
-        47.60056558
+        -122.33508762,
+        47.60055061
        ],
        [
-        -122.33491245,
-        47.60056558
+        -122.33490275,
+        47.60055061
        ],
        [
-        -122.33491245,
-        47.60062314
+        -122.33490275,
+        47.60060908
        ],
        [
-        -122.33509865,
-        47.60062314
+        -122.33508762,
+        47.60060908
        ]
       ]
      ]
@@ -41797,8 +41989,8 @@
     "district": "Wharves below Commercial Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A long gabled shed with a wide door to the water. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "views": "T",
+    "notes": "A dark board shed stands on the wharf with its gable and a wide door to the water. A photograph from across the bay, of about 1880 or later, shows it under a pale roof. Glover draws the same shed in 1878, and the map of 1884 gives the same outline. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear and north openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -48037,24 +48229,24 @@
      [
       [
        [
-        -122.33345754,
-        47.59864085
+        -122.33346378,
+        47.59864519
        ],
        [
-        -122.333407,
-        47.59864085
+        -122.33346378,
+        47.5986299
        ],
        [
-        -122.333407,
-        47.59867863
+        -122.33343053,
+        47.5986299
        ],
        [
-        -122.33345754,
-        47.59867863
+        -122.33343053,
+        47.59864519
        ],
        [
-        -122.33345754,
-        47.59864085
+        -122.33346378,
+        47.59864519
        ]
       ]
      ]
@@ -48066,8 +48258,8 @@
     "district": "King Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A very small shed near King Street. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "views": "AS",
+    "notes": "A tiny hut with a gable roof stands at the end of a garden fence near King Street. A photograph of the railroad yard, of 1877 or later, shows it. Glover draws a very small shed here in 1878, and the map of 1884 gives its place. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -48190,24 +48382,24 @@
      [
       [
        [
-        -122.33470369,
-        47.59814709
+        -122.33469472,
+        47.59813336
        ],
        [
-        -122.33481806,
-        47.59814709
+        -122.33480644,
+        47.59813336
        ],
        [
-        -122.33481806,
-        47.59790065
+        -122.33480644,
+        47.59790491
        ],
        [
-        -122.33470369,
-        47.59790065
+        -122.33469472,
+        47.59790491
        ],
        [
-        -122.33470369,
-        47.59814709
+        -122.33469472,
+        47.59813336
        ]
       ]
      ]
@@ -48219,8 +48411,8 @@
     "district": "Railroad wharf",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A long gabled shed with dark arched openings belongs to the sash and door works on the railroad wharf. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "views": "AQ",
+    "notes": "A long low shed belongs to the sash and door works on the railroad wharf. A photograph from the coal wharf, of 1877 or later, shows its shingled roof, a square hatch in the north gable, and board walls that stop short of the deck. Glover draws it in 1878 with an arched opening, and the map of 1884 gives nearly the same outline. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East side. Openings below the boards.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },

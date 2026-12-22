@@ -67,6 +67,8 @@ ORDER = ('photograph', 'document', 'map', 'print')
 # Expected error in metres of a place and of a size, by the source it came from.
 LOOSE = {'photograph': (2, 1.5), 'document': (6, 2), 'map': (1.5, .8), 'print': (12, 2.5), 'guess': (12, 3)}
 TIDE = -54.65
+# Materials that shaders.js draws as window glass, lit or dark.
+GLASS = {6, 7, 8, 9, 10, 11, 46, 47}
 FIELDS = {'name', 'about', 'at', 'size', 'facing', 'turn', 'storeys', 'evidence', 'district', 'guessed', 'print', 'lot', 'photos', 'links', 'images',
           'roof', 'ridge', 'wall', 'rise', 'floor', 'front', 'piles', 'porch', 'balcony', 'chimneys', 'paint', 'trim', 'columns', 'title', 'wings',
           'picks', 'fit', 'free'}
@@ -384,6 +386,8 @@ def check(only=None):
             say(f'cannot join {q["district"]}, which has its own study: name another district')
         if key in fixed:
             say('is in register.json already')
+        if {p.get(k) for p in (q, *q.get('wings', [])) for k in ('paint', 'trim')} & GLASS:
+            say('has walls or trim of window glass, which glows')
         if set(q['evidence']) != {'place', 'size', 'shape'} or not set(q['evidence'].values()) <= {*ORDER, 'guess'} or q['evidence']['place'] == 'guess':
             say('evidence needs a source for place, size and shape')
             continue
