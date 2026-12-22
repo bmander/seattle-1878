@@ -182,7 +182,7 @@
  {"id": "H187", "at": [6770, 2701], "what": "One and a half storeys, gable and porch to the south", "is": "S1375"},
  {"id": "H188", "at": [6785, 2720], "what": "Small shed", "is": "S1376"},
  {"id": "H189", "at": [6848, 2699], "what": "Cottage, gable to the west", "is": "S1377"},
- {"id": "H190", "at": [6940, 2686], "what": "One storey, gable to the south, low wing on the south", "is": "S1378", "why": "The avenues above Sixth are drawn closer together than they lay. The place follows the street corners drawn round it."},
+ {"id": "H190", "at": [6940, 2686], "what": "One storey, gable to the south, low wing on the south", "is": "S1378"},
  {"id": "H191", "at": [7040, 2722], "what": "One and a half storeys, gable to the south", "is": "S1379"},
  {"id": "H192", "at": [7115, 2730], "what": "Small low building", "is": "S1380"},
  {"id": "H193", "at": [7162, 2730], "what": "Small low building, gable to the west", "is": "S1381"},
@@ -215,5 +215,7 @@
  {"id": "H220", "at": [7714, 2763], "what": "Cottage, gable to the west", "is": "S1408"},
  {"id": "H221", "at": [7750, 2768], "what": "Low house, gable to the south", "is": "S1409"},
  {"id": "H222", "at": [7832, 2734], "what": "One and a half storeys with gables to the west and south, porch on the south", "is": "S1410", "why": "The avenues above Sixth are drawn closer together than they lay. The place follows the street corners drawn round it."},
- {"id": "H223", "at": [7862, 2767], "what": "Low house, gable to the south", "is": "S1411"}
+ {"id": "H223", "at": [7862, 2767], "what": "Low house, gable to the south", "is": "S1411", "why": "The avenues above Sixth are drawn closer together than they lay. The place follows the street corners drawn round it."},
+ {"id": "H225", "at": [8450, 3112], "what": "one and a half storeys with a small gable over the long side and a low porch wing to the south, on upper Mill Street", "is": "S1413"},
+ {"id": "H226", "at": [8545, 3095], "what": "small low building beside upper Mill Street", "is": "S1414"}
 ]
