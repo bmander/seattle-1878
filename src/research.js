@@ -274,7 +274,7 @@ export function researchFor(site, points) {
   const study = key => link(...files[key]);
   if (site.record) {
     link(files.map[0], "https://www.loc.gov/item/75696660/");
-    for (const url of site.links ?? []) link(new URL(url).hostname.replace("www.","") + " · document", url);
+    for (const [url,label] of Object.entries(site.links ?? {})) link(label + " · " + new URL(url).hostname.replace("www.",""), url);
   }
   if (district === "Front & James" || id === "S202") {
     link("Block 28 · compare the maps and walk the block","survey/block28/index.html#"+id);

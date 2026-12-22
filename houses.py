@@ -33,6 +33,8 @@ A record. Only the first group is required. Metres, in the frame of town.py.
      "lot": [x, y],               a place inside its lot on the 1884 map
      "photos": ["N"],             photographs that show it
      "links": ["https://…"],      documents
+     "images": {"https://…": "Peiser, 1884, Seattle Public Library"},
+                                  photographs outside our set, by the page of their collection
      "roof": "gable",             or hip, flat, lean
      "ridge": "in",               gable end on the front; "across" runs along the front
      "wall": 3.2, "rise": 2,      metres from floor to eave, eave to ridge
@@ -63,7 +65,7 @@ ORDER = ('photograph', 'document', 'map', 'print')
 # Expected error in metres of a place and of a size, by the source it came from.
 LOOSE = {'photograph': (2, 1.5), 'document': (6, 2), 'map': (1.5, .8), 'print': (12, 2.5), 'guess': (12, 3)}
 TIDE = -54.65
-FIELDS = {'name', 'about', 'at', 'size', 'facing', 'turn', 'storeys', 'evidence', 'district', 'guessed', 'print', 'lot', 'photos', 'links',
+FIELDS = {'name', 'about', 'at', 'size', 'facing', 'turn', 'storeys', 'evidence', 'district', 'guessed', 'print', 'lot', 'photos', 'links', 'images',
           'roof', 'ridge', 'wall', 'rise', 'floor', 'front', 'porch', 'balcony', 'chimneys', 'paint', 'trim', 'columns', 'title', 'wings',
           'picks', 'fit', 'free'}
 
@@ -306,8 +308,10 @@ def sites(rows=None):
         picture = f'survey/print/{key}.jpg'
         if (here/'public'/picture).is_file():
             site |= dict(source='https://www.loc.gov/item/75696660/', mapDetail=picture)
-        if q.get('links'):
-            site['links'] = q['links']
+        # Pages to read, with a label.
+        pages = {u: 'Document' for u in q.get('links', [])}|{u: f'Photograph · {v}' for u, v in q.get('images', {}).items()}
+        if pages:
+            site['links'] = pages
         result.append(site)
     return result
 
@@ -367,7 +371,7 @@ def check(only=None):
             say('evidence needs a source for place, size and shape')
             continue
         used = set(q['evidence'].values())
-        if 'photograph' in used and not q.get('photos') or set(q.get('photos', []))-set(photos):
+        if 'photograph' in used and not (q.get('photos') or q.get('images')) or set(q.get('photos', []))-set(photos):
             say('names no photograph')
         if 'document' in used and not q.get('links'):
             say('names no document')
