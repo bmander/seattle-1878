@@ -59,6 +59,8 @@ const xmin = -133,
 export const bounds = [xmin, ymin, xmax, ymax];
 export function makeTerrain(land, woods) {
   const { position, ink } = land.geometry.attributes;
+  // Metres added to the older ground west of the university, from campus.py.
+  const { x: across, y: along, rows, terrace } = land.userData.lift;
   const z = new Float32Array(201 * 252);
   for (let i = 0; i < position.count; i++) {
     if (ink.getX(i) !== 25) continue;
@@ -78,7 +80,32 @@ export function makeTerrain(land, woods) {
       ? z[k] * (1 - a) + z[k + 1] * (a - b) + z[k + 202] * b
       : z[k] * (1 - b) + z[k + 201] * (b - a) + z[k + 202] * a;
   }
+  const [first, whole, last, end] = terrace.x,
+    [low, high] = terrace.y;
+  function cell(a, v) {
+    let i = 0;
+    while (i < a.length - 2 && a[i + 1] < v) i++;
+    return [i, clamp((v - a[i]) / (a[i + 1] - a[i]), 0, 1)];
+  }
+  function table(x, y) {
+    const [i, a] = cell(across, x),
+      [j, b] = cell(along, y);
+    return mix(mix(rows[j][i], rows[j][i + 1], a), mix(rows[j + 1][i], rows[j + 1][i + 1], a), b);
+  }
+  function lift(x, y) {
+    if (x <= first || y <= low || y >= high) return table(x, y);
+    if (x < whole) return mix(table(first, y), terrace.lift, (x - first) / (whole - first));
+    const { x: steps, y: ease } = terrace.bank,
+      [i, a] = cell(steps.map((q) => q[0]), x);
+    return (
+      terrace.lift * clamp((end - x) / (end - last), 0, 1) +
+      mix(steps[i][1], steps[i + 1][1], a) * clamp((y - ease[0]) / (ease[1] - ease[0]), 0, 1)
+    );
+  }
   function height(x, y) {
+    return x < -71 ? older(x, y) + lift(x, y) : older(x, y);
+  }
+  function older(x, y) {
     if (x >= -71) {
       const h = hill(x, y);
       // Five treads, measured out from the north wall of the cottage in AB.

@@ -7,6 +7,7 @@ import cove
 import mill_hill
 import house5, madison, front_wall, arthur, harness
 from grades import TIDE, ZERO, bench, grades, plane
+import campus
 import stewart as stewart_hill
 import plymouth_church,brown_church,schoolhouse,pioneer_place,cherry,denny_hill,sys,lava
 # Survey grid used by the original walk. X east along cross streets, Y up Front Street.
@@ -167,14 +168,27 @@ def raised(x,y):
 steep=grades["jefferson"]
 slope_south=RBFInterpolator([p[:2] for p in steep["levels"]],[p[2] for p in steep["levels"]],kernel='linear',smoothing=0)
 def first(x,y):return profile(x,y)+settled(x,y)+lifted(x,y)+lowered(x,y)+raised(x,y)
-# Where the maps and the photographs give the height itself.
-known=[(q["x"],q["y"],q["kept"],RBFInterpolator([p[:2] for p in q["levels"]],[0 if z is None else z-first(x,y) for x,y,z in q["levels"]],kernel='linear',smoothing=.5))
-       for q in grades["second_avenue"]["slopes"].values()]
-def surface(x,y):
+# Where the maps and the photographs give the height itself. Each record starts
+# from the ground that the ones before it leave.
+known=[]
+def given(x,y):
  h=first(x,y)+float(hilltop.lift(x,y))
  for (a,b),(c,d),kept,fill in known:
   w=min([1,(x-a)/14,(b-x)/14,(y-c)/14,(d-y)/14]+[hypot(max(p-x,x-q,0),max(r-y,y-s,0))/9 for p,q,r,s in kept])
   if w>0:h+=w*w*(3-2*w)*float(fill([[x,y]])[0])
+ return h
+for q in [*grades["second_avenue"]["slopes"].values(),grades["third_avenue"]["Spring to Union"]]:
+ known.append((q["x"],q["y"],q["kept"],RBFInterpolator([p[:2] for p in q["levels"]],[0 if z is None else z-given(x,y) for x,y,z in q["levels"]],kernel='linear',smoothing=q.get("smoothing",.5))))
+yard=campus.load()
+def surface(x,y):
+ # The baked campus has its own ground. The slopes around it meet its edge.
+ u,v=min(campus.EAST,max(campus.WEST,x)),min(campus.NORTH,max(campus.SOUTH,y))
+ gap=hypot(x-u,y-v)
+ if not gap:return float(yard(x,y))
+ h=given(x,y)
+ if gap<16:
+  w=1-gap/16
+  h+=w*w*(3-2*w)*(float(yard(u,v))-given(u,v))
  w=min([1]+[side for at,lohi,ease in ((x,steep["x"],steep["ease_x"]),(y,steep["y"],steep["ease_y"]))
             for side in ((at-lohi[0])/ease[0],(lohi[1]-at)/ease[1])])
  # Mill and the creek beyond it keep the levels of good_help.py.

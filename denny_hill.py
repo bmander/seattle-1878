@@ -171,7 +171,9 @@ def build(t):
  # Cottages against campus and the ell seen between V and Y.
  peak(2,7.35,12.4,-16.89,2.47,N,2,color=1)
  peak(113,7.1,9.3,-18.64,3.2,N,1,color=24)
- peak(250,8.3,8.61,-20.22,3.64,S,2)
+ # X shows one storey under the gable, with its foot near -17.6.
+ peak(250,8.3,8.61,-17.6,3.64,S,1)
+ for _ in range(9):rnd.randrange(7)
  # Preserve pane samples for the rest of the valley when retiring the two cottages.
  for _ in range(20):rnd.randrange(7)
  # The measured eastern eave does not sit on the ridge.

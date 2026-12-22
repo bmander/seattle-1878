@@ -1217,6 +1217,23 @@ function onSurface(x, y) {
     .some((hit) => Math.abs(hit.point.y - world.height(x, y)) < 0.025);
   assert(near, "No geometry underfoot at " + x + "," + y);
 }
+// Third passes the heights printed in 1888 and falls evenly to Union. The
+// Horton house keeps its eaves and stands on the foot seen in V and U.
+{
+  for (const [y, z] of [[-136, -17.5], [-38, -16.9], [53, -18.4], [186, -20.3]])
+    assert(Math.abs(world.height(-115, y) - z) < 0.35, "Third at y " + y);
+  for (let y = -30; y < 180; y += 10)
+    assert(world.height(-115, y + 10) < world.height(-115, y) + 0.3, "A rise on Third at y " + y);
+  for (const [x, y, z] of [[-94.8, 36.9, -15.7], [-131.7, 97.6, -17.5], [-134, 20, -18.7], [-90, -16, -12.2]])
+    assert(Math.abs(world.height(x, y) - z) < 0.7, "Foot at " + [x, y]);
+  for (const x of [-143, -120, -109, -99, -90, -80, -73])
+    for (const y of [-90, -70.5, -40.5, 12.5, 40.5, 57]) {
+      ray.set(new t.Vector3(x, world.height(x, y) + 3, -y), new t.Vector3(0, -1, 0));
+      const near = ray.intersectObject(campus.getObjectByName("land"))
+        .some((hit) => Math.abs(hit.point.y - world.height(x, y) + 0.05) < 0.17);
+      assert(near, "Campus ground at " + [x, y]);
+    }
+}
 // The old fill and boardwalk must be absent even when looking down.
 for(const [x,y] of [[-321,-292],[-323,-268],[-321,-305]]) {
   ray.set(new t.Vector3(x,-41,-y),new t.Vector3(0,-1,0));
