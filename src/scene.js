@@ -342,7 +342,8 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       const near = {10: 6, 5: 12, 13: 68, 14: 68};
       // F and S look over open water. Preserve depth precision for
       // window casings and fences several hundred metres up the hill.
-      camera.near = q.letter === "F" || q.letter === "S" ? 4 : cut ? near[q.j] ?? (material.uniforms.schoolCut.value ? 18 : 0.15) : 0.15;
+      // AP looks out past the house on Commercial that stands at its camera.
+      camera.near = q.letter === "AP" ? 16 : q.letter === "F" || q.letter === "S" ? 4 : cut ? near[q.j] ?? (material.uniforms.schoolCut.value ? 18 : 0.15) : 0.15;
     } else if (pose.walk) {
       camera.near = 0.075;
       camera.position.set(pose.x, pose.z + 1.67, -pose.y);

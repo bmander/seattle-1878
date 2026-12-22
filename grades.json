@@ -61,6 +61,12 @@
  "fill_at_madison": {
   "note": "Cross section of the Front Street fill, [x, elevation]. F places its lip near row 520.",
   "section": [[-325, -46.42], [-315, -46.32], [-306, -46.43], [-302, -46.68], [-291, -46.58], [-275, -45.86]]},
+ "north_of_madison": {
+  "note": "[x, y, height added] to the older slope from Madison to Pine. AY, the Peterson view of 1878, and the heights circled at the crossings in 1888 and 1893 both set Front higher than the first estimate. Zero rows hold the ground of the surveyed houses.",
+  "points": [
+   [-312, -205, 0], [-297, -154, 3.9], [-312, -133, 5.4], [-312, -92, 6.4], [-312, -32, 7.2], [-282, -6, 4.8], [-312, 56, 4.6], [-312, 120, 2.6],
+   [-312, 183, 1.5], [-325, 248, 3.8], [-312, 315, 3.2], [-312, 380, 1.6], [-312, 440, 0],
+   [-281, -99, 0], [-289, 151, 0.3], [-245, -200, 0], [-245, -100, 0], [-245, -10, 0], [-245, 60, 0], [-245, 138, 0], [-245, 220, 0], [-245, 315, 0], [-245, 420, 0]]},
  "front_wall": {
   "note": "Lot behind the timber wall between Marion and Baxter's, front_wall.py. 'behind' is [x, rise above the crest] from the wall face inland.",
   "crest": -46.84,

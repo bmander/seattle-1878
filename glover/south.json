@@ -141,7 +141,7 @@
  {"id": "J140", "at": [7683, 3953], "what": "gabled house at Jackson and South Second", "is": "S1665"},
  {"id": "J141", "at": [7641, 3979], "what": "small shed on Jackson", "is": "S1666"},
  {"id": "J142", "at": [7430, 4082], "what": "gabled house at Jackson and Commercial, north side", "is": "S1675"},
- {"id": "J143", "at": [7405, 4095], "what": "low addition west of it", "is": "S1676"},
+ {"id": "J143", "at": [7405, 4095], "what": "low addition west of it", "is": "absent", "source": "photograph", "why": "AP, of about 1880, shows an open yard here."},
  {"id": "J144", "at": [7483, 4225], "what": "large L-shaped hotel with galleries, trees along the fence", "is": "S406", "why": "The print draws the wharves and the point out of scale. Matched by the order along the street and the wharf."},
  {"id": "J145", "at": [7557, 4217], "what": "low gabled shed behind it", "is": "S408"},
  {"id": "J146", "at": [7592, 4206], "what": "small two-storey gabled house", "is": "S408", "why": "A photograph from the south shows one group of service buildings behind the hotel and no separate two-storey house."},

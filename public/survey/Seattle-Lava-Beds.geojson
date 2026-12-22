@@ -20538,24 +20538,24 @@
      [
       [
        [
-        -122.34092993,
-        47.60803848
+        -122.34102976,
+        47.60813944
        ],
        [
-        -122.34087991,
-        47.60798538
+        -122.34094788,
+        47.60817472
        ],
        [
-        -122.34079578,
-        47.60802163
+        -122.34100505,
+        47.6082354
        ],
        [
-        -122.3408458,
-        47.60807472
+        -122.34108693,
+        47.60820012
        ],
        [
-        -122.34092993,
-        47.60803848
+        -122.34102976,
+        47.60813944
        ]
       ]
      ]
@@ -20568,7 +20568,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AY",
-    "notes": "A small pale house stood on posts at the foot of the wooded bluff between Pike and Union. Peterson’s view of 1878 shows a dark porch in its front. Glover draws a beach house with a porch to the water here. Evidence: place from the photograph, size from a guess, shape from the photograph. Guessed: Distance from the water. Depth. North side.",
+    "notes": "A pale house stood above the beach at the foot of the wooded bluff between Pike and Union. Peterson’s view of 1878 shows a wide dark opening, perhaps a porch, in its south side. Glover draws a beach house with a porch to the water here. Evidence: place from the photograph, size from a guess, shape from the photograph. Guessed: Distance from the water. Depth. North side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -20624,24 +20624,24 @@
      [
       [
        [
-        -122.34009625,
-        47.60761383
+        -122.33983886,
+        47.60749544
        ],
        [
-        -122.34006767,
-        47.60758349
+        -122.33979175,
+        47.60751574
        ],
        [
-        -122.3400172,
-        47.60760523
+        -122.33981748,
+        47.60754304
        ],
        [
-        -122.34004578,
-        47.60763558
+        -122.33986459,
+        47.60752275
        ],
        [
-        -122.34009625,
-        47.60761383
+        -122.33983886,
+        47.60749544
        ]
       ]
      ]
@@ -20649,12 +20649,12 @@
    },
    "properties": {
     "id": "S811",
-    "name": "Small shed on the beach below Union",
+    "name": "Upper shed on the bank below Union",
     "district": "Bay shore",
     "stage": "estimate",
     "control_ids": "",
     "views": "AY",
-    "notes": "A small grey roof shows at the foot of the bluff in Peterson’s view of 1878. Glover draws a small shed on the beach. Evidence: place from the photograph, size from a guess, shape from the photograph. Guessed: Size. Walls. Distance from the water.",
+    "notes": "The upper of two small sheds that stood in the brush above the beach in Peterson’s view of 1878. Glover draws two small sheds here. Evidence: place from the photograph, size from a guess, shape from the photograph. Guessed: Depth. Door. Distance from the water.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -21128,49 +21128,6 @@
     "control_ids": "",
     "views": "",
     "notes": "Glover draws a gabled cottage south of the Moore house. The 1884 plan has a small building on that ground. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
-    "source": "https://www.loc.gov/item/75696660/"
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S823",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.34005584,
-        47.60971613
-       ],
-       [
-        -122.34002011,
-        47.6096782
-       ],
-       [
-        -122.33992141,
-        47.60972073
-       ],
-       [
-        -122.33995714,
-        47.60975866
-       ],
-       [
-        -122.34005584,
-        47.60971613
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S823",
-    "name": "Shed behind the Moore house",
-    "district": "Pike valley",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a small building beside the cottage south of the Moore house. The 1884 plan has one of its size. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -21777,12 +21734,12 @@
    },
    "properties": {
     "id": "S835",
-    "name": "Two-storey house south of Spring",
+    "name": "House with a side gable south of Spring",
     "district": "Spring and Madison",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a two-storey gabled house between Front and Second. The 1884 plan has a narrow dwelling on that ground. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "AY",
+    "notes": "Glover draws a two-storey gabled house between Front and Second, and the 1884 plan has a narrow dwelling on that ground. Trees hide the place in Peterson’s view of 1878. No roof rises above them, so the house is drawn lower than Glover has it. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -24452,6 +24409,49 @@
     "views": "F",
     "notes": "A tall white house with a low hipped roof and a dark south wall stood on Fourth between Seneca and Spring in Peterson’s view of 1878. Photographs taken from the campus a few years earlier show the ground open. The outline is that of the 1884 plan. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front.",
     "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S893",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3400265,
+        47.6075607
+       ],
+       [
+        -122.33998163,
+        47.60758003
+       ],
+       [
+        -122.34000735,
+        47.60760734
+       ],
+       [
+        -122.34005222,
+        47.60758801
+       ],
+       [
+        -122.3400265,
+        47.6075607
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S893",
+    "name": "Lower shed on the bank below Union",
+    "district": "Bay shore",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AY",
+    "notes": "The lower of two small sheds that stood in the brush above the beach in Peterson’s view of 1878. Glover draws two small sheds here. Evidence: place from the photograph, size from a guess, shape from the photograph. Guessed: Depth. Door. Distance from the water.",
+    "source": "https://www.loc.gov/item/75696660/"
    }
   },
   {
@@ -27755,92 +27755,6 @@
     "control_ids": "",
     "views": "S",
     "notes": "A white building of two storeys toward the water, with a dark roof and small windows, shows at the right edge of Peterson’s S. Its wall runs out of the picture. Glover draws a tall building there with a rounded front and an outside stair. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: South end. Front on the street. Roof ridge.",
-    "source": "https://www.loc.gov/item/75696660/"
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S1068",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33435638,
-        47.6024639
-       ],
-       [
-        -122.33441069,
-        47.60252155
-       ],
-       [
-        -122.33449818,
-        47.60248386
-       ],
-       [
-        -122.33444387,
-        47.60242621
-       ],
-       [
-        -122.33435638,
-        47.6024639
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S1068",
-    "name": "Shop on Front at Cherry, north",
-    "district": "Waterfront",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "B H",
-    "notes": "Glover draws the row on the west side of Front running past the end of Cherry without a break, and H shows its false fronts and covered walk from the south. Which of them stood on this lot is not clear. Peterson photographed the wharf from an upper window near here, so the shop is kept low. Evidence: place from the 1884 map, size from a guess, shape from a guess. Guessed: Height. Width. Depth. Shop windows. Trade.",
-    "source": "https://www.loc.gov/item/75696660/"
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S1069",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33430064,
-        47.60240473
-       ],
-       [
-        -122.33435352,
-        47.60246087
-       ],
-       [
-        -122.33444101,
-        47.60242317
-       ],
-       [
-        -122.33438813,
-        47.60236704
-       ],
-       [
-        -122.33430064,
-        47.60240473
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S1069",
-    "name": "Shop on Front at Cherry, south",
-    "district": "Waterfront",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "B H",
-    "notes": "Glover draws the row on the west side of Front running past the end of Cherry without a break, and H shows its false fronts and covered walk from the south. Which of them stood on this lot is not clear. Peterson photographed the wharf from an upper window near here, so the shop is kept low. Evidence: place from the 1884 map, size from a guess, shape from a guess. Guessed: Height. Width. Depth. Shop windows. Trade.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -47460,49 +47374,6 @@
     "control_ids": "",
     "views": "AL",
     "notes": "A low gabled house of dark boards stands at the corner of Jackson and Commercial. A tree hides most of it in a photograph from King Street. Glover draws it in 1878. Evidence: place from the photograph, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Doors and windows.",
-    "source": "https://www.loc.gov/item/75696660/"
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S1676",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33446433,
-        47.5993343
-       ],
-       [
-        -122.33440448,
-        47.5993343
-       ],
-       [
-        -122.33440448,
-        47.59936758
-       ],
-       [
-        -122.33446433,
-        47.59936758
-       ],
-       [
-        -122.33446433,
-        47.5993343
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S1676",
-    "name": "Low addition on Jackson Street",
-    "district": "Jackson Street",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "",
-    "notes": "A low addition west of the corner house. It is known only from Glover's view of 1878. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },

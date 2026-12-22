@@ -33,7 +33,7 @@
  {"id": "P33", "at": [3040, 3119], "what": "one storey, gable, hipped side", "is": "S821"},
  {"id": "P34", "at": [2975, 3119], "what": "cottage with a small porch wing", "is": "S271"},
  {"id": "P35", "at": [2982, 3148], "what": "gable cottage", "is": "S822"},
- {"id": "P36", "at": [3040, 3148], "what": "small shed or cottage", "is": "S823"},
+ {"id": "P36", "at": [3040, 3148], "what": "small shed or cottage", "is": "absent", "source": "photograph", "why": "AR, taken from the hill just above, shows bushes and a fence on this ground."},
  {"id": "P37", "at": [3090, 3192], "what": "two storeys, gable, porch and gabled wing", "is": "S279"},
  {"id": "P38", "at": [3052, 3203], "what": "low gable building", "is": "S278"},
  {"id": "P39", "at": [2985, 3190], "what": "low building with a false front to Front", "is": "S824"},

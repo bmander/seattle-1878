@@ -616,11 +616,17 @@ Mount Rainier lies about 94 km away on a bearing of roughly 152.5° from Denny H
 
 The region is based on modern [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), with much of the low industrial fill and the modern piers around Elliott Bay removed. Near the town the modern relief is bent to pass through the heights circled at the street crossings on the Sanborn sheets of 1893 and, where those have none, of [1888](https://www.loc.gov/item/sanborn09315_002/). They are listed under `outskirts` in `grades.json`. On First Hill the sheets of 1893 agree with today's ground to a few feet. Those of 1888 are often rounded to tens. Denny Hill was sluiced away after 1898, so the numbers are all that is left of its northern summit, 231 feet at Fourth and Blanchard. The 1893 survey comes after fifteen years of street work, and some crossings had been cut or filled by then. East of Fifth, where no photograph shows the ground, the walkable surface takes the same heights. The campus and the photographed blocks keep the grades fitted to their pictures.
 
+Front Street from Madison to Pine stands up to 7 m higher than in the first model. AY, the Peterson view of 1878, and the heights printed in 1888 and 1893 agree on it. The change is listed under `front_street` in `grades.json`.
+
 The shore north of Seneca follows the high-water line of the 1884 and 1888 sheets. The narrow beach and the clay bluff behind it are generalised. The tidal flats, vegetation, snow cover and fog remain estimates. The extra ground is outside the walkable area. The sky uses cloud luminance from the CC0 [Belfast Sunset (Pure Sky)](https://polyhaven.com/a/belfast_sunset_puresky) panorama with custom blue-hour lighting. The sky is illustrative. See [source credits](public/distance/credits.txt).
 
 Streets and cleared land beyond the surveyed streets come from Glover's print of 1878, with street lines from the later sheets. They are listed in `glover/ground_town.json`. A street appears there only if the print draws it as opened. The railway from the Pike Street bunkers to Lake Union leaves town on the line of today's Westlake Avenue. Its course beyond the edge of the woods continues that line.
 
 `foliage.py` plants the land that no photograph shows. None of its plants is evidence. The print suggests the pattern: rows of small round trees around the houses, tall firs left standing among the lots, brush on the bluff, and unbroken forest from about Tenth eastward and north of Cedar. Stumps, felled trunks and dead firs follow Peterson's view No. 1 of 1878 and a view of the shore from about 1881. Firs stand on the bluff north of Pike as in the Peterson view of about 1876. Hand-placed trees in the photographed part stay as they were. Nothing is planted in a street, against a wall or between a camera and a point measured in its photograph. The firs behind First Hill are held below the skyline of Peterson's panorama.
+
+### What the print shows and the model leaves out
+
+Five buildings of the print are not in the model, because a photograph shows open ground there. They are P29 and P36 in `glover/campus.json`, C159 and C160 in `glover/centre.json`, and J143 in `glover/south.json`. Most houses away from the photographed streets rest on the print alone for their shape. Their doors, windows and heights are guesses, and each record in `houses/` says which.
 
 ### The coal wharf at Pike Street
 
@@ -1003,7 +1009,7 @@ The snapshot in public/survey/controls.json records station IDs, date windows, p
 | AV · Across the livery stable | 1862–65 | 52 | 1.24 px | Compare the small roof cap in P and the probable livery behind the hotel. |
 | AW · Plummer home | Local, disputed | 19 | 5.40 px | West and south gables, chimneys and verandas. |
 | AX · West porch | Local, disputed | 19 | 7.82 px | West porch, corner post, eaves and upper sashes. |
-| AY · Peterson dock panorama | 1873–1883 | 15 | 1.78 px | Two peaks on Front, then two smaller roofs toward the corner gallery. |
+| AY · Peterson dock panorama | 1878, lettered on another print | 15 | 1.78 px | Two peaks on Front, then two smaller roofs toward the corner gallery. |
 | AZ · Front before the fill | 1865–71 | 11 | 1.23 px | Viewfinder 14. South eave, chimney and two side openings at point 179. |
 | BA · Winter on the waterfront | 1871–77 | 19 | 1.07 px | Viewfinder 13. Compare the west end before the grade changed. |
 
