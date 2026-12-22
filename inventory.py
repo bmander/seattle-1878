@@ -20,6 +20,13 @@ def outline(row):
           for u,v in [(-1,-1),(1,-1),(1,1),(-1,1),(-1,-1)]]
     return [ring]
 
+def save_sites(records):
+    """Update records in register.json where they stand. Add new ones at the end."""
+    path=Path('register.json')
+    fresh={r['id']:r for r in records}
+    rows=[fresh.pop(r['id'],r) for r in json.loads(path.read_text())]
+    path.write_text(json.dumps(rows+list(fresh.values()),ensure_ascii=False,indent=1)+'\n')
+
 def compile_sites(buildings):
     sites=read('register.json')
     photos=read('public/survey/controls.json')['photos']

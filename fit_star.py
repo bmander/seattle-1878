@@ -6,7 +6,6 @@ This is a sensitivity check, not three new independent camera calibrations.
 from itertools import product
 import json
 import math
-from pathlib import Path
 
 import numpy as np
 from scipy.optimize import least_squares

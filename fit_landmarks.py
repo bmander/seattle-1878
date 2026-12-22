@@ -3,15 +3,13 @@
 Use actual scan pixels. Measurements come from Viewfinder observations or
 hand picks only. Projected handles never supply observations.
 """
-import json
-from pathlib import Path
 from math import atan2, cos, sin
 import pioneer_place as district
 import fit_school as school
 import fit_occidental as hotel
 import felker as f
+from viewfinder import sizes
 
-sizes = json.loads(Path("public/survey/thumb/sizes.json").read_text())
 
 
 class Cage:

@@ -1,6 +1,6 @@
 """First Plymouth Congregational Church on Second near Spring, S002."""
 from math import cos, sin, pi
-from fit_plymouth import (west, east, south, north, cx, cy, r, plan, features,
+from fit_plymouth import (west, east, cx, cy, r, plan, features,
                           west_lights, cap_drop, cap_overhang, cap_thickness,
                           cornice_drop, gable_drop, cornice_radius, gable_depth,
                           vent_drop, vent_width, vent_height,

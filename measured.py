@@ -1,7 +1,7 @@
 """Five site studies. Local metres, positive depth into a facade.
 Use immutable Viewfinder points. All unmeasured surfaces remain conjectural.
 """
-from math import atan2, hypot, pi
+from math import atan2, hypot
 from residences import Front, shell, E, W, N
 import pioneer_place as place
 

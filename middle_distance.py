@@ -85,8 +85,8 @@ def tree(t, x, y, h, variant, spread, conifer=False, ground=None):
 
 
 def build(t, house, cap):
-    N, S, E, W = pi, 0, pi / 2, -pi / 2
-    B, F = t.box, t.face
+    N, W = pi, -pi / 2
+    B = t.box
     rng = Random(7719)
     U = rng.uniform
     R = rays(t.survey["photos"])

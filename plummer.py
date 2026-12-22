@@ -1,7 +1,6 @@
 """Jackson and Occidental. The 1884 footprint, Curtis 1250 and SPL 2211.
 Run fit_plummer.py to regenerate dimensions and local plate metadata."""
 from pathlib import Path
-from math import ceil,sin,cos,pi
 import json
 fit=json.loads(Path('public/survey/plummer-fit.json').read_text())
 Z=fit['level']

@@ -4,11 +4,10 @@ The finial is control 319. Other picks come from the shipped scans (pixels).
 The south wall carries the eave, with the west gable toward the bay. AC is
 reserved as an independent check on the massing, C and H on the gallery.
 """
-from fit_school import photos
-from fit_landmarks import sizes, Cage
+from fit_landmarks import Cage
+from viewfinder import photos, project
 from scipy.optimize import least_squares
 import numpy as np
-import math
 
 X, S, H = next(m["xyz"] for m in photos["F"]["marks"] if m["i"] == 319)
 prior = [-323.5, 11.9, 9, -39.45, 3.10, -43.25, -52.9, 1.6, 3.36, 2.56]
@@ -56,12 +55,8 @@ def features(d):
     return pts
 
 def residuals(d,k):
-    q=photos[k]
-    w,h=sizes[k]
     f=features(d)
-    x,y,z=np.array(q["axes"])@(np.array([f[key] for key in picks[k]])-q["cam"]).T
-    uv=np.array([w,h])/2+np.stack([x,-y],axis=1)*w/(2*z[:,None]*math.tan(math.radians(q["fov"]/2)))
-    return uv-np.array(list(picks[k].values()))
+    return project(k,[f[key] for key in picks[k]])-np.array(list(picks[k].values()))
 
 def fit():
     def error(d):

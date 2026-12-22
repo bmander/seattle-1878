@@ -1,5 +1,5 @@
 """Run in Blender 4.3 with Horton-Gloaming.blend open. Output scene.npz for bake.py."""
-import bpy, math, json, sys, numpy as np
+import bpy, math, json, numpy as np
 from mathutils import Matrix
 from collections import defaultdict
 s=bpy.context.scene

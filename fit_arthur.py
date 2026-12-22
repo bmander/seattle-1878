@@ -4,11 +4,10 @@ The two Sanborn sheets put the main walls parallel to Front and Union.
 Hold 313, use the original image picks for 312, and fit the length along
 the block. Do not rotate the whole dwelling toward the triangulated 312.
 """
-import math
 import numpy as np
 from scipy.optimize import least_squares
-from fit_school import photos
-from fit_landmarks import sizes, Cage
+from fit_landmarks import Cage
+from viewfinder import photos, project, sizes
 
 def control(n):
     return np.array(next(m['xyz'] for m in photos['W']['marks'] if m['i']==n))
@@ -45,15 +44,9 @@ def features(d):
             p[label+end+' eave']=(a,b*(side+.31),-r)
     return p
 
-def project(k,xyz):
-    q=photos[k]
-    x,y,z=np.array(q['axes'])@(np.array(xyz)+west-q['cam']).T
-    w,h=sizes[k]
-    return [w/2,h/2]+np.stack([x,-y],axis=1)*w/(2*math.tan(math.radians(q['fov']/2))*z[:,None])
-
 def errors(k,d):
     p=features(d)
-    return project(k,[p[n] for n in picks[k]])-np.array(list(picks[k].values()))
+    return project(k,np.array([p[n] for n in picks[k]])+west)-np.array(list(picks[k].values()))
 
 def fit():
     # 1884/88 plan estimates, with loose priors for the hidden heights.

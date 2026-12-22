@@ -4,10 +4,9 @@ The prior is read to roughly a metre on the 1884 Second/Madison sheet.
 Pixel coordinates refer to the bundled scans at their native resolutions.
 The marks are local to this study. Point 245 is on a nearer gable.
 """
-import math
 import numpy as np
 from scipy.optimize import least_squares
-from fit_school import photos
+from viewfinder import project
 
 # West face X, its middle Y, sill elevation, main width, return depth,
 # return setback from the west, return width, eave height and hip rise.
@@ -47,13 +46,8 @@ def features(d):
     return f
 
 def residuals(d,k):
-    from fit_landmarks import sizes
-    q=photos[k]
-    w,h=sizes[k]
     f=features(d)
-    x,y,z=np.array(q['axes'])@(np.array([f[key] for key in picks[k]])-q['cam']).T
-    uv=np.array([w,h])/2+np.stack([x,-y],axis=1)*w/(2*z[:,None]*math.tan(math.radians(q['fov']/2)))
-    return uv-np.array(list(picks[k].values()))
+    return project(k,[f[key] for key in picks[k]])-np.array(list(picks[k].values()))
 
 def fit():
     def error(d):

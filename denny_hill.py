@@ -1,7 +1,7 @@
 """North of campus. Control numbers are local indices in survey/controls.json.
 Distances in metres. Z is the height relative to the college datum.
 Camera and roof heights constrain the section, not every patch of ground."""
-from math import pi,cos,sin,atan2,hypot,ceil
+from math import pi,cos,sin,atan2,hypot
 from random import Random
 from fit_denny import solve
 import residences, middle_distance, north_union
@@ -183,11 +183,8 @@ def build(t):
  # Preserve the old pane draws for every subsequent house.
  for _ in range(23):rnd.randrange(7)
  import arthur
- t.fittings.begin("S260")
- first=len(t.obstacles)
- t.arthur_entry=arthur.build(t)
- t.fittings.end()
- t.fittings.runs["S260"]["obstacles"]=[first,len(t.obstacles)]
+ with t.fittings.record("S260"):
+  t.arthur_entry=arthur.build(t)
  reset()
  peak(48,8.8,11.4,-23.98,2.72,N,color=18)
  peak(314,13.8,17.55,-27.42,4.75,N,2,porch=1.82)

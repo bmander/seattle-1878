@@ -20,7 +20,7 @@ with open("public/survey/controls.json") as f:
 peak=np.r_[pioneer_place.local(*xyz[:2]),xyz[2]]
 def measurements(d):
  W,D,E,H,G,B,Y,wing,over=d
- A=W/2;L=D/2
+ L=D/2
  # façade coordinates, positive east, positive north
  coords=[(W+over,0,0),(0,0,0),(W+over,L+over,-E),(0,L+over,-E),(W+over,-L-over,-E),(W,L,-E-.23),(0,L,-E-.23),(0,L,-H),(W,L,-H),(W,L,-G),(0,L,-G),(W,L+B,-G+.12),(-B,L+B,-G+.12),(W,L+B,-H),(-B,L+B,-H),(W,L-Y,-E-.23),(W,L-Y,-H+.31)]
  picks=[[536,287],[1039,312],[636,407],[1161,415],[445,425],[643,422],[1146,429],[1148,738],[644,761],[643,573],[1149,567],[698,563],[1279,565],[696,784],[1278,761],[293,442],[293,705]]

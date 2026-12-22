@@ -2,14 +2,12 @@
 Run directly to compare the west ridge ends with the other photographs.
 """
 from pathlib import Path
-import json
 from math import radians, tan
 import numpy as np
 from middle_distance import tree
+from viewfinder import photos as cameras, sizes
 
 survey = Path("public/survey")
-cameras = {q["letter"]:q for q in json.loads((survey/"controls.json").read_text())["photos"]}
-sizes = json.loads((survey/"thumb/sizes.json").read_text())
 # x, y in the full scan, width to display, purpose. S determines the bearing.
 # Only the second fit ray sets depth. The other readings are held out.
 picks = {

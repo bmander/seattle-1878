@@ -4,8 +4,8 @@ horizontal coordinate is north. Street station s = -v increases south.
 Wall or transverse planes are assumptions, so keep single-ray results
 separate from solved controls. Run from the directory containing town.py.
 """
-from fit_denny import photos,project
-from commercial import road,walk_z,step_z,bank_walk,ao_walk
+from viewfinder import photos,project
+from commercial import road,step_z,bank_walk,ao_walk
 import pioneer_place as p
 import numpy as np
 from math import radians,tan
@@ -21,7 +21,7 @@ def plane(letter,x,y,u,index=0):
  return o+r*((u-o[index])/r[index])
 
 def pixel(letter,u,v,z):
- return project(letter,np.r_[p.world(u,v),z])
+ return project(letter,np.r_[p.world(u,v),z],900)
 
 if __name__=='__main__':
  # Keep picks and grades local to the frame. No shared road is fitted.

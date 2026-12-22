@@ -2,7 +2,7 @@
 The register and visual geometry share one schedule. All ground levels are
 hypotheses for this edition, independently of the optical roof controls.
 """
-from math import sin,cos,pi,atan2,hypot,ceil,floor
+from math import sin,cos,pi,atan2,hypot,ceil
 from random import Random
 from bisect import bisect_right
 from commercial import cols,sections

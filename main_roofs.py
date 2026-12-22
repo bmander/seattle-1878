@@ -5,6 +5,7 @@ from pathlib import Path
 import json
 from math import pi,sin,cos
 from pioneer_place import world, angle
+from inventory import save_sites
 
 N,E,W,A,B,C,D=json.loads(Path('public/survey/main-roofs.json').read_text())['corners']
 # Centre, width across the gable, ridge length, angle, peak and drip line.
@@ -17,14 +18,13 @@ sites=[
  ('S436','South Second · old dwelling',78.14,-236.8,6.12,14.5,pi/2,-46.09,-48.06,2,
  'The west side of South Second has a dwelling here in 1884, marked D. (Old) in 1888. Glover depicts small buildings along this side in 1878. Its presence that year is tentative. AB and AR give context only.')]
 def register_sites():
- f=Path('register.json')
- rows=[s for s in json.loads(f.read_text()) if s['id'] not in {a[0] for a in sites}]
+ rows=[]
  for sid,label,u,v,w,d,a,peak,e,wall,note in sites:
   part=[round(t,5) for t in [*world(u,v),w,d,angle+a]]
   rows.append(dict(id=sid,name=label,district='Main and South Second',stage='estimate',mesh='town',
     parts=[part],controls=[],views=['AB','AR'],walk='oldhouse' if sid=='S436' else 'mainroofs',
     source='https://www.loc.gov/item/75696660/',notes=note))
- f.write_text(json.dumps(rows,indent=1,ensure_ascii=False)+'\n')
+ save_sites(rows)
 if __name__=='__main__':register_sites()
 
 def build(t,frame,register,barrier,glass,entry,walks):

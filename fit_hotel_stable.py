@@ -3,11 +3,10 @@ Compare the original model and check the fit on P, where the far end
 disappears behind another roof. All coordinates are original scan pixels.
 """
 from math import radians, cos, sin, tan
-import json
-from pathlib import Path
 import numpy as np
 from scipy.optimize import least_squares
 from pioneer_place import angle
+from viewfinder import photos, sizes
 
 # West peak, north and south west eaves, east peak and far south eave.
 # The obscured left edge of J and the interrupted ridge in P are excluded.
@@ -21,9 +20,6 @@ PICKS={
 FIT=('AG','AV','J','K')
 
 def check():
-    survey=Path('public/survey')
-    photos={q['letter']:q for q in json.loads((survey/'controls.json').read_text())['photos']}
-    sizes=json.loads((survey/'thumb/sizes.json').read_text())
     p=np.array(next(m['xyz'] for m in photos['AG']['marks'] if m['i']==276))
     def error(params,views):
         yaw,width,length,drop=params

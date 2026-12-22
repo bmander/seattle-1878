@@ -1,10 +1,9 @@
 """S438. Northeast of Main & S Second. See public/survey/stable.html.
 Glover gives the street elevations. Dimensions and hidden faces are estimates.
 """
-import json
 from math import pi
-from pathlib import Path
 from pioneer_place import world,angle
+from inventory import save_sites
 
 west,south,length,width=108.72,-175.42,21.4,10.7
 u,v=west+length/2,south+width/2
@@ -12,14 +11,11 @@ floor=-51.21
 eave,ridge=5.05,7.88
 name="Main Street · probable Plummer stable"
 def register_site():
- f=Path("register.json")
- rows=[r for r in json.loads(f.read_text()) if r['id']!='S438']
- rows.append(dict(id='S438',name=name,district='Main and South Second',
+ save_sites([dict(id='S438',name=name,district='Main and South Second',
   stage='estimate',mesh='town',controls=[],views=['AB','AR'],walk='stable',
   parts=[[round(i,5) for i in (*world(u,v),length,width,angle)]],
   source='https://www.loc.gov/item/75696660/',evidence='survey/stable.html',
-  notes="Glover draws a wide wagon entrance and two loft openings facing South Second. Seattle rented Mrs. Plummer’s stable for its fire engine. Property notices connect both the Plummers and W. H. Bow to lot 4 here in 1880. The 1878 occupant is uncertain. AB and AR provide context only."))
- f.write_text(json.dumps(rows,ensure_ascii=False,indent=1)+'\n')
+  notes="Glover draws a wide wagon entrance and two loft openings facing South Second. Seattle rented Mrs. Plummer’s stable for its fire engine. Property notices connect both the Plummers and W. H. Bow to lot 4 here in 1880. The 1878 occupant is uncertain. AB and AR provide context only.")])
 if __name__=="__main__":register_site()
 
 def build(t,frame,register,barrier,glass,walks):

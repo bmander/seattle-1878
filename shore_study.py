@@ -3,16 +3,14 @@ import base64
 import gzip
 import io
 import json
-import math
 from pathlib import Path
 
-import numpy as np
 from PIL import Image
 
 from union_shore import roofs
+from viewfinder import photos, project
 
 survey = Path('public/survey')
-photos = {q['letter']:q for q in json.loads((survey/'controls.json').read_text())['photos']}
 city = json.load(gzip.open('public/coast/index.gz'))
 sites = {s['id']:s for s in city['inventory']}
 colors = dict(zip(roofs,['#ffbf5a','#76edbb','#82d9ff','#ff8987','#fff8a8']))
@@ -20,11 +18,6 @@ colors = dict(zip(roofs,['#ffbf5a','#76edbb','#82d9ff','#ff8987','#fff8a8']))
 def photo(letter,box,caption):
     q = photos[letter]
     image = Image.open(survey/(str(q['j'])+'.jpg')).convert('RGB')
-    w,h = image.size
-    focal = w/(2*math.tan(math.radians(q['fov']/2)))
-    def project(p):
-        a,b,d = np.array(q["axes"])@(np.array(p)-q['cam'])
-        return np.array([w/2-box[0],h/2-box[1]])+np.array([a,-b])*focal/d
     crop = image.crop(box)
     data = io.BytesIO()
     crop.save(data,format='PNG')
@@ -35,7 +28,7 @@ def photo(letter,box,caption):
         x,y,length,width,_ = sites[name]['parts'][0]
         a,r = x-length/2-.24,width/2+.24
         e = eave-.24*(peak-eave)/(width/2)
-        pts = [scale*project(p) for p in ((a,y-r,e),(a,y,peak),(a,y+r,e),(a,y,peak),
+        pts = [scale*(project(letter,p)-box[:2]) for p in ((a,y-r,e),(a,y,peak),(a,y+r,e),(a,y,peak),
                                           (2*x-a,y,peak),(2*x-a,y-r,e),(a,y-r,e))]
         line = ' '.join('%.1f,%.1f'%tuple(p) for p in pts)
         u,v = pts[1]

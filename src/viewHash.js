@@ -1,5 +1,6 @@
 import { MathUtils } from "three";
 import { fromScene, toScene, gridBearing } from "./coords.js";
+import { walks } from "./walks.js";
 
 const { degToRad, radToDeg, smoothstep, euclideanModulo } = MathUtils;
 
@@ -28,8 +29,8 @@ export function viewHash(pose, aspect, trip, distance) {
     `&alt=${+radToDeg(pitch).toFixed(3)}&fov=${+fov.toFixed(4)}&walk=${walk},${+distance.toFixed(3)}`;
 }
 
-const walks = new Set(["main", "denny", "gardens", "summit", "boards", "backboards",
-  "wharf", "inbound", "cherry", "downhill"]);
+// Links name the main walk, and distinguish the gardens on Denny Hill.
+const names = new Set(["main", "gardens", ...[...walks.keys()].filter(Boolean)]);
 const number = (v) => /^-?(?:\d+\.?\d*|\.\d+)$/.test(v) ? Number(v) : NaN;
 
 export function parseView(hash) {
@@ -45,7 +46,7 @@ export function parseView(hash) {
     const fields = params.get("walk").split(",");
     const [name, metres] = fields;
     const distance = number(metres);
-    if (fields.length !== 2 || !walks.has(name) || !Number.isFinite(distance) || distance<0) return null;
+    if (fields.length !== 2 || !names.has(name) || !Number.isFinite(distance) || distance<0) return null;
     view.trip = name === "main" ? "" : name === "gardens" ? "denny" : name;
     view.gardens = name === "gardens";
     view.distance = distance;

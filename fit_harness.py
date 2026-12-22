@@ -1,17 +1,13 @@
 """Check both readings of the gallery at point 182 without moving the cameras.
 Use the original 1,000 and 1,200 pixel scan widths, not screen pixels.
 """
-import json
-from pathlib import Path
 from math import asinh, tan, pi, radians
 import numpy as np
 import harness
+from viewfinder import photos as cameras, project, sizes
 from pioneer_place import local, world, angle
 
 def check():
-    src=Path("public/survey")
-    cameras={p['letter']:p for p in json.loads((src/'controls.json').read_text())['photos']}
-    sizes=json.loads((src/'thumb/sizes.json').read_text())
     def mark(k):
         return next(m for m in cameras[k]['marks'] if m['i']==182)
     u,v,z=harness.corner(mark('L')['xyz'])
@@ -20,10 +16,7 @@ def check():
     def focal(k):
         return sizes[k][0]/2/tan(radians(cameras[k]['fov']/2))
     def pixel(k,du,dv,dz):
-        q=cameras[k]
-        a,b,d=np.array(q['axes'])@(np.r_[world(u+du,v+dv),z+dz]-q['cam'])
-        f=focal(k)
-        return np.array(sizes[k])/2+f*np.array([a,-b])/d
+        return project(k,np.r_[world(u+du,v+dv),z+dz])
     # Intersect the L sightline with the plane through the measured
     # column in K. Its unused row in K measures the vertical conflict.
     def ray_l(x,y):

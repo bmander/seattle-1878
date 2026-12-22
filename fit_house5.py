@@ -7,8 +7,8 @@ with the far roof in AB. No camera or control adjustment.
 """
 import numpy as np
 from scipy.optimize import least_squares
-from math import radians, tan
-from fit_school import photos, cp
+from fit_school import cp
+from viewfinder import project
 
 picks = {
     "AB": {"North peak": (1117,579), "NE eave": (1077,620),
@@ -36,13 +36,7 @@ def features(params):
 
 
 def residuals(points, marks, letter):
-    from fit_landmarks import sizes
-    q = photos[letter]
-    w,h = sizes[letter]
-    def pixel(p):
-        x,y,z = np.array(q["axes"]) @ (cp[249]+p-q["cam"])
-        return np.array([w,h])/2 + np.array([x,-y])*w/(2*z*tan(radians(q["fov"]/2)))
-    return np.array([pixel(points[k])-xy for k,xy in marks.items()])
+    return np.array([project(letter,cp[249]+points[k])-xy for k,xy in marks.items()])
 
 
 def errors(params, letter):
