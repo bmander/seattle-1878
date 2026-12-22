@@ -239,6 +239,7 @@ export function stream(viewer, info, invalidate, base, gables) {
 }
 export function extend(terrain, info, phase=0) {
   const early = !!(phase & GABLES);
+  const streets = info.outskirts.roads;
   const { xs, ys, docks, frontCut } = info, outland = terrain.outland;
   const overWater = (x,y) => x < frontCut[0] ||
     (x < frontCut[2] && y > frontCut[1] && y < frontCut[3]);
@@ -275,8 +276,7 @@ export function extend(terrain, info, phase=0) {
       for(const [l,r,s,n,h] of gas.decks)
         if(u>=l && u<=r && v>=s && v<=n)return h;
       // No walking under the piles or stepping straight down off the dock.
-      if (u<289 || u>575 || v< -283 || v> -55 || (u>408 && u<476 && v< -264) ||
-          (u>395 && u<=408 && v< -268)) return null;
+      if ((u>408 && u<476 && v< -264) || (u>395 && u<=408 && v< -268)) return null;
       const {xs,ys,grid}=gas, i=bin(xs,x), j=bin(ys,y);
       const a=(x-xs[i])/(xs[i+1]-xs[i]), b=(y-ys[j])/(ys[j+1]-ys[j]);
       const h=grid[j][i]*(1-Math.max(a,b))+grid[j+1][i+1]*Math.min(a,b)
@@ -549,5 +549,5 @@ export function extend(terrain, info, phase=0) {
     }
     return true;
   }
-  return { height, valid, clear, local, onPier, nearCreek };
+  return { height, valid, clear, local, onPier, nearCreek, streets, outland };
 }

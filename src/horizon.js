@@ -1,6 +1,6 @@
 import { beacon, slopeState } from "./beacon.js";
 import { bounds as reach, growth, mask } from "./outskirts.js";
-import { outland, unpackRelief } from "./outland.js";
+import { outland, rim, stitch, unpackRelief } from "./outland.js";
 // World-space backdrop. The distance pass has its own depth buffer range so
 // a ridge a hundred kilometres away doesn't cost precision on a nearby window.
 import * as T from "three";
@@ -224,7 +224,7 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
   // The forest leaves room for the streets and houses beyond the walkable town.
   const lots = local ? city.inventory.filter(s=>s.parts).flatMap(s=>s.parts) : [];
   const grows = local && growth(city.outskirts,lots);
-  const hills = [];
+  const hills = [], beside = local ? rim(city) : () => false;
   let seed = 1878;
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   const size = local ? 52 : 72;
@@ -266,7 +266,7 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
           // The extended town grid now reaches the Beacon Hill boundary.
           // The former coarse ridge here would dam the outlet of Gas Cove.
           const cove = local && X > -325 && X <= 155 && Y > bounds[3] && Y <= -870;
-          if (!inside && !inlet && !strand && !cove) {
+          if (!inside && !inlet && !strand && !cove && !beside(X, Y, x[a - 1], y[b - 1])) {
             indices.push(p - w - 1, p - w, p, p - w - 1, p, p - 1);
             // Ground that can hide a house, or the foot of one.
             if (local && X < 1000 && X > -1400 && Y > -870 && Y < 1800 && (X > 155 || Y > 700 || (X <= -325 && Y > 520)))
@@ -318,6 +318,16 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
         hills.push(shape);
       }
     }
+  if (local) {
+    const { position, index } = stitch({ x, y, h }, city);
+    const shape = new T.BufferGeometry();
+    shape.setAttribute("position", new T.Float32BufferAttribute(position, 3));
+    shape.setIndex(index);
+    const seam = new T.Mesh(shape, terrain);
+    seam.name = "Seam";
+    scene.add(seam);
+    hills.push(shape);
+  }
   return hills;
 }
 // The near ground bends every few metres and the far ground every sixteen.

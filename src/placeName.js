@@ -8,6 +8,7 @@ const between = (value, low, high) => value > low && value < high;
 export function placeName({ x, y, z }, terrain, onBoards = false) {
   if (terrain.onPier(x, y))
     return x < -564 ? "Wharf end" : x < -479 ? "Yesler’s Wharf" : "Yesler’s Mill";
+  if (terrain.outland?.beyond(x, y)) return outskirts(x, y, terrain);
   if (between(x, -218, -171) && between(y, -116, -84)) return "Plymouth Church";
   if (between(x, -341, -304) && between(y, -314, -279)) return "Front near Marion";
   if (between(x, -339, -306) && between(y, -254, -221)) return "Front & Madison";
@@ -24,6 +25,37 @@ export function placeName({ x, y, z }, terrain, onBoards = false) {
   if (between(x, -308, 56) && between(y, -584, -425)) return "First Hill";
   if (Math.hypot(x + 137.63, y + 207.36) < 17) return "House 5 · Third near Madison";
   return (y < -550 && millDistrict(terrain, x, y)) || mainWalk(x, y);
+}
+
+// The streets beyond the surveyed town by their names, the open ground by its district.
+const crossings = new Set(["Mill Street to the Hill", "Railway to Lake Union", "Lane off Pike"]);
+const avenues = /^(West|Front|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth)$/;
+function outskirts(x, y, { streets = [], local }) {
+  const here = streets
+    .map(({ name, points }) => ({
+      name: name.replace(/ \d$/, ""),
+      far: Math.min(...points.slice(1).map(([a, b], i) => {
+        const [c, d] = points[i], u = a - c, v = b - d;
+        const t = Math.max(0, Math.min(1, ((x - c) * u + (y - d) * v) / (u * u + v * v)));
+        return Math.hypot(x - c - t * u, y - d - t * v);
+      })),
+    }))
+    .filter((s) => s.far < 11)
+    .sort((a, b) => a.far - b.far);
+  const avenue = here.find((s) => avenues.test(s.name)), across = here.find((s) => !avenues.test(s.name));
+  if (avenue && across && !crossings.has(across.name)) return `${avenue.name} & ${across.name}`;
+  if (across?.name === "Railway to Lake Union") return "Coal railway to Lake Union";
+  if (across?.name === "Mill Street to the Hill") return "Upper Mill Street";
+  if (across) return crossings.has(across.name) ? across.name : `${across.name} Street`;
+  if (avenue) return `${avenue.name} Street`;
+  if (x < -325 && between(y, 304, 440)) return "Shore at Pike";
+  const [u, v] = local(x, y);
+  if (y < -944) {
+    if (y > -1168 && x < 78) return u > 404 && between(v, -345, -262) ? "Seattle Gas Light works" : "South of Main Street";
+    return x < 20 ? "Beach below Beacon Hill" : "Beacon Hill";
+  }
+  if (x > 155) return y < -40 ? "First Hill" : y < 200 ? "East of the University" : "Woods toward Lake Union";
+  return x < -160 || y > 900 ? "Belltown" : "Denny Hill";
 }
 
 function northOfCampus(x, y) {
