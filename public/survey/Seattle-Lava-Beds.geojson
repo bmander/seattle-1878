@@ -2033,24 +2033,24 @@
      [
       [
        [
-        -122.33708234,
-        47.60167554
+        -122.33707938,
+        47.60169706
        ],
        [
-        -122.33696536,
-        47.6016731
+        -122.33696771,
+        47.60169473
        ],
        [
-        -122.33696113,
-        47.60176569
+        -122.33696017,
+        47.60186015
        ],
        [
-        -122.33707811,
-        47.60176813
+        -122.33707183,
+        47.60186248
        ],
        [
-        -122.33708234,
-        47.60167554
+        -122.33707938,
+        47.60169706
        ]
       ]
      ]
@@ -2058,12 +2058,12 @@
    },
    "properties": {
     "id": "S101",
-    "name": "Small wharf building",
+    "name": "Store with a lantern on Yesler’s wharf",
     "district": "Waterfront",
     "stage": "control",
     "control_ids": "VGVPCZ4JCRO66",
     "views": "D L",
-    "notes": "",
+    "notes": "A low store with a steep roof and a louvred lantern, point 100. A view of the ruins of 27 July 1879 and AC fix the ridge. The lean-to porch of the print is its awning.",
     "source": ""
    }
   },
@@ -2076,24 +2076,24 @@
      [
       [
        [
-        -122.33814574,
-        47.60151729
+        -122.33811961,
+        47.60150684
        ],
        [
-        -122.33794768,
-        47.60151315
+        -122.33797471,
+        47.60150382
        ],
        [
-        -122.33793233,
-        47.60184938
+        -122.33795892,
+        47.60184993
        ],
        [
-        -122.3381304,
-        47.60185351
+        -122.33810382,
+        47.60185296
        ],
        [
-        -122.33814574,
-        47.60151729
+        -122.33811961,
+        47.60150684
        ]
       ]
      ]
@@ -2106,7 +2106,7 @@
     "stage": "control",
     "control_ids": "JDON2IAUWSQBA",
     "views": "W Z AC",
-    "notes": "",
+    "notes": "Size and bearing from W, AC and a view of the ruins of 27 July 1879, solved together.",
     "source": ""
    }
   },
@@ -2119,24 +2119,24 @@
      [
       [
        [
-        -122.33802843,
-        47.60224102
+        -122.33796762,
+        47.60225645
        ],
        [
-        -122.33788566,
-        47.60229685
+        -122.33787071,
+        47.60230396
        ],
        [
-        -122.33808273,
-        47.60252732
+        -122.33810566,
+        47.60252316
        ],
        [
-        -122.3382255,
-        47.60247149
+        -122.33820257,
+        47.60247565
        ],
        [
-        -122.33802843,
-        47.60224102
+        -122.33796762,
+        47.60225645
        ]
       ]
      ]
@@ -2149,7 +2149,7 @@
     "stage": "control",
     "control_ids": "CELTNP5G3VXAO",
     "views": "W Z AC AU",
-    "notes": "",
+    "notes": "Size and bearing from W, AC and a view of the ruins of 27 July 1879, solved together. Its north gable is white in W and its south gable in the ruins.",
     "source": ""
    }
   },
@@ -41821,12 +41821,12 @@
    },
    "properties": {
     "id": "S1536",
-    "name": "Tall store on the wharf",
+    "name": "Store on the wharf",
     "district": "Yesler's wharf",
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A two-storey gabled store with a false front on the south side of the wharf. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "notes": "A gabled building on the south side of the wharf. Glover draws it in 1878, some of these with two storeys, and the map of 1884 gives this outline. A photograph from Denny Hill, of 1877 to 1879, shows nothing here taller than one storey, so the model follows that. The fire of July 1879 burned this side of the wharf. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -41907,12 +41907,12 @@
    },
    "properties": {
     "id": "S1538",
-    "name": "House on the wharf",
+    "name": "Shed on the wharf",
     "district": "Yesler's wharf",
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A gabled building with rooms under the roof on the south side of the wharf. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "notes": "A gabled building on the south side of the wharf. Glover draws it in 1878, some of these with two storeys, and the map of 1884 gives this outline. A photograph from Denny Hill, of 1877 to 1879, shows nothing here taller than one storey, so the model follows that. The fire of July 1879 burned this side of the wharf. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -41974,12 +41974,12 @@
    },
    "properties": {
     "id": "S1539",
-    "name": "Two-storey house on the wharf",
+    "name": "Shed with a low side on the wharf",
     "district": "Yesler's wharf",
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A two-storey house with a low part along its west side. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "notes": "A gabled building on the south side of the wharf. Glover draws it in 1878, some of these with two storeys, and the map of 1884 gives this outline. A photograph from Denny Hill, of 1877 to 1879, shows nothing here taller than one storey, so the model follows that. The fire of July 1879 burned this side of the wharf. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -42035,24 +42035,24 @@
      [
       [
        [
-        -122.33749396,
-        47.60167462
+        -122.33758639,
+        47.6016889
        ],
        [
-        -122.33737692,
-        47.60167462
+        -122.3374401,
+        47.6016889
        ],
        [
-        -122.33737692,
-        47.60182662
+        -122.3374401,
+        47.60181482
        ],
        [
-        -122.33749396,
-        47.60182662
+        -122.3375864,
+        47.60181482
        ],
        [
-        -122.33749396,
-        47.60167462
+        -122.33758639,
+        47.6016889
        ]
       ]
      ]
@@ -42060,12 +42060,12 @@
    },
    "properties": {
     "id": "S1541",
-    "name": "Outer gabled shed",
+    "name": "White store on the wharf",
     "district": "Yesler's wharf",
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A gabled shed with a door in its gable. Its place comes from the map of 1884 and its size from Glover's view of 1878. Evidence: place from the 1884 map, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Heights. Doors and windows.",
+    "notes": "A low white store with a pitched roof and a small chimney at its west end. A photograph of the ruins of the fire of 26 July 1879 looks along this row, which the fire spared. The map of 1884 gives buildings here, and Glover draws sheds in 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Distance along the wharf. Rear.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -42078,24 +42078,24 @@
      [
       [
        [
-        -122.3373476,
-        47.60168449
+        -122.33736104,
+        47.60168756
        ],
        [
-        -122.33723322,
-        47.60168449
+        -122.33726795,
+        47.60168756
        ],
        [
-        -122.33723322,
-        47.60186707
+        -122.33726795,
+        47.60184047
        ],
        [
-        -122.3373476,
-        47.60186707
+        -122.33736104,
+        47.60184047
        ],
        [
-        -122.3373476,
-        47.60168449
+        -122.33736104,
+        47.60168756
        ]
       ]
      ]
@@ -42103,12 +42103,12 @@
    },
    "properties": {
     "id": "S1542",
-    "name": "Second gabled shed",
+    "name": "Second steep-gabled store",
     "district": "Yesler's wharf",
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A second gabled shed close behind the first. Its place comes from the map of 1884 and its size from Glover's view of 1878. Evidence: place from the 1884 map, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Heights. Doors and windows.",
+    "notes": "One of a pair of narrow stores with steep gables above a low front. A photograph of the ruins of the fire of 26 July 1879 looks along this row, which the fire spared. The front carried a sign for produce and commission. The map of 1884 and Glover's view of 1878 have buildings here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Rear.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -42121,24 +42121,24 @@
      [
       [
        [
-        -122.33722265,
-        47.60173572
+        -122.33726404,
+        47.60169139
        ],
        [
-        -122.33717478,
-        47.60173572
+        -122.33717095,
+        47.60169139
        ],
        [
-        -122.33717478,
-        47.60177349
+        -122.33717095,
+        47.60184429
        ],
        [
-        -122.33722265,
-        47.60177349
+        -122.33726404,
+        47.60184429
        ],
        [
-        -122.33722265,
-        47.60173572
+        -122.33726404,
+        47.60169139
        ]
       ]
      ]
@@ -42146,55 +42146,12 @@
    },
    "properties": {
     "id": "S1543",
-    "name": "Small shed on the lane",
-    "district": "Yesler's wharf",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "",
-    "notes": "A small shed in front of the larger ones. It is known only from Glover's view of 1878. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Doors and windows.",
-    "source": "https://www.loc.gov/item/75696660/"
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S1544",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33710548,
-        47.60179776
-       ],
-       [
-        -122.33701903,
-        47.60179776
-       ],
-       [
-        -122.33701903,
-        47.6018958
-       ],
-       [
-        -122.33710548,
-        47.6018958
-       ],
-       [
-        -122.33710548,
-        47.60179776
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S1544",
-    "name": "Long building with a lantern",
+    "name": "First steep-gabled store",
     "district": "Yesler's wharf",
     "stage": "estimate",
     "control_ids": "",
     "views": "AC",
-    "notes": "A gabled building with a small lantern on its roof stands in the row on Yesler's wharf. A photograph from the south, of 1878 to 1883, shows its south gable with a light board across it, and the lantern behind. Glover draws the lantern in 1878. The model leaves it out. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Exact distance along the wharf. Doors and windows.",
+    "notes": "One of a pair of narrow stores with steep gables above a low front. A photograph of the ruins of the fire of 26 July 1879 looks along this row, which the fire spared. A photograph from the south, of 1878 to 1883, shows its gable too. Glover draws sheds here in 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Rear.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -50920,6 +50877,49 @@
     "control_ids": "",
     "views": "S T",
     "notes": "S and T show a small white house with its gable to the west, above the Burnett home. Glover does not draw it at this place, so it may be later than 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Openings. Rear walls and paint.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1882",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33761762,
+        47.60197885
+       ],
+       [
+        -122.33755578,
+        47.6020184
+       ],
+       [
+        -122.33773488,
+        47.60214649
+       ],
+       [
+        -122.33779673,
+        47.60210694
+       ],
+       [
+        -122.33761762,
+        47.60197885
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1882",
+    "name": "Shed behind the wharf stores",
+    "district": "Yesler's wharf",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "A plain gabled shed between the wharf stores and the warehouse at the end of the north branch. A photograph of the ruins of July 1879 shows its south gable and east side. A photograph from Denny Hill, of 1877 to 1879, shows its north-east corner. The map of 1884 has two small warehouses about here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Openings on the north and west sides.",
     "source": ""
    }
   },

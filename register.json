@@ -1207,7 +1207,7 @@
  },
  {
   "id": "S101",
-  "name": "Small wharf building",
+  "name": "Store with a lantern on Yesler’s wharf",
   "district": "Waterfront",
   "stage": "control",
   "controls": [
@@ -1218,13 +1218,13 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "A low store with a steep roof and a louvred lantern, point 100. A view of the ruins of 27 July 1879 and AC fix the ridge. The lean-to porch of the print is its awning.",
   "parts": [
    [
-    -542.32711,
-    -470.81716,
-    8.8,
-    10.3,
+    -538.73835,
+    -465.45872,
+    8.4,
+    18.4,
     -0.59808
    ]
   ],
@@ -1243,13 +1243,13 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Size and bearing from W, AC and a view of the ruins of 27 July 1879, solved together.",
   "parts": [
    [
-    -609.0672,
-    -433.21414,
-    14.9,
-    37.4,
+    -609.37689,
+    -433.66867,
+    10.9,
+    38.5,
     -0.59808
    ]
   ],
@@ -1268,14 +1268,14 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Size and bearing from W, AC and a view of the ruins of 27 July 1879, solved together. Its north gable is white in W and its south gable in the ruins.",
   "parts": [
    [
-    -568.24947,
-    -366.82837,
-    12.4,
-    29.6,
-    -0.04294
+    -566.71174,
+    -367.06493,
+    9,
+    30.1,
+    0.06
    ]
   ],
   "mesh": "town"
