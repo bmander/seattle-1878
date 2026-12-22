@@ -49,7 +49,9 @@ export function beacon(data, scene, skyShader) {
       float slat=1.-.26*(1.-smoothstep(.01,.11,band))*(1.-smoothstep(.22,.95,fwidth(h)*4.87));
       vec3 c;
       if(k<.5){
-        vec3 forest=vec3(.075,.102,.142)*(.5+1.05*field+.4*lit);
+        // Take the light of the surrounding hills toward the northern edge.
+        float far=dot(n,normalize(vec3(-.8,.72,-.54)));
+        vec3 forest=vec3(.075,.102,.142)*(.5+1.05*field+.4*mix(far,lit,smoothstep(944.,1150.,p.z)));
         vec3 cut=mix(vec3(.097,.099,.117),vec3(.375,.342,.287),field);
         cut*=.54+.38*lit+.34*field+.63*(speck-.5)*close;
         c=mix(forest,cut,min(1.,-k))*(1.-.49*clamp(-k-1.,0.,1.));
