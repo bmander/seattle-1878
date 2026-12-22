@@ -4,10 +4,14 @@ Two ships are in W, a photograph taken between 1877 and July 1879. All others
 come from Glover's print of 1878. It draws them as signs of trade, so their
 places are his and their build is typical of the time. eras.WALK hides them in
 every photograph. The two ships of W show in the walk and in W.
+Glover stretches the bay. He puts the head of the coal trestle about 500 m
+beyond its place in W. Vessels in open water follow the shift of the wharf heads
+around them, so their places may be 50 m or more out.
 Lengths are metres. Every vessel floats at the tide of the model.
 """
 from math import atan2, cos, hypot, pi, sin, sqrt
 
+import mill
 from eras import WALK, mark
 
 TIDE = -54.65
@@ -27,23 +31,26 @@ VESSELS = {
         beam=9, deck=4.6, masts=((.8, 34), (.53, 36), (.26, 32)), square=(0, 1, 2), yards=(.38, .6, .8))),
     'ship north of the Pike Street coal wharf': ('ship', (-641.3, 401.2), (-684.1, 415.1), dict(
         beam=8.6, deck=4.4, masts=((.8, 31), (.53, 33), (.26, 28)), square=(0, 1), yards=(.38, .6, .8))),
-    'ship at anchor': ('ship', (-608, -236), (-646, -262), dict(
+    'ship at anchor': ('ship', (-607, -264), (-649, -239), dict(
         beam=8.8, deck=4.6, masts=((.8, 34), (.53, 36), (.26, 32)), square=(0, 1, 2), yards=(.38, .6, .8))),
-    'schooner at the southern wharf': ('ship', (-508, -1080), (-481, -1063), dict(
-        beam=7.4, deck=2.7, masts=((.68, 25), (.36, 26)), square=(), yards=())),
-    # The print puts three small schooners in the slip south of Yesler's.
-    'schooner in the slip': ('ship', (-526.2, -593.7), (-546.3, -580.9), dict(
-        beam=6.4, deck=2.3, masts=((.68, 21), (.34, 22)), square=(), yards=())),
-    'schooner at the head of the slip': ('ship', (-492.4, -614.9), (-510.1, -603.6), dict(
-        beam=6, deck=2.2, masts=((.68, 20), (.34, 21)), square=(), yards=())),
-    'schooner farther out in the slip': ('ship', (-585.4, -556.1), (-564.3, -569.5), dict(
-        beam=6.8, deck=2.5, masts=((.68, 23), (.34, 24)), square=(), yards=())),
-    'steamer off Yesler’s wharf': ('steamer', (-559, -612), (-584, -622), dict(beam=5.4, masts=(.86,))),
-    'propeller steamer in the bay': ('steamer', (-551, -322), (-589, -338), dict(beam=6.6, masts=(.84, .26))),
+    'ship off the Pike Street coal wharf': ('ship', (-662, 186), (-700, 216), dict(
+        beam=8.8, deck=4.6, masts=((.8, 33), (.53, 35), (.26, 31)), square=(0, 1, 2), yards=(.38, .6, .8))),
+    'schooner at the southern wharf': ('schooner', (-533.4, -1031.8), (-507.2, -1048.5), dict(beam=7.7)),
+    # The print puts three small schooners in the slip south of Yesler's, in a
+    # row along the wharf of Harrington and Smith.
+    'schooner in the slip': ('schooner', (-522.6, -587.8), (-542.7, -575.1), dict(beam=6, port=True)),
+    'schooner at the head of the slip': ('schooner', (-489.2, -608.8), (-506.9, -597.5), dict(beam=5.4, port=True)),
+    'schooner farther out in the slip': ('schooner', (-582.2, -550.1), (-561.1, -563.6), dict(beam=6.4)),
+    'steamer south of the slip': ('steamer', (-551.5, -603.4), (-573.8, -589.1), dict(beam=5.4, masts=(.86,))),
+    'steamer at Yesler’s wharf': ('steamer', (-531, -507.6), (-553.6, -494.8), dict(beam=5, masts=(.88,))),
+    'propeller steamer in the bay': ('steamer', (-748, -418), (-783, -396), dict(beam=6.6, masts=(.84, .26))),
     'sternwheeler at Union Street': ('stern', (-500, 178), (-526, 150), dict(beam=7)),
-    'sternwheeler in the bay': ('stern', (-575, -158), (-617, -176), dict(beam=8.4)),
+    'sternwheeler in the bay': ('stern', (-752, 12), (-788, 40), dict(beam=8.4)),
     # Lettered J. B. LIBBY on the print, a side-wheel mail steamer of the Sound.
-    'side-wheeler J. B. Libby': ('side', (-590, -392), (-622, -412), dict(beam=6.4)),
+    'side-wheeler J. B. Libby': ('side', (-834, -502), (-805, -527), dict(beam=6.4)),
+    # Small craft under sail.
+    'sloop off Union Street': ('sloop', (-590, 40), (-597, 51), dict(beam=3.4)),
+    'sloop in the bay': ('sloop', (-770, -204), (-783, -193), dict(beam=4.6)),
 }
 
 
@@ -86,7 +93,7 @@ class Frame:
         for i in range(n):
             self.t.face(m, rings[0][i-1], rings[0][i], rings[1][i], rings[1][i-1])
 
-    def rope(self, a, b, r=.035):
+    def rope(self, a, b, r=.03):
         self.tube(DARK, a, b, r, n=3)
 
     def box(self, m, s, l, z, long, wide, high, lid=None):
@@ -104,7 +111,7 @@ class Frame:
             self.face(m, rim[0], rim[i], rim[i+1])
 
 
-def hull(f, long, beam, deck, colour, sharp=.2, stern=.7, below=RED):
+def hull(f, long, beam, deck, colour, sharp=.2, stern=.7, below=RED, wales=True):
     """Sides from the tide to the rail, and the deck. s runs from 0 at the stern."""
     def section(k):
         wide = beam/2*(min(1, ((1-k)/sharp)**.62) if k > 1-sharp else min(1, stern+(1-stern)*k/.2))
@@ -112,19 +119,62 @@ def hull(f, long, beam, deck, colour, sharp=.2, stern=.7, below=RED):
         rake = .05*long*max(0, k-.9)*10-.03*long*max(0, .1-k)*10
         return k*long, rake, wide, rise
     line = [section(k) for k in (0, .05, .13, .25, .4, .55, .7, .8, .88, .94, 1)]
-    for (s, e, w, h), (S, E, W, H) in zip(line, line[1:]):
+    pale = CREAM if colour == DARK else BOARD
+    # Bands from the keel up: copper paint, a pale line, planking, two wales, bulwark and rail.
+    paint = (below, below, pale, colour, WALNUT, colour, WALNUT, colour, pale) if wales else (below, below, colour, colour, colour, colour, colour, colour, pale)
+    def rib(c, side):
+        s, e, w, h = c
+        return [(s, side*w*.72, -.5), (s, side*w*.86, .35), (s+.02*e, side*w*.867, .45), (s+.03*e, side*w*.875, .56),
+                (s+e*.52, side*w*.955, h*.56), (s+e*.58, side*w*.965, h*.56+.16),
+                (s+e*.8, side*w, h*.94), (s+e*.83, side*w, h*.94+.2), (s+e*.97, side*w, h+.62), (s+e, side*w, h+.8)]
+    for m, n in zip(line, line[1:]):
         for side in (-1, 1):
-            low, wet = (s, side*w*.72, -.5), (S, side*W*.72, -.5)
-            a, b = (s, side*w*.86, .35), (S, side*W*.86, .35)
-            c, d = (s+e*.8, side*w, h*.82), (S+E*.8, side*W, H*.82)
-            top, end = (s+e, side*w, h+.8), (S+E, side*W, H+.8)
-            f.face(below, low, wet, b, a)
-            f.face(colour, a, b, d, c)
-            f.face(colour, c, d, end, top)
+            a, b = rib(m, side), rib(n, side)
+            for c, (p, q, r, t) in zip(paint, zip(a, b, b[1:], a[1:])):
+                f.face(c, p, q, r, t)
+            # The rail has a flat cap, and the bulwark is painted inside.
+            (s, e, w, h), (S, E, W, H) = m, n
+            w, W = max(0, w-.2), max(0, W-.2)
+            f.face(BOARD, a[-1], b[-1], (S+E, side*W, H+.8), (s+e, side*w, h+.8))
+            f.face(CREAM, (s+e, side*w, h+.8), (S+E, side*W, H+.8), (S+E*.8, side*W, H), (s+e*.8, side*w, h))
         f.face(BOARD, (s+e*.8, -w, h), (S+E*.8, -W, H), (S+E*.8, W, H), (s+e*.8, w, h))
+    # The transom and the rudder.
+    a, b = rib(line[0], -1), rib(line[0], 1)
+    for c, (p, q, r, t) in zip(paint, zip(a, b, b[1:], a[1:])):
+        f.face(c, p, q, r, t)
     s, e, w, h = line[0]
-    f.face(colour, (s, -w*.86, .35), (s, w*.86, .35), (s+e, w, h+.8), (s+e, -w, h+.8))
+    f.box(WALNUT, -.35, 0, -.6, .6, .16, h*.8+.6)
     return line[-1][1], line[-1][3]
+
+
+def shrouds(f, s, beam, deck, top, high, n):
+    """Rigging of one mast on both sides, with deadeyes at the rail and ratlines."""
+    head = (s-.3, 0, top)
+    for side in (-1, 1):
+        feet = [(s+.5-j*.85, side*beam*.485, deck+.85) for j in range(n)]
+        f.box(WALNUT, s+.5-(n-1)*.425, side*(beam*.5+.05), deck+.62, (n-1)*.85+.6, .3, .1)
+        for a in feet:
+            f.rope(a, head, .024)
+            f.rod(DARK, a, tuple(v+(w-v)*.045 for v, w in zip(a, head)), .07, None, 5)
+        f.rope((feet[-1][0]-1, side*beam*.48, deck+.8), (s-.6, 0, high-.8), .028)
+        x, y, _ = f.p(s, 0, 0)
+        f.t.chunk(x, y, 1)
+        for j in range(1, int((top-deck)*.86/.4)):
+            k = j*.4/(top-deck)
+            a, b = ([v+(w-v)*k for v, w in zip(q, head)] for q in (feet[0], feet[-1]))
+            f.rope(a, b, .013)
+        f.t.chunk()
+
+
+def yard(f, s, w, z):
+    """A yard with furled canvas, its gaskets and lifts."""
+    s += .4
+    for side in (-1, 1):
+        f.rod(WALNUT, (s, 0, z), (s, side*w, z), .13, .06)
+        for j in range(5):
+            a, b = side*w*(.04+.17*j), side*w*(.04+.17*(j+1))
+            f.tube(CREAM if j % 2 else WHITE, (s, a, z+.2), (s, b, z+.19), .2-.015*j, .185-.015*j, n=6)
+        f.rope((s, side*w*.96, z), (s-.4, 0, z+w*.42), .018)
 
 
 def ship(f, beam, deck, masts, square, yards, funnel=None):
@@ -132,45 +182,125 @@ def ship(f, beam, deck, masts, square, yards, funnel=None):
     rake, high = hull(f, long, beam, deck, DARK)
     bow = long+rake
     tip = (bow+long*.13, 0, high+long*.055)
-    f.rod(FIR, (bow-4, 0, high+.6), tip, .27, .1)
+    f.rod(WALNUT, (bow-4, 0, high+.6), tip, .25, .08, 8)
+    # Anchors at the bow, hung from their catheads.
+    for side in (-1, 1):
+        l = side*beam*.4
+        f.rod(WALNUT, (long*.93, l*.7, high+.5), (long*.945, l*1.35, high+.8), .13, None, 4)
+        f.rod(DARK, (long*.945, l*1.3, high+.7), (long*.945, l*1.22, high-1.6), .07, None, 5)
+        f.rod(DARK, (long*.945-.8, l*1.22, high-1.25), (long*.945, l*1.22, high-1.65), .06, None, 5)
+        f.rod(DARK, (long*.945+.8, l*1.22, high-1.25), (long*.945, l*1.22, high-1.65), .06, None, 5)
     tops = []
     for i, (k, height) in enumerate(masts):
         s = k*long
         lower = deck+(height-deck)*.55
-        f.rod(FIR, (s, 0, deck), (s-.3, 0, lower), .3, .24, 6)
-        f.rod(FIR, (s-.3, 0, lower-1.5), (s-.7, 0, height), .17, .06)
-        f.box(BOARD, s-.3, 0, lower-1.3, 1.5, 2, .12)
+        f.rod(WALNUT, (s, 0, deck), (s-.3, 0, lower), .28, .2, 9)
+        f.rod(WALNUT, (s-.3, 0, lower-1.5), (s-.7, 0, height), .14, .04, 7)
+        for z in (deck+1.2, lower-1.6, lower-.1):
+            f.rod(DARK, (s-.3*(z-deck)/(lower-deck), 0, z), (s-.3*(z-deck)/(lower-deck), 0, z+.16), .3-.06*(z-deck)/(lower-deck), None, 9)
+        f.box(BOARD, s-.3, 0, lower-1.3, 1.3, 1.9, .09)
         tops.append((s, lower, height))
         if i in square:
             for h in yards:
-                z = deck+(height-deck)*h
-                w = beam*(1.02-.55*h)
-                f.rod(DARK, (s+.4, -w, z), (s+.4, w, z), .14, .1)
-                # Furled canvas on the yard.
-                f.tube(CREAM, (s+.4, -w*.9, z+.2), (s+.4, w*.9, z+.2), .2, n=5)
+                yard(f, s, beam*(1.02-.55*h), deck+(height-deck)*h)
         if i not in square or i == len(masts)-1:
             run = min(long*.24, s-1.5) if i == len(masts)-1 else (s-tops[-1][0]) or long*.24
-            f.rod(FIR, (s-.4, 0, deck+2.6), (s-run, 0, deck+3.6), .16, .1)
-            f.rod(FIR, (s-.4, 0, lower-2.5), (s-run*.7, 0, lower+2), .12, .08)
-            f.tube(CREAM, (s-.7, 0, deck+2.95), (s-run*.93, 0, deck+3.85), .24, n=5)
-        for side in (-1, 1):
-            for j in range(3):
-                f.rope((s-.6-j*1.1, side*beam*.47, deck+.7), (s-.3, 0, lower-1.2))
-            f.rope((s-4, side*beam*.46, deck+.7), (s-.7, 0, height-1), .028)
+            f.rod(WALNUT, (s-.4, 0, deck+2.6), (s-run, 0, deck+3.6), .14, .08, 7)
+            f.rod(WALNUT, (s-.4, 0, lower-2.5), (s-run*.7, 0, lower+2), .1, .06)
+            for j in range(8):
+                a, b = (s-.7-(run*.93-.7)*q/8 for q in (j, j+1))
+                f.tube(CREAM if j % 2 else WHITE, (a, 0, deck+2.95+.9*j/8), (b, 0, deck+2.95+.9*(j+1)/8), .23+.02*(j % 3), n=7)
+        shrouds(f, s, beam, deck, lower-1.2, height, 5)
     for h in (tops[0][2]-.6, tops[0][1]-1):
-        f.rope(tip if h > tops[0][1] else (bow+long*.06, 0, high+long*.025), (tops[0][0]-.5, 0, h))
+        f.rope(tip if h > tops[0][1] else (bow+long*.06, 0, high+long*.025), (tops[0][0]-.5, 0, h), .036)
+    f.rope(tip, (long+rake*.3, 0, 1), .03)
     for a, b in zip(tops, tops[1:]):
-        f.rope((a[0]-.4, 0, a[1]-1), (b[0]-.7, 0, b[2]-.8))
-        f.rope((a[0], 0, deck+.4), (b[0]-.3, 0, b[1]-1))
+        f.rope((a[0]-.4, 0, a[1]-1), (b[0]-.7, 0, b[2]-.8), .036)
+        f.rope((a[0], 0, deck+.4), (b[0]-.3, 0, b[1]-1), .03)
     if funnel:
         s = funnel*long
-        f.box(WHITE, s-1, 0, deck, long*.2, beam*.5, 2.4, BOARD)
-        f.tube(DARK, (s, 0, deck), (s-.5, 0, deck+9), 1.05, n=10)
-        f.box(WHITE, long*.17, 0, deck, long*.13, beam*.55, 2.2, BOARD)
+        house(f, s-1-long*.1, s-1+long*.1, beam*.5, deck, 2.4)
+        f.tube(DARK, (s, 0, deck), (s-.5, 0, deck+9), 1.05, n=12)
+        f.tube(ZINC, (s-.03, 0, deck+2.5), (s-.05, 0, deck+2.9), 1.12, n=12)
+        house(f, long*.105, long*.235, beam*.55, deck, 2.2)
     else:
-        f.box(WHITE, long*.13, 0, deck, long*.15, beam*.5, 1.6, BOARD)
-        f.box(BOARD, long*.42, 0, deck, 2.6, 2.4, .6)
-    f.box(WHITE, long*.7, 0, deck, 3.6, 2.6, 1.9, BOARD)
+        house(f, long*.06, long*.2, beam*.5, deck, 1.6)
+        hatch(f, long*.42, deck)
+    house(f, long*.7-1.8, long*.7+1.8, 2.6, deck, 1.9)
+    # The wheel, aft.
+    wheel(f, long*.045, deck)
+
+
+def hatch(f, s, z, long=2.6, wide=2.4):
+    f.box(WALNUT, s, 0, z, long, wide, .5)
+    f.box(CREAM, s, 0, z+.5, long+.12, wide+.12, .1)
+
+
+def wheel(f, s, z):
+    f.box(WALNUT, s, 0, z, .5, .4, .95)
+    for i in range(10):
+        a, b = i*pi/5, (i+1)*pi/5
+        f.rod(WALNUT, (s+.3, .52*cos(a), z+1+.52*sin(a)), (s+.3, .52*cos(b), z+1+.52*sin(b)), .035, None, 4)
+        if i < 5:
+            f.rod(WALNUT, (s+.3, .66*cos(a), z+1+.66*sin(a)), (s+.3, -.66*cos(a), z+1-.66*sin(a)), .02, None, 4)
+
+
+class Schooner(mill.Yard):
+    """The schooner at Yesler's wharf in mill.py, at another place and size."""
+
+    def __init__(self, t, bow, stern, kind, beam, port=False):
+        self.t, self.kind = t, kind
+        self.size = hypot(stern[0]-bow[0], stern[1]-bow[1])/33
+        self.wide = beam/8.86*(-1 if port else 1)
+        self.d = [(b-a)/self.size/33 for a, b in zip(bow, stern)]
+        self.o = [(a+b)/2 for a, b in zip(bow, stern)]
+        self.schooner(1.1, 0)
+
+    def pt(self, p):
+        a, b = p[0]*self.size, p[1]*self.wide
+        # Its own drawing has the dock on the right hand of the bow.
+        return self.o[0]+self.d[0]*a-self.d[1]*b, self.o[1]+self.d[1]*a+self.d[0]*b, TIDE+(p[2]-TIDE)*self.size
+
+    def face(self, m, *pts, ao=25):
+        self.t.mask = self.kind
+        self.t.face(m, *map(self.pt, pts), ao=ao, uv=True)
+
+    def box(self, m, u, v, z, w, d, h, ao=25):
+        low = [(u+a*w/2, v+b*d/2, z) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        top = [(a, b, z+h) for a, b, _ in low]
+        for i in range(4):
+            self.face(m, low[i-1], low[i], top[i], top[i-1], ao=ao)
+        self.face(m, *top, ao=ao)
+
+    def rod(self, m, a, b, r, R=None, n=6):
+        # Spars of mill.py use the ink of sawn boards, which has seams.
+        self.t.mask = self.kind
+        k = self.size**.5
+        self.t.pole(WALNUT if m in (22, 23) else m, self.pt(a), self.pt(b), r*k, None if R is None else R*k, n)
+
+    def tile(self, u=0, v=0, k=0):
+        x, y, _ = self.pt((u, v, 0))
+        self.t.chunk(x, y, k) if k else self.t.chunk()
+
+
+def sloop(f, beam):
+    """A small open boat under sail, its boom out to one side."""
+    long = f.span
+    hull(f, long, beam, .8, WHITE, .5, .75, wales=False)
+    high, s = long*1.15, long*.62
+    f.rod(WALNUT, (s, 0, .5), (s-.2, 0, high), .1, .04, 7)
+    f.rod(WALNUT, (long-.5, 0, 1.4), (long*1.2, 0, 1.9), .08, .04)
+    end, peak = (-long*.04, beam*.5, 1.9), (long*.3, beam*.22, high*.98)
+    f.rod(WALNUT, (s-.1, 0, 1.7), end, .07, .04)
+    f.rod(WALNUT, (s-.1, 0, high*.72), peak, .06, .03)
+    # The canvas bellies to leeward.
+    belly = (long*.3, beam*.42, high*.45)
+    for a, b in zip(((s-.12, 0, 1.75), end, peak, (s-.12, 0, high*.72)), (end, peak, (s-.12, 0, high*.72), (s-.12, 0, 1.75))):
+        f.face(CREAM, a, b, belly)
+    f.face(CREAM, (long*1.18, 0, 1.9), (s+.05, 0, high*.9), (s+.3, beam*.25, 1.8))
+    for side in (-1, 1):
+        f.rope((s-.4, side*beam*.46, 1.3), (s-.2, 0, high*.9), .015)
+    f.box(WALNUT, long*.3, 0, .8, long*.3, beam*.5, .3)
 
 
 def windows(f, a, b, l, z, step=1.9):
@@ -179,12 +309,42 @@ def windows(f, a, b, l, z, step=1.9):
         s = a+(b-a)*(i+.5)/n
         for side in (-1, 1):
             f.face(GLASS, (s-.36, side*l, z), (s+.36, side*l, z), (s+.36, side*l, z+.85), (s-.36, side*l, z+.85))
+            for x in (-.4, 0, .4):
+                f.box(CREAM, s+x, side*(l+.01), z, .08 if x else .04, .05, .85)
+            for y in (-.08, .85):
+                f.box(CREAM, s, side*(l+.02), z+y, .96, .09, .08)
 
 
 def house(f, a, b, wide, z, high):
     f.box(WHITE, (a+b)/2, 0, z, b-a, wide, high)
-    f.box(ZINC, (a+b)/2, 0, z+high, b-a+.9, wide+.9, .14)
+    f.box(CREAM, (a+b)/2, 0, z+high, b-a+.5, wide+.5, .1)
+    f.box(ZINC, (a+b)/2, 0, z+high+.1, b-a+.4, wide+.4, .06)
+    f.box(WALNUT, (a+b)/2, 0, z, b-a+.06, wide+.06, .16)
     windows(f, a+.6, b-.6, wide/2+.03, z+high*.36)
+    # A door in each end.
+    if high > 1.8:
+        for s, e in ((a, -1), (b, 1)):
+            f.box(WALNUT, s+e*.02, 0, z+.16, .06, .75, min(1.85, high-.35))
+
+
+def railing(f, a, b, l, z):
+    """Posts and two rails along both sides of an open deck."""
+    n = max(1, round((b-a)/1.6))
+    for side in (-1, 1):
+        for i in range(n+1):
+            s = a+(b-a)*i/n
+            f.rod(CREAM, (s, side*l, z), (s, side*l, z+.9), .03, None, 4)
+        for h in (.5, .9):
+            f.rod(CREAM, (a, side*l, z+h), (b, side*l, z+h), .025, None, 4)
+
+
+def boat(f, s, l, z, long=4.2):
+    """A rowing boat, keel up on chocks."""
+    for side in (-1, 1):
+        for a, b, w, h in ((-.5, -.25, 0, .8), (-.25, .25, .8, .8), (.25, .5, .8, 0)):
+            f.face(WHITE, (s+a*long, l+side*w*.7, z+.15), (s+b*long, l+side*h*.7, z+.15), (s+b*long*.9, l, z+.75), (s+a*long*.9, l, z+.75))
+    for a in (-.2, .2):
+        f.box(WALNUT, s+a*long, l, z, .12, 1.2, .16)
 
 
 def steamer(f, beam, masts):
@@ -192,11 +352,19 @@ def steamer(f, beam, masts):
     long = f.span
     hull(f, long, beam, 1.8, DARK, .3)
     house(f, long*.1, long*.68, beam*.7, 1.8, 2.3)
-    house(f, long*.55, long*.67, beam*.46, 4.24, 2)
-    f.tube(DARK, (long*.44, 0, 4.2), (long*.43, 0, 9.4), .5, n=9)
+    house(f, long*.55, long*.67, beam*.46, 4.26, 2)
+    railing(f, long*.11, long*.54, beam*.34, 4.26)
+    boat(f, long*.24, beam*.12, 4.26)
+    f.tube(DARK, (long*.44, 0, 4.2), (long*.43, 0, 9.4), .5, n=12)
+    f.tube(ZINC, (long*.44, 0, 4.26), (long*.439, 0, 4.7), .62, .54, n=12)
+    f.tube(DARK, (long*.43, 0, 9.3), (long*.43, 0, 9.5), .56, n=12)
+    f.rod(DARK, (long*.44-.75, 0, 4.2), (long*.43-.75, 0, 8.6), .06, None, 5)
+    hatch(f, long*.76, 1.9, 1.8, 1.6)
     for k in masts:
-        f.rod(FIR, (long*k, 0, 1.8), (long*k-.4, 0, 12.5), .15, .06)
-        f.rope((long*k-.35, 0, 12), (long*k+(3.5 if k > .5 else -2.5), 0, 2.8), .028)
+        f.rod(WALNUT, (long*k, 0, 1.8), (long*k-.4, 0, 12.5), .13, .04, 7)
+        f.rope((long*k-.35, 0, 12), (long*k+(3.5 if k > .5 else -2.5), 0, 2.8), .02)
+        for side in (-1, 1):
+            f.rope((long*k-.6, side*beam*.38, 2.6), (long*k-.35, 0, 11.5), .018)
 
 
 def paddles(f, s, l, z, r, wide):
@@ -219,10 +387,11 @@ def river(f, beam, side=False):
     long = f.span
     keel = 0 if side else long*.1
     g = Frame(f.t, f.p(keel, 0, 0), f.p(long, 0, 0), f.kind)
-    hull(g, long-keel, beam, 1.1, WHITE, .3, .95)
+    hull(g, long-keel, beam, 1.1, WHITE, .3, .95, wales=False)
     house(f, long*.14, long*.76, beam*.92, 1.1, 2.7)
-    house(f, long*.18, long*.7, beam*.74, 3.94, 2.3)
-    house(f, long*.55, long*.64, beam*.4, 6.38, 2)
+    house(f, long*.18, long*.7, beam*.74, 3.96, 2.3)
+    house(f, long*.55, long*.64, beam*.4, 6.42, 2)
+    railing(f, long*.15, long*.75, beam*.47, 3.96)
     at = .4 if side else .6
     f.tube(DARK, (long*at, 0, 6.3), (long*at, 0, 12), .48, n=9)
     f.rod(FIR, (long*.86, 0, 1.1), (long*.86, 0, 8), .11, .05)
@@ -453,8 +622,10 @@ def build(t, place):
         f = Frame(t, (*stern, TIDE), (*bow, TIDE), k)
         if kind in ('stern', 'side'):
             river(f, side=kind == 'side', **options)
+        elif kind == 'schooner':
+            Schooner(t, bow, stern, k, **options)
         else:
-            {'ship': ship, 'steamer': steamer}[kind](f, **options)
+            {'ship': ship, 'steamer': steamer, 'sloop': sloop}[kind](f, **options)
         record.append(dict(name=name, bow=bow, stern=stern, beam=options['beam']))
     boom(t)
     taken = []

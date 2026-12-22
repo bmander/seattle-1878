@@ -239,6 +239,8 @@ def build(t,frame,register,barrier,cp,g):
  deck(110.6,-399.5,110.6,-419.4,13,z,None,True)
  deck(131,-399.5,132.8,-409,4.6,z,None,True)
  deck(132.8,-408.6,138.6,-417.3,4.6,z,None,True)
+ # The apron of the long shed S2171, as the print draws it.
+ deck(-43,-392.5,-67,-392.5,21,z,None,True)
  # Planking before the two stores S2140 and S2141, open in AS.
  deck(-11.9,-338.9,-11.9,-356.3,3,z,None,True)
  t.mask=64
