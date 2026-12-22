@@ -46,8 +46,8 @@ DECKS = [
     [-88, STREET, -184, -148.6],
 ]
 # Sawn lumber: middle east and north, courses, turned across the wharf.
-LUMBER = [(-218.5, -128.5, 7, True), (-160, -105, 9, False), (-150.5, -105, 6, False), (-131, -81, 10, False),
-          (-122, -81, 13, False), (-112, -76, 8, False), (-203, -69, 11, False), (-83, -141.5, 7, False)]
+LUMBER = [(-218.5, -128.5, 7, True), (-160, -105, 9, False), (-150.5, -105, 6, False), (-117, -80, 11, False),
+          (-112, -76, 8, False), (-203, -69, 11, False), (-83, -141.5, 7, False)]
 # Split wood in stacks: middle, length east, length north.
 WOOD = [(-139.5, -75.3, 5, 1.3), (-190, -69.5, 6, 1.3), (-118, -110.2, 4.5, 1.3), (-61, -120, 1.3, 5)]
 # Gangways to the water: top and foot. T has both.

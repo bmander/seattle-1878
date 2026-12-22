@@ -176,7 +176,7 @@
  {"id": "J176", "at": [7914, 4104], "what": "very small shed", "is": "S414"},
  {"id": "J177", "at": [8140, 4034], "what": "gabled building at the end of the plank street, south-east", "is": "S1921"},
  {"id": "J178", "at": [8186, 4038], "what": "second building beside it, higher", "is": "S1699"},
- {"id": "J179", "at": [7906, 4334], "what": "long gabled shed of the sash works, dark arched openings", "is": "S1700", "why": "The print draws the wharves and the point out of scale. Matched by the order along the street and the wharf."},
+ {"id": "J179", "at": [7906, 4334], "what": "long gabled shed of the sash works, dark arched openings", "is": "S2171", "why": "The print draws the wharves and the point out of scale. Matched by the order along the street and the wharf."},
  {"id": "J180", "at": [8086, 4326], "what": "great two-storey works, arched openings, smokestack", "is": "S423", "why": "The print draws the wharves and the point out of scale. Matched by the order along the street and the wharf."},
  {"id": "J181", "at": [8186, 4242], "what": "tall building on the wharf, rows of openings, door", "is": "S1701", "why": "The print draws the wharves and the point out of scale. Matched by the order along the street and the wharf."},
  {"id": "J182", "at": [8230, 4246], "what": "lower part at its south side", "is": "S1702", "why": "The print draws the wharves and the point out of scale. Matched by the order along the street and the wharf."},
