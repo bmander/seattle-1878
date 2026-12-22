@@ -43142,24 +43142,24 @@
      [
       [
        [
-        -122.33532351,
-        47.60030206
+        -122.33529159,
+        47.60015815
        ],
        [
-        -122.33532351,
-        47.60014016
+        -122.3351586,
+        47.60015815
        ],
        [
-        -122.33512668,
-        47.60014016
+        -122.3351586,
+        47.60028407
        ],
        [
-        -122.33512668,
-        47.60030206
+        -122.33529159,
+        47.60028407
        ],
        [
-        -122.33532351,
-        47.60030206
+        -122.33529159,
+        47.60015815
        ]
       ]
      ]
@@ -43167,12 +43167,12 @@
    },
    "properties": {
     "id": "S1557",
-    "name": "Warehouse at the foot of Main Street",
+    "name": "Shed at the foot of Main Street",
     "district": "Wharves below Commercial Street",
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A tall gabled warehouse of upright boards stands on the wharf at the foot of Main Street. Glover draws a shed here in 1878, and the map of 1884 gives this outline. Carleton Watkins shows the building in 1882, with two loading doors one above the other. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Windows. Date of the building.",
+    "notes": "A low gabled shed stands on the wharf at the foot of Main Street, with a slatted west side and a wide door in its south gable. Glover draws it in 1878. The map of 1884 and a photograph by Carleton Watkins of 1882 show a larger and taller warehouse near this place, which looks later. Evidence: place from the 1884 map, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -47624,24 +47624,24 @@
      [
       [
        [
-        -122.3340174,
-        47.59977501
+        -122.3340386,
+        47.59978088
        ],
        [
-        -122.3340174,
-        47.59970486
+        -122.3340386,
+        47.59973501
        ],
        [
-        -122.33388973,
-        47.59970486
+        -122.33394284,
+        47.59973501
        ],
        [
-        -122.33388973,
-        47.59977501
+        -122.33394284,
+        47.59978088
        ],
        [
-        -122.3340174,
-        47.59977501
+        -122.3340386,
+        47.59978088
        ]
       ]
      ]
@@ -47653,8 +47653,8 @@
     "district": "Jackson Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A gabled store with two windows stands beside the hotel. It is known only from Glover's view of 1878. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Doors and windows.",
+    "views": "AL",
+    "notes": "A narrow store with a tall white front and a gabled roof stands against the south wall of the Arlington House. A photograph from King Street of about 1881 shows the head of the front and the roof. Trees hide the rest. Glover draws the store in 1878, but lower. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors and windows. Division of the storeys.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -47998,7 +47998,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A one-storey gabled shop with a false front stands beside the hotel. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "notes": "A one-storey gabled shop with a false front stands beside the hotel. A view from the bay in 1882 shows its back gable and gives the heights. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Front. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -48269,24 +48269,24 @@
      [
       [
        [
-        -122.33432735,
-        47.59941701
+        -122.33432661,
+        47.59941948
        ],
        [
-        -122.33432735,
-        47.59947907
+        -122.33432661,
+        47.59947705
        ],
        [
-        -122.33448029,
-        47.59947907
+        -122.33447357,
+        47.59947705
        ],
        [
-        -122.33448029,
-        47.59941701
+        -122.33447357,
+        47.59941948
        ],
        [
-        -122.33432735,
-        47.59941701
+        -122.33432661,
+        47.59941948
        ]
       ]
      ]
@@ -48299,7 +48299,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AL",
-    "notes": "A tall gabled house of dark boards stands above the open yard at Jackson Street, with a white west gable and three windows in it. A photograph from King Street shows it, and Glover draws it in 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Front. Division of the storeys.",
+    "notes": "A tall gabled house of dark boards stands above the open yard at Jackson Street, with a white west gable and three windows in it. A photograph from King Street shows it, and the size and heights follow that picture. Glover draws it in 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Front. Division of the storeys.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -49656,7 +49656,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A broad low house stands on a planted point at the edge of the tide flats. It is known only from Glover's view of 1878. The later map puts this place over the flats, so the house stands on piles here. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Doors and windows.",
+    "notes": "A broad low house stands at the corner of Jackson and Third, on a planted point beside the tide flats. It is known only from Glover's view of 1878. A photograph of October 1880 shows the shore here without it. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -51554,6 +51554,49 @@
     "control_ids": "",
     "views": "R",
     "notes": "R of January 1880 shows a shed of upright boards behind the shop of Coulter & Shillestad, with a gable roof, a stovepipe and a lower lean-to. No photograph of 1878 looks into this yard and the bird's-eye view leaves it out, so the shed may be later. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Door. Rear walls.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1960",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33233573,
+        47.59928614
+       ],
+       [
+        -122.33227189,
+        47.59928614
+       ],
+       [
+        -122.33227189,
+        47.59934101
+       ],
+       [
+        -122.33233573,
+        47.59934101
+       ],
+       [
+        -122.33233573,
+        47.59928614
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1960",
+    "name": "Shed beside the Plummer house",
+    "district": "Jackson Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AW",
+    "notes": "A gabled shed of pale upright boards stands on Jackson Street against the wood shed of the Plummer house, with a hinged door in its street gable. A photograph from the street corner shows its west half. The map of 1884 has a building here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Width. Depth. East side.",
     "source": ""
    }
   }

@@ -43,7 +43,27 @@ def interp(x,p):
 
 # Plan traces in metres south of Mill. Change of slope visible at the top
 # of the beach in SPL 5110 / 5200. Edges between exposures are interpolated.
+def shore(x,y):
+ # Metres inside the bank between Commercial and Third, negative on the flats.
+ line=levels["jackson_bank"]["line"];inside=False;near=1e9
+ for (a,b),(c,d) in zip(line,line[1:]+line[:1]):
+  t=max(0,min(1,((x-a)*(c-a)+(y-b)*(d-b))/((c-a)**2+(d-b)**2)))
+  near=min(near,hypot(x-a-t*(c-a),y-b-t*(d-b)))
+  if (b>y)!=(d>y) and x<(c-a)*(y-b)/(d-b)+a:inside=not inside
+ return near if inside else -near
+
+def bank(x,y):
+ return interp(shore(x,y),levels["jackson_bank"]["profile"])
+
 def terrain(u,v):
+ h=spit(u,v)
+ if u<56 or v>-184:return h
+ from pioneer_place import world
+ x,y=world(u,v)
+ # East of -325 the regional ground takes over, with the same bank.
+ return max(h,bank(x,y)-.3*max(0,x+325))
+
+def spit(u,v):
  s=-v
  if s<=242 and -41<=u<=40:return interp(u,list(zip(cols,sections[0])))
  west=interp(s,[(184,-41),(193,-66),(219,-61),(241,-54),(268,-52),(278,-54),(290,-56),(304,-56),(312,-56.5),(322,-56.5),(331,-56),(340,-54),(347,-40),(354,-12),(361,0)])
@@ -84,10 +104,10 @@ def landform(t,frame):
     if extension and (-41<=u<40 or (u>=40 and v>=-205)):continue
     corners=pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)
     if max(q[2] for q in corners)<-54.8:continue
-    road=(-9.03<=u<10 or (-288<=v<-270 and -55<=u<135) or (88<=u<108 and v>=-300))
+    road=(-9.03<=u<10 or (-288<=v<-270 and -55<=u<186) or (88<=u<108 and v>=-300))
     t.face(62 if min(q[2] for q in corners)<-52.12 else 46 if road else 49,*corners)
   return dict(us=us,vs=vs,grid=heights)
- us=sorted(set(cols+list(range(-90,-40))+list(range(-40,41,2))+list(range(40,144,2))+[-61.3,-60.69,139]))
+ us=sorted(set(cols+list(range(-90,-40))+list(range(-40,41,2))+list(range(40,144,2))+list(range(146,234,3))+[-61.3,-60.69,139]))
  vs=sorted(set(list(range(-383,-241,2))+list(range(-379,-240,2))+[-316.42,-242]))
  g=grid(us,vs)
  g['north']=grid(us,[-242,-239,-235,-231,-227,-223,-219,-215,-211,-208,-205,-201,-197,-193,-190,-187,-184],True)
@@ -534,6 +554,14 @@ def build(t,frame,register,barrier,cp,g):
  # None above stands for a tree that AL shows was not there.
  yard=[(-53.2,-302.6,10.4),(-46.3,-304.4,10.3),(-49.4,-308.2,9.4),(-24.66,-288.35,8.1),(-16.84,-288.35,8.2),
        (30.6,-325.2,9.2),(12.5,-246.8,4.2),(-35.6,-310.6,2.6)]
+ # Young trees in rows on the point south of Jackson. Glover draws about
+ # thirty in 1878, and AS shows bushes there. Places and sizes are estimates.
+ orchard=Random(1884)
+ for i in range(7):
+  for j in range(4):
+   U=98+i*12+orchard.uniform(-2,2);V=-297-j*9.5+orchard.uniform(-1.6,1.6);S=orchard.uniform(2.6,4.3)
+   x,y=pioneer_place.world(U,V)
+   if shore(x,y)>7 and hypot(x+377,y+923.5)>9:yard.append((U,V,S))
  g['trees']=[q for q in trees if q]+yard
  stream=rng
  for index,tree in enumerate(trees+yard):
@@ -574,7 +602,9 @@ def build(t,frame,register,barrier,cp,g):
  plummer.build(t,frame,register,barrier,cp)
  # Driftwood on exposed strand and grasses on the lip of the bank.
  for j in range(6550):
-  U=rng.uniform(-82,103) if j<3500 else rng.uniform(-80,-37);V=rng.uniform(-366,-248) if j<3500 else rng.uniform(-341,-271);Z=terrain(U,V)
+  U=rng.uniform(-82,103) if j<3500 else rng.uniform(-80,-37);V=rng.uniform(-366,-248) if j<3500 else rng.uniform(-341,-271);Z=spit(U,V)
+  # The bank south of Jackson came later, so its place in the stream stays.
+  Q=terrain(U,V);dry=Q>Z+.05
   if Z < -54.6 or abs(V+278)<3 or abs(U)<10:continue
   angle=rng.uniform(0,pi)
   lod(U,V,1)
@@ -582,12 +612,14 @@ def build(t,frame,register,barrier,cp,g):
    if j%4==0:
     length=rng.uniform(.47,4.1)
     P,Q=U+cos(angle)*length,V+sin(angle)*length
-    pole(rng.choice([16,22,23,39]),(U,V,Z+.074),(P,Q,terrain(P,Q)+.048),rng.uniform(.06,.18),.048)
+    wood=rng.choice([16,22,23,39]);r=rng.uniform(.06,.18)
+    if not dry:pole(wood,(U,V,Z+.074),(P,Q,terrain(P,Q)+.048),r,.048)
    else:
     r=rng.uniform(.058,.26)
-    pole(19,(U,V,Z-.13),(U+.067,V,Z+r*.41),r,.64*r,5)
+    if not dry:pole(19,(U,V,Z-.13),(U+.067,V,Z+r*.41),r,.64*r,5)
   elif 88<U<108 and V>=-298:continue
   elif Z<-52.1 or (U>36 and abs(V+279)>11) or (U< -52 and V<-283):
+   if dry:Z=terrain(U,V)
    for a0 in range(3):
     dx=cos(angle+a0)*.36;dy=sin(angle+a0)*.36
     F(53,(*p(U-dx,V-dy,Z-.32),0,0,j%8),(*p(U+dx,V+dy,Z-.32),255,0,j%8),(*p(U+dx,V+dy,Z+.43),255,255,j%8),(*p(U-dx,V-dy,Z+.43),0,255,j%8))
