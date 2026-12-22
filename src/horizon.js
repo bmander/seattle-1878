@@ -59,9 +59,11 @@ vec3 mist(vec3 col,vec3 delta,float level) {
 // Ground of the outskirts, laid over the woods of the relief: scrub near the
 // town, cleared fields and wagon tracks. The relief east of the town and the
 // slope of Beacon Hill both use it, so neither ends in a line against the town.
-const outskirts = `
+const use = `
 uniform sampler2D outskirts;
 uniform vec4 reach;
+`;
+const tame = `
 vec3 tame(vec3 col,vec3 p,float h,float light,float tuftAt){
   vec2 at=vec2(p.x,-p.z),st=(at-reach.xy)/reach.zw;
   if(st.x<=0.||st.x>=1.||st.y>=1.||at.y<-1350.)return col;
@@ -84,6 +86,33 @@ vec3 tame(vec3 col,vec3 p,float h,float light,float tuftAt){
   // Brush, burnt and logged ground.
   col*=1.-.5*smoothstep(.2,.7,use.b+.6*(tuft-.5));
   return mix(col,dirt,smoothstep(.3,.75,use.r+.3*(tuft-.5)));
+}
+`;
+const outskirts = use + tame;
+// Colour of the relief at a place. The strand in shaders.js takes it on toward
+// the first line of the relief, where the two meet.
+export const wild = tame + `
+vec3 wild(vec3 p){
+    vec3 delta=p-cameraPosition;
+    float d=length(delta),h=p.y+54.65+dot(p.xz,p.xz)/14700000.;
+    vec3 n=normalize(cross(dFdx(p),dFdy(p))); if(n.y<0.)n=-n;
+    float light=dot(n,normalize(vec3(-.8,.72,-.54)));
+    vec2 q=p.xz+vec2(1.27,.63)*h;
+    float texture1=.5*noise(q*.027)+.32*noise(q*.077)+.18*noise(q*.23);
+    float texture2=noise(q*.0031)*.68+noise(q*.009)*.32;
+    float forest=.74*texture1+.26*texture2;
+    float tuftAt=noise(p.xz*.17);
+    vec3 col=vec3(.075,.102,.142)*(.45+1.03*forest+.42*light);
+    col+=vec3(.115,.101,.058)*smoothstep(.61,.87,texture2)*exp(-d*.0004);
+    col=mix(vec3(.284,.261,.253)*(.44+.68*texture1),col,smoothstep(.7,5.3,h));
+    col=tame(col,p,h,light,tuftAt);
+    // Bare clay where the sea cuts into the land.
+    float raw=smoothstep(.1,.24,1.-n.y)*smoothstep(1.5,5.,h)*smoothstep(26.,9.,h)*smoothstep(.44,.68,noise(p.xz*vec2(.031,.027))*.7+.3*tuftAt);
+    col=mix(col,vec3(.262,.249,.236)*(.5+.4*light)*(.7+.6*texture1),.8*raw);
+    float snow=smoothstep(1320.,2050.,h+390.*(light-.55)+300.*(texture2-.5));
+    vec3 ice=mix(vec3(.276,.346,.493),vec3(.952,.922,.927),smoothstep(.04,.91,light));
+    col=mix(col,ice*(.87+.24*texture1),snow);
+    return mist(col,delta,h);
 }
 `;
 
@@ -424,30 +453,10 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     fragmentShader:
       fractal +
       air +
-      outskirts +
+      use +
+      wild +
       `varying vec3 p;
-  void main(){
-    vec3 delta=p-cameraPosition;
-    float d=length(delta),h=p.y+54.65+dot(p.xz,p.xz)/14700000.;
-    vec3 n=normalize(cross(dFdx(p),dFdy(p))); if(n.y<0.)n=-n;
-    float light=dot(n,normalize(vec3(-.8,.72,-.54)));
-    vec2 q=p.xz+vec2(1.27,.63)*h;
-    float texture1=.5*noise(q*.027)+.32*noise(q*.077)+.18*noise(q*.23);
-    float texture2=noise(q*.0031)*.68+noise(q*.009)*.32;
-    float forest=.74*texture1+.26*texture2;
-    float tuftAt=noise(p.xz*.17);
-    vec3 col=vec3(.075,.102,.142)*(.45+1.03*forest+.42*light);
-    col+=vec3(.115,.101,.058)*smoothstep(.61,.87,texture2)*exp(-d*.0004);
-    col=mix(vec3(.284,.261,.253)*(.44+.68*texture1),col,smoothstep(.7,5.3,h));
-    col=tame(col,p,h,light,tuftAt);
-    // Bare clay where the sea cuts into the land.
-    float raw=smoothstep(.1,.24,1.-n.y)*smoothstep(1.5,5.,h)*smoothstep(26.,9.,h)*smoothstep(.44,.68,noise(p.xz*vec2(.031,.027))*.7+.3*tuftAt);
-    col=mix(col,vec3(.262,.249,.236)*(.5+.4*light)*(.7+.6*texture1),.8*raw);
-    float snow=smoothstep(1320.,2050.,h+390.*(light-.55)+300.*(texture2-.5));
-    vec3 ice=mix(vec3(.276,.346,.493),vec3(.952,.922,.927),smoothstep(.04,.91,light));
-    col=mix(col,ice*(.87+.24*texture1),snow);
-    gl_FragColor=vec4(mist(col,delta,h),1.);
-  }`,
+  void main(){gl_FragColor=vec4(wild(p),1.);}`,
   });
   world.pine.value = forestAtlas();
   world.hardwood.value = hardwoodAtlas();

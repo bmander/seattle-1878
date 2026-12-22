@@ -34,6 +34,8 @@ VESSELS = {
     # The print puts three small schooners in the slip south of Yesler's.
     'schooner in the slip': ('ship', (-526.2, -593.7), (-546.3, -580.9), dict(
         beam=6.4, deck=2.3, masts=((.68, 21), (.34, 22)), square=(), yards=())),
+    'schooner at the head of the slip': ('ship', (-492.4, -614.9), (-510.1, -603.6), dict(
+        beam=6, deck=2.2, masts=((.68, 20), (.34, 21)), square=(), yards=())),
     'schooner farther out in the slip': ('ship', (-585.4, -556.1), (-564.3, -569.5), dict(
         beam=6.8, deck=2.5, masts=((.68, 23), (.34, 24)), square=(), yards=())),
     'steamer off Yesler’s wharf': ('steamer', (-559, -612), (-584, -622), dict(beam=5.4, masts=(.86,))),

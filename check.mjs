@@ -694,13 +694,15 @@ console.log(map.tiles.length, "detail files decoded and validated");
 {
   const spots = [[400,-90,"First Hill"],[172,-230,"Sixth & Madison"],[-420,1200,"Belltown"],[140,-1700,"Beacon Hill"],[-40,-1480,"Beach below Beacon Hill"],
     [420,935,"Coal railway to Lake Union"],[-600,372.3,"Pike Street coal wharf"],[-400,326.8,"Coal incline at Pike"],
-    [-572.4,-545,"Harrington & Smith’s Wharf"],[-604.6,-586.2,"Wharf south of Washington Street"],[-500,-620,"Behind Commercial Street"],
+    [-572.4,-545,"Harrington & Smith’s Wharf"],[-604.6,-586.2,"Wharf south of Washington Street"],[-462,-600,"Behind Commercial Street"],[-529.1,-607.3,"Wharf south of Washington Street"],
     [-333,-340,"Beach below Front Street"],[-462,-925,"Plank street · South Second"]];
   for (const [x, y, name] of spots) {
     const h = world.height(x, y);
     assert(world.valid(x, y) && Number.isFinite(h), `${name} is out of reach at ${[x, y]}`);
     assert.equal(placeName({ x, y, z: h }, world), name);
   }
+  // The slip runs in as far as the back of the sheds, as T, the print and the view of 1881 show.
+  assert(!world.valid(-504.6, -606.0), "Planks over the slip");
   for (const [x, y] of [[-900,900],[-700,1000],[-500,500],[-450,-1500],[1500,0],[700,2600]]) assert(!world.valid(x, y), `Open water or far country at ${[x, y]}`);
   let houses = 0;
   for (const { id, parts, walk } of map.inventory)
@@ -1368,10 +1370,10 @@ function onSurface(x, y) {
     .some((hit) => Math.abs(hit.point.y - world.height(x, y)) < 0.025);
   assert(near, "No geometry underfoot at " + x + "," + y);
 }
-// Third passes the heights printed in 1888 and falls evenly to Union. The
+// Third passes the heights printed in 1888 as far as Seneca, then the walk seen in V and X. The
 // Horton house keeps its eaves and stands on the foot seen in V and U.
 {
-  for (const [y, z] of [[-136, -17.5], [-38, -16.9], [53, -18.4], [186, -20.3]])
+  for (const [y, z] of [[-136, -17.5], [-38, -16.9], [53, -16.6], [186, -17.5]])
     assert(Math.abs(world.height(-115, y) - z) < 0.35, "Third at y " + y);
   for (let y = -30; y < 180; y += 10)
     assert(world.height(-115, y + 10) < world.height(-115, y) + 0.3, "A rise on Third at y " + y);
@@ -2003,7 +2005,21 @@ for (const f of map.flights) {
     assert.equal(world.height(x, y), step);
   }
 }
-console.log("Verified Front Street and both wharf stairs");
+{
+  // The stair at Columbia, from the street over its landing to the planking.
+  const s = map.wharfStair, x = (s.x[0] + s.x[1]) / 2;
+  const y = (s.landing[0] + s.landing[1]) / 2;
+  const foot = s.landing[1] + s.depth * s.steps.length + 0.4;
+  assert(world.clear(-324, y, x, y) && world.clear(x, y, x, foot));
+  assert(world.clear(x, foot, x, y) && world.clear(x, y, -324, y));
+  onSurface(x, y);
+  for (const [i, step] of s.steps.slice(0, -1).entries()) {
+    const v = s.landing[1] + (i + 0.5) * s.depth;
+    onSurface(x, v);
+    assert.equal(world.height(x, v), step);
+  }
+}
+console.log("Verified Front Street and its three wharf stairs");
 // The resident mesh must retain the two gables and both long walls in
 // distant cameras. Recover each glass quad from the decoded town file.
 // Hand measurements from the original scans in fit_school.py, converted
