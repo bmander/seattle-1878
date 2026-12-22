@@ -127,7 +127,11 @@
   [-613, -51.65], [-597, -51.35], [-568, -50.22], [-547, -49.64], [-529, -49.39], [-510, -48.99], [-488, -48.73],
   [-478, -48.72], [-456, -48.99], [-424, -48.84], [-387, -48.89], [-317, -48.97], [-291, -48.99], [-225, -48.71],
   [-160, -48.36], [-121, -47.64], [-92, -44.5]],
- "fill_at_madison": {
+ "to_columbia": {
+   "note": "Crown of Front between Cherry and Marion, [y, elevation], front_wall.py. A and G place the foot of one pole at -47.9 near Marion, within 0.2 m of each other. S shows the top of the timber wall between -47.9 and -48.45, and G and S show the plank walk about 0.3 m above the street. The profile above was 0.4 to 0.8 m lower. The lots on the east side keep it.",
+   "profile": [[-456, -48.99], [-424, -48.6], [-404, -48.4], [-387, -48.25], [-371, -48.1], [-358, -47.9], [-336, -47.5], [-317, -46.95]]
+  },
+  "fill_at_madison": {
   "note": "Cross section of the Front Street fill, [x, elevation]. F places its lip near row 520.",
   "section": [[-325, -46.42], [-315, -46.32], [-306, -46.43], [-302, -46.68], [-291, -46.58], [-275, -45.86]]},
  "north_of_madison": {
