@@ -1,14 +1,17 @@
 """The north side of Stewart. The controls fix roof features, not floors."""
 from math import hypot
+from grades import grades
 from fit_stewart import (C,S,angle,base,footprint,lots,spacing,wing,depth,rise,
                          inset,double_floor,gallery_w,gallery_d,gallery_floor,storey)
 
+
+lots_below = grades['stewart_lots']
 
 def grade(x,y,z,cp):
     # Keep exposed downhill foundations. Shave only the uphill edges of
     # the two estimated lots and the narrow rear lean-to at the double.
     if 523<y<562 and -296<x<-215:
-        for key,floor in [('S273',double_floor),('S439',1.33),('S440',5.13)]:
+        for key,floor in [('S273',double_floor),*lots_below['floors'].items()]:
             # Survey position of 270 is supplied by the town generator.
             X,Y,_ = base(key,cp)
             u,v = (x-X)*C+(y-Y)*S,(y-Y)*C-(x-X)*S
@@ -16,7 +19,7 @@ def grade(x,y,z,cp):
                 gap = hypot(max(abs(u-a)-w/2,0),max(abs(v-b)-d/2,0))
                 if gap<6:
                     f = min(1,(6-gap)/4)
-                    z -= max(0,z-floor+.31)*f*f*(3-2*f)
+                    z -= max(0,z-floor+lots_below['below_floor'])*f*f*(3-2*f)
     return z
 
 

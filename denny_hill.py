@@ -4,32 +4,11 @@ Camera and roof heights constrain the section, not every patch of ground."""
 from math import pi,cos,sin,atan2,hypot
 from random import Random
 from fit_denny import solve
+from grades import grades
 import residences, middle_distance, north_union
 
-# Profiles from Front across Second, Third and the low ground to the east.
-# Follow the drop through Pike and the ridge between Second and Third.
-xs=(-325,-286,-261,-230,-211,-190,-161,-129,-96,-54,0,95,155)
-sections=[
- (0,  [-45,-36,-32,-28,-27,-26,-23,-20,-18,-10,0,5,6]),
- (70, [-40,-31,-29,-26,-25,-24,-23,-21,-18,-10,-5,-3,-1]),
- (112,[-35,-29,-27,-25,-24,-23,-22,-19,-17,-10,-6,-5,-6]),
- (153,[-32,-27,-26,-24,-23,-22,-21,-19,-17,-13,-11,-11,-10]),
- (203,[-30,-26,-24,-23,-22,-21,-20,-18,-16,-15,-14,-15,-14]),
- (250,[-29,-25,-23,-22,-21.8,-21,-19,-18,-16,-16,-16,-18,-18]),
- (295,[-28,-24,-22,-21,-20.9,-20.4,-19.4,-18.3,-17.4,-17,-18,-21,-22]),
- (323,[-27,-22,-19,-19.8,-20.1,-19.7,-18.7,-18,-17,-18,-20,-22,-24]),
- (340,[-25,-20,-16.7,-18,-18.9,-18.4,-17.3,-16.4,-16.4,-18,-20,-23,-25]),
- (358,[-24,-18,-15.2,-15.3,-16,-16.5,-15.7,-15,-15.4,-17,-20,-23,-25]),
- (395,[-21,-15,-11,-10,-10.7,-12,-12,-11.4,-12.7,-16,-20,-24,-26]),
- (418,[-18,-12,-7.9,-6.9,-8.6,-9.2,-9.4,-8.8,-10,-15,-20,-24,-26]),
- (442,[-16,-10,-5.7,-4.4,-5.8,-6,-6.4,-5.3,-7,-14,-18,-24,-26]),
- (464,[-14,-9,-4,-1.5,-2,-2.1,-2.8,-2.4,-5.5,-13,-18,-24,-26]),
- (484,[-12,-7,-3,.8,.95,1.65,.6,.2,-3.8,-11,-17,-24,-26]),
- (512,[-10,-5,-1.2,3.5,4,6.6,6,4,-2,-8,-16,-22,-24]),
- (536,[-9,-3,1,5,9,12.3,13,9,2,-6,-13,-19,-21]),
- (568,[-7,-2,3,9,14,20.8,22.8,16,6,-4,-10,-15,-17]),
- (601,[-5,0,5,11,17,23,26,22,12,1,-7,-14,-15]),
- (700,[-9,-6,-2,0,6,12,14,13,9,0,-8,-13,-15])]
+levels=grades["denny_hill"]
+xs,sections=levels["x"],levels["sections"]
 def surface(x,y,h,interp,blend):
  if y< -46:return h
  start=115 if x>=-71 else 58 if x>=-147 else -46
@@ -38,12 +17,13 @@ def surface(x,y,h,interp,blend):
   if y<=b:break
  z=blend(interp(x,list(zip(xs,u))),interp(x,list(zip(xs,v))),(y-a)/(b-a))
  # Preserve the campus joins. The high camera at Z sits west of Judkins.
- z+=2.68*max(0,1-hypot(x+170,y-569)/10)
+ knoll=levels["camera_knoll"]
+ z+=knoll["height"]*max(0,1-hypot(x-knoll["at"][0],y-knoll["at"][1])/knoll["radius"])
  z+=.11*sin(x*.17+y*.24)+.09*sin(y*.37-x*.11)
  # Shallow cuts into the uphill side of the three steepest house lots.
  # Keep the downhill grade and feather the cut beyond each porch.
  if 465<y<535 and -205<x<-110:
-  for u,v,w,d,level in [(-130.5,484,9,9,-.235),(-184,513,9,6,5.362),(-192,484,8,6,1.764)]:
+  for u,v,w,d,level in levels["house_lots"]["pads"]:
    gap=hypot(max(0,abs(x-u)-w),max(0,abs(y-v)-d))
    if gap<6:
     t=gap/6

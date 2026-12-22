@@ -4,6 +4,7 @@ Wall faces and the navigable walk use the same local coordinate system.
 """
 from math import pi,sin,cos,atan2,hypot,ceil
 from random import Random
+from grades import FLAT, grades
 
 # The bank top step is the sole fixed vertical datum in this street study.
 # Its locked Viewfinder height is in metres. Project zero is 55 m.
@@ -12,22 +13,17 @@ from random import Random
 step_z=3.23088-55
 bank_walk=step_z-.18
 ao_walk=step_z-1.08
-# Single provisional gameplay profile. Each station is metres south of
-# Mill. Do not refit from camera eye level, timber sills or roof heights.
 # A ground profile and a building vertical offset are distinct unknowns.
-profile=[(11,-51.58),(18,-51.94),(34,-52.48),(50,-52.67),(68,-52.72),
- (82,-52.67),(90,-52.69),(96,-52.70),(105,-52.67),(120,-52.53),
- (132,-52.48),(143,-52.39),(155,-52.11),(164,-51.95),(175,-51.84),
- (184,-51.68),(196,-51.51),(200,-51.40),(217,-51.40),(222,-51.42),(242,-51.58)]
+profile=grades["commercial_street"]["profile"]
 grade=[(-s,z) for s,z in profile[::-1]]
-hotel_shoulder=-49.30  # Local ground assumption independent of the AH balcony.
+hotel_shoulder=grades["commercial_street"]["hotel_shoulder"]["level"]
 cols=[-41,-30,-14,-10.6,-9.03,-7.6,-5.2,-3.5,-2.55,-1.25,0,1.25,2.55,3.5,5.2,6.3,7.6,10,14,30,40]
 def section(v,z):
  s=-v
  crown=max(0,min(1,(s-11)/18,(199-s)/22))
  bench=max(0,min(1,(s-184)/16,(242-s)/25))
  def h(u):
-  if u==40:return -51.55
+  if u==40:return FLAT
   outside=min(1,max(0,(abs(u)-10)/25))
   drop=.032*min(abs(u),8)+(.042 if abs(u) in [1.25,2.55] else 0)
   # Near Washington the toe picks in M put the exposed gutters below
@@ -37,7 +33,7 @@ def section(v,z):
   drop+=trench*(.29 if u<0 else .16)*min(1,max(0,(abs(u)-4.1)/2.1))
   if u<0 and s>=184:
    return z+(hotel_shoulder-z)*bench*min(1,max(0,(-u-7.6)/1.43),max(0,(41+u)/11))
-  return (z-drop*crown)*(1-outside)-51.55*outside
+  return (z-drop*crown)*(1-outside)+FLAT*outside
  return [h(u) for u in cols]
 sections=[section(v,z) for v,z in grade]
 # Walk panels: west/east, southward limits, two plank edges, start/end Z.

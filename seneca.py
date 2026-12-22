@@ -8,9 +8,11 @@ from math import ceil, cos, pi, sin
 from pathlib import Path
 from random import Random
 
+from grades import grades
 from middle_distance import tree
 
 LEVEL = -52.0
+beach = grades["north_shore"]["seneca"]
 # West, east, south, north. Leave the central basin and the two inshore
 # openings wet. The deck is continuous at the joins, even at low detail.
 PIERS = [
@@ -31,8 +33,8 @@ def bank(t, x, y, top, coarse, north, ease):
     edge = t.interp(y, [(-160,-336),(-110,-344),(-91,-351),(-67,-355),
                        (-40,-349),(-18,-361),(0,-366),(36,-397)])
     d = x-edge+.62*sin(.32*y)
-    h = t.interp(d,[(-27,-60),(-5,-55.15),(0,-54.65),(5,-53.9)])
-    h += (top+53.9)*ease((d-5)/(-325-edge-5))
+    h = t.interp(d,beach)
+    h += (top-beach[-1][1])*ease((d-5)/(-325-edge-5))
     h += .46*sin(.37*x-.21*y)*ease(d/9)*ease((-325-x)/6)
     for start, center, width in APPROACHES:
         if abs(y-center) < width/2+4:

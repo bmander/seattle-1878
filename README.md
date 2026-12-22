@@ -950,8 +950,11 @@ Run `npm ci`, `npm run build` and `npm test` with Node 22.12+ or Node 24. Third-
 
 To regenerate, install NumPy and SciPy in your Python environment. Run `python3 trace.py` for the street coordinates, `python3 verify.py` to check the cameras and reproduce the single-view baselines, `python3 fitfacades.py` to recompute the paired roof fits, and `python3 town.py` to regenerate the town from the stored fits and campus. To regenerate the included regional files after changing terrain, install Pillow and ensure curl is available. Run `python3 farfield.py` after `town.py`. The first run fetches the public elevation tiles and HDR panorama into `far-cache/`. Then test and build as above. The campus mesh is supplied as a baked asset. The anchor table includes selected source measurements with uncertainty fields. Viewfinder edits require a new snapshot and review.
 
+Ground elevations are in `grades.json`: street profiles, hill sections, spot heights, yards, beaches and the Beacon Hill contours, each with its evidence. The notes at the top of the file explain the units and shapes. `town.py` assembles the surface and the modules decide how neighbouring pieces blend. Floors, decks and plank walks stay with their buildings. After an edit, run `python3 town.py`, and `python3 beacon.py` if Beacon Hill or the southern shore changed. `farfield.py` also blends the distant relief into the edges of the town. `npm test` fails if the bake is older than the street levels in the file.
+
 Shared code to reuse when adding a building or view:
 
+- `grades.py` loads `grades.json`. `bench` shapes a yard from it and `plane` gives the height of a sloping one.
 - `viewfinder.py` holds the camera poses, scan sizes and pixel projection for the fit scripts. `verify.py` keeps its own projection as an independent check.
 - `fittings.record(site)` in `architecture.py` notes the mesh and collision runs of a structure for the photo editor.
 - `save_sites` in `inventory.py` updates records in `register.json` without moving the others.

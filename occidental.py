@@ -3,19 +3,14 @@ photogrammetric model as the fitting tool. All local axes start at mark 263.
 """
 from math import cos, sin, radians, pi
 import fit_occidental as hotel
+from grades import bench
 
 
 def yard(x,y,h,peak,axes):
-    # Leave the Mill carriageway alone. Cut a small bench at the gallery
-    # and let the bank rise to the upper storey at the back of the hotel.
     dx,dy=x-peak[0],y-peak[1]
     u=dx*axes[0,0]+dy*axes[0,1]
     v=dx*axes[1,0]+dy*axes[1,1]
-    weight=min(1,(u+13)/5,(19-u)/5,(v+10)/5,(37-v)/5)
-    if weight<=0:return h
-    grade=hotel.FLOOR-.8+min(.52,max(0,v+1)*.044)+max(0,v-11)*.175
-    return h+weight*min(0,grade-h)
-
+    return bench("occidental",u,v,h,hotel.FLOOR)
 
 def build(t,frame,register,barrier,lettering,entry,cp):
     data=t.occidental_fit

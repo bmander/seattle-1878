@@ -2,6 +2,7 @@
 import json, math, os
 from pathlib import Path
 import fit_school as survey
+from grades import grades, plane
 
 
 def grade(x,y,h):
@@ -11,7 +12,7 @@ def grade(x,y,h):
         return t*t*(3-2*t)
     road=.24*ease((x+132)/16)+.76*ease((x+115)/15)
     f=road*ease((-70-x)/11)*ease((36-abs(y+171.75))/28)
-    return h+f*max(0,-11.58+.019*(x+98)+.005*(y+171.75)-h)
+    return h+f*max(0,plane(grades["school_yard"]["plane"],x,y)-h)
 
 
 def build(t):

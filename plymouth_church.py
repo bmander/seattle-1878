@@ -1,5 +1,6 @@
 """First Plymouth Congregational Church on Second near Spring, S002."""
 from math import cos, sin, pi
+from grades import bench
 from fit_plymouth import (west, east, cx, cy, r, plan, features,
                           west_lights, cap_drop, cap_overhang, cap_thickness,
                           cornice_drop, gable_drop, cornice_radius, gable_depth,
@@ -13,14 +14,7 @@ floor_drop = 21.04
 
 
 def grade(x,y,h,tip):
-    u,v = x-tip[0],y-tip[1]
-    # Cut into the rising north and east banks. Leave Second's walks
-    # and the adjoining lots alone. Fall to the foot of the south stair.
-    f = min(1,(u+13)/9,(27-u)/9,(v+13)/7,(19-v)/6)
-    if f <= 0:
-        return h
-    bench = tip[2]-floor_drop-.55 + min(0,v+2.3)*.39 + min(0,u+3)*.16
-    return h + min(0,bench-h)*f*f*(3-2*f)
+    return bench("plymouth_church",x-tip[0],y-tip[1],h,tip[2]-floor_drop)
 
 
 def build(t):

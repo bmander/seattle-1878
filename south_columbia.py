@@ -4,6 +4,7 @@ Run directly to compare the west ridge ends with the other photographs.
 from pathlib import Path
 from math import radians, tan
 import numpy as np
+from grades import grades
 from middle_distance import tree
 from viewfinder import photos as cameras, sizes
 
@@ -67,7 +68,7 @@ def wing(n,main):
 def grade(x,y,h):
     # Keep the uphill returns clear of the natural hill. Preserve the
     # slope in the front gardens, and blend back before the church.
-    for a,b,w,d,level in [(-192,-430,6.9,5.0,-35.96),(-154.8,-433,3.9,8.0,-30.67)]:
+    for a,b,w,d,level in grades["columbia_street"]["south_pads"]["pads"]:
         r=max(abs(x-a)-w,abs(y-b)-d,0)
         if r<5.5 and h>level:h+=(level-h)*(1-r/5.5)
     return h

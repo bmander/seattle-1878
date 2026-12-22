@@ -6,6 +6,9 @@ from math import sin,cos,pi,atan2,hypot,ceil
 from random import Random
 from bisect import bisect_right
 from commercial import cols,sections
+from grades import FLAT, grades
+
+levels=grades["south_end"]
 
 def interp(x,p):
  i=min(len(p)-2,max(0,bisect_right([q[0] for q in p],x)-1))
@@ -24,8 +27,8 @@ def terrain(u,v):
  dist=min(lateral,359-s)
  d=dist+wiggle*max(0,min(1,(6-dist)/5))
  # Approach Jackson gradually, crest just west of the carriageway.
- center=interp(s,[(205,-51.55),(242,-51.58),(259,-51.13),(278,-50.45),(294,-50.27),(312,-50.37),(332,-50.83),(352,-51.28),(360,-51.34)])
- shoulder=interp(s,[(242,0),(263,.22),(277,.43),(290,.86),(307,.8),(321,.56),(337,.2),(351,0)])
+ center=interp(s,levels["crest"])
+ shoulder=interp(s,levels["west_shoulder"]["profile"])
  land=center+shoulder*max(0,min(1,(-u-5)/22))
  land-=max(0,min(1,(u-10)/47))*max(0,min(1,(s-242)/35))*.77
  land-=max(0,min(1,(-u-50)/7))*.36
@@ -33,14 +36,14 @@ def terrain(u,v):
  # The mapped Jackson lot and its shed occupy the east lip of the spit.
  # Taper the level yard back into the beach beyond the south fence.
  q=max(0,min(1,(u-97)/9,(v+276)/6,(-v-230)/11,(142-u)/4))
- land=land*(1-q)-51.37*q
+ land=land*(1-q)+levels["jackson_yard"]*q
  if d<0:
-  foot=-53.66+.15*wiggle
+  foot=levels["beach_foot"]+.15*wiggle
   slope=max(0,min(1,-d/(5.6+sin(v*.56))))
   land=land*(1-slope)+foot*slope-max(0,-d-6)*.067
- if u>40 and s<=242:land=min(land,-51.55)
- if u<-41 and s<=242:land=min(land,-51.58)
- return max(-55.6,land)
+ if u>40 and s<=242:land=min(land,FLAT)
+ if u<-41 and s<=242:land=min(land,levels["west_flat_limit"])
+ return max(levels["sea_floor"],land)
 
 def landform(t,frame):
  x,y=frame(0,0)

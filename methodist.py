@@ -5,6 +5,7 @@ uses only the north-west pinnacle (262). Their solved positions are not
 concentric. The two readings must never be drawn on top of one another.
 """
 from math import pi, cos, sin, ceil
+from grades import bench
 from middle_distance import tree
 
 WIDTH, LENGTH = 7.68, 18.28
@@ -12,12 +13,7 @@ FLOOR, EAVE, RIDGE = -37.62, -33.45, -31.08
 FRONT_OFFSET = 1.87
 
 def grade(x,y,z):
-    # Leave Second and both neighbouring lots alone. A modest cut at
-    # the rear prevents the uphill bank from rising through the sills.
-    if -202<x<-178 and -451<y<-438:
-        blend=min(1.,(x+202)/5,(-178-x)/4,(y+451)/2,(-438-y)/3)
-        z-=blend*max(0,z-(FLOOR-.43))
-    return z
+    return bench("methodist",x,y,z,FLOOR)
 
 def build(t):
     t.rotate()

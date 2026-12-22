@@ -3,18 +3,12 @@ right of somebody looking at the nearer gable. Elevations are absolute.
 """
 from contextlib import nullcontext
 from math import ceil
+from grades import bench
 from fit_marion import anchor, dims, frame, ids, over, parts, points
 
 def grade(x,y,h):
-    # Ease the back of the Frye lot towards the visible sill. Taper
-    # inside the fences, leaving both street profiles and walks alone.
-    if -291<x<-260 and -308.1<y<-284:
-        a=min(1,(x+291)/9,(-260-x)/7,(y+308.1)/1.13,(-284-y)/7)
-        h+=a*max(0,anchor(6,dims[6])[2]-dims[6][3]-.52+.026*(x+276)-h)
-    if -247<x<-228 and -307.8<y<-282:
-        a=min(1,(x+247)/5,(-228-x)/4,(y+307.8)/1.8,(-282-y)/6)
-        h+=a*max(0,-36.76-h)
-    return h
+    h=bench("frye_lot",x,y,h,anchor(6,dims[6])[2]-dims[6][3])
+    return bench("marion_yard",x,y,h)
 
 def building(t,i):
     d=dims[i]

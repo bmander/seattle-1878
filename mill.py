@@ -1,9 +1,10 @@
 """Yesler's mill. Local u runs east along the surveyed ridge, v faces the bay's north shore."""
 from math import atan2, ceil, cos, sin, pi, hypot
 from random import Random
+from grades import TIDE
 
 DECK = -51.65
-SEA = -54.65
+SEA = TIDE
 
 class Yard:
     def __init__(self,t):

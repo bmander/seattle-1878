@@ -5,6 +5,9 @@ separately so the historic tile registration and the guide remain intact.
 """
 from math import hypot,ceil,cos,sin
 from random import Random
+from grades import grades, plane
+
+horton=grades["horton_lot"]["west"]
 HALF=33*.3048
 WALK=HALF-1.47
 
@@ -114,7 +117,7 @@ class Streets:
    count=ceil(length/2.44)
    def edge(j,s):
     a=x+(u-x)*j/count+wx*s;b=y+(v-y)*j/count+wy*s
-    z=-19.81-.031*(b+22) if -147<a<-104 and -92<b<58 else t.land(a,b)
+    z=plane(horton,a,b) if -147<a<-104 and -92<b<58 else t.land(a,b)
     return (a,b,z+.083)
    for j in range(count):t.face(55,edge(j,-1),edge(j+1,-1),edge(j+1,1),edge(j,1))
   self.walks.append([x,y,u,v,width])
@@ -125,7 +128,7 @@ class Streets:
    top=self.rng.uniform(.105,.118)
    def P(k,s,h=top):
     a=X+dx*k+wx*s;b=Y+dy*k+wy*s
-    grade=-19.81-.031*(b+22) if -147<a<-104 and -92<b<58 else t.land(a,b)
+    grade=plane(horton,a,b) if -147<a<-104 and -92<b<58 else t.land(a,b)
     return a,b,grade+h
    tint=self.rng.choice((19,21,23,25,26,27))
    t.face(48,P(0,-1),P(.963,-1),P(.963,1),P(0,1),ao=tint,uv=True)

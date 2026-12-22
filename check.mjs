@@ -180,6 +180,16 @@ function load(file) {
 const [campus, meta] = load("grounds.bin");
 const LAVA = GABLES | LOWER;
 const map = JSON.parse(z.gunzipSync(fs.readFileSync("public/coast/index.gz")));
+{
+  // The bake must follow the ground elevations in grades.json.
+  const grades = JSON.parse(fs.readFileSync("grades.json","utf8"));
+  const stale = "Run town.py after editing grades.json";
+  const {level, main_street:main, early_drop:earlyDrop} = grades.lower_town;
+  assert.deepEqual(map.place.lowerTown, {level, main:[main.from,main.per_metre], earlyDrop}, stale);
+  assert.deepEqual(map.frontGrade, grades.front_street.profile, stale);
+  assert.deepEqual(map.place.grade,
+    grades.commercial_street.profile.map(([s,h])=>[-s,h]).reverse(), stale);
+}
 const world = extend(makeTerrain(campus.getObjectByName("land"), meta.trees), map);
 function northWalk(x) {
   const y=-403.87-(x+219.11)*(x< -219.11 ? .01963 : .00560);

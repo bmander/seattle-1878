@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "block28a" : "";
+    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "grades1" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -252,14 +252,14 @@ export function extend(terrain, info, phase=0) {
   }
   // Walk on the same triangles as the renderer, including both grades
   // of the underlying hill. Use the exported road subdivision at the yard.
-  const mill=place.millPhases;
+  const mill=place.millPhases, lower=place.lowerTown;
   const without=(items,[first,end])=>items.slice(0,first).concat(items.slice(end));
   const obstacles=early?without(info.obstacles,mill.laterObstacles):info.obstacles;
   const entries = [info.school, info.church, info.methodist, info.plymouth, info.house5, info.madison, info.baxter, info.brotherhood, info.dennyhome, info.arthur, ...Object.values(info.stewart ?? {}), ...Object.values(info.marion ?? {}), ...Object.values(info.columbia ?? {})].filter(Boolean);
   const fittedLots = entries.flatMap((e) => e.lots ?? []);
   const grid=info.grid.map((row,j)=>ys[j]>=-550 ? row : row.map((z,i)=>
-    millHeight(...local(xs[i],ys[j]),z,41,phase)));
-  const road=phase && mill.vs.map(v=>mill.us.map(u=>millHeight(u,v,-51.55,46,phase)));
+    millHeight(...local(xs[i],ys[j]),z,41,phase,lower)));
+  const road=phase && mill.vs.map(v=>mill.us.map(u=>millHeight(u,v,lower.level,46,phase,lower)));
   const creekCells = new Map(place.creek.cells.map(([x,y,h]) => [xs.indexOf(x)+xs.length*ys.indexOf(y),h]));
   const reach = place.creek.profile;
   function nearCreek(x,y,margin) {
@@ -298,7 +298,7 @@ export function extend(terrain, info, phase=0) {
     const [u, v] = local(x, y),
       g = place.grade;
     // Main straddles the oblique edge of the lower town surface.
-    if (x < -325 && u>=139 && Math.abs(v+189)<=10) return -51.55+.012*(u-139);
+    if (x < -325 && u>=139 && Math.abs(v+189)<=10) return lower.level+lower.main[1]*(u-lower.main[0]);
     if (v < -242 || (v < -184 && u < -41) || (u>40 && v< -205)) {
       const point=place.peninsula;
       let top=-Infinity;
@@ -341,8 +341,8 @@ export function extend(terrain, info, phase=0) {
         if (u >= west && u <= east && v >= back && v <= front) return z;
     if (u >= 40 && u <= 139 && v >= -205 && v <= -11) {
       for(const [a,b,c,d,z] of place.lavaWalks)
-        if(u>=a && u<=b && v>=c && v<=d)return millHeight(u,v,z,63,phase);
-      if(!phase)return -51.55;
+        if(u>=a && u<=b && v>=c && v<=d)return millHeight(u,v,z,63,phase,lower);
+      if(!phase)return lower.level;
       const {us,vs}=mill,i=bin(us,u),j=bin(vs,v);
       const a=(u-us[i])/(us[i+1]-us[i]),b=(v-vs[j])/(vs[j+1]-vs[j]);
       return road[j][i]*(1-Math.max(a,b))+road[j+1][i+1]*Math.min(a,b)

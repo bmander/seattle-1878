@@ -4,39 +4,29 @@ from random import Random
 from pioneer_place import world, local, origin, angle
 from mill_hill import smooth
 from good_help import course, hollow
+from grades import FLAT, ZERO, grades, plane
 
-# Printed levels in feet on Sanborn sheet 13 (1888) suggest the broad
-# descent. The creek is still open in 1878. Cut Main down into the gully
-# and leave the older shoulder above it under the houses and South School.
-# Rows in metres above approximate tide water. No surveyed 1878 sills.
-U=(139,198,260,295,302,340,390,440,490,545,605,710)
-SECTIONS=(
-    (-42, 4, 7,11,12.4,12.6,11,18.5,25,31,38,47,55),
-    (-89, 3.45,4.27,7.4,9.14,9.4,8.85,12.19,18,26,33,40,50),
-    (-133,3.45,4.75,6.4,6.9,6.7,7,11.7,20,26,30,36,46),
-    (-169,3.45,4.3,4.6,4.2,4,5.9,10,15.7,21,26,32,43),
-    (-189,3.45,4.1,3.9,2.99,2.91,5.5,9.14,14.4,19.5,24.3,30,40),
-    (-223,1.4,1.6,1.3,1.33,1.52,3.26,6,9.15,14.7,21.3,26,35),
-    (-250,-1,-1.4,-1.3,-.7,-.4,1.35,3.15,5.1,9.3,15.6,21,30),
-    (-265,-2,-2,-2,-1.9,-1.5,-.3,1.49,3.16,7,12,18,27),
-    (-280,-3,-3,-3,-3,-2.7,-2,-.23,1.3,5.4,9.2,15,25),
-    (-310,-5,-5,-5,-5,-5,-4,-3,-1,.7,4.2,10,21),
-    (-365,-6,-6,-6,-6,-6,-6,-6,-5,-3,.1,4,15),
-    (-470,-7,-7,-7,-7,-7,-7,-7,-7,-6,-5,-3,5))
+levels=grades["main_street"]
+U,SECTIONS=levels["u"],levels["sections"]
+# Main continues at a steady climb from the lower town to the edge of the grid.
+rise=grades["lower_town"]["main_street"]
 MAIN=(297.,308.,-191.45,-186.55,-52.04)
 # Estimated travelled lines, inside the 66 ft street reserves. The last
 # spur turns towards the wharf rather than continuing into open water.
 LANES=[[(98,-189),(563,-189)],[(295,-89),(295,-189)],
        [(354,-89),(390,-89)],[(390,-89),(390,-250),(411.5,-264)]]
 
+def main(u):
+    return FLAT+rise["per_metre"]*(u-rise["from"])
+
 def surface(u,v):
     i=next((i for i in range(1,len(U)) if U[i]>=u),len(U)-1)
     j=next((j for j in range(1,len(SECTIONS)) if SECTIONS[j][0]<=v),len(SECTIONS)-1)
-    a,b=SECTIONS[j-1:j+1]
+    (c,a),(d,b)=SECTIONS[j-1:j+1]
     s=max(0,min(1,(u-U[i-1])/(U[i]-U[i-1])))
-    t=max(0,min(1,(v-a[0])/(b[0]-a[0])))
-    def row(r):return r[i]+s*(r[i+1]-r[i])
-    z=-55+row(a)*(1-t)+row(b)*t
+    t=max(0,min(1,(v-c)/(d-c)))
+    def row(r):return r[i-1]+s*(r[i]-r[i-1])
+    z=ZERO+row(a)*(1-t)+row(b)*t
     verge=smooth((min(abs(v+189),abs(u-390),abs(u-295))-3)/6)
     z+=verge*(.105*sin(.33*u+.07*v)*sin(.23*v)+.07*cos(.8*v))
     # Tie the tidal beach back to the original channel on both banks.
@@ -45,22 +35,21 @@ def surface(u,v):
         w=smooth((16-d)/12)*smooth((-94-v)/12)*smooth((v+243)/16)
         if w:z+=w*(hollow(v)+max(0,d-3)*.066-z)
     # Abutments and approach to the plank road.
-    z+=smooth((12-abs(u-302))/6)*smooth((10-abs(v+189))/6)*(-52.17-z)
-    if u<190:z+=smooth((190-u)/18)*smooth((24-abs(v+189))/10)*(-51.55+.012*(u-139)-z)
+    z+=smooth((12-abs(u-302))/6)*smooth((10-abs(v+189))/6)*(levels["bridge_approach"]-z)
+    if u<190:z+=smooth((190-u)/18)*smooth((24-abs(v+189))/10)*(main(u)-z)
     # Gentle benches under the photographed roofs, including point 50.
-    for x,y,w,d,h in [(552,-204,9,6,25.3),(476,-134,6,5,24.85),
-                      (441,-171,6,6,16.85),(369,-260,6,4,1.64)]:
-        z+=smooth((w+7-abs(u-x))/7)*smooth((d+6-abs(v-y))/6)*(h-55+.025*(v-y)+.025*(u-x)-z)
+    for x,y,w,d,h in levels["roof_benches"]["pads"]:
+        z+=smooth((w+7-abs(u-x))/7)*smooth((d+6-abs(v-y))/6)*(h+ZERO+.025*(v-y)+.025*(u-x)-z)
     # A tongue of sand at the head of the large pile platform and a
     # shallow shelf beneath the fence and sheds visible in King Street.
-    z+=smooth((11-abs(u-322))/6)*smooth((16-abs(v+235))/11)*(-52.69+.032*(v+235)-z)
-    z+=smooth((12-abs(u-377))/8)*smooth((9-abs(v+269))/6)*(-54.22+.085*(v+269)-z)
+    z+=smooth((11-abs(u-322))/6)*smooth((16-abs(v+235))/11)*(plane(levels["sand_tongue"],u,v)-z)
+    z+=smooth((12-abs(u-377))/8)*smooth((9-abs(v+269))/6)*(plane(levels["fence_shelf"],u,v)-z)
     # The cartway drops to deck level before it runs out on the piles.
     if u>373 and v<-233:
         t=max(0,min(1,(-v-250)/14))
         pad=smooth((14-abs(u-390-21.5*t))/9)*smooth((-233-v)/17)*smooth((v+282)/14)
-        z+=pad*(-52.65+.74*(1-t)+.06*max(0,v+250)-z)
-        z-=smooth((u-401)/22)*smooth((-v-273)/16)*max(0,z+53.65-.044*(v+289))
+        z+=pad*(plane(levels["cartway"],u,v)+levels["cartway"]["head_rise"]*(1-t)-z)
+        z-=smooth((u-401)/22)*smooth((-v-273)/16)*max(0,z-plane(levels["cove_beach"],u,v))
     return z
 
 def adjust(x,y,z):
@@ -154,7 +143,7 @@ def build(t):
     t.rotate(*origin,angle)
     t.chunk()
     def pt(u,v):
-        return ox+u,oy+v,-51.55+.012*(u-139)
+        return ox+u,oy+v,main(u)
     def end(v):return (-325-ox+v*sin(angle))/cos(angle)
     for v in range(-205,-157):
         t.face(41,pt(139,v),pt(end(v),v),pt(end(v+1),v+1),pt(139,v+1))

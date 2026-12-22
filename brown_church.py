@@ -5,6 +5,7 @@ and check that peak independently. No photographic control on the doorstep.
 """
 from math import cos, sin, pi
 from fit_brown import features
+from grades import bench
 
 # Rounded fit from fit_brown.py. Drops from 336, half tower, dormer
 # distances west, offset from ridge, and drop to dormer glass centres.
@@ -13,15 +14,7 @@ floor_drop = 19.9
 
 
 def grade(x,y,h,tip):
-    # Keep one cell of shoulder at the side walls and carry the cut out
-    # along the west side of Second. Ease back into the original grades
-    # before the next house or the centre of the crossing at stop four.
-    u, v = x-tip[0], y-tip[1]
-    weight = min(1, (u+23)/5, (15-u)/3.4, (v+21.0)/11.8, (21-v)/11.8)
-    if weight <= 0:
-        return h
-    z = tip[2]-floor_drop-.54 + min(0,u+3.5)*.19 + max(0,u-4.35)*.419
-    return h + (z-h)*weight*weight*(3-2*weight)
+    return bench("brown_church",x-tip[0],y-tip[1],h,tip[2]-floor_drop)
 
 
 def build(t):

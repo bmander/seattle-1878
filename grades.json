@@ -1,0 +1,294 @@
+{
+"about": [
+ "Every ground elevation in the 1878 town. Metres above the college datum (Viewfinder altitude 55 m), so numbers are negative downtown.",
+ "Plan positions are x east and y north in the city grid, or u east and v north from Mill and Commercial (pioneer_place.py) where a note says so. s runs south from Mill.",
+ "Profiles and tables list [position, elevation] and are interpolated. How a piece fades into its neighbours is decided in the module named in its note.",
+ "A plane is a level plus slopes. Each slope rises per_metre along x or y, measured from a position. 'above' and 'below' slopes act only on that side of it, up to at_most metres.",
+ "A bench is a plane inside a rectangle, eased in over the given metres at each edge. 'fill' only raises the ground, 'cut' only lowers it, 'set' does both. When 'from' is given, positions and level are relative to that feature of the building.",
+ "Floors, decks and plank walks are not ground. They stay with their buildings.",
+ "After an edit run town.py, then beacon.py if the southern shore or Beacon Hill changed."
+],
+
+"tide": -54.65,
+"sanborn_zero": -55.0,
+
+"hillside": {
+ "note": "Base surface, town.py. Estimated from roof and eave heights, not a surveyed elevation model. Rows are [x, elevation, share]. North and south along the hill, share times the value of 'along_y' is added.",
+ "stations": [
+  [-325, -51.65, 0], [-310, -51.55, 0], [-291, -48.8, 0], [-245, -39, 0.43], [-226, -33, 0.66], [-212, -32, 0.7],
+  [-153, -23, 0.85], [-118, -17.1, 1], [-101, -16.6, 1], [-70, -11, 1], [10, 1, 1], [150, 8, 1]],
+ "along_y": [[-680, -14], [-580, -12], [-440, -6], [-300, -3], [-194, 0], [-120, 0], [160, -4]]
+},
+
+"horton_lot": {
+ "note": "Ground meeting the three open sides of the Horton house lot, which is part of the baked campus. The walk through the lot uses the west plane too (streetscape.py).",
+ "west": {"level": -19.81, "slopes": [{"along": "y", "per_metre": -0.031, "from": -22}, {"along": "x", "per_metre": 0.157, "below": -147}]},
+ "south": {"level": -17.64, "slopes": [{"along": "x", "per_metre": 0.222, "above": -101}]},
+ "north": [[-101, -22.25], [-71, -15.4]]
+},
+
+"denny_hill": {
+ "note": "Front across Second, Third and the low ground to the east, denny_hill.py. Follows the drop through Pike and the ridge between Second and Third. Camera and roof heights constrain the section, not every patch of ground. Each section is [y, elevations at the x stations].",
+ "x": [-325, -286, -261, -230, -211, -190, -161, -129, -96, -54, 0, 95, 155],
+ "sections": [
+  [0,   [-45, -36, -32, -28, -27, -26, -23, -20, -18, -10, 0, 5, 6]],
+  [70,  [-40, -31, -29, -26, -25, -24, -23, -21, -18, -10, -5, -3, -1]],
+  [112, [-35, -29, -27, -25, -24, -23, -22, -19, -17, -10, -6, -5, -6]],
+  [153, [-32, -27, -26, -24, -23, -22, -21, -19, -17, -13, -11, -11, -10]],
+  [203, [-30, -26, -24, -23, -22, -21, -20, -18, -16, -15, -14, -15, -14]],
+  [250, [-29, -25, -23, -22, -21.8, -21, -19, -18, -16, -16, -16, -18, -18]],
+  [295, [-28, -24, -22, -21, -20.9, -20.4, -19.4, -18.3, -17.4, -17, -18, -21, -22]],
+  [323, [-27, -22, -19, -19.8, -20.1, -19.7, -18.7, -18, -17, -18, -20, -22, -24]],
+  [340, [-25, -20, -16.7, -18, -18.9, -18.4, -17.3, -16.4, -16.4, -18, -20, -23, -25]],
+  [358, [-24, -18, -15.2, -15.3, -16, -16.5, -15.7, -15, -15.4, -17, -20, -23, -25]],
+  [395, [-21, -15, -11, -10, -10.7, -12, -12, -11.4, -12.7, -16, -20, -24, -26]],
+  [418, [-18, -12, -7.9, -6.9, -8.6, -9.2, -9.4, -8.8, -10, -15, -20, -24, -26]],
+  [442, [-16, -10, -5.7, -4.4, -5.8, -6, -6.4, -5.3, -7, -14, -18, -24, -26]],
+  [464, [-14, -9, -4, -1.5, -2, -2.1, -2.8, -2.4, -5.5, -13, -18, -24, -26]],
+  [484, [-12, -7, -3, 0.8, 0.95, 1.65, 0.6, 0.2, -3.8, -11, -17, -24, -26]],
+  [512, [-10, -5, -1.2, 3.5, 4, 6.6, 6, 4, -2, -8, -16, -22, -24]],
+  [536, [-9, -3, 1, 5, 9, 12.3, 13, 9, 2, -6, -13, -19, -21]],
+  [568, [-7, -2, 3, 9, 14, 20.8, 22.8, 16, 6, -4, -10, -15, -17]],
+  [601, [-5, 0, 5, 11, 17, 23, 26, 22, 12, 1, -7, -14, -15]],
+  [700, [-9, -6, -2, 0, 6, 12, 14, 13, 9, 0, -8, -13, -15]]],
+ "camera_knoll": {"note": "The high camera at Z sits west of Judkins.", "at": [-170, 569], "radius": 10, "height": 2.68},
+ "house_lots": {
+  "note": "Shallow cuts into the uphill side of the three steepest house lots. Rows are [x, y, half width, half depth, elevation].",
+  "pads": [[-130.5, 484, 9, 9, -0.235], [-184, 513, 9, 6, 5.362], [-192, 484, 8, 6, 1.764]]}
+},
+
+"front_street": {
+ "note": "Crown of Front, [y, elevation], town.py. Street-level cameras C and E bound the grade at their stations. The crest between them follows the storefronts in both views. Fitted separately from the pier deck.",
+ "profile": [
+  [-613, -51.65], [-597, -51.35], [-568, -50.22], [-547, -49.64], [-529, -49.39], [-510, -48.99], [-488, -48.73],
+  [-478, -48.72], [-456, -48.99], [-424, -48.84], [-387, -48.89], [-317, -48.97], [-291, -48.99], [-225, -48.71],
+  [-160, -48.36], [-121, -47.64], [-92, -44.5]],
+ "fill_at_madison": {
+  "note": "Cross section of the Front Street fill, [x, elevation]. F places its lip near row 520.",
+  "section": [[-325, -46.42], [-315, -46.32], [-306, -46.43], [-302, -46.68], [-291, -46.58], [-275, -45.86]]},
+ "front_wall": {
+  "note": "Lot behind the timber wall between Marion and Baxter's, front_wall.py. 'behind' is [x, rise above the crest] from the wall face inland.",
+  "crest": -46.84,
+  "behind": [[-313, 0.085], [-307, -0.04]]}
+},
+
+"cherry_street": {
+ "note": "Cherry from Front to Fourth, [x, elevation], cherry.py. A shallow first block, a nearly level crossing at Second and two steeper runs above. Selected levels from sightlines through the wagon road in R.",
+ "profile": [
+  [-305, -48.86], [-290, -47.5], [-272, -46.11], [-261, -45.6], [-237, -43.53], [-225, -43.11], [-216, -42.92],
+  [-204, -42.08], [-190, -41.13], [-155, -34.67], [-135, -30.34], [-124, -29.28], [-114, -29.09], [-91, -27.33],
+  [-62, -22.14], [-41, -17.74], [-25, -16.2], [-15, -16.12], [3, -14.45], [19, -10.1], [51, -4.48], [89, 1.58], [121, 3.97]],
+ "rise_north": {
+  "note": "[y, height added]. The rise to Columbia is modest beside the wharf. Farther inland the gables in S and T set the upper limit on the crest.",
+  "profile": [[-588, -1.72], [-537, 0], [-503, 0], [-470, 0.85], [-438, 2.34], [-390, 3.18], [-348, 4]]},
+ "hollows": {
+  "note": "[x, y, reach in x, reach in y, depth]",
+  "rows": [[-45, -444, 36, 39, 0.98], [0, -388, 42, 48, 1.6]]}
+},
+
+"columbia_street": {
+ "note": "Line under the boards north of Columbia in S, [x, elevation], stacy.py. The Second walks and the fence corner are the depth cues. The upper and lower ends tie back into the hillside, where the line is harder to follow.",
+ "profile": [
+  [-304, -48.84], [-291, -47.92], [-263, -43.73], [-244, -41.86], [-220, -39.62], [-209, -38.04], [-196.6, -36.21],
+  [-176, -33.54], [-164, -31.7], [-141, -26.46], [-134, -25.02]],
+ "south_pads": {
+  "note": "South side of Columbia, south_columbia.py. Rows are [x, y, half width, half depth, elevation].",
+  "pads": [[-192, -430, 6.9, 5.0, -35.96], [-154.8, -433, 3.9, 8.0, -30.67]]}
+},
+
+"ridge_pads": {
+ "note": "Level house pads under three measured ridge ends, lava.py. Rows are [x, y, width, depth, elevation, distance to regain the slope].",
+ "pads": [[-133.7, -455.17, 9.6, 6.72, -31.91, 14], [-140.59, -483.67, 8.6, 6.48, -34.37, 14], [5.65, -343.62, 11.2, 8.76, -11.19, 23]]
+},
+
+"school_yard": {
+ "note": "Third Avenue school, schoolhouse.py. Matches the low skirt in AB.",
+ "plane": {"level": -11.58, "slopes": [{"along": "x", "per_metre": 0.019, "from": -98}, {"along": "y", "per_metre": 0.005, "from": -171.75}]}
+},
+
+"stewart_lots": {
+ "note": "Shaved uphill edges on Stewart, stewart.py. The ground stops this far below the floor. S273 takes its floor from fit_stewart.py. The other two are estimates.",
+ "below_floor": 0.31,
+ "floors": {"S439": 1.33, "S440": 5.13}
+},
+
+"lower_town": {
+ "note": "The nearly level ground south of Mill, in u and v. The viewer reads this record from the baked index (place.lowerTown).",
+ "level": -51.55,
+ "main_street": {"note": "Main begins to climb here.", "from": 139, "per_metre": 0.012},
+ "early_drop": 3
+},
+
+"mill_street": {
+ "note": "Mill east of the hotel, [u, elevation], town.py. The furniture post base in L fixes the lower slope. The uphill camera sets an approximate upper bound.",
+ "profile": [[44, -51.65], [65, -51.55], [95, -51.02], [121, -50.65], [145, -48.38], [161, -46.77], [181, -44.12], [215, -40.58]],
+ "upper": {
+  "note": "Approach to the house in K and its yard, in u and v, mill_hill.py.",
+  "ramp": {"level": -51.53, "slopes": [{"along": "x", "per_metre": 0.0788, "from": -19.82}, {"along": "y", "per_metre": 0.012, "from": 0}]},
+  "yard": {"level": -5.64, "slopes": [{"along": "x", "per_metre": 0.019, "from": 566}, {"along": "y", "per_metre": 0.009, "from": -14.35}]}}
+},
+
+"commercial_street": {
+ "note": "Single provisional walking profile, [metres south of Mill, elevation], commercial.py. Do not refit from camera eye level, timber sills or roof heights.",
+ "profile": [
+  [11, -51.58], [18, -51.94], [34, -52.48], [50, -52.67], [68, -52.72], [82, -52.67], [90, -52.69], [96, -52.70],
+  [105, -52.67], [120, -52.53], [132, -52.48], [143, -52.39], [155, -52.11], [164, -51.95], [175, -51.84], [184, -51.68],
+  [196, -51.51], [200, -51.40], [217, -51.40], [222, -51.42], [242, -51.58]],
+ "hotel_shoulder": {"note": "Local ground assumption, independent of the AH balcony.", "level": -49.30}
+},
+
+"south_end": {
+ "note": "South of Main to the end of the spit, peninsula.py. All levels are hypotheses for this edition. Profiles are [metres south of Mill, elevation].",
+ "crest": [[205, -51.55], [242, -51.58], [259, -51.13], [278, -50.45], [294, -50.27], [312, -50.37], [332, -50.83], [352, -51.28], [360, -51.34]],
+ "west_shoulder": {
+  "note": "Height added west of the carriageway.",
+  "profile": [[242, 0], [263, 0.22], [277, 0.43], [290, 0.86], [307, 0.8], [321, 0.56], [337, 0.2], [351, 0]]},
+ "jackson_yard": -51.37,
+ "beach_foot": -53.66,
+ "west_flat_limit": -51.58,
+ "sea_floor": -55.6
+},
+
+"washington_street": {
+ "note": "Street spot heights in feet, Sanborn 1888 sheets 8 and 13, good_help.py. Rows are [u, Mill, Washington]. The sheets call this frontage Fourth, while Glover (1878) calls it Third.",
+ "spot_heights_feet": [[198, 34, 14], [295, 50, 30], [390, 80, 40]],
+ "west_end_feet": {"note": "Washington eases down to the low ground behind the Mill shops.", "at": 137, "height": 11.2},
+ "church_yard": {
+  "note": "Shoulder under the nave of Our Lady of Good Help, in u and v. Level is relative to the church floor.",
+  "level": -0.87,
+  "slopes": [{"along": "x", "per_metre": -0.018, "from": 310}, {"along": "y", "per_metre": 0.047, "from": -62}]}
+},
+
+"creek": {
+ "note": "Water level along the creek behind the parish, by v, good_help.py. The crossing height is above sanborn_zero. Upstream it rises per metre, downstream it falls to the tide at the mouth.",
+ "crossing": {"v": -89.0, "height": 8.48},
+ "upstream_per_metre": 0.060,
+ "mouth": -225.0,
+ "bank_above_water": 0.32
+},
+
+"main_street": {
+ "note": "Lower Main and Gas Cove, cove.py. Metres above sanborn_zero. Printed levels in feet on Sanborn sheet 13 (1888) suggest the broad descent. The creek is still open in 1878. Main is cut down into the gully, with the older shoulder left above it under the houses and South School. No surveyed 1878 sills. Each section is [v, heights at the u stations].",
+ "u": [139, 198, 260, 295, 302, 340, 390, 440, 490, 545, 605, 710],
+ "sections": [
+  [-42,  [4, 7, 11, 12.4, 12.6, 11, 18.5, 25, 31, 38, 47, 55]],
+  [-89,  [3.45, 4.27, 7.4, 9.14, 9.4, 8.85, 12.19, 18, 26, 33, 40, 50]],
+  [-133, [3.45, 4.75, 6.4, 6.9, 6.7, 7, 11.7, 20, 26, 30, 36, 46]],
+  [-169, [3.45, 4.3, 4.6, 4.2, 4, 5.9, 10, 15.7, 21, 26, 32, 43]],
+  [-189, [3.45, 4.1, 3.9, 2.99, 2.91, 5.5, 9.14, 14.4, 19.5, 24.3, 30, 40]],
+  [-223, [1.4, 1.6, 1.3, 1.33, 1.52, 3.26, 6, 9.15, 14.7, 21.3, 26, 35]],
+  [-250, [-1, -1.4, -1.3, -0.7, -0.4, 1.35, 3.15, 5.1, 9.3, 15.6, 21, 30]],
+  [-265, [-2, -2, -2, -1.9, -1.5, -0.3, 1.49, 3.16, 7, 12, 18, 27]],
+  [-280, [-3, -3, -3, -3, -2.7, -2, -0.23, 1.3, 5.4, 9.2, 15, 25]],
+  [-310, [-5, -5, -5, -5, -5, -4, -3, -1, 0.7, 4.2, 10, 21]],
+  [-365, [-6, -6, -6, -6, -6, -6, -6, -5, -3, 0.1, 4, 15]],
+  [-470, [-7, -7, -7, -7, -7, -7, -7, -7, -6, -5, -3, 5]]],
+ "roof_benches": {
+  "note": "Gentle benches under the photographed roofs, including point 50. Rows are [u, v, half width, half depth, height].",
+  "pads": [[552, -204, 9, 6, 25.3], [476, -134, 6, 5, 24.85], [441, -171, 6, 6, 16.85], [369, -260, 6, 4, 1.64]]},
+ "bridge_approach": -52.17,
+ "sand_tongue": {"note": "Head of the large pile platform.", "level": -52.69, "slopes": [{"along": "y", "per_metre": 0.032, "from": -235}]},
+ "fence_shelf": {"note": "Shallow shelf beneath the fence and sheds visible in King Street.", "level": -54.22, "slopes": [{"along": "y", "per_metre": 0.085, "from": -269}]},
+ "cartway": {"note": "Drops to deck level before it runs out on the piles.", "level": -52.65, "slopes": [{"along": "y", "per_metre": 0.06, "above": -250}], "head_rise": 0.74},
+ "cove_beach": {"level": -53.65, "slopes": [{"along": "y", "per_metre": 0.044, "from": -289}]}
+},
+
+"north_shore": {
+ "note": "Beach profiles as [metres inland from the waterline, elevation]. The bank rises from the last level to the edge of the town grid.",
+ "seneca": [[-27, -60], [-5, -55.15], [0, -54.65], [5, -53.9]],
+ "union": [[-28, -60], [-5, -55.5], [0, -54.65], [7, -53.6], [12, -52.86]],
+ "union_landing": {"note": "Highest ground at the landing, union_shore.py.", "level": -52.74}
+},
+
+"beacon_hill": {
+ "note": "Regraded west slope, in u and v, beacon.py. The surface also passes through the photo stations at eye height.",
+ "roof_heights": {
+  "note": "Measured point, height above estimated ground. The three eaves on b1 share a level. B0 is a ridge. Do not flatten the hill to the roofs.",
+  "28": 5.56, "29": 5.56, "30": 3.53, "31": 3.53, "289": 3.53, "288": 4.48, "287": 5.24, "38": 3.2, "41": 5.92, "42": 6.38,
+  "44": 6.48, "45": 7.5, "43": 20.85, "0": 5.4, "33": 8.3, "32": 6.5, "34": 14.5, "36": 5.8},
+ "shoreline": {
+  "note": "[v, u] at the tide. Shore break traced from AU. The bend nearest town and the southern taper are interpolated.",
+  "points": [
+   [-1300, 876], [-1080, 840], [-940, 793], [-820, 738], [-755, 701], [-717, 686], [-630, 635], [-530, 585], [-496, 569],
+   [-448, 558], [-410, 560], [-365, 532], [-280, 400], [-180, 258]]},
+ "contours": {
+  "note": "[u, v, elevation]. Broad interfluves beyond visible cuts, and intermediate contours where there are no surviving optical points. Keep the nose falling away from AU.",
+  "points": [
+   [1125, -741, 2.28], [1131, -738, 2.32], [1132, -731, 2.39], [1137, -738, 3.14], [1144, -754, 8.3], [1173, -770, 21.6], [1198, -761, 30.4],
+   [1180, -806, 25], [1170, -1020, 17], [1100, -1030, -2], [1040, -1050, -21], [1125, -865, 5],
+   [1010, -865, -16], [940, -860, -30], [860, -810, -41], [772, -754, -47], [859, -711, -37],
+   [1030, -688, -12], [1090, -672, 1], [1185, -648, 23], [1270, -812, 36], [1280, -1050, 41],
+   [940, -582, -24], [860, -586, -34], [724, -593, -46], [645, -590, -53.1], [686, -519, -47],
+   [766, -490, -34], [911, -464, -17], [1090, -478, 5], [1200, -460, 16], [1300, -585, 19],
+   [595, -387, -49], [680, -390, -33], [760, -350, -21], [928, -345, -4], [1086, -298, 2],
+   [1390, -1000, 35], [1390, -780, 27], [1400, -580, 11], [1000, -1170, -26]]}
+},
+
+"benches": {
+ "mill_yards": {
+  "note": "Low yards behind the Mill shops, in u and v.",
+  "x": [50, 180], "ease_x": [24, 35], "y": [null, -35], "ease_y": [null, 32], "ease": "linear", "mode": "set",
+  "level": -51.59, "slopes": [{"along": "x", "per_metre": 0.052, "above": 105}]},
+ "harness": {
+  "note": "S149. Bed for the rising plank walk, clear of the cartway. The old slope resumes behind the shop and at the alley.",
+  "from": "level of the plank walk (harness.py), positions in u and v",
+  "x": [139, 173], "ease_x": [5, 4], "y": [-22, -1], "ease_y": [7, 4], "ease": "linear", "mode": "cut",
+  "level": -0.19},
+ "south_second": {
+  "note": "Level ground east of South Second, in u and v.",
+  "x": [103, 145], "ease_x": [7, 8], "y": [-149, -36], "ease_y": [16, 15], "ease": "linear", "mode": "set",
+  "level": -51.61},
+ "arthur": {
+  "note": "S260. A gently raised house platform. The street stays below the garden. The visible bank and stair bridge the space between.",
+  "from": "west gable and floor, fit_arthur.py",
+  "x": [-3.9, 24], "ease_x": [3.5, 6], "y": [-20, 13], "ease_y": [8, 7], "ease": "smooth", "mode": "set",
+  "level": -0.69},
+ "madison": {
+  "note": "S441. A bench above the steep Second Avenue frontage, back to the existing ground before the streets, the alley and the next yard.",
+  "from": "floor, fit_madison.py. Slopes start at the fitted corner.",
+  "x": [-201, -163], "ease_x": [16, 6], "y": [-216, -180], "ease_y": [7, 9], "ease": "smooth", "mode": "fill",
+  "level": -0.85, "slopes": [{"along": "x", "per_metre": 0.038, "from": 0}, {"along": "y", "per_metre": 0.012, "from": 0}]},
+ "house5": {
+  "note": "S005. Estimated yard. Meets Third on the uphill side without changing the carriageway, leaving more of the timber skirt exposed toward the water.",
+  "from": "chimney 249, floor in fit_house5.py",
+  "x": [-24, 13], "ease_x": [16, 8], "y": [-19, 19], "ease_y": [11, 11], "ease": "smooth", "mode": "fill",
+  "level": -0.55, "slopes": [{"along": "x", "per_metre": 0.064, "from": 0}, {"along": "y", "per_metre": 0.016, "from": 0}]},
+ "plymouth_church": {
+  "note": "S002. Cut into the rising north and east banks, falling to the foot of the south stair. Second's walks and the adjoining lots are left alone.",
+  "from": "finial 315, floor in plymouth_church.py",
+  "x": [-13, 27], "ease_x": [9, 9], "y": [-13, 19], "ease_y": [7, 6], "ease": "smooth", "mode": "cut",
+  "level": -0.55, "slopes": [{"along": "y", "per_metre": 0.39, "below": -2.3}, {"along": "x", "per_metre": 0.16, "below": -3}]},
+ "brown_church": {
+  "note": "S001. Keeps one grid cell of shoulder at the side walls and carries the cut along the west side of Second. Back to the original grades before the next house and the centre of the crossing.",
+  "from": "spire 336, floor in brown_church.py",
+  "x": [-23, 15], "ease_x": [5, 3.4], "y": [-21.0, 21], "ease_y": [11.8, 11.8], "ease": "smooth", "mode": "set",
+  "level": -0.54, "slopes": [{"along": "x", "per_metre": 0.19, "below": -3.5}, {"along": "x", "per_metre": 0.419, "above": 4.35}]},
+ "occidental": {
+  "note": "S141. A small bench at the gallery. The bank rises to the upper storey at the back of the hotel. The Mill carriageway is left alone.",
+  "from": "mark 263 and floor, along the hotel's own walls (fit_occidental.py)",
+  "x": [-13, 19], "ease_x": [5, 5], "y": [-10, 37], "ease_y": [5, 5], "ease": "linear", "mode": "cut",
+  "level": -0.8, "slopes": [{"along": "y", "per_metre": 0.044, "above": -1, "at_most": 0.52}, {"along": "y", "per_metre": 0.175, "above": 11}]},
+ "block28": {
+  "note": "James yard behind the halls. At the old interpolated grade only 2.7 m separated 222 from the ground. AE and AF show almost that much height in the gable alone.",
+  "x": [-266, -220], "ease_x": [16, 13], "y": [-605, -554], "ease_y": [15, 17], "ease": "smooth", "mode": "cut",
+  "level": -47.02, "slopes": [{"along": "x", "per_metre": 0.044, "from": -244}, {"along": "y", "per_metre": 0.024, "from": -583}]},
+ "frye_lot": {
+  "note": "Back of the Frye lot, eased towards the visible sill. Tapers inside the fences.",
+  "from": "sill, fit_marion.py",
+  "x": [-291, -260], "ease_x": [9, 7], "y": [-308.1, -284], "ease_y": [1.13, 7], "ease": "linear", "mode": "fill",
+  "level": -0.52, "slopes": [{"along": "x", "per_metre": 0.026, "from": -276}]},
+ "marion_yard": {
+  "note": "Uphill yard on Marion.",
+  "x": [-247, -228], "ease_x": [5, 4], "y": [-307.8, -282], "ease_y": [1.8, 6], "ease": "linear", "mode": "fill",
+  "level": -36.76},
+ "columbia_sheds": {
+  "note": "The lighter ground under the shed row forms a small shelf above the sloping footway. Fades out before the walk and the avenue.",
+  "x": [-282, -238], "ease_x": [15, 10], "y": [-402, -368], "ease_y": [4, 9], "ease": "linear", "mode": "fill",
+  "level": -41.35, "slopes": [{"along": "x", "per_metre": 0.058, "from": -260}, {"along": "y", "per_metre": 0.1525, "below": -389, "at_most": 0.61}]},
+ "methodist": {
+  "note": "S218. A modest cut at the rear stops the uphill bank from rising through the sills.",
+  "from": "floor, methodist.py",
+  "x": [-202, -178], "ease_x": [5, 4], "y": [-451, -438], "ease_y": [2, 3], "ease": "linear", "mode": "cut",
+  "level": -0.43}
+}
+}

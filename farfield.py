@@ -64,6 +64,7 @@ from PIL import Image
 from scipy.ndimage import map_coordinates
 from scipy.interpolate import RegularGridInterpolator
 from functools import lru_cache
+from grades import TIDE
 
 lat, lon = 47.60791294304874, -122.33430300313955
 c, s = cos(radians(32.5)), sin(radians(32.5))
@@ -181,7 +182,7 @@ def coast(x, y, r):
     edge = RegularGridInterpolator((t["ys"], t["xs"]), t["grid"])
     ax = np.clip(x, -325, 155)
     ay = np.clip(y, -870, 700)
-    z = edge((ay, ax)) + 54.65
+    z = edge((ay, ax)) - TIDE
     d = np.hypot(x - ax, y - ay)
     # Original northern ridge links to the reconstructed Denny Hill section.
     h = mix(z, h, ease(0, 285, d))

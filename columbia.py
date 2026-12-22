@@ -7,6 +7,7 @@ import json
 import stacy, south_columbia
 from math import ceil, cos, pi, sin
 from pathlib import Path
+from grades import bench
 from middle_distance import tree
 from peterson import survey, ray as wharf
 from viewfinder import photos, sight
@@ -112,11 +113,7 @@ def register():
     path.write_text(json.dumps(sites,indent=1,ensure_ascii=False)+'\n')
 
 def grade(x,y,h):
-    # The lighter ground under the shed row forms a small shelf above
-    # the sloping footway. Fade out before the walk and the avenue.
-    if -282<x<-238 and -402<y<-368:
-        a=min(1,(x+282)/15,(-238-x)/10,(y+402)/4,(-368-y)/9)
-        h+=a*max(0,-41.35+.058*(x+260)-.61*min(1,max(0,(-y-389)/4))-h)
+    h=bench("columbia_sheds",x,y,h)
     return south_columbia.grade(x,y,stacy.grade(x,y,h))
 
 def house(t,n):
