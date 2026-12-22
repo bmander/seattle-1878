@@ -3703,7 +3703,7 @@
     "stage": "control",
     "control_ids": "FEJWBHEL5VFAK YVWO3A2VWDOAQ",
     "views": "P S T Z AD AH AK AL AM AR AU AV",
-    "notes": "The Little White Church was dedicated on May 15, 1855. The congregation dates a photograph showing a tall, pale spire to 1878. The library dates copies later. The walk uses the spire, while seven earlier viewpoints show the square belfry with four corner pinnacles. The date of the alteration is unresolved. The spire and hall stand half a metre north of point 332, where S shows them.",
+    "notes": "The Little White Church was dedicated on May 15, 1855. The congregation dates a photograph showing a tall, pale spire to 1878. The library dates copies later. The walk uses the spire, while seven earlier viewpoints show the square belfry with four corner pinnacles. The bird’s-eye view of 1878 draws the same spire, so it was built between AD, of 1871–74, and that view. The spire and hall stand half a metre north of point 332, where S shows them.",
     "source": "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2216"
    }
   },
@@ -6289,7 +6289,7 @@
     "stage": "control",
     "control_ids": "4SMJR34FTXY6Y",
     "views": "B W AC AY",
-    "notes": "Point 116 marks the west ridge end. AY and AC show the gable, B shows a wide sliding door and four windows facing south, and W shows the long roof from the north. The opposite doors, boarding and pier edge are inferred.",
+    "notes": "Point 116 marks the west ridge end. AY and AC show the gable, B shows a wide sliding door and four windows facing south, and W shows the long roof from the north. AY and B put the deck 7.2 m below the ridge. The opposite doors and the boarding are inferred.",
     "source": ""
    }
   },
@@ -6302,24 +6302,24 @@
      [
       [
        [
-        -122.33832039,
-        47.6060182
+        -122.33816881,
+        47.60571421
        ],
        [
-        -122.33823066,
-        47.60605686
+        -122.33808132,
+        47.6057519
        ],
        [
-        -122.33831778,
-        47.60614934
+        -122.33816844,
+        47.60584439
        ],
        [
-        -122.33840752,
-        47.60611068
+        -122.33825593,
+        47.60580669
        ],
        [
-        -122.33832039,
-        47.6060182
+        -122.33816881,
+        47.60571421
        ]
       ]
      ]
@@ -6327,12 +6327,12 @@
    },
    "properties": {
     "id": "S380",
-    "name": "Star Mills · probable site",
+    "name": "Star Mills",
     "district": "Seneca wharves",
     "stage": "control",
     "control_ids": "6MRMTPHRS4NOC",
     "views": "B AC AY",
-    "notes": "The walk reverses the reported move by about 40 ft along the wharf from point 112. The ridge in B, AC and the later Judkins panorama likely belongs to the enlarged mill. The original footprint, bank, stack and hoist are estimates. The low west roof is omitted.",
+    "notes": "The south gable stands where the bearings of B and of Peterson’s view AY, June 1878, cross. Both show the same gable with a small opening under the peak and a low lean-to on the bay side. Point 112 is the ridge of the later, enlarged mill, about 40 m farther north. B gives the openings. The stack, the hoist and the north end are estimates.",
     "source": ""
    }
   },
@@ -9691,24 +9691,24 @@
      [
       [
        [
-        -122.3390556,
-        47.60654678
+        -122.33892761,
+        47.60658166
        ],
        [
-        -122.33895016,
-        47.6065922
+        -122.33902765,
+        47.60668786
        ],
        [
-        -122.33899447,
-        47.60663924
+        -122.33909047,
+        47.60666079
        ],
        [
-        -122.3390999,
-        47.60659381
+        -122.33899042,
+        47.60655459
        ],
        [
-        -122.3390556,
-        47.60654678
+        -122.33892761,
+        47.60658166
        ]
       ]
      ]
@@ -9721,7 +9721,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AC AY",
-    "notes": "AY shows a separate ridge with a streaked roof south of the cluster. Its height and position along the bank are much less certain. The doors and boarding are inferred.",
+    "notes": "The larger print of AY shows the ridge running north and south, with the west slope pale and the open space below the floor on posts. Its distance from the water is uncertain. The doors and boarding are inferred.",
     "source": ""
    }
   },
@@ -9777,24 +9777,24 @@
      [
       [
        [
-        -122.33828534,
-        47.60539096
+        -122.33808129,
+        47.60575187
        ],
        [
-        -122.33797688,
-        47.60552385
+        -122.33794445,
+        47.60581083
        ],
        [
-        -122.33803547,
-        47.60558606
+        -122.33799876,
+        47.60586848
        ],
        [
-        -122.33834393,
-        47.60545316
+        -122.3381356,
+        47.60580953
        ],
        [
-        -122.33828534,
-        47.60539096
+        -122.33808129,
+        47.60575187
        ]
       ]
      ]
@@ -9802,12 +9802,12 @@
    },
    "properties": {
     "id": "S447",
-    "name": "Low warehouse beside the slip",
+    "name": "Long wing east of the mill",
     "district": "Seneca wharves",
     "stage": "estimate",
     "control_ids": "",
-    "views": "B AC AY",
-    "notes": "The light roof beyond the west end of S379 in AY aligns with the outer end of the long warehouse on the 1884 plan. The east end is hidden. Its length comes from the later map and its presence in 1878 is uncertain.",
+    "views": "AY",
+    "notes": "A long dark wall or roof runs inland from the mill in AY, just above the roof of S379. Glover draws a long building here below the log wall. Its depth, the openings and the ground below it are estimates. The warehouse of the 1884 plan beside the slip is not in AY or W and came later.",
     "source": ""
    }
   },
@@ -9820,24 +9820,24 @@
      [
       [
        [
-        -122.33812873,
-        47.60554694
+        -122.33821549,
+        47.60569512
        ],
        [
-        -122.33803338,
-        47.60558802
+        -122.3381695,
+        47.60571494
        ],
        [
-        -122.33816129,
-        47.60572381
+        -122.33825954,
+        47.60581052
        ],
        [
-        -122.33825664,
-        47.60568273
+        -122.33830552,
+        47.6057907
        ],
        [
-        -122.33812873,
-        47.60554694
+        -122.33821549,
+        47.60569512
        ]
       ]
      ]
@@ -9845,12 +9845,12 @@
    },
    "properties": {
     "id": "S448",
-    "name": "Narrow shed beside the trestle",
+    "name": "Lean-to on the bay side of the mill",
     "district": "Seneca wharves",
     "stage": "estimate",
     "control_ids": "",
     "views": "B AY",
-    "notes": "A low roof breaks the gap just to the right of the warehouse in B. The fit uses the small manufacturing footprint on the 1884 plan. The identification, roof direction and date are tentative. No specific business is assigned.",
+    "notes": "AY shows the pale west wall and the roof of a low shed against the mill. B shows its south end with a door. Its edge falls on the same place in both. The narrow shed of the 1884 plan came later.",
     "source": ""
    }
   },
@@ -10735,7 +10735,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S",
-    "notes": "Look for the two windows at different distances from the peak and the long low roof on the left. A small dwelling with a south porch occupies this part of block 37 in 1884. The similar plan helps place the cottage, though it cannot date it. S sets the narrow gable and the lean-to to its north. The depth of 4.6 m follows the plan. Its presence in May 1878 is provisional. Peterson’s S is dated 1880–81 in the project.",
+    "notes": "Look for the two windows at different distances from the peak and the long low roof on the left. A small dwelling with a south porch occupies this part of block 37 in 1884. The similar plan helps place the cottage, though it cannot date it. S sets the narrow gable and the lean-to to its north. The depth of 4.6 m follows the plan. Peterson’s S is of the summer of 1878.",
     "source": ""
    }
   },
@@ -14900,7 +14900,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S",
-    "notes": "A low shed of rough boards with a dark doorway stands at the edge of the terrace beside the white cottage. The photograph is of 1880 or 1881. Glover does not draw it, so it may be later than 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Whether it stood by 1878. Depth.",
+    "notes": "A low shed of rough boards with a dark doorway stands at the edge of the terrace beside the white cottage in Peterson’s S, of 1878. Glover does not draw it. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth.",
     "source": ""
    }
   },
@@ -21398,24 +21398,24 @@
      [
       [
        [
-        -122.33870552,
-        47.60667734
+        -122.33859308,
+        47.60649437
        ],
        [
-        -122.33867694,
-        47.606647
+        -122.3385745,
+        47.60647465
        ],
        [
-        -122.33863207,
-        47.60666633
+        -122.33853412,
+        47.60649204
        ],
        [
-        -122.33866065,
-        47.60669667
+        -122.3385527,
+        47.60651177
        ],
        [
-        -122.33870552,
-        47.60667734
+        -122.33859308,
+        47.60649437
        ]
       ]
      ]
@@ -21428,7 +21428,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AY",
-    "notes": "A small shed stood on the slope below the log wall that held up Front Street. Peterson’s view of 1878 shows its white roof above the wharf buildings. Glover draws it a little lower. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Door. Depth.",
+    "notes": "A small shed stood on the slope below the log wall that held up Front Street. Peterson’s view of 1878 shows its white roof behind the pile driver. Glover draws it a little lower. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Door. Depth.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -21441,24 +21441,24 @@
      [
       [
        [
-        -122.33853802,
-        47.6057044
+        -122.3385318,
+        47.60569695
        ],
        [
-        -122.33845726,
-        47.60573919
+        -122.33845665,
+        47.60572933
        ],
        [
-        -122.33853587,
-        47.60582263
+        -122.33853596,
+        47.60581353
        ],
        [
-        -122.33861663,
-        47.60578784
+        -122.33861112,
+        47.60578115
        ],
        [
-        -122.33853802,
-        47.6057044
+        -122.3385318,
+        47.60569695
        ]
       ]
      ]
@@ -21471,7 +21471,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AY",
-    "notes": "A shed with a pale roof stood on the outer deck north of the mill warehouses. Peterson’s view of 1878 shows its south gable of upright boards and its pale west wall. Glover draws a broad gable here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance from the water. Openings.",
+    "notes": "A shed with a pale roof stood on the wharf north-west of the mill. Peterson’s view of 1878 shows its south gable of upright boards and its pale west wall, both without a window. Glover draws a broad gable here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance from the water. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -21484,24 +21484,24 @@
      [
       [
        [
-        -122.33829543,
-        47.60525437
+        -122.33840759,
+        47.60560276
        ],
        [
-        -122.33826256,
-        47.60521947
+        -122.33837758,
+        47.6055709
        ],
        [
-        -122.3382177,
-        47.6052388
+        -122.33833495,
+        47.60558926
        ],
        [
-        -122.33825057,
-        47.6052737
+        -122.33836497,
+        47.60562112
        ],
        [
-        -122.33829543,
-        47.60525437
+        -122.33840759,
+        47.60560276
        ]
       ]
      ]
@@ -21509,12 +21509,12 @@
    },
    "properties": {
     "id": "S816",
-    "name": "Small house on tall posts",
+    "name": "White shed behind the pile driver",
     "district": "Bay shore",
     "stage": "estimate",
     "control_ids": "",
     "views": "AY",
-    "notes": "A small pale building stood on tall posts above the deck, just north of the long dark warehouse, in Peterson’s view of 1878. A timber frame like that of a pile driver stood in front of it. Glover draws a small building of two storeys. Evidence: place from the photograph, size from a guess, shape from the photograph. Guessed: Distance from the water. Openings.",
+    "notes": "A small white shed stood on posts in the slip west of the mill. Peterson’s view of 1878 shows it behind the tall frame of a pile driver. Glover draws a small building of two storeys. Evidence: place from the photograph, size from a guess, shape from the photograph. Guessed: Distance from the water. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -21527,24 +21527,24 @@
      [
       [
        [
-        -122.33787974,
-        47.60562329
+        -122.33786232,
+        47.60550603
        ],
        [
-        -122.33781543,
-        47.60555502
+        -122.33780229,
+        47.60544231
        ],
        [
-        -122.3376741,
-        47.60561591
+        -122.33765872,
+        47.60550416
        ],
        [
-        -122.33773841,
-        47.60568418
+        -122.33771874,
+        47.60556788
        ],
        [
-        -122.33787974,
-        47.60562329
+        -122.33786232,
+        47.60550603
        ]
       ]
      ]
@@ -21557,7 +21557,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AY",
-    "notes": "A tall barn with a pale roof stood on the wharf south of the long dark warehouse. Peterson’s view of 1878 shows its west gable and its dark boarded south wall. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Doors.",
+    "notes": "A tall barn with a pale roof stood on the wharf south-east of the long dark warehouse. Peterson’s view of 1878 shows its west gable with one door and its dark boarded south wall without windows. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: North and east sides.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -21570,24 +21570,24 @@
      [
       [
        [
-        -122.33761627,
-        47.60534862
+        -122.33760386,
+        47.60532038
        ],
        [
-        -122.3375734,
-        47.60530311
+        -122.33756313,
+        47.60527714
        ],
        [
-        -122.33749039,
-        47.60533887
+        -122.33748012,
+        47.6053129
        ],
        [
-        -122.33753327,
-        47.60538438
+        -122.33752085,
+        47.60535614
        ],
        [
-        -122.33761627,
-        47.60534862
+        -122.33760386,
+        47.60532038
        ]
       ]
      ]
@@ -21613,24 +21613,24 @@
      [
       [
        [
-        -122.33708749,
-        47.60500909
+        -122.33709682,
+        47.60492776
        ],
        [
-        -122.33702318,
-        47.60494082
+        -122.33703608,
+        47.60486328
        ],
        [
-        -122.33686054,
-        47.6050109
+        -122.33684988,
+        47.6049435
        ],
        [
-        -122.33692485,
-        47.60507917
+        -122.33691062,
+        47.60500798
        ],
        [
-        -122.33708749,
-        47.60500909
+        -122.33709682,
+        47.60492776
        ]
       ]
      ]
@@ -21656,24 +21656,24 @@
      [
       [
        [
-        -122.33691333,
-        47.60488364
+        -122.3369453,
+        47.60460892
        ],
        [
-        -122.33679219,
-        47.60493583
+        -122.33684262,
+        47.60463378
        ],
        [
-        -122.33686079,
-        47.60500865
+        -122.33690494,
+        47.60475149
        ],
        [
-        -122.33698193,
-        47.60495646
+        -122.33700761,
+        47.60472663
        ],
        [
-        -122.33691333,
-        47.60488364
+        -122.3369453,
+        47.60460892
        ]
       ]
      ]
@@ -27672,24 +27672,24 @@
      [
       [
        [
-        -122.33130727,
-        47.60210968
+        -122.33133903,
+        47.60209652
        ],
        [
-        -122.33125868,
-        47.60205809
+        -122.33128687,
+        47.60204115
        ],
        [
-        -122.33104107,
-        47.60215185
+        -122.33108497,
+        47.60212814
        ],
        [
-        -122.33108967,
-        47.60220343
+        -122.33113713,
+        47.60218351
        ],
        [
-        -122.33130727,
-        47.60210968
+        -122.33133903,
+        47.60209652
        ]
       ]
      ]
@@ -27701,8 +27701,8 @@
     "district": "Jefferson Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "T",
-    "notes": "Number 6 on Glover’s key, at Third and Jefferson. T shows the west gable of the nave above a house that stands in front of it. The outline is on the 1884 plan. The bell tower at its south side is a separate record. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Windows.",
+    "views": "J T",
+    "notes": "Number 6 on Glover’s key, at Third and Jefferson. A photograph of the 1870s shows a plain nave with its gable to the bay, a double door between two pointed windows, three more on the side toward Jefferson, and the house S1045 to the left of it. J of 1881 and T of about 1880 show the same gable to the west behind the house in front of it, and together they set its place within about a metre. The length is from the 1884 plan. The bell tower at its south side is a separate record. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Length. Back. Shape of the arches. Height of the floor.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -27788,7 +27788,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "T",
-    "notes": "Number 8 on Glover’s key. A low hipped building with a line of posts along its west side stands at the south end of Third in T, which gives the width of its front. The 1884 plan has a frame building there. A corner of it is one of the points already surveyed for the project. Glover draws a high fence around the yard. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Openings. Rooms. Yard fence.",
+    "notes": "Number 8 on Glover’s key. A low hipped building with a line of posts along its west side stands at the south end of Third in T, which gives the width of its front. The 1884 plan has a frame building there. A corner of it is one of the points already surveyed for the project. Glover draws a high fence around the yard. The well-known picture of a two-storey courthouse with a tower, often dated 1876, shows a later building on the same site. AU, of 1882, has its five windows a side here, and the 1884 plan has its tower. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Openings. Rooms. Yard fence.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -49612,49 +49612,6 @@
   },
   {
    "type": "Feature",
-   "id": "S1708",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33527574,
-        47.60302973
-       ],
-       [
-        -122.33525573,
-        47.60300849
-       ],
-       [
-        -122.33522432,
-        47.60302202
-       ],
-       [
-        -122.33524433,
-        47.60304326
-       ],
-       [
-        -122.33527574,
-        47.60302973
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S1708",
-    "name": "Tower on the wharf at Columbia",
-    "district": "Waterfront",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a small closed box on a tower of braced posts behind the wharf buildings. It may have held a water tank. Peterson’s S, of 1880 or 1881, shows no tower here. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Use. Exact place and size. Height. Bracing.",
-    "source": "https://www.loc.gov/item/75696660/"
-   }
-  },
-  {
-   "type": "Feature",
    "id": "S1709",
    "geometry": {
     "type": "MultiPolygon",
@@ -49963,24 +49920,24 @@
      [
       [
        [
-        -122.33896749,
-        47.60650849
+        -122.33871161,
+        47.60588449
        ],
        [
-        -122.33892819,
-        47.60646677
+        -122.33861586,
+        47.60578284
        ],
        [
-        -122.33890127,
-        47.60647836
+        -122.33856538,
+        47.60580458
        ],
        [
-        -122.33894057,
-        47.60652009
+        -122.33866114,
+        47.60590623
        ],
        [
-        -122.33896749,
-        47.60650849
+        -122.33871161,
+        47.60588449
        ]
       ]
      ]
@@ -49988,12 +49945,12 @@
    },
    "properties": {
     "id": "S1719",
-    "name": "Board shed north of the broad gable",
+    "name": "Low shed behind the broad gable",
     "district": "Bay shore",
     "stage": "estimate",
     "control_ids": "",
     "views": "AY",
-    "notes": "A low shed of pale upright boards stood on posts beside the broad gable by the mill in Peterson’s view of 1878. Glover leaves it out. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Door.",
+    "notes": "A low shed of pale upright boards ran north from the broad gable by the mill in Peterson’s view of 1878. Glover leaves it out. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Door.",
     "source": ""
    }
   },
@@ -50006,24 +49963,24 @@
      [
       [
        [
-        -122.3380245,
-        47.60611761
+        -122.3379651,
+        47.60600936
        ],
        [
-        -122.33799591,
-        47.60608726
+        -122.33793257,
+        47.60602337
        ],
        [
-        -122.33794544,
-        47.60610901
+        -122.33797759,
+        47.60607116
        ],
        [
-        -122.33797402,
-        47.60613935
+        -122.33801012,
+        47.60605715
        ],
        [
-        -122.3380245,
-        47.60611761
+        -122.3379651,
+        47.60600936
        ]
       ]
      ]
@@ -50036,7 +49993,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AY",
-    "notes": "A tall narrow shed with a white roof and a dark gable stood behind the wharf buildings at Seneca in Peterson’s view of 1878. A window opened in the gable. Glover leaves it out. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Door.",
+    "notes": "A narrow shed with a white roof and a dark south gable stood on the slope below the log wall at Seneca in Peterson’s view of 1878. Glover leaves it out. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Door.",
     "source": ""
    }
   },
@@ -50122,7 +50079,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S T AL",
-    "notes": "A gable of dark boards stands behind the veranda house at Second and Columbia. The photograph is of 1880 or 1881, and the 1884 plan has a shed of this width on the spot. Glover does not draw it, so it may be later than 1878. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Whether it stood by 1878. Doors. Lower walls.",
+    "notes": "A gable of dark boards stands behind the veranda house at Second and Columbia in Peterson’s S, of 1878. The 1884 plan has a shed of this width on the spot. Glover does not draw it. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Doors. Lower walls.",
     "source": ""
    }
   },
@@ -51834,6 +51791,92 @@
     "control_ids": "",
     "views": "R AG AV",
     "notes": "A tall barn of upright boards with a pale south gable, at the north-west corner of the crossing. AV and AG of the 1860s show it, R of January 1880 shows its dark west wall under snow, and the 1884 plan has a building there. It stood through 1878, though Glover leaves it out. The three views agree within half a metre. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors. Back.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S2100",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33656599,
+        47.6013069
+       ],
+       [
+        -122.33656599,
+        47.60124484
+       ],
+       [
+        -122.33625079,
+        47.60124484
+       ],
+       [
+        -122.33625079,
+        47.6013069
+       ],
+       [
+        -122.33656599,
+        47.6013069
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S2100",
+    "name": "Long shed south of the wharf",
+    "district": "Yesler's wharf",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, of 1877 to 1879, shows a long dark roof over a pale wall between S1539 and S1546. Its two ends fit a shed 24 m long on the lines of the wharf, with the floor and height of its neighbour S1546. How far out it stands along the sightline is a guess. Later views and the 1884 plan have nothing there, so it probably burned in July 1879. Glover draws only one long shed on this side. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance along the sightline. Width. Doors.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S2101",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3375898,
+        47.60651658
+       ],
+       [
+        -122.33757766,
+        47.60650368
+       ],
+       [
+        -122.33755859,
+        47.6065119
+       ],
+       [
+        -122.33757074,
+        47.60652479
+       ],
+       [
+        -122.3375898,
+        47.60651658
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S2101",
+    "name": "White privy below the porch house",
+    "district": "Seneca and University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AY",
+    "notes": "A very small white building stands at the corner of the fence below S831 in Peterson’s No. 1 of 1878. Its use is inferred from its size. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Use. Roof.",
     "source": ""
    }
   },

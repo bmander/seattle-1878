@@ -2377,7 +2377,7 @@
    }
   ],
   "views": [],
-  "notes": "The Little White Church was dedicated on May 15, 1855. The congregation dates a photograph showing a tall, pale spire to 1878. The library dates copies later. The walk uses the spire, while seven earlier viewpoints show the square belfry with four corner pinnacles. The date of the alteration is unresolved. The spire and hall stand half a metre north of point 332, where S shows them.",
+  "notes": "The Little White Church was dedicated on May 15, 1855. The congregation dates a photograph showing a tall, pale spire to 1878. The library dates copies later. The walk uses the spire, while seven earlier viewpoints show the square belfry with four corner pinnacles. The bird’s-eye view of 1878 draws the same spire, so it was built between AD, of 1871–74, and that view. The spire and hall stand half a metre north of point 332, where S shows them.",
   "parts": [
    [
     -193.24268,
@@ -3852,7 +3852,7 @@
    }
   ],
   "views": [],
-  "notes": "Point 116 marks the west ridge end. AY and AC show the gable, B shows a wide sliding door and four windows facing south, and W shows the long roof from the north. The opposite doors, boarding and pier edge are inferred.",
+  "notes": "Point 116 marks the west ridge end. AY and AC show the gable, B shows a wide sliding door and four windows facing south, and W shows the long roof from the north. AY and B put the deck 7.2 m below the ridge. The opposite doors and the boarding are inferred.",
   "parts": [
    [
     -387.44466,
@@ -3867,7 +3867,7 @@
  },
  {
   "id": "S380",
-  "name": "Star Mills · probable site",
+  "name": "Star Mills",
   "district": "Seneca wharves",
   "stage": "control",
   "controls": [
@@ -3878,14 +3878,15 @@
    }
   ],
   "views": [
-   "AY"
+   "AY",
+   "B"
   ],
-  "notes": "The walk reverses the reported move by about 40 ft along the wharf from point 112. The ridge in B, AC and the later Judkins panorama likely belongs to the enlarged mill. The original footprint, bank, stack and hoist are estimates. The low west roof is omitted.",
+  "notes": "The south gable stands where the bearings of B and of Peterson’s view AY, June 1878, cross. Both show the same gable with a small opening under the peak and a low lean-to on the bay side. Point 112 is the ridge of the later, enlarged mill, about 40 m farther north. B gives the openings. The stack, the hoist and the north end are estimates.",
   "parts": [
    [
-    -363.95308,
-    -9.27118,
-    8.0,
+    -372.6,
+    -43.9,
+    7.8,
     12.192,
     0
    ]
@@ -5930,14 +5931,14 @@
    "AY",
    "AC"
   ],
-  "notes": "AY shows a separate ridge with a streaked roof south of the cluster. Its height and position along the bank are much less certain. The doors and boarding are inferred.",
+  "notes": "The larger print of AY shows the ridge running north and south, with the west slope pale and the open space below the floor on posts. Its distance from the water is uncertain. The doors and boarding are inferred.",
   "parts": [
    [
-    -378.3,
-    67,
-    9.4,
-    6.2,
-    0
+    -375.6,
+    69,
+    14,
+    5.6,
+    1.5708
    ]
   ],
   "mesh": "town",
@@ -5970,47 +5971,45 @@
   "id": "S447",
   "stage": "estimate",
   "controls": [],
-  "name": "Low warehouse beside the slip",
+  "name": "Long wing east of the mill",
   "district": "Seneca wharves",
   "parts": [
    [
-    -389.45,
-    -71.5,
-    27.5,
-    8.2,
+    -362.6,
+    -46.2,
+    12.2,
+    7.6,
     0
    ]
   ],
-  "notes": "The light roof beyond the west end of S379 in AY aligns with the outer end of the long warehouse on the 1884 plan. The east end is hidden. Its length comes from the later map and its presence in 1878 is uncertain.",
+  "notes": "A long dark wall or roof runs inland from the mill in AY, just above the roof of S379. Glover draws a long building here below the log wall. Its depth, the openings and the ground below it are estimates. The warehouse of the 1884 plan beside the slip is not in AY or W and came later.",
   "mesh": "town",
   "walk": "seneca",
   "views": [
-   "AY",
-   "B",
-   "AC"
+   "AY"
   ]
  },
  {
   "id": "S448",
   "stage": "estimate",
   "controls": [],
-  "name": "Narrow shed beside the trestle",
+  "name": "Lean-to on the bay side of the mill",
   "district": "Seneca wharves",
   "parts": [
    [
-    -379.7,
-    -58.35,
-    8.5,
-    17.9,
+    -378.55,
+    -43.6,
+    4.1,
+    12.6,
     0
    ]
   ],
-  "notes": "A low roof breaks the gap just to the right of the warehouse in B. The fit uses the small manufacturing footprint on the 1884 plan. The identification, roof direction and date are tentative. No specific business is assigned.",
+  "notes": "AY shows the pale west wall and the roof of a low shed against the mill. B shows its south end with a door. Its edge falls on the same place in both. The narrow shed of the 1884 plan came later.",
   "mesh": "town",
   "walk": "seneca",
   "views": [
-   "B",
-   "AY"
+   "AY",
+   "B"
   ]
  },
  {
@@ -6453,7 +6452,7 @@
     0
    ]
   ],
-  "notes": "Look for the two windows at different distances from the peak and the long low roof on the left. A small dwelling with a south porch occupies this part of block 37 in 1884. The similar plan helps place the cottage, though it cannot date it. S sets the narrow gable and the lean-to to its north. The depth of 4.6 m follows the plan. Its presence in May 1878 is provisional. Peterson’s S is dated 1880–81 in the project.",
+  "notes": "Look for the two windows at different distances from the peak and the long low roof on the left. A small dwelling with a south porch occupies this part of block 37 in 1884. The similar plan helps place the cottage, though it cannot date it. S sets the narrow gable and the lean-to to its north. The depth of 4.6 m follows the plan. Peterson’s S is of the summer of 1878.",
   "views": [
    "S"
   ],

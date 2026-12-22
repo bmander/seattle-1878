@@ -1,6 +1,7 @@
 """Yesler's mill. Local u runs east along the surveyed ridge, v faces the bay's north shore."""
 from math import atan2, ceil, cos, sin, pi, hypot
 from random import Random
+import foreshore
 from grades import TIDE
 
 DECK = -51.65
@@ -342,7 +343,10 @@ class Yard:
                 if clear and inside(x+a,y+b) and inside(x-a,y-b) and r.random()<.86:
                     self.t.chunk()
                     size=r.uniform(.24,.46)
-                    self.t.pole(r.choice([39,39,22,23,20]),(x-a,y-b,SEA+.06),(x+a,y+b,SEA+.09),size,size*.8,5)
+                    wood=r.choice([39,39,22,23,20])
+                    # F and AY show where the logs end and open water begins.
+                    if all(foreshore.inside(x+k*a,y+k*b,foreshore.COVE) for k in (-1,1)):
+                        self.t.pole(wood,(x-a,y-b,SEA+.06),(x+a,y+b,SEA+.09),size,size*.8,5)
                 x+=r.uniform(.8,1.9)
             y+=r.uniform(8,11)
         self.t.rotate(self.x,self.y,self.a)

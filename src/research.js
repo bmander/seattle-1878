@@ -138,7 +138,7 @@ export const histories = {
   S380: {
     title: "A flour mill on shifting ground",
     text: "Isaac W. Buzby ground wheat by steam at the foot of Seneca. In February 1878 the Daily Intelligencer reported that sliding fill from Front Street had knocked his machinery out of line. By May 1879 the mill stood about forty feet farther out over the bay. Crews were building a large addition on its west side.",
-    reconstruction: "B shows two loading doors and a smaller opening under the peak. The name comes from the directory, the later Star Building map label and the reported reuse of the mill. No legible sign confirms it.",
+    reconstruction: "B shows two loading doors and a smaller opening under the peak. A larger print of AY, June 1878, shows the same gable and lean-to from the wharf. The two bearings cross at the foot of Seneca Street, so the mill stands there. The name comes from the directory, the later Star Building map label and the reported reuse of the mill. No legible sign confirms it.",
   },
   S260: {
     title: "A house above Front Street",

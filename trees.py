@@ -1,7 +1,7 @@
 """Trees where the photographs of the hillside show them, and nowhere else.
 
-F (June 1878) and S (1880-81) look up the slope from the wharves, V and W
-(1877-81) look south from Denny Hill. trees.json outlines the dark masses of
+F (June 1878), S and AY (summer of 1878) look up the slope from the wharves,
+V and W (1877-79) look south from Denny Hill. trees.json outlines the dark masses of
 foliage in them. A planted tree that would stand before a wall, a roof or the
 sky in any of these pictures is lowered, or left out.
 
