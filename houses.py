@@ -137,8 +137,28 @@ def skyline(x, y, z, clearance=1, end=535):
     return z
 
 
+@lru_cache(None)
+def south():
+    """The slope of Beacon Hill, from the ground that beacon.py last wrote."""
+    from scipy.interpolate import LinearNDInterpolator
+    raw = gzip.decompress((here/'public/distance/beacon.gz').read_bytes())
+    head, raw = raw.split(b'\n', 1)
+    m = json.loads(head)
+    n, faces = m['verts'], m['faces']
+    points = np.frombuffer(raw[:8*n], 'u1').reshape(8, n).T.copy().view('<i2')*m['scale']+m['origin']
+    index = np.frombuffer(raw[8*n:8*n+12*faces], 'u1').reshape(12, faces).T.copy().view('<u4')
+    x, z, y = points[np.unique(index[:m['marks']['ground']]), :3].T
+    return m['bounds'], LinearNDInterpolator(np.c_[x, -y], z)
+
+
 def distant(x, y):
     """Ground of the far landscape, on the same triangles as the viewer."""
+    import gasworks as gas
+    if gas.L <= x <= gas.R and gas.B <= y <= gas.T:
+        return float(gas.grade(x, y))
+    (l, r, b, t), slope = south()
+    if l < x <= r and b < y <= t and np.isfinite(z := float(slope(x, y))):
+        return z
     xs, ys, h = shore()
     i, j = np.searchsorted(xs, x)-1, np.searchsorted(ys, y)-1
     def corner(a, b):

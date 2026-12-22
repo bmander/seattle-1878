@@ -1,7 +1,8 @@
 import * as T from "three";
 
-// The ground is shared. The walk has the first trestle and the forest of 1878.
-// Photographs of the 1880s bring the line on the shore, and AU the logged slope.
+// The ground is shared. The walk has the first trestle, the forest of 1878 and
+// the eight houses that the print of that year draws there. Photographs of the
+// 1880s bring the line on the shore, and AU the logged slope with the rest.
 // The material channel is negative in clearings and positive on built surfaces.
 const later = { AS: "shore", AT: "shore", AQ: "shore", U: "shore", AU: "logged" };
 // Photographs of 1880 or later. They bring back what was built after the walk
@@ -48,7 +49,8 @@ export function beacon(data, scene, skyShader, ground) {
       vec3 delta=p-cameraPosition;
       float h=p.y+54.65;
       vec3 n=normalize(cross(dFdx(p),dFdy(p)));
-      if(n.y<-.005)n=-n;
+      // The ground is lit from above. Walls and soffits keep the side that one sees.
+      if(k<.5&&n.y<-.005)n=-n;
       vec3 sun=normalize(vec3(-.36,.49,.92));
       float lit=max(0.,dot(n,sun));
       float close=1.-smoothstep(240.,880.,length(delta));
@@ -90,12 +92,15 @@ export function beacon(data, scene, skyShader, ground) {
   // The land itself comes first, then the buildings and the lines.
   const land = { position: pos, index: geo.index.array, count: marks.ground, bounds };
   // Ground that can hide the foot of a house, like the hills of horizon.js, as
-  // far as one can walk.
+  // far as one can walk. Then the houses, which hide the town behind them.
   const near = [];
   for (let i = 0; i < 3 * marks.ground; i += 3) {
     const corners = [0, 1, 2].map((j) => geo.index.array[i + j]);
     if (corners.every((k) => pos[3*k] > -400 && pos[3*k] < 460 && pos[3*k+2] < 2100 && pos[3*k+1] > -54.7)) near.push(...corners);
   }
+  near.push(...geo.index.array.subarray(3 * marks.first, 3 * marks.early));
+  const housed = near.length;
+  for (let i = 3 * marks.shore; i < 3 * faces; i++) near.push(geo.index.array[i]);
   const hill = new T.BufferGeometry();
   hill.setAttribute("position", geo.getAttribute("position"));
   hill.setIndex(near);
@@ -108,8 +113,9 @@ export function beacon(data, scene, skyShader, ground) {
     if (state === next) return;
     state = next;
     shader.uniforms.logged.value = +(state === "logged");
-    const [from, to] = { 1878: [marks.ground, marks.first], shore: [marks.first, marks.shore],
+    const [from, to] = { 1878: [marks.ground, marks.early], shore: [marks.first, marks.shore],
       logged: [marks.first, faces] }[state];
+    hill.setDrawRange(0, state === "logged" ? near.length : housed);
     geo.clearGroups();
     geo.addGroup(0, 3 * marks.ground, 0);
     geo.addGroup(3 * from, 3 * (to - from), 0);
