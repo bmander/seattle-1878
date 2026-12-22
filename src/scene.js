@@ -140,6 +140,27 @@ function woodland(trees, material, scene) {
   flush();
 }
 
+const heights = { Fir: 20, Brush: 1.3 };
+// Plants of foliage.py inside the walkable ground, as woodland() and stump() draw them.
+function planting(rows, material, scene) {
+  const pos = [], colors = [];
+  for (const [, x, y, z, h, turn] of rows.filter(r => r[0] === "Stump")) {
+    const r = 0.34 + 0.21 * (turn % 1), ring = (i, w, v) =>
+      [x + w * Math.cos(turn + i * 0.898), z + v, -y - w * Math.sin(turn + i * 0.898)];
+    for (let i = 0; i < 7; i++) {
+      const a = ring(i, r * 1.5, -0.3), b = ring(i + 1, r * 1.5, -0.3),
+        c = ring(i, r, h * (0.9 + 0.1 * Math.cos(i * 0.9))), d = ring(i + 1, r, h * (0.9 + 0.1 * Math.cos(i * 0.9 + 0.9)));
+      pos.push(...a, ...b, ...d, ...a, ...d, ...c, ...c, ...d, x, z + h * 0.93, -y);
+      for (let k = 0; k < 9; k++) colors.push(k < 6 ? 39 : 22, 0, 0, 19);
+    }
+  }
+  const stumps = batch(new Float32Array(pos), new Uint8Array(colors), null, material);
+  stumps.name = "Stumps";
+  if (pos.length) scene.add(stumps);
+  woodland(rows.filter(r => r[0] !== "Stump").map(([kind, x, y, z, h, turn]) =>
+    [kind, x, y, z, h / (heights[kind] || 10), turn]), material, scene);
+}
+
 export function createViewer(canvas, compressed, shore, ranges, probe, slope, city) {
   const strandBounds = city.strand.bounds;
   const renderer = new T.WebGLRenderer({
@@ -199,7 +220,10 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
   }
   woodland(terrain.woods, material, scene);
   const campus = [...scene.children];
-  const { render: landscape, cover } = horizon(shore, ranges, probe, material.uniforms, slope, city);
+  const close = ([, x, y]) => x > city.xs[0] - 60 && x < 185 && y > city.ys[0] && y < city.ys.at(-1) + 40;
+  planting(city.foliage.filter(close), material, scene);
+  const { render: landscape, cover } = horizon(
+    shore, ranges, probe, material.uniforms, slope, city, city.foliage.filter(p => !close(p)));
   scene.add(...cover);
   function renderWorld(eye) {
     landscape(renderer, eye);
