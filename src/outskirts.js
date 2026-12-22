@@ -43,11 +43,19 @@ export function mask({ roads, cleared }, parts) {
     g.beginPath();
     for (const p of points) g.lineTo(...p);
   }
+  // The edge of the woods is ragged and soft.
+  g.globalCompositeOperation = "lighten";
   g.fillStyle = "rgb(0,190,0)";
   for (const ring of cleared) {
-    trace(ring);
+    trace([...ring, ring[0]]);
+    for (const [w, c] of [[70, 25], [56, 50], [42, 80], [28, 112], [14, 150]]) {
+      g.strokeStyle = `rgb(0,${c},0)`;
+      g.lineWidth = w;
+      g.stroke();
+    }
     g.fill();
   }
+  g.globalCompositeOperation = "lighter";
   // Yards end softly. The filter would be ignored in some browsers.
   g.fillStyle = "rgb(0,34,0)";
   for (const [x, y, w, d] of parts)

@@ -20,7 +20,7 @@ from grades import TIDE, grades
 # ends into the older distant mesh on its actual 16 m rows.
 waterline = [(0,-404),(39,-396),(57,-394),(84,-401),(111,-403),
              (130,-407),(156,-409),(180,-421),(194,-428),(222,-424),
-             (247,-439),(275,-463),(304,-479)]
+             (247,-438),(275,-447),(304,-458)]
 # The turns are an interpretation of the light diagonal across the bluff.
 path = [(-325,154),(-333,154),(-345,141),(-351,140),(-363,150),
         (-379,137),(-391,139),(-399,144)]

@@ -666,7 +666,7 @@ async function init() {
     city.fitParams,
     city.inventory,
   );
-  const surfaces = [block.getObjectByName("base"), ...["house","college","land"].map(name=>viewer.scene.getObjectByName(name))];
+  const surfaces = [block.getObjectByName("base"), block.getObjectByName("outer"), ...["house","college","land"].map(name=>viewer.scene.getObjectByName(name))];
   moveListener=soundControls(viewer,city,terrain,surfaces[0]);
   const spot = spotList(photos, surfaces.map(mesh=>mesh.geometry), () => {
     if (flight || pose.photo) return null;

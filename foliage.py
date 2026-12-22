@@ -1,0 +1,140 @@
+"""Plants of the town beyond the photographs. Run by town.py.
+
+Nothing here is evidence. The print of 1878 shows which land was cleared
+(glover/ground_*.json), rows of fruit trees around the houses, brush on the
+bluff and tall firs left standing among the lots. Photographs of the 1870s add
+the stumps. Each place is drawn from its own seed, so a new house moves only
+the plants beside it. Views, streets and walks stay open.
+"""
+from math import cos, floor, hypot, pi, sin
+from pathlib import Path
+from random import Random
+import json
+
+import glover
+import houses
+
+STEP = 13
+# Land with hand-made planting, from photographs: left as it is.
+PLANTED = [(-325, 25, -870, 520), (-545, -325, -160, 304), (-71, 112, -115, 118)]
+
+
+def inside(x, y, ring):
+    odd = False
+    for (a, b), (c, d) in zip(ring, ring[1:]+ring[:1]):
+        if (b > y) != (d > y) and x < (c-a)*(y-b)/(d-b)+a:
+            odd = not odd
+    return odd
+
+
+def gap(x, y, p, q):
+    u, v = q[0]-p[0], q[1]-p[1]
+    t = min(1, max(0, ((x-p[0])*u+(y-p[1])*v)/(u*u+v*v or 1)))
+    return hypot(x-p[0]-t*u, y-p[1]-t*v)
+
+
+class Index:
+    """Boxes or lines by the 40 m squares they touch."""
+    def __init__(self, rows, box):
+        self.cells = {}
+        for row in rows:
+            a, b, c, d = box(row)
+            for i in range(floor(a/40), floor(c/40)+1):
+                for j in range(floor(b/40), floor(d/40)+1):
+                    self.cells.setdefault((i, j), []).append(row)
+
+    def near(self, x, y):
+        return self.cells.get((floor(x/40), floor(y/40)), ())
+
+
+def build(t):
+    """Rows of kind, x, y, foot, height, turn. The page draws those near the
+    walk as solid trees and the others as cards."""
+    plan = glover.outskirts()
+    sea = json.loads(Path('grades.json').read_text())['outskirts']['high_water']['points'][::-1]
+    lots = [tuple(r[:4]) for r in t.footprints]+[tuple(p[:4]) for s in [*houses.sites(), *json.loads(Path('register.json').read_text())]
+                                                 for p in s.get('parts') or ()]
+    built = Index(lots, lambda r: (r[0]-r[2]/2-14, r[1]-r[3]/2-14, r[0]+r[2]/2+14, r[1]+r[3]/2+14))
+    lines = [(p, q, r['width']/2) for r in plan['roads'] for p, q in zip(r['points'], r['points'][1:])]
+    lines += [(p[:2], q[:2], w) for p, q, w in t.roads]
+    ways = Index(lines, lambda r: (min(r[0][0], r[1][0])-14, min(r[0][1], r[1][1])-14, max(r[0][0], r[1][0])+14, max(r[0][1], r[1][1])+14))
+    photos = json.loads(Path('public/survey/controls.json').read_text())['photos']
+    sights = [(p['cam'], m['xyz']) for p in photos for m in p['marks']]
+    seen = Index(sights, lambda r: (min(r[0][0], r[1][0])-6, min(r[0][1], r[1][1])-6, max(r[0][0], r[1][0])+6, max(r[0][1], r[1][1])+6))
+    xs, ys = t.xs, t.ys
+    made, taken = [], {}
+
+    def plant(kind, x, y, h, turn, wide, room=1.6):
+        """Add a plant unless something stands there. wide is the crown's radius."""
+        if any(a <= x <= b and c <= y <= d for a, b, c, d in PLANTED):
+            return
+        if any(abs(x-a) < w/2+room+wide*.5 and abs(y-b) < d/2+room+wide*.5 for a, b, w, d in built.near(x, y)):
+            return
+        if any(gap(x, y, p, q) < w+1.8+wide*.4 for p, q, w in ways.near(x, y)):
+            return
+        cell = floor(x/8), floor(y/8)
+        if any(hypot(x-a, y-b) < .8*(wide+w) for i in (-1, 0, 1) for j in (-1, 0, 1) for a, b, w in taken.get((cell[0]+i, cell[1]+j), ())):
+            return
+        z = t.land(x, y) if xs[0] <= x <= xs[-1] and ys[0] <= y <= ys[-1] else houses.distant(x, y)
+        if z < houses.TIDE+1.5:
+            return
+        if kind == 'Fir':
+            h = max(2, houses.skyline(x, y, z+h, 0, 1050)-z)
+        for cam, mark in seen.near(x, y):
+            u, v = mark[0]-cam[0], mark[1]-cam[1]
+            k = ((x-cam[0])*u+(y-cam[1])*v)/(u*u+v*v or 1)
+            if 0 < k < 1.02 and abs((x-cam[0])*v-(y-cam[1])*u)/hypot(u, v) < wide+.8 and cam[2]+k*(mark[2]-cam[2]) < z+h+1:
+                return
+        taken.setdefault(cell, []).append((x, y, wide))
+        made.append([kind, round(x, 1), round(y, 1), round(z, 2), round(h, 1), round(turn, 1)])
+
+    # Fruit trees, a shade tree and currant bushes around the dwellings.
+    for site in houses.sites():
+        x, y, w, d = site['parts'][0][:4]
+        if w*d > 260:
+            continue
+        rng = Random(site['id'])
+        for i in range(rng.choice([2, 3, 4, 6, 7])):
+            a, r = rng.uniform(0, 2*pi), rng.uniform(3, 12)
+            what, size, turn = rng.random(), rng.random(), rng.uniform(0, 6)
+            u, v = x+(w/2+r)*cos(a), y+(d/2+r)*sin(a)
+            if what < .62:
+                plant('Fruit', u, v, 3+2.4*size, turn, 1.6)
+            elif what < .72:
+                plant('Maple', u, v, 5+3*size, turn, 2.4)
+            else:
+                plant('Brush', u, v, 1+1.1*size, turn, .8, .6)
+
+    # What grew between the lots, left from the forest or come up since.
+    for i in range(floor(-840/STEP), floor(700/STEP)):
+        for j in range(floor(-870/STEP), floor(1600/STEP)):
+            rng = Random(i*4099+j)
+            x, y = (i+rng.random())*STEP, (j+rng.random())*STEP
+            what, size, turn = rng.random(), rng.random(), rng.uniform(0, 6)
+            shore = t.interp(y, [(b, a) for a, b in reversed(sea)]) if y > -48 else -325
+            if x < shore+9:
+                continue
+            clump = .5+.5*sin(x*.021+1.7*sin(y*.013))*cos(y*.019-x*.006)
+            if x < shore+75 and y > 280:  # the bluff
+                if what < .42:
+                    plant('Brush', x, y, 1.2+1.8*size, turn, 1, .8)
+                elif what < .62*clump+.42:
+                    plant('Alder', x, y, 3.5+3*size, turn, 1.6)
+                continue
+            if any(inside(x, y, ring) for ring in plan['cleared']):
+                # Farther out, less has been cleared away.
+                wild = min(1, max(.25, (x-60)/330, (y-520)/300))
+                if what < .11*wild*clump:
+                    plant('Fir', x, y, 15+19*size, turn, 3.2, 4)
+                elif what < .2*wild:
+                    plant('Fir', x, y, 3+6*size, turn, 1.2)
+                elif what < .2+.17*wild:
+                    plant('Stump', x, y, .7+1.3*size*size, turn, .8)
+                elif what < .5+.16*clump:
+                    plant('Brush', x, y, .9+1.3*size, turn, .9, .8)
+                elif what > .97:
+                    plant('Maple', x, y, 5+4*size, turn, 2.4)
+            elif -342 < x < 265 and y < 740 and what < .8:
+                # Standing forest where the page's own, farther out, has a gap.
+                plant('Fir', x, y, 17+18*size, turn, 2.6, 5)
+    return made
