@@ -3,13 +3,15 @@
 F (June 1878) and S (1880-81) look up the slope from the wharves, V and W
 (1877-81) look south from Denny Hill. trees.json outlines the dark masses of
 foliage in them. A planted tree that would stand before a wall, a roof or the
-sky in any of these pictures is lowered, or left out.
+sky in any of these pictures is lowered, or left out. So is one whose crown
+would grow into a house, see clear().
 
     python3 trees.py     trace every planted tree and refresh trees.json
 
 Run it after town.py when houses or plants have moved, then run town.py again.
 """
 from functools import lru_cache
+from math import cos, floor, hypot, sin
 from pathlib import Path
 import json
 
@@ -23,10 +25,43 @@ def cuts():
     return {(x, y): scale for x, y, scale in rows}
 
 
+@lru_cache(1)
+def lots():
+    """Every footprint of the model by the 40 m squares around it."""
+    from glover import standing
+    cells = {}
+    for site in standing().values():
+        for x, y, w, d, *turn in site['parts']:
+            reach = hypot(w, d)/2+12
+            row = x, y, w/2, d/2, cos(turn[0]) if turn else 1, sin(turn[0]) if turn else 0
+            for i in range(floor((x-reach)/40), floor((x+reach)/40)+1):
+                for j in range(floor((y-reach)/40), floor((y+reach)/40)+1):
+                    cells.setdefault((i, j), []).append(row)
+    return cells
+
+
+def room(x, y):
+    """Metres from a trunk to the nearest wall, at most 12. 0 inside a house."""
+    best = 12
+    for a, b, w, d, c, s in lots().get((floor(x/40), floor(y/40)), ()):
+        u, v = c*(x-a)+s*(y-b), c*(y-b)-s*(x-a)
+        best = min(best, hypot(max(0, abs(u)-w), max(0, abs(v)-d)))
+    return best
+
+
+def clear(x, y, h, wide):
+    """The height at which a crown stays out of every house. It narrows with the
+    tree. A tree that would keep less than a quarter of its height is left out."""
+    if not h:
+        return 0
+    k = max(0, room(x, y)-.1)/wide
+    return h if k >= 1 else h*k if k > .25 else 0
+
+
 def fit(x, y, h, wide, foot):
     """The height that a tree may have here, 0 for none. wide is half the crown's width."""
     planted.append([round(float(v), 2) for v in (x, y, h, wide, foot)])
-    return h*cuts().get((round(float(x), 1), round(float(y), 1)), 1)
+    return clear(x, y, h*cuts().get((round(float(x), 1), round(float(y), 1)), 1), wide)
 
 
 def campus():

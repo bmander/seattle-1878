@@ -49,12 +49,13 @@ class Walls:
 
 
 class Gable:
-    """A pitched roof with its ridge along y. Fields: x, y, eave, ridge, lap past the front."""
+    """A pitched roof with its ridge along y. Fields: x, y, eave, ridge, lap past the front.
+    With "hip" the back end slopes too, and the ridge stops that far before it."""
     def points(self, p):
         (l, r), (a, b) = p['x'], p['y']
         over, out = p.get('over', .3), p.get('ends', .25)
         c = p.get('at', (l+r)/2)
-        return {f'{name} {row}': (x, y, z)
+        return {f'{name} {row}': (x, y-(p.get('hip', 0) if (name, row) == ('ridge', 'back') else 0), z)
                 for row, y in (('front', a-p.get('lap', 0)), ('back', b+out))
                 for name, x, z in (('left eave', l-over, p['eave']), ('right eave', r+over, p['eave']),
                                    ('ridge', c, p['ridge']))}
@@ -72,7 +73,11 @@ class Gable:
             f.face(p.get('paint', SHINGLE), *(lower+upper))
             f.face(SHADOW, *[(x, y, z-.12) for x, y, z in lower+upper])
             f.line(p.get('trim', 4), *[(x, y, z-.06) for x, y, z in lower], .07)
-        for y in p['y']:
+        if p.get('hip'):
+            end = [q[k] for k in ('left eave back', 'right eave back', 'ridge back')]
+            f.face(p.get('paint', SHINGLE), *end)
+            f.line(p.get('trim', 4), *[(x, y, z-.06) for x, y, z in end[:2]], .07)
+        for y in p['y'][:1 if p.get('hip') else 2]:
             f.face(p.get('gable', 1), (p['x'][0], y, p['eave']), (p['x'][1], y, p['eave']),
                    (q['ridge front'][0], y, p['ridge']-.05))
 

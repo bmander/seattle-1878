@@ -5,6 +5,7 @@ from math import cos,sin,pi
 from random import Random
 from pioneer_place import world,local,angle
 from grades import grades, plane
+import trees
 
 # West wall, centre of the cross gable, floor and roof levels. The plan
 # uses the proportions of the dwelling in the 1888 Sanborn, block 344.
@@ -168,16 +169,18 @@ def yard(t):
                   (570,-29,15),(555,-26,13),(546,-21,12),(543,-35,21),(561,24,19)]:
         x,y=world(u,v)
         z=t.land(x,y)
-        t.pole(39,(x,y,z-.3),(x,y,z+h),.2,.025,6)
-        t.block(x,y,.42,.42)
+        h=trees.clear(x,y,h,.165*h)
+        if h:
+            t.pole(39,(x,y,z-.3),(x,y,z+h),.2,.025,6)
+            t.block(x,y,.42,.42)
         phase=rng.uniform(0,pi)
         for i in range(3):
             a=phase+i*pi/3
             r=h*rng.uniform(.11,.165)
             def branch(side,level):
                 return x+side*r*cos(a),y+side*r*sin(a),z+level
-            t.face(52,branch(-1,0),branch(1,0),branch(1,h),branch(-1,h),
-                   uv=True,ao=rng.randrange(8))
+            shade=rng.randrange(8)
+            if h:t.face(52,branch(-1,0),branch(1,0),branch(1,h),branch(-1,h),uv=True,ao=shade)
 
     for a,b in [(553,567.9),(572,578)]:
         last=None

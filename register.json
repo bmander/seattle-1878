@@ -768,7 +768,7 @@
  },
  {
   "id": "S076",
-  "name": "Bracketed store on Front",
+  "name": "Odd Fellows’ Hall · bracketed store on Front",
   "district": "Waterfront",
   "stage": "control",
   "controls": [
@@ -779,7 +779,7 @@
    }
   ],
   "views": [],
-  "notes": "C and H show a two-storey front under a bracketed cornice. Point 196 is its north corner. The model had it as the south corner, and the store stood 10 m too far north. The low part behind is the lean-to of the wharf views. Windows under the canopy are inferred.",
+  "notes": "C and H show a two-storey front under a bracketed cornice. Point 196 is its north corner. The model had it as the south corner, and the store stood 10 m too far north. The low part behind is the lean-to of the wharf views. Windows under the canopy are inferred. The number 13 on the print of 1878, Odd Fellows’ Hall, stands at the south side of this pair of tall gables. Which floor the lodge used is unknown.",
   "parts": [
    [
     -332.0,
@@ -808,7 +808,7 @@
    "A",
    "C"
   ],
-  "notes": "A looks down on its shingle roof, its white corner board and the dark clapboards of its north wall. C shows the end of its lower cornice. A and C agree on the top at -40.9. The shop front is not seen. The two-storey shop once modelled south of point 195 is open ground in C and H.",
+  "notes": "A looks down on its shingle roof, its white corner board and the dark clapboards of its north wall. C shows the end of its lower cornice. A and C agree on the top at -40.9. The shop front is not seen. The two-storey shop once modelled south of point 195 is open ground in C and H. The print of 1878 draws a second tall gable here and sets the number 13, Odd Fellows’ Hall, beside the pair. A and C show a low store, so the hall is given to S076.",
   "parts": [
    [
     -334.0,
@@ -901,7 +901,7 @@
    }
   ],
   "views": [],
-  "notes": "E, of January 1878, shows three hooded windows between a bracketed cornice and a canopy. H shows the shingle roof and the chimney behind it. The front is 9.3 m wide in both. H follows the roof back for 10 m at least. The rear part is known from the wharf views.",
+  "notes": "E, of January 1878, shows three hooded windows between a bracketed cornice and a canopy. H shows the shingle roof and the chimney behind it. The front is 9.3 m wide in both. H follows the roof back for 10 m at least. The rear part is known from the wharf views. E also shows a tall flagstaff behind the cornice, with a brace. Its top is outside the picture, so 8 m is the least height.",
   "parts": [
    [
     -334.75,
@@ -952,7 +952,7 @@
  },
  {
   "id": "S082",
-  "name": "Elephant Store",
+  "name": "Elephant Store · Puget Sound Business College",
   "district": "Front Street",
   "stage": "control",
   "controls": [
@@ -968,7 +968,7 @@
    }
   ],
   "views": [],
-  "notes": "S shows five narrow sash in one row upstairs and a pale band under them. G reads the board over the two south windows and shows a heavy bracketed cornice. The front runs south to the clock shop. The shop front below, the roof and the depth are inferred.",
+  "notes": "S shows five narrow sash in one row upstairs and a pale band under them. G reads the board over the two south windows and shows a heavy bracketed cornice. The front runs south to the clock shop. The shop front below, the roof and the depth are inferred. The letter A on the print of 1878 gives the building to the Puget Sound Business College. The college probably had the upper floor.",
   "parts": [
    [
     -301.52048,
@@ -3620,7 +3620,7 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "Number 9, University Building, on the print of 1878.",
   "parts": [
    [
     0,
@@ -4474,7 +4474,7 @@
    "E",
    "K"
   ],
-  "notes": "The front roof triangle is fitted in the January 1878 view E and eastward view K. The painted wording is unclear. I shows a different, taller front near the alley. The roof depth, openings and exact date of the change remain open.",
+  "notes": "The front roof triangle is fitted in the January 1878 view E and eastward view K. E reads V…NITY in an arch on the gable, perhaps VANITY, over a second line that may be BEER. I shows a different, taller front near the alley. The roof depth, openings and exact date of the change remain open.",
   "parts": [
    [
     -333.32084,
@@ -5010,7 +5010,7 @@
   ],
   "walk": "yards",
   "source": "https://viewfinder.bmander.com/world?sta=2Z7FHBCWTFGNS&focus=HH7ZPXYJ63YPU",
-  "notes": "Small gabled shed west of the white house in AL, with a lower annex on its west end. The gable also shows in AQ."
+  "notes": "Small gabled shed west of the white house in AL, with a lower annex on its west end. The gable also shows in AQ. It is known only from these two views, of about 1881 and 1883, so it may be a few years newer than 1878."
  },
  {
   "id": "S410",
@@ -5056,7 +5056,7 @@
   ],
   "walk": "king",
   "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "Small shed with a gable to the south, behind the board shop in AS."
+  "notes": "Small shed with a gable to the south, behind the board shop in AS. It is known only from this view of October 1880, so it may be newer than 1878."
  },
  {
   "id": "S413",
@@ -5262,7 +5262,7 @@
   ],
   "walk": "depot",
   "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "Long board shed with a row of windows and a vent on the ridge. The north end agrees in AQ and AS, the south end in AQ and AT. AQ and AT also show a second, higher shed at the south end. It is left out, because no view before 1880 has it. The print of 1878 does not draw the engine house, so it may be a year or two too early here."
+  "notes": "Long board shed with a row of windows and a vent on the ridge. The north end agrees in AQ and AS, the south end in AQ and AT. AQ and AT also show a second, higher shed at the south end, which is left out. The print does not draw it, so it shows only with the photographs of 1880 and later."
  },
  {
   "id": "S421",
@@ -5285,7 +5285,7 @@
   ],
   "walk": "depot",
   "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "The board shed right of the tracks in AS, on the lumber deck."
+  "notes": "The board shed right of the tracks in AS, on the lumber deck. The print does not draw it, so it shows only with the photographs of 1880 and later."
  },
  {
   "id": "S422",
@@ -5308,7 +5308,7 @@
   ],
   "walk": "depot",
   "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "The small white building behind the board shed in AS. Its use is inferred."
+  "notes": "The small white building behind the board shed in AS. Its use is inferred. The print does not draw it, so it shows only with the photographs of 1880 and later."
  },
  {
   "id": "S423",
@@ -7035,6 +7035,13 @@
     268.168,
     17,
     5.96851
+   ],
+   [
+    -720.044,
+    436.651,
+    10,
+    36,
+    5.96851
    ]
   ],
   "mesh": "town",
@@ -7442,10 +7449,10 @@
   "notes": "E and H show a second square front beside the grocery, lower and darker, with two hooded windows. The parting of the two is clear in both. The depth and the shop windows are guesses.",
   "parts": [
    [
-    -333.3,
+    -332.9,
     -531.15,
     8.4,
-    7.8,
+    7,
     1.5708
    ]
   ],

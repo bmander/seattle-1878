@@ -9,6 +9,7 @@ from pathlib import Path
 from random import Random
 from middle_distance import tree as orchard_tree
 from viewfinder import photos, sight
+import trees
 
 survey = Path('public/survey')
 
@@ -131,7 +132,7 @@ hardwoods=[
  (1381,307,-189),(1418,305,-190),(1467,303,-201),(1491,314,-207),
  (1511,385,-269),(1524,404,-272),(1572,276,-158)]
 conifers=[(719,266,-88),(772,213,-58),(817,258,-60),(908,243,-55),
-          (1152,249,-63),(1190,251,-44),(1226,239,-54),(1348,217,55),(1437,225,45)]
+          (1152,249,-63),(1190,251,-44),(1226,239,-60),(1348,217,55),(1437,225,45)]
 
 # The two overlapping background meshes extend beyond the surveyed grid.
 # Cap their speculative relief and second growth with the skyline between
@@ -174,10 +175,12 @@ def tree(t,pick,fir):
     rng=Random(u*905+v)
     U=rng.uniform
     t.pole(39,(x,y,z-.52),(x,y,top),h*.015,.038,6)
+    # Narrow beside a wall. The tips reach a quarter beyond r.
+    wide=min(h*.143,max(.3,(trees.room(x,y)-.1)/1.25))
     # Sparse whorls let the sky show through the high solitary fir.
     for j in range(14):
         p=j/14
-        r=h*.143*(1-p)**.71
+        r=wide*(1-p)**.71
         b=top-h*(.67-.65*p)
         for k in range(7):
             if rng.random()<.17:continue

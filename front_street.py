@@ -26,8 +26,8 @@ WALK = [(-230, -306.4, -303.1, -46.35), (-255, -306.4, -303.4, -46.45), (-265, -
 # front, depth, paint and upper windows. C, E and H give the limits. The points
 # 163, 87, 194, 174, 195 and 196 are corners of the tops.
 WEST = {
-    'S080': dict(y=(-549.7, -540.4), x=-329.25, top=-39.2, deep=11, paint=24, at=(-2.6, 0, 2.6), wide=1.05, high=2.3, brackets=5, hood=True, eave=1.6),
-    'S1901': dict(y=(-535.4, -526.9), x=-329.4, top=-39.2, deep=7.8, paint=2, at=(-2.1, 2.0), wide=.8, high=2.1, hood=True, eave=1.9),
+    'S080': dict(y=(-549.7, -540.4), x=-329.25, top=-39.2, deep=11, paint=24, at=(-2.6, 0, 2.6), wide=1.05, high=2.3, brackets=5, hood=True, eave=1.6, staff=7.9),
+    'S1901': dict(y=(-535.4, -526.9), x=-329.4, top=-39.2, deep=7, paint=2, at=(-2.1, 2.0), wide=.8, high=2.1, hood=True, eave=1.9),
     'S079': dict(y=(-526.3, -516.9), x=-329.4, top=-38.6, deep=7.8, paint=1, at=(-2.2, 2.4), wide=.85, high=2.2, hood=True, slot=.2, eave=2.1),
     'S1069': dict(y=(-514.9, -508.3), x=-328.6, top=-38.6, deep=8, paint=2, at=(-1.6, 1.6), wide=.7, high=1.8, eave=1.8),
     'S078': dict(y=(-508.0, -500.6), x=-328.3, top=-38.1, deep=8, paint=2, at=(-1.7, 1.7), wide=.85, high=2.0, eave=2.0),
@@ -220,6 +220,11 @@ def shop(t, q):
     sill = min(cover+.95, eave-q['high']-.05) if q['high'] < 1.5 else cover+.8
     for k, u in enumerate(q['at']):
         f.window(u, sill, q['wide'], q['high'], k == 1, trim, 16, 2, 4, q.get('hood', False))
+    if 'staff' in q:
+        # E: a tall staff behind the cornice, with a brace down to the roof.
+        f.start()
+        f.line(22, (0, .45, eave-.1), (0, .45, top+q['staff']), .055, n=6)
+        f.line(22, (0, .45, top+2.2), (0, 4.2, min(top-.25, eave+.24*w)), .035, n=4)
     if 'slot' in q:
         f.start()
         f.b(5, q['slot'], -.05, sill+.9, .3, .06, .9)

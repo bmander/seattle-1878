@@ -243,7 +243,7 @@ def build(t):
  # Trunks stay visible at panorama distances. Irregular silhouettes
  # frame the clearing and soften the remote terrain seams.
  def evergreen(x,y,z,h,seen=False,bare=0):
-  if not seen:h=trees.fit(x,y,h,h*.19,z)
+  if not seen:h=trees.fit(x,y,h,h*.21,z)
   t.chunk()
   if h:L(39,(x,y,z-.28),(x,y,z+h),h*.014,.028,5)
   # Three crossed crowns stay fixed as the eye moves through the clearing.

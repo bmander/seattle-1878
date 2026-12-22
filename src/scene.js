@@ -2,7 +2,7 @@ import { walkFov } from "./viewHash.js";
 import { photoLens, travel } from "./photoGeometry.js";
 import { streetField } from "./streetField.js";
 import { horizon, wharfSkyline } from "./horizon.js";
-import { slopeState } from "./beacon.js";
+import { builtLater } from "./beacon.js";
 import { makeTerrain } from "./terrain.js";
 import * as T from "three";
 import { gunzipSync } from "fflate";
@@ -218,6 +218,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       schoolCut: { value: false },
       plummerCut: { value: false },
       yardLater: { value: false },
+      view: { value: 0 },
       yardStore: { value: false },
       bankAO: { value: false },
       streetCut: { value: 0 },
@@ -331,7 +332,8 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     material.uniforms.schoolCut.value =
       !!pose.photo?.crop?.schoolCut && document.getElementById("cutaway").checked;
     material.uniforms.plummerCut.value = pose.photo?.letter === "AX" && document.getElementById("cutaway").checked;
-    material.uniforms.yardLater.value = slopeState(pose.photo) !== "1878";
+    material.uniforms.yardLater.value = builtLater(pose.photo);
+    material.uniforms.view.value = !pose.photo ? 0 : pose.photo.letter === "W" ? 1 : 2;
     material.uniforms.yardStore.value = pose.photo?.letter === "AQ";
     material.uniforms.bankAO.value = pose.photo?.letter === "AO";
     material.uniforms.streetCut.value = document.getElementById("cutaway").checked

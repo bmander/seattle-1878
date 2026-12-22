@@ -15,6 +15,8 @@ import json
 import sys
 
 import numpy as np
+
+from eras import WALK
 from embreex.mesh_construction import TriangleMesh
 from embreex.rtcore_scene import EmbreeScene
 
@@ -108,9 +110,12 @@ def town(detail=1):
     for path in names:
         points, ink, faces = decode(path)
         kind = ink[faces[:, 0]]
-        # 64 to 127 mark parts of the earlier Mill frontage, off by default.
-        # South of y=-900 they mark the depot of 1880, which the photographs show.
+        # See eras.py. The first mark is off by default. South of y=-900 it is the
+        # railway yard of 1880, which the photographs show.
         keep = (kind < 64) | (kind >= 128) | (points[faces[:, 0], 1] < -900)
+        # Ships and trains stand in the walk only.
+        at = points[faces[:, 0]]
+        keep &= (kind < WALK) | (at[:, 0] >= -380) & (at[:, 1] >= -900) & (at[:, 1] <= 420)
         triangles.append(points[faces[keep]])
         inks.append(kind[keep] % 64)
     return Model(np.concatenate(triangles), np.concatenate(inks))

@@ -4,9 +4,13 @@ import * as T from "three";
 // Photographs of the 1880s bring the line on the shore, and AU the logged slope.
 // The material channel is negative in clearings and positive on built surfaces.
 const later = { AS: "shore", AT: "shore", AQ: "shore", U: "shore", AU: "logged" };
+// Photographs of 1880 or later. They bring back what was built after the walk
+// of 1878 and hide what was gone by then.
+const after1879 = new Set(["AS", "AT", "AQ", "AU", "U", "AL", "AC", "T", "R", "O", "J", "Z"]);
+export const builtLater = (photo) => after1879.has(photo?.letter);
 export const slopeState = (photo) => later[photo?.letter] ?? "1878";
 
-export function beacon(data, scene, skyShader) {
+export function beacon(data, scene, skyShader, ground) {
   const nl = data.indexOf(10);
   const { bounds, origin, scale, verts, faces, trees, forest, marks } = JSON.parse(
     new TextDecoder().decode(data.subarray(0, nl)),
@@ -33,7 +37,7 @@ export function beacon(data, scene, skyShader) {
   geo.setIndex(new T.BufferAttribute(planes(Uint32Array, faces, 3), 1));
   const shader = new T.ShaderMaterial({
     side: T.DoubleSide,
-    uniforms: { logged: { value: 0 } },
+    uniforms: { logged: { value: 0 }, ...ground },
     vertexShader: `attribute float kind;
     varying vec3 p;varying float k;
     void main(){p=position;k=kind;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
@@ -61,6 +65,7 @@ export function beacon(data, scene, skyShader) {
         vec3 cut=mix(vec3(.097,.099,.117),vec3(.375,.342,.287),field);
         cut*=.54+.38*lit+.34*field+.63*(speck-.5)*close;
         c=mix(forest,cut,min(1.,-k)*logged)*(1.-.49*clamp(-k-1.,0.,1.)*logged);
+        c=mix(tame(c,p,h,dot(n,normalize(vec3(-.8,.72,-.54))),noise(p.xz*.17)),c,min(1.,max(0.,-k))*logged);
         c=mix(vec3(.255,.236,.231)*(.48+.73*field),c,smoothstep(.22,4.2,h));
       }else{
         int id=int(k+.5);
@@ -82,6 +87,15 @@ export function beacon(data, scene, skyShader) {
       gl_FragColor=vec4(mist(c,delta,h),1.);
     }`,
   });
+  // Ground beside the town that can hide the foot of a house, like the hills of horizon.js.
+  const near = [];
+  for (let i = 0; i < 3 * marks.ground; i += 3) {
+    const corners = [0, 1, 2].map((j) => geo.index.array[i + j]);
+    if (corners.every((k) => pos[3*k] > 84 && pos[3*k] < 460 && pos[3*k+2] < 1200)) near.push(...corners);
+  }
+  const hill = new T.BufferGeometry();
+  hill.setAttribute("position", geo.getAttribute("position"));
+  hill.setIndex(near);
   const mesh = new T.Mesh(geo, [shader]);
   mesh.name = "Beacon Hill and south flats";
   scene.add(mesh);
@@ -98,5 +112,5 @@ export function beacon(data, scene, skyShader) {
     geo.addGroup(3 * from, 3 * (to - from), 0);
   }
   show("1878");
-  return { bounds, forest: plants.subarray(0, 4 * forest), grove: plants.subarray(4 * forest), show };
+  return { bounds, forest: plants.subarray(0, 4 * forest), grove: plants.subarray(4 * forest), show, hill };
 }
