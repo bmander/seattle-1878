@@ -390,7 +390,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     col=mix(vec3(.284,.261,.253)*(.44+.68*texture1),col,smoothstep(.7,5.3,h));
     vec2 st=(vec2(p.x,-p.z)-reach.xy)/reach.zw;
     if(st.x>0.&&st.y>0.&&st.x<1.&&st.y<1.){
-      vec2 use=texture2D(outskirts,st).rg;
+      vec3 use=texture2D(outskirts,st).rgb;
       float tuft=tuftAt*.6+noise(p.xz*.83)*.4;
       vec3 field=mix(vec3(.058,.066,.05),vec3(.134,.14,.098),tuft)*(.8+.5*light);
       // Undergrowth between the trees and on the bluff, like the ground of the town.
@@ -399,6 +399,8 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
       col=mix(col,scrub,.85*smoothstep(0.,.12,min(rim.x,rim.y))*smoothstep(1.5,5.,h));
       vec3 dirt=vec3(.205,.196,.196)*(.66+.4*light)*(.72+.5*noise(p.xz*vec2(.61,.53)));
       col=mix(col,field,smoothstep(.08,.6,use.g+.25*(tuft-.5)));
+      // Brush, burnt and logged ground.
+      col*=1.-.5*smoothstep(.2,.7,use.b+.6*(tuft-.5));
       col=mix(col,dirt,smoothstep(.3,.75,use.r+.3*(tuft-.5)));
     }
     // Bare clay where the sea cuts into the land.
@@ -451,7 +453,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     const d = (x * x + y * y) / 14700000;
     // The card shows a hardwood below 5.76 m and a fir above.
     (groves[Math.floor(x / 200) + "," + Math.floor(y / 200)] ??= []).push(
-      x, z - d, -y, kind === "Fir" ? Math.max(5.8, h) : Math.min(5.7, h));
+      x, z - d, -y, kind === "Fir" || kind === "Young" ? Math.max(5.8, h) : Math.min(5.7, h));
   }
   const near = new T.Group();
   for (const items of Object.values(groves)) {

@@ -2246,10 +2246,21 @@ assert(sound.height(-4250, 0) > 40 && sound.height(636, 0) > 75);
     assert(sound.height(x + 45, y) > 0, "Shore at " + y);
   }
   // Plants keep out of houses and away from the hand-planted ground.
+  const yards = JSON.parse(fs.readFileSync("glover/ground_yards.json"));
+  const within = (x, y, ring) => ring.reduce((odd, [a, b], i) => {
+    const [c, d] = ring.at(i - 1);
+    return b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a ? !odd : odd;
+  }, false);
+  const near = (x, y) => [[0, 0], [0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1]].map(([a, b]) => [x + a, y + b]);
+  const placed = (kind, x, y) => yards.landmarks.some((g) => g.rows.some(([, a, b]) => Math.hypot(a - x, b - y) < 0.1)) ||
+    yards.trees.some(([k, a, b]) => k === kind && Math.hypot(a - x, b - y) < 0.1) ||
+    yards.groups.some((g) => g.mix.some(([k]) => k === kind) && near(x, y).some((p) => within(...p, g.ring)));
+  for (const row of [...yards.landmarks, ...yards.groups, ...yards.walks, ...yards.worn, ...yards.rough]) assert(row.photo);
   const parts = map.inventory.flatMap((s) => s.parts || []);
   for (const [kind, x, y] of map.foliage) {
-    assert(["Fir", "Fruit", "Maple", "Alder", "Brush", "Stump", "Log", "Snag"].includes(kind));
-    assert(!(x > -325 && x < 25 && y > -870 && y < 520), "Plant among photographs at " + [x, y]);
+    assert(["Fir", "Fruit", "Maple", "Alder", "Brush", "Stump", "Log", "Snag", "Young"].includes(kind));
+    // Only a photograph puts a plant on the ground that photographs cover.
+    assert(!(x > -325 && x < 25 && y > -870 && y < 520) || placed(kind, x, y), "Plant without a photograph at " + [x, y]);
     assert(!parts.some(([a, b, w, d]) => Math.abs(a - x) < w / 2 && Math.abs(b - y) < d / 2), "Plant in a house at " + [x, y]);
   }
   console.log("Verified", off.length, "street heights, RMS", rms.toFixed(1), "m, and", map.foliage.length, "plants");
