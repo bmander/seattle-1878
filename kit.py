@@ -131,6 +131,44 @@ class Hip:
             f.line(p.get('trim', 4), *[(x, y, z-.06) for x, y, z in (a, b)], .07)
 
 
+def ring(p, grow=0):
+    """Corners of eight equal walls inside x and y, from the left end of the front wall."""
+    (l, r), (a, b) = [(q[0]-grow, q[1]+grow) for q in (p['x'], p['y'])]
+    u, v = (r-l)*(1-.5**.5), (b-a)*(1-.5**.5)
+    return [(l+u, a), (r-u, a), (r, a+v), (r, b-v), (r-u, b), (l+u, b), (l, b-v), (l, a+v)]
+
+
+class Eight(Walls):
+    """A block of eight walls. Its points are the corners of the square around it."""
+    def draw(self, f, p):
+        lo, hi = p['z']
+        for m, grow, a, b in ((SHADOW, -.04, lo-3, lo), (p.get('paint', 1), 0, lo, hi)):
+            f.start()
+            q = ring(p, grow)
+            for (x, y), (u, v) in zip(q, q[1:]+q[:1]):
+                f.face(m, (x, y, a), (u, v, a), (u, v, b), (x, y, b))
+        for x, y in ring(p):
+            f.line(p.get('trim', 4), (x, y, lo), (x, y, hi), .1)
+
+
+class Spire(Hip):
+    """A pointed roof over eight walls, with hollow slopes and a post on top."""
+    def draw(self, f, p):
+        q, low, high = ring(p, p.get('over', .35)), p['eave'], p['ridge']
+        c, m = sum(p['x'])/2, sum(p['y'])/2
+        inner = [(c+(x-c)*.5, m+(y-m)*.5, low+(high-low)*.4) for x, y in q]
+        outer = [(x, y, low) for x, y in q]
+        f.start()
+        for i in range(8):
+            j = (i+1) % 8
+            f.face(p.get('paint', SHINGLE), outer[i], outer[j], inner[j], inner[i])
+            f.face(p.get('paint', SHINGLE), inner[i], inner[j], (c, m, high))
+        f.face(SHADOW, *[(x, y, z-.1) for x, y, z in outer])
+        for i in range(8):
+            f.line(p.get('trim', 4), *[(x, y, z-.06) for x, y, z in (outer[i], outer[(i+1) % 8])], .07)
+        box(f, p.get('trim', 4), (c-.09, c+.09), (m-.09, m+.09), (high-.3, high+.9))
+
+
 class Lean:
     """A roof with one slope. Fields: x, y, front and back heights, base of the wall under it."""
     def points(self, p):
@@ -371,5 +409,5 @@ class Awning:
             box(f, trim, (x-.07, x+.07), (y-.07, y+.07), (p['foot'], top-.3))
 
 
-kinds = dict(walls=Walls(), gable=Gable(), hip=Hip(), piles=Piles(), lean=Lean(), cornice=Cornice(), windows=Windows(), bays=Bays(),
+kinds = dict(walls=Walls(), gable=Gable(), hip=Hip(), eight=Eight(), spire=Spire(), piles=Piles(), lean=Lean(), cornice=Cornice(), windows=Windows(), bays=Bays(),
              chimney=Chimney(), sign=Sign(), opening=Opening(), awning=Awning())
