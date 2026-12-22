@@ -5145,9 +5145,9 @@
   "notes": "Tall false front with an upper sign panel in O and projecting cornice in N. The earlier parapet is a siting guide only.",
   "parts": [
    [
-    -460.13808,
-    -704.31212,
-    9.68,
+    -460.64046,
+    -705.10069,
+    11.55,
     16,
     1.00356
    ]
@@ -5158,7 +5158,7 @@
  },
  {
   "id": "S397",
-  "name": "New England House · north annex",
+  "name": "Furniture shop beside New England House",
   "district": "Commercial Street",
   "stage": "estimate",
   "controls": [],
@@ -5166,13 +5166,13 @@
    "N",
    "O"
   ],
-  "notes": "Shorter cornice adjoins the tall hotel. The bay division and use of the upper floor are uncertain.",
+  "notes": "Two storeys with a bracketed cornice. O reads part of its board as FURNITURE. Guessed: Depth of 17 m. Roof behind the parapet. First words of the board, which O does not resolve.",
   "parts": [
    [
-    -464.71068,
-    -711.08021,
-    6.47,
-    17,
+    -466.30256,
+    -712.99828,
+    8.012,
+    16.7,
     1.00356
    ]
   ],
@@ -5190,13 +5190,13 @@
    "N",
    "O"
   ],
-  "notes": "Three storeys, six upper bays and cornice brackets in N and O. Placement bounded by the 1884 hotel lot and projected sidewalk. Back wall inferred.",
+  "notes": "Three storeys behind a false front, with a pitched roof across the lot. N was taken between 1877 and 1881, O on 10 January 1880. Guessed: Depth of 23 m, from the 1884 lot. Height of the ridge, hidden by the false front. Place of the chimney and the window on the south wall along the depth. Which shop openings held doors. Back and north walls. Color, beyond a middle tone in both photographs.",
   "parts": [
    [
-    -474.34881,
-    -719.5833,
-    18.07,
-    23,
+    -476.102,
+    -722.60327,
+    18.456,
+    22.5,
     1.00356
    ]
   ],
@@ -5374,13 +5374,20 @@
    "O",
    "AJ"
   ],
-  "notes": "Low clapboard range with two distinct window groups south of the Brunswick. AJ shows the earlier Pony Saloon site. Interior divisions unknown.",
+  "notes": "A low shop against the Brunswick and a taller false front on the corner. O shows a covered walk here in January 1880 that N does not. Guessed: Depths of 12 and 15 m. Slope of the low shop's roof. Extent of the dark boarding on Main Street, cut by the edge of N.",
   "parts": [
    [
-    -439.07422,
-    -738.77133,
-    12.69,
-    15,
+    -438.04695,
+    -734.35221,
+    4.246,
+    12,
+    -2.13803
+   ],
+   [
+    -439.59723,
+    -739.70209,
+    6.344,
+    14.866,
     -2.13803
    ]
   ],

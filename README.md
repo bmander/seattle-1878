@@ -88,6 +88,35 @@ The standard building model has eight bounded parameters. Commercial Street has 
 
 The applied fit changes the resident and streamed vertices, footprint polygons and collision boxes in this browser. Surrounding trees, service buildings, boardwalks and ground stay fixed. Large changes can create overlaps or expose foundations. Exported JSON contains site ID, baseline sizes, parameters, locks and native-pixel observations indexed by camera letter and feature name. Keep the matching camera snapshot with the file. No local adjustments overwrite the published geometry or GeoJSON.
 
+### Buildings described by files
+
+A building measured from photographs has one file in `buildings/`, named by its site ID. It holds:
+
+- `sizes`, in metres, and `priors`, the expected value and spread of every size the fit may change
+- `pieces`, the walls, roofs, cornices, windows and shop fronts made from those sizes. `kit.py` draws each piece and names the points a photograph can show, from the same numbers
+- `picks`, the native scan pixels where those points appear. Use `null` for a coordinate the photograph does not give, such as the height of a post
+- `guessed`, what no photograph settles, and `fit`, the photographs that take part. Picks in any other photograph only test the result
+
+One solver fits them all. The commands need NumPy, SciPy, embreex and opencv-python-headless:
+
+- `python3 building.py elevation S398 N` straightens a scan onto the front wall with a grid of metres. Read first sizes here.
+- `python3 building.py fit S398` solves the sizes and lists their uncertainty, the error in each photograph and the worst picks. It marks a size that rests mostly on its prior. Add `--write` to store the sizes and update the register.
+- `python3 building.py check S398` predicts each group of picks in each photograph from all the other picks. A large error means that only one photograph shows that part.
+- `python3 building.py compare S398` puts the scan, the model outline with the picks, and the model side by side in `build/compare/`. Add `--baked` for the town as last generated.
+- `python3 sightlines.py S398` lists the photographs that see a building and how large it appears in each.
+
+Then run `python3 town.py`, `npm run build` and `npm test`. The fit lets each scan slip a few pixels as a whole, because the shared cameras leave such errors. The slips are part of the report.
+
+The first block is Commercial Street north of Main, from N and O:
+
+| Site | RMS at 900 px, N and O | Held-out picks | Limits |
+| --- | --- | --- | --- |
+| New England House | 1.5 and 1.7 px | 1.5 to 2.2 px for the windows | N slips 6 px. The ridge, rear depth and chimney are estimates. |
+| Furniture shop beside it | 1.2 and 1.1 px | 0.8 to 3.2 px | The south corner is tied to the hotel. |
+| East corner shops | 1.4 and 1.0 px | 1 to 15 px | O shows only the north edge, so the sizes rest on N. The covered walk in O is not modeled. |
+
+AL gives a separate limit on New England House. Nothing on this lot rises above row 566 there, and the fitted cornice falls at rows 567 to 570.
+
 ### Comparing fits across the city
 
 The following drafts open with measured picks, fixed floor elevations and fixed horizontal centers. **Views** compares the original building with the draft in each photograph. Select a photograph letter to inspect it. **Fit** includes its enabled points in the solver. **Check** sets the entire photo aside, marks its observations blue and reports their errors separately. Switching roles starts the unlocked parameters from the original model and refits. **Measurements** retains individual exclusions when switching a photo back. **Preview walk** opens a temporary local view. The published geometry stays unchanged.
@@ -392,14 +421,14 @@ The default 1878 walk has 295 modeled sites including detached sheds and warehou
 
 ## Commercial Street from Mill through Main
 
-[Walk north](http://127.0.0.1:3000/?place=commercial) or open the [plan and grade](http://127.0.0.1:3000/commercial.html). The diagram is generated from the same mesh schedule, walk panels and inventory as the viewer. Select a footprint for sources. The diagram shows the 24 frontages in `commercial.py`, the two Mill corners and the San Francisco Hotel. This pass reworks eight sites and adds sixteen, including R267 from the research queue. Eleven of the 24 have at least one solved feature. Thirteen use photographic estimates. A continuous awning sometimes covers several shops whose dividing walls we cannot see. One volume can therefore represent several establishments.
+[Walk north](http://127.0.0.1:3000/?place=commercial) or open the [plan and grade](http://127.0.0.1:3000/commercial.html). The diagram is generated from the same mesh schedule, walk panels and inventory as the viewer. Select a footprint for sources. The diagram shows the 24 frontages in `commercial.py` and `buildings/`, the two Mill corners and the San Francisco Hotel. This pass reworks eight sites and adds sixteen, including R267 from the research queue. Eleven of the 24 have at least one solved feature. Thirteen use photographic estimates. A continuous awning sometimes covers several shops whose dividing walls we cannot see. One volume can therefore represent several establishments.
 
 | Walking start | Comparison | What to check |
 | --- | --- | --- |
 | [East boardwalk](http://127.0.0.1:3000/?place=arcade) | [M](http://127.0.0.1:3000/?photo=M&split=1), AK, AM | Roof posts, stairs and exposed timber along the Washington crossing |
 | [Horton bank](http://127.0.0.1:3000/?place=bank) | [AO](http://127.0.0.1:3000/?photo=AO&split=1), M | Three arches and the fixed top step at control 82. The local boards change in AO. The AO camera lies inside the provisional shop across the road. A reversible photo cutaway opens this sightline. |
 | [Brunswick](http://127.0.0.1:3000/?place=brunswick) | [N](http://127.0.0.1:3000/?photo=N&split=1), O | The 31.51 m span between controls 252 and 156, three floors and low shops on either side |
-| [New England House](http://127.0.0.1:3000/?place=newengland) | N, O | Bracketed cornice and six upper bays. The exact corners remain estimates. |
+| [New England House](http://127.0.0.1:3000/?place=newengland) | N, O | Five third-floor windows over six in two groups, eight shop openings and the bracketed cornice. Fitted in `buildings/S398.json`. |
 | [Arlington House](http://127.0.0.1:3000/?place=arlington) | [AL](http://127.0.0.1:3000/?photo=AL&split=1), W | The northwest corner is solved. AL gives the short front and the long south return. The hotel is supported by 1881. Its inclusion in 1878 is provisional. |
 
 ### Reading different road surfaces
@@ -431,7 +460,7 @@ The final layout represents a late-1870s interpretation. The 1884 Sanborn tiles 
 1. Work through one district and year at a time. Check the register for an existing site, including its wings and chimneys. In `source-index.json`, the 361 Viewfinder points reference 101 photographs by stable ID. The four date fields are the lower and upper construction bounds followed by lower and upper removal bounds. Blank fields mean unknown. Compare the dated sources before transferring a building from a later map. Keep later-only evidence for a later phase.
 2. Add a review record in `register.json` with an ID, point in local metres, source, controls and the next question. For each photograph record the pixels, resolution, end of the ridge and any obstruction. Record individual measurements apart from the Viewfinder solution. Distinct viewpoints are needed for triangulation.
 3. Fit a specific building. Use multiple points for orientation where possible. With a single image, document the assumed depth and classify it as an estimate. Keep alternate identities out of the walk until resolved. Preserve the ID when changing the stage. Give a modeled record its parts as [x, y, width, depth, rotation in radians] in the town grid, rounded to five decimal places. Each part appears once. Use `mesh=town` for generated geometry. The supplemental outlines are only for pre-existing embedded geometry.
-4. Use `measured.py` for examples of constructing a house on a solved baseline. The resident shell, streamed joinery, map footprint and collisions share a coordinate frame. Reproject in each camera and check a withheld view if available. Note any inferred elevations in the record.
+4. Describe the building in `buildings/`, as explained under [Buildings described by files](#buildings-described-by-files). `measured.py` has older examples of constructing a house on a solved baseline. The resident shell, streamed joinery, map footprint and collisions share a coordinate frame. Reproject in each camera and check a withheld view if available. Note any inferred elevations in the record.
 5. Run `python3 verify.py`, `python3 town.py`, `npm run build` and `npm test`. Run `python3 inventory.py` alone when only metadata changed. It checks the registry against the footprint list and source IDs, then exports the map and GeoJSON. The counts in check.mjs are regression checks for this snapshot. Update them when the survey changes. Review the visible outlines, view dates and access from the street before promoting the result.
 
 ### Our Lady of Good Help
@@ -525,7 +554,7 @@ On S104 the Mill face runs between finials 183 and 143. In K the eastern tip of 
 
 ### San Francisco Hotel grade
 
-Open [the hotel](http://127.0.0.1:3000/?place=sfhotel) and press Shift+P to compare with AH. In the 2540 × 1564 scan the board edge falls near image row 1311 and the balcony fascia near row 906. Intersecting those rays with the assumed frontage near Commercial station −209 m gives roughly −49.0 and −45.3 m in model coordinates. The hotel gallery remains at −49.04 m in the walking scene. That estimate comes from the earlier AH photograph. The raised shoulder at −49.30 m is a separate provisional surface based on the owner's account of higher ground. The timber hotel could have moved. Its gallery and chimney do not constrain the later road centre.
+Open [the hotel](http://127.0.0.1:3000/?place=sfhotel) and press Shift+P to compare with AH. In the 2540 × 1564 scan the board edge falls near image row 1311 and the balcony fascia near row 906. Intersecting those rays with the assumed frontage near Commercial station −209 m gives roughly −49.0 and −45.3 m in model coordinates. The hotel gallery remains at −49.04 m in the walking scene. That estimate comes from the earlier AH photograph. The raised shoulder at −49.30 m is a separate provisional surface based on the owner's account of higher ground. The timber hotel could have moved. Its gallery and chimney do not constrain the later road centre. The shoulder rises at the hotel's own lot. N and O show level ground at the corner across Main.
 
 ## Camera funnels
 
@@ -955,6 +984,8 @@ Ground elevations are in `grades.json`: street profiles, hill sections, spot hei
 Shared code to reuse when adding a building or view:
 
 - `grades.py` loads `grades.json`. `bench` shapes a yard from it and `plane` gives the height of a sloping one.
+- `building.py` fits, checks and draws the files in `buildings/` from the pieces in `kit.py`.
+- `sightlines.py` traces a photograph through the baked town, to see what hides what.
 - `viewfinder.py` holds the camera poses, scan sizes and pixel projection for the fit scripts. `verify.py` keeps its own projection as an independent check.
 - `fittings.record(site)` in `architecture.py` notes the mesh and collision runs of a structure for the photo editor.
 - `save_sites` in `inventory.py` updates records in `register.json` without moving the others.

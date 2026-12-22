@@ -9,3 +9,4 @@ far-cache/
 .env.*
 *.log
 .DS_Store
+build/

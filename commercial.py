@@ -16,12 +16,12 @@ ao_walk=step_z-1.08
 # A ground profile and a building vertical offset are distinct unknowns.
 profile=grades["commercial_street"]["profile"]
 grade=[(-s,z) for s,z in profile[::-1]]
-hotel_shoulder=grades["commercial_street"]["hotel_shoulder"]["level"]
+hotel_shoulder=grades["commercial_street"]["hotel_shoulder"]
 cols=[-41,-30,-14,-10.6,-9.03,-7.6,-5.2,-3.5,-2.55,-1.25,0,1.25,2.55,3.5,5.2,6.3,7.6,10,14,30,40]
 def section(v,z):
  s=-v
  crown=max(0,min(1,(s-11)/18,(199-s)/22))
- bench=max(0,min(1,(s-184)/16,(242-s)/25))
+ bench=max(0,min(1,(s-hotel_shoulder['from'])/hotel_shoulder['over'],(242-s)/25))
  def h(u):
   if u==40:return FLAT
   outside=min(1,max(0,(abs(u)-10)/25))
@@ -32,7 +32,7 @@ def section(v,z):
   trench=max(0,min(1,(s-48)/26,(103-s)/17))
   drop+=trench*(.29 if u<0 else .16)*min(1,max(0,(abs(u)-4.1)/2.1))
   if u<0 and s>=184:
-   return z+(hotel_shoulder-z)*bench*min(1,max(0,(-u-7.6)/1.43),max(0,(41+u)/11))
+   return z+(hotel_shoulder['level']-z)*bench*min(1,max(0,(-u-7.6)/1.43),max(0,(41+u)/11))
   return (z-drop*crown)*(1-outside)+FLAT*outside
  return [h(u) for u in cols]
 sections=[section(v,z) for v,z in grade]
@@ -51,7 +51,7 @@ walks=[
  ('W',103.1,124.26,-12.85,-8.73,-51.97,-51.85),
  ('W',124.26,136.16,-14.55,-8.73,-51.85,-51.71),
  ('W',136.16,156.92,-14.5,-8.73,-51.71,-51.4),
- ('W',156.92,181.6,-12.0,-8.73,-51.4,-51.15),
+ ('W',156.92,185.28,-12.0,-8.73,-51.4,-51.15),
  ('E',102.95,121,6.55,9.24,-52.16,-52.04),
  ('E',121,131.9,6.55,9.34,-52.04,-51.95),
  ('E',131.9,163.42,6.42,9.36,-51.95,-51.68),
@@ -63,6 +63,7 @@ def walk_z(side,s):
  raise ValueError((side,s))
 # Siting schedule. Width is an interval along the street, except at the
 # two measured bank and Brunswick walls, where the endpoints govern.
+# Buildings measured from photographs have a file in buildings/ instead.
 # ID, side, wall u, start, end, depth, top, floors, bays, material, name,
 # source frame(s), controls, evidence and limitations.
 lots=[
@@ -76,9 +77,7 @@ lots=[
  ('S139','W',-13.21,124.26,129.94,13,-42.48,2,3,24,'San Francisco Store','AN N O',[92,91],'AN shows the bracketed cornice. N shows the miners’ supplies sign. The later shop name may differ.'),
  ('S140','W',-14.12,130.02,136.16,13,-44.6,1,3,2,'W. A. Jennings','AN N',[94,93],'N and AN constrain the short parapet and the tall divided glazing. The sign refers to an earlier occupant.'),
  ('S395','W',-12.17,136.23,147.13,15,-45.15,1,4,20,'West side · narrow display bays','N O',[],'N shows dark, narrow openings beyond the two-storey shop. Wall depth and exact length inferred.'),
- ('S396','W',-11.72,147.21,156.89,16,-43.74,2,3,24,'Shop beside New England House','N O AD',[221],'Tall false front with an upper sign panel in O and projecting cornice in N. The earlier parapet is a siting guide only.'),
- ('S397','W',-11.44,156.98,163.45,17,-43.30,2,2,1,'New England House · north annex','N O',[],'Shorter cornice adjoins the tall hotel. The bay division and use of the upper floor are uncertain.'),
- ('S398','W',-12.0,163.53,181.6,23,-38.24,3,6,18,'New England House','N O',[],'Three storeys, six upper bays and cornice brackets in N and O. Placement bounded by the 1884 hotel lot and projected sidewalk. Back wall inferred.'),
+ ('S396','W',-11.72,147.21,158.76,16,-43.74,2,3,24,'Shop beside New England House','N O AD',[221],'Tall false front with an upper sign panel in O and projecting cornice in N. The earlier parapet is a siting guide only.'),
  ('S399','E',10.36,33.18,46.83,15,-46.42,1,5,2,'East arcade · northern shops','M AM AK',[],'M shows several bays under a continuous awning. One volume represents the unresolved division behind the posts.'),
  ('S400','E',10.52,46.92,54.97,14,-46.895,1,3,1,'East arcade · covered walk','AM AK M',[199,200],'Two ends of the earlier parapet in AM and AK. M supports a continuous colonnade here. Exact 1878 tenancy unknown.'),
  ('S401','E',10.31,55.04,66.4,18,-46.20,1,4,20,'East arcade · middle storefronts','M AK',[],'A lower parapet and a narrow run of posts continue toward Washington. Width approximates the visible roof break.'),
@@ -88,7 +87,6 @@ lots=[
  ('S123','E',9.055,109.3,120.73,21,-42.54,2,4,20,'Livery','N O AJ AG',[210],'The south parapet is visible across several dates. A broad stable opening and rear shed depth are inferred.'),
  ('S404','E',9.22,120.8,131.8,14,-44.97,1,4,18,'Low shop north of Brunswick','N O',[],'N and O show a distinct step between the tall hotel and the stable. The bracket sign faces the street in N.'),
  ('S127','E',8.9,131.89,163.39,24,-35.92,3,14,1,'Brunswick Hotel','N O AL',[252,156],'31.51 m baseline. Two floors of arched sash above storefronts and a deep corbelled cornice. The rear theatre volume is uncertain.'),
- ('S405','E',9.06,163.45,176.14,15,-45.87,1,4,2,'Main Street · east corner shops','N O AJ',[],'Low clapboard range with two distinct window groups south of the Brunswick. AJ shows the earlier Pony Saloon site. Interior divisions unknown.'),
  ('R267','E',9.473,196.055,214.38,30.50,-35.424,3,6,24,'Arlington House','AL W',[267],'Corner fixed by 267. AL looks north at the long south wall. Projected cornice ends give about 18.3 m on Commercial and 30.5 m in depth. W and AL support the building by 1881. Its presence in 1878 remains uncertain.')]
 
 def front(row,cp):
@@ -209,7 +207,7 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
    edge=(6.51 if e<91 else 6.83) if side=='E' else -8.67 if e<91 else -9.05
    awning(side,wall,s,e,z,abs(edge-wall),max(3,round(w/2.62)+1),trim)
   x,y=frame(u,v,rot,1)
-  cornice(c,y-.1,w,top-.11,trim,hotel or bank or key in ('S139','S397','S123'))
+  cornice(c,y-.1,w,top-.11,trim,hotel or bank or key in ('S139','S123'))
   if n>1:
    ledge=len(t.bins[t.tile][0])
    B(trim,c,y-.17,z+H-.15,w,.39,.2)
@@ -255,7 +253,7 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
      B(13,X+unit*((a+.5)/9-.5),y-.29,z,unit/9-.022,.12,3.16)
     sign=1 if j==1 else -1
     L(16,(X-sign*unit*.45,y-.36,z+.18),(X+sign*unit*.45,y-.36,z+2.99),.09,None,4)
-   elif j==(1 if key=='S398' else bays//2) or hotel and j%5==4 or key=='S391' and j==0:
+   elif j==bays//2 or hotel and j%5==4 or key=='S391' and j==0:
     entry(X,y-.11,z,min(3.21,H-.32))
    else:
     glass(X,y-.102,z+.46,min(unit-.57,2.86),min(3.1,H-.82),pane(),trim,True)
@@ -263,12 +261,9 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
     Z=z+H*level+.58
     wid=min(1.22,unit-.78)
     glass(X,y-.091,Z,wid,min(2.58,H-1.14),pane(),trim,False,hotel)
-    if key=='S398':
-     B(trim,X,y-.24,Z+2.74,1.81,.43,.16)
-     for sign in (-1,1):B(trim,X+sign*.7,y-.23,Z+2.45,.12,.28,.36)
   if key in fronts:
    patch=replacement(t,key,opening_start,x,y,z,w,H,trim,glass,entry)
-  title={'S127':'BRUNSWICK HOTEL','S398':'NEW ENGLAND HOUSE','S123':'LIVERY','S139':'MINERS SUPPLIES','S140':'W. A. JENNINGS','R267':'ARLINGTON HOUSE'}.get(key)
+  title={'S127':'BRUNSWICK HOTEL','S123':'LIVERY','S139':'MINERS SUPPLIES','S140':'W. A. JENNINGS','R267':'ARLINGTON HOUSE'}.get(key)
   if title:
    width=min(w-.37,len(title)*.61)
    high=z+H-.41 if n>1 else top-1.32
@@ -288,7 +283,7 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
     if j in (2,6):entry(X,y-.1,z,3.12)
     else:glass(X,y-.08,z+.83,1.19,2.48,pane(),trim)
   # Openings on the opposite return are conjectural.
-  if key in ('R267','S398','S405','S132','S121','S403'):
+  if key in ('R267','S132','S121','S403'):
    north=key in ('R267','S132','S403')
    x,y=frame(wall+(d if side=='E' else 0) if north else wall-(d if side=='W' else 0),-s if north else -e,pi if north else 0,1)
    for j in range(max(3,int(d/3.31))):
@@ -301,6 +296,9 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
    t.fittings.end()
    t.fittings.runs[key]['patch']=patch
    if key=='S139':patch['ledge']=[ledge,opening_start]
+ from building import described  # it needs this module's frame
+ for one in described('Commercial Street'):
+  one.place(t,register)
  # Projecting boards visible against the roadway in M and N.
  x,y=frame(0,0)
  for a,b in [(92,91),(94,93)]:

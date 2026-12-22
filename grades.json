@@ -133,8 +133,8 @@
  "profile": [
   [11, -51.58], [18, -51.94], [34, -52.48], [50, -52.67], [68, -52.72], [82, -52.67], [90, -52.69], [96, -52.70],
   [105, -52.67], [120, -52.53], [132, -52.48], [143, -52.39], [155, -52.11], [164, -51.95], [175, -51.84], [184, -51.68],
-  [196, -51.51], [200, -51.40], [217, -51.40], [222, -51.42], [242, -51.58]],
- "hotel_shoulder": {"note": "Local ground assumption, independent of the AH balcony.", "level": -49.30}
+  [196, -51.51], [200, -51.40], [203, -51.40], [217, -51.40], [222, -51.42], [242, -51.58]],
+ "hotel_shoulder": {"note": "Local ground assumption, independent of the AH balcony. Rises at the hotel, since N and O show Main level at the opposite corner.", "level": -49.30, "from": 199, "over": 4}
 },
 
 "south_end": {
