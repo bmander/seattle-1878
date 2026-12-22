@@ -3,7 +3,9 @@ relative to Viewfinder altitude 55. Stationing increases south from Mill.
 Wall faces and the navigable walk use the same local coordinate system.
 """
 from math import pi,sin,cos,atan2,hypot,ceil
+from pathlib import Path
 from random import Random
+import json
 from grades import FLAT, grades
 
 # The bank top step is the sole fixed vertical datum in this street study.
@@ -36,6 +38,12 @@ def section(v,z):
   return (z-drop*crown)*(1-outside)+FLAT*outside
  return [h(u) for u in cols]
 sections=[section(v,z) for v,z in grade]
+# The walk and the next shop end where the buildings fitted to photographs do.
+def fitted(key):
+ return json.loads((Path(__file__).resolve().parent/'buildings'/(key+'.json')).read_text())['sizes']
+hotel,shop=fitted('S398'),fitted('S397')
+hotel_south=round(-hotel['south'],2)
+shop_north=round(-shop['south']-shop['wide'],2)
 # Walk panels: west/east, southward limits, two plank edges, start/end Z.
 # M shows a near continuous elevated walk. N places the two Main Street
 # shoulders at different heights. No deck bridges either cross street.
@@ -51,7 +59,7 @@ walks=[
  ('W',103.1,124.26,-12.85,-8.73,-51.97,-51.85),
  ('W',124.26,136.16,-14.55,-8.73,-51.85,-51.71),
  ('W',136.16,156.92,-14.5,-8.73,-51.71,-51.4),
- ('W',156.92,185.28,-12.0,-8.73,-51.4,-51.15),
+ ('W',156.92,hotel_south,-12.0,-8.73,-51.4,-51.15),
  ('E',102.95,121,6.55,9.24,-52.16,-52.04),
  ('E',121,131.9,6.55,9.34,-52.04,-51.95),
  ('E',131.9,163.42,6.42,9.36,-51.95,-51.68),
@@ -77,7 +85,7 @@ lots=[
  ('S139','W',-13.21,124.26,129.94,13,-42.48,2,3,24,'San Francisco Store','AN N O',[92,91],'AN shows the bracketed cornice. N shows the miners’ supplies sign. The later shop name may differ.'),
  ('S140','W',-14.12,130.02,136.16,13,-44.6,1,3,2,'W. A. Jennings','AN N',[94,93],'N and AN constrain the short parapet and the tall divided glazing. The sign refers to an earlier occupant.'),
  ('S395','W',-12.17,136.23,147.13,15,-45.15,1,4,20,'West side · narrow display bays','N O',[],'N shows dark, narrow openings beyond the two-storey shop. Wall depth and exact length inferred.'),
- ('S396','W',-11.72,147.21,158.76,16,-43.74,2,3,24,'Shop beside New England House','N O AD',[221],'Tall false front with an upper sign panel in O and projecting cornice in N. The earlier parapet is a siting guide only.'),
+ ('S396','W',-11.72,147.21,shop_north,16,-43.74,2,3,24,'Shop beside New England House','N O AD',[221],'Tall false front with an upper sign panel in O and projecting cornice in N. The earlier parapet is a siting guide only.'),
  ('S399','E',10.36,33.18,46.83,15,-46.42,1,5,2,'East arcade · northern shops','M AM AK',[],'M shows several bays under a continuous awning. One volume represents the unresolved division behind the posts.'),
  ('S400','E',10.52,46.92,54.97,14,-46.895,1,3,1,'East arcade · covered walk','AM AK M',[199,200],'Two ends of the earlier parapet in AM and AK. M supports a continuous colonnade here. Exact 1878 tenancy unknown.'),
  ('S401','E',10.31,55.04,66.4,18,-46.20,1,4,20,'East arcade · middle storefronts','M AK',[],'A lower parapet and a narrow run of posts continue toward Washington. Width approximates the visible roof break.'),

@@ -9,7 +9,6 @@ pip install embreex
 """
 from collections import defaultdict
 from functools import lru_cache
-from math import radians, tan
 from pathlib import Path
 import gzip
 import json
@@ -19,6 +18,7 @@ import numpy as np
 from embreex.mesh_construction import TriangleMesh
 from embreex.rtcore_scene import EmbreeScene
 
+from cameras import Camera
 from viewfinder import photos, sizes
 
 public = Path(__file__).resolve().parent/'public'
@@ -66,7 +66,7 @@ class Model:
         left, top, right, bottom = box or (0, 0, w, h)
         u = left+(np.arange(round((right-left)*scale))+.5)/scale
         v = top+(np.arange(round((bottom-top)*scale))+.5)/scale
-        return Picture(self, letter, *rays(letter, *np.meshgrid(u, v)))
+        return Picture(self, letter, *Camera(letter).rays(*np.meshgrid(u, v)))
 
 
 class Picture:
@@ -97,16 +97,6 @@ class Picture:
         light = np.clip(normal@np.array([-.42, -.5, .76]), 0, 1)
         paint = np.array([PAINT.get(k, 205) for k in range(64)])[m.ink[tri] % 64]
         return np.where(seen, paint*(.5+.5*light+.12*np.minimum(normal[..., 2], 0)), 232).clip(0, 255).astype('u1')
-
-
-def rays(letter, u, v):
-    """Camera position and unit rays through scan pixels."""
-    q = photos[letter]
-    w, h = sizes[letter]
-    f = w/(2*tan(radians(q['fov']/2)))
-    right, up, forward = np.array(q['axes'])
-    ray = (u[..., None]-w/2)*right+(h/2-v[..., None])*up+f*forward
-    return q['cam'], ray/np.linalg.norm(ray, axis=-1, keepdims=True)
 
 
 @lru_cache(1)
@@ -147,7 +137,7 @@ def coverage(model=None, step=3):
         solid = (picture.triangle >= 0) & (model.ink[np.maximum(picture.triangle, 0)] != WATER)
         solid &= model.ink[np.maximum(picture.triangle, 0)] != HILL
         points, depth = picture.points[solid], picture.depth[solid]
-        focal = sizes[letter][0]/(2*tan(radians(photos[letter]['fov']/2)))
+        focal = Camera(letter).focal
         for site in sites:
             mine = np.zeros(len(points), bool)
             for part in site['parts']:

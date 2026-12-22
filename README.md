@@ -94,28 +94,38 @@ A building measured from photographs has one file in `buildings/`, named by its 
 
 - `sizes`, in metres, and `priors`, the expected value and spread of every size the fit may change
 - `pieces`, the walls, roofs, cornices, windows and shop fronts made from those sizes. `kit.py` draws each piece and names the points a photograph can show, from the same numbers
-- `picks`, the native scan pixels where those points appear. Use `null` for a coordinate the photograph does not give, such as the height of a post
+- `picks`, the native scan pixels where those points appear. Name an edge by the two points it joins, `"cornice left outer to cornice right outer": [[445, 21], [585, 199]]`, to say only that the edge runs through two places. Their position along it does not count. Use `null` for a coordinate of a single point that the photograph does not give
+- `touches`, a size that must meet a neighbour, written as the neighbour and an expression of its sizes: `"south": ["S398", "south+wide"]`
+- `limits`, picks with `{"min": 564}` or `{"max": …}` in place of a coordinate. They count only when the model passes them
 - `guessed`, what no photograph settles, and `fit`, the photographs that take part. Picks in any other photograph only test the result
 
-One solver fits them all. The commands need NumPy, SciPy, embreex and opencv-python-headless:
+One solver fits all these buildings together with the cameras that saw them. The commands need NumPy, SciPy, embreex and opencv-python-headless:
 
 - `python3 building.py elevation S398 N` straightens a scan onto the front wall with a grid of metres. Read first sizes here.
-- `python3 building.py fit S398` solves the sizes and lists their uncertainty, the error in each photograph and the worst picks. It marks a size that rests mostly on its prior. Add `--write` to store the sizes and update the register.
-- `python3 building.py check S398` predicts each group of picks in each photograph from all the other picks. A large error means that only one photograph shows that part.
+- `python3 picking.py N 225 20 620 330` enlarges part of a scan. Every grid line is labelled with its native pixel. Read picks here.
+- `python3 building.py snap S398` looks for the steepest change of tone beside each picked line and lists how far the line would move. Add `--write` to move the lines where at least nine tenths of the edge agrees. It can choose the wrong one of two parallel edges, so look at `compare` afterwards.
+- `python3 building.py fit` solves the sizes and lists their uncertainty, the error in each photograph and the worst picks. It marks a size that rests mostly on its prior. Add `--write` to store the sizes and cameras and update the register.
+- `python3 building.py check S398` predicts each group of picks from a fit that never saw it. The first line for each photograph takes the cameras from the neighbours alone. A large error means that only one photograph shows that part.
 - `python3 building.py compare S398` puts the scan, the model outline with the picks, and the model side by side in `build/compare/`. Add `--baked` for the town as last generated.
 - `python3 sightlines.py S398` lists the photographs that see a building and how large it appears in each.
 
-Then run `python3 town.py`, `npm run build` and `npm test`. The fit lets each scan slip a few pixels as a whole, because the shared cameras leave such errors. The slips are part of the report.
+Then run `python3 town.py`, `npm run build` and `npm test`.
+
+**Cameras.** The Viewfinder poses in `controls.json` stay as they are, and the viewer still uses them, so its photo comparison shows these buildings a few pixels off. They fit points across the whole town, which can leave a camera a few decimetres out for the houses right in front of it. `cameras.json` holds a small move and turn for each photograph that took part in a fit, with its uncertainty. The surveyed points stay fixed and pull on the solution. Changes of lens, distortion and image center were tried too. They helped with some buildings and hurt with others, so the lens keeps its Viewfinder value.
+
+N moved 0.3 m and O 0.5 m, and each turned by less than half a degree. That costs about 0.2 px RMS at the surveyed points. `fit` prints the current figures.
 
 The first block is Commercial Street north of Main, from N and O:
 
-| Site | RMS at 900 px, N and O | Held-out picks | Limits |
+| Site | RMS at 900 px, N and O | Cameras from the neighbours only | Limits |
 | --- | --- | --- | --- |
-| New England House | 1.5 and 1.7 px | 1.5 to 2.2 px for the windows | N slips 6 px. The ridge, rear depth and chimney are estimates. |
-| Furniture shop beside it | 1.2 and 1.1 px | 0.8 to 3.2 px | The south corner is tied to the hotel. |
-| East corner shops | 1.4 and 1.0 px | 1 to 15 px | O shows only the north edge, so the sizes rest on N. The covered walk in O is not modeled. |
+| New England House | 1.2 and 1.6 px | 1.6 and 1.9 px | The ridge, rear depth and chimney are estimates. |
+| Furniture shop beside it | 1.3 and 1.1 px | 1.4 and 1.2 px | The south corner is tied to the hotel. |
+| East corner shops | 1.4 and 0.8 px | 2.3 and 3.5 px | O shows only the north edge, so the sizes rest on N. The covered walk in O is not modeled. |
 
-AL gives a separate limit on New England House. Nothing on this lot rises above row 566 there, and the fitted cornice falls at rows 567 to 570.
+Positions along the street are the least certain, about ±0.4 m. The fit puts the north end of the furniture shop at station −156.2 m. The shop next door was placed separately at −156.9 m before any of these fits and now starts where the furniture shop ends. `commercial.py` reads that joint and the end of the boardwalk from the fitted files. If a new fit moves the joint, `town.py` asks for the footprint of S396 in `register.json` to be brought up to date.
+
+AL gives a separate limit on New England House. Nothing on this lot rises above row 564 there. The fitted cornice passes it by 1 to 2 px at 900 wide, which is within the error of AL itself.
 
 ### Comparing fits across the city
 
