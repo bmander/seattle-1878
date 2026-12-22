@@ -22,6 +22,11 @@ from pioneer_place import world
 
 STEP = 13
 # Land with hand-made planting, from photographs: left as it is.
+# Rows of fruit trees that the print draws in two empty blocks: x, y, height.
+# T, of about 1880, shows round crowns in rows in the first, between Third and
+# Fourth at James. In the second, at Fifth and Cherry, S and T show only low growth.
+ROWS = [(-103+9.4*i, -681+12.5*j, 3.8) for j in range(6) for i in range(8)]
+ROWS += [(91, -499+9*j, 2.2) for j in range(8)]+[(100+9*i, -498, 2.2) for i in range(7)]
 PLANTED = [(-325, 25, -870, 520), (-545, -325, -160, 304), (-490, -325, 304, 338), (-71, 112, -115, 118)]
 
 
@@ -105,9 +110,9 @@ def build(t):
     xs, ys = t.xs, t.ys
     made, taken = [], {}
 
-    def plant(kind, x, y, h, turn, wide, room=1.6):
+    def plant(kind, x, y, h, turn, wide, room=1.6, drawn=False):
         """Add a plant unless something stands there. wide is the crown's radius."""
-        if any(a <= x <= b and c <= y <= d for a, b, c, d in PLANTED):
+        if not drawn and any(a <= x <= b and c <= y <= d for a, b, c, d in PLANTED):
             return
         if any(abs(x-a) < w/2+room+wide*.5 and abs(y-b) < d/2+room+wide*.5 for a, b, w, d in built.near(x, y)):
             return
@@ -128,6 +133,10 @@ def build(t):
             h = trees.fit(x, y, h, wide, z)
             if h < 1.2:
                 return
+        else:
+            h = trees.clear(x, y, h, wide)
+            if not h:
+                return
         for cam, mark in seen.near(x, y):
             u, v = mark[0]-cam[0], mark[1]-cam[1]
             k = ((x-cam[0])*u+(y-cam[1])*v)/(u*u+v*v or 1)
@@ -140,6 +149,10 @@ def build(t):
                    lambda x, y: not any(abs(x-a) < w/2+2 and abs(y-b) < d/2+2 for a, b, w, d in built.near(x, y))
                    and all(gap(x, y, p, q) > w+1.5 for p, q, w in ways.near(x, y)))
     taken.update({(floor(x/8), floor(y/8)): [(x, y, 1)] for _, x, y, *_ in made})
+
+    rng = Random(1878)
+    for x, y, h in ROWS:
+        plant('Fruit', x+rng.uniform(-.8, .8), y+rng.uniform(-.8, .8), h*rng.uniform(.8, 1.2), rng.uniform(0, 6), .42*h, drawn=True)
 
     # Fruit trees, a shade tree and currant bushes around the dwellings.
     for site in houses.sites():

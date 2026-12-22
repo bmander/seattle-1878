@@ -4,6 +4,7 @@ Dimensions between the surveyed controls are interpretations."""
 from math import pi,cos,sin
 from random import Random
 import methodist
+import trees
 from grades import grades
 
 def replaced(x,y):
@@ -448,6 +449,9 @@ def build(t):
  # Dark winter fruit trees. Each crown grows from the ground at that lot.
  # Trunk, branch forks and fine twigs are independent of the view direction.
  def orchard(x,y,height,dense):
+  height=trees.clear(x,y,height,.42*height+.5)
+  # A tree without room shrinks to a twig, so that the draws stay in step.
+  if not height:height=.1
   h=land(x,y);frame(x,y,0,1)
   t.block(x,y,.29,.29)
   root=(x,y,h-.38)

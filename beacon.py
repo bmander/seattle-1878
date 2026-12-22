@@ -11,6 +11,7 @@ from scipy.interpolate import RBFInterpolator, RegularGridInterpolator, LinearND
 from scipy.spatial import Delaunay
 from pioneer_place import world, local
 from grades import TIDE, grades
+from trees import clear
 
 hill=grades["beacon_hill"]
 
@@ -86,6 +87,11 @@ for i in np.flatnonzero((x>=gas.L)&(x<=gas.R)&(y>=gas.B)&(y<=gas.T)):
 gap=np.hypot(np.maximum(0,np.maximum(gas.L-x,x-gas.R)),np.maximum(0,gas.B-y))
 for i in np.flatnonzero((gap>0)&(gap<92)):
  z[i]+=float(fade(1-gap[i]/92))*(gas.grade(x[i],y[i])-z[i])
+# East of the beach the relief meets the last row of the walkable town.
+from houses import land as street
+rim=np.flatnonzero((y==T)&(x>=gas.R));rim=rim[np.argsort(x[rim])];rim=x[rim],z[rim].copy()
+for i in np.flatnonzero((x>gas.R)&(x<=155)&(y>T-80)):
+ z[i]+=float(fade(1-(T-y[i])/80))*(street(x[i],T)-np.interp(x[i],*rim))
 height=LinearNDInterpolator(tri,z)
 def land(u,v):return float(height(*world(u,v)))
 for j,q in views.items():
@@ -118,7 +124,8 @@ marks=dict(ground=len(faces))
 trees=[]
 def fir(u,v,H):
  x,y=world(u,v)
- trees.append([x,land(u,v)-.6,-y,H+.6])
+ H=clear(x,y,H,.33*H)
+ if H:trees.append([x,land(u,v)-.6,-y,H+.6])
 def face(k,*ps):
  n=len(verts)
  for u,v,z in ps:

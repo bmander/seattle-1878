@@ -377,7 +377,7 @@ The Viewfinder camera for AU remains at 47.594749197° N, 122.318337529° W, ele
 * The 17 forms include extensions and sheds. Eight have direct roof controls. The others use the apparent foot of the wall in AU, the fitted ground, or adjacency to a controlled building. These scenery components are separate from the walkable building register. Individual stumps, brush, fences and paths interpret the photograph. The later coal track meets the yard at the model's existing deck height of −51.16 m. Its continuation follows the photographed bend, with clearance for the shore buildings.
 * The wider hillside is interpolated. Neither the new surface nor the other station dates establish a precise 1878 contour map. The view toward town remains incomplete, particularly the later piers and rows of houses.
 
-Run `python beacon.py` from the project root with NumPy and SciPy after changing the regional grid or camera data. It reads the archived points in `source-index.json` and the poses in `public/survey/mill-study.html`, checks 37 terrain sightlines and writes `public/distance/beacon.gz`. The pack header includes the building dimensions and control references. The connecting yard track is in `peninsula.py`, built by `python town.py`. Run `npm run build` and `npm test` to rebuild the viewer and check the packed camera clearance and roof locations.
+Run `python beacon.py` from the project root with NumPy and SciPy after changing the regional grid or camera data. It reads the archived points in `source-index.json` and the poses in `public/survey/mill-study.html`, checks 37 terrain sightlines and writes `public/distance/beacon.gz`. The pack header includes the building dimensions and control references. The slope meets the last row of the walkable town, so run it after `town.py` when that row changes. The connecting yard track is in `peninsula.py`, built by `python town.py`. Run `npm run build` and `npm test` to rebuild the viewer and check the packed camera clearance and roof locations.
 
 ## The Lava Beds · looking north on South Second
 
@@ -434,8 +434,8 @@ The reconstruction interprets late 1878. The plan covers Felker House and 16 add
 * [AS](http://127.0.0.1:3000/?place=king&photo=AS&split=1) and [AT](http://127.0.0.1:3000/?place=works&photo=AT&split=1) correspond to the [right](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/3207) and [left](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/3204) portions of Peiser’s panorama dated October 15, 1880. The depot ridge (55, 56), factory eave, sign and stack (35, 39, 40, 52) and ramp (37) constrain the yard. [AU](http://127.0.0.1:3000/?place=depot&photo=AU&split=1) gives a view across the flats.
 * [Jackson wharf, 1882](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1443) and the [coal trestle, 1883](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1524) help place the trees, bank and approach. The foot of one tree is control 294, seen only from the north. AQ and AL place its crown closer to the Felker House. The later tower and outer sawmill are omitted. The 1884 and 1888 sheets at [Seattle time map](https://bmander.com/seamap) inform dimensions and setbacks.
 * **The camera of AS.** Viewfinder solved AS from five points of the yard, and they left its lens and tilt free. Its pose put the bare piles of the Beacon Hill trestle 12 pixels (at 900 wide) from their course in W and AU, the end of the engine house 58 pixels from where AQ sees it, and the foot of the depot too high by 34 of 1500 pixels. `fit_yard.py` solves it again. It adds the west gable of the depot, the plumb of its wall and the three-foot gauge of the tracks, and moves the five points with the camera, held by AQ and AU. A first fit leaves out the trestle, the engine house and the gas holder of the print. It meets them to 1.5 pixels, 7 pixels and 18 m. The pose in `cameras.json` uses the trestle and the engine house as well. The eye moves 5 m, the tilt by a degree and a half, and the lens is a quarter longer. The place along the line of sight is still uncertain by about 8 m.
-* **The yard.** The plan of the decks comes from AS, laid out on the level of the yard at −51.16 m. The gauge of its rails there measures 0.89 m, close to three feet. The main deck is 11 m wide, with open water north and south of it, a plank street from the lots, and lumber decks south of the tracks. The curved tracks, switches, dark board shop (S413), outhouse, white house (S1698), board shed, office and barn (S1920) follow AS. The west and north walls of the barn fall on its lot on the map of 1884. The raised coal track beside the pool is in AS and AQ only, and nothing tells whether it stood in 1878.
-* **1878 and 1880.** W, of 1877 to 1879, has open water where AS has the two-storey depot (S419), and the print of 1878 draws two lower sheds by the plank street instead (S1921, S1699). The walk has the sheds. AS, AT, AQ, AU and U have the depot. AQ of 1883 has a dark store at the foot of Commercial (S410). AS has planking and open deck there, so the store appears with AQ only. The pier north of the pool is stripped to its caps in AS. The print still draws it planked, and so does the walk.
+* **The yard.** The plan of the decks comes from AS, laid out on the level of the yard at −51.16 m. The gauge of its rails there measures 0.89 m, close to three feet. The main deck is 11 m wide, with open water north and south of it, a plank street from the lots, and lumber decks south of the tracks. The curved tracks, switches, dark board shop (S413), outhouse, white house (S1698), board shed, office (S422) and barn (S1920) follow AS. The west and north walls of the barn fall on its lot on the map of 1884. The raised coal track beside the pool is in AS and AQ only, and nothing tells whether it stood in 1878.
+* **1878 and 1880.** W, of 1877 to 1879, has open water where AS has the two-storey depot (S419), and the print of 1878 draws two lower sheds by the plank street instead (S1921, S1699). The walk has the sheds. AS, AT, AQ, AU and U have the depot. AQ of 1883 has a dark store at the foot of Commercial (S410). AS has planking and open deck there, so the store appears with AQ only. The engine house (S420), a cabin (S421), the office (S422) and the barn (S1920) are not on the print either, and no view of 1878 shows them. They show only with the photographs of 1880 and later. Two stores (S2140, S2141) and a house (S2142) of the print stand in the walk and are hidden in those photographs. `eras.py` holds the marks for all of this. The pier north of the pool is stripped to its caps in AS. The print still draws it planked, and so does the walk.
 * **The coal wharf.** W and AQ show a low deck at the level of the yard and, along its south side, a single high track that climbs from the yard to about 9.5 m above the tide. W follows both out to some 320 m from the yard. The number of tracks on the low deck is from AQ of 1883.
 * The line of 1877 left the yard by its southeast corner. No photograph shows how its track crossed the deck. The curve here is the easiest one that clears the sheds.
 * The waterline shows a single tide. The beach profile, yard elevations, pile heights, track curves and construction state are estimates. The Dexter Horton bank step (82) remains the sole fixed street benchmark. The model does not use timber building heights to determine the grade.
@@ -642,9 +642,17 @@ Streets and cleared land beyond the surveyed streets come from Glover's print of
 
 `trees.py` then tests every tree against F, S, V, W and G, the five photographs that look over the town. `trees.json` outlines the dark masses of foliage in each. A tree that would stand before a wall, a roof or the sky in one of them is made lower, or left out. This applies to the hand-placed trees as well. About one tree in nine is left out for this reason and as many are lowered. Run it after `town.py` when houses or plants have moved, then run `town.py` again.
 
+No crown grows into a house. `clear()` in `trees.py` measures the room between a trunk and the nearest wall. Beside a house a tree is narrower or lower, and it is left out if less than a quarter of it would remain. `npm test` checks every footprint.
+
+Two orchards follow the print directly. It fills the block between Third and Fourth south of James with rows of fruit trees, and T shows round crowns in rows there. At Fifth and Cherry it draws small trees along two sides of a block. The photographs show only low growth there, so these are young trees.
+
 ### Where the photographs and the print disagree
 
-Of the 964 buildings that we count on the print, 961 have a place in the model. The records of the other three, J174, N89 and C184 in `glover/`, say why they are left out. A second pass over the whole print, with every counted building marked, added eight to the first count. Three of those already stood in the model.
+Of the 964 buildings that we count on the print, 957 stand in the walk. They share 929 buildings of the model, because the print often draws a wing or a neighbour as a house of its own. Seven are left out: C184, N89, H169, H170 and H197 to H199. Photographs of 1878 show their ground without them, and their records in `glover/` say which. `npm test` prints these numbers and fails if a building of the print is left out without a reason.
+
+J148 and J149, two stores at the foot of Commercial, and J174, a house on its east side, were left out until now. W has none of them, but trees and nearer roofs hide most of that ground. W also shows open bay where the print and AQ have the sash works (S423, S1700), so W is older than the works, and the photograph says nothing of the ground as Glover drew it. The print stands, and the three are built as S2140, S2141 and S2142. AS shows bare planking there in October 1880, so the photographs of 1880 and later hide them.
+
+A second pass over the whole print, with every counted building marked, added eight to the first count. Three of those already stood in the model.
 
 A [newspaper notice of Glover’s sketch](https://pauldorpat.com/2009/10/13/another-edge-clipping-1878/) gives it “more than 1,200 buildings”. The count here takes a house and its wings as one building. Counted by separate roofed blocks, with each wing, addition and shed by itself, the same buildings come to 1,202. The notice may have counted that way. We have found no list of the buildings of 1878 to prove it.
 
@@ -667,6 +675,39 @@ S241, S242 and S243 were early guesses at gables in R. That photograph, of Janua
 F, of June 1878, shows a fence, a garden or grass where the print puts S882, S883, S1354 and S1355. A place read from the print can be 12 m out, and trees and roofs hide ground that near. So the four stay. S883 now stands farther up the slope, where F shows a small gable. The other three keep the place in the print, and their records say it.
 
 Of the 704 houses in `houses/`, 550 rest on the print alone for their shape. Their doors, windows and heights are guesses, and each record says which.
+
+### The numbers on the print
+
+The legend of the print names 18 buildings and places by number and two by letter. The numbers were read again on the print itself.
+
+| Number | Name in the legend | Building |
+| --- | --- | --- |
+| 1 | Congregational Church | S002 |
+| 2 | Methodist Church | S001 |
+| 3 | Presbyterian Church | S012 |
+| 4 | Episcopal Methodist Church | S218 |
+| 5 | Baptist Church | S219 |
+| 6 | Episcopal Church | S1046 |
+| 7 | Catholic Church | S306 |
+| 8 | Court House | S1048 |
+| 9 | University | S370 |
+| 10 | High School | S000 |
+| 11 | Public schools | S050, S691, S1353 |
+| 12 | Masonic Hall | S500 |
+| 13 | Odd Fellows’ Hall | S076 |
+| 14 | Y.M.C.A. rooms | S064 |
+| 15 | Fire engine house | S1026 |
+| 16 | Council Chamber | not found |
+| 17 | Gas works | S450 |
+| 18–20 | Lake Union, Lake Washington, Cascade Mountains | |
+| A | Puget Sound Business College | S082 |
+| B | Seattle and Walla Walla Railroad | the yard at King Street |
+
+We could not find a 16 on this copy of the print. A blot covers Second near James, where the number may have been. No building carries the name of the Council Chamber until another copy settles it.
+
+### Ships and trains
+
+`bay.py` builds the ships and trains of the walk. Two of the ships are in W: a large ship at the end of the coal trestle and a bark near Seneca. Both show in W as well. All others come from the print: two ships at the Pike Street coal wharf and one at anchor, a schooner at the southern wharf, a steamer off Yesler’s wharf and another in the bay, two sternwheelers, and a side-wheeler lettered J. B. Libby. The print also draws a coal train on the high track, a passenger train on the first trestle, small coal cars with roofs on the wharf at Pike, and a train on the lake railway near Pike and Fifth. Glover used such things as signs of trade. Their places are his, and their build is typical of the time. No photograph except W shows any of them, so the photo views hide them. Every vessel floats at the tide of the model. `npm test` checks that each lies clear of the wharves and of the others.
 
 ### Two plates from Denny Hill, 1882
 
@@ -726,7 +767,7 @@ The slope below Front is logged and bare in all three. How much of it was cut by
 
 ### The coal wharf at Pike Street
 
-`coal_wharf.py` builds S698, the wharf of the Seattle Coal and Transportation Company. [Peterson's view of about 1876](https://pauldorpat.com/peterson-pike-wharf-c76web/) shows a low deck on piles, a trestle above it for the coal cars, and a long bunker at the outer end. Glover's print of 1878 gives its place, its length of about 270 m and the bend toward the incline. Heights and timbers are estimates. The accounts of its end differ: [PCAD](https://pcad.lib.washington.edu/building/20069) has shipworm bring it down in 1877, and [Paul Dorpat](https://pauldorpat.com/2010/07/18/seattle-now-then-pike-pier/) has it abandoned in 1878. The print draws it whole, so it stands in the model.
+`coal_wharf.py` builds S698, the wharf of the Seattle Coal and Transportation Company. [Peterson's view of about 1876](https://pauldorpat.com/peterson-pike-wharf-c76web/) shows a low deck on piles, a trestle above it for the coal cars, and a long bunker at the outer end. Glover's print of 1878 gives its place, its length of about 270 m and the bend toward the incline. Heights and timbers are estimates. The accounts of its end differ: [PCAD](https://pcad.lib.washington.edu/building/20069) has shipworm bring it down in 1877, and [Paul Dorpat](https://pauldorpat.com/2010/07/18/seattle-now-then-pike-pier/) has it abandoned in 1878. The print draws it whole, so it stands in the model. The print also ends the wharf in an arm to the north. Its length over the water there is not to scale, so 36 m is an estimate.
 
 ## Cartography and dating
 

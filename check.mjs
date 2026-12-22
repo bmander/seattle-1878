@@ -291,7 +291,12 @@ function gap(a, b) {
   assert.equal(new Set(drawn.map(r=>r.id)).size, drawn.length);
   for (const r of drawn.filter(r=>r.is))
     assert(r.is==="absent" ? r.why && ["photograph","document","map"].includes(r.source) : known.get(r.is)?.parts, `Print ${r.id} is ${r.is}`);
-  console.log(`Verified ${Object.keys(houses).length} houses, ${drawn.filter(r=>r.is).length} of ${drawn.length} buildings of the 1878 print`);
+  const open = drawn.filter(r=>!r.is), absent = drawn.filter(r=>r.is==="absent"), built = drawn.filter(r=>r.is && r.is!=="absent");
+  assert.deepEqual(open.map(r=>r.id), [], "Print buildings without an answer");
+  assert.deepEqual(absent.map(r=>r.id).sort(), ["C184", "H169", "H170", "H197", "H198", "H199", "N89"], "README names every building that is left out");
+  // The building of a print entry stands in the walk, not only in the photographs of 1880 and later.
+  for (const r of built) assert(!houses[r.is]?.since, `Print ${r.id} is ${r.is}, which is later`);
+  console.log(`Verified ${Object.keys(houses).length} houses. Of ${drawn.length} buildings of the 1878 print ${built.length} stand, as ${new Set(built.map(r=>r.is)).size} buildings. Left out on purpose: ${absent.map(r=>r.id).join(", ") || "none"}`);
 }
 const world = extend(makeTerrain(campus.getObjectByName("land"), meta.trees), map);
 function northWalk(x) {
@@ -609,6 +614,64 @@ for (let id of map.tiles) checkLamps(load("coast/" + id + ".bin")[0]);
 assert.equal(seen.size, 4);
 console.log("Four downtown lamps, including both measured poles");
 console.log(map.tiles.length, "detail files decoded and validated");
+// No crown or bush grows into a house. trees.py narrows or drops those that would.
+{
+  const parts = map.inventory.flatMap((s) => (s.parts || []).map(([x, y, w, d, a = 0]) =>
+    ({ id: s.id, x, y, w, d, c: Math.cos(a), s: Math.sin(a), roof: -1000, leaves: [] })));
+  const cells = new Map();
+  for (const p of parts) {
+    const reach = Math.hypot(p.w, p.d) / 2;
+    for (let i = Math.floor((p.x - reach) / 10); i <= (p.x + reach) / 10; i++)
+      for (let j = Math.floor((p.y - reach) / 10); j <= (p.y + reach) / 10; j++) {
+        const key = i + "," + j;
+        if (!cells.has(key)) cells.set(key, []);
+        cells.get(key).push(p);
+      }
+  }
+  const leaf = new Set([37, 38, 40, 52, 53]), ground = new Set([39, 41, 45, 46]);
+  for (const id of ["base", ...map.tiles.filter((id) => id.endsWith("_1"))])
+    for (const { geometry } of load("coast/" + id + ".bin")[0].children) {
+      const p = geometry?.attributes.position, ink = geometry?.attributes.ink;
+      if (!ink) continue;
+      for (let i = 0; i < p.count; i++) {
+        const k = ink.getX(i), x = p.getX(i), y = -p.getZ(i), h = p.getY(i);
+        if (ground.has(k % 64)) continue;
+        for (const q of cells.get(Math.floor(x / 10) + "," + Math.floor(y / 10)) || []) {
+          const u = Math.abs(q.c * (x - q.x) + q.s * (y - q.y)), v = Math.abs(q.c * (y - q.y) - q.s * (x - q.x));
+          if (leaf.has(k % 64)) {
+            if (u < q.w / 2 - 0.6 && v < q.d / 2 - 0.6) q.leaves.push(h);
+          } else if (u < q.w / 2 && v < q.d / 2) q.roof = Math.max(q.roof, h);
+        }
+      }
+    }
+  const grown = parts.filter((q) => q.leaves.some((h) => h < q.roof - 0.5)).map((q) => q.id);
+  assert(parts.filter((q) => q.roof > -1000).length > 900);
+  assert.deepEqual(grown, [], "Plants inside houses");
+  console.log("Verified", parts.length, "footprints clear of leaves");
+}
+// Ships float at the tide, clear of the wharves and of each other.
+{
+  const ships = map.bay;
+  const docks = map.docks.map(([a, b, c, d]) => [(a + c) / 2, (b + d) / 2, c - a, d - b]);
+  const hulls = ships.map(({ name, bow, stern, beam }) => {
+    const n = 24;
+    return { name, beam, line: Array.from({ length: n + 1 }, (_, i) => bow.map((v, k) => v + ((stern[k] - v) * i) / n)) };
+  });
+  assert(hulls.length >= 10);
+  const boxes = [...map.inventory.flatMap((s) => (s.parts || []).map((p) => [...p, s.id])), ...docks.map((p) => [...p, 0, "dock"])];
+  for (const { name, beam, line } of hulls) {
+    for (const [x, y] of line)
+      for (const [a, b, w, d, turn = 0, id] of boxes) {
+        const c = Math.cos(turn), s = Math.sin(turn);
+        const u = Math.abs(c * (x - a) + s * (y - b)) - w / 2, v = Math.abs(c * (y - b) - s * (x - a)) - d / 2;
+        assert(Math.hypot(Math.max(0, u), Math.max(0, v)) > beam / 2, name + " touches " + id);
+      }
+    for (const other of hulls)
+      if (other.name !== name)
+        assert(Math.min(...line.flatMap(([x, y]) => other.line.map(([u, v]) => Math.hypot(x - u, y - v)))) > (beam + other.beam) / 2, name + " and " + other.name);
+  }
+  console.log("Verified", hulls.length, "vessels clear of wharves");
+}
 // Check the new downhill building lots against oriented footprints and street edges.
 {
   const { first, homes, sheds, plants, rays } = map.slope;
@@ -1681,14 +1744,17 @@ for(const id of ["S432","S433"]){
 }
 assert(world.clear(...uv(98,-279),...uv(98,-216)));
 assert(world.clear(...uv(98,-257),...uv(110,-257)));
-// AS has no store S410, so it is later than October 1880. The depot S419 was
-// built after W, over open water. Neither stands in the walk of 1878.
+// AS has no store S410, so it is later than October 1880. The depot S419, the
+// engine house S420, the cabin S421, the office S422 and the barn S1920 are not
+// on the print. None stands in the walk of 1878. The depot was built over water,
+// and the two stores of the print stand on the ground of S410, so that ground is
+// closed all the same. The others leave open deck or ground.
 const yardSites=map.inventory.filter(s=>/^S4(0[7-9]|1[0-9]|2[0-3])$/.test(s.id));
 assert.equal(yardSites.length,16);
 for(const site of yardSites){
- for(const [x,y] of site.parts)assert.equal(world.valid(x,y),site.id==="S410",site.id+" collision");
+ for(const [x,y] of site.parts)assert.equal(world.valid(x,y),["S420","S421","S422"].includes(site.id),site.id+" collision");
 }
-for(const id of ["S1921","S1699","S1920"]){
+for(const id of ["S1921","S1699","S2140","S2141","S2142"]){
  const site=map.inventory.find(s=>s.id===id);
  for(const [x,y] of site.parts)assert(!world.valid(x,y),id+" collision");
 }
@@ -2260,7 +2326,9 @@ assert(sound.height(-4250, 0) > 40 && sound.height(636, 0) > 75);
   for (const [kind, x, y] of map.foliage) {
     assert(["Fir", "Fruit", "Maple", "Alder", "Brush", "Stump", "Log", "Snag", "Young"].includes(kind));
     // Only a photograph puts a plant on the ground that photographs cover.
-    assert(!(x > -325 && x < 25 && y > -870 && y < 520) || placed(kind, x, y), "Plant without a photograph at " + [x, y]);
+    // The orchard of the print between Third and Fourth at James is the exception.
+    const orchard = x > -106 && x < -34 && y > -684 && y < -616;
+    assert(orchard || !(x > -325 && x < 25 && y > -870 && y < 520) || placed(kind, x, y), "Plant without a photograph at " + [x, y]);
     assert(!parts.some(([a, b, w, d]) => Math.abs(a - x) < w / 2 && Math.abs(b - y) < d / 2), "Plant in a house at " + [x, y]);
   }
   console.log("Verified", off.length, "street heights, RMS", rms.toFixed(1), "m, and", map.foliage.length, "plants");

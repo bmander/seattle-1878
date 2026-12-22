@@ -7,6 +7,7 @@ from math import pi,sin,cos
 from pioneer_place import world, angle
 from inventory import save_sites
 from grades import FLAT
+import trees
 
 N,E,W,A,B,C,D=json.loads(Path('public/survey/main-roofs.json').read_text())['corners']
 # Centre, width across the gable, ridge length, angle, peak and drip line.
@@ -126,6 +127,7 @@ def build(t,frame,register,barrier,glass,entry,walks):
                (65.73,-173,2.61),(73.67,-171.8,3.07)]:
   t.chunk()
   z=FLAT
+  H=trees.clear(*t.transform(x+U,y+V),H,.4*H)
   if H>5:
    barrier(x+U,y+V,.35,.35)
    rod(39,(x+U,y+V,z-.53),(x+U+.16,y+V,z+H*.74),.019*H,.0045*H,7)
@@ -141,7 +143,7 @@ def build(t,frame,register,barrier,glass,entry,walks):
     w=H*rng.uniform(.12,.19)
     u=X+cos(a)*w*.44;v=Y+sin(a)*w*.44;k=K+rng.uniform(-.45,.45)*w
     dx=cos(a)*w;dy=sin(a)*w
-    face(53,(u-dx,v-dy,k-w,0,0,j%8),(u+dx,v+dy,k-w,255,0,j%8),
+    if H:face(53,(u-dx,v-dy,k-w,0,0,j%8),(u+dx,v+dy,k-w,255,0,j%8),
             (u+dx,v+dy,k+w,255,255,j%8),(u-dx,v-dy,k+w,0,255,j%8))
  for a,b,v in [(49,55.42,-174.96),(57.67,63.8,-174.96),(48.92,63.7,-155.4),(65.7,74.9,-155.4)]:
   t.chunk(x+a,y+v,1)

@@ -55,6 +55,37 @@ vec3 mist(vec3 col,vec3 delta,float level) {
 }
 `;
 
+// Ground of the outskirts, laid over the woods of the relief: scrub near the
+// town, cleared fields and wagon tracks. The relief east of the town and the
+// slope of Beacon Hill both use it, so neither ends in a line against the town.
+const outskirts = `
+uniform sampler2D outskirts;
+uniform vec4 reach;
+vec3 tame(vec3 col,vec3 p,float h,float light,float tuftAt){
+  vec2 at=vec2(p.x,-p.z),st=(at-reach.xy)/reach.zw;
+  if(st.x<=0.||st.x>=1.||st.y>=1.||at.y<-1350.)return col;
+  vec3 use=st.y>0.?texture2D(outskirts,st).rgb:vec3(0.);
+  float tuft=tuftAt*.6+noise(p.xz*.83)*.4;
+  vec3 field=mix(vec3(.058,.066,.05),vec3(.134,.14,.098),tuft)*(.8+.5*light);
+  // Undergrowth between the trees and on the bluff, like the ground of the town.
+  float rim=min(min(st.x,1.-st.x),1.-st.y);
+  vec3 scrub=mix(vec3(.046,.052,.036),vec3(.112,.113,.07),tuft)*(.8+.5*light);
+  // The turf of the town, in shaders.js, goes on past its edge and fades out.
+  float past=max(max(at.x-155.,at.y-700.),max(-944.-at.y,-325.-at.x));
+  float patches=noise(at*.31)+.48*noise(at*1.41)-.74;
+  float straw=smoothstep(.2,.94,noise(at*vec2(3.7,1.54))*.46+.54*noise(at*.83)+patches*.3);
+  vec3 turf=mix(vec3(.016,.038,.042),vec3(.168,.17,.125),straw)*(.8+.5*light);
+  float near=1.-smoothstep(15.,190.,past+30.*(tuftAt-.5));
+  field=mix(field,turf,near);scrub=mix(scrub,turf,near);
+  col=mix(col,scrub,mix(.85,1.,near)*smoothstep(0.,.12,rim)*(1.-smoothstep(980.,1350.,-at.y))*smoothstep(1.5,5.,h));
+  vec3 dirt=vec3(.205,.196,.196)*(.66+.4*light)*(.72+.5*noise(p.xz*vec2(.61,.53)));
+  col=mix(col,field,smoothstep(.08,.6,use.g+.25*(tuft-.5)));
+  // Brush, burnt and logged ground.
+  col*=1.-.5*smoothstep(.2,.7,use.b+.6*(tuft-.5));
+  return mix(col,dirt,smoothstep(.3,.75,use.r+.3*(tuft-.5)));
+}
+`;
+
 // A small alpha atlas drawn once from seeded, forked branch strokes.
 // Single vertical cards keep the visible canopy attached to the slope.
 // Irregular crowns for the volunteer hardwoods and fruit trees. Alpha keeps
@@ -372,9 +403,8 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     fragmentShader:
       fractal +
       air +
+      outskirts +
       `varying vec3 p;
-  uniform sampler2D outskirts;
-  uniform vec4 reach;
   void main(){
     vec3 delta=p-cameraPosition;
     float d=length(delta),h=p.y+54.65+dot(p.xz,p.xz)/14700000.;
@@ -388,21 +418,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     vec3 col=vec3(.075,.102,.142)*(.45+1.03*forest+.42*light);
     col+=vec3(.115,.101,.058)*smoothstep(.61,.87,texture2)*exp(-d*.0004);
     col=mix(vec3(.284,.261,.253)*(.44+.68*texture1),col,smoothstep(.7,5.3,h));
-    vec2 st=(vec2(p.x,-p.z)-reach.xy)/reach.zw;
-    if(st.x>0.&&st.y>0.&&st.x<1.&&st.y<1.){
-      vec3 use=texture2D(outskirts,st).rgb;
-      float tuft=tuftAt*.6+noise(p.xz*.83)*.4;
-      vec3 field=mix(vec3(.058,.066,.05),vec3(.134,.14,.098),tuft)*(.8+.5*light);
-      // Undergrowth between the trees and on the bluff, like the ground of the town.
-      vec2 rim=min(st,1.-st);
-      vec3 scrub=mix(vec3(.046,.052,.036),vec3(.112,.113,.07),tuft)*(.8+.5*light);
-      col=mix(col,scrub,.85*smoothstep(0.,.12,min(rim.x,rim.y))*smoothstep(1.5,5.,h));
-      vec3 dirt=vec3(.205,.196,.196)*(.66+.4*light)*(.72+.5*noise(p.xz*vec2(.61,.53)));
-      col=mix(col,field,smoothstep(.08,.6,use.g+.25*(tuft-.5)));
-      // Brush, burnt and logged ground.
-      col*=1.-.5*smoothstep(.2,.7,use.b+.6*(tuft-.5));
-      col=mix(col,dirt,smoothstep(.3,.75,use.r+.3*(tuft-.5)));
-    }
+    col=tame(col,p,h,light,tuftAt);
     // Bare clay where the sea cuts into the land.
     float raw=smoothstep(.1,.24,1.-n.y)*smoothstep(1.5,5.,h)*smoothstep(26.,9.,h)*smoothstep(.44,.68,noise(p.xz*vec2(.031,.027))*.7+.3*tuftAt);
     col=mix(col,vec3(.262,.249,.236)*(.5+.4*light)*(.7+.6*texture1),.8*raw);
@@ -439,7 +455,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     gl_FragColor=vec4(mist((vec3(.064,.092,.125)+shrub*sampleTree.r*vec3(.098,.104,.07))*tone,p-cameraPosition,p.y+54.65),1.);
   }`,
   });
-  const patch = beacon(slope, scene, fractal + air);
+  const patch = beacon(slope, scene, fractal + air + outskirts, { outskirts: world.outskirts, reach: world.reach });
   const forest = addGrove(scene, trees, patch.forest), logged = addGrove(scene, trees, patch.grove);
   function slopes(photo) {
     const state = slopeState(photo);
@@ -523,7 +539,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   // The two passes keep separate depths. Draw the hills into that of the town
   // without colour, so that they hide what stands behind and below them.
   const unseen = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide });
-  const cover = hills.map(shape => {
+  const cover = [...hills, patch.hill].map(shape => {
     const hill = new T.Mesh(shape, unseen);
     hill.name = "Hidden by hills";
     hill.renderOrder = -10;

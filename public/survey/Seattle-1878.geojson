@@ -1451,12 +1451,12 @@
    },
    "properties": {
     "id": "S076",
-    "name": "Bracketed store on Front",
+    "name": "Odd Fellows’ Hall · bracketed store on Front",
     "district": "Waterfront",
     "stage": "control",
     "control_ids": "4Z6PJW4YTKNXI",
     "views": "A C H",
-    "notes": "C and H show a two-storey front under a bracketed cornice. Point 196 is its north corner. The model had it as the south corner, and the store stood 10 m too far north. The low part behind is the lean-to of the wharf views. Windows under the canopy are inferred.",
+    "notes": "C and H show a two-storey front under a bracketed cornice. Point 196 is its north corner. The model had it as the south corner, and the store stood 10 m too far north. The low part behind is the lean-to of the wharf views. Windows under the canopy are inferred. The number 13 on the print of 1878, Odd Fellows’ Hall, stands at the south side of this pair of tall gables. Which floor the lodge used is unknown.",
     "source": ""
    }
   },
@@ -1499,7 +1499,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "A C",
-    "notes": "A looks down on its shingle roof, its white corner board and the dark clapboards of its north wall. C shows the end of its lower cornice. A and C agree on the top at -40.9. The shop front is not seen. The two-storey shop once modelled south of point 195 is open ground in C and H.",
+    "notes": "A looks down on its shingle roof, its white corner board and the dark clapboards of its north wall. C shows the end of its lower cornice. A and C agree on the top at -40.9. The shop front is not seen. The two-storey shop once modelled south of point 195 is open ground in C and H. The print of 1878 draws a second tall gable here and sets the number 13, Odd Fellows’ Hall, beside the pair. A and C show a low store, so the hall is given to S076.",
     "source": ""
    }
   },
@@ -1652,7 +1652,7 @@
     "stage": "control",
     "control_ids": "B5YLVYAOW4M3G WDWRYC5DD6TXE FDQBMX4DWXCEK",
     "views": "A E H M N O AI AM",
-    "notes": "E, of January 1878, shows three hooded windows between a bracketed cornice and a canopy. H shows the shingle roof and the chimney behind it. The front is 9.3 m wide in both. H follows the roof back for 10 m at least. The rear part is known from the wharf views.",
+    "notes": "E, of January 1878, shows three hooded windows between a bracketed cornice and a canopy. H shows the shingle roof and the chimney behind it. The front is 9.3 m wide in both. H follows the roof back for 10 m at least. The rear part is known from the wharf views. E also shows a tall flagstaff behind the cornice, with a brace. Its top is outside the picture, so 8 m is the least height.",
     "source": ""
    }
   },
@@ -1733,12 +1733,12 @@
    },
    "properties": {
     "id": "S082",
-    "name": "Elephant Store",
+    "name": "Elephant Store · Puget Sound Business College",
     "district": "Front Street",
     "stage": "control",
     "control_ids": "ZYEQ3ELXUMMA6 ZSHTG7VSBQIJG",
     "views": "A C G H S T",
-    "notes": "S shows five narrow sash in one row upstairs and a pale band under them. G reads the board over the two south windows and shows a heavy bracketed cornice. The front runs south to the clock shop. The shop front below, the roof and the depth are inferred.",
+    "notes": "S shows five narrow sash in one row upstairs and a pale band under them. G reads the board over the two south windows and shows a heavy bracketed cornice. The front runs south to the clock shop. The shop front below, the roof and the depth are inferred. The letter A on the print of 1878 gives the building to the Puget Sound Business College. The college probably had the upper floor.",
     "source": ""
    }
   },
@@ -6201,7 +6201,7 @@
     "stage": "control",
     "control_ids": "NSDH6QBXL33S2 JU53PAB6RJ7GS",
     "views": "F M N O P U V X Y AD AH AI AJ AL AM AV AZ BA",
-    "notes": "",
+    "notes": "Number 9, University Building, on the print of 1878.",
     "source": ""
    }
   },
@@ -7381,7 +7381,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "E K",
-    "notes": "The front roof triangle is fitted in the January 1878 view E and eastward view K. The painted wording is unclear. I shows a different, taller front near the alley. The roof depth, openings and exact date of the change remain open.",
+    "notes": "The front roof triangle is fitted in the January 1878 view E and eastward view K. E reads V…NITY in an arch on the gable, perhaps VANITY, over a second line that may be BEER. I shows a different, taller front near the alley. The roof depth, openings and exact date of the change remain open.",
     "source": "https://viewfinder.bmander.com/world?sta=BWGZBZKV4HBZS&focus=2IS7N5VOX7ICO"
    }
   },
@@ -8325,7 +8325,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AL AQ",
-    "notes": "Small gabled shed west of the white house in AL, with a lower annex on its west end. The gable also shows in AQ.",
+    "notes": "Small gabled shed west of the white house in AL, with a lower annex on its west end. The gable also shows in AQ. It is known only from these two views, of about 1881 and 1883, so it may be a few years newer than 1878.",
     "source": "https://viewfinder.bmander.com/world?sta=2Z7FHBCWTFGNS&focus=HH7ZPXYJ63YPU"
    }
   },
@@ -8411,7 +8411,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AS",
-    "notes": "Small shed with a gable to the south, behind the board shop in AS.",
+    "notes": "Small shed with a gable to the south, behind the board shop in AS. It is known only from this view of October 1880, so it may be newer than 1878.",
     "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
    }
   },
@@ -8755,7 +8755,7 @@
     "stage": "control",
     "control_ids": "4I6GZQHEPUJ5G",
     "views": "AQ AS AT AU",
-    "notes": "Long board shed with a row of windows and a vent on the ridge. The north end agrees in AQ and AS, the south end in AQ and AT. AQ and AT also show a second, higher shed at the south end. It is left out, because no view before 1880 has it. The print of 1878 does not draw the engine house, so it may be a year or two too early here.",
+    "notes": "Long board shed with a row of windows and a vent on the ridge. The north end agrees in AQ and AS, the south end in AQ and AT. AQ and AT also show a second, higher shed at the south end, which is left out. The print does not draw it, so it shows only with the photographs of 1880 and later.",
     "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
    }
   },
@@ -8798,7 +8798,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AS",
-    "notes": "The board shed right of the tracks in AS, on the lumber deck.",
+    "notes": "The board shed right of the tracks in AS, on the lumber deck. The print does not draw it, so it shows only with the photographs of 1880 and later.",
     "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
    }
   },
@@ -8841,7 +8841,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AS",
-    "notes": "The small white building behind the board shed in AS. Its use is inferred.",
+    "notes": "The small white building behind the board shed in AS. Its use is inferred. The print does not draw it, so it shows only with the photographs of 1880 and later.",
     "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
    }
   },
@@ -11982,6 +11982,30 @@
         47.6074295
        ]
       ]
+     ],
+     [
+      [
+       [
+        -122.34550428,
+        47.60757755
+       ],
+       [
+        -122.3453755,
+        47.60760002
+       ],
+       [
+        -122.34549514,
+        47.60791354
+       ],
+       [
+        -122.34562391,
+        47.60789107
+       ],
+       [
+        -122.34550428,
+        47.60757755
+       ]
+      ]
      ]
     ]
    },
@@ -12730,12 +12754,12 @@
         47.6023238
        ],
        [
-        -122.33431978,
-        47.60228611
+        -122.33431081,
+        47.60228998
        ],
        [
-        -122.33425976,
-        47.60222239
+        -122.33425078,
+        47.60222626
        ],
        [
         -122.33417227,
@@ -13417,7 +13441,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "W",
-    "notes": "A low weathered cottage with a lean-to stood in a fenced yard at the foot of Denny Hill in W, a photograph of about 1880. Ladders and boards lean on its walls. The 1884 plan has a building of its size there. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: South side. East end.",
+    "notes": "A low weathered cottage with a lean-to and a hip at its east end stood in a fenced yard at the foot of Denny Hill in W, a photograph of 1877 to 1879. Ladders and boards lean on its walls. The 1884 plan has a building of its size there. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: South side.",
     "source": ""
    }
   },
@@ -22202,7 +22226,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "W",
-    "notes": "A dark board building with a false front stood at Front and Pike in W, a photograph of about 1880. It is the farther of two and the longer. The 1884 plan gives its outline, and Glover draws a cross gable and a porch here. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Street front. Year of building.",
+    "notes": "A dark board building with a false front stood at Front and Pike in W, of 1877 to 1879. W shows the front from behind: it stands well above the ridge, with a brace from the roof. It is the farther of two and the longer. The 1884 plan gives its outline, and Glover draws a cross gable and a porch here. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Street front. Year of building.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22618,7 +22642,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AY",
-    "notes": "A square building of upright boards stood above Front, south of Spring. Peterson’s view of 1878 shows a door between two pairs of windows, a hipped roof with a large square lantern, and a tall dark stack behind. Glover draws the same roof and lantern. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Use. Back.",
+    "notes": "A square building of upright boards stood above Front, south of Spring. Peterson’s view of 1878 shows a door between two pairs of windows, a hipped roof with a large square lantern, and a tall dark stack behind. Glover draws the same roof and lantern. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Use. Back. Openings of the lantern.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -22742,12 +22766,12 @@
    },
    "properties": {
     "id": "S837",
-    "name": "Low house with a porch below Second",
+    "name": "House with a white gable below Second",
     "district": "Spring and Madison",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a low gabled house with a porch. The 1884 plan has a house of this width on that ground. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "AY",
+    "notes": "AY of 1878 shows a large gable with white bargeboards and a long pale roof above the trees. Both edges of the gable fall on the west front of a house on the 1884 plan. Trees hide everything below the eaves. Glover draws a low gabled house with a porch, but AY puts the ridge almost 6 m higher than a low house would have it. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Storeys. Height of the floor. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -49343,7 +49367,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AQ",
-    "notes": "A long low shed belongs to the sash and door works on the railroad wharf. A photograph from the coal wharf, of 1877 or later, shows its shingled roof, a square hatch in the north gable, and board walls that stop short of the deck. Glover draws it in 1878 with an arched opening, and the map of 1884 gives nearly the same outline. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East side. Openings below the boards.",
+    "notes": "A long low shed belongs to the sash and door works on the railroad wharf. A photograph from the coal trestle of 1883 shows its shingled roof, a square hatch in the north gable, and board walls that stop short of the deck. Glover draws it in 1878 with an arched opening, and the map of 1884 gives nearly the same outline. In W, taken before 1879, the bay is open here, so W is older than the works. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East side. Openings below the boards.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -51130,7 +51154,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AQ",
-    "notes": "A long shingled roof with its eave to the yard stands south of the white house with a gallery. A photograph from the coal wharf shows the roof, a dark wall and a small pale door. Glover's wide house with a raised middle roof may be the two together. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance from the camera. Depth. Front on Commercial Street.",
+    "notes": "A long shingled roof with its eave to the yard stands south of the white house with a gallery. A photograph from the coal wharf shows the roof, a dark wall and a small pale door. Glover's wide house with a raised middle roof may be the two together. The photograph is of 1883 and no view of 1878 covers the place, so a small house here in 1878 is likely but not proven. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance from the camera. Depth. Front on Commercial Street.",
     "source": ""
    }
   },
@@ -51369,7 +51393,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AS",
-    "notes": "A large board barn with a gable to the south, a louvred cupola and a wide door in its west wall. A photograph of the railroad yard of October 1880 shows it behind the white house, and the map of 1884 gives its lot. Glover's view of 1878 draws a garden here, so the barn may be a little later than the walk. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Depth along the line of sight. North end.",
+    "notes": "A large board barn with a gable to the south, a louvred cupola and a wide door in its west wall. A photograph of the railroad yard of October 1880 shows it behind the white house, and the map of 1884 gives its lot. Glover's view of 1878 draws a garden here, and W, of 1877 to 1879, shows only trees. It therefore shows only with the photographs of 1880 and later. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Depth along the line of sight. North end.",
     "source": ""
    }
   },
@@ -51502,8 +51526,8 @@
     "district": "Cherry & James",
     "stage": "estimate",
     "control_ids": "",
-    "views": "R",
-    "notes": "R of January 1880 shows a shed of upright boards behind the shop of Coulter & Shillestad, with a gable roof, a stovepipe and a lower lean-to. A dark board wall runs from it to Cherry, beside the white corner shop, where the 1884 plan has a frame building. No photograph of 1878 looks into this yard and the bird's-eye view leaves it out, so the shed may be later. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Door. Rear walls.",
+    "views": "R W",
+    "notes": "R of January 1880 shows a shed of upright boards behind the shop of Coulter & Shillestad, with a gable roof, a stovepipe and a lower lean-to. A dark board wall runs from it to Cherry, beside the white corner shop, where the 1884 plan has a frame building. W, taken before the fire of July 1879, has a dark low roof of the same width at this place. The bird's-eye view leaves it out. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Door. Rear walls.",
     "source": ""
    }
   },
@@ -51915,6 +51939,245 @@
     "control_ids": "",
     "views": "AY",
     "notes": "A very small white building stands at the corner of the fence below S831 in Peterson’s No. 1 of 1878. Its use is inferred from its size. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Use. Roof.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S2140",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33434598,
+        47.59859583
+       ],
+       [
+        -122.33434598,
+        47.59865879
+       ],
+       [
+        -122.33457207,
+        47.59865879
+       ],
+       [
+        -122.33457207,
+        47.59859583
+       ],
+       [
+        -122.33434598,
+        47.59859583
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S2140",
+    "name": "North store at the foot of Commercial",
+    "district": "King Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "",
+    "notes": "The northern of two long gabled stores with false fronts, west of the foot of Commercial at King. Known only from Glover's view of 1878. In W, from Denny Hill, trees hide most of this ground. W shows open bay where the sash works stand, so it is older than the works and does not speak for 1878. Peiser's photograph of October 1880 has open planking here, so the store is hidden in the photographs of 1880 and later. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Use.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S2141",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33434602,
+        47.59851668
+       ],
+       [
+        -122.33434602,
+        47.59857964
+       ],
+       [
+        -122.33457211,
+        47.59857965
+       ],
+       [
+        -122.33457211,
+        47.59851669
+       ],
+       [
+        -122.33434602,
+        47.59851668
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S2141",
+    "name": "South store at the foot of Commercial",
+    "district": "King Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "",
+    "notes": "The southern of two long gabled stores with false fronts, west of the foot of Commercial at King. Known only from Glover's view of 1878. In W, from Denny Hill, trees hide most of this ground. W shows open bay where the sash works stand, so it is older than the works and does not speak for 1878. Peiser's photograph of October 1880 has open planking here, so the store is hidden in the photographs of 1880 and later. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Use.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S2142",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33400817,
+        47.59879912
+       ],
+       [
+        -122.33400817,
+        47.59871997
+       ],
+       [
+        -122.33386187,
+        47.59871997
+       ],
+       [
+        -122.33386187,
+        47.59879912
+       ],
+       [
+        -122.33400817,
+        47.59879912
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33397359,
+        47.59871997
+       ],
+       [
+        -122.33397359,
+        47.598675
+       ],
+       [
+        -122.33386187,
+        47.598675
+       ],
+       [
+        -122.33386187,
+        47.59871997
+       ],
+       [
+        -122.33397359,
+        47.59871997
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S2142",
+    "name": "House with cross wings on lower Commercial",
+    "district": "King Street",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "",
+    "notes": "A large house with a small porch and a wing with a gable of its own, on the east side of Commercial between the boarding house and the board shop. Known only from Glover's view of 1878. In W, from Denny Hill, nearer roofs and trees hide the lot. AS and AQ, of 1880 and 1883, show no house of this size, so it is hidden in the photographs of 1880 and later. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Doors and windows.",
+    "source": "https://www.loc.gov/item/75696660/"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S2143",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33972373,
+        47.60942091
+       ],
+       [
+        -122.3397023,
+        47.60939815
+       ],
+       [
+        -122.33968491,
+        47.60940564
+       ],
+       [
+        -122.33970635,
+        47.6094284
+       ],
+       [
+        -122.33972373,
+        47.60942091
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S2143",
+    "name": "Board shed west of the weathered cottage",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, of 1877 to 1879, shows a shed of upright boards under a pale sloping roof, in the yard behind the pickets nearest the camera. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back. Floor.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S2144",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33938162,
+        47.60924731
+       ],
+       [
+        -122.33939844,
+        47.60924006
+       ],
+       [
+        -122.33938844,
+        47.60922944
+       ],
+       [
+        -122.33937161,
+        47.60923669
+       ],
+       [
+        -122.33938162,
+        47.60924731
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S2144",
+    "name": "Small shed beside the weathered cottage",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "At the left edge of W, of 1877 to 1879, a small shed with a pale roof and dark posts stands east of the weathered cottage. Bushes hide its foot. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Floor. Openings.",
     "source": ""
    }
   }

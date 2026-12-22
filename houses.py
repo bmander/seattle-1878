@@ -32,7 +32,8 @@ A record. Only the first group is required. Metres, in the frame of town.py.
      "print": [px, py],           place on the print of 1878, native pixels
      "lot": [x, y],               a place inside its lot on the 1884 map
      "photos": ["N"],             photographs that show it
-     "until": 1879,               stands in the walk, hidden in the photographs of the railway yard from 1880
+     "until": 1879,               stands in the walk, hidden in the photographs of 1880 and later
+     "since": 1880,               no view of 1878 or before has it, so only those photographs show it
      "links": ["https://…"],      documents
      "images": {"https://…": "Peiser, 1884, Seattle Public Library"},
                                   photographs outside our set, by the page of their collection
@@ -46,6 +47,9 @@ A record. Only the first group is required. Metres, in the frame of town.py.
      "porch": "full",             or door, none. "balcony": true adds an upper gallery
      "chimneys": 1, "paint": 2, "trim": 4, "columns": 2,
      "title": "GROCERIES",        lettering read in a source
+     "hipped": 2,                 the left end of a gable that runs across slopes, over this length
+     "lantern": [x, y, wide, high],  a square lantern on the roof with a hip of its own,
+     "stack": [x, y, wide, top],     and a square stack. Centre from the left front corner, top above the floor
      "wings": [{"at": [x, y], "size": [w, d], "storeys": 1, "roof": …}],
                                   left front corner, from that of the main block, looking at the front
      "picks": {"N": {"roof ridge front": [512, 300], "body left bottom to body left top": [[..], [..]]}},
@@ -58,6 +62,8 @@ from functools import lru_cache
 from math import cos, floor as whole, hypot, pi, radians, sin
 from pathlib import Path
 from random import Random
+
+from eras import GONE, LATER, YARD, mark
 import gzip
 import json
 import sys
@@ -74,7 +80,7 @@ TIDE = -54.65
 GLASS = {6, 7, 8, 9, 10, 11, 46, 47}
 FIELDS = {'name', 'about', 'at', 'size', 'facing', 'turn', 'storeys', 'evidence', 'district', 'guessed', 'print', 'lot', 'photos', 'links', 'images',
           'roof', 'ridge', 'wall', 'rise', 'floor', 'front', 'piles', 'porch', 'balcony', 'chimneys', 'paint', 'trim', 'columns', 'title', 'wings',
-           'picks', 'fit', 'free', 'until', 'controls'}
+           'picks', 'fit', 'free', 'crown', 'hipped', 'lantern', 'stack', 'until', 'since', 'controls'}
 
 
 @lru_cache(None)
@@ -189,7 +195,7 @@ def pieces(row, floor):
         shop = main and front == 'shop'
         if roof == 'gable':
             side = dict(on=[l+w, a, 90], x=[0, d], y=[0, w]) if along else dict(x=x, y=y)
-            made[name+'roof'] = dict(kind='gable', **side, eave=eave, ridge=eave+rise, gable=coat, trim=trim)
+            made[name+'roof'] = dict(kind='gable', **side, eave=eave, ridge=eave+rise, gable=coat, trim=trim, **({'hip': r['hipped']} if along and 'hipped' in r else {}))
         elif roof == 'hip':
             made[name+'roof'] = dict(kind='hip', x=x, y=y, eave=eave, ridge=eave+rise, trim=trim)
         elif roof == 'lean':
@@ -268,6 +274,16 @@ def pieces(row, floor):
     ridge = made['roof'].get('ridge', eave) if 'roof' in made else eave
     for i in range(row.get('chimneys', 0 if front in ('barn', 'shed', 'tank', 'church') else 1)):
         made[f'chimney {i+1}' if i else 'chimney'] = dict(kind='chimney', x=w*(.5 if i % 2 == 0 else .72), y=d*(.68 if i == 0 else .3), z=[eave-.3, ridge+.9])
+    if 'lantern' in row:
+        x, y, wide, high = row['lantern']
+        a, b = [x-wide/2, x+wide/2], [y-wide/2, y+wide/2]
+        made['lantern'] = dict(kind='walls', x=a, y=b, z=[eave+.2, ridge+high-.6], paint=paint, trim=trim, footing=False)
+        made['lantern roof'] = dict(kind='hip', x=a, y=b, eave=ridge+high-.6, ridge=ridge+high, trim=trim)
+        for name, on in (('front', [a[0], b[0], 0]), ('right', [a[1], b[0], 90]), ('back', [a[1], b[1], 180]), ('left', [a[0], b[1], -90])):
+            made[f'lantern {name}'] = dict(kind='windows', on=on, at=[wide*.27, wide*.73], sill=ridge+.55, high=high-1.7, wide=wide*.32, trim=trim)
+    if 'stack' in row:
+        x, y, wide, top = row['stack']
+        made['stack'] = dict(kind='walls', x=[x-wide/2, x+wide/2], y=[y-wide/2, y+wide/2], z=[eave-.3, floor+top], paint=5, trim=5, footing=False)
     # Lamps in a few windows, always the same ones. The walk is at dusk.
     if front in ('house', 'shop'):
         rng = Random(str(row['at']))
@@ -355,9 +371,13 @@ def build(t):
             t.block(x, y, w, d)
         x, y = b.row['at']
         t.home = 'outer' if x > 480 or y > 680 else 'base'
-        # Gone by the photographs of 1880. See the yard in shaders.js.
-        t.mask = 128 if 'until' in b.row else 0
-        b.place(t, register, lambda x, y, w, d: t.block(x, y, w, d))
+        reach = max(b.row['size'])
+        t.mask = mark(GONE, x, y, reach) if 'until' in b.row else mark(LATER, x, y, reach) if 'since' in b.row else 0
+        if 'since' in b.row:
+            # The walk of 1878 is open here.
+            b.place(t, lambda x, y, w, d, _: t.footprints.append([x, y, w, d, t.angle]), lambda *_: None)
+        else:
+            b.place(t, register, lambda x, y, w, d: t.block(x, y, w, d))
     t.home, t.mask = 'base', 0
 
 
@@ -441,7 +461,13 @@ def check(only=None):
                 say(f'stands {into:.1f} m over a sidewalk')
             if any(hypot(part[0]-c[0], part[1]-c[1]) < 30 and depth(part, c) > 0 for c in creek):
                 say('stands in the creek')
+        era = 'gone' if 'until' in q else 'later' if 'since' in q else ''
         for other, rows in [(k, s['parts']) for k, s in fixed.items()]+[(k, r) for k, r in made.items() if k != key]:
+            mate = records().get(other, {})
+            others = 'gone' if 'until' in mate else 'later' if 'since' in mate or other in {f'S{n}' for n in YARD} else ''
+            if {era, others} == {'gone', 'later'}:
+                # Never seen together.
+                continue
             into = max((depth(p, r) for p in made[key] for r in rows if hypot(p[0]-r[0], p[1]-r[1]) < 60), default=-1)
             if into > .3:
                 say(f'runs {into:.1f} m into {other}')

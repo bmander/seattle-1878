@@ -21,6 +21,7 @@ float noise(vec2 p){
 export const fragment = `
 varying vec4 props;
 varying vec3 at;
+uniform int view;
 uniform bool yardLater,yardStore,cutaway,grocery,plummerCut,hillCut,schoolCut,bankAO,earlyMill,acrossLivery;
 uniform float streetCut, seaTime;
 uniform float visibility;
@@ -40,12 +41,22 @@ void main(){
  vec3 v=eye-at;
  float depth=length(v);
  int k=int(props.x+.5);
- bool yard=at.y< -900. || (at.x< -555. && at.y< -850.);
- if(k>=192){if(at.y >= -550. && hillCut)discard;k-=192;}else if(k>=128){if(yard ? yardLater : cutaway)discard; k-=128;}else if(k>=64){
-   // The two tree trunks outside the Plummer fence are absent in AX.
-   // South of them are the depot of 1880 and a store of 1883. The depot
-   // replaces the freight sheds of 1878.
-   if(yard ? !(at.x< -552. ? yardStore : yardLater) : at.y < -810. ? plummerCut : grocery)discard;
+ // Marks for parts that not every view has. 64: built after 1879, with two
+ // older uses, the corner grocery and the trees at the Plummer fence. 128: gone
+ // by 1880, or the west shops of Front that E looks through. 192: on the bay and
+ // the railways, in the walk only. Inland it is the later Mill frontage.
+ bool grocer=at.x> -340. && at.x< -300. && at.y> -650. && at.y< -610.;
+ bool fence=at.x> -425. && at.x< -405. && at.y> -879. && at.y< -860.;
+ bool westShops=at.x> -345. && at.x< -315. && at.y> -560. && at.y< -480.;
+ bool bay=at.x< -380. || at.y< -900. || at.y>420.;
+ // The ships of W show in the walk and in W. All others show in the walk only.
+ bool inW=at.x< -725. && at.x> -790. && at.y> -652. && at.y< -560. || at.x> -480. && at.x< -412. && at.y> -115. && at.y< -78.;
+ if(k>=192){if(bay ? view>(inW ? 1 : 0) : at.y >= -550. && hillCut)discard;k-=192;}
+ else if(k>=128){if(westShops ? cutaway : yardLater)discard; k-=128;}
+ else if(k>=64){
+   // A store on the shore stands only in AQ of 1883.
+   bool store=at.x< -552. && at.y< -860. && at.y> -884.;
+   if(grocer ? grocery : fence ? plummerCut : store ? !yardStore : !yardLater)discard;
    k-=64;
  }
  // Only the boards and steps immediately at the bank change in AO.

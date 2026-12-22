@@ -247,7 +247,7 @@ def build(t):
  def evergreen(x,y,z,h,seen=False,bare=0):
   # The plates of 1882 (fit_hill.py) show no living fir on the cleared slope.
   if any(inside(x,y,ring) for ring in glover.ground('open')):h=0
-  elif not seen:h=trees.fit(x,y,h,h*.19,z)
+  elif not seen:h=trees.fit(x,y,h,h*.21,z)
   t.chunk()
   if h:L(39,(x,y,z-.28),(x,y,z+h),h*.014,.028,5)
   # Three crossed crowns stay fixed as the eye moves through the clearing.
