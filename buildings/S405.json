@@ -1,0 +1,43 @@
+{
+ "about": ["Main Street · east corner shops", "A low shop against the Brunswick and a taller false front on the corner. O shows a covered walk here in January 1880 that N does not."],
+ "district": "Commercial Street",
+ "at": ["wall", "north"],
+ "facing": "west",
+ "sizes": {"wall": 9.052, "north": -163.393, "split": 4.296, "wide": 10.64, "floor": -51.387, "lowtop": -46.792, "crown": -45.995, "capout": 0.067,
+  "eave": -47.885, "ridge": -46.075, "thick": 0.134,
+  "sash1": 6.048, "sash2": 9.994, "sill": -50.376, "high": 1.711, "sash": 0.585, "doorl": 6.64, "doorr": 8.52, "doorhead": -48.505, "entryl": 0.8, "entryr": 1.996, "entryhead": -48.929},
+ "priors": {"wall": [9.0, 1], "north": [-163.39, 0.05], "split": [4.0, 1], "wide": [11.0, 1.5], "floor": [-51.3, 0.5], "lowtop": [-46.9, 1], "crown": [-46.0, 1], "capout": [0.25, 0.1],
+  "eave": [-47.6, 1], "ridge": [-45.6, 0.7], "thick": [0.7, 0.4],
+  "sash1": [5.1, 1], "sash2": [9.3, 1], "sill": [-50.3, 1], "high": [1.75, 0.4], "sash": [0.55, 0.2], "doorl": [6.3, 1], "doorr": [7.9, 1], "doorhead": [-48.4, 1],
+  "entryl": [0.8, 0.5], "entryr": [1.9, 0.5], "entryhead": [-48.9, 1]},
+ "pieces": {
+  "low": {"kind": "walls", "x": [0, "split-.05"], "y": [0, 12], "z": ["floor", "lowtop"], "paint": 2, "trim": 4},
+  "low cap": {"kind": "cornice", "x": [0, "split-.05"], "top": "lowtop+.05", "out": 0.12, "high": 0.2, "end": 0},
+  "entry": {"kind": "opening", "x": ["entryl", "entryr"], "z": ["floor", "entryhead"], "door": 1},
+  "front": {"kind": "walls", "x": ["split", "wide"], "y": [0, "thick"], "z": ["floor", "crown-.05"], "paint": 2, "trim": 4},
+  "body": {"kind": "walls", "x": ["split", "wide"], "y": ["thick", 15], "z": ["floor", "eave"], "paint": 2, "trim": 4},
+  "roof": {"kind": "gable", "x": ["split", "wide"], "y": ["thick", 15], "eave": "eave", "ridge": "ridge", "over": 0.12, "gable": 2},
+  "cap": {"kind": "cornice", "x": ["split", "wide"], "top": "crown", "out": "capout", "high": 0.22, "end": 0.05},
+  "windows": {"kind": "windows", "at": ["sash1", "sash2"], "sill": "sill", "high": "high", "wide": "sash", "panes": [2, 4]},
+  "door": {"kind": "opening", "x": ["doorl", "doorr"], "z": ["floor", "doorhead"], "door": 1},
+  "side": {"kind": "opening", "on": ["wide", 0, 90], "x": ["thick+.15", "thick+6"], "z": ["floor", "floor+1.5"]}
+ },
+ "footprint": ["low", "body"],
+ "guessed": ["Depths of 12 and 15 m", "Slope of the low shop's roof", "Extent of the dark boarding on Main Street, cut by the edge of N"],
+ "fit": ["N", "O"],
+ "picks": {
+  "N": {
+   "low left top": [1646, 650], "low left bottom": [1646, 903],
+   "entry right top": [1665, null],
+   "front left bottom": [1694, 906.7], "front right bottom": [1779, 911.7], "front back right bottom": [1792, null],
+   "cap left outer": [1685, 592.7], "cap right outer": [1778, 555],
+   "windows 1 sill left": [1705, 846], "windows 1 sill right": [1715, 846.7], "windows 1 head left": [1705, 743],
+   "windows 2 sill left": [1760.5, 847], "windows 2 sill right": [1769, 846], "windows 2 head left": [1758.5, 736],
+   "door left top": [1721.7, 731.7], "door right top": [1746, 728], "door left bottom": [1722, 903],
+   "roof right eave front": [null, 682.7], "roof ridge front": [null, 580.5]
+  },
+  "O": {
+   "low left top": [1799, 581.7], "cap left outer": [1868, 508], "front left top": [1877, null]
+  }
+ }
+}

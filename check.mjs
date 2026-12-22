@@ -190,6 +190,26 @@ const map = JSON.parse(z.gunzipSync(fs.readFileSync("public/coast/index.gz")));
   assert.deepEqual(map.place.grade,
     grades.commercial_street.profile.map(([s,h])=>[-s,h]).reverse(), stale);
 }
+{
+  // Buildings described in buildings/ agree with the register, the bake and the scans.
+  const sites = JSON.parse(fs.readFileSync("register.json","utf8"));
+  const scans = JSON.parse(fs.readFileSync("public/survey/thumb/sizes.json","utf8"));
+  const files = fs.readdirSync("buildings").filter(f=>f.endsWith(".json"));
+  assert(files.length);
+  for (const file of files) {
+    const id = file.slice(0,-5), b = JSON.parse(fs.readFileSync("buildings/"+file,"utf8"));
+    const site = sites.find(s=>s.id===id);
+    assert.equal(site?.name, b.about[0], id+": run building.py fit --write");
+    const drawn = map.place.buildings.filter(([name])=>name===b.about[0]).map(([,...row])=>row);
+    assert.deepEqual(drawn, site.parts, id+": run town.py after fitting");
+    assert(b.guessed.length && Object.keys(b.priors).every(k=>k in b.sizes), id);
+    for (const letter of b.fit) assert(site.views.includes(letter) && b.picks[letter], id+" "+letter);
+    for (const [letter,marks] of Object.entries(b.picks))
+      for (const [name,mark] of Object.entries(marks))
+        assert(mark.some(v=>v!==null) && mark.every((v,i)=>v===null || v>=0 && v<=scans[letter][i]), `${id} ${letter} ${name}`);
+  }
+  console.log(`Verified ${files.length} buildings described by files`);
+}
 const world = extend(makeTerrain(campus.getObjectByName("land"), meta.trees), map);
 function northWalk(x) {
   const y=-403.87-(x+219.11)*(x< -219.11 ? .01963 : .00560);

@@ -1,0 +1,228 @@
+"""Pieces of a building. Each names the points a photograph can show and
+draws itself with the same numbers, so a fit and the mesh cannot disagree.
+
+Metres in the frame of the front wall: x runs to the right for someone
+facing it, y into the building, z is the elevation. A piece is a record in
+buildings/*.json. Its numbers may be expressions of the building's sizes.
+A piece with "on": [x, y, degrees] sits on another wall: its own frame starts
+there, turned counterclockwise.
+"""
+GLASS, DARK, SHINGLE, BRICK, SHADOW = 46, 5, 15, 17, 22
+
+
+def across(piece, *names):
+    return [piece[n] for n in names]
+
+
+def box(f, m, x, y, z, ao=25):
+    """A box between pairs of limits."""
+    f.b(m, sum(x)/2, sum(y)/2, z[0], x[1]-x[0], y[1]-y[0], z[1]-z[0], ao)
+
+
+class Walls:
+    """A block with clapboards on the front. Fields: x, y, z limits, paint."""
+    def points(self, p):
+        return {f'{row}{side} {end}': (x, y, z)
+                for row, y in zip(('', 'back '), p['y'])
+                for side, x in zip(('left', 'right'), p['x'])
+                for end, z in zip(('bottom', 'top'), p['z'])}
+
+    def draw(self, f, p):
+        (l, r), (a, b), (lo, hi) = across(p, 'x', 'y', 'z')
+        paint, trim = p.get('paint', 1), p.get('trim', 4)
+        f.start()
+        box(f, paint, (l, r), (a, b), (lo, hi))
+        if p.get('footing', True):
+            box(f, SHADOW, (l+.04, r-.04), (a+.04, b-.04), (lo-3, lo), 13)
+        f.start(1)
+        for x in (l, r):
+            for y in (a, b):
+                f.b(trim, x, y, lo, .17, .17, hi-lo, 21)
+
+
+class Gable:
+    """A pitched roof with its ridge along y. Fields: x, y, eave, ridge."""
+    def points(self, p):
+        (l, r), (a, b) = p['x'], p['y']
+        over, out = p.get('over', .3), p.get('ends', .25)
+        c = p.get('at', (l+r)/2)
+        return {f'{name} {row}': (x, y, z)
+                for row, y in (('front', a), ('back', b+out))
+                for name, x, z in (('left eave', l-over, p['eave']), ('right eave', r+over, p['eave']),
+                                   ('ridge', c, p['ridge']))}
+
+    def draw(self, f, p):
+        q = self.points(p)
+        f.start()
+        for side in ('left', 'right'):
+            lower = [q[f'{side} eave {row}'] for row in ('front', 'back')]
+            upper = [q[f'ridge {row}'] for row in ('back', 'front')]
+            f.face(p.get('paint', SHINGLE), *(lower+upper))
+            f.face(SHADOW, *[(x, y, z-.12) for x, y, z in lower+upper])
+            f.line(p.get('trim', 4), *[(x, y, z-.06) for x, y, z in lower], .07)
+        for y in p['y']:
+            f.face(p.get('gable', 1), (p['x'][0], y, p['eave']), (p['x'][1], y, p['eave']),
+                   (q['ridge front'][0], y, p['ridge']-.05))
+
+
+class Cornice:
+    """Mouldings on brackets. Fields: x limits, top, out, high, y of the wall, brackets, drop."""
+    def points(self, p):
+        l, r = p['x']
+        y, e = p.get('y', 0), p.get('end', 0)
+        return {'left outer': (l-e, y-p['out'], p['top']), 'left wall': (l-e, y, p['top']),
+                'right outer': (r+e, y-p['out'], p['top']), 'right wall': (r+e, y, p['top'])}
+
+    def draw(self, f, p):
+        (l, r), out, high = p['x'], p['out'], p['high']
+        y, e, top, trim = p.get('y', 0), p.get('end', 0), p['top'], p.get('trim', 4)
+        f.start()
+        # Crown, soffit board and a shallow frieze against the wall.
+        for a, b, w in ((0, .38, 1), (.38, .7, .9), (.7, 1, .8)):
+            box(f, trim, (l-e*w, r+e*w), (y-out*w, y+.02), (top-high*b, top-high*a))
+        n, drop = p.get('brackets', 0), p.get('drop', .6)
+        for i in range(n):
+            x = l+.12+(r-l-.24)*i/max(1, n-1)
+            f.start()
+            z = top-high
+            box(f, trim, (x-.07, x+.07), (y-out*.72, y), (z-drop*.36, z))
+            box(f, trim, (x-.055, x+.055), (y-out*.42, y), (z-drop*.74, z-drop*.36))
+            box(f, trim, (x-.045, x+.045), (y-out*.2, y), (z-drop, z-drop*.74))
+
+
+class Windows:
+    """A row of sash. Fields: at (centres), sill, high, wide, hood, y of the wall."""
+    def points(self, p):
+        q, y, w = {}, p.get('y', 0)-.12, p['wide']/2
+        cap = p.get('hood')
+        for i, x in enumerate(p['at'], 1):
+            for end, z in (('sill', p['sill']), ('head', p['sill']+p['high'])):
+                q[f'{i} {end} left'], q[f'{i} {end} right'] = (x-w, y, z), (x+w, y, z)
+            q[f'{i} middle'] = (x, y, p['sill']+p['high']/2)
+            if cap:
+                z, a = p['sill']+p['high']+cap['high'], w+cap['side']
+                q[f'{i} hood left'], q[f'{i} hood right'] = (x-a, y+.12-cap['out'], z), (x+a, y+.12-cap['out'], z)
+        return q
+
+    def draw(self, f, p):
+        cap, y = p.get('hood'), p.get('y', 0)
+        g = f.offset(0, y) if y else f
+        trim = p.get('trim', 4)
+        cols, rows = p.get('panes', (2, 2))
+        for i, x in enumerate(p['at']):
+            g.window(x, p['sill'], p['wide'], p['high'], i in p.get('lit', ()), trim, 16, cols, rows, False)
+            if cap:
+                g.start()
+                z, a, out = p['sill']+p['high'], p['wide']/2+cap['side'], cap['out']
+                box(g, trim, (x-a+.09, x+a-.09), (-out*.45, 0), (z+.1, z+cap['high']*.62))
+                box(g, trim, (x-a, x+a), (-out, 0), (z+cap['high']*.62, z+cap['high']))
+                g.start(1)
+                for s in (-1, 1):
+                    u = x+s*(a-.12)
+                    box(g, trim, (u-.06, u+.06), (-out*.7, 0), (z+cap['high']*.25, z+cap['high']*.62))
+                    box(g, trim, (u-.05, u+.05), (-out*.36, 0), (z-.18, z+cap['high']*.25))
+
+
+class Bays:
+    """A shop front of piers and recessed openings.
+
+    Fields: piers (centres), wide, z limits, recess, transom, panes, doors
+    (openings with a door, counted from 1), sill for the rest.
+    """
+    def points(self, p):
+        middle = sum(p['z'])/2
+        q = {f'pier {i}': (x, -.08, middle) for i, x in enumerate(p['piers'], 1)}
+        for end, z in zip(('foot', 'top'), p['z']):
+            q[end+' left'], q[end+' right'] = [(p['piers'][i], -.08, z) for i in (0, -1)]
+        return q
+
+    def draw(self, f, p):
+        (lo, hi), half, trim = p['z'], p['wide']/2, p.get('trim', 4)
+        light, cols = p.get('transom', .55), p.get('panes', 2)
+        for i, x in enumerate(p['piers']):
+            f.start()
+            box(f, trim, (x-half, x+half), (-.1, .02), (lo, hi))
+            f.start(1)
+            box(f, trim, (x-half-.05, x+half+.05), (-.15, .02), (lo, lo+.34))
+            box(f, trim, (x-half-.05, x+half+.05), (-.15, .02), (hi-.2, hi))
+        for i, (a, b) in enumerate(zip(p['piers'], p['piers'][1:]), 1):
+            l, r = a+half, b-half
+            f.start()
+            box(f, DARK, (l, r), (-.03, .02), (lo, hi))
+            bottom = lo+(.12 if i in p.get('doors', ()) else p.get('sill', .5))
+            f.face(GLASS, (l+.1, -.05, hi-light, 0, 0, 40+i), (r-.1, -.05, hi-light, 255, 0, 40+i),
+                   (r-.1, -.05, hi-.12, 255, 255, 40+i), (l+.1, -.05, hi-.12, 0, 255, 40+i))
+            f.face(GLASS, (l+.1, -.05, bottom, 0, 0, 80+i), (r-.1, -.05, bottom, 255, 0, 80+i),
+                   (r-.1, -.05, hi-light-.13, 255, 255, 80+i), (l+.1, -.05, hi-light-.13, 0, 255, 80+i))
+            box(f, trim, (l, r), (-.09, -.02), (hi-light-.13, hi-light))
+            f.start(1)
+            for k in range(1, cols):
+                u = l+.1+(r-l-.2)*k/cols
+                box(f, 16, (u-.018, u+.018), (-.075, -.04), (bottom, hi-.12))
+            for k in range(1, p.get('rows', 1)):
+                z = bottom+(hi-light-.13-bottom)*k/p['rows']
+                box(f, 16, (l+.1, r-.1), (-.075, -.04), (z-.018, z+.018))
+            if i in p.get('doors', ()):
+                box(f, 12, (l+.1, r-.1), (-.07, -.03), (bottom, bottom+.85))
+            else:
+                box(f, trim, (l, r), (-.09, -.02), (lo, bottom))
+
+
+class Chimney:
+    """Fields: x, y, z limits, wide."""
+    def points(self, p):
+        return {'top': (p['x'], p['y'], p['z'][1])}
+
+    def draw(self, f, p):
+        w, (lo, hi) = p.get('wide', .55), p['z']
+        f.start()
+        f.b(BRICK, p['x'], p['y'], lo, w, w, hi-lo)
+        f.b(BRICK, p['x'], p['y'], hi-.3, w+.14, w+.14, .17)
+        if 'pipe' in p:
+            f.line(DARK, (p['x'], p['y'], hi), (p['x'], p['y'], hi+p['pipe']), .1)
+
+
+class Sign:
+    """A board. Fields: x limits, z limits, out from the wall, lean of its top edge, text."""
+    def points(self, p):
+        y, lean = -p.get('out', .1), p.get('lean', 0)
+        return {f'{side} {end}': (x, y-t, z) for side, x in zip(('left', 'right'), p['x'])
+                for end, z, t in zip(('bottom', 'top'), p['z'], (0, lean))}
+
+    def draw(self, f, p):
+        q, paint = self.points(p), p.get('paint', 13)
+        board = [q['left bottom'], q['right bottom'], q['right top'], q['left top']]
+        back = [(x, y+.09, z) for x, y, z in board]
+        f.start()
+        f.face(paint, *board)
+        for i in range(4):
+            f.face(paint, board[i-1], back[i-1], back[i], board[i])
+        for x in p['x']:
+            x += .1 if x == p['x'][0] else -.1
+            f.line(DARK, (x, 0, p['z'][1]), (x, back[2][1], p['z'][1]), .02, None, 4)
+        if p.get('text'):
+            x, y, z = [sum(c)/4 for c in zip(*board)]
+            f.text(p['text'], x, y-p.get('lean', 0)/2-.04, z,
+                   .93*(p['x'][1]-p['x'][0]), .74*(p['z'][1]-p['z'][0]))
+
+
+class Opening:
+    """A doorway or a dark opening. Fields: x limits, z limits, door."""
+    def points(self, p):
+        return {f'{side} {end}': (x, -.05, z) for side, x in zip(('left', 'right'), p['x'])
+                for end, z in zip(('bottom', 'top'), p['z'])}
+
+    def draw(self, f, p):
+        (l, r), (lo, hi), trim = p['x'], p['z'], p.get('trim', 4)
+        f.start()
+        box(f, DARK, (l, r), (-.05, .02), (lo, hi))
+        if p.get('door'):
+            box(f, 12, (l+.05, r-.05), (-.08, -.04), (lo+.06, min(hi-.3, lo+2.2)))
+        f.start(1)
+        for x in (l, r):
+            box(f, trim, (x-.06, x+.06), (-.1, .02), (lo, hi))
+        box(f, trim, (l-.06, r+.06), (-.12, .02), (hi, hi+.12))
+
+
+kinds = dict(walls=Walls(), gable=Gable(), cornice=Cornice(), windows=Windows(), bays=Bays(),
+             chimney=Chimney(), sign=Sign(), opening=Opening())

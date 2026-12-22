@@ -8608,7 +8608,7 @@
       [
        [
         -122.33432495,
-        47.60030305
+        47.60028623
        ],
        [
         -122.33432495,
@@ -8620,11 +8620,11 @@
        ],
        [
         -122.33453774,
-        47.60030305
+        47.60028623
        ],
        [
         -122.33432495,
-        47.60030305
+        47.60028623
        ]
       ]
      ]
@@ -8650,24 +8650,24 @@
      [
       [
        [
-        -122.33432122,
-        47.60024405
+        -122.33432737,
+        47.60021487
        ],
        [
-        -122.33432122,
-        47.60030224
+        -122.33432737,
+        47.60028693
        ],
        [
-        -122.33454731,
-        47.60030224
+        -122.33454947,
+        47.60028694
        ],
        [
-        -122.33454731,
-        47.60024405
+        -122.33454947,
+        47.60021487
        ],
        [
-        -122.33432122,
-        47.60024405
+        -122.33432737,
+        47.60021487
        ]
       ]
      ]
@@ -8675,12 +8675,12 @@
    },
    "properties": {
     "id": "S397",
-    "name": "New England House · north annex",
+    "name": "Furniture shop beside New England House",
     "district": "Commercial Street",
     "stage": "estimate",
     "control_ids": "",
     "views": "N O",
-    "notes": "Shorter cornice adjoins the tall hotel. The bay division and use of the upper floor are uncertain.",
+    "notes": "Two storeys with a bracketed cornice. O reads part of its board as FURNITURE. Guessed: Depth of 17 m. Roof behind the parapet. First words of the board, which O does not resolve.",
     "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
    }
   },
@@ -8693,24 +8693,24 @@
      [
       [
        [
-        -122.33432867,
-        47.6000808
+        -122.33433008,
+        47.60004769
        ],
        [
-        -122.33432867,
-        47.60024333
+        -122.33433008,
+        47.60021369
        ],
        [
-        -122.33463456,
-        47.60024333
+        -122.33462932,
+        47.60021369
        ],
        [
-        -122.33463456,
-        47.6000808
+        -122.33462932,
+        47.60004769
        ],
        [
-        -122.33432867,
-        47.6000808
+        -122.33433008,
+        47.60004769
        ]
       ]
      ]
@@ -8723,7 +8723,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "N O",
-    "notes": "Three storeys, six upper bays and cornice brackets in N and O. Placement bounded by the 1884 hotel lot and projected sidewalk. Back wall inferred.",
+    "notes": "Three storeys behind a false front, with a pitched roof across the lot. N was taken between 1877 and 1881, O on 10 January 1880. Guessed: Depth of 23 m, from the 1884 lot. Height of the ridge, hidden by the false front. Place of the chimney and the window on the south wall along the depth. Which shop openings held doors. Back and north walls. Color, beyond a middle tone in both photographs.",
     "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
    }
   },
@@ -8994,24 +8994,48 @@
      [
       [
        [
-        -122.33404858,
-        47.60024405
+        -122.33404869,
+        47.60024456
        ],
        [
-        -122.33404858,
-        47.60012991
+        -122.33404869,
+        47.60020637
        ],
        [
-        -122.33384909,
-        47.60012991
+        -122.3338891,
+        47.60020637
        ],
        [
-        -122.33384909,
-        47.60024405
+        -122.3338891,
+        47.60024456
        ],
        [
-        -122.33404858,
-        47.60024405
+        -122.33404869,
+        47.60024456
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33404691,
+        47.60020592
+       ],
+       [
+        -122.33404691,
+        47.60014886
+       ],
+       [
+        -122.3338492,
+        47.60014886
+       ],
+       [
+        -122.3338492,
+        47.60020592
+       ],
+       [
+        -122.33404691,
+        47.60020592
        ]
       ]
      ]
@@ -9024,7 +9048,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "N O AJ",
-    "notes": "Low clapboard range with two distinct window groups south of the Brunswick. AJ shows the earlier Pony Saloon site. Interior divisions unknown.",
+    "notes": "A low shop against the Brunswick and a taller false front on the corner. O shows a covered walk here in January 1880 that N does not. Guessed: Depths of 12 and 15 m. Slope of the low shop's roof. Extent of the dark boarding on Main Street, cut by the edge of N.",
     "source": "https://viewfinder.bmander.com/world?sta=MD33V4PUNV2DW&focus=D3HKCBGWAJFL6"
    }
   },

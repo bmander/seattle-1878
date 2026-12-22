@@ -1,0 +1,40 @@
+{
+ "about": ["Furniture shop beside New England House", "Two storeys with a bracketed cornice. O reads part of its board as FURNITURE."],
+ "district": "Commercial Street",
+ "at": ["wall", "south"],
+ "facing": "east",
+ "sizes": {"wall": -11.602, "south": -166.694, "wide": 8.012, "floor": -51.2, "crown": -43.743, "proud": 0.564,
+  "ledge": -46.921, "ledgeout": 0.386, "signl": 0.926, "signr": 6.301, "signlow": -46.714, "signhigh": -45.505, "signout": 0.177,
+  "pier1": -0.309, "pier2": 2.434, "pier3": 4.457, "pier4": 7.49, "head": -47.576},
+ "priors": {"wall": [-11.6, 0.3], "south": [-166.7, 0.1], "wide": [7.6, 1], "floor": [-51.2, 0.1], "crown": [-43.5, 1], "proud": [0.9, 0.3],
+  "ledge": [-46.6, 1], "ledgeout": [0.6, 0.3], "signl": [1.2, 1], "signr": [6.6, 1], "signlow": [-46.5, 1], "signhigh": [-45.2, 1], "signout": [0.4, 0.3],
+  "pier1": [0.2, 0.5], "pier2": [3.0, 1], "pier3": [4.6, 1], "pier4": [7.4, 1], "head": [-47.4, 1]},
+ "pieces": {
+  "front": {"kind": "walls", "x": [0, "wide"], "y": [0, 0.3], "z": ["floor", "crown-.05"], "paint": 1, "trim": 4},
+  "body": {"kind": "walls", "x": [0, "wide"], "y": [0.3, 17], "z": ["floor", "crown-1.6"], "paint": 1, "trim": 4},
+  "roof": {"kind": "gable", "x": [0, "wide"], "y": [0.3, 17], "eave": "crown-1.6", "ridge": "crown-.35", "over": 0.05},
+  "cornice": {"kind": "cornice", "x": [0, "wide"], "top": "crown", "out": "proud", "high": 0.4, "end": "proud*.5", "brackets": 8, "drop": 0.6},
+  "ledge": {"kind": "cornice", "x": [0, "wide"], "top": "ledge", "out": "ledgeout", "high": 0.3, "end": 0.1, "brackets": 8, "drop": 0.4},
+  "shops": {"kind": "bays", "piers": ["pier1", "pier2", "pier3", "pier4"], "wide": 0.3, "z": ["floor", "head"], "transom": 0.12, "panes": 4, "rows": 4, "sill": 0.95, "doors": [2]},
+  "sign": {"kind": "sign", "x": ["signl", "signr"], "z": ["signlow", "signhigh"], "out": "signout", "text": "FURNITURE", "paint": 4}
+ },
+ "footprint": ["body"],
+ "guessed": ["Depth of 17 m", "Roof behind the parapet", "First words of the board, which O does not resolve"],
+ "fit": ["N", "O"],
+ "picks": {
+  "N": {
+   "cornice left outer": [558.8, 463], "cornice right outer": [622.6, 509], "front right top": [598, null],
+   "ledge left outer": [544, 643], "ledge right outer": [617.6, 666.5],
+   "sign left top": [544, 566.5], "sign left bottom": [544, 640], "sign right top": [591.8, 590.6], "sign right bottom": [593.5, 653],
+   "shops pier 1": [524, null], "shops pier 2": [553, null], "shops pier 3": [570.6, null], "shops pier 4": [594, null],
+   "shops top left": [525, 678], "shops top right": [596, 699]
+  },
+  "O": {
+   "cornice left outer": [507.5, 384], "cornice right outer": [591, 446], "front right top": [560.5, null],
+   "ledge left outer": [496, 594], "ledge right outer": [583.7, 618.7],
+   "sign left top": [495.5, 506], "sign left bottom": [497.5, 581], "sign right top": [552.5, 535], "sign right bottom": [552.5, 600],
+   "shops pier 1": [476, null], "shops pier 2": [507.5, null], "shops pier 3": [530, null], "shops pier 4": [560, null],
+   "shops top left": [476, 636], "shops top right": [560, 655]
+  }
+ }
+}
