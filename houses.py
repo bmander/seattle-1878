@@ -54,6 +54,7 @@ Picks work as in buildings/. A building with a file there needs no record here.
 from functools import lru_cache
 from math import cos, floor as whole, hypot, pi, radians, sin
 from pathlib import Path
+from random import Random
 import gzip
 import json
 import sys
@@ -249,6 +250,12 @@ def pieces(row, floor):
     ridge = made['roof'].get('ridge', eave) if 'roof' in made else eave
     for i in range(row.get('chimneys', 0 if front in ('barn', 'shed') else 1)):
         made[f'chimney {i+1}' if i else 'chimney'] = dict(kind='chimney', x=w*(.5 if i % 2 == 0 else .72), y=d*(.68 if i == 0 else .3), z=[eave-.3, ridge+.9])
+    # Lamps in a few windows, always the same ones. The walk is at dusk.
+    if front in ('house', 'shop'):
+        rng = Random(str(row['at']))
+        for part in made.values():
+            if part['kind'] == 'windows':
+                part['lit'] = [i for i in range(len(part['at'])) if rng.random() < .14]
     return made
 
 
