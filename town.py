@@ -313,6 +313,30 @@ for y,sign in ((bottom,-1),(upper,1)):
   pole(16,(x,y,h+1),(x,y+sign*count*.32,-50.65),.067)
   box(16,x,y+sign*count*.32,-51.68,.105,.105,1.05)
  flights.append(dict(y=y,sign=sign,depth=.32,steps=steps))
+# S shows a steep stair from the street at Columbia down to the planking, with
+# a landing at its head. Its foot is hidden behind S1060. Rise, tread and
+# width are estimates.
+def columbia_stair():
+ l,r,lo,hi=-326.25,-325,-407.4,-406.3
+ top=land(r,lo)
+ chunk()
+ box(22,(l+r)/2,(lo+hi)/2,top-.12,r-l,hi-lo,.12)
+ for y in (lo+.1,hi-.1):box(16,l+.1,y,-51.7,.14,.14,top+51.7-.12)
+ count=math.ceil((top+51.65)/.2);tread=.21;steps=[]
+ for j in range(count):
+  z=blend(top,-51.65,(j+1)/count);v=hi+(j+.5)*tread
+  if j<count-1:box(22,(l+r)/2,v,z-.05,r-l-.1,tread+.03,.05)
+  steps.append(round(z,4))
+ end=hi+(count-1)*tread
+ for x in (l+.04,r-.04):pole(16,(x,hi,top-.16),(x,end,-51.6),.075,N=4)
+ pole(16,(l+.04,hi,top+.92),(l+.04,end,-50.72),.045,N=4)
+ pole(16,(l+.04,lo+.05,top+.92),(l+.04,hi,top+.92),.045,N=4)
+ pole(16,(l+.04,lo+.05,top+.92),(r,lo+.05,top+.92),.045,N=4)
+ for x,y,z in ((l+.04,lo+.05,top),(l+.04,hi,top),(l+.04,(hi+end)/2,(top-51.65)/2),(l+.04,end,-51.65)):
+  box(16,x,y,z-.05,.09,.09,1.)
+ chunk()
+ return dict(x=[l,r],landing=[lo,hi],top=round(top,4),depth=tread,steps=steps)
+wharf_stair=columbia_stair()
 face(45,(-1100,-1400,TIDE),(500,-1400,TIDE),(500,700,TIDE),(-1100,700,TIDE))
 obstacles=[];footprints=[];docks=[]
 def block(x,y,w,d):
@@ -1037,7 +1061,7 @@ for k,data in bins.items():write(k,data,*([outside_town] if k=='base' else []))
 for old in root.glob('*_*_*.bin'):
  if old.stem not in bins:old.unlink()
 import glover
-info=dict(bay=shipping,pike=coal_wharf.walks(),wharves=dict(decks=wharves.DECKS,street=wharves.STREET,high=wharves.HIGH,low=wharves.LOW),campusCuts=[[x,y,trees.cuts()[key]] for x,y,*_ in trees.campus() if (key:=(round(x,1),round(y,1))) in trees.cuts()],outskirts=glover.outskirts()|yards.outlines(),foliage=plants,methodist=methodist_walk,columbia=columbia_walk,front=front_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(wharfStair=wharf_stair,bay=shipping,pike=coal_wharf.walks(),wharves=dict(decks=wharves.DECKS,street=wharves.STREET,high=wharves.HIGH,low=wharves.LOW),campusCuts=[[x,y,trees.cuts()[key]] for x,y,*_ in trees.campus() if (key:=(round(x,1),round(y,1))) in trees.cuts()],outskirts=glover.outskirts()|yards.outlines(),foliage=plants,methodist=methodist_walk,columbia=columbia_walk,front=front_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

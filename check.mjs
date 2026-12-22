@@ -2005,7 +2005,21 @@ for (const f of map.flights) {
     assert.equal(world.height(x, y), step);
   }
 }
-console.log("Verified Front Street and both wharf stairs");
+{
+  // The stair at Columbia, from the street over its landing to the planking.
+  const s = map.wharfStair, x = (s.x[0] + s.x[1]) / 2;
+  const y = (s.landing[0] + s.landing[1]) / 2;
+  const foot = s.landing[1] + s.depth * s.steps.length + 0.4;
+  assert(world.clear(-324, y, x, y) && world.clear(x, y, x, foot));
+  assert(world.clear(x, foot, x, y) && world.clear(x, y, -324, y));
+  onSurface(x, y);
+  for (const [i, step] of s.steps.slice(0, -1).entries()) {
+    const v = s.landing[1] + (i + 0.5) * s.depth;
+    onSurface(x, v);
+    assert.equal(world.height(x, v), step);
+  }
+}
+console.log("Verified Front Street and its three wharf stairs");
 // The resident mesh must retain the two gables and both long walls in
 // distant cameras. Recover each glass quad from the decoded town file.
 // Hand measurements from the original scans in fit_school.py, converted
