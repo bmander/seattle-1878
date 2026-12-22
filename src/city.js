@@ -494,6 +494,12 @@ export function extend(terrain, info, phase=0) {
     if (y < ys[0] && deck !== null) return deck;
     if (overWater(x,y)) {
       if (deck !== null) return deck;
+      const stair = info.wharfStair;
+      if (x > stair.x[0] && y >= stair.landing[0]) {
+        if (y <= stair.landing[1]) return stair.top;
+        const step = Math.floor((y - stair.landing[1]) / stair.depth);
+        if (step < stair.steps.length) return stair.steps[step];
+      }
       if (y > frontCut[1] && y < frontCut[3])
         for (const surface of info.hallDeck)
           if (within(x,y,surface)) return surface[4];

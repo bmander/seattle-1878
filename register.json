@@ -5326,10 +5326,17 @@
   "mesh": "town",
   "parts": [
    [
-    -594.41004,
-    -914.84338,
+    -594.38318,
+    -914.80121,
     18,
-    31.4,
+    19.7,
+    -0.56723
+   ],
+   [
+    -589.53175,
+    -902.62617,
+    12.9,
+    5.95,
     -0.56723
    ]
   ],
@@ -5362,7 +5369,7 @@
   ],
   "walk": "works",
   "source": "https://viewfinder.bmander.com/world?sta=3IE6CZ3OOZ7FI&focus=PHEDH73K5YXK6",
-  "notes": "Sign ends, eave and smokestack are anchored. Earlier works interpreted from the 1880 print. The later outer sawmill and tower are omitted."
+  "notes": "The sign ends, eave and smokestack are anchored. The north gable stands at the smokestack in AQ and in a stereo view labelled about 1878, which also has a gable at the south end. A hipped addition of six metres there shows in AT and AQ, and appears with them only. The outer sawmill and tower are omitted."
  },
  {
   "id": "S150",

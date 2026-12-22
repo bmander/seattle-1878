@@ -1,4 +1,4 @@
-import { air } from "./horizon.js";
+import { air, wild } from "./horizon.js";
 export const vertex = `
 attribute vec4 ink;
 varying vec4 props;
@@ -31,6 +31,7 @@ ${air}
 uniform sampler2D streetField,outskirts;
 uniform vec4 reach;
 ${grain}
+${wild}
 float bulb(vec3 p){return 1./(.6+dot(p,p)*2.);}
 float streak(vec3 refl,vec3 light){
  vec2 v=(refl.xy-light.xy)/vec2(1.,1.7);
@@ -633,7 +634,12 @@ void main(){
 
  col=mix(col,vec3(.36,.414,.59),.18*fog);
  col=mix(col,vec3(.253,.297,.409),.86*smoothstep(175.,1070.,depth));
- gl_FragColor=vec4(1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055,1.);
+ vec3 shown=1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055;
+ // The bank below Front runs on into the relief north of y 304. Let its cover
+ // change over sixty metres, in patches, and not along a line.
+ if(k==62 && at.x< -324.9 && at.y>236.)
+   shown=mix(shown,wild(vec3(at.x,at.z,-at.y)),smoothstep(240.,296.,at.y+34.*(noise(at.xy*.09)-.5)*smoothstep(304.,280.,at.y)));
+ gl_FragColor=vec4(shown,1.);
 }`;
 export const finish = `
 uniform sampler2D capture;
