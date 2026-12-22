@@ -159,6 +159,7 @@ def build(t):
   x,y,p=cp(i);u,v,h=cp(j)
   house(x,y,p,w,hypot(u-x,v-y),z,rise,atan2(x-u,v-y),n,porch=porch)
  # V, W, X, Z. Two-end ridges retain their measured bearings.
+ t.refitted=[]
  residences.build(t,fits)
  # Preserve the old pane draws for every subsequent house.
  for _ in range(23):rnd.randrange(7)
@@ -166,12 +167,10 @@ def build(t):
  with t.fittings.record("S260"):
   t.arthur_entry=arthur.build(t)
  reset()
- peak(48,8.8,11.4,-23.98,2.72,N,color=18)
- peak(314,13.8,17.55,-27.42,4.75,N,2,porch=1.82)
- # Cottages against campus and the ell seen between V and Y.
- peak(2,7.35,12.4,-16.89,2.47,N,2,color=1)
- peak(113,7.1,9.3,-18.64,3.2,N,1,color=24)
- peak(250,8.3,8.61,-20.22,3.64,S,2)
+ # Five houses once drawn here by rule now follow the photographs in measured.py.
+ for _ in range(10+33+21+10+17):rnd.randrange(7)
+ import measured
+ measured.north(t)
  # Preserve pane samples for the rest of the valley when retiring the two cottages.
  for _ in range(20):rnd.randrange(7)
  # The measured eastern eave does not sit on the ridge.
@@ -254,7 +253,6 @@ def build(t):
  t.north=north_union.build(t)
  state=rnd.getstate()
  middle_distance.build(t,house,cap)
- import measured
  measured.build(t)
  rnd.setstate(state)
  t.street.hill()
@@ -301,11 +299,11 @@ def build(t):
  # These three retired envelopes affect sampling only, never collisions.
  a,b,_=cp(270)
  u,v,_=cp(324)
- samples=t.footprints[:first]+t.footprints[last:]+[
+ samples=measured.planting(t,t.footprints[:first]+t.footprints[last:])+[
    (a,b+7,11.24,14,0),(u,v+6.5,9.61,13,0),(-251,505,7,12,0)]
  samples=arthur.planting_lots(samples)
  def occupied(x,y,pad):
-  if -299<x<-272 and 134<y<161:return True
+  if -299<x<-272 and 134<y<161 or measured.covered(t,x,y,pad*.3):return True
   for a,b,w,d,r in t.footprints[first:last]:
    u=(x-a)*cos(r)+(y-b)*sin(r)
    v=(y-b)*cos(r)-(x-a)*sin(r)

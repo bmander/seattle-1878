@@ -221,7 +221,8 @@ def build(t, house, cap):
     trees = []
     # Keep the seeded planting pattern when the Front/Union crossing moves.
     import arthur
-    planting_lots = arthur.planting_lots(t.footprints)
+    import measured
+    planting_lots = arthur.planting_lots(measured.planting(t, t.footprints))
     planting_roads = [(a,b,r['halfWidth']) for r in t.streets['roads']
                       for line in [r['points'] if r['name'] in ('Front','Union') else r['axis']]
                       for a,b in zip(line,line[1:])]
@@ -253,7 +254,7 @@ def build(t, house, cap):
         if 218 < y < 286 and abs(x - (-75.36 - 0.14 * (y - 217))) < 8.4:
             h = min(h, 1.35 + 0.19 * h)
         variant = rng.randrange(8)
-        if not (-299 < x < -272 and 134 < y < 161) and not t.peterson.on_lot(x,y):
+        if not (-299 < x < -272 and 134 < y < 161) and not t.peterson.on_lot(x,y) and not measured.covered(t, x, y, 1):
             tree(t, x, y, h, variant, spread, fir)
         trees.append((x, y, h * spread * 0.64))
 
