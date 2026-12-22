@@ -62,7 +62,8 @@ def traced(ground, free):
         u, foot = (q[3], q[4]) if fir else (q[0], q[2])
         ray = np.ravel(camera.rays(np.array([float(u)]), np.array([float(foot)]))[1])
         ray = ray/hypot(*ray[:2])
-        far = np.arange(850., 1300, 4)
+        # The knoll at Lenora stands farther back, behind the slope that they grow on.
+        far = np.arange(850., 1200, 4)
         over = [o[2]+ray[2]*r-ground(o[0]+ray[0]*r, o[1]+ray[1]*r) for r in far]
         # Where the sightline meets the hill, or passes closest above it.
         i = next((i for i, h in enumerate(over) if h <= 0), int(np.argmin(np.divide(over, far))))

@@ -205,7 +205,9 @@ def coast(x, y, r):
     z = edge((ay, ax)) - TIDE
     # Meet the edge of the walkable town within a block.
     # On the east the printed heights at Fifth and Sixth already set both sides.
-    h = mix(z, h, ease(0, np.where(x > 155, 40, 90), np.hypot(x - ax, y - ay)))
+    # North of Stewart the knoll at Lenora begins 40 m beyond that edge.
+    wide = np.where(x > 155, 40, 90 - 45 * ease(0, 30, y - 700) * ease(-450, -400, x))
+    h = mix(z, h, ease(0, wide, np.hypot(x - ax, y - ay)))
     # The bank below Front, under the beach that union_shore.py lays on it.
     ramp = mix(-1, z, np.clip(d / np.maximum(-325 - sh, 1), 0, 1) ** 0.74)
     west = (x < -325) & (x > -2500) & (y >= -870)

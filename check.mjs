@@ -852,8 +852,8 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
 }
 // Points 243, 244 and 285 are references only. Their solved depths disagree
 // with the map of 1884 and with T, AL or AV.
-assert.equal(controls.size, 172);
-assert.equal(measurements.length, 645);
+assert.equal(controls.size, 169);
+assert.equal(measurements.length, 641);
 for (const m of controls.values()) {
   // Rectangular chimney tops are anchored at the center of their caps.
   // Point 100 is the middle of a roof lantern. The survey is good to .9 m in
@@ -1033,7 +1033,7 @@ for (const letter of ["W","AR","Z"]) {
       assert(!points.length && site.source && fs.existsSync("dist/"+site.mapDetail),site.id);
     } else assert(!points.length && references.length,site.id);
     for (const study of ["Smith-house.html","Later-views-324.html"]) {
-      assert.equal(record.docs.has(study),site.id==="S274"||(site.id==="S275"&&study.startsWith("Later")));
+      assert.equal(record.docs.has(study),site.id==="S274");
     }
   }
   console.log("Verified research records for",all.length,"sites and",Object.keys(details).length,"measured details.");
@@ -2255,7 +2255,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   // Houses in houses/ come and go with their records. The hand-kept register does not.
   const count = stage => sites.filter(s => s.stage === stage && !s.record).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[132,114,21]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[131,114,22]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){

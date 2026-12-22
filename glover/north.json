@@ -87,7 +87,7 @@
  {"id": "N86", "at": [2796, 3109], "what": "one storey, gable, wings on both sides", "is": "S683"},
  {"id": "N87", "at": [2856, 3097], "what": "small shed", "is": "S684"},
  {"id": "N88", "at": [2910, 3102], "what": "one storey, flat or low hip roof", "is": "S685"},
- {"id": "N89", "at": [2979, 3078], "what": "two storeys, low hip roof, verandah round two sides", "is": "S275"},
+ {"id": "N89", "at": [2979, 3078], "what": "two storeys, low hip roof, verandah round two sides", "is": "absent", "why": "Peterson’s view of 1878 shows a bare fenced slope behind the Moore house, where this house would rise above its roof. G and AC show the same slope. The hipped house that Z and AA measure here, S275, is a later one.", "source": "photograph"},
  {"id": "N90", "at": [3038, 3027], "what": "two storeys, gable, back wing", "is": "S256"},
  {"id": "N91", "at": [2643, 3194], "what": "shed among the trees", "is": "S680"},
  {"id": "N92", "at": [2700, 3206], "what": "gable house with a false front on Front", "is": "S681"},

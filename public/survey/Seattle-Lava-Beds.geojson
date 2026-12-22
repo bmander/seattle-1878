@@ -5283,67 +5283,21 @@
    "type": "Feature",
    "id": "S275",
    "geometry": {
-    "type": "MultiPolygon",
+    "type": "Point",
     "coordinates": [
-     [
-      [
-       [
-        -122.34015854,
-        47.61037009
-       ],
-       [
-        -122.34022429,
-        47.6104499
-       ],
-       [
-        -122.3403551,
-        47.61040062
-       ],
-       [
-        -122.34028935,
-        47.6103208
-       ],
-       [
-        -122.34015854,
-        47.61037009
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.34028593,
-        47.61050534
-       ],
-       [
-        -122.34038587,
-        47.61046228
-       ],
-       [
-        -122.34033249,
-        47.61040562
-       ],
-       [
-        -122.34023255,
-        47.61044868
-       ],
-       [
-        -122.34028593,
-        47.61050534
-       ]
-      ]
-     ]
+     -122.34025682,
+     47.61038535
     ]
    },
    "properties": {
     "id": "S275",
     "name": "Low hipped house",
     "district": "Denny Hill",
-    "stage": "control",
+    "stage": "review",
     "control_ids": "HTANBQ2DFDFPM EVV6IGIKJII2S FXN44NNRSP42S",
     "views": "Z AA",
-    "notes": "",
-    "source": ""
+    "notes": "Later phase. Peterson’s view of 1878 shows a bare fenced slope across this lot, behind the Moore house, and so do G and AC. Z and AA (1884 or later) measure the house. Glover draws a hipped house with a verandah near here. Do not backdate without new evidence.",
+    "source": "https://viewfinder.bmander.com/world?sta=V2NHLL5H3G63K&focus=XJQQIOQ7ITMFK"
    }
   },
   {
@@ -15252,7 +15206,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "The print of 1878 shows a long building of two storeys with rows of small windows, end on to Vine above the beach. The insurance map of 1888 has a building of the same long shape on that lot. Its use is not known. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door. Use. Set two metres back from Vine Street.",
+    "notes": "The print of 1878 shows a long building of two storeys with rows of small windows, end on to Vine above the beach. The insurance map of 1888 has a building of the same long shape on that lot. Its use is not known. Watkins’s view of 1882 shows its dark roof at the height of the model. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door. Use. Set two metres back from Vine Street.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -15295,7 +15249,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "The largest roof in this corner of the print of 1878, a broad gable with few windows. The insurance map of 1888 shows a long building here, by then a dwelling with several additions. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door. Use.",
+    "notes": "The largest roof in this corner of the print of 1878, a broad gable with few windows. Watkins’s view of 1882 shows a pale gable of this breadth among the trees here. The insurance map of 1888 shows a long building, by then a dwelling with several additions. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Windows and door. Use.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -15491,7 +15445,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "The print of 1878 shows a tall narrow house, gable to the water, with a low porch in front. The insurance map of 1888 has a dwelling with a similar outline here. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
+    "notes": "A tall narrow house, gable to the water, in the print of 1878 and in Watkins’s view of 1882. Glover draws a low porch in front. The insurance map of 1888 has a dwelling with a similar outline here. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Windows and door. Height of the floor.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -15681,48 +15635,48 @@
      [
       [
        [
-        -122.34944488,
-        47.61317492
+        -122.34942132,
+        47.61318507
        ],
        [
-        -122.34934181,
-        47.6131139
+        -122.34931826,
+        47.61312405
        ],
        [
-        -122.34927348,
-        47.61316668
+        -122.34924993,
+        47.61317683
        ],
        [
-        -122.34937655,
-        47.6132277
+        -122.34935299,
+        47.61323785
        ],
        [
-        -122.34944488,
-        47.61317492
+        -122.34942132,
+        47.61318507
        ]
       ]
      ],
      [
       [
        [
-        -122.34948966,
-        47.6132086
+        -122.3494661,
+        47.61321875
        ],
        [
-        -122.34943962,
-        47.61317898
+        -122.34941607,
+        47.61318913
        ],
        [
-        -122.34941334,
-        47.61319928
+        -122.34938979,
+        47.61320943
        ],
        [
-        -122.34946338,
-        47.6132289
+        -122.34943982,
+        47.61323905
        ],
        [
-        -122.34948966,
-        47.6132086
+        -122.3494661,
+        47.61321875
        ]
       ]
      ]
@@ -15735,7 +15689,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "The print of 1878 shows a house of one and a half storeys with its side to the water and a low wing toward Wall Street. The insurance map of 1888 has a long narrow dwelling of that shape at this corner. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
+    "notes": "Watkins’s view of 1882 shows a house of one and a half storeys with its side to the water and a pale gable to the south. The print of 1878 adds a low wing toward Wall Street. The insurance map of 1888 has a long narrow dwelling of that shape at this corner. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Windows and door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -15748,24 +15702,24 @@
      [
       [
        [
-        -122.34931466,
-        47.61360128
+        -122.34912202,
+        47.61351523
        ],
        [
-        -122.34927463,
-        47.61357758
+        -122.34908172,
+        47.61354636
        ],
        [
-        -122.34920893,
-        47.61362834
+        -122.34916177,
+        47.61359375
        ],
        [
-        -122.34924895,
-        47.61365203
+        -122.34920207,
+        47.61356262
        ],
        [
-        -122.34931466,
-        47.61360128
+        -122.34912202,
+        47.61351523
        ]
       ]
      ]
@@ -15773,12 +15727,12 @@
    },
    "properties": {
     "id": "S610",
-    "name": "Small building on West Street",
+    "name": "White cottage below West Street",
     "district": "Belltown",
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A narrow building with windows along its side in the print of 1878, on the lower edge of West Street. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door.",
+    "notes": "A small white cottage with its gable to the south stands on the slope in Watkins’s view of 1882. Glover draws a narrow building with windows along its side at the same place. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Rear windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -15821,7 +15775,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A small shed in the print of 1878. The insurance map of 1888 shows a narrow outbuilding behind the houses here. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Length in 1878. Door.",
+    "notes": "A small shed in the print of 1878. The insurance map of 1888 shows a narrow outbuilding behind the houses here. Watkins’s view of 1882 shows its roof beside the two white houses. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Length in 1878. Door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -15864,7 +15818,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "The western of two like houses standing side by side in the print of 1878. The insurance map of 1888 shows two narrow dwellings end on to Vine Street at this place. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
+    "notes": "The western of two like houses standing side by side in the print of 1878. The insurance map of 1888 shows two narrow dwellings end on to Vine Street at this place. Watkins’s view of 1882 shows a pair of small white gables here, before the trees. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Height. Windows and door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -15907,7 +15861,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "The eastern of two like houses on Vine Street in the print of 1878, drawn with three windows in the gable end. The insurance map of 1888 shows its narrow outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
+    "notes": "The eastern of two like houses on Vine Street in the print of 1878, drawn with three windows in the gable end. The insurance map of 1888 shows its narrow outline. Watkins’s view of 1882 shows a pair of small white gables here, before the trees. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Height. Windows and door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -16642,96 +16596,96 @@
      [
       [
        [
-        -122.34696293,
-        47.61382503
+        -122.34696576,
+        47.61381995
        ],
        [
-        -122.34687887,
-        47.61377527
+        -122.34688571,
+        47.61377255
        ],
        [
-        -122.34680441,
-        47.61383279
+        -122.34680687,
+        47.61383346
        ],
        [
-        -122.34688846,
-        47.61388256
+        -122.34688692,
+        47.61388085
        ],
        [
-        -122.34696293,
-        47.61382503
+        -122.34696576,
+        47.61381995
        ]
       ]
      ],
      [
       [
        [
-        -122.34681755,
-        47.61382264
+        -122.34682039,
+        47.61381755
        ],
        [
-        -122.34676751,
-        47.61379302
+        -122.34677035,
+        47.61378793
        ],
        [
-        -122.34672546,
-        47.6138255
+        -122.3467283,
+        47.61382042
        ],
        [
-        -122.3467755,
-        47.61385512
+        -122.34677834,
+        47.61385004
        ],
        [
-        -122.34681755,
-        47.61382264
+        -122.34682039,
+        47.61381755
        ]
       ]
      ],
      [
       [
        [
-        -122.34684543,
-        47.61385708
+        -122.34684827,
+        47.613852
        ],
        [
-        -122.34680441,
-        47.61383279
+        -122.34680725,
+        47.6138277
        ],
        [
-        -122.34673783,
-        47.61388422
+        -122.34674067,
+        47.61387914
        ],
        [
-        -122.34677886,
-        47.61390851
+        -122.3467817,
+        47.61390343
        ],
        [
-        -122.34684543,
-        47.61385708
+        -122.34684827,
+        47.613852
        ]
       ]
      ],
      [
       [
        [
-        -122.34694267,
-        47.61380108
+        -122.34694551,
+        47.613796
        ],
        [
-        -122.34691064,
-        47.61378213
+        -122.34691348,
+        47.61377704
        ],
        [
-        -122.34690188,
-        47.61378889
+        -122.34690472,
+        47.61378381
        ],
        [
-        -122.34693391,
-        47.61380785
+        -122.34693674,
+        47.61380277
        ],
        [
-        -122.34694267,
-        47.61380108
+        -122.34694551,
+        47.613796
        ]
       ]
      ]
@@ -16744,7 +16698,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "William Nathaniel Bell, whose claim became Belltown, moved with his family into this house in 1875, as Paul Dorpat relates. A later photograph shows the carved boards of the gable, bay windows, two brick chimneys and a low wing set back on the south. The insurance map of 1884 gives the outline. The print of 1878 draws the wing as a second building. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Windows of the hidden sides. Rear wing.",
+    "notes": "William Nathaniel Bell, whose claim became Belltown, moved with his family into this house in 1875, as Paul Dorpat relates. A later photograph shows the carved boards of the gable, bay windows, two brick chimneys and a low wing set back on the south. Watkins’s view of 1882 gives its height. The insurance map of 1884 gives the outline. The print of 1878 draws the wing as a second building. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Windows of the hidden sides. Rear wing.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -16781,24 +16735,24 @@
      [
       [
        [
-        -122.34889881,
-        47.6138718
+        -122.34889481,
+        47.61386943
        ],
        [
-        -122.34884077,
-        47.61383744
+        -122.34883877,
+        47.61383626
        ],
        [
-        -122.34879872,
-        47.61386992
+        -122.34879672,
+        47.61386874
        ],
        [
-        -122.34885676,
-        47.61390429
+        -122.34885276,
+        47.61390192
        ],
        [
-        -122.34889881,
-        47.6138718
+        -122.34889481,
+        47.61386943
        ]
       ]
      ]
@@ -16811,7 +16765,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A tall house of two storeys in the print of 1878, gable to the water with three windows in each row and a low addition behind. The insurance map of 1884 shows a dwelling of this size on the lot. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
+    "notes": "Watkins’s view of 1882 shows a house of one and a half storeys under a steep dark roof, gable to the water, with white walls and a rear part almost as high. The insurance map of 1884 shows a dwelling of this size on the lot. Glover draws it with two full storeys, three windows in each row and a low addition behind. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Windows and door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -16897,7 +16851,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "The print of 1878 shows a gabled house with a low part in front, between Front and West. The insurance map of 1884 has a dwelling here, about seven and a half metres square. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
+    "notes": "The print of 1878 shows a gabled house with a low part in front, between Front and West. Watkins’s view of 1882 shows its pale roof and a porch along the south side. The insurance map of 1884 has a dwelling here, about seven and a half metres square. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Windows and door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -16953,48 +16907,48 @@
      [
       [
        [
-        -122.34673139,
-        47.61334461
+        -122.34673264,
+        47.61334774
        ],
        [
-        -122.34679343,
-        47.61338134
+        -122.34678868,
+        47.61338092
        ],
        [
-        -122.34685651,
-        47.61333261
+        -122.34685526,
+        47.61332948
        ],
        [
-        -122.34679446,
-        47.61329588
+        -122.34679922,
+        47.61329631
        ],
        [
-        -122.34673139,
-        47.61334461
+        -122.34673264,
+        47.61334774
        ]
       ]
      ],
      [
       [
        [
-        -122.3468127,
-        47.61336645
+        -122.34681395,
+        47.61336958
        ],
        [
-        -122.34683272,
-        47.6133783
+        -122.34683397,
+        47.61338143
        ],
        [
-        -122.34687477,
-        47.61334582
+        -122.34687602,
+        47.61334895
        ],
        [
-        -122.34685475,
-        47.61333397
+        -122.346856,
+        47.6133371
        ],
        [
-        -122.3468127,
-        47.61336645
+        -122.34681395,
+        47.61336958
        ]
       ]
      ]
@@ -17007,7 +16961,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A white house with its gable to Front and a small porch stands clearly in Watkins’s view of 1882. The print of 1878 has a house here with two roofs, and the insurance map of 1884 gives its outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Windows of the hidden sides. North side.",
+    "notes": "A white house with its gable to Front and a small porch stands clearly in Watkins’s view of 1882. The print of 1878 has a house here with two roofs, and the insurance map of 1884 gives its outline. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Windows of the hidden sides. North side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -17020,24 +16974,24 @@
      [
       [
        [
-        -122.34718795,
-        47.61322076
+        -122.34715041,
+        47.61321773
        ],
        [
-        -122.3471179,
-        47.61317929
+        -122.34708036,
+        47.61317626
        ],
        [
-        -122.34709337,
-        47.61319823
+        -122.34705583,
+        47.61319521
        ],
        [
-        -122.34716342,
-        47.61323971
+        -122.34712588,
+        47.61323668
        ],
        [
-        -122.34718795,
-        47.61322076
+        -122.34715041,
+        47.61321773
        ]
       ]
      ]
@@ -17050,7 +17004,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A low shed below the corner house in the print of 1878. Watkins’s view of 1882 shows sheds here, and the insurance map of 1884 gives the outline of one. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Height. Door.",
+    "notes": "A low shed below the corner house in the print of 1878. Watkins’s view of 1882 shows sheds here, and the insurance map of 1884 gives the outline of one. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Height. Door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -17799,48 +17753,48 @@
      [
       [
        [
-        -122.34563052,
-        47.61308181
+        -122.34562681,
+        47.61308396
        ],
        [
-        -122.34556648,
-        47.61304389
+        -122.34556677,
+        47.61304842
        ],
        [
-        -122.34550691,
-        47.61308991
+        -122.34550369,
+        47.61309714
        ],
        [
-        -122.34557095,
-        47.61312783
+        -122.34556373,
+        47.61313269
        ],
        [
-        -122.34563052,
-        47.61308181
+        -122.34562681,
+        47.61308396
        ]
       ]
      ],
      [
       [
        [
-        -122.34557695,
-        47.61313138
+        -122.34557324,
+        47.61313354
        ],
        [
-        -122.34552692,
-        47.61310176
+        -122.34552321,
+        47.61310391
        ],
        [
-        -122.34545859,
-        47.61315455
+        -122.34545488,
+        47.6131567
        ],
        [
-        -122.34550862,
-        47.61318417
+        -122.34550491,
+        47.61318632
        ],
        [
-        -122.34557695,
-        47.61313138
+        -122.34557324,
+        47.61313354
        ]
       ]
      ]
@@ -17853,7 +17807,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A house of one and a half storeys with a dark low wing behind stands in Watkins’s view of 1882. The print of 1878 shows it with its gable to Front, and the insurance map of 1884 gives the outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front. Rear windows.",
+    "notes": "A house of one and a half storeys with a dark low wing behind stands in Watkins’s view of 1882. The print of 1878 shows it with its gable to Front, and the insurance map of 1884 gives the outline. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Street front. Rear windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -17909,48 +17863,48 @@
      [
       [
        [
-        -122.34545279,
-        47.61296438
+        -122.34544894,
+        47.61296897
        ],
        [
-        -122.34538875,
-        47.61292647
+        -122.3453839,
+        47.61293046
        ],
        [
-        -122.34534845,
-        47.6129576
+        -122.34535149,
+        47.6129555
        ],
        [
-        -122.3454125,
-        47.61299551
+        -122.34541653,
+        47.61299401
        ],
        [
-        -122.34545279,
-        47.61296438
+        -122.34544894,
+        47.61296897
        ]
       ]
      ],
      [
       [
        [
-        -122.34540649,
-        47.61299196
+        -122.34540264,
+        47.61299654
        ],
        [
-        -122.34534645,
-        47.61295641
+        -122.3453426,
+        47.612961
        ],
        [
-        -122.34528338,
-        47.61300514
+        -122.34527953,
+        47.61300972
        ],
        [
-        -122.34534342,
-        47.61304068
+        -122.34533957,
+        47.61304527
        ],
        [
-        -122.34540649,
-        47.61299196
+        -122.34540264,
+        47.61299654
        ]
       ]
      ]
@@ -17963,7 +17917,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Two roofs meet at a right angle: a part of one and a half storeys on Front, end on to the south, and a low wing behind. Watkins shows both in 1882, the insurance map of 1884 gives their outlines and the print of 1878 shows the same pair. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front.",
+    "notes": "Two roofs meet at a right angle: a part of one and a half storeys on Front, end on to the south, and a low wing behind. Watkins shows both in 1882, the insurance map of 1884 gives their outlines and the print of 1878 shows the same pair. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Street front.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -17976,48 +17930,48 @@
      [
       [
        [
-        -122.34528229,
-        47.61287619
+        -122.34528151,
+        47.61287489
        ],
        [
-        -122.34521825,
-        47.61283828
+        -122.34521946,
+        47.61283816
        ],
        [
-        -122.34518058,
-        47.61286738
+        -122.34518442,
+        47.61286523
        ],
        [
-        -122.34524462,
-        47.61290529
+        -122.34524647,
+        47.61290196
        ],
        [
-        -122.34528229,
-        47.61287619
+        -122.34528151,
+        47.61287489
        ]
       ]
      ],
      [
       [
        [
-        -122.34524162,
-        47.61290351
+        -122.34524084,
+        47.61290221
        ],
        [
-        -122.34518158,
-        47.61286797
+        -122.3451808,
+        47.61286667
        ],
        [
-        -122.34515968,
-        47.61288489
+        -122.34515889,
+        47.61288358
        ],
        [
-        -122.34521972,
-        47.61292043
+        -122.34521893,
+        47.61291913
        ],
        [
-        -122.34524162,
-        47.61290351
+        -122.34524084,
+        47.61290221
        ]
       ]
      ]
@@ -18030,7 +17984,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A house of one and a half storeys with a porch to Front and a lean-to behind. The print of 1878, Watkins’s view of 1882 and the insurance map of 1884 agree on its shape. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front.",
+    "notes": "A house of one and a half storeys with a porch to Front and a lean-to behind. The print of 1878, Watkins’s view of 1882 and the insurance map of 1884 agree on its shape. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Street front.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -18268,8 +18222,8 @@
     "district": "Belltown",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A tall house of two storeys, gable to Front, in the print of 1878. The insurance map of 1888 shows a deep narrow dwelling here. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
+    "views": "AC",
+    "notes": "A tall house of two storeys, gable to Front, in the print of 1878. AC shows a white gable of this height within 3 m of the spot. The insurance map of 1888 shows a deep narrow dwelling here. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Windows and door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -18336,7 +18290,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A small house with a lower front part and a shed behind in the print of 1878. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door.",
+    "notes": "A small house with a lower front part and a shed behind in the print of 1878. AC shows a small white gable near this place. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -18392,24 +18346,24 @@
      [
       [
        [
-        -122.34426362,
-        47.61243602
+        -122.34421854,
+        47.61244668
        ],
        [
-        -122.34419957,
-        47.6123981
+        -122.34413849,
+        47.61239928
        ],
        [
-        -122.34411635,
-        47.61246239
+        -122.34406841,
+        47.61245342
        ],
        [
-        -122.3441804,
-        47.61250031
+        -122.34414846,
+        47.61250082
        ],
        [
-        -122.34426362,
-        47.61243602
+        -122.34421854,
+        47.61244668
        ]
       ]
      ]
@@ -18421,8 +18375,8 @@
     "district": "Belltown",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A small house of one storey, gable to the bay, in the print of 1878. The insurance map of 1888 shows a small dwelling here. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
+    "views": "AC",
+    "notes": "A white gable of two storeys faces Front in AC, with its foot near -14.5 m, well above the street of later years. The insurance map of 1888 shows a dwelling here, on the edge of the bank that was left when Front was cut. Glover draws a small house of one storey, gable to the bay. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Windows and door. Whether the gable in AC is this house or its neighbour.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -18435,24 +18389,24 @@
      [
       [
        [
-        -122.34376378,
-        47.61268207
+        -122.3436594,
+        47.61255065
        ],
        [
-        -122.34371375,
-        47.61265245
+        -122.34356433,
+        47.61249437
        ],
        [
-        -122.34365242,
-        47.61269982
+        -122.34350301,
+        47.61254174
        ],
        [
-        -122.34370246,
-        47.61272944
+        -122.34359808,
+        47.61259802
        ],
        [
-        -122.34376378,
-        47.61268207
+        -122.3436594,
+        47.61255065
        ]
       ]
      ]
@@ -18460,12 +18414,12 @@
    },
    "properties": {
     "id": "S663",
-    "name": "House below Second Street",
+    "name": "Dark house on the knoll at Lenora",
     "district": "Belltown",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A small house of one storey, gable to the bay, in the print of 1878. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door.",
+    "views": "H AC AY",
+    "notes": "A dark square house of two storeys with a low roof and wide eaves stands on top of the knoll in H, AC and Peterson’s view of 1878. The insurance map of 1888 shows a dwelling of two storeys with a verandah there. Glover draws a small gabled house of one storey near this place. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Windows and door. Colour. Whether the porch of 1888 stood in 1878.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -18555,8 +18509,8 @@
     "district": "Belltown",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "The print of 1878 shows a house of two storeys with a gable over the front, a porch along Front Street and a low part behind. The insurance map of 1888 has a dwelling of this size at the corner. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
+    "views": "AC",
+    "notes": "The print of 1878 shows a house of two storeys with a gable over the front, a porch along Front Street and a low part behind. The insurance map of 1888 has a dwelling of this size at the corner. AC shows a white wall on the edge of the bank here, and nothing more of the house. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -18689,8 +18643,8 @@
     "district": "Belltown",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A large house of two storeys in the print of 1878, with gables to the bay and to the south. The insurance map of 1888 shows a broad dwelling here on the lower side of Front. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
+    "views": "AC",
+    "notes": "A large house of two storeys in the print of 1878, with gables to the bay and to the south. AC shows a dark roof over a pale wall of this length on the spot. The insurance map of 1888 shows a broad dwelling here on the lower side of Front. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -18703,24 +18657,48 @@
      [
       [
        [
-        -122.3436457,
-        47.6123036
+        -122.34337982,
+        47.61242755
        ],
        [
-        -122.34356564,
-        47.6122562
+        -122.34330973,
+        47.61248168
        ],
        [
-        -122.34350432,
-        47.61230357
+        -122.34338979,
+        47.61252908
        ],
        [
-        -122.34358437,
-        47.61235097
+        -122.34345987,
+        47.61247494
        ],
        [
-        -122.3436457,
-        47.6123036
+        -122.34337982,
+        47.61242755
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.34341085,
+        47.61241723
+       ],
+       [
+        -122.34338982,
+        47.61243347
+       ],
+       [
+        -122.34344986,
+        47.61246902
+       ],
+       [
+        -122.34347089,
+        47.61245277
+       ],
+       [
+        -122.34341085,
+        47.61241723
        ]
       ]
      ]
@@ -18728,12 +18706,12 @@
    },
    "properties": {
     "id": "S667",
-    "name": "House at Second and Lenora",
+    "name": "House with a broad gable at Second and Lenora",
     "district": "Belltown",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A house of one and a half storeys, gable to Lenora, in the print of 1878. The insurance map of 1888 shows a dwelling here with a stable behind it. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
+    "views": "G H AY",
+    "notes": "A pale house with a broad gable to the south and low roofs at its side stands next to the dark house on the knoll in H, G and Peterson’s view of 1878. The insurance map of 1888 has no house at this place and a small one 20 m to the west. That may be the same house, moved, or a later one. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Windows and door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -18746,48 +18724,48 @@
      [
       [
        [
-        -122.34359325,
-        47.61195323
+        -122.34354359,
+        47.6119725
        ],
        [
-        -122.34351119,
-        47.61190465
+        -122.34346153,
+        47.61192392
        ],
        [
-        -122.34343936,
-        47.61196015
+        -122.3433897,
+        47.61197941
        ],
        [
-        -122.34352141,
-        47.61200873
+        -122.34347175,
+        47.61202799
        ],
        [
-        -122.34359325,
-        47.61195323
+        -122.34354359,
+        47.6119725
        ]
       ]
      ],
      [
       [
        [
-        -122.3435054,
-        47.61199925
+        -122.34345574,
+        47.61201851
        ],
        [
-        -122.34345237,
-        47.61196785
+        -122.34340271,
+        47.61198711
        ],
        [
-        -122.34338228,
-        47.61202199
+        -122.34333262,
+        47.61204125
        ],
        [
-        -122.34343532,
-        47.61205339
+        -122.34338566,
+        47.61207265
        ],
        [
-        -122.3435054,
-        47.61199925
+        -122.34345574,
+        47.61201851
        ]
       ]
      ]
@@ -18799,8 +18777,8 @@
     "district": "Belltown",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "An eight-sided house at Front and Lenora, two storeys under a pointed roof with a lantern. The print of 1878 and the insurance map of 1888 both show the eight sides. An early photograph of Rowe’s grocery on Front Street has it on the skyline, where Paul Dorpat names it as the home and office of Dr. Root. The model squares the walls. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Walls drawn square, not eight-sided. Verandah. Windows.",
+    "views": "H AC AY",
+    "notes": "An eight-sided house at Front and Lenora, two storeys under a pointed roof with a lantern. The print of 1878 and the insurance map of 1888 both show the eight sides. An early photograph of Rowe’s grocery on Front Street has it on the skyline, where Paul Dorpat names it as the home and office of Dr. Root. Peterson’s view of 1878, H and AC show it pale and tall on the knoll, with its foot near 1 m. Its place comes from those three, 4 m east of the map. The model squares the walls. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Walls drawn square, not eight-sided. Verandah. Windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -18813,24 +18791,24 @@
      [
       [
        [
-        -122.3433261,
-        47.61211966
+        -122.34330593,
+        47.61211384
        ],
        [
-        -122.34322603,
-        47.61206041
+        -122.34324089,
+        47.61207533
        ],
        [
-        -122.34318223,
-        47.61209425
+        -122.34317957,
+        47.6121227
        ],
        [
-        -122.3432823,
-        47.61215349
+        -122.34324461,
+        47.61216121
        ],
        [
-        -122.3433261,
-        47.61211966
+        -122.34330593,
+        47.61211384
        ]
       ]
      ]
@@ -18838,12 +18816,12 @@
    },
    "properties": {
     "id": "S669",
-    "name": "Low building behind the octagon house",
+    "name": "White gable behind the octagon house",
     "district": "Belltown",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A low building with one window, just behind the octagon house in the print of 1878. The insurance map of 1888 shows a dwelling here. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
+    "views": "AC AY",
+    "notes": "A narrow white gable faces the bay just behind the octagon house in AC and in Peterson’s view of 1878. The insurance map of 1888 shows a dwelling here with a low addition on the south. Glover draws it as a low building with one window. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Depth. Windows and door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -18856,24 +18834,24 @@
      [
       [
        [
-        -122.34305618,
-        47.61180297
+        -122.3430921,
+        47.61206209
        ],
        [
-        -122.34292609,
-        47.61172595
+        -122.34298203,
+        47.61199692
        ],
        [
-        -122.34287353,
-        47.61176656
+        -122.34289881,
+        47.61206121
        ],
        [
-        -122.34300362,
-        47.61184358
+        -122.34300888,
+        47.61212638
        ],
        [
-        -122.34305618,
-        47.61180297
+        -122.3430921,
+        47.61206209
        ]
       ]
      ]
@@ -18881,12 +18859,12 @@
    },
    "properties": {
     "id": "S670",
-    "name": "Long low house above Front",
+    "name": "Long pale house on the knoll",
     "district": "Belltown",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A long house of one storey with a door between four windows in the print of 1878. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door.",
+    "views": "AC AY",
+    "notes": "A long pale house stands south of the knoll in AC and in Peterson’s view of 1878. Bright lines along it look like the rails of a verandah. The insurance map of 1888 shows a broad double dwelling at this place, and Glover draws a long low house with a door between four windows. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Roof. Windows and door. Verandah.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -19258,48 +19236,24 @@
      [
       [
        [
-        -122.34232747,
-        47.61068545
+        -122.34240876,
+        47.61067877
        ],
        [
-        -122.34237951,
-        47.61071626
+        -122.34235272,
+        47.61064559
        ],
        [
-        -122.34245835,
-        47.61065535
+        -122.34227388,
+        47.6107065
        ],
        [
-        -122.34240632,
-        47.61062455
+        -122.34232991,
+        47.61073967
        ],
        [
-        -122.34232747,
-        47.61068545
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.34230344,
-        47.61070948
-       ],
-       [
-        -122.34234347,
-        47.61073318
-       ],
-       [
-        -122.3423715,
-        47.61071152
-       ],
-       [
-        -122.34233148,
-        47.61068782
-       ],
-       [
-        -122.34230344,
-        47.61070948
+        -122.34240876,
+        47.61067877
        ]
       ]
      ]
@@ -19311,8 +19265,8 @@
     "district": "Belltown",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A house of one and a half storeys, gable to the bay, in the print of 1878. The insurance map of 1888 shows a narrow dwelling here on the lower side of Front. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door. Set two metres back from Front Street.",
+    "views": "AY",
+    "notes": "A house of one and a half storeys, gable to the bay, in the print of 1878 and in Peterson’s view of that year. The insurance map of 1888 shows a narrow dwelling here on the lower side of Front. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Windows and door. Side of the entrance.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -19325,48 +19279,24 @@
      [
       [
        [
-        -122.34186224,
-        47.6103548
+        -122.34193331,
+        47.61040081
        ],
        [
-        -122.34192928,
-        47.6103945
+        -122.34186627,
+        47.61036112
        ],
        [
-        -122.34199061,
-        47.61034713
+        -122.34178743,
+        47.61042202
        ],
        [
-        -122.34192356,
-        47.61030743
+        -122.34185447,
+        47.61046172
        ],
        [
-        -122.34186224,
-        47.6103548
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.34190213,
-        47.61041548
-       ],
-       [
-        -122.34193615,
-        47.61043562
-       ],
-       [
-        -122.34199572,
-        47.6103896
-       ],
-       [
-        -122.3419617,
-        47.61036946
-       ],
-       [
-        -122.34190213,
-        47.61041548
+        -122.34193331,
+        47.61040081
        ]
       ]
      ]
@@ -19378,8 +19308,8 @@
     "district": "Belltown",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A tall house in the print of 1878, with a low porch on the side of the bay. The insurance map of 1888 shows a dwelling of two parts here. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door. Set five metres back from Front Street.",
+    "views": "AC AY",
+    "notes": "A white gable faces the bay below Front in Peterson’s view of 1878 and in AC, with a long pale side to the south. The insurance map of 1888 shows a dwelling of two parts here. Glover draws it taller, with a low porch on the side of the bay. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Windows and door. Side of the entrance.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -19392,48 +19322,48 @@
      [
       [
        [
-        -122.34222439,
-        47.61098603
+        -122.34216888,
+        47.61099562
        ],
        [
-        -122.34213633,
-        47.6109339
+        -122.34210884,
+        47.61096007
        ],
        [
-        -122.34205924,
-        47.61099345
+        -122.34203175,
+        47.61101962
        ],
        [
-        -122.3421473,
-        47.61104558
+        -122.34209179,
+        47.61105517
        ],
        [
-        -122.34222439,
-        47.61098603
+        -122.34216888,
+        47.61099562
        ]
       ]
      ],
      [
       [
        [
-        -122.3421453,
-        47.6110444
+        -122.34208979,
+        47.61105399
        ],
        [
-        -122.34210127,
-        47.61101833
+        -122.34204576,
+        47.61102792
        ],
        [
-        -122.34204433,
-        47.61106232
+        -122.34198882,
+        47.61107191
        ],
        [
-        -122.34208836,
-        47.61108839
+        -122.34203285,
+        47.61109797
        ],
        [
-        -122.3421453,
-        47.6110444
+        -122.34208979,
+        47.61105399
        ]
       ]
      ]
@@ -19445,8 +19375,8 @@
     "district": "Denny Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "The print of 1878 shows a house of one and a half storeys, gable to Front, with a low wing behind. The insurance map of 1888 has a dwelling in the same two parts. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Windows and door.",
+    "views": "AC AY",
+    "notes": "A narrow white gable faces the bay above Front in Peterson’s view of 1878 and in AC. The insurance map of 1888 has a dwelling in two parts here, and Glover draws a house of one and a half storeys with a low wing behind. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Windows and door. Rear wing.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -19569,24 +19499,24 @@
      [
       [
        [
-        -122.34141888,
-        47.61000713
+        -122.34139591,
+        47.61001479
        ],
        [
-        -122.34146725,
-        47.61004543
+        -122.34144428,
+        47.61005309
        ],
        [
-        -122.34155827,
-        47.60999285
+        -122.34150496,
+        47.61001805
        ],
        [
-        -122.3415099,
-        47.60995455
+        -122.34145659,
+        47.60997975
        ],
        [
-        -122.34141888,
-        47.61000713
+        -122.34139591,
+        47.61001479
        ]
       ]
      ]
@@ -19598,8 +19528,8 @@
     "district": "Pine Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A gabled building with a false front to the street in the print of 1878. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door. Trade.",
+    "views": "AY",
+    "notes": "Peterson’s view of 1878 shows a small pale building with a dark roof below Front at this place. Glover draws a gabled building with a false front to the street. Evidence: place from the photograph, size from a guess, shape from the 1878 print. Guessed: Size. Windows and door. Trade.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -19942,48 +19872,48 @@
      [
       [
        [
-        -122.33976222,
-        47.61045904
+        -122.33976015,
+        47.61046505
        ],
        [
-        -122.33969716,
-        47.61048707
+        -122.33969846,
+        47.61049163
        ],
        [
-        -122.33974433,
-        47.61053713
+        -122.33974477,
+        47.61054078
        ],
        [
-        -122.33980938,
-        47.6105091
+        -122.33980646,
+        47.6105142
        ],
        [
-        -122.33976222,
-        47.61045904
+        -122.33976015,
+        47.61046505
        ]
       ]
      ],
      [
       [
        [
-        -122.33970145,
-        47.61049162
+        -122.33969938,
+        47.61049763
        ],
        [
-        -122.33964985,
-        47.61051385
+        -122.33964779,
+        47.61051986
        ],
        [
-        -122.33969273,
-        47.61055936
+        -122.33969066,
+        47.61056537
        ],
        [
-        -122.33974433,
-        47.61053713
+        -122.33974226,
+        47.61054314
        ],
        [
-        -122.33970145,
-        47.61049162
+        -122.33969938,
+        47.61049763
        ]
       ]
      ]
@@ -20009,48 +19939,48 @@
      [
       [
        [
-        -122.33954223,
-        47.61056448
+        -122.33954516,
+        47.61056919
        ],
        [
-        -122.33948951,
-        47.6105872
+        -122.33949368,
+        47.61059137
        ],
        [
-        -122.33955811,
-        47.61066002
+        -122.33956128,
+        47.61066313
        ],
        [
-        -122.33961083,
-        47.61063731
+        -122.33961276,
+        47.61064095
        ],
        [
-        -122.33954223,
-        47.61056448
+        -122.33954516,
+        47.61056919
        ]
       ]
      ],
      [
       [
        [
-        -122.3394891,
-        47.61058844
+        -122.33949204,
+        47.61059315
        ],
        [
-        -122.33944199,
-        47.61060874
+        -122.33944493,
+        47.61061344
        ],
        [
-        -122.33947558,
-        47.61064439
+        -122.33947851,
+        47.6106491
        ],
        [
-        -122.33952269,
-        47.61062409
+        -122.33952562,
+        47.6106288
        ],
        [
-        -122.3394891,
-        47.61058844
+        -122.33949204,
+        47.61059315
        ]
       ]
      ]
@@ -20076,72 +20006,72 @@
      [
       [
        [
-        -122.33932519,
-        47.61065799
+        -122.33932474,
+        47.61066245
        ],
        [
-        -122.33926237,
-        47.61068506
+        -122.33926585,
+        47.61068783
        ],
        [
-        -122.33930954,
-        47.61073512
+        -122.3393123,
+        47.61073713
        ],
        [
-        -122.33937235,
-        47.61070806
+        -122.33937118,
+        47.61071176
        ],
        [
-        -122.33932519,
-        47.61065799
+        -122.33932474,
+        47.61066245
        ]
       ]
      ],
      [
       [
        [
-        -122.33939815,
-        47.61069694
+        -122.3393977,
+        47.6107014
        ],
        [
-        -122.33927476,
-        47.6107501
+        -122.33927431,
+        47.61075456
        ],
        [
-        -122.33929906,
-        47.61077589
+        -122.33929861,
+        47.61078035
        ],
        [
-        -122.33942244,
-        47.61072274
+        -122.33942199,
+        47.6107272
        ],
        [
-        -122.33939815,
-        47.61069694
+        -122.3393977,
+        47.6107014
        ]
       ]
      ],
      [
       [
        [
-        -122.33926809,
-        47.61069113
+        -122.33926764,
+        47.61069559
        ],
        [
-        -122.33921537,
-        47.61071384
+        -122.33921492,
+        47.6107183
        ],
        [
-        -122.33925396,
-        47.6107548
+        -122.33925351,
+        47.61075926
        ],
        [
-        -122.33930668,
-        47.61073209
+        -122.33930623,
+        47.61073655
        ],
        [
-        -122.33926809,
-        47.61069113
+        -122.33926764,
+        47.61069559
        ]
       ]
      ]
@@ -20516,24 +20446,48 @@
      [
       [
        [
-        -122.34049261,
-        47.60916536
+        -122.34065064,
+        47.60934149
        ],
        [
-        -122.34054264,
-        47.60921846
+        -122.34070209,
+        47.60939611
        ],
        [
-        -122.34066602,
-        47.6091653
+        -122.3408008,
+        47.60935358
        ],
        [
-        -122.340616,
-        47.6091122
+        -122.34074935,
+        47.60929896
        ],
        [
-        -122.34049261,
-        47.60916536
+        -122.34065064,
+        47.60934149
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.34075292,
+        47.60930275
+       ],
+       [
+        -122.34080009,
+        47.60935282
+       ],
+       [
+        -122.34084944,
+        47.60933156
+       ],
+       [
+        -122.34080228,
+        47.60928149
+       ],
+       [
+        -122.34075292,
+        47.60930275
        ]
       ]
      ]
@@ -20541,12 +20495,12 @@
    },
    "properties": {
     "id": "S800",
-    "name": "Shop north of Pike",
+    "name": "House on Front south of Pine",
     "district": "Front and Pike",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a one-storey shop with a false front on the bay side of Front, north of the coal railway. The 1884 plan does not reach this side of the street. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Width. Depth. Height. Openings.",
+    "views": "AC AY",
+    "notes": "Peterson’s view of 1878 shows a pale house of two low storeys on the bay side of Front, gable to the water, with a lower part at the back. AC shows its tall pale side. It fits the dwelling of two storeys that the insurance map of 1888 has here. Glover draws one building on this side of the street and gives it a false front. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Windows and door. Street front.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -21467,24 +21421,24 @@
      [
       [
        [
-        -122.33983133,
-        47.61005281
+        -122.34034146,
+        47.60987035
        ],
        [
-        -122.3398885,
-        47.61011349
+        -122.34029859,
+        47.60982483
        ],
        [
-        -122.33996141,
-        47.61008208
+        -122.3402425,
+        47.609849
        ],
        [
-        -122.33990424,
-        47.6100214
+        -122.34028538,
+        47.60989451
        ],
        [
-        -122.33983133,
-        47.61005281
+        -122.34034146,
+        47.60987035
        ]
       ]
      ]
@@ -21492,12 +21446,12 @@
    },
    "properties": {
     "id": "S821",
-    "name": "Cottage below Second at Pine",
+    "name": "Cottage west of the Moore house",
     "district": "Pike valley",
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Glover draws a one-storey gabled cottage near the south-west corner of Pine and Second. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Depth. Height. Openings.",
+    "notes": "Glover draws a cottage with a small porch wing between the Moore house and Front. The dark cottage S822 hides the place in Peterson’s view of 1878, and trees hide it in G. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Depth. Height. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -21510,24 +21464,24 @@
      [
       [
        [
-        -122.34022064,
-        47.60967179
+        -122.34020219,
+        47.609684
        ],
        [
-        -122.34017777,
-        47.60962627
+        -122.34015932,
+        47.60963849
        ],
        [
-        -122.34011047,
-        47.60965527
+        -122.34009426,
+        47.60966652
        ],
        [
-        -122.34015334,
-        47.60970078
+        -122.34013713,
+        47.60971203
        ],
        [
-        -122.34022064,
-        47.60967179
+        -122.34020219,
+        47.609684
        ]
       ]
      ]
@@ -21535,55 +21489,12 @@
    },
    "properties": {
     "id": "S822",
-    "name": "Cottage behind the Moore house",
+    "name": "Dark cottage below the Moore house",
     "district": "Pike valley",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a gabled cottage south of the Moore house. The 1884 plan has a small building on that ground. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
-    "source": "https://www.loc.gov/item/75696660/"
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S823",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.34005584,
-        47.60971613
-       ],
-       [
-        -122.34002011,
-        47.6096782
-       ],
-       [
-        -122.33992141,
-        47.60972073
-       ],
-       [
-        -122.33995714,
-        47.60975866
-       ],
-       [
-        -122.34005584,
-        47.60971613
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S823",
-    "name": "Shed behind the Moore house",
-    "district": "Pike valley",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a small building beside the cottage south of the Moore house. The 1884 plan has one of its size. AR shows bushes here, but it lacks the white house below, which W and Z show, so it is the older view. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "views": "AC AY",
+    "notes": "A dark cottage of one and a half storeys stands south-west of the Moore house in Peterson’s view of 1878. Its pale gable faces the bay and two light windows are in its south side. AC shows the same wall. The insurance maps have a small building on that ground, and Glover draws a gabled cottage. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. North side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -51401,6 +51312,49 @@
     "control_ids": "",
     "views": "AW",
     "notes": "A gabled shed of pale upright boards stands on Jackson Street against the wood shed of the Plummer house, with a hinged door in its street gable. A photograph from the street corner shows its west half. The map of 1884 has a building here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Width. Depth. East side.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1980",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.34069299,
+        47.61095672
+       ],
+       [
+        -122.34064918,
+        47.61099056
+       ],
+       [
+        -122.34068521,
+        47.61101188
+       ],
+       [
+        -122.34072901,
+        47.61097805
+       ],
+       [
+        -122.34069299,
+        47.61095672
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1980",
+    "name": "Outbuilding of the gallery house",
+    "district": "Denny Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AY",
+    "notes": "A low building with a pale roof and a dark window stands beside the gallery house, toward Second, in Peterson’s view of 1878. Glover leaves it out. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Roof. Distance from the house.",
     "source": ""
    }
   },
