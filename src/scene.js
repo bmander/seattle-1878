@@ -45,6 +45,7 @@ export function decode(bytes, meta, scene, material) {
     offset += k * 4;
     const mesh = batch(pos, attrs, idx, material);
     mesh.name = name;
+    if (meta.lift) mesh.userData.lift = meta.lift;
     scene.add(mesh);
   }
   if (offset !== bytes.length) throw new Error("Incomplete scene data");

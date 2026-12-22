@@ -656,6 +656,8 @@ Fourteen early sites below Pike and at University stood on guessed depths. Drawn
 
 The first model had a false ridge between Third and Fifth south of James. At Fourth and Jefferson it stood 12 m above the 80 ft printed there in 1888. T gives an independent check. On the lower slope the gable of S1329 falls on the white gable in T without being moved, where before it stood 8 m too high, and the courthouse meets its own foot. `jefferson` in `grades.json` lowers the ground.
 
+Third from Spring to University, and the Horton lot east of it, stood 2 to 5 m too low. They are part of the older baked campus. The map of 1888 prints 126 to 130 ft at Seneca and 120 ft at University, and the feet of ten houses in V, X and U agree. `campus.py` raises that ground with everything on it, from the heights under `horton_lot` in `grades.json`. The Horton roof was already in place, so its walls are now 3 m shorter. V, U and Y show the eaves near -5.5 and the foot near -12.3. North of University, `Spring to Union` under `third_avenue` gives the heights of the street and the lots beside it.
+
 Elsewhere the ground still differs from the heights printed in 1888 and 1893. It is up to 6 m higher along Third and Fourth from Marion to James, and 2 to 5 m off at some crossings of Second and on Denny Hill. There the photographs of surveyed houses fix the older ground, or disagree among themselves, and the streets may have been cut before the maps were made.
 
 The ground between Second and Third at Union was about 3 m too high. V and X agree with the 100 and 114 ft printed at its corners in 1888. `below_union` in `grades.json` lowers it.
@@ -688,7 +690,7 @@ The browser version already includes the school. To add the same geometry and sc
 
 Open `?photo=AB&mark=U2X3HK2ISYIZE` and alternate Photo and Model. The roof peak is Viewfinder control 339, also visible in V, X and Y. The door and both windows are measured from AB alone. The camera rays intersect a plane 7.5 cm outside the existing north wall. These twelve hand picks are separate from the bundle adjustment. The step count, finish and parts of the shadowed side wall remain estimates.
 
-Run `python3 fit_cottage.py` to recover the opening dimensions. The viewer already contains the rebuilt campus. To repeat the edit from the original Horton-Gloaming.blend campus, run `blender -b Horton-Gloaming.blend --python-exit-code 1 -P fit_cottage.py -P src/export_scene.py -- Campus-AB.blend` from the source root, then run `python3 src/bake.py` with NumPy and embreex installed. The resulting grounds.bin includes the stairs and the two six-over-six windows. The projection tests compare the final decoded corners against AB at the original 2428 × 1664 resolution.
+Run `python3 fit_cottage.py` to recover the opening dimensions. The viewer already contains the rebuilt campus. To repeat the edit from the original Horton-Gloaming.blend campus, run `blender -b Horton-Gloaming.blend --python-exit-code 1 -P fit_cottage.py -P src/export_scene.py -- Campus-AB.blend` from the source root, then run `python3 src/bake.py` with NumPy and embreex installed. Then run `python3 campus.py` on a copy of the new grounds.bin to raise Third and the Horton lot. The resulting grounds.bin includes the stairs and the two six-over-six windows. The projection tests compare the final decoded corners against AB at the original 2428 × 1664 resolution.
 
 ## The wharves at Seneca Street
 
@@ -1064,6 +1066,7 @@ Ground elevations are in `grades.json`: street profiles, hill sections, spot hei
 Shared code to reuse when adding a building or view:
 
 - `grades.py` loads `grades.json`. `bench` shapes a yard from it and `plane` gives the height of a sloping one.
+- `campus.py` gives the ground of the baked campus and moves its mesh to the heights in `grades.json`.
 - `building.py` fits, checks and draws the files in `buildings/` from the pieces in `kit.py`.
 - `sightlines.py` traces a photograph through the baked town, to see what hides what.
 - `viewfinder.py` holds the camera poses, scan sizes and pixel projection for the fit scripts. `verify.py` keeps its own projection as an independent check.
