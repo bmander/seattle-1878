@@ -225,7 +225,10 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     side: T.DoubleSide,
   });
   decode(bytes, meta, scene, material);
-  const terrain = makeTerrain(scene.getObjectByName("land"), meta.trees);
+  // Campus trees that the wharf panoramas do not show, from trees.json.
+  const cut = new Map(city.campusCuts.map(([x, y, s]) => [`${x},${y}`, s]));
+  const kept = meta.trees.map(([k, x, y, z, s, ...r]) => [k, x, y, z, s * (cut.get(`${x},${y}`) ?? 1), ...r]).filter((q) => q[4] > 0);
+  const terrain = makeTerrain(scene.getObjectByName("land"), kept);
   // Keep the planted campus locations and lower the old background firs
   // that obscure the school and the isolated tree in Peterson’s panorama.
   for (const tree of terrain.woods) {

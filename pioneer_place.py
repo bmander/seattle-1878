@@ -3,7 +3,7 @@ along Commercial. All heights use the same datum as town.py. Station poses
 and control positions are immutable. See README for source qualifications."""
 from math import sin,cos,pi,hypot,atan2,radians,ceil
 from random import Random
-import houses
+import houses, trees
 origin=(-361.81,-586.67)
 angle=radians(-32.5)
 C,S=cos(angle),sin(angle)
@@ -343,6 +343,7 @@ def build_place(t):
   # Preserve the other seeded trees when clearing the James cartway
   # and the new shop porches and alley at block 28.
   plant=not (-275<a<-231 and -601<b<-584)
+  if plant:h=trees.fit(a,b,h,h*.19,z);plant=h>0
   if plant:L(39,(x,y,z-.71),(x,y,z+h),.021*h,.037,5)
   for k in range(9):
    f=k/9

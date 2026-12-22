@@ -2,7 +2,7 @@
 Use immutable Viewfinder points. All unmeasured surfaces remain conjectural.
 """
 from math import atan2, hypot
-from residences import Front, shell, E, W, N
+from residences import Front, shell, E, W, N, S
 import pioneer_place as place
 
 def baseline(t, left, right):
@@ -66,22 +66,60 @@ def pioneer(t):
     flue(a,-2,3.85,h+3.52)
 
 def professor(t):
-    # North ridge end in F/V/Y. Dimensions follow the dormant campus
-    # study, with its outer lean-to removed to leave the side alley open.
+    # F shows a narrow west gable of two storeys and an attic. Point 260 is
+    # its peak, and the ridge runs east. The 1884 plan has the north wing.
     x,y,h=t.CP[260]
-    z=1.02
-    a,b,c,d=shell(Front(t,x,y,N),5.65,8.1,z,h-2.74,h,1,4)
-    a.door(-1.15,z)
+    z,eave=-.93,5.6
+    f=Front(t,x+.27,y,W)
+    a,b,c,d=shell(f,5.3,8.1,z,eave,h,1,4)
     for level in (0,1):
-        for u in ([-1.18,1.18] if level else [1.18]):
-            a.window(u,z+.68+level*3.11,.87,1.67,not level,4,16,2,4)
+        for u in ([-1.25,1.25] if level else [1.25]):
+            a.window(u,z+.72+level*3.15,.87,1.67,not level,4,16,2,4)
         for i,side in enumerate([b,d]):
             for j,u in enumerate([-2.71,0,2.71]):
-                side.window(u,z+.74+level*3.11,.83,1.62,level==1 and j==1 and i==0)
-        for u in [-1.35,1.35]: c.window(u,z+.75+level*3.11,.81,1.62)
+                side.window(u,z+.74+level*3.15,.83,1.62,level==1 and j==1 and i==0)
+        for u in [-1.35,1.35]: c.window(u,z+.75+level*3.15,.81,1.62)
+    a.door(-1.15,z)
     a.steps(-1.15,0,z,1.49)
-    flue(a,.44,4.94,h+.96)
-    for end in [a,c]:end.window(0,h-2.34,.58,.86,False,4,16,2,2,False)
+    flue(f,0,2.2,h+.95);flue(f,0,6.4,h+.95)
+    for end in [a,c]:end.window(0,h-2.7,.62,1.1,False,4,16,2,2,False)
+
+def row(t):
+    # F shows the second house as a narrow west gable with a long roof behind.
+    # Point 259 is the cap of its chimney. The low part follows the 1884 plan.
+    x,y,h=t.CP[259]
+    z=.62
+    f=Front(t,-3.6,y,W)
+    a,b,c,d=shell(f,3.5,11.6,z,4,6.5,1,4)
+    a.window(0,z+.8,.87,1.7,True,4,16,2,4)
+    a.window(0,4.35,.6,.95,False,4,16,2,2,False)
+    for u in (-3.9,-1.3,1.3,3.9):d.window(u,z+.8,.83,1.65)
+    for u in (-4.4,4.4):b.window(u,z+.8,.83,1.65)
+    c.window(0,z+.8,.83,1.65)
+    flue(f,0,x+3.6,h)
+    low=Front(t,2.6,y-6.95,S)
+    e,g,_,k=shell(low,8.4,5.2,z-.3,3,4.3,1,4)
+    for u in (-2.6,2.6):e.window(u,z+.4,.83,1.6)
+    e.door(0,z-.3);e.steps(0,0,z-.3,1.4)
+    for side in (g,k):side.window(0,z+.4,.83,1.6)
+
+def tall(t):
+    # Three floors of paired sash under the west gable in F, with a gallery
+    # at the upper floor on the south. Point 245 is the peak.
+    x,y,h=t.CP[245]
+    z,eave=-37.6,-30.5
+    f=Front(t,x+.27,y,W)
+    a,b,c,d=shell(f,6.4,9.1,z,eave,h,1,4)
+    for k in range(3):
+        for u in (-1.45,1.45):a.window(u,z+[.5,3.35,7.05][k],.8,[1.45,1.7,1.35][k],k==1 and u>0,4,16,2,4 if k<2 else 2,k<2)
+    for k in range(2):
+        for u in (-2.7,0,2.7):
+            if u or not k:d.window(u,z+.6+3*k,.8,1.6)
+        for u in (-1.5,1.5):c.window(u,z+[1.9,4.2][k],.8,1.5)
+    b.door(-.4,z+2.95,4)
+    for u in (-2.9,2.4):b.window(u,z+3.6,.8,1.65,u>0)
+    b.gallery(.2,z+2.95,8.5,2.05,2.75,4)
+    flue(f,0,6.6,h+.9)
 
 def hotel(t):
     # The AH gable ends on Commercial. Its chimney is close to the rake.
@@ -142,7 +180,7 @@ def clock(t):
     a.line(5,(.36,-.04,h+3.23),(.36,-2.94,h+2.39),.032)
 
 def build(t):
-    for name,fn in [('professor',professor),('yesler',yesler),('pioneer',pioneer),('hotel',hotel),('clock',clock)]:
+    for name,fn in [('professor',professor),('row',row),('tall',tall),('yesler',yesler),('pioneer',pioneer),('hotel',hotel),('clock',clock)]:
         fn(t)
         t.rotate()
         t.chunk()

@@ -163,7 +163,14 @@ def bend(x, y, h):
     near = apart < 330
     change = np.zeros(len(grid))
     change[near] = RBFInterpolator(here, gone, neighbors=40, smoothing=20)(grid[near])
-    return np.where(h > -1, h + (change * ease(330, 110, apart)).reshape(h.shape), h)
+    bent = np.where(h > -1, h + (change * ease(330, 110, apart)).reshape(h.shape), h)
+    # Interstate 5 is cut into the modern hill between Sixth and Eighth.
+    # There the ground runs straight between the printed levels.
+    w = ease(120, 150, x) * ease(390, 330, x) * ease(-960, -900, y) * ease(520, 440, y)
+    road = w.ravel() > 0
+    plain = bent.copy().ravel()
+    plain[road] = RBFInterpolator(here, level, neighbors=30, kernel="linear")(grid[road])
+    return mix(bent, plain.reshape(h.shape), w)
 
 
 def coast(x, y, r):
@@ -195,7 +202,8 @@ def coast(x, y, r):
     ay = np.clip(y, np.where(x >= 155, -944, -870), 700)
     z = edge((ay, ax)) - TIDE
     # Meet the edge of the walkable town within a block.
-    h = mix(z, h, ease(0, 90, np.hypot(x - ax, y - ay)))
+    # On the east the printed heights at Fifth and Sixth already set both sides.
+    h = mix(z, h, ease(0, np.where(x > 155, 40, 90), np.hypot(x - ax, y - ay)))
     # The bank below Front, under the beach that union_shore.py lays on it.
     ramp = mix(-1, z, np.clip(d / np.maximum(-325 - sh, 1), 0, 1) ** 0.74)
     west = (x < -325) & (x > -2500) & (y >= -870)

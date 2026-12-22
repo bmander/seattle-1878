@@ -15,9 +15,7 @@ picks = {
  497: {"S":[1568,425,454,"West gable"], "T":[619,469,246,"Depth"],
        "AL":[703,505,178,"Check"], "AM":[1001,469,192,"Possible earlier roof"],
        "AD":[2369,1187,620,"Possible earlier roof"]},
- 498: {"S":[1846,455,323,"West gable"], "AD":[2804,1251,575,"Tentative depth"]},
- 499: {"S":[1556,403,325,"Lower peak"], "T":[696,452,235,"Tentative depth"],
-       "AL":[824,490,184,"Possible match"]}
+ 498: {"S":[1846,455,323,"West gable"], "AD":[2804,1251,575,"Tentative depth"]}
 }
 def camera(k):
     q=cameras[k]
@@ -31,7 +29,7 @@ def ray(k,reading):
     return c,d/np.linalg.norm(d)
 
 # Keep solver inputs independent of the captions used in the gallery.
-depth_view={497:"T",498:"AD",499:"T"}
+depth_view={497:"T",498:"AD"}
 
 def fit(n,dx=0):
     obs=picks[n]
@@ -52,8 +50,6 @@ houses={
       "The Seattle Public Library caption identifies the corner house as the parsonage built in 1875. Two narrow upstairs windows sit above the veranda in Peterson S. Across the bay, T separates the roof from the Methodist church. The white triangle in AL supports the position. AM and AD may show it before 1878. The 1884 plan shows a dwelling with a porch on two sides and a rear wing. Peiser’s 1886 parade view catches the stairs, brackets and fence at its right edge. The 1879 directory places the clergyman Isaac Dillon at this corner. The exact stair, trim date and May 1878 occupancy are uncertain."),
  498:(8.56,5.72,2.85,1,"Atwood house · probable site",
       "A library caption calls the house beyond the church the Atwood house. This is the lower gable to the right of the church in Peterson S. The identification is tentative. A tree interrupts the pair of windows. The gable above a porch in AD is a possible earlier view. Its sightline misses the one from S by about a metre. The first dwelling south of the church in the 1884 plan supports the lot choice. Its exact setback, rear addition and presence in May 1878 remain uncertain."),
- 499:(5.32,5.42,2.35,24,"Uphill house on Columbia",
-      "A low pale gable peeks over the dark verge of the corner house in S. The small triangle left of the steeple in T suggests a location midway up the block. AL offers a weaker check through the trees. The 1884 map labels a boarding house here. Its use in 1878 is unknown. The model joins the lower gable to the longer roof behind it. They could be separate buildings, and the whole group may be later.")
 }
 
 def rows():
@@ -62,8 +58,7 @@ def rows():
 def wing(n,main):
     x,y,d,w,_=main
     if n==497:return [x+d/2+1.38,y+.20,2.76,9.18,0]
-    if n==498:return [x+d/2+1.96,y-.9,3.92,3.78,0]
-    return [x+d/2+3.14,y-4.07,6.28,14.45,0]
+    return [x+d/2+1.96,y-.9,3.92,3.78,0]
 
 def grade(x,y,h):
     # Keep the uphill returns clear of the natural hill. Preserve the
@@ -94,9 +89,7 @@ def grounds(t,porches):
         a,b=s.edge('Second',1,v,9.23)
         s.boards(a,b,end,v,1.47)
     # Turn south through the gate before climbing the uphill stair.
-    house=porches["S499"]
-    x,y=house["origin"]
-    foot=x+min(step[0] for step in house["treads"])
+    foot,y=-154.4,-432.95  # the steps of S499 in houses/centre.json
     s.boards(-167.45,s.edge('Columbia',-1,-167.45,9.23)[1],-167.45,y+.6,1.2)
     s.boards(-168.05,y,foot,y,1.2)
     for i,(a,b,h,r) in enumerate([

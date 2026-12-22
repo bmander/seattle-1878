@@ -147,7 +147,6 @@ export const residences = new Map([
   ["arthur", [-310.75, 141.2, .335, .244, 507.47, "AR", "A. A. Denny residence", [[-211,185],[-305,188],[-310,179]]]],
   ["union", [-65.8, 184.6, 0.893, 0.117, 507.47, "X", "Union Street"]],
   ["cottages", [-52.62, 223, -1.54, 0.12, 507.47, "Y", "Cottage yards", [[-52.51, 185]]]],
-  ["savery", [-215.5, 314, 2.175, 0.315, 282.4, "AA", "Savery residence"]],
   ["pike", [-204.5, 311, -0.786, 0.16, 291.4, "V", "Pike Street cottage"]],
   ["gable", [-126, 312, -2.11, 0.195, 369.7, "X", "Pike & Third"]],
   ["third", [-111, 167, -0.67, 0.197, 525, "X", "Third Avenue"]],

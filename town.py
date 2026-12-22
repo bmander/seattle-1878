@@ -1,4 +1,4 @@
-import block28
+import block28, trees
 import methodist
 import columbia, peterson, twin_gables, marion
 import good_help
@@ -124,7 +124,7 @@ def axis(xs,lo,hi):
  a=sorted({x for x in xs if lo<=x<=hi});return [round(x+i*(y-x)/n,3) for x,y in zip(a,a[1:]) for n in [math.ceil((y-x)/4)] for i in range(n)]+[hi]
 xs=axis(cols,-325,155);ys=axis(rows,-870,700)
 # East of Fifth, where no photograph shows the ground, it takes the heights
-# printed at the crossings. The campus and the houses S013 and S431 keep theirs.
+# printed at the crossings. The campus and the house S431 keep theirs.
 # The change fades out toward Fourth, where the older ground is trusted, except
 # from Marion to Madison. There the photographs agree with the printed heights.
 from scipy.interpolate import RBFInterpolator
@@ -134,9 +134,9 @@ outer=grades["outskirts"]["levels"]
 levels=[(x,y,feet*.3048+ZERO-profile(x,y)) for x,y,feet,_ in outer["points"]+outer["photographs"]
         if (50<x<200 or -30<x<50 and marion_to_madison(y)) and -870<y<420]
 levels+=[(18,y,0) for y in range(-850,430,40) if not marion_to_madison(y)]
-settle=RBFInterpolator([p[:2] for p in levels],[p[2] for p in levels],smoothing=30)
+settle=RBFInterpolator([p[:2] for p in levels],[p[2] for p in levels],smoothing=2)
 def settled(x,y):
- kept=max(hypot(max(0,-71-x,x-112),max(0,-115-y,y-118)),0),hypot(x-151,y+245)-9,hypot(x-6,y+344)-9
+ kept=max(hypot(max(0,-71-x,x-112),max(0,-115-y,y-118)),0),hypot(x-6,y+344)-9
  w=min([(x-18+36*marion_to_madison(y))/30,(y+868)/40,(440-y)/60]+[d/38 for d in kept])
  if w<=0:return 0
  w=min(1,w)
@@ -153,11 +153,21 @@ drop=RBFInterpolator([p[:2] for p in hollow],[p[2] for p in hollow],kernel='line
 def lowered(x,y):
  w=min(1,(x+245)/14,(-86-x)/12,(y-112)/14,(292-y)/14)
  return 0 if w<=0 else w*w*(3-2*w)*min(0,float(drop([[x,y]])[0]))
+# Two slopes west of Third, by the feet of the houses in F.
+terraces=[(q["x"],q["y"],q["kept"],RBFInterpolator([p[:2] for p in q["points"]],[p[2] for p in q["points"]],kernel='linear',smoothing=.3))
+          for q in grades["third_avenue"]["slopes"].values()]
+def raised(x,y):
+ rise=0
+ for (a,b),(c,d),kept,fill in terraces:
+  w=min(1,(x-a)/10,(b-x)/10,(y-c)/10,(d-y)/10)
+  w=min([w]+[hypot(max(p-x,x-q,0),max(r-y,y-s,0))/9 for p,q,r,s in kept])
+  if w>0:rise+=w*w*(3-2*w)*max(0,float(fill([[x,y]])[0]))
+ return rise
 # The steep blocks from James to Mill, by the printed heights and T.
 steep=grades["jefferson"]
 slope_south=RBFInterpolator([p[:2] for p in steep["levels"]],[p[2] for p in steep["levels"]],kernel='linear',smoothing=0)
 def surface(x,y):
- h=profile(x,y)+settled(x,y)+lifted(x,y)+lowered(x,y)
+ h=profile(x,y)+settled(x,y)+lifted(x,y)+lowered(x,y)+raised(x,y)
  w=min([1]+[side for at,lohi,ease in ((x,steep["x"],steep["ease_x"]),(y,steep["y"],steep["ease_y"]))
             for side in ((at-lohi[0])/ease[0],(lohi[1]-at)/ease[1])])
  # Mill and the creek beyond it keep the levels of good_help.py.
@@ -530,10 +540,16 @@ for i,w,d,side,floors,rise in [
    for _ in range(4):rand.randrange(5)
    rand.randrange(3)
   continue
+ if i==245:
+  # Built in measured.py. Keep the draws of its former trim and glass.
+  rand.randrange(4)
+  for _ in range(4):rand.randrange(5)
+  rand.randrange(3)
+  continue
  floor=land(x,y)+.32
  house(xx,yy,w,d,side,floors,'barn' if i==90 else '',color=2 if i!=90 else 18,custom=(floor,z,rise))
 
- if side=='W' and i in [245,258,334]:
+ if side=='W' and i in [258,334]:
   chunk()
   for sign in [-1,1]:
    for j in range(4):
@@ -887,6 +903,8 @@ def fir(x,y,s):
  h=land(x,y)
  # Keep the old scatter sequence outside the area planted by hand.
  garden=(-305<x< -147 and -216<y<90) or peterson.replaced(x,y) or (-308<x<-125 and -414<y<-397) or (-210<x<-130 and -467<y<-414)
+ if not garden:s=trees.fit(x,y,s,s*.172,h)
+ garden=garden or not s
  if not garden:
   chunk(x,y,1);pole(39,(x,y,h-.6),(x,y,h+s),s*.016,.02,5)
  for i in range(12):
@@ -995,6 +1013,8 @@ import foliage
 plants=foliage.build(sys.modules[__name__])
 print(len(plants),'plants beyond the photographs')
 fittings.save()
+Path('build').mkdir(exist_ok=True)
+Path('build/planted.json').write_text(json.dumps(trees.planted))
 # Houses beyond the old edges are a mesh of their own in the first file. In the
 # mesh of the town they would coarsen the steps of its coordinates.
 outside_town=bins.pop('outer')
@@ -1003,7 +1023,7 @@ for k,data in bins.items():write(k,data,*([outside_town] if k=='base' else []))
 for old in root.glob('*_*_*.bin'):
  if old.stem not in bins:old.unlink()
 import glover
-info=dict(outskirts=glover.outskirts(),foliage=plants,methodist=methodist_walk,columbia=columbia_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(campusCuts=[[x,y,trees.cuts()[key]] for x,y,*_ in trees.campus() if (key:=(round(x,1),round(y,1))) in trees.cuts()],outskirts=glover.outskirts(),foliage=plants,methodist=methodist_walk,columbia=columbia_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

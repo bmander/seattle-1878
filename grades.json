@@ -221,12 +221,22 @@
   "levels": [[-25, -694, -30.62], [-26, -784, -30.62], [75, -698, -16.9], [89, -788, -19.95], [-113, -745, -39.76], [-195, -693, -44.64], [-107, -712, -34.2], [71, -603, -10.5], [-24, -600, -16.2], [-125, -598, -30.1], [-93, -596, -27.4]],
   "x": [-142, 80], "ease_x": [25, 18], "y": [-832, -604], "ease_y": [40, 56]
  },
+"third_avenue": {
+ "note": "Two slopes just west of Third that the first estimate had 2 to 3 m too low, town.py. Rows are [x, y, metres added]. F, with AC, S and AL, shows the feet of the houses there. Zero rows hold ground that the photographs confirm, and the crossings. \"kept\" is Third itself, which meets the printed heights, and the lot of Plymouth Church, whose survey sets its own yard.",
+ "slopes": {
+  "Madison to Marion": {"x": [-194, -120], "y": [-318, -230], "kept": [[-129, -109, -320, -230]],
+   "points": [[-153, -238, 0.8], [-132, -248, 1.4], [-161, -249.5, 1.7], [-163, -270, 1.5], [-164, -278, 2.6], [-162, -300, 2.3], [-134.7, -276.4, 0], [-138, -302, 0], [-120, -240, 0], [-120, -275, 0], [-120, -305, 0], [-192, -245, 0], [-192, -275, 0], [-192, -305, 0]]},
+  "above Spring": {"x": [-192, -72], "y": [-139, -80], "kept": [[-196, -171.5, -99, -84], [-129, -109, -140, -80]],
+   "points": [[-170, -114.5, 1.6], [-156, -114, 2.6], [-139.4, -112, 1.9], [-110, -112, 1.6], [-89, -115, 2.1], [-190, -115, 0], [-137, -93, 0.6], [-91, -83.5, 0], [-73.7, -114, 0], [-181, -137, 0], [-150, -137, 0.3], [-120, -137, 0], [-90, -137, 0]]}
+ }
+},
 "outskirts": {
  "note": "Beyond the walkable town, farfield.py. The modern relief is bent to pass through these levels and fades back to itself away from them.",
  "levels": {
   "note": "Heights circled at the street crossings, read from the Sanborn sheets of 1893 or, where those have none, of 1888. Rows are [x, y, feet, year]. On First Hill the sheets of 1893 agree with the modern ground to a few feet, those of 1888 are often rounded to tens. Denny Hill was removed after 1898 and survives only in these numbers. Some crossings had been cut or filled since 1878.",
   "photographs": [
-    [36, -255, 163, 1878], [37, -288, 160, 1878], [38, -307, 157, 1878]
+    [36, -255, 163, 1878], [37, -288, 160, 1878], [38, -307, 157, 1878],
+    [144.5, -243, 207.3, 1878], [164, -249, 224.4, 1878]
    ],
    "points": [
    [16, -1269, 67, 1893], [65, -1192, 97, 1893], [32, -1062, 97, 1893], [166, -1038, 172, 1893],

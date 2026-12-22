@@ -827,20 +827,20 @@ The 1884 sheet stops between Pike and Pine. The 1888 sheet supplies the northern
 |---|---|
 | 305, 310 and 312, 313 | Paired roof ends give bearing and length for the Pike cottage. At the Denny residence the map supplies the bearing and the image picks constrain length. |
 | 311, 160, 161 | White house in W and the two gables in Y. Single ends constrain height and position. The roofs are assumed to run along the local north axis. |
-| 189, 234, 235, 236 | Savery plinth and three eave corners. The balcony, arch and roof rail follow the reverse view AA. |
+| 189, 234, 235, 236 | Savery plinth and three eave corners. The house is later than 1878 and is not built. |
 | 238, 272, 273 and 233, 274, 275 | Two upper houses on opposite sides of Second. Roof pitch and the depth of the eastern house are inferred. |
-| 73, 123, 190, 241, 122, 191, 237 | Shed near X, two houses above Pine and the gables on either side of Second. |
+| 73, 123, 190, 191, 237 | Shed near X, two houses above Pine and the gables on either side of Second. |
 | 2, 48, 74, 75, 113, 159, 213, 250, 303, 304, 314 | Cottages and outbuildings on the way to campus. The dormer, ell, and chimney positions constrain individual features. Other walls and wings are estimates. |
 
 Run `python3 fit_denny.py` to reproduce the additional hand fits. Six eave picks in V and X give an estimated 5.11 m wall width and 2.56 m drop from ridge to eaves at the Pike cottage, with 3.12 px RMS at 900 px wide. The white house in W comes out at 6.46 m across. The original Y-only estimates for the two cottage gables are retained for comparison. The walk now uses the multi-view roof fit described above. These picks are separate from the Viewfinder observations. An exact roof match does not establish the foundation height or rear depth. Unmeasured infill, trees, lot lines, window light and street surfaces are interpretations.
 
-V and X open with two houses hidden. The Savery residence and house seven in AA obstruct the earlier sightline. The date ranges overlap, so this option reproduces a visible difference without asserting construction dates. Clear the checkbox to restore them. The physical walk keeps both. AA includes a later streetcar and U includes later buildings that the walk omits.
+The Savery residence (S244) and house seven (S268) are left out of the walk. V and X, two views of 1871 to 1881, show open pasture on both lots, and Glover draws no building there in 1878. Both appear in AA, which has a streetcar and so dates from 1884 or later. They stay in the register as review sites, and their survey points stay as references. U includes later buildings that the walk omits.
 
 ### House studies on the hill
 
-Open `survey/houses/` for matching views of the previous and current geometry. Direct starts include `?place=savery`, `?place=pike`, `?place=gable`, `?place=third`, `?place=second` and `?place=hip`. Shift+P opens a related solved photo. Resume returns you to the Denny Hill descent.
+Open `survey/houses/` for matching views of the previous and current geometry. Direct starts include `?place=pike`, `?place=gable`, `?place=third`, `?place=second` and `?place=hip`. Shift+P opens a related solved photo. Resume returns you to the Denny Hill descent.
 
-`residences.py` builds separate street and distance meshes. AA supplies the pattern for the Savery balcony, the arched opening, the three-sided bay, entrance steps and fence. V and X guide the Pike cottage. The peaked window at 213 anchors the cross gable. The return wing and porch at 303 are interpretations of the silhouette visible from the hill. The two chimney tops at 74 and 75 stay at their solved positions. A later view down Second (Viewfinder photo VPJH4TIR5BXKK, “Pine street southward”) suggests shallow hipped roofs. Viewfinder lists June 20, 1884 and flags the date window as inconsistent, so this is only a guide to roof shape. With these roofs the new wall heights are 6.52 and 6.41 m across two stories. Those heights depend on the estimated ground and roof slopes.
+`residences.py` builds separate street and distance meshes. V and X guide the Pike cottage. The peaked window at 213 anchors the cross gable. The return wing and porch at 303 are interpretations of the silhouette visible from the hill. The two chimney tops at 74 and 75 stay at their solved positions. A later view down Second (Viewfinder photo VPJH4TIR5BXKK, “Pine street southward”) suggests shallow hipped roofs. Viewfinder lists June 20, 1884 and flags the date window as inconsistent, so this is only a guide to roof shape. With these roofs the new wall heights are 6.52 and 6.41 m across two stories. Those heights depend on the estimated ground and roof slopes.
 
 The three upper lots at 123, 190 and 275 have estimated cuts into the slope to keep their uphill entries clear. Window spacing and porch depths follow visible elevations where possible. Occluded walls, rear wings, ornament, finishes and lighting are conjectural. A still frame adds short-range contact shading using the depth buffer. The moving view skips this pass.
 

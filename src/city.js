@@ -5,7 +5,7 @@ import { decode } from "./scene.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "cottageAB1" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "block3" : "";
+    url === "grounds.bin" ? "cottageAB2" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "block3" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -530,7 +530,7 @@ export function extend(terrain, info, phase=0) {
       )
     )
       return false;
-    if (old(x, y)) return terrain.valid(x, y);
+    if (old(x, y) && !terrain.valid(x, y)) return false;
     return !(boxes.get(Math.floor(x / 12) * 1000 + Math.floor(y / 12)) || []).some((o) =>
       within(x, y, o, 0.32),
     );

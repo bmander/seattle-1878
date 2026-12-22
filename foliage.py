@@ -13,6 +13,7 @@ import json
 
 import glover
 import houses
+import trees
 from pioneer_place import world
 
 STEP = 13
@@ -85,6 +86,10 @@ def build(t):
             return
         if kind == 'Fir':
             h = max(2, houses.skyline(x, y, z+h, 0, 1050)-z)
+        if kind in ('Fir', 'Fruit', 'Maple', 'Alder'):
+            h = trees.fit(x, y, h, wide, z)
+            if h < 1.2:
+                return
         for cam, mark in seen.near(x, y):
             u, v = mark[0]-cam[0], mark[1]-cam[1]
             k = ((x-cam[0])*u+(y-cam[1])*v)/(u*u+v*v or 1)

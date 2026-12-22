@@ -604,7 +604,7 @@ console.log(map.tiles.length, "detail files decoded and validated");
   );
   const blocks = map.buildings.map(rect);
   const waterfront = map.inventory.filter(site => site.detailF);
-  assert.equal(waterfront.length,27);
+  assert.equal(waterfront.length,7);
   for (const site of waterfront) {
     const ref=evidence(site).references.find(v=>v.photo.letter==="F");
     assert.equal(ref.guide,site.id);
@@ -619,7 +619,7 @@ console.log(map.tiles.length, "detail files decoded and validated");
   }
   // Columbia reservations and lots must agree in the walk and register.
   const hillside = map.inventory.filter(s => s.detailS);
-  assert.equal(hillside.length, 22);
+  assert.equal(hillside.length, 8);
   assert.equal(hillside.filter(s => s.stage==="control").length, 3);
   for (const site of hillside) {
     if (site.stage==="estimate")
@@ -644,12 +644,11 @@ console.log(map.tiles.length, "detail files decoded and validated");
     assert(world.valid(x,run[1]));
   }
   const south=hillside.filter(s=>s.ridgePicks);
-  assert.deepEqual(south.map(s=>s.id),["S497","S498","S499"]);
+  assert.deepEqual(south.map(s=>s.id),["S497","S498"]);
   for(const [x,y] of [[-217.4,-416.2],[-225.8,-442],[-176,-417.4]])assert(world.valid(x,y));
   for(const {id} of south){
     const {origin:[x,y],treads}=map.columbia[id];
-    const gate=id==="S499"?-167.45:-211.4, porch=x+treads[0][1]-.69;
-    if(id==="S499")assert(world.clear(gate,-421,gate,y) && world.clear(gate,y,gate,-421));
+    const gate=-211.4, porch=x+treads[0][1]-.69;
     assert(world.clear(gate,y,porch,y) && world.clear(porch,y,gate,y),id+" stairs");
     let last=world.height(gate,y);
     for(let u=gate;u<=porch;u+=.04){
@@ -841,11 +840,11 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   }
   console.log("Verified ground hops, zoom, sky, buildings, occlusion and wharf deck.");
 }
-assert.equal(controls.size, 190);
-assert.equal(measurements.length, 699);
+assert.equal(controls.size, 184);
+assert.equal(measurements.length, 693);
 for (const m of controls.values()) {
   // Rectangular chimney tops are anchored at the center of their caps.
-  const radius = [77, 122, 164, 171, 190, 277, 278, 181].includes(m.i) ? 0.5 : 0.34;
+  const radius = [77, 164, 171, 190, 277, 278, 181].includes(m.i) ? 0.5 : 0.34;
   assert(m.min < radius * radius, m.name + " nearest vertex is " + Math.sqrt(m.min) + " m away");
 }
 console.log(controls.size, "landmarks near decoded mesh vertices");
@@ -917,7 +916,6 @@ for (const letter of ["W","AR","Z"]) {
       const limits={
         S497:{S:.1,T:2,AL:4,AM:12,AD:54},
         S498:{S:.1,AD:28},
-        S499:{S:.1,T:2,AL:10},
       }[site.id];
       assert.deepEqual(Object.keys(site.ridgePicks),Object.keys(limits));
       assert.equal(references.length,site.views.length);
@@ -2072,14 +2070,6 @@ for (const q of photos) {
     for(const site of map.inventory.filter(s=>s.detailS)){
       const [u,v]=site.detailS, [x,y,d,w]=site.parts[0];
       const r=roofs.filter(([a,b])=>Math.abs(x-a)<d/2+.5 && Math.abs(y-b)<w/2+.5);
-      // The three long eaves are picked halfway along the transverse ridge.
-      if (["S486","S489","S491"].includes(site.id)) {
-        const ends=r.filter(([a,b])=>Math.abs(a-x)<.03 && Math.abs(Math.abs(b-y)-w/2-.32)<.03);
-        assert(ends.length,site.id+" transverse ridge");
-        const left=ends.find(p=>p[1]<y), right=ends.find(p=>p[1]>y);
-        assert(left && right);
-        r.push([x,y,(left[2]+right[2])/2,(left[3]+right[3])/2]);
-      }
       const err=Math.min(...r.map(([,,i,j])=>Math.hypot(i-u,j-v)));
       assert(err<3,site.id+" near ridge in S, pixel error "+err);
     }
@@ -2232,7 +2222,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   // Houses in houses/ come and go with their records. The hand-kept register does not.
   const count = stage => sites.filter(s => s.stage === stage && !s.record).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[137,148,18]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[135,115,20]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){

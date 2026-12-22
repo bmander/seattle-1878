@@ -16,31 +16,13 @@ def ray(u,v,x):
     """Intersect a photographic bearing with an assumed station up the slope."""
     return sight('F',u,v,x)
 
-# West rake tip (or near edge of ridge), x station, frontage, depth, roof
-# rise, storeys, finish, form, other reference views, description.
+# Four sheds on piles. West rake tip (or near edge of ridge), x station,
+# frontage, depth, roof rise, storeys, finish, form, other views, description.
 roofs = {
- 455:(102,355,-196,8,9,2.4,2,24,'side','','Long eave by Plymouth','The light wall at the left of F runs across the slope below a dark crown. The end behind the church is uncertain.'),
- 456:(243,383,-240,8.5,10,2.75,2,1,'gallery','','Gallery north of Brown Church','The west gable rises over a deep shadow and a row of slender porch posts. The side facing the church is hard to separate from the garden.'),
- 457:(352,320,-105,8,11,3.0,2,2,'side','','Pale roof below the campus','The long pale building just left of the Brown Church spire is partly screened by trees. The ridge direction is provisional.'),
- 458:(465,316,-78,7,10,2.1,1,24,'gable','','Spring slope · small gable','A low triangular end and a darker roof appear below Professor’s Row. F does not show the base.'),
- 460:(357,468,-302,5.4,8,1.8,1,2,'front','','Narrow Front Street building','A pale square front and short roof stand just south of porch 242. The image does not establish continuity with the earlier John Denny site.'),
- 463:(851,310,-157,8,11,2.85,2,1,'gallery','AB','Gallery above Madison','Two attic openings and a shaded band across the front distinguish the bright gable uphill from the Frye home. AB looks back across this slope, but the school hides part of the block.'),
- 464:(916,318,-140,7,9,2.7,1,20,'gable','','Dark roof beside the gallery','A smaller gable sits between the gallery house and the square tower. Its lower wall merges into the fence line.'),
- 465:(1064,301,-101,8,9,2.5,2,1,'gable','S','Third · gable south of the tower','The pale upper wall and dark roof appear at the left edge of S above the long low roof. The intervening walls are hidden.'),
- 466:(1131,293,-100,6.5,9,2.3,2,24,'gable','S AL','Third · paired peaks, north','F and S show a small triangular peak immediately behind the long veranda. The corresponding pair in AL suggests a higher tier.'),
- 467:(1166,284,-89,7.1,9,2.7,2,2,'gable','S AL','Third · paired peaks, south','The taller of two light roof ends behind the veranda. AL suggests these houses stand further uphill than the veranda. The gap between them is uncertain.'),
- 468:(1150,307,-152,12,11,3.2,1,1,'veranda','S AL','Long veranda above Marion','The broad shingled slope and white open porch are particularly clear in S. A low roof crosses the sightline to the paired peaks in AL.'),
- 470:(1277,268,-53,8,9,2.6,2,2,'gable','S','Upper Marion · high gable','Above the twin houses, the rake of a small pale gable breaks through the crowns. The grade and depth are approximate.'),
- 471:(1386,277,-38,7,7,2.1,1,24,'gable','S','Upper Marion · low gable','A single pale triangle below the skyline building, with a dark flank to the right in S. The fence and trees conceal its base.'),
- 472:(1459,276,-108,6,8,2.6,2,2,'gable','S','Upper slope · narrow north roof','A narrow light peak to the left of the broader roof above the white house. The ridge ends are difficult to separate in S.'),
- 473:(1493,280,-92,8,9,3,2,1,'gable','S','Upper slope · broad south roof','A broad white gable above a stand of trees. Its wall below the eaves is mostly hidden in both wharf views.'),
- 474:(1550,302,-146,6,8,2.5,1,24,'gable','S','Roof above the steep pair','A light gable at the right margin of F stands uphill from the steep paired roofs in S. The rear elevation is unknown.'),
  478:(1383,571,-353,3,6,1.1,1,22,'pier','S','Low shed at the waterline','The smallest shed stands lower and further out than its neighbours. The water hides its foundation.'),
  479:(1462,540,-350,4.5,8,1.95,1,18,'pier','S','Pile shed with a loft window','A bright square under the ridge and the open piles beneath the floor recur in S. The depth and working platform are inferred.'),
  480:(1547,552,-346,4.7,7,1.5,1,22,'pierSide','S','Shore shed · cross roof','A short side roof fills the gap between the taller gable and the row continuing south in S. The shared deck is conjectural.'),
  481:(1600,542,-351,4,7,1.8,1,23,'pier','S','Shore shed · south gable','Only the rake reaches the edge of F. S supplies the rest of the front and its height relative to the northern shed.'),
- 482:(1009,317,-144,9.3,9,2.7,1,1,'side','S','Long eave below the square tower','The low light wall runs in front of the larger gable in F. S shows the same horizontal roof just inside the left margin.'),
- 483:(1250,420,-257,5.5,8,1.75,1,20,'front','S','Small building behind Front Street','A short pale front and sloping dark roof rise behind the wide porch on Front. S gives the clearest view of this secondary building.'),
 }
 over=.35
 
@@ -66,7 +48,7 @@ def register():
 
 def tip(row):
     u,v,x,w,d = row[:5]
-    side=row[8] in ('side','veranda','pierSide')
+    side=row[8]=='pierSide'
     return ray(u,v,x+over+d/2 if side else x)
 
 def porch(t,x,y,w,floor,height,depth=1.65):
@@ -87,33 +69,28 @@ def porch(t,x,y,w,floor,height,depth=1.65):
             t.box(1,x-depth,y+sign*(w*.15+j*.2),floor,.044,.044,.83)
 
 def building(t,n,row):
-    u,v,x,w,d,rise,levels,paint,form=row[:9]
+    """One of the sheds on piles."""
+    u,v,x,w,d,rise,_,paint,form=row[:9]
     lotbox=lot(row)
     X,Y=lotbox[:2]
     _,_,z=tip(row)
     west,east=x+over,x+d+over
     north,south=Y+w/2,Y-w/2
-    pier=form.startswith('pier')
-    side=form in ('side','veranda','pierSide')
-    floor=({478:-54.06,479:-53.12,480:-53.31,481:-53.17}[n] if pier
-           else t.land(west,Y)+min(.83,max(.31,z-rise-3.63*levels-.1-t.land(west,Y))))
+    side=form=='pierSide'
+    floor={478:-54.06,479:-53.12,480:-53.31,481:-53.17}[n]
     eave=z-rise
-    trim=16 if pier or form=='loft' else 1
     box,face=t.box,t.face
     t.chunk()
     t.footprints.append(lotbox)
     t.block(X,Y,d,w)
-    if pier:
-        box(43,X-.42,Y,floor-.21,d+1.6,w+.39,.21)
-        for a in [west-.65,X,east]:
-            for b in [south+.16,north-.16]:
-                t.pole(39,(a,b,-55.4),(a,b,floor),.15,.136,6)
-        for a in [west-.61,east]:
-            box(16,a,Y,floor-.39,.18,w+.37,.21)
-    else:
-        box(16,X,Y,min(floor-1,t.land(x,Y)-1),d-.06,w-.06,max(1,floor-t.land(x,Y)+1))
+    box(43,X-.42,Y,floor-.21,d+1.6,w+.39,.21)
+    for a in [west-.65,X,east]:
+        for b in [south+.16,north-.16]:
+            t.pole(39,(a,b,-55.4),(a,b,floor),.15,.136,6)
+    for a in [west-.61,east]:
+        box(16,a,Y,floor-.39,.18,w+.37,.21)
     box(paint,X,Y,floor,d,w,eave-floor)
-    # For cross roofs the pick is halfway along the ridge. Split it at
+    # For the cross roof the pick is halfway along the ridge. Split it at
     # the pick so the vertex survives quantization in the resident mesh.
     def local(a,b,h):
         return (X+b,Y+a,h) if side else (X+a,Y+b,h)
@@ -124,57 +101,22 @@ def building(t,n,row):
             face(15,local(a,0,z),local(b,0,z),local(b,s*(R+over),eave-.16),local(a,s*(R+over),eave-.16))
         for a in [-L-over,L+over]:
             p,q=local(a,0,z),local(a,s*(R+over),eave-.16)
-            face(trim,p,q,(*q[:2],q[2]-.17),(*p[:2],z-.17))
-        box(trim,X,Y+s*(w/2+.02),eave-.14,d+.21,.13,.16)
-    if form=='front':
-        box(paint,west-.34,Y,eave-.1,.24,w,rise+.04)
-        box(trim,west-.36,Y,z-.14,.34,w+.18,.22)
-    if not pier and form not in ('loft','front') and n not in (458,459,471):
-        a,b=(X,Y+.23*w) if side else (X+d*.19,Y)
-        box(17,a,b,z-.85,.51,.54,1.49)
-        box(17,a,b,z+.58,.66,.69,.14)
-    def sash(a,b,h,width,height,across=False,lit=False):
-        def pt(q,z,k):
-            return (a+q,b-k,z) if across else (a-k,b+q,z)
+            face(16,p,q,(*q[:2],q[2]-.17),(*p[:2],z-.17))
+        box(16,X,Y+s*(w/2+.02),eave-.14,d+.21,.13,.16)
+    def sash(b,h,width,height):
         def board(m,y0,W,H,k):
-            face(m,pt(-W/2,y0,k),pt(W/2,y0,k),pt(W/2,y0+H,k),pt(-W/2,y0+H,k),uv=True)
+            face(m,(west-k,b-W/2,y0),(west-k,b+W/2,y0),(west-k,b+W/2,y0+H),(west-k,b-W/2,y0+H),uv=True)
         t.chunk()
-        board(trim,h-.1,width+.24,height+.2,.045)
-        board(9 if lit else 6,h,width,height,.064)
+        board(16,h-.1,width+.24,height+.2,.045)
+        board(6,h,width,height,.064)
         t.chunk(X,Y,1)
         board(4,h+height*.5,width,.055,.092)
         board(4,h,.045,height,.094)
-        box(trim,a,b,h-.115,*((width+.38,.24) if across else (.24,width+.38)),.11)
-    if not side and rise>1.85 and form!='front' and n!=478:
-        for j in ([-1,1] if n in (456,463) else [0]):
-            sash(west,Y+j*1.06,eave+.12,.71,min(1.14,rise*.47))
+        box(16,west,b,h-.115,.24,width+.38,.11)
+    if n==479:sash(Y,eave+.12,.71,min(1.14,rise*.47))
     t.chunk()
-    if pier:
-        box(16,west-.04,Y,floor,.09,1.23,min(1.95,eave-floor-.09))
-        if n==479:sash(west,Y+1.33,floor+.77,.61,.93)
-        return
-    step=(eave-floor)/levels
-    door=west-(.48 if form=='front' else .06)
-    box(5,door,Y,floor,.14,1.21,2.27)
-    box(18,door-.08,Y,floor,.07,1.02,2.18)
-    for j in range(levels):
-        for s in ([-1,1] if j==0 else [-1,0,1]):
-            sash(door,Y+s*w*.31,floor+j*step+.64,.94,min(1.78,step-.94),lit=(n+3*j+s)%13==0)
-        for k in range(1,4):
-            a=west+k*d/4
-            sill=floor+j*step+.73
-            if sill>t.land(a,south)+.1:
-                sash(a,south,sill,.84,min(1.67,step-1),True,(n+j+k)%17==0)
-    t.chunk(X,Y,1)
-    for a in (west,east):
-        for b in (north,south):
-            box(trim,a,b,floor,.125,.135,eave-floor)
-    for j in range(1,ceil((floor-t.land(west,Y))/.17)+1):
-        box(16,door-.16*j,Y,floor-.17*j-.15,.32*j,1.64,.15)
-    if form in ('gallery','veranda'):
-        porch(t,west,Y,w+.1,floor,min(3.03,step-.32),2.1)
-    if form=='porch':
-        porch(t,west,Y-w*.27,w*.46,floor,2.69,1.46)
+    box(16,west-.04,Y,floor,.09,1.23,min(1.95,eave-floor-.09))
+    if n==479:sash(Y+1.33,floor+.77,.61,.93)
 
 # Silhouette samples. A crown may stand for several trees. Keep the roads,
 # the school yard and the open ascent at Madison clear.
@@ -194,7 +136,7 @@ conifers=[(719,266,-88),(772,213,-58),(817,258,-60),(908,243,-55),
 # The two overlapping background meshes extend beyond the surveyed grid.
 # Cap their speculative relief and second growth with the skyline between
 # identifiable trees. Taper out on either side of F, keeping both seams.
-skyline=[(140,316),(305,304),(455,295),(600,288),(740,286),(855,284),
+skyline=[(0,330),(140,316),(305,304),(455,295),(600,288),(740,286),(855,284),
          (1000,274),(1150,276),(1280,265),(1390,261),(1500,250),(1600,242)]
 
 def backdrop(x,y,z,clearance=0):

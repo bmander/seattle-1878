@@ -5,7 +5,7 @@ from math import pi,cos,sin,atan2,hypot
 from random import Random
 from fit_denny import solve
 from grades import grades
-import houses, residences, middle_distance, north_union
+import houses, residences, middle_distance, north_union, trees
 
 levels=grades["denny_hill"]
 xs,sections=levels["x"],levels["sections"]
@@ -178,11 +178,6 @@ def build(t):
  x,y,e=cp(159)
  house(x,y-4.25,e+2.66,8.5,10.61,-15.71,2.66,W,1,porch=1.76)
  peak(304,5.45,8.95,-16.74,1.76,N,color=24)
- # Back up the hill from the street-level photograph AA.
- t.mask=192
- peak(241,8.07,11.9,-14.32,3.74,E,porch=1.58)
- chimney(122)
- t.mask=0
  peak(237,7.32,10.83,-12.3,3.28,S,porch=1.74)
  peak(191,7.6,10.35,-12.27,3.32,W,porch=1.71)
  peak(72,10.33,13.09,-7.22,3.53,S,2)
@@ -272,20 +267,21 @@ def build(t):
  reset()
  # Trunks stay visible at panorama distances. Irregular silhouettes
  # frame the clearing and soften the remote terrain seams.
- def evergreen(x,y,z,h):
+ def evergreen(x,y,z,h,seen=False):
+  if not seen:h=trees.fit(x,y,h,h*.19,z)
   t.chunk()
-  L(39,(x,y,z-.28),(x,y,z+h),h*.014,.028,5)
+  if h:L(39,(x,y,z-.28),(x,y,z+h),h*.014,.028,5)
   # Three crossed crowns stay fixed as the eye moves through the clearing.
   # Reuse the old variation samples so the solved ridge keeps its plantings.
   for k in range(54):
    r=U(.63,1.23)
    rnd.choice([38,40,40])
-   if k%18:continue
+   if k%18 or not h:continue
    v=x*.93+y*.31+k*pi/54
    w=h*(.136+.059*r)
    def branch(j,z):return (x+j*w*cos(v),y+j*w*sin(v),z)
    F(52,branch(-1,z),branch(1,z),branch(1,z+h),branch(-1,z+h),uv=True,ao=int(100*r)%8)
- x,y,z=cp(212);evergreen(x,y,land(x,y),z-land(x,y))
+ x,y,z=cp(212);evergreen(x,y,land(x,y),z-land(x,y),seen=True)
  for i in range(124):
   x=U(-314,95);y=U(591,689)
   if y<612 and -244<x< -88:continue

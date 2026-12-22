@@ -103,10 +103,10 @@ def shore():
     return x, y, h.reshape(len(y), len(x))*head['step']
 
 
-def skyline(x, y, z, clearance=6, end=535):
-    """The cap that horizon.js puts on the far slope behind First Hill."""
+def skyline(x, y, z, clearance=1, end=535):
+    """The cap that horizon.js puts on the far slope, a metre under the skyline of F."""
     profile = baked()['peterson']
-    if x < -110 or x > end or y < -490 or y > 530:
+    if x < -110 or x > end or y < -490 or y > (530 if clearance else 1100):
         return z
     (a, b, c), rim = profile['eye'], profile['rim']
     k = (x-a)/(rim[0][0]-a)

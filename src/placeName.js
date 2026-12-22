@@ -30,7 +30,6 @@ function northOfCampus(x, y) {
   if (y > 480) return "Denny Hill";
   if (y > 417) return "Pine Street";
   if (y > 352) return "Foot of Denny Hill";
-  if (y > 322 && x < -206) return "Savery residence";
   if (y > 302) return "Pike Street";
   if (y > 199) return "Pike valley";
   if (y > 171) return "Union Street";

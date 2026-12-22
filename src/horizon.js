@@ -189,8 +189,8 @@ function addGrove(scene, material, items) {
 // surveyed buildings and range beyond the synthetic crest are untouched.
 export function wharfSkyline(profile, x, y, z, clearance=0) {
   // Only the added trees extend beyond the hand-built ridge.
-  const end = clearance ? 535 : 1050;
-  if (!profile || x < -110 || x > end || y < -490 || y > 530) return z;
+  const [end, top] = clearance ? [535, 530] : [1050, 1100];
+  if (!profile || x < -110 || x > end || y < -490 || y > top) return z;
   const {eye:[a,b,c],rim}=profile;
   const k=(x-a)/(rim[0][0]-a), north=b+(y-b)/k;
   if (north > rim[0][1]+80 || north < rim.at(-1)[1]-95) return z;
@@ -217,7 +217,7 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
     let q = ((data[offset + i] | (data[offset + n + i] << 8)) << 16) >> 16;
     h[i] = q === -32768 ? -10000 : q * step;
     if (local && x[i%x.length] > 155 && x[i%x.length] < 535 && h[i] > 0) {
-      h[i] = 54.65 + wharfSkyline(city.peterson,x[i%x.length],y[Math.floor(i/x.length)],h[i]-54.65,6);
+      h[i] = 54.65 + wharfSkyline(city.peterson,x[i%x.length],y[Math.floor(i/x.length)],h[i]-54.65,1);
     }
   }
   // The forest leaves room for the streets and houses beyond the walkable town.

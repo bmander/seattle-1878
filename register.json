@@ -121,15 +121,17 @@
     "feature": "tall house"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "F"
+  ],
+  "notes": "F shows a narrow west gable with two windows on each of three floors, a long roof behind, and a gallery at the upper floor on the south. Point 245 fixes the peak. The 1884 plan agrees in size. The rear and north walls are inferred.",
   "parts": [
    [
-    -228.72157,
+    -230.25157,
     -237.66834,
-    12,
-    9.6,
-    0
+    6.4,
+    9.1,
+    -1.5708
    ]
   ],
   "mesh": "town"
@@ -2403,7 +2405,7 @@
   "id": "S244",
   "name": "Savery residence",
   "district": "Denny Hill",
-  "stage": "control",
+  "stage": "review",
   "controls": [
    {
     "i": 234,
@@ -2427,24 +2429,12 @@
    }
   ],
   "views": [],
-  "notes": "",
-  "parts": [
-   [
-    -225.82117,
-    333.60987,
-    8.16388,
-    10.29922,
-    -0.05662
-   ],
-   [
-    -226.375,
-    342.17,
-    6.35,
-    8.13,
-    1.5708
-   ]
+  "notes": "Later phase. V and X, views of 1871 to 1881, show open pasture and a fence on this lot, and Glover leaves the house out in 1878. AA, the street view that shows it, has a streetcar of 1884 or later. Do not backdate without new evidence.",
+  "point": [
+   -225.82117,
+   333.60987
   ],
-  "mesh": "town"
+  "source": "https://viewfinder.bmander.com/world?sta=V2NHLL5H3G63K&focus=ZBDAQYKCVJLDM"
  },
  {
   "id": "S246",
@@ -2929,7 +2919,7 @@
   "id": "S268",
   "name": "Seventh house on the slope",
   "district": "Denny Hill",
-  "stage": "control",
+  "stage": "review",
   "controls": [
    {
     "i": 241,
@@ -2943,17 +2933,12 @@
    }
   ],
   "views": [],
-  "notes": "",
-  "parts": [
-   [
-    -227.08929,
-    358.33684,
-    8.07,
-    11.9,
-    1.5708
-   ]
+  "notes": "Later phase. V and X, views of 1871 to 1881, show open pasture and a fence on this lot, and Glover leaves the house out in 1878. AA, the street view that shows it, has a streetcar of 1884 or later. Do not backdate without new evidence.",
+  "point": [
+   -227.08929,
+   358.33684
   ],
-  "mesh": "town"
+  "source": "https://viewfinder.bmander.com/world?sta=V2NHLL5H3G63K&focus=RGFA26QSSG2XE"
  },
  {
   "id": "S269",
@@ -3654,27 +3639,6 @@
   "mesh": "town"
  },
  {
-  "id": "S331",
-  "name": "Slope study · spring",
-  "district": "First Hill",
-  "stage": "estimate",
-  "controls": [],
-  "views": [
-   "V"
-  ],
-  "notes": "Roof at (2093, 408) in V. Depth assumes local y of -106 m. Seek a second observation.",
-  "parts": [
-   [
-    -159.76948,
-    -111.15,
-    8.6,
-    10.3,
-    3.14159
-   ]
-  ],
-  "mesh": "town"
- },
- {
   "id": "S370",
   "name": "Territorial University",
   "district": "Campus",
@@ -3842,18 +3806,27 @@
     "feature": "professor's row 2"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "F"
+  ],
+  "notes": "F shows a narrow west gable and a long roof running east. Point 259 is the cap of the chimney on its ridge. The low part to the south follows the 1884 plan and is not visible in F.",
   "parts": [
    [
-    4.87684,
-    -96.75075,
-    8.86,
-    9.04,
+    2.2,
+    -92.23075,
+    3.5,
+    11.6,
+    -1.5708
+   ],
+   [
+    2.6,
+    -96.58075,
+    8.4,
+    5.2,
     0
    ]
   ],
-  "mesh": "supplemental"
+  "mesh": "town"
  },
  {
   "id": "S377",
@@ -3971,15 +3944,17 @@
     "feature": "professor's row 0"
    }
   ],
-  "views": [],
-  "notes": "North peak fixed. Width and depth follow the campus study. The west and east walls are inferred.",
+  "views": [
+   "F"
+  ],
+  "notes": "F shows a narrow west gable of two storeys and an attic, with the ridge running east. Point 260 fixes its peak. Two chimneys show in F. The 1884 plan gives the depth. The rear walls are inferred.",
   "parts": [
    [
-    -0.16121,
-    -68.67409,
-    5.65,
+    4.15879,
+    -64.62409,
+    5.3,
     8.1,
-    3.14159
+    -1.5708
    ]
   ],
   "mesh": "town"
@@ -6352,131 +6327,6 @@
   "mapDetail": "survey/gasworks/17.jpg"
  },
  {
-  "id": "S455",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Long eave by Plymouth",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -191.15,
-    -112.07644,
-    9,
-    8,
-    0
-   ]
-  ],
-  "notes": "The light wall at the left of F runs across the slope below a dark crown. The end behind the church is uncertain.",
-  "mesh": "town",
-  "views": [
-   "F"
-  ],
-  "detailF": [
-   102,
-   355
-  ]
- },
- {
-  "id": "S456",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Gallery north of Brown Church",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -234.65,
-    -183.68022,
-    10,
-    8.5,
-    0
-   ]
-  ],
-  "notes": "The west gable rises over a deep shadow and a row of slender porch posts. The side facing the church is hard to separate from the garden.",
-  "mesh": "town",
-  "views": [
-   "F"
-  ],
-  "detailF": [
-   243,
-   383
-  ]
- },
- {
-  "id": "S457",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Pale roof below the campus",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -99.15,
-    -98.90071,
-    11,
-    8,
-    0
-   ]
-  ],
-  "notes": "The long pale building just left of the Brown Church spire is partly screened by trees. The ridge direction is provisional.",
-  "mesh": "town",
-  "views": [
-   "F"
-  ],
-  "detailF": [
-   352,
-   320
-  ]
- },
- {
-  "id": "S458",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Spring slope · small gable",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -72.65,
-    -113.54761,
-    10,
-    7,
-    0
-   ]
-  ],
-  "notes": "A low triangular end and a darker roof appear below Professor’s Row. F does not show the base.",
-  "mesh": "town",
-  "views": [
-   "F"
-  ],
-  "detailF": [
-   465,
-   316
-  ]
- },
- {
-  "id": "S460",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Narrow Front Street building",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -297.65,
-    -250.77837,
-    8,
-    5.4,
-    0
-   ]
-  ],
-  "notes": "A pale square front and short roof stand just south of porch 242. The image does not establish continuity with the earlier John Denny site.",
-  "mesh": "town",
-  "views": [
-   "F"
-  ],
-  "detailF": [
-   357,
-   468
-  ]
- },
- {
   "id": "S461",
   "stage": "estimate",
   "controls": [],
@@ -6535,355 +6385,6 @@
   "detailF": [
    794.0,
    380.0
-  ]
- },
- {
-  "id": "S463",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Gallery above Madison",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -151.15,
-    -245.58742,
-    11,
-    8,
-    0
-   ]
-  ],
-  "notes": "Two attic openings and a shaded band across the front distinguish the bright gable uphill from the Frye home. AB looks back across this slope, but the school hides part of the block.",
-  "mesh": "town",
-  "views": [
-   "F",
-   "AB"
-  ],
-  "detailF": [
-   851,
-   310
-  ]
- },
- {
-  "id": "S464",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Dark roof beside the gallery",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -135.15,
-    -249.88074,
-    9,
-    7,
-    0
-   ]
-  ],
-  "notes": "A smaller gable sits between the gallery house and the square tower. Its lower wall merges into the fence line.",
-  "mesh": "town",
-  "views": [
-   "F"
-  ],
-  "detailF": [
-   916,
-   318
-  ]
- },
- {
-  "id": "S465",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Third · gable south of the tower",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -96.15,
-    -262.29045,
-    9,
-    8,
-    0
-   ]
-  ],
-  "notes": "The pale upper wall and dark roof appear at the left edge of S above the long low roof. The intervening walls are hidden.",
-  "mesh": "town",
-  "views": [
-   "F",
-   "S"
-  ],
-  "detailF": [
-   1064,
-   301
-  ]
- },
- {
-  "id": "S466",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Third · paired peaks, north",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -95.15,
-    -275.00869,
-    9,
-    6.5,
-    0
-   ]
-  ],
-  "notes": "F and S show a small triangular peak immediately behind the long veranda. The corresponding pair in AL suggests a higher tier.",
-  "mesh": "town",
-  "views": [
-   "F",
-   "S",
-   "AL"
-  ],
-  "detailF": [
-   1131,
-   293
-  ]
- },
- {
-  "id": "S467",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Third · paired peaks, south",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -84.15,
-    -277.98207,
-    9,
-    7.1,
-    0
-   ]
-  ],
-  "notes": "The taller of two light roof ends behind the veranda. AL suggests these houses stand further uphill than the veranda. The gap between them is uncertain.",
-  "mesh": "town",
-  "views": [
-   "F",
-   "S",
-   "AL"
-  ],
-  "detailF": [
-   1166,
-   284
-  ]
- },
- {
-  "id": "S468",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Long veranda above Marion",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -146.15,
-    -294.70891,
-    11,
-    12,
-    0
-   ]
-  ],
-  "notes": "The broad shingled slope and white open porch are particularly clear in S. A low roof crosses the sightline to the paired peaks in AL.",
-  "mesh": "town",
-  "views": [
-   "F",
-   "S",
-   "AL"
-  ],
-  "detailF": [
-   1150,
-   307
-  ]
- },
- {
-  "id": "S470",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Upper Marion · high gable",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -48.15,
-    -288.59691,
-    9,
-    8,
-    0
-   ]
-  ],
-  "notes": "Above the twin houses, the rake of a small pale gable breaks through the crowns. The grade and depth are approximate.",
-  "mesh": "town",
-  "views": [
-   "F",
-   "S"
-  ],
-  "detailF": [
-   1277,
-   268
-  ]
- },
- {
-  "id": "S471",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Upper Marion · low gable",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -34.15,
-    -306.35755,
-    7,
-    7,
-    0
-   ]
-  ],
-  "notes": "A single pale triangle below the skyline building, with a dark flank to the right in S. The fence and trees conceal its base.",
-  "mesh": "town",
-  "views": [
-   "F",
-   "S"
-  ],
-  "detailF": [
-   1386,
-   277
-  ]
- },
- {
-  "id": "S472",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Upper slope · narrow north roof",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -103.65,
-    -336.47645,
-    8,
-    6,
-    0
-   ]
-  ],
-  "notes": "A narrow light peak to the left of the broader roof above the white house. The ridge ends are difficult to separate in S.",
-  "mesh": "town",
-  "views": [
-   "F",
-   "S"
-  ],
-  "detailF": [
-   1459,
-   276
-  ]
- },
- {
-  "id": "S473",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Upper slope · broad south roof",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -87.15,
-    -338.77073,
-    9,
-    8,
-    0
-   ]
-  ],
-  "notes": "A broad white gable above a stand of trees. Its wall below the eaves is mostly hidden in both wharf views.",
-  "mesh": "town",
-  "views": [
-   "F",
-   "S"
-  ],
-  "detailF": [
-   1493,
-   280
-  ]
- },
- {
-  "id": "S474",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Roof above the steep pair",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -141.65,
-    -358.7063,
-    8,
-    6,
-    0
-   ]
-  ],
-  "notes": "A light gable at the right margin of F stands uphill from the steep paired roofs in S. The rear elevation is unknown.",
-  "mesh": "town",
-  "views": [
-   "F",
-   "S"
-  ],
-  "detailF": [
-   1550,
-   302
-  ]
- },
- {
-  "id": "S475",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Steep cross gable below Second",
-  "district": "Columbia Street",
-  "parts": [
-   [
-    -234.13,
-    -374.34172,
-    6.6,
-    7.65,
-    0
-   ]
-  ],
-  "notes": "Two steep points rise together in F and S. The oblique view T suggests a short cross roof beside the white house. The later L-shaped dwelling in block 37 allows a connected rear range here. Whether the two roofs belonged to one household is unknown.",
-  "mesh": "town",
-  "views": [
-   "S",
-   "F",
-   "T"
-  ],
-  "detailF": [
-   1535,
-   344
-  ],
-  "detailS": [
-   861,
-   417
-  ]
- },
- {
-  "id": "S476",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Weathered gables below the terrace",
-  "district": "Columbia Street",
-  "parts": [
-   [
-    -262.78,
-    -368.81311,
-    7.4,
-    6.2,
-    0
-   ]
-  ],
-  "notes": "The high boarded end and a lower overlapping rake show up below the twin houses in both wharf photographs. The smaller roof is modeled separately as S488. The location along the alley is approximate.",
-  "mesh": "town",
-  "views": [
-   "S",
-   "F"
-  ],
-  "detailF": [
-   1431,
-   392
-  ],
-  "detailS": [
-   712,
-   490
   ]
  },
  {
@@ -7022,58 +6523,6 @@
   ]
  },
  {
-  "id": "S482",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Long eave below the square tower",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -139.15,
-    -266.93645,
-    9,
-    9.3,
-    0
-   ]
-  ],
-  "notes": "The low light wall runs in front of the larger gable in F. S shows the same horizontal roof just inside the left margin.",
-  "mesh": "town",
-  "views": [
-   "F",
-   "S"
-  ],
-  "detailF": [
-   1009,
-   317
-  ]
- },
- {
-  "id": "S483",
-  "stage": "estimate",
-  "controls": [],
-  "name": "Small building behind Front Street",
-  "district": "Peterson waterfront",
-  "parts": [
-   [
-    -252.65,
-    -345.36995,
-    8,
-    5.5,
-    0
-   ]
-  ],
-  "notes": "A short pale front and sloping dark roof rise behind the wide porch on Front. S gives the clearest view of this secondary building.",
-  "mesh": "town",
-  "views": [
-   "F",
-   "S"
-  ],
-  "detailF": [
-   1250,
-   420
-  ]
- },
- {
   "id": "S484",
   "stage": "estimate",
   "controls": [],
@@ -7140,285 +6589,6 @@
   "detailS": [
    1175,
    431
-  ]
- },
- {
-  "id": "S486",
-  "stage": "estimate",
-  "controls": [],
-  "mesh": "town",
-  "name": "Long roof behind the white cottage",
-  "district": "Columbia Street",
-  "parts": [
-   [
-    -245.65,
-    -391.89801,
-    6.95,
-    10.1,
-    0
-   ]
-  ],
-  "notes": "Only the long dark roof and a strip of wall are legible through the foliage. The one-storey dwelling running back from Columbia in block 37 on the 1884 plan suggests this ridge direction. Its presence in May 1878 is provisional. Peterson’s S is dated 1880–81 in the project.",
-  "views": [
-   "S"
-  ],
-  "detailS": [
-   1066,
-   477
-  ]
- },
- {
-  "id": "S487",
-  "stage": "estimate",
-  "controls": [],
-  "mesh": "town",
-  "name": "Chimney house on upper Columbia",
-  "district": "Columbia Street",
-  "parts": [
-   [
-    -174.28,
-    -399.35779,
-    8.8,
-    5.05,
-    0
-   ]
-  ],
-  "notes": "A pale gable, a long eave and a tall end chimney appear beyond the veranda in S. The 1884 plan places a dwelling and a small outbuilding uphill of the corner house in block 36. Its presence in May 1878 is provisional. Peterson’s S is dated 1880–81 in the project.",
-  "views": [
-   "S"
-  ],
-  "detailS": [
-   1238,
-   397
-  ]
- },
- {
-  "id": "S488",
-  "stage": "estimate",
-  "controls": [],
-  "mesh": "town",
-  "name": "Lower boarded gable",
-  "district": "Columbia Street",
-  "parts": [
-   [
-    -270.03,
-    -370.26006,
-    5.5,
-    4.22,
-    0
-   ]
-  ],
-  "notes": "The lower rake cuts across the boarded end in both Peterson views. Its separation from the larger structure is uncertain. The model leaves a small gap between their walls.",
-  "views": [
-   "S",
-   "F"
-  ],
-  "detailS": [
-   714,
-   517
-  ]
- },
- {
-  "id": "S489",
-  "stage": "estimate",
-  "controls": [],
-  "mesh": "town",
-  "name": "Long shed on the garden bank",
-  "district": "Columbia Street",
-  "parts": [
-   [
-    -261.25,
-    -381.69929,
-    5.14,
-    7.76,
-    0
-   ]
-  ],
-  "notes": "Horizontal boards and a shallow roof stand out below the pale roof in S. The left end is also visible at the edge of F. The uphill wall disappears behind the bank.",
-  "views": [
-   "S",
-   "F"
-  ],
-  "detailS": [
-   901,
-   495
-  ]
- },
- {
-  "id": "S490",
-  "stage": "estimate",
-  "controls": [],
-  "mesh": "town",
-  "name": "Narrow shed beside the garden",
-  "district": "Columbia Street",
-  "parts": [
-   [
-    -259.7,
-    -389.81213,
-    4.26,
-    3.44,
-    0
-   ]
-  ],
-  "notes": "A dark opening and a short sloping roof break the line of the terrace beside the white cottage. The model treats this as a separate shed. Its use is unknown. Its presence in May 1878 is provisional. Peterson’s S is dated 1880–81 in the project.",
-  "views": [
-   "S"
-  ],
-  "detailS": [
-   1008,
-   509
-  ]
- },
- {
-  "id": "S491",
-  "stage": "estimate",
-  "controls": [],
-  "mesh": "town",
-  "name": "Pale range below the steep pair",
-  "district": "Columbia Street",
-  "parts": [
-   [
-    -248.75,
-    -381.05172,
-    6.33,
-    9.35,
-    0
-   ]
-  ],
-  "notes": "The pale eave and chimney appear just below the steep peaks in F and S. The ridge follows the contour. Trees hide most of the lower wall and any connection with the house above.",
-  "views": [
-   "S",
-   "F"
-  ],
-  "detailS": [
-   921,
-   465
-  ]
- },
- {
-  "id": "S492",
-  "stage": "estimate",
-  "controls": [],
-  "mesh": "town",
-  "name": "Arched gable above the trees",
-  "district": "Columbia Street",
-  "parts": [
-   [
-    -139.98,
-    -372.16055,
-    10.6,
-    8.23,
-    0
-   ]
-  ],
-  "notes": "A tall round-headed opening and a shaded porch distinguish this house in S. A light gable and a broader hipped roof also rise above the trees in T. The depth and the separation of these roofs are tentative. Its presence in May 1878 is provisional. Peterson’s S is dated 1880–81 in the project.",
-  "views": [
-   "S",
-   "T"
-  ],
-  "detailS": [
-   1006,
-   355
-  ]
- },
- {
-  "id": "S493",
-  "stage": "estimate",
-  "controls": [],
-  "mesh": "town",
-  "name": "Hipped roof beyond Third",
-  "district": "Columbia Street",
-  "parts": [
-   [
-    -105,
-    -361.36217,
-    9.8,
-    10.5,
-    0
-   ]
-  ],
-  "notes": "A broad, nearly symmetrical hipped roof rises behind the arched gable. The cropped ridge is visible over trees in S. Its position beyond Third is inferred from height. Its presence in May 1878 is provisional. Peterson’s S is dated 1880–81 in the project.",
-  "views": [
-   "S"
-  ],
-  "detailS": [
-   966,
-   330
-  ]
- },
- {
-  "id": "S494",
-  "stage": "estimate",
-  "controls": [],
-  "mesh": "town",
-  "name": "Square upper house",
-  "district": "Columbia Street",
-  "parts": [
-   [
-    -74,
-    -366.94992,
-    8.8,
-    9.7,
-    0
-   ]
-  ],
-  "notes": "The pale upper wall has a shallow cap and two dark openings. S gives little evidence for the hidden lower storey. Its presence in May 1878 is provisional. Peterson’s S is dated 1880–81 in the project.",
-  "views": [
-   "S"
-  ],
-  "detailS": [
-   1051,
-   323
-  ]
- },
- {
-  "id": "S495",
-  "stage": "estimate",
-  "controls": [],
-  "mesh": "town",
-  "name": "High narrow gable near Third",
-  "district": "Columbia Street",
-  "parts": [
-   [
-    -139.93,
-    -393.90845,
-    9.5,
-    5.96,
-    0
-   ]
-  ],
-  "notes": "A narrow white gable is visible over the chimney house. The position is consistent with a long dwelling in the upper half of block 36 in 1884. Its presence in May 1878 is provisional. Peterson’s S is dated 1880–81 in the project.",
-  "views": [
-   "S"
-  ],
-  "detailS": [
-   1214,
-   345
-  ]
- },
- {
-  "id": "S496",
-  "stage": "estimate",
-  "controls": [],
-  "mesh": "town",
-  "name": "Gable at the head of the view",
-  "district": "Columbia Street",
-  "parts": [
-   [
-    -100.305,
-    -396.50957,
-    8.75,
-    6.25,
-    0
-   ]
-  ],
-  "notes": "The small light triangle above the dark trees has a second ridge behind it. Only the nearer roof has a distinct enough outline to place. Its presence in May 1878 is provisional. Peterson’s S is dated 1880–81 in the project.",
-  "views": [
-   "S"
-  ],
-  "detailS": [
-   1270,
-   319
   ]
  },
  {
@@ -7547,66 +6717,6 @@
    -32.66311
   ],
   "rayGap": 1.1
- },
- {
-  "id": "S499",
-  "stage": "estimate",
-  "controls": [],
-  "mesh": "town",
-  "ridgePicks": {
-   "S": [
-    1556,
-    403,
-    325,
-    "Lower peak"
-   ],
-   "T": [
-    696,
-    452,
-    235,
-    "Tentative depth"
-   ],
-   "AL": [
-    824,
-    490,
-    184,
-    "Possible match"
-   ]
-  },
-  "name": "Uphill house on Columbia",
-  "district": "Columbia Street",
-  "parts": [
-   [
-    -159.8475,
-    -428.94137,
-    5.32,
-    5.42,
-    0
-   ],
-   [
-    -154.0475,
-    -433.01137,
-    6.28,
-    14.45,
-    0
-   ]
-  ],
-  "notes": "A low pale gable peeks over the dark verge of the corner house in S. The small triangle left of the steeple in T suggests a location midway up the block. AL offers a weaker check through the trees. The 1884 map labels a boarding house here. Its use in 1878 is unknown. The model joins the lower gable to the longer roof behind it. They could be separate buildings, and the whole group may be later.",
-  "views": [
-   "S",
-   "T",
-   "AL"
-  ],
-  "detailS": [
-   1556,
-   403
-  ],
-  "ridgePoint": [
-   -162.8275,
-   -428.94137,
-   -25.7086
-  ],
-  "rayGap": 0.11
  },
  {
   "id": "S500",

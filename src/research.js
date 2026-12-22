@@ -315,7 +315,7 @@ export function researchFor(site, points) {
   if (site.ridgePicks) {
     link("Block 31 · compare the rooflines", "survey/block31.html#"+id);
     link("Look up Columbia · Peterson S", "?photo=S&mark=block31");
-    link("Stand across from this house","?place="+({S497:"southColumbia",S498:"churchRow",S499:"columbiaHill"})[id]);
+    link("Stand across from this house","?place="+({S497:"southColumbia",S498:"churchRow"})[id]);
     link("Sanborn · Seattle in 1884", "https://www.loc.gov/item/sanborn09315_001/");
     if(id==="S497")link("The porch at right · Peiser, 1886","https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2226");
   }
@@ -342,7 +342,7 @@ export function researchFor(site, points) {
   }
   if (["S434","S435","S436","S437"].includes(id)) study("main");
   if (["P01","P02"].includes(id)) study("mill");
-  if (["S244","S246","S248","S253","S256","S258","S275"].includes(id)) study("houses");
+  if (["S246","S248","S253","S256","S258","S275"].includes(id)) study("houses");
   if (district === "Union & University") study("slope");
   if (district === "Seneca wharves") {
     if (id === "S380") {

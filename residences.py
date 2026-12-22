@@ -246,98 +246,6 @@ def shell(f,w,d,z,e,p,paint=2,trim=4,hip=False,brackets=False,falsefront=False):
   f.line(21,(0,.06 if falsefront else -.291,p),(0,d+.291,p),.061,None,5)
  return walls
 
-def savery(t):
- # AA faces the south elevation. Corner controls are the outer eave,
- # about 35 cm proud of the siding. Recessing the wall matters at this scale.
- sw,se,ne=[t.CP[k] for k in (234,236,235)]
- nw=sw+ne-se
- mid=(sw+se)/2
- a=atan2(se[1]-sw[1],se[0]-sw[0]); e=mid[2]
- z=t.CP[189][2]
- w=hypot(*(se-sw)[:2])-.71
- d=hypot(*(ne-se)[:2])-.69
- t.mask=192
- f=Front(t,*mid[:2],a).offset(0,.36)
- # The eave control quadrangle has a slight shear. Keep the measured
- # corners and connect the four hip planes to a rectangular roof walk.
- f.block(0,d/2,w,d,True)
- walls=[f,f.offset(w/2,d/2,E),f.offset(0,d,N),f.offset(-w/2,d/2,W)]
- corners=[sw,se,ne,nw,sw]
- deck=[(*f.xy(x,d/2+y),e+1.43) for x,y in [(-1.82,-1.56),(1.82,-1.56),(1.82,1.56),(-1.82,1.56)]]
- for k,q in enumerate(walls):
-  L=d if k%2 else w
-  q.wall(L,z,e,3,16)
-  t.rotate();t.chunk()
-  p,r=corners[k:k+2]
-  t.face(15,p,r,deck[(k+1)%4],deck[k])
-  q.start()
-  # Deep bracket cornice with a break around the central pediment.
-  for lo,hi in ([(-L/2-.29,-.91),(.91,L/2+.29)] if k==0 else [(-L/2-.29,L/2+.29)]):
-   for dz,tall,deep,m in [(-.64,.118,.19,16),(-.53,.36,.119,21),(-.21,.087,.325,16),(-.13,.137,.445,16),(-.043,.059,.51,4)]:
-    q.b(m,(lo+hi)/2,-deep/2,e+dz,hi-lo,deep,tall)
-   q.start(1)
-   n=round((hi-lo-.25)/1.23)
-   for j in range(n+1):
-    for side in [-.079,.079]:
-     u=lo+.14+side+(hi-lo-.28)*j/n
-     q.b(16,u,-.148,e-.56,.08,.16,.35)
-     q.line(16,(u,-.175,e-.503),(u,-.386,e-.14),.055,None,4)
-   q.start()
-  q.start(1)
-  for j in range(round(L/.174)):q.b(16,-L/2+.092+j*.174,-.041,z-2.24,.079,.096,2.2,18)
- f.start()
- f.b(21,0,d/2,e+1.37,3.77,3.28,.094)
- for s in [-1,1]:
-  for q,l in [(f.offset(0,d/2+s*1.6),3.77),(f.offset(s*1.85,d/2,E),3.21)]:
-   q.start()
-   q.b(16,0,0,e+2.038,l,.061,.078)
-   q.start(1)
-   for i in range(19):q.b(16,l*(i/18-.5),0,e+1.453,.038,.04,.603)
- f.flue(-1.72,d/2+.19,e+2.43)
- f.start()
- f.b(3,0,-.113,e-.696,1.864,.31,.761)
- for k in range(24):
-  def p(i):return .938*cos(i*pi/24),-.283,e+.938*sin(i*pi/24)
-  f.face(3,(0,-.283,e),p(k),p(k+1))
-  f.face(16,p(k),p(k+1),(p(k+1)[0],.53,p(k+1)[2]),(p(k)[0],.53,p(k)[2]))
- f.arc(16,(0,-.31,e),.925,.112,22)
- f.arc(16,(0,-.371,e),.741,.04,22)
- f.line(16,(0,-.286,e+.125),(0,-.335,e+.125),.232,None,16)
- f.line(5,(0,-.344,e+.125),(0,-.365,e+.125),.145,None,16)
- f.door(-2.62,z,16,True)
- for k in [0,1]:
-  f.window(2.66*k,z+.561,1.04,2.125,1-k,16,28,1,2)
-  f.window((2*k-1)*2.66,z+4.167,1.039,1.635,k,16,28,1,2)
- f.offset(0,-.227).window(0,z+3.47,1.218,1.938,0,16,28,2,2,False,'round')
- f.gallery(0,z,w-.19,1.83,3.505,3,16,True,-2.62)
- # Lattice porch base and the side oriel projecting toward Second.
- f.start(1)
- for j in range(48):
-  u=-3.87+j*.165
-  f.b(16,u,-1.83,z-2.45,.11,.084,2.27,14)
- f.b(16,-1.24,-.276,z+1.27,.389,.349,.346)
- f.line(16,(-1.24,-.314,z+1.513),(-1.24,-.314,z+2.615),.018)
- side=walls[1]
- side.bay(1.63,z,3.235,3.47,1.075)
- for h in [0,1]:
-  side.window(-2.77,z+.64+h*3.55,.99,1.938-.242*h,0,16,28,1,2)
-  if h:side.window(1.63,z+4.15,.99,1.7,0,16,28,1,2)
- for q in walls[2:]:
-  for j in [-1,0,1]:
-   for k in range(2):q.window(j*2.81,z+.69+3.41*k,.902,1.796,abs(j+k)==2,16,28,1,2)
- # Keep the survey point on the plinth return.
- x,y,h=t.CP[189]
- t.rotate();t.chunk()
- t.box(16,x-4.012,y+.213,h-.225,8.024,.426,.225)
- rear=Front(t,-222.31,342.17,E)
- left,right,back,west=shell(rear,6.35,8.13,-17.28,-14.01,-12.58,1,16,True)
- left.gallery(0,-17.28,6.31,1.532,2.963,3,16)
- left.door(1.71,-17.28,16)
- left.window(-1.21,-16.57,.91,1.86,1,16)
- right.window(0,-16.57,.93,1.83,0,16)
- t.mask=0
- t.chunk()
-
 def pike(t,width,rise):
  p,q=t.CP[310],t.CP[305]
  v=q-p;d=hypot(*v[:2]);z=-19.676
@@ -492,7 +400,6 @@ def white(t,w,rise):
  a.flue(.037,4.762,p+.714)
 
 def build(t,fits):
- savery(t)
  pike(t,*fits['pike'])
  gothic(t)
  third(t)
