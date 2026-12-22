@@ -100,13 +100,9 @@ class Picture:
 
 
 def rays(letter, u, v):
-    """Camera position and unit rays through scan pixels."""
-    q = photos[letter]
-    w, h = sizes[letter]
-    f = w/(2*tan(radians(q['fov']/2)))
-    right, up, forward = np.array(q['axes'])
-    ray = (u[..., None]-w/2)*right+(h/2-v[..., None])*up+f*forward
-    return q['cam'], ray/np.linalg.norm(ray, axis=-1, keepdims=True)
+    """Camera position and unit rays through scan pixels, from the corrected pose if there is one."""
+    from cameras import Camera
+    return Camera(letter).rays(u, v)
 
 
 @lru_cache(1)

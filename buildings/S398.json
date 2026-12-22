@@ -3,13 +3,13 @@
  "district": "Commercial Street",
  "at": ["wall", "south"],
  "facing": "east",
- "sizes": {"wall": -11.606, "south": -185.282, "wide": 18.456, "floor": -51.021, "eave": -43.324, "ridge": -39.0,
-  "crown": -38.924, "proud": 0.935, "ledge": -46.523, "ledgeout": 0.267,
-  "pair": 2.432, "south2": 1.509, "north2": 10.586, "sill2": -45.639, "high2": 1.871,
-  "south3": 2.663, "step3": 3.026, "sill3": -42.701, "high3": 1.701, "sash": 0.828,
-  "bay1": 2.006, "bay2": 2.144, "pier1": -0.075, "middle1": 8.375, "middle2": 11.071, "head": -47.152,
-  "signl": 5.831, "signr": 13.419, "signlow": -46.352, "signhigh": -45.95, "signout": 0.088, "lean": 0.178},
- "priors": {"wall": [-11.4, 1], "south": [-185, 1.5], "wide": [19.4, 1.5], "floor": [-51.0, 0.6], "eave": [-42.5, 1],
+ "sizes": {"wall": -11.94, "south": -183.8, "wide": 19.261, "floor": -51.016, "eave": -42.987, "ridge": -39.0,
+  "crown": -38.378, "proud": 0.991, "ledge": -46.314, "ledgeout": 0.299,
+  "pair": 2.555, "south2": 1.643, "north2": 11.185, "sill2": -45.375, "high2": 1.957,
+  "south3": 2.815, "step3": 3.176, "sill3": -42.31, "high3": 1.784, "sash": 0.857,
+  "bay1": 2.115, "bay2": 2.288, "pier1": 0.01, "middle1": 8.912, "middle2": 11.731, "head": -46.956,
+  "signl": 5.772, "signr": 13.664, "signlow": -46.162, "signhigh": -45.745, "signout": 0.196, "lean": 0.183},
+ "priors": {"wall": [-11.4, 1], "south": [-185, 3], "wide": [19, 3], "floor": [-51.0, 0.6], "eave": [-42.5, 1],
   "crown": [-38.9, 1], "proud": [0.9, 0.3], "ledge": [-46.4, 1], "ledgeout": [0.5, 0.1],
   "pair": [2.6, 0.5], "south2": [2.0, 1], "north2": [11.4, 1], "sill2": [-45.2, 1], "high2": [1.9, 0.4],
   "south3": [3.0, 1], "step3": [3.2, 0.5], "sill3": [-42.3, 1], "high3": [1.8, 0.4], "sash": [0.8, 0.2],
@@ -33,6 +33,7 @@
  },
  "footprint": ["body"],
  "guessed": ["Depth of 23 m, from the 1884 lot", "Height of the ridge, hidden by the false front", "Place of the chimney and the window on the south wall along the depth", "Which shop openings held doors", "Back and north walls", "Color, beyond a middle tone in both photographs"],
+ "limits": {"AL": {"cornice left outer": [null, {"min": 564}], "cornice right outer": [null, {"min": 564}]}},
  "fit": ["N", "O"],
  "picks": {
   "N": {
@@ -53,8 +54,9 @@
    "shops pier 5": [409, null], "shops pier 7": [472.7, null], "shops pier 8": [498, null], "shops pier 9": [523, null],
    "shops top left": [253.5, 563.5], "shops top right": [522.7, 648], "shops foot right": [523, 872],
    "sign left bottom": [372.7, 549], "sign left top": [384, 519], "sign right top": [491, 563.5], "sign right bottom": [480.4, 584],
-   "roof left eave front": [null, 244],
-   "front left bottom": [239, null], "front right top": [537.5, null]
+   "roof left eave front to roof left eave back": [[235.0, 243.5], [40.0, 245.4]],
+   "cornice left outer to cornice right outer": [[445.5, 20.6], [587.5, 197.0]], "ledge left outer to ledge right outer": [[290, 521], [530, 618]],
+   "front left bottom": [239, null], "front right bottom to front right top": [[531.3, 329.8], [533.3, 271.7]]
   },
   "O": {
    "second 1 sill left": [131.4, 333.2], "second 1 sill right": [156.4, 341.4], "second 1 head right": [154.5, 149],
@@ -74,7 +76,7 @@
    "shops pier 5": [317, null], "shops pier 6": [371, null], "shops pier 7": [408.5, null], "shops pier 8": [439, null], "shops pier 9": [471, null],
    "shops top left": [84, 487.5], "shops top right": [474, 600],
    "sign left bottom": [260, 460], "sign left top": [276, 422.5], "sign right top": [423.5, 495], "sign right bottom": [407.5, 527.5],
-   "front right top": [481, null]
+   "front right bottom to front right top": [[475.5, 540], [479, 160]], "cornice left outer to cornice right outer": [[501.2, 18.1], [540.1, 72.9]]
   }
  }
 }

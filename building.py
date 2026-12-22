@@ -1,14 +1,16 @@
 """Buildings described by data: fit them to photographs and check the result.
 
-    python3 building.py fit S398           solve the sizes and report the errors
-    python3 building.py fit S398 --write   also store them and update the register
-    python3 building.py check S398         predict every group of picks from the rest
+    python3 building.py fit                solve every building and camera, and report the errors
+    python3 building.py fit --write        also store them and update the register
+    python3 building.py check              predict picks from fits that never saw them
+    python3 building.py snap S398 --write  move the picked lines onto the edges in the scans
     python3 building.py elevation S398 N   the scan straightened onto the front wall
     python3 building.py compare S398       photograph, outline and model side by side
 
 A file in buildings/ lists sizes, the pieces built from them (kit.py), and
 picks: where a named point of a piece appears in a scan, in native pixels.
-Only sizes with a prior are solved. Pictures land in build/compare/.
+Only sizes with a prior are solved. Buildings of one district are solved
+together (block.py). Pictures land in build/compare/.
 """
 from math import cos, pi, sin
 from pathlib import Path
@@ -104,70 +106,9 @@ class Building:
             register(x, y, w, d, self.data['about'][0])
         self.draw(t)
 
-    def held(self):
-        """Predict the picks of each piece in each photograph from all the others.
-
-        Yields the photograph, piece, number of picks and RMS error in pixels.
-        """
-        whole = self.data['picks']
-        for letter in self.data['fit']:
-            for piece in self.data['pieces']:
-                group = {k: v for k, v in whole[letter].items() if k.startswith(piece+' ')}
-                if not group:
-                    continue
-                other = Building(self.key)
-                other.data['picks'] = whole | {letter: {k: v for k, v in whole[letter].items() if k not in group}}
-                slip = other.fit()['photos'][letter]['slip']
-                yield letter, piece, len(group), rms(other.errors(letter, group, other.sizes)+slip)
-
-    def errors(self, letter, marks, sizes):
-        """Model minus pick, in pixels of a scan 900 wide, nan where a pick gives no coordinate."""
-        import numpy as np
-        from viewfinder import project, sizes as scans
-        where = self.points(sizes)
-        missing = [k for k in marks if k not in where]
-        assert not missing, f'{self.key} has no {missing}'
-        seen = project(letter, [where[k] for k in marks])
-        mark = np.array([[np.nan if c is None else c for c in m] for m in marks.values()], float)
-        return (seen-mark)*900/scans[letter][0]
-
-    def fit(self):
-        """Solve the sizes that have a prior from the photographs named in 'fit'.
-
-        Each scan may slip a few pixels as a whole, since the shared camera
-        solution leaves such errors. The photographs in 'check' take no part.
-        """
-        import numpy as np
-        from scipy.optimize import least_squares
-        priors, picks, used = self.data['priors'], self.data['picks'], self.data['fit']
-        names = list(priors)
-        expected, loose = np.array(list(priors.values()), float).T
-
-        def unpack(values):
-            return self.sizes | dict(zip(names, values)), values[len(names):].reshape(-1, 2)
-
-        def residual(values):
-            sizes, slips = unpack(values)
-            parts = [(self.errors(letter, picks[letter], sizes)+slip).ravel()/PICK for letter, slip in zip(used, slips)]
-            parts += [(values[:len(names)]-expected)/loose, slips.ravel()/SLIP]
-            row = np.concatenate(parts)
-            return row[np.isfinite(row)]
-
-        start = np.concatenate([[self.sizes[n] for n in names], np.zeros(2*len(used))])
-        solved = least_squares(residual, start, x_scale=np.r_[loose, np.full(2*len(used), SLIP)])
-        assert solved.success, self.key
-        spread = np.sqrt(np.diag(np.linalg.inv(solved.jac.T@solved.jac)))
-        sizes, slips = unpack(solved.x)
-        report = dict(sizes={n: (float(v), float(s), bool(s > .7*p)) for n, v, s, p in
-                             zip(names, solved.x, spread, loose)}, photos={})
-        for letter in picks:
-            raw = self.errors(letter, picks[letter], sizes)
-            slip = slips[used.index(letter)] if letter in used else -np.nanmean(raw, axis=0)
-            gap = np.sqrt(np.nansum((raw+slip)**2, axis=1))
-            report['photos'][letter] = dict(used=letter in used, count=len(raw), slip=slip.round(1).tolist(),
-                raw=rms(raw), rms=rms(raw+slip), worst=sorted(zip(gap.round(1).tolist(), picks[letter]), reverse=True)[:4])
-        self.sizes = {k: round(float(v), 3) for k, v in sizes.items()}
-        return report
+    def piece(self, pick):
+        """The piece a pick belongs to. Names of pieces may have spaces."""
+        return max((n for n in self.data['pieces'] if pick.startswith(n+' ')), key=len)
 
     def store(self):
         """Store the sizes without reflowing the rest of the file."""
@@ -192,14 +133,6 @@ def described(district=None):
     """Every building with a file, or those of one district."""
     everything = [Building(p.stem) for p in sorted(folder.glob('*.json'))]
     return [b for b in everything if district in (None, b.data['district'])]
-
-
-PICK, SLIP = 1.5, 3  # expected errors of a pick and of a whole scan, at 900 px
-
-
-def rms(rows):
-    import numpy as np
-    return round(float(np.sqrt(np.nanmean(np.nansum(rows**2, axis=1)))), 2)
 
 
 class Sketch:
@@ -267,14 +200,17 @@ def compare(b, model, letters=None, wide=700):
     """One row per photograph: scan, scan with model outline and picks, model."""
     import cv2
     import numpy as np
-    from viewfinder import photos, project, sizes, survey
+    from block import Sightings
+    from cameras import Camera
+    from viewfinder import photos, survey
     rows = []
     where = b.points()
     for letter in letters or b.data['picks']:
-        w, h = sizes[letter]
-        marks = b.data['picks'].get(letter, {})
-        seen = project(letter, list(where.values()))
-        shown = np.array([m for m in marks.values() if None not in m]+list(seen))
+        camera = Camera(letter)
+        w, h = camera.size.astype(int)
+        marks = Sightings(b.data['picks'].get(letter, {}), w)
+        seen = camera.project(list(where.values()))
+        shown = np.concatenate([marks.at[~np.isnan(marks.at).any(axis=1)], marks.on.reshape(-1, 2), seen])
         lo = np.maximum(np.nanmin(shown, axis=0)-.03*w, 0).astype(int)
         hi = np.minimum(np.nanmax(shown, axis=0)+.03*w, (w, h)).astype(int)
         scale = min(2.5, wide/(hi[0]-lo[0]))
@@ -284,12 +220,16 @@ def compare(b, model, letters=None, wide=700):
         scan, shade = [cv2.cvtColor(i, cv2.COLOR_GRAY2BGR) for i in (scan, shade)]
         over = scan.copy()
         over[cv2.Canny(shade, 30, 90) > 0] = (40, 80, 255)
-        for name, mark in marks.items():
-            at = project(letter, where[name])
-            goal = [a if m is None else m for a, m in zip(at, mark)]
-            at, goal = [tuple(int(v) for v in (np.array(q)-lo)*scale) for q in (at, goal)]
-            cv2.line(over, at, goal, (0, 255, 255), 1)
-            cv2.drawMarker(over, goal, (0, 230, 0), cv2.MARKER_CROSS, 9, 1)
+
+        def spot(q):
+            return tuple(int(v) for v in (np.array(q)-lo)*scale)
+        for name, mark in zip(marks.dots, marks.at):
+            at = camera.project(where[name])
+            goal = np.where(np.isnan(mark), at, mark)
+            cv2.line(over, spot(at), spot(goal), (0, 255, 255), 1)
+            cv2.drawMarker(over, spot(goal), (0, 230, 0), cv2.MARKER_CROSS, 9, 1)
+        for start, end in marks.on:
+            cv2.line(over, spot(start), spot(end), (0, 230, 0), 1, cv2.LINE_AA)
         row = np.hstack([scan, over, shade])
         cv2.putText(row, f'{b.key}  photo {letter}', (8, 20), 0, .55, (0, 0, 255), 2)
         rows.append(row)
@@ -305,13 +245,14 @@ def elevation(b, letter, scale=40):
     """
     import cv2
     import numpy as np
-    from viewfinder import photos, project, survey
+    from cameras import Camera
+    from viewfinder import photos, survey
     x, y, a = b.frame()
     left, right, low, high = [f(q[i] for _, p in b.pieces() if p['kind'] == 'walls' for q in [p[k]])
                               for k, f, i in (('x', min, 0), ('x', max, 1), ('z', min, 0), ('z', max, 1))]
     left, right, low, high = [round(v) for v in (left-2, right+2, low-1, high+2)]
     p, z = np.meshgrid(left+np.arange((right-left)*scale)/scale, high-np.arange((high-low)*scale)/scale)
-    at = project(letter, np.stack([x+p*cos(a), y+p*sin(a), z], -1).reshape(-1, 3)).reshape(*p.shape, 2)
+    at = Camera(letter).project(np.stack([x+p*cos(a), y+p*sin(a), z], -1))
     scan = cv2.imread(str(survey/f"{photos[letter]['j']}.jpg"), 0)
     flat = cv2.remap(scan, *(at.astype('f4').transpose(2, 0, 1)-.5), cv2.INTER_CUBIC)
     flat = cv2.cvtColor(flat, cv2.COLOR_GRAY2BGR)
@@ -324,36 +265,86 @@ def elevation(b, letter, scale=40):
     return flat
 
 
-def tell(b, report):
-    print(b.key, b.data['about'][0])
-    for name, (value, spread, guess) in report['sizes'].items():
-        print(f'  {name:14} {value:9.2f} ± {spread:.2f} m'+('   mostly the prior' if guess else ''))
-    for letter, q in report['photos'].items():
-        role = 'fitted' if q['used'] else 'check '
-        print(f"  {letter:3}{role} {q['count']:3} picks  {q['rms']:.2f} px RMS at 900 px, {q['raw']:.2f} before a slip of {q['slip']}")
-        print('     worst', ', '.join(f'{name} {gap}' for gap, name in q['worst']))
+def tell(block):
+    from block import rms
+    for key, b in block.buildings.items():
+        print(key, b.data['about'][0])
+        for (k, name), spread in block.spread.items():
+            if k == key:
+                guess = spread > .7*b.data['priors'][name][1]
+                print(f'  {name:14} {block.sizes[key][name]:9.2f} ± {spread:.2f} m'+('   mostly the prior' if guess else ''))
+        for letter in b.data['picks']:
+            gaps = block.misses(key, letter)
+            worst = sorted(gaps, key=gaps.get, reverse=True)[:4]
+            print(f"  {letter:3}{'fitted' if letter in b.data['fit'] else 'check '} {len(gaps):3} picks  {rms(gaps.values()):.2f} px RMS")
+            print('     worst', ', '.join(f'{n} {gaps[n]:.1f}' for n in worst))
+        for letter, marks in b.data.get('limits', {}).items():
+            gaps = block.misses(key, letter, marks)
+            print(f'  {letter:3}limits', ', '.join(f"{n} {'kept' if g < .05 else f'passed by {g:.1f} px'}" for n, g in gaps.items()))
+    for letter, camera in block.cameras.items():
+        before, after = [rms((c.controls()[0]**2).sum(axis=1)**.5) for c in (Camera(letter, np.zeros(6)), camera)]
+        move, spread = camera.correction[:3], block.drift[letter]
+        print(f'Camera {letter} moved {np.round(move, 2)} ± {np.round(spread[:3], 2)} m and turned '
+              f'{np.round(np.degrees(camera.correction[3:]), 2)}°. Surveyed points {before:.2f} px, now {after:.2f}')
+
+
+def snapped(b, write):
+    """Move the picked lines onto the edges beside them, where the print agrees."""
+    from picking import snap
+    text = b.path.read_text()
+    for letter, marks in b.data['picks'].items():
+        for name, mark in marks.items():
+            if ' to ' in name:
+                start, end, agree, scatter = snap(letter, *mark)
+                move = max(np.linalg.norm(start-mark[0]), np.linalg.norm(end-mark[1]))
+                good = agree >= .9
+                print(f"{b.key} {letter} {name:50} moved {move:4.1f} px, {agree:4.0%} agree within {scatter:.2f} px"+('' if good else '   left alone'))
+                if good and write:
+                    line = [start.round(1).tolist(), end.round(1).tolist()]
+                    at = text.index(f'"{name}": {json.dumps(mark)}', text.index(f'  "{letter}": {{'))
+                    text = text[:at]+text[at:].replace(json.dumps(mark), json.dumps(line), 1)
+    if write:
+        json.loads(text)
+        b.path.write_text(text)
 
 
 if __name__ == '__main__':
+    import numpy as np
+    from cameras import Camera, store
     command, *rest = sys.argv[1:] or ['fit']
-    keys = [k for k in rest if k.startswith('S')] or [b.key for b in described()]
-    chosen = [Building(k) for k in keys]
-    if command == 'fit':
+    named = [k for k in rest if k[0] in 'SR' and k[1:].isdigit()]
+    letters = [k for k in rest if k.isalpha() and k.isupper()]
+    chosen = [Building(k) for k in named] or described()
+    if command in ('fit', 'check'):
+        from block import Block, predict, rms
+        districts = {b.data['district'] for b in chosen}
+        for district in sorted(districts):
+            block = Block(described(district)).solve()
+            if command == 'fit':
+                tell(block)
+                if '--write' in rest:
+                    store(block.cameras, block.drift)
+                    for key, one in block.buildings.items():
+                        one.sizes = {k: round(float(v), 3) for k, v in block.sizes[key].items()}
+                        one.store()
+                        one.enter()
+                continue
+            from concurrent.futures import ProcessPoolExecutor
+            jobs = [(described(district), b.key, letter, piece) for b in chosen if b.data['district'] == district
+                    for letter in b.data['fit']
+                    for piece in [None, *dict.fromkeys(b.piece(k) for k in b.data['picks'][letter])]]
+            with ProcessPoolExecutor(4) as pool:
+                for key, letter, piece, gaps in pool.map(predict, jobs):
+                    what = f'{piece:14}' if piece else 'camera from its neighbours only'
+                    print(f'{key}  {letter:3}{what} {len(gaps):3} picks  {rms(gaps.values()):5.2f} px')
+    elif command == 'snap':
         for one in chosen:
-            tell(one, one.fit())
-            if '--write' in rest:
-                one.store()
-                one.enter()
-    elif command == 'check':
-        for one in chosen:
-            for letter, piece, count, error in one.held():
-                print(f'{one.key}  {letter:3}{piece:14}{count:3} picks  {error:5.2f} px')
+            snapped(one, '--write' in rest)
     elif command in ('compare', 'elevation'):
         import cv2
         from sightlines import town
         out = folder.parent/'build/compare'
         out.mkdir(parents=True, exist_ok=True)
-        letters = [k for k in rest if k.isalpha() and k.isupper()]
         if command == 'compare':
             scene = town(2) if '--baked' in rest else preview(chosen)
             sheets = {one.key: compare(one, scene, letters) for one in chosen}

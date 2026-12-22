@@ -190,6 +190,14 @@ const map = JSON.parse(z.gunzipSync(fs.readFileSync("public/coast/index.gz")));
   assert.deepEqual(map.place.grade,
     grades.commercial_street.profile.map(([s,h])=>[-s,h]).reverse(), stale);
 }
+// Depth in metres of the overlap of two footprints [x, y, width, depth, angle], or 0.
+function overlap(a,b) {
+  const sides=[a,b].map(([,,w,d,r])=>[[Math.cos(r)*w/2,Math.sin(r)*w/2],[-Math.sin(r)*d/2,Math.cos(r)*d/2]]);
+  return Math.max(0,Math.min(...sides.flat().map(([u,v])=>{
+    const n=Math.hypot(u,v), reach=sides.flat().reduce((t,[x,y])=>t+Math.abs(x*u+y*v)/n,0);
+    return reach-Math.abs((b[0]-a[0])*u+(b[1]-a[1])*v)/n;
+  })));
+}
 {
   // Buildings described in buildings/ agree with the register, the bake and the scans.
   const sites = JSON.parse(fs.readFileSync("register.json","utf8"));
@@ -204,9 +212,23 @@ const map = JSON.parse(z.gunzipSync(fs.readFileSync("public/coast/index.gz")));
     assert.deepEqual(drawn, site.parts, id+": run town.py after fitting");
     assert(b.guessed.length && Object.keys(b.priors).every(k=>k in b.sizes), id);
     for (const letter of b.fit) assert(site.views.includes(letter) && b.picks[letter], id+" "+letter);
+    // A pick is a point, perhaps with one unknown coordinate, or a line through two pixels.
+    const inside = (letter,[x,y]) => x>=0 && y>=0 && x<=scans[letter][0] && y<=scans[letter][1];
     for (const [letter,marks] of Object.entries(b.picks))
       for (const [name,mark] of Object.entries(marks))
-        assert(mark.some(v=>v!==null) && mark.every((v,i)=>v===null || v>=0 && v<=scans[letter][i]), `${id} ${letter} ${name}`);
+        assert(name.includes(" to ")
+          ? mark.length===2 && mark.every(p=>inside(letter,p)) && Math.hypot(mark[1][0]-mark[0][0],mark[1][1]-mark[0][1])>5
+          : mark.length===2 && mark.some(v=>v!==null) && inside(letter,mark.map(v=>v ?? 0)), `${id} ${letter} ${name}`);
+    // A better fit may move a wall. It must not end up inside the house next door.
+    const others = sites.filter(s=>s.id!==id && s.id[0]==="S");
+    for (const mine of site.parts) for (const other of others) for (const part of other.parts)
+      assert(overlap(mine,part)<.3, `${id} runs ${overlap(mine,part).toFixed(2)} m into ${other.id}`);
+  }
+  // Corrected cameras stay close to the Viewfinder poses and to the surveyed points.
+  for (const [letter,c] of Object.entries(JSON.parse(fs.readFileSync("cameras.json","utf8")))) {
+    assert(scans[letter] && c.move.length===3 && c.turn.length===3, letter);
+    assert(Math.hypot(...c.move)<1 && Math.hypot(...c.turn)<.02, letter+" moved too far");
+    assert(c.controls[1]<c.controls[0]+.5, letter+" left its surveyed points");
   }
   console.log(`Verified ${files.length} buildings described by files`);
 }

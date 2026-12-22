@@ -3,10 +3,10 @@
  "district": "Commercial Street",
  "at": ["wall", "south"],
  "facing": "east",
- "sizes": {"wall": -11.602, "south": -166.694, "wide": 8.012, "floor": -51.2, "crown": -43.743, "proud": 0.564,
-  "ledge": -46.921, "ledgeout": 0.386, "signl": 0.926, "signr": 6.301, "signlow": -46.714, "signhigh": -45.505, "signout": 0.177,
-  "pier1": -0.309, "pier2": 2.434, "pier3": 4.457, "pier4": 7.49, "head": -47.576},
- "priors": {"wall": [-11.6, 0.3], "south": [-166.7, 0.1], "wide": [7.6, 1], "floor": [-51.2, 0.1], "crown": [-43.5, 1], "proud": [0.9, 0.3],
+ "sizes": {"wall": -11.934, "south": -164.539, "wide": 8.322, "floor": -51.2, "crown": -43.44, "proud": 0.565,
+  "ledge": -46.753, "ledgeout": 0.39, "signl": 0.769, "signr": 6.342, "signlow": -46.551, "signhigh": -45.297, "signout": 0.203,
+  "pier1": -0.334, "pier2": 2.536, "pier3": 4.638, "pier4": 7.776, "head": -47.437},
+ "priors": {"wall": [-11.8, 1], "south": [-166.7, 3], "wide": [7.6, 1], "floor": [-51.2, 0.1], "crown": [-43.5, 1], "proud": [0.9, 0.3],
   "ledge": [-46.6, 1], "ledgeout": [0.6, 0.3], "signl": [1.2, 1], "signr": [6.6, 1], "signlow": [-46.5, 1], "signhigh": [-45.2, 1], "signout": [0.4, 0.3],
   "pier1": [0.2, 0.5], "pier2": [3.0, 1], "pier3": [4.6, 1], "pier4": [7.4, 1], "head": [-47.4, 1]},
  "pieces": {
@@ -20,17 +20,18 @@
  },
  "footprint": ["body"],
  "guessed": ["Depth of 17 m", "Roof behind the parapet", "First words of the board, which O does not resolve"],
+ "touches": {"south": "S398.south+S398.wide"},
  "fit": ["N", "O"],
  "picks": {
   "N": {
-   "cornice left outer": [558.8, 463], "cornice right outer": [622.6, 509], "front right top": [598, null],
+   "cornice left outer": [558.8, 463], "cornice right outer": [622.6, 509], "cornice left outer to cornice right outer": [[562.8, 466.2], [618.2, 505.7]], "front right bottom to front right top": [[597.4, 560.0], [597.7, 544.9]],
    "ledge left outer": [544, 643], "ledge right outer": [617.6, 666.5],
    "sign left top": [544, 566.5], "sign left bottom": [544, 640], "sign right top": [591.8, 590.6], "sign right bottom": [593.5, 653],
    "shops pier 1": [524, null], "shops pier 2": [553, null], "shops pier 3": [570.6, null], "shops pier 4": [594, null],
    "shops top left": [525, 678], "shops top right": [596, 699]
   },
   "O": {
-   "cornice left outer": [507.5, 384], "cornice right outer": [591, 446], "front right top": [560.5, null],
+   "cornice left outer": [507.5, 384], "cornice right outer": [591, 446], "cornice left outer to cornice right outer": [[513.0, 385.7], [584.8, 441.3]], "front right bottom to front right top": [[561.0, 520.0], [561.0, 490.0]],
    "ledge left outer": [496, 594], "ledge right outer": [583.7, 618.7],
    "sign left top": [495.5, 506], "sign left bottom": [497.5, 581], "sign right top": [552.5, 535], "sign right bottom": [552.5, 600],
    "shops pier 1": [476, null], "shops pier 2": [507.5, null], "shops pier 3": [530, null], "shops pier 4": [560, null],
