@@ -68,7 +68,7 @@ export function researchPanel(site, points, references, openPhoto) {
     const image = el("img","");
     image.src = "survey/details/" + site.id + ".jpg";
     image.alt = site.name;
-    button.append(image,el("span","",site.detailS ? "S · 1880–81" : "F · June 1878"),el("b","","Compare →"));
+    button.append(image,el("span","",site.detailS ? "S · 1878" : "F · June 1878"),el("b","","Compare →"));
     button.onclick = () => openPhoto(ref.i,ref.guide);
     panel.append(button);
     for (const {photo} of references)
