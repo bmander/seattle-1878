@@ -682,7 +682,7 @@ Third from Spring to University, and the Horton lot east of it, stood 2 to 5 m t
 
 Elsewhere the ground still differs from the heights printed in 1888 and 1893. It is up to 6 m higher along Fourth from Marion to James and on Third at James and Marion, and 2 to 5 m off at some crossings on Denny Hill. There the photographs of surveyed houses fix the older ground, or disagree among themselves, and the streets may have been cut before the maps were made.
 
-The top of Denny Hill was 5 to 12 m too low on its east side. G and AC look at the hill from two places, and one surface now meets the outline in both to about 1.5 m. `hilltop.py` adds it to the ground, from `summit` in `grades.json`. The heights printed in 1893 at three crossings beside the summit lie 5 to 6 m below it. Those streets had probably been cut down by then. The ridge north of Virginia is less certain, because only AC shows its outline.
+The top of Denny Hill was 5 to 12 m too low on its east side. G and AC look at the hill from two places, and one surface now meets the outline in both to about 1.5 m. `hilltop.py` adds it to the ground, from `summit` in `grades.json`. The heights printed in 1893 at three crossings beside the summit lie 5 to 6 m below it. Those streets had probably been cut down by then. The ridge from Virginia to Blanchard was 3 to 7 m too low. AC and a view from the water of about 1881 show its outline from two places 250 m apart, and one surface now meets both to about 2 m. The feet of three houses in Watkins 5226 agree. The street at Third and Lenora, printed in 1893, lies 4 m below it.
 
 The knoll on Front at Lenora was 4 to 10 m too low. The octagonal house and its neighbours stand on it against the sky in H, in AC and in Peterson’s view of 1878. The map of 1893 prints 201 ft on the lots there, and draws a bank and stairs down to Front, so the street had been cut into the hill. The older height, 130 ft, is on the map of 1888. The model has the lots of the photographs and the street of 1888.
 
@@ -695,6 +695,12 @@ The ground between Second and Third at Union was about 3 m too high. V and X agr
 S275, the hipped house on Second above Pine, is a later house too. Z and AA measure it. Peterson’s view of 1878, G and AC show a bare fenced slope there.
 
 S251, S252 and S277 were built after 1878. Z (1878–83) shows and measures all three. Peterson’s view of 1878 does not: matched to AY within a pixel, it has a gabled house, a shed and orchard at S251, open sky at S252’s roof and open slope at S277. V, X, G and the print agree. They are review sites now, like the stable R230, and their survey points stay as references.
+
+### Belltown in three later views
+
+`fit_belltown.py` finds the cameras of three views outside our set, together with the houses in them. [Watkins 5227](https://pauldorpat.com/2013/09/20/seattle-now-then-rowes-row-at-1st-and-bell) of 1882 looks north-west from the knoll at Lenora. [Watkins 5226](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1160) of 1882 looks north from the brow of Denny Hill. The [third](https://digitalcollections.lib.washington.edu/digital/collection/hester/id/121) was taken from the water in about 1881, from the same wharf as AQ. Its picks fit to 0.4 px of 769. A house left out of the fit falls 1 to 8 px from its roof, 3 px on average, which is about 4 m on the ground. In 5227 it falls 4 to 22 px of 1400 away. A mirrored picture fits none of the three. Watkins 5226 rests on six houses and is the weakest: a left-out house falls 6 to 14 px of 768 away.
+
+The slope below Front is logged and bare in all three. How much of it was cut by 1878 is not known, so the firs of the print stay. Houses that stand only in these views were left out as later: the hall at Battery, a second square house on Blanchard, a two storey house at Front south of the octagon, five houses on the east side of Second from Virginia to Blanchard, and most of the block east of Front between Blanchard and Bell. No view shows the houses above Second north of Bell. Their records say so.
 
 ### The coal wharf at Pike Street
 
