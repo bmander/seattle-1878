@@ -565,7 +565,7 @@ for i,w,d,side,floors,rise in [
    for _ in range(4):rand.randrange(5)
    rand.randrange(3)
   continue
- if i==245:
+ if i in (186,245,255,334):
   # Built in measured.py. Keep the draws of its former trim and glass.
   rand.randrange(4)
   for _ in range(4):rand.randrange(5)
@@ -574,7 +574,7 @@ for i,w,d,side,floors,rise in [
  floor=land(x,y)+.32
  house(xx,yy,w,d,side,floors,'barn' if i==90 else '',color=2 if i!=90 else 18,custom=(floor,z,rise))
 
- if side=='W' and i in [258,334]:
+ if i==258:
   chunk()
   for sign in [-1,1]:
    for j in range(4):
@@ -595,13 +595,6 @@ for i,w,d,side,floors,rise in [
 # in sequence so the existing collection of downtown lots stays fixed.
 rand.randrange(4)
 for _ in range(4):rand.randrange(5)
-x,y,z=CP[335]
-chunk();base=land(x,y)
-box(2,x,y,base-1,3.65,3.85,z-base+.68)
-box(1,x,y,z-.37,3.93,4.12,.37)
-for j in [-1,1]:box(5,x-1.83,y+.68*j,z-2.75,.1,.78,1.85)
-pole(1,(x,y,z-.1),(x,y,z),.27)
-block(x,y,3.65,3.85)
 # Fitted roof endpoints from Viewfinder. Small overhang included in length.
 def roof(i,j,fit,base,n,kind='',paint=2):
  A,B=CP[i],CP[j];x,y=(A[:2]+B[:2])/2
@@ -717,13 +710,9 @@ for _ in range(2):choice([6,8,9,10,11])
 import denny_home
 with fittings.record("S072"):
  dennyhome=denny_home.build(sys.modules[__name__])
-x,y,z=CP[242]
-# Across the street preserve porch 242. Clear its door and sashes on
-# the raised grade by taking the eave from the porch rather than an
-# independent guessed ridge below the door head.
-house(x+7.72,y+4,8.1,12,'W',1,color=18,custom=(land(x,y)+.10,z+2.98,2.43))
-chunk();box(15,x+.95,y+4,z-.12,1.9,8,.12)
-for j in range(5):box(1,x,y+j*2,-50.8,.11,.11,z+50.8)
+# The house at point 242 is in measured.py. Keep its trim and glass draws.
+choice([2,4,24,1])
+for _ in range(2):choice([6,8,9,10,11])
 # Upper parapet corners on Front Street. Wall planes, widths and heights are set separately.
 def shop(side,x,y,w,top,title,n=2,dep=9):
  s=1 if side=='E' else -1
@@ -940,8 +929,13 @@ def fir(x,y,s):
    args=choice([38,40,40]),(x,y,z+s*.137),p(-.3,.62),p(0,U(.87,1.3)),p(.3,.65)
    if not garden:face(*args)
  if not garden and s>5:block(x,y,.22,.22)
+# Lots as they stood when the scatter was sown. Houses that have moved since keep
+# their old place here, or every later draw would change.
+sown=[lot for lot in footprints if tuple(lot[:2]) not in {(-233.89223,-203.37366),(-243.14223,-202.72366)}]+[
+ (-234.08223,-204.25366,16,11,0),(-249.86729,-331.10878,12,10.1,0),(-94.08766,-247.19307,16,14,0),
+ (150.7295,-245.21071,14,13,0),(-294.35122,-241.24609,12,8.1,0)]
 def outside(x,y):
- return (x< -148 or y< -114 or y>116 or x>110) and not (-311<x<-288 and -595<y<-570) and not (-191<x<-165 and -593<y<-568) and not cherry.replaced(x,y) and rd(x,y)>2.7 and not any(abs(x-a)<w/2+3 and abs(y-b)<d/2+3 for a,b,w,d,_ in footprints)
+ return (x< -148 or y< -114 or y>116 or x>110) and not (-311<x<-288 and -595<y<-570) and not (-191<x<-165 and -593<y<-568) and not cherry.replaced(x,y) and rd(x,y)>2.7 and not any(abs(x-a)<w/2+3 and abs(y-b)<d/2+3 for a,b,w,d,_ in sown)
 for i in range(1090):
  x=U(-299,85);y=U(-570,90)
  if not (y> -15 and -284<x< -186) and outside(x,y) and (y> -65 or rand.random()<.18):fir(x,y,U(5,14))

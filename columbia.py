@@ -23,8 +23,8 @@ rows = {
      'The narrow attic sash sits above a shallow full-width porch. G looks along the side of the roof and separates its ridge from the cottage next door. The peak is Viewfinder point 326.'),
  71:(700,580,None,9.7,5.25,2.82,1,'Two windows and a side entry',
      'Both wharf views show two tall windows facing Front, with the entrance set back to the right. G separates the chimneys and the receding roofs. Point 325 locates the gable. The depth of the side room is estimated.'),
- 11:(789,440,None,5.02,6.6,3.65,1,'White house below Second',
-     'Follow the small dark attic window above the trees in F and S. Point 248 links this gable to the white house in AZ and the long views along Commercial. The main roof is distinct from the steeper peaks to its right. The junction at the rear is uncertain.'),
+ 11:(789,440,None,5.02,5.5,2.85,1,'White house below Second',
+     'Follow the small dark attic window above the trees in F and S. Point 248 links this gable to the white house in AZ and the long views along Commercial. The main roof is distinct from the steeper peaks to its right. F shows no chimney and a dark porch or hedge under the gable. The junction at the rear is uncertain.'),
  477:(870,583,-303.4,9.4,8.72,2.32,20,'Low gable at Front and Columbia',
       'The shallow rake, light trim and open south gallery in AZ make a good match for the corner house in F and S. The window pattern differs. This model follows the later openings and leaves the gallery open along the side.'),
  484:(1108,501,-261.4,7.24,5.28,2.71,1,'White cottage by the uphill walk',
@@ -291,7 +291,7 @@ def house(t,n):
         stairs(west,south-.96,1.46)
         opening(west+1.61,south,floor+.03,.96,2.27,True,True)
     else:
-        opening(west,Y,e+.07,.85,1.38)
+        opening(west,Y,e+.05,.62,1.0)
         for k in range(2):
             for j in [-1,1]:
                 opening(west,Y+j*w*.239,floor+.66+k*(e-floor)/2,.9,1.59)
@@ -299,7 +299,7 @@ def house(t,n):
     for k in range(2 if two else 1):
         for j in (.39,.74):
             opening(west+d*j,south,floor+.69+k*(e-floor)/2,.84,1.5,True,lit=(j==.39 and n in (11,71)))
-    if n not in south_columbia.houses:
+    if n not in south_columbia.houses and n!=11:
         a,b=(X+.77,Y+.71) if n==484 else (X+d*.17,Y+.66)
         B(17,a,b,e-.21,.51,.61,drop+1.26)
         B(17,a,b,z+1.05,.65,.77,.16)

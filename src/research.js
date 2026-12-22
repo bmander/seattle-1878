@@ -180,7 +180,7 @@ export const histories = {
     studies: ["davis"],
   },
   S273: { studies: ["front"] },
-  S001: { title: "Second Avenue", text: "The south roof in the wharf panorama and the north roof in AR each show two dormers. The earlier west peak in AV may belong to a different phase of the church." },
+  S001: { title: "Second Avenue", text: "The south roof in the wharf panorama and the north roof in AR each show two dormers. The mansard roof was new by 1878. Earlier views show a low gable." },
   S002: {
     title: "First Plymouth Congregational Church",
     text: "Dedicated in 1873, this church stood on Second near Spring. Later photographers captured it as Olympic Hall. Their closer views reveal a diamond-paned west window and pointed louvers. Those details may have changed since 1878.",

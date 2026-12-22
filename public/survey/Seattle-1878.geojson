@@ -53,24 +53,48 @@
      [
       [
        [
-        -122.3355195,
-        47.60515193
+        -122.33554181,
+        47.60516791
        ],
        [
-        -122.33534003,
-        47.60522925
+        -122.33534776,
+        47.60525152
        ],
        [
-        -122.33541864,
-        47.60531269
+        -122.33540464,
+        47.6053119
        ],
        [
-        -122.3355981,
-        47.60523537
+        -122.33559869,
+        47.60522829
        ],
        [
-        -122.3355195,
-        47.60515193
+        -122.33554181,
+        47.60516791
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33557228,
+        47.60518017
+       ],
+       [
+        -122.33555882,
+        47.60518596
+       ],
+       [
+        -122.33559097,
+        47.6052201
+       ],
+       [
+        -122.33560443,
+        47.6052143
+       ],
+       [
+        -122.33557228,
+        47.60518017
        ]
       ]
      ]
@@ -82,8 +106,8 @@
     "district": "First Hill",
     "stage": "control",
     "control_ids": "HUZXFILVDPAAW",
-    "views": "F G W Z AB AC AR AV AZ BA",
-    "notes": "Spire 336. F and AR constrain the belfry, eaves and two dormers per side. AC checks the south roof. The doorway, lower sash and hillside cut are inferred. See R251 for the earlier west peak.",
+    "views": "F G W Z AB AC AR AZ BA",
+    "notes": "F, of June 1878, shows a flat deck with a white edge over steep slate sides, two dormers on the south and a white bay at the back. AR shows the same roof from the north, AC from the south. BA and AZ show an older low gable, so the mansard was new. F and AR agree when the spire stands 0.9 m north of point 336. The brown of the walls follows the old name and the dark south wall in F. The front, the lower part of the bay and the ground at the back are guessed.",
     "source": ""
    }
   },
@@ -96,24 +120,24 @@
      [
       [
        [
-        -122.33575892,
-        47.60624049
+        -122.33574923,
+        47.60623773
        ],
        [
-        -122.33559068,
-        47.60631298
+        -122.33557964,
+        47.6063108
        ],
        [
-        -122.33566928,
-        47.60639642
+        -122.33565824,
+        47.60639424
        ],
        [
-        -122.33583753,
-        47.60632393
+        -122.33582784,
+        47.60632117
        ],
        [
-        -122.33575892,
-        47.60624049
+        -122.33574923,
+        47.60623773
        ]
       ]
      ],
@@ -144,48 +168,48 @@
      [
       [
        [
-        -122.33582369,
-        47.60629417
+        -122.33581399,
+        47.60629141
        ],
        [
-        -122.33579452,
-        47.60630673
+        -122.33578483,
+        47.60630398
        ],
        [
-        -122.3358131,
-        47.60632645
+        -122.33580341,
+        47.6063237
        ],
        [
-        -122.33584226,
-        47.60631389
+        -122.33583257,
+        47.60631113
        ],
        [
-        -122.33582369,
-        47.60629417
+        -122.33581399,
+        47.60629141
        ]
       ]
      ],
      [
       [
        [
-        -122.33560747,
-        47.6063308
+        -122.33559643,
+        47.60632863
        ],
        [
-        -122.3355884,
-        47.60633902
+        -122.33557736,
+        47.60633684
        ],
        [
-        -122.33563342,
-        47.60638681
+        -122.33562238,
+        47.60638463
        ],
        [
-        -122.33565249,
-        47.60637859
+        -122.33564145,
+        47.60637642
        ],
        [
-        -122.33560747,
-        47.6063308
+        -122.33559643,
+        47.60632863
        ]
       ]
      ]
@@ -198,7 +222,7 @@
     "stage": "control",
     "control_ids": "JACN36KMFCMYW",
     "views": "F G V Z AC AY",
-    "notes": "Spire 315 anchors the southwest tower. V and F constrain the roof. The plan follows Sanborn block 53 (1884). Local comparisons with three Olympic Hall views (1899–1903) guide the lower belfry, west windows and shallow north cornice. The stair and hillside cut are inferred.",
+    "notes": "Spire 315 anchors the southwest tower. V and F give the roof, the narrow needle and the place of the nave. The plan follows Sanborn block 53 (1884). Local comparisons with three Olympic Hall views (1899–1903) guide the lower belfry, west windows and shallow north cornice. F shows pale boards below the floor and a stair at the south side. The hillside cut is inferred.",
     "source": ""
    }
   },
@@ -498,24 +522,24 @@
      [
       [
        [
-        -122.33477086,
-        47.60412644
+        -122.33482612,
+        47.60418368
        ],
        [
-        -122.33463626,
-        47.60418443
+        -122.33478824,
+        47.60414348
        ],
        [
-        -122.33470843,
-        47.60426105
+        -122.33468729,
+        47.60418697
        ],
        [
-        -122.33484303,
-        47.60420306
+        -122.33472517,
+        47.60422718
        ],
        [
-        -122.33477086,
-        47.60412644
+        -122.33482612,
+        47.60418368
        ]
       ]
      ]
@@ -528,7 +552,7 @@
     "stage": "control",
     "control_ids": "HMNLM45S6BSNY",
     "views": "F S AV AZ",
-    "notes": "",
+    "notes": "F shows a small white gable with a slit near its top. Point 255 is the peak. The gable is 5.7 m wide over the eaves. Roofs on Second hide the lower walls, so the windows, the door and the depth are guesses.",
     "source": ""
    }
   },
@@ -723,24 +747,24 @@
      [
       [
        [
-        -122.33436499,
-        47.60390885
+        -122.33436892,
+        47.60391303
        ],
        [
-        -122.33430868,
-        47.60393311
+        -122.33431261,
+        47.60393729
        ],
        [
-        -122.33435585,
-        47.60398318
+        -122.33435191,
+        47.60397901
        ],
        [
-        -122.33441215,
-        47.60395892
+        -122.33440822,
+        47.60395475
        ],
        [
-        -122.33436499,
-        47.60390885
+        -122.33436892,
+        47.60391303
        ]
       ]
      ]
@@ -753,7 +777,7 @@
     "stage": "control",
     "control_ids": "UWTQNUPEIKKIS",
     "views": "F S AH AJ AL AZ",
-    "notes": "Follow the small dark attic window above the trees in F and S. Point 248 links this gable to the white house in AZ and the long views along Commercial. The main roof is distinct from the steeper peaks to its right. The junction at the rear is uncertain.",
+    "notes": "Follow the small dark attic window above the trees in F and S. Point 248 links this gable to the white house in AZ and the long views along Commercial. The main roof is distinct from the steeper peaks to its right. F shows no chimney and a dark porch or hedge under the gable. The junction at the rear is uncertain.",
     "source": ""
    }
   },
@@ -766,24 +790,72 @@
      [
       [
        [
-        -122.33363167,
-        47.60549136
+        -122.33372364,
+        47.60559297
        ],
        [
-        -122.33345221,
-        47.60556869
+        -122.3336336,
+        47.60549739
        ],
        [
-        -122.33355225,
-        47.60567489
+        -122.33342497,
+        47.60558728
        ],
        [
-        -122.33373171,
-        47.60559756
+        -122.33351501,
+        47.60568286
        ],
        [
-        -122.33363167,
-        47.60549136
+        -122.33372364,
+        47.60559297
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33343933,
+        47.60562428
+       ],
+       [
+        -122.33347149,
+        47.60565842
+       ],
+       [
+        -122.33348607,
+        47.60565214
+       ],
+       [
+        -122.33345391,
+        47.605618
+       ],
+       [
+        -122.33343933,
+        47.60562428
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33374941,
+        47.60561866
+       ],
+       [
+        -122.3337244,
+        47.60559211
+       ],
+       [
+        -122.33368458,
+        47.60560926
+       ],
+       [
+        -122.3337096,
+        47.60563581
+       ],
+       [
+        -122.33374941,
+        47.60561866
        ]
       ]
      ]
@@ -796,7 +868,7 @@
     "stage": "control",
     "control_ids": "PJDBX4YLEZRPO 5WUEJ3GOBV6UM",
     "views": "F M N O S U V AL",
-    "notes": "Number 3 on the key of Glover’s 1878 print, at Third and Madison.",
+    "notes": "Number 3 on the key of Glover’s 1878 print, at Third and Madison. F shows a wide white gable and a plain square tower at its northwest corner, with a flat top and no opening. Point 334 is the peak of the gable. S shows a wide round arch in the front and a narrower one beside it. The 1884 plan gives the small east end. The doors, the side windows and the depth of the tower roof are guesses.",
     "source": ""
    }
   },
@@ -809,24 +881,48 @@
      [
       [
        [
-        -122.33089217,
-        47.60669813
+        -122.33101554,
+        47.60676667
        ],
        [
-        -122.33073513,
-        47.60676579
+        -122.33095051,
+        47.60669764
        ],
        [
-        -122.33082803,
-        47.6068644
+        -122.33087424,
+        47.6067305
        ],
        [
-        -122.33098506,
-        47.60679675
+        -122.33093926,
+        47.60679953
        ],
        [
-        -122.33089217,
-        47.60669813
+        -122.33101554,
+        47.60676667
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33094714,
+        47.60669909
+       ],
+       [
+        -122.33091999,
+        47.60667026
+       ],
+       [
+        -122.33086391,
+        47.60669443
+       ],
+       [
+        -122.33089106,
+        47.60672325
+       ],
+       [
+        -122.33094714,
+        47.60669909
        ]
       ]
      ]
@@ -834,12 +930,12 @@
    },
    "properties": {
     "id": "S013",
-    "name": "Blocky hillside building 2",
+    "name": "Tall white house on Sixth",
     "district": "First Hill",
     "stage": "control",
     "control_ids": "TQKBGXISPROQK",
     "views": "F S T AL",
-    "notes": "",
+    "notes": "F shows a tall white front with a low hipped roof, one stack in the middle, a porch at the right and a low south wing. Point 186 is on the stack. S, T and AL set the distance from the camera. The front is over-exposed in F, so its windows are guesses.",
     "source": ""
    }
   },
@@ -1293,7 +1389,7 @@
     "stage": "control",
     "control_ids": "EEKLKCCDJMEKS",
     "views": "F AV AZ BA",
-    "notes": "Point 179 fixes the west peak. AZ shows the long wall and chimney before grading. BA shows two sash windows and a pale opening to their left. The single door and steps there are inferred. The dark shape in F overlaps the rail and may be in the foreground. The Denny family occupied this site earlier. The occupant in 1878 is unknown.",
+    "notes": "Point 179 fixes the west peak. AZ shows the long wall and chimney before grading. BA shows two sash windows and a pale opening to their left. The single door and steps there are inferred. The dark round-topped shape in F reaches below the edge of Front Street, so it stands in front of the street wall and not in the house. The Denny family occupied this site earlier. The occupant in 1878 is unknown.",
     "source": "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2547"
    }
   },
@@ -1306,24 +1402,24 @@
      [
       [
        [
-        -122.3359191,
-        47.60460072
+        -122.33593667,
+        47.6045963
        ],
        [
-        -122.3357845,
-        47.60465871
+        -122.33584424,
+        47.60463612
        ],
        [
-        -122.33584238,
-        47.60472016
+        -122.33593142,
+        47.60472867
        ],
        [
-        -122.33597698,
-        47.60466217
+        -122.33602385,
+        47.60468885
        ],
        [
-        -122.3359191,
-        47.60460072
+        -122.33593667,
+        47.6045963
        ]
       ]
      ]
@@ -1331,12 +1427,12 @@
    },
    "properties": {
     "id": "S073",
-    "name": "Front Street porch house",
+    "name": "Board house on Front Street",
     "district": "Front Street",
     "stage": "control",
     "control_ids": "LH7U7LOCPCJCU",
     "views": "A F",
-    "notes": "",
+    "notes": "F looks across Front at a long shingle roof over old boards, with three pale window frames. Point 242 is the southwest corner of the eave. No porch shows. The upright boards, the end walls and the back are guesses. By 1884 shops stood here.",
     "source": ""
    }
   },
@@ -5895,24 +5991,48 @@
      [
       [
        [
-        -122.3333821,
-        47.60618723
+        -122.33336171,
+        47.60617548
        ],
        [
-        -122.33347901,
-        47.60614548
+        -122.33344359,
+        47.6061402
        ],
        [
-        -122.33339612,
-        47.60605749
+        -122.33336606,
+        47.6060579
        ],
        [
-        -122.33329921,
-        47.60609924
+        -122.33328418,
+        47.60609318
        ],
        [
-        -122.3333821,
-        47.60618723
+        -122.33336171,
+        47.60617548
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33322788,
+        47.60610037
+       ],
+       [
+        -122.33327147,
+        47.60614664
+       ],
+       [
+        -122.33331633,
+        47.60612731
+       ],
+       [
+        -122.33327274,
+        47.60608104
+       ],
+       [
+        -122.33322788,
+        47.60610037
        ]
       ]
      ]
@@ -5920,12 +6040,12 @@
    },
    "properties": {
     "id": "S327",
-    "name": "House 2",
+    "name": "Long house at Fourth and Madison",
     "district": "First Hill",
     "stage": "control",
     "control_ids": "I2HVLPE2LGP7Q",
     "views": "P U V X Y AD AH",
-    "notes": "",
+    "notes": "F shows a long roof broadside with a covered way below the eave and two chimneys. Y shows a white gable at the north end. The 1884 plan gives the walls and calls it a dwelling of one and a half storeys. F puts the north gable 1.7 m south of point 295. The upper lot and trees hide the lower walls. The east wing comes from the plan alone. Windows and doors are guesses.",
     "source": ""
    }
   },
@@ -24490,24 +24610,24 @@
      [
       [
        [
-        -122.33350991,
-        47.60616708
+        -122.33336868,
+        47.60629672
        ],
        [
-        -122.33354921,
-        47.60620881
+        -122.33333867,
+        47.60626486
        ],
        [
-        -122.33361651,
-        47.60617981
+        -122.33328932,
+        47.60628612
        ],
        [
-        -122.33357721,
-        47.60613809
+        -122.33331933,
+        47.60631798
        ],
        [
-        -122.33350991,
-        47.60616708
+        -122.33336868,
+        47.60629672
        ]
       ]
      ]
@@ -24519,8 +24639,8 @@
     "district": "Below the campus",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a small house between the schoolhouse and Fourth, the southern one of two. F, of June 1878, shows a fence and trees where the print puts it. It may have stood a few metres off. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Exact place. Depth. Height. Openings.",
+    "views": "F",
+    "notes": "Glover draws a small house between the schoolhouse and Fourth, the southern one of two. F, of June 1878, shows a small gable just left of the long roof at Fourth and Madison. It fits a low house up the slope near Fourth better than a tall one at the place in the print. The distance is a guess. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance from the camera. Depth. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
