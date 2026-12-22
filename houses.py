@@ -46,9 +46,12 @@ A record. Only the first group is required. Metres, in the frame of town.py.
      "piles": 4,                  stands on a deck with piles of this length instead of a footing
      "porch": "full",             or door, none. "balcony": true adds an upper gallery
      "blank": ["right", "back"],  walls without doors or windows: front, right, back, left
+                                  Also "wing 1 front", and "attic near" or "attic far" for the windows
+                                  in the gable at the front (or right) and at the back (or left)
      "openings": [{"side": "right", "at": 5.2, "wide": .7, "sill": 2, "high": .6}],
                                   windows seen in a source, by their middle from the left end of the wall
-                                  as one faces it. With "door": true a doorway, with "hatch": true a shutter
+                                  as one faces it. With "door": true a doorway, with "hatch": true a shutter.
+                                  "side" may be "wing 1 front" too
      "chimneys": 1, "paint": 2, "trim": 4, "columns": 2,
      "title": "GROCERIES",        lettering read in a source
      "hipped": 2,                 the left end of a gable that runs across slopes, over this length
@@ -276,9 +279,12 @@ def pieces(row, floor):
         if row.get('balcony'):
             made['gallery'] = dict(kind='awning', x=x, top=top+2.9, out=out, rise=.35, foot=top+.1, posts=made['porch']['posts'], trim=trim)
     walls = dict(front=[0, 0, 0], right=[w, 0, 90], back=[w, d, 180], left=[0, d, -90])
+    for i, wing in enumerate(row.get('wings', []), 1):
+        (l, a), (p, q) = wing['at'], wing['size']
+        walls |= {f'wing {i} {k}': v for k, v in dict(front=[l, a, 0], right=[l+p, a, 90], back=[l+p, a+q, 180], left=[l, a+q, -90]).items()}
+    blank = row.get('blank', [])
     for name in list(made):
-        side = name.split()[0]
-        if side in row.get('blank', []) and 'sash' in name or name == 'door' and 'front' in row.get('blank', []):
+        if name in blank or 'sash' in name and name.split(' sash')[0] in blank or name == 'door' and 'front' in blank:
             del made[name]
     for i, o in enumerate(row.get('openings', []), 1):
         low, on = floor+o.get('sill', 0), walls[o['side']]

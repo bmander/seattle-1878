@@ -674,9 +674,9 @@ Two buildings in T that had matched nothing were found later. The dark gable bes
 
 S241, S242 and S243 were early guesses at gables in R. That photograph, of January 1880, shows bare snow at S241 and nothing in front of the bay-window house at S243. The print and the map of 1884 show nothing there either, so both are gone. S242 is now the house that the print draws at Fourth and Cherry, on the outline of 1884. R, T and AL show it there with one storey and an attic, where the print gives it two.
 
-F, of June 1878, shows a fence, a garden or grass where the print puts S882, S883, S1354 and S1355. A place read from the print can be 12 m out, and trees and roofs hide ground that near. So the four stay. S883 now stands farther up the slope, where F shows a small gable. The other three keep the place in the print, and their records say it.
+F, of June 1878, shows a fence, a garden or grass where the print puts S882, S883, S1354 and S1355. A place read from the print can be 12 m out, and trees and roofs hide ground that near. So the four stay. S883 stands farther up the slope, where F shows a small gable, and S882 behind the fence, where V shows a roof.
 
-Of the 775 houses in `houses/`, 425 rest on the print alone for their shape. Their doors, windows and heights are guesses, and each record says which.
+Of the 775 houses in `houses/`, 404 rest on the print alone for their shape. Their doors, windows and heights are guesses, and each record says which.
 
 ### The numbers on the print
 
@@ -978,7 +978,9 @@ The records of 32 houses state that no photograph found so far shows them. Copie
 The photograph fixes the direction of a house to about a metre and its distance to 10 to 20 m. T stands almost in the same line and helps little with the distance. S and AL bring it to about 2 m where they show the same house. Elsewhere the distance comes from the lot or the print, and the record says so.
 
 * The white gable of S1013 is in 5211, S, T and F. The rays from the first three pass within 0.3 m of one place, 4 m from where the model had it.
-* S1317 keeps its distance and moves 4 m along the slope. S1322 stands where the sight lines of T and Watkins 5211 meet, on a high basement, with its roof along the slope. S1316 goes back to the print, because the roof once taken for it stands farther up the hill. S1311 is lower than Glover draws it. S1344 has two full storeys.
+* S1317 goes back to the print. The white gable once taken for it is S1390 on Seventh, and V has trees at its place. S1322 stands where the sight lines of T and Watkins 5211 meet, on a high basement, with its roof along the slope. S1316 goes back to the print, because the roof once taken for it stands farther up the hill. S1311 is lower than Glover draws it. S1344 has two full storeys.
+* S has windows sharp enough to measure on 16 houses between Front and Sixth, and F on five more. `openings` in the records holds them, by sight line on the wall, and `blank` leaves out the windows that a plain wall does not have. S1297 is kept low, because the porch of S1354 is clear above it in S. The long white wall between the trees in S and F is S1287.
+* V shows S880 as a white gabled house on Spring and a low grey roof at S882. W, and Z of 1882, show water clear above the roofs on South Third Street. So S1598, S1615, S1621 and S1622 are lower than Glover draws them. They may have been newer than W, and the records say so.
 * Watkins 5213 shows S1328, S1336 and S1337.
 * The narrow white gable of S1024 is in S, 5211, T and AL. The four rays meet within a metre on its lot of 1884. It had been taken for a later gable on S496, which stands in front of it.
 * Five houses of the print are left out: S1357, S1358 and S1385 to S1387. S, of the summer of 1878, shows their ground with no house on it, and F of June 1878 shows the same for the first two. `glover/hill.json` gives the reason for each. S1368, S1382, S1383 and S1408 stay, although photographs of 1880 to 1882 show bare ground or skyline there. In the views of 1878 the brow or trees hide their ground, so nothing of that year overrules the print. They may have gone by 1880.
