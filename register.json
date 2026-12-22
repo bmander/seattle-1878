@@ -1928,15 +1928,25 @@
     "feature": "pioneer porch south"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "AV",
+   "T"
+  ],
+  "notes": "A long house on James above Second. AV, of the 1860s, shows its roof along the slope, a gable at the south end and a veranda along the whole west side. T, about 1880, shows the same roof. Together they set the ridge within 2 m, on the outline of 1884. Point 285 is the north end of the edge of the veranda. Its solved place is 5 m farther west than AV and that outline allow. The low part at the south is a guess from the map.",
   "parts": [
    [
-    -184.86135,
-    -620.28502,
-    9.8,
-    15,
-    -2.13803
+    -184.2,
+    -623.1,
+    6,
+    11.8,
+    0.0
+   ],
+   [
+    -184.0,
+    -631.6,
+    5.6,
+    5.2,
+    0.0
    ]
   ],
   "mesh": "town"
@@ -2005,16 +2015,26 @@
   ],
   "views": [
    "H",
-   "E"
+   "E",
+   "Q",
+   "R",
+   "T"
   ],
-  "notes": "The rear eave is measured in the two Cherry Street views. Glover shows a tall square front at the lower end. The added western section connects that roof to the covered walk on Front. Its windows and sign are inferred.",
+  "notes": "The rear eave is measured in the two Cherry Street views. They show clapboards, one door and tall narrow windows along Cherry, over an open foundation. The map of 1884 and the ridge in T give a roof 8.7 m wide, with a lean-to behind that is a guess. Glover shows a tall square front at the lower end. The added western section connects that roof to the covered walk on Front. Its windows and sign are inferred.",
   "parts": [
    [
     -283.97372,
-    -521.43543,
-    12.26,
+    -519.65543,
+    8.7,
     23.72,
     1.5708
+   ],
+   [
+    -283.97372,
+    -525.75543,
+    23.72,
+    3.5,
+    0
    ],
    [
     -302.085,
@@ -2029,7 +2049,7 @@
  },
  {
   "id": "S203",
-  "name": "Cherry Street · parapet shop",
+  "name": "Cherry Street · stepped front",
   "district": "Front Street",
   "stage": "control",
   "controls": [
@@ -2039,14 +2059,17 @@
     "feature": "parapet"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "Q",
+   "R"
+  ],
+  "notes": "One building of about 20 m under one roof, ridge toward Cherry. Q and R show a stepped front of clapboards, a lower shoulder on the west with two windows, a taller part, and a railed balcony on posts over the sidewalk. The map of 1884 divides the ground floor into four shops. The shop fronts and the rear are guesses.",
   "parts": [
    [
-    -262.4835,
-    -488.61753,
-    6.5,
-    11.2,
+    -255.61675,
+    -489.31753,
+    20.2335,
+    8.9,
     0
    ]
   ],
@@ -2062,13 +2085,13 @@
    "Q",
    "R"
   ],
-  "notes": "",
+  "notes": "Q and R show a small parapet between the stepped front and the gabled shop, with a balcony rail of crossed bars before it. Its width comes from the space between them. The ground floor is hidden behind the posts.",
   "parts": [
    [
-    -246.23,
-    -489.1,
-    6.8,
-    11.8,
+    -243.4,
+    -489.6,
+    4.1,
+    10,
     0
    ]
   ],
@@ -2084,13 +2107,13 @@
    "Q",
    "R"
   ],
-  "notes": "",
+  "notes": "Q and R show a gable to Cherry with a shingled west slope, and a balcony with a rail of crossed bars. The openings are guesses.",
   "parts": [
    [
-    -238.355,
-    -488.88,
-    8.59,
-    12.4,
+    -237.6,
+    -488.7,
+    7.4,
+    12,
     0
    ]
   ],
@@ -2106,13 +2129,13 @@
    "Q",
    "R"
   ],
-  "notes": "",
+  "notes": "Coulter & Shillestad, undertakers. R of January 1880 names both on the board, and Q only O. C. Shillestad. Both show one low storey behind a square clapboard front, a dark side wall, an awning on posts and a second board for spring beds. The bird's-eye view of 1878 leaves the shop out, so it may be later. A gap of 6 m separates it from the next building.",
   "parts": [
    [
-    -271.25,
-    -488.71,
-    10.74,
-    10.2,
+    -275.95,
+    -489.95,
+    6.9,
+    7.9,
     0
    ]
   ],
@@ -2130,15 +2153,18 @@
     "feature": "cherry and second NW corner chimney"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "Q",
+   "R"
+  ],
+  "notes": "The gable at the corner of Second, higher than the shop beside it. Q and R show the wide eaves, the chimney, a balcony that turns the corner and a long board across the roofs that ends in \"papers, glass, etc.\" The beginning of the text is hidden, and trees hide the side on Second. Point 244 is the chimney. AL sees it 31 pixels away from the solved place, so the model follows Q, R and the outline of 1884 instead.",
   "parts": [
    [
-    -228.32689,
-    -489.26689,
-    9.61,
-    8.96,
-    -1.5708
+    -230.35,
+    -490.0,
+    6.7,
+    9,
+    0
    ]
   ],
   "mesh": "town"
@@ -2155,8 +2181,12 @@
     "feature": "chimney 1"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "Q",
+   "R",
+   "T"
+  ],
+  "notes": "Q and R show the hipped roof, bracketed eaves, a veranda with slim posts and a rail on its roof, a picket fence and a low wing toward Third. T agrees with the eaves and the roof. The height of the wing is known better than its openings.",
   "parts": [
    [
     -196.97474,
@@ -2164,6 +2194,13 @@
     13.33,
     10.9,
     -1.5708
+   ],
+   [
+    -186.30474,
+    -519.6,
+    4.8,
+    11.4,
+    1.5708
    ]
   ],
   "mesh": "town"
@@ -2180,13 +2217,16 @@
     "feature": "Fancy on cherry"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "Q",
+   "R"
+  ],
+  "notes": "Q and R agree on the west front within half a metre: round-headed windows, a bay of two storeys, an arcade below on the right with a plain wall above it, a narrow second bay at the south corner, brackets and cresting along the eaves. A veranda runs along the south side at the level of the upper floor. The other sides are guesses.",
   "parts": [
    [
     -83.86062,
-    -482.10422,
-    16.04,
+    -482.47422,
+    15.3,
     10.6,
     -1.5708
    ]
@@ -2205,21 +2245,26 @@
     "feature": "uphill cherry"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "Q",
+   "R",
+   "T",
+   "AL"
+  ],
+  "notes": "R and Q show a gable to the west with scalloped boards, a long roof to the south of it, and a gallery on Cherry. Point 243 is the tip of the west gable. Solved from nearly parallel views, it falls in Fourth Street. R, Q, T and AL together put the gable 10 m farther west, on the outline of 1884, and the model follows them.",
   "parts": [
    [
-    -31.15048,
-    -482.85689,
-    8.93,
-    10.35,
+    -42.4,
+    -484.2,
+    8,
+    8.8,
     -1.5708
    ],
    [
-    -30.62548,
-    -490.30189,
-    8.56,
-    6.11,
+    -42.4,
+    -488.4,
+    8.8,
+    9.2,
     0
    ]
   ],
@@ -2355,15 +2400,34 @@
     "feature": "C. C. Terry Home"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "AV",
+   "T",
+   "AL",
+   "R"
+  ],
+  "notes": "A Gothic cottage of one storey and an attic. AV, of the 1860s, shows white walls, two gables toward Third, finials and a veranda. Glover draws the same two gables and the wing on James in 1878, and T and AL show the south gable. The map of 1884 gives the outline. Point 301 is the tip of that gable, solved 2.7 m too far south-west. In AV the north part seems to reach some metres farther than on the map.",
   "parts": [
    [
-    -93.30387,
-    -579.53775,
-    14.6,
-    11.42,
+    -85.0,
+    -577.9,
+    5.2,
+    12,
     -1.5708
+   ],
+   [
+    -82.1,
+    -571.05,
+    8,
+    8.9,
+    3.14159
+   ],
+   [
+    -73.0,
+    -575.3,
+    4.7,
+    12.2,
+    1.5708
    ]
   ],
   "mesh": "town"
@@ -2411,14 +2475,18 @@
     "feature": "Baptist Spire"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "R",
+   "T",
+   "AL"
+  ],
+  "notes": "R shows the west gable above the house in front, a half-round vent in it, and an open octagon of posts on a square base with a wide low cap and a rod. T, AL and the map of 1884 give a width near 11 m. The door and the tall windows are guesses. The view of 1878 draws columns before the front, which no photograph shows.",
   "parts": [
    [
-    2.40634,
+    4.35634,
     -547.17211,
-    14.31,
-    20.3,
+    10.8,
+    24.2,
     -1.5708
    ]
   ],
@@ -2426,20 +2494,22 @@
  },
  {
   "id": "S220",
-  "name": "Hip below the Baptist church",
+  "name": "Hipped house above Third",
   "district": "Cherry & James",
   "stage": "estimate",
   "controls": [],
   "views": [
-   "R"
+   "R",
+   "T",
+   "AL"
   ],
-  "notes": "",
+  "notes": "R of January 1880 shows the west front: two tall storeys, three windows above, two windows and a doorway below, and a railed porch on the right. The map of 1884 gives the outline on the bank above Third. T shows the same roof and white walls. The other sides are guesses.",
   "parts": [
    [
-    -102.95,
-    -535.92,
-    11.17,
-    10.72,
+    -86.0,
+    -536.5,
+    11.7,
+    10,
     -1.5708
    ]
   ],

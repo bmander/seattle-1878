@@ -148,10 +148,11 @@ const rawRail=controls.get("CW3QZGPZRS442");
 assert.equal(rawRail.i,182);
 const yaw=-32.5*Math.PI/180;
 // F and AR together set the spire of the Brown Church north of the surveyed tip,
-// and F the north gable of S327 south of point 295.
+// and F the north gable of S327 south of point 295. AV, T and AL put the west
+// gable of the Terry house on the lot of 1884, north-east of point 301.
 const surveyedAt = i => [...controls.values()].find(m => m.i === i).xyz;
-const spire1878 = fitWorld(fitSites.S001.points.Tip), gable1878 = [-47.75, -200.685, 1.72];
-for (const [i, at, far] of [[336, spire1878, 1], [295, gable1878, 2.2]]) assert(Math.hypot(...at.map((v,k)=>v-surveyedAt(i)[k])) < far, "Point "+i);
+const spire1878 = fitWorld(fitSites.S001.points.Tip), gable1878 = [-47.75, -200.685, 1.72], terry1878 = [-91, -577.9, -15.3];
+for (const [i, at, far] of [[336, spire1878, 1], [295, gable1878, 2.2], [301, terry1878, 2.9]]) assert(Math.hypot(...at.map((v,k)=>v-surveyedAt(i)[k])) < far, "Point "+i);
 const railJoint=[rawRail.xyz[0]-.72*Math.cos(yaw)+.22*Math.sin(yaw),
                  rawRail.xyz[1]-.72*Math.sin(yaw)-.22*Math.cos(yaw),rawRail.xyz[2]+.012];
 // S shows the Methodist spire half a metre north of its solved point.
@@ -160,7 +161,7 @@ function checkPoints(sc) {
   for (const mesh of sc.children) {
     const v = mesh.geometry.attributes.position.array;
     for (const mark of controls.values()) {
-      const [x, y, z] = mark.i === 312 ? fittedEast : mark.i === 112 ? star1878 : mark.i === 182 ? railJoint : mark.i === 336 ? spire1878 : mark.i === 295 ? gable1878 : mark.i === 332 ? spire332 : mark.xyz;
+      const [x, y, z] = mark.i === 312 ? fittedEast : mark.i === 112 ? star1878 : mark.i === 182 ? railJoint : mark.i === 336 ? spire1878 : mark.i === 295 ? gable1878 : mark.i === 301 ? terry1878 : mark.i === 332 ? spire332 : mark.xyz;
       for (let i = 0; i < v.length; i += 3) {
         const dx = v[i] - x;
         if (dx * dx > mark.min) continue;
@@ -847,8 +848,10 @@ console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
   }
   console.log("Verified ground hops, zoom, sky, buildings, occlusion and wharf deck.");
 }
-assert.equal(controls.size, 180);
-assert.equal(measurements.length, 668);
+// Points 243, 244 and 285 are references only. Their solved depths disagree
+// with the map of 1884 and with T, AL or AV.
+assert.equal(controls.size, 177);
+assert.equal(measurements.length, 655);
 for (const m of controls.values()) {
   // Rectangular chimney tops are anchored at the center of their caps.
   const radius = [77, 164, 171, 190, 277, 278, 181].includes(m.i) ? 0.5 : 0.34;
@@ -1435,14 +1438,14 @@ for (const reverse of [false, true]) {
   }
 }
 const heights = cherry.map(([x, y]) => world.height(x, y));
-assert(heights.every((h, i) => Math.abs(h - [-48.93, -43, -29, -16.2][i]) < 0.45));
+assert(heights.every((h, i) => Math.abs(h - [-48.93, -43, -31.9, -16.2][i]) < 0.45));
 console.log(
   "Verified Cherry Street in both directions",
   heights.map((h) => h.toFixed(2)),
 );
-// Both Cherry views measure the same seven controls. They stay at the
+// Both Cherry views measure the same five modeled controls. They stay at the
 // same XYZ positions as the corresponding panorama features.
-for (const i of [175, 211, 224, 243, 244, 266, 333]) {
+for (const i of [175, 211, 224, 266, 333]) {
   const marks = photos.slice(16, 18).map((q) => q.marks.find((m) => m.i === i));
   assert(marks.every((m) => m.modeled));
   assert.deepEqual(marks[0].xyz, marks[1].xyz);

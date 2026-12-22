@@ -653,7 +653,7 @@ The houses away from the photographed streets were tested against every camera i
 
 Two buildings in T that had matched nothing were found later. The dark gable beside S1533 is the warehouse S1528, which stood 18 m too far west. The small white house above Seventh is S1388, moved 11 m north.
 
-S241, S242 and S243 were early guesses at gables in R. That photograph, of January 1880, shows bare snow at S241 and nothing in front of the bay-window house at S243. The print and the map of 1884 show nothing there either, so both are gone. S242 is now the house that the print draws at Fourth and Cherry, on the outline of 1884. R shows that corner bare too, so the house of 1884 may be a later one.
+S241, S242 and S243 were early guesses at gables in R. That photograph, of January 1880, shows bare snow at S241 and nothing in front of the bay-window house at S243. The print and the map of 1884 show nothing there either, so both are gone. S242 is now the house that the print draws at Fourth and Cherry, on the outline of 1884. R, T and AL show it there with one storey and an attic, where the print gives it two.
 
 F, of June 1878, shows a fence, a garden or grass where the print puts S882, S883, S1354 and S1355. A place read from the print can be 12 m out, and trees and roofs hide ground that near. So the four stay. S883 now stands farther up the slope, where F shows a small gable. The other three keep the place in the print, and their records say it.
 
@@ -673,7 +673,7 @@ Second Avenue from Spring to Union was up to 5 m too high. The heights circled i
 
 Third from Spring to University, and the Horton lot east of it, stood 2 to 5 m too low. They are part of the older baked campus. The map of 1888 prints 126 to 130 ft at Seneca and 120 ft at University, and the feet of ten houses in V, X and U agree. `campus.py` raises that ground with everything on it, from the heights under `horton_lot` in `grades.json`. The Horton roof was already in place, so its walls are now 3 m shorter. V, U and Y show the eaves near -5.5 and the foot near -12.3. North of University, `Spring to Union` under `third_avenue` gives the heights of the street and the lots beside it.
 
-Elsewhere the ground still differs from the heights printed in 1888 and 1893. It is up to 6 m higher along Third and Fourth from Marion to James, and 2 to 5 m off at some crossings on Denny Hill. There the photographs of surveyed houses fix the older ground, or disagree among themselves, and the streets may have been cut before the maps were made.
+Elsewhere the ground still differs from the heights printed in 1888 and 1893. It is up to 6 m higher along Fourth from Marion to James and on Third at James and Marion, and 2 to 5 m off at some crossings on Denny Hill. There the photographs of surveyed houses fix the older ground, or disagree among themselves, and the streets may have been cut before the maps were made.
 
 The top of Denny Hill was 5 to 12 m too low on its east side. G and AC look at the hill from two places, and one surface now meets the outline in both to about 1.5 m. `hilltop.py` adds it to the ground, from `summit` in `grades.json`. The heights printed in 1893 at three crossings beside the summit lie 5 to 6 m below it. Those streets had probably been cut down by then. The ridge north of Virginia is less certain, because only AC shows its outline.
 
@@ -994,17 +994,21 @@ The [1876 directory, p. 73](https://cdm16118.contentdm.oclc.org/digital/collecti
 
 ## The Cherry Street ascent
 
-The green route follows the four intersections traced from the 1884 Sanborn layer. In `cherry.py`, the cross streets come out at −48.92, −43.04, −29.24 and −16.21 m in model coordinates. The profile is an interpretation of the street and sightlines in Q and R. The implied rise of about 33 m is approximate. The Front Street grade stays fixed. The new slope blends into the neighboring blocks.
+The green route follows the four intersections traced from the 1884 Sanborn layer. In `cherry.py`, the cross streets come out at −48.92, −43.21, −31.93 and −16.26 m in model coordinates. The profile is an interpretation of the street and sightlines in Q and R. The implied rise of about 33 m is approximate. The Front Street grade stays fixed. The new slope blends into the neighboring blocks.
 
-Open `?place=cherry&photo=Q&split=1` and compare R, taken a little farther north. Look for the projecting shop signs, timber gallery rail, long side of Yesler Hall, chimney over the hip roof on the right, the bay on the left and the Baptist cupola. The spring-bed and undertaker signs are visible in R. The two photographs share nine measured points and have little separation between their cameras. They are useful for identifying details but weak for determining depth on their own. For the upper slope, S and T add views from across the water. Use `?photo=Q&mark=AEJD7A3BEDGV6` to switch among the cupola observations.
+Third stood on a false ridge between Columbia and James. S shows the corner of Columbia near the height printed in 1884, 5 m lower. R, T and AL put the foot of the fence east of Third at Cherry 2.7 m lower, which is still 2 m above the printed height, with a steep bank up to the lots. `Third from Columbia to James` in `grades.json` holds these levels. No photograph of June 1878 reaches the crossing, so the street may have been cut between 1878 and 1880. At Fourth, and at Third and James, the same photographs keep the ground 4 to 6 m above the printed heights.
+
+The houses of the street follow R and Q on the outlines of 1884, with T, AL and AV for the depth. The building at point 224 is one of 20 m with a stepped front, not a narrow shop. The Terry house is a Gothic cottage. S163 on James has its ridge along the slope. S1038 shows only in Q and was gone by January 1880. The undertaker's shop and the shed behind it are in the photographs but not in the print, and may be later than 1878.
+
+Open `?place=cherry&photo=Q&split=1` and compare R, taken a little farther north. Look for the projecting shop signs, timber gallery rail, long side of Yesler Hall, chimney over the hip roof on the right, the bay on the left and the Baptist cupola. The spring-bed and undertaker signs are visible in both. The two photographs share nine measured points and have little separation between their cameras. They are useful for identifying details but weak for determining depth on their own. For the upper slope, S and T add views from across the water. Use `?photo=Q&mark=AEJD7A3BEDGV6` to switch among the cupola observations.
 
 | Controls | Interpretation |
 |---|---|
 | 211, 224 | Hall rear eave and shop parapet on opposite sides of Cherry. |
-| 175, 244 | Chimney caps. Roof shape, setbacks and story heights were estimated around these points. |
-| 215, 266, 243 | Roof, projecting bay house cornice and cross-gabled house above Third. |
+| 175, 244 | Chimney caps. Roof shape, setbacks and story heights were estimated around the first. The second is a reference only, because AL disagrees with its solved place. |
+| 215, 266, 243 | Roof, projecting bay house cornice and cross-gabled house above Third. Point 243 was solved about 10 m too far east and is a reference only. |
 | 333, 332, 262 | Baptist cupola, Methodist spire and the earlier Methodist corner pinnacle. |
-| 12, 97, 214, 301 | Burnett gable, house above Columbia, 325 Columbia and the Terry house. The last point is interpreted as a roof crown. |
+| 12, 97, 214, 301 | Burnett gable, house above Columbia, 325 Columbia and the Terry house. The last point is the tip of its west gable, which AV, T and AL put 2.7 m farther north-east. |
 
 Rear walls, orchard planting, fences and the parked wagon are conjectural. The wagon is set aside to leave a clear route. R shows snow while the walk keeps its wet dusk setting. S and T are later evidence, and the industrial waterfront visible in those images is only partly represented.
 

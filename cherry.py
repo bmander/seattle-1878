@@ -1,5 +1,5 @@
 """Cherry from Front to Fourth. Coordinates in the common university frame.
-Q and R are the paired uphill views. S and T are used across the slope.
+Q and R are the paired uphill views. T, AL and AV are used across the slope.
 Dimensions between the surveyed controls are interpretations."""
 from math import pi,cos,sin
 from random import Random
@@ -27,6 +27,12 @@ def build(t):
  B,F,L=t.box,t.face,t.pole
  land=t.land
  rng=Random(18800110)
+ # The trees, boards and planks below follow the glass in one stream. A
+ # rebuilt house draws its own panes and spends those of the one before it.
+ panes=Random(1880)
+ def spend(*rows):
+  for n,k in rows:
+   for _ in range(n):rng.choice(range(k))
  def cp(i):return t.CP[i]
  def frame(x,y,r=0,l=0):
   t.rotate(x,y,r);t.chunk(x,y,l)
@@ -101,11 +107,11 @@ def build(t):
     L(4,(x,y,peak),(X,y-.21,e-.1),.121,None,4)
   t.chunk(x,y,1)
   for k in range(1,int((e-z)/.25)):B(16,x,y-.016,z+k*.25,w,.032,.02)
- def side(x,y,r,d,z,n,count,trim=4):
+ def side(x,y,r,d,z,n,count,trim=4,draw=rng):
   frame(x,y,r,1)
   for f in range(n):
    for i in range(count):
-    sash(x+d*(i+.5)/count,y,z+.68+3.29*f,.97,1.68,rng.choice([8,6,6,6,9]),trim)
+    sash(x+d*(i+.5)/count,y,z+.68+3.29*f,.97,1.68,draw.choice([8,6,6,6,9]),trim)
  def home(x,y,w,d,z,e,peak,n=2,paint=2,hip=False,posts=3):
   shell(x,y,w,d,z,e,peak,color=paint,hip=hip)
   H=(e-z)/n
@@ -119,20 +125,45 @@ def build(t):
   side(x+d,y+w/2,pi,d,z,n,round(d/3.44))
   side(x+d,y-w/2,pi/2,w,z,n,3)
   frame(x,y)
+ def glaze():return panes.choice([8,6,6,6,9])
+ def arched(x,y,z,w=.8,h=1.7,trim=4):
+  # A sash with a round head.
+  sash(x,y,z,w,h,glaze(),trim)
+  B(trim,x,y-.04,z+h+.02,w+.24,.13,w*.3)
+  def rim(k):return x+w/2*cos(k*pi/6),y-.19,z+h+w*.5*sin(k*pi/6)
+  for k in range(6):F(6,(x,y-.19,z+h),rim(k),rim(k+1));L(trim,rim(k),rim(k+1),.05,None,4)
+ def spot(x,y,r,u,v):return x+u*cos(r)-v*sin(r),y+u*sin(r)+v*cos(r)
+ def flanks(x,y,r,w,d,rows,left=2,right=2,back=2,trim=4,wide=.95):
+  # Sashes on the other three walls. Rows are [sill, height].
+  for n,u,v,turn,length in [(right,w/2,0,pi/2,d),(left,-w/2,d,-pi/2,d),(back,w/2,d,pi,w)]:
+   X,Y=spot(x,y,r,u,v);frame(X,Y,r+turn,1)
+   for sill,high in rows:
+    for i in range(n):sash(X+length*(i+.5)/n,Y,sill,wide,high,glaze(),trim)
+ def crossed(x,y,z,w,n,high=.8,trim=4):
+  # A balcony rail of saltires.
+  for i in range(n+1):B(trim,x+w*(i/n-.5),y,z,.12,.12,high+.12)
+  for h in (.05,high):B(trim,x,y,z+h,w,.08,.09)
+  for i in range(n):
+   for s in (-1,1):L(trim,(x+w*(i/n-.5),y,z+high/2-s*high*.42),(x+w*((i+1)/n-.5),y,z+high/2+s*high*.42),.065,None,4)
  # First block. The back corner and eave height in Q/R set the far
  # end of Yesler Hall. The long boarded elevation faces Cherry.
  x,y,e=cp(211)
- shell(x,y-6.13,12.26,23.72,-45.89,e,e+3.2,pi/2,18)
- for dx in [-3.31,0,3.31]:sash(x+dx,y-6.13,-45.14,1.09,2.51,6,2)
+ # R and Q show clapboards under a roof 8.7 m wide, as on the map of 1884,
+ # and T its ridge.
+ shell(x,y-4.35,8.7,23.72,-45.89,e,-38,pi/2,18)
+ for dx in (-2.3,2.3):sash(x+dx,y-4.35,-44.6,1.09,2.2,6,2)
  frame(x,y,pi,1)
- for j in range(9):
-  X=x+1.32+j*2.61
-  if j in (1,7):door(X,y,-45.92)
-  else:sash(X,y,-45.27,1.06,2.44,6 if j%3 else 8,2)
- for j in range(65):B(22,x+j*.365,y-.017,-45.89,.041,.043,4.06)
+ for k in range(1,17):B(16,x+11.86,y-.016,-45.89+k*.25,23.7,.032,.02)
+ for wx in (-277.8,-283,-288,-293.2):sash(2*x-wx,y,-44.55,.92,2.2,glaze(),2)
+ door(2*x+273.6,y,-45.75)
+ # A lean-to fills the lot behind.
+ frame(x-11.86,y-8.7);solid(x-11.86,y-10.45,23.72,3.5)
+ B(22,x-11.86,y-10.45,-49,23.72,3.5,3.11);B(18,x-11.86,y-10.45,-45.89,23.72,3.5,2.5)
+ F(15,(x+.2,y-8.6,-42.3),(x-23.92,y-8.6,-42.3),(x-23.92,y-12.5,-43.45),(x+.2,y-12.5,-43.45))
+ for wx in (x,x-23.72):F(18,(wx,y-8.7,-43.4),(wx,y-12.2,-43.4),(wx,y-8.7,-42.35))
  # Measured parapet on the north row with stepped balconies.
  a,b,top=cp(224)
- def shop(x,y,w,d,z,h,paint,n,balcony=False,gable=False):
+ def shop(x,y,w,d,z,h,paint,n,balcony=False,gable=False,rng=panes):
   if gable:shell(x+w/2,y,w,d,z,h-3.41,h,0,paint)
   else:
    frame(x,y)
@@ -147,91 +178,203 @@ def build(t):
   door(x+w/2,y,z)
   if n==2:
    for i in range(3):sash(x+w*(i+.5)/3,y,z+4.21,1.11,1.93,6 if i!=1 else 9)
-  porch(x+w/2,y,z,w,2.47,3.25,3,4,balcony,False)
-  if balcony:
-   for i in range(3):
-    for s in [-1,1]:L(4,(x+w*i/3,y-2.4,z+3.29+.77*(s>0)),(x+w*(i+1)/3,y-2.4,z+3.29+.77*(s<0)),.072,None,4)
-  side(x,y+d,-pi/2,d,z,n,3)
- shop(a,b,6.5,11.2,-45.48,top,1,2)
- shop(-249.63,-495,6.8,11.8,-44.1,-38.75,18,1)
- shop(-242.65,-495.08,8.59,12.4,-43.53,-36.26,2,1,True,True)
- shop(-276.62,-493.81,10.74,10.2,-46.03,-40.96,2,1)
- # Project the hanging boards over the sidewalk at the west corner.
- # Q and R place the top sign in front of the end of the awning.
- frame(-277.06,-495.74,-pi/2,1)
- for x,z,w,h,label in [(-277.06,-42.32,3.95,.78,'SPRING-BEDS.'),(-276.74,-43.19,3.21,.51,'UNDERTAKERS')]:
-  sign(x,-495.74,z,w,h,label)
-  B(22,x,-495.69,z+h*.5+.097,w+.24,.138,.1)
- frame(-277,-494)
- B(22,-277,-493.78,-42.63,.163,.15,1.28)
- B(22,-277,-495.6,-41.86,.17,4.77,.143)
- L(5,(-277,-497.81,-41.74),(-277,-493.69,-40.31),.035)
- B(22,-276.74,-493.68,-43.37,.16,.25,2.99)
- B(22,-276.74,-495.73,-42.88,.115,3.74,.116)
- B(22,-276.74,-497.4,-43.28,.089,.093,1.45)
- # The measured Second Street flue sits near the eastern edge of the roof.
- x,y,z=cp(244)
- home(x-8.26,y,9.61,8.96,-42.62,-35.74,-32.64,2,1,False,0)
- chimney(x,y,z)
+  porch(x+w/2,y,z,w,2.47,3.25,3,4,False,False)
+  if balcony:crossed(x+w/2,y-2.4,z+3.25,w,4)
+  side(x,y+d,-pi/2,d,z,n,3,draw=rng)
+ # One building of 20 m with one roof. R and Q show the west shoulder of its
+ # stepped front, the taller part and a balcony along both. Point 224 is the
+ # corner of the shoulder. The map of 1884 divides it into four shops.
+ z,right=-45.3,-245.5
+ mid=(a+right)/2;w=right-a
+ shell(mid,b+.45,w,8.9,z,-40,-36,0,2)
+ for l,m,h in [(a,-260.8,top),(-260.8,right,-36.15)]:
+  c,n=(l+m)/2,m-l
+  B(2,c,b+.06,-40.4,n,.14,h+40.4)
+  B(2,c,b+.24,z,n,.5,-40.3-z)
+  if l>a:B(2,l+.04,b+.7,-38.5,.08,1.3,h+38.5)
+  for dz,depth in [(-.14,.5),(-.32,.3)]:B(4,c,b-.12,h+dz,n+.2,depth,.14)
+  for k in range(int((h+40.4)/.25)):B(16,c,b-.016,-40.4+k*.25,n,.032,.02)
+  for u in (l+.09,m-.09):B(4,u,b-.03,z,.17,.12,h-z-.3)
+ B(4,-253.1,b-.03,-41.7,.12,.1,5.2)
+ t.chunk(mid,b,1)
+ for u in (-264.1,-262.3):sash(u,b,-41,.95,1.65,glaze())
+ for u in (-257.8,-255.8,-254.2,-250.9,-248.2,-246.5):sash(u,b,-40.95,.98,2.4,glaze())
+ for l,m in [(a,-261.5),(-261.5,-255.5),(-255.5,-250),(-250,right)]:
+  c,n=(l+m)/2,m-l
+  door(c,b,z)
+  for k in (-1,1):sash(c+k*(n/4+.4),b,z+.5,n/2-1.15,2.1,panes.choice([8,10,9,6]),4,True)
+ porch(mid,b,z,w,2.6,3.6,8,4,False,False)
+ crossed(mid,b-2.5,z+3.6,w,8)
+ for u in (a,right):
+  for h in (.05,.8):B(4,u,b-1.3,z+3.6+h,.08,2.5,.09)
+ flanks(mid,b+.45,0,w,8.9,[(-44.6,1.7)],3,0,5)
+ frame(-260,b+5.3);chimney(-260,b+5.3,-35.75,.8)
+ # A low shop, then a gabled one. Both have a railed balcony over the walk.
+ shop(-245.45,-494.6,4.1,10,-44.4,-38.6,18,1,True)
+ shop(-241.3,-494.7,7.4,12,-43.75,-35.45,2,2,True,True)
+ # Coulter and Shillestad, one low storey behind a square front.
+ x,y,z=-275.95,-494.3,-46.05
+ shell(x,y+.4,6.9,7.9,z,-44.3,-41.1,0,22)
+ B(2,x,y+.2,z,6.9,.46,-40.8-z)
+ for k in range(1,21):B(16,x,y-.04,z+k*.25,6.9,.032,.02)
+ for dz,depth in [(-.14,.5),(-.32,.3)]:B(4,x,y-.12,-40.65+dz,7.1,depth,.14)
+ for k in (-1,1):B(4,x+k*3.36,y-.05,z,.17,.12,5.2)
+ door(x+.3,y,z)
+ for u in (-1.9,2.3):sash(x+u,y,z+.55,.8,1.9,glaze())
+ porch(x,y,z,6.9,2.9,3.35,2,22,False,False)
+ # Its boards hang over the sidewalk at the west corner. In R the lower
+ # one also names Coulter & Shillestad, in Q only Shillestad.
+ frame(-279.25,-495.85,-pi/2,1)
+ for u,v,h,width,high,label in [(-279.35,-496.03,-42.2,3.05,.43,'SPRING-BEDS.'),(-279.35,-495.68,-43.23,2.15,.47,'UNDERTAKERS.')]:
+  sign(-279.35+(-495.85-v),-495.95,h,width,high,label)
+ # The house at the corner of Second. Its gable, higher than the shop, has a
+ # long board across the roofs, and a balcony that turns the corner.
+ x,y,z=-230.35,-494.5,-43.3
+ shell(x,y,6.7,9,z,-36,-33.5,0,2)
+ for u in (-1.8,1.8):sash(x+u,y,z+3.9,.95,1.9,glaze());sash(x+u,y,z+.55,1.3,2,glaze(),4,True)
+ door(x,y,z);sash(x,y,-35.75,.7,1,6)
+ porch(x+1.05,y,z,8.8,2.4,3.2,4,4,False,False)
+ crossed(x+1.05,y-2.3,z+3.2,8.8,5)
+ X,Y=spot(x,y,0,3.35,4);frame(X,Y,pi/2)
+ porch(X,Y,z,8,2.25,3.2,3,4,False,False)
+ crossed(X,Y-2.15,z+3.2,8,4)
+ flanks(x,y,0,6.7,9,[(z+.7,1.7),(z+4,1.6)],2,3)
+ frame(x,-490.2);chimney(x,-490.2,-32.1,.75)
+ frame(-233.95,-492.2,-pi/2,1)
+ sign(-233.95,-492.2,-34.6,6.3,.62,'PAPERS, GLASS, ETC.')
+ for k in (-2.6,2.6):B(22,-233.95+k,-492.1,-36.4,.1,.1,2.1)
+ spend((2,4),(6,5),(2,4),(3,5),(2,4),(6,5),(2,4),(6,5),(23,5))
  # The chimney above the hipped house fixes the southeast corner in Q and R.
  x,y,top=cp(175)
- home(x-6.72,y-2.63,13.33,10.9,-41.34,-33.97,-31.43,2,1,True,4)
+ home(x-6.72,y-2.63,13.33,10.9,-41.34,-34.05,-31.7,2,1,True,4)
+ # R shows brackets under the eaves, a rail on the roof of the veranda and a
+ # low wing toward Third.
+ X,Y=x-6.72,y-2.63
+ frame(X,Y,-pi/2,1)
+ for k in range(5):
+  for s in (-.13,.13):B(4,X+(k-2)*3.2+s,Y-.17,-34.75,.12,.3,.55)
+ for h in (.08,.7):B(4,X,Y-1.86,-37.7+h,13.1,.09,.09)
+ for k in range(44):B(4,X+(k-21.5)*.3,Y-1.86,-37.65,.06,.06,.66)
+ for k in range(6):B(4,X+(k-2.5)*2.6,Y-1.86,-37.7,.15,.15,.95)
+ shell(x+15.1,-519.6,4.8,11.4,-40.9,-37.3,-36.2,pi/2,1)
+ for u in (-1.2,1.2):sash(x+15.1+u,-519.6,-40.1,.95,1.7,glaze())
+ frame(x,y)
  chimney(x,y,top,.74)
  # Bay window and two-storey gallery, upper Cherry.
  x,y,h=cp(266)
- w=16.04;z=h-8.04
- shell(x,y+w/2,w,10.6,z,h-.37,h+1.74,color=2,hip=True)
- for f in (0,1):
-  for j in [-6.33,-4.12,3.2,6.1]:
-   if j==6.1 and not f:door(x+j,y+w/2,z)
-   else:sash(x+j,y+w/2,z+f*3.81+.62,1.16,2.24,8 if f==0 else 6)
+ # R and Q agree on this front within half a metre. Round-headed sashes, a
+ # bay of two storeys, an arcade below on the right and a narrow second bay
+ # at the south corner. A veranda runs along the south side at the upper floor.
+ w=15.3;z=-26.1;c=y+w/2
+ shell(x,c,w,10.6,z,h-.37,h+1.74,color=2,hip=True)
+ for f in (0,1):arched(x-4.9,c,z+f*3.85+.8,.9,1.75)
+ for u in (2.6,6.6):sash(x+u,c,z+.55,1,2.2,glaze())
+ door(x+4.7,c,z);arched(x+6.4,c,z+4.7,.9,1.7)
  side(x,y,0,10.6,z,2,3)
  side(x+10.6,y+w,pi,10.6,z,2,3)
  side(x+10.6,y,pi/2,w,z,2,4)
  frame(x,y,-pi/2)
  B(4,x-w/2,y,h-.27,w,.26,.27)
- porch(x-3.01,y,z,6.19,2.34,3.74,3,4,True)
- B(4,x-3.01,y-1.1,h-.45,6.25,2.5,.21)
- # Three glazed facets of the projecting bay.
- for dx,dy,r,width in [(-8.28,-1.45,0,2.05),(-10.01,-.725,-pi/4,2.04),(-6.55,-.725,pi/4,2.04)]:
+ for k in range(9):
+  for s in (-.12,.12):B(4,x-w/2+(k-4)*1.8+s,y-.2,h-.85,.1,.36,.5)
+ # Cresting along the eaves.
+ for k in range(38):L(4,(x-w+.2+k*.4,y-.3,h-.05),(x-w+.2+k*.4,y-.3,h+.24),.05,.02,4)
+ u=x-3.05
+ porch(u,y,z,5.9,1.9,3.95,3,4,False,True)
+ for i in range(3):
+  def bow(k):return u+5.9*((i+.5)/3-.5)+.92*cos(k*pi/8),y-1.78,z+3.05+.62*sin(k*pi/8)
+  for k in range(8):L(4,bow(k),bow(k+1),.08,None,4)
+ # Three glazed facets of the bay, and the narrow one at the corner.
+ for dx,dy,r,width in [(-8.9,-.95,0,1.5),(-10.1,-.475,-pi/4,1.34),(-7.7,-.475,pi/4,1.34)]:
   X,Y=x+dy,y-dx
   frame(X,Y,-pi/2+r,1)
-  B(2,X,Y+.082,z,width+.05,.2,7.75)
-  for f in range(2):sash(X,Y,z+.62+f*3.83,width-.53,2.34,9 if not f else 6)
-  for dz in [0,3.69,7.6]:B(4,X,Y-.086,z+dz,width+.27,.49,.19)
+  B(2,X,Y+.082,z,width+.05,.2,7.25)
+  for f in range(2):
+   for k in (-1,1) if not r else (0,):arched(X+k*.36,Y,z+.62+f*3.83,.54 if not r else .62,1.95)
+  for dz in [0,3.69,7.1]:B(4,X,Y-.086,z+dz,width+.27,.4,.19)
  frame(x,y)
- B(15,x-.8,y+8.28,h-.29,1.64,3.66,.22)
- t.block(x-.86,y+8.28,1.74,4.66)
- chimney(x+4,y+13,h+.95)
- # Cross-gabled house with a south porch and scalloped verge boards.
- x,y,h=cp(243)
- home(x,y,8.93,10.35,h-10.51,h-3.57,h,2,1,False,0)
+ B(15,x-.5,y+8.9,h-.45,1.1,3.3,.2)
+ t.block(x-.5,y+8.9,1.1,3.3)
+ B(2,x+1,y-.8,z,1.9,1.5,7.25);t.block(x+1,y-.8,1.9,1.5)
+ for dz in (3.7,7.1):B(4,x+1,y-.8,z+dz,2.1,1.7,.18)
+ B(15,x+1,y-.8,h-.5,2.3,1.9,.2)
+ frame(x+.05,y-.8,-pi/2,1)
+ for f in range(2):arched(x+.05,y-.8,z+.7+f*3.85,.62,2)
+ frame(x+6,y)
+ porch(x+6.1,y,z+4.4,7.9,2.5,3,3,4,False,True)
+ frame(x,y)
+ chimney(x+4,y+4.2,h+2.3);chimney(x+4,y+11.4,h+2.3)
+ spend((31,5))
+ # Cross-gabled house with a south porch and scalloped verge boards. Point
+ # 243, solved 9 m farther east, would put it in Fourth. R, Q, T and AL
+ # together place its west gable on the lot of 1884.
+ x,y,z,h=-46.8,-484.2,-17.9,-6.9
+ shell(x,y,8,8.8,z,-11.1,h)
+ for f in (0,1):
+  for u in (-2,1.4):sash(x+u,y,z+.75+3.4*f,1,1.8,glaze())
+ sash(x,y,-9.9,.8,1.1,6)
  frame(x,y,-pi/2,1)
  for k in [-1,1]:
-  for j in range(1,12):
-   B(4,x+k*j*.39,y-.084,h-.308*j-.47,.131,.145,.32)
- frame(x,y)
- chimney(x+4.4,y+.67,h+1.23)
- shell(x+5.7,y-10.5,8.56,6.11,h-10.51,h-3.66,h-.48,0,2)
- for f in range(2):
-  for i in [-1,0,1]:sash(x+5.7+i*2.71,y-10.5,h-9.91+f*3.41,1.07,1.82,8 if i*f else 6)
- porch(x+5.7,y-10.5,h-10.51,8.7,2.03,3.47,4,4,True)
- side(x+1.42,y-4.39,-pi/2,6.11,h-10.51,2,2)
- side(x+9.98,y-10.5,pi/2,6.11,h-10.51,2,2)
+  for j in range(1,11):
+   B(4,x+k*j*.39,y-.084,h-.4*j-.47,.131,.145,.32)
+ X,Y=-42.4,-493
+ shell(X,Y,8.8,9.2,z,-11.15,-7.25,0,2)
+ for f in (0,1):
+  for u in (-2.7,0,2.7):
+   if f or u:sash(X+u,Y,z+.75+3.4*f,1,1.8,glaze())
+ door(X,Y,z);sash(X,Y,-10.6,.85,1.3,6)
+ porch(X,Y,z,8.8,2.6,3.35,3,4,True)
+ # West and east walls beside the gable.
+ for r,start,count in [(-pi/2,-488.4,1),(pi/2,-493,3)]:
+  u=x if r<0 else X+4.4
+  frame(u,start,r,1)
+  for f in (0,1):
+   for i in range(count):sash(u+(2.2 if count==1 else 1.4+3*i),start,z+.75+3.4*f,1,1.8,glaze())
+ frame(-41.2,-483.9);chimney(-41.2,-483.9,-5.2)
+ chimney(-41.6,-488.6,-5.7,.5)
  # S213 to S216 are in measured.py. Keep the glass draws of the four
  # houses that stood here before, for the one after them.
  for d,n in [(11,2),(11.5,1),(11.6,1),(13,2)]:
   for _ in range(3*n-1+2*n*round(d/3.44)+3*n):rng.choice(range(5))
  # C. C. Terry. Its western cornice and shallow hip are particularly
  # legible across the bay. Use the control as the center of the crown.
- x,y,h=cp(301)
- home(x-5.71,y,14.6,11.42,h-11.53,h-2.38,h,2,2,True,5)
- # The downhill entrance needs a longer stair on this sloping lot.
- for i in range(4,14):
-  B(16,x-7.8-.287*i,y,h-11.53-.18*(i+1),2.32,.3,.19)
- t.block(x-10.73,y,3.77,2.35)
- for s in [-1,1]:B(4,x+.845*s,y,h-.15,1.69,.41,.16)
- chimney(x+2.1,y+4.21,h-.36)
+ # AV, of the 1860s, shows a Gothic cottage of one storey and an attic, white,
+ # with finials and a veranda along the west side. T, AL and the print of 1878
+ # show the same west gable, and the map of 1884 its outline. Point 301 is the
+ # tip of that gable, solved 2.6 m too far south-west.
+ z=-24.3
+ x,y=-91,-577.9
+ def finial(x,y,h):
+  B(4,x,y,h-.5,.13,.13,.7);L(4,(x,y,h+.2),(x,y,h+1.15),.09,.02,4)
+ shell(x,y,5.2,12,z,-19.6,-15.3)
+ finial(x-.1,y,-15.3)
+ arched(x,y,-19,.75,1.5)
+ for u in (-1.35,1.35):sash(x+u,y,z+.5,.95,2.1,glaze())
+ X,Y=-82.1,-566.6
+ frame(X,Y)
+ shell(X,Y,8,8.9,z,-19.6,-15,pi)
+ finial(X,Y+.1,-15);arched(X,Y,-19,.75,1.5)
+ for u in (-2.2,2.2):sash(X+u,Y,z+.5,.95,2.1,glaze())
+ # The west wall under the veranda, and a small gable in the roof over it.
+ frame(-86.1,-566.6,-pi/2,1)
+ for u in (1.6,6.6):sash(-86.1+u,-566.6,z+.5,1,2.1,glaze())
+ door(-86.1+4.2,-566.6,z)
+ frame(-86.1,-573,-pi/2)
+ F(2,(-87.5,-573,-19.7),(-84.7,-573,-19.7),(-86.1,-573,-16.4))
+ for k in (-1,1):
+  F(15,(-86.1,-573.25,-16.3),(-86.1,-569.4,-16.3),(-86.1+k*1.65,-572.6,-19.8),(-86.1+k*1.65,-573.25,-19.8))
+  L(4,(-86.1,-573.2,-16.35),(-86.1+k*1.62,-573.2,-19.7),.1,None,4)
+ finial(-86.1,-573.1,-16.3)
+ sash(-86.1,-573,-18.9,.6,1.2,6)
+ frame(-86.1,-570.9,-pi/2)
+ porch(-86.1,-570.9,z,8.4,2,3.4,3,4,False,True)
+ shell(-66.9,-575.3,4.7,12.2,z+.4,-20.9,-18.7,pi/2)
+ for u in (-1.1,1.1):sash(-66.9+u,-575.3,z+1.1,.9,1.7,glaze())
+ for r,u,v,length,n in [(0,-91,-580.5,12,3),(pi/2,-78.1,-572.9,6.3,2)]:
+  frame(u,v,r,1)
+  for i in range(n):sash(u+length*(i+.5)/n,v,z+.6,.95,1.9,glaze())
+ frame(-81.5,-578);chimney(-81.5,-578,-13.7,.7);chimney(-82.1,-571.5,-13.5,.7)
+ spend((23,5))
  # Baptist church above Cherry.
  def church(i,w,d,z,e,ridge,spireBase):
   x,y,top=cp(i)
@@ -243,13 +386,13 @@ def build(t):
    sash(front+k*w*.334,y,z+1.14,1.36,3.97,8,1)
   for n in range(6):B(16,front,y-.25-.33*n,z-.163*(n+1),3.59,.35,.17)
   t.block(front,y-1.21,3.51,2.18)
-  # Stepped archivolt around a recessed attic vent.
+  # A half-round vent high in the gable, as in R.
   for j in range(16):
    def arch(k,r):
-    return front+r*cos(k*pi/16),y-.16,e+.41+r*sin(k*pi/16)
-   L(4,arch(j,1.04),arch(j+1,1.04),.091,None,5)
-   F(6,(front,y-.147,e+.41),arch(j,1),arch(j+1,1))
-  for j in range(5):B(2,front,y-.197,e+.49+.147*j,1.88-.19*j,.082,.061)
+    return front+r*cos(k*pi/16),y-.16,e+1.25+r*sin(k*pi/16)
+   L(4,arch(j,.86),arch(j+1,.86),.091,None,5)
+   F(6,(front,y-.147,e+1.25),arch(j,.82),arch(j+1,.82))
+  for j in range(4):B(2,front,y-.197,e+1.32+.15*j,1.5-.21*j,.082,.061)
   for k in [-1,1]:
    frame(x if k==-1 else front+d-1.72,y+k*w/2,0 if k==-1 else pi,1)
    X=x if k==-1 else front+d-1.72
@@ -258,31 +401,48 @@ def build(t):
     sash(u,y+k*w/2,z+1.71,1.31,3.49,8 if j%2 else 6)
     for a in (-1,1):L(4,(u+a*.8,y+k*w/2-.17,z+5.28),(u,y+k*w/2-.17,z+6.07),.081)
   frame(x,y)
-  # Open bell chamber on a square plinth.
-  b=1.28
+  # R shows an open octagon of posts on a square plinth, under a wide low cap
+  # with a rod. Point 333 is the top of the cap.
+  b=1.5
   B(2,x,y,ridge-2,2*b,2*b,spireBase-ridge+2)
-  for level in (spireBase,spireBase+2.41):B(4,x,y,level-.19,b*2+.56,b*2+.56,.22)
-  B(5,x,y,spireBase,b*1.88,b*1.88,2.29)
-  for a in (-1,1):
-   for v in [-1,0,1]:
-    B(2,x+a*b,y+v*b,spireBase,.19,.2,2.32)
-    B(2,x+v*b,y+a*b,spireBase,.19,.2,2.32)
-  L(15,(x,y,spireBase+2.41),(x,y,top-.43),b*1.53,.096,8)
-  L(14,(x,y,top-.57),(x,y,top),.064,.026)
+  B(4,x,y,spireBase-.12,b*2+.5,b*2+.5,.2)
+  cap=spireBase+3.2
+  L(5,(x,y,spireBase),(x,y,cap),.9,.9,8)
+  for k in range(8):
+   a=(k+.5)*pi/4
+   L(2,(x+1.22*cos(a),y+1.22*sin(a),spireBase),(x+1.22*cos(a),y+1.22*sin(a),cap),.11,None,5)
+  L(4,(x,y,cap-.2),(x,y,cap+.08),1.4,1.95,8)
+  L(15,(x,y,cap+.08),(x,y,cap+.6),1.95,1.4,8)
+  L(15,(x,y,cap+.6),(x,y,top),1.4,.12,8)
+  L(14,(x,y,top-.05),(x,y,top+2),.05,.02)
   return x,y
  methodist_walk=methodist.build(t)
- church(333,14.31,20.3,-14.77,-6.34,.13,.85)
- # A second hipped roof just down the slope from the Baptist cupola.
- home(-108.31,-535.92,11.17,10.72,-27.54,-20.22,-18.08,2,24,True,3)
+ church(333,10.8,24.2,-14.6,-5.5,.2,.5)
+ frame(8,-544.2);chimney(8,-544.2,.3,.7)
+ # The hipped house on the bank above Third, on its lot of 1884. R shows its
+ # west front of two storeys with three windows above and the door on the right.
+ x,y,z=-91,-536.5,-25.3
+ shell(x,y,11.7,10,z,-17.7,-15.6,color=2,hip=True)
+ for u in (-3.5,.1,3.7):sash(x+u,y,z+4.7,.95,1.85,glaze())
+ for u in (-4.4,-2.4):sash(x+u,y,z+.9,.95,2.1,glaze())
+ door(x-.4,y,z+.1)
+ B(15,x-.4,y-.6,z+2.95,2.2,1.4,.14)
+ for i in range(5):B(16,x-.4,y-.2-.3*i,z-.18*(i+.5),1.9,.32,.17)
+ t.block(x-.4,y-.8,1.9,1.5)
+ for h in (.95,.1):B(4,x+4,y-2.6,z+h,6.4,.09,.09)
+ for k in range(22):B(4,x+.9+k*.3,y-2.6,z+.1,.06,.06,.86)
+ B(22,x+4,y-1.3,z-1.6,6.4,2.7,1.58);t.block(x+4,y-1.3,6.4,2.7)
+ flanks(x,y,-pi/2,11.7,10,[(z+.9,1.9),(z+4.7,1.8)],3,3,3)
+ spend((23,5))
  t.rotate();t.chunk()
  # Paling fences, hedges and gates. Follow the traced line of Cherry
  # independently of the local slope rather than using a flat strip.
  centerline=next(r['points'] for r in t.streets['roads'] if r['name']=='Cherry')
  def cy(x):return t.interp(x,centerline)
  for side,start,end,pale in [
-  (1,-294,-274,0),(-1,-266,-235,1),(-1,-209.4,-187,1),
+  (-1,-266,-235,1),(-1,-209.4,-187,1),
   (1,-211,-186,0),(1,-182,-163,1),(1,-159,-133,1),(-1,-180,-133,0),
-  (1,-111,-92,1),(1,-87,-71,1),(-1,-111,-83,0),(-1,-72,-67,0),(1,-63,-38,0),
+  (1,-111,-92,1),(1,-87,-71,1),(-1,-104.5,-83,0),(-1,-72,-67,0),(1,-63,-38,0),
   (-1,-58,-38,1),(-1,-14,24,0),(1,-9,32,0)]:
   t.street.rail("Cherry",side,start,end,1 if pale else 22,"picket" if pale else "rail")
  # Dark winter fruit trees. Each crown grows from the ground at that lot.
@@ -320,10 +480,10 @@ def build(t):
         rad=leaf.uniform(.094,.243)
         F(leaf.choice([37,38,40]),grow(q,phi,rad,-rad*.46),
           grow(q,phi+2.09,rad,-rad*.48),grow(q,phi+4.19,rad,rad))
- for x,y,h in [(-232,-495,5.45),(-204,-515.5,5.26),(-190,-516,6.85),(-155,-491,6.9),
-               (-168,-490,7.3),(-132,-521,5.5),(-112,-493,6.1),(-100,-487,4.5),
+ for x,y,h in [(-203,-493.5,5.45),(-204,-515.5,5.26),(-190,-516,6.85),(-155,-491,6.9),
+               (-168,-490,7.3),(-132,-521,5.5),(-101.5,-494,6.1),(-100,-487,4.5),
                (-69,-486,8.1),(-54,-492,7.4),(-53,-521,6.9),(-17,-494,7.65),
-               (-90,-570,7.4),(-205,-456.6,5.3),(-167,-468,8.5),(-281,-473,6),(-211,-536,6.3)]:
+               (-97,-569,7.4),(-205,-456.6,5.3),(-167,-468,8.5),(-281,-473,6),(-211,-536,6.3)]:
   orchard(x,y,h,True)
  for x in range(-208,-133,11):
   orchard(x,cy(x)+11.71,rng.uniform(3.8,5.71),False)
@@ -331,7 +491,7 @@ def build(t):
  for a,b in [(-305,-233),(-211,-133),(-111,-36)]:
   for side in [-1,1]:
    # Keep the two projecting shopfronts clear.
-   offset=6.41 if (a==-305 and side==1) or (a==-111 and side==-1) else 8.33
+   offset=5.5 if a==-305 and side==1 else 6.41 if a==-111 and side==-1 else 8.33
    t.street.walk('Cherry',side,a,b,1.33,offset)
  # Stacked boards along the southern margin, and the light farm wagon
  # suggested by the cart in Q. Parked off the line of the guide.
