@@ -6,6 +6,8 @@ import { blocked, makeWires } from "./src/funnels.js";
 import { photosAtSpot, frameSpot, sightlineBlocked } from "./src/spotPhotos.js";
 import { frustum, photoLens, projectPoint, toWorld } from "./src/photoGeometry.js";
 import {pointTrips,onPoint} from "./src/peninsula.js";
+import { findPlace } from "./src/places.js";
+import { walks } from "./src/walks.js";
 import { decode } from "./src/scene.js";
 import { prepareMill, millPhase, millSettings, GABLES, LOWER } from "./src/mill.js";
 import { extend, prepareMethodist } from "./src/city.js";
@@ -1202,6 +1204,31 @@ for (const [name, [x, y, , , join, , , via = []]] of residences) {
 for (const x of map.north.gates)
   assert(world.clear(x, 186, x, 195.09), "Blocked gate on Union at " + x);
 console.log(map.north.count, "Union Street buildings, both gates and yard access checked");
+// Every named start in the page, register and notes must resolve, stand on
+// open ground and have clear legs back to the walk it joins.
+{
+  const named = new Set([
+    ...fs.readFileSync("src/index.html","utf8").matchAll(/data-place="(\w+)"/g),
+    ...fs.readFileSync("README.md","utf8").matchAll(/[?&]place=(\w+)/g),
+  ].map(m => m[1]));
+  for (const site of [...map.inventory, ...map.place.millPhases.early, ...Object.values(fitSites)])
+    if (site.walk) named.add(site.walk);
+  for (const key of named) {
+    const place = findPlace(key, map.place);
+    assert(place, "Unknown place " + key);
+    const walk = walks.get(place.walk ?? "");
+    const route = walk.route(map);
+    if (place.photo) assert(photos.some(q => q.letter===place.photo), "Unknown photo for " + key);
+    if (!place.at) continue;
+    const line = [point(walk.back ? route.at(-1)[2]-place.join : place.join, route), ...place.via ?? [], place.at];
+    for (let i=1; i<line.length; i++)
+      assert(world.clear(...line[i-1],...line[i]) && world.clear(...line[i],...line[i-1]),
+        "Cannot return to the walk from " + key + " leg " + i);
+  }
+  for (const [name,{next}] of walks) assert(walks.has(next), "No walk follows " + name);
+  assert.equal(findPlace("constructor", map.place), undefined);
+  console.log("Resolved", named.size, "named starts with clear return legs");
+}
 // Uphill entrances should stand clear of the ground after interpolation
 // across the same terrain triangles the walker uses.
 for (const [x, y, sill] of [

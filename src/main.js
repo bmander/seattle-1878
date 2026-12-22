@@ -1,58 +1,36 @@
-import { parseView, viewHash, viewZoom } from "./viewHash.js";
-import { prepareFits } from "./fitWalk.js";
-import { buildingAt } from "./buildings.js";
-import { buildingInspector } from "./inspector.js";
-import { funnels } from "./funnels.js";
-import {pointTrips,onPoint} from "./peninsula.js";
-import {streetFits} from "./fitSolver.js";
-import {camera as fitCamera} from "./fitGeometry.js";
 import { Vector3, TextureLoader } from "three";
-import { soundControls } from "./sound.js";
-import { mill, millLevel } from "./evening.js";
-import { walkInput } from "./walkInput.js";
-import { walkHit, landing } from "./hop.js";
 import controls from "../public/survey/controls.json" with { type: "json" };
-const { photos } = controls;
 import { showMap } from "./atlas.js";
+import { buildingAt } from "./buildings.js";
+import { bytes, unpack, stream, extend } from "./city.js";
+import { mill, millLevel } from "./evening.js";
+import { camera as fitCamera } from "./fitGeometry.js";
+import { streetFits } from "./fitSolver.js";
+import { prepareFits } from "./fitWalk.js";
+import { funnels } from "./funnels.js";
+import { walkHit, landing } from "./hop.js";
+import { buildingInspector } from "./inspector.js";
+import { point as routePoint, stops, delta, clamp } from "./itinerary.js";
+import { millPhase, millSettings } from "./mill.js";
+import { monitor } from "./monitor.js";
+import { placeName } from "./placeName.js";
+import { findPlace } from "./places.js";
+import { createViewer } from "./scene.js";
+import { plume } from "./smoke.js";
+import { soundControls } from "./sound.js";
 import { spotList } from "./spotList.js";
 import { surveyUI } from "./survey.js";
-let comparison, oldPose, cameras, flight, inspector;
-function flyTo(target,animate) {
-  const from=viewer.camera;
-  const distance=from.position.distanceTo(target);
-  flight=animate && !matchMedia('(prefers-reduced-motion: reduce)').matches
-    ? {from:from.clone(),start:null,duration:540+Math.min(650,distance*5),t:0}
-    : null;
-  document.querySelector('main').classList.toggle('inFlight',!!flight);
-}
-import { monitor } from "./monitor.js";
-import { plume } from "./smoke.js";
-let wind, moveListener;
-import { createViewer } from "./scene.js";
-import { millPhase, millSettings } from "./mill.js";
-import { bytes, unpack, stream, extend } from "./city.js";
-import {
-  cherry,
-  cherryFocus,
-  boardwalkPath,
-  wharfPath,
-  wharfFocus,
-  boardwalkFocus,
-  denny,
-  dennyFocus,
-  residences,
-  point as routePoint,
-  focus as mainFocus,
-  stops,
-  path,
-  total as mainTotal,
-  delta,
-  clamp,
-} from "./itinerary.js";
+import { parseView, viewHash, viewZoom } from "./viewHash.js";
+import { walkInput } from "./walkInput.js";
+import { walks } from "./walks.js";
+
+const { photos } = controls;
 const $ = (id) => document.getElementById(id),
   canvas = $("world"),
   touchScreen = matchMedia("(pointer: coarse)"),
+  reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
+let comparison, oldPose, cameras, flight, inspector, wind, moveListener;
 let viewer,
   city,
   streamer,
@@ -74,6 +52,14 @@ let viewer,
 function invalidate() {
   dirty = true;
 }
+function flyTo(target, animate) {
+  const from = viewer.camera;
+  const distance = from.position.distanceTo(target);
+  flight = animate && !reducedMotion.matches
+    ? { from: from.clone(), start: null, duration: 540 + Math.min(650, distance * 5), t: 0 }
+    : null;
+  document.querySelector("main").classList.toggle("inFlight", !!flight);
+}
 function setZoom(value) {
   zoomTarget = Math.abs(value - 1) < 1e-6 ? 1 : clamp(value, 0.65, 5);
   const button = $("walkZoom");
@@ -94,91 +80,32 @@ function rotate(yaw, pitch) {
   Object.assign(pose, { yaw, pitch });
   dirty = true;
 }
+// The guided walk in hand, its line of points and its length in metres.
 let trip = "",
-  total = mainTotal;
-let boards;
-const wharf = () => trip === "wharf" || trip === "inbound";
-const outbound = () => trip === "boards" || trip === "wharf";
-const onBoards = () => wharf() || trip === "boards" || trip === "backboards";
-const northern = () => trip === "denny" || trip === "summit";
-const point = (m) =>
-  onBoards()
-    ? routePoint(outbound() ? m : total - m, boards)
-    : northern()
-      ? routePoint(trip === "summit" ? total - m : m, denny)
-      : trip
-        ? routePoint(trip === "downhill" ? total - m : m, cherry)
-        : routePoint(m);
-const focus = (m) =>
-  onBoards()
-    ? wharf()
-      ? wharfFocus(boards, m, trip === "inbound")
-      : boardwalkFocus(boards, m, trip === "backboards")
-    : northern()
-      ? dennyFocus(m, trip === "summit")
-      : trip
-        ? cherryFocus(m, trip === "downhill")
-        : mainFocus(m);
+  walk = walks.get(trip),
+  route = walk.route(),
+  total = route.at(-1)[2];
+const along = (m) => (walk.back ? total - m : m);
+const point = (m) => routePoint(along(m), route);
+const focus = (m) => walk.focus(route, m);
 function chooseWalk(name, m = 0) {
+  const { group } = walk;
   pose.gardens = false;
-  if ((name === "denny" || name === "summit") && !northern()) comparison?.preferred("U");
-  if (!name && (northern() || onBoards())) comparison?.preferred("A");
-  if (name === "boards" || name === "backboards") comparison?.preferred("X");
   trip = name;
-  if (onBoards()) boards = wharf() ? wharfPath(city) : boardwalkPath(city);
-  if (wharf()) comparison?.preferred("D");
-  const down = name === "downhill";
-  total = onBoards()
-    ? boards.at(-1)[2]
-    : northern()
-      ? denny.at(-1)[2]
-      : name
-        ? cherry.at(-1)[2]
-        : mainTotal;
+  walk = walks.get(name);
+  route = walk.route(city);
+  total = route.at(-1)[2];
+  // Suggest a photograph from the new district on entering it.
+  if (walk.photo) comparison?.preferred(walk.photo);
+  else if (walk.group === "hill" && group !== "hill") comparison?.preferred("U");
+  else if (walk.group === "main" && !["main", "cherry"].includes(group)) comparison?.preferred("A");
   $("seek").max = total;
-  document.querySelector("#caption span:first-child").textContent = onBoards()
-    ? wharf()
-      ? outbound()
-        ? "Mill"
-        : "Wharf end"
-      : trip === "boards"
-        ? "Pike"
-        : "Union"
-    : northern()
-      ? trip === "denny"
-        ? "Denny Hill"
-        : "University"
-      : name
-        ? down
-          ? "Fourth"
-          : "Front"
-        : "University";
-  document.querySelector("#caption span:last-child").textContent = onBoards()
-    ? wharf()
-      ? outbound()
-        ? "Wharf end"
-        : "Mill"
-      : trip === "boards"
-        ? "Union"
-        : "Pike"
-    : northern()
-      ? trip === "denny"
-        ? "University"
-        : "Denny Hill"
-      : name
-        ? down
-          ? "Front"
-          : "Fourth"
-        : "Yesler’s Mill";
-  const markers = onBoards()
-    ? boards.map((p) => (outbound() ? p[2] : total - p[2]))
-    : northern()
-      ? denny.map((p) => (trip === "summit" ? total - p[2] : p[2]))
-      : name
-        ? cherry.map((p) => (down ? total - p[2] : p[2]))
-        : stops.map((p) => p[0]);
+  const [from, to] = walk.ends;
+  document.querySelector("#caption span:first-child").textContent = from;
+  document.querySelector("#caption span:last-child").textContent = to;
+  const marks = walk.marks?.() ?? route.map((p) => along(p[2]));
   $("dots").replaceChildren(
-    ...markers.map((m) => {
+    ...marks.map((m) => {
       const dot = document.createElement("i");
       dot.style.left = (100 * m) / total + "%";
       return dot;
@@ -198,235 +125,24 @@ function seek(m) {
   rotate(...focus(s));
   updateUI();
 }
-// Side trips rejoin the main walk at Mill and Commercial.
-const sideTrips = new Map([
-  ["occidental", [81, 0.2, 0.88, 0.18]],
-  ["pioneer", [53, 0.2, 0.44, 0.068]],
-  ["commercial", [-1.85, -220.55, Math.PI / 2+.0367, .062]],
-  ["newengland", [2,-187, Math.atan2(17,-14),.20]],
-  ["store", [0,-135,Math.atan2(8,-13),.24]],
-  ["jennings", [0,-138,Math.atan2(5,-14),.22]],
-  ["bank", [2,-95, Math.atan2(12,-13),.12]],
-  ["arcade", [7.7,-84, Math.PI/2,.02]],
-  ["arlington", [-1,-185,Math.atan2(-20,18),.20]],
-  ...Object.entries(pointTrips).map(([key,[start]])=>[key,start]),
-  ["brunswick", [-5,-179,Math.atan2(29,14),.23]],
-  ["millrow", [58.5, 5.6, Math.atan2(-16.2, 10.5), .145]],
-  ["westmill", [39, 3.9, Math.atan2(-14.8,-5.2), .115]],
-  ["millcorner", [28, 8, Math.atan2(-19,-9), .218]],
-  ["millwest", [50, 2.8, Math.atan2(-13.4, -5.35), .10]],
-  ["sfhotel", [5.5, -219, Math.atan2(10.4, -16.2), 0.235]],
-  ["corner", [-9, -0.35, -0.43, 0.17]],
-]);
-const southColumbia = new Map([
-  ["southColumbia", [-217.4,-416.2,-.69,.205,65]],
-  ["methodist", [-226,-427,-.65,.306,66]],
-  ["whiteChurch", [-225,-445.4,0,.359,70]],
-  ["churchRow", [-225.8,-442,.18,.18,86]],
-  ["columbiaHill", [-176,-417.4,-.82,.285,72]],
-]);
-// Start on a public right of way and retrace the street or alley to Cherry.
-const block28 = new Map([
-  ["masonic", [-320,-553,.61,.213,78,0,"AM"]],
-  ["dispatch", [-274,-600,.95,.196,72,48.22,"H",[[-270.7,-595]]]],
-  ["butler", [-253,-596,.94,.116,62,48.22,"AF",[[-270.7,-594]]]],
-  ["block28", [-220,-538,-2.44,.102,75,97.06,"R"]],
-  ["jamesAlley", [-270.7,-591,1.56,.112,69,48.22,"AM"]],
-]);
+// Start a guided walk partway along, or stand at one of the named views.
 function visit(key, m = 0) {
-  if (block28.has(key)) {
-    const [x,y,yaw,pitch,field,join,letter,via=[]]=block28.get(key);
-    chooseWalk("cherry",join);
-    crumbs=[point(s),...via];
-    position(x,y);
-    rotate(yaw,pitch);
-    setZoom(viewZoom(pose,aspect(),Math.max(48,2*Math.atan(aspect()*Math.tan(field*Math.PI/360)/1.5)*180/Math.PI)));
-    pose.zoom=zoomTarget;
-    comparison?.preferred(letter);
-    updateUI();
-    return;
+  const place = findPlace(key, city.place);
+  if (!place) return;
+  chooseWalk(place.walk ?? "", place.join ?? m);
+  if (place.gardens) pose.gardens = true;
+  if (place.at) {
+    crumbs = [point(s), ...(place.via ?? [])];
+    position(...place.at);
   }
-  const block31=southColumbia.get(key);
-  if (block31 || key==="columbia" || key==="columbiaUpper" || key==="stacy" || key==="columbiaWalk") {
-    jump(609);
-    const upper=key==="columbiaUpper";
-    const walk=key==="columbiaWalk";
-    const [x,y]=block31 ?? (walk ? [-235,-406] : key==="stacy" ? [-217.7,-415.1] : upper ? [-224,-404] : [-314,-405]);
-    crumbs=[point(s),[-315,-405],[x,y]];
-    position(x,y);
-    if(block31){
-      rotate(block31[2],block31[3]);
-      setZoom(viewZoom(pose,aspect(),Math.max(55,2*Math.atan(aspect()*Math.tan(block31[4]*Math.PI/360)/1.5)*180/Math.PI)));
-      pose.zoom=zoomTarget;
-    } else if(key==="stacy" || walk) {
-      if(walk) rotate(.23,.178);
-      else rotate(.94,.25);
-      setZoom(viewZoom(pose,aspect(),Math.max(46,2*Math.atan(.35*aspect())*180/Math.PI)));
-      pose.zoom=zoomTarget;
-    } else rotate(upper ? 2.81 : .31, upper ? -.07 : .15);
-    comparison?.preferred("S");
-    updateUI();
-    return;
+  if (place.look) rotate(...place.look);
+  if (place.lens) {
+    const { least, tangent } = place.lens;
+    const field = (2 * Math.atan(aspect() * tangent) * 180) / Math.PI;
+    setZoom(viewZoom(pose, aspect(), Math.max(least, field)));
+    pose.zoom = zoomTarget;
   }
-  const marionViews = {
-    marion4: [-291,-282,.48,.20], marion6: [-287,-316,.89,.24],
-    marion7: [-253,-316,.76,.35], marion68: [-315,-323,-.5,.18],
-  };
-  if (marionViews[key]) {
-    const [x,y,yaw,pitch] = marionViews[key];
-    jump(609);
-    crumbs=[point(s),[-315,-316],[x,-316],[x,y]];
-    position(x,y);
-    rotate(yaw,pitch);
-    comparison?.preferred(key==="marion4"?"AZ":key==="marion7"?"BA":"F");
-    updateUI();
-    return;
-  }
-  if (key === "dennyhome") {
-    jump(609);
-    crumbs = [point(s), [-315,-303], [-314,-295]];
-    position(-312.8,-292);
-    rotate(.54,-.10);
-    comparison?.preferred("AZ");
-    updateUI();
-    return;
-  }
-  if (key === "brotherhood") {
-    jump(609);
-    crumbs = [point(s), [-315,-303]];
-    position(-310,-303);
-    rotate(2.61,.17);
-    comparison?.preferred("A");
-    updateUI();
-    return;
-  }
-  if (key === "baxter") {
-    jump(609);
-    crumbs = [point(s), [-315.4,-251]];
-    position(-308.4,-248.5);
-    rotate(2.49,.17);
-    comparison?.preferred("F");
-    updateUI();
-    return;
-  }
-  if (key === "madison") {
-    jump(294);
-    crumbs = [point(s), [-131, -202], [-131, -214], [-171, -214]];
-    position(-194, -214);
-    rotate(.64, .26);
-    comparison?.preferred("F");
-    updateUI();
-    return;
-  }
-  if (key === "house5shed") {
-    jump(294);
-    crumbs = [point(s), [-131, -202], [-131, -214], [-151, -214]];
-    position(-154, -202);
-    rotate(-.39, .397);
-    comparison?.preferred("AB");
-    updateUI();
-    return;
-  }
-  if (key === "house5porch") {
-    jump(294);
-    crumbs = [point(s), [-131, -202], [-131, -214]];
-    position(-152, -220);
-    rotate(.89, .302);
-    comparison?.preferred("F");
-    updateUI();
-    return;
-  }
-  if (key === "house5") {
-    jump(294);
-    crumbs = [point(s), [-131, -202]];
-    position(-131.2, -195.5);
-    rotate(-2.07, .168);
-    comparison?.preferred("AB");
-    updateUI();
-    return;
-  }
-  if (key === "plymouth") {
-    jump(414);
-    crumbs = [point(s), [-217, -115]];
-    position(-211.2, -110);
-    rotate(.625, .49);
-    comparison?.preferred("V");
-    updateUI();
-    return;
-  }
-  if (key === "church") {
-    jump(414);
-    comparison?.preferred("F");
-    return;
-  }
-  if (key === "school") {
-    jump(242);
-    comparison?.preferred("AB");
-    return;
-  }
-  if (key === "gardens") {
-    chooseWalk("denny", 0);
-    pose.gardens = true;
-    rotate(-1.54, -0.073);
-    comparison?.preferred("V");
-    updateUI();
-    return;
-  }
-  if (key === "rainier" || key === "sound") {
-    const south = key === "rainier";
-    chooseWalk(south ? "denny" : "inbound", 0);
-    rotate(...(south ? [-1.675, -0.068] : [1.97, 0.035]));
-    comparison?.preferred(south ? "W" : "B");
-    updateUI();
-    return;
-  }
-  if (
-    key === "wharf" ||
-    key === "inbound" ||
-    key === "boards" ||
-    key === "backboards" ||
-    key === "denny" ||
-    key === "summit" ||
-    key === "cherry" ||
-    key === "downhill"
-  )
-    return chooseWalk(key, m);
-  if (residences.has(key)) {
-    const [x, y, yaw, pitch, join, letter, , via = []] = residences.get(key);
-    chooseWalk("denny", join);
-    crumbs = [point(s), ...via];
-    position(x, y);
-    rotate(yaw, pitch);
-    comparison?.preferred(letter);
-    play(false);
-    updateUI();
-    return;
-  }
-  const entry = sideTrips.get(key);
-  if (!entry) return;
-  const [u, v, az, elev] = entry,
-    { origin, angle } = city.place;
-  const [, , distance] = path.find(([x, y]) => Math.hypot(x - origin[0], y - origin[1]) < 0.1);
-  jump(distance);
-  crumbs = [[...origin]];
-  if(pointTrips[key]) crumbs.push(...pointTrips[key][2].map(p=>onPoint(city.place,p)));
-  // Return to the road via the open stairs before following the route.
-  if (key === "arcade") {
-    for (const east of [0,7.7])
-      crumbs.push([origin[0]+east*Math.cos(angle)+83.5*Math.sin(angle),
-                   origin[1]+east*Math.sin(angle)-83.5*Math.cos(angle)]);
-  }
-  position(
-    origin[0] + u * Math.cos(angle) - v * Math.sin(angle),
-    origin[1] + u * Math.sin(angle) + v * Math.cos(angle),
-  );
-  rotate(angle + az, elev);
-  const plate = pointTrips[key]?.[1] ?? {occidental:"J",commercial:"N",newengland:"N",bank:"AO",store:"AN",jennings:"AN",arcade:"M",arlington:"AL",brunswick:"N"}[key];
-  if (plate) comparison?.preferred(plate);
-  if (key === "millrow") comparison?.preferred("I");
-  if (key === "westmill" || key === "millcorner") comparison?.preferred("K");
-  if (key === "millwest") comparison?.preferred("E");
-  if (key === "sfhotel") comparison?.preferred("AH");
+  if (place.photo) comparison?.preferred(place.photo);
   updateUI();
 }
 function play(on) {
@@ -434,50 +150,19 @@ function play(on) {
   following = true;
   $("go").querySelector("span").textContent = on
     ? "Pause"
-    : s >= total && !crumbs.length
-      ? trip
-        ? "Walk back"
-        : "Walk the wharf"
-      : s === 0 && !crumbs.length
-        ? onBoards()
-          ? wharf()
-            ? outbound()
-              ? "Walk the wharf"
-              : "Walk to town"
-            : "Walk the boards"
-          : trip === "summit" || trip === "cherry"
-            ? "Walk uphill"
-            : trip
-              ? "Walk down"
-              : "Start walk"
-        : "Resume";
+    : crumbs.length
+      ? "Resume"
+      : s >= total
+        ? walk.finish
+        : s === 0
+          ? walk.begin
+          : "Resume";
   $("go")
     .querySelector("path")
     .setAttribute("d", on ? "M7 5H10V19H7Z M14 5H17V19H14Z" : "M7 4L19 12 7 20Z");
 }
 function toggle() {
-  if (!playing && s >= total && !crumbs.length)
-    chooseWalk(
-      !trip
-        ? "wharf"
-        : onBoards()
-          ? wharf()
-            ? outbound()
-              ? "inbound"
-              : "wharf"
-            : trip === "boards"
-              ? "backboards"
-              : "boards"
-          : northern()
-            ? trip === "denny"
-              ? "summit"
-              : "denny"
-            : trip
-              ? trip === "cherry"
-                ? "downhill"
-                : "cherry"
-              : "",
-    );
+  if (!playing && s >= total && !crumbs.length) chooseWalk(walk.next);
   play(!playing);
 }
 function updateUI() {
@@ -490,119 +175,7 @@ function updateUI() {
     remaining += Math.hypot(x - a, y - b);
   }
   $("remaining").textContent = remaining <= 0 ? "Arrived" : Math.ceil(remaining) + " m left";
-  const { x, y } = pose;
-  let title =
-    y > -48
-      ? x > -72
-        ? "Territorial University"
-        : "Dexter Horton Home"
-      : y > -124
-        ? "University Hill"
-        : y > -217
-          ? "Public School"
-          : y > -270
-            ? x > -193
-              ? "Below the schoolhouse"
-              : "Brown Church"
-            : y > -312
-              ? "The Hillside"
-              : x > -308
-                ? "Descent to Front Street"
-                : y > -401
-                  ? "Front Street"
-                  : y > -556
-                    ? "Front Street shops"
-                    : x > -394
-                      ? "Mill Street"
-                      : "Yesler’s Mill";
-  if (y < -550) {
-    const [u, v] = terrain.local(x, y);
-    if(u< -42 && v< -334 || u< -145 && v< -285) title="Coal trestle";
-    else if(v< -383 && u<10) title="Sash & Door Factory";
-    else if(v< -350 && u>46) title="Railway yard";
-    else if(v< -350) title="King Street";
-    else if(u< -58 && v< -284) title="Tidal beach";
-    else if(u< -56 && v< -264) title="Jackson Street landing";
-    else if(v < -290 && v> -330 && u < -31) title = "Felker House";
-    else if(u>=91 && u<135 && v> -196 && v< -177.25) title="Main and South Second";
-    else if(u>=91 && u<135 && v>= -184 && v< -156) title="Main · probable Plummer stable";
-    else if(u>=92 && u<135 && v< -184 && v>= -222) title="Main · probable soap factory";
-    else if(u>42 && u<=108 && v<=-147 && v > -205) title="Main and South Second";
-    else if(u>404 && v< -262 && v> -345) title="Seattle Gas Light works";
-    else if(u>518 && u<574 && v< -179 && v> -228) title="Main · South School";
-    else if(u>108 && Math.abs(v+189)<10.1) title="Main Street";
-    else if(u>283 && u<305 && v< -96 && v>=-179) title="Third · below the church";
-    else if(u>=380 && u<=401 && v< -99 && v> -250) title="Road to the gas works";
-    else if(u>358 && u<518 && v< -99 && v> -179) title="Above Main Street";
-    else if(u>303 && v< -188 && v> -288) title="Gas Cove";
-    else if(u>86 && v < -254 && v> -277) title="Plummer home · Jackson";
-    else if (u>235 && v<=-102 && terrain.nearCreek(x,y,25))
-      title = v < -185 ? "Gas Cove" : "Creek below the church";
-    else if(u>86 && v <= -215 && v>= -254) title="Occidental grove";
-    else if(v < -268 && v > -290) title = "Jackson Street";
-    else if (u > -28 && u < -6 && v > -222 && v < -199) title = "San Francisco Hotel";
-    else if (Math.abs(u) < 42 && v < -15) title = "Commercial Street";
-    else if (Math.abs(u) < 16 && Math.abs(v) < 16) title = "Mill & Commercial";
-    else if (u >= 42 && u < 112 && v >= -12 && v < 44) title = "Pioneer Place";
-    else if (u >= 42 && u <= 139 && v < -12) title = "Lava Beds · South Second";
-    else if (u>270 && v< -22 && u<366 && v> -105)
-      title = v < -82 ? "Washington Street" : u>328 ? "The parish garden" : "Our Lady of Good Help";
-    else if (u>520 && Math.abs(v)<36) title="Mill & South Seventh";
-    else if (u>220 && Math.abs(v)<20) title="Mill Street hill";
-    else if (u > 15 && Math.abs(v) < 15) title = "Mill Street";
-  }
-  if (Math.hypot(x+137.63, y+207.36) < 17) title = "House 5 · Third near Madison";
-  if (x > -308 && x < 56 && y < -425 && y > -584) title = "First Hill";
-  if (y < -493 && y > -519 && x >= -325 && x < 65) {
-    title =
-      x < -310
-        ? "Front & Cherry"
-        : Math.abs(x + 222) < 10
-          ? "Second & Cherry"
-          : Math.abs(x + 122) < 10
-            ? "Third & Cherry"
-            : Math.abs(x + 25) < 10
-              ? "Fourth & Cherry"
-              : "Cherry Street";
-  }
-  if (y > 59)
-    title =
-      y > 480
-        ? "Denny Hill"
-        : y > 417
-          ? "Pine Street"
-          : y > 352
-            ? "Foot of Denny Hill"
-            : y > 322 && x < -206
-              ? "Savery residence"
-              : y > 302
-                ? "Pike Street"
-                : y > 199
-                  ? "Pike valley"
-                  : y > 171
-                    ? "Union Street"
-                    : "University Hill";
-  if (x < -324 && y >= -119 && y <= 4)
-    title = y < -67 ? "North wharf" : "Foot of Seneca Street";
-  if (x < -319 && y > 12 && y < 290)
-    title = pose.z < -51 ? "Beach below Front Street" : "Front Street bluff";
-  for (const [u, v, , , , , label] of residences.values())
-    if (Math.hypot(u - x, v - y) < 4) title = label;
-  if (onBoards() && !wharf() && !crumbs.length)
-    title =
-      y > 303
-        ? "Pike boardwalk"
-        : y > 290
-          ? "Pike & Third"
-          : y > 206
-            ? "Third Avenue"
-            : "Union Street";
-  if (x > -339 && x < -306 && y > -254 && y < -221) title = "Front & Madison";
-  if (x > -341 && x < -304 && y > -314 && y < -279) title = "Front near Marion";
-  if (x > -218 && x < -171 && y > -116 && y < -84) title = "Plymouth Church";
-  if (terrain.onPier(x, y))
-    title = x < -564 ? "Wharf end" : x < -479 ? "Yesler’s Wharf" : "Yesler’s Mill";
-  document.querySelector("h1").textContent = title;
+  document.querySelector("h1").textContent = placeName(pose, terrain, walk.group === "boards" && !crumbs.length);
   if (touchScreen.matches && !crumbs.length && s < total) {
     $("note").textContent = "Drag to look   ·   Pinch to zoom   ·   Double-tap ground to hop";
     return;
@@ -616,23 +189,13 @@ function updateUI() {
     : crumbs.length
       ? "Exploring freely   ·   Resume to return to the route"
       : s >= total
-        ? trip
-          ? onBoards()
-            ? wharf()
-              ? outbound()
-                ? "Walk back to the mill"
-                : "Walk back to the wharf end"
-              : "Walk back along the boardwalk"
-            : northern()
-              ? "Walk back   ·   M for the route map"
-              : "Walk back along Cherry   ·   M for the route map"
-          : "You’ve reached the mill   ·   Continue onto the wharf"
+        ? walk.arrived
         : "Click a building for research   ·   Double-click ground to hop   ·   WASD to move   ·   Drag to look   ·   Scroll to zoom";
 }
 function hop(x, y) {
   const from = viewer.camera;
   const distance = Math.hypot(x - pose.x, y - pose.y);
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (!reducedMotion.matches) {
     flight = {
       hop: true,
       from: from.clone(),
@@ -770,7 +333,6 @@ function restoreView() {
 }
 
 let nextRipple = 0;
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 function frame(now) {
   if ($("atlas").open || $("spotList").open) {last=now; requestAnimationFrame(frame); return;}
   const dt = clamp((now - last) * 0.001, 0, 0.35);
@@ -1122,7 +684,7 @@ async function init() {
   $("spotReturn").onclick = () => spot.show(pose.photo);
   jump(stops[(+params.get("stop") || 1) - 1]?.[0] || 0);
   visit(params.get("place"));
-  if (wharf() && params.has("metres")) seek(Number(params.get("metres")) || 0);
+  if (walk.group === "wharf" && params.has("metres")) seek(Number(params.get("metres")) || 0);
   restoreView();
   updateUI();
   queueView();
