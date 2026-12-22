@@ -186,10 +186,18 @@ def build(t):
                     plant('Snag', x, y, 12+20*size, turn, .5, 4)
                 elif what < .7:
                     plant('Brush', x, y, .8+1.2*size, turn, .9, .8)
+            elif any(inside(x, y, ring) for ring in glover.ground('thicket')):
+                if what < .6:
+                    plant('Alder', x, y, 5+4*size, turn, 1.8)
+                elif what < .9:
+                    plant('Brush', x, y, 1.2+1.6*size, turn, 1, .8)
             elif any(inside(x, y, ring) for ring in plan['cleared']):
                 # Farther out, less has been cleared away.
                 wild = min(1, max(.25, (x-60)/330, (y-520)/300))
-                if what < .11*wild*clump:
+                # The plates of 1882 show no living fir on the slope below Ninth.
+                if what < .2*wild and any(inside(x, y, ring) for ring in glover.ground('open')):
+                    plant('Stump' if what < .11*wild*clump else 'Brush', x, y, .8+1.3*size, turn, .9, .8)
+                elif what < .11*wild*clump:
                     plant('Fir', x, y, 15+19*size, turn, 3.2, 4)
                 elif what < .2*wild:
                     plant('Fir', x, y, 3+6*size, turn, 1.2)

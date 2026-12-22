@@ -24176,24 +24176,24 @@
      [
       [
        [
-        -122.33739958,
-        47.61050544
+        -122.33755498,
+        47.61044275
        ],
        [
-        -122.33743959,
-        47.61054792
+        -122.33759071,
+        47.61048068
        ],
        [
-        -122.33746876,
-        47.61053535
+        -122.33765801,
+        47.61045168
        ],
        [
-        -122.33742874,
-        47.61049287
+        -122.33762228,
+        47.61041375
        ],
        [
-        -122.33739958,
-        47.61050544
+        -122.33755498,
+        47.61044275
        ]
       ]
      ]
@@ -24206,7 +24206,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Glover draws a gabled house of one and a half storeys with a lean-to in front. The 1884 plan has a house there. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "notes": "Glover draws a gabled house of one and a half storeys with a lean-to in front. The plan of 1884 has a house there. A plate of 1882 shows a low broad hipped roof and a lower part behind it on the west. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: That the hipped roof is the roof of 1878. East front.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -24219,24 +24219,48 @@
      [
       [
        [
-        -122.33715359,
-        47.61043012
+        -122.33708902,
+        47.61041849
        ],
        [
-        -122.33720219,
-        47.61048171
+        -122.33716048,
+        47.61049434
        ],
        [
-        -122.33735922,
-        47.61041405
+        -122.33722778,
+        47.61046535
        ],
        [
-        -122.33731063,
-        47.61036247
+        -122.33715632,
+        47.61038949
        ],
        [
-        -122.33715359,
-        47.61043012
+        -122.33708902,
+        47.61041849
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33717418,
+        47.61040846
+       ],
+       [
+        -122.3372242,
+        47.61046156
+       ],
+       [
+        -122.33734198,
+        47.61041081
+       ],
+       [
+        -122.33729196,
+        47.61035771
+       ],
+       [
+        -122.33717418,
+        47.61040846
        ]
       ]
      ]
@@ -24249,7 +24273,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Glover draws a gabled house of one and a half storeys with a porch along two sides, near Fourth. The 1884 plan has a long house there. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "notes": "Glover draws a gabled house with a porch near Fourth. The plan of 1884 has a front part of two storeys here and a long lower part behind. A plate of 1882 shows the front part with a hipped roof and gabled roofs behind it. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Whether it had this form in 1878. East front.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29021,7 +29045,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west, low porch in front. It stood between Fourth and Fifth, Pine and Pike. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west, low porch in front. It stood between Fourth and Fifth, Pine and Pike. Two plates of 1882 cover this place, but trees or bushes hide the ground and no roof can be named as this house. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29064,7 +29088,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys with a veranda on two sides, upper gable to the west. It stood between Fourth and Fifth, Pine and Pike. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: The veranda along the second side. Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys with a veranda on two sides, upper gable to the west. It stood between Fourth and Fifth, Pine and Pike. Two plates of 1882 cover this place, but trees or bushes hide the ground and no roof can be named as this house. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: The veranda along the second side. Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29107,7 +29131,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west, low porch in front. It stood between Fourth and Fifth, Pine and Pike. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west, low porch in front. It stood between Fourth and Fifth, Pine and Pike. Two plates of 1882 cover this place, but trees or bushes hide the ground and no roof can be named as this house. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29150,7 +29174,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west, bare front. It stood between Fourth and Fifth, Pine and Pike. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west, bare front. It stood between Fourth and Fifth, Pine and Pike. Two plates of 1882 cover this place, but trees or bushes hide the ground and no roof can be named as this house. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29163,24 +29187,24 @@
      [
       [
        [
-        -122.33656987,
-        47.61075627
+        -122.33659533,
+        47.61082848
        ],
        [
-        -122.33650556,
-        47.61068799
+        -122.33653816,
+        47.6107678
        ],
        [
-        -122.33644723,
-        47.61071312
+        -122.33647086,
+        47.61079679
        ],
        [
-        -122.33651155,
-        47.6107814
+        -122.33652802,
+        47.61085748
        ],
        [
-        -122.33656987,
-        47.61075627
+        -122.33659533,
+        47.61082848
        ]
       ]
      ]
@@ -29193,7 +29217,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one storey, ridge along the avenue, gable to the south. It stood between Fourth and Fifth, Pine and Pike. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a low house on the alley, gable to the north and a porch to the west. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Openings on the east.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29236,7 +29260,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a cottage beside the railway bend, gable to the west. It stood between Fourth and Fifth, Pine and Pike. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a cottage beside the railway bend, gable to the west. It stood between Fourth and Fifth, Pine and Pike. Two plates of 1882 show no house at this place. It was gone by then, or the print is wrong by a block. It stays because the print has it. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29249,24 +29273,48 @@
      [
       [
        [
-        -122.3361023,
-        47.61090439
+        -122.33608989,
+        47.61101425
        ],
        [
-        -122.3361266,
-        47.61093018
+        -122.33613276,
+        47.61105977
        ],
        [
-        -122.33618493,
-        47.61090505
+        -122.33621689,
+        47.61102352
        ],
        [
-        -122.33616063,
-        47.61087926
+        -122.33617401,
+        47.61097801
        ],
        [
-        -122.3361023,
-        47.61090439
+        -122.33608989,
+        47.61101425
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33605416,
+        47.61097632
+       ],
+       [
+        -122.33608989,
+        47.61101425
+       ],
+       [
+        -122.33617401,
+        47.61097801
+       ],
+       [
+        -122.33613828,
+        47.61094008
+       ],
+       [
+        -122.33605416,
+        47.61097632
        ]
       ]
      ]
@@ -29274,12 +29322,12 @@
    },
    "properties": {
     "id": "S1206",
-    "name": "Shed at Fifth and Pike",
+    "name": "Low house at Fifth and Pike",
     "district": "Pike valley",
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a small low building by the railway, gable to the west. It stood between Fourth and Fifth, Pine and Pike. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. It draws a small low building by the railway. A plate of 1882 shows two low gabled parts side by side here, one with its gable to the north, the other to the west. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East front.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29292,48 +29340,48 @@
      [
       [
        [
-        -122.33606487,
-        47.61062778
+        -122.33607172,
+        47.61058484
        ],
        [
-        -122.33598971,
-        47.61066016
+        -122.33596516,
+        47.61063075
        ],
        [
-        -122.33605903,
-        47.61073374
+        -122.3360652,
+        47.61073695
        ],
        [
-        -122.33613418,
-        47.61070137
+        -122.33617176,
+        47.61069104
        ],
        [
-        -122.33606487,
-        47.61062778
+        -122.33607172,
+        47.61058484
        ]
       ]
      ],
      [
       [
        [
-        -122.33612144,
-        47.61070643
+        -122.33615157,
+        47.61069974
        ],
        [
-        -122.33607209,
-        47.61072769
+        -122.33607305,
+        47.61073357
        ],
        [
-        -122.33609424,
-        47.61075121
+        -122.33610164,
+        47.61076391
        ],
        [
-        -122.3361436,
-        47.61072994
+        -122.33618015,
+        47.61073008
        ],
        [
-        -122.33612144,
-        47.61070643
+        -122.33615157,
+        47.61069974
        ]
       ]
      ]
@@ -29346,7 +29394,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, ridge along the avenue, low wing on the north, porch on the south. It stood between Fourth and Fifth, Pine and Pike. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. It draws one and a half storeys with a low wing on the north and a porch on the south. A plate of 1882 shows two storeys over a basement, a hipped roof and a veranda on the north. The insurance map of 1888 has a building on this ground, which gives the line of its front. That map calls it a dwelling of two storeys and a basement. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Whether it had this form in 1878. South front. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29359,72 +29407,48 @@
      [
       [
        [
-        -122.33606257,
-        47.61145313
+        -122.33593347,
+        47.61128427
        ],
        [
-        -122.33597611,
-        47.61136134
+        -122.33589059,
+        47.61123876
        ],
        [
-        -122.33591778,
-        47.61138647
+        -122.33575599,
+        47.61129675
        ],
        [
-        -122.33600425,
-        47.61147826
+        -122.33579887,
+        47.61134226
        ],
        [
-        -122.33606257,
-        47.61145313
+        -122.33593347,
+        47.61128427
        ]
       ]
      ],
      [
       [
        [
-        -122.33596802,
-        47.61136515
+        -122.33591972,
+        47.61131152
        ],
        [
-        -122.33592372,
-        47.61131812
+        -122.33590542,
+        47.61129635
        ],
        [
-        -122.33587437,
-        47.61133938
+        -122.33582691,
+        47.61133018
        ],
        [
-        -122.33591867,
-        47.61138641
+        -122.3358412,
+        47.61134535
        ],
        [
-        -122.33596802,
-        47.61136515
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.33602286,
-        47.61139591
-       ],
-       [
-        -122.33598642,
-        47.61135722
-       ],
-       [
-        -122.33594155,
-        47.61137655
-       ],
-       [
-        -122.33597799,
-        47.61141524
-       ],
-       [
-        -122.33602286,
-        47.61139591
+        -122.33591972,
+        47.61131152
        ]
       ]
      ]
@@ -29437,7 +29461,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, centre gable and porch to the west, low wing on the south. It stood between Fifth and Sixth, Pine and Pike. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. It draws one and a half storeys with a centre gable. A plate of 1882 shows a white house of two storeys here, gable to the west and a porch on the north. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Whether it had this form in 1878. A second gable on the north side is left out.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29450,24 +29474,24 @@
      [
       [
        [
-        -122.33586517,
-        47.6112737
+        -122.33576145,
+        47.61116695
        ],
        [
-        -122.33583587,
-        47.6112426
+        -122.33573216,
+        47.61113585
        ],
        [
-        -122.33577754,
-        47.61126773
+        -122.33567383,
+        47.61116098
        ],
        [
-        -122.33580684,
-        47.61129883
+        -122.33570313,
+        47.61119208
        ],
        [
-        -122.33586517,
-        47.6112737
+        -122.33576145,
+        47.61116695
        ]
       ]
      ]
@@ -29480,7 +29504,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a small low building, gable to the west. It stood between Fifth and Sixth, Pine and Pike. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a small low building, gable to the west. It stood between Fifth and Sixth, Pine and Pike. A plate of 1882 shows S1208 where it was first set, so it stands farther south, in the order of the print. The plate shows bare ground there. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29493,24 +29517,24 @@
      [
       [
        [
-        -122.33557655,
-        47.61106692
+        -122.33539888,
+        47.61115201
        ],
        [
-        -122.33555226,
-        47.61104113
+        -122.33534171,
+        47.61109132
        ],
        [
-        -122.3354771,
-        47.61107351
+        -122.33526319,
+        47.61112515
        ],
        [
-        -122.3355014,
-        47.6110993
+        -122.33532036,
+        47.61118583
        ],
        [
-        -122.33557655,
-        47.61106692
+        -122.33539888,
+        47.61115201
        ]
       ]
      ]
@@ -29518,12 +29542,12 @@
    },
    "properties": {
     "id": "S1210",
-    "name": "Shed at Fifth and Pike (2)",
+    "name": "Cottage behind Fifth and Pike",
     "district": "Pike valley",
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a small low building, gable to the west. It stood between Fifth and Sixth, Pine and Pike. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a white cottage beside the alley, gable to the west. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East and south walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29590,7 +29614,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west, a low range built on in front. It stood between Fifth and Sixth, Pine and Pike. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west, a low range built on in front. It stood between Fifth and Sixth, Pine and Pike. Two plates of 1882 show no house at this place. It was gone by then, or the print is wrong by a block. It stays because the print has it. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29603,72 +29627,48 @@
      [
       [
        [
-        -122.33511737,
-        47.6113922
+        -122.33489015,
+        47.61116856
        ],
        [
-        -122.33501376,
-        47.6112822
+        -122.33481869,
+        47.6110927
        ],
        [
-        -122.33490608,
-        47.6113286
+        -122.33467849,
+        47.61115311
        ],
        [
-        -122.33500969,
-        47.61143859
+        -122.33474994,
+        47.61122897
        ],
        [
-        -122.33511737,
-        47.6113922
+        -122.33489015,
+        47.61116856
        ]
       ]
      ],
      [
       [
        [
-        -122.33508381,
-        47.61144345
+        -122.33493456,
+        47.61122408
        ],
        [
-        -122.33505952,
-        47.61141766
+        -122.33488454,
+        47.61117098
        ],
        [
-        -122.33501016,
-        47.61143892
+        -122.33474994,
+        47.61122897
        ],
        [
-        -122.33503446,
-        47.61146471
+        -122.33479996,
+        47.61128207
        ],
        [
-        -122.33508381,
-        47.61144345
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.3350633,
-        47.61131973
-       ],
-       [
-        -122.335024,
-        47.61127801
-       ],
-       [
-        -122.33496904,
-        47.61130169
-       ],
-       [
-        -122.33500834,
-        47.61134341
-       ],
-       [
-        -122.3350633,
-        47.61131973
+        -122.33493456,
+        47.61122408
        ]
       ]
      ]
@@ -29681,7 +29681,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a large two-storey house with gables to the west and south, low shed on the north. It stood between Fifth and Sixth, Pine and Pike. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a white house of two storeys under a low roof here, with a lower part on the north. Glover draws gables. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East and south walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29694,24 +29694,24 @@
      [
       [
        [
-        -122.33477068,
-        47.61167701
+        -122.33460551,
+        47.61164899
        ],
        [
-        -122.33473138,
-        47.61163528
+        -122.33455907,
+        47.61159968
        ],
        [
-        -122.33464837,
-        47.61167105
+        -122.33448055,
+        47.61163351
        ],
        [
-        -122.33468767,
-        47.61171277
+        -122.334527,
+        47.61168281
        ],
        [
-        -122.33477068,
-        47.61167701
+        -122.33460551,
+        47.61164899
        ]
       ]
      ]
@@ -29724,7 +29724,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west. It stood between Sixth and Seventh, Pine and Pike. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a dark house here, gable to the west. The place comes from its feet and the ground around it, to about 4 m. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Height. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29737,24 +29737,24 @@
      [
       [
        [
-        -122.33427605,
-        47.61219565
+        -122.33403071,
+        47.6120934
        ],
        [
-        -122.33431035,
-        47.61223206
+        -122.33408073,
+        47.6121465
        ],
        [
-        -122.33437652,
-        47.61220355
+        -122.33418168,
+        47.612103
        ],
        [
-        -122.33434222,
-        47.61216714
+        -122.33413165,
+        47.6120499
        ],
        [
-        -122.33427605,
-        47.61219565
+        -122.33403071,
+        47.6120934
        ]
       ]
      ]
@@ -29762,12 +29762,12 @@
    },
    "properties": {
     "id": "S1214",
-    "name": "Cottage at Seventh and Pine",
+    "name": "House at Seventh and Pine",
     "district": "Pike valley",
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a cottage, gable to the west. It stood between Sixth and Seventh, Pine and Pike. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. It draws a cottage here. A plate of 1882 shows a white house of two low storeys. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Whether it had this form in 1878. East front.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29780,24 +29780,24 @@
      [
       [
        [
-        -122.33411094,
-        47.61189566
+        -122.33381534,
+        47.61189825
        ],
        [
-        -122.33415524,
-        47.6119427
+        -122.3338725,
+        47.61195893
        ],
        [
-        -122.33423824,
-        47.61190693
+        -122.3339398,
+        47.61192994
        ],
        [
-        -122.33419394,
-        47.6118599
+        -122.33388263,
+        47.61186925
        ],
        [
-        -122.33411094,
-        47.61189566
+        -122.33381534,
+        47.61189825
        ]
       ]
      ]
@@ -29810,7 +29810,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a cottage, gable to the west. It stood between Sixth and Seventh, Pine and Pike. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a small gabled house here. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East front.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29823,72 +29823,48 @@
      [
       [
        [
-        -122.33597251,
-        47.61009116
+        -122.3355579,
+        47.61040097
        ],
        [
-        -122.33593821,
-        47.61005475
+        -122.33566446,
+        47.61035506
        ],
        [
-        -122.33584736,
-        47.6100939
+        -122.33562158,
+        47.61030955
        ],
        [
-        -122.33588166,
-        47.61013031
+        -122.33551502,
+        47.61035545
        ],
        [
-        -122.33597251,
-        47.61009116
+        -122.3355579,
+        47.61040097
        ]
       ]
      ],
      [
       [
        [
-        -122.33598862,
-        47.61015781
+        -122.33566088,
+        47.61035127
        ],
        [
-        -122.33593931,
-        47.61010547
+        -122.33574501,
+        47.61031502
        ],
        [
-        -122.33588098,
-        47.6101306
+        -122.33570928,
+        47.61027709
        ],
        [
-        -122.33593029,
-        47.61018294
+        -122.33562516,
+        47.61031334
        ],
        [
-        -122.33598862,
-        47.61015781
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.33602955,
-        47.61021365
-       ],
-       [
-        -122.33598025,
-        47.61016131
-       ],
-       [
-        -122.33593089,
-        47.61018257
-       ],
-       [
-        -122.3359802,
-        47.61023491
-       ],
-       [
-        -122.33602955,
-        47.61021365
+        -122.33566088,
+        47.61035127
        ]
       ]
      ]
@@ -29901,7 +29877,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west, a chain of two low additions on the north. It stood between Fourth and Fifth, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. It draws a gabled house with a chain of two low additions. Two plates of 1882 show a dark low range here, in two parts, the western one lower. It is probably the same. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: That the range is this house. Depth.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29914,24 +29890,48 @@
      [
       [
        [
-        -122.33585051,
-        47.61007548
+        -122.3358434,
+        47.61019265
        ],
        [
-        -122.33581621,
-        47.61003907
+        -122.33578624,
+        47.61013196
        ],
        [
-        -122.33571638,
-        47.61008208
+        -122.33566285,
+        47.61018512
        ],
        [
-        -122.33575068,
-        47.61011849
+        -122.33572002,
+        47.61024581
        ],
        [
-        -122.33585051,
-        47.61007548
+        -122.3358434,
+        47.61019265
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33581844,
+        47.61022473
+       ],
+       [
+        -122.33580414,
+        47.61020956
+       ],
+       [
+        -122.33573684,
+        47.61023856
+       ],
+       [
+        -122.33575114,
+        47.61025373
+       ],
+       [
+        -122.33581844,
+        47.61022473
        ]
       ]
      ]
@@ -29944,7 +29944,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one storey, gable to the west. It stood between Fourth and Fifth, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. Two plates of 1882 show a white house beside the alley, gable to the west with two windows, and a porch on the north. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East and south walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29957,48 +29957,48 @@
      [
       [
        [
-        -122.33576443,
-        47.60955055
+        -122.33541847,
+        47.60951724
        ],
        [
-        -122.33568928,
-        47.60958293
+        -122.33535566,
+        47.60954431
        ],
        [
-        -122.33576789,
-        47.60966637
+        -122.33544855,
+        47.60964292
        ],
        [
-        -122.33584304,
-        47.60963399
+        -122.33551136,
+        47.60961586
        ],
        [
-        -122.33576443,
-        47.60955055
+        -122.33541847,
+        47.60951724
        ]
       ]
      ],
      [
       [
        [
-        -122.3358308,
-        47.60963958
+        -122.33541282,
+        47.60960499
        ],
        [
-        -122.33578145,
-        47.60966085
+        -122.33537244,
+        47.60962239
        ],
        [
-        -122.3358036,
-        47.60968436
+        -122.3354046,
+        47.60965652
        ],
        [
-        -122.33585295,
-        47.6096631
+        -122.33544498,
+        47.60963913
        ],
        [
-        -122.3358308,
-        47.60963958
+        -122.33541282,
+        47.60960499
        ]
       ]
      ]
@@ -30011,7 +30011,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable and porch to the south, lean-to on the north. It stood between Fourth and Fifth, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. It draws a gabled house with a porch to the south. A plate of 1882 shows the white house with its gable to the north, two windows in it and a low shed on the east. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: South front.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30024,24 +30024,48 @@
      [
       [
        [
-        -122.33568477,
-        47.60989787
+        -122.33533398,
+        47.60996156
        ],
        [
-        -122.33561546,
-        47.60982429
+        -122.33545737,
+        47.6099084
        ],
        [
-        -122.33554928,
-        47.6098528
+        -122.33541807,
+        47.60986668
        ],
        [
-        -122.33561859,
-        47.60992638
+        -122.33529468,
+        47.60991983
        ],
        [
-        -122.33568477,
-        47.60989787
+        -122.33533398,
+        47.60996156
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33527586,
+        47.60999193
+       ],
+       [
+        -122.33533756,
+        47.60996535
+       ],
+       [
+        -122.33528754,
+        47.60991225
+       ],
+       [
+        -122.33522584,
+        47.60993883
+       ],
+       [
+        -122.33527586,
+        47.60999193
        ]
       ]
      ]
@@ -30054,7 +30078,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one storey, ridge along the avenue, gable to the south. It stood between Fourth and Fifth, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a low house here, a gable to the north at its east end and a veranda along the rest. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: South side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30110,48 +30134,24 @@
      [
       [
        [
-        -122.33551271,
-        47.60971019
+        -122.33547826,
+        47.60981675
        ],
        [
-        -122.3354484,
-        47.60964192
+        -122.33542109,
+        47.60975606
        ],
        [
-        -122.33531492,
-        47.60969943
+        -122.33532014,
+        47.60979955
        ],
        [
-        -122.33537923,
-        47.6097677
+        -122.33537731,
+        47.60986024
        ],
        [
-        -122.33551271,
-        47.60971019
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.3353738,
-        47.60967438
-       ],
-       [
-        -122.33531449,
-        47.60961142
-       ],
-       [
-        -122.33525616,
-        47.60963655
-       ],
-       [
-        -122.33531547,
-        47.60969951
-       ],
-       [
-        -122.3353738,
-        47.60967438
+        -122.33547826,
+        47.60981675
        ]
       ]
      ]
@@ -30159,12 +30159,12 @@
    },
    "properties": {
     "id": "S1221",
-    "name": "Two-storey house at Fifth and Union",
+    "name": "House near Fifth and Union",
     "district": "Pike valley",
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of two storeys, gable to the west with a pair of windows on each floor, low wing with a porch on the south. It stood between Fourth and Fifth, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. It draws two storeys and a low wing on the south. A plate of 1882 shows a house of one and a half storeys here, a steep white gable over a porch to the west. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: That this is the same house. East and south walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30177,24 +30177,24 @@
      [
       [
        [
-        -122.3351132,
-        47.61037501
+        -122.33500609,
+        47.61036677
        ],
        [
-        -122.3350689,
-        47.61032798
+        -122.33495607,
+        47.61031367
        ],
        [
-        -122.33498589,
-        47.61036374
+        -122.33486634,
+        47.61035233
        ],
        [
-        -122.3350302,
-        47.61041077
+        -122.33491636,
+        47.61040543
        ],
        [
-        -122.3351132,
-        47.61037501
+        -122.33500609,
+        47.61036677
        ]
       ]
      ]
@@ -30207,7 +30207,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west, low porch in front. It stood between Fifth and Sixth, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. Two plates of 1882 show the house here, a steep gable to the west with a double window, over a low porch. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30220,24 +30220,48 @@
      [
       [
        [
-        -122.33499846,
-        47.61024902
+        -122.33483684,
+        47.61018375
        ],
        [
-        -122.33489627,
-        47.61014054
+        -122.33479396,
+        47.61013823
        ],
        [
-        -122.3348099,
-        47.61017775
+        -122.33469301,
+        47.61018173
        ],
        [
-        -122.33491209,
-        47.61028623
+        -122.33473589,
+        47.61022724
        ],
        [
-        -122.33499846,
-        47.61024902
+        -122.33483684,
+        47.61018375
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33483991,
+        47.61020375
+       ],
+       [
+        -122.33482562,
+        47.61018858
+       ],
+       [
+        -122.3347471,
+        47.61022241
+       ],
+       [
+        -122.3347614,
+        47.61023758
+       ],
+       [
+        -122.33483991,
+        47.61020375
        ]
       ]
      ]
@@ -30250,7 +30274,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, small upper gable over a wide veranda on two sides. It stood between Fifth and Sixth, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: The veranda along the second side. Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. Two plates of 1882 show a small steep gable to the west here, with a veranda on the north. Glover gives the house a wide veranda on two sides. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30263,24 +30287,24 @@
      [
       [
        [
-        -122.33490916,
-        47.61011739
+        -122.33490641,
+        47.61026095
        ],
        [
-        -122.33486485,
-        47.61007036
+        -122.33485996,
+        47.61021164
        ],
        [
-        -122.33473138,
-        47.61012787
+        -122.33475901,
+        47.61025513
        ],
        [
-        -122.33477568,
-        47.6101749
+        -122.33480546,
+        47.61030444
        ],
        [
-        -122.33490916,
-        47.61011739
+        -122.33490641,
+        47.61026095
        ]
       ]
      ]
@@ -30293,7 +30317,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a long two-storey building, gable to the west, five windows on each floor of the south side. It stood between Fifth and Sixth, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. Two plates of 1882 show a house of two storeys with a low hipped roof here, second from the south of three. Glover draws the house of two storeys last in this row. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East and south walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30306,24 +30330,24 @@
      [
       [
        [
-        -122.3343312,
-        47.61058022
+        -122.33424585,
+        47.61061433
        ],
        [
-        -122.3343705,
-        47.61062195
+        -122.33432445,
+        47.61069777
        ],
        [
-        -122.33447033,
-        47.61057894
+        -122.33440297,
+        47.61066394
        ],
        [
-        -122.33443103,
-        47.61053721
+        -122.33432437,
+        47.6105805
        ],
        [
-        -122.3343312,
-        47.61058022
+        -122.33424585,
+        47.61061433
        ]
       ]
      ]
@@ -30336,7 +30360,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a cottage, gable to the west. It stood between Fifth and Sixth, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a low dark house here. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East front.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30349,24 +30373,24 @@
      [
       [
        [
-        -122.33437069,
-        47.61046563
+        -122.33452527,
+        47.61052594
        ],
        [
-        -122.33431638,
-        47.61040798
+        -122.3344681,
+        47.61046525
        ],
        [
-        -122.3342087,
-        47.61045437
+        -122.33437837,
+        47.61050391
        ],
        [
-        -122.33426301,
-        47.61051202
+        -122.33443554,
+        47.6105646
        ],
        [
-        -122.33437069,
-        47.61046563
+        -122.33452527,
+        47.61052594
        ]
       ]
      ]
@@ -30379,7 +30403,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one storey, gable to the west, low porch in front. It stood between Fifth and Sixth, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a second low dark house beside S1225. The place comes from its foot, to about 4 m. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Height. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30422,7 +30446,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a shed behind the university. It stood between Fifth and Sixth, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a shed behind the university. It stood between Fifth and Sixth, Pike and Union. Two plates of 1882 cover this place, but trees or bushes hide the ground and no roof can be named as this house. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30465,7 +30489,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a small shed behind the university. It stood between Fifth and Sixth, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a small shed behind the university. It stood between Fifth and Sixth, Pike and Union. Two plates of 1882 cover this place, but trees or bushes hide the ground and no roof can be named as this house. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30478,24 +30502,24 @@
      [
       [
        [
-        -122.33383299,
-        47.61088499
+        -122.33398096,
+        47.6108303
        ],
        [
-        -122.33379869,
-        47.61084858
+        -122.33394166,
+        47.61078858
        ],
        [
-        -122.33372354,
-        47.61088095
+        -122.33385192,
+        47.61082724
        ],
        [
-        -122.33375784,
-        47.61091737
+        -122.33389122,
+        47.61086896
        ],
        [
-        -122.33383299,
-        47.61088499
+        -122.33398096,
+        47.6108303
        ]
       ]
      ]
@@ -30508,7 +30532,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west. It stood between Sixth and Seventh, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a white house here, gable to the west. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East and south walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30521,24 +30545,24 @@
      [
       [
        [
-        -122.3337606,
-        47.61057545
+        -122.33384171,
+        47.61067914
        ],
        [
-        -122.33372129,
-        47.61053373
+        -122.33379527,
+        47.61062983
        ],
        [
-        -122.33364614,
-        47.61056611
+        -122.33370553,
+        47.61066849
        ],
        [
-        -122.33368544,
-        47.61060783
+        -122.33375198,
+        47.6107178
        ],
        [
-        -122.3337606,
-        47.61057545
+        -122.33384171,
+        47.61067914
        ]
       ]
      ]
@@ -30551,7 +30575,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west. It stood between Sixth and Seventh, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a white house here, gable to the west with a window above and one below. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East and south walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30594,7 +30618,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a cottage, gable to the west. It stood between Sixth and Seventh, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a cottage, gable to the west. It stood between Sixth and Seventh, Pike and Union. Two plates of 1882 cover this place, but trees or bushes hide the ground and no roof can be named as this house. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30607,48 +30631,48 @@
      [
       [
        [
-        -122.33342051,
-        47.61042284
+        -122.33334952,
+        47.61049981
        ],
        [
-        -122.33338621,
-        47.61038643
+        -122.33329593,
+        47.61044292
        ],
        [
-        -122.33324488,
-        47.61044732
+        -122.33317255,
+        47.61049608
        ],
        [
-        -122.33327918,
-        47.61048373
+        -122.33322614,
+        47.61055297
        ],
        [
-        -122.33342051,
-        47.61042284
+        -122.33334952,
+        47.61049981
        ]
       ]
      ],
      [
       [
        [
-        -122.33335694,
-        47.61039872
+        -122.33335006,
+        47.61054224
        ],
        [
-        -122.33333265,
-        47.61037293
+        -122.33332148,
+        47.6105119
        ],
        [
-        -122.33322048,
-        47.61042125
+        -122.33325418,
+        47.61054089
        ],
        [
-        -122.33324478,
-        47.61044704
+        -122.33328276,
+        47.61057123
        ],
        [
-        -122.33335694,
-        47.61039872
+        -122.33335006,
+        47.61054224
        ]
       ]
      ]
@@ -30661,7 +30685,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west, low range along the south side. It stood between Sixth and Seventh, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a white house here, gable to the west with a low part on the north. Glover draws the low part on the south. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East and south walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30674,24 +30698,24 @@
      [
       [
        [
-        -122.33306214,
-        47.61065509
+        -122.33330931,
+        47.61067977
        ],
        [
-        -122.33308644,
-        47.61068088
+        -122.33327359,
+        47.61064184
        ],
        [
-        -122.33313579,
-        47.61065962
+        -122.33322872,
+        47.61066117
        ],
        [
-        -122.3331115,
-        47.61063382
+        -122.33326445,
+        47.6106991
        ],
        [
-        -122.33306214,
-        47.61065509
+        -122.33330931,
+        47.61067977
        ]
       ]
      ]
@@ -30704,7 +30728,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a small shed. It stood between Sixth and Seventh, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a small shed here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30717,48 +30741,24 @@
      [
       [
        [
-        -122.33291886,
-        47.61028704
+        -122.33282878,
+        47.61026507
        ],
        [
-        -122.33277595,
-        47.61013533
+        -122.33276447,
+        47.6101968
        ],
        [
-        -122.33271762,
-        47.61016046
+        -122.33269717,
+        47.61022579
        ],
        [
-        -122.33286054,
-        47.61031217
+        -122.33276148,
+        47.61029407
        ],
        [
-        -122.33291886,
-        47.61028704
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.33282534,
-        47.6101727
-       ],
-       [
-        -122.33278604,
-        47.61013098
-       ],
-       [
-        -122.33274118,
-        47.61015031
-       ],
-       [
-        -122.33278048,
-        47.61019203
-       ],
-       [
-        -122.33282534,
-        47.6101727
+        -122.33282878,
+        47.61026507
        ]
       ]
      ]
@@ -30771,7 +30771,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a long house of one and a half storeys, centre gable and porches to the west. It stood between Sixth and Seventh, Union and University. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. It draws a long house with a centre gable. A plate of 1882 shows a house of one and a half storeys here with its roof carried over a porch. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: That this is the same house. East and south walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30838,7 +30838,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low house with gables to the west and south. It stood between Seventh and Eighth, Pine and Pike. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a low house with gables to the west and south. It stood between Seventh and Eighth, Pine and Pike. Two plates of 1882 show no house at this place. It was gone by then, or the print is wrong by a block. It stays because the print has it. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30851,48 +30851,48 @@
      [
       [
        [
-        -122.33283078,
-        47.61206169
+        -122.33308732,
+        47.6119373
        ],
        [
-        -122.33276146,
-        47.61198811
+        -122.33303373,
+        47.61188041
        ],
        [
-        -122.33267846,
-        47.61202387
+        -122.332944,
+        47.61191907
        ],
        [
-        -122.33274777,
-        47.61209745
+        -122.33299759,
+        47.61197596
        ],
        [
-        -122.33283078,
-        47.61206169
+        -122.33308732,
+        47.6119373
        ]
       ]
      ],
      [
       [
        [
-        -122.33280114,
-        47.61201517
+        -122.33311541,
+        47.61198385
        ],
        [
-        -122.33277184,
-        47.61198407
+        -122.33307611,
+        47.61194213
        ],
        [
-        -122.33271688,
-        47.61200775
+        -122.33300881,
+        47.61197113
        ],
        [
-        -122.33274618,
-        47.61203885
+        -122.33304811,
+        47.61201285
        ],
        [
-        -122.33280114,
-        47.61201517
+        -122.33311541,
+        47.61198385
        ]
       ]
      ]
@@ -30905,7 +30905,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low house with gables to the west and south. It stood between Seventh and Eighth, Pine and Pike. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. It draws two low houses near Eighth and Pike. A plate of 1882 shows one, 25 m nearer than he sets it, gable to the west with a lower part on the north. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: That this is the same house. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -30991,7 +30991,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low house, gable to the west. It stood between Fifth and Sixth, Union and University. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a low house, gable to the west. It stood between Fifth and Sixth, Union and University. Two plates of 1882 cover this place, but trees or bushes hide the ground and no roof can be named as this house. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -31034,7 +31034,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west. It stood between Fifth and Sixth, Union and University. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west. It stood between Fifth and Sixth, Union and University. Two plates of 1882 cover this place, but trees or bushes hide the ground and no roof can be named as this house. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -31077,7 +31077,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west, low porch. It stood between Fifth and Sixth, Union and University. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west, low porch. It stood between Fifth and Sixth, Union and University. Two plates of 1882 cover this place, but trees or bushes hide the ground and no roof can be named as this house. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -31364,7 +31364,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low house, two gables to the west. It stood between Seventh and Eighth, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a low house, two gables to the west. It stood between Seventh and Eighth, Pike and Union. Two plates of 1882 show no house at this place. It was gone by then, or the print is wrong by a block. It stays because the print has it. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -31377,24 +31377,48 @@
      [
       [
        [
-        -122.33200557,
-        47.610953
+        -122.33211517,
+        47.6111564
        ],
        [
-        -122.33192257,
-        47.61098877
+        -122.33201422,
+        47.61119989
        ],
        [
-        -122.33199617,
-        47.6110669
+        -122.33208211,
+        47.61127196
        ],
        [
-        -122.33207917,
-        47.61103114
+        -122.33218306,
+        47.61122846
        ],
        [
-        -122.33200557,
-        47.610953
+        -122.33211517,
+        47.6111564
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33213353,
+        47.61115915
+       ],
+       [
+        -122.33212232,
+        47.61116398
+       ],
+       [
+        -122.33215805,
+        47.61120191
+       ],
+       [
+        -122.33216926,
+        47.61119708
+       ],
+       [
+        -122.33213353,
+        47.61115915
        ]
       ]
      ]
@@ -31407,7 +31431,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low house, porch to the south. It stood between Seventh and Eighth, Pike and Union. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a white house with two gables near here. The place comes from its feet, to about 6 m. The map of 1888 has another house to the south of it. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: That this is the same house. South front. Heights.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -31420,24 +31444,24 @@
      [
       [
        [
-        -122.33135654,
-        47.61089511
+        -122.33137369,
+        47.61091331
        ],
        [
-        -122.33139084,
-        47.61093152
+        -122.33148586,
+        47.61086499
        ],
        [
-        -122.33144917,
-        47.61090639
+        -122.33140725,
+        47.61078154
        ],
        [
-        -122.33141487,
-        47.61086998
+        -122.33129509,
+        47.61082987
        ],
        [
-        -122.33135654,
-        47.61089511
+        -122.33137369,
+        47.61091331
        ]
       ]
      ]
@@ -31445,12 +31469,12 @@
    },
    "properties": {
     "id": "S1247",
-    "name": "Cottage at Eighth and Union (2)",
+    "name": "House at Eighth and Union",
     "district": "Pike valley",
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a cottage, gable to the west. It stood between Seventh and Eighth, Union and University. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. It draws a cottage here. A plate of 1882 shows a white house of two low storeys. The insurance map of 1888 has a building on this ground, which gives the line of its front. It is a double house on that map. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Whether it had this form in 1878. East and south walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -31463,24 +31487,24 @@
      [
       [
        [
-        -122.33126103,
-        47.61064725
+        -122.33140667,
+        47.61068049
        ],
        [
-        -122.33122673,
-        47.61061084
+        -122.33135665,
+        47.61062739
        ],
        [
-        -122.33113588,
-        47.61064998
+        -122.33126691,
+        47.61066605
        ],
        [
-        -122.33117018,
-        47.61068639
+        -122.33131693,
+        47.61071915
        ],
        [
-        -122.33126103,
-        47.61064725
+        -122.33140667,
+        47.61068049
        ]
       ]
      ]
@@ -31493,7 +31517,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a cottage, gable to the west, low front. It stood between Seventh and Eighth, Union and University. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a low white house in this direction. The distance comes from the ground, to about 10 m. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance from Eighth. Depth. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -31536,7 +31560,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low house, gable to the south, posts along the west front. It stood between Seventh and Eighth, Union and University. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a low house, gable to the south, posts along the west front. It stood between Seventh and Eighth, Union and University. Two plates of 1882 cover this place, but trees or bushes hide the ground and no roof can be named as this house. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -31646,7 +31670,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a cottage, gable to the west, small wing on the south. It stood between Seventh and Eighth, University and Seneca. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a cottage, gable to the west, small wing on the south. It stood between Seventh and Eighth, University and Seneca. Two plates of 1882 show no house at this place. It was gone by then, or the print is wrong by a block. It stays because the print has it. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -31689,7 +31713,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low house, gable to the south. It stood between Seventh and Eighth, University and Seneca. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a low house, gable to the south. It stood between Seventh and Eighth, University and Seneca. Two plates of 1882 show no house at this place. It was gone by then, or the print is wrong by a block. It stays because the print has it. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -31732,7 +31756,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a cottage, gable to the west. It stood between Seventh and Eighth, University and Seneca. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a cottage, gable to the west. It stood between Seventh and Eighth, University and Seneca. Two plates of 1882 show no house at this place. It was gone by then, or the print is wrong by a block. It stays because the print has it. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -31775,7 +31799,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a small low building, gable to the south. It stood between Seventh and Eighth, University and Seneca. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a small low building, gable to the south. It stood between Seventh and Eighth, University and Seneca. Two plates of 1882 show no house at this place. It was gone by then, or the print is wrong by a block. It stays because the print has it. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -31788,48 +31812,48 @@
      [
       [
        [
-        -122.33268938,
-        47.60942825
+        -122.33289465,
+        47.60968214
        ],
        [
-        -122.33259077,
-        47.60932357
+        -122.33283748,
+        47.60962146
        ],
        [
-        -122.33249992,
-        47.60936271
+        -122.33272531,
+        47.60966978
        ],
        [
-        -122.33259853,
-        47.6094674
+        -122.33278248,
+        47.60973047
        ],
        [
-        -122.33268938,
-        47.60942825
+        -122.33289465,
+        47.60968214
        ]
       ]
      ],
      [
       [
        [
-        -122.33269948,
-        47.6094239
+        -122.33291916,
+        47.6097249
        ],
        [
-        -122.33266018,
-        47.60938218
+        -122.33288343,
+        47.60968697
        ],
        [
-        -122.33260521,
-        47.60940586
+        -122.33277126,
+        47.6097353
        ],
        [
-        -122.33264452,
-        47.60944758
+        -122.33280699,
+        47.60977323
        ],
        [
-        -122.33269948,
-        47.6094239
+        -122.33291916,
+        47.6097249
        ]
       ]
      ]
@@ -31842,7 +31866,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, two gables to the west. It stood between Sixth and Seventh, Union and University. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. Two plates of 1882 show a white gable to the west here and a long low wing on the north. Glover draws two gables. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East and south walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -31909,7 +31933,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low house with gables to the west and south. It stood between Sixth and Seventh, Union and University. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a low house with gables to the west and south. It stood between Sixth and Seventh, Union and University. A plate of 1882 shows a small low house among bushes near this place. Its feet are hidden. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -31922,24 +31946,48 @@
      [
       [
        [
-        -122.3321655,
-        47.60977607
+        -122.33219128,
+        47.60993986
        ],
        [
-        -122.33209035,
-        47.60980845
+        -122.33213054,
+        47.60987538
        ],
        [
-        -122.33214966,
-        47.60987141
+        -122.33204081,
+        47.60991404
        ],
        [
-        -122.33222481,
-        47.60983903
+        -122.33210155,
+        47.60997852
        ],
        [
-        -122.3321655,
-        47.60977607
+        -122.33219128,
+        47.60993986
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33210811,
+        47.60988505
+       ],
+       [
+        -122.33209024,
+        47.60986608
+       ],
+       [
+        -122.33203416,
+        47.60989025
+       ],
+       [
+        -122.33205202,
+        47.60990921
+       ],
+       [
+        -122.33210811,
+        47.60988505
        ]
       ]
      ]
@@ -31952,7 +32000,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low house, gable and porch to the south. It stood between Sixth and Seventh, Union and University. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a white house here, gable to the west and a row of windows on the north. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East and south walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -31965,48 +32013,48 @@
      [
       [
        [
-        -122.33174443,
-        47.60935921
+        -122.33153067,
+        47.60940598
        ],
        [
-        -122.33178374,
-        47.60940093
+        -122.33159498,
+        47.60947426
        ],
        [
-        -122.33185889,
-        47.60936855
+        -122.3316735,
+        47.60944043
        ],
        [
-        -122.33181959,
-        47.60932683
+        -122.33160919,
+        47.60937216
        ],
        [
-        -122.33174443,
-        47.60935921
+        -122.33153067,
+        47.60940598
        ]
       ]
      ],
      [
       [
        [
-        -122.33171329,
-        47.60931376
+        -122.33151331,
+        47.60937081
        ],
        [
-        -122.33175259,
-        47.60935548
+        -122.33154189,
+        47.60940115
        ],
        [
-        -122.33181092,
-        47.60933035
+        -122.33160919,
+        47.60937216
        ],
        [
-        -122.33177162,
-        47.60928863
+        -122.33158061,
+        47.60934181
        ],
        [
-        -122.33171329,
-        47.60931376
+        -122.33151331,
+        47.60937081
        ]
       ]
      ]
@@ -32019,7 +32067,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west, low wing with a gable on the south. It stood between Sixth and Seventh, University and Seneca. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. It draws one and a half storeys with a lower wing on the south. Two plates of 1882 show two storeys, two rows of windows on the north, and the lower wing. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Whether it had this form in 1878. East front.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -32032,24 +32080,24 @@
      [
       [
        [
-        -122.3315359,
-        47.60930775
+        -122.33154782,
+        47.60928022
        ],
        [
-        -122.33158021,
-        47.60935478
+        -122.33159212,
+        47.60932725
        ],
        [
-        -122.33169686,
-        47.60930452
+        -122.33170877,
+        47.60927699
        ],
        [
-        -122.33165256,
-        47.60925749
+        -122.33166447,
+        47.60922996
        ],
        [
-        -122.3315359,
-        47.60930775
+        -122.33154782,
+        47.60928022
        ]
       ]
      ]
@@ -32075,24 +32123,24 @@
      [
       [
        [
-        -122.33211071,
-        47.60885748
+        -122.332176,
+        47.60893599
        ],
        [
-        -122.3320664,
-        47.60881045
+        -122.33213312,
+        47.60889048
        ],
        [
-        -122.33197555,
-        47.60884959
+        -122.33197609,
+        47.60895813
        ],
        [
-        -122.33201985,
-        47.60889662
+        -122.33201896,
+        47.60900365
        ],
        [
-        -122.33211071,
-        47.60885748
+        -122.332176,
+        47.60893599
        ]
       ]
      ]
@@ -32105,7 +32153,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, gable to the west, low porch. It stood between Sixth and Seventh, University and Seneca. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878. Two plates of 1882 show a dark house with a white gable to the west over a porch. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East and south walls. Height.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -32258,7 +32306,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys with gables to the west and south, porch between. It stood between Sixth and Seventh, University and Seneca. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys with gables to the west and south, porch between. It stood between Sixth and Seventh, University and Seneca. Two plates of 1882 show a gabled house within about 10 m of this place. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -32325,7 +32373,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys with gables to the west and south. It stood between Sixth and Seventh, University and Seneca. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys with gables to the west and south. It stood between Sixth and Seventh, University and Seneca. Two plates of 1882 show no house at this place. It was gone by then, or the print is wrong by a block. It stays because the print has it. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },

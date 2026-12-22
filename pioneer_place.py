@@ -343,8 +343,9 @@ def build_place(t):
   x,y=frame(u,v)
   # Preserve the other seeded trees when clearing the James cartway
   # and the new shop porches and alley at block 28.
-  # J, S and T show no green trees on the logged slopes of First Hill.
-  plant=not (-275<a<-231 and -601<b<-584) and not any(inside(a,b,ring) for ring in glover.logged())
+  # J, S and T show no green trees on the logged slopes of First Hill,
+  # nor do the plates of 1882 above Denny Hill's foot.
+  plant=not (-275<a<-231 and -601<b<-584) and not any(inside(a,b,ring) for ring in glover.logged()+glover.ground('open'))
   # Nor before the church in J and T, where only bushes stand among the houses.
   if hypot(a+161.3,b+677.7)<1:plant=False
   if -190<a<-170 and -656<b<-646:h*=.4
