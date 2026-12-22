@@ -1,7 +1,8 @@
 import * as T from "three";
 
 // Streets, clearings and yards beyond the surveyed streets, from glover.py.
-// A mask over the ground, red for wagon tracks and green for cleared land.
+// A mask over the ground, red for wagon tracks and worn earth, green for
+// cleared land and blue for brush, burnt and logged ground.
 const [left, bottom, wide, high] = [-1400, -1000, 2400, 2800], scale = 0.75;
 export const bounds = new T.Vector4(left, bottom, wide, high);
 
@@ -29,7 +30,7 @@ export function growth({ roads, cleared }, parts) {
   };
 }
 
-export function mask({ roads, cleared }, parts) {
+export function mask({ roads, cleared, worn, rough }, parts) {
   const canvas = document.createElement("canvas");
   canvas.width = wide * scale;
   canvas.height = high * scale;
@@ -72,6 +73,24 @@ export function mask({ roads, cleared }, parts) {
       g.lineWidth = width * w;
       g.stroke();
     }
+  // Earth worn bare, from yards.py, fades out like the tracks.
+  for (const { points, width, wear } of worn)
+    for (const [w, c] of [[1.3, 0.45], [1.1, 0.75], [0.85, 1]]) {
+      trace(points);
+      g.strokeStyle = `rgb(${Math.round(wear * c)},0,0)`;
+      g.lineWidth = width * w;
+      g.stroke();
+    }
+  // Brush, burnt and logged ground is darker, with a soft edge.
+  for (const { ring, dark } of rough) {
+    trace([...ring, ring[0]]);
+    for (const [w, c] of [[18, 0.3], [11, 0.55], [5, 0.8], [0.1, 1]]) {
+      g.strokeStyle = g.fillStyle = `rgb(0,0,${Math.round(dark * c)})`;
+      g.lineWidth = w;
+      g.stroke();
+    }
+    g.fill();
+  }
   const texture = new T.CanvasTexture(canvas);
   texture.flipY = false;
   texture.colorSpace = T.NoColorSpace;

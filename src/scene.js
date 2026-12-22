@@ -86,6 +86,17 @@ function woodland(trees, material, scene) {
     const h = s * (conifer ? 20 : brush ? 1.3 : 10),
       w = s * (conifer ? 3.2 : brush ? 1 : 3.1);
     const ring = (a, r, v) => [x + r * Math.cos(a), y + r * Math.sin(a), z + v * h];
+    if (kind === "Young") {
+      // A low fir with its boughs down to the ground, in a few faces.
+      const wide = s * 0.24 * 10;
+      for (let i = 0; i < 4; i++)
+        for (let j = 0; j < 5; j++) {
+          const a = rot + i * 1.9 + j * 1.257 + rand() * 0.2, base = 0.04 + 0.22 * i;
+          const r = wide * (1 - base) * (0.8 + rand() * 0.5), low = base - 0.03 - rand() * 0.05;
+          face(ring(a, 0, Math.min(1, base + 0.36)), ring(a - 0.55, r, low), ring(a + 0.55, r, low), rand() > 0.5 ? 38 : 40);
+        }
+      continue;
+    }
     if (conifer) {
       const close = kind === "Evergreen",
         levels = close ? 27 : 15;
