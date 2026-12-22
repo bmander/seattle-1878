@@ -4799,24 +4799,24 @@
   "mesh": "town",
   "parts": [
    [
-    -557.46875,
-    -812.97982,
-    10.58,
-    7.38,
+    -557.24947,
+    -813.11952,
+    11.1,
+    7.55,
     -0.56723
    ],
    [
-    -559.90332,
-    -821.04477,
-    6.02,
-    8.84,
+    -560.17426,
+    -822.22384,
+    6.25,
+    10.95,
     -0.56723
    ],
    [
-    -570.28327,
-    -828.34785,
-    3.02,
-    10.84,
+    -570.5046,
+    -827.70886,
+    4.21,
+    7.83,
     -0.56723
    ]
   ],
@@ -4840,21 +4840,28 @@
   ],
   "walk": "felker",
   "source": "https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/2584",
-  "notes": "Built in 1853 and lost in the 1889 fire. Peiser’s circa 1880 print shows the five-bay Jackson Street front, crossed rails and east wing. The coal wharf view shows the west gable and returning gallery. The 1888 lodging footprint guides the ell. Yard, rear openings, shed extent and ground level are estimates."
+  "notes": "Built in 1853 and lost in the 1889 fire. Peiser’s circa 1880 print shows the five-bay Jackson Street front, crossed rails and east wing. The coal wharf view shows the west gable and returning gallery. The 1888 lodging footprint guides the ell. The view from the coal wharf railway, with the coal wharf view, fixes the rear wing, its shuttered south gable and the plank lean-to behind it. They agree with each other to a few pixels. The lean-to had been drawn too long and with a ridge. Yard, ground level and openings out of sight are estimates."
  },
  {
   "id": "S407",
-  "name": "Commercial · west gable dwelling",
+  "name": "Commercial · house with a gallery",
   "district": "Jackson Street",
   "stage": "control",
   "mesh": "town",
   "parts": [
    [
-    -548.48309,
-    -848.67202,
-    7.24,
+    -553.30086,
+    -851.33007,
+    6.24,
     11.46,
     -2.13803
+   ],
+   [
+    -559.91183,
+    -848.5116,
+    2.72,
+    3.75,
+    -0.56723
    ]
   ],
   "controls": [
@@ -4870,20 +4877,20 @@
   ],
   "walk": "yards",
   "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
-  "notes": "The west peak is picked in AL. The 1888 dwelling footprint helps set depth. Its presence in 1878 is uncertain."
+  "notes": "The west peak is measured in AL (point 226). Its surveyed distance does not fit AQ, which puts the peak about 5 m farther south. AL and AQ agree on the place used here to about 5 pixels. A clapboard addition stands against the gable, and a gallery runs along the south side. The depth toward the street is estimated from the 1888 dwelling. Its presence in 1878 is uncertain."
  },
  {
   "id": "S408",
-  "name": "Felker yard · low plank outbuilding",
+  "name": "Felker yard · low board shed",
   "district": "Jackson Street",
   "stage": "estimate",
   "mesh": "town",
   "parts": [
    [
-    -575.63477,
-    -835.85682,
-    5.2,
-    6.6,
+    -580.62042,
+    -844.24108,
+    5.1,
+    7.7,
     -0.56723
    ]
   ],
@@ -4894,21 +4901,28 @@
   ],
   "walk": "yards",
   "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
-  "notes": "Low service roof below the shed chimney in AL. The partition and depth are estimates."
+  "notes": "Low gabled board shed at the foot of AL. Both side eaves are visible there, and the west side in AQ. Floor estimated."
  },
  {
   "id": "S409",
-  "name": "King approach · cross-gabled workshop",
+  "name": "King approach · gabled board shed",
   "district": "Jackson Street",
   "stage": "estimate",
   "mesh": "town",
   "parts": [
    [
-    -566.72351,
-    -852.85725,
-    7.7,
-    11,
+    -562.37073,
+    -844.72194,
+    5.2,
+    4.9,
     -2.13803
+   ],
+   [
+    -565.54737,
+    -843.70603,
+    1.55,
+    2.7,
+    -0.56723
    ]
   ],
   "controls": [],
@@ -4918,7 +4932,7 @@
   ],
   "walk": "yards",
   "source": "https://viewfinder.bmander.com/world?sta=2Z7FHBCWTFGNS&focus=HH7ZPXYJ63YPU",
-  "notes": "Small dark gable between the shed and the ramp in AQ. Depth along the line of sight is assumed."
+  "notes": "Small gabled shed west of the white house in AL, with a lower annex on its west end. The gable also shows in AQ."
  },
  {
   "id": "S410",
@@ -4928,82 +4942,34 @@
   "mesh": "town",
   "parts": [
    [
-    -563.8339,
-    -871.77206,
-    10.7,
-    12.4,
-    -0.56723
-   ]
-  ],
-  "controls": [],
-  "views": [
-   "AS",
-   "AQ"
-  ],
-  "walk": "king",
-  "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "Dark double-door building with a roof flue at the left of AS. Its south face is placed against the landing."
- },
- {
-  "id": "S411",
-  "name": "King approach · yard shed",
-  "district": "Jackson Street",
-  "stage": "estimate",
-  "mesh": "town",
-  "parts": [
-   [
-    -554.13351,
-    -872.14201,
-    4.24,
-    6.23,
-    -0.56723
-   ]
-  ],
-  "controls": [],
-  "views": [
-   "AS"
-  ],
-  "walk": "king",
-  "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "The smaller roof behind the shore store in AS. Extent estimated."
- },
- {
-  "id": "S412",
-  "name": "East bank · white gable house",
-  "district": "Jackson Street",
-  "stage": "estimate",
-  "mesh": "town",
-  "parts": [
-   [
-    -528.90839,
-    -878.96381,
-    7.5,
-    10.4,
+    -565.09964,
+    -872.26995,
+    9.35,
+    14,
     -2.13803
    ]
   ],
   "controls": [],
   "views": [
-   "AS",
    "AQ"
   ],
-  "walk": "yards",
-  "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "The narrow two-storey white house at left in AS. The front is assumed close to the east fence line."
+  "walk": "king",
+  "source": "https://viewfinder.bmander.com/world?sta=2Z7FHBCWTFGNS&focus=HH7ZPXYJ63YPU",
+  "notes": "Dark board building with its west gable toward the wharf in AQ. A small door and two windows are visible. AL does not reach it. The length toward Commercial Street is estimated. Glover draws two long stores here; AQ shows one."
  },
  {
   "id": "S413",
-  "name": "East bank · low gable by the pier",
+  "name": "East bank · board barn by the pier",
   "district": "King Street",
   "stage": "estimate",
   "mesh": "town",
   "parts": [
    [
-    -536.93036,
-    -890.21576,
-    5.7,
-    8.8,
-    1.00356
+    -537.08603,
+    -894.74077,
+    7.3,
+    9.3,
+    -2.13803
    ]
   ],
   "controls": [],
@@ -5012,7 +4978,7 @@
   ],
   "walk": "king",
   "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "Pale gable and low wall immediately above the unfinished deck in AS. Function unknown."
+  "notes": "Dark gabled board barn at the left of AS, with a flue in the south slope. Glover draws a wide door toward Commercial. The stored camera of AS does not fit the near ground, so the place is good to about 5 metres."
  },
  {
   "id": "S414",
@@ -5022,11 +4988,11 @@
   "mesh": "town",
   "parts": [
    [
-    -534.53624,
-    -883.27516,
-    3.44,
-    5.7,
-    1.00356
+    -530.69938,
+    -899.04666,
+    3.2,
+    4.5,
+    -0.56723
    ]
   ],
   "controls": [],
@@ -5035,21 +5001,21 @@
   ],
   "walk": "yards",
   "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "Small near roof among the pickets at the end of the raised walk."
+  "notes": "Small shed with a south gable behind the barn in AS. Place approximate, like the barn."
  },
  {
   "id": "S415",
-  "name": "Commercial · paired south gables",
+  "name": "Commercial · north twin gable",
   "district": "Jackson Street",
   "stage": "estimate",
   "mesh": "town",
   "parts": [
    [
-    -484.39933,
-    -807.72133,
-    6.5,
-    12.4,
-    -0.56723
+    -474.62433,
+    -804.60546,
+    7.75,
+    10.3,
+    -2.13803
    ]
   ],
   "controls": [],
@@ -5058,21 +5024,21 @@
   ],
   "walk": "jackson",
   "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
-  "notes": "Eastern gable of the light cottages seen to the right of the Arlington in AL. Street setback based on the 1884 sheet."
+  "notes": "North one of two white gables right of the Arlington in AL. An arched porch faces Commercial Street. The front stands at the street line of the 1884 sheet, and the picture then gives its width and heights."
  },
  {
   "id": "S416",
-  "name": "Commercial · second gable",
+  "name": "Commercial · south twin gable",
   "district": "Jackson Street",
   "stage": "estimate",
   "mesh": "town",
   "parts": [
    [
-    -477.57847,
-    -811.82956,
-    7.66,
-    13.7,
-    -0.56723
+    -479.76091,
+    -812.66829,
+    8,
+    10.3,
+    -2.13803
    ]
   ],
   "controls": [],
@@ -5081,7 +5047,7 @@
   ],
   "walk": "jackson",
   "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
-  "notes": "Adjacent gable in AL. Occupant and construction date unresolved."
+  "notes": "South one of the two white gables in AL, with the same arched porch. Occupant and construction date unresolved."
  },
  {
   "id": "S417",
@@ -5108,27 +5074,26 @@
  },
  {
   "id": "S418",
-  "name": "Commercial · eastern boarding house",
+  "name": "Commercial · boarding house with a veranda",
   "district": "Jackson Street",
   "stage": "estimate",
   "mesh": "town",
   "parts": [
    [
-    -515.67694,
-    -865.69507,
-    10.74,
-    16.8,
+    -514.2194,
+    -865.08223,
+    7,
+    15,
     -2.13803
    ]
   ],
   "controls": [],
   "views": [
-   "AS",
    "AQ"
   ],
   "walk": "yards",
   "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "Larger building behind the small white house in AS. Footprint informed by the 1884 boarding house. Use in 1878 unknown."
+  "notes": "White west gable with two upper windows over a veranda, in AQ. The picture gives the width and height at the street line of the 1884 sheet, where a boarding house stands. The length follows that sheet."
  },
  {
   "id": "S419",
@@ -5174,10 +5139,10 @@
   "mesh": "town",
   "parts": [
    [
-    -454.99368,
-    -1005.24873,
+    -455.62501,
+    -998.21464,
     12.4,
-    30.6,
+    33,
     2.57436
    ]
   ],
@@ -5189,12 +5154,13 @@
    }
   ],
   "views": [
-   "AS",
+   "AQ",
+   "AT",
    "AU"
   ],
   "walk": "depot",
   "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "North ridge tip surveyed in the yard and Beacon Hill views. The length is read from the later Sanborn sheet."
+  "notes": "Long board shed with a row of windows. AQ gives both ends of its ridge and AT its south end, and they agree. Point 54, the north ridge tip, was measured in AS and AU at a weak angle and falls 6 metres too far south. AQ and AT also show a second, higher shed at the south end. It is left out, because no view before 1880 has it."
  },
  {
   "id": "S421",
@@ -5287,30 +5253,6 @@
   "walk": "works",
   "source": "https://viewfinder.bmander.com/world?sta=3IE6CZ3OOZ7FI&focus=PHEDH73K5YXK6",
   "notes": "Sign ends, eave and smokestack are anchored. Earlier works interpreted from the 1880 print. The later outer sawmill and tower are omitted."
- },
- {
-  "id": "S424",
-  "name": "Railway · yard store",
-  "district": "King Street",
-  "stage": "estimate",
-  "mesh": "town",
-  "parts": [
-   [
-    -522.55463,
-    -905.99026,
-    4.5,
-    7.6,
-    -2.13803
-   ]
-  ],
-  "controls": [],
-  "views": [
-   "AQ",
-   "AS"
-  ],
-  "walk": "king",
-  "source": "https://viewfinder.bmander.com/world?sta=2Z7FHBCWTFGNS&focus=HH7ZPXYJ63YPU",
-  "notes": "Small shed at the head of the pile deck. Length estimated from the railway yard view."
  },
  {
   "id": "S150",
