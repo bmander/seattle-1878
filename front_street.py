@@ -26,7 +26,7 @@ WALK = [(-230, -306.4, -303.1, -46.35), (-255, -306.4, -303.4, -46.45), (-265, -
 # front, depth, paint and upper windows. C, E and H give the limits. The points
 # 163, 87, 194, 174, 195 and 196 are corners of the tops.
 WEST = {
-    'S080': dict(y=(-549.7, -540.4), x=-329.25, top=-39.2, deep=7.8, paint=24, at=(-2.6, 0, 2.6), wide=1.05, high=2.3, brackets=5, hood=True, eave=1.6),
+    'S080': dict(y=(-549.7, -540.4), x=-329.25, top=-39.2, deep=11, paint=24, at=(-2.6, 0, 2.6), wide=1.05, high=2.3, brackets=5, hood=True, eave=1.6),
     'S1901': dict(y=(-535.4, -526.9), x=-329.4, top=-39.2, deep=7.8, paint=2, at=(-2.1, 2.0), wide=.8, high=2.1, hood=True, eave=1.9),
     'S079': dict(y=(-526.3, -516.9), x=-329.4, top=-38.6, deep=7.8, paint=1, at=(-2.2, 2.4), wide=.85, high=2.2, hood=True, slot=.2, eave=2.1),
     'S1069': dict(y=(-514.9, -508.3), x=-328.6, top=-38.6, deep=8, paint=2, at=(-1.6, 1.6), wide=.7, high=1.8, eave=1.8),
@@ -254,6 +254,44 @@ def low_shops(t):
     back.window(0, z+1, .9, 1.4)
 
 
+def market(t):
+    # S2024. H looks at the south side of this low shop with a hipped roof, next
+    # to the bracketed one. Its eave and its hip meet the line of the street front
+    # there. A board roof on posts goes round it, as far as the open roof that the
+    # map of 1884 draws at the same corner. H gives both boards and their words.
+    f = Front(t, -328.2, -583.4, E)
+    z = t.land(f.x, f.y)+.2
+    _, south, back, north = shell(f, 4.5, 8, z, -48.3, -46.65, 22, 4, hip=True)
+    south.start()
+    south.b(5, -1.6, -.04, z+.5, 3.6, .1, 1.7)
+    south.b(16, -1.6, -.2, z+.45, 3.8, .4, .08)
+    f.start()
+    f.b(5, .2, -.04, z+.3, 1.9, .1, 1.9)
+    x, far, y, end = -325.6, -336, -581.8, -592.7
+    wall, low, high = -585.65, -48.95, -48.5
+    t.rotate()
+    t.chunk()
+    t.face(16, (x, y, low), (f.x, y, high), (f.x, wall, high), (x, end, low))
+    t.face(16, (x, end, low), (f.x, wall, high), (far, wall, high), (far, end, low))
+    t.box(16, x, (y+end)/2, low-.2, .1, y-end, .19)
+    t.box(16, (x+far)/2, end, low-.2, x-far, .1, .19)
+    posts = [(x, y-.1), (x, -585.3), (x, -589), (x, end), (-327.8, end), (-330.3, end), (-332.8, end), (far, end)]
+    for a, b in posts:
+        h = t.land(a, b)
+        t.box(16, a, b, h-.2, .16, .16, low-h)
+        t.block(a, b, .2, .2)
+    for (a, b), (c, d) in zip(posts[3:], posts[4:]):
+        t.box(1, (a+c)/2, b, t.land(a, b)+1, abs(c-a), .06, .14)
+    for word, a, w, v, top, high in (('UNION MARKET', -329.0, 1.9, -592.9, -46.1, .42), ('UNION MARKET', -328.9, 2.1, -591.2, -49.2, .42)):
+        t.box(1 if top > -48 else 22, a, v, top-high-.05, w+.12, .07, high+.1)
+        t.bins[t.tile][2].append([word, a, v-.05, top, 'S', w, high, 0])
+    for a, top, lean in ((-327.85, -45.1, 0), (-327.2, -45.9, .25)):
+        h = t.land(a, -593)
+        t.pole(39, (a, -593, h-.3), (a+lean, -593, top), .13, .1)
+        t.block(a, -593, .28, .28)
+    t.chunk()
+
+
 def corner(t):
     # S1902. C, H and R meet within half a metre on the south-west corner of this
     # white shop at Front and Cherry. R looks at its south wall in January 1880.
@@ -307,7 +345,7 @@ def hardware(t):
     f.start()
     f.b(24, 0, .06, top-1.9, w, .22, 1.9)
     f.b(4, 0, -.05, top-.08, w+.2, .4, .14)
-    f.b(22, 1.3, .02, top, 7.1, .16, 1.7)
+    f.b(22, 1.3, .02, top, 7.1, .16, 2.2)    # Between C and H, which differ by 1 m
     display(f, w, z, 4, True)
     # A low roof on bent braces stands over a deck, with the upper windows between.
     floor, out, roof = -44.05, 2.5, -42.65
@@ -369,6 +407,7 @@ def build(t):
     for key, q in WEST.items():
         shop(t, q)
     low_shops(t)
+    market(t)
     corner(t)
     strip(t)
     hardware(t)

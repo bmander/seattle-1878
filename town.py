@@ -567,8 +567,8 @@ for i,w,d,side,floors,rise in [
    for _ in range(4):rand.randrange(5)
    rand.randrange(3)
   continue
- if i in (186,245,255,334):
-  # Built in measured.py. Keep the draws of its former trim and glass.
+ if i in (186,245,255,258,334):
+  # Built in measured.py, or in houses/campus.json for 258. Keep the draws of its former trim and glass.
   rand.randrange(4)
   for _ in range(4):rand.randrange(5)
   rand.randrange(3)
@@ -576,17 +576,6 @@ for i,w,d,side,floors,rise in [
  floor=land(x,y)+.32
  house(xx,yy,w,d,side,floors,'barn' if i==90 else '',color=2 if i!=90 else 18,custom=(floor,z,rise))
 
- if i==258:
-  chunk()
-  for sign in [-1,1]:
-   for j in range(4):
-    u=xx+d*((j+.5)/4-.5);v=y+sign*(w*.5+.06)
-    for k in range(floors):
-     q=floor+(k+.21)*(z-rise-.1-floor)/floors
-     box(5,u,v,q-.07,1.14,.12,1.97)
-     a=v+.08*sign
-     face(9 if (i+j+k*2)%6==0 else 6,(u-.46,a,q),(u+.46,a,q),(u+.46,a,q+1.8),(u-.46,a,q+1.8),uv=True)
-     box(1,u,a,q-.11,1.29,.12,.12)
  # Keep a few dark sashes visible at panorama distance.
  chunk()
  if side=='W' and i!=90:
@@ -940,7 +929,8 @@ def fir(x,y,s):
 # their old place here, or every later draw would change.
 sown=[lot for lot in footprints if tuple(lot[:2]) not in {(-233.89223,-203.37366),(-243.14223,-202.72366)}]+[
  (-234.08223,-204.25366,16,11,0),(-249.86729,-331.10878,12,10.1,0),(-94.08766,-247.19307,16,14,0),
- (-301.42,-481,9,17.68,0),(150.7295,-245.21071,14,13,0),(-294.35122,-241.24609,12,8.1,0)]
+ (-301.42,-481,9,17.68,0),(150.7295,-245.21071,14,13,0),(-294.35122,-241.24609,12,8.1,0),
+ (-281.11142,-99.23022,15,11,0)]
 def outside(x,y):
  return (x< -148 or y< -114 or y>116 or x>110) and not (-311<x<-288 and -595<y<-570) and not (-191<x<-165 and -593<y<-568) and not cherry.replaced(x,y) and rd(x,y)>2.7 and not any(abs(x-a)<w/2+3 and abs(y-b)<d/2+3 for a,b,w,d,_ in sown)
 for i in range(1090):

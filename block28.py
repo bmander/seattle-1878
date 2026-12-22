@@ -290,6 +290,6 @@ def grounds(t):
            (-277.6,-532.85,6.52),(-287.2,-552.6,5.12),(-243,-572.3,6.44)]
     for j,(x,y,h) in enumerate(trees):
         tree(t,x,y,h,j%8,.38)
-    tree(t,-311.59,-584.5,6.5,3,.25)    # A slim one beside it in H
+    tree(t,-311.59,-584.5,9.5,3,.2)     # A slim one beside it in H, bare below the shared crown
     t.rotate()
     t.chunk()
