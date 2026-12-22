@@ -267,6 +267,11 @@
   "points": [
    [-1300, 876], [-1080, 840], [-940, 793], [-820, 738], [-755, 701], [-717, 686], [-630, 635], [-530, 585], [-496, 569],
    [-448, 558], [-410, 560], [-365, 532], [-280, 400], [-180, 258]]},
+ "first_trestle": {
+  "note": "[u, v] of the Seattle and Walla Walla line of 1877. The bend and the piles from AU, the run beyond v=-800 from W, both met at the deck of the yard. Relaid on the shore by October 1880, AS.",
+  "points": [
+   [150, -412], [170, -436], [205, -457], [267, -479], [347, -515], [409, -551], [462, -608], [498, -680], [516, -765], [528, -880],
+   [556, -1040], [598, -1250], [614, -1399], [634, -1597], [655, -1730]]},
  "contours": {
   "note": "[u, v, elevation]. Broad interfluves beyond visible cuts, and intermediate contours where there are no surviving optical points. Keep the nose falling away from AU.",
   "points": [

@@ -242,7 +242,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
   const plants = city.foliage.filter(([kind]) => !WOOD.includes(kind));
   planting(plants.filter(close), material, scene);
   timber(city.foliage.filter(([kind]) => WOOD.includes(kind)), material, scene);
-  const { render: landscape, cover } = horizon(
+  const { render: landscape, slopes, cover } = horizon(
     shore, ranges, probe, material.uniforms, slope, city, plants.filter(p => !close(p)));
   scene.add(...cover);
   function renderWorld(eye) {
@@ -314,6 +314,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
         pose.photo?.j,
       );
 
+    slopes(pose.photo);
     material.uniforms.visibility.value = pose.photo
       ? panorama
         ? 1

@@ -2520,7 +2520,9 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   const { beacon } = await import("./src/beacon.js");
   const buffer = new Uint8Array(z.gunzipSync(fs.readFileSync("public/distance/beacon.gz")));
   const scene = new t.Scene();
-  const { bounds, grove } = beacon(buffer, scene, "");
+  const { bounds, forest, grove, show } = beacon(buffer, scene, "");
+  assert(forest.length>4*3000 && forest.every(Number.isFinite));
+  show("logged");
   const mesh = scene.children[0];
   const camera = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos.find(p=>p.letter==="AU");
   const [x, y, h] = camera.cam;

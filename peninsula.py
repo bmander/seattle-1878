@@ -217,18 +217,7 @@ def build(t,frame,register,barrier,cp,g):
  # A deck at the foot of the shore store and piled service yards.
  deck(-28,-350,-10,-350,10.4,-51.14,None,True)
  deck(9.8,-347.95,41,-347.95,7.65,z,None,True)
- # Visible continuation of the railway over the flats, beyond the walk.
- # AU and Beacon Hill 4 give a straighter run over the flats.
- # The offshore curve continues from u=410 in beacon.py.
- for j in range(63):
-  u=158+4*j;a=u+4
-  def axis(X):return -375.1-.0014*max(0,X-335)**2
-  v=axis(u);b=axis(a)
-  for side in [-1,1]:
-   pole(22,(u,v+side*1.48,-55.5),(u,v+side*1.48,z),.183)
-   pole(16,(u,v+side*1.48,z-.23),(a,b+side*1.48,z-.23),.194,None,4)
-   pole(5,(u,v+side*.465,z+.1),(a,b+side*.465,z+.1),.065,None,4)
-  F(22,p(u,v-1.81,z),p(a,b-1.81,z),p(a,b+1.81,z),p(u,v+1.81,z))
+ # The railway leaves the yard over the flats, beyond the walk, in beacon.py.
  # The covered car is visible in Peiser. Place it on the north track.
  # Body details borrow common narrow-gauge joinery.
  X,Y=18,-373.04

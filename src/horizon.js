@@ -1,4 +1,4 @@
-import { beacon } from "./beacon.js";
+import { beacon, slopeState } from "./beacon.js";
 import { bounds as reach, growth, mask } from "./outskirts.js";
 // World-space backdrop. The distance pass has its own depth buffer range so
 // a ridge a hundred kilometres away doesn't cost precision on a nearby window.
@@ -183,6 +183,7 @@ function addGrove(scene, material, items) {
   o.name = "Fir cover";
   o.renderOrder = 2;
   scene.add(o);
+  return o;
 }
 // A single world-space upper bound for the speculative trees and the
 // duplicate low-resolution strip behind First Hill. The walkable terrain,
@@ -285,8 +286,10 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
               s = rand(),
               xx = X - r * (X - x[a - 1]),
               yy = Y - s * (Y - y[b - 1]);
+            // V, W and AS put the tree tops of Beacon Hill 40 to 45 m up.
             const height =
-              (0.5 + rand() * 0.84) * (17 + 12 * density) * Math.min(1, 0.7 + beyond / 420);
+              (0.5 + rand() * 0.84) * (17 + 12 * density) * Math.min(1, 0.7 + beyond / 420) *
+              (1 + 0.55 * T.MathUtils.smoothstep(-yy, 1000, 1500));
             const base =
               z * (1 - Math.max(r, s)) +
               u * Math.max(0, r - s) +
@@ -435,7 +438,13 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   }`,
   });
   const patch = beacon(slope, scene, fractal + air);
-  addGrove(scene, trees, patch.grove);
+  const forest = addGrove(scene, trees, patch.forest), logged = addGrove(scene, trees, patch.grove);
+  function slopes(photo) {
+    const state = slopeState(photo);
+    patch.show(state);
+    forest.visible = state !== "logged";
+    logged.visible = !forest.visible;
+  }
   // Far plants stand in both passes, so that those before a house cover it.
   const groves = {};
   for (const [kind, x, y, z, h] of plants) {
@@ -527,5 +536,5 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     renderer.render(scene, camera);
     if (eye.position.z <= -city.place.gasworks.ys[0]) renderer.clearDepth();
   }
-  return { render, cover: [...cover, near] };
+  return { render, slopes, cover: [...cover, near] };
 }

@@ -50329,6 +50329,694 @@
     "notes": "V, a photograph of about 1880, shows a low pale shed in the yard below Third, beside a taller one. The 1884 plan has a cluster of small sheds on this spot. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: South side. East part.",
     "source": ""
    }
+  },
+  {
+   "type": "Feature",
+   "id": "S1792",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.3380412,
+        47.6093092
+       ],
+       [
+        -122.33805335,
+        47.60932209
+       ],
+       [
+        -122.33807466,
+        47.60931291
+       ],
+       [
+        -122.33806251,
+        47.60930001
+       ],
+       [
+        -122.3380412,
+        47.6093092
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1792",
+    "name": "Small gabled shed in the yard below Third",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "V, a photograph of about 1880, shows a small gabled shed east of the outhouse in the yard south of Pike. The 1884 plan has a shed near this spot. A fence hides its foot. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back. Floor.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1793",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33821188,
+        47.60934977
+       ],
+       [
+        -122.33822422,
+        47.60934445
+       ],
+       [
+        -122.33821636,
+        47.60933611
+       ],
+       [
+        -122.33820402,
+        47.60934142
+       ],
+       [
+        -122.33821188,
+        47.60934977
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1793",
+    "name": "Outhouse in the yard south of Pike",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "V, a photograph of about 1880, shows an outhouse of upright boards with a tall dark door, at the corner of the yard south of Pike. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1794",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33807332,
+        47.60929056
+       ],
+       [
+        -122.33813613,
+        47.6092635
+       ],
+       [
+        -122.33810898,
+        47.60923467
+       ],
+       [
+        -122.33804616,
+        47.60926173
+       ],
+       [
+        -122.33807332,
+        47.60929056
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1794",
+    "name": "Low shed with windows in the yard below Third",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "V, a photograph of about 1880, shows a long low shed with three openings in its north wall, west of the small gabled shed. A fence hides its foot. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back. Floor.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1795",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33798158,
+        47.60923837
+       ],
+       [
+        -122.33802869,
+        47.60921807
+       ],
+       [
+        -122.33799582,
+        47.60918318
+       ],
+       [
+        -122.33794871,
+        47.60920348
+       ],
+       [
+        -122.33798158,
+        47.60923837
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1795",
+    "name": "Shed with a pale roof below Third",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "V, a photograph of about 1880, shows a shed of boards with a broad pale roof behind the low sheds of this yard. The 1884 plan has two sheds side by side near this spot. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1796",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33807867,
+        47.60914642
+       ],
+       [
+        -122.33813587,
+        47.60912177
+       ],
+       [
+        -122.33810586,
+        47.60908991
+       ],
+       [
+        -122.33804865,
+        47.60911456
+       ],
+       [
+        -122.33807867,
+        47.60914642
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1796",
+    "name": "Boarded shed behind the cottage at Second and Pike",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "V",
+    "notes": "V, a photograph of about 1880, shows a long low shed of upright boards under a pale roof, next to two small sheds. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1797",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33925445,
+        47.60880514
+       ],
+       [
+        -122.33927688,
+        47.60879547
+       ],
+       [
+        -122.33926402,
+        47.60878182
+       ],
+       [
+        -122.33924159,
+        47.60879148
+       ],
+       [
+        -122.33925445,
+        47.60880514
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1797",
+    "name": "White shed at the end of the lane",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows a small white shed at the north end of the grey board fence between Union and Pike. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back. Roof.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1798",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33903041,
+        47.60833965
+       ],
+       [
+        -122.33907976,
+        47.60831839
+       ],
+       [
+        -122.33904832,
+        47.60828501
+       ],
+       [
+        -122.33899897,
+        47.60830627
+       ],
+       [
+        -122.33903041,
+        47.60833965
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1798",
+    "name": "Small white building with a hipped roof north of Union",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows a small white building with a dark hipped roof behind the garden north of Union. The roof of a nearer house hides its west side. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: West side. Openings.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1799",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33803839,
+        47.60648807
+       ],
+       [
+        -122.33808841,
+        47.60654117
+       ],
+       [
+        -122.33814674,
+        47.60651604
+       ],
+       [
+        -122.33809671,
+        47.60646294
+       ],
+       [
+        -122.33803839,
+        47.60648807
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1799",
+    "name": "Boarded gable on the bay side of Front",
+    "district": "Seneca and University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows the gable of a building of bare boards against the water, on the bay side of Front below University. Trees and a roof hide its foot. The 1884 plan has houses along this edge. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Exact distance. Foot. Length.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1800",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33783995,
+        47.60684071
+       ],
+       [
+        -122.33788594,
+        47.6068209
+       ],
+       [
+        -122.33785664,
+        47.6067898
+       ],
+       [
+        -122.33781065,
+        47.60680961
+       ],
+       [
+        -122.33783995,
+        47.60684071
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1800",
+    "name": "White gable at University Street",
+    "district": "Seneca and University",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows a small steep white gable above the wing of the Denny house. It stands before the narrow house south of University. The wing hides the rest. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Exact distance. Foot. Length.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1801",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33978365,
+        47.60931084
+       ],
+       [
+        -122.33980945,
+        47.60929973
+       ],
+       [
+        -122.33978802,
+        47.60927697
+       ],
+       [
+        -122.33976222,
+        47.60928809
+       ],
+       [
+        -122.33978365,
+        47.60931084
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1801",
+    "name": "Lean-to in the yard behind the gable at Pike",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows a lean-to with a sloping roof of wide boards against the yard fence. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Floor.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1802",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33981184,
+        47.60942028
+       ],
+       [
+        -122.33982754,
+        47.60941351
+       ],
+       [
+        -122.3398061,
+        47.60939075
+       ],
+       [
+        -122.3397904,
+        47.60939752
+       ],
+       [
+        -122.33981184,
+        47.60942028
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1802",
+    "name": "Board shed in the garden north of Pike",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows a low shed with a roof of wide boards behind the pickets of the next lot. It is the first of a row of three. The fence hides its foot. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back. Floor.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1803",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33983371,
+        47.60941085
+       ],
+       [
+        -122.33986512,
+        47.60939732
+       ],
+       [
+        -122.33984368,
+        47.60937456
+       ],
+       [
+        -122.33981227,
+        47.6093881
+       ],
+       [
+        -122.33983371,
+        47.60941085
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1803",
+    "name": "Board shed in the garden north of Pike",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows a low shed with a roof of wide boards behind the pickets of the next lot. It is the middle one of a row of three. The fence hides its foot. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back. Floor.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1804",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33992008,
+        47.60937364
+       ],
+       [
+        -122.33994363,
+        47.60936349
+       ],
+       [
+        -122.3399222,
+        47.60934074
+       ],
+       [
+        -122.33989864,
+        47.60935088
+       ],
+       [
+        -122.33992008,
+        47.60937364
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1804",
+    "name": "Board shed in the garden north of Pike",
+    "district": "Pike valley",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows a low shed with a roof of wide boards behind the pickets of the next lot. It stands apart at the west end of the row. The fence hides its foot. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Back. Floor.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1805",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33977486,
+        47.60825779
+       ],
+       [
+        -122.33981917,
+        47.60830482
+       ],
+       [
+        -122.33987749,
+        47.60827969
+       ],
+       [
+        -122.33983319,
+        47.60823266
+       ],
+       [
+        -122.33977486,
+        47.60825779
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1805",
+    "name": "Dark shed on the bluff below Pike",
+    "district": "Front and Pike",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows a dark shed of boards with a gable, beside the white pair of houses on the bay side of Front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: West end. Piles.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1806",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33988167,
+        47.60827576
+       ],
+       [
+        -122.33996468,
+        47.60824
+       ],
+       [
+        -122.3399218,
+        47.60819448
+       ],
+       [
+        -122.3398388,
+        47.60823024
+       ],
+       [
+        -122.33988167,
+        47.60827576
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1806",
+    "name": "Open shed on the bluff below Pike",
+    "district": "Front and Pike",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "W",
+    "notes": "W, a photograph of about 1880, shows a long pale roof on short posts next to the dark shed, over the edge of the bluff. It runs out of the frame. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: West end. Piles.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1807",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32681924,
+        47.60597303
+       ],
+       [
+        -122.32673706,
+        47.6058858
+       ],
+       [
+        -122.32668098,
+        47.60590996
+       ],
+       [
+        -122.32676315,
+        47.6059972
+       ],
+       [
+        -122.32681924,
+        47.60597303
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1807",
+    "name": "Low shed behind a white fence on the hill",
+    "district": "Upper First Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "S",
+    "notes": "S, a photograph of 1880 to 1881, shows a long low roof on the hill behind a white fence, among cleared ground. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Walls. Depth. Use.",
+    "source": ""
+   }
   }
  ]
 }
