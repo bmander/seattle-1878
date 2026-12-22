@@ -8470,5 +8470,371 @@
   "mesh": "town",
   "source": "https://www.loc.gov/item/75696660/",
   "mapDetail": "survey/block28/glover.jpg"
+ },
+ {
+  "id": "S1720",
+  "name": "Hipped house on Beacon Hill",
+  "district": "Beacon Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 289,
+    "id": "4C466RGQKTXMO",
+    "feature": "b1"
+   },
+   {
+    "i": 30,
+    "id": "35FHN2N2SRWIO",
+    "feature": "b1 ne corner"
+   },
+   {
+    "i": 31,
+    "id": "4MAVEVQYPS7WO",
+    "feature": "b1 se corner"
+   }
+  ],
+  "views": [],
+  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+  "parts": [
+   [
+    179.212,
+    -1805.417,
+    11.62,
+    13.58,
+    -0.56723
+   ],
+   [
+    194.829,
+    -1813.333,
+    5.1,
+    6.25,
+    -0.56723
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S1721",
+  "name": "House with a lean-to on Beacon Hill",
+  "district": "Beacon Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 28,
+    "id": "Z3M62ISZWUTJW",
+    "feature": "b0 west"
+   },
+   {
+    "i": 29,
+    "id": "AP3N32KHXH26K",
+    "feature": "b0 east"
+   }
+  ],
+  "views": [],
+  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+  "parts": [
+   [
+    164.94,
+    -1832.086,
+    9.141,
+    7.3,
+    -0.56723
+   ],
+   [
+    170.14,
+    -1829.102,
+    6.1,
+    4.02,
+    -0.56723
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S1722",
+  "name": "House with a porch wing on Beacon Hill",
+  "district": "Beacon Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 288,
+    "id": "JYNOSL4GSQ2TQ",
+    "feature": "b2"
+   }
+  ],
+  "views": [],
+  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+  "parts": [
+   [
+    133.772,
+    -1773.778,
+    10.9,
+    6.9,
+    -0.56723
+   ],
+   [
+    140.151,
+    -1775.025,
+    2.8,
+    5.45,
+    -0.56723
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S1723",
+  "name": "Gabled house above the bend",
+  "district": "Beacon Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 287,
+    "id": "7XSMUYSEFDDJ6",
+    "feature": "b3"
+   }
+  ],
+  "views": [],
+  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+  "parts": [
+   [
+    88.652,
+    -1744.897,
+    11.2,
+    7.45,
+    -0.56723
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S1724",
+  "name": "Long low house on the beach road",
+  "district": "Beacon Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 44,
+    "id": "QJSGPJTEKVXBW",
+    "feature": "b5"
+   }
+  ],
+  "views": [],
+  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+  "parts": [
+   [
+    -24.679,
+    -1487.031,
+    12.1,
+    8.17,
+    -0.56723
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S1725",
+  "name": "House with a low front on the beach road",
+  "district": "Beacon Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 42,
+    "id": "R3PD4ZXUP6A2E",
+    "feature": "b6"
+   }
+  ],
+  "views": [],
+  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+  "parts": [
+   [
+    -29.902,
+    -1497.652,
+    11.0,
+    8.13,
+    -0.56723
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S1726",
+  "name": "Wide low house on the beach road",
+  "district": "Beacon Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 41,
+    "id": "A4SRWPB52O54A",
+    "feature": "b7"
+   }
+  ],
+  "views": [],
+  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+  "parts": [
+   [
+    -41.345,
+    -1503.437,
+    11.5,
+    7.86,
+    -0.56723
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S1727",
+  "name": "Two-storey house at the lower bend",
+  "district": "Beacon Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 45,
+    "id": "EIZNRCTT7GHPE",
+    "feature": "b4"
+   }
+  ],
+  "views": [],
+  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+  "parts": [
+   [
+    -7.091,
+    -1526.036,
+    10.9,
+    7.65,
+    -0.56723
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S1728",
+  "name": "Shore shed on the beach road",
+  "district": "Beacon Hill",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "AU"
+  ],
+  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+  "parts": [
+   [
+    -74.649,
+    -1479.543,
+    8.14,
+    6.5,
+    -0.56723
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S1729",
+  "name": "Gabled house by the shore track",
+  "district": "Beacon Hill",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "AU"
+  ],
+  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+  "parts": [
+   [
+    -133.832,
+    -1438.756,
+    9.8,
+    7.7,
+    -0.56723
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S1730",
+  "name": "Cottage above the lower bend",
+  "district": "Beacon Hill",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "AU"
+  ],
+  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+  "parts": [
+   [
+    37.091,
+    -1565.491,
+    7.3,
+    9.6,
+    -0.56723
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S1731",
+  "name": "Shed on the shore below Beacon Hill",
+  "district": "Beacon Hill",
+  "stage": "control",
+  "controls": [
+   {
+    "i": 38,
+    "id": "EE6QWIAYJJEKW",
+    "feature": "b8 shore"
+   }
+  ],
+  "views": [],
+  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+  "parts": [
+   [
+    -155.664,
+    -1589.227,
+    8.3,
+    6.2,
+    -0.56723
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S1732",
+  "name": "Board shed by the switchback",
+  "district": "Beacon Hill",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "AU"
+  ],
+  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+  "parts": [
+   [
+    107.436,
+    -1715.773,
+    5.15,
+    7.3,
+    -0.56723
+   ]
+  ],
+  "mesh": "supplemental"
+ },
+ {
+  "id": "S1733",
+  "name": "South gable at the lower bend",
+  "district": "Beacon Hill",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "AU"
+  ],
+  "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+  "parts": [
+   [
+    6.956,
+    -1553.051,
+    11.5,
+    6.6,
+    -0.56723
+   ]
+  ],
+  "mesh": "supplemental"
  }
 ]

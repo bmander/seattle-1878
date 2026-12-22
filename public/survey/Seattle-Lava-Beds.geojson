@@ -14128,6 +14128,680 @@
   },
   {
    "type": "Feature",
+   "id": "S1720",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.31946897,
+        47.59502261
+       ],
+       [
+        -122.31931443,
+        47.59502261
+       ],
+       [
+        -122.31931443,
+        47.59514475
+       ],
+       [
+        -122.31946897,
+        47.59514475
+       ],
+       [
+        -122.31946897,
+        47.59502261
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.31919388,
+        47.595071
+       ],
+       [
+        -122.31912605,
+        47.595071
+       ],
+       [
+        -122.31912605,
+        47.59512721
+       ],
+       [
+        -122.31919388,
+        47.59512721
+       ],
+       [
+        -122.31919388,
+        47.595071
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1720",
+    "name": "Hipped house on Beacon Hill",
+    "district": "Beacon Hill",
+    "stage": "control",
+    "control_ids": "4C466RGQKTXMO 35FHN2N2SRWIO 4MAVEVQYPS7WO",
+    "views": "AU",
+    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1721",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.319422,
+        47.59477958
+       ],
+       [
+        -122.31930043,
+        47.59477958
+       ],
+       [
+        -122.31930043,
+        47.59484524
+       ],
+       [
+        -122.319422,
+        47.59484524
+       ],
+       [
+        -122.319422,
+        47.59477958
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.31936477,
+        47.5948421
+       ],
+       [
+        -122.31928365,
+        47.5948421
+       ],
+       [
+        -122.31928365,
+        47.59487825
+       ],
+       [
+        -122.31936477,
+        47.59487825
+       ],
+       [
+        -122.31936477,
+        47.5948421
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1721",
+    "name": "House with a lean-to on Beacon Hill",
+    "district": "Beacon Hill",
+    "stage": "control",
+    "control_ids": "Z3M62ISZWUTJW AP3N32KHXH26K",
+    "views": "AU",
+    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1722",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32019995,
+        47.59507306
+       ],
+       [
+        -122.32005499,
+        47.59507306
+       ],
+       [
+        -122.32005499,
+        47.59513512
+       ],
+       [
+        -122.32019995,
+        47.59513512
+       ],
+       [
+        -122.32019995,
+        47.59507306
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.32006563,
+        47.59510095
+       ],
+       [
+        -122.32002839,
+        47.59510095
+       ],
+       [
+        -122.32002839,
+        47.59514997
+       ],
+       [
+        -122.32006563,
+        47.59514997
+       ],
+       [
+        -122.32006563,
+        47.59510095
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1722",
+    "name": "House with a porch wing on Beacon Hill",
+    "district": "Beacon Hill",
+    "stage": "control",
+    "control_ids": "JYNOSL4GSQ2TQ",
+    "views": "U AU",
+    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1723",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32091442,
+        47.59507162
+       ],
+       [
+        -122.32076547,
+        47.59507162
+       ],
+       [
+        -122.32076547,
+        47.59513863
+       ],
+       [
+        -122.32091442,
+        47.59513863
+       ],
+       [
+        -122.32091442,
+        47.59507162
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1723",
+    "name": "Gabled house above the bend",
+    "district": "Beacon Hill",
+    "stage": "control",
+    "control_ids": "7XSMUYSEFDDJ6",
+    "views": "U AQ AT AU",
+    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1724",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32403426,
+        47.59647679
+       ],
+       [
+        -122.32387334,
+        47.59647679
+       ],
+       [
+        -122.32387334,
+        47.59655027
+       ],
+       [
+        -122.32403426,
+        47.59655027
+       ],
+       [
+        -122.32403426,
+        47.59647679
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1724",
+    "name": "Long low house on the beach road",
+    "district": "Beacon Hill",
+    "stage": "control",
+    "control_ids": "QJSGPJTEKVXBW",
+    "views": "AQ AT AU",
+    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1725",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32400963,
+        47.59637116
+       ],
+       [
+        -122.32386334,
+        47.59637116
+       ],
+       [
+        -122.32386334,
+        47.59644429
+       ],
+       [
+        -122.32400963,
+        47.59644429
+       ],
+       [
+        -122.32400963,
+        47.59637116
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1725",
+    "name": "House with a low front on the beach road",
+    "district": "Beacon Hill",
+    "stage": "control",
+    "control_ids": "R3PD4ZXUP6A2E",
+    "views": "AT AU",
+    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1726",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32409997,
+        47.59627319
+       ],
+       [
+        -122.32394703,
+        47.59627319
+       ],
+       [
+        -122.32394703,
+        47.59634389
+       ],
+       [
+        -122.32409997,
+        47.59634389
+       ],
+       [
+        -122.32409997,
+        47.59627319
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1726",
+    "name": "Wide low house on the beach road",
+    "district": "Beacon Hill",
+    "stage": "control",
+    "control_ids": "A4SRWPB52O54A",
+    "views": "AT AU",
+    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1727",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32355028,
+        47.59626825
+       ],
+       [
+        -122.32340532,
+        47.59626825
+       ],
+       [
+        -122.32340532,
+        47.59633705
+       ],
+       [
+        -122.32355028,
+        47.59633705
+       ],
+       [
+        -122.32355028,
+        47.59626825
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1727",
+    "name": "Two-storey house at the lower bend",
+    "district": "Beacon Hill",
+    "stage": "control",
+    "control_ids": "EIZNRCTT7GHPE",
+    "views": "AU",
+    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1728",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32462193,
+        47.59629962
+       ],
+       [
+        -122.32451367,
+        47.59629962
+       ],
+       [
+        -122.32451367,
+        47.59635808
+       ],
+       [
+        -122.32462193,
+        47.59635808
+       ],
+       [
+        -122.32462193,
+        47.59629962
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1728",
+    "name": "Shore shed on the beach road",
+    "district": "Beacon Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AU",
+    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1729",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32558826,
+        47.59631761
+       ],
+       [
+        -122.32545792,
+        47.59631761
+       ],
+       [
+        -122.32545793,
+        47.59638687
+       ],
+       [
+        -122.32558826,
+        47.59638687
+       ],
+       [
+        -122.32558826,
+        47.59631761
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1729",
+    "name": "Gabled house by the shore track",
+    "district": "Beacon Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AU",
+    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1730",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32274883,
+        47.5961737
+       ],
+       [
+        -122.32265174,
+        47.5961737
+       ],
+       [
+        -122.32265174,
+        47.59626004
+       ],
+       [
+        -122.32274883,
+        47.59626004
+       ],
+       [
+        -122.32274883,
+        47.5961737
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1730",
+    "name": "Cottage above the lower bend",
+    "district": "Beacon Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AU",
+    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1731",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32474793,
+        47.59507742
+       ],
+       [
+        -122.32463755,
+        47.59507742
+       ],
+       [
+        -122.32463755,
+        47.59513319
+       ],
+       [
+        -122.32474793,
+        47.59513319
+       ],
+       [
+        -122.32474793,
+        47.59507742
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1731",
+    "name": "Shed on the shore below Beacon Hill",
+    "district": "Beacon Hill",
+    "stage": "control",
+    "control_ids": "EE6QWIAYJJEKW",
+    "views": "AT AU",
+    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1732",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32087161,
+        47.595384
+       ],
+       [
+        -122.32080312,
+        47.595384
+       ],
+       [
+        -122.32080312,
+        47.59544966
+       ],
+       [
+        -122.32087161,
+        47.59544966
+       ],
+       [
+        -122.32087161,
+        47.595384
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1732",
+    "name": "Board shed by the switchback",
+    "district": "Beacon Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AU",
+    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1733",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.32320367,
+        47.59613592
+       ],
+       [
+        -122.32305072,
+        47.59613592
+       ],
+       [
+        -122.32305072,
+        47.59619529
+       ],
+       [
+        -122.32320367,
+        47.59619529
+       ],
+       [
+        -122.32320367,
+        47.59613592
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1733",
+    "name": "South gable at the lower bend",
+    "district": "Beacon Hill",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "AU",
+    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
    "id": "S600",
    "geometry": {
     "type": "MultiPolygon",
@@ -41155,24 +41829,24 @@
      [
       [
        [
-        -122.33730773,
-        47.60053588
+        -122.33694204,
+        47.60069426
        ],
        [
-        -122.33730773,
-        47.60036499
+        -122.33694204,
+        47.60060431
        ],
        [
-        -122.33713484,
-        47.60036499
+        -122.33668935,
+        47.60060431
        ],
        [
-        -122.33713484,
-        47.60053588
+        -122.33668935,
+        47.60069426
        ],
        [
-        -122.33730773,
-        47.60053588
+        -122.33694204,
+        47.60069426
        ]
       ]
      ]
@@ -41180,12 +41854,12 @@
    },
    "properties": {
     "id": "S1547",
-    "name": "Warehouse at the end of the south wharf",
+    "name": "Barn at the end of the south wharf",
     "district": "Wharves below Commercial Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A two-storey warehouse with loading doors stands at the end of a wharf. It is known only from Glover's view of 1878. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Doors and windows.",
+    "views": "T AC",
+    "notes": "A gabled barn stands on the north side of the south wharf, its door to the water. Two photographs from the south place it and show one storey under a steep roof. Glover gives it two storeys in 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -41198,24 +41872,24 @@
      [
       [
        [
-        -122.33726787,
-        47.60032359
+        -122.33706225,
+        47.6004725
        ],
        [
-        -122.33726787,
-        47.60027502
+        -122.33708083,
+        47.60042559
        ],
        [
-        -122.33717477,
-        47.60027502
+        -122.33688814,
+        47.60039067
        ],
        [
-        -122.33717477,
-        47.60032359
+        -122.33686955,
+        47.60043758
        ],
        [
-        -122.33726787,
-        47.60032359
+        -122.33706225,
+        47.6004725
        ]
       ]
      ]
@@ -41227,8 +41901,8 @@
     "district": "Wharves below Commercial Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A small gabled shed beside the warehouse. It is known only from Glover's view of 1878. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Doors and windows.",
+    "views": "AC",
+    "notes": "A gabled shed of upright boards stands at the edge of the south wharf, a little askew. A photograph taken between 1878 and 1883 shows it, and Glover draws it in 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Doors.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -46564,24 +47238,24 @@
      [
       [
        [
-        -122.33432871,
-        47.59960588
+        -122.33432875,
+        47.59961672
        ],
        [
-        -122.33432871,
-        47.59965265
+        -122.33432875,
+        47.59965629
        ],
        [
-        -122.33449363,
-        47.59965265
+        -122.33449366,
+        47.59965629
        ],
        [
-        -122.33449363,
-        47.59960588
+        -122.33449366,
+        47.59961672
        ],
        [
-        -122.33432871,
-        47.59960588
+        -122.33432875,
+        47.59961672
        ]
       ]
      ]
@@ -46607,24 +47281,24 @@
      [
       [
        [
-        -122.33433136,
-        47.59954926
+        -122.33433131,
+        47.59956992
        ],
        [
-        -122.33433136,
-        47.59960053
+        -122.33433131,
+        47.59961489
        ],
        [
-        -122.3344617,
-        47.59960053
+        -122.33446164,
+        47.59961489
        ],
        [
-        -122.3344617,
-        47.59954926
+        -122.33446164,
+        47.59956992
        ],
        [
-        -122.33433136,
-        47.59954926
+        -122.33433131,
+        47.59956992
        ]
       ]
      ]
@@ -46650,24 +47324,24 @@
      [
       [
        [
-        -122.33433268,
-        47.59949616
+        -122.33433265,
+        47.59952583
        ],
        [
-        -122.33433268,
-        47.59954203
+        -122.33433265,
+        47.5995672
        ],
        [
-        -122.33450159,
-        47.59954203
+        -122.33450156,
+        47.5995672
        ],
        [
-        -122.33450159,
-        47.59949616
+        -122.33450156,
+        47.59952583
        ],
        [
-        -122.33433268,
-        47.59949616
+        -122.33433265,
+        47.59952583
        ]
       ]
      ]
@@ -46680,7 +47354,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A gabled shop with a false front. Its place comes from the map of 1884 and its size from Glover's view of 1878. Evidence: place from the 1884 map, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Heights. Doors and windows.",
+    "notes": "A gabled shop with a false front. It is known only from Glover's view of 1878. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -46693,24 +47367,24 @@
      [
       [
        [
-        -122.33433658,
-        47.59943859
+        -122.33433669,
+        47.59948271
        ],
        [
-        -122.33433658,
-        47.59948896
+        -122.33433669,
+        47.59952409
        ],
        [
-        -122.33448021,
-        47.59948896
+        -122.33448032,
+        47.59952409
        ],
        [
-        -122.33448021,
-        47.59943859
+        -122.33448032,
+        47.59948271
        ],
        [
-        -122.33433658,
-        47.59943859
+        -122.33433669,
+        47.59948271
        ]
       ]
      ]
@@ -46723,7 +47397,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A gabled house with two windows at the back. Its place comes from the map of 1884 and its size from Glover's view of 1878. Evidence: place from the 1884 map, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Heights. Doors and windows.",
+    "notes": "A gabled house with two windows at the back. It is known only from Glover's view of 1878. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -46736,24 +47410,24 @@
      [
       [
        [
-        -122.33433667,
-        47.59937204
+        -122.33432735,
+        47.59941701
        ],
        [
-        -122.33433667,
-        47.59942781
+        -122.33432735,
+        47.59947907
        ],
        [
-        -122.33446168,
-        47.59942781
+        -122.33448029,
+        47.59947907
        ],
        [
-        -122.33446168,
-        47.59937204
+        -122.33448029,
+        47.59941701
        ],
        [
-        -122.33433667,
-        47.59937204
+        -122.33432735,
+        47.59941701
        ]
       ]
      ]
@@ -46761,12 +47435,12 @@
    },
    "properties": {
     "id": "S1674",
-    "name": "House with a porch on Commercial Street",
+    "name": "Tall house on Commercial Street",
     "district": "Jackson Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A gabled house with a porch and a long south side. Its place comes from the map of 1884 and its size from Glover's view of 1878. Evidence: place from the 1884 map, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Heights. Doors and windows.",
+    "views": "AL",
+    "notes": "A tall gabled house of dark boards stands above the open yard at Jackson Street, with a white west gable and three windows in it. A photograph from King Street shows it, and Glover draws it in 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Front. Division of the storeys.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -46779,24 +47453,24 @@
      [
       [
        [
-        -122.33433666,
-        47.59929291
+        -122.33432739,
+        47.59933249
        ],
        [
-        -122.33433666,
-        47.59936127
+        -122.33432739,
+        47.59938196
        ],
        [
-        -122.33446167,
-        47.59936127
+        -122.33440187,
+        47.59938196
        ],
        [
-        -122.33446167,
-        47.59929291
+        -122.33440187,
+        47.59933249
        ],
        [
-        -122.33433666,
-        47.59929291
+        -122.33432739,
+        47.59933249
        ]
       ]
      ]
@@ -46808,8 +47482,8 @@
     "district": "Jackson Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A gabled house stands on the north side of Jackson Street. Its place comes from the map of 1884 and its size from Glover's view of 1878. Evidence: place from the 1884 map, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Heights. Doors and windows.",
+    "views": "AL",
+    "notes": "A low gabled house of dark boards stands at the corner of Jackson and Commercial. A tree hides most of it in a photograph from King Street. Glover draws it in 1878. Evidence: place from the photograph, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -46822,24 +47496,24 @@
      [
       [
        [
-        -122.33456808,
-        47.59929108
+        -122.33446433,
+        47.5993343
        ],
        [
-        -122.3344803,
-        47.59929108
+        -122.33440448,
+        47.5993343
        ],
        [
-        -122.3344803,
-        47.59932256
+        -122.33440448,
+        47.59936758
        ],
        [
-        -122.33456808,
-        47.59932256
+        -122.33446433,
+        47.59936758
        ],
        [
-        -122.33456808,
-        47.59929108
+        -122.33446433,
+        47.5993343
        ]
       ]
      ]

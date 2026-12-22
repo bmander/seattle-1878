@@ -245,7 +245,7 @@ export function chapters(site) {
   if (district === "Lava Beds" || ["S429","S430","S431"].includes(id))
     add("The Lava Beds · looking north on South Second","How the foreground fits P");
   if (["Jackson Street","King Street"].includes(district)) add("South peninsula · Jackson and King streets");
-  if (["King Street","Lava Beds"].includes(district)) add("Beacon Hill · looking across the southern flats");
+  if (["King Street","Lava Beds","Beacon Hill"].includes(district)) add("Beacon Hill · looking across the southern flats");
   if (district === "Seneca wharves") add("The wharves at Seneca Street");
   if (district === "Below Front Street" || id === "S260") add("The beach below Front Street");
   if (id === "S260") add("The Denny residence near Union");
@@ -258,7 +258,8 @@ export function chapters(site) {
   else if (district === "First Hill" && !["S000","S001","S002","S005","S441"].includes(id)) add("Looking south from Denny Hill");
   if (district === "Front Street") add("Front Street grade");
   if (district === "Cherry & James" || ["S202","S203","S207"].includes(id)) add("The Cherry Street ascent");
-  if (["Denny Hill","Pike valley"].includes(district) && !["S273","S274","S439","S440"].includes(id))
+  if (id === "S698") add("The coal wharf at Pike Street");
+  if (["Denny Hill","Pike valley"].includes(district) && !["S698","S273","S274","S439","S440"].includes(id))
     add("House studies on the hill","Looking south from Denny Hill");
   if (["Union & University","Campus"].includes(district)) add("Gardens and houses between campus and the bay","Union Street north of the university");
   return result;
@@ -275,6 +276,11 @@ export function researchFor(site, points) {
   if (site.record) {
     link(files.map[0], "https://www.loc.gov/item/75696660/");
     for (const [url,label] of Object.entries(site.links ?? {})) link(label + " · " + new URL(url).hostname.replace("www.",""), url);
+  }
+  if (id === "S698") {
+    link("Peterson’s wharf view, about 1876 · Paul Dorpat", "https://pauldorpat.com/peterson-pike-wharf-c76web/");
+    link("The ruins, about 1881 · Paul Dorpat", "https://pauldorpat.com/2010/07/18/seattle-now-then-pike-pier/");
+    link("The collapse of 1877 · PCAD, King Street wharf", "https://pcad.lib.washington.edu/building/20069");
   }
   if (district === "Front & James" || id === "S202") {
     link("Block 28 · compare the maps and walk the block","survey/block28/index.html#"+id);
