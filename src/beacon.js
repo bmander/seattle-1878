@@ -1,4 +1,5 @@
 import * as T from "three";
+import { beam, headlamp } from "./headlamp.js";
 
 // The ground is shared. The walk has the first trestle, the forest of 1878 and
 // the eight houses that the print of that year draws there. Photographs of the
@@ -38,11 +39,11 @@ export function beacon(data, scene, skyShader, ground) {
   geo.setIndex(new T.BufferAttribute(planes(Uint32Array, faces, 3), 1));
   const shader = new T.ShaderMaterial({
     side: T.DoubleSide,
-    uniforms: { logged: { value: 0 }, ...ground },
+    uniforms: { logged: { value: 0 }, ...ground, ...headlamp },
     vertexShader: `attribute float kind;
     varying vec3 p;varying float k;
     void main(){p=position;k=kind;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
-    fragmentShader: skyShader + `
+    fragmentShader: skyShader + beam + `
     uniform float logged;
     varying vec3 p;varying float k;
     void main(){
@@ -86,7 +87,9 @@ export function beacon(data, scene, skyShader, ground) {
         c*=.89+.18*speck;
         if(id==7)c=vec3(.96,.646,.308);
       }
-      gl_FragColor=vec4(mist(c,delta,h),1.);
+      vec3 col=mist(c,delta,h);
+      if(headlight.w>0.)col=relit(col,p,n);
+      gl_FragColor=vec4(col,1.);
     }`,
   });
   // The land itself comes first, then the buildings and the lines.
