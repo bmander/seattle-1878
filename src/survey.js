@@ -1,5 +1,5 @@
 import {sites,initial,camera,coverage,projection,transform,world} from "./fitGeometry.js";
-import { photos } from "./controls.js";
+import { views as photos } from "./controls.js";
 import { evidence } from "./buildings.js";
 import stacy from "../public/survey/stacy/views.json" with { type: "json" };
 import {views as roofViews} from "../public/survey/main-roofs.json";
@@ -620,8 +620,9 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
         : hi
           ? lo + " – " + hi + " · possible dates"
           : "Undated · " + lo + " or later");
-    $("occlusion").hidden = !cut.has(q.j);
-    $("hideLabel").textContent =
+    if (q.later) $("pn").textContent = q.letter + "   /   " + (q.dated ? q.dated[0].toUpperCase() + q.dated.slice(1) : "Undated");
+    $("occlusion").hidden = !cut.has(q.j) && !q.near;
+    $("hideLabel").textContent = q.near ? "Clear what stands at the camera" :
       [13,14].includes(q.j) ? "Clear the later wharf at the camera" :
       q.letter==="AR" ? "Clear the Moore house at the camera" : q.letter==="AX" ? "Hide the two street trees absent in this print" : [28,18].includes(q.j) ? "Show earlier Mill frontage" : q.j === 66 ? "Cut away the opposite shop" : [36, 4, 40].includes(q.j) ? "Cut away later buildings in front" : q.j === 42
         ? "Hide blocks in front of school"
@@ -707,7 +708,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
   photos.forEach((q, i) => {
     const b = document.createElement("button");
     b.textContent = q.letter;
-    b.title = q.title;
+    b.title = q.dated ? q.title + " · " + q.dated : q.title;
     b.setAttribute("aria-label", q.title);
     b.onclick = () => open(i);
     $("shots").append(b);

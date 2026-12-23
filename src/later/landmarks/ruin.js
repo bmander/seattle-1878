@@ -5,7 +5,8 @@
 // One model, "ruin". The shape is found by the id of the record; a record without one of its
 // own gets two broken walls and a heap. Each record has the outline of the building that
 // burnt, so that the walls stand where they stood. From photographs: the Occidental Hotel,
-// Front Street 56 to 62, Frye's Opera House, the wall of Toklas and Singerman. The edge of
+// Front Street 56 to 62, Frye's Opera House, the wall of Toklas and Singerman, the bank of
+// Dexter Horton, which got a roof again. The edge of
 // every break and the heaps between the walls are drawn by chance.
 import { register } from "./index.js";
 import { along, outline, span } from "./burnt-parts.js";
@@ -183,7 +184,40 @@ const SHAPES = {
     });
     for (const [q, y] of [[5, 6], [17, 7], [28, 6], [22, 14]]) heap(kit, along(a, b, q, -y), 3.4, 1.4);
   },
+  LK0035: (kit, ring) => bank(kit, ring, false),
+  LK0036: (kit, ring) => bank(kit, ring, true),
 };
+// Dexter Horton's bank and the store against it. The stone walls of one storey stood to
+// the cornice: three arches of the bank, a door and two shop windows of the store, and on
+// Washington Street a door and two windows in chipped plaster (photographs BN and CV).
+function bank(kit, ring, roof) {
+  const [a, b, c, d] = ring, l = span(a, b), deep = span(b, c), high = 5.3, stone = { skin: "ashlar/sandstone", inside: BRICK, thick: 0.55, rough: 0 };
+  const flat = (n) => [[0, high], [n, high]], half = 9.6;
+  const arches = [1.9, 4.8, 7.7].map((x) => ({ x, w: 1.7, z0: 0.1, z1: 2.9, arch: 1 }));
+  broken(kit, a, b, flat(l), [...arches, { x: half + 1.5, w: 1.3, z0: 0.1, z1: 3.5 }, { x: half + 3.8, w: 1.5, z0: 0.7, z1: 3.5 }, { x: half + 6.1, w: 1.5, z0: 0.7, z1: 3.5 }], stone);
+  broken(kit, b, c, flat(deep), [], { ...stone, skin: BRICK });
+  broken(kit, c, d, [[0, 4.9], [l * 0.4, 4.3], [l * 0.7, 4.8], [l, high]], [{ x: l * 0.3, w: 1.2, z0: 0.8, z1: 2.8, arch: "low" }], { ...stone, skin: BRICK, rough: 0.4 });
+  broken(kit, d, a, flat(deep), [{ x: deep * 0.35, w: 1.4, z0: 0.1, z1: 3.1 }, { x: deep * 0.62, w: 1.25, z0: 0.9, z1: 3, arch: "low" }, { x: deep * 0.83, w: 1.25, z0: 0.9, z1: 3, arch: "low" }], { ...stone, skin: "plain/tan" });
+  broken(kit, along(a, b, half, -deep + 0.6), along(a, b, half, -0.6), [[0, 3.6], [deep * 0.5, 4.8], [deep - 1.2, 5]], [], { thick: 0.45 });
+  const p = kit.onWall(a, b);
+  kit.bar(p, -0.25, l + 0.2, high - 0.15, high + 0.2, 0.35, "plain/sandstone");
+  for (const [x, back] of [[1, 6], [1, 14], [l - 1.2, 10]]) stack(kit, along(a, b, x, -back), high - 1, high + 1.3, 0.6);
+  // The vault, which kept the money through the fire.
+  const v = along(a, b, 6.2, -deep + 4);
+  kit.box([v[0] - 1.7, v[1] - 1.7, -0.3], [v[0] + 1.7, v[1] + 1.7, 3], BRICK);
+  if (roof) kit.flat([a, b, c, d], high - 0.1, "canvas/canvas");
+  else for (const [x, back, r] of [[4, 6, 2.6], [13.2, 6, 2.6], [13, 15, 3]]) heap(kit, along(a, b, x, -back), r, 0.9);
+  quoins(kit, a, b, [0.35, l - 0.35], 0, high - 0.3, "plain/sandstone");
+  kit.fine(() => {
+    // Plaster gone from the brick in patches.
+    const q = kit.onWall(d, a);
+    for (let i = 0; i < 9; i++) {
+      const x = 1 + kit.rand() * (deep - 3), z = 3.3 + kit.rand() * 1.2;
+      kit.bar(q, x, x + 0.6 + kit.rand() * 1.2, z, z + 0.3 + kit.rand() * 0.5, 0.02, BRICK);
+    }
+    for (const { x } of arches) kit.arch(a, b, { at: x, foot: 0.1, wide: 1.7, high: 3.65, thick: 0.35, out: 0.1, skin: "ashlar/sandstone" });
+  });
+}
 
 register("ruin", (kit, record, plan) => {
   const ring = outline(plan), shape = SHAPES[record.id];

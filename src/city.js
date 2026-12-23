@@ -195,7 +195,7 @@ export function stream(viewer, info, invalidate, base, gables) {
         (missing ? missing + " delayed" : waiting ? waiting + " loading" : "up to date");
   }
   function update(p) {
-    church(p.photo);
+    church(p.photo?.later ? null : p.photo);
     const next=millPhase(p,document.getElementById("cutaway").checked,
       document.getElementById("photoLowGrade").checked);
     if(next!==phase){
@@ -217,7 +217,7 @@ export function stream(viewer, info, invalidate, base, gables) {
         ? t.l === 1
           ? 925
           : 465
-        : [74, 79, 22, 75, 13, 14, 0, 1, 2, 8, 21, 26, 33, 30, 35, 16, 23, 25, 44, 47, 58, 90, 28, 18].includes(p.photo?.j)
+        : [74, 79, 22, 75, 13, 14, 0, 1, 2, 8, 21, 26, 33, 30, 35, 16, 23, 25, 44, 47, 58, 90, 28, 18].includes(p.photo?.j) || p.photo?.later
           ? t.l === 1
             ? 500
             : 282

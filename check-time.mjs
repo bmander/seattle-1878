@@ -5,7 +5,7 @@ import fs from "node:fs";
 import z from "node:zlib";
 import { Group, MeshBasicMaterial } from "three";
 import { extend } from "./src/city.js";
-import { photos } from "./src/controls.js";
+import { photos, views } from "./src/controls.js";
 import { felling, lifeGLSL, lives, runs } from "./src/lives.js";
 import { BEFORE, FRONTAGE } from "./src/mill.js";
 import { decode } from "./src/scene.js";
@@ -66,6 +66,21 @@ for (const { life: [start, end] } of Object.values(things)) assert.ok(start === 
 assert.equal(runs(map.obstacleOwners).length, map.obstacles.length);
 assert.equal(runs(map.rowOwners.walks).length, map.walks.length);
 assert.equal(photos.filter((q) => Number.isFinite(map.cameras[q.letter]?.best)).length, photos.length);
+
+// The photographs of the later town: a date, a picture and marks where the camera has them.
+const more = views.filter((q) => q.later);
+assert.equal(views.length, photos.length + more.length);
+assert.equal(new Set(views.map((q) => q.letter)).size, views.length);
+assert.ok(more.length > 40);
+for (const q of more) {
+  const { best, taken, why } = map.cameras[q.letter] ?? {};
+  assert.ok(best >= 1859 && best <= 1893.5 && why, q.letter);
+  // Two pictures are later than the walk and open its last year.
+  assert.ok((best >= taken[0] && best <= taken[1]) || (taken[0] >= 1893.5 && best === 1893.4) , q.letter + " is dated outside its range");
+  assert.ok(q.dated && q.title && q.notes, q.letter);
+  for (const file of [q.j, "thumb/" + q.letter]) assert.ok(fs.statSync(`public/survey/${file}.jpg`).size > 2000, file);
+  assert.ok(q.rms < 30, q.letter + " fits its marks badly");
+}
 
 lives.load(map);
 felling.load(map);

@@ -61,7 +61,7 @@ Streets, grades, wharves and tracks change with the date as well. When a house c
 |---|---|
 | May 1878 | 1,029 |
 | August 1884 | 2,071 |
-| May 1889, before the fire | 6,244 |
+| May 1889, before the fire | 6,245 |
 | July 1889, after it | 5,875 |
 | December 1890, Koch's view | 9,333 |
 | 1893 | 11,783 |
@@ -72,6 +72,10 @@ Streets, grades, wharves and tracks change with the date as well. When a house c
 * `later/ground/` holds the streets, grades, wharves, railways, car lines and felled woods with their dates, and [its own notes](later/ground/README.md). `later/fleet.json` holds the ships, trains and cars.
 * `koch/` ties the print to the ground. `koch.py` turns a pixel of the print into metres. `python3 koch.py ties` tells how well: to about 10 metres in the middle of town, 15 to 30 on the hills east of it, and 100 to 250 or worse around Fremont, Interbay, Latona and Madison Park. Kirkland and the university shore are hardly tied at all.
 * `python3 later.py check` lists records with something missing or on the ground of another. `node check-later.mjs`, `node check-ground.mjs` and `node check-fleet.mjs` build all of it without a screen, and run with `npm test`.
+
+**51 more photographs**, BC to DA, follow the first 54 in the filmstrip. They were taken between 1865 and the 1890s, and two are later still. Each opens the walk at its own date. Their cameras come from Viewfinder, and their marks fit to a few pixels. The buildings were not fitted to them as they were to the first 54, so a wall can be some metres off. Where the ground of the walk is higher than the camera was, the view is raised, and the caption says so. **Clear what stands at the camera** hides walls and roofs just before the lens. `later/captions.json` has the captions, and `python3 later/photographs.py WORLD.json FOLDER` makes `later/photographs.json` and the scans from an export of Viewfinder and its pictures.
+
+These pictures also corrected some dates: the horse car stable, the Columbia Street commission house, the railroad storehouse, Ocean Dock and City Dock, the Methodist church, some houses on Beacon Hill, and the firs on First Hill and Denny Hill. The burnt bank of Dexter Horton is drawn from two of them.
 
 After a change to the records run `python3 chronology.py`, `python3 later_years.py` and `python3 chronology.py` once more, and then `npm run build`.
 
@@ -107,7 +111,7 @@ Older links end in a `walk` value, which is ignored. While comparing a photograp
 
 ## Photos of this spot
 
-The pin button at the top of the walk checks all 54 calibrated frames, including cameras outside the viewer’s current field of view. The dot on each thumbnail projects the ground under your feet. Select a row to fly to the camera. The pin stays aligned as you pan, zoom or fade the photograph. **Photos** brings back the list for the same position. **Walk** returns to your saved view. A link with `?photo=B&spot=1` uses the walk fragment to restore the marker.
+The pin button at the top of the walk checks all 105 calibrated frames, including cameras outside the viewer’s current field of view. The dot on each thumbnail projects the ground under your feet. Select a row to fly to the camera. The pin stays aligned as you pan, zoom or fade the photograph. **Photos** brings back the list for the same position. **Walk** returns to your saved view. A link with `?photo=B&spot=1` uses the walk fragment to restore the marker.
 
 Results are grouped by estimated sightline, then sorted by image pixels per metre at your depth. The test uses the current town and campus geometry up to eye level. It omits streamed details and foliage cards. A building in the reconstruction may have been absent at the time of the exposure, so possible obstructions remain selectable. No full scan loads until you select a photograph.
 

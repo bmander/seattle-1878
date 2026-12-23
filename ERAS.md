@@ -45,7 +45,7 @@ them and the ground.
 
 | | |
 |---|---|
-| `chronology/<part>.json` | lives of what the 1878 model already holds, by site id, and of the 54 photographs in `chronology/cameras.json` |
+| `chronology/<part>.json` | lives of what the 1878 model already holds, by site id, and of all 105 photographs in `chronology/cameras.json` |
 | `later/records/<district>.json` | buildings raised after 1878, one record a line |
 | `later/ground/<part>.json` | streets, walks, decks, piers, rails, clearings with their lives |
 | `later/traced/<year>.json` | footprints read off the 1888 and 1893 maps by `footprints.py` |

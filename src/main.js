@@ -1,5 +1,5 @@
 import { MathUtils, Vector3, TextureLoader } from "three";
-import { photos } from "./controls.js";
+import { views as photos } from "./controls.js";
 import { showMap } from "./atlas.js";
 import { buildingAt } from "./buildings.js";
 import { bytes, unpack, stream, extend } from "./city.js";

@@ -15,7 +15,7 @@ export function millSettings(params, district) {
 export function millPhase(pose, checked, photoLow) {
   const j = pose.photo?.j;
   const comparison = j === 28 || j === 18; // Lava Beds P and the view across the livery AV
-  const early = pose.photo ? comparison && checked : pose.earlyMill;
+  const early = pose.photo && !pose.photo.later ? comparison && checked : pose.earlyMill;
   const low = comparison ? (photoLow ?? (j === 28)) : pose.lowGrade;
   return (early ? GABLES : 0) | (low ? LOWER : 0);
 }

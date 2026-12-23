@@ -80,7 +80,7 @@ def cameras():
     """Date of every photograph: the window, and the date that the walk takes when one opens it."""
     hand = written()[1]
     out = {}
-    for q in json.loads((here/'public/survey/controls.json').read_text())['photos']:
+    for q in [q for f in ('public/survey/controls.json', 'later/photographs.json') for q in json.loads((here/f).read_text())['photos']]:
         if q['letter'] in hand:
             row = hand[q['letter']]
             a, b = row['taken']
@@ -315,6 +315,52 @@ def felled(x, y):
     return None
 
 
+@lru_cache(None)
+def neighbours():
+    """Middle, first and last year of the later buildings, for the trees among them."""
+    import numpy as np
+    rows = [r for p in (here/'later/records').glob('*.json') for r in json.loads(p.read_text()) if 'at' in r]
+    return np.array([r['at']+[r.get('start') or 1885] for r in rows])
+
+
+def heights():
+    """How high and how wide the things of town.py are in its mesh, by the number of their owner."""
+    import numpy as np
+    out = {}
+    for path in (here/'public/coast').glob('*.bin'):
+        raw = gzip.decompress(path.read_bytes())
+        at = raw.index(b'\n')+1
+        for part in json.loads(raw[:at])['parts']:
+            n = part['count']
+            xyz = [np.frombuffer(raw, 'u1', 2*n, at+2*k*n).reshape(2, -1).T.copy().view('<u2')[:, 0]*part['step'][k] for k in range(3)]
+            at += 10*n+4*part['indices']
+            if not part.get('owners'):
+                continue
+            own = np.cumsum(np.frombuffer(raw, 'u1', 2*n, at).reshape(2, -1).T.copy().view('<u2')[:, 0], dtype='u2')
+            at += 2*n
+            order = np.argsort(own, kind='stable')
+            ids, first = np.unique(own[order], return_index=True)
+            size = [np.maximum.reduceat(v[order], first)-np.minimum.reduceat(v[order], first) for v in xyz]
+            for i, w, d, high in zip(ids, *size):
+                old = out.get(int(i), (0, 0))
+                out[int(i)] = max(old[0], float(high)), max(old[1], float(max(w, d)))
+    return out
+
+
+def lone(kind, x, y, high):
+    """When a tall fir among the houses was felled, as the views of the town show it.
+
+    First Hill and Denny Hill had few left on their lots by 1886 (photographs CE, CL, CM and
+    CP). None stands on Denny Hill in 1891 and 1892 (BD, BF, BG) or before the court house
+    in 1892 (CZ, DA). The year of each tree is a guess.
+    """
+    if kind != 'Fir' or high < 12:
+        return None
+    rows = neighbours()
+    close = (abs(rows[:, 0]-x) < 45) & (abs(rows[:, 1]-y) < 45) & (rows[:, 2] < 1892.4)
+    return round(1880+6*chance(f'fir {x} {y}'), 2) if close.sum() >= 3 else None
+
+
 def apply(info):
     """Write the lives into the index of the viewer."""
     import later
@@ -350,6 +396,21 @@ def apply(info):
         site['life'] = lives[site['id']] = dict(built=[None, 1865], gone=[1872.5, 1874.5], start=1862, end=FRONTAGE, guess=['start', 'end'],
                                                 why='In AV of 1865 and P of about 1872. L of 1874 has the storefronts that took its place.')
         site['life'] |= hand.get(site['id'], {})
+    size = {info['owners'][i]: row for i, row in heights().items() if i < len(info['owners'])}
+    # The bake keeps the trunk of a fir apart from its boughs, as a thing of the yard.
+    crowns = {}
+    for key, thing in info.get('things', {}).items():
+        if key.startswith('tree') and size.get(key, (0, 0))[0] >= 5:
+            crowns.setdefault((round(thing['at'][0]/15), round(thing['at'][1]/15)), []).append((*thing['at'], size[key][0]))
+
+    def crown(key, x, y):
+        """The tree of a bare trunk, or the thing itself."""
+        high, wide = size.get(key, (0, 0))
+        if not key.startswith('yard') or high < 5 or wide > 1.6:
+            return None
+        i, j = round(x/15), round(y/15)
+        near = [t for a in (i-1, i, i+1) for b in (j-1, j, j+1) for t in crowns.get((a, b), ())]
+        return min((t for t in near if hypot(t[0]-x, t[1]-y) < 12), key=lambda t: hypot(t[0]-x, t[1]-y), default=None)
     for key, thing in info.get('things', {}).items():
         x, y = thing['at']
         by = [lives[k] for k in thing.get('by', ()) if k in lives]
@@ -359,20 +420,22 @@ def apply(info):
             start, end = row.get('start'), row.get('end')
             thing.pop('why', None)
             thing.update({k: row[k] for k in ('name', 'why') if k in row})
+        elif key.startswith('tree') or crown(key, x, y):
+            tree = crown(key, x, y) or (x, y, size.get(key, (0, 0))[0])
+            start, end = None, min((t for t in (felled(*tree[:2]), lone('Fir', *tree)) if t), default=None)
         elif by:
             start, end = min(q['start'] for q in by), max(q['end'] for q in by)
         elif key.startswith('walk'):
             near = [lives[s['id']]['start'] for s in info['inventory'] if s['id'] in lives and hypot(s['parts'][0][0]-x, s['parts'][0][1]-y) < 60]
             start, end = max(1865, sorted(near)[len(near)//4] if near else 1870), None
-        elif key.startswith('tree'):
-            start, end = None, felled(x, y)
         else:
             start = end = None
         if burnt and (end is None or end > FIRE):
             end = FIRE
         thing['life'] = [start, None if end is None or end >= END else end]
     out = {}
-    foliage = [[i, when] for i, row in enumerate(info['foliage']) if row[0] not in ('Stump', 'Log', 'Snag') and (when := felled(*row[1:3]))]
+    foliage = [[i, min(when)] for i, row in enumerate(info['foliage']) if row[0] not in ('Stump', 'Log', 'Snag')
+               and (when := [t for t in (felled(*row[1:3]), lone(row[0], row[1], row[2], row[4])) if t])]
     raw = gzip.decompress((here/'public/grounds.bin').read_bytes())
     trees = json.loads(raw[:raw.index(b'\n')])['trees']
     campus = [[t[1], t[2], when] for t in trees if (when := felled(*t[1:3]))]

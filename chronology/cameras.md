@@ -25,8 +25,8 @@ The dates are in `chronology/cameras.json`, one photograph to a line, under the 
 | S · Peterson · Columbia hillside | 1878.3 | 1878.8 | 1878.45 | The same scow and shed as in F. |
 | T · Across the bay · First Hill | 1879.57 | 1881.58 | 1880.4 | After the fire of July 1879; no Stetson and Post block. |
 | U · Denny Hill · Judkins panorama | 1884.6 | 1888.27 | 1885.9 | Central School towers, which burned in April 1888; bare trees. |
-| V · Pike valley · the university | 1877 | 1879.57 | 1878.6 | Lettered 1878; one panorama with W. |
-| W · Pike valley · Elliott Bay | 1877 | 1879.57 | 1878.6 | Lettered 1878; one panorama with V. |
+| V · Pike valley · the university | 1877 | 1879.57 | 1878.42 | Lettered 1878; one panorama with W. |
+| W · Pike valley · Elliott Bay | 1877 | 1879.57 | 1878.42 | Lettered 1878; one panorama with V. |
 | X · Across the clearing | 1870.6 | 1875 | 1872.5 | School of 1870, and more forest than in Y. |
 | Y · Prosch · up Third Avenue | 1872 | 1877 | 1874.8 | Baptist church of 1872; captions of 1874 to 1876. |
 | Z · Second Avenue from above | 1879 | 1883 | 1882.7 | Yesler College stands; the library has 1882, perhaps by Watkins. |
@@ -64,3 +64,67 @@ The dates are in `chronology/cameras.json`, one photograph to a line, under the 
 **What stays open.** E is lettered 1874, the survey has January 1878, and the trees are in leaf. The lamps in D, K, AI, AK and AM could date those pictures to 1874 or later, if they burned gas. I, K, P, AH, AP, AR and AW have thin evidence.
 
 **Where this leaves the survey file.** The windows of `controls.json` are bounds from the survey points. S is set to 1878, not 1880 to 1881, because of the scow in F. AK and AM may run past 1873, because of the lamps. AP may run past 1880, because its captions do. B may start in 1876, when the Petersons came. E stays open from 1874. The other differences are of a few months.
+
+## Photographs of the later town
+
+BC to DA are 51 more pictures with a camera in Viewfinder. They are in the filmstrip after BB, and each opens its own year. The buildings of 1878 were not fitted to them. They were used to date the buildings after 1878. Only the first reason stands here, all of them with the sources are in `cameras.json`.
+
+| Photograph | From | To | Best | Why |
+| --- | --- | --- | --- | --- |
+| BC · Beacon Hill · homes near Dearborn Street | 1882.5 | 1882.8 | 1882.7 | Carleton Watkins worked in Seattle in the late summer of 1882, and this plate belongs to that visit. |
+| BD · Denny Hill · toward Lake Union | 1889.6 | 1893.5 | 1891.2 | Dorpat gives the early 1890s and no closer date. |
+| BE · Denny Hill · Belltown and the Sound | 1880 | 1882.99 | 1882.7 | Dorpat gives 1882 and says “maybe Watkins”. In an older article he said 1880 or 1881. |
+| BF · First Hill · north to Lake Union | 1891 | 1893.5 | 1892.5 | Dorpat dates it to about 1892. McDonald is only in the city directory of 1892 and 1893. |
+| BG · Denny Hill · toward Capitol Hill | 1891 | 1893.5 | 1892.6 | Dorpat dates McDonald’s pictures by the city directory, which names the photographer only in 1892 and 1893. |
+| BH · Robinson · The harbor | 1869 | 1870.6 | 1869.55 | Robinson made this panorama from the upper floor of Plummer’s hall at Main and Commercial Streets. |
+| BI · Robinson · Denny Hill | 1869 | 1870.6 | 1869.55 | Robinson made this panorama from the upper floor of Plummer’s hall at Main and Commercial Streets. |
+| BJ · Robinson · The university | 1869 | 1870.6 | 1869.55 | Robinson made this panorama from the upper floor of Plummer’s hall at Main and Commercial Streets. |
+| BK · Cherry Street in snow | 1864.9 | 1876.2 | 1875.05 | The date is weak. Prosch, who lived in the town, wrote 1869 or 1870. |
+| BL · Fourth Avenue south from Seneca | 1871.95 | 1876 | 1873 | Prosch’s albums give 1870 for one print and 1872 for another, and the library says 1873 to 1875. |
+| BM · Fourth of July arch at Pioneer Place | 1865.5 | 1868.51 | 1868.5 | The sources disagree. Library captions say 1865 or about 1866. |
+| BN · Dexter Horton’s bank after the fire | 1889.43 | 1889.6 | 1889.45 | The bank burned on 6 June 1889. The guard, the smoke and the uncleared street fit the first days after the fire. |
+| BO · Denny Hill · Moore’s panorama, the town | 1872.5 | 1873.6 | 1872.65 | Prosch wrote 1871 on one copy, the library says probably 1873, and Dorpat gives 1872. |
+| BP · Denny Hill · Moore’s panorama, the university | 1872.5 | 1873.6 | 1872.65 | Prosch wrote 1871, the library says probably 1873, and Dorpat gives 1872. |
+| BQ · Third Avenue · Dexter Horton’s home | 1888 | 1906.99 | 1893.4 | The library says probably 1875, but the picture looks much later. |
+| BR · Commercial Street north, 1874 | 1874 | 1875.99 | 1874.5 | The year is lettered on the print, and the library repeats it. |
+| BS · King Street wharf · the Stetson and Post mill | 1882.5 | 1882.8 | 1882.7 | Carleton Watkins worked in Seattle in the late summer of 1882, and this plate belongs to that visit. |
+| BT · Peterson panorama · toward the university | 1878 | 1878.99 | 1878.42 | The year is lettered on the picture. The library dates another print of the same panorama to May 1878. |
+| BU · Front Street south from the Belltown ravine | 1882.9 | 1887.5 | 1884.5 | The date is weak. Dorpat gives the middle of the 1880s and links the fill to the grading of First Avenue in 1882 and 1883, or to the work for the horsecars of 1884. |
+| BV · Denny Hill · the town and Mount Rainier | 1884.6 | 1888.3 | 1886.5 | Prosch’s album has the same picture under the words “Seattle in 1886”. |
+| BW · Ocean Dock from King Street | 1887.4 | 1889.43 | 1888.2 | The library says about 1885, but the picture is later. |
+| BX · Beacon Hill · the railway trestles | 1883.95 | 1884.7 | 1884.15 | Dorpat dates it to the end of December 1883 or, more likely, early 1884. |
+| BY · Central School tower · north to Queen Anne Hill | 1883.6 | 1888 | 1887.5 | Dorpat thinks 1887 most likely. The school opened in May 1883 and burned in April 1888, so it lies between. |
+| BZ · Pike Street toward the university | 1883.1 | 1884.9 | 1883.9 | Two captions disagree. Prosch wrote 1883, and the back of the library’s print says 1884. |
+| CA · King Street wharf · the town in 1882 | 1882.5 | 1882.8 | 1882.7 | Carleton Watkins worked in Seattle in the late summer of 1882, and this plate belongs to that visit. |
+| CB · Denny Hill · south-east to First Hill | 1884.6 | 1888.27 | 1886.6 | Prosch’s album gives 1886 and names the buildings. |
+| CC · King Street wharf · the town and the Central School | 1886.9 | 1888.27 | 1888 | At the far left a thin spire stands inside a scaffold. |
+| CD · Waterfront from the bay · the Opera House | 1885 | 1887.4 | 1886.2 | The Opera House opened in December 1884. The railway trestle of 1887 does not yet run in front of the shore. |
+| CE · First Hill · over the town to Denny Hill | 1884.95 | 1886.9 | 1885.6 | The Colman house looks finished, and the map of August 1884 calls it not completed. |
+| CF · Waterfront from the bay · Moore's panorama | 1885 | 1887.4 | 1886.2 | Dorpat names George Moore and gives 1886 as a likely date. |
+| CG · Beacon Hill · Peiser's panorama, the town | 1884.6 | 1886.9 | 1885.5 | Dorpat gives 1884 for this panorama, and in other places 1884 to 1885. |
+| CH · Beacon Hill · Peiser's panorama, the bay and the trestles | 1884.6 | 1886.9 | 1885.5 | Dorpat gives 1884 for this panorama, and in other places 1884 to 1885. |
+| CI · Second Avenue south from Pike Street | 1884.73 | 1886.9 | 1885.5 | Horsecars began to run on 23 September 1884, so the date of June 1884 in Viewfinder is too early. |
+| CJ · The horsecar stable at Second and Pike | 1885 | 1889.3 | 1886.5 | The museum writes that the company bought the corner and built the stable in 1885, when the line was carried on to Belltown. |
+| CK · Second Avenue and the unfinished Opera House | 1884.4 | 1884.95 | 1884.7 | The mount has '1884?' written on it. At the place of the Opera House there is a narrow, pointed frame and no dome. |
+| CL · First Hill · the Central School and the hospital spire | 1886.9 | 1888.27 | 1888 | The spire behind the school falls where the great tower of the hospital should be, and the repository dates that tower to 1887. |
+| CM · First Hill · two spires in the winter of 1888 | 1887.8 | 1888.27 | 1888 | Dorpat gives the winter of 1887 to 1888 as most likely, and the library says probably 1888. |
+| CN · Denny Hill · south-east to First Hill, winter | 1885.2 | 1887.2 | 1886 | Dorpat dates the panorama to 1885 and writes that this half is the later of the two. |
+| CO · Denny Hill · Judkins's panorama, the town and the bay | 1884.9 | 1887.4 | 1885.95 | Dorpat and Ron Edge give 1885 or 1886. The horsecar rails of September 1884 are laid, and the car stable built in 1885 stands. |
+| CP · Denny Hill · Second Avenue and the bay, summer | 1885.15 | 1886.9 | 1885.6 | The Swedish church was dedicated on 22 February 1885. |
+| CQ · Ocean Dock from the King Street wharf | 1887.4 | 1889.43 | 1888.2 | The museum has 1888, and Dorpat gives most likely 1887. |
+| CR · The Yesler mansion and the new court house | 1891.22 | 1901 | 1893.4 | The cable cars on James Street began on 19 March 1891, and the court house on the hill opened in June 1891. |
+| CS · Oxen and a train of logs on the trestle | 1885 | 1887.55 | 1887.5 | The lettered print gives 4 July 1887, and the flags on the oxen fit the day. |
+| CT · Denny Hotel · Capitol Hill and First Hill | 1890.5 | 1893.5 | 1892.3 | Dorpat describes this picture and gives the early 1890s. |
+| CU · The great fire · 6 June 1889 | 1889.42 | 1889.44 | 1889.43 | The fire began at about half past two on 6 June 1889, and the picture shows its first hour. |
+| CV · After the fire · Dexter Horton's bank and the hill | 1889.44 | 1889.7 | 1889.5 | The fire was on 6 June 1889. Tents are up and new scaffolds are being raised, so some weeks have passed. |
+| CW · The new docks and the rebuilt town | 1890 | 1893.5 | 1891 | Dorpat shows a print of this picture and writes that it was most likely taken in 1890 or 1891. |
+| CX · Columbia Street and the Rainier Hotel | 1889.86 | 1890.95 | 1890.1 | Bare trees after the hotel opened in the autumn of 1889, and no Hinckley Block, which Koch draws in December 1890. |
+| CY · Denny Hill · Third Avenue, about 1903 | 1903 | 1906.5 | 1893.4 | The library says about 1895. But rails run up Third Avenue above Pine Street, and Dorpat writes that this line was built for the Washington Hotel, which opened in 1903. |
+| CZ · Court house hill · the business streets and the bay | 1891.4 | 1893.5 | 1892.43 | The court house from which it was taken opened in June 1891. |
+| DA · Court house hill · north to the Rainier Hotel and the school | 1891.4 | 1893.5 | 1892.43 | The court house from which it was taken opened in June 1891. |
+
+**Weak dates.** BD, BF and BG, BE, BK, BL, BM (1865 or 1868), BU, BV and CB, BW, CR and CT: the year within the range is a guess. CZ and DA rest on Viewfinder alone. CD, CF, CJ and CW rest on captions.
+
+**After the walk.** BQ is probably, and CY certainly, later than 1893. They open the last year of the walk, and no building was dated by them.
+
+**Where the captions disagree.** CC is 1885 at the library, but the hospital tower of 1887 stands. CI is lettered 1884, but has the horse cars of September 1884 and leaves on the trees. CL is about 1886 for Dorpat, with the same tower. CQ is called 1891 in Viewfinder, but the dock burned in 1889. CS is 1885 for Prosch, and another print is lettered 4 July 1887.
