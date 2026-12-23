@@ -178,9 +178,12 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     const away = (c) => Math.hypot((c.i + 0.5) * CELL - x, (c.j + 0.5) * CELL - y);
     waiting.sort((a, b) => away(b) - away(a));
   }
+  // Where a picture takes long, as without a graphics card, the squares get as long.
+  let left = performance.now();
   const later = () => {
     if (dead || !waiting.length) return;
-    build(24);
+    build(Math.min(400, Math.max(24, performance.now() - left)));
+    left = performance.now();
     setTimeout(later, 0);
   };
 

@@ -129,7 +129,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
   }
 
   const stats = { squares: all.length, built: 0, waiting: 0 };
-  let asked = false;
+  let asked = false, waited = 0;
   function update(now = when.now) {
     clearing.today.value = now;
     const eye = viewer.camera.position, x = eye.x, y = -eye.z, half = SQUARE / 2;
@@ -148,7 +148,8 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
     }
     wanted.sort((p, q) => p.far - q.far);
     // The squares at the feet at once, others as time allows.
-    const until = performance.now() + (viewer.software ? 40 : 7);
+    // Where a picture takes long, the squares get longer too.
+    const until = performance.now() + (viewer.software ? 40 : 7) + (asked ? 0 : Math.min(300, waited / 2));
     for (const square of wanted) {
       if (square.far > 60 && performance.now() > until || !raise(square, square.far > 60 ? until : Infinity)) waiting++;
       else {
@@ -159,8 +160,10 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
     Object.assign(stats, { built, waiting });
     if (waiting && !asked) {
       asked = true;
+      const begun = performance.now();
       setTimeout(() => {
         asked = false;
+        waited = performance.now() - begun;
         invalidate();
       });
     }
