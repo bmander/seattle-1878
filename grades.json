@@ -189,9 +189,9 @@
   "James": {"note": "James above Fourth only. J, of 1881, shows the cutting below end near Fourth. From there the road climbs to the 130 ft printed at Fifth in 1888. It does not go over the lot of S1311, which T puts 2 to 3 m higher beside it. The shape of the climb is a guess.",
    "half": 8, "ease": [7, 7], "ends": 9,
    "profile": [[-22, -19.95, 0.0], [5, -16.1, 0.0], [26, -15.1, 0.0], [50, -15.1, 0.0], [72, -15.4, 0.0], [92, -15.4, 0.0]]},
-  "Jefferson": {"note": "The even slope between the heights printed in 1888 at Fourth, 80 ft, on the bridge over the gulch, 100 ft, and at Fifth, 115 ft. The gulch is cut through it.",
+  "Jefferson": {"note": "The even slope between the heights printed in 1888 at Fourth, 80 ft, and on the bridge over the gulch, 100 ft. East of the bridge it joins the crossing of Fifth, which keeps the 125 ft of 1893, where the sheet of 1888 has 115. The gulch is cut through it.",
    "axis": [[-50, -692.3], [100, -692.3]], "half": 4, "ease": [6, 6], "ends": 9,
-   "profile": [[-44, -30.75, 0.0], [-25, -30.6, 0.0], [34, -24.5, 0.0], [72, -19.9, 0.0], [90, -18.0, 0.0]]}
+   "profile": [[-44, -30.75, 0.0], [-25, -30.6, 0.0], [34, -24.4, 0.0], [57, -21.6, 0.0], [80, -17.0, 0.0], [90, -15.9, 0.0]]}
  }
 },
 "gulch": {
