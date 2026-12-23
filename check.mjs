@@ -4,6 +4,7 @@ import { buildingAt, evidence } from "./src/buildings.js";
 import { walkHit, landing } from "./src/hop.js";
 import { blocked, makeWires } from "./src/funnels.js";
 import { photosAtSpot, frameSpot, sightlineBlocked } from "./src/spotPhotos.js";
+import { buildingFaces, silhouette, outlines } from "./src/silhouette.js";
 import { frustum, photoLens, projectPoint, toWorld } from "./src/photoGeometry.js";
 import {pointTrips,onPoint} from "./src/peninsula.js";
 import { findPlace, landmarks, residences } from "./src/places.js";
@@ -1396,6 +1397,50 @@ for(const q of photos){
       for(const p of q.marks)verify(toWorld(p.xyz),...p.fit);
     }
   }
+}
+// The outline of a building on a scan that lists it.
+{
+  const eye = {letter:"test",cam:[0,0,0],axes:[[1,0,0],[0,0,1],[0,1,0]],fov:90,aspect:2};
+  const wall = (l,r,b,t) => [[l,10,b,r,10,b,r,10,t],[l,10,b,r,10,t,l,10,t]];
+  const near = (a,b) => assert(a.length===b.length && a.every((v,i)=>Math.abs(v-b[i])<.003),a+" is not "+b);
+  // Two walls that touch make one outline, wound either way and without an opening.
+  const pair = silhouette(eye,[...wall(-4,0,-1,2),...wall(4,0,-1,2)]);
+  near(pair.box,[.3,.3,.7,.6]);
+  assert.equal(pair.lines.length,1);
+  assert.equal(pair.lines[0].length,4);
+  for (const [u,v] of pair.lines[0]) near([Math.abs(u-.5),Math.abs(v-.45)],[.2,.15]);
+  const frame = silhouette(eye,[...wall(-4,-3,-1,2),...wall(3,4,-1,2),...wall(-4,4,1.5,2),...wall(-4,4,-1,-.5)]);
+  assert.equal(frame.lines.length,1);
+  near([Math.max(...silhouette(eye,wall(6,40,-1,1)).lines[0].map(p=>p[0]))],[1.02]);
+  assert.equal(silhouette(eye,wall(12,14,-1,1)),null);
+  assert.equal(silhouette(eye,wall(-1,1,-1,1).map(f=>f.map((v,i)=>i%3===1?-v:v))),null);
+
+  const meshes = [...baseScene.children.filter(m=>m.geometry.attributes.ink),campus.getObjectByName("college")];
+  const tracer = outlines(()=>meshes,()=>map.inventory,world.height);
+  const photo = letter => photos.find(q=>q.letter===letter);
+  const lookup = id => map.inventory.find(s=>s.id===id);
+  for (const [id,letter] of Object.entries({S831:"AY",S000:"AB",S001:"F",S002:"F",S010:"F",S141:"P",S370:"V",S485:"S"})) {
+    const site = lookup(id), q = photo(letter);
+    const {points,references} = evidence(site);
+    assert(references.some(r=>r.photo===q) || points.some(p=>p.views.some(v=>v.photo===q)),id+" is not listed in "+letter);
+    const {lines,box:[l,top,r,b]} = tracer.trace(site,q);
+    assert(lines.length>0 && lines.length<4,id+" falls apart in "+letter);
+    // The surveyed corners of the building lie on or in its outline.
+    for (const {feature,views} of points)
+      for (const {mark} of views.filter(v=>v.photo===q && v.mark.modeled)) {
+        const [u,v] = mark.fit, slack = .1*Math.max(r-l,b-top);
+        assert(u>l-slack && u<r+slack && v>top-slack && v<b+slack,id+" leaves out "+feature+" in "+letter);
+      }
+  }
+  // The roof search leads of the valley include photographs that miss the roof.
+  assert.equal(tracer.trace(lookup("S288"),photo("V")),null);
+  // Nothing is drawn below the ground, and the neighbour keeps its own half.
+  const inside = (id,ground) => buildingFaces(lookup(id),map.inventory,meshes,ground);
+  for (const f of inside("S010",world.height))
+    for (let i=0;i<9;i+=3) assert(f[i+2]>=(world.height(f[i],f[i+1])??-Infinity)-1e-6);
+  const south = new Set(inside("S010").map(String));
+  assert(south.size && !inside("S009").some(f=>south.has(String(f))));
+  console.log("Verified building outlines on the photographs that show them.");
 }
 console.log('Verified all '+photos.length+' camera funnels and cropped photographic overlays on desktop and mobile.');
 

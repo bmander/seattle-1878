@@ -36,7 +36,7 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
         const b=tag("button",q.letter);
         b.title=q.title;
         b.setAttribute("aria-label",label+" · "+q.letter+" · "+q.title);
-        b.onclick=()=>photo(i,mark?.id ?? guide);
+        b.onclick=()=>photo(i,mark?.id ?? guide,site);
         row.append(b);
       }
       target.append(tag("p",label,"evidence"));

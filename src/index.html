@@ -34,7 +34,7 @@
 </div>
 <div id="loading">Preparing the grounds…</div>
 <button id="show" hidden>Show controls</button>
-<div id="alignment" hidden><img id="original" hidden decoding="async" draggable="false"><div id="roofGuide" hidden><span>North gable</span><span>Long roof</span></div><div id="stackGuide" hidden><span>Projected chimney · estimate</span></div><div id="groveSpan" hidden><span>Plummer home · estimated</span></div><div id="pins" hidden></div><div id="rule" hidden></div><div id="walkPin" hidden><span>You are here</span></div></div>
+<div id="alignment" hidden><img id="original" hidden decoding="async" draggable="false"><div id="roofGuide" hidden><span>North gable</span><span>Long roof</span></div><div id="stackGuide" hidden><span>Projected chimney · estimate</span></div><div id="groveSpan" hidden><span>Plummer home · estimated</span></div><svg id="outline" preserveAspectRatio="none" hidden aria-hidden="true"><path/><path/></svg><div id="pins" hidden></div><div id="rule" hidden></div><div id="outlineName" hidden></div><div id="walkPin" hidden><span>You are here</span></div></div>
 <section id="survey" hidden>
 <div id="viewport"></div>
 <div class="photoBar">
@@ -53,6 +53,7 @@
 <div id="metric"></div><div id="connections"></div>
 <label><input type="checkbox" id="pinsOn"> <span id="matches"></span></label>
 <div id="legend"><strong>○</strong> Measured &nbsp; <b>+</b> Projected</div>
+<label id="outlineChoice" hidden><input type="checkbox" id="outlineOn" checked> <span></span></label>
 <label id="occlusion" hidden><input id="cutaway" type="checkbox" checked> <span id="hideLabel">Hide foreground shops</span></label>
 <label id="photoGrade" hidden><input id="photoLowGrade" type="checkbox"> Lower South Second grade</label>
 <p id="picnote"></p><a id="roofStudy" hidden href="survey/main-roofs.html" target="_blank" rel="noopener">Compare rooflines and Sanborn plans →</a><a id="beaconStudy" hidden href="survey/mill-study.html" target="_blank" rel="noopener">Check the Beacon Hill views →</a>

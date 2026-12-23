@@ -14,6 +14,7 @@ import { placeName } from "./placeName.js";
 import { findPlace, landmarks } from "./places.js";
 import { createViewer } from "./scene.js";
 import { settingsMenu } from "./settings.js";
+import { outlines } from "./silhouette.js";
 import { plume } from "./smoke.js";
 import { soundControls } from "./sound.js";
 import { spotList } from "./spotList.js";
@@ -209,6 +210,7 @@ function frame(now) {
   if (dirty) {
     queueView();
     streamer.update(pose);
+    if (pose.photo) comparison.retrace();
     if (changed) updateUI();
 
     if (!$("cache").hidden) monitor(streamer, pose, invalidate);
@@ -263,7 +265,7 @@ function wire() {
   $("map").onclick = () => {
     keys.clear();
     input.reset();
-    showMap(pose, city, stand, (i, id) => comparison.open(i, id), visit);
+    showMap(pose, city, stand, (i, id, site) => comparison.open(i, id, false, null, site), visit);
   };
   $("live").onchange = () => {
     $("cache").hidden = !$("live").checked;
@@ -429,8 +431,18 @@ async function init() {
   };
   viewer.resize();
   cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate);
-  inspector = buildingInspector(viewer.camera, (i, id) => comparison.open(i, id));
+  inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site));
   wire();
+  // Everything that holds a whole building: the town, the campus and Beacon Hill.
+  const shells = [...block.children, ...viewer.scene.children].filter(({ name, geometry }) =>
+    ["base", "outer", "house", "college"].includes(name) || geometry?.attributes.kind);
+  const outline = outlines(
+    () => gables.visible ? shells.concat(gables.children.filter(m => m.geometry.attributes.ink)) : shells,
+    () => pose.earlyMill
+      ? city.inventory.filter(s => !district.laterIds.includes(s.id)).concat(district.early)
+      : city.inventory,
+    (x, y) => terrain.height(x, y),
+  );
   comparison = surveyUI(
     (q,fly) => {
       keys.clear();
@@ -451,6 +463,7 @@ async function init() {
     () => Math.hypot(pose.x + 103, pose.y + 171) < 29,
     city.fitParams,
     city.inventory,
+    outline,
   );
   const surfaces = [block.getObjectByName("base"), block.getObjectByName("outer"), ...["house","college","land"].map(name=>viewer.scene.getObjectByName(name))];
   moveListener=soundControls(viewer,city,terrain,surfaces[0]);
@@ -480,7 +493,8 @@ async function init() {
     const i = photos.findIndex(q => q.letter === params.get("photo").toUpperCase());
     const match = params.get("spot")==="1" && !params.has("mark")
       ? spot.find(pose).find(m=>m.index===i) : null;
-    comparison.open(Math.max(0,i), params.get("mark"), false, match);
+    const site = city.inventory.concat(district.early).find(s => s.id === params.get("outline") && s.parts);
+    comparison.open(Math.max(0,i), params.get("mark"), false, match, site);
   }
   else if (params.has("map")) $("map").click();
   else if (params.has("site") && params.get("ui") !== "0") {

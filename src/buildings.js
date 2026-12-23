@@ -35,6 +35,23 @@ export function evidence(site) {
   return { points, references };
 }
 
+// How far a place on the map lies outside one part of a footprint, and how far
+// the building reaches past its walls on that side.
+export function partGap(site, [x, y, w, d, angle, shear = 0], px, py) {
+  const dx = px - x, dy = py - y;
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const u = dx*c + dy*s, v = dy*c - dx*s - u*shear;
+  const distance = Math.hypot(Math.max(0, Math.abs(u)-w/2), Math.max(0, Math.abs(v)-d/2));
+  // Allow for eaves, shop signs and the projecting university portico.
+  // Both arms of S485’s veranda belong to the main house.
+  const porch = site.id==="S485" && x===site.parts[0][0] &&
+    u>=-w/2-1.38 && u<=w/2+.14 && v>=-d/2-1.56 && v<=d/2+.14;
+  const southPorch = site.ridgePicks && x===site.parts[0][0] &&
+    u>=-w/2-1.9 && u<=w/2+.14 && v>=-d/2-.14 && v<=d/2+(site.id==="S497"?1.67:.14);
+  const overhang = southPorch ? 2.54 : porch ? 2.1 : (site.id === "S009" || site.id === "S010") && u < -w/2 ? 1.71 : site.id === "S141" ? (v < -d/2 ? 3.8 : 2.45) : site.id === "S143" && v < -d/2 ? 1.55 : site.id === "S149" && v < -d/2 ? 4.35 : site.id === "S370" && u < 0 && Math.abs(v) < 7 ? 3.7 : site.id === "S441" ? 1.45 : 1.15;
+  return { distance, overhang };
+}
+
 export function buildingAt(hit, city, early) {
   if (!hit?.face) return null;
   const mill = city.place.millPhases;
@@ -54,18 +71,8 @@ export function buildingAt(hit, city, early) {
   let best = null, gap = Infinity;
   for (const site of early ? city.inventory.concat(mill.early) : city.inventory) {
     if (!site.parts || !active(site)) continue;
-    for (const [x, y, w, d, angle, shear = 0] of site.parts) {
-      const dx = point.x - x, dy = -point.z - y;
-      const c = Math.cos(angle), s = Math.sin(angle);
-      const u = dx*c + dy*s, v = dy*c - dx*s - u*shear;
-      const distance = Math.hypot(Math.max(0, Math.abs(u)-w/2), Math.max(0, Math.abs(v)-d/2));
-      // Allow for eaves, shop signs and the projecting university portico.
-      // Both arms of S485’s veranda belong to the main house.
-      const porch = site.id==="S485" && x===site.parts[0][0] &&
-        u>=-w/2-1.38 && u<=w/2+.14 && v>=-d/2-1.56 && v<=d/2+.14;
-      const southPorch = site.ridgePicks && x===site.parts[0][0] &&
-        u>=-w/2-1.9 && u<=w/2+.14 && v>=-d/2-.14 && v<=d/2+(site.id==="S497"?1.67:.14);
-      const overhang = southPorch ? 2.54 : porch ? 2.1 : (site.id === "S009" || site.id === "S010") && u < -w/2 ? 1.71 : site.id === "S141" ? (v < -d/2 ? 3.8 : 2.45) : site.id === "S143" && v < -d/2 ? 1.55 : site.id === "S149" && v < -d/2 ? 4.35 : site.id === "S370" && u < 0 && Math.abs(v) < 7 ? 3.7 : site.id === "S441" ? 1.45 : 1.15;
+    for (const part of site.parts) {
+      const { distance, overhang } = partGap(site, part, point.x, -point.z);
       if (distance <= overhang && distance < gap) {
         gap = distance;
         best = site;
