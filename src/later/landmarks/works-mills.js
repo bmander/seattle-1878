@@ -2,7 +2,7 @@
 //
 // stetson-mill-1888: Stetson & Post, from the map of 1888. The long low house with its rows of
 // small windows and the lean-to at the end follows the picture of their mill of 1882 (UW, Curtis
-// 1175), which burnt. stetson-mill: the mill after the great fire, plan of 1893, bowed roof, arch
+// 1175), which Prosch says burnt in 1885. stetson-mill: the mill after the great fire, plan of 1893, bowed roof, arch
 // over the log way and the stack on a brick foot after Koch.
 // western-mill: from La Roche's picture over Westlake (Dorpat): iron-clad power house with
 // three stacks behind it and the tank on its braced tower, the long clerestory of the mill beyond.
