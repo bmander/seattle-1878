@@ -1,12 +1,13 @@
 // The houses of the fire department.
 //
-//   engine-house-1883          brick, on Columbia Street, lost in the fire of 1889
+//   engine-house-1883, -1888   brick, on Columbia Street, lost in the fire of 1889
 //   fire-headquarters          brick, Seventh and Columbia, opened in November 1890
 //   engine-house-2, -3, -4     wood, Third and Pine, Main Street, Fourth and Battery, 1890
 //
 // Measured: plans, storeys and the heights of the hose towers, off the Sanborn maps of
 // 1888 and 1893. The headquarters follow a photograph (Seattle Photograph Collection 788)
-// of the front, the house of 1883 one that shows its arch and one window. No photograph of
+// of the front. The house on Columbia Street follows one with a hose team before it, whose
+// parapet says "Rebuilt 1888". That its front was the same before is a guess. No photograph of
 // the three wooden houses in their first state was found. They are guesses in the manner of
 // the chemical engine house on Broadway of the same year (the same collection, 492).
 import { register } from "./index.js";
@@ -40,27 +41,87 @@ function ramp(kit, u, v, wide) {
   kit.quad([a, e, low[0]], [b, e, low[1]], [b, e, k], [a, e, g], "boards/weathered");
 }
 
-register("engine-house-1883", (raw) => raised(raw, 0.25, [0, -10], [[-3.5, -8.8], [3, -8.8]], (kit) => {
-  for (const u of [0.2]) ramp(kit, u, -8.8, 3.8);
-  const rect = [-3.5, -8.8, 3.1, 8.8], eave = 8.4, wall = kit.facade({ on: "brick", paint: "brick", trim: "brick", storeys: 2, first: 4.7, window: "brick", foot: "brick", lit: 0.3 });
-  volume(kit, rect, 0, eave, { front: { ...wall, bays: 3, window: "none", top: "round", ground: "blank", door: 1 }, back: { ...wall, bays: 2 }, left: { ...wall, bays: 0 }, right: { ...wall, bays: 4, ground: "blank", door: 1 } }, { roof: "flat" });
-  const path = corners(rect), [a, b] = path;
-  kit.cornice(path, eave, { high: 0.9, out: 0.4, skin: "brick", style: "corbel", every: 0.5 });
-  kit.parapet(path, eave + 0.7, 0.5, "brick/brick");
-  gate(kit, a, b, 3.7, 3.6, 4.2, { ring: "brick/brick", thick: 0.75, out: 0.12 });
+// The brick house on Columbia Street: a wide door between two narrow windows, three windows
+// under one arch above it, stone blocks at every spring and crown, bands of teeth.
+function firstHouse(kit, rebuilt) {
+  const rect = [-3.5, -8.8, 3.1, 8.8], low = 4.7, top = 9, [a, b, c, d] = corners(rect), l = 6.6, m = l / 2, brick = "brick/brick", dark = "brick/darkbrick", stone = "plain/sandstone";
+  const wall = kit.facade({ on: "brick", paint: "brick", trim: "brick", storeys: 2, first: low, window: "none", foot: "brick", lit: 0.3 }), p = onto(kit, a, b);
+  ramp(kit, a[0] + m, a[1], 3.2);
+  kit.wall(a, b, top, { ...wall, bays: 0 });
+  // Toward the water five windows on each floor, on the other side a house stands close.
+  kit.wall(b, c, top, { ...wall, bays: 5, window: "round", top: "round", ground: "same" });
+  kit.wall(c, d, top, { ...wall, bays: 2, window: "brick", top: "brick", ground: "same" });
+  kit.wall(d, a, top, { ...wall, bays: 0 });
+  kit.flat([a, b, c, d], top - 0.2, "tarroof/tar");
+  const rim = top + 1;
+  for (const [g, h] of [[b, c], [c, d], [d, a]]) kit.parapet([g, h], top, 0.55, brick, { closed: false });
+  kit.box([a[0], a[1], top], [b[0], a[1] + 0.3, rim], brick);
+  if (rebuilt) kit.box([a[0] + m - 1.7, a[1], rim], [a[0] + m + 1.7, a[1] + 0.3, rim + 0.8], brick);
+  // An opening with a low arch: x0 to x1, from y0 to the spring y1, rise r.
+  const hole = (x0, x1, y0, y1, r, skin, out = 0.03) => {
+    const h = (x1 - x0) / 2, u = x0 + h;
+    kit.plane([p(x0, y0, out), p(x1, y0, out), ...Array.from({ length: 9 }, (_, i) => p(u + h * Math.cos((i * Math.PI) / 8), y1 + r * Math.sin((i * Math.PI) / 8), out))], skin);
+  };
+  const narrow = [0.95, l - 0.95], w = 0.42, g1 = 2.75, u0 = low + 1.05, u1 = low + 2.75;
+  hole(m - 1.4, m + 1.4, -0.1, g1, 1, black);
+  hole(m - 1.4, m + 1.4, u0, u1, 0.8, black);
+  for (const x of narrow) for (const [y0, y1] of [[0.4, g1 + 0.1], [u0, u1]]) hole(x - w, x + w, y0, y1, 0.42, black);
   kit.fine(() => {
-    // A small window with a round head beside the arch, a course of bricks on edge.
-    const p = kit.onWall(a, b);
-    kit.bar(p, 0.45, 1.15, 1.6, 2.9, 0.03, black);
-    kit.arch(a, b, { at: 0.8, foot: 1.6, wide: 0.7, high: 1.65, thick: 0.3, out: 0.1, skin: "brick/brick" });
-    kit.bar(p, 0, 6.6, 4.5, 4.75, 0.12, "brick/brick");
-    kit.letters("ENGINE CO. No. 1", [a[0] + 0.6, a[1]], [b[0] - 0.6, b[1]], 7.75, 0.5, { ink: "sandstone", out: 0.05 });
+    // The leaves of the door, folded back into the dark.
+    for (const s of [-1, 1]) {
+      kit.bar(p, m + s * 1.03 - 0.35, m + s * 1.03 + 0.35, -0.1, 2.9, 0.05, "boards/maroon");
+      for (const y of [0.2, 1.1, 2]) kit.bar(p, m + s * 1.03 - 0.24, m + s * 1.03 + 0.24, y, y + 0.7, 0.08, "plain/brown");
+    }
+    // Sashes: frames, meeting rails and lit panes.
+    const sash = (x0, x1, y0, y1) => {
+      kit.bar(p, x0 + 0.05, x1 - 0.05, y0 + 0.05, (y0 + y1) / 2 - 0.04, 0.05, "glass/slate");
+      kit.bar(p, x0 + 0.05, x1 - 0.05, (y0 + y1) / 2 + 0.04, y1, 0.05, "glass/slate");
+      kit.bar(p, x0, x1, (y0 + y1) / 2 - 0.04, (y0 + y1) / 2 + 0.04, 0.08, "plain/cream");
+      for (const x of [x0, x1 - 0.05]) kit.bar(p, x, x + 0.05, y0, y1, 0.08, "plain/cream");
+      kit.bar(p, x0, x1, y0, y0 + 0.06, 0.08, "plain/cream");
+    };
+    for (const x of narrow) sash(x - w, x + w, u0, u1), kit.bar(p, x - w, x + w, 1.62, 1.7, 0.06, "plain/brown"), kit.bar(p, x - 0.55, x + 0.55, u0 - 0.14, u0, 0.12, stone);
+    for (const [x0, x1, y] of [[m - 1.4, m - 0.6, u1], [m - 0.52, m + 0.52, u1 + 0.25], [m + 0.6, m + 1.4, u1]]) sash(x0, x1, u0, y);
+    for (const s of [-1, 1]) kit.bar(p, m + s * 0.56 - 0.05, m + s * 0.56 + 0.05, u0, u1 + 0.6, 0.12, "plain/cream");
+    kit.bar(p, m - 1.6, m + 1.6, u0 - 0.14, u0, 0.12, stone);
+    // Arches of two rings of brick with a crown stone, blocks of stone where they spring.
+    for (const [x, wide, y, r] of [[m, 2.8, g1, 1], [m, 2.8, u1, 0.8], ...narrow.flatMap((x) => [[x, 2 * w, g1 + 0.1, 0.42], [x, 2 * w, u1, 0.42]])]) {
+      const n = wide > 2 ? 16 : 8, t = wide > 2 ? 0.42 : 0.32, h = wide / 2;
+      const at = (i, k, o) => p(x + (h + k) * Math.cos((i * Math.PI) / n), y + (r + k) * Math.sin((i * Math.PI) / n), o);
+      for (let i = 0; i < n; i++) {
+        kit.plane([at(i, 0, 0.12), at(i, t, 0.12), at(i + 1, t, 0.12), at(i + 1, 0, 0.12)], i % 2 ? dark : brick);
+        kit.plane([at(i, t, 0), at(i + 1, t, 0), at(i + 1, t, 0.12), at(i, t, 0.12)], dark);
+        kit.plane([at(i, 0, 0.12), at(i + 1, 0, 0.12), at(i + 1, 0, 0), at(i, 0, 0)], dark);
+      }
+      kit.bar(p, x - 0.12, x + 0.12, y + r - 0.06, y + r + t + 0.1, 0.22, stone);
+    }
+    for (const y of [g1 - 0.35, u1 - 0.3]) for (const [x0, x1] of [[0, 0.5], [1.4, 1.87], [l - 1.87, l - 1.4], [l - 0.5, l]]) kit.bar(p, x0, x1, y, y + 0.36, 0.17, stone);
+    // Corner piers, teeth between the floors and under the parapet, blocks on the parapet.
+    for (const x of [0, l - 0.42]) kit.bar(p, x, x + 0.42, -0.2, rim, 0.12, brick), kit.bar(p, x - 0.03, x + 0.45, low + 0.05, low + 0.45, 0.2, stone);
+    for (const y of [low, top - 0.15]) {
+      kit.bar(p, 0.42, l - 0.42, y + 0.3, y + 0.45, 0.2, brick);
+      for (let x = 0.5; x < l - 0.55; x += 0.3) kit.bar(p, x, x + 0.15, y, y + 0.3, 0.16, dark);
+    }
+    for (const x of [0, m - 1.75, m + 1.45, l - 0.3]) kit.bar(p, x, x + 0.3, top + 0.45, top + 0.8, 0.24, stone);
+    kit.bar(p, -0.05, l + 0.05, rim - 0.12, rim + 0.05, 0.22, brick);
+    if (rebuilt) {
+      kit.bar(p, m - 1.8, m + 1.8, rim + 0.68, rim + 0.85, 0.16, brick);
+      kit.letters("REBUILT", [a[0] + m - 1.1, a[1]], [a[0] + m + 1.1, a[1]], rim + 0.22, 0.4, { ink: "sandstone", board: "brick", out: 0.1 });
+      kit.letters("1888", [a[0] + m - 0.7, a[1]], [a[0] + m + 0.7, a[1]], top + 0.42, 0.4, { ink: "sandstone", board: "brick", out: 0.1 });
+    }
+    const [x, y] = p(l - 0.2, 0, 0.45);
+    kit.box([x - 0.15, y - 0.15, 2.3], [x + 0.15, y + 0.15, 2.85], "lamp/cream", { under: true });
+    kit.beam(p(l - 0.2, 2.3, 0.1), p(l - 0.2, 2.3, 0.45), 0.05, 0.05, "plain/iron");
   });
-  const at = [1.4, 6.8];
-  volume(kit, [0.1, 5.4, 2.9, 8.2], eave, 11.2, { ...wall, storeys: 1, first: 0, bays: 0 });
-  kit.belfry({ at, wide: 2.7, from: 11.2, high: 2.2, skin: "cream", roof: "spire", rise: 2.6, posts: 2, finial: 1 });
-  kit.steps([-2.7, -8.8], [0, -1], { wide: 1, skin: "plank" });
-}));
+  // The map of 1884 writes a tower 40 feet high, with the bell.
+  if (!rebuilt) {
+    volume(kit, [-1.6, -6.4, 1.2, -3.6], top - 0.2, 10.6, { ...kit.facade({ on: "clapboard", paint: "tan", trim: "cream", foot: "wall" }), bays: 0 });
+    kit.belfry({ at: [-0.2, -5], wide: 2.7, from: 10.6, high: 1.9, skin: "cream", roof: "pyramid", rise: 1.4, posts: 2, finial: 0.6 });
+  }
+}
+const street = [[-3.5, -8.8], [3, -8.8]];
+register("engine-house-1883", (raw) => raised(raw, 0.25, [0, -10], street, (kit) => firstHouse(kit, false)));
+register("engine-house-1888", (raw) => raised(raw, 0.25, [0, -10], street, (kit) => firstHouse(kit, true)));
 
 register("fire-headquarters", (raw) => raised(raw, 0.3, [0, -10], [[-12.8, -8.8], [12.8, -8.8]], (kit) => {
   const rect = [-12.8, -8.8, 12.8, 9.5], first = 5.6, eave = 9.8, brick = "brick/brick", stone = "sandstone", light = "plain/sandstone";
