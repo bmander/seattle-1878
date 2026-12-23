@@ -51,7 +51,31 @@ Click a building to read when it was built and when it went, with the reason and
 * `owners.py` gives each corner of the baked mesh the building or thing that it belongs to. This is part of `python3 town.py`. The graphics card then leaves out whatever does not stand at the date.
 * `src/time.js` holds the date, `src/lives.js` the lives and `src/timeline.js` the line. `node check-time.mjs` tests them.
 
-The ground is that of 1878 at every date, apart from the slope of Beacon Hill and the frontage of Mill Street. The evening also stays the same evening.
+Streets, grades, wharves and tracks change with the date as well. When a house comes up where you stand, you are set down beside it, and on your old spot when it is free again. The evening stays the same evening.
+
+## The town after 1878
+
+[Koch's view of Seattle](https://www.loc.gov/resource/g4284s.pm009750/), drawn eighteen months after the great fire, sets how far the later town reaches: from Lake Washington to West Seattle, and from Ballard, Green Lake and Ravenna to the south end of the tide flats. What stood there comes from the Sanborn maps of 1884, 1888 and 1893 first, then photographs, and from Koch where nothing better covers the ground.
+
+| | Buildings standing |
+|---|---|
+| May 1878 | 1,029 |
+| August 1884 | 2,071 |
+| May 1889, before the fire | 6,244 |
+| July 1889, after it | 5,875 |
+| December 1890, Koch's view | 9,333 |
+| 1893 | 11,783 |
+
+* `later/records/<district>.json` has one building to a line, with its place, size, storeys, roof, bounds and sources. [ERAS.md](ERAS.md) gives the form. `landmarks-*.json` holds the ones with a model of their own in `src/later/landmarks/`. A landmark takes the place of a record with `replaces`.
+* `evidence` says how the place, the size and the shape are known. The outline mostly comes from a map. The look of an ordinary house, its colour and its windows are drawn by rule from its kind and size, and are not evidence.
+* `src/later/build.js` makes a building from its record in the browser. Look at one alone at `later.html?id=LP0001&view=corner`, or at samples of every kind at `later.html`.
+* `later/ground/` holds the streets, grades, wharves, railways, car lines and felled woods with their dates, and [its own notes](later/ground/README.md). `later/fleet.json` holds the ships, trains and cars.
+* `koch/` ties the print to the ground. `koch.py` turns a pixel of the print into metres. Downtown it is good to some 10 or 20 metres, and far out only to 100 or 200, as at West Seattle and Ravenna.
+* `python3 later.py check` lists records with something missing or on the ground of another. `node check-later.mjs`, `node check-ground.mjs` and `node check-fleet.mjs` build all of it without a screen, and run with `npm test`.
+
+After a change to the records run `python3 chronology.py`, `python3 later_years.py` and `python3 chronology.py` once more, and then `npm run build`.
+
+Notes on the dates: [the photographs](chronology/cameras.md) and [the named buildings of 1878](chronology/named.md).
 
 ## Drive the engines
 
