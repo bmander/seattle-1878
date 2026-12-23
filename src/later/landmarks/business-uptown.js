@@ -145,7 +145,9 @@ register("arlington-hotel", (kit, record, plan) => {
   const g = front(kit, n, c, { z, skin: BRICK, cols: [P(), ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => [[3.4, ...cells(i ? low : null)], P()])] });
   // Below First Avenue, where the ground falls to the alley.
   const cellar = kit.facade({ on: "brick", paint: "brick", trim: "sandstone", window: "arch", storeys: 3, first: 3.4, bays: 8, lit: 0.2, foot: "wall" });
-  kit.wall(n, c, 10.2, cellar, { from: -10.2 }), kit.wall(c, d, 10.2, { ...cellar, bays: 9 }, { from: -10.2 });
+  // They stand a hand before the plain foot of the walls above.
+  const o = 0.08, low1 = [n[0] + o, n[1]], low2 = [c[0] + o, c[1] + o], low3 = [d[0], d[1] + o];
+  kit.wall(low1, low2, 10.2, cellar, { from: -10.2 }), kit.wall(low2, low3, 10.2, { ...cellar, bays: 9 }, { from: -10.2 });
   plainWalls(kit, path, [[2, 9], [3, 4]], z[4], { storeys: 4, first: 5 });
   // The corner below the tower.
   kit.wall(e, b, 5, kit.facade({ on: "brick", paint: "brick", trim: "black", ground: "shop", first: 5, door: 15, lit: 0.6 })), kit.wall(b, n, 5, kit.facade({ on: "brick", paint: "brick", trim: "brick", window: "none", foot: "wall" }));
