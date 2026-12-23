@@ -1,0 +1,661 @@
+/* The rule book in the cab: a small printed book of the 1870s in a cloth cover. */
+#manual {
+  --cloth: #4b1d14;
+  --paper: #f1e7cf;
+  --ink: #2a2018;
+  --faint: #6b5a45;
+  --rule: #8d7a5e;
+  --stamp: #8a2a1c;
+  width: min(1080px, 96vw);
+  height: min(770px, 95dvh);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: 15.5px/1.42 display, Georgia, "Times New Roman", serif;
+  overflow: hidden;
+  user-select: text;
+}
+#manual[open] {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 8px;
+}
+#manual .unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#manual .cloth {
+  position: relative;
+  min-height: 0;
+  padding: 12px 34px 12px 14px;
+  border-radius: 7px;
+  background:
+    repeating-linear-gradient(0deg, #0000 0 2px, #00000014 2px 3px),
+    repeating-linear-gradient(90deg, #ffffff09 0 1px, #0000 1px 3px),
+    var(--cloth);
+  box-shadow: inset 0 0 0 1px #ffffff1c, inset 0 0 22px #0007;
+}
+#manual .block {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100%;
+  perspective: 2200px;
+}
+#manual .leaf {
+  position: relative;
+  min-width: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 20px 30px 8px;
+  background: var(--paper);
+  scrollbar-width: thin;
+  scrollbar-color: #b9a684 transparent;
+}
+#manual .leaf.left {
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(90deg, #0000 86%, #5b432329 100%), var(--paper);
+}
+#manual .leaf.right {
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(270deg, #0000 86%, #5b432329 100%), var(--paper);
+}
+#manual .leaf:focus-visible {
+  outline: 1.5px solid var(--rule);
+  outline-offset: -6px;
+}
+#manual .leaf:focus:not(:focus-visible) {
+  outline: 0;
+}
+#manual[data-turn="on"] .right,
+#manual[data-turn="back"] .left {
+  animation: manual-turn 0.28s ease-out;
+}
+#manual[data-turn="on"] .right {
+  transform-origin: left;
+  --from: -38deg;
+}
+#manual[data-turn="back"] .left {
+  transform-origin: right;
+  --from: 38deg;
+}
+@keyframes manual-turn {
+  from {
+    transform: rotateY(var(--from));
+    filter: brightness(0.8);
+  }
+}
+
+/* What is printed. */
+#manual h3 {
+  margin: 0 0 13px;
+  padding: 0 0 8px;
+  border-bottom: 3px double var(--rule);
+  font: 21px/1.2 display, Georgia, serif;
+  text-align: center;
+}
+#manual h4 {
+  margin: 13px 0 5px;
+  font: 16px/1.3 display, Georgia, serif;
+  letter-spacing: 0.02em;
+  color: var(--stamp);
+}
+#manual p {
+  margin: 0 0 9px;
+  color: inherit;
+  line-height: inherit;
+}
+#manual .small {
+  margin-top: 9px;
+  font-size: 13.5px;
+  color: var(--faint);
+}
+#manual small {
+  font-size: 0.86em;
+  color: var(--faint);
+}
+/* The book has one weight of type. A fine stroke makes it bolder. */
+#manual strong {
+  font-weight: 400;
+  -webkit-text-stroke: 0.45px currentColor;
+}
+#manual a {
+  color: #7b2417;
+  text-underline-offset: 2px;
+}
+#manual ol,
+#manual ul {
+  margin: 0 0 10px;
+  padding-left: 25px;
+}
+#manual li {
+  margin-bottom: 7px;
+}
+#manual li::marker {
+  color: var(--stamp);
+}
+#manual kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 5px;
+  border: 1px solid #8d7a5e;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: #fbf5e6;
+  color: #33271b;
+  font: 11.5px/17px ui, system-ui, sans-serif;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+#manual .key {
+  white-space: nowrap;
+}
+#manual table {
+  width: 100%;
+  margin: 0 0 10px;
+  border-collapse: collapse;
+  border-block: 3px double var(--rule);
+  font-size: 14px;
+  line-height: 1.33;
+}
+#manual th,
+#manual td {
+  padding: 4px 9px 4px 0;
+  border-top: 1px solid #8d7a5e55;
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+#manual thead th {
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  font-style: italic;
+  color: var(--faint);
+}
+#manual tbody tr:first-child > * {
+  border-top: 0;
+}
+#manual tr > :last-child {
+  padding-right: 0;
+}
+#manual tbody th {
+  color: var(--stamp);
+}
+#manual .controls :is(th, td):nth-child(2) {
+  white-space: nowrap;
+}
+#manual .controls tbody th {
+  min-width: 92px;
+}
+#manual .look {
+  font-style: italic;
+  color: var(--faint);
+}
+#manual .stops td {
+  font-variant-numeric: tabular-nums;
+}
+#manual .signals tbody th {
+  width: 50%;
+}
+#manual .toot {
+  display: inline-block;
+  min-width: 66px;
+  color: var(--ink);
+  letter-spacing: 1px;
+}
+#manual .trouble tbody th {
+  width: 25%;
+}
+#manual .trouble td:nth-child(2) {
+  width: 35%;
+}
+#manual .number {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--faint);
+}
+#manual .modern {
+  padding: 7px 11px;
+  border: 1px solid var(--rule);
+  font-style: italic;
+}
+
+/* The title page. */
+#manual .leaf[data-id="title"] > h3 {
+  display: none;
+}
+#manual .titlepage {
+  margin-bottom: 11px;
+  padding: 11px 12px 9px;
+  border: 3px double var(--rule);
+  text-align: center;
+}
+#manual .titlepage p {
+  margin: 0;
+}
+#manual .titlepage hr {
+  width: 76px;
+  margin: 7px auto;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+#manual .titlepage .company,
+#manual .titlepage .maker {
+  font-size: 14px;
+}
+#manual .titlepage .rules {
+  font-size: 30px;
+  line-height: 1.1;
+}
+#manual .titlepage .engine {
+  margin-top: 5px;
+  font-size: 32px;
+  line-height: 1.15;
+  color: var(--stamp);
+}
+#manual .titlepage .kind {
+  font-style: italic;
+}
+#manual .figures {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 0 11px;
+  padding: 6px 0;
+  border-block: 1px solid var(--rule);
+  text-align: center;
+}
+#manual dt {
+  font-size: 12.5px;
+  font-style: italic;
+  color: var(--faint);
+}
+#manual dd {
+  margin: 0;
+}
+#manual .contents {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+#manual .contents li {
+  margin: 0;
+}
+#manual .contents button {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  min-height: 24px;
+  padding: 0;
+  gap: 5px;
+  border-radius: 0;
+  text-align: left;
+}
+#manual .contents span {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 5px;
+}
+#manual .contents span::after {
+  flex: 1;
+  content: "";
+  border-bottom: 1.5px dotted var(--rule);
+}
+
+/* Drawings. */
+#manual svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 9px;
+  font-family: display, Georgia, serif;
+}
+#manual svg path,
+#manual svg circle,
+#manual svg rect {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#manual .cab .wall {
+  fill: #e9dcbd;
+}
+#manual .cab .fine {
+  stroke-width: 0.6;
+  stroke: #8f7d62;
+}
+#manual .cab .line {
+  stroke-width: 1.1;
+}
+#manual .cab .glass {
+  fill: #dfe1d6;
+}
+#manual .cab .tube {
+  fill: #fffdf5;
+}
+#manual .cab .water {
+  fill: #6d8f9a;
+  stroke-width: 0.6;
+}
+#manual .cab .iron {
+  fill: #b9ab92;
+  stroke-width: 1.7;
+}
+#manual .cab .rivet {
+  fill: var(--ink);
+  stroke: none;
+}
+#manual .cab .door {
+  fill: #a39479;
+}
+#manual .cab .brass {
+  fill: #e3cd94;
+}
+#manual .cab .steel {
+  fill: #f6f0e0;
+}
+#manual .cab .wood {
+  fill: #cda877;
+}
+#manual .cab .dial {
+  fill: #fffaf0;
+  stroke-width: 0.8;
+}
+#manual .cab .needle {
+  stroke-width: 1.8;
+}
+#manual .cab .red {
+  stroke: #b1301f;
+  stroke-width: 2.6;
+  stroke-linecap: butt;
+}
+#manual .cab .flame {
+  fill: #e8a33a;
+  stroke-width: 0.7;
+}
+#manual .cab .wheel {
+  fill: #d8604a;
+}
+#manual .cab .hoop {
+  stroke-width: 3;
+}
+#manual .cab .rope {
+  stroke-width: 1.6;
+}
+#manual .cab .book {
+  fill: var(--cloth);
+}
+#manual .cab .gilt {
+  stroke: #e3c37b;
+  stroke-width: 0.7;
+}
+#manual .cab .lead {
+  stroke: var(--stamp);
+  stroke-width: 1.3;
+}
+#manual .cab .tag {
+  fill: #fffaf0;
+  stroke: var(--stamp);
+  stroke-width: 1.3;
+}
+#manual .cab text {
+  font-size: 16.5px;
+  fill: #6d1c10;
+  text-anchor: middle;
+}
+#manual .cab .aside {
+  font-style: italic;
+  text-anchor: start;
+}
+#manual .legend {
+  columns: 3;
+  column-gap: 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 13.4px;
+}
+#manual .legend li {
+  margin: 0 0 2px;
+  white-space: nowrap;
+  break-inside: avoid;
+}
+#manual .legend .n {
+  display: inline-block;
+  min-width: 17px;
+  color: var(--stamp);
+}
+#manual .legend kbd {
+  min-width: 17px;
+  padding: 0 3px;
+  font-size: 10.5px;
+  line-height: 15px;
+}
+#manual figure {
+  margin: 0 0 11px;
+}
+#manual figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--faint);
+}
+#manual .road svg {
+  margin-bottom: 2px;
+}
+#manual .road .earth {
+  fill: #ddceab;
+  stroke: none;
+}
+#manual .road .rail {
+  stroke-width: 2;
+}
+#manual .road .steep {
+  stroke: #b1301f;
+  stroke-width: 3.6;
+}
+#manual .road .strip {
+  stroke-width: 0.9;
+}
+#manual .road .bend {
+  stroke-width: 2.6;
+}
+#manual .road .here {
+  fill: var(--ink);
+}
+#manual .road .lead {
+  stroke: var(--rule);
+  stroke-dasharray: 2 3;
+}
+#manual .road text {
+  font-size: 14.5px;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+#manual .road .start {
+  text-anchor: start;
+}
+#manual .road .end {
+  text-anchor: end;
+}
+
+/* Buttons, without the pills of the page behind. */
+#manual button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  min-width: 0;
+}
+#manual button:focus-visible {
+  outline: 2px solid var(--stamp);
+  outline-offset: 1px;
+}
+#manual .contents button:hover {
+  color: var(--stamp);
+}
+#manual .thumbs {
+  position: absolute;
+  top: 58px;
+  right: 6px;
+  display: grid;
+  gap: 4px;
+}
+#manual .thumbs button {
+  width: 27px;
+  min-height: 34px;
+  border-radius: 0 5px 5px 0;
+  background: #d9c9a3;
+  font-size: 14px;
+}
+#manual .thumbs button:hover {
+  background: #f1e7cf;
+}
+#manual .thumbs [aria-current] {
+  background: var(--paper);
+  color: var(--stamp);
+  box-shadow: -6px 0 0 var(--paper);
+}
+#manual .foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #f4ead3;
+}
+#manual .foot button {
+  min-height: 44px;
+  padding: 0 17px;
+  border: 1px solid #e3c37b66;
+  border-radius: 5px;
+  background: var(--cloth);
+  font-size: 16px;
+}
+#manual .foot button:hover:not(:disabled) {
+  border-color: #e3c37b;
+}
+#manual :is(.foot, .shut) button:focus-visible,
+#manual .shut:focus-visible {
+  outline-color: #ffd697;
+}
+#manual .folio {
+  min-width: 92px;
+  margin: 0;
+  text-align: center;
+}
+#manual .shut {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  min-height: 44px;
+  border-radius: 0 7px 0 7px;
+  color: #f4ead3;
+  font: 25px/1 ui, system-ui, sans-serif;
+}
+#manual .shut:hover {
+  background: #0005;
+}
+@media not all and (min-width: 900px) and (min-height: 520px) {
+  #manual {
+    width: min(640px, 100vw);
+    max-width: 100vw;
+    height: 100dvh;
+  }
+  #manual[open] {
+    gap: 0;
+  }
+  #manual .cloth {
+    padding: 42px 6px 6px;
+    border-radius: 0;
+  }
+  #manual .block {
+    grid-template-columns: 1fr;
+  }
+  #manual .leaf.left {
+    padding: 17px 17px 9px;
+    border-radius: 3px;
+    background: var(--paper);
+  }
+  #manual .thumbs {
+    top: 5px;
+    left: 7px;
+    right: 44px;
+    display: flex;
+    gap: 3px;
+  }
+  #manual .thumbs button {
+    flex: 1;
+    width: auto;
+    min-height: 37px;
+    border-radius: 4px 4px 0 0;
+  }
+  #manual .thumbs [aria-current] {
+    box-shadow: 0 4px 0 var(--paper);
+  }
+  #manual[data-turn="on"] .left {
+    animation: manual-turn 0.28s ease-out;
+    transform-origin: left;
+    --from: -38deg;
+  }
+  #manual .foot {
+    padding: 5px 8px max(6px, env(safe-area-inset-bottom));
+    background: #0c1118;
+  }
+  #manual .legend {
+    columns: 2;
+  }
+  #manual table {
+    font-size: 13.5px;
+  }
+  #manual .toot {
+    display: block;
+  }
+  /* Three narrow columns read badly on a telephone. */
+  #manual .trouble thead {
+    display: none;
+  }
+  #manual .trouble tbody :is(tr, th, td):is(tr, th, td):nth-child(n),
+  #manual .trouble tbody {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  #manual .trouble tbody tr:nth-child(n):nth-child(n):nth-child(n) {
+    padding: 7px 0;
+  }
+  #manual .trouble tbody tr:nth-child(n + 2):nth-child(n):nth-child(n) {
+    border-top: 1px solid #8d7a5e55;
+  }
+  #manual .trouble tbody th {
+    font-size: 15.5px;
+  }
+  #manual .trouble td:nth-child(2) {
+    font-style: italic;
+    color: var(--faint);
+  }
+  #manual .foot button {
+    padding: 0 13px;
+  }
+  #manual .contents button {
+    min-height: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #manual .leaf.left,
+  #manual .leaf.right {
+    animation: none !important;
+  }
+}

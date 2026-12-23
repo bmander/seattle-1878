@@ -1,4 +1,4 @@
-"""Ships, trains and coal cars of 1878.
+"""Ships, coal cars and the lake railway of 1878.
 
 Two ships are in W, a photograph taken between 1877 and July 1879. All others
 come from Glover's print of 1878. It draws them as signs of trade, so their
@@ -12,6 +12,7 @@ Lengths are metres. Every vessel floats at the tide of the model.
 from math import atan2, cos, hypot, pi, sin, sqrt
 
 import mill
+import railways
 from eras import WALK, mark
 
 TIDE = -54.65
@@ -303,8 +304,8 @@ def sloop(f, beam):
     f.box(WALNUT, long*.3, 0, .8, long*.3, beam*.5, .3)
 
 
-def windows(f, a, b, l, z, step=1.9):
-    n = max(1, int((b-a)/step))
+def windows(f, a, b, l, z):
+    n = max(1, int((b-a)/1.9))
     for i in range(n):
         s = a+(b-a)*(i+.5)/n
         for side in (-1, 1):
@@ -420,75 +421,24 @@ def wheels(f, spots, r, m=DARK):
             f.disc(m, s, side*(GAUGE+.06), r, r, 12)
 
 
-def engine(f, s, drivers=3):
-    """A small wood burner of the narrow gauge and its tender. s is the front of the pilot."""
-    low = .95
-    for side in (-1, 1):
-        for j in range(4):
-            f.rod(RED, (s-1.1, side*j*.2, .62), (s-.1-j*.09, side*j*.29, .12), .04, None, 3)
-    f.box(DARK, s-3.7, 0, .72, 5.4, .9, .24)
-    f.rod(DARK, (s-1.35, 0, low+.62), (s-4.6, 0, low+.62), .5, None, 10)
-    f.tube(DARK, (s-1.75, 0, low+1), (s-1.75, 0, low+1.75), .17, .2, 8)
-    f.tube(DARK, (s-1.75, 0, low+1.75), (s-1.75, 0, low+2.45), .24, .56, 10)
-    f.tube(DARK, (s-1.75, 0, low+2.45), (s-1.75, 0, low+2.7), .56, .4, 10)
-    f.box(DARK, s-1.75, 0, low+2.68, .5, .5, .03)
-    for x in (2.7, 3.7):
-        f.rod(14, (s-x, 0, low+1), (s-x, 0, low+1.5), .24, .16, 8)
-    f.box(WALNUT, s-1.2, 0, low+1.1, .34, .4, .5)
-    f.box(WALNUT, s-5.25, 0, low-.15, 1.4, 1.75, .85)
-    for a in (s-4.6, s-5.9):
-        for l in (-.83, .83):
-            f.rod(WALNUT, (a, l, low+.6), (a, l, low+1.75), .06, None, 4)
-    f.box(DARK, s-5.25, 0, low+1.7, 1.8, 2.05, .12)
-    wheels(f, [s-1.4], .3)
-    wheels(f, [s-2.7-j*1.05 for j in range(drivers)], .48)
-    for side in (-1, 1):
-        f.box(DARK, s-1.75, side*.68, .52, .75, .34, .4)
-        f.rod(ZINC, (s-2.1, side*.62, .52), (s-2.7-(drivers-1)*1.05, side*.62, .42), .05, None, 4)
-    # Tender with cordwood.
-    f.box(DARK, s-7.9, 0, .72, 3, 1.75, 1)
-    f.box(BOARD, s-7.5, 0, 1.7, 1.9, 1.5, .55)
-    wheels(f, [s-6.95, s-8.85], .34)
-    return s-9.6
-
-
-def coal_car(f, s, roof=False, load=True):
-    """A four-wheel car with board sides. s is its front. Returns the front of the next."""
+def coal_car(f):
+    """A loaded four-wheel car with board sides, under a small roof. The frame ends at its front."""
     long = 3.7
-    c = s-long/2
+    c = f.span-long/2
     f.box(DARK, c, 0, .6, long+.4, .5, .14)
-    f.box(BOARD, c, 0, .74, long, 1.75, 1.05, DARK if load else BOARD)
-    if load:
-        ring = [(c-long*.44, -.78), (c+long*.44, -.78), (c+long*.44, .78), (c-long*.44, .78)]
-        for i in range(4):
-            f.face(DARK, (*ring[i-1], 1.76), (*ring[i], 1.76), (c, 0, 2.2))
-    if roof:
-        for x in (-1, 1):
-            for l in (-1, 1):
-                f.rod(BOARD, (c+x*long*.45, l*.8, 1.7), (c+x*long*.45, l*.8, 2.6), .05, None, 4)
+    f.box(BOARD, c, 0, .74, long, 1.75, 1.05, DARK)
+    ring = [(c-long*.44, -.78), (c+long*.44, -.78), (c+long*.44, .78), (c-long*.44, .78)]
+    for i in range(4):
+        f.face(DARK, (*ring[i-1], 1.76), (*ring[i], 1.76), (c, 0, 2.2))
+    for x in (-1, 1):
         for l in (-1, 1):
-            f.face(ROOF, (c-long*.54, 0, 2.95), (c+long*.54, 0, 2.95), (c+long*.54, l*1.05, 2.55), (c-long*.54, l*1.05, 2.55))
+            f.rod(BOARD, (c+x*long*.45, l*.8, 1.7), (c+x*long*.45, l*.8, 2.6), .05, None, 4)
+    for l in (-1, 1):
+        f.face(ROOF, (c-long*.54, 0, 2.95), (c+long*.54, 0, 2.95), (c+long*.54, l*1.05, 2.55), (c-long*.54, l*1.05, 2.55))
     for x in (-1, 1):
         for l in (-.89, .89):
             f.box(DARK, c+x*long*.24, l, .74, .08, .05, 1.05)
     wheels(f, (c-.85, c+.85), .33)
-    return s-long-.55
-
-
-def coach(f, s):
-    """A passenger car of the narrow gauge."""
-    long = 10.4
-    c = s-long/2
-    f.box(DARK, c, 0, .66, long, 1.5, .16)
-    f.box(RED, c, 0, .82, long-1.5, 2.1, 1.95)
-    windows(f, c-long/2+1.2, c+long/2-1.2, 1.07, 1.7, .95)
-    f.box(ZINC, c, 0, 2.77, long, 2.3, .12)
-    f.box(RED, c, 0, 2.89, long-1.6, 1.1, .36, ZINC)
-    for x in (-1, 1):
-        for l in (-.8, .8):
-            f.rod(DARK, (c+x*(long/2-.1), l, .8), (c+x*(long/2-.1), l, 2.8), .035, None, 3)
-        wheels(f, (c+x*3.2-.55, c+x*3.2+.55), .33)
-    return s-long-.7
 
 
 class Track:
@@ -510,22 +460,14 @@ class Track:
         return Frame(t, self.at(back), self.at(front), kind)
 
 
-def train(t, track, head, cars, kind, taken, make=coal_car, **options):
-    """An engine at distance head along the track, facing the way of the points, with its cars."""
-    f = track.frame(t, head-9.6, head, kind)
-    engine(f, f.span)
-    taken.append((f, 9.6, 2.1))
-    s = head-10.2
-    follow(t, track, s, cars, kind, taken, make, **options)
-
-
-def follow(t, track, s, cars, kind, taken, make=coal_car, **options):
-    long = 10.4 if make is coach else 3.7
+def follow(t, track, s, cars, kind, taken):
+    """Coal cars that stand on the track, the first with its front at s."""
+    long = 3.7
     for _ in range(cars):
         f = track.frame(t, s-long, s, kind)
-        make(f, f.span, **options)
+        coal_car(f)
         taken.append((f, long, 2.2))
-        s -= long+(.7 if make is coach else .55)
+        s -= long+.55
 
 
 def rails(t, line):
@@ -570,36 +512,38 @@ def boom(t):
                 f.rod(SEAM if j % 3 else BOARD, (x-long, q-tilt*long, .03), (x+long, q+tilt*long, .03), r, r*.84, 6)
 
 
-def lines(t, place):
-    """The railways, each as points in the direction that its engine faces."""
-    import numpy as np
-    from scipy.interpolate import CubicSpline
+def bridged(points):
+    """The track over a narrow dip in the ground, on a few ties and a stringer.
+    Where the town meets the far hill the ground drops a metre and comes back within 12 m."""
+    high = []
+    for i, (x, y, z) in enumerate(points):
+        spans = [(points[i-a][2]*b+points[i+b][2]*a)/(a+b) for a in range(1, 4) for b in range(1, 4)
+                 if i >= a and i+b < len(points)]
+        top = max(spans, default=z)
+        high.append((x, y, top if top > z+.2 else z))
+    return high
 
+
+def lines(t, place):
+    """The railways, each as points in the direction that its engine faces. railways.py joins them."""
     import coal_wharf
     import fences
-    from grades import grades
     from pioneer_place import world
-    coal = [(*world(u, v), z+.17) for u, v, z in reversed(place['peninsula']['rail'])]
-    knots = np.array(grades['beacon_hill']['first_trestle']['points'])
-    arc = np.r_[0, np.cumsum(np.hypot(*np.diff(knots, axis=0).T))]
-    trestle = [(*world(*q), -51.05) for q in CubicSpline(arc, knots)(np.arange(330, -1, -3))]
-    knots = np.array(LAKE)
-    arc = np.r_[0, np.cumsum(np.hypot(*np.diff(knots, axis=0).T))]
-    way = CubicSpline(arc, knots)(np.linspace(0, arc[-1], round(arc[-1]/4)))
+    way = place['peninsula']['rail']
+    way = [p for p in way if p[0] >= -226.9]+railways.wharf_track(way, 1)
+    coal = [(*world(u, v), z+.17) for u, v, z in reversed(way)]
     ground = fences.ground(t)
-    lake = [(x, y, ground(x, y)+.2) for x, y in way]
-    knots = np.array(WOODS)
-    arc = np.r_[0, np.cumsum(np.hypot(*np.diff(knots, axis=0).T))]
-    woods = [(x, y, ground(x, y)+.2) for x, y in CubicSpline(arc, knots)(np.linspace(0, arc[-1], round(arc[-1]/4)))]
+    lake = bridged([(x, y, ground(x, y)+.2) for x, y in railways.spline(LAKE, 4)])
+    woods = [(x, y, ground(x, y)+.2) for x, y in railways.spline(WOODS, 4)]
     # Out on the landing, whose deck lies just above the lake.
     a, b, z = landing_line()
     woods = [(a[0]+(b[0]-a[0])*k/6, a[1]+(b[1]-a[1])*k/6, z+.17) for k in range(6, 0, -1)]+woods
     a, b = coal_wharf.END, coal_wharf.SHORE
     pike = [(*a, coal_wharf.TRACK+.1), (*b, coal_wharf.TRACK+.1)]
-    knots = np.array(PIKE)
-    arc = np.r_[0, np.cumsum(np.hypot(*np.diff(knots, axis=0).T))]
-    street = [(x, y, ground(x, y)+.17) for x, y in CubicSpline(arc, knots)(np.linspace(0, arc[-1], round(arc[-1]/4)))]
-    return coal, trestle, lake, pike, street, woods
+    street = [(x, y, ground(x, y)+.17) for x, y in railways.spline(PIKE, 4)]
+    # The street ends at the head of the incline. The ground there already falls to the beach.
+    street[-1] = (*street[-1][:2], coal_wharf.INCLINE[0][2]+.1)
+    return coal, lake, pike, street, woods
 
 
 # From the woods to Pike Street, on the line of glover/ground_town.json.
@@ -646,7 +590,8 @@ def landing(t):
 
 
 def build(t, place):
-    coal, trestle, lake, pike, street, woods = lines(t, place)
+    coal, lake, pike, street, woods = lines(t, place)
+    place['railways'] = railways.routes(coal, lake, woods, street)
     t.rotate()
     t.home = 'outer'
     t.chunk()
@@ -665,22 +610,14 @@ def build(t, place):
         record.append(dict(name=name, bow=bow, stern=stern, beam=options['beam']))
     boom(t)
     taken = []
-    # The coal train that the print draws on the high track, bound for the mines.
-    line = Track(coal)
-    train(t, line, line.arc[-1]-42, 14, WALK, taken)
-    # The passenger train on the first trestle, bound for town.
-    line = Track(trestle)
-    train(t, line, line.arc[-1]-130, 4, WALK, taken, coach)
+    # The print also draws a coal train on the high track, a passenger train on the first
+    # trestle and a train behind Pike and Fifth. They move, so src/engines.js has them.
     # Coal cars with small roofs on the wharf at Pike.
-    follow(t, Track(pike), 150, 5, WALK, taken, roof=True)
+    follow(t, Track(pike), 150, 5, WALK, taken)
     t.mask = 0
     t.home = 'base'
     t.chunk()
-    # The train of the Seattle Coal and Transportation Company behind Pike and Fifth.
-    line = Track(lake)
-    train(t, line, 262, 6, WALK, taken)
-    t.mask = 0
-    rails(t, line)
+    rails(t, Track(lake))
     t.mask = WALK
     rails(t, Track(street))
     t.mask = 0

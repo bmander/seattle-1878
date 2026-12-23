@@ -56,10 +56,12 @@ const js = result.outputFiles[0].text;
 write(dir + "viewer.js", js);
 const { sheet, aspect } = readJSON("public/overlook/camera.json");
 const sheetRule = ":root{" + Object.entries({ ...sheet, aspect }).map(([k, v]) => `--sheet-${k}:${v}`).join(";") + "}\n";
+// The sound of the engines runs in a thread of its own.
+await build({ entryPoints: ["src/engineVoice.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "engine-voice.js" });
 const html = read("src/index.html", "utf8").replace(
   "/*CSS*/",
   () =>
-    read("node_modules/leaflet/dist/leaflet.css", "utf8") + "\n" + sheetRule + read("src/style.css", "utf8"),
+    sheetRule + ["node_modules/leaflet/dist/leaflet.css", "src/style.css", "src/cab.css", "src/manual.css"].map((f) => read(f, "utf8")).join("\n"),
 );
 write(
   dir + "index.html",

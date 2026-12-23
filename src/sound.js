@@ -164,7 +164,7 @@ export function soundField(ctx,buffers,town,camera,random=Math.random) {
   function volume(value) {
     output.gain.setTargetAtTime(value,ctx.currentTime,.045);
   }
-  return {move,tick,volume};
+  return {move,tick,volume,ctx,mix,camera};
 }
 
 export function soundControls(viewer,city,terrain,base) {
@@ -174,7 +174,7 @@ export function soundControls(viewer,city,terrain,base) {
     toggle.checked=false;
     toggle.disabled=volume.disabled=true;
     status.textContent="Not available in this browser";
-    return;
+    return {move() {},field:()=>null};
   }
   let ctx,field,loading=false,failed=false,interval,sleep;
   const audible=()=>toggle.checked && !document.hidden;
@@ -238,5 +238,9 @@ export function soundControls(viewer,city,terrain,base) {
     window.addEventListener(event,wake,{capture:true,passive:true});
   update();
   start();
-  return ()=>{ if(audible()) field?.move(); };
+  return {
+    move() { if(audible()) field?.move(); },
+    // For the engines: the mix they join, or null while nothing can be heard.
+    field:()=>field && audible() && ctx.state==="running" ? field : null,
+  };
 }

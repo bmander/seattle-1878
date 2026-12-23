@@ -5,9 +5,9 @@
 <main><canvas id="world" aria-label="Walk through Seattle in 1878"></canvas>
 <img id="sheet" crossorigin="anonymous" fetchpriority="high" alt="Bird’s-eye view of Seattle, drawn by E. S. Glover in 1878" draggable="false">
 <script>{
-// Open on the print, ahead of the viewer. A link to a place, a photograph or a view goes straight there.
+// Open on the print, ahead of the viewer. A link to a place, a photograph, an engine or a view goes straight there.
 const query = new URLSearchParams(location.search);
-const direct = ["place", "stop", "photo", "site", "map", "spot"].some((k) => query.has(k)) ||
+const direct = ["place", "stop", "photo", "site", "map", "spot", "engine"].some((k) => query.has(k)) ||
   query.get("ui") === "0" || query.get("intro") === "0" || location.hash.startsWith("#lat=");
 if (!direct) {
   document.querySelector("main").className = "overlooking";
@@ -44,6 +44,11 @@ if (!direct) {
 <div id="note">Click a building for research &nbsp; · &nbsp; Double-click ground to hop &nbsp; · &nbsp; WASD to move &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Scroll to zoom</div>
 </footer>
 </div>
+<button id="aboard" hidden></button>
+<div id="cabTip" role="tooltip" hidden></div>
+<div id="cabWord" role="status" hidden></div>
+<section id="cabWreck" role="alert" hidden></section>
+<section id="cab" aria-label="Controls of the engine" hidden></section>
 <section id="overlook" aria-label="Choose a spot in the town">
 <div id="overlookPins"></div>
 <div id="spotMarker" hidden aria-hidden="true"><i></i><span></span></div>

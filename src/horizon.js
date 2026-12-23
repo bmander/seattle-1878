@@ -1,6 +1,7 @@
 import { grain } from "./noise.js";
 import { beacon, slopeState } from "./beacon.js";
 import { bounds as reach, growth, mask } from "./outskirts.js";
+import { beam, headlamp } from "./headlamp.js";
 import { lakeAt, lakes } from "./lakes.js";
 import { outland, rim, stitch, unpackRelief } from "./outland.js";
 // World-space backdrop. The distance pass has its own depth buffer range so
@@ -33,9 +34,11 @@ vec3 skyAt(vec3 v) {
   return col;
 }
 `;
-export const air = `
 // The evening haze lies low. Seen from the height of the print the air is clear.
+const clear = `
 float clearAir(){return smoothstep(95.,200.,cameraPosition.y);}
+`;
+export const air = clear + `
 vec3 mist(vec3 col,vec3 delta,float level) {
  float d=length(delta)*mix(1.,.12,clearAir());
  float w=dot(normalize(delta.xz+vec2(.0001)),vec2(-.84339,-.5373));
@@ -47,6 +50,16 @@ vec3 mist(vec3 col,vec3 delta,float level) {
  float distant=.117*(1.-exp(-d*.000041));
  return mix(col,vapor,clamp(local+distant,.0,.89));
 }
+`;
+
+// How a colour in linear light fades into the dusk, and how the screen shows it.
+export const dusk = clear + `
+vec3 haze(vec3 col,float depth){
+ depth*=mix(1.,.16,clearAir());
+ col=mix(col,vec3(.36,.414,.59),.18*clamp((depth-32.)/184.,0.,1.));
+ return mix(col,vec3(.253,.297,.409),.86*smoothstep(175.,1070.,depth));
+}
+vec3 shown(vec3 c){return 1.055*pow(max(vec3(.0005),c),vec3(1./2.4))-.055;}
 `;
 
 // Ground of the outskirts, laid over the woods of the relief: scrub near the
@@ -450,15 +463,23 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   world.reach.value = reach;
   const terrain = new T.ShaderMaterial({
     side: T.DoubleSide,
-    uniforms: { outskirts: world.outskirts, reach: world.reach },
+    uniforms: { outskirts: world.outskirts, reach: world.reach, ...headlamp },
     vertexShader: `varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     fragmentShader:
       grain +
       air +
       use +
       wild +
+      beam +
       `varying vec3 p;
-  void main(){gl_FragColor=vec4(wild(p),1.);}`,
+  void main(){
+    vec3 col=wild(p);
+    if(headlight.w>0.){
+      vec3 n=normalize(cross(dFdx(p),dFdy(p)));if(n.y<0.)n=-n;
+      col=relit(col,p,n);
+    }
+    gl_FragColor=vec4(col,1.);
+  }`,
   });
   world.pine.value = forestAtlas();
   world.hardwood.value = hardwoodAtlas();
