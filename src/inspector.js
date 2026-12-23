@@ -18,7 +18,7 @@ function years(life, goTo) {
     }
     row.append(node);
   };
-  add(built, start + 0.01, "See it in its first year");
+  add(built, (life.since ?? start) + 0.01, "See it in its first year");
   add(gone, end - 0.01, "See it in its last days");
   return row;
 }

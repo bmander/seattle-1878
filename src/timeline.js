@@ -7,7 +7,8 @@ const NEAR = 130;
 
 const place = (year) => ((year - FIRST) / SPAN) * 100 + "%";
 const event = (year) => events.find((e) => Math.abs(e.at - year) < 0.005);
-export const words = (year) => (event(year) ? day(event(year).at) : month(year));
+// The walk and the fire have their day. The maps and Koch’s view are known to the month.
+export const words = (year) => (event(year)?.day ? day(event(year).at) : month(year));
 // The next date of a step. Whole years stop at the events between them no more
 // than a clock does, but a step that ends beside one keeps to the months.
 export const step = (year, months) => within(year + months * MONTH);

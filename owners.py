@@ -88,16 +88,19 @@ class Plots:
 
     def nearest(self, points, k=14):
         """The row of the closest footprint for each point and the distance to it."""
+        rows, gap = self.gaps(points, k)
+        best = gap.argmin(1)
+        i = np.arange(len(rows))
+        return rows[i, best], gap[i, best]
+
+    def gaps(self, points, k=14):
         points = np.asarray(points, float)[:, :2]
         rows = self.tree.query(points, k=min(k, len(self.ids)))[1]
         d = points[:, None]-self.of[rows][:, :, :2]
         w, h, a, shear = np.moveaxis(self.of[rows][:, :, 2:], 2, 0)
         u = d[..., 0]*np.cos(a)+d[..., 1]*np.sin(a)
         v = d[..., 1]*np.cos(a)-d[..., 0]*np.sin(a)-u*shear
-        gap = np.hypot(np.maximum(0, abs(u)-w/2), np.maximum(0, abs(v)-h/2))
-        best = gap.argmin(1)
-        i = np.arange(len(points))
-        return rows[i, best], gap[i, best]
+        return rows, np.hypot(np.maximum(0, abs(u)-w/2), np.maximum(0, abs(v)-h/2))
 
     def around(self, x, y, reach):
         """Ids of the sites within reach of a place, the closest first."""
@@ -196,6 +199,20 @@ class Town:
             mine = (gap <= REACH) & (mean <= REACH+.5) & ~green & ~(deck & (gap > .3))
             site = np.array([self.number[k] for k in plots.ids])[row]
             lo, hi = ends(v[f[left]].reshape(-1, v.shape[1])[:, :3], np.repeat(lab, 3), n)
+            # A window high in a side wall hangs over the roof next door. It goes with the
+            # house that reaches as high.
+            top = np.full(len(self.ids), -1e9)
+            wide = mine & (np.ptp([lo, hi], 0)[:, :2].max(1) > 2.5)
+            np.maximum.at(top, site[wide], np.where(gap[wide] == 0, hi[wide, 2], -1e9))
+            high = np.flatnonzero(mine & (lo[:, 2] > top[site]+.15))
+            if len(high):
+                rows, gaps = plots.gaps(centre[high])
+                other = np.array([self.number[k] for k in plots.ids])[rows]
+                fits = (gaps <= REACH) & (top[other] > lo[high, 2][:, None]+.15)
+                gaps = np.where(fits, gaps, 1e9)
+                best = gaps.argmin(1)
+                i = np.arange(len(high))
+                site[high] = np.where(gaps[i, best] < 1e9, other[i, best], site[high])
             owner[left] = np.where(mine, site, 0)[lab]
             order = np.argsort(lab, kind='stable')
             cut = np.r_[0, np.cumsum(count)]
