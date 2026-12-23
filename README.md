@@ -70,7 +70,7 @@ Streets, grades, wharves and tracks change with the date as well. When a house c
 * `evidence` says how the place, the size and the shape are known. The outline mostly comes from a map. The look of an ordinary house, its colour and its windows are drawn by rule from its kind and size, and are not evidence.
 * `src/later/build.js` makes a building from its record in the browser. Look at one alone at `later.html?id=LP0001&view=corner`, or at samples of every kind at `later.html`.
 * `later/ground/` holds the streets, grades, wharves, railways, car lines and felled woods with their dates, and [its own notes](later/ground/README.md). `later/fleet.json` holds the ships, trains and cars.
-* `koch/` ties the print to the ground. `koch.py` turns a pixel of the print into metres. Downtown it is good to some 10 or 20 metres, and far out only to 100 or 200, as at West Seattle and Ravenna.
+* `koch/` ties the print to the ground. `koch.py` turns a pixel of the print into metres. `python3 koch.py ties` tells how well: to about 10 metres in the middle of town, 15 to 30 on the hills east of it, and 100 to 250 or worse around Fremont, Interbay, Latona and Madison Park. Kirkland and the university shore are hardly tied at all.
 * `python3 later.py check` lists records with something missing or on the ground of another. `node check-later.mjs`, `node check-ground.mjs` and `node check-fleet.mjs` build all of it without a screen, and run with `npm test`.
 
 After a change to the records run `python3 chronology.py`, `python3 later_years.py` and `python3 chronology.py` once more, and then `npm run build`.
