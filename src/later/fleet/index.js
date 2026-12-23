@@ -2,7 +2,6 @@
 // later/fleet.json says what lies or stands where, from when to when. The models
 // are drawn in the browser, each when somebody first comes within sight of it.
 import * as T from "three";
-import { gunzipSync, strFromU8 } from "fflate";
 import { carMaterial } from "../../carModel.js";
 import { lettering } from "../../drawings.js";
 import { alive } from "../../time.js";
@@ -11,17 +10,13 @@ import { model } from "./models.js";
 import { radians, setOut, waterAt } from "./place.js";
 
 const SIGN = 170; // metres within which one can read a name
+const NEAR = 0.8; // metres between the rail on record and a deck that carries it
+const AWAY = 250; // metres from which a thing is drawn with the landscape
 const { atan2, hypot, max, min } = Math;
 
 async function records() {
-  for (const name of ["later/fleet.gz", "later/fleet.json"]) {
-    const response = await fetch(name).catch(() => null);
-    if (!response?.ok) continue;
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    // Some servers unpack a .gz on the way.
-    return JSON.parse(strFromU8(bytes[0] === 0x1f && bytes[1] === 0x8b ? gunzipSync(bytes) : bytes)).fleet;
-  }
-  return [];
+  const response = await fetch("later/fleet.json").catch(() => null);
+  return response?.ok ? (await response.json()).fleet : [];
 }
 
 // Signs with the same words are one piece.
@@ -87,6 +82,11 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
   const group = new T.Group(), material = carMaterial();
   group.name = "Fleet";
   viewer?.scene?.add(group);
+  // Town and landscape are drawn one after the other, each with its own depths. What is
+  // far off is drawn with the landscape, so that hills hide it and no far plane cuts it.
+  // Its depths without colour stay with the town and hide the houses behind it.
+  const far = viewer?.far && new T.Group(), blind = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide });
+  if (far) { far.name = "Fleet far off"; viewer.far.add(far); }
   const nowhere = { value: new T.Vector3(0, -900, 0) }, off = () => ({ value: 0 });
   const make = maker(material, { lamp: nowhere, fire: nowhere, lampPower: off(), firePower: off(), flicker: { value: 1 } });
   const ground = height ?? ((x, y) => viewer?.terrain?.height?.(x, y));
@@ -94,43 +94,58 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
   // One entry for each vessel or vehicle. A train is as many as it has cars.
   const things = [];
   for (const record of list ?? await records()) {
-    const add = (name, at, turn) => {
+    const add = (name, at, turn, level, rise = 0) => {
       const { key, spec } = model(name, record.spec);
-      if (spec) things.push({ record, key, spec, at, turn, far: spec.far ?? max(260, spec.long * 40), near: spec.near ?? max(28, spec.long * 1.6), mesh: null, year: null, up: false });
+      if (spec) things.push({ record, key, spec, at, turn, level, rise, reach: spec.far ?? max(260, spec.long * 40), near: spec.near ?? max(28, spec.long * 1.6), mesh: null, year: null, up: false });
     };
-    if (record.cars) for (const car of setOut(record, (name) => model(name).spec)) add(car.name, car.at, car.turn);
+    if (record.cars) for (const car of setOut(record, (name) => model(name).spec)) add(car.name, car.at, car.turn, car.level, car.rise);
     else add(record.model, record.at, radians(record.turn));
   }
 
   function put(thing) {
-    const { record, spec, at: [x, y], turn, mesh } = thing, c = Math.cos(turn), d = Math.sin(turn), half = (spec.base ?? spec.long * 0.5) / 2;
+    const { record, spec, at: [x, y], turn, level, mesh } = thing, c = Math.cos(turn), d = Math.sin(turn), half = (spec.base ?? spec.long * 0.5) / 2;
     let z, pitch = 0;
     if (spec.floats) z = waterAt(x, y, record.lake);
-    else if (Number.isFinite(record.level)) z = record.level;
-    else if (Array.isArray(record.level)) {
-      // A height for each point of the line.
-      const near = record.line.reduce((best, p, i) => { const f = hypot(p[0] - x, p[1] - y); return f < best[0] ? [f, i] : best; }, [Infinity, 0])[1];
-      z = record.level[near];
-    } else {
+    else {
       const a = ground(x + c * half, y + d * half), b = ground(x - c * half, y - d * half);
-      if (!Number.isFinite(a) || !Number.isFinite(b)) return false;
-      z = (a + b) / 2;
-      if (Math.abs(a - b) < half * 0.7) pitch = atan2(a - b, half * 2);
+      const there = Number.isFinite(a) && Number.isFinite(b);
+      // Rails in a deck or a street lie flush with it. Others lie at their own level.
+      if (there && !(Number.isFinite(level) && max(Math.abs(a - level), Math.abs(b - level)) > NEAR)) {
+        z = (a + b) / 2;
+        if (Math.abs(a - b) < half * 0.7) pitch = atan2(a - b, half * 2);
+      } else {
+        z = level;
+        pitch = atan2(thing.rise, half * 2);
+      }
     }
     if (!Number.isFinite(z)) return false;
     // Models of ships begin at the stern. All others have their middle at 0.
     const back = spec.floats ? spec.long / 2 : 0;
     mesh.rotation.set(0, turn, pitch, "YZX");
     mesh.position.set(x - c * back * Math.cos(pitch), z - back * Math.sin(pitch), -(y - d * back * Math.cos(pitch)));
+    thing.there?.position.copy(mesh.position);
+    thing.there?.rotation.copy(mesh.rotation);
     return true;
   }
   const show = (thing, fine) => {
-    const { mesh } = thing, { geometry, signs } = make.shape(thing.key, thing.spec, fine);
+    const { mesh, there } = thing, { geometry, signs } = make.shape(thing.key, thing.spec, fine);
     mesh.geometry = geometry;
+    if (there) there.geometry = geometry;
     thing.fine = fine;
-    mesh.clear();
-    for (const [g, m] of signs) mesh.add(new T.Mesh(g, m));
+    for (const sign of thing.signs ?? []) sign.removeFromParent();
+    thing.signs = signs.map(([g, m]) => new T.Mesh(g, m));
   };
+  function place(thing, away, read) {
+    const { mesh, there } = thing, seen = away ? there : mesh;
+    mesh.visible = thing.set;
+    mesh.material = away ? blind : material;
+    mesh.renderOrder = away ? -9 : 0;
+    if (there) there.visible = away && thing.set;
+    for (const sign of thing.signs) {
+      if (sign.parent !== seen) seen.add(sign);
+      sign.visible = read;
+    }
+  }
   const eye = new T.Vector3();
   let last = null;
   // Called before each frame. It draws at most one new model in one frame, and asks
@@ -141,18 +156,22 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
     camera.getWorldPosition(eye);
     // Someone far above sees as far as someone who stands there with a glass.
     const zoom = max(1, (camera.projectionMatrix?.elements[5] ?? 1.6) / 1.6);
+    // In the open country both share one range of depth already.
+    const apart = far && camera.far < 1e5;
     let wanting = null, best = Infinity;
     for (const thing of things) {
-      const { at: [x, y], far, near } = thing;
-      const gone = !alive(thing.record, now), d = hypot(x - eye.x, -y - eye.z, 0) / zoom;
-      if (gone || d > far) { if (thing.mesh) thing.mesh.visible = false; continue; }
+      const { at: [x, y], reach, near } = thing;
+      const gone = !alive(thing.record, now), off = hypot(x - eye.x, -y - eye.z, eye.y + 50), d = off / zoom;
+      if (gone || d > reach) {
+        if (thing.mesh) thing.mesh.visible = false;
+        if (thing.there) thing.there.visible = false;
+        continue;
+      }
       const fine = d < near * (thing.fine ? 1.15 : 1), ready = thing.mesh && thing.fine === fine;
-      if (!ready && d / far < best) [wanting, best] = [[thing, fine], d / far];
+      if (!ready && d / reach < best) [wanting, best] = [[thing, fine], d / reach];
       if (thing.mesh) {
         if (thing.year !== now) { thing.set = put(thing); thing.year = now; }
-        thing.mesh.visible = thing.set;
-        const read = d < SIGN;
-        for (const sign of thing.mesh.children) sign.visible = read;
+        place(thing, apart && off > AWAY, d < SIGN);
       }
     }
     if (wanting) {
@@ -162,11 +181,13 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
         thing.mesh.name = thing.record.name ?? thing.record.id;
         thing.mesh.userData.fleet = thing.record;
         group.add(thing.mesh);
+        if (far) far.add(thing.there = new T.Mesh(undefined, material));
         thing.set = put(thing);
         thing.year = now;
-        thing.mesh.visible = thing.set;
       }
       show(thing, fine);
+      const { at: [x, y] } = thing, off = hypot(x - eye.x, -y - eye.z, eye.y + 50);
+      place(thing, apart && off > AWAY, off / zoom < SIGN);
       invalidate();
     }
     last = now;
@@ -179,9 +200,12 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
     settle() { for (const thing of things) thing.year = null; invalidate(); },
     dispose() {
       group.removeFromParent();
+      far?.removeFromParent();
+      blind.dispose();
       make.dispose();
       material.dispose();
       group.clear();
+      far?.clear();
       things.length = 0;
     },
   };
