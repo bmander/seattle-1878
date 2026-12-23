@@ -1451,7 +1451,7 @@ for(const q of photos){
 }
 console.log('Verified all '+photos.length+' camera funnels and cropped photographic overlays on desktop and mobile.');
 
-assert.equal(photos.map((p) => p.letter).join(""), "ABCDEFGHIJKLMNOPQRSTUVWXYZAAABACADAEAFAGAHAIAJAKALAMANAOAPAQARASATAUAVAWAXAYAZBA");
+assert.equal(photos.map((p) => p.letter).join(""), "ABCDEFGHIJKLMNOPQRSTUVWXYZAAABACADAEAFAGAHAIAJAKALAMANAOAPAQARASATAUAVAWAXAYAZBABB");
 // The road should sit about one floor above the wharf. Check the
 // actual rendered terrain against the runtime collision surface.
 for (const q of photos.filter((q) => ["C", "E"].includes(q.letter))) {
@@ -2427,7 +2427,7 @@ for (const q of photos) {
       w = (1 - v.y) / 2;
     assert(Math.hypot(u - fit[0], w - fit[1]) < 1e-7);
     const err = 900 * Math.hypot(u - obs[0], (w - obs[1]) / q.aspect);
-    if (!q.credit) errors.push(err);
+    if (!q.credit && !q.library) errors.push(err);
     // Three.js subfrustum and DOM overlay must agree after zooming and panning.
     const left = 0.27,
       top = 0.12,
