@@ -58,8 +58,12 @@ export function felled(x, y, year = clearing.today.value, data = bytes) {
   const code = data[2 * (j * FIELD.wide + i)];
   return code === 255 ? -99 : year - FIELD.first - code / FIELD.steps;
 }
-// Trees that leave a stump, for the first years.
-export const stump = (x, y) => Math.abs(x * 5.13 + y * 2.71) % 1 < 0.42;
+// The year in which the trees of a place were cut, or null.
+export function clearedOn(x, y) {
+  const years = felled(x, y, FIELD.first);
+  return years === -99 ? null : FIELD.first - years;
+}
+// How long the stumps last, for horizon.js.
 export const ROT = 7;
 
 export const ditch = `

@@ -1,5 +1,6 @@
 import { Raycaster } from "three";
-import { felled, trenched } from "./clearing.js";
+import { trenched } from "./clearing.js";
+import { lives } from "./lives.js";
 
 export function aim({ camera }, canvas, clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
@@ -17,7 +18,7 @@ export function aim({ camera }, canvas, clientX, clientY) {
 }
 
 // Pick the frontmost surface in the current walk, including streamed tiles.
-// Ignore the same alternate bank phase and distant proxies as the shader.
+// Ignore the same alternate bank phase, distant proxies and things of other years as the shader.
 export function walkHit(viewer, canvas, clientX, clientY) {
   const ray = aim(viewer, canvas, clientX, clientY), { scene } = viewer;
   const hits = [];
@@ -28,12 +29,11 @@ export function walkHit(viewer, canvas, clientX, clientY) {
   return hits
     .sort((a, b) => a.distance - b.distance)
     .find((hit) => {
-      const ink = hit.object.geometry.attributes.ink;
+      const { ink, owner } = hit.object.geometry.attributes;
+      if (!lives.alive(owner?.getX(hit.face.a) ?? hit.object.userData.owner ?? 0)) return false;
       const kind = ink?.getX(hit.face.a) % 64;
-      // Ground under a later street, and trees that were cut by now.
+      // Ground under a later street.
       if (ink && kind >= 25 && trenched(hit.point.x, -hit.point.z, hit.point.y)) return false;
-      const root = ink && hit.object.geometry.attributes.root;
-      if (root && felled(root.getX(hit.face.a), root.getY(hit.face.a)) >= 0) return false;
       if (kind === 45 || (kind >= 59 && kind <= 61)) return false;
       return !(hit.distance < 125 && (kind === 54 || kind === 55));
     });

@@ -1,23 +1,24 @@
 import { walkFov } from "./viewHash.js";
 import { photoLens, travel } from "./photoGeometry.js";
 import { streetField } from "./streetField.js";
-import { clearing, trench, felled, stump, ROT } from "./clearing.js";
 import { headlamp } from "./headlamp.js";
 import { horizon, wharfSkyline } from "./horizon.js";
 import { builtLater } from "./beacon.js";
 import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";
+import { clearing, trench } from "./clearing.js";
 import * as T from "three";
 import { gunzipSync } from "fflate";
 import { vertex, fragment, finish } from "./shaders.js";
+import { felling, lives } from "./lives.js";
+import { when } from "./time.js";
 
 export const world = ([x, y, z]) => new T.Vector3(x, z, -y);
-function batch(pos, attrs, indices, material, roots) {
+function batch(pos, attrs, indices, material, owners) {
   const geometry = new T.BufferGeometry();
-  // Where the tree of a vertex stands, for clearing.js.
-  if (roots) geometry.setAttribute("root", new T.BufferAttribute(new Float32Array(roots), 2));
   geometry.setAttribute("position", new T.BufferAttribute(pos, 3));
   geometry.setAttribute("ink", new T.BufferAttribute(attrs, 4));
+  if (owners) geometry.setAttribute("owner", new T.BufferAttribute(owners, 1));
   if (indices) geometry.setIndex(new T.BufferAttribute(indices, 1));
   geometry.computeBoundingSphere();
   return new T.Mesh(geometry, material);
@@ -25,9 +26,11 @@ function batch(pos, attrs, indices, material, roots) {
 
 // File layout: metadata line, then byte planes of quantized positions, material,
 // two window coordinates, ambient visibility and signed delta triangle indices.
-export function decode(bytes, meta, scene, material) {
+// Parts of the town end with two planes of owners, each as its step from the one
+// before. Those of the campus come from the index, as runs.
+export function decode(bytes, meta, scene, material, runs = {}) {
   let offset = bytes.indexOf(10) + 1;
-  for (const { origin, step, count: n, indices: k, name } of meta.parts) {
+  for (const { origin, step, count: n, indices: k, name, owners } of meta.parts) {
     const pos = new Float32Array(3 * n),
       attrs = new Uint8Array(4 * n),
       idx = new Uint32Array(k);
@@ -49,7 +52,16 @@ export function decode(bytes, meta, scene, material) {
       idx[i] = index;
     }
     offset += k * 4;
-    const mesh = batch(pos, attrs, idx, material);
+    let own = null;
+    if (owners) {
+      own = new Uint16Array(n);
+      for (let i = 0, now = 0; i < n; i++) own[i] = now += bytes[offset + i] | (bytes[offset + n + i] << 8);
+      offset += 2 * n;
+    } else if (runs[name]) {
+      own = new Uint16Array(n);
+      for (let i = 0, at = 0; i < runs[name].length; i += 2) own.fill(runs[name][i], at, (at += runs[name][i + 1]));
+    }
+    const mesh = batch(pos, attrs, idx, material, own);
     mesh.name = name;
     if (meta.lift) mesh.userData.lift = meta.lift;
     scene.add(mesh);
@@ -63,16 +75,16 @@ function woodland(trees, material, scene, near = false) {
   const rand = () => (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296;
   let pos = [],
     colors = [],
-    roots = [],
-    here = [0, 0];
+    rows = [];
   const flush = () => {
     if (!pos.length) return;
-    const mesh = batch(new Float32Array(pos), new Uint8Array(colors), null, material, roots);
+    const mesh = batch(new Float32Array(pos), new Uint8Array(colors), null, material);
+    felling.own(mesh.geometry, rows.map(([x, y, first], i) => [x, y, (rows[i + 1]?.[2] ?? pos.length / 3) - first]), !near);
+    rows = [];
     mesh.name = "Woodland";
     scene.add(mesh);
     pos = [];
     colors = [];
-    roots = [];
   };
   const bin = ([k, x, y]) => Math.floor(x / 52) * 100 + Math.floor(y / 52);
   trees.sort((a, b) => bin(a) - bin(b));
@@ -81,7 +93,6 @@ function woodland(trees, material, scene, near = false) {
     for (const p of [a, b, c]) {
       pos.push(p[0], p[2], -p[1]);
       colors.push(m, 0, 0, 19);
-      roots.push(...here);
     }
   }
   for (const [kind, x, y, z, s, rot] of trees) {
@@ -90,7 +101,7 @@ function woodland(trees, material, scene, near = false) {
       flush();
       tile = next;
     }
-    here = [x, y];
+    rows.push([x, y, pos.length / 3]);
     const brush = kind === "Brush",
       conifer = kind.startsWith("Fir") || kind === "Evergreen";
     const h = s * (conifer ? 20 : brush ? 1.3 : 10),
@@ -169,8 +180,8 @@ function woodland(trees, material, scene, near = false) {
 
 // What the clearing left behind. Stumps, felled trunks and dead firs, from foliage.py.
 const WOOD = ["Stump", "Log", "Snag"];
-function timber(rows, material, scene, rooted = true) {
-  const pos = [], colors = [], roots = [];
+function timber(rows, material, scene) {
+  const pos = [], colors = [];
   for (const [kind, x, y, z, h, turn] of rows) {
     const r = kind === "Snag" ? h * 0.013 + 0.08 : 0.34 + 0.21 * (turn % 1), sides = kind === "Stump" ? 7 : 5;
     const top = kind === "Snag" ? 0.25 : kind === "Log" ? 0.7 : 1, foot = kind === "Log" ? 1 : 1.5;
@@ -187,11 +198,11 @@ function timber(rows, material, scene, rooted = true) {
       const a = spot(i, r * foot, low), b = spot(i + 1, r * foot, low),
         c = spot(i, r * top, high + jag(i)), d = spot(i + 1, r * top, high + jag(i + 1));
       pos.push(...a, ...b, ...d, ...a, ...d, ...c, ...c, ...d, ...spot(0, 0, high * (kind === "Stump" ? 0.93 : 1)));
-      for (let k = 0; k < 9; k++) colors.push(k < 6 ? 39 : 22, 0, 0, 19), rooted && roots.push(x, y);
+      for (let k = 0; k < 9; k++) colors.push(k < 6 ? 39 : 22, 0, 0, 19);
     }
   }
   if (!pos.length) return;
-  const mesh = batch(new Float32Array(pos), new Uint8Array(colors), null, material, rooted && roots);
+  const mesh = batch(new Float32Array(pos), new Uint8Array(colors), null, material, new Uint16Array(pos.length / 3).fill(lives.number("stumps")));
   mesh.name = "Stumps and logs";
   scene.add(mesh);
 }
@@ -208,12 +219,10 @@ function planting(rows, material, scene, near = false) {
     squares.get(key).push(row);
   }
   for (const square of squares.values()) {
-    const pos = [], inks = [], index = [], roots = [];
-    const point = (x, y, z, ...ink) => (pos.push(x, z, -y), inks.push(...ink), roots.push(...here), pos.length / 3 - 1);
-    let here;
+    const pos = [], inks = [], index = [], rows = [];
+    const point = (x, y, z, ...ink) => (pos.push(x, z, -y), inks.push(...ink), pos.length / 3 - 1);
     for (const [kind, x, y, z, h, turn] of square) {
-      here = [x, y];
-      const foot = z - 0.18;
+      const foot = z - 0.18, first = pos.length / 3;
       const look = Math.floor(Math.abs(x * 17 + y * 31)) % 8, vary = Math.abs(x * 3.7 + y * 1.3) % 1;
       if (h > 2.7) {
         const r = Math.min(0.29, h * 0.015), top = foot + h * 0.36;
@@ -233,8 +242,10 @@ function planting(rows, material, scene, near = false) {
         point(x - u, y - v, top, m, 0, 255, ao);
         index.push(p, p + 1, p + 2, p, p + 2, p + 3);
       }
+      rows.push([x, y, pos.length / 3 - first]);
     }
-    const mesh = batch(new Float32Array(pos), new Uint8Array(inks), new Uint32Array(index), material, roots);
+    const mesh = batch(new Float32Array(pos), new Uint8Array(inks), new Uint32Array(index), material);
+    felling.own(mesh.geometry, rows, !near);
     mesh.name = "Plants";
     scene.add(mesh);
   }
@@ -251,29 +262,22 @@ function nearWood(stock, stand, material, scene) {
   }
   group.name = "Near trees";
   scene.add(group);
-  let at = "", cut = 0, year = clearing.today.value;
+  let at = "", version = 0;
   return (eye) => {
     group.visible = !!eye;
     if (!eye) return stand.value.set(0, 0, 0, 0);
     const i = Math.floor(eye.x / size), j = Math.floor(eye.y / size);
     stand.value.set((i - 2) * size, (j - 2) * size, (i + 3) * size, (j + 3) * size);
-    // Trees go with the date of the walk, clearing.js. What stands is built anew then.
-    if (year !== clearing.today.value) {
-      year = clearing.today.value;
-      let gone = 0;
-      for (let a = i - 2; a <= i + 2; a++) for (let b = j - 2; b <= j + 2; b++)
-        for (const [, x, y] of cells.get(a + "," + b) ?? []) gone += (felled(x, y) >= 0) + (felled(x, y) > ROT);
-      if (gone !== cut) at = "";
-      cut = gone;
-    }
-    if (at === i + "," + j) return;
-    if (!at) {
-      for (const square of built.values()) {
+    if (version !== felling.version) {
+      at = "";
+      version = felling.version;
+      for (const [key, square] of built) {
         for (const mesh of square.children) mesh.geometry.dispose();
         group.remove(square);
+        built.delete(key);
       }
-      built.clear();
     }
+    if (at === i + "," + j) return;
     at = i + "," + j;
     const wanted = new Set();
     for (let a = i - 2; a <= i + 2; a++) for (let b = j - 2; b <= j + 2; b++) if (cells.has(a + "," + b)) wanted.add(a + "," + b);
@@ -286,11 +290,7 @@ function nearWood(stock, stand, material, scene) {
     for (const key of wanted) {
       if (built.has(key)) continue;
       const square = new T.Group();
-      const rows = cells.get(key), stands = rows.filter(([, x, y]) => !(felled(x, y) >= 0));
-      planting(stands, material, square, true);
-      if (stands.length < rows.length)
-        timber(rows.filter(([, x, y]) => felled(x, y) >= 0 && felled(x, y) < ROT && stump(x, y))
-          .map(([, x, y, z, , turn]) => ["Stump", x, y, z, 0.6 + 0.6 * (turn % 1), turn]), material, square, false);
+      planting(cells.get(key), material, square, true);
       built.set(key, square);
       group.add(square);
     }
@@ -299,6 +299,8 @@ function nearWood(stock, stand, material, scene) {
 
 export function createViewer(canvas, compressed, shore, ranges, probe, slope, city) {
   const strandBounds = city.strand.bounds;
+  lives.load(city);
+  felling.load(city);
   const renderer = new T.WebGLRenderer({
     canvas,
     powerPreference: "low-power",
@@ -324,6 +326,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     fragmentShader: fragment,
     uniforms: {
       ...headlamp,
+      ...lives.uniforms,
       ...clearing,
       ...trench,
       seaPass: { value: 0 },
@@ -341,7 +344,6 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       schoolCut: { value: false },
       plummerCut: { value: false },
       yardLater: { value: false },
-      view: { value: 0 },
       yardStore: { value: false },
       bankAO: { value: false },
       streetCut: { value: 0 },
@@ -352,7 +354,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     },
     side: T.DoubleSide,
   });
-  decode(bytes, meta, scene, material);
+  decode(bytes, meta, scene, material, city.campusOwners);
   // Campus trees that the wharf panoramas do not show, from trees.json.
   const cut = new Map(city.campusCuts.map(([x, y, s]) => [`${x},${y}`, s]));
   const kept = meta.trees.map(([k, x, y, z, s, ...r]) => [k, x, y, z, s * (cut.get(`${x},${y}`) ?? 1), ...r]).filter((q) => q[4] > 0);
@@ -445,7 +447,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
         pose.photo?.j,
       );
 
-    slopes(pose.photo);
+    slopes(pose.photo, when.now);
     thicket(pose.walk && !pose.photo && !pose.overhead ? pose : null);
     material.uniforms.visibility.value = pose.photo
       ? panorama
@@ -460,7 +462,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     material.uniforms.schoolCut.value =
       !!pose.photo?.crop?.schoolCut && document.getElementById("cutaway").checked;
     material.uniforms.plummerCut.value = pose.photo?.letter === "AX" && document.getElementById("cutaway").checked;
-    material.uniforms.yardLater.value = builtLater(pose.photo);
+    material.uniforms.yardLater.value = pose.photo ? builtLater(pose.photo) : when.now >= 1880;
     material.uniforms.view.value = !pose.photo ? 0 : pose.photo.letter === "W" ? 1 : 2;
     material.uniforms.yardStore.value = pose.photo?.letter === "AQ";
     material.uniforms.bankAO.value = pose.photo?.letter === "AO";
@@ -562,6 +564,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     material.needsUpdate = true;
   }
   // The buildings of later/index.js join as view.later once they are made.
-  const view = { headlight, material, poses, draw, resize, scene, far, camera, renderer, terrain, software, later: null };
+  // felling.add takes a rule for trees that later buildings and clearings remove.
+  const view = { fell: felling.add, headlight, material, poses, draw, resize, scene, far, camera, renderer, terrain, software, later: null };
   return view;
 }

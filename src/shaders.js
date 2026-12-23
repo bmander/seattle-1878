@@ -1,18 +1,19 @@
 import { beam } from "./headlamp.js";
 import { cut, ditch } from "./clearing.js";
 import { air, wild } from "./horizon.js";
+import { lifeGLSL } from "./lives.js";
 export const vertex = `
-${cut}
 attribute vec4 ink;
-attribute vec2 root;
+attribute float owner;
+${lifeGLSL}
 varying vec4 props;
 varying vec3 at;
 void main(){
  props=ink;
  at=vec3(position.x,-position.z,position.y);
  gl_Position=projectionMatrix*viewMatrix*vec4(position.x,at.z,position.z,1.);
- // Trees have a root, and go when the land is cleared.
- if(root!=vec2(0.)&&since(root).x>=0.)gl_Position=vec4(2.,2.,2.,1.);
+ // What does not stand at this date shrinks to a point outside the picture.
+ if(!standing(owner,props.x))gl_Position=vec4(2.,2.,2.,1.);
 }`;
 const grain = `
 float hash(vec2 p){

@@ -1,4 +1,5 @@
 import { beacon, slopeState } from "./beacon.js";
+import { felling, lives } from "./lives.js";
 import { bounds as reach, growth, mask } from "./outskirts.js";
 import { clearing, cut, ROT } from "./clearing.js";
 import { beam, headlamp } from "./headlamp.js";
@@ -272,6 +273,7 @@ function addGrove(scene, material, items, stock, kinds) {
   );
   g.setIndex([0, 1, 2, 0, 2, 3]);
   g.setAttribute("root", new T.InstancedBufferAttribute(new Float32Array(items), 4));
+  felling.cards(g, items);
   g.instanceCount = items.length / 4;
   const box = new T.Box3();
   for (let i = 0; i < items.length; i += 4) box.expandByPoint(new T.Vector3().fromArray(items, i));
@@ -509,9 +511,9 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   // them. scene.js builds those from the stock.
   const stand = { value: new T.Vector4() }, stock = [];
   const trees = new T.ShaderMaterial({
-    uniforms: { pine: world.pine, brush: world.hardwood, stand, ...clearing },
+    uniforms: { pine: world.pine, brush: world.hardwood, stand, year: lives.uniforms.year },
     side: T.DoubleSide,
-    vertexShader: cut + `uniform vec4 stand;attribute vec4 root;varying vec2 st;varying vec3 p;varying float tone; varying float shrub;
+    vertexShader: `uniform vec4 stand;uniform float year;attribute float end;attribute vec4 root;varying vec2 st;varying vec3 p;varying float tone; varying float shrub;
   void main(){
     shrub=1.-step(5.76,root.w);
     float k=fract(root.w*49.64);
@@ -523,15 +525,14 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     tone=.58+.57*k+.25*position.y;
     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
     // Cut by the date of the walk. Some leave a stump for a few years.
-    float years=since(vec2(root.x,-root.z)).x;
+    float years=year-end;
     if(years>=0.){
       p=root.xyz+vec3(v.y,0.,-v.x)*position.x*(.5+.9*k);
       p.y+=position.y*(.6+.7*k)+.1;
       shrub=2.;
       gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
       if(years>${ROT}.||fract(abs(root.x*5.13-root.z*2.71))>=.42)gl_Position=vec4(2.,2.,2.,1.);
-    }
-    if(root.x>=stand.x&&-root.z>=stand.y&&root.x<stand.z&&-root.z<stand.w)gl_Position=vec4(2.,2.,2.,1.);
+    }else if(root.x>=stand.x&&-root.z>=stand.y&&root.x<stand.z&&-root.z<stand.w)gl_Position=vec4(2.,2.,2.,1.);
   }`,
     fragmentShader:
       air +
@@ -544,10 +545,11 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     gl_FragColor=vec4(mist((vec3(.064,.092,.125)+shrub*sampleTree.r*vec3(.098,.104,.07))*tone,p-cameraPosition,p.y+54.65),1.);
   }`,
   });
-  const patch = beacon(slope, scene, fractal + air + outskirts, { outskirts: world.outskirts, reach: world.reach, ...clearing });
+  const patch = beacon(slope, scene, fractal + air + outskirts, { outskirts: world.outskirts, reach: world.reach, ...clearing },
+    city?.inventory.filter((s) => s.district === "Beacon Hill" && s.parts));
   const forest = addGrove(scene, trees, patch.forest, stock), logged = addGrove(scene, trees, patch.grove);
-  function slopes(photo) {
-    const state = slopeState(photo);
+  function slopes(photo, year) {
+    const state = slopeState(photo, year);
     patch.show(state);
     forest.visible = state !== "logged";
     logged.visible = !forest.visible;

@@ -76,8 +76,8 @@ def compile_sites(buildings):
     print('Building register',Counter(s['stage'] for s in sites))
     return sites
 
-def export(info,root):
-    info['inventory']=compile_sites(info['buildings'])
+def export(info,root,sites=None):
+    info['inventory']=sites or compile_sites(info['buildings'])
     mill=info['place']['millPhases']
     layer=read('public/survey/Seattle-1878.geojson')
     layer['features']=[f for f in layer['features'] if f['id'] not in mill['laterIds']]
@@ -87,6 +87,8 @@ def export(info,root):
         layer['features'].append(dict(type='Feature',id=site['id'],properties=props,
           geometry=dict(type='MultiPolygon',coordinates=[outline(b) for b in site['parts']])))
     Path('public/survey/Seattle-Lava-Beds.geojson').write_text(json.dumps(layer,ensure_ascii=False,indent=1))
+    import chronology
+    chronology.apply(info)
     (root/'index.gz').write_bytes(gzip.compress(json.dumps(info,separators=(',',':')).encode(),mtime=0))
 
 if __name__=='__main__':

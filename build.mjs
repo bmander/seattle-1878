@@ -78,6 +78,7 @@ await build({ entryPoints: ["src/later/gallery.js"], bundle: true, minify: true,
 write(dir + "later.html", read("src/later.html", "utf8").replace("/*APP*/", () => versioned("gallery.js")));
 for (const folder of ["sound", "coast", "survey", "distance"])
   cpSync("public/" + folder, dir + folder, { recursive: true });
+cpSync("later/fleet.json", dir + "later/fleet.json");
 
 // Streets, wharves, rails and clearings after 1878, for src/later/ground.js.
 write(dir + "later/ground.gz", packGround());
