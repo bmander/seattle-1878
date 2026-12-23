@@ -76,7 +76,7 @@ Older links end in a `walk` value, which is ignored. While comparing a photograp
 
 ## Photos of this spot
 
-The pin button at the top of the walk checks all 53 calibrated frames, including cameras outside the viewer’s current field of view. The dot on each thumbnail projects the ground under your feet. Select a row to fly to the camera. The pin stays aligned as you pan, zoom or fade the photograph. **Photos** brings back the list for the same position. **Walk** returns to your saved view. A link with `?photo=B&spot=1` uses the walk fragment to restore the marker.
+The pin button at the top of the walk checks all 54 calibrated frames, including cameras outside the viewer’s current field of view. The dot on each thumbnail projects the ground under your feet. Select a row to fly to the camera. The pin stays aligned as you pan, zoom or fade the photograph. **Photos** brings back the list for the same position. **Walk** returns to your saved view. A link with `?photo=B&spot=1` uses the walk fragment to restore the marker.
 
 Results are grouped by estimated sightline, then sorted by image pixels per metre at your depth. The test uses the current town and campus geometry up to eye level. It omits streamed details and foliage cards. A building in the reconstruction may have been absent at the time of the exposure, so possible obstructions remain selectable. No full scan loads until you select a photograph.
 
@@ -90,7 +90,7 @@ Choose **Points & photos**, a ring in the scene or a named point in the panel to
 
 Opening a photograph from a building draws its outline on the scan with its name, and zooms in on it unless the feature has its own crop. `src/silhouette.js` projects the modelled roof, walls and porches through the solved camera and traces their outer edge, so the line shows where the model puts the building, not what was read off the print. It passes behind trees and houses in front. A few listed photographs miss the building, and the label says so. **Details** has a switch for the outline. The outline follows the building to its other listed photographs, and a link keeps it as `?photo=AY&outline=S831`.
 
-**Observed in** lists actual measurements in the 53 photographs shipped with the walk. A camera may have several marks on one building. The list uses the persistent point ID on each mark in `controls.json`. Visibility is not inferred from a camera's field of view. A building can have other reference photos without any linked point in those views. AW and AX have separate local Plummer picks. The architecture editor retains its additional hand measurements.
+**Observed in** lists actual measurements in the 54 photographs shipped with the walk. A camera may have several marks on one building. The list uses the persistent point ID on each mark in `controls.json`. Visibility is not inferred from a camera's field of view. A building can have other reference photos without any linked point in those views. AW and AX have separate local Plummer picks. The architecture editor retains its additional hand measurements.
 
 The rings indicate the point coordinates even if the model covers them or the local fit has shifted. Building selection uses the first surface hit, exact mesh ranges where available, then the rotated footprints in the active Mill phase. The footprint fallback allows for overhanging roofs, so clicks on shared edges can be ambiguous. The panel uses small precomputed details of observed features. Full-resolution photographs load on selection. Sites with only reference views have no measured crop.
 
@@ -104,7 +104,7 @@ After changing the survey photos, observed points or register, run `python3 rese
 
 [Plummer residence](http://127.0.0.1:3000/fit.html?site=S432) · [Probable Plummer stable](http://127.0.0.1:3000/fit.html?site=S438) · [Probable soap factory](http://127.0.0.1:3000/fit.html?site=S437)
 
-Open a fit from the building register, from a photograph with **Fit building**, or by clicking the building itself while walking near it. The filmstrip shows photographs whose image bounds overlap the projected building. This test includes partial views and makes no judgment about intervening objects or dates. Curated views appear first. All 53 camera poses and lenses stay fixed.
+Open a fit from the building register, from a photograph with **Fit building**, or by clicking the building itself while walking near it. The filmstrip shows photographs whose image bounds overlap the projected building. This test includes partial views and makes no judgment about intervening objects or dates. Curated views appear first. All 54 camera poses and lenses stay fixed.
 
 1. Compare two angles. Press **Frame** to enlarge a distant building or the zoom readout to see the whole plate. Drag empty space to pan. Press **G** to hide guides and **B** for a dashed outline of the original.
 2. Drag a mint point onto a feature you recognize. For crowded corners, select its name and use **Place pick**. Gold rings show measured locations. The other view updates as the building moves.
@@ -648,7 +648,7 @@ Open [the hotel](http://127.0.0.1:3000/?place=sfhotel) and press Shift+P to comp
 
 ## Camera funnels
 
-All 53 camera funnels share a static buffer of 424 gold line segments in world coordinates. Within half a metre of the camera itself, its wireframe hides to keep the walking view clear. The funnels use the same clipping distance as the town (1,800 m in the street view, 2,250 m in panoramic views). Buildings, trees and terrain can obscure part or all of a funnel. Selection checks for foreground geometry. The map gives access to hidden cameras. Tap a funnel to load that scan. During a walk and on hover the viewer requests no photographs or thumbnails.
+All 54 camera funnels share a static buffer of 432 gold line segments in world coordinates. Within half a metre of the camera itself, its wireframe hides to keep the walking view clear. The funnels use the same clipping distance as the town (1,800 m in the street view, 2,250 m in panoramic views). Buildings, trees and terrain can obscure part or all of a funnel. Selection checks for foreground geometry. The map gives access to hidden cameras. Tap a funnel to load that scan. During a walk and on hover the viewer requests no photographs or thumbnails.
 
 The four corner rays in `src/photoGeometry.js` use the right, up and forward axes, horizontal field of view and aspect of the registered photograph. The wireframe extends 8 metres along the optical axis from each station. Its width and height follow the lens and scan proportions. The wireframes keep the same dimensions as you walk and zoom. The renderer moves to the selected camera with quaternion interpolation, respecting reduced motion. It uses the same full-window canvas throughout. The selected scan sits over its projected rectangle with a dimmed margin of the model visible beyond it. `npm test` checks all four corners and the reprojection of each measured feature for desktop, phone and the Details layout at two crop levels.
 
@@ -657,7 +657,7 @@ The four corner rays in `src/photoGeometry.js` use the right, up and forward axe
 Serve the contents of `dist/` over HTTP. Run `python3 -m http.server 3000 --directory dist` from the extracted project and open [the map](http://localhost:3000/?map=1). WebGL 2 is required. To deploy under /1878/, copy the contents of dist there, including the coast, distance and survey directories and the negative tile coordinates. Serve .bin and .gz as binary data. The loader accepts gzip bytes or transparent decompression. Keep the trailing slash. Deploy the whole directory together.
 
 - M opens the map. Select a place, a numbered landmark or a red dot to go there. Blue markers A through BA open photographs. Their small dots and viewing cones indicate the solved stations. Drag and zoom the map or use Fit town. Switch map year or toggle the reconstruction footprints and street traces independently. T displays the local map and geometry cache count.
-- A gold funnel marks the place and direction of a historical camera. Click or tap its frame or rays to move there. P or **Photo funnels** in Settings toggles them. Shift+P opens the comparison associated with the last place you chose. All 53 views are also accessible from the map or Details.
+- A gold funnel marks the place and direction of a historical camera. Click or tap its frame or rays to move there. P or **Photo funnels** in Settings toggles them. Shift+P opens the comparison associated with the last place you chose. All 54 views are also accessible from the map or Details.
 - Use the slider for opacity, or press Model or Photo. Choose Details for measurements, cutaways, other photographs and the split view with a movable seam. Scroll or use + and − to zoom. Drag the image to pan and click the magnification to reset. Show controls places a ring on each measured image position and a cross at the projection of its solved point. Pick a ring or use Inspect a landmark for a close-up. Choose See followed by another view letter to find the same point in that photograph. The URL follows the active photo and selected landmark. The optical treatment is disabled in photo mode to keep the projection linear. Left and right arrows cycle through photos when the slider is unfocused. Escape or Walk returns to the previous walking position. B hides the obstructing west shops. H hides the grocery block. Clear the corresponding checkbox to restore those models and inspect the conflict.
 - Spread two fingers to zoom in and pinch them together to zoom out, or use the mouse wheel. Magnification ranges from 0.65× to 5×. Press 0 or tap the magnification to restore the usual field of view in place. The map and photograph viewer keep separate zoom controls.
 - Use 1–8 to go to the numbered landmarks. Drag the scene to pan. Dragging right turns the camera left and dragging down tilts it up. Double-tap or double-click visible ground, a boardwalk or the wharf to hop there while keeping the current heading and zoom. Use WASD or the arrow keys for continuous walking. Shift runs. C toggles the photo grain, T the live tile map, H hides controls, F toggles fullscreen where supported and R returns to the university.
@@ -847,7 +847,7 @@ S251, S252 and S277 were built after 1878. Z (1878–83) shows and measures all 
 
 ### Belltown in three later views
 
-`fit_belltown.py` finds the cameras of three views outside our set, together with the houses in them. [Watkins 5227](https://pauldorpat.com/2013/09/20/seattle-now-then-rowes-row-at-1st-and-bell) of 1882 looks north-west from the knoll at Lenora. [Watkins 5226](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1160) of 1882 looks north from the brow of Denny Hill. The [third](https://digitalcollections.lib.washington.edu/digital/collection/hester/id/121) was taken from the water in about 1881, from the same wharf as AQ. Its picks fit to 0.4 px of 769. A house left out of the fit falls 1 to 8 px from its roof, 3 px on average, which is about 4 m on the ground. In 5227 it falls 4 to 22 px of 1400 away. A mirrored picture fits none of the three. Watkins 5226 rests on six houses and is the weakest: a left-out house falls 6 to 14 px of 768 away.
+`fit_belltown.py` finds the cameras of three views, together with the houses in them. [Watkins 5227](https://pauldorpat.com/2013/09/20/seattle-now-then-rowes-row-at-1st-and-bell) of 1882 looks north-west from the knoll at Lenora. [Watkins 5226](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1160) of 1882 looks north from the brow of Denny Hill. The [third](https://digitalcollections.lib.washington.edu/digital/collection/hester/id/121) was taken from the water in about 1881, from the same wharf as AQ. The middle of it is now BB, by `fit_pike.py`; the other two stay outside our set. Its picks fit to 0.4 px of 769. A house left out of the fit falls 1 to 8 px from its roof, 3 px on average, which is about 4 m on the ground. In 5227 it falls 4 to 22 px of 1400 away. A mirrored picture fits none of the three. Watkins 5226 rests on six houses and is the weakest: a left-out house falls 6 to 14 px of 768 away.
 
 The slope below Front is logged and bare in all three. How much of it was cut by 1878 is not known, so the firs of the print stay. Houses that stand only in these views were left out as later: the hall at Battery, a second square house on Blanchard, a two storey house at Front south of the octagon, five houses on the east side of Second from Virginia to Blanchard, and most of the block east of Front between Blanchard and Bell. No view shows the houses above Second north of Bell. Their records say so.
 
@@ -872,9 +872,35 @@ Dead trunks and brush make the northern skyline in AY. The generators may not pl
 
 ### The coal wharf at Pike Street
 
-`coal_wharf.py` builds S698, the wharf of the Seattle Coal and Transportation Company. [Peterson's view of about 1876](https://pauldorpat.com/peterson-pike-wharf-c76web/) shows a low deck on piles, a trestle above it for the coal cars, and a long bunker at the outer end. Glover's print of 1878 gives its place, its length of about 270 m and the bend toward the incline. Heights and timbers are estimates. The accounts of its end differ: [PCAD](https://pcad.lib.washington.edu/building/20069) has shipworm bring it down in 1877, and [Paul Dorpat](https://pauldorpat.com/2010/07/18/seattle-now-then-pike-pier/) has it abandoned in 1878. The print draws it whole, so it stands in the model. The print also ends the wharf in an arm to the north. Its length over the water there is not to scale, so 36 m is an estimate.
+`coal_wharf.py` builds S698, the wharf of the Seattle Coal and Transportation Company. [Peterson's view of about 1876](https://pauldorpat.com/peterson-pike-wharf-c76web/), which is our [B](http://127.0.0.1:3000/?photo=B&outline=S698), shows a low deck on piles, a trestle above it for the coal cars, a long bunker at the outer end and part of the incline. It is placed by B and [BB](http://127.0.0.1:3000/?photo=BB&outline=S698), as described below. The accounts of its end differ: [PCAD](https://pcad.lib.washington.edu/building/20069) has shipworm bring it down in 1877, and [Paul Dorpat](https://pauldorpat.com/2010/07/18/seattle-now-then-pike-pier/) has it abandoned in 1878. The print draws it whole, so it stands in the model. The print also ends the wharf in an arm to the north. No photograph shows the arm: the bunker would hide it in B, and BB cuts it off. Its 36 m are an estimate.
 
 The print leads the track across Front just north of the large false front, S803, and draws its rails on down Pike. The model does the same. The rails on Pike belong to the walk of 1878 only, since the line was given up soon after. Both the track and the deck below it can be walked.
+
+No second photograph of the bunker standing turned up. The [Curtis copy at UW](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/132) and Dorpat's [detail of the incline](https://pauldorpat.com/pike-hillclimb-ca1877-web-3/) are both B again. [BB](http://127.0.0.1:3000/?photo=BB&outline=S698) shows the bare piles about 1881, from the King Street wharf that replaced this one. `python3 fit_pike.py` writes its camera from `fit_belltown.py`. The scan is [Dorpat's sharper detail](https://pauldorpat.com/pikepier-ruins-c1881-web-2/) of [the whole picture](https://digitalcollections.lib.washington.edu/digital/collection/hester/id/121), turned about the camera to bring the axis of the lens to its middle. Its 30 roof marks also guided the camera, so their errors are no independent test. Nor is the date more than "about 1881": the viewer files it under 1880 to 1882.
+
+`python3 fit_pike.py wharf` fits one straight wharf to both pictures: 15 bents of the trestle, its track and its deck in B, and the heads of the piles in BB. It assumes even bays, a level deck and a straight line in plan from Front to the foot of the incline.
+
+| | Fit | Spread |
+| --- | --- | --- |
+| Foot of the incline | (-439.0, 281.6) | 3 m along the wharf, 10 m across |
+| Outer end of the bunker | (-611.5, 290.6), 173 m out | |
+| Bunker | 45 m long | |
+| Bearing toward the bay | 240°, west-southwest | 3° |
+| Bay of the trestle | 6.73 m | 0.15 m |
+| Track, low deck | -41.20, -48.45 | 0.2 m |
+
+The place across the line is the weak part. B alone hardly fixes it. It rests on BB, where the piles end left of the pale house S809, and on taking that end for the last pile of the deck in B. The model used to follow the print, with a wharf 268 m long, farther north and turned 15° more to the west. Now the print gives only the crossing of Front and the arm.
+
+B shows the incline from its right edge down into the trees, at a slope of 0.45. At that edge it is as high as Front, so the model runs a level trestle from Front to there. [AY](http://127.0.0.1:3000/?photo=AY) of 1878 disagrees: in [the largest print of it](https://pauldorpat.com/2009/10/13/another-edge-clipping-1878/) a short sloping piece on bents stands about 20 m nearer to Front. It may be a different structure, or a later one. This is open.
+
+The sand under the wharf comes from the same two pictures. In both, the piles can be followed to where they enter it, and the line of the wharf turns those points into heights. B and BB agree within 1 m except at the last pile, where logs lie on the sand in B:
+
+| Metres from the foot of the incline | 31 | 39 | 44 | 52 | 61 | 67 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sand above the tide in B | 2.4 | 1.4 | 1.1 | 0.9 | 0.0 | -0.6 |
+| Sand above the tide in BB | 0.8 | 0.6 | 0.3 | 0.0 | -0.1 | -0.3 |
+
+The profile between them is `pike` under `north_shore` in `grades.json`. It only raises the ground, by up to 3 m, and moves the tide line about 45 m out from the high-water line of the maps. The water's edge in both pictures lies about as far out all the way to Union, so the beach fades out over 70 to 80 m on either side instead of ending at the wharf. AY shows water at the foot of the bank there, where the tide was probably higher. `farfield.py` and `union_shore.py` both read the profile. After a change run `python3 farfield.py shore`, then `python3 town.py`.
 
 ### The wharves south of Yesler’s
 
@@ -1363,6 +1389,7 @@ The snapshot in public/survey/controls.json records station IDs, date windows, p
 | AY · Peterson dock panorama | 1878, lettered on another print | 15 | 1.78 px | Two peaks on Front, then two smaller roofs toward the corner gallery. |
 | AZ · Front before the fill | 1865–71 | 11 | 1.23 px | Viewfinder 14. South eave, chimney and two side openings at point 179. |
 | BA · Winter on the waterfront | 1871–77 | 19 | 1.07 px | Viewfinder 13. Compare the west end before the grade changed. |
+| BB · Pike Street coal wharf, in ruins | Local, about 1881 | 30 | 0.96 px | Bare piles of the wharf below Denny Hill. The roofs above the shore fix the camera and were fitted with it. |
 
 The check holds all 47 Viewfinder poses and the local AP pose fixed. Reprojecting every measured control gives a median error of 1.32 px and an RMS of 2.68 px at a common image width of 900 px. This is a consistency check on the Viewfinder solution. The observations contributed to the solutions they check. The errors say little about absolute accuracy, hidden walls or the fit of complete silhouettes. Earlier comparisons used only a subset of the first four photographs’ points. Outliers are retained here.
 

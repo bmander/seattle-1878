@@ -509,7 +509,7 @@ function setPhoto(q) {
     " × " +
     q.h +
     "  ·  " +
-    (q.credit || "Date range approximate");
+    (q.credit || q.library || "Date range approximate");
   $("compare").replaceChildren(
     ...available.filter((v) => v !== q).map((t) => option(t.letter, t.letter + " · " + t.title)),
   );

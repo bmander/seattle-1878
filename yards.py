@@ -117,6 +117,7 @@ def plants(t, made):
     sightline of every point measured in a photograph."""
     from fences import book as fences, ground
     from foliage import Index, gap, inside
+    import coal_wharf
     import glover
     height = ground(t)
     round_box = lambda r, m: (min(r[0][0], r[1][0])-m, min(r[0][1], r[1][1])-m, max(r[0][0], r[1][0])+m, max(r[0][1], r[1][1])+m)
@@ -130,6 +131,7 @@ def plants(t, made):
     lines += [(p, q, r['width']/2+.3) for r in book()['walks'] for p, q in zip(r['line'], r['line'][1:])]
     lines += [(p, q, .15) for r in fences()['fences'] for p, q in zip(r['line'], r['line'][1:])]
     lines += [((a, b), (c, d), .15) for _, _, a, b, c, d in t.street.fences]
+    lines += [(p[:2], q[:2], 1.6) for p, q in zip(coal_wharf.INCLINE, coal_wharf.INCLINE[1:])]
     ways = Index(lines, lambda r: round_box(r, 16))
     photos = json.loads(Path('public/survey/controls.json').read_text())['photos']
     seen = Index([(p['cam'], m['xyz']) for p in photos for m in p['marks']], lambda r: round_box(r, 5))
