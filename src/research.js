@@ -278,7 +278,7 @@ export function researchFor(site, points) {
   }
   if (id === "S698") {
     link("Peterson’s wharf view, about 1876 · Paul Dorpat", "https://pauldorpat.com/peterson-pike-wharf-c76web/");
-    link("The ruins, about 1881 · Paul Dorpat", "https://pauldorpat.com/2010/07/18/seattle-now-then-pike-pier/");
+    link("The ruins, about 1881 · Paul Dorpat", "https://pauldorpat.com/pikepier-ruins-c1881-web-2/");
     link("The collapse of 1877 · PCAD, King Street wharf", "https://pcad.lib.washington.edu/building/20069");
   }
   if (district === "Front & James" || id === "S202") {

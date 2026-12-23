@@ -317,7 +317,7 @@ export function extend(terrain, info, phase=0) {
   function ground(x, y) {
     const planked = bridge(x, y);
     if (planked !== null) return planked;
-    if (x < -325 && y > 300 && y < 460) {
+    if (x < -325 && y > 265 && y < 345) {
       const deck = coalWharf(x, y);
       if (deck !== null) return deck;
     }

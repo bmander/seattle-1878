@@ -299,6 +299,11 @@
  "note": "Beach profiles as [metres inland from the waterline, elevation]. The bank rises from the last level to the edge of the town grid.",
  "seneca": [[-27, -60], [-5, -55.15], [0, -54.65], [5, -53.9]],
  "union": [[-28, -60], [-5, -55.5], [0, -54.65], [7, -53.6], [12, -52.86]],
+ "pike": {
+  "note": "Sand at the coal wharf, where its piles enter it in B and BB. The two differ by up to 1 m, and by more at the last pile, where logs hide the sand in B. The profile lies between them. Here it is [metres inland from high_water under outskirts, height above the tide]. It only raises the ground. The beach eases in, holds and eases out along y between the four values of along.",
+  "profile": [[-110, -7], [-68, -0.9], [-57, -0.45], [-47, 0.1], [-37, 0.5], [-25, 1.1], [-17, 1.4], [0, 1.4]],
+  "along": [170, 240, 340, 420]
+ },
  "union_landing": {"note": "Highest ground at the landing, union_shore.py.", "level": -52.74}
 },
 "beacon_hill": {
