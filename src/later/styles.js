@@ -1,0 +1,143 @@
+// The vocabulary that the shader in facade.js and the builders share: paints,
+// surfaces, windows, and where the windows of a wall stand. Metres throughout.
+
+// Linear reflectance, like the palette of the town. A trim takes one of the
+// first 32, since three bits of its byte hold the footing.
+export const PAINTS = {
+  white: [0.86, 0.82, 0.71],
+  cream: [0.79, 0.68, 0.46],
+  buff: [0.6, 0.45, 0.26],
+  grey: [0.37, 0.37, 0.36],
+  sage: [0.3, 0.34, 0.235],
+  olive: [0.21, 0.205, 0.105],
+  tan: [0.49, 0.37, 0.22],
+  brown: [0.185, 0.105, 0.06],
+  barn: [0.235, 0.072, 0.045],
+  slate: [0.17, 0.205, 0.24],
+  weathered: [0.27, 0.235, 0.205],
+  brick: [0.33, 0.112, 0.06],
+  pinkbrick: [0.45, 0.215, 0.145],
+  sandstone: [0.44, 0.32, 0.205],
+  granite: [0.42, 0.42, 0.41],
+  bottle: [0.035, 0.058, 0.036],
+  black: [0.028, 0.026, 0.026],
+  maroon: [0.13, 0.032, 0.024],
+  shingle: [0.066, 0.056, 0.055],
+  tin: [0.2, 0.205, 0.21],
+  tar: [0.045, 0.043, 0.045],
+  iron: [0.062, 0.06, 0.062],
+  gold: [0.62, 0.43, 0.13],
+  terracotta: [0.42, 0.165, 0.085],
+  verdigris: [0.16, 0.26, 0.2],
+  canvas: [0.62, 0.56, 0.43],
+  plank: [0.21, 0.165, 0.125],
+  pile: [0.105, 0.078, 0.058],
+  redroof: [0.16, 0.062, 0.043],
+  slateroof: [0.075, 0.08, 0.092],
+  darkbrick: [0.19, 0.075, 0.048],
+  blue: [0.13, 0.19, 0.27],
+};
+export const paintNames = Object.keys(PAINTS);
+const paintIndex = Object.fromEntries(paintNames.map((k, i) => [k, i]));
+export function paint(name) {
+  const i = paintIndex[name];
+  if (i === undefined) throw Error(`Unknown paint ${name}. Known: ${paintNames.join(", ")}`);
+  return i;
+}
+
+// What a face is made of.
+export const SURFACES = [
+  "clapboard", "shingles", "scales", "boards", "brick", "ashlar", "rustic", "corrugated",
+  "log", "plain", "roof", "tinroof", "tarroof", "slateroof", "deck", "timber",
+  "piles", "screen", "letters", "glass", "lamp", "castiron", "canvas", "crib", "rubble", "coal",
+];
+const surfaceIndex = Object.fromEntries(SURFACES.map((k, i) => [k, i]));
+export function surface(name) {
+  const i = surfaceIndex[name];
+  if (i === undefined) throw Error(`Unknown surface ${name}. Known: ${SURFACES.join(", ")}`);
+  return i;
+}
+// What a wall stands on, below its floor.
+export const FOOTINGS = ["stone", "brick", "boards", "lattice", "posts", "crib", "basement", "wall"];
+// Patterns of a screen, which is one face with holes in it.
+export const SCREENS = ["rail", "spindles", "cresting", "lattice", "braces", "pickets", "ironrail", "fringe", "truss"];
+// What the ground floor of a wall has.
+export const GROUNDS = ["same", "shop", "blank", "door", "wagon", "arcade"];
+
+// Windows. w and h are the opening, sill its height above the floor, head how it
+// closes at the top (0 flat, 1 a segment, 2 round, 3 pointed), group how many stand
+// together, gap the post between them, casing the boards or stones round it, deep
+// how far the sash lies behind the wall, across and up the panes of one sash, and
+// hood 1 a cap of wood, 2 a stone lintel, 3 a ring of brick or stone.
+const w = (w, h, sill, head, group, gap, casing, deep, across, up, hood, kind = 0) =>
+  ({ w, h, sill, head, group, gap, casing, deep, across, up, hood, kind });
+export const WINDOWS = {
+  none: w(0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0),
+  sash: w(0.86, 1.72, 0.72, 0, 1, 0, 0.125, 0.07, 1, 1, 1),
+  cottage: w(0.8, 1.42, 0.82, 0, 1, 0, 0.11, 0.06, 2, 1, 1),
+  old: w(0.8, 1.5, 0.8, 0, 1, 0, 0.1, 0.06, 3, 2, 1),
+  pair: w(0.76, 1.72, 0.72, 0, 2, 0.14, 0.125, 0.07, 1, 1, 1),
+  queen: w(0.92, 1.68, 0.76, 0, 1, 0, 0.13, 0.07, 1, 1, 1, 4),
+  tall: w(0.82, 2.02, 0.6, 1, 1, 0, 0.14, 0.09, 1, 1, 1),
+  brick: w(1.02, 2.0, 0.72, 1, 1, 0, 0, 0.17, 1, 1, 3),
+  brickpair: w(0.92, 2.05, 0.72, 1, 2, 0.42, 0, 0.17, 1, 1, 3),
+  lintel: w(1.08, 2.0, 0.72, 0, 1, 0, 0, 0.17, 1, 1, 2),
+  lintelpair: w(1.0, 2.1, 0.68, 0, 2, 0.2, 0, 0.2, 1, 1, 2),
+  triple: w(0.94, 2.1, 0.68, 0, 3, 0.2, 0, 0.22, 1, 1, 2),
+  round: w(1.1, 2.35, 0.6, 2, 1, 0, 0, 0.24, 1, 1, 3),
+  roundpair: w(0.96, 2.35, 0.6, 2, 2, 0.36, 0, 0.24, 1, 1, 3),
+  roundtriple: w(0.86, 2.3, 0.6, 2, 3, 0.3, 0, 0.24, 1, 1, 3),
+  school: w(1.12, 2.5, 0.9, 0, 1, 0, 0.14, 0.1, 2, 2, 1),
+  schoolpair: w(1.06, 2.5, 0.9, 0, 2, 0.16, 0.14, 0.1, 2, 2, 1),
+  lancet: w(0.9, 3.5, 1.5, 3, 1, 0, 0.13, 0.12, 2, 3, 1, 5),
+  mill: w(1.15, 1.5, 1.05, 0, 1, 0, 0.1, 0.06, 3, 2, 0),
+  barn: w(0.72, 0.8, 1.35, 0, 1, 0, 0.09, 0.05, 2, 1, 0),
+  shutter: w(1.15, 1.9, 0.8, 1, 1, 0, 0, 0.14, 1, 1, 3, 1),
+  loft: w(1.7, 2.1, 0.02, 0, 1, 0, 0.13, 0.05, 1, 1, 0, 3),
+  slit: w(0.55, 0.62, 1.7, 0, 1, 0, 0.09, 0.05, 1, 1, 0),
+  arch: w(2.1, 2.9, 0.5, 2, 1, 0, 0, 0.3, 2, 1, 3),
+};
+export const windowNames = Object.keys(WINDOWS);
+const windowIndex = Object.fromEntries(windowNames.map((k, i) => [k, i]));
+export function windowStyle(name) {
+  const i = windowIndex[name];
+  if (i === undefined) throw Error(`Unknown window ${name}. Known: ${windowNames.join(", ")}`);
+  return i;
+}
+
+export const DOOR = { w: 0.96, h: 2.12, over: 0.42 };
+export const WAGON = { w: 3.1, h: 3.1 };
+// A shop bay is about this wide.
+export const SHOP = 4.6;
+export const shopBays = (wide) => Math.max(1, Math.floor(wide / SHOP + 0.5));
+
+// The openings of a wall, as the shader draws them. x is the middle, y the foot.
+export function openings(f, wide, high) {
+  const found = [], n = f.storeys, first = n > 1 ? f.first : high;
+  const each = n > 1 ? (high - first) / (n - 1) : high;
+  const cell = f.bays ? wide / f.bays : 0;
+  for (let k = 0; k < n; k++) {
+    const base = k ? first + (k - 1) * each : 0, room = k ? each : first;
+    if (f.ground === "blank" && k < f.door) continue;
+    if (!k && f.ground === "shop") continue;
+    const style = k && k === n - 1 ? f.top : f.window, s = WINDOWS[style];
+    for (let i = 0; i < f.bays; i++) {
+      const x = (i + 0.5) * cell;
+      if (!k && f.ground === "wagon") {
+        found.push({ x, y: 0, w: Math.min(WAGON.w, cell - 0.5), h: Math.min(WAGON.h, room - 0.4), head: 0, casing: 0.14, hood: 1, door: true, k });
+        continue;
+      }
+      if (!k && f.ground === "door" && i === f.door) {
+        found.push({ x, y: 0, w: Math.min(DOOR.w, cell - 0.3), h: Math.min(DOOR.h + DOOR.over, room - 0.25), head: 0, casing: 0.13, hood: 1, door: true, k });
+        continue;
+      }
+      if (!s.w) continue;
+      const span = s.group * s.w + (s.group - 1) * s.gap, fit = Math.min(1, (cell - 0.24) / span);
+      const h = Math.min(s.h, room - s.sill - 0.3);
+      if (h < 0.3 || fit < 0.35) continue;
+      for (let j = 0; j < s.group; j++)
+        found.push({ ...s, x: x + fit * (-span / 2 + s.w / 2 + j * (s.w + s.gap)), y: base + s.sill, w: s.w * fit, h, k, first: !j, last: j === s.group - 1 });
+    }
+  }
+  return found;
+}
