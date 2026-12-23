@@ -292,7 +292,8 @@ def write(name,*tiles,fileobj=None):
    parts[-1]['owners']=True
    packed.append(np.diff(vertex_owners[part],prepend=np.uint16(0)).view('u1').reshape(-1,2).T.tobytes())
  with gzip.GzipFile(str(root/(name+'.bin')),'wb',compresslevel=5,mtime=0,fileobj=fileobj) as f:
-  f.write((json.dumps(dict(parts=parts,signs=[s for t in tiles for s in t[2]],signOwners=hung))+'\n').encode())
+  meta=dict(parts=parts,signs=[s for t in tiles for s in t[2]])|(dict(signOwners=hung) if hung else {})
+  f.write((json.dumps(meta)+'\n').encode())
   for block in packed:f.write(block)
 owners.start('ground')
 # Terrain with shared vertices, cut around the original two Blender patches

@@ -1,6 +1,7 @@
 import { sites } from "./fitGeometry.js";
 import { pickedSite } from "./fitWalk.js";
 import { photos } from "./controls.js";
+import { lives } from "./lives.js";
 
 // A scan can observe several controls on one structure. Keep the actual
 // marks, including their original image coordinates, keyed by persistent ID.
@@ -55,7 +56,7 @@ export function partGap(site, [x, y, w, d, angle, shear = 0], px, py) {
 export function buildingAt(hit, city, early) {
   if (!hit?.face) return null;
   const mill = city.place.millPhases;
-  const active = (s) => !early || !mill.laterIds.includes(s.id);
+  const active = (s) => (!early || !mill.laterIds.includes(s.id)) && lives.alive(lives.number(s.id));
   const id = pickedSite(hit);
   if (id) return city.inventory.find((s) => s.id === id && active(s)) || null;
 
@@ -67,9 +68,15 @@ export function buildingAt(hit, city, early) {
       kind === 47 || kind === 48 || kind === 49 || kind === 50 || kind === 51 ||
       kind === 54 || kind === 55 || kind === 62 || kind === 63)) return null;
   if (object.name === "land") return null;
+  // The bake knows whose wall this is. Only what belongs to no house goes by its place.
+  const owner = object.geometry.attributes.owner?.getX(face.a) ?? object.userData.owner;
+  const whose = owner && lives.id(owner);
+  const sites = early ? city.inventory.concat(mill.early) : city.inventory;
+  const own = whose && sites.find((s) => s.id === whose);
+  if (own) return own;
 
   let best = null, gap = Infinity;
-  for (const site of early ? city.inventory.concat(mill.early) : city.inventory) {
+  for (const site of sites) {
     if (!site.parts || !active(site)) continue;
     for (const part of site.parts) {
       const { distance, overhang } = partGap(site, part, point.x, -point.z);

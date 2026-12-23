@@ -5,6 +5,7 @@ import { MPH, psi, YARD } from "./engines.js";
 import { closeManual, openManual } from "./manual.js";
 import { clamp, wrap } from "./maths.js";
 import { engineSteam } from "./steam.js";
+import { evening, when } from "./time.js";
 import { trains } from "./trains.js";
 // Riding and driving the engines: the way up into the cab and down again, hands
 // on the levers, the panel for touch and eye, and what the crew has to say.
@@ -32,7 +33,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   let aboard = null, controls = [], held = new Set(), drag = null, hover = null, tipSize = [0, 0], look = 0;
   let seat = [0, 0], notice = null, blasts = [], prompt = null, slow = 0, tick = 0, called = 0, clock = 0, prodded = 0, open = true, soft = false;
   const inputs = new Map();
-  viewer.terrain.vehicles = (x, y) => town.fills(x, y) && town.fills(x, y, terrain().height(x, y)) && !town.fills(pose.x, pose.y);
+  viewer.terrain.vehicles = (x, y) => evening(when.now) && town.fills(x, y) && town.fills(x, y, terrain().height(x, y)) && !town.fills(pose.x, pose.y);
 
   // --- The way aboard. Nothing on the page tells of it. One walks up to an engine. ---
   $("aboard").onclick = () => prompt && board(prompt);
@@ -42,7 +43,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     api.invalidate();
   }
   function board(train) {
-    if (pose.photo) return;
+    if (pose.photo || !evening(when.now)) return;
     if (aboard) leave(true);
     api.still();
     aboard = train;
@@ -439,8 +440,12 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     // Called every frame. Tells whether the picture has changed.
     step(dt, now) {
       clock += dt;
-      const shown = !pose.photo;
+      const here = evening(when.now), shown = here && !pose.photo;
+      // The trains go with their year. Whoever rides one steps down first.
+      if (!here && aboard) leave();
+      if (town.group.visible !== shown) steam.show(shown);
       town.group.visible = shown;
+      if (!here) { prompt = null; $("aboard").hidden = true; return false; }
       if (!shown) { sounds(dt); return false; }
       if (aboard) {
         const { loco } = aboard;
