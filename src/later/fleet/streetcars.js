@@ -202,7 +202,7 @@ function mesh(b, s, way, w, z, fine) {
   const high = 0.88, x = w - 0.1, r = 0.014;
   b.rod("iron", [s, -x, z + high], [s, x, z + high], r, r, 6).rod("iron", [s, -x, z + 0.04], [s, x, z + 0.04], r, r, 4);
   for (const l of [-x, 0, x]) post(b, "iron", s, l, z, z + high, r);
-  const step = fine ? 0.11 : 0.24, tall = high - 0.1, z0 = z + 0.05;
+  const step = fine ? 0.115 : 0.24, tall = high - 0.1, z0 = z + 0.05;
   for (let l = -x - tall; l < x; l += step) for (const side of both) {
     const a = Math.max(l, -x), c = Math.min(l + tall, x);
     if (c - a > 0.02) b.turned("iron", [s, side * a, z0 + a - l], [s, side * c, z0 + c - l], [[0, 0.0028], [1, 0.0028]], 3);
@@ -324,10 +324,10 @@ export const streetcars = {
   // No. 4 in September 1884, UW prosch_washington 155, and 1887 to 1888, warner 606.
   "horse-car": { draw: closed, look: "UW prosch_washington 155 and warner 606", long: 5.9, body: 4.1, wide: 2, base: 1.75, floor: 0.75, wall: 2.0, windows: 6, paint: "cream", panel: "claret", rocker: "cream", roof: "cream", company: "SEATTLE STREET RAILWAY", band: "claret", line: "SECOND & FRONT STS", number: "4", gauge: 0.5 },
   "horse-car-open": { draw: openCar, look: "UW warner 606", long: 5.8, wide: 2, base: 1.75, floor: 0.75, wall: 2.0, benches: 4, paint: "cream", panel: "claret", roof: "cream", company: "SEATTLE STREET RAILWAY", number: "5", gauge: 0.5 },
-  "grip-front": { draw: gripCar, grip: true, look: "Dorpat, 28 May 2020: grip No. 6 with trailer No. 2, June 1889", long: 4.9, wide: 2.2, base: 1.7, floor: 0.62, wall: 2.12, paint: "walnut", panel: "walnut", roof: "cream", number: "6" },
-  "trailer-front": { draw: trailer, look: "Dorpat, 28 May 2020", long: 6.4, body: 4.6, wide: 2.1, base: 1.85, floor: 0.75, wall: 2.0, windows: 5, paint: "cream", panel: "olive", band: "olive", roof: "cream", monitor: true, company: "FRONT ST. CABLE RAILWAY CO.", line: "FRONT, SECOND & DEPOT STS.", number: "2", gap: 0.4 },
-  "grip-yesler": { draw: gripCar, grip: true, look: "UW curtis 424 and MOHAI imlsmohai 2723: grip No. 3 with trailer No. 4, late 1888", long: 4.7, wide: 2.2, base: 1.65, floor: 0.62, wall: 2.12, paint: "walnut", panel: "walnut", roof: "cream", number: "3" },
-  "trailer-yesler": { draw: trailer, look: "UW curtis 424 and MOHAI imlsmohai 2723", long: 6.2, body: 4.4, wide: 2.1, base: 1.85, floor: 0.75, wall: 2.0, windows: 5, paint: "cream", panel: "black", band: "wine", dash: "cream", roof: "cream", monitor: true, company: "SEATTLE CONSTRUCTION CO.", line: "SECOND, MILL & JACKSON STS.", board: "LAKE WASHINGTON", number: "4", gap: 0.4 },
+  "grip-front": { draw: gripCar, grip: true, look: "Dorpat, 28 May 2020: grip No. 6 with trailer No. 2, June 1889", long: 4.9, wide: 2.2, base: 1.7, floor: 0.62, wall: 2.12, paint: "walnut", panel: "walnut", roof: "cream", number: "6", gap: 0.4 },
+  "trailer-front": { draw: trailer, look: "Dorpat, 28 May 2020", long: 6.4, body: 4.6, wide: 2.1, base: 1.85, floor: 0.75, wall: 2.0, windows: 5, paint: "cream", panel: "olive", band: "olive", roof: "cream", monitor: true, company: "FRONT ST. CABLE RAILWAY CO.", line: "FRONT, SECOND & DEPOT STS.", number: "2" },
+  "grip-yesler": { draw: gripCar, grip: true, look: "UW curtis 424 and MOHAI imlsmohai 2723: grip No. 3 with trailer No. 4, late 1888", long: 4.7, wide: 2.2, base: 1.65, floor: 0.62, wall: 2.12, paint: "walnut", panel: "walnut", roof: "cream", number: "3", gap: 0.4 },
+  "trailer-yesler": { draw: trailer, look: "UW curtis 424 and MOHAI imlsmohai 2723", long: 6.2, body: 4.4, wide: 2.1, base: 1.85, floor: 0.75, wall: 2.0, windows: 5, paint: "cream", panel: "black", band: "wine", dash: "cream", roof: "cream", monitor: true, company: "SEATTLE CONSTRUCTION CO.", line: "SECOND, MILL & JACKSON STS.", board: "LAKE WASHINGTON", number: "4" },
   // Cars with levers for both ways, on one truck, from an account of the line. No early photograph found.
   "grip-james": { draw: gripCar, grip: true, look: "build after the grip of Front Street, no early photograph found", long: 5.6, wide: 2.2, base: 1.9, floor: 0.62, wall: 2.12, paint: "walnut", panel: "walnut", roof: "cream", number: "2" },
   // First at Cherry in 1890, UW boydBraas 4.

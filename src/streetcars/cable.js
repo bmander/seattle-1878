@@ -65,7 +65,7 @@ export class CableCar {
     const own = spec.cable ?? {};
     this.speed = own.speed ?? 4;
     this.strokes = 0; // of the gong, for the foot that one sees
-    this.cars = spec.cars.map((c, i) => ({ long: c.long, gap: i ? c.gap ?? 0.4 : 0, mass: c.mass ?? weigh(c) }));
+    this.cars = spec.cars.map((c, i) => ({ long: c.long, gap: i ? spec.cars[i - 1].gap ?? 0.7 : 0, mass: c.mass ?? weigh(c) }));
     let back = 0;
     for (const c of this.cars) {
       back += c.gap;
