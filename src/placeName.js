@@ -1,11 +1,11 @@
-import { residences } from "./itinerary.js";
+import { residences } from "./places.js";
 
 const near = (value, centre, reach) => Math.abs(value - centre) < reach;
 const between = (value, low, high) => value > low && value < high;
 
 // The heading for a position on the ground, in scene metres. Small places
 // come first, then streets, then the wider district.
-export function placeName({ x, y, z }, terrain, onBoards = false) {
+export function placeName({ x, y, z }, terrain) {
   if (terrain.onPier(x, y))
     return x < -564 ? "Wharf end" : x < -479 ? "Yesler’s Wharf" : "Yesler’s Mill";
   if (between(y, 300, 460) && x < -345 && terrain.coalWharf(x, y) !== null)
@@ -19,8 +19,6 @@ export function placeName({ x, y, z }, terrain, onBoards = false) {
   if (between(x, -218, -171) && between(y, -116, -84)) return "Plymouth Church";
   if (between(x, -341, -304) && between(y, -314, -279)) return "Front near Marion";
   if (between(x, -339, -306) && between(y, -254, -221)) return "Front & Madison";
-  if (onBoards)
-    return y > 303 ? "Pike boardwalk" : y > 290 ? "Pike & Third" : y > 206 ? "Third Avenue" : "Union Street";
   for (const [u, v, , , , , label] of residences.values())
     if (Math.hypot(u - x, v - y) < 4) return label;
   if (x < -325 && between(y, -389, -302) && z < -51) return "Beach below Front Street";
@@ -32,7 +30,7 @@ export function placeName({ x, y, z }, terrain, onBoards = false) {
   if (x >= -325 && x < 65 && between(y, -519, -493)) return cherryStreet(x);
   if (between(x, -308, 56) && between(y, -584, -425)) return "First Hill";
   if (Math.hypot(x + 137.63, y + 207.36) < 17) return "House 5 · Third near Madison";
-  return (y < -550 && millDistrict(terrain, x, y)) || mainWalk(x, y);
+  return (y < -550 && millDistrict(terrain, x, y)) || collegeToMill(x, y);
 }
 
 // The streets beyond the surveyed town by their names, the open ground by its district.
@@ -127,7 +125,7 @@ function millDistrict(terrain, x, y) {
 }
 
 // From the university down to Front Street and south to the mill.
-function mainWalk(x, y) {
+function collegeToMill(x, y) {
   if (y > -48) return x > -72 ? "Territorial University" : "Dexter Horton Home";
   if (y > -124) return "University Hill";
   if (y > -217) return "Public School";

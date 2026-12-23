@@ -103,8 +103,8 @@ export function townSounds(city,terrain,woods,geo) {
   };
 }
 
-// Event times are real seconds, even on the accelerated guided walk. Generate
-// phrases and rests rather than retriggering sounds on entering a tile.
+// Event times are real seconds. Generate phrases and rests rather than
+// retriggering sounds on entering a tile.
 export function eveningScore(town,listener,random=Math.random) {
   const between=(a,b)=>a+(b-a)*random();
   const pick=list=>list[Math.floor(random()*list.length)];

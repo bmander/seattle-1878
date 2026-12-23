@@ -1,5 +1,5 @@
-// Waypoints in the same local metre frame as peninsula.py. Resume retraces
-// each branch to Commercial Street, then joins the university-to-mill walk.
+// Waypoints in the same local metre frame as peninsula.py. The last list
+// is the way there on foot from Mill and Commercial, checked by the tests.
 const main = [[0,-279]], king = [...main,[0,-333],[-6.8,-344.8],[-7,-376]];
 // Up the single high track of the coal wharf.
 const climb = [[-22,-373.2],[-42,-370.4],[-61.6,-367.9],[-102,-357],[-128,-349.4],[-157,-341],[-180,-335.2],[-200,-331.2],

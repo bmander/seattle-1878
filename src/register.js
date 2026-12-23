@@ -17,7 +17,7 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
   const sites=inventory.concat(mill.early);
   const active=s=>$("millPhase").value==="early" ? !mill.laterIds.includes(s.id) : !mill.early.includes(s);
   const index=$("ledger"), cards=$("entries"), detail=$("record");
-  const route=$("routeOn"),lots=$("lotsOn"),title=$("atlasTitle");
+  const places=$("placesOn"),lots=$("lotsOn"),title=$("atlasTitle");
   const layers=new Map();
   let selected=null, subset=sites, previous, focus=null;
   function renderDetail(site){
@@ -138,18 +138,18 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
     if(move)refit();
   }
   function toggle(on){
-    index.hidden=!on;$("routePanel").hidden=on;
-    $("refit").textContent=on?"Fit sites":"Fit walk";
+    index.hidden=!on;$("placesPanel").hidden=on;
+    $("refit").textContent=on?"Fit sites":"Fit town";
     title.textContent=on?"Building register":"Seattle on foot";
-    $("browse").textContent=on?"← Walking routes":"Building register ↗";
+    $("browse").textContent=on?"← Places & photos":"Building register ↗";
     if(on){
-      previous=[route.checked,lots.checked];
-      route.checked=false;lots.checked=true;
+      previous=[places.checked,lots.checked];
+      places.checked=false;lots.checked=true;
     }else{
-      [route.checked,lots.checked]=previous;
+      [places.checked,lots.checked]=previous;
       selected=null;focus?.remove();renderDetail(null);
     }
-    route.onchange();lots.onchange();
+    places.onchange();lots.onchange();
     filter();
   }
   $("browse").onclick=()=>toggle(index.hidden);
