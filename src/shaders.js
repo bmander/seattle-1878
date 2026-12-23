@@ -32,7 +32,9 @@ uniform sampler2D streetField,outskirts;
 uniform vec4 reach;
 ${grain}
 ${wild}
+#ifdef HEADLAMP
 ${beam}
+#endif
 float bulb(vec3 p){return 1./(.6+dot(p,p)*2.);}
 float streak(vec3 refl,vec3 light){
  vec2 v=(refl.xy-light.xy)/vec2(1.,1.7);
@@ -626,8 +628,10 @@ void main(){
    col=mix(col,pow((haze+.055)/1.055,vec3(2.4)),rim);
    depth*=1.-rim;
  }
+#ifdef HEADLAMP
  // The paint of a face is what it shows of the dusk, with the blue taken out.
  if(headlight.w>0.)col+=min(col*vec3(11.,9.5,6.3),vec3(.7))*beam(vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y));
+#endif
  depth=mix(depth,depth*.27+min(depth,500.)*.13,visibility);
  float fog=clamp((depth-32.)/184.,0.,1.);
  // Retain separation between the north walls and wet cedar roofs in the

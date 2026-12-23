@@ -516,10 +516,16 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     renderer.render(pass, screen);
   }
   // The lamp of the engine in use: a point and a direction in the scene. None puts it out.
+  // Without it the town keeps its old program, and so the same picture to the last bit.
   function headlight(at, way, power = 1) {
-    if (at) headlamp.headlight.value.set(at.x, at.y, at.z, power);
+    const lit = !!at && power > 0;
+    if (lit) headlamp.headlight.value.set(at.x, at.y, at.z, power);
     else headlamp.headlight.value.w = 0;
-    if (at && way) headlamp.headway.value.copy(way).normalize();
+    if (lit && way) headlamp.headway.value.copy(way).normalize();
+    if (lit === "HEADLAMP" in material.defines) return;
+    if (lit) material.defines.HEADLAMP = 1;
+    else delete material.defines.HEADLAMP;
+    material.needsUpdate = true;
   }
   return { headlight, material, poses, draw, resize, scene, camera, renderer, terrain, software };
 }
