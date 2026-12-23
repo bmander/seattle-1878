@@ -9,6 +9,10 @@ more of them in the years in which the town grew fast. A row of like houses gets
 on the ground of an older one waits until that is gone, and an old one without a known end leaves
 when its successor comes. The same holds for the sites of 1878 whose end is a guess: years.json
 carries their new ends too, and chronology.py takes them over.
+
+A record with `was` is a building of 1878 in its later years. The model of 1878 is the finer one, so
+it stands to its own end and the record takes over on that day, with the first year of the old one as
+a third number for the inspector. Where nothing is left for the record, years.json holds null.
 """
 from collections import defaultdict
 from math import cos, hypot, sin
@@ -64,7 +68,7 @@ def rows():
     """Every building with its bounds. Loose dates are those that nobody has set."""
     result = list(sites())
     known = {q['id'] for q in result}
-    records = [r for r in later.everything() if not r.get('x') and r.get('at')]
+    records = [r for r in later.everything() if not r.get('x') and (r.get('outline') or r.get('at') and r.get('size'))]
     for r in records:
         a, b = r.get('built') or [None, None]
         if a is None or b is None:
@@ -78,7 +82,7 @@ def rows():
         guessed = r.get('guessed') or []
         result.append(dict(id=r['id'], shape=later.solid(unary_union([later.solid(p) for p in later.rings(r)])), first=[a, b], last=[c if c is not None else a, d if d is not None else FOREVER],
                            start=start, end=end, loose_start=start is None, loose_end=end is None, site=False,
-                           soft=given is not None and 'start' in guessed, at=r['at'], size=r.get('size'), kind=r['kind']))
+                           soft=given is not None and 'start' in guessed, size=r.get('size'), kind=r['kind'], was=r.get('was', ())))
     assert len(known)+len(records) == len(result)
     return result
 
@@ -155,16 +159,32 @@ def work():
     for q in all:
         if q['loose_start'] and q['start'] >= q['end']:
             q['start'] = q['first'][0]+(q['end']-q['first'][0])*.8*chance(q['id'])
-    return all, met
+    # Last, since the ends of the sites have to be settled.
+    for q in all:
+        olds = [by[i] for i in q.get('was', ()) if i in by and by[i]['start'] < by[i]['end']]
+        if not olds:
+            continue
+        end = max(o['end'] for o in olds)
+        if end > q['start'] or (q['loose_start'] or q.get('soft')) and end >= q['first'][0]:
+            q['start'], q['taken'] = end, True
+            q['since'] = min(o['start'] for o in olds)
+            q['out'] = q['end']-end < .05
+            for old in before.get(q['id'], ()):
+                if old['loose_end'] and old['last'][0] <= end < old['end'] and old['id'] not in q['was']:
+                    old['end'], old['moved'] = end, True
+    return all, [(a, b, share) for a, b, share in met if not (a.get('out') or b.get('out'))]
 
 
 def written(all):
     result = {}
     for q in all:
-        start = round(q['start'], 2) if not q['site'] and (q['loose_start'] or q.get('soft') and q.get('moved')) else None
+        if q.get('out'):
+            result[q['id']] = None
+            continue
+        start = round(q['start'], 2) if q.get('taken') or not q['site'] and (q['loose_start'] or q.get('soft') and q.get('moved')) else None
         end = round(q['end'], 2) if q['loose_end'] and (not q['site'] or q.get('moved')) and q['end'] < FOREVER else None
         if start is not None or end is not None:
-            result[q['id']] = [start, end]
+            result[q['id']] = [start, end]+([round(q['since'], 2)] if q.get('taken') else [])
     return result
 
 
@@ -181,8 +201,9 @@ if __name__ == '__main__':
     else:
         years = written(all)
         path.write_text('{\n'+',\n'.join(f'"{k}":{json.dumps(v)}' for k, v in sorted(years.items()))+'\n}\n')
-        print(len(years), 'buildings have years drawn for them')
-        starts = np.array([q['start'] for q in all if not q['site']])
+        print(len(years), 'buildings have years drawn for them,', sum(q.get('taken', 0) and not q.get('out') for q in all), 'follow their model of 1878 and',
+              sum(q.get('out', 0) for q in all), 'have no years after it')
+        starts = np.array([q['start'] for q in all if not q['site'] and not q.get('taken')])
         for year in range(1878, 1894):
             print(year, ((starts >= year) & (starts < year+1)).sum(), end='; ')
         print()

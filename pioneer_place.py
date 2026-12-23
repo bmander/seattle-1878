@@ -199,28 +199,38 @@ def build_place(t):
  # The two photographed crowns on the commercial corners, and two finials
  # on the Mill side of the eastern building.
  A=cp(143);D=cp(183);E=cp(167);W=cp(169)
+ # Their windows, crowns and covers reach over the lots next door.
+ t.owners.start('S104')
  z=shop('',D[:2],A[:2],21.48,A[2]-.68,2,24,4,0,True,floor=-51.24,bays=7,corner=True)
  corner_walk=[*D[:2],*A[:2],z]
  shop('DRY GOODS',A[:2],E[:2],18.4,E[2]-.61,2,24,4,0,True,True,z,7)
+ t.owners.stop();t.owners.start('S105')
  shop('GENERAL MERCHANDISE',W[:2],(-11.12,-11.5),20,W[2]-.63,2,18,2,0,True,floor=-51.24,bays=7)
  shop('PROVISIONS',(-11.12,-11.5),(-31.12,-11.5),21.8,W[2]-.63,2,18,2,2.32,True,True,bays=6)
+ t.owners.stop()
  # Rear upper windows above the neighboring one-storey shops.
- for u,v,w,h,r in [(A[0]+21.48*(A[1]-D[1])/18.375,A[1]-21.48,18.375,A[2]-.68,atan2(D[1]-A[1],D[0]-A[0])),(W[0]-20,W[1],20,W[2]-.63,0)]:
+ for key,u,v,w,h,r in [('S104',A[0]+21.48*(A[1]-D[1])/18.375,A[1]-21.48,18.375,A[2]-.68,atan2(D[1]-A[1],D[0]-A[0])),('S105',W[0]-20,W[1],20,W[2]-.63,0)]:
+  t.owners.start(key)
   x,y=frame(u,v,r,1)
   B(4,x+w*.5,y-.13,h-1.07,w,.26,.23)
   for j in range(6):glass(x+w*(j+.5)/6,y-.055,h-4.26,1.14,2.14,8 if j in (0,4) else 6,4,False,True)
+  t.owners.stop()
  x,y=frame(0,0)
+ t.owners.start('S104')
  for j in range(5):
   u,v,h=[a+(d-a)*j/4 for a,d in zip(A,D)]
   L(4,(x+u,y+v,h-.85),(x+u,y+v,h-.37),.156,.114,8)
   L(4,(x+u,y+v,h-.45),(x+u,y+v,h-.18),.103,.227,8)
   L(4,(x+u,y+v,h-.18),(x+u,y+v,h),.227,.029,8)
+ t.owners.stop()
  for u,v,h in (E,W):
+  t.owners.start('S104' if u>0 else 'S105')
   for sign in ([1] if u>0 else [-1]):
    for j in range(7):
     def swoop(k):return (x+u+sign*k*.36,y+v,h-.57*(1-cos(pi*k/7))/2)
     L(4,swoop(j),swoop(j+1),.115,None,5)
     F(2,swoop(j),swoop(j+1),(x+u+sign*(j+1)*.36,y+v,h-1.62),(x+u+sign*j*.36,y+v,h-1.62))
+  t.owners.stop()
  # North side of the crossing. Small gable between the mill and Front shops.
  u,v,h=cp(208)
  t.rotate(*world(u,v),angle)
