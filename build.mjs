@@ -77,6 +77,7 @@ await build({ entryPoints: ["src/later/gallery.js"], bundle: true, minify: true,
 write(dir + "later.html", read("src/later.html", "utf8").replace("/*APP*/", () => versioned("gallery.js")));
 for (const folder of ["sound", "coast", "survey", "distance"])
   cpSync("public/" + folder, dir + folder, { recursive: true });
+cpSync("later/fleet.json", dir + "later/fleet.json");
 
 // Share the decoded walking surfaces with the street section. Embed the
 // small schedule so the exported diagram also works independently offline.

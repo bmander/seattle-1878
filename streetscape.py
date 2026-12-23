@@ -6,6 +6,7 @@ separately so the historic tile registration and the guide remain intact.
 from math import hypot,ceil,cos,sin
 from random import Random
 from fences import book
+from owners import drawn
 import trees
 
 HALF=33*.3048
@@ -88,6 +89,7 @@ class Streets:
    if runs and runs[-1][1]==j:runs[-1][1]=j+1
    else:runs.append([j,j+1])
   return [[(x+(u-x)*j/n,y+(v-y)*j/n) for j in run] for run in runs]
+ @drawn('fence')
  def panel(self,x,y,u,v,paint=2,style='picket',height=1.16,land=None,far=False):
   # Styles are picket, rail, boards (tight, upright) and low (planks that hold a bank).
   t=self.t;t.rotate();land=land or t.land;tight=style in ('boards','low')
@@ -152,6 +154,7 @@ class Streets:
   pts=[start]+[u for u,v in self.paths[name,side,off] if start<u<end]+[end]
   for a,b in zip(pts,pts[1:]):
    self.boards(*self.edge(name,side,a,off),*self.edge(name,side,b,off),width)
+ @drawn('walk')
  def boards(self,x,y,u,v,width):
   t=self.t;t.rotate()
   length=hypot(u-x,v-y);n=max(1,ceil(length/.285))
@@ -165,7 +168,7 @@ class Streets:
     z=float(t.yard(a,b)) if -147<a<-104 and -92<b<58 else t.land(a,b)
     return (a,b,z+.083)
    for j in range(count):t.face(55,edge(j,-1),edge(j+1,-1),edge(j+1,1),edge(j,1))
-  self.walks.append([x,y,u,v,width])
+  t.owners.note('walks');self.walks.append([x,y,u,v,width])
   for j in range(n):
    X=x+dx*j;Y=y+dy*j
    # Timber edges below the tread keep the planks legible on a slope.
@@ -256,6 +259,7 @@ class Streets:
   # Weed clumps, flattened grass and small pieces of crushed stone.
   # Planks, entrances, drive openings and cross streets stay clear.
   t=self.t;t.rotate();r=Random(187814)
+  t.owners.start('ground')
   for name,a,b in [('Second',66,525),('Third',65,430),('Pike',-300,-48),('Pine',-294,-90),('Union',-280,-68),('Cherry',-206,-36),('Second',-305,-238),('Third',-212,-98)]:
    for j in range(ceil((b-a)*1.44)):
     station=r.uniform(a,b);side=r.choice([-1,1])
@@ -278,4 +282,5 @@ class Streets:
     z=t.land(X,Y);g=r.uniform(.035,.143)
     p=[(X+cos(i*1.57)*g,Y+sin(i*1.57)*g*.7,z-.019) for i in range(4)]
     for i in range(4):t.face(0,p[i-1],p[i],(X+.13*g,Y,z+g*.41),ao=20)
+  t.owners.stop()
   t.chunk()

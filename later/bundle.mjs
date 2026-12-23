@@ -67,6 +67,16 @@ export function gather(dir = "later/records/", known) {
     }
     for (const r of list) all.push([file, r]);
   }
+  // Years drawn by later_years.py for those that have only bounds.
+  const years = existsSync("later/years.json") ? JSON.parse(readFileSync("later/years.json", "utf8")) : {};
+  for (const [, r] of all) {
+    const drawn = years[r.id] ?? [];
+    ["start", "end"].forEach((key, i) => {
+      if (drawn[i] == null || (key === "end" && r.end != null)) return;
+      r[key] = drawn[i];
+      if (!r.guessed?.includes(key)) r.guessed = [...(r.guessed ?? []), key];
+    });
+  }
   for (const [, r] of all) if (!r.x) for (const id of [].concat(r.replaces ?? [])) replaced.add(id);
   for (const [file, r] of all) {
     if (r.x || replaced.has(r.id) || grounds.has(r.kind)) continue;
