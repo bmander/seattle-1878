@@ -183,12 +183,14 @@ def landing(t):
     # Physical deck extents and their walking surfaces are identical.
     deck=[]
     def platform(x1,y1,x2,y2):
+        t.owners.note('docks')
         t.docks.append([x1,y1,x2,y2])
         deck.append([x1,y1,x2,y2,floor])
         box(43,(x1+x2)/2,(y1+y2)/2,floor-.26,x2-x1,y2-y1,.26)
     platform(W-1.87,lo,bottom,S)
     platform(bottom,hi,street,S)
     platform(W-1.87,S,W,N)
+    t.owners.note('docks')
     t.docks.append([bottom,lo,street,hi])
     for i in range(count):
         x=street-run*i

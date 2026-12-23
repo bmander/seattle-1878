@@ -26,7 +26,7 @@ kbd {
 #aboard {
   position: absolute;
   left: 50%;
-  bottom: 74px;
+  bottom: 124px; /* above the slider of the years */
   transform: translateX(-50%);
   padding: 0 22px;
   white-space: nowrap;
@@ -267,6 +267,11 @@ kbd {
 .gauges b {
   white-space: nowrap;
 }
+@media (max-width: 710px) {
+  #aboard {
+    bottom: 158px;
+  }
+}
 @media (max-width: 1080px) {
   .cabHead:has(+ .cabBody .places) {
     flex-wrap: wrap;
@@ -309,6 +314,9 @@ kbd {
   }
 }
 @media (max-height: 520px) {
+  #aboard {
+    bottom: 78px;
+  }
   .cabBody {
     max-height: 42dvh;
     overflow: auto;

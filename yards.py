@@ -68,8 +68,9 @@ def walks(t):
             a, b = row['width']/2*(v-y)/hypot(u-x, v-y), row['width']/2*(x-u)/hypot(u-x, v-y)
             spot = lambda j, s: (p := x+(u-x)*j/n+a*s, q := y+(v-y)*j/n+b*s, height(p, q)+.14)
             t.chunk()
-            for j in range(n):
-                t.face(22, spot(j, -1), spot(j+1, -1), spot(j+1, 1), spot(j, 1), ao=27)
+            with t.owners.of('walk', each=True):
+                for j in range(n):
+                    t.face(22, spot(j, -1), spot(j+1, -1), spot(j+1, 1), spot(j, 1), ao=27)
     t.street.rng = kept
     t.chunk()
 

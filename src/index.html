@@ -7,7 +7,7 @@
 <script>{
 // Open on the print, ahead of the viewer. A link to a place, a photograph, an engine, the mill or a view goes straight there.
 const query = new URLSearchParams(location.search);
-const direct = ["place", "stop", "photo", "site", "map", "spot", "engine", "station"].some((k) => query.has(k)) ||
+const direct = ["place", "stop", "photo", "site", "map", "spot", "engine", "station", "year"].some((k) => query.has(k)) ||
   query.get("ui") === "0" || query.get("intro") === "0" || location.hash.startsWith("#lat=");
 if (!direct) {
   document.querySelector("main").className = "overlooking";
@@ -20,7 +20,7 @@ if (!direct) {
 <aside id="building" aria-labelledby="buildingName" hidden></aside>
 <div id="fade"></div>
 <div class="hud">
-<header><div class="eyebrow"><svg viewBox="0 0 30 22" width="28" height="22"><path d="M1 21V1H29V21Z M1 16L9 7 18 17 M14 12L19 6 29 17"/><circle cx="14" cy="5" r="1"/></svg> Seattle <b>·</b> 1878</div>
+<header><div class="eyebrow"><svg viewBox="0 0 30 22" width="28" height="22"><path d="M1 21V1H29V21Z M1 16L9 7 18 17 M14 12L19 6 29 17"/><circle cx="14" cy="5" r="1"/></svg> Seattle <b>·</b> <span id="thisYear">1878</span></div>
 <div class="whereabouts"><svg id="compass" viewBox="-29 -29 58 58" role="img"></svg><div><h1>University Hill</h1><p id="corner"></p></div></div><button id="walkZoom" hidden title="Reset zoom (0)" aria-label="Reset walking zoom"></button></header>
 <nav>
 <button id="spotPhotos" aria-haspopup="dialog" aria-controls="spotList" aria-label="Photos of this spot" title="Photos of this spot" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg><span>Photos of this spot</span></button>
@@ -41,6 +41,11 @@ if (!direct) {
 </section>
 <button id="cache" aria-label="Hide live tile map" hidden><canvas width="418" height="258" id="tiles"></canvas><span id="liveCount"></span></button>
 <footer>
+<div id="timeline" role="group" aria-label="Date">
+<button id="play" aria-label="Run the years"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5V19L19 12Z"/><path class="halt" d="M8 5V19 M16 5V19"/></svg></button>
+<div id="date"><b>1 May 1878</b><small></small></div>
+<div id="years"><div id="taken" aria-hidden="true"></div><input type="range" id="year" min="1859" max="1893.5" step="0.01" value="1878.33" aria-label="Date" autocomplete="off"><div id="events"></div></div>
+</div>
 <div id="note">Click a building for research &nbsp; · &nbsp; Double-click ground to hop &nbsp; · &nbsp; WASD to move &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Scroll to zoom</div>
 </footer>
 </div>

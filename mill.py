@@ -251,7 +251,7 @@ class Yard:
             for side in [-1,1]:
                 y=half*side
                 self.tile(u,y,1)
-                for v in (y,side*2.22):
+                for v in (y,1.9 if side>0 and j in (5,6) else side*2.22): # clear of the belt to the saw
                     rod(39,(u,v,DECK-.2),(u,v,F-.21),.24,.21)
                     rod(22,(u,v,DECK+.34),(u+(1 if j<14 else -1)*1.3,v,F-.26),.11,n=4)
                 joined=[j,side] in PLAN['open']['noPost']
@@ -564,7 +564,9 @@ def build(t):
     yard.solids=[]
     yard.wharf()
     hall=yard.hall()
-    yard.sawmill()
+    # Stack, stairs and lean-to too: the mill burned before its wharf went.
+    with t.owners.of('S099'):
+        yard.sawmill()
     yard.lantern_store()
     yard.freight(111,10.9,38.5,3.39)
     # Bearings and sizes of both warehouses come from W, AC and the view of
@@ -584,7 +586,8 @@ def build(t):
                   (-154,32,14),(-158,36,8),(-25,-46,14),(-18,-46,17),(-20,-42,8),
                   (22,-52,13),(27,-49,18),(33,-52,12),(13,-49,14),(-63,8,9),(-77,5,11)]:
         yard.lumber(u,v,DECK,n)
-    yard.schooner()
+    with t.owners.of('ship:lumber schooner'):
+        yard.schooner()
     # Two two-masted schooners lie at the north edge in the view of 1878,
     # their bowsprits pointing apart. The left one points its stern at the other,
     # whose bowsprit ends at the shed on the end of the wharf. F has neither, so
@@ -592,10 +595,12 @@ def build(t):
     yard.keep=[]
     for u,v,turn in [(-39.5,38.4,pi-.363),(-133,57.3,.345)]:
         ship=yard.berth(u,v,turn)
-        ship.schooner(0,0)
+        with t.owners.of('ship:schooner at '+('the north edge' if u>-100 else 'the point')):
+            ship.schooner(0,0)
         yard.keep+=[(*ship.xy(k,0),7) for k in (-24,-16,-8,0,8,16)]
     t.rotate(yard.x,yard.y,yard.a)
-    yard.logs()
+    with t.owners.of('raft:yesler'):
+        yard.logs()
     for u,v,n in [(-55,30,16),(-68,33,14),(-77,33,18),(-91,32.5,15),(-106,37.5,17),(-101,31,12),(-88,27,16),(-73,24,13)]:
         yard.lumber(u,v,DECK,n)
     yard.cargo()

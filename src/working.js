@@ -12,6 +12,7 @@ import { millSteam } from "./millSteam.js";
 import { advice, readings, refusals, wrecks } from "./millWords.js";
 import { Mill } from "./millWorks.js";
 import { engineSteam } from "./steam.js";
+import { evening, when } from "./time.js";
 // Working in Yesler's mill: the seven places where a hand can stand, the levers there,
 // the panel below, and the crew, who do everything that the visitor leaves alone.
 const { abs, max, min, sin, cos, hypot, round } = Math;
@@ -50,7 +51,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
 
   // --- Taking a place and leaving it. ---
   function take(station) {
-    if (pose.photo) return;
+    if (pose.photo || !evening(when.now)) return;
     if (at === station) return;
     while (model?.grow());
     held.clear();
@@ -64,6 +65,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     api.fly();
     const [x, y] = home, ground = terrain().height(x, y);
     Object.assign(pose, { x, y, z: Number.isFinite(ground) ? ground : FLOOR + station.at[2], yaw: angle + station.look[0], pitch: station.look[1] });
+    api.spot(x, y);
     panel();
     document.querySelector("main").classList.add("aboard");
     beckon(offer, "");
@@ -334,7 +336,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     },
     show(id) {
       const station = stations.find((s) => s.id === id);
-      if (!station) return;
+      if (!station || !evening(when.now)) return;
       model ??= millModel(viewer.scene, city.waterfront);
       take(station);
     },
@@ -350,7 +352,9 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     },
     // Called every frame. Tells whether the picture has changed.
     step(dt, now) {
-      const far = distance(), here = !pose.photo && far < 170;
+      // The machines and the crew go with their year, like the trains.
+      const its = evening(when.now), far = distance(), here = its && !pose.photo && far < 170;
+      if (!its && at) leave();
       near = false;
       if (model) model.group.visible = here;
       if (!here) {

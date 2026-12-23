@@ -1,0 +1,22 @@
+{
+"walk:front": {"name": "Front Street walk", "start": 1876.9, "why": "Front Street was raised and planked in 1876. The fire took the walk."},
+"wharf:yesler": {"name": "Yesler’s wharf", "part": "yesler-wharf"},
+"street:mill": {"name": "Mill Street and Pioneer Place", "why": "The planks of the street are drawn in every year. How they looked before the 1870s is not known, and they came back after the fire."},
+"wharf:commercial": {"name": "Wharves below Commercial Street", "part": "wharves"},
+"wharf:king": {"name": "Wharf at King Street", "part": "king-coal-wharf"},
+"wharf:king-early": {"name": "First decks at King Street", "part": "king-coal-wharf", "end": 1880, "why": "Glover draws them in 1878. A photograph of October 1880 no longer has them."},
+"wharf:king-later": {"name": "Later decks at King Street", "part": "king-coal-wharf", "start": 1880, "why": "A photograph of October 1880 is the first to show them. The fire of 1889 took them."},
+"rails:king": {"name": "Seattle and Walla Walla Railroad", "part": "king-yard-tracks"},
+"rails:": {"name": "Railway to Lake Union", "part": "coal-railway-pike"},
+"cars:": {"name": "Coal cars at Pike Street", "part": "coal-railway-pike"},
+"wharf:pike": {"name": "Coal wharf at Pike Street", "start": 1871.8, "end": 1881, "why": "Built for the coal railway of 1872. A photograph of about 1880 to 1882 shows it in ruins."},
+"wharf:seneca": {"name": "Wharves at Seneca Street", "part": "seneca-landing"},
+"ship:": {"name": "Vessel", "start": 1877.5, "end": 1879.5, "why": "Vessels are drawn from views of about 1878 and stay for two years around the walk."},
+"raft:": {"name": "Raft of logs", "start": 1877.5, "end": 1879.5, "why": "Rafts are drawn from views of about 1878 and stay for two years around the walk."},
+"poles": {"name": "Telegraph poles", "start": 1864.8, "why": "The telegraph reached Seattle in October 1864."},
+"lamp": {"name": "Street lamp", "start": 1874, "why": "Gas light came to the streets in 1874. For this lamp the year is a guess."},
+"stumps": {"name": "Stumps", "end": 1886, "why": "When they were cleared is a guess."},
+"rails:lake": {"name": "Landing on Lake Union", "part": "lake-union-landing"},
+"beach": {"name": "Log wall and beach below Front Street", "part": "foreshore"},
+"beacon": {"name": "First trestle to Beacon Hill", "part": "beacon-trestle-1"}
+}

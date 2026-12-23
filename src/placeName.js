@@ -1,8 +1,30 @@
 import corners from "../public/survey/corners.json" with { type: "json" };
 import { gridBearing } from "./coords.js";
 
+// Koch's view and the maps of 1884 to 1893 reach far beyond the town of 1878.
+export const GROWN = 1884.6;
+const suburbs = [["Ballard", 507, 7400], ["Fremont", 1650, 4450], ["Latona", 3450, 3950], ["Ravenna Park", 5609, 4150], ["Yesler", 5613, 2961],
+  ["Woodland Park", 2216, 6712], ["Interbay", -300, 5500], ["West Seattle", -4500, 300], ["South Seattle", -1720, -4120], ["Madison Park", 5200, 280],
+  ["Leschi", 2500, -2700], ["Kirkland", 12300, 1400], ["Houghton", 11200, -255]];
+function beyond(x, y) {
+  if (y > 4000 || y < -3300 || x < -2500 || x > 4300 || (x > 2300 && y < -1900)) {
+    let best, reach = Infinity;
+    for (const [name, a, b] of suburbs) if (Math.hypot(x - a, y - b) < reach) [best, reach] = [name, Math.hypot(x - a, y - b)];
+    return best;
+  }
+  if (y > 1560 && x < 60) return "Queen Anne Hill";
+  if (y > 1060 && x >= 60 && x < 1100) return "Lake Union";
+  if (x > 155 && x < 1100 && y > 200) return "East of Denny Hill";
+  if (x >= 1100) return y > -250 ? (x < 2050 ? "Capitol Hill" : "Madison Street") : y > -1900 ? "Central District" : "Beacon Hill";
+  if (y < -1000 && x < -200) return "Tide flats";
+  if (y < -1000 && y > -1500 && x > 0) return "Jackson Street";
+  return null;
+}
+
 // The part of town around a position on the ground, in scene metres.
-export function region({ x, y }, terrain) {
+export function region({ x, y }, terrain, year = 1878) {
+  const later = year >= GROWN && beyond(x, y);
+  if (later) return later;
   const [u, v] = terrain.local(x, y);
   if (terrain.onPier(x, y)) return x < -479 ? "Yesler’s Wharf" : "Yesler’s Mill";
   if (terrain.coalWharf(x, y) !== null || terrain.planks(u, v) !== null) return "Waterfront";
@@ -37,14 +59,19 @@ const winds = ["North", "North-east", "East", "South-east", "South", "South-west
 export const wind = (bearing) => winds[((Math.round(bearing / 45) % 8) + 8) % 8];
 
 // The street corner nearest to a position. Out on the wharves and in the
-// country beyond the streets, the way one stands from the last corner.
-export function nearestCorner({ x, y }) {
+// country beyond the streets, the way one stands from the last corner. From 1884 on
+// the crossings are those of the later streets, once they are there.
+export function nearestCorner({ x, y }, year = 1878, later = null) {
   let best, reach = Infinity;
-  for (const corner of corners) {
+  for (const corner of year >= GROWN && later ? later : corners) {
+    if (corner.start > year || corner.end <= year) continue;
     const d = Math.hypot(x - corner.at[0], y - corner.at[1]);
     if (d < reach) [best, reach] = [corner, d];
   }
   if (reach < 150) return { way: "Near", name: best.name };
-  const away = Math.atan2(y - best.at[1], x - best.at[0]);
-  return { way: `${wind(gridBearing - (away * 180) / Math.PI)} of`, name: best.name };
+  const from = ([a, b]) => wind(gridBearing - (Math.atan2(y - b, x - a) * 180) / Math.PI);
+  // Across a lake or the bay the last corner says nothing.
+  const pioneer = [-335, -590], far = Math.hypot(x - pioneer[0], y - pioneer[1]);
+  if (later && year >= GROWN && reach > 1000) return { way: `${Math.round(far / 1000)} km ${from(pioneer).toLowerCase()} of`, name: "Pioneer Place" };
+  return { way: `${from(best.at)} of`, name: best.name };
 }

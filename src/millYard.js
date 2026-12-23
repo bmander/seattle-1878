@@ -116,7 +116,7 @@ function timbers() {
     if (j === 0) post(b, na - 0.14, -9.43, DECK, DECK + 1.42, 0.3, 0.31, 40);
     // Thick short piles under the hall, with the last of their bark.
     b.open = 4;
-    for (const l of [-half, -2.22, 2.22, half]) {
+    for (const l of [-half, -2.22, j === 5 || j === 6 ? 1.9 : 2.22, half]) { // clear of the belt to the saw
       const k = j * 5 + l, lean = (chance(k, 1) - 0.5) * 0.02;
       b.shade = 0.55 + 0.35 * chance(k, 2);
       b.turned("weather", [s, l, DECK], [s + lean, l, -0.26], [[0, 0.285], [0.06, 0.262], [0.3, 0.254], [0.72, 0.244], [1, 0.236]], 14, 0);

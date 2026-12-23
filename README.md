@@ -46,6 +46,48 @@ The town has 81 potential songbird territories assigned to modeled vegetation. R
 
 [Recording credits, licenses and assumptions](public/sound/credits.txt) accompany the bank. The regular build uses the checked-in audio files. To regenerate them separately, run `python3 soundscape.py ../sound-cache` with NumPy, SciPy, curl and FFmpeg. The script downloads the licensed samples on first use, synthesizes machinery and household sounds, and measures the encoded clips for the level model.
 
+## Move through the years
+
+The line along the bottom holds the date. Drag it and the town around you is built, burns and is cleared while you stand still. The walk begins on May 1, 1878, and the line runs from 1859 to 1893. Press `[` and `]` for a year back and on, with Shift for a month, or press the play button. The dots are dates to jump to: the maps, the fire and Koch’s view. The small ticks above the line are the photographs taken near where you stand. H hides the line with the other controls.
+
+Click a building to read when it was built and when it went, with the reason and the sources. The two dates move the walk to its first and last year. Where we only have bounds, such as two maps with and without the house, the date is a guess between them and the panel says so. One of the two is such a guess for 991 of the 1,022 buildings with a footprint. Opening a photograph moves the date to the best date of that photograph. **Walk** goes back to the date you left. `?year=1885` opens the walk in a year.
+
+* `chronology/*.json` holds the dates that somebody has looked into, by building, wharf or line. [ERAS.md](ERAS.md) gives the form.
+* `chronology.py` adds the guesses and writes everything into `public/coast/index.gz`. It takes about 20 seconds and needs no bake. `python3 chronology.py check` lists buildings without a reasoned date and dates that contradict each other.
+* `later_years.py` draws one year for each building of the later town that has only bounds, and lets a building of 1878 with a guessed end go when its successor comes. Run it after a change to `chronology/` or `later/records/`, and `chronology.py` after it. `python3 later_years.py check` lists buildings that still share their ground in the same years.
+* `owners.py` gives each corner of the baked mesh the building or thing that it belongs to. This is part of `python3 town.py`. The graphics card then leaves out whatever does not stand at the date.
+* `src/time.js` holds the date, `src/lives.js` the lives and `src/timeline.js` the line. `node check-time.mjs` tests them.
+
+Streets, grades, wharves and tracks change with the date as well. When a house comes up where you stand, you are set down beside it, and on your old spot when it is free again. The light is that of the same evening at every date. The engines of 1878 and the sounds of that evening are there from the middle of 1877 to the middle of 1879.
+
+## The town after 1878
+
+[Koch's view of Seattle](https://www.loc.gov/resource/g4284s.pm009750/), drawn eighteen months after the great fire, sets how far the later town reaches: from Lake Washington to West Seattle, and from Ballard, Green Lake and Ravenna to the south end of the tide flats. What stood there comes from the Sanborn maps of 1884, 1888 and 1893 first, then photographs, and from Koch where nothing better covers the ground.
+
+| | Buildings standing |
+|---|---|
+| May 1878 | 1,029 |
+| August 1884 | 2,071 |
+| May 1889, before the fire | 6,245 |
+| July 1889, after it | 5,875 |
+| December 1890, Koch's view | 9,333 |
+| 1893 | 11,783 |
+
+* `later/records/<district>.json` has one building to a line, with its place, size, storeys, roof, bounds and sources. [ERAS.md](ERAS.md) gives the form. `landmarks-*.json` holds the ones with a model of their own in `src/later/landmarks/`. A landmark takes the place of a record with `replaces`.
+* `evidence` says how the place, the size and the shape are known. The outline mostly comes from a map. The look of an ordinary house, its colour and its windows are drawn by rule from its kind and size, and are not evidence.
+* `src/later/build.js` makes a building from its record in the browser. Look at one alone at `later.html?id=LP0001&view=corner`, or at samples of every kind at `later.html`.
+* `later/ground/` holds the streets, grades, wharves, railways, car lines and felled woods with their dates, and [its own notes](later/ground/README.md). `later/fleet.json` holds the ships, trains and cars.
+* `koch/` ties the print to the ground. `koch.py` turns a pixel of the print into metres. `python3 koch.py ties` tells how well: to about 10 metres in the middle of town, 15 to 30 on the hills east of it, and 100 to 250 or worse around Fremont, Interbay, Latona and Madison Park. Kirkland and the university shore are hardly tied at all.
+* `python3 later.py check` lists records with something missing or on the ground of another. `node check-later.mjs`, `node check-ground.mjs` and `node check-fleet.mjs` build all of it without a screen, and run with `npm test`.
+
+**51 more photographs**, BC to DA, follow the first 54 in the filmstrip. They were taken between 1865 and the 1890s, and two are later still. Each opens the walk at its own date. Their cameras come from Viewfinder, and their marks fit to a few pixels. The buildings were not fitted to them as they were to the first 54, so a wall can be some metres off. Where the ground of the walk is higher than the camera was, the view is raised, and the caption says so. **Clear what stands at the camera** hides walls and roofs just before the lens. `later/captions.json` has the captions, and `python3 later/photographs.py WORLD.json FOLDER` makes `later/photographs.json` and the scans from an export of Viewfinder and its pictures.
+
+These pictures also corrected some dates: the horse car stable, the Columbia Street commission house, the railroad storehouse, Ocean Dock and City Dock, the Methodist church, some houses on Beacon Hill, and the firs on First Hill and Denny Hill. The burnt bank of Dexter Horton is drawn from two of them.
+
+After a change to the records run `python3 chronology.py`, `python3 later_years.py` and `python3 chronology.py` once more, and then `npm run build`.
+
+Notes on the dates: [the photographs](chronology/cameras.md) and [the named buildings of 1878](chronology/named.md).
+
 ## Drive the engines
 
 Three steam engines stand on their tracks this evening, and each can be driven. The page itself does not say so. Walk up to one and press E, or open [the *Geo. C. Bode*](http://127.0.0.1:3000/?engine=bode), [the *A. A. Denny*](http://127.0.0.1:3000/?engine=denny) or [the *Seattle*](http://127.0.0.1:3000/?engine=seattle). A rule book lies on the table in each cab. Click it or press U.
@@ -68,7 +110,7 @@ The sounds are not recordings. `src/engineVoice.js` computes them in an audio wo
 
 ## Work in Yesler’s mill
 
-The mill is at work this evening, and one can walk in from the wharf, up the stairs of the south gallery and through the open bays, or start [on the mill floor](http://127.0.0.1:3000/?place=mill). The crew looks after everything. Stop at one of seven places and press E to take it, or open [the main engine](http://127.0.0.1:3000/?station=engine), [the boiler](http://127.0.0.1:3000/?station=fire), [the log slip](http://127.0.0.1:3000/?station=logs), [the head saw](http://127.0.0.1:3000/?station=saw), [the finishing engine](http://127.0.0.1:3000/?station=finish), [the edger](http://127.0.0.1:3000/?station=edger) or [the swing saw](http://127.0.0.1:3000/?station=trim). Keys 1 to 7 go from one to the next.
+The mill is at work this evening, and one can walk in from the wharf, up the stairs of the south gallery and through the open bays, or start [on the mill floor](http://127.0.0.1:3000/?place=mill). The crew looks after everything. Stop at one of seven places and press E to take it, or open [the main engine](http://127.0.0.1:3000/?station=engine), [the boiler](http://127.0.0.1:3000/?station=fire), [the log slip](http://127.0.0.1:3000/?station=logs), [the head saw](http://127.0.0.1:3000/?station=saw), [the finishing engine](http://127.0.0.1:3000/?station=finish), [the edger](http://127.0.0.1:3000/?station=edger) or [the swing saw](http://127.0.0.1:3000/?station=trim). Keys 1 to 7 go from one to the next. The machines and the crew are there from mid-1877 to the middle of 1879 on the slider. The empty hall stands from about 1869 until it burned in July 1879.
 
 Point at a lever and pull it, or use its key or the panel. Whatever you touch is yours until you press Y or step away with E, and the crew keeps the rest going. X sends the whole crew to sit down. Then one person can fire the boiler, bar the big engine off its dead centre and warm it, throw the belt over, draw a log up from the bay, slab it, turn it, saw it into boards, edge them, cut them to length, plane them and see them on the pile. A board on the wall keeps the order and the count. The mill hand’s book explains all of it (U).
 
@@ -97,7 +139,7 @@ Older links end in a `walk` value, which is ignored. While comparing a photograp
 
 ## Photos of this spot
 
-The pin button at the top of the walk checks all 54 calibrated frames, including cameras outside the viewer’s current field of view. The dot on each thumbnail projects the ground under your feet. Select a row to fly to the camera. The pin stays aligned as you pan, zoom or fade the photograph. **Photos** brings back the list for the same position. **Walk** returns to your saved view. A link with `?photo=B&spot=1` uses the walk fragment to restore the marker.
+The pin button at the top of the walk checks all 105 calibrated frames, including cameras outside the viewer’s current field of view. The dot on each thumbnail projects the ground under your feet. Select a row to fly to the camera. The pin stays aligned as you pan, zoom or fade the photograph. **Photos** brings back the list for the same position. **Walk** returns to your saved view. A link with `?photo=B&spot=1` uses the walk fragment to restore the marker.
 
 Results are grouped by estimated sightline, then sorted by image pixels per metre at your depth. The test uses the current town and campus geometry up to eye level. It omits streamed details and foliage cards. A building in the reconstruction may have been absent at the time of the exposure, so possible obstructions remain selectable. No full scan loads until you select a photograph.
 
@@ -453,7 +495,7 @@ The light wooden buildings could move vertically. Their presence in P alone does
 
 Viewfinder point 178 places the white house about 100 m away. At that depth, the ray through its apparent front sill meets the wall at −57.4 m on the local datum, below the model water plane of −54.65 m. The near workshops and house have been fitted together using the two opposing wall bases as an approximation to a 66 ft right of way. If both are at equal depth and close to the property lines, that span implies about 62 m along the street from the camera and a sill level near −54.4 m. The resulting back wall is close to the Washington Street line. Setbacks and changes of grade introduce uncertainty.
 
-The 1878 walk starts with the shops on Mill and retains the lower South Second road. On the **Map**, choose **South Second at Mill** to [walk the earlier frontage](http://127.0.0.1:3000/?place=lava&mill=early). Use **South Second grade** to [try the higher road](http://127.0.0.1:3000/?place=lava&millGrade=high) with either frontage. The difference reaches about 3 m at midblock. Its magnitude and the date of the grade change are uncertain. The Viewfinder cameras are unchanged. At 1,500 pixels wide the revised walking model puts the white peak about 58 pixels left of the AU observation. Point 178 remains visible as a reference and no longer fixes this building.
+The shops on Mill stand from 1873, and dates before that show the earlier gables. The 1878 walk retains the lower South Second road. On the **Map**, choose **South Second at Mill** to [walk the earlier frontage](http://127.0.0.1:3000/?place=lava&mill=early). Use **South Second grade** to [try the higher road](http://127.0.0.1:3000/?place=lava&millGrade=high) with either frontage. The difference reaches about 3 m at midblock. Its magnitude and the date of the grade change are uncertain. The Viewfinder cameras are unchanged. At 1,500 pixels wide the revised walking model puts the white peak about 58 pixels left of the AU observation. Point 178 remains visible as a reference and no longer fixes this building.
 
 Run `python3 fit_lava.py` to compare 26 hand-picked foreground features in P at 1,600 pixels wide. The median distance from the model projections to the picks falls from 81 to 2.4 pixels. The same features informed the fit, so the result measures image alignment and cannot establish the true depth or street level.
 
@@ -681,7 +723,7 @@ Serve the contents of `dist/` over HTTP. Run `python3 -m http.server 3000 --dire
 - A gold funnel marks the place and direction of a historical camera. Click or tap its frame or rays to move there. P or **Photo funnels** in Settings toggles them. Shift+P opens the comparison associated with the last place you chose. All 54 views are also accessible from the map or Details.
 - Use the slider for opacity, or press Model or Photo. Choose Details for measurements, cutaways, other photographs and the split view with a movable seam. Scroll or use + and − to zoom. Drag the image to pan and click the magnification to reset. Show controls places a ring on each measured image position and a cross at the projection of its solved point. Pick a ring or use Inspect a landmark for a close-up. Choose See followed by another view letter to find the same point in that photograph. The URL follows the active photo and selected landmark. The optical treatment is disabled in photo mode to keep the projection linear. Left and right arrows cycle through photos when the slider is unfocused. Escape or Walk returns to the previous walking position. B hides the obstructing west shops. H hides the grocery block. Clear the corresponding checkbox to restore those models and inspect the conflict.
 - Spread two fingers to zoom in and pinch them together to zoom out, or use the mouse wheel. Magnification ranges from 0.65× to 5×. Press 0 or tap the magnification to restore the usual field of view in place. The map and photograph viewer keep separate zoom controls.
-- Use 1–8 to go to the numbered landmarks. Drag the scene to pan. Dragging right turns the camera left and dragging down tilts it up. Double-tap or double-click visible ground, a boardwalk or the wharf to hop there while keeping the current heading and zoom. Use WASD or the arrow keys for continuous walking. Shift runs. C toggles the photo grain, T the live tile map, H hides controls, F toggles fullscreen where supported and R returns to the university.
+- Use 1–8 to go to the numbered landmarks. Drag the scene to pan. Dragging right turns the camera left and dragging down tilts it up. Double-tap or double-click visible ground, a boardwalk or the wharf to hop there while keeping the current heading and zoom. Use WASD or the arrow keys for continuous walking. Shift runs. C toggles the photo grain, T the live tile map, H hides controls, [ and ] move the date by a year, F toggles fullscreen where supported and R returns to the university.
 - The Settings button holds the evening sounds and their volume, the photo funnels, the photo grain and the live tile map. The walk remembers all but the tile map in this browser. `?ccd=0` opens a link without the grain.
 - M also gives direct walking starts at the Occidental Hotel (`?place=pioneer`), Mill and Commercial (`?place=corner`) and on Commercial looking north (`?place=commercial`).
 - Use `?place=cherry` and `?place=downhill` for the two ends of Cherry Street.

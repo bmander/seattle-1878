@@ -382,5 +382,5 @@ export function engineSteam(scene) {
     buffer.updateRanges.push(range);
     buffer.needsUpdate = true;
   }
-  return { update, get busy() { return live > 0; } };
+  return { update, show(on) { mesh.visible = on && live > 0; }, get busy() { return live > 0; } };
 }

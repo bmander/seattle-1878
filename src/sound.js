@@ -1,3 +1,4 @@
+import { evening, when } from "./time.js";
 import { Vector3, Quaternion } from "three";
 import { eveningScore, millBed, townSounds, received } from "./evening.js";
 import bank from "../public/sound/bank.json" with { type:"json" };
@@ -52,7 +53,7 @@ function transmission(source,distance,rate) {
   return [fc,10*Math.log10(Math.max(power,1e-9))];
 }
 
-export function soundField(ctx,buffers,town,camera,random=Math.random) {
+export function soundField(ctx,buffers,town,camera,random=Math.random,heard=()=>true) {
   const output=ctx.createGain(), mix=ctx.createGain(), sum=ctx.createGain();
   mix.connect(sum);
   reflections(ctx,mix,sum);
@@ -82,15 +83,17 @@ export function soundField(ctx,buffers,town,camera,random=Math.random) {
     set(pan.positionX,local.x);
     set(pan.positionY,local.y);
     set(pan.positionZ,local.z);
-    if(Math.abs(d-voice.distance)<.06)return;
+    const on=heard(source);
+    if(Math.abs(d-voice.distance)<.06 && voice.on===on)return;
     voice.distance=d;
+    voice.on=on;
     const [fc,loss]=transmission(source,d,ctx.sampleRate);
     for(const f of filters)set(f.frequency,fc);
     const db=received(source,d);
     // Preserve relative levels uphill. Taper close machinery above 60 dBA
     // for headphone headroom. Device volume determines actual ear SPL.
     const target=db<=60?db:60+11*(1-Math.exp((60-db)/11));
-    set(level.gain,amp(target-90-bank[source.key].db-loss));
+    set(level.gain,on?amp(target-90-bank[source.key].db-loss):0);
   }
 
   // The 55 rpm engine drives a roughly 420 rpm saw through step-up
@@ -131,7 +134,7 @@ export function soundField(ctx,buffers,town,camera,random=Math.random) {
   function play(source,delay=0,loop=false) {
     if(source.cutting && bed.share.saw<=0) return;
     const d=camera.position.distanceTo(source.at);
-    if(!loop && !source.mill && received(source,d)<25) return;
+    if(!loop && (!heard(source) || !source.mill && received(source,d)<25)) return;
     const clip=bank[source.key], node=ctx.createBufferSource();
     node.buffer=source.key==="bark"?buffers.bark:buffers.evening;
     const nominal=source.rpm ? source.rpm*clip.length/(60*clip.turns) : source.rate||1;
@@ -240,7 +243,8 @@ export function soundControls(viewer,city,terrain,base) {
       update();
       const buffers=await loadSounds(ctx);
       const town=townSounds(city,terrain,viewer.terrain.woods,base.geometry);
-      field=soundField(ctx,buffers,town,viewer.camera);
+      // Only the birds sing in every year.
+      field=soundField(ctx,buffers,town,viewer.camera,Math.random,source=>!!source.kind || evening(when.now));
     } catch(error) {
       failed=true;
       console.warn("Evening audio unavailable",error);
