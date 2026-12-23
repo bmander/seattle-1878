@@ -175,18 +175,18 @@ export function bargeTruss(kit, a, b, z, rise, { share = 0.42, out = 0.3, trim =
 
 // A porch of any shape. outer is its open edge from wall to wall, counterclockwise seen from
 // above, and inner has for each of its points the one where the roof meets the house. Posts
-// stand in pairs when pairs is set. ways are the edges with a stair: [edge, share, wide].
-export function porch(kit, outer, inner, { deck = 0, eave = 3, rise = 0.8, trim = "white", skin = "roof/shingle", foot = "lattice", every = 2.4, pairs = false, thick = 0.15, over = 0.35, ways = [], crest, frieze = "spindles", rails = "rail", round = false, brackets = true, stairs = "plank", arches = false } = {}) {
+// stand in pairs when pairs is set. Without skirt nothing goes down to the ground. ways are the edges with a stair: [edge, share, wide].
+export function porch(kit, outer, inner, { deck = 0, eave = 3, rise = 0.8, trim = "white", skin = "roof/shingle", foot = "lattice", every = 2.4, pairs = false, thick = 0.15, over = 0.35, ways = [], crest, frieze = "spindles", rails = "rail", round = false, brackets = true, stairs = "plank", arches = false, skirt = true } = {}) {
   const n = outer.length, t = "plain/" + trim, z = deck + eave, xs = outer.map((p) => p[0]), ys = outer.map((p) => p[1]);
   const out = outer.map((p, i) => {
     const q = inner[i], l = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1;
     return [p[0] + ((p[0] - q[0]) / l) * over, p[1] + ((p[1] - q[1]) / l) * over];
   });
-  const skirt = kit.facade({ on: "boards", paint: trim, trim, foot });
+  const base = kit.facade({ on: "boards", paint: trim, trim, foot });
   for (let i = 1; i < n; i++) {
     const [a, b, c, d] = [outer[i - 1], outer[i], inner[i], inner[i - 1]];
     kit.plane([[...a, deck - 0.03], [...b, deck - 0.03], [...c, deck - 0.03], [...d, deck - 0.03]].filter((p, k, l) => k === 0 || Math.hypot(p[0] - l[k - 1][0], p[1] - l[k - 1][1]) > 0.01), "deck/plank");
-    kit.wall(a, b, 0.02, skirt, { from: deck - 0.05, foot: [a, b].map((p) => Math.min(-0.1, kit.ground(...p) - 0.3 - deck)) });
+    if (skirt) kit.wall(a, b, 0.02, base, { from: deck - 0.05, foot: [a, b].map((p) => Math.min(-0.1, kit.ground(...p) - 0.3 - deck)) });
     kit.quad([...out[i - 1], z], [...out[i], z], [...c, z + rise], [...d, z + rise], skin);
     kit.quad([...a, z - 0.32], [...b, z - 0.32], [...out[i], z + 0.02], [...out[i - 1], z + 0.02], t);
     const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], k = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2];
@@ -239,4 +239,31 @@ export function flared(kit, path, z, rise, { out = 0.6, lift = 1, waist = 1.06, 
   }
   if (top) kit.flat(end.map((p) => p.slice(0, 2)), z + rise, "tinroof/tin");
   kit.eaves(low.map((p) => p.slice(0, 2)), z, { trim, over: out, deep: 0.2 });
+}
+
+// A concave mansard over a wall of any shape: the outline shrinks towards the middle c by the
+// share keep, and from there a low roof goes to the rectangle deck, rise higher.
+export function mansardOver(kit, path, c, z, high, { keep = 0.84, over = 0.5, deck, rise = 0.8, skin = "slateroof/slateroof", top = "tinroof/tin", trim = "white" } = {}) {
+  const near = (s, h) => path.map(([u, v]) => [c[0] + (u - c[0]) * s, c[1] + (v - c[1]) * s, z + h]), k = 1 - keep;
+  const rings = [near(1 + over / Math.hypot(path[0][0] - c[0], path[0][1] - c[1]) , 0), near(1 - k * 0.45, high * 0.28), near(1 - k * 0.8, high * 0.62), near(keep, high)];
+  if (deck) rings.push(path.map(([u, v]) => [Math.min(deck[2], Math.max(deck[0], u)), Math.min(deck[3], Math.max(deck[1], v)), z + high + rise]));
+  for (let r = 1; r < rings.length; r++) for (let i = 0; i < path.length; i++) {
+    const j = (i + 1) % path.length, q = [rings[r - 1][i], rings[r - 1][j], rings[r][j], rings[r][i]].filter((p, n, l) => Math.hypot(...p.map((x, m) => x - l[(n + 3) % 4][m])) > 0.01);
+    if (q.length > 2) kit.plane(q, r === 4 ? top : skin);
+  }
+  if (deck) kit.flat([[deck[0], deck[1]], [deck[2], deck[1]], [deck[2], deck[3]], [deck[0], deck[3]]], z + high + rise, top);
+  kit.fine(() => kit.band(near(keep + 0.004, 0).map((p) => p.slice(0, 2)), z + high - 0.1, z + high + 0.12, 0.12, "plain/" + trim));
+}
+
+// A cornice that rises in an arch in the middle of a wall from a to b, z the height of its ends.
+export function archedCornice(kit, a, b, z, { rise = 0.9, wide = 0.7, out = 0.6, thick = 0.28, trim = "white", skin = "plain/" + trim, sides = 8 } = {}) {
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = kit.onWall(a, b, z), h = (l * wide) / 2, t = "plain/" + trim;
+  const line = Array.from({ length: sides + 1 }, (_, i) => [l / 2 - h * Math.cos((i * Math.PI) / sides), rise * Math.sin((i * Math.PI) / sides)]);
+  kit.plane([...line].reverse().map(([x, y]) => p(x, y, 0.03)), skin);
+  for (let i = 1; i <= sides; i++) {
+    const [g, k] = [line[i - 1], line[i]];
+    kit.quad(p(...g, out), p(...k, out), p(k[0], k[1] + thick, out), p(g[0], g[1] + thick, out), t);
+    kit.quad(p(g[0], g[1] + thick, out), p(k[0], k[1] + thick, out), p(k[0], k[1] + thick, -0.6), p(g[0], g[1] + thick, -0.6), t);
+    kit.quad(p(...k, out), p(...g, out), p(...g, 0), p(...k, 0), t);
+  }
 }
