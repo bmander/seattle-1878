@@ -145,3 +145,15 @@ export const outline = (plan) => {
   const { ring, w, d } = plan.q, u = w / 2, v = d / 2;
   return ring ?? [[-u, -v], [u, -v], [u, v], [-u, v]];
 };
+
+// A front with oriels: as front(), but a part with oriel: n has a bay window with n groups
+// of windows over its ground floor. hung: what all oriels share. Gives the middles of the parts.
+export function rank(kit, a, b, { parts, hung = {}, floors, face, ...more }) {
+  const made = front(kit, a, b, { floors, face, parts: parts.map((q) => (q.oriel ? { ...q, up: "none" } : q)), ...more });
+  const mids = parts.map((_, i) => (made.edges[i] + made.edges[i + 1]) / 2);
+  parts.forEach((q, i) => {
+    const wide = made.edges[i + 1] - made.edges[i];
+    if (q.oriel) oriel(kit, a, b, { at: mids[i], wide: wide - 0.5, from: floors[0] + 0.15, floors: [floors[1] - 0.15, ...floors.slice(2)], face, mid: q.oriel, ...hung });
+  });
+  return { ...made, mids, parts };
+}
