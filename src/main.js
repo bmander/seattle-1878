@@ -35,8 +35,9 @@ const $ = (id) => document.getElementById(id),
   touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let opening, comparison, oldPose, oldYear, cameras, flight, inspector, wind, sounds, settings, railway, sawmill, face, years;
+let opening, comparison, oldPose, oldYear, cameras, flight, inspector, wind, sounds, settings, railway, tramway, sawmill, face, years;
 let viewer,
+  driver,
   later,
   footing,
   city,
@@ -77,6 +78,7 @@ function setZoom(value) {
 let spotted = [0, 0];
 function position(x, y) {
   railway?.leave(true);
+  tramway?.leave(true);
   sawmill?.leave(true);
   inspector?.close();
   spotted = [x, y];
@@ -87,6 +89,8 @@ function rotate(yaw, pitch) {
   Object.assign(pose, { yaw, pitch });
   dirty = true;
 }
+// The engine or the street car that one drives.
+const aboard = () => railway?.aboard || tramway?.aboard;
 // Stand at one of the landmarks or named views, framed as it was meant.
 function stand({ at, look, lens, photo }) {
   if (flight?.hop) flight = null;
@@ -229,7 +233,8 @@ function redate(year) {
     $("millPhase").dispatchEvent(new Event("millchange"));
     spotted = chosen;
   }
-  if (!pose.photo && !railway?.aboard && !sawmill?.aboard) {
+  tramway?.redate(year);
+  if (!pose.photo && !aboard() && !sawmill?.aboard) {
     // Streets rise under one's feet and wharves go. Once the years stand still one lands.
     const at = !flight && footing && year === when.goal ? footing(terrain, ...spotted) : null, [x, y] = at ?? [pose.x, pose.y], z = terrain.height(x, y);
     if (Number.isFinite(z)) Object.assign(pose, { x, y, z });
@@ -240,7 +245,7 @@ function redate(year) {
 
 let nextRipple = 0;
 function frame(now) {
-  if ($("atlas").open || $("spotList").open) {last=now; railway.step(0, now); sawmill.step(0, now); requestAnimationFrame(frame); return;}
+  if ($("atlas").open || $("spotList").open) {last=now; railway.step(0, now); tramway?.step(0, now); sawmill.step(0, now); requestAnimationFrame(frame); return;}
   const dt = clamp((now - last) * 0.001, 0, 0.35);
   last = now;
   if (opening) {
@@ -282,6 +287,7 @@ function frame(now) {
   }
   // Aboard an engine the levers have the keys, and the engine moves the eye.
   if (railway.step(dt, now)) invalidate();
+  if (tramway?.step(dt, now)) invalidate();
   if (sawmill.step(dt, now)) invalidate();
   if (!travelling && turn) {
     rotate(pose.yaw + (turn * dt * 1.7) / pose.zoom, pose.pitch);
@@ -293,19 +299,19 @@ function frame(now) {
     move(d * (c * f + sn * r), d * (sn * f - c * r));
   }
   if (dirty) {
-    if (!railway.aboard) queueView();
+    if (!aboard()) queueView();
     streamer.update(pose);
     if (pose.photo) comparison.retrace();
-    if (changed || railway.aboard && now > nextRipple) updateUI();
+    if (changed || aboard() && now > nextRipple) updateUI();
     if (!pose.photo) years.draw();
     if (!pose.photo) face(pose.yaw);
 
     if (!$("cache").hidden) monitor(streamer, pose, invalidate);
     wind(dt, !!pose.photo || evening(when.now));
     const fast =
-      !!flight || streamer.stats.waiting > 0 && (!(railway.aboard || sawmill.lively) || viewer.software) ||
+      !!flight || streamer.stats.waiting > 0 && (!(aboard() || sawmill.lively) || viewer.software) ||
       (!pose.photo && pose.zoom !== zoomTarget) ||
-      !!(r || f || turn || input.active && !(railway.aboard || sawmill.lively)) || railway.coarse || sawmill.coarse;
+      !!(r || f || turn || input.active && !(aboard() || sawmill.lively)) || railway.coarse || tramway?.coarse || sawmill.coarse;
     viewer.draw(pose, +$("film").checked, fast, flight, cameras);
     sounds.move();
     if (!pose.photo && !flight) inspector.draw();
@@ -416,10 +422,10 @@ function wire() {
     },
     pick(x, y, touch) {
       inspector.close();
-      if (railway.aboard || sawmill.aboard) return null;
+      if (aboard() || sawmill.aboard) return null;
       if (cameras.enter(x, y, touch)) return null;
       const hit = walkHit(viewer, canvas, x, y);
-      if (railway.pick(hit) || sawmill.pick(hit)) return null;
+      if (railway.pick(hit) || tramway?.pick(hit) || sawmill.pick(hit)) return null;
       // A later building or deck may stand before the town of 1878.
       const newer = later?.pick?.(aim(viewer, canvas, x, y));
       const front = newer && !(hit?.distance < newer.distance) ? newer : null;
@@ -441,7 +447,7 @@ function wire() {
       return;
     }
     if(flight && !flight.hop)return;
-    if (railway.key(e, true) || sawmill.key(e, true)) return;
+    if (railway.key(e, true) || tramway?.key(e, true) || sawmill.key(e, true)) return;
     if (!e.repeat && e.key.toLowerCase() === "p" && !document.querySelector("dialog[open]")) {
       if(e.shiftKey)comparison.related();
       else $("photos").click();
@@ -458,7 +464,7 @@ function wire() {
       keys.add(k);
       return;
     }
-    if (!pose.photo && !railway.aboard && years.key(e)) return;
+    if (!pose.photo && !aboard() && years.key(e)) return;
     if (e.repeat) return;
     if (k === "e" && !$("aboard").hidden) $("aboard").click();
     if (k === "m") $("map").click();
@@ -473,11 +479,13 @@ function wire() {
   };
   window.onkeyup = (e) => {
     railway.key(e, false);
+    tramway?.key(e, false);
     sawmill.key(e, false);
     keys.delete(e.key.toLowerCase());
   };
   window.onblur = () => {
     railway.release();
+    tramway?.release();
     sawmill.release();
     keys.clear();
     input.reset();
@@ -562,7 +570,7 @@ async function init() {
   cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate);
   inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site), (year) => when.set(year, { animate: !reducedMotion.matches }));
   sounds=soundControls(viewer,city,terrain,block.getObjectByName("base"));
-  const hands = {
+  driver = {
     viewer, city, pose, canvas, reducedMotion,
     terrain: () => terrain,
     sound: sounds.field,
@@ -598,8 +606,8 @@ async function init() {
       },
     },
   };
-  railway = driving(hands);
-  sawmill = working(hands);
+  railway = driving(driver);
+  sawmill = working(driver);
   years = timeline({ photos, cameras: city.cameras, position: () => pose, reducedMotion });
   wire();
   // Everything that holds a whole building: the town, the campus and Beacon Hill.
@@ -704,6 +712,7 @@ async function init() {
       city,
       streamer,
       railway,
+      get tramway(){return tramway},
       sawmill,
       get terrain(){return terrain},
       pose,
@@ -717,16 +726,21 @@ async function init() {
 // Ground, houses and all that floats and rolls after 1878. build.mjs sees whether they are there.
 async function grow() {
   if (!LATER) return;
-  const [earth, houses, fleets] = await Promise.all([import("./later/ground.js"), import("./later/index.js"), import("./later/fleet/index.js")]);
+  const [earth, houses, fleets, cars, tracks] = await Promise.all([import("./later/ground.js"), import("./later/index.js"), import("./later/fleet/index.js"), import("./streetcars/town.js"), import("./streetcars/route.js")]);
+  const { riding } = await import("./streetcars/riding.js"), old = terrain;
   const ground = await earth.createGround({ viewer, city, terrain, when, invalidate });
   const town = await houses.createLater({ viewer, city, terrain, when, invalidate, under: (x, y, year) => ground.top(x, y, year)?.z });
   const fleet = await fleets.createFleet({ viewer, when, invalidate, height: (x, y) => ground.top(x, y)?.z ?? terrain.height(x, y) });
+  const lines = await cars.streetcars().catch((error) => console.warn("No street cars", error));
+  if (lines) tramway = riding({ ...driver, records: lines, fleet, height: tracks.bedOf(ground.plan, (x, y) => old.height(x, y)) });
   later = viewer.later = earth.join(ground, town, fleet);
   footing = earth.footing;
   terrains.clear();
   survey();
   fleet.settle();
   redate(when.now);
+  // A link to a car waits for its rails.
+  if (tramway && params.has("car") && !params.has("photo") && !aboard() && !sawmill.aboard) tramway.show(params.get("car"));
   invalidate();
 }
 init().catch((e) => {

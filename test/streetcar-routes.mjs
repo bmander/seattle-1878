@@ -8,7 +8,7 @@ import { extend } from "../src/city.js";
 import { nearRelief } from "../src/horizon.js";
 import { outland } from "../src/outland.js";
 import { decode } from "../src/scene.js";
-import { layRoute } from "../src/streetcars/route.js";
+import { bedOf, layRoute } from "../src/streetcars/route.js";
 import { makeTerrain } from "../src/terrain.js";
 import { base } from "../src/later/ground/base.js";
 import { pack } from "../src/later/ground/bake.js";
@@ -37,12 +37,8 @@ function ground() {
 }
 export function heightOn(year) {
   const { town, plan } = ground();
-  return (x, y) => {
-    const found = plan.top(x, y, year);
-    if (found) return { z: found.z, paved: true };
-    const z = town.height(x, y);
-    return Number.isFinite(z) ? { z, paved: false } : null;
-  };
+  const bed = bedOf(plan, town.height);
+  return (x, y) => bed(x, y, year);
 }
 export const routeOn = (id, year) => layRoute(lines.find((l) => l.id === id), tracks, year, heightOn(year));
 

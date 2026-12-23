@@ -25,6 +25,16 @@ export function tracksOn(line, byId, year) {
   return null;
 }
 
+// What a rail lies on: the street or the deck of the date, or the bare ground beside it.
+// plan is that of src/later/ground/plan.js, as mesh.js asks it, and old the walk of 1878.
+const soft = new Set(["walk", "track", "fill"]);
+export const bedOf = (plan, old) => (x, y, year) => {
+  const found = plan.top(x, y, year);
+  if (found && !soft.has(found.zone.kind)) return { z: found.z, paved: true };
+  const z = plan.ground.ground(x, y) ?? old(x, y);
+  return Number.isFinite(z) ? { z, paved: false } : null;
+};
+
 // height(x, y) gives { z, paved } of the ground on that date, or null where there is none.
 export function layRoute(line, byId, year, height) {
   const tracks = tracksOn(line, byId, year);

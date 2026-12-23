@@ -27,7 +27,7 @@ export class Traffic {
     for (const record of cars) {
       const state = this.lines.find((s) => s.line.id === record.line);
       if (!state) throw Error(`${record.id} runs on ${record.line}, which is no line`);
-      state.cars.push({ record, spec: carSpec(state.line, record), state, machine: null, moved: false, crewed: false, aboard: false, blocked: {}, at: [], points: [] });
+      state.cars.push({ record, spec: carSpec(state.line, record), state, machine: null, moved: false, crewed: false, aboard: false, blocked: {}, at: [], points: [], get car() { return this.machine; } });
     }
     this.all = this.lines.flatMap((s) => s.cars);
     this.walker = null; // [x, y, z] of somebody on foot, for whom the crews stop
@@ -51,7 +51,7 @@ export class Traffic {
   }
   drop(car) {
     if (car.aboard) this.left.push(car);
-    Object.assign(car, { machine: null, moved: false, crewed: false, points: [], at: [] });
+    Object.assign(car, { machine: null, moved: false, crewed: false, points: [] });
   }
   lay(state) {
     const { year } = this, wanted = state.cars.filter((c) => alive(c.record, year));
@@ -298,6 +298,18 @@ export class Traffic {
     }
     car.stop = stop;
     car.why = why;
+  }
+  // The next zone before a car that a visitor drives, if somebody is in the way there.
+  warn(car) {
+    const { machine: m, state } = car, way = this.heading(car), [low, high] = this.extent(car);
+    if (way !== m.way) return null;
+    for (const zone of [...state.singles, ...this.meets(state)]) {
+      const far = way > 0 ? zone.from - high : low - zone.to;
+      if (far < 0 || far > FAR) continue;
+      const who = this.against(car, zone);
+      if (who && who !== car && this.heading(who) !== way || who && zone.kind === "meet" && who.state !== state) return { zone, who, far };
+    }
+    return null;
   }
   crew(car, dt) {
     const { machine: m } = car;

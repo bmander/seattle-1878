@@ -102,7 +102,21 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
     else add(record.model, record.at, radians(record.turn));
   }
 
+  // Things that somebody else moves. own() tells where one is now, as { x, y, z, yaw, pitch },
+  // or null while it is not there or its mover draws it.
+  function join(list) {
+    for (const { record, key, spec, own } of list)
+      things.push({ record, key, spec, own, at: [0, 0], turn: 0, reach: spec.far, near: spec.near, mesh: null, year: null, up: false });
+  }
+  function follow({ mesh, there, spot: { x, y, z, yaw, pitch } }) {
+    mesh.rotation.set(0, yaw, pitch, "YZX");
+    mesh.position.set(x, z, -y);
+    there?.position.copy(mesh.position);
+    there?.rotation.copy(mesh.rotation);
+    return true;
+  }
   function put(thing) {
+    if (thing.own) return follow(thing);
     const { record, spec, at: [x, y], turn, level, mesh } = thing, c = Math.cos(turn), d = Math.sin(turn), half = (spec.base ?? spec.long * 0.5) / 2;
     let z, pitch = 0;
     if (spec.floats) z = waterAt(x, y, record.lake);
@@ -160,8 +174,15 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
     const apart = far && camera.far < 1e5;
     let wanting = null, best = Infinity;
     for (const thing of things) {
-      const { at: [x, y], reach, near } = thing;
-      const gone = !alive(thing.record, now), off = hypot(x - eye.x, -y - eye.z, eye.y + 50), d = off / zoom;
+      const { reach, near } = thing;
+      if (thing.own) {
+        const spot = thing.own();
+        // The one that moves writes its place anew.
+        if (spot !== thing.spot) thing.year = null;
+        thing.spot = spot;
+        if (spot) thing.at = [spot.x, spot.y];
+      }
+      const [x, y] = thing.at, gone = thing.own ? !thing.spot : !alive(thing.record, now), off = hypot(x - eye.x, -y - eye.z, eye.y + 50), d = off / zoom;
       if (gone || d > reach) {
         if (thing.mesh) thing.mesh.visible = false;
         if (thing.there) thing.there.visible = false;
@@ -194,7 +215,7 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
     return !!wanting;
   }
   return {
-    group, update, things,
+    group, update, things, join,
     get now() { return last; },
     // The ground has changed: the heights are read again.
     settle() { for (const thing of things) thing.year = null; invalidate(); },
