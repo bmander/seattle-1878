@@ -1,3 +1,4 @@
+import { grain } from "./noise.js";
 import { beacon, slopeState } from "./beacon.js";
 import { felling, lives } from "./lives.js";
 import { bounds as reach, growth, mask } from "./outskirts.js";
@@ -35,20 +36,17 @@ vec3 skyAt(vec3 v) {
   return col;
 }
 `;
-const fractal = `
-float hash(vec2 p){
- vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
- q+=dot(q,q.yzx+33.33);
- return fract((q.x+q.y)*q.z);
-}
-float noise(vec2 p){
- vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
- return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
-}
+// The evening haze lies low. Seen from the height of the print the air is clear.
+// Some shaders take both the mist and the dusk.
+const clear = `
+#ifndef CLEAR_AIR
+#define CLEAR_AIR
+float clearAir(){return smoothstep(95.,200.,cameraPosition.y);}
+#endif
 `;
-export const air = `
+export const air = clear + `
 vec3 mist(vec3 col,vec3 delta,float level) {
- float d=length(delta);
+ float d=length(delta)*mix(1.,.12,clearAir());
  float w=dot(normalize(delta.xz+vec2(.0001)),vec2(-.84339,-.5373));
  float strand=.5+.5*sin(level*.046+sin(delta.x*.00064)*1.8+sin(delta.z*.0012));
  float basin=exp(-abs(level-46.)*.022);
@@ -61,8 +59,9 @@ vec3 mist(vec3 col,vec3 delta,float level) {
 `;
 
 // How a colour in linear light fades into the dusk, and how the screen shows it.
-export const dusk = `
+export const dusk = clear + `
 vec3 haze(vec3 col,float depth){
+ depth*=mix(1.,.16,clearAir());
  col=mix(col,vec3(.36,.414,.59),.18*clamp((depth-32.)/184.,0.,1.));
  return mix(col,vec3(.253,.297,.409),.86*smoothstep(175.,1070.,depth));
 }
@@ -490,7 +489,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     uniforms: { outskirts: world.outskirts, reach: world.reach, ...clearing, ...headlamp },
     vertexShader: `varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     fragmentShader:
-      fractal +
+      grain +
       air +
       use +
       wild +
@@ -545,7 +544,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     gl_FragColor=vec4(mist((vec3(.064,.092,.125)+shrub*sampleTree.r*vec3(.098,.104,.07))*tone,p-cameraPosition,p.y+54.65),1.);
   }`,
   });
-  const patch = beacon(slope, scene, fractal + air + outskirts, { outskirts: world.outskirts, reach: world.reach, ...clearing },
+  const patch = beacon(slope, scene, grain + air + outskirts, { outskirts: world.outskirts, reach: world.reach, ...clearing },
     city?.inventory.filter((s) => s.district === "Beacon Hill" && s.parts));
   const forest = addGrove(scene, trees, patch.forest, stock), logged = addGrove(scene, trees, patch.grove);
   function slopes(photo, year) {
@@ -596,7 +595,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
       vertexShader: `varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
       fragmentShader:
         cloud +
-        fractal +
+        grain +
         `
     uniform sampler2D reflection;
     uniform mat4 reflectionVP;
@@ -660,6 +659,9 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     if (!shared) camera.near = 1.2;
     camera.far = 205000;
     camera.updateProjectionMatrix();
+    // In flight the lens of the eye lies between two others, off its own numbers.
+    for (const k of [0, 5, 8, 9]) camera.projectionMatrix.elements[k] = eye.projectionMatrix.elements[k];
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     sea.visible = world.seaPass.value >= 0;
     renderer.render(scene, camera);
     if (!shared) renderer.clearDepth();

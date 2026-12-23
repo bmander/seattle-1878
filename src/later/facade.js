@@ -637,6 +637,9 @@ void main(){
  // Beyond the grid of the old town the buildings stand in the air of the relief.
  float past=max(max(at.x-155.,at.y-700.),max(-944.-at.y,min(-325.-at.x,at.y-304.)));
  float rim=smoothstep(0.,110.,past)*smoothstep(280.,550.,depth);
+ // As in shaders.js: more light and clear air from the height of the print.
+ float aloft=clearAir();
+ col*=mix(vec3(1.),vec3(4.1,3.7,3.2),aloft);
  vec3 lamp=headlight.w>0.?min(col*PAINT,vec3(.7))*beam(vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y)):vec3(0.);
  if(rim>0.){
   vec3 local=1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055;
@@ -645,7 +648,7 @@ void main(){
   depth*=1.-rim;
  }
  col+=lamp;
- depth=mix(depth,depth*.27+min(depth,500.)*.13,visibility);
+ depth=mix(depth,depth*.27+min(depth,500.)*.13,visibility)*mix(1.,.16,aloft);
  float fog=clamp((depth-32.)/184.,0.,1.);
  float focus=visibility*smoothstep(32.,137.,depth)*(1.-smoothstep(260.,418.,depth));
  fog*=1.-.48*focus;

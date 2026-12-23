@@ -45,6 +45,7 @@ vec4 seen(vec3 col,vec3 n){
  vec3 delta=vec3(at.x,at.z,-at.y)-cameraPosition;
  float depth=length(delta);
  if(headlight.w>0.)col+=min(col*PAINT,vec3(.7))*beam(vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y));
+ col*=mix(vec3(1.),vec3(4.1,3.7,3.2),clearAir());
  float d=mix(depth,depth*.27+min(depth,500.)*.13,visibility);
  float past=max(max(at.x-155.,at.y-700.),max(-944.-at.y,at.y>304.?-325.-at.x:-1.));
  float wild=smoothstep(-20.,70.,past);

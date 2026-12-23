@@ -2579,6 +2579,23 @@ const bearing =
   ((Math.atan2(eastward - denny[0][0], northward - denny[0][1]) * 180) / Math.PI + 360 - 32.5) %
   360;
 assert(Math.abs(bearing - 152.5) < 0.3);
+// The beaten track of Second keeps to V, and its strips cover both directions.
+{
+  const { streetField } = await import("./src/streetField.js");
+  const { lanes, stretches } = streetField();
+  const { data, width } = lanes.image, lines = stretches.image.data;
+  // Metres right of the track, as strip() in roads.js has them.
+  const right = (x, y, channel) => {
+    const j = data[2 * (Math.floor(y + 760) * width + Math.floor(x + 400)) + channel];
+    assert(j < 255 && j < lines.length / 8, "No street at " + [x, y]);
+    const [a, b, dx, dy] = lines.slice(8 * j);
+    return (x - a) * dy - (y - b) * dx;
+  };
+  for (const [x, y] of [[-207.4, 340], [-208.4, 322], [-212.4, 274], [-212.1, 264]])
+    assert(Math.abs(right(x, y, 0)) < 0.1, "Second leaves the track of photograph V");
+  assert(Math.abs(right(-270, -505, 1)) < 0.6, "Cherry has no lane");
+  assert(fs.statSync("public/roads.jpg").size > 100000);
+}
 assert(fs.statSync("public/distance/clouds.jpg").size > 10000);
 console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed(2));
 

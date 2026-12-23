@@ -1,5 +1,7 @@
 import { walkFov } from "./viewHash.js";
-import { photoLens, travel } from "./photoGeometry.js";
+import { descend, photoLens, travel } from "./photoGeometry.js";
+import { bendMap } from "./sheet.js";
+import { roadStrips } from "./roads.js";
 import { streetField } from "./streetField.js";
 import { headlamp } from "./headlamp.js";
 import { horizon, wharfSkyline } from "./horizon.js";
@@ -297,7 +299,7 @@ function nearWood(stock, stand, material, scene) {
   };
 }
 
-export function createViewer(canvas, compressed, shore, ranges, probe, slope, city) {
+export function createViewer(canvas, compressed, shore, ranges, probe, roads, slope, city) {
   const strandBounds = city.strand.bounds;
   lives.load(city);
   felling.load(city);
@@ -321,6 +323,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
   );
   const mirror = new T.PerspectiveCamera();
   const tide = new T.WebGLRenderTarget(1, 1);
+  const field = streetField();
   const material = new T.ShaderMaterial({
     vertexShader: vertex,
     fragmentShader: fragment,
@@ -335,7 +338,10 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       reflection: { value: null },
       reflectionVP: { value: new T.Matrix4() },
       seaTime: { value: 0 },
-      streetField: { value: streetField() },
+      streetField: { value: field.streetField },
+      lanes: { value: field.lanes },
+      stretches: { value: field.stretches },
+      roads: { value: roadStrips(roads, renderer) },
       outskirts: { value: null },
       reach: { value: null },
       hillCut: { value: false },
@@ -398,6 +404,12 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     shadeContacts: { value: true },
     pixel: { value: new T.Vector2() },
     amount: { value: 1 },
+    // The opening from the point of view of the print. See overlook.js and sheet.js.
+    develop: { value: 1 },
+    bend: { value: 0 },
+    bendMap: { value: bendMap() },
+    sheet: { value: new T.Vector4(0, 0, 1, 1) },
+    margin: { value: 1 },
   };
   pass.add(
     new T.Mesh(
@@ -473,7 +485,9 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     camera.far = panorama ? 2250 : 1800;
     material.uniforms.cutaway.value =
       pose.photo?.j === 56 && document.getElementById("cutaway").checked;
-    if (pose.photo) {
+    if (pose.overlook) {
+      photoLens(camera, pose.overlook, pose.overlook.box);
+    } else if (pose.photo) {
       const q = pose.photo;
       photoLens(camera,q,q.box);
       // AB is inside the campus cupola. Clip just the nearby railing and posts.
@@ -512,17 +526,30 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       camera.near = beyond ? 0.3 : 1.2;
       camera.far = 205000;
     }
+    // From the height of the print the town and the relief share their depths.
+    const aloft = pose.overlook ? 1 : flight?.overlook ? 1 - flight.t : 0;
+    if (aloft) {
+      shared = true;
+      camera.near = Math.max(.3, 200 * aloft ** 5);
+      camera.far = 205000;
+      material.uniforms.visibility.value = Math.max(material.uniforms.visibility.value, T.MathUtils.smoothstep(aloft, .1, .5));
+    }
     const clearCupola = pose.photo?.j === 10 && document.getElementById("cutaway").checked;
     const atStrand = strandBounds && pose.x >= strandBounds[0] && pose.x <= strandBounds[1] &&
       pose.y >= strandBounds[2] && pose.y <= strandBounds[3];
     for (const m of campus)
       m.visible =
-        (panorama || (pose.x > -330 && pose.y > -325) || atStrand) && !(clearCupola && m.name === "Woodland");
+        (panorama || aloft || (pose.x > -330 && pose.y > -325) || atStrand) && !(clearCupola && m.name === "Woodland");
     camera.updateProjectionMatrix();
-    if(flight) travel(camera,flight);
+    if (flight) (flight.overlook ? descend : travel)(camera, flight);
+    // The bend to the print eases off on the way down.
+    uniforms.bend.value = aloft && 1 - T.MathUtils.smoothstep(1 - aloft, 0, .45);
+    uniforms.margin.value = pose.overlook?.margin ?? 1;
+    if (pose.overlook) uniforms.sheet.value.set(...pose.overlook.frame);
     cameras?.draw(!pose.walk || !!pose.photo || !!flight);
     view.later?.update?.(pose, camera);
-    const surface = moving ? motionTarget : target;
+    // Leave the still picture at its full sharpness, as long as it is bent.
+    const surface = moving && (software || !uniforms.bend.value) ? motionTarget : target;
     uniforms.capture.value = surface.texture;
     uniforms.shadeContacts.value = !moving;
     uniforms.sceneDepth.value = moving ? null : target.depthTexture;
@@ -553,6 +580,12 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     uniforms.amount.value = pose.photo ? 0 : effect;
     renderer.render(pass, screen);
   }
+  // The same picture again, further along the way from the print.
+  function develop(share) {
+    uniforms.develop.value = share;
+    renderer.setRenderTarget(null);
+    renderer.render(pass, screen);
+  }
   // The lamp of the engine in use: a point and a direction in the scene. None puts it out.
   // Without it the town keeps its old program, and so the same picture to the last bit.
   function headlight(at, way, power = 1) {
@@ -567,6 +600,6 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
   }
   // The buildings of later/index.js join as view.later once they are made.
   // felling.add takes a rule for trees that later buildings and clearings remove.
-  const view = { fell: felling.add, headlight, material, poses, draw, resize, scene, far, camera, renderer, terrain, software, later: null };
+  const view = { fell: felling.add, headlight, material, poses, draw, develop, resize, scene, far, camera, renderer, terrain, software, later: null };
   return view;
 }
