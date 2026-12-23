@@ -23,7 +23,7 @@ async function check(name, body) {
 }
 const { abs, max, min, hypot, sin, cos, PI, sqrt } = Math;
 const read = (file) => { const b = fs.readFileSync("public/" + file); return b[0] === 31 ? z.gunzipSync(b) : b; };
-const railways = JSON.parse(read("coast/index.gz")).place.railways;
+const { railways, yards } = JSON.parse(read("coast/index.gz")).place;
 const spec = Object.fromEntries(engines.map((e) => [e.key, e]));
 const lineOf = (e) => new Line(railways[e.line]);
 const make = (key, more) => Object.assign(new Locomotive(spec[key], lineOf(spec[key])), more);
@@ -34,9 +34,10 @@ const trainLength = (e) => e.length + e.cars.count * (e.cars.length + e.cars.gap
 
 // A train follows the points without a jolt, and the curves suit a short engine.
 await check("lines are smooth", () => {
-  assert.deepEqual(Object.keys(railways).sort(), ["lake", "mines", "town"]);
+  assert.deepEqual(Object.keys(railways).sort(), ["lake", "lakeLoop", "mines", "pikeLoop", "town", "wharf"]);
   const wrong = [];
-  for (const e of engines) {
+  const loops = ["lakeLoop", "pikeLoop"].map((line) => ({ key: line, line, limits: [1, new Line(railways[line]).length - 1] }));
+  for (const e of [...engines, ...loops]) {
     const line = lineOf(e), { points, arc } = line, [low, high] = e.limits;
     assert(low >= 0 && high <= line.length && low < high, e.key + " has its limits on the line");
     let turned = 0;
@@ -51,7 +52,7 @@ await check("lines are smooth", () => {
       if (bend > 0.28) wrong.push(`${e.line} turns ${(bend * 57.3).toFixed(1)}° at ${at} m`);
       if (abs(sag) > 0.13) wrong.push(`${e.line} breaks its grade by ${(sag * 100).toFixed(0)}% at ${at} m`);
     }
-    const steepest = { lake: 0.135, mines: 0.045, town: 0.001 }[e.line];
+    const steepest = { lake: 0.135, mines: 0.045, town: 0.001, lakeLoop: 0.06, pikeLoop: 0.07 }[e.line];
     let worst = [0, 0];
     for (let s = low; s <= high; s++) {
       const grade = abs(line.grade(s)), curve = abs(line.curve(s));
@@ -87,7 +88,10 @@ await check("places on the line agree", () => {
 // dark iron of the town (5) and its worn heads (14), and the trestle of beacon.js (5).
 await check("rails lie under the wheels", () => {
   const cell = (x, y) => Math.floor(x / 4) * 100003 + Math.floor(y / 4), cells = new Map();
-  for (const e of engines) {
+  // The tables carry rails of their own (yardModel.js).
+  const loops = ["lakeLoop", "pikeLoop"].map((line) => ({ line, limits: [0, new Line(railways[line]).length] }));
+  const turns = (e, s) => e.line === "lake" && ["lake", "pike"].some((k) => abs(s - yards[k].table) < yards.radius + 0.4);
+  for (const e of [...engines, ...loops]) {
     const line = lineOf(e);
     for (let s = 0; s < line.length; s += 2) {
       const [x, y] = line.at(s);
@@ -120,9 +124,10 @@ await check("rails lie under the wheels", () => {
     }
   }
   const wrong = [];
-  for (const e of engines) {
+  for (const e of [...engines, ...loops]) {
     const line = lineOf(e), [low, high] = e.limits, bare = [];
     for (let s = low; s <= high; s += 3) {
+      if (turns(e, s)) continue;
       const a = line.heading(s, 0.5);
       for (const side of [-1, 1]) {
         let best = Infinity;
@@ -777,7 +782,7 @@ await check("manual", async () => {
   const { manualPages } = await import("./src/manual.js");
   const books = [];
   for (const e of engines) {
-    const pages = manualPages(e, lineOf(e));
+    const pages = manualPages(e, lineOf(e), yards);
     assert(Array.isArray(pages) && pages.length > 1, e.key + " has pages");
     assert.equal(new Set(pages.map((p) => p.id)).size, pages.length, "page ids are unique");
     for (const { id, title, html } of pages) {
