@@ -64,7 +64,7 @@ export function buildingInspector(camera, openPhoto) {
     const body = el("div", "buildingBody");
     body.id = "siteCameras";
     body.tabIndex = 0;
-    const research = researchPanel(site, points, references, openPhoto);
+    const research = researchPanel(site, points, references, (i, id) => openPhoto(i, id, site));
     const tabs = el("div", "buildingTabs");
     const read = el("button", "", "Research");
     const survey = el("button", "", points.length ? "Points & photos" : "Reference photos");
@@ -105,7 +105,7 @@ export function buildingInspector(camera, openPhoto) {
         button.setAttribute("aria-label", info + (point ? " · " + point.feature : ""));
         button.dataset.camera = photo.letter;
         button.append(image, letter, caption);
-        button.onclick = () => openPhoto(i, mark?.id ?? guide);
+        button.onclick = () => openPhoto(i, mark?.id ?? guide, site);
         caption.append(el("small","",dates(photo)));
         const row = el("div","studyCamera");
         row.append(button);
@@ -173,7 +173,7 @@ export function buildingInspector(camera, openPhoto) {
       for (const { i, photo, guide } of references) {
         const b = el("button", "", photo.letter);
         b.title = photo.title;
-        b.onclick = () => openPhoto(i, guide);
+        b.onclick = () => openPhoto(i, guide, site);
         more.append(b);
       }
       body.append(more);
