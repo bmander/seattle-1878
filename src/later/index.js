@@ -296,5 +296,5 @@ const words = (kind) => ({ block: "business block", public: "public building", p
 export function siteOf(r) {
   const name = r.name || words(r.kind).replace(/^./, (c) => c.toUpperCase());
   const [from, to] = span(r);
-  return { ...r, name, district: r.district ?? "Later town", controls: [], views: [], later: r, life: [from, to] };
+  return { ...r, name, district: r.district ? r.district.replace(/^landmarks-.*/, "landmark").replaceAll("-", " ") : "Later town", controls: [], views: [], later: r, life: [from, to] };
 }

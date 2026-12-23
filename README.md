@@ -43,7 +43,7 @@ The town has 81 potential songbird territories assigned to modeled vegetation. R
 
 The line along the bottom holds the date. Drag it and the town around you is built, burns and is cleared while you stand still. The walk begins on May 1, 1878, and the line runs from 1859 to 1893. Press `[` and `]` for a year back and on, with Shift for a month, or press the play button. The dots are dates to jump to: the maps, the fire and Koch’s view. The small ticks above the line are the photographs taken near where you stand. H hides the line with the other controls.
 
-Click a building to read when it was built and when it went, with the reason and the sources. The two dates move the walk to its first and last year. Where we only have bounds, such as two maps with and without the house, the date is a guess between them and the panel says so. This is so for 989 of the 1,022 buildings with a footprint. Opening a photograph moves the date to the best date of that photograph. **Walk** goes back to the date you left. `?year=1885` opens the walk in a year.
+Click a building to read when it was built and when it went, with the reason and the sources. The two dates move the walk to its first and last year. Where we only have bounds, such as two maps with and without the house, the date is a guess between them and the panel says so. One of the two is such a guess for 991 of the 1,022 buildings with a footprint. Opening a photograph moves the date to the best date of that photograph. **Walk** goes back to the date you left. `?year=1885` opens the walk in a year.
 
 * `chronology/*.json` holds the dates that somebody has looked into, by building, wharf or line. [ERAS.md](ERAS.md) gives the form.
 * `chronology.py` adds the guesses and writes everything into `public/coast/index.gz`. It takes about 20 seconds and needs no bake. `python3 chronology.py check` lists buildings without a reasoned date and dates that contradict each other.
@@ -51,7 +51,7 @@ Click a building to read when it was built and when it went, with the reason and
 * `owners.py` gives each corner of the baked mesh the building or thing that it belongs to. This is part of `python3 town.py`. The graphics card then leaves out whatever does not stand at the date.
 * `src/time.js` holds the date, `src/lives.js` the lives and `src/timeline.js` the line. `node check-time.mjs` tests them.
 
-Streets, grades, wharves and tracks change with the date as well. When a house comes up where you stand, you are set down beside it, and on your old spot when it is free again. The evening stays the same evening.
+Streets, grades, wharves and tracks change with the date as well. When a house comes up where you stand, you are set down beside it, and on your old spot when it is free again. The light is that of the same evening at every date. The engines of 1878 and the sounds of that evening are there from the middle of 1877 to the middle of 1879.
 
 ## The town after 1878
 

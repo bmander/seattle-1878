@@ -69,7 +69,7 @@ assert.equal(photos.filter((q) => Number.isFinite(map.cameras[q.letter]?.best)).
 
 lives.load(map);
 felling.load(map);
-let owned = 0, all = 0;
+let owned = 0, panes = 0, all = 0;
 const material = new MeshBasicMaterial(), shown = {};
 for (const name of ["base", ...map.tiles]) {
   const raw = unzip(name + ".bin"), cut = raw.indexOf(10), meta = JSON.parse(raw.subarray(0, cut).toString()), group = new Group();
@@ -81,6 +81,15 @@ for (const name of ["base", ...map.tiles]) {
     for (let i = 0; i < owner.count; i++) {
       assert.ok(owner.array[i] < owners.length);
       if (owner.array[i]) owned++;
+    }
+    // Glass goes with its house. It has the number of the streets, but stands upright.
+    const at = mesh.geometry.attributes.position;
+    for (let i = 0; i < index.length; i += 3) {
+      const [a, b, c] = index.slice(i, i + 3);
+      if (ink.getX(a) % 64 !== 46 || owner.array[a]) continue;
+      const u = [at.getX(b) - at.getX(a), at.getY(b) - at.getY(a), at.getZ(b) - at.getZ(a)], v = [at.getX(c) - at.getX(a), at.getY(c) - at.getY(a), at.getZ(c) - at.getZ(a)];
+      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      if (Math.abs(n[1]) < 0.45 * Math.hypot(...n)) panes++;
     }
     // Triangles come and go whole.
     for (let i = 0; i < index.length; i += 3)
@@ -94,6 +103,7 @@ for (const name of ["base", ...map.tiles]) {
   }
   assert.equal((meta.signs ?? []).length, (meta.signOwners ?? meta.signs ?? []).length);
 }
+assert.equal(panes, 0, `${panes} panes of glass belong to no house`);
 assert.ok(owned > 0.8 * all);
 assert.ok(shown[1865] < 0.3 * shown[WALK] && shown[FIRE] < 0.8 * shown[1889.42]);
 

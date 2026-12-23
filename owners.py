@@ -159,6 +159,9 @@ class Town:
         v = np.array(vertices, float)
         f = np.array(indices, int).reshape(-1, 3)
         kind = v[f[:, 0], 3].astype(int) % 64
+        # Streets and the glass of kit.py share a number. Glass stands upright.
+        across = np.cross(v[f[:, 1], :3]-v[f[:, 0], :3], v[f[:, 2], :3]-v[f[:, 0], :3])
+        kind[(kind == 46) & (np.abs(across[:, 2]) < .5*np.linalg.norm(across, axis=1))] = 6
         start = [r[0] for r in runs]
         owner = np.zeros(len(f), int)
         plots = self.early if name.endswith('_3') else self.plots
