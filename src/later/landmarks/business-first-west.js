@@ -7,9 +7,9 @@
 // photographs, among them two taken from close by with a long plate. The heights are
 // measured on those photographs against the widths on the map, and may be off by a metre.
 import { register } from "./index.js";
-import { arch, awning, ball, bend, capital, corners, course, front, open, panels, piece, piers, plainWalls, ring, roofs, sash, shop, slab, slab4, urn } from "./business-kit.js";
+import { arch, ball, capital, corners, course, front, open, panels, plainWalls, ring, roofs, shop, slab, slab4, urn } from "./business-kit.js";
 
-const BRICK = "brick/brick", DARK = "brick/darkbrick", PINK = "brick/pinkbrick", STONE = "rustic/sandstone", GRANITE = "rustic/granite", TILE = "plain/terracotta", SMOOTH = "plain/sandstone";
+const BRICK = "brick/brick", PINK = "brick/pinkbrick", STONE = "rustic/sandstone", GRANITE = "rustic/granite", TILE = "plain/terracotta", SMOOTH = "plain/sandstone";
 const spot = (e, x, o = 0) => e.p(x, 0, o).slice(0, 2);
 const setup = (plan) => { const u = plan.q.w / 2, v = plan.q.d / 2; return [u, v, corners([-u, -v, u, v])]; };
 

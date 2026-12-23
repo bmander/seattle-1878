@@ -1,61 +1,15 @@
-// Business blocks round the edge of the old centre: the Starr-Boyd Building at the bend of
-// First Avenue, the Colman Building, the Colonial Block, and those farther north, the Hotel
-// Diller, the Arlington, the Brooklyn and the Masonic Temple.
+// Business blocks round the edge of the old centre: the Colman Building, the Colonial Block,
+// and those farther north, the Hotel Diller, the Arlington, the Brooklyn and the Masonic Temple.
 //
 // Footprints and storeys are those of the Sanborn map of 1893. The fronts follow the
 // photographs named in the records.
 import { register } from "./index.js";
-import { arch, arcOf, capital, corners, course, front, open, panels, piece, plainWalls, ring, roofs, shop, slab, slab4, urn } from "./business-kit.js";
+import { arch, capital, corners, course, front, open, panels, plainWalls, roofs, shop, slab, slab4, urn } from "./business-kit.js";
 
 const BRICK = "brick/brick", DARK = "brick/darkbrick", PALE = "brick/tan", STONE = "rustic/sandstone", TILE = "plain/terracotta", SMOOTH = "plain/sandstone", WHITE = "plain/white", CREAM = "plain/cream";
 const spot = (e, x, o = 0) => e.p(x, 0, o).slice(0, 2);
 const setup = (plan) => { const u = plan.q.w / 2, v = plan.q.d / 2; return [u, v, corners([-u, -v, u, v])]; };
 const arcAt = (x, y, r, n = 8) => Array.from({ length: n + 1 }, (_, i) => [x - r * Math.cos((i * Math.PI) / n), y + r * Math.sin((i * Math.PI) / n)]);
-
-// ---- Starr-Boyd Building, four storeys across the bend. A dome over the door, rows of
-// tall arches on both sides of it, a wide bay under a great arch at the south end.
-register("starr-boyd", (kit, record, plan) => {
-  const path = plan.q.ring ?? setup(plan)[2], [a, b] = path;
-  const z = [0, 5.4, 9.4, 13.2, 17], top = 18.3, more = { trim: "brown", deep: 0.35 };
-  const flat = (n, wide = 0.6) => open({ n, wide, low: 0.6, top: 0.8, ...more, sill: BRICK });
-  const tall = open({ n: 3, wide: 0.6, low: 0.7, top: 0.9, up: 2, head: "round", ring: BRICK, thick: 0.3, proud: 0.16, panes: [1, 4], ...more });
-  const s = shop({ trim: "black", lit: 0.75 }), P = [0.6, 0.18];
-  const great = open({ n: 3, wide: 0.86, low: 0.6, top: 1.5, ...more }), small = arch({ wide: 0.5, low: 0.7, top: 1.2, panes: [1, 2], ring: BRICK, thick: 0.3, ...more });
-  const f = front(kit, a, b, { z, skin: BRICK, cols: [[P], [6.6, s, flat(3), { ...small, n: 3, wide: 0.62 }, great], [P], [6.4, s, flat(3), tall], [P], [2.8, arch({ metres: 1.7, low: 0, top: 1.4, deep: 1.6, panes: [2, 2], lit: 1 }), flat(1, 0.66), arch({ wide: 0.6, low: 0.4, top: 0.9, panes: [2, 2], ring: BRICK, thick: 0.4, ...more }), flat(1, 0.62)], [P], [5.2, s, flat(3), tall], [P], [2, s, flat(1, 0.55), small, flat(1, 0.55)], [[0.5, 0.18]]] });
-  plainWalls(kit, path, [[1, 0], [2, 3], [3, 9]], z[4], { storeys: 4, first: 5.4 });
-  roofs(kit, path, z[4], top - z[4], { chimneys: [[2, 2], [-8, 2]], lights: [[-2, -6, 3, 6]] });
-  course(kit, [a, b], 4.85, 0.55, 0.35, "plain/black");
-  for (const y of [9.05, 9.3]) course(kit, [a, b], y, 0.16, 0.14, BRICK);
-  kit.cornice([a, b], z[4] - 0.05, { high: 0.7, out: 0.4, skin: BRICK, style: "dentil", closed: false });
-  // The south end is carried up round its great arch.
-  slab(kit, f.p, slab4(f.x[0], top, f.x[2] + 0.6, 21), BRICK, { front: 0.12, back: -0.5 });
-  kit.bar(f.p, f.x[0], f.x[3], 20.7, 21, 0.4, BRICK);
-  // The dome of tin over the door.
-  const m = (f.x[5] + f.x[6]) / 2, at = kit.onWall(a, b)(m, 0, -1.9), h = 1.95;
-  kit.lathe(at.slice(0, 2), [[h * 1.36, top - 0.2], [h * 1.36, top + 0.9], [h * 1.45, top + 1], [h * 1.2, top + 1.9], [h * 0.75, top + 2.6], [0.2, top + 3.1], [0.12, top + 3.6], [0.02, top + 5.4]], { sides: 4, skin: "plain/tin", turn: Math.PI / 4 });
-  slab(kit, f.p, slab4(f.x[4], 16.9, f.x[7], top + 1), BRICK, { front: 0.22 });
-  const posts = [f.x[2] + 0.3, f.x[4] + 0.3, f.x[6] + 0.3, f.x[8] + 0.3, f.x[11] - 0.25];
-  for (const [i, x] of posts.entries()) { const y = i === 0 ? 21.9 : top + 1.9; slab(kit, f.p, slab4(x - 0.32, 16, x + 0.32, y), BRICK, { front: 0.32, back: -0.35 }); slab(kit, f.p, slab4(x - 0.42, y, x + 0.42, y + 0.25), SMOOTH, { front: 0.42, back: -0.45 }); }
-  for (const x of [f.x[3] + 2, f.x[3] + 4.6, f.x[7] + 1.7, f.x[7] + 3.6]) kit.chimney(kit.onWall(a, b)(x, 0, -0.7).slice(0, 2), top - 0.6, top + 0.9, { wide: 1, deep: 0.8, skin: BRICK });
-  kit.fine(() => {
-    // The great arch is blind, with a small one inside, over a band of leaves.
-    const M = (f.x[1] + f.x[2]) / 2;
-    ring(kit, f.p, arcAt(M, 15.9, 2.55, 12), 0.75, BRICK, 0.22);
-    ring(kit, f.p, arcAt(M, 15.9, 1.05, 8), 0.3, BRICK, 0.14);
-    for (const s2 of [-1, 1]) panels(kit, f.p, M + s2 * 2.95 - 0.45, M + s2 * 2.95 + 0.45, 14.9, 15.9, { every: 0.3 });
-    panels(kit, f.p, f.x[1], f.x[2], 12.75, 13.35, { every: 0.45 });
-    // Panels between the two rows of the tall arches, shafts between them.
-    for (const i of [3, 7]) for (let k = 0; k < 3; k++) { const x0 = f.x[i] + ((f.x[i + 1] - f.x[i]) * k) / 3, w = (f.x[i + 1] - f.x[i]) / 3; kit.bar((x, y, o) => f.p(x, y, o - 0.35), x0 + w * 0.2, x0 + w * 0.8, 12.75, 13.5, 0.2, TILE); if (k) kit.cylinder(spot(f, x0, 0.08), 9.6, 14.9, 0.16, 0.15, { sides: 8, skin: BRICK, cap: false }), capital(kit, f.p, x0, 14.7, 0.4, 0.5, 0.24, TILE); }
-    // The field of small squares round the arch over the door.
-    for (const [x0, x1] of [[f.x[5] - 0.3, f.x[5] + 0.5], [f.x[6] - 0.5, f.x[6] + 0.3]]) for (let y = 9.7; y < 12.4; y += 0.36) panels(kit, f.p, x0, x1, y, y + 0.26, { every: 0.27, out: 0.24 });
-    kit.bar(f.p, f.x[4], f.x[7], 9.2, 9.6, 0.4, BRICK), kit.bar(f.p, f.x[4], f.x[7], 12.85, 13.15, 0.4, BRICK);
-    panels(kit, f.p, f.x[5] + 0.2, f.x[6] - 0.2, 17.3, 18.6, { every: 1.2, out: 0.3 });
-    panels(kit, f.p, f.x[9] + 0.1, f.x[10] - 0.1, 17.1, 18, { every: 0.9, out: 0.2 });
-    ring(kit, f.p, arcAt(m, 4 - 0.85, 0.85), 0.35, SMOOTH, 0.2);
-    for (const s2 of [-1.25, 1.25]) kit.cylinder(spot(f, m + s2, 0.2), 0, 3, 0.14, 0.13, { sides: 8, skin: TILE }), capital(kit, f.p, m + s2, 2.9, 0.4, 0.4, 0.34, SMOOTH);
-    kit.letters("STARR-BOYD", spot(f, f.x[5]), spot(f, f.x[6]), 4.45, 0.34, { ink: "sandstone", board: "terracotta", out: 0.1 });
-  });
-});
 
 // ---- The first Colman Building: two storeys and a basement, light in colour, with round
 // arches in both storeys on Columbia Street and behind the shops on First Avenue.
@@ -145,7 +99,9 @@ register("arlington-hotel", (kit, record, plan) => {
   const g = front(kit, n, c, { z, skin: BRICK, cols: [P(), ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => [[3.4, ...cells(i ? low : null)], P()])] });
   // Below First Avenue, where the ground falls to the alley.
   const cellar = kit.facade({ on: "brick", paint: "brick", trim: "sandstone", window: "arch", storeys: 3, first: 3.4, bays: 8, lit: 0.2, foot: "wall" });
-  kit.wall(n, c, 10.2, cellar, { from: -10.2 }), kit.wall(c, d, 10.2, { ...cellar, bays: 9 }, { from: -10.2 });
+  // They stand a hand before the plain foot of the walls above.
+  const o = 0.08, low1 = [n[0] + o, n[1]], low2 = [c[0] + o, c[1] + o], low3 = [d[0], d[1] + o];
+  kit.wall(low1, low2, 10.2, cellar, { from: -10.2 }), kit.wall(low2, low3, 10.2, { ...cellar, bays: 9 }, { from: -10.2 });
   plainWalls(kit, path, [[2, 9], [3, 4]], z[4], { storeys: 4, first: 5 });
   // The corner below the tower.
   kit.wall(e, b, 5, kit.facade({ on: "brick", paint: "brick", trim: "black", ground: "shop", first: 5, door: 15, lit: 0.6 })), kit.wall(b, n, 5, kit.facade({ on: "brick", paint: "brick", trim: "brick", window: "none", foot: "wall" }));
@@ -231,7 +187,7 @@ register("colonial-block", (kit, record, plan) => {
   const [u, v, path] = setup(plan), [a, b, c, d] = path, w = 2 * u, SKIN = "clapboard/tan", z = [0, 4.4, 8], top = 9;
   const more = { trim: "white", deep: 0.12, low: 0.8, top: 0.75, lintel: WHITE, sill: WHITE, panes: [1, 2] }, one = open({ wide: 0.56, ...more }), three = open({ n: 3, wide: 0.72, ...more }), s = shop({ trim: "brown", lit: 0.75 }), Q = [0.55, 0.06];
   const f = front(kit, a, b, { z, skin: SKIN, trim: "white", cols: [[Q], [6.2, s, three], [Q], [6.2, s, three], [Q], [6.2, s, three], [Q], [6.2, s, { ...one, n: 2, wide: 0.46 }], [Q], [6.6, s, { ...one, n: 2, wide: 0.5 }], [Q]] });
-  const g = front(kit, b, c, { z, skin: SKIN, trim: "white", cols: [[Q], [2.6, s, null], [5.6, open({ metres: 1.2, low: 2.6, top: 0.9, ...more, low: 2.6 }), { ...one, n: 3, wide: 0.62 }], [Q], [3.4, open({ metres: 1.4, low: 0, top: 1.4, trim: "white", panes: [2, 1], lit: 0.8 }), arch({ metres: 1.2, low: 0.6, top: 0.6, panes: [2, 2], trim: "white", ring: WHITE, thick: 0.2, deep: 0.12 })], [2]] });
+  const g = front(kit, b, c, { z, skin: SKIN, trim: "white", cols: [[Q], [2.6, s, null], [5.6, open({ metres: 1.2, ...more, low: 2.6, top: 0.9 }), { ...one, n: 3, wide: 0.62 }], [Q], [3.4, open({ metres: 1.4, low: 0, top: 1.4, trim: "white", panes: [2, 1], lit: 0.8 }), arch({ metres: 1.2, low: 0.6, top: 0.6, panes: [2, 2], trim: "white", ring: WHITE, thick: 0.2, deep: 0.12 })], [2]] });
   for (const [p, q, n] of [[c, d, 9], [d, a, 0]]) kit.wall(p, q, z[2], kit.facade({ on: "clapboard", paint: "tan", trim: "white", window: "sash", storeys: 2, first: 4.4, bays: n, lit: 0.25 }));
   kit.flat(path, z[2] + 0.2, "tarroof/tar");
   const line = [a, b, c];
