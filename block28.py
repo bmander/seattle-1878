@@ -124,7 +124,44 @@ def butler(t):
     flue(f,.36,5.9,peak+.88,2.7)
 
 
-def shop(t, y, w, depth, height, paint, trim, name="", upper=False, x=-308.27):
+def upper_roof(t):
+    """Second roof over the walk before both fronts of S202.
+
+    E, January 1878, looks at its north end. The roof falls from -43.7 at the
+    wall to -44.2 at 4.35 m out, and its dark underside ends where these two
+    fronts end. A narrow boarded end with small panes stands under it at Cherry.
+    The rail behind the first roof shows at the south end only. Its run along the
+    street and the posts are estimates.
+    """
+    north, south, out = -515.15, -527.55, 4.35
+    f = Front(t, -306.1, (north+south)/2, W)
+    a, wall, edge = (north-south)/2, -43.68, -44.2
+    f.start()
+    f.face(15, (-a,-out,edge),(a,-out,edge),(a,0,wall),(-a,0,wall))
+    f.face(16, (-a,0,wall-.1),(a,0,wall-.1),(a,-out,edge-.1),(-a,-out,edge-.1))
+    f.b(16, 0, -out, edge-.24, 2*a, .1, .25)
+    for u in (-a, a):
+        f.line(16, (u,-out,edge-.1), (u,0,wall-.1), .1, n=4)
+    # It stands on the outer part of the first roof, which falls .32 m in 5.69.
+    deck = lambda u: t.land(-306.1, -518.4 if u < 0 else -524.65)+.36+3.36+.32*(1-out/5.69)
+    posts = [-a+.1, -a/3, a/3, a-.1]
+    for u in posts:
+        f.b(16, u, -out+.1, deck(u)-.15, .12, .12, edge-deck(u)+.1)
+    for u, v in zip(posts, posts[1:]):
+        f.line(16, (u,-out+.1,deck(u)+.75), (v,-out+.1,deck(v)+.75), .04, n=4)
+    for h in (.4, .75):
+        f.line(16, (a-.1,-out+.1,deck(a)+h), (a-.1,-.05,deck(a)+h+.2), .035, n=4)
+    foot = t.land(*f.xy(-a, -.4))
+    f.b(22, -a+.05, -.4, foot-.1, .1, .8, wall-foot-.05)
+    f.b(4, -a+.05, -.4, wall-.35, .16, .88, .22)
+    end = f.offset(-a, -.4, W)
+    end.start()
+    for h in (foot+1.6, wall-1.35):
+        end.b(46, 0, -.03, h, .4, .06, .85)
+    f.block(-a+.05, -.4, .12, .8)
+
+
+def shop(t, y, w, depth, height, paint, trim, name="", upper=False, x=-308.27, sashes=None):
     f = Front(t,x,y,W)
     z = t.land(f.x,y)+.36
     eave = z+(6.76 if upper else 3.39)
@@ -135,8 +172,9 @@ def shop(t, y, w, depth, height, paint, trim, name="", upper=False, x=-308.27):
         f.b(trim,0,-.075,z+height+b,w+.13,d,h)
     display(f,w,z,trim,False)
     if upper:
-        for u in (-.29,0,.29):
-            f.window(w*u,z+4.15,1.16,1.91,u>0,trim)
+        # E shows a blank front above the upper roof of S202, and none of its windows.
+        for u in sashes or ():
+            f.window(u,-44.95,.95,.98,False,trim)
     if name:
         lettering(f,name,z+3.04 if upper else z+height-.99,w-.66,.54)
     canopy(f,w+.08,z+3.36,max(2,round(w/2.72)),trim,3.52+x+308.27)
@@ -237,7 +275,8 @@ def build(t):
     # show two fronts here, the south one higher with an open frame on top.
     for y,w,top in ((-518.4,6.55,-41.9),(-524.65,5.85,-40.35)):
         z=t.land(-306.1,y)+.36
-        shop(t,y,w,10.2,top-z,18 if y>-520 else 1,4,upper=True,x=-306.1)  # S202
+        shop(t,y,w,10.2,top-z,18 if y>-520 else 1,4,upper=True,x=-306.1,sashes=(-1.7,) if y>-520 else ())  # S202
+    upper_roof(t)
     f=Front(t,-306.1,-524.65,W)
     for u in (-2.6,2.6):f.line(4,(u,.1,-40.35),(u,.1,-38.9),.05,n=4)
     f.line(4,(-2.6,.1,-38.9),(2.6,.1,-38.9),.05,n=4)

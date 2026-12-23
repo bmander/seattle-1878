@@ -215,6 +215,19 @@ def settle(key, row, made, frame, ground):
     door, deck = made.get('door'), made.get('deck')
     if front == 'shop' and 'shops' in made:
         bays = made['shops']
+        # A shop on a rising street: the door is where one can walk in, and the
+        # sills of the other openings go up with the bank.
+        middles = [(l+r)/2 for l, r in zip(bays['piers'], bays['piers'][1:])]
+        banks = [ground(*spot({}, frame, x, -.6)) for x in middles]
+        if all(z is not None for z in banks):
+            low = bays['z'][0]
+            if banks[bays['doors'][0]-1]-low > .3:
+                bays['doors'] = [1+min(range(len(banks)), key=lambda i: abs(banks[i]-low))]
+            ends = [z if (z := ground(*spot({}, frame, x, -.6))) is not None else -99 for x in bays['piers']]
+            tops = [max(z) for z in zip(banks, ends, ends[1:])]
+            lows = [float(z)+.15 if z+.05 > low+bays.get('sill', .5) else None for z in tops]
+            if any(z is not None for i, z in enumerate(lows, 1) if i not in bays['doors']):
+                bays['lows'] = lows
         k = bays['doors'][0]
         door = dict(x=bays['piers'][k-1:k+1], z=bays['z'])
         edge = min(edge, -.16)

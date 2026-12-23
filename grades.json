@@ -165,6 +165,18 @@
   "note": "South side of Columbia, south_columbia.py. Rows are [x, y, half width, half depth, elevation].",
   "pads": [[-192, -430, 6.9, 5.0, -35.96], [-154.8, -433, 3.9, 8.0, -30.67]]}
 },
+"street_ends": {
+ "note": "The roadway where the photographs give the crossing or the lots but not the street itself, town.py. Without this the ground between them left troughs and cross slopes of 25 to 49 in 100 in the road. The middle of each street keeps the height it had and slopes evenly. The banks stand beside the road, up to the lots of the photographs, as J shows them on James. The cross slopes are guesses. Rows of the profile are [y, middle, rise to the east per metre]. half is the roadway kept even on each side, ease the width of the banks west and east.",
+ "roads": {
+  "Second north of James": {"axis": -221.8, "half": 8, "ease": [4, 8], "ends": 5, "profile": [[-594, -43.9, 0.07], [-585, -43.7, 0.06], [-575, -43.35, 0.06], [-565, -43.0, 0.06], [-552, -42.6, 0.07]]},
+  "Second south of James": {"axis": -222.2, "half": 9, "ease": [8, 8], "ends": 6, "profile": [[-645, -46.1, 0.17], [-632, -45.0, 0.12], [-620, -44.4, 0.08], [-605, -43.9, 0.06]]},
+  "Third north of James": {"axis": -123.0, "half": 9, "ease": [7, 7], "ends": 5, "profile": [[-594, -33.8, 0.07], [-585, -32.8, 0.05], [-575, -31.9, 0.04], [-565, -31.2, 0.03], [-552, -31.0, 0.03]]},
+  "Third south of James": {"axis": -123.5, "half": 9, "ease": [7, 7], "ends": 6, "profile": [[-648, -32.9, 0.05], [-636, -32.2, 0.05], [-624, -32.3, 0.04], [-612, -33.0, 0.05], [-603, -33.8, 0.07]]},
+  "Fourth north of James": {"axis": -25.5, "half": 9, "ease": [7, 8], "ends": 5, "profile": [[-596, -20.6, 0.09], [-585, -19.0, 0.06], [-572, -17.9, 0.05], [-560, -16.9, 0.05], [-550, -16.4, 0.05]]},
+  "Fourth south of James": {"axis": -26.0, "half": 9, "ease": [7, 8], "ends": 6, "profile": [[-645, -22.1, 0.12], [-634, -20.4, 0.09], [-622, -19.8, 0.07], [-612, -20.1, 0.07], [-603, -20.6, 0.08]]},
+  "Third below S429 and S430": {"axis": -121.4, "half": 7.5, "ease": [5.5, 7], "ends": 8, "profile": [[-504, -32.0, 0.03], [-490, -32.1, 0.07], [-480, -32.0, 0.09], [-470, -31.7, 0.09], [-460, -31.4, 0.09], [-450, -31.0, 0.09], [-440, -30.4, 0.07], [-428, -29.7, 0.05]]}
+ }
+},
 "ridge_pads": {
  "note": "Level house pads, lava.py. The first is S429 in measured.py, the others are under measured ridge ends. Rows are [x, y, width, depth, elevation, distance to regain the slope].",
  "pads": [[-138.7, -456.5, 9.9, 7.6, -33.5, 12], [-140.59, -483.67, 8.6, 6.48, -34.37, 14], [5.65, -343.62, 11.2, 8.76, -11.19, 23]]
@@ -537,10 +549,10 @@
   "x": [-13, 27], "ease_x": [9, 9], "y": [-13, 19], "ease_y": [7, 6], "ease": "smooth", "mode": "cut",
   "level": -0.55, "slopes": [{"along": "y", "per_metre": 0.39, "below": -2.3}, {"along": "x", "per_metre": 0.16, "below": -3}]},
  "brown_church": {
-  "note": "S001. Keeps one grid cell of shoulder at the side walls and carries the cut along the west side of Second. Back to the original grades before the next house and the centre of the crossing.",
+  "note": "S001. A cut before the front, down from the middle of Second at 25 in 100. The church stands with its front on the line of the street, and its windows in F put the floor about 1.5 m below the roadway. No view shows the ground at its foot.",
   "from": "spire 336, floor in brown_church.py",
-  "x": [-23, 15], "ease_x": [5, 3.4], "y": [-21.0, 21], "ease_y": [11.8, 11.8], "ease": "smooth", "mode": "set",
-  "level": -0.54, "slopes": [{"along": "x", "per_metre": 0.19, "below": -3.5}, {"along": "x", "per_metre": 0.419, "above": 4.35}]},
+  "x": [-23, 18], "ease_x": [5, 5], "y": [-21.0, 21], "ease_y": [11.8, 11.8], "ease": "smooth", "mode": "cut",
+  "level": -0.42, "slopes": [{"along": "x", "per_metre": 0.19, "below": -3.5}, {"along": "x", "per_metre": 0.25, "above": 3.5}]},
  "occidental": {
   "note": "S141. A small bench at the gallery. The bank rises to the upper storey at the back of the hotel. The Mill carriageway is left alone.",
   "from": "mark 263 and floor, along the hotel's own walls (fit_occidental.py)",

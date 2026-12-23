@@ -13,7 +13,9 @@ from grades import bench
 # half the tower, the drop to its cornice, and the two dormers west.
 shift = (.08, .88, .28)
 dimensions = (-15.32, .98, 3.48, 11.16, .86, 14.94, 1.32, 7.28, 9.98, 4.32)
-floor_drop = 20.18
+# F shows the frame of the south window nearest Second down to 18.85. The floor
+# is hidden. It lies as high under that sill as it can, near the street.
+floor_drop = 19.3
 
 
 def spire(tip):
@@ -59,7 +61,7 @@ def build(t):
     level(0)
     t.footprints.append([X+cx,Y,long,2*half,0])
     t.block(X+cx,Y,long,2*half)
-    box(22,cx,0,sill-4,long-.15,2*half-.15,4)
+    box(22,cx,0,sill-5,long-.15,2*half-.15,5)
     box(wall,cx,0,sill,long,2*half,h-sill)
     lower, upper = ring(.56,h+.06), ring(-.14,top-.3)
     for i in range(4):
@@ -175,7 +177,7 @@ def build(t):
          (east+.1,.8,sill+3.05),(east+.1,-.8,sill+3.05),uv=True)
     steps=[]
     for i,(a,b) in enumerate([(east,east+1.25),(east+1.25,east+1.59),(east+1.59,east+1.93)]):
-        z=sill-.18*i
+        z=sill-.12*i
         box(22,(a+b)/2,0,z-.55,b-a,2.56,.53)
         box(20,(a+b)/2,0,z-.06,b-a+.04,2.61,.06)
         steps.append([a,b,0,Z+z])
@@ -185,9 +187,9 @@ def build(t):
             box(13,east+.15,j*.406,sill+k,.04,.56,.85)
         box(14,east+.19,j*.115,sill+1.12,.07,.075,.16)
         for a in [east,east+1.18,east+1.89]:
-            box(trim,a,j*1.23,sill-.54,.105,.105,1.44 if a<east+1.8 else 1.07)
+            box(trim,a,j*1.23,sill-.45,.105,.105,1.35 if a<east+1.8 else 1.11)
         box(trim,east+.59,j*1.23,sill+.86,1.31,.13,.1)
-        rod(trim,(east+1.18,j*1.23,sill+.91),(east+1.89,j*1.23,sill+.54),.06)
+        rod(trim,(east+1.18,j*1.23,sill+.91),(east+1.89,j*1.23,sill+.67),.06)
         for x in [-r,r]:
             box(paint,x,j*r,top,.145,.145,base-top)
         # Tall exposed western foundation with a timber water table.
