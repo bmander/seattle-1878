@@ -44,6 +44,7 @@ const license = ["three", "leaflet", "fflate", "@fontsource/manrope", "@fontsour
 write(dir + "licenses.txt", license);
 const result = await build({
   entryPoints: ["src/main.js"],
+  define: { LATER: String(existsSync("src/later/index.js")) },
   bundle: true,
   write: false,
   format: "iife",

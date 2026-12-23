@@ -485,6 +485,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     camera.updateProjectionMatrix();
     if(flight) travel(camera,flight);
     cameras?.draw(!pose.walk || !!pose.photo || !!flight);
+    view.later?.update?.(pose, camera);
     const surface = moving ? motionTarget : target;
     uniforms.capture.value = surface.texture;
     uniforms.shadeContacts.value = !moving;
@@ -528,5 +529,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     else delete material.defines.HEADLAMP;
     material.needsUpdate = true;
   }
-  return { headlight, material, poses, draw, resize, scene, camera, renderer, terrain, software };
+  // The buildings of later/index.js join as view.later once they are made.
+  const view = { headlight, material, poses, draw, resize, scene, camera, renderer, terrain, software, later: null };
+  return view;
 }
