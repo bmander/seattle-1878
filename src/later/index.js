@@ -169,7 +169,10 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     if (!waiting.length) done(stats);
     invalidate();
   }
+  // The squares near the eye come first, also when it hops away while the town is still being built.
+  let sorted = [NaN, NaN];
   function order(x, y) {
+    sorted = [x, y];
     const away = (c) => Math.hypot((c.i + 0.5) * CELL - x, (c.j + 0.5) * CELL - y);
     waiting.sort((a, b) => away(b) - away(a));
   }
@@ -226,7 +229,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   function update(pose, camera) {
     const { x, y: z, z: back } = camera.position, y = -back, joined = camera.far > 1e5;
     now.value = Math.max(0, Math.min(65534, (when.now - 1850) * 1000));
-    if (waiting.length === chunks.length) order(x, y);
+    if (waiting.length && !(Math.hypot(x - sorted[0], y - sorted[1]) < 60)) order(x, y);
     const floor = ground(x, y);
     stream(x, y, Number.isFinite(floor) ? z - floor : 0);
     for (const c of chunks) {
@@ -266,7 +269,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     if (best) best.site = siteOf(best.record);
     return best;
   }
-  later();
+  // After the first picture, which tells where the eye is.
+  setTimeout(later, 0);
   return {
     update, pick, extend, group, records, ready, stats, built,
     byId: (id) => byId.get(id)?.r,
