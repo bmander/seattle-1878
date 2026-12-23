@@ -5,16 +5,32 @@ import bank from "../public/sound/bank.json" with {type:"json"};
 // Outdoor levels in dBA at the given reference radius in metres. The three
 // sources are distributed over the open shed. No wall loss or line-source
 // approximation. These are hypotheses, not measurements of the historic mill.
+// yesler marks what the computed voice of the mill (millSound.js) replaces nearby.
 const point = (x,y,z) => new Vector3(x,z,-y);
 export const mill = [
-  {key:"engine", at:point(-420.77,-540.19,-36), db:78, ref:2, mill:true, rpm:55},
-  {key:"drive", at:point(-413,-533,-49), db:74, ref:2, mill:true, rpm:86.25},
-  {key:"cut0", at:point(-430,-521.6,-48.7), db:90, ref:2, mill:true},
+  {key:"engine", at:point(-420.77,-540.19,-36), db:78, ref:2, mill:true, yesler:"main", rpm:55},
+  {key:"drive", at:point(-413,-533,-49), db:74, ref:2, mill:true, yesler:"small", rpm:86.25},
+  {key:"cut0", at:point(-430,-521.6,-48.7), db:90, ref:2, mill:true, yesler:"saw"},
 ];
 
 // ISO 9613-1, dB/km from 63 Hz to 8 kHz, 12 C, 80% RH at sea level.
 // Integrate powers, not decibels. The band weights include A weighting.
 const air = [.102,.361,1.048,2.133,3.742,8.468,26.57,95.58];
+// How loud and how fast the bed plays each of those. level is the share of the
+// computed voice, which takes over as one comes near. state tells how the machines
+// run as parts of their usual speed, and is missing while nobody works the mill.
+export function millBed(level=0,state) {
+  const clear=level>=1 ? 0 : Math.cos(Math.PI/2*Math.max(0,level));
+  const share={}, speed={};
+  for(const key of ["main","small"]) {
+    // From afar the ear does not follow the governor. The dips of the cuts are in the score.
+    const v=state?Math.max(0,state[key]):1, usual=level<=0 && Math.abs(v-1)<.12;
+    speed[key]=usual?1:Math.max(.05,v);
+    share[key]=usual?1:clear*Math.min(1,v/.8)**1.5;
+  }
+  share.saw=state && !state.sawing ? 0 : clear;
+  return {share,speed};
+}
 export function received({key,db,ref=1,mill=false}, distance) {
   const d = Math.max(ref,distance);
   const km = (d-ref)/1000;

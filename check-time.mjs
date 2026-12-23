@@ -163,6 +163,13 @@ for (const at of [1862, WALK, FIRE, 1893]) {
 }
 assert.ok(blocked[1862] < blocked[WALK] / 3 && blocked[FIRE] < blocked[WALK], JSON.stringify(blocked));
 when.set(WALK);
+// The hall of Yesler's mill has a floor to walk on while the mill stands.
+const [millX, millY] = middle("S099");
+for (const [at, there] of [[1862, false], [WALK, true], [1879.5, true], [1885, false]]) {
+  when.set(at);
+  assert.equal(town.millFloor(millX, millY) !== null, there, "The floor of the mill in " + at);
+}
+when.set(WALK);
 
 // The gables on Mill Street leave on the day that the shops come.
 for (const { life } of map.place.millPhases.early) assert.equal(life.end, FRONTAGE);

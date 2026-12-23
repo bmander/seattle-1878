@@ -1,6 +1,6 @@
 import { evening, when } from "./time.js";
 import { Vector3, Quaternion } from "three";
-import { eveningScore, townSounds, received } from "./evening.js";
+import { eveningScore, millBed, townSounds, received } from "./evening.js";
 import bank from "../public/sound/bank.json" with { type:"json" };
 
 const amp = db => 10**(db/20);
@@ -99,16 +99,40 @@ export function soundField(ctx,buffers,town,camera,random=Math.random,heard=()=>
   // The 55 rpm engine drives a roughly 420 rpm saw through step-up
   // gearing. Match the dip baked into the cut, then let the governor
   // recover. Schedule against the audio clock, independent of frame rate.
-  let sawEngine;
+  const loops={};
+  let bed=millBed();
   function loadSaw(start,length) {
-    const {rate,nominal}=sawEngine;
+    const {rate,nominal}=loops.main;
     rate.setValueAtTime(nominal,start);
     rate.linearRampToValueAtTime(.947*nominal,start+.84);
     rate.setValueAtTime(.947*nominal,start+length-1.04);
     rate.linearRampToValueAtTime(1.012*nominal,start+length+.15);
     rate.linearRampToValueAtTime(nominal,start+length+1.3);
   }
+  // Yesler's machines pass through a gain of their own, one for each kind.
+  const shares={};
+  for(const key of ["main","small","saw"]) {
+    shares[key]=ctx.createGain();
+    shares[key].connect(mix);
+  }
+  // As a visitor comes to the mill, its computed voice takes the place of the bed.
+  // Whatever stands still in the mill is not heard from afar either.
+  function mill(level,state) {
+    const next=millBed(level,state), now=ctx.currentTime;
+    for(const key in shares) if(Math.abs(next.share[key]-bed.share[key])>.002 || next.share[key]!==bed.share[key] && next.share[key]%1===0) {
+      shares[key].gain.setTargetAtTime(next.share[key],now,.08);
+      bed.share[key]=next.share[key];
+    }
+    for(const key in loops) if(Math.abs(next.speed[key]-bed.speed[key])>.004 || next.speed[key]!==bed.speed[key] && next.speed[key]===1) {
+      const {rate,nominal}=loops[key];
+      // The clip of a cut may have laid its dip ahead. The true speed goes first.
+      rate.cancelScheduledValues(now);
+      rate.setTargetAtTime(nominal*next.speed[key],now,.1);
+      bed.speed[key]=next.speed[key];
+    }
+  }
   function play(source,delay=0,loop=false) {
+    if(source.cutting && bed.share.saw<=0) return;
     const d=camera.position.distanceTo(source.at);
     if(!loop && (!heard(source) || !source.mill && received(source,d)<25)) return;
     const clip=bank[source.key], node=ctx.createBufferSource();
@@ -128,7 +152,7 @@ export function soundField(ctx,buffers,town,camera,random=Math.random,heard=()=>
       filters.push(f);
       prev=f;
     }
-    prev.connect(level).connect(pan).connect(mix);
+    prev.connect(level).connect(pan).connect(source.yesler ? shares[source.yesler] : mix);
     const voice={source,level,pan,filters,distance:Infinity};
     active.add(voice);
     position(voice,ctx.currentTime,true);
@@ -140,7 +164,7 @@ export function soundField(ctx,buffers,town,camera,random=Math.random,heard=()=>
       pan.disconnect();
     };
     if(loop) {
-      if(source.key==="engine") sawEngine={rate:node.playbackRate,nominal};
+      if(source.yesler) loops[source.yesler]={rate:node.playbackRate,nominal};
       node.loop=true;
       node.loopStart=clip.start;
       node.loopEnd=clip.start+clip.length;
@@ -148,7 +172,7 @@ export function soundField(ctx,buffers,town,camera,random=Math.random,heard=()=>
     } else {
       // Compute travel time at emission. Avoid pitch sweeps during a hop.
       const start=ctx.currentTime+delay+d/339;
-      if(source.cutting && sawEngine) loadSaw(start,clip.length);
+      if(source.cutting && bed.share.main===1) loadSaw(start,clip.length);
       node.start(start,clip.start,clip.length);
     }
   }
@@ -167,7 +191,7 @@ export function soundField(ctx,buffers,town,camera,random=Math.random,heard=()=>
   function volume(value) {
     output.gain.setTargetAtTime(value,ctx.currentTime,.045);
   }
-  return {move,tick,volume,ctx,mix,camera};
+  return {move,tick,volume,mill,ctx,mix,camera};
 }
 
 export function soundControls(viewer,city,terrain,base) {
@@ -244,7 +268,7 @@ export function soundControls(viewer,city,terrain,base) {
   start();
   return {
     move() { if(audible()) field?.move(); },
-    // For the engines: the mix they join, or null while nothing can be heard.
+    // For the engines and the mill: the mix they join, or null while nothing can be heard.
     field:()=>field && audible() && ctx.state==="running" ? field : null,
   };
 }

@@ -7,7 +7,7 @@ import { lives, runs } from "./lives.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "third2" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "block4" : "";
+    url === "grounds.bin" ? "third2" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "mill2" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -470,6 +470,23 @@ export function extend(terrain, info, phase=0) {
       }),
     );
   }
+  // The floors, stairs and the stile of the mill, as in mill.py. They lie over the wharf.
+  const { box: [millWest, millEast, millSouth, millNorth], floors } = pier.hall;
+  const corners = [[millWest, millSouth], [millEast, millSouth], [millEast, millNorth], [millWest, millNorth]]
+    .map(([u, v]) => [pier.origin[0] + u * cPier - v * sPier, pier.origin[1] + u * sPier + v * cPier]);
+  const [hallXs, hallYs] = [0, 1].map((i) => corners.map((p) => p[i]));
+  const hallBounds = [Math.min(...hallXs), Math.min(...hallYs), Math.max(...hallXs), Math.max(...hallYs)];
+  const sawmill = lives.number("S099");
+  function millFloor(x, y) {
+    if (!lives.alive(sawmill)) return null;
+    if (x < hallBounds[0] || x > hallBounds[2] || y < hallBounds[1] || y > hallBounds[3]) return null;
+    x -= pier.origin[0];
+    y -= pier.origin[1];
+    const u = x * cPier + y * sPier, v = y * cPier - x * sPier;
+    if (u < millWest || u > millEast || v < millSouth || v > millNorth) return null;
+    for (const [w, e, s, n, z] of floors) if (u >= w && u <= e && v >= s && v <= n) return z;
+    return null;
+  }
   const lots=early ? without(place.boxes,mill.laterBoxes).concat(mill.early.flatMap(s=>s.parts)) : place.boxes;
   const obbs = lots
     .concat(fittedLots)
@@ -538,6 +555,8 @@ export function extend(terrain, info, phase=0) {
   }
   function height(x, y) {
     if (old(x, y)) return terrain.height(x, y) + plankRise(x, y);
+    const boards = millFloor(x, y);
+    if (boards !== null) return boards;
     for (const entry of entries) {
       if (!stands(entry)) continue;
       if (Math.abs(x - entry.origin[0]) >= 18 || Math.abs(y - entry.origin[1]) >= 18) continue;
@@ -676,5 +695,5 @@ export function extend(terrain, info, phase=0) {
     }
     return true;
   }
-  return { height, valid, clear, built, vehicles: (x, y) => !!terrain.vehicles?.(x, y), local, onPier, nearCreek, inGulch, outland, planks, coalWharf };
+  return { height, valid, clear, built, vehicles: (x, y) => !!terrain.vehicles?.(x, y), local, onPier, millFloor, nearCreek, inGulch, outland, planks, coalWharf };
 }

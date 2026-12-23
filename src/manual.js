@@ -9,13 +9,13 @@ import { Line } from "./rails.js";
 const { abs, sin, cos, sqrt, min, max, round, PI } = Math;
 const FOOT = 0.3048;
 
-const kbd = (...keys) => keys.map((k) => `<kbd>${k}</kbd>`).join(" ");
+export const kbd = (...keys) => keys.map((k) => `<kbd>${k}</kbd>`).join(" ");
 const to = (n, step) => (round(n / step) * step).toLocaleString("en-US");
 const yards = (m) => `${to(m / YARD, m > 90 ? 10 : 5)} yards (${to(m, m > 90 ? 10 : 1)} m)`;
 const feet = (m) => `${to(m / FOOT, 5)} ft <small>(${round(m)} m)</small>`;
-const steps = (list) => `<ol>${list.map((s) => `<li>${s}</li>`).join("")}</ol>`;
-const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
-const table = (head, rows, kind = "") =>
+export const steps = (list) => `<ol>${list.map((s) => `<li>${s}</li>`).join("")}</ol>`;
+export const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
+export const table = (head, rows, kind = "") =>
   `<table${kind && ` class="${kind}"`}><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows
     .map(([first, ...rest]) => `<tr><th scope="row">${first}</th>${rest.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 
@@ -441,6 +441,10 @@ export function manualPages(spec, line) {
       <h4>Worked out</h4>
       <p>Speeds, distances and minutes in this book hold for the engine of this walk. They come from running it, not from history. The walk reckons the steam, the fire, the water, the grip of the wheels and the weight of each car. ${book.wet ?? ""}The brakemen here are quicker and more obedient than any that ever lived.</p>`],
   ];
+  return bind(pages);
+}
+// Each page as [id, title, html], with the list of contents set where the first one asks for it.
+export function bind(pages) {
   const contents = `<ol class="contents">${pages.slice(1).map(([id, title], i) => `<li><button type="button" data-page="${id}"><span>${title}</span><i>${i + 2}</i></button></li>`).join("")}</ol>`;
   // A full stop stays on the line of its key.
   const set = (html) => html.replace("<!--contents-->", contents).replace(/<kbd>[^<]*<\/kbd>[.,]/g, '<span class="key">$&</span>');
@@ -448,8 +452,8 @@ export function manualPages(spec, line) {
 }
 
 // --- The book itself. ---
-const lastRead = new Map(); // engine -> id of the page
-const bound = new Map(); // engine -> its pages
+const lastRead = new Map(); // key of the book -> id of the page
+const bound = new Map(); // key of the book -> its pages
 let dialog = null, pages = [], open = 0, shown = null, after = null, wideScreen = null;
 const find = (query) => dialog.querySelector(query);
 
@@ -463,7 +467,7 @@ function build() {
 <div class="foot"><button type="button" class="back" aria-label="Previous page">‹<span>Back</span></button>
 <button type="button" class="contents-key">Contents</button><p class="folio" role="status"></p>
 <button type="button" class="on" aria-label="Next page"><span>Turn</span>›</button></div>
-<button type="button" class="shut" aria-label="Close the rule book">×</button>`;
+<button type="button" class="shut" aria-label="Close the book">×</button>`;
   document.body.append(dialog);
   wideScreen = matchMedia("(min-width: 900px) and (min-height: 520px)");
   wideScreen.addEventListener("change", () => dialog.open && show(open));
@@ -524,18 +528,21 @@ function show(index) {
   if (document.activeElement?.disabled) leaves[0].focus();
 }
 export function openManual(spec, { line, onClose }) {
+  openBook({ key: spec.key, cloth: spec.cloth, title: `Rule book of the locomotive ${spec.name}`, pages: () => manualPages(spec, line) }, onClose);
+}
+export function openBook(book, onClose) {
   if (!dialog) build();
-  if (shown !== spec) {
-    shown = spec;
-    if (!bound.has(spec.key)) bound.set(spec.key, manualPages(spec, line));
-    pages = bound.get(spec.key);
-    dialog.style.setProperty("--cloth", spec.cloth);
-    find("#manualName").textContent = `Rule book of the locomotive ${spec.name}`;
+  if (shown?.key !== book.key) {
+    shown = book;
+    if (!bound.has(book.key)) bound.set(book.key, book.pages());
+    pages = bound.get(book.key);
+    dialog.style.setProperty("--cloth", book.cloth);
+    find("#manualName").textContent = book.title;
     find(".thumbs").innerHTML = pages.map((p, i) => `<button type="button" data-page="${p.id}" title="${p.title}" aria-label="Page ${i + 1}, ${p.title}">${i + 1}</button>`).join("");
     dialog.querySelectorAll(".leaf").forEach((leaf) => delete leaf.dataset.id);
   }
   after = onClose ?? null;
-  open = max(0, pages.findIndex((p) => p.id === lastRead.get(spec.key)));
+  open = max(0, pages.findIndex((p) => p.id === lastRead.get(book.key)));
   show(open);
   if (!dialog.open) dialog.showModal();
   find(".leaf").focus({ preventScroll: true });

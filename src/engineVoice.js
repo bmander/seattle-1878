@@ -1,4 +1,5 @@
 import { clamp } from "./maths.js";
+import { Band, Ring, Source, TAU, admit, worklet } from "./voiceParts.js";
 // The voice of a steam locomotive, sample by sample. Runs in an audio worklet,
 // and in plain Node for the tests. Every sound starts from what the machine does:
 // the exhaust from the angle of the cranks, the wheels from the joints in the rail,
@@ -6,65 +7,8 @@ import { clamp } from "./maths.js";
 //
 // Four outputs, each placed where it belongs: stack, cab, running gear, and the
 // bell, whistle and safety valve on top of the boiler.
-const TAU = Math.PI * 2;
-const { sin, cos, exp, abs, min, max, tanh, floor, tan } = Math;
+const { sin, exp, abs, min, max, tanh, floor } = Math;
 const JOINT = 7.3; // metres of rail between two joints
-
-// A state variable filter: band, low and high from one pass.
-class Band {
-  constructor(rate, f, q) { this.rate = rate; this.a = this.b = 0; this.tune(f, q); }
-  tune(f, q = this.q) {
-    this.q = q;
-    const g = tan((Math.PI * min(f, this.rate * 0.45)) / this.rate), k = 1 / q;
-    this.k = k;
-    this.a1 = 1 / (1 + g * (g + k));
-    this.a2 = g * this.a1;
-    this.a3 = g * this.a2;
-  }
-  run(x) {
-    const v3 = x - this.b, v1 = this.a1 * this.a + this.a2 * v3, v2 = this.b + this.a2 * this.a + this.a3 * v3;
-    this.a = 2 * v1 - this.a;
-    this.b = 2 * v2 - this.b;
-    this.low = v2;
-    this.high = x - this.k * v1 - v2;
-    return (this.band = v1 * this.k);
-  }
-}
-// Metal that was struck: a few decaying partials. It costs nothing once it is still.
-class Ring {
-  constructor(rate, partials) {
-    this.left = 0;
-    this.long = Math.ceil(14 * rate * max(...partials.map((q) => q[1])));
-    this.p = partials.map(([f, decay, level]) => {
-      const r = exp(-1 / (decay * rate)), w = (TAU * f) / rate;
-      return { c: 2 * r * cos(w), d: r * r, y1: 0, y2: 0, g: level * sin(w) };
-    });
-  }
-  hit(x) {
-    this.left = this.long;
-    for (const q of this.p) q.y1 += x * q.g;
-  }
-  run() {
-    if (!this.left) return 0;
-    if (!--this.left) for (const q of this.p) q.y1 = q.y2 = 0;
-    const { p } = this;
-    let sum = 0;
-    for (let i = 0; i < p.length; i++) {
-      const q = p[i];
-      const y = q.c * q.y1 - q.d * q.y2;
-      q.y2 = q.y1;
-      q.y1 = y;
-      sum += y;
-    }
-    return sum;
-  }
-}
-
-// Is steam let into this end of the cylinder at angle x?
-const admit = (x, cutoff) => {
-  const u = ((x / Math.PI) % 1 + 1) % 1;
-  return u < cutoff ? 1 : max(0, 1 - (u - cutoff) * 6);
-};
 
 // What a voice has to know. train is 1 while the cars are coupled.
 export const quiet = () => ({
@@ -73,18 +17,15 @@ export const quiet = () => ({
   brake: 0, bend: 0, trestle: 0, knock: 0, slip: 0, wood: 0, blowdown: 0, train: 1,
 });
 
-export class EngineVoice {
+export class EngineVoice extends Source {
   constructor(rate, { bore = 0.25, stack = 2.6, pitch = 440, bell = 1000, wheels = [1, 2, 3], cars = [] }) {
-    this.rate = rate;
+    super(rate);
     this.now = quiet();
     this.to = quiet();
     this.theta = 0;
     this.turns = 0;
     this.speed = 0;
-    this.seed = 18780501;
-    this.time = 0;
     this.pink = [0, 0, 0];
-    this.sounds = [];
     // The stack and smokebox ring like a stopped pipe of hot steam, about 470 m/s.
     const base = 470 / (4 * stack);
     this.pipe = [
@@ -129,14 +70,6 @@ export class EngineVoice {
     this.clear = [0, 0]; // no wheel meets a joint between these metres
     this.metres = 0;
     this.wander = 0;
-  }
-  noise() {
-    this.seed = (Math.imul(this.seed, 1664525) + 1013904223) | 0;
-    return this.seed / 2147483648;
-  }
-  // Single blows and strokes, by name, some seconds from now.
-  strike(name, level = 1, wait = 0) {
-    this.sounds.push({ name, level, at: this.time + wait });
   }
   set(state) {
     Object.assign(this.to, state);
@@ -322,20 +255,4 @@ export class EngineVoice {
     if (abs(this.theta) > 1e5) this.theta %= TAU * 100;
   }
 }
-/* global registerProcessor, AudioWorkletProcessor, sampleRate */
-if (typeof registerProcessor === "function")
-  registerProcessor("engine-voice", class extends AudioWorkletProcessor {
-    constructor({ processorOptions }) {
-      super();
-      this.voice = new EngineVoice(sampleRate, processorOptions);
-      this.port.onmessage = ({ data }) => {
-        if (data.set) this.voice.set(data.set);
-        for (const [name, level, wait] of data.strike ?? []) this.voice.strike(name, level, wait);
-        if (data.end) this.done = true;
-      };
-    }
-    process(_, outputs) {
-      this.voice.render(outputs[0][0], outputs[1][0], outputs[2][0], outputs[3][0]);
-      return !this.done;
-    }
-  });
+worklet("engine-voice", (rate, options) => new EngineVoice(rate, options));

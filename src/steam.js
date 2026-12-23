@@ -335,7 +335,8 @@ export function engineSteam(scene) {
     }
   }
 
-  function update(engines, dt, camera) {
+  // more: whatever else gives off steam, called with the means to do so.
+  function update(engines, dt, camera, more = null) {
     dt = clamp(dt, 0, 0.5);
     camera.getWorldPosition(eye);
     // Move the old ones first. The new ones start inside this frame.
@@ -353,6 +354,7 @@ export function engineSteam(scene) {
         if (abs(e[12] - eye.x) + abs(e[14] - eye.z) < FAR) breathe(engines[k], dt);
         else recall(engines[k].model).quarter = null;
       }
+    if (dt > 0) more?.({ puff, mixed, due }, dt);
     // Far to near. From frame to frame little changes, so an insertion sort is quick.
     for (let k = 0; k < live; k++) {
       const i = order[k], d = (X[i] - eye.x) ** 2 + (Y[i] - eye.y) ** 2 + (Z[i] - eye.z) ** 2;

@@ -128,6 +128,12 @@ const views = {
   wharf: { line: "wharf", look: [2.1,.215] },
   inbound: { line: "wharf", join: Infinity, look: [-2.098,-.045] },
   sound: { line: "wharf", join: Infinity, look: [1.97,.035], photo: "B" },
+  // Up the stairs of the gallery, in through the open bays of the mill and onto the
+  // stile over the rolls. The log slip lies on the other side, round the east end.
+  mill: { line: "wharf", join: 34.94, via: [[-427.34,-537.97],[-430.81,-535.6],[-428.33,-531.97],[-431.39,-529.88],[-431.02,-526.5],[-429.8,-524.7],[-426.57,-526.9]],
+    at: [-424.48,-523.82], look: [-1.2,-.17], photo: "D" },
+  logslip: { line: "wharf", join: 3.04, via: [[-392.53,-543.53],[-392.63,-542.98],[-395,-541.12],[-395.58,-538.07],[-395.12,-536.68],[-416.59,-519.88],[-416.8,-518.77],[-427.27,-511.76]],
+    at: [-427.98,-507.65], look: [2.4,-.1], photo: "D" },
 };
 
 // Side trips from Mill and Commercial. As in

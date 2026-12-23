@@ -60,8 +60,9 @@ const js = result.outputFiles[0].text;
 write(dir + "viewer.js", js);
 const { sheet, aspect } = readJSON("public/overlook/camera.json");
 const sheetRule = ":root{" + Object.entries({ ...sheet, aspect }).map(([k, v]) => `--sheet-${k}:${v}`).join(";") + "}\n";
-// The sound of the engines runs in a thread of its own.
-await build({ entryPoints: ["src/engineVoice.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "engine-voice.js" });
+// The sounds of the engines and of the mill run in a thread of their own.
+for (const [entry, file] of [["engineVoice", "engine-voice"], ["millVoice", "mill-voice"]])
+  await build({ entryPoints: [`src/${entry}.js`], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + file + ".js" });
 const html = read("src/index.html", "utf8").replace(
   "/*CSS*/",
   () =>

@@ -27,6 +27,7 @@ import { WALK, alive, evening, when } from "./time.js";
 import { timeline } from "./timeline.js";
 import { parseView, viewHash, viewZoom } from "./viewHash.js";
 import { walkInput } from "./walkInput.js";
+import { working } from "./working.js";
 
 const { clamp } = MathUtils;
 const $ = (id) => document.getElementById(id),
@@ -34,7 +35,7 @@ const $ = (id) => document.getElementById(id),
   touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let opening, comparison, oldPose, oldYear, cameras, flight, inspector, wind, sounds, settings, railway, face, years;
+let opening, comparison, oldPose, oldYear, cameras, flight, inspector, wind, sounds, settings, railway, sawmill, face, years;
 let viewer,
   later,
   footing,
@@ -76,6 +77,7 @@ function setZoom(value) {
 let spotted = [0, 0];
 function position(x, y) {
   railway?.leave(true);
+  sawmill?.leave(true);
   inspector?.close();
   spotted = [x, y];
   Object.assign(pose, { x, y, z: terrain.height(x, y) });
@@ -217,6 +219,8 @@ function survey() {
 }
 // What a new date changes on foot. The rest follows on the graphics card.
 function redate(year) {
+  // Whoever works in the mill lets go before it is gone.
+  if (!evening(year)) sawmill?.leave();
   const early = year < FRONTAGE, chosen = spotted;
   if (early !== pose.earlyMill) {
     pose.earlyMill = early;
@@ -225,7 +229,7 @@ function redate(year) {
     $("millPhase").dispatchEvent(new Event("millchange"));
     spotted = chosen;
   }
-  if (!pose.photo && !railway?.aboard) {
+  if (!pose.photo && !railway?.aboard && !sawmill?.aboard) {
     // Streets rise under one's feet and wharves go. Once the years stand still one lands.
     const at = !flight && footing && year === when.goal ? footing(terrain, ...spotted) : null, [x, y] = at ?? [pose.x, pose.y], z = terrain.height(x, y);
     if (Number.isFinite(z)) Object.assign(pose, { x, y, z });
@@ -236,7 +240,7 @@ function redate(year) {
 
 let nextRipple = 0;
 function frame(now) {
-  if ($("atlas").open || $("spotList").open) {last=now; railway.step(0, now); requestAnimationFrame(frame); return;}
+  if ($("atlas").open || $("spotList").open) {last=now; railway.step(0, now); sawmill.step(0, now); requestAnimationFrame(frame); return;}
   const dt = clamp((now - last) * 0.001, 0, 0.35);
   last = now;
   if (opening) {
@@ -278,6 +282,7 @@ function frame(now) {
   }
   // Aboard an engine the levers have the keys, and the engine moves the eye.
   if (railway.step(dt, now)) invalidate();
+  if (sawmill.step(dt, now)) invalidate();
   if (!travelling && turn) {
     rotate(pose.yaw + (turn * dt * 1.7) / pose.zoom, pose.pitch);
   }
@@ -298,9 +303,9 @@ function frame(now) {
     if (!$("cache").hidden) monitor(streamer, pose, invalidate);
     wind(dt, !!pose.photo || evening(when.now));
     const fast =
-      !!flight || streamer.stats.waiting > 0 && (!railway.aboard || viewer.software) ||
+      !!flight || streamer.stats.waiting > 0 && (!(railway.aboard || sawmill.lively) || viewer.software) ||
       (!pose.photo && pose.zoom !== zoomTarget) ||
-      !!(r || f || turn || input.active && !railway.aboard) || railway.coarse;
+      !!(r || f || turn || input.active && !(railway.aboard || sawmill.lively)) || railway.coarse || sawmill.coarse;
     viewer.draw(pose, +$("film").checked, fast, flight, cameras);
     sounds.move();
     if (!pose.photo && !flight) inspector.draw();
@@ -411,10 +416,10 @@ function wire() {
     },
     pick(x, y, touch) {
       inspector.close();
-      if (railway.aboard) return null;
+      if (railway.aboard || sawmill.aboard) return null;
       if (cameras.enter(x, y, touch)) return null;
       const hit = walkHit(viewer, canvas, x, y);
-      if (railway.pick(hit)) return null;
+      if (railway.pick(hit) || sawmill.pick(hit)) return null;
       // A later building or deck may stand before the town of 1878.
       const newer = later?.pick?.(aim(viewer, canvas, x, y));
       const front = newer && !(hit?.distance < newer.distance) ? newer : null;
@@ -436,7 +441,7 @@ function wire() {
       return;
     }
     if(flight && !flight.hop)return;
-    if (railway.key(e, true)) return;
+    if (railway.key(e, true) || sawmill.key(e, true)) return;
     if (!e.repeat && e.key.toLowerCase() === "p" && !document.querySelector("dialog[open]")) {
       if(e.shiftKey)comparison.related();
       else $("photos").click();
@@ -468,10 +473,12 @@ function wire() {
   };
   window.onkeyup = (e) => {
     railway.key(e, false);
+    sawmill.key(e, false);
     keys.delete(e.key.toLowerCase());
   };
   window.onblur = () => {
     railway.release();
+    sawmill.release();
     keys.clear();
     input.reset();
   };
@@ -555,7 +562,7 @@ async function init() {
   cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate);
   inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site), (year) => when.set(year, { animate: !reducedMotion.matches }));
   sounds=soundControls(viewer,city,terrain,block.getObjectByName("base"));
-  railway = driving({
+  const hands = {
     viewer, city, pose, canvas, reducedMotion,
     terrain: () => terrain,
     sound: sounds.field,
@@ -564,10 +571,20 @@ async function init() {
       still() {
         keys.clear();
         input.reset();
+        inspector.close();
+      },
+      // A link that led to the controls should not lead back there once one has left them.
+      forget(name) {
+        const url = new URL(location.href);
+        if (!url.searchParams.has(name)) return;
+        url.searchParams.delete(name);
+        history.replaceState(history.state, "", url);
       },
       changed() {
         dirty = changed = true;
       },
+      // Where one stands without having walked there.
+      spot: (x, y) => (spotted = [x, y]),
       fly: () => glide(20),
       zoom(value) {
         setZoom(value);
@@ -580,7 +597,9 @@ async function init() {
         rotate(yaw, -0.05);
       },
     },
-  });
+  };
+  railway = driving(hands);
+  sawmill = working(hands);
   years = timeline({ photos, cameras: city.cameras, position: () => pose, reducedMotion });
   wire();
   // Everything that holds a whole building: the town, the campus and Beacon Hill.
@@ -636,7 +655,10 @@ async function init() {
   else if (pose.earlyMill) when.set(BEFORE);
   years.show();
   restoreView(true);
-  if (!params.has("photo")) railway.show(params.get("engine"));
+  if (!params.has("photo")) {
+    railway.show(params.get("engine"));
+    if (!railway.aboard) sawmill.show(params.get("station"));
+  }
   updateUI();
   queueView();
   window.addEventListener("hashchange", () => restoreView());
@@ -654,7 +676,7 @@ async function init() {
     comparison.open(Math.max(0,i), params.get("mark"), false, match, site);
   }
   else if (params.has("map")) $("map").click();
-  else if (params.has("site") && params.get("ui") !== "0") {
+  else if (params.has("site") && params.get("ui") !== "0" && !railway.aboard && !sawmill.aboard) {
     const site = city.inventory.concat(pose.earlyMill ? district.early : [])
       .find(s => s.id === params.get("site") && s.parts);
     if (site) inspector.show(site);
@@ -682,6 +704,7 @@ async function init() {
       city,
       streamer,
       railway,
+      sawmill,
       get terrain(){return terrain},
       pose,
       stand,

@@ -1,11 +1,32 @@
 """Yesler's mill. Local u runs east along the surveyed ridge, v faces the bay's north shore."""
+import json
 from math import atan2, ceil, cos, sin, pi, hypot
+from pathlib import Path
 from random import Random
 import foreshore
 from grades import TIDE
 
 DECK = -51.65
 SEA = TIDE
+# The inside of the mill, which the page reads too: src/millPlan.js.
+PLAN = json.loads(Path(__file__).with_name('mill_plan.json').read_text())
+RISE = -PLAN['deck']
+STAIRS = (2,7,12)
+NORTH = 7*4.4292+2.2 # the middle of the one on the north side
+
+def without(box,holes):
+    """The parts of a floor [west, east, south, north] around its holes."""
+    parts=[box]
+    for a,b,c,d in holes:
+        rest=[]
+        for w,e,s,n in parts:
+            if a>=e or b<=w or c>=n or d<=s:
+                rest.append((w,e,s,n))
+                continue
+            l,r=max(a,w),min(b,e)
+            rest+=[p for p in ((w,l,s,n),(r,e,s,n),(l,r,s,c),(l,r,d,n)) if p[1]-p[0]>.001 and p[3]-p[2]>.001]
+        parts=rest
+    return parts
 
 class Yard:
     def __init__(self,t):
@@ -126,6 +147,11 @@ class Yard:
         for j in range(7):
             box(self.r.choice([22,23,20]),u+self.r.uniform(-.13,.13),v+width*(j-3)/7,z,length,width*.137,.06)
 
+    def skip(self,rows):
+        # Draw what a pile would have drawn, so that all others stay as they are.
+        for j in range(rows):self.r.uniform(-.18,.18);self.r.choice([20,22,23,24,18])
+        for j in range(7):self.r.choice([22,23,20]);self.r.uniform(-.13,.13)
+
     def window(self,u,v,z,w,h,lit=False,end=False):
         # Sashes in the long walls and in the east end.
         def p(a,b):return (u,v+a,z+b) if end else (u+a,v,z+b)
@@ -135,37 +161,88 @@ class Yard:
         for a in [-w/2,0,w/2]:rail(a,0,.085 if a else .039,h)
         for b in [0,h/3,h*.66,h]:rail(0,b,w+.13,.082 if b in (0,h) else .043)
 
+    def hall(self):
+        """What one walks on in the mill, the first that fits, and what stands in the way."""
+        bay=self.length/14
+        half,level=PLAN['half'],lambda z:round(DECK+RISE+z,3)
+        floors=[]
+        # The stile over the rolls, up from the middle aisle and down to the north one.
+        q=PLAN['bridge']
+        a,b=q['s']; c,d=q['platform']; rise=q['top']/q['steps']
+        floors.append([a,b,c,d,level(q['top'])])
+        for i in range(1,q['steps']):
+            for v in (c-i*q['tread'],d+(i-1)*q['tread']):
+                floors.append([a,b,round(v,3),round(v+q['tread'],3),level(q['top']-i*rise)])
+        # Three stairs from the wharf up to the gallery.
+        for j in STAIRS:
+            x=j*bay+1.3
+            for i in range(10):
+                floors.append([round(x-.965,3),round(x+.965,3),round(-11.295+.3*i,3),round(-10.995+.3*i,3),round(DECK+.174*(i+1),3)])
+        # One on the north side, for whoever works at the log slip. Our addition.
+        for i in range(10):
+            floors.append([round(NORTH-.965,3),round(NORTH+.965,3),round(9.17-.3*i,3),round(9.47-.3*i,3),round(DECK+.174*(i+1),3)])
+        floors+=[[*f['box'],level(f['z'])] for f in PLAN['floors']]
+        # Closed bays, the posts between them, and the gables with their wide doors.
+        for j in range(15):
+            for side,name in ((-1,'south'),(1,'north')):
+                if j<14 and j not in PLAN['open'][name]:self.solid((j+.5)*bay,side*half,bay,.18)
+                if [j,side] not in PLAN['open']['noPost']:self.solid(j*bay,side*half,.32,.31)
+        for u in (0,self.length):
+            for side in (-1,1):self.solid(u,side*4.17,.2,4.61)
+            self.solid(u,0,.2,3.8)
+        for q in PLAN['solids']+[t for t in PLAN['traps'] if t.get('solid')]:
+            w,e,s,n=q['box']
+            self.solid((w+e)/2,(s+n)/2,e-w,n-s)
+        return dict(box=[0,round(self.length,3),-12,9.5],floors=floors)
+
     def sawmill(self):
-        F=DECK+1.74
+        F=DECK+RISE
         L=self.length
-        half=6.47
+        half=PLAN['half']
         peak=self.peak
         eave=peak-2.82
         box,rod,face=self.box,self.rod,self.face
         self.tile()
-        self.solid(L/2,0,L,half*2,True)
-        box(5,L/2,0,F-.34,L,half*2,.31)
-        box(22,L/2,0,F-.1,L,half*2,.1)
-        # Recessed machinery hall leaves the framing on the south side open.
-        box(5,L/2,.5,F,L-.7,2.1,3.39,8)
+        # The whole mill on the maps. On foot only its walls and machines stand in the way.
+        self.t.footprints.append([*self.xy(L/2,0),L,half*2,self.a])
+        # The floor stays an inch below the planks of src/millHouse.js, and has the same holes.
+        holes=[(w-.03,e+.03,s-.03,n+.03) for w,e,s,n in (h['box'] for h in PLAN['holes']+PLAN['traps'])]
+        def floor(w,e,s,n,m,z,h):
+            for w,e,s,n in without((w,e,s,n),holes):box(m,(w+e)/2,(s+n)/2,F+z,e-w,n-s,h)
+        floor(0,L,-half,half,5,-.34,.24)
+        floor(0,L,-half,half,22,-.1,.07)
         for side in [-1,1]:
             y=side*half
             face(15,(0,0,peak),(L,0,peak),(L+.39,y*1.08,eave-.23),(-.37,y*1.08,eave-.23))
             box(22,L/2,y*1.08,eave-.45,L+.76,.17,.23)
             box(22,L/2,y,eave-.49,L,.27,.47)
-            box(23,L/2,y,F-.37,L,.29,.37)
+            # The sill is let down where the logs come in.
+            for a,b in [(0,L)] if side<0 else [(0,2*L/14),(4*L/14,L)]:box(23,(a+b)/2,y,F-.37,b-a,.29,.37)
         box(16,L/2,0,peak-.052,L+.26,.23,.13)
         for u,sign in [(0,-1),(L,1)]:
             self.tile()
             face(51,(u,-half,eave),(u,half,eave),(u,0,peak))
             for s in [-1,1]:
                 rod(23,(u+sign*.04,0,peak),(u+sign*.04,s*half*1.08,eave-.24),.16,n=4)
+                if u and s>0:
+                    # A hatch in the north half of the east end, for the lumber. Our addition.
+                    (a,b),(low,high)=PLAN['hatch']['l'],PLAN['hatch']['z']
+                    for c,d,e,g in without((1.865,6.475,0,eave-F),[(a,b,low,high)]):box(51,u,(c+d)/2,F+e,.18,d-c,g-e)
+                    for v in (a-.07,b+.07):box(23,u+.1,v,F+low-.14,.14,.14,high-low+.28)
+                    for z in (low-.14,high):box(23,u+.1,(a+b)/2,F+z,.14,b-a,.14)
+                    # Its two leaves stand open.
+                    for v in (a-.04,b+.04):
+                        box(51,u+.79,v,F+low,1.2,.05,high-low)
+                        for z in (low+.2,high-.3):box(22,u+.79,v+(.045 if v>a else -.045),F+z,1.14,.04,.13)
+                    continue
                 box(51,u,s*4.17,F,.18,4.61,eave-F)
             box(51,u,0,F+3.1,.18,3.8,eave-F-3.1)
+            # The floor ends here, above the wharf or the shed.
+            for z in (.5,.98):box(22,u,0,F+z,.09,3.7,.13)
             self.tile(u,0,1)
             for s in [-1,1]:
                 box(23,u+.12*sign,1.88*s,F,.19,.22,3.14)
-                if sign>0:self.window(u+.178,s*3.42,F+1.17,1.3,1.8,s<0,True)
+                if sign>0 and s<0:self.window(u+.178,s*3.42,F+1.17,1.3,1.8,s<0,True)
             box(20,u+.14*sign,0,F+3.07,.17,4.66,.17)
             for j in range(5):box(5,u+.025*sign,0,eave+.26+j*.17,.14,1.76,.082)
         bay=L/14
@@ -174,18 +251,25 @@ class Yard:
             for side in [-1,1]:
                 y=half*side
                 self.tile(u,y,1)
-                for v in (y,side*2.22):
+                for v in (y,1.9 if side>0 and j in (5,6) else side*2.22): # clear of the belt to the saw
                     rod(39,(u,v,DECK-.2),(u,v,F-.21),.24,.21)
                     rod(22,(u,v,DECK+.34),(u+(1 if j<14 else -1)*1.3,v,F-.26),.11,n=4)
-                box(23,u,y,F,.32,.31,eave-F)
+                joined=[j,side] in PLAN['open']['noPost']
+                if not joined:box(23,u,y,F,.32,.31,eave-F)
                 rod(22,(u,0,peak-.08),(u,y*1.08,eave-.34),.137,n=4)
+                if joined:
+                    # Two bays without a post between them, for the logs. A header under
+                    # the plate carries the roof over to the posts on either side.
+                    box(23,u,y,F+3.26,2*bay,.3,eave-F-3.7)
+                    box(23,u,y,F-.62,2*bay,.29,.28)
+                    for sign in [-1,1]:rod(23,(u+sign*(bay-.12),y,F+2.3),(u+sign*(bay-1.2),y,F+3.34),.115,n=4)
                 if j==14:continue
                 x=u+bay/2
-                opened=j in ([0,1,5,6,10,11,13] if side<0 else [3,7,9])
-                if opened:
-                    for sign in [-1,1]:
-                        rod(23,(x+sign*(bay/2-.12),y,F+2.18),(x+sign*.78,y,eave-.4),.115,n=4)
-                    if j in [0,5,10]:self.lumber(x,y*.79,F,7,1.62,3.77)
+                if j in PLAN['open']['south' if side<0 else 'north']:
+                    if side<0 and j in [0,5,10]:self.skip(7)
+                    if side<0 or j not in (2,3):
+                        for sign in [-1,1]:
+                            rod(23,(x+sign*(bay/2-.12),y,F+2.18),(x+sign*.78,y,eave-.4),.115,n=4)
                     continue
                 self.tile()
                 box(51,x,y,F,bay,.18,eave-F,19)
@@ -193,17 +277,22 @@ class Yard:
                 if j%3!=0:self.window(x,y+side*.14,F+1.39,1.76,1.58,j in (2,8,12) and side<0)
                 self.tile(x,y,2)
                 for off in [-1.8,-1.32,1.32,1.8]:box(22,x+off,y+side*.11,F,.063,.071,3.96)
+        self.tile(NORTH,8,1)
+        for i in range(10):box(23,NORTH,9.32-.3*i,DECK+i*.174,1.93,.31,.174)
         # Lean-to, borne on forked posts as seen in the Mill Street view.
         self.tile()
         face(15,(-.5,-6.4,-46.04),(L+.59,-6.4,-46.04),(L+.59,-13.23,-47.91),(-.5,-13.23,-47.91))
         box(23,L/2,-13.2,-48.12,L+1.1,.17,.23)
         box(22,L/2,-12.51,-48.19,L,.24,.36)
-        box(22,L/2,-8.06,F-.32,L,3.28,.32)
-        self.solid(L/2,-8.06,L,3.28)
+        # The gallery is cut out for its stairs and narrow beside the boiler.
+        (a,b),inner=PLAN['gallery']['narrow']['s'],PLAN['gallery']['narrow']['l']
+        wells=[(j*bay+.32,j*bay+2.28,-9.71,-8.3) for j in STAIRS]
+        for w,e,s,n in without((0,L,-9.7,-6.42),[*wells,(a,b,-9.71,inner)]):box(22,(w+e)/2,(s+n)/2,F-.32,e-w,n-s,.32)
+        box(23,a-.14,-9.43,DECK,.28,.29,1.69)
         for j in range(15):
             x=j*bay
             self.tile(x,-10,1)
-            box(23,x,-9.43,DECK,.28,.29,1.69)
+            box(23,x,inner-.15 if a<x<b else -9.43,DECK,.28,.29,1.69)
             rod(22,(x,-6.2,-46.12),(x,-13.2,-48),.157,n=4)
             if j==9:continue
             box(22,x,-12.48,DECK,.275,.275,3.74)
@@ -212,7 +301,6 @@ class Yard:
                 if 0<=j+sign<=14:rod(23,(x,-12.48,-49.48),(x+sign*1.32,-12.48,-48.08),.12,n=4)
             if j in [2,7,12]:
                 for i in range(10):box(23,x+1.3,-11.14+.3*i,DECK+i*.174,1.93,.31,.174)
-                self.solid(x+1.3,-9.99,1.93,2.68)
         u,v,h=self.mark(104)
         self.tile()
         box(17,u,v,DECK,1.81,1.79,4.89)
@@ -475,7 +563,10 @@ def build(t):
     yard=Yard(t)
     yard.solids=[]
     yard.wharf()
-    yard.sawmill()
+    hall=yard.hall()
+    # Stack, stairs and lean-to too: the mill burned before its wharf went.
+    with t.owners.of('S099'):
+        yard.sawmill()
     yard.lantern_store()
     yard.freight(111,10.9,38.5,3.39)
     # Bearings and sizes of both warehouses come from W, AC and the view of
@@ -489,7 +580,7 @@ def build(t):
     t.rotate(yard.x,yard.y,yard.a)
     for u,v,n in [(65,2,13),(68,5,10),(47,-14,8),(32,-14,13),(28.1,-16.2,8),
                   (4,-14,14),(-4,-12,11),(-12,-12,6),(-15,-8,17),(-24,5,12),(-21,8,8),
-                  (14,11,18),(21,11,11),(43,10,14),(-7,-30,7),(-39,-16,14),(-48,-15,11),
+                  (32,12.4,18),(25.4,11,11),(43,10,14),(-7,-30,7),(-39,-16,14),(-48,-15,11),
                   (-64,-22,18),(-71,-22,10),(-75,-19,14),(-107,-16,14),(-115,-16,12),
                   (-137,2,9),(-146,2,13),(-159,-22,12),(-136,19,14),(-140,23,10),
                   (-154,32,14),(-158,36,8),(-25,-46,14),(-18,-46,17),(-20,-42,8),
@@ -516,7 +607,7 @@ def build(t):
     route=[t.streets['path'][-1][:2]]+[yard.xy(u,v) for u,v in
         [(54,-19.6),(22,-19.8),(-3,-21),(-25,-23),(-42,-29),(-57,-32),(-71,-32),(-91,-33),
          (-116,-28),(-140,-31),(-156,-39),(-164,-48),(-178,-50),(-186,-47),(-187,-33)]]
-    result=dict(origin=[yard.x,yard.y],angle=yard.a,decks=yard.decks,boxes=yard.solids,route=route)
+    result=dict(origin=[yard.x,yard.y],angle=yard.a,decks=yard.decks,boxes=yard.solids,route=route,hall=hall)
     t.rotate()
     t.chunk()
     return result
