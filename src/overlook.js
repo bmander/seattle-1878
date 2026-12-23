@@ -3,6 +3,7 @@
 // click on any spot flies down to it.
 import { MathUtils } from "three";
 import { landmarks } from "./places.js";
+import { WALK } from "./time.js";
 import { projectPoint } from "./photoGeometry.js";
 import { bendAt, front, print, sheetCamera, sheetFrame } from "./sheet.js";
 
@@ -165,11 +166,11 @@ export function overlook({ onSpot }) {
   function placePins() {
     const spots = buttons.map(({ at }) => onScreen(at));
     // Every number shows, so no name may cover one.
-    const dots = spots.map((p) => p && [p[0] - 14, p[1] - 14, p[0] + 14, p[1] + 14]);
-    const taken = [];
+    const dots = spots.map((p, i) => p && world.stands(landmarks[i]) && [p[0] - 14, p[1] - 14, p[0] + 14, p[1] + 14]);
+    const taken = [], floor = $("timeline").getBoundingClientRect().top - 12;
     for (const [i, { button }] of buttons.entries()) {
       const p = spots[i];
-      button.hidden = !p || p[0] < 20 || p[0] > innerWidth - 20 || p[1] < 90 || p[1] > innerHeight - 60;
+      button.hidden = !p || !world.stands(landmarks[i]) || p[0] < 20 || p[0] > innerWidth - 20 || p[1] < 90 || p[1] > floor;
       if (button.hidden) continue;
       button.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`;
       const wide = 30 + 7 * button.querySelector("span").textContent.length;
@@ -230,12 +231,25 @@ export function overlook({ onSpot }) {
   function close() {
     state = "closed";
     removeEventListener("resize", fit);
-    main.classList.remove("overlooking", "developed");
+    main.classList.remove("overlooking", "developed", "dated");
     clear();
     layer.remove();
   }
   return {
     close,
+    // The whole model is on the screen and the slider beneath it works.
+    get stands() { return state === "open"; },
+    // Another date: other names, and other ground to stand on.
+    redate(year) {
+      const then = Math.abs(year - WALK) < .01;
+      $("overlookYear").textContent = Math.floor(year + 1e-9);
+      $("overlookFrom").textContent = then ? "Drawn by E. S. Glover" : "Seen from where E. S. Glover drew it in 1878";
+      if (state !== "open") return;
+      barred.clear();
+      // Whatever the pointer was on may be gone.
+      layer.onpointerleave();
+      placePins();
+    },
     camera: () => sheetCamera(innerWidth, innerHeight),
     progress(share) {
       $("overlookBar").style.transform = `scaleX(${share})`;
@@ -272,6 +286,7 @@ export function overlook({ onSpot }) {
         state = "open";
         $("overlookLoad").hidden = true;
         $("overlookHint").hidden = false;
+        main.classList.add("dated");
         makePins();
       }
       return develop;

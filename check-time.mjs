@@ -10,6 +10,7 @@ import { felling, lifeGLSL, lives, runs } from "./src/lives.js";
 import { BEFORE, FRONTAGE } from "./src/mill.js";
 import { decode } from "./src/scene.js";
 import { slopeState } from "./src/beacon.js";
+import { landmarks } from "./src/places.js";
 import { FIRE, FIRST, LAST, WALK, alive, day, decimal, evening, events, lifeWords, month, span, when, within } from "./src/time.js";
 import { step, words } from "./src/timeline.js";
 import { parseView, viewHash } from "./src/viewHash.js";
@@ -168,4 +169,8 @@ for (const { life } of map.place.millPhases.early) assert.equal(life.end, FRONTA
 for (const id of map.place.millPhases.laterIds) assert.equal(sites.get(id).life.start, FRONTAGE);
 assert.ok(BEFORE < FRONTAGE);
 assert.deepEqual([1860, 1875, WALK, 1881, 1890].map((at) => slopeState(null, at)), ["empty", "early", "1878", "shore", "logged"]);
+// The numbers on the opening go with their buildings.
+for (const { name, site } of landmarks) if (site) assert.ok(sites.get(site)?.life && alive(sites.get(site).life, WALK), name + " stands in the walk");
+assert.deepEqual(landmarks.filter(({ site }) => !site || alive(sites.get(site).life, 1890.95)).map(({ name }) => name),
+  ["Territorial University", "Dexter Horton Home", "Front Street", "Pioneer Place"]);
 console.log(`Verified ${owners.length} owners of ${owned} vertices, and the years ${FIRST} to ${LAST}.`);
