@@ -64,9 +64,12 @@ function setZoom(value) {
   button.hidden = zoomTarget === 1;
   button.textContent = zoomTarget.toFixed(2) + "×  ↺";
 }
+// The spot that was chosen. A date may move one off it, and another date back to it.
+let spotted = [0, 0];
 function position(x, y) {
   railway?.leave(true);
   inspector?.close();
+  spotted = [x, y];
   Object.assign(pose, { x, y, z: terrain.height(x, y) });
   dirty = changed = true;
 }
@@ -204,16 +207,17 @@ function survey() {
 }
 // What a new date changes on foot. The rest follows on the graphics card.
 function redate(year) {
-  const early = year < FRONTAGE;
+  const early = year < FRONTAGE, chosen = spotted;
   if (early !== pose.earlyMill) {
     pose.earlyMill = early;
     $("millPhase").value = early ? "early" : "later";
     survey();
     $("millPhase").dispatchEvent(new Event("millchange"));
+    spotted = chosen;
   }
   if (!pose.photo && !railway?.aboard) {
     // Streets rise under one's feet and wharves go. Once the years stand still one lands.
-    const at = !flight && footing && year === when.goal ? footing(terrain, pose.x, pose.y) : null, [x, y] = at ?? [pose.x, pose.y], z = terrain.height(x, y);
+    const at = !flight && footing && year === when.goal ? footing(terrain, ...spotted) : null, [x, y] = at ?? [pose.x, pose.y], z = terrain.height(x, y);
     if (Number.isFinite(z)) Object.assign(pose, { x, y, z });
   }
   dirty = changed = true;
