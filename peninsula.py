@@ -695,6 +695,25 @@ def build(t,frame,register,barrier,cp,g):
    if (U<127 and V>-317) or (U<129 and V<-332):continue
    if shore(X,Y)>7 and hypot(X+377,Y+923.5)>9:yard.append((U,V,S))
  g['trees']=[q for q in trees if q]+yard
+ # AL shows the tree before the north twin gable as two thin bare stems from
+ # one foot, with a light crown at the height of the eaves. The door and the porch
+ # stay in view behind it. Its leaves, in May, are a guess.
+ slim=(12.5,-246.8,4.2)
+ def young(U,V):
+  own=Random(415);Z=terrain(U,V)
+  lod()
+  stop(U,V,.2,.2)
+  for a,b,h in ((-.5,.25,6.2),(.55,-.3,6.8)):
+   fork=(U+a*.3,V+b*.3,Z+2.2);top=(U+a,V+b,Z+h)
+   pole(39,(U,V,Z-.4),fork,.075,.06);pole(39,fork,top,.06,.015)
+   for j in range(7):
+    q=.42+.09*j;ang=j*2.4+a
+    A=[u+(v-u)*q for u,v in zip(fork,top)];B=(A[0]+cos(ang)*.85,A[1]+sin(ang)*.85,A[2]+.55)
+    pole(39,A,B,.02,.008,4)
+    for i in range(3):
+     w=own.uniform(.2,.33);c=ang+i*1.1;dx,dy=cos(c)*w,sin(c)*w
+     P,Q,K=(B[n]+own.uniform(-.25,.25) for n in range(3))
+     F(53,(*p(P-dx,Q-dy,K-w),0,0,i+j),(*p(P+dx,Q+dy,K-w),255,0,i+j),(*p(P+dx,Q+dy,K+w),255,255,i+j),(*p(P-dx,Q-dy,K+w),0,255,i+j))
  stream=rng
  for index,tree in enumerate(trees+yard):
   if not tree:
@@ -702,6 +721,10 @@ def build(t,frame,register,barrier,cp,g):
    continue
   if index==len(trees):rng=Random(1881)
   U,V,S=tree
+  if tree==slim:
+   for j in range(255):rng.random()
+   young(U,V)
+   continue
   S=clear(*pioneer_place.world(U,V),S,.4*S+.6)
   if index==old_count:
    garden_state=rng.getstate()

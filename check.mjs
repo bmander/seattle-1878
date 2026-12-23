@@ -433,6 +433,14 @@ for (const t of [world, extend({}, map, LAVA)]) {
     }
   }
 }
+// The roadway lies even across where street_ends in grades.json sets it. Only
+// the banks beside it may be steep.
+for (const [name, q] of Object.entries(JSON.parse(fs.readFileSync("grades.json")).street_ends.roads)) {
+  const [low, high] = [q.profile[0][0] + q.ends, q.profile.at(-1)[0] - q.ends];
+  for (let y = low; y <= high; y += 2)
+    for (let d = -q.half; d < q.half - 1; d += 2)
+      assert(Math.abs(world.height(q.axis + d + 2, y) - world.height(q.axis + d, y)) < 0.5, `${name} is steep across at ${[q.axis + d, y]}`);
+}
 // Plymouth's spire stands on the southwest corner. Walk from Second,
 // ascend the south flight and check the uphill bank in both periods.
 {
@@ -647,7 +655,7 @@ console.log(map.tiles.length, "detail files decoded and validated");
   // Of about 170 doors without a way down, 170 bare wall ends and 450 windows cut by
   // the ground in the first count, these are left. They belong to sites that were
   // fitted to photographs. A new building must not add to them.
-  const most = { doors: 0, loft: 0, air: 1, windows: 3, sunk: 143 };
+  const most = { doors: 0, loft: 0, air: 0, windows: 0, sunk: 143 };
   for (const [kind, n] of Object.entries(most)) assert(of(kind).length <= n, `${of(kind).length} findings of the kind ${kind}, node standing.mjs ${kind} lists them`);
   // What houses.py builds stands on something, and one can leave it by the door.
   const drawn = new Set(map.inventory.filter((s) => s.record).map((s) => s.id));
@@ -2464,7 +2472,7 @@ assert(sound.height(-4250, 0) > 40 && sound.height(636, 0) > 75);
   const placed = (kind, x, y) => yards.landmarks.some((g) => g.rows.some(([, a, b]) => Math.hypot(a - x, b - y) < 0.1)) ||
     yards.trees.some(([k, a, b]) => k === kind && Math.hypot(a - x, b - y) < 0.1) ||
     yards.groups.some((g) => g.mix.some(([k]) => k === kind) && near(x, y).some((p) => within(...p, g.ring)));
-  for (const row of [...yards.landmarks, ...yards.groups, ...yards.walks, ...yards.worn, ...yards.rough]) assert(row.photo);
+  for (const row of [...yards.landmarks, ...yards.groups, ...yards.walks, ...yards.worn, ...yards.rough, ...yards.debris]) assert(row.photo);
   const parts = map.inventory.flatMap((s) => s.parts || []);
   for (const [kind, x, y] of map.foliage) {
     assert(["Fir", "Fruit", "Maple", "Alder", "Brush", "Stump", "Log", "Snag", "Young"].includes(kind));
