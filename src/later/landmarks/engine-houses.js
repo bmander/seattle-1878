@@ -27,8 +27,22 @@ function gate(kit, a, b, at, wide, high, { round = true, ring, leaf = "maroon", 
   });
 }
 
-register("engine-house-1883", (raw) => raised(raw, 0.25, [0, -10], [[-3.5, -8.8], [3, -8.8], [3, 8.8], [-3.5, 8.8]], (kit) => {
-  const rect = [-3.5, -8.8, 3.1, 8.8], eave = 8.4, wall = kit.facade({ on: "brick", paint: "brick", trim: "sandstone", storeys: 2, first: 4.7, window: "brick", foot: "brick", lit: 0.3 });
+// A ramp of planks from a door at u down to the street, as steep as one in four.
+function ramp(kit, u, v, wide) {
+  const h = wide / 2, drop = (l) => 0.1 - Math.min(kit.ground(u - h, v - l), kit.ground(u + h, v - l));
+  let l = 1.2;
+  while (l < 7 && l < 4 * drop(l)) l += 0.4;
+  const [a, b] = [u - h, u + h], [g, k] = [a, b].map((x) => kit.ground(x, v - l) + 0.04), e = v - l;
+  const low = [a, b].map((x) => Math.min(kit.ground(x, v), kit.ground(x, e)) - 0.4);
+  kit.quad([a, e, g], [b, e, k], [b, v, -0.02], [a, v, -0.02], "deck/plank");
+  kit.quad([a, v, low[0]], [a, e, low[0]], [a, e, g], [a, v, -0.02], "boards/weathered");
+  kit.quad([b, e, low[1]], [b, v, low[1]], [b, v, -0.02], [b, e, k], "boards/weathered");
+  kit.quad([a, e, low[0]], [b, e, low[1]], [b, e, k], [a, e, g], "boards/weathered");
+}
+
+register("engine-house-1883", (raw) => raised(raw, 0.25, [0, -10], [[-3.5, -8.8], [3, -8.8]], (kit) => {
+  for (const u of [0.2]) ramp(kit, u, -8.8, 3.8);
+  const rect = [-3.5, -8.8, 3.1, 8.8], eave = 8.4, wall = kit.facade({ on: "brick", paint: "brick", trim: "brick", storeys: 2, first: 4.7, window: "brick", foot: "brick", lit: 0.3 });
   volume(kit, rect, 0, eave, { front: { ...wall, bays: 3, window: "none", top: "round", ground: "blank", door: 1 }, back: { ...wall, bays: 2 }, left: { ...wall, bays: 0 }, right: { ...wall, bays: 4, ground: "blank", door: 1 } }, { roof: "flat" });
   const path = corners(rect), [a, b] = path;
   kit.cornice(path, eave, { high: 0.9, out: 0.4, skin: "brick", style: "corbel", every: 0.5 });
@@ -100,7 +114,8 @@ register("fire-headquarters", (raw) => raised(raw, 0.3, [0, -10], [[-12.8, -8.8]
 
 // The wooden houses: clapboards below, shingles above, one or two doors, a tower.
 const wood = (kit, more) => kit.facade({ on: "clapboard", paint: "maroon", trim: "cream", storeys: 2, first: 4.4, window: "sash", corners: true, belts: true, shingled: true, foot: "stone", lit: 0.35, every: 3.4, ...more });
-register("engine-house-2", (raw) => raised(raw, 0.3, [0, -8], [[-6.3, -6.5], [5.5, -6.5], [5.5, 12], [-6.3, 12]], (kit) => {
+register("engine-house-2", (raw) => raised(raw, 0.3, [0, -8], [[-6.3, -6.5], [5.5, -6.5]], (kit) => {
+  for (const u of [-2.2, 2.7]) ramp(kit, u, -6.5, 3.4);
   const wall = wood(kit, { paint: "barn" }), none = { ...wall, every: 0, bays: 0 }, r = [-6.3, -6.5, 5.5, 12], eave = 8;
   volume(kit, r, 0, eave, { all: wall, front: { ...wall, every: 0, bays: 3, ground: "blank", door: 1, attic: 3, scales: true } }, { roof: "gable", rise: 5, over: 0.55, trim: "cream" });
   const a = [r[0], r[1]], b = [r[2], r[1]];
@@ -123,7 +138,8 @@ register("engine-house-2", (raw) => raised(raw, 0.3, [0, -8], [[-6.3, -6.5], [5.
   kit.steps([0, 12], [0, 1], { wide: 1.2 });
 }));
 
-register("engine-house-3", (raw) => raised(raw, 0.3, [0, -9], [[-5.5, -7.5], [6, -7.5], [6, 10], [-5.5, 10]], (kit) => {
+register("engine-house-3", (raw) => raised(raw, 0.3, [0, -9], [[-5.5, -7.5], [6, -7.5]], (kit) => {
+  for (const u of [-2.1, 3.5]) ramp(kit, u, -7.5, 3.4);
   const wall = wood(kit, { paint: "sage" }), none = { ...wall, every: 0, bays: 0 }, r = [-5.5, -7.5, 6, 10], eave = 8;
   volume(kit, r, 0, eave, { all: wall, front: { ...wall, every: 0, bays: 4, ground: "blank", door: 1 } }, { roof: "hip", rise: 4.4, over: 0.6, trim: "cream" });
   const g = [1, -8.1, 6, -7.5], a = [r[0], r[1]], b = [r[2], r[1]];
@@ -145,7 +161,8 @@ register("engine-house-3", (raw) => raised(raw, 0.3, [0, -9], [[-5.5, -7.5], [6,
   kit.chimney([3.6, 2], eave + 2, eave + 6);
 }));
 
-register("engine-house-4", (raw) => raised(raw, 0.3, [0, -10], [[-8, -9], [7.5, -9], [7.5, 9.2], [-8, 9.2]], (kit) => {
+register("engine-house-4", (raw) => raised(raw, 0.3, [0, -10], [[-8, -9], [7.5, -9]], (kit) => {
+  for (const u of [-1.6, 4]) ramp(kit, u, -9, 3.4);
   const wall = wood(kit, { paint: "tan" }), none = { ...wall, every: 0, bays: 0 }, r = [-8, -9, 7.5, 9.2], eave = 8;
   volume(kit, r, 0, eave, { all: wall, front: { ...wall, every: 0, bays: 0 } }, { roof: "hip", rise: 5, over: 0.6, trim: "cream" });
   const a = [r[0], r[1]], b = [r[2], r[1]], p = onto(kit, a, b);
