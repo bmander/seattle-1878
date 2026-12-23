@@ -1,0 +1,23 @@
+[
+{"name": "Albert & Denny Way", "region": "capitol hill", "at": [965.0, 786.0], "px": [6870.0, 3215.0]},
+{"name": "Broadway & East Denny Way", "region": "capitol hill", "at": [1496.0, 469.0], "px": [7740.0, 2830.0]},
+{"name": "Broadway East & East Roy Street", "region": "capitol hill", "at": [1876.0, 1067.0], "px": [7170.0, 2440.0]},
+{"name": "Broadway East & East Thomas Street", "region": "capitol hill", "at": [1637.0, 693.0], "px": [7520.0, 2650.0]},
+{"name": "Summit Avenue East & East Thomas Street", "region": "capitol hill", "at": [1343.0, 849.0], "px": [7185.0, 2745.0]},
+{"name": "Bellevue Avenue East & East Thomas Street", "region": "capitol hill", "at": [1262.0, 902.0], "px": [7055.0, 2790.0]},
+{"name": "Summit Avenue East & East Roy Street", "region": "capitol hill", "at": [1598.0, 1251.0], "px": [6915.0, 2535.0]},
+{"name": "Bellevue Avenue East & East Roy Street", "region": "capitol hill", "at": [1516.0, 1302.0], "px": [6765.0, 2580.0]},
+{"name": "Melrose Avenue East & East Roy Street", "region": "capitol hill", "at": [1437.0, 1367.0], "px": [6570.0, 2640.0]},
+{"name": "Melrose Avenue East & East Thomas Street", "region": "capitol hill", "at": [1178.0, 956.0], "px": [6800.0, 2860.0]},
+{"name": "Bellevue Avenue East & East John Street", "region": "capitol hill", "at": [1188.0, 785.0], "px": [7185.0, 2875.0]},
+{"name": "Summit Avenue East & East John Street", "region": "capitol hill", "at": [1272.0, 737.0], "px": [7320.0, 2830.0]},
+{"name": "Summit Avenue & East Denny Way", "region": "capitol hill", "at": [1206.0, 637.0], "px": [7480.0, 2950.0]},
+{"name": "between Belmont and Boylston & East Denny Way", "region": "capitol hill", "at": [1306.0, 574.0], "px": [7590.0, 2880.0]},
+{"name": "between Belmont and Boylston & East Thomas Street", "region": "capitol hill", "at": [1426.0, 797.0], "px": [7350.0, 2690.0]},
+{"name": "Broadway & East Howell Street", "region": "capitol hill", "at": [1433.0, 361.0], "px": [7910.0, 2930.0]},
+{"name": "Broadway & East Olive Street", "region": "capitol hill", "at": [1360.0, 247.0], "px": [8030.0, 3035.0]},
+{"name": "Broadway & East Pine Street", "region": "capitol hill", "at": [1294.0, 143.0], "px": [8165.0, 3105.0]},
+{"name": "between Belmont and Boylston & East Howell Street", "region": "capitol hill", "at": [1243.0, 466.0], "px": [7700.0, 2990.0]},
+{"name": "between Belmont and Boylston & East Olive Street", "region": "capitol hill", "at": [1170.0, 352.0], "px": [7880.0, 3090.0]},
+{"name": "between Belmont and Boylston & East Pine Street", "region": "capitol hill", "at": [1104.0, 248.0], "px": [8020.0, 3190.0]}
+]
