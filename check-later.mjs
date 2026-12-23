@@ -8,9 +8,10 @@ import { Kit, Sink, raise, shell, squares, survey } from "./src/later/town.js";
 import { KINDS, ROOFS, STYLES, WALLS, footprint, frame, plan } from "./src/later/plan.js";
 import { WINDOWS, openings, paint, surface } from "./src/later/styles.js";
 import { packYear } from "./src/later/facade.js";
-import { landmark, landmarkNames } from "./src/later/landmarks/index.js";
+import { landmark, landmarkNames, landmarksTwice } from "./src/later/landmarks/index.js";
 
 for (const file of models()) await import("./src/later/landmarks/" + file);
+assert.deepEqual(landmarksTwice(), [], "Two landmarks have one name");
 const samples = JSON.parse(readFileSync("later/samples/gallery.json", "utf8"));
 const flat = () => 0, slope = (x, y) => 0.18 * x - 0.11 * y;
 
