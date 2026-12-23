@@ -395,8 +395,8 @@ def apply(info):
             if 'end' in life.get('guess', ()) and life['end'] <= best < (life['gone'][1] or END):
                 life['end'] = round(best+.1, 2)
     for site in mill['early']:
-        site['life'] = lives[site['id']] = dict(built=[None, 1865], gone=[1872.5, 1874.5], start=1862, end=FRONTAGE, guess=['start', 'end'],
-                                                why='In AV of 1865 and P of about 1872. L of 1874 has the storefronts that took its place.')
+        site['life'] = lives[site['id']] = dict(built=[None, 1865], gone=[1865, 1878.0], start=1862, end=FRONTAGE, guess=['start', 'end'],
+                                                why='In AV of 1865 and P of about 1872. L of about 1876 has the storefronts that took its place.')
         site['life'] |= hand.get(site['id'], {})
     size = {info['owners'][i]: row for i, row in heights().items() if i < len(info['owners'])}
     # The bake keeps the trunk of a fir apart from its boughs, as a thing of the yard.
