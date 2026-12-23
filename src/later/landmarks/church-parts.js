@@ -267,3 +267,36 @@ export function archedCornice(kit, a, b, z, { rise = 0.9, wide = 0.7, out = 0.6,
     kit.quad(p(...k, out), p(...g, out), p(...g, 0), p(...k, 0), t);
   }
 }
+
+// Straight windows side by side under one hood on small brackets, with a panel below. x is the
+// middle of the group along the wall from a to b.
+export function hooded(kit, a, b, x, n, y, h, { w = 0.85, gap = 0.2, hood = true, trim = "white", lit = 0.3, bars = [1, 2] } = {}) {
+  const p = kit.onWall(a, b), wide = n * w + (n - 1) * gap, t = "plain/" + trim;
+  for (let i = 0; i < n; i++) opening(kit, a, b, { x: x - wide / 2 + w / 2 + i * (w + gap), y, w, h, trim, ring: 0.12, bars, sill: false, lit });
+  kit.fine(() => {
+    const l = x - wide / 2 - 0.18, r = x + wide / 2 + 0.18;
+    kit.bar(p, l, r, y - 0.13, y, 0.15, t);
+    if (!hood) return;
+    kit.bar(p, l, r, y + h + 0.11, y + h + 0.32, 0.1, t);
+    kit.bar(p, l - 0.08, r + 0.08, y + h + 0.32, y + h + 0.42, 0.32, t);
+    for (const s of [l + 0.06, r - 0.06]) kit.beam(p(s, y + h, 0.05), p(s, y + h + 0.32, 0.26), 0.09, 0.1, t, { ends: false });
+  });
+}
+
+// A frieze board and brackets under an eave, along walls given as [a, b]. high is the eave.
+export function brackets(kit, walls, high, { every = 1.2, out = 0.6, drop = 0.12, pairs = true, trim = "white", tall = 0.65 } = {}) {
+  kit.fine(() => {
+    const t = "plain/" + trim;
+    for (const [a, b] of walls) {
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = kit.onWall(a, b), n = Math.max(1, Math.round(l / every));
+      kit.bar(p, 0, l, high - tall - 0.22, high - tall - 0.1, 0.07, t);
+      for (let i = 0; i <= n; i++) for (const s of pairs ? [-0.12, 0.12] : [0]) {
+        const x = Math.min(l - 0.08, Math.max(0.08, (i * l) / n + s));
+        kit.beam(p(x, high - tall, 0.05), p(x, high - drop - 0.08, out), 0.09, 0.16, t, { ends: false });
+      }
+    }
+  });
+}
+
+// The four walls of a box, counterclockwise from the front.
+export const sides = (l, f, r, b) => [[[l, f], [r, f]], [[r, f], [r, b]], [[r, b], [l, b]], [[l, b], [l, f]]];
