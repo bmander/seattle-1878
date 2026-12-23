@@ -105,7 +105,8 @@ export function lifeWords(life) {
   const [last, after] = life.gone ?? [];
   const stays = !known(after) && !(known(life.end) && life.end !== LAST);
   return {
-    built: "Built " + edge(life.start, life.built ?? undefined, "at an unknown date"),
+    // A record that follows a building of the 1878 model has the first year of that one.
+    built: "Built " + (known(life.since) ? edge(life.since) : edge(life.start, life.built ?? undefined, "at an unknown date")),
     gone: !stays ? "Gone " + edge(life.end, life.gone ?? undefined, "")
       : last >= LAST ? "Still there in 1893" : known(last) ? `Still there in ${Math.floor(last + 1e-9)}, its end is not known` : "",
   };

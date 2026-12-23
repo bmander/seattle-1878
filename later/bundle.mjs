@@ -43,7 +43,7 @@ const fields = {
   chimneys: [(v) => number(v) || rows(numbers(2, 3))(v), "a number or [[u, v, height], …]"],
   stack: [rows((s) => Array.isArray(s) && s.slice(0, 4).every(number) && (s[4] == null || ["brick", "iron"].includes(s[4]))), '[[u, v, wide, high, "brick" or "iron"], …]'],
   paint: [one(paints), "one of " + paints.join(", ")], trim: [one(paints), "one of " + paints.join(", ")],
-  sign: [text, "a text"], model: [text, "a name"], built: [bounds, "[year, year]"], gone: [bounds, "[year, year]"], start: [number, "a year"], end: [number, "a year"],
+  sign: [text, "a text"], model: [text, "a name"], built: [bounds, "[year, year]"], gone: [bounds, "[year, year]"], start: [number, "a year"], end: [number, "a year"], since: [number, "a year"],
 };
 const notes = ["about", "why", "sources", "guessed", "was", "koch", "legend", "district"];
 const dropped = new Set(["read", "maps", "trace", "evidence", "replaces", "x"]);
@@ -66,11 +66,14 @@ export function gather(dir = "later/records/", known) {
   // Years drawn by later_years.py for those that have only bounds.
   const years = existsSync("later/years.json") ? JSON.parse(readFileSync("later/years.json", "utf8")) : {};
   for (const [, r] of all) {
+    // Null is a building that the model of 1878 shows to its end.
+    if (years[r.id] === null) r.x = "in the model of 1878";
     const drawn = years[r.id] ?? [];
+    if (drawn[2] != null) r.since = drawn[2];
     ["start", "end"].forEach((key, i) => {
       if (drawn[i] == null || (key === "end" && r.end != null)) return;
       r[key] = drawn[i];
-      if (!r.guessed?.includes(key)) r.guessed = [...(r.guessed ?? []), key];
+      if (!(key === "start" && r.since) && !r.guessed?.includes(key)) r.guessed = [...(r.guessed ?? []), key];
     });
   }
   for (const [, r] of all) if (!r.x) for (const id of [].concat(r.replaces ?? [])) replaced.add(id);
