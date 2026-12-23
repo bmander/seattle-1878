@@ -7,7 +7,7 @@ import { compass } from "./compass.js";
 import { mill, millLevel } from "./evening.js";
 import { prepareFits } from "./fitWalk.js";
 import { funnels } from "./funnels.js";
-import { walkHit, landing } from "./hop.js";
+import { aim, walkHit, landing } from "./hop.js";
 import { buildingInspector } from "./inspector.js";
 import { millPhase, millSettings } from "./mill.js";
 import { monitor } from "./monitor.js";
@@ -21,6 +21,7 @@ import { plume } from "./smoke.js";
 import { soundControls } from "./sound.js";
 import { spotList } from "./spotList.js";
 import { surveyUI } from "./survey.js";
+import { WALK, when } from "./time.js";
 import { parseView, viewHash, viewZoom } from "./viewHash.js";
 import { walkInput } from "./walkInput.js";
 
@@ -30,8 +31,9 @@ const $ = (id) => document.getElementById(id),
   touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let comparison, oldPose, cameras, flight, inspector, wind, sounds, settings, railway, face;
+let comparison, oldPose, oldYear, cameras, flight, inspector, wind, sounds, settings, railway, face;
 let viewer,
+  later,
   city,
   streamer,
   terrain,
@@ -138,14 +140,18 @@ function writeView() {
   if (!pendingHash || pendingHash === location.hash) return;
   lastWrite = performance.now();
   try {
-    history.replaceState(history.state, "", pendingHash);
+    // From here on the fragment keeps the date.
+    const url = new URL(location.href);
+    url.searchParams.delete("year");
+    url.hash = pendingHash;
+    history.replaceState(history.state, "", url);
   } catch (error) {
     // Embedded and background documents can lose access to History.
     if (error.name !== "SecurityError") throw error;
   }
 }
 function queueView() {
-  const hash = viewHash(pose.photo ? oldPose : pose, aspect());
+  const hash = viewHash(pose.photo ? oldPose : pose, aspect(), pose.photo ? oldYear : when.goal);
   if (hash === pendingHash) return;
   pendingHash = hash;
   // Limit history writes during continuous movement, including the last
@@ -157,7 +163,7 @@ function queueView() {
   }
 }
 
-function restoreView() {
+function restoreView(first) {
   clearTimeout(hashTimer);
   hashTimer = pendingHash = null;
   const view = parseView(location.hash);
@@ -173,7 +179,14 @@ function restoreView() {
   rotate(view.yaw, view.pitch);
   setZoom(viewZoom(pose, aspect(), view.fov));
   pose.zoom = zoomTarget;
+  when.set(view.year ?? (first && params.has("year") ? +params.get("year") : WALK));
   changed = true;
+}
+
+// The ground and the walls as one meets them on foot, with what came later.
+function survey() {
+  const town = extend(viewer.terrain, city, millPhase(pose));
+  terrain = later?.extend?.(town) ?? town;
 }
 
 let nextRipple = 0;
@@ -344,9 +357,12 @@ function wire() {
       if (cameras.enter(x, y, touch)) return null;
       const hit = walkHit(viewer, canvas, x, y);
       if (railway.pick(hit)) return null;
-      const dest = landing(hit, terrain);
+      // A later building or deck may stand before the town of 1878.
+      const newer = later?.pick?.(aim(viewer, canvas, x, y));
+      const front = newer && !(hit?.distance < newer.distance) ? newer : null;
+      const dest = landing(front ? front.face && front : hit, terrain);
       if (!dest) {
-        const site = buildingAt(hit, city, pose.earlyMill);
+        const site = front ? front.site : buildingAt(hit, city, pose.earlyMill);
         if (site) inspector.show(site, x);
       }
       return dest;
@@ -427,14 +443,14 @@ async function init() {
   const gables=unpack(await bytes("coast/"+city.tiles.find(id=>id.endsWith("_3"))+".bin"),viewer.material);
   wind = plume(viewer.scene);
   streamer = stream(viewer, city, invalidate, block, gables);
-  terrain = extend(viewer.terrain, city,millPhase(pose));
+  survey();
   $("millPhase").onchange=$("millGrade").onchange=()=>{
     if (pose.photo) comparison.close();
     const early=$("millPhase").value==="early";
     const frontageChanged=early!==pose.earlyMill;
     pose.earlyMill=early;
     pose.lowGrade=$("millGrade").value==="low";
-    terrain=extend(viewer.terrain,city,millPhase(pose));
+    survey();
     const url=new URL(location.href);
     if(early) url.searchParams.set("mill","early");
     else url.searchParams.delete("mill");
@@ -449,6 +465,14 @@ async function init() {
     else position(pose.x,pose.y);
     $("millPhase").dispatchEvent(new Event("millchange"));
   };
+  // The buildings raised after 1878. build.mjs sees whether their module is there.
+  const newer = LATER ? await import("./later/index.js") : null;
+  later = await newer?.createLater({ viewer, city, terrain, when, invalidate }) ?? null;
+  viewer.later = later;
+  if (later) survey();
+  when.on(() => {
+    dirty = changed = true;
+  });
   viewer.resize();
   cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate);
   inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site));
@@ -525,11 +549,12 @@ async function init() {
   $("spotReturn").onclick = () => spot.show(pose.photo);
   stand(landmarks[+params.get("stop") - 1] ?? landmarks[0]);
   visit(params.get("place"));
-  restoreView();
+  if (params.has("year")) when.set(+params.get("year"));
+  restoreView(true);
   if (!params.has("photo")) railway.show(params.get("engine"));
   updateUI();
   queueView();
-  window.addEventListener("hashchange", restoreView);
+  window.addEventListener("hashchange", () => restoreView());
   // A copy from the address bar can precede the next animation frame.
   window.addEventListener("blur", () => {
     queueView();

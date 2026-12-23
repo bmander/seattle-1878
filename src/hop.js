@@ -1,9 +1,6 @@
 import { Raycaster } from "three";
 
-// Pick the frontmost surface in the current walk, including streamed tiles.
-// Ignore the same alternate bank phase and distant proxies as the shader.
-export function walkHit(viewer, canvas, clientX, clientY) {
-  const { camera, scene } = viewer;
+export function aim({ camera }, canvas, clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
   const ray = new Raycaster();
   ray.setFromCamera(
@@ -15,6 +12,13 @@ export function walkHit(viewer, canvas, clientX, clientY) {
   );
   ray.near = camera.near;
   ray.far = camera.far;
+  return ray;
+}
+
+// Pick the frontmost surface in the current walk, including streamed tiles.
+// Ignore the same alternate bank phase and distant proxies as the shader.
+export function walkHit(viewer, canvas, clientX, clientY) {
+  const ray = aim(viewer, canvas, clientX, clientY), { scene } = viewer;
   const hits = [];
   scene.traverseVisible((mesh) => {
     if (!mesh.isMesh || !mesh.material.depthWrite || !mesh.layers.test(ray.layers)) return;
