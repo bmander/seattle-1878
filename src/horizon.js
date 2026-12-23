@@ -1,3 +1,4 @@
+import { grain } from "./noise.js";
 import { beacon, slopeState } from "./beacon.js";
 import { bounds as reach, growth, mask } from "./outskirts.js";
 import { lakeAt, lakes } from "./lakes.js";
@@ -32,21 +33,11 @@ vec3 skyAt(vec3 v) {
   return col;
 }
 `;
-const fractal = `
-float hash(vec2 p){
- vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
- q+=dot(q,q.yzx+33.33);
- return fract((q.x+q.y)*q.z);
-}
-float noise(vec2 p){
- vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
- return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
-}
-`;
 export const air = `
+// The evening haze lies low. Seen from the height of the print the air is clear.
+float clearAir(){return smoothstep(95.,200.,cameraPosition.y);}
 vec3 mist(vec3 col,vec3 delta,float level) {
- // The evening haze lies low. Seen from the height of the print the air is clear.
- float d=length(delta)*mix(1.,.12,smoothstep(95.,200.,cameraPosition.y));
+ float d=length(delta)*mix(1.,.12,clearAir());
  float w=dot(normalize(delta.xz+vec2(.0001)),vec2(-.84339,-.5373));
  float strand=.5+.5*sin(level*.046+sin(delta.x*.00064)*1.8+sin(delta.z*.0012));
  float basin=exp(-abs(level-46.)*.022);
@@ -462,7 +453,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     uniforms: { outskirts: world.outskirts, reach: world.reach },
     vertexShader: `varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     fragmentShader:
-      fractal +
+      grain +
       air +
       use +
       wild +
@@ -500,7 +491,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     gl_FragColor=vec4(mist((vec3(.064,.092,.125)+shrub*sampleTree.r*vec3(.098,.104,.07))*tone,p-cameraPosition,p.y+54.65),1.);
   }`,
   });
-  const patch = beacon(slope, scene, fractal + air + outskirts, { outskirts: world.outskirts, reach: world.reach });
+  const patch = beacon(slope, scene, grain + air + outskirts, { outskirts: world.outskirts, reach: world.reach });
   const forest = addGrove(scene, trees, patch.forest, stock), logged = addGrove(scene, trees, patch.grove);
   function slopes(photo) {
     const state = slopeState(photo);
@@ -550,7 +541,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
       vertexShader: `varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
       fragmentShader:
         cloud +
-        fractal +
+        grain +
         `
     uniform sampler2D reflection;
     uniform mat4 reflectionVP;

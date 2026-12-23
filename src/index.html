@@ -2,8 +2,18 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Seattle, 1878 · Denny Hill to Yesler’s Mill</title><link rel="icon" href="data:,"><style>/*CSS*/</style></head>
 <body>
-<main class="overlooking"><canvas id="world" aria-label="Walk through Seattle in 1878"></canvas>
-<img id="sheet" src="overlook/print.webp" fetchpriority="high" alt="Bird’s-eye view of Seattle, drawn by E. S. Glover in 1878" draggable="false">
+<main><canvas id="world" aria-label="Walk through Seattle in 1878"></canvas>
+<img id="sheet" fetchpriority="high" alt="Bird’s-eye view of Seattle, drawn by E. S. Glover in 1878" draggable="false">
+<script>{
+// Open on the print, ahead of the viewer. A link to a place, a photograph or a view goes straight there.
+const query = new URLSearchParams(location.search);
+const direct = ["place", "stop", "photo", "site", "map", "spot"].some((k) => query.has(k)) ||
+  query.get("ui") === "0" || query.get("intro") === "0" || location.hash.startsWith("#lat=");
+if (!direct) {
+  document.querySelector("main").className = "overlooking";
+  document.getElementById("sheet").src = "overlook/print.webp";
+}
+}</script>
 <canvas id="sheetInk" hidden aria-hidden="true"></canvas>
 <div id="activeFits"></div>
 <div id="buildingPins"></div>

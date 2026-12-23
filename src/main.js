@@ -10,7 +10,8 @@ import { walkHit, landing } from "./hop.js";
 import { buildingInspector } from "./inspector.js";
 import { millPhase, millSettings } from "./mill.js";
 import { monitor } from "./monitor.js";
-import { descent, overlook } from "./overlook.js";
+import { overlook } from "./overlook.js";
+import { descent } from "./photoGeometry.js";
 import { placeName } from "./placeName.js";
 import { findPlace, landmarks } from "./places.js";
 import { createViewer } from "./scene.js";
@@ -45,13 +46,19 @@ let viewer,
 function invalidate() {
   dirty = true;
 }
+// The controls stand back during a flight, but not for a hop.
+function setFlight(next) {
+  flight = next;
+  const { classList } = document.querySelector("main");
+  classList.toggle("inFlight", !!next && !next.hop);
+  classList.toggle("landing", !!next?.overlook);
+}
 function flyTo(target, animate) {
   const from = viewer.camera;
   const distance = from.position.distanceTo(target);
-  flight = animate && !reducedMotion.matches
+  setFlight(animate && !reducedMotion.matches
     ? { from: from.clone(), start: null, duration: 540 + Math.min(650, distance * 5), t: 0 }
-    : null;
-  document.querySelector("main").classList.toggle("inFlight", !!flight);
+    : null);
 }
 function setZoom(value) {
   zoomTarget = Math.abs(value - 1) < 1e-6 ? 1 : clamp(value, 0.65, 5);
@@ -138,7 +145,7 @@ function writeView() {
   }
 }
 function queueView() {
-  if (pose.overlook) return;
+  if (opening) return;
   const hash = viewHash(pose.photo ? oldPose : pose, aspect());
   if (hash === pendingHash) return;
   pendingHash = hash;
@@ -156,11 +163,12 @@ function restoreView() {
   hashTimer = pendingHash = null;
   const view = parseView(location.hash);
   if (!view || !terrain.valid(view.x, view.y) || !Number.isFinite(terrain.height(view.x, view.y))) return;
+  opening?.close();
+  opening = null;
   if ($("spotList").open) $("spotList").close();
   if (pose.photo) comparison.close();
   if ($("atlas").open) $("atlas").close();
-  flight = null;
-  document.querySelector("main").classList.remove("inFlight");
+  setFlight(null);
   keys.clear();
   input.reset();
   if (Math.hypot(pose.x-view.x, pose.y-view.y) > .001) position(view.x, view.y);
@@ -184,10 +192,7 @@ function frame(now) {
   if(flight) {
     flight.start ??= now;
     flight.t = Math.min(1,(now-flight.start)/flight.duration);
-    if(flight.t>=1) {
-      flight=null;
-      document.querySelector('main').classList.remove('inFlight','landing');
-    }
+    if(flight.t>=1) setFlight(null);
     invalidate();
   }
   // Ease in log focal length so a wheel notch has the same relative
@@ -209,13 +214,13 @@ function frame(now) {
       d = (dt * (k("shift") ? 5.6 : 2.5)) / Math.max(1, Math.hypot(f, r));
     move(d * (c * f + sn * r), d * (sn * f - c * r));
   }
-  if (opening?.open) {
+  if (opening) {
     if (dirty) {
-      pose.overlook = opening.camera();
-      viewer.draw(pose, 0);
+      viewer.draw({ ...pose, walk: false, overhead: true, overlook: opening.camera() }, 0);
       dirty = false;
     }
-    if (opening.tick(now)) viewer.develop(opening.develop);
+    const share = opening.tick(now);
+    if (share !== null) viewer.develop(share);
     requestAnimationFrame(frame);
     return;
   }
@@ -316,7 +321,7 @@ function wire() {
   canvas.addEventListener(
     "wheel",
     (e) => {
-      if (opening?.open || flight || pose.photo || e.ctrlKey || e.metaKey || document.querySelector("dialog[open]")) return;
+      if (flight || pose.photo || e.ctrlKey || e.metaKey || document.querySelector("dialog[open]")) return;
       // Browsers report mouse wheels and trackpads in lines, pages or pixels.
       const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? canvas.clientHeight : 1;
       if (!e.deltaY) return;
@@ -326,7 +331,7 @@ function wire() {
     { passive: false },
   );
   input = walkInput(canvas, {
-    enabled: () => !opening?.open && !flight && !pose.photo && pose.walk,
+    enabled: () => !flight && !pose.photo && pose.walk,
     hover: cameras.hover,
     zoom: () => pose.zoom,
     setZoom(value) {
@@ -356,7 +361,7 @@ function wire() {
     },
   });
   window.onkeydown = (e) => {
-    if (opening?.open && !["m", "f"].includes(e.key.toLowerCase())) return;
+    if (opening && e.key.toLowerCase() !== "f") return;
     if(flight && !flight.hop)return;
     if (!e.repeat && e.key.toLowerCase() === "p" && !document.querySelector("dialog[open]")) {
       if(e.shiftKey)comparison.related();
@@ -395,28 +400,25 @@ function wire() {
 // Down from the print to a spot in the town.
 function land(place) {
   const from = viewer.camera.clone(), { margin } = opening.camera();
-  pose.overlook = null;
+  opening = null;
   stand(place);
-  if (!reducedMotion.matches) {
-    flight = descent(from, margin, pose);
-    document.querySelector("main").classList.add("inFlight");
-  } else document.querySelector("main").classList.remove("landing");
-  invalidate();
+  if (!reducedMotion.matches) setFlight(descent(from, margin, pose));
 }
-// A link to a place, a photograph or a view goes straight there.
-const direct = ["place", "stop", "photo", "site", "map", "spot"].some((k) => params.has(k)) ||
-  params.get("ui") === "0" || params.get("intro") === "0" || !!parseView(location.hash);
 async function init() {
   settings = settingsMenu();
   if (params.get("ccd") === "0") $("film").checked = false;
-  if (direct) document.querySelector("main").classList.remove("overlooking");
-  else opening = overlook({ reduced: reducedMotion.matches, onSpot: land });
-  $("overlook").hidden = $("sheet").hidden = direct;
-  $("loading").hidden = !direct;
-  // The bar follows the bytes as they come.
-  let loaded = 0;
-  const total = 8;
-  const step = (load) => load.then((data) => (opening?.status("Building the town of 1878…", ++loaded / total), data));
+  // index.html has decided whether this visit opens on the print.
+  if (document.querySelector("main").classList.contains("overlooking"))
+    opening = overlook({ reduced: reducedMotion.matches, onSpot: land });
+  else $("loading").hidden = false;
+  let loaded = 0, loads = 0;
+  const step = (load) => {
+    loads++;
+    return load.then((data) => {
+      opening?.progress(++loaded / loads);
+      return data;
+    });
+  };
   const [grounds, base, info, shore, ranges, slope, probe] = await Promise.all([
     ...[
       "grounds.bin",
@@ -544,14 +546,10 @@ async function init() {
   new ResizeObserver(resize).observe(canvas);
   canvas.addEventListener("webglcontextrestored", resize);
   $("loading").hidden = true;
-  if (opening) {
-    opening.status("Laying the town over the print…", 1);
-    await opening.ready({
-      canvas,
-      terrain: () => terrain,
-      name: ([x, y]) => placeName({ x, y, z: terrain.height(x, y) }, terrain),
-    });
-  }
+  await opening?.ready({
+    terrain: () => terrain,
+    name: ([x, y]) => placeName({ x, y, z: terrain.height(x, y) }, terrain),
+  });
   if (params.has("debug"))
     window.study = {
       viewer,

@@ -28,7 +28,9 @@ function page(source, name, slot, data) {
 // Name a script by its contents, so a cached copy never outlives a release.
 const versioned = (name) =>
   name + "?v=" + createHash("sha256").update(read(dir + name)).digest("hex").slice(0, 10);
-for (const f of ["grounds.bin", "university.jpg"]) copy("public/" + f, dir + f);
+copy("public/grounds.bin", dir + "grounds.bin");
+mkdir(dir + "overlook", { recursive: true });
+copy("public/overlook/print.webp", dir + "overlook/print.webp");
 for (const [font, weight, file] of [
   ["source-serif-4", 400, "serif"],
   ["manrope", 600, "sans"],
@@ -52,16 +54,18 @@ const result = await build({
 });
 const js = result.outputFiles[0].text;
 write(dir + "viewer.js", js);
+const { sheet, aspect } = readJSON("public/overlook/camera.json");
+const sheetRule = ":root{" + Object.entries({ ...sheet, aspect }).map(([k, v]) => `--sheet-${k}:${v}`).join(";") + "}\n";
 const html = read("src/index.html", "utf8").replace(
   "/*CSS*/",
   () =>
-    read("node_modules/leaflet/dist/leaflet.css", "utf8") + "\n" + read("src/style.css", "utf8"),
+    read("node_modules/leaflet/dist/leaflet.css", "utf8") + "\n" + sheetRule + read("src/style.css", "utf8"),
 );
 write(
   dir + "index.html",
   html.replace("<script>/*APP*/</script>", `<script src="${versioned("viewer.js")}"></script>`),
 );
-for (const folder of ["sound", "coast", "survey", "distance", "overlook"])
+for (const folder of ["sound", "coast", "survey", "distance"])
   cpSync("public/" + folder, dir + folder, { recursive: true });
 
 // Share the decoded walking surfaces with the street section. Embed the

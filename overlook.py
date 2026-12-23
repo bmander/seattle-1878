@@ -8,45 +8,40 @@ This fits the nearest one to the corners of glover/ties*.json, then stores how f
 each part of the print lies from it. The viewer bends the first picture of the model
 by that much, and lets go of it on the way down to the street.
 """
-import gzip
 import json
 import math
 
 import numpy as np
-from scipy.interpolate import RegularGridInterpolator
 from scipy.optimize import least_squares
 
+import fit_south
 import glover
+import houses
 
 here = glover.here
 out = here/'public/overlook'
-# Points besides the street corners: print pixel, and place x, y, z in the town.
-EXTRA = json.loads((here/'overlook.json').read_text())
-WIDE, HIGH = EXTRA['scan']
+WIDE, HIGH = 9536, 5936
+# The picture on the sheet without its margins, and where the eye should rest when
+# the screen does not take in all of it, as fractions of the scan.
+SHEET = dict(left=.0265, right=.9735, top=.04, bottom=.8385, x=.6, y=.56)
 SPREAD = 1100          # reach of one corner in the correction, in print pixels
 STIFF = 3
 COLUMNS, ROWS = 64, 48
-LINE = np.array(EXTRA['horizon'], float)
+# The horizon as drawn, and its weight against the corners.
+LINE = np.array([[x, 2290] for x in (400, 1900, 3400, 4900, 6400, 7900, 9300)], float)
+LEVEL = 3
 
 
 def ground():
     """Corners on the ground of the model, and where the print has them."""
-    city = json.loads(gzip.open(here/'public/coast/index.gz').read())
-    xs, ys, grid = [np.array(city[k], float) for k in ('xs', 'ys', 'grid')]
-    level = RegularGridInterpolator((ys, xs), grid)
     tie = glover.tie()
-    x, y = tie.town.T
-    z = level(np.c_[np.clip(y, ys[0], ys[-1]), np.clip(x, xs[0], xs[-1])])
-    z = np.where(x < xs[0], np.minimum(z, -51.5), z)
-    return np.c_[x, y, z], tie.print
+    # Without a height of their own: the wharves and the made ground at the tide.
+    z = [-51.5 if (h := houses.ground(*p)) is None else h for p in tie.town]
+    return np.c_[tie.town, z], tie.print
 
 
 def axes(yaw, pitch, roll):
-    forward = np.array([math.cos(yaw)*math.cos(pitch), math.sin(yaw)*math.cos(pitch), math.sin(pitch)])
-    right = np.array([math.sin(yaw), -math.cos(yaw), 0])
-    up = np.cross(right, forward)
-    c, s = math.cos(roll), math.sin(roll)
-    return np.array([c*right+s*up, c*up-s*right, forward])
+    return np.array(fit_south.axes(yaw, pitch, roll))
 
 
 def project(p, points):
@@ -61,12 +56,12 @@ def skyline(p, across):
     return HIGH/2+p[6]*(a*right[2]+forward[2])/up[2]
 
 
-def solve(points, marks, weight):
+def solve(points, marks):
     scale = np.array([100, 100, 100, .1, .1, .1, 1000])
     def gaps(v):
         p = v*scale
-        level = (skyline(p, LINE[:, 0])-LINE[:, 1])/40*EXTRA['horizon_weight']
-        return np.r_[((project(p, points)-marks)*weight[:, None]/40).ravel(), level]
+        level = (skyline(p, LINE[:, 0])-LINE[:, 1])/40*LEVEL
+        return np.r_[((project(p, points)-marks)/40).ravel(), level]
     best = None
     for yaw in (.2, .6):
         for far in (1200, 2200):
@@ -82,30 +77,26 @@ def bend(points, marks, camera):
     """Smooth gaps from the print to the camera on a grid over the scan, as fractions of it."""
     gaps = project(camera, points)-marks
     # The sky moves up and down with the horizon.
+    level = skyline(camera, LINE[:, 0])-LINE[:, 1]
     for lift in (0, 550, 1100, 1650, 2200):
-        level = skyline(camera, LINE[:, 0])-LINE[:, 1]
         marks = np.vstack([marks, LINE-[0, lift]])
         gaps = np.vstack([gaps, np.c_[0*level, level]])
     def kernel(p, q):
         return np.exp(-(np.linalg.norm(p[:, None]-q[None], axis=2)/SPREAD)**2/2)
-    w = np.linalg.solve(kernel(marks, marks)+STIFF*np.eye(len(marks)), gaps)
-    left = np.linalg.norm(kernel(marks, marks)@w-gaps, axis=1)
+    near = kernel(marks, marks)
+    w = np.linalg.solve(near+STIFF*np.eye(len(marks)), gaps)
+    left = np.linalg.norm(near@w-gaps, axis=1)
     x, y = np.meshgrid(np.linspace(0, WIDE, COLUMNS), np.linspace(0, HIGH, ROWS))
     grid = kernel(np.c_[x.ravel(), y.ravel()], marks)@w/[WIDE, HIGH]
     # Nothing to bend toward past the edges of the picture.
-    side = np.clip((np.minimum(x/WIDE-.0265, .9735-x/WIDE)/.09).ravel(), 0, 1)
+    side = np.clip((np.minimum(x/WIDE-SHEET['left'], SHEET['right']-x/WIDE)/.09).ravel(), 0, 1)
     grid[:, 0] *= side*side*(3-2*side)
     return grid, np.linalg.norm(gaps, axis=1), left
 
 
 def main():
     points, marks = ground()
-    weight = np.ones(len(points))
-    if EXTRA['marks']:
-        points = np.vstack([points, [m['place'] for m in EXTRA['marks']]])
-        weight = np.r_[weight, [m.get('weight', 1) for m in EXTRA['marks']]]
-        marks = np.vstack([marks, [m['at'] for m in EXTRA['marks']]])
-    camera = solve(points, marks, weight)
+    camera = solve(points, marks)
     print('horizon', skyline(camera, LINE[:, 0]).round(), 'drawn at', LINE[:, 1])
     grid, before, after = bend(points, marks, camera)
     print('eye', camera[:3].round(), 'median gap', round(np.median(before)), 'px, bent', round(np.median(after)),
@@ -113,7 +104,7 @@ def main():
     out.mkdir(exist_ok=True)
     (out/'camera.json').write_text(json.dumps(dict(
         cam=camera[:3].round(2).tolist(), axes=axes(*camera[3:6]).round(6).tolist(),
-        fov=round(math.degrees(2*math.atan(WIDE/2/camera[6])), 4), aspect=WIDE/HIGH,
+        fov=round(math.degrees(2*math.atan(WIDE/2/camera[6])), 4), aspect=WIDE/HIGH, sheet=SHEET,
         columns=COLUMNS, rows=ROWS, bend=grid.round(5).ravel().tolist()), separators=(',', ':'))+'\n')
     if (glover.cache/'full.jpg').exists():
         import cv2

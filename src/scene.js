@@ -1,6 +1,6 @@
 import { walkFov } from "./viewHash.js";
-import { photoLens, travel } from "./photoGeometry.js";
-import { bendMap, descend } from "./overlook.js";
+import { descend, photoLens, travel } from "./photoGeometry.js";
+import { bendMap } from "./sheet.js";
 import { streetField } from "./streetField.js";
 import { horizon, wharfSkyline } from "./horizon.js";
 import { builtLater } from "./beacon.js";
@@ -363,7 +363,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     shadeContacts: { value: true },
     pixel: { value: new T.Vector2() },
     amount: { value: 1 },
-    // The opening from the point of view of the print, in overlook.js.
+    // The opening from the point of view of the print. See overlook.js and sheet.js.
     develop: { value: 1 },
     bend: { value: 0 },
     bendMap: { value: bendMap() },
@@ -413,7 +413,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     camera.clearViewOffset();
     camera.aspect = canvas.clientWidth / (canvas.clientHeight || 1);
     const panorama =
-      !!pose.overlook || pose.y > 88 ||
+      pose.y > 88 ||
       [74, 79, 22, 75, 13, 14, 16, 12, 20, 27, 56, 90, 23, 25, 44, 47, 58, 18, 28, 30, 35, 17, 76, 10, 57, 42].includes(
         pose.photo?.j,
       );
@@ -424,7 +424,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       ? panorama
         ? 1
         : 0
-      : pose.overhead || pose.overlook ? 1 : T.MathUtils.smoothstep(pose.y, 88, 244);
+      : pose.overhead ? 1 : T.MathUtils.smoothstep(pose.y, 88, 244);
     material.uniforms.acrossLivery.value = pose.photo?.j === 18 && material.uniforms.earlyMill.value;
     material.uniforms.hillCut.value =
       [1, 21].includes(pose.photo?.j) && document.getElementById("cutaway").checked;
@@ -487,7 +487,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     const aloft = pose.overlook ? 1 : flight?.overlook ? 1 - flight.t : 0;
     if (aloft) {
       shared = true;
-      camera.near = pose.overlook ? 200 : Math.max(.3, 200 * (1 - flight.t) ** 5);
+      camera.near = Math.max(.3, 200 * aloft ** 5);
       camera.far = 205000;
       material.uniforms.visibility.value = Math.max(material.uniforms.visibility.value, T.MathUtils.smoothstep(aloft, .1, .5));
     }
@@ -498,19 +498,14 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       m.visible =
         (panorama || aloft || (pose.x > -330 && pose.y > -325) || atStrand) && !(clearCupola && m.name === "Woodland");
     camera.updateProjectionMatrix();
-    uniforms.bend.value = uniforms.margin.value = 1;
-    if (pose.overlook) {
-      uniforms.margin.value = pose.overlook.margin;
-      uniforms.sheet.value.set(...pose.overlook.frame);
-    } else if (flight?.overlook) {
-      descend(camera, flight);
-      uniforms.bend.value = 1 - T.MathUtils.smoothstep(flight.t, 0, .45);
-    } else {
-      uniforms.bend.value = 0;
-      if(flight) travel(camera,flight);
-    }
-    cameras?.draw(!!pose.overlook || !pose.walk || !!pose.photo || !!flight);
-    const surface = moving && !flight?.overlook ? motionTarget : target;
+    if (flight) (flight.overlook ? descend : travel)(camera, flight);
+    // The bend to the print eases off on the way down.
+    uniforms.bend.value = aloft && 1 - T.MathUtils.smoothstep(1 - aloft, 0, .45);
+    uniforms.margin.value = pose.overlook?.margin ?? 1;
+    if (pose.overlook) uniforms.sheet.value.set(...pose.overlook.frame);
+    cameras?.draw(!pose.walk || !!pose.photo || !!flight);
+    // Leave the still picture at its full sharpness, as long as it is bent.
+    const surface = moving && (software || !uniforms.bend.value) ? motionTarget : target;
     uniforms.capture.value = surface.texture;
     uniforms.shadeContacts.value = !moving;
     uniforms.sceneDepth.value = moving ? null : target.depthTexture;
@@ -519,7 +514,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     const u = material.uniforms;
     u.seaPass.value = 0;
     u.seaTime.value = performance.now() * 0.00037;
-    if (!flight && pose.walk && !pose.photo && !pose.overlook && ((pose.x < -370 && pose.y < -282) || (atStrand && pose.x < -345))) {
+    if (!flight && pose.walk && !pose.photo && ((pose.x < -370 && pose.y < -282) || (atStrand && pose.x < -345))) {
       mirror.copy(camera);
       mirror.layers.disable(1);
       mirror.position.y = 2 * -54.65 - camera.position.y;
