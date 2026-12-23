@@ -1,7 +1,8 @@
 import { walkFov } from "./viewHash.js";
 import { photoLens, travel } from "./photoGeometry.js";
 import { streetField } from "./streetField.js";
-import { headlamp, horizon, wharfSkyline } from "./horizon.js";
+import { headlamp } from "./headlamp.js";
+import { horizon, wharfSkyline } from "./horizon.js";
 import { builtLater } from "./beacon.js";
 import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";

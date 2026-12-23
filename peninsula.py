@@ -256,7 +256,7 @@ def build(t,frame,register,barrier,cp,g):
   for dh in (.52,1):pole(23,(u,v,z+dh),(A,D,z+dh),.05,None,4)
   stop((u+A)/2,(v+D)/2,abs(A-u)+.1,abs(D-v)+.1)
  # Narrow-gauge track. Rails three feet apart, laid along a smooth line.
- from railways import CROSSOVER,LEAD,SIDING,THROUGH,smooth,wharf_track
+ from railways import CROSSOVER,LEAD,SIDING,THROUGH,beside,smooth,wharf_track
  def track(line,ties=True):
   for (u,v,H),(A,D,K) in zip(line,line[1:]):
    length=hypot(A-u,D-v)
@@ -289,12 +289,6 @@ def build(t,frame,register,barrier,cp,g):
     # Timber braces between the bents stop above the lower deck.
     pole(22,on(0,l,-.56),on(length,l,max(-4.57,z+.3-H)),.115,None,4)
     pole(22,on(0,l,max(-4.57,z+.3-H)),on(length,l,-.56),.115,None,4)
- def beside(line,l):
-  result=[]
-  for i,(u,v,H) in enumerate(line):
-   a=line[max(0,i-1)];b=line[min(i+1,len(line)-1)];n=hypot(b[0]-a[0],b[1]-a[1])
-   result.append((u-(b[1]-a[1])/n*l,v+(b[0]-a[0])/n*l,H))
-  return result
  track([p for p in way if p[0]>-227.1])
  # A switch, then two tracks to the end.
  for side in (-1,1):track(wharf_track(way,side))
@@ -305,7 +299,7 @@ def build(t,frame,register,barrier,cp,g):
   deck(u-(A-u)*e,v-(D-v)*e,A+(A-u)*e,D+(D-v)*e,11,z,None,True)
  # Three tracks on the low deck, joined at the yard. Their number is from AQ.
  for l in (-3.2,0,3.2):
-  line=beside([(*p,z) for p in lower],l)
+  line=beside([(*p,z) for p in lower],[l]*len(lower))
   track(smooth([(-24,-376.6 if l<0 else -374.6,z),(-44,-370.2+l*.5,z)]+line[:1],5)[:-1]+line,False)
  # The raised coal track of AS. It climbs from the yard beside the pool and
  # ends in the air above the plank street. AQ of 1883 shows it as well.

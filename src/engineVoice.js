@@ -1,3 +1,4 @@
+import { clamp } from "./maths.js";
 // The voice of a steam locomotive, sample by sample. Runs in an audio worklet,
 // and in plain Node for the tests. Every sound starts from what the machine does:
 // the exhaust from the angle of the cranks, the wheels from the joints in the rail,
@@ -7,7 +8,7 @@
 // bell, whistle and safety valve on top of the boiler.
 const TAU = Math.PI * 2;
 const { sin, cos, exp, abs, min, max, tanh, floor, tan } = Math;
-const clamp = (x, a = 0, b = 1) => min(b, max(a, x));
+const JOINT = 7.3; // metres of rail between two joints
 
 // A state variable filter: band, low and high from one pass.
 class Band {
@@ -73,7 +74,7 @@ export const quiet = () => ({
 });
 
 export class EngineVoice {
-  constructor(rate, spec) {
+  constructor(rate, { bore = 0.25, stack = 2.6, pitch = 440, bell = 1000, wheels = [1, 2, 3], cars = [] }) {
     this.rate = rate;
     this.now = quiet();
     this.to = quiet();
@@ -84,11 +85,6 @@ export class EngineVoice {
     this.time = 0;
     this.pink = [0, 0, 0];
     this.sounds = [];
-    this.fit(spec);
-  }
-  fit({ drivers = 0.45, bore = 0.25, stack = 2.6, pitch = 440, bell = 1000, wheels = [1, 2, 3], cars = [], joint = 7.3 }) {
-    const { rate } = this;
-    Object.assign(this, { drivers, bore, joint });
     // The stack and smokebox ring like a stopped pipe of hot steam, about 470 m/s.
     const base = 470 / (4 * stack);
     this.pipe = [
@@ -101,6 +97,8 @@ export class EngineVoice {
     this.thump = 0;
     this.env = 0;
     this.puff = 0;
+    this.puffAge = 9; // seconds since the last one
+    this.boom = 0; // of the timber under the joints
     this.lastQuarter = 0;
     // No engine is quite square. Each of the four beats has its own weight.
     this.square = [1, 0.84, 0.95, 0.77];
@@ -211,7 +209,7 @@ export class EngineVoice {
       }
       // Pressure in the exhaust passage: a quick rise, then it runs out of the nozzle.
       const drain = 5.5 + 11 * abs(this.turns) + 5 * (1 - this.puff);
-      this.puffAge = (this.puffAge ?? 9) + dt;
+      this.puffAge += dt;
       const rise = 1 - exp(-this.puffAge * (90 + 260 * abs(this.turns)));
       const age = this.puffAge * drain;
       const flow = this.puff * rise * exp(-age * 0.85) * (this.puffAge < 1.5);
@@ -238,22 +236,22 @@ export class EngineVoice {
       if (v > 0.05 && (this.metres < this.clear[0] || this.metres >= this.clear[1])) {
         let low = -Infinity, high = Infinity;
         for (const w of this.wheels) {
-          const a = floor((this.metres + w.x) / this.joint);
+          const a = floor((this.metres + w.x) / JOINT);
           if (w.last !== undefined && a !== w.last) {
             const jolt = w.k * (w.car ? now.train : 1) * min(1.1, 0.12 + v * 0.12) * (0.75 + 0.25 * white);
             this.rail.hit(jolt * 0.8);
-            this.boom = (this.boom ?? 0) + jolt * (0.35 + 1.3 * now.trestle);
+            this.boom += jolt * (0.35 + 1.3 * now.trestle);
           }
           w.last = a;
-          low = max(low, a * this.joint - w.x);
-          high = min(high, (a + 1) * this.joint - w.x);
+          low = max(low, a * JOINT - w.x);
+          high = min(high, (a + 1) * JOINT - w.x);
         }
         this.clear[0] = low;
         this.clear[1] = high;
       }
       g += this.rail.run() * 0.75 + this.rod.run() * 0.8 + this.link.run() * 0.8 + this.knockRing.run() * 0.9;
-      const boom = (this.boom ?? 0);
-      this.boom = boom * (1 - dt * 260);
+      const { boom } = this;
+      this.boom *= 1 - dt * 260;
       const rumble = pink * min(1, v * 0.11);
       g += (this.roll[0].run(rumble) * (1.2 + now.trestle) + this.roll[1].run(rumble) * 0.7 + this.roll[2].run(rumble) * 0.18) * 0.8;
       const planks = boom * 0.3 + rumble * 0.5 * now.trestle;
@@ -331,7 +329,6 @@ if (typeof registerProcessor === "function")
       super();
       this.voice = new EngineVoice(sampleRate, processorOptions);
       this.port.onmessage = ({ data }) => {
-        if (data.fit) this.voice = new EngineVoice(sampleRate, data.fit);
         if (data.set) this.voice.set(data.set);
         for (const [name, level, wait] of data.strike ?? []) this.voice.strike(name, level, wait);
         if (data.end) this.done = true;

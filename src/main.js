@@ -29,7 +29,7 @@ const $ = (id) => document.getElementById(id),
   touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let comparison, oldPose, cameras, flight, inspector, wind, moveListener, settings, railway;
+let comparison, oldPose, cameras, flight, inspector, wind, sounds, settings, railway;
 let viewer,
   city,
   streamer,
@@ -224,9 +224,9 @@ function frame(now) {
     const fast =
       !!flight || streamer.stats.waiting > 0 && (!railway.aboard || viewer.software) ||
       (!pose.photo && pose.zoom !== zoomTarget) ||
-      !!(r || f || turn || input.active && !railway.aboard) || railway.coarse && !!railway.aboard;
+      !!(r || f || turn || input.active && !railway.aboard) || railway.coarse;
     viewer.draw(pose, +$("film").checked, fast, flight, cameras);
-    moveListener?.();
+    sounds.move();
     if (!pose.photo && !flight) inspector.draw();
     dirty = changed = false;
     settle = fast ? now + 180 : 0;
@@ -446,11 +446,11 @@ async function init() {
   viewer.resize();
   cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate);
   inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site));
-  moveListener=soundControls(viewer,city,terrain,block.getObjectByName("base"));
+  sounds=soundControls(viewer,city,terrain,block.getObjectByName("base"));
   railway = driving({
-    viewer, city, pose, canvas, params, reducedMotion,
+    viewer, city, pose, canvas, reducedMotion,
     terrain: () => terrain,
-    sound: () => moveListener?.field?.() ?? null,
+    sound: sounds.field,
     api: {
       invalidate, rotate,
       still() {

@@ -1,15 +1,15 @@
 import { Quaternion, Vector3 } from "three";
+import { bellSwing } from "./engines.js";
 import { quiet } from "./engineVoice.js";
+import { clamp } from "./maths.js";
 // Places the voices of the locomotives in the evening. Each engine near enough to
 // hear is one worklet with four outputs. Each output has its own place on the
 // machine, its own distance and its own share of the air between.
 const { abs, exp, floor, max, min, PI, sign, sqrt } = Math;
-const clamp = (x, a = 0, b = 1) => min(b, max(a, x));
 
 const MOST = 3;
 const NEAR = 90, FAR = 700; // metres, for an engine at rest and for one at work
 const PATIENCE = 4; // seconds before a distant voice is let go
-const SWING = 5.2; // the bell in engineModel swings as sin(time * SWING)
 const RATE = 1 / 60;
 
 // In the order of the outputs of the voice. ref is the distance in metres where
@@ -30,24 +30,22 @@ const blows = { bell: 0.27, door: 0.2, log: 0.4, crash: 0.45 };
 
 // What the voice has to know of the build of an engine and its train.
 function build({ spec, model }) {
-  const { look = {}, places } = model, { boiler = [1.6, 0.45], axles = [3.7, 2.2], truck = [] } = look;
-  const { kind, count, length, gap, load } = spec.cars;
-  const under = kind === "coach" ? [-3.75, -2.65, 2.65, 3.75] : [-0.85, 0.85];
-  const cars = [];
+  const { boiler, axles, truck = [] } = spec.look, { count, length, gap, load } = spec.cars, cars = [];
+  const under = spec.cars.trucks.flatMap((s) => spec.cars.axles.map((a) => s + a));
   for (let i = 0; i < count; i++)
     for (const s of under) {
       const back = i * (length + gap) + length / 2 + s;
       cars.push([-back, (load ? 0.9 : 0.7) / (1 + back / 7)]);
     }
   return {
-    drivers: spec.drivers, bore: spec.bore, stack: places.stack.y - boiler[0] + boiler[1],
+    bore: spec.bore, stack: model.places.stack.y - boiler[0] + boiler[1],
     pitch: spec.whistle.pitch, bell: spec.bell, wheels: [...axles, ...truck], cars,
   };
 }
 
 // What the machine does now, in the words of the voice.
-function listen({ spec, loco, trestle = 0 }, state, held) {
-  const { ctl, feeding = [], wrecked } = loco;
+function listen({ spec, loco, trestle }, state, held) {
+  const { ctl, feeding, wrecked } = loco;
   const p = loco.pressure / spec.pressure, chest = clamp(loco.chest / spec.pressure);
   let injector = 0, pump = 0;
   for (let i = 0; i < feeding.length; i++)
@@ -86,7 +84,7 @@ function listen({ spec, loco, trestle = 0 }, state, held) {
 
 // The blows that belong to an event of the locomotive, as [name, level, wait].
 export function strikesFor(type, detail, spec) {
-  const wood = spec?.fuel.name === "cordwood", k = detail ?? 1;
+  const wood = spec.fuel.name === "cordwood", k = detail ?? 1;
   switch (type) {
     case "stoke": return wood ? [["log", 0.8, 0], ["log", 0.6, 0.27], ["log", 0.75, 0.6]] : [["scoop", 1, 0], ["tip", 1, 0.55]];
     case "noFuel": return wood ? [] : [["scoop", 0.5, 0]];
@@ -195,7 +193,7 @@ class Voice {
   // The clapper meets the bell at each end of its swing.
   ring(on, dt, time) {
     this.swing += ((on ? 1 : 0) - this.swing) * min(1, dt * 2.4);
-    const k = floor(((time + 0.12) * SWING) / PI - 0.5), wait = ((k + 0.5) * PI) / SWING - time;
+    const k = floor(((time + 0.12) * bellSwing) / PI - 0.5), wait = ((k + 0.5) * PI) / bellSwing - time;
     if (k === this.stroke) return;
     this.stroke = k;
     if (on && this.swing > 0.15 && wait > -0.1) this.strike("bell", (k % 2 ? 0.8 : 1) * this.swing, max(0, wait));
@@ -218,16 +216,16 @@ class Voice {
 }
 
 // getField gives { ctx, mix, camera }, or null while nothing can be heard.
-export function engineSounds(getField, url = "engine-voice.js") {
+export function engineSounds(getField) {
   const voices = new Map(), modules = new WeakMap();
-  let alive = 0, clock = 0;
+  let alive = 0;
   // The worklet is fetched when the first engine comes within hearing.
   function ready(ctx) {
     if (!modules.has(ctx)) {
       modules.set(ctx, false);
       const fail = (error) => console.warn("Engine sounds unavailable", error);
       if (!ctx.audioWorklet || typeof AudioWorkletNode === "undefined") fail("No AudioWorklet");
-      else ctx.audioWorklet.addModule(url).then(() => modules.set(ctx, true), fail);
+      else ctx.audioWorklet.addModule("engine-voice.js").then(() => modules.set(ctx, true), fail);
     }
     return modules.get(ctx);
   }
@@ -255,8 +253,7 @@ export function engineSounds(getField, url = "engine-voice.js") {
   return {
     // time is the clock that engineModel.show is given, so that ear and eye agree.
     update(engines, dt, time) {
-      clock = time ?? clock + dt;
-      const field = getField?.();
+      const field = getField();
       if (!field) return;
       const { ctx, camera } = field;
       inverse.copy(camera.quaternion).invert();
@@ -278,13 +275,12 @@ export function engineSounds(getField, url = "engine-voice.js") {
         }
         voice.place(engine, camera, dt);
         voice.tell(engine, dt);
-        voice.ring(loco.ctl.bell, dt, clock);
+        voice.ring(loco.ctl.bell, dt, time);
       }
     },
     // A single blow: bell, door, latch, valve, link, log, scoop, tip or crash.
     strike(engine, name, level, wait) {
       voices.get(engine.spec.key)?.strike(name, level, wait);
     },
-    get voices() { return voices.size; },
   };
 }

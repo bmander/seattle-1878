@@ -1,32 +1,14 @@
 import * as T from "three";
+import { bellSwing, psi } from "./engines.js";
+import { randomSeries } from "./evening.js";
+import { wrap } from "./maths.js";
 import { drawing, engineMaterial, glowMaterial, plate, shop } from "./workshop.js";
 // The three engines and their cars, plank by plank. Each stands in its own frame:
 // s forward from the rear coupler, l to the left, z up from the rail. The types,
 // wheels and cylinders follow the sources in the README. The rest is an estimate
 // after common practice of the 1870s.
 const { PI, cos, sin, min, max, atan2, hypot, sqrt, abs } = Math;
-const psi = 6.895;
-
-export const shapes = {
-  bode: {
-    floor: 0.98, back: 2.2, cab: [0.7, 2.62], half: 1.02, boiler: [1.62, 0.43, 4.45], smoke: 5.02,
-    stack: ["balloon", 4.74, 3.62], dome: 3.35, bell: 4.12, axles: [3.75, 2.95, 2.15], main: 1, cylinder: 4.7,
-    saddle: true, frame: "red", rim: "red", cab_paint: "walnut", trim: "gold", roof: "black",
-    letters: "GEO. C. BODE", number: "BALDWIN LOCOMOTIVE WORKS|No. 3603|PHILADELPHIA · 1874",
-  },
-  denny: {
-    floor: 1.15, back: 3.35, cab: [1.6, 3.8], half: 1.06, boiler: [1.88, 0.52, 7.0], smoke: 7.75,
-    stack: ["diamond", 7.38, 3.95], dome: 4.75, bell: 6.65, sand: 5.85, axles: [6.3, 5.4, 4.5], main: 1, cylinder: 7.36,
-    truck: [2.05, 1.1], bunker: [0.32, 1.6], frame: "black", rim: "wine", cab_paint: "wine", trim: "gold", roof: "black", pilot: true,
-    letters: "A. A. DENNY", number: "WM. MASON|TAUNTON · MASS.|1875", walschaerts: true,
-  },
-  seattle: {
-    floor: 0.98, back: 2.2, cab: [0.72, 2.62], half: 1.04, boiler: [1.64, 0.45, 4.35], smoke: 4.98,
-    stack: ["diamond", 4.68, 3.55], dome: 3.3, bell: 4.05, sand: 2.95, axles: [3.7, 2.15], main: 1, cylinder: 4.72,
-    side: [2.68, 4.3], frame: "green", rim: "green", cab_paint: "green", trim: "gold", roof: "black",
-    letters: "SEATTLE", number: "BALDWIN LOCOMOTIVE WORKS|No. 4108|PHILADELPHIA · 1877",
-  },
-};
+const MAIN = 1; // the axle that the main rod turns, counted from the front
 
 const serif = "Georgia, 'Times New Roman', serif";
 function lettering(words, wide, high, { ink = "#d8a742", ground = null, size = 0.74, border = false } = {}) {
@@ -53,7 +35,7 @@ function lettering(words, wide, high, { ink = "#d8a742", ground = null, size = 0
 // The dial of the steam gauge, in pounds, with a mark where the valve lifts.
 const SWEEP = 1.5 * PI, FULL = 200;
 // Radians clockwise from upright.
-export const needle = (kPa) => (min(FULL, kPa / psi) / FULL - 0.5) * SWEEP;
+const needle = (kPa) => (min(FULL, kPa / psi) / FULL - 0.5) * SWEEP;
 const dial = (lifts) => drawing(256, 256, (c) => {
   c.translate(128, 128);
   c.fillStyle = "#efe6cf";
@@ -114,11 +96,11 @@ function band(sh, s, z, r) {
 }
 
 export function buildEngine(spec) {
-  const look = shapes[spec.key], { floor: F, back: bh, half: W } = look;
+  const { look, lever } = spec, { floor: F, back: bh, half: W } = look;
   const [C, R, front] = look.boiler, L = spec.length, r = spec.drivers;
   const uniforms = {
     lamp: { value: new T.Vector3() }, fire: { value: new T.Vector3() },
-    lampPower: { value: 0.03 }, firePower: { value: 0 }, flicker: { value: 1 },
+    lampPower: { value: 0.12 }, firePower: { value: 0 }, flicker: { value: 1 },
   };
   const metal = engineMaterial(uniforms), hot = engineMaterial({ ...uniforms, lift: { value: 1 } });
   const group = new T.Group(), grabs = [], moving = {};
@@ -137,11 +119,7 @@ export function buildEngine(spec) {
     group.add(node);
     return node;
   };
-  const label = (texture, at, right, up, wide, high, inside = 1, parent = group) => {
-    const mesh = plate(engineMaterial(uniforms, texture, inside), at, right, up, wide, high);
-    parent.add(mesh);
-    return mesh;
-  };
+  const label = (texture, at, right, up, wide, high, inside = 1) => group.add(plate(engineMaterial(uniforms, texture, inside), at, right, up, wide, high));
 
   // --- Frame, boiler and cab. Nothing here moves. ---
   const b = shop();
@@ -156,7 +134,7 @@ export function buildEngine(spec) {
   for (const side of [-1, 1]) {
     const edge = [side * (R - 0.02), side * (W - 0.1)].sort((x, y) => x - y);
     b.box("black", [cabFront - 0.05, nose], edge, [deck - 0.05, deck]);
-    b.box(look.trim === "gold" ? "brass" : "steel", [cabFront - 0.05, nose], [side * (W - 0.1) - 0.008, side * (W - 0.1) + 0.008], [deck - 0.055, deck + 0.006]);
+    b.box("brass", [cabFront - 0.05, nose], [side * (W - 0.1) - 0.008, side * (W - 0.1) + 0.008], [deck - 0.055, deck + 0.006]);
   }
   // Beams, link and pin couplers, steps.
   for (const [s, way] of [[0.2, -1], [L - 0.2, 1]]) {
@@ -263,7 +241,7 @@ export function buildEngine(spec) {
     for (const side of [-1, 1]) b.box("black", [0.3, cabBack], [side * (W - 0.1) - 0.02, side * (W - 0.1) + 0.02], [deck, F + 0.95]);
   }
   // Fuel behind the crew, piled against a low gate.
-  const pile = look.bunker?.[0] ?? 0.34, random = lottery(spec.key.length * 97 + 5);
+  const pile = look.bunker?.[0] ?? 0.34, random = randomSeries(spec.key.length * 97 + 5);
   if (spec.fuel.name === "coal") {
     b.open = 6;
     for (let i = 0; i < 170; i++) {
@@ -300,7 +278,7 @@ export function buildEngine(spec) {
   for (let i = 0; i < arc; i++) {
     const [l0, z0] = slope(i), [l1, z1] = slope(i + 1), s0 = cabBack - 0.22, s1 = cabFront + 0.2;
     b.open = 8;
-    b.face(look.roof, [s0, l0, z0 + 0.045], [s1, l0, z0 + 0.045], [s1, l1, z1 + 0.045], [s0, l1, z1 + 0.045]);
+    b.face("black", [s0, l0, z0 + 0.045], [s1, l0, z0 + 0.045], [s1, l1, z1 + 0.045], [s0, l1, z1 + 0.045]);
     b.open = 2;
     b.face("board", [s0, l0, z0], [s0, l1, z1], [s1, l1, z1], [s1, l0, z0]);
     b.open = 8;
@@ -387,7 +365,7 @@ export function buildEngine(spec) {
   add(b, "body");
 
   // --- Wheels and rods. ---
-  const drive = look.truck ? pivot(look.axles[look.main]) : group;
+  const drive = look.truck ? pivot(look.axles[MAIN]) : group;
   const trail = look.truck ? pivot((look.truck[0] + look.truck[1]) / 2) : null;
   const wheelsets = [], follow = [];
   look.axles.forEach((s, i) => {
@@ -395,10 +373,10 @@ export function buildEngine(spec) {
     w.open = 6;
     for (const side of [-1, 1]) {
       const crank = side > 0 ? 0 : -PI / 2;
-      w.wheel(look.rim, look.rim, [s, side * 0.5, r], r, side, { arms: 10, weight: i === look.main ? 0.75 : 0.5, crank });
+      w.wheel(look.rim, [s, side * 0.5, r], r, side, { arms: 10, weight: i === MAIN ? 0.75 : 0.5, crank });
       const p = [s + spec.stroke / 2 * cos(crank), r + spec.stroke / 2 * sin(crank)];
       w.rod(look.rim, [s, side * 0.55, r], [s, side * 0.575, r], r * 0.16, r * 0.16, 10);
-      w.rod("steel", [p[0], side * 0.54, p[1]], [p[0], side * (i === look.main ? 0.75 : 0.66), p[1]], 0.03, 0.03, 10);
+      w.rod("steel", [p[0], side * 0.54, p[1]], [p[0], side * (i === MAIN ? 0.75 : 0.66), p[1]], 0.03, 0.03, 10);
     }
     w.rod("iron", [s, -0.5, r], [s, 0.5, r], 0.05, 0.05, 10);
     wheelsets.push(add(w, "axle" + i, drive));
@@ -406,7 +384,7 @@ export function buildEngine(spec) {
   for (const s of look.truck ?? []) {
     const w = shop([s, 0, 0.33]);
     w.open = 6;
-    for (const side of [-1, 1]) w.wheel("wine", "wine", [s, side * 0.5, 0.33], 0.33, side, { arms: 8 });
+    for (const side of [-1, 1]) w.wheel("wine", [s, side * 0.5, 0.33], 0.33, side, { arms: 8 });
     w.rod("iron", [s, -0.5, 0.33], [s, 0.5, 0.33], 0.045, 0.045, 8);
     follow.push(add(w, "trailer" + s, trail));
   }
@@ -432,7 +410,7 @@ export function buildEngine(spec) {
   const cylBack = cyl - stroke / 2 - 0.09;
   for (const side of [-1, 1]) {
     const l = side * outL;
-    k.turned(look.frame === "black" ? "wine" : look.frame, [cylBack, l, z0], [cyl + stroke / 2 + 0.09, l, z0], [[0, bore], [1, bore]], 20);
+    k.turned(look.rim, [cylBack, l, z0], [cyl + stroke / 2 + 0.09, l, z0], [[0, bore], [1, bore]], 20);
     for (const [s, way] of [[cylBack, -1], [cyl + stroke / 2 + 0.09, 1]]) k.turned("brass", [s, l, z0], [s + way * 0.045, l, z0], [[0, bore + 0.012], [0.4, bore + 0.012], [0.6, bore * 0.8], [1, bore * 0.55]], 20, 3);
     k.box("black", [cyl - 0.2, cyl + 0.2], [l - 0.1, l + 0.1], [z0 + bore - 0.02, z0 + bore + 0.16]);
     k.box("black", [cyl - 0.16, cyl + 0.16], [min(l, side * 0.34), max(l, side * 0.34)], [z0 - 0.05, z0 + bore]);
@@ -444,7 +422,7 @@ export function buildEngine(spec) {
   }
   add(k, "cylinders", drive);
   // Pins at rest: the left crank points ahead, the right one leads it by a quarter.
-  const pin0 = look.axles[look.main], arm = stroke / 2;
+  const pin0 = look.axles[MAIN], arm = stroke / 2;
   const long = cylBack - stroke / 2 - 0.12 - pin0; // main rod, middle of the crosshead travel
   const sides = [-1, 1].map((side) => {
     const a = side * 0.625, c = side * 0.72;
@@ -485,7 +463,6 @@ export function buildEngine(spec) {
       const reachBack = linkS - pin0;
       ecc.rod("steel", [linkS, side * (outL + 0.06), linkZ - 0.2], [linkS - reachBack, side * (outL + 0.06), linkZ - 0.2], 0.014, 0.014, 6);
       parts.ecc = add(ecc, "eccentric" + side, drive);
-      parts.eccLong = reachBack;
       parts.linkAt = [linkS, linkZ];
       const slide = shop([linkS, 0, linkZ]);
       slide.open = 7;
@@ -496,13 +473,13 @@ export function buildEngine(spec) {
   });
 
   // --- Things that the crew moves. Each turns about its own pivot. ---
+  const outside = new Set(group.children);
   const inCab = (at) => { const sh = shop(at); sh.open = 3; return sh; };
   const grab = (name, node, at, size) => {
     const mesh = new T.Mesh(new T.BoxGeometry(size[0], size[2], size[1]), metal);
     mesh.position.set(at[0], at[2], -at[1]).sub(node === group ? new T.Vector3() : node.position);
     mesh.visible = false;
     mesh.name = name;
-    mesh.userData = { control: name, node };
     node.add(mesh);
     grabs.push(mesh);
   };
@@ -519,7 +496,7 @@ export function buildEngine(spec) {
   sh.rod("steel", [barS + 0.026, barL, barZ + 0.62], [barS + 0.026, barL, barZ + 0.88], 0.006, 0.006, 5);
   grab("reverse", add(sh, "reverse"), [barS, barL, barZ + 0.75], [0.14, 0.13, 0.72]);
 
-  const lever = spec.brake.startsWith("Hand lever"), brakeAt = [bh - 0.16, W - 0.17];
+  const brakeAt = [bh - 0.16, W - 0.17];
   if (lever) {
     sh = inCab([...brakeAt, F + 0.02]);
     sh.box("iron", [brakeAt[0] - 0.024, brakeAt[0] + 0.024], [brakeAt[1] - 0.011, brakeAt[1] + 0.011], [F + 0.02, F + 0.92]);
@@ -596,7 +573,7 @@ export function buildEngine(spec) {
     for (const [a, c] of [[[-x, -y], [x, -y]], [[x, -y], [x, y]], [[x, y], [-x, y]], [[-x, y], [-x, -y]]]) sh.face(paint, corner(...a, max(0, z - 0.012)), corner(...c, max(0, z - 0.012)), corner(...c, z), corner(...a, z));
   }
   const book = add(sh, "book");
-  label(cover(spec.name, { bode: "#4b1d14", denny: "#1c2f45", seattle: "#1d3a28" }[spec.key]), [bookAt[0], bookAt[1], top + 0.0185], right, up, 0.16, 0.222, 0.7);
+  label(cover(spec.name, spec.cloth), [bookAt[0], bookAt[1], top + 0.0185], right, up, 0.16, 0.222, 0.7);
   grab("manual", book, [bookAt[0], bookAt[1], top + 0.03], [0.3, 0.26, 0.1]);
 
   // Names and builder's plates.
@@ -619,10 +596,9 @@ export function buildEngine(spec) {
   const bell = add(sh, "bell");
 
   // Things that give light.
-  const flame = glowMaterial([1.0, 0.62, 0.22]), fireLight = glowMaterial([1.6, 0.42, 0.06]), lens = glowMaterial([1.5, 1.05, 0.5]);
-  const lit = plate(fireLight, [bh - 0.014, 0, doorZ], [0, -1, 0], [0, 0, 1], doorW * 2.06, doorH * 2.06);
-  lit.geometry = oval(bh - 0.014, doorW * 1.02, doorZ, doorH * 1.02);
-  group.add(lit);
+  const flame = glowMaterial([1.0, 0.62, 0.22], 2.4), fireLight = glowMaterial([1.6, 0.42, 0.06]), lens = glowMaterial([1.5, 1.05, 0.5]);
+  const firelit = new T.Mesh(oval(bh - 0.014, doorW * 1.02, doorZ, doorH * 1.02), fireLight);
+  group.add(firelit);
   const headlight = new T.Mesh(oval(lampAt[0] + 0.206, 0.15, lampAt[1], 0.15), lens);
   group.add(headlight);
   const wick = shop();
@@ -639,13 +615,17 @@ export function buildEngine(spec) {
     cocks: [-1, 1].flatMap((side) => [cylBack + 0.07, cyl + stroke / 2 + 0.03].map((s) => v3(s, side * outL, z0 - bore - 0.07))),
   };
   const lampPoint = v3(lamp[0] - 0.05, lamp[1], lamp[2] + 0.03), firePoint = v3(bh - 0.16, 0, doorZ + 0.05);
-  const pose = { gears: 0, bell: 0, cord: 0 };
+  // What nobody sees from the next street. Each part is a draw of its own.
+  for (const mesh of [bell, headlight, firelit]) outside.add(mesh);
+  const small = group.children.filter((mesh) => mesh.visible && !outside.has(mesh));
+  let swing = 0; // how far the bell has come into its swing
 
   return {
-    spec, look, group, grabs, moving, places, uniforms, material: metal, hot,
+    group, grabs, moving, places, hot,
     cab: { floor: F, back: cabBack, front: bh, half: W, eye: [bh - 1.02, -0.28], step: cabBack + 0.3 },
-    pivots: look.truck ? [look.axles[look.main], (look.truck[0] + look.truck[1]) / 2] : [look.axles[0] - 0.05, look.axles.at(-1) + 0.05],
+    pivots: look.truck ? [look.axles[MAIN], (look.truck[0] + look.truck[1]) / 2] : [look.axles[0] - 0.05, look.axles.at(-1) + 0.05],
     drive: look.truck ? drive : null, trail,
+    detail(on) { if (small[0].visible !== on) for (const mesh of small) mesh.visible = on; },
     // Show the state of the machine.
     show(loco, time, dt) {
       const { ctl, theta } = loco;
@@ -685,30 +665,25 @@ export function buildEngine(spec) {
       ctl.feeds.forEach((f, i) => to(moving["feed" + i].rotation, "x", f * 6));
       to(moving.door.rotation, "y", ctl.door ? -1.9 : 0);
       to(moving.whistleCord.position, "y", F + 1.99 - 0.05 * ctl.whistle);
-      to(moving.bellCord.position, "y", F + 1.99 - (ctl.bell ? 0.02 + 0.02 * sin(time * 5.2) : 0));
-      pose.bell += ((ctl.bell ? 1 : 0) - pose.bell) * min(1, dt * 2.4);
-      bell.rotation.z = pose.bell * 0.85 * sin(time * 5.2);
+      to(moving.bellCord.position, "y", F + 1.99 - (ctl.bell ? 0.02 + 0.02 * sin(time * bellSwing) : 0));
+      swing += ((ctl.bell ? 1 : 0) - swing) * min(1, dt * 2.4);
+      bell.rotation.z = swing * 0.85 * sin(time * bellSwing);
       hand.rotation.x = needle(loco.pressure);
       const shake = loco.moving ? 0.012 * sin(time * 9) + 0.01 * sin(time * 13.7) : 0;
       water.scale.y = min(1, max(0.001, loco.level + shake));
       // Light. The fire shows when its door is open, and under the pan.
       const glow = loco.fire.glow, wide = min(1, abs(moving.door.rotation.y) / 1.2);
-      const pulse = 1 + 0.5 * (loco.beat ?? 0) * max(0, sin(theta * 4));
+      const pulse = 1 + 0.5 * loco.beat * max(0, sin(theta * 4));
       fireLight.uniforms.power.value = max(0.02, glow * 1.25 * pulse);
       fireLight.uniforms.time.value = lens.uniforms.time.value = flame.uniforms.time.value = time;
       lens.uniforms.power.value = ctl.lamp ? 1.5 : 0.02;
-      flame.uniforms.power.value = 2.4;
       uniforms.flicker.value = 0.94 + 0.05 * sin(time * 11.3) + 0.04 * sin(time * 17.9 + 1);
-      uniforms.lampPower.value = 0.12;
       uniforms.firePower.value = glow * pulse * (0.012 + 0.2 * wide) * (0.9 + 0.12 * sin(time * 8.1) + 0.1 * sin(time * 21));
       group.updateMatrixWorld(true);
       uniforms.lamp.value.copy(lampPoint).applyMatrix4(group.matrixWorld);
       uniforms.fire.value.copy(firePoint).applyMatrix4(group.matrixWorld);
     },
   };
-}
-function lottery(seed) {
-  return () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
 }
 function oval(s, wide, z, high) {
   const pos = [], uv = [], n = 28;
@@ -726,11 +701,10 @@ function oval(s, wide, z, high) {
 }
 
 // Cars. One drawing serves the whole train.
-export function carShape(kind, load) {
-  const b = shop();
+export function carShape({ kind, load, length: long, trucks, axles }) {
+  const b = shop(), under = trucks.map((s) => long / 2 + s);
   if (kind === "coal") {
     // As bay.py builds those that stand still: a four-wheel car with board sides.
-    const long = 3.7;
     b.box("black", [-0.2, long + 0.2], [-0.25, 0.25], [0.6, 0.74]);
     const walls = [[[0.02, long - 0.02], [-0.9, -0.84]], [[0.02, long - 0.02], [0.84, 0.9]], [[0, 0.06], [-0.9, 0.9]], [[long - 0.06, long], [-0.9, 0.9]]];
     for (const [s, l] of walls)
@@ -744,7 +718,7 @@ export function carShape(kind, load) {
     for (const s of [0.45, 1.85, 3.25]) for (const l of [-0.92, 0.92]) b.box("black", [s - 0.045, s + 0.045], [l - 0.025, l + 0.025], [0.68, 1.82]);
     for (const l of [-0.91, 0.91]) b.box("iron", [0, long], [l - 0.012, l + 0.012], [1.76, 1.82]);
     if (load) {
-      const random = lottery(41);
+      const random = randomSeries(41);
       b.box("coal", [0.08, long - 0.08], [-0.82, 0.82], [0.8, 1.66]);
       for (let i = 0; i < 150; i++) {
         const u = random() * 2 - 1, v = random() * 2 - 1;
@@ -752,16 +726,16 @@ export function carShape(kind, load) {
       }
     }
     b.open = 5;
-    for (const s of [long / 2 - 0.85, long / 2 + 0.85]) {
-      for (const side of [-1, 1]) b.wheel("iron", "iron", [s, side * 0.5, 0.33], 0.33, side, { arms: 0 }).box("black", [s - 0.13, s + 0.13], [side * 0.6 - 0.05, side * 0.6 + 0.05], [0.24, 0.6]);
+    for (const s of axles.map((a) => under[0] + a)) {
+      for (const side of [-1, 1]) b.wheel("iron", [s, side * 0.5, 0.33], 0.33, side, { arms: 0 }).box("black", [s - 0.13, s + 0.13], [side * 0.6 - 0.05, side * 0.6 + 0.05], [0.24, 0.6]);
       b.rod("iron", [s, -0.5, 0.33], [s, 0.5, 0.33], 0.045, 0.045, 7);
     }
     b.open = 8;
     b.rod("iron", [long - 0.12, 0.72, 0.7], [long - 0.12, 0.72, 2.12], 0.014, 0.014, 6).ring("iron", [long - 0.12, 0.72, 2.12], [0, 0, 1], 0.16, 0.012, 18, 5);
     for (const s of [-0.27, long + 0.2]) b.box("iron", [s, s + 0.075], [-0.09, 0.09], [0.57, 0.74]);
-    return { shape: b, pivots: [long / 2 + 0.85, long / 2 - 0.85] };
+    return { shape: b, pivots: [under[0] + axles[1], under[0] + axles[0]] };
   }
-  const long = 10.4, a = 0.75, e = long - 0.75;
+  const a = 0.75, e = long - 0.75;
   b.box("black", [0, long], [-0.75, 0.75], [0.62, 0.8]);
   b.box("floor", [0, long], [-1.0, 1.0], [0.8, 0.86]);
   // Matched boards below the windows, a letter board over them.
@@ -802,16 +776,16 @@ export function carShape(kind, load) {
     for (const side of [-1, 1]) for (const z of [0.36, 0.62]) b.box("oak", [s < 1 ? 0.08 : long - 0.6, s < 1 ? 0.6 : long - 0.08], [side * 0.98 - 0.12, side * 0.98 + 0.12], [z - 0.025, z]);
   }
   b.open = 5;
-  for (const centre of [long / 2 - 3.2, long / 2 + 3.2]) {
-    for (const s of [centre - 0.55, centre + 0.55]) {
-      for (const side of [-1, 1]) b.wheel("iron", "iron", [s, side * 0.5, 0.33], 0.33, side, { arms: 0 });
+  for (const centre of under) {
+    for (const s of axles.map((x) => centre + x)) {
+      for (const side of [-1, 1]) b.wheel("iron", [s, side * 0.5, 0.33], 0.33, side, { arms: 0 });
       b.rod("iron", [s, -0.5, 0.33], [s, 0.5, 0.33], 0.045, 0.045, 7);
     }
     for (const side of [-1, 1]) b.box("oak", [centre - 0.85, centre + 0.85], [side * 0.63 - 0.05, side * 0.63 + 0.05], [0.28, 0.45]);
     b.box("oak", [centre - 0.18, centre + 0.18], [-0.65, 0.65], [0.36, 0.64]);
   }
   for (const side of [-1, 1]) b.rod("iron", [2.4, side * 0.8, 0.62], [long / 2, side * 0.8, 0.4], 0.013, 0.013, 5).rod("iron", [long / 2, side * 0.8, 0.4], [long - 2.4, side * 0.8, 0.62], 0.013, 0.013, 5);
-  return { shape: b, pivots: [long / 2 + 3.2, long / 2 - 3.2] };
+  return { shape: b, pivots: [under[1], under[0]] };
 }
 
 // Cars get a dusk of their own, without the lamp of a cab.
@@ -834,5 +808,5 @@ export function setOnLine(group, line, rear, [ahead, behind]) {
 }
 // A truck keeps to the curve while the engine above it cuts across.
 export function setTruck(node, line, at, yaw) {
-  node.rotation.y = Math.atan2(sin(line.heading(at, 1) - yaw), cos(line.heading(at, 1) - yaw));
+  node.rotation.y = wrap(line.heading(at, 1) - yaw);
 }

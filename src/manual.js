@@ -1,11 +1,12 @@
 import { cabControls } from "./cabControls.js";
+import { MPH, psi, YARD } from "./engines.js";
 import { Locomotive } from "./locomotive.js";
 import { Line } from "./rails.js";
 // The rule book on the table in each cab. The pages are plain strings, so the
 // tests can read them without a browser. The words of each engine come from runs
-// of src/locomotive.js. The stopping distances are measured again on every opening.
+// of src/locomotive.js. The stopping distances are measured when a book is first opened.
 const { abs, sin, cos, sqrt, min, max, round, PI } = Math;
-const psi = 6.895, MPH = 2.23694, FOOT = 0.3048, YARD = 0.9144;
+const FOOT = 0.3048;
 
 const kbd = (...keys) => keys.map((k) => `<kbd>${k}</kbd>`).join(" ");
 const to = (n, step) => (round(n / step) * step).toLocaleString("en-US");
@@ -25,7 +26,7 @@ const slope = (grade) => {
 };
 // Metres that the whole train runs on from the moment the whistle opens, with
 // steam shut off. own: the engineer winds on the brake of the engine as well.
-export function pullUp(spec, mph, { own = false, grade = 0 } = {}) {
+function pullUp(spec, mph, { own = false, grade = 0 } = {}) {
   const loco = new Locomotive({ ...spec, limits: [-9000, 9000] }, slope(grade));
   loco.rake.s = (loco.s = 0) - spec.length;
   loco.v = loco.rim = mph / MPH;
@@ -38,14 +39,10 @@ export function pullUp(spec, mph, { own = false, grade = 0 } = {}) {
   return loco.v > 0.01 ? Infinity : loco.s;
 }
 // The fastest that she can take the sharpest curve of her road, in miles an hour.
-const leans = { bode: 57.2, denny: 22.4, seattle: 22.2 }; // radius in metres
-export function curveLimit(spec, line) {
-  let radius = leans[spec.key] ?? 60;
-  if (line) {
-    let k = 1e-4;
-    for (let s = spec.limits[0]; s <= spec.limits[1]; s++) k = max(k, abs(line.curve(s)));
-    radius = 1 / k;
-  }
+function curveLimit(spec, line) {
+  let k = 1e-4;
+  for (let s = spec.limits[0]; s <= spec.limits[1]; s++) k = max(k, abs(line.curve(s)));
+  const radius = 1 / k; // metres
   return { radius, mph: sqrt(spec.tip * radius) * MPH };
 }
 
@@ -53,7 +50,7 @@ export function curveLimit(spec, line) {
 const roster = "http://www.pacificng.com/template.php?page=roads%2Fwa%2Fsct%2Froster.htm";
 const books = {
   bode: {
-    company: "Seattle Coal &amp; Transportation Company", cloth: "#4b1d14",
+    company: "Seattle Coal &amp; Transportation Company",
     about: `<p>A small six-wheeled engine for hills. All her weight, about ten tons, stands on the driving wheels. Her water rides in a <em>saddle tank</em> over the boiler, and she burns cordwood. The balloon stack is there to catch the sparks.</p>`,
     start: ({ ahead }) => [
       `Look at the gauge and the glass. You want 115 pounds or better and half a glass of water.`,
@@ -68,13 +65,12 @@ const books = {
     ],
     slip: `<p><strong>Slipping.</strong> All her weight is on the drivers, and on dry rail she holds. But the climb to Fifth lies under the firs, and the dew makes it slippery. If she comes down to a crawl there with the throttle wide, she spins. <strong>Sand the climb</strong>, ${kbd("G")}, from its foot to the top. If she slips all the same, ease the throttle until the wheels bite. The sand lasts about seven minutes of running, so shut it off on the other side.</p>`,
     cutoff: `On the level, ten minutes of full throttle with the bar in the corner brings her down to about 75 pounds. With the bar a third of the way forward she runs a little faster and keeps better than 120.`,
-    stopping: `<p><strong>On the falls toward the lake the brakemen cannot stop her alone.</strong> Where the road drops 1 in 20 they only keep the speed from growing. Use your own lever as well, ${kbd("B")}. The two together stop her from 10 miles an hour there in about ${"@hill:10:-0.05@"}.</p>`,
+    stopping: ({ hill }) => `<p><strong>On the falls toward the lake the brakemen cannot stop her alone.</strong> Where the road drops 1 in 20 they only keep the speed from growing. Use your own lever as well, ${kbd("B")}. The two together stop her from 10 miles an hour there in about ${hill(-0.05)}.</p>`,
     ends: ({ yardsTo }) => `<p><strong>The end of the line</strong> is the head of the incline at Front Street, ${yards(yardsTo(1))} ahead of where she starts. Come down Pike at a trot, shut off early, and call for brakes with a hundred yards in hand. Touch the block above 6 miles an hour and you break her.</p>`,
     fire: `<p>Open the door, ${kbd("O")}, put on an armful, ${kbd("F")}, and shut it. Running easy she wants <strong>one armful about every two and a half minutes</strong>. Wood catches in seconds and is gone as fast. Four armfuls at once will choke her, and the gauge drops. Leave the door open for three minutes at work and you lose 30 pounds.</p>`,
     water: `<p><strong>Pumps.</strong> Both feeds are pumps, driven from the crossheads: right ${kbd("I")}, left ${kbd("J")}. <strong>They give nothing while she stands.</strong> So fill the boiler on the run, before you stop. On the level one pump gives about three times what she uses. With both on, watch that you do not overfill.</p>`,
     glass: `Climbing at 1 in 16 it shows a fifth of a glass <em>more</em> than she has, and going down as much less.`,
     empty: "With no feed at an easy run, half a glass lasts about twenty minutes, and the plug goes about ten minutes after that.",
-    grades: true,
     road: ({ ahead, limit }) => `
       <p>The shortest run of the three, and the hardest. You go forward, up to Fifth and down Pike Street to the head of the incline.</p>
       <ul><li><strong>The hump</strong>, ${yards(ahead(1265))} ahead. Short and steep. Half throttle.</li>
@@ -92,7 +88,7 @@ const books = {
     guess: "That her tank was a saddle tank, her weight, the wood fire, the 400 gallon tank, her two pumps and the hand lever brake are our estimates. The company gave up this road in 1878, and we do not know the month. A photograph of Pike Street taken between 1877 and July 1879 shows no rails.",
   },
   denny: {
-    company: "Seattle &amp; Walla Walla Railroad Company", cloth: "#1c2f45",
+    company: "Seattle &amp; Walla Walla Railroad Company",
     about: `<p>A <em>Mason bogie</em>. Boiler and cab ride on two trucks that swivel under her: six driving wheels ahead, four small ones behind under the coal and water. She came to us second-hand, she is strong, and she is <strong>top-heavy</strong>. Mind the curves.</p>`,
     start: ({ ahead }) => [
       `Look at the gauge and the glass. You want 115 pounds or better and half a glass of water. <strong>You stand on a down grade of 1 in 26</strong>, and only the brakes hold you.`,
@@ -106,13 +102,12 @@ const books = {
     ],
     slip: `<p><strong>Slipping.</strong> A third of her weight is on the rear truck, and her cylinders are big. From a stand with the bar in the corner she will spin her wheels at less than half throttle. <strong>Start with a third of the throttle.</strong> If she slips, shut it until the wheels bite, sand, ${kbd("G")}, and open again gently. On sand she does not slip at all. There is enough for about seven minutes of running, so shut it off when she is moving.</p>`,
     cutoff: `On the level, ten minutes of full throttle with the bar in the corner brings her down to about 80 pounds. With the bar a third of the way forward she runs a little faster and keeps better than 120.`,
-    stopping: `<p>Your own wheel brakes the rear truck only. <strong>On the grade by the wharf it will hold her at a stand, but not stop her once she runs.</strong> Down there you need the brakemen as well. Yours and theirs together stop her from 10 miles an hour on that grade in about ${"@hill:10:-0.038@"}.</p>`,
+    stopping: ({ hill }) => `<p>Your own wheel brakes the rear truck only. <strong>On the grade by the wharf it will hold her at a stand, but not stop her once she runs.</strong> Down there you need the brakemen as well. Yours and theirs together stop her from 10 miles an hour on that grade in about ${hill(-0.038)}.</p>`,
     ends: ({ yardsTo }) => `<p><strong>The end of the line</strong> is at the foot of Beacon Hill, ${yards(yardsTo(1))} from where she starts. There is nothing on the level trestle to slow you. Shut off with a quarter of a mile in hand and call for brakes with two hundred yards. Touch the block above 6 miles an hour and you break her.</p>`,
     fire: `<p>Open the door, ${kbd("O")}, put on a shovelful, ${kbd("F")}, and shut it. Running easy she wants <strong>a shovelful about every minute</strong>, a little oftener at speed. Coal lies half a minute before it burns well, so fire before the gauge asks for it. A dozen shovelfuls at once will choke her. Leave the door open for three minutes at work and you lose 20 pounds.</p>`,
     water: `<p><strong>Feeds.</strong> On the right an <em>injector</em>, ${kbd("I")}. It works moving or standing, but it wants steam: under 25 pounds it does nothing, and it gives its best from about 90. On the left a <em>pump</em>, ${kbd("J")}, driven from the crosshead, which gives nothing while she stands. Running hard, the injector does not keep up with her. The pump gives twice what she uses on the level.</p>`,
     glass: `Going down the grade by the wharf it shows an eighth of a glass <em>less</em> than she has. On the level it tells the truth.`,
     empty: "With no feed at an easy run, half a glass lasts about eleven minutes, and the plug goes about seven minutes after that.",
-    grades: true,
     road: ({ ahead, yardsTo, limit }) => `
       <p>Down from the high coal wharf, through the yard, and out on the trestle to Beacon Hill. Rather more than a mile, and ${yards(yardsTo(1))} to the last yard of it.</p>
       <ul><li><strong>The grade.</strong> The first few yards fall 1 in 26. It is over ${yards(ahead(320))} from where you stand, and dead level after that all the way.</li>
@@ -127,7 +122,7 @@ const books = {
     guess: "That the rebuilding was done by the first of May is a guess. Her cylinders of 12 by 16 inches, 36 inch drivers, the share of weight on each truck, the coal fire, the 700 gallon tank, and one injector with one pump are our estimates. So is the speed at which she tips. The sharp curves in the yard are ours too. No photograph shows that track.",
   },
   seattle: {
-    company: "Seattle &amp; Walla Walla Railroad Company", cloth: "#1d3a28",
+    company: "Seattle &amp; Walla Walla Railroad Company",
     about: `<p>A four-wheeled switching engine, not a year old, and quick on her feet. Her water rides in two <em>side tanks</em>, and she burns coal. Tonight she has four coaches behind her, <strong>with people in them</strong>. They weigh more than twice what she does.</p>`,
     start: () => [
       `Look at the gauge and the glass. You want 115 pounds or better and half a glass of water.`,
@@ -141,13 +136,12 @@ const books = {
     ],
     slip: `<p><strong>Slipping.</strong> All her weight is on the drivers, and in the dry yard she holds. But the rail on the trestle is wet with spray. Starting there with the bar in the corner she spins her wheels if you open the throttle much past a third. Close it until they bite, sand, ${kbd("G")}, and open again gently. On sand she does not slip. There is enough for about seven minutes of running.</p>`,
     cutoff: `On the level, ten minutes of full throttle with the bar in the corner brings her down to about 100 pounds. With the bar half forward she runs a little faster and keeps better than 120.`,
-    stopping: `<p>For your passengers the gentle way is best. Shut off early, let her drift, and call for brakes while there is room. Leave your own wheel alone until she is nearly at a stand. Then a touch of it, ${kbd("B")}, holds her.</p>`,
+    stopping: ({ hill }) => `<p>For your passengers the gentle way is best. Shut off early, let her drift, and call for brakes while there is room. Leave your own wheel alone until she is nearly at a stand. Then a touch of it, ${kbd("B")}, holds her.</p>`,
     ends: ({ yardsTo }) => `<p><strong>The end of the line</strong> is the stop block of the yard siding, ${yards(yardsTo(1))} ahead of where she starts. Shut off in the curve. Coming out of it at 6 miles an hour, whistle for brakes when the block is some forty yards off. Touch it above 6 miles an hour and you break her.</p>`,
     fire: `<p>Open the door, ${kbd("O")}, put on a shovelful, ${kbd("F")}, and shut it. Running easy she wants <strong>a shovelful about every minute and a half</strong>. Coal lies half a minute before it burns well, so fire before the gauge asks for it. A dozen shovelfuls at once will choke her. Leave the door open for three minutes at work and you lose 20 pounds.</p>`,
     water: `<p><strong>Injectors.</strong> Both feeds are injectors: right ${kbd("I")}, left ${kbd("J")}. They have no moving parts and work moving or standing. But they want steam: under 25 pounds they do nothing, and they give their best from about 90. One of them just keeps up with her at 10 miles an hour. Running faster she needs both.</p>`,
     glass: `Your road is level, so for you it tells the truth.`,
     empty: "With no feed at an easy run, half a glass lasts about ten minutes, and the plug goes about six minutes after that.",
-    grades: false,
     road: ({ ahead, yardsTo, limit }) => `
       <p>All of it is level. Ahead it is only ${yards(yardsTo(1))}: off the trestle, round into the yard, and up the siding to the block.</p>
       <ul><li><strong>The sharp curve</strong> lies ${yards(ahead(1515))} to ${yards(ahead(1580))} ahead. It is only ${round(limit.radius / FOOT)} feet in radius. At ${round(limit.mph)} miles an hour she leaves the rails. <strong>Take it at 8.</strong> At that speed nobody spills a cup.</li>
@@ -165,11 +159,6 @@ const books = {
 
 // --- The cab, drawn in perspective from the measures of engineModel.js. ---
 // Metres: s ahead of the backhead, l to the left of the middle, z above the floor.
-const cabs = {
-  bode: { C: 0.64, R: 0.43, W: 1.02 },
-  denny: { C: 0.73, R: 0.52, W: 1.06 },
-  seattle: { C: 0.66, R: 0.45, W: 1.04 },
-};
 const EYE = [-2.5, 0, 1.36], ZOOM = 480, MID = [330, 214];
 const px = (s, l, z) => {
   const d = s - EYE[0];
@@ -189,7 +178,7 @@ const box = (kind, [s0, s1], [l0, l1], [z0, z1]) =>
   shape(kind, [[s0, l0, z0], [s0, l1, z0], [s0, l1, z1], [s0, l0, z1]]);
 
 function cabDrawing(spec, numbers) {
-  const { C, R, W } = cabs[spec.key] ?? cabs.bode, Rb = R + 0.05, front = 0.42, eaves = 2.02, ridge = 2.26;
+  const { floor, half: W, boiler: [axis, R] } = spec.look, C = axis - floor, Rb = R + 0.05, front = 0.42, eaves = 2.02, ridge = 2.26;
   const out = [], spots = {};
   const add = (...parts) => out.push(...parts);
   // Where a callout points, and where its number stands, in units of the drawing.
@@ -287,7 +276,7 @@ function cabDrawing(spec, numbers) {
 
   // Brake at the far left.
   const hand = [-0.16, W - 0.17];
-  if (spec.brake.startsWith("Hand lever")) {
+  if (spec.lever) {
     add(shape("steel", [[...hand, 0.02], [hand[0], hand[1] - 0.022, 0.02], [hand[0], hand[1] - 0.022, 0.9], [...hand, 0.9]]), shape("wood", [[hand[0], hand[1] + 0.012, 0.9], [hand[0], hand[1] - 0.034, 0.9], [hand[0], hand[1] - 0.032, 1.12], [hand[0], hand[1] + 0.01, 1.12]]));
     spot("brake", [hand[0], hand[1], 1.08], -30, -24);
   } else {
@@ -378,12 +367,11 @@ export function manualPages(spec, line) {
   // What the pages may ask: how far ahead of the start a place lies, and the ends.
   const facts = {
     ahead: (s) => abs(s - spec.front), yardsTo: (i) => abs(spec.limits[i] - spec.front), limit: curveLimit(spec, line),
+    hill: (grade) => feet(pullUp(spec, 10, { own: true, grade })), // from 10 miles an hour, both brakes on
   };
-  const apart = new Set(["lamp", "fireman", "pin", "leave"]); // not to be seen from the seat
   let n = 0;
-  const numbers = controls.filter((c) => !apart.has(c.id)).map((c) => ({ ...c, n: ++n }));
-  const hills = (text) => text.replace(/@hill:([\d.]+):(-[\d.]+)@/g, (_, v, g) => feet(pullUp(spec, +v, { own: true, grade: +g })));
-  const wheel = spec.brake.startsWith("Hand lever") ? "lever" : "wheel";
+  const numbers = controls.filter((c) => !c.apart).map((c) => ({ ...c, n: ++n }));
+  const wheel = spec.lever ? "lever" : "wheel";
   const wood = fuel.name !== "coal";
 
   const pages = [
@@ -405,7 +393,7 @@ export function manualPages(spec, line) {
       <p><strong>Drifting.</strong> Shut the throttle and she rolls. From 10 miles an hour on the level the whole train runs on about ${to(159 / YARD, 25)} yards before it stands.</p>
       <p><strong>Stopping.</strong> Shut the throttle. One short whistle, ${kbd("Space")}, and the brakemen wind down the brakes on the cars. It takes them about five seconds from the whistle, and that is already in these figures, taken on the level:</p>
       ${table(["Speed", "Brakemen alone", `With your own brake ${kbd("B")}`], [5, 10, 15, 20].map((v) => [`${v} mph`, feet(pullUp(spec, v)), feet(pullUp(spec, v, { own: true }))]), "stops")}
-      ${hills(book.stopping)}
+      ${book.stopping(facts)}
       ${book.ends(facts)}`],
     ["fire", "Fire and water", `
       <p><strong>The fireman does all this for you.</strong> If you want the work yourself, press ${kbd("Y")}. Then watch the glass. Press it again and the fireman takes over.</p>
@@ -430,7 +418,7 @@ export function manualPages(spec, line) {
         [`<span class="toot">—</span> One long`, "I am coming to a station."],
       ], "signals")}
       <p>The bell, ${kbd("N")}, is for people and horses. Ring it before you move, and as long as there are houses beside the track.</p>`],
-    ["road", "The road ahead", `${line ? roadDrawing(spec, line) : ""}${book.road(facts)}`],
+    ["road", "The road ahead", `${roadDrawing(spec, line)}${book.road(facts)}`],
     ["trouble", "If something goes wrong", `
       ${table(["What you see", "Why", "What to do"], [
         book.slipRow,
@@ -461,7 +449,8 @@ export function manualPages(spec, line) {
 
 // --- The book itself. ---
 const lastRead = new Map(); // engine -> id of the page
-let dialog = null, pages = [], open = 0, shown = null, road = null, after = null, wideScreen = null;
+const bound = new Map(); // engine -> its pages
+let dialog = null, pages = [], open = 0, shown = null, after = null, wideScreen = null;
 const find = (query) => dialog.querySelector(query);
 
 function build() {
@@ -534,13 +523,13 @@ function show(index) {
   // A key that has just gone dead must not keep the focus.
   if (document.activeElement?.disabled) leaves[0].focus();
 }
-export function openManual(spec, { line, onClose } = {}) {
+export function openManual(spec, { line, onClose }) {
   if (!dialog) build();
-  if (shown !== spec || road !== line) {
+  if (shown !== spec) {
     shown = spec;
-    road = line;
-    pages = manualPages(spec, line);
-    dialog.style.setProperty("--cloth", books[spec.key].cloth);
+    if (!bound.has(spec.key)) bound.set(spec.key, manualPages(spec, line));
+    pages = bound.get(spec.key);
+    dialog.style.setProperty("--cloth", spec.cloth);
     find("#manualName").textContent = `Rule book of the locomotive ${spec.name}`;
     find(".thumbs").innerHTML = pages.map((p, i) => `<button type="button" data-page="${p.id}" title="${p.title}" aria-label="Page ${i + 1}, ${p.title}">${i + 1}</button>`).join("");
     dialog.querySelectorAll(".leaf").forEach((leaf) => delete leaf.dataset.id);

@@ -5,14 +5,15 @@ import fs from "node:fs";
 import z from "node:zlib";
 import * as t from "three";
 import { Line } from "./src/rails.js";
-import { engines } from "./src/engines.js";
+import { engines, psi } from "./src/engines.js";
+import { randomSeries } from "./src/evening.js";
 import { Locomotive } from "./src/locomotive.js";
 import { EngineVoice, quiet } from "./src/engineVoice.js";
 import { cabControls } from "./src/cabControls.js";
 import { decode } from "./src/scene.js";
 import { beacon } from "./src/beacon.js";
 
-const began = performance.now(), failures = [], skipped = [], notes = [];
+const began = performance.now(), failures = [], notes = [];
 let count = 0;
 async function check(name, body) {
   count++;
@@ -21,7 +22,6 @@ async function check(name, body) {
   notes.push(`${((performance.now() - from) / 1000).toFixed(2)} s ${name}`);
 }
 const { abs, max, min, hypot, sin, cos, PI, sqrt } = Math;
-const psi = 6.895;
 const read = (file) => { const b = fs.readFileSync("public/" + file); return b[0] === 31 ? z.gunzipSync(b) : b; };
 const railways = JSON.parse(read("coast/index.gz")).place.railways;
 const spec = Object.fromEntries(engines.map((e) => [e.key, e]));
@@ -77,12 +77,6 @@ await check("places on the line agree", () => {
       fresh.hint = 1;
       assert.deepEqual(p, fresh.at(s));
       near(cos(a - Math.atan2(q[1] - r[1], q[0] - r[0])), 1, 1e-9, "heading");
-      const on = line.nearest(p[0], p[1]);
-      near(on.s, s, 0.01, e.line + " nearest");
-      assert(on.far < 1e-6);
-      const off = line.nearest(p[0] - sin(a) * 0.5, p[1] + cos(a) * 0.5);
-      near(off.far, 0.5, 0.02, e.line + " beside");
-      near(off.s, s, 0.25, e.line + " beside");
     }
     // Past the ends the line runs on straight.
     near(hypot(...line.at(-2).map((v, k) => v - railways[e.line][0][k])), 2, 0.1, "before the start");
@@ -568,9 +562,8 @@ await check("frame rate", () => {
 });
 
 // Any key at any time. Nothing becomes NaN, leaves the line or comes from nowhere.
-function lottery(seed) { return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296; }
 await check("mashed controls", () => {
-  const wrecks = {}, random = lottery(1878);
+  const wrecks = {}, random = randomSeries(1878);
   let gone = 0;
   for (const { key } of engines) {
     const L = make(key), S = L.spec, [low, high] = S.limits;
@@ -594,7 +587,7 @@ await check("mashed controls", () => {
       const { s, v, rim, theta, chest, pipe, beat, condensate, cylinders, trouble, lean, tug, brakes, sandbox, pressure, level, turns, tail } = L;
       const state = { s, v, rim, theta, chest, pipe, beat, condensate, cylinders, trouble, lean, tug, brakes, sandbox, pressure, level, turns, tail, water: L.boiler.water, t: L.boiler.t, ...L.fire, tank: L.tank, bunker: L.bunker, cars: L.rake.s };
       for (const k in state) assert(Number.isFinite(state[k]), `${key}: ${k} is ${state[k]} at step ${i}`);
-      assert(s <= high && (L.coupled ? tail : s - S.length) >= low - 1e-6, `${key} leaves the line at ${s}`);
+      assert(s <= high && L.rear >= low - 1e-6, `${key} leaves the line at ${s}`);
       assert(L.tank <= tank && L.tank > -0.01 && L.bunker <= bunker && L.bunker >= 0 && L.travelled >= travelled);
       assert(L.tank + L.boiler.water <= full + 1e-6 || L.boiler.water === S.boiler * 0.3, "water comes from nowhere");
       assert(pressure >= 0 && pressure < 1.12 * S.pressure && chest >= 0 && chest <= 1.12 * S.pressure, `${key}: ${pressure / psi} pounds, ${chest / psi} in the chest`);
@@ -637,7 +630,7 @@ function sound(seconds, state, fit = {}) {
 const rms = (x, a = 0, b = x.length / rate) => { let e = 0; const [i, j] = [a, b].map((v) => Math.floor(v * rate)); for (let k = i; k < j; k++) e += x[k] ** 2; return sqrt(e / (j - i)); };
 const peak = (x) => x.reduce((a, b) => max(a, abs(b)), 0);
 const db = (x) => 20 * Math.log10(x + 1e-12);
-const fits = engines.map((e) => ({ drivers: e.drivers, bore: e.bore, pitch: e.whistle.pitch, bell: e.bell, cars: [[8, 0.5], [12, 0.5]] }));
+const fits = engines.map((e) => ({ bore: e.bore, pitch: e.whistle.pitch, bell: e.bell, cars: [[8, 0.5], [12, 0.5]] }));
 
 // Everything at once and at its loudest stays a number and under full scale.
 await check("loud and quiet", () => {
@@ -723,11 +716,11 @@ globalThis.document ??= { createElement: () => ({ width: 1, height: 1, style: {}
 await check("controls and cab", async () => {
   const { buildEngine } = await import("./src/engineModel.js");
   for (const e of engines) {
-    const controls = cabControls(e), built = buildEngine(e), names = built.grabs.map((m) => m.userData.control);
-    const elsewhere = ["lamp", "fireman", "pin", "leave"], ids = controls.map((c) => c.id), keys = controls.flatMap((c) => c.keys);
+    const controls = cabControls(e), built = buildEngine(e), names = built.grabs.map((m) => m.name);
+    const ids = controls.map((c) => c.id), keys = controls.flatMap((c) => c.keys);
     assert.equal(new Set(ids).size, ids.length, "ids are unique");
     assert.equal(new Set(keys).size, keys.length, "keys are unique: " + keys);
-    assert.deepEqual(ids.filter((id) => !elsewhere.includes(id)).sort(), [...names].sort(), e.key + " has a handle for each control");
+    assert.deepEqual(controls.filter((c) => !c.apart).map((c) => c.id).sort(), [...names].sort(), e.key + " has a handle for each control");
     for (const c of controls) assert(c.name && c.does && (c.kind === "read") === !c.keys.length, c.id);
     e.feeds.forEach((f, i) => {
       const c = controls.find((q) => q.id === "feed" + i);
@@ -735,7 +728,7 @@ await check("controls and cab", async () => {
     });
     // Handles lie inside the cab, within reach, and are not in each other's way.
     built.group.updateMatrixWorld(true);
-    const { cab } = built, boxes = built.grabs.map((m) => [m.userData.control, new t.Box3().setFromObject(m)]);
+    const { cab } = built, boxes = built.grabs.map((m) => [m.name, new t.Box3().setFromObject(m)]);
     for (const [name, box] of boxes) {
       const at = box.getCenter(new t.Vector3());
       assert(!box.isEmpty() && at.x > cab.back - 0.3 && at.x < cab.front + 1.4 && abs(at.z) < cab.half + 0.1 && at.y > cab.floor && at.y < cab.floor + 2.3, `${e.key}: ${name} is at ${at.toArray()}`);
@@ -751,7 +744,7 @@ await check("controls and cab", async () => {
     Object.assign(L.ctl, structuredClone(rest));
     pose();
     const parts = { ...Object.fromEntries(Object.keys(set).map((k) => [k, set[k]])), feed0: 1, feed1: 1 };
-    const nodes = Object.fromEntries(built.grabs.map((m) => [m.userData.control, m.userData.node]));
+    const nodes = Object.fromEntries(built.grabs.map((m) => [m.name, m.parent]));
     const before = Object.fromEntries(Object.keys(parts).map((k) => [k, shape(nodes[k])]));
     for (const k of Object.keys(parts)) {
       const put = (v) => { if (k.startsWith("feed")) L.ctl.feeds[+k.at(-1)] = v; else L.ctl[k] = v; };
@@ -780,8 +773,7 @@ await check("controls and cab", async () => {
 // --------------------------------------------------------------- The manual
 
 // Every handle and key of an engine is in its own book.
-if (!fs.existsSync("src/manual.js")) skipped.push("manual: src/manual.js does not exist");
-else await check("manual", async () => {
+await check("manual", async () => {
   const { manualPages } = await import("./src/manual.js");
   const books = [];
   for (const e of engines) {
@@ -815,7 +807,6 @@ else await check("manual", async () => {
 });
 
 for (const [name, e] of failures) console.error(`FAILED ${name}: ${e.name === "AssertionError" ? e.message : e.stack}`);
-for (const why of skipped) console.warn("NOT RUN " + why);
 if (process.argv.includes("-v")) console.log(notes.join("\n"));
 console.log(`Verified ${count - failures.length} of ${count} groups of tests of ${engines.length} locomotives in ${((performance.now() - began) / 1000).toFixed(1)} s`);
 if (failures.length) process.exitCode = 1;

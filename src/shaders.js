@@ -1,4 +1,5 @@
-import { air, beam, wild } from "./horizon.js";
+import { beam } from "./headlamp.js";
+import { air, wild } from "./horizon.js";
 export const vertex = `
 attribute vec4 ink;
 varying vec4 props;
@@ -629,8 +630,7 @@ void main(){
    depth*=1.-rim;
  }
 #ifdef HEADLAMP
- // The paint of a face is what it shows of the dusk, with the blue taken out.
- if(headlight.w>0.)col+=min(col*vec3(11.,9.5,6.3),vec3(.7))*beam(vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y));
+ if(headlight.w>0.)col+=min(col*PAINT,vec3(.7))*beam(vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y));
 #endif
  depth=mix(depth,depth*.27+min(depth,500.)*.13,visibility);
  float fog=clamp((depth-32.)/184.,0.,1.);
@@ -669,7 +669,6 @@ vec3 viewAt(vec2 uv){
 // Steam in front of a wall hides its shade as well. The alpha tells how clear it is.
 float contact(vec2 uv){
  if(!shadeContacts)return 1.;
- float clear=texture2D(capture,uv).a;
  vec3 p=viewAt(uv);
  vec3 n=cross(dFdx(p),dFdy(p));
  if(-p.z>105.||dot(n,n)<1.e-16)return 1.;
@@ -686,7 +685,7 @@ float contact(vec2 uv){
   sum+=max(0.,dot(d,n)/len-.105)*(1.-smoothstep(.065,.96,len));
   axis=mat2(-.737369,.67549,-.67549,-.737369)*axis;
  }
- return 1.-min(.48,.107*sum)*(1.-smoothstep(48.,105.,-p.z))*clear;
+ return 1.-min(.48,.107*sum)*(1.-smoothstep(48.,105.,-p.z))*texture2D(capture,uv).a;
 }
 void main(){
  vec3 base=tap(st);

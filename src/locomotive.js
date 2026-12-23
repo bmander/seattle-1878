@@ -1,8 +1,8 @@
+import { clamp } from "./maths.js";
 // A steam locomotive and its train as a working machine: fire, water, steam,
 // cylinders, wheels and brakes. No drawing and no sound here, so the tests can
 // drive one from end to end. SI units, pressures in kPa above the air.
 const { abs, cos, sin, min, max, sign, PI } = Math;
-const clamp = (x, a = 0, b = 1) => min(b, max(a, x));
 const g = 9.81;
 const STEP = 1 / 240;
 
@@ -11,8 +11,8 @@ const boiling = (kPa) => 100 * ((kPa + 101) / 101) ** 0.25;
 const pressureAt = (c) => 101 * (c / 100) ** 4 - 101;
 const steamMass = (kPa) => 0.0053 * (kPa + 101); // kg per cubic metre
 
-export const fresh = () => ({
-  throttle: 0, reverse: 0, brake: 0, blower: 0, damper: 0.7, feeds: [0, 0],
+const fresh = () => ({
+  throttle: 0, reverse: 0, brake: 1, blower: 0, damper: 0.7, feeds: [0, 0],
   cocks: false, sand: false, door: false, bell: false, whistle: 0, lamp: true,
 });
 
@@ -22,18 +22,19 @@ export class Locomotive {
     this.line = line;
     this.area = (PI * spec.bore ** 2) / 4;
     this.crank = spec.stroke / 2;
+    this.bounds = spec.limits; // the free road. Trains on the track ahead shorten it.
     this.reset();
   }
   reset() {
     const { spec } = this;
     this.ctl = fresh();
-    this.ctl.brake = 1;
     this.s = spec.front; // the front coupler, metres along the line
     this.v = 0;
     this.rim = 0; // speed of the driving wheels at the tread
     this.theta = 0.6;
-    this.boiler = { water: spec.boiler * 1.0, t: boiling(spec.pressure * 0.9) };
+    this.boiler = { water: spec.boiler, t: boiling(spec.pressure * 0.9) };
     this.fire = { fuel: 0.72, green: 0, glow: 0.8 };
+    this.feeding = [0, 0]; // water into the boiler, kg a second
     this.tank = spec.tank;
     this.bunker = spec.fuelLoad;
     this.sandbox = 1;
@@ -86,6 +87,8 @@ export class Locomotive {
   get rakeLength() { return this.cars.count * (this.cars.length + this.cars.gap); }
   get trainMass() { return this.cars.count * this.cars.mass; }
   get tail() { return this.rake.s - this.rakeLength; }
+  // The hind end of whatever moves with the engine.
+  get rear() { return this.coupled ? this.tail : this.s - this.spec.length; }
   get busy() { return this.moving || abs(this.rake.v) > 0.01 || this.ctl.throttle > 0; }
 
   // Shut everything that could move her. For an engine that is left alone.
@@ -119,6 +122,18 @@ export class Locomotive {
     fire.fuel += fuel.charge / fuel.bed;
     fire.green += fuel.charge / fuel.bed;
     this.say("stoke");
+  }
+
+  // At either end of the road, and where she stood at first, there is water, fuel
+  // and sand to be had. Tells whether she needed much.
+  supply(dt) {
+    const { spec } = this;
+    if (abs(this.v) > 0.02 || ![...spec.limits, spec.front].some((s) => abs(s - this.s) < 25 || abs(s - this.tail) < 25)) return false;
+    const low = this.tank < spec.tank * 0.7 || this.bunker < spec.fuelLoad * 0.7;
+    this.tank = min(spec.tank, this.tank + 25 * dt);
+    this.bunker = min(spec.fuelLoad, this.bunker + 14 * dt);
+    this.sandbox = min(1, this.sandbox + 0.03 * dt);
+    return low;
   }
 
   crew(dt) {
@@ -237,7 +252,7 @@ export class Locomotive {
     boiler.water = max(spec.boiler * 0.3, boiler.water - used * dt);
     heat -= used * 2350;
     boiler.t = clamp(boiler.t + (heat * dt) / (boiler.water * 4.4), 15, 215);
-    if (alive && this.water < -0.2 && this.fire.glow > 0.1 && !this.wrecked) this.fail("plug");
+    if (this.water < -0.2 && this.fire.glow > 0.1 && !this.wrecked) this.fail("plug");
   }
   wide() {
     // The ports throttle the steam when the wheels turn fast.
@@ -302,7 +317,7 @@ export class Locomotive {
       // Friction holds a standing train until something stronger moves it.
       if (abs(v) < 0.004 && abs(force) <= resist) return { a: 0, still: true };
       const way = abs(v) < 0.004 ? sign(force) : sign(v);
-      return { a: (force - way * resist) / m, still: false, way };
+      return { a: (force - way * resist) / m, still: false };
     };
     let now;
     if (!this.slipping) {
@@ -391,8 +406,7 @@ export class Locomotive {
 
   // The last metre of the line at each end, or a train standing on it.
   reachEnds() {
-    const [low, high] = this.bounds ?? this.spec.limits;
-    const rear = this.coupled ? this.tail : this.s - this.spec.length;
+    const { rear, bounds: [low, high] } = this;
     const over = this.s > high ? this.s - high : rear < low ? rear - low : 0;
     if (!over || sign(this.v) !== sign(over) && this.v) return;
     const hit = abs(this.v);

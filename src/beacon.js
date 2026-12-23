@@ -1,5 +1,5 @@
 import * as T from "three";
-import { beam, headlamp } from "./horizon.js";
+import { beam, headlamp } from "./headlamp.js";
 
 // The ground is shared. The walk has the first trestle, the forest of 1878 and
 // the eight houses that the print of that year draws there. Photographs of the
@@ -88,10 +88,7 @@ export function beacon(data, scene, skyShader, ground) {
         if(id==7)c=vec3(.96,.646,.308);
       }
       vec3 col=mist(c,delta,h);
-      if(headlight.w>0.){
-        col=pow((col+.055)/1.055,vec3(2.4));
-        col=1.055*pow(col*(1.+beam(p,n)*vec3(11.,9.5,6.3)),vec3(1./2.4))-.055;
-      }
+      if(headlight.w>0.)col=relit(col,p,n);
       gl_FragColor=vec4(col,1.);
     }`,
   });

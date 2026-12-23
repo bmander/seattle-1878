@@ -1,5 +1,6 @@
 import { beacon, slopeState } from "./beacon.js";
 import { bounds as reach, growth, mask } from "./outskirts.js";
+import { beam, headlamp } from "./headlamp.js";
 import { lakeAt, lakes } from "./lakes.js";
 import { outland, rim, stitch, unpackRelief } from "./outland.js";
 // World-space backdrop. The distance pass has its own depth buffer range so
@@ -57,22 +58,13 @@ vec3 mist(vec3 col,vec3 delta,float level) {
 }
 `;
 
-// The headlamp of the engine that one drives, an oil flame in a reflector. All
-// shaders share it, in the coordinates of the scene. Without power it is not lit.
-export const headlamp = { headlight: { value: new T.Vector4() }, headway: { value: new T.Vector3(1, 0, 0) } };
-export const beam = `
-uniform vec4 headlight;
-uniform vec3 headway;
-vec3 beam(vec3 at,vec3 n){
- vec3 d=headlight.xyz-at;
- float r=dot(d,d);
- d*=inversesqrt(r+.01);
- float c=-dot(d,headway),face=dot(n,d);
- // A soft cone, and a little that spills past the edge of the reflector.
- float cone=smoothstep(.85,.992,c)+.012*smoothstep(-.3,.9,c);
- // Ballast and rough boards catch the light that skims along them.
- return vec3(1.9,1.13,.5)*headlight.w*cone*(.34*smoothstep(-.08,.06,face)+.66*max(0.,face))*65./(65.+r)*smoothstep(4200.,500.,r);
+// How a colour in linear light fades into the dusk, and how the screen shows it.
+export const dusk = `
+vec3 haze(vec3 col,float depth){
+ col=mix(col,vec3(.36,.414,.59),.18*clamp((depth-32.)/184.,0.,1.));
+ return mix(col,vec3(.253,.297,.409),.86*smoothstep(175.,1070.,depth));
 }
+vec3 shown(vec3 c){return 1.055*pow(max(vec3(.0005),c),vec3(1./2.4))-.055;}
 `;
 
 // Ground of the outskirts, laid over the woods of the relief: scrub near the
@@ -489,8 +481,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     vec3 col=wild(p);
     if(headlight.w>0.){
       vec3 n=normalize(cross(dFdx(p),dFdy(p)));if(n.y<0.)n=-n;
-      col=pow((col+.055)/1.055,vec3(2.4));
-      col=1.055*pow(col*(1.+beam(p,n)*vec3(11.,9.5,6.3)),vec3(1./2.4))-.055;
+      col=relit(col,p,n);
     }
     gl_FragColor=vec4(col,1.);
   }`,

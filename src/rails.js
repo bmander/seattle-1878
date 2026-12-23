@@ -1,6 +1,6 @@
+import { wrap } from "./maths.js";
 // A railway line as metres of track. Points are world x, y and the top of the
 // rail, laid by railways.py in the direction that the engine faces.
-const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class Line {
   constructor(points) {
@@ -32,17 +32,5 @@ export class Line {
   }
   curve(s, reach = 6) {
     return wrap(this.heading(s + reach) - this.heading(s - reach)) / (2 * reach);
-  }
-  // The nearest metre of the line to a place, and how far off it lies.
-  nearest(x, y) {
-    let best = Infinity, s = 0;
-    for (let i = 1; i < this.points.length; i++) {
-      const [a, b] = this.points[i - 1], [c, d] = this.points[i];
-      const u = c - a, v = d - b, n = u * u + v * v;
-      const k = Math.max(0, Math.min(1, ((x - a) * u + (y - b) * v) / n));
-      const far = Math.hypot(x - a - k * u, y - b - k * v);
-      if (far < best) [best, s] = [far, this.arc[i - 1] + k * Math.sqrt(n)];
-    }
-    return { s, far: best };
   }
 }

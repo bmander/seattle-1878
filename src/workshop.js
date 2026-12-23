@@ -1,10 +1,12 @@
 import * as T from "three";
-import { beam, headlamp } from "./horizon.js";
+import { beam, headlamp } from "./headlamp.js";
+import { dusk } from "./horizon.js";
+import { noise } from "./smoke.js";
 // Builds the metal and wood of the engines. Lengths are metres in the frame of
 // the vehicle: s forward from the rear coupler, l to the left, z up from the rail.
 
 // Paint in linear light, with the share of the sky that it mirrors.
-export const paints = {
+const paints = {
   iron: [[0.05, 0.05, 0.055], 0.25],
   black: [[0.028, 0.028, 0.032], 0.35],
   soot: [[0.018, 0.017, 0.017], 0.05],
@@ -26,8 +28,6 @@ export const paints = {
   coal: [[0.02, 0.02, 0.023], 0.3],
   bark: [[0.12, 0.08, 0.052], 0],
   split: [[0.42, 0.28, 0.16], 0],
-  canvas: [[0.4, 0.36, 0.28], 0],
-  glass: [[0.05, 0.07, 0.1], 1],
   water: [[0.14, 0.34, 0.5], 0.6],
   lit: [[3.4, 1.75, 0.62], 0], // a window with a lamp behind it
   rope: [[0.36, 0.28, 0.17], 0],
@@ -39,12 +39,12 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const unit = (a) => { const n = Math.hypot(...a) || 1; return [a[0] / n, a[1] / n, a[2] / n]; };
 const mixed = (a, u, x, v, y) => [a[0] + u[0] * x + v[0] * y, a[1] + u[1] * x + v[1] * y, a[2] + u[2] * x + v[2] * y];
 
-export class Shop {
-  constructor() {
+class Shop {
+  constructor(at = [0, 0, 0]) {
     this.pos = [];
     this.normal = [];
     this.tint = [];
-    this.at = [0, 0, 0]; // where the pivot of a moving part lies
+    this.at = at; // where the pivot of a moving part lies
     this.open = 8; // how much of the sky it sees, in eighths
   }
   vertex(p, n, paint) {
@@ -52,7 +52,7 @@ export class Shop {
     this.pos.push(p[0] - this.at[0], p[2] - this.at[2], this.at[1] - p[1]);
     this.normal.push(n[0], n[2], -n[1]);
     // The fraction holds the shine, the whole number the open sky.
-    this.tint.push(...color, this.open + 0.05 + 0.9 * shine);
+    this.tint.push(color[0], color[1], color[2], this.open + 0.05 + 0.9 * shine);
   }
   tri(paint, a, b, c, na, nb = na, nc = na) {
     this.vertex(a, na, paint);
@@ -88,27 +88,24 @@ export class Shop {
   // A turned shape: radii along the axis from a to b.
   turned(paint, a, b, profile, n = 14, ends = 0) {
     const [d, u, v] = this.frame(a, b), long = Math.hypot(...sub(b, a));
+    // The directions around the axis, then every corner of the shape.
+    const around = Array.from({ length: n + 1 }, (_, j) => [Math.cos((j * 2 * Math.PI) / n), Math.sin((j * 2 * Math.PI) / n)]);
     const ring = profile.map(([k]) => mixed(a, d, k * long, d, 0));
-    const spot = (i, j) => {
-      const w = (j * 2 * Math.PI) / n;
-      return mixed(ring[i], u, profile[i][1] * Math.cos(w), v, profile[i][1] * Math.sin(w));
-    };
+    const spots = profile.map(([, r], i) => around.map(([x, y]) => mixed(ring[i], u, r * x, v, r * y)));
+    const out = around.map(([x, y]) => mixed([0, 0, 0], u, x, v, y));
     for (let i = 1; i < profile.length; i++) {
       const run = (profile[i][0] - profile[i - 1][0]) * long, rise = profile[i][1] - profile[i - 1][1];
-      const size = Math.hypot(run, rise) || 1;
-      const slope = (j) => {
-        const w = (j * 2 * Math.PI) / n, out = mixed([0, 0, 0], u, Math.cos(w), v, Math.sin(w));
-        return mixed([0, 0, 0], out, run / size, d, -rise / size);
-      };
+      const size = Math.hypot(run, rise) || 1, slope = out.map((o) => mixed([0, 0, 0], o, run / size, d, -rise / size));
+      const [from, to] = [spots[i - 1], spots[i]];
       for (let j = 0; j < n; j++) {
-        const [p, q, r, t] = [spot(i - 1, j), spot(i, j), spot(i, j + 1), spot(i - 1, j + 1)], [m, o] = [slope(j), slope(j + 1)];
-        this.tri(paint, p, q, r, m, m, o);
-        this.tri(paint, p, r, t, m, o, o);
+        // At a point, as on a ball, one of the two triangles has no size.
+        if (profile[i][1] > 1e-9) this.tri(paint, from[j], to[j], to[j + 1], slope[j], slope[j], slope[j + 1]);
+        if (profile[i - 1][1] > 1e-9) this.tri(paint, from[j], to[j + 1], from[j + 1], slope[j], slope[j + 1], slope[j + 1]);
       }
     }
     const lid = (i, way) => {
       const face = [d[0] * way, d[1] * way, d[2] * way];
-      for (let j = 0; j < n; j++) this.tri(paint, ring[i], spot(i, j), spot(i, j + 1), face);
+      for (let j = 0; j < n; j++) this.tri(paint, ring[i], spots[i][j], spots[i][j + 1], face);
     };
     if (ends === 1 || ends === 2) lid(0, -1);
     if (ends === 1 || ends === 3) lid(profile.length - 1, 1);
@@ -135,7 +132,7 @@ export class Shop {
     return this.turned(paint, [at[0], at[1], at[2] - r], [at[0], at[1], at[2] + r], profile, n + 2);
   }
   // A wheel on a cross axle, its face at l. Spoked, with a flange and a counterweight.
-  wheel(rim, spokes, [s, l, z], r, side, { arms = 10, weight = 0, crank = 0 } = {}) {
+  wheel(paint, [s, l, z], r, side, { arms = 10, weight = 0, crank = 0 } = {}) {
     const wide = 0.1, a = l - (side * wide) / 2, b = l + (side * wide) / 2;
     this.turned("steel", [s, a, z], [s, b, z], [[0, r + 0.028], [0.24, r + 0.028], [0.26, r], [1, r - 0.006]], 30);
     const inner = r * 0.86;
@@ -143,15 +140,15 @@ export class Shop {
       for (let i = 0; i < 30; i++) {
         const p = (j, q) => [s + q * Math.cos((j * Math.PI) / 15), x, z + q * Math.sin((j * Math.PI) / 15)];
         const big = x === a ? r + 0.028 : r - 0.006;
-        this.tri(rim, p(i, inner), p(i, big), p(i + 1, big), [0, way, 0]);
-        this.tri(rim, p(i, inner), p(i + 1, big), p(i + 1, inner), [0, way, 0]);
+        this.tri(paint, p(i, inner), p(i, big), p(i + 1, big), [0, way, 0]);
+        this.tri(paint, p(i, inner), p(i + 1, big), p(i + 1, inner), [0, way, 0]);
       }
-    this.turned(rim, [s, b, z], [s, a, z], [[0, inner], [1, inner]], 24);
-    this.rod(spokes, [s, a, z], [s, b + side * 0.02, z], r * 0.2, r * 0.18, 12);
-    if (!arms) return this.rod(spokes, [s, a + side * 0.02, z], [s, b - side * 0.03, z], inner, inner, 20);
+    this.turned(paint, [s, b, z], [s, a, z], [[0, inner], [1, inner]], 24);
+    this.rod(paint, [s, a, z], [s, b + side * 0.02, z], r * 0.2, r * 0.18, 12);
+    if (!arms) return this.rod(paint, [s, a + side * 0.02, z], [s, b - side * 0.03, z], inner, inner, 20);
     for (let i = 0; i < arms; i++) {
       const w = ((i + 0.5) * 2 * Math.PI) / arms;
-      this.rod(spokes, [s + r * 0.15 * Math.cos(w), l, z + r * 0.15 * Math.sin(w)], [s + inner * Math.cos(w), l, z + inner * Math.sin(w)], r * 0.062, r * 0.05, 6, 0);
+      this.rod(paint, [s + r * 0.15 * Math.cos(w), l, z + r * 0.15 * Math.sin(w)], [s + inner * Math.cos(w), l, z + inner * Math.sin(w)], r * 0.062, r * 0.05, 6, 0);
     }
     if (weight) {
       // Opposite the crank pin.
@@ -160,7 +157,7 @@ export class Shop {
         const w = Math.PI + crank - weight + (2 * weight * i) / n;
         q.push([s + inner * 0.99 * Math.cos(w), b, z + inner * 0.99 * Math.sin(w)]);
       }
-      this.face(rim, ...(side > 0 ? q.reverse() : q));
+      this.face(paint, ...(side > 0 ? q.reverse() : q));
     }
     return this;
   }
@@ -176,7 +173,7 @@ export class Shop {
   }
   // A wall one plank thick across an axis, with openings [u0, u1, z0, z1]. The
   // inner face is dark, as in a cab. side points outward.
-  wall(paint, inner, axis, at, side, [u0, u1], [z0, z1], holes = [], thick = 0.04) {
+  wall(paint, inner, axis, at, side, [u0, u1], [z0, z1], holes = []) {
     const us = [...new Set([u0, u1, ...holes.flatMap((h) => h.slice(0, 2))])].sort((a, b) => a - b);
     const zs = [...new Set([z0, z1, ...holes.flatMap((h) => h.slice(2))])].sort((a, b) => a - b);
     const box = (p, a, b, u, v) => axis === "s" ? this.box(p, [min(a, b), max(a, b)], u, v) : this.box(p, u, [min(a, b), max(a, b)], v);
@@ -185,9 +182,9 @@ export class Shop {
         const u = (us[i] + us[i - 1]) / 2, z = (zs[j] + zs[j - 1]) / 2;
         if (holes.some((h) => u > h[0] && u < h[1] && z > h[2] && z < h[3])) continue;
         const span = [[us[i - 1], us[i]], [zs[j - 1], zs[j]]], open = this.open;
-        box(paint, at, at + side * thick / 2, ...span);
+        box(paint, at, at + side * 0.02, ...span);
         this.open = 3;
-        box(inner, at, at - side * thick / 2, ...span);
+        box(inner, at, at - side * 0.02, ...span);
         this.open = open;
       }
     return this;
@@ -201,14 +198,12 @@ export class Shop {
     const mesh = new T.Mesh(geometry, material);
     mesh.position.set(this.at[0], this.at[2], -this.at[1]);
     mesh.name = name;
+    // Handlers in engineModel.js keep hold of the shop, but it is done.
+    this.pos = this.normal = this.tint = null;
     return mesh;
   }
 }
-export const shop = (at) => {
-  const s = new Shop();
-  if (at) s.at = at;
-  return s;
-};
+export const shop = (at) => new Shop(at);
 
 const common = `
 varying vec3 at;
@@ -250,7 +245,7 @@ varying vec4 tinted;
 #endif
 uniform float lift;
 ${beam}
-float hash(vec2 p){vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+${dusk}
 void main(){
 #ifdef DRAWN
  vec4 t=texture2D(drawn,st);
@@ -280,10 +275,7 @@ void main(){
  col+=vec3(1.,.33,.07)*h*(paint.rgb*max(0.,dot(n,b)*.8+.2)+paint.a*.35*pow(max(0.,dot(normalize(b+v),n)),18.));
  if(headlight.w>0.)col+=beam(at,n)*(paint.rgb+paint.a*.35*pow(max(0.,dot(normalize(normalize(headlight.xyz-at)+v),n)),24.));
  col+=(paint.rgb*.16+.012)*lift;
- float fog=clamp((depth-32.)/184.,0.,1.);
- col=mix(col,vec3(.36,.414,.59),.18*fog);
- col=mix(col,vec3(.253,.297,.409),.86*smoothstep(175.,1070.,depth));
- gl_FragColor=vec4(1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055,1.);
+ gl_FragColor=vec4(shown(haze(col,depth)),1.);
 }`,
   });
 }
@@ -304,15 +296,13 @@ export function plate(material, at, right, up, wide, high) {
   return new T.Mesh(geometry, material);
 }
 // Things that shine by themselves: the fire, a flame, the lens of the headlamp.
-export function glowMaterial(color) {
+export function glowMaterial(color, power = 1) {
   return new T.ShaderMaterial({
     side: T.DoubleSide,
-    uniforms: { color: { value: new T.Vector3(...color) }, power: { value: 1 }, time: { value: 0 } },
+    uniforms: { color: { value: new T.Vector3(...color) }, power: { value: power }, time: { value: 0 } },
     vertexShader: "varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
     fragmentShader: `varying vec2 st;uniform vec3 color;uniform float power,time;
-float hash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
-void main(){
+${noise}void main(){
  float w=noise(st*vec2(7.,5.)-vec2(0.,time*3.1))*.6+noise(st*vec2(15.,9.)-vec2(time,time*5.3))*.4;
  gl_FragColor=vec4(pow(color*power*(.55+.9*w),vec3(1./2.2)),1.);
 }`,

@@ -1,14 +1,14 @@
 import * as T from "three";
 import { cabControls } from "./cabControls.js";
 import { engineSounds, strikesFor } from "./engineSound.js";
+import { MPH, psi, YARD } from "./engines.js";
 import { closeManual, openManual } from "./manual.js";
+import { clamp, wrap } from "./maths.js";
 import { engineSteam } from "./steam.js";
 import { trains } from "./trains.js";
 // Riding and driving the engines: the way up into the cab and down again, hands
 // on the levers, the panel for touch and eye, and what the crew has to say.
 const { abs, min, max, sin, cos, hypot, round } = Math;
-const clamp = (x, a, b) => min(b, max(a, x));
-const psi = 6.895, MPH = 2.237, YARD = 0.9144;
 const $ = (id) => document.getElementById(id);
 const make = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -18,8 +18,6 @@ const make = (tag, props = {}, ...children) => {
 // Keys as the browser reports them.
 const codes = { "↑": "arrowup", "↓": "arrowdown", "←": "arrowleft", "→": "arrowright", Space: " " };
 const code = (k) => codes[k] ?? k.toLowerCase();
-const RATE = { throttle: 0.45, reverse: 0.75, brake: 0.8 };
-const HIS = ["feed0", "feed1", "blower", "damper", "door", "fuel"]; // the fireman's side
 
 const wrecks = {
   head: ["A cylinder head is gone", "Water does not squeeze. It gathered in the cold cylinders and the piston drove it through the front cover. Open the cylinder cocks before you start, and leave them open until dry steam blows."],
@@ -28,10 +26,10 @@ const wrecks = {
   plug: ["The plug has melted", "The water fell below the crown of the firebox. The soft plug in it melted, as it was made to, and the steam has put out the fire. It saved the boiler, and you with it."],
 };
 
-export function driving({ viewer, city, terrain, pose, canvas, params, reducedMotion, sound, api }) {
+export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, sound, api }) {
   const town = trains(viewer.scene, city.place, (x, y) => terrain().height(x, y));
   const steam = engineSteam(viewer.scene), voices = engineSounds(sound);
-  let aboard = null, controls = [], held = new Set(), drag = null, hover = null, look = 0;
+  let aboard = null, controls = [], held = new Set(), drag = null, hover = null, tipSize = [0, 0], look = 0;
   let seat = [0, 0], notice = null, blasts = [], prompt = null, slow = 0, tick = 0, called = 0, clock = 0, prodded = 0, open = true, soft = false;
   const inputs = new Map();
   viewer.terrain.vehicles = (x, y) => town.fills(x, y) && town.fills(x, y, terrain().height(x, y)) && !town.fills(pose.x, pose.y);
@@ -61,11 +59,7 @@ export function driving({ viewer, city, terrain, pose, canvas, params, reducedMo
   $("aboard").onclick = () => prompt && board(prompt);
 
   function restart(train) {
-    train.loco.reset();
-    town.put(train, clock, 0);
-    // Whatever was driven onto her place goes back to its own.
-    for (const other of town.list)
-      if (other !== train && train.points.some((p) => other.points.some((q) => hypot(p[0] - q[0], p[1] - q[1]) < 2.2 && abs(p[2] - q[2]) < 3))) restart(other);
+    town.restart(train, clock);
     api.invalidate();
   }
   function board(train) {
@@ -111,7 +105,7 @@ export function driving({ viewer, city, terrain, pose, canvas, params, reducedMo
     blasts = [];
     tipFor(null);
     closeManual();
-    viewer.headlight?.(null);
+    viewer.headlight(null);
     document.querySelector("main").classList.remove("aboard");
     $("cab").hidden = $("cabWreck").hidden = $("cabWord").hidden = true;
     api.zoom(1);
@@ -154,13 +148,16 @@ export function driving({ viewer, city, terrain, pose, canvas, params, reducedMo
           const text = c.id === "reverse" ? (abs(v) < 0.05 ? "mid" : `${v > 0 ? "ahead" : "astern"} ${round(train.loco.cutoff * 100)}%`) : v < 0.01 ? (c.id === "throttle" ? "shut" : "off") : round(v * 100) + "%";
           if (out.value !== text) out.value = text;
         });
-      } else if (["switch", "hold", "press"].includes(c.kind) && !["manual", "leave"].includes(c.id)) {
+      } else if (["switch", "hold", "press"].includes(c.kind) && !c.head) {
         const button = make("button", { title: c.does }, ...cap(c));
         if (c.kind === "hold") {
           button.onpointerdown = (e) => { button.setPointerCapture(e.pointerId); work(c.id, true); };
           button.onpointerup = button.onpointercancel = () => work(c.id, false);
         } else button.onclick = () => { work(c.id, true); button.blur(); };
-        if (c.kind !== "press") inputs.set(c.id, (v) => button.setAttribute("aria-pressed", !!v));
+        if (c.kind !== "press") {
+          let was;
+          inputs.set(c.id, (v) => { if (!!v !== was) button.setAttribute("aria-pressed", (was = !!v)); });
+        }
         switches.append(button);
       }
     }
@@ -200,13 +197,14 @@ export function driving({ viewer, city, terrain, pose, canvas, params, reducedMo
     if (id === "fireman") return loco.fireman;
     return ctl[id];
   };
+  const control = (id) => controls.find((c) => c.id === id);
   function set(id, v) {
-    const { loco } = aboard, c = controls.find((q) => q.id === id), [a, b] = c.range, was = loco.ctl[id];
+    const { loco } = aboard, [a, b] = control(id).range, was = loco.ctl[id];
     v = clamp(v, a, b);
     if (id === "reverse" && abs(v) < 0.02) v = 0;
     loco.ctl[id] = v;
     // The latch drops into each notch as the lever passes.
-    if (round(v * 8) !== round(was * 8)) voices.strike(aboard, id === "brake" && !aboard.spec.brake.startsWith("Hand lever") ? "valve" : "latch", id === "reverse" ? 0.8 : 0.45);
+    if (round(v * 8) !== round(was * 8)) voices.strike(aboard, id === "brake" && !aboard.spec.lever ? "valve" : "latch", id === "reverse" ? 0.8 : 0.45);
     api.invalidate();
   }
   function work(id, down) {
@@ -235,7 +233,7 @@ export function driving({ viewer, city, terrain, pose, canvas, params, reducedMo
       loco.fireman = !loco.fireman;
       return say(loco.fireman ? "The fireman takes the shovel and the feed." : "The fire and the water are yours now. Watch the glass.");
     }
-    if (HIS.includes(id) && loco.fireman) {
+    if (control(id).crew && loco.fireman) {
       loco.fireman = false;
       say("You have the fire and the water now. Y gives them back to the fireman.", 6);
     }
@@ -299,26 +297,29 @@ export function driving({ viewer, city, terrain, pose, canvas, params, reducedMo
     return hits.filter((h) => h.distance < hits[0].distance + 0.3).sort((a, b) => size(a) - size(b))[0]?.object ?? null;
   }
   function tipFor(grab, e) {
-    if (hover !== grab) {
+    const tip = $("cabTip"), other = hover !== grab;
+    if (other) {
       if (hover?.parent?.isMesh) hover.parent.material = hover.material;
       hover = grab;
       if (grab?.parent?.isMesh) grab.parent.material = aboard.model.hot;
       api.invalidate();
     }
-    const tip = $("cabTip");
     tip.hidden = !grab;
     canvas.style.cursor = grab ? "pointer" : "";
     if (!grab || !e) return;
-    const c = controls.find((q) => q.id === grab.name);
-    tip.replaceChildren(make("b", { textContent: c.name }), ...(c.keys.length ? [" ", make("kbd", { textContent: c.keys.join(" ") })] : []), make("span", { textContent: c.kind === "slide" ? " drag" : "" }), make("small", { textContent: c.does }));
-    const w = tip.offsetWidth, h = tip.offsetHeight;
+    if (other) {
+      const c = control(grab.name);
+      tip.replaceChildren(make("b", { textContent: c.name }), ...(c.keys.length ? [" ", make("kbd", { textContent: c.keys.join(" ") })] : []), make("span", { textContent: c.kind === "slide" ? " drag" : "" }), make("small", { textContent: c.does }));
+      tipSize = [tip.offsetWidth, tip.offsetHeight];
+    }
+    const [w, h] = tipSize;
     tip.style.left = clamp(e.clientX + 16, 8, innerWidth - w - 8) + "px";
     tip.style.top = clamp(e.clientY - h - 14, 8, innerHeight - h - 8) + "px";
   }
   const pull = {
     throttle: (dx, dy) => (dy + dx * 0.25) / 190,
     reverse: (dx, dy) => -dy / 150,
-    brake: (dx, dy) => (aboard.spec.brake.startsWith("Hand lever") ? dy / 150 : (dx + dy) / 190),
+    brake: (dx, dy) => (aboard.spec.lever ? dy / 150 : (dx + dy) / 190),
   };
   const mine = (e) => { e.stopImmediatePropagation(); e.preventDefault(); };
   canvas.addEventListener("pointerdown", (e) => {
@@ -328,7 +329,7 @@ export function driving({ viewer, city, terrain, pose, canvas, params, reducedMo
     if (!grab) return;
     mine(e);
     canvas.setPointerCapture(e.pointerId);
-    const c = controls.find((q) => q.id === grab.name);
+    const c = control(grab.name);
     drag = { id: e.pointerId, c, x: e.clientX, y: e.clientY };
     if (c.kind !== "slide") work(c.id, true);
     tipFor(grab, e);
@@ -368,10 +369,10 @@ export function driving({ viewer, city, terrain, pose, canvas, params, reducedMo
     if (loco.knocking) return "She is knocking! There is water in the cylinders. Open the cocks. (C)";
     if (loco.level < 0.12) return "The water is almost out of the glass. Feed her now. (" + spec.feeds.map((f) => f.key).join(", ") + ")";
     if (loco.slipping) return ctl.sand ? "She is slipping. Ease the throttle. (↓)" : "She is slipping. Ease the throttle, or give her sand. (G)";
+    const [low, high] = loco.bounds, { ahead, behind } = train.blocked;
     if (v < 0.05) {
-      const [low, high] = loco.bounds ?? spec.limits, tail = loco.coupled ? loco.tail : loco.s - spec.length;
-      if (high - loco.s < 1.5 && ctl.reverse > 0.05) return train.blocked?.ahead ? "There is a train on the road ahead. She can go no farther until it moves." : `This is ${spec.ends[1]}. Bring the Johnson bar back to return. (←)`;
-      if (tail - low < 1.5 && ctl.reverse < -0.05) return train.blocked?.behind ? "There is a train standing behind." : `This is ${spec.ends[0]}. Put the bar forward to run back. (→)`;
+      if (high - loco.s < 1.5 && ctl.reverse > 0.05) return ahead ? "There is a train on the road ahead. She can go no farther until it moves." : `This is ${spec.ends[1]}. Bring the Johnson bar back to return. (←)`;
+      if (loco.rear - low < 1.5 && ctl.reverse < -0.05) return behind ? "There is a train standing behind." : `This is ${spec.ends[0]}. Put the bar forward to run back. (→)`;
       if (loco.coupled && loco.brakesTo) return "The brakemen are holding the cars. Give two short whistles to let them off. (2)";
       if (ctl.brake > 0.05) return "Now ease off the engine brake. (hold V)";
       if (abs(ctl.reverse) < 0.4) return "Put the Johnson bar right over, forward or back. (→ or ←)";
@@ -379,9 +380,9 @@ export function driving({ viewer, city, terrain, pose, canvas, params, reducedMo
       if (ctl.throttle < 0.02) return "Ring the bell, and open the throttle a little at a time. (N, ↑)";
       return ctl.throttle > 0.9 ? "She will not move. Look to the brakes and the grade." : "";
     }
-    const [low, high] = loco.bounds ?? spec.limits, room = loco.v > 0 ? high - loco.s : (loco.coupled ? loco.tail : loco.s - spec.length) - low;
+    const room = loco.v > 0 ? high - loco.s : loco.rear - low;
     if (room < 25 + (v * v) / 0.75 && v > 0.8)
-      return `${train.blocked?.[loco.v > 0 ? "ahead" : "behind"] ? "A train on the road" : loco.v > 0 ? "The end of the road" : "The other end"}, ${round(room / YARD / 5) * 5} yards. ${ctl.throttle > 0.02 ? "Shut off. (↓) " : ""}${loco.coupled && !loco.brakesTo ? "Whistle for brakes. (1)" : ""}`;
+      return `${(loco.v > 0 ? ahead : behind) ? "A train on the road" : loco.v > 0 ? "The end of the road" : "The other end"}, ${round(room / YARD / 5) * 5} yards. ${ctl.throttle > 0.02 ? "Shut off. (↓) " : ""}${loco.coupled && !loco.brakesTo ? "Whistle for brakes. (1)" : ""}`;
     const bend = sharpest(train);
     if (v > bend * 0.9) return "There is a sharp curve ahead. Slow down.";
     if (ctl.cocks && loco.condensate < 0.06 && loco.cylinders > 105) return "Dry steam at the cocks. Shut them. (C)";
@@ -414,21 +415,11 @@ export function driving({ viewer, city, terrain, pose, canvas, params, reducedMo
       make("div", { className: "choices" }, make("button", { textContent: "Begin again", onclick: () => { restart(train); town.bounds(train); $("cabWreck").hidden = true; api.changed(); } }), make("button", { className: "plain", textContent: "Climb down", onclick: () => { train.loco.v = train.loco.rim = 0; leave(); } })));
     $("cabWreck").hidden = false;
   }
-  // At either end of the road, and where she stood at first, there is water,
-  // fuel and sand to be had.
-  function supply({ loco, spec }, dt) {
-    if (abs(loco.v) > 0.02 || ![...spec.limits, spec.front].some((s) => abs(s - loco.s) < 25 || abs(s - loco.tail) < 25)) return;
-    if (loco.tank < spec.tank * 0.7 || loco.bunker < spec.fuelLoad * 0.7) say("The crew takes on water, fuel and sand while she stands here.", 6);
-    loco.tank = min(spec.tank, loco.tank + 25 * dt);
-    loco.bunker = min(spec.fuelLoad, loco.bunker + 14 * dt);
-    loco.sandbox = min(1, loco.sandbox + 0.03 * dt);
-  }
-
   // --- The seat. The eye rides with the engine, and turns with it. ---
   const eye = new T.Vector3();
   function ride(dt) {
     const { model, loco, yaw } = aboard, { cab } = model;
-    pose.yaw += Math.atan2(sin(yaw - look), cos(yaw - look));
+    pose.yaw += wrap(yaw - look);
     look = yaw;
     const k = (x) => +held.has(x), f = k("w") - k("s"), r = k("d") - k("a");
     if (f || r) {
@@ -459,7 +450,7 @@ export function driving({ viewer, city, terrain, pose, canvas, params, reducedMo
     },
     get aboard() { return aboard; },
     // Whether to draw at the lower resolution while she runs.
-    get coarse() { return soft; },
+    get coarse() { return !!aboard && soft; },
     show(key) { const train = town.find(key); if (train) board(train); },
     // A click on a train from the ground.
     pick(hit) {
@@ -479,7 +470,7 @@ export function driving({ viewer, city, terrain, pose, canvas, params, reducedMo
         for (const c of controls) {
           if (c.kind !== "slide") continue;
           const [up, down] = c.keys.map((k) => +held.has(code(k))), way = c.id === "reverse" ? down - up : up - down;
-          if (way) set(c.id, loco.ctl[c.id] + way * RATE[c.id] * dt);
+          if (way) set(c.id, loco.ctl[c.id] + way * c.rate * dt);
         }
         if (blasts.length) {
           loco.ctl.whistle = blasts[0][0];
@@ -490,24 +481,26 @@ export function driving({ viewer, city, terrain, pose, canvas, params, reducedMo
       let moved = town.step(dt, clock);
       for (const t of town.list) if (t.aboard || t.loco.busy) hear(t);
       const close = town.nearest(pose.x, pose.y);
+      for (const t of town.list) t.model.detail(t.far < 100 * pose.zoom);
+      // An engine that stands near by breathes, a few times a second.
+      const lively = close.far < 45 && !viewer.software && !reducedMotion.matches;
       if (aboard) {
         ride(dt);
-        supply(aboard, dt);
+        if (aboard.loco.supply(dt)) say("The crew takes on water, fuel and sand while she stands here.", 6);
         slow += (dt - slow) * 0.06;
         soft = viewer.software || (soft ? slow > 0.021 : slow > 0.034);
         lampAt.copy(aboard.model.places.headlamp).applyMatrix4(aboard.model.group.matrixWorld);
         forward.set(1, -0.06, 0).transformDirection(aboard.model.group.matrixWorld);
-        viewer.headlight?.(lampAt, forward, aboard.loco.ctl.lamp ? 1 : 0);
+        viewer.headlight(lampAt, forward, aboard.loco.ctl.lamp ? 1 : 0);
         // At a stand only the fire and the needles move. Spare the machine.
         if (!aboard.loco.busy && !held.size && !drag && now < tick) moved = false;
       }
-      // Life in the engines that stand near by, a few times a second.
-      if (!moved && now >= tick && (aboard || close.far < 45 && !viewer.software && !reducedMotion.matches)) {
+      if (!moved && now >= tick && (aboard || lively)) {
         if (!aboard) town.put(close.train, clock, 0.09);
         moved = true;
       }
       if (moved || steam.busy && now >= tick) {
-        const alive = town.list.filter((t) => t.aboard || t.loco.busy || t === close.train && close.far < 90);
+        const alive = town.list.filter((t) => t.aboard || t.loco.busy || lively && t === close.train);
         steam.update(alive, min(0.1, clock - prodded), viewer.camera);
         prodded = clock;
         moved = true;

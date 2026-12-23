@@ -16,17 +16,21 @@ DECK = -51.16
 CROSSOVER = [(56.7, -375.9), (76, -377.4), (96.8, -380.2)]
 
 
+def beside(line, offsets):
+    """A line to the left of another, by so much at each point of it."""
+    result = []
+    for i, ((u, v, z), l) in enumerate(zip(line, offsets)):
+        a, b = line[max(0, i-1)], line[min(i+1, len(line)-1)]
+        n = hypot(b[0]-a[0], b[1]-a[1])
+        result.append((u-(b[1]-a[1])/n*l, v+(b[0]-a[0])/n*l, z))
+    return result
+
+
 def wharf_track(way, side):
     """The coal wharf ends in two tracks. The one on a side of the middle, from the switch out."""
     far = [p for p in way if p[0] < -226.9]
-    line = []
-    for i, (u, v, z) in enumerate(far):
-        a, b = far[max(0, i-1)], far[min(i+1, len(far)-1)]
-        n = hypot(b[0]-a[0], b[1]-a[1])
-        # The points part over three lengths of rail.
-        l = side*1.75*(0, .25, .75, 1)[min(i, 3)]
-        line.append((u-(b[1]-a[1])/n*l, v+(b[0]-a[0])/n*l, z))
-    return line
+    # The points part over three lengths of rail.
+    return beside(far, [side*1.75*(0, .25, .75, 1)[min(i, 3)] for i in range(len(far))])
 
 
 def smooth(knots, step=5):

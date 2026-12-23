@@ -1,9 +1,11 @@
 import * as T from "three";
-import { beam, headlamp } from "./horizon.js";
+import { randomSeries } from "./evening.js";
+import { beam, headlamp } from "./headlamp.js";
+import { dusk } from "./horizon.js";
+import { clamp } from "./maths.js";
 // The steam and smoke of the engines, puff by puff. One pool of soft cards serves
 // all of them. Each beat of the exhaust throws its own puff, as in engineVoice.js.
 const { PI, floor, sin, exp, min, max, abs, sqrt } = Math;
-const clamp = (x, a = 0, b = 1) => min(b, max(a, x));
 
 const MOST = 900, WIDE = 12; // puffs, and numbers for each on the card
 const FAR = 650; // no steam from an engine farther off than this
@@ -12,13 +14,12 @@ const AIR = [0.42, 0, 0.42];
 // Linear light at dusk: steam, coal smoke and wood smoke.
 const STEAM = [0.185, 0.22, 0.31], COAL = [0.021, 0.018, 0.018], WOOD = [0.066, 0.072, 0.092], SPARK = [1, 0.5, 0.14];
 
-let seed = 1878;
-const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+const rand = randomSeries(1878);
 const either = () => rand() * 2 - 1;
 
 // Four billows drawn once: the slope of the cloud in red and green, how thick in blue.
 function billows(size = 128) {
-  const wide = size * 2, data = new Uint8Array(wide * wide * 4), lattice = Float32Array.from({ length: 4096 }, rand);
+  const wide = size * 2, data = new Uint8Array(wide * wide * 4), lattice = Float32Array.from({ length: 4096 }, randomSeries(41));
   const noise = (x, y) => {
     const i = floor(x), j = floor(y), u = x - i, v = y - j, f = u * u * (3 - 2 * u), g = v * v * (3 - 2 * v);
     const at = (a, b) => lattice[((b & 63) << 6) | (a & 63)];
@@ -80,14 +81,14 @@ function cards(buffer) {
     blendSrcAlpha: T.ZeroFactor,
     blendDstAlpha: T.OneMinusSrcAlphaFactor,
     side: T.DoubleSide,
-    uniforms: { billow: { value: billows() }, ...headlamp },
+    uniforms: { billow: { value: null }, ...headlamp },
     vertexShader: `
 attribute vec4 puff,look,tone; // place and radius; opacity, wear, turn, drawing; light and the ground below
 varying vec2 st;
 varying vec3 bright,dark,sun;
 varying float opacity,wear,above;
 ${beam}
-vec3 shown(vec3 c){return 1.055*pow(max(vec3(.0005),c),vec3(1./2.4))-.055;}
+${dusk}
 void main(){
  vec4 centre=viewMatrix*vec4(puff.xyz,1.);
  float depth=length(centre.xyz),r=puff.w;
@@ -114,9 +115,8 @@ void main(){
   vec3 way=headlight.xyz-puff.xyz;
   warm=beam(puff.xyz,normalize(way+vec3(.001)))*col*.8;
  }
- float fog=.18*clamp((depth-32.)/184.,0.,1.),far=.86*smoothstep(175.,1070.,depth);
- bright=shown(mix(mix(col*1.65+warm,vec3(.36,.414,.59),fog),vec3(.253,.297,.409),far));
- dark=shown(mix(mix(col*.34+warm*.5,vec3(.36,.414,.59),fog),vec3(.253,.297,.409),far));
+ bright=shown(haze(col*1.65+warm,depth));
+ dark=shown(haze(col*.34+warm*.5,depth));
  if(spark)bright=tone.rgb;
  centre.xy+=q;
  gl_Position=projectionMatrix*centre;
@@ -302,7 +302,7 @@ export function engineSteam(scene) {
     }
     // An injector spills at its overflow until the feed has caught.
     for (let i = 0; i < spec.feeds.length; i++) {
-      const runs = spec.feeds[i].kind === "injector" && loco.feeding?.[i] > 0;
+      const runs = spec.feeds[i].kind === "injector" && loco.feeding[i] > 0;
       m.feeds[i] = runs ? m.feeds[i] + dt : 0;
       if (!runs) continue;
       point.copy(places.cab);
@@ -373,10 +373,12 @@ export function engineSteam(scene) {
     mesh.geometry.instanceCount = live;
     mesh.visible = live > 0;
     if (!live) return;
+    // Drawn for the first puff, not for everyone who opens the page.
+    mesh.material.uniforms.billow.value ??= billows();
     range.count = live * WIDE;
     buffer.updateRanges.length = 0;
     buffer.updateRanges.push(range);
     buffer.needsUpdate = true;
   }
-  return { update, get busy() { return live > 0; }, get count() { return live; }, mesh };
+  return { update, get busy() { return live > 0; } };
 }

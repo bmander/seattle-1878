@@ -304,8 +304,8 @@ def sloop(f, beam):
     f.box(WALNUT, long*.3, 0, .8, long*.3, beam*.5, .3)
 
 
-def windows(f, a, b, l, z, step=1.9):
-    n = max(1, int((b-a)/step))
+def windows(f, a, b, l, z):
+    n = max(1, int((b-a)/1.9))
     for i in range(n):
         s = a+(b-a)*(i+.5)/n
         for side in (-1, 1):
@@ -421,27 +421,24 @@ def wheels(f, spots, r, m=DARK):
             f.disc(m, s, side*(GAUGE+.06), r, r, 12)
 
 
-def coal_car(f, s, roof=False, load=True):
-    """A four-wheel car with board sides. s is its front. Returns the front of the next."""
+def coal_car(f):
+    """A loaded four-wheel car with board sides, under a small roof. The frame ends at its front."""
     long = 3.7
-    c = s-long/2
+    c = f.span-long/2
     f.box(DARK, c, 0, .6, long+.4, .5, .14)
-    f.box(BOARD, c, 0, .74, long, 1.75, 1.05, DARK if load else BOARD)
-    if load:
-        ring = [(c-long*.44, -.78), (c+long*.44, -.78), (c+long*.44, .78), (c-long*.44, .78)]
-        for i in range(4):
-            f.face(DARK, (*ring[i-1], 1.76), (*ring[i], 1.76), (c, 0, 2.2))
-    if roof:
-        for x in (-1, 1):
-            for l in (-1, 1):
-                f.rod(BOARD, (c+x*long*.45, l*.8, 1.7), (c+x*long*.45, l*.8, 2.6), .05, None, 4)
+    f.box(BOARD, c, 0, .74, long, 1.75, 1.05, DARK)
+    ring = [(c-long*.44, -.78), (c+long*.44, -.78), (c+long*.44, .78), (c-long*.44, .78)]
+    for i in range(4):
+        f.face(DARK, (*ring[i-1], 1.76), (*ring[i], 1.76), (c, 0, 2.2))
+    for x in (-1, 1):
         for l in (-1, 1):
-            f.face(ROOF, (c-long*.54, 0, 2.95), (c+long*.54, 0, 2.95), (c+long*.54, l*1.05, 2.55), (c-long*.54, l*1.05, 2.55))
+            f.rod(BOARD, (c+x*long*.45, l*.8, 1.7), (c+x*long*.45, l*.8, 2.6), .05, None, 4)
+    for l in (-1, 1):
+        f.face(ROOF, (c-long*.54, 0, 2.95), (c+long*.54, 0, 2.95), (c+long*.54, l*1.05, 2.55), (c-long*.54, l*1.05, 2.55))
     for x in (-1, 1):
         for l in (-.89, .89):
             f.box(DARK, c+x*long*.24, l, .74, .08, .05, 1.05)
     wheels(f, (c-.85, c+.85), .33)
-    return s-long-.55
 
 
 class Track:
@@ -463,12 +460,12 @@ class Track:
         return Frame(t, self.at(back), self.at(front), kind)
 
 
-def follow(t, track, s, cars, kind, taken, **options):
+def follow(t, track, s, cars, kind, taken):
     """Coal cars that stand on the track, the first with its front at s."""
     long = 3.7
     for _ in range(cars):
         f = track.frame(t, s-long, s, kind)
-        coal_car(f, f.span, **options)
+        coal_car(f)
         taken.append((f, long, 2.2))
         s -= long+.55
 
@@ -529,31 +526,21 @@ def bridged(points):
 
 def lines(t, place):
     """The railways, each as points in the direction that its engine faces. railways.py joins them."""
-    import numpy as np
-    from scipy.interpolate import CubicSpline
-
     import coal_wharf
     import fences
     from pioneer_place import world
     way = place['peninsula']['rail']
     way = [p for p in way if p[0] >= -226.9]+railways.wharf_track(way, 1)
     coal = [(*world(u, v), z+.17) for u, v, z in reversed(way)]
-    knots = np.array(LAKE)
-    arc = np.r_[0, np.cumsum(np.hypot(*np.diff(knots, axis=0).T))]
-    way = CubicSpline(arc, knots)(np.linspace(0, arc[-1], round(arc[-1]/4)))
     ground = fences.ground(t)
-    lake = bridged([(x, y, ground(x, y)+.2) for x, y in way])
-    knots = np.array(WOODS)
-    arc = np.r_[0, np.cumsum(np.hypot(*np.diff(knots, axis=0).T))]
-    woods = [(x, y, ground(x, y)+.2) for x, y in CubicSpline(arc, knots)(np.linspace(0, arc[-1], round(arc[-1]/4)))]
+    lake = bridged([(x, y, ground(x, y)+.2) for x, y in railways.spline(LAKE, 4)])
+    woods = [(x, y, ground(x, y)+.2) for x, y in railways.spline(WOODS, 4)]
     # Out on the landing, whose deck lies just above the lake.
     a, b, z = landing_line()
     woods = [(a[0]+(b[0]-a[0])*k/6, a[1]+(b[1]-a[1])*k/6, z+.17) for k in range(6, 0, -1)]+woods
     a, b = coal_wharf.END, coal_wharf.SHORE
     pike = [(*a, coal_wharf.TRACK+.1), (*b, coal_wharf.TRACK+.1)]
-    knots = np.array(PIKE)
-    arc = np.r_[0, np.cumsum(np.hypot(*np.diff(knots, axis=0).T))]
-    street = [(x, y, ground(x, y)+.17) for x, y in CubicSpline(arc, knots)(np.linspace(0, arc[-1], round(arc[-1]/4)))]
+    street = [(x, y, ground(x, y)+.17) for x, y in railways.spline(PIKE, 4)]
     # The street ends at the head of the incline. The ground there already falls to the beach.
     street[-1] = (*street[-1][:2], coal_wharf.INCLINE[0][2]+.1)
     return coal, lake, pike, street, woods
@@ -626,7 +613,7 @@ def build(t, place):
     # The print also draws a coal train on the high track, a passenger train on the first
     # trestle and a train behind Pike and Fifth. They move, so src/engines.js has them.
     # Coal cars with small roofs on the wharf at Pike.
-    follow(t, Track(pike), 150, 5, WALK, taken, roof=True)
+    follow(t, Track(pike), 150, 5, WALK, taken)
     t.mask = 0
     t.home = 'base'
     t.chunk()
