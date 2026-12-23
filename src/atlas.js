@@ -119,6 +119,8 @@ export function showMap(pose, city, stand, photo, visit) {
     for(const lane of city.place.creek.lanes)
       L.polyline(lane.map(p=>ll(onPoint(city.place,p))),{color:"#007867",dashArray:"5 4",weight:2})
         .addTo(lines).bindTooltip("Estimated cartway");
+    L.polyline(city.place.gulch.course.map(ll),{color:"#176484",weight:2.5,opacity:.8})
+      .addTo(lines).bindTooltip("Upper creek and gulch, from Glover 1878 and Sanborn 1888");
     const pier = city.waterfront,
       ca = Math.cos(pier.angle),
       sa = Math.sin(pier.angle);

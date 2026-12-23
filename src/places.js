@@ -119,6 +119,9 @@ const views = {
   rainier: { line: "denny", look: [-1.675,-.068], photo: "W" },
   cherry: { line: "cherry", look: [-.008,.094] },
   downhill: { line: "cherry", join: Infinity, look: [3.122,-.11] },
+  columbiahill: { join: 609, via: [[-315,-303],[-314,-411]], at: [-302,-411.5], look: [0,.085], photo: "S" },
+  // Down Fourth from the top of Cherry, to the trestle on Jefferson.
+  gulch: { line: "cherry", join: Infinity, via: [[-24,-507.8],[-25,-600],[-23,-691]], at: [4,-692.3], look: [.42,-.2], photo: "T" },
   boards: { line: "boards", look: [-.01,-.125] },
   backboards: { line: "boards", join: Infinity, look: [1.583,-.125] },
   wharf: { line: "wharf", look: [2.1,.215] },
