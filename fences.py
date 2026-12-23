@@ -129,6 +129,8 @@ def check():
                     k = np.clip((p-a)@(b-a)/((b-a)@(b-a)), 0, 1)
                     if hypot(*(p-a-k*(b-a))) < wide/2+.4:
                         found['a walk'] = round(float(hypot(*(p-a-k*(b-a)))), 2)
+        # "meets" names what the photograph itself shows the fence to touch.
+        found = {k: v for k, v in found.items() if k not in row.get('meets', [])}
         if found:
             problems += 1
             print(row['name'], found)

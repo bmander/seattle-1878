@@ -71,9 +71,12 @@ class Yard:
             [(-7,-64.3),(44,-63.5),(44,14.1),(-7,15)],
             [(44,-34),(81,-34),(81,17),(44,14.1)],
             # Lumber wharf north of the 1884 line. W puts its water edge here,
-            # and the Peterson view of 1878 has two schooners along it.
-            [(-112,12.55),(-85,16),(-45,22),(-21,25.4),(-62,43),(-90,54),(-118,58)],
-            [(-112,12.55),(-118,58),(-150,45.5)]]
+            # and the Peterson view of 1878 has two schooners along it. F was
+            # taken over this wharf. It has open water and logs down to the lower
+            # border, where the edge just shows from (-103,51) to (-112,57).
+            [(-112,12.55),(-85,16),(-45,22),(-21,25.4),(-62,41),(-85,38.8)],
+            [(-112,12.55),(-85,38.8),(-110.5,56.3),(-118,57)],
+            [(-112,12.55),(-118,57),(-150,45.5)]]
         for poly in self.decks:
             self.tile()
             for b,c in zip(poly[1:],poly[2:]):
@@ -83,7 +86,7 @@ class Yard:
                     if all((u-a)*(y-b)>=(v-b)*(x-a) for (a,b),(u,v) in zip(poly,poly[1:]+poly[:1])):
                         self.tile(x,y,1)
                         self.rod(39,(x,y,SEA-.6),(x,y,DECK),.24,.19)
-        outline=[(44,14.1),(-7,15),(-21,25.4),(-62,43),(-90,54),(-118,58),(-150,45.5),(-179.5,71),(-195.4,61.5),
+        outline=[(44,14.1),(-7,15),(-21,25.4),(-62,41),(-85,38.8),(-110.5,56.3),(-118,57),(-150,45.5),(-179.5,71),(-195.4,61.5),
                  fork,west,foot,step,corner,(-85,-43.35),(-85,-39.5),(-45,-39.5),
                  (-45,-54.5),(-7,-53.4),(-7,-64.3),(44,-63.5),(44,-34),(58,-34)]
         for (u,v),(a,b) in zip(outline,outline[1:]):
@@ -229,6 +232,13 @@ class Yard:
         u,v,h=self.mark(320)
         self.solid(u/2,v,-u,11.4,True)
         box(51,u/2,v,DECK+.86,-u,11.4,h-DECK-3.1)
+        # Like the mill, on a raised floor and thick short posts, open below. D
+        # shows them under the south side of the mill. No view shows them here.
+        box(22,u/2,v,DECK+.6,-u+.1,11.5,.27)
+        for k in range(6):
+            for w in (-5.55,-1.85,1.85,5.55):
+                x=u+.3+(-u-.6)*k/5
+                rod(39,(x,v+w,DECK-.2),(x,v+w,DECK+.62),.24,.21)
         for side in (-1,1):
             y=v+side*6.05
             face(15,(u,v,h),(0,v,h),(0,y,h-2.36),(u-.33,y,h-2.36))
@@ -487,15 +497,17 @@ def build(t):
         yard.lumber(u,v,DECK,n)
     yard.schooner()
     # Two two-masted schooners lie at the north edge in the view of 1878,
-    # their bowsprits pointing apart.
+    # their bowsprits pointing apart. The left one points its stern at the other,
+    # whose bowsprit ends at the shed on the end of the wharf. F has neither, so
+    # they lie outside its frame, one on each side.
     yard.keep=[]
-    for u,v,turn in [(-39.5,39.6,pi-.405),(-86,58.5,-.33)]:
+    for u,v,turn in [(-39.5,38.4,pi-.363),(-133,57.3,.345)]:
         ship=yard.berth(u,v,turn)
         ship.schooner(0,0)
         yard.keep+=[(*ship.xy(k,0),7) for k in (-24,-16,-8,0,8,16)]
     t.rotate(yard.x,yard.y,yard.a)
     yard.logs()
-    for u,v,n in [(-55,30,16),(-68,33,14),(-79,38,18),(-92,40,15),(-104,45,17),(-101,31,12),(-88,27,16),(-73,24,13)]:
+    for u,v,n in [(-55,30,16),(-68,33,14),(-77,33,18),(-91,32.5,15),(-106,37.5,17),(-101,31,12),(-88,27,16),(-73,24,13)]:
         yard.lumber(u,v,DECK,n)
     yard.cargo()
     route=[t.streets['path'][-1][:2]]+[yard.xy(u,v) for u,v in

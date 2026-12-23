@@ -74,6 +74,42 @@ def walks(t):
     t.chunk()
 
 
+def debris(t):
+    """Uprooted stumps, logs and wheels that a photograph shows in a street."""
+    from fences import ground
+    height = ground(t)
+    for row in book()['debris']:
+        rng = Random(row['name'])
+        for x, y, z, u, v, w, r in ((x, y, height(x, y), u, v, height(u, v), r) for x, y, u, v, r in row['logs']):
+            t.chunk(x, y, 1)
+            t.pole(rng.choice((22, 23)), (x, y, z+r*.7), (u, v, w+r*.7), r, r*.8, 7)
+        for x, y, tall, turn in row['stumps']:
+            z = height(x, y)
+            t.chunk(x, y, 1)
+            # The trunk lies on its side and the plate of roots stands up at its foot.
+            along, across = (cos(turn), sin(turn)), (-sin(turn), cos(turn))
+            middle = tall*.42
+            t.pole(23, (x+along[0]*tall*.9, y+along[1]*tall*.9, z+tall*.2), (x, y, z+middle), tall*.17, tall*.24, 7)
+            for i in range(9):
+                a, reach = i*2*pi/9+rng.uniform(-.25, .25), tall*rng.uniform(.42, .6)
+                side, up = cos(a)*reach, max(-middle*.95, sin(a)*reach)
+                back = tall*rng.uniform(.05, .3)
+                t.pole(22 if i % 3 else 16, (x, y, z+middle),
+                       (x-along[0]*back+across[0]*side, y-along[1]*back+across[1]*side, z+middle+up), tall*.09, tall*.025, 5)
+            t.block(x, y, tall*.7, tall*.7)
+        for x, y, wide in row['wheels']:
+            # Seen almost full face from the camera of V, so each stands across its view.
+            z, r = height(x, y), wide/2
+            t.chunk(x, y, 1)
+            side = .82, .57
+            rim = [(x+side[0]*r*cos(i*pi/7), y+side[1]*r*cos(i*pi/7), z+r+r*sin(i*pi/7)) for i in range(14)]
+            for i, spot in enumerate(rim):
+                t.pole(22, rim[i-1], spot, .045, None, 4)
+                t.pole(22, (x, y, z+r), spot, .025, None, 4)
+            t.pole(16, (x-side[1]*.14, y+side[0]*.14, z+r), (x+side[1]*.14, y-side[0]*.14, z+r), .1, None, 6)
+    t.chunk()
+
+
 def plants(t, made):
     """Plants of the groups and the single trees, in the rows of foliage.py.
 

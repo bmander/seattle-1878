@@ -203,6 +203,14 @@ def surface(x,y):
   # Mill below Fifth and the creek beyond it keep the levels of good_help.py.
   if q is steep[0][0]:w=min(w,(pioneer_place.local(x,y)[1]-1)/14)
   if w>0:h+=w*w*(3-2*w)*(float(slope([[x,y]])[0])-h)
+ return level_road(x,y,h)
+# Streets that would lie in a trough or on a side slope that no source has.
+def level_road(x,y,h):
+ for q in grades["street_ends"]["roads"].values():
+  ys,zs,cross=zip(*q["profile"])
+  d=x-q["axis"];ease=q["ease"][d>0]
+  w=min(1,(q["half"]+ease-abs(d))/ease,(y-ys[0])/q["ends"],(ys[-1]-y)/q["ends"])
+  if w>0:h+=w*w*(3-2*w)*(float(np.interp(y,ys,zs))+d*float(np.interp(y,ys,cross))-h)
  return h
 grid=[[round(surface(x,y),3) for x in xs] for y in ys]
 def land(x,y):
@@ -1052,6 +1060,7 @@ import fences
 fences.build(sys.modules[__name__])
 import yards
 yards.walks(sys.modules[__name__])
+yards.debris(sys.modules[__name__])
 import foliage
 plants=foliage.build(sys.modules[__name__])
 plants+=yards.plants(sys.modules[__name__],plants)

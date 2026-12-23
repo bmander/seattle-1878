@@ -287,7 +287,8 @@ class Bays:
     """A shop front of piers and recessed openings.
 
     Fields: piers (centres), wide, z limits, recess, transom, panes, doors
-    (openings with a door, counted from 1), sill for the rest.
+    (openings with a door, counted from 1), sill for the rest, lows (a higher
+    sill for an opening in the bank, or None).
     """
     def points(self, p):
         middle = sum(p['z'])/2
@@ -313,6 +314,9 @@ class Bays:
             f.start()
             box(f, DARK, (l, r), (-.03, .02), (lo, hi))
             bottom = lo+(.12 if i in p.get('doors', ()) else p.get('sill', .5))
+            raised = p['lows'][i-1] if 'lows' in p and i not in p.get('doors', ()) else None
+            if raised:
+                bottom = min(max(bottom, raised), hi-light-.7)
             f.face(GLASS, (l+.1, -.05, hi-light, 0, 0, 40+i), (r-.1, -.05, hi-light, 255, 0, 40+i),
                    (r-.1, -.05, hi-.12, 255, 255, 40+i), (l+.1, -.05, hi-.12, 0, 255, 40+i))
             f.face(GLASS, (l+.1, -.05, bottom, 0, 0, 80+i), (r-.1, -.05, bottom, 255, 0, 80+i),
