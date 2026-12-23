@@ -194,3 +194,38 @@ export function cargo(kit, [u0, v0, u1, v1], count = 8) {
     }
   });
 }
+
+// An iron chimney: a tube with collars, guyed to four points. base is a block of brick under it.
+export function pipe(kit, at, z0, z1, { wide = 1.2, base, skin = "brick/brick", guys = 7, low = z0 } = {}) {
+  if (base) kit.box([at[0] - wide * 0.9, at[1] - wide * 0.9, base], [at[0] + wide * 0.9, at[1] + wide * 0.9, z0], skin);
+  kit.cylinder(at, z0, z1, wide / 2, wide / 2 - 0.06, { sides: 12, skin: "plain/iron" });
+  kit.fine(() => {
+    const r = wide / 2 + 0.03, ring = (z, t = 0.12, o = 0.05) => kit.lathe(at, [[r - 0.05, z], [r + o, z], [r + o, z + t], [r - 0.08, z + t]], { sides: 12, skin: "plain/iron" });
+    for (let z = z0 + 2.4; z < z1 - 1; z += 2.4) ring(z, 0.08, 0.01);
+    ring(z1 - 0.15, 0.15, 0.09);
+    if (guys) for (const [i, j] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) kit.beam([at[0] + i * r * 0.7, at[1] + j * r * 0.7, z0 + (z1 - z0) * 0.72], [at[0] + i * guys, at[1] + j * guys, low], 0.035, 0.035, "plain/iron", { ends: false });
+  });
+}
+
+// The slide on which logs are drawn from the water into a mill: trough, posts and one log.
+export function logway(kit, at, way, { long = 26, wide = 2.6, top = 3.2, end = -3.6 } = {}) {
+  const [x, y] = way, side = [-y, x], p = (s, o, z) => [at[0] + x * s + side[0] * o, at[1] + y * s + side[1] * o, z], h = wide / 2;
+  kit.quad(p(0, h, top), p(0, -h, top), p(long, -h, end), p(long, h, end), "deck/weathered", { both: true });
+  kit.fine(() => {
+    for (const o of [-h, h]) kit.beam(p(0, o, top + 0.2), p(long, o, end + 0.2), 0.25, 0.4, "timber/weathered");
+    const n = Math.round(long / 4);
+    for (let i = 1; i < n; i++) for (const o of [-h, h]) kit.post(p(i * 4, o).slice(0, 2), end - 1.5, top + ((end - top) * i * 4) / long, 0.26, "timber/pile");
+    const slope = (end - top) / long, z = (s) => top + slope * s + 0.45;
+    for (const s of [long * 0.25, long * 0.62]) kit.beam(p(s, 0, z(s)), p(s + long * 0.24, 0.1, z(s + long * 0.24)), 0.75, 0.75, "log/brown");
+  });
+}
+
+// Planks piled to dry, crosswise, layer on layer.
+export function lumber(kit, at, { long = 5, wide = 2.4, high = 3, along = "u" } = {}) {
+  const s = along === "u" ? [long / 2, wide / 2] : [wide / 2, long / 2];
+  kit.box([at[0] - s[0], at[1] - s[1], 0.25], [at[0] + s[0], at[1] + s[1], high], "boards/plank");
+  kit.fine(() => {
+    for (let z = 0.6; z < high; z += 0.55) kit.box([at[0] - s[0] - 0.06, at[1] - s[1] - 0.06, z], [at[0] + s[0] + 0.06, at[1] + s[1] + 0.06, z + 0.05], "timber/weathered");
+    kit.box([at[0] - s[0] - 0.25, at[1] - s[1] - 0.25, high], [at[0] + s[0] + 0.25, at[1] + s[1] + 0.25, high + 0.09], "deck/plank", { under: true });
+  });
+}
