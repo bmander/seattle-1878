@@ -1,9 +1,9 @@
 import * as T from "three";
 import { boilerHouse } from "./millBoiler.js";
-import { engine } from "./millIron.js";
+import { elbow, engine, lagged, stopValve } from "./millIron.js";
 import { feeds, onCountershaft } from "./millFeed.js";
 import { DECK, boiler, counter, drives, line, main, plan, saw, sense, small } from "./millPlan.js";
-import { about, arms, belt, bench, both, fitter, flange, globe, oilCup, order, pedestal, pulley, stander, three, timber } from "./millParts.js";
+import { about, arms, belt, bench, both, coupling, fitter, flange, nuts, order, pedestal, pulley, rounded, roundOf, skirt, stander, three, timber, wider } from "./millParts.js";
 import { bar, rect } from "./workshop.js";
 // Everything that makes power in the mill and carries it to the saws: the boiler
 // (millBoiler.js), the two engines (millIron.js), and here the shafts, belts and steam
@@ -19,7 +19,7 @@ export function buildPower(kit) {
   // --- The big engine. ---
   const rimAt = main.wheel.l - main.wheel.wide / 2, steam = { s: 41.52, z: 1.56 };
   const big = engine(f, kit, {
-    id: "main", s0: main.crank, l0: main.axis, z: main.z, side: 1, k: 1, bore: main.bore, stroke: main.stroke, rod: main.rod, cyl: main.cylinder, bed: 0.42, round: 64, arms: 8, paint: "green", trim: "claret", ball: "brass",
+    id: "main", s0: main.crank, l0: main.axis, z: main.z, side: 1, k: 1, bore: main.bore, stroke: main.stroke, rod: main.rod, cyl: main.cylinder, bed: 0.42, round: 80, arms: 8, paint: "castGreen", trim: "castRed", ball: "brass",
     chest: { s: main.chest.s, y: main.chest.l.map((l) => l - main.axis), z: main.chest.z }, ecc: main.eccentric - main.axis, bearings: main.bearings.map((l) => l - main.axis),
     wheel: { y: main.wheel.l - main.axis, r: main.wheel.r, wide: main.wheel.wide }, lugs: { n: LUGS },
     // The belt fell on its way between the rails, and hangs down to the countershaft.
@@ -34,12 +34,22 @@ export function buildPower(kit) {
       // The exhaust leaves at the back of the cylinder and goes up through the roof.
       const [s, l] = up1, r = 0.075;
       const from = main.cylinder[1] - 0.3;
-      c.pipe("iron", [[from, Y(-lag + 0.05), main.z - 0.1], [from, l, main.z - 0.1], [s, l, main.z - 0.1], [s, l, up1[2] - 0.02]], r, { bend: 0.1, n: 18 });
-      c.turned("green", [from, Y(-lag + 0.08), main.z - 0.1], [from, Y(-lag - 0.02), main.z - 0.1], [[0, 0.13], [0.5, 0.12], [0.52, 0.13], [1, 0.13]], 22, 3);
-      for (const z of [1.5, 3.6]) flange(c, "iron", [s, l, z], [0, 0, 1], r);
+const low = main.z - 0.1, bend = 0.24;
+      c.turned("castGreen", [from, Y(-lag + 0.09), low], [from, Y(-lag - 0.03), low], [[0, 0.16], [0.35, 0.128], [0.6, 0.115], [0.74, 0.12], [0.75, 0.15], [1, 0.15]], 26, 3);
+      nuts(c, roundOf(c, [from, Y(-lag - 0.03), low], [0, -1, 0], 0.128, 6), [0, -1, 0], 0.013, { washer: false });
+      // Cast pipe with flanges: one elbow at the wall, one at the foot of the riser.
+      c.pipe("cast", [[from, Y(-lag + 0.05), low], [from, l, low], [from + 0.16, l, low]], r * 1.14, { bend: 0.09, n: 20 });
+      c.turned("cast", [from + 0.1, l, low], [s - bend, l, low], [[0, r * 1.14], [0.02, r * 1.2], [0.04, r], [1, r]], 20);
+      elbow(c, "cast", [s, l, low], [-1, 0, 0], [0, 0, 1], r, bend);
+      c.turned("cast", [s, l, low + bend], [s, l, up1[2] - 0.02], [[0, r], [1, r]], 20);
+      for (const z of [2.6]) flange(c, "cast", [s, l, z], [0, 0, 1], r);
+      // A foot takes the weight of the riser, a strap ties it to the wall.
+      c.turned("cast", [s, l, 0], [s, l, low - r * 0.9], [[0, 0.13], [0.03, 0.13], [0.04, 0.12], [0.08, 0.06], [0.4, 0.045], [0.85, 0.045], [1, 0.07]], 20).circle("worn", [s, l, 0.017], [0, 0, 1], 0.1, 4, 0.012);
+      for (const x of [2.3]) { c.turned("iron", [s, l, x - 0.02], [s, l, x + 0.02], [[0, r], [0, r + 0.007], [1, r + 0.007], [1, r]], 20); for (const w of both) c.block("iron", about(s, 0.02), order(l - r * w, l - w * (r + 0.05)), about(x, 0.02), 0.003).rod("worn", [s, l - w * (r + 0.03), x - 0.026], [s, l - w * (r + 0.03), x + 0.026], 0.008, 0.008, 6); }
       // A stay for the spindle of the valve, on the cover of the cylinder.
-      c.rod("iron", [steam.s, Y(-0.12), main.z + 0.2], [steam.s, Y(-0.12), steam.z - 0.02], 0.013, 0.013, 10).turned("brass", [steam.s, Y(-0.15), steam.z], [steam.s, Y(-0.09), steam.z], [[0, 0.028], [1, 0.028]], 14, 1);
-      c.turned("iron", [s, l, roof(l) - 0.16], [s, l, roof(l) + 0.24], [[0, 0.24], [0.4, 0.22], [1, r + 0.01]], 20);
+      const back = main.cylinder[0] - 0.05, stay = main.z + 0.16;
+      c.pipe("iron", [[back - 0.005, Y(-0.15), stay], [steam.s, Y(-0.15), stay], [steam.s, Y(-0.12), stay + 0.12], [steam.s, Y(-0.12), steam.z - 0.02]], 0.013, { bend: 0.05, n: 10 }).turned("cast", [back + 0.004, Y(-0.15), stay], [back - 0.02, Y(-0.15), stay], [[0, 0.034], [0.55, 0.032], [0.6, 0.02], [1, 0.018]], 14, 3).turned("brass", [steam.s, Y(-0.15), steam.z], [steam.s, Y(-0.09), steam.z], [[0, 0.028], [1, 0.028]], 14, 1);
+      c.turned("tin", [s, l, roof(l) - 0.16], [s, l, roof(l) + 0.24], [[0, 0.24], [0.4, 0.22], [1, r + 0.01]], 20);
     },
   });
   // --- The finishing engine lies across the hall. In its frame s runs from the crank to
@@ -48,10 +58,10 @@ export function buildPower(kit) {
   across.rotation.y = -PI / 2;
   const f2 = fitter(kit, across), local = (l) => small.crank - l;
   const little = engine(f2, kit, {
-    id: "small", small: true, s0: 0, l0: 0, z: small.z, side: -1, k: 0.6, bore: small.bore, stroke: small.stroke, rod: small.rod, cyl: small.cylinder.map(local).sort((a, b) => a - b), bed: 0.36, round: 48, arms: 6, paint: "green", trim: "claret", ball: "iron",
+    id: "small", small: true, s0: 0, l0: 0, z: small.z, side: -1, k: 0.6, bore: small.bore, stroke: small.stroke, rod: small.rod, cyl: small.cylinder.map(local).sort((a, b) => a - b), bed: 0.36, round: 64, edge: 0.33, arms: 6, paint: "castGreen", trim: "castRed", ball: "iron",
     chest: { s: [1.78, 2.27], y: [0.19, 0.47], z: [0.45, 0.79] }, ecc: 0.4, bearings: small.bearings.map((s) => small.axis - s),
     wheel: { y: small.axis - small.wheel.s, r: small.wheel.r, wide: small.wheel.wide },
-    debris: { s: 0.79, way: 1, y: small.axis - small.wheel.s + 0.02 },
+    headOff: [2.02, 0.405], debris: { s: 0.79, way: 1, y: small.axis - small.wheel.s + 0.02 },
     fallen: (c, ribbon) => {
       ribbon(c, "s", small.wheel.s - small.axis, 0.2, [[-0.55, -0.7], [-0.68, -0.2, 0.01], [-0.8, 0.09, 0.02], [-1.05, 0.05, 0.03], [-1.7, 0.02, 0.06], [-2.05, 0.03, 0.02], [-2.12, 0.1], [-1.95, 0.13, -0.03], [-1.5, 0.045, -0.08], [-1.15, 0.05, -0.1], [-1.02, 0.12, -0.08], [-1.2, 0.17, -0.02], [-1.45, 0.08, 0.05], [-1.85, 0.07, 0.12]]);
     },
@@ -59,11 +69,17 @@ export function buildPower(kit) {
     valve: { s: 1.5, y: 0.33, z: 1.2, reach: 0.78, wheel: 0.115, out: true }, cocks: { y: -0.4, lever: [1.42, 0.72], high: 0.86 }, names: { throttle: "throttle2", governor: "governor2", cocks: "cocks2" },
     steamMore: (c, { Y }) => {
       const s = local(up2[1]), l = up2[0] - small.axis, r = 0.05;
-      c.pipe("iron", [[2.02, Y(0.33), 0.47], [2.02, Y(0.33), 0.2], [s, Y(0.33), 0.2], [s, l, up2[2] - 0.02]], r, { bend: 0.1, n: 16 });
-      for (const z of [1.4, 3.4]) flange(c, "iron", [s, l, z], [0, 0, 1], r);
-      c.turned("iron", [s, l, roof(up2[1]) - 0.1], [s, l, roof(up2[1]) + 0.2], [[0, 0.18], [0.4, 0.16], [1, r + 0.01]], 18);
+      const y = Y(0.33), low = 0.2, far = 0.16;
+      c.turned("castGreen", [2.02, y, 0.47], [2.02, y, 0.36], [[0, 0.09], [0.4, 0.075], [0.6, 0.075], [0.61, 0.095], [1, 0.095]], 20, 3);
+      c.pipe("cast", [[2.02, y, 0.42], [2.02, y, low], [2.14, y, low]], r * 1.16, { bend: 0.08, n: 18 });
+      c.turned("cast", [2.1, y, low], [s - far, y, low], [[0, r * 1.16], [0.1, r * 1.2], [0.12, r], [1, r]], 18);
+      elbow(c, "cast", [s, y, low], [-1, 0, 0], [0, 0, 1], r, far);
+      c.turned("cast", [s, y, low + far], [s, l, up2[2] - 0.02], [[0, r], [1, r]], 18);
+      c.turned("cast", [s, y, 0], [s, y, low - r * 0.9], [[0, 0.1], [0.09, 0.1], [0.1, 0.08], [0.4, 0.045], [1, 0.05]], 18);
+      for (const z of [2.6]) flange(c, "cast", [s, l, z], [0, 0, 1], r);
+      c.turned("tin", [s, l, roof(up2[1]) - 0.1], [s, l, roof(up2[1]) + 0.2], [[0, 0.18], [0.4, 0.16], [1, r + 0.01]], 18);
       // A post for the long spindle of the valve.
-      c.rod("iron", [1.5, 0.3, 0.36], [1.5, 0.3, 1.17], 0.014, 0.014, 10).turned("brass", [1.5, 0.27, 1.2], [1.5, 0.33, 1.2], [[0, 0.026], [1, 0.026]], 14, 1);
+      c.rod("iron", [1.5, 0.3, 0.02], [1.5, 0.3, 1.17], 0.014, 0.014, 10).turned("cast", [1.5, 0.3, 0], [1.5, 0.3, 0.07], [[0, 0.055], [0.2, 0.055], [0.3, 0.05], [0.4, 0.026], [1, 0.02]], 16, 3).circle("worn", [1.5, 0.3, 0.018], [0, 0, 1], 0.04, 3, 0.008).turned("brass", [1.5, 0.27, 1.2], [1.5, 0.33, 1.2], [[0, 0.026], [1, 0.026]], 14, 1);
     },
   });
   // One pulls at the rim. The rim lights up, and the place to pull stays where it is.
@@ -75,7 +91,7 @@ export function buildPower(kit) {
   b.rod("steel", cAt(counter.l[0]), cAt(counter.l[1]), cs, cs, 20);
   pulley(b, "iron", cAt(from.l), L, from.r, 0.335, { shaft: cs }).turned("iron", cAt(from.l + 0.17), cAt(from.l + 0.25), [[0, 0.13], [1, 0.13], [1, cs]], 18);
   pulley(b, "iron", cAt(to.l), L, to.r, 0.34, { shaft: cs });
-  for (const l of [-2.4, 0.4]) b.turned("iron", cAt(l - 0.14), cAt(l + 0.14), [[0, cs], [0, 0.14], [0.3, 0.14], [0.42, 0.1], [0.44, 0.15], [0.56, 0.15], [0.58, 0.1], [0.7, 0.14], [1, 0.14], [1, cs]], 20);
+  for (const l of [-2.4, 0.4]) coupling(b, cAt(l), L, cs);
   onCountershaft(b);
   const under = put(b, "countershaft"), feed = feeds(f);
   b = bench(cAt(loose.l));
@@ -85,7 +101,7 @@ export function buildPower(kit) {
     const c = bench([0, 0, 0], 4), foot = counter.z - 0.3;
     for (const l of [-3.9, -2.86, -0.9, 2.1]) {
       timber(c, about(counter.s, 0.62), about(l, 0.09), [foot - 0.2, foot], "board");
-      for (const w of both) timber(c, about(counter.s + w * 0.45, 0.1), about(l, 0.085), [DECK, foot - 0.2], "bark");
+      for (const w of both) timber(c, about(counter.s + w * 0.45, 0.1), about(l, 0.085), [DECK, foot - 0.2], "floor");
       pedestal(c, "iron", cAt(l), cs, 0.13, foot);
     }
     return c;
@@ -106,7 +122,9 @@ export function buildPower(kit) {
   b.rod("steel", lAt(line.s[0]), lAt(line.s[1]), ls, ls, 14);
   pulley(b, "iron", lAt(line.from.s), S, line.from.r, 0.24, { shaft: ls });
   for (const [name, r] of Object.entries(line.to)) pulley(b, "iron", lAt(drives[name].s), S, r, 0.16, { shaft: ls, n: r < 0.2 ? 4 : 6 });
-  for (const s of [39.2, 48.6]) b.turned("iron", lAt(s - 0.1), lAt(s + 0.1), [[0, ls], [0, 0.085], [0.4, 0.085], [0.42, 0.1], [0.58, 0.1], [0.6, 0.085], [1, 0.085], [1, ls]], 16);
+  for (const s of [39.2, 48.6]) coupling(b, lAt(s), S, ls);
+  // Collars against the hangers, so that the shaft cannot walk.
+  for (const s of [32.8 + 0.12, 52.4 - 0.12]) b.turned("cast", lAt(s - 0.022), lAt(s + 0.022), [[0, ls], [0, 0.06], [0.1, 0.063], [0.9, 0.063], [1, 0.06], [1, ls]], 18).studs("worn", [[s, line.l, line.z + 0.062]], [0, 0, 1], 0.009, 1.4);
   const overhead = put(b, "lineShaft"), beam = line.z + CLEARANCE;
   b = bench([0, 0, 0], 4);
   // Two timbers carry the hangers. They lie across the ties of the roof.
@@ -116,11 +134,27 @@ export function buildPower(kit) {
     const c = bench([0, 0, 0], 4);
     for (const s of [32.8, 34.4, 36.9, 40.6, 43.2, 45.9, 47.0, 50.2, 52.4]) {
       const at = (w, z) => [line.l + w, z];
-      c.block("iron", about(s, 0.05), about(line.l, 0.2), [beam - 0.022, beam], 0.005).studs("worn", both.map((w) => [s, line.l + w * 0.15, beam - 0.022]), [0, 0, -1], 0.014);
-      // A drop hanger: two arms that hold a box from below.
-      c.cut("iron", "s", about(s, 0.022), [at(-0.16, beam - 0.02), at(-0.1, line.z), at(-0.06, line.z - 0.085), at(0.06, line.z - 0.085), at(0.1, line.z), at(0.16, beam - 0.02), at(0.115, beam - 0.02), at(0.065, line.z + 0.01), at(0.04, line.z - 0.045), at(-0.04, line.z - 0.045), at(-0.065, line.z + 0.01), at(-0.115, beam - 0.02)], { bevel: 0.004 });
-      c.turned("iron", lAt(s - 0.075), lAt(s + 0.075), [[0, ls], [0, 0.05], [0.2, 0.056], [0.8, 0.056], [1, 0.05], [1, ls]], 18);
-      oilCup(c, [s, line.l, line.z + 0.05], 0.011);
+      skirt(c, "cast", "z", beam, -1, rounded([[s - 0.055, line.l - 0.205], [s + 0.055, line.l - 0.205], [s + 0.055, line.l + 0.205], [s - 0.055, line.l + 0.205]], 0.02, 2), [[0, 0], [0, 0.016], [-0.005, 0.021], [-0.02, 0.023]]);
+      nuts(c, both.map((w) => [s, line.l + w * 0.176, beam - 0.023]), [0, 0, -1], 0.014, { end: 0.9, washer: false });
+      // A drop hanger: a web that runs from the plate down one side, under the box and up
+      // the other, with a rib round both its edges. A bridge across holds the upper screw.
+      const outer = rounded([at(-0.16, beam - 0.018), at(-0.118, line.z + 0.03), at(-0.092, line.z - 0.115), at(0.092, line.z - 0.115), at(0.118, line.z + 0.03), at(0.16, beam - 0.018)], 0.05, 2), up = line.z + 0.155, yoke = line.z + 0.108;
+      const lower = rounded([at(-0.088, yoke), at(-0.082, line.z), at(-0.062, line.z - 0.08), at(0.062, line.z - 0.08), at(0.082, line.z), at(0.088, yoke)], 0.035, 2), upper = rounded([at(-0.095, up), at(0.095, up), at(0.115, beam - 0.055), at(-0.115, beam - 0.055)], 0.035, 2);
+      c.cut("cast", "s", about(s, 0.0075), wider(outer, -0.003), { holes: [wider(lower, 0), wider(upper, 0)] });
+      for (const [ring, a0, a1] of [[outer, 0, -0.012], [lower, 0.011, 0]]) c.cut("cast", "s", about(s, 0.024), wider(ring, a0), { holes: [wider(ring, a1)] });
+      // The box hangs between two screws with lock nuts, so that it finds the line of the shaft.
+      c.turned("cast", lAt(s - 0.085), lAt(s + 0.085), [[0, ls + 0.001], [0, 0.05], [0.36, 0.053], [0.4, 0.062], [0.6, 0.062], [0.64, 0.053], [1, 0.05], [1, ls + 0.001]], 12);
+      for (const x of both) c.box("soot", [s + x * 0.02, s + x * 0.084].sort((a, b) => a - b), about(line.l, 0.0535), about(line.z, 0.0012));
+      for (const w of both) {
+        const seat = w > 0 ? yoke : line.z - 0.08, out = w > 0 ? up : line.z - 0.115;
+        c.turned("worn", [s, line.l, line.z + w * 0.058], [s, line.l, out + w * 0.03], [[0, 0.0115], [1, 0.0115]], 8, 3);
+        c.turned("cast", [s, line.l, seat], [s, line.l, out], [[0, 0.024], [1, 0.024]], 8, 1);
+        nuts(c, [[s, line.l, out]], [0, 0, w], 0.02, { washer: false, end: 0 });
+      }
+      for (const x of both) c.turned("bronze", [s + x * 0.055, line.l, line.z + 0.045], [s + x * 0.055, line.l, line.z + 0.072], [[0, 0.01], [1, 0.015]], 8, 3);
+      // Under it a cup of tin on wires for the oil that drips.
+      c.turned("tin", [s, line.l, line.z - 0.215], [s, line.l, line.z - 0.18], [[0, 0], [0, 0.038], [1, 0.052], [1, 0.047]], 12);
+      for (const w of both) c.rod("worn", [s, line.l + w * 0.05, line.z - 0.185], [s, line.l + w * 0.095, line.z - 0.095], 0.0022, 0.0022, 5);
     }
     return c;
   });
@@ -160,6 +194,7 @@ export function buildPower(kit) {
   grab("bar", crow, [0.72, 0, 0], [1.05, 0.16, 0.17]);
   const rail = -2.5;
   later("guards", () => {
+    const plank = (axis, from, outline, bevel) => { c.along = "s"; c.cut("board", axis, from, outline, { bevel }); c.along = null; };
     const c = bench([0, 0, 0], 5), [p0, p1, q0, q1] = plan.holes[0].box, [m0, m1, n0, n1] = plan.holes[1].box, [w0, w1, x0, x1] = plan.holes[2].box;
     // Curbs round the pit of the wheel, broken where bearing and shaft stand.
     timber(c, [p0 - 0.12, p1 + 0.12], order(q0 - 0.1, q0), [0, 0.1], "floor");
@@ -169,13 +204,24 @@ export function buildPower(kit) {
     timber(c, about(block[0], 0.075), about(block[1], 0.09), [0, block[2] - 0.045], "floor").block("worn", about(block[0], 0.05), about(block[1], 0.06), [block[2] - 0.045, block[2] - 0.02], 0.006);
     // A rail on the side where people pass.
     const posts = [p0 - 0.05, 38.05, 38.95, p1 + 0.2];
-    for (const s of posts) timber(c, about(s, 0.045), about(rail, 0.045), [0, 0.98]);
-    for (const z of [0.5, 0.93]) timber(c, [posts[0] - 0.1, posts[3] + 0.1], about(rail - 0.07, 0.022), [z - 0.05, z + 0.05]);
+    for (const s of posts) {
+      timber(c, about(s, 0.045), about(rail, 0.045), [0, 0.98]);
+      // Coach bolts through rail and post, and a cleat spiked down at the foot.
+      nuts(c, [0.5, 0.93].map((z) => [s + 0.012, rail + 0.045, z]), [0, 1, 0], 0.013, { end: 0.8 });
+      for (const z of [0.5, 0.93]) c.ball("worn", [s + 0.012, rail - 0.091, z], 0.0125, 5);
+      for (const w of both) timber(c, about(s + w * 0.068, 0.023), about(rail, 0.05), [0, 0.11], "grey").studs("worn", [[s + w * 0.091, rail + 0.018, 0.045], [s + w * 0.091, rail - 0.02, 0.075]], [w, 0, 0], 0.0055, 0.4);
+    }
+    // The upper rail is rounded by the hands that slide along it.
+    for (const z of [0.5, 0.93]) plank("s", [posts[0] - 0.1, posts[3] + 0.1], rect(rail - 0.09, rail - 0.047, z - 0.05, z + 0.05, z > 0.9 ? 0.017 : 0.007), 0.01);
     // The main belt goes down through a box of boards. On its way it runs between rails.
-    for (const l of [n0 - 0.03, n1 + 0.03]) { c.box("board", [m0, m1], about(l, 0.016), [0.33, 0.62]).box("board", [m0, m1], about(l, 0.016), [0, 0.32]); for (const s of [m0 + 0.05, m1 - 0.05]) timber(c, about(s, 0.04), about(l + Math.sign(l - n0 - 0.3) * 0.05, 0.04), [0, 0.64]); }
+    for (const l of [n0 - 0.03, n1 + 0.03]) { c.box("board", [m0, m1], about(l, 0.016), [0.33, 0.62]).box("board", [m0, m1], about(l, 0.016), [0, 0.32]); for (const s of [m0 + 0.05, m1 - 0.05]) timber(c, about(s, 0.04), about(l + Math.sign(l - n0 - 0.3) * 0.05, 0.04), [0, 0.64]).studs("worn", [0.08, 0.24, 0.41, 0.55].map((z) => [s, l - Math.sign(l - n0 - 0.3) * 0.016, z]), [0, -Math.sign(l - n0 - 0.3), 0], 0.0055, 0.4); }
     for (const z of [0, 0.33]) c.box("board", about(m0 - 0.016, 0.016), [n0 - 0.03, n1 + 0.03], [z, z + 0.3]);
     timber(c, [m0, m0 + 0.95], [n0 - 0.05, n1 + 0.05], [0.62, 0.65]);
-    for (const l of [n0 - 0.06, n1 + 0.06]) { for (const s of [32.6, 34.6]) timber(c, about(s, 0.04), about(l, 0.04), [0, 0.98]); timber(c, [m1 - 0.1, p0], about(l, 0.02), [0.88, 0.97]); }
+    for (const l of [n0 - 0.06, n1 + 0.06]) {
+      const w = Math.sign(l - (n0 + n1) / 2);
+      for (const s of [32.6, 34.6]) { timber(c, about(s, 0.04), about(l + w * 0.05, 0.04), [0, 0.98]); nuts(c, [[s, l + w * 0.09, 0.925]], [0, w, 0], 0.012, { end: 0.7 }); timber(c, about(s, 0.032), order(l + w * 0.09, l + w * 0.135), [0, 0.1], "grey"); }
+      plank("s", [m1 - 0.1, p0], rect(l - 0.02, l + 0.012, 0.88, 0.97, 0.012), 0.008);
+    }
     // Over the belt of the saw, which comes up through the floor beside the rolls, a sloping lid.
     const high = (s) => 0.1 + max(0, (29.7 - s) * 0.093), a = 21.75;
     for (const l of [x0 - 0.02, x1 + 0.02]) c.cut("board", "l", about(l, 0.015), [[a, 0], [w1, 0], [w1, high(w1)], [a, high(a)]]);
@@ -193,23 +239,42 @@ export function buildPower(kit) {
   const up1 = [43.28, -5.02, roof(-5.02) + 1.0], up2 = [46.88, -5.78, roof(-5.78) + 0.75], ds = boiler.dome.s, wall = -6.12, high = 2.62;
   later("steamPipes", () => {
     const c = bench([0, 0, 0], 5), r = 0.062, r2 = 0.045, vy = main.axis + 0.42, start = boiler.dome.z - 0.02, vl = small.crank - 1.5, vs = small.axis - 0.33;
-    globe(c, [ds, boiler.shell.l, start + 0.24], [0, 0, 1], [1, 0, 0], 0.055, 0.3);
-    c.ring("red", [ds + 0.3, boiler.shell.l, start + 0.24], [1, 0, 0], 0.12, 0.013, 26, 7).turned("iron", [ds, boiler.shell.l, start - 0.03], [ds, boiler.shell.l, start + 0.1], [[0, 0.12], [0.3, 0.12], [0.4, r * 1.2], [1, r]], 20);
-    for (let i = 0; i < 4; i++) c.rod("red", [ds + 0.3, boiler.shell.l, start + 0.24], [ds + 0.3, boiler.shell.l + 0.12 * cos(i * PI / 2), start + 0.24 + 0.12 * sin(i * PI / 2)], 0.008);
-    c.pipe("cream", [[ds, boiler.shell.l, start + 0.36], [ds, boiler.shell.l, 2.42], [ds, wall, high], [steam.s, wall, high], [steam.s, vy, high], [steam.s, vy, steam.z + 0.12]], r, { bend: 0.18, n: 18 });
-    // Bands round the wrapping, flanges, and straps to the timbers of the house.
-    for (let l = -9.6; l < wall - 0.2; l += 0.6) c.turned("worn", [ds, l - 0.012, 2.42 + ((l - boiler.shell.l) * (high - 2.42)) / (wall - boiler.shell.l)], [ds, l + 0.012, 2.42 + ((l - boiler.shell.l) * (high - 2.42)) / (wall - boiler.shell.l)], [[0, r + 0.003], [1, r + 0.003]], 18);
-    for (let s = steam.s + 0.5; s < ds - 0.25; s += 0.6) c.turned("worn", [s - 0.012, wall, high], [s + 0.012, wall, high], [[0, r + 0.003], [1, r + 0.003]], 18);
-    for (const p of [[ds, -8.4, 2.505], [ds, wall - 0.35, high - 0.01]]) flange(c, "iron", p, L, r);
-    flange(c, "iron", [44.6, wall, high], S, r);
-    flange(c, "iron", [steam.s, vy, 2.2], [0, 0, 1], r);
-    for (const [s, l, z] of [[ds, -9.2, 2.47], [ds, -7.3, 2.56]]) c.pipe("worn", [[s - 0.1, l, leanTo(l)], [s - 0.08, l, z - 0.04], [s, l, z - r - 0.012], [s + 0.08, l, z - 0.04], [s + 0.1, l, leanTo(l)]], 0.009, { bend: 0.07, n: 6 });
-    for (const s of [42.6, 45.6]) c.pipe("worn", [[s, wall - 0.02, roof(wall)], [s, wall - 0.08, high - 0.02], [s, wall, high - r - 0.012], [s, wall + 0.08, high - 0.02], [s, wall + 0.02, roof(wall)]], 0.009, { bend: 0.07, n: 6 });
-    c.pipe("worn", [[steam.s, -5.2, roof(-5.2)], [steam.s, -5.2, high + r]], 0.009, { n: 6 });
-    // The branch to the finishing engine.
-    c.turned("iron", [ds - 0.35, wall, high], [ds - 0.12, wall, high], [[0, r + 0.022], [1, r + 0.022]], 18, 1);
-    c.pipe("cream", [[ds - 0.235, wall, high], [ds - 0.235, wall, 2.3], [vs, wall + 0.35, 2.2], [vs, vl, 2.2], [vs, vl, 1.29]], r2, { bend: 0.14, n: 16 });
-    flange(c, "iron", [vs, vl, 1.62], [0, 0, 1], r2);
+const b0 = boiler.shell.l, wheelAt = [ds + 0.34, b0, start + 0.3];
+    // On the dome a stop valve, then wrapped pipe with a flange wherever it was put together.
+    c.turned("cast", [ds, b0, start - 0.03], [ds, b0, start + 0.14], [[0, 0.13], [0.2, 0.13], [0.22, 0.12], [0.45, r * 1.3], [1, r * 1.05]], 24).circle("worn", [ds, b0, start + 0.004], [0, 0, 1], 0.108, 8, 0.011, 1.1);
+    stopValve(c, [ds, b0, start + 0.3], [0, 0, 1], [1, 0, 0], 0.055, 0.34);
+    c.ring("castRed", wheelAt, [1, 0, 0], 0.12, 0.013, 30, 8).turned("castRed", [ds + 0.32, b0, wheelAt[2]], [ds + 0.36, b0, wheelAt[2]], [[0, 0.02], [0.5, 0.028], [1, 0.02]], 12, 1);
+    for (let i = 0; i < 4; i++) c.rod("castRed", wheelAt, [wheelAt[0], b0 + 0.12 * cos(i * PI / 2), wheelAt[2] + 0.12 * sin(i * PI / 2)], 0.009, 0.007);
+    const rise = [ds, b0, 2.42], turn = [ds, wall, high], over = [steam.s, vy, high], back = 0.17, dl = [0, (wall - b0), high - 2.42].map((x) => x / Math.hypot(wall - b0, high - 2.42)), away = (p, d, x) => p.map((y, i) => y + d[i] * x);
+    lagged(c, [[ds, b0, start + 0.5], away(rise, [0, 0, -1], back)], r);
+    elbow(c, "cast", rise, [0, 0, -1], dl, 0.052, back);
+    lagged(c, [away(rise, dl, back + 0.03), away(turn, dl, -back - 0.03)], r, { seam: [0.5, 0, -0.9] });
+    elbow(c, "cast", turn, dl.map((x) => -x), [-1, 0, 0], 0.052, back);
+    lagged(c, [away(turn, [-1, 0, 0], back + 0.17), [44.64, wall, high]], r, { seam: [0, 0.9, -0.5] });
+    lagged(c, [[44.56, wall, high], [steam.s, wall, high], [steam.s, vy, high], [steam.s, vy, 2.24]], r, { bend: 0.18, seam: [0.35, 0.9, -0.5] });
+    lagged(c, [[steam.s, vy, 2.16], [steam.s, vy, steam.z + 0.19]], r, { seam: [0.3, -0.95, 0] });
+    flange(c, "cast", [44.6, wall, high], S, r * 0.95);
+    flange(c, "cast", [steam.s, vy, 2.2], [0, 0, 1], r * 0.95);
+    // Clevis hangers: a strap under the pipe, a rod with a nut up to the timber.
+    const hanger = ([s, l, z], d, to, q = r) => {
+      const sx = Math.abs(d[0]), h = q + 0.005, spot = (y, x, k) => [s + (sx ? k : x), l + (sx ? x : k), z + y];
+      const line = [[0.075, -0.012], [0.05, -h], ...Array.from({ length: 7 }, (_, i) => { const a = PI + (i * PI) / 6; return [h * sin(a), h * cos(a)]; }), [0.05, h], [0.075, 0.012]];
+      c.surface("iron", line.map(([y, x]) => both.map((k) => spot(y, x, k * 0.014))));
+      c.surface("iron", line.map(([y, x]) => both.map((k) => spot(y * 1.03 - 0.002, x * 1.05, k * 0.014))));
+      c.rod("worn", spot(0.07, 0, 0), [s, l, to], 0.0065, 0.0065, 8);
+      c.block("worn", about(s, 0.013), about(l, 0.013), [z + 0.066, z + 0.084], 0.003);
+    };
+    for (const l of [-9.2, -7.3]) hanger([ds, l, 2.42 + ((l - b0) * (high - 2.42)) / (wall - b0)], L, leanTo(l));
+    for (const s of [42.6, 45.6]) hanger([s, wall, high], S, roof(wall));
+    hanger([steam.s, -5.2, high], L, roof(-5.2));
+    // The branch to the finishing engine: a tee, a nipple, and unions of brass.
+    c.turned("cast", [ds - 0.36, wall, high], [ds - 0.15, wall, high], [[0, r], [0.04, r + 0.016], [0.16, r + 0.018], [0.2, r + 0.008], [0.8, r + 0.008], [0.84, r + 0.018], [0.96, r + 0.016], [1, r]], 22);
+    const down2 = [ds - 0.235, wall, 2.3];
+    c.turned("cast", [ds - 0.235, wall, high - r * 0.7], [ds - 0.235, wall, high - 0.13], [[0, r2 + 0.012], [0.6, r2 + 0.012], [0.65, r2 + 0.02], [1, r2 + 0.02]], 20, 3);
+    lagged(c, [[ds - 0.235, wall, high - 0.12], down2, [vs, wall + 0.35, 2.2], [vs, vl, 2.2], [vs, vl, 1.68]], r2, { bend: 0.14, seam: [-0.3, 0.2, -0.95] });
+    lagged(c, [[vs, vl, 1.56], [vs, vl, 1.32]], r2, { seam: [0.9, 0.3, 0] });
+    c.turned("brass", [vs, vl, 1.55], [vs, vl, 1.69], [[0, r2 * 0.9], [0.02, r2 * 1.12], [0.26, r2 * 1.12], [0.3, r2 * 1.5], [0.68, r2 * 1.5], [0.72, r2 * 1.2], [0.98, r2 * 1.12], [1, r2 * 0.9]], 8);
+    hanger([vs, -5.1, 2.2], L, roof(-5.1), r2);
     return c;
   });
 
@@ -238,7 +303,7 @@ export function buildPower(kit) {
   later("oddments", () => {
     const c = bench([0, 0, 0], 6), [s, l] = stand;
     c.turned("steel", [s + 0.02, l, 0.42], [s + 0.02, l, 0.5], [[0, 0], [0, 0.045], [0.9, 0.047], [1, 0.047], [1, 0.043], [0.7, 0.043], [0.7, 0]], 18).turned("cream", [s + 0.02, l, 0.473], [s + 0.02, l, 0.477], [[0, 0.043], [1, 0.043], [1, 0]], 16);
-    c.surface("cream", Array.from({ length: 7 }, (_, i) => Array.from({ length: 9 }, (_, j) => { const x = i / 6, y = j / 8; return [s + 0.12 + 0.17 * x + 0.02 * sin(y * 7), l - 0.08 + 0.15 * y + 0.02 * sin(x * 9), 0.425 + 0.03 * abs(sin(x * 6 + y * 5)) * (1 - abs(2 * y - 1) * 0.6)]; })));
+    c.surface("duck", Array.from({ length: 7 }, (_, i) => Array.from({ length: 9 }, (_, j) => { const x = i / 6, y = j / 8; return [s + 0.12 + 0.17 * x + 0.02 * sin(y * 7), l - 0.08 + 0.15 * y + 0.02 * sin(x * 9), 0.425 + 0.03 * abs(sin(x * 6 + y * 5)) * (1 - abs(2 * y - 1) * 0.6)]; })));
     return c;
   });
   const round = [[0, 0, 0], [-0.22, 0, 0.62], [main.crank - ps + 0.3, main.bearings[0] - pl, 0.66], [main.crank - ps + 0.62, 0, 0.72], [-0.3, 0, 0.72], [0, 0, 0]];

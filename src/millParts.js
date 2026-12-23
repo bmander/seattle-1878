@@ -14,6 +14,62 @@ const add3 = (a, u, x, v = u, y = 0, w = u, z = 0) => [0, 1, 2].map((i) => a[i] 
 // Two directions across an axis.
 export const across = ([x, y, z]) => (abs(z) > 0.9 ? [[1, 0, 0], [0, 1, 0]] : abs(y) > 0.9 ? [[1, 0, 0], [0, 0, 1]] : [[-y, x, 0], [0, 0, 1]]);
 
+const onto = { s: (k, x, y) => [k, x, y], l: (k, x, y) => [x, k, y], z: (k, x, y) => [x, y, k] };
+// An outline with its corners rounded. Every point is [x, y] and the direction straight
+// out from there, so that it can be made wider or narrower without a kink.
+export function rounded(points, r, n = 3) {
+  const area = points.reduce((a, p, i) => { const q = points[(i + 1) % points.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0), ring = area > 0 ? points : [...points].reverse(), m = ring.length;
+  return ring.flatMap((p, i) => {
+    const a = ring[(i + m - 1) % m], b = ring[(i + 1) % m], e = [p[0] - a[0], p[1] - a[1]], g = [b[0] - p[0], b[1] - p[1]], le = hypot(...e), lg = hypot(...g);
+    const w = atan2(-e[0], e[1]), turn = atan2(e[0] * g[1] - e[1] * g[0], e[0] * g[0] + e[1] * g[1]), way = turn < 0 ? -1 : 1, half = Math.tan(abs(turn) / 2);
+    if (abs(turn) < 0.4) return [[p[0], p[1], cos(w + turn / 2), sin(w + turn / 2)]];
+    const t = min(r * half, 0.45 * min(le, lg)), rr = (t / half) * way, c = [p[0] - (e[0] / le) * t - cos(w) * rr, p[1] - (e[1] / le) * t - sin(w) * rr];
+    return Array.from({ length: n + 1 }, (_, j) => { const q = w + (turn * j) / n; return [c[0] + rr * cos(q), c[1] + rr * sin(q), cos(q), sin(q)]; });
+  });
+}
+export const wider = (ring, by) => ring.map(([x, y, u, v]) => [x + u * by, y + v * by]);
+// The side of a casting: a profile of [out, height] drawn round such an outline, from
+// `at` on along an axis (way is +1 or -1), with the fillets that a founder gives it, and a lid.
+export function skirt(sh, paint, axis, at, way, ring, profile, lid = true) {
+  const put = onto[axis], spot = ([o, h], [x, y, u, v]) => put(at + way * h, x + u * o, y + v * o), dir = ([a, b], [, , u, v]) => put(way * b, u * a, v * a);
+  const lean = profile.slice(1).map((q, i) => { const d = [q[1] - profile[i][1], profile[i][0] - q[0]], n = hypot(...d) || 1; return [d[0] / n, d[1] / n]; });
+  const soft = (a, b) => { if (!b || a[0] * b[0] + a[1] * b[1] < 0.72) return a; const n = hypot(a[0] + b[0], a[1] + b[1]); return [(a[0] + b[0]) / n, (a[1] + b[1]) / n]; };
+  lean.forEach((n, i) => {
+    const n0 = soft(n, lean[i - 1]), n1 = soft(n, lean[i + 1]), p = profile[i], q = profile[i + 1];
+    ring.forEach((a, j) => { const b = ring[(j + 1) % ring.length]; sh.quad(paint, spot(p, a), spot(p, b), spot(q, b), spot(q, a), dir(n0, a), dir(n0, b), dir(n1, b), dir(n1, a)); });
+  });
+  if (lid) {
+    const top = profile.at(-1), flat = wider(ring, top[0]), up = put(way, 0, 0);
+    for (const f of T.ShapeUtils.triangulateShape(flat.map((q) => new T.Vector2(...q)), [])) sh.tri(paint, ...f.map((i) => put(at + way * top[1], ...flat[i])), up);
+  }
+  return sh;
+}
+// Studs with washer and hexagon nut. r is that of the nut. end: how far the stud looks out, in r.
+export function nuts(sh, points, out, r = 0.012, { paint = "worn", end = 0.55, washer = true, high = 0.95 } = {}) {
+  const [d, u, v] = sh.frame([0, 0, 0], out), flat = washer ? r * 0.22 : 0, was = sh.shade;
+  points.forEach((p, k) => {
+    const at = (j, q, h) => { const w = ((j + k * 0.37) * PI) / 3; return add3(p, d, h, u, q * cos(w), v, q * sin(w)); };
+    // No two are of the same grey.
+    sh.shade = was * (0.66 + 0.09 * ((k * 7) % 4));
+    if (washer) sh.turned("worn", p, add3(p, d, flat), [[0, r * 1.35], [1, r * 1.3]], 7, 3);
+    for (let j = 0; j < 6; j++) sh.face(paint, at(j, r, flat), at(j + 1, r, flat), at(j + 1, r * 0.94, flat + r * high), at(j, r * 0.94, flat + r * high));
+    sh.face(paint, ...[0, 1, 2, 3, 4, 5].map((j) => at(j, r * 0.94, flat + r * high)));
+    if (end) sh.turned("steel", add3(p, d, flat + r * high), add3(p, d, flat + r * (high + end)), [[0, r * 0.52], [1, r * 0.42]], 5, 3);
+  });
+  sh.shade = was;
+  return sh;
+}
+// The points of a circle of bolts.
+export const roundOf = (sh, at, axis, r, n, turn = 0) => { const [, u, v] = sh.frame([0, 0, 0], axis); return Array.from({ length: n }, (_, i) => { const w = turn + (i * 2 * PI) / n; return add3(at, u, r * cos(w), v, r * sin(w)); }); };
+
+// Two halves of a flanged coupling, keyed to the ends of the shafts and bolted face to face.
+export function coupling(sh, [s, l, z], axis, r) {
+  const p = (x) => [s + axis[0] * x, l + axis[1] * x, z], w = r * 1.9 + 0.03, hub = r * 1.7 + 0.012, rim = r * 2.9 + 0.02;
+  sh.turned("cast", p(-w), p(w), [[0, r], [0, hub * 0.96], [0.26, hub], [0.345, hub * 1.14], [0.35, rim], [0.485, rim], [0.49, rim * 0.95], [0.51, rim * 0.95], [0.515, rim], [0.65, rim], [0.655, hub * 1.14], [0.74, hub], [1, hub * 0.96], [1, r]], 22);
+  for (const k of both) nuts(sh, roundOf(sh, p(k * w * 0.295), axis, (hub + rim) / 2 + 0.004, 4), axis.map((x) => x * k), (rim - hub) * 0.27, { washer: false, end: k > 0 ? 0.8 : 0 });
+  sh.rod("worn", p(-w - 0.012).map((x, i) => (i === 2 ? x + r * 1.04 : x)), p(w + 0.012).map((x, i) => (i === 2 ? x + r * 1.04 : x)), r * 0.2, r * 0.2, 4);
+}
+
 // Puts meshes into a frame of the mill and makes the grabs for its controls. The frame
 // may be turned: what is in it keeps its own s, l and z.
 export function fitter(kit, frame = kit.group) {
@@ -47,13 +103,15 @@ export function fitter(kit, frame = kit.group) {
 // Oval arms from a hub to a rim, straight or with a sweep. wide and thick at both ends.
 // whole tells how much is left of each.
 export function arms(sh, paint, at, axis, [r0, r1], n, [w0, w1], [t0, t1], sweep = 0, m = 10, whole = () => 1) {
-  const [u, v] = across(axis), steps = sweep ? 5 : 3;
+  const [u, v] = across(axis), long = r1 - r0, marks = sweep ? [0, 0.09, 0.3, 0.8, 1] : [0, 0.045, 0.12, 0.5, 0.88, 0.965, 1], steps = marks.length - 1;
   for (let i = 0; i < n; i++) {
     const part = whole(i);
     if (!part) continue;
     const a = ((i + 0.5) * 2 * PI) / n, row = (k) => {
-      const q = (k / steps) * part, r = r0 + (r1 - r0) * q, b = a + sweep * sin(q * PI) * (0.6 + 0.4 * q), foot = max(0, 1 - q * 5) * 0.35 + max(0, q * 5 - 4) * 0.3;
-      const w = (w0 + (w1 - w0) * q) * (1 + foot), t = (t0 + (t1 - t0) * q) * (1 + foot * 0.5);
+      const q = marks[k] * part, r = r0 + long * q, b = a + sweep * sin(q * PI) * (0.6 + 0.4 * q);
+      // It grows into hub and rim with a wide fillet.
+      const foot = 0.75 * Math.exp((-q * long) / (w0 * 0.75)) + 0.9 * Math.exp((-(1 - q) * long) / (w1 * 0.7));
+      const w = (w0 + (w1 - w0) * q) * (1 + foot), t = (t0 + (t1 - t0) * q) * (1 + foot * 0.45);
       const o = add3([0, 0, 0], u, cos(b), v, sin(b)), side = add3([0, 0, 0], u, -sin(b), v, cos(b));
       return Array.from({ length: m + 1 }, (_, j) => { const c = (j % m) * 2 * PI / m; return add3(add3(at, o, r), side, w * cos(c), axis, t * sin(c)); });
     };
@@ -66,20 +124,25 @@ export function arms(sh, paint, at, axis, [r0, r1], n, [w0, w1], [t0, t1], sweep
 }
 // A pulley of iron, a little higher in the middle so that the belt stays on it.
 export function pulley(sh, paint, at, axis, r, wide, { n = 6, hub = max(0.05, r * 0.16), sweep = 0.22, shaft = 0.04, round = 0 } = {}) {
+  if (paint === "iron") paint = "cast";
   const a = add3(at, axis, -wide / 2), b = add3(at, axis, wide / 2), t = max(0.008, r * 0.03), along = sh.along;
-  const m = round || min(44, Math.round(16 + r * 34));
+  const m = round || min(36, Math.round(14 + r * 34));
   sh.turned("worn", a, b, [[0, r - t], [0, r - 0.004], [0.5, r], [1, r - 0.004], [1, r - t]], m);
   sh.turned(paint, a, b, [[0, r - t], [0.08, r - t * 1.3], [0.44, r - t * 1.6], [0.5, r - t * 3], [0.56, r - t * 1.6], [0.92, r - t * 1.3], [1, r - t]], m);
   arms(sh, paint, at, axis, [hub * 0.7, r - t * 1.8], n, [max(0.012, r * 0.06), max(0.01, r * 0.042)], [max(0.009, r * 0.035), max(0.007, r * 0.026)], sweep, 8);
   const h = min(wide * 0.5, hub * 1.1);
-  sh.turned(paint, add3(at, axis, -h), add3(at, axis, h), [[0, shaft], [0, hub * 0.86], [0.12, hub], [0.88, hub], [1, hub * 0.86], [1, shaft]], 18);
+  sh.turned(paint, add3(at, axis, -h), add3(at, axis, h), [[0, shaft], [0, hub * 0.9], [0.2, hub * 0.94], [0.36, hub * 1.08], [0.64, hub * 1.08], [0.8, hub * 0.94], [1, hub * 0.9], [1, shaft]], 14);
+  // A set screw in the hub, and the key.
+  const [x, y] = across(axis);
+  sh.studs("worn", [add3(at, axis, h * 0.75, x, hub * 0.9)], x, max(0.006, hub * 0.13), 1.6);
+  sh.rod("worn", add3(at, axis, -h * 1.12, y, shaft * 1.05), add3(at, axis, h * 1.12, y, shaft * 1.05), shaft * 0.16, shaft * 0.16, 4);
   sh.along = along;
   return sh;
 }
 // A hand wheel on a spindle. axis looks toward the hand.
 export function handWheel(sh, paint, at, axis, r, n = 5) {
   const [u, v] = across(axis);
-  sh.ring(paint, at, axis, r, r * 0.13, 32, 8);
+  sh.ring(paint, at, axis, r, r * 0.13, 40, 9);
   for (let i = 0; i < n; i++) { const a = (i * 2 * PI) / n; sh.pipe(paint, [add3(at, axis, -r * 0.1), add3(at, u, r * 0.5 * cos(a + 0.18), v, r * 0.5 * sin(a + 0.18), axis, -r * 0.12), add3(at, u, r * 0.97 * cos(a), v, r * 0.97 * sin(a))], r * 0.075, { bend: r * 0.3, n: 7 }); }
   sh.turned(paint, add3(at, axis, -r * 0.3), add3(at, axis, r * 0.16), [[0, r * 0.14], [0.3, r * 0.22], [0.8, r * 0.22], [1, r * 0.14]], 14, 1);
   return sh.turned("worn", add3(at, axis, r * 0.16), add3(at, axis, r * 0.34), [[0, r * 0.15], [0.8, r * 0.15], [1, r * 0.11]], 6, 3);
@@ -94,51 +157,93 @@ export function globe(sh, at, way, axis, r, reach) {
 }
 // Two flanges with their bolts, where pipes meet.
 export function flange(sh, paint, at, axis, r, wide = 0.032) {
-  sh.turned(paint, add3(at, axis, -wide / 2), add3(at, axis, wide / 2), [[0, r * 1.05], [0.02, r * 1.8], [0.47, r * 1.8], [0.5, r * 1.74], [0.53, r * 1.8], [0.98, r * 1.8], [1, r * 1.05]], 20);
-  for (const k of both) sh.circle("worn", add3(at, axis, k * wide / 2), axis.map((x) => k * x), r * 1.45, 6, r * 0.2 + 0.002);
+  if (paint === "iron") paint = "cast";
+  // The necks of the flanges, the flanges, and the joint of sheet lead between them.
+  sh.turned(paint, add3(at, axis, -wide * 1.3), add3(at, axis, wide * 1.3), [[0, r * 1.02], [0.03, r * 1.2], [0.3, r * 1.36], [0.31, r * 1.84], [0.475, r * 1.84], [0.485, r * 1.7], [0.515, r * 1.7], [0.525, r * 1.84], [0.69, r * 1.84], [0.7, r * 1.36], [0.97, r * 1.2], [1, r * 1.02]], 18);
+  for (const k of both) sh.circle("worn", add3(at, axis, k * wide / 2), axis.map((x) => k * x), r * 1.58, 6, r * 0.16 + 0.002, 1.1);
   return sh;
 }
 export function oilCup(sh, [s, l, z], r = 0.022, paint = "brass") {
-  return sh.turned(paint, [s, l, z], [s, l, z + r * 3.6], [[0, r * 0.4], [0.2, r * 0.4], [0.26, r * 0.9], [0.4, r], [0.8, r], [0.84, r * 1.12], [0.9, r * 1.12], [0.95, r * 0.5], [1, r * 0.3]], 14, 3);
+  return sh.turned(paint, [s, l, z], [s, l, z + r * 3.6], [[0, r * 0.4], [0.2, r * 0.4], [0.3, r * 0.95], [0.8, r], [0.82, r * 1.12], [0.9, r * 1.12], [0.95, r * 0.5], [1, r * 0.3]], 10, 3);
 }
 // A pedestal with its brasses and cap, for a shaft along l. foot is the level it stands on.
-export function pedestal(sh, paint, [s, l, z], r, wide, foot, cups = true) {
-  const w = r * 2.7, y = about(l, wide / 2), cap = z + r * 1.9;
-  sh.block(paint, about(s, w * 1.25), about(l, wide * 0.62), [foot, foot + r * 0.55], r * 0.12);
-  sh.cut(paint, "l", y, [[s - w * 1.05, foot + r * 0.4], [s + w * 1.05, foot + r * 0.4], [s + w * 0.92, foot + (z - foot) * 0.5], [s + w * 0.86, z], [s - w * 0.86, z], [s - w * 0.92, foot + (z - foot) * 0.5]], { bevel: r * 0.09 });
-  const top = Array.from({ length: 9 }, (_, i) => { const a = (i * PI) / 8; return [s + w * 0.6 * cos(a), z + r * 0.75 + r * 1.15 * sin(a)]; });
-  sh.cut(paint, "l", about(l, wide * 0.47), [[s - w * 0.86, z + r * 0.06], [s + w * 0.86, z + r * 0.06], [s + w * 0.86, z + r * 0.75], ...top, [s - w * 0.86, z + r * 0.75]], { bevel: r * 0.09 });
-  sh.turned("brass", [s, l - wide * 0.56, z], [s, l + wide * 0.56, z], [[0, r], [0, r * 1.45], [1, r * 1.45], [1, r]], 24);
-  for (const k of both) {
-    for (const q of [-1, 1]) sh.studs("worn", [[s + k * w * 0.73, l + q * wide * 0.27, z + r * 0.75]], [0, 0, 1], r * 0.24, 0.9).rod("steel", [s + k * w * 0.73, l + q * wide * 0.27, z + r * 0.9], [s + k * w * 0.73, l + q * wide * 0.27, z + r * 1.15], r * 0.12, r * 0.12, 7);
-    sh.studs("worn", both.map((q) => [s + k * w * 1.12, l + q * wide * 0.3, foot + r * 0.55]), [0, 0, 1], r * 0.26, 0.9);
+// The big ones (fine) have side brasses with wedges, and an oil box on the cap.
+export function pedestal(sh, paint, [s, l, z], r, wide, foot, cups = true, fine = false) {
+  if (paint === "iron") paint = "cast";
+  const w = r * 2.7, high = z - foot, e = r * 0.5, sole = rounded(rect2(s, w * 1.25, l, wide * 0.55), r * 0.35, fine ? 3 : 2), n = fine ? 4 : 3;
+  skirt(sh, paint, "z", foot, 1, sole, [[0, 0], [0, e * 0.8], [-0.05 * r, e], [-0.3 * r, e * 1.1]]);
+  // The stool draws in toward the shaft, as a founder would have it.
+  const side = Array.from({ length: n + 1 }, (_, i) => { const q = i / n; return [w * (0.8 + 0.34 * (1 - q) ** 2.2), foot + e + (high - e - r * 0.2) * q]; });
+  const stool = [...side.map(([x, y]) => [s + x, y]), [s + w * 0.8, z + r * 0.28], [s + w * 0.56, z + r * 0.28], [s + w * 0.56, z - r * 0.2], [s + r * 1.05, z - r * 1.1], [s - r * 1.05, z - r * 1.1], [s - w * 0.56, z - r * 0.2], [s - w * 0.56, z + r * 0.28], [s - w * 0.8, z + r * 0.28], ...side.reverse().map(([x, y]) => [s - x, y])];
+  sh.cut(paint, "l", about(l, wide * 0.4), stool, { bevel: r * 0.09 });
+  if (fine) {
+    // A panel is sunk into the stool, with a rib up the middle.
+    const p0 = foot + e + r * 0.45, p1 = z - r * 1.6;
+    if (p1 - p0 > r * 0.5) for (const k of both) sh.moulding(paint, "l", l + k * wide * 0.4, k, [[s - w * 0.8, p0], [s + w * 0.8, p0], [s + w * 0.6, p1], [s - w * 0.6, p1]], r * 0.2, r * 0.14);
+    for (const x of both) sh.cut(paint, "s", order(s + x * w * 0.7, s + x * w * 1.12), [[l - r * 0.16, foot + e], [l + r * 0.16, foot + e], [l + r * 0.13, z - r * 1.3], [l - r * 0.13, z - r * 1.3]], { bevel: r * 0.05 });
   }
-  if (cups) oilCup(sh, [s, l, cap - r * 0.05], r * 0.32 + 0.006);
+  const cap = z + r * 1.95, line = z + r * 0.4;
+  const top = Array.from({ length: 9 }, (_, i) => { const a = (i * PI) / 8; return [s + w * 0.5 * cos(a), z + r * 0.95 + r * 1.0 * sin(a)]; });
+  sh.cut(paint, "l", about(l, wide * 0.38), [[s - w * 0.86, line], [s + w * 0.86, line], [s + w * 0.86, z + r * 0.88], [s + w * 0.6, z + r * 0.95], ...top.slice(1, -1), [s - w * 0.6, z + r * 0.95], [s - w * 0.86, z + r * 0.88]], { bevel: r * 0.09 });
+  // Slips of wood between cap and stool, taken out as the brass wears.
+  for (const k of both) sh.box("oak", about(s + k * w * 0.7, w * 0.1), about(l, wide * 0.36), [z + r * 0.27, line + 0.001]);
+  sh.turned("bronze", [s, l - wide * 0.5, z], [s, l + wide * 0.5, z], fine ? [[0, r], [0, r * 1.5], [0.07, r * 1.52], [0.075, r * 1.32], [0.925, r * 1.32], [0.93, r * 1.52], [1, r * 1.5], [1, r]] : [[0, r], [0, r * 1.5], [1, r * 1.5], [1, r]], fine ? 24 : 14);
+  const bolts = both.flatMap((k) => both.map((q) => [s + k * w * 0.72, l + q * wide * 0.22, z + r * 0.88]));
+  nuts(sh, bolts, [0, 0, 1], r * 0.23, { end: fine ? 1.6 : 0, washer: fine });
+  const holds = both.flatMap((k) => both.map((q) => [s + k * w * 1.13, l + q * wide * 0.36, foot + e]));
+  if (fine) nuts(sh, holds, [0, 0, 1], r * 0.22, { washer: false, end: 0.8 }); else sh.studs("worn", holds, [0, 0, 1], r * 0.24, 0.9);
+  if (fine) {
+    // Lock nuts, and the screws that set the wedges behind the side brasses.
+    for (const k of both) {
+      nuts(sh, [[s + k * w * 0.8, l, z - r * 0.35]], [k, 0, 0], r * 0.2, { end: 2.2, washer: true });
+      sh.block("bright", about(s + k * w * 0.5, r * 0.13), about(l, wide * 0.405), [z - r * 0.7, z + r * 0.36], 0.002);
+    }
+    // The oil box with its lid, a wick in it.
+    sh.block(paint, about(s, r * 0.62), about(l, wide * 0.26), [cap - r * 0.18, cap + r * 0.42], r * 0.08).block("worn", about(s, r * 0.7), about(l, wide * 0.3), [cap + r * 0.42, cap + r * 0.52], r * 0.04);
+    sh.turned("worn", [s, l, cap + r * 0.52], [s, l, cap + r * 0.78], [[0, r * 0.1], [0.4, r * 0.1], [0.6, r * 0.18], [1, r * 0.12]], 10, 3);
+    for (const k of both) sh.turned("worn", [s - r * 0.7, l + k * wide * 0.12, cap + r * 0.46], [s - r * 0.7, l + k * wide * 0.2, cap + r * 0.46], [[0, r * 0.09], [1, r * 0.09]], 8, 1);
+    // What drips from the brasses is caught in tin.
+    for (const k of both) sh.surface("tin", [0, 1, 2, 3, 4].map((i) => { const a = (i * PI) / 4; return [0, 1].map((j) => [s + r * 1.55 * cos(a), l + k * (wide * 0.41 + j * wide * 0.17), z - r * 1.3 - r * 0.5 * sin(a)]); })).face("tin", ...[0, 1, 2, 3, 4].map((i) => { const a = (i * PI) / 4; return [s + r * 1.55 * cos(a), l + k * wide * 0.58, z - r * 1.3 - r * 0.5 * sin(a)]; }));
+  } else if (cups) oilCup(sh, [s, l, cap - r * 0.05], r * 0.32 + 0.006);
   return sh;
 }
+const rect2 = (x, w, y, h) => [[x - w, y - h], [x + w, y - h], [x + w, y + h], [x - w, y + h]];
 // Staves of wood around a cylinder that lies along s, held by bands.
 export function staves(sh, paint, [s0, s1], [l, z], r0, r1, n, [from, to] = [0, 2 * PI], random = (i) => abs(sin(i * 91.7))) {
-  const step = (to - from) / n, was = sh.shade;
+  const step = (to - from) / n, was = sh.shade, along = sh.along;
+  sh.along = "s";
   for (let i = 0; i < n; i++) {
     const a = from + i * step + 0.004, b = from + (i + 1) * step - 0.004, p = (r, w) => [l + r * cos(w), z + r * sin(w)];
     sh.shade = was * (0.82 + 0.36 * random(i));
-    sh.cut(paint, "s", [s0, s1], [p(r0, a), p(r1, a), p(r1, b), p(r0, b)]);
+    // The edges are planed round, so that every joint shows.
+    const e = min(step * 0.16, 0.005 / r1), dip = min(0.004, r1 * 0.012);
+    sh.cut(paint, "s", [s0, s1], [p(r0, a), p(r1 - dip, a), p(r1 - dip * 0.25, a + e), p(r1 + (r1 * step * step) / 9, (a + b) / 2), p(r1 - dip * 0.25, b - e), p(r1 - dip, b), p(r0, b)]);
   }
   sh.shade = was;
+  sh.along = along;
   return sh;
 }
 export function band(sh, paint, s, [l, z], r, wide = 0.035, thick = 0.004) {
   return sh.turned(paint, [s - wide / 2, l, z], [s + wide / 2, l, z], [[0, r], [0.04, r + thick], [0.96, r + thick], [1, r]], 44);
 }
 // A timber with its edges worn round.
-export const timber = (sh, s, l, z, paint = "board") => sh.block(paint, s, l, z, 0.012);
+export function timber(sh, s, l, z, paint = "board") {
+  const was = sh.along, long = [s, l, z].map(([a, b]) => abs(b - a));
+  sh.along ??= "slz"[long.indexOf(max(...long))];
+  sh.block(paint, s, l, z, 0.012);
+  sh.along = was;
+  return sh;
+}
 // A lever that stands up from its pivot, with a turned end.
 export function stander(sh, [s, l, z], high, axis = "l", { paint = "iron", thick = 0.008, wide = 0.024, knob = "ball" } = {}) {
   const x = axis === "l" ? s : l, y = axis === "l" ? l : s, neck = high * (knob === "ball" ? 0.97 : 0.84);
   sh.cut(paint, axis, about(y, thick), [[x - wide, z], [x + wide, z], [x + wide * 0.5, z + neck], [x - wide * 0.5, z + neck]], { bevel: 0.003 });
   sh.turned("worn", axis === "l" ? [s, l - thick * 2, z] : [s - thick * 2, l, z], axis === "l" ? [s, l + thick * 2, z] : [s + thick * 2, l, z], [[0, wide * 0.6], [1, wide * 0.6]], 8, 1);
   if (knob === "ball") return sh.ball("brass", [s, l, z + high], 0.028, 10);
-  return sh.turned("ash", [s, l, z + neck - 0.03], [s, l, z + high], [[0, 0.016], [0.12, 0.019], [0.5, 0.024], [0.86, 0.021], [0.94, 0.025], [1, 0.014]], 14, 1);
+  // A handle of ash, driven into a ferrule.
+  const foot = z + neck - 0.03, f = wide * 0.5 + 0.004;
+  sh.turned("worn", [s, l, foot - 0.02], [s, l, foot + 0.018], [[0, f * 0.8], [0.15, f], [0.9, f], [1, f * 0.92]], 14, 1);
+  return sh.turned("ash", [s, l, foot], [s, l, z + high], [[0, 0.016], [0.12, 0.019], [0.5, 0.024], [0.86, 0.021], [0.94, 0.025], [1, 0.014]], 14, 1);
 }
 
 // An open belt around pulleys a and b, [x, z, r], in a plane across s (x is l) or across
@@ -174,24 +279,51 @@ export function belt(f, name, { plane, at, wide, a, b, turn, sag = 0.05, thick =
     const q = line[(i + 1) % count];
     run[i + 1] = run[i] + hypot(q[0] - p[0], q[1] - p[1]);
     const at3 = (o, side, off) => put(o[0] + o[2] * off, side * w, o[1] + o[3] * off), dir = (o, way) => { const v = put(o[2] * way, 0, o[3] * way), z = put(0, 0, 0); return [v[0] - z[0], v[1] - z[1], v[2] - z[2]]; };
-    for (const way of both) sh.quad("leather", at3(p, -1, way * h), at3(q, -1, way * h), at3(q, 1, way * h), at3(p, 1, way * h), dir(p, way), dir(q, way), dir(q, way), dir(p, way));
+    // Outside it is dull, inside it is polished dark by the pulleys. The edges fray and dry.
+    const strips = wide > 0.17 ? [-1, -0.86, 0.86, 1] : [-1, 1];
+    for (const way of both) for (let j = 1; j < strips.length; j++) {
+      const [x, y] = [strips[j - 1], strips[j]], rim = strips.length > 2 && j !== 2;
+      sh.shade = shade * (way < 0 ? 0.62 : 1) * (rim ? 1.28 : 1) * (0.96 + 0.05 * sin(i * 1.7));
+      sh.quad("belt", at3(p, x, way * h), at3(q, x, way * h), at3(q, y, way * h), at3(p, y, way * h), dir(p, way), dir(q, way), dir(q, way), dir(p, way));
+    }
+    sh.shade = shade * 1.35;
     const edge = plane === "s" ? [0, 1, 0] : [1, 0, 0];
-    for (const side of both) { const e = edge.map((x) => x * side); sh.quad("leather", at3(p, side, -h), at3(q, side, -h), at3(q, side, h), at3(p, side, h), e, e, e, e); }
+    for (const side of both) { const e = edge.map((x) => x * side); sh.quad("belt", at3(p, side, -h), at3(q, side, -h), at3(q, side, h), at3(p, side, h), e, e, e, e); }
   });
   const node = new T.Group(), mesh = f.put(sh, name, parent);
   mesh.parent.add(node);
   node.add(mesh);
-  // The joints: a piece with holes and thongs, and plain ones a little darker.
+  // The joints: the ends butted and laced with thongs of rawhide, and laps, cemented and sewn.
+  const o = turn > 0 ? -1 : 1; // the outside, as the joint lies when it travels
   const marks = Array.from({ length: joints }, (_, i) => {
-    const m = bench([0, 0, 0]), long = min(0.075, min(a[2], b[2]) * 0.42) * (i ? 1.5 : 1), t = h + 0.002, box = (paint, x, y, z) => (plane === "s" ? m.box(paint, x, y, z) : m.box(paint, y, x, z));
+    const m = bench([0, 0, 0]), long = min(i ? 0.075 : 0.055, min(a[2], b[2]) * 0.4), t = h + 0.0016, spot = (x, y, z) => (plane === "s" ? [x, y, z] : [y, x, z]);
+    const box = (paint, x, y, z) => (plane === "s" ? m.box(paint, x, y, z) : m.box(paint, y, x, z)), slip = (x, y, x2, y2, side, thin, z = side * t) => {
+      const d = hypot(x2 - x, y2 - y), nx = (-(y2 - y) / d) * thin, ny = ((x2 - x) / d) * thin, up = z + side * 0.0022;
+      m.face("rope", spot(x + nx, y + ny, up), spot(x2 + nx, y2 + ny, up), spot(x2 - nx, y2 - ny, up), spot(x - nx, y - ny, up));
+      for (const k of both) m.face("rope", spot(x + nx * k, y + ny * k, up), spot(x2 + nx * k, y2 + ny * k, up), spot(x2 + nx * k * 1.2, y2 + ny * k * 1.2, side * h), spot(x + nx * k * 1.2, y + ny * k * 1.2, side * h));
+    };
     m.along = plane;
-    m.shade = i ? 0.8 + 0.25 * (i % 2) : 0.75;
-    box("leather", [-long, long], [-w * 1.002, w * 1.002], [-t, t]);
-    if (!i) {
+    m.shade = shade * (i ? 0.8 + 0.12 * (i % 3) : 0.85);
+    if (i) {
+      // A lap: thin at both ends, with a row of stitches along each of them.
+      for (const side of both) m.face("belt", ...[[-long, -w], [long, -w], [long, w], [-long, w]].map(([x, y]) => spot(x, y, side * t)));
+      for (const x of both) for (const side of both) m.face("belt", ...[[long, -w, t], [long + 0.012, -w, h], [long + 0.012, w, h], [long, w, t]].map(([q, y, z]) => spot(x * q, y, side * z)));
+      for (const y of both) m.face("belt", spot(-long, y * w * 1.002, -t), spot(long, y * w * 1.002, -t), spot(long, y * w * 1.002, t), spot(-long, y * w * 1.002, t));
+      m.shade = 0.95;
+      const n = max(4, Math.round(wide / 0.018));
+      for (const x of both) for (let j = 0; j < n; j++) { const y = -w + ((j + 0.25) * wide) / n; m.face("rope", spot(x * long * 0.8 - 0.0013, y, o * (t + 0.0006)), spot(x * long * 0.8 + 0.0013, y, o * (t + 0.0006)), spot(x * long * 0.8 + 0.0013, y + (wide / n) * 0.55, o * (t + 0.0006)), spot(x * long * 0.8 - 0.0013, y + (wide / n) * 0.55, o * (t + 0.0006))); }
+    } else {
+      // The butt, with straight thongs inside and crossed ones outside.
+      box("soot", [-0.0022, 0.0022], [-w * 1.001, w * 1.001], [-h - 0.0008, h + 0.0008]);
       m.shade = 1.1;
-      const holes = max(3, Math.round(wide / 0.035));
-      for (let j = 0; j < holes; j++) for (const side of both) box("rope", [-long * 0.6, long * 0.6], [-w + ((j + 0.35) * wide) / holes, -w + ((j + 0.65) * wide) / holes], order(side * t, side * (t + 0.0025)));
-      box("soot", [-0.003, 0.003], [-w, w], [-t - 0.003, t + 0.003]);
+      const n = max(3, Math.round(wide / 0.034)), step = wide / n, x = long * 0.62;
+      for (let j = 0; j < n; j++) {
+        const y = -w + (j + 0.5) * step;
+        slip(-x, y, x, y, -o, 0.0036, -o * h);
+        slip(-x, y, x, j < n - 1 ? y + step * 0.96 : y, o, 0.0036, o * h);
+        if (j) slip(-x, y, x, y - step * 0.96, o, 0.0036, o * (h + 0.0012));
+        for (const e of both) m.face("soot", ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => spot(e * x + p * 0.0052, y + q * 0.0052, o * (h + 0.0005))));
+      }
     }
     const mark = f.put(m, name + "Joint" + i, parent);
     node.add(mark);
@@ -243,8 +375,8 @@ export function ribbon(sh, plane, at, wide, points, thick = 0.01, shade = 1) {
   const was = [sh.shade, sh.along];
   sh.shade = shade;
   sh.along = plane;
-  for (const up of [0, thick]) sh.surface("leather", line.map((p) => both.map((side) => put([p[0], p[1] + up, p[2]], side))));
-  for (const side of both) sh.surface("leather", line.map((p) => [0, thick].map((up) => put([p[0], p[1] + up, p[2]], side))));
+  for (const up of [0, thick]) sh.surface("belt", line.map((p) => both.map((side) => put([p[0], p[1] + up, p[2]], side))));
+  for (const side of both) sh.surface("belt", line.map((p) => [0, thick].map((up) => put([p[0], p[1] + up, p[2]], side))));
   [sh.shade, sh.along] = was;
   return sh;
 }

@@ -33,7 +33,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   const { origin: [ox, oy], angle } = city.waterfront, ca = cos(angle), sa = sin(angle), { long, half } = { long: 62, half: 7 };
   const mill = new Mill(), voices = millSounds(sound), steam = engineSteam(viewer.scene), breathe = millSteam();
   let model = null, at = null, controls = [], inputs = new Map(), held = new Set(), caught = new Set(), home = [0, 0];
-  let notice = null, clock = 0, tick = 0, called = 0, shown = 0, slow = 0, soft = false, near = false, open = true, turned = 0, restless = false;
+  let notice = null, clock = 0, tick = 0, called = 0, shown = 0, slow = 0, soft = false, near = false, open = true, turned = 0, restless = false, whole = false;
   // Between the town and the mill: s east along the hall, l north of its ridge.
   const inside = (x, y) => [ca * (x - ox) + sa * (y - oy), ca * (y - oy) - sa * (x - ox)];
   const outside = (s, l) => [ox + s * ca - l * sa, oy + s * sa + l * ca];
@@ -416,11 +416,14 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
       }
       if (due) {
         tick = now + (viewer.software ? 400 : near ? 70 : far < 25 ? 70 : 140);
-        if (model.detail(far < 25)) moved = true;
+        const more = model.detail(far < 25);
+        whole = far < 25 && !more;
+        if (more) moved = true;
         word();
         if (at) refresh();
         else offer(far < 8 && !document.querySelector("dialog[open]") ? closest() : null, true);
       }
+      if (whole && model.shade(viewer.software ? 40 : 5, dt)) moved = true;
       sounds(dt, far);
       return moved;
     },

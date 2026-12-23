@@ -782,7 +782,7 @@ export class Yard {
     Object.assign(t, { row, top: z + thickness(t), landing: true, yaw: (this.random() - 0.5) * 0.03 });
     this.slabs.push(t);
     this.mill.tally.slabs++;
-    const s = rolls.slabs.s + (this.random() - 0.5) * 0.3, l = HEAPS[row] + (t.kind === "edging" ? (this.random() - 0.5) * 0.24 : 0);
+    const s = rolls.slabs.s + (this.random() - 0.5) * 0.3, l = HEAPS[row] + (t.kind === "edging" ? (this.random() - 0.5) * clamp(HEAPS[1] - HEAPS[0] - breadth(t), 0, 0.24) : 0);
     return [[s, l, max(z + 0.3, 1.1)], [s, l, z - low(t)]];
   }
   // Down a chute by the wall to the wharf, where the barrow takes them to the boiler.
@@ -850,6 +850,8 @@ export class Yard {
     if (w > x1 - x0 + 0.003) return "narrow";
     // As much clean wood between the saws as there is.
     let from = (a + b - w) / 2;
+    // A wide board keeps close to the fence, or it would not clear the south frame.
+    if (b - a > w) from = min(from, max(a, x0 + 0.08));
     from = clamp(from, x0, max(x0, x1 - w));
     const inner = clip(clip(t.poly, 1, 0, from + w), -1, 0, -from);
     const polys = [inner, clip(t.poly, 1, 0, from - THIN), clip(t.poly, -1, 0, -(from + w + THIN))].filter((p, i) => !i || (p.length && area(p) > 1e-5));
@@ -872,7 +874,7 @@ export class Yard {
       t.split.done = done;
       if (done > 0 && moved) this.linePower += (t.split.polys.length - 1) * t.deep * THIN * (moved / dt) * 12e6;
     }
-    if (west(t) < edger.s + 0.35) return;
+    if (west(t) < edger.s + 0.48) return; // clear of the saws
     e.busy = null;
     t.where = "rolls";
     t.stage = "bay";
@@ -885,8 +887,9 @@ export class Yard {
       const s = settle(p, 0, t.at), o = this.add("edging", "rolls", s.poly, t.long, s.at, { wood: t.wood, seed: t.seed, pith: t.pith && [t.pith[0] + s.pith[0], t.pith[1] + s.pith[1]] });
       this.waste(o);
       o.where = "slabs";
-      const z = 1.05 + 0.12 * i;
-      this.fly(o, [[o.at[0], o.at[1], z], [o.at[0] - 0.6, 4.2, z + 0.2], [rolls.slabs.s, 4.3, z + 0.2], ...this.heapPlace(o)], 2.1, "slabs");
+      // On from under the rear roll, up, and round the edger.
+      const z = 1.3 + 0.12 * i, e = o.at[0] + 0.5;
+      this.fly(o, [[e, o.at[1], o.at[2]], [e, o.at[1], z], [e, 3.2, z], [e - 1.1, 4.2, z], [rolls.slabs.s, 4.3, z], ...this.heapPlace(o)], 2.5, "slabs");
     }
     this.wood.kerf += (before - after) * t.long;
     const s = settle(polys[0], 0, t.at);
@@ -1020,12 +1023,17 @@ export class Yard {
     if (long < 0.004) return;
     const o = this.add("end", "trim", t.poly, long, [s, t.at[1], t.at[2]], { wood: t.wood, seed: t.seed, pith: t.pith });
     this.waste(o);
+    if (long > 0.55) {
+      // Too long for that. It is lifted off, clear of saw and lever, and goes with the slabs.
+      o.where = "slabs";
+      return void this.fly(o, [[s - 0.22, t.at[1], t.at[2] + 0.02], [s - 0.22, t.at[1], 1.6], [s - 0.5, 4.2, 1.6], [rolls.slabs.s, 4.3, 1.6], ...this.heapPlace(o)], 2.5, "slabs");
+    }
     let z = 0;
     for (const p of this.ends) z = max(z, p.top);
     o.top = z + t.deep;
     o.where = "slabs";
     const up = lift(o);
-    if (o.top > 0.6) {
+    if (o.top > 0.4) {
       // No room below. It goes down to the barrow at once.
       o.where = "fuel";
       return void this.fly(o, [[s, 2.5, t.at[2] + 0.1], [s, 2.5, -0.7]], 1.8, "sink");

@@ -98,5 +98,6 @@ export const stations = [
   { id: "edger", name: "Edger", crew: "edgerman", at: [32.7, 3.35, 0], look: [-1.45, -0.42] },
   { id: "trim", name: "Swing saw", crew: "trimmer", at: [41.2, 3.2, 0], look: [-1.0, -0.45] },
 ];
-// Oil lamps under the roof and on the wharf, for the eye and the shader.
-export const lamps = [[6, 0, 3.3], [17.6, 2.6, 3.1], [23.5, 2.6, 3.1], [33.4, 2.9, 3.0], [41.0, -2.3, 3.1], [44.0, 2.6, 3.1], [55.5, 2.8, 3.1], [49.3, -2.2, 3.1], [51.4, -10.9, 0.5]];
+// Oil lamps under the roof and on the wharf, for the eye and the shader. The fourth
+// number is for a lamp that is weaker than the others.
+export const lamps = [[6, 0, 3.3], [17.6, 2.6, 3.1], [23.5, 2.6, 3.1], [33.4, 2.9, 3.0], [41.0, -2.3, 3.1], [44.0, 2.6, 3.1], [55.5, 2.8, 3.1], [49.3, -2.2, 3.1], [51.4, -10.9, 0.5], [39.6, -5.75, 3.1, 0.55]];

@@ -3,13 +3,15 @@ import { FLOOR } from "./millPlan.js";
 import { buildHouse } from "./millHouse.js";
 import { millMaterial, millUniforms } from "./millPaint.js";
 import { buildPower } from "./millPower.js";
+import { castShade } from "./millShade.js";
 import { buildSaws } from "./millSaws.js";
 import { buildTimber } from "./timber.js";
+import { buildYard } from "./millYard.js";
 import { plate } from "./workshop.js";
 // Yesler's mill from the inside, put together from its parts: the lining of the house,
 // the boiler and engines, the saws and what they stand on, and everything of wood that
 // goes through. It is built part by part when somebody first comes near.
-const builders = [["house", buildHouse], ["power", buildPower], ["saws", buildSaws], ["timber", buildTimber]];
+const builders = [["house", buildHouse], ["power", buildPower], ["saws", buildSaws], ["timber", buildTimber], ["yard", buildYard]];
 
 export function millModel(scene, { origin: [x, y], angle }) {
   const uniforms = millUniforms(), metal = millMaterial(uniforms), hot = millMaterial({ ...uniforms, lift: { value: 1 } });
@@ -42,7 +44,9 @@ export function millModel(scene, { origin: [x, y], angle }) {
       return mesh;
     },
   };
-  let built = 0;
+  // What moves about casts no shadow of the lasting kind.
+  const moves = new Set(["carriage", "timber", "chips", "dust"]);
+  let built = 0, shading = null;
   return {
     group, places, grabs, hot, parts,
     get ready() { return built === builders.length; },
@@ -55,12 +59,27 @@ export function millModel(scene, { origin: [x, y], angle }) {
       group.updateMatrixWorld(true);
       return true;
     },
+    // The shadows are worked out bit by bit, then they fall into place.
+    shade(ms, dt) {
+      if (shading === true) {
+        if (uniforms.shaded.value === 1) return false;
+        uniforms.shaded.value = Math.min(1, uniforms.shaded.value + dt * 1.2);
+        return true;
+      }
+      if (built < builders.length) return false;
+      shading ??= castShade(group, uniforms.shades.value, moves);
+      const until = performance.now() + ms;
+      do if (shading.next().done) shading = true; while (shading !== true && performance.now() < until);
+      return false;
+    },
     detail(near) {
       for (const part of Object.values(parts)) if (part.detail?.(near)) return true;
       return false;
     },
     show(mill, time, dt) {
       for (const part of Object.values(parts)) part.show?.(mill, time, dt);
+      const { s, log } = mill.carriage;
+      uniforms.carried.value.set(s, log ? log.at[0] : 0, log ? log.long / 2 : -9);
       group.updateMatrixWorld(true);
     },
   };

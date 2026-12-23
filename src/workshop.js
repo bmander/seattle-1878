@@ -6,7 +6,7 @@ import { noise } from "./smoke.js";
 // the vehicle: s forward from the rear coupler, l to the left, z up from the rail.
 
 // Paint in linear light, the share of the sky that it mirrors, and what it is made
-// of: 0 smooth, 1 wood, 2 rough, 3 lit by the lamps of a coach.
+// of: 0 smooth, 1 wood, 2 rough, 3 lit by the lamps of a coach, 4 cast, 5 machined, 6 leather.
 const paints = {
   iron: [[0.05, 0.05, 0.055], 0.25],
   black: [[0.028, 0.028, 0.032], 0.38],
@@ -34,7 +34,7 @@ const paints = {
   coal: [[0.02, 0.02, 0.023], 0.42],
   bark: [[0.12, 0.08, 0.052], 0, 2],
   split: [[0.42, 0.28, 0.16], 0, 1],
-  water: [[0.14, 0.34, 0.5], 0.6],
+  water: [[0.14, 0.34, 0.5], 0.6], wet: [[0.03, 0.036, 0.036], 0.95],
   lit: [[3.4, 1.75, 0.62], 0], // a window with a lamp behind it
   rope: [[0.36, 0.28, 0.17], 0, 2],
   roof: [[0.075, 0.062, 0.058], 0.1, 2],
@@ -44,6 +44,13 @@ const paints = {
   inDark: [[0.05, 0.035, 0.03], 0, 3], inSkin: [[0.95, 0.5, 0.27], 0, 3], inBlue: [[0.07, 0.085, 0.14], 0, 3],
   inGreen: [[0.1, 0.13, 0.07], 0, 3], inGrey: [[0.24, 0.19, 0.15], 0, 3], inLamp: [[5, 2.9, 1.1], 0],
   brick: [[0.21, 0.07, 0.042], 0.02, 2], mortar: [[0.2, 0.175, 0.14], 0, 2],
+  // The mill. Castings are sandy under their paint, turned and planed steel has fine
+  // marks, a saw is ground across, a belt is polished where it runs.
+  cast: [[0.062, 0.058, 0.054], 0.16, 4], castGreen: [[0.032, 0.082, 0.05], 0.26, 4], castRed: [[0.25, 0.036, 0.024], 0.22, 4],
+  rust: [[0.15, 0.062, 0.03], 0.03, 4], oiled: [[0.026, 0.023, 0.021], 0.62, 4], bright: [[0.36, 0.36, 0.37], 0.92, 5],
+  blade: [[0.29, 0.295, 0.3], 0.95, 5], bronze: [[0.4, 0.23, 0.085], 0.6, 5], belt: [[0.13, 0.066, 0.036], 0.24, 6], duck: [[0.4, 0.35, 0.26], 0.02, 2],
+  tin: [[0.27, 0.275, 0.28], 0.5, 5], sawdust: [[0.5, 0.35, 0.19], 0, 2], char: [[0.014, 0.012, 0.011], 0.06, 2], fir: [[0.4, 0.26, 0.135], 0.04, 1],
+  grey: [[0.2, 0.175, 0.15], 0.02, 1], weather: [[0.29, 0.232, 0.168], 0.02, 1], stone: [[0.19, 0.18, 0.165], 0.02, 2],
 };
 const names = Object.keys(paints), number = Object.fromEntries(names.map((name, i) => [name, i]));
 const palette = names.map((name) => new T.Vector4(...paints[name][0], paints[name][1] + 2 * (paints[name][2] ?? 0)));
@@ -81,6 +88,17 @@ const inset = (ring, d) => ring.map((p, i) => {
   const k = d / max(0.4, 1 + n0[0] * n1[0] + n0[1] * n1[1]);
   return { p, n0, n1, in: [p[0] - (n0[0] + n1[0]) * k, p[1] - (n0[1] + n1[1]) * k] };
 });
+// The direction of the grain in one byte: 0 to 2 for s, l and z, then half a turn in 84
+// steps in each of the planes sz, lz and sl, whichever a slanting piece lies nearest to.
+const heading = (d) => {
+  if (!d || d === "s") return 0;
+  if (d === "l" || d === "z") return d === "l" ? 1 : 2;
+  const [x, y, z] = d.map(Math.abs), plane = y <= x && y <= z ? 0 : x <= z ? 1 : 2;
+  const a = Math.atan2(plane === 2 ? d[1] : d[2], plane === 1 ? d[1] : d[0]);
+  return 3 + plane * 84 + (round(((a + 2 * PI) % PI) / PI * 84) % 84);
+};
+// Wood is cut so that its grain runs the long way.
+const longest = (...d) => { const [x, y, z] = d.map(Math.abs); return x >= y && x >= z ? "s" : y >= z ? "l" : "z"; };
 const SMOOTH = 0.74; // the cosine of the sharpest bend that still looks round
 const sides = (r) => min(44, round(5 + 60 * r ** 0.75));
 
@@ -90,7 +108,7 @@ class Shop {
     this.room(1536);
     this.at = at; // where the pivot of a moving part lies
     this.open = 8; // how much of the sky it sees, in eighths
-    this.along = null; // the axis of the grain: s, l or z. A bar has it along itself.
+    this.along = null; // the grain: s, l or z, or a direction [s, l, z]. A bar has it along itself.
     this.shade = 1; // paint of this piece, darker or lighter than the pot. Under two.
   }
   room(n) {
@@ -111,7 +129,7 @@ class Shop {
     this.normal[k + 2] = -n[1] * 32767;
     this.look[k] = number[paint];
     this.look[k + 1] = this.open * 31;
-    this.look[k + 2] = this.along === "l" ? 1 : this.along === "z" ? 2 : 0;
+    this.look[k + 2] = heading(this.along);
     this.look[k + 3] = this.shade * 127;
   }
   tri(paint, a, b, c, na, nb = na, nc = na) {
@@ -131,19 +149,22 @@ class Shop {
   }
   // From corner to corner, with an optional other paint for the top.
   box(paint, [s0, s1], [l0, l1], [z0, z1], top = paint) {
-    const c = (i, j, k) => [i ? s1 : s0, j ? l1 : l0, k ? z1 : z0];
+    const c = (i, j, k) => [i ? s1 : s0, j ? l1 : l0, k ? z1 : z0], along = this.along;
+    this.along ??= longest(s1 - s0, l1 - l0, z1 - z0);
     this.face(paint, c(0, 0, 0), c(1, 0, 0), c(1, 0, 1), c(0, 0, 1));
     this.face(paint, c(1, 1, 0), c(0, 1, 0), c(0, 1, 1), c(1, 1, 1));
     this.face(paint, c(1, 0, 0), c(1, 1, 0), c(1, 1, 1), c(1, 0, 1));
     this.face(paint, c(0, 1, 0), c(0, 0, 0), c(0, 0, 1), c(0, 1, 1));
     this.face(top, c(0, 0, 1), c(1, 0, 1), c(1, 1, 1), c(0, 1, 1));
     this.face(paint, c(0, 1, 0), c(1, 1, 0), c(1, 0, 0), c(0, 0, 0));
+    this.along = along;
     return this;
   }
   // A box whose edges are taken off, as on anything cast, forged or planed.
   block(paint, s, l, z, bevel = 0.008) {
     const span = [s, l, z].map(([a, b]) => (a < b ? [a, b] : [b, a]));
-    const e = min(bevel, ...span.map(([a, b]) => (b - a) * 0.45));
+    const e = min(bevel, ...span.map(([a, b]) => (b - a) * 0.45)), along = this.along;
+    this.along ??= longest(...span.map(([a, b]) => b - a));
     // The corner on side i, j, k, moved in from its edges except along one axis.
     const c = (side, flat) => span.map((q, k) => q[side[k] > 0 ? 1 : 0] - (k === flat ? 0 : side[k] * e));
     for (let k = 0; k < 3; k++) {
@@ -160,6 +181,7 @@ class Shop {
         }
       }
     }
+    this.along = along;
     return this;
   }
   // A plate or casting of any outline, cut out along an axis, with holes if need be.
@@ -228,7 +250,7 @@ class Shop {
   turned(paint, a, b, profile, n = 0, ends = 0) {
     n ||= sides(max(...profile.map(([, r]) => r)));
     const [d, u, v] = this.frame(a, b), long = hypot(...sub(b, a)), along = this.along;
-    this.along ??= abs(d[2]) > 0.7 ? "z" : abs(d[1]) > 0.7 ? "l" : "s";
+    this.along ??= abs(d[2]) > 0.999 ? "z" : abs(d[1]) > 0.999 ? "l" : abs(d[0]) > 0.999 ? "s" : d;
     // The directions around the axis, then every corner of the shape.
     const around = Array.from({ length: n + 1 }, (_, j) => [cos((j * 2 * PI) / n), sin((j * 2 * PI) / n)]);
     const ring = profile.map(([k]) => mixed(a, d, k * long, d, 0));
@@ -473,7 +495,7 @@ vec3 glint(vec3 at,vec3 n){
 export function engineMaterial(uniforms, map = null, inside = 1, glass = false, lighting = lantern) {
   return new T.ShaderMaterial({
     side: T.DoubleSide,
-    defines: glass ? { GLASS: 1 } : map ? { DRAWN: 1 } : {},
+    defines: { ...(glass ? { GLASS: 1 } : map && { DRAWN: 1 }), ...(lighting !== lantern && { MILL: 1 }) },
     // The alpha of the picture belongs to what stands behind the glass.
     ...(glass && { transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor }),
     uniforms: { ...uniforms, ...headlamp, palette: { value: palette }, lift: uniforms.lift ?? { value: 0 }, drawn: { value: map }, inside: { value: inside } },
@@ -484,8 +506,8 @@ varying vec2 st;
 attribute vec4 look;
 uniform vec4 palette[${palette.length}];
 varying vec4 tinted;
-varying vec3 grain; // what it is made of, its axis, the open sky
-varying vec3 part;
+varying vec3 grain; // what it is made of, how far a face looks along the grain, the open sky
+varying vec3 part,q; // the place in the piece, and the same with x along the grain
 #endif
 void main(){
  mat4 place=modelMatrix;
@@ -501,7 +523,15 @@ void main(){
  tinted=palette[int(look.x+.5)];
  float kind=floor(tinted.w*.5);
  tinted=vec4(tinted.rgb*look.w/127.,tinted.w-2.*kind);
- grain=vec3(kind,look.z,look.y/248.);
+ vec3 way=look.z<.5?vec3(1.,0.,0.):look.z<1.5?vec3(0.,0.,1.):vec3(0.,1.,0.);
+ q=look.z<.5?position.xyz:look.z<1.5?position.zyx:position.yxz;
+ if(look.z>2.5){
+  float turn=mod(look.z-3.,84.)*${(PI / 84).toFixed(8)},c=cos(turn),s=sin(turn),plane=floor((look.z-3.)/84.+.001);
+  way=plane<.5?vec3(c,s,0.):plane<1.5?vec3(0.,s,-c):vec3(c,0.,-s);
+  vec3 off=plane<.5?vec3(0.,0.,1.):plane<1.5?vec3(1.,0.,0.):vec3(0.,1.,0.);
+  q=vec3(dot(position,way),dot(position,cross(way,off)),dot(position,off));
+ }
+ grain=vec3(kind,abs(dot(normal,way)),look.y/248.);
  part=position;
 #endif
  gl_Position=projectionMatrix*viewMatrix*p;
@@ -514,11 +544,11 @@ uniform float inside;
 #else
 varying vec4 tinted;
 varying vec3 grain;
-varying vec3 part;
+varying vec3 part,q;
 #endif
 uniform float lift;
-${lighting}
 ${noise}
+${lighting}
 void main(){
  vec3 v=cameraPosition-at;
  float depth=length(v);
@@ -538,18 +568,26 @@ void main(){
  float open=grain.z;
  vec4 paint=tinted;
  float near=1./(1.+depth*.22);
- vec3 q=grain.y<.5?part.xyz:grain.y<1.5?part.zyx:part.yxz;
  float kind=grain.x;
  if(kind>.5&&kind<1.5){
   // Grain, drawn out along the piece.
   float w=noise(vec2(q.x*1.6,(q.y+q.z*1.31)*46.))*.6+noise(vec2(q.x*7.,(q.y+q.z*1.31)*190.))*.4;
+#ifdef MILL
+  // Where the wood is cut across, its rings show.
+  if(grain.y>.8)w=.3+.3*sin(noise(q.yz*4.3)*150.+noise(q.yz*31.)*2.)*smoothstep(5.,1.,depth)+.25*noise(q.yz*150.);
+#endif
   paint.rgb*=1.+(w-.5)*.75*near;
  }else if(kind>1.5&&kind<2.5){
+#ifdef MILL
+  // From three sides, so that no slope shows stripes.
+  paint.rgb*=1.+(noise(q.xy*31.)+noise(q.yz*47.+3.)+noise(q.zx*39.+7.)-1.5)*.5*near;
+#else
   paint.rgb*=1.+(noise(q.xy*31.+q.z*23.)-.5)*.9*near;
+#endif
  }
  // Smoke, oil and dust dull the paint and the polish unevenly.
  float worn=noise(part.xy*2.3+part.z*1.7+7.)*.6+noise(part.xz*9.1+part.y*6.3)*.4;
- if(kind<2.5){
+ if(kind<2.5||kind>3.5){
   paint.rgb*=.8+.4*worn;
   paint.a*=.62+.7*worn;
  }else{
@@ -559,6 +597,9 @@ void main(){
   gl_FragColor=vec4(shown(haze(paint.rgb*(.24+1.15*max(0.,dot(normalize(n),-k*inversesqrt(far)))/(.55+far)),depth)),1.);
   return;
  }
+#ifdef MILL
+ wear(paint,n,at,part,q,kind,depth);
+#endif
 #endif
  vec3 col=light(paint,at,n,open);
  col+=(paint.rgb*.16+.012)*lift;
