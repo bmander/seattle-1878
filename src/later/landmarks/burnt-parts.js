@@ -14,7 +14,7 @@ export const angle = (a, b) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Ma
 // wide a share of the length, up the window of each upper floor (or one for all), n how
 // many of them stand side by side, low what the ground floor has: "shop", "arch", "door",
 // "blank" or a facade. piers: width of the pilasters between the parts, 0 for none.
-export function front(kit, a, b, { floors, parts, face, shop = {}, piers = 0.55, out = 0.16, pier, trim, sills = true, from = 0 }) {
+export function front(kit, a, b, { floors, parts, face, shop = {}, piers = 0.55, out = 0.16, pier, trim, sills = true, string = true, from = 0 }) {
   const l = span(a, b), sum = parts.reduce((s, q) => s + q.wide, 0), p = kit.onWall(a, b), edges = [0];
   const top = from + floors.reduce((s, h) => s + h, 0), stone = trim ?? "plain/" + face.trim, post = pier ?? "plain/" + face.trim;
   let x = 0;
@@ -43,6 +43,8 @@ export function front(kit, a, b, { floors, parts, face, shop = {}, piers = 0.55,
     let z = from;
     floors.forEach((h, k) => {
       z += h;
+      // A string course over the heads of the windows, which fills the high rooms.
+      if (string && (k || from)) kit.bar(p, 0, l, z - 1.18, z - 1.04, out * 0.6, stone, { ends: false });
       if (k === floors.length - 1) return;
       kit.bar(p, 0, l, z - 0.12, z + 0.16, out + 0.12, stone);
       if (sills) kit.bar(p, 0, l, z + 0.46, z + 0.6, out * 0.7, stone, { ends: false });
@@ -63,12 +65,12 @@ export function front(kit, a, b, { floors, parts, face, shop = {}, piers = 0.55,
 }
 
 // A bay window that hangs on a wall, three sided, over several floors.
-export function oriel(kit, a, b, { at, wide, out = 1.1, slant = out, from, floors, face, mid = 1, side = 1, skin, crown = "tinroof/tin", cresting = true, high = 0.9, brow = 0.5 }) {
+export function oriel(kit, a, b, { at, wide, out = 1.1, slant = out, from, floors, face, mid = 1, side = 1, skin, crown = "tinroof/tin", cresting = true, high = 0.9, brow = 0.5, window = face.window }) {
   const h = wide / 2, trim = skin ?? "plain/" + face.trim;
   const ring = [along(a, b, at - h), along(a, b, at - h + slant, out), along(a, b, at + h - slant, out), along(a, b, at + h)];
   let z = from;
   floors.forEach((f, k) => {
-    kit.walls(ring, f, (i) => kit.facade({ ...face, storeys: 1, bays: i === 1 ? mid : side }), { from: z, open: true });
+    kit.walls(ring, f, (i) => kit.facade({ ...face, storeys: 1, bays: i === 1 ? mid : side, ...(i === 1 ? { window, top: window } : {}) }), { from: z, open: true });
     z += f;
     if (k < floors.length - 1) kit.fine(() => {
       kit.band(ring, z - 0.3, z + 0.14, 0.2, trim, { closed: false });
