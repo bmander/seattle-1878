@@ -5,7 +5,7 @@
 // plan, a photograph of 1882 (Museum of History and Industry) the front and the north
 // side with its five windows.
 //
-// city-hall: the same house from 1890 on, longer at the back, with the passage, the
+// city-hall: the same house from 1890 on, with the passage, the
 // police stable, the jail and the police department beside it. People called it the
 // Katzenjammer Castle. The map of 1893 gives the plan. The front follows a photograph of
 // 1901, before the upper floors that are seen on the later ones. The street lay lower by
@@ -89,6 +89,11 @@ function stairs(kit, { mid, tower }, solid, sign) {
 
 register("county-court-house", (raw) => raised(raw, 2.1, [-5, -23], [[-11, -18.5], [1.5, -18.5], [1.5, 2], [-11, 2]], (kit) => {
   stairs(kit, house(kit, 2), false);
+}));
+
+// The state on the map of 1888: longer at the back, nothing beside it yet.
+register("county-court-house-1888", (raw) => raised(raw, 2.1, [-5, -23], [[-11, -18.5], [1.5, -18.5], [1.5, 13], [-11, 13]], (kit) => {
+  stairs(kit, house(kit, 13), false);
 }));
 
 register("city-hall", (raw) => raised(raw, 3.3, [-5, -23], [[-11, -18.5], [16, -18], [17, 16], [-11, 13]], (kit) => {

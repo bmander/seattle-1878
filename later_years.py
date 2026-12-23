@@ -68,7 +68,7 @@ def rows():
     """Every building with its bounds. Loose dates are those that nobody has set."""
     result = list(sites())
     known = {q['id'] for q in result}
-    records = [r for r in later.everything() if not r.get('x') and r.get('at')]
+    records = [r for r in later.everything() if not r.get('x') and (r.get('outline') or r.get('at') and r.get('size'))]
     for r in records:
         a, b = r.get('built') or [None, None]
         if a is None or b is None:
@@ -82,7 +82,7 @@ def rows():
         guessed = r.get('guessed') or []
         result.append(dict(id=r['id'], shape=later.solid(unary_union([later.solid(p) for p in later.rings(r)])), first=[a, b], last=[c if c is not None else a, d if d is not None else FOREVER],
                            start=start, end=end, loose_start=start is None, loose_end=end is None, site=False,
-                           soft=given is not None and 'start' in guessed, at=r['at'], size=r.get('size'), kind=r['kind'], was=r.get('was', ())))
+                           soft=given is not None and 'start' in guessed, size=r.get('size'), kind=r['kind'], was=r.get('was', ())))
     assert len(known)+len(records) == len(result)
     return result
 

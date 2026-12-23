@@ -106,7 +106,7 @@ register("yesler-leary", (kit, record, plan) => {
   awning(kit, a, b, 12.2, 16.4, 3.9);
 });
 
-register("yesler-block", (kit, record, plan) => {
+register("yesler-miles", (kit, record, plan) => {
   const ring = outline(plan), [a, b] = ring, low = 5, each = 4.65, top = low + 2 * each;
   const face = kit.facade({ on: "brick", paint: "brick", trim: "tan", window: "brickpair", lit: 0.35 });
   const tall = { ...face, window: "lintelpair" };

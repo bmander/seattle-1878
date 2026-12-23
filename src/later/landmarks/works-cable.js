@@ -367,7 +367,7 @@ register("west-seattle-power", (kit, record, plan) => {
   kit.walls(box, top, { ...f, storeys: 3, first: 4.1, bays: 1, window: "brickpair" });
   kit.band(box, 8.05, 8.35, 0.16, "plain/" + trim);
   kit.cornice(box, top - 0.4, { high: 0.6, out: 0.4, skin: trim });
-  kit.spire(at, tw / 2, top + 0.15, 8.6, { sides: 4, over: 0.35, bell: 0.3, skin: "roof/slateroof", finial: 1.9, trim: "iron" });
+  kit.spire(at, tw / 1.55, top + 0.15, 8.8, { sides: 4, over: 0.3, bell: 0.22, skin: "roof/slateroof", finial: 1.9, trim: "iron" });
   kit.fine(() => {
     for (const q of box) {
       kit.box([q[0] - 0.32, q[1] - 0.32, top], [q[0] + 0.32, q[1] + 0.32, top + 1.3], paint);

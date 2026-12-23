@@ -9,7 +9,7 @@ import { Front, blank, entry, rear, ringOf, roofOver, shop, wins } from "./stree
 
 const BUFF = "brick/buff", ROCK = "rustic/sandstone", STONE = "ashlar/sandstone", FINE = "plain/sandstone", RED = "plain/terracotta";
 
-register("yesler-block", (kit, record, plan) => {
+register("yesler-block-1890", (kit, record, plan) => {
   // The first edge is Yesler Way, the second First Avenue.
   const ring = ringOf(plan.q), [a, b, c, e] = ring, low = record.storeys < 2, TOP = low ? 5.9 : 25.6, EAVE = 24;
   const look = { levels: low ? [0, 5.3] : [0, 5.3, 13.4, 20.8, EAVE], skin: BUFF, stone: STONE, foot: ROCK, high: TOP, lit: low ? 0 : 0.22, wood: "brown" };
@@ -47,7 +47,7 @@ register("yesler-block", (kit, record, plan) => {
   kit.fine(() => {
     for (const s of [-1, 1]) for (const o of [1.4, 1.75]) first.column(h + s * o, 0, 3.3, 0.15, 0.12, FINE);
     const [q, r] = [first.at(h, 0.1), first.at(h, 1.1)];
-    kit.steps(q, [r[0] - q[0], r[1] - q[1]], { wide: 2.6, top: 0, skin: "ashlar/granite" });
+    kit.steps(q, [r[0] - q[0], r[1] - q[1]], { wide: 2.6, top: 0, skin: "granite", solid: true });
     if (!low) first.awning(first.x[1] + 0.6, first.x[2] - 0.6, 3.8, 1.8), yesler.awning(0.7, yesler.x[1] - 0.6, 3.8, 1.8);
   });
   if (low) {

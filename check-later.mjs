@@ -97,6 +97,8 @@ function closed(r, list, e, name) {
     assert(typeof landmark(name) === "function");
     const r = samples.find((s) => s.model === name) ?? gather().records.find((s) => s.model === name) ?? { id: name, kind: "block", size: [24, 24], model: name };
     const far = solid({ ...r, model: name }).list.length, near = solid({ ...r, model: name }, flat, true).list.length;
+    // On a slope the steps, footings and porches get other lengths.
+    for (const way of [slope, (x, y) => -slope(x, y)]) solid({ ...r, model: name }, way, true);
     assert(far < 8000 && near < 60000, `${name} takes ${far} triangles from afar and ${near} near by`);
   }
   console.log(`Verified ${samples.length} samples and ${landmarkNames().length} landmarks.`);
