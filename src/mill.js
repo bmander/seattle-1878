@@ -1,6 +1,8 @@
 // The two frontages occupy the same lots. Their dates do not fix the
 // street grade. Cache one surface for each combination on tile decode.
 export const GABLES = 1, LOWER = 2;
+// Before this year the early gables stood, and links to them open on the date of photograph P.
+export const FRONTAGE = 1873, BEFORE = 1872.5;
 export function millSettings(params, district) {
   const site = params.get("site");
   return {

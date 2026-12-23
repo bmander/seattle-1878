@@ -93,7 +93,8 @@ def build(t):
     for row in book()['fences']:
         for piece in pieces(row):
             if min(piece[0], piece[2]) > FAR:
-                sheet(t, *piece, row)
+                with t.owners.of('fence', each=True):
+                    sheet(t, *piece, row)
                 continue
             t.street.panel(*piece, row['paint'], row['kind'], row['height'], ground(t), far=True)
     t.street.rng = kept

@@ -15,7 +15,7 @@ import { lakeAt } from "./src/lakes.js";
 import { outland, stitch } from "./src/outland.js";
 import { decode } from "./src/scene.js";
 import { Surfaces, measure, extras } from "./standing.mjs";
-import { prepareMill, millPhase, millSettings, GABLES, LOWER } from "./src/mill.js";
+import { prepareMill, millPhase, millSettings, BEFORE, GABLES, LOWER } from "./src/mill.js";
 import { extend, prepareMethodist } from "./src/city.js";
 import fs from "node:fs";
 import z from "node:zlib";
@@ -31,6 +31,7 @@ import {
   point,
 } from "./src/streetLines.js";
 import assert from "node:assert/strict";
+import { when } from "./src/time.js";
 import { parseView, viewHash, viewZoom, walkFov } from "./src/viewHash.js";
 import { townSounds, received, mill, millLevel, eveningScore, randomSeries } from "./src/evening.js";
 import { walkInput } from "./src/walkInput.js";
@@ -2767,9 +2768,13 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
       assert(deck && Math.abs(terrain.height(x,y)-deck.point.y)<.045, "Harness walk "+along);
     }
   }
+  // The gables stand in their own years only.
+  const today=when.now;
+  when.set(BEFORE);
   for(const s of map.place.millPhases.early){
     for(const [x,y] of s.parts) assert(!early.valid(x,y),s.id+" missing wall");
   }
+  when.set(today);
   const heightAt=(u,v)=>early.height(...uv(u,v));
   assert(Math.abs(heightAt(85.4,-30)+54.55)<.01,"High ground at shed sill");
   for(const [key,[end,letter,via]] of Object.entries(pointTrips)){

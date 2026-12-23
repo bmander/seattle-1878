@@ -1,5 +1,6 @@
 import * as T from "three";
 import { beam, headlamp } from "./headlamp.js";
+import { lifeGLSL, lives } from "./lives.js";
 
 // The ground is shared. The walk has the first trestle, the forest of 1878 and
 // the eight houses that the print of that year draws there. Photographs of the
@@ -10,9 +11,12 @@ const later = { AS: "shore", AT: "shore", AQ: "shore", U: "shore", AU: "logged" 
 // of 1878 and hide what was gone by then.
 const after1879 = new Set(["AS", "AT", "AQ", "AU", "U", "AL", "AC", "T", "R", "O", "J", "Z"]);
 export const builtLater = (photo) => after1879.has(photo?.letter);
-export const slopeState = (photo) => later[photo?.letter] ?? "1878";
+// In the walk the date decides. The trestle came in 1877, the line on the shore late in 1879.
+// AT has the forest in October 1880, AU the logged slope in 1882.
+export const slopeState = (photo, year = 1878.33) => photo ? later[photo.letter] ?? "1878"
+  : year < 1870 ? "empty" : year < 1877 ? "early" : year < 1879.9 ? "1878" : year < 1882 ? "shore" : "logged";
 
-export function beacon(data, scene, skyShader, ground) {
+export function beacon(data, scene, skyShader, ground, houses = []) {
   const nl = data.indexOf(10);
   const { bounds, origin, scale, verts, faces, trees, forest, marks } = JSON.parse(
     new TextDecoder().decode(data.subarray(0, nl)),
@@ -36,13 +40,28 @@ export function beacon(data, scene, skyShader, ground) {
   const geo = new T.BufferGeometry();
   geo.setAttribute("position", new T.BufferAttribute(pos, 3));
   geo.setAttribute("kind", new T.BufferAttribute(kind, 1));
+  // What stands on a lot of the register is its house, and stands as long.
+  const owner = new Uint16Array(verts);
+  for (const site of houses)
+    for (const [x, y, w, d, turn] of site.parts) {
+      const cos = Math.cos(turn), sin = Math.sin(turn);
+      for (let i = 0; i < verts; i++) {
+        if (kind[i] < 0.5) continue;
+        const a = pos[3*i] - x, b = -pos[3*i+2] - y;
+        if (Math.abs(a*cos + b*sin) < w/2 + 1.2 && Math.abs(b*cos - a*sin) < d/2 + 1.2) owner[i] = lives.number(site.id);
+      }
+    }
+  geo.setAttribute("owner", new T.BufferAttribute(owner, 1));
   geo.setIndex(new T.BufferAttribute(planes(Uint32Array, faces, 3), 1));
   const shader = new T.ShaderMaterial({
     side: T.DoubleSide,
-    uniforms: { logged: { value: 0 }, ...ground, ...headlamp },
+    uniforms: { logged: { value: 0 }, ...ground, ...headlamp, ...lives.uniforms },
     vertexShader: `attribute float kind;
+    attribute float owner;
+    ${lifeGLSL}
     varying vec3 p;varying float k;
-    void main(){p=position;k=kind;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
+    void main(){p=position;k=kind;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
+      float mark=0.;if(!standing(owner,mark))gl_Position=vec4(2.,2.,2.,1.);}`,
     fragmentShader: skyShader + beam + `
     uniform float logged;
     varying vec3 p;varying float k;
@@ -101,12 +120,14 @@ export function beacon(data, scene, skyShader, ground) {
     const corners = [0, 1, 2].map((j) => geo.index.array[i + j]);
     if (corners.every((k) => pos[3*k] > -400 && pos[3*k] < 460 && pos[3*k+2] < 2100 && pos[3*k+1] > -54.7)) near.push(...corners);
   }
+  const bare = near.length;
   near.push(...geo.index.array.subarray(3 * marks.first, 3 * marks.early));
   const housed = near.length;
   for (let i = 3 * marks.shore; i < 3 * faces; i++) near.push(geo.index.array[i]);
   const hill = new T.BufferGeometry();
   hill.setAttribute("position", geo.getAttribute("position"));
   hill.setAttribute("kind", geo.getAttribute("kind"));
+  hill.setAttribute("owner", geo.getAttribute("owner"));
   hill.setIndex(near);
   const mesh = new T.Mesh(geo, [shader]);
   mesh.name = "Beacon Hill and south flats";
@@ -117,9 +138,9 @@ export function beacon(data, scene, skyShader, ground) {
     if (state === next) return;
     state = next;
     shader.uniforms.logged.value = +(state === "logged");
-    const [from, to] = { 1878: [marks.ground, marks.early], shore: [marks.first, marks.shore],
+    const [from, to] = { empty: [marks.ground, marks.ground], early: [marks.first, marks.early], 1878: [marks.ground, marks.early], shore: [marks.first, marks.shore],
       logged: [marks.first, faces] }[state];
-    hill.setDrawRange(0, state === "logged" ? near.length : housed);
+    hill.setDrawRange(0, state === "logged" ? near.length : state === "empty" ? bare : housed);
     geo.clearGroups();
     geo.addGroup(0, 3 * marks.ground, 0);
     geo.addGroup(3 * from, 3 * (to - from), 0);

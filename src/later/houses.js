@@ -162,9 +162,23 @@ export function dwelling(kit, p) {
     kit.steps([u, s.mass.b + 0.02], [0, 1], { wide: 1.1, skin: "plank" });
   }
   extras(kit, p, blocks, look);
+  mansardWindows(kit, blocks[0], look.facade, p.party);
   dormers(kit, p, blocks, look, large && rand() < 0.35);
   chimneys(kit, p, blocks, area > 110 ? 2 : 1);
   if (manner === "queen" && blocks[0].roof === "gable") kit.fine(() => crest(kit, blocks[0], trim));
+}
+// Windows in the steep slope of a mansard.
+export function mansardWindows(kit, m, facade, hidden = new Set()) {
+  if (m.roof !== "mansard") return;
+  const inset = Math.min(1, m.rise * 0.32), up = 0.55, f = { ...facade, bays: 1, storeys: 1, window: "sash", top: "sash", ground: "same", attic: 0, porch: false, shingled: false, belts: false, scales: false, piers: false, corners: true, on: "clapboard", paint: facade.trim };
+  for (const e of [["front", m.r - m.l], ["right", m.b - m.f], ["back", m.r - m.l], ["left", m.b - m.f]]) {
+    const [side, long] = e, n = hidden.has(side) ? 0 : Math.max(1, Math.round((long - 1.5) / 3.1)), back = (up / m.rise) * inset;
+    for (let i = 0; i < n; i++) {
+      const x = 0.75 + ((long - 1.5) * (i + 0.5)) / n;
+      const at = { front: [m.l + x, m.f + back - 0.1], right: [m.r - back + 0.1, m.f + x], back: [m.r - x, m.b - back + 0.1], left: [m.l + back - 0.1, m.b - x] }[side];
+      kit.dormer(at, side, { z: m.high + up, wide: 1.25, high: Math.min(1.7, m.rise - up - 0.6), rise: 0.42, deep: inset + 0.2, facade: { ...f, first: 0 }, skin: "tinroof/tin" });
+    }
+  }
 }
 function crest(kit, m, trim) {
   const z = m.high + m.rise, u = (m.l + m.r) / 2, v = (m.f + m.b) / 2;
@@ -219,6 +233,7 @@ export function tenement(kit, p) {
   if (!shop && !porchesOf(kit, p, blocks, look, door) && door !== null) stoop(kit, blocks[0], door, trim);
   if (p.whole > 1 && !r.porches && !p.party.has("back")) backStairs(kit, p, blocks[0], look);
   extras(kit, p, blocks, look);
+  mansardWindows(kit, blocks[0], look.facade, p.party);
   chimneys(kit, p, blocks, Math.max(1, Math.min(4, Math.round((q.w * q.d) / 120))));
   if (r.sign && !shop) kit.sign(r.sign, [-q.w * 0.42, -q.d / 2], [q.w * 0.42, -q.d / 2], p.low - 0.2, 0.7, { board: "cream", ink: "black" });
 }

@@ -133,10 +133,10 @@ export function openings(f, wide, high) {
       }
       if (!s.w) continue;
       const span = s.group * s.w + (s.group - 1) * s.gap, fit = Math.min(1, (cell - 0.24) / span);
-      const h = Math.min(s.h, room - s.sill - 0.3);
+      const sill = Math.max(Math.min(s.sill, 0.3), Math.min(s.sill, room - s.h - 0.35)), h = Math.min(s.h, room - sill - 0.3);
       if (h < 0.3 || fit < 0.35) continue;
       for (let j = 0; j < s.group; j++)
-        found.push({ ...s, x: x + fit * (-span / 2 + s.w / 2 + j * (s.w + s.gap)), y: base + s.sill, w: s.w * fit, h, k, first: !j, last: j === s.group - 1 });
+        found.push({ ...s, x: x + fit * (-span / 2 + s.w / 2 + j * (s.w + s.gap)), y: base + sill, w: s.w * fit, h, k, first: !j, last: j === s.group - 1 });
     }
   }
   return found;
