@@ -248,6 +248,8 @@ S=64
 bins=defaultdict(lambda:[[],[],[]])
 tile=home='base'
 mask=0
+from owners import Owners
+owners=Owners(sys.modules[__name__])
 def chunk(x=0,y=0,l=0):
  global tile
  x,y=transform(x,y)
@@ -275,17 +277,24 @@ def pole(m,a,b,r,R=None,N=7):
  for i in range(N):
   face(m,p[i-1],p[i],q[i],q[i-1])
   face(m,p[i],p[i-1],a);face(m,q[i-1],q[i],b)
+vertex_owners={};sign_owners={}
 def write(name,*tiles,fileobj=None):
- parts=[];packed=[]
+ parts=[];packed=[];hung=[]
  for (a,b,signs),part in zip(tiles,[name,'outer']):
   v=np.array(a);pos=v[:,:3];lo=pos.min(0);step=np.maximum(pos.max(0)-lo,.001)/65535
   indices=np.array(b,'<i4')
   parts.append(dict(name=part,origin=lo.tolist(),step=step.tolist(),count=len(v),indices=len(b)))
+  hung+=sign_owners.get(part,[])
   packed+=[np.rint((pos-lo)/step).astype('<u2').view('u1').T.tobytes(),v[:,3:].astype('u1').T.tobytes(),
            np.diff(indices,prepend=np.int32(0)).view('u1').reshape(-1,4).T.tobytes()]
+  if part in vertex_owners:
+   # Whose each vertex is, as its difference to the one before.
+   parts[-1]['owners']=True
+   packed.append(np.diff(vertex_owners[part],prepend=np.uint16(0)).view('u1').reshape(-1,2).T.tobytes())
  with gzip.GzipFile(str(root/(name+'.bin')),'wb',compresslevel=5,mtime=0,fileobj=fileobj) as f:
-  f.write((json.dumps(dict(parts=parts,signs=[s for t in tiles for s in t[2]]))+'\n').encode())
+  f.write((json.dumps(dict(parts=parts,signs=[s for t in tiles for s in t[2]],signOwners=hung))+'\n').encode())
   for block in packed:f.write(block)
+owners.start('ground')
 # Terrain with shared vertices, cut around the original two Blender patches
 a,b,_=bins[tile]
 creek_indices=[]
@@ -313,6 +322,8 @@ for x in [-147,-71,109,-325]:
 for y,l,r in [(-111,-71,109),(115,-71,109),(-92,-147,-71),(58,-147,-71)]:
  for x,u in zip(xs,xs[1:]):
   if l<=x<r:face(22,(x,y,land(x,y)),(u,y,land(u,y)),(u,y,land(u,y)-9),(x,y,land(x,y)-9))
+owners.stop()
+owners.start('walk:front')
 # Match the walkable platform to the same grid edges used by the renderer.
 l,bottom,r,upper=apron
 for y,v in zip(ys,ys[1:]):
@@ -366,6 +377,7 @@ def columbia_stair():
  chunk()
  return dict(x=[l,r],landing=[lo,hi],top=round(top,4),depth=tread,steps=steps)
 wharf_stair=columbia_stair()
+owners.stop()
 face(45,(-1100,-1400,TIDE),(500,-1400,TIDE),(500,700,TIDE),(-1100,700,TIDE))
 obstacles=[];footprints=[];docks=[]
 def block(x,y,w,d):
@@ -407,12 +419,13 @@ def dock_pile(x,y,r,top):
  if -41<u<40 and v<-11:return
  chunk(x,y,1);pole(39,(x,y,-55.3),(x,y,top),r,.17)
 def wharf(x,y,w,d):
- docks.append([x-w/2,y-d/2,x+w/2,y+d/2]);chunk()
+ owners.note('docks');docks.append([x-w/2,y-d/2,x+w/2,y+d/2]);chunk()
  dock_top(x,y,w,d,-51.65)
  for i in range(math.ceil(w/4)):
   for j in range(math.ceil(d/5)):
    X=x-w/2+.55+i*4;Y=y-d/2+.65+j*5
    dock_pile(X,Y,.22,-52.)
+owners.start('wharf:yesler')
 # F shows open beach below the log wall from Marion to Columbia, no deck.
 wharf(-329,(foreshore.DECK_END-604)/2,8,604+foreshore.DECK_END)
 for q in [(-338,-438,26,22),(-339,-499,19,112),(-345,-560,36,48),(-344,-600,39,35),(-343,-638,36,41),(-387,-624,58,17),(-373,-560,34,51)]:wharf(*q)
@@ -421,10 +434,11 @@ for i in range(42):
  x=-326-i*2-1
  y=interp(x,streets['roads'][13]['points'])
  lo=y-14;hi=y+(44 if x< -385 else 36)
- docks.append([x-1,lo,x+1,hi]);chunk();dock_top(x,(hi+lo)/2,2.01,hi-lo,-51.649)
+ owners.note('docks');docks.append([x-1,lo,x+1,hi]);chunk();dock_top(x,(hi+lo)/2,2.01,hi-lo,-51.649)
  if i%2==0:
   for j in [lo+.7,hi-.7]:
    dock_pile(x,j,.21,-51.95)
+owners.stop()
 # Local facade coordinates: u across the face, v into the building.
 def house(x,y,w,d,orient='S',stories=1,kind='',title='',color=None,peak=None,custom=None,parapet=None):
  shop=kind=='shop';mill=kind=='mill';school=kind=='school';barn=kind in ['mill','barn']
@@ -650,7 +664,7 @@ def roof(i,j,fit,base,n,kind='',paint=2):
 import brotherhood
 with fittings.record("S063"):
  brotherhood.build(sys.modules[__name__])
-hall_deck=brotherhood.access(sys.modules[__name__])
+with owners.of('S063'):hall_deck=brotherhood.access(sys.modules[__name__])
 # Log seawall, seen in the panorama looking east.
 for y,length in [(-358.05,66.9),(-414,41)]:
  chunk(-325,y,1)
@@ -663,7 +677,7 @@ for y,length in [(-358.05,66.9),(-414,41)]:
 import baxter
 with fittings.record("S064"):
  baxter.build(sys.modules[__name__])
-baxter_deck=baxter.landing(sys.modules[__name__])
+with owners.of('S064'):baxter_deck=baxter.landing(sys.modules[__name__])
 # Preserve trim and window draws from the former three-storey house.
 rand.randrange(4)
 for _ in range(3):
@@ -673,14 +687,17 @@ for _ in range(3):
 roof(120,119,survey['photos'][1]['fit'],-53.41,1)
 chunk(-360,-436,1)
 x,y,h=CP[118];box(17,x,y,h-1.02,.38,.46,1.02)
+owners.start('wharf:yesler',loose=True)
 # Low wharf at the shed, just above the water.
 chunk()
 box(43,-358,-436,-53.79,14.7,9.9,.38)
 for i in range(6):
  for j in (-440.6,-436,-431.4):
   pole(39,(-364.9+i*2.7,j,-55),(-364.9+i*2.7,j,-53.5),.145)
+owners.stop()
 x,y,h=CP[114]
 house(x+2.5,y,5.6,4.8,'W',1,'barn',color=18,custom=(-51.55,h,.93))
+owners.start('ship:Windward')
 # Windward, based on the named bow and stern of the same vessel.
 b,s=CP[117],CP[106];x,y=(b[:2]+s[:2])/2;d=np.linalg.norm(b[:2]-s[:2])/2
 rotate(x,y,math.atan2(b[1]-s[1],b[0]-s[0]))
@@ -710,6 +727,8 @@ rotate()
 foreshore.deckhouse(sys.modules[__name__],x,y,math.atan2(b[1]-s[1],b[0]-s[0]))
 x,y,z=CP[115];box(16,x,y,z-.6,.55,.33,.6)
 rotate()
+owners.stop()
+owners.start('raft:yesler')
 # Raft outlines derived by intersecting rays through the log ends with
 # the modeled water level. Stems within each raft are illustrative.
 def raft(u,v,w,d,a):
@@ -721,6 +740,8 @@ def raft(u,v,w,d,a):
  for x in [u-w/2-.25,u+w/2+.25]:pole(16,(x,v-d/2,-54.42),(x,v+d/2,-54.42),.24)
  rotate()
 for r in [(-381,-426,24,16,.27),(-453,-380,21,23,.19),(-429,-384,18,23,.19),(-459,-405,20,15,-.25),(-474,-420,17,17,.42),(-448,-362,19,10,.03)]:raft(*r)
+owners.stop()
+owners.start('wharf:yesler')
 # Cross section of the exposed shore beside the shake shed
 for j in range(8):
  chunk()
@@ -729,6 +750,7 @@ for y in [-441,-444,-447,-449]:
  for x in [-365,-359]:pole(22,(x,y,-55),(x,y,-53.35),.158)
 for j in range(3):
  pole(16,(-365,-448+j*2.5,-53.34),(-359,-448+j*2.5,-53.34),.23)
+owners.stop()
 # Timber rear addition, low enough to see the shed beyond
 house(-338.86,-468,4.65,8.1,'S',1,color=2,custom=(-51.71,-43.91,1.54))
 chunk()
@@ -890,12 +912,13 @@ x,y,h=CP[171];chunk();box(17,x,y,h-3,.61,.61,3);box(17,x,y,h-.17,.72,.72,.17)
 mask=0
 
 import mill
-waterfront=mill.build(sys.modules[__name__])
+with owners.of('wharf:yesler',loose=True):waterfront=mill.build(sys.modules[__name__])
 # Preserve draw positions in the old city-wide generator after separating mill details.
 for _ in range(1261):rand.getrandbits(32)
 import wharves
-wharves.build(sys.modules[__name__])
+with owners.of('wharf:commercial',loose=True):wharves.build(sys.modules[__name__])
 # Plank walks, roadside poles, oil lamps, rails
+owners.start('walk:front')
 def walkstrip(x,y,X,Y,w):
  n=math.ceil(hypot(x-X,y-Y)/.285)
  a=0 if X==x else w/2;b=w/2 if X==x else 0
@@ -914,6 +937,7 @@ def walkstrip(x,y,X,Y,w):
 walkstrip(-326.08,-555.98,-326.08,-450,2.65)
 walkstrip(-323.62,-450,-323.62,-232,2.65)
 walkstrip(-309.5,-554,-309.5,-232,2.65)
+owners.stop()
 street.central()
 # The cupola view shows the north gable and both sash pairs unobstructed.
 # Stop the inferred line on Third before the schoolhouse span.
@@ -921,6 +945,7 @@ street.central()
 # A and G give the feet of the three poles on Front.
 front_poles={-413.9:-307.5,-332.5:-309,-271:-307.3}
 for x,y,Y in [(-309,-413.9,-271),(-211,-303,-240),(-112,-211,-164)]:
+ owners.start('poles',each=True)
  prev=None
  for v in (front_poles if y==-413.9 else range(y,Y,24)):
   x=street.edge("Second" if x<-160 else "Third",1,v,9.68 if x<-160 else 7.19)[0] if x>-300 else front_poles[v]
@@ -934,12 +959,16 @@ for x,y,Y in [(-309,-413.9,-271),(-211,-303,-240),(-112,-211,-164)]:
      def wire(a):return (blend(px,x,a)+s,py+(v-py)*a,blend(pz,h,a)+7.38-2.75*a*(1-a))
      pole(5,wire(j/5),wire((j+1)/5),.016,.016,4)
   prev=x,v,h;block(x,v,.28,.28)
+ owners.stop()
 # Stop at the opening for the stair. The inset wall has its own rail.
+owners.start('walk:front')
 for v in range(-402,-321,3):
  chunk(-325,v,1);h=land(-325,v)
  box(22,-325,v,h,.14,.14,1.12)
  pole(22,(-325,v,h+1.02),(-325,v+3,land(-325,v+3)+1.02),.072,.072,4)
+owners.stop()
 for x,y in [tuple(CP[102][:2]),tuple(CP[101][:2])]:
+ owners.start('lamp',each=True)
  h=CP[101][2] if x==CP[101][0] else CP[102][2] if x==CP[102][0] else land(x,y);chunk(x,y,1);block(x,y,.28,.28)
  # Tops picked at rows 246 and 219 in the 643 x 570 mill photograph.
  tip=h+(2.984 if x==CP[101][0] else 3.351 if x==CP[102][0] else 4.24)
@@ -949,6 +978,7 @@ for x,y in [tuple(CP[102][:2]),tuple(CP[101][:2])]:
  pole(5,(x,y,tip-.22),(x,y,tip),.31,.033,4)
  pole(5,(x,y,tip-.86),(x,y,tip-.76),.17,.21,4)
  for j in range(4):pole(5,(x+.155*cos(j*pi/2),y+.155*sin(j*pi/2),tip-.76),(x+.266*cos(j*pi/2),y+.266*sin(j*pi/2),tip-.22),.018)
+ owners.stop()
 # Evergreen stands, orchard trees, split-rail fences
 def fir(x,y,s):
  h=land(x,y)
@@ -957,7 +987,7 @@ def fir(x,y,s):
  if not garden:s=trees.fit(x,y,s,s*.172,h)
  garden=garden or not s
  if not garden:
-  chunk(x,y,1);pole(39,(x,y,h-.6),(x,y,h+s),s*.016,.02,5)
+  owners.start('tree',each=True);chunk(x,y,1);pole(39,(x,y,h-.6),(x,y,h+s),s*.016,.02,5)
  for i in range(12):
   t=i/12;r=s*.172*(1-t)**.85;z=h+s*(.18+.81*t)
   for j in range(7):
@@ -966,6 +996,7 @@ def fir(x,y,s):
    args=choice([38,40,40]),(x,y,z+s*.137),p(-.3,.62),p(0,U(.87,1.3)),p(.3,.65)
    if not garden:face(*args)
  if not garden and s>5:block(x,y,.22,.22)
+ if not garden:owners.stop()
 # Lots as they stood when the scatter was sown. Houses that have moved since keep
 # their old place here, or every later draw would change.
 sown=[lot for lot in footprints if tuple(lot[:2]) not in {(-233.89223,-203.37366),(-243.14223,-202.72366)}]+[
@@ -977,6 +1008,7 @@ def outside(x,y):
 for i in range(1090):
  x=U(-299,85);y=U(-570,90)
  if not (y> -15 and -284<x< -186) and outside(x,y) and (y> -65 or rand.random()<.18):fir(x,y,U(5,14))
+owners.start('ground')
 for i in range(10200):
  x=U(-316,-72);y=U(-510,-92)
  if rd(x,y)<.28:continue
@@ -990,6 +1022,7 @@ for i in range(10200):
   if -456<v<-345 and abs(abs(u-street.edge("Second",1,v,0)[0])-8.36)<1.21:continue
   if -252<u<-146 and abs(v-street.edge("Columbia",-1,u,8.33)[1])<1.15:continue
   face(tint,(u-.072,v-.04,h-.11),(u+.042,v+.04,h-.076),top)
+owners.stop()
 # Bits of street furniture and maritime freight
 for x,y in [(-326,-455),(-310,-467),(-326,-497),(-306.1,-575.37),(-353,-584),(-367,-574),(-382,-564)]:
  z=land(x,y);chunk(x,y,2);block(x,y,1.45,1.07)
@@ -1051,8 +1084,8 @@ madison.yard(sys.modules[__name__])
 # Install the Denny frontage after the seeded garden fences.
 street.walk('Front',1,126,174,1.54)
 import union_shore
-strand=union_shore.build(sys.modules[__name__])
-foreshore.build(sys.modules[__name__])
+with owners.of('wharf:seneca',loose=True):strand=union_shore.build(sys.modules[__name__])
+with owners.of('beach',loose=True):foreshore.build(sys.modules[__name__])
 mill_hill.build(sys.modules[__name__])
 good_help.build(sys.modules[__name__],creek_indices)
 gasworks.build(sys.modules[__name__])
@@ -1069,14 +1102,14 @@ front_walk=front_street.build(sys.modules[__name__])
 import houses
 houses.build(sys.modules[__name__])
 import coal_wharf
-coal_wharf.build(sys.modules[__name__])
+with owners.of('wharf:pike',loose=True):coal_wharf.build(sys.modules[__name__])
 import bay
 shipping=bay.build(sys.modules[__name__],place)
 import fences
 fences.build(sys.modules[__name__])
 import yards
 yards.walks(sys.modules[__name__])
-yards.debris(sys.modules[__name__])
+with owners.of('stumps'):yards.debris(sys.modules[__name__])
 import foliage
 plants=foliage.build(sys.modules[__name__])
 plants+=yards.plants(sys.modules[__name__],plants)
@@ -1086,13 +1119,20 @@ Path('build').mkdir(exist_ok=True)
 Path('build/planted.json').write_text(json.dumps(trees.planted))
 # Houses beyond the old edges are a mesh of their own in the first file. In the
 # mesh of the town they would coarsen the steps of its coordinates.
+import inventory
+sites=inventory.compile_sites(footprints)
+import owners as book_of_owners
+if '--keep' in sys.argv:
+ # Enough to work on owners.py without another bake.
+ import pickle
+ Path('build/owners.pickle').write_bytes(pickle.dumps((dict(bins),obstacles,owners.marks,dict(owners.lists),sites,place['millPhases']['early'])))
+vertex_owners,sign_owners,ownership=book_of_owners.assign(sys.modules[__name__],sites,place['millPhases']['early'])
 outside_town=bins.pop('outer')
 for k,data in bins.items():write(k,data,*([outside_town] if k=='base' else []))
 # Tiles of an earlier bake that nothing stands on now.
 for old in root.glob('*_*_*.bin'):
  if old.stem not in bins:old.unlink()
 import glover
-info=dict(wharfStair=wharf_stair,bay=shipping,pike=coal_wharf.walks(),wharves=dict(decks=wharves.DECKS,street=wharves.STREET,high=wharves.HIGH,low=wharves.LOW),campusCuts=[[x,y,trees.cuts()[key]] for x,y,*_ in trees.campus() if (key:=(round(x,1),round(y,1))) in trees.cuts()],outskirts=glover.outskirts()|yards.outlines(),lakes=grades['outskirts']['lakes']['waters'],foliage=plants,methodist=methodist_walk,columbia=columbia_walk,front=front_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
-import inventory
-inventory.export(info, root)
+info=dict(wharfStair=wharf_stair,bay=shipping,pike=coal_wharf.walks(),wharves=dict(decks=wharves.DECKS,street=wharves.STREET,high=wharves.HIGH,low=wharves.LOW),campusCuts=[[x,y,trees.cuts()[key]] for x,y,*_ in trees.campus() if (key:=(round(x,1),round(y,1))) in trees.cuts()],outskirts=glover.outskirts()|yards.outlines(),lakes=grades['outskirts']['lakes']['waters'],foliage=plants,methodist=methodist_walk,columbia=columbia_walk,front=front_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,**ownership,tiles=[k for k in bins if k!='base'])
+inventory.export(info, root, sites)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

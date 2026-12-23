@@ -1,0 +1,18 @@
+{
+"walk:front": {"name": "Front Street walk", "start": 1876.9, "why": "Front Street was raised and planked in 1876. The fire took the walk."},
+"wharf:yesler": {"name": "Yesler’s wharf", "start": 1854, "why": "The wharf grew from the first mill of 1853. Its outline here is that of 1878. The fire of 1889 took it."},
+"wharf:commercial": {"name": "Wharves below Commercial Street", "start": 1874, "why": "The start is a guess. The fire of 1889 took them."},
+"wharf:king": {"name": "Wharf at King Street", "start": 1877, "why": "Built for the Seattle and Walla Walla Railroad, whose trains ran from 1877. The fire of 1889 took it."},
+"wharf:king-early": {"name": "First decks at King Street", "start": 1877, "end": 1880, "why": "Glover draws them in 1878. A photograph of October 1880 no longer has them."},
+"wharf:king-later": {"name": "Later decks at King Street", "start": 1880, "why": "A photograph of October 1880 is the first to show them. The fire of 1889 took them."},
+"rails:king": {"name": "Seattle and Walla Walla Railroad", "start": 1877, "why": "The first miles out of Seattle opened in 1877."},
+"rails:": {"name": "Railway to Lake Union", "start": 1872.22, "end": 1879, "why": "The coal railway from Lake Union to Pike Street opened in March 1872. The coal went by King Street from 1878, and when the rails came up is not known."},
+"cars:": {"name": "Coal cars at Pike Street", "start": 1872.22, "end": 1879, "why": "They go with the railway from Lake Union."},
+"wharf:pike": {"name": "Coal wharf at Pike Street", "start": 1871.8, "end": 1881, "why": "Built for the coal railway of 1872. A photograph of about 1880 to 1882 shows it in ruins."},
+"wharf:seneca": {"name": "Wharves at Seneca Street", "start": 1875, "why": "The start is a guess. The fire of 1889 took them."},
+"ship:": {"name": "Vessel", "start": 1877.5, "end": 1879.5, "why": "Vessels are drawn from views of about 1878 and stay for two years around the walk."},
+"raft:": {"name": "Raft of logs", "start": 1877.5, "end": 1879.5, "why": "Rafts are drawn from views of about 1878 and stay for two years around the walk."},
+"poles": {"name": "Telegraph poles", "start": 1864.8, "why": "The telegraph reached Seattle in October 1864."},
+"lamp": {"name": "Street lamp", "start": 1874, "why": "Gas light came to the streets in 1874. For this lamp the year is a guess."},
+"stumps": {"name": "Stumps", "end": 1886, "why": "When they were cleared is a guess."}
+}
