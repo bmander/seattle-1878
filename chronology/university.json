@@ -101,7 +101,7 @@
 "S1355": {"gone": [1878.42, 1888.27], "why": "Not on the map of 1888.", "sources": ["Sanborn 1888"]},
 "S1360": {"gone": [1893.5, null], "why": "A house of nearly the same place and size is on the maps of 1888 and 1893.", "sources": ["Sanborn 1888", "Sanborn 1893"]},
 "S1361": {"gone": [1878.42, 1888.27], "why": "Not on the map of 1888.", "sources": ["Sanborn 1888"]},
-"S1362": {"gone": [1878.42, 1888.27], "why": "The map of 1888 has a building of another outline on its place, UN0757. It may be this one, altered.", "sources": ["Sanborn 1888"]},
+"S1362": {"gone": [1882.5, 1888.27], "why": "The map of 1888 has a building of another outline on its place, UN0757. It may be this one, altered. It still stands in CA of September 1882.", "sources": ["Sanborn 1888", "photograph CA"]},
 "S1363": {"gone": [1878.42, 1888.27], "why": "Not on the map of 1888.", "sources": ["Sanborn 1888"]},
 "S1364": {"gone": [1878.42, 1888.27], "why": "The map of 1888 has a building of another outline on its place, UN0755. It may be this one, altered.", "sources": ["Sanborn 1888"]},
 "S1365": {"gone": [1878.42, 1890.95], "why": "The map of 1893 has a building of another outline on its place, UN0851. It may be this one, altered.", "sources": ["Sanborn 1893"]},
