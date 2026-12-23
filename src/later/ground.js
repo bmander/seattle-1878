@@ -1,4 +1,4 @@
-// The ground of the town after 1878, from later/ground/*.json: streets, walks, decks,
+// The ground of the town after 1878, from data/later/ground/*.json: streets, walks, decks,
 // trestles, rails and poles, each with its life, and the land that was cleared.
 //
 //   const ground = await createGround({ viewer, city, terrain, when, invalidate });

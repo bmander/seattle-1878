@@ -1,0 +1,100 @@
+# Research by place
+
+What is known of each place, and from what. The walk shows most of these chapters beside a building, up to their first subheading.
+
+To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js` and say there which sites open it. The build stops if a chapter is missing or links to a page that the site does not have. Write links to the walk as `http://127.0.0.1:3000/…` and links to files as `../../public/…`. Keep an id once it is in use. The heading may change.
+
+## Denny Hill and the north
+
+- [Looking south from Denny Hill](denny-hill-south.md)
+- [House studies on the hill](hill-houses.md)
+- [Front and Stewart](front-and-stewart.md)
+- [Who lived at 124 Stewart?](stewart-124.md)
+- [The coal wharf at Pike Street](pike-coal-wharf.md)
+
+## The university and Union Street
+
+- [Gardens and houses between campus and the bay](campus-gardens.md)
+- [The campus cottage in AB](campus-cottage.md)
+- [Union Street north of the university](union-street.md)
+- [The Denny residence near Union](denny-residence.md)
+- [The beach below Front Street](beach-below-front.md)
+- [Third Avenue schoolhouse](third-avenue-school.md)
+
+## Seneca to Marion
+
+- [The wharves at Seneca Street](seneca-wharves.md)
+- [First Plymouth Congregational Church](plymouth-church.md)
+- [Brown Church at Second Avenue](brown-church.md)
+- [Madison above Second](madison-above-second.md)
+- [House 5 near Third and Madison](house-5.md)
+- [Baxter’s store at Front and Madison](baxter-store.md)
+- [The Occidental Brotherhood Building](occidental-brotherhood.md)
+- [The Denny site on Front Street](denny-front-street.md)
+- [Front Street grade](front-street-grade.md)
+- [The shops and walks of Front Street](front-street-shops.md)
+- [The slope from Mill to Spring in Watkins 5211](mill-to-spring.md)
+- [The foot of Marion](foot-of-marion.md)
+
+## Marion to Cherry
+
+- [Six buildings on Marion](marion-six-buildings.md)
+- [The twin gables at Second and Marion](twin-gables.md)
+- [Columbia hillside · Peterson S](columbia-hillside.md)
+- [The Little White Church](little-white-church.md)
+- [South of Columbia · block 31](block-31.md)
+- [From the wharf · Peterson F](from-the-wharf.md)
+
+## Cherry to Mill
+
+- [The Cherry Street ascent](cherry-street.md)
+- [From Cherry to the Occidental · block 28](block-28.md)
+- [Occidental Hotel](occidental-hotel.md)
+- [The livery behind the Occidental · S143](occidental-livery.md)
+- [The gulch behind downtown](upper-creek-gulch.md)
+- [The mill and Yesler’s wharf](yesler-mill-and-wharf.md)
+
+## Pioneer Place and Mill Street
+
+- [Pioneer Place and the commercial district](pioneer-place.md)
+- [Pioneer Place | Mill Street south side](mill-street-south.md)
+- [Mill Street toward Commercial](mill-street-commercial.md)
+- [Two earlier gables near Mill](mill-early-gables.md)
+- [The capped gable and its yard](mill-capped-gable.md)
+- [White gable on Mill Street](mill-street-white-gable.md)
+
+## Commercial Street
+
+- [Commercial Street from Mill through Main](commercial-street.md)
+- [Reading different road surfaces](commercial-road-surfaces.md)
+- [First five studies](commercial-first-studies.md)
+- [San Francisco Hotel grade](san-francisco-hotel.md)
+- [The bank on Commercial Street](commercial-bank.md)
+
+## Main Street and the Lava Beds
+
+- [The Lava Beds · looking north on South Second](lava-beds.md)
+- [How the foreground fits P](lava-beds-foreground.md)
+- [Roofs above the schoolhouse](schoolhouse-roofs.md)
+- [The grove from the cupola and the Plummer home](plummer-home.md)
+- [Two distinct camera angles](plummer-cameras.md)
+- [The gable across Main](main-street-gable.md)
+- [The chimney north of the Plummer home](soap-works-chimney.md)
+- [A trial fit for the chimney](soap-works-trial-fit.md)
+- [Our Lady of Good Help](good-help.md)
+- [Main Street to Gas Cove](main-to-gas-cove.md)
+- [Seattle Gas Light works · Gas Cove](gas-works.md)
+
+## The south end
+
+- [South peninsula · Jackson and King streets](south-peninsula.md)
+- [Felker House on Jackson Street · S406](felker-house.md)
+- [The wharves south of Yesler’s](southern-wharves.md)
+- [The south end from the coal wharf and the Occidental Hotel](south-end-views.md)
+- [Beacon Hill · looking across the southern flats](beacon-hill.md)
+
+## The whole town
+
+- [The rest of the town · Glover’s print of 1878](glover-print.md)
+- [Streets, boardwalks and lights](streets-and-lights.md)
+- [The distant landscape](distant-landscape.md)

@@ -1,0 +1,126 @@
+// The research chapters that a building opens in the walk. Each is a file
+// docs/research/<id>.md, which build.mjs compiles into research.json up to its
+// first subheading. The names here are what the walk shows. A heading in the
+// file may change without them.
+export const titles = {
+  "denny-hill-south": "Looking south from Denny Hill",
+  "hill-houses": "House studies on the hill",
+  "front-and-stewart": "Front and Stewart",
+  "stewart-124": "Who lived at 124 Stewart?",
+  "pike-coal-wharf": "The coal wharf at Pike Street",
+  "denny-residence": "The Denny residence near Union",
+  "beach-below-front": "The beach below Front Street",
+  "union-street": "Union Street north of the university",
+  "campus-gardens": "Gardens and houses between campus and the bay",
+  "campus-cottage": "The campus cottage in AB",
+  "third-avenue-school": "Third Avenue schoolhouse",
+  "seneca-wharves": "The wharves at Seneca Street",
+  "plymouth-church": "First Plymouth Congregational Church",
+  "brown-church": "Brown Church at Second Avenue",
+  "madison-above-second": "Madison above Second",
+  "house-5": "House 5 near Third and Madison",
+  "baxter-store": "Baxter’s store at Front and Madison",
+  "occidental-brotherhood": "The Occidental Brotherhood Building",
+  "denny-front-street": "The Denny site on Front Street",
+  "front-street-grade": "Front Street grade",
+  "marion-six-buildings": "Six buildings on Marion",
+  "twin-gables": "The twin gables at Second and Marion",
+  "columbia-hillside": "Columbia hillside · Peterson S",
+  "little-white-church": "The Little White Church",
+  "block-31": "South of Columbia · block 31",
+  "from-the-wharf": "From the wharf · Peterson F",
+  "cherry-street": "The Cherry Street ascent",
+  "block-28": "From Cherry to the Occidental · block 28",
+  "occidental-hotel": "Occidental Hotel",
+  "occidental-livery": "The livery behind the Occidental · S143",
+  "yesler-mill-and-wharf": "The mill and Yesler’s wharf",
+  "pioneer-place": "Pioneer Place and the commercial district",
+  "mill-street-south": "Pioneer Place | Mill Street south side",
+  "mill-street-commercial": "Mill Street toward Commercial",
+  "mill-early-gables": "Two earlier gables near Mill",
+  "mill-capped-gable": "The capped gable and its yard",
+  "commercial-street": "Commercial Street from Mill through Main",
+  "commercial-road-surfaces": "Reading different road surfaces",
+  "commercial-first-studies": "First five studies",
+  "san-francisco-hotel": "San Francisco Hotel grade",
+  "commercial-bank": "The bank on Commercial Street",
+  "mill-street-white-gable": "White gable on Mill Street",
+  "good-help": "Our Lady of Good Help",
+  "main-to-gas-cove": "Main Street to Gas Cove",
+  "gas-works": "Seattle Gas Light works · Gas Cove",
+  "lava-beds": "The Lava Beds · looking north on South Second",
+  "lava-beds-foreground": "How the foreground fits P",
+  "schoolhouse-roofs": "Roofs above the schoolhouse",
+  "plummer-home": "The grove from the cupola and the Plummer home",
+  "plummer-cameras": "Two distinct camera angles",
+  "main-street-gable": "The gable across Main",
+  "soap-works-chimney": "The chimney north of the Plummer home",
+  "soap-works-trial-fit": "A trial fit for the chimney",
+  "south-peninsula": "South peninsula · Jackson and King streets",
+  "felker-house": "Felker House on Jackson Street · S406",
+  "beacon-hill": "Beacon Hill · looking across the southern flats",
+  "glover-print": "The rest of the town · Glover’s print of 1878",
+};
+
+export const marionSites = new Set(["S004","S006","S007","S068","S461","S462"]);
+
+export function chapters(site) {
+  const { id, district } = site;
+  const result = [];
+  const add = (...names) => result.push(...names);
+  if (site.record) return ["glover-print"];
+  if (district === "Front & James" || id === "S202") add("block-28");
+  if (id === "S218") add("little-white-church");
+  if (id === "S306") add("good-help");
+  if (site.ridgePicks) add("block-31");
+  else if (site.detailS) add("columbia-hillside");
+  if (district === "Peterson waterfront") add("from-the-wharf");
+  if (district === "Gas Cove" && id !== "S450") add("main-to-gas-cove");
+  if (id === "S450") add("gas-works");
+  if (id === "S449") add("mill-street-white-gable");
+  if (id === "S441") add("madison-above-second");
+  if (id === "S005") add("house-5");
+  if (id === "S274") add("stewart-124");
+  if (["S273","S274","S439","S440"].includes(id)) add("front-and-stewart");
+  if (id === "S001") add("brown-church");
+  if (id === "S002") add("plymouth-church");
+  if (id === "S000") add("third-avenue-school");
+  if (id === "S377") add("campus-cottage");
+  if (id === "S141") add("occidental-hotel");
+  if (id === "S143") add("occidental-livery");
+  if (id === "S384") add("san-francisco-hotel");
+  if (id === "S138") add("commercial-bank");
+  if (["S406","S408"].includes(id)) add("felker-house");
+  if (["S432","S433"].includes(id)) add("plummer-home","plummer-cameras");
+  if (id === "S438") add("main-street-gable");
+  if (id === "S437") add("soap-works-chimney","soap-works-trial-fit");
+  if (["S434","S435","S436","S437","S438"].includes(id)) add("schoolhouse-roofs");
+  if (district === "Commercial Street" || ["S104","S105","S384"].includes(id))
+    add("commercial-street","commercial-road-surfaces");
+  if (["S095","S098","S104","S144","S145","S146","S147","S148","S149","S387","S388","S389","S390"].includes(id))
+    add("mill-street-south","mill-street-commercial");
+  if (district === "Mill & Commercial") add("pioneer-place");
+  if (["S382","S383","S384","S385","S381"].includes(id)) add("commercial-first-studies");
+  if (["P01","P02"].includes(id)) add("mill-early-gables","mill-capped-gable");
+  if (district === "Lava Beds" || ["S429","S430","S431"].includes(id))
+    add("lava-beds","lava-beds-foreground");
+  if (["Jackson Street","King Street"].includes(district)) add("south-peninsula");
+  if (["King Street","Lava Beds","Beacon Hill"].includes(district)) add("beacon-hill");
+  if (district === "Seneca wharves") add("seneca-wharves");
+  if (district === "Below Front Street" || id === "S260") add("beach-below-front");
+  if (id === "S260") add("denny-residence");
+  if (id === "S072") add("denny-front-street");
+  if (id === "S063") add("occidental-brotherhood");
+  if (id === "S064") add("baxter-store");
+  else if (district === "Waterfront") add("yesler-mill-and-wharf");
+  if (marionSites.has(id)) add("marion-six-buildings");
+  else if (id === "S009" || id === "S010") add("twin-gables");
+  else if (district === "First Hill" && !["S000","S001","S002","S005","S441"].includes(id)) add("denny-hill-south");
+  if (district === "Front Street") add("front-street-grade");
+  if (district === "Cherry & James" || ["S202","S203","S207"].includes(id)) add("cherry-street");
+  if (id === "S698") add("pike-coal-wharf");
+  if (["Denny Hill","Pike valley"].includes(district) && !["S698","S273","S274","S439","S440"].includes(id))
+    add("hill-houses","denny-hill-south");
+  if (["Union & University","Campus"].includes(district)) add("campus-gardens","union-street");
+  return result;
+}

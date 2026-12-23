@@ -1,4 +1,4 @@
-// Packs later/ground and what the later buildings do to the land around them.
+// Packs data/later/ground and what the later buildings do to the land around them.
 // build.mjs and check-ground.mjs call it, never the page.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -182,11 +182,11 @@ function within(ring, x, y) {
 // GROUND=sample takes the made-up ground of sample.json, GROUND=mixed only the kinds of it
 // that nobody has surveyed. Both are for trying things out and never for a release.
 export function pack(root = ".", how = process.env.GROUND) {
-  let records = how === "sample" ? [] : read(root + "/later/ground");
+  let records = how === "sample" ? [] : read(root + "/data/later/ground");
   if (how) {
     const known = new Set(records.map((r) => r.kind + (r.kind === "rail" && ["cable", "electric"].includes(r.gauge) ? " in the street" : "")));
     records = records.concat(JSON.parse(readFileSync(new URL("./sample.json", import.meta.url), "utf8")).filter((r) => r.id !== "sa-railroad" || how === "sample")
       .filter((r) => !known.has(r.kind + (["cable", "electric"].includes(r.gauge) ? " in the street" : ""))));
   }
-  return gzipSync(bake(records, read(root + "/later/records")), { level: 9 });
+  return gzipSync(bake(records, read(root + "/data/later/records")), { level: 9 });
 }

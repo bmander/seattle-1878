@@ -1,0 +1,5 @@
+# The campus cottage in AB
+
+Open `?photo=AB&mark=U2X3HK2ISYIZE` and alternate Photo and Model. The roof peak is Viewfinder control 339, also visible in V, X and Y. The door and both windows are measured from AB alone. The camera rays intersect a plane 7.5 cm outside the existing north wall. These twelve hand picks are separate from the bundle adjustment. The step count, finish and parts of the shadowed side wall remain estimates.
+
+Run `python3 -m seattle.blender.fit_cottage` to recover the opening dimensions. The viewer already contains the rebuilt campus. To repeat the edit from the original Horton-Gloaming.blend campus, run `blender -b Horton-Gloaming.blend --python-exit-code 1 -P seattle/blender/fit_cottage.py -P seattle/blender/export_scene.py -- Campus-AB.blend` from the source root, then run `python3 seattle/blender/bake.py` with NumPy and embreex installed. Then run `python3 -m seattle.builders.campus` on a copy of the new grounds.bin to raise Third and the Horton lot. The resulting grounds.bin includes the stairs and the two six-over-six windows. The projection tests compare the final decoded corners against AB at the original 2428 × 1664 resolution.

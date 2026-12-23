@@ -27,8 +27,8 @@
 // Budget: up to 6,000 triangles for the shell and 40,000 for the detail inside kit.fine.
 // Look at it alone at later.html?model=pioneer-building&view=front (or corner, back,
 // left, right, above, street, far; or &az=30&el=10&dist=60, degrees from the front and
-// above the ground). The page takes the record from later/samples/gallery.json or from
-// later/records, or stands the model on flat ground with ?size=30,20.
+// above the ground). The page takes the record from data/later/samples/gallery.json or from
+// data/later/records, or stands the model on flat ground with ?size=30,20.
 export function register(name, build) {
   const all = (register.all ??= new Map());
   // The page goes on with the first one. check-later.mjs refuses it.

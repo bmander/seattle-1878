@@ -1,0 +1,9 @@
+# Who lived at 124 Stewart?
+
+The [1876 directory, p. 70](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll2/id/10117) and [1879 directory, p. 66](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll2/id/2643) place J. D. Smith at Second and Stewart. In [August 1877](https://www.loc.gov/resource/sn83045610/1877-08-22/ed-1/?sp=3), Mrs. H. R. Spangle advertised dressmaking at her residence in the “house of J. D. Smith” at that intersection. None of those records says which corner.
+
+The [1882 directory, p. 56](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll2/id/966) puts Smith on Second between Stewart and Virginia, narrowing the search to the north side of Stewart. The [1884–85 directory](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll2/id/1120) lists Frank Guttinburg at 124 Stewart. The [1888–89 directory](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll2/id/1402) lists John Mayfield there. A residence listing alone cannot establish ownership.
+
+The [1893 Sanborn sheet](https://storage.googleapis.com/seatimemap/1893/19/83972/183093.png) shows a porch around three sides and two stories over a basement. In [September 1893](https://www.loc.gov/resource/sn83045604/1893-09-02/ed-1/?sp=6), an advertisement offered two furnished housekeeping rooms opposite the Denny Hotel with a “fine view of Sound and city.”
+
+The [1887 waterfront view](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1512) and [1886 First Hill photograph](https://digitalcollections.lib.washington.edu/digital/collection/prosch_washington/id/161) show possible later views of the gallery. In the waterfront scan the projected corner lies about 20 pixels above the candidate eave. These remain tentative identifications.
