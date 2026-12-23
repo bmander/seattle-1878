@@ -82,6 +82,18 @@ def build(t):
                 t.pole(39, (x, y, z-.2), (x, y, z+RAIL-.05), .06, .06, 4)
 
     import houses
+    import union_shore
+
+    def ground(x, y):
+        """The town, the fine beach below Front or the relief beyond them."""
+        if x >= -325:
+            return t.land(x, y)
+        fine = t.strand
+        l, r, b, a = fine['bounds']
+        if l <= x < r and b <= y < a:
+            return union_shore.surface(fine['xs'], fine['ys'], fine['grid'], x, y)
+        return houses.distant(x, y)
+
     # The deck and its piles, wider at the outer end where the ships lay.
     for a, b, wide in ((QUAY, BUNKER, 9), (BUNKER, span, 17)):
         beam(22, at(a, 0, DECK), at(b, 0, DECK), wide, .3)
@@ -99,7 +111,7 @@ def build(t):
         for l in (-1.5, 1.5):
             foot = at(s, l*1.5, DECK)
             if s < QUAY-.1:  # ashore the posts go down to the ground
-                foot = (*foot[:2], houses.distant(*foot[:2])-.4)
+                foot = (*foot[:2], ground(*foot[:2])-.4)
             t.pole(39, foot, at(s, l, TRACK-.6), .14, .14, 4)
         beam(39, at(s, -2.1, TRACK-.4), at(s, 2.1, TRACK-.4), .28, .3)
         if i:
@@ -160,7 +172,7 @@ def build(t):
             if k > 1:
                 break
             x, y, z = (p[j]+(q[j]-p[j])*k for j in range(3))
-            foot = houses.distant(x, y) if x < -325 else t.land(x, y)
+            foot = ground(x, y)
             if z-foot > .8:
                 for l in (-1.4, 1.4):
                     t.pole(39, (x+l*1.3*u, y+l*1.3*v, max(foot, -58)-.4), (x+l*u, y+l*v, z-.46), .15, .14, 4)

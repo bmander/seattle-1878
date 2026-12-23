@@ -850,7 +850,14 @@ The place across the line is the weak part. B alone hardly fixes it. It rests on
 
 B shows the incline from its right edge down into the trees, at a slope of 0.45. At that edge it is as high as Front, so the model runs a level trestle from Front to there. [AY](http://127.0.0.1:3000/?photo=AY) of 1878 disagrees: in [the largest print of it](https://pauldorpat.com/2009/10/13/another-edge-clipping-1878/) a short sloping piece on bents stands about 20 m nearer to Front. It may be a different structure, or a later one. This is open.
 
-The beach under the deck is about 3 m too low in the model. In B the sand reaches higher where the deck begins.
+The sand under the wharf comes from the same two pictures. In both, the piles can be followed to where they enter it, and the line of the wharf turns those points into heights. B and BB agree within 1 m except at the last pile, where logs lie on the sand in B:
+
+| Metres from the foot of the incline | 31 | 39 | 44 | 52 | 61 | 67 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sand above the tide in B | 2.4 | 1.4 | 1.1 | 0.9 | 0.0 | -0.6 |
+| Sand above the tide in BB | 0.8 | 0.6 | 0.3 | 0.0 | -0.1 | -0.3 |
+
+The profile between them is `pike` under `north_shore` in `grades.json`. It only raises the ground, by up to 3 m, and moves the tide line about 45 m out from the high-water line of the maps. The water's edge in both pictures lies about as far out all the way to Union, so the beach fades out over 70 to 80 m on either side instead of ending at the wharf. AY shows water at the foot of the bank there, where the tide was probably higher. `farfield.py` and `union_shore.py` both read the profile. After a change run `python3 farfield.py shore`, then `python3 town.py`.
 
 ### The wharves south of Yesler’s
 

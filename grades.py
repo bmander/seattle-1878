@@ -30,6 +30,20 @@ def plane(shape, x, y, base=0):
     return z
 
 
+def pike_beach(x, y, h):
+    """Height h above the tide, raised to the sand that two photographs show at the coal wharf."""
+    import numpy as np
+    shape, line = grades['north_shore']['pike'], np.array(grades['outskirts']['high_water']['points'], float)
+    a, b, c, d = shape['along']
+
+    def ease(t):
+        t = np.clip(t, 0, 1)
+        return t*t*(3-2*t)
+    inland = x-np.interp(y, line[:, 1], line[:, 0])
+    sand = np.interp(inland, *np.array(shape['profile'], float).T)
+    return h+ease((y-a)/(b-a))*ease((d-y)/(d-c))*np.maximum(0, sand-h)
+
+
 def bench(name, x, y, h, base=0, pivot=(0, 0)):
     """Ground h after one of the yards in grades.json.
 

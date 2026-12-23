@@ -12,9 +12,11 @@ import json
 
 import numpy as np
 from scipy.interpolate import RegularGridInterpolator
+import coal_wharf
+import houses
 from middle_distance import tree
 import seneca
-from grades import TIDE, grades
+from grades import TIDE, grades, pike_beach
 
 # Map constraints at University and the little bight below Union. Ease the
 # ends into the older distant mesh on its actual 16 m rows.
@@ -52,6 +54,14 @@ def distance(x,y,line):
         k = min(1,max(0,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)))
         best = min(best,hypot(x-a-k*dx,y-b-k*dy))
     return best
+
+def surface(xs,ys,grid,x,y):
+    """Height on the triangles of the beach."""
+    i,j = bisect_right(xs,x)-1,bisect_right(ys,y)-1
+    a,b = (x-xs[i])/(xs[i+1]-xs[i]),(y-ys[j])/2
+    lo,hi = grid[j],grid[j+1]
+    return (lo[i]*(1-max(a,b))+hi[i+1]*min(a,b)
+            +lo[i+1]*max(0,a-b)+hi[i]*max(0,b-a))
 
 def build(t):
     t.rotate()
@@ -95,6 +105,7 @@ def build(t):
                 gap = max(abs(a-x)-w/2,abs(b-y)-h/2)
                 z = min(z, roofs[key][0]-.61+max(0,gap-1)*.58)
             z = min(z,levels["union_landing"]["level"]+max(0,abs(y-83)-6,x+385.5)*.48)
+            z = float(pike_beach(x,y,z-TIDE))+TIDE
             z = coarse[j,i]+weight*(z-coarse[j,i])
             if y < 36:
                 z = seneca.bank(t,x,y,top,coarse[j,i],z,ease)
@@ -112,11 +123,7 @@ def build(t):
 
     def ground(x,y):
         if x>=-325:return t.land(x,y)
-        i,j = bisect_right(xs,x)-1,bisect_right(ys,y)-1
-        a,b = (x-xs[i])/(xs[i+1]-xs[i]),(y-ys[j])/2
-        lo,hi = grid[j],grid[j+1]
-        return (lo[i]*(1-max(a,b))+hi[i+1]*min(a,b)
-                +lo[i+1]*max(0,a-b)+hi[i]*max(0,b-a))
+        return surface(xs,ys,grid,x,y)
 
     def timber(x,y,z,w,d,h,m=22):
         t.box(m,x,y,z,w,d,h)
@@ -258,8 +265,12 @@ def dress(t,ground,sites,rng):
                     for h in (.42,.91):
                         t.pole(16,(last[0],last[1],last[2]+h),(x,y,z+h),.059,N=4)
                 last = (x,y,z)
+    # The other houses on this bank and the incline of the coal wharf.
+    others = [p for s in houses.sites() for p in s.get('parts') or () if p[0]<-325 and 0<p[1]<310]
+    incline = [p[:2] for p in coal_wharf.INCLINE]
     def clear(x,y,buffer):
-        return (distance(x,y,path)>buffer+1.15 and
+        return (distance(x,y,path)>buffer+1.15 and distance(x,y,incline)>buffer+1.6 and
+                all(hypot(x-a,y-b)>hypot(w,h)/2+buffer for a,b,w,h,*_ in others) and
                 all(abs(x-a)>w/2+buffer or abs(y-b)>h/2+buffer for a,b,w,h,_ in sites.values())
                 and all(x<a-buffer or x>b+buffer or y<c-buffer or y>d+buffer for a,b,c,d,_ in decks))
     # Keep the dark band below the street. Mix short alder crowns with

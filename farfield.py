@@ -1,11 +1,15 @@
 """Bake the regional relief and cloud data for the Three.js walk.
 Run after town.py from the project directory. Sources in public/distance/credits.txt.
+
+    python3 farfield.py        everything
+    python3 farfield.py shore  only the relief near the town, shore.gz. Then run town.py again.
 """
 
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from math import asinh, cos, hypot, pi, radians, sin, tan
 import subprocess
+import sys
 import hilltop
 import lakes
 
@@ -67,7 +71,7 @@ from scipy.ndimage import map_coordinates
 from scipy.interpolate import RBFInterpolator, RegularGridInterpolator
 from scipy.spatial import cKDTree
 from functools import lru_cache
-from grades import TIDE, ZERO, grades
+from grades import TIDE, ZERO, grades, pike_beach
 
 OUTSKIRTS = grades["outskirts"]
 lat, lon = 47.60791294304874, -122.33430300313955
@@ -216,6 +220,7 @@ def coast(x, y, r):
     west = (x < -325) & (x > -2500) & (y >= -870)
     h = np.where(west, mix(ramp, h, ease(300, 420, y)), h)
     h = np.where((d < 0) & (x > -3500) & (y < 2700) & (y >= -1150), np.minimum(h, np.maximum(-7, 0.055 * d - 0.3)), h)
+    h = np.where((x < -325) & (x > -700) & (y < 700), pike_beach(x, y, h), h)
     h = np.where(
         (y < -870) & (y > -1190) & (x >= -325) & (x <= 155),
         mix(h, np.minimum(h, (x - sh) * 0.22), ease(-870, -919, y)),
@@ -248,11 +253,13 @@ def mountains(x, y, r):
 def bake():
     root = Path("public/distance")
     root.mkdir(parents=True, exist_ok=True)
-    # Map scene-referred log sky luminance to a small single-channel texture.
-    sky = probe()
-    Image.fromarray(np.rint(np.clip((sky + 3) * 31, 0, 255)).astype("u1")).save(
-        root / "clouds.jpg", quality=92
-    )
+    only = "shore" in sys.argv[1:]
+    if not only:
+        # Map scene-referred log sky luminance to a small single-channel texture.
+        sky = probe()
+        Image.fromarray(np.rint(np.clip((sky + 3) * 31, 0, 255)).astype("u1")).save(
+            root / "clouds.jpg", quality=92
+        )
     from scipy.ndimage import maximum_filter, minimum_filter1d
 
     # All coordinates are in metres. The inner grid follows the downtown edges.
@@ -276,7 +283,7 @@ def bake():
     outer = np.r_[-half[:0:-1], half]
     # Keep the finer summit profile including the saddle and eastern flank.
     outer = np.unique(np.r_[outer, np.arange(-14300, -3500, 200)])
-    for a, b, local in [(xs, ys, True), (outer, outer, False)]:
+    for a, b, local in [(xs, ys, True), (outer, outer, False)][: 1 if only else 2]:
         if not local:
             b = np.unique(np.r_[b, np.arange(-100000, -89300, 200)])
         x, y = np.meshgrid(a, b)
