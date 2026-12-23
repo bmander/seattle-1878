@@ -70,7 +70,7 @@
  "S855": {"gone": [1893.5, null], "why": "On the map of 1893 with much the same outline.", "sources": ["Sanborn 1893"]},
  "S856": {"gone": [1893.5, null], "why": "On the map of 1893 with much the same outline.", "sources": ["Sanborn 1893"]},
  "S857": {"gone": [1884.6, 1888.27], "why": "On the map of 1884. The map of 1888 has another building or none there.", "sources": ["Sanborn 1884", "Sanborn 1888"]},
- "S858": {"gone": [1893.5, null], "why": "On the map of 1893 with much the same outline.", "sources": ["Sanborn 1893"]},
+ "S858": {"built": [1869, 1878.42], "gone": [1893.5, null], "why": "On the map of 1893 with much the same outline. Not in AZ of 1869, where brush is at its place.", "sources": ["Sanborn 1893", "photograph AZ"]},
  "S866": {"gone": [1878.42, 1884.6], "why": "Not on the map of 1884.", "sources": ["Sanborn 1884"]},
  "S869": {"gone": [1893.5, null], "why": "On the map of 1893 with much the same outline.", "sources": ["Sanborn 1893"]},
  "S870": {"gone": [1884.6, 1888.27], "why": "On the map of 1884. The map of 1888 has another building or none there.", "sources": ["Sanborn 1884", "Sanborn 1888"]},
