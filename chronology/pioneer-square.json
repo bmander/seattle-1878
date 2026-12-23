@@ -6,7 +6,7 @@
 "S1045": {"gone": [1889.43, 1889.43], "why": "On the maps of 1884 and 1888. Burnt in the fire of June 6, 1889.", "sources": ["Sanborn 1884", "Sanborn 1888"]},
 "S1046": {"gone": [1889.43, 1889.43], "why": "On the maps of 1884 and 1888. Burnt in the fire of June 6, 1889.", "sources": ["Sanborn 1884", "Sanborn 1888"]},
 "S1047": {"gone": [1889.43, 1889.43], "why": "On the maps of 1884 and 1888. Burnt in the fire of June 6, 1889.", "sources": ["Sanborn 1884", "Sanborn 1888"]},
-"S1048": {"gone": [1884.6, 1888.27], "why": "The map of 1888 shows it longer.", "sources": ["Sanborn 1884", "Sanborn 1888"]},
+"S1048": {"gone": [1880, 1882.95], "why": "Photograph T of about 1880 still has it, one of 1882 the tall court house new on its ground (LH0005).", "sources": ["Sanborn 1884", "Sanborn 1888"], "end": 1882.3, "guessed": ["end"]},
 "S1049": {"gone": [1878.42, 1884.6], "why": "Not on the map of 1884.", "sources": ["Sanborn 1884"]},
 "S1050": {"gone": [1888.27, 1893.5], "why": "On the maps of 1884 and 1888, not on that of 1893.", "sources": ["Sanborn 1884", "Sanborn 1888", "Sanborn 1893"]},
 "S1053": {"gone": [1884.6, 1888.27], "why": "Shanties are here on the map of 1884. The map of 1888 shows the ground empty.", "sources": ["Sanborn 1884", "Sanborn 1888"]},
