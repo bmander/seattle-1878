@@ -1,7 +1,7 @@
 // Parts that ships, cars and wagons share. All of it is drawn with the shop of
 // the engines, workshop.js, in its frame: s forward from the stern or the rear,
 // l to the left, z up from the water or the rail. Metres.
-import { rect } from "../../workshop.js";
+import { rect } from "../../machinery/workshop.js";
 
 export const both = [-1, 1];
 const { PI, abs, ceil, cos, floor, hypot, max, min, sin } = Math;

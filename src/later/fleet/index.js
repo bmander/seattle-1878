@@ -1,11 +1,11 @@
 // What floats and rolls, 1859 to 1893: ships, trains, street cars and wagons.
-// later/fleet.json says what lies or stands where, from when to when. The models
+// data/later/fleet.json says what lies or stands where, from when to when. The models
 // are drawn in the browser, each when somebody first comes within sight of it.
 import * as T from "three";
-import { carMaterial } from "../../carModel.js";
-import { lettering } from "../../drawings.js";
+import { carMaterial } from "../../engines/carModel.js";
+import { lettering } from "../../machinery/drawings.js";
 import { alive } from "../../time.js";
-import { engineMaterial, plate, shop } from "../../workshop.js";
+import { engineMaterial, plate, shop } from "../../machinery/workshop.js";
 import { model } from "./models.js";
 import { radians, setOut, waterAt } from "./place.js";
 

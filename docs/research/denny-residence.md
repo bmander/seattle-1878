@@ -1,0 +1,9 @@
+# The Denny residence near Union
+
+[Walk to the house](http://127.0.0.1:3000/?place=arthur) · [Fit the roof](http://127.0.0.1:3000/fit.html?site=S260&photo=AR) · [Study the photographs](http://127.0.0.1:3000/Denny-Residence.html)
+
+[The Peiser photograph](https://digitalcollections.lib.washington.edu/digital/collection/peiser/id/109) places Arthur Denny’s home on the east side of Front between University and Union. The University of Washington gives 1865 as the construction year. The [Seattle Public Library print](https://cdm16118.contentdm.oclc.org/digital/collection/p15015coll4/id/1215) preserves a conflicting inscription giving 1886. The [1884 Sanborn plan](https://www.loc.gov/item/sanborn09315_001/) already shows the cross wing, two bays and recessed porch at this site. The [1888 plan](https://www.loc.gov/item/sanborn09315_002/) confirms the outline. These later sources guide the 1878 trim and garden. The finish and the exact sequence of additions remain uncertain.
+
+[AR](http://127.0.0.1:3000/?photo=AR&mark=XLDBSBDSR6FD4) and [W](http://127.0.0.1:3000/?photo=W&mark=LAVENWUTPS2VK) show the north wall with one sash, the low rear roof and its two windows. Their similar bearings leave the depth of point 312 poorly constrained. Run `python3 -m seattle.fits.fit_arthur` to reproduce the fit with 313 fixed and the ridge parallel to the mapped cross streets. The fitted east peak lies 3.5 m south of 312. Its projection falls within four native pixels of all three observations. The walking viewer keeps both original survey pins.
+
+At Union the 1884 sheet cuts off the far side of Front. Its east property line passes about five metres below the front gable. The adjusted street centre follows this line at a 33 ft offset, preserving the original map picks and the full 66 ft reservation. The height of the stone wall and the number of steps are estimates.

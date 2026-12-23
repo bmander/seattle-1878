@@ -4,7 +4,7 @@
 import { MathUtils } from "three";
 import { landmarks } from "./places.js";
 import { WALK } from "./time.js";
-import { projectPoint } from "./photoGeometry.js";
+import { projectPoint } from "./survey/photoGeometry.js";
 import { bendAt, front, print, sheetCamera, sheetFrame } from "./sheet.js";
 
 const $ = (id) => document.getElementById(id);

@@ -12,7 +12,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node check.mjs && node check-time.mjs && node check-fit.mjs && node check-engines.mjs && node check-mill.mjs && node check-mill-voice.mjs && node check-later.mjs && node check-ground.mjs && node check-fleet.mjs"
+    "test": "node test/check.mjs && node test/check-time.mjs && node test/check-fit.mjs && node test/check-engines.mjs && node test/check-mill.mjs && node test/check-mill-voice.mjs && node test/check-later.mjs && node test/check-ground.mjs && node test/check-fleet.mjs"
   },
   "devDependencies": {
     "marked": "^17.0.6"

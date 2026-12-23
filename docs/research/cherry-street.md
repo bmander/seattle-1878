@@ -1,0 +1,19 @@
+# The Cherry Street ascent
+
+Cherry Street follows the four intersections traced from the 1884 Sanborn layer. In `cherry.py`, the cross streets come out at −48.92, −43.01, −31.88 and −16.91 m in model coordinates. The first block is an interpretation of the street and sightlines in Q and R. From Second to Fifth the roadway climbs evenly, by `cross_streets` in `data/grades.json`. The implied rise of about 32 m to Fourth is approximate. The Front Street grade stays fixed. The new slope blends into the neighboring blocks.
+
+Third stood on a false ridge between Columbia and James. S shows the corner of Columbia near the height printed in 1884, 5 m lower. R, T and AL put the foot of the fence east of Third at Cherry 2.7 m lower, which is still 2 m above the printed height, with a steep bank up to the lots. `Third from Columbia to James` in `data/grades.json` holds these levels. S is of 1878, by its match with F, so Third was already down at Columbia. No photograph of 1878 reaches the crossing of Cherry, which may have been cut a little later. The roadway at Cherry is hidden. It now rises evenly toward that fence at about 9 in 100, with a short bank on the west down to the shelves of S429 and S430. The foot of the fence at Third and James stands on the older ground in AG, AV and AL, three views from 1865 to 1882. That is the lot. The road beside it is 4 m lower in J, as printed in 1888, and `James from Second to Fourth` lowers it. The ground below Trinity church is raised by 1 to 1.5 m, to the feet of the houses in J, T and AL.
+
+The houses of the street follow R and Q on the outlines of 1884, with T, AL and AV for the depth. The building at point 224 is one of 20 m with a stepped front, not a narrow shop. The Terry house is a Gothic cottage. S163 on James has its ridge along the slope. The house at Fourth and James (S2023) is in R in January 1880, in T and AL, and on the plan of 1884. AG and AV of the 1860s show a barn a few metres farther south. Which of the two stood in 1878 is not known. S1038 shows only in Q and was gone by January 1880. The undertaker's shop and the shed behind it are in the photographs but not in the print, and may be later than 1878.
+
+Open `?place=cherry&photo=Q&split=1` and compare R, taken a little farther north. Look for the projecting shop signs, timber gallery rail, long side of Yesler Hall, chimney over the hip roof on the right, the bay on the left and the Baptist cupola. The spring-bed and undertaker signs are visible in both. The two photographs share nine measured points and have little separation between their cameras. They are useful for identifying details but weak for determining depth on their own. For the upper slope, S and T add views from across the water. Use `?photo=Q&mark=AEJD7A3BEDGV6` to switch among the cupola observations.
+
+| Controls | Interpretation |
+|---|---|
+| 211, 224 | Hall rear eave and shop parapet on opposite sides of Cherry. |
+| 175, 244 | Chimney caps. Roof shape, setbacks and story heights were estimated around the first. The second is a reference only, because AL disagrees with its solved place. |
+| 215, 266, 243 | Roof, projecting bay house cornice and cross-gabled house above Third. Point 243 was solved about 10 m too far east and is a reference only. |
+| 333, 332, 262 | Baptist cupola, Methodist spire and the earlier Methodist corner pinnacle. |
+| 12, 97, 214, 301 | Burnett gable, house above Columbia, 325 Columbia and the Terry house. The last point is the tip of its west gable, which AV, T and AL put 2.7 m farther north-east. |
+
+Rear walls, orchard planting, fences and the parked wagon are conjectural. The wagon is set aside to leave a clear route. R shows snow while the walk keeps its wet dusk setting. S and T are later evidence, and the industrial waterfront visible in those images is only partly represented.

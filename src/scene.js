@@ -1,5 +1,5 @@
 import { walkFov } from "./viewHash.js";
-import { descend, photoLens, travel } from "./photoGeometry.js";
+import { descend, photoLens, travel } from "./survey/photoGeometry.js";
 import { bendMap } from "./sheet.js";
 import { roadStrips } from "./roads.js";
 import { streetField } from "./streetField.js";
@@ -598,7 +598,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     else delete material.defines.HEADLAMP;
     material.needsUpdate = true;
   }
-  // The buildings of later/index.js join as view.later once they are made.
+  // The buildings of data/later/index.js join as view.later once they are made.
   // felling.add takes a rule for trees that later buildings and clearings remove.
   const view = { fell: felling.add, headlight, material, poses, draw, develop, resize, scene, far, camera, renderer, terrain, software, later: null };
   return view;

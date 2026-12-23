@@ -10,13 +10,13 @@ import {
 import { gunzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { marked } from "marked";
-import { camera, sites as fitSites, newDraft, validateDraft } from "./src/fitGeometry.js";
-import { refit } from "./src/fitSolver.js";
+import { camera, sites as fitSites, newDraft, validateDraft } from "./src/survey/fitGeometry.js";
+import { refit } from "./src/survey/fitSolver.js";
 import { pointTrips } from "./src/peninsula.js";
-import { projectPoint } from "./src/photoGeometry.js";
-import { chapters } from "./src/research.js";
+import { projectPoint } from "./src/survey/photoGeometry.js";
+import { chapters, titles } from "./src/survey/chapters.js";
 import { pack as packGround } from "./src/later/ground/bake.js";
-import { gather, landmarks, modelNames, packed } from "./later/bundle.mjs";
+import { gather, landmarks, modelNames, packed } from "./src/later/bundle.mjs";
 
 const dir = "dist/";
 mkdir(dir, { recursive: true });
@@ -61,12 +61,12 @@ write(dir + "viewer.js", js);
 const { sheet, aspect } = readJSON("public/overlook/camera.json");
 const sheetRule = ":root{" + Object.entries({ ...sheet, aspect }).map(([k, v]) => `--sheet-${k}:${v}`).join(";") + "}\n";
 // The sounds of the engines and of the mill run in a thread of their own.
-for (const [entry, file] of [["engineVoice", "engine-voice"], ["millVoice", "mill-voice"]])
+for (const [entry, file] of [["engines/engineVoice", "engine-voice"], ["mill/millVoice", "mill-voice"]])
   await build({ entryPoints: [`src/${entry}.js`], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + file + ".js" });
 const html = read("src/index.html", "utf8").replace(
   "/*CSS*/",
   () =>
-    sheetRule + ["node_modules/leaflet/dist/leaflet.css", "src/style.css", "src/cab.css", "src/manual.css"].map((f) => read(f, "utf8")).join("\n"),
+    sheetRule + ["node_modules/leaflet/dist/leaflet.css", "src/style.css", "src/engines/cab.css", "src/machinery/manual.css"].map((f) => read(f, "utf8")).join("\n"),
 );
 write(
   dir + "index.html",
@@ -74,16 +74,16 @@ write(
 );
 // The later town: its records in one file, and a page that shows its models alone.
 mkdir(dir + "later", { recursive: true });
-const later = gather("later/records/", modelNames());
-for (const problem of later.problems.slice(0, 40)) console.warn("later/records/" + problem);
-if (later.problems.length > 40) console.warn(`and ${later.problems.length - 40} more problems in later/records/`);
+const later = gather("data/later/records/", modelNames());
+for (const problem of later.problems.slice(0, 40)) console.warn("data/later/records/" + problem);
+if (later.problems.length > 40) console.warn(`and ${later.problems.length - 40} more problems in data/later/records/`);
 write(dir + "later/city.gz", packed(later.records));
-copy("later/samples/gallery.json", dir + "later/gallery.json");
+copy("data/later/samples/gallery.json", dir + "later/gallery.json");
 await build({ entryPoints: ["src/later/gallery.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "gallery.js", plugins: [landmarks] });
 write(dir + "later.html", read("src/later.html", "utf8").replace("/*APP*/", () => versioned("gallery.js")));
 for (const folder of ["sound", "coast", "survey", "distance"])
   cpSync("public/" + folder, dir + folder, { recursive: true });
-cpSync("later/fleet.json", dir + "later/fleet.json");
+cpSync("data/later/fleet.json", dir + "later/fleet.json");
 
 // Streets, wharves, rails and clearings after 1878, for src/later/ground.js.
 write(dir + "later/ground.gz", packGround());
@@ -94,11 +94,11 @@ const {place,inventory}=JSON.parse(gunzipSync(read("public/coast/index.gz")));
 const {grade,commercialWalks,hotelWalk,origin,angle,bankStep,bankWalkAO}=place;
 const block28=inventory.filter(q=>q.district==="Front & James")
   .concat(inventory.filter(q=>q.id==="S202" || q.id==="S382"));
-page("src/block28.html","survey/block28/index.html","SITES",block28);
+page("src/pages/block28.html","survey/block28/index.html","SITES",block28);
 const sites=inventory.filter(q=>q.district==="Commercial Street"||["S104","S105","S384"].includes(q.id));
-page("src/commercial.html","commercial.html","SCHEDULE",
+page("src/pages/commercial.html","commercial.html","SCHEDULE",
   {grade,commercialWalks,hotelWalk,origin,angle,bankStep,bankWalkAO,sites});
-copy("src/felker.html",dir+"felker.html");
+copy("src/pages/felker.html",dir+"felker.html");
 
 // Local plan drawn from the walkable meshes. Store only bank contours, not
 // the elevation grid, so this study can load without WebGL or a tile server.
@@ -124,11 +124,11 @@ const peninsulaSites=inventory.filter(i=>i.id>="S406"&&i.id<="S424").map(i=>({
 }));
 const plan={sites:peninsulaSites,levels:[-54.65,-53.5,-52,-50.48].map(contour),
   routes:pointTrips,trees:south.trees,paths:south.paths,rail:south.rail};
-page("src/peninsula.html","peninsula.html","DATA",plan);
+page("src/pages/peninsula.html","peninsula.html","DATA",plan);
 
-copy("src/fit.css",dir+"fit.css");
-await build({entryPoints:["src/fit.js"],bundle:true,minify:true,target:"es2020",outfile:dir+"fit.js"});
-write(dir+"fit.html",read("src/fit.html","utf8").replace("/*APP*/",()=>versioned("fit.js")));
+copy("src/survey/fit.css",dir+"fit.css");
+await build({entryPoints:["src/survey/fit.js"],bundle:true,minify:true,target:"es2020",outfile:dir+"fit.js"});
+write(dir+"fit.html",read("src/survey/fit.html","utf8").replace("/*APP*/",()=>versioned("fit.js")));
 
 // Reproduce the editor's initial draft for inspection and offline exchange.
 const views = readJSON("public/survey/controls.json").photos.map(camera);
@@ -144,7 +144,7 @@ const block31 = inventory.filter(s=>s.ridgePicks).map(({id,name,notes,ridgePicks
   });
   return {id,name,notes,plates};
 });
-page("src/block31.html","survey/block31.html","STUDY",block31);
+page("src/pages/block31.html","survey/block31.html","STUDY",block31);
 
 for (const [id, site] of Object.entries(fitSites)) {
   if (!site.picks) continue;
@@ -153,31 +153,27 @@ for (const [id, site] of Object.entries(fitSites)) {
   write(dir + "survey/" + id + "-fit.json", JSON.stringify(draft, null, 2) + "\n");
 }
 
-// Use the same field notes in the walk and in the project documentation.
+// The walk shows the chapters of docs/research/.
 // These are checked-in sources, never content supplied at runtime.
 cpSync("public/research", dir, {recursive:true});
 const marion = readJSON("public/survey/marion.json");
 marion.sizes = readJSON("public/survey/thumb/sizes.json");
 marion.controls = Object.fromEntries(inventory.filter(s=>marion.studies[s.id]).map(s=>[s.id,s.controls[0]?.id]));
-page("src/marion.html","Marion.html","STUDY",marion);
-const sections = new Map();
-for (const section of read("README.md","utf8").split(/^#{2,4} /m)) {
-  const [heading, ...body] = section.split("\n");
-  sections.set(heading.trim(),body.join("\n").trim());
-}
+page("src/pages/marion.html","Marion.html","STUDY",marion);
 const notes = {};
-for (const site of inventory.concat(place.millPhases.early)) {
-  for (const name of chapters(site)) {
-    if (notes[name]) continue;
-    const section = sections.get(name);
-    if (!section) throw Error("Missing research section " + name);
-    const html = marked.parse(section.replaceAll("http://127.0.0.1:3000/", "./")
-      .replaceAll("](public/", "]("));
-    for (const [,url] of html.matchAll(/href="([^"]+)"/g)) {
-      if (!url.startsWith("https://") && !existsSync(dir + url.split(/[?#]/)[0]))
-        throw Error("Missing study link " + url);
-    }
-    notes[name] = html.replaceAll('<a href=', '<a target="_blank" rel="noopener" href=');
+for (const id of Object.keys(titles)) {
+  const file = "docs/research/" + id + ".md";
+  if (!existsSync(file)) throw Error("Missing research chapter " + file);
+  // What stands before the first subheading. The files link to public/, which is the root of the site.
+  const [text] = read(file,"utf8").replace(/^# .*\n/,"").split(/^#{2,4} /m);
+  const html = marked.parse(text.trim().replaceAll("http://127.0.0.1:3000/", "./")
+    .replaceAll("](../../public/research/", "](").replaceAll("](../../public/", "]("));
+  for (const [,url] of html.matchAll(/href="([^"]+)"/g)) {
+    if (!url.startsWith("https://") && !existsSync(dir + url.split(/[?#]/)[0]))
+      throw Error(file + ": the site has no page " + url);
   }
+  notes[id] = html.replaceAll('<a href=', '<a target="_blank" rel="noopener" href=');
 }
+for (const site of inventory.concat(place.millPhases.early))
+  for (const id of chapters(site)) if (!notes[id]) throw Error(site.id + ": no research chapter " + id);
 write(dir+"research.json",JSON.stringify(notes));

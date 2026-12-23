@@ -1,0 +1,11 @@
+# Madison above Second
+
+[Walk to the house](http://127.0.0.1:3000/?place=madison) · [Compare both photographs and maps](http://127.0.0.1:3000/Madison-comparison.jpg) · [Wharf panorama, F](http://127.0.0.1:3000/?photo=F&mark=madison) · [King Street, AL](http://127.0.0.1:3000/?photo=AL&mark=madison) · [Architectural fit](http://127.0.0.1:3000/fit.html?site=S441&photo=F)
+
+[The Weed and Leary house](http://127.0.0.1:3000/Weed-Leary.html) brings together the Prosch album photograph, later views, city directories, newspaper accounts and insurance maps. Dr. Gideon Allen Weed built the house in 1876. John Leary lived here by 1882. The address later became 208 Madison. The album labels the close view 1878. Its high retaining wall may belong to the [September 1880 work](https://washingtondigitalnewspapers.org/?a=d&d=DAILINT18800915.1.3). The 1876 street cut and the January 1877 railing order do not establish when the wall was built. The current fit uses F and AL and leaves that wall out.
+
+Site S441 stands north of Madison, on the Second Avenue side of the alley behind the Davis house. In Peterson’s June 1878 panorama the two tall west windows sit above projecting bays. A deep shadow separates that wall from a second hip facing Madison. In the later view from King Street the southern face is much more prominent. Viewfinder point 245 marks the smaller bright peak in front of the porch.
+
+The 1884 and 1888 Sanborn sheets show a dwelling with projections on three sides on block 46. They guide the outline and position. The northern service wing is shown low as in F. Its depth, the roof junction, rear windows, steps and terrace are estimates. The short fence follows the pale line climbing beside the house in F. Its exact length and picket spacing are inferred. The later maps show garden stairs farther downhill. Their date is uncertain and they are omitted.
+
+Run `python3 -m seattle.fits.fit_madison` to repeat the joint fit. With fixed cameras the 16 hand picks in F give 1.31 px RMS and the eight in AL give 2.86 px RMS using square pixels on the bundled scans. The editor preserves the camera aspect ratio before resizing and reads 2.84 px for AL. Both helped locate the house, so neither error independently verifies it. In the editor a new fit uses F and reserves AL for comparison. The model adds no shared controls.

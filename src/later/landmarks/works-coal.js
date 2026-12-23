@@ -2,7 +2,7 @@
 //
 // Each is a pier with the railway on top and pockets of plank along its edges, from which the
 // coal ran down chutes into the ships. coal-pier-north and coal-pier-south are those of 1889,
-// whose deck of rails stands in later/ground. coal-pier-north82 and coal-pier-south82 are the
+// whose deck of rails stands in data/later/ground. coal-pier-north82 and coal-pier-south82 are the
 // first two, which this model draws whole. The winches (a pair of posts under a cap, with iron hand
 // wheels) are those of a MOHAI picture taken from the pier itself; the dark walls of plank
 // and the broad curb are La Roche's of 1891; the braced bents are from Boyd and Braas and

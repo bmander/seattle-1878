@@ -1,5 +1,5 @@
 // Warehouses on the wharves between Jackson and Pike Street. All stand on decks of
-// later/ground, so their walls end at the planks.
+// data/later/ground, so their walls end at the planks.
 //
 // ocean-dock, city-dock: the two docks of the Columbia & Puget Sound Railroad, 1882 to 1889,
 // from a picture at MOHAI taken from the town (roofs with their letters, the square ventilator)

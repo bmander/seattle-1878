@@ -1,0 +1,20 @@
+# Looking south from Denny Hill
+
+Open `?place=denny&photo=U&split=1` to compare the slope with the Judkins panorama. The overlook stands at the same horizontal position, looking down Third toward the university. The walk uses eye height, and its field of view widens gradually as you leave the overlook. Photo mode uses the solved camera, including roll and field of view. The descent follows an inferred track to Stewart, then Second to Pike, Pike to Third, and Third to the campus path. Press 1 for the university, where the way to the mill begins.
+
+The 1884 sheet stops between Pike and Pine. The 1888 sheet supplies the northern streets, the change of direction at Stewart and the eastern extensions of Union and Pike. The north and south sheets differ slightly in registration. The map defaults to 1888 when first opened on the hill. Streets may appear on these later maps before they would have been graded in the walking scene. The high ground and valley are reconstructed from camera positions, apparent wall heights, and the roof and eave controls. The western and eastern edges are scenic limits. The later Judkins scene is much denser than the interpretation of the late 1870s shown here.
+
+`denny_hill.py` contains the grade sections, oriented houses, wings, boardwalks, fences and planting. It replaces the old distant hill mesh. The first northern pass included 80 footprints counting sheds, wings and outbuildings. A single house can have multiple footprints. The new photographs contribute 153 observations. Together they show 60 controls represented in the model, including existing campus and downtown features. Thirty-six additional distinct controls are associated with geometry across the full study.
+
+| Control indices | Use in the reconstruction |
+|---|---|
+| 305, 310 and 312, 313 | Paired roof ends give bearing and length for the Pike cottage. At the Denny residence the map supplies the bearing and the image picks constrain length. |
+| 311, 160, 161 | White house in W and the two gables in Y. Single ends constrain height and position. The roofs are assumed to run along the local north axis. |
+| 189, 234, 235, 236 | Savery plinth and three eave corners. The house is later than 1878 and is not built. |
+| 238, 272, 273 and 233, 274, 275 | Two upper houses on opposite sides of Second. Roof pitch and the depth of the eastern house are inferred. |
+| 73, 123, 190, 191, 237 | Shed near X, two houses above Pine and the gables on either side of Second. |
+| 2, 48, 74, 75, 113, 159, 213, 250, 303, 304 | Cottages and outbuildings on the way to campus. The dormer, ell, and chimney positions constrain individual features. Other walls and wings are estimates. |
+
+Run `python3 -m seattle.fits.fit_denny` to reproduce the additional hand fits. Six eave picks in V and X give an estimated 5.11 m wall width and 2.56 m drop from ridge to eaves at the Pike cottage, with 3.12 px RMS at 900 px wide. The white house in W comes out at 6.46 m across. The original Y-only estimates for the two cottage gables are retained for comparison. The walk now uses the multi-view roof fit described above. These picks are separate from the Viewfinder observations. An exact roof match does not establish the foundation height or rear depth. Unmeasured infill, trees, lot lines, window light and street surfaces are interpretations.
+
+The Savery residence (S244) and house seven (S268) are left out of the walk. V and X, two views of 1871 to 1881, show open pasture on both lots, and Glover draws no building there in 1878. Both appear in AA, which has a streetcar and so dates from 1884 or later. They stay in the register as review sites, and their survey points stay as references. The University Inn (S374) is left out for the same reason. V, X and Y show open slope there, and only U, from 1884 or later, has the building. Yesler's College, which holds survey point 314, stands in Z and AC but not in G, W or AY, so it came later than those views. The site S262 is now the older house next to it, at Seneca and Second. U includes later buildings that the walk omits.
