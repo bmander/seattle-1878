@@ -1,11 +1,12 @@
 import {sites,initial,camera,coverage,projection,transform,world} from "./fitGeometry.js";
 import { photos } from "./controls.js";
+import { evidence } from "./buildings.js";
 import stacy from "../public/survey/stacy/views.json" with { type: "json" };
 import {views as roofViews} from "../public/survey/main-roofs.json";
 import {views as baseStackViews} from "../public/survey/chimney.json";
 const $ = (id) => document.getElementById(id);
 const link = (q) => q.localFit ? q.source : "https://viewfinder.bmander.com/world?sta=" + q.station + "&focus=" + q.photo;
-export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
+export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], tracer) {
   const owners = new Map();
   for (const site of inventory) {
     for (const c of site.controls) owners.set(c.id, site.id);
@@ -55,6 +56,9 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
   const main = document.querySelector('main');
   let grove=false,roofs=false,stack=false,wharfSite=null;
   let flew=false,request=0,spot=null;
+  // The building that led to this photograph, and its outline on the scan.
+  // It is only the subject of those that list it.
+  let building=null,subject=null,outline=null,traced="",frameOutline=false;
   const scan=$("original");
   async function loadPhoto(photo) {
     const current=++request;
@@ -97,6 +101,46 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     $("ratio").textContent = v + "%";
     $("mix").style.setProperty("--blend",v+"%");
     $("wipe").setAttribute("aria-pressed", split);
+  }
+  function trace() {
+    traced = tracer.version();
+    return tracer.trace(subject, q);
+  }
+  function setOutline(next) {
+    outline = next;
+    const k = 1000, line = (l) => "M" + l.map(([u,v]) => (k*u).toFixed(2)+" "+(k*v).toFixed(2)).join("L") + "Z";
+    const d = outline ? outline.lines.map(line).join("") : "";
+    for (const path of $("outline").children) path.setAttribute("d", d);
+  }
+  function drawOutline() {
+    const on = !!subject && $("outlineOn").checked;
+    const svg = $("outline"), name = $("outlineName");
+    $("outlineChoice").hidden = !subject || !outline;
+    svg.toggleAttribute("hidden", !(on && outline));
+    name.hidden = !on;
+    if (!on) return;
+    name.textContent = subject.name + (outline ? "" : " · outside this photograph");
+    name.classList.toggle("away", !outline);
+    name.style.left = name.style.top = "";
+    if (!outline) return;
+    svg.setAttribute("viewBox", [left, top, 1/scale, 1/scale].map(v => 1000*v).join(" "));
+    const [l, t, r, b] = outline.box.map((v,i) => (v - (i%2 ? top : left))*scale);
+    name.hidden = r<0 || l>1 || b<0 || t>1;
+    const x = (Math.max(0,l)+Math.min(1,r))/2;
+    name.style.left = 100*x+"%";
+    name.style.top = 100*Math.max(0,t)+"%";
+    // Stay on the print at its edges, and inside a roof that fills it.
+    name.style.setProperty("--offset", x<.27?"-8%":x>.73?"-92%":"-50%");
+    name.classList.toggle("below", t<.12);
+  }
+  // Mill Street and the Methodist tower change with the photograph. Keep the
+  // outline of a later building that has just been cleared from the model.
+  function retrace() {
+    if (!active || !subject || traced===tracer.version()) return;
+    const next = trace();
+    if (!next) return;
+    setOutline(next);
+    drawOutline();
   }
   function crop(x, y, n) {
     scale = Math.max(1, Math.min(12, n));
@@ -164,6 +208,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       guide.style.width=(b-a)*scale*100+"%";
       guide.style.top=(.237-top)*scale*100+"%";
     }
+    drawOutline();
     // The walking pin is a projection, never a measured control. Keep it
     // independent of the scan's opacity and the surveyed landmark layer.
     const pin = $("walkPin");
@@ -204,6 +249,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
   }
   function inspect(id) {
     if (id) spot=null;
+    const framed = frameOutline;
+    frameOutline = false;
     $("spotReturn").hidden = !spot;
     const main = q.letter==="AS" && ["uppermain","coveyard"].includes(id) ? id : null;
     const gas = id==="gasworks" && ["AS","AU"].includes(q.letter);
@@ -230,6 +277,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     u.searchParams.set("photo", q.letter);
     if (spot) u.searchParams.set("spot","1");
     else u.searchParams.delete("spot");
+    if (subject) u.searchParams.set("outline",subject.id);
+    else u.searchParams.delete("outline");
     u.searchParams.delete("map");
     if (split) u.searchParams.set("split", "1");
     else u.searchParams.delete("split");
@@ -393,6 +442,11 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       else if(madison)crop(...(q.letter==="F"?[565/1600,345/905,10.2]:[158/1900,466/1278,12]));
       else if(roofs)crop(...(q.letter==="AB"?[.302,.292,7.4]:[.36,.348,10.6]));
       else if(grove)crop(.237,.283,4.6);
+      else if(framed && outline){
+        // Leave the neighbours in view, to find the place in the whole print.
+        const [l,t,r,b]=outline.box.map(v=>Math.max(0,Math.min(1,v)));
+        crop((l+r)/2,(t+b)/2,Math.min(8,.3/(r-l),.3/(b-t)));
+      }
       else crop(0.5, 0.5, 1);
       return;
     }
@@ -520,7 +574,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
       $("connections").append(b);
     });
   }
-  function open(i, id = null, fly = false, match = null) {
+  function open(i, id = null, fly = false, match = null, site = building) {
     spot = match;
     if (spot && active) details(false);
     if (!active) {
@@ -534,6 +588,12 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     active = true;
     idx = (i + photos.length) % photos.length;
     q = photos[idx];
+    // Follow the building through the photographs that show it.
+    building = spot ? null : site;
+    subject = building && shows(building, idx) ? building : null;
+    setOutline(subject && trace());
+    frameOutline = true;
+    if (subject) $("outlineChoice").lastElementChild.textContent = "Outline " + subject.name;
     const cam=camera(q);
     const candidates=Object.keys(sites).filter(id=>coverage(sites[id],initial(sites[id]),cam));
     const place=new URLSearchParams(location.search).get('place')||'';
@@ -615,8 +675,13 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     resize();
     show(q,fly);
   }
+  function shows(site, i) {
+    const { points, references } = evidence(site);
+    return references.some(r => r.i===i) || points.some(p => p.views.some(v => v.i===i));
+  }
   function close() {
     active = false;
+    building=subject=null;
     spot=null;
     $("spotReturn").hidden=$("walkPin").hidden=true;
     request++;
@@ -628,6 +693,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
     const u = new URL(location.href);
     u.searchParams.delete("photo");
     u.searchParams.delete("spot");
+    u.searchParams.delete("outline");
     u.searchParams.delete("grove");
     u.searchParams.delete("split");
     u.searchParams.delete("mark");
@@ -646,6 +712,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
   $("exit").onclick = close;
   $("cutaway").onchange = $("photoLowGrade").onchange = dirty;
   $("pinsOn").onchange = () => ($("pins").hidden = !$("pinsOn").checked);
+  $("outlineOn").onchange = drawOutline;
   $("mix").oninput = mix;
   $("wipe").onclick = () => {
     split = !split;
@@ -725,6 +792,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[]) {
   return {
     open,
     close,
+    retrace,
     related() {
       if (!nearSchool()) return open(idx);
       const i = photos.findIndex(q=>q.letter==="AB");

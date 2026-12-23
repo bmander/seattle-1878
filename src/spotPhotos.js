@@ -18,8 +18,8 @@ export function frameSpot(photo, { x, y, z }) {
 // Contiguous batches of triangles are mostly local. Reuse their bounds until
 // a fit or a change of street phase updates the vertex or index buffer.
 const bounds = new WeakMap();
-const batchSize = 128 * 3;
-function batches(geo) {
+export const batchSize = 128 * 3;
+export function batches(geo) {
   const p = geo.attributes.position, idx = geo.index;
   const cached = bounds.get(geo);
   if (cached && cached.positions === p.version && cached.indices === idx.version)

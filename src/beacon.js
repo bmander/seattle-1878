@@ -103,6 +103,7 @@ export function beacon(data, scene, skyShader, ground) {
   for (let i = 3 * marks.shore; i < 3 * faces; i++) near.push(geo.index.array[i]);
   const hill = new T.BufferGeometry();
   hill.setAttribute("position", geo.getAttribute("position"));
+  hill.setAttribute("kind", geo.getAttribute("kind"));
   hill.setIndex(near);
   const mesh = new T.Mesh(geo, [shader]);
   mesh.name = "Beacon Hill and south flats";
