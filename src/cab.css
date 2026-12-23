@@ -264,3 +264,21 @@ kbd {
     transform: none;
   }
 }
+/* What to do next in the yards of the lake railway. */
+#cab .slate {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 7px 11px;
+  border-left: 3px solid var(--gold);
+  background: #ffffff0f;
+  font-size: 14px;
+  line-height: 1.4;
+}
+#cab .slate[hidden] {
+  display: none;
+}
+#cab .slate small {
+  color: #adb8be;
+}

@@ -29,6 +29,11 @@ export function cabControls(spec) {
     { id: "lamp", name: "Headlamp", keys: ["X"], kind: "switch", apart: true, does: "Oil lamp with a reflector, before the stack." },
     { id: "fireman", name: "Fireman", keys: ["Y"], kind: "switch", apart: true, does: "Keeps the fire and the water for you. Send them to the seat to do it yourself." },
     { id: "pin", name: "Coupling pin", keys: ["Q"], kind: "press", apart: true, does: "Leaves the cars standing. Only at a stand. Back up gently to couple again." },
+    ...(spec.yard ? [
+      { id: "drop", name: "Drop the last car", keys: ["Z"], kind: "press", apart: true, does: "Pulls the pin before the car at the far end and leaves that one standing. Only at a stand." },
+      { id: "switch", name: "Throw the switch", keys: ["T"], kind: "press", apart: true, does: "Signs to the switchman to throw the next switch, ahead or behind as the Johnson bar points. Not while anything stands on it." },
+      { id: "table", name: "Turn the table", keys: ["R"], kind: "press", apart: true, does: "The crew walks the turntable half round. The engine has to stand on it alone and still." },
+    ] : []),
     { id: "leave", name: "Climb down", keys: ["E"], kind: "press", apart: true, head: true, does: "Only at a stand." },
   ];
 }
