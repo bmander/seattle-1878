@@ -164,7 +164,7 @@ export function soundField(ctx,buffers,town,camera,random=Math.random) {
   function volume(value) {
     output.gain.setTargetAtTime(value,ctx.currentTime,.045);
   }
-  return {move,tick,volume};
+  return {move,tick,volume,ctx,mix,camera};
 }
 
 export function soundControls(viewer,city,terrain,base) {
@@ -238,5 +238,8 @@ export function soundControls(viewer,city,terrain,base) {
     window.addEventListener(event,wake,{capture:true,passive:true});
   update();
   start();
-  return ()=>{ if(audible()) field?.move(); };
+  const listener=()=>{ if(audible()) field?.move(); };
+  // For the engines: the mix they join, or null while nothing can be heard.
+  listener.field=()=>field && audible() && ctx.state==="running" ? field : null;
+  return listener;
 }

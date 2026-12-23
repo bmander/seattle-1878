@@ -256,15 +256,7 @@ def build(t,frame,register,barrier,cp,g):
   for dh in (.52,1):pole(23,(u,v,z+dh),(A,D,z+dh),.05,None,4)
   stop((u+A)/2,(v+D)/2,abs(A-u)+.1,abs(D-v)+.1)
  # Narrow-gauge track. Rails three feet apart, laid along a smooth line.
- def smooth(knots,step=5):
-  line=[]
-  for i,(a0,b0) in enumerate(zip(knots,knots[1:])):
-   l=knots[max(0,i-1)];r=knots[min(i+2,len(knots)-1)]
-   n=max(1,round(hypot(a0[0]-b0[0],a0[1]-b0[1])/step))
-   for j in range(n):
-    f=j/n
-    line.append(tuple(.5*(2*a+(b-c)*f+(2*c-5*a+4*b-d)*f*f+(3*a-c-3*b+d)*f**3) for c,a,b,d in zip(l,a0,b0,r)))
-  return line+[tuple(knots[-1])]
+ from railways import CROSSOVER,LEAD,SIDING,THROUGH,smooth,wharf_track
  def track(line,ties=True):
   for (u,v,H),(A,D,K) in zip(line,line[1:]):
    length=hypot(A-u,D-v)
@@ -297,7 +289,6 @@ def build(t,frame,register,barrier,cp,g):
     # Timber braces between the bents stop above the lower deck.
     pole(22,on(0,l,-.56),on(length,l,max(-4.57,z+.3-H)),.115,None,4)
     pole(22,on(0,l,max(-4.57,z+.3-H)),on(length,l,-.56),.115,None,4)
- far=[p for p in way if p[0]<-226.9]
  def beside(line,l):
   result=[]
   for i,(u,v,H) in enumerate(line):
@@ -306,9 +297,7 @@ def build(t,frame,register,barrier,cp,g):
   return result
  track([p for p in way if p[0]>-227.1])
  # A switch, then two tracks to the end.
- for l in (-1.75,1.75):
-  line=beside(far,l);line[0]=far[0]
-  track(line)
+ for side in (-1,1):track(wharf_track(way,side))
  low=[(-61,-364.4),(-79,-355.6),(-107,-347),(-138,-338.6),(-176,-328.3),(-201,-323.2),(-229,-317),(-245,-311.4),(-268,-302.8),(-300,-291.8),(-333,-280.3)]
  lower=[p[:2] for p in smooth([(*p,0) for p in low],7)]
  for (u,v),(A,D) in zip(lower,lower[1:]):
@@ -338,18 +327,20 @@ def build(t,frame,register,barrier,cp,g):
  X,Y=32.5,-373.7
  for line in [
   [(-2,-374.6),(32,-373.7),(100,-372.6),(161,-375.3)],
-  [(-24,-372.6),(-2.6,-377.3),(20.9,-377),(56.7,-375.9),(93,-374.8),(161,-375.3)],
+  THROUGH,
   [(8.7,-380.8),(32.7,-377.6),(56.8,-375.5),(75.1,-373.6),(93.5,-372.7)],
   [(-24,-377.2),(1.7,-380.3),(44.3,-379.3),(98.3,-378.1),(161,-378.6)],
-  [(-24,-380.2),(1.6,-381.4),(44.1,-380.9),(96.8,-380.2)],
+  SIDING,
   [(-20,-375.4),(-.8,-381.6),(11.6,-386.3)]]:
   track(smooth([(*p,z) for p in line]),False)
  # The line of 1877 crosses the deck to the first trestle at the southeast
  # corner. No photograph shows this end of it. The curve is the easiest one
- # that clears the sheds and the engine house.
+ # that clears the sheds and the engine house. The knots are in railways.py.
  from grades import grades as levels
  first=levels['beacon_hill']['first_trestle']['points']
- track(smooth([(*p,z) for p in [(96.8,-380.2),(113,-381.6),(124,-388.5),(130.5,-399),(132.8,-409),*first[:2]]])[:-2],False)
+ track(smooth([(*p,z) for p in [*LEAD,*first[:2]]])[:-2],False)
+ # The crossover that lets a coal train out past the siding. Its place is a guess.
+ track(smooth([(*p,z) for p in CROSSOVER]),False)
  # The railway leaves the yard over the flats, beyond the walk, in beacon.py.
  # The covered car is visible in Peiser. Place it on the north track.
  # Body details borrow common narrow-gauge joinery.

@@ -1,4 +1,4 @@
-import { air, wild } from "./horizon.js";
+import { air, beam, wild } from "./horizon.js";
 export const vertex = `
 attribute vec4 ink;
 varying vec4 props;
@@ -32,6 +32,7 @@ uniform sampler2D streetField,outskirts;
 uniform vec4 reach;
 ${grain}
 ${wild}
+${beam}
 float bulb(vec3 p){return 1./(.6+dot(p,p)*2.);}
 float streak(vec3 refl,vec3 light){
  vec2 v=(refl.xy-light.xy)/vec2(1.,1.7);
@@ -625,6 +626,8 @@ void main(){
    col=mix(col,pow((haze+.055)/1.055,vec3(2.4)),rim);
    depth*=1.-rim;
  }
+ // The paint of a face is what it shows of the dusk, with the blue taken out.
+ if(headlight.w>0.)col+=min(col*vec3(11.,9.5,6.3),vec3(.7))*beam(vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y));
  depth=mix(depth,depth*.27+min(depth,500.)*.13,visibility);
  float fog=clamp((depth-32.)/184.,0.,1.);
  // Retain separation between the north walls and wet cedar roofs in the
@@ -659,8 +662,10 @@ vec3 viewAt(vec2 uv){
  vec4 v=invProjection*vec4(uv*2.-1.,texture2D(sceneDepth,uv).r*2.-1.,1.);
  return v.xyz/v.w;
 }
+// Steam in front of a wall hides its shade as well. The alpha tells how clear it is.
 float contact(vec2 uv){
  if(!shadeContacts)return 1.;
+ float clear=texture2D(capture,uv).a;
  vec3 p=viewAt(uv);
  vec3 n=cross(dFdx(p),dFdy(p));
  if(-p.z>105.||dot(n,n)<1.e-16)return 1.;
@@ -677,7 +682,7 @@ float contact(vec2 uv){
   sum+=max(0.,dot(d,n)/len-.105)*(1.-smoothstep(.065,.96,len));
   axis=mat2(-.737369,.67549,-.67549,-.737369)*axis;
  }
- return 1.-min(.48,.107*sum)*(1.-smoothstep(48.,105.,-p.z));
+ return 1.-min(.48,.107*sum)*(1.-smoothstep(48.,105.,-p.z))*clear;
 }
 void main(){
  vec3 base=tap(st);

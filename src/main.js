@@ -11,6 +11,7 @@ import { buildingInspector } from "./inspector.js";
 import { millPhase, millSettings } from "./mill.js";
 import { monitor } from "./monitor.js";
 import { placeName } from "./placeName.js";
+import { driving } from "./driving.js";
 import { findPlace, landmarks } from "./places.js";
 import { createViewer } from "./scene.js";
 import { settingsMenu } from "./settings.js";
@@ -28,7 +29,7 @@ const $ = (id) => document.getElementById(id),
   touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let comparison, oldPose, cameras, flight, inspector, wind, moveListener, settings;
+let comparison, oldPose, cameras, flight, inspector, wind, moveListener, settings, railway;
 let viewer,
   city,
   streamer,
@@ -59,6 +60,7 @@ function setZoom(value) {
   button.textContent = zoomTarget.toFixed(2) + "×  ↺";
 }
 function position(x, y) {
+  railway?.leave(true);
   inspector?.close();
   Object.assign(pose, { x, y, z: terrain.height(x, y) });
   dirty = changed = true;
@@ -89,19 +91,21 @@ function visit(key) {
 function updateUI() {
   document.querySelector("h1").textContent = placeName(pose, terrain);
 }
-function hop(x, y) {
-  const from = viewer.camera;
-  const distance = Math.hypot(x - pose.x, y - pose.y);
+// A short glide from where the camera is now to wherever the pose is next.
+function glide(distance) {
   if (!reducedMotion.matches) {
     flight = {
       hop: true,
-      from: from.clone(),
+      from: viewer.camera.clone(),
       start: null,
       t: 0,
       duration: Math.min(480, 200 + 12 * distance),
       rise: Math.min(0.8, distance * 0.08),
     };
   }
+}
+function hop(x, y) {
+  glide(Math.hypot(x - pose.x, y - pose.y));
   cameras.hover();
   position(x, y);
 }
@@ -170,7 +174,7 @@ function restoreView() {
 
 let nextRipple = 0;
 function frame(now) {
-  if ($("atlas").open || $("spotList").open) {last=now; requestAnimationFrame(frame); return;}
+  if ($("atlas").open || $("spotList").open) {last=now; railway.step(0, now); requestAnimationFrame(frame); return;}
   const dt = clamp((now - last) * 0.001, 0, 0.35);
   last = now;
   let k = (x) => +keys.has(x);
@@ -198,6 +202,8 @@ function frame(now) {
         : pose.zoom * Math.exp(gap * (1 - Math.exp(-dt * 21)));
     invalidate();
   }
+  // Aboard an engine the levers have the keys, and the engine moves the eye.
+  if (railway.step(dt, now)) invalidate();
   if (!travelling && turn) {
     rotate(pose.yaw + (turn * dt * 1.7) / pose.zoom, pose.pitch);
   }
@@ -208,17 +214,17 @@ function frame(now) {
     move(d * (c * f + sn * r), d * (sn * f - c * r));
   }
   if (dirty) {
-    queueView();
+    if (!railway.aboard) queueView();
     streamer.update(pose);
     if (pose.photo) comparison.retrace();
-    if (changed) updateUI();
+    if (changed || railway.aboard && now > nextRipple) updateUI();
 
     if (!$("cache").hidden) monitor(streamer, pose, invalidate);
     wind(dt);
     const fast =
-      !!flight || streamer.stats.waiting > 0 ||
+      !!flight || streamer.stats.waiting > 0 && (!railway.aboard || viewer.software) ||
       (!pose.photo && pose.zoom !== zoomTarget) ||
-      !!(r || f || turn || input.active);
+      !!(r || f || turn || input.active && !railway.aboard) || railway.coarse && !!railway.aboard;
     viewer.draw(pose, +$("film").checked, fast, flight, cameras);
     moveListener?.();
     if (!pose.photo && !flight) inspector.draw();
@@ -329,8 +335,10 @@ function wire() {
     },
     pick(x, y, touch) {
       inspector.close();
+      if (railway.aboard) return null;
       if (cameras.enter(x, y, touch)) return null;
       const hit = walkHit(viewer, canvas, x, y);
+      if (railway.pick(hit)) return null;
       const dest = landing(hit, terrain);
       if (!dest) {
         const site = buildingAt(hit, city, pose.earlyMill);
@@ -345,6 +353,7 @@ function wire() {
   });
   window.onkeydown = (e) => {
     if(flight && !flight.hop)return;
+    if (railway.key(e, true)) return;
     if (!e.repeat && e.key.toLowerCase() === "p" && !document.querySelector("dialog[open]")) {
       if(e.shiftKey)comparison.related();
       else $("photos").click();
@@ -362,6 +371,7 @@ function wire() {
       return;
     }
     if (e.repeat) return;
+    if (k === "e" && !$("aboard").hidden) $("aboard").click();
     if (k === "m") $("map").click();
     if (k === "t") $("live").click();
     if (k === "r") stand(landmarks[0]);
@@ -372,8 +382,12 @@ function wire() {
     if (k === "escape") settings.close() || inspector.close();
     if (+k >= 1 && +k <= 8) stand(landmarks[+k - 1]);
   };
-  window.onkeyup = (e) => keys.delete(e.key.toLowerCase());
+  window.onkeyup = (e) => {
+    railway.key(e, false);
+    keys.delete(e.key.toLowerCase());
+  };
   window.onblur = () => {
+    railway.release();
     keys.clear();
     input.reset();
   };
@@ -432,6 +446,33 @@ async function init() {
   viewer.resize();
   cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate);
   inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site));
+  moveListener=soundControls(viewer,city,terrain,block.getObjectByName("base"));
+  railway = driving({
+    viewer, city, pose, canvas, params, reducedMotion,
+    terrain: () => terrain,
+    sound: () => moveListener?.field?.() ?? null,
+    api: {
+      invalidate, rotate,
+      still() {
+        keys.clear();
+        input.reset();
+      },
+      changed() {
+        dirty = changed = true;
+      },
+      fly: () => glide(20),
+      zoom(value) {
+        setZoom(value);
+        pose.zoom = zoomTarget;
+        $("walkZoom").hidden = true;
+      },
+      stand(at, yaw) {
+        if (!at) return visit("wharf");
+        position(...at);
+        rotate(yaw, -0.05);
+      },
+    },
+  });
   wire();
   // Everything that holds a whole building: the town, the campus and Beacon Hill.
   const shells = [...block.children, ...viewer.scene.children].filter(({ name, geometry }) =>
@@ -466,7 +507,6 @@ async function init() {
     outline,
   );
   const surfaces = [block.getObjectByName("base"), block.getObjectByName("outer"), ...["house","college","land"].map(name=>viewer.scene.getObjectByName(name))];
-  moveListener=soundControls(viewer,city,terrain,surfaces[0]);
   const spot = spotList(photos, surfaces.map(mesh=>mesh.geometry), () => {
     if (flight || pose.photo) return null;
     keys.clear();
@@ -480,6 +520,7 @@ async function init() {
   stand(landmarks[+params.get("stop") - 1] ?? landmarks[0]);
   visit(params.get("place"));
   restoreView();
+  if (!params.has("photo")) railway.show(params.get("engine"));
   updateUI();
   queueView();
   window.addEventListener("hashchange", restoreView);
@@ -515,6 +556,7 @@ async function init() {
       cameras,
       city,
       streamer,
+      railway,
       get terrain(){return terrain},
       pose,
       stand,

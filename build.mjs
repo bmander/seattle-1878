@@ -52,10 +52,12 @@ const result = await build({
 });
 const js = result.outputFiles[0].text;
 write(dir + "viewer.js", js);
+// The sound of the engines runs in a thread of its own.
+await build({ entryPoints: ["src/engineVoice.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "engine-voice.js" });
 const html = read("src/index.html", "utf8").replace(
   "/*CSS*/",
   () =>
-    read("node_modules/leaflet/dist/leaflet.css", "utf8") + "\n" + read("src/style.css", "utf8"),
+    ["node_modules/leaflet/dist/leaflet.css", "src/style.css", "src/cab.css", "src/manual.css"].map((f) => read(f, "utf8")).join("\n"),
 );
 write(
   dir + "index.html",

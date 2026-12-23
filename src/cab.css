@@ -1,0 +1,296 @@
+/* The engines: the way aboard, the panel, and what the crew says. */
+kbd {
+  font: 11px ui, system-ui;
+}
+#enginesButton {
+  padding: 0 19px;
+  font-size: 13px;
+}
+#engines {
+  width: min(1060px, 95vw);
+}
+#engineList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+}
+#engineList article {
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #ffffff08;
+}
+#engineList p {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+#engineList .eyebrow {
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+.choices button {
+  padding: 0 18px;
+  background: var(--gold);
+  color: #17202a;
+  border-color: transparent;
+}
+.choices button:hover {
+  background: #ffe5bb;
+}
+#engines .choices .plain,
+#cabWreck .choices .plain {
+  background: transparent;
+  color: inherit;
+  border-color: var(--border);
+}
+#aboard {
+  position: absolute;
+  left: 50%;
+  bottom: 74px;
+  transform: translateX(-50%);
+  padding: 0 22px;
+  white-space: nowrap;
+  color: #17202a;
+  background: var(--gold);
+}
+#aboard kbd {
+  border-color: #17202a66;
+}
+#aboard kbd,
+#cab kbd,
+#cabTip kbd {
+  padding: 1px 5px;
+  border: 1px solid #ffffff38;
+  border-radius: 4px;
+  opacity: 0.8;
+}
+.aboard footer,
+.aboard #spotPhotos,
+.aboard #map,
+.photo #cab,
+.photo #cabWord,
+.photo #cabWreck,
+.photo #aboard {
+  display: none !important;
+}
+#cabTip {
+  position: absolute;
+  z-index: 5;
+  max-width: 270px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #0d141ce8;
+  font-size: 13px;
+  pointer-events: none;
+}
+#cabTip span {
+  color: #adb8be;
+  font-size: 11px;
+}
+#cabTip small {
+  display: block;
+  margin-top: 4px;
+  color: #c8cdd1;
+  line-height: 1.45;
+}
+#cabWord {
+  position: absolute;
+  left: 50%;
+  top: 118px;
+  max-width: min(620px, 90vw);
+  transform: translateX(-50%);
+  padding: 9px 20px;
+  border-radius: 22px;
+  background: #0d141cc4;
+  color: #fff0d6;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+#cabWreck {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: min(440px, 92vw);
+  transform: translate(-50%, -30%);
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: #121c26f2;
+}
+#cabWreck h3 {
+  margin: 0;
+}
+#cab {
+  position: absolute;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: min(1120px, 97vw);
+  transform: translateX(-50%);
+  padding: 8px 12px 10px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #0f161fd9;
+  font-size: 12px;
+}
+.cabHead,
+.gauges,
+.cabTools {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+}
+.cabHead {
+  justify-content: space-between;
+}
+.cabHead strong {
+  font: 19px display, Georgia;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.gauges {
+  flex: 1;
+  justify-content: space-evenly;
+  font-variant-numeric: tabular-nums;
+}
+.gauges div {
+  min-width: 74px;
+}
+.gauges small {
+  display: block;
+  color: #a7b1b8;
+  font-size: 10px;
+}
+.gauges b {
+  font-size: 15px;
+}
+.cabTools {
+  gap: 6px;
+}
+#cab button {
+  min-height: 28px;
+  min-width: 0;
+  padding: 0 9px;
+  gap: 6px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  background: #ffffff0f;
+  touch-action: manipulation;
+}
+#cab button:hover {
+  background: #ffffff22;
+}
+#cab button[aria-pressed="true"] {
+  background: #ffd69733;
+  border-color: #ffd697a0;
+  color: var(--gold);
+}
+.cabBody {
+  display: grid;
+  gap: 7px;
+  margin-top: 7px;
+}
+.folded .cabBody {
+  display: none;
+}
+.slides {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px 22px;
+}
+.slides label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.slides label div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.slides output {
+  min-width: 62px;
+  color: var(--gold);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.slides input {
+  flex: 1;
+  min-width: 60px;
+  accent-color: var(--gold);
+  touch-action: none;
+}
+.switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#cab .switches button {
+  flex: 1 1 auto;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+@media (max-width: 860px) {
+  #enginesButton span {
+    display: none;
+  }
+  #enginesButton {
+    padding: 0;
+  }
+  .cabHead {
+    flex-wrap: wrap;
+  }
+  .gauges {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+  .gauges div {
+    min-width: 0;
+  }
+  .cabBody {
+    max-height: 40dvh;
+    overflow: auto;
+  }
+  .slides {
+    grid-template-columns: 1fr;
+  }
+  .slides label div {
+    min-width: 170px;
+  }
+  .slides output {
+    margin-left: auto;
+  }
+  #cab button {
+    min-height: 36px;
+  }
+  #cab kbd {
+    display: none;
+  }
+  #cabWord {
+    top: 92px;
+    font-size: 13px;
+  }
+}
+@media (max-height: 520px) {
+  .cabBody {
+    max-height: 42dvh;
+    overflow: auto;
+  }
+  #cabWord {
+    top: 60px;
+  }
+}

@@ -587,6 +587,8 @@ export function extend(terrain, info, phase=0) {
     }) || (boxes.get(here) ?? []).some((o) => within(x, y, o, 0.32));
   }
   function valid(x, y) {
+    // The trains stand wherever they were last driven to.
+    if (terrain.vehicles?.(x, y)) return false;
     const deck = ground(x, y);
     const pierHere = x < -360 && onPier(x, y);
     if (!pierHere && deck === null) {

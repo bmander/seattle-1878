@@ -57,6 +57,24 @@ vec3 mist(vec3 col,vec3 delta,float level) {
 }
 `;
 
+// The headlamp of the engine that one drives, an oil flame in a reflector. All
+// shaders share it, in the coordinates of the scene. Without power it is not lit.
+export const headlamp = { headlight: { value: new T.Vector4() }, headway: { value: new T.Vector3(1, 0, 0) } };
+export const beam = `
+uniform vec4 headlight;
+uniform vec3 headway;
+vec3 beam(vec3 at,vec3 n){
+ vec3 d=headlight.xyz-at;
+ float r=dot(d,d);
+ d*=inversesqrt(r+.01);
+ float c=-dot(d,headway),face=dot(n,d);
+ // A soft cone, and a little that spills past the edge of the reflector.
+ float cone=smoothstep(.85,.992,c)+.012*smoothstep(-.3,.9,c);
+ // Ballast and rough boards catch the light that skims along them.
+ return vec3(1.9,1.13,.5)*headlight.w*cone*(.34*smoothstep(-.08,.06,face)+.66*max(0.,face))*65./(65.+r)*smoothstep(4200.,500.,r);
+}
+`;
+
 // Ground of the outskirts, laid over the woods of the relief: scrub near the
 // town, cleared fields and wagon tracks. The relief east of the town and the
 // slope of Beacon Hill both use it, so neither ends in a line against the town.
@@ -458,15 +476,24 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   world.reach.value = reach;
   const terrain = new T.ShaderMaterial({
     side: T.DoubleSide,
-    uniforms: { outskirts: world.outskirts, reach: world.reach },
+    uniforms: { outskirts: world.outskirts, reach: world.reach, ...headlamp },
     vertexShader: `varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     fragmentShader:
       fractal +
       air +
       use +
       wild +
+      beam +
       `varying vec3 p;
-  void main(){gl_FragColor=vec4(wild(p),1.);}`,
+  void main(){
+    vec3 col=wild(p);
+    if(headlight.w>0.){
+      vec3 n=normalize(cross(dFdx(p),dFdy(p)));if(n.y<0.)n=-n;
+      col=pow((col+.055)/1.055,vec3(2.4));
+      col=1.055*pow(col*(1.+beam(p,n)*vec3(11.,9.5,6.3)),vec3(1./2.4))-.055;
+    }
+    gl_FragColor=vec4(col,1.);
+  }`,
   });
   world.pine.value = forestAtlas();
   world.hardwood.value = hardwoodAtlas();

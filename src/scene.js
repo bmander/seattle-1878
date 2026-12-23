@@ -1,7 +1,7 @@
 import { walkFov } from "./viewHash.js";
 import { photoLens, travel } from "./photoGeometry.js";
 import { streetField } from "./streetField.js";
-import { horizon, wharfSkyline } from "./horizon.js";
+import { headlamp, horizon, wharfSkyline } from "./horizon.js";
 import { builtLater } from "./beacon.js";
 import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";
@@ -292,6 +292,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     vertexShader: vertex,
     fragmentShader: fragment,
     uniforms: {
+      ...headlamp,
       seaPass: { value: 0 },
       pine: { value: null },
       hardwood: { value: null },
@@ -514,5 +515,11 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     uniforms.amount.value = pose.photo ? 0 : effect;
     renderer.render(pass, screen);
   }
-  return { material, poses, draw, resize, scene, camera, renderer, terrain, software };
+  // The lamp of the engine in use: a point and a direction in the scene. None puts it out.
+  function headlight(at, way, power = 1) {
+    if (at) headlamp.headlight.value.set(at.x, at.y, at.z, power);
+    else headlamp.headlight.value.w = 0;
+    if (at && way) headlamp.headway.value.copy(way).normalize();
+  }
+  return { headlight, material, poses, draw, resize, scene, camera, renderer, terrain, software };
 }
