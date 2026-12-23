@@ -1,17 +1,64 @@
-import { path, residences } from "./itinerary.js";
 import { onPoint, pointTrips } from "./peninsula.js";
-import { walks } from "./walks.js";
+import { boardwalkPath, cherry, denny, path, point, total, wharfPath } from "./streetLines.js";
+
+// The numbered landmarks between the university and the mill, by metres along
+// that line, with the yaw and pitch that face each one. Keys 1–8 and ?stop=.
+export const landmarks = [
+  [0, "Territorial University", -0.13, 0.215],
+  [101, "Dexter Horton Home", -0.37, 0.32],
+  [242, "Public School", -0.695, 0.246],
+  [414, "Brown Church", 2.31, 0.176],
+  [635, "Front Street", -1.57, 0.03],
+  [755, "Front Street shops", -1.39, 0.055],
+  [903, "Pioneer Place", 2.35, 0.1],
+  [total, "Yesler’s Mill", 2.1, 0.247],
+].map(([metres, name, ...look]) => ({ name, at: point(metres), look, photo: "A" }));
+
+// The street lines that lead to the views, with the photograph to suggest
+// where a view names none.
+const lines = {
+  main: { points: () => path, photo: "A" },
+  denny: { points: () => denny, photo: "U" },
+  cherry: { points: () => cherry },
+  wharf: { points: wharfPath, photo: "D" },
+  boards: { points: boardwalkPath, photo: "X" },
+};
+
+// Eye-level views north of the campus: position, yaw, pitch, metres along the
+// Denny Hill line, photograph, heading and the way there from the line.
+const bluffApproach = [[-211,185],[-305,188],[-310,179],[-312,154]];
+const senecaApproach = [...bluffApproach,[-313,54],[-314,-75],[-325,-75],[-364,-75],[-372,-66]];
+export const residences = new Map([
+  ["seneca", [-372,-66,.12,.2,507.47,"B","Seneca Street landing",senecaApproach]],
+  ["northwharf", [-404,-113,.875,.073,507.47,"AY","North wharf warehouse",
+    [...senecaApproach,[-373.6,-81],[-373.6,-113]]]],
+  ["bluff", [-320.8,154,3.55,-.267,507.47,"AY","Front Street bluff",bluffApproach]],
+  ["strand", [-400,122,-1.59,-.045,507.47,"AC","Beach below Front Street",
+    [...bluffApproach,[-325,154],[-333,154],[-345,141],[-351,140],[-363,150],[-379,137],[-391,139],[-399,144],[-399,130]]]],
+  ["arthur", [-310.75, 141.2, .335, .244, 507.47, "AR", "A. A. Denny residence", [[-211,185],[-305,188],[-310,179]]]],
+  ["union", [-65.8, 184.6, 0.893, 0.117, 507.47, "X", "Union Street"]],
+  ["cottages", [-52.62, 223, -1.54, 0.12, 507.47, "Y", "Cottage yards", [[-52.51, 185]]]],
+  ["pike", [-204.5, 311, -0.786, 0.16, 291.4, "V", "Pike Street cottage"]],
+  ["gable", [-126, 312, -2.11, 0.195, 369.7, "X", "Pike & Third"]],
+  ["third", [-111, 167, -0.67, 0.197, 525, "X", "Third Avenue"]],
+  ["lowersecond", [-212.7, 121, -0.705, 0.118, 282.4, "V", "Second below Union"]],
+  ["second", [-210, 278, -0.4, 0.16, 282.4, "Z", "Second Avenue"]],
+  ["doublehouse", [-302.4,531.5,.375,.293,62.05,"G","Front Street double house",[[-287,515],[-301,514]]]],
+  ["stewart", [-243.7,524.1,1.009,.34,62.05,"G","Second and Stewart"]],
+  ["stewartrow", [-290,515,.56,.25,62.05,"AY","Stewart Street uphill"]],
+  ["hip", [-211, 492, -0.73, 0.19, 104.7, "Z", "Denny Hill"]],
+]);
 
 // Named starting views for ?place= links, the map and the building register.
-// Each one joins a walk so that Resume has a clear way back to the route:
-//   walk   guided walk to rejoin, the main one if omitted
-//   join   metres along that walk
-//   via    waypoints from the route to the view, retraced in reverse
-//   at     eye position, or stay on the route if omitted
+//   at     eye position, or the point on the line if omitted
 //   look   yaw and pitch, in radians
 //   photo  the comparison photograph to suggest
 //   lens   the least horizontal field in degrees, and the tangent of half
 //          the vertical field needed to frame the subject
+// The rest is the way there on foot, which the tests walk both ways:
+//   line   street line to start from, the main one if omitted
+//   join   metres along that line, its start if omitted
+//   via    waypoints from the line to the view
 const lens = (least, field) => ({ least, tangent: Math.tan(field * Math.PI / 360) / 1.5 });
 
 // Along Front Street, east on Columbia to the houses and churches.
@@ -28,14 +75,14 @@ function marion(x, y, yaw, pitch, photo) {
 const thirdAtMadison = [-131,-202];
 
 const views = {
-  // Start on a public right of way and retrace the street or alley to Cherry.
-  masonic: { walk: "cherry", join: 0, at: [-320,-553], look: [.61,.213], photo: "AM", lens: lens(48,78) },
-  dispatch: { walk: "cherry", join: 48.22, via: [[-270.7,-595]], at: [-274,-600], look: [.95,.196],
+  // Reached from Cherry by a public right of way.
+  masonic: { line: "cherry", join: 0, at: [-320,-553], look: [.61,.213], photo: "AM", lens: lens(48,78) },
+  dispatch: { line: "cherry", join: 48.22, via: [[-270.7,-595]], at: [-274,-600], look: [.95,.196],
     photo: "H", lens: lens(48,72) },
-  butler: { walk: "cherry", join: 48.22, via: [[-270.7,-594]], at: [-253,-596], look: [.94,.116],
+  butler: { line: "cherry", join: 48.22, via: [[-270.7,-594]], at: [-253,-596], look: [.94,.116],
     photo: "AF", lens: lens(48,62) },
-  block28: { walk: "cherry", join: 97.06, at: [-220,-538], look: [-2.44,.102], photo: "R", lens: lens(48,75) },
-  jamesAlley: { walk: "cherry", join: 48.22, at: [-270.7,-591], look: [1.56,.112], photo: "AM", lens: lens(48,69) },
+  block28: { line: "cherry", join: 97.06, at: [-220,-538], look: [-2.44,.102], photo: "R", lens: lens(48,75) },
+  jamesAlley: { line: "cherry", join: 48.22, at: [-270.7,-591], look: [1.56,.112], photo: "AM", lens: lens(48,69) },
 
   southColumbia: columbia(-217.4,-416.2,-.69,.205,lens(55,65)),
   methodist: columbia(-226,-427,-.65,.306,lens(55,66)),
@@ -63,15 +110,23 @@ const views = {
   house5porch: { join: 294, via: [thirdAtMadison,[-131,-214]], at: [-152,-220], look: [.89,.302], photo: "F" },
   plymouth: { join: 414, via: [[-217,-115]], at: [-211.2,-110], look: [.625,.49], photo: "V" },
 
-  // Views from the guided walks themselves.
-  church: { join: 414, photo: "F" },
-  school: { join: 242, photo: "AB" },
-  gardens: { walk: "denny", gardens: true, look: [-1.54,-.073], photo: "V" },
-  rainier: { walk: "denny", look: [-1.675,-.068], photo: "W" },
-  sound: { walk: "inbound", look: [1.97,.035], photo: "B" },
+  // Views from the street lines themselves.
+  church: { join: 414, look: [2.31,.176], photo: "F" },
+  school: { join: 242, look: [-.695,.246], photo: "AB" },
+  denny: { line: "denny", look: [-1.465,-.091] },
+  summit: { line: "denny", join: Infinity, look: [2.82,.08] },
+  gardens: { line: "denny", look: [-1.54,-.073], photo: "V" },
+  rainier: { line: "denny", look: [-1.675,-.068], photo: "W" },
+  cherry: { line: "cherry", look: [-.008,.094] },
+  downhill: { line: "cherry", join: Infinity, look: [3.122,-.11] },
+  boards: { line: "boards", look: [-.01,-.125] },
+  backboards: { line: "boards", join: Infinity, look: [1.583,-.125] },
+  wharf: { line: "wharf", look: [2.1,.215] },
+  inbound: { line: "wharf", join: Infinity, look: [-2.098,-.045] },
+  sound: { line: "wharf", join: Infinity, look: [1.97,.035], photo: "B" },
 };
 
-// Side trips that rejoin the main walk at Mill and Commercial. As in
+// Side trips from Mill and Commercial. As in
 // pointTrips, positions and bearings follow the Mill Street grid.
 const downtownTrips = {
   occidental: [[81,.2,.88,.18],"J"],
@@ -81,7 +136,7 @@ const downtownTrips = {
   store: [[0,-135,Math.atan2(8,-13),.24],"AN"],
   jennings: [[0,-138,Math.atan2(5,-14),.22],"AN"],
   bank: [[2,-95,Math.atan2(12,-13),.12],"AO"],
-  // Return to the road via the open stairs before following the route.
+  // Up the open stairs from the road.
   arcade: [[7.7,-84,Math.PI/2,.02],"M",[[0,-83.5],[7.7,-83.5]]],
   arlington: [[-1,-185,Math.atan2(-20,18),.20],"AL"],
   brunswick: [[-5,-179,Math.atan2(29,14),.23],"N"],
@@ -95,12 +150,11 @@ const downtownTrips = {
 const trips = new Map(Object.entries({ ...downtownTrips, ...pointTrips }));
 const fixed = new Map(Object.entries(views));
 
-export function findPlace(key, district) {
+function describe(key, district) {
   if (fixed.has(key)) return fixed.get(key);
-  if (key && walks.has(key)) return { walk: key };
   if (residences.has(key)) {
     const [x, y, yaw, pitch, join, photo, , via] = residences.get(key);
-    return { walk: "denny", join, via, at: [x,y], look: [yaw,pitch], photo };
+    return { line: "denny", join, via, at: [x,y], look: [yaw,pitch], photo };
   }
   if (!trips.has(key)) return;
   const [[u, v, yaw, pitch], photo, via = []] = trips.get(key);
@@ -113,4 +167,14 @@ export function findPlace(key, district) {
     look: [angle + yaw, pitch],
     photo,
   };
+}
+
+// The view behind a name, with the way there on foot as a list of points.
+export function findPlace(key, city) {
+  const place = describe(key, city.place);
+  if (!place) return;
+  const line = lines[place.line ?? "main"];
+  const start = point(place.join ?? 0, line.points(city));
+  const { at = start, look, lens, photo = line.photo, via = [] } = place;
+  return { at, look, lens, photo, way: [start, ...via, at] };
 }

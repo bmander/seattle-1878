@@ -1,8 +1,6 @@
-import {pointTrips,onPoint} from "./peninsula.js";
 import { mapBase } from "./atlas.js";
 // Small local view of the actual tile cache, centred on the walker.
-import { denny, cherry, path } from "./itinerary.js";
-export function monitor(streamer, pose, refresh, city) {
+export function monitor(streamer, pose, refresh) {
   const c = document.getElementById("tiles"),
     g = c.getContext("2d");
   const { count, received, evicted } = streamer.stats;
@@ -12,32 +10,6 @@ export function monitor(streamer, pose, refresh, city) {
   g.fillStyle = "#132832";
   g.fillRect(0, 0, c.width, c.height);
   mapBase(g, pose, refresh);
-  g.strokeStyle = "#ffda86";
-  g.lineWidth = 4;
-  g.beginPath();
-  path.forEach(([x, y]) => g.lineTo(x, -y));
-  g.stroke();
-  g.strokeStyle = "#73efcd";
-  g.beginPath();
-  cherry.forEach(([x, y]) => g.lineTo(x, -y));
-  g.stroke();
-  g.strokeStyle = "#dfaaff";
-  g.beginPath();
-  denny.forEach(([x, y]) => g.lineTo(x, -y));
-  g.stroke();
-  g.strokeStyle = "#96dfff";
-  g.beginPath();
-  city.waterfront.route.forEach(([x, y]) => g.lineTo(x, -y));
-  g.stroke();
-  g.strokeStyle="#ff9971";
-  g.lineWidth=2;
-  for(const [end,,via] of Object.values(pointTrips)){
-    g.beginPath();
-    for(const p of [[0,0],...via,end]){
-      const [x,y]=onPoint(city.place,p);g.lineTo(x,-y);
-    }
-    g.stroke();
-  }
   g.translate(pose.x, -pose.y);
   g.rotate(-pose.yaw);
   g.strokeStyle = "#102030";

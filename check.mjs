@@ -6,8 +6,7 @@ import { blocked, makeWires } from "./src/funnels.js";
 import { photosAtSpot, frameSpot, sightlineBlocked } from "./src/spotPhotos.js";
 import { frustum, photoLens, projectPoint, toWorld } from "./src/photoGeometry.js";
 import {pointTrips,onPoint} from "./src/peninsula.js";
-import { findPlace } from "./src/places.js";
-import { walks } from "./src/walks.js";
+import { findPlace, landmarks, residences } from "./src/places.js";
 import { placeName } from "./src/placeName.js";
 import { nearRelief } from "./src/horizon.js";
 import { beacon } from "./src/beacon.js";
@@ -24,17 +23,12 @@ import { makeTerrain } from "./src/terrain.js";
 import {
   boardwalkPath,
   wharfPath,
-  wharfFocus,
-  boardwalkFocus,
   denny,
-  dennyFocus,
-  residences,
   cherry,
-  cherryFocus,
   path,
   total,
   point,
-} from "./src/itinerary.js";
+} from "./src/streetLines.js";
 import assert from "node:assert/strict";
 import { parseView, viewHash, viewZoom, walkFov } from "./src/viewHash.js";
 import { townSounds, received, mill, millLevel, eveningScore, randomSeries } from "./src/evening.js";
@@ -103,26 +97,22 @@ import { walkInput } from "./src/walkInput.js";
   const cam = new t.PerspectiveCamera();
   for (const aspect of [0.46, 1, 1.78, 2.5]) {
     for (const zoom of [.65, 1, 2.3, 5]) {
-      for (const [x,y,gardens] of [[-308.4,-248.5,false],[-256,553,false],[-250,577,true]]) {
-        const pose = { x,y,gardens,zoom,yaw:degToRad(57.5+3*360),pitch:-0.14 };
+      for (const [x,y] of [[-308.4,-248.5],[-256,553],[-250,577]]) {
+        const pose = { x,y,zoom,yaw:degToRad(57.5+3*360),pitch:-0.14 };
         cam.aspect = aspect;
         cam.fov = walkFov(pose,aspect);
         cam.zoom = zoom;
         cam.updateProjectionMatrix();
         const width = radToDeg(2 * Math.atan(1/cam.projectionMatrix.elements[0]));
-        const trip = y>0 ? "denny" : "";
-        const hash = viewHash(pose,aspect,trip,42.25);
+        const hash = viewHash(pose,aspect);
         assert.equal(new URLSearchParams(hash.slice(1)).get("az"), "0");
         const v = parseView(hash);
         assert(Math.abs(v.fov-width)<.000051);
         assert(Math.abs(v.pitch-pose.pitch)<.00001);
         assert(Math.hypot(v.x-x,v.y-y)<.0001);
-        assert.equal(v.trip,trip);
-        assert.equal(v.gardens,gardens);
-        assert.equal(v.distance,42.25);
         const restored = viewZoom(v,aspect,v.fov);
         assert(Math.abs(zoom-restored)<.0001);
-        assert.equal(viewHash({...v,zoom:restored},aspect,v.trip,v.distance),hash);
+        assert.equal(viewHash({...v,zoom:restored},aspect),hash);
       }
     }
   }
@@ -131,8 +121,10 @@ import { walkInput } from "./src/walkInput.js";
   assert(Math.hypot(v.x+308.4,v.y+248.5)<.0001);
   assert(Math.abs(Math.sin(v.yaw-2.49))<.00001 && Math.abs(v.pitch-.17)<.00001);
   for (const bad of ["", "#lat=1", link.replace("9.74", "NaN"), link.replace("78.3211",""),
-                     link.replace("274.834","361"), link+"&walk=other,0",link+"&walk=main,-2"])
+                     link.replace("274.834","361")])
     assert.equal(parseView(bad),null);
+  // Links shared while there was a guided walk still open.
+  assert.deepEqual(parseView(link+"&walk=main,609"),v);
   console.log("Verified walking links, geographic bearings and horizontal fields of view.");
 }
 // Point 221 is a parapet of the 1860s, gone in the later views of the street.
@@ -407,7 +399,7 @@ for (const t of [world, extend({}, map, LAVA)]) {
   }
 }
 // Brown Church. Verify the actual triangles along all four walls, the
-// walk up from Second and the sightline over the bank from stop 4.
+// walk up from Second and the sightline over the bank from landmark 4.
 {
   const { origin: [x,y], treads } = map.church;
   const [cx,cy,w,d] = map.inventory.find(s => s.id === "S001").parts[0];
@@ -950,7 +942,7 @@ for (let i = 1; i <= Math.ceil(total * 10); i++) {
 }
 for (let i = 1; i < path.length; i++)
   assert(world.clear(...path[i - 1].slice(0, 2), ...path[i].slice(0, 2)));
-console.log("Whole route clear", total.toFixed(1), "metres");
+console.log("University to mill clear", total.toFixed(1), "metres");
 
 const pier = wharfPath(map);
 assert.deepEqual(pier[0].slice(0, 2), path.at(-1).slice(0, 2));
@@ -962,9 +954,8 @@ for (let i = 0; i <= Math.ceil(pier.at(-1)[2] * 10); i++) {
     "Pier blocked near " + d + " m at " + p,
   );
   assert.equal(world.height(...p), -51.65);
-  for (const b of [true, false]) assert(wharfFocus(pier, d, b).every(Number.isFinite));
 }
-console.log("Wharf route clear", pier.at(-1)[2].toFixed(1), "metres");
+console.log("Wharf clear", pier.at(-1)[2].toFixed(1), "metres");
 // Pick through the walk camera, including the current lens and canvas offset.
 // A visible surface must agree with the walking model at that exact location.
 {
@@ -1507,7 +1498,7 @@ onSurface(-315,-240);
   console.log("Front Street bluff, beach, landing and five shore estimates checked");
 }
 // Check the entire Cherry branch in both directions, including the exact
-// endpoints where the viewer changes direction and the three cross streets.
+// endpoints and the three cross streets.
 for (const [name, [x, y, , , join, , , via = []]] of residences) {
   const line = [point(join, denny), ...via, [x, y]];
   for (let i = 1; i < line.length; i++)
@@ -1515,14 +1506,14 @@ for (const [name, [x, y, , , join, , , via = []]] of residences) {
       world.valid(...line[i]) &&
         world.clear(...line[i - 1], ...line[i]) &&
         world.clear(...line[i], ...line[i - 1]),
-      "Cannot return to the walk from " + name + " via " + line[i],
+      "No way on foot to " + name + " via " + line[i],
     );
 }
 for (const x of map.north.gates)
   assert(world.clear(x, 186, x, 195.09), "Blocked gate on Union at " + x);
 console.log(map.north.count, "Union Street buildings, both gates and yard access checked");
 // Every named start in the page, register and notes must resolve, stand on
-// open ground and have clear legs back to the walk it joins.
+// open ground and have clear legs both ways along its way there on foot.
 {
   const named = new Set([
     ...fs.readFileSync("src/index.html","utf8").matchAll(/data-place="(\w+)"/g),
@@ -1531,20 +1522,19 @@ console.log(map.north.count, "Union Street buildings, both gates and yard access
   for (const site of [...map.inventory, ...map.place.millPhases.early, ...Object.values(fitSites)])
     if (site.walk) named.add(site.walk);
   for (const key of named) {
-    const place = findPlace(key, map.place);
+    const place = findPlace(key, map);
     assert(place, "Unknown place " + key);
-    const walk = walks.get(place.walk ?? "");
-    const route = walk.route(map);
     if (place.photo) assert(photos.some(q => q.letter===place.photo), "Unknown photo for " + key);
-    if (!place.at) continue;
-    const line = [point(walk.back ? route.at(-1)[2]-place.join : place.join, route), ...place.via ?? [], place.at];
-    for (let i=1; i<line.length; i++)
-      assert(world.clear(...line[i-1],...line[i]) && world.clear(...line[i],...line[i-1]),
-        "Cannot return to the walk from " + key + " leg " + i);
+    const { at, look, way } = place;
+    assert(world.valid(...at) && look.length===2 && look.every(Number.isFinite), "Bad view of " + key);
+    for (let i=1; i<way.length; i++)
+      assert(world.clear(...way[i-1],...way[i]) && world.clear(...way[i],...way[i-1]),
+        "No way on foot to " + key + " leg " + i);
   }
-  for (const [name,{next}] of walks) assert(walks.has(next), "No walk follows " + name);
-  assert.equal(findPlace("constructor", map.place), undefined);
-  console.log("Resolved", named.size, "named starts with clear return legs");
+  for (const { name, at } of landmarks) assert(world.valid(...at), "No footing at " + name);
+  assert.equal(landmarks.length, 8);
+  assert.equal(findPlace("constructor", map), undefined);
+  console.log("Resolved", named.size, "named starts with clear ways there");
 }
 // Uphill entrances should stand clear of the ground after interpolation
 // across the same terrain triangles the walker uses.
@@ -1598,7 +1588,6 @@ for (const reverse of [false, true]) {
     const s = Math.min(i / 10, length),
       at = point(reverse ? length - s : s, planks);
     assert(world.clear(...prev, ...at), "Pike boardwalk blocked at " + at);
-    assert(boardwalkFocus(planks, s, reverse).every(Number.isFinite));
     prev = at;
   }
 }
@@ -1621,7 +1610,6 @@ for (const reverse of [false, true]) {
     let s = Math.min(hillLength, j / 10),
       p = point(reverse ? hillLength - s : s, denny);
     assert(world.clear(...prev, ...p), "Denny Hill blocked near " + p);
-    assert(dennyFocus(s, reverse).every(Number.isFinite));
     if (j % 170 === 0 && p[1] > 60) onSurface(...p);
     prev = p;
   }
@@ -1640,7 +1628,6 @@ for (const reverse of [false, true]) {
     const s = Math.min(reach, j / 10),
       p = point(reverse ? reach - s : s, cherry);
     assert(world.clear(...prev, ...p), "Cherry blocked near " + p);
-    assert(cherryFocus(s, reverse).every(Number.isFinite));
     if (j % 73 === 0 || s === reach) onSurface(...p);
     prev = p;
   }
@@ -1864,7 +1851,7 @@ function uv(u, v) {
  assert(!world.valid(...uv(-110,-300)));
  console.log("Checked Felker House, Jackson Street, veranda and beach");
 }
-// All peninsula branches must work on foot as well as under Resume.
+// All peninsula branches must work on foot.
 for(const [key,[end,letter,via]] of Object.entries(pointTrips)){
  const line=[[0,0],...via,end].map(p=>onPoint(map.place,p));
  assert(photos.some(q=>q.letter===letter));

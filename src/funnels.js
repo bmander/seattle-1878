@@ -91,14 +91,13 @@ export function blocked(scene,caster,point) {
 
 export function funnels({camera,renderer,scene},photos,open,dirty) {
   const canvas=renderer.domElement;
-  const hud=document.querySelector('.hud'), button=document.getElementById('photos');
+  const hud=document.querySelector('.hud'), shown=document.getElementById('photos');
   const {visible,lines,update}=makeWires(camera,photos);
   scene.add(lines);
   const caster=new Raycaster(), pointer=new Vector2(), hit=new Vector3();
   const projected=new Vector3(), point=new Vector3();
-  let enabled=true;
   function draw(away) {
-    update(away || !enabled || hud.hidden);
+    update(away || !shown.checked || hud.hidden);
     if(!visible.length)canvas.style.cursor='';
   }
   function pick(x,y,margin=5) {
@@ -137,12 +136,7 @@ export function funnels({camera,renderer,scene},photos,open,dirty) {
     if(choice && !blocked(scene,caster,choice.point)){open(choice.row.i);return true}
     return false;
   }
-  button.onclick=()=>{
-    enabled=!enabled;
-    button.setAttribute('aria-pressed',enabled);
-    button.title=(enabled?'Hide':'Show')+' photograph funnels (P)';
-    dirty();
-  };
+  shown.onchange=dirty;
   return {visible,lines,draw,pick,enter,hover(x,y){
     canvas.style.cursor=x!==undefined && pick(x,y)?'pointer':'';
   }};

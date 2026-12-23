@@ -168,66 +168,75 @@ export function soundField(ctx,buffers,town,camera,random=Math.random) {
 }
 
 export function soundControls(viewer,city,terrain,base) {
-  const button=document.getElementById("sound");
-  const volume=document.getElementById("loudness");
-  const status=document.getElementById("soundStatus");
+  const [toggle,volume,status]=["sound","loudness","soundStatus"].map(id=>document.getElementById(id));
   const Audio=window.AudioContext||window.webkitAudioContext;
   if(!Audio) {
-    button.hidden=true;
-    volume.disabled=true;
+    toggle.checked=false;
+    toggle.disabled=volume.disabled=true;
+    status.textContent="Not available in this browser";
     return;
   }
-  let ctx,field,loading,interval,sleep,enabled=false;
-  const audible=()=>enabled && !document.hidden;
-  function apply() {
+  let ctx,field,loading=false,failed=false,interval,sleep;
+  const audible=()=>toggle.checked && !document.hidden;
+  const level=()=>audible()?(volume.value/100)**1.5:0;
+  function message() {
+    if(!toggle.checked) return "Off";
+    if(failed) return "Unavailable. Turn off and on to retry.";
+    if(loading) return "Loading…";
+    return ctx?.state==="running" ? "On" : "Starts when you click, tap or press a key";
+  }
+  function update() {
     clearTimeout(sleep);
     clearInterval(interval);
-    field?.volume(audible()?(volume.value/100)**1.5:0);
+    field?.volume(level());
     if(audible() && field) {
       field.move();
       field.tick();
       interval=setInterval(field.tick,160);
-    } else if(!audible() && ctx) {
+    } else if(!audible() && ctx?.state==="running") {
       sleep=setTimeout(()=>ctx.suspend().catch(()=>{}),240);
     }
+    status.textContent=message();
   }
-  function label(message) {
-    button.setAttribute("aria-pressed",enabled);
-    button.title=message;
-    status.textContent=message;
-    if (loading) button.setAttribute("aria-busy","true");
-    else button.removeAttribute("aria-busy");
+  // Browsers hold the audio of a new page until the visitor does something.
+  // Everything is loaded by then, so the first click or key only resumes it.
+  function wake() {
+    if(audible() && ctx && ctx.state!=="running") ctx.resume().catch(()=>{});
   }
-  async function toggle(on) {
-    enabled=on;
+  async function start() {
+    if(!toggle.checked || field || loading) return;
+    loading=true;
+    failed=false;
     try {
-      if(on) {
-        ctx ||= new Audio();
-        clearTimeout(sleep);
-        const ready=ctx.resume();
-        if(!field && !loading) {
-          loading=loadSounds(ctx).then(buffers=>{
-            const town=townSounds(city,terrain,viewer.terrain.woods,base.geometry);
-            field=soundField(ctx,buffers,town,viewer.camera);
-          }).finally(()=>loading=null);
-        }
-        label(loading?"Loading evening sounds…":"Mute evening sounds");
-        await Promise.all([ready,loading]);
+      if(!ctx) {
+        ctx=new Audio();
+        ctx.onstatechange=update;
       }
-      label(enabled?"Mute evening sounds":"Hear Seattle at dusk");
+      wake();
+      update();
+      const buffers=await loadSounds(ctx);
+      const town=townSounds(city,terrain,viewer.terrain.woods,base.geometry);
+      field=soundField(ctx,buffers,town,viewer.camera);
     } catch(error) {
-      enabled=false;
+      failed=true;
       console.warn("Evening audio unavailable",error);
-      label("Sound unavailable. Tap to retry.");
     }
-    apply();
+    loading=false;
+    update();
   }
-  button.disabled=false;
-  button.onclick=()=>toggle(!enabled);
-  volume.oninput=()=>field?.volume(audible()?(volume.value/100)**1.5:0);
-  document.addEventListener("visibilitychange",()=>{
-    if(audible()) toggle(true);
-    else apply();
+  toggle.addEventListener("change",()=>{
+    wake();
+    update();
+    start();
   });
+  volume.oninput=()=>field?.volume(level());
+  document.addEventListener("visibilitychange",()=>{
+    wake();
+    update();
+  });
+  for(const event of ["pointerdown","touchend","keydown"])
+    window.addEventListener(event,wake,{capture:true,passive:true});
+  update();
+  start();
   return ()=>{ if(audible()) field?.move(); };
 }

@@ -4,7 +4,8 @@ import L from "leaflet";
 import { fromScene } from "./coords.js";
 import { photos } from "./controls.js";
 import streets from "../public/survey/streets.json";
-import { boardwalkPath, wharfPath, denny, cherry, path, point, stops } from "./itinerary.js";
+import { landmarks } from "./places.js";
+import { cherry, denny, path, wharfPath } from "./streetLines.js";
 const $ = (id) => document.getElementById(id);
 const ll = ([x, y]) => {
   let { lat, lng } = fromScene({ x, y: 0, z: -y });
@@ -13,7 +14,6 @@ const ll = ([x, y]) => {
 const origin = L.CRS.EPSG3857.pointToLatLng(L.point(10496 * 256, 22886 * 256), 16);
 const end = L.CRS.EPSG3857.pointToLatLng(L.point(10499 * 256, 22890 * 256), 16);
 const bounds = L.latLngBounds(origin, end);
-const trace = path.map(ll);
 const source = "https://storage.googleapis.com/seatimemap/";
 const credits =
   'Historical maps via <a href="https://bmander.com/seamap" target="_blank" rel="noopener">bmander.com/seamap</a>';
@@ -63,7 +63,7 @@ function icon(a, cls, title, where, action) {
     icon: L.divIcon({ className: "locator " + cls, html: a, iconSize: [23, 23] }),
   }).on("click", action);
 }
-export function showMap(pose, city, jump, photo, visit) {
+export function showMap(pose, city, stand, photo, visit) {
   $("atlas").showModal();
   if (!atlas) {
     atlas = L.map("plan", {
@@ -77,7 +77,7 @@ export function showMap(pose, city, jump, photo, visit) {
     L.control.attribution({ prefix: false }).addTo(atlas);
     L.control.scale({ imperial: false, maxWidth: 90 }).addTo(atlas);
     const fits = L.latLngBounds([
-      ...trace,
+      ...path.map(ll),
       ...cherry.map(ll),
       ...denny.map(ll),
       ll([0, 0]),
@@ -130,59 +130,16 @@ export function showMap(pose, city, jump, photo, visit) {
         { color: "#176484", weight: 0.5, fillOpacity: 0.17, interactive: false },
       ).addTo(blocks);
     feature = L.layerGroup().addTo(atlas);
-    L.polyline(trace, { color: "#fff6db", weight: 7, interactive: false }).addTo(feature);
-    L.polyline(trace, { color: "#a6341f", weight: 3.5, interactive: true })
-      .on("click", (e) => {
-        let best = Infinity,
-          target = 0;
-        for (let t = 0; t <= path.at(-1)[2]; t++) {
-          const d = atlas.distance(e.latlng, ll(point(t)));
-          if (d < best) {
-            best = d;
-            target = t;
-          }
-        }
+    landmarks.forEach((place, i) =>
+      icon(i + 1, "stop", place.name, ll(place.at), () => {
         $("atlas").close();
-        jump(target);
-      })
-      .addTo(feature);
-    stops.forEach(([d, name], i) =>
-      icon(i + 1, "stop", name, ll(point(d)), () => {
-        $("atlas").close();
-        jump(d);
+        stand(place);
       }).addTo(feature),
     );
-    for (const [route, key, color, label] of [
-      [cherry, "cherry", "#00705f", "Cherry Street · walk uphill"],
-      [denny, "denny", "#72398e", "Denny Hill · walk south"],
-      [wharfPath(city), "wharf", "#226f98", "Yesler’s Mill to the wharf end"],
-      [boardwalkPath(city), "boards", "#a45c08", "Pike to Union · boardwalk"],
-    ]) {
-      const uphill = route.map(ll);
-      L.polyline(uphill, { color: "#fff6db", weight: 7, interactive: false }).addTo(feature);
-      L.polyline(uphill, { color, weight: 4 })
-        .bindTooltip(label)
-        .on("click", (e) => {
-          let best = Infinity,
-            target = 0;
-          for (let m = 0; m <= route.at(-1)[2]; m++) {
-            const d = atlas.distance(e.latlng, ll(point(m, route)));
-            if (d < best) {
-              best = d;
-              target = m;
-            }
-          }
-          $("atlas").close();
-          visit(key, target);
-        })
-        .addTo(feature);
-    }
     for (const [key,name] of [["goodhelp","Our Lady of Good Help"],["rockery","Parish garden and creek"],["gascove","Gas Cove · creek mouth"],["gasworks","Seattle Gas Light works"],["uppermain","Upper Main Street"],["southschool","South School"],["coveyard","Gas Cove shore"],["millhill","White gable on Mill"],["mainroofs","Main Street roofs"],["stable","Probable Plummer stable"],["soap","Probable soap factory"],["oldhouse","Old dwelling"],["plummer","Plummer home"],["plummerwalk","Occidental grove"],["lava","Lava Beds"],["coal","Coal trestle"],["depot","Depot"],["works","Sash and door works"],["peninsula","Jackson landing"],["beach","Beach"],["veranda","Felker House"]]){
-      const [end,,via]=pointTrips[key];
-      const path=[[0,0],...via,end].map(p=>ll(onPoint(city.place,p)));
+      const [end]=pointTrips[key];
       const open=()=>{$("atlas").close();visit(key)};
-      L.polyline(path,{weight:3,color:"#a64229",opacity:.84}).addTo(feature).bindTooltip(name).on("click",open);
-      L.circleMarker(path.at(-1),{radius:6,weight:2,color:"white",fillColor:"#a64229",fillOpacity:1}).addTo(feature).bindTooltip(name).on("click",open);
+      L.circleMarker(ll(onPoint(city.place,end)),{radius:6,weight:2,color:"white",fillColor:"#a64229",fillOpacity:1}).addTo(feature).bindTooltip(name).on("click",open);
     }
     const cameras = [];
     for (const [i, q] of photos.entries()) {
@@ -256,7 +213,7 @@ export function showMap(pose, city, jump, photo, visit) {
     }
     // Keep each station fixed and move only its label when the map scale changes.
     function separateLabels() {
-      const occupied = stops.map(([d]) => atlas.latLngToLayerPoint(ll(point(d))));
+      const occupied = landmarks.map(({ at }) => atlas.latLngToLayerPoint(ll(at)));
       for (const { marker, loc, dx, dy, makeIcon } of cameras) {
         const root = atlas.latLngToLayerPoint(loc);
         const candidates = [[dx, dy]];
@@ -290,7 +247,7 @@ export function showMap(pose, city, jump, photo, visit) {
       fillOpacity: 1,
     }).addTo(feature);
     for (const [id, group] of [
-      ["routeOn", feature],
+      ["placesOn", feature],
       ["streetsOn", lines],
       ["lotsOn", blocks],
     ]) {
