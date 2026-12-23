@@ -28,7 +28,7 @@ register("rainier-hotel", (kit) => {
       kit.bar(p, 0, 2 * w, -0.05, 0.25, 0.3, "plain/" + trim);
       for (const x of [-1.25, 0, 1.25]) {
         kit.bar(p, w + x - 0.52, w + x + 0.52, 0.9, x ? 2.75 : 3.1, 0.07, "plain/" + trim);
-        kit.bar(p, w + x - 0.4, w + x + 0.4, 1, x ? 2.62 : 2.98, 0.09, "glass/black");
+        kit.bar(p, w + x - 0.4, w + x + 0.4, 1, x ? 2.62 : 2.98, 0.09, "plain/black");
       }
       kit.arch([l, f], [r, f], { at: w, foot: eave, wide: 4, high: 3.5, thick: 0.25, out: 0.1, skin: "plain/" + trim, sides: 12, head: 1 });
     });
