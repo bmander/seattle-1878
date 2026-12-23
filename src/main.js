@@ -409,7 +409,7 @@ async function init() {
   if (params.get("ccd") === "0") $("film").checked = false;
   // index.html has decided whether this visit opens on the print.
   if (document.querySelector("main").classList.contains("overlooking"))
-    opening = overlook({ reduced: reducedMotion.matches, onSpot: land });
+    opening = overlook({ onSpot: land });
   else $("loading").hidden = false;
   let loaded = 0, loads = 0;
   const step = (load) => {

@@ -63,16 +63,16 @@ void main(){
   };
 }
 
-export function overlook({ reduced, onSpot }) {
+export function overlook({ onSpot }) {
   const main = document.querySelector("main"), layer = $("overlook"), marker = $("spotMarker");
   const img = $("sheet"), canvas = $("sheetInk");
-  let world, ink = null, start = null, develop = 0, state = "print", buttons = [];
+  let world, ink = null, last = null, develop = 0, state = "print", buttons = [];
   // The spot under the pointer, where the pointer was for it, and where it has gone since.
   let hover = null, seen = null, moved = null;
   // Squares of four metres with nowhere to stand near them, mostly on the bay.
   const barred = new Set();
   // The print moves to its canvas while the town is still loading.
-  const inked = reduced ? Promise.resolve() : img.decode()
+  const inked = img.decode()
     .then(() => createImageBitmap(img))
     .then((bitmap) => {
       if (state !== "closed") ink = sheet(canvas, bitmap);
@@ -217,7 +217,7 @@ export function overlook({ reduced, onSpot }) {
   layer.onclick = (e) => {
     if (e.target !== layer) return;
     // During the sweep a click only shows the whole model at once.
-    if (state === "sweep") start = -Infinity;
+    if (state === "sweep") develop = 1;
     if (state !== "open") return;
     // Clicks come in whole pixels, which are metres of ground here. Keep the spot shown.
     if (!hover || Math.hypot(e.clientX - seen[0], e.clientY - seen[1]) > 2) point(e.clientX, e.clientY);
@@ -260,12 +260,14 @@ export function overlook({ reduced, onSpot }) {
         moved = null;
       }
       if (state !== "sweep") return null;
-      start ??= now;
-      if (ink || develop) develop = clamp((now - start) / SWEEP, 0, 1);
-      else develop = 1;
+      // A slow frame, such as the first of the model, holds the sweep up and cuts nothing out of it.
+      develop = Math.min(1, develop + clamp(now - (last ?? now), 0, 100) / SWEEP);
+      last = now;
       if (develop > .3) main.classList.add("developed");
       if (develop > GONE) clear();
-      else ink.draw(develop);
+      else if (ink) ink.draw(develop);
+      // Without a canvas the whole print fades at once.
+      else img.style.opacity = 1 - develop / GONE;
       if (develop === 1) {
         state = "open";
         $("overlookLoad").hidden = true;
