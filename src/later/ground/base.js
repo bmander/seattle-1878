@@ -25,8 +25,17 @@ export function base(walked, city) {
     return most;
   }
   const dock = (x, y) => docks.some(([l, b, r, t]) => x >= l && x <= r && y >= b && y <= t);
-  // Dry ground, or null over water.
+  // Dry ground, or null over water. Neighbouring faces ask for the same corners.
+  const seen = new Map();
   function ground(x, y) {
+    const key = Math.round(x * 1000) * 1e8 + Math.round(y * 1000);
+    let z = seen.get(key);
+    if (z !== undefined) return z;
+    if (seen.size > 60000) seen.clear();
+    seen.set(key, (z = find(x, y)));
+    return z;
+  }
+  function find(x, y) {
     let z = walked.height(x, y);
     if (z === null || !Number.isFinite(z)) return null;
     // The walk calls all of the bay this high where no wharf is.

@@ -12,7 +12,7 @@ import * as T from "three";
 import { bytes } from "../city.js";
 import { clearing, dig, felled, lay, lift, TRENCH } from "../clearing.js";
 import { base, SEA } from "./ground/base.js";
-import { build, squares } from "./ground/mesh.js";
+import { squares, steps } from "./ground/mesh.js";
 import { unpack } from "./ground/pack.js";
 import { plan as draw, SQUARE } from "./ground/plan.js";
 import { materials } from "./ground/shader.js";
@@ -33,6 +33,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
     begun = performance.now();
   }));
   const looks = materials(viewer.material.uniforms), group = new T.Group();
+  viewer.scene.add(group);
   group.name = "Later ground";
   for (const square of all) square.middle = [(square.i + 0.5) * SQUARE, (square.j + 0.5) * SQUARE];
   // A box along x and a prism of six sides, one metre each.
@@ -64,8 +65,13 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
     g.instanceCount = rows.count;
     return mesh(kind, g, look, square, sphere);
   }
-  function raise(square) {
-    const made = build(square, plan);
+  // Works on a square until the time is up. True once it stands.
+  function raise(square, until = Infinity) {
+    square.work ??= steps(square, plan);
+    let made = square.work.next();
+    while (!made.done && performance.now() < until) made = square.work.next();
+    if (!made.done) return false;
+    made = made.value, square.work = null;
     square.group = new T.Group();
     const [x, y] = square.middle, z = Number.isFinite(made.low) ? (made.low + made.high) / 2 : 0;
     const sphere = new T.Sphere(new T.Vector3(x, z, -y), Math.hypot(SQUARE * 0.76, (made.high - made.low) / 2 + 15));
@@ -90,6 +96,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
     }
     square.near = square.near.filter(Boolean), square.mid = square.mid.filter(Boolean);
     group.add(square.group);
+    return true;
   }
   function raze(square) {
     for (const m of square.group.children) {
@@ -121,11 +128,11 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
     }
     wanted.sort((p, q) => p.far - q.far);
     // The squares at the feet at once, others as time allows.
-    const begun = performance.now();
+    const until = performance.now() + (viewer.software ? 40 : 7);
     for (const square of wanted) {
-      if (square.far > 60 && performance.now() - begun > (viewer.software ? 40 : 7)) waiting++;
+      if (square.far > 60 && performance.now() > until || !raise(square, square.far > 60 ? until : Infinity)) waiting++;
       else {
-        raise(square), built++;
+        built++;
         for (const m of square.near) m.visible = square.far < NEAR;
         for (const m of square.mid) m.visible = square.far < MID;
       }

@@ -80,7 +80,9 @@ vec3 boards(vec2 p,float wide,float size,float seed,float grit,vec3 wood){
  float far=smoothstep(.2,1.1,fwidth(row));
  float tint=mix(hash(vec2(id,floor(end)+seed)),.5,far);
  float fibre=mix(noise(p*vec2(31.,1.6)+seed),.5,smoothstep(.01,.06,fwidth(p.x)));
- float wet=smoothstep(.41,.86,noise(at.xy*vec2(.31,.57))+.24*grit);
+ float wet=smoothstep(.33,.95,noise(at.xy*vec2(.31,.57))+.24*grit);
+ // From afar the wet places run into one.
+ wet=mix(wet,.36,.85*smoothstep(50.,320.,length(vec3(at.x,at.z,-at.y)-cameraPosition)));
  vec3 col=wood*(.46+.46*tint+.41*fibre+.32*grit);
  col+=vec3(.03,.038,.063)*wet*(.34+fibre)*(.7+.3*tint);
  // A knot or a split here and there.

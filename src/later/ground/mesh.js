@@ -111,7 +111,15 @@ function lamps(plan) {
   return out;
 }
 
+// All of a square at once, or in small steps so that no picture waits for it.
 export function build(square, plan) {
+  const work = steps(square, plan);
+  for (;;) {
+    const { done, value } = work.next();
+    if (done) return value;
+  }
+}
+export function* steps(square, plan) {
   const { ground } = plan, west = square.i * SQUARE, south = square.j * SQUARE;
   // position, metres along and across, look, life
   const faces = new Rows(3, 2, 4, 2), index = [];
@@ -143,6 +151,7 @@ export function build(square, plan) {
     return x >= west && x < west + SQUARE && y >= south && y < south + SQUARE;
   });
   for (const zone of square.zones) {
+    yield;
     const { origin: [ox, oy], dir: [u, v], mat } = zone, arc = zone.arc ?? 0, seed = zone.id % 251;
     const tall = heights.get(zone) ?? new Map();
     const z = (x, y) => {
@@ -151,6 +160,7 @@ export function build(square, plan) {
       return tall.get(key);
     };
     for (const piece of plan.pieces(zone)) {
+      yield;
       const { start, end } = piece;
       for (const part of inside(piece.poly)) {
         // A deck and a street at a height of its own over the bay are flat.
@@ -194,6 +204,22 @@ export function build(square, plan) {
         const o = i ? a : b;
         return plan.beside(x + p + (o[0] - x) * 0.02, y + q + (o[1] - y) * 0.02, zone, ...year);
       });
+      if ((other[0] === null) !== (other[1] === null) && l > 0.12) {
+        // The neighbour ends on the way along this edge. Each part for itself.
+        let lo = 0, hi = 1;
+        while ((hi - lo) * l > 0.03) {
+          const m = (lo + hi) / 2, there = plan.beside(a[0] + (b[0] - a[0]) * m + p, a[1] + (b[1] - a[1]) * m + q, zone, ...year);
+          if ((there === null) === (other[0] === null)) lo = m;
+          else hi = m;
+        }
+        const f = (lo + hi) / 2;
+        if (f * l > 0.05 && (1 - f) * l > 0.05) {
+          const c = a.map((v, i) => v + (b[i] - v) * f);
+          skirt(zone, a, c, mark, start, end);
+          skirt(zone, c, b, mark, start, end);
+          return;
+        }
+      }
       if (other[0] !== null || other[1] !== null) {
         const [h, k] = [a, b].map((c, i) => c[2] - (other[i] ?? other[1 - i]));
         if (max(h, k) < 0.02 && min(h, k) > -0.02) return;
@@ -252,6 +278,7 @@ export function build(square, plan) {
     post(x + 0.2 * (chance(x, y) - 0.5), y + 0.2 * (chance(y, x) - 0.5), max(foot - 0.4, SEA - 1.6), z - 0.36, r * (0.85 + 0.3 * chance(x, y, 3)), P.pile, start, end);
   }
   for (const zone of square.zones) {
+    yield;
     if (zone.kind === "deck" && zone.piles !== false && !done.has(zone.body)) {
       done.add(zone.body);
       const { ring, dir: [u, v], origin: [ox, oy], start, end } = zone;
@@ -290,7 +317,10 @@ export function build(square, plan) {
     }
   }
 
-  for (const [track, from, to, k] of square.tracks) rails(track, from, to, k);
+  for (const [track, from, to, k] of square.tracks) {
+    yield;
+    rails(track, from, to, k);
+  }
   function rails(track, from, to, k) {
     const { record } = track, wide = { standard: 1.435, narrow: 0.914, cable: 1.067, electric: 1.067, horse: 1.067 }[record.gauge] ?? 1.435;
     const a = track.at(from), b = track.at(to), m = track.at((from + to) / 2);
@@ -401,6 +431,7 @@ export function build(square, plan) {
   }
 
   for (const [wall, from, to] of square.walls) {
+    yield;
     const a = wall.at(from), b = wall.at(to), top = (c) => (typeof wall.level === "number" ? wall.level : wall.level?.[min(c[4], wall.level.length - 1)] ?? ground.bottom(c[0], c[1]) + (wall.record.height ?? 1.5));
     const n = max(1, ceil((to - from) / 4));
     for (let k = 0; k < n; k++) {
@@ -415,6 +446,7 @@ export function build(square, plan) {
   // Poles stand a while with fewer arms than they have at last.
   const armAt = (pole, i) => pole.z + pole.high - 0.45 - 0.62 * i;
   for (const pole of square.poles) {
+    yield;
     const { x, y, u, v, z, start, end, arms, high: tall } = pole;
     if (!(end > start)) continue;
     post(x, y, z - 1.2, z + tall, 0.15, P.pole, start, end);
@@ -437,6 +469,7 @@ export function build(square, plan) {
     }
   }
   for (const { x, y, z, start, end } of square.lamps) {
+    yield;
     post(x, y, z - 0.2, z + 3.1, 0.06, P.iron, start, end);
     post(x, y, z - 0.05, z + 0.7, 0.11, P.iron, start, end, "near");
     beam([x, y, z + 3.1], [x, y, z + 3.52], 0.24, 0.24, P.lamp, start, end, "mid");
@@ -444,6 +477,7 @@ export function build(square, plan) {
   }
   // What yards.js planted and fenced.
   for (const [kind, x, y, a, b, start, end] of square.yards) {
+    yield;
     const at = (p, q) => ground.ground(p, q);
     const z = at(x, y);
     if (z === null) continue;

@@ -178,9 +178,14 @@ function within(ring, x, y) {
   return odd;
 }
 
-export function pack(root = ".") {
-  let records = read(root + "/later/ground");
-  // Until the surveys of the streets are in, a small one of our own.
-  if (!records.length) records = JSON.parse(readFileSync(new URL("./sample.json", import.meta.url), "utf8"));
+// GROUND=sample takes the made-up ground of sample.json, GROUND=mixed only the kinds of it
+// that nobody has surveyed. Both are for trying things out and never for a release.
+export function pack(root = ".", how = process.env.GROUND) {
+  let records = how === "sample" ? [] : read(root + "/later/ground");
+  if (how) {
+    const known = new Set(records.map((r) => r.kind + (r.kind === "rail" && ["cable", "electric"].includes(r.gauge) ? " in the street" : "")));
+    records = records.concat(JSON.parse(readFileSync(new URL("./sample.json", import.meta.url), "utf8")).filter((r) => r.id !== "sa-railroad" || how === "sample")
+      .filter((r) => !known.has(r.kind + (["cable", "electric"].includes(r.gauge) ? " in the street" : ""))));
+  }
   return gzipSync(bake(records, read(root + "/later/records")), { level: 9 });
 }

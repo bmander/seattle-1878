@@ -594,6 +594,7 @@ async function init() {
   $("loading").hidden = true;
   if (params.has("debug"))
     window.study = {
+      when,
       viewer,
       cameras,
       city,

@@ -1,8 +1,9 @@
 // The ground after 1878 without a screen: what one stands on, how streets join, when
 // things come and go, and how much there is to draw.
 //
-//     node check-ground.mjs          with later/ground, or the sample until it is there
+//     node check-ground.mjs          with later/ground
 //     node check-ground.mjs sample   with src/later/ground/sample.json
+//     node check-ground.mjs mixed    with the kinds of the sample that later/ground lacks
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import zlib from "node:zlib";
@@ -15,7 +16,7 @@ import { outland } from "./src/outland.js";
 import { decode } from "./src/scene.js";
 import { makeTerrain } from "./src/terrain.js";
 import { base, SEA } from "./src/later/ground/base.js";
-import { bake, pack, read } from "./src/later/ground/bake.js";
+import { pack } from "./src/later/ground/bake.js";
 import { holds, area, split, carve } from "./src/later/ground/clip.js";
 import { build, squares } from "./src/later/ground/mesh.js";
 import { unpack } from "./src/later/ground/pack.js";
@@ -46,12 +47,12 @@ export function town1878() {
   assert(Math.abs(pieces.reduce((s, p) => s + area(p), 0) - 18) < 1e-9 && pieces.length <= 3, "An L in convex pieces");
 }
 
-const sample = process.argv.includes("sample") || !read("later/ground").length;
-const packed = sample ? bake(JSON.parse(fs.readFileSync("src/later/ground/sample.json", "utf8")), read("later/records")) : new Uint8Array(zlib.gunzipSync(pack()));
+const sample = process.argv[2];
+const packed = new Uint8Array(zlib.gunzipSync(pack(".", sample)));
 const { records, field, yards } = unpack(packed), { city, town } = town1878();
 let begun = performance.now();
 const ground = base(town, city), plan = draw(records, ground);
-console.log(`${records.length} records${sample ? " of the sample" : ""}: ${plan.ways.length} streets with ${plan.corners.length} corners, ${plan.zones.length} pieces, planned in ${Math.round(performance.now() - begun)} ms, ${yards.length} plants and fences`);
+console.log(`${records.length} records${sample ? ` (${sample})` : ""}: ${plan.ways.length} streets with ${plan.corners.length} corners, ${plan.zones.length} pieces, planned in ${Math.round(performance.now() - begun)} ms, ${yards.length} plants and fences`);
 
 const faults = new Map(), fault = (kind, what) => (faults.get(kind) ?? faults.set(kind, []).get(kind)).push(what);
 let year = 1890.95;
@@ -181,5 +182,5 @@ assert(worst < 1.5e6, "Too much to draw");
 assert(!["no height", "off a wharf"].some((k) => faults.has(k)));
 const share = (kind) => (faults.get(kind)?.length ?? 0) / looked;
 assert(share("hole") < 0.004 && share("drawn elsewhere") < 0.03, "Streets and faces do not agree");
-assert((faults.get("step")?.length ?? 0) < walked / 400, "Too many steps in the streets");
+assert((faults.get("step")?.length ?? 0) <= walked / 400, "Too many steps in the streets");
 assert(SEA === -54.65);

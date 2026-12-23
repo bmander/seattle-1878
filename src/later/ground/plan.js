@@ -374,7 +374,7 @@ export function plan(records, ground) {
     const day = min(end - 0.01, max(start, FROM) + 0.3);
     let best = null, high = 0;
     for (const z of index.at(x, y)) {
-      if (z === zone || z.kind === "cross" || !(z.start <= day && day < z.end) || (best && z.rank < best.rank) || !holds(z.poly, x, y)) continue;
+      if (z === zone || !(z.start <= day && day < z.end) || (best && z.rank < best.rank) || !holds(z.poly, x, y)) continue;
       best = z, high = z.z(x, y);
     }
     return best && high;
