@@ -13,14 +13,14 @@ Of the 266 sites, 235 stand on 1 May 1878, 160 on the eve of the fire of 1889, 8
 | Denny and Frye home | S072 | about 1855 | 1883 | Moved away in the autumn of 1883 for Frye’s Opera House. |
 | Plummer home | S432 | 1859 | 1889 | Burned. |
 | Territorial University | S370 | 1861 | 1908 | On all three maps. One article gives 1910 for the end. |
-| Terry home | S217 | 1864 or 1865 | after 1893 | Turned a quarter to face James and moved one lot, between the maps of 1884 and 1888. |
+| Terry home | S217 | 1864 or 1865 | 1906 or 1907 | Turned a quarter to face James and moved one lot, between the maps of 1884 and 1888. |
 | Occidental Hotel, of wood | S141 | about 1865 | 1883 | Replaced by the brick hotel with a mansard roof. |
 | Yesler Hall | S202 | 1865 | 1889 | Burned. |
-| Denny home at Union | S260 | 1865 or 1866 | after 1893 | Enlarged by 1888. |
+| Denny home at Union | S260 | 1865 or 1866 | 1907 | Enlarged by 1888. |
 | Yesler’s steam mill | S099 | 1868 or 1869 | 26 July 1879 | Burned with the shops at the head of the wharf. |
 | Brown Church | R251, S001 | 1864 or 1865 | 1883 | A second storey and a mansard roof in the summer of 1872. Replaced by a larger church in 1883. |
 | Third Avenue schoolhouse | S000 | August 1870 | 1883 | Closed, sold and moved to Front and Virginia. |
-| Our Lady of Good Help | S306 | 1870 | after 1893 | Wings added in 1882. The fire of 1889 spared it. |
+| Our Lady of Good Help | S306 | 1870 | 1904 | Wings added in 1882. The fire of 1889 spared it. |
 | Coal wharf at Pike Street | S698 | 1872 | about 1884 | Out of use from 1878. Bare piles about 1881. |
 | Plymouth Church | S002 | 24 August 1873 | after 1893 | The congregation left about 1891. Then Olympic Hall. |
 | Gas works | S450 | 1873 | by 1888 | Gas was first lit on the last night of 1873. A brick plant replaced the first one. |
