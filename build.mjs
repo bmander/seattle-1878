@@ -61,7 +61,7 @@ write(
   dir + "index.html",
   html.replace("<script>/*APP*/</script>", `<script src="${versioned("viewer.js")}"></script>`),
 );
-for (const folder of ["sound", "coast", "survey", "distance"])
+for (const folder of ["sound", "coast", "survey", "distance", "overlook"])
   cpSync("public/" + folder, dir + folder, { recursive: true });
 
 // Share the decoded walking surfaces with the street section. Embed the

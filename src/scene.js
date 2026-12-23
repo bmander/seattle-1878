@@ -1,5 +1,6 @@
 import { walkFov } from "./viewHash.js";
 import { photoLens, travel } from "./photoGeometry.js";
+import { bendMap, descend } from "./overlook.js";
 import { streetField } from "./streetField.js";
 import { horizon, wharfSkyline } from "./horizon.js";
 import { builtLater } from "./beacon.js";
@@ -362,6 +363,12 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     shadeContacts: { value: true },
     pixel: { value: new T.Vector2() },
     amount: { value: 1 },
+    // The opening from the point of view of the print, in overlook.js.
+    develop: { value: 1 },
+    bend: { value: 0 },
+    bendMap: { value: bendMap() },
+    sheet: { value: new T.Vector4(0, 0, 1, 1) },
+    margin: { value: 1 },
   };
   pass.add(
     new T.Mesh(
@@ -406,7 +413,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     camera.clearViewOffset();
     camera.aspect = canvas.clientWidth / (canvas.clientHeight || 1);
     const panorama =
-      pose.y > 88 ||
+      !!pose.overlook || pose.y > 88 ||
       [74, 79, 22, 75, 13, 14, 16, 12, 20, 27, 56, 90, 23, 25, 44, 47, 58, 18, 28, 30, 35, 17, 76, 10, 57, 42].includes(
         pose.photo?.j,
       );
@@ -417,7 +424,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       ? panorama
         ? 1
         : 0
-      : pose.overhead ? 1 : T.MathUtils.smoothstep(pose.y, 88, 244);
+      : pose.overhead || pose.overlook ? 1 : T.MathUtils.smoothstep(pose.y, 88, 244);
     material.uniforms.acrossLivery.value = pose.photo?.j === 18 && material.uniforms.earlyMill.value;
     material.uniforms.hillCut.value =
       [1, 21].includes(pose.photo?.j) && document.getElementById("cutaway").checked;
@@ -435,7 +442,9 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     camera.far = panorama ? 2250 : 1800;
     material.uniforms.cutaway.value =
       pose.photo?.j === 56 && document.getElementById("cutaway").checked;
-    if (pose.photo) {
+    if (pose.overlook) {
+      photoLens(camera, pose.overlook, pose.overlook.box);
+    } else if (pose.photo) {
       const q = pose.photo;
       photoLens(camera,q,q.box);
       // AB is inside the campus cupola. Clip just the nearby railing and posts.
@@ -474,16 +483,34 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       camera.near = beyond ? 0.3 : 1.2;
       camera.far = 205000;
     }
+    // From the height of the print the town and the relief share their depths.
+    const aloft = pose.overlook ? 1 : flight?.overlook ? 1 - flight.t : 0;
+    if (aloft) {
+      shared = true;
+      camera.near = pose.overlook ? 200 : Math.max(.3, 200 * (1 - flight.t) ** 5);
+      camera.far = 205000;
+      material.uniforms.visibility.value = Math.max(material.uniforms.visibility.value, T.MathUtils.smoothstep(aloft, .1, .5));
+    }
     const clearCupola = pose.photo?.j === 10 && document.getElementById("cutaway").checked;
     const atStrand = strandBounds && pose.x >= strandBounds[0] && pose.x <= strandBounds[1] &&
       pose.y >= strandBounds[2] && pose.y <= strandBounds[3];
     for (const m of campus)
       m.visible =
-        (panorama || (pose.x > -330 && pose.y > -325) || atStrand) && !(clearCupola && m.name === "Woodland");
+        (panorama || aloft || (pose.x > -330 && pose.y > -325) || atStrand) && !(clearCupola && m.name === "Woodland");
     camera.updateProjectionMatrix();
-    if(flight) travel(camera,flight);
-    cameras?.draw(!pose.walk || !!pose.photo || !!flight);
-    const surface = moving ? motionTarget : target;
+    uniforms.bend.value = uniforms.margin.value = 1;
+    if (pose.overlook) {
+      uniforms.margin.value = pose.overlook.margin;
+      uniforms.sheet.value.set(...pose.overlook.frame);
+    } else if (flight?.overlook) {
+      descend(camera, flight);
+      uniforms.bend.value = 1 - T.MathUtils.smoothstep(flight.t, 0, .45);
+    } else {
+      uniforms.bend.value = 0;
+      if(flight) travel(camera,flight);
+    }
+    cameras?.draw(!!pose.overlook || !pose.walk || !!pose.photo || !!flight);
+    const surface = moving && !flight?.overlook ? motionTarget : target;
     uniforms.capture.value = surface.texture;
     uniforms.shadeContacts.value = !moving;
     uniforms.sceneDepth.value = moving ? null : target.depthTexture;
@@ -492,7 +519,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     const u = material.uniforms;
     u.seaPass.value = 0;
     u.seaTime.value = performance.now() * 0.00037;
-    if (!flight && pose.walk && !pose.photo && ((pose.x < -370 && pose.y < -282) || (atStrand && pose.x < -345))) {
+    if (!flight && pose.walk && !pose.photo && !pose.overlook && ((pose.x < -370 && pose.y < -282) || (atStrand && pose.x < -345))) {
       mirror.copy(camera);
       mirror.layers.disable(1);
       mirror.position.y = 2 * -54.65 - camera.position.y;
@@ -514,5 +541,11 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     uniforms.amount.value = pose.photo ? 0 : effect;
     renderer.render(pass, screen);
   }
-  return { material, poses, draw, resize, scene, camera, renderer, terrain, software };
+  // The same picture again, further along the way from the print.
+  function develop(share) {
+    uniforms.develop.value = share;
+    renderer.setRenderTarget(null);
+    renderer.render(pass, screen);
+  }
+  return { material, poses, draw, develop, resize, scene, camera, renderer, terrain, software };
 }

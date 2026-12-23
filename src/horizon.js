@@ -45,7 +45,8 @@ float noise(vec2 p){
 `;
 export const air = `
 vec3 mist(vec3 col,vec3 delta,float level) {
- float d=length(delta);
+ // The evening haze lies low. Seen from the height of the print the air is clear.
+ float d=length(delta)*mix(1.,.12,smoothstep(95.,200.,cameraPosition.y));
  float w=dot(normalize(delta.xz+vec2(.0001)),vec2(-.84339,-.5373));
  float strand=.5+.5*sin(level*.046+sin(delta.x*.00064)*1.8+sin(delta.z*.0012));
  float basin=exp(-abs(level-46.)*.022);
@@ -613,6 +614,9 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     if (!shared) camera.near = 1.2;
     camera.far = 205000;
     camera.updateProjectionMatrix();
+    // In flight the lens of the eye lies between two others, off its own numbers.
+    for (const k of [0, 5, 8, 9]) camera.projectionMatrix.elements[k] = eye.projectionMatrix.elements[k];
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     sea.visible = world.seaPass.value >= 0;
     renderer.render(scene, camera);
     if (!shared) renderer.clearDepth();

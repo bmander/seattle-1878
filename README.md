@@ -15,6 +15,13 @@ Open [the walk](http://127.0.0.1:3000/) or [Main Street at South Second](http://
 
 The Three.js viewer lives in `src/`. Edit the Python building generators and `register.json` to revise the city. See [Build and check](#build-and-check) for regeneration. The early Blender studies and working research archive are stored separately.
 
+
+### The opening
+
+The walk opens on [E. S. Glover's print of 1878](https://www.loc.gov/item/75696660/). When the town has loaded, the model takes the place of the print from the same point of view, first in ink on paper and then in its own colours. Choose a numbered landmark or any spot in the town to go down to the street. A click during the change skips to the end of it. Links with a place, a photograph or a view go straight there, and `?intro=0` starts at the university as before.
+
+`python3 overlook.py` finds the camera. It fits one to the street corners in `glover/ties*.json` and to the horizon that Glover drew, in `overlook.json`. The nearest one stands about 260 m above the bay and 2 km offshore. Glover drew no true perspective, so his corners lie a median of 157 pixels from that camera on a scan 9536 pixels wide. The script stores a smooth correction, which leaves 104. `src/overlook.js` bends the first picture of the model by that much and lets go of it on the way down. The script writes `public/overlook/camera.json`, and `print.webp` if the scan is in `build/glover/`.
+
 ## Publish the walk
 
 Pushing to `main` runs [Publish Seattle 1878](https://github.com/bmander/seattle-1878/actions/workflows/pages.yml). The workflow installs the locked dependencies with Node.js 24, builds the viewer and runs the tests. Only a passing build can deploy `dist/` to [the live walk](https://bmander.github.io/seattle-1878/). Include the regenerated tiles and survey data in your commit when changing the Python models.

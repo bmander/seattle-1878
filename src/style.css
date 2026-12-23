@@ -37,7 +37,7 @@ main,
 #world {
   touch-action: none;
   cursor: grab;
-  background: url(university.jpg) center/cover;
+  background: #121924;
 }
 #world:active {
   cursor: grabbing;
@@ -1466,3 +1466,218 @@ header h1 {max-width:calc(93.4vw - 620px)}
 @media(hover:none) {#settings kbd {display:none}}
 @media(max-width:710px) {#settings {top:calc(max(17px,env(safe-area-inset-top)) + 52px)}}
 @media(max-height:520px) {#settings {top:64px;max-height:calc(100% - 72px)}}
+
+/* The opening, from Glover's print to the model. Ink on paper first, then the
+   light lettering of the walk. */
+#sheet,
+#sheetInk {
+  position: absolute;
+}
+/* sheetFrame() of overlook.js as lengths, so that the print stands in its place
+   before any script has run. */
+#sheet {
+  --high: 100vh;
+  --wide: max(100vw / 0.947, var(--high) * 1.606469 / 0.7985);
+  --tall: calc(var(--wide) / 1.606469);
+  width: var(--wide);
+  height: var(--tall);
+  left: clamp(100vw - 0.9735 * var(--wide), 50vw - 0.6 * var(--wide), -0.0265 * var(--wide));
+  top: clamp(var(--high) - 0.8385 * var(--tall), 0.5 * var(--high) - 0.56 * var(--tall), -0.04 * var(--tall));
+  max-width: none;
+  user-select: none;
+  background: #cdb78e;
+}
+@supports (height: 1dvh) {
+  #sheet {
+    --high: 100dvh;
+  }
+}
+#sheetInk {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+main.overlooking {
+  background: #cdb78e;
+}
+main.overlooking #world {
+  cursor: default;
+}
+.overlooking .hud,
+.overlooking #fade {
+  visibility: hidden;
+}
+.hud,
+#fade {
+  transition: opacity 0.7s;
+}
+.landing .hud,
+.landing #fade {
+  opacity: 0;
+}
+#overlook {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --ink: #2a2118;
+  --glow: #e3d3aecc;
+  --slip: #e6d6b0e0;
+}
+.developed #overlook {
+  --ink: #fff7e9;
+  --glow: #0a1220b0;
+  --slip: #101720c0;
+}
+.overlookTitle,
+.overlookFoot {
+  color: var(--ink);
+  text-shadow: 0 0 14px var(--glow), 0 0 4px var(--glow);
+  transition: color 0.5s, text-shadow 0.5s, background 0.5s;
+}
+.overlookTitle {
+  position: absolute;
+  left: 3.3%;
+  top: max(30px, env(safe-area-inset-top));
+}
+.overlookTitle .eyebrow {
+  color: inherit;
+}
+.overlookTitle p {
+  color: inherit;
+  margin: 0;
+  font-size: 13px;
+}
+.overlookTitle a {
+  color: inherit;
+  pointer-events: auto;
+  text-underline-offset: 3px;
+}
+.overlookFoot {
+  position: absolute;
+  left: 50%;
+  bottom: max(34px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(330px, 86%);
+  padding: 12px 20px 14px;
+  border-radius: 8px;
+  background: var(--slip);
+  text-align: center;
+  font-size: 14px;
+}
+#overlookLoad i {
+  display: block;
+  height: 2px;
+  margin-top: 11px;
+  background: color-mix(in srgb, var(--ink) 24%, transparent);
+}
+#overlookBar {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s;
+}
+#overlookPins button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  justify-content: flex-start;
+  gap: 7px;
+  font-size: 13px;
+  white-space: nowrap;
+  text-shadow: 0 0 5px #0a1220, 0 1px 3px #0a1220;
+  animation: pinIn 0.6s both;
+}
+#overlookPins button.left {
+  flex-direction: row-reverse;
+}
+#overlookPins b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 -12px;
+  border-radius: 50%;
+  background: #f0e2c0;
+  color: #2a2118;
+  font: 14px display, Georgia;
+  text-shadow: none;
+  box-shadow: 0 1px 6px #0a122099;
+}
+#overlookPins b::after {
+  content: "";
+  position: absolute;
+  width: 40px;
+  height: 40px;
+}
+#overlookPins span {
+  margin: 0 12px;
+}
+#overlookPins button.short span {
+  display: none;
+}
+#overlookPins button:is(:hover, :focus-visible) {
+  z-index: 2;
+  outline: 0;
+}
+#overlookPins button:is(:hover, :focus-visible) b {
+  background: var(--gold);
+  box-shadow: 0 0 0 3px #ffd69766;
+}
+#overlookPins button:is(:hover, :focus-visible) span {
+  display: inline;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: #101720ee;
+}
+@keyframes pinIn {
+  from {
+    opacity: 0;
+  }
+}
+#spotMarker {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+#spotMarker i {
+  position: absolute;
+  width: 26px;
+  height: 14px;
+  left: -13px;
+  top: -7px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  box-shadow: 0 0 6px #0a1220;
+}
+#spotMarker span {
+  position: absolute;
+  left: 0;
+  bottom: 15px;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  border-radius: 5px;
+  background: #101720e6;
+  color: #fff7e9;
+  font-size: 13px;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .overlookTitle,
+  .overlookFoot,
+  #overlookPins button {
+    transition: none;
+    animation: none;
+  }
+}

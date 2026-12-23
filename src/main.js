@@ -10,6 +10,7 @@ import { walkHit, landing } from "./hop.js";
 import { buildingInspector } from "./inspector.js";
 import { millPhase, millSettings } from "./mill.js";
 import { monitor } from "./monitor.js";
+import { descent, overlook } from "./overlook.js";
 import { placeName } from "./placeName.js";
 import { findPlace, landmarks } from "./places.js";
 import { createViewer } from "./scene.js";
@@ -28,7 +29,7 @@ const $ = (id) => document.getElementById(id),
   touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let comparison, oldPose, cameras, flight, inspector, wind, moveListener, settings;
+let opening, comparison, oldPose, cameras, flight, inspector, wind, moveListener, settings;
 let viewer,
   city,
   streamer,
@@ -137,6 +138,7 @@ function writeView() {
   }
 }
 function queueView() {
+  if (pose.overlook) return;
   const hash = viewHash(pose.photo ? oldPose : pose, aspect());
   if (hash === pendingHash) return;
   pendingHash = hash;
@@ -184,7 +186,7 @@ function frame(now) {
     flight.t = Math.min(1,(now-flight.start)/flight.duration);
     if(flight.t>=1) {
       flight=null;
-      document.querySelector('main').classList.remove('inFlight');
+      document.querySelector('main').classList.remove('inFlight','landing');
     }
     invalidate();
   }
@@ -206,6 +208,16 @@ function frame(now) {
       sn = Math.sin(pose.yaw),
       d = (dt * (k("shift") ? 5.6 : 2.5)) / Math.max(1, Math.hypot(f, r));
     move(d * (c * f + sn * r), d * (sn * f - c * r));
+  }
+  if (opening?.open) {
+    if (dirty) {
+      pose.overlook = opening.camera();
+      viewer.draw(pose, 0);
+      dirty = false;
+    }
+    if (opening.tick(now)) viewer.develop(opening.develop);
+    requestAnimationFrame(frame);
+    return;
   }
   if (dirty) {
     queueView();
@@ -304,7 +316,7 @@ function wire() {
   canvas.addEventListener(
     "wheel",
     (e) => {
-      if (flight || pose.photo || e.ctrlKey || e.metaKey || document.querySelector("dialog[open]")) return;
+      if (opening?.open || flight || pose.photo || e.ctrlKey || e.metaKey || document.querySelector("dialog[open]")) return;
       // Browsers report mouse wheels and trackpads in lines, pages or pixels.
       const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? canvas.clientHeight : 1;
       if (!e.deltaY) return;
@@ -314,7 +326,7 @@ function wire() {
     { passive: false },
   );
   input = walkInput(canvas, {
-    enabled: () => !flight && !pose.photo && pose.walk,
+    enabled: () => !opening?.open && !flight && !pose.photo && pose.walk,
     hover: cameras.hover,
     zoom: () => pose.zoom,
     setZoom(value) {
@@ -344,6 +356,7 @@ function wire() {
     },
   });
   window.onkeydown = (e) => {
+    if (opening?.open && !["m", "f"].includes(e.key.toLowerCase())) return;
     if(flight && !flight.hop)return;
     if (!e.repeat && e.key.toLowerCase() === "p" && !document.querySelector("dialog[open]")) {
       if(e.shiftKey)comparison.related();
@@ -379,9 +392,31 @@ function wire() {
   };
   if (params.get("ui") === "0") ui();
 }
+// Down from the print to a spot in the town.
+function land(place) {
+  const from = viewer.camera.clone(), { margin } = opening.camera();
+  pose.overlook = null;
+  stand(place);
+  if (!reducedMotion.matches) {
+    flight = descent(from, margin, pose);
+    document.querySelector("main").classList.add("inFlight");
+  } else document.querySelector("main").classList.remove("landing");
+  invalidate();
+}
+// A link to a place, a photograph or a view goes straight there.
+const direct = ["place", "stop", "photo", "site", "map", "spot"].some((k) => params.has(k)) ||
+  params.get("ui") === "0" || params.get("intro") === "0" || !!parseView(location.hash);
 async function init() {
   settings = settingsMenu();
   if (params.get("ccd") === "0") $("film").checked = false;
+  if (direct) document.querySelector("main").classList.remove("overlooking");
+  else opening = overlook({ reduced: reducedMotion.matches, onSpot: land });
+  $("overlook").hidden = $("sheet").hidden = direct;
+  $("loading").hidden = !direct;
+  // The bar follows the bytes as they come.
+  let loaded = 0;
+  const total = 8;
+  const step = (load) => load.then((data) => (opening?.status("Building the town of 1878…", ++loaded / total), data));
   const [grounds, base, info, shore, ranges, slope, probe] = await Promise.all([
     ...[
       "grounds.bin",
@@ -390,8 +425,8 @@ async function init() {
       "distance/shore.gz",
       "distance/ranges.gz",
       "distance/beacon.gz",
-    ].map((u) => bytes(u)),
-    new TextureLoader().loadAsync("distance/clouds.jpg"),
+    ].map((u) => step(bytes(u))),
+    step(new TextureLoader().loadAsync("distance/clouds.jpg")),
   ]);
   city = JSON.parse(new TextDecoder().decode(info));
 
@@ -509,6 +544,14 @@ async function init() {
   new ResizeObserver(resize).observe(canvas);
   canvas.addEventListener("webglcontextrestored", resize);
   $("loading").hidden = true;
+  if (opening) {
+    opening.status("Laying the town over the print…", 1);
+    await opening.ready({
+      canvas,
+      terrain: () => terrain,
+      name: ([x, y]) => placeName({ x, y, z: terrain.height(x, y) }, terrain),
+    });
+  }
   if (params.has("debug"))
     window.study = {
       viewer,
@@ -524,5 +567,6 @@ async function init() {
 }
 init().catch((e) => {
   console.error(e);
+  $("loading").hidden = false;
   $("loading").textContent = "Unable to start the walk. Check WebGL 2 and reload this page.";
 });
