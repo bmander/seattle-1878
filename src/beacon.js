@@ -13,9 +13,9 @@ const later = { AS: "shore", AT: "shore", AQ: "shore", U: "shore", AU: "logged" 
 const after1879 = new Set(["AS", "AT", "AQ", "AU", "U", "AL", "AC", "T", "R", "O", "J", "Z"]);
 export const builtLater = (photo) => after1879.has(photo?.letter);
 // In the walk the date decides. The trestle came in 1877, the line on the shore by 1880.
-// AU is not dated closely. That the slope was logged by 1884 is a guess.
+// AT has the forest in October 1880, AU the logged slope in 1882.
 export const slopeState = (photo, year = 1878.33) => photo ? later[photo.letter] ?? "1878"
-  : year < 1870 ? "empty" : year < 1877 ? "early" : year < 1880 ? "1878" : year < 1884 ? "shore" : "logged";
+  : year < 1870 ? "empty" : year < 1877 ? "early" : year < 1880 ? "1878" : year < 1882 ? "shore" : "logged";
 
 export function beacon(data, scene, skyShader, ground, houses = []) {
   const nl = data.indexOf(10);

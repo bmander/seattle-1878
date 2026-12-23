@@ -56,7 +56,7 @@ export function partGap(site, [x, y, w, d, angle, shear = 0], px, py) {
 export function buildingAt(hit, city, early) {
   if (!hit?.face) return null;
   const mill = city.place.millPhases;
-  const active = (s) => (!early || !mill.laterIds.includes(s.id)) && lives.alive(lives.number(s.id));
+  const active = (s) => mill.early.includes(s) || ((!early || !mill.laterIds.includes(s.id)) && lives.alive(lives.number(s.id)));
   const id = pickedSite(hit);
   if (id) return city.inventory.find((s) => s.id === id && active(s)) || null;
 

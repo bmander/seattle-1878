@@ -419,13 +419,16 @@ def dock_pile(x,y,r,top):
  u,v=pioneer_place.local(x,y)
  if -41<u<40 and v<-11:return
  chunk(x,y,1);pole(39,(x,y,-55.3),(x,y,top),r,.17)
+# The planks of Mill Street and Pioneer Place are a street, and came back after the fire.
+def pier(x,y):return owners.of('street:mill' if x>-400 and y<-535 else 'wharf:yesler')
 def wharf(x,y,w,d):
- owners.note('docks');docks.append([x-w/2,y-d/2,x+w/2,y+d/2]);chunk()
- dock_top(x,y,w,d,-51.65)
- for i in range(math.ceil(w/4)):
-  for j in range(math.ceil(d/5)):
-   X=x-w/2+.55+i*4;Y=y-d/2+.65+j*5
-   dock_pile(X,Y,.22,-52.)
+ with pier(x,y):
+  owners.note('docks');docks.append([x-w/2,y-d/2,x+w/2,y+d/2]);chunk()
+  dock_top(x,y,w,d,-51.65)
+  for i in range(math.ceil(w/4)):
+   for j in range(math.ceil(d/5)):
+    X=x-w/2+.55+i*4;Y=y-d/2+.65+j*5
+    dock_pile(X,Y,.22,-52.)
 owners.start('wharf:yesler')
 # F shows open beach below the log wall from Marion to Columbia, no deck.
 wharf(-329,(foreshore.DECK_END-604)/2,8,604+foreshore.DECK_END)
@@ -435,10 +438,11 @@ for i in range(42):
  x=-326-i*2-1
  y=interp(x,streets['roads'][13]['points'])
  lo=y-14;hi=y+(44 if x< -385 else 36)
- owners.note('docks');docks.append([x-1,lo,x+1,hi]);chunk();dock_top(x,(hi+lo)/2,2.01,hi-lo,-51.649)
- if i%2==0:
-  for j in [lo+.7,hi-.7]:
-   dock_pile(x,j,.21,-51.95)
+ with pier(x,(lo+hi)/2):
+  owners.note('docks');docks.append([x-1,lo,x+1,hi]);chunk();dock_top(x,(hi+lo)/2,2.01,hi-lo,-51.649)
+  if i%2==0:
+   for j in [lo+.7,hi-.7]:
+    dock_pile(x,j,.21,-51.95)
 owners.stop()
 # Local facade coordinates: u across the face, v into the building.
 def house(x,y,w,d,orient='S',stories=1,kind='',title='',color=None,peak=None,custom=None,parapet=None):

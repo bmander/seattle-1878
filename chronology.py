@@ -26,12 +26,11 @@ here = Path(__file__).resolve().parent
 folder = here/'chronology'
 MODEL, FIRE, END = 1878.42, 1889.43, 1893.5
 MAPS = {1884: 1884.6, 1888: 1888.27, 1893: 1893.5}
-# The later frontage on Mill took the place of the gables that P and AV show. Every shop of it changes on one date.
-FRONTAGE = 1870
-# The viewer shows these with the town of the 1880s, as in src/beacon.js. AU has the logged slope of Beacon
-# Hill, and Viewfinder has points of it as late as July 1887.
-LATE = {k: 1881 for k in ('AS', 'AQ', 'U', 'AL', 'AC', 'T', 'R', 'O', 'J', 'Z')} | {'AT': 1884, 'AU': 1887.5}
-LOGGED = 1884
+# The later frontage on Mill took the place of the gables that P of about 1872 shows. L has the shops in 1874.
+# Every shop of it changes on one date, which is a guess.
+FRONTAGE = 1873
+# Beacon Hill has its forest in AT of October 1880 and is bare in AU of 1882. The houses came with the clearing.
+LOGGED = 1882
 # Share of the houses of May 1878 that stood in a year, after the population of 1860, 1870, 1875 and 1880.
 GROWTH = ([1853, 1860, 1865, 1870, 1874, 1876, 1878.33], [0, .06, .14, .38, .6, .75, 1])
 
@@ -83,10 +82,6 @@ def cameras():
         else:
             w = q.get('window') or {}
             a, b, best, why = years(w.get('captured_at_lower')), years(w.get('captured_at_upper')), None, ''
-            if q['letter'] in LATE:
-                a = max(a or 0, 1880)
-                best = min(max(LATE[q['letter']] if a == 1880 else a, a), b or 9999)
-                why = 'It shows what was built after the walk of 1878.'
         if best is None:
             # The model is that of 1878, so of all possible dates take the one next to it.
             best = min(max(MODEL, a or 0), b or 9999)
@@ -260,7 +255,7 @@ def settle(life, key, spot):
     life = {k: v for k, v in life.items() if k != 'evidence'}
     took = life.pop('took', False)
     a, b = life.get('built') or [None, None]
-    guess = []
+    guess = life.pop('guessed', [])
     if life.get('start') is None and not (a is not None and b is not None and b-a < .6):
         if a is None or b is None or b <= MODEL+.01:
             low, high = (between(v, *GROWTH) for v in (max(a or 1853, 1853), min(b or MODEL, 1878.33)))
@@ -323,15 +318,13 @@ def apply(info):
             continue
         key = site['id']
         life = automatic(site, points, firsts.get(key))
-        if key in mill['laterIds']:
-            life |= dict(built=[1865, max(1870.1, min(life['built'][1], 1874))], start=FRONTAGE,
-                         why=life['why']+' P and AV show gables here before.')
         if key in hand:
             life = {k: v for k, v in life.items() if k in ('built', 'gone')} | hand[key] | dict(reasoned=True)
-        if site.get('later') and key not in hand:
-            # Drawn with the logged slope of Beacon Hill, and so not before it.
+        if key in mill['laterIds']:
+            life |= dict(start=FRONTAGE, why=life['why']+' P of about 1872 still has gables here.')
+        if site.get('later') and life.get('start') is None:
             life['start'] = min(LOGGED, life['built'][1])
-            life['why'] += ' That the slope was logged by 1884 is a guess.'
+            life['why'] += ' That the slope was logged by 1882 is a guess.'
         site['life'] = lives[key] = life = settle(life, key, site['parts'][0])
         # A guess gives way to the date at which the walk opens a photograph of it.
         for best in (cameras()[q]['best'] for q in site['matches']):
@@ -340,14 +333,14 @@ def apply(info):
             if 'end' in life.get('guess', ()) and life['end'] <= best < (life['gone'][1] or END):
                 life['end'] = round(best+.1, 2)
     for site in mill['early']:
-        site['life'] = lives[site['id']] = dict(built=[None, 1865], gone=[1865, 1874], start=1862, end=FRONTAGE, guess=['start', 'end'],
-                                                why='P and AV show it. The storefronts that took its place are in photographs of 1874.')
+        site['life'] = lives[site['id']] = dict(built=[None, 1865], gone=[1872.5, 1874.5], start=1862, end=FRONTAGE, guess=['start', 'end'],
+                                                why='In AV of 1865 and P of about 1872. L of 1874 has the storefronts that took its place.')
         site['life'] |= hand.get(site['id'], {})
     for key, thing in info.get('things', {}).items():
         x, y = thing['at']
         by = [lives[k] for k in thing.get('by', ()) if k in lives]
         row = prefix(key)
-        burnt = later.burnt(x, y) and not key.startswith(('beach', 'stumps'))
+        burnt = later.burnt(x, y) and not key.startswith(('beach', 'street', 'stumps'))
         if row:
             start, end = row.get('start'), row.get('end')
             thing.pop('why', None)
@@ -379,9 +372,9 @@ def check():
     info = json.load(gzip.open(here/'public/coast/index.gz'))
     hand, shots = written()
     known = {s['id'] for s in info['inventory'] if s.get('parts')} | {s['id'] for s in info['place']['millPhases']['early']}
-    for key in hand.keys()-known:
-        print(key, 'has a life, but is no building of the model')
-    register = {s['id']: s for s in json.loads((here/'register.json').read_text())}
+    register = {s['id'] for s in json.loads((here/'register.json').read_text())}
+    for key in sorted(hand.keys()-known-register):
+        print(key, 'has a life, but is not in the register')
     loose = []
     for site in info['inventory']:
         life = site.get('life')

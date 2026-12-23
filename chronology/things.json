@@ -1,6 +1,7 @@
 {
 "walk:front": {"name": "Front Street walk", "start": 1876.9, "why": "Front Street was raised and planked in 1876. The fire took the walk."},
 "wharf:yesler": {"name": "Yesler’s wharf", "start": 1854, "why": "The wharf grew from the first mill of 1853. Its outline here is that of 1878. The fire of 1889 took it."},
+"street:mill": {"name": "Mill Street and Pioneer Place", "why": "The planks of the street are drawn in every year. How they looked before the 1870s is not known, and they came back after the fire."},
 "wharf:commercial": {"name": "Wharves below Commercial Street", "start": 1874, "why": "The start is a guess. The fire of 1889 took them."},
 "wharf:king": {"name": "Wharf at King Street", "start": 1877, "why": "Built for the Seattle and Walla Walla Railroad, whose trains ran from 1877. The fire of 1889 took it."},
 "wharf:king-early": {"name": "First decks at King Street", "start": 1877, "end": 1880, "why": "Glover draws them in 1878. A photograph of October 1880 no longer has them."},

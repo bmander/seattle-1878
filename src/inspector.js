@@ -2,8 +2,36 @@ import { Vector3 } from "three";
 import { sites } from "./fitGeometry.js";
 import { evidence } from "./buildings.js";
 import { el, researchPanel, sourceLink, dates } from "./researchPanel.js";
+import { FIRST, LAST, lifeWords, span } from "./time.js";
 
-export function buildingInspector(camera, openPhoto) {
+// When it stood, in words. Each end is a button that takes the walk there.
+function years(life, goTo) {
+  const row = el("div", "lifeEnds"), { built, gone } = lifeWords(life), [start, end] = span(life);
+  const add = (text, year, hint) => {
+    if (!text) return;
+    const reached = goTo && year > FIRST && year < LAST, node = el(reached ? "button" : "span", "", text);
+    if (reached) {
+      node.title = hint;
+      node.onclick = () => goTo(year);
+    }
+    row.append(node);
+  };
+  add(built, start + 0.01, "See it in its first year");
+  add(gone, end - 0.01, "See it in its last days");
+  return row;
+}
+function reasons(life) {
+  const box = el("details", "lifeWhy"), guessed = life.guess ?? [];
+  box.append(el("summary", "", "How the dates are known"), el("p", "", life.why ?? ""));
+  if (guessed.length && !/guess/i.test(life.why))
+    box.append(el("p", "", (guessed.length > 1 ? "Both years are guesses" : `The year of its ${guessed[0]} is a guess`) + " within these bounds."));
+  for (const { from, what } of life.then ?? []) box.append(el("p", "", `${Math.floor(from)}: ${what}.`));
+  for (const source of life.sources ?? [])
+    box.append(/^https?:/.test(source) ? sourceLink(new URL(source).hostname.replace("www.", ""), source) : el("small", "", source));
+  return box;
+}
+
+export function buildingInspector(camera, openPhoto, goTo) {
   const panel = document.getElementById("building");
   const markers = document.getElementById("buildingPins");
   const main = panel.closest("main");
@@ -61,10 +89,12 @@ export function buildingInspector(camera, openPhoto) {
     const title = el("h2", "", site.name);
     title.id = "buildingName";
     heading.append(dismiss, expand, el("small", "", site.district + "  ·  " + site.id), title);
+    if (site.life) heading.append(years(site.life, goTo));
     const body = el("div", "buildingBody");
     body.id = "siteCameras";
     body.tabIndex = 0;
     const research = researchPanel(site, points, references, (i, id) => openPhoto(i, id, site));
+    if (site.life) research.append(reasons(site.life));
     const tabs = el("div", "buildingTabs");
     const read = el("button", "", "Research");
     const survey = el("button", "", points.length ? "Points & photos" : "Reference photos");

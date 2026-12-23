@@ -39,10 +39,12 @@ export function runs(packed = []) {
   for (let i = 0; i < packed.length; i += 2) for (let n = packed[i + 1]; n--;) out.push(packed[i]);
   return out;
 }
-// The dates that a photograph goes by.
-function loose(life) {
+// The dates that a photograph goes by. It never loses a building that was measured in it.
+function loose({ life, matches }, cameras = {}) {
   const [start, end] = span(life), guess = life.guess ?? [];
-  return [guess.includes("start") ? start - ROOM[0] : start, end !== FIRE && guess.includes("end") ? end + ROOM[1] : end];
+  const seen = Object.keys(matches ?? {}).map((letter) => cameras[letter]?.best).filter(Number.isFinite);
+  return [Math.min(guess.includes("start") ? start - ROOM[0] : start, ...seen),
+    Math.max(end !== FIRE && guess.includes("end") ? end + ROOM[1] : end, ...seen.map((year) => year + 0.01))];
 }
 export const thingSpan = ([start, end]) => [start ?? -Infinity, end === null || end >= LAST ? Infinity : end];
 
@@ -61,10 +63,10 @@ export const lives = {
     grow(Math.ceil(count / WIDE) + 8);
     for (const [i, id] of ids.entries()) {
       const site = sites.get(id), thing = city.things?.[id];
-      if (site?.life) put(i, span(site.life), loose(site.life));
+      if (site?.life) put(i, span(site.life), loose(site, city.cameras));
       else if (thing) {
         const [start, end] = thingSpan(thing.life ?? [null, null]);
-        const by = (thing.by ?? []).map((k) => sites.get(k)?.life).filter(Boolean).map(loose);
+        const by = (thing.by ?? []).map((k) => sites.get(k)).filter((s) => s?.life).map((s) => loose(s, city.cameras));
         // Ships, walks and trees were in the photographs before they had a date.
         put(i, [start, end], by.length ? [Math.min(...by.map((s) => s[0])), end === FIRE ? end : Math.max(...by.map((s) => s[1]))]
           : [-Infinity, end === FIRE ? end : Infinity]);
@@ -93,8 +95,8 @@ export const lives = {
 };
 grow(1);
 
-// Marks 64 and 128 part the photographs before and after 1880. There they decide,
-// in the walk the life does.
+// Marks 64 and 128 part the photographs before and after 1880, and 192 has the shops on
+// Mill Street. There they decide, in the walk the life does.
 export const lifeGLSL = `
 uniform sampler2D lives;
 uniform float year;
@@ -108,7 +110,7 @@ bool standing(float owner,inout float mark){
   if(marked)mark-=k>=128?128.:64.;
   return year>=life.x&&year<life.y;
  }
- return marked||year>=life.z&&year<life.w;
+ return k>=64||year>=life.z&&year<life.w;
 }`;
 
 // Trees fall when a house takes their place or a hill is cleared. Each answer to

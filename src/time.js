@@ -102,8 +102,11 @@ function edge(best, [a, b] = [], open) {
 }
 export function lifeWords(life) {
   if (!life) return { built: "", gone: "" };
+  const [last, after] = life.gone ?? [];
+  const stays = !known(after) && !(known(life.end) && life.end !== LAST);
   return {
     built: "Built " + edge(life.start, life.built ?? undefined, "at an unknown date"),
-    gone: life.gone?.some(known) || known(life.end) ? "Gone " + edge(life.end, life.gone ?? undefined, "") : "",
+    gone: !stays ? "Gone " + edge(life.end, life.gone ?? undefined, "")
+      : last >= LAST ? "Still there in 1893" : known(last) ? `Still there in ${Math.floor(last + 1e-9)}, its end is not known` : "",
   };
 }
