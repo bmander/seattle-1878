@@ -1,0 +1,20 @@
+// All models of the fleet by name.
+import { rolling } from "./rolling.js";
+import { vessels } from "./ships.js";
+import { streetcars } from "./streetcars.js";
+import { wagons } from "./wagons.js";
+
+const parts = {
+  ...rolling, ...streetcars, ...wagons,
+  ...Object.fromEntries(Object.entries(vessels).map(([k, v]) => [k, { floats: true, ...v }])),
+};
+// The spec of a model, with what one record wants otherwise. Records that want
+// nothing special share one drawing.
+export function model(name, more) {
+  let spec = parts[name];
+  if (!spec) return { key: name, spec: null };
+  if (spec.like) spec = { ...parts[spec.like], ...spec };
+  const own = more && Object.keys(more).length;
+  return own ? { key: name + JSON.stringify(more), spec: { ...spec, ...more } } : { key: name, spec };
+}
+export const models = Object.keys(parts);

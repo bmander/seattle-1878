@@ -116,6 +116,7 @@ def access(t):
     deck=[]
     def platform(a,b,c,d,h):
         deck.append([a,b,c,d,h])
+        t.owners.note('docks')
         t.docks.append([a,b,c,d])
         box(43,(a+c)/2,(b+d)/2,h-.159,c-a,d-b,.159)
     # The low apron in F lies just above water. A high continuous wharf

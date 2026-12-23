@@ -6,6 +6,15 @@
     python3 koch.py pixel -314 -130                    pixel of a place on the ground
     python3 koch.py ties                               how well the street corners agree, by region
 
+In a crop red is a street with its name of 1891, orange a corner that ties the view to the
+map, blue the foot of a building in later/records, green a building in the census.
+
+    koch/ties.json      corners and landmarks marked on the view
+    koch/streets.json   centre lines of the streets, with the names of then and now
+    koch/legend.json    the numbers and letters of the legend and where they stand
+    koch/extent.json    the built ground that he draws, by district, with a count of buildings
+    koch/<area>.json    the census, one row for each building he draws
+
 The view is in the Library of Congress, https://www.loc.gov/resource/g4284s.pm009750/.
 The scan is downloaded to build/koch/ and cut into tiles there. Pixels are those of the
 full scan, 15389 x 10416.
@@ -24,6 +33,7 @@ folder = here/'koch'
 cache = here/'build/koch'
 SOURCE = 'https://tile.loc.gov/storage-services/service/gmd/gmd428/g4284/g4284s/pm009750.jp2'
 WIDE, HIGH, TILE = 15389, 10416, 1024
+DRAWN = 1890.95
 
 
 def tiles():
@@ -80,30 +90,46 @@ def through(m, p):
     return q[:, :2]/q[:, 2:]
 
 
+# A plane camera fitted once, to the ties of every district together.
+# Koch's view is no true perspective, and one fitted to downtown alone puts West Seattle behind the camera.
+PLANE = np.array([[1.29114, -1.25464, 7471.57],
+                  [-0.46174, -0.13759, 4383.55],
+                  [5.92401e-05, 6.19878e-05, 1.0]])
+
+
 class Tie:
     """A plane camera through the marked corners and a thin plate bent to meet them.
     The plate is laid over the print, where a metre far off counts for less than one near by."""
-    def __init__(self, rows=None, stiff=.004):
-        import cv2
+    def __init__(self, rows=None, stiff=.01):
         rows = ties() if rows is None else rows
         self.town, self.print = (np.array([r[k] for r in rows], float) for k in ('at', 'px'))
-        core = np.array([r['region'] in PLANE for r in rows])
-        self.plane = cv2.findHomography(self.town[core], self.print[core], cv2.RANSAC, 80)[0]
+        self.plane = PLANE
         self.back = np.linalg.inv(self.plane)
         flat = through(self.plane, self.town)
-        self.bend = self.plate(flat/1000, self.print-flat, stiff)
+        self.flat, self.gaps, self.stiff = flat/1000, self.print-flat, stiff
+        self.weights = np.linalg.solve(self.system(), np.vstack([self.gaps, np.zeros((3, 2))]))
 
     @staticmethod
     def kernel(p, q):
         d = ((p[:, None]-q[None])**2).sum(2)
         return d*np.log(d+1e-12)/2
 
-    def plate(self, at, gaps, stiff):
-        n = len(at)
-        side = np.c_[np.ones(n), at]
-        m = np.block([[self.kernel(at, at)+stiff*np.eye(n), side], [side.T, np.zeros((3, 3))]])
-        w = np.linalg.solve(m, np.vstack([gaps, np.zeros((3, 2))]))
-        return lambda p: self.kernel(p, at)@w[:n]+np.c_[np.ones(len(p)), p]@w[n:]
+    def system(self):
+        n = len(self.flat)
+        side = np.c_[np.ones(n), self.flat]
+        return np.block([[self.kernel(self.flat, self.flat)+self.stiff*np.eye(n), side], [side.T, np.zeros((3, 3))]])
+
+    def bend(self, p):
+        return self.kernel(p, self.flat)@self.weights[:len(self.flat)]+np.c_[np.ones(len(p)), p]@self.weights[len(self.flat):]
+
+    def misses(self):
+        """How far in metres each corner falls from its place when the others alone make the tie."""
+        whole, inverse, gaps = self.weights, np.linalg.inv(self.system()), []
+        for i, (at, px) in enumerate(zip(self.town, self.print)):
+            self.weights = whole-np.outer(inverse[:, i]/inverse[i, i], whole[i])
+            gaps.append(hypot(*(self.place(px)[0]-at)))
+        self.weights = whole
+        return gaps
 
     def pixel(self, p):
         """Pixels of places on the ground."""
@@ -113,18 +139,49 @@ class Tie:
     def place(self, q):
         """Places on the ground of pixels."""
         q = np.reshape(np.asarray(q, float), (-1, 2))
-        f = q-self.bend(q/1000)
-        for _ in range(40):
-            f = .3*f+.7*(q-self.bend(f/1000))
+        near = ((q[:, None]-self.print[None])**2).sum(2).argmin(1)
+        f = through(self.plane, self.town)[near]+q-self.print[near]
+        for _ in range(12):
+            gap = q-f-self.bend(f/1000)
+            east, south = ((self.bend((f+d)/1000)-self.bend((f-d)/1000))/2+d for d in np.eye(2))
+            turn = east[:, 0]*south[:, 1]-east[:, 1]*south[:, 0]
+            turn = np.where(abs(turn) < .05, .05, turn)
+            step = np.c_[gap[:, 0]*south[:, 1]-gap[:, 1]*south[:, 0], east[:, 0]*gap[:, 1]-east[:, 1]*gap[:, 0]]/turn[:, None]
+            f = f+step*np.minimum(1, 300/np.maximum(np.hypot(*step.T), 1e-9))[:, None]
         return through(self.back, f)
-
-
-PLANE = 'downtown', 'belltown', 'first hill', 'queen anne'
 
 
 @lru_cache(None)
 def tie():
     return Tie()
+
+
+def feet():
+    """Outlines on the ground of the recorded buildings that stood when Koch drew."""
+    found = []
+    for path in sorted((here/'later/records').glob('*.json')):
+        for r in json.loads(path.read_text()):
+            built, gone = r.get('built') or [0, 0], r.get('gone') or [None, None]
+            if (built[0] or 0) > DRAWN or (gone[-1] or 9999) < DRAWN or 'koch' in r and r['koch'] is None:
+                continue
+            if r.get('outline'):
+                found.append((r['id'], [np.reshape(r['outline'], (-1, 2))]))
+            elif r.get('at') and r.get('size'):
+                t = np.radians(r.get('turn', 0))
+                turn = np.array([[np.cos(t), np.sin(t)], [-np.sin(t), np.cos(t)]])
+                parts = [[0, 0, *r['size']]]+[w[:4] for w in r.get('wings', [])]
+                found.append((r['id'], [np.array([(u-w/2, v-d/2), (u+w/2, v-d/2), (u+w/2, v+d/2), (u-w/2, v+d/2)])@turn+r['at']
+                                        for u, v, w, d in parts]))
+    return found
+
+
+def census():
+    """Buildings counted on the view, as (id, pixel)."""
+    rows = []
+    for path in sorted(folder.glob('*.json')):
+        if path.stem not in ('ties', 'streets', 'legend', 'extent'):
+            rows += [(r.get('id', ''), r['at']) for r in json.loads(path.read_text()) if isinstance(r, dict) and r.get('at')]
+    return rows
 
 
 def label(image, text, spot, colour, size=.45):
@@ -157,6 +214,21 @@ def crop(x0, y0, x1, y1, plain=False, wide=1500):
             inside = q[(q > (x0+20, y0+20)).all(1) & (q < (x1-90, y1-10)).all(1)]
             if len(inside):
                 label(image, street['name'], at(inside[len(inside)//2]), (0, 0, 220), .4)
+        seen = lambda q: x0 < q[0] < x1 and y0 < q[1] < y1
+        rows = feet()
+        if rows:
+            spots = tie().pixel([parts[0].mean(0) for _, parts in rows])
+            for (name, parts), spot in zip(rows, spots):
+                if seen(spot):
+                    for part in parts:
+                        cv2.polylines(image, [at(tie().pixel(part))], True, (255, 90, 0), 1, cv2.LINE_AA)
+                    if k > .9:
+                        label(image, name, at(spot), (200, 60, 0), .35)
+        for name, spot in census():
+            if seen(spot):
+                cv2.circle(image, at(spot), 3, (60, 160, 0), -1, cv2.LINE_AA)
+                if k > 1.2:
+                    label(image, str(name), at(spot)+(4, -3), (40, 120, 0), .35)
         for t in ties():
             if x0 < t['px'][0] < x1 and y0 < t['px'][1] < y1:
                 cv2.circle(image, at(t['px']), 4, (0, 170, 255), 2, cv2.LINE_AA)
@@ -195,9 +267,8 @@ if __name__ == '__main__':
         print(tie().pixel(numbers).round().astype(int).tolist())
     elif command == 'ties':
         off = {}
-        for i, r in enumerate(ties()):
-            gap = Tie(ties()[:i]+ties()[i+1:]).place(r['px'])[0]-r['at']
-            off.setdefault(r['region'], []).append((hypot(*gap), r['name']))
+        for r, gap in zip(ties(), tie().misses()):
+            off.setdefault(r['region'], []).append((gap, r['name']))
         for region, gaps in off.items():
             d = [g[0] for g in gaps]
             print(f'{region:16} {len(d):4} corners, when left out: median {np.median(d):4.0f} m, worst {max(d):4.0f} m at {max(gaps)[1]}')
