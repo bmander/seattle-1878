@@ -478,7 +478,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     material.uniforms.yardStore.value = pose.photo?.letter === "AQ";
     material.uniforms.bankAO.value = pose.photo?.letter === "AO";
     material.uniforms.streetCut.value = document.getElementById("cutaway").checked
-      ? pose.photo?.crop?.blockCut ?? ({36: 33, 4: 57, 40: pose.photo?.crop?.stableCut ? 251 : 207, 66: 18}[pose.photo?.j] || 0) : 0;
+      ? pose.photo?.crop?.blockCut ?? ({36: 33, 4: 57, 40: pose.photo?.crop?.stableCut ? 251 : 0, 66: 18}[pose.photo?.j] || 0) : 0;
     camera.far = panorama ? 2250 : 1800;
     material.uniforms.cutaway.value =
       pose.photo?.j === 56 && document.getElementById("cutaway").checked;

@@ -52,7 +52,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     drag,
     selected = null,
     split = new URLSearchParams(location.search).get("split") === "1";
-  const cut = new Set([13, 14, 5, 56, 27, 10, 36, 4, 40, 66, "plummer-west"]);
+  const cut = new Set([13, 14, 5, 56, 27, 10, 36, 4, 66, "plummer-west"]);
   const frame = $("alignment"),
     port = $("viewport");
   const main = document.querySelector('main');
@@ -158,8 +158,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
       left + 1 / scale >= 0.241 &&
       top <= 0.306 &&
       top + 1 / scale >= 0.245;
-    // AG looks across a later commercial frontage. Extend the optional
-    // cut only for a close-up containing the stable's measured peak.
+    // AG looks across the livery and the shops of its own year. The optional
+    // cut is only for a close-up containing the measured peak of the hotel stable.
     const stableCut=q.j===40 && scale>=3 && left<=.695 && left+1/scale>=.695 &&
       top<=.484 && top+1/scale>=.484;
     // At these early stations the later commercial roofs can completely
@@ -174,7 +174,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
       blockCut = depth - (peak.i===222 ? 2.6 : peak.i===203 ? 8 : 20);
     }
     q.crop = { left, top, scale, schoolCut, stableCut, blockCut };
-    $("occlusion").hidden = !cut.has(q.j) && !schoolCut && !blockCut;
+    $("occlusion").hidden = !cut.has(q.j) && !schoolCut && !stableCut && !blockCut;
     if (q.j===18) $("hideLabel").textContent="Clear foreground";
     if (q.j===42) $("hideLabel").textContent=blockCut ? "Clear foreground before Masonic Hall" : "Hide blocks in front of school";
     Object.assign($("original").style, {

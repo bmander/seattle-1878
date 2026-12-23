@@ -4,7 +4,7 @@ The Viewfinder solution in public/survey/controls.json stays as it is. It fits
 points across the town, which can leave a camera out of place for the buildings
 right in front of it. cameras.json records moves, turns and small changes of
 lens found together with those buildings by building.py,
-and by fit_yard.py for AS. Photographs without a
+by fit_yard.py for AS and by fit_sammis.py for AV and AG. Photographs without a
 record keep the Viewfinder pose.
 
 The fit holds the surveyed points still, except those that a building file
@@ -27,8 +27,10 @@ stored = json.loads(path.read_text())
 records, places = stored['cameras'], {int(i): p for i, p in stored['points'].items()}
 # Points that fit_yard.py places together with the camera of AS.
 YARD = {37, 50, 54, 55, 56}
+# Those on the shops of the 1860s that fit_sammis.py places together with the cameras of AV and AG.
+SHOPS = {192, 193, 206, 207, 209, 219, 220, 221}
 # Surveyed points that follow a building.
-followers = YARD | {int(i) for f in (here/'buildings').glob('*.json') for i in json.loads(f.read_text()).get('points', {})}
+followers = YARD | SHOPS | {int(i) for f in (here/'buildings').glob('*.json') for i in json.loads(f.read_text()).get('points', {})}
 # Expected size of a correction: metres east, north and up, three turns in radians, a factor of the lens.
 LOOSE = np.array([5, 5, 1, .02, .02, .02, .02])
 NONE = np.zeros(7)

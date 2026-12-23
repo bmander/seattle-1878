@@ -48,6 +48,7 @@ them and the ground.
 | `chronology/<part>.json` | lives of what the 1878 model already holds, by site id, and of all 105 photographs in `chronology/cameras.json` |
 | `chronology/seen.json` | dated buildings that stand in a photograph, are not there yet or are gone |
 | `later/records/<district>.json` | buildings raised after 1878, one record a line |
+| `later/records/landmarks-early.json` | buildings of the 1860s on Commercial Street that photographs show and the 1878 model does not hold |
 | `later/ground/<part>.json` | streets, walks, decks, piers, rails, clearings with their lives |
 | `later/traced/<year>.json` | footprints read off the 1888 and 1893 maps by `footprints.py` |
 | `koch/` | street corners marked on the view, its legend, the census of what it draws |

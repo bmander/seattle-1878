@@ -153,7 +153,9 @@ class Building:
                     spot = wall.xy(x, y)
                     t.rotate(*spot, wall.a)
                     barrier(*spot, .14, .14)
-        self.draw(t)
+        # Two buildings can share a corner. What one of them draws there comes and goes with it.
+        with t.owners.of(self.key):
+            self.draw(t)
 
     def piece(self, pick):
         """The piece a pick belongs to. Names of pieces may have spaces."""

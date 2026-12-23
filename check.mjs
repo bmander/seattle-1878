@@ -266,9 +266,11 @@ function gap(a, b) {
     assert(Math.abs(turn-Math.hypot(...c.turn))<1e-4, letter);
     assert(Math.abs(Math.tan(was.fov*Math.PI/360)/Math.tan(q.fov*Math.PI/360)-Math.exp(c.lens))<1e-9, letter);
   }
-  // The points that move are the ones a building names and the five of fit_yard.py. They stay near the survey.
+  // The points that move are the ones a building names, the five of fit_yard.py and the eight of fit_sammis.py.
+  // They stay near the survey.
+  const shops = ["192","193","206","207","209","219","220","221"];
   const named = files.flatMap(f=>Object.keys(JSON.parse(fs.readFileSync("buildings/"+f,"utf8")).points ?? {}));
-  assert.deepEqual(Object.keys(corrections.points).sort(), [...named,"37","50","54","55","56"].sort());
+  assert.deepEqual(Object.keys(corrections.points).sort(), [...named,"37","50","54","55","56",...shops].sort());
   for (const [i,xyz] of Object.entries(corrections.points)) {
     const from = surveyed.flatMap(p=>p.marks).find(m=>m.i===+i).xyz;
     // AS and AU meet at a narrow angle at point 50, so it slides with the camera.
