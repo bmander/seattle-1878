@@ -3,8 +3,11 @@
     python3 fit_quay.py          residuals of the houses, the craft in F
     python3 fit_quay.py trinity  the camera of the Trinity church photograph and the plan it gives
 
-Two prints of AY are larger than our scan. Each was matched to the scan, and
-PRINTS holds the matrices that carry a pixel of the print into the scan. The
+Three prints of AY are larger than our scan. Each was matched to the scan, and
+PRINTS holds the matrices that carry a pixel of the print into the scan. "no1"
+is 0.7 px off at the left edge of the scan, where "no1 north" is good to 0.1 px
+for x below 340. "hill" is an enlargement of Denny Hill, 13 times the scan, for
+x 168 to 272 and y 199 to 326. It served for the houses near Stewart. The
 camera of AY is not changed. Picks are pixels of the print. The pictures are
 at https://pauldorpat.com/2009/10/13/another-edge-clipping-1878/ .
 """
@@ -17,7 +20,9 @@ from cameras import Camera
 
 PRINTS = {
     'no1': [[.450934141, 4.28372648e-4, 1.47760575], [-3.49544974e-3, .459480427, -12.1534525], [-5.74248242e-6, -3.47607821e-6, 1]],
-    'busby': [[.263029794, 3.10979883e-3, 138.009824], [-4.20552273e-3, .267921548, 121.493571], [-3.51950758e-6, 3.69703608e-7, .99724384]]}
+    'busby': [[.263029794, 3.10979883e-3, 138.009824], [-4.20552273e-3, .267921548, 121.493571], [-3.51950758e-6, 3.69703608e-7, .99724384]],
+    'no1 north': [[.455141486, 6.50759168e-4, .417601355], [-2.28621275e-3, .465393098, -14.9674835], [-2.91273428e-7, 5.44767811e-7, 1]],
+    'hill': [[.072693278, 1.84705692e-3, 167.391072], [-1.09116672e-3, .0765684568, 198.431695], [-3.63402733e-6, 7.66787673e-6, 1]]}
 PICKS = {
     'S817': ('busby', {'roof ridge front': (796, 551), 'body right bottom': (821, 650), 'body left bottom': (780, 650), 'roof ridge back': (926, 549),
                        'roof right eave back': (948, 600), 'roof right eave front': (820, 601), 'roof left eave front': (776, 603)}),

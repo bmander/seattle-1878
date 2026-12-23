@@ -32,7 +32,9 @@ def rays(photos):
 
 def tree(t, x, y, h, variant, spread, conifer=False, ground=None):
     z = (ground or t.land)(x, y) - 0.18
-    h = trees.fit(x, y, h, h * spread, z)
+    # Beside a house a crown grows narrower before it stays lower.
+    spread = max(0.6 * spread, min(spread, trees.room(x, y) / (1.1 * h)))
+    h = trees.fit(x, y, h, 1.09 * h * spread, z)
     if not h:
         return
     t.chunk()

@@ -6,6 +6,7 @@ separately so the historic tile registration and the guide remain intact.
 from math import hypot,ceil,cos,sin
 from random import Random
 from fences import book
+import trees
 
 HALF=33*.3048
 WALK=HALF-1.47
@@ -73,17 +74,38 @@ class Streets:
     if style=='picket':
      for k in range(n*(max(1,round(l/n/.209))-1)):self.rng.random()
     continue
-   self.fences.append([name,side,*p,*q])
+   for r,s in self.free(*p,*q):self.fences.append([name,side,*r,*s])
    self.panel(*p,*q,paint,style,height)
+ def taken(self,x,y,u,v):
+  # The panels of a fence, 2 m each, that would stand in a house.
+  n=max(1,ceil(hypot(u-x,v-y)/2.14))
+  return n,{j for j in range(n) for f in (.2,.8) if trees.room(x+(u-x)*(j+f)/n,y+(v-y)*(j+f)/n)==0}
+ def free(self,x,y,u,v):
+  # The stretches of a fence outside the houses.
+  n,taken=self.taken(x,y,u,v);runs=[]
+  for j in range(n):
+   if j in taken:continue
+   if runs and runs[-1][1]==j:runs[-1][1]=j+1
+   else:runs.append([j,j+1])
+  return [[(x+(u-x)*j/n,y+(v-y)*j/n) for j in run] for run in runs]
  def panel(self,x,y,u,v,paint=2,style='picket',height=1.16,land=None,far=False):
   # Styles are picket, rail, boards (tight, upright) and low (planks that hold a bank).
   t=self.t;t.rotate();land=land or t.land;tight=style in ('boards','low')
   l=hypot(u-x,v-y);n=max(1,ceil(l/2.14));dx=(u-x)/n;dy=(v-y)/n
+  _,taken=(0,()) if far else self.taken(x,y,u,v)
   for j in range(n+1):
    a=x+dx*j;b=y+dy*j;z=land(a,b)
+   after=j<n and j not in taken
+   if j in taken:
+    # Spend the random numbers of what is not drawn.
+    if tight:
+     for k in range(max(1,round((height if style=='low' else l/n)/.21))):self.rng.randint(15,29);self.rng.uniform(-.02,.03)
+    elif style=='picket':
+     for k in range(1,max(1,round(l/n/.209))):self.rng.random()
+   if not after and (j==0 or j-1 in taken):continue
    # Preserve the outline of the pale fences seen across the valley.
    # Individual pickets, rails and posts take over at walking distance.
-   if j<n and (far or (436>b>-222 and a>-307) or (-405<b<-370 and -307<a<-130)):
+   if after and (far or (436>b>-222 and a>-307) or (-405<b<-370 and -307<a<-130)):
     t.chunk()
     c,e=a+dx,b+dy;g=land(c,e)
     if tight:
@@ -98,6 +120,7 @@ class Streets:
    t.box(paint,a,b,z-.18,.134,.134,height+.29)
    if style=='picket':t.pole(paint,(a,b,z+height+.105),(a,b,z+height+.22),.092,.016,4)
    if j==n:break
+   if not after:continue
    h=land(a+dx,b+dy)
    for level in () if style=='low' else (.26,height-.18):
     t.pole(paint,(a,b,z+level),(a+dx,b+dy,h+level),.055,None,4)

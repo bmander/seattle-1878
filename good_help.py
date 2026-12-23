@@ -7,6 +7,7 @@ from math import sin, cos, pi, hypot, atan2, ceil
 from random import Random
 from pioneer_place import world, local, angle
 from mill_hill import smooth
+import trees
 from grades import TIDE, ZERO, grades, plane
 
 WIDTH, LENGTH = 30*.3048, 60*.3048
@@ -355,14 +356,20 @@ class Parish:
             self.face(0,a,b,top,ao=R.randint(18,29))
             self.face(0,b,a,(a[0],a[1],z-r),(b[0],b[1],z-r),ao=17)
 
+    def clear(self,x,y,h,wide):
+        """The height that a plant may have beside the houses, see trees.py."""
+        return trees.clear(*self.t.transform(*self.xyz(x,y,0)[:2]),h,wide)
+
     def tuft(self,x,y,z,r,flower=False):
         R=self.rng
+        r=self.clear(x,y,r,r)
         for j in range(6):
             a=R.random()*pi*2
             dx,dy=cos(a)*r,sin(a)*r
-            self.face(R.choice([37,38,40]),(x,y,z-.04),(x+dx*.55-dy*.25,y+dy*.55+dx*.25,z+r*.7),
-                      (x+dx,y+dy,z+r*R.uniform(.24,1.04)),(x+dx*.55+dy*.25,y+dy*.55-dx*.25,z+r*.53))
-        if flower:
+            blade=(R.choice([37,38,40]),(x,y,z-.04),(x+dx*.55-dy*.25,y+dy*.55+dx*.25,z+r*.7),
+                   (x+dx,y+dy,z+r*R.uniform(.24,1.04)),(x+dx*.55+dy*.25,y+dy*.55-dx*.25,z+r*.53))
+            if r:self.face(*blade)
+        if flower and r:
             self.rod(38,(x,y,z),(x,y,z+1.18*r),.009,n=3)
             for i in range(5):
                 a=i*2*pi/5
@@ -453,13 +460,16 @@ class Parish:
                       (318,-99,16),(331,-97,12),(355,-95,16)]:
             z=self.land(x,y)
             self.layer()
-            self.rod(39,(x,y,z-.38),(x,y,z+h),h*.015,.045,6)
-            self.block(x,y,.48,.48)
+            h=self.clear(x,y,h,.183*h)
+            if h:
+                self.rod(39,(x,y,z-.38),(x,y,z+h),h*.015,.045,6)
+                self.block(x,y,.48,.48)
             for i in range(3):
                 a=i*pi/3+h
                 dx,dy=h*.183*cos(a),h*.183*sin(a)
-                self.t.face(52,*[self.xyz(x+s*dx,y+s*dy,z+d) for s,d in
-                                 [(-1,0),(1,0),(1,h),(-1,h)]],uv=True,ao=R.randrange(8))
+                shade=R.randrange(8)
+                if h:self.t.face(52,*[self.xyz(x+s*dx,y+s*dy,z+d) for s,d in
+                                 [(-1,0),(1,0),(1,h),(-1,h)]],uv=True,ao=shade)
         for i in range(73):
             y=R.uniform(-101,-39)
             if -94<y< -85:continue
@@ -469,11 +479,13 @@ class Parish:
             z=self.land(x,y)-.13
             r=R.uniform(.56,2.37)
             if west and y< -56:r*=.26
+            r=self.clear(x,y,r,r)
             self.layer(1,x,y)
             for j in range(3):
                 a=i+j*pi/3
-                self.t.face(53,*[self.xyz(x+s*r*cos(a),y+s*r*sin(a),z+d) for s,d in
-                                 [(-1,0),(1,0),(1,1.74*r),(-1,1.74*r)]],uv=True,ao=R.randrange(8))
+                shade=R.randrange(8)
+                if r:self.t.face(53,*[self.xyz(x+s*r*cos(a),y+s*r*sin(a),z+d) for s,d in
+                                 [(-1,0),(1,0),(1,1.74*r),(-1,1.74*r)]],uv=True,ao=shade)
 
     def banks(self):
         # A wooded reach gives way to low vegetation on the tide flats.
@@ -491,12 +503,15 @@ class Parish:
             z=self.land(u,v)
             r=R.uniform(1.8,3.95)
             self.layer()
-            self.rod(39,(u,v,z-.55),(u,v,z+3.6*r),.066*r,.042,6)
-            self.block(u,v,.14*r,.14*r)
+            r=self.clear(u,v,r,r)
+            if r:
+                self.rod(39,(u,v,z-.55),(u,v,z+3.6*r),.066*r,.042,6)
+                self.block(u,v,.14*r,.14*r)
             for j in range(3):
                 a=i+j*pi/3
-                self.t.face(52,*[self.xyz(u+s*r*cos(a),v+s*r*sin(a),z+d) for s,d in
-                                 [(-1,0),(1,0),(1,5.4*r),(-1,5.4*r)]],uv=True,ao=R.randrange(8))
+                shade=R.randrange(8)
+                if r:self.t.face(52,*[self.xyz(u+s*r*cos(a),v+s*r*sin(a),z+d) for s,d in
+                                 [(-1,0),(1,0),(1,5.4*r),(-1,5.4*r)]],uv=True,ao=shade)
 
 def build(t,indices):
     # Keep the original vertex numbers used by architectural fitting.

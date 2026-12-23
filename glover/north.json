@@ -91,7 +91,7 @@
  {"id": "N90", "at": [3038, 3027], "what": "two storeys, gable, back wing", "is": "S256"},
  {"id": "N91", "at": [2643, 3194], "what": "shed among the trees", "is": "S680"},
  {"id": "N92", "at": [2700, 3206], "what": "gable house with a false front on Front", "is": "S681"},
- {"id": "N93", "at": [2785, 3214], "what": "two storeys, gable, with a one storey wing and porch on the north", "is": "S682"},
+ {"id": "N93", "at": [2785, 3214], "what": "two storeys, gable, with a one storey wing and porch on the north", "is": "S800", "why": "Peterson’s view of 1878 shows a fence, brush and a hut at the corner of Pine, where the print would put this house, and one tall gabled house with a low wing just south of Pine. A house that later views show at the corner was built after 1878."},
  {"id": "N94", "at": [3198, 3015], "what": "square, two storeys over a basement, low hip roof", "is": "S258"},
  {"id": "N95", "at": [3142, 3026], "what": "small, one storey, flat or low hip roof", "is": "S686"},
  {"id": "N96", "at": [3103, 3036], "what": "small shed", "is": "S687"},

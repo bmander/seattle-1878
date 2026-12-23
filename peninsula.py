@@ -2,11 +2,13 @@
 The register and visual geometry share one schedule. All ground levels are
 hypotheses for this edition, independently of the optical roof controls.
 """
+from eras import YARD
 from math import sin,cos,pi,atan2,hypot,ceil
 from random import Random
 from bisect import bisect_right
 from commercial import cols,sections
 from grades import FLAT, grades
+from trees import clear, room as space
 from pathlib import Path
 import json
 
@@ -33,7 +35,7 @@ levels=grades["south_end"]
 fences=json.loads((Path(__file__).resolve().parent/'fences_south.json').read_text())
 # Rows of the schedule changed after a photograph, and the draws of the
 # random stream their windows used before. The rest of the town keeps its own.
-REDRAWN={407:26,408:0,409:16,410:0,413:64,415:30,416:30,418:74}
+REDRAWN={407:26,408:0,409:16,410:0,413:64,415:30,416:30,418:74,423:18}
 
 def interp(x,p):
  i=min(len(p)-2,max(0,bisect_right([q[0] for q in p],x)-1))
@@ -80,8 +82,10 @@ def spit(u,v,end=352):
  land-=max(0,min(1,(-u-50)/7))*.36
  land+=min(1,abs(s-242)/12,max(0,(abs(u)-9)/10))*wiggle*.09
  # AL and AQ show the foot of the lean-to and the low shed behind the Felker
- # House about a metre below the street side of the yard.
- land-=max(0,min(1,(-u-42)/5,(s-313)/6))*(1-.3*max(0,min(1,(s-322)/16)))
+ # House about a metre below the street side of the yard. AQ has the west wall of
+ # the lean-to meet the ground at -50.7 over its whole length. In AL a post under
+ # the privy reaches below -51.3.
+ land-=max(0,min(1,(-u-42)/5,(s-309.5)/3.5))*(1-.1*max(0,min(1,(s-322)/16)))
  # The mapped Jackson lot and its shed occupy the east lip of the spit.
  # Taper the level yard back into the beach beyond the south fence.
  q=max(0,min(1,(u-97)/9,(v+276)/6,(-v-230)/11,(142-u)/4))
@@ -121,10 +125,10 @@ def schedule(cp):
  i,j,k=cp(56);r,s,q=cp(55)
  return [
  (407,'Commercial · house with a gallery',-19.3,-326.1,6.24,11.46,-pi/2,-50.3,-43.79,-46.26,1,'cottage','AL AQ',[],'AL and AQ agree on the west gable to about 5 pixels. A clapboard addition stands against it, and a gallery runs along the south side. The depth toward the street is estimated from the 1888 dwelling. Its presence in 1878 is uncertain.'),
- (408,'Felker yard · low board shed',-46.15,-334.8,5.1,7.7,0,-51.6,-48.55,-50.05,22,'lean','AL AQ',[],'Low gabled board shed at the foot of AL. Both side eaves are visible there, and the west side in AQ. Floor estimated.'),
- (409,'King approach · gabled board shed',-30.5,-325.4,5.2,4.9,-pi/2,-50.45,-46.72,-47.86,23,'lean','AQ AL',[],'Small gabled shed west of the white house in AL, with a lower annex on its west end. The gable also shows in AQ.'),
+ (408,'Felker yard · low board shed',-46.15,-334.8,5.1,7.7,0,-51.45,-48.55,-50.05,22,'lean','AL AQ',[],'Low gabled board shed at the foot of AL. Both side eaves are visible there, and the west side in AQ. Floor estimated.'),
+ (409,'King approach · gabled board shed',-30.5,-325.4,5.2,4.9,-pi/2,-50.15,-46.72,-47.86,23,'lean','AQ AL',[],'Small gabled shed west of the white house in AL, with a lower annex on its west end. The gable also shows in AQ. The foot of its south wall is at 1143 in AL, height -50.2. It is a small outbuilding known only from these views of 1881 and 1883. The print of 1878 does not draw it.'),
  (410,'South end · shore store',-18,-350.1,9.35,14,-pi/2,-51.4,-44.6,-47.8,22,'stores','AQ',[],'Dark board building with its west gable toward the wharf in AQ. A small door and two windows are visible. AS of October 1880 shows planking and open deck here, and AL has open ground up to about 28 metres west of Commercial Street, so the store came after them. The place in depth and the length are estimated. Glover draws two long stores here in 1878.'),
-  (411,'King Street · small board shed',12.1,-351.9,2.3,2.6,0,-51.16,-47.4,-48.65,22,'lean','AS',[],'Small shed with a gable to the south, behind the board shop in AS.'),
+  (411,'King Street · small board shed',12.1,-351.9,2.3,2.6,0,-51.16,-47.4,-48.65,22,'lean','AS',[],'Small shed with a gable to the south, behind the board shop in AS. It is known only from this view of October 1880.'),
   (413,'King Street · board shop',3.5,-348.9,7.95,12.3,pi/2-.05,-51.16,-45.8,-48.4,22,'shop','AS',[],'The dark board building at the left of AS. The roof has two strips of skylight and a stovepipe. Two tall windows face the pier. Glover draws a gabled barn here with a wide door toward Commercial. AS sees only a part of the west gable, and it is blank there.'),
   (414,'King Street · outhouse',17.8,-353.9,1.5,1.5,0,-51.16,-48.6,-49.3,22,'lean','AS',[],'The outhouse at the picket fence beside the open pier in AS.'),
  (415,'Commercial · north twin gable',21.95,-244.42,7.75,10.3,-pi/2,-50.3,-42.31,-45.9,2,'cottage','AL',[],'North one of two white gables right of the Arlington in AL. An arched porch faces Commercial Street. The front stands at the street line of the 1884 sheet, and the picture then gives its width and heights.'),
@@ -132,10 +136,10 @@ def schedule(cp):
  (417,'North of Jackson · yard building',-25.6,-260.76,6.3,8.7,0,-50.73,-46.48,-47.9,22,'work','AL',[],'Low dark south face across Jackson in AL. Position estimated to the west of the Peiser sightline.'),
  (418,'Commercial · boarding house with a veranda',21.05,-316.7,7,15,-pi/2,-50.47,-41.6,-44.6,2,'boarding','AQ',[],'White west gable with two upper windows over a veranda, in AQ. The picture gives the width and height at the street line of the 1884 sheet, where a boarding house stands. The length follows that sheet.'),
  (419,'King Street · freight depot',(i+r)/2,(j+s)/2,7.4,hypot(r-i,s-j),atan2(s-j,r-i)-pi/2,-51.16,(k+q)/2,-43.43,2,'depot','AS AQ AU',[55,56],'Both ends of the long ridge are measured. The west end follows the two upper windows and the entrance in AS of October 1880. W of 1877 to 1879 has open water at this place and the print of 1878 has no such building. It therefore shows only with AS, AT, AQ and AU and not in the walk of 1878.'),
-  (420,'Railway · engine house',142,-397.5,12.4,33,pi,-51.16,-45,-47.6,22,'engine','AQ AS AT AU',[54],'Long board shed with a row of windows and a vent on the ridge. The north end agrees in AQ and AS, the south end in AQ and AT. AQ and AT also show a second, higher shed at the south end. It is left out, because no view before 1880 has it. The print of 1878 does not draw the engine house, so it may be a year or two too early here.'),
-  (421,'King Street · trackside cabin',104.5,-384.6,6.1,8,pi/2,-51.16,-46.5,-48.3,23,'work','AS',[],'The board shed right of the tracks in AS, on the lumber deck.'),
-  (422,'Railway · white office',110.6,-391.6,4.1,6,pi/2,-51.16,-46.8,-47.75,1,'cottage','AS',[],'The small white building behind the board shed in AS. Its use is inferred.'),
- (423,'Sash and door works',m+9,n+15.7,18,31.4,0,-51.16,-42.42,z,22,'factory','AT AQ AU',[35,39,40,52],'Sign ends, eave and smokestack are anchored. Earlier works interpreted from the 1880 print. The later outer sawmill and tower are omitted.'),
+  (420,'Railway · engine house',142,-397.5,12.4,33,pi,-51.16,-45,-47.6,22,'engine','AQ AS AT AU',[54],'Long board shed with a row of windows and a vent on the ridge. The north end agrees in AQ and AS, the south end in AQ and AT. AQ and AT also show a second, higher shed at the south end. It is left out, because no view before 1880 has it. The print of 1878 draws open water south of the track here, and W, of 1877 to 1879, sees only trees in this direction. It therefore shows only with the photographs of 1880 and later.'),
+  (421,'King Street · trackside cabin',104.5,-384.6,6.1,8,pi/2,-51.16,-46.5,-48.3,23,'work','AS',[],'The board shed right of the tracks in AS of October 1880, on the lumber deck. The print of 1878 draws no building beside the track here, so it shows only with the photographs of 1880 and later.'),
+  (422,'Railway · white office',110.6,-391.6,4.1,6,pi/2,-51.16,-46.8,-47.75,1,'cottage','AS',[],'The small white building behind the board shed in AS of October 1880. Its use is inferred. The print of 1878 does not draw it, so it shows only with the photographs of 1880 and later.'),
+ (423,'Sash and door works',m+9,n+15.75,18,19.7,0,-51.16,-42.42,z,22,'factory','AT AQ AU',[35,39,40,52],'The sign ends, the eave and the smokestack are anchored. AQ of 1883 and a stereo view of the coal wharf, labelled about 1878, both show the north gable at the smokestack, with a lean-to under it. In the stereo view the south end is a gable as well. AT of October 1880 and AQ show a hipped addition of six metres there, so the addition appears only with the later photographs. The openings are interpreted. W, taken before the fire of July 1879, has open bay here, so it is older than the works that the print of 1878 draws.'),
  ]
 
 def build(t,frame,register,barrier,cp,g):
@@ -219,10 +223,9 @@ def build(t,frame,register,barrier,cp,g):
  deck(-4.6,-358,52,-358,8.8,z,None,True)
  deck(52,-365.5,90,-365.5,11.4,z,None,True)
  # The plank street from the lots to the yard.
- deck(96,-325.5,90.5,-359.8,19,-51.3,z,True)
- # Lumber and the engine house south of the tracks.
+ deck(96,-325.5,90.26,-361.3,19,-51.3,z-.02,True)
+ # Lumber south of the tracks.
  deck(84.5,-391,161,-391,17.4,z,None,True)
- deck(104,-409.5,161,-409.5,19.4,z,None,True)
  # The sash works and the wharf of the gabled building behind them, from AT.
  deck(-43,-403.15,3,-403.15,41.7,z,None,True)
  deck(3,-410.5,37,-410.5,29,z,None,True)
@@ -233,8 +236,18 @@ def build(t,frame,register,barrier,cp,g):
  # the depot in October 1880. See the shader for the two masks.
  t.mask=128
  deck(102.5,-341.5,124,-341.5,13,z,None,True)
+ # The southern pier left the tracks directly, and the first trestle had only
+ # its own width, where the deck of the engine house was laid later.
+ deck(110.6,-399.5,110.6,-419.4,13,z,None,True)
+ deck(131,-399.5,132.8,-409,4.6,z,None,True)
+ deck(132.8,-408.6,138.6,-417.3,4.6,z,None,True)
+ # The apron of the long shed S2171, as the print draws it.
+ deck(-43,-392.5,-67,-392.5,21,z,None,True)
+ # Planking before the two stores S2140 and S2141, open in AS.
+ deck(-11.9,-338.9,-11.9,-356.3,3,z,None,True)
  t.mask=64
  deck(90,-365.5,123,-365.5,11.4,z,None,True)
+ deck(104,-409.5,161,-409.5,19.4,z,None,True)
  t.mask=0
  # A railing beside the pool, and one along the plank street.
  for (u,v),(A,D) in [((-5,-359.2),(-5,-370.2)),((86.4,-332),(81.6,-357))]:
@@ -317,8 +330,10 @@ def build(t,frame,register,barrier,cp,g):
  box(22,a,b,h-.1,.36,.36,.14)
  track([(-24,-370.4,z),*ramp],True)
  # The cupola of the barn S1920, from AS.
+ t.mask=64
  box(22,114.7,-299.1,-41.2,2.2,4.5,2.9)
  box(15,114.7,-299.1,-38.3,2.8,5.1,.15)
+ t.mask=0
  # Yard tracks and switches, traced from AS on the level of the deck.
  X,Y=32.5,-373.7
  for line in [
@@ -364,8 +379,8 @@ def build(t,frame,register,barrier,cp,g):
   if sid in REDRAWN:
    for j in range(REDRAWN[sid]):rng.choice([6]*6)
    draw=Random(sid)
-  # The depot of 1880 and the store of 1883 leave the walk of 1878 open.
-  if sid in (410,419):t.mask=64;t.footprints.append([*t.transform(x,y),w,d,t.angle])
+  # The railway buildings of 1880 and the store of 1883 leave the walk of 1878 open.
+  if sid in YARD:t.mask=64;t.footprints.append([*t.transform(x,y),w,d,t.angle])
   else:register(x,y,w,d,title)
   r=w/2;s=d/2
   trim=4 if wall in [1,2,24] else 2 if wall==20 else 23
@@ -375,6 +390,7 @@ def build(t,frame,register,barrier,cp,g):
    for j in range(ceil(d/2.9)+1):
     box(39,side*(r-.19),-s+j*d/ceil(d/2.9),fl-5.27,.22,.22,5.03)
    F(wall,p(-r,s*side,eave),p(0,s*side,ridge),p(r,s*side,eave))
+   if w>5:box(39,0,side*(s-.12),fl-5.27,.22,.22,5.03)
    for q in [-1,1]:
     box(trim,side*(r-.03),q*(s-.03),fl,.144,.147,eave-fl)
     pole(trim,(0,q*(s+.19),ridge),(side*(r+.26),q*(s+.19),eave-.12),.09,None,4)
@@ -504,6 +520,17 @@ def build(t,frame,register,barrier,cp,g):
      h0,h1=spring+sin(q0)*(cap-spring-.12),spring+sin(q1)*(cap-spring-.12)
      F(2,p(a+(c-a)*f0+dx,b+(d-b)*f0+dy,h0),p(a+(c-a)*f1+dx,b+(d-b)*f1+dy,h1),p(a+(c-a)*f1+dx,b+(d-b)*f1+dy,cap),p(a+(c-a)*f0+dx,b+(d-b)*f0+dy,cap))
    box(4,(a+c)/2,(b+d)/2,cap-.04,abs(c-a)+.22,abs(d-b)+.22,.14)
+  # The boards under the porch go down to the ground, and steps lead from its
+  # middle bay to the street. A shed hides both in AL, so they are guesses.
+  low=min(terrain(l-.1,V0+k*(V1-V0)/4) for k in range(5))
+  box(22,l+.05,(V0+V1)/2,low-.3,.1,V1-V0,foot-.85-low+.3)
+  for D in (V0+.05,V1-.05):box(22,(l+r)/2,D,low-.3,r-l,.1,foot-.85-low+.3)
+  V=(V0+V1)/2;low=terrain(l-1.9,V);n=ceil((foot-low)/.2)
+  for j in range(1,n):box(22,l-.27*(j-.5),V,foot-j*(foot-low)/n-.05,.29,1.5,.05)
+  for D in (V-.75,V+.75):
+   F(16,p(l,D,foot-.05),p(l,D,foot-.4),p(l-.27*(n-1),D,low-.1),p(l-.27*(n-1),D,low+.2))
+   F(16,p(l,D,foot-.05),p(l-.27*(n-1),D,low+.2),p(l-.27*(n-1),D,low-.1),p(l,D,foot-.4))
+  stop(l-.135*(n-1),V,.27*(n-1),1.5)
   F(15,p(l-.3,V0-.3,cap+.08),p(r,V0-.3,cap+.75),p(r,V1+.3,cap+.75),p(l-.3,V1+.3,cap+.08))
   for D in (V0,V1):F(2,p(l,D,cap+.1),p(r,D,cap+.1),p(r,D,cap+.72))
  # Small pitched west-facing sign, transcribed from the 1880 photograph.
@@ -514,6 +541,20 @@ def build(t,frame,register,barrier,cp,g):
   pole(22,(U,V,H-.25),(U+1.64,V,H-2.65),.068,None,4)
  box(2,(a+c)/2,(b+d)/2,(h+k)/2-1.46,.35,b-d,1.46)
  t.bins[t.tile][2].append(['SASH & DOOR FACTORY',*t.transform(x+(a+c)/2-.188,y+(b+d)/2),(h+k)/2-.73,'W',b-d,1.47,t.angle])
+ # The hipped addition at the south end, and the lean-to at the north gable.
+ m,n,z=cp(35);l,r,far,near=m,m+18,n,n+5.9;ridge=-42.42;top=(m+9,near,ridge)
+ t.mask=64
+ box(22,m+9,(far+near)/2,-51.16,18,near-far,z+51.16)
+ for q in ((l-.28,near),(l-.28,far-.2),(r+.28,far-.2)),((r+.28,far-.2),(r+.28,near)):
+  for (a,b),(c,d) in zip(q,q[1:]):F(15,p(a,b,z-.12),p(c,d,z-.12),p(*top))
+ t.mask=0
+ l,r,near,far=m+.1,m+13,n+25.65,n+31.6;low=z-1.9
+ register(x+(l+r)/2,y+(near+far)/2,r-l,far-near,'')
+ box(22,(l+r)/2,(near+far)/2,-51.4,r-l,far-near,low+51.4)
+ for u in (l,r):F(22,p(u,near,low),p(u,far,low),p(u,near,z-.15))
+ F(15,p(l-.2,near,z-.02),p(r+.2,near,z-.02),p(r+.2,far+.25,low+.03),p(l-.2,far+.25,low+.03))
+ for k in range(1,ceil((r-l)/.4)):box(16,l+.4*k,far+.012,-51.2,.03,.026,low+51.1)
+ box(16,m+4,far+.03,-51.16,2.6,.09,2.4)
  a,b,h=cp(52)
  box(17,a,b,-51.28,1.43,1.46,4.73)
  pole(5,(a,b,-46.55),(a,b,h),.52,.34,11)
@@ -661,9 +702,13 @@ def build(t,frame,register,barrier,cp,g):
    continue
   if index==len(trees):rng=Random(1881)
   U,V,S=tree
+  S=clear(*pioneer_place.world(U,V),S,.4*S+.6)
   if index==old_count:
    garden_state=rng.getstate()
    rng.seed(437)
+  if not S:
+   for j in range(255):rng.random()
+   continue
   Z=terrain(U,V)
   lod()
   stop(U,V,.41,.41)
@@ -713,6 +758,7 @@ def build(t,frame,register,barrier,cp,g):
   elif 88<U<108 and V>=-298:continue
   elif Z<-52.1 or (U>36 and abs(V+279)>11) or (U< -52 and V<-283):
    if dry:Z=terrain(U,V)
+   if space(*pioneer_place.world(U,V))<.5:continue
    for a0 in range(3):
     dx=cos(angle+a0)*.36;dy=sin(angle+a0)*.36
     F(53,(*p(U-dx,V-dy,Z-.32),0,0,j%8),(*p(U+dx,V+dy,Z-.32),255,0,j%8),(*p(U+dx,V+dy,Z+.43),255,255,j%8),(*p(U-dx,V-dy,Z+.43),0,255,j%8))

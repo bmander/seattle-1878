@@ -121,7 +121,7 @@
  {"id": "P121", "at": [4345, 3118], "what": "one and a half storeys, gable, porch", "is": "S319"},
  {"id": "P122", "at": [4398, 3113], "what": "two storeys, gable, back wing", "is": "S320"},
  {"id": "P123", "at": [4667, 3182], "what": "one and a half storeys, gable, porches", "is": "S874"},
- {"id": "P124", "at": [4845, 3190], "what": "large house, two storeys, flat roofs, wide porch, number 9 in the key", "is": "S371"},
+ {"id": "P124", "at": [4845, 3190], "what": "large house, two storeys, flat roofs, wide porch, below the number 9 of the University", "is": "S371"},
  {"id": "P125", "at": [5000, 3199], "what": "one and a half storeys, gable, porch", "is": "S875"},
  {"id": "P126", "at": [5042, 3205], "what": "one storey, hip roof, porch", "is": "S876"},
  {"id": "P127", "at": [5058, 3166], "what": "cottage, cross roof, two porches", "is": "S378"},
@@ -145,5 +145,5 @@
  {"id": "P145", "at": [5315, 3132], "what": "one storey, gable, trellised porch", "is": "S375"},
  {"id": "P146", "at": [5400, 3140], "what": "cross gables, wing", "is": "S376"},
  {"id": "P147", "at": [5470, 3147], "what": "mansard tower and a long lower wing with porches", "is": "S884"},
- {"id": "P148", "at": [4966, 3548], "what": "number 5, four storeys on the water side, stair at the back", "is": "S064", "why": "The print draws the shore out of scale. Matched by the order along Front."}
+ {"id": "P148", "at": [4966, 3548], "what": "number 14, four storeys on the water side, stair at the back", "is": "S064", "why": "The number stands to the right of its building, as 13 and 15 do. The print draws the shore out of scale. Matched by the order along Front."}
 ]

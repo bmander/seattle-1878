@@ -1,12 +1,17 @@
 import * as T from "three";
 
-// The ground is shared. The walk has the first trestle and the forest of 1878.
-// Photographs of the 1880s bring the line on the shore, and AU the logged slope.
+// The ground is shared. The walk has the first trestle, the forest of 1878 and
+// the eight houses that the print of that year draws there. Photographs of the
+// 1880s bring the line on the shore, and AU the logged slope with the rest.
 // The material channel is negative in clearings and positive on built surfaces.
 const later = { AS: "shore", AT: "shore", AQ: "shore", U: "shore", AU: "logged" };
+// Photographs of 1880 or later. They bring back what was built after the walk
+// of 1878 and hide what was gone by then.
+const after1879 = new Set(["AS", "AT", "AQ", "AU", "U", "AL", "AC", "T", "R", "O", "J", "Z"]);
+export const builtLater = (photo) => after1879.has(photo?.letter);
 export const slopeState = (photo) => later[photo?.letter] ?? "1878";
 
-export function beacon(data, scene, skyShader) {
+export function beacon(data, scene, skyShader, ground) {
   const nl = data.indexOf(10);
   const { bounds, origin, scale, verts, faces, trees, forest, marks } = JSON.parse(
     new TextDecoder().decode(data.subarray(0, nl)),
@@ -33,7 +38,7 @@ export function beacon(data, scene, skyShader) {
   geo.setIndex(new T.BufferAttribute(planes(Uint32Array, faces, 3), 1));
   const shader = new T.ShaderMaterial({
     side: T.DoubleSide,
-    uniforms: { logged: { value: 0 } },
+    uniforms: { logged: { value: 0 }, ...ground },
     vertexShader: `attribute float kind;
     varying vec3 p;varying float k;
     void main(){p=position;k=kind;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
@@ -44,7 +49,8 @@ export function beacon(data, scene, skyShader) {
       vec3 delta=p-cameraPosition;
       float h=p.y+54.65;
       vec3 n=normalize(cross(dFdx(p),dFdy(p)));
-      if(n.y<-.005)n=-n;
+      // The ground is lit from above. Walls and soffits keep the side that one sees.
+      if(k<.5&&n.y<-.005)n=-n;
       vec3 sun=normalize(vec3(-.36,.49,.92));
       float lit=max(0.,dot(n,sun));
       float close=1.-smoothstep(240.,880.,length(delta));
@@ -61,6 +67,7 @@ export function beacon(data, scene, skyShader) {
         vec3 cut=mix(vec3(.097,.099,.117),vec3(.375,.342,.287),field);
         cut*=.54+.38*lit+.34*field+.63*(speck-.5)*close;
         c=mix(forest,cut,min(1.,-k)*logged)*(1.-.49*clamp(-k-1.,0.,1.)*logged);
+        c=mix(tame(c,p,h,dot(n,normalize(vec3(-.8,.72,-.54))),noise(p.xz*.17)),c,min(1.,max(0.,-k))*logged);
         c=mix(vec3(.255,.236,.231)*(.48+.73*field),c,smoothstep(.22,4.2,h));
       }else{
         int id=int(k+.5);
@@ -82,6 +89,21 @@ export function beacon(data, scene, skyShader) {
       gl_FragColor=vec4(mist(c,delta,h),1.);
     }`,
   });
+  // The land itself comes first, then the buildings and the lines.
+  const land = { position: pos, index: geo.index.array, count: marks.ground, bounds };
+  // Ground that can hide the foot of a house, like the hills of horizon.js, as
+  // far as one can walk. Then the houses, which hide the town behind them.
+  const near = [];
+  for (let i = 0; i < 3 * marks.ground; i += 3) {
+    const corners = [0, 1, 2].map((j) => geo.index.array[i + j]);
+    if (corners.every((k) => pos[3*k] > -400 && pos[3*k] < 460 && pos[3*k+2] < 2100 && pos[3*k+1] > -54.7)) near.push(...corners);
+  }
+  near.push(...geo.index.array.subarray(3 * marks.first, 3 * marks.early));
+  const housed = near.length;
+  for (let i = 3 * marks.shore; i < 3 * faces; i++) near.push(geo.index.array[i]);
+  const hill = new T.BufferGeometry();
+  hill.setAttribute("position", geo.getAttribute("position"));
+  hill.setIndex(near);
   const mesh = new T.Mesh(geo, [shader]);
   mesh.name = "Beacon Hill and south flats";
   scene.add(mesh);
@@ -91,12 +113,13 @@ export function beacon(data, scene, skyShader) {
     if (state === next) return;
     state = next;
     shader.uniforms.logged.value = +(state === "logged");
-    const [from, to] = { 1878: [marks.ground, marks.first], shore: [marks.first, marks.shore],
+    const [from, to] = { 1878: [marks.ground, marks.early], shore: [marks.first, marks.shore],
       logged: [marks.first, faces] }[state];
+    hill.setDrawRange(0, state === "logged" ? near.length : housed);
     geo.clearGroups();
     geo.addGroup(0, 3 * marks.ground, 0);
     geo.addGroup(3 * from, 3 * (to - from), 0);
   }
   show("1878");
-  return { bounds, forest: plants.subarray(0, 4 * forest), grove: plants.subarray(4 * forest), show };
+  return { bounds, ground: land, forest: plants.subarray(0, 4 * forest), grove: plants.subarray(4 * forest), show, hill };
 }

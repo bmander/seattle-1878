@@ -37,17 +37,6 @@ export const fences = [
   [63, -13, 77, -13],
   [17, -55, 17, -108],
 ];
-const trees = [
-  [-102, -3.9],
-  [-103.2, -23.65],
-  [-87, -2],
-  [-77, -5],
-  [-101.3, -36],
-  [-80, -34.3],
-  [-74, -25],
-  [-107, 12],
-  [-100, 14],
-];
 const clamp = (a, b, c) => Math.min(c, Math.max(b, a));
 const mix = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
 const xmin = -133,
@@ -161,7 +150,6 @@ export function makeTerrain(land, woods) {
   ])
     woods.push([kind, x, y, height(x, y), h / (kind === "Fir" ? 20 : 10), Math.abs(x + y) % 6]);
   for (const [k, x, y, , s] of woods) if (k !== "Brush") block(x, y, x, y, 0.3 + 0.26 * s);
-  for (const [x, y] of trees) block(x, y, x, y, 0.48);
   for (const y of [-4.89, -1.785, 1.785, 4.89]) block(-9.82, y, -9.82, y, 0.76);
   for (const y of [-12.98, -16.37, -19.75, -23.14]) block(-96.55, y, -96.55, y, 0.35);
   for (const x of [-94.03, -91.51, -89]) block(x, -23.14, x, -23.14, 0.35);
@@ -172,7 +160,7 @@ export function makeTerrain(land, woods) {
   block(-91.34, -34.5, -71.6, -34.5);
   block(-101, 6.5, -71.6, 6.5);
   function valid(x, y) {
-    if (y >= 115 || x > 70) return false;
+    if (y >= 115 || x >= 109) return false;
     const list = grid.get(tile(x, y));
     if (list)
       for (const [a, b, c, d] of list) if (x >= a && x <= c && y >= b && y <= d) return false;

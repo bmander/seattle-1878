@@ -56,8 +56,9 @@ def build(t):
     box(wood,W-.11,D,floor-.035,.29,1.15,.07)
     for y in windows:
         box(shadow,W-.038,y,floor+.70,.106,.94,1.52)
-        face(6,(W-.10,y+.37,floor+.79),(W-.10,y-.37,floor+.79),
-             (W-.10,y-.37,floor+2.12),(W-.10,y+.37,floor+2.12),uv=True)
+        # The walk of 1876 covers all but the top of them, so boards close them.
+        for j in range(5):
+            box(24,W-.10,y+(j-2)*.148,floor+.77,.03,.142,1.37)
     for key,glass in [('South sash 1',8),('South sash 2',6)]:
         u,v,z=marks[key]
         box(shadow,u,S-.034,z-.78,.948,.106,1.56)
@@ -77,9 +78,6 @@ def build(t):
             box(trim,W-.108,y+sign*.414,floor+.71,.115,.094,1.49)
         box(trim,W-.117,y,floor+.687,.208,1.04,.095)
         box(trim,W-.109,y,floor+2.137,.18,1.02,.126)
-        box(trim,W-.121,y,floor+.776,.046,.034,1.36)
-        for j in range(1,6):
-            box(trim,W-.124,y,floor+.79+j*.22,.048,.754,.052 if j==3 else .021)
     # Provisional single panelled door, with a plain head at sash height.
     for dy in (-.392,0,.392):
         box(paint,W-.137,D+dy,floor+.042,.033,.09,2.04)

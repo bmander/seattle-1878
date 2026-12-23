@@ -2,6 +2,7 @@ import { GABLES, millPhase, millHeight, prepareMill } from "./mill.js";
 import * as T from "three";
 import { gunzipSync } from "fflate";
 import { decode } from "./scene.js";
+import { onMesh } from "./outland.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
@@ -239,7 +240,8 @@ export function stream(viewer, info, invalidate, base, gables) {
 }
 export function extend(terrain, info, phase=0) {
   const early = !!(phase & GABLES);
-  const { xs, ys, docks, frontCut } = info;
+  const streets = info.outskirts.roads;
+  const { xs, ys, docks, frontCut } = info, outland = terrain.outland;
   const overWater = (x,y) => x < frontCut[0] ||
     (x < frontCut[2] && y > frontCut[1] && y < frontCut[3]);
   const place = info.place,
@@ -268,15 +270,57 @@ export function extend(terrain, info, phase=0) {
     const p=reach[Math.round(reach[0][1]-v)];
     return !!p && Math.abs(u-p[0])<margin;
   }
+  // The beach below the log wall and the way down to it, as in foreshore.py.
+  const shoreline = place.foreshore;
+  const beach = onMesh({
+    position: shoreline.vertices.flatMap(([x, y, z]) => [x, z, -y]),
+    index: shoreline.faces,
+    count: shoreline.faces.length / 3,
+  }, [-346, -324, -390, -302]);
+  // The planked ground behind Commercial Street and its wharves, as in wharves.py.
+  function planks(u, v) {
+    const { decks, street, high, low } = info.wharves;
+    if (u >= street || !decks.some(([a, b, c, d]) => u >= a && u <= b && v >= c && v <= d)) return null;
+    const down = (t) => Math.max(0, Math.min(1, t));
+    return high + (low - high) * Math.min(down((street - u) / 16), v > -43.8 ? down((-26 - v) / 6) : 1);
+  }
+  // The coal wharf at Pike, as in coal_wharf.py.
+  function coalWharf(x, y) {
+    for (const [a, b, z, c, d, w, right, left] of info.pike) {
+      const span = Math.hypot(c - a, d - b), dx = (c - a) / span, dy = (d - b) / span;
+      const along = (x - a) * dx + (y - b) * dy, out = (y - b) * dx - (x - a) * dy;
+      if (along >= 0 && along <= span && out >= right && out <= left) return z + ((w - z) * along) / span;
+    }
+    return null;
+  }
   function ground(x, y) {
+    if (x < -325 && y > 300 && y < 460) {
+      const deck = coalWharf(x, y);
+      if (deck !== null) return deck;
+    }
+    if (x < -380 && y < -530) {
+      const deck = planks(...local(x, y));
+      if (deck !== null) return deck;
+    }
+    if (x < -325 && x > -345 && y < -302 && y > -389) {
+      const sand = beach(x, y);
+      const walk = shoreline.walk.findIndex((p) => p[1] <= y);
+      const side = Math.abs(x + 333) - .52;
+      if (side < .6 && walk > 0) {
+        const [[, a, z], [, b, w]] = shoreline.walk.slice(walk - 1);
+        const plank = z + ((w - z) * (y - a)) / (b - a) + .14;
+        // Half a metre beside the logs makes one step down to the sand.
+        return side > 0 && sand !== null ? plank + ((sand - plank) * side) / .6 : plank;
+      }
+      if (sand !== null) return sand > -54.53 ? sand : null;
+    }
     const gas = place.gasworks;
     if (y < gas.ys.at(-1) && x>=gas.xs[0] && x<gas.xs.at(-1) && y>=gas.ys[0]) {
       const [u,v]=local(x,y);
       for(const [l,r,s,n,h] of gas.decks)
         if(u>=l && u<=r && v>=s && v<=n)return h;
       // No walking under the piles or stepping straight down off the dock.
-      if (u<289 || u>575 || v< -283 || v> -55 || (u>408 && u<476 && v< -264) ||
-          (u>395 && u<=408 && v< -268)) return null;
+      if ((u>408 && u<476 && v< -264) || (u>395 && u<=408 && v< -268)) return null;
       const {xs,ys,grid}=gas, i=bin(xs,x), j=bin(ys,y);
       const a=(x-xs[i])/(xs[i+1]-xs[i]), b=(y-ys[j])/(ys[j+1]-ys[j]);
       const h=grid[j][i]*(1-Math.max(a,b))+grid[j+1][i+1]*Math.min(a,b)
@@ -388,6 +432,9 @@ export function extend(terrain, info, phase=0) {
   const obbs = lots
     .concat(fittedLots)
     .concat(pier.boxes)
+    // The houses that beacon.py builds are known only from the register. The later
+    // ones stand only in the photograph AU.
+    .concat(info.inventory.filter((s) => s.district === "Beacon Hill" && !s.later).flatMap((s) => s.parts ?? []))
     .map(([x, y, w, d, r, shear=0]) => [x, y, w / 2 + 0.29, d / 2 + 0.29, Math.cos(r), Math.sin(r), shear]);
   const within = (x, y, [l, b, r, t], p = 0) =>
     x >= l - p && x <= r + p && y >= b - p && y <= t + p;
@@ -413,9 +460,20 @@ export function extend(terrain, info, phase=0) {
     1 / ((x - u) ** 2 + (y - v) ** 2),
     w / 2,
   ]);
+  // The walk asks for heights many times a frame, so the boards lie sorted by squares.
+  const walkways = new Map(), square = (v) => Math.floor(v / 10);
+  for (const board of boards) {
+    const [a, b, dx, dy, , half] = board, r = half + 0.2;
+    for (let i = square(Math.min(a, a + dx) - r); i <= square(Math.max(a, a + dx) + r); i++)
+      for (let j = square(Math.min(b, b + dy) - r); j <= square(Math.max(b, b + dy) + r); j++) {
+        const key = i * 10000 + j;
+        if (!walkways.has(key)) walkways.set(key, []);
+        walkways.get(key).push(board);
+      }
+  }
   function plankRise(x, y) {
     let rise = 0;
-    for (const [a, b, dx, dy, k, half] of boards) {
+    for (const [a, b, dx, dy, k, half] of walkways.get(square(x) * 10000 + square(y)) ?? []) {
       const t = Math.max(0, Math.min(1, ((x - a) * dx + (y - b) * dy) * k));
       const dist = Math.hypot(x - a - t * dx, y - b - t * dy);
       rise = Math.max(rise, 0.111 * (1 - T.MathUtils.smoothstep(dist, half - 0.18, half + 0.13)));
@@ -444,9 +502,16 @@ export function extend(terrain, info, phase=0) {
       for (const tread of info.twins)
         if (within(x,y,tread)) return tread[4];
     const deck = ground(x, y);
+    if (outland?.beyond(x, y)) return deck ?? outland.height(x, y);
     if (y < ys[0] && deck !== null) return deck;
     if (overWater(x,y)) {
       if (deck !== null) return deck;
+      const stair = info.wharfStair;
+      if (x > stair.x[0] && y >= stair.landing[0]) {
+        if (y <= stair.landing[1]) return stair.top;
+        const step = Math.floor((y - stair.landing[1]) / stair.depth);
+        if (step < stair.steps.length) return stair.steps[step];
+      }
       if (y > frontCut[1] && y < frontCut[3])
         for (const surface of info.hallDeck)
           if (within(x,y,surface)) return surface[4];
@@ -503,37 +568,38 @@ export function extend(terrain, info, phase=0) {
         if (!boxes.has(k)) boxes.set(k, []);
         boxes.get(k).push(o);
       }
+  const turned = new Map();
+  for (const lot of obbs) {
+    const [x, y, w, d, , , shear] = lot, r = Math.hypot(w, d + w * Math.abs(shear));
+    for (let i = Math.floor((x - r) / 12); i <= Math.floor((x + r) / 12); i++)
+      for (let j = Math.floor((y - r) / 12); j <= Math.floor((y + r) / 12); j++) {
+        const k = i * 1000 + j;
+        if (!turned.has(k)) turned.set(k, []);
+        turned.get(k).push(lot);
+      }
+  }
+  // Walls, with room for the walker's shoulders.
+  function built(x, y) {
+    const here = Math.floor(x / 12) * 1000 + Math.floor(y / 12);
+    return (turned.get(here) ?? []).some(([a, b, w, d, c, s, shear]) => {
+      const u = (x-a)*c + (y-b)*s;
+      return Math.abs(u) < w && Math.abs((y-b)*c - (x-a)*s - u*shear) < d;
+    }) || (boxes.get(here) ?? []).some((o) => within(x, y, o, 0.32));
+  }
   function valid(x, y) {
     const deck = ground(x, y);
     const pierHere = x < -360 && onPier(x, y);
-    if (!pierHere && deck === null && (x > 61 || y > 610 || y < -731 || x < -500)) {
-      // Reach Washington via Third, including the footpath along the creek.
-      const [u,v]=local(x,y);
-      const parish = u>=270 && u<=365 && v>=-102 && v<=0 && y>=-868;
-      const washington = u>=139 && u<270 && Math.abs(v+89)<=10;
-      const cove = v < -100 && y > ys[0]+1 && nearCreek(x,y,24);
-      if (cove && height(x,y) < -54.55) return false;
-      const beach = u>297 && u<400 && v< -173 && v> -239 && y>=ys[0] && height(x,y)>-54.52;
-      const lower = y>=ys[0] && x>=xs[0] && x<xs.at(-1) &&
-        ((u>=139 && Math.abs(v+189)<=10) || (u>195 && u<575 && v<=-76 && v>=-237)) &&
-        height(x,y)>-54.52;
-      if (!lower && !parish && !washington && !cove && !beach && (u<180 || u>598 || v < (u>522 ? -33 : -16) || v>18 || y<ys[0]+1 || x>xs.at(-1)-1)) return false;
+    if (!pierHere && deck === null) {
+      const far = x < xs[0] ? y > 304 : x > xs.at(-1) || y > ys.at(-1) || y < ys[0];
+      if (far && !outland?.within(x, y)) return false;
+      // Dry land, down to the line of the tide.
+      const z = height(x, y);
+      if (z === null || z < -54.52) return false;
+      if (far) return !outland?.wet(x, y) && !built(x, y);
     }
     if (!pierHere && deck === null && overWater(x,y) && !docks.some((o) => within(x, y, o))) return false;
-    if (
-      (y < -500 || y > 500 || pierHere || fittedLots.length) &&
-      obbs.some(
-        ([a, b, w, d, c, s, shear]) => {
-          const u=(x-a)*c+(y-b)*s;
-          return Math.abs(u)<w && Math.abs((y-b)*c-(x-a)*s-u*shear)<d;
-        },
-      )
-    )
-      return false;
     if (old(x, y) && !terrain.valid(x, y)) return false;
-    return !(boxes.get(Math.floor(x / 12) * 1000 + Math.floor(y / 12)) || []).some((o) =>
-      within(x, y, o, 0.32),
-    );
+    return !built(x, y);
   }
   function clear(x, y, X, Y) {
     let h = height(x, y);
@@ -547,5 +613,5 @@ export function extend(terrain, info, phase=0) {
     }
     return true;
   }
-  return { height, valid, clear, local, onPier, nearCreek };
+  return { height, valid, clear, local, onPier, nearCreek, streets, outland, planks, coalWharf };
 }

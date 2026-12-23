@@ -146,8 +146,8 @@
  {"id": "J145", "at": [7557, 4217], "what": "low gabled shed behind it", "is": "S408"},
  {"id": "J146", "at": [7592, 4206], "what": "small two-storey gabled house", "is": "S1842", "why": "The photograph from the coal wharf shows one small white gable here. It looks lower than two storeys."},
  {"id": "J147", "at": [7626, 4173], "what": "wide house with a raised middle roof, small front porch", "is": "S407"},
- {"id": "J148", "at": [7722, 4214], "what": "long gabled store with false front at King", "is": "absent", "source": "photograph", "why": "A photograph of October 1880 shows planking and open deck here, and one of 1881 or 1882 open ground to the west. The one store in a photograph of 1883 is later."},
- {"id": "J149", "at": [7762, 4228], "what": "second long gabled store with false front at King", "is": "absent", "why": "As for the store beside it. No photograph has two stores here, so they may be a misplaced part of the wharf.", "source": "photograph"},
+ {"id": "J148", "at": [7722, 4214], "what": "long gabled store with false front at King", "is": "S2140"},
+ {"id": "J149", "at": [7762, 4228], "what": "second long gabled store with false front at King", "is": "S2141"},
  {"id": "J150", "at": [7733, 4008], "what": "wide gabled house on Jackson", "is": "S1690"},
  {"id": "J151", "at": [7768, 3990], "what": "two-storey house with a chimney on Jackson", "is": "S1691"},
  {"id": "J152", "at": [7802, 3992], "what": "lower part on its east side", "is": "S1692"},
@@ -171,12 +171,12 @@
  {"id": "J171", "at": [8002, 4054], "what": "gabled house by the plank street", "is": "S1696"},
  {"id": "J172", "at": [7962, 4070], "what": "very small shed", "is": "S1697"},
  {"id": "J173", "at": [7836, 4068], "what": "gabled house with a porch and side wing", "is": "S1698"},
- {"id": "J174", "at": [7798, 4116], "what": "large house with cross wings and a small porch", "is": "absent", "why": "A photograph from the coal wharf, taken in 1877 or later, shows no house of this size here. The only white house between Commercial Street and the flats is the smaller one already matched.", "source": "photograph"},
+ {"id": "J174", "at": [7798, 4116], "what": "large house with cross wings and a small porch", "is": "S2142"},
  {"id": "J175", "at": [7864, 4130], "what": "gabled barn, wide door to Commercial", "is": "S413"},
  {"id": "J176", "at": [7914, 4104], "what": "very small shed", "is": "S414"},
  {"id": "J177", "at": [8140, 4034], "what": "gabled building at the end of the plank street, south-east", "is": "S1921"},
  {"id": "J178", "at": [8186, 4038], "what": "second building beside it, higher", "is": "S1699"},
- {"id": "J179", "at": [7906, 4334], "what": "long gabled shed of the sash works, dark arched openings", "is": "S1700", "why": "The print draws the wharves and the point out of scale. Matched by the order along the street and the wharf."},
+ {"id": "J179", "at": [7906, 4334], "what": "long gabled shed of the sash works, dark arched openings", "is": "S2171", "why": "The print draws the wharves and the point out of scale. Matched by the order along the street and the wharf."},
  {"id": "J180", "at": [8086, 4326], "what": "great two-storey works, arched openings, smokestack", "is": "S423", "why": "The print draws the wharves and the point out of scale. Matched by the order along the street and the wharf."},
  {"id": "J181", "at": [8186, 4242], "what": "tall building on the wharf, rows of openings, door", "is": "S1701", "why": "The print draws the wharves and the point out of scale. Matched by the order along the street and the wharf."},
  {"id": "J182", "at": [8230, 4246], "what": "lower part at its south side", "is": "S1702", "why": "The print draws the wharves and the point out of scale. Matched by the order along the street and the wharf."},
@@ -305,5 +305,5 @@
  {"id": "J305", "at": [8536, 4178], "what": "gabled warehouse on the southernmost wharf", "is": "S1704", "why": "The print draws the wharves and the point out of scale. Matched by the order along the street and the wharf."},
  {"id": "J306", "at": [8006, 3885], "what": "broad low house on the garden point at the tide flats", "is": "S1705"},
  {"id": "J307", "at": [7962, 3612], "what": "tiny house at the corner of Main", "is": "S1706"},
- {"id": "J308", "at": [8541, 3462], "what": "small shed beside the stack of the gas works", "is": "S1707", "why": "The print draws the point out of scale. It stands beside the retort house."}
+ {"id": "J308", "at": [8592, 3474], "what": "small shed beside the stack of the gas works", "is": "S1707", "why": "The print draws the point out of scale. It stands beside the retort house."}
 ]

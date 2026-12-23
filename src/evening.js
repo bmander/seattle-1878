@@ -94,7 +94,8 @@ export function townSounds(city,terrain,woods,geo) {
       {key:"grist",at:home("S380",1.8,1.0),db:70,ref:2,mill:true},
       {key:"plane",at:home("S423"),db:78,ref:2,mill:true}],
     tracks:rail.slice(0,7).map(p=>point(...onPoint(city.place,p),p[2]+1.2)),
-    shed:home("S420"), flats:point(-541,-895,-53.5),
+    // Steam of an engine waiting in the yard. The engine house came after 1878.
+    shed:point(...onPoint(city.place,rail[0]),rail[0][2]+1.2), flats:point(-541,-895,-53.5),
     pianos:[home("S371",-6,4),home("S260",-3),home("S432",-3)],
     dishes:[home("S005"),home("S072"),home("S371",5),home("S274"),home("S432",3)],
     work:[home("S441",9),home("S095",-5),home("S409"),home("S274",8),home("S379",6)],

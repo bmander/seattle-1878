@@ -1,11 +1,11 @@
 """North of campus. Control numbers are local indices in survey/controls.json.
 Distances in metres. Z is the height relative to the college datum.
 Camera and roof heights constrain the section, not every patch of ground."""
-from math import pi,cos,sin,atan2,hypot
+from math import pi,cos,sin,atan2,hypot,ceil
 from random import Random
 from fit_denny import solve
 from grades import grades
-import houses, residences, middle_distance, north_union, trees
+import houses, residences, middle_distance, north_union, trees, underpinning
 
 levels=grades["denny_hill"]
 xs,sections=levels["x"],levels["sections"]
@@ -46,6 +46,9 @@ def build(t):
   reset();cap(*cp(i))
  def glass(x,y,z,w,h,light,paint):
   # A dark reveal and pane survive at long range. Sills stream in later.
+  open=underpinning.daylight(*t.transform(x,y-.45),z,z+h)
+  if not open:return
+  z,h=open[0],open[1]-open[0]
   t.chunk()
   B(5,x,y-.044,z-.08,w+.16,.102,h+.16)
   v=y-.156
@@ -59,7 +62,7 @@ def build(t):
   t.chunk(x,y,2)
   B(28,x,v-.02,z,.037,.045,h)
   for a in [.27,.755]:B(28,x,v-.017,z+h*a,w,.042,.03)
- def facade(x,y,a,w,z,e,n,bays,entry=0,trim=4):
+ def facade(x,y,a,w,z,e,n,bays,entry=0,trim=4,porch=0):
   t.rotate(x,y,a)
   H=(e-z)/n
   for j in range(n):
@@ -68,16 +71,28 @@ def build(t):
     u=x+w*((k+.5)/bays-.5)
     if not j and k+1==entry:
      t.chunk()
-     B(5,u,y-.041,z,1.4,.12,2.5)
+     at=t.transform(u,y-.45)
+     q,high=underpinning.doorway(*at,z,2.56,e-.02)
+     tall=high/2.56
+     B(5,u,y-.041,q,1.4,.12,2.5*tall)
      t.chunk(u,y,1)
-     B(12,u,y-.109,z,1.12,.063,2.17)
-     B(9,u,y-.111,z+2.2,1.11,.04,.226)
+     B(12,u,y-.109,q,1.12,.063,2.17*tall)
+     B(9,u,y-.111,q+2.2*tall,1.11,.04,.226*tall)
      for s in [-1,1]:
-      B(trim,u+s*.67,y-.14,z,.105,.15,2.54)
-      for d in [.21,1.07]:B(13,u+s*.24,y-.15,z+d,.392,.05,.74)
-     B(trim,u,y-.132,z+2.46,1.58,.15,.102)
-     B(14,u+.43,y-.21,z+.95,.078,.096,.11)
-     for i in range(4):B(22,u,y-.24-i*.28,z-.18*(i+1),1.77,.31,.18)
+      B(trim,u+s*.67,y-.14,q,.105,.15,2.54*tall)
+      for d in [.21,1.07]:B(13,u+s*.24,y-.15,q+d*tall,.392,.05,.74*tall)
+     B(trim,u,y-.132,q+2.46*tall,1.58,.15,.102)
+     B(14,u+.43,y-.21,q+.95*tall,.078,.096,.11)
+     # The steps go on down to the ground. AY shows the wall of S271 end well
+     # above the slope.
+     count=4
+     if not porch:
+      for _ in range(4):
+       g=underpinning.bank(*t.transform(u,y-.24-count*.28))
+       if g is not None:count=max(4,ceil((q-g)/.18)-1)
+     for i in range(count):B(22,u,y-.24-i*.28,q-.18*(i+1),1.77,.31,.18)
+     if count>4:
+      for s in (-1,1):L(22,(u+s*.8,y-.1,q-.3),(u+s*.8,y-.24-count*.28,q-.18*count-.25),.07,None,4)
     else:
      light=rnd.choice([6,6,6,6,8,9,11])
      glass(u,y,z+H*j+H*.19,min(.862,w/bays*.358,H*.271),min(1.967,H*.642),light,trim)
@@ -148,7 +163,7 @@ def build(t):
    reset();return
   if porch:veranda(x,y,z,w-.12,porch,(e-z)/n,3,False,trim)
   pts=[t.transform(x+u,y+v) for u,v in [(w/2,d/2),(0,d),(-w/2,d/2)]]
-  facade(x,y,a,w,z,e,n,3,2 if porch else 1,trim)
+  facade(x,y,a,w,z,e,n,3,2 if porch else 1,trim,porch)
   for k,(u,v) in enumerate(pts):
    l=w if k==1 else d
    facade(u,v,a+(k+1)*pi/2,l,z,e,n,max(2,round(l/3.56)),0,trim)
@@ -158,6 +173,29 @@ def build(t):
  def ridge(i,j,w,z,rise,n,porch):
   x,y,p=cp(i);u,v,h=cp(j)
   house(x,y,p,w,hypot(u-x,v-y),z,rise,atan2(x-u,v-y),n,porch=porch)
+ def moore(x,y,p):
+  # Peterson's view of 1878 and G both show a narrow gable, 6 m wide, with an
+  # open lean-to under a lower roof on the west. Its depth follows the ridge.
+  first=len(t.footprints)
+  w,d,z,rise=5.9,8,-5.2,2.9
+  house(x,y,p,w,d,z,rise,S,1)
+  # Pane draws of the larger house that stood here before.
+  for _ in range(19):rnd.randrange(7)
+  a,b=x-w/2-4.6,x-w/2
+  u,v=y+1.6,y+7.2
+  high,low=p-rise-.15,p-rise-1.95
+  t.rotate();t.chunk()
+  t.block((a+b)/2,(u+v)/2,b-a,v-u)
+  t.footprints.append([(a+b)/2,(u+v)/2,b-a,v-u,0])
+  B(22,(a+b)/2,(u+v)/2,z-4.1,b-a,v-u,4.1)
+  B(16,(a+b)/2,(u+v)/2,z-.12,b-a,v-u,.16)
+  B(22,(a+b)/2,v-.06,z,b-a,.12,low-z)
+  F(22,(a,v,low),(b,v,low),(b,v,high))
+  B(22,a+.06,(u+v)/2,z,.12,v-u,low-z)
+  F(15,(a-.25,u-.25,low),(b,u-.25,high),(b,v+.25,high),(a-.25,v+.25,low))
+  for q in (a+.08,(a+b)/2,b-.08):B(16,q,u+.08,z,.15,.15,low-z+(high-low)*(q-a)/(b-a))
+  t.refitted=t.refitted+t.footprints[first:]
+  reset()
  # V, W, X, Z. Two-end ridges retain their measured bearings.
  t.refitted=[]
  residences.build(t,fits)
@@ -179,7 +217,7 @@ def build(t):
  peak(304,5.45,8.95,-16.74,1.76,N,color=24)
  peak(237,7.32,10.83,-12.3,3.28,S,porch=1.74)
  peak(191,7.6,10.35,-12.27,3.32,W,porch=1.71)
- peak(72,10.33,13.09,-7.22,3.53,S,2)
+ moore(*cp(72))
  peak(73,2.85,3.36,-9.32,1.73,E,color=22,simple=True)
  # Keep the window-light sequence for the unaffected houses.
  for _ in range(27+27):rnd.randrange(7)
@@ -214,9 +252,11 @@ def build(t):
    continue
   house(x,y,p,w,d,z,rise,a,n,color=rnd.choice([1,2,24,18]),porch=porch)
  reset()
- # Barn by the boardwalk in V. Assuming y=375, the ray through
- # (520,344) places the near peak at (-234.62,375,-6.88).
- house(-234.62,375,-6.88,3.48,4.92,-12.87,2.02,N,color=22,simple=True)
+ # Barn by the boardwalk in V. The orchard and its pickets stand before it,
+ # and its east side follows the fence on Second. That puts it near y=340.
+ # Peak at (1483,985), far end of the ridge at (1592,935), eaves at
+ # (1382,1100) and (1602,1125).
+ house(-223.95,340,-12.58,4.7,7.1,-18.4,2.17,N+.03,color=22,simple=True)
  # North wing of the house facing Third as seen from the clearing in X.
  for _ in range(8):rnd.randrange(7)
  # Broad side of the board cabin at the foot of Third in Y.
@@ -242,12 +282,17 @@ def build(t):
  reset()
  # Trunks stay visible at panorama distances. Irregular silhouettes
  # frame the clearing and soften the remote terrain seams.
- import glover
- from foliage import inside
+ import glover,yards
+ from foliage import gap,inside
+ ways=[(p,q) for r in glover.outskirts()['roads'] for p,q in zip(r['points'],r['points'][1:])]
  def evergreen(x,y,z,h,seen=False,bare=0):
   # The plates of 1882 (fit_hill.py) show no living fir on the cleared slope.
   if any(inside(x,y,ring) for ring in glover.ground('open')):h=0
-  elif not seen:h=trees.fit(x,y,h,h*.19,z)
+  elif not seen:
+   h=trees.fit(x,y,h,h*.21,z)
+   # No trunk stands in a street or on the railway.
+   if h and any(gap(x,y,p,q)<3.2 for p,q in ways):h=0
+   if h:h=max(2,yards.under(x,y,z+h)-z)
   t.chunk()
   if h:L(39,(x,y,z-.28),(x,y,z+h),h*.014,.028,5)
   # Three crossed crowns stay fixed as the eye moves through the clearing.
@@ -298,6 +343,8 @@ def build(t):
    x=X+U(-13,13);y=Y+U(-14,14)
    if t.rd(x,y)>5 and all(abs(x-a)>w*.5+2 or abs(y-b)>d*.5+2 for a,b,w,d,_ in samples):
     size=h*U(.73,1.23)
+    # AY shows only brush below the houses on Stewart.
+    if y>465:size=min(size,1.8)
     if not occupied(x,y,3.5):orchard(x,y,size)
  # Logging remnants in the Pike clearing and at the summit.
  for i in range(220):

@@ -4,6 +4,8 @@ Dimensions between the surveyed controls are interpretations."""
 from math import pi,cos,sin
 from random import Random
 import methodist
+import trees
+import underpinning
 from grades import grades
 
 def replaced(x,y):
@@ -46,6 +48,9 @@ def build(t):
   B(17,x,y,top-.29,size+.15,size*.87+.15,.28)
   B(5,x,y,top-.01,size*.72,size*.55,.01)
  def sash(x,y,z,w=1.02,h=1.73,lit=6,trim=4,wide=False):
+  open=underpinning.daylight(*t.transform(x,y-.45),z,z+h)
+  if not open:return
+  z,h=open[0],open[1]-open[0]
   B(trim,x,y-.058,z-.09,w+.24,.15,h+.2)
   B(5,x,y-.146,z-.04,w+.09,.052,h+.09)
   v=y-.179
@@ -55,6 +60,7 @@ def build(t):
   B(trim,x,v+.04,z-.1,w+.39,.26,.095)
   B(trim,x,v+.06,z+h+.095,w+.35,.23,.082)
  def door(x,y,z,trim=4):
+  z=underpinning.doorway(*t.transform(x,y-.45),z,2.74,99)[0]
   B(trim,x,y-.05,z,1.53,.21,2.74)
   B(12,x,y-.16,z,1.22,.115,2.58)
   for i in [-.281,.281]:
@@ -156,6 +162,7 @@ def build(t):
  for k in range(1,17):B(16,x+11.86,y-.016,-45.89+k*.25,23.7,.032,.02)
  for wx in (-277.8,-283,-288,-293.2):sash(2*x-wx,y,-44.55,.92,2.2,glaze(),2)
  door(2*x+273.6,y,-45.75)
+ for k in (1,2):B(16,2*x+273.6,y-.1-.16*(3-k),-46.6,1.5,.32*(3-k),.85-.17*k)
  # A lean-to fills the lot behind.
  frame(x-11.86,y-8.7);solid(x-11.86,y-10.45,23.72,3.5)
  B(22,x-11.86,y-10.45,-49,23.72,3.5,3.11);B(18,x-11.86,y-10.45,-45.89,23.72,3.5,2.5)
@@ -448,6 +455,9 @@ def build(t):
  # Dark winter fruit trees. Each crown grows from the ground at that lot.
  # Trunk, branch forks and fine twigs are independent of the view direction.
  def orchard(x,y,height,dense):
+  height=trees.clear(x,y,height,.42*height+.5)
+  # A tree without room shrinks to a twig, so that the draws stay in step.
+  if not height:height=.1
   h=land(x,y);frame(x,y,0,1)
   t.block(x,y,.29,.29)
   root=(x,y,h-.38)

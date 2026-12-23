@@ -52,14 +52,18 @@ def profile(x,y):
 
  if -147<=x<=-71 and y<=-92:
   h=blend(plane(horton["south"],x,y),h,(-92-y)/28)
- if x>=-71 and y<=-111:
+ if -71<=x<109 and y<=-111:
   h=blend(float(np.interp(x,np.linspace(-71,109,201),hill[0])),h,(-111-y)/34)
  if x< -115 and y>=-120:
   h=blend(h,plane(horton["west"],x,y),(y+120)/28)
  if -147<=x<=-71 and y>=58:
   h=blend(interp(x,horton["north"]),h,(y-58)/28)
- if x>=-71 and y>=115:
+ if -71<=x<109 and y>=115:
   h=blend(float(np.interp(x,np.linspace(-71,109,201),hill[-1])),h,(y-115)/30)
+ # East of the campus the ground starts from the edge of the campus mesh too.
+ if x>=109:
+  gap=hypot((x-109)/44,(y-115)/30 if y>115 else (-111-y)/34 if y<-111 else 0)
+  h=blend(float(np.interp(y,np.linspace(-111,115,252),hill[:,-1])),h,gap)
  h=denny_hill.surface(x,y,h,interp,blend)
  if x<=-275 and -613<y<-92:
   # Keep a shallow crown across Front, then meet the existing east hillside.
@@ -167,9 +171,10 @@ def raised(x,y):
   w=min([w]+[hypot(max(p-x,x-q,0),max(r-y,y-s,0))/9 for p,q,r,s in kept])
   if w>0:rise+=w*w*(3-2*w)*max(0,float(fill([[x,y]])[0]))
  return rise
-# The steep blocks from James to Mill, by the printed heights and T.
-steep=grades["jefferson"]
-slope_south=RBFInterpolator([p[:2] for p in steep["levels"]],[p[2] for p in steep["levels"]],kernel='linear',smoothing=0)
+# The steep blocks from James to Mill, by the printed heights and T, and Mill
+# above Fifth, by the printed heights.
+steep=[(q,RBFInterpolator([p[:2] for p in q["levels"]],[p[2] for p in q["levels"]],kernel='linear',smoothing=0))
+       for q in (grades["jefferson"],grades["mill_at_fifth"])]
 def first(x,y):return profile(x,y)+settled(x,y)+lifted(x,y)+lowered(x,y)+raised(x,y)
 # Where the maps and the photographs give the height itself. Each record starts
 # from the ground that the ones before it leave.
@@ -192,12 +197,13 @@ def surface(x,y):
  if gap<16:
   w=1-gap/16
   h+=w*w*(3-2*w)*(float(yard(u,v))-given(u,v))
- w=min([1]+[side for at,lohi,ease in ((x,steep["x"],steep["ease_x"]),(y,steep["y"],steep["ease_y"]))
-            for side in ((at-lohi[0])/ease[0],(lohi[1]-at)/ease[1])])
- # Mill and the creek beyond it keep the levels of good_help.py.
- w=min(w,(pioneer_place.local(x,y)[1]-1)/14)
- if w<=0:return h
- return h+w*w*(3-2*w)*(float(slope_south([[x,y]])[0])-h)
+ for q,slope in steep:
+  w=min([1]+[side for at,lohi,ease in ((x,q["x"],q["ease_x"]),(y,q["y"],q["ease_y"]))
+             for side in ((at-lohi[0])/ease[0],(lohi[1]-at)/ease[1])])
+  # Mill below Fifth and the creek beyond it keep the levels of good_help.py.
+  if q is steep[0][0]:w=min(w,(pioneer_place.local(x,y)[1]-1)/14)
+  if w>0:h+=w*w*(3-2*w)*(float(slope([[x,y]])[0])-h)
+ return h
 grid=[[round(surface(x,y),3) for x in xs] for y in ys]
 def land(x,y):
  if x< -325:
@@ -313,6 +319,30 @@ for y,sign in ((bottom,-1),(upper,1)):
   pole(16,(x,y,h+1),(x,y+sign*count*.32,-50.65),.067)
   box(16,x,y+sign*count*.32,-51.68,.105,.105,1.05)
  flights.append(dict(y=y,sign=sign,depth=.32,steps=steps))
+# S shows a steep stair from the street at Columbia down to the planking, with
+# a landing at its head. Its foot is hidden behind S1060. Rise, tread and
+# width are estimates.
+def columbia_stair():
+ l,r,lo,hi=-326.25,-325,-407.4,-406.3
+ top=land(r,lo)
+ chunk()
+ box(22,(l+r)/2,(lo+hi)/2,top-.12,r-l,hi-lo,.12)
+ for y in (lo+.1,hi-.1):box(16,l+.1,y,-51.7,.14,.14,top+51.7-.12)
+ count=math.ceil((top+51.65)/.2);tread=.21;steps=[]
+ for j in range(count):
+  z=blend(top,-51.65,(j+1)/count);v=hi+(j+.5)*tread
+  if j<count-1:box(22,(l+r)/2,v,z-.05,r-l-.1,tread+.03,.05)
+  steps.append(round(z,4))
+ end=hi+(count-1)*tread
+ for x in (l+.04,r-.04):pole(16,(x,hi,top-.16),(x,end,-51.6),.075,N=4)
+ pole(16,(l+.04,hi,top+.92),(l+.04,end,-50.72),.045,N=4)
+ pole(16,(l+.04,lo+.05,top+.92),(l+.04,hi,top+.92),.045,N=4)
+ pole(16,(l+.04,lo+.05,top+.92),(r,lo+.05,top+.92),.045,N=4)
+ for x,y,z in ((l+.04,lo+.05,top),(l+.04,hi,top),(l+.04,(hi+end)/2,(top-51.65)/2),(l+.04,end,-51.65)):
+  box(16,x,y,z-.05,.09,.09,1.)
+ chunk()
+ return dict(x=[l,r],landing=[lo,hi],top=round(top,4),depth=tread,steps=steps)
+wharf_stair=columbia_stair()
 face(45,(-1100,-1400,TIDE),(500,-1400,TIDE),(500,700,TIDE),(-1100,700,TIDE))
 obstacles=[];footprints=[];docks=[]
 def block(x,y,w,d):
@@ -840,22 +870,8 @@ import mill
 waterfront=mill.build(sys.modules[__name__])
 # Preserve draw positions in the old city-wide generator after separating mill details.
 for _ in range(1261):rand.getrandbits(32)
-# Distant moored schooners
-for x,y,k in [(-503,-638,.77),(-646,-526,.69)]:
- chunk()
- for s in [-1,1]:
-  face(5,(x,y-22*k,-50),(x+s*4*k,y-10*k,-50.4),(x+s*2*k,y-9*k,-54.72),(x,y-18*k,-54.72))
-  face(13,(x+s*4*k,y-10*k,-50.4),(x+s*4*k,y+13*k,-50.24),(x+s*2*k,y+12*k,-54.8),(x+s*2*k,y-9*k,-54.72))
-  face(5,(x+s*4*k,y+13*k,-50.24),(x,y+20*k,-49.35),(x,y+14*k,-54.7),(x+s*2*k,y+12*k,-54.8))
- box(22,x,y,-51,7*k,26*k,.6)
- for i in [-9,1,9]:
-  H=(23-abs(i)*.45)*k
-  pole(23,(x,y+i*k,-51),(x,y+i*k,-50+H),.23,.066)
-  for t in [.46,.69,.88]:
-   w=(1.2-t)*9*k
-   pole(13,(x-w,y+i*k,-50+t*H),(x+w,y+i*k,-50+t*H),.09)
-   pole(16,(x-w,y+i*k,-50+t*H+.12),(x+w,y+i*k,-50+t*H+.12),.19)
-  for u,v in [(3,0),(-3,0),(0,11),(0,-11)]:pole(5,(x+u*k,y+(i+v)*k,-50),(x,y+i*k,-50+H),.032,.025,4)
+import wharves
+wharves.build(sys.modules[__name__])
 # Plank walks, roadside poles, oil lamps, rails
 def walkstrip(x,y,X,Y,w):
  n=math.ceil(hypot(x-X,y-Y)/.285)
@@ -1030,10 +1046,15 @@ import houses
 houses.build(sys.modules[__name__])
 import coal_wharf
 coal_wharf.build(sys.modules[__name__])
+import bay
+shipping=bay.build(sys.modules[__name__],place)
 import fences
 fences.build(sys.modules[__name__])
+import yards
+yards.walks(sys.modules[__name__])
 import foliage
 plants=foliage.build(sys.modules[__name__])
+plants+=yards.plants(sys.modules[__name__],plants)
 print(len(plants),'plants beyond the photographs')
 fittings.save()
 Path('build').mkdir(exist_ok=True)
@@ -1046,7 +1067,7 @@ for k,data in bins.items():write(k,data,*([outside_town] if k=='base' else []))
 for old in root.glob('*_*_*.bin'):
  if old.stem not in bins:old.unlink()
 import glover
-info=dict(campusCuts=[[x,y,trees.cuts()[key]] for x,y,*_ in trees.campus() if (key:=(round(x,1),round(y,1))) in trees.cuts()],outskirts=glover.outskirts(),foliage=plants,methodist=methodist_walk,columbia=columbia_walk,front=front_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
+info=dict(wharfStair=wharf_stair,bay=shipping,pike=coal_wharf.walks(),wharves=dict(decks=wharves.DECKS,street=wharves.STREET,high=wharves.HIGH,low=wharves.LOW),campusCuts=[[x,y,trees.cuts()[key]] for x,y,*_ in trees.campus() if (key:=(round(x,1),round(y,1))) in trees.cuts()],outskirts=glover.outskirts()|yards.outlines(),lakes=grades['outskirts']['lakes']['waters'],foliage=plants,methodist=methodist_walk,columbia=columbia_walk,front=front_walk,marion=marion_walk,twins=twins,peterson=peterson_sky,strand=strand,arthur=arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=stewart,north=north,slope=slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,walks=street.walks,fences=street.fences,place=place,apron=apron,flights=flights,frontGrade=frontGrade,xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=docks,roads=roads,tiles=[k for k in bins if k!='base'])
 import inventory
 inventory.export(info, root)
 print(len(bins),sum(len(v[1]) for v in bins.values())//3,len(bins['base'][1])//3)

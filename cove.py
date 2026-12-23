@@ -319,7 +319,8 @@ def build(t):
                 yard.layer()
                 h=yard.rng.uniform(5,14)
                 shade=[yard.rng.randrange(8) for _ in range(3)]
-                if beside(x,y):continue
+                h=0 if beside(x,y) else yard.clear(x,y,h,.21*h)
+                if not h:continue
                 yard.rod(39,(x,y,z-.35),(x,y,z+.67*h),.11,.042)
                 yard.block(x,y,.22,.22)
                 for j in range(3):
@@ -334,7 +335,8 @@ def build(t):
         if (x<535 and y<-109) or sin(x*.16)+cos(y*.12)<-.74:continue
         h=yard.rng.uniform(8,23)
         shade=[yard.rng.randrange(8) for _ in range(3)]
-        if beside(x,y):continue
+        h=0 if beside(x,y) else yard.clear(x,y,h,.16*h)
+        if not h:continue
         z=yard.land(x,y)
         yard.layer()
         yard.rod(39,(x,y,z-.6),(x,y,z+.67*h),.2,.065)

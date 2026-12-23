@@ -4,6 +4,7 @@ positive depth toward the interior. Control indices match the photo viewer.
 Only the documented corners/peaks and chimney caps are survey constraints.
 """
 from math import sin,cos,atan2,pi,hypot,ceil
+import underpinning
 
 S,E,N,W=0,pi/2,pi,-pi/2
 
@@ -46,6 +47,11 @@ class Front:
   for s in (-1,1):self.b(trim,s*(w/2-.06),-.034,z,.163,.103,h,21)
  def window(self,x,z,w=.81,h=1.84,lit=0,trim=4,sash=16,cols=2,rows=4,
             hood=True,arch='',shutters=False):
+  # Where the bank stands against the wall the sill is higher, or there is no window.
+  g=self.bank(x)
+  if g>z+.1:
+   h-=g+.16-z;z=g+.16
+   if h<.65:return
   # A permanent recessed pane plus streamed jambs, sash, sill and muntins.
   self.start()
   self.b(5,x,-.039,z-.076,w+.14,.12,h+.152,13)
@@ -96,7 +102,14 @@ class Front:
     self.b(28,u,-.074,z,w*.455,.098,h)
     for r in range(17):self.b(16,u,-.13,z+.06+r*(h-.14)/16,w*.371,.048,.041)
     for j in [0,.48,.96]:self.b(16,u,-.137,z+h*j,w*.45,.047,.086)
+ def bank(self,x):
+  # The ground outside a wall. Nothing over the water.
+  g=underpinning.bank(*self.xy(x,-.5))
+  return -99 if g is None else g
  def door(self,x,z,trim=4,glass=False):
+  # A door in the bank opens at the ground, where its wall is high enough.
+  g=self.bank(x)
+  if .25<g-z and g+.05+2.64<getattr(self,'eave',99):z=g+.05
   self.start()
   self.b(5,x,-.048,z,1.21,.128,2.53)
   self.start(1)
@@ -211,6 +224,7 @@ def shell(f,w,d,z,e,p,paint=2,trim=4,hip=False,brackets=False,falsefront=False,r
  for j,q in enumerate(walls):
   L=d if j%2 else w
   q.wall(L,z,e,paint,trim)
+  q.eave=e
   if falsefront and j==0:continue
   if j%2 or hip:
    q.start()
@@ -280,7 +294,7 @@ def pike(t,width,rise):
  a,b,c,e=shell(wing,5.6,8.2,-19,-16.95,-16.05,1,4)
  a.window(-.8,-18.1,.62,.75,0,4,16,2,2,False)
  a.window(1.95,-18.05,.3,.75,0,4,16,1,2,False)
- c.door(0,-19)
+ c.door(0,-19);c.steps(0,0,-19,1.4)
 
 def gothic(t):
  # X shows a sharply pitched north gable on the right-angle wing.
@@ -346,41 +360,46 @@ def upper_hill(t):
  # The southern view in 12 shows the low attached wing. Fit a collar
  # chimney to 123 and leave the photographed roof ladder in place.
  x,y,p=t.CP[123]
- f=Front(t,x-4.26,y,W)
- z=5.785
- west,south,east,north=shell(f,6.125,8.52,z,9.744,p-.503,1,4)
- f.flue(0,4.26,p)
+ # Peterson's view of 1878 and G agree on a main block 6.7 m long, on a floor
+ # 0.6 m above the first estimate, and on a long low wing to the east.
+ deep=6.7;half=deep/2
+ f=Front(t,x-half,y,W)
+ z=6.4;e=10.2
+ west,south,east,north=shell(f,5.4,deep,z,e,p-.503,1,4)
+ f.flue(0,half,p)
  f.start(1)
  for s in [-1,1]:
-  u=4.979+s*.313
-  f.line(22,(-3.52,u,9.682),(0,u,p-.403),.036)
+  u=half+.72+s*.313
+  f.line(22,(-3.1,u,e-.06),(0,u,p-.403),.036)
  for j in range(13):
   a=(j+.2)/13
-  f.line(20,(-3.52*(1-a),4.629,9.682+(p-10.085)*a),(-3.52*(1-a),5.329,9.682+(p-10.085)*a),.03)
- west.window(0,9.976,.803,1.321,0,4,16,2,4,False)
- west.door(-1.58,z,4,True)
- west.steps(-1.58,0,z,1.695)
- west.window(1.473,z+.739,.792,1.962,0,4,16)
- for j in [-1,1]:south.window(2.027*j,z+.771,.78,1.956,1,4,16,2,6)
- east.window(0,9.965,.789,1.401,0,4,16)
- a,b,c,d=shell(Front(t,x+4.01,y,N),3.92,3.217,5.77,8.643,10.261,24)
- b.window(0,6.52,.695,1.603,0,4,16)
+  f.line(20,(-3.1*(1-a),half+.37,e-.06+(p-e-.34)*a),(-3.1*(1-a),half+1.07,e-.06+(p-e-.34)*a),.03)
+ west.window(0,e+.14,.76,1.15,0,4,16,2,4,False)
+ west.door(-1.4,z,4,True)
+ west.steps(-1.4,0,z,1.695)
+ west.window(1.3,z+.739,.792,1.962,0,4,16)
+ for j in [-1,1]:south.window(1.6*j,z+.771,.78,1.956,1,4,16,2,6)
+ east.window(0,e+.14,.76,1.15,0,4,16)
+ a,b,c,d=shell(Front(t,x+half+2.45,y,N),4.9,3.217,z,8.75,10.1,1)
+ b.window(0,z+.6,.695,1.45,0,4,16)
  # Near chimney in the hilltop view U. In 12 this is a pale two-storey
  # hip with a nearly blank south wall, not a gable facing the observer.
  x,y,p=t.CP[190]
- z=.174
- f=Front(t,x,y-5.446,S)
- south,east,north,west=shell(f,8.763,10.56,z,6.862,8.837,2,4,True,True)
- f.flue(0,5.446,p)
- west.gallery(0,z,9.766,1.913,3.168,3,4,False,-2.884)
- west.door(-2.884,z)
+ # Peterson's view of 1878 and G put the eaves 0.6 m lower than the later views
+ # did. The chimney stands well above the low roof and near its middle.
+ z=-.2;back=3.4
+ f=Front(t,x-.9,y-back,S)
+ south,east,north,west=shell(f,8.6,9.4,z,6.2,8.1,2,4,True,True)
+ f.flue(.9,back,p)
+ west.gallery(0,z,8.8,1.913,3.168,3,4,False,-2.6)
+ west.door(-2.6,z)
  for j in [0,1]:
   south.window((j-.5)*4.15,z+.728,.89,1.932,0,4)
   for k in [-1,0,1]:
-   if j or k!=-1:west.window(k*2.884,z+.688+j*3.27,.863,1.928,k==1,4,16,2,4)
+   if j or k!=-1:west.window(k*2.6,z+.688+j*3.27,.863,1.928,k==1,4,16,2,4)
    if k!=0:
     north.window(k*1.596,z+.604+j*3.306,.855,1.906,k==1-j,4,16,2,4)
-    east.window(k*2.294,z+.641+j*3.306,.868,1.92,0,4,16,2,4)
+    east.window(k*2.1,z+.641+j*3.306,.868,1.92,0,4,16,2,4)
  north.door(.018,z,4,True)
  north.steps(.018,0,z,1.36)
 

@@ -11,17 +11,38 @@ from math import atan2, hypot
 
 DECK, TRACK = -51.4, -44.6
 SHORE, END = (-478, 330), (-733, 413)
-INCLINE = [(-329, 314, -28.2), (-405, 321, -35.6), (-478, 330, TRACK)]
+# The print leads the track over Front north of S803. It starts level with the street.
+INCLINE = [(-325.6, 324.5, -23.55), (-405, 327, -35.6), (-478, 330, TRACK)]
 
 
 PART = [round((SHORE[0]+END[0])/2, 3), round((SHORE[1]+END[1])/2, 3),
         round(hypot(END[0]-SHORE[0], END[1]-SHORE[1]), 3), 17,
         round(atan2(END[1]-SHORE[1], END[0]-SHORE[0])+3.14159265, 5)]
+# The print ends the wharf in an arm to the north. Its length there is not to
+# scale, so 36 m is an estimate.
+ARM = 36
+
+_n = PART[2]
+_d = (END[0]-SHORE[0])/_n, (END[1]-SHORE[1])/_n
+_s, _l = _n-5, -8.5-ARM/2
+HEAD = [round(SHORE[0]+_d[0]*_s-_d[1]*_l, 3), round(SHORE[1]+_d[1]*_s+_d[0]*_l, 3), 10, ARM, PART[4]]
+
+
+def walks():
+    """Where one can walk: [x, y, z, x, y, z, right, left]. The track lies over the deck."""
+    at = lambda s, l=0: (SHORE[0]+_d[0]*s-_d[1]*l, SHORE[1]+_d[1]*s+_d[0]*l)
+    runs = [(*p, *q, -1.6, 1.6) for p, q in zip(INCLINE, INCLINE[1:])]
+    runs.append((*SHORE, TRACK, *END, TRACK, -1.6, 1.6))
+    head = [(*at(_n-5, -1.6), TRACK, *at(_n-5, -8.5-ARM), TRACK, -1.6, 1.6),
+            (*at(_n-5, -8.5), DECK, *at(_n-5, -8.5-ARM), DECK, -5, 5)]
+    return [[round(k, 3) for k in run] for run in
+            (*runs, *head, (*SHORE, DECK, *at(175), DECK, -4.5, 4.5), (*at(175), DECK, *END, DECK, -8.5, 8.5))]
 
 
 def build(t):
     t.rotate()
     t.footprints.append(PART)
+    t.footprints.append(HEAD)
     t.home = 'outer'  # far outside the coordinates of the town's mesh
     t.chunk()
     span = hypot(END[0]-SHORE[0], END[1]-SHORE[1])
@@ -82,6 +103,23 @@ def build(t):
             t.pole(39, at(s, l, DECK), at(s, l, TRACK), .16, .16, 4)
         if i:
             beam(5, at(s-1.9, -4.72, DECK+2.6), at(s-3.4, -4.72, DECK+2.6), .1, 1)
+    # The arm at the outer end, a high trestle on the same deck.
+    for l in range(0, ARM, 6):
+        a, b = -8.5-l, -14.5-l
+        s = span-5
+        t.face(22, at(s-5, a, DECK), at(s+5, a, DECK), at(s+5, b, DECK), at(s-5, b, DECK))
+        for q in (s-5, s+5):
+            beam(39, at(q, a, DECK), at(q, b, DECK), .2, .3)
+            t.pole(39, at(q, b+.4, -58), at(q, b+.4, DECK-.1), .2, .17, 5)
+        beam(39, at(s-5, b+.4, DECK-.1), at(s+5, b+.4, DECK-.1), .3, .32)
+        for q in (s-1.5, s+1.5):
+            t.pole(39, at(q+(q-s)*.5, b+.4, DECK), at(q, b+.4, TRACK-.6), .14, .14, 4)
+        beam(39, at(s-2.1, b+.4, TRACK-.4), at(s+2.1, b+.4, TRACK-.4), .28, .3)
+    beam(22, at(span-5, -1.6, TRACK), at(span-5, -8.5-ARM, TRACK), 3.2, .1)
+    for l in (-1.2, 1.2):
+        beam(39, at(span-5+l, -1.6, TRACK-.1), at(span-5+l, -8.5-ARM, TRACK-.1), .3, .3)
+    for l in (-.46, .46):
+        beam(5, at(span-5+l, -1.6, TRACK+.1), at(span-5+l, -8.5-ARM, TRACK+.1), .07, .1)
     # The incline up the bluff, on bents that shorten toward Front.
     import houses
     for p, q in zip(INCLINE, INCLINE[1:]):

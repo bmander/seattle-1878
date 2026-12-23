@@ -128,7 +128,7 @@
  {"id": "C127", "at": [7185, 3475], "what": "low building beside the church", "is": "S1044"},
  {"id": "C128", "at": [7215, 3508], "what": "two-storey house with a lean-to", "is": "S2020"},
  {"id": "C129", "at": [7235, 3465], "what": "Episcopal church, number 6", "is": "S1046"},
- {"id": "C130", "at": [6870, 3625], "what": "Occidental Hotel, letter B", "is": "S141"},
+ {"id": "C130", "at": [6870, 3625], "what": "Occidental Hotel", "is": "S141"},
  {"id": "C131", "at": [6930, 3560], "what": "rear buildings of the hotel", "is": "S1057"},
  {"id": "C132", "at": [6965, 3560], "what": "gabled building behind the hotel on Second", "is": "S143"},
  {"id": "C133", "at": [7355, 3480], "what": "long low building at Mill and Jefferson", "is": "S1047"},
@@ -180,7 +180,7 @@
  {"id": "C179", "at": [6200, 3800], "what": "Yesler's mill", "is": "S099"},
  {"id": "C180", "at": [5960, 3800], "what": "long shed west of the mill", "is": "S099", "why": "The site includes the low shed that A shows at the west end of the mill."},
  {"id": "C181", "at": [5850, 3825], "what": "open end of the long shed", "is": "S099", "why": "The site includes the low shed that A shows at the west end of the mill."},
- {"id": "C182", "at": [5210, 3585], "what": "number 14, three storeys on the water side, west of Front at Madison", "is": "S063", "why": "The print draws the shore out of scale. Matched by the order along Front."},
+ {"id": "C182", "at": [5210, 3585], "what": "three storeys on the water side, west of Front at Madison, right of the number 14", "is": "S063", "why": "The print draws the shore out of scale. Matched by the order along Front."},
  {"id": "C183", "at": [5480, 3602], "what": "tiny cabin on a float below the log wall", "is": "S478", "why": "Peterson’s S shows a low shed on a platform at the waterline, first in the row."},
  {"id": "C184", "at": [5752, 3625], "what": "tank or lookout on a trestle tower behind the wharf", "is": "absent", "why": "Peterson’s S shows the whole shore at Columbia and no tower. It is of the summer of 1878: the same scow, leaning shed, covered skiff and pile of boards lie on the shore in F, of June 1878.", "source": "photograph"},
  {"id": "C185", "at": [6612, 3551], "what": "small shed between the house behind the hall and the shed by the trees", "is": "S1709"}

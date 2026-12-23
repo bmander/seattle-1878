@@ -1,17 +1,17 @@
 {
 "roads": {
- "Fourth": ["Columbia", "Terrace"], "Fifth": ["Pine", "Terrace"], "Sixth": ["Pine", "Jefferson"], "Seventh": ["Pike", "Jefferson"],
+ "Fourth": ["Columbia", "Terrace"], "Fifth": ["Pine", [78.9, 48]], "Fifth 2": [[78.9, 48], [87.5, 36], [87.5, 5], [78.1, -10]], "Fifth 3": ["Terrace", [78.1, -10]], "Sixth": ["Pine", "Jefferson"], "Seventh": ["Pike", "Jefferson"],
  "Eighth": ["Union", "James"], "Ninth": ["Seneca", "James"], "Tenth": ["Seneca", "Madison"],
  "Pine": ["Fifth", "Sixth"], "Pike": ["Fifth", "Seventh"], "Union": ["Fifth", "Eighth"], "University": ["Fifth", "Seventh"],
  "Seneca": ["Fifth", "Tenth"], "Spring": ["Fifth", "Tenth"], "Madison": ["Fifth", "Tenth"], "Marion": ["Fifth", "Ninth"],
- "Columbia": ["Fifth", "Ninth"], "Cherry": ["Fifth", "Ninth"], "James": ["Fifth", "Ninth"], "Jefferson": ["Fourth", "Eighth"],
+ "Cherry": ["Fifth", "Ninth"], "James": ["Fifth", "Ninth"], "Jefferson": ["Fourth", "Eighth"],
  "Front": ["Cedar", "Pine"], "West": ["Cedar", "Virginia"], "Second": ["Cedar", "Stewart"], "Third": ["Cedar", "Blanchard"],
  "Fourth 2": ["Cedar", "Bell"], "Fifth 2": ["Vine", "Bell"],
  "Virginia": ["West", "Second"], "Lenora": ["West", "Second"], "Blanchard": ["West", "Third"], "Bell": ["West", "Fifth"],
  "Battery": ["West", "Fifth"], "Wall": ["West", "Fifth"], "Vine": ["West", "Fifth"], "Cedar": ["West", "Fourth"],
  "Mill Street to the Hill": [[60, -858], [150, -862], [245, -862]],
  "Lane off Pike": [[34.8, 345], [34.8, 225]],
- "Railway to Lake Union": [[-14, 312], [36, 336], [83, 410], [139, 494], [420, 935], [700, 1375], [966, 1790]]
+ "Railway to Lake Union": [[-14, 312], [17, 324], [34, 336], [47, 353], [61, 376], [78, 402], [94, 428], [109, 455], [123, 482], [136, 510], [148, 538], [161, 566], [174, 594], [185, 622], [195, 651], [203, 681], [211, 710], [218, 740], [226, 779], [233, 818], [242, 858], [251, 897], [261, 935], [272, 974], [285, 1011], [300, 1048], [318, 1084], [339, 1118], [361, 1152], [383, 1185], [405, 1218], [427, 1252], [449, 1286], [470, 1320], [491, 1353], [512, 1387], [533, 1421], [554, 1455], [575, 1489], [597, 1523], [618, 1557], [640, 1590], [661, 1624], [683, 1658], [705, 1691]]
 },
 "cleared": [
  [[-780, 1400], [-560, 1470], [-300, 1560], [-200, 1520], [-190, 1330], [-130, 1220], [-110, 1100], [-190, 920], [-200, 800], [-100, 850],
@@ -24,7 +24,7 @@
  [[158, -326], [226, -330], [240, -372], [226, -426], [158, -418]]
 ],
  "open": [
-  [[-25, 440], [260, 440], [425, 340], [445, 160], [430, -10], [250, -30], [112, -30], [112, 118], [-25, 170]]
+  [[-95, 446], [-128, 506], [-160, 575], [175, 473], [260, 440], [425, 340], [445, 160], [430, -10], [250, -30], [112, -30], [112, 118], [-25, 170], [-25, 400]]
  ],
  "thicket": [
   [[108, 176], [166, 172], [186, 120], [184, 62], [113, 62]]

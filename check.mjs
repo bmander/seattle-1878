@@ -8,7 +8,13 @@ import { frustum, photoLens, projectPoint, toWorld } from "./src/photoGeometry.j
 import {pointTrips,onPoint} from "./src/peninsula.js";
 import { findPlace } from "./src/places.js";
 import { walks } from "./src/walks.js";
+import { placeName } from "./src/placeName.js";
+import { nearRelief } from "./src/horizon.js";
+import { beacon } from "./src/beacon.js";
+import { lakeAt } from "./src/lakes.js";
+import { outland, stitch } from "./src/outland.js";
 import { decode } from "./src/scene.js";
+import { Surfaces, measure, extras } from "./standing.mjs";
 import { prepareMill, millPhase, millSettings, GABLES, LOWER } from "./src/mill.js";
 import { extend, prepareMethodist } from "./src/city.js";
 import fs from "node:fs";
@@ -291,9 +297,22 @@ function gap(a, b) {
   assert.equal(new Set(drawn.map(r=>r.id)).size, drawn.length);
   for (const r of drawn.filter(r=>r.is))
     assert(r.is==="absent" ? r.why && ["photograph","document","map"].includes(r.source) : known.get(r.is)?.parts, `Print ${r.id} is ${r.is}`);
-  console.log(`Verified ${Object.keys(houses).length} houses, ${drawn.filter(r=>r.is).length} of ${drawn.length} buildings of the 1878 print`);
+  const open = drawn.filter(r=>!r.is), absent = drawn.filter(r=>r.is==="absent"), built = drawn.filter(r=>r.is && r.is!=="absent");
+  assert.deepEqual(open.map(r=>r.id), [], "Print buildings without an answer");
+  assert.deepEqual(absent.map(r=>r.id).sort(), ["C184", "H169", "H170", "H197", "H198", "H199", "N89"], "README names every building that is left out");
+  // The building of a print entry stands in the walk, not only in the photographs of 1880 and later.
+  for (const r of built) assert(!houses[r.is]?.since && !known.get(r.is).later, `Print ${r.id} is ${r.is}, which is later`);
+  console.log(`Verified ${Object.keys(houses).length} houses. Of ${drawn.length} buildings of the 1878 print ${built.length} stand, as ${new Set(built.map(r=>r.is)).size} buildings. Left out on purpose: ${absent.map(r=>r.id).join(", ") || "none"}`);
 }
-const world = extend(makeTerrain(campus.getObjectByName("land"), meta.trees), map);
+// The ground beyond the town's own grid, as horizon.js hands it to the walk.
+const gunzip = (path) => {
+  const data = fs.readFileSync(path);
+  return new Uint8Array(data[0] === 31 ? z.gunzipSync(data) : data);
+};
+const relief = nearRelief(gunzip("public/distance/shore.gz"), map);
+const slope = beacon(gunzip("public/distance/beacon.gz"), new t.Scene(), "").ground;
+const outer = outland(relief, slope, map);
+const world = extend(Object.assign(makeTerrain(campus.getObjectByName("land"), meta.trees), { outland: outer }), map);
 function northWalk(x) {
   const y=-403.87-(x+219.11)*(x< -219.11 ? .01963 : .00560);
   return [x,y,world.height(x,y)];
@@ -605,10 +624,172 @@ function checkLamps(group) {
   }
 }
 checkLamps(baseScene);
-for (let id of map.tiles) checkLamps(load("coast/" + id + ".bin")[0]);
+const surfaces = new Surfaces();
+for (const group of [campus, baseScene]) for (const mesh of group.children) if (mesh.name !== "land") surfaces.add(mesh);
+for (let id of map.tiles) {
+  const group = load("coast/" + id + ".bin")[0];
+  checkLamps(group);
+  if (!id.endsWith("_3")) for (const mesh of group.children) surfaces.add(mesh);
+}
 assert.equal(seen.size, 4);
 console.log("Four downtown lamps, including both measured poles");
 console.log(map.tiles.length, "detail files decoded and validated");
+// How the buildings stand on their ground. standing.mjs lists every finding.
+{
+  const woods = makeTerrain(campus.getObjectByName("land"), meta.trees).woods;
+  const { found, shapes } = measure(world, map, surfaces, extras(map, woods));
+  const of = (kind) => found.filter((f) => f.kind === kind), ids = (kind) => [...new Set(of(kind).map((f) => f.id))];
+  assert(Object.values(shapes).filter((sides) => sides.length).length > 900, "Too few buildings were measured");
+  for (const kind of ["overlap", "fences", "planks", "plants"]) assert.deepEqual(of(kind), [], kind);
+  // The sheds on the roadway of Yesler's wharf, and S121 and S138 on Commercial.
+  const roadway = ["S101", "S102", "S121", "S138", "S1541"];
+  assert.deepEqual(ids("street").filter((id) => !roadway.includes(id)), [], "Buildings in a street");
+  // Of about 170 doors without a way down, 170 bare wall ends and 450 windows cut by
+  // the ground in the first count, these are left. They belong to sites that were
+  // fitted to photographs. A new building must not add to them.
+  const most = { doors: 0, loft: 0, air: 1, windows: 3, sunk: 143 };
+  for (const [kind, n] of Object.entries(most)) assert(of(kind).length <= n, `${of(kind).length} findings of the kind ${kind}, node standing.mjs ${kind} lists them`);
+  // What houses.py builds stands on something, and one can leave it by the door.
+  const drawn = new Set(map.inventory.filter((s) => s.record).map((s) => s.id));
+  const own = (kind, least) => ids(kind).filter((id) => drawn.has(id) && of(kind).some((f) => f.id === id && f.size > least));
+  assert.deepEqual(own("air", 0.3), [], "Walls in the air");
+  assert.deepEqual(own("doors", 0.75), [], "Doors out of reach");
+  console.log("Verified how", Object.keys(shapes).length, "buildings stand on the ground");
+}
+// The wharves carry no plants.
+for (const [kind, x, y] of map.foliage)
+  assert(!map.strand.decks.some(([a, b, c, d]) => x > a && x < b && y > c && y < d), kind + " on a wharf at " + [x, y]);
+// No crown or bush grows into a house. trees.py narrows or drops those that would.
+{
+  const parts = map.inventory.flatMap((s) => (s.parts || []).map(([x, y, w, d, a = 0]) =>
+    ({ id: s.id, x, y, w, d, c: Math.cos(a), s: Math.sin(a), roof: -1000, leaves: [] })));
+  const cells = new Map();
+  for (const p of parts) {
+    const reach = Math.hypot(p.w, p.d) / 2;
+    for (let i = Math.floor((p.x - reach) / 10); i <= (p.x + reach) / 10; i++)
+      for (let j = Math.floor((p.y - reach) / 10); j <= (p.y + reach) / 10; j++) {
+        const key = i + "," + j;
+        if (!cells.has(key)) cells.set(key, []);
+        cells.get(key).push(p);
+      }
+  }
+  const leaf = new Set([37, 38, 40, 52, 53]), ground = new Set([39, 41, 45, 46]);
+  for (const id of ["base", ...map.tiles.filter((id) => id.endsWith("_1"))])
+    for (const { geometry } of load("coast/" + id + ".bin")[0].children) {
+      const p = geometry?.attributes.position, ink = geometry?.attributes.ink;
+      if (!ink) continue;
+      for (let i = 0; i < p.count; i++) {
+        const k = ink.getX(i), x = p.getX(i), y = -p.getZ(i), h = p.getY(i);
+        if (ground.has(k % 64)) continue;
+        for (const q of cells.get(Math.floor(x / 10) + "," + Math.floor(y / 10)) || []) {
+          const u = Math.abs(q.c * (x - q.x) + q.s * (y - q.y)), v = Math.abs(q.c * (y - q.y) - q.s * (x - q.x));
+          if (leaf.has(k % 64)) {
+            if (u < q.w / 2 - 0.6 && v < q.d / 2 - 0.6) q.leaves.push(h);
+          } else if (u < q.w / 2 && v < q.d / 2) q.roof = Math.max(q.roof, h);
+        }
+      }
+    }
+  const grown = parts.filter((q) => q.leaves.some((h) => h < q.roof - 0.5)).map((q) => q.id);
+  assert(parts.filter((q) => q.roof > -1000).length > 900);
+  assert.deepEqual(grown, [], "Plants inside houses");
+  console.log("Verified", parts.length, "footprints clear of leaves");
+}
+// Ships float at the tide, clear of the wharves and of each other.
+{
+  const ships = map.bay;
+  const docks = map.docks.map(([a, b, c, d]) => [(a + c) / 2, (b + d) / 2, c - a, d - b]);
+  const hulls = ships.map(({ name, bow, stern, beam }) => {
+    const n = 24;
+    return { name, beam, line: Array.from({ length: n + 1 }, (_, i) => bow.map((v, k) => v + ((stern[k] - v) * i) / n)) };
+  });
+  assert(hulls.length >= 10);
+  const boxes = [...map.inventory.flatMap((s) => (s.parts || []).map((p) => [...p, s.id])), ...docks.map((p) => [...p, 0, "dock"])];
+  for (const { name, beam, line } of hulls) {
+    for (const [x, y] of line)
+      for (const [a, b, w, d, turn = 0, id] of boxes) {
+        const c = Math.cos(turn), s = Math.sin(turn);
+        const u = Math.abs(c * (x - a) + s * (y - b)) - w / 2, v = Math.abs(c * (y - b) - s * (x - a)) - d / 2;
+        assert(Math.hypot(Math.max(0, u), Math.max(0, v)) > beam / 2, name + " touches " + id);
+      }
+    for (const other of hulls)
+      if (other.name !== name)
+        assert(Math.min(...line.flatMap(([x, y]) => other.line.map(([u, v]) => Math.hypot(x - u, y - v)))) > (beam + other.beam) / 2, name + " and " + other.name);
+  }
+  for (const { name, beam, line } of hulls)
+    for (const [x, y] of line)
+      for (let i = 0; i < 12; i++) {
+        const a = x + Math.cos(i * Math.PI / 6) * beam / 2, b = y + Math.sin(i * Math.PI / 6) * beam / 2;
+        assert(world.planks(...world.local(a, b)) === null && world.coalWharf(a, b) === null, name + " lies under a wharf");
+      }
+  console.log("Verified", hulls.length, "vessels clear of wharves");
+}
+// Everything that is modelled can be walked to: the hills around the surveyed town, the shore and the wharves.
+{
+  const spots = [[400,-90,"First Hill"],[172,-230,"Sixth & Madison"],[-420,1200,"Belltown"],[140,-1700,"Beacon Hill"],[-40,-1480,"Beach below Beacon Hill"],
+    [281,1000,"Coal railway to Lake Union"],[-600,372.3,"Pike Street coal wharf"],[-400,326.8,"Coal incline at Pike"],
+    [-572.4,-545,"Harrington & Smith’s Wharf"],[-604.6,-586.2,"Wharf south of Washington Street"],[-462,-600,"Behind Commercial Street"],[-529.1,-607.3,"Wharf south of Washington Street"],
+    [-333,-340,"Beach below Front Street"],[-462,-925,"Plank street · South Second"]];
+  for (const [x, y, name] of spots) {
+    const h = world.height(x, y);
+    assert(world.valid(x, y) && Number.isFinite(h), `${name} is out of reach at ${[x, y]}`);
+    assert.equal(placeName({ x, y, z: h }, world), name);
+  }
+  // The coal railway ends at Lake Union. One can stand on the shore and not in the water.
+  {
+    const union = map.lakes.find((l) => l.name === "Lake Union"), at = lakeAt(map.lakes);
+    const top = (x, y) => union.level - 54.65 - (x * x + y * y) / 14700000;
+    const [x, y] = map.outskirts.roads.find((r) => r.name === "Railway to Lake Union").points.at(-1);
+    assert(Math.min(...union.shore.map(([a, b]) => Math.hypot(a - x, b - y))) < 12, "The coal railway ends away from the lake");
+    assert(world.valid(698, 1680) && world.height(698, 1680) > top(698, 1680), "The shore of Lake Union is out of reach");
+    for (const [a, b] of [[760, 1800], [1000, 2100], [1500, 2800]]) {
+      assert.equal(at(a, b), union);
+      assert(world.outland.height(a, b) < top(a, b) && !world.valid(a, b), `One walks on Lake Union at ${[a, b]}`);
+    }
+    assert(map.foliage.every((p) => !at(p[1], p[2])), "A plant stands in a lake");
+  }
+  // The slip runs in as far as the back of the sheds, as T, the print and the view of 1881 show.
+  assert(!world.valid(-504.6, -606.0), "Planks over the slip");
+  for (const [x, y] of [[-900,900],[-700,1000],[-500,500],[-450,-1500],[1500,0],[700,2600]]) assert(!world.valid(x, y), `Open water or far country at ${[x, y]}`);
+  let houses = 0;
+  for (const { id, parts, walk, later } of map.inventory)
+    for (const [x, y] of parts ?? [])
+      if (outer.beyond(x, y) && id !== "S698" && walk !== "depot") {
+        houses++;
+        // Six buildings on Beacon Hill stand only when AU is open.
+        assert.equal(world.valid(x, y), !!later, (later ? "Nothing should stand in the walk at " : "One can walk through ") + id);
+      }
+  assert(houses > 150);
+  // No step where the town's grid meets the relief around it.
+  const [east, south, north] = [map.xs.at(-1), map.ys[0], map.ys.at(-1)];
+  let worst = 0;
+  const across = (x, y, dx, dy) => {
+    const [a, b] = [-0.05, 0.05].map((k) => world.height(x + dx * k, y + dy * k));
+    worst = Math.max(worst, Math.abs(a - b));
+  };
+  for (let y = south + 5; y < north; y += 7) across(east, y, 1, 0);
+  for (let x = -324; x < east; x += 7) across(x, north, 0, 1);
+  for (let x = -60; x < east; x += 7) across(x, south, 0, 1);
+  assert(worst < .25, "Step at the edge of the town " + worst);
+  // The walker's feet are on the triangles of the relief and of the strip that joins it.
+  const feet = ({ position, index, count }) => {
+    let off = 0, seen = 0;
+    for (let f = 0; f < count * 3; f += 3 * Math.max(1, Math.floor(count / 400))) {
+      const [x, h, y] = [0, 1, 2].map((k) => (position[index[f] * 3 + k] + position[index[f + 1] * 3 + k] + position[index[f + 2] * 3 + k]) / 3);
+      const [u, v] = [1, 2].map((n) => [0, 2].map((k) => position[index[f + n] * 3 + k] - position[index[f] * 3 + k]));
+      if (Math.abs(u[0] * v[1] - u[1] * v[0]) < .01) continue; // stands on its edge
+      const got = outer.height(x, -y);
+      if (got === null || !outer.beyond(x, -y)) continue;
+      seen++;
+      off = Math.max(off, Math.abs(got - h));
+    }
+    assert(seen > 50 && off < .01, `${seen} triangles, ${off} m off`);
+  };
+  feet(stitch(relief, map));
+  feet(slope);
+  assert(world.clear(-325.4, 324.5, -477.9, 330) && world.clear(-478.1, 330, -730, 412), "The coal track is one walk from Front to its end");
+  assert(world.clear(-330, -318, -324, -316) && world.clear(-333, -323, -333, -334), "Way down to the beach at Marion");
+  console.log("Verified the walk beyond the surveyed town,", houses, "buildings, step at its edge", worst.toFixed(3));
+}
 // Check the new downhill building lots against oriented footprints and street edges.
 {
   const { first, homes, sheds, plants, rays } = map.slope;
@@ -1236,10 +1417,10 @@ function onSurface(x, y) {
     .some((hit) => Math.abs(hit.point.y - world.height(x, y)) < 0.025);
   assert(near, "No geometry underfoot at " + x + "," + y);
 }
-// Third passes the heights printed in 1888 and falls evenly to Union. The
+// Third passes the heights printed in 1888 as far as Seneca, then the walk seen in V and X. The
 // Horton house keeps its eaves and stands on the foot seen in V and U.
 {
-  for (const [y, z] of [[-136, -17.5], [-38, -16.9], [53, -18.4], [186, -20.3]])
+  for (const [y, z] of [[-136, -17.5], [-38, -16.9], [53, -16.6], [186, -17.5]])
     assert(Math.abs(world.height(-115, y) - z) < 0.35, "Third at y " + y);
   for (let y = -30; y < 180; y += 10)
     assert(world.height(-115, y + 10) < world.height(-115, y) + 0.3, "A rise on Third at y " + y);
@@ -1263,10 +1444,11 @@ for(const [a,b] of map.dennyhome.treads) onSurface(map.dennyhome.origin[0]+(a+b)
 for(const [a,b,c,d] of map.hallDeck) onSurface((a+c)/2,(b+d)/2);
 for(const [a,b,c,d] of map.baxterDeck) onSurface((a+c)/2,(b+d)/2);
 onSurface(-315,-240);
-// Cross both ramps, the inside trestle and the working aprons.
+// Cross both ramps, the inside trestle and the working aprons. The south board barn stands
+// where AY and W cross, and leaves a strip of the apron along its west side.
 {
   const walk = [[-325,-37.25],[-345,-37.25],[-367,-36],[-370,-21],[-387,-21],
-    [-370,-21],[-383.7,-34],[-383.7,-63],[-373.6,-66],[-373.6,-113],[-373.6,-135],[-373.6,-218],[-373.6,-135],
+    [-370,-21],[-383.7,-34],[-383.7,-63],[-373.6,-66],[-373.6,-113],[-373.6,-135],[-373.6,-203],[-375.35,-205.5],[-375.35,-217.5],[-373.6,-218],[-375.35,-217.5],[-375.35,-205.5],[-373.6,-203],[-373.6,-135],
     [-404,-135],[-440,-135],[-404,-135],[-404,-113],[-404,-73],[-373.6,-73],[-364,-75],[-342,-75],[-325,-75]];
   for(const p of walk) onSurface(...p);
   for(const t of [world,extend({},map,LAVA)]) {
@@ -1447,7 +1629,8 @@ for (const reverse of [false, true]) {
   }
 }
 const heights = cherry.map(([x, y]) => world.height(x, y));
-assert(heights.every((h, i) => Math.abs(h - [-48.93, -43, -31.9, -16.2][i]) < 0.45));
+// Fourth has the 125 ft printed in 1888, which the feet of the houses beside it in S confirm.
+assert(heights.every((h, i) => Math.abs(h - [-48.93, -43, -31.9, -16.9][i]) < 0.45));
 console.log(
   "Verified Cherry Street in both directions",
   heights.map((h) => h.toFixed(2)),
@@ -1681,14 +1864,17 @@ for(const id of ["S432","S433"]){
 }
 assert(world.clear(...uv(98,-279),...uv(98,-216)));
 assert(world.clear(...uv(98,-257),...uv(110,-257)));
-// AS has no store S410, so it is later than October 1880. The depot S419 was
-// built after W, over open water. Neither stands in the walk of 1878.
+// AS has no store S410, so it is later than October 1880. The depot S419, the
+// engine house S420, the cabin S421, the office S422 and the barn S1920 are not
+// on the print. None stands in the walk of 1878. The depot was built over water,
+// and the two stores of the print stand on the ground of S410, so that ground is
+// closed all the same. The others leave open deck or ground.
 const yardSites=map.inventory.filter(s=>/^S4(0[7-9]|1[0-9]|2[0-3])$/.test(s.id));
 assert.equal(yardSites.length,16);
 for(const site of yardSites){
- for(const [x,y] of site.parts)assert.equal(world.valid(x,y),site.id==="S410",site.id+" collision");
+ for(const [x,y] of site.parts)assert.equal(world.valid(x,y),["S420","S421","S422"].includes(site.id),site.id+" collision");
 }
-for(const id of ["S1921","S1699","S1920"]){
+for(const id of ["S1921","S1699","S2140","S2141","S2142"]){
  const site=map.inventory.find(s=>s.id===id);
  for(const [x,y] of site.parts)assert(!world.valid(x,y),id+" collision");
 }
@@ -1868,7 +2054,21 @@ for (const f of map.flights) {
     assert.equal(world.height(x, y), step);
   }
 }
-console.log("Verified Front Street and both wharf stairs");
+{
+  // The stair at Columbia, from the street over its landing to the planking.
+  const s = map.wharfStair, x = (s.x[0] + s.x[1]) / 2;
+  const y = (s.landing[0] + s.landing[1]) / 2;
+  const foot = s.landing[1] + s.depth * s.steps.length + 0.4;
+  assert(world.clear(-324, y, x, y) && world.clear(x, y, x, foot));
+  assert(world.clear(x, foot, x, y) && world.clear(x, y, -324, y));
+  onSurface(x, y);
+  for (const [i, step] of s.steps.slice(0, -1).entries()) {
+    const v = s.landing[1] + (i + 0.5) * s.depth;
+    onSurface(x, v);
+    assert.equal(world.height(x, v), step);
+  }
+}
+console.log("Verified Front Street and its three wharf stairs");
 // The resident mesh must retain the two gables and both long walls in
 // distant cameras. Recover each glass quad from the decoded town file.
 // Hand measurements from the original scans in fit_school.py, converted
@@ -2246,10 +2446,23 @@ assert(sound.height(-4250, 0) > 40 && sound.height(636, 0) > 75);
     assert(sound.height(x + 45, y) > 0, "Shore at " + y);
   }
   // Plants keep out of houses and away from the hand-planted ground.
+  const yards = JSON.parse(fs.readFileSync("glover/ground_yards.json"));
+  const within = (x, y, ring) => ring.reduce((odd, [a, b], i) => {
+    const [c, d] = ring.at(i - 1);
+    return b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a ? !odd : odd;
+  }, false);
+  const near = (x, y) => [[0, 0], [0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1]].map(([a, b]) => [x + a, y + b]);
+  const placed = (kind, x, y) => yards.landmarks.some((g) => g.rows.some(([, a, b]) => Math.hypot(a - x, b - y) < 0.1)) ||
+    yards.trees.some(([k, a, b]) => k === kind && Math.hypot(a - x, b - y) < 0.1) ||
+    yards.groups.some((g) => g.mix.some(([k]) => k === kind) && near(x, y).some((p) => within(...p, g.ring)));
+  for (const row of [...yards.landmarks, ...yards.groups, ...yards.walks, ...yards.worn, ...yards.rough]) assert(row.photo);
   const parts = map.inventory.flatMap((s) => s.parts || []);
   for (const [kind, x, y] of map.foliage) {
-    assert(["Fir", "Fruit", "Maple", "Alder", "Brush", "Stump", "Log", "Snag"].includes(kind));
-    assert(!(x > -325 && x < 25 && y > -870 && y < 520), "Plant among photographs at " + [x, y]);
+    assert(["Fir", "Fruit", "Maple", "Alder", "Brush", "Stump", "Log", "Snag", "Young"].includes(kind));
+    // Only a photograph puts a plant on the ground that photographs cover.
+    // The orchard of the print between Third and Fourth at James is the exception.
+    const orchard = x > -106 && x < -34 && y > -684 && y < -616;
+    assert(orchard || !(x > -325 && x < 25 && y > -870 && y < 520) || placed(kind, x, y), "Plant without a photograph at " + [x, y]);
     assert(!parts.some(([a, b, w, d]) => Math.abs(a - x) < w / 2 && Math.abs(b - y) < d / 2), "Plant in a house at " + [x, y]);
   }
   console.log("Verified", off.length, "street heights, RMS", rms.toFixed(1), "m, and", map.foliage.length, "plants");
@@ -2550,8 +2763,22 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   const scene = new t.Scene();
   const { bounds, forest, grove, show } = beacon(buffer, scene, "");
   assert(forest.length>4*2000 && forest.every(Number.isFinite));
-  show("logged");
   const mesh = scene.children[0];
+  // The walk of 1878 has the eight houses of the print, clear of the firs, and
+  // AU has them all.
+  mesh.material = mesh.material.map(()=>new t.MeshBasicMaterial({side:t.DoubleSide}));
+  const kinds = mesh.geometry.attributes.kind;
+  const down = (x, y) => new t.Raycaster(toWorld([x, y, 120]), new t.Vector3(0,-1,0)).intersectObject(mesh);
+  const slopeHouses = map.inventory.filter(s=>s.district==="Beacon Hill");
+  assert.deepEqual([slopeHouses.length, slopeHouses.filter(s=>s.later).length], [14, 6]);
+  for (const state of ["1878","logged"]) {
+    show(state);
+    for (const {id, later, parts:[[x, y]]} of slopeHouses)
+      assert.equal(kinds.getX(down(x, y)[0].face.a)>.5, state==="logged" || !later, `${id} in ${state}`);
+  }
+  for (const {id, parts:[[x, y, w, d, a]]} of slopeHouses.filter(s=>!s.later))
+    for (let i=0; i<forest.length; i+=4)
+      assert(Math.hypot(forest[i]-x, -forest[i+2]-y)>Math.max(w,d)/2+4, "Fir against "+id);
   const camera = JSON.parse(fs.readFileSync("public/survey/controls.json")).photos.find(p=>p.letter==="AU");
   const [x, y, h] = camera.cam;
   assert(x>bounds[0] && x<bounds[1] && y>bounds[2] && y<bounds[3]);

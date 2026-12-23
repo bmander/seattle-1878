@@ -14,7 +14,8 @@ The start of each house is its outline on the insurance maps of 1884 and 1888,
 or its place in the photographs of our set. The far shore and the foot of the
 Magnolia bluff level the two views of 1882. The low shore north of Vine levels
 the third. The hall at Battery and the cottage at Virginia are later than 1878.
-They serve here only as points.
+The house at Front and Pine, S682 here, is not in the model either: Peterson's
+view of 1878 shows no house there. They serve here only as points.
 """
 from math import cos, radians, sin
 import sys

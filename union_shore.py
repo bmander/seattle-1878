@@ -158,6 +158,7 @@ def build(t):
         timber(x,y,floor,length,width,eave-floor,paint)
         for u in np.linspace(a+.17,b-.17,ceil(length/2.4)+1):
             for v in (y-r+.16,y+r-.16):pile(u,v,floor-.12)
+        for u in (a+.17,b-.17):pile(u,y,floor-.12)
         for end in (a,b):
             t.face(paint,(end,y-r,eave),(end,y,peak),(end,y+r,eave))
         for sign in (-1,1):

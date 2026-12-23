@@ -1,4 +1,4 @@
-import { air } from "./horizon.js";
+import { air, wild } from "./horizon.js";
 export const vertex = `
 attribute vec4 ink;
 varying vec4 props;
@@ -21,6 +21,7 @@ float noise(vec2 p){
 export const fragment = `
 varying vec4 props;
 varying vec3 at;
+uniform int view;
 uniform bool yardLater,yardStore,cutaway,grocery,plummerCut,hillCut,schoolCut,bankAO,earlyMill,acrossLivery;
 uniform float streetCut, seaTime;
 uniform float visibility;
@@ -30,6 +31,7 @@ ${air}
 uniform sampler2D streetField,outskirts;
 uniform vec4 reach;
 ${grain}
+${wild}
 float bulb(vec3 p){return 1./(.6+dot(p,p)*2.);}
 float streak(vec3 refl,vec3 light){
  vec2 v=(refl.xy-light.xy)/vec2(1.,1.7);
@@ -40,12 +42,22 @@ void main(){
  vec3 v=eye-at;
  float depth=length(v);
  int k=int(props.x+.5);
- bool yard=at.y< -900. || (at.x< -555. && at.y< -850.);
- if(k>=192){if(at.y >= -550. && hillCut)discard;k-=192;}else if(k>=128){if(yard ? yardLater : cutaway)discard; k-=128;}else if(k>=64){
-   // The two tree trunks outside the Plummer fence are absent in AX.
-   // South of them are the depot of 1880 and a store of 1883. The depot
-   // replaces the freight sheds of 1878.
-   if(yard ? !(at.x< -552. ? yardStore : yardLater) : at.y < -810. ? plummerCut : grocery)discard;
+ // Marks for parts that not every view has. 64: built after 1879, with two
+ // older uses, the corner grocery and the trees at the Plummer fence. 128: gone
+ // by 1880, or the west shops of Front that E looks through. 192: on the bay and
+ // the railways, in the walk only. Inland it is the later Mill frontage.
+ bool grocer=at.x> -340. && at.x< -300. && at.y> -650. && at.y< -610.;
+ bool fence=at.x> -425. && at.x< -405. && at.y> -879. && at.y< -860.;
+ bool westShops=at.x> -345. && at.x< -315. && at.y> -560. && at.y< -480.;
+ bool bay=at.x< -380. || at.y< -900. || at.y>420.;
+ // The ships of W show in the walk and in W. All others show in the walk only.
+ bool inW=at.x< -725. && at.x> -790. && at.y> -652. && at.y< -560. || at.x> -480. && at.x< -412. && at.y> -115. && at.y< -78.;
+ if(k>=192){if(bay ? view>(inW ? 1 : 0) : at.y >= -550. && hillCut)discard;k-=192;}
+ else if(k>=128){if(westShops ? cutaway : yardLater)discard; k-=128;}
+ else if(k>=64){
+   // A store on the shore stands only in AQ of 1883.
+   bool store=at.x< -552. && at.y< -860. && at.y> -884.;
+   if(grocer ? grocery : fence ? plummerCut : store ? !yardStore : !yardLater)discard;
    k-=64;
  }
  // Only the boards and steps immediately at the bank change in AO.
@@ -201,7 +213,8 @@ void main(){
   float furrows=noise(local*vec2(.37,6.73));
   float road=1.-smoothstep(width-.76,width+1.41,dist+1.81*patches+.48*(grit-.5));
   // Outlying streets that no survey of ours covers.
-  road=max(road,smoothstep(.45,.95,texture2D(outskirts,(at.xy-reach.xy)/reach.zw).r+.28*patches));
+  vec3 use=texture2D(outskirts,(at.xy-reach.xy)/reach.zw).rgb;
+  road=max(road,smoothstep(.45,.95,use.r+.28*patches));
   float swale=1.-smoothstep(.08,.71,abs(dist-6.86+patches*.7));
   float worn=smoothstep(1.,4.86,width);
   // Uneven paired wagon ruts fade out across patches of unbroken turf.
@@ -231,6 +244,10 @@ void main(){
    verge+=vec3(.016,.013,.004)*slope*smoothstep(.43,.81,field)*tuft;
    soil+=vec3(.015,.014,.013)*slope*(.35+.71*furrows);
   }
+  // Brush and burnt ground, in patches. Bare earth stays the paler of the two.
+  verge*=1.-.62*smoothstep(.2,.7,use.b+.45*patches);
+  // The eye loses the furrows of a track with distance, and it reads paler.
+  soil*=1.+.5*smoothstep(45.,190.,depth);
   col=mix(verge,soil,max(road,path*.85));
   float grit2=noise(at.xy*18.7)+.56*noise(at.xy*39.8);
   float closeDetail=1.-smoothstep(8.,27.,depth);
@@ -581,6 +598,8 @@ void main(){
     col=(columbiaBoards ? vec3(.148,.143,.139) : vec3(.079,.082,.099))*(.57+.59*grit+.35*stock);
    }
  }
+ // A plane of leaves seen from its edge is only a line.
+ if((k==52 || k==53) && abs(dot(normalize(cross(dFdx(at),dFdy(at))),v))<.035*depth)discard;
  if(k==53){
    vec2 uv=vec2((props.w+props.y/255.)*.125,props.z/255.);
    vec4 leaves=texture2D(hardwood,uv);
@@ -617,7 +636,12 @@ void main(){
 
  col=mix(col,vec3(.36,.414,.59),.18*fog);
  col=mix(col,vec3(.253,.297,.409),.86*smoothstep(175.,1070.,depth));
- gl_FragColor=vec4(1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055,1.);
+ vec3 shown=1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055;
+ // The bank below Front runs on into the relief north of y 304. Let its cover
+ // change over sixty metres, in patches, and not along a line.
+ if(k==62 && at.x< -324.9 && at.y>236.)
+   shown=mix(shown,wild(vec3(at.x,at.z,-at.y)),smoothstep(240.,296.,at.y+34.*(noise(at.xy*.09)-.5)*smoothstep(304.,280.,at.y)));
+ gl_FragColor=vec4(shown,1.);
 }`;
 export const finish = `
 uniform sampler2D capture;

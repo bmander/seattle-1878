@@ -14,6 +14,7 @@ import json
 
 here = Path(__file__).resolve().parent
 GATE = 1.5
+FAR = 215  # Nobody walks within 60 m of the ground beyond.
 
 
 @lru_cache(None)
@@ -69,8 +70,21 @@ def ground(t):
             a, b = a-i, b-j
             z = campus()
             return z[j, i]*(1-max(a, b))+z[j, i+1]*max(0, a-b)+z[j+1, i]*max(0, b-a)+z[j+1, i+1]*min(a, b)
-        return distant(x, y) if x > t.xs[-1] else t.land(x, y)
+        # North of Pike the town's grid ends at the top of the bank.
+        west, south, _, north = t.apron
+        bank = x < t.xs[0] and y > 345 and not (west <= x and south <= y <= north)
+        return distant(x, y) if x > t.xs[-1] or bank else t.land(x, y)
     return height
+
+
+def sheet(t, x, y, u, v, row):
+    """A fence of the far lots, without its posts and seams."""
+    height, n = ground(t), max(1, round(hypot(u-x, v-y)/6))
+    foot = [(x+(u-x)*j/n, y+(v-y)*j/n) for j in range(n+1)]
+    foot = [(a, b, height(a, b)-.12) for a, b in foot]
+    t.chunk()
+    for p, q in zip(foot, foot[1:]):
+        t.face(row['paint'], p, q, (*q[:2], q[2]+row['height']+.12), (*p[:2], p[2]+row['height']+.12), ao=23)
 
 
 def build(t):
@@ -78,6 +92,9 @@ def build(t):
     kept, t.street.rng = t.street.rng, Random(187867)
     for row in book()['fences']:
         for piece in pieces(row):
+            if min(piece[0], piece[2]) > FAR:
+                sheet(t, *piece, row)
+                continue
             t.street.panel(*piece, row['paint'], row['kind'], row['height'], ground(t), far=True)
     t.street.rng = kept
     t.chunk()

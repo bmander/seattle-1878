@@ -2,8 +2,9 @@ import { walkFov } from "./viewHash.js";
 import { photoLens, travel } from "./photoGeometry.js";
 import { streetField } from "./streetField.js";
 import { horizon, wharfSkyline } from "./horizon.js";
-import { slopeState } from "./beacon.js";
+import { builtLater } from "./beacon.js";
 import { makeTerrain } from "./terrain.js";
+import { standing } from "./outskirts.js";
 import * as T from "three";
 import { gunzipSync } from "fflate";
 import { vertex, fragment, finish } from "./shaders.js";
@@ -53,7 +54,7 @@ export function decode(bytes, meta, scene, material) {
 }
 
 // Rebuild the tree crowns at the placements exported from Blender.
-function woodland(trees, material, scene) {
+function woodland(trees, material, scene, near = false) {
   let seed = 1847;
   const rand = () => (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296;
   let pos = [],
@@ -86,9 +87,24 @@ function woodland(trees, material, scene) {
     const h = s * (conifer ? 20 : brush ? 1.3 : 10),
       w = s * (conifer ? 3.2 : brush ? 1 : 3.1);
     const ring = (a, r, v) => [x + r * Math.cos(a), y + r * Math.sin(a), z + v * h];
+    if (kind === "Fir young") {
+      // A low fir with its boughs down to the ground.
+      const tiers = near ? 8 : 5, boughs = near ? 8 : 6;
+      for (let i = 0; i < tiers; i++)
+        for (let j = 0; j < boughs; j++) {
+          const a = rot + i * 1.9 + (j * 6.283) / boughs + rand() * 0.2, base = 0.06 + (0.92 / tiers) * i;
+          const r = 0.3 * h * (1.04 - base) * (0.75 + rand() * 0.45), low = base - 0.04 - rand() * 0.05;
+          const tip = ring(a, r, low), top = ring(a, 0, Math.min(1, base + 1.36 / tiers)), m = rand() > 0.5 ? 38 : 40;
+          face(top, ring(a - 2.9 / boughs, r * 0.72, low + 0.01), tip, m);
+          face(top, tip, ring(a + 2.9 / boughs, r * 0.72, low + 0.01), m);
+        }
+      continue;
+    }
     if (conifer) {
       const close = kind === "Evergreen",
-        levels = close ? 27 : 15;
+        tall = near && h > 9,
+        levels = close ? 27 : tall ? 22 : 15,
+        boughs = tall ? 11 : 8;
       for (let j = 0; j < 5; j++)
         face(
           ring(j * 1.257, w * 0.081, -0.04),
@@ -100,8 +116,8 @@ function woodland(trees, material, scene) {
         let u = i / levels,
           base = 0.174 + 0.84 * u;
         let r = w * (0.84 + rand() * 0.36) * Math.pow(1 - u, 0.83);
-        for (let j = 0; j < 8; j++) {
-          const a = rot + i * 1.782 + j * 0.785 + rand() * 0.09,
+        for (let j = 0; j < boughs; j++) {
+          const a = rot + i * 1.782 + (j * 6.283) / boughs + rand() * 0.09,
             le = r * (0.62 + rand() * 0.54);
           const lift = base + ((0.028 - 0.091 * (1 - u)) * le) / w + rand() * 0.035;
           const tip = ring(a, le, lift);
@@ -109,7 +125,7 @@ function woodland(trees, material, scene) {
           const apex = ring(a, 0, base + 0.056),
             root = ring(a, 0, base - 0.065);
           for (let side of [-1, 1]) {
-            const leaf = ring(a + side * (0.19 + rand() * 0.33), le * 0.78, lift - rand() * 0.049);
+            const leaf = ring(a + side * (0.19 + rand() * 0.33) * (tall ? 0.6 : 1), le * 0.78, lift - rand() * 0.049);
             face(apex, tip, leaf, m);
             if (close) {
               face(leaf, root, tip, m);
@@ -142,7 +158,6 @@ function woodland(trees, material, scene) {
   flush();
 }
 
-const heights = { Fir: 20, Brush: 1.3 };
 // What the clearing left behind. Stumps, felled trunks and dead firs, from foliage.py.
 const WOOD = ["Stump", "Log", "Snag"];
 function timber(rows, material, scene) {
@@ -171,10 +186,84 @@ function timber(rows, material, scene) {
   mesh.name = "Stumps and logs";
   scene.add(mesh);
 }
-// Plants inside the walkable ground, as woodland() draws them.
-function planting(rows, material, scene) {
-  woodland(rows.map(([kind, x, y, z, h, turn]) =>
-    [kind, x, y, z, h / (heights[kind] || 10), turn]), material, scene);
+// Firs with every bough. Other plants as middle_distance.py bakes them: a trunk, and
+// leaves on planes that cross in it and stay in place as one walks past.
+function planting(rows, material, scene, near = false) {
+  const firs = rows.filter(([kind]) => kind === "Fir" || kind === "Young");
+  if (firs.length) woodland(firs.map(([kind, x, y, z, h, turn]) => [kind === "Young" ? "Fir young" : kind, x, y, z, h / 20, turn]), material, scene, near);
+  const squares = new Map();
+  for (const row of rows) {
+    if (row[0] === "Fir" || row[0] === "Young") continue;
+    const key = Math.floor(row[1] / 52) + "," + Math.floor(row[2] / 52);
+    if (!squares.has(key)) squares.set(key, []);
+    squares.get(key).push(row);
+  }
+  for (const square of squares.values()) {
+    const pos = [], inks = [], index = [];
+    const point = (x, y, z, ...ink) => (pos.push(x, z, -y), inks.push(...ink), pos.length / 3 - 1);
+    for (const [kind, x, y, z, h, turn] of square) {
+      const foot = z - 0.18;
+      const look = Math.floor(Math.abs(x * 17 + y * 31)) % 8, vary = Math.abs(x * 3.7 + y * 1.3) % 1;
+      if (h > 2.7) {
+        const r = Math.min(0.29, h * 0.015), top = foot + h * 0.36;
+        for (let j = 0; j < 5; j++) {
+          const [a, b] = [j, j + 1].map((q) => turn + q * 1.2566);
+          const low = point(x + r * Math.cos(a), y + r * Math.sin(a), foot, 39, 0, 0, 26);
+          index.push(low, point(x + r * Math.cos(b), y + r * Math.sin(b), foot, 39, 0, 0, 26), point(x, y, top, 39, 0, 0, 26));
+        }
+      }
+      const planes = h > 9 ? 4 : 3, half = h * (0.5 + 0.1 * vary) * (kind === "Brush" ? 1.2 : 1);
+      for (let j = 0; j < planes; j++) {
+        const a = turn + (j * Math.PI) / planes, u = Math.cos(a) * half, v = Math.sin(a) * half;
+        const top = foot + h * (1 - 0.05 * j), m = 53, ao = (look + 3 * j) % 8;
+        const p = point(x - u, y - v, foot, m, 0, 0, ao);
+        point(x + u, y + v, foot, m, 255, 0, ao);
+        point(x + u, y + v, top, m, 255, 255, ao);
+        point(x - u, y - v, top, m, 0, 255, ao);
+        index.push(p, p + 1, p + 2, p, p + 2, p + 3);
+      }
+    }
+    const mesh = batch(new Float32Array(pos), new Uint8Array(inks), new Uint32Array(index), material);
+    mesh.name = "Plants";
+    scene.add(mesh);
+  }
+}
+
+// Trees that are cards at a distance stand solid within 50 m of the walk. They
+// are built by squares of 25 m, so that a tree keeps its shape as one passes.
+function nearWood(stock, stand, material, scene) {
+  const size = 25, cells = new Map(), group = new T.Group(), built = new Map();
+  for (const row of stock) {
+    const key = Math.floor(row[1] / size) + "," + Math.floor(row[2] / size);
+    if (!cells.has(key)) cells.set(key, []);
+    cells.get(key).push(row);
+  }
+  group.name = "Near trees";
+  scene.add(group);
+  let at = "";
+  return (eye) => {
+    group.visible = !!eye;
+    if (!eye) return stand.value.set(0, 0, 0, 0);
+    const i = Math.floor(eye.x / size), j = Math.floor(eye.y / size);
+    stand.value.set((i - 2) * size, (j - 2) * size, (i + 3) * size, (j + 3) * size);
+    if (at === i + "," + j) return;
+    at = i + "," + j;
+    const wanted = new Set();
+    for (let a = i - 2; a <= i + 2; a++) for (let b = j - 2; b <= j + 2; b++) if (cells.has(a + "," + b)) wanted.add(a + "," + b);
+    for (const [key, square] of built) {
+      if (wanted.has(key)) continue;
+      for (const mesh of square.children) mesh.geometry.dispose();
+      group.remove(square);
+      built.delete(key);
+    }
+    for (const key of wanted) {
+      if (built.has(key)) continue;
+      const square = new T.Group();
+      planting(cells.get(key), material, square, true);
+      built.set(key, square);
+      group.add(square);
+    }
+  };
 }
 
 export function createViewer(canvas, compressed, shore, ranges, probe, slope, city) {
@@ -218,6 +307,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       schoolCut: { value: false },
       plummerCut: { value: false },
       yardLater: { value: false },
+      view: { value: 0 },
       yardStore: { value: false },
       bankAO: { value: false },
       streetCut: { value: 0 },
@@ -233,6 +323,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
   const cut = new Map(city.campusCuts.map(([x, y, s]) => [`${x},${y}`, s]));
   const kept = meta.trees.map(([k, x, y, z, s, ...r]) => [k, x, y, z, s * (cut.get(`${x},${y}`) ?? 1), ...r]).filter((q) => q[4] > 0);
   const terrain = makeTerrain(scene.getObjectByName("land"), kept);
+  terrain.woods = standing(terrain.woods, city);
   // Keep the planted campus locations and lower the old background firs
   // that obscure the school and the isolated tree in Peterson’s panorama.
   for (const tree of terrain.woods) {
@@ -245,11 +336,14 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
   const plants = city.foliage.filter(([kind]) => !WOOD.includes(kind));
   planting(plants.filter(close), material, scene);
   timber(city.foliage.filter(([kind]) => WOOD.includes(kind)), material, scene);
-  const { render: landscape, slopes, cover } = horizon(
+  const { render: landscape, slopes, cover, ground, stand, stock } = horizon(
     shore, ranges, probe, material.uniforms, slope, city, plants.filter(p => !close(p)));
   scene.add(...cover);
+  terrain.outland = ground;
+  const thicket = nearWood(stock, stand, material, scene);
+  let shared = false;
   function renderWorld(eye) {
-    landscape(renderer, eye);
+    landscape(renderer, eye, shared);
     renderer.autoClear = false;
     renderer.render(scene, eye);
     renderer.autoClear = true;
@@ -318,6 +412,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       );
 
     slopes(pose.photo);
+    thicket(pose.walk && !pose.photo && !pose.overhead ? pose : null);
     material.uniforms.visibility.value = pose.photo
       ? panorama
         ? 1
@@ -331,7 +426,8 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     material.uniforms.schoolCut.value =
       !!pose.photo?.crop?.schoolCut && document.getElementById("cutaway").checked;
     material.uniforms.plummerCut.value = pose.photo?.letter === "AX" && document.getElementById("cutaway").checked;
-    material.uniforms.yardLater.value = slopeState(pose.photo) !== "1878";
+    material.uniforms.yardLater.value = builtLater(pose.photo);
+    material.uniforms.view.value = !pose.photo ? 0 : pose.photo.letter === "W" ? 1 : 2;
     material.uniforms.yardStore.value = pose.photo?.letter === "AQ";
     material.uniforms.bankAO.value = pose.photo?.letter === "AO";
     material.uniforms.streetCut.value = document.getElementById("cutaway").checked
@@ -369,10 +465,13 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       const frame = Math.max(28.8, 32 / Math.max(0.15, camera.aspect));
       camera.fov = T.MathUtils.radToDeg(2 * Math.atan(frame / (2 * lens)));
     }
-    // From the far side of the flats, foreground groves need to occlude
-    // the town. Use the relief pass's depth range for this distant view.
-    if (camera.position.z > -city.place.gasworks.ys[0]) {
-      camera.near = 1.2;
+    // Beyond the town's own ground, and in photographs from the far side of
+    // the flats, the woods of the relief stand before the town. There the two
+    // passes share one range of depth.
+    const beyond = pose.walk && !pose.photo && terrain.outland.beyond(pose.x, pose.y);
+    shared = beyond || camera.position.z > -city.place.gasworks.ys[0];
+    if (shared) {
+      camera.near = beyond ? 0.3 : 1.2;
       camera.far = 205000;
     }
     const clearCupola = pose.photo?.j === 10 && document.getElementById("cutaway").checked;

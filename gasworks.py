@@ -4,6 +4,7 @@ Glover 1878, no. 17 for the plan, AS for the silhouette. No surveyed corners.
 from math import sin, cos, pi, ceil, hypot
 from random import Random
 from pioneer_place import world, local, angle
+import trees
 from mill_hill import smooth
 
 # Replace this part of the Beacon Hill relief with walkable shore.
@@ -218,9 +219,10 @@ def build(t):
         frame(u,v)
         # The sheds S453 stand here in AS. The draws stay in step.
         clear=not (435<u<445 and -266<v<-245)
-        h=rng.uniform(7,17) if i%4==0 and v> -210-.3*(u-343) else 0
+        tall=h=rng.uniform(7,17) if i%4==0 and v> -210-.3*(u-343) else 0
         if h:
-            if clear:
+            h=trees.clear(x,y,h,h*.18)
+            if clear and h:
                 rod(39,(0,0,z),(0,0,z+.75*h),.165,6)
                 t.place['boxes'].append([X,Y,.33,.33,angle])
         else:
@@ -229,11 +231,13 @@ def build(t):
                 top=z+rng.uniform(.6,1.39)
                 if clear:rod(22,(0,0,z),(0,0,top),.29,7)
             h=rng.uniform(.68,2.6)
+        if not tall:h=trees.clear(x,y,h,h*.58)
+        clear=clear and h>0
         for j in range(3):
             a=i+j*pi/3
-            r=h*(.18 if h>4 else .58)
+            r=h*(.18 if tall else .58)
             shade=rng.randrange(8)
-            if clear:face(52 if h>4 else 53,*[(b*r*cos(a),b*r*sin(a),z+d*h)
+            if clear:face(52 if tall else 53,*[(b*r*cos(a),b*r*sin(a),z+d*h)
                  for b,d in [(-1,0),(1,0),(1,1),(-1,1)]],uv=True,ao=shade)
     for i in range(65):
         u=rng.uniform(322,401)

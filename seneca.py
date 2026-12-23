@@ -169,7 +169,7 @@ def log_walls(t,ground):
 def vents(t):
     """The white louvred vents on the ridges of the two board barns."""
     # Middle on the ridge, height of the ridge, length, width, turn.
-    for x,y,z,l,w,a in [(-345.6,-171.3,-45.15,3.6,1.5,0),(-359.6,-198.3,-44.7,4.6,1.9,pi/2-.223)]:
+    for x,y,z,l,w,a in [(-342.3,-161.7,-44.9,3.7,1.5,0),(-369.6,-211.4,-45.1,4.3,1.8,pi/2+.075)]:
         t.rotate(x,y,a)
         t.chunk()
         t.box(5,x,y,z-.5,l-.3,w-.3,1.3)

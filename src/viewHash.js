@@ -5,12 +5,14 @@ import { walks } from "./walks.js";
 const { degToRad, radToDeg, smoothstep, euclideanModulo } = MathUtils;
 
 // Unzoomed vertical lens, shared by rendering and link restoration.
-export function walkFov({ y, gardens }, aspect) {
+// The longer lens belongs to the overlook on Denny Hill, not to the town around it.
+export function walkFov({ x, y, gardens }, aspect) {
   const usual = Math.min(101, Math.max(57, radToDeg(2 * Math.atan(0.55 / aspect))));
   const overlook = radToDeg(2 * Math.atan(
     (gardens ? 0.318 : 0.385) / Math.min(gardens ? 2.48 : 1.72, aspect),
   ));
-  return usual + (Math.min(overlook, 79) - usual) * smoothstep(y, 539, 567);
+  const there = smoothstep(y, 539, 567) * (1 - smoothstep(Math.hypot(x + 252, y - 575), 45, 85));
+  return usual + (Math.min(overlook, 79) - usual) * there;
 }
 
 function halfWidth(pose, aspect) {

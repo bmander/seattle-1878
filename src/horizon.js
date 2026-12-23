@@ -1,5 +1,7 @@
 import { beacon, slopeState } from "./beacon.js";
 import { bounds as reach, growth, mask } from "./outskirts.js";
+import { lakeAt, lakes } from "./lakes.js";
+import { outland, rim, stitch, unpackRelief } from "./outland.js";
 // World-space backdrop. The distance pass has its own depth buffer range so
 // a ridge a hundred kilometres away doesn't cost precision on a nearby window.
 import * as T from "three";
@@ -52,6 +54,66 @@ vec3 mist(vec3 col,vec3 delta,float level) {
  float local=.097+.51*(1.-exp(-d*.00057))+.086*basin*strand*smoothstep(550.,2400.,d);
  float distant=.117*(1.-exp(-d*.000041));
  return mix(col,vapor,clamp(local+distant,.0,.89));
+}
+`;
+
+// Ground of the outskirts, laid over the woods of the relief: scrub near the
+// town, cleared fields and wagon tracks. The relief east of the town and the
+// slope of Beacon Hill both use it, so neither ends in a line against the town.
+const use = `
+uniform sampler2D outskirts;
+uniform vec4 reach;
+`;
+const tame = `
+vec3 tame(vec3 col,vec3 p,float h,float light,float tuftAt){
+  vec2 at=vec2(p.x,-p.z),st=(at-reach.xy)/reach.zw;
+  if(st.x<=0.||st.x>=1.||st.y>=1.||at.y<-1350.)return col;
+  vec3 use=st.y>0.?texture2D(outskirts,st).rgb:vec3(0.);
+  float tuft=tuftAt*.6+noise(p.xz*.83)*.4;
+  vec3 field=mix(vec3(.058,.066,.05),vec3(.134,.14,.098),tuft)*(.8+.5*light);
+  // Undergrowth between the trees and on the bluff, like the ground of the town.
+  float rim=min(min(st.x,1.-st.x),1.-st.y);
+  vec3 scrub=mix(vec3(.046,.052,.036),vec3(.112,.113,.07),tuft)*(.8+.5*light);
+  // The turf of the town, in shaders.js, goes on past its edge and fades out.
+  float past=max(max(at.x-155.,at.y-700.),max(-944.-at.y,-325.-at.x));
+  float patches=noise(at*.31)+.48*noise(at*1.41)-.74;
+  float straw=smoothstep(.2,.94,noise(at*vec2(3.7,1.54))*.46+.54*noise(at*.83)+patches*.3);
+  vec3 turf=mix(vec3(.016,.038,.042),vec3(.168,.17,.125),straw)*(.8+.5*light);
+  float near=1.-smoothstep(15.,190.,past+30.*(tuftAt-.5));
+  field=mix(field,turf,near);scrub=mix(scrub,turf,near);
+  col=mix(col,scrub,mix(.85,1.,near)*smoothstep(0.,.12,rim)*(1.-smoothstep(980.,1350.,-at.y))*smoothstep(1.5,5.,h));
+  vec3 dirt=vec3(.205,.196,.196)*(.66+.4*light)*(.72+.5*noise(p.xz*vec2(.61,.53)));
+  col=mix(col,field,smoothstep(.08,.6,use.g+.25*(tuft-.5)));
+  // Brush, burnt and logged ground.
+  col*=1.-.5*smoothstep(.2,.7,use.b+.6*(tuft-.5));
+  return mix(col,dirt,smoothstep(.3,.75,use.r+.3*(tuft-.5)));
+}
+`;
+const outskirts = use + tame;
+// Colour of the relief at a place. The strand in shaders.js takes it on toward
+// the first line of the relief, where the two meet.
+export const wild = tame + `
+vec3 wild(vec3 p){
+    vec3 delta=p-cameraPosition;
+    float d=length(delta),h=p.y+54.65+dot(p.xz,p.xz)/14700000.;
+    vec3 n=normalize(cross(dFdx(p),dFdy(p))); if(n.y<0.)n=-n;
+    float light=dot(n,normalize(vec3(-.8,.72,-.54)));
+    vec2 q=p.xz+vec2(1.27,.63)*h;
+    float texture1=.5*noise(q*.027)+.32*noise(q*.077)+.18*noise(q*.23);
+    float texture2=noise(q*.0031)*.68+noise(q*.009)*.32;
+    float forest=.74*texture1+.26*texture2;
+    float tuftAt=noise(p.xz*.17);
+    vec3 col=vec3(.075,.102,.142)*(.45+1.03*forest+.42*light);
+    col+=vec3(.115,.101,.058)*smoothstep(.61,.87,texture2)*exp(-d*.0004);
+    col=mix(vec3(.284,.261,.253)*(.44+.68*texture1),col,smoothstep(.7,5.3,h));
+    col=tame(col,p,h,light,tuftAt);
+    // Bare clay where the sea cuts into the land.
+    float raw=smoothstep(.1,.24,1.-n.y)*smoothstep(1.5,5.,h)*smoothstep(26.,9.,h)*smoothstep(.44,.68,noise(p.xz*vec2(.031,.027))*.7+.3*tuftAt);
+    col=mix(col,vec3(.262,.249,.236)*(.5+.4*light)*(.7+.6*texture1),.8*raw);
+    float snow=smoothstep(1320.,2050.,h+390.*(light-.55)+300.*(texture2-.5));
+    vec3 ice=mix(vec3(.276,.346,.493),vec3(.952,.922,.927),smoothstep(.04,.91,light));
+    col=mix(col,ice*(.87+.24*texture1),snow);
+    return mist(col,delta,h);
 }
 `;
 
@@ -166,8 +228,16 @@ function forestAtlas() {
   return m;
 }
 
-function addGrove(scene, material, items) {
+// kinds gives the plants their names and heights. Without it a card is a fir, or a
+// shrub when it is low.
+function addGrove(scene, material, items, stock, kinds) {
   if (!items.length) return;
+  if (stock)
+    for (let i = 0; i < items.length; i += 4)
+      {
+      const [kind, h] = kinds?.[i / 4] ?? [items[i + 3] < 5.76 ? "Maple" : "Fir", items[i + 3]];
+      stock.push([kind, items[i], -items[i + 2], items[i + 1], h, (Math.abs(items[i]) * 7.3) % 6]);
+    }
   const g = new T.InstancedBufferGeometry();
   g.setAttribute(
     "position",
@@ -206,25 +276,35 @@ export function wharfSkyline(profile, x, y, z, clearance=0) {
   return z;
 }
 
-function relief(data, scene, terrain, trees, local, bounds, city) {
-  const frontCut = city?.frontCut, strandBounds = city?.strand.bounds;
-  const nl = data.indexOf(10);
-  const { x, y, step } = JSON.parse(new TextDecoder().decode(data.subarray(0, nl)));
-  const n = x.length * y.length,
-    offset = nl + 1;
-  if (data.length !== offset + 2 * n) throw Error("Truncated relief");
-  const h = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    let q = ((data[offset + i] | (data[offset + n + i] << 8)) << 16) >> 16;
-    h[i] = q === -32768 ? -10000 : q * step;
-    if (local && x[i%x.length] > 155 && x[i%x.length] < 535 && h[i] > 0) {
-      h[i] = 54.65 + wharfSkyline(city.peterson,x[i%x.length],y[Math.floor(i/x.length)],h[i]-54.65,1);
-    }
+// The edge of the northern hill in Peterson's view of 1878. See under() in yards.py.
+function hillSkyline(edge, x, y, z) {
+  if (!edge || y < 420) return z;
+  const { eye: [a, b, c], rim } = edge, way = Math.atan2(y - b, x - a);
+  for (let i = 1; i < rim.length; i++) {
+    const [p, s] = rim[i - 1], [q, r] = rim[i];
+    if (way >= p && way <= q) return Math.min(z, c + (s + ((r - s) * (way - p)) / (q - p)) * Math.hypot(x - a, y - b));
   }
+  return z;
+}
+
+// The relief around the town, with its crest under the skyline of the panorama.
+export function nearRelief(data, city) {
+  const land = unpackRelief(data), { x, y, h } = land;
+  for (let i = 0; i < h.length; i++) {
+    const at = x[i % x.length];
+    if (at > 155 && at < 535 && h[i] > 0)
+      h[i] = 54.65 + wharfSkyline(city.peterson, at, y[Math.floor(i / x.length)], h[i] - 54.65, 1);
+  }
+  return land;
+}
+
+function relief(data, scene, terrain, trees, local, bounds, city, stock) {
+  const frontCut = city?.frontCut, strandBounds = city?.strand.bounds;
+  const { x, y, h } = local ? nearRelief(data, city) : unpackRelief(data);
   // The forest leaves room for the streets and houses beyond the walkable town.
   const lots = local ? city.inventory.filter(s=>s.parts).flatMap(s=>s.parts) : [];
-  const grows = local && growth(city.outskirts,lots);
-  const hills = [];
+  const grows = local && growth(city.outskirts,lots), lake = local && lakeAt(city.lakes);
+  const hills = [], beside = local ? rim(city) : () => false;
   let seed = 1878;
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   const size = local ? 52 : 72;
@@ -258,18 +338,19 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
           const inside = bounds && X > bounds[0] && X <= bounds[1] && Y > bounds[2] && Y <= bounds[3];
           // The coarse shore slopes up to the former street edge. Remove
           // its overlapping cells under the hall and the bridge to the fill.
-          const inlet = frontCut && X <= frontCut[0] && X > frontCut[0] - 25 &&
-            Y > frontCut[1] && y[b - 1] < frontCut[3];
+          // North of Mill Street it would hang over the beach and the wharves.
+          const inlet = frontCut && X <= frontCut[0] && (X > frontCut[0] - 25 &&
+            Y > frontCut[1] && y[b - 1] < frontCut[3] || X > frontCut[0] - 11 && Y > -640 && y[b - 1] < strandBounds[2]);
           // Use the walkable bluff in place of the distant terrain surface.
           const strand = strandBounds && X > strandBounds[0] && X <= strandBounds[1] &&
             Y > strandBounds[2] && Y <= strandBounds[3];
           // The extended town grid now reaches the Beacon Hill boundary.
           // The former coarse ridge here would dam the outlet of Gas Cove.
           const cove = local && X > -325 && X <= 155 && Y > bounds[3] && Y <= -870;
-          if (!inside && !inlet && !strand && !cove) {
+          if (!inside && !inlet && !strand && !cove && !beside(X, Y, x[a - 1], y[b - 1])) {
             indices.push(p - w - 1, p - w, p, p - w - 1, p, p - 1);
             // Ground that can hide a house, or the foot of one.
-            if (local && X < 1000 && X > -1400 && Y > -870 && Y < 1800 && (X > 155 || Y > 700 || (X <= -325 && Y > 520)))
+            if (local && X < 1300 && X > -1400 && Y > -870 && Y < 2100 && (X > 155 || Y > 700 || (X <= -325 && Y > 520)))
               cover.push(...indices.slice(-6));
           }
           if (!local || d > 8050 || Math.min(z, u, v, t) < 2.1) continue;
@@ -296,9 +377,9 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
               v * Math.max(0, s - r) +
               t * Math.min(r, s);
             // Thin by place, not by chance, to keep the sequence.
-            if (!inside && grows(xx,yy) > (Math.abs(xx*7.31+yy*3.77) % 1)) {
+            if (!inside && !lake(xx,yy) && grows(xx,yy) > (Math.abs(xx*7.31+yy*3.77) % 1)) {
               const root=base - 56.6 - (d*d)/14700000;
-              const crown=wharfSkyline(city.peterson,xx,yy,root+height);
+              const crown=hillSkyline(city.outskirts?.skyline,xx,yy,wharfSkyline(city.peterson,xx,yy,root+height));
               grove.push(xx,root,-yy,Math.max(2,crown-root));
             }
           }
@@ -310,7 +391,7 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
       const ground = new T.Mesh(g, terrain);
       ground.name = local ? "Sound" : "Ranges";
       scene.add(ground);
-      addGrove(scene, trees, grove);
+      addGrove(scene, trees, grove, stock);
       if (cover.length) {
         const shape = new T.BufferGeometry();
         shape.setAttribute("position", g.getAttribute("position"));
@@ -318,6 +399,16 @@ function relief(data, scene, terrain, trees, local, bounds, city) {
         hills.push(shape);
       }
     }
+  if (local) {
+    const { position, index } = stitch({ x, y, h }, city);
+    const shape = new T.BufferGeometry();
+    shape.setAttribute("position", new T.Float32BufferAttribute(position, 3));
+    shape.setIndex(index);
+    const seam = new T.Mesh(shape, terrain);
+    seam.name = "Seam";
+    scene.add(seam);
+    hills.push(shape);
+  }
   return hills;
 }
 // The near ground bends every few metres and the far ground every sixteen.
@@ -372,50 +463,20 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     fragmentShader:
       fractal +
       air +
+      use +
+      wild +
       `varying vec3 p;
-  uniform sampler2D outskirts;
-  uniform vec4 reach;
-  void main(){
-    vec3 delta=p-cameraPosition;
-    float d=length(delta),h=p.y+54.65+dot(p.xz,p.xz)/14700000.;
-    vec3 n=normalize(cross(dFdx(p),dFdy(p))); if(n.y<0.)n=-n;
-    float light=dot(n,normalize(vec3(-.8,.72,-.54)));
-    vec2 q=p.xz+vec2(1.27,.63)*h;
-    float texture1=.5*noise(q*.027)+.32*noise(q*.077)+.18*noise(q*.23);
-    float texture2=noise(q*.0031)*.68+noise(q*.009)*.32;
-    float forest=.74*texture1+.26*texture2;
-    float tuftAt=noise(p.xz*.17);
-    vec3 col=vec3(.075,.102,.142)*(.45+1.03*forest+.42*light);
-    col+=vec3(.115,.101,.058)*smoothstep(.61,.87,texture2)*exp(-d*.0004);
-    col=mix(vec3(.284,.261,.253)*(.44+.68*texture1),col,smoothstep(.7,5.3,h));
-    vec2 st=(vec2(p.x,-p.z)-reach.xy)/reach.zw;
-    if(st.x>0.&&st.y>0.&&st.x<1.&&st.y<1.){
-      vec2 use=texture2D(outskirts,st).rg;
-      float tuft=tuftAt*.6+noise(p.xz*.83)*.4;
-      vec3 field=mix(vec3(.058,.066,.05),vec3(.134,.14,.098),tuft)*(.8+.5*light);
-      // Undergrowth between the trees and on the bluff, like the ground of the town.
-      vec2 rim=min(st,1.-st);
-      vec3 scrub=mix(vec3(.046,.052,.036),vec3(.112,.113,.07),tuft)*(.8+.5*light);
-      col=mix(col,scrub,.85*smoothstep(0.,.12,min(rim.x,rim.y))*smoothstep(1.5,5.,h));
-      vec3 dirt=vec3(.205,.196,.196)*(.66+.4*light)*(.72+.5*noise(p.xz*vec2(.61,.53)));
-      col=mix(col,field,smoothstep(.08,.6,use.g+.25*(tuft-.5)));
-      col=mix(col,dirt,smoothstep(.3,.75,use.r+.3*(tuft-.5)));
-    }
-    // Bare clay where the sea cuts into the land.
-    float raw=smoothstep(.1,.24,1.-n.y)*smoothstep(1.5,5.,h)*smoothstep(26.,9.,h)*smoothstep(.44,.68,noise(p.xz*vec2(.031,.027))*.7+.3*tuftAt);
-    col=mix(col,vec3(.262,.249,.236)*(.5+.4*light)*(.7+.6*texture1),.8*raw);
-    float snow=smoothstep(1320.,2050.,h+390.*(light-.55)+300.*(texture2-.5));
-    vec3 ice=mix(vec3(.276,.346,.493),vec3(.952,.922,.927),smoothstep(.04,.91,light));
-    col=mix(col,ice*(.87+.24*texture1),snow);
-    gl_FragColor=vec4(mist(col,delta,h),1.);
-  }`,
+  void main(){gl_FragColor=vec4(wild(p),1.);}`,
   });
   world.pine.value = forestAtlas();
   world.hardwood.value = hardwoodAtlas();
+  // Around the eye the cards give way to solid trees, west, south, east and north of
+  // them. scene.js builds those from the stock.
+  const stand = { value: new T.Vector4() }, stock = [];
   const trees = new T.ShaderMaterial({
-    uniforms: { pine: world.pine, brush: world.hardwood },
+    uniforms: { pine: world.pine, brush: world.hardwood, stand },
     side: T.DoubleSide,
-    vertexShader: `attribute vec4 root;varying vec2 st;varying vec3 p;varying float tone; varying float shrub;
+    vertexShader: `uniform vec4 stand;attribute vec4 root;varying vec2 st;varying vec3 p;varying float tone; varying float shrub;
   void main(){
     shrub=1.-step(5.76,root.w);
     float k=fract(root.w*49.64);
@@ -426,6 +487,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     p.y+=position.y*root.w;
     tone=.58+.57*k+.25*position.y;
     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+    if(root.x>=stand.x&&-root.z>=stand.y&&root.x<stand.z&&-root.z<stand.w)gl_Position=vec4(2.,2.,2.,1.);
   }`,
     fragmentShader:
       air +
@@ -437,32 +499,45 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     gl_FragColor=vec4(mist((vec3(.064,.092,.125)+shrub*sampleTree.r*vec3(.098,.104,.07))*tone,p-cameraPosition,p.y+54.65),1.);
   }`,
   });
-  const patch = beacon(slope, scene, fractal + air);
-  const forest = addGrove(scene, trees, patch.forest), logged = addGrove(scene, trees, patch.grove);
+  const patch = beacon(slope, scene, fractal + air + outskirts, { outskirts: world.outskirts, reach: world.reach });
+  const forest = addGrove(scene, trees, patch.forest, stock), logged = addGrove(scene, trees, patch.grove);
   function slopes(photo) {
     const state = slopeState(photo);
     patch.show(state);
     forest.visible = state !== "logged";
     logged.visible = !forest.visible;
+    wood.visible = forest.visible;
   }
   // Far plants stand in both passes, so that those before a house cover it.
-  const groves = {};
+  const groves = {}, names = {};
   for (const [kind, x, y, z, h] of plants) {
     const d = (x * x + y * y) / 14700000;
     // The card shows a hardwood below 5.76 m and a fir above.
-    (groves[Math.floor(x / 200) + "," + Math.floor(y / 200)] ??= []).push(
-      x, z - d, -y, kind === "Fir" ? Math.max(5.8, h) : Math.min(5.7, h));
+    const cell = Math.floor(x / 200) + "," + Math.floor(y / 200);
+    (names[cell] ??= []).push([kind, h]);
+    (groves[cell] ??= []).push(
+      x, z - d, -y, kind === "Fir" || kind === "Young" ? Math.max(5.8, h) : Math.min(5.7, h));
   }
   const near = new T.Group();
-  for (const items of Object.values(groves)) {
-    addGrove(scene, trees, items);
+  // The firs of Beacon Hill that one can walk among.
+  const wood = addGrove(near, trees, patch.forest.filter((_, i) => {
+    const k = 4 * Math.floor(i / 4);
+    return patch.forest[k] > -400 && patch.forest[k] < 460 && patch.forest[k + 2] < 1800;
+  }));
+  for (const [cell, items] of Object.entries(groves)) {
+    addGrove(scene, trees, items, stock, names[cell]);
     addGrove(near, trees, items);
   }
-  const hills = relief(shore, scene, terrain, trees, true, patch.bounds, city);
+  const hills = relief(shore, scene, terrain, trees, true, patch.bounds, city, stock);
   relief(ranges, scene, terrain, trees, false);
   scene.add(hem(city, terrain));
+  // Smaller faces near the town. With two triangles of 42 km the water was left
+  // out in some directions, seen from low on the beach.
+  const lines = [-21000, -6000, -2500, -1200, -600, -300, 0, 300, 600, 1200, 2500, 6000, 21000];
+  const water = new T.PlaneGeometry(42000, 42000, lines.length - 1, lines.length - 1), at = water.attributes.position;
+  for (let i = 0; i < at.count; i++) at.setXY(i, lines[i % lines.length], -lines[Math.floor(i / lines.length)]);
   const sea = new T.Mesh(
-    new T.PlaneGeometry(42000, 42000),
+    water,
     new T.ShaderMaterial({
       uniforms: {
         ...uniforms,
@@ -518,23 +593,29 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   sea.position.y = -54.65;
   sea.renderOrder = -1;
   scene.add(sea);
+  // The lakes have the water of the bay without its mirror, which lies at the tide.
+  const still = sea.material.clone();
+  Object.assign(still.uniforms, sea.material.uniforms, { seaPass: { value: 0 } });
+  still.side = T.DoubleSide;
+  scene.add(...lakes(city.lakes, unpackRelief(shore), still));
   // The two passes keep separate depths. Draw the hills into that of the town
   // without colour, so that they hide what stands behind and below them.
   const unseen = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide });
-  const cover = hills.map(shape => {
+  const cover = [...hills, patch.hill].map(shape => {
     const hill = new T.Mesh(shape, unseen);
     hill.name = "Hidden by hills";
     hill.renderOrder = -10;
     return hill;
   });
-  function render(renderer, eye) {
+  // shared: the town keeps the depths of this pass, and so its range.
+  function render(renderer, eye, shared) {
     camera.copy(eye);
-    camera.near = 1.2;
+    if (!shared) camera.near = 1.2;
     camera.far = 205000;
     camera.updateProjectionMatrix();
     sea.visible = world.seaPass.value >= 0;
     renderer.render(scene, camera);
-    if (eye.position.z <= -city.place.gasworks.ys[0]) renderer.clearDepth();
+    if (!shared) renderer.clearDepth();
   }
-  return { render, slopes, cover: [...cover, near] };
+  return { render, slopes, stand, stock, cover: [...cover, near], ground: outland(nearRelief(shore, city), patch.ground, city) };
 }

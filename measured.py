@@ -130,11 +130,13 @@ def row(t):
     for u in (-4.4,4.4):b.window(u,z+.8,.83,1.65)
     c.window(0,z+.8,.83,1.65)
     flue(f,0,x+3.6,h)
+    # Its floor is a guess, and stands clear of the lawn, which is at 1.3 here.
     low=Front(t,2.6,y-6.95,S)
-    e,g,_,k=shell(low,8.4,5.2,z-.3,3,4.3,1,4)
-    for u in (-2.6,2.6):e.window(u,z+.4,.83,1.6)
-    e.door(0,z-.3);e.steps(0,0,z-.3,1.4)
-    for side in (g,k):side.window(0,z+.4,.83,1.6)
+    base=1.36
+    e,g,_,k=shell(low,8.4,5.2,base,3.9,4.95,1,4)
+    for u in (-2.6,2.6):e.window(u,base+.6,.83,1.5)
+    e.door(0,base)
+    for side in (g,k):side.window(0,base+.6,.83,1.5)
 
 def tall(t):
     # Three floors of paired sash under the west gable in F, with a gallery
@@ -530,7 +532,8 @@ def boards(t):
     for u in (-2,2):
         a.window(u,z+.6,.75,1.5,False,2,16,2,4,False)
         c.window(u,z+.6,.75,1.5,False,2,16,2,4,False)
-    b.door(0,z,22)
+    # The bank covers the sill, and the eave leaves the door this much room.
+    b.door(0,z+.16,22)
     for u in (-3.5,3.5):b.window(u,z+.6,.75,1.5,False,2,16,2,4,False)
     a.start()
     a.b(5,0,-.06,eave+.9,.7,.08,.8)
@@ -562,7 +565,8 @@ RETIRED=[(-232.73048,137.77062,8.8,11.4,3.14159),(-236.77471,-9.94116,13.8,17.55
          (-131.92781,72.07405,8.3,8.61,0),
          (-190.60977,298.91235,5.11097,6.94417,-1.61791),(-185.27061,298.66061,4.75097,3.72,-1.61791),
          (-91.80915,162.49522,7.244,13.01,-1.5708),(-95.92315,154.35122,6.518,12.842,-1.5708),
-         (-94.44215,158.24172,1.285,7.654,-1.5708),(-262.1177,335.56703,6.46335,10.56,3.14159)]
+         (-94.44215,158.24172,1.285,7.654,-1.5708),(-262.1177,335.56703,6.46335,10.56,3.14159),
+         (-247.92667,425.93068,10.33,13.09,0)]
 
 def planting(t,lots):
     """The footprints that steer the seeded planting."""

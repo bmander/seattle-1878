@@ -9,6 +9,7 @@ from pathlib import Path
 from random import Random
 from middle_distance import tree as orchard_tree
 from viewfinder import photos, sight
+import trees
 
 survey = Path('public/survey')
 
@@ -22,7 +23,7 @@ roofs = {
  478:(1383,571,-353,3,6,1.1,1,22,'pier','S','Low shed at the waterline','The smallest shed stands lower and further out than its neighbours. The water hides its foundation.'),
  479:(1462,540,-350,4.5,8,1.95,1,18,'pier','S','Pile shed with a loft window','A bright square under the ridge and the open piles beneath the floor recur in S. The depth and working platform are inferred.'),
  480:(1547,552,-346,4.7,7,1.5,1,22,'pierSide','S','Shore shed · cross roof','A short side roof fills the gap between the taller gable and the row continuing south in S. The shared deck is conjectural.'),
- 481:(1600,542,-351,4,7,1.8,1,23,'pier','S','Shore shed · south gable','Only the rake reaches the edge of F. S supplies the rest of the front and its height relative to the northern shed.'),
+ 481:(1600,542,-351,4,7,1.8,1,23,'pier','S','Shore shed · south gable','Only the rake reaches the edge of F. S supplies the rest of the front and its height relative to the northern shed. S shows one window of six panes in it and no door.'),
 }
 over=.35
 
@@ -115,7 +116,9 @@ def building(t,n,row):
         box(16,west,b,h-.115,.24,width+.38,.11)
     if n==479:sash(Y,eave+.12,.71,min(1.14,rise*.47))
     t.chunk()
-    box(16,west-.04,Y,floor,.09,1.23,min(1.95,eave-floor-.09))
+    # S shows one window and no door in the front of 481.
+    if n==481:sash(Y,-52.4,.74,1.28)
+    else:box(16,west-.04,Y,floor,.09,1.23,min(1.95,eave-floor-.09))
     if n==479:sash(Y+1.33,floor+.77,.61,.93)
 
 # Silhouette samples. A crown may stand for several trees. Keep the roads,
@@ -131,7 +134,7 @@ hardwoods=[
  (1381,307,-189),(1418,305,-190),(1467,303,-201),(1491,314,-207),
  (1511,385,-269),(1524,404,-272),(1572,276,-158)]
 conifers=[(719,266,-88),(772,213,-58),(817,258,-60),(908,243,-55),
-          (1152,249,-63),(1190,251,-44),(1226,239,-54),(1348,217,55),(1437,225,45)]
+          (1152,249,-63),(1190,251,-44),(1226,239,-60),(1348,217,55),(1437,225,45)]
 
 # The two overlapping background meshes extend beyond the surveyed grid.
 # Cap their speculative relief and second growth with the skyline between
@@ -174,10 +177,12 @@ def tree(t,pick,fir):
     rng=Random(u*905+v)
     U=rng.uniform
     t.pole(39,(x,y,z-.52),(x,y,top),h*.015,.038,6)
+    # Narrow beside a wall. The tips reach a quarter beyond r.
+    wide=min(h*.143,max(.3,(trees.room(x,y)-.1)/1.25))
     # Sparse whorls let the sky show through the high solitary fir.
     for j in range(14):
         p=j/14
-        r=h*.143*(1-p)**.71
+        r=wide*(1-p)**.71
         b=top-h*(.67-.65*p)
         for k in range(7):
             if rng.random()<.17:continue

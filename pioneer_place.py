@@ -285,6 +285,8 @@ def build_place(t):
   dx,dy=b[0]-a[0],b[1]-a[1];w=hypot(dx,dy)
   x,y=frame(b[0]-dy*d/w,b[1]+dx*d/w,atan2(-dy,-dx),1)
   entry(x+w*.33,y-.09,-50.91)
+  if a[0]<100:
+   for k in (1,2):B(16,x+w*.33,y-.1-.16*(3-k),-51.7,1.7,.32*(3-k),.79-.21*k)
   glass(x+w*.72,y-.085,-50.01,1.12,1.73,6)
   if a[0]>100:
    for j in [-1,0,1]:glass(x+w*(.5+j*.3),y-.09,-46.78,1.07,1.87,8 if j==0 else 6)
@@ -349,7 +351,9 @@ def build_place(t):
   # Nor before the church in J and T, where only bushes stand among the houses.
   if hypot(a+161.3,b+677.7)<1:plant=False
   if -190<a<-170 and -656<b<-646:h*=.4
-  if plant:h=trees.fit(a,b,h,h*.19,z);plant=h>0
+  if plant:h=trees.fit(a,b,h,h*.19,z)
+  if plant and broad:h=trees.clear(a,b,h,h*.25)
+  plant=plant and h>0
   if plant:L(39,(x,y,z-.71),(x,y,z+h),.021*h,.037,5)
   for k in range(9):
    f=k/9
