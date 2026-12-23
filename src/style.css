@@ -274,10 +274,6 @@ a {
     letter-spacing: 2px;
     gap: 6px;
   }
-  h1 {
-    font-size: clamp(25px, 6.9vw, 31px);
-    max-width: 67vw;
-  }
   footer {
     bottom: max(15px, env(safe-area-inset-bottom));
   }
@@ -316,9 +312,6 @@ a {
   header,
   nav {
     top: 12px;
-  }
-  h1 {
-    font-size: 26px;
   }
 }
 }
@@ -548,12 +541,6 @@ a {
   }
   #layout p {
     font-size: 12px;
-  }
-}
-@media (max-width: 540px) {
-  header h1 {
-    max-width: 56vw;
-    font-size: clamp(23px, 6vw, 28px);
   }
 }
 @media (max-height: 510px) and (min-width: 550px) {
@@ -1390,9 +1377,26 @@ main.photo #activeFits{display:none}
 }
 #walkPin.below::after {bottom:auto;top:8px}
 #walkPin.below span {bottom:auto;top:24px}
-header h1 {max-width:calc(93.4vw - 620px)}
+/* The part of town and the nearest corner, beside a dial that turns with the view. */
+.whereabouts {display:flex;align-items:center;gap:15px;margin-top:12px;max-width:calc(93.4vw - 620px)}
+.whereabouts h1 {margin:0;font-size:30px;letter-spacing:-.025em}
+#corner {margin:4px 0 0;color:#f7f5eed9;font-size:14px;line-height:1.35}
+#corner b {font-weight:inherit;color:var(--gold)}
+#compass {width:58px;height:58px;flex:none;overflow:visible;stroke:none;fill:#fff7e9;filter:drop-shadow(0 2px 6px #0911228c)}
+#compass circle {fill:#101720b8;stroke:#fff3dc61;stroke-width:1}
+#compass .major,#compass .minor {stroke:#fff3dc;stroke-width:1;opacity:.7}
+#compass .minor,#compass .south {opacity:.4}
+#compass text {font:9px ui;text-anchor:middle;opacity:.8}
+#compass .north {fill:var(--gold);opacity:1}
+#compass text.north {font-size:10.5px}
+@media(max-width:710px),(max-height:520px) {
+  .whereabouts {gap:11px;margin-top:9px}
+  .whereabouts h1 {font-size:24px}
+  #corner {font-size:12.5px}
+  #compass {width:46px;height:46px}
+}
 @media(max-width:1100px){
-  header h1 {max-width:calc(93.4vw - 410px)}
+  .whereabouts {max-width:calc(93.4vw - 410px)}
   #map span {display:none}
   #map {padding:0}
 }
@@ -1400,7 +1404,7 @@ header h1 {max-width:calc(93.4vw - 620px)}
   #spotPhotos span,#spotReturn span {display:none}
   #spotPhotos {padding:0}
   #spotReturn {min-height:38px;min-width:38px;padding:0}
-  header h1 {max-width:52vw}
+  .whereabouts {max-width:52vw}
 }
 @media(max-width:620px) {
   .returnTools {flex-direction:column;gap:3px;align-items:start}
@@ -1414,10 +1418,10 @@ header h1 {max-width:calc(93.4vw - 620px)}
   .spotCaption small {font-size:11px;gap:6px;flex-wrap:wrap}
 }
 @media(max-width:510px){
-  header h1 {margin-top:30px;max-width:89vw}
+  .whereabouts {margin-top:30px;max-width:89vw}
 }
 @media(max-width:390px){
-  header h1 {margin-top:41px}
+  .whereabouts {margin-top:36px}
   header .eyebrow svg {display:none}
   header .eyebrow {font-size:9px;letter-spacing:1px}
 }

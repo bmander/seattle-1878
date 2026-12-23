@@ -3,6 +3,7 @@ import { photos } from "./controls.js";
 import { showMap } from "./atlas.js";
 import { buildingAt } from "./buildings.js";
 import { bytes, unpack, stream, extend } from "./city.js";
+import { compass } from "./compass.js";
 import { mill, millLevel } from "./evening.js";
 import { prepareFits } from "./fitWalk.js";
 import { funnels } from "./funnels.js";
@@ -10,7 +11,7 @@ import { walkHit, landing } from "./hop.js";
 import { buildingInspector } from "./inspector.js";
 import { millPhase, millSettings } from "./mill.js";
 import { monitor } from "./monitor.js";
-import { placeName } from "./placeName.js";
+import { nearestCorner, region } from "./placeName.js";
 import { findPlace, landmarks } from "./places.js";
 import { createViewer } from "./scene.js";
 import { settingsMenu } from "./settings.js";
@@ -28,7 +29,7 @@ const $ = (id) => document.getElementById(id),
   touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let comparison, oldPose, cameras, flight, inspector, wind, moveListener, settings;
+let comparison, oldPose, cameras, flight, inspector, wind, moveListener, settings, face;
 let viewer,
   city,
   streamer,
@@ -87,7 +88,10 @@ function visit(key) {
   if (place) stand(place);
 }
 function updateUI() {
-  document.querySelector("h1").textContent = placeName(pose, terrain);
+  const { way, name } = nearestCorner(pose), corner = document.createElement("b");
+  corner.textContent = name;
+  document.querySelector("h1").textContent = region(pose, terrain);
+  $("corner").replaceChildren(`${way} `, corner);
 }
 function hop(x, y) {
   const from = viewer.camera;
@@ -212,6 +216,7 @@ function frame(now) {
     streamer.update(pose);
     if (pose.photo) comparison.retrace();
     if (changed) updateUI();
+    if (!pose.photo) face(pose.yaw);
 
     if (!$("cache").hidden) monitor(streamer, pose, invalidate);
     wind(dt);
@@ -381,6 +386,7 @@ function wire() {
 }
 async function init() {
   settings = settingsMenu();
+  face = compass($("compass"));
   if (params.get("ccd") === "0") $("film").checked = false;
   const [grounds, base, info, shore, ranges, slope, probe] = await Promise.all([
     ...[
