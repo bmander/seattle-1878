@@ -127,7 +127,7 @@ register("pioneer-building", (kit, record, plan) => {
       front.bar(x - 0.62, x + 0.62, -0.4, 0.3, 0.66, SMOOTH);
     }
     kit.letters("PIONEER BUILDING", front.at(T0 + 0.25), front.at(T1 - 0.25), 5.78, 0.42, { ink: "black", out: 0.36 });
-    kit.steps([...front.at(mid, 0.05)], [0, -1], { wide: 3, top: 0, skin: "ashlar/granite" });
+    kit.steps([...front.at(mid, 0.05)], [0, -1], { wide: 3, top: 0, skin: "granite", solid: true });
   });
   // The shafts are drums of rough stone, wider and narrower by turns, and end in pinnacles.
   const ridge = 33.2;

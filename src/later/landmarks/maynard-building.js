@@ -68,7 +68,7 @@ register("maynard-building", (kit, record, plan) => {
     for (const x of [x0 + 0.05, x1 - 0.37]) first.bar(x, x + 0.32, 6.45, 7.5, 1.08, FINE);
     kit.letters("DEXTER HORTON & CO. BANKERS", first.at(x0 + 0.3), first.at(x1 - 0.3), 6.14, 0.27, { ink: "black", out: 1.07 });
     const [s, t] = [first.at(mid, 0.1), first.at(mid, 1.1)];
-    kit.steps(s, [t[0] - s[0], t[1] - s[1]], { wide: 2.8, top: 0, skin: "ashlar/granite" });
+    kit.steps(s, [t[0] - s[0], t[1] - s[1]], { wide: 2.8, top: 0, skin: "granite", solid: true });
   });
   const side = new Front(kit, e, p2, look), n = Math.round((side.l - 1) / 3.4);
   side.bays([[0.8, [blank(STONE), ...Array(5).fill(blank())]], ...Array(n).fill([(side.l - 0.8) / n, [bank, ...tall]])]);

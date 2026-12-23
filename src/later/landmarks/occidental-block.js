@@ -68,7 +68,7 @@ register("occidental-block", (kit, record, plan) => {
     }
     for (const [y0, y1, out] of [[4.9, 5.1, 0.24], [5.1, 5.4, 0.42], [12.95, 13.2, 0.26], [16.45, 16.7, 0.26], [19.75, 19.95, 0.14]]) west.course(y0, y1, out, TRIM);
     const [u, v] = west.at(west.l / 2, 0.1), way = west.at(west.l / 2, 1.1);
-    kit.steps([u, v], [way[0] - u, way[1] - v], { wide: 2, top: 0, skin: "ashlar/granite" });
+    kit.steps([u, v], [way[0] - u, way[1] - v], { wide: 2, top: 0, skin: "granite", solid: true });
   });
 
   // The corner to Second Avenue and the front there, in the manner of the long sides.
