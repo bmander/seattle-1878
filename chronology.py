@@ -71,6 +71,12 @@ def things():
 
 
 @lru_cache(None)
+def handed():
+    path = here/'later/years.json'
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+@lru_cache(None)
 def cameras():
     """Date of every photograph: the window, and the date that the walk takes when one opens it."""
     hand = written()[1]
@@ -332,6 +338,9 @@ def apply(info):
             life['start'] = min(LOGGED, life['built'][1])
             life['why'] += ' That the slope was logged by 1882 is a guess.'
         site['life'] = lives[key] = life = settle(life, key, site['parts'][0])
+        # later_years.py knows when the next house comes to its ground.
+        if 'end' in life.get('guess', ()) and handed().get(key, [None, None])[1]:
+            life['end'] = handed()[key][1]
         # A guess gives way to the date at which the walk opens a photograph of it.
         for best in (cameras()[q]['best'] for q in site['matches']):
             if 'start' in life.get('guess', ()) and life['start'] > best >= (life['built'][0] or 0):
