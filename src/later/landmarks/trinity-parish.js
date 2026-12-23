@@ -1,9 +1,9 @@
 // Trinity Parish Church on the northwest corner of Eighth and James as it stood in 1893, two
 // years old. The outline, the stone, the wooden posts between nave and aisles and the lack of
-// a tower are those of the map of 1893. The tower with the spire that photographs show came
-// after the fire of 1902. The rough stone, the steep roofs and the tracery are read off two
-// photographs of that later church, which kept the walls. The heights are guesses from the
-// widths. Record frame: the front looks east to Eighth, u runs north.
+// a tower are those of the map of 1893. The tower with the spire that photographs show is not
+// on it and came later. The rough stone, the steep roofs and the tracery are read off two
+// photographs with that tower, on the guess that the walls are the same. The heights are
+// guesses from the widths. Record frame: the front looks east to Eighth, u runs north.
 import { register } from "./index.js";
 import { buttress, cross, door, opening, rose } from "./church-parts.js";
 
