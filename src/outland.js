@@ -134,6 +134,8 @@ export function outland({ x: xs, y: ys, h }, slope, city) {
   const lake = lakeAt(city.lakes);
   return {
     wet: (x, y) => lake(x, y) !== null,
+    // The lines along which the relief bends.
+    axes: { x: xs, y: ys },
     // Where the walk leaves the town's own surfaces. The wharves keep theirs.
     beyond: (x, y) => x > east || y > high || y < low || (x < west && y > 304),
     within: near(places, 150),

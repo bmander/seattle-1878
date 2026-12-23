@@ -31,8 +31,10 @@
 // later/records, or stands the model on flat ground with ?size=30,20.
 export function register(name, build) {
   const all = (register.all ??= new Map());
-  if (all.has(name)) throw Error("Two landmarks are called " + name);
+  // The page goes on with the first one. check-later.mjs refuses it.
+  if (all.has(name)) return void ((register.twice ??= []).push(name), console.warn("Two landmarks are called " + name));
   all.set(name, build);
 }
 export const landmark = (name) => register.all?.get(name);
+export const landmarksTwice = () => register.twice ?? [];
 export const landmarkNames = () => [...(register.all?.keys() ?? [])];

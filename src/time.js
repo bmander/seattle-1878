@@ -2,12 +2,15 @@
 // here, and nothing else keeps a date of its own.
 export const FIRST = 1859, LAST = 1893.5, WALK = 1878.33, FIRE = 1889.43;
 
+// Trains, ships, smoke and the sounds of the evening belong to the time around the walk.
+export const evening = (year) => year >= 1877.5 && year < 1879.5;
+
 // The dates that decide most lives, and the marks on the slider.
 export const events = [
-  { at: WALK, name: "The walk", short: "1878", about: "1 May 1878, the evening of the walk" },
+  { at: WALK, day: true, name: "The walk", short: "1878", about: "1 May 1878, the evening of the walk" },
   { at: 1884.6, name: "Map of 1884", short: "1884", about: "Sanborn map of August 1884" },
   { at: 1888.27, name: "Map of 1888", short: "1888", about: "Sanborn map of April 1888" },
-  { at: FIRE, name: "Great Fire", short: "Fire", about: "The Great Fire of 6 June 1889" },
+  { at: FIRE, day: true, name: "Great Fire", short: "Fire", about: "The Great Fire of 6 June 1889" },
   { at: 1890.95, name: "Koch’s view", short: "Koch", about: "Augustus Koch’s view, about December 1890" },
   { at: LAST, name: "Map of 1893", short: "1893", about: "Sanborn map of 1893" },
 ];
@@ -99,8 +102,12 @@ function edge(best, [a, b] = [], open) {
 }
 export function lifeWords(life) {
   if (!life) return { built: "", gone: "" };
+  const [last, after] = life.gone ?? [];
+  const stays = !known(after) && !(known(life.end) && life.end !== LAST);
   return {
-    built: "Built " + edge(life.start, life.built ?? undefined, "at an unknown date"),
-    gone: life.gone?.some(known) || known(life.end) ? "Gone " + edge(life.end, life.gone ?? undefined, "") : "",
+    // A record that follows a building of the 1878 model has the first year of that one.
+    built: "Built " + (known(life.since) ? edge(life.since) : edge(life.start, life.built ?? undefined, "at an unknown date")),
+    gone: !stays ? "Gone " + edge(life.end, life.gone ?? undefined, "")
+      : last >= LAST ? "Still there in 1893" : known(last) ? `Still there in ${Math.floor(last + 1e-9)}, its end is not known` : "",
   };
 }

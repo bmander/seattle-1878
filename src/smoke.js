@@ -48,7 +48,8 @@ export function plume(scene) {
   works.position.set(-585.536,-38.714,906.685);
   works.scale.setScalar(.75);
   scene.add(works);
-  return (dt) => {
+  return (dt, burning = true) => {
+    m.visible = works.visible = burning;
     mat.uniforms.drift.value += dt;
   };
 }

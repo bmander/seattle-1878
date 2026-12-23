@@ -27,7 +27,7 @@ class Fittings:
   """Record the mesh and the walking obstacles added within the block."""
   first=len(self.t.obstacles)
   self.begin(site)
-  yield
+  with self.t.owners.of(site):yield
   self.end()
   self.runs[site]['obstacles']=[first,len(self.t.obstacles)]
 
