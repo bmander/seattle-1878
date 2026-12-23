@@ -1,12 +1,33 @@
 import * as T from "three";
-import { buildEngine, carMaterial, carShape, setOnLine, setTruck } from "./engineModel.js";
+import { carMaterial, carShape } from "./carModel.js";
+import { buildEngine } from "./engineModel.js";
 import { engines as specs } from "./engines.js";
 import { Line } from "./rails.js";
 import { Locomotive } from "./locomotive.js";
+import { wrap } from "./maths.js";
 
 // The three trains in the town: where they stand, what they run into, and which
 // of them still has to be reckoned from frame to frame.
 const ROOM = 2.15; // metres from centre line to centre line that two trains need
+const NEAR = 32; // metres within which a car is drawn bolt by bolt
+const { atan2, cos, hypot, sin } = Math;
+
+// Set a vehicle on the line by the two points that it turns on, as distances
+// from its rear. rear is where that end stands, in metres of track.
+const p = [0, 0, 0], q = [0, 0, 0];
+function setOnLine(group, line, rear, [ahead, behind]) {
+  line.at(rear + ahead, p);
+  line.at(rear + behind, q);
+  const long = hypot(p[0] - q[0], p[1] - q[1]), yaw = atan2(p[1] - q[1], p[0] - q[0]);
+  const rise = (p[2] - q[2]) / long;
+  group.rotation.set(0, yaw, Math.atan(rise), "YZX");
+  group.position.set(q[0] - cos(yaw) * behind, q[2] - rise * behind, -(q[1] - sin(yaw) * behind));
+  return yaw;
+}
+// A truck keeps to the curve while the engine above it cuts across.
+function setTruck(node, line, at, yaw) {
+  node.rotation.y = wrap(line.heading(at, 1) - yaw);
+}
 
 export function trains(scene, place, height) {
   const material = carMaterial(), all = new T.Group();
@@ -15,15 +36,15 @@ export function trains(scene, place, height) {
   const list = specs.map((spec) => {
     const line = new Line(place.railways[spec.line]), loco = new Locomotive(spec, line), model = buildEngine(spec);
     all.add(model.group);
-    const { shape, pivots } = carShape(spec.cars), { geometry } = shape.mesh(material);
+    const { shape, pivots } = carShape(spec.cars, false), plain = shape.mesh(material).geometry;
     const cars = Array.from({ length: spec.cars.count }, () => {
-      const car = new T.Mesh(geometry, material);
+      const car = new T.Mesh(plain, material);
       car.name = "Car";
       car.rotation.order = "YZX";
       all.add(car);
       return car;
     });
-    const train = { spec, line, loco, model, cars, carPivots: pivots, trestle: 0, aboard: false, blocked: {}, far: 0, yaw: 0, points: [] };
+    const train = { spec, line, loco, model, cars, carPivots: pivots, plain, fine: null, trestle: 0, aboard: false, blocked: {}, far: 0, yaw: 0, points: [] };
     for (const mesh of [model.group, ...cars]) mesh.userData.train = train;
     return train;
   });
@@ -70,8 +91,26 @@ export function trains(scene, place, height) {
   }
   const near = (train, x, y) => train.points.reduce((d, p) => Math.min(d, Math.hypot(p[0] - x, p[1] - y)), Infinity);
   let clock = 0;
+  // Draw what stands near this place in full. Returns true if something changed.
+  function detail(x, y, zoom) {
+    let changed = false;
+    for (const t of list) {
+      changed = t.model.detail(t.far < 100 * zoom) || changed;
+      for (const car of t.cars) {
+        const close = t.far < NEAR * zoom + 20 && hypot(car.position.x + cos(t.yaw) * t.spec.cars.length / 2 - x, -car.position.z + sin(t.yaw) * t.spec.cars.length / 2 - y) < NEAR * zoom;
+        if (close && !t.fine) {
+          if (changed) continue; // one thing in each frame
+          t.fine = carShape(t.spec.cars).shape.mesh(material).geometry;
+          changed = true;
+        }
+        const shape = close ? t.fine : t.plain;
+        if (car.geometry !== shape) [car.geometry, changed] = [shape, true];
+      }
+    }
+    return changed;
+  }
   return {
-    list, group: all, put, bounds, restart,
+    list, group: all, put, bounds, restart, detail,
     find: (key) => list.find((t) => t.spec.key === key),
     // Whether a walker at this place would stand in a train.
     fills(x, y, z) {

@@ -34,28 +34,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   const inputs = new Map();
   viewer.terrain.vehicles = (x, y) => town.fills(x, y) && town.fills(x, y, terrain().height(x, y)) && !town.fills(pose.x, pose.y);
 
-  // --- The list of engines, and the way to them. ---
-  const listing = $("engineList");
-  for (const train of town.list) {
-    const { spec } = train;
-    const facts = `${spec.type} · ${spec.fuel.name === "coal" ? "coal" : "wood"} burner · ${spec.cars.count} ${spec.cars.kind === "coal" ? "coal cars" : "coaches"}`;
-    const back = make("button", { className: "plain", textContent: "Put the train back", hidden: true, onclick: () => { leave(); restart(train); back.hidden = true; } });
-    train.back = back;
-    listing.append(make("article", {},
-      make("div", { className: "eyebrow", textContent: spec.title }),
-      make("h3", { textContent: spec.name }),
-      make("p", { className: "small", textContent: facts }),
-      make("p", { textContent: spec.summary }),
-      make("p", { className: "small", textContent: spec.place + "." }),
-      make("div", { className: "choices" },
-        make("button", { textContent: "Climb aboard", onclick: () => { $("engines").close(); board(train); } }),
-        make("button", { className: "plain", textContent: "Read the manual", onclick: () => openManual(spec, { line: train.line }) }), back)));
-  }
-  $("enginesButton").onclick = () => {
-    for (const t of town.list) t.back.hidden = t === aboard || !t.loco.wrecked && abs(t.loco.s - t.spec.front) < 2;
-    api.still();
-    $("engines").showModal();
-  };
+  // --- The way aboard. Nothing on the page tells of it. One walks up to an engine. ---
   $("aboard").onclick = () => prompt && board(prompt);
 
   function restart(train) {
@@ -427,7 +406,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
       const s = clamp(seat[0] + d * (f * cos(a) + r * sin(a)), cab.back + 0.28, cab.front - 0.42);
       let l = clamp(seat[1] + d * (f * sin(a) - r * cos(a)), -cab.half - 0.42, cab.half + 0.42);
       // One can lean out where the side is open, between the posts.
-      const inside = cab.half - 0.24, wide = s > cab.back + 0.68 && s < cab.front - 0.1;
+      const inside = cab.half - 0.24, wide = s > cab.lean[0] + 0.08 && s < cab.lean[1] - 0.08;
       if (abs(l) > inside && !wide) l = abs(seat[1]) > inside ? seat[1] : Math.sign(l) * inside;
       if (abs(l) <= inside || wide) seat = [s, l];
     }
@@ -481,7 +460,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
       let moved = town.step(dt, clock);
       for (const t of town.list) if (t.aboard || t.loco.busy) hear(t);
       const close = town.nearest(pose.x, pose.y);
-      for (const t of town.list) t.model.detail(t.far < 100 * pose.zoom);
+      if (town.detail(pose.x, pose.y, pose.zoom * (viewer.software ? 0.4 : 1))) moved = true;
       // An engine that stands near by breathes, a few times a second.
       const lively = close.far < 45 && !viewer.software && !reducedMotion.matches;
       if (aboard) {

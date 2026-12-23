@@ -1,3 +1,4 @@
+import { arched } from "./workshop.js";
 import { cabControls } from "./cabControls.js";
 import { MPH, psi, YARD } from "./engines.js";
 import { Locomotive } from "./locomotive.js";
@@ -118,8 +119,8 @@ const books = {
     stalls: ["She goes faster down the grade, brake hard on", "The wheel holds the rear truck only.", `One short whistle, ${kbd("Space")}, for the brakemen. In need, bar full back, ${kbd("←")}, and some steam.`],
     slipRow: ["The wheels spin and the stack roars", "The drivers have slipped: too much steam with the bar in the corner.", `Shut the throttle, sand ${kbd("G")}, open gently.`],
     knock: "Seven or eight seconds",
-    known: `<p>The <em>A. A. Denny</em> was a Mason bogie, built in 1875 as the <em>Stockton</em> for the Stockton &amp; Ione, and bought in October 1876. She weighed about 21 tons and was called “top-heavy and troublesome”. In 1878 she was rebuilt as an 0-6-4 tank engine. ${link("https://pacificng.com/print.php?page=roads%2Fca%2Fsi%2Findex.htm", "Pacific Coast Narrow Gauge, Stockton &amp; Ione")}. The Pacific Northwest Railroad Archive has ${link("https://atom.pnrarchive.org/index.php/seattle-and-walla-walla-railroad-steam-locomotive-number-1-a-a-denny-at-seattle-washington-circa-1878", "a photograph of her")}.</p>`,
-    guess: "That the rebuilding was done by the first of May is a guess. Her cylinders of 12 by 16 inches, 36 inch drivers, the share of weight on each truck, the coal fire, the 700 gallon tank, and one injector with one pump are our estimates. So is the speed at which she tips. The sharp curves in the yard are ours too. No photograph shows that track.",
+    known: `<p>The <em>A. A. Denny</em> was a Mason bogie, built in 1875 as the <em>Stockton</em> for the Stockton &amp; Ione, and bought in October 1876. She weighed about 21 tons and was called “top-heavy and troublesome”. In 1878 she was rebuilt as an 0-6-4 tank engine. ${link("https://pacificng.com/print.php?page=roads%2Fca%2Fsi%2Findex.htm", "Pacific Coast Narrow Gauge, Stockton &amp; Ione")}. The Pacific Northwest Railroad Archive has ${link("https://atom.pnrarchive.org/index.php/seattle-and-walla-walla-railroad-steam-locomotive-number-1-a-a-denny-at-seattle-washington-circa-1878", "a photograph of her")}. Her stack, domes, lamp, cab, name and number, and the gear outside her wheels are drawn here after ${link("https://commons.wikimedia.org/wiki/File:AA_Denny_locomotive,_belonging_to_the_Columbia_and_Puget_Sound_Railway,_probably_1880_(SEATTLE_235).jpg", "a broadside view of about 1880")}.</p>`,
+    guess: "That the rebuilding was done by the first of May is a guess, and so are her colors. The photograph shows her about two years later. Her measures were scaled from it by the size of her wheels, which is itself an estimate. Her cylinders of 12 by 16 inches, 36 inch drivers, the share of weight on each truck, the coal fire, the 700 gallon tank, and one injector with one pump are our estimates. So is the speed at which she tips. The sharp curves in the yard are ours too. No photograph shows that track.",
   },
   seattle: {
     company: "Seattle &amp; Walla Walla Railroad Company",
@@ -190,9 +191,8 @@ function cabDrawing(spec, numbers) {
   for (const s of [-0.2, -0.85, -1.4]) add(shape("fine", roof(s), false));
   for (const side of [-1, 1]) {
     add(shape("line", [[front, side * W, 0], [-1.9, side * W, 0]], false), shape("line", [[front, side * W, eaves], [-1.9, side * W, eaves]], false));
-    add(shape("glass", [[0.18, side * W, 1.04], [-0.88, side * W, 1.04], [-0.88, side * W, 1.86], [0.18, side * W, 1.86]]));
-    add(shape("glass", [[front, side * 0.24, 1.2], [front, side * (W - 0.13), 1.2], [front, side * (W - 0.13), 1.86], [front, side * 0.24, 1.86]]));
-    add(shape("fine", [[front, side * (0.24 + W - 0.13) / 2, 1.2], [front, side * (0.24 + W - 0.13) / 2, 1.86]], false));
+    for (const [a, b] of spec.look.windows.filter(([, b]) => b > spec.look.door[1])) add(shape("glass", arched(a - spec.look.back, b - spec.look.back, 1.0, 1.9, 0.07).map(([s, z]) => [s, side * W, z])));
+    add(shape("glass", arched(...[side * 0.17, side * (W - 0.14)].sort((x, y) => x - y), 1.26, 1.86, 0.06).map(([l, z]) => [front, l, z])));
   }
   for (let i = -4; i <= 4; i++) add(shape("fine", [[0, i * 0.23, 0], [-1.9, i * 0.23, 0]], false));
 
