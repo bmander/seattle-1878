@@ -7,7 +7,7 @@ import { Front, blank, entry, ringOf, roofOver, shop, wins } from "./street-fron
 
 const BRICK = "brick/darkbrick", RED = "plain/terracotta", DARK = "plain/maroon", EAVE = 17.6, TOP = 19.3;
 
-register("starr-boyd", (kit, record, plan) => {
+register("starr-boyd-building", (kit, record, plan) => {
   const ring = ringOf(plan.q), [a, b, c, e] = ring;
   const f = new Front(kit, a, b, { levels: [0, 5.3, 9.4, 13.3, EAVE], skin: BRICK, stone: RED, foot: "ashlar/granite", high: 22, wood: "maroon", lit: 0.25 });
   const store = shop({ h: 4.35, wood: "maroon" }), o = { w: 1.2, pitch: 1.72, ledge: false, course: true };

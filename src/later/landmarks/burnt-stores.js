@@ -1,11 +1,10 @@
-// Three smaller brick buildings of the town that burnt on 6 June 1889: the hall of Reinig
-// and Voss with the Golden Rule Bazaar, the wing of Schwabacher's store on Mill Street and
-// the fire station on Columbia Street.
+// Two smaller brick buildings of the town that burnt on 6 June 1889: the hall of Reinig and
+// Voss with the Golden Rule Bazaar, and the wing of Schwabacher's store on Mill Street.
 //
-// From the maps of 1884 and 1888: outlines, storeys, heights. The front of the bazaar and
-// that of the fire station come from photographs. The front of Schwabacher's wing is a guess
-// after what the newspaper of 8 July 1883 says of it: stone below, three floors and a high
-// basement, five piers.
+// From the maps of 1884 and 1888: outlines, storeys, heights. The front of the bazaar
+// comes from a photograph. The front of Schwabacher's wing is a guess after what the
+// newspaper of 8 July 1883 says of it: stone below, three floors and a high basement, five
+// piers.
 import { register } from "./index.js";
 import { along, front, outline, piers, span } from "./burnt-parts.js";
 
@@ -65,42 +64,5 @@ register("schwabacher-mill", (kit, record, plan) => {
   kit.fine(() => {
     kit.letters("SCHWABACHER BROS. & CO.", along(a, b, 1.6, 0.32), along(a, b, l - 1.6, 0.32), low + each - 0.02, 0.5, { ink: "gold", board: "black", out: 0.04 });
     kit.letters("1883", along(a, b, l / 2 - 0.8, 0.12), along(a, b, l / 2 + 0.8, 0.12), top + 0.75, 0.5, { ink: "black", board: "sandstone" });
-  });
-});
-
-register("engine-house", (kit, record, plan) => {
-  const ring = outline(plan), [a, b] = ring, l = span(a, b), low = 4.9, up = 4.6, top = low + up, stone = "plain/sandstone";
-  const face = kit.facade({ on: "brick", paint: "brick", trim: "sandstone", window: "brick", lit: 0.3 });
-  const narrow = { wide: 1.35, up: "brick", low: { window: "brick" } };
-  const { edges } = front(kit, a, b, { floors: [low, up], face, piers: 0.45, out: 0.16, pier: "brick/brick", parts: [narrow, { wide: 3.4, up: "roundtriple", low: "blank" }, narrow] });
-  const side = kit.facade({ ...face, storeys: 2, first: low, bays: 5, top: "brick" });
-  kit.wall(b, ring[2], top + 0.4, { ...side, trim: "brick" });
-  kit.wall(ring[2], ring[3], top + 0.4, { ...side, bays: 2, trim: "brick" });
-  kit.wall(ring[3], a, top + 0.4, { ...side, trim: "brick" });
-  kit.flat(ring, top + 0.1, "tarroof/tar");
-  kit.cornice([a, b], top - 0.1, { high: 0.6, out: 0.3, skin: "brick/brick", style: "corbel", every: 0.45, closed: false });
-  kit.parapet(ring, top + 0.3, 1.1, "brick/brick", { cap: "sandstone" });
-  // The date stands on a raised piece of the parapet. The house of 1883 had a bell tower.
-  const later = record.id === "LK0009", top2 = top + 2.35, [g, h] = [l / 2 - 1.5, l / 2 + 1.5];
-  if (later) kit.box([a[0] + g, a[1] - 0.02, top + 1.4], [a[0] + h, a[1] + 0.32, top2], "brick/brick");
-  else {
-    kit.walls([[-1.25, a[1] + 2.2], [1.25, a[1] + 2.2], [1.25, a[1] + 4.7], [-1.25, a[1] + 4.7]], 2.6, kit.facade({ on: "clapboard", paint: "brown", trim: "buff", bays: 1, window: "sash" }), { from: top + 0.1 });
-    kit.pyramid([0, a[1] + 3.45], 2.5, top + 2.7, 2, { over: 0.35, skin: "roof/shingle" });
-  }
-  kit.fine(() => {
-    const p = kit.onWall(a, b), m = l / 2, r = 1.42;
-    // The wide door for the engine, open to the dark.
-    kit.plane([p(m - r, 0.05, 0.04), p(m + r, 0.05, 0.04), ...Array.from({ length: 11 }, (_, i) => p(m + r * Math.cos((i * Math.PI) / 10), 2.9 + 0.85 * Math.sin((i * Math.PI) / 10), 0.04))], "plain/black");
-    for (const s of [-1, 1]) kit.quad(p(m + s * r, 0.05, 0.08), p(m + s * (r - 0.75), 0.05, 0.08), p(m + s * (r - 0.75), 3, 0.08), p(m + s * r, 2.95, 0.08), "boards/maroon", { twoSided: true });
-    kit.arch(a, b, { at: m, foot: 2.9, wide: 2 * r, high: 0.85, thick: 0.4, out: 0.16, skin: "brick/darkbrick" });
-    kit.bar(p, m - 0.2, m + 0.2, 3.65, 4.3, 0.26, stone);
-    // Blocks of stone at the springing of every arch and a belt of raised brick.
-    for (const z of [2.75, low + 2.45]) for (const x of [0.25, edges[1], edges[2], l - 0.25]) kit.bar(p, x - 0.3, x + 0.3, z, z + 0.38, 0.24, stone);
-    for (const x of [(edges[0] + edges[1]) / 2, m, (edges[2] + edges[3]) / 2]) kit.bar(p, x - 0.13, x + 0.13, low + 2.85, low + 3.3, 0.2, stone);
-    for (let x = 0.2; x < l; x += 0.42) kit.bar(p, x, x + 0.2, low - 0.62, low - 0.36, 0.2, "brick/darkbrick");
-    if (later) kit.letters("REBUILT", along(a, b, m - 1.1, 0.06), along(a, b, m + 1.1, 0.06), top + 1.55, 0.42, { ink: "white", board: "brick" });
-    if (later) kit.letters("1888", along(a, b, m - 0.75, 0.06), along(a, b, m + 0.75, 0.06), top + 1, 0.42, { ink: "white", board: "brick" });
-    const lamp = p(l - 0.3, 0, 0.5).slice(0, 2);
-    kit.box([lamp[0] - 0.16, lamp[1] - 0.16, 2.6], [lamp[0] + 0.16, lamp[1] + 0.16, 3.1], "lamp/cream");
   });
 });

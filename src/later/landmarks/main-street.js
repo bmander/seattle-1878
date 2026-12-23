@@ -8,7 +8,7 @@ import { Front, blank, entry, rear, ringOf, roofOver, shop, wins } from "./stree
 const BRICK = "brick/brick", STONE = "ashlar/sandstone", ROCK = "rustic/sandstone", FINE = "plain/sandstone";
 const steps = (kit, f, x, wide) => {
   const [q, r] = [f.at(x, 0.05), f.at(x, 1.05)];
-  kit.steps(q, [r[0] - q[0], r[1] - q[1]], { wide, top: 0, skin: STONE });
+  kit.steps(q, [r[0] - q[0], r[1] - q[1]], { wide, top: 0, skin: "sandstone", solid: true });
 };
 
 register("squire-latimer", (kit, record, plan) => {

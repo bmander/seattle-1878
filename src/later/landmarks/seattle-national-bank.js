@@ -83,7 +83,7 @@ register("seattle-national-bank", (kit, record, plan) => {
     const q = door.p(door.l / 2, 0, 0.28);
     kit.lathe(q, [[0.1, 4.55], [0.34, 4.7], [0.38, 4.95], [0.2, 5.15], [0, 5.2]], { sides: 8, skin: FINE });
     const [s, t] = [door.at(door.l / 2, 0.05), door.at(door.l / 2, 1.05)];
-    kit.steps(s, [t[0] - s[0], t[1] - s[1]], { wide: 2.6, top: 0, skin: "ashlar/terracotta" });
+    kit.steps(s, [t[0] - s[0], t[1] - s[1]], { wide: 2.6, top: 0, skin: "terracotta", solid: true });
   });
   kit.walls(drum, TOP - 24, kit.facade({ on: "brick", paint: "brick" }), { from: 24, foot: 0, open: true, relief: false });
   kit.cornice([a, ...drum, c], 23.75, { high: 0.75, out: 0.5, skin: "terracotta", style: "dentil", closed: false });
