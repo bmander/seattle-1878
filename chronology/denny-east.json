@@ -1,0 +1,17 @@
+{
+"S696": {"gone": [1893.5, null], "why": "A house of the same place and shape is on the map of 1893.", "sources": ["Sanborn 1893"]},
+"S697": {"gone": [1878.42, 1890.95], "why": "Open ground in the view of 1891 and a lumber yard on the map of 1893.", "sources": ["Koch 1891", "Sanborn 1893"]},
+"S1205": {"gone": [1888.27, 1893.5], "why": "On the map of 1888. The brick Ranke Building covers the corner on that of 1893. Koch still draws houses here.", "sources": ["Sanborn 1888", "Sanborn 1893", "Koch 1891"]},
+"S1206": {"gone": [1888.27, 1893.5], "why": "On the map of 1888. A double house of two storeys has its place in 1893.", "sources": ["Sanborn 1888", "Sanborn 1893"]},
+"S1208": {"gone": [1893.5, null], "why": "Still on the map of 1893.", "sources": ["Sanborn 1888", "Sanborn 1893"]},
+"S1209": {"gone": [1878.42, 1888.27], "why": "A larger house, 1512 Fifth, has its place on the map of 1888.", "sources": ["Sanborn 1888"]},
+"S1210": {"gone": [1888.27, 1893.5], "why": "A stable on the map of 1888, gone on that of 1893.", "sources": ["Sanborn 1888", "Sanborn 1893"]},
+"S1211": {"gone": [1893.5, null], "why": "Still on the map of 1893.", "sources": ["Sanborn 1888", "Sanborn 1893"]},
+"S1212": {"gone": [1893.5, null], "why": "Still on the map of 1893, as 520 Pike.", "sources": ["Sanborn 1888", "Sanborn 1893"]},
+"S1213": {"gone": [1878.42, 1888.27], "why": "Not on the map of 1888.", "sources": ["Sanborn 1888"]},
+"S1214": {"gone": [1893.5, null], "why": "Still on the map of 1893, as 1521 Seventh.", "sources": ["Sanborn 1888", "Sanborn 1893"]},
+"S1215": {"gone": [1893.5, null], "why": "Still on the map of 1893, as 1513 Seventh.", "sources": ["Sanborn 1888", "Sanborn 1893"]},
+"S1235": {"gone": [1893.5, null], "why": "Still on the map of 1893, as 1515 Eighth.", "sources": ["Sanborn 1888", "Sanborn 1893"]},
+"S1236": {"gone": [1893.5, null], "why": "Still on the map of 1893, as 704 Pike.", "sources": ["Sanborn 1888", "Sanborn 1893"]},
+"S1237": {"gone": [1878.42, 1893.5], "why": "Another house stands on or beside its place on the map of 1893. When it was replaced is not known.", "sources": ["Sanborn 1893"]}
+}
