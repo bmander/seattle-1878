@@ -28,15 +28,18 @@ attribute vec4 bays;
 attribute vec4 rest;
 attribute vec2 life;
 uniform float now;
+uniform int seaPass;
 varying vec3 at;
 varying vec4 wall;
 flat varying vec4 kind;
 flat varying vec4 plan;
 flat varying vec4 more;
 void main(){
- at=vec3(position.x,-position.z,position.y);
+ // The mirror of the bay shows nothing from below the tide.
+ vec3 p=vec3(position.x,seaPass<0?max(position.y,-54.65):position.y,position.z);
+ at=vec3(p.x,-p.z,p.y);
  wall=face*.01;kind=look;plan=bays;more=rest;
- gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
+ gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  // What does not stand at the date has no place on the screen.
  if(now<life.x||now>=life.y)gl_Position=vec4(2.,2.,2.,1.);
 }`;
@@ -200,7 +203,6 @@ flat varying vec4 plan;
 flat varying vec4 more;
 uniform float visibility;
 uniform sampler2D glyphs;
-uniform int seaPass;
 `;
 
 export const fragmentShader = `
@@ -212,8 +214,6 @@ ${pattern}
 ${skin}
 ${glazing}
 void main(){
- // The mirror of the bay shows nothing from below the tide.
- if(seaPass<0&&at.z<-54.66)discard;
  vec3 eye=vec3(cameraPosition.x,-cameraPosition.z,cameraPosition.y);
  vec3 v=eye-at,V=normalize(v);
  float depth=length(v);
@@ -231,7 +231,9 @@ void main(){
  int flags=int(more.z+.5);
  float shine=0.;
 
- if(s==${S("screen")}){
+ if(false){
+#ifdef SCREENS
+ }else if(s==${S("screen")}){
   // A rail, a fringe or a lattice: holes in one face.
   int p=int(plan.x+.5);
   float cover=0.,y=q.y;
@@ -277,6 +279,7 @@ void main(){
   float grid=hash(floor(gl_FragCoord.xy)+.5);
   if(cover<mix(.5,.12+.76*grid,smoothstep(.02,.07,max(fw.x,fw.y))))discard;
   paint*=.94+.1*noise(q*3.);
+#endif
  }else if(s==${S("letters")}){
   // One letter with the board behind it. The place is that in the atlas.
   vec2 uv=wall.xy*100./32767.;
@@ -652,9 +655,12 @@ void main(){
  gl_FragColor=vec4(1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055,1.);
 }`;
 
-export function facade(uniforms = {}) {
+// Only the detail has faces with holes. Without them a graphics card can skip what is
+// hidden, which counts with ten thousand houses behind each other.
+export function facade(uniforms = {}, screens = true) {
   return new T.ShaderMaterial({
     name: "Later facades",
+    defines: screens ? { SCREENS: 1 } : {},
     vertexShader,
     fragmentShader,
     side: T.DoubleSide,
@@ -669,14 +675,15 @@ export function facade(uniforms = {}) {
   });
 }
 // The same buildings without colour, for the depths of the other pass.
-export function unseen(now) {
+export function unseen({ now, seaPass }) {
   return new T.ShaderMaterial({
     name: "Later depths",
     side: T.DoubleSide,
     colorWrite: false,
-    uniforms: { now },
-    vertexShader: `attribute vec2 life;uniform float now;
-void main(){gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
+    uniforms: { now, seaPass },
+    vertexShader: `attribute vec2 life;uniform float now;uniform int seaPass;
+void main(){vec3 p=position;if(seaPass<0)p.y=max(p.y,-54.65);
+ gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  if(now<life.x||now>=life.y)gl_Position=vec4(2.,2.,2.,1.);}`,
     fragmentShader: "void main(){gl_FragColor=vec4(0.);}",
   });
