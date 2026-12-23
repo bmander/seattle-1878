@@ -11,6 +11,8 @@ import { walkHit, landing } from "./hop.js";
 import { buildingInspector } from "./inspector.js";
 import { millPhase, millSettings } from "./mill.js";
 import { monitor } from "./monitor.js";
+import { overlook } from "./overlook.js";
+import { descent } from "./photoGeometry.js";
 import { driving } from "./driving.js";
 import { nearestCorner, region } from "./placeName.js";
 import { findPlace, landmarks } from "./places.js";
@@ -30,7 +32,7 @@ const $ = (id) => document.getElementById(id),
   touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let comparison, oldPose, cameras, flight, inspector, wind, sounds, settings, railway, face;
+let opening, comparison, oldPose, cameras, flight, inspector, wind, sounds, settings, railway, face;
 let viewer,
   city,
   streamer,
@@ -46,13 +48,19 @@ let viewer,
 function invalidate() {
   dirty = true;
 }
+// The controls stand back during a flight, but not for a hop.
+function setFlight(next) {
+  flight = next;
+  const { classList } = document.querySelector("main");
+  classList.toggle("inFlight", !!next && !next.hop);
+  classList.toggle("landing", !!next?.overlook);
+}
 function flyTo(target, animate) {
   const from = viewer.camera;
   const distance = from.position.distanceTo(target);
-  flight = animate && !reducedMotion.matches
+  setFlight(animate && !reducedMotion.matches
     ? { from: from.clone(), start: null, duration: 540 + Math.min(650, distance * 5), t: 0 }
-    : null;
-  document.querySelector("main").classList.toggle("inFlight", !!flight);
+    : null);
 }
 function setZoom(value) {
   zoomTarget = Math.abs(value - 1) < 1e-6 ? 1 : clamp(value, 0.65, 5);
@@ -145,6 +153,7 @@ function writeView() {
   }
 }
 function queueView() {
+  if (opening) return;
   const hash = viewHash(pose.photo ? oldPose : pose, aspect());
   if (hash === pendingHash) return;
   pendingHash = hash;
@@ -162,11 +171,12 @@ function restoreView() {
   hashTimer = pendingHash = null;
   const view = parseView(location.hash);
   if (!view || !terrain.valid(view.x, view.y) || !Number.isFinite(terrain.height(view.x, view.y))) return;
+  opening?.close();
+  opening = null;
   if ($("spotList").open) $("spotList").close();
   if (pose.photo) comparison.close();
   if ($("atlas").open) $("atlas").close();
-  flight = null;
-  document.querySelector("main").classList.remove("inFlight");
+  setFlight(null);
   keys.clear();
   input.reset();
   if (Math.hypot(pose.x-view.x, pose.y-view.y) > .001) position(view.x, view.y);
@@ -181,6 +191,16 @@ function frame(now) {
   if ($("atlas").open || $("spotList").open) {last=now; railway.step(0, now); requestAnimationFrame(frame); return;}
   const dt = clamp((now - last) * 0.001, 0, 0.35);
   last = now;
+  if (opening) {
+    if (dirty) {
+      viewer.draw({ ...pose, walk: false, overhead: true, overlook: opening.camera() }, 0);
+      dirty = false;
+    }
+    const share = opening.tick(now);
+    if (share !== null) viewer.develop(share);
+    requestAnimationFrame(frame);
+    return;
+  }
   let k = (x) => +keys.has(x);
   const turn = k("arrowleft") - k("arrowright"),
     f = k("w") + k("arrowup") - k("s") - k("arrowdown"),
@@ -190,10 +210,7 @@ function frame(now) {
   if(flight) {
     flight.start ??= now;
     flight.t = Math.min(1,(now-flight.start)/flight.duration);
-    if(flight.t>=1) {
-      flight=null;
-      document.querySelector('main').classList.remove('inFlight');
-    }
+    if(flight.t>=1) setFlight(null);
     invalidate();
   }
   // Ease in log focal length so a wheel notch has the same relative
@@ -357,6 +374,7 @@ function wire() {
     },
   });
   window.onkeydown = (e) => {
+    if (opening && e.key.toLowerCase() !== "f") return;
     if(flight && !flight.hop)return;
     if (railway.key(e, true)) return;
     if (!e.repeat && e.key.toLowerCase() === "p" && !document.querySelector("dialog[open]")) {
@@ -398,10 +416,29 @@ function wire() {
   };
   if (params.get("ui") === "0") ui();
 }
+// Down from the print to a spot in the town.
+function land(place) {
+  const from = viewer.camera.clone(), { margin } = opening.camera();
+  opening = null;
+  stand(place);
+  if (!reducedMotion.matches) setFlight(descent(from, margin, pose));
+}
 async function init() {
   settings = settingsMenu();
   face = compass($("compass"));
   if (params.get("ccd") === "0") $("film").checked = false;
+  // index.html has decided whether this visit opens on the print.
+  if (document.querySelector("main").classList.contains("overlooking"))
+    opening = overlook({ onSpot: land });
+  else $("loading").hidden = false;
+  let loaded = 0, loads = 0;
+  const step = (load) => {
+    loads++;
+    return load.then((data) => {
+      opening?.progress(++loaded / loads);
+      return data;
+    });
+  };
   const [grounds, base, info, shore, ranges, slope, probe, roads] = await Promise.all([
     ...[
       "grounds.bin",
@@ -410,9 +447,9 @@ async function init() {
       "distance/shore.gz",
       "distance/ranges.gz",
       "distance/beacon.gz",
-    ].map((u) => bytes(u)),
-    new TextureLoader().loadAsync("distance/clouds.jpg"),
-    new ImageLoader().loadAsync("roads.jpg"),
+    ].map((u) => step(bytes(u))),
+    step(new TextureLoader().loadAsync("distance/clouds.jpg")),
+    step(new ImageLoader().loadAsync("roads.jpg")),
   ]);
   city = JSON.parse(new TextDecoder().decode(info));
 
@@ -557,6 +594,10 @@ async function init() {
   new ResizeObserver(resize).observe(canvas);
   canvas.addEventListener("webglcontextrestored", resize);
   $("loading").hidden = true;
+  await opening?.ready({
+    terrain: () => terrain,
+    name: ([x, y]) => region({ x, y }, terrain),
+  });
   if (params.has("debug"))
     window.study = {
       viewer,
@@ -573,5 +614,6 @@ async function init() {
 }
 init().catch((e) => {
   console.error(e);
+  $("loading").hidden = false;
   $("loading").textContent = "Unable to start the walk. Check WebGL 2 and reload this page.";
 });
