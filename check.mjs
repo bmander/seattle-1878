@@ -2784,15 +2784,14 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   for(const query of ["","mill=early&millGrade=high"]){
     const pose=settings(query), saved=millPhase(pose);
     pose.photo={j:28};
-    assert.equal(millPhase(pose,true),LAVA);
-    assert.equal(millPhase(pose,false),LOWER);
-    assert.equal(millPhase(pose,true,false),GABLES);
-    assert.equal(millPhase(pose,false,false),0);
+    // The date of the photograph has set the frontage. Its station sets the grade.
+    assert.equal(millPhase(pose),saved & GABLES | LOWER);
+    assert.equal(millPhase(pose,false),saved & GABLES);
     pose.photo={j:18};
-    assert.equal(millPhase(pose,true),GABLES);
-    assert.equal(millPhase(pose,true,true),LAVA);
+    assert.equal(millPhase(pose),saved & GABLES);
+    assert.equal(millPhase(pose,true),saved & GABLES | LOWER);
     pose.photo={j:23};
-    assert.equal(millPhase(pose,true),saved & LOWER);
+    assert.equal(millPhase(pose),saved);
     pose.photo=null;
     assert.equal(millPhase(pose),saved);
   }

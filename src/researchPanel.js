@@ -1,5 +1,6 @@
 import previews from "../public/survey/details/index.json" with { type: "json" };
 import { researchFor } from "./research.js";
+import { taken } from "./time.js";
 
 export function el(tag, className, text = "") {
   const node = document.createElement(tag);
@@ -16,13 +17,8 @@ export function sourceLink(text, url) {
   return link;
 }
 
-export function dates(photo) {
-  const { captured_at_lower, captured_at_upper, inconsistent } = photo.window;
-  const from = captured_at_lower?.slice(0,4), to = captured_at_upper?.slice(0,4);
-  if (inconsistent) return "Date disputed";
-  if (!from) return to ? "By " + to : "Undated";
-  return !to ? from + " or later" : from === to ? from : from + "–" + to;
-}
+// main.js gives every photograph its row of chronology/cameras.json.
+export const dates = (photo) => photo.when ? taken(photo.when) : "Undated";
 
 let fieldNotes;
 export function chapter(name) {

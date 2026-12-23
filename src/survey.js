@@ -2,6 +2,8 @@ import {sites,initial,camera,coverage,projection,transform,world} from "./fitGeo
 import { views as photos } from "./controls.js";
 import { evidence } from "./buildings.js";
 import stacy from "../public/survey/stacy/views.json" with { type: "json" };
+import { dates } from "./researchPanel.js";
+import { words } from "./timeline.js";
 import {views as roofViews} from "../public/survey/main-roofs.json";
 import {views as baseStackViews} from "../public/survey/chimney.json";
 const $ = (id) => document.getElementById(id);
@@ -50,7 +52,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     drag,
     selected = null,
     split = new URLSearchParams(location.search).get("split") === "1";
-  const cut = new Set([13, 14, 5, 56, 27, 10, 36, 4, 40, 66, 28, 18, "plummer-west"]);
+  const cut = new Set([13, 14, 5, 56, 27, 10, 36, 4, 40, 66, 18, "plummer-west"]);
   const frame = $("alignment"),
     port = $("viewport");
   const main = document.querySelector('main');
@@ -173,7 +175,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     }
     q.crop = { left, top, scale, schoolCut, stableCut, blockCut };
     $("occlusion").hidden = !cut.has(q.j) && !schoolCut && !blockCut;
-    if (q.j===18) $("hideLabel").textContent=blockCut ? "Clear foreground and show earlier Mill frontage" : "Show earlier Mill frontage";
+    if (q.j===18) $("hideLabel").textContent=blockCut ? "Clear foreground and the shops across the stable" : "Clear the shops across the stable";
     if (q.j===42) $("hideLabel").textContent=blockCut ? "Clear foreground before Masonic Hall" : "Hide blocks in front of school";
     Object.assign($("original").style, {
       width: scale * 100 + "%",
@@ -603,28 +605,19 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
       candidates.filter(id=>sites[id].picks?.[q.letter]).sort((a,b)=>
         coverage(sites[b],initial(sites[b]),cam).span-coverage(sites[a],initial(sites[a]),cam).span)[0]||candidates[0];
     if ($("atlas").open) $("atlas").close();
-    const w = q.window,
-      lo = w.captured_at_lower?.slice(0, 4),
-      hi = w.captured_at_upper?.slice(0, 4);
     document.querySelector("main").classList.add("photo");
     frame.hidden = $("survey").hidden = false;
     $("pname").textContent = q.title;
     document.querySelector(".scaleNote").textContent=q.credit
       ? "Local errors use the original scan pixels. These same roof and porch points guided the fit."
       : "Control errors use a 900 px image width. Zoom and drag to compare details.";
-    $("pn").textContent =
-      q.letter +
-      "   /   " +
-      (!lo && !hi ? "Undated" : !lo && hi ? "By " + hi : lo === hi
-        ? lo + " · dated station"
-        : hi
-          ? lo + " – " + hi + " · possible dates"
-          : "Undated · " + lo + " or later");
-    if (q.later) $("pn").textContent = q.letter + "   /   " + (q.dated ? q.dated[0].toUpperCase() + q.dated.slice(1) : "Undated");
+    // When the picture was taken, and the month in which the model stands beside it.
+    const known = dates(q), stands = q.when ? words(q.when.best) : "";
+    $("pn").textContent = q.letter + "   /   " + known + (stands && stands !== known ? " · town of " + stands : "");
     $("occlusion").hidden = !cut.has(q.j) && !q.near;
     $("hideLabel").textContent = q.near ? "Clear what stands at the camera" :
       [13,14].includes(q.j) ? "Clear the later wharf at the camera" :
-      q.letter==="AR" ? "Clear the Moore house at the camera" : q.letter==="AX" ? "Hide the two street trees absent in this print" : [28,18].includes(q.j) ? "Show earlier Mill frontage" : q.j === 66 ? "Cut away the opposite shop" : [36, 4, 40].includes(q.j) ? "Cut away later buildings in front" : q.j === 42
+      q.letter==="AR" ? "Clear the Moore house at the camera" : q.letter==="AX" ? "Hide the two street trees absent in this print" : q.j === 18 ? "Clear the shops across the stable" : q.j === 66 ? "Cut away the opposite shop" : [36, 4, 40].includes(q.j) ? "Cut away later buildings in front" : q.j === 42
         ? "Hide blocks in front of school"
         : q.j === 10
           ? "Hide cupola frame and campus trees"
@@ -642,13 +635,10 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     loadPhoto(q);
     $("station").textContent = q.localFit ? "Open Seattle Public Library print" : "Open Viewfinder station";
     if(q.credit) {
-      $("pn").textContent=q.letter+"   /   Local camera fit · date uncertain";
       $("station").textContent=q.credit+" ↗";
     } else if(q.library) {
-      $("pn").textContent=q.letter+"   /   "+q.dated[0].toUpperCase()+q.dated.slice(1)+" · local camera fit";
       $("station").textContent=q.library+" ↗";
-    } else if(q.localFit) $("pn").textContent="AP   /   circa 1880 · local camera fit";
-    if(["AS","AT","AQ"].includes(q.letter)) $("pn").textContent=q.letter+"   /   Matching library print · "+(q.letter==="AQ"?"1883":"15 Oct 1880");
+    }
     $("station").href = link(q);
     $("coords").textContent =
       q.lat.toFixed(6) + "°, " + q.lng.toFixed(6) + "°  ·  " + q.alt.toFixed(1) + " m";

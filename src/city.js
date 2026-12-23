@@ -196,8 +196,7 @@ export function stream(viewer, info, invalidate, base, gables) {
   }
   function update(p) {
     church(p.photo?.later ? null : p.photo);
-    const next=millPhase(p,document.getElementById("cutaway").checked,
-      document.getElementById("photoLowGrade").checked);
+    const next=millPhase(p, document.getElementById("photoLowGrade").checked);
     if(next!==phase){
       phase=next;
       applyBase(phase);

@@ -12,12 +12,12 @@ export function millSettings(params, district) {
   };
 }
 
-export function millPhase(pose, checked, photoLow) {
+// The date chooses the frontage, in a photograph as in the walk. See redate() in main.js.
+export function millPhase(pose, photoLow) {
   const j = pose.photo?.j;
   const comparison = j === 28 || j === 18; // Lava Beds P and the view across the livery AV
-  const early = pose.photo && !pose.photo.later ? comparison && checked : pose.earlyMill;
   const low = comparison ? (photoLow ?? (j === 28)) : pose.lowGrade;
-  return (early ? GABLES : 0) | (low ? LOWER : 0);
+  return (pose.earlyMill ? GABLES : 0) | (low ? LOWER : 0);
 }
 
 const clamp = v => Math.max(0, Math.min(1, v));

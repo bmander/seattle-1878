@@ -6,10 +6,8 @@ import { FIRE, LAST, span, when } from "./time.js";
 // up on the graphics card, and picking and walking ask the same numbers, so that a
 // new date moves no geometry. Number 0 is the ground, which is always there.
 const WIDE = 256, EVER = 1e5;
-// A guessed date can be off by years. A photograph hides only what is out by more.
-const ROOM = [6, 4];
 
-// Four numbers for each owner: first and last date, and the same with room for error.
+// Four numbers for each owner: first and last date, and the same for a photograph.
 let table = new Float32Array([-EVER, EVER, -EVER, EVER]), count = 1, trees = new Map(), loaded, ids = [], numbers = new Map(), texture;
 
 function grow(rows) {
@@ -39,12 +37,11 @@ export function runs(packed = []) {
   for (let i = 0; i < packed.length; i += 2) for (let n = packed[i + 1]; n--;) out.push(packed[i]);
   return out;
 }
-// The dates that a photograph goes by. It never loses a building that was measured in it.
-function loose({ life, matches }, cameras = {}) {
-  const [start, end] = span(life), guess = life.guess ?? [];
-  const seen = Object.keys(matches ?? {}).map((letter) => cameras[letter]?.best).filter(Number.isFinite);
-  return [Math.min(guess.includes("start") ? start - ROOM[0] : start, ...seen),
-    Math.max(end !== FIRE && guess.includes("end") ? end + ROOM[1] : end, ...seen.map((year) => year + 0.01))];
+// The dates that a photograph goes by. They are those of the walk, so that a picture opens on the town
+// of its day. Only a building that was measured in a picture is there whatever its dates say.
+function seen({ life, matches }, cameras = {}) {
+  const [start, end] = span(life), at = Object.keys(matches ?? {}).map((letter) => cameras[letter]?.best).filter(Number.isFinite);
+  return [Math.min(start, ...at), Math.max(end, ...at.map((year) => year + 0.01))];
 }
 export const thingSpan = ([start, end]) => [start ?? -Infinity, end === null || end >= LAST ? Infinity : end];
 
@@ -64,13 +61,12 @@ export const lives = {
     grow(Math.ceil(count / WIDE) + 8);
     for (const [i, id] of ids.entries()) {
       const site = sites.get(id), thing = city.things?.[id];
-      if (site?.life) put(i, span(site.life), loose(site, city.cameras));
+      if (site?.life) put(i, span(site.life), seen(site, city.cameras));
       else if (thing) {
         const [start, end] = thingSpan(thing.life ?? [null, null]);
-        const by = (thing.by ?? []).map((k) => sites.get(k)).filter((s) => s?.life).map((s) => loose(s, city.cameras));
-        // Ships, walks and trees were in the photographs before they had a date.
-        put(i, [start, end], by.length ? [Math.min(...by.map((s) => s[0])), end === FIRE ? end : Math.max(...by.map((s) => s[1]))]
-          : [-Infinity, end === FIRE ? end : Infinity]);
+        const by = (thing.by ?? []).map((k) => sites.get(k)).filter((s) => s?.life).map((s) => seen(s, city.cameras));
+        // A yard goes with its houses.
+        put(i, [start, end], by.length ? [Math.min(...by.map((s) => s[0])), end === FIRE ? end : Math.max(...by.map((s) => s[1]))] : undefined);
       }
     }
   },
@@ -106,7 +102,7 @@ export const lives = {
 grow(1);
 
 // Marks 64 and 128 part the photographs before and after 1880, and 192 has the shops on
-// Mill Street. There they decide, in the walk the life does.
+// Mill Street. In a photograph they decide together with the life, in the walk the life does alone.
 export const lifeGLSL = `
 uniform sampler2D lives;
 uniform float year;
@@ -120,7 +116,7 @@ bool standing(float owner,inout float mark){
   if(marked)mark-=k>=128?128.:64.;
   return year>=life.x&&year<life.y;
  }
- return k>=64||year>=life.z&&year<life.w;
+ return year>=life.z&&year<life.w;
 }`;
 
 // Trees fall when a house takes their place or a hill is cleared. Each answer to

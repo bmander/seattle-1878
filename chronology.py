@@ -9,6 +9,8 @@ Every other site gets bounds from what the project already knows: the four dates
 Viewfinder, the photographs that show it, whether the maps of 1884, 1888 and 1893 have a building
 of its outline, and whether it stood on the ground that burnt in 1889. A date within the bounds
 is then a guess, and the inspector says so.
+chronology/seen.json lists buildings that somebody saw in a photograph, or missed there. photo_dates.py
+checks the dates of the photographs against them.
 chronology/things.json holds the lives of wharves, ships, rails and other things that are no
 building, by name or by the first part of a name. A fence or a yard lives as long as its houses.
 """
@@ -59,7 +61,7 @@ def written():
         rows = json.loads(path.read_text())
         if path.stem == 'cameras':
             cameras = rows
-        elif path.stem != 'things':
+        elif path.stem not in ('things', 'seen'):
             sites |= rows
     return sites, cameras
 
@@ -387,7 +389,7 @@ def apply(info):
         if 'end' in life.get('guess', ()) and handed().get(key, [None, None])[1]:
             life['end'] = handed()[key][1]
         # A guess gives way to the date at which the walk opens a photograph of it.
-        for best in (cameras()[q]['best'] for q in site['matches']):
+        for best in (cameras()[q]['best'] for q in sorted({*site['matches'], *site['views']})):
             if 'start' in life.get('guess', ()) and life['start'] > best >= (life['built'][0] or 0):
                 life['start'] = best
             if 'end' in life.get('guess', ()) and life['end'] <= best < (life['gone'][1] or END):
@@ -452,7 +454,7 @@ def check():
     register = {s['id'] for s in json.loads((here/'register.json').read_text())}
     seen = {}
     for path in sorted(folder.glob('*.json')):
-        for key in json.loads(path.read_text()) if path.stem not in ('cameras', 'things') else ():
+        for key in json.loads(path.read_text()) if path.stem not in ('cameras', 'things', 'seen') else ():
             if key in seen:
                 print(f'{key} is in {seen[key]} and in {path.name}, which counts')
             seen[key] = path.name
