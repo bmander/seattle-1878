@@ -676,5 +676,5 @@ export function extend(terrain, info, phase=0) {
     }
     return true;
   }
-  return { height, valid, clear, local, onPier, nearCreek, inGulch, outland, planks, coalWharf };
+  return { height, valid, clear, built, vehicles: (x, y) => !!terrain.vehicles?.(x, y), local, onPier, nearCreek, inGulch, outland, planks, coalWharf };
 }

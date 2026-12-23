@@ -42,13 +42,15 @@ export function survey(records, height) {
   for (const r of records) {
     const q = frame(r), life = lifeOf(r);
     if (!(life[1] > life[0])) continue;
+    // The ground as it lay when the house was built.
+    const year = Number.isFinite(life[0]) ? life[0] + 0.05 : 0, there = (x, y) => height(x, y, year);
     let reach = 0;
     for (const { rect, ring, round } of footprint(r)) {
       if (rect) reach = Math.max(reach, Math.hypot(Math.abs(rect[0]) + rect[2] / 2, Math.abs(rect[1]) + rect[3] / 2));
       else if (ring) for (const [u, v] of ring) reach = Math.max(reach, Math.hypot(u, v));
       else reach = Math.max(reach, round);
     }
-    list.push({ r, q, life, reach: reach + 3, floor: floorOf(r, height), ground: height, seed: seed(r), first: 0, count: 0, chunk: null });
+    list.push({ r, q, life, reach: reach + 3, floor: floorOf(r, there), ground: there, seed: seed(r), first: 0, count: 0, chunk: null });
   }
   return list;
 }

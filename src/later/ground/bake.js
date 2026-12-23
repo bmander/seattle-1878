@@ -1,0 +1,192 @@
+// Packs later/ground and what the later buildings do to the land around them.
+// build.mjs and check-ground.mjs call it, never the page.
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+import { FIELD } from "../../clearing.js";
+import { span } from "../../time.js";
+import { FROM } from "./plan.js";
+import { YARD } from "./pack.js";
+
+const CLEARED = 45; // metres around a building or a street
+const SHOPS = new Set(["store", "block", "hotel", "warehouse", "factory"]);
+const HOMES = new Set(["dwelling", "tenement", "boarding"]);
+const { floor, ceil, max, min, hypot, round, abs, cos, sin, PI } = Math;
+
+export function read(folder) {
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder).filter((f) => f.endsWith(".json")).sort().flatMap((f) => {
+    const data = JSON.parse(readFileSync(folder + "/" + f, "utf8"));
+    const rows = Array.isArray(data) ? data : data.records ?? Object.entries(data).map(([id, r]) => ({ id, ...r }));
+    // Tables beside the records have no kind.
+    return rows.filter((r) => r?.kind && !r.x);
+  });
+}
+
+// The rectangle of a building: middle, half sides and the direction of its front.
+function plot(r) {
+  if (r.outline) {
+    const xs = r.outline.filter((_, i) => i % 2 === 0), ys = r.outline.filter((_, i) => i % 2);
+    const [l, b, e, t] = [min(...xs), min(...ys), max(...xs), max(...ys)];
+    return { x: (l + e) / 2, y: (b + t) / 2, w: (e - l) / 2, d: (t - b) / 2, c: 1, s: 0 };
+  }
+  if (!r.at || !r.size) return null;
+  const a = ((r.turn ?? 0) * PI) / 180;
+  return { x: r.at[0], y: r.at[1], w: r.size[0] / 2, d: r.size[1] / 2, c: cos(a), s: sin(a) };
+}
+// The baked town, whose trees have been placed one by one.
+const inTown = (x, y) => x > -385 && x < 160 && y > -944 && y < 700;
+const chance = (a, b, c = 0) => {
+  const s = sin(a * 91.7 + b * 217.3 + c * 53.1) * 24634.6345;
+  return s - floor(s);
+};
+function reach(x, y, [a, b], [c, d]) {
+  const u = c - a, v = d - b, t = max(0, min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1)));
+  return hypot(x - a - t * u, y - b - t * v);
+}
+
+export function bake(records, buildings) {
+  const { wide, high, cell, first, steps } = FIELD, n = wide * high, cleared = new Uint8Array(n).fill(255), roads = new Uint8Array(n).fill(255);
+  const code = (year) => max(0, min(254, floor((year - first) * steps)));
+  // A record at work before May 1878 is part of the land that the walk has already.
+  const put = (map, l, b, r, t, when, near) => {
+    for (let j = max(0, floor((b - FIELD.y) / cell)); j <= min(high - 1, floor((t - FIELD.y) / cell)); j++)
+      for (let i = max(0, floor((l - FIELD.x) / cell)); i <= min(wide - 1, floor((r - FIELD.x) / cell)); i++) {
+        const k = j * wide + i;
+        if (map[k] > when && near(FIELD.x + (i + 0.5) * cell, FIELD.y + (j + 0.5) * cell)) map[k] = when;
+      }
+  };
+  const line = (map, points, room, when, where = () => true) => points.slice(1).forEach((q, i) => {
+    const p = points[i];
+    put(map, min(p[0], q[0]) - room, min(p[1], q[1]) - room, max(p[0], q[0]) + room, max(p[1], q[1]) + room, when, (x, y) => where(x, y) && reach(x, y, p, q) < room);
+  });
+  const lots = [];
+  for (const b of buildings) {
+    const lot = plot(b), [start, end] = span(b);
+    if (!lot) continue;
+    lots.push(Object.assign(lot, { record: b, start, end }));
+    if (start <= FROM) continue;
+    const r = hypot(lot.w, lot.d) * 0.7 + (inTown(lot.x, lot.y) ? 3 : CLEARED);
+    put(cleared, lot.x - r, lot.y - r, lot.x + r, lot.y + r, code(start), (x, y) => hypot(x - lot.x, y - lot.y) < r);
+  }
+  const streets = [];
+  for (const r of records) {
+    const [start, end] = span(r);
+    if (r.kind === "cleared" && r.outline) {
+      if (start <= FROM) continue;
+      const ring = r.outline, xs = ring.filter((_, i) => i % 2 === 0), ys = ring.filter((_, i) => i % 2);
+      put(cleared, min(...xs), min(...ys), max(...xs), max(...ys), code(start), (x, y) => !inTown(x, y) && within(ring, x, y));
+    } else if (r.line && ["street", "rail"].includes(r.kind)) {
+      if (r.kind === "street") streets.push({ r, start, end });
+      if (start <= FROM) continue;
+      const light = r.surface === "path" ? 12 : r.kind === "rail" ? 18 : CLEARED;
+      const old = (x, y) => inTown(x, y);
+      // Between the streets of 1878 the trees stand in yards, and only the roadway takes them.
+      line(cleared, r.line, light + (r.width ?? 4) / 2, code(start), (x, y) => !old(x, y));
+      line(cleared, r.line, (r.width ?? 4) / 2 + 1, code(start), old);
+      line(roads, r.line, max(5.1, (r.width ?? 4) / 2), code(start));
+    }
+  }
+
+  // Streets with shops on them: from, to and the day of the third shop, in stretches of 80 m.
+  const grid = new Map(), key = (x, y) => floor(x / 30) + "," + floor(y / 30);
+  for (const lot of lots) {
+    const r = hypot(lot.w, lot.d) + 3;
+    for (let i = floor((lot.x - r) / 30); i <= floor((lot.x + r) / 30); i++)
+      for (let j = floor((lot.y - r) / 30); j <= floor((lot.y + r) / 30); j++) (grid.get(i + "," + j) ?? grid.set(i + "," + j, []).get(i + "," + j)).push(lot);
+  }
+  for (const { r, start, end } of streets) {
+    if (r.trade !== undefined || r.surface === "path") continue;
+    const shops = [];
+    let length = 0;
+    r.line.slice(1).forEach((q, i) => {
+      const p = r.line[i], l = hypot(q[0] - p[0], q[1] - p[1]);
+      length += l;
+      for (let s = 0; s <= l; s += 10) {
+        const here = floor((length - l + s) / 80), x = p[0] + ((q[0] - p[0]) * s) / l, y = p[1] + ((q[1] - p[1]) * s) / l;
+        for (const di of [-1, 0, 1]) for (const dj of [-1, 0, 1])
+          for (const lot of grid.get(key(x + di * 30, y + dj * 30)) ?? [])
+            if (SHOPS.has(lot.record.kind) && lot.end > start && lot.start < end && hypot(lot.x - x, lot.y - y) < (r.width ?? 10) / 2 + hypot(lot.w, lot.d)) (shops[here] ??= new Map()).set(lot, max(lot.start, start, 1859));
+      }
+    });
+    const trade = [];
+    shops.forEach((found, k) => {
+      const day = [...found.values()].sort((a, b) => a - b)[2];
+      if (day !== undefined) trade.push([80 * k, 80 * (k + 1), round(day * 100) / 100]);
+    });
+    if (trade.length) r.trade = trade;
+  }
+
+  // Trees, shrubs and fences of the yards. Not in a street, not in a house of any year.
+  const paths = new Map();
+  for (const { r } of streets) r.line.slice(1).forEach((q, i) => {
+    const p = r.line[i], w = (r.width ?? 10) / 2;
+    for (let a = floor((min(p[0], q[0]) - w - 2) / 30); a <= floor((max(p[0], q[0]) + w + 2) / 30); a++)
+      for (let b = floor((min(p[1], q[1]) - w - 2) / 30); b <= floor((max(p[1], q[1]) + w + 2) / 30); b++) {
+        const k = a + "," + b;
+        if (!paths.has(k)) paths.set(k, []);
+        paths.get(k).push([p, q, w]);
+      }
+  });
+  const free = (x, y, room, start, end) => !(paths.get(key(x, y)) ?? []).some(([p, q, w]) => reach(x, y, p, q) < w + room) &&
+    !(grid.get(key(x, y)) ?? []).some((o) => o.start < end && o.end > start && abs((x - o.x) * o.c + (y - o.y) * o.s) < o.w + room + 0.6 && abs((y - o.y) * o.c - (x - o.x) * o.s) < o.d + room + 1.6);
+  const yards = [];
+  for (const { x, y, w, d, c, s, record, start, end } of lots) {
+    if (!HOMES.has(record.kind) || record.piles || start <= FROM) continue;
+    const at = (u, v) => [x + u * c - v * s, y + u * s + v * c], luck = (k) => chance(x, y, k);
+    // Two or three things that grow, most of them behind the house.
+    for (let k = 0; k < 4; k++) {
+      if (luck(k) > [0.6, 0.45, 0.5, 0.3][k]) continue;
+      const back = k !== 1, u = (luck(k + 10) - 0.5) * 2 * (w + 3), v = back ? d + 3 + 7 * luck(k + 20) : -d - 2.6 - luck(k + 20);
+      const p = at(back && luck(k + 30) > 0.6 ? (u > 0 ? w + 2.6 : -w - 2.6) : u, back && luck(k + 30) > 0.6 ? (luck(k + 40) - 0.3) * d : v), tree = k < 1 || k === 3;
+      if (free(...p, tree ? 0.9 : 0.2, start, end)) yards.push([+!tree, ...p, tree ? 3.2 + 3.6 * luck(k + 50) : 0.8 + 0.9 * luck(k + 50), 0, start + 0.1, end]);
+    }
+    // A fence before the garden with a gap for the gate, and down the sides.
+    if (luck(60) > 0.5) continue;
+    const front = -d - 2.4, side = w + 1.5, back = d + 6 + 4 * luck(61), kind = luck(62) < 0.72 ? 2 : 3;
+    const runs = [[2, -side, front, -0.6, front], [2, 0.6, front, side, front]];
+    if (luck(63) < 0.7) runs.push([kind, -side, front, -side, back]);
+    if (luck(64) < 0.6) runs.push([kind, side, front, side, back]);
+    if (luck(65) < 0.5) runs.push([3, -side, back, side, back]);
+    for (const [k, a, b, e, f] of runs) {
+      const p = at(a, b), q = at(e, f), m = max(2, ceil(hypot(e - a, f - b) / 1.2));
+      let open = true;
+      for (let i = 0; i <= m && open; i++) open = free(p[0] + ((q[0] - p[0]) * i) / m, p[1] + ((q[1] - p[1]) * i) / m, -0.35, start, end);
+      if (open) yards.push([k, ...p, ...q, start + 0.05, end]);
+    }
+  }
+
+  const keep = "id kind name line width surface walks level outline piles trestle gauge built gone start end trade height arms".split(" ");
+  const short = (v) => (typeof v === "number" ? round(v * 100) / 100 : Array.isArray(v) ? v.map(short) : v);
+  const slim = records.filter((r) => r.kind !== "cleared").map((r) => Object.fromEntries(keep.filter((k) => r[k] != null).map((k) => [k, ["built", "gone", "start", "end"].includes(k) ? r[k] : short(r[k])])));
+  const tail = Buffer.alloc(yards.length * YARD), whole = (v) => max(-32768, min(32767, round(v)));
+  yards.forEach(([kind, x, y, a, b, start, end], i) => {
+    const o = i * YARD;
+    tail.writeUInt8(kind, o);
+    tail.writeInt16LE(whole(x * 4), o + 2), tail.writeInt16LE(whole(y * 4), o + 4);
+    tail.writeInt16LE(whole(kind < 2 ? a * 100 : a * 4), o + 6), tail.writeInt16LE(whole(b * 4), o + 8);
+    tail.writeUInt16LE(max(0, min(65534, round((start - 1859) * 200))), o + 10);
+    tail.writeUInt16LE(end === Infinity ? 65535 : max(0, min(65534, round((end - 1859) * 200))), o + 12);
+  });
+  return Buffer.concat([Buffer.from(JSON.stringify({ records: slim, yards: yards.length }) + "\n"), cleared, roads, tail]);
+}
+
+function within(ring, x, y) {
+  let odd = false;
+  for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+    const a = ring[i], b = ring[i + 1], c = ring[j], d = ring[j + 1];
+    if (b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a) odd = !odd;
+  }
+  return odd;
+}
+
+// GROUND=sample takes the made-up ground of sample.json, GROUND=mixed only the kinds of it
+// that nobody has surveyed. Both are for trying things out and never for a release.
+export function pack(root = ".", how = process.env.GROUND) {
+  let records = how === "sample" ? [] : read(root + "/later/ground");
+  if (how) {
+    const known = new Set(records.map((r) => r.kind + (r.kind === "rail" && ["cable", "electric"].includes(r.gauge) ? " in the street" : "")));
+    records = records.concat(JSON.parse(readFileSync(new URL("./sample.json", import.meta.url), "utf8")).filter((r) => r.id !== "sa-railroad" || how === "sample")
+      .filter((r) => !known.has(r.kind + (["cable", "electric"].includes(r.gauge) ? " in the street" : ""))));
+  }
+  return gzipSync(bake(records, read(root + "/later/records")), { level: 9 });
+}

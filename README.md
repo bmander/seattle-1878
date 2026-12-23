@@ -51,7 +51,7 @@ Click a building to read when it was built and when it went, with the reason and
 * `owners.py` gives each corner of the baked mesh the building or thing that it belongs to. This is part of `python3 town.py`. The graphics card then leaves out whatever does not stand at the date.
 * `src/time.js` holds the date, `src/lives.js` the lives and `src/timeline.js` the line. `node check-time.mjs` tests them.
 
-The ground is that of 1878 at every date, apart from the slope of Beacon Hill and the frontage of Mill Street. The evening also stays the same evening.
+The light is that of the same evening at every date. The engines of 1878 and the sounds of that evening are there from the middle of 1877 to the middle of 1879.
 
 ## Drive the engines
 
