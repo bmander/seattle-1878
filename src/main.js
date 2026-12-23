@@ -35,6 +35,7 @@ const $ = (id) => document.getElementById(id),
 let comparison, oldPose, oldYear, cameras, flight, inspector, wind, sounds, settings, railway, face, years;
 let viewer,
   later,
+  footing,
   city,
   streamer,
   terrain,
@@ -211,8 +212,9 @@ function redate(year) {
     $("millPhase").dispatchEvent(new Event("millchange"));
   }
   if (!pose.photo && !railway?.aboard) {
-    const z = terrain.height(pose.x, pose.y);
-    if (Number.isFinite(z)) pose.z = z;
+    // Streets rise under one's feet and wharves go. Once the years stand still one lands.
+    const at = !flight && footing && year === when.goal ? footing(terrain, pose.x, pose.y) : null, [x, y] = at ?? [pose.x, pose.y], z = terrain.height(x, y);
+    if (Number.isFinite(z)) Object.assign(pose, { x, y, z });
   }
   dirty = changed = true;
 }
@@ -495,12 +497,6 @@ async function init() {
     if (!terrain.valid(pose.x,pose.y)) visit("millgable");
     else position(pose.x,pose.y);
   };
-  // The buildings raised after 1878. build.mjs sees whether their module is there.
-  const newer = LATER ? await import("./later/index.js") : null;
-  later = await newer?.createLater({ viewer, city, terrain, when, invalidate }) ?? null;
-  viewer.later = later;
-  terrains.clear();
-  survey();
   when.on(redate);
   viewer.resize();
   cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate);
@@ -631,6 +627,23 @@ async function init() {
       landmarks,
     };
   frame(performance.now());
+  // The town after 1878 comes once the first picture is there.
+  setTimeout(() => grow().catch((e) => console.error(e)), 60);
+}
+// Ground, houses and all that floats and rolls after 1878. build.mjs sees whether they are there.
+async function grow() {
+  if (!LATER) return;
+  const [earth, houses, fleets] = await Promise.all([import("./later/ground.js"), import("./later/index.js"), import("./later/fleet/index.js")]);
+  const ground = await earth.createGround({ viewer, city, terrain, when, invalidate });
+  const town = await houses.createLater({ viewer, city, terrain, when, invalidate, under: (x, y, year) => ground.top(x, y, year)?.z });
+  const fleet = await fleets.createFleet({ viewer, when, invalidate, height: (x, y) => ground.top(x, y)?.z ?? terrain.height(x, y) });
+  later = viewer.later = earth.join(ground, town, fleet);
+  footing = earth.footing;
+  terrains.clear();
+  survey();
+  fleet.settle();
+  redate(when.now);
+  invalidate();
 }
 init().catch((e) => {
   console.error(e);

@@ -61,10 +61,12 @@ function pair(geometry, skin, blind, town, far) {
   };
 }
 
-export async function createLater({ viewer, city, terrain, when, invalidate = () => {}, records }) {
+export async function createLater({ viewer, city, terrain, when, invalidate = () => {}, records, under }) {
   records ??= await loadRecords();
-  const land = terrain.outland, ground = (x, y) => {
-    let z = null;
+  const land = terrain.outland, ground = (x, y, year) => {
+    // A later street or wharf, for the floor of what stands on it.
+    let z = (year && under?.(x, y, year)) ?? null;
+    if (z !== null) return z;
     if (!land?.beyond(x, y)) z = terrain.height(x, y);
     if (!Number.isFinite(z)) z = land?.height(x, y);
     // The bed of the bay under a wharf.

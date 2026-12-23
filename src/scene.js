@@ -6,6 +6,7 @@ import { horizon, wharfSkyline } from "./horizon.js";
 import { builtLater } from "./beacon.js";
 import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";
+import { clearing, trench } from "./clearing.js";
 import * as T from "three";
 import { gunzipSync } from "fflate";
 import { vertex, fragment, finish } from "./shaders.js";
@@ -326,6 +327,8 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     uniforms: {
       ...headlamp,
       ...lives.uniforms,
+      ...clearing,
+      ...trench,
       seaPass: { value: 0 },
       pine: { value: null },
       hardwood: { value: null },

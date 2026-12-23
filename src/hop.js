@@ -1,4 +1,5 @@
 import { Raycaster } from "three";
+import { trenched } from "./clearing.js";
 import { lives } from "./lives.js";
 
 export function aim({ camera }, canvas, clientX, clientY) {
@@ -31,6 +32,8 @@ export function walkHit(viewer, canvas, clientX, clientY) {
       const { ink, owner } = hit.object.geometry.attributes;
       if (!lives.alive(owner?.getX(hit.face.a) ?? hit.object.userData.owner ?? 0)) return false;
       const kind = ink?.getX(hit.face.a) % 64;
+      // Ground under a later street.
+      if (ink && kind >= 25 && trenched(hit.point.x, -hit.point.z, hit.point.y)) return false;
       if (kind === 45 || (kind >= 59 && kind <= 61)) return false;
       return !(hit.distance < 125 && (kind === 54 || kind === 55));
     });

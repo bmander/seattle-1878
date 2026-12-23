@@ -1,4 +1,5 @@
 import { beam } from "./headlamp.js";
+import { cut, ditch } from "./clearing.js";
 import { air, wild } from "./horizon.js";
 import { lifeGLSL } from "./lives.js";
 export const vertex = `
@@ -36,6 +37,8 @@ uniform vec3 palette[48];
 ${air}
 uniform sampler2D streetField,outskirts;
 uniform vec4 reach;
+${cut}
+${ditch}
 ${grain}
 ${wild}
 #ifdef HEADLAMP
@@ -89,6 +92,8 @@ void main(){
  }
  // AD school study. Preserve the terrain so the base of the wall remains legible.
  if(schoolCut && k!=41 && k!=45 && (at.x < -100. || at.y < -177.5))discard;
+ // The ground and the boardwalks of 1878 give way to the later streets.
+ if(at.y>-945.&&dugAway(at,(k==41||(k>=25&&k<=27)||k==43||k==46||k==48||k==49||k==55||k==62||k==63)?5.:(k>=37&&k<=40)?1.1:(k==16&&abs(props.w-16.)<.5)?2.9:.23))discard;
  if(k==45 || at.z< -54.65)discard;
  vec3 n=normalize(cross(dFdx(at),dFdy(at)));
  float shade=props.w/31.;
