@@ -486,7 +486,10 @@ def read(name):
 
 
 def everything():
-    return [r | {'district': p.stem} for p in sorted(folder.glob('*.json')) for r in json.loads(p.read_text())]
+    rows = [r | {'district': p.stem} for p in sorted(folder.glob('*.json')) for r in json.loads(p.read_text())]
+    # A modelled landmark takes the place of the records of its district.
+    taken = {i: r['id'] for r in rows for i in r.get('replaces', [])}
+    return [r | {'x': 'modelled as '+taken[r['id']]} if r['id'] in taken else r for r in rows]
 
 
 def save(name, rows):

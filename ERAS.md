@@ -99,6 +99,7 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 | `paint`, `trim` | white, cream, buff, grey, sage, olive, tan, brown, barn, slate, weathered, brick, pinkbrick, sandstone, granite. |
 | `sign` | lettering read in a source |
 | `model` | name of a builder in `src/later/landmarks/`, for buildings that deserve their own |
+| `replaces` | ids of drafts in other files that this record stands for. They stay out of the scene |
 | `koch` | `[px, py]` middle of its foot on the view, `legend` its number there |
 | `trace` | `[1893, n]`, the row of the traced map it came from |
 | `about`, `why`, `sources`, `guessed` | words, as in houses/ |
