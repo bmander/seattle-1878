@@ -759,22 +759,24 @@ export class Kit {
     while (n < 60 && top - 0.18 * (n + 1) > this.ground(at[0] + d[0] * tread * (n + 1), at[1] + d[1] * tread * (n + 1)) + 0.05) n++;
     if (!n) return 0;
     const p = (run, side, z) => [at[0] + d[0] * run + s[0] * side, at[1] + d[1] * run + s[1] * side, z];
-    const h = wide / 2, end = n * tread, low = top - (n + 1) * 0.18, board = "deck/" + skin;
+    const h = wide / 2, end = n * tread, low = top - (n + 1) * 0.18;
+    // A bare paint is wood. With its surface, as ashlar/granite, it is used as given.
+    const on = (kind, name) => (name.includes("/") ? name : kind + "/" + name), board = on("deck", skin);
     const draw = () => {
       for (let i = 0; i < n; i++) {
         const z = top - (i + 1) * 0.18, x = i * tread;
         this.quad(p(x, -h, z), p(x, h, z), p(x + tread + 0.03, h, z), p(x + tread + 0.03, -h, z), board);
-        this.quad(p(x, -h, z), p(x, h, z), p(x, h, z + 0.18), p(x, -h, z + 0.18), "plain/" + sides);
+        this.quad(p(x, -h, z), p(x, h, z), p(x, h, z + 0.18), p(x, -h, z + 0.18), on("plain", sides));
       }
-      this.quad(p(end, -h, low), p(end, h, low), p(end, h, low + 0.18), p(end, -h, low + 0.18), "plain/" + sides);
+      this.quad(p(end, -h, low), p(end, h, low), p(end, h, low + 0.18), p(end, -h, low + 0.18), on("plain", sides));
     };
     const flank = () => {
-      for (const q of [-h, h]) this.plane([p(0, q, solid ? this.ground(...at) - 0.2 : top - 0.55), p(end, q, low - 0.1), p(end, q, low + 0.18), p(0, q, top)], (solid ? "ashlar/" : "boards/") + sides);
+      for (const q of [-h, h]) this.plane([p(0, q, solid ? this.ground(...at) - 0.2 : top - 0.55), p(end, q, low - 0.1), p(end, q, low + 0.18), p(0, q, top)], on(solid ? "ashlar" : "boards", sides));
     };
     this.fine(draw);
     this.fine(flank);
     // From afar a high flight is one slope.
-    if (n > 7) this.quad(p(0, -h, top - 0.2), p(0, h, top - 0.2), p(end, h, low - 0.02), p(end, -h, low - 0.02), "deck/" + skin);
+    if (n > 7) this.quad(p(0, -h, top - 0.2), p(0, h, top - 0.2), p(end, h, low - 0.02), p(end, -h, low - 0.02), board);
     if (rails || n > 5)
       this.fine(() => {
         for (const q of [-h, h]) {
