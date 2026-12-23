@@ -647,16 +647,15 @@ console.log(map.tiles.length, "detail files decoded and validated");
   // Of about 170 doors without a way down, 170 bare wall ends and 450 windows cut by
   // the ground in the first count, these are left. Most belong to sites that were
   // fitted to photographs. A new building must not add to them.
-  const most = { doors: 36, loft: 17, air: 90, windows: 52, sunk: 180 };
+  const most = { doors: 15, loft: 3, air: 74, windows: 10, sunk: 144 };
   for (const [kind, n] of Object.entries(most)) assert(of(kind).length <= n, `${of(kind).length} findings of the kind ${kind}, node standing.mjs ${kind} lists them`);
   // What houses.py builds stands on something, and one can leave it by the door.
   const drawn = new Set(map.inventory.filter((s) => s.record).map((s) => s.id));
   const own = (kind, least) => ids(kind).filter((id) => drawn.has(id) && of(kind).some((f) => f.id === id && f.size > least));
   // S1688 and S1706 stand on piles over the beach.
   assert.deepEqual(own("air", 0.3).filter((id) => !["S1688", "S1706"].includes(id)), [], "Walls in the air");
-  // A photographed roof leaves S1315 deep in the bank. S1066 and S1070 to S1072
-  // have their floors half a metre over a deck.
-  assert.deepEqual(own("doors", 0.75).filter((id) => id !== "S1315"), [], "Doors out of reach");
+  // S1066 and S1070 to S1072 have their floors half a metre over a deck.
+  assert.deepEqual(own("doors", 0.75), [], "Doors out of reach");
   console.log("Verified how", Object.keys(shapes).length, "buildings stand on the ground");
 }
 // The wharves carry no plants.
@@ -1631,7 +1630,8 @@ for (const reverse of [false, true]) {
   }
 }
 const heights = cherry.map(([x, y]) => world.height(x, y));
-assert(heights.every((h, i) => Math.abs(h - [-48.93, -43, -31.9, -16.2][i]) < 0.45));
+// Fourth has the 125 ft printed in 1888, which the feet of the houses beside it in S confirm.
+assert(heights.every((h, i) => Math.abs(h - [-48.93, -43, -31.9, -16.9][i]) < 0.45));
 console.log(
   "Verified Cherry Street in both directions",
   heights.map((h) => h.toFixed(2)),

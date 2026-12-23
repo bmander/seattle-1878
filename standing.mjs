@@ -116,13 +116,20 @@ function panels(triangles) {
   });
   const groups = new Map();
   triangles.forEach((t, i) => {
-    const r = root(i), g = groups.get(r) ?? groups.set(r, [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity, t[3]]).get(r);
+    const r = root(i), g = groups.get(r) ?? groups.set(r, [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity, t[3], 0]).get(r);
+    const [u, v] = [1, 2].map((k) => t[k].map((w, a) => w - t[0][a]));
+    g[7] += Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2;
     for (const q of t.slice(0, 3)) for (let a = 0; a < 3; a++) {
       g[a] = Math.min(g[a], q[a]);
       g[a + 3] = Math.max(g[a + 3], q[a]);
     }
   });
-  return [...groups.values()].map(([a, b, c, d, e, f, m]) => [(a + d) / 2, (b + e) / 2, c, f, Math.hypot(d - a, e - b), m]);
+  const all = [...groups.values()].map(([a, b, c, d, e, f, m, area]) => [(a + d) / 2, (b + e) / 2, c, f, Math.hypot(d - a, e - b), m, area]);
+  // A leaf fills its frame, so the slanting board of a gable is none. Nor is a
+  // panel that is planted on a larger leaf.
+  const leaves = all.filter((p) => p[5] === LEAF), planted = (p) => leaves.some((q) => q !== p && q[4] >= p[4] && q[3] - q[2] > p[3] - p[2] + 0.3
+    && q[2] < p[2] + 0.05 && q[3] > p[3] - 0.05 && Math.hypot(q[0] - p[0], q[1] - p[1]) < q[4] / 2 + 0.1);
+  return all.filter((p) => p[5] !== LEAF || (p[6] > 0.5 * p[4] * (p[3] - p[2]) && !planted(p)));
 }
 
 export function sides([x, y, w, d, a = 0]) {
@@ -203,7 +210,9 @@ export function measure(world, map, surfaces, { later = new Set(), trees = [], f
         const top = Math.max(...walls.filter((w) => w[1] - w[0] > 0.5).map((w) => w[1])) - g;
         if (top < clear) (clear = top), (buried = [a, b]);
         // An eave or a gallery may reach over the wall beneath it.
-        const under = () => surfaces.walls(a, b, nx, ny, 2.4).some((w) => w[0] < g + 0.15 && w[1] > g + 0.4) || (low - g < 2.6 && surfaces.held(a, b, g, g + 0.9, 2.2));
+        const under = () => surfaces.walls(a, b, nx, ny, 2.4).some((w) => w[0] < g + 0.15 && w[1] > g + 0.4) || (low - g < 2.6 && surfaces.held(a, b, g, g + 0.9, 2.2))
+          // A sill or a plinth in the line of the wall belongs to an open bay or a doorway.
+          || walls.some((w) => w[0] < g + 0.15 && w[1] > g + 0.12);
         if (low - g > 0.12 && !surfaces.held(a, b, g, low) && !under()) (bare++, low - g > air && ((air = low - g), (spot = [a, b])));
       }
       if (!seen) continue;
@@ -215,6 +224,7 @@ export function measure(world, map, surfaces, { later = new Set(), trees = [], f
   }
 
   // Doors and windows.
+  const upper = [], sills = {};
   for (const [x, y, low, high, wide, m] of panels(surfaces.all)) {
     let best, least = 0.75;
     for (const p of around(x, y))
@@ -230,6 +240,7 @@ export function measure(world, map, surfaces, { later = new Set(), trees = [], f
       continue;
     }
     if (high - low < 0.7 || wide < 0.5) continue;
+    (sills[id] ??= []).push(low);
     if (g - low > 0.3) { say("doors", g - low, id, x, y, "buried"); continue; }
     if (low - g < 0.45) continue;
     // Can one get down from the sill to the ground?
@@ -252,8 +263,12 @@ export function measure(world, map, surfaces, { later = new Set(), trees = [], f
         for (const w of level(a + u * step, b + v * step)) if (Math.abs(w - z) < 0.42) todo.push([i + u, j + v, w]);
       }
     }
-    if (!down) say(low - g > 2.4 ? "loft" : "doors", low - g, id, x, y, todo.length ? "a landing without steps" : "nothing under the sill");
+    if (!down && todo.length && low - g > 2.4) upper.push([low, low - g, id, x, y]);
+    else if (!down) say(low - g > 2.4 ? "loft" : "doors", low - g, id, x, y, todo.length ? "a landing without steps" : "nothing under the sill");
   }
+  // One comes to an upper gallery from inside, if the house has a door a storey lower.
+  for (const [low, up, id, x, y] of upper)
+    if (!sills[id].some((z) => z < low - 2.2)) say("loft", up, id, x, y, "a landing without steps");
 
   // Buildings in each other and in the roads.
   for (let i = 0; i < parts.length; i++)

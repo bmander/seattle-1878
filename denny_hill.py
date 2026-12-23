@@ -1,11 +1,11 @@
 """North of campus. Control numbers are local indices in survey/controls.json.
 Distances in metres. Z is the height relative to the college datum.
 Camera and roof heights constrain the section, not every patch of ground."""
-from math import pi,cos,sin,atan2,hypot
+from math import pi,cos,sin,atan2,hypot,ceil
 from random import Random
 from fit_denny import solve
 from grades import grades
-import houses, residences, middle_distance, north_union, trees
+import houses, residences, middle_distance, north_union, trees, underpinning
 
 levels=grades["denny_hill"]
 xs,sections=levels["x"],levels["sections"]
@@ -46,6 +46,9 @@ def build(t):
   reset();cap(*cp(i))
  def glass(x,y,z,w,h,light,paint):
   # A dark reveal and pane survive at long range. Sills stream in later.
+  open=underpinning.daylight(*t.transform(x,y-.45),z,z+h)
+  if not open:return
+  z,h=open[0],open[1]-open[0]
   t.chunk()
   B(5,x,y-.044,z-.08,w+.16,.102,h+.16)
   v=y-.156
@@ -59,7 +62,7 @@ def build(t):
   t.chunk(x,y,2)
   B(28,x,v-.02,z,.037,.045,h)
   for a in [.27,.755]:B(28,x,v-.017,z+h*a,w,.042,.03)
- def facade(x,y,a,w,z,e,n,bays,entry=0,trim=4):
+ def facade(x,y,a,w,z,e,n,bays,entry=0,trim=4,porch=0):
   t.rotate(x,y,a)
   H=(e-z)/n
   for j in range(n):
@@ -68,16 +71,28 @@ def build(t):
     u=x+w*((k+.5)/bays-.5)
     if not j and k+1==entry:
      t.chunk()
-     B(5,u,y-.041,z,1.4,.12,2.5)
+     at=t.transform(u,y-.45)
+     q,high=underpinning.doorway(*at,z,2.56,e-.02)
+     tall=high/2.56
+     B(5,u,y-.041,q,1.4,.12,2.5*tall)
      t.chunk(u,y,1)
-     B(12,u,y-.109,z,1.12,.063,2.17)
-     B(9,u,y-.111,z+2.2,1.11,.04,.226)
+     B(12,u,y-.109,q,1.12,.063,2.17*tall)
+     B(9,u,y-.111,q+2.2*tall,1.11,.04,.226*tall)
      for s in [-1,1]:
-      B(trim,u+s*.67,y-.14,z,.105,.15,2.54)
-      for d in [.21,1.07]:B(13,u+s*.24,y-.15,z+d,.392,.05,.74)
-     B(trim,u,y-.132,z+2.46,1.58,.15,.102)
-     B(14,u+.43,y-.21,z+.95,.078,.096,.11)
-     for i in range(4):B(22,u,y-.24-i*.28,z-.18*(i+1),1.77,.31,.18)
+      B(trim,u+s*.67,y-.14,q,.105,.15,2.54*tall)
+      for d in [.21,1.07]:B(13,u+s*.24,y-.15,q+d*tall,.392,.05,.74*tall)
+     B(trim,u,y-.132,q+2.46*tall,1.58,.15,.102)
+     B(14,u+.43,y-.21,q+.95*tall,.078,.096,.11)
+     # The steps go on down to the ground. AY shows the wall of S271 end well
+     # above the slope.
+     count=4
+     if not porch:
+      for _ in range(4):
+       g=underpinning.bank(*t.transform(u,y-.24-count*.28))
+       if g is not None:count=max(4,ceil((q-g)/.18)-1)
+     for i in range(count):B(22,u,y-.24-i*.28,q-.18*(i+1),1.77,.31,.18)
+     if count>4:
+      for s in (-1,1):L(22,(u+s*.8,y-.1,q-.3),(u+s*.8,y-.24-count*.28,q-.18*count-.25),.07,None,4)
     else:
      light=rnd.choice([6,6,6,6,8,9,11])
      glass(u,y,z+H*j+H*.19,min(.862,w/bays*.358,H*.271),min(1.967,H*.642),light,trim)
@@ -148,7 +163,7 @@ def build(t):
    reset();return
   if porch:veranda(x,y,z,w-.12,porch,(e-z)/n,3,False,trim)
   pts=[t.transform(x+u,y+v) for u,v in [(w/2,d/2),(0,d),(-w/2,d/2)]]
-  facade(x,y,a,w,z,e,n,3,2 if porch else 1,trim)
+  facade(x,y,a,w,z,e,n,3,2 if porch else 1,trim,porch)
   for k,(u,v) in enumerate(pts):
    l=w if k==1 else d
    facade(u,v,a+(k+1)*pi/2,l,z,e,n,max(2,round(l/3.56)),0,trim)

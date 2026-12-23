@@ -130,11 +130,13 @@ def row(t):
     for u in (-4.4,4.4):b.window(u,z+.8,.83,1.65)
     c.window(0,z+.8,.83,1.65)
     flue(f,0,x+3.6,h)
+    # Its floor is a guess, and stands clear of the lawn, which is at 1.3 here.
     low=Front(t,2.6,y-6.95,S)
-    e,g,_,k=shell(low,8.4,5.2,z-.3,3,4.3,1,4)
-    for u in (-2.6,2.6):e.window(u,z+.4,.83,1.6)
-    e.door(0,z-.3);e.steps(0,0,z-.3,1.4)
-    for side in (g,k):side.window(0,z+.4,.83,1.6)
+    base=1.36
+    e,g,_,k=shell(low,8.4,5.2,base,3.9,4.95,1,4)
+    for u in (-2.6,2.6):e.window(u,base+.6,.83,1.5)
+    e.door(0,base)
+    for side in (g,k):side.window(0,base+.6,.83,1.5)
 
 def tall(t):
     # Three floors of paired sash under the west gable in F, with a gallery
