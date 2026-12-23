@@ -8,6 +8,8 @@
 // three stacks behind it and the tank on its braced tower, the long clerestory of the mill beyond.
 // lake-shore-mill, kerry-mill, kerry-power, stimson-mill, fremont-mill, union-bay-mill: plans of
 // 1893 (Union Bay has none), masses after Koch.
+// yesler-mill-1884, mechanics-mill: the mill on Yesler's wharf on the maps of 1884 and 1888. Only
+// the plans, the floors and the iron of the second are known.
 // grain-elevator: Seattle Terminal Railway & Elevator Co., from Warner 27 and Koch.
 import { register } from "./index.js";
 import { corners } from "../build.js";
@@ -292,4 +294,43 @@ register("elevator-engine", (kit, record, plan) => {
   pipe(kit, [x, y], 11, 27, { wide: 1.7, guys: 0 });
   kit.box([w / 2 + 2, -1.4, 0], [w / 2 + 4.8, 1.4, 3.4], "boards/white");
   kit.fine(() => kit.pyramid([w / 2 + 3.4, 0], 2.8, 3.4, 0.7));
+});
+
+register("yesler-mill-1884", (kit, record, plan) => {
+  // A long house of two floors at the edge of the wharf, with a wing and the boilers to the yard.
+  onDeck(kit);
+  const { w, d } = plan.q, f = mill(kit, { foot: "boards", first: 3.9 }), v = d / 2 - 5.6;
+  const m = hall(kit, { at: [0, v], size: [w, 11.2], high: 7, rise: 4.2, along: "u", facade: { ...f, bays: 12 }, end: { ...f, bays: 3, attic: 2 }, over: 0.6 });
+  const wing = hall(kit, { at: [-w / 2 + 7, -d / 2 + 4], size: [14, 8.2], high: 6.6, rise: 3.6, facade: { ...f, bays: 4, attic: 1 }, side: { ...f, bays: 2 }, skip: ["back"] });
+  leanTo(kit, [-w / 2 + 15.5, v - 5.6], [-w / 2 + 31, v - 5.6], { out: 7, high: 5.4, low: 3.2, facade: { ...f, bays: 4 } });
+  pipe(kit, [-1, -3], 4, 19, { wide: 1.2, guys: 6, low: 3.8 });
+  slider(kit, wing.path[0], wing.path[1], 7, { wide: 4, high: 3.5 });
+  gap(kit, m.path[0], m.path[1], w - 8, { wide: 4, high: 3.4 });
+  gap(kit, m.path[1], m.path[2], 5.6, { from: 3.9, wide: 4, high: 2.8 });
+  logway(kit, [w / 2, v], [1, 0], { long: 22, top: 3.9, end: -3.2 });
+  barrels(kit, -w / 2 + 5, w / 2 - 5, m.top, { along: "u", at: v, every: 8 });
+  painted(kit, "YESLER & CO.", [-w / 2 + 2, -d / 2 - 0.17], [-w / 2 + 12, -d / 2 - 0.17], 3.75, 0.7, { ink: "black" });
+  for (const [u, y, h] of [[w / 2 - 14, -4, 3], [w / 2 - 6, -4.6, 2.4]]) lumber(kit, [u, y], { high: h });
+});
+
+register("mechanics-mill", (kit, record, plan) => {
+  // Iron on studding, sashes and doors made on two floors, an inclined way to the upper one.
+  onDeck(kit);
+  const { w, d } = plan.q, f = mill(kit, { on: "corrugated", paint: "tin", trim: "weathered", window: "cottage", foot: "boards", first: 4.2 });
+  const m = hall(kit, { size: [w, d], high: 7.8, rise: 4, along: "u", facade: { ...f, bays: 8 }, end: { ...f, bays: 4, attic: 2 }, skin: "tarroof/tin", over: 0.45 });
+  const back = hall(kit, { at: [-w / 2 + 4, d / 2 + 4], size: [12, 8], high: 3.8, rise: 1.8, along: "u", facade: { ...f, storeys: 1, first: 3.8, bays: 3 }, skip: ["front"], skin: "tarroof/tin" });
+  pipe(kit, [-w / 2 + 1, d / 2 + 4], back.top - 0.3, 20, { wide: 1.1, guys: 5, low: 3.8 });
+  slider(kit, m.path[0], m.path[1], 6, { wide: 3, high: 3.4, skin: "weathered" });
+  gap(kit, m.path[0], m.path[1], w * 0.6, { from: 4.2, wide: 2.6, high: 2.7 });
+  kit.sign("MECHANICS MILL", [-w / 2 + 2, -d / 2], [2, -d / 2], 3.85, 0.75, { board: "white", ink: "black" });
+  // The incline that the map draws from the wharf to the second floor.
+  const x = -w / 2 + w * 0.6, y = -d / 2;
+  kit.quad([x + 1.2, y, 4.2], [x - 1.2, y, 4.2], [x - 1.2, y - 12, 0.05], [x + 1.2, y - 12, 0.05], "deck/weathered", { both: true });
+  kit.fine(() => {
+    for (const o of [-1.2, 1.2]) {
+      kit.beam([x + o, y, 4.05], [x + o, y - 12, 0], 0.16, 0.3, "timber/weathered");
+      kit.beam([x + o, y, 5.2], [x + o, y - 12, 1.05], 0.09, 0.09, "timber/weathered");
+      for (const s of [0.3, 3, 6, 9]) kit.post([x + o, y - s], 0, 5.2 - (s * 4.15) / 12, 0.14, "timber/weathered");
+    }
+  });
 });
