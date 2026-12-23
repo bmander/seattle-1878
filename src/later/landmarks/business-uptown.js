@@ -231,7 +231,7 @@ register("colonial-block", (kit, record, plan) => {
   const [u, v, path] = setup(plan), [a, b, c, d] = path, w = 2 * u, SKIN = "clapboard/tan", z = [0, 4.4, 8], top = 9;
   const more = { trim: "white", deep: 0.12, low: 0.8, top: 0.75, lintel: WHITE, sill: WHITE, panes: [1, 2] }, one = open({ wide: 0.56, ...more }), three = open({ n: 3, wide: 0.72, ...more }), s = shop({ trim: "brown", lit: 0.75 }), Q = [0.55, 0.06];
   const f = front(kit, a, b, { z, skin: SKIN, trim: "white", cols: [[Q], [6.2, s, three], [Q], [6.2, s, three], [Q], [6.2, s, three], [Q], [6.2, s, { ...one, n: 2, wide: 0.46 }], [Q], [6.6, s, { ...one, n: 2, wide: 0.5 }], [Q]] });
-  const g = front(kit, b, c, { z, skin: SKIN, trim: "white", cols: [[Q], [2.6, s, null], [5.6, open({ metres: 1.2, low: 2.6, top: 0.9, ...more, low: 2.6 }), { ...one, n: 3, wide: 0.62 }], [Q], [3.4, open({ metres: 1.4, low: 0, top: 1.4, trim: "white", panes: [2, 1], lit: 0.8 }), arch({ metres: 1.2, low: 0.6, top: 0.6, panes: [2, 2], trim: "white", ring: WHITE, thick: 0.2, deep: 0.12 })], [2]] });
+  const g = front(kit, b, c, { z, skin: SKIN, trim: "white", cols: [[Q], [2.6, s, null], [5.6, open({ metres: 1.2, ...more, low: 2.6, top: 0.9 }), { ...one, n: 3, wide: 0.62 }], [Q], [3.4, open({ metres: 1.4, low: 0, top: 1.4, trim: "white", panes: [2, 1], lit: 0.8 }), arch({ metres: 1.2, low: 0.6, top: 0.6, panes: [2, 2], trim: "white", ring: WHITE, thick: 0.2, deep: 0.12 })], [2]] });
   for (const [p, q, n] of [[c, d, 9], [d, a, 0]]) kit.wall(p, q, z[2], kit.facade({ on: "clapboard", paint: "tan", trim: "white", window: "sash", storeys: 2, first: 4.4, bays: n, lit: 0.25 }));
   kit.flat(path, z[2] + 0.2, "tarroof/tar");
   const line = [a, b, c];
