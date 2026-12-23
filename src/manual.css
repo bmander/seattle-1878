@@ -419,6 +419,43 @@
   font-style: italic;
   text-anchor: start;
 }
+#manual .mill .wall {
+  fill: #e9dcbd;
+  stroke-width: 1.8;
+}
+#manual .mill .fine {
+  stroke: #8f7d62;
+  stroke-width: 0.9;
+}
+#manual .mill .thing {
+  fill: #cda877;
+}
+#manual .mill .brick {
+  fill: #c98a70;
+}
+#manual .mill .blade {
+  stroke-width: 3.4;
+}
+#manual .mill .way {
+  stroke: #b1301f;
+  stroke-width: 2.4;
+  stroke-dasharray: 1 5;
+}
+#manual .mill .dot {
+  fill: #fffaf0;
+  stroke: var(--stamp);
+}
+#manual .mill text {
+  font-size: 12.5px;
+  fill: #6d1c10;
+  text-anchor: middle;
+}
+#manual .mill .place {
+  fill: var(--faint);
+  font-size: 14px;
+  font-style: italic;
+  text-anchor: start;
+}
 #manual .legend {
   columns: 3;
   column-gap: 12px;

@@ -1,0 +1,50 @@
+{
+  "note": "The inside of Yesler's mill, shared by mill.py, which bakes the house and the walk, and by src/millPlan.js, which places the machines. Metres in the frame of the mill: s east along the ridge from its west end, l north of the ridge, z above the mill floor. Boxes are [s0, s1, l0, l1]. No plan of the mill of 1878 is known. All of this is an estimate.",
+  "floor": -49.91,
+  "deck": -1.74,
+  "sea": -4.74,
+  "length": 62.0087,
+  "half": 6.47,
+  "peak": 6.978,
+  "bays": 14,
+  "open": { "south": [0, 1, 5, 6, 10, 11, 13], "north": [2, 3, 7, 9], "noPost": [[3, 1]] },
+  "gallery": { "l": [-9.7, -6.42], "narrow": { "s": [42.0, 53.0], "l": -7.5 } },
+  "bridge": { "s": [30.0, 31.8], "top": 1.26, "platform": [0.45, 2.3], "tread": 0.36, "steps": 4 },
+  "floors": [
+    { "name": "hall", "box": [0.1, 61.9, -6.47, 6.47], "z": 0 },
+    { "name": "west gallery", "box": [0, 42.0, -9.7, -6.42], "z": 0 },
+    { "name": "gallery by the boiler", "box": [42.0, 53.0, -7.5, -6.42], "z": 0 },
+    { "name": "east gallery", "box": [53.0, 62.0, -9.7, -6.42], "z": 0 }
+  ],
+  "holes": [
+    { "name": "pit of the band wheel", "box": [36.68, 40.32, -3.88, -2.96] },
+    { "name": "main belt", "box": [28.4, 30.75, -3.88, -2.96] },
+    { "name": "belt of the saw", "box": [21.2, 29.7, 2.24, 2.66] },
+    { "name": "pit of the small wheel", "box": [46.27, 46.63, -3.75, -2.25] }
+  ],
+  "traps": [
+    { "name": "slab trap", "box": [22.36, 29.76, 5.93, 6.31], "solid": true },
+    { "name": "chute for the ends", "box": [41.45, 42.5, 2.26, 2.74] }
+  ],
+  "hatch": { "l": [3.25, 5.45], "z": [0.9, 2.3] },
+  "solids": [
+    { "name": "log slip", "box": [9.6, 17.0, 6.6, 15.0] },
+    { "name": "log deck", "box": [9.0, 17.6, 1.2, 6.6] },
+    { "name": "carriage", "box": [8.3, 29.6, -1.9, 0.95] },
+    { "name": "saw frame", "box": [20.0, 21.5, 0.95, 3.0] },
+    { "name": "green rolls", "box": [21.5, 29.8, 0.95, 2.72] },
+    { "name": "slab pile", "box": [22.5, 29.4, 4.6, 6.1] },
+    { "name": "edger", "box": [32.4, 34.4, 0.5, 2.6] },
+    { "name": "edged rolls", "box": [34.4, 50.4, 0.8, 2.2] },
+    { "name": "planer", "box": [50.4, 52.2, 0.5, 2.6] },
+    { "name": "dry rolls", "box": [52.2, 60.2, 0.8, 2.2] },
+    { "name": "lumber pile", "box": [52.6, 60.2, 3.3, 5.5] },
+    { "name": "main belt", "box": [28.4, 36.6, -3.9, -2.95] },
+    { "name": "band wheel", "box": [36.6, 40.4, -3.9, -2.55] },
+    { "name": "main engine", "box": [37.4, 43.45, -5.28, -3.75] },
+    { "name": "finishing engine", "box": [45.9, 47.9, -6.1, -2.1] },
+    { "name": "boiler", "box": [44.0, 50.3, -11.95, -8.45] },
+    { "name": "feed pump", "box": [50.45, 51.55, -8.6, -7.9] },
+    { "name": "fuel pile", "box": [50.7, 53.0, -12.3, -11.5] }
+  ]
+}
