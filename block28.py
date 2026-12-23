@@ -75,6 +75,14 @@ def hall(t):
     for u in (-2.2,0,2.2):
         back.window(u,z+4.47,.93,2.03,u==0)
     back.door(1.9,z+1.41)
+    # H shows the shops at this end of the block behind a platform level with
+    # their floors, on posts at its outer edge. One step leads down to the walk.
+    f.start()
+    f.block(0,-1.4,w-.1,2.8)
+    f.b(43,0,-1.22,z-.17,w-.1,2.4,.15)
+    for u in range(5):f.b(22,(w-.4)*(u/4-.5),-2.3,z-.95,.16,.16,.78)
+    f.b(16,0,-2.4,z-.3,w-.1,.08,.15)
+    f.b(22,0,-2.6,z-.9,w-.1,.36,.62)
     lettering(f,"W. G. JAMIESON",z+3.11,5.87,.57)
     canopy(f,w+.12,z+3.49,3,4,5.02)
     f.start()
@@ -90,8 +98,12 @@ def hall(t):
         for h in (.22,.95):
             f.line(20,(a+k,.18,z+h),(a+k,5.98,z+h+3.7),.057,n=4)
         f.line(16,(a+k,.18,z-.27),(a+k,5.98,z+3.43),.145,n=4)
-    f.b(22,a,6.83,z+3.72,1.75,1.48,.165)
-    north.door(6.77-d/2,z+3.89,4)
+    f.b(22,a,8.02,z+3.72,1.75,3.86,.165)
+    for v in (7.6,9.8):f.b(20,a-.68,v,t.land(*f.xy(a-.68,v))-.4,.14,.14,z+4.7-t.land(*f.xy(a-.68,v))+.4)
+    f.b(20,a-.68,8.02,z+4.7,.1,3.86,.08)
+    f.b(20,a,9.9,z+4.7,1.5,.08,.08)
+    # The landing goes on past the window to the door of the hall.
+    north.door(d/2-9.1,z+3.89,4)
     flue(f,.9,11.83,ridge+.8)
 
 

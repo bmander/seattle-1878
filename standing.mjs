@@ -23,7 +23,9 @@ import { outland } from "./src/outland.js";
 import { standing } from "./src/outskirts.js";
 
 const LATER = 64, GLASS = new Set([6, 7, 8, 9, 10, 11, 46, 47]), LEAF = 12, FOOTING = 22;
-const GROUND = new Set([25, 26, 27, 41, 45, 48, 49, 55, 62, 37, 38, 39, 40]);
+// Logs and their braces, and the trunks of trees. They hold a wall up and are not one.
+const PILE = 39;
+const GROUND = new Set([25, 26, 27, 41, 45, 48, 49, 55, 62, 37, 38, 40]);
 // The first mark has an older use at two places, eras.py.
 const kept = (x, y) => (x > -340 && x < -300 && y > -650 && y < -610) || (x > -425 && x < -405 && y > -879 && y < -860);
 
@@ -80,7 +82,7 @@ export class Surfaces {
     }
     return result;
   }
-  // Does a post or a wall go down to the ground near a place?
+  // Does a post or a wall go down to the ground near a place? Posts under a floor stand up to 4.8 m apart.
   held(x, y, g, top, reach = 1.6) {
     for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1])
       for (const t of this.near(this.steep, x + i * reach, y + j * reach)) {
@@ -173,7 +175,7 @@ export function measure(world, map, surfaces, { later = new Set(), trees = [], f
   };
   const lies = (x, y) => {
     const z = world.height(x, y) ?? -54.65;
-    if (Math.abs(z + 51.65) > 1e-3) return Math.max(z, -54.65);
+    if (Math.abs(z + 51.65) > 1e-9) return Math.max(z, -54.65);
     return surfaces.floors(x, y).filter((h) => h < z + 0.4).at(-1) ?? -54.65;
   };
   const shapes = {};
@@ -182,7 +184,8 @@ export function measure(world, map, surfaces, { later = new Set(), trees = [], f
     const rows = (shapes[id] ??= []);
     for (const { side, nx, ny, long, x, y } of sides(part)) {
       const n = Math.max(2, Math.round(long / 1.2));
-      let air = 0, clear = 9, footing = 0, seen = 0, spot, buried, bare = 0;
+      let clear = 9, footing = 0, seen = 0, buried;
+      const stands = [], hangs = [];
       for (let i = 0; i < n; i++) {
         const t = ((i + 0.5) / n - 0.5) * long * 0.94, a = x - ny * t, b = y + nx * t;
         // The wall stands inside another part.
@@ -191,7 +194,7 @@ export function measure(world, map, surfaces, { later = new Set(), trees = [], f
         if (!walls.length) continue;
         const g = land(a + nx * 0.45, b + ny * 0.45);
         // Join what touches, from the tallest piece down.
-        const main = walls.filter((w) => w[1] - w[0] > 1.2).sort((p, q) => q[1] - q[0] - p[1] + p[0])[0];
+        const main = walls.filter((w) => w[1] - w[0] > 1.2 && w[2] !== PILE).sort((p, q) => q[1] - q[0] - p[1] + p[0])[0];
         if (!main) continue;
         let low = main[0], painted = walls.filter((w) => w[2] !== FOOTING && w[1] - w[0] > 1.2).reduce((v, w) => Math.min(v, w[0]), Infinity);
         for (let more = true; more;) {
@@ -204,17 +207,25 @@ export function measure(world, map, surfaces, { later = new Set(), trees = [], f
         if (top < clear) (clear = top), (buried = [a, b]);
         // An eave or a gallery may reach over the wall beneath it.
         const under = () => surfaces.walls(a, b, nx, ny, 2.4).some((w) => w[0] < g + 0.15 && w[1] > g + 0.4) || (low - g < 2.6 && surfaces.held(a, b, g, g + 0.9, 2.2));
-        if (low - g > 0.12 && !surfaces.held(a, b, g, low) && !under()) (bare++, low - g > air && ((air = low - g), (spot = [a, b])));
+        if (low - g > 0.12 && !surfaces.held(a, b, g, low, 2.4) && !under()) hangs.push([i, low - g, [a, b]]);
+        else stands.push(i);
       }
       if (!seen) continue;
+      // An open bay has a lintel: a gap as high as a man and less than 5 m wide, between walls that stand.
+      const bay = ([i, h]) => {
+        const l = stands.filter((k) => k < i).at(-1), r = stands.find((k) => k > i);
+        return h > 1.9 && ((r - l - 1) * long * 0.94) / n < 5;
+      };
+      const [air, spot] = hangs.filter((q) => !bay(q)).reduce((v, [, h, p]) => (h > v[0] ? [h, p] : v), [0]);
       rows.push({ side, air: +air.toFixed(2), clear: +clear.toFixed(2), footing: +footing.toFixed(2) });
-      if (bare) say("air", air, id, ...spot, side);
+      if (air) say("air", air, id, ...spot, side);
       if (clear < 1.7) say("sunk", 1.7 - clear, id, ...buried, side);
       if (footing > 2.9) say("high", footing, id, x, y, side);
     }
   }
 
-  // Doors and windows.
+  // Doors and windows. A way out below makes an upper door a matter of the house alone.
+  const out = new Map(), lofts = [];
   for (const [x, y, low, high, wide, m] of panels(surfaces.all)) {
     let best, least = 0.75;
     for (const p of around(x, y))
@@ -230,8 +241,10 @@ export function measure(world, map, surfaces, { later = new Set(), trees = [], f
       continue;
     }
     if (high - low < 0.7 || wide < 0.5) continue;
-    if (g - low > 0.3) { say("doors", g - low, id, x, y, "buried"); continue; }
-    if (low - g < 0.45) continue;
+    // The walk may pass over a door on a stair or a gallery. The door then has a floor of its own under it.
+    const covered = g - low > high - low && surfaces.floors(x + nx * 0.6, y + ny * 0.6).some((z) => Math.abs(z - low) < 0.45);
+    if (g - low > 0.3 && !covered) { say("doors", g - low, id, x, y, "buried"); continue; }
+    if (low - g < 0.45) { if (!covered) out.set(id, Math.min(low, out.get(id) ?? Infinity)); continue; }
     // Can one get down from the sill to the ground?
     const step = 0.25, reach = 72, level = (a, b) => {
       const h = land(a, b);
@@ -252,8 +265,13 @@ export function measure(world, map, surfaces, { later = new Set(), trees = [], f
         for (const w of level(a + u * step, b + v * step)) if (Math.abs(w - z) < 0.42) todo.push([i + u, j + v, w]);
       }
     }
-    if (!down) say(low - g > 2.4 ? "loft" : "doors", low - g, id, x, y, todo.length ? "a landing without steps" : "nothing under the sill");
+    if (down) out.set(id, Math.min(low, out.get(id) ?? Infinity));
+    else if (low - g > 2.4) lofts.push([low, low - g, id, x, y, todo.length ? "a landing without steps" : "nothing under the sill"]);
+    else say("doors", low - g, id, x, y, todo.length ? "a landing without steps" : "nothing under the sill");
   }
+  // A gallery upstairs is reached from inside.
+  for (const [low, size, id, x, y, what] of lofts)
+    if (what === "nothing under the sill" || !(out.get(id) < low - 2)) say("loft", size, id, x, y, what);
 
   // Buildings in each other and in the roads.
   for (let i = 0; i < parts.length; i++)
@@ -288,7 +306,7 @@ export function measure(world, map, surfaces, { later = new Set(), trees = [], f
       const a = x + ((u - x) * (i + 0.5)) / n, b = y + ((v - y) * (i + 0.5)) / n;
       const house = within(a, b, 0.2);
       if (house) (through += long / n), (where = [a, b, house.id]);
-      const g = land(a, b), w = surfaces.walls(a, b, -(v - y) / long, (u - x) / long, 0.25).filter((q) => q[1] > g - 2 && q[0] < g + 3);
+      const g = land(a, b), w = surfaces.walls(a, b, -(v - y) / long, (u - x) / long, 0.25).filter((q) => q[2] !== PILE && q[1] > g - 2 && q[0] < g + 3);
       if (!w.length || house) continue;
       const low = Math.min(...w.map((q) => q[0])) - g, high = Math.max(...w.map((q) => q[1])) - g;
       const wrong = low > 0.45 ? low : high < 0.35 ? high - 1 : 0;

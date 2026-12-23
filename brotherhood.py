@@ -133,6 +133,10 @@ def access(t):
         pole(39,(W-1.66,Y+j*.94,-55.27),(W-1.66,Y+j*.94,base+1.76),.146,.112)
     for i in range(5):
         box(22,W+.24+i*(length-.48)/4,S-1.51,-55.27,.26,.26,1.13)
+    # The hidden sides stand on the same piles.
+    for i in range(5):
+        box(22,W+.24+i*(length-.48)/4,N-.16,-55.27,.24,.24,base+55.1)
+        if 0<i<4:box(22,E-.16,S+i*width/4,-55.27,.24,.24,base+55.1)
     # South flight and upper doorway visible in F, C and AC. Connect to
     # the street above the tidal landing. Rail and tread count inferred.
     lo,hi=S-1.55,S-.02

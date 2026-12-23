@@ -502,7 +502,7 @@
    }
   ],
   "views": [],
-  "notes": "Viewfinder’s old dockhouse. Points 329 and 330 follow the ridge. Points 253 and 254 trace the southwest corner from the low landing to the eave. The rail hides the threshold in A. The stair runs, door panels, colours and piles are estimates.",
+  "notes": "Viewfinder’s old dockhouse. Points 329 and 330 follow the ridge. Points 253 and 254 trace the southwest corner from the low landing to the eave. The rail hides the threshold in A. The stair runs, door panels, colours and piles are estimates. The piles under the north and east walls are a guess.",
   "parts": [
    [
     -332.42,
@@ -528,7 +528,7 @@
    }
   ],
   "views": [],
-  "notes": "Point 319 locates the turned finial in six photographs. F shows twelve south windows and a west gable. A and G show the gallery rail, canopy and hanging sign. The lettering, shop doors, north windows and exact stair run are estimates.",
+  "notes": "Point 319 locates the turned finial in six photographs. F shows twelve south windows and a west gable. A and G show the gallery rail, canopy and hanging sign. The lettering, shop doors, north windows and exact stair run are estimates. The posts under the north wall are a guess.",
   "parts": [
    [
     -329.29,
@@ -728,7 +728,7 @@
    }
   ],
   "views": [],
-  "notes": "Point 179 fixes the west peak. AZ shows the long wall and chimney before grading. BA shows two sash windows and a pale opening to their left. The single door there is inferred. A shows the plank walk running unbroken past the house, so the stair that the model once had there is gone. The dark round-topped shape in F reaches below the edge of Front Street, so it stands in front of the street wall and not in the house. The Denny family occupied this site earlier. The occupant in 1878 is unknown.",
+  "notes": "Point 179 fixes the west peak. AZ shows the long wall and chimney before grading. BA shows two sash windows and a pale opening to their left. The single door there is inferred. A shows the plank walk running unbroken past the house, so the stair that the model once had there is gone. The dark round-topped shape in F reaches below the edge of Front Street, so it stands in front of the street wall and not in the house. The Denny family occupied this site earlier. The occupant in 1878 is unknown. The plank walk covers the foot of the west wall, so boards close its two windows.",
   "parts": [
    [
     -300.18533,
@@ -1115,7 +1115,7 @@
    }
   ],
   "views": [],
-  "notes": "The peak and first chimney are solved. Three upper sashes and three transomed entrances follow photo I. The second chimney position and rear elevation are estimates.",
+  "notes": "The peak and first chimney are solved. Three upper sashes and three transomed entrances follow photo I. The second chimney position and rear elevation are estimates. The steps at the back door are a guess.",
   "parts": [
    [
     -302.1709,
@@ -1398,7 +1398,7 @@
    "N",
    "O"
   ],
-  "notes": "South-facing clothing fascia in M and N. The earlier Dispatch frontage in AK is evidence for the site, not the 1878 sign.",
+  "notes": "South-facing clothing fascia in M and N. The earlier Dispatch frontage in AK is evidence for the site, not the 1878 sign. The step at the back door is a guess.",
   "parts": [
    [
     -393.67337,
@@ -1737,7 +1737,7 @@
    }
   ],
   "views": [],
-  "notes": "",
+  "notes": "The steps at the back door are a guess.",
   "parts": [
    [
     -294.63469,
@@ -1940,7 +1940,7 @@
    "R",
    "T"
   ],
-  "notes": "The rear eave is measured in the two Cherry Street views. They show clapboards, one door and tall narrow windows along Cherry, over an open foundation. The map of 1884 and the ridge in T give a roof 8.7 m wide, with a lean-to behind that is a guess. E and H show two square fronts at the lower end, a lower one at the corner and a higher one with an open frame on top. E sets their line within half a metre. Their windows and the shop fronts are inferred.",
+  "notes": "The rear eave is measured in the two Cherry Street views. They show clapboards, one door and tall narrow windows along Cherry, over an open foundation. The map of 1884 and the ridge in T give a roof 8.7 m wide, with a lean-to behind that is a guess. E and H show two square fronts at the lower end, a lower one at the corner and a higher one with an open frame on top. E sets their line within half a metre. Their windows and the shop fronts are inferred. The steps on Cherry are a guess.",
   "parts": [
    [
     -283.97372,
@@ -4987,7 +4987,7 @@
   ],
   "walk": "yards",
   "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
-  "notes": "Low gabled board shed at the foot of AL. Both side eaves are visible there, and the west side in AQ. Floor estimated."
+  "notes": "Low gabled board shed at the foot of AL. Both side eaves are visible there, and the west side in AQ. Floor estimated from the ground about it."
  },
  {
   "id": "S409",
@@ -5133,7 +5133,7 @@
   ],
   "walk": "jackson",
   "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
-  "notes": "North one of two white gables right of the Arlington in AL. An arched porch faces Commercial Street. The front stands at the street line of the 1884 sheet, and the picture then gives its width and heights."
+  "notes": "North one of two white gables right of the Arlington in AL. An arched porch faces Commercial Street. The front stands at the street line of the 1884 sheet, and the picture then gives its width and heights. A nearer roof hides the foot of the porch, so its steps are a guess."
  },
  {
   "id": "S416",
@@ -5156,7 +5156,7 @@
   ],
   "walk": "jackson",
   "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
-  "notes": "South one of the two white gables in AL, with the same arched porch. Occupant and construction date unresolved."
+  "notes": "South one of the two white gables in AL, with the same arched porch. Occupant and construction date unresolved. A nearer roof hides the foot of the porch, so its steps are a guess."
  },
  {
   "id": "S417",
@@ -5744,7 +5744,7 @@
   ],
   "source": "https://www.loc.gov/item/75696660/",
   "evidence": "survey/Seattle-Soap-Factory.pdf",
-  "notes": "Glover shows a tall chimney, two storeys and a low wing north of the Plummer home. Enoch & Heckson advertised at this intersection on April 1, 1878. By July 6 they had opened on Commercial Street. The southeast corner is inferred. AB and AR show the area through trees. Neither establishes the tenant or dimensions."
+  "notes": "Glover shows a tall chimney, two storeys and a low wing north of the Plummer home. Enoch & Heckson advertised at this intersection on April 1, 1878. By July 6 they had opened on Commercial Street. The southeast corner is inferred. AB and AR show the area through trees. Neither establishes the tenant or dimensions. The steps at the east doors are a guess."
  },
  {
   "id": "S438",
@@ -6323,7 +6323,7 @@
     0
    ]
   ],
-  "notes": "The shallow rake, light trim and open south gallery in AZ make a good match for the corner house in F and S. The window pattern differs. This model follows the later openings and leaves the gallery open along the side.",
+  "notes": "The shallow rake, light trim and open south gallery in AZ make a good match for the corner house in F and S. The window pattern differs. This model follows the later openings and leaves the gallery open along the side. The steps to the west door are a guess. The fence hides its foot.",
   "mesh": "town",
   "views": [
    "S",
@@ -6667,7 +6667,7 @@
    "H",
    "E"
   ],
-  "notes": "The three upper openings and long south eave recur in AK, AM and AV. Glover labels this roof 12, Masonic Hall. W. G. Jamieson fitted up the lower floor for watches, jewelry, silverware and musical goods in January 1878. The sign lettering is conjectural.",
+  "notes": "The three upper openings and long south eave recur in AK, AM and AV. Glover labels this roof 12, Masonic Hall. W. G. Jamieson fitted up the lower floor for watches, jewelry, silverware and musical goods in January 1878. The sign lettering is conjectural. H shows the platform before the shop, level with its floor. The step down from it is estimated.",
   "parts": [
    [
     -298.98782,

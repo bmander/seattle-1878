@@ -82,6 +82,7 @@ def tall_store(t,theta):
     a.b(4,0,-.113,z+3.55,9.19,.231,.238)
     a.b(16,0,-.169,z+3.77,9.24,.258,.069)
     c.door(-2.16,z)
+    for k in (1,2):c.b(16,-2.16,-.02-.16*(3-k),z-.65,1.5,.32*(3-k),.65-.16*k)
     for f in (b,d):
         for k in [-4.2,0,4.2]:f.window(k,z+4.45,.94,1.91)
     # The rear chimney shows above the ridge in I. Its depth is approximate.

@@ -275,7 +275,11 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
    for j in range(max(3,int(d/3.31))):
     X=x+2+j*3.31
     for level in range(n):
-     if not level and j in (1,4):entry(X,y-.1,z)
+     if not level and j in (1,4):
+      entry(X,y-.1,z)
+      # The ground falls behind the shop.
+      if key=='S121' and j==1:
+       for k in (1,2):B(16,X,y-.1-.16*(3-k),z-.75,1.7,.32*(3-k),.75-.18*k)
      elif key=='R267' and level:glass(X,y-.09,-44.35+(level-1)*3.62,.87,2.15,pane(),trim)
      else:glass(X,y-.08,z+level*H+.69,1.1,2.06,pane(),trim)
  for one in measured:

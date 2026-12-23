@@ -211,6 +211,9 @@ def landing(t):
         for j in (lo+.1,S-.17):
             box(22,W-1.73+i*2.76,j,-55.3,.23,.23,floor+55.15)
         box(22,W-1.73,S+i*span/4,-55.3,.23,.23,floor+55.15)
+    # The north side is out of every view. It stands on posts like the south.
+    for i in range(5):
+        box(22,W+.2+i*(E-W-.4)/4,N-.14,-55.3,.23,.23,floor+55.15)
     for i in range(3):
         pole(39,(W-1.87,lo,floor-.46-i*.41),(bottom,lo,floor-.46-i*.41),.17)
         pole(39,(W-1.9,lo,floor-.46-i*.41),(W-1.9,N,floor-.46-i*.41),.17)
