@@ -573,8 +573,8 @@ def look(x0, y0, x1, y1, year=1893, wide=1500):
         for v in range(-(-t//step)*step, b, step):
             label(view, str(v), (1, (v-t)*z), (0, 0, 0), .36)
         pictures.append(view)
-    except (ImportError, AttributeError):
-        pass
+    except (ImportError, AttributeError, ValueError, cv2.error):
+        pass  # no tool, or ground that lies off the sheet of the view
     return pictures
 
 
@@ -630,6 +630,8 @@ def patch(name, lines):
             row = dict(id=f'{prefix}{top:04d}', name='', kind='dwelling', at=None, size=None, turn=0, storeys=2, roof='gable', built=[None, KOCH], gone=[KOCH, None], evidence=dict(place='print', size='guess', shape='print'))
             rows.append(row)
             index[row['id']] = row
+            # The size of a new one is meant for its own front: the turn comes first, or it would swap the sides.
+            words.sort(key=lambda w: w.partition('=')[0] not in ('t', 'turn'))
         else:
             key = key if key[:2].isalpha() else f'{prefix}{int(key):04d}'
             if key not in index:
@@ -689,10 +691,12 @@ def patch(name, lines):
                 for r in others:
                     r['x'], r['read'] = 'part of '+row['id'], 1
                 continue
-            if k == 'turn' and row.get('size'):
-                # 90 for a house at 88.4 only says which side is the front: it keeps its angle.
+            # The size of a new one is given for its turn, whatever the order of the two.
+            if k == 'turn' and row.get('size') and (key != 'new' or any(w.startswith('box=') for w in words)):
+                # 90 for a house at 88.4, or at 57 in a street that runs askew, only says which
+                # side is the front: it keeps its angle.
                 q = round((value(k, text)-row['turn'])/90) % 4
-                if abs((value(k, text)-row['turn']-90*q+180) % 360-180) < 20:
+                if abs((value(k, text)-row['turn']-90*q+180) % 360-180) < (45 if value(k, text) % 90 == 0 and 'trace' in row else 20):
                     text = str(round((row['turn']+90*q) % 360, 1))
                     if q and 'outline' not in row:
                         quarter(row, q)
