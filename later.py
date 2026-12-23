@@ -573,8 +573,8 @@ def look(x0, y0, x1, y1, year=1893, wide=1500):
         for v in range(-(-t//step)*step, b, step):
             label(view, str(v), (1, (v-t)*z), (0, 0, 0), .36)
         pictures.append(view)
-    except (ImportError, AttributeError):
-        pass
+    except (ImportError, AttributeError, ValueError, cv2.error):
+        pass  # no tool, or ground that lies off the sheet of the view
     return pictures
 
 
