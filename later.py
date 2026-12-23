@@ -64,8 +64,8 @@ def area(p):
 
 
 def solid(p):
-    p = Polygon(p)
-    return p if p.is_valid else max(getattr(p.buffer(0), 'geoms', [p.buffer(0)]), key=lambda q: q.area)
+    p = p if hasattr(p, 'geom_type') else Polygon(p)
+    return p if p.is_valid and p.geom_type == 'Polygon' else max(getattr(p.buffer(0), 'geoms', [p.buffer(0)]), key=lambda q: q.area)
 
 
 def framed(p):
@@ -242,11 +242,8 @@ def largest(mask):
 def streets():
     path = here/'koch/streets.json'
     if not path.exists():
-        path = Path('/tmp/claude-0/s/574323686603/scratchpad/named.json')
-        rows = json.loads(path.read_text())
-        rows = [dict(lines=v) for v in rows.values()]
-    else:
-        rows = json.loads(path.read_text())
+        return np.empty((0, 2, 2))
+    rows = json.loads(path.read_text())
     rows = rows['streets'] if isinstance(rows, dict) and 'streets' in rows else rows
     lines = []
     for r in rows if isinstance(rows, list) else rows.values():
@@ -410,7 +407,7 @@ def drafts():
         if walls != 'frame':
             row['walls'] = walls
         if flat and len(lot['outline']) != 4:
-            row['outline'] = fronted(np.array(solid(lot['outline']).buffer(.7, join_style=2).buffer(-.7, join_style=2).simplify(.8).exterior.coords)[:-1], shape['turn'])
+            row['outline'] = fronted(np.array(solid(solid(lot['outline']).buffer(.7, join_style=2).buffer(-.7, join_style=2).simplify(.8)).exterior.coords)[:-1], shape['turn'])
         wings = [w+[storeys, 'flat' if flat else roof] for w in shape['wings']]
         a, spot = radians(shape['turn']), np.array(shape['at'])
         def local(p):
