@@ -8,7 +8,7 @@ import { buildingFaces, silhouette, outlines } from "./src/silhouette.js";
 import { frustum, photoLens, projectPoint, toWorld } from "./src/photoGeometry.js";
 import {pointTrips,onPoint} from "./src/peninsula.js";
 import { findPlace, landmarks, residences } from "./src/places.js";
-import { placeName } from "./src/placeName.js";
+import { nearestCorner, region } from "./src/placeName.js";
 import { nearRelief } from "./src/horizon.js";
 import { beacon } from "./src/beacon.js";
 import { lakeAt } from "./src/lakes.js";
@@ -726,15 +726,22 @@ for (const [kind, x, y] of map.foliage)
 }
 // Everything that is modelled can be walked to: the hills around the surveyed town, the shore and the wharves.
 {
-  const spots = [[400,-90,"First Hill"],[172,-230,"Sixth & Madison"],[-420,1200,"Belltown"],[140,-1700,"Beacon Hill"],[-40,-1480,"Beach below Beacon Hill"],
-    [281,1000,"Coal railway to Lake Union"],[-600,372.3,"Pike Street coal wharf"],[-400,326.8,"Coal incline at Pike"],
-    [-572.4,-545,"Harrington & Smith’s Wharf"],[-604.6,-586.2,"Wharf south of Washington Street"],[-462,-600,"Behind Commercial Street"],[-529.1,-607.3,"Wharf south of Washington Street"],
-    [-333,-340,"Beach below Front Street"],[-462,-925,"Plank street · South Second"]];
-  for (const [x, y, name] of spots) {
-    const h = world.height(x, y);
-    assert(world.valid(x, y) && Number.isFinite(h), `${name} is out of reach at ${[x, y]}`);
-    assert.equal(placeName({ x, y, z: h }, world), name);
+  const spots = [[400,-90,"First Hill","Near Eighth & Seneca"],[172,-230,"First Hill","Near Sixth & Madison"],[-420,1200,"Belltown","Near Second & Wall"],
+    [140,-1700,"Beacon Hill","South-east of South Sixth & Main"],[281,1000,"Woods toward Lake Union","North-east of Fifth & Lenora"],
+    [-600,372.3,"Waterfront","South of West & Virginia"],[-400,326.8,"Waterfront","Near Front & Pike"],
+    [-572.4,-545,"Waterfront","West of Commercial & Washington"],[-462,-600,"Waterfront","Near Commercial & Washington"],
+    [-333,-340,"Waterfront","Near Front & Marion"],[-462,-925,"South peninsula","Near South Second & King"],
+    [-209,540,"Denny Hill","Near Second & Stewart"],[-30,-20,"University Hill","Near Fourth & Seneca"]];
+  for (const [x, y, name, corner] of spots) {
+    assert(world.valid(x, y) && Number.isFinite(world.height(x, y)), `${name} is out of reach at ${[x, y]}`);
+    const { way, name: nearest } = nearestCorner({ x, y });
+    assert.deepEqual([region({ x, y }, world), `${way} ${nearest}`], [name, corner]);
   }
+  // Each corner has one name, and names the ground it stands on.
+  const corners = JSON.parse(fs.readFileSync("public/survey/corners.json", "utf8"));
+  assert.equal(new Set(corners.map((c) => c.name)).size, corners.length);
+  for (const { name, at: [x, y] } of corners) assert.deepEqual(nearestCorner({ x, y }), { way: "Near", name });
+  console.log("Verified", corners.length, "street corners");
   // The coal railway ends at Lake Union. One can stand on the shore and not in the water.
   {
     const union = map.lakes.find((l) => l.name === "Lake Union"), at = lakeAt(map.lakes);
@@ -1696,6 +1703,55 @@ const O = map.place.origin,
   S = Math.sin(map.place.angle);
 function uv(u, v) {
   return [O[0] + u * C - v * S, O[1] + u * S + v * C];
+}
+// Columbia and Cherry were graded. From one stretch of 12 m to the next the
+// roadway may ease into another slope, but it has no steps, and both reach the
+// heights printed at the crossings (Sanborn 1888 and 1893, feet).
+{
+  const line = (name) => JSON.parse(fs.readFileSync("public/survey/streets.json","utf8")).roads.find((r) => r.name === name).points;
+  const middle = (points, x) => {
+    const i = Math.max(1, points.findIndex((p) => p[0] >= x)), [a, b] = points[i-1], [c, d] = points[i];
+    return [x, b + (d - b) * (x - a) / (c - a)];
+  };
+  for (const [name, west, steepest, crossings] of [
+    ["Columbia", -292, .15, [[-121.1,86],[-23.8,130],[74,157]]],
+    ["Cherry", -215, .16, [[-24.6,125],[72.4,172]]],
+  ]) {
+    const points = line(name), at = (x) => world.height(...middle(points, x));
+    let grade;
+    for (let x = west; x + 12 <= 72; x += 4) {
+      const next = (at(x + 12) - at(x)) / 12;
+      assert(next > -.01 && next < steepest, `${name} at ${x}: ${next}`);
+      if (grade !== undefined) assert(Math.abs(next - grade) < .07, `Step on ${name} at ${x}`);
+      grade = next;
+    }
+    for (const [x, feet] of crossings)
+      assert(Math.abs(at(x) + 55 - feet * .3048) < .45, `${name} at ${x}: ${at(x) + 55}`);
+  }
+}
+// The gulch, by the heights circled on the Sanborn sheet of 1888, with the
+// trestle on Jefferson over it and water that runs down to Fourth.
+{
+  const { bridges, profile, course } = map.place.gulch;
+  for (const [x, y, feet] of [[91,-627,80],[36,-683,60],[34,-692.3,100],[99.5,-577.5,130],[147,-581.5,140]])
+    assert(Math.abs(world.height(x, y) + 55 - feet * .3048) < .9, `Gulch at ${[x, y]}: ${world.height(x, y) + 55}`);
+  for (let i = 1; i < course.length; i++) assert(course[i][2] < course[i-1][2], "Upper creek runs uphill at " + course[i]);
+  for (let i = 1; i < profile.length; i++) {
+    const [x, y, z] = profile[i];
+    assert(z <= profile[i-1][2], "Water runs uphill at " + [x, y]);
+    if (Math.abs(y + 692.3) < 3.5) continue;
+    assert(world.height(x, y) < z - .16 && world.height(x, y) > z - .7, "Dry bed in the gulch at " + [x, y]);
+  }
+  for (const [a, b, c, d, half] of bridges) {
+    const run = Math.hypot(c - a, d - b), p = (c - a) / run, q = (d - b) / run;
+    const on = (s, w) => [a + p * s - q * w, b + q * s + p * w];
+    assert(world.clear(...on(-3, 0), ...on(run + 3, 0)) && world.clear(...on(run + 3, 0), ...on(-3, 0)), "Bridge at " + [a, b]);
+    assert(world.height(...on(run / 2, 0)) > world.height(...on(run / 2, half + 1.5)) + .3, "No hollow under the bridge at " + [a, b]);
+    onSurface(...on(run / 2, .1));
+  }
+  assert.equal(region({ x: 45, y: -668 }, world), "The Gulch");
+  assert.equal(region({ x: -26, y: -692 }, world), "First Hill");
+  console.log("Even grades on Columbia and Cherry, and the gulch from Eighth to Fourth, checked");
 }
 // Our Lady of Good Help. The same physical spire must be visible in
 // all three in-app cameras, independently of the ground underneath it.

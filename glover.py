@@ -109,7 +109,8 @@ def ground(kind):
 def logged():
     """Bare hillside with stumps and trunks and no green trees, in J, S and T. "logged" in ground_town.json.
     "open" is cleared ground without a living fir and "thicket" the low trees by the
-    University, both in the plates of 1882 from Denny Hill (fit_hill.py)."""
+    University, both in the plates of 1882 from Denny Hill (fit_hill.py). The other two
+    thickets are the gulch (gulch.py), dark on the print and behind trees in T."""
     return ground('logged')
 
 
