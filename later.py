@@ -690,7 +690,8 @@ def patch(name, lines):
                 for r in others:
                     r['x'], r['read'] = 'part of '+row['id'], 1
                 continue
-            if k == 'turn' and row.get('size'):
+            # The size of a new one is given for its turn, whatever the order of the two.
+            if k == 'turn' and row.get('size') and (key != 'new' or any(w.startswith('box=') for w in words)):
                 # 90 for a house at 88.4 only says which side is the front: it keeps its angle.
                 q = round((value(k, text)-row['turn'])/90) % 4
                 if abs((value(k, text)-row['turn']-90*q+180) % 360-180) < 20:
