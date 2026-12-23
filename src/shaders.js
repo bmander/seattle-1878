@@ -1,5 +1,7 @@
 import { beam } from "./headlamp.js";
 import { air, wild } from "./horizon.js";
+import { grain } from "./noise.js";
+import { front } from "./sheet.js";
 export const vertex = `
 attribute vec4 ink;
 varying vec4 props;
@@ -8,16 +10,6 @@ void main(){
  props=ink;
  at=vec3(position.x,-position.z,position.y);
  gl_Position=projectionMatrix*viewMatrix*vec4(position.x,at.z,position.z,1.);
-}`;
-const grain = `
-float hash(vec2 p){
- vec3 p3=fract(p.xyx*vec3(.1031,.103,.0973));
- p3+=dot(p3,p3.yzx+33.33);
- return fract((p3.x+p3.y)*p3.z);
-}
-float noise(vec2 p){
- vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
- return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
 }`;
 export const fragment = `
 varying vec4 props;
@@ -633,6 +625,10 @@ void main(){
  if(headlight.w>0.)col+=min(col*PAINT,vec3(.7))*beam(vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y));
 #endif
  depth=mix(depth,depth*.27+min(depth,500.)*.13,visibility);
+ // As in mist(): clear air from the height of the print, and more light on the roofs.
+ float aloft=clearAir();
+ depth*=mix(1.,.16,aloft);
+ col*=mix(vec3(1.),vec3(4.1,3.7,3.2),aloft);
  float fog=clamp((depth-32.)/184.,0.,1.);
  // Retain separation between the north walls and wet cedar roofs in the
  // middle ground. Ease back into the far haze beyond the commercial core.
@@ -657,8 +653,11 @@ uniform mat4 invProjection;
 uniform bool shadeContacts;
 uniform vec2 pixel;
 uniform float amount;
+uniform float develop, bend, margin;
+uniform sampler2D bendMap;
+uniform vec4 sheet;
 varying vec2 st;
-${grain}
+${front}
 vec3 tap(vec2 q){return texture2D(capture,q).rgb;}
 // Short-range contact shade for recessed openings, porches and foundations.
 // Use the actual camera projection, including the principal-point shift in a crop.
@@ -687,7 +686,37 @@ float contact(vec2 uv){
  }
  return 1.-min(.48,.107*sum)*(1.-smoothstep(48.,105.,-p.z))*texture2D(capture,uv).a;
 }
+// Where the model shows what the print has at this point of the screen.
+vec2 bent(vec2 uv,vec2 at){
+ vec2 size=vec2(textureSize(bendMap,0));
+ vec2 d=texture2D(bendMap,(clamp(at,0.,1.)*(size-1.)+.5)/size).rg*bend/sheet.zw;
+ return .5+(uv-.5+vec2(d.x,-d.y))/margin;
+}
+// The model as Glover would have drawn it, before its own colours come through.
+vec3 drawn(vec2 uv,vec2 at){
+ vec3 luma=vec3(.299,.587,.114);
+ vec2 dx=vec2(pixel.x,0.),dy=vec2(0.,pixel.y);
+ float y=dot(tap(uv),luma);
+ float mean=(dot(tap(uv+5.*dx),luma)+dot(tap(uv-5.*dx),luma)+dot(tap(uv+5.*dy),luma)+dot(tap(uv-5.*dy),luma))*.25;
+ float line=abs(dot(tap(uv+dx),luma)-dot(tap(uv-dx),luma))+abs(dot(tap(uv+dy),luma)-dot(tap(uv-dy),luma));
+ float ink=smoothstep(.05,.3,line)*.75+smoothstep(.0,.13,mean-y)*.6;
+ float tone=1.-smoothstep(.16,.52,y);
+ float hatch=.5+.5*sin((at.x*1.3+at.y)*2100.+3.*noise(at*260.));
+ ink+=tone*(.25+.5*smoothstep(1.-tone,1.,hatch+.2));
+ vec3 paper=vec3(.80,.72,.56)*(.95+.07*noise(at*340.));
+ return mix(paper,vec3(.16,.13,.1),clamp(ink,0.,.92));
+}
 void main(){
+ if(bend>0.){
+  vec2 at=sheet.xy+vec2(st.x,1.-st.y)*sheet.zw,uv=bent(st,at);
+  vec3 col=tap(uv);
+  if(develop<1.){
+   float f=front(at),own=smoothstep(f+.12,f+.38,develop);
+   if(own<1.)col=mix(drawn(uv,at),col,own);
+  }
+  gl_FragColor=vec4(col,1.);
+  return;
+ }
  vec3 base=tap(st);
  if(amount<.0001){gl_FragColor=vec4(base*contact(st),1.);return;}
  vec2 q=st-.5;
