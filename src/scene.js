@@ -338,7 +338,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
   const plants = city.foliage.filter(([kind]) => !WOOD.includes(kind));
   planting(plants.filter(close), material, scene);
   timber(city.foliage.filter(([kind]) => WOOD.includes(kind)), material, scene);
-  const { render: landscape, slopes, cover, ground, stand, stock } = horizon(
+  const { scene: far, render: landscape, slopes, cover, ground, stand, stock } = horizon(
     shore, ranges, probe, material.uniforms, slope, city, plants.filter(p => !close(p)));
   scene.add(...cover);
   terrain.outland = ground;
@@ -530,6 +530,6 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     material.needsUpdate = true;
   }
   // The buildings of later/index.js join as view.later once they are made.
-  const view = { headlight, material, poses, draw, resize, scene, camera, renderer, terrain, software, later: null };
+  const view = { headlight, material, poses, draw, resize, scene, far, camera, renderer, terrain, software, later: null };
   return view;
 }
