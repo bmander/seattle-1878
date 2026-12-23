@@ -79,14 +79,19 @@ export function flag(kit, at, z, high, { wide = 1.9, skin = "canvas/barn", pole 
   });
 }
 
-// Letters one by one along a curve. place(x) gives [along the wall, height].
-export function curved(kit, text, a, b, place, high, options = {}) {
-  const p = kit.onWall(a, b), n = text.length, wide = high * 0.95;
+// Letters painted on a wall by a brush, one after the other along a curve.
+// place(t) gives [along the wall, height] for t from 0 to 1.
+export function curved(kit, text, a, b, place, high, { ink = "white", out = 0.06 } = {}) {
+  const p = kit.onWall(a, b), n = text.length;
   for (let i = 0; i < n; i++) {
     if (text[i] === " ") continue;
-    const [x, y] = place((i + 0.5) / n);
-    kit.letters(text[i], p(x - wide / 2, 0, 0).slice(0, 2), p(x + wide / 2, 0, 0).slice(0, 2), y, high, options);
+    const [x0, y0] = place(i / n), [x1, y1] = place((i + 1) / n), l = Math.hypot(x1 - x0, y1 - y0), up = [x0 - (y1 - y0) / l, y0 + (x1 - x0) / l];
+    onRoof(kit, text[i], p(x0, y0, out), p(x1, y1, out), p(...up, out), high, { ink });
   }
+}
+// The same on a straight line. a and b are the ends of the line on the wall.
+export function painted(kit, text, a, b, z, high, { ink = "white" } = {}) {
+  onRoof(kit, text, [...a, z], [...b, z], [...a, z + 1], high, { ink });
 }
 
 // Lettering painted on the slope of a roof, as if on boards that lie on it. a and b are
@@ -104,6 +109,8 @@ export function onRoof(kit, text, a, b, up, high, { ink = "white" } = {}) {
   for (let i = 0; i < n; i++) for (const [x0, y0, x1, y1] of STROKES[text[i]] ?? []) bar((i + 0.14 + 0.72 * x0) * cell, y0 * high, (i + 0.14 + 0.72 * x1) * cell, y1 * high, high * 0.17);
 }
 const STROKES = {
+  F: [[0, 0, 0, 1], [0, 1, 1, 1], [0, 0.5, 0.8, 0.5]], V: [[0, 1, 0.5, 0], [0.5, 0, 1, 1]], Z: [[0, 1, 1, 1], [1, 1, 0, 0], [0, 0, 1, 0]], J: [[1, 1, 1, 0.2], [1, 0.2, 0.8, 0], [0.8, 0, 0.2, 0], [0.2, 0, 0, 0.25]],
+  ".": [[0.4, 0.06, 0.6, 0.06]], "'": [[0.5, 1, 0.42, 0.72]], "-": [[0.15, 0.5, 0.85, 0.5]], "1": [[0.5, 0, 0.5, 1], [0.5, 1, 0.3, 0.8]],
   A: [[0, 0, 0.5, 1], [0.5, 1, 1, 0], [0.2, 0.36, 0.8, 0.36]], B: [[0, 0, 0, 1], [0, 1, 0.8, 1], [0, 0.5, 0.9, 0.5], [0, 0, 0.9, 0], [0.9, 0, 0.9, 0.5], [0.8, 0.5, 0.8, 1]],
   C: [[1, 0.85, 0.7, 1], [0.7, 1, 0.2, 1], [0.2, 1, 0, 0.75], [0, 0.75, 0, 0.25], [0, 0.25, 0.2, 0], [0.2, 0, 0.7, 0], [0.7, 0, 1, 0.15]], D: [[0, 0, 0, 1], [0, 1, 0.6, 1], [0.6, 1, 1, 0.7], [1, 0.7, 1, 0.3], [1, 0.3, 0.6, 0], [0.6, 0, 0, 0]],
   E: [[0, 0, 0, 1], [0, 1, 1, 1], [0, 0.5, 0.8, 0.5], [0, 0, 1, 0]], G: [[1, 0.85, 0.7, 1], [0.7, 1, 0.2, 1], [0.2, 1, 0, 0.75], [0, 0.75, 0, 0.25], [0, 0.25, 0.2, 0], [0.2, 0, 1, 0], [1, 0, 1, 0.45], [1, 0.45, 0.6, 0.45]],
@@ -173,6 +180,17 @@ export function shelter(kit, a, b, { z = 4, out = 3, drop = 0.6, every = 4, skin
         kit.post(q, floor, z - drop - 0.05, 0.17, "plain/" + trim);
         kit.beam(p(x, z - drop - 0.9, out - 0.3), p(x, z - drop * 0.7 - 0.15, out - 1.3), 0.1, 0.12, "plain/" + trim, { ends: false });
       } else kit.beam(p(x, z - out * 0.72 - 0.3, 0.05), p(x, z - drop - 0.15, out - 0.35), 0.11, 0.14, "plain/" + trim, { ends: false });
+    }
+  });
+}
+
+// Boxes, bales and barrels that wait on a wharf.
+export function cargo(kit, [u0, v0, u1, v1], count = 8) {
+  kit.fine(() => {
+    for (let i = 0; i < count; i++) {
+      const u = u0 + (u1 - u0) * kit.rand(), v = v0 + (v1 - v0) * kit.rand(), s = 0.5 + 0.5 * kit.rand();
+      if (kit.chance(0.45)) for (let k = 0; k < 3; k++) kit.lathe([u + k * 0.66, v], [[0.23, 0], [0.31, 0.42], [0.24, 0.84], [0.2, 0.82]], { sides: 8, skin: "boards/plank" });
+      else kit.box([u - s, v - s * 0.7, 0], [u + s, v + s * 0.7, s * 1.3], kit.pick(["boards/plank", "boards/weathered", "boards/plank"]));
     }
   });
 }
