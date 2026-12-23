@@ -84,6 +84,7 @@ export function power(kit, p) {
 export function carbarn(kit, p) {
   const { r, q, rand } = p, brick = r.walls === "brick", paint = rough(p, brick ? ["brick"] : ["barn", "cream", "grey", "weathered"]);
   const f = kit.facade({ on: skinOf(r) === "boards" ? "clapboard" : skinOf(r), paint, trim: brick ? "sandstone" : "white", window: brick ? "brick" : "mill", foot: "boards", lit: 0.2, corners: !brick });
+  p.main.flush = "front";
   const blocks = masses(p, { skin: "tarroof/tar", trim: f.trim, over: 0.25 }), m = blocks[0], n = Math.max(1, Math.round(q.w / 3.9)), high = m.high + (m.roof === "flat" ? 0.4 : m.rise * 0.7);
   kit.body(blocks, { dress: (s) => (s.main && s.mass === m ? null : { ...f, storeys: s.mass.storeys, first: s.mass.first, bays: Math.round(s.long / 4.5) }) });
   const a = [m.l, m.f - 0.03], b = [m.r, m.f - 0.03];
@@ -132,10 +133,10 @@ export function tank(kit, p) {
       kit.beam([...b, leg - 0.3], [a[0] * 1.2, a[1] * 1.2, z + 0.4], 0.06, 0.16, "timber/pile", { ends: false });
     }));
   }
-  kit.fine(() => {
+  if (!iron) kit.fine(() => {
     for (let i = 0; i < 6; i++) {
       const z = low + ((leg + high - low) * (i + 0.5)) / 6;
-      kit.lathe([0, 0], [[radius * 1.01, z - 0.05], [radius * 1.012, z + 0.05]], { sides: 18, skin: "plain/iron" });
+      kit.lathe([0, 0], [[radius + 0.02, z - 0.05], [radius + 0.02, z + 0.05]], { sides: 18, skin: "plain/iron" });
     }
   });
   kit.spire([0, 0], radius, leg + high, radius * (r.rise ? r.rise / radius : 0.45), { sides: 18, over: 0.2, bell: 0, skin: iron ? "tinroof/iron" : "roof/shingle", trim: "weathered", finial: 0.5 });

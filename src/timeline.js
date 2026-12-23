@@ -1,0 +1,138 @@
+import { FIRST, LAST, day, events, month, when, within } from "./time.js";
+
+const SPAN = LAST - FIRST, MONTH = 1 / 12;
+// The years run past at this pace. The first and last take a little longer to read.
+const PACE = 1.25;
+const NEAR = 130;
+
+const place = (year) => ((year - FIRST) / SPAN) * 100 + "%";
+const event = (year) => events.find((e) => Math.abs(e.at - year) < 0.005);
+export const words = (year) => (event(year) ? day(event(year).at) : month(year));
+// The next date of a step. Whole years stop at the events between them no more
+// than a clock does, but a step that ends beside one keeps to the months.
+export const step = (year, months) => within(year + months * MONTH);
+
+// The slider along the bottom of the walk.
+export function timeline({ photos, cameras = {}, position, reducedMotion }) {
+  const $ = (id) => document.getElementById(id);
+  const box = $("timeline"), slider = $("year"), play = $("play"), date = $("date");
+  let running = false, near = "";
+  slider.min = FIRST;
+  slider.max = LAST;
+
+  const marks = $("events");
+  for (const decade of [1860, 1870]) {
+    const mark = document.createElement("span");
+    mark.className = "decade";
+    mark.style.left = place(decade);
+    mark.textContent = decade;
+    marks.append(mark);
+  }
+  const buttons = events.map((e) => {
+    const b = document.createElement("button");
+    b.style.left = place(e.at);
+    b.title = e.about;
+    b.setAttribute("aria-label", e.about);
+    b.dataset.event = e.short.toLowerCase();
+    b.append(Object.assign(document.createElement("span"), { textContent: e.short }));
+    b.onclick = () => {
+      stop();
+      go(e.at);
+      b.blur();
+    };
+    marks.append(b);
+    return b;
+  });
+
+  function go(year, animate = true) {
+    when.set(year, { animate: animate && !reducedMotion.matches });
+  }
+  function stop() {
+    if (!running) return;
+    running = false;
+    show();
+  }
+  function show() {
+    const year = when.now, at = event(year), text = words(year);
+    if (document.activeElement !== slider || +slider.value !== year) slider.value = year;
+    slider.style.setProperty("--at", place(year));
+    slider.setAttribute("aria-valuetext", at ? `${text}, ${at.name}` : text);
+    date.firstChild.textContent = text;
+    date.lastChild.textContent = at ? at.name : "";
+    $("thisYear").textContent = Math.floor(year + 1e-9);
+    events.forEach((e, i) => buttons[i].toggleAttribute("aria-current", e === at));
+    play.classList.toggle("running", running);
+    play.setAttribute("aria-label", running ? "Stop the years" : "Run the years");
+    play.title = play.getAttribute("aria-label");
+  }
+  when.on(show);
+
+  // Dragging sets the date at once. A date close to an event falls into place there.
+  slider.oninput = () => {
+    stop();
+    const width = slider.clientWidth || 600, year = +slider.value;
+    const by = events.find((e) => Math.abs(e.at - year) * width < 5 * SPAN);
+    go(by ? by.at : year, false);
+  };
+  // Afterwards the arrow keys walk again. Whoever comes here by Tab moves the date with them.
+  slider.onpointerup = slider.onpointercancel = () => slider.blur();
+  slider.onkeydown = (e) => {
+    const months = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 60, PageDown: -60 }[e.key];
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "Escape") slider.blur();
+    else if (months) go(step(when.goal, months * (e.shiftKey ? 12 : 1)), false);
+    else if (e.key === "Home" || e.key === "End") go(e.key === "Home" ? FIRST : LAST);
+    else return;
+    stop();
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  play.onclick = () => {
+    running = !running;
+    if (running && when.now >= LAST) when.set(FIRST);
+    show();
+    play.blur();
+  };
+
+  return {
+    stop,
+    // [ and ] go back and on by a year, with shift by a month.
+    key(e) {
+      const way = { BracketLeft: -1, BracketRight: 1 }[e.code] ?? { "[": -1, "{": -1, "]": 1, "}": 1 }[e.key];
+      if (!way) return false;
+      stop();
+      go(step(when.goal, way * (e.shiftKey ? 1 : 12)));
+      return true;
+    },
+    run(dt) {
+      if (!running) return;
+      if (box.closest("[hidden]") || document.querySelector("main.photo, main.aboard")) return stop();
+      when.set(Math.min(LAST, when.now + PACE * Math.min(dt, 0.2)));
+      if (when.now >= LAST) stop();
+    },
+    // Marks above the line for the photographs taken close to where one stands.
+    draw() {
+      const { x, y } = position();
+      const list = photos.filter(({ cam }) => Math.hypot(cam[0] - x, cam[1] - y) < NEAR && cam[2] !== undefined);
+      const now = list.map((q) => q.letter).join();
+      if (now === near) return;
+      near = now;
+      $("taken").replaceChildren(...list.flatMap(({ letter }) => {
+        const shot = cameras[letter];
+        if (!Number.isFinite(shot?.best)) return [];
+        const [from, to] = (shot.taken ?? []).map((v) => within(v ?? shot.best)), nodes = [];
+        const tick = (cls, left, width) => {
+          const node = document.createElement("i");
+          node.className = cls;
+          node.style.left = left;
+          if (width) node.style.width = width;
+          nodes.push(node);
+        };
+        if (to > from) tick("range", place(from), ((to - from) / SPAN) * 100 + "%");
+        tick("best", place(within(shot.best)));
+        return nodes;
+      }));
+    },
+    show,
+  };
+}

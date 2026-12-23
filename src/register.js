@@ -3,6 +3,8 @@ import L from "leaflet";
 import { evidence } from "./buildings.js";
 import { researchFor, histories } from "./research.js";
 import { chapter, sourceLink } from "./researchPanel.js";
+import { lives } from "./lives.js";
+import { WALK, when } from "./time.js";
 
 const $=id=>document.getElementById(id);
 const palette={control:"#00605f",estimate:"#6243b4",review:"#af381e"};
@@ -15,7 +17,8 @@ function tag(name,text,cls=""){
 }
 export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
   const sites=inventory.concat(mill.early);
-  const active=s=>$("millPhase").value==="early" ? !mill.laterIds.includes(s.id) : !mill.early.includes(s);
+  // On the date of the walk the whole register, on any other what stood then.
+  const active=s=>when.now===WALK ? !mill.early.includes(s) : !s.life || lives.alive(lives.number(s.id));
   const index=$("ledger"), cards=$("entries"), detail=$("record");
   const places=$("placesOn"),lots=$("lotsOn"),title=$("atlasTitle");
   const layers=new Map();
@@ -125,7 +128,7 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
       else blocks.removeLayer(layer);
     }
     if(!subset.includes(selected)){selected=null;focus?.remove();renderDetail(null);}
-    $("siteCount").textContent=subset.length+" "+(subset.length===1?"site":"sites");
+    $("siteCount").textContent=subset.length+" "+(subset.length===1?"site":"sites")+(when.now===WALK?"":" in "+Math.floor(when.now));
     for(const site of [...subset].sort((a,b)=>Number(!!b.walk)-Number(!!a.walk)||(b.id>"S380"&&b.id<="S386")-(a.id>"S380"&&a.id<="S386")||a.name.localeCompare(b.name))){
       const b=tag("button",site.name);
       b.dataset.site=site.id;b.classList.toggle("current",selected===site);
@@ -167,7 +170,9 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
     $("siteKey").append(b);
     }
   }
-  $("millPhase").addEventListener("millchange",()=>{counts();filter(false)});
+  let shown=when.now;
+  function redate(){if(shown!==when.now){shown=when.now;counts();filter(false)}}
+  $("millPhase").addEventListener("millchange",redate);
   counts();
   filter(false);
   const params=new URLSearchParams(location.search);
@@ -176,5 +181,5 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
     const site=sites.find(s=>s.id===params.get("site"));
     if(site)select(site);
   }
-  return ()=>{if(selected&&!index.hidden)select(selected);else refit()};
+  return ()=>{redate();if(selected&&!index.hidden)select(selected);else refit()};
 }
