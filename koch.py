@@ -1,0 +1,205 @@
+"""Augustus Koch's bird's-eye view of Seattle, drawn about December 1890, tied to the map.
+
+    python3 koch.py crop 6500 4900 7700 5700 [plain]   part of the view with streets, later/records and the census
+    python3 koch.py around -315 -130 [120]             the part that shows a place in the scene, so many metres around
+    python3 koch.py where 7083 5458                    place in the scene of a point on the ground in the view
+    python3 koch.py pixel -314 -130                    pixel of a place on the ground
+    python3 koch.py ties                               how well the street corners agree, by region
+
+The view is in the Library of Congress, https://www.loc.gov/resource/g4284s.pm009750/.
+The scan is downloaded to build/koch/ and cut into tiles there. Pixels are those of the
+full scan, 15389 x 10416.
+"""
+from functools import lru_cache
+from math import hypot
+from pathlib import Path
+import json
+import subprocess
+import sys
+
+import numpy as np
+
+here = Path(__file__).resolve().parent
+folder = here/'koch'
+cache = here/'build/koch'
+SOURCE = 'https://tile.loc.gov/storage-services/service/gmd/gmd428/g4284/g4284s/pm009750.jp2'
+WIDE, HIGH, TILE = 15389, 10416, 1024
+
+
+def tiles():
+    """Cut the scan into squares, at full size and at a quarter of it."""
+    import cv2
+    if (cache/'done').exists():
+        return
+    cache.mkdir(parents=True, exist_ok=True)
+    source = cache/'koch.jp2'
+    if not source.exists():
+        part = cache/'koch.part'
+        subprocess.run(['curl', '-sfL', '-m', '600', '--retry', '3', '-o', part, SOURCE], check=True)
+        part.rename(source)
+    image = cv2.imread(str(source))
+    assert image is not None and image.shape == (HIGH, WIDE, 3), 'the scan is not the one expected'
+    for scale in (1, 4):
+        if scale > 1:
+            image = cv2.resize(image, None, fx=1/scale, fy=1/scale, interpolation=cv2.INTER_AREA)
+        for y in range(0, image.shape[0], TILE):
+            for x in range(0, image.shape[1], TILE):
+                cv2.imwrite(str(cache/f'{scale}_{x//TILE}_{y//TILE}.jpg'), image[y:y+TILE, x:x+TILE], [cv2.IMWRITE_JPEG_QUALITY, 94])
+    (cache/'done').touch()
+
+
+@lru_cache(40)
+def tile(scale, i, j):
+    import cv2
+    return cv2.imread(str(cache/f'{scale}_{i}_{j}.jpg'))
+
+
+def scan(x0, y0, x1, y1, scale=1):
+    """Pixels x0 to x1 and y0 to y1 of the view, or of the view at a quarter with scale=4."""
+    tiles()
+    x0, y0 = max(0, x0), max(0, y0)
+    rows = [np.hstack([tile(scale, i, j) for i in range(x0//TILE, min(WIDE//scale-1, x1-1)//TILE+1)]) for j in range(y0//TILE, min(HIGH//scale-1, y1-1)//TILE+1)]
+    a, b = x0//TILE*TILE, y0//TILE*TILE
+    return np.vstack(rows)[y0-b:y1-b, x0-a:x1-a]
+
+
+@lru_cache(None)
+def streets():
+    """Centre lines of 1891 by name: {"name", "modern", "points"}."""
+    return json.loads((folder/'streets.json').read_text())
+
+
+@lru_cache(None)
+def ties():
+    return json.loads((folder/'ties.json').read_text())
+
+
+def through(m, p):
+    p = np.reshape(np.asarray(p, float), (-1, 2))
+    q = np.c_[p, np.ones(len(p))]@m.T
+    return q[:, :2]/q[:, 2:]
+
+
+class Tie:
+    """A plane camera through the marked corners and a thin plate bent to meet them.
+    The plate is laid over the print, where a metre far off counts for less than one near by."""
+    def __init__(self, rows=None, stiff=.004):
+        import cv2
+        rows = ties() if rows is None else rows
+        self.town, self.print = (np.array([r[k] for r in rows], float) for k in ('at', 'px'))
+        core = np.array([r['region'] in PLANE for r in rows])
+        self.plane = cv2.findHomography(self.town[core], self.print[core], cv2.RANSAC, 80)[0]
+        self.back = np.linalg.inv(self.plane)
+        flat = through(self.plane, self.town)
+        self.bend = self.plate(flat/1000, self.print-flat, stiff)
+
+    @staticmethod
+    def kernel(p, q):
+        d = ((p[:, None]-q[None])**2).sum(2)
+        return d*np.log(d+1e-12)/2
+
+    def plate(self, at, gaps, stiff):
+        n = len(at)
+        side = np.c_[np.ones(n), at]
+        m = np.block([[self.kernel(at, at)+stiff*np.eye(n), side], [side.T, np.zeros((3, 3))]])
+        w = np.linalg.solve(m, np.vstack([gaps, np.zeros((3, 2))]))
+        return lambda p: self.kernel(p, at)@w[:n]+np.c_[np.ones(len(p)), p]@w[n:]
+
+    def pixel(self, p):
+        """Pixels of places on the ground."""
+        q = through(self.plane, p)
+        return q+self.bend(q/1000)
+
+    def place(self, q):
+        """Places on the ground of pixels."""
+        q = np.reshape(np.asarray(q, float), (-1, 2))
+        f = q-self.bend(q/1000)
+        for _ in range(40):
+            f = .3*f+.7*(q-self.bend(f/1000))
+        return through(self.back, f)
+
+
+PLANE = 'downtown', 'belltown', 'first hill', 'queen anne'
+
+
+@lru_cache(None)
+def tie():
+    return Tie()
+
+
+def label(image, text, spot, colour, size=.45):
+    import cv2
+    spot = tuple(int(v) for v in spot)
+    cv2.putText(image, text, spot, 0, size, (255, 255, 255), 3, cv2.LINE_AA)
+    cv2.putText(image, text, spot, 0, size, colour, 1, cv2.LINE_AA)
+
+
+def dense(line, step=12):
+    line = np.array(line, float)
+    return np.concatenate([a+(b-a)*np.linspace(0, 1, max(2, int(hypot(*(b-a))/step)))[:, None] for a, b in zip(line, line[1:])])
+
+
+def crop(x0, y0, x1, y1, plain=False, wide=1500):
+    """Enlarge a part of the view."""
+    import cv2
+    x0, y0, x1, y1 = max(0, x0), max(0, y0), min(WIDE, x1), min(HIGH, y1)
+    k = min(3, wide/(x1-x0))
+    part = scan(x0//4, y0//4, x1//4, y1//4, 4) if k < .25 else scan(x0, y0, x1, y1)
+    size = (round((x1-x0)*k), round((y1-y0)*k))
+    image = cv2.resize(part, size, interpolation=cv2.INTER_CUBIC if k > 1 else cv2.INTER_AREA)
+    at = lambda q: ((np.asarray(q)-(x0, y0))*k).round().astype(int)
+    if not plain:
+        for street in streets():
+            q = tie().pixel(dense(street['points']))
+            q[(abs(q) > 1e5).any(1)] = 1e5
+            for a in np.split(q, np.flatnonzero(np.hypot(*np.diff(q, axis=0).T) > 400)+1):
+                cv2.polylines(image, [at(a)], False, (60, 60, 255), 1, cv2.LINE_AA)
+            inside = q[(q > (x0+20, y0+20)).all(1) & (q < (x1-90, y1-10)).all(1)]
+            if len(inside):
+                label(image, street['name'], at(inside[len(inside)//2]), (0, 0, 220), .4)
+        for t in ties():
+            if x0 < t['px'][0] < x1 and y0 < t['px'][1] < y1:
+                cv2.circle(image, at(t['px']), 4, (0, 170, 255), 2, cv2.LINE_AA)
+    step = 100 if x1-x0 <= 2000 else 200
+    for v in range(-(-x0//step)*step, x1, step):
+        cv2.line(image, (int((v-x0)*k), 0), (int((v-x0)*k), 7), (0, 0, 0), 1)
+        label(image, str(v), ((v-x0)*k+2, 12), (0, 0, 0), .4)
+    for v in range(-(-y0//step)*step, y1, step):
+        cv2.line(image, (0, int((v-y0)*k)), (7, int((v-y0)*k)), (0, 0, 0), 1)
+        label(image, str(v), (2, (v-y0)*k-2), (0, 0, 0), .4)
+    return image
+
+
+def picture(name, *args):
+    import cv2
+    (here/'build/compare').mkdir(parents=True, exist_ok=True)
+    path = here/f'build/compare/{name}.jpg'
+    cv2.imwrite(str(path), crop(*args))
+    print(path)
+
+
+if __name__ == '__main__':
+    command, *rest = sys.argv[1:] or sys.exit(__doc__)
+    numbers = [float(v) for v in rest if v.lstrip('-').replace('.', '').isdigit()]
+    if command == 'crop':
+        spot = [int(v) for v in numbers]
+        picture('koch_'+'_'.join(map(str, spot)), *spot, 'plain' in rest)
+    elif command == 'around':
+        x, y, reach = (numbers+[100])[:3]
+        ring = tie().pixel([(x+reach*np.cos(t), y+reach*np.sin(t)) for t in np.linspace(0, 6.28, 24)])
+        a, b = ring.min(0).astype(int), ring.max(0).astype(int)
+        picture(f'koch_around_{x:.0f}_{y:.0f}', *a, *b, 'plain' in rest)
+    elif command == 'where':
+        print(tie().place(numbers).round(1).tolist())
+    elif command == 'pixel':
+        print(tie().pixel(numbers).round().astype(int).tolist())
+    elif command == 'ties':
+        off = {}
+        for i, r in enumerate(ties()):
+            gap = Tie(ties()[:i]+ties()[i+1:]).place(r['px'])[0]-r['at']
+            off.setdefault(r['region'], []).append((hypot(*gap), r['name']))
+        for region, gaps in off.items():
+            d = [g[0] for g in gaps]
+            print(f'{region:16} {len(d):4} corners, when left out: median {np.median(d):4.0f} m, worst {max(d):4.0f} m at {max(gaps)[1]}')
+    else:
+        sys.exit(__doc__)
