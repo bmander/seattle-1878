@@ -240,7 +240,6 @@ export function stream(viewer, info, invalidate, base, gables) {
 }
 export function extend(terrain, info, phase=0) {
   const early = !!(phase & GABLES);
-  const streets = info.outskirts.roads;
   const { xs, ys, docks, frontCut } = info, outland = terrain.outland;
   const overWater = (x,y) => x < frontCut[0] ||
     (x < frontCut[2] && y > frontCut[1] && y < frontCut[3]);
@@ -613,5 +612,5 @@ export function extend(terrain, info, phase=0) {
     }
     return true;
   }
-  return { height, valid, clear, local, onPier, nearCreek, streets, outland, planks, coalWharf };
+  return { height, valid, clear, local, onPier, nearCreek, outland, planks, coalWharf };
 }

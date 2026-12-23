@@ -8,7 +8,7 @@ import { buildingFaces, silhouette, outlines } from "./src/silhouette.js";
 import { frustum, photoLens, projectPoint, toWorld } from "./src/photoGeometry.js";
 import {pointTrips,onPoint} from "./src/peninsula.js";
 import { findPlace, landmarks, residences } from "./src/places.js";
-import { placeName } from "./src/placeName.js";
+import { nearestCorner, region } from "./src/placeName.js";
 import { nearRelief } from "./src/horizon.js";
 import { beacon } from "./src/beacon.js";
 import { lakeAt } from "./src/lakes.js";
@@ -726,15 +726,22 @@ for (const [kind, x, y] of map.foliage)
 }
 // Everything that is modelled can be walked to: the hills around the surveyed town, the shore and the wharves.
 {
-  const spots = [[400,-90,"First Hill"],[172,-230,"Sixth & Madison"],[-420,1200,"Belltown"],[140,-1700,"Beacon Hill"],[-40,-1480,"Beach below Beacon Hill"],
-    [281,1000,"Coal railway to Lake Union"],[-600,372.3,"Pike Street coal wharf"],[-400,326.8,"Coal incline at Pike"],
-    [-572.4,-545,"Harrington & Smith’s Wharf"],[-604.6,-586.2,"Wharf south of Washington Street"],[-462,-600,"Behind Commercial Street"],[-529.1,-607.3,"Wharf south of Washington Street"],
-    [-333,-340,"Beach below Front Street"],[-462,-925,"Plank street · South Second"]];
-  for (const [x, y, name] of spots) {
-    const h = world.height(x, y);
-    assert(world.valid(x, y) && Number.isFinite(h), `${name} is out of reach at ${[x, y]}`);
-    assert.equal(placeName({ x, y, z: h }, world), name);
+  const spots = [[400,-90,"First Hill","Near Eighth & Seneca"],[172,-230,"First Hill","Near Sixth & Madison"],[-420,1200,"Belltown","Near Second & Wall"],
+    [140,-1700,"Beacon Hill","South-east of South Sixth & Main"],[281,1000,"Woods toward Lake Union","North-east of Fifth & Lenora"],
+    [-600,372.3,"Waterfront","South of West & Virginia"],[-400,326.8,"Waterfront","Near Front & Pike"],
+    [-572.4,-545,"Waterfront","West of Commercial & Washington"],[-462,-600,"Waterfront","Near Commercial & Washington"],
+    [-333,-340,"Waterfront","Near Front & Marion"],[-462,-925,"South peninsula","Near South Second & King"],
+    [-209,540,"Denny Hill","Near Second & Stewart"],[-30,-20,"University Hill","Near Fourth & Seneca"]];
+  for (const [x, y, name, corner] of spots) {
+    assert(world.valid(x, y) && Number.isFinite(world.height(x, y)), `${name} is out of reach at ${[x, y]}`);
+    const { way, name: nearest } = nearestCorner({ x, y });
+    assert.deepEqual([region({ x, y }, world), `${way} ${nearest}`], [name, corner]);
   }
+  // Each corner has one name, and names the ground it stands on.
+  const corners = JSON.parse(fs.readFileSync("public/survey/corners.json", "utf8"));
+  assert.equal(new Set(corners.map((c) => c.name)).size, corners.length);
+  for (const { name, at: [x, y] } of corners) assert.deepEqual(nearestCorner({ x, y }), { way: "Near", name });
+  console.log("Verified", corners.length, "street corners");
   // The coal railway ends at Lake Union. One can stand on the shore and not in the water.
   {
     const union = map.lakes.find((l) => l.name === "Lake Union"), at = lakeAt(map.lakes);
