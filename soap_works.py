@@ -161,6 +161,9 @@ def build(t,frame,register,barrier,glass,walks):
  for q in [-2.64,0,2.64]:sash(q,4.37)
  for q in [-2.64,2.64]:sash(q,.9)
  doors(0,2.16,2.69)
+ for i in range(2):B(22,x,y-.15-i*.29,z-.17-.17*i,2.6,.29,.17)
+ for s in (-1,1):B(39,x+s*1.1,y-.24,z-.8,.18,.4,.63)
+ barrier(x,y-.3,2.6,.6)
  t.fittings.end()
  # Short plank paths on the lot frontage meet the Jackson approach at -224.
  # At -205 the terrain changes grids. The southern piece is in peninsula.py.

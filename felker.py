@@ -221,7 +221,8 @@ def build(t,frame,register,barrier,cp):
  block(west-1.65,south+2.52,3.3,4.45)
  stack_at(stack[0]-u,stack[1]-v,low+.3,stack[2],.387)
  for Q in [-1.9,1.9]:opening('E',T+Q,X+w/2,high-2.2,.64,1.04,lit=6)
- opening('W',north-1.5,X-w/2,foot+.05,.91,2.01,'door')
+ # AQ has a dark upright here that ends at -50.7.
+ opening('W',north-1.5,X-w/2,foot+.62,.91,2.01,'door')
  lod(1)
  # Pickets, hinged gate and loose wood pile visible to camera left.
  def fence(a,c,l,r,h):

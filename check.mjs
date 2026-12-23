@@ -645,16 +645,14 @@ console.log(map.tiles.length, "detail files decoded and validated");
   const roadway = ["S101", "S102", "S121", "S138", "S1541"];
   assert.deepEqual(ids("street").filter((id) => !roadway.includes(id)), [], "Buildings in a street");
   // Of about 170 doors without a way down, 170 bare wall ends and 450 windows cut by
-  // the ground in the first count, these are left. Most belong to sites that were
+  // the ground in the first count, these are left. They belong to sites that were
   // fitted to photographs. A new building must not add to them.
-  const most = { doors: 15, loft: 3, air: 74, windows: 10, sunk: 144 };
+  const most = { doors: 0, loft: 0, air: 1, windows: 3, sunk: 143 };
   for (const [kind, n] of Object.entries(most)) assert(of(kind).length <= n, `${of(kind).length} findings of the kind ${kind}, node standing.mjs ${kind} lists them`);
   // What houses.py builds stands on something, and one can leave it by the door.
   const drawn = new Set(map.inventory.filter((s) => s.record).map((s) => s.id));
   const own = (kind, least) => ids(kind).filter((id) => drawn.has(id) && of(kind).some((f) => f.id === id && f.size > least));
-  // S1688 and S1706 stand on piles over the beach.
-  assert.deepEqual(own("air", 0.3).filter((id) => !["S1688", "S1706"].includes(id)), [], "Walls in the air");
-  // S1066 and S1070 to S1072 have their floors half a metre over a deck.
+  assert.deepEqual(own("air", 0.3), [], "Walls in the air");
   assert.deepEqual(own("doors", 0.75), [], "Doors out of reach");
   console.log("Verified how", Object.keys(shapes).length, "buildings stand on the ground");
 }

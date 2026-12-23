@@ -82,8 +82,10 @@ def spit(u,v,end=352):
  land-=max(0,min(1,(-u-50)/7))*.36
  land+=min(1,abs(s-242)/12,max(0,(abs(u)-9)/10))*wiggle*.09
  # AL and AQ show the foot of the lean-to and the low shed behind the Felker
- # House about a metre below the street side of the yard.
- land-=max(0,min(1,(-u-42)/5,(s-313)/6))*(1-.3*max(0,min(1,(s-322)/16)))
+ # House about a metre below the street side of the yard. AQ has the west wall of
+ # the lean-to meet the ground at -50.7 over its whole length. In AL a post under
+ # the privy reaches below -51.3.
+ land-=max(0,min(1,(-u-42)/5,(s-309.5)/3.5))*(1-.1*max(0,min(1,(s-322)/16)))
  # The mapped Jackson lot and its shed occupy the east lip of the spit.
  # Taper the level yard back into the beach beyond the south fence.
  q=max(0,min(1,(u-97)/9,(v+276)/6,(-v-230)/11,(142-u)/4))
@@ -123,8 +125,8 @@ def schedule(cp):
  i,j,k=cp(56);r,s,q=cp(55)
  return [
  (407,'Commercial · house with a gallery',-19.3,-326.1,6.24,11.46,-pi/2,-50.3,-43.79,-46.26,1,'cottage','AL AQ',[],'AL and AQ agree on the west gable to about 5 pixels. A clapboard addition stands against it, and a gallery runs along the south side. The depth toward the street is estimated from the 1888 dwelling. Its presence in 1878 is uncertain.'),
- (408,'Felker yard · low board shed',-46.15,-334.8,5.1,7.7,0,-51.6,-48.55,-50.05,22,'lean','AL AQ',[],'Low gabled board shed at the foot of AL. Both side eaves are visible there, and the west side in AQ. Floor estimated.'),
- (409,'King approach · gabled board shed',-30.5,-325.4,5.2,4.9,-pi/2,-50.45,-46.72,-47.86,23,'lean','AQ AL',[],'Small gabled shed west of the white house in AL, with a lower annex on its west end. The gable also shows in AQ. It is a small outbuilding known only from these views of 1881 and 1883. The print of 1878 does not draw it.'),
+ (408,'Felker yard · low board shed',-46.15,-334.8,5.1,7.7,0,-51.45,-48.55,-50.05,22,'lean','AL AQ',[],'Low gabled board shed at the foot of AL. Both side eaves are visible there, and the west side in AQ. Floor estimated.'),
+ (409,'King approach · gabled board shed',-30.5,-325.4,5.2,4.9,-pi/2,-50.15,-46.72,-47.86,23,'lean','AQ AL',[],'Small gabled shed west of the white house in AL, with a lower annex on its west end. The gable also shows in AQ. The foot of its south wall is at 1143 in AL, height -50.2. It is a small outbuilding known only from these views of 1881 and 1883. The print of 1878 does not draw it.'),
  (410,'South end · shore store',-18,-350.1,9.35,14,-pi/2,-51.4,-44.6,-47.8,22,'stores','AQ',[],'Dark board building with its west gable toward the wharf in AQ. A small door and two windows are visible. AS of October 1880 shows planking and open deck here, and AL has open ground up to about 28 metres west of Commercial Street, so the store came after them. The place in depth and the length are estimated. Glover draws two long stores here in 1878.'),
   (411,'King Street · small board shed',12.1,-351.9,2.3,2.6,0,-51.16,-47.4,-48.65,22,'lean','AS',[],'Small shed with a gable to the south, behind the board shop in AS. It is known only from this view of October 1880.'),
   (413,'King Street · board shop',3.5,-348.9,7.95,12.3,pi/2-.05,-51.16,-45.8,-48.4,22,'shop','AS',[],'The dark board building at the left of AS. The roof has two strips of skylight and a stovepipe. Two tall windows face the pier. Glover draws a gabled barn here with a wide door toward Commercial. AS sees only a part of the west gable, and it is blank there.'),
@@ -388,6 +390,7 @@ def build(t,frame,register,barrier,cp,g):
    for j in range(ceil(d/2.9)+1):
     box(39,side*(r-.19),-s+j*d/ceil(d/2.9),fl-5.27,.22,.22,5.03)
    F(wall,p(-r,s*side,eave),p(0,s*side,ridge),p(r,s*side,eave))
+   if w>5:box(39,0,side*(s-.12),fl-5.27,.22,.22,5.03)
    for q in [-1,1]:
     box(trim,side*(r-.03),q*(s-.03),fl,.144,.147,eave-fl)
     pole(trim,(0,q*(s+.19),ridge),(side*(r+.26),q*(s+.19),eave-.12),.09,None,4)
@@ -517,6 +520,17 @@ def build(t,frame,register,barrier,cp,g):
      h0,h1=spring+sin(q0)*(cap-spring-.12),spring+sin(q1)*(cap-spring-.12)
      F(2,p(a+(c-a)*f0+dx,b+(d-b)*f0+dy,h0),p(a+(c-a)*f1+dx,b+(d-b)*f1+dy,h1),p(a+(c-a)*f1+dx,b+(d-b)*f1+dy,cap),p(a+(c-a)*f0+dx,b+(d-b)*f0+dy,cap))
    box(4,(a+c)/2,(b+d)/2,cap-.04,abs(c-a)+.22,abs(d-b)+.22,.14)
+  # The boards under the porch go down to the ground, and steps lead from its
+  # middle bay to the street. A shed hides both in AL, so they are guesses.
+  low=min(terrain(l-.1,V0+k*(V1-V0)/4) for k in range(5))
+  box(22,l+.05,(V0+V1)/2,low-.3,.1,V1-V0,foot-.85-low+.3)
+  for D in (V0+.05,V1-.05):box(22,(l+r)/2,D,low-.3,r-l,.1,foot-.85-low+.3)
+  V=(V0+V1)/2;low=terrain(l-1.9,V);n=ceil((foot-low)/.2)
+  for j in range(1,n):box(22,l-.27*(j-.5),V,foot-j*(foot-low)/n-.05,.29,1.5,.05)
+  for D in (V-.75,V+.75):
+   F(16,p(l,D,foot-.05),p(l,D,foot-.4),p(l-.27*(n-1),D,low-.1),p(l-.27*(n-1),D,low+.2))
+   F(16,p(l,D,foot-.05),p(l-.27*(n-1),D,low+.2),p(l-.27*(n-1),D,low-.1),p(l,D,foot-.4))
+  stop(l-.135*(n-1),V,.27*(n-1),1.5)
   F(15,p(l-.3,V0-.3,cap+.08),p(r,V0-.3,cap+.75),p(r,V1+.3,cap+.75),p(l-.3,V1+.3,cap+.08))
   for D in (V0,V1):F(2,p(l,D,cap+.1),p(r,D,cap+.1),p(r,D,cap+.72))
  # Small pitched west-facing sign, transcribed from the 1880 photograph.

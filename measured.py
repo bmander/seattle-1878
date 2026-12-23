@@ -532,7 +532,8 @@ def boards(t):
     for u in (-2,2):
         a.window(u,z+.6,.75,1.5,False,2,16,2,4,False)
         c.window(u,z+.6,.75,1.5,False,2,16,2,4,False)
-    b.door(0,z,22)
+    # The bank covers the sill, and the eave leaves the door this much room.
+    b.door(0,z+.16,22)
     for u in (-3.5,3.5):b.window(u,z+.6,.75,1.5,False,2,16,2,4,False)
     a.start()
     a.b(5,0,-.06,eave+.9,.7,.08,.8)

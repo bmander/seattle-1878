@@ -318,6 +318,9 @@ def house(t,n):
     elif n==477:
         for j in [-2.45,-.52,2.05]:opening(west,Y+j,floor+.84,.98,1.81,lit=j< -2)
         opening(west,Y+.83,floor+.04,.936,2.41,door=True)
+        # The fence of S hides the foot of this wall. The door is a metre above
+        # the strip behind the plank walk, so a flight of steps is assumed.
+        stairs(west,Y+.83,1.2)
         gallery(west,east,south-1.92,south,e+.09,e-.69,True,5)
         stairs(west,south-.96,1.46)
         opening(west+1.61,south,floor+.03,.96,2.27,True,True)

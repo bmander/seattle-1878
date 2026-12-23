@@ -119,7 +119,7 @@ def occupied(key, x, y, room=.4):
     return False
 
 
-def flight(on, x, y, top, frame, ground, free=lambda *_: True):
+def flight(on, x, y, top, frame, ground, free=lambda *_: True, most=22):
     """Steps from an edge down to the ground, or None if they would not fit."""
     base = {'on': on} if on else {}
     n, middle = 2, sum(x)/2
@@ -128,7 +128,7 @@ def flight(on, x, y, top, frame, ground, free=lambda *_: True):
         if g is None:
             return None
         n = max(1, ceil((top-g)/STEP))
-        if n > 22:
+        if n > most:
             return None
     if not all(free(*spot(base, frame, u, y-RUN*n*k/4-.1)) for k in range(5) for u in x):
         return None
@@ -165,6 +165,29 @@ def forward(row, made):
     return at
 
 
+def way_back(made, sill, frame, ground, free):
+    """A house on piles whose front looks out over the water has a second door in
+    the wall toward the shore, with a landing and steps down to the beach. Its
+    floor is higher than the wharves, and nothing else leads up to it."""
+    (l, r), (a, b) = made['body']['x'], made['body']['y']
+    sash = made.get('back sash 1', {}).get('at', [])
+    m = min(sash, key=lambda x: abs(x-(r-l)/2)) if sash else (r-l)/2
+    on, edge = [r, b, 180], -1.6
+    shore = lambda x, y: -54.8 if (z := ground(x, y)) is None else z
+    steps = flight(on, [m-.65, m+.65], edge, sill-.02, frame, shore, free, 34)
+    if not steps or steps['steps'] < 8 or ground(*spot(dict(on=on), frame, m, edge-RUN*steps['steps']-.1)) is None:
+        return
+    if sash:
+        made['back sash 1'].setdefault('heads', {})[sash.index(m)] = None
+    foot = min(shore(*spot(dict(on=on), frame, m, y)) for y in (edge, -.5))
+    made['back door'] = dict(kind='opening', on=on, x=[m-.5, m+.5], z=[sill, sill+2.1], door=True)
+    made['back landing'] = dict(kind='walls', on=on, x=[m-.75, m+.75], y=[edge, 0], z=[sill-.2, sill-.02], paint=16, trim=16, under='posts', foot=float(foot-.35))
+    made['back stairs'] = steps
+    if 'deck' in made:
+        out = made['deck']
+        out['under'], out['foot'] = 'posts', float(min(shore(*spot({}, frame, x, out['y'][0])) for x in out['x'])-.4)
+
+
 def settle(key, row, made, frame, ground):
     """Fit the pieces of a house to its ground. Only drawing changes."""
     walls = bodies(made)
@@ -195,6 +218,10 @@ def settle(key, row, made, frame, ground):
         k = bays['doors'][0]
         door = dict(x=bays['piers'][k-1:k+1], z=bays['z'])
         edge = min(edge, -.16)
+    if door and front == 'shop' and 'steps' in row and ground(*spot({}, frame, sum(door['x'])/2, -.5)) is None:
+        # Over the wharf there is no ground to fit. The boards lie on its deck.
+        sill = door['z'][0]
+        made['deck'] = dict(kind='walls', x=list(made['body']['x']), y=[-row['steps'], 0], z=[sill-.45, sill-.08], paint=16, trim=16, footing=False)
     if door and front not in OPEN:
         c, sill = sum(door['x'])/2, door['z'][0]
         here = ground(*spot({}, frame, c, base-.5))
@@ -251,6 +278,8 @@ def settle(key, row, made, frame, ground):
                     far = base-deep-.05
                     runs += [[[l+.06, edge+.06], [l+.06, far if way and way[2] < 0 else base-.05]], [[r-.06, edge+.06], [r-.06, far if way and way[2] > 0 else base-.05]]]
                     made['railing'] = dict(kind='railing', runs=[q for q in runs if hypot(q[0][0]-q[1][0], q[0][1]-q[1][1]) > .35], z=top)
+    if door and front == 'house' and 'piles' in made and 'stairs' not in made and made['body']['z'][0] > -51 and (here is None or sill-here > 2.4):
+        way_back(made, door['z'][0], frame, ground, free)
     porch = made.get('porch')
     if porch and not deck:
         from kit import kinds
