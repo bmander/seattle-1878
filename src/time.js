@@ -7,10 +7,10 @@ export const evening = (year) => year >= 1877.5 && year < 1879.5;
 
 // The dates that decide most lives, and the marks on the slider.
 export const events = [
-  { at: WALK, name: "The walk", short: "1878", about: "1 May 1878, the evening of the walk" },
+  { at: WALK, day: true, name: "The walk", short: "1878", about: "1 May 1878, the evening of the walk" },
   { at: 1884.6, name: "Map of 1884", short: "1884", about: "Sanborn map of August 1884" },
   { at: 1888.27, name: "Map of 1888", short: "1888", about: "Sanborn map of April 1888" },
-  { at: FIRE, name: "Great Fire", short: "Fire", about: "The Great Fire of 6 June 1889" },
+  { at: FIRE, day: true, name: "Great Fire", short: "Fire", about: "The Great Fire of 6 June 1889" },
   { at: 1890.95, name: "Koch’s view", short: "Koch", about: "Augustus Koch’s view, about December 1890" },
   { at: LAST, name: "Map of 1893", short: "1893", about: "Sanborn map of 1893" },
 ];
