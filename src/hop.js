@@ -23,8 +23,8 @@ export function walkHit(viewer, canvas, clientX, clientY) {
   const ray = aim(viewer, canvas, clientX, clientY), { scene } = viewer;
   const hits = [];
   for (const part of scene.children)
-    // The later town finds its own buildings, those of the date.
-    if (part !== viewer.later?.group)
+    // The later town finds its own buildings and streets, those of the date.
+    if (part !== viewer.later?.group && part !== viewer.later?.ground?.group)
       part.traverseVisible((mesh) => {
         if (!mesh.isMesh || !mesh.material.depthWrite || !mesh.layers.test(ray.layers)) return;
         mesh.raycast(ray, hits);
