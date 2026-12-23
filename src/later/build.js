@@ -163,7 +163,8 @@ export class Kit {
     this.base = { x, y, z };
     this.turned = { c: this.c, s: this.s };
     this.rand = chanceFrom(seed);
-    this.seed = Math.floor(this.rand() * 256);
+    this.seed = Math.floor(this.rand() * 32);
+    this.count = 0;
     this.life = (packYear(life[0]) | (packYear(life[1]) << 16)) >>> 0;
     this.terrain = ground;
     this.skins.clear();
@@ -224,7 +225,7 @@ export class Kit {
     const foot = Math.max(0, FOOTINGS.indexOf(q.foot ?? "stone"));
     const screen = q.pattern ? SCREENS.indexOf(q.pattern) : -1;
     words = {
-      look: (surface(q.on) | (paint(q.paint) << 8) | ((paint(q.trim ?? "white") | (foot << 5)) << 16) | ((q.seed ?? this.seed) << 24)) >>> 0,
+      look: (surface(q.on) | (paint(q.paint) << 8) | ((paint(q.trim ?? "white") | (foot << 5)) << 16) | (this.seed << 27)) >>> 0,
       bays: screen >= 0 ? screen : (byte(q.bays ?? 0) | (byte(q.storeys ?? 1) << 8) | (windowStyle(q.window ?? "none") << 16) | (windowStyle(q.top ?? q.window ?? "none") << 24)) >>> 0,
       rest: (byte((q.first ?? 0) * 20) | ((GROUNDS.indexOf(q.ground ?? "same") | (Math.min(15, Math.max(0, q.door ?? 15)) << 4)) << 8) | (flags << 16) | (byte((q.lit ?? 0) * 255) << 24)) >>> 0,
     };
@@ -320,7 +321,8 @@ export class Kit {
       lowB = Math.min(-0.15, Math.min(this.ground(...b), mid) - 0.25);
     }
     if (this.on) {
-      const k = this.skin(f), p = (x, y) => this.vertex(a[0] + ((b[0] - a[0]) * x) / wide, a[1] + ((b[1] - a[1]) * x) / wide, from + y, x, y, wide, high, k);
+      // Each wall has lamps of its own behind its windows.
+      const plain = this.skin(f), k = { ...plain, look: (plain.look | ((this.count++ & 7) << 24)) >>> 0 }, p = (x, y) => this.vertex(a[0] + ((b[0] - a[0]) * x) / wide, a[1] + ((b[1] - a[1]) * x) / wide, from + y, x, y, wide, high, k);
       const first = p(0, low);
       p(wide, lowB);
       if (top) for (const [x, y] of top) p(x, y);
@@ -390,7 +392,7 @@ export class Kit {
     }
     if (f.belts && f.storeys > 1) {
       const each = (high - f.first) / (f.storeys - 1);
-      for (let k = 1; k < f.storeys; k++) this.bar(p, 0, wide, f.first + (k - 1) * each - 0.03, f.first + (k - 1) * each + (masonry ? 0.2 : 0.17), masonry ? 0.1 : 0.05, masonry ? stone : trim, { ends: false });
+      for (let k = 1; k < f.storeys && f.first < high; k++) this.bar(p, 0, wide, f.first + (k - 1) * each - 0.03, f.first + (k - 1) * each + (masonry ? 0.2 : 0.17), masonry ? 0.1 : 0.05, masonry ? stone : trim, { ends: false });
     }
     if (f.ground === "shop") {
       const n = Math.max(1, Math.floor(wide / 4.6 + 0.5)), c = wide / n, g = f.storeys > 1 ? f.first : high;
@@ -404,8 +406,8 @@ export class Kit {
       this.bar(p, 0, wide, g - 0.12, g + 0.02, 0.26, trim);
     }
     if (f.ground === "arcade") {
-      const cell = wide / f.bays, g = f.storeys > 1 ? f.first : high;
-      for (let i = 0; i < f.bays; i++) this.arch(a, b, { at: (i + 0.5) * cell, wide: Math.min(4.4, cell - 0.95), high: g - 0.62, foot: from, thick: 0.62, out: 0.07, skin: stone });
+      const cell = wide / f.bays, g = f.storeys > 1 ? f.first : high, span = Math.min(4.4, cell - 0.95);
+      for (let i = 0; i < f.bays; i++) this.arch(a, b, { at: (i + 0.5) * cell, wide: span, high: g - 0.62, foot: from, thick: Math.min(0.62, (cell - span) / 2), out: 0.07, skin: masonry ? f.on + "/" + f.trim : stone });
     }
   }
   arch(a, b, { at, foot = 0, wide, high, thick = 0.4, out = 0.08, skin = "ashlar/sandstone", sides = 12, head }) {

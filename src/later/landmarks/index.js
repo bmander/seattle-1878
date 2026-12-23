@@ -17,6 +17,13 @@
 // Build with the sizes of the record where one can, so that the footprint, which decides
 // where one can walk, is that of the model.
 //
+// pioneer-building.js and queen-anne-school.js are worked examples, one of masonry and
+// one of wood. Say at the head of a file what is measured and what is a guess.
+//
+// kit.solid(u0, v0, u1, v1) closes a place outside the footprint to the walker, as under
+// a porch. veranda(), turret() and stack() do it by themselves. kit.ground(u, v) tells how
+// far the ground lies below the floor; walls that start at 0 reach down to it.
+//
 // Budget: up to 6,000 triangles for the shell and 40,000 for the detail inside kit.fine.
 // Look at it alone at later.html?model=pioneer-building&view=front (or corner, back,
 // left, right, above, street, far; or &az=30&el=10&dist=60, degrees from the front and

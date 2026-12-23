@@ -220,7 +220,7 @@ void main(){
  vec3 n=normalize(cross(dFdx(at),dFdy(at)));
  int s=int(kind.x+.5);
  vec2 q=wall.xy,fw=max(fwidth(q),vec2(1.e-4));
- float W=wall.z,H=wall.w,seed=kind.w;
+ float W=wall.z,H=wall.w,seed=kind.w,house=floor(seed/8.);
  int trimByte=int(kind.z+.5);
  vec3 paint=PAINTED[int(kind.y+.5)&31],trim=PAINTED[trimByte&31];
  int foot=trimByte>>5;
@@ -309,7 +309,7 @@ void main(){
  }else{
   bool upright=W>0.;
   int skinned=s;
-  float weather=.86+.2*noise(q*vec2(.72,.3)+seed)+.09*noise(at.xy*.53+at.z*2.1);
+  float weather=.86+.2*noise(q*vec2(.72,.3)+house)+.09*noise(at.xy*.53+at.z*2.1);
   float ns=plan.y,nb=plan.x,G=more.x*.05;
   int ground=int(more.y+.5)&15,mark=int(more.y+.5)>>4;
   bool gable=upright&&q.y>H,below=upright&&q.y<0.;
@@ -331,7 +331,7 @@ void main(){
   if(s==${S("roof")}||s==${S("slateroof")}||s==${S("tinroof")}||s==${S("tarroof")}){
    // Boards on the under side of the eaves.
    if(n.z<-.02){skinned=${S("deck")};paint=trim*.5;ao=.62;}
-   else paint*=.82+.5*hash(vec2(seed,7.));
+   else paint*=.82+.5*hash(vec2(house,7.));
   }
   paint=skin(skinned,q,fw,paint,seed,n,relief)*weather;
 
@@ -468,8 +468,8 @@ void main(){
     float phase=hash(vec2(seed+floor(phaseId*.5)*1.7,phaseId*.37+4.8));
     float chance=hash(vec2(phaseId*3.1+seed*1.3,seed*.7+floor(phaseId*.21)));
     float share=more.w/255.,lit=step(chance,door||wagon?share*.4:arcade?min(1.,share*1.4):share);
-    bool dark=hash(vec2(seed,2.6))<.45;
-    vec3 sash=dark?mix(vec3(.022,.03,.022),vec3(.1,.022,.018),step(.75,hash(vec2(seed,9.)))):trim*.86;
+    bool dark=hash(vec2(house,2.6))<.45;
+    vec3 sash=dark?mix(vec3(.022,.03,.022),vec3(.1,.022,.018),step(.75,hash(vec2(house,9.)))):trim*.86;
     // Hoods and rings first, then the hole in the wall.
     if(B.z>0.){
      float frame=under(sd-B.z,wide)*step(-.02,p.y);
@@ -514,9 +514,9 @@ void main(){
      vec2 uv=vec2(g.x/(2.*a)+.5,g.y/h);
      if(door){
       // Four panels, or glass above two, and a light over the door.
-      bool glazed=hash(vec2(seed,31.))<.6;
+      bool glazed=hash(vec2(house,31.))<.6;
       float leaf=min(${f(DOOR.h)},h-.3);
-      vec3 stain=hash(vec2(seed,17.))<.4?vec3(.14,.07,.038):hash(vec2(seed,18.))<.5?vec3(.03,.05,.034):trim*.6;
+      vec3 stain=hash(vec2(house,17.))<.4?vec3(.14,.07,.038):hash(vec2(house,18.))<.5?vec3(.03,.05,.034):trim*.6;
       body=stain*(.85+.25*noise(vec2(q.x*30.,q.y*2.)));
       float bar=span(g.y,leaf,leaf+.08,fw.y);
       vec2 cellAt=vec2(abs(g.x)-.23*a/.48,g.y);
