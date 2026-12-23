@@ -1,10 +1,10 @@
 {
 "roads": {
- "Fourth": ["Columbia", "Terrace"], "Fifth": ["Pine", [78.9, 48]], "Fifth 2": [[78.9, 48], [87.5, 36], [87.5, 5], [78.1, -10]], "Fifth 3": ["Terrace", [78.1, -10]], "Sixth": ["Pine", "Jefferson"], "Seventh": ["Pike", "Jefferson"],
+ "Fourth": ["Columbia", "Terrace"], "Fifth": ["Pine", [78.9, 48]], "Fifth 2": [[78.9, 48], [87.5, 36], [87.5, 5], [78.1, -10]], "Fifth 3": ["James", [78.1, -10]], "Fifth 4": ["Terrace", [75, -662]], "Sixth": ["Pine", "Jefferson"], "Seventh": ["Pike", "Jefferson"],
  "Eighth": ["Union", "James"], "Ninth": ["Seneca", "James"], "Tenth": ["Seneca", "Madison"],
  "Pine": ["Fifth", "Sixth"], "Pike": ["Fifth", "Seventh"], "Union": ["Fifth", "Eighth"], "University": ["Fifth", "Seventh"],
  "Seneca": ["Fifth", "Tenth"], "Spring": ["Fifth", "Tenth"], "Madison": ["Fifth", "Tenth"], "Marion": ["Fifth", "Ninth"],
- "Cherry": ["Fifth", "Ninth"], "James": ["Fifth", "Ninth"], "Jefferson": ["Fourth", "Eighth"],
+ "Cherry": ["Fifth", "Ninth"], "James": ["Fifth", "Ninth"], "Jefferson": ["Eighth", [59, -693]], "Jefferson 2": ["Fourth", [-15, -693]],
  "Front": ["Cedar", "Pine"], "West": ["Cedar", "Virginia"], "Second": ["Cedar", "Stewart"], "Third": ["Cedar", "Blanchard"],
  "Fourth 2": ["Cedar", "Bell"], "Fifth 2": ["Vine", "Bell"],
  "Virginia": ["West", "Second"], "Lenora": ["West", "Second"], "Blanchard": ["West", "Third"], "Bell": ["West", "Fifth"],
@@ -27,6 +27,8 @@
   [[-95, 446], [-128, 506], [-160, 575], [175, 473], [260, 440], [425, 340], [445, 160], [430, -10], [250, -30], [112, -30], [112, 118], [-25, 170], [-25, 400]]
  ],
  "thicket": [
+  [[128, -600], [121, -624], [98, -640], [73, -656], [49, -683], [46, -688], [30, -688], [24, -681], [52, -646], [78, -622], [97, -614], [112, -600]],
+  [[27, -698], [10, -709], [-9, -709], [-9, -698]],
   [[108, 176], [166, 172], [186, 120], [184, 62], [113, 62]]
  ]
 }

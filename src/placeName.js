@@ -13,6 +13,7 @@ export function region({ x, y }, terrain) {
   if (y > 352) return "Denny Hill";
   if (y > 199) return "Pike valley";
   if (y > -124) return x < -265 ? "Waterfront" : x > 155 && y < -40 ? "First Hill" : "University Hill";
+  if (terrain.inGulch(x, y)) return "The Gulch";
   if (v > -12) return northOfMill(x, y, u);
   return southOfMill(x, y, u, v, terrain);
 }
