@@ -46,7 +46,7 @@ def life(r):
         if not known:
             return far
         if len(known) == 1:
-            return known[0] if (r[bounds][0] is None) == (bounds == 'built') else far if bounds == 'gone' else known[0]
+            return far if bounds == 'gone' and r[bounds][1] is None else known[0]
         return sum(known)/2
     return when('start', 'built', -9e9), when('end', 'gone', 9e9)
 
@@ -124,6 +124,77 @@ def view(year, x0, y0, x1, y1):
         return (koch.tie().pixel(close)-(x0, y0))*k
     draw(image, to, year)
     return image
+
+
+def check():
+    """Print what looks wrong. True if anything is broken, not only odd."""
+    from shapely.geometry import LineString, Polygon
+    from shapely.strtree import STRtree
+    from shapely.ops import unary_union
+    rows, wrong, odd, seen = records(), [], [], set()
+    for r in rows:
+        i, bad = r['id'], lambda text: wrong.append(f"{r['id']}: {text}")
+        if i in seen:
+            bad('id twice')
+        seen.add(i)
+        for field in ('built', 'gone', 'why', 'sources', 'name', 'start'):
+            if field not in r:
+                bad(f'no {field}')
+        for field in ('built', 'gone'):
+            a, b = r[field]
+            if None not in (a, b) and a > b:
+                bad(f'{field} runs backwards')
+        start, end = r['start'], r.get('end')
+        inside = lambda t, pair: (pair[0] is None or t >= pair[0]) and (pair[1] is None or t <= pair[1])
+        if not inside(start, r['built']) or end is not None and (not inside(end, r['gone']) or end <= start):
+            bad('start or end outside its bounds')
+        if end is None and r['gone'][1] is not None:
+            bad('goes, but has no end')
+        p = shape(r)
+        if isinstance(r.get('level'), list) and len(r['level']) != len(p):
+            bad('levels do not match the points')
+        if r['kind'] == 'deck':
+            q = Polygon(p)
+            if not q.is_valid or not q.exterior.is_simple:
+                bad('outline crosses itself')
+            elif not q.exterior.is_ccw:
+                bad('outline runs clockwise')
+        elif not LineString(p).is_simple:
+            bad('line crosses itself')
+        elif len(p) > 2:
+            d = np.diff(p, axis=0)
+            turn = np.degrees(np.abs((np.diff(np.arctan2(d[:, 1], d[:, 0]))+np.pi) % (2*np.pi)-np.pi))
+            if turn.max() > 50:
+                k = int(turn.argmax())
+                odd.append(f"{i}: turns {turn.max():.0f} degrees at {p[k+1].round().tolist()}")
+    decks = [(r, Polygon(shape(r)).buffer(0)) for r in rows if r['kind'] == 'deck']
+    rails = [(r, LineString(shape(r))) for r in rows if r['kind'] == 'rail']
+    for n, (a, p) in enumerate(decks):
+        for b, q in decks[n+1:]:
+            if abs(a['level']-b['level']) < 3 and p.intersects(q) and max(a['start'], b['start']) < min(a.get('end') or 9e3, b.get('end') or 9e3):
+                area = p.intersection(q).area
+                if area > 2:
+                    wrong.append(f"{a['id']} and {b['id']} share {area:.0f} m²")
+    for r, line in rails:
+        if r.get('trestle') or 'level' not in r:
+            continue
+        when = r['start']+.01, 1893.5 if r.get('end') is None else r['end']-.01
+        for year in when:
+            under = unary_union([q for d, q in decks if stands(d, year) and abs(d['level']-np.mean(r['level'])) < 1.5])
+            off = line.difference(under.buffer(1))
+            if off.length > 5:
+                odd.append(f"{r['id']} in {year:.2f}: {off.length:.0f} m off any deck, about {np.round(off.interpolate(.5, normalized=True).coords[0]).tolist()}")
+    houses = [Polygon(np.reshape(t[2], (-1, 2))).buffer(-.6) for t in json.loads((here/'later/traced/1893.json').read_text())]
+    tree = STRtree(houses)
+    for r, line in rails:
+        if stands(r, 1893.5):
+            hits = [houses[k] for k in tree.query(line, 'intersects')]
+            deep = [h for h in hits if h.intersection(line).length > 1.5]
+            if deep:
+                odd.append(f"{r['id']}: through {len(deep)} buildings of 1893, first about {np.round(deep[0].centroid.coords[0]).tolist()}")
+    print(*(f'WRONG {t}' for t in wrong), *(f'look  {t}' for t in odd), sep='\n')
+    print(f'{len(decks)} decks, {len(rails)} rails: {len(wrong)} wrong, {len(odd)} to look at')
+    return bool(wrong)
 
 
 if __name__ == '__main__':
