@@ -191,7 +191,6 @@ for (const [kind, list] of faults) console.log(`${kind}: ${list.length}\n  ${[..
 assert(worst < 1.5e6, "Too much to draw");
 assert(!["no height", "off a wharf"].some((k) => faults.has(k)));
 const share = (kind) => (faults.get(kind)?.length ?? 0) / looked;
-console.log("shares", share("hole"), share("drawn elsewhere"));
 assert(share("hole") < 0.004 && share("drawn elsewhere") < 0.03, "Streets and faces do not agree");
 assert((faults.get("step")?.length ?? 0) <= walked / 400, "Too many steps in the streets");
 assert(SEA === -54.65);

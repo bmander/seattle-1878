@@ -12,6 +12,7 @@ export const M = { plank: 0, walk: 1, dirt: 2, brick: 3, path: 4, deck: 5, cross
 const LIFT = { plank: 0.055, dirt: 0.04, brick: 0.055, path: 0.03, gravel: 0.045 };
 const KERBED = 0.16;
 const RANK = { fill: 0, deck: 1e4, walk: 2e4, road: 3e4, cross: 4e4 };
+const WHARF = -51.6; // the decks of the waterfront
 const DIG = 2.4;
 const { min, max, abs, hypot, floor } = Math;
 const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
@@ -217,12 +218,12 @@ export function plan(records, ground) {
         if (from != null && to != null) z = from + (to - from) * t;
       }
     }
-    // Never into the bay, whatever the ground at the end of the line.
-    if (z !== null) z = max(z, SEA + 1.35);
+    // Never into the bay, whatever the ground at the end of the line. Planks lie no lower
+    // than the wharves they run between, though the printed heights are 1.5 m less there.
+    const low = way.surface === "path" ? -Infinity : way.surface === "plank" ? WHARF : SEA + 1.35;
+    if (z !== null) z = max(z, low, SEA + 1.35);
     // A survey says where the street was raised. Between its corners the ground may be higher.
     if (z !== null) return under === null ? z : max(z, way.profile ? graded(way, x, y, i, under) : under);
-    // Planks go on at the height of the wharves over the beach, and earth on a low fill.
-    const low = way.surface === "path" ? -Infinity : SEA + (way.surface === "plank" ? 3.2 : 1.35);
     if (under !== null) return max(low, way.profile ? graded(way, x, y, i, under) : under);
     return deckAt(x, y, way.start, way.end) ?? max(low, SEA + 1.35);
   }

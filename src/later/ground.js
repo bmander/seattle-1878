@@ -217,13 +217,14 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
 export { SEA };
 
 export { footing } from "./ground/walk.js";
-// The ground and the buildings as one thing for the viewer: the houses stand on it.
-export function join(ground, town) {
+// The ground, the buildings and the fleet as one thing for the viewer.
+export function join(ground, town, fleet) {
   return {
-    ...town, ground,
+    ...town, ground, fleet,
     update(pose, camera) {
       ground.update();
       town.update(pose, camera);
+      fleet?.update(undefined, camera);
     },
     pick(ray) {
       const a = town.pick(ray), b = ground.pick(ray);
@@ -233,6 +234,7 @@ export function join(ground, town) {
     dispose() {
       town.dispose();
       ground.dispose();
+      fleet?.dispose();
     },
   };
 }
