@@ -3385,14 +3385,14 @@
   "views": [
    "V"
   ],
-  "notes": "Peak at (520, 344) in V. Assumed local y of 375 m.",
+  "notes": "V shows its north gable of boards and a pale roof behind the orchard at Second and Pike. The orchard and its pickets stand in front of it, and the fence on Second meets its east side, so it stands about 35 m farther south than first drawn. V alone gives the line. The distance rests on the fence. The sides and the back are guesses.",
   "parts": [
    [
-    -234.62,
-    372.54,
-    3.48,
-    4.92,
-    3.14159
+    -223.84352,
+    336.4516,
+    4.7,
+    7.1,
+    3.17159
    ]
   ],
   "mesh": "town"
@@ -6432,7 +6432,7 @@
     0
    ]
   ],
-  "notes": "Only the rake reaches the edge of F. S supplies the rest of the front and its height relative to the northern shed.",
+  "notes": "Only the rake reaches the edge of F. S supplies the rest of the front and its height relative to the northern shed. S shows one window of six panes in it and no door.",
   "mesh": "town",
   "views": [
    "F",

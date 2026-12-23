@@ -246,8 +246,58 @@ def deckhouse(t, x, y, turn):
     t.chunk()
 
 
+# Single piles that S and F show in front of the sheds and in the cove north of
+# Marion: x, y and top. S has them at a lower tide. The line of each comes from
+# its picture. Its distance is that of the shed fronts, or of its foot in F.
+PILES = [(-351.6, -396.7, -52.2), (-351.2, -399.1, -48.9), (-351.2, -401.9, -51.4), (-351.2, -404.8, -50.2),
+         (-351.2, -406.8, -53.2), (-351.2, -407.6, -51.7), (-348.7, -409.9, -51.6), (-348.7, -412.7, -50.8),
+         (-352.0, -418.1, -51.1), (-364.9, -438.8, -52.0),
+         (-380.2, -294.8, -53.2), (-345.9, -275.0, -51.1), (-341.1, -279.8, -49.1), (-347.2, -292.4, -51.5),
+         (-351.5, -301.0, -51.2), (-353.0, -302.8, -51.5), (-347.4, -303.7, -51.3),
+         (-344.2, -286.5, -53.1), (-344.0, -287.9, -53.1), (-343.9, -288.7, -53.1)]
+# Logs on the beach and along the wall: ends and radius.
+LOGS = [((-335.6, -348.0, -54.1), (-337.7, -357.6, -54.2), .5),       # S 80 to 230, 805 to 825
+        ((-336.8, -359.5, -53.9), (-342.5, -361.6, -54.45), .74),     # S 225 to 260, a cut butt toward the water
+        ((-339.4, -349.8, -54.4), (-345.0, -351.6, -54.6), .5),       # S 60 to 85
+        ((-336.6, -250.5, -54.55), (-336.0, -257.5, -54.5), .3),      # F 205 to 335, 590 to 600
+        ((-335.6, -256.0, -54.5), (-334.9, -262.0, -54.55), .26)]
+
+
+def finds(t):
+    """Piles, timbers, a boat, a ladder and logs of the beach in S and F."""
+    rng = Random(18780610)
+    for x, y, top in PILES:
+        t.chunk()
+        r = rng.uniform(.17, .23)
+        t.pole(39, (x, y, -56.4), (x+rng.uniform(-.08, .08), y+rng.uniform(-.08, .08), top), r, r*.85, 7)
+    for p, q, r in LOGS:
+        t.chunk()
+        t.pole(22 if r > .4 else 39, p, q, r, r*.9, 9)
+    # Two long squared timbers, almost white, float in front of the sheds.
+    for x, a, b in ((-352.4, -389.5, -397.8), (-353.1, -396.8, -405.3)):
+        t.chunk()
+        t.box(2, x, (a+b)/2, WATER-.15, .55, a-b, .42)
+    x, y, n = hull(t, (-354.5, -406.0), (-354.7, -409.4), 1.3, .4, .18)
+    for k in (-.8, .5):
+        t.box(24, x+k, y, WATER+.26, .24, 1.05, .05)
+    t.rotate()
+    # A ladder and a case of boards lean on the log wall.
+    t.chunk()
+    foot, head = (-327.0, -368.6, -53.95), (-325.2, -369.25, -49.4)
+    for s in (-.21, .21):
+        t.pole(24, (foot[0], foot[1]+s, foot[2]), (head[0], head[1]+s, head[2]), .04, .04, 4)
+    for k in range(1, 15):
+        x, y, z = (a+(b-a)*k/15 for a, b in zip(foot, head))
+        t.pole(24, (x, y-.22, z), (x, y+.22, z), .025, .025, 4)
+    for k in range(6):
+        y = -370.25-.29*k
+        t.face(2 if k % 2 else 24, (-327.3, y-.27, -53.75), (-327.3, y, -53.75), (-326.4, y, -51.6), (-326.4, y-.27, -51.6))
+    t.chunk()
+
+
 def build(t):
     beach(t)
     opening(t)
     craft(t)
     rafts(t)
+    finds(t)

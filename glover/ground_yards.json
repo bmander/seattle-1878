@@ -36,13 +36,15 @@
  ],
  "landmarks": [
   {"name": "round tree on Front", "photo": "AY and W", "note": "A dense round crown, as tall as three houses. The sightlines of the two views cross here.", "rows": [["Maple", -289.0, 25.0, 20.5, 0]]},
-  {"name": "round tree below Seneca", "photo": "V", "note": "The largest tree of the view, in the lot below Seneca.", "rows": [["Maple", -147.1, -87.7, 14.3, 0]]},
+  {"name": "round tree below Seneca", "photo": "V and F", "note": "The largest tree of V, in the lot below Seneca. The sightlines of V and F cross here, and the heights agree.", "rows": [["Maple", -148.4, -77.7, 14.6, 0]]},
+  {"name": "trees in the line of Fourth below Seneca", "photo": "V", "note": "Two dark round trees with their feet in the grass, where the map has Fourth. No road runs there.", "rows": [["Maple", -21.8, -34.0, 3.9, 0], ["Maple", -20.5, -52.0, 5.5, 0]]},
+  {"name": "tree east of Second at Spring", "photo": "V and F", "note": "A smaller dark tree beside the large one. The two sightlines cross here, on the ground that V shows at its foot.", "rows": [["Maple", -168.6, -107.3, 12.6, 0]]},
   {"name": "old trees over the north bank", "photo": "AY", "note": "Two tall firs with bare lower trunks and some dead trunks stand against the sky. One view gives their line and height over the houses. Their distance is an estimate, chosen to keep them out of the streets and houses.", "rows": [["Fir", -357.7, 490.8, 59.3, 26.3], ["Fir", -320.9, 569.0, 50.9, 15.7], ["Snag", -298.7, 731.9, 35.9, 0.0], ["Snag", -279.6, 731.9, 32.7, 0.0], ["Snag", -263.5, 509.2, 20.7, 0.0], ["Snag", -258.9, 509.9, 16.5, 0.0], ["Snag", -253.8, 506.3, 30.7, 0.0], ["Snag", -240.9, 510.7, 37.0, 0.0], ["Snag", -219.2, 549.9, 14.5, 0.0], ["Snag", -216.9, 545.0, 21.2, 0.0], ["Snag", -262.3, 571.1, 28.9, 0.0], ["Snag", -259.8, 560.1, 17.9, 0.0], ["Snag", -242.1, 492.2, 33.4, 0.0]]}
  ],
  "skyline": {"photo": "AY", "note": "The edge of the northern hill against the sky, in pixels of the picture. Only dead trunks and the firs of the landmarks rise above it there. No tree of the generators may.", "points": [[0, 216], [80, 216], [90, 213], [100, 217], [117, 217], [119, 215], [136, 215], [147, 213], [157, 213], [163, 210], [170, 208], [180, 206], [190, 205], [196, 207], [206, 207], [214, 204]]},
  "groups": [
   {"name": "thicket on the north bluff", "photo": "AY", "note": "Close dark scrub covers the bank from the beach houses to the street.", "ring": [[-396, 345], [-372, 335], [-343, 322], [-337, 236], [-336, 196], [-351, 166], [-368, 160], [-384, 220], [-398, 280]], "step": 3.3, "mix": [["Brush", 0.62, 1.5, 3.2], ["Alder", 0.26, 3, 5.5]]},
-  {"name": "orchard at Second and Pike", "photo": "V", "note": "Small open trees in rows, inside the pickets.", "ring": [[-224, 328], [-252, 328], [-252, 361], [-222, 361]], "step": 4.2, "mix": [["Fruit", 0.9, 2.2, 3.3]]},
+  {"name": "orchard at Second and Pike", "photo": "V", "note": "Small open trees in rows, close together, inside the pickets. They stand in front of the barn and reach the fence on Second.", "ring": [[-221.3, 343], [-228, 330], [-252, 328], [-252, 363], [-221.3, 363]], "step": 3.5, "mix": [["Fruit", 0.95, 2.5, 3.6]]},
   {"name": "young firs of Denny Hill", "photo": "1882", "note": "The two plates of 1882 look over a close stand of firs, 3 to 7 m tall. They are drawn at the size of four years earlier. V and Peterson show no part of this ground.", "ring": [[-143, 566], [-128, 506], [-95, 446], [-72, 424], [-40, 397], [20, 395], [66, 419], [150, 418], [178, 470], [120, 560], [0, 596], [-100, 600]], "step": 3.6, "mix": [["Young", 0.86, 1.8, 4.8], ["Brush", 0.12, 0.8, 1.6]]},
   {"name": "firs north of the University", "photo": "1882", "note": "A close dark belt along Union, seen from Denny Hill.", "ring": [[62, 172], [108, 172], [168, 150], [174, 84], [124, 109], [109, 92], [100, 120], [62, 122]], "step": 3.7, "mix": [["Young", 0.82, 2.6, 5.4], ["Brush", 0.12, 1, 2]]},
   {"name": "firs below the University", "photo": "V and 1882", "note": "Low firs over the slope toward Third.", "ring": [[-56, 60], [-20, 96], [40, 62], [60, 120], [30, 166], [-52, 168]], "step": 4.8, "mix": [["Young", 0.78, 1.5, 3.6], ["Brush", 0.12, 0.8, 1.4]]},
@@ -109,6 +111,11 @@
   ["Fruit", -247.7, 134.5, 2.4], ["Fruit", -228.9, 9.5, 2.4],
   ["Maple", 149.5, -461.0, 13.2], ["Fruit", 193.5, -464.5, 6.5],
   ["Maple", 7.0, -211.0, 6.2], ["Maple", 7.0, -216.0, 7.0], ["Fruit", 46.0, -258.5, 3.2], ["Fruit", 46.0, -264.0, 3.2],
-  ["Maple", -154.5, -349.5, 10.5], ["Maple", -146.0, -304.3, 8.6]
+  ["Maple", -154.5, -349.5, 10.5], ["Maple", -146.0, -304.3, 8.6],
+  ["Maple", -290.5, -169.5, 9.6], ["Maple", -295.5, -175.0, 9.8], ["Maple", -291.0, -183.5, 9.6], ["Maple", -296.5, -182.5, 8.2], ["Maple", -295.8, -190.0, 9.0], ["Maple", -289.5, -191.0, 9.4],
+  ["Alder", -299.5, -169.0, 5.5], ["Alder", -300.0, -178.0, 5.2], ["Alder", -300.2, -186.5, 5.4], ["Alder", -299.8, -195.0, 5.2], ["Alder", -293.5, -196.5, 6.4],
+  ["Maple", -14.0, -59.5, 4.3], ["Maple", -32.0, -26.0, 2.8], ["Alder", -18.9, -74.0, 5.4], ["Maple", -18.9, -68.8, 2.8], ["Maple", -19.2, -79.0, 2.6],
+  ["Maple", -100.6, -48.2, 6.2], ["Maple", -96.4, -53.0, 5.0], ["Maple", -100.8, -54.5, 5.8], ["Maple", -95.6, -60.0, 3.7], ["Maple", -86.3, -150.8, 7.2], ["Alder", -79.5, -83.0, 4.7],
+  ["Alder", -328.0, 94.0, 7.0], ["Alder", -329.0, 100.5, 7.0], ["Alder", -328.5, 107.0, 6.5], ["Alder", -330.0, 113.5, 6.0], ["Maple", -256.8, 326.6, 3.8]
  ]
 }

@@ -122,24 +122,12 @@ def edges(t):
     kept, s.rng = s.rng, Random(187869)
     run(-231, -244.6, 1, 'rail', 1.05)          # A
     run(-291.5, -299, 16, 'picket', 1.1)        # G, before the stepped front
-    for a, b in ((-365.6, -373), (-374.6, -388)):
-        run(a, b, 1, 'boards', 1.5)             # G and S
-    run(-389.6, -396.5, 16, 'picket', 1.1)
-    run(-396.5, -401, 16, 'picket', 1.1)
+    # S and F, summer of 1878. A light rail between two houses, then no fence
+    # before the next two, then tight white boards and a weathered gate.
+    run(-359, -365.6, 22, 'rail', 1)
+    run(-382.2, -399.5, 1, 'boards', 1.45)
+    run(-399.7, -401.2, 22, 'boards', 1.35)
     s.rng = kept
-    # G has laths crossed over the south part of the boards.
-    for k in range(18):
-        y = -380+.444*-k
-        x, z = line(y), top_of(t, y)+1.5
-        t.chunk(x, y, 1)
-        for p, q in ((0, .42), (.42, 0)):
-            t.pole(1, (x, y, z+p), (x, y-.444, z+q), .024, None, 4)
-        if k % 9 == 0:
-            t.chunk()
-            t.box(1, x, y, z-.1, .1, .1, .62)
-    t.chunk()
-    t.face(54, (line(-380), -380, top_of(t, -380)+1.86), (line(-388), -388, top_of(t, -388)+1.86),
-           (line(-388), -388, top_of(t, -388)+1.95), (line(-380), -380, top_of(t, -380)+1.95), ao=1)
 
 
 def stepped(t):
