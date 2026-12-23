@@ -1,7 +1,7 @@
 // The west side of First Avenue, then Front Street, from Pioneer Place to Columbia Street:
 // Kline & Rosenberg's store, the Gordon Hardware Company, the Safe Deposit Building with
 // the Merchants National Bank, the Washington Building, the Union Block and the store of
-// Toklas, Singerman & Company, both the one of 1889 and 1890 and the one that burned.
+// Toklas, Singerman & Company.
 //
 // Footprints and storeys are those of the Sanborn map of 1893. The fronts follow Warner's
 // photographs, among them two taken from close by with a long plate. The heights are
@@ -9,7 +9,7 @@
 import { register } from "./index.js";
 import { arch, awning, ball, bend, capital, corners, course, front, open, panels, piece, piers, plainWalls, ring, roofs, sash, shop, slab, slab4, urn } from "./business-kit.js";
 
-const BRICK = "brick/brick", DARK = "brick/darkbrick", PINK = "brick/pinkbrick", STONE = "rustic/sandstone", GRANITE = "rustic/granite", TILE = "plain/terracotta", SMOOTH = "plain/sandstone", CREAM = "plain/cream";
+const BRICK = "brick/brick", DARK = "brick/darkbrick", PINK = "brick/pinkbrick", STONE = "rustic/sandstone", GRANITE = "rustic/granite", TILE = "plain/terracotta", SMOOTH = "plain/sandstone";
 const spot = (e, x, o = 0) => e.p(x, 0, o).slice(0, 2);
 const setup = (plan) => { const u = plan.q.w / 2, v = plan.q.d / 2; return [u, v, corners([-u, -v, u, v])]; };
 
@@ -187,51 +187,4 @@ register("toklas-singerman", (kit, record, plan) => {
   for (const v0 of [6, -3]) { kit.box([u - 0.6, v0 - 0.35, top - 0.8], [u + 0.1, v0 + 0.35, top + 0.9], BRICK); kit.lathe([u - 0.25, v0], [[0.42, top + 0.9], [0.22, top + 1.5], [0.02, top + 2.2]], { sides: 8, skin: SMOOTH }); }
   slab(kit, f.p, [[m - 2, top], [m + 2, top], [m + 2, top + 0.9], [m, top + 3.1], [m - 2, top + 0.9]], BRICK, { front: 0.12 });
   kit.fine(() => { for (const s of [-0.7, 0, 0.7]) kit.bar(f.p, m + s - 0.17, m + s + 0.17, top + 0.4, top + 1.6, 0.16, "plain/black"); for (const s of [-1, 1]) kit.beam(f.p(m, top + 3.1, 0.14), f.p(m + s * 2, top + 0.9, 0.14), 0.18, 0.22, SMOOTH); });
-});
-
-// ---- The store of Toklas, Singerman & Company that burned on June 6, 1889. Brick, much
-// carved stone, columns of iron in front of the plate glass, gables of three sizes.
-register("toklas-singerman-1887", (kit, record, plan) => {
-  const [u, v, path] = setup(plan), [a, b, c, d] = path, w = 2 * u, WHITE = "plain/cream";
-  const z = [0, 5.2, 9.6, 14], top = 15.4, more = { deep: 0.35, sill: WHITE, trim: "white" };
-  const two = (n, head = "low") => [open({ n, wide: 0.72, low: 0.6, top: 0.7, lintel: WHITE, lintelHigh: 0.22, ...more, panes: [2, 3], head: "flat" }), open({ n, wide: 0.72, low: 0.75, top: 0.85, head, ring: WHITE, thick: 0.24, ...more, panes: [2, 3] })];
-  const slim = () => [open({ wide: 0.62, low: 0.6, top: 0.7, lintel: WHITE, lintelHigh: 0.22, ...more, panes: [1, 3] }), open({ wide: 0.62, low: 0.75, top: 1.1, ...more, panes: [1, 2], lintel: WHITE })];
-  const s = shop({ trim: "black", lit: 0.9 }), cell = (long, up, out = 0) => [[long, out], { kind: "skip" }, ...up];
-  const f = front(kit, a, b, { z, skin: BRICK, cols: [cell(0.7, []), cell(3, two(1)), cell(1.7, slim(), 0.16), cell(0.6, []), cell(1.7, slim()), cell(2.8, two(1), 0.2), cell(1.7, slim()), cell(0.6, []), cell(3, two(1)), cell(1.8, slim(), 0.16), cell(3.2, two(1)), cell(0.8, [], 0.1)] });
-  // Below, plate glass from side to side.
-  front(kit, a, b, { z: [0, 5.2], skin: BRICK, trim: "cream", cols: [[1, s], [1, { ...s, door: 0 }], [1, s]] });
-  const dim = open({ wide: 0.3, low: 2.4, top: 1.3, ...more, panes: [1, 2] }), side = (n = 1) => [{ ...dim, n }, open({ n, wide: 0.5 + n * 0.05, low: 0.7, top: 0.8, ...more, lintel: WHITE }), open({ n, wide: 0.5 + n * 0.05, low: 0.75, top: 0.85, head: n > 1 ? "round" : "flat", ...more, lintel: n > 1 ? undefined : WHITE })];
-  const g = front(kit, b, c, { z, skin: BRICK, cols: [[0.7], [3, s, ...two(1)], [0.7], [3, ...side()], [0.5], [3, ...side()], [0.5], [2.6, ...side()], [0.5], [4.6, ...side(4)], [0.5], [2.6, ...side()], [0.5], [3, ...side()], [0.5], [3, ...side()], [0.6]] });
-  plainWalls(kit, path, [[2, 6], [3, 0]], z[3], { storeys: 3, first: 5.2 });
-  roofs(kit, path, z[3], top - z[3], { chimneys: [[-u + 0.6, 5], [3, v - 0.6]], lights: [[-3, 2, 3, 7]], hut: [5, 9] });
-  const line = [a, b, c];
-  course(kit, [a, b], 4.75, 0.45, 0.4, WHITE);
-  for (const y of [9.05, 9.5]) course(kit, line, y, 0.2, 0.12, WHITE);
-  kit.cornice(line, z[3] - 0.15, { high: 1.1, out: 0.45, skin: BRICK, style: "corbel", closed: false });
-  course(kit, line, top - 0.2, 0.25, 0.3, WHITE);
-  const gable = (x, half, y, high, out) => {
-    slab(kit, f.p, slab4(x - half, y, x + half, y + high * 0.45), WHITE, { front: out });
-    slab(kit, f.p, [[x - half - 0.2, y + high * 0.45], [x + half + 0.2, y + high * 0.45], [x, y + high]], WHITE, { front: out + 0.08 });
-    kit.fine(() => {
-      const r = half * 0.55, at = y + high * 0.25;
-      ring(kit, f.p, Array.from({ length: 9 }, (_, i) => [x - r * Math.cos((i * Math.PI) / 8), at + r * Math.sin((i * Math.PI) / 8)]), 0.16, WHITE, out + 0.12);
-      slab(kit, f.p, Array.from({ length: 9 }, (_, i) => [x + r * Math.cos((i * Math.PI) / 8), at + r * Math.sin((i * Math.PI) / 8)]), "plain/maroon", { front: out + 0.03, back: out - 0.05 });
-      for (const q of [-1, 1]) kit.bar(f.p, x + q * half - 0.16, x + q * half + 0.16, y - 0.7, y + high * 0.45, out + 0.1, WHITE);
-      kit.lathe(spot(f, x, out - 0.2), [[0.05, y + high - 0.1], [0.12, y + high + 0.2], [0.03, y + high + 0.5], [0.02, y + high + 1.2]], { sides: 6, skin: "plain/iron" });
-    });
-  };
-  const mid = (i) => (f.x[i] + f.x[i + 1]) / 2;
-  gable(mid(5), 1.35, 13.4, 3.9, 0.42), gable(mid(2), 0.75, 13.1, 2.5, 0.34), gable(mid(9), 0.8, 13.1, 2.7, 0.34);
-  const pier = (p, x, big = 1) => { kit.box([p[0] - 0.36 * big, p[1] - 0.36 * big, z[3]], [p[0] + 0.36 * big, p[1] + 0.36 * big, top + 1.1 * big], BRICK); kit.box([p[0] - 0.46 * big, p[1] - 0.46 * big, top + 1.1 * big], [p[0] + 0.46 * big, p[1] + 0.46 * big, top + 1.5 * big], WHITE); kit.hip([p[0] - 0.4 * big, p[1] - 0.4 * big, p[0] + 0.4 * big, p[1] + 0.4 * big], top + 1.5 * big, 0.4, { over: 0, skin: WHITE }); };
-  for (const x of [0.4, f.x[3] + 0.3, f.x[7] + 0.3]) pier([-u + x, -v + 0.25]);
-  pier([u - 0.35, -v + 0.35], 0, 1.5);
-  for (const y of [-v + 5, 3, 7, v - 0.4]) pier([u - 0.25, y]);
-  slab(kit, g.p, [[g.x[9], top], [g.x[10], top], [(g.x[9] + g.x[10]) / 2, top + 1.9]], BRICK, { front: 0.14 });
-  kit.fine(() => {
-    // Columns of iron in bundles, black, with rich heads.
-    for (const x of [0.35, f.x[3] + 0.3, f.x[7] + 0.3, w - 0.35]) { for (const s2 of [-0.16, 0.16]) kit.cylinder(spot(f, x + s2, 0.26), 0.7, 4.1, 0.12, 0.1, { sides: 8, skin: "plain/black", cap: false }); kit.bar(f.p, x - 0.36, x + 0.36, 0, 0.7, 0.45, "plain/black"); capital(kit, f.p, x, 4.1, 0.6, 0.95, 0.42, "plain/black"); }
-    for (const [e, list] of [[f, [0, 3, 7, 11]], [g, [0, 2, 4, 6, 8, 10, 12, 14, 16]]]) for (const i of list) kit.bar(e.p, e.x[i] + 0.06, e.x[i + 1] - 0.06, 5.3, z[3], 0.2, BRICK), kit.bar(e.p, e.x[i], e.x[i + 1], 9, 9.75, 0.28, WHITE), kit.bar(e.p, e.x[i], e.x[i + 1], 12.4, 12.8, 0.28, WHITE);
-    for (const y of [5.4, 9.85]) for (const i of [1, 5, 8, 10]) panels(kit, f.p, f.x[i] + 0.2, f.x[i + 1] - 0.2, y, y + 0.3, { every: 0.35, skin: DARK });
-    kit.rail(a, b, top + 0.05, { high: 0.35, pattern: "cresting", skin: "iron" });
-  });
 });
