@@ -114,6 +114,18 @@ def ground(year, x0, y0, x1, y1, south=False, wide=1500, bare=False, step=None):
     return image
 
 
+def view(year, x0, y0, x1, y1):
+    """A part of Koch's view with the records on it. The tie is for the ground: a deck lies a few pixels higher."""
+    import koch
+    image = koch.crop(x0, y0, x1, y1, True)
+    k = image.shape[1]/(x1-x0)
+    def to(p):
+        close = np.concatenate([a+(b-a)*np.linspace(0, 1, 2)[:, None] for a, b in zip(p, p[1:])] or [p])
+        return (koch.tie().pixel(close)-(x0, y0))*k
+    draw(image, to, year)
+    return image
+
+
 if __name__ == '__main__':
     command, *rest = sys.argv[1:] or ['check']
     words = [w for w in rest if not w.lstrip('-').replace('.', '').isdigit()]
@@ -124,3 +136,11 @@ if __name__ == '__main__':
     if command == 'look':
         cv2.imwrite(str(out), ground(int(numbers[0]), *numbers[1:5], south='south' in words, bare='bare' in words, wide=int(numbers[5]) if len(numbers) > 5 else 1500))
         print(out)
+    elif command == 'koch':
+        year, *spot = numbers
+        cv2.imwrite(str(out), view(year, *map(int, spot[:4])))
+        print(out)
+    elif command == 'check':
+        sys.exit(1 if check() else 0)
+    else:
+        sys.exit(__doc__)
