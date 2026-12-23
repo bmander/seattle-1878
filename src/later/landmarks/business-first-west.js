@@ -24,7 +24,8 @@ register("safe-deposit-building", (kit, record, plan) => {
   plainWalls(kit, path, [[1, 7], [2, 3], [3, 7]], z[6], { storeys: 7, first: 5, skin: PINK });
   roofs(kit, path, z[6], top - z[6], { skin: BRICK, chimneys: [[-u + 0.6, 3], [u - 0.6, 9]], lights: [[0, 3, 2, 6]] });
   // Bare brick over the neighbours, with the painted boards that made it a landmark.
-  for (const [p, q, words] of [[d, a, "SAFE DEPOSIT CO.  MERCHANTS NATIONAL BANK."], [b, c, "STEWART & HOLMES DRUG CO."]]) kit.letters(words, p, q, top - 1.95, 1.5, { ink: "white", board: "brown", out: 0.06, font: 1, fill: 0.96 });
+  kit.letters("MERCHANTS NATIONAL BANK.", kit.onWall(d, a)(5, 0, 0).slice(0, 2), a, top - 2, 1.6, { ink: "white", board: "black", out: 0.06, font: 1, fill: 0.96 });
+  for (const [i, words] of ["DRUG CO.", "& HOLMES", "STEWART"].entries()) kit.letters(words, kit.onWall(b, c)(1, 0, 0).slice(0, 2), kit.onWall(b, c)(8, 0, 0).slice(0, 2), 25.4 + i * 1.3, 1.2, { ink: "black", board: "white", out: 0.06, font: 1, fill: 0.9 });
   kit.fine(() => {
     const p = f.p, m = u;
     // Stones of the arch and the columns inside it.
@@ -86,15 +87,15 @@ register("gordon-hardware", (kit, record, plan) => {
 // ---- Kline & Rosenberg, clothiers: a painted front of iron with columns and thin arches.
 register("kline-rosenberg", (kit, record, plan) => {
   const [u, v, path] = setup(plan), [a, b, c, d] = path, w = 2 * u, IRON = "castiron/buff";
-  const z = [0, 4.6, 8.2, 12, 15.4], top = 16.2, more = { trim: "brown", deep: 0.3, low: 0.7, top: 0.6 };
+  const z = [0, 3.9, 6.9, 10.5, 13.6], top = 14.4, more = { trim: "brown", deep: 0.3, low: 0.5, top: 0.6 };
   const f = front(kit, a, b, { z, skin: IRON, cols: [[0.4], ...[0, 1].flatMap(() => [[4.2, shop({ trim: "olive" }), open({ n: 2, wide: 0.84, ...more }), arch({ n: 2, wide: 0.8, ...more, ring: "plain/buff", thick: 0.16, panes: [1, 2] }), open({ n: 4, wide: 0.7, ...more, head: "round", ring: "plain/buff", thick: 0.14 })], [0.4]])] });
-  plainWalls(kit, path, [[1, 0], [2, 3], [3, 0]], z[4], { storeys: 4, first: 4.6 });
+  plainWalls(kit, path, [[1, 0], [2, 3], [3, 0]], z[4], { storeys: 4, first: 3.9 });
   roofs(kit, path, z[4], top - z[4], { chimneys: [[-u + 0.6, 4]], lights: [[0, 2, 2, 5]] });
   for (const y of z.slice(1, 4)) kit.cornice([a, b], y - 0.45, { high: 0.55, out: 0.3, skin: "plain/buff", style: "dentil", closed: false });
   kit.cornice([a, b], z[4] - 0.1, { high: 0.9, out: 0.5, skin: "plain/buff", style: "bracket", every: 0.6, closed: false });
   kit.letters("KLINE & ROSENBERG", a, b, top, 1.7, { ink: "white", board: "slate", out: 0.05, font: 1 });
   kit.quad([...b, top], [...a, top], [...a, top + 1.7], [...b, top + 1.7], "boards/weathered");
-  kit.fine(() => { for (const i of [0, 2, 4]) for (const [y0, y1] of [[4.7, 7.6], [8.3, 11.4], [12.1, 15.2]]) { const x = (f.x[i] + f.x[i + 1]) / 2; kit.cylinder(spot(f, x, 0.12), y0, y1, 0.17, 0.15, { sides: 10, skin: "plain/buff", cap: false }); kit.bar(f.p, x - 0.24, x + 0.24, y1 - 0.1, y1 + 0.2, 0.34, "plain/buff"); } });
+  kit.fine(() => { for (const i of [0, 2, 4]) for (const [y0, y1] of [[4, 6.2], [7, 9.8], [10.6, 13.1]]) { const x = (f.x[i] + f.x[i + 1]) / 2; kit.cylinder(spot(f, x, 0.12), y0, y1, 0.17, 0.15, { sides: 10, skin: "plain/buff", cap: false }); kit.bar(f.p, x - 0.24, x + 0.24, y1 - 0.1, y1 + 0.2, 0.34, "plain/buff"); } });
 });
 
 // ---- Washington Building, six storeys: a wide arch on each side of narrow lights.
@@ -154,7 +155,7 @@ register("union-block", (kit, record, plan) => {
     // The hoods of the windows lean out like small eaves.
     for (const [s, e, n] of [[f.x[5], f.x[6], 3], [f.x[7], f.x[8], 1], [f.x[9], f.x[10], 3]]) for (let k = 0; k < n; k++) { const x = s + ((e - s) * (k + 0.5)) / n; for (const y of [8.55, 12.55]) kit.quad(f.p(x - 0.62, y, 0.28), f.p(x + 0.62, y, 0.28), f.p(x + 0.5, y + 0.25, 0.02), f.p(x - 0.5, y + 0.25, 0.02), SMOOTH); }
     kit.sign("UNION BLOCK", spot(f, f.x[7] - 0.4), spot(f, f.x[8] + 0.4), 4.15, 0.36, { out: 0.2 });
-    kit.sign("ALBERT HANSEN JEWELER", spot(f, 0.8), spot(f, f.x[4] - 0.2), 12.9, 0.62, { out: 0.34 });
+    for (const [i, words] of ["JEWELRY FACTORY.", "ALBERT HANSEN'S"].entries()) kit.sign(words, spot(f, 0.6), spot(f, f.x[4]), 12.45 + i * 0.72, 0.7, { ink: "black", board: "white", out: 0.42 });
   });
 });
 
