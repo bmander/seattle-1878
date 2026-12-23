@@ -27,9 +27,9 @@ VESSELS = {
     # W, 1700 to 2060 px. Three masts, the last close to the second.
     'bark near Seneca': ('ship', (-462.1, -91.8), (-419.3, -103.9), dict(
         beam=8.6, deck=4.4, masts=((.84, 33), (.5, 35), (.29, 28)), square=(0, 1), yards=(.38, .6, .8), seen='W')),
-    'ship south of the Pike Street coal wharf': ('ship', (-661.4, 374.6), (-708.9, 390.1), dict(
+    'ship south of the Pike Street coal wharf': ('ship', (-558.3, 273.4), (-608.3, 276.0), dict(
         beam=9, deck=4.6, masts=((.8, 34), (.53, 36), (.26, 32)), square=(0, 1, 2), yards=(.38, .6, .8))),
-    'ship north of the Pike Street coal wharf': ('ship', (-641.3, 401.2), (-684.1, 415.1), dict(
+    'ship north of the Pike Street coal wharf': ('ship', (-550.7, 304.7), (-595.4, 307.0), dict(
         beam=8.6, deck=4.4, masts=((.8, 31), (.53, 33), (.26, 28)), square=(0, 1), yards=(.38, .6, .8))),
     'ship at anchor': ('ship', (-607, -264), (-649, -239), dict(
         beam=8.8, deck=4.6, masts=((.8, 34), (.53, 36), (.26, 32)), square=(0, 1, 2), yards=(.38, .6, .8))),
@@ -672,7 +672,7 @@ def build(t, place):
     line = Track(trestle)
     train(t, line, line.arc[-1]-130, 4, WALK, taken, coach)
     # Coal cars with small roofs on the wharf at Pike.
-    follow(t, Track(pike), 150, 5, WALK, taken, roof=True)
+    follow(t, Track(pike), 95, 5, WALK, taken, roof=True)
     t.mask = 0
     t.home = 'base'
     t.chunk()

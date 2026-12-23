@@ -2604,8 +2604,8 @@
    },
    "boxes": [],
    "obstacles": [
-    3821,
-    3823
+    3820,
+    3822
    ],
    "name": "Frye barn",
    "walk": "marion4",
@@ -2839,8 +2839,8 @@
    },
    "boxes": [],
    "obstacles": [
-    3823,
-    3824
+    3822,
+    3823
    ],
    "name": "Frye home",
    "walk": "marion6",
@@ -3179,8 +3179,8 @@
    },
    "boxes": [],
    "obstacles": [
-    3824,
-    3838
+    3823,
+    3837
    ],
    "name": "House 6",
    "walk": "marion7",
@@ -3434,8 +3434,8 @@
    },
    "boxes": [],
    "obstacles": [
-    3838,
-    3839
+    3837,
+    3838
    ],
    "name": "First gable south of Marion",
    "walk": "marion68",

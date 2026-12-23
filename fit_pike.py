@@ -2,6 +2,7 @@
 
     python3 fit_pike.py                 solve the camera and write its record
     python3 fit_pike.py detail.jpg      also make the scan again from the print below
+    python3 fit_pike.py wharf           only place the wharf by B and BB
 
 The camera is the third one of fit_belltown.py. Its picks were read on the whole
 picture, 769 x 349, at digitalcollections.lib.washington.edu/digital/collection/hester/id/121
@@ -36,9 +37,21 @@ SIZE = 1564, 408            # of the scan
 FOCAL = 4.18                # of the scan, as a multiple of that of the whole picture
 ENDS = {'P': 'peak', 'Wr': 'west end of the ridge', 'Er': 'east end of the ridge',
         'Sr': 'south end of the ridge', 'Nr': 'north end of the ridge'}
-# Ends of the wharf: pixels of the detail and of B, both read by eye. At the outer end
-# that is the top of the last pile here and the top of the bunker in B.
-WHARF = {'outer end': ((127, 345), (890, 322)), 'shore end': ((668, 320), (1350, 345))}
+# The wharf in B, in pixels: the posts of the high trestle, numbered from the bunker shoreward.
+# One is hidden by a pile driver.
+BENTS = {0: 1043, 1: 1063.7, 2: 1085.8, 4: 1128.7, 5: 1148.3, 6: 1170, 7: 1192, 8: 1213.7, 9: 1235.3, 10: 1257.5,
+         11: 1279.7, 12: 1301.7, 13: 1324.7, 14: 1347.7, 15: 1370.8}
+TRACK = [(1030, 316.7), (1090, 316.7), (1310, 315.8), (1376, 315.5)]    # stringers under the rails
+DECK = [(1040, 343), (1128.7, 340.8), (1279.7, 340.3), (1347.7, 338)]   # low deck
+BUNKER = 892, 1027.8                                                    # its two ends
+SLOPE = [(1500, 288.1), (1530, 273.1), (1546.2, 268.1), (1585, 249.8)]  # rail of the incline
+RAIL = 1.1                                                              # its height, a guess
+# The same in BB: heads of the piles, and a piece of the high trestle that still stood ashore.
+HEADS = [(170, 320), (360, 316), (470, 312), (600, 307.5), (640, 306)]
+BEAM = [(697, 271), (765, 271)]
+LAST = 652, 765             # shoreward ends of the piles and of the beam. B has them at bent 14 and the foot of the incline
+OUTER = 124, 31             # the last pile of the row, and of three that stood alone beyond it
+FRONT = -325.6, 324.5       # where the print leads the track over Front
 here = Path(__file__).resolve().parent
 survey = here/'public/survey'
 GRID = np.array([[cos(radians(32.5)), sin(radians(32.5)), 0], [-sin(radians(32.5)), cos(radians(32.5)), 0], [0, 0, 1]])
@@ -119,7 +132,7 @@ def record(q, axes, houses):
         window=dict(captured_at_lower='1880-01-01', captured_at_upper='1882-12-31'), dated='about 1881',
         library='UW Libraries, Hester 121 · detail from Paul Dorpat', source='https://pauldorpat.com/pikepier-ruins-c1881-web-2/',
         notes='The bare piles at the left are what remained of the coal wharf and its bunker by about 1881. The picture was taken '
-              'from the King Street wharf that replaced it. The walk shows it whole, as Glover drew it in 1878. For the bunker '
+              'from the King Street wharf that replaced it. The walk shows it whole, placed by this picture and B. For the bunker '
               'standing, open B and look behind the steamer. The camera was fitted with the roofs above the shore, '
               'so their errors do not test it independently.',
         cam=[float(v) for v in q[:3]], axes=axes.tolist(), lat=float(47.60791294304874+north/111182),
@@ -128,24 +141,84 @@ def record(q, axes, houses):
         rms=float(np.sqrt(np.mean([m['err']**2 for m in marks]))), marks=marks)
 
 
-def wharf(q):
-    """Where the ends of the wharf cross in this view and in B, against the model."""
+def camera(letter, turn=(0, 0, 0), up=0):
+    """Pixels of points in a photograph, after a small turn of the camera and a lift."""
+    from scipy.spatial.transform import Rotation
     from viewfinder import photos, sizes
-    b, (w, h) = photos['B'], sizes['B']
-    ends = {}
-    for name, (here_, there) in WHARF.items():
-        x, y, z = np.linalg.solve(MATCH, [*here_, 1])
-        sw, sh = shore.SIZE['shore']
-        d = np.array([x/z-sw/2, sh/2-y/z, np.exp(q[6])])@np.array(shore.basis(q))
-        e = np.array([there[0]-w/2, h/2-there[1], w/(2*np.tan(np.radians(b['fov']/2)))])@np.array(b['axes'])
-        s, t = np.linalg.solve(np.c_[d[:2], -e[:2]], np.array(b['cam'][:2])-q[:2])
-        ends[name] = q[:3]+s*d
-        print(f'{name}: {ends[name][0]:.0f} {ends[name][1]:.0f}, at {ends[name][2]:.1f} m here and {b["cam"][2]+t*e[2]:.1f} m in B')
-    a, b = ends.values()
-    print(f'about {np.hypot(*(a-b)[:2]):.0f} m between them. The model runs {coal_wharf._n:.0f} m, from {coal_wharf.SHORE} to {coal_wharf.END}')
+    p, (w, h) = photos[letter], sizes[letter]
+    axes, f = Rotation.from_rotvec(turn).as_matrix()@np.array(p['axes']), w/(2*np.tan(np.radians(p['fov']/2)))
+
+    def project(point):
+        x, y, z = axes@(np.asarray(point, float)-p['cam']-[0, 0, up])
+        return np.array([w/2+f*x/z, h/2-f*y/z])
+
+    def ray(u, v):
+        return np.array(p['cam'])+[0, 0, up], np.array([u-w/2, h/2-v, f])@axes
+    return project, ray
+
+
+def wharf():
+    """The wharf as a straight line with level decks and even bays, from B and BB together."""
+    from scipy.optimize import least_squares, newton
+    print('The wharf from B and BB:')
+    bb, sight = camera('BB')
+
+    def parts(v):
+        x, y, turn, bay, track, deck = v[:6]
+        b, ray = camera('B', v[6:9], v[9])
+
+        def at(s, z):
+            return np.array([x+cos(turn)*s, y+sin(turn)*s, z])
+
+        # Where the line at height z passes a column of a photograph: the plane of the column cuts it.
+        def reach(cast, u, z):
+            (o, d), (_, e) = cast(u, 0), cast(u, 100)
+            n = np.cross(d, e)
+            return n@(o-at(0, z))/(n@(at(1, z)-at(0, z)))
+
+        # The incline runs from Front straight to the end of the trestle. Its foot is where the rail
+        # in B comes down to the track, in the upright plane through both ends.
+        def climb(s):
+            foot = at(s, track)
+            across = np.array([foot[1]-FRONT[1], FRONT[0]-foot[0], 0])
+            o, d = (np.array(k) for k in zip(*(ray(*p) for p in SLOPE)))
+            hits = o+d*(((np.array([*FRONT, 0])-o)@across)/(d@across))[:, None]-[0, 0, RAIL]
+            out = np.hypot(*(hits[:, :2]-foot[:2]).T)
+            return np.polyfit(out, hits[:, 2], 1), hits
+
+        s = newton(lambda s: climb(s)[0][1]-track, 15*bay+10)
+        return at, reach, b, ray, s, climb(s)
+
+    def residual(v, full=False):
+        at, reach, b, ray, foot, slope = parts(v)
+        bay, track, deck = v[3:6]
+        rows = {'bents': [(b(at(bay*i, -45))[0]-u)/.7 for i, u in BENTS.items()],
+                'track': [(b(at(reach(ray, u, track), track))[1]-w)/.7 for u, w in TRACK],
+                'deck': [(b(at(reach(ray, u, deck), deck))[1]-w)/1.2 for u, w in DECK],
+                'heads': [(bb(at(reach(sight, u, deck), deck))[1]-w)/1.5 for u, w in HEADS],
+                'beam': [(bb(at(reach(sight, u, track), track))[1]-w)/1.5 for u, w in BEAM],
+                'ashore': [(bb(at(14*bay, deck))[0]-LAST[0])/20, (bb(at(foot, track))[0]-LAST[1])/20],
+                'camera': [*v[6:9]/.0006, v[9]/.5]}
+        return rows if full else np.concatenate(list(rows.values()))
+    fit = least_squares(residual, [-556, 275, 0, 6.6, -41, -48.4, 0, 0, 0, 0], loss='soft_l1',
+                        x_scale=[10, 10, .1, 1, 1, 1, .001, .001, .001, 1])
+    spread = np.sqrt(np.diag(np.linalg.inv(fit.jac.T@fit.jac)))
+    v = fit.x
+    at, reach, b, ray, foot, (slope, hits) = parts(v)
+    print('  cost %.1f,' % fit.cost, ', '.join('%s %.1f' % (k, np.sqrt(np.mean(np.square(r)))) for k, r in residual(v, True).items()), 'of the expected error')
+    for name, k, s in ('bearing, degrees', np.degrees(v[2]), np.degrees(spread[2])), ('bay', v[3], spread[3]), ('track', v[4], spread[4]), ('deck', v[5], spread[5]):
+        print(f'  {name} {k:.2f} +- {s:.2f}')
+    ends = [reach(ray, u, -45) for u in BUNKER]
+    for name, s, z in (('foot of the incline', foot, v[4]), ('last pile in B', 14*v[3], v[5]), ('bunker, inner end', ends[1], v[4]), ('bunker, outer end', ends[0], v[4]),
+                       ('last pile of the row in BB', reach(sight, OUTER[0], -53), v[5]), ('lone pile in BB', reach(sight, OUTER[1], -53), v[5])):
+        print(f'  {name}:', at(s, z).round(1).tolist(), f'{foot-s:.0f} m out')
+    print('  spread of the place', spread[:2].round(0), ' incline climbs', slope[0].round(2), 'from its foot, seen up to', hits[-1].round(1).tolist())
+    print(f'  The model runs {coal_wharf._n:.0f} m, from {coal_wharf.SHORE} to {coal_wharf.END}')
 
 
 def main():
+    if 'wharf' in sys.argv:
+        return wharf()
     cameras, houses, _, _ = shore.solve(shore.PICKS)
     q = cameras['shore']
     axes = turned(q)
@@ -157,7 +230,7 @@ def main():
     index['photos'] = [p for p in index['photos'] if p['letter'] != LETTER]+[made]
     file.write_text(json.dumps(index, ensure_ascii=False, separators=(',', ':')))
     print(f"{LETTER} at {q[:3].round(1)}, {len(made['marks'])} marks, rms {made['rms']:.2f} px at 900 wide, field {made['fov']:.1f} degrees")
-    wharf(q)
+    wharf()
 
 
 if __name__ == '__main__':

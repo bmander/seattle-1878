@@ -14,6 +14,7 @@ import json
 
 import numpy as np
 
+import coal_wharf
 import glover
 import houses
 import lakes
@@ -101,6 +102,7 @@ def build(t):
     built = Index(lots, lambda r: (r[0]-r[2]/2-14, r[1]-r[3]/2-14, r[0]+r[2]/2+14, r[1]+r[3]/2+14))
     lines = [(p, q, r['width']/2) for r in plan['roads'] for p, q in zip(r['points'], r['points'][1:])]
     lines += [(p[:2], q[:2], w) for p, q, w in t.roads]
+    lines += [(p[:2], q[:2], 1.6) for p, q in zip(coal_wharf.INCLINE, coal_wharf.INCLINE[1:])]
     creek = t.place['creek']
     course = [world(u, v) for u, v, _ in creek['profile']]
     lines += [(p, q, .6) for p, q in zip(course, course[1:])]
