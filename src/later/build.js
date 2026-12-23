@@ -732,8 +732,10 @@ export class Kit {
   }
 
   // ---- outdoors
+  // A face with holes, which is there only near by.
   screen(p, q, high, pattern, name = "white") {
-    if (!this.on) return;
+    if (!this.near) return;
+    if (!this.deep) return this.fine(() => this.screen(p, q, high, pattern, name));
     const l = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
     const key = "screen " + pattern + " " + name;
     let f = this.skins.get(key);
