@@ -17,7 +17,7 @@ The snapshot in public/survey/controls.json records station IDs, date windows, p
 | I · Occidental Grocery | 1865 or later | 9 | 3.43 px | Two chimney tops, an eave and a porch span of 10.00 m constrain the corner grocery. |
 | J · Occidental Hotel | 1871 or later | 7 | 2.38 px | Two gables, the south gallery and the stable behind the hotel. |
 | K · Mill Street east | 1871 or later | 18 | 2.93 px | Paired finials set an 18.4 m frontage. The fixed camera is only about 0.12 m above the estimated wharf. |
-| L · Mill Street west | 1874 | 16 | 2.40 px | Kellog’s reverse view places the furniture store, Wisconsin House and the harness sign. |
+| L · Mill Street west | about 1876 | 16 | 2.40 px | Kellog’s reverse view places the furniture store, Wisconsin House and the harness sign. |
 | M · Commercial Street north | 1877–81 | 18 | 3.05 px | The bank, projecting clothing sign and two cornices define the view toward Mill. |
 | N · Commercial Street shops | 1877–81 | 26 | 2.03 px | The survey set a 31.5 m frontage on the Brunswick, since corrected to 28.6 m. The bank and corner shops repeat in M. |
 | O · Commercial Street in snow | 10 January 1880 | 20 | 2.13 px | This later photograph checks the neighboring shop fronts. |

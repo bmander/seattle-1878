@@ -5,7 +5,6 @@ import { roadStrips } from "./roads.js";
 import { streetField } from "./streetField.js";
 import { headlamp } from "./headlamp.js";
 import { horizon, wharfSkyline } from "./horizon.js";
-import { builtLater } from "./beacon.js";
 import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";
 import { clearing, trench } from "./clearing.js";
@@ -346,7 +345,6 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
       reach: { value: null },
       hillCut: { value: false },
       earlyMill: { value: false },
-      acrossLivery: { value: false },
       schoolCut: { value: false },
       plummerCut: { value: false },
       yardLater: { value: false },
@@ -453,7 +451,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     camera.zoom = pose.walk && !pose.photo ? (pose.zoom ?? 1) : 1;
     camera.clearViewOffset();
     camera.aspect = canvas.clientWidth / (canvas.clientHeight || 1);
-    // The later photographs show the town of their date, as the walk does.
+    // Every photograph shows the town of its date. `shot` has cuts and marks of its own.
     const shot = pose.photo?.later ? null : pose.photo;
     const panorama =
       pose.y > 88 || pose.photo?.later ||
@@ -461,14 +459,13 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
         pose.photo?.j,
       );
 
-    slopes(shot, when.now);
+    slopes(when.now);
     thicket(pose.walk && !pose.photo && !pose.overhead ? pose : null);
     material.uniforms.visibility.value = pose.photo
       ? panorama
         ? 1
         : 0
       : pose.overhead ? 1 : T.MathUtils.smoothstep(pose.y, 88, 244);
-    material.uniforms.acrossLivery.value = pose.photo?.j === 18 && material.uniforms.earlyMill.value;
     material.uniforms.hillCut.value =
       [1, 21].includes(pose.photo?.j) && document.getElementById("cutaway").checked;
     material.uniforms.grocery.value =
@@ -476,12 +473,12 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     material.uniforms.schoolCut.value =
       !!pose.photo?.crop?.schoolCut && document.getElementById("cutaway").checked;
     material.uniforms.plummerCut.value = pose.photo?.letter === "AX" && document.getElementById("cutaway").checked;
-    material.uniforms.yardLater.value = shot ? builtLater(shot) : when.now >= 1880;
+    material.uniforms.yardLater.value = when.now >= 1880;
     material.uniforms.view.value = !shot ? 0 : shot.letter === "W" ? 1 : 2;
     material.uniforms.yardStore.value = pose.photo?.letter === "AQ";
     material.uniforms.bankAO.value = pose.photo?.letter === "AO";
     material.uniforms.streetCut.value = document.getElementById("cutaway").checked
-      ? pose.photo?.crop?.blockCut ?? ({36: 33, 4: 57, 40: pose.photo?.crop?.stableCut ? 251 : 207, 66: 18}[pose.photo?.j] || 0) : 0;
+      ? pose.photo?.crop?.blockCut ?? ({36: 33, 4: 57, 40: pose.photo?.crop?.stableCut ? 251 : 0, 66: 18}[pose.photo?.j] || 0) : 0;
     camera.far = panorama ? 2250 : 1800;
     material.uniforms.cutaway.value =
       pose.photo?.j === 56 && document.getElementById("cutaway").checked;

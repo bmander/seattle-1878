@@ -266,9 +266,11 @@ function gap(a, b) {
     assert(Math.abs(turn-Math.hypot(...c.turn))<1e-4, letter);
     assert(Math.abs(Math.tan(was.fov*Math.PI/360)/Math.tan(q.fov*Math.PI/360)-Math.exp(c.lens))<1e-9, letter);
   }
-  // The points that move are the ones a building names and the five of fit_yard.py. They stay near the survey.
+  // The points that move are the ones a building names, the five of fit_yard.py and the eight of fit_sammis.py.
+  // They stay near the survey.
+  const shops = ["192","193","206","207","209","219","220","221"];
   const named = files.flatMap(f=>Object.keys(JSON.parse(fs.readFileSync("data/buildings/"+f,"utf8")).points ?? {}));
-  assert.deepEqual(Object.keys(corrections.points).sort(), [...named,"37","50","54","55","56"].sort());
+  assert.deepEqual(Object.keys(corrections.points).sort(), [...named,"37","50","54","55","56",...shops].sort());
   for (const [i,xyz] of Object.entries(corrections.points)) {
     const from = surveyed.flatMap(p=>p.marks).find(m=>m.i===+i).xyz;
     // AS and AU meet at a narrow angle at point 50, so it slides with the camera.
@@ -2785,15 +2787,14 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   for(const query of ["","mill=early&millGrade=high"]){
     const pose=settings(query), saved=millPhase(pose);
     pose.photo={j:28};
-    assert.equal(millPhase(pose,true),LAVA);
-    assert.equal(millPhase(pose,false),LOWER);
-    assert.equal(millPhase(pose,true,false),GABLES);
-    assert.equal(millPhase(pose,false,false),0);
+    // The date of the photograph has set the frontage. Its station sets the grade.
+    assert.equal(millPhase(pose),saved & GABLES | LOWER);
+    assert.equal(millPhase(pose,false),saved & GABLES);
     pose.photo={j:18};
-    assert.equal(millPhase(pose,true),GABLES);
-    assert.equal(millPhase(pose,true,true),LAVA);
+    assert.equal(millPhase(pose),saved & GABLES);
+    assert.equal(millPhase(pose,true),saved & GABLES | LOWER);
     pose.photo={j:23};
-    assert.equal(millPhase(pose,true),saved & LOWER);
+    assert.equal(millPhase(pose),saved);
     pose.photo=null;
     assert.equal(millPhase(pose),saved);
   }

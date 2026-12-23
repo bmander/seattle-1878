@@ -22,6 +22,8 @@
 
 These pictures also corrected some dates: the horse car stable, the Columbia Street commission house, the railroad storehouse, Ocean Dock and City Dock, the Methodist church, some houses on Beacon Hill, and the firs on First Hill and Denny Hill. The burnt bank of Dexter Horton is drawn from two of them.
 
+`data/chronology/seen.json` lists which dated buildings stand in a photograph, are not there yet or are gone. `python3 -m seattle.photo_dates` gives the bounds that follow, `python3 -m seattle.photo_dates check` finds contradictions, and `python3 -m seattle.photo_dates open AV` lists the buildings in the frame of AV that are still undecided.
+
 After a change to the records run `python3 -m seattle.chronology`, `python3 -m seattle.later_years` and `python3 -m seattle.chronology` once more, and then `npm run build`.
 
 Notes on the dates: [the photographs](../data/chronology/cameras.md) and [the named buildings of 1878](../data/chronology/named.md).
