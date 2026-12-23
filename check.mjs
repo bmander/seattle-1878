@@ -1417,6 +1417,15 @@ function onSurface(x, y) {
     .some((hit) => Math.abs(hit.point.y - world.height(x, y)) < 0.025);
   assert(near, "No geometry underfoot at " + x + "," + y);
 }
+// James lies in the cutting that J shows, below the lots on both sides.
+{
+  for (const [x, y, z, off] of [[-222, -600, -43.9, .4], [-161, -604, -36.4, .8], [-124, -599, -33.9, .8], [-24, -600, -20.5, .5]])
+    assert(Math.abs(world.height(x, y) - z) < off, "James at x " + x);
+  for (const [x, y, z] of [[-94, -584, -26.7], [-60, -584, -21.9], [-160, -615, -34.3]])
+    assert(Math.abs(world.height(x, y) - z) < 0.8, "Lot beside James at x " + x);
+  for (let x = -250; x < 20; x += 5)
+    assert(world.height(x + 5, -600) > world.height(x, -600) - 0.3, "James falls at x " + x);
+}
 // Third passes the heights printed in 1888 as far as Seneca, then the walk seen in V and X. The
 // Horton house keeps its eaves and stands on the foot seen in V and U.
 {
