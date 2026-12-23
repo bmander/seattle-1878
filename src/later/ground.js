@@ -189,3 +189,24 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
   };
 }
 export { SEA };
+
+export { footing } from "./ground/walk.js";
+// The ground and the buildings as one thing for the viewer: the houses stand on it.
+export function join(ground, town) {
+  return {
+    ...town, ground,
+    update(pose, camera) {
+      ground.update();
+      town.update(pose, camera);
+    },
+    pick(ray) {
+      const a = town.pick(ray), b = ground.pick(ray);
+      return a && !(b?.distance < a.distance) ? a : b;
+    },
+    extend: (old) => town.extend(ground.extend(old)),
+    dispose() {
+      town.dispose();
+      ground.dispose();
+    },
+  };
+}

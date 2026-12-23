@@ -2,7 +2,6 @@
 import { felled } from "../../clearing.js";
 import { SEA } from "./base.js";
 
-// How far from a later street or in cleared land one may go beyond the reach of 1878.
 export function walk(town, plan, ground, now) {
   // One step asks for the same place several times.
   let last = null;
@@ -39,4 +38,17 @@ export function walk(town, plan, ground, now) {
     return true;
   }
   return { ...town, height, valid, clear, surface: on };
+}
+
+// Where one stands after the date has changed: here, or on the nearest ground when a
+// wharf has gone from under the feet or a house has come up around them.
+export function footing(terrain, x, y, far = 600) {
+  const good = (a, b) => terrain.valid(a, b) && Number.isFinite(terrain.height(a, b));
+  if (good(x, y)) return [x, y];
+  for (let r = 1; r < far; r *= 1.12)
+    for (let i = 0, n = Math.max(12, Math.min(72, Math.ceil(r * 3))); i < n; i++) {
+      const t = (2 * Math.PI * i) / n, a = x + r * Math.cos(t), b = y + r * Math.sin(t);
+      if (good(a, b) && good(a + 0.4, b) && good(a - 0.4, b) && good(a, b + 0.4) && good(a, b - 0.4)) return [a, b];
+    }
+  return null;
 }

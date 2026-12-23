@@ -34,6 +34,7 @@ const $ = (id) => document.getElementById(id),
 let comparison, oldPose, oldYear, cameras, flight, inspector, wind, sounds, settings, railway, face;
 let viewer,
   later,
+  footing,
   city,
   streamer,
   terrain,
@@ -467,10 +468,20 @@ async function init() {
   };
   // The buildings raised after 1878. build.mjs sees whether their module is there.
   const newer = LATER ? await import("./later/index.js") : null;
-  later = await newer?.createLater({ viewer, city, terrain, when, invalidate }) ?? null;
+  if (newer) {
+    const earth = await import("./later/ground.js"), ground = await earth.createGround({ viewer, city, terrain, when, invalidate });
+    const town = await newer.createLater({ viewer, city, terrain, when, invalidate, under: (x, y, year) => ground.top(x, y, year)?.z });
+    later = earth.join(ground, town);
+    footing = earth.footing;
+  }
   viewer.later = later;
   if (later) survey();
   when.on(() => {
+    // Streets rise and wharves go under one's feet.
+    if (later && !flight && !pose.photo && !railway?.aboard) {
+      const at = when.now === when.goal ? footing(terrain, pose.x, pose.y) : terrain.valid(pose.x, pose.y) && [pose.x, pose.y];
+      if (at) Object.assign(pose, { x: at[0], y: at[1], z: terrain.height(...at) });
+    }
     dirty = changed = true;
   });
   viewer.resize();
