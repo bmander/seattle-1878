@@ -97,9 +97,9 @@ function visit(key) {
   if (place) stand(place);
 }
 function updateUI() {
-  const { way, name } = nearestCorner(pose), corner = document.createElement("b");
+  const { way, name } = nearestCorner(pose, when.now, later?.crossings), corner = document.createElement("b");
   corner.textContent = name;
-  document.querySelector("h1").textContent = region(pose, terrain);
+  document.querySelector("h1").textContent = region(pose, terrain, when.now);
   $("corner").replaceChildren(`${way} `, corner);
 }
 // A short glide from where the camera is now to wherever the pose is next.

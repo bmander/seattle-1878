@@ -194,3 +194,16 @@ const share = (kind) => (faults.get(kind)?.length ?? 0) / looked;
 assert(share("hole") < 0.004 && share("drawn elsewhere") < 0.03, "Streets and faces do not agree");
 assert((faults.get("step")?.length ?? 0) <= walked / 400, "Too many steps in the streets");
 assert(SEA === -54.65);
+
+// The later streets have their crossings and the later districts their names.
+{
+  const { crossings } = await import("./src/later/ground/names.js"), { nearestCorner, region } = await import("./src/placeName.js");
+  const way = (name, line, start = 1880, end = Infinity) => ({ record: { kind: "street", name, line }, start, end });
+  const met = crossings([way("First Street", [[0, 0], [100, 0]]), way("Oak Avenue", [[50, -50], [50, 50]]), way("Elm Street", [[90, 10], [90, 80]], 1890), way("Far Street", [[90, 40], [200, 40]], 1870, 1885)]);
+  assert.deepEqual(met.map((c) => c.name).sort(), ["Elm & First", "Oak & First"]);
+  assert.deepEqual(nearestCorner({ x: 88, y: 3 }, 1888, met), { way: "Near", name: "Oak & First" });
+  assert.deepEqual(nearestCorner({ x: 88, y: 3 }, 1891, met), { way: "Near", name: "Elm & First" });
+  assert.equal(nearestCorner({ x: 12140, y: 1241 }, 1891, met).name, "Pioneer Place");
+  assert.equal(region({ x: 500, y: 7500 }, null, 1891), "Ballard");
+  assert.equal(region({ x: 760, y: 1640 }, null, 1891), "Lake Union");
+}

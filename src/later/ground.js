@@ -15,6 +15,7 @@ import { base, SEA } from "./ground/base.js";
 import { squares, steps } from "./ground/mesh.js";
 import { unpack } from "./ground/pack.js";
 import { plan as draw, SQUARE } from "./ground/plan.js";
+import { crossings } from "./ground/names.js";
 import { materials } from "./ground/shader.js";
 import { walk } from "./ground/walk.js";
 
@@ -194,8 +195,10 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
     return best;
   }
 
+  let met;
   return {
     group, stats, plan, update, pick,
+    get crossings() { return (met ??= crossings(plan.ways)); },
     extend: (town) => walk(town, plan, ground, () => when.now),
     cleared: (x, y, year = when.now) => felled(x, y, year, field) >= 0,
     top(x, y, year = when.now) {
@@ -224,6 +227,7 @@ export { footing } from "./ground/walk.js";
 export function join(ground, town, fleet) {
   return {
     ...town, ground, fleet,
+    get crossings() { return ground.crossings; },
     update(pose, camera) {
       ground.update();
       town.update(pose, camera);
