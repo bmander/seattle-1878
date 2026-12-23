@@ -17,7 +17,11 @@ const PIERS = {
   south82: { top: 6.5, bins: [0.45, 0.97], sides: ["back"], every: 11, walls: 3.4, deck: true, cars: [0.6, 3] },
 };
 
-for (const [name, o] of Object.entries(PIERS)) register("coal-pier-" + name, (kit, record, plan) => pier(kit, plan.q, o));
+// One by one, because the record check reads the names from the text of this file.
+register("coal-pier-north", (kit, record, plan) => pier(kit, plan.q, PIERS.north));
+register("coal-pier-south", (kit, record, plan) => pier(kit, plan.q, PIERS.south));
+register("coal-pier-north82", (kit, record, plan) => pier(kit, plan.q, PIERS.north82));
+register("coal-pier-south82", (kit, record, plan) => pier(kit, plan.q, PIERS.south82));
 
 function pier(kit, { w, d }, o) {
   const top = o.top, tar = "timber/tar", old = "timber/pile";
