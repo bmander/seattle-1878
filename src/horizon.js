@@ -635,5 +635,5 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     renderer.render(scene, camera);
     if (!shared) renderer.clearDepth();
   }
-  return { render, slopes, stand, stock, cover: [...cover, near], ground: outland(nearRelief(shore, city), patch.ground, city) };
+  return { scene, render, slopes, stand, stock, cover: [...cover, near], ground: outland(nearRelief(shore, city), patch.ground, city) };
 }
