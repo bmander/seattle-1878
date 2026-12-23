@@ -3,7 +3,7 @@
 //
 // Footprints and storeys are those of the Sanborn map of 1893, which also gives the height
 // of the walls: Burke 75 feet, New York 102, Bailey 90, Boston 56. The fronts are drawn after
-// photographs of 1889 to 1892 named in later/records/landmarks-business.json. The heights of
+// photographs of 1889 to 1892 named in data/later/records/landmarks-business.json. The heights of
 // the single storeys are read off those photographs and are right to about a foot. The
 // colours are guesses where the photograph is all there is.
 import { register } from "./index.js";

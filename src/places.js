@@ -2,17 +2,18 @@ import { onPoint, pointTrips } from "./peninsula.js";
 import { boardwalkPath, cherry, denny, path, point, total, wharfPath } from "./streetLines.js";
 
 // The numbered landmarks between the university and the mill, by metres along
-// that line, with the yaw and pitch that face each one. Keys 1–8 and ?stop=.
+// that line, with the yaw and pitch that face each one, and the building that has
+// to stand for it to be there. Keys 1–8 and ?stop=.
 export const landmarks = [
-  [0, "Territorial University", -0.13, 0.215],
-  [101, "Dexter Horton Home", -0.37, 0.32],
-  [242, "Public School", -0.695, 0.246],
-  [414, "Brown Church", 2.31, 0.176],
-  [635, "Front Street", -1.57, 0.03],
-  [755, "Front Street shops", -1.39, 0.055],
-  [903, "Pioneer Place", 2.35, 0.1],
-  [total, "Yesler’s Mill", 2.1, 0.247],
-].map(([metres, name, ...look]) => ({ name, at: point(metres), look, photo: "A" }));
+  [0, "Territorial University", "S370", -0.13, 0.215],
+  [101, "Dexter Horton Home", "S371", -0.37, 0.32],
+  [242, "Public School", "S000", -0.695, 0.246],
+  [414, "Brown Church", "S001", 2.31, 0.176],
+  [635, "Front Street", null, -1.57, 0.03],
+  [755, "Front Street shops", "S385", -1.39, 0.055],
+  [903, "Pioneer Place", null, 2.35, 0.1],
+  [total, "Yesler’s Mill", "S099", 2.1, 0.247],
+].map(([metres, name, site, ...look]) => ({ name, site, at: point(metres), look, photo: "A" }));
 
 // The street lines that lead to the views, with the photograph to suggest
 // where a view names none.

@@ -1,8 +1,8 @@
 import {pointTrips,onPoint} from "./peninsula.js";
-import {register} from "./register.js";
+import {register} from "./survey/register.js";
 import L from "leaflet";
 import { fromScene } from "./coords.js";
-import { views as photos } from "./controls.js";
+import { views as photos } from "./survey/controls.js";
 import streets from "../public/survey/streets.json";
 import { landmarks } from "./places.js";
 import { cherry, denny, path, wharfPath } from "./streetLines.js";

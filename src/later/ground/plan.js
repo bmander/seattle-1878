@@ -1,4 +1,4 @@
-// The records of later/ground as a plan: convex zones with a life, which one lies on
+// The records of data/later/ground as a plan: convex zones with a life, which one lies on
 // top, and how high it is. No drawing here, so that check-ground.mjs can ask the same.
 import { span } from "../../time.js";
 import { SEA } from "./base.js";

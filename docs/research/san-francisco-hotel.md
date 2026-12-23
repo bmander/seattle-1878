@@ -1,0 +1,3 @@
+# San Francisco Hotel grade
+
+Open [the hotel](http://127.0.0.1:3000/?place=sfhotel) and press Shift+P to compare with AH. In the 2540 × 1564 scan the board edge falls near image row 1311 and the balcony fascia near row 906. Intersecting those rays with the assumed frontage near Commercial station −209 m gives roughly −49.0 and −45.3 m in model coordinates. The hotel gallery remains at −49.04 m in the walking scene. That estimate comes from the earlier AH photograph. The raised shoulder at −49.30 m is a separate provisional surface based on the owner's account of higher ground. The timber hotel could have moved. Its gallery and chimney do not constrain the later road centre. The shoulder rises at the hotel's own lot. N and O show level ground at the corner across Main.

@@ -1,33 +1,33 @@
 import { MathUtils, Vector3, TextureLoader, ImageLoader } from "three";
-import { views as photos } from "./controls.js";
+import { views as photos } from "./survey/controls.js";
 import { showMap } from "./atlas.js";
-import { buildingAt } from "./buildings.js";
+import { buildingAt } from "./survey/buildings.js";
 import { bytes, unpack, stream, extend } from "./city.js";
 import { compass } from "./compass.js";
 import { mill, millLevel } from "./evening.js";
-import { prepareFits } from "./fitWalk.js";
-import { funnels } from "./funnels.js";
+import { prepareFits } from "./survey/fitWalk.js";
+import { funnels } from "./survey/funnels.js";
 import { aim, walkHit, landing } from "./hop.js";
-import { buildingInspector } from "./inspector.js";
+import { buildingInspector } from "./survey/inspector.js";
 import { BEFORE, FRONTAGE, millPhase, millSettings } from "./mill.js";
 import { monitor } from "./monitor.js";
 import { overlook } from "./overlook.js";
-import { descent } from "./photoGeometry.js";
-import { driving } from "./driving.js";
+import { descent } from "./survey/photoGeometry.js";
+import { driving } from "./engines/driving.js";
 import { nearestCorner, region } from "./placeName.js";
 import { findPlace, landmarks } from "./places.js";
 import { createViewer } from "./scene.js";
 import { settingsMenu } from "./settings.js";
-import { outlines } from "./silhouette.js";
+import { outlines } from "./survey/silhouette.js";
 import { plume } from "./smoke.js";
 import { soundControls } from "./sound.js";
-import { spotList } from "./spotList.js";
-import { surveyUI } from "./survey.js";
-import { WALK, evening, when } from "./time.js";
+import { spotList } from "./survey/spotList.js";
+import { surveyUI } from "./survey/survey.js";
+import { WALK, alive, evening, when } from "./time.js";
 import { timeline } from "./timeline.js";
 import { parseView, viewHash, viewZoom } from "./viewHash.js";
 import { walkInput } from "./walkInput.js";
-import { working } from "./working.js";
+import { working } from "./mill/working.js";
 
 const { clamp } = MathUtils;
 const $ = (id) => document.getElementById(id),
@@ -234,6 +234,7 @@ function redate(year) {
     const at = !flight && footing && year === when.goal ? footing(terrain, ...spotted) : null, [x, y] = at ?? [pose.x, pose.y], z = terrain.height(x, y);
     if (Number.isFinite(z)) Object.assign(pose, { x, y, z });
   }
+  opening?.redate(year);
   dirty = changed = true;
 }
 
@@ -243,9 +244,13 @@ function frame(now) {
   const dt = clamp((now - last) * 0.001, 0, 0.35);
   last = now;
   if (opening) {
-    if (dirty) {
-      viewer.draw({ ...pose, walk: false, overhead: true, overlook: opening.camera() }, 0);
-      dirty = false;
+    if (opening.stands) years.run(dt);
+    const passing = viewer.software && opening.stands && changed;
+    if (dirty || settle && now >= settle) {
+      // Without a graphics card the years pass coarsely, and the picture sharpens when they stand still.
+      viewer.draw({ ...pose, walk: false, overhead: true, overlook: opening.camera() }, 0, passing);
+      settle = passing ? now + 180 : 0;
+      dirty = changed = false;
     }
     const share = opening.tick(now);
     if (share !== null) viewer.develop(share);
@@ -431,7 +436,10 @@ function wire() {
     },
   });
   window.onkeydown = (e) => {
-    if (opening && e.key.toLowerCase() !== "f") return;
+    if (opening && e.key.toLowerCase() !== "f") {
+      if (opening.stands && !e.metaKey && !e.altKey && !e.ctrlKey) years.key(e);
+      return;
+    }
     if(flight && !flight.hop)return;
     if (railway.key(e, true) || sawmill.key(e, true)) return;
     if (!e.repeat && e.key.toLowerCase() === "p" && !document.querySelector("dialog[open]")) {
@@ -480,7 +488,10 @@ function wire() {
 function land(place) {
   const from = viewer.camera.clone(), { margin } = opening.camera();
   opening = null;
-  stand(place);
+  years.stop();
+  // A later house may stand on the usual place of a landmark.
+  const at = !terrain.valid(...place.at) && footing?.(terrain, ...place.at);
+  stand(at ? { ...place, at } : place);
   if (!reducedMotion.matches) setFlight(descent(from, margin, pose));
 }
 async function init() {
@@ -680,7 +691,11 @@ async function init() {
   $("loading").hidden = true;
   await opening?.ready({
     terrain: () => terrain,
-    name: ([x, y]) => region({ x, y }, terrain),
+    name: ([x, y]) => region({ x, y }, terrain, when.now),
+    stands({ site }) {
+      const life = site && city.inventory.find((s) => s.id === site)?.life;
+      return !life || alive(life, when.now);
+    },
   });
   if (params.has("debug"))
     window.study = {

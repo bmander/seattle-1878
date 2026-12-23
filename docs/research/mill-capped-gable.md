@@ -1,0 +1,7 @@
+# The capped gable and its yard
+
+[Check the Beacon Hill photographs](http://127.0.0.1:3000/survey/mill-study.html) or [compare the south wall in P](http://127.0.0.1:3000/?place=lava&photo=P&mark=S3SWM3BDEAVSM&split=1). The south lean-to has a shorter left bay and a deeper right bay. On the 1,600-pixel copy of P the two roof edges end around rows 323 and 336. The front sill is near row 379. The roof profile is visible, while the exact construction, unseen sides, door details and length of each bay are estimates. The same shed in the earlier view AV is conjectural.
+
+On the default walk and in the early views P and AV, the yard continues to the sill at about −54.55 m, then rises behind it toward Mill. A floor at −54.12 m leaves about 43 cm above the yard. These are local model elevations, inferred from the frontage in P. They do not determine the original tide or road grade.
+
+The comparison projects the west gable peak into the saved camera solutions. Three Beacon Hill frames include the site. In AU the predicted peak is at (1056, 374), in Beacon Hill 2 at (875, 286) and in Beacon Hill 3 at (409, 316), all in original scan pixels. The later pair are only about 9 m apart and date to 1884 or later. The two earliest views constrain the roof much better than the distant photographs. None of the Beacon Hill views independently resolves the sill. The fourth misses the site to the right. These references add no controls to the shared solution.

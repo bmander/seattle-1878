@@ -1,0 +1,76 @@
+# Use the walk
+
+Serve the contents of `dist/` over HTTP. Run `python3 -m http.server 3000 --directory dist` from the extracted project and open [the map](http://localhost:3000/?map=1). WebGL 2 is required. To deploy under /1878/, copy the contents of dist there, including the coast, distance and survey directories and the negative tile coordinates. Serve .bin and .gz as binary data. The loader accepts gzip bytes or transparent decompression. Keep the trailing slash. Deploy the whole directory together.
+
+- M opens the map. Select a place, a numbered landmark or a red dot to go there. Blue markers A through BA open photographs. Their small dots and viewing cones indicate the solved stations. Drag and zoom the map or use Fit town. Switch map year or toggle the reconstruction footprints and street traces independently. T displays the local map and geometry cache count.
+- A gold funnel marks the place and direction of a historical camera. Click or tap its frame or rays to move there. P or **Photo funnels** in Settings toggles them. Shift+P opens the comparison associated with the last place you chose. All 54 views are also accessible from the map or Details.
+- Use the slider for opacity, or press Model or Photo. Choose Details for measurements, cutaways, other photographs and the split view with a movable seam. Scroll or use + and − to zoom. Drag the image to pan and click the magnification to reset. Show controls places a ring on each measured image position and a cross at the projection of its solved point. Pick a ring or use Inspect a landmark for a close-up. Choose See followed by another view letter to find the same point in that photograph. The URL follows the active photo and selected landmark. The optical treatment is disabled in photo mode to keep the projection linear. Left and right arrows cycle through photos when the slider is unfocused. Escape or Walk returns to the previous walking position. B hides the obstructing west shops. H hides the grocery block. Clear the corresponding checkbox to restore those models and inspect the conflict.
+- Spread two fingers to zoom in and pinch them together to zoom out, or use the mouse wheel. Magnification ranges from 0.65× to 5×. Press 0 or tap the magnification to restore the usual field of view in place. The map and photograph viewer keep separate zoom controls.
+- Use 1–8 to go to the numbered landmarks. Drag the scene to pan. Dragging right turns the camera left and dragging down tilts it up. Double-tap or double-click visible ground, a boardwalk or the wharf to hop there while keeping the current heading and zoom. Use WASD or the arrow keys for continuous walking. Shift runs. C toggles the photo grain, T the live tile map, H hides controls, [ and ] move the date by a year, F toggles fullscreen where supported and R returns to the university.
+- The Settings button holds the evening sounds and their volume, the photo funnels, the photo grain and the live tile map. The walk remembers all but the tile map in this browser. `?ccd=0` opens a link without the grain.
+- M also gives direct walking starts at the Occidental Hotel (`?place=pioneer`), Mill and Commercial (`?place=corner`) and on Commercial looking north (`?place=commercial`).
+- Use `?place=cherry` and `?place=downhill` for the two ends of Cherry Street.
+- Start on Denny Hill with `?place=denny`. Press Shift+P for the Judkins panorama. Open V and W to switch between the adjoining halves of station 2874. Try `?place=denny&photo=V&mark=I6OBUXC5LXDOW` to find the east gable of the Pike cottage in three views. Use `?place=summit` to look uphill from the university.
+- Try `?map=1`, `?photo=E`, `?photo=F&split=1`, `?photo=F&mark=TFOIDYVQBR5TI` (west dockhouse peak), `?stop=6&tiles=1` or `?stop=8`. The debug switch exposes window.study.
+
+## The opening
+
+The walk opens on [E. S. Glover's print of 1878](https://www.loc.gov/item/75696660/). When the town has loaded, the model takes the place of the print from the same point of view, first in ink on paper and then in its own colours. Choose a numbered landmark or any spot in the town to go down to the street. A click during the change skips to the end of it. Then the line with the date appears here too: drag it and the whole town grows, burns and is rebuilt as seen from Glover’s place, and you go down to the street in the year you left it at. A numbered landmark shows only while its building stands. The later streets are drawn when the date first moves, the nearest first. The correction described below was made for 1878 only, so later buildings far from its street corners may sit a little off. Links with a place, a photograph, an engine or a view go straight there, and `?intro=0` starts at the university as before.
+
+`python3 -m seattle.tools.overlook` finds the camera. It fits one to the street corners in `data/glover/ties*.json` and to the horizon that Glover drew. The nearest one stands about 260 m above the bay and 2 km offshore. Glover drew no true perspective, so his corners lie a median of 148 pixels from that camera on a scan 9536 pixels wide. The script stores a smooth correction, which leaves 91. `src/sheet.js` holds the camera, and the viewer bends the first picture of the model by that much and lets go of it on the way down. The script writes `public/overlook/camera.json`, and `print.webp` if the scan is in `build/glover/`.
+
+## Move through the years
+
+The line along the bottom holds the date. Drag it and the town around you is built, burns and is cleared while you stand still. The walk begins on May 1, 1878, and the line runs from 1859 to 1893. Press `[` and `]` for a year back and on, with Shift for a month, or press the play button. The dots are dates to jump to: the maps, the fire and Koch’s view. The small ticks above the line are the photographs taken near where you stand. H hides the line with the other controls.
+
+Click a building to read when it was built and when it went, with the reason and the sources. The two dates move the walk to its first and last year. Where we only have bounds, such as two maps with and without the house, the date is a guess between them and the panel says so. One of the two is such a guess for 991 of the 1,022 buildings with a footprint. Opening a photograph moves the date to the best date of that photograph, and the model shows the town of that date. The line above the title gives the range in which the picture was taken and the month of the model. A building that was measured in the picture always stands there. **Walk** goes back to the date you left. `?year=1885` opens the walk in a year.
+
+* `data/chronology/*.json` holds the dates that somebody has looked into, by building, wharf or line. [ERAS.md](ERAS.md) gives the form.
+* `chronology.py` adds the guesses and writes everything into `public/coast/index.gz`. It takes about 20 seconds and needs no bake. `python3 -m seattle.chronology check` lists buildings without a reasoned date and dates that contradict each other.
+* `later_years.py` draws one year for each building of the later town that has only bounds, and lets a building of 1878 with a guessed end go when its successor comes. Run it after a change to `data/chronology/` or `data/later/records/`, and `chronology.py` after it. `python3 -m seattle.later_years check` lists buildings that still share their ground in the same years.
+* `owners.py` gives each corner of the baked mesh the building or thing that it belongs to. This is part of `python3 -m seattle.town`. The graphics card then leaves out whatever does not stand at the date.
+* `src/time.js` holds the date, `src/lives.js` the lives and `src/timeline.js` the line. `node test/check-time.mjs` tests them.
+
+Streets, grades, wharves and tracks change with the date as well. When a house comes up where you stand, you are set down beside it, and on your old spot when it is free again. The light is that of the same evening at every date. The engines of 1878 and the sounds of that evening are there from the middle of 1877 to the middle of 1879.
+
+## Share a walking view
+
+Copy the address bar after walking, turning or zooming. For example, [look toward Baxter’s gallery](http://127.0.0.1:3000/#lat=47.604537523&lng=-122.335986489&az=274.834&alt=9.74&fov=78.3211).
+
+The fragment uses map latitude and longitude in degrees. `az` is clockwise from geographic north, `alt` is the angle above the horizon and `fov` is the horizontal field of view, all in degrees. The camera stands 1.67 m above the local walking surface. The lens stays within the viewer’s 0.65–5× zoom range, so very different screen shapes can limit how closely the framing matches.
+
+Older links end in a `walk` value, which is ignored. While comparing a photograph, `?photo=` and `?mark=` still select the photograph and detail. The fragment keeps the walking view to return to.
+
+## Photos of this spot
+
+The pin button at the top of the walk checks all 105 calibrated frames, including cameras outside the viewer’s current field of view. The dot on each thumbnail projects the ground under your feet. Select a row to fly to the camera. The pin stays aligned as you pan, zoom or fade the photograph. **Photos** brings back the list for the same position. **Walk** returns to your saved view. A link with `?photo=B&spot=1` uses the walk fragment to restore the marker.
+
+Results are grouped by estimated sightline, then sorted by image pixels per metre at your depth. The test uses the current town and campus geometry up to eye level. It omits streamed details and foliage cards. A building in the reconstruction may have been absent at the time of the exposure, so possible obstructions remain selectable. No full scan loads until you select a photograph.
+
+## Inspect a building on the walk
+
+[University](http://127.0.0.1:3000/?stop=1&site=S370) · [Schoolhouse](http://127.0.0.1:3000/?stop=3&site=S000) · [Brown Church](http://127.0.0.1:3000/?stop=4&site=S001) · [Plymouth Church](http://127.0.0.1:3000/?place=plymouth&site=S002)
+
+Click or tap a building to open **Research**. Try the [Second and Stewart gallery house](http://127.0.0.1:3000/?place=stewart&site=S274). Its record links the directory and map study to the later photographs. A gold link opens a source or illustrated study in a separate tab. Expand **Field notes** to read the relevant sections of this document without leaving the walk.
+
+Choose **Points & photos**, a ring in the scene or a named point in the panel to see its surveyed positions. The gold marker follows that point as you pan and zoom. Choose a camera to open the aligned photograph centered on the feature, then use **Walk** or Escape to return to the same selection. Press Escape again or click elsewhere to close it. The map register also groups photographs by point.
+
+Opening a photograph from a building draws its outline on the scan with its name, and zooms in on it unless the feature has its own crop. `src/survey/silhouette.js` projects the modelled roof, walls and porches through the solved camera and traces their outer edge, so the line shows where the model puts the building, not what was read off the print. It passes behind trees and houses in front. A few listed photographs miss the building, and the label says so. **Details** has a switch for the outline. The outline follows the building to its other listed photographs, and a link keeps it as `?photo=AY&outline=S831`.
+
+**Observed in** lists actual measurements in the 54 photographs shipped with the walk. A camera may have several marks on one building. The list uses the persistent point ID on each mark in `controls.json`. Visibility is not inferred from a camera's field of view. A building can have other reference photos without any linked point in those views. AW and AX have separate local Plummer picks. The architecture editor retains its additional hand measurements.
+
+The rings indicate the point coordinates even if the model covers them or the local fit has shifted. Building selection uses the first surface hit, exact mesh ranges where available, then the rotated footprints in the active Mill phase. The footprint fallback allows for overhanging roofs, so clicks on shared edges can be ambiguous. The panel uses small precomputed details of observed features. Full-resolution photographs load on selection. Sites with only reference views have no measured crop.
+
+## Camera funnels
+
+All 54 camera funnels share a static buffer of 432 gold line segments in world coordinates. Within half a metre of the camera itself, its wireframe hides to keep the walking view clear. The funnels use the same clipping distance as the town (1,800 m in the street view, 2,250 m in panoramic views). Buildings, trees and terrain can obscure part or all of a funnel. Selection checks for foreground geometry. The map gives access to hidden cameras. Tap a funnel to load that scan. During a walk and on hover the viewer requests no photographs or thumbnails.
+
+The four corner rays in `src/survey/photoGeometry.js` use the right, up and forward axes, horizontal field of view and aspect of the registered photograph. The wireframe extends 8 metres along the optical axis from each station. Its width and height follow the lens and scan proportions. The wireframes keep the same dimensions as you walk and zoom. The renderer moves to the selected camera with quaternion interpolation, respecting reduced motion. It uses the same full-window canvas throughout. The selected scan sits over its projected rectangle with a dimmed margin of the model visible beyond it. `npm test` checks all four corners and the reprojection of each measured feature for desktop, phone and the Details layout at two crop levels.
+
+## The limits of the walk
+
+One can walk wherever something is modelled: First Hill, the streets to Lake Union, Belltown, Beacon Hill, the beach at Marion, and the wharves. The limits are the tide line, the walls of buildings, and 150 m from the nearest building or street. The coal wharf at Pike and the wharves above are open to their ends.
+
+The town has a grid of its own. The bank below Front takes on the colour of that relief over the last sixty metres before y 304, by the same function, `wild` in `src/horizon.js`. Beyond the grid the walk uses the relief of `shore.gz` and the slope of Beacon Hill in `beacon.gz`. `src/outland.js` reads the height from the same triangles that are drawn, and lays a strip of triangles along the edge of the grid so that the two meet. Before that the edge was a ditch, up to 4.4 m deep, that could not be seen from the old limits of the walk. Eight sheds stand on piles over the water and cannot be reached on foot: S478, S481, S810, S1060, S1061, S1076, S1079 and S1080.
+
+On this ground the woods of the relief stand among the houses, so the near and the far view are drawn with one range of depth. `npm test` checks that each district can be reached, that no outlying house can be walked through, that there is no step at the edge, and that the feet stay on the drawn ground.

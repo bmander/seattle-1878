@@ -1,0 +1,11 @@
+# Gardens and houses between campus and the bay
+
+Start at [University slope](http://127.0.0.1:3000/?place=gardens) for a closer view from Denny Hill. The view opens up as you walk downhill. [Second below Union](http://127.0.0.1:3000/?place=lowersecond) starts opposite a new house at street level. Compare with [V](http://127.0.0.1:3000/?place=gardens&photo=V&split=1) and [W](http://127.0.0.1:3000/?place=gardens&photo=W&split=1) from the lower station. V and W share a camera centre. A feature in both halves would give no stereo baseline. The later U view is useful for orientation, but its later street wall and retouched mountain are excluded from this pass.
+
+The district in `middle_distance.py` retains ten houses with two kinds of evidence.
+
+* The house east of the school uses control 295 from P, U, V, X, Y and AD. The cottage above Second uses 296, which has only one observation in the local subset, AC. The older cottage below Third already used 113 and is now included in the geometry checks. All three controls preserve their Viewfinder coordinates.
+* Eight roof peaks and two tree crowns use the single-view picks in `readings`. Each record gives a frame, two pixel coordinates on the full scan and an assumed northing in metres. Intersecting the camera ray with that plane estimates easting and height. Moving a plane changes the inferred size and depth. These picks are separate from the 579 Viewfinder observations.
+* Rear walls, garden divisions, tree species and orchard spacing are interpretations. V and W guide the distribution of roofs and foliage, and the clearing beside Second in Z stays open. The earlier campus backdrop crossed Third Avenue. Eleven trees in smaller groups replace its 52 firs. The terrain and collision functions use the same tree list as the renderer.
+
+The hill view keeps distant glass, doors, roofs, short fence sections and plank surfaces in memory. Pickets, stair joinery, branches and individual planks stream in closer to the camera. The hardwood silhouettes come from a seeded canvas atlas and fixed, intersecting planes. The trees can look flat at close range. The tests check each added footprint against the existing buildings and the 66-foot street reserves, and check for roof vertices in the resident mesh at the eight ray picks.

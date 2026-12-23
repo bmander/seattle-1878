@@ -1,4 +1,4 @@
-// The ground of the town after 1878, from later/ground/*.json: streets, walks, decks,
+// The ground of the town after 1878, from data/later/ground/*.json: streets, walks, decks,
 // trestles, rails and poles, each with its life, and the land that was cleared.
 //
 //   const ground = await createGround({ viewer, city, terrain, when, invalidate });
@@ -18,10 +18,11 @@ import { plan as draw, SQUARE } from "./ground/plan.js";
 import { crossings } from "./ground/names.js";
 import { materials } from "./ground/shader.js";
 import { walk } from "./ground/walk.js";
+import { WALK } from "../time.js";
 
 // Metres from the eye to the edge of a square: built, thrown away, small things seen,
-// poles and piles seen.
-const REACH = 1850, DROP = 2600, NEAR = 260, MID = 1150, FOOT = 750;
+// poles and piles seen. From the height of Glover's print one sees much farther. See overlook.js.
+const REACH = 1850, DROP = 2600, ALOFT = 7000, NEAR = 260, MID = 1150, FOOT = 750;
 const still = () => {};
 
 export async function createGround({ viewer, city, terrain, when, invalidate, data = null }) {
@@ -135,22 +136,24 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
     clearing.today.value = now;
     const eye = viewer.camera.position, x = eye.x, y = -eye.z, half = SQUARE / 2;
     let waiting = 0, built = 0;
+    // The opening shows 1878 first. The later ground comes when the date moves.
+    const high = eye.y > 200, reach = high && now !== WALK ? ALOFT : REACH, drop = eye.y > 95 ? Infinity : DROP;
     const wanted = [];
     for (const square of all) {
       const [a, b] = square.middle, far = Math.hypot(Math.max(0, Math.abs(a - x) - half), Math.max(0, Math.abs(b - y) - half));
       square.far = far;
       if (square.group) {
-        if (far > DROP) raze(square);
+        if (far > drop) raze(square);
         else {
           built++;
           show(square);
         }
-      } else if (far < REACH) wanted.push(square);
+      } else if (far < reach) wanted.push(square);
     }
     wanted.sort((p, q) => p.far - q.far);
     // The squares at the feet at once, others as time allows.
     // Where a picture takes long, the squares get longer too.
-    const until = performance.now() + (viewer.software ? 40 : 7) + (asked ? 0 : Math.min(300, waited / 2));
+    const until = performance.now() + (viewer.software ? (high ? 200 : 40) : high ? 24 : 7) + (asked ? 0 : Math.min(300, waited / 2));
     for (const square of wanted) {
       if (square.far > 60 && performance.now() > until || !raise(square, square.far > 60 ? until : Infinity)) waiting++;
       else {

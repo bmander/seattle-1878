@@ -1,0 +1,8 @@
+# What the Python in seattle/ needs, in the versions that reproduce public/coast byte for byte.
+numpy==2.5.3
+scipy==1.18.1
+shapely==2.2.0
+opencv-python-headless==5.1.0.95
+embreex==4.4.0.post1
+pillow==13.0.0
+matplotlib==3.11.2

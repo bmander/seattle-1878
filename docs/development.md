@@ -1,0 +1,53 @@
+# Build and check
+
+Run `npm ci`, `npm run build` and `npm test` with Node 22.12+ or Node 24. Third-party license notices are in dist/licenses.txt. The built site needs no Node installation. Source images, geometry and the overview run without a live Viewfinder API connection.
+
+To regenerate, install `requirements.txt` in your Python environment. Run the commands from the root of the repository. `seattle/paths.py` finds the folders. Run `python3 -m seattle.maps.trace` for the street coordinates, `python3 -m seattle.fits.verify` to check the cameras and reproduce the single-view baselines, `python3 -m seattle.fits.fitfacades` to recompute the paired roof fits, and `python3 -m seattle.town` to regenerate the town from the stored fits and campus. To regenerate the included regional files after changing terrain, ensure curl is available. Run `python3 -m seattle.tools.farfield` after `town.py`, or `python3 -m seattle.tools.farfield shore` for the near relief alone, and then `town.py` once more so that the houses outside stand on it. The first run fetches the public elevation tiles and HDR panorama into `far-cache/`. Then test and build as above. The campus mesh is supplied as a baked asset. The anchor table includes selected source measurements with uncertainty fields. Viewfinder edits require a new snapshot and review.
+
+Ground elevations are in `data/grades.json`: street profiles, hill sections, spot heights, yards, beaches and the Beacon Hill contours, each with its evidence. The notes at the top of the file explain the units and shapes. `town.py` assembles the surface and the modules decide how neighbouring pieces blend. Floors, decks and plank walks stay with their buildings. After an edit, run `python3 -m seattle.town`, and `python3 -m seattle.tools.beacon` if Beacon Hill or the southern shore changed. `farfield.py` also blends the distant relief into the edges of the town. `npm test` fails if the bake is older than the street levels in the file.
+
+Shared code to reuse when adding a building or view:
+
+- `grades.py` loads `data/grades.json`. `bench` shapes a yard from it and `plane` gives the height of a sloping one.
+- `slopes.py` maps the slope of the ground and the grade of each street.
+- `campus.py` gives the ground of the baked campus and moves its mesh to the heights in `data/grades.json`.
+- `building.py` fits, checks and draws the files in `data/buildings/` from the pieces in `kit.py`.
+- `sightlines.py` traces a photograph through the baked town, to see what hides what.
+- `viewfinder.py` holds the camera poses, scan sizes and pixel projection for the fit scripts. `verify.py` keeps its own projection as an independent check.
+- `fittings.record(site)` in `architecture.py` notes the mesh and collision runs of a structure for the photo editor.
+- `save_sites` in `inventory.py` updates records in `data/register.json` without moving the others.
+- `src/places.js` lists the starting views behind `?place=` links, each with the way there on foot from one of the lines in `src/streetLines.js`. `src/placeName.js` gives the part of town and the nearest street corner for the heading, and `src/compass.js` turns the dial beside them. `python3 -m seattle.maps.corners` finds every corner where two streets of `glover.py` cross and writes `public/survey/corners.json`. Run it after changing a street. Farther than 150 m from any corner the heading gives the direction from the last one. The tests check that every linked place can be reached on foot. `src/settings.js` opens the settings menu and remembers its choices.
+
+The tests verify projection at full scale and with an offset 3× crop. They decode the campus, base and all streamed detail files, check indices, check the street lines at 10 cm intervals, and verify Three.js camera projections. Additional checks verify the open bay, the two elevation grids and the summit bearing. They also check proximity of decoded mesh vertices to 191 modeled controls as a regression check. The tolerances are 34 cm for most vertices and 50 cm for chimney tops measured at the centers of rectangular caps. This test can detect displaced models but cannot validate the identity of a nearby vertex. At runtime the campus, terrain, coarse geometry and collision index stay resident. Medium and fine details stream within 161 and 85 m of tile centers with a 48 m look-ahead. Photo mode extends these radii to 240 and 145 m, and the wharf panorama, J through R and U through AA use 500 and 282 m. S, T, AB and AC extend to 925 and 465 m for views across the bay and down from the campus. Assets unload beyond another 72 m. Details can pop into view, especially after jumps. Only exterior navigation is modeled.
+
+## Publish the walk
+
+Pushing to `main` runs [Publish Seattle 1878](https://github.com/bmander/seattle-1878/actions/workflows/pages.yml). The workflow installs the locked dependencies with Node.js 24, builds the viewer and runs the tests. Only a passing build can deploy `dist/` to [the live walk](https://bmander.github.io/seattle-1878/). Include the regenerated tiles and survey data in your commit when changing the Python models.
+
+GitHub Pages serves the project directly from this repository with **Settings → Pages → Source → GitHub Actions**. The workflow uses GitHub’s built-in token. Leave the separate `bmander.github.io` repository alone when publishing the walk.
+
+Use **Run workflow** on `main` to republish without a new commit. Check [revision.txt](https://bmander.github.io/seattle-1878/revision.txt) for the commit currently served.
+
+## How to extend the city
+
+1. Work through one district and year at a time. Check the register for an existing site, including its wings and chimneys. In `data/source-index.json`, the 361 Viewfinder points reference 101 photographs by stable ID. The four date fields are the lower and upper construction bounds followed by lower and upper removal bounds. Blank fields mean unknown. Compare the dated sources before transferring a building from a later map. Keep later-only evidence for a later phase.
+2. Add a review record in `data/register.json` with an ID, point in local metres, source, controls and the next question. For each photograph record the pixels, resolution, end of the ridge and any obstruction. Record individual measurements apart from the Viewfinder solution. Distinct viewpoints are needed for triangulation.
+3. Fit a specific building. Use multiple points for orientation where possible. With a single image, document the assumed depth and classify it as an estimate. Keep alternate identities out of the walk until resolved. Preserve the ID when changing the stage. Give a modeled record its parts as [x, y, width, depth, rotation in radians] in the town grid, rounded to five decimal places. Each part appears once. Use `mesh=town` for generated geometry. The supplemental outlines are only for pre-existing embedded geometry.
+4. Describe the building in `data/buildings/`, as explained under [Buildings described by files](fitting.md#buildings-described-by-files). `measured.py` has older examples of constructing a house on a solved baseline. The resident shell, streamed joinery, map footprint and collisions share a coordinate frame. Reproject in each camera and check a withheld view if available. Note any inferred elevations in the record.
+5. Run `python3 -m seattle.fits.verify`, `python3 -m seattle.town`, `npm run build` and `npm test`. Run `python3 -m seattle.inventory` alone when only metadata changed. It checks the registry against the footprint list and source IDs, then exports the map and GeoJSON. The counts in `test/check.mjs` are regression checks for this snapshot. Update them when the survey changes. Review the visible outlines, view dates and access from the street before promoting the result.
+
+## Building register
+
+Open [the register](http://127.0.0.1:3000/?map=register) from the map. Search by name, site ID, control number or Viewfinder ID. Select a site and use its photo buttons. The triangles, blocks and lettering printed on the Sanborn sheets belong to those maps. Colored overlays show the modeled town. Open circles are research leads only. The GeoJSON download contains each modeled site as a MultiPolygon and each lead as a Point, in longitude and latitude.
+
+The default 1878 walk has 295 modeled sites including detached sheds and warehouses. The earlier Mill Street frontage has 290. The default register groups 346 generated footprints into 286 sites. Nine more represent campus and wharf buildings already in the mesh. Old comparison stills document earlier revisions.
+
+* 131 sites use one or more Viewfinder features. A single chimney, sign or roof point can constrain the position without establishing the entire footprint, occupancy or date.
+* 163 are estimates from photographs or maps. Some have specific pixel picks. On the older valley roofs only the group of views is known.
+* 14 leads remain outside the model. Open land means the reconstruction has no evidence-backed building there yet.
+
+## Adding building research
+
+Use the register site ID as the key in `src/survey/research.js`. For example, Viewfinder point 324 belongs to S274. S324 is a different site. Add a short history and named studies. `src/survey/chapters.js` says which chapters of [docs/research](research/README.md) a site opens. The build compiles them to `research.json` and copies the standalone studies in `public/research/` to the site root. Update the register for survey notes, measurements and site-specific evidence. The map register and walk share the research index.
+
+After changing the survey photos, observed points or register, run `python3 -m seattle.tools.research_previews` to regenerate the small images and index in `public/survey/details/`. Review automatic crops before committing, especially where a nearby roof blocks the view. Rebuild and run the tests.
