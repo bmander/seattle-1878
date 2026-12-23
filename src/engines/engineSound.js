@@ -68,7 +68,7 @@ function listen({ spec, loco, trestle }, state, held) {
   state.pump = min(1, pump);
   state.door = ctl.door ? 0.5 : 0; // a full 1 drowns the engine
   state.glow = loco.fire.glow;
-  state.brake = max(ctl.brake, loco.coupled ? 0.6 * loco.brakes : 0);
+  state.brake = max(ctl.brake, loco.crewed ? 0.6 * loco.brakes : 0);
   state.bend = abs(loco.line.curve(loco.s - spec.length / 2));
   state.trestle = trestle;
   state.knock = loco.knocking ? clamp(0.35 + loco.trouble / 17) : 0;
@@ -76,7 +76,8 @@ function listen({ spec, loco, trestle }, state, held) {
   state.wood = spec.fuel.name === "cordwood" ? 1 : 0;
   // A dropped plug blows into the fire and up the stack, a broken head into the open.
   state.blowdown = wrecked === "plug" ? sqrt(state.pressure) : wrecked === "head" ? chest : 0;
-  state.train = loco.coupled ? 1 : 0;
+  // Fewer cars make less noise, whichever end of her they are on.
+  state.train = sqrt((loco.before.length + (loco.coupled ? loco.behind.length : 0)) / spec.cars.count);
   // While the walk is paused she stands and simmers, wherever the cranks are.
   if (held) state.turns = state.speed = state.beat = state.whistle = state.pump = state.knock = 0;
   return state;

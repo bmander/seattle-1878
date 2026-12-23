@@ -22,12 +22,20 @@ export class Locomotive {
     this.line = line;
     this.area = (PI * spec.bore ** 2) / 4;
     this.crank = spec.stroke / 2;
-    this.bounds = spec.limits; // the free road. Trains on the track ahead shorten it.
+    this.yard = null; // see yard.js. Without one she has a single track and a single string of cars.
     this.reset();
   }
   reset() {
     const { spec } = this;
     this.ctl = fresh();
+    this.bounds = spec.limits; // the free road. Trains on the track ahead shorten it.
+    this.wet = spec.wet;
+    this.held = false; // on a table that turns
+    this.meets = { ahead: null, behind: null }; // cars that stand on her road
+    // The cars that she holds, from the engine outward. load runs from 0, empty, to 1.
+    this.behind = Array.from({ length: spec.cars.count }, (_, id) => ({ id, load: spec.cars.load ? 1 : 0 }));
+    this.before = [];
+    this.weigh();
     this.s = spec.front; // the front coupler, metres along the line
     this.v = 0;
     this.rim = 0; // speed of the driving wheels at the tread
@@ -62,6 +70,14 @@ export class Locomotive {
     this.travelled = 0;
     this.events = [];
     this.left = 0;
+    this.yard?.reset(this);
+  }
+  // Weights of the cars behind and before her, when some come, go or are filled.
+  weigh() {
+    const { cars } = this.spec, empty = cars.tare ?? cars.mass;
+    const mass = (car) => empty + (cars.mass - empty) * car.load;
+    this.masses = [this.behind.map(mass), this.before.map(mass)];
+    [this.trainMass, this.leadMass] = this.masses.map((m) => m.reduce((a, b) => a + b, 0));
   }
   say(type, detail) {
     if (this.events.length < 200) this.events.push([type, detail]);
@@ -84,8 +100,15 @@ export class Locomotive {
   get moving() { return abs(this.v) > 0.02 || abs(this.rim) > 0.02; }
   get turns() { return this.rim / (2 * PI * this.spec.drivers); }
   get cars() { return this.spec.cars; }
-  get rakeLength() { return this.cars.count * (this.cars.length + this.cars.gap); }
-  get trainMass() { return this.cars.count * this.cars.mass; }
+  get each() { return this.cars.length + this.cars.gap; }
+  get rakeLength() { return this.behind.length * this.each; }
+  // Where the middle of each car is, the nearest to the engine first.
+  placesBehind() { return this.behind.map((_, i) => this.rake.s - this.cars.gap - this.cars.length / 2 - i * this.each); }
+  placesBefore() { return this.before.map((_, i) => this.s + this.cars.gap + this.cars.length / 2 + i * this.each); }
+  // Whether there are brakemen to hear the whistle.
+  get crewed() { return this.coupled || this.before.length > 0; }
+  // The front of whatever she pushes.
+  get nose() { return this.s + this.before.length * this.each; }
   get tail() { return this.rake.s - this.rakeLength; }
   // The hind end of whatever moves with the engine.
   get rear() { return this.coupled ? this.tail : this.s - this.spec.length; }
@@ -128,12 +151,19 @@ export class Locomotive {
   // and sand to be had. Tells whether she needed much.
   supply(dt) {
     const { spec } = this;
-    if (abs(this.v) > 0.02 || ![...spec.limits, spec.front].some((s) => abs(s - this.s) < 25 || abs(s - this.tail) < 25)) return false;
+    if (abs(this.v) > 0.02 || !this.atWater()) return false;
     const low = this.tank < spec.tank * 0.7 || this.bunker < spec.fuelLoad * 0.7;
     this.tank = min(spec.tank, this.tank + 25 * dt);
     this.bunker = min(spec.fuelLoad, this.bunker + 14 * dt);
     this.sandbox = min(1, this.sandbox + 0.03 * dt);
     return low;
+  }
+
+  atWater() {
+    const { spec, line, yard } = this, stands = [...spec.limits, spec.front];
+    if (!yard) return stands.some((s) => abs(s - this.s) < 25 || abs(s - this.tail) < 25);
+    const [x, y] = line.at(this.s);
+    return stands.some((u) => { const [a, b] = yard.tracks[0].at(u); return Math.hypot(a - x, b - y) < 40; });
   }
 
   crew(dt) {
@@ -149,14 +179,14 @@ export class Locomotive {
       if (this.toots.length && this.quiet > 0.85) {
         const short = this.toots.every((t) => t < 0.95), n = this.toots.length;
         this.toots = [];
-        if (short && this.coupled) {
+        if (short && this.crewed) {
           if (n === 1) this.brakesTo = 1;
           if (n === 2) this.brakesTo = 0;
         }
         this.say("signal", short ? n : 0);
       }
     }
-    if (this.coupled || this.brakesTo === 1)
+    if (this.crewed || this.brakesTo === 1)
       this.brakes += clamp(this.brakesTo - this.brakes, -dt / 4, dt / 7);
     if (!this.fireman) return;
     // The fireman: a charge at a time, the feed by the glass, the blower when she lags.
@@ -285,9 +315,15 @@ export class Locomotive {
     return -mass * g * this.line.grade(front - length / 2, max(9, length / 2));
   }
   load() {
-    const { cars } = this, each = cars.length + cars.gap;
+    const { cars, each, masses: [masses] } = this;
     let pull = 0;
-    for (let i = 0; i < cars.count; i++) pull += this.hill(this.rake.s - i * each, cars.length, cars.mass);
+    for (let i = 0; i < masses.length; i++) pull += this.hill(this.rake.s - i * each, cars.length, masses[i]);
+    return pull;
+  }
+  loadBefore() {
+    const { cars, each, masses: [, masses] } = this;
+    let pull = 0;
+    for (let i = 0; i < masses.length; i++) pull += this.hill(this.s + (i + 1) * each, cars.length, masses[i]);
     return pull;
   }
   drag(mass, v, at) {
@@ -297,22 +333,27 @@ export class Locomotive {
   }
 
   run(dt) {
+    if (this.held) {
+      this.v = this.rim = 0;
+      return;
+    }
     const { ctl, spec, rake } = this, Me = spec.mass * 0.16;
     const push = this.wrecked && this.wrecked !== "plug" ? 0 : this.effort();
     // Dusk has made the rail greasy. Sand cures it while there is any.
     let grip = 0.215 - 0.02 * sin(this.s * 0.11) - 0.012 * sin(this.s * 0.031 + 1);
-    for (const [a, b, wet] of spec.wet) if (this.s > a && this.s < b) grip -= wet;
+    for (const [a, b, wet] of this.wet) if (this.s > a && this.s < b) grip -= wet;
     if (ctl.sand && this.sandbox > 0) {
       grip = 0.32;
       if (this.moving) this.sandbox = max(0, this.sandbox - dt / 420);
     }
     const hold = grip * spec.adhesive * g;
-    const train = this.coupled ? this.trainMass : 0, M = spec.mass + train;
-    const pull = this.hill(this.s, spec.length, spec.mass) + (this.coupled ? this.load() : 0);
+    const train = this.coupled ? this.trainMass : 0, lead = this.leadMass, M = spec.mass + train + lead;
+    const pull = this.hill(this.s, spec.length, spec.mass) + (this.coupled ? this.load() : 0) + (lead && this.loadBefore());
     const shoes = min(0.17, grip * 0.92) * spec.braked * g * ctl.brake ** 1.2;
     const carShoes = this.brakes * this.trainMass * g * 0.085;
     const resist = this.drag(spec.mass, this.v, this.s) + shoes +
-      (this.coupled ? this.drag(train, this.v, rake.s - this.rakeLength / 2) + carShoes : 0) + (this.wrecked === "track" ? M * g * 0.5 : 0);
+      (this.coupled ? this.drag(train, this.v, rake.s - this.rakeLength / 2) + carShoes : 0) +
+      (lead && this.drag(lead, this.v, (this.s + this.nose) / 2) + this.brakes * lead * g * 0.085) + (this.wrecked === "track" ? M * g * 0.5 : 0);
     const mover = (force, v, m) => {
       // Friction holds a standing train until something stronger moves it.
       if (abs(v) < 0.004 && abs(force) <= resist) return { a: 0, still: true };
@@ -355,7 +396,9 @@ export class Locomotive {
         if (this.draw) this.say("slack", min(1, 0.35 + abs(now.a) * 1.4));
         this.draw = sign(draw);
       }
-    } else this.drift(dt);
+    } else if (this.yard) Object.assign(rake, { s: this.s - spec.length, v: this.v });
+    else this.drift(dt);
+    if (this.yard) this.touch();
 
     // Water does not squeeze. It knocks, and then it breaks something.
     if (this.condensate > 0.3 && abs(this.turns) > 0.12 && this.chest > 40 && !ctl.cocks && !this.wrecked) {
@@ -393,8 +436,49 @@ export class Locomotive {
       this.draw = 0;
     }
   }
+  // Cars that stand by themselves on her road couple to whatever comes up to them.
+  touch() {
+    const { yard, spec: { mass, cars: { gap } } } = this, way = sign(this.v);
+    const met = way > 0 ? this.meets.ahead : way < 0 ? this.meets.behind : null;
+    if (!met) return;
+    const over = way > 0 ? this.nose + gap - met.s : this.rear - gap - met.s;
+    if (over * way < 0) return;
+    const hit = abs(this.v), held = mass + this.leadMass + (this.coupled ? this.trainMass : 0);
+    this.say("couple", min(1, 0.3 + hit / 2));
+    this.s -= over;
+    if (hit > 3) {
+      this.v = this.rim = 0;
+      return this.fail("track");
+    }
+    const cars = yard.join(met.cut);
+    (way > 0 ? this.before : this.behind).push(...cars);
+    this.coupled = this.behind.length > 0;
+    this.rake.s = this.s - this.spec.length;
+    this.weigh();
+    this.v = this.rim = this.rake.v = this.v * held / (mass + this.leadMass + this.trainMass);
+    // Their brakes were tied down when they were left.
+    this.brakes = this.brakesTo = 1;
+    this.draw = 0;
+    yard.meet();
+  }
+  // Leave cars standing: all behind the engine, or if there are none, all before her.
+  // With last, only the one at the far end.
+  setOut(last = false) {
+    const { yard } = this, back = this.coupled, cars = back ? this.behind : this.before;
+    if (!yard || !cars.length || abs(this.v) > 0.3) return 0;
+    const from = last ? cars.length - 1 : 0, places = back ? this.placesBehind() : this.placesBefore();
+    this.v = this.rim = this.rake.v = 0;
+    const left = cars.splice(from);
+    this.coupled = this.behind.length > 0;
+    this.weigh();
+    yard.leave(left, places.slice(from));
+    if (!this.crewed) this.brakes = this.brakesTo = 1;
+    this.say("pin");
+    return left.length;
+  }
   // Pull the pin behind the engine. The brakemen tie the cars down.
   uncouple() {
+    if (this.yard) return this.setOut() > 0;
     if (!this.coupled || abs(this.v) > 0.3) return false;
     this.coupled = false;
     this.apart = false;
@@ -406,8 +490,8 @@ export class Locomotive {
 
   // The last metre of the line at each end, or a train standing on it.
   reachEnds() {
-    const { rear, bounds: [low, high] } = this;
-    const over = this.s > high ? this.s - high : rear < low ? rear - low : 0;
+    const { rear, nose, bounds: [low, high] } = this;
+    const over = nose > high ? nose - high : rear < low ? rear - low : 0;
     if (!over || sign(this.v) !== sign(over) && this.v) return;
     const hit = abs(this.v);
     this.s -= over;

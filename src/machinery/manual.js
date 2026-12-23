@@ -61,32 +61,43 @@ const books = {
       `Ease off your own brake lever, ${kbd("V")}. She stands on a slight fall, and will not stir until you give her steam.`,
       `Open the throttle a little, ${kbd("↑")}. Water spits from the cocks, then the steam blows white and dry.`,
       `When she has gone ten or twelve yards, shut the cocks, ${kbd("C")}. If you hear knocking, open them again at once.`,
-      `Now give her half throttle. A steep little hump lies ${yards(ahead(1265))} ahead of where she stands, and with less than that she sticks on it.`,
+      `Now give her half throttle. A steep little hump lies ${yards(ahead(1301))} ahead of where she stands.`,
       `On easy track bring the bar back toward the middle, ${kbd("←")}, as she gathers speed. But put it well forward again before the climb. Read <em>The road ahead</em>.`,
     ],
     slip: `<p><strong>Slipping.</strong> All her weight is on the drivers, and on dry rail she holds. But the climb to Fifth lies under the firs, and the dew makes it slippery. If she comes down to a crawl there with the throttle wide, she spins. <strong>Sand the climb</strong>, ${kbd("G")}, from its foot to the top. If she slips all the same, ease the throttle until the wheels bite. The sand lasts about seven minutes of running, so shut it off on the other side.</p>`,
     cutoff: `On the level, ten minutes of full throttle with the bar in the corner brings her down to about 75 pounds. With the bar a third of the way forward she runs a little faster and keeps better than 120.`,
-    stopping: ({ hill }) => `<p><strong>On the falls toward the lake the brakemen cannot stop her alone.</strong> Where the road drops 1 in 20 they only keep the speed from growing. Use your own lever as well, ${kbd("B")}. The two together stop her from 10 miles an hour there in about ${hill(-0.05)}.</p>`,
-    ends: ({ yardsTo }) => `<p><strong>The end of the line</strong> is the head of the incline at Front Street, ${yards(yardsTo(1))} ahead of where she starts. Come down Pike at a trot, shut off early, and call for brakes with a hundred yards in hand. Touch the block above 6 miles an hour and you break her.</p>`,
+    stopping: ({ hill }) => `<p><strong>On the falls toward the lake the brakemen cannot stop her alone.</strong> Where the road drops 1 in 20 she gains speed against all their brakes, and the faster with empty cars, which hold less. Use your own lever as well, ${kbd("B")}. The two together stop her from 10 miles an hour there in about ${hill(-0.05)}.</p>`,
+    ends: ({ ahead, yard }) => `<p><strong>The first switch on Pike Street</strong> is ${yards(ahead(yard.pike.loop[0]))} ahead of where she starts, and the head of the incline a hundred yards beyond it. Come down Pike at a trot, shut off early, and call for brakes with a hundred yards in hand. Touch the block above 6 miles an hour and you break her.</p>`,
     fire: `<p>Open the door, ${kbd("O")}, put on an armful, ${kbd("F")}, and shut it. Running easy she wants <strong>one armful about every two and a half minutes</strong>. Wood catches in seconds and is gone as fast. Four armfuls at once will choke her, and the gauge drops. Leave the door open for three minutes at work and you lose 30 pounds.</p>`,
     water: `<p><strong>Pumps.</strong> Both feeds are pumps, driven from the crossheads: right ${kbd("I")}, left ${kbd("J")}. <strong>They give nothing while she stands.</strong> So fill the boiler on the run, before you stop. On the level one pump gives about three times what she uses. With both on, watch that you do not overfill.</p>`,
     glass: `Climbing at 1 in 16 it shows a fifth of a glass <em>more</em> than she has, and going down as much less.`,
     empty: "With no feed at an easy run, half a glass lasts about twenty minutes, and the plug goes about ten minutes after that.",
-    road: ({ ahead, limit }) => `
-      <p>The shortest run of the three, and the hardest. You go forward, up to Fifth and down Pike Street to the head of the incline.</p>
-      <ul><li><strong>The hump</strong>, ${yards(ahead(1265))} ahead. Short and steep. Half throttle.</li>
+    road: ({ ahead, limit, yard }) => `
+      <p>The hardest road of the three. You take six cars of coal up to Fifth and down Pike Street to the head of the incline, and bring the empty cars back to Lake Union. The whole round takes some twenty minutes. What to do in the yards is on the next page.</p>
+      <ul><li><strong>The hump</strong>, ${yards(ahead(1301))} ahead. Short and steep. Half throttle.</li>
       <li><strong>The dip</strong> behind it. Let her run. Bar well forward, throttle wide open.</li>
-      <li><strong>The climb to Fifth</strong> begins ${yards(ahead(1440))} ahead, a hundred yards of about 1 in 14 with a curve at the top. She cannot pull six loaded cars up it from a stand. <strong>She has to run at it.</strong> Be doing 20 miles an hour at the foot, with the throttle wide open and sand on the rail, ${kbd("G")}, and keep it so. At 18 she stalls near the top, and at half throttle too. Done right, she comes over at a walk.</li>
-      <li><strong>Pike Street.</strong> Shut off, and drift down to the block.</li></ul>
-      <p>If she stalls, throttle shut and brakes on, both yours and theirs. Then let her back down gently until you stand just past the hump, about ${yards(ahead(1303))} ahead of where you began, and take the run again from there.</p>
-      <p><strong>Backing to Lake Union</strong> is ${yards(ahead(47, true))}, nearly all downhill. The first steep pitch, 1 in 16, starts close behind your last car. The last two hundred yards fall 1 in 20 to the landing. Left to herself she runs away. <strong>She cannot bring six loaded cars back up from the landing.</strong> Leave them there, ${kbd("Q")}, and come home light. Or turn back within ${yards(700)}.</p>
+      <li><strong>The climb to Fifth</strong> begins ${yards(ahead(1476))} ahead, a hundred yards of about 1 in 14 with a curve at the top. She cannot pull six loaded cars up it from a stand. <strong>She has to run at it.</strong> Be doing 20 miles an hour at the foot, with the throttle wide open and sand on the rail, ${kbd("G")}, and keep it so. At 17 she stalls near the top, and at half throttle too. Done right, she comes over at a walk.</li>
+      <li><strong>Pike Street.</strong> Shut off, and drift down to the first switch.</li></ul>
+      <p>If she stalls, throttle shut and brakes on, both yours and theirs. Then let her back down gently until you stand just past the hump, about ${yards(ahead(1339))} ahead of where you began, and take the run again from there.</p>
+      <p><strong>To Lake Union</strong> it is ${yards(yard.pike.loop[0] - yard.lake.loop[1])} from switch to switch, and from Fifth nearly all downhill. The last two hundred yards fall 1 in 20 to the landing. Left to herself she runs away.</p>
+      <p><strong>From Lake Union</strong> that same hill meets her cold. It begins at the shore, right where the loaded cars start. Bar in the corner, throttle wide open, sand, and do not touch either of them until the grade eases, some ${yards(170)} on. If she stalls, back down to the landing and try again.</p>
       <p>The sharpest curve is at Fifth. She would leave the rails there at about ${round(limit.mph)} miles an hour.</p>`,
     stalls: ["She stalls on the climb to Fifth", "Too little speed at the foot, or the throttle not wide open.", "Brakes on. Back down to the hump and take the run again, wide open from the start."],
     slipRow: ["The wheels spin and the stack roars", "The drivers have slipped, most likely on the wet climb to Fifth.", `Ease the throttle and sand, ${kbd("G")}.`],
     knock: "Ten or twelve seconds",
     wet: "The dew on the climb to Fifth is our invention. ",
+    yards: ({ yard }) => `
+      <p>Both ends of the road are laid out alike: a switch, a siding beside the line, a second switch, and the turntable. The slate under the gauges always has the next step on it.</p>
+      <ol><li><strong>Come in on the line</strong> and stop when the last car is past the first switch. Pull the pin, ${kbd("Q")}. The cars stay.</li>
+      <li><strong>Run on to the table.</strong> All of her has to stand on it. Turn it, ${kbd("R")}.</li>
+      <li><strong>Go round the cars.</strong> Throw the second switch for the siding, ${kbd("T")}, run down the siding, throw the first one, and run out past it. Throw it back for the line.</li>
+      <li><strong>Back up to the cars</strong> at a walk. They couple by themselves.</li></ol>
+      <p><strong>The switch key</strong>, ${kbd("T")}, works the next switch on the side the Johnson bar points to. The gauge shows how it is set and how far off it is. No switch moves under a train. A red disc on the stand means siding, a white bar the line. You can also climb down and throw one by hand.</p>
+      <p><strong>On Pike Street</strong> push the loaded cars back over the table to the head of the incline, pull the pin and draw off. The gang ties the rope to them and lets them down to the bunker on the wharf. In two and a half minutes the empty cars are back up. Couple on and go.</p>
+      <p><strong>At Lake Union</strong> the bin stands over the line between the switches. Any car that stands still under its chutes is filled, ${feet(yard.lake.stage[1] - yard.lake.stage[0])} of track in all, enough for six. They fill while you turn the engine.</p>
+      <p><strong>One car at a time.</strong> ${kbd("Z")} drops only the last car. If a hill is too much for six, take three and come back for the rest.</p>`,
     known: `<p>The <em>Geo. C. Bode</em> was Baldwin’s No. 3603 of May 1874, an 0-6-0 tank engine with cylinders of 8 by 12 inches and 30 inch drivers. ${link(roster, "Roster of the Seattle Coal &amp; Transportation Co.")} The Pacific Northwest Railroad Archive has ${link("https://atom.pnrarchive.org/index.php/seattle-and-walla-walla-railroad-steam-locomotive-number-3-geo-c-bode-at-seattle-washington-in-1874", "a photograph of her")}.</p>`,
-    guess: "That her tank was a saddle tank, her weight, the wood fire, the 400 gallon tank, her two pumps and the hand lever brake are our estimates. The company gave up this road in 1878, and we do not know the month. A photograph of Pike Street taken between 1877 and July 1879 shows no rails.",
+    guess: "That her tank was a saddle tank, her weight, the wood fire, the 400 gallon tank, her two pumps and the hand lever brake are our estimates. No source we found shows a yard at either end, or tells how the engine was turned, how the cars were filled at the lake, or what let them down the incline. The switches, both turntables, the bin and the rope are our guess at how the work could have been done. The company gave up this road in 1878, and we do not know the month. A photograph of Pike Street taken between 1877 and July 1879 shows no rails.",
   },
   denny: {
     company: "Seattle &amp; Walla Walla Railroad Company",
@@ -360,13 +371,14 @@ ${steep.map((r) => `<path class="steep" d="M${track(at.filter(([s]) => s >= r.fr
 const end = (spec, i) => { const words = spec.ends[i].replace(/^the /, ""); return words[0].toUpperCase() + words.slice(1); };
 
 // --- The pages. ---
-export function manualPages(spec, line) {
+// yard: the plan of the yards of her line, from railways.py, if it has any.
+export function manualPages(spec, line, yard) {
   const book = books[spec.key], { fuel } = spec, controls = cabControls(spec);
   const inch = (m) => { const n = m / 0.0254, whole = Math.floor(n + 0.01); return whole + (n - whole > 0.4 ? "½" : ""); };
   const key = (c) => (c.keys.length ? kbd(...c.keys) : `<span class="look">look</span>`);
   // What the pages may ask: how far ahead of the start a place lies, and the ends.
   const facts = {
-    ahead: (s) => abs(s - spec.front), yardsTo: (i) => abs(spec.limits[i] - spec.front), limit: curveLimit(spec, line),
+    ahead: (s) => abs(s - spec.front), yardsTo: (i) => abs(spec.limits[i] - spec.front), limit: curveLimit(spec, line), yard,
     hill: (grade) => feet(pullUp(spec, 10, { own: true, grade })), // from 10 miles an hour, both brakes on
   };
   let n = 0;
@@ -419,6 +431,7 @@ export function manualPages(spec, line) {
       ], "signals")}
       <p>The bell, ${kbd("N")}, is for people and horses. Ring it before you move, and as long as there are houses beside the track.</p>`],
     ["road", "The road ahead", `${roadDrawing(spec, line)}${book.road(facts)}`],
+    ...(book.yards ? [["yards", "Working the yards", book.yards(facts)]] : []),
     ["trouble", "If something goes wrong", `
       ${table(["What you see", "Why", "What to do"], [
         book.slipRow,
@@ -527,8 +540,8 @@ function show(index) {
   // A key that has just gone dead must not keep the focus.
   if (document.activeElement?.disabled) leaves[0].focus();
 }
-export function openManual(spec, { line, onClose }) {
-  openBook({ key: spec.key, cloth: spec.cloth, title: `Rule book of the locomotive ${spec.name}`, pages: () => manualPages(spec, line) }, onClose);
+export function openManual(spec, { line, yard, onClose }) {
+  openBook({ key: spec.key, cloth: spec.cloth, title: `Rule book of the locomotive ${spec.name}`, pages: () => manualPages(spec, line, yard) }, onClose);
 }
 export function openBook(book, onClose) {
   if (!dialog) build();

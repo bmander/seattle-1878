@@ -23,8 +23,8 @@ export const engines = [
     maker: "Baldwin Locomotive Works, Philadelphia",
     works: "No. 3603, May 1874",
     type: "0-6-0 saddle tank",
-    line: "lake", front: 1217, limits: [16, 1862],
-    wet: [[1290, 1545, 0.09]], // dew under the firs, on the climb to Fifth
+    line: "lake", front: 1253, limits: [2.5, 1898], yard: true,
+    wet: [[1326, 1581, 0.09]], // dew under the firs, on the climb to Fifth
     bore: 8 * inch, stroke: 12 * inch, drivers: 15 * inch, // 30 inch wheels
     mass: 9600, adhesive: 9600, braked: 9600, length: 5.5,
     pressure: 130 * psi, grate: 0.46, boiler: 780, tank: 400 * gallon, fuelLoad: 700, fuel: wood,
@@ -33,7 +33,7 @@ export const engines = [
       { kind: "pump", name: "Left pump", key: "J", stroke: 0.24 },
     ],
     brake: "Hand lever to the driving wheels", lever: true, tip: 2.4,
-    cars: { ...coalCar, count: 6, mass: 1700, load: true },
+    cars: { ...coalCar, count: 6, mass: 1400, tare: 800, load: true },
     whistle: { pitch: 622, bore: 0.8 }, bell: 1120,
     ends: ["the landing on Lake Union", "the head of the incline at Front Street"],
     cloth: "#4b1d14",

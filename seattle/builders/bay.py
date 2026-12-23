@@ -13,6 +13,7 @@ from math import atan2, cos, hypot, pi, sin, sqrt
 
 from seattle.builders import mill
 from seattle.builders import railways
+from seattle.builders.railways import Track
 from seattle.eras import WALK, mark
 
 TIDE = -54.65
@@ -441,47 +442,29 @@ def coal_car(f):
     wheels(f, (c-.85, c+.85), .33)
 
 
-class Track:
-    """A line of the railway, for vehicles that follow it. Points are world x, y and the top of the rail."""
-
-    def __init__(self, points):
-        self.points = points
-        self.arc = [0]
-        for a, b in zip(points, points[1:]):
-            self.arc.append(self.arc[-1]+hypot(b[0]-a[0], b[1]-a[1]))
-
-    def at(self, s):
-        i = max(1, next((i for i, a in enumerate(self.arc) if a >= s), len(self.arc)-1))
-        k = (s-self.arc[i-1])/(self.arc[i]-self.arc[i-1])
-        return tuple(a+(b-a)*k for a, b in zip(self.points[i-1], self.points[i]))
-
-    def frame(self, t, back, front, kind):
-        """A frame whose origin is at back, looking to front."""
-        return Frame(t, self.at(back), self.at(front), kind)
-
-
 def follow(t, track, s, cars, kind, taken):
     """Coal cars that stand on the track, the first with its front at s."""
     long = 3.7
     for _ in range(cars):
-        f = track.frame(t, s-long, s, kind)
+        f = Frame(t, track.at(s-long), track.at(s), kind)
         coal_car(f)
         taken.append((f, long, 2.2))
         s -= long+.55
 
 
-def rails(t, line):
-    """The rails and ties of the lake railway, which no other file draws."""
-    n = round(line.arc[-1]/4)
+def rails(t, line, a, b, kind=0, step=4, sink=0):
+    """The rails and ties of the lake railway from a to b, which no other file draws."""
+    n = max(1, round((b-a)/step))
     for i in range(n):
-        f = Frame(t, line.at(line.arc[-1]*i/n), line.at(line.arc[-1]*(i+1)/n), 0)
+        f = Frame(t, line.at(a+(b-a)*i/n), line.at(a+(b-a)*(i+1)/n), kind)
         x, y, _ = f.o
         t.chunk()
         for l in (-GAUGE, GAUGE):
             f.box(DARK, f.span/2, l, -.14, f.span, .08, .14)
         t.chunk(x, y, 1)
-        for j in range(6):
-            f.box(SEAM, (j+.5)*f.span/6, 0, -.24, .2, 1.8, .13)
+        ties = max(1, round(f.span*1.5))
+        for j in range(ties):
+            f.box(SEAM, (j+.5)*f.span/ties, 0, -.24-sink, .2, 1.8, .13)
     t.chunk()
 
 
@@ -537,7 +520,9 @@ def lines(t, place):
     woods = [(x, y, ground(x, y)+.2) for x, y in railways.spline(WOODS, 4)]
     # Out on the landing, whose deck lies just above the lake.
     a, b, z = landing_line()
-    woods = [(a[0]+(b[0]-a[0])*k/6, a[1]+(b[1]-a[1])*k/6, z+.17) for k in range(6, 0, -1)]+woods
+    n = railways.PIER//4
+    woods[0] = (*woods[0][:2], z+.17)
+    woods = [(a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n, z+.17) for k in range(n, 0, -1)]+woods
     a, b = coal_wharf.END, coal_wharf.SHORE
     pike = [(*a, coal_wharf.TRACK+.1), (*b, coal_wharf.TRACK+.1)]
     street = [(x, y, ground(x, y)+.17) for x, y in railways.spline(PIKE, 4)]
@@ -563,35 +548,151 @@ def landing_line():
     from seattle.grades import grades
     (x, y), (u, v) = WOODS[:2]
     n = hypot(x-u, y-v)
-    out = x+(x-u)*24/n, y+(y-v)*24/n
+    out = x+(x-u)*railways.PIER/n, y+(y-v)*railways.PIER/n
     level = grades['outskirts']['lakes']['waters'][0]['level']
     return (x, y), out, level+TIDE-(x*x+y*y)/14700000+.4
+
+
+# The landing from side to side, to the left of someone who looks out on the lake.
+DECK = (-5.2, 6.8)
 
 
 def landing(t):
     """The railway met the coal scows at a dock on the south end of the lake. Its form is a guess.
     A photograph of December 1871 shows the track close above the water at this end, on short
-    logs, with split logs and boards strewn about: https://www.historylink.org/File/5412."""
+    logs, with split logs and boards strewn about: https://www.historylink.org/File/5412.
+    The turntable is drawn by src/engines/yardModel.js, since it turns."""
     from random import Random
 
     from seattle import houses
     a, b, z = landing_line()
     f = Frame(t, (*a, z), (*b, z), 0)
-    f.box(SEAM, f.span/2-1, 0, -.12, f.span+2, 6.4, .12)
-    for i in range(5):
-        for l in (-2.9, 0, 2.9):
-            f.rod(DARK, (1+i*(f.span-1.5)/4, l, -4), (1+i*(f.span-1.5)/4, l, .1 if l == 0 else .75), .15)
+    low, high = DECK
+    f.box(SEAM, f.span/2-1, (low+high)/2, -.12, f.span+2, high-low, .12)
+    bents = 11
+    for i in range(bents):
+        s = 1+i*(f.span-1.5)/(bents-1)
+        f.box(DARK, s, (low+high)/2, -.42, .26, high-low, .3)
+        for l in (low+.25, low+3.1, .8, high-3.1, high-.25):
+            f.rod(DARK, (s, l, -4), (s, l, .75 if l in (low+.25, high-.25) and i % 2 == 0 else -.1), .15)
+    stage(t, f)
+    scow(f)
     rng = Random(1871)
     for _ in range(26):
         s, l, long, turn = -rng.uniform(2, 26), rng.choice((-1, 1))*rng.uniform(2.2, 9), rng.uniform(1.6, 5), rng.uniform(-.5, .5)
+        if s > -18 and l < 0:
+            l -= 3.4  # clear of the second track
         ends = [(s, l), (s+long*sin(turn), l+long*cos(turn))]
         r = rng.uniform(.07, .16)
         f.rod(rng.choice((DARK, SEAM)), *[(u, v, houses.distant(*f.p(u, v, 0)[:2])-z+r*.6) for u, v in ends], r)
 
 
+def stage(t, f):
+    """A bin on posts beside the track, with a gate over each place of a car. Coal falls from it into the cars."""
+    first, last = (railways.PIER-s for s in reversed(railways.YARDS['lake']['stage']))
+    face, back, floor, brim = 2.5, 5.3, 2.75, 4.35
+    posts = 8
+    for i in range(posts):
+        s = first+(last-first)*i/(posts-1)
+        for l in (face+.1, back-.1):
+            f.box(DARK, s, l, 0, .22, .22, brim+.1)
+            x, y, _ = f.p(s, l, 0)
+            t.rotate(x, y, atan2(f.d[1], f.d[0]))
+            t.block(0, 0, .22, .22)
+            t.rotate()
+        f.box(DARK, s, (face+back)/2, floor-.35, .24, back-face+.3, .28)
+        if i:
+            w = s-(last-first)/(posts-1)
+            for l in (face+.1, back-.1):
+                f.rod(DARK, (w, l, .3), (s, l, floor-.4), .06, None, 4)
+    middle, long = (first+last)/2, last-first+.4
+    f.box(BOARD, middle, (face+back)/2, floor-.07, long, back-face, .1)
+    for l in (face, back):
+        for j in range(5):
+            f.box(BOARD if (j+(l > face)) % 2 else SEAM, middle, l, floor+j*.32, long, .07, .3)
+    for s in (first-.2, last+.2):
+        f.box(BOARD, s, (face+back)/2, floor, .07, back-face, brim-floor)
+    # The coal, heaped toward the scow.
+    n = 14
+    crest = [4.05+.28*sin(i*1.7)+.12*sin(i*4.1) for i in range(n+1)]
+    for i in range(n):
+        s, w = (first-.15+(last-first+.3)*k/n for k in (i, i+1))
+        ridge = back-1.1
+        f.face(DARK, (s, face+.04, crest[i]-.5), (w, face+.04, crest[i+1]-.5), (w, ridge, crest[i+1]+.35), (s, ridge, crest[i]+.35))
+        f.face(DARK, (s, ridge, crest[i]+.35), (w, ridge, crest[i+1]+.35), (w, back-.04, crest[i+1]), (s, back-.04, crest[i]))
+    # Gates, with their chutes drawn up out of the way of the engine.
+    gates = 6
+    for i in range(gates):
+        s = middle+(i-(gates-1)/2)*4.25
+        f.box(DARK, s, face-.06, floor+.02, .9, .07, .62)
+        for k in (-.4, .4):
+            f.face(BOARD, (s+k, face-.08, floor), (s+k, face-.08, floor+.3), (s+k, face-.62, floor+1.25), (s+k, face-.75, floor+1.05))
+        f.face(BOARD, (s-.4, face-.08, floor), (s+.4, face-.08, floor), (s+.4, face-.75, floor+1.05), (s-.4, face-.75, floor+1.05))
+
+
+def scow(f):
+    """A scow of coal beside the landing, and the derrick that lifts it into the bin."""
+    l, mid, long, wide, water = DECK[1]+3.7, 22, 21, 6, -.4
+    f.box(DARK, mid, l, water-.5, long, wide, 1.2, SEAM)
+    for side in (-1, 1):
+        f.box(BOARD, mid, l+side*(wide/2-.5), water+.7, long-3, .12, .8)
+        f.box(BOARD, mid+side*(long/2-1.5), l, water+.7, .12, wide-1, .8)
+    ring = [(mid+(long/2-1.7)*cos(i*pi/6)*(1.12 if i % 3 else 1), l+(wide/2-.65)*sin(i*pi/6)) for i in range(12)]
+    for i in range(12):
+        f.face(DARK, (*ring[i-1], water+1.2), (*ring[i], water+1.2), (mid, l, water+2.5))
+    # A mast on the landing, its boom, guys and the tub.
+    s, foot = 36, DECK[1]-.7
+    f.rod(DARK, (s, foot, 0), (s, foot, 9.2), .19, .14, 7)
+    tip = s-7.5, l-1.2, 7.4
+    f.rod(DARK, (s, foot, 1.1), tip, .13, .09, 6)
+    f.rope((s, foot, 9), tip)
+    # A stiff leg and one guy, for a guy on the other side would hang across the tracks.
+    f.rod(DARK, (s, foot, 6.2), (s+4.6, foot, 0), .12, None, 6)
+    f.rope((s, foot, 9), (s+17, DECK[1]-.3, .1))
+    f.rope(tip, (tip[0], tip[1], 3.1))
+    f.box(DARK, tip[0], tip[1], 2.3, .9, .9, .75)
+
+
+def hoist(t, line):
+    """The drum that lets the cars down the incline and winds them up again, beside the kip.
+    B shows the incline but no hoist, and nothing tells how the cars were let down."""
+    start = railways.YARDS['pike']['kip'][0]
+    f = Frame(t, line.at(start+1), line.at(start+7), WALK)
+    s, l = 3, -5
+    f.box(SEAM, s, l, -.4, 4.6, 3.4, .34)
+    for i in (-1, 1):
+        for k in (-1, 1):
+            f.box(DARK, s+i*2.1, l+k*1.5, -.1, .16, .16, 2.7)
+        f.face(ROOF, (s-2.6, l, 3.4), (s+2.6, l, 3.4), (s+2.6, l+i*2, 2.5), (s-2.6, l+i*2, 2.5))
+        f.box(DARK, s-.9+i*.85, l+.5, -.06, .2, 1.5, 1)
+        f.disc(DARK, s-.9+i*.62, l+.5, .95, .62)
+    # The drum lies along the track, and the rope leaves it square.
+    f.rod(BOARD, (s-1.6, l+.5, .95), (s-.2, l+.5, .95), .4, None, 12)
+    f.rod(DARK, (s+1.3, l-.4, -.06), (s+1.3, l-.4, 1.9), .42, .4, 10)
+    f.rod(DARK, (s+1.3, l-.4, 1.9), (s+1.3, l-.4, 4.6), .12, None, 7)
+    f.rope((s-.9, l+.6, .55), (s-.9, 0, -.1))
+    f.rope((s-.9, 0, -.1), (0, 0, -.1))
+    x, y, _ = f.p(s, l, 0)
+    t.rotate(x, y, atan2(f.d[1], f.d[0]))
+    t.block(0, 0, 4.6, 3.4)
+    t.rotate()
+
+
+def pier():
+    """Where one can walk on the landing, in the form of coal_wharf.walks."""
+    a, b, z = landing_line()
+    return [[round(k, 3) for k in (*a, z, *b, z, *DECK)]]
+
+
 def build(t, place):
     coal, lake, pike, street, woods = lines(t, place)
-    place['railways'] = railways.routes(coal, lake, woods, street)
+    from seattle.builders import fences
+    ground = fences.ground(t)
+    shore, _, deck = landing_line()
+    # Rails beside the line lie on the ground, but on the landing they lie on its deck.
+    bed = lambda x, y, z: z if abs(z-deck-.17) < .01 else min(z+.25, max(z-.25, ground(x, y)+.17))
+    place['railways'] = railways.routes(coal, lake, woods, street, bed)
+    place['yards'] = railways.YARDS
     t.rotate()
     t.home = 'outer'
     t.chunk()
@@ -615,21 +716,30 @@ def build(t, place):
     taken = []
     # The print also draws a coal train on the high track, a passenger train on the first
     # trestle and a train behind Pike and Fifth. They move, so src/engines/engines.js has them.
-    # Coal cars with small roofs on the wharf at Pike.
+    # Coal cars with small roofs on the wharf at Pike, at its end. The rope needs the rest of the bunker.
     with t.owners.of('cars:pike'):
-        follow(t, Track(pike), 95, 5, WALK, taken)
+        follow(t, Track(pike), 21.5, 5, WALK, taken)
     t.mask = 0
     t.home = 'base'
     t.chunk()
-    with t.owners.of('rails:lake'):
-        rails(t, Track(lake))
-    t.mask = WALK
+    line, yards = Track(place['railways']['lake']), railways.YARDS
+    town, fifth = line.near(*WOODS[-1]), line.near(*PIKE[0])
+    gap = {k: (yards[k]['table']-yards['radius'], yards[k]['table']+yards['radius']) for k in ('lake', 'pike')}
+    with t.owners.of('rails:town'):
+        rails(t, line, town, fifth)
     with t.owners.of('rails:pike'):
-        rails(t, Track(street))
+        rails(t, line, fifth, gap['pike'][0], WALK)
+        rails(t, line, gap['pike'][1], line.arc[-1], WALK)
+        second = Track(place['railways']['pikeLoop'])
+        rails(t, second, 0, second.arc[-1], WALK, 2, .01)
+        hoist(t, line)
     t.mask = 0
     t.home = 'outer'
     with t.owners.of('rails:woods'):
-        rails(t, Track(woods))
+        rails(t, line, gap['lake'][1], town)
+        second = Track(place['railways']['lakeLoop'])
+        rails(t, second, 0, second.arc[-1], 0, 2, .01)
+    with t.owners.of('rails:lake'):
         landing(t)
     t.home = 'base'
     t.mask = 0

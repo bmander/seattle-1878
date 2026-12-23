@@ -14,6 +14,21 @@ export function carMaterial() {
   const nowhere = () => ({ value: new T.Vector3(0, -900, 0) });
   return engineMaterial({ lamp: nowhere(), fire: nowhere(), lampPower: { value: 0 }, firePower: { value: 0 }, flicker: { value: 1 } });
 }
+// The coal of a car by itself, for cars that are filled and emptied. It sinks between the boards.
+export function coalShape(spec, fine = true) {
+  const b = shop();
+  heap(b, spec.length, fine, randomSeries(43));
+  return b;
+}
+const BRIM = 0.78 + 4 * 0.262, HALF = 0.9; // of a coal car: the top of its boards, and half its width
+function heap(b, long, fine, random) {
+  const at = (s, l) => { const u = (s / long) * 2 - 1, v = l / HALF; return BRIM - 0.13 + 0.4 * (1 - u * u * u * u) * (1 - v * v) + 0.05 * sin(s * 5.3) * sin(l * 6.1 + 1); };
+  b.surface("coal", Array.from({ length: 15 }, (_, i) => Array.from({ length: 9 }, (_, j) => { const s = 0.05 + ((long - 0.1) * i) / 14, l = (HALF - 0.055) * (-1 + j / 4); return [s, l, at(s, l) - 0.035]; })));
+  for (let i = 0; i < (fine ? 720 : 90); i++) {
+    const s = 0.1 + random() * (long - 0.2), l = (random() * 2 - 1) * (HALF - 0.11);
+    b.lump("coal", [s, l, at(s, l) + random() * 0.02], fine ? 0.026 + 0.075 * random() ** 2 : 0.1 + 0.06 * random(), random);
+  }
+}
 export function carShape(spec, fine = true) {
   const under = spec.trucks.map((s) => spec.length / 2 + s), b = shop();
   (spec.kind === "coal" ? coalCar : coach)(b, spec, under, fine);
@@ -55,7 +70,7 @@ export function write(b, paint, words, s, l, z, side, high, wide = 0.13) {
 
 // A four-wheel coal car with board sides, as bay.py builds those that stand still.
 function coalCar(b, { load, length: long, axles }, [mid], fine) {
-  const random = randomSeries(41), W = 0.9, z0 = 0.78, plank = 0.262, stakes = [0.42, long / 2 - 0.42, long / 2 + 0.42, long - 0.42];
+  const random = randomSeries(41), W = HALF, z0 = 0.78, plank = 0.262, stakes = [0.42, long / 2 - 0.42, long / 2 + 0.42, long - 0.42];
   const tone = () => { b.shade = fine ? 0.72 + 0.5 * random() : 0.95; };
   // Sills, end beams and floor.
   b.open = 5;
@@ -86,14 +101,7 @@ function coalCar(b, { load, length: long, axles }, [mid], fine) {
   for (const side of both) b.box("iron", [0, long], order(side * (W - 0.058), side * (W + 0.006)), [z0 + 4 * plank, z0 + 4 * plank + 0.012]);
   for (const s of [0, long - 0.058]) b.box("iron", [s, s + 0.058], [-W, W], [z0 + 4 * plank, z0 + 4 * plank + 0.012]);
   const brim = z0 + 4 * plank;
-  if (load) {
-    const heap = (s, l) => { const u = (s / long) * 2 - 1, v = l / W; return brim - 0.13 + 0.4 * (1 - u * u * u * u) * (1 - v * v) + 0.05 * sin(s * 5.3) * sin(l * 6.1 + 1); };
-    b.surface("coal", Array.from({ length: 15 }, (_, i) => Array.from({ length: 9 }, (_, j) => { const s = 0.05 + ((long - 0.1) * i) / 14, l = (W - 0.055) * (-1 + j / 4); return [s, l, heap(s, l) - 0.035]; })));
-    for (let i = 0; i < (fine ? 720 : 90); i++) {
-      const s = 0.1 + random() * (long - 0.2), l = (random() * 2 - 1) * (W - 0.11);
-      b.lump("coal", [s, l, heap(s, l) + random() * 0.02], fine ? 0.026 + 0.075 * random() ** 2 : 0.1 + 0.06 * random(), random);
-    }
-  }
+  if (load) heap(b, long, fine, random);
   for (const s of axles.map((a) => mid + a)) wheels(b, s, fine);
   if (!fine) {
     for (const s of axles.map((a) => mid + a)) for (const side of both) b.box("iron", [s - 0.13, s + 0.13], order(side * 0.56, side * 0.68), [0.22, 0.6]);

@@ -7,7 +7,7 @@ import { lives, runs } from "./lives.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "third2" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "mill2" : "";
+    url === "grounds.bin" ? "third2" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "yard1" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
@@ -322,9 +322,10 @@ export function extend(terrain, info, phase=0) {
     const down = (t) => Math.max(0, Math.min(1, t));
     return high + (low - high) * Math.min(down((street - u) / 16), v > -43.8 ? down((-26 - v) / 6) : 1);
   }
-  // The coal wharf at Pike, as in coal_wharf.py.
-  function coalWharf(x, y) {
-    for (const [a, b, z, c, d, w, right, left] of info.pike) {
+  // The coal wharf at Pike, as in coal_wharf.py, and the landing on Lake Union, as in bay.py.
+  const coalWharf = (x, y) => onDeck(info.pike, x, y);
+  function onDeck(runs, x, y) {
+    for (const [a, b, z, c, d, w, right, left] of runs) {
       const span = Math.hypot(c - a, d - b), dx = (c - a) / span, dy = (d - b) / span;
       const along = (x - a) * dx + (y - b) * dy, out = (y - b) * dx - (x - a) * dy;
       if (along >= 0 && along <= span && out >= right && out <= left) return z + ((w - z) * along) / span;
@@ -337,6 +338,10 @@ export function extend(terrain, info, phase=0) {
     if (x < -325 && y > 265 && y < 345) {
       const deck = coalWharf(x, y);
       if (deck !== null && wharf("pike")) return deck;
+    }
+    if (x > 680 && y > 1680) {
+      const deck = onDeck(info.pier, x, y);
+      if (deck !== null && lives.alive(lives.number("rails:lake"))) return deck;
     }
     if (x < -380 && y < -530) {
       const deck = planks(...local(x, y));
