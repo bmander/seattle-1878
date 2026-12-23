@@ -630,6 +630,8 @@ def patch(name, lines):
             row = dict(id=f'{prefix}{top:04d}', name='', kind='dwelling', at=None, size=None, turn=0, storeys=2, roof='gable', built=[None, KOCH], gone=[KOCH, None], evidence=dict(place='print', size='guess', shape='print'))
             rows.append(row)
             index[row['id']] = row
+            # The size of a new one is meant for its own front: the turn comes first, or it would swap the sides.
+            words.sort(key=lambda w: w.partition('=')[0] not in ('t', 'turn'))
         else:
             key = key if key[:2].isalpha() else f'{prefix}{int(key):04d}'
             if key not in index:
