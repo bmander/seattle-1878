@@ -676,6 +676,7 @@ def patch(name, lines):
                 row.pop('outline', None)
                 row.pop('wings', None)
                 row.pop('porches', None)
+                row['turn'] = round(row['turn']/90)*90 % 360
                 continue
             if k == 'join':
                 others = [index.get(t if t[:2].isalpha() else f'{prefix}{int(t):04d}') for t in text.split(',')]
