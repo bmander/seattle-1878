@@ -86,7 +86,7 @@ register("bank-of-commerce", (kit, record, plan) => {
   kit.fine(() => {
     kit.letters("NATIONAL BANK OF COMMERCE", yesler.at(1.5), yesler.at(yesler.l - 1.5), 6.95, 0.36, { ink: "black", out: 0.1 });
     const [q, r] = [cut.at(cut.l / 2, 0.05), cut.at(cut.l / 2, 1.05)];
-    kit.steps(q, [r[0] - q[0], r[1] - q[1]], { wide: 2.4, top: 0, skin: "ashlar/sandstone" });
+    kit.steps(q, [r[0] - q[0], r[1] - q[1]], { wide: 2.4, top: 0, skin: "sandstone", solid: true });
   });
   for (const [p, q] of [[b, c], [c, d]]) kit.wall(p, q, TOP, kit.facade({ on: "brick", paint: "brick", foot: "stone" }));
   roofOver(kit, ring, TOP - 0.6, { parapet: 0.55, wall: "ashlar/sandstone", lights: [[0, 1, 3, 2]] });
