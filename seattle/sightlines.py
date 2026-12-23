@@ -45,7 +45,8 @@ def decode(path):
         xyz = (v[:6:2]+v[1:6:2].astype('i4')*256).T
         points.append(xyz*part['step']+part['origin'])
         inks.append(v[6])
-        offset += 10*n+4*k
+        # Tiles say whose each vertex is, in two more bytes. See write() in town.py.
+        offset += 10*n+4*k+(2*n if part.get('owners') else 0)
     return np.concatenate(points), np.concatenate(inks), np.concatenate(faces)
 
 
