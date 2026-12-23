@@ -69,7 +69,9 @@ export function floorOf(r, height) {
     const z = place(u, v);
     if (!Number.isFinite(z)) continue;
     all.push(z);
-    if (v === -d) front.push(place(u, v - 0.8) ?? z);
+    if (v !== -d) continue;
+    const step = place(u, v - 0.8);
+    front.push(Number.isFinite(step) ? step : z);
   }
   if (r.piles) return Math.max(-51.35, ...all.map((z) => z + 0.4));
   if (!all.length) return -51.35;

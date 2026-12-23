@@ -22,8 +22,13 @@ export function raise(kit, e, near) {
   kit.begin({ id: r.id, x: q.x, y: q.y, z: e.floor, turn: q.turn, life: e.life, ground: e.ground, seed: e.seed });
   const own = r.model && landmark(r.model);
   const p = plan(r, e.seed);
-  if (own) own(kit, r, p);
-  else BUILDERS[p.kind](kit, p);
+  try {
+    if (own) own(kit, r, p);
+    else BUILDERS[p.kind](kit, p);
+  } catch (error) {
+    kit.deep = 0;
+    console.error(`Building ${r.id} (${r.model ?? r.kind}): ${error.stack ?? error}`);
+  }
   if (r.piles && !own) for (const part of footprint(r)) {
     const [u, v, w, d] = part.rect ?? [0, 0, q.w, q.d], ring = part.ring ?? [[u - w / 2, v - d / 2], [u + w / 2, v - d / 2], [u + w / 2, v + d / 2], [u - w / 2, v + d / 2]];
     kit.piles(ring, -0.12, {});
@@ -47,34 +52,30 @@ export function survey(records, height) {
   }
   return list;
 }
-// Sort the buildings into squares, and give each a stretch of the triangles of its square.
-export function shells(list, sink = new Sink(1 << 16)) {
-  const cells = new Map(), kit = new Kit(sink), chunks = [];
+// Buildings are drawn by squares, so that those out of view cost nothing.
+export function squares(list) {
+  const cells = new Map();
   for (const e of list) {
-    const key = Math.floor(e.q.x / CELL) + "," + Math.floor(e.q.y / CELL);
-    if (!cells.has(key)) cells.set(key, []);
-    cells.get(key).push(e);
+    const i = Math.floor(e.q.x / CELL), j = Math.floor(e.q.y / CELL), key = i + "," + j;
+    if (!cells.has(key)) cells.set(key, { key, i, j, members: [] });
+    e.chunk = cells.get(key);
+    e.chunk.members.push(e);
   }
-  for (const [key, members] of cells) {
-    const chunk = { key, members, vertex: sink.count, index: sink.indices, from: Infinity, to: -Infinity };
-    for (const e of members) {
-      const at = sink.indices;
-      e.vertex = sink.count - chunk.vertex;
-      try {
-        raise(kit, e, false);
-      } catch (error) {
-        console.error("Building " + e.r.id + ": " + (error.stack ?? error.message));
-      }
-      e.first = at - chunk.index;
-      e.count = sink.indices - at;
-      e.chunk = chunk;
-      chunk.from = Math.min(chunk.from, e.life[0]);
-      chunk.to = Math.max(chunk.to, e.life[1]);
-    }
-    chunk.vertices = sink.count - chunk.vertex;
-    chunk.indices = sink.indices - chunk.index;
-    chunks.push(chunk);
+  return [...cells.values()];
+}
+// The shells of one square, alone in the sink. Each building knows its triangles.
+export function shell(kit, chunk) {
+  const { sink } = kit;
+  sink.reset();
+  for (const e of chunk.members) {
+    const at = sink.count;
+    e.first = sink.indices;
+    raise(kit, e, false);
+    e.count = sink.indices - e.first;
+    e.solids = kit.solids;
+    let top = 3;
+    for (let i = at; i < sink.count; i++) top = Math.max(top, sink.position[3 * i + 1] - e.floor);
+    e.tall = top;
   }
-  return { sink, chunks };
 }
 export { Kit, Sink };

@@ -228,6 +228,7 @@ Object.assign(Kit.prototype, {
   veranda([l, f, r, b], { open = { front: true, left: true, right: true }, storeys = 1, eave = 2.65, each = 2.85, rise = 0.55, trim = "white", skin = "roof/shingle", style = "plain", steps = "front", gap, foot = "lattice", rails = true, floor = "deck/plank", posts, roof = true, deck = 0 } = {}) {
     const w = r - l, d = b - f, path = corners([l, f, r, b]), sides = SIDES.filter((s) => open[s]);
     if (!sides.length) return null;
+    this.solid(l, f, r, b);
     const line = { front: [path[0], path[1]], right: [path[1], path[2]], back: [path[2], path[3]], left: [path[3], path[0]] };
     const skirt = this.facade({ on: "plain", paint: trim, trim, bays: 0, foot, lit: 0 });
     const lift = deck - 0.06;

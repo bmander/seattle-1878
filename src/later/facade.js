@@ -200,7 +200,7 @@ flat varying vec4 plan;
 flat varying vec4 more;
 uniform float visibility;
 uniform sampler2D glyphs;
-uniform float software;
+uniform int seaPass;
 `;
 
 export const fragmentShader = `
@@ -212,6 +212,8 @@ ${pattern}
 ${skin}
 ${glazing}
 void main(){
+ // The mirror of the bay shows nothing from below the tide.
+ if(seaPass<0&&at.z<-54.66)discard;
  vec3 eye=vec3(cameraPosition.x,-cameraPosition.z,cameraPosition.y);
  vec3 v=eye-at,V=normalize(v);
  float depth=length(v);
@@ -641,6 +643,7 @@ export function facade(uniforms = {}) {
       now: { value: 40950 },
       visibility: { value: 0 },
       glyphs: { value: null },
+      seaPass: { value: 0 },
       ...headlamp,
       ...uniforms,
     },

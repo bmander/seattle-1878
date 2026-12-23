@@ -24,7 +24,7 @@ const some = (list) => (v) => Array.isArray(v) && v.every((x) => list.includes(x
 const rows = (test) => (v) => Array.isArray(v) && v.every(test);
 const text = (v) => typeof v === "string";
 const flag = (v) => typeof v === "boolean" || v === 1 || v === 0;
-const bounds = (v) => v === null || (Array.isArray(v) && v.length === 2 && v.every((x) => x === null || number(x)) && !(v[0] > v[1]));
+const bounds = (v) => v === null || (Array.isArray(v) && v.length === 2 && v.every((x) => x === null || number(x)) && !(number(v[0]) && number(v[1]) && v[0] > v[1]));
 const paints = Object.keys(PAINTS);
 // What a field may hold, and in words. ERAS.md explains the fields.
 const fields = {

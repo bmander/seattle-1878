@@ -109,6 +109,7 @@ function dresser(p, look, blocks) {
       f.door = look.doorAt = bays < 2 ? 0 : look.doorSide ? bays - 1 : bays > 2 && look.central ? bays >> 1 : 0;
       // One bay holds the door and a window beside it.
       if (bays === 1 && s.long > 3) f.bays = 2, (f.door = look.doorAt = look.doorSide ? 1 : 0);
+      if (!f.bays) f.bays = 1;
       look.door = s.mass.l + s.x0 + ((f.door + 0.5) * s.long) / f.bays;
     } else if (s.side === "back" && !s.base && !look.rear && s.long > 2.6) {
       look.rear = s;

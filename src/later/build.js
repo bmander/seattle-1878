@@ -86,6 +86,9 @@ export class Sink {
     this.grow(room);
     this.growIndex(room * 2);
   }
+  reset() {
+    this.count = this.indices = 0;
+  }
   grow(room) {
     const wider = (Type, old, n) => {
       const a = new Type(room * n);
@@ -158,12 +161,14 @@ export class Kit {
   begin({ id, x, y, z, turn = 0, life = [1850, 1915], ground, seed = id }) {
     Object.assign(this, { ox: x, oy: y, oz: z, c: Math.cos(turn), s: Math.sin(turn), deep: 0 });
     this.base = { x, y, z };
+    this.turned = { c: this.c, s: this.s };
     this.rand = chanceFrom(seed);
     this.seed = Math.floor(this.rand() * 256);
     this.life = (packYear(life[0]) | (packYear(life[1]) << 16)) >>> 0;
     this.terrain = ground;
     this.skins.clear();
     this.frames.length = 0;
+    this.solids = [];
     return this;
   }
   get on() {
@@ -252,6 +257,12 @@ export class Kit {
       s.index[s.indices++] = first + i - 1;
       s.index[s.indices++] = first + i;
     }
+  }
+  // A place where one cannot walk, beside the footprint of the record: a porch or a stack.
+  solid(l, f, r, b) {
+    const [x, y] = this.world((l + r) / 2, (f + b) / 2), { x: X, y: Y } = this.base, { c, s } = this.turned;
+    const d = [x - X, y - Y], t = this.c * c + this.s * s, square = Math.abs(t) > 0.707;
+    this.solids.push([d[0] * c + d[1] * s, d[1] * c - d[0] * s, square ? r - l : b - f, square ? b - f : r - l]);
   }
   // Four corners with their places on the texture given by size: along, then up.
   quad(p, q, r, t, skin, wide = 0, high = 0) {
@@ -665,6 +676,7 @@ export class Kit {
 
   // ---- towers
   turret({ at, wide, sides = 8, from = 0, high, facade, roof = "cone", rise = wide * 1.2, skin = "roof/shingle", trim, over = 0.3, finial = 0.9, turn, bell, foot, face }) {
+    if (from < 1.5) this.solid(at[0] - wide / 2, at[1] - wide / 2, at[0] + wide / 2, at[1] + wide / 2);
     const four = sides === 4, r = four ? wide / Math.SQRT2 : wide / 2 / Math.cos(Math.PI / sides);
     const path = round(at, r, sides, turn), n = sides > 12 ? facade.bays : 1;
     const paint = trim ?? facade.trim;
@@ -776,6 +788,7 @@ export class Kit {
     });
   }
   stack(at, z0, z1, { wide = 1.6, skin = "brick" } = {}) {
+    if (z0 < 1) this.solid(at[0] - wide / 2, at[1] - wide / 2, at[0] + wide / 2, at[1] + wide / 2);
     if (skin === "iron") {
       this.lathe(at, [[wide / 2, z0], [wide / 2, z1 - 0.4], [wide / 2 + 0.06, z1 - 0.3], [wide / 2 + 0.06, z1], [wide / 2 - 0.08, z1], [wide / 2 - 0.1, z1 - 1]], { sides: 14, skin: "plain/iron" });
       this.fine(() => {
