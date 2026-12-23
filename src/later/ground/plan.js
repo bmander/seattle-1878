@@ -1,0 +1,439 @@
+// The records of later/ground as a plan: convex zones with a life, which one lies on
+// top, and how high it is. No drawing here, so that check-ground.mjs can ask the same.
+import { span } from "../../time.js";
+import { SEA } from "./base.js";
+import { SEAM, EDGE, KERB, box, carve, holds, slice, split, area } from "./clip.js";
+
+export const SQUARE = 250;
+// The first day that anything here is seen. What the records have for 1878 and
+// before is in the baked town already.
+export const FROM = 1878.45;
+export const M = { plank: 0, walk: 1, dirt: 2, brick: 3, path: 4, deck: 5, cross: 6, fill: 7, ballast: 8, ties: 9, street: 10, side: 11, wall: 12, cable: 13, gravel: 14 };
+const LIFT = { plank: 0.055, dirt: 0.04, brick: 0.055, path: 0.03, gravel: 0.045 };
+const KERBED = 0.16;
+const RANK = { fill: 0, deck: 1e4, walk: 2e4, road: 3e4, cross: 4e4 };
+const { min, max, abs, hypot } = Math;
+const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+
+export function life(record) {
+  const [start, end] = span(record);
+  return [start <= FROM ? FROM : start, end];
+}
+
+// A line with a mitre at each point, so that strips along it meet without gaps.
+export class Way {
+  constructor(points) {
+    const at = this.points = points.filter(([x, y], i) => !i || hypot(x - points[i - 1][0], y - points[i - 1][1]) > 0.05);
+    this.arc = [0];
+    this.dirs = [];
+    for (let i = 1; i < at.length; i++) {
+      const dx = at[i][0] - at[i - 1][0], dy = at[i][1] - at[i - 1][1], l = hypot(dx, dy);
+      this.arc.push(this.arc[i - 1] + l);
+      this.dirs.push([dx / l, dy / l]);
+    }
+    this.length = this.arc.at(-1);
+    // Metres left of the line for each metre of offset.
+    this.mitres = at.map((_, i) => {
+      const [a, b] = this.dirs[max(0, i - 1)], [c, d] = this.dirs[min(i, this.dirs.length - 1)];
+      const k = max(0.35, 1 + a * c + b * d);
+      return [-(b + d) / k, (a + c) / k];
+    });
+  }
+  side(i, offset) {
+    const [x, y] = this.points[i], [u, v] = this.mitres[i];
+    return [x + u * offset, y + v * offset];
+  }
+  // The point s metres along, its direction and the segment it is in.
+  at(s) {
+    const { arc, points, dirs } = this;
+    let i = 0, j = arc.length - 1;
+    while (j - i > 1) {
+      const m = (i + j) >> 1;
+      if (arc[m] <= s) i = m;
+      else j = m;
+    }
+    const [a, b] = points[i], [u, v] = dirs[i], t = s - arc[i];
+    return [a + u * t, b + v * t, u, v, i, t / (arc[i + 1] - arc[i])];
+  }
+}
+
+export function plan(records, ground) {
+  const zones = [], ways = [], tracks = [], others = [];
+  let serial = 0;
+  for (const record of records) {
+    const [start, end] = life(record);
+    if (!(end > max(start, FROM))) continue;
+    if (record.kind === "street" && record.line?.length > 1) {
+      const way = new Way(record.line);
+      if (way.points.length < 2) continue;
+      const walks = record.walks ?? [0, 0], half = (record.width ?? 10) / 2;
+      Object.assign(way, {
+        record, start, end, half, walks: typeof walks === "number" ? [walks, walks] : walks,
+        surface: record.surface in LIFT ? record.surface : "dirt",
+        level: record.level ?? null, ties: [],
+      });
+      ways.push(way);
+    } else if (record.outline && ["deck", "fill"].includes(record.kind)) {
+      zones.push(...plate(record, start, end, serial++));
+    } else if (record.kind === "rail" && record.line?.length > 1) {
+      tracks.push(Object.assign(new Way(record.line), { record, start, end, level: record.level ?? null }));
+    } else if (["wall", "pole line"].includes(record.kind) && record.line?.length > 1)
+      others.push(Object.assign(new Way(record.line), { record, start, end, level: record.level ?? null }));
+  }
+  // A deck or a fill as triangles or, if it is convex, in one piece.
+  function plate(record, start, end, n) {
+    const ring = [];
+    for (let i = 0; i < record.outline.length; i += 2) {
+      const x = record.outline[i], y = record.outline[i + 1], k = ring.length;
+      if (!k || hypot(x - ring[k - 1][0], y - ring[k - 1][1]) > 0.03) ring.push([x, y]);
+    }
+    if (ring.length > 1 && hypot(ring[0][0] - ring.at(-1)[0], ring[0][1] - ring.at(-1)[1]) < 0.03) ring.pop();
+    if (ring.length < 3) return [];
+    let sum = 0, long = 0, dir = [1, 0];
+    ring.forEach(([x, y], i) => {
+      const [a, b] = ring[(i + 1) % ring.length], l = hypot(a - x, b - y);
+      sum += x * b - a * y;
+      if (l > long) long = l, dir = [(a - x) / l, (b - y) / l];
+    });
+    if (sum < 0) ring.reverse();
+    const levels = Array.isArray(record.level) ? record.level : null;
+    const plane = levels ? fit(ring, sum < 0 ? levels.slice().reverse() : levels) : null;
+    const flat = levels ? 0 : record.level ?? SEA + 3.4;
+    const body = {
+      record, start, end, kind: record.kind, dir, origin: ring[0], ring,
+      mat: record.kind === "deck" ? M.deck : record.surface === "plank" ? M.deck : record.surface === "dirt" || record.surface === "gravel" ? M.gravel : M.fill,
+      rank: RANK[record.kind] + n, piles: record.piles ?? record.kind === "deck",
+      z: plane ? (x, y) => plane[0] * x + plane[1] * y + plane[2] : () => flat,
+    };
+    return parts(ring).map((poly) => ({ ...body, body, poly, box: box(poly) }));
+  }
+
+  // Which street lies on top where two meet.
+  const worth = { path: 0, dirt: 10, gravel: 15, plank: 30, brick: 40 };
+  const value = (w) => (w.level !== null ? 100 : 0) + worth[w.surface] + min(30, w.half);
+  ways.sort((a, b) => value(a) - value(b) || (a.record.id < b.record.id ? -1 : 1));
+  ways.forEach((way, i) => {
+    way.order = i;
+    way.box = box(way.points.flatMap(([x, y]) => [x, y, 0]));
+  });
+
+  const near = grid(50);
+  for (const way of ways)
+    for (let i = 0; i < way.dirs.length; i++) {
+      const [a, b] = way.points[i], [c, d] = way.points[i + 1], r = way.half + 2;
+      near.add([way, i], [min(a, c) - r, min(b, d) - r, max(a, c) + r, max(b, d) + r]);
+    }
+  // Where the axes of two streets cross, or where one ends in the other.
+  const corners = [];
+  for (const way of ways) {
+    const seen = new Set();
+    for (let i = 0; i < way.dirs.length; i++) {
+      const [a, b] = way.points[i], [c, d] = way.points[i + 1], r = way.half + 2;
+      for (const [other, j] of near.over([min(a, c) - r, min(b, d) - r, max(a, c) + r, max(b, d) + r])) {
+        if (other === way || min(way.end, other.end) <= max(way.start, other.start)) continue;
+        const [e, f] = other.points[j], [u, v] = way.dirs[i], [p, q] = other.dirs[j], turn = u * q - v * p;
+        if (abs(turn) > 0.35) {
+          const s = ((e - a) * q - (f - b) * p) / turn, t = ((e - a) * v - (f - b) * u) / turn;
+          const long = way.arc[i + 1] - way.arc[i], far = other.arc[j + 1] - other.arc[j];
+          if (s < -other.half - 2 || s > long + other.half + 2 || t < -way.half - 2 || t > far + way.half + 2) continue;
+          const first = i === 0, last = i === way.dirs.length - 1, begin = j === 0, stop = j === other.dirs.length - 1;
+          // Inside a line the next segment takes over at the bend.
+          if ((s < 0 && !first) || (s >= long && !last) || (t < 0 && !begin) || (t >= far && !stop)) continue;
+          corners.push({ way, i, s: way.arc[i] + s, other, j, t: other.arc[j] + t, x: a + u * s, y: b + v * s, turn: abs(turn) });
+        }
+        if (other.order > way.order && (other.level !== null || way.level !== null) && !seen.has(other)) {
+          seen.add(other);
+          way.ties.push(other);
+        }
+      }
+    }
+  }
+
+  const plates = grid(50);
+  for (const z of zones) plates.add(z, z.box);
+  function deckAt(x, y, a, b) {
+    let top = null;
+    for (const z of plates.at(x, y))
+      if (z.start < b && z.end > a && holds(z.poly, x, y)) top = max(top ?? -Infinity, z.z(x, y));
+    return top;
+  }
+  function own(way, x, y, i) {
+    const under = ground.ground(x, y);
+    let z = null;
+    if (way.level !== null) {
+      if (typeof way.level === "number") z = way.level;
+      else {
+        const [a, b] = way.points[i], [u, v] = way.dirs[i], long = way.arc[i + 1] - way.arc[i];
+        const t = max(0, min(1, ((x - a) * u + (y - b) * v) / long));
+        const from = way.level[min(i, way.level.length - 1)], to = way.level[min(i + 1, way.level.length - 1)];
+        if (from != null && to != null) z = from + (to - from) * t;
+      }
+    }
+    if (z !== null) return under === null ? z : max(z, under);
+    if (under !== null) return under;
+    return deckAt(x, y, way.start, way.end) ?? SEA + 3.2;
+  }
+  // The nearest place in the strip of a street, and how far it is.
+  function toward(way, x, y) {
+    let best = null;
+    for (let i = 0; i < way.dirs.length; i++) {
+      const [a, b] = way.points[i], [u, v] = way.dirs[i], long = way.arc[i + 1] - way.arc[i];
+      const s = (x - a) * u + (y - b) * v, o = (y - b) * u - (x - a) * v;
+      const t = max(0, min(long, s)), h = max(-way.half, min(way.half, o)), d = hypot(s - t, o - h);
+      if (!best || d < best[0]) best = [d, a + u * t - v * h, b + v * t + u * h, i];
+      if (!d) break;
+    }
+    return best;
+  }
+  function height(way, x, y, i) {
+    const z = own(way, x, y, i);
+    let add = 0, all = 0, most = 0;
+    for (const other of way.ties) {
+      const r = other.half + 45, [l, b, e, t] = other.box;
+      if (x < l - r || x > e + r || y < b - r || y > t + r) continue;
+      const [d, p, q, j] = toward(other, x, y);
+      if (d > 45) continue;
+      const gap = height(other, p, q, j) - own(way, p, q, i);
+      if (abs(gap) > 6) continue;
+      const w = 1 - ease(d / max(4, min(45, abs(gap) * 9)));
+      add += w * gap, all += w, most = max(most, w);
+    }
+    return all ? z + (add * most) / all : z;
+  }
+  const strip = (way, i, from, to) => {
+    const a = way.side(i, from), b = way.side(i + 1, from), c = way.side(i + 1, to), d = way.side(i, to);
+    return [...a, SEAM, ...b, i === way.dirs.length - 1 ? EDGE : SEAM, ...c, SEAM, ...d, i ? SEAM : EDGE];
+  };
+  for (const way of ways) {
+    const { half, walks: [left, right], surface } = way, common = { way, start: way.start, end: way.end, record: way.record };
+    const l = half - left, r = right - half;
+    for (let i = 0; i < way.dirs.length; i++) {
+      const z = (lift) => (x, y) => height(way, x, y, i) + lift, dir = way.dirs[i], origin = way.points[i], arc = way.arc[i];
+      const lay = (from, to, marks, more) => {
+        const poly = strip(way, i, from, to);
+        poly[2] = marks[0], poly[8] = marks[1];
+        if (area(poly) > 0.05) zones.push({ ...common, i, dir, origin, arc, poly, box: box(poly), half: to - from, ...more });
+      };
+      lay(r, l, [right ? SEAM : EDGE, left ? SEAM : EDGE], { kind: "road", mat: M[surface], rank: RANK.road + way.order, z: z(LIFT[surface]) });
+      const walk = { kind: "walk", mat: M.walk, rank: RANK.walk + way.order, z: z(LIFT[surface] + KERBED) };
+      if (left) lay(l, half, [KERB, EDGE], walk);
+      if (right) lay(-half, r, [EDGE, KERB], walk);
+    }
+  }
+  // Planks to cross on, from walk to walk.
+  for (const { way, s, other, j, t, turn, x, y } of corners) {
+    const roll = other.half - max(...other.walks);
+    if (other.surface === "path" || way.surface === "path" || !(way.walks[0] || way.walks[1]) || !other.walks.some(Boolean) || roll < 2 || turn < 0.6) continue;
+    // Not where the street merely ends short of the other or its line bends.
+    if (s < -1 || s > way.length + 1 || t < 1 || t > other.length - 1) continue;
+    const [u, v, i] = way.at(max(0, min(way.length, s))).slice(2);
+    for (const side of [0, 1]) {
+      const walk = way.walks[side];
+      if (!walk) continue;
+      const o = (side ? -1 : 1) * (way.half - walk / 2), w = min(1.7, walk) / 2, long = roll / turn;
+      // Skewed streets: the ends follow the kerb of the other.
+      const [p, q] = other.dirs[j], lean = (u * p + v * q) / (u * q - v * p);
+      const at = (e, h) => [x + u * (e - h * lean) - v * h, y + v * (e - h * lean) + u * h];
+      const from = other.half - other.walks[0], to = other.half - other.walks[1], up = u * q - v * p > 0;
+      const near = -(up ? from : to) / turn, far = (up ? to : from) / turn;
+      const poly = [at(near, o - w), at(far, o - w), at(far, o + w), at(near, o + w)].flatMap(([a, b], k) => [a, b, k % 2 ? SEAM : EDGE]);
+      if (area(poly) < 0.5 || long > 40) continue;
+      const start = max(way.start, other.start), end = min(way.end, other.end);
+      zones.push({
+        way: other, start, end, record: other.record, i: j, dir: [u, v], origin: [x, y], arc: 0, poly, box: box(poly), half: 2 * w, kind: "cross", mat: M.cross,
+        rank: RANK.cross + way.order, z: ((lift) => (a, b) => height(other, a, b, j) + lift)(LIFT[other.surface] + 0.035),
+      });
+    }
+  }
+  zones.forEach((z, i) => (z.id = i));
+
+  const index = grid(25);
+  for (const z of zones) index.add(z, z.box);
+  // Track on a bed or a bridge of its own. One walks on its ties where nothing else is.
+  const beds = grid(25);
+  for (const track of tracks)
+    for (let i = 0; i < track.dirs.length; i++) {
+      const [a, b] = [track.side(i, -1.35), track.side(i + 1, -1.35)], [c, d] = [track.side(i + 1, 1.35), track.side(i, 1.35)], poly = [...a, 0, ...b, 0, ...c, 0, ...d, 0];
+      const [p, q] = track.points[i], [u, v] = track.dirs[i], long = track.arc[i + 1] - track.arc[i], at = (k) => (typeof track.level === "number" ? track.level : track.level?.[min(k, track.level.length - 1)]);
+      const z = (x, y) => {
+        const from = at(i), to = at(i + 1), t = max(0, min(1, ((x - p) * u + (y - q) * v) / long));
+        return (from == null || to == null ? (ground.ground(x, y) ?? SEA + 3.2) + 0.34 : from + (to - from) * t) - 0.12;
+      };
+      const bed = { kind: "track", record: track.record, start: track.start, end: track.end, poly, box: box(poly), rank: -1, z };
+      beds.add(bed, bed.box);
+    }
+  function bedAt(x, y, year) {
+    for (const bed of beds.at(x, y)) {
+      if (!(bed.start <= year && year < bed.end) || !holds(bed.poly, x, y)) continue;
+      const z = bed.z(x, y), under = ground.ground(x, y);
+      // Well above dry ground it is a bridge, and one passes below.
+      if (under === null || (z > under - 0.3 && z < under + 1.6)) return { zone: bed, z };
+    }
+    return null;
+  }
+  // The surface that one stands on at a date, or null.
+  function top(x, y, year) {
+    let best = null, high = -Infinity;
+    for (const z of index.at(x, y)) {
+      if (!(z.start <= year && year < z.end) || !holds(z.poly, x, y)) continue;
+      const h = z.z(x, y);
+      // The higher rank lies on top, but a deck may pass well above a street.
+      if (!best || (z.rank > best.rank ? h > high - 2 : h > high + 0.7)) best = z, high = h;
+    }
+    return best ? { zone: best, z: high } : bedAt(x, y, year);
+  }
+  // The dates between a and b at which the street under a point changes.
+  function phases(x, y, a, b, want) {
+    const cuts = [a, b], here = index.at(x, y).filter((z) => want(z) && z.start < b && z.end > a && holds(z.poly, x, y));
+    for (const z of here) for (const t of [z.start, z.end]) if (t > a && t < b) cuts.push(t);
+    cuts.sort((p, q) => p - q);
+    const out = [];
+    for (let i = 1; i < cuts.length; i++) {
+      if (cuts[i] - cuts[i - 1] < 1e-6) continue;
+      const mid = cuts[i] === Infinity ? cuts[i - 1] + 0.01 : (cuts[i] + cuts[i - 1]) / 2, found = top(x, y, mid), last = out.at(-1);
+      if (last && last.found?.zone === found?.zone) last.end = cuts[i];
+      else out.push({ start: cuts[i - 1], end: cuts[i], found });
+    }
+    return out;
+  }
+
+  // What is left of a zone under those that lie on top of it, in pieces with a life each.
+  function pieces(zone) {
+    if (zone.pieces) return zone.pieces;
+    let list = [{ poly: zone.poly, start: zone.start, end: zone.end }];
+    const above = index.over(zone.box).filter((k) => k.rank > zone.rank && k !== zone && !(k.way && k.way === zone.way && k.kind !== "cross") && !(k.body && k.body === zone.body) &&
+      k.start < zone.end && k.end > zone.start).sort((a, b) => b.rank - a.rank);
+    for (const k of above) {
+      const next = [];
+      for (const p of list) {
+        const a = max(p.start, k.start), b = min(p.end, k.end);
+        const [outside, inside] = a < b ? carve(p.poly, k.poly, zone.kind === "walk" && k.kind === "road" ? KERB : SEAM) : [[p.poly], null];
+        if (!inside) { next.push(p); continue; }
+        const [x, y] = middle(inside), gap = abs(zone.z(x, y) - k.z(x, y));
+        if (gap > (zone.way ? 2.5 : 0.7)) { next.push(p); continue; }
+        for (const poly of outside) if (area(poly) > 1e-3) next.push({ poly, start: p.start, end: p.end });
+        if (p.start < a) next.push({ poly: inside, start: p.start, end: a });
+        if (p.end > b) next.push({ poly: inside, start: b, end: p.end });
+      }
+      list = next;
+      if (!list.length) break;
+    }
+    return (zone.pieces = list);
+  }
+  return { zones, ways, tracks, others, corners, top, phases, pieces, index, ground };
+}
+
+export const middle = (poly) => {
+  let x = 0, y = 0;
+  for (let i = 0; i < poly.length; i += 3) x += poly[i], y += poly[i + 1];
+  return [(3 * x) / poly.length, (3 * y) / poly.length];
+};
+
+// A piece cut along the bends of the ground.
+export function drape(poly, lines) {
+  const { across, along, corners } = lines(box(poly));
+  const cells = slice(slice([poly], across, 0), along, 1);
+  if (!corners) return cells;
+  const out = [], [xs, ys] = corners;
+  for (const cell of cells) {
+    const [x, y] = middle(cell), i = below(xs, x), j = below(ys, y);
+    if (i < 0 || j < 0 || i >= xs.length - 1 || j >= ys.length - 1) { out.push(cell); continue; }
+    out.push(...slant(cell, xs[i], ys[j], xs[i + 1] - xs[i], ys[j + 1] - ys[j]));
+  }
+  return out;
+}
+const slant = (cell, a, b, dx, dy) => split(cell, a, b, dx, dy).filter(Boolean);
+function below(axis, v) {
+  if (v < axis[0] || v > axis.at(-1)) return -1;
+  let i = 0, j = axis.length - 1;
+  while (j - i > 1) {
+    const m = (i + j) >> 1;
+    if (axis[m] <= v) i = m;
+    else j = m;
+  }
+  return i;
+}
+
+// Things by squares.
+export function grid(size) {
+  const cells = new Map(), key = (i, j) => i * 100003 + j, f = (v) => Math.floor(v / size), none = [];
+  return {
+    cells,
+    add(thing, [l, b, r, t]) {
+      for (let i = f(l); i <= f(r); i++)
+        for (let j = f(b); j <= f(t); j++) {
+          const k = key(i, j), list = cells.get(k);
+          if (list) list.push(thing);
+          else cells.set(k, [thing]);
+        }
+    },
+    at: (x, y) => cells.get(key(f(x), f(y))) ?? none,
+    over([l, b, r, t]) {
+      const found = new Set();
+      for (let i = f(l); i <= f(r); i++) for (let j = f(b); j <= f(t); j++) for (const thing of cells.get(key(i, j)) ?? none) found.add(thing);
+      return [...found];
+    },
+  };
+}
+
+// The plane through the corners of a ring, by least squares.
+function fit(ring, levels) {
+  const n = ring.length, mx = ring.reduce((s, p) => s + p[0], 0) / n, my = ring.reduce((s, p) => s + p[1], 0) / n;
+  const z = ring.map((_, i) => levels[min(i, levels.length - 1)]), mz = z.reduce((s, v) => s + v, 0) / n;
+  let xx = 0, xy = 0, yy = 0, xz = 0, yz = 0;
+  ring.forEach(([x, y], i) => {
+    const a = x - mx, b = y - my, c = z[i] - mz;
+    xx += a * a, xy += a * b, yy += b * b, xz += a * c, yz += b * c;
+  });
+  const det = xx * yy - xy * xy;
+  if (abs(det) < 1e-6) return [0, 0, mz];
+  const p = (xz * yy - yz * xy) / det, q = (yz * xx - xz * xy) / det;
+  return [p, q, mz - p * mx - q * my];
+}
+
+// A ring as convex pieces: ears joined again as long as they stay convex.
+export function parts(ring) {
+  const n = ring.length, turn = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const convex = (r) => r.every((q, i) => turn(ring[r.at(i - 1)], ring[q], ring[r[(i + 1) % r.length]]) > -1e-6);
+  const all = ring.map((_, i) => i), out = [];
+  if (convex(all)) out.push(all);
+  else {
+    const left = all.slice();
+    let guard = 4 * n * n;
+    while (left.length > 3 && guard-- > 0) {
+      let best = -1;
+      for (let i = 0; i < left.length; i++) {
+        const a = ring[left.at(i - 1)], b = ring[left[i]], c = ring[left[(i + 1) % left.length]];
+        if (turn(a, b, c) <= 1e-9) continue;
+        if (left.some((k) => ring[k] !== a && ring[k] !== b && ring[k] !== c && turn(a, b, ring[k]) >= 0 && turn(b, c, ring[k]) >= 0 && turn(c, a, ring[k]) >= 0)) continue;
+        best = i;
+        break;
+      }
+      // Points in one line make no ear and may go.
+      if (best < 0) best = left.findIndex((_, i) => abs(turn(ring[left.at(i - 1)], ring[left[i]], ring[left[(i + 1) % left.length]])) < 1e-9);
+      if (best < 0) break;
+      const tri = [left.at(best - 1), left[best], left[(best + 1) % left.length]];
+      if (turn(...tri.map((k) => ring[k])) > 1e-9) out.push(tri);
+      left.splice(best, 1);
+    }
+    if (left.length === 3 && turn(...left.map((k) => ring[k])) > 1e-9) out.push(left);
+    // Join two pieces with an edge in common if the whole is convex.
+    for (let again = true; again; ) {
+      again = false;
+      search: for (let p = 0; p < out.length; p++)
+        for (let q = p + 1; q < out.length; q++)
+          for (let i = 0; i < out[p].length; i++) {
+            const a = out[p][i], b = out[p][(i + 1) % out[p].length], j = out[q].indexOf(b);
+            if (j < 0 || out[q][(j + 1) % out[q].length] !== a) continue;
+            const first = [...out[p].slice(i + 1), ...out[p].slice(0, i + 1)], second = [...out[q].slice(j + 1), ...out[q].slice(0, j + 1)];
+            const whole = [...first, ...second.slice(1, -1)];
+            if (new Set(whole).size !== whole.length || !convex(whole)) continue;
+            out[p] = whole;
+            out.splice(q, 1);
+            again = true;
+            break search;
+          }
+    }
+  }
+  return out.map((piece) => piece.flatMap((k, i) => [...ring[k], (k + 1) % n === piece[(i + 1) % piece.length] ? EDGE : SEAM]));
+}

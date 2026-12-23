@@ -1,6 +1,7 @@
 import { walkFov } from "./viewHash.js";
 import { photoLens, travel } from "./photoGeometry.js";
 import { streetField } from "./streetField.js";
+import { clearing, felled, stump, ROT } from "./clearing.js";
 import { headlamp } from "./headlamp.js";
 import { horizon, wharfSkyline } from "./horizon.js";
 import { builtLater } from "./beacon.js";
@@ -241,13 +242,29 @@ function nearWood(stock, stand, material, scene) {
   }
   group.name = "Near trees";
   scene.add(group);
-  let at = "";
+  let at = "", cut = 0, year = clearing.today.value;
   return (eye) => {
     group.visible = !!eye;
     if (!eye) return stand.value.set(0, 0, 0, 0);
     const i = Math.floor(eye.x / size), j = Math.floor(eye.y / size);
     stand.value.set((i - 2) * size, (j - 2) * size, (i + 3) * size, (j + 3) * size);
+    // Trees go with the date of the walk, clearing.js. What stands is built anew then.
+    if (year !== clearing.today.value) {
+      year = clearing.today.value;
+      let gone = 0;
+      for (let a = i - 2; a <= i + 2; a++) for (let b = j - 2; b <= j + 2; b++)
+        for (const [, x, y] of cells.get(a + "," + b) ?? []) gone += (felled(x, y) >= 0) + (felled(x, y) > ROT);
+      if (gone !== cut) at = "";
+      cut = gone;
+    }
     if (at === i + "," + j) return;
+    if (!at) {
+      for (const square of built.values()) {
+        for (const mesh of square.children) mesh.geometry.dispose();
+        group.remove(square);
+      }
+      built.clear();
+    }
     at = i + "," + j;
     const wanted = new Set();
     for (let a = i - 2; a <= i + 2; a++) for (let b = j - 2; b <= j + 2; b++) if (cells.has(a + "," + b)) wanted.add(a + "," + b);
@@ -260,7 +277,11 @@ function nearWood(stock, stand, material, scene) {
     for (const key of wanted) {
       if (built.has(key)) continue;
       const square = new T.Group();
-      planting(cells.get(key), material, square, true);
+      const rows = cells.get(key), stands = rows.filter(([, x, y]) => !(felled(x, y) >= 0));
+      planting(stands, material, square, true);
+      if (stands.length < rows.length)
+        timber(rows.filter(([, x, y]) => felled(x, y) >= 0 && felled(x, y) < ROT && stump(x, y))
+          .map(([, x, y, z, , turn]) => ["Stump", x, y, z, 0.6 + 0.6 * (turn % 1), turn]), material, square);
       built.set(key, square);
       group.add(square);
     }
@@ -294,6 +315,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     fragmentShader: fragment,
     uniforms: {
       ...headlamp,
+      ...clearing,
       seaPass: { value: 0 },
       pine: { value: null },
       hardwood: { value: null },

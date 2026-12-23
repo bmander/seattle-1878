@@ -1,4 +1,5 @@
 import { beam } from "./headlamp.js";
+import { cut } from "./clearing.js";
 import { air, wild } from "./horizon.js";
 export const vertex = `
 attribute vec4 ink;
@@ -31,6 +32,7 @@ uniform vec3 palette[48];
 ${air}
 uniform sampler2D streetField,outskirts;
 uniform vec4 reach;
+${cut}
 ${grain}
 ${wild}
 #ifdef HEADLAMP

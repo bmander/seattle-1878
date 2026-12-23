@@ -1,0 +1,449 @@
+// One square of the plan as arrays for the screen: faces, square timbers and round
+// posts, each with the dates of its life.
+import { SEA } from "./base.js";
+import { SEAM, EDGE, KERB, box, slice, area } from "./clip.js";
+import { M, SQUARE, drape, middle, FROM } from "./plan.js";
+
+const { min, max, abs, hypot, floor, ceil, round, PI } = Math;
+// Paints of timbers and posts.
+export const P = { wood: 0, pile: 1, iron: 2, pole: 3, tie: 4, rail: 5, lamp: 6, glass: 7, white: 8, fence: 9, stump: 10, steel: 11 };
+const chance = (a, b, c = 0) => {
+  const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
+  return s - floor(s);
+};
+
+class Rows {
+  constructor(...sizes) {
+    this.lists = sizes.map(() => []);
+    this.count = 0;
+  }
+  add(...rows) {
+    rows.forEach((r, i) => this.lists[i].push(...r));
+    return this.count++;
+  }
+}
+
+export function squareOf(x, y) {
+  return floor(x / SQUARE) + "," + floor(y / SQUARE);
+}
+
+// What each square will need, sorted at the start. The work itself waits for the eye.
+export function squares(plan, extra = {}) {
+  const all = new Map(), of = (x, y) => {
+    const key = squareOf(x, y);
+    if (!all.has(key)) all.set(key, { key, i: floor(x / SQUARE), j: floor(y / SQUARE), zones: [], tracks: [], piles: [], poles: [], lamps: [], walls: [], yards: [] });
+    return all.get(key);
+  };
+  for (const zone of plan.zones) {
+    const [l, b, r, t] = zone.box;
+    for (let i = floor(l / SQUARE); i <= floor(r / SQUARE); i++)
+      for (let j = floor(b / SQUARE); j <= floor(t / SQUARE); j++) {
+        if (zone.way && slice(slice([zone.poly], [i * SQUARE, (i + 1) * SQUARE], 0), [j * SQUARE, (j + 1) * SQUARE], 1).every((p) => squareOf(...middle(p)) !== i + "," + j)) continue;
+        of((i + 0.5) * SQUARE, (j + 0.5) * SQUARE).zones.push(zone);
+      }
+  }
+  for (const track of plan.tracks) {
+    const n = max(1, round(track.length / 3)), step = track.length / n;
+    for (let k = 0; k < n; k++) {
+      const [x, y] = track.at((k + 0.5) * step);
+      of(x, y).tracks.push([track, k * step, (k + 1) * step, k]);
+    }
+  }
+  for (const wall of plan.others)
+    if (wall.record.kind === "wall") {
+      const n = max(1, ceil(wall.length / 20));
+      for (let k = 0; k < n; k++) of(...wall.at(((k + 0.5) * wall.length) / n)).walls.push([wall, (k * wall.length) / n, ((k + 1) * wall.length) / n]);
+    }
+  for (const pole of poles(plan)) of(pole.x, pole.y).poles.push(pole);
+  for (const lamp of lamps(plan)) of(lamp.x, lamp.y).lamps.push(lamp);
+  for (const yard of extra.yards ?? []) of(yard[1], yard[2]).yards.push(yard);
+  return all;
+}
+
+// Poles of the telegraph and the telephone from 1883, of the electric light from 1886,
+// at the kerbs of the streets with shops, and those that the records have.
+function poles(plan) {
+  const out = [];
+  const row = (way, side, gap, first, start, end, arms, kind) => {
+    const n = floor((way.length - 6) / gap);
+    if (n < 1) return;
+    const rest = (way.length - n * gap) / 2;
+    let last = null;
+    for (let k = 0; k <= n; k++) {
+      const s = rest + k * gap, [x, y, u, v] = way.at(s), a = x - v * side, b = y + u * side;
+      const found = plan.top(a, b, max(start, FROM) + 0.01);
+      if (kind !== "own" && found?.zone.kind !== "walk") continue;
+      const pole = { x: a, y: b, u, v, z: found?.z ?? plan.ground.bottom(a, b), start, end, arms, first, kind, high: kind === "trolley" ? 6.6 : 11 + 2.2 * chance(a, b), last };
+      if (last && hypot(last.x - a, last.y - b) > gap * 1.7) pole.last = null;
+      last = pole;
+      out.push(pole);
+    }
+  };
+  for (const way of plan.ways) {
+    const { trade } = way.record;
+    if (trade == null || way.length < 30) continue;
+    const kerb = (side) => (side > 0 ? way.half - way.walks[0] + 0.4 : -(way.half - way.walks[1] + 0.4));
+    if (way.walks[0]) row(way, kerb(1), 38, 1883, max(way.start, trade, 1883.4), way.end, 5, "wire");
+    if (way.walks[1] && way.half > 8) row(way, kerb(-1), 34, 1886, max(way.start, trade, 1886.22), way.end, 3, "light");
+  }
+  for (const way of plan.others) if (way.record.kind === "pole line") row(way, 0, 42, way.start, way.start, way.end, way.record.arms ?? 2, "own");
+  return out;
+}
+function lamps(plan) {
+  const out = [], seen = new Set();
+  for (const { way, other, x, y, s, t } of plan.corners) {
+    if (way.record.trade == null || other.record.trade == null) continue;
+    const start = max(way.start, other.start), end = min(way.end, other.end), key = [round(x / 6), round(y / 6), round(start * 4)].join();
+    if (seen.has(key) || end <= start) continue;
+    seen.add(key);
+    const [, , u, v] = way.at(max(0, min(way.length, s))), [, , p, q] = other.at(max(0, min(other.length, t)));
+    for (const e of [1, -1]) {
+      const a = e * (way.half - 3), b = e * (other.half - 3);
+      const px = x - v * a + u * b, py = y + u * a + v * b, found = plan.top(px, py, start + 0.01);
+      if (found?.zone.kind === "walk") out.push({ x: px, y: py, z: found.z, start, end });
+    }
+  }
+  return out;
+}
+
+export function build(square, plan) {
+  const { ground } = plan, west = square.i * SQUARE, south = square.j * SQUARE;
+  // position, metres along and across, look, life
+  const faces = new Rows(3, 2, 4, 2), index = [];
+  const beams = { near: new Rows(3, 3, 2, 4, 2), mid: new Rows(3, 3, 2, 4, 2) }, posts = { near: new Rows(3, 3, 2, 4, 2), mid: new Rows(3, 3, 2, 4, 2) };
+  const wires = new Rows(3, 2), leaves = new Rows(4, 2, 2);
+  const heights = new Map();
+  let low = Infinity, high = -Infinity;
+  const beam = (a, b, w, h, paint, start, end, where = "near", rows = beams) => {
+    rows[where].add(a, b, [w, h], [paint, floor(255 * chance(a[0], a[1], b[2])), 0, 0], [start, end]);
+    low = min(low, a[2], b[2]), high = max(high, a[2], b[2]);
+  };
+  const post = (x, y, foot, top, r, paint, start, end, where = "mid", lean = [0, 0]) =>
+    beam([x + lean[0], y + lean[1], foot], [x, y, top], 2 * r, 2 * r, paint, start, end, where, posts);
+  const point = (x, y, z, along, across, look, start, end) => {
+    low = min(low, z), high = max(high, z);
+    return faces.add([x, y, z], [along, across], look, [start, end]);
+  };
+  const fan = (first, n) => {
+    for (let i = 2; i < n; i++) index.push(first, first + i - 1, first + i);
+  };
+  const quad = (a, b, c, d, uv, look, start, end) => {
+    const k = point(...a, ...uv[0], look, start, end);
+    point(...b, ...uv[1], look, start, end), point(...c, ...uv[2], look, start, end), point(...d, ...uv[3], look, start, end);
+    fan(k, 4);
+  };
+
+  const inside = (poly) => slice(slice([poly], [west, west + SQUARE], 0), [south, south + SQUARE], 1).filter((p) => {
+    const [x, y] = middle(p);
+    return x >= west && x < west + SQUARE && y >= south && y < south + SQUARE;
+  });
+  for (const zone of square.zones) {
+    const { origin: [ox, oy], dir: [u, v], mat } = zone, arc = zone.arc ?? 0, seed = zone.id % 251;
+    const tall = heights.get(zone) ?? new Map();
+    const z = (x, y) => {
+      const key = round(x * 50) * 1e7 + round(y * 50);
+      if (!tall.has(key)) tall.set(key, zone.z(x, y));
+      return tall.get(key);
+    };
+    for (const piece of plan.pieces(zone)) {
+      const { start, end } = piece;
+      for (const part of inside(piece.poly)) {
+        // A deck and a street at a height of its own over the bay are flat.
+        const level = zone.body || (zone.way.level !== null && !zone.way.ties.length && clear(zone, part));
+        for (const cell of level ? [part] : drape(part, ground.lines)) {
+          if (area(cell) < 2e-4) continue;
+          const n = cell.length / 3, first = faces.count, look = [mat, floor(min(255, (zone.half ?? 0) * 8)), 0, seed], top = [];
+          for (let i = 0; i < cell.length; i += 3) {
+            const x = cell[i], y = cell[i + 1], h = z(x, y);
+            top.push(h);
+            point(x, y, h, arc + (x - ox) * u + (y - oy) * v, (y - oy) * u - (x - ox) * v, look, start, end);
+          }
+          fan(first, n);
+          for (let i = 0; i < n; i++) {
+            const mark = cell[3 * i + 2];
+            if (mark === SEAM) continue;
+            const j = (i + 1) % n, a = [cell[3 * i], cell[3 * i + 1], top[i]], b = [cell[3 * j], cell[3 * j + 1], top[j]];
+            if (hypot(a[0] - b[0], a[1] - b[1]) > 0.01) skirt(zone, a, b, mark, start, end);
+          }
+        }
+      }
+    }
+  }
+  function clear(zone, poly) {
+    const [l, b, r, t] = box(poly), n = max(1, ceil((r - l) / 6)), m = max(1, ceil((t - b) / 6));
+    for (let i = 0; i <= n; i++)
+      for (let j = 0; j <= m; j++) {
+        const x = l + ((r - l) * i) / n, y = b + ((t - b) * j) / m, z = ground.ground(x, y);
+        if (z !== null && z > zone.z(x, y) - 0.25) return false;
+      }
+    return true;
+  }
+  // The side of a street, a walk or a deck: a kerb, a stringer over piles, or a
+  // bulkhead of timber down to the ground.
+  function skirt(zone, a, b, mark, start, end) {
+    let paint = M.side, deep = [0.24, 0.24];
+    if (mark === EDGE) {
+      const out = [a, b].map(([x, y, z]) => z - ground.bottom(x, y));
+      const [x, y] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], wet = ground.bottom(x, y) < SEA + 0.9;
+      if (max(...out) < 0.4) deep = out.map((h) => max(0.12, h + 0.15));
+      else if (wet || zone.piles || zone.way?.record.piles) deep = [0.42, 0.42];
+      else paint = M.wall, deep = out.map((h) => max(0.12, h + 0.2));
+      // A rim along the water, unless something joins there.
+      if (zone.kind === "deck" && (wet || zone.piles) && max(...out) > 1) {
+        const l = hypot(b[0] - a[0], b[1] - a[1]), p = (b[1] - a[1]) / l, q = -(b[0] - a[0]) / l, year = min(end - 0.01, max(start, FROM) + 0.3);
+        const next = plan.top(x + p * 0.7, y + q * 0.7, year);
+        if (!(next && abs(next.z - a[2]) < 1.2)) {
+          const t = 0.16, at = (c) => [c[0] - p * t, c[1] - q * t, c[2] + 0.17];
+          if (l > 1.5) beam(at(a), at(b), 0.28, 0.26, P.wood, start, end, "mid");
+          for (let k = 0.5; k < floor(l / 11); k++) {
+            const f = (k * 11 + (l % 11) / 2) / l, c = [a[0] + (b[0] - a[0]) * f - p * 0.55, a[1] + (b[1] - a[1]) * f - q * 0.55];
+            post(c[0], c[1], a[2] - 0.1, a[2] + 0.62, 0.15, P.pile, start, end, "near");
+          }
+        }
+      }
+    }
+    const l = hypot(b[0] - a[0], b[1] - a[1]), s = (a[0] + a[1]) * 0.7;
+    quad([a[0], a[1], a[2] - deep[0]], [b[0], b[1], b[2] - deep[1]], b, a, [[s, deep[0]], [s + l, deep[1]], [s + l, 0], [s, 0]], [paint, 0, 0, zone.id % 251], start, end);
+  }
+
+  // Piles under what stands clear of the ground, in rows.
+  const mine = (x, y) => x >= west && x < west + SQUARE && y >= south && y < south + SQUARE;
+  const done = new Set();
+  function bent(zone, x, y, start, end, r = 0.17) {
+    if (!mine(x, y)) return;
+    const z = zone.z(x, y), foot = ground.bottom(x, y);
+    if (z - foot < 1.1) return;
+    post(x + 0.2 * (chance(x, y) - 0.5), y + 0.2 * (chance(y, x) - 0.5), max(foot - 0.4, SEA - 1.6), z - 0.36, r * (0.85 + 0.3 * chance(x, y, 3)), P.pile, start, end);
+  }
+  for (const zone of square.zones) {
+    if (zone.kind === "deck" && zone.piles !== false && !done.has(zone.body)) {
+      done.add(zone.body);
+      const { ring, dir: [u, v], origin: [ox, oy], start, end } = zone;
+      // Close rows at the rim, and those that one sees between them.
+      ring.forEach(([x, y], i) => {
+        const [a, b] = ring[(i + 1) % ring.length], l = hypot(a - x, b - y), n = max(1, round(l / 3.2));
+        const p = -(b - y) / l, q = (a - x) / l;
+        if (l > 2) for (let k = 0; k < n; k++) bent(zone, x + ((a - x) * k) / n + p * 0.3, y + ((b - y) * k) / n + q * 0.3, start, end);
+      });
+      const all = ring.map(([x, y]) => [(x - ox) * u + (y - oy) * v, (y - oy) * u - (x - ox) * v]);
+      const [l, r] = [min(...all.map((p) => p[0])), max(...all.map((p) => p[0]))], [b, t] = [min(...all.map((p) => p[1])), max(...all.map((p) => p[1]))];
+      for (let s = l + 5; s < r - 1; s += 6.4)
+        for (let o = b + 5; o < t - 1; o += 6.4) {
+          const x = ox + u * s - v * o, y = oy + v * s + u * o;
+          if (mine(x, y) && within(ring, x, y)) bent(zone, x, y, start, end);
+        }
+    } else if (zone.kind === "road" && zone.way.record.piles !== false) {
+      const { way, i, start, end } = zone, long = way.arc[i + 1] - way.arc[i], n = max(1, round(long / 4.8)), across = max(2, ceil((2 * way.half) / 3.8));
+      const [a, b] = way.points[i], [u, v] = way.dirs[i];
+      for (let k = 0; k < n; k++) {
+        const s = ((k + 0.5) * long) / n, x = a + u * s, y = b + v * s;
+        if (abs(x - west - SQUARE / 2) > SQUARE / 2 + way.half || abs(y - south - SQUARE / 2) > SQUARE / 2 + way.half) continue;
+        const z = zone.z(x, y);
+        if (z - ground.bottom(x, y) < 1.1) continue;
+        const wet = (o) => way.record.piles || ground.bottom(x - v * o, y + u * o) < SEA + 0.9;
+        for (let c = 0; c <= across; c++) {
+          const o = (c / across - 0.5) * 2 * (way.half - 0.3);
+          if (wet(o)) bent(zone, x - v * o, y + u * o, start, end);
+        }
+        // The cap that joins them, seen from the beach.
+        if (mine(x, y) && wet(0)) {
+          const w = way.half - 0.05, h = z - 0.5;
+          beam([x + v * w, y - u * w, h], [x - v * w, y + u * w, h], 0.32, 0.32, P.wood, start, end, "mid");
+        }
+      }
+    }
+  }
+
+  for (const [track, from, to, k] of square.tracks) rails(track, from, to, k);
+  function rails(track, from, to, k) {
+    const { record } = track, wide = { standard: 1.435, narrow: 0.914, cable: 1.067, electric: 1.067, horse: 1.067 }[record.gauge] ?? 1.435;
+    const a = track.at(from), b = track.at(to), m = track.at((from + to) / 2);
+    const level = (c, s) => {
+      if (track.level === null) return null;
+      if (typeof track.level === "number") return track.level;
+      const i = c[4], p = track.level[min(i, track.level.length - 1)], q = track.level[min(i + 1, track.level.length - 1)];
+      return p == null || q == null ? null : p + (q - p) * ((s - track.arc[i]) / (track.arc[i + 1] - track.arc[i]));
+    };
+    const across = (c, o) => {
+      // The mean direction at the end of a piece, so that the next one joins.
+      const s = c === a ? from : to, [, , p, q] = track.at(max(0, s - 0.8)), [, , e, f] = track.at(min(track.length, s + 0.8)), l = hypot(p + e, q + f) || 1;
+      return [c[0] - ((q + f) / l) * o, c[1] + ((p + e) / l) * o];
+    };
+    const own = level(m, (from + to) / 2);
+    for (const { start, end, found } of plan.phases(m[0], m[1], max(track.start, FROM), track.end, (z) => z.kind === "road" || z.kind === "deck" || z.kind === "cross")) {
+      const paved = found && !["walk", "track", "fill"].includes(found.zone.kind) && (own === null || abs(found.z - own) < 0.8);
+      if (paved) {
+        // Rails in the street, with planks between them.
+        const w = wide / 2 + 0.42, corners = [across(a, -w), across(b, -w), across(b, w), across(a, w)];
+        const poly = corners.flatMap(([x, y]) => [x, y, SEAM]), year = end === Infinity ? start + 0.01 : (start + end) / 2;
+        const l = hypot(b[0] - a[0], b[1] - a[1]) || 1, u = (b[0] - a[0]) / l, v = (b[1] - a[1]) / l;
+        const look = [record.gauge === "cable" ? M.cable : M.street, round(wide * 100), found.zone.mat, 7];
+        for (const cell of found.zone.body ? [poly] : drape(poly, ground.lines)) {
+          const first = faces.count;
+          for (let i = 0; i < cell.length; i += 3) {
+            const x = cell[i], y = cell[i + 1];
+            point(x, y, found.zone.z(x, y) + 0.02, from + (x - a[0]) * u + (y - a[1]) * v, (y - a[1]) * u - (x - a[0]) * v, look, start, end);
+          }
+          fan(first, cell.length / 3);
+        }
+        if (record.gauge === "electric" && k % 12 === 6) trolley(m, found.zone, wide, start, end, track);
+        continue;
+      }
+      const bed = (c) => ground.ground(c[0], c[1]);
+      const za = own === null ? (bed(a) ?? SEA + 3.2) + 0.34 : level(a, from), zb = own === null ? (bed(b) ?? SEA + 3.2) + 0.34 : level(b, to), zm = (za + zb) / 2;
+      const foot = ground.bottom(m[0], m[1]), high = record.trestle ? zm - foot > 0.9 : zm - foot > (bed(m) === null ? 0 : 1.8);
+      const place = (c, o, z) => [...across(c, o), z];
+      for (const o of [-wide / 2, wide / 2]) beam(place(a, o, za - 0.06), place(b, o, zb - 0.06), 0.07, 0.13, P.rail, start, end, "mid");
+      const n = max(1, round((to - from) / 0.62));
+      for (let i = 0; i < n; i++) {
+        const s = from + ((i + 0.5) * (to - from)) / n, [x, y, u, v] = track.at(s), z = za + ((zb - za) * (i + 0.5)) / n - 0.21, w = wide / 2 + 0.52 + 0.06 * chance(x, y);
+        beam([x + v * w, y - u * w, z], [x - v * w, y + u * w, z], 0.2, 0.17, P.tie, start, end);
+      }
+      const strip = (c1, c2, o1, o2, drop, mat) => {
+        const p = place(a, o1, za - drop[0]), q = place(b, o1, zb - drop[0]), r = place(b, o2, zb - drop[1]), t = place(a, o2, za - drop[1]);
+        if (drop[2] !== undefined) {
+          const down = (e, z) => min(z, (ground.ground(e[0], e[1]) ?? ground.bottom(e[0], e[1])) - 0.05);
+          if (drop[2] === 0) p[2] = down(p, p[2]), q[2] = down(q, q[2]);
+          else r[2] = down(r, r[2]), t[2] = down(t, t[2]);
+        }
+        quad(p, q, r, t, [[from, o1], [to, o1], [to, o2], [from, o2]], [mat, round(wide * 100), 0, 7], start, end);
+      };
+      strip(a, b, -wide / 2 - 0.55, wide / 2 + 0.55, [0.125, 0.125], M.ties);
+      if (!high) {
+        const w = wide / 2 + 0.75;
+        strip(a, b, -w, w, [0.19, 0.19], M.ballast);
+        strip(a, b, -w - 0.95, -w, [0.55, 0.19, 0], M.ballast);
+        strip(a, b, w, w + 0.95, [0.19, 0.55, 1], M.ballast);
+      } else {
+        for (const o of [-wide / 2, wide / 2]) beam(place(a, o, za - 0.5), place(b, o, zb - 0.5), 0.3, 0.4, P.wood, start, end, "mid");
+        if (k % 2 === 0) {
+          // A bent: cap, four legs and, when it is high, braces crossed on it.
+          const [x, y, u, v] = a, t = za - 0.72, side = (o, z) => [x - v * o, y + u * o, z], f = max(ground.bottom(x, y) - 0.4, SEA - 1.4), tall = t - f;
+          beam(side(-wide / 2 - 0.9, t), side(wide / 2 + 0.9, t), 0.32, 0.32, P.wood, start, end, "mid");
+          for (const o of [-1, 1]) {
+            post(...side(o * 0.45, 0).slice(0, 2), f, t, 0.15, P.pile, start, end);
+            const out = o * (wide / 2 + 0.55), lean = min(1.6, tall * 0.13) * o;
+            post(...side(out, 0).slice(0, 2), f, t, 0.15, P.pile, start, end, "mid", [-v * lean, u * lean]);
+            if (tall > 3.4) for (let h = f + 0.7; h < t - 2.2; h += 5) {
+              const e = min(t, h + 4.6), reach = (z) => out + (lean * (t - z)) / tall;
+              beam(side(reach(h), h), side(-reach(e), e), 0.08, 0.24, P.wood, start, end, "mid");
+            }
+          }
+        }
+      }
+      if (record.gauge === "electric" && k % 12 === 6) trolley(m, null, wide, start, end, track, zm);
+    }
+  }
+  // Two poles, the wire between them, and the wire that the car runs under.
+  function trolley([x, y, u, v], zone, wide, start, end, track, level) {
+    let reach = 3.2;
+    if (zone?.way) {
+      const w = zone.way, i = zone.i, [p, q] = w.points[i], [e, f] = w.dirs[i], o = (y - q) * e - (x - p) * f;
+      reach = [w.half - w.walks[0] + 0.35 - o, w.half - w.walks[1] + 0.35 + o];
+      if (e * u + f * v < 0) reach.reverse();
+    } else reach = [reach, reach];
+    const z = (level ?? zone.z(x, y)) + 5.7, ends = [1, -1].map((e, i) => [x - v * e * reach[i], y + u * e * reach[i]]);
+    for (const [a, b] of ends) post(a, b, z - 7.2, z + 1, 0.12, P.pole, start, end);
+    wires.add([ends[0][0], ends[0][1], z + 0.7], [start, end]), wires.add([x, y, z + 0.1], [start, end]);
+    wires.add([x, y, z + 0.1], [start, end]), wires.add([ends[1][0], ends[1][1], z + 0.7], [start, end]);
+    line(track, start, end, x, y, z);
+  }
+  function line(track, start, end, x, y, z) {
+    // As far as the next pair of poles, or the end of the track.
+    let near = 0, best = Infinity;
+    for (let i = 0; i < track.dirs.length; i++) {
+      const [a, b] = track.points[i], [u, v] = track.dirs[i], l = track.arc[i + 1] - track.arc[i], t = max(0, min(l, (x - a) * u + (y - b) * v)), d = hypot(a + u * t - x, b + v * t - y);
+      if (d < best) best = d, near = track.arc[i] + t;
+    }
+    const base = plan.top(x, y, start + 0.01)?.z ?? ground.bottom(x, y), step = 6;
+    let last = null;
+    for (let s = near; s <= min(track.length, near + 36.1); s += step) {
+      const [a, b] = track.at(s), here = (ground.ground(a, b) ?? base) - (ground.ground(x, y) ?? base), p = [a, b, z + here * +(track.level === null)];
+      if (last) wires.add(last, [start, end]), wires.add(p, [start, end]);
+      last = p;
+    }
+  }
+
+  for (const [wall, from, to] of square.walls) {
+    const a = wall.at(from), b = wall.at(to), top = (c) => (typeof wall.level === "number" ? wall.level : wall.level?.[min(c[4], wall.level.length - 1)] ?? ground.bottom(c[0], c[1]) + (wall.record.height ?? 1.5));
+    const n = max(1, ceil((to - from) / 4));
+    for (let k = 0; k < n; k++) {
+      const p = wall.at(from + ((to - from) * k) / n), q = wall.at(from + ((to - from) * (k + 1)) / n), zp = top(a), zq = top(b);
+      const z = [zp + ((zq - zp) * k) / n, zp + ((zq - zp) * (k + 1)) / n], f = [ground.bottom(p[0], p[1]) - 0.3, ground.bottom(q[0], q[1]) - 0.3];
+      if (z[0] <= f[0] && z[1] <= f[1]) continue;
+      quad([p[0], p[1], min(f[0], z[0])], [q[0], q[1], min(f[1], z[1])], [q[0], q[1], z[1]], [p[0], p[1], z[0]], [[from, z[0] - f[0]], [to, z[1] - f[1]], [to, 0], [from, 0]], [M.wall, wall.record.surface === "stone" ? 1 : 0, 0, 3], wall.start, wall.end);
+      beam([p[0], p[1], z[0]], [q[0], q[1], z[1]], 0.35, 0.2, P.wood, wall.start, wall.end, "mid");
+    }
+  }
+
+  // Poles stand a while with fewer arms than they have at last.
+  const armAt = (pole, i) => pole.z + pole.high - 0.45 - 0.62 * i;
+  for (const pole of square.poles) {
+    const { x, y, u, v, z, start, end, arms, high: tall } = pole;
+    if (!(end > start)) continue;
+    post(x, y, z - 1.2, z + tall, 0.15, P.pole, start, end);
+    for (let i = 0; i < arms; i++) {
+      const since = max(start, pole.first + 1.3 * i), h = armAt(pole, i), w = 1.35;
+      if (since >= end) break;
+      beam([x + v * w, y - u * w, h], [x - v * w, y + u * w, h], 0.09, 0.12, P.wood, since, end, "mid");
+      for (const o of [-1.2, -0.5, 0.5, 1.2]) {
+        post(x - v * o, y + u * o, h + 0.05, h + 0.2, 0.035, P.glass, since, end, "near");
+        const last = pole.last;
+        if (!last) continue;
+        const g = armAt(last, i) + 0.18, a = [last.x - last.v * o, last.y + last.u * o], b = [x - v * o, y + u * o], sag = 0.45 + 0.35 * chance(i, o, x);
+        let from = [...a, g];
+        for (let k = 1; k <= 4; k++) {
+          const f = k / 4, to = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, g + (h + 0.18 - g) * f - 4 * sag * f * (1 - f)];
+          wires.add(from, [since, end]), wires.add(to, [since, end]);
+          from = to;
+        }
+      }
+    }
+  }
+  for (const { x, y, z, start, end } of square.lamps) {
+    post(x, y, z - 0.2, z + 3.1, 0.06, P.iron, start, end);
+    post(x, y, z - 0.05, z + 0.7, 0.11, P.iron, start, end, "near");
+    beam([x, y, z + 3.1], [x, y, z + 3.52], 0.24, 0.24, P.lamp, start, end, "mid");
+    beam([x, y, z + 3.52], [x, y, z + 3.62], 0.34, 0.34, P.iron, start, end, "near");
+  }
+  // What yards.js planted and fenced.
+  for (const [kind, x, y, a, b, start, end] of square.yards) {
+    const at = (p, q) => ground.ground(p, q);
+    const z = at(x, y);
+    if (z === null) continue;
+    if (kind < 2) {
+      leaves.add([x, y, z - 0.12, a], [kind, chance(x, y)], [start, end]);
+      low = min(low, z), high = max(high, z + a);
+      if (!kind && a > 2.5) post(x, y, z - 0.2, z + a * 0.42, 0.05 + a * 0.011, P.stump, start, end);
+    } else {
+      // A fence from a point to another, two rails and its boards as one face.
+      const l = hypot(a - x, b - y), n = max(1, ceil(l / 5)), tall = kind === 2 ? 1.02 : 1.55, look = [kind === 2 ? M.wall : M.wall, kind === 2 ? 2 : 3, 0, floor(chance(x, y) * 250)];
+      for (let k = 0; k < n; k++) {
+        const p = [x + ((a - x) * k) / n, y + ((b - y) * k) / n], q = [x + ((a - x) * (k + 1)) / n, y + ((b - y) * (k + 1)) / n], zp = at(...p), zq = at(...q);
+        if (zp === null || zq === null) continue;
+        quad([...p, zp], [...q, zq], [...q, zq + tall], [...p, zp + tall], [[(l * k) / n, tall], [(l * (k + 1)) / n, tall], [(l * (k + 1)) / n, 0], [(l * k) / n, 0]], look, start, end);
+      }
+    }
+  }
+
+  // The last row is always the life. Not every driver takes an infinite attribute.
+  const flat = (rows, types) => ({ count: rows.count, lists: rows.lists.map((l, i) => new types[i](i === types.length - 1 ? l.map((v) => min(v, 9999)) : l)) });
+  const solid = [Float32Array, Float32Array, Float32Array, Uint8Array, Float32Array];
+  return {
+    faces: { ...flat(faces, [Float32Array, Float32Array, Uint8Array, Float32Array]), index: new Uint32Array(index) },
+    beams: { near: flat(beams.near, solid), mid: flat(beams.mid, solid) },
+    posts: { near: flat(posts.near, solid), mid: flat(posts.mid, solid) },
+    wires: flat(wires, [Float32Array, Float32Array]),
+    leaves: flat(leaves, [Float32Array, Float32Array, Float32Array]),
+    low, high,
+  };
+}
+
+function within(ring, x, y) {
+  let odd = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [a, b] = ring[i], [c, d] = ring[j];
+    if (b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a) odd = !odd;
+  }
+  return odd;
+}

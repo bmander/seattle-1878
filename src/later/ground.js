@@ -1,0 +1,185 @@
+// The ground of the town after 1878, from later/ground/*.json: streets, walks, decks,
+// trestles, rails and poles, each with its life, and the land that was cleared.
+//
+//   const ground = await createGround({ viewer, city, terrain, when, invalidate });
+//   ground.group            joins the scene
+//   ground.extend(town)     the walk's terrain with these surfaces at when.now
+//   ground.update(now)      before each frame: the date, and squares near the eye
+//   ground.pick(ray)        { distance, point, face, object, record } of the first surface
+//   ground.top(x, y, year)  { z, kind, record } of what one stands on there, or null
+//   ground.cleared(x, y, year)
+import * as T from "three";
+import { bytes } from "../city.js";
+import { clearing, felled, lay, lift } from "../clearing.js";
+import { base, SEA } from "./ground/base.js";
+import { build, squares } from "./ground/mesh.js";
+import { unpack } from "./ground/pack.js";
+import { plan as draw, SQUARE } from "./ground/plan.js";
+import { materials } from "./ground/shader.js";
+import { walk } from "./ground/walk.js";
+
+// Metres from the eye to the edge of a square: built, thrown away, small things seen,
+// poles and piles seen.
+const REACH = 1850, DROP = 2600, NEAR = 260, MID = 1150;
+const still = () => {};
+
+export async function createGround({ viewer, city, terrain, when, invalidate, data = null }) {
+  const { records, field, yards } = unpack(data ?? await bytes("later/ground.gz"));
+  const texture = lay(field), ground = base(terrain, city), plan = draw(records, ground), all = [...squares(plan, { yards }).values()];
+  const looks = materials(viewer.material.uniforms), group = new T.Group();
+  group.name = "Later ground";
+  for (const square of all) square.middle = [(square.i + 0.5) * SQUARE, (square.j + 0.5) * SQUARE];
+  // A box along x and a prism of six sides, one metre each.
+  const unit = shape(new T.BoxGeometry(1, 1, 1).translate(0.5, 0, 0)), round = shape(new T.CylinderGeometry(0.5, 0.5, 1, 6).rotateZ(-Math.PI / 2).translate(0.5, 0, 0));
+  const card = new T.BufferGeometry();
+  card.setAttribute("position", new T.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3));
+  card.setIndex([0, 1, 2, 0, 2, 3]);
+  function shape(g) {
+    g.deleteAttribute("normal"), g.deleteAttribute("uv");
+    return g;
+  }
+
+  function mesh(kind, geometry, look, square, sphere) {
+    geometry.boundingSphere = sphere;
+    const m = kind === "wires" ? new T.LineSegments(geometry, look) : new T.Mesh(geometry, look);
+    m.name = "Later " + kind;
+    // pick() knows the lives. The rays of the town would hit what is not there.
+    m.raycast = still;
+    m.matrixAutoUpdate = false;
+    square.group.add(m);
+    return m;
+  }
+  function instances(kind, model, rows, names, sizes, look, square, sphere) {
+    if (!rows.count) return null;
+    const g = new T.InstancedBufferGeometry();
+    g.setAttribute("position", model.getAttribute("position"));
+    g.setIndex(model.index);
+    rows.lists.forEach((list, i) => g.setAttribute(names[i], new T.InstancedBufferAttribute(list, sizes[i])));
+    g.instanceCount = rows.count;
+    return mesh(kind, g, look, square, sphere);
+  }
+  function raise(square) {
+    const made = build(square, plan);
+    square.group = new T.Group();
+    const [x, y] = square.middle, z = Number.isFinite(made.low) ? (made.low + made.high) / 2 : 0;
+    const sphere = new T.Sphere(new T.Vector3(x, z, -y), Math.hypot(SQUARE * 0.76, (made.high - made.low) / 2 + 15));
+    if (made.faces.count) {
+      const g = new T.BufferGeometry();
+      ["spot", "way", "look", "life"].forEach((name, i) => g.setAttribute(name, new T.BufferAttribute(made.faces.lists[i], [3, 2, 4, 2][i])));
+      g.setIndex(new T.BufferAttribute(made.faces.index, 1));
+      square.faces = mesh("faces", g, looks.faces, square, sphere);
+    }
+    const names = ["from", "to", "size", "look", "life"], sizes = [3, 3, 2, 4, 2];
+    square.near = [], square.mid = [];
+    for (const [where, list] of [["near", square.near], ["mid", square.mid]]) {
+      list.push(instances("timber", unit, made.beams[where], names, sizes, looks.timber, square, sphere));
+      list.push(instances("posts", round, made.posts[where], names, sizes, looks.timber, square, sphere));
+    }
+    square.mid.push(instances("leaves", card, made.leaves, ["root", "sort", "life"], [4, 2, 2], looks.leaves, square, sphere));
+    if (made.wires.count) {
+      const g = new T.BufferGeometry();
+      g.setAttribute("spot", new T.BufferAttribute(made.wires.lists[0], 3));
+      g.setAttribute("life", new T.BufferAttribute(made.wires.lists[1], 2));
+      square.near.push(mesh("wires", g, looks.wires, square, sphere));
+    }
+    square.near = square.near.filter(Boolean), square.mid = square.mid.filter(Boolean);
+    group.add(square.group);
+  }
+  function raze(square) {
+    for (const m of square.group.children) {
+      // The model of a timber is shared.
+      m.geometry.dispose();
+    }
+    group.remove(square.group);
+    square.group = square.faces = square.near = square.mid = null;
+  }
+
+  const stats = { squares: all.length, built: 0, waiting: 0 };
+  let asked = false;
+  function update(now = when.now) {
+    clearing.today.value = now;
+    const eye = viewer.camera.position, x = eye.x, y = -eye.z, half = SQUARE / 2;
+    let waiting = 0, built = 0;
+    const wanted = [];
+    for (const square of all) {
+      const [a, b] = square.middle, far = Math.hypot(Math.max(0, Math.abs(a - x) - half), Math.max(0, Math.abs(b - y) - half));
+      square.far = far;
+      if (square.group) {
+        if (far > DROP) raze(square);
+        else {
+          built++;
+          for (const m of square.near) m.visible = far < NEAR;
+          for (const m of square.mid) m.visible = far < MID;
+        }
+      } else if (far < REACH) wanted.push(square);
+    }
+    wanted.sort((p, q) => p.far - q.far);
+    // The squares at the feet at once, others as time allows.
+    const begun = performance.now();
+    for (const square of wanted) {
+      if (square.far > 60 && performance.now() - begun > (viewer.software ? 40 : 7)) waiting++;
+      else {
+        raise(square), built++;
+        for (const m of square.near) m.visible = square.far < NEAR;
+        for (const m of square.mid) m.visible = square.far < MID;
+      }
+    }
+    Object.assign(stats, { built, waiting });
+    if (waiting && !asked) {
+      asked = true;
+      setTimeout(() => {
+        asked = false;
+        invalidate();
+      });
+    }
+  }
+
+  const hitting = {};
+  function pick(ray) {
+    let best = null;
+    for (const square of all) {
+      const m = square.faces;
+      if (!m || !ray.ray.intersectsSphere(m.geometry.boundingSphere)) continue;
+      const { index, attributes: { spot, life } } = m.geometry, now = when.now;
+      // Without a box of its own each triangle is asked, but only once for a click.
+      const a = hitting.a ??= new T.Vector3(), b = hitting.b ??= new T.Vector3(), c = hitting.c ??= new T.Vector3(), p = hitting.p ??= new T.Vector3();
+      const at = (v, i) => v.set(spot.array[3 * i], spot.array[3 * i + 2], -spot.array[3 * i + 1]);
+      for (let f = 0; f < index.count; f += 3) {
+        const i = index.array[f], j = index.array[f + 1], k = index.array[f + 2];
+        if (now < life.array[2 * i] || now >= life.array[2 * i + 1]) continue;
+        if (!ray.ray.intersectTriangle(at(a, i), at(b, j), at(c, k), false, p)) continue;
+        const distance = p.distanceTo(ray.ray.origin);
+        if (distance < ray.near || distance > ray.far || (best && distance >= best.distance)) continue;
+        const normal = new T.Vector3().subVectors(b, a).cross(c.clone().sub(a)).normalize();
+        if (normal.y < 0) normal.negate();
+        best = { distance, point: p.clone(), object: m, face: { a: i, b: j, c: k, normal } };
+      }
+    }
+    if (best) best.record = plan.top(best.point.x, -best.point.z, when.now)?.zone.record ?? null;
+    return best;
+  }
+
+  return {
+    group, stats, plan, update, pick,
+    extend: (town) => walk(town, plan, ground, () => when.now),
+    cleared: (x, y, year = when.now) => felled(x, y, year, field) >= 0,
+    top(x, y, year = when.now) {
+      const found = plan.top(x, y, year);
+      return found && { z: found.z, kind: found.zone.kind, record: found.zone.record };
+    },
+    // Builds everything within reach at once, for a picture.
+    settle() {
+      do update();
+      while (stats.waiting);
+    },
+    dispose() {
+      for (const square of all) if (square.group) raze(square);
+      group.removeFromParent();
+      for (const look of Object.values(looks)) look.dispose();
+      for (const g of [unit, round, card]) g.dispose();
+      texture.dispose();
+      lift();
+    },
+  };
+}
+export { SEA };

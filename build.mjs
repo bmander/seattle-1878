@@ -15,6 +15,7 @@ import { refit } from "./src/fitSolver.js";
 import { pointTrips } from "./src/peninsula.js";
 import { projectPoint } from "./src/photoGeometry.js";
 import { chapters } from "./src/research.js";
+import { pack as packGround } from "./src/later/ground/bake.js";
 
 const dir = "dist/";
 mkdir(dir, { recursive: true });
@@ -66,6 +67,10 @@ write(
 );
 for (const folder of ["sound", "coast", "survey", "distance"])
   cpSync("public/" + folder, dir + folder, { recursive: true });
+
+// Streets, wharves, rails and clearings after 1878, for src/later/ground.js.
+mkdir(dir + "later", { recursive: true });
+write(dir + "later/ground.gz", packGround());
 
 // Share the decoded walking surfaces with the street section. Embed the
 // small schedule so the exported diagram also works independently offline.

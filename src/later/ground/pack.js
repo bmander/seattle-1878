@@ -1,0 +1,21 @@
+// The file dist/later/ground.gz, unzipped: a line of JSON, then the field of
+// clearings and streets, then the yards. bake.js writes it.
+import { FIELD } from "../../clearing.js";
+export const YARD = 14; // bytes of a plant or a fence
+const text = new TextDecoder();
+
+export function unpack(bytes) {
+  const nl = bytes.indexOf(10), { records, yards: count } = JSON.parse(text.decode(bytes.subarray(0, nl)));
+  let at = nl + 1;
+  const n = FIELD.wide * FIELD.high, field = new Uint8Array(2 * n);
+  for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) field[2 * i + k] = bytes[at++];
+  const view = new DataView(bytes.buffer, bytes.byteOffset + at), yards = [];
+  if (view.byteLength !== count * YARD) throw Error("Incomplete ground");
+  // kind 0 tree, 1 shrub: x, y, height. kind 2 pickets, 3 boards: from and to.
+  for (let i = 0; i < count; i++) {
+    const o = i * YARD, kind = view.getUint8(o), v = [1, 2, 3, 4].map((k) => view.getInt16(o + 2 * k, true));
+    const end = view.getUint16(o + 12, true);
+    yards.push([kind, v[0] / 4, v[1] / 4, kind < 2 ? v[2] / 100 : v[2] / 4, v[3] / 4, 1859 + view.getUint16(o + 10, true) / 200, end === 65535 ? Infinity : 1859 + end / 200]);
+  }
+  return { records, field, yards };
+}
