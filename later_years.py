@@ -169,6 +169,9 @@ def work():
             q['start'], q['taken'] = end, True
             q['since'] = min(o['start'] for o in olds)
             q['out'] = q['end']-end < .05
+            for old in before.get(q['id'], ()):
+                if old['loose_end'] and old['last'][0] <= end < old['end'] and old['id'] not in q['was']:
+                    old['end'], old['moved'] = end, True
     return all, [(a, b, share) for a, b, share in met if not (a.get('out') or b.get('out'))]
 
 

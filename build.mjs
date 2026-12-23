@@ -16,7 +16,7 @@ import { pointTrips } from "./src/peninsula.js";
 import { projectPoint } from "./src/photoGeometry.js";
 import { chapters } from "./src/research.js";
 import { pack as packGround } from "./src/later/ground/bake.js";
-import { gather, landmarks, packed } from "./later/bundle.mjs";
+import { gather, landmarks, modelNames, packed } from "./later/bundle.mjs";
 
 const dir = "dist/";
 mkdir(dir, { recursive: true });
@@ -69,7 +69,7 @@ write(
 );
 // The later town: its records in one file, and a page that shows its models alone.
 mkdir(dir + "later", { recursive: true });
-const later = gather();
+const later = gather("later/records/", modelNames());
 for (const problem of later.problems.slice(0, 40)) console.warn("later/records/" + problem);
 if (later.problems.length > 40) console.warn(`and ${later.problems.length - 40} more problems in later/records/`);
 write(dir + "later/city.gz", packed(later.records));

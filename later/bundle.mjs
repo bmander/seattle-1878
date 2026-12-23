@@ -7,6 +7,8 @@ import { KINDS, ROOFS, SIDES, STYLES, WALLS } from "../src/later/plan.js";
 
 const folder = "src/later/landmarks/";
 export const models = () => readdirSync(folder).filter((f) => f.endsWith(".js") && f !== "index.js").sort();
+// The names under which they register, for checking the records.
+export const modelNames = () => models().flatMap((f) => [...readFileSync(folder + f, "utf8").matchAll(/\bregister\(\s*["'`]([\w-]+)/g)].map((m) => m[1]));
 export const landmarks = {
   name: "landmarks",
   setup(build) {
@@ -46,6 +48,8 @@ const fields = {
   sign: [text, "a text"], model: [text, "a name"], built: [bounds, "[year, year]"], gone: [bounds, "[year, year]"], start: [number, "a year"], end: [number, "a year"], since: [number, "a year"],
 };
 const notes = ["about", "why", "sources", "guessed", "was", "koch", "legend", "district"];
+// Streets, tracks and wharves are drawn by the ground, not from here.
+const grounds = new Set(["street", "deck", "rail", "wall", "fill", "cleared", "water", "poles", "pole line"]);
 const dropped = new Set(["read", "maps", "trace", "evidence", "replaces", "x"]);
 
 // Reads all records. Says what is wrong with a record and leaves it out.
@@ -78,7 +82,7 @@ export function gather(dir = "later/records/", known) {
   }
   for (const [, r] of all) if (!r.x) for (const id of [].concat(r.replaces ?? [])) replaced.add(id);
   for (const [file, r] of all) {
-    if (r.x || replaced.has(r.id)) continue;
+    if (r.x || replaced.has(r.id) || grounds.has(r.kind)) continue;
     const wrong = check(r, known), label = `${file} ${r.id ?? "without id"}`;
     if (ids.has(r.id)) wrong.push("the id is used in " + ids.get(r.id) + " too");
     ids.set(r.id, file);

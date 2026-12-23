@@ -29,6 +29,11 @@ REACH = 1.5    # how far a building stands out from its footprint
 AROUND = 13    # a fence or a woodpile this close to a house goes with it
 
 
+def is_site(label):
+    """Buildings of the register are S274 or R267, all else has a name."""
+    return label[1:].isdigit()
+
+
 class Owners:
     def __init__(self, t):
         self.t, self.now, self.marks, self.count, self.kept = t, None, [], 0, []
@@ -45,7 +50,7 @@ class Owners:
             label = f'{label}~{self.count}'
         self.kept.append(self.now)
         # Within a building nothing starts a life of its own.
-        if not (self.now and self.now[0][0] == 'S'):
+        if not (self.now and is_site(self.now[0])):
             self._mark((label, loose))
 
     def stop(self):
@@ -166,10 +171,10 @@ class Town:
                 continue
             if tag and not tag[1]:
                 # Whatever a labelled piece draws is its own, but for the earth it lies on.
-                hold = mine & ~np.isin(kind, [k for k in GROUND if tag[0][0] != 'S' or k in (41, 45)])
+                hold = mine & ~np.isin(kind, [k for k in GROUND if not is_site(tag[0]) or k in (41, 45)])
                 if hold.any():
                     x, y, _ = middle[hold].mean(0)
-                    owner[hold] = self.number[tag[0]] if tag[0] in self.number and tag[0][0] == 'S' else self.thing(tag[0], x, y)
+                    owner[hold] = self.number[tag[0]] if tag[0] in self.number and is_site(tag[0]) else self.thing(tag[0], x, y)
             else:
                 free |= mine & ~np.isin(kind, list(GROUND))
         left = np.flatnonzero(free)
@@ -345,6 +350,7 @@ def campus(town):
 def assign(t, sites, early):
     """All of it: owners per vertex for each tile, and what index.gz keeps."""
     marks = t.owners
+    assert not marks.kept, 'A label was started and never stopped'
     town = Town(sites, early)
     for name, (a, b, _) in t.bins.items():
         if a:
