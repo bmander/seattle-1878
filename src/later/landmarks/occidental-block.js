@@ -14,7 +14,7 @@ register("occidental-block", (kit, record, plan) => {
   const upper = (n, w, pitch) => [
     wins(n, { w, pitch, h: 2.7, sill: 0.65, head: 1, ring: 0.14, ringOut: 0.16, ringSkin: TRIM, course: true }),
     wins(n, { w, pitch, h: 2.65, sill: 0.45, head: 2, ring: 0.16, ringOut: 0.16, label: true, columns: true }),
-    wins(n, { w, pitch, h: 2.3, sill: 0.65, head: 2, ring: 0.16, ringOut: 0.16, label: true, course: true, columns: true }),
+    wins(n, { w, pitch, h: 2.3, sill: 0.65, head: 2, ring: 0.16, ringOut: 0.16, course: true, columns: true }),
     wins(n, { w, pitch, h: 2.15, sill: 0.55, head: 1, ring: 0.14, course: true }),
   ];
   const arches = wins(2, { w: 1.55, h: 4.1, sill: 0.45, head: 2, pitch: 2.15, across: 1, up: 2, ring: 0.24, ringOut: 0.18, label: true, lit: 0.4 });
