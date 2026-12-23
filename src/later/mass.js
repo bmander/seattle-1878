@@ -7,7 +7,7 @@
 // cross, pyramid, monitor, sawtooth, barrel, cone, none. ridge is "in" (gable to the
 // front) or "across", else it follows the longer side. Also over (eaves), skin (roofing),
 // trim, parapet (metres above a flat roof), up (for a lean roof the side where it is
-// high), deck (share of a hip that is cut off flat), verge ("fringe" for a carved one).
+// high), flush (a side without an overhang), deck (share of a hip that is cut off flat), verge ("fringe" for a carved one).
 import { Kit, corners } from "./build.js";
 
 export const SIDES = ["front", "right", "back", "left"];
@@ -33,7 +33,7 @@ export function roofAt(m, u, v) {
     case "cross": return m.high + m.rise * Math.max(0, across, along);
     case "hip": case "pyramid": {
       const half = Math.min(w, d) / 2, e = Math.min(u - m.l, m.r - u, v - m.f, m.b - v);
-      return m.high + m.rise * Math.max(0, Math.min(1, e / half));
+      return m.high + m.rise * Math.max(0, Math.min(1 - (m.deck ?? 0), e / half));
     }
     case "lean": return m.high + m.rise * Math.max(0, Math.min(1, { back: y, front: 1 - y, right: x, left: 1 - x }[m.up ?? "back"]));
     case "barrel": return m.high + m.rise * Math.sqrt(Math.max(0, 1 - (1 - (m.ridge === "in" ? across : along)) ** 2));
@@ -50,7 +50,7 @@ function crest(m, side, wide) {
     return Array.from({ length: 9 }, (_, i) => [(wide * (1 - Math.cos((i * Math.PI) / 8))) / 2, m.high + m.rise * Math.sin((i * Math.PI) / 8)]);
   if (m.roof === "sawtooth" && end.includes(side)) {
     const n = Math.max(1, Math.round(wide / 7)), line = [];
-    for (let i = 0; i < n; i++) line.push([(i * wide) / n, m.high], [(i * wide) / n + 0.02, m.high + m.rise]);
+    for (let i = 0; i < n; i++) line.push([(i * wide) / n, m.high], [(i * wide) / n + 0.05, m.high + m.rise]);
     return [...line, [wide, m.high]];
   }
   if (m.roof === "lean") {
@@ -139,7 +139,7 @@ function roofOf(kit, m, masses, alone) {
     for (const side of run ? ["front", "back"] : ["left", "right"]) {
       const o = touching(side);
       if (!o) {
-        ends.push(over);
+        ends.push(m.flush === side ? 0 : over);
         continue;
       }
       // Run the ridge on until the other roof closes over it.
@@ -173,6 +173,7 @@ function roofOf(kit, m, masses, alone) {
       const o = touching(side);
       if (o) r[i] += (i < 2 ? -1 : 1) * Math.max(0, Math.min(half, side === "front" ? m.f - o.f : side === "back" ? o.b - m.b : side === "left" ? m.l - o.l : o.r - m.r));
     });
+    if (m.flush === "front") r[1] += over;
     // Keep the pitch when the hip has been drawn on into its neighbour.
     kit.hip(r, z, (pitch * Math.min(r[2] - r[0], r[3] - r[1])) / 2, { over, skin, trim, deck: m.deck });
   } else if (m.roof === "mansard") kit.mansard(rect, z, rise, { inset: Math.min(1, rise * 0.32), over, skin: skin === "roof/shingle" ? "slateroof/slateroof" : skin, trim, rise: 0.35 });
@@ -309,7 +310,7 @@ Object.assign(Kit.prototype, {
     return { way, mid: foot1 };
   },
   // A bay window. at is the middle of its foot on the wall that faces `facing`.
-  bay(at, facing, { wide = 2.5, out = 0.8, from = 0, high, facade, storeys = 1, roof = "hip", rise = 0.7, skin = "roof/shingle", trim = facade.trim, foot, slant = 0.62 } = {}) {
+  bay(at, facing, { wide = 2.5, out = 0.8, from = 0, high, facade, storeys = 1, roof = "hip", rise = 0.7, skin = "roof/shingle", trim = facade.trim, foot = from ? 0 : undefined, slant = 0.62 } = {}) {
     this.at({ at, z: from, turn: { front: 0, right: 90, back: 180, left: 270 }[facing] }, () => {
       const h = wide / 2, i = h - out * slant;
       const path = [[-h, 0], [-i, -out], [i, -out], [h, 0]];

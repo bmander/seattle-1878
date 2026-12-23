@@ -407,6 +407,8 @@ void main(){
     else if(door){a=.5*min(${f(DOOR.w)},cell-.3);h=min(${f(DOOR.h + DOOR.over)},room-.25);A=vec4(1.,h,0.,0.);B=vec4(1.,0.,.13,.12);C=vec4(1.,1.,1.,0.);}
     else if(A.x>0.){
      float whole=B.x*A.x+(B.x-1.)*B.y,fit=min(1.,(cell-.24)/whole);
+     // Under a low eave the window sits lower.
+     A.z=max(min(A.z,.3),min(A.z,room-A.y-.35));
      h=min(A.y,room-A.z-.3);
      float pitch=fit*(A.x+B.y),j=B.x>1.5?clamp(floor((x+.5*fit*whole+.5*fit*B.y)/pitch),0.,B.x-1.):0.;
      x-=fit*(-.5*whole+.5*A.x)+j*pitch;
@@ -422,19 +424,28 @@ void main(){
     float m=max(1.,floor(W/${f(SHOP)}+.5)),c=W/m,j=min(m-1.,floor(q.x/c)),x=q.x-(j+.5)*c;
     float half1=.5*c-.13,top=G-.62,bar=top-min(.75,.24*G);
     bool way=mark<15&&(int(j+.5)==mark||(m>4.5&&int(mod(j-float(mark)+9.,3.)+.5)==0));
-    float phase=hash(vec2(seed+j*3.,11.)),lit=step(hash(vec2(seed*3.+1.,5.)),more.w/255.);
-    // The glass beside a door slants back to it.
-    float deep=way?1.25*(1.-smoothstep(.62,1.35,abs(x))):.12;
+    float phase=hash(vec2(seed+j*3.,11.)),lit=step(hash(vec2(seed*3.+1.,5.)),min(1.,more.w/150.));
     vec3 t=vec3(-n.y,n.x,0.);
     vec2 slip=vec2(dot(V,t),V.z)/max(.12,dot(V,n));
+    // The glass beside a door slants back to it, 1.25 m deep.
+    float deep=.12;bool flank=false,recess=way&&abs(x)<1.35;
+    if(recess){
+     deep=1.25;
+     for(float s1=-1.;s1<2.;s1+=2.){
+      float r=.584-s1*slip.x,d=(1.35-s1*x)/max(r,.0001);
+      if(r>0.&&d<deep){deep=d;flank=true;}
+     }
+    }
     vec2 g=vec2(x,y)-slip*deep;
-    bool doorway=way&&abs(g.x)<.62;
+    bool doorway=recess&&!flank;
     float low=doorway?.12:.58;
     float post=under(.5*c-abs(x)-.13,fw.x);
-    float frame=max(under(.055-min(abs(half1-abs(g.x)),way?abs(abs(g.x)-.62):9.),fw.x)*step(g.y,top),
+    float frame=max(under(abs(half1-abs(x))-.055,fw.x)*step(g.y,top),
       max(span(g.y,bar-.05,bar+.05,fw.y),span(g.y,low-.07,low+.02,fw.y)));
-    float lights=1.-smoothstep(.0,.02,abs(fract(x/.62)-.5)*.62-.012);
+    float lights=recess?0.:1.-smoothstep(.0,.02,abs(fract(x/.62)-.5)*.62-.012);
     if(!way)frame=max(frame,under(abs(x)-.03,fw.x));
+    else frame=max(frame,under(abs(abs(x)-1.35)-.045,fw.x));
+    if(flank)frame=max(frame,under(min(deep,1.25-deep)-.07,fw.x));
     if(doorway)frame=max(frame,max(under(abs(g.x)*-1.+.5,fw.x),span(g.y,2.12,2.2,fw.y)));
     frame=max(frame,lights*step(bar,g.y));
     vec2 uv=vec2(g.x/c+.5,(g.y-low)/(top-low));
@@ -459,7 +470,11 @@ void main(){
     float ledge=1.-.5*span(y,top-.12,top,fw.y);
     ao=mix(1.,.72,1.-band)*(1.-.45*groove)*ledge;
     float open=sheet*(1.-max(frame,post));
-    if(deep>.2)ao*=1.-.35*(1.-smoothstep(.62,1.35,abs(x)));
+    if(recess){
+     ao*=1.-.3*deep;
+     // The floor and the ceiling of the recess.
+     if(g.y<0.||g.y>top+.02&&y<top){open=0.;paint=g.y<0.?vec3(.15,.13,.11):iron*.4;ao=.5;}
+    }
     paint=mix(paint,iron*1.15,post);
     solid=1.-open;extra=inside*open;
    }else if(a>0.){
@@ -512,7 +527,11 @@ void main(){
      vec3 jamb=(B.z>0.?trim*.8:paint*.8)*(g.y>h-.3*a?.4:g.y<0.?1.15:.75);
      vec3 body=sash;float shade=1.;vec3 pane=vec3(0.);float frame=1.;
      vec2 uv=vec2(g.x/(2.*a)+.5,g.y/h);
-     if(door){
+     if(door&&(s==${S("boards")}||s==${S("corrugated")}||s==${S("log")})){
+      // A door of planks on two ledges.
+      body=mix(own,trim,.35)*.62*(1.-.5*span(abs(fract(g.x*5.6)-.5),0.,.05,fw.x*5.6))*(.8+.3*noise(vec2(q.x*22.,q.y*1.5)));
+      body*=1.+.35*max(span(g.y,.3,.45,fw.y),span(g.y,h-.55,h-.4,fw.y));
+     }else if(door){
       // Four panels, or glass above two, and a light over the door.
       bool glazed=hash(vec2(house,31.))<.6;
       float leaf=min(${f(DOOR.h)},h-.3);

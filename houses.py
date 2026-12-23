@@ -584,10 +584,7 @@ def build(t):
         t.home = 'outer' if x > 480 or y > 680 else 'base'
         reach = max(b.row['size'])
         t.mask = mark(GONE, x, y, reach) if 'until' in b.row else mark(LATER, x, y, reach) if 'since' in b.row else 0
-        if 'since' in b.row:
-            # The walk of 1878 is open here.
-            b.place(t, lambda x, y, w, d, _: t.footprints.append([x, y, w, d, t.angle]), lambda *_: None)
-        else:
+        with t.owners.of(b.key):
             b.place(t, register, lambda x, y, w, d: t.block(x, y, w, d))
     t.home, t.mask = 'base', 0
 

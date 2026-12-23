@@ -599,6 +599,7 @@ def build(t, place):
     for name, (kind, bow, stern, options) in VESSELS.items():
         options = dict(options)
         options.pop('seen', None)
+        t.owners.start('ship:'+name)
         k = mark(WALK, *bow)
         f = Frame(t, (*stern, TIDE), (*bow, TIDE), k)
         if kind in ('stern', 'side'):
@@ -608,28 +609,35 @@ def build(t, place):
         else:
             {'ship': ship, 'steamer': steamer, 'sloop': sloop}[kind](f, **options)
         record.append(dict(name=name, bow=bow, stern=stern, beam=options['beam']))
-    boom(t)
+        t.owners.stop()
+    with t.owners.of('raft:king'):
+        boom(t)
     taken = []
     # The print also draws a coal train on the high track, a passenger train on the first
     # trestle and a train behind Pike and Fifth. They move, so src/engines.js has them.
     # Coal cars with small roofs on the wharf at Pike.
-    follow(t, Track(pike), 95, 5, WALK, taken)
+    with t.owners.of('cars:pike'):
+        follow(t, Track(pike), 95, 5, WALK, taken)
     t.mask = 0
     t.home = 'base'
     t.chunk()
-    rails(t, Track(lake))
+    with t.owners.of('rails:lake'):
+        rails(t, Track(lake))
     t.mask = WALK
-    rails(t, Track(street))
+    with t.owners.of('rails:pike'):
+        rails(t, Track(street))
     t.mask = 0
     t.home = 'outer'
-    rails(t, Track(woods))
-    landing(t)
+    with t.owners.of('rails:woods'):
+        rails(t, Track(woods))
+        landing(t)
     t.home = 'base'
     t.mask = 0
     for f, long, wide in taken:
         x, y, _ = f.p(long/2, 0, 0)
         t.rotate(x, y, atan2(f.d[1], f.d[0]))
-        t.block(0, 0, long, wide)
+        with t.owners.of('cars:pike'):
+            t.block(0, 0, long, wide)
         t.rotate()
     t.chunk()
     return record

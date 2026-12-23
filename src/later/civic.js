@@ -4,8 +4,8 @@ import { masses } from "./plan.js";
 import { chimneys, extras, porchesOf, scheme, wallKind } from "./houses.js";
 
 export function church(kit, p) {
-  const { r, q, rand } = p, brick = ["brick", "stone"].includes(r.walls), paint = r.paint ?? (brick ? "brick" : kit.pick(["white", "white", "cream", "grey", "tan"])), trim = r.trim ?? (brick ? "sandstone" : "white");
-  const f = kit.facade({ on: wallKind(r), paint, trim, corners: !brick, window: "lancet", foot: "stone", lit: 0.55, scales: !brick && rand() < 0.6 });
+  const { r, q, rand } = p, brick = ["brick", "stone"].includes(r.walls), paint = r.paint ?? (r.walls === "stone" ? kit.pick(["sandstone", "granite"]) : brick ? "brick" : kit.pick(["white", "white", "cream", "grey", "tan"])), trim = r.trim ?? (r.walls === "stone" ? "tan" : brick ? "sandstone" : "white");
+  const f = kit.facade({ on: r.walls === "stone" ? "rustic" : wallKind(r), paint, trim, corners: !brick, window: "lancet", foot: "stone", lit: 0.55, scales: !brick && rand() < 0.6 });
   if (!r.roof) Object.assign(p.main, { roof: "gable", ridge: r.ridge ?? "in", rise: r.rise ?? Math.min(8.5, q.w * 0.62) });
   const blocks = masses(p, { skin: "roof/shingle", trim, over: 0.4 }), m = blocks[0], front = m.ridge === "in";
   const wide = Math.min(4.4, Math.max(2.6, q.w * 0.3)), tall = m.high + m.rise * 0.55;
@@ -19,7 +19,7 @@ export function church(kit, p) {
   for (const t of towers) {
     const w = t.wide ?? wide, n = t.sides ?? 4, open = Math.min(3, t.high * 0.24);
     kit.turret({ at: t.at, wide: w, sides: n, high: t.high - open, roof: "none", facade: { ...f, scales: false, bays: 1, storeys: 2, first: Math.min(4.6, t.high * 0.4), window: "lancet", top: brick ? "round" : "tall", belts: true, ground: Math.abs(t.at[1] - m.f) < w ? "door" : "same", door: 0 }, face: (i) => ({ ...f, scales: false, bays: 1, storeys: 2, first: Math.min(4.6, t.high * 0.4), top: "tall", belts: true, ground: i === 0 ? "door" : "blank", door: i === 0 ? 0 : 1 }) });
-    kit.belfry({ at: t.at, wide: w * 0.96, sides: n, from: t.high - open, high: open, skin: brick ? "brick/" + paint : paint, roof: t.roof === "dome" ? "dome" : "spire", rise: t.rise ?? w * 2, roofing: "roof/shingle", posts: 2, finial: 1.4 });
+    kit.belfry({ at: t.at, wide: w * 0.96, sides: n, from: t.high - open, high: open, skin: r.walls === "stone" ? "ashlar/" + paint : brick ? "brick/" + paint : paint, roof: t.roof === "dome" ? "dome" : "spire", rise: t.rise ?? w * 2, roofing: "roof/shingle", posts: 2, finial: 1.4 });
     if (n === 4) kit.fine(() => {
       for (const u of [-1, 1]) for (const v of [-1, 1]) kit.spire([t.at[0] + u * w * 0.47, t.at[1] + v * w * 0.47], 0.18, t.high, 1.3, { sides: 4, over: 0.05, bell: 0, finial: 0.4, trim });
     });
@@ -61,7 +61,7 @@ export function school(kit, p) {
     kit.steps([0, y], [0, -1], { wide: 3, skin: "plank", rails: trim });
   }
   // The belfry stands on the ridge, or the record has towers.
-  if ((kind === "school" || kind === "public") && !r.towers && m.roof !== "flat") {
+  if ((kind === "school" || kind === "public") && !r.towers && ["gable", "hip", "cross"].includes(m.roof)) {
     const wide = small ? 1.7 : 3, z = m.high + m.rise * (m.deck ? 1 - m.deck : 1), at = [0, small ? m.f + wide * 0.9 : (m.f + m.b) / 2];
     const from = z - (small ? 0.7 : 0.4);
     kit.box([at[0] - wide / 2, at[1] - wide / 2, from - 0.8], [at[0] + wide / 2, at[1] + wide / 2, from + 0.5], (brick ? "clapboard/" + trim : "clapboard/" + paint), { top: false });
