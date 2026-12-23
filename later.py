@@ -749,7 +749,7 @@ def check(only=None):
         for roof in [r.get('roof', 'gable'), *[w[5] for w in r.get('wings', []) if len(w) > 5]]:
             if roof not in ROOFS:
                 say(r, f'unknown roof {roof}')
-        if not r.get('at') or 'outline' not in r and not r.get('size'):
+        if 'outline' not in r and not (r.get('at') and r.get('size')):
             say(r, 'has no place or size')
             continue
         if 'size' in r and not (1 < min(r['size']) and max(r['size']) < 260):
@@ -760,7 +760,7 @@ def check(only=None):
         for pair in (r['built'], r['gone']):
             if len(pair) != 2 or None not in pair and pair[0] > pair[1]:
                 say(r, f'bounds {pair}')
-    made = [dict(n=i, r=r, id=r['id'], life=span(r), outline=p, low=p.min(0), high=p.max(0), mid=(p.min(0)+p.max(0))/2) for i, (r, p) in enumerate((r, p) for r in rows if r.get('at') and (r.get('size') or r.get('outline')) for p in rings(r))]
+    made = [dict(n=i, r=r, id=r['id'], life=span(r), outline=p, low=p.min(0), high=p.max(0), mid=(p.min(0)+p.max(0))/2) for i, (r, p) in enumerate((r, p) for r in rows if r.get('outline') or r.get('at') and r.get('size') for p in rings(r))]
     seen = set()
     for a in made:
         if only not in (None, a['r']['district']):

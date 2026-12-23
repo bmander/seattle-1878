@@ -146,7 +146,7 @@ footer {
 }
 #timeline {
   display: grid;
-  grid-template-columns: auto 148px 1fr;
+  grid-template-columns: auto 158px 1fr;
   align-items: center;
   gap: 0 12px;
   height: 58px;

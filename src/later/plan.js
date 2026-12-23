@@ -27,7 +27,7 @@ export function frame(r) {
   if (r.outline) {
     const p = [];
     for (let i = 0; i < r.outline.length; i += 2) p.push([r.outline[i], r.outline[i + 1]]);
-    if (!at) {
+    if (!at || !size) {
       // The first edge is the front.
       const a = Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]), c = Math.cos(a), s = Math.sin(a);
       const u = p.map(([x, y]) => x * c + y * s), v = p.map(([x, y]) => y * c - x * s);
