@@ -79,6 +79,7 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 |---|---|
 | `outline` | `[x, y, x, y, …]` in the scene, instead of `at`, `size` and `turn`, for blocks that are not a rectangle. Counterclockwise. The first edge is the front |
 | `wings` | `[[u, v, w, d, storeys, roof, ridge], …]`, middle and size of each in the frame of the main block |
+| `porches` | `[[u, v, w, d, storeys], …]`, porches read off the map, in place of `porch` |
 | `kind` | dwelling, tenement, boarding, hotel, store, block (business block), warehouse, shed, stable, barn, mill, factory, church, school, public, hospital, depot, power, carbarn, tank, boathouse, outhouse |
 | `walls` | frame (default), brick, stone, iron, log |
 | `storeys` | halves have rooms in the roof. `basement` true for a high one |
@@ -106,6 +107,10 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 What the 1893 map shows and Koch does not was, as a rule, built after he drew:
 `"built": [1890.95, 1893.5]`. It still gets its record.
 
+`later.py` keeps some fields for itself: `read` (someone has looked at it), `x` (no building,
+and why: such a record stays out of the scene but keeps its id), `maps` (the years whose map
+shows it).
+
 `python3 later.py check [district]` looks for mistakes: overlaps in the same year, buildings
 in streets, bad fields. `python3 later.py look x0 y0 x1 y1` puts the map of 1893, Koch and
 the records side by side.
@@ -121,3 +126,26 @@ the records side by side.
 Kinds: street (surface plank, dirt, brick, path), deck, rail (`gauge` standard, narrow, cable,
 electric), wall, fill, cleared, water, pole line. `level` is a number, or a list with one
 height for each point of the line. Without it the thing lies on the ground.
+
+## Working on a part
+
+    pip install opencv-python-headless scipy shapely numpy     what the tools need
+    npm ci && npm run build                                    the viewer, 3 s
+
+- `footprints.py sheet 1893 x0 y0 x1 y1 name` puts the Sanborn sheets of 1893 (or 1888, 1884) for
+  a piece of ground into one picture, at up to 7 cm a pixel. The lettering is legible: number of
+  storeys in the corner, D dwelling, S store, Sal. saloon, Lodgs. lodgings, x shingle roof,
+  o slate or tin, dashed line porch or one-storey part, a cross through a building stable,
+  yellow frame, red brick, blue stone, grey or brown iron or fireproof.
+- `koch.py crop` cuts from the view, `koch.py around x y 120` shows a place in the scene there.
+- Paul Dorpat's site (`https://pauldorpat.com/?s=words`) prints dated photographs of nearly every
+  downtown corner with their stories. The University of Washington's collections
+  (`digitalcollections.lib.washington.edu`) and Wikimedia Commons hold the pictures by Peterson,
+  Warner, Boyd & Braas, La Roche and others. Newspapers of the time are at `www.loc.gov`.
+- Say in `why` what a date rests on. A guess is welcome when it is called one (`guessed`).
+  Never invent a source or a detail that was "read". Better a wide bound than a false one.
+- Look at the pictures. A record that nobody compared with a map or a photograph is a draft.
+- Text in the style of the README: plain, short sentences, no superlatives, no dashes for effect.
+- Commit often to the branch of your own session and push it. Change no file outside your part.
+  Do not open a pull request. Do not rebake `public/coast` (that happens once, at the end).
+- Commit messages say what is there now, not who asked for it.
