@@ -12,7 +12,7 @@ export const M = { plank: 0, walk: 1, dirt: 2, brick: 3, path: 4, deck: 5, cross
 const LIFT = { plank: 0.055, dirt: 0.04, brick: 0.055, path: 0.03, gravel: 0.045 };
 const KERBED = 0.16;
 const RANK = { fill: 0, deck: 1e4, walk: 2e4, road: 3e4, cross: 4e4 };
-const DIG = 1.1;
+const DIG = 2.4;
 const { min, max, abs, hypot, floor } = Math;
 const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
