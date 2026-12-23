@@ -17,7 +17,8 @@ export function read(folder) {
   return readdirSync(folder).filter((f) => f.endsWith(".json")).sort().flatMap((f) => {
     const data = JSON.parse(readFileSync(folder + "/" + f, "utf8"));
     const rows = Array.isArray(data) ? data : data.records ?? Object.entries(data).map(([id, r]) => ({ id, ...r }));
-    return rows.filter((r) => r && typeof r === "object" && !r.x);
+    // Tables beside the records have no kind.
+    return rows.filter((r) => r?.kind && !r.x);
   });
 }
 

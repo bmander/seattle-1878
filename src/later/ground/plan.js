@@ -76,6 +76,13 @@ export function plan(records, ground) {
       ways.push(way);
     } else if (record.outline && ["deck", "fill"].includes(record.kind)) {
       zones.push(...plate(record, start, end, serial++));
+    } else if (record.kind === "deck" && record.line?.length > 1) {
+      // A bridge, as wide as it says along its line.
+      const way = new Way(record.line), wide = (record.width ?? 6) / 2, high = (i) => (Array.isArray(record.level) ? record.level[min(i, record.level.length - 1)] : record.level ?? SEA + 3.4);
+      way.dirs.forEach((_, i) => {
+        const outline = [...way.side(i, -wide), ...way.side(i + 1, -wide), ...way.side(i + 1, wide), ...way.side(i, wide)];
+        zones.push(...plate({ ...record, outline, level: [high(i), high(i + 1), high(i + 1), high(i)] }, start, end, serial++));
+      });
     } else if (record.kind === "rail" && record.line?.length > 1) {
       tracks.push(Object.assign(new Way(record.line), { record, start, end, level: record.level ?? null }));
     } else if (["wall", "pole line"].includes(record.kind) && record.line?.length > 1)
@@ -121,7 +128,7 @@ export function plan(records, ground) {
   // In the surveyed town a street without a height of its own is level from side to
   // side and even along its length. It leaves the slope by no more than DIG metres.
   for (const way of ways) {
-    if (way.level !== null || way.surface === "path") continue;
+    if (way.surface === "path") continue;
     const n = max(1, Math.round(way.length / 4)), step = way.length / n, raw = [];
     let any = false;
     for (let k = 0; k <= n; k++) {
@@ -210,9 +217,14 @@ export function plan(records, ground) {
         if (from != null && to != null) z = from + (to - from) * t;
       }
     }
-    if (z !== null) return under === null ? z : max(z, under);
-    if (under !== null) return way.profile ? graded(way, x, y, i, under) : under;
-    return deckAt(x, y, way.start, way.end) ?? SEA + 3.2;
+    // Never into the bay, whatever the ground at the end of the line.
+    if (z !== null) z = max(z, SEA + 1.35);
+    // A survey says where the street was raised. Between its corners the ground may be higher.
+    if (z !== null) return under === null ? z : max(z, way.profile ? graded(way, x, y, i, under) : under);
+    // Planks go on at the height of the wharves over the beach, and earth on a low fill.
+    const low = way.surface === "path" ? -Infinity : SEA + (way.surface === "plank" ? 3.2 : 1.35);
+    if (under !== null) return max(low, way.profile ? graded(way, x, y, i, under) : under);
+    return deckAt(x, y, way.start, way.end) ?? max(low, SEA + 1.35);
   }
   // The nearest place in the strip of a street, and how far it is.
   function toward(way, x, y) {
@@ -230,17 +242,30 @@ export function plan(records, ground) {
     const z = own(way, x, y, i);
     let add = 0, all = 0, most = 0;
     for (const other of way.ties) {
-      const r = other.half + 45, [l, b, e, t] = other.box;
+      const far = way.level !== null || other.level !== null ? 80 : 45, r = other.half + far, [l, b, e, t] = other.box;
       if (x < l - r || x > e + r || y < b - r || y > t + r) continue;
       const [d, p, q, j] = toward(other, x, y);
-      if (d > 45) continue;
+      if (d > far) continue;
       const gap = height(other, p, q, j) - own(way, p, q, i);
-      if (abs(gap) > 6) continue;
-      const w = 1 - ease(d / max(4, min(45, abs(gap) * 9)));
+      if (abs(gap) > 11) continue;
+      const w = 1 - ease(d / max(4, min(far, abs(gap) * 9)));
       const pull = w / (1.0001 - w) * (1 + other.order * 0.01);
       add += pull * gap, all += pull, most = max(most, w);
     }
     return all ? z + (add * most) / all : z;
+  }
+  // Whether a street climbs to another at a corner, where the bends of the old ground
+  // are too far apart for its curve.
+  function curved(way) {
+    if (way.curved !== undefined) return way.curved;
+    way.curved = way.ties.some((other) => {
+      for (let s = 0; s <= way.length; s += min(20, way.length / 2)) {
+        const [x, y, , , i] = way.at(s), [d, p, q, j] = toward(other, x, y);
+        if (d < other.half + 20 && abs(height(other, p, q, j) - own(way, p, q, i)) > 0.8) return true;
+      }
+      return false;
+    });
+    return way.curved;
   }
   const strip = (way, i, from, to) => {
     const a = way.side(i, from), b = way.side(i + 1, from), c = way.side(i + 1, to), d = way.side(i, to);
@@ -403,7 +428,7 @@ export function plan(records, ground) {
     }
     return (zone.pieces = list);
   }
-  return { zones, ways, tracks, others, corners, top, phases, pieces, index, ground, trenches, beside };
+  return { zones, ways, tracks, others, corners, top, phases, pieces, index, ground, trenches, beside, curved };
 }
 
 export const middle = (poly) => {

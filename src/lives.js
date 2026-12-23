@@ -48,6 +48,7 @@ function loose({ life, matches }, cameras = {}) {
 }
 export const thingSpan = ([start, end]) => [start ?? -Infinity, end === null || end >= LAST ? Infinity : end];
 
+let held = null;
 export const lives = {
   uniforms,
   load(city) {
@@ -86,7 +87,16 @@ export const lives = {
     }
     return trees.get(key);
   },
-  alive(i, year = when.now, photo = false) {
+  // Asks what stood in one year whatever the date of the walk is.
+  during(year, fn) {
+    held = year;
+    try {
+      return fn();
+    } finally {
+      held = null;
+    }
+  },
+  alive(i, year = held ?? when.now, photo = false) {
     if (!i || 4 * i >= table.length) return true;
     const at = Math.fround(year), k = 4 * i + (photo ? 2 : 0);
     return !(at < table[k]) && at < table[k + 1];

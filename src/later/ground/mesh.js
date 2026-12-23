@@ -122,7 +122,7 @@ export function build(square, plan) {
 export function* steps(square, plan) {
   const { ground } = plan, west = square.i * SQUARE, south = square.j * SQUARE;
   // position, metres along and across, look, life
-  const faces = new Rows(3, 2, 4, 2), index = [];
+  const faces = new Rows(3, 2, 4, 2), index = [], sides = [];
   const beams = { near: new Rows(3, 3, 2, 4, 2), mid: new Rows(3, 3, 2, 4, 2) }, posts = { near: new Rows(3, 3, 2, 4, 2), mid: new Rows(3, 3, 2, 4, 2) };
   const wires = new Rows(3, 2), leaves = new Rows(4, 2, 2);
   const heights = new Map();
@@ -137,15 +137,25 @@ export function* steps(square, plan) {
     low = min(low, z), high = max(high, z);
     return faces.add([x, y, z], [along, across], look, [start, end]);
   };
-  const fan = (first, n) => {
-    for (let i = 2; i < n; i++) index.push(first, first + i - 1, first + i);
+  // What one walks on comes first in the index, then the sides, which are left out from afar.
+  const fan = (first, n, into = index) => {
+    for (let i = 2; i < n; i++) into.push(first, first + i - 1, first + i);
   };
   const quad = (a, b, c, d, uv, look, start, end) => {
     const k = point(...a, ...uv[0], look, start, end);
     point(...b, ...uv[1], look, start, end), point(...c, ...uv[2], look, start, end), point(...d, ...uv[3], look, start, end);
-    fan(k, 4);
+    fan(k, 4, sides);
   };
 
+  // The lines of the ground and others every 12 m.
+  const closer = (box) => {
+    const { across, along, corners } = ground.lines(box), more = (list, from, to) => {
+      const out = [...list];
+      for (let v = ceil(from / 12) * 12; v < to; v += 12) if (!list.some((w) => abs(w - v) < 0.5)) out.push(v);
+      return out.sort((p, q) => p - q);
+    };
+    return { across: more(across, box[0], box[2]), along: more(along, box[1], box[3]), corners };
+  };
   const inside = (poly) => slice(slice([poly], [west, west + SQUARE], 0), [south, south + SQUARE], 1).filter((p) => {
     const [x, y] = middle(p);
     return x >= west && x < west + SQUARE && y >= south && y < south + SQUARE;
@@ -165,7 +175,7 @@ export function* steps(square, plan) {
       for (const part of inside(piece.poly)) {
         // A deck and a street at a height of its own over the bay are flat.
         const level = zone.body || (zone.way.level !== null && !zone.way.ties.length && clear(zone, part));
-        for (const cell of level ? [part] : drape(part, ground.lines)) {
+        for (const cell of level ? [part] : drape(part, zone.way && plan.curved(zone.way) ? closer : ground.lines)) {
           if (area(cell) < 2e-4) continue;
           const n = cell.length / 3, first = faces.count, look = [mat, floor(min(255, (zone.half ?? 0) * 8)), 0, seed], top = [];
           for (let i = 0; i < cell.length; i += 3) {
@@ -233,7 +243,7 @@ export function* steps(square, plan) {
       const out = [a, b].map(([x, y, z]) => z - ground.bottom(x, y));
       const [x, y] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], wet = ground.bottom(x, y) < SEA + 0.9;
       if (max(...out) < 0.4) deep = out.map((h) => max(0.12, h + 0.15));
-      else if (wet || zone.piles || zone.way?.record.piles) deep = [0.42, 0.42];
+      else if (wet || zone.piles || (zone.way?.record.piles ?? zone.way?.record.trestle)) deep = [0.42, 0.42];
       else paint = M.wall, deep = out.map((h) => max(0.12, h + 0.2));
       // A rim along the water, unless something joins there.
       if (zone.kind === "deck" && (wet || zone.piles) && max(...out) > 1) {
@@ -271,11 +281,11 @@ export function* steps(square, plan) {
   // Piles under what stands clear of the ground, in rows.
   const mine = (x, y) => x >= west && x < west + SQUARE && y >= south && y < south + SQUARE;
   const done = new Set();
-  function bent(zone, x, y, start, end, r = 0.17) {
+  function bent(zone, x, y, start, end, where = "mid", r = 0.17) {
     if (!mine(x, y)) return;
     const z = zone.z(x, y), foot = ground.bottom(x, y);
     if (z - foot < 1.1) return;
-    post(x + 0.2 * (chance(x, y) - 0.5), y + 0.2 * (chance(y, x) - 0.5), max(foot - 0.4, SEA - 1.6), z - 0.36, r * (0.85 + 0.3 * chance(x, y, 3)), P.pile, start, end);
+    post(x + 0.2 * (chance(x, y) - 0.5), y + 0.2 * (chance(y, x) - 0.5), max(foot - 0.4, SEA - 1.6), z - 0.36, r * (0.85 + 0.3 * chance(x, y, 3)), P.pile, start, end, where);
   }
   for (const zone of square.zones) {
     yield;
@@ -293,7 +303,7 @@ export function* steps(square, plan) {
       for (let s = l + 5; s < r - 1; s += 6.4)
         for (let o = b + 5; o < t - 1; o += 6.4) {
           const x = ox + u * s - v * o, y = oy + v * s + u * o;
-          if (mine(x, y) && within(ring, x, y)) bent(zone, x, y, start, end);
+          if (mine(x, y) && within(ring, x, y)) bent(zone, x, y, start, end, "near");
         }
     } else if (zone.kind === "road" && zone.way.record.piles !== false) {
       const { way, i, start, end } = zone, long = way.arc[i + 1] - way.arc[i], n = max(1, round(long / 4.8)), across = max(2, ceil((2 * way.half) / 3.8));
@@ -306,7 +316,7 @@ export function* steps(square, plan) {
         const wet = (o) => way.record.piles || ground.bottom(x - v * o, y + u * o) < SEA + 0.9;
         for (let c = 0; c <= across; c++) {
           const o = (c / across - 0.5) * 2 * (way.half - 0.3);
-          if (wet(o)) bent(zone, x - v * o, y + u * o, start, end);
+          if (wet(o)) bent(zone, x - v * o, y + u * o, start, end, c % across ? "near" : "mid");
         }
         // The cap that joins them, seen from the beach.
         if (mine(x, y) && wet(0)) {
@@ -500,7 +510,7 @@ export function* steps(square, plan) {
   const flat = (rows, types) => ({ count: rows.count, lists: rows.lists.map((l, i) => new types[i](i === types.length - 1 ? l.map((v) => min(v, 9999)) : l)) });
   const solid = [Float32Array, Float32Array, Float32Array, Uint8Array, Float32Array];
   return {
-    faces: { ...flat(faces, [Float32Array, Float32Array, Uint8Array, Float32Array]), index: new Uint32Array(index) },
+    faces: { ...flat(faces, [Float32Array, Float32Array, Uint8Array, Float32Array]), index: Uint32Array.from(index.concat(sides)), tops: index.length },
     beams: { near: flat(beams.near, solid), mid: flat(beams.mid, solid) },
     posts: { near: flat(posts.near, solid), mid: flat(posts.mid, solid) },
     wires: flat(wires, [Float32Array, Float32Array]),

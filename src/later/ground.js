@@ -20,7 +20,7 @@ import { walk } from "./ground/walk.js";
 
 // Metres from the eye to the edge of a square: built, thrown away, small things seen,
 // poles and piles seen.
-const REACH = 1850, DROP = 2600, NEAR = 260, MID = 1150;
+const REACH = 1850, DROP = 2600, NEAR = 260, MID = 1150, FOOT = 750;
 const still = () => {};
 
 export async function createGround({ viewer, city, terrain, when, invalidate, data = null }) {
@@ -38,11 +38,23 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
   viewer.fell?.(clearedOn);
   group.name = "Later ground";
   for (const square of all) square.middle = [(square.i + 0.5) * SQUARE, (square.j + 0.5) * SQUARE];
-  // A box along x and a prism of six sides, one metre each.
-  const unit = shape(new T.BoxGeometry(1, 1, 1).translate(0.5, 0, 0)), round = shape(new T.CylinderGeometry(0.5, 0.5, 1, 6).rotateZ(-Math.PI / 2).translate(0.5, 0, 0));
+  // A box along x and a prism of five sides, one metre each.
+  const unit = shape(new T.BoxGeometry(1, 1, 1).translate(0.5, 0, 0)), round = prism();
   const card = new T.BufferGeometry();
   card.setAttribute("position", new T.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3));
   card.setIndex([0, 1, 2, 0, 2, 3]);
+  // Five sides and an end, along x from 0 to 1.
+  function prism() {
+    const g = new T.BufferGeometry(), at = [], index = [2, 1, 0, 3, 2, 0, 4, 3, 0];
+    for (const x of [1, 0]) for (let i = 0; i < 5; i++) at.push(x, 0.5 * Math.cos(i * 1.2566), 0.5 * Math.sin(i * 1.2566));
+    for (let i = 0; i < 5; i++) {
+      const j = (i + 1) % 5;
+      index.push(i, j, i + 5, j, j + 5, i + 5);
+    }
+    g.setAttribute("position", new T.Float32BufferAttribute(at, 3));
+    g.setIndex(index);
+    return g;
+  }
   function shape(g) {
     g.deleteAttribute("normal"), g.deleteAttribute("uv");
     return g;
@@ -82,6 +94,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
       ["spot", "way", "look", "life"].forEach((name, i) => g.setAttribute(name, new T.BufferAttribute(made.faces.lists[i], [3, 2, 4, 2][i])));
       g.setIndex(new T.BufferAttribute(made.faces.index, 1));
       square.faces = mesh("faces", g, looks.faces, square, sphere);
+      square.tops = made.faces.tops;
     }
     const names = ["from", "to", "size", "look", "life"], sizes = [3, 3, 2, 4, 2];
     square.near = [], square.mid = [];
@@ -109,6 +122,12 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
     square.group = square.faces = square.near = square.mid = null;
   }
 
+  function show({ far, faces, near, mid, tops }) {
+    for (const m of near) m.visible = far < NEAR;
+    for (const m of mid) m.visible = far < (m.name === "Later posts" ? FOOT : MID);
+    faces?.geometry.setDrawRange(0, far < FOOT ? Infinity : tops);
+  }
+
   const stats = { squares: all.length, built: 0, waiting: 0 };
   let asked = false;
   function update(now = when.now) {
@@ -123,8 +142,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
         if (far > DROP) raze(square);
         else {
           built++;
-          for (const m of square.near) m.visible = far < NEAR;
-          for (const m of square.mid) m.visible = far < MID;
+          show(square);
         }
       } else if (far < REACH) wanted.push(square);
     }
@@ -135,8 +153,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
       if (square.far > 60 && performance.now() > until || !raise(square, square.far > 60 ? until : Infinity)) waiting++;
       else {
         built++;
-        for (const m of square.near) m.visible = square.far < NEAR;
-        for (const m of square.mid) m.visible = square.far < MID;
+        show(square);
       }
     }
     Object.assign(stats, { built, waiting });

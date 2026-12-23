@@ -1,5 +1,7 @@
 // The ground of 1878 without the boardwalks on it, and the bottom of the bay: what
 // the later streets lie on and what their piles stand in.
+import { lives } from "../../lives.js";
+import { WALK } from "../../time.js";
 export const SEA = -54.65;
 
 export function base(walked, city) {
@@ -24,7 +26,11 @@ export function base(walked, city) {
     }
     return most;
   }
-  const dock = (x, y) => docks.some(([l, b, r, t]) => x >= l && x <= r && y >= b && y <= t);
+  const piers = new Map();
+  for (const row of docks)
+    for (let i = square(row[0]); i <= square(row[2]); i++)
+      for (let j = square(row[1]); j <= square(row[3]); j++) (piers.get(i * 10000 + j) ?? piers.set(i * 10000 + j, []).get(i * 10000 + j)).push(row);
+  const dock = (x, y) => !!piers.get(square(x) * 10000 + square(y))?.some(([l, b, r, t]) => x >= l && x <= r && y >= b && y <= t);
   // Dry ground, or null over water. Neighbouring faces ask for the same corners.
   const seen = new Map();
   function ground(x, y) {
@@ -32,14 +38,25 @@ export function base(walked, city) {
     let z = seen.get(key);
     if (z !== undefined) return z;
     if (seen.size > 60000) seen.clear();
-    seen.set(key, (z = find(x, y)));
+    z = find(x, y);
+    // On a seam between two of the old grids neither may answer.
+    if (z === null) {
+      const p = find(x + 0.03, y + 0.02), q = find(x - 0.03, y - 0.02);
+      if (p !== null && q !== null) z = (p + q) / 2;
+    }
+    seen.set(key, z);
     return z;
   }
   function find(x, y) {
-    let z = walked.height(x, y);
+    let z = lives.during(WALK, () => walked.height(x, y));
     if (z === null || !Number.isFinite(z)) return null;
     // The walk calls all of the bay this high where no wharf is.
-    if (z === -51.65 && x < xs[0] && !dock(x, y)) z = outland.height(x, y);
+    if (z === -51.65 && x < xs[0] && !dock(x, y)) z = Math.min(outland.height(x, y) ?? SEA, x > -560 && y > ys[0] && y < 304 ? SEA + 0.4 : Infinity);
+    // Nor is the high deck of the coal wharf ground.
+    if (x < xs[0] && !dock(x, y)) {
+      const h = outland.height(x, y);
+      if (h !== null && z > h + 2) z = h;
+    }
     if (z === null || z < SEA + 0.05 || outland.wet(x, y)) return null;
     return z - rise(x, y);
   }

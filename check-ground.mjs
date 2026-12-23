@@ -70,6 +70,7 @@ for (const zone of plan.zones.filter((_, i) => i % 7 === 0)) {
   let x = 0, y = 0;
   for (let i = 0; i < zone.poly.length; i += 3) x += (3 * zone.poly[i]) / zone.poly.length, y += (3 * zone.poly[i + 1]) / zone.poly.length;
   const on = (t) => plan.index.at(x, y).some((z) => z === zone && z.start <= t && t < z.end && holds(z.poly, x, y));
+  if (!holds(zone.poly, x, y)) continue; // a sliver
   assert(zone.start >= FROM && on(zone.start) && !on(zone.start - 0.01), zone.record.id + " begins");
   if (zone.end < 1893.5) assert(on(zone.end - 0.01) && !on(zone.end), zone.record.id + " ends");
 }
@@ -109,8 +110,8 @@ for (const square of all) {
   const t = performance.now(), m = build(square, plan);
   cost.push(performance.now() - t);
   made.set(square, m);
-  const near = 12 * m.beams.near.count + 16 * m.posts.near.count, mid = 12 * m.beams.mid.count + 16 * m.posts.mid.count + 2 * m.leaves.count;
-  Object.assign(square, { near, mid, far: m.faces.index.length / 3 });
+  const near = 12 * m.beams.near.count + 13 * m.posts.near.count, mid = 12 * m.beams.mid.count + 2 * m.leaves.count, feet = 13 * m.posts.mid.count;
+  Object.assign(square, { near, mid, feet, far: m.faces.index.length / 3, tops: m.faces.tops / 3 });
   sum.faces += square.far, sum.beams += m.beams.near.count + m.beams.mid.count, sum.posts += m.posts.near.count + m.posts.mid.count, sum.wires += m.wires.count / 2, sum.leaves += m.leaves.count;
   for (const rows of [m.faces, m.beams.near, m.beams.mid, m.posts.near, m.posts.mid, m.wires, m.leaves]) for (const list of rows.lists) assert(list.every(Number.isFinite), "A number is missing in " + square.key);
 }
@@ -145,7 +146,7 @@ for (const t of [1886, 1890.95]) {
       }
       const off = Math.min(...near.map((z) => Math.abs(z - found.z)));
       if (!near.length) fault("hole", `${found.zone.record.id} ${found.zone.kind} at ${x.toFixed(1)}, ${y.toFixed(1)} in ${t}`);
-      else if (off > 0.12) fault("drawn elsewhere", `${found.zone.record.id} ${off.toFixed(2)} m at ${x.toFixed(1)}, ${y.toFixed(1)}`);
+      else if (off > 0.12) fault("drawn elsewhere", `${found.zone.record.id} ${found.zone.kind} ${off.toFixed(2)} m at ${x.toFixed(1)}, ${y.toFixed(1)}`);
     }
     void look;
   }
@@ -163,24 +164,34 @@ for (const [kind, x, y, , , start, end] of yards) {
   if (kind < 2 && found && ["road", "walk"].includes(found.zone.kind)) fault("plant in a street", `${x}, ${y}`);
 }
 
-// What one eye can see at worst: a sixth more than half of the squares around it.
-let worst = 0, calls = 0;
+// What one eye can see at worst: the squares that a view 90 degrees wide touches,
+// at the distances of ground.js. The hidden and the dead are counted too.
+let worst = 0, calls = 0, around = 0;
 for (const eye of all) {
-  let n = 0, c = 0;
-  for (const s of all) {
-    const d = SQUARE * Math.hypot(Math.max(0, Math.abs(s.i - eye.i) - 0.5), Math.max(0, Math.abs(s.j - eye.j) - 0.5));
-    if (d > 1850) continue;
-    n += s.far + (d < 1150 ? s.mid : 0) + (d < 260 ? s.near : 0), c += 1 + (d < 1150 ? 3 : 0) + (d < 260 ? 3 : 0);
+  const seen = all.map((s) => {
+    const x = SQUARE * (s.i - eye.i), y = SQUARE * (s.j - eye.j), d = Math.hypot(Math.max(0, Math.abs(x) - SQUARE / 2), Math.max(0, Math.abs(y) - SQUARE / 2));
+    if (d > 1850) return null;
+    return { d, turn: Math.atan2(y, x), wide: Math.atan2(SQUARE * 0.71, Math.max(1, Math.hypot(x, y) - SQUARE / 2)),
+      n: s.tops + (d < 1150 ? s.mid : 0) + (d < 750 ? s.feet + s.far - s.tops : 0) + (d < 260 ? s.near : 0), c: 1 + (d < 1150 ? 3 : 0) + (d < 260 ? 3 : 0) };
+  }).filter(Boolean);
+  around = Math.max(around, seen.reduce((sum, s) => sum + s.n, 0));
+  for (let k = 0; k < 16; k++) {
+    let n = 0, c = 0;
+    for (const s of seen) {
+      const off = Math.abs(((s.turn - (k * Math.PI) / 8 + 5 * Math.PI) % (2 * Math.PI)) - Math.PI);
+      if (s.d < 1 || off < Math.PI / 4 + s.wide) n += s.n, c += s.c;
+    }
+    if (n > worst) worst = n, calls = c;
   }
-  if (n > worst) worst = n, calls = c;
 }
 console.log(`${all.length} squares in ${Math.round(built)} ms, middle ${cost[cost.length >> 1].toFixed(1)} ms, slowest ${cost.at(-1).toFixed(0)} ms`);
-console.log(`${sum.faces} faces, ${sum.beams} timbers, ${sum.posts} posts, ${sum.wires} pieces of wire, ${sum.leaves} plants. All around the worst place ${Math.round(worst / 1000)} thousand triangles in ${calls} calls`);
+console.log(`${sum.faces} faces, ${sum.beams} timbers, ${sum.posts} posts, ${sum.wires} pieces of wire, ${sum.leaves} plants. In view at the worst place ${Math.round(worst / 1000)} thousand triangles in ${calls} calls, ${Math.round(around / 1000)} thousand all around`);
 console.log(`Walked ${Math.round(walked / 1000)} km, looked for holes at ${looked} places and off ${ends} edges over the bay`);
 for (const [kind, list] of faults) console.log(`${kind}: ${list.length}\n  ${[...new Set(list)].slice(0, +(process.env.SHOW ?? 6)).join("\n  ")}`);
 assert(worst < 1.5e6, "Too much to draw");
 assert(!["no height", "off a wharf"].some((k) => faults.has(k)));
 const share = (kind) => (faults.get(kind)?.length ?? 0) / looked;
+console.log("shares", share("hole"), share("drawn elsewhere"));
 assert(share("hole") < 0.004 && share("drawn elsewhere") < 0.03, "Streets and faces do not agree");
 assert((faults.get("step")?.length ?? 0) <= walked / 400, "Too many steps in the streets");
 assert(SEA === -54.65);
