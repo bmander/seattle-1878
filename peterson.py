@@ -23,7 +23,7 @@ roofs = {
  478:(1383,571,-353,3,6,1.1,1,22,'pier','S','Low shed at the waterline','The smallest shed stands lower and further out than its neighbours. The water hides its foundation.'),
  479:(1462,540,-350,4.5,8,1.95,1,18,'pier','S','Pile shed with a loft window','A bright square under the ridge and the open piles beneath the floor recur in S. The depth and working platform are inferred.'),
  480:(1547,552,-346,4.7,7,1.5,1,22,'pierSide','S','Shore shed · cross roof','A short side roof fills the gap between the taller gable and the row continuing south in S. The shared deck is conjectural.'),
- 481:(1600,542,-351,4,7,1.8,1,23,'pier','S','Shore shed · south gable','Only the rake reaches the edge of F. S supplies the rest of the front and its height relative to the northern shed.'),
+ 481:(1600,542,-351,4,7,1.8,1,23,'pier','S','Shore shed · south gable','Only the rake reaches the edge of F. S supplies the rest of the front and its height relative to the northern shed. S shows one window of six panes in it and no door.'),
 }
 over=.35
 
@@ -116,7 +116,9 @@ def building(t,n,row):
         box(16,west,b,h-.115,.24,width+.38,.11)
     if n==479:sash(Y,eave+.12,.71,min(1.14,rise*.47))
     t.chunk()
-    box(16,west-.04,Y,floor,.09,1.23,min(1.95,eave-floor-.09))
+    # S shows one window and no door in the front of 481.
+    if n==481:sash(Y,-52.4,.74,1.28)
+    else:box(16,west-.04,Y,floor,.09,1.23,min(1.95,eave-floor-.09))
     if n==479:sash(Y+1.33,floor+.77,.61,.93)
 
 # Silhouette samples. A crown may stand for several trees. Keep the roads,

@@ -237,9 +237,11 @@ def build(t):
    continue
   house(x,y,p,w,d,z,rise,a,n,color=rnd.choice([1,2,24,18]),porch=porch)
  reset()
- # Barn by the boardwalk in V. Assuming y=375, the ray through
- # (520,344) places the near peak at (-234.62,375,-6.88).
- house(-234.62,375,-6.88,3.48,4.92,-12.87,2.02,N,color=22,simple=True)
+ # Barn by the boardwalk in V. The orchard and its pickets stand before it,
+ # and its east side follows the fence on Second. That puts it near y=340.
+ # Peak at (1483,985), far end of the ridge at (1592,935), eaves at
+ # (1382,1100) and (1602,1125).
+ house(-223.95,340,-12.58,4.7,7.1,-18.4,2.17,N+.03,color=22,simple=True)
  # North wing of the house facing Third as seen from the clearing in X.
  for _ in range(8):rnd.randrange(7)
  # Broad side of the board cabin at the foot of Third in Y.

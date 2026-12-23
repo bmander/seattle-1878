@@ -1447,10 +1447,11 @@ for(const [a,b] of map.dennyhome.treads) onSurface(map.dennyhome.origin[0]+(a+b)
 for(const [a,b,c,d] of map.hallDeck) onSurface((a+c)/2,(b+d)/2);
 for(const [a,b,c,d] of map.baxterDeck) onSurface((a+c)/2,(b+d)/2);
 onSurface(-315,-240);
-// Cross both ramps, the inside trestle and the working aprons.
+// Cross both ramps, the inside trestle and the working aprons. The south board barn stands
+// where AY and W cross, and leaves a strip of the apron along its west side.
 {
   const walk = [[-325,-37.25],[-345,-37.25],[-367,-36],[-370,-21],[-387,-21],
-    [-370,-21],[-383.7,-34],[-383.7,-63],[-373.6,-66],[-373.6,-113],[-373.6,-135],[-373.6,-218],[-373.6,-135],
+    [-370,-21],[-383.7,-34],[-383.7,-63],[-373.6,-66],[-373.6,-113],[-373.6,-135],[-373.6,-203],[-375.35,-205.5],[-375.35,-217.5],[-373.6,-218],[-375.35,-217.5],[-375.35,-205.5],[-373.6,-203],[-373.6,-135],
     [-404,-135],[-440,-135],[-404,-135],[-404,-113],[-404,-73],[-373.6,-73],[-364,-75],[-342,-75],[-325,-75]];
   for(const p of walk) onSurface(...p);
   for(const t of [world,extend({},map,LAVA)]) {
