@@ -28,7 +28,7 @@ function page(source, name, slot, data) {
 // Name a script by its contents, so a cached copy never outlives a release.
 const versioned = (name) =>
   name + "?v=" + createHash("sha256").update(read(dir + name)).digest("hex").slice(0, 10);
-for (const f of ["grounds.bin", "university.jpg"]) copy("public/" + f, dir + f);
+for (const f of ["grounds.bin", "university.jpg", "roads.jpg"]) copy("public/" + f, dir + f);
 for (const [font, weight, file] of [
   ["source-serif-4", 400, "serif"],
   ["manrope", 600, "sans"],

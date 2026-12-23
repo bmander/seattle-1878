@@ -1,5 +1,6 @@
 import { walkFov } from "./viewHash.js";
 import { photoLens, travel } from "./photoGeometry.js";
+import { roadStrips } from "./roads.js";
 import { streetField } from "./streetField.js";
 import { horizon, wharfSkyline } from "./horizon.js";
 import { builtLater } from "./beacon.js";
@@ -266,7 +267,7 @@ function nearWood(stock, stand, material, scene) {
   };
 }
 
-export function createViewer(canvas, compressed, shore, ranges, probe, slope, city) {
+export function createViewer(canvas, compressed, shore, ranges, probe, roads, slope, city) {
   const strandBounds = city.strand.bounds;
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -288,6 +289,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
   );
   const mirror = new T.PerspectiveCamera();
   const tide = new T.WebGLRenderTarget(1, 1);
+  const field = streetField();
   const material = new T.ShaderMaterial({
     vertexShader: vertex,
     fragmentShader: fragment,
@@ -298,7 +300,10 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
       reflection: { value: null },
       reflectionVP: { value: new T.Matrix4() },
       seaTime: { value: 0 },
-      streetField: { value: streetField() },
+      streetField: { value: field.streetField },
+      lanes: { value: field.lanes },
+      stretches: { value: field.stretches },
+      roads: { value: roadStrips(roads, renderer) },
       outskirts: { value: null },
       reach: { value: null },
       hillCut: { value: false },
