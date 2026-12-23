@@ -2,6 +2,7 @@ import * as T from "three";
 import { cabControls } from "./cabControls.js";
 import { engineSounds, strikesFor } from "./engineSound.js";
 import { MPH, psi, YARD } from "./engines.js";
+import { beckon, code, crewWord, gaugeRow, hands, make, panelRows } from "./hands.js";
 import { closeManual, openManual } from "./manual.js";
 import { clamp, wrap } from "./maths.js";
 import { engineSteam } from "./steam.js";
@@ -10,15 +11,6 @@ import { trains } from "./trains.js";
 // on the levers, the panel for touch and eye, and what the crew has to say.
 const { abs, min, max, sin, cos, hypot, round } = Math;
 const $ = (id) => document.getElementById(id);
-const make = (tag, props = {}, ...children) => {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-};
-// Keys as the browser reports them.
-const codes = { "↑": "arrowup", "↓": "arrowdown", "←": "arrowleft", "→": "arrowright", Space: " " };
-const code = (k) => codes[k] ?? k.toLowerCase();
-
 const wrecks = {
   head: ["A cylinder head is gone", "Water does not squeeze. It gathered in the cold cylinders and the piston drove it through the front cover. Open the cylinder cocks before you start, and leave them open until dry steam blows."],
   track: ["Off the road", "She took the curve too fast and left the rails. Shut off early, and call the brakemen before the curve, not in it."],
@@ -29,14 +21,12 @@ const wrecks = {
 export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, sound, api }) {
   const town = trains(viewer.scene, city.place, (x, y) => terrain().height(x, y));
   const steam = engineSteam(viewer.scene), voices = engineSounds(sound);
-  let aboard = null, controls = [], held = new Set(), drag = null, hover = null, tipSize = [0, 0], look = 0;
-  let seat = [0, 0], notice = null, blasts = [], prompt = null, slow = 0, tick = 0, called = 0, clock = 0, prodded = 0, open = true, soft = false;
-  const inputs = new Map();
+  let aboard = null, controls = [], held = new Set(), look = 0;
+  let seat = [0, 0], notice = null, blasts = [], slow = 0, tick = 0, called = 0, clock = 0, prodded = 0, open = true, soft = false;
+  let inputs = new Map();
   viewer.terrain.vehicles = (x, y) => town.fills(x, y) && town.fills(x, y, terrain().height(x, y)) && !town.fills(pose.x, pose.y);
 
   // --- The way aboard. Nothing on the page tells of it. One walks up to an engine. ---
-  $("aboard").onclick = () => prompt && board(prompt);
-
   function restart(train) {
     town.restart(train, clock);
     api.invalidate();
@@ -57,7 +47,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     api.zoom(0.78);
     panel(train);
     document.querySelector("main").classList.add("aboard");
-    $("aboard").hidden = true;
+    beckon(offer, "");
     say(train.loco.wrecked ? "" : `Welcome aboard. The rule book is on the table to your left. (U)`, 7);
     if (train.loco.wrecked) mourn(train);
     api.changed();
@@ -80,14 +70,15 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     train.aboard = false;
     aboard = null;
     held.clear();
-    drag = null;
     blasts = [];
-    tipFor(null);
+    grips.let();
     closeManual();
     viewer.headlight(null);
     document.querySelector("main").classList.remove("aboard");
-    $("cab").hidden = $("cabWreck").hidden = $("cabWord").hidden = true;
+    $("cab").hidden = $("cabWreck").hidden = true;
+    crewWord(say, "");
     api.zoom(1);
+    api.forget("engine");
     api.changed();
     if (quiet) return;
     api.fly();
@@ -108,41 +99,17 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   // --- The panel. ---
   function panel(train) {
     controls = cabControls(train.spec);
-    inputs.clear();
     const box = $("cab");
     box.hidden = false;
     box.classList.toggle("folded", !open);
-    const cap = (c) => [make("span", { textContent: c.name }), ...(c.keys.length ? [make("kbd", { textContent: c.keys.join(" ") })] : [])];
-    const slides = make("div", { className: "slides" }), switches = make("div", { className: "switches" });
-    for (const c of controls) {
-      if (c.kind === "slide") {
-        const range = make("input", { type: "range", min: c.range[0], max: c.range[1], step: 0.01, title: c.does });
-        range.setAttribute("aria-label", c.name);
-        range.oninput = () => set(c.id, +range.value);
-        range.onpointerup = () => range.blur();
-        const out = make("output");
-        slides.append(make("label", {}, make("div", {}, ...cap(c), out), range));
-        inputs.set(c.id, (v) => {
-          if (document.activeElement !== range) range.value = v;
-          const text = c.id === "reverse" ? (abs(v) < 0.05 ? "mid" : `${v > 0 ? "ahead" : "astern"} ${round(train.loco.cutoff * 100)}%`) : v < 0.01 ? (c.id === "throttle" ? "shut" : "off") : round(v * 100) + "%";
-          if (out.value !== text) out.value = text;
-        });
-      } else if (["switch", "hold", "press"].includes(c.kind) && !c.head) {
-        const button = make("button", { title: c.does }, ...cap(c));
-        if (c.kind === "hold") {
-          button.onpointerdown = (e) => { button.setPointerCapture(e.pointerId); work(c.id, true); };
-          button.onpointerup = button.onpointercancel = () => work(c.id, false);
-        } else button.onclick = () => { work(c.id, true); button.blur(); };
-        if (c.kind !== "press") {
-          let was;
-          inputs.set(c.id, (v) => { if (!!v !== was) button.setAttribute("aria-pressed", (was = !!v)); });
-        }
-        switches.append(button);
-      }
-    }
+    const rows = panelRows(controls, {
+      set, work,
+      text: (c, v) => c.id === "reverse" ? (abs(v) < 0.05 ? "mid" : `${v > 0 ? "ahead" : "astern"} ${round(train.loco.cutoff * 100)}%`) : v < 0.01 ? (c.id === "throttle" ? "shut" : "off") : round(v * 100) + "%",
+    });
+    inputs = rows.inputs;
     for (const [n, text] of [[1, "Call car brakes on"], [2, "Call car brakes off"]])
-      switches.append(make("button", { title: n === 1 ? "One short whistle" : "Two short whistles", onclick: (e) => { signal(n); e.currentTarget.blur(); } }, make("span", { textContent: text }), make("kbd", { textContent: n })));
-    const gauge = (id, name) => { const b = make("b"); inputs.set("read-" + id, (v) => b.textContent !== v && (b.textContent = v)); return make("div", {}, make("small", { textContent: name }), b); };
+      rows.switches.append(make("button", { title: n === 1 ? "One short whistle" : "Two short whistles", onclick: (e) => { signal(n); e.currentTarget.blur(); } }, make("span", { textContent: text }), make("kbd", { textContent: n })));
+    const gauge = (id, name) => gaugeRow(inputs, id, name);
     const fold = make("button", { className: "plain", textContent: open ? "Hide panel" : "Show panel", onclick: () => { open = !open; box.classList.toggle("folded", !open); fold.textContent = open ? "Hide panel" : "Show panel"; fold.setAttribute("aria-expanded", open); fold.blur(); } });
     fold.setAttribute("aria-expanded", open);
     box.replaceChildren(
@@ -151,7 +118,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
         make("div", { className: "cabTools" },
           make("button", { onclick: () => book() }, make("span", { textContent: "Manual" }), make("kbd", { textContent: "U" })), fold,
           make("button", { onclick: climbDown }, make("span", { textContent: "Climb down" }), make("kbd", { textContent: "E" })))),
-      make("div", { className: "cabBody" }, slides, switches));
+      make("div", { className: "cabBody" }, rows.slides, rows.switches));
     refresh();
   }
   function refresh() {
@@ -238,13 +205,16 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   }
 
   function key(e, down) {
-    if (!aboard || pose.photo || e.metaKey || e.altKey || e.ctrlKey || document.querySelector("dialog[open]")) return false;
+    if (!aboard) return false;
     const k = e.key.toLowerCase();
+    // A key let go counts in any case, or what it held would run on.
     if (!down) {
       held.delete(k);
+      held.delete("look" + k);
       if (k === " ") { work("whistle", false); e.preventDefault(); }
       return true;
     }
+    if (pose.photo || e.metaKey || e.altKey || e.ctrlKey || document.querySelector("dialog[open]")) return false;
     if (e.target.closest?.("#settings")) return false;
     if (e.shiftKey && k.startsWith("arrow")) { held.add("look" + k); e.preventDefault(); return true; }
     const c = controls.find((q) => q.keys.some((x) => code(x) === k));
@@ -263,74 +233,17 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   }
 
   // --- Hands in the cab itself: point, press, pull. ---
-  const ray = new T.Raycaster(), spot = new T.Vector2();
-  function reachFor(e) {
-    const r = canvas.getBoundingClientRect();
-    spot.set((2 * (e.clientX - r.left)) / r.width - 1, 1 - (2 * (e.clientY - r.top)) / r.height);
-    ray.setFromCamera(spot, viewer.camera);
-    ray.near = 0;
-    ray.far = 2.6;
-    const hits = ray.intersectObjects(aboard.model.grabs, false);
-    // Of things close together in depth, the smaller one is meant.
-    const size = ({ object: { geometry: { parameters: p } } }) => p.width * p.height * p.depth;
-    return hits.filter((h) => h.distance < hits[0].distance + 0.3).sort((a, b) => size(a) - size(b))[0]?.object ?? null;
-  }
-  function tipFor(grab, e) {
-    const tip = $("cabTip"), other = hover !== grab;
-    if (other) {
-      if (hover?.parent?.isMesh) hover.parent.material = hover.material;
-      hover = grab;
-      if (grab?.parent?.isMesh) grab.parent.material = aboard.model.hot;
-      api.invalidate();
-    }
-    tip.hidden = !grab;
-    canvas.style.cursor = grab ? "pointer" : "";
-    if (!grab || !e) return;
-    if (other) {
-      const c = control(grab.name);
-      tip.replaceChildren(make("b", { textContent: c.name }), ...(c.keys.length ? [" ", make("kbd", { textContent: c.keys.join(" ") })] : []), make("span", { textContent: c.kind === "slide" ? " drag" : "" }), make("small", { textContent: c.does }));
-      tipSize = [tip.offsetWidth, tip.offsetHeight];
-    }
-    const [w, h] = tipSize;
-    tip.style.left = clamp(e.clientX + 16, 8, innerWidth - w - 8) + "px";
-    tip.style.top = clamp(e.clientY - h - 14, 8, innerHeight - h - 8) + "px";
-  }
   const pull = {
     throttle: (dx, dy) => (dy + dx * 0.25) / 190,
     reverse: (dx, dy) => -dy / 150,
     brake: (dx, dy) => (aboard.spec.lever ? dy / 150 : (dx + dy) / 190),
   };
-  const mine = (e) => { e.stopImmediatePropagation(); e.preventDefault(); };
-  canvas.addEventListener("pointerdown", (e) => {
-    if (!aboard || e.button || pose.photo) return;
-    if (drag) return mine(e);
-    const grab = reachFor(e);
-    if (!grab) return;
-    mine(e);
-    canvas.setPointerCapture(e.pointerId);
-    const c = control(grab.name);
-    drag = { id: e.pointerId, c, x: e.clientX, y: e.clientY };
-    if (c.kind !== "slide") work(c.id, true);
-    tipFor(grab, e);
-  }, true);
-  canvas.addEventListener("pointermove", (e) => {
-    if (!aboard) return;
-    if (drag?.id === e.pointerId) {
-      mine(e);
-      if (drag.c.kind === "slide") set(drag.c.id, value(drag.c.id) + pull[drag.c.id](e.clientX - drag.x, e.clientY - drag.y));
-      drag.x = e.clientX;
-      drag.y = e.clientY;
-    } else if (!drag && !e.buttons && e.pointerType !== "touch") tipFor(reachFor(e), e);
-  }, true);
-  for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
-    canvas.addEventListener(type, (e) => {
-      if (drag?.id !== e.pointerId) return;
-      mine(e);
-      if (drag.c.kind === "hold" && aboard) work(drag.c.id, false);
-      if (e.pointerType === "touch") tipFor(null);
-      drag = null;
-    }, true);
-  canvas.addEventListener("pointerleave", () => aboard && !drag && tipFor(null));
+  const grips = hands({
+    viewer, canvas, control, work,
+    model: () => aboard && !pose.photo ? aboard.model : null,
+    pull: ({ id }, dx, dy) => set(id, value(id) + pull[id](dx, dy)),
+    invalidate: api.invalidate,
+  });
 
   // --- What the crew says. ---
   function say(text, hold = 4.5) {
@@ -338,9 +251,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     word();
   }
   function word() {
-    const text = notice && notice.until > clock ? notice.text : aboard ? advice(aboard) : "", node = $("cabWord");
-    if (node.textContent !== text) node.textContent = text;
-    node.hidden = !text;
+    crewWord(say, notice && notice.until > clock ? notice.text : aboard ? advice(aboard) : "");
   }
   function advice(train) {
     const { loco, spec } = train, { ctl } = loco, v = abs(loco.v);
@@ -472,7 +383,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
         forward.set(1, -0.06, 0).transformDirection(aboard.model.group.matrixWorld);
         viewer.headlight(lampAt, forward, aboard.loco.ctl.lamp ? 1 : 0);
         // At a stand only the fire and the needles move. Spare the machine.
-        if (!aboard.loco.busy && !held.size && !drag && now < tick) moved = false;
+        if (!aboard.loco.busy && !held.size && !grips.busy && now < tick) moved = false;
       }
       if (!moved && now >= tick && (aboard || lively)) {
         if (!aboard) town.put(close.train, clock, 0.09);
@@ -498,12 +409,6 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   function offer(train, passing = false) {
     if (!passing) called = clock + 8;
     else if (!train && clock < called) return;
-    prompt = train;
-    const node = $("aboard");
-    if (train && !aboard) {
-      const text = "Climb aboard the " + train.spec.name;
-      if (node.firstChild?.textContent !== text) node.replaceChildren(make("span", { textContent: text }), make("kbd", { textContent: "E" }));
-    }
-    node.hidden = !train || !!aboard;
+    beckon(offer, train && !aboard ? "Climb aboard the " + train.spec.name : "", () => board(train));
   }
 }

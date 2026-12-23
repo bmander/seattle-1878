@@ -43,6 +43,7 @@ const paints = {
   inWood: [[0.62, 0.29, 0.1], 0, 3], inPale: [[1.15, 0.72, 0.32], 0, 3], inPlush: [[0.42, 0.05, 0.04], 0, 3],
   inDark: [[0.05, 0.035, 0.03], 0, 3], inSkin: [[0.95, 0.5, 0.27], 0, 3], inBlue: [[0.07, 0.085, 0.14], 0, 3],
   inGreen: [[0.1, 0.13, 0.07], 0, 3], inGrey: [[0.24, 0.19, 0.15], 0, 3], inLamp: [[5, 2.9, 1.1], 0],
+  brick: [[0.21, 0.07, 0.042], 0.02, 2], mortar: [[0.2, 0.175, 0.14], 0, 2],
 };
 const names = Object.keys(paints), number = Object.fromEntries(names.map((name, i) => [name, i]));
 const palette = names.map((name) => new T.Vector4(...paints[name][0], paints[name][1] + 2 * (paints[name][2] ?? 0)));
@@ -435,12 +436,41 @@ export const shop = (at) => new Shop(at);
 const common = `
 varying vec3 at;
 varying vec3 face;
+`;
+// How the engines are lit: the dusk, one oil lamp, the fire and the shared headlamp.
+// light() is what a paint shows, glint() what a pane of glass mirrors. The mill has
+// the same two functions with more lamps in millPaint.js.
+const lantern = `
 uniform vec3 lamp,fire;
 uniform float lampPower,firePower,flicker;
+${beam}
+${dusk}
+vec3 mirrored(vec3 r){return mix(vec3(.004,.004,.006),vec3(.10,.125,.195),smoothstep(-.12,.5,r.y));}
+vec3 light(vec4 paint,vec3 at,vec3 n,float open){
+ vec3 v=normalize(cameraPosition-at);
+ float edge=pow(1.-clamp(dot(n,v),0.,1.),3.);
+ float sky=clamp(.50+.46*n.y-.08*n.x+.05*n.z,.09,1.);
+ vec3 col=paint.rgb*vec3(.11,.128,.19)*(.25+.81*sky)*open*open;
+ col+=mirrored(reflect(-v,n))*open*paint.a*(.16+.84*edge)*mix(vec3(1.),paint.rgb*2.2,.6);
+ vec3 a=lamp-at;float d=dot(a,a);a/=sqrt(d);
+ float g=lampPower*flicker/(.12+d);
+ col+=vec3(1.,.56,.21)*g*(paint.rgb*max(0.,dot(n,a)*.85+.15)+paint.a*.5*pow(max(0.,dot(normalize(a+v),n)),42.)*mix(vec3(1.),paint.rgb,.5));
+ vec3 b=fire-at;float e=dot(b,b);b/=sqrt(e);
+ float h=firePower/(.1+e);
+ col+=vec3(1.,.33,.07)*h*(paint.rgb*max(0.,dot(n,b)*.8+.2)+paint.a*.35*pow(max(0.,dot(normalize(b+v),n)),18.));
+ if(headlight.w>0.)col+=beam(at,n)*(paint.rgb+paint.a*.35*pow(max(0.,dot(normalize(normalize(headlight.xyz-at)+v),n)),24.));
+ return col;
+}
+vec3 glint(vec3 at,vec3 n){
+ vec3 v=normalize(cameraPosition-at);
+ float edge=pow(1.-clamp(dot(n,v),0.,1.),3.);
+ vec3 a=lamp-at;float d=dot(a,a);
+ return mirrored(reflect(-v,n))*(.05+.5*edge)+vec3(1.,.56,.21)*lampPower*flicker/(.12+d)*.6*pow(max(0.,dot(normalize(a/sqrt(d)+v),n)),160.);
+}
 `;
 // The dusk of shaders.js, with an oil lamp, the fire and a sky for the brass to mirror.
 // With a map it is lettering or a dial. As glass it only adds what it mirrors.
-export function engineMaterial(uniforms, map = null, inside = 1, glass = false) {
+export function engineMaterial(uniforms, map = null, inside = 1, glass = false, lighting = lantern) {
   return new T.ShaderMaterial({
     side: T.DoubleSide,
     defines: glass ? { GLASS: 1 } : map ? { DRAWN: 1 } : {},
@@ -458,9 +488,13 @@ varying vec3 grain; // what it is made of, its axis, the open sky
 varying vec3 part;
 #endif
 void main(){
- vec4 p=modelMatrix*vec4(position,1.);
+ mat4 place=modelMatrix;
+#ifdef USE_INSTANCING
+ place*=instanceMatrix;
+#endif
+ vec4 p=place*vec4(position,1.);
  at=p.xyz;
- face=mat3(modelMatrix)*normal;
+ face=mat3(place)*normal;
 #if defined(DRAWN)||defined(GLASS)
  st=uv;
 #else
@@ -483,8 +517,7 @@ varying vec3 grain;
 varying vec3 part;
 #endif
 uniform float lift;
-${beam}
-${dusk}
+${lighting}
 ${noise}
 void main(){
  vec3 v=cameraPosition-at;
@@ -492,13 +525,8 @@ void main(){
  v/=depth;
  vec3 n=normalize(face);
  if(dot(n,v)<0.)n=-n;
- vec3 r=reflect(-v,n);
- float edge=pow(1.-clamp(dot(n,v),0.,1.),3.);
- vec3 mirror=mix(vec3(.004,.004,.006),vec3(.10,.125,.195),smoothstep(-.12,.5,r.y));
 #ifdef GLASS
- vec3 g0=lamp-at;float gd=dot(g0,g0);
- vec3 shine=mirror*(.05+.5*edge)+vec3(1.,.56,.21)*lampPower*flicker/(.12+gd)*.6*pow(max(0.,dot(normalize(g0/sqrt(gd)+v),n)),160.);
- gl_FragColor=vec4(shine*4.5,0.);
+ gl_FragColor=vec4(glint(at,n)*4.5,0.);
  return;
 #else
 #ifdef DRAWN
@@ -532,16 +560,7 @@ void main(){
   return;
  }
 #endif
- float sky=clamp(.50+.46*n.y-.08*n.x+.05*n.z,.09,1.);
- vec3 col=paint.rgb*vec3(.11,.128,.19)*(.25+.81*sky)*open*open;
- col+=mirror*open*paint.a*(.16+.84*edge)*mix(vec3(1.),paint.rgb*2.2,.6);
- vec3 a=lamp-at;float d=dot(a,a);a/=sqrt(d);
- float g=lampPower*flicker/(.12+d);
- col+=vec3(1.,.56,.21)*g*(paint.rgb*max(0.,dot(n,a)*.85+.15)+paint.a*.5*pow(max(0.,dot(normalize(a+v),n)),42.)*mix(vec3(1.),paint.rgb,.5));
- vec3 b=fire-at;float e=dot(b,b);b/=sqrt(e);
- float h=firePower/(.1+e);
- col+=vec3(1.,.33,.07)*h*(paint.rgb*max(0.,dot(n,b)*.8+.2)+paint.a*.35*pow(max(0.,dot(normalize(b+v),n)),18.));
- if(headlight.w>0.)col+=beam(at,n)*(paint.rgb+paint.a*.35*pow(max(0.,dot(normalize(normalize(headlight.xyz-at)+v),n)),24.));
+ vec3 col=light(paint,at,n,open);
  col+=(paint.rgb*.16+.012)*lift;
  gl_FragColor=vec4(shown(haze(col,depth)),1.);
 #endif

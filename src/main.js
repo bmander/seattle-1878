@@ -25,6 +25,7 @@ import { spotList } from "./spotList.js";
 import { surveyUI } from "./survey.js";
 import { parseView, viewHash, viewZoom } from "./viewHash.js";
 import { walkInput } from "./walkInput.js";
+import { working } from "./working.js";
 
 const { clamp } = MathUtils;
 const $ = (id) => document.getElementById(id),
@@ -32,7 +33,7 @@ const $ = (id) => document.getElementById(id),
   touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let opening, comparison, oldPose, cameras, flight, inspector, wind, sounds, settings, railway, face;
+let opening, comparison, oldPose, cameras, flight, inspector, wind, sounds, settings, railway, sawmill, face;
 let viewer,
   city,
   streamer,
@@ -70,6 +71,7 @@ function setZoom(value) {
 }
 function position(x, y) {
   railway?.leave(true);
+  sawmill?.leave(true);
   inspector?.close();
   Object.assign(pose, { x, y, z: terrain.height(x, y) });
   dirty = changed = true;
@@ -188,7 +190,7 @@ function restoreView() {
 
 let nextRipple = 0;
 function frame(now) {
-  if ($("atlas").open || $("spotList").open) {last=now; railway.step(0, now); requestAnimationFrame(frame); return;}
+  if ($("atlas").open || $("spotList").open) {last=now; railway.step(0, now); sawmill.step(0, now); requestAnimationFrame(frame); return;}
   const dt = clamp((now - last) * 0.001, 0, 0.35);
   last = now;
   if (opening) {
@@ -225,6 +227,7 @@ function frame(now) {
   }
   // Aboard an engine the levers have the keys, and the engine moves the eye.
   if (railway.step(dt, now)) invalidate();
+  if (sawmill.step(dt, now)) invalidate();
   if (!travelling && turn) {
     rotate(pose.yaw + (turn * dt * 1.7) / pose.zoom, pose.pitch);
   }
@@ -244,9 +247,9 @@ function frame(now) {
     if (!$("cache").hidden) monitor(streamer, pose, invalidate);
     wind(dt);
     const fast =
-      !!flight || streamer.stats.waiting > 0 && (!railway.aboard || viewer.software) ||
+      !!flight || streamer.stats.waiting > 0 && (!(railway.aboard || sawmill.lively) || viewer.software) ||
       (!pose.photo && pose.zoom !== zoomTarget) ||
-      !!(r || f || turn || input.active && !railway.aboard) || railway.coarse;
+      !!(r || f || turn || input.active && !(railway.aboard || sawmill.lively)) || railway.coarse || sawmill.coarse;
     viewer.draw(pose, +$("film").checked, fast, flight, cameras);
     sounds.move();
     if (!pose.photo && !flight) inspector.draw();
@@ -357,10 +360,10 @@ function wire() {
     },
     pick(x, y, touch) {
       inspector.close();
-      if (railway.aboard) return null;
+      if (railway.aboard || sawmill.aboard) return null;
       if (cameras.enter(x, y, touch)) return null;
       const hit = walkHit(viewer, canvas, x, y);
-      if (railway.pick(hit)) return null;
+      if (railway.pick(hit) || sawmill.pick(hit)) return null;
       const dest = landing(hit, terrain);
       if (!dest) {
         const site = buildingAt(hit, city, pose.earlyMill);
@@ -376,7 +379,7 @@ function wire() {
   window.onkeydown = (e) => {
     if (opening && e.key.toLowerCase() !== "f") return;
     if(flight && !flight.hop)return;
-    if (railway.key(e, true)) return;
+    if (railway.key(e, true) || sawmill.key(e, true)) return;
     if (!e.repeat && e.key.toLowerCase() === "p" && !document.querySelector("dialog[open]")) {
       if(e.shiftKey)comparison.related();
       else $("photos").click();
@@ -407,10 +410,12 @@ function wire() {
   };
   window.onkeyup = (e) => {
     railway.key(e, false);
+    sawmill.key(e, false);
     keys.delete(e.key.toLowerCase());
   };
   window.onblur = () => {
     railway.release();
+    sawmill.release();
     keys.clear();
     input.reset();
   };
@@ -491,7 +496,7 @@ async function init() {
   cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate);
   inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site));
   sounds=soundControls(viewer,city,terrain,block.getObjectByName("base"));
-  railway = driving({
+  const hands = {
     viewer, city, pose, canvas, reducedMotion,
     terrain: () => terrain,
     sound: sounds.field,
@@ -500,6 +505,14 @@ async function init() {
       still() {
         keys.clear();
         input.reset();
+        inspector.close();
+      },
+      // A link that led to the controls should not lead back there once one has left them.
+      forget(name) {
+        const url = new URL(location.href);
+        if (!url.searchParams.has(name)) return;
+        url.searchParams.delete(name);
+        history.replaceState(history.state, "", url);
       },
       changed() {
         dirty = changed = true;
@@ -516,7 +529,9 @@ async function init() {
         rotate(yaw, -0.05);
       },
     },
-  });
+  };
+  railway = driving(hands);
+  sawmill = working(hands);
   wire();
   // Everything that holds a whole building: the town, the campus and Beacon Hill.
   const shells = [...block.children, ...viewer.scene.children].filter(({ name, geometry }) =>
@@ -564,7 +579,10 @@ async function init() {
   stand(landmarks[+params.get("stop") - 1] ?? landmarks[0]);
   visit(params.get("place"));
   restoreView();
-  if (!params.has("photo")) railway.show(params.get("engine"));
+  if (!params.has("photo")) {
+    railway.show(params.get("engine"));
+    if (!railway.aboard) sawmill.show(params.get("station"));
+  }
   updateUI();
   queueView();
   window.addEventListener("hashchange", restoreView);
@@ -582,7 +600,7 @@ async function init() {
     comparison.open(Math.max(0,i), params.get("mark"), false, match, site);
   }
   else if (params.has("map")) $("map").click();
-  else if (params.has("site") && params.get("ui") !== "0") {
+  else if (params.has("site") && params.get("ui") !== "0" && !railway.aboard && !sawmill.aboard) {
     const site = city.inventory.concat(pose.earlyMill ? district.early : [])
       .find(s => s.id === params.get("site") && s.parts);
     if (site) inspector.show(site);
@@ -605,6 +623,7 @@ async function init() {
       city,
       streamer,
       railway,
+      sawmill,
       get terrain(){return terrain},
       pose,
       stand,
