@@ -2,6 +2,9 @@
 // here, and nothing else keeps a date of its own.
 export const FIRST = 1859, LAST = 1893.5, WALK = 1878.33, FIRE = 1889.43;
 
+// Trains, ships, smoke and the sounds of the evening belong to the time around the walk.
+export const evening = (year) => year >= 1877.5 && year < 1879.5;
+
 // The dates that decide most lives, and the marks on the slider.
 export const events = [
   { at: WALK, name: "The walk", short: "1878", about: "1 May 1878, the evening of the walk" },
@@ -99,8 +102,11 @@ function edge(best, [a, b] = [], open) {
 }
 export function lifeWords(life) {
   if (!life) return { built: "", gone: "" };
+  const [last, after] = life.gone ?? [];
+  const stays = !known(after) && !(known(life.end) && life.end !== LAST);
   return {
     built: "Built " + edge(life.start, life.built ?? undefined, "at an unknown date"),
-    gone: life.gone?.some(known) || known(life.end) ? "Gone " + edge(life.end, life.gone ?? undefined, "") : "",
+    gone: !stays ? "Gone " + edge(life.end, life.gone ?? undefined, "")
+      : last >= LAST ? "Still there in 1893" : known(last) ? `Still there in ${Math.floor(last + 1e-9)}, its end is not known` : "",
   };
 }

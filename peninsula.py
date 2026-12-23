@@ -155,10 +155,15 @@ def build(t,frame,register,barrier,cp,g):
  def stop(u,v,w,d):barrier(x+u,y+v,w,d)
  # Each strip is also a navigation surface including sloped and skew decks.
  paths=g['paths']=[]
- def deck(u,v,a,b,w,z,h=None,piers=False,rail=False):
+ def deck(*ends,**options):
+  # A walk on short posts is a thing of its own. The decks on piles are one wharf.
+  piers=len(ends)>7 and ends[7] or options.get('piers')
+  name='wharf:king'+{0:'',64:'-later',128:'-early'}[t.mask] if piers else 'walk'
+  with t.owners.of(name,each=not piers):planks(*ends,**options)
+ def planks(u,v,a,b,w,z,h=None,piers=False,rail=False):
   if h==None:h=z
   span=hypot(a-u,b-v); dx=(a-u)/span;dy=(b-v)/span
-  if t.mask!=64:paths.append([u,v,dx,dy,span,w/2,z,(h-z)/span])
+  t.owners.note('paths');paths.append([u,v,dx,dy,span,w/2,z,(h-z)/span])
   def at(s,l=0,d=0):return (u+dx*s-dy*l,v+dy*s+dx*l,z+(h-z)*s/span+d)
   def V(s,l,d=0):return p(*at(s,l,d))
   lod()
@@ -258,6 +263,8 @@ def build(t,frame,register,barrier,cp,g):
  # Narrow-gauge track. Rails three feet apart, laid along a smooth line.
  from railways import CROSSOVER,LEAD,SIDING,THROUGH,beside,smooth,wharf_track
  def track(line,ties=True):
+  with t.owners.of('rails:king'):iron(line,ties)
+ def iron(line,ties=True):
   for (u,v,H),(A,D,K) in zip(line,line[1:]):
    length=hypot(A-u,D-v)
    if length<.01:continue
@@ -549,7 +556,9 @@ def build(t,frame,register,barrier,cp,g):
  # Split picket enclosures. Keep gates on the actual circulation paths.
  # The houses above may draw more or less. Everything below keeps its place.
  rng=Random(1879);rng.getrandbits(32*415)
- def fence(u,v,A,D,white=False,picket=True,draw=rng):
+ def fence(*ends):
+  with t.owners.of('fence',each=True):pickets(*ends)
+ def pickets(u,v,A,D,white=False,picket=True,draw=rng):
   n=ceil(hypot(A-u,D-v)/2.03);lo=None
   if draw is rng:stop((u+A)/2,(v+D)/2,abs(A-u)+.095,abs(v-D)+.095)
   for j in range(n+1):
@@ -567,7 +576,9 @@ def build(t,frame,register,barrier,cp,g):
       box(2 if white else 22,P,Q,H-.04,.083,.083,w)
       pole(2 if white else 22,(P,Q,H+w-.04),(P,Q,H+w+.089),.057,.004,4)
    lo=U,V,Z
- def boards(u,v,A,D,high,paint,draw):
+ def boards(*ends):
+  with t.owners.of('fence',each=True):upright(*ends)
+ def upright(u,v,A,D,high,paint,draw):
   # Upright boards edge to edge on two rails.
   length=hypot(A-u,D-v);n=max(1,ceil(length/2.2));m=ceil(length/.21)
   dx,dy=(A-u)/length,(D-v)/length
@@ -708,7 +719,7 @@ def build(t,frame,register,barrier,cp,g):
   U,V,S=tree
   if tree==slim:
    for j in range(255):rng.random()
-   young(U,V)
+   with t.owners.of('tree',each=True):young(U,V)
    continue
   S=clear(*pioneer_place.world(U,V),S,.4*S+.6)
   if index==old_count:
@@ -718,6 +729,7 @@ def build(t,frame,register,barrier,cp,g):
    for j in range(255):rng.random()
    continue
   Z=terrain(U,V)
+  t.owners.start('tree',each=True)
   lod()
   stop(U,V,.41,.41)
   street_tree=U in (105.23,106.05)
@@ -740,11 +752,13 @@ def build(t,frame,register,barrier,cp,g):
     dx=cos(q)*w;dy=sin(q)*w;tint=(i+j)%8
     F(53,(*p(P-dx,Q-dy,K-w),0,0,tint),(*p(P+dx,Q+dy,K-w),255,0,tint),(*p(P+dx,Q+dy,K+w),255,255,tint),(*p(P-dx,Q-dy,K+w),0,255,tint))
   t.mask=0
+  t.owners.stop()
  rng=stream
  rng.setstate(garden_state)
  import plummer
  plummer.build(t,frame,register,barrier,cp)
  # Driftwood on exposed strand and grasses on the lip of the bank.
+ t.owners.start('ground')
  for j in range(6550):
   U=rng.uniform(-82,103) if j<3500 else rng.uniform(-80,-37);V=rng.uniform(-366,-248) if j<3500 else rng.uniform(-341,-271);Z=spit(U,V,359)
   # The bank south of Jackson came later, so its place in the stream stays.
@@ -771,6 +785,7 @@ def build(t,frame,register,barrier,cp,g):
     dx=cos(angle+a0)*.36;dy=sin(angle+a0)*.36
     F(53,(*p(U-dx,V-dy,Z-.32),0,0,j%8),(*p(U+dx,V+dy,Z-.32),255,0,j%8),(*p(U+dx,V+dy,Z+.43),255,255,j%8),(*p(U-dx,V-dy,Z+.43),0,255,j%8))
  # Partially submerged pile remnants, rough timber rafts, ramps and cargo.
+ t.owners.stop()
  for i in range(55):
   U=rng.uniform(-90,-69);V=rng.choice([-294,-330,-350])+rng.uniform(-4,4)
   lod(U,V,1)
