@@ -2,6 +2,7 @@ import { beam } from "./headlamp.js";
 import { air, wild } from "./horizon.js";
 import { grain } from "./noise.js";
 import { front } from "./sheet.js";
+import { roadway } from "./roads.js";
 export const vertex = `
 attribute vec4 ink;
 varying vec4 props;
@@ -24,6 +25,7 @@ ${air}
 uniform sampler2D streetField,outskirts;
 uniform vec4 reach;
 ${grain}
+${roadway}
 ${wild}
 #ifdef HEADLAMP
 ${beam}
@@ -150,6 +152,22 @@ void main(){
   float dist=ns?d.x:d.y;
   float width=ns?widths.x:widths.y;
   vec2 local=ns?at.yx:at.xy;
+  // Where this is on its street, for the strips from the photographs.
+  vec2 lane=at.xy, way=vec2(0.,1.);
+  float earth=3.;
+  vec2 cell=at.xy+vec2(400.,760.);
+  if(cell.x>0. && cell.y>0. && cell.x<560. && cell.y<1440.){
+   vec2 which=texelFetch(lanes,ivec2(cell),0).rg*255.;
+   int j=int((ns?which.x:which.y)+.5);
+   if(j<255){
+    vec4 a=texelFetch(stretches,ivec2(0,j),0),b=texelFetch(stretches,ivec2(1,j),0);
+    vec2 from=at.xy-a.xy;
+    way=a.zw;
+    lane=vec2(from.x*way.y-from.y*way.x,dot(from,way)+b.x);
+    earth=b.y;
+   }
+  }
+  const vec2 east=vec2(.843391,-.5373),north=vec2(.5373,.843391);
   // Continue the east-west Mill trace beyond the street texture.
   // The worn cartway narrows uphill within the 66-foot right of way.
   if(at.y < -716. && at.x > -185.){
@@ -160,6 +178,7 @@ void main(){
     dist=mix(dist,abs(hill.y),blend);
     width=mix(width,4.2-2.4*smoothstep(280.,562.,hill.x),blend);
     local=mix(local,hill,blend);
+    if(blend>.5){lane=vec2(-hill.y,hill.x);way=east;earth=4.;}
    }
   }
   // The street texture ends at the upper Mill blocks. Carry Third
@@ -174,10 +193,12 @@ void main(){
     if((min(lanes.x,lanes.y)<dist || (p.x>165. && abs(p.y+89.)<11.)) && edge>0.){
       dist=min(lanes.x,lanes.y);
       local=third?p.yx:p;
+      lane=third?vec2(p.x-295.,p.y):vec2(-89.-p.y,p.x);
+      way=third?north:east;
       width=mix(-2.,third?2.32:1.66,edge);
     }
     float gate=abs(p.y+61.53);
-    if(p.x>296. && p.x<308. && gate<dist){dist=gate; width=.89; local=p;}
+    if(p.x>296. && p.x<308. && gate<dist){dist=gate; width=.89; local=p; lane=vec2(-61.53-p.y,p.x); way=east;}
    }
   }
   // The Main Street cut and its shore spur. The graded strips occupy
@@ -196,11 +217,15 @@ void main(){
       dist=min(bend,min(horizontal,crossRoad));
       width=dist==horizontal ? (p.y< -133.?2.83-.94*smoothstep(310.,531.,p.x):1.66) : 2.23;
       local=dist==bend?vec2(dot(w,normalize(spur)),dist):dist==horizontal?p:p.yx;
+      if(dist==bend){vec2 s=normalize(spur);lane=vec2(w.x*s.y-w.y*s.x,dot(w,s));way=s.x*east+s.y*north;}
+      else if(dist==horizontal){lane=vec2((p.y< -133.?-189.:-89.)-p.y,p.x);way=east;}
+      else{lane=vec2(p.x-(p.x<342.5?295.:390.),p.y);way=north;}
+      earth=5.;
       // Tracks through the openings in the yard fences.
       float foot=length(p-vec2(321.,clamp(p.y,-235.,-189.)));
       foot=min(foot,length(p-vec2(429.5,clamp(p.y,-189.,-174.))));
       foot=min(foot,length(p-vec2(546.8,clamp(p.y,-199.,-189.))));
-      if(foot<dist-1.4){dist=foot; width=1.03; local=p.yx;}
+      if(foot<dist-1.4){dist=foot; width=1.03; local=p.yx; lane=vec2(foot,p.y); way=north;}
     }
   }
   float patches=noise(at.xy*.31)+.48*noise(at.xy*1.41)-.74;
@@ -210,6 +235,18 @@ void main(){
   float road=1.-smoothstep(width-.76,width+1.41,dist+1.81*patches+.48*(grit-.5));
   // Outlying streets that no survey of ours covers.
   vec3 use=texture2D(outskirts,(at.xy-reach.xy)/reach.zw).rgb;
+  // The quiet streets are a beaten track through grass, as wide as it is worn.
+  float beaten=1.-smoothstep(2.7,3.8,width);
+  vec2 path=vec2(lane.x+.3*sin(lane.y*.071)+.2*sin(lane.y*.163+1.7),lane.y);
+  path.x*=1.45/clamp(.8*width,.9,1.8);
+  float beside=beaten*(1.-smoothstep(4.4,6.2,abs(path.x)));
+  vec3 turf=vec3(0.),dust=strip(lane,way,earth);
+  if(beside>0.){
+   turf=strip(path,way,0.);
+   float bare=strip(path,way,1.).r;
+   road=mix(road,bare,beside);
+   dust=mix(dust,turf,beside*bare);
+  }
   road=max(road,smoothstep(.45,.95,use.r+.28*patches));
   float swale=1.-smoothstep(.08,.71,abs(dist-6.86+patches*.7));
   float worn=smoothstep(1.,4.86,width);
@@ -221,14 +258,15 @@ void main(){
   float sod=noise(at.xy*vec2(3.7,1.54))*.46+.54*noise(at.xy*.83);
   float straw=smoothstep(.2,.94,sod+patches*.3);
   vec3 verge=mix(vec3(.008,.013,.015),vec3(.041,.043,.032),straw)*(.48+.54*groundNoise+.43*grit);
+  verge=mix(verge,turf*vec3(.17,.2,.3),.8*beside);
   float rain=smoothstep(.61,.92,noise(at.xy*.66)+.27*patches+.22*furrows);
-  vec3 soil=mix(vec3(.026,.023,.022),vec3(.047,.041,.038),worn)*(.39+.48*furrows+.51*grit+.34*groundNoise);
-  soil*=1.-.44*rut;
-  soil+=vec3(.048,.066,.106)*(.49*rain+.52*rut)*(.23+grit);
+  vec3 soil=dust*vec3(.2,.235,.34)*mix(.92,1.12,max(worn,beside))*(.84+.3*grit);
+  soil*=1.-.2*rut*(1.-beside);
+  soil+=vec3(.048,.066,.106)*(.3*rain+.16*rut)*(1.-.75*beside)*(.23+grit);
   // Worn tracks from the Third Avenue boardwalk to the two school doors.
   vec2 yard=at.xy+vec2(98.39,171.41);
   float track=abs(abs(yard.y+.047*yard.x)-3.47);
-  float path=(1.-smoothstep(.45,1.17,track+.49*patches))*
+  float yardPath=(1.-smoothstep(.45,1.17,track+.49*patches))*
              smoothstep(-11.,-9.,yard.x)*(1.-smoothstep(-1.,0.,yard.x));
   // Uneven cover on the cutover lots, with surviving bands of dry grass
   // against the tracks. Work in metres so markings stay put while moving.
@@ -244,7 +282,7 @@ void main(){
   verge*=1.-.62*smoothstep(.2,.7,use.b+.45*patches);
   // The eye loses the furrows of a track with distance, and it reads paler.
   soil*=1.+.5*smoothstep(45.,190.,depth);
-  col=mix(verge,soil,max(road,path*.85));
+  col=mix(verge,soil,max(road,yardPath*.85));
   float grit2=noise(at.xy*18.7)+.56*noise(at.xy*39.8);
   float closeDetail=1.-smoothstep(8.,27.,depth);
   col*=1.+closeDetail*(grit2-.78)*.57;
@@ -406,7 +444,8 @@ void main(){
   float pebbles=mix(noise(sub*37.)-.5,0.,smoothstep(.014,.08,footprint));
   float grain=.35*noise(mud*8.3)+.25*noise(sub*13.5)+.4*grit+.26*pebbles;
   float rut=1.-smoothstep(.02,.19,wheel+.14*(grit-.5));
-  col=vec3(.031,.024,.022)*(.53+.86*grain+.32*pebbles);
+  col=strip(jackson?vec2(-st.x,st.y):st,jackson?vec2(.843391,-.5373):vec2(.5373,.843391),second?5.:4.);
+  col*=vec3(.17,.19,.27)*(.62+.6*grain+.3*pebbles);
   col+=vec3(.028,.033,.053)*wet*(.39+grain);
   col+=vec3(.013,.014,.018)*rut*noise(vec2(st.x*33.,st.y*1.55));
   float light=exp(-.088*dot(st-vec2(6.45,-36.),st-vec2(6.45,-36.)));

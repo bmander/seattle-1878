@@ -1,4 +1,4 @@
-import { MathUtils, Vector3, TextureLoader } from "three";
+import { MathUtils, Vector3, TextureLoader, ImageLoader } from "three";
 import { photos } from "./controls.js";
 import { showMap } from "./atlas.js";
 import { buildingAt } from "./buildings.js";
@@ -439,7 +439,7 @@ async function init() {
       return data;
     });
   };
-  const [grounds, base, info, shore, ranges, slope, probe] = await Promise.all([
+  const [grounds, base, info, shore, ranges, slope, probe, roads] = await Promise.all([
     ...[
       "grounds.bin",
       "coast/base.bin",
@@ -449,11 +449,12 @@ async function init() {
       "distance/beacon.gz",
     ].map((u) => step(bytes(u))),
     step(new TextureLoader().loadAsync("distance/clouds.jpg")),
+    step(new ImageLoader().loadAsync("roads.jpg")),
   ]);
   city = JSON.parse(new TextDecoder().decode(info));
 
   prepareFits(city,params);
-  viewer = createViewer(canvas, grounds, shore, ranges, probe, slope, city);
+  viewer = createViewer(canvas, grounds, shore, ranges, probe, roads, slope, city);
   const district=city.place.millPhases;
   Object.assign(pose,millSettings(params,district));
   $("millPhase").value=pose.earlyMill?"early":"later";
