@@ -78,6 +78,8 @@ def main():
             bounds(r, bad)
             shape(r, bad)
     for r in files['streets']:
+        if str(r.get('was')).startswith('R-') and r['was'] not in ids:
+            bad.append(f"{r['id']}: replaces {r['was']}, which is not here")
         if r['surface'] not in ('plank', 'dirt', 'brick', 'path') or not 5 <= r['width'] <= 31 or len(r['walks']) != 2:
             bad.append(f"{r['id']}: surface, width or walks")
     for c in json.loads((HERE/'corners.json').read_text()):
