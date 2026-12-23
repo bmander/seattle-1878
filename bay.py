@@ -591,6 +591,9 @@ def lines(t, place):
     knots = np.array(WOODS)
     arc = np.r_[0, np.cumsum(np.hypot(*np.diff(knots, axis=0).T))]
     woods = [(x, y, ground(x, y)+.2) for x, y in CubicSpline(arc, knots)(np.linspace(0, arc[-1], round(arc[-1]/4)))]
+    # Out on the landing, whose deck lies just above the lake.
+    a, b, z = landing_line()
+    woods = [(a[0]+(b[0]-a[0])*k/6, a[1]+(b[1]-a[1])*k/6, z+.17) for k in range(6, 0, -1)]+woods
     a, b = coal_wharf.END, coal_wharf.SHORE
     pike = [(*a, coal_wharf.TRACK+.1), (*b, coal_wharf.TRACK+.1)]
     knots = np.array(PIKE)
@@ -609,6 +612,37 @@ LAKE = [(218, 740), (203, 680), (188, 630), (172, 590), (153, 548), (132, 500), 
 # Westlake Avenue, which took over the grade. Between Ninth and Eighth the 1893 sheet draws the
 # trestle of the electric railway that was built on it. South of that the line keeps to the floor of the valley.
 WOODS = [(705, 1691), (647, 1602), (508, 1381), (370, 1165), (317, 1082), (281, 1000), (240, 850), (218, 740)]
+
+
+def landing_line():
+    """Shore end and lake end of the landing, and the height of its deck."""
+    from grades import grades
+    (x, y), (u, v) = WOODS[:2]
+    n = hypot(x-u, y-v)
+    out = x+(x-u)*24/n, y+(y-v)*24/n
+    level = grades['outskirts']['lakes']['waters'][0]['level']
+    return (x, y), out, level+TIDE-(x*x+y*y)/14700000+.4
+
+
+def landing(t):
+    """The railway met the coal scows at a dock on the south end of the lake. Its form is a guess.
+    A photograph of December 1871 shows the track close above the water at this end, on short
+    logs, with split logs and boards strewn about: https://www.historylink.org/File/5412."""
+    from random import Random
+
+    import houses
+    a, b, z = landing_line()
+    f = Frame(t, (*a, z), (*b, z), 0)
+    f.box(SEAM, f.span/2-1, 0, -.12, f.span+2, 6.4, .12)
+    for i in range(5):
+        for l in (-2.9, 0, 2.9):
+            f.rod(DARK, (1+i*(f.span-1.5)/4, l, -4), (1+i*(f.span-1.5)/4, l, .1 if l == 0 else .75), .15)
+    rng = Random(1871)
+    for _ in range(26):
+        s, l, long, turn = -rng.uniform(2, 26), rng.choice((-1, 1))*rng.uniform(2.2, 9), rng.uniform(1.6, 5), rng.uniform(-.5, .5)
+        ends = [(s, l), (s+long*sin(turn), l+long*cos(turn))]
+        r = rng.uniform(.07, .16)
+        f.rod(rng.choice((DARK, SEAM)), *[(u, v, houses.distant(*f.p(u, v, 0)[:2])-z+r*.6) for u, v in ends], r)
 
 
 def build(t, place):
@@ -652,6 +686,7 @@ def build(t, place):
     t.mask = 0
     t.home = 'outer'
     rails(t, Track(woods))
+    landing(t)
     t.home = 'base'
     t.mask = 0
     for f, long, wide in taken:

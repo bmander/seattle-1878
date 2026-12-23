@@ -7,6 +7,7 @@ from pathlib import Path
 from math import asinh, cos, hypot, pi, radians, sin, tan
 import subprocess
 import hilltop
+import lakes
 
 C = Path("far-cache")
 C.mkdir(exist_ok=True)
@@ -185,6 +186,7 @@ def coast(x, y, r):
     h = np.clip(h - 1.7, -7, None)
     h = bend(x, y, h)
     h = np.where(h > 0, np.maximum(h + hilltop.lift(x, y), .3), h)
+    h = lakes.shape(x, y, h)
     sea = np.array(OUTSKIRTS["high_water"]["points"])
     # South of Seneca the town's own surfaces hide this line.
     sh = np.interp(

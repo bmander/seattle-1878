@@ -1,5 +1,6 @@
 import { beacon, slopeState } from "./beacon.js";
 import { bounds as reach, growth, mask } from "./outskirts.js";
+import { lakeAt, lakes } from "./lakes.js";
 import { outland, rim, stitch, unpackRelief } from "./outland.js";
 // World-space backdrop. The distance pass has its own depth buffer range so
 // a ridge a hundred kilometres away doesn't cost precision on a nearby window.
@@ -302,7 +303,7 @@ function relief(data, scene, terrain, trees, local, bounds, city, stock) {
   const { x, y, h } = local ? nearRelief(data, city) : unpackRelief(data);
   // The forest leaves room for the streets and houses beyond the walkable town.
   const lots = local ? city.inventory.filter(s=>s.parts).flatMap(s=>s.parts) : [];
-  const grows = local && growth(city.outskirts,lots);
+  const grows = local && growth(city.outskirts,lots), lake = local && lakeAt(city.lakes);
   const hills = [], beside = local ? rim(city) : () => false;
   let seed = 1878;
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
@@ -376,7 +377,7 @@ function relief(data, scene, terrain, trees, local, bounds, city, stock) {
               v * Math.max(0, s - r) +
               t * Math.min(r, s);
             // Thin by place, not by chance, to keep the sequence.
-            if (!inside && grows(xx,yy) > (Math.abs(xx*7.31+yy*3.77) % 1)) {
+            if (!inside && !lake(xx,yy) && grows(xx,yy) > (Math.abs(xx*7.31+yy*3.77) % 1)) {
               const root=base - 56.6 - (d*d)/14700000;
               const crown=hillSkyline(city.outskirts?.skyline,xx,yy,wharfSkyline(city.peterson,xx,yy,root+height));
               grove.push(xx,root,-yy,Math.max(2,crown-root));
@@ -592,6 +593,11 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   sea.position.y = -54.65;
   sea.renderOrder = -1;
   scene.add(sea);
+  // The lakes have the water of the bay without its mirror, which lies at the tide.
+  const still = sea.material.clone();
+  Object.assign(still.uniforms, sea.material.uniforms, { seaPass: { value: 0 } });
+  still.side = T.DoubleSide;
+  scene.add(...lakes(city.lakes, unpackRelief(shore), still));
   // The two passes keep separate depths. Draw the hills into that of the town
   // without colour, so that they hide what stands behind and below them.
   const unseen = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide });

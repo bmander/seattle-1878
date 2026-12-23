@@ -1,5 +1,6 @@
 // The ground beyond the grid of the town: the relief of shore.gz and the slope
 // of beacon.gz, as horizon.js and beacon.js draw them, and how far one may walk.
+import { lakeAt } from "./lakes.js";
 const SEA = -54.65, bend = 14700000;
 
 // Heights of a relief file, by rows from the south. Cells that are not drawn
@@ -130,7 +131,9 @@ export function outland({ x: xs, y: ys, h }, slope, city) {
       const [a, b] = points[i], n = Math.ceil(Math.hypot(x - a, y - b) / 20);
       for (let k = 0; k <= n; k++) places.push([a + ((x - a) * k) / n, b + ((y - b) * k) / n]);
     });
+  const lake = lakeAt(city.lakes);
   return {
+    wet: (x, y) => lake(x, y) !== null,
     // Where the walk leaves the town's own surfaces. The wharves keep theirs.
     beyond: (x, y) => x > east || y > high || y < low || (x < west && y > 304),
     within: near(places, 150),

@@ -11,6 +11,7 @@ import { walks } from "./src/walks.js";
 import { placeName } from "./src/placeName.js";
 import { nearRelief } from "./src/horizon.js";
 import { beacon } from "./src/beacon.js";
+import { lakeAt } from "./src/lakes.js";
 import { outland, stitch } from "./src/outland.js";
 import { decode } from "./src/scene.js";
 import { Surfaces, measure, extras } from "./standing.mjs";
@@ -640,9 +641,8 @@ console.log(map.tiles.length, "detail files decoded and validated");
   const of = (kind) => found.filter((f) => f.kind === kind), ids = (kind) => [...new Set(of(kind).map((f) => f.id))];
   assert(Object.values(shapes).filter((sides) => sides.length).length > 900, "Too few buildings were measured");
   for (const kind of ["overlap", "fences", "planks", "plants"]) assert.deepEqual(of(kind), [], kind);
-  // The sheds on the roadway of Yesler's wharf, S121 and S138 on Commercial, and a
-  // cottage of the print that lies on the line of the railway.
-  const roadway = ["S101", "S102", "S121", "S138", "S1205", "S1541"];
+  // The sheds on the roadway of Yesler's wharf, and S121 and S138 on Commercial.
+  const roadway = ["S101", "S102", "S121", "S138", "S1541"];
   assert.deepEqual(ids("street").filter((id) => !roadway.includes(id)), [], "Buildings in a street");
   // Of about 170 doors without a way down, 170 bare wall ends and 450 windows cut by
   // the ground in the first count, these are left. Most belong to sites that were
@@ -736,6 +736,19 @@ for (const [kind, x, y] of map.foliage)
     const h = world.height(x, y);
     assert(world.valid(x, y) && Number.isFinite(h), `${name} is out of reach at ${[x, y]}`);
     assert.equal(placeName({ x, y, z: h }, world), name);
+  }
+  // The coal railway ends at Lake Union. One can stand on the shore and not in the water.
+  {
+    const union = map.lakes.find((l) => l.name === "Lake Union"), at = lakeAt(map.lakes);
+    const top = (x, y) => union.level - 54.65 - (x * x + y * y) / 14700000;
+    const [x, y] = map.outskirts.roads.find((r) => r.name === "Railway to Lake Union").points.at(-1);
+    assert(Math.min(...union.shore.map(([a, b]) => Math.hypot(a - x, b - y))) < 12, "The coal railway ends away from the lake");
+    assert(world.valid(698, 1680) && world.height(698, 1680) > top(698, 1680), "The shore of Lake Union is out of reach");
+    for (const [a, b] of [[760, 1800], [1000, 2100], [1500, 2800]]) {
+      assert.equal(at(a, b), union);
+      assert(world.outland.height(a, b) < top(a, b) && !world.valid(a, b), `One walks on Lake Union at ${[a, b]}`);
+    }
+    assert(map.foliage.every((p) => !at(p[1], p[2])), "A plant stands in a lake");
   }
   // The slip runs in as far as the back of the sheds, as T, the print and the view of 1881 show.
   assert(!world.valid(-504.6, -606.0), "Planks over the slip");

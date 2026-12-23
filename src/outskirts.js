@@ -11,7 +11,7 @@ function gap(x, y, [a, b], [c, d]) {
   const t = Math.min(1, Math.max(0, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1)));
   return Math.hypot(x - a - t * u, y - b - t * v);
 }
-function inside(x, y, ring) {
+export function inside(x, y, ring) {
   let odd = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const [a, b] = ring[i], [c, d] = ring[j];

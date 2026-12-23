@@ -595,7 +595,7 @@ export function extend(terrain, info, phase=0) {
       // Dry land, down to the line of the tide.
       const z = height(x, y);
       if (z === null || z < -54.52) return false;
-      if (far) return !built(x, y);
+      if (far) return !outland?.wet(x, y) && !built(x, y);
     }
     if (!pierHere && deck === null && overWater(x,y) && !docks.some((o) => within(x, y, o))) return false;
     if (old(x, y) && !terrain.valid(x, y)) return false;

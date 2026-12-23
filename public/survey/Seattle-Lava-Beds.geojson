@@ -11800,24 +11800,24 @@
      [
       [
        [
-        -122.31919388,
-        47.595071
+        -122.31918471,
+        47.59507595
        ],
        [
-        -122.31912605,
-        47.595071
+        -122.31913683,
+        47.59507595
        ],
        [
-        -122.31912605,
-        47.59512721
+        -122.31913683,
+        47.59513441
        ],
        [
-        -122.31919388,
-        47.59512721
+        -122.31918471,
+        47.59513441
        ],
        [
-        -122.31919388,
-        47.595071
+        -122.31918471,
+        47.59507595
        ]
       ]
      ]
@@ -11830,7 +11830,7 @@
     "stage": "control",
     "control_ids": "4C466RGQKTXMO 35FHN2N2SRWIO 4MAVEVQYPS7WO",
     "views": "AU",
-    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+    "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. No house in Glover’s print of 1878 has been matched to it, so it may be later. It stands only when AU is open.",
     "source": ""
    }
   },
@@ -11843,48 +11843,48 @@
      [
       [
        [
-        -122.319422,
-        47.59477958
+        -122.31942198,
+        47.59478949
        ],
        [
         -122.31930043,
-        47.59477958
+        47.59478949
        ],
        [
         -122.31930043,
-        47.59484524
+        47.59486324
        ],
        [
-        -122.319422,
-        47.59484524
+        -122.31942198,
+        47.59486324
        ],
        [
-        -122.319422,
-        47.59477958
+        -122.31942198,
+        47.59478949
        ]
       ]
      ],
      [
       [
        [
-        -122.31936477,
-        47.5948421
+        -122.31930028,
+        47.59482627
        ],
        [
-        -122.31928365,
-        47.5948421
+        -122.31926131,
+        47.59482627
        ],
        [
-        -122.31928365,
-        47.59487825
+        -122.31926131,
+        47.59485838
        ],
        [
-        -122.31936477,
-        47.59487825
+        -122.31930028,
+        47.59485838
        ],
        [
-        -122.31936477,
-        47.5948421
+        -122.31930028,
+        47.59482627
        ]
       ]
      ]
@@ -11897,7 +11897,7 @@
     "stage": "control",
     "control_ids": "Z3M62ISZWUTJW AP3N32KHXH26K",
     "views": "AU",
-    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+    "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. No house in Glover’s print of 1878 has been matched to it, so it may be later. It stands only when AU is open.",
     "source": ""
    }
   },
@@ -11934,24 +11934,24 @@
      [
       [
        [
-        -122.32006563,
-        47.59510095
+        -122.32005499,
+        47.59510094
        ],
        [
-        -122.32002839,
-        47.59510095
+        -122.32002773,
+        47.59510094
        ],
        [
-        -122.32002839,
-        47.59514997
+        -122.32002773,
+        47.59514996
        ],
        [
-        -122.32006563,
-        47.59514997
+        -122.32005499,
+        47.59514996
        ],
        [
-        -122.32006563,
-        47.59510095
+        -122.32005499,
+        47.59510094
        ]
       ]
      ]
@@ -11964,7 +11964,7 @@
     "stage": "control",
     "control_ids": "JYNOSL4GSQ2TQ",
     "views": "U AU",
-    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+    "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. No house in Glover’s print of 1878 has been matched to it, so it may be later. It stands only when AU is open.",
     "source": ""
    }
   },
@@ -11977,24 +11977,24 @@
      [
       [
        [
-        -122.32091442,
-        47.59507162
+        -122.32076282,
+        47.59507397
        ],
        [
-        -122.32076547,
-        47.59507162
+        -122.32061533,
+        47.59507397
        ],
        [
-        -122.32076547,
-        47.59513863
+        -122.32061533,
+        47.5951265
        ],
        [
-        -122.32091442,
-        47.59513863
+        -122.32076282,
+        47.5951265
        ],
        [
-        -122.32091442,
-        47.59507162
+        -122.32076282,
+        47.59507397
        ]
       ]
      ]
@@ -12007,7 +12007,7 @@
     "stage": "control",
     "control_ids": "7XSMUYSEFDDJ6",
     "views": "U AQ AT AU",
-    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+    "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. Glover’s print of 1878 already draws it. It stands in the walk too.",
     "source": ""
    }
   },
@@ -12020,24 +12020,24 @@
      [
       [
        [
-        -122.32403426,
-        47.59647679
+        -122.32391439,
+        47.59651503
        ],
        [
-        -122.32387334,
-        47.59647679
+        -122.32380959,
+        47.59651503
        ],
        [
-        -122.32387334,
-        47.59655027
+        -122.32380959,
+        47.59658897
        ],
        [
-        -122.32403426,
-        47.59655027
+        -122.32391439,
+        47.59658897
        ],
        [
-        -122.32403426,
-        47.59647679
+        -122.32391439,
+        47.59651503
        ]
       ]
      ]
@@ -12050,7 +12050,7 @@
     "stage": "control",
     "control_ids": "QJSGPJTEKVXBW",
     "views": "AQ AT AU",
-    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+    "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. Glover’s print of 1878 already draws it. It stands in the walk too.",
     "source": ""
    }
   },
@@ -12063,24 +12063,24 @@
      [
       [
        [
-        -122.32400963,
-        47.59637116
+        -122.32390587,
+        47.59641043
        ],
        [
-        -122.32386334,
-        47.59637116
+        -122.32379801,
+        47.59641043
        ],
        [
-        -122.32386334,
-        47.59644429
+        -122.32379801,
+        47.59647806
        ],
        [
-        -122.32400963,
-        47.59644429
+        -122.32390587,
+        47.59647806
        ],
        [
-        -122.32400963,
-        47.59637116
+        -122.32390587,
+        47.59641043
        ]
       ]
      ]
@@ -12093,7 +12093,7 @@
     "stage": "control",
     "control_ids": "R3PD4ZXUP6A2E",
     "views": "AT AU",
-    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+    "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. Glover’s print of 1878 already draws it. It stands in the walk too.",
     "source": ""
    }
   },
@@ -12106,24 +12106,24 @@
      [
       [
        [
-        -122.32409997,
-        47.59627319
+        -122.32397637,
+        47.59631274
        ],
        [
-        -122.32394703,
-        47.59627319
+        -122.32389524,
+        47.59631274
        ],
        [
-        -122.32394703,
-        47.59634389
+        -122.32389524,
+        47.59637193
        ],
        [
-        -122.32409997,
-        47.59634389
+        -122.32397637,
+        47.59637193
        ],
        [
-        -122.32409997,
-        47.59627319
+        -122.32397637,
+        47.59631274
        ]
       ]
      ]
@@ -12136,7 +12136,7 @@
     "stage": "control",
     "control_ids": "A4SRWPB52O54A",
     "views": "AT AU",
-    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+    "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. Glover’s print of 1878 already draws it. It stands in the walk too.",
     "source": ""
    }
   },
@@ -12149,24 +12149,48 @@
      [
       [
        [
-        -122.32355028,
-        47.59626825
+        -122.32350955,
+        47.59627803
        ],
        [
-        -122.32340532,
-        47.59626825
+        -122.32340728,
+        47.59627803
        ],
        [
-        -122.32340532,
-        47.59633705
+        -122.32340728,
+        47.59632579
        ],
        [
-        -122.32355028,
-        47.59633705
+        -122.32350955,
+        47.59632579
        ],
        [
-        -122.32355028,
-        47.59626825
+        -122.32350955,
+        47.59627803
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.32340729,
+        47.59630052
+       ],
+       [
+        -122.32337191,
+        47.59630052
+       ],
+       [
+        -122.32337191,
+        47.5963329
+       ],
+       [
+        -122.32340729,
+        47.5963329
+       ],
+       [
+        -122.32340729,
+        47.59630052
        ]
       ]
      ]
@@ -12179,7 +12203,7 @@
     "stage": "control",
     "control_ids": "EIZNRCTT7GHPE",
     "views": "AU",
-    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+    "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. Glover’s print of 1878 already draws it. It stands in the walk too.",
     "source": ""
    }
   },
@@ -12192,24 +12216,24 @@
      [
       [
        [
-        -122.32462193,
-        47.59629962
+        -122.32461794,
+        47.59632687
        ],
        [
-        -122.32451367,
-        47.59629962
+        -122.32456434,
+        47.59632687
        ],
        [
-        -122.32451367,
-        47.59635808
+        -122.32456434,
+        47.59640143
        ],
        [
-        -122.32462193,
-        47.59635808
+        -122.32461794,
+        47.59640143
        ],
        [
-        -122.32462193,
-        47.59629962
+        -122.32461794,
+        47.59632687
        ]
       ]
      ]
@@ -12222,7 +12246,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AU",
-    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+    "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. Glover’s print of 1878 already draws it. It stands in the walk too.",
     "source": ""
    }
   },
@@ -12235,24 +12259,24 @@
      [
       [
        [
-        -122.32558826,
-        47.59631761
+        -122.32571992,
+        47.59632075
        ],
        [
-        -122.32545792,
-        47.59631761
+        -122.32560116,
+        47.59632075
        ],
        [
-        -122.32545793,
-        47.59638687
+        -122.32560116,
+        47.59640053
        ],
        [
-        -122.32558826,
-        47.59638687
+        -122.32571992,
+        47.59640053
        ],
        [
-        -122.32558826,
-        47.59631761
+        -122.32571992,
+        47.59632075
        ]
       ]
      ]
@@ -12265,7 +12289,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AU",
-    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+    "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. Glover’s print of 1878 already draws it. It stands in the walk too.",
     "source": ""
    }
   },
@@ -12278,24 +12302,24 @@
      [
       [
        [
-        -122.32274883,
-        47.5961737
+        -122.3225617,
+        47.59614762
        ],
        [
-        -122.32265174,
-        47.5961737
+        -122.32251382,
+        47.59614762
        ],
        [
-        -122.32265174,
-        47.59626004
+        -122.32251382,
+        47.59621606
        ],
        [
-        -122.32274883,
-        47.59626004
+        -122.3225617,
+        47.59621606
        ],
        [
-        -122.32274883,
-        47.5961737
+        -122.3225617,
+        47.59614762
        ]
       ]
      ]
@@ -12308,7 +12332,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AU",
-    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. Glover’s print of 1878 already draws it.",
+    "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. Glover’s print of 1878 already draws it. It stands in the walk too.",
     "source": ""
    }
   },
@@ -12321,24 +12345,24 @@
      [
       [
        [
-        -122.32474793,
-        47.59507742
+        -122.32467746,
+        47.59510531
        ],
        [
-        -122.32463755,
-        47.59507742
+        -122.32459766,
+        47.59510531
        ],
        [
-        -122.32463755,
-        47.59513319
+        -122.32459766,
+        47.59522223
        ],
        [
-        -122.32474793,
-        47.59513319
+        -122.32467746,
+        47.59522223
        ],
        [
-        -122.32474793,
-        47.59507742
+        -122.32467746,
+        47.59510531
        ]
       ]
      ]
@@ -12351,7 +12375,7 @@
     "stage": "control",
     "control_ids": "EE6QWIAYJJEKW",
     "views": "AT AU",
-    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+    "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. No house in Glover’s print of 1878 has been matched to it, so it may be later. It stands only when AU is open.",
     "source": ""
    }
   },
@@ -12364,24 +12388,24 @@
      [
       [
        [
-        -122.32087161,
-        47.595384
+        -122.32086363,
+        47.5953894
        ],
        [
-        -122.32080312,
-        47.595384
+        -122.32079514,
+        47.5953894
        ],
        [
-        -122.32080312,
-        47.59544966
+        -122.32079514,
+        47.59545506
        ],
        [
-        -122.32087161,
-        47.59544966
+        -122.32086363,
+        47.59545506
        ],
        [
-        -122.32087161,
-        47.595384
+        -122.32086363,
+        47.5953894
        ]
       ]
      ]
@@ -12394,7 +12418,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AU",
-    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+    "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. No house in Glover’s print of 1878 has been matched to it, so it may be later. It stands only when AU is open.",
     "source": ""
    }
   },
@@ -12407,24 +12431,72 @@
      [
       [
        [
-        -122.32320367,
-        47.59613592
+        -122.32303423,
+        47.59612378
        ],
        [
-        -122.32305072,
-        47.59613592
+        -122.32294499,
+        47.59612378
        ],
        [
-        -122.32305072,
-        47.59619529
+        -122.32294499,
+        47.59616084
        ],
        [
-        -122.32320367,
-        47.59619529
+        -122.32303423,
+        47.59616084
        ],
        [
-        -122.32320367,
-        47.59613592
+        -122.32303423,
+        47.59612378
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.32294433,
+        47.59614114
+       ],
+       [
+        -122.32285337,
+        47.59614114
+       ],
+       [
+        -122.32285337,
+        47.59618152
+       ],
+       [
+        -122.32294434,
+        47.59618152
+       ],
+       [
+        -122.32294433,
+        47.59614114
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.32291241,
+        47.59618179
+       ],
+       [
+        -122.32285655,
+        47.59618179
+       ],
+       [
+        -122.32285655,
+        47.59622496
+       ],
+       [
+        -122.32291241,
+        47.59622496
+       ],
+       [
+        -122.32291241,
+        47.59618179
        ]
       ]
      ]
@@ -12432,12 +12504,12 @@
    },
    "properties": {
     "id": "S1733",
-    "name": "South gable at the lower bend",
+    "name": "Pair of gables at the lower bend",
     "district": "Beacon Hill",
     "stage": "estimate",
     "control_ids": "",
     "views": "AU",
-    "notes": "Built in beacon.py from photograph AU, the view from South Ridge of about 1882. No house in Glover’s print of 1878 has been matched to it, so it may be later.",
+    "notes": "Built in beacon.py. AU, the view from South Ridge of about 1882, gives its place and shape. No house in Glover’s print of 1878 has been matched to it, so it may be later. It stands only when AU is open.",
     "source": ""
    }
   },
@@ -26468,7 +26540,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S T AL",
-    "notes": "The narrow white gable of this house stands above the trees below Fourth in the summer of 1878 and in three later views. The four sight lines meet within a metre, on the lot where the 1884 plan has a dwelling. A long roof runs behind the gable at the same height. S and T set its ends, 3 m farther south than the plan. Glover draws a large house with two gables, a front porch and a north wing. The gable has no window in S. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: North wing. Porch. Openings. Rear walls.",
+    "notes": "The narrow white gable of this house stands above the trees below Fourth in the summer of 1878 and in three later views. The four sight lines meet within a metre, on the lot where the 1884 plan has a dwelling. A long roof runs behind the gable at the same height. S and T set its ends, 3 m farther south than the plan. Glover draws a large house with two gables, a front porch and a north wing. The gable has no window in S. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: North wing. Porch. Openings. Rear walls. Height of the floor.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -31334,48 +31406,48 @@
      [
       [
        [
-        -122.33146631,
-        47.61099072
+        -122.3314102,
+        47.61096797
        ],
        [
-        -122.33140915,
-        47.61093003
+        -122.33135303,
+        47.61090728
        ],
        [
-        -122.33133624,
-        47.61096144
+        -122.33128012,
+        47.6109387
        ],
        [
-        -122.33139341,
-        47.61102213
+        -122.33133729,
+        47.61099938
        ],
        [
-        -122.33146631,
-        47.61099072
+        -122.3314102,
+        47.61096797
        ]
       ]
      ],
      [
       [
        [
-        -122.33149083,
-        47.61103348
+        -122.33143471,
+        47.61101073
        ],
        [
-        -122.3314551,
-        47.61099555
+        -122.33139898,
+        47.6109728
        ],
        [
-        -122.33139901,
-        47.61101971
+        -122.3313429,
+        47.61099697
        ],
        [
-        -122.33143474,
-        47.61105764
+        -122.33137862,
+        47.61103489
        ],
        [
-        -122.33149083,
-        47.61103348
+        -122.33143471,
+        47.61101073
        ]
       ]
      ]
@@ -31388,7 +31460,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low house near Eighth. A plate of 1882 shows a white house with a roof along the street and a lower part on the north. The place comes from its feet, to about 10 m. The house with two gables that had this number is S1245 in the print. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: That this is the same house. Whether it had this form in 1878. Rear walls. Heights.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a low house near Eighth. A plate of 1882 shows a white house with a roof along the street and a lower part on the north. The place comes from its feet, to about 10 m, and from the open streets beside it. The house with two gables that had this number is S1245 in the print. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: That this is the same house. Whether it had this form in 1878. Rear walls. Heights.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -31836,48 +31908,48 @@
      [
       [
        [
-        -122.33246108,
-        47.60981029
+        -122.3326775,
+        47.60984502
        ],
        [
-        -122.33238248,
-        47.60972684
+        -122.33263606,
+        47.60980102
        ],
        [
-        -122.33230732,
-        47.60975922
+        -122.33256651,
+        47.60983098
        ],
        [
-        -122.33238593,
-        47.60984267
+        -122.33260796,
+        47.60987498
        ],
        [
-        -122.33246108,
-        47.60981029
+        -122.3326775,
+        47.60984502
        ]
       ]
      ],
      [
       [
        [
-        -122.33242523,
-        47.60975716
+        -122.33264279,
+        47.60979812
        ],
        [
-        -122.33239236,
-        47.60972227
+        -122.33261706,
+        47.60977081
        ],
        [
-        -122.3323374,
-        47.60974595
+        -122.33256547,
+        47.60979304
        ],
        [
-        -122.33237027,
-        47.60978084
+        -122.33259119,
+        47.60982035
        ],
        [
-        -122.33242523,
-        47.60975716
+        -122.33264279,
+        47.60979812
        ]
       ]
      ]
@@ -31890,7 +31962,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low house with gables to the west and south. It stood between Sixth and Seventh, Union and University. A plate of 1882 shows a small low house among bushes near this place. Its feet are hidden. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a low house with gables to the west and south. It stood between Sixth and Seventh, Union and University. A plate of 1882 shows a small low pale house among bushes, 18 m north-west of the place in the print. The insurance map of 1888 has a small building on this ground. Evidence: place from the photograph, size from the photograph, shape from the 1878 print. Guessed: That this is the same house. The low wing. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -33156,48 +33228,24 @@
      [
       [
        [
-        -122.3304963,
-        47.60869881
+        -122.33040642,
+        47.6086101
        ],
        [
-        -122.3304077,
-        47.60860475
+        -122.3303514,
+        47.60855169
        ],
        [
-        -122.33028319,
-        47.60865839
+        -122.33022465,
+        47.6086063
        ],
        [
-        -122.3303718,
-        47.60875246
+        -122.33027968,
+        47.60866471
        ],
        [
-        -122.3304963,
-        47.60869881
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.33045488,
-        47.60863977
-       ],
-       [
-        -122.33041772,
-        47.60860033
-       ],
-       [
-        -122.33036276,
-        47.60862401
-       ],
-       [
-        -122.33039991,
-        47.60866345
-       ],
-       [
-        -122.33045488,
-        47.60863977
+        -122.33040642,
+        47.6086101
        ]
       ]
      ]
@@ -33210,7 +33258,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, two gables to the west. It stood between Seventh and Eighth, Seneca and Spring. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a house of one and a half storeys, two gables to the west. It stood between Seventh and Eighth, Seneca and Spring. A plate of 1882 shows a white front to the west and a long dark north wall here. The insurance map of 1888 has a dwelling of this size on this ground, which gives its line. Neither shows a second gable. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: That this is the same house. Whether it had a second gable in 1878. Heights. Rear walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -33266,24 +33314,24 @@
      [
       [
        [
-        -122.33025794,
-        47.60844159
+        -122.32991018,
+        47.60854449
        ],
        [
-        -122.33019863,
-        47.60837863
+        -122.32987374,
+        47.6085058
        ],
        [
-        -122.33014927,
-        47.60839989
+        -122.32983785,
+        47.60852127
        ],
        [
-        -122.33020858,
-        47.60846285
+        -122.32987429,
+        47.60855996
        ],
        [
-        -122.33025794,
-        47.60844159
+        -122.32991018,
+        47.60854449
        ]
       ]
      ]
@@ -33296,7 +33344,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a low building, gable to the south. It stood between Seventh and Eighth, Seneca and Spring. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a low building, gable to the south, behind the veranda house S1281 and beside S1283. It stood between Seventh and Eighth, Seneca and Spring. The insurance map of 1888 has a small shed on this side of the house. Its place and outline follow that map. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Whether the shed of 1888 is the same one. Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -34127,14 +34175,6 @@
      [
       [
        [
-        -122.33178461,
-        47.60618364
-       ],
-       [
-        -122.33184177,
-        47.60624433
-       ],
-       [
         -122.33193375,
         47.6062047
        ],
@@ -34145,6 +34185,14 @@
        [
         -122.33178461,
         47.60618364
+       ],
+       [
+        -122.33184177,
+        47.60624433
+       ],
+       [
+        -122.33193375,
+        47.6062047
        ]
       ]
      ]
@@ -34157,7 +34205,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S",
-    "notes": "Drawn on the bird's-eye view of 1878 as a cottage of a storey and a half below Fifth and Madison. In S, of the summer of 1878, the porch of S1354 is clear above this place and dark bushes fill the ground below it. So nothing here stood higher than about three metres, and the cottage is kept low. Evidence: place from the 1878 print, size from the 1878 print, shape from the photograph. Guessed: Exact place and size. Whether it stood by the summer of 1878. Openings. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a cottage of a storey and a half below Fifth and Madison. In S, of the summer of 1878, the porch of S1354 is clear above this place and dark bushes fill the ground below it. So nothing here stood higher than about three metres, and the cottage is kept low. Evidence: place from the 1878 print, size from the 1878 print, shape from the photograph. Guessed: Exact place and size. Whether it stood by the summer of 1878. Openings. Rear walls and paint. Which side had the porch.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -36581,24 +36629,48 @@
      [
       [
        [
-        -122.32797619,
-        47.60198678
+        -122.32779873,
+        47.60187874
        ],
        [
-        -122.32792188,
-        47.60192913
+        -122.3277404,
+        47.60190387
        ],
        [
-        -122.32786356,
-        47.60195426
+        -122.32778899,
+        47.60195545
        ],
        [
-        -122.32791787,
-        47.60201191
+        -122.32784732,
+        47.60193032
        ],
        [
-        -122.32797619,
-        47.60198678
+        -122.32779873,
+        47.60187874
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.32777015,
+        47.6018484
+       ],
+       [
+        -122.32771182,
+        47.60187353
+       ],
+       [
+        -122.3277404,
+        47.60190387
+       ],
+       [
+        -122.32779873,
+        47.60187874
+       ],
+       [
+        -122.32777015,
+        47.6018484
        ]
       ]
      ]
@@ -36606,12 +36678,12 @@
    },
    "properties": {
     "id": "S1339",
-    "name": "House at Fifth and Terrace (2)",
+    "name": "Tall white house beside Mill Street",
     "district": "Cherry to Terrace",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a narrow house in two tiers. It stood between Fifth and Sixth, Jefferson and Terrace. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "K",
+    "notes": "A tall narrow house with a low part toward Mill Street. A view up Mill Street of 1871 or later shows its blank white west wall above the trees, with the low part at the right. Glover draws the same two tiers with blank walls. The photograph gives the direction, the width and the height of the wall. Its distance follows the print. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance along the view. Depth. Roof. Front, rear and east walls.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -37638,48 +37710,48 @@
      [
       [
        [
-        -122.33034591,
-        47.60775742
+        -122.33044271,
+        47.60782503
        ],
        [
-        -122.33041952,
-        47.60783555
+        -122.33049988,
+        47.60788571
        ],
        [
-        -122.33049467,
-        47.60780318
+        -122.33057055,
+        47.60785527
        ],
        [
-        -122.33042107,
-        47.60772504
+        -122.33051338,
+        47.60779458
        ],
        [
-        -122.33034591,
-        47.60775742
+        -122.33044271,
+        47.60782503
        ]
       ]
      ],
      [
       [
        [
-        -122.33030491,
-        47.6077015
+        -122.33036158,
+        47.607764
        ],
        [
-        -122.33035421,
-        47.60775385
+        -122.33042589,
+        47.60783228
        ],
        [
-        -122.33041254,
-        47.60772872
+        -122.33048422,
+        47.60780715
        ],
        [
-        -122.33036324,
-        47.60767637
+        -122.3304199,
+        47.60773887
        ],
        [
-        -122.33030491,
-        47.6077015
+        -122.33036158,
+        47.607764
        ]
       ]
      ]
@@ -37691,8 +37763,8 @@
     "district": "First Hill",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one storey, gable to the south, low wing on the south. It stood between Sixth and Seventh, Spring and Madison. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Rear walls and paint.",
+    "views": "F",
+    "notes": "A one-storey house with a loft and a lower south wing at Seventh and Spring. A view from Denny Hill of 1882 shows its white north gable. F, of June 1878, shows a light roof here above the trees. The insurance map of 1888 gives a dwelling of the form Glover draws, and the place and outline follow it. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors and windows. Rear walls and paint. Whether F shows this roof.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -49533,24 +49605,24 @@
      [
       [
        [
-        -122.32495924,
-        47.59829816
+        -122.32536728,
+        47.59829291
        ],
        [
-        -122.32495925,
-        47.5982352
+        -122.32536728,
+        47.59823175
        ],
        [
-        -122.32487945,
-        47.5982352
+        -122.32529014,
+        47.59823175
        ],
        [
-        -122.32487945,
-        47.59829816
+        -122.32529014,
+        47.59829291
        ],
        [
-        -122.32495924,
-        47.59829816
+        -122.32536728,
+        47.59829291
        ]
       ]
      ]
@@ -49563,7 +49635,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AS",
-    "notes": "A small white house stands at the edge of the woods above the beach road. A photograph of October 1880 shows it, and Glover draws it in 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Doors and windows.",
+    "notes": "A small white house stands at the edge of the woods above the beach road. A photograph of October 1880 shows it, and Glover draws it in 1878. It stands where the sightline of the photograph meets the slope. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance from the camera. Depth. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },

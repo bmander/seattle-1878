@@ -16,6 +16,7 @@ import numpy as np
 
 import glover
 import houses
+import lakes
 import trees
 import yards
 from cameras import Camera
@@ -127,7 +128,7 @@ def build(t):
         if decked(x, y):
             return
         z = t.land(x, y) if xs[0] <= x <= xs[-1] and ys[0] <= y <= ys[-1] else houses.distant(x, y)
-        if z < houses.TIDE+1.5:
+        if z < houses.TIDE+1.5 or lakes.wet(x, y):
             return
         # AY shows close scrub on this bank in 1878, and one old fir: glover/ground_yards.json.
         if kind == 'Fir' and x < -255 and 330 < y < 760:
