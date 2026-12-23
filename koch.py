@@ -106,19 +106,30 @@ class Tie:
         self.plane = PLANE
         self.back = np.linalg.inv(self.plane)
         flat = through(self.plane, self.town)
-        self.bend = self.plate(flat/1000, self.print-flat, stiff)
+        self.flat, self.gaps, self.stiff = flat/1000, self.print-flat, stiff
+        self.weights = np.linalg.solve(self.system(), np.vstack([self.gaps, np.zeros((3, 2))]))
 
     @staticmethod
     def kernel(p, q):
         d = ((p[:, None]-q[None])**2).sum(2)
         return d*np.log(d+1e-12)/2
 
-    def plate(self, at, gaps, stiff):
-        n = len(at)
-        side = np.c_[np.ones(n), at]
-        m = np.block([[self.kernel(at, at)+stiff*np.eye(n), side], [side.T, np.zeros((3, 3))]])
-        w = np.linalg.solve(m, np.vstack([gaps, np.zeros((3, 2))]))
-        return lambda p: self.kernel(p, at)@w[:n]+np.c_[np.ones(len(p)), p]@w[n:]
+    def system(self):
+        n = len(self.flat)
+        side = np.c_[np.ones(n), self.flat]
+        return np.block([[self.kernel(self.flat, self.flat)+self.stiff*np.eye(n), side], [side.T, np.zeros((3, 3))]])
+
+    def bend(self, p):
+        return self.kernel(p, self.flat)@self.weights[:len(self.flat)]+np.c_[np.ones(len(p)), p]@self.weights[len(self.flat):]
+
+    def misses(self):
+        """How far in metres each corner falls from its place when the others alone make the tie."""
+        whole, inverse, gaps = self.weights, np.linalg.inv(self.system()), []
+        for i, (at, px) in enumerate(zip(self.town, self.print)):
+            self.weights = whole-np.outer(inverse[:, i]/inverse[i, i], whole[i])
+            gaps.append(hypot(*(self.place(px)[0]-at)))
+        self.weights = whole
+        return gaps
 
     def pixel(self, p):
         """Pixels of places on the ground."""
@@ -256,9 +267,8 @@ if __name__ == '__main__':
         print(tie().pixel(numbers).round().astype(int).tolist())
     elif command == 'ties':
         off = {}
-        for i, r in enumerate(ties()):
-            gap = Tie(ties()[:i]+ties()[i+1:]).place(r['px'])[0]-r['at']
-            off.setdefault(r['region'], []).append((hypot(*gap), r['name']))
+        for r, gap in zip(ties(), tie().misses()):
+            off.setdefault(r['region'], []).append((gap, r['name']))
         for region, gaps in off.items():
             d = [g[0] for g in gaps]
             print(f'{region:16} {len(d):4} corners, when left out: median {np.median(d):4.0f} m, worst {max(d):4.0f} m at {max(gaps)[1]}')
