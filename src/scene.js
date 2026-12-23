@@ -1,7 +1,7 @@
 import { walkFov } from "./viewHash.js";
 import { photoLens, travel } from "./photoGeometry.js";
 import { streetField } from "./streetField.js";
-import { clearing, felled, stump, ROT } from "./clearing.js";
+import { clearing, trench, felled, stump, ROT } from "./clearing.js";
 import { headlamp } from "./headlamp.js";
 import { horizon, wharfSkyline } from "./horizon.js";
 import { builtLater } from "./beacon.js";
@@ -12,8 +12,10 @@ import { gunzipSync } from "fflate";
 import { vertex, fragment, finish } from "./shaders.js";
 
 export const world = ([x, y, z]) => new T.Vector3(x, z, -y);
-function batch(pos, attrs, indices, material) {
+function batch(pos, attrs, indices, material, roots) {
   const geometry = new T.BufferGeometry();
+  // Where the tree of a vertex stands, for clearing.js.
+  if (roots) geometry.setAttribute("root", new T.BufferAttribute(new Float32Array(roots), 2));
   geometry.setAttribute("position", new T.BufferAttribute(pos, 3));
   geometry.setAttribute("ink", new T.BufferAttribute(attrs, 4));
   if (indices) geometry.setIndex(new T.BufferAttribute(indices, 1));
@@ -60,14 +62,17 @@ function woodland(trees, material, scene, near = false) {
   let seed = 1847;
   const rand = () => (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296;
   let pos = [],
-    colors = [];
+    colors = [],
+    roots = [],
+    here = [0, 0];
   const flush = () => {
     if (!pos.length) return;
-    const mesh = batch(new Float32Array(pos), new Uint8Array(colors), null, material);
+    const mesh = batch(new Float32Array(pos), new Uint8Array(colors), null, material, roots);
     mesh.name = "Woodland";
     scene.add(mesh);
     pos = [];
     colors = [];
+    roots = [];
   };
   const bin = ([k, x, y]) => Math.floor(x / 52) * 100 + Math.floor(y / 52);
   trees.sort((a, b) => bin(a) - bin(b));
@@ -76,6 +81,7 @@ function woodland(trees, material, scene, near = false) {
     for (const p of [a, b, c]) {
       pos.push(p[0], p[2], -p[1]);
       colors.push(m, 0, 0, 19);
+      roots.push(...here);
     }
   }
   for (const [kind, x, y, z, s, rot] of trees) {
@@ -84,6 +90,7 @@ function woodland(trees, material, scene, near = false) {
       flush();
       tile = next;
     }
+    here = [x, y];
     const brush = kind === "Brush",
       conifer = kind.startsWith("Fir") || kind === "Evergreen";
     const h = s * (conifer ? 20 : brush ? 1.3 : 10),
@@ -162,8 +169,8 @@ function woodland(trees, material, scene, near = false) {
 
 // What the clearing left behind. Stumps, felled trunks and dead firs, from foliage.py.
 const WOOD = ["Stump", "Log", "Snag"];
-function timber(rows, material, scene) {
-  const pos = [], colors = [];
+function timber(rows, material, scene, rooted = true) {
+  const pos = [], colors = [], roots = [];
   for (const [kind, x, y, z, h, turn] of rows) {
     const r = kind === "Snag" ? h * 0.013 + 0.08 : 0.34 + 0.21 * (turn % 1), sides = kind === "Stump" ? 7 : 5;
     const top = kind === "Snag" ? 0.25 : kind === "Log" ? 0.7 : 1, foot = kind === "Log" ? 1 : 1.5;
@@ -180,11 +187,11 @@ function timber(rows, material, scene) {
       const a = spot(i, r * foot, low), b = spot(i + 1, r * foot, low),
         c = spot(i, r * top, high + jag(i)), d = spot(i + 1, r * top, high + jag(i + 1));
       pos.push(...a, ...b, ...d, ...a, ...d, ...c, ...c, ...d, ...spot(0, 0, high * (kind === "Stump" ? 0.93 : 1)));
-      for (let k = 0; k < 9; k++) colors.push(k < 6 ? 39 : 22, 0, 0, 19);
+      for (let k = 0; k < 9; k++) colors.push(k < 6 ? 39 : 22, 0, 0, 19), rooted && roots.push(x, y);
     }
   }
   if (!pos.length) return;
-  const mesh = batch(new Float32Array(pos), new Uint8Array(colors), null, material);
+  const mesh = batch(new Float32Array(pos), new Uint8Array(colors), null, material, rooted && roots);
   mesh.name = "Stumps and logs";
   scene.add(mesh);
 }
@@ -201,9 +208,11 @@ function planting(rows, material, scene, near = false) {
     squares.get(key).push(row);
   }
   for (const square of squares.values()) {
-    const pos = [], inks = [], index = [];
-    const point = (x, y, z, ...ink) => (pos.push(x, z, -y), inks.push(...ink), pos.length / 3 - 1);
+    const pos = [], inks = [], index = [], roots = [];
+    const point = (x, y, z, ...ink) => (pos.push(x, z, -y), inks.push(...ink), roots.push(...here), pos.length / 3 - 1);
+    let here;
     for (const [kind, x, y, z, h, turn] of square) {
+      here = [x, y];
       const foot = z - 0.18;
       const look = Math.floor(Math.abs(x * 17 + y * 31)) % 8, vary = Math.abs(x * 3.7 + y * 1.3) % 1;
       if (h > 2.7) {
@@ -225,7 +234,7 @@ function planting(rows, material, scene, near = false) {
         index.push(p, p + 1, p + 2, p, p + 2, p + 3);
       }
     }
-    const mesh = batch(new Float32Array(pos), new Uint8Array(inks), new Uint32Array(index), material);
+    const mesh = batch(new Float32Array(pos), new Uint8Array(inks), new Uint32Array(index), material, roots);
     mesh.name = "Plants";
     scene.add(mesh);
   }
@@ -281,7 +290,7 @@ function nearWood(stock, stand, material, scene) {
       planting(stands, material, square, true);
       if (stands.length < rows.length)
         timber(rows.filter(([, x, y]) => felled(x, y) >= 0 && felled(x, y) < ROT && stump(x, y))
-          .map(([, x, y, z, , turn]) => ["Stump", x, y, z, 0.6 + 0.6 * (turn % 1), turn]), material, square);
+          .map(([, x, y, z, , turn]) => ["Stump", x, y, z, 0.6 + 0.6 * (turn % 1), turn]), material, square, false);
       built.set(key, square);
       group.add(square);
     }
@@ -316,6 +325,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, slope, ci
     uniforms: {
       ...headlamp,
       ...clearing,
+      ...trench,
       seaPass: { value: 0 },
       pine: { value: null },
       hardwood: { value: null },

@@ -10,7 +10,7 @@
 //   ground.cleared(x, y, year)
 import * as T from "three";
 import { bytes } from "../city.js";
-import { clearing, felled, lay, lift } from "../clearing.js";
+import { clearing, dig, felled, lay, lift, TRENCH } from "../clearing.js";
 import { base, SEA } from "./ground/base.js";
 import { build, squares } from "./ground/mesh.js";
 import { unpack } from "./ground/pack.js";
@@ -26,6 +26,12 @@ const still = () => {};
 export async function createGround({ viewer, city, terrain, when, invalidate, data = null }) {
   const { records, field, yards } = unpack(data ?? await bytes("later/ground.gz"));
   const texture = lay(field), ground = base(terrain, city), plan = draw(records, ground), all = [...squares(plan, { yards }).values()];
+  let begun = performance.now();
+  dig(...await plan.trenches(TRENCH, async () => {
+    if (performance.now() - begun < 12) return;
+    await new Promise((done) => setTimeout(done));
+    begun = performance.now();
+  }));
   const looks = materials(viewer.material.uniforms), group = new T.Group();
   group.name = "Later ground";
   for (const square of all) square.middle = [(square.i + 0.5) * SQUARE, (square.j + 0.5) * SQUARE];
@@ -78,7 +84,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
     square.mid.push(instances("leaves", card, made.leaves, ["root", "sort", "life"], [4, 2, 2], looks.leaves, square, sphere));
     if (made.wires.count) {
       const g = new T.BufferGeometry();
-      g.setAttribute("spot", new T.BufferAttribute(made.wires.lists[0], 3));
+      g.setAttribute("position", new T.BufferAttribute(made.wires.lists[0], 3));
       g.setAttribute("life", new T.BufferAttribute(made.wires.lists[1], 2));
       square.near.push(mesh("wires", g, looks.wires, square, sphere));
     }

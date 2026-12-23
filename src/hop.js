@@ -1,4 +1,5 @@
 import { Raycaster } from "three";
+import { felled, trenched } from "./clearing.js";
 
 export function aim({ camera }, canvas, clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
@@ -29,6 +30,10 @@ export function walkHit(viewer, canvas, clientX, clientY) {
     .find((hit) => {
       const ink = hit.object.geometry.attributes.ink;
       const kind = ink?.getX(hit.face.a) % 64;
+      // Ground under a later street, and trees that were cut by now.
+      if (ink && kind >= 25 && trenched(hit.point.x, -hit.point.z, hit.point.y)) return false;
+      const root = ink && hit.object.geometry.attributes.root;
+      if (root && felled(root.getX(hit.face.a), root.getY(hit.face.a)) >= 0) return false;
       if (kind === 45 || (kind >= 59 && kind <= 61)) return false;
       return !(hit.distance < 125 && (kind === 54 || kind === 55));
     });

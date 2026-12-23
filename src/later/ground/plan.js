@@ -2,7 +2,7 @@
 // top, and how high it is. No drawing here, so that check-ground.mjs can ask the same.
 import { span } from "../../time.js";
 import { SEA } from "./base.js";
-import { SEAM, EDGE, KERB, box, carve, holds, slice, split, area } from "./clip.js";
+import { SEAM, EDGE, KERB, CUT, box, carve, holds, slice, split, area } from "./clip.js";
 
 export const SQUARE = 250;
 // The first day that anything here is seen. What the records have for 1878 and
@@ -12,7 +12,8 @@ export const M = { plank: 0, walk: 1, dirt: 2, brick: 3, path: 4, deck: 5, cross
 const LIFT = { plank: 0.055, dirt: 0.04, brick: 0.055, path: 0.03, gravel: 0.045 };
 const KERBED = 0.16;
 const RANK = { fill: 0, deck: 1e4, walk: 2e4, road: 3e4, cross: 4e4 };
-const { min, max, abs, hypot } = Math;
+const DIG = 1.1;
+const { min, max, abs, hypot, floor } = Math;
 const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 export function life(record) {
@@ -117,6 +118,43 @@ export function plan(records, ground) {
     way.box = box(way.points.flatMap(([x, y]) => [x, y, 0]));
   });
 
+  // In the surveyed town a street without a height of its own is level from side to
+  // side and even along its length. It leaves the slope by no more than DIG metres.
+  for (const way of ways) {
+    if (way.level !== null || way.surface === "path") continue;
+    const n = max(1, Math.round(way.length / 4)), step = way.length / n, raw = [];
+    let any = false;
+    for (let k = 0; k <= n; k++) {
+      const [x, y, u, v] = way.at(k * step);
+      const found = [];
+      for (const e of [-0.85, -0.45, 0, 0.45, 0.85]) {
+        const a = x - v * e * way.half, b = y + u * e * way.half;
+        if (!(ground.town(a, b) > 0)) continue;
+        const z = ground.ground(a, b);
+        if (z !== null) found.push(z);
+      }
+      // The middle one, so that the edge of a bluff does not pull the street down.
+      raw.push(found.length > 2 ? found.sort((p, q) => p - q)[found.length >> 1] : null), any ||= found.length > 2;
+    }
+    if (any) way.profile = { step, z: raw.map((z, i) => {
+      if (z === null) return null;
+      let sum = 0, all = 0;
+      for (let k = -4; k <= 4; k++) if (raw[i + k] != null) sum += raw[i + k] * (5 - abs(k)), all += 5 - abs(k);
+      return sum / all;
+    }) };
+  }
+  function graded(way, x, y, i, under) {
+    const { step, z } = way.profile, fade = ground.town(x, y);
+    if (!fade) return under;
+    const [a, b] = way.points[i], [u, v] = way.dirs[i], s = max(0, min(way.length, way.arc[i] + (x - a) * u + (y - b) * v)) / step;
+    const k = min(z.length - 2, floor(s)), p = z[k], q = z[k + 1];
+    if (p === null || q === null) return under;
+    const even = p + (q - p) * (s - k), off = under - even;
+    // Over the edge of a bluff it goes on level, on a fill or on posts.
+    const over = -off - DIG, down = over > 0 ? over * (1 - ease(over / 1.9)) : 0;
+    return under + (even + (off > DIG ? off - DIG : -down) - under) * fade;
+  }
+
   const near = grid(50);
   for (const way of ways)
     for (let i = 0; i < way.dirs.length; i++) {
@@ -131,6 +169,10 @@ export function plan(records, ground) {
       const [a, b] = way.points[i], [c, d] = way.points[i + 1], r = way.half + 2;
       for (const [other, j] of near.over([min(a, c) - r, min(b, d) - r, max(a, c) + r, max(b, d) + r])) {
         if (other === way || min(way.end, other.end) <= max(way.start, other.start)) continue;
+        if (other.order > way.order && (other.level !== null || way.level !== null || (way.profile && other.profile)) && !seen.has(other)) {
+          seen.add(other);
+          way.ties.push(other);
+        }
         const [e, f] = other.points[j], [u, v] = way.dirs[i], [p, q] = other.dirs[j], turn = u * q - v * p;
         if (abs(turn) > 0.35) {
           const s = ((e - a) * q - (f - b) * p) / turn, t = ((e - a) * v - (f - b) * u) / turn;
@@ -138,12 +180,11 @@ export function plan(records, ground) {
           if (s < -other.half - 2 || s > long + other.half + 2 || t < -way.half - 2 || t > far + way.half + 2) continue;
           const first = i === 0, last = i === way.dirs.length - 1, begin = j === 0, stop = j === other.dirs.length - 1;
           // Inside a line the next segment takes over at the bend.
-          if ((s < 0 && !first) || (s >= long && !last) || (t < 0 && !begin) || (t >= far && !stop)) continue;
+          if ((s < -0.01 && !first) || (s > long + 0.01 && !last) || (t < -0.01 && !begin) || (t > far + 0.01 && !stop)) continue;
+          const mark = [other.order, Math.round((a + u * s) / 2), Math.round((b + v * s) / 2)].join();
+          if (seen.has(mark)) continue;
+          seen.add(mark);
           corners.push({ way, i, s: way.arc[i] + s, other, j, t: other.arc[j] + t, x: a + u * s, y: b + v * s, turn: abs(turn) });
-        }
-        if (other.order > way.order && (other.level !== null || way.level !== null) && !seen.has(other)) {
-          seen.add(other);
-          way.ties.push(other);
         }
       }
     }
@@ -170,7 +211,7 @@ export function plan(records, ground) {
       }
     }
     if (z !== null) return under === null ? z : max(z, under);
-    if (under !== null) return under;
+    if (under !== null) return way.profile ? graded(way, x, y, i, under) : under;
     return deckAt(x, y, way.start, way.end) ?? SEA + 3.2;
   }
   // The nearest place in the strip of a street, and how far it is.
@@ -196,7 +237,8 @@ export function plan(records, ground) {
       const gap = height(other, p, q, j) - own(way, p, q, i);
       if (abs(gap) > 6) continue;
       const w = 1 - ease(d / max(4, min(45, abs(gap) * 9)));
-      add += w * gap, all += w, most = max(most, w);
+      const pull = w / (1.0001 - w) * (1 + other.order * 0.01);
+      add += pull * gap, all += pull, most = max(most, w);
     }
     return all ? z + (add * most) / all : z;
   }
@@ -283,7 +325,7 @@ export function plan(records, ground) {
     return best ? { zone: best, z: high } : bedAt(x, y, year);
   }
   // The dates between a and b at which the street under a point changes.
-  function phases(x, y, a, b, want) {
+  function phases(x, y, a, b, want = () => true) {
     const cuts = [a, b], here = index.at(x, y).filter((z) => want(z) && z.start < b && z.end > a && holds(z.poly, x, y));
     for (const z of here) for (const t of [z.start, z.end]) if (t > a && t < b) cuts.push(t);
     cuts.sort((p, q) => p - q);
@@ -297,6 +339,47 @@ export function plan(records, ground) {
     return out;
   }
 
+  // The heights and the years of the streets in the surveyed town, for the shader that
+  // takes the old ground away from above them. Rests now and then for the page.
+  async function trenches({ x: west, y: south, wide, high, cell, first }, rest) {
+    const heights = new Float32Array(2 * wide * high), days = new Float32Array(2 * wide * high);
+    for (let i = 0; i < wide * high; i++) heights[2 * i + 1] = -9, days[2 * i] = 99, days[2 * i + 1] = 99;
+    const [l, b, r, t] = ground.bounds;
+    for (const way of ways) {
+      if (way.surface === "path" || way.box[2] < l || way.box[0] > r || way.box[3] < b || way.box[1] > t) continue;
+      await rest();
+      for (let n = 0; n < way.dirs.length; n++) {
+        const [p, q] = way.points[n], [u, v] = way.dirs[n], long = way.arc[n + 1] - way.arc[n], room = way.half + 3;
+        const [e, f] = way.points[n + 1], start = n === 0, stop = n === way.dirs.length - 1;
+        for (let j = max(0, floor((min(q, f) - room - south) / cell)); j <= min(high - 1, floor((max(q, f) + room - south) / cell)); j++)
+          for (let i = max(0, floor((min(p, e) - room - west) / cell)); i <= min(wide - 1, floor((max(p, e) + room - west) / cell)); i++) {
+            const x = west + (i + 0.5) * cell, y = south + (j + 0.5) * cell;
+            const s = (x - p) * u + (y - q) * v, o = (y - q) * u - (x - p) * v;
+            // Past a bend the next piece goes on.
+            const within = min(way.half - abs(o), start ? s : s + 2, stop ? long - s : long - s + 2);
+            const k = 2 * (j * wide + i), old = heights[k + 1];
+            if (within < -3 || (within <= 0 && within <= old)) continue;
+            const z = height(way, x, y, n) + LIFT[way.surface], from = way.start - first, to = min(way.end - first, 99);
+            if (old > 0 && within > 0 && abs(heights[k] - z) < 0.2) days[k] = min(days[k], from), days[k + 1] = max(days[k + 1], to);
+            else days[k] = from, days[k + 1] = to;
+            heights[k] = z, heights[k + 1] = max(old, within);
+          }
+      }
+    }
+    return [heights, days];
+  }
+
+  // What lies just beyond an edge, for one that joins it at another height.
+  function beside(x, y, zone, start, end) {
+    const day = min(end - 0.01, max(start, FROM) + 0.3);
+    let best = null, high = 0;
+    for (const z of index.at(x, y)) {
+      if (z === zone || z.kind === "cross" || !(z.start <= day && day < z.end) || (best && z.rank < best.rank) || !holds(z.poly, x, y)) continue;
+      best = z, high = z.z(x, y);
+    }
+    return best && high;
+  }
+
   // What is left of a zone under those that lie on top of it, in pieces with a life each.
   function pieces(zone) {
     if (zone.pieces) return zone.pieces;
@@ -307,7 +390,7 @@ export function plan(records, ground) {
       const next = [];
       for (const p of list) {
         const a = max(p.start, k.start), b = min(p.end, k.end);
-        const [outside, inside] = a < b ? carve(p.poly, k.poly, zone.kind === "walk" && k.kind === "road" ? KERB : SEAM) : [[p.poly], null];
+        const [outside, inside] = a < b ? carve(p.poly, k.poly, zone.kind === "walk" && k.kind === "road" ? KERB : zone.way || k.way ? CUT : SEAM) : [[p.poly], null];
         if (!inside) { next.push(p); continue; }
         const [x, y] = middle(inside), gap = abs(zone.z(x, y) - k.z(x, y));
         if (gap > (zone.way ? 2.5 : 0.7)) { next.push(p); continue; }
@@ -320,7 +403,7 @@ export function plan(records, ground) {
     }
     return (zone.pieces = list);
   }
-  return { zones, ways, tracks, others, corners, top, phases, pieces, index, ground };
+  return { zones, ways, tracks, others, corners, top, phases, pieces, index, ground, trenches, beside };
 }
 
 export const middle = (poly) => {

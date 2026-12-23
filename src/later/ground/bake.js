@@ -32,6 +32,8 @@ function plot(r) {
   const a = ((r.turn ?? 0) * PI) / 180;
   return { x: r.at[0], y: r.at[1], w: r.size[0] / 2, d: r.size[1] / 2, c: cos(a), s: sin(a) };
 }
+// The baked town, whose trees have been placed one by one.
+const inTown = (x, y) => x > -385 && x < 160 && y > -944 && y < 700;
 const chance = (a, b, c = 0) => {
   const s = sin(a * 91.7 + b * 217.3 + c * 53.1) * 24634.6345;
   return s - floor(s);
@@ -52,9 +54,9 @@ export function bake(records, buildings) {
         if (map[k] > when && near(FIELD.x + (i + 0.5) * cell, FIELD.y + (j + 0.5) * cell)) map[k] = when;
       }
   };
-  const line = (map, points, room, when) => points.slice(1).forEach((q, i) => {
+  const line = (map, points, room, when, where = () => true) => points.slice(1).forEach((q, i) => {
     const p = points[i];
-    put(map, min(p[0], q[0]) - room, min(p[1], q[1]) - room, max(p[0], q[0]) + room, max(p[1], q[1]) + room, when, (x, y) => reach(x, y, p, q) < room);
+    put(map, min(p[0], q[0]) - room, min(p[1], q[1]) - room, max(p[0], q[0]) + room, max(p[1], q[1]) + room, when, (x, y) => where(x, y) && reach(x, y, p, q) < room);
   });
   const lots = [];
   for (const b of buildings) {
@@ -62,7 +64,7 @@ export function bake(records, buildings) {
     if (!lot) continue;
     lots.push(Object.assign(lot, { record: b, start, end }));
     if (start <= FROM) continue;
-    const r = hypot(lot.w, lot.d) * 0.7 + CLEARED;
+    const r = hypot(lot.w, lot.d) * 0.7 + (inTown(lot.x, lot.y) ? 3 : CLEARED);
     put(cleared, lot.x - r, lot.y - r, lot.x + r, lot.y + r, code(start), (x, y) => hypot(x - lot.x, y - lot.y) < r);
   }
   const streets = [];
@@ -71,17 +73,20 @@ export function bake(records, buildings) {
     if (r.kind === "cleared" && r.outline) {
       if (start <= FROM) continue;
       const ring = r.outline, xs = ring.filter((_, i) => i % 2 === 0), ys = ring.filter((_, i) => i % 2);
-      put(cleared, min(...xs), min(...ys), max(...xs), max(...ys), code(start), (x, y) => within(ring, x, y));
+      put(cleared, min(...xs), min(...ys), max(...xs), max(...ys), code(start), (x, y) => !inTown(x, y) && within(ring, x, y));
     } else if (r.line && ["street", "rail"].includes(r.kind)) {
       if (r.kind === "street") streets.push({ r, start, end });
       if (start <= FROM) continue;
       const light = r.surface === "path" ? 12 : r.kind === "rail" ? 18 : CLEARED;
-      line(cleared, r.line, light + (r.width ?? 4) / 2, code(start));
+      const old = (x, y) => inTown(x, y);
+      // Between the streets of 1878 the trees stand in yards, and only the roadway takes them.
+      line(cleared, r.line, light + (r.width ?? 4) / 2, code(start), (x, y) => !old(x, y));
+      line(cleared, r.line, (r.width ?? 4) / 2 + 1, code(start), old);
       line(roads, r.line, max(5.1, (r.width ?? 4) / 2), code(start));
     }
   }
 
-  // Streets with shops on them, from the day of the second shop in each hundred metres.
+  // Streets with shops on them: from, to and the day of the third shop, in stretches of 80 m.
   const grid = new Map(), key = (x, y) => floor(x / 30) + "," + floor(y / 30);
   for (const lot of lots) {
     const r = hypot(lot.w, lot.d) + 3;
@@ -90,20 +95,24 @@ export function bake(records, buildings) {
   }
   for (const { r, start, end } of streets) {
     if (r.trade !== undefined || r.surface === "path") continue;
-    const shops = new Map();
+    const shops = [];
     let length = 0;
     r.line.slice(1).forEach((q, i) => {
       const p = r.line[i], l = hypot(q[0] - p[0], q[1] - p[1]);
       length += l;
       for (let s = 0; s <= l; s += 10) {
-        const x = p[0] + ((q[0] - p[0]) * s) / l, y = p[1] + ((q[1] - p[1]) * s) / l;
+        const here = floor((length - l + s) / 80), x = p[0] + ((q[0] - p[0]) * s) / l, y = p[1] + ((q[1] - p[1]) * s) / l;
         for (const di of [-1, 0, 1]) for (const dj of [-1, 0, 1])
           for (const lot of grid.get(key(x + di * 30, y + dj * 30)) ?? [])
-            if (SHOPS.has(lot.record.kind) && lot.end > start && lot.start < end && hypot(lot.x - x, lot.y - y) < (r.width ?? 10) / 2 + hypot(lot.w, lot.d)) shops.set(lot, max(lot.start, start, 1859));
+            if (SHOPS.has(lot.record.kind) && lot.end > start && lot.start < end && hypot(lot.x - x, lot.y - y) < (r.width ?? 10) / 2 + hypot(lot.w, lot.d)) (shops[here] ??= new Map()).set(lot, max(lot.start, start, 1859));
       }
     });
-    const days = [...shops.values()].sort((a, b) => a - b), need = max(2, round(length / 50));
-    if (days.length >= need) r.trade = Math.round(days[need - 1] * 100) / 100;
+    const trade = [];
+    shops.forEach((found, k) => {
+      const day = [...found.values()].sort((a, b) => a - b)[2];
+      if (day !== undefined) trade.push([80 * k, 80 * (k + 1), round(day * 100) / 100]);
+    });
+    if (trade.length) r.trade = trade;
   }
 
   // Trees, shrubs and fences of the yards. Not in a street, not in a house of any year.

@@ -1,7 +1,7 @@
 // Convex polygons with a mark on each edge, cut by lines. A polygon is a flat
 // list x, y, mark, x, y, mark, … counterclockwise. The mark belongs to the edge that
-// starts at the point: 0 a seam, 1 an outer edge, 2 a kerb.
-export const SEAM = 0, EDGE = 1, KERB = 2;
+// starts at the point: 0 a seam, 1 an outer edge, 2 a kerb, 3 a cut along something else.
+export const SEAM = 0, EDGE = 1, KERB = 2, CUT = 3;
 const TINY = 1e-7;
 
 // The two sides of a line through (a, b) in the direction (dx, dy): first what lies

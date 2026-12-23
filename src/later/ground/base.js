@@ -2,8 +2,8 @@
 // the later streets lie on and what their piles stand in.
 export const SEA = -54.65;
 
-export function base(town, city) {
-  const { walks, docks, xs, ys } = city, outland = town.outland;
+export function base(walked, city) {
+  const { walks, docks, xs, ys } = city, outland = walked.outland;
   const size = 10, square = (v) => Math.floor(v / size), boards = new Map();
   for (const [a, b, c, d, w] of walks) {
     const r = w / 2 + 0.2, row = [a, b, c - a, d - b, 1 / ((c - a) ** 2 + (d - b) ** 2), w / 2];
@@ -27,7 +27,7 @@ export function base(town, city) {
   const dock = (x, y) => docks.some(([l, b, r, t]) => x >= l && x <= r && y >= b && y <= t);
   // Dry ground, or null over water.
   function ground(x, y) {
-    let z = town.height(x, y);
+    let z = walked.height(x, y);
     if (z === null || !Number.isFinite(z)) return null;
     // The walk calls all of the bay this high where no wharf is.
     if (z === -51.65 && x < xs[0] && !dock(x, y)) z = outland.height(x, y);
@@ -58,5 +58,8 @@ export function base(town, city) {
     else across = pick(relief.x, l, r), along = pick(relief.y, b, t), corners = [relief.x, relief.y];
     return { across, along, corners };
   }
-  return { ground, bottom, lines, wet: outland.wet };
+  // How far a street may be graded: 1 inside the surveyed town, 0 at its edge and beyond.
+  const [west, east, low, high] = [xs[0], xs.at(-1), ys[0], ys.at(-1)];
+  const town = (x, y) => Math.max(0, Math.min(1, Math.min(x - west + 14, east - x, y - low, high - y) / 14));
+  return { ground, bottom, lines, wet: outland.wet, town, bounds: [west, low, east, high] };
 }

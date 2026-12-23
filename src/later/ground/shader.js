@@ -113,7 +113,7 @@ void main(){
  float depth=length(v);
  vec3 n=normalize(cross(dFdx(at),dFdy(at)));
  int k=int(kind.x+.5),u=int(kind.y+.5);
- float seed=kind.w,grit=noise((at.xy+vec2(.352,1.12)*at.z)*4.),hw=kind.y/16.;
+ float seed=floor(kind.w+.5),grit=noise((at.xy+vec2(.352,1.12)*at.z)*4.),hw=kind.y/16.;
  vec3 col=vec3(.02);
  vec3 wood=vec3(.046,.037,.033);
  if(k==${M.plank}){
@@ -224,7 +224,7 @@ void main(){
  if(at.z< -54.65)discard;
  vec3 n=normalize(cross(dFdx(at),dFdy(at)));
  int k=int(paint.x+.5);
- float seed=paint.y,grit=noise((at.xy+vec2(.352,1.12)*at.z)*4.),tint=hash(vec2(seed,3.));
+ float seed=floor(paint.y+.5),grit=noise((at.xy+vec2(.352,1.12)*at.z)*4.),tint=hash(vec2(seed,3.));
  float fibre=mix(noise(vec2(local.x*1.4+seed,(local.y+local.z)*34.)),.5,smoothstep(.004,.03,fwidth(local.y+local.z)));
  vec3 col=vec3(.36,.32,.29);
  if(k==${P.pile})col=vec3(.27,.235,.215);
@@ -249,13 +249,12 @@ void main(){
  gl_FragColor=seen(col,n);
 }`;
 const wireVertex = `
-attribute vec3 spot;
 attribute vec2 life;
 varying vec3 at;
 ${place}
 void main(){
- at=spot;
- gl_Position=place(vec3(spot.x,spot.z,-spot.y),0.);
+ at=position;
+ gl_Position=place(vec3(position.x,position.z,-position.y),0.);
  if(today<life.x||today>=life.y)gl_Position=AWAY;
 }`;
 const wireFragment = `

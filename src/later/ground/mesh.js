@@ -1,7 +1,7 @@
 // One square of the plan as arrays for the screen: faces, square timbers and round
 // posts, each with the dates of its life.
 import { SEA } from "./base.js";
-import { SEAM, EDGE, KERB, box, slice, area } from "./clip.js";
+import { SEAM, EDGE, KERB, CUT, box, slice, area } from "./clip.js";
 import { M, SQUARE, drape, middle, FROM } from "./plan.js";
 
 const { min, max, abs, hypot, floor, ceil, round, PI } = Math;
@@ -64,13 +64,15 @@ export function squares(plan, extra = {}) {
 // at the kerbs of the streets with shops, and those that the records have.
 function poles(plan) {
   const out = [];
-  const row = (way, side, gap, first, start, end, arms, kind) => {
+  const row = (way, side, gap, first, since, end, arms, kind, trade) => {
     const n = floor((way.length - 6) / gap);
     if (n < 1) return;
     const rest = (way.length - n * gap) / 2;
     let last = null;
     for (let k = 0; k <= n; k++) {
       const s = rest + k * gap, [x, y, u, v] = way.at(s), a = x - v * side, b = y + u * side;
+      const shops = trade ? busy(trade, s) : way.start, start = max(way.start, since, shops ?? Infinity);
+      if (!(start < end)) continue;
       const found = plan.top(a, b, max(start, FROM) + 0.01);
       if (kind !== "own" && found?.zone.kind !== "walk") continue;
       const pole = { x: a, y: b, u, v, z: found?.z ?? plan.ground.bottom(a, b), start, end, arms, first, kind, high: kind === "trolley" ? 6.6 : 11 + 2.2 * chance(a, b), last };
@@ -81,19 +83,22 @@ function poles(plan) {
   };
   for (const way of plan.ways) {
     const { trade } = way.record;
-    if (trade == null || way.length < 30) continue;
+    if (!trade || way.length < 30) continue;
     const kerb = (side) => (side > 0 ? way.half - way.walks[0] + 0.4 : -(way.half - way.walks[1] + 0.4));
-    if (way.walks[0]) row(way, kerb(1), 38, 1883, max(way.start, trade, 1883.4), way.end, 5, "wire");
-    if (way.walks[1] && way.half > 8) row(way, kerb(-1), 34, 1886, max(way.start, trade, 1886.22), way.end, 3, "light");
+    if (way.walks[0]) row(way, kerb(1), 38, 1883, 1883.4, way.end, 5, "wire", trade);
+    if (way.walks[1] && way.half > 8) row(way, kerb(-1), 34, 1886, 1886.22, way.end, 3, "light", trade);
   }
   for (const way of plan.others) if (way.record.kind === "pole line") row(way, 0, 42, way.start, way.start, way.end, way.record.arms ?? 2, "own");
   return out;
 }
+// The day from which there are shops at a place along a street, or null.
+const busy = (trade, s) => trade.find(([from, to]) => s >= from && s <= to)?.[2] ?? null;
 function lamps(plan) {
   const out = [], seen = new Set();
   for (const { way, other, x, y, s, t } of plan.corners) {
-    if (way.record.trade == null || other.record.trade == null) continue;
-    const start = max(way.start, other.start), end = min(way.end, other.end), key = [round(x / 6), round(y / 6), round(start * 4)].join();
+    const day = way.record.trade && other.record.trade && (busy(way.record.trade, s) ?? busy(other.record.trade, t));
+    if (day == null) continue;
+    const start = max(way.start, other.start, day), end = min(way.end, other.end), key = [round(x / 6), round(y / 6), round(start * 4)].join();
     if (seen.has(key) || end <= start) continue;
     seen.add(key);
     const [, , u, v] = way.at(max(0, min(way.length, s))), [, , p, q] = other.at(max(0, min(other.length, t)));
@@ -182,7 +187,23 @@ export function build(square, plan) {
   // bulkhead of timber down to the ground.
   function skirt(zone, a, b, mark, start, end) {
     let paint = M.side, deep = [0.24, 0.24];
+    if (zone.way && zone.kind !== "cross") {
+      // Whatever joins here, the step between the two is closed.
+      const l = hypot(b[0] - a[0], b[1] - a[1]), p = (0.06 * (b[1] - a[1])) / l, q = (-0.06 * (b[0] - a[0])) / l, year = [start, end];
+      const other = [a, b].map(([x, y], i) => {
+        const o = i ? a : b;
+        return plan.beside(x + p + (o[0] - x) * 0.02, y + q + (o[1] - y) * 0.02, zone, ...year);
+      });
+      if (other[0] !== null || other[1] !== null) {
+        const [h, k] = [a, b].map((c, i) => c[2] - (other[i] ?? other[1 - i]));
+        if (max(h, k) < 0.02 && min(h, k) > -0.02) return;
+        side(zone, [a[0], a[1], max(a[2], a[2] - h)], [b[0], b[1], max(b[2], b[2] - k)], [abs(h) + 0.05, abs(k) + 0.05], max(abs(h), abs(k)) > 0.6 ? M.wall : M.side, start, end);
+        return;
+      }
+    }
+    if (mark === CUT) return;
     if (mark === EDGE) {
+      if (zone.way && zone.kind !== "cross") bank(zone, a, b, start, end);
       const out = [a, b].map(([x, y, z]) => z - ground.bottom(x, y));
       const [x, y] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], wet = ground.bottom(x, y) < SEA + 0.9;
       if (max(...out) < 0.4) deep = out.map((h) => max(0.12, h + 0.15));
@@ -202,8 +223,23 @@ export function build(square, plan) {
         }
       }
     }
+    side(zone, a, b, deep, paint, start, end);
+  }
+  function side(zone, a, b, deep, paint, start, end) {
     const l = hypot(b[0] - a[0], b[1] - a[1]), s = (a[0] + a[1]) * 0.7;
     quad([a[0], a[1], a[2] - deep[0]], [b[0], b[1], b[2] - deep[1]], b, a, [[s, deep[0]], [s + l, deep[1]], [s + l, 0], [s, 0]], [paint, 0, 0, zone.id % 251], start, end);
+  }
+
+  // Where the street was cut into the slope, a low wall holds the ground beside it.
+  function bank(zone, a, b, start, end) {
+    const l = hypot(b[0] - a[0], b[1] - a[1]), p = (b[1] - a[1]) / l, q = -(b[0] - a[0]) / l;
+    const up = [a, b].map(([x, y, z]) => (ground.ground(x + p * 0.12, y + q * 0.12) ?? z) + 0.04 - z);
+    if (max(...up) < 0.14 || max(...up) > 4) return;
+
+    const [h, k] = up.map((v) => max(0.02, v)), s = (a[0] + a[1]) * 0.7;
+    quad([a[0], a[1], a[2] - 0.05], [b[0], b[1], b[2] - 0.05], [b[0], b[1], b[2] + k], [a[0], a[1], a[2] + h], [[s, h], [s + l, k], [s + l, 0], [s, 0]], [M.wall, 0, 0, zone.id % 251], start, end);
+    // The top reaches back over the edge of the old ground.
+    quad([a[0], a[1], a[2] + h], [b[0], b[1], b[2] + k], [b[0] + p * 0.45, b[1] + q * 0.45, b[2] + k - 0.03], [a[0] + p * 0.45, a[1] + q * 0.45, a[2] + h - 0.03], [[s, 0], [s + l, 0], [s + l, 0.4], [s, 0.4]], [M.side, 0, 0, 1], start, end);
   }
 
   // Piles under what stands clear of the ground, in rows.
