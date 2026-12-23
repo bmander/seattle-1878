@@ -62,7 +62,7 @@ export function spotList(photos, geometries, pause, choose) {
   }
 
   function find(pose) {
-    place = document.querySelector("header h1").textContent;
+    place = `${document.querySelector("header h1").textContent} · ${document.getElementById("corner").textContent}`;
     matches = photosAtSpot(photos,pose,geometries);
     return matches;
   }

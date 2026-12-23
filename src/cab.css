@@ -78,6 +78,7 @@ kbd {
   position: absolute;
   left: 50%;
   top: 118px;
+  width: max-content;
   max-width: min(620px, 90vw);
   transform: translateX(-50%);
   padding: 9px 20px;
@@ -246,7 +247,7 @@ kbd {
     display: none;
   }
   #cabWord {
-    top: 92px;
+    top: 152px;
     font-size: 13px;
   }
 }
@@ -256,6 +257,10 @@ kbd {
     overflow: auto;
   }
   #cabWord {
-    top: 60px;
+    top: 66px;
+    right: 3.3%;
+    left: auto;
+    max-width: 60vw;
+    transform: none;
   }
 }
