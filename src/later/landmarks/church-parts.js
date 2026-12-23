@@ -172,3 +172,71 @@ export function bargeTruss(kit, a, b, z, rise, { share = 0.42, out = 0.3, trim =
     for (const s of [-1, 1]) kit.beam(p(l / 2, y, out), p(l / 2 + s * h * 0.55, rise - share * rise * 0.55, out), thick * 0.8, thick * 0.8, t, { ends: false });
   });
 }
+
+// A porch of any shape. outer is its open edge from wall to wall, counterclockwise seen from
+// above, and inner has for each of its points the one where the roof meets the house. Posts
+// stand in pairs when pairs is set. ways are the edges with a stair: [edge, share, wide].
+export function porch(kit, outer, inner, { deck = 0, eave = 3, rise = 0.8, trim = "white", skin = "roof/shingle", foot = "lattice", every = 2.4, pairs = false, thick = 0.15, over = 0.35, ways = [], crest, frieze = "spindles", rails = "rail", round = false, brackets = true, stairs = "plank", arches = false } = {}) {
+  const n = outer.length, t = "plain/" + trim, z = deck + eave, xs = outer.map((p) => p[0]), ys = outer.map((p) => p[1]);
+  const out = outer.map((p, i) => {
+    const q = inner[i], l = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1;
+    return [p[0] + ((p[0] - q[0]) / l) * over, p[1] + ((p[1] - q[1]) / l) * over];
+  });
+  const skirt = kit.facade({ on: "boards", paint: trim, trim, foot });
+  for (let i = 1; i < n; i++) {
+    const [a, b, c, d] = [outer[i - 1], outer[i], inner[i], inner[i - 1]];
+    kit.plane([[...a, deck - 0.03], [...b, deck - 0.03], [...c, deck - 0.03], [...d, deck - 0.03]].filter((p, k, l) => k === 0 || Math.hypot(p[0] - l[k - 1][0], p[1] - l[k - 1][1]) > 0.01), "deck/plank");
+    kit.wall(a, b, 0.02, skirt, { from: deck - 0.05, foot: [a, b].map((p) => Math.min(-0.1, kit.ground(...p) - 0.3 - deck)) });
+    kit.quad([...out[i - 1], z], [...out[i], z], [...c, z + rise], [...d, z + rise], skin);
+    kit.quad([...a, z - 0.32], [...b, z - 0.32], [...out[i], z + 0.02], [...out[i - 1], z + 0.02], t);
+    const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], k = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2];
+    kit.solid(Math.min(m[0], k[0]) - 0.4, Math.min(m[1], k[1]) - 0.4, Math.max(m[0], k[0]) + 0.4, Math.max(m[1], k[1]) + 0.4);
+  }
+  if (crest) cresting(kit, inner.map((p, i) => [p[0] + (outer[i][0] - p[0]) * 0.55, p[1] + (outer[i][1] - p[1]) * 0.55]), z + rise * 0.45, 0.4, crest);
+  kit.fine(() => {
+    const post = (p) => {
+      if (round) kit.lathe(p, [[thick * 0.75, deck], [thick * 0.75, deck + 0.2], [thick * 0.5, deck + 0.3], [thick * 0.42, z - 0.6], [thick * 0.7, z - 0.45], [thick * 0.7, z - 0.3]], { sides: 8, skin: t });
+      else {
+        kit.post(p, deck, z - 0.3, thick, t);
+        kit.post(p, deck, deck + 0.95, thick * 1.35, t);
+        kit.post(p, z - 0.75, z - 0.62, thick * 1.5, t);
+      }
+    };
+    for (let i = 1; i < n; i++) {
+      const [a, b] = [outer[i - 1], outer[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(l / every)), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+      const at = (x) => [a[0] + d[0] * x - d[1] * 0.12, a[1] + d[1] * x + d[0] * 0.12], gaps = ways.filter((w) => w[0] === i - 1).map(([, s, w]) => [s * l - w / 2, s * l + w / 2]);
+      for (let k = i === 1 ? 0 : 1; k <= m; k++) {
+        const x = (k * l) / m;
+        if (gaps.some(([g, h]) => x > g + 0.1 && x < h - 0.1)) continue;
+        post(at(x));
+        if (pairs) post(at(x + (k === m ? -1 : 1) * thick * 2.6));
+      }
+      for (const g of gaps.flat()) if (g > 0.3 && g < l - 0.3) post(at(g));
+      const cuts = [0, ...gaps.flat(), l];
+      if (rails) for (let k = 0; k < cuts.length; k += 2) if (cuts[k + 1] - cuts[k] > 0.25) kit.rail(at(cuts[k]), at(cuts[k + 1]), deck, { high: 0.88, skin: trim, pattern: rails });
+      if (frieze) kit.screen([...at(0), z - 0.68], [...at(l), z - 0.68], 0.38, frieze, trim);
+      if (brackets) for (let k = 0; k < m; k++) for (const [x, s] of [[(k * l) / m, 1], [((k + 1) * l) / m, -1]]) kit.beam([...at(x + s * 0.08), z - 1.15], [...at(x + s * 0.62), z - 0.62], 0.07, 0.09, t, { ends: false });
+      if (arches) for (let k = 0; k < m; k++) kit.arch(a, b, { at: ((k + 0.5) * l) / m, foot: deck, wide: l / m - 0.5, high: eave - 0.45, thick: 0.14, out: -0.02, skin: t, sides: 8, head: 1 });
+    }
+  });
+  for (const [e, share, wide] of ways) {
+    const [a, b] = [outer[e], outer[e + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    kit.steps([a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share], [(b[1] - a[1]) / l, -(b[0] - a[0]) / l], { wide, top: deck - 0.03, skin: stairs, rails: trim });
+  }
+  return { xs, ys, top: z + rise };
+}
+
+// A steep roof on four sides whose foot flares out over the wall. path is the wall, inset the
+// share that is left at the top (0 for a point).
+export function flared(kit, path, z, rise, { out = 0.6, lift = 1, waist = 1.06, top = 0, skin = "roof/shingle", trim = "white" } = {}) {
+  const n = path.length, c = path.reduce((s, p) => [s[0] + p[0] / n, s[1] + p[1] / n], [0, 0]);
+  const ring = (k, h) => path.map((p) => [c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k, h]);
+  const r = Math.hypot(path[0][0] - c[0], path[0][1] - c[1]) / (n === 4 ? Math.SQRT2 : 1), low = ring(1 + out / r, z), mid = ring(waist, z + lift), end = ring(Math.max(top, 0.002), z + rise);
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    kit.plane([low[i], low[j], mid[j], mid[i]], skin);
+    kit.plane(top ? [mid[i], mid[j], end[j], end[i]] : [mid[i], mid[j], end[j]], skin);
+  }
+  if (top) kit.flat(end.map((p) => p.slice(0, 2)), z + rise, "tinroof/tin");
+  kit.eaves(low.map((p) => p.slice(0, 2)), z, { trim, over: out, deep: 0.2 });
+}
