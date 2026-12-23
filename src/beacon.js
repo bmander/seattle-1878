@@ -1,6 +1,5 @@
 import * as T from "three";
 import { beam, headlamp } from "./headlamp.js";
-import { partGap } from "./buildings.js";
 import { lifeGLSL, lives } from "./lives.js";
 
 // The ground is shared. The walk has the first trestle, the forest of 1878 and
@@ -12,10 +11,10 @@ const later = { AS: "shore", AT: "shore", AQ: "shore", U: "shore", AU: "logged" 
 // of 1878 and hide what was gone by then.
 const after1879 = new Set(["AS", "AT", "AQ", "AU", "U", "AL", "AC", "T", "R", "O", "J", "Z"]);
 export const builtLater = (photo) => after1879.has(photo?.letter);
-// In the walk the date decides. The trestle came in 1877, the line on the shore by 1880.
+// In the walk the date decides. The trestle came in 1877, the line on the shore late in 1879.
 // AT has the forest in October 1880, AU the logged slope in 1882.
 export const slopeState = (photo, year = 1878.33) => photo ? later[photo.letter] ?? "1878"
-  : year < 1870 ? "empty" : year < 1877 ? "early" : year < 1880 ? "1878" : year < 1882 ? "shore" : "logged";
+  : year < 1870 ? "empty" : year < 1877 ? "early" : year < 1879.9 ? "1878" : year < 1882 ? "shore" : "logged";
 
 export function beacon(data, scene, skyShader, ground, houses = []) {
   const nl = data.indexOf(10);
@@ -44,11 +43,14 @@ export function beacon(data, scene, skyShader, ground, houses = []) {
   // What stands on a lot of the register is its house, and stands as long.
   const owner = new Uint16Array(verts);
   for (const site of houses)
-    for (const part of site.parts)
+    for (const [x, y, w, d, turn] of site.parts) {
+      const cos = Math.cos(turn), sin = Math.sin(turn);
       for (let i = 0; i < verts; i++) {
-        if (kind[i] < 0.5 || Math.hypot(pos[3*i] - part[0], pos[3*i+2] + part[1]) > 40) continue;
-        if (partGap(site, part, pos[3*i], -pos[3*i+2]).distance < 1.2) owner[i] = lives.number(site.id);
+        if (kind[i] < 0.5) continue;
+        const a = pos[3*i] - x, b = -pos[3*i+2] - y;
+        if (Math.abs(a*cos + b*sin) < w/2 + 1.2 && Math.abs(b*cos - a*sin) < d/2 + 1.2) owner[i] = lives.number(site.id);
       }
+    }
   geo.setAttribute("owner", new T.BufferAttribute(owner, 1));
   geo.setIndex(new T.BufferAttribute(planes(Uint32Array, faces, 3), 1));
   const shader = new T.ShaderMaterial({

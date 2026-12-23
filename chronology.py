@@ -2,6 +2,7 @@
 
     python3 chronology.py          bring the lives in public/coast/index.gz up to date, 20 s, no bake
     python3 chronology.py check    sites without a reasoned life, and dates that contradict each other
+    python3 chronology.py overlap  sites whose ground a record of the later town takes while they still stand
     python3 chronology.py S274     what is known of one site
 
 chronology/*.json holds lives that somebody has looked into, by site id. ERAS.md gives their form.
@@ -287,7 +288,12 @@ def prefix(key):
     """The entry of things.json for a thing: its name, or the longest start of it."""
     rows = things()
     best = max((k for k in rows if key == k or key.startswith(k) and key[len(k):][:1] in ':@' or k.endswith(':') and key.startswith(k)), key=len, default=None)
-    return rows.get(best)
+    row = rows.get(best)
+    if row and 'part' in row:
+        # waterfront.json dates whole wharves and lines, under names of its own.
+        life = written()[0]['part:'+row['part']]
+        row = {k: life[k] for k in ('start', 'end', 'why') if k in life} | row
+    return row
 
 
 def felled(x, y):
@@ -373,8 +379,15 @@ def check():
     hand, shots = written()
     known = {s['id'] for s in info['inventory'] if s.get('parts')} | {s['id'] for s in info['place']['millPhases']['early']}
     register = {s['id'] for s in json.loads((here/'register.json').read_text())}
-    for key in sorted(hand.keys()-known-register):
-        print(key, 'has a life, but is not in the register')
+    seen = {}
+    for path in sorted(folder.glob('*.json')):
+        for key in json.loads(path.read_text()) if path.stem not in ('cameras', 'things') else ():
+            if key in seen:
+                print(f'{key} is in {seen[key]} and in {path.name}, which counts')
+            seen[key] = path.name
+    parts = {'part:'+row['part'] for row in things().values() if 'part' in row}
+    for key in sorted(hand.keys()-known-register-parts):
+        print(key, 'has a life, but is '+('no part of things.json' if key.startswith('part:') else 'not in the register'))
     loose = []
     for site in info['inventory']:
         life = site.get('life')
@@ -413,9 +426,42 @@ def check():
     print(' '.join(loose))
 
 
+def overlap(least=.25):
+    """Sites of 1878 that share their ground with a record of the later town in the same years."""
+    import later
+    from shapely import STRtree
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    info = json.load(gzip.open(here/'public/coast/index.gz'))
+    rows = [(r, later.solid(unary_union([later.solid(p) for p in later.rings(r)])), later.span(r)) for r in later.everything() if not r.get('x')]
+    tree = STRtree([shape for _, shape, _ in rows])
+    found = 0
+    for site in info['inventory']:
+        if not site.get('life'):
+            continue
+        boxes = []
+        for x, y, w, d, a, *shear in site['parts']:
+            k = shear[0] if shear else 0
+            boxes.append(Polygon([(x+u*cos(a)-(v+u*k)*sin(a), y+u*sin(a)+(v+u*k)*cos(a)) for u, v in ((-w/2, -d/2), (w/2, -d/2), (w/2, d/2), (-w/2, d/2))]))
+        shape = unary_union(boxes)
+        start, end = site['life']['start'], site['life']['end']
+        for n in tree.query(shape):
+            row, other, (first, last) = rows[n]
+            share = shape.intersection(other).area/shape.area
+            both = min(end if end < END else 9999, last)-max(start, first)
+            if share > least and both > .02:
+                found += 1
+                print(f"{site['id']} {site['name']}, {start:.2f} to {end:.2f}{' (guess)' if 'end' in site['life'].get('guess', ()) else ''}: "
+                      f"{row['id']} in {row['district']} covers {share:.0%}, {first:.2f} to {min(last, 9999):.2f}"
+                      f"{', was '+' '.join(row['was']) if row.get('was') else ''}")
+    print(found, 'pairs')
+
+
 if __name__ == '__main__':
     if sys.argv[1:] == ['check']:
         check()
+    elif sys.argv[1:] == ['overlap']:
+        overlap()
     else:
         path = here/'public/coast/index.gz'
         info = apply(json.load(gzip.open(path)))

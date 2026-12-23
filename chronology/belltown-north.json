@@ -1,0 +1,410 @@
+{
+ "S600": {
+  "gone": [
+   1893.5,
+   null
+  ],
+  "why": "The map of 1893 still shows i, divided as a tenement.",
+  "sources": [
+   "Sanborn 1893"
+  ]
+ },
+ "S601": {
+  "gone": [
+   1893.5,
+   null
+  ],
+  "why": "The map of 1893 still shows it, unchanged.",
+  "sources": [
+   "Sanborn 1888",
+   "Sanborn 1893"
+  ]
+ },
+ "S602": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "The map of 1888 leaves its place empty or shows another building there.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S603": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "The map of 1888 leaves its place empty or shows another building there.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S604": {
+  "gone": [
+   1888.27,
+   1893.5
+  ],
+  "why": "On the map of 1888. In 1893 it is partly rebuilt.",
+  "sources": [
+   "Sanborn 1888",
+   "Sanborn 1893"
+  ]
+ },
+ "S605": {
+  "gone": [
+   1893.5,
+   null
+  ],
+  "why": "The map of 1893 still shows it, unchanged.",
+  "sources": [
+   "Sanborn 1888",
+   "Sanborn 1893"
+  ]
+ },
+ "S606": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "The map of 1888 leaves its place empty or shows another building there.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S607": {
+  "gone": [
+   1888.27,
+   1893.5
+  ],
+  "why": "On the map of 1888, no longer on that of 1893.",
+  "sources": [
+   "Sanborn 1888",
+   "Sanborn 1893"
+  ]
+ },
+ "S608": {
+  "gone": [
+   1888.27,
+   1890.95
+  ],
+  "why": "On the map of 1888. Koch draws the house that replaced it.",
+  "sources": [
+   "Sanborn 1888",
+   "Koch 1891",
+   "Sanborn 1893"
+  ]
+ },
+ "S609": {
+  "gone": [
+   1893.5,
+   null
+  ],
+  "why": "The map of 1893 still shows it, unchanged.",
+  "sources": [
+   "Sanborn 1888",
+   "Sanborn 1893"
+  ]
+ },
+ "S610": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "Another building stands on its place on the map of 1888.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S611": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "The map of 1888 leaves its place empty or shows another building there.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S612": {
+  "gone": [
+   1893.5,
+   null
+  ],
+  "why": "The map of 1893 still shows it, unchanged.",
+  "sources": [
+   "Sanborn 1888",
+   "Sanborn 1893"
+  ]
+ },
+ "S613": {
+  "gone": [
+   1893.5,
+   null
+  ],
+  "why": "The map of 1893 still shows it, unchanged.",
+  "sources": [
+   "Sanborn 1888",
+   "Sanborn 1893"
+  ]
+ },
+ "S614": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "The map of 1888 leaves its place empty or shows another building there.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S616": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "The map of 1888 leaves its place empty or shows another building there.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S617": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "The map of 1888 leaves its place empty or shows another building there.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S618": {
+  "gone": [
+   1893.5,
+   null
+  ],
+  "why": "The map of 1893 still shows it, unchanged.",
+  "sources": [
+   "Sanborn 1888",
+   "Sanborn 1893"
+  ]
+ },
+ "S619": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "The map of 1888 leaves its place empty or shows another building there.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S620": {
+  "gone": [
+   1893.5,
+   null
+  ],
+  "why": "The map of 1893 still shows it, unchanged.",
+  "sources": [
+   "Sanborn 1888",
+   "Sanborn 1893"
+  ]
+ },
+ "S621": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "The map of 1888 leaves its place empty or shows another building there.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S622": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "The map of 1888 leaves its place empty or shows another building there.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S623": {
+  "gone": [
+   1888.27,
+   1893.5
+  ],
+  "why": "On the map of 1888, no longer on that of 1893.",
+  "sources": [
+   "Sanborn 1888",
+   "Sanborn 1893"
+  ]
+ },
+ "S624": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "The map of 1888 leaves its place empty or shows another building there.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S625": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "The map of 1888 leaves its place empty or shows another building there.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S626": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "The map of 1888 leaves its place empty or shows another building there.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S627": {
+  "gone": [
+   1878.42,
+   1883.5
+  ],
+  "why": "The Bellevue House was built over its place in 1883.",
+  "sources": [
+   "Sanborn 1884"
+  ]
+ },
+ "S628": {
+  "gone": [
+   1893.5,
+   null
+  ],
+  "why": "The map of 1893 still shows it, unchanged.",
+  "sources": [
+   "Sanborn 1888",
+   "Sanborn 1893"
+  ]
+ },
+ "S629": {
+  "gone": [
+   1893.5,
+   null
+  ],
+  "why": "The map of 1893 still shows it, unchanged.",
+  "sources": [
+   "Sanborn 1888",
+   "Sanborn 1893"
+  ]
+ },
+ "S630": {
+  "gone": [
+   1878.42,
+   1884.6
+  ],
+  "why": "It is not on the map of 1884.",
+  "sources": [
+   "Sanborn 1884"
+  ]
+ },
+ "S631": {
+  "gone": [
+   1888.27,
+   1893.5
+  ],
+  "why": "On the maps of 1884 and 1888. In 1893 an enlarged house stands there.",
+  "sources": [
+   "Sanborn 1884",
+   "Sanborn 1888",
+   "Sanborn 1893"
+  ]
+ },
+ "S638": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "A later house stands on its place on the map of 1888.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S639": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "The map of 1888 leaves its place empty or shows another building there.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S640": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "The map of 1888 leaves its place empty or shows another building there.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S641": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "A later house stands on its place on the map of 1888.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S642": {
+  "gone": [
+   1888.27,
+   1893.5
+  ],
+  "why": "On the map of 1888. In 1893 a larger house stands there.",
+  "sources": [
+   "Sanborn 1888",
+   "Sanborn 1893"
+  ]
+ },
+ "S644": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "The map of 1888 leaves its place empty or shows another building there.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S645": {
+  "gone": [
+   1878.42,
+   1888.27
+  ],
+  "why": "The map of 1888 leaves its place empty or shows another building there.",
+  "sources": [
+   "Sanborn 1888"
+  ]
+ },
+ "S647": {
+  "gone": [
+   1893.5,
+   null
+  ],
+  "why": "The map of 1893 still shows it, unchanged.",
+  "sources": [
+   "Sanborn 1888",
+   "Sanborn 1893"
+  ]
+ }
+}
