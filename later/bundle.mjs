@@ -70,6 +70,8 @@ export function gather(dir = "later/records/", known) {
   // Years drawn by later_years.py for those that have only bounds.
   const years = existsSync("later/years.json") ? JSON.parse(readFileSync("later/years.json", "utf8")) : {};
   for (const [, r] of all) {
+    // "start, colours" is a list. A sentence stays one.
+    if (text(r.guessed)) r.guessed = /^[\w-]+(, *[\w-]+)*$/.test(r.guessed) ? r.guessed.split(/, */) : [r.guessed];
     // Null is a building that the model of 1878 shows to its end.
     if (years[r.id] === null) r.x = "in the model of 1878";
     const drawn = years[r.id] ?? [];

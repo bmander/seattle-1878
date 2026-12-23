@@ -23,10 +23,12 @@ function years(life, goTo) {
   return row;
 }
 function reasons(life) {
-  const box = el("details", "lifeWhy"), guessed = (life.guess ?? life.guessed ?? []).filter((key) => key === "start" || key === "end");
+  const box = el("details", "lifeWhy"), all = [].concat(life.guess ?? life.guessed ?? []), guessed = all.filter((key) => key === "start" || key === "end");
   box.append(el("summary", "", "How the dates are known"), el("p", "", life.why ?? ""));
   if (guessed.length && !/guess/i.test(life.why ?? ""))
     box.append(el("p", "", (guessed.length > 1 ? "Both years are guesses" : `The year of its ${guessed[0]} is a guess`) + " within these bounds."));
+  const other = all.filter((text) => !guessed.includes(text));
+  if (other.length) box.append(el("p", "", `Guesses: ${other.join(", ").replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}.`));
   for (const { from, what } of life.then ?? []) box.append(el("p", "", `${Math.floor(from)}: ${what}.`));
   for (const source of life.sources ?? [])
     box.append(/^https?:/.test(source) ? sourceLink(new URL(source).hostname.replace("www.", ""), source) : el("small", "", source));
