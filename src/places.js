@@ -2,17 +2,18 @@ import { onPoint, pointTrips } from "./peninsula.js";
 import { boardwalkPath, cherry, denny, path, point, total, wharfPath } from "./streetLines.js";
 
 // The numbered landmarks between the university and the mill, by metres along
-// that line, with the yaw and pitch that face each one. Keys 1–8 and ?stop=.
+// that line, with the yaw and pitch that face each one, and the building that has
+// to stand for it to be there. Keys 1–8 and ?stop=.
 export const landmarks = [
-  [0, "Territorial University", -0.13, 0.215],
-  [101, "Dexter Horton Home", -0.37, 0.32],
-  [242, "Public School", -0.695, 0.246],
-  [414, "Brown Church", 2.31, 0.176],
-  [635, "Front Street", -1.57, 0.03],
-  [755, "Front Street shops", -1.39, 0.055],
-  [903, "Pioneer Place", 2.35, 0.1],
-  [total, "Yesler’s Mill", 2.1, 0.247],
-].map(([metres, name, ...look]) => ({ name, at: point(metres), look, photo: "A" }));
+  [0, "Territorial University", "S370", -0.13, 0.215],
+  [101, "Dexter Horton Home", "S371", -0.37, 0.32],
+  [242, "Public School", "S000", -0.695, 0.246],
+  [414, "Brown Church", "S001", 2.31, 0.176],
+  [635, "Front Street", null, -1.57, 0.03],
+  [755, "Front Street shops", "S385", -1.39, 0.055],
+  [903, "Pioneer Place", null, 2.35, 0.1],
+  [total, "Yesler’s Mill", "S099", 2.1, 0.247],
+].map(([metres, name, site, ...look]) => ({ name, site, at: point(metres), look, photo: "A" }));
 
 // The street lines that lead to the views, with the photograph to suggest
 // where a view names none.
@@ -127,6 +128,12 @@ const views = {
   wharf: { line: "wharf", look: [2.1,.215] },
   inbound: { line: "wharf", join: Infinity, look: [-2.098,-.045] },
   sound: { line: "wharf", join: Infinity, look: [1.97,.035], photo: "B" },
+  // Up the stairs of the gallery, in through the open bays of the mill and onto the
+  // stile over the rolls. The log slip lies on the other side, round the east end.
+  mill: { line: "wharf", join: 34.94, via: [[-427.34,-537.97],[-430.81,-535.6],[-428.33,-531.97],[-431.39,-529.88],[-431.02,-526.5],[-429.8,-524.7],[-426.57,-526.9]],
+    at: [-424.48,-523.82], look: [-1.2,-.17], photo: "D" },
+  logslip: { line: "wharf", join: 3.04, via: [[-392.53,-543.53],[-392.63,-542.98],[-395,-541.12],[-395.58,-538.07],[-395.12,-536.68],[-416.59,-519.88],[-416.8,-518.77],[-427.27,-511.76]],
+    at: [-427.98,-507.65], look: [2.4,-.1], photo: "D" },
 };
 
 // Side trips from Mill and Commercial. As in

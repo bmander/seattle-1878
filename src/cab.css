@@ -1,4 +1,4 @@
-/* The engines: the way aboard, the panel, and what the crew says. */
+/* The engines and the mill: the way aboard, the panel, and what the crew says. */
 kbd {
   font: 11px ui, system-ui;
 }
@@ -26,7 +26,7 @@ kbd {
 #aboard {
   position: absolute;
   left: 50%;
-  bottom: 74px;
+  bottom: 124px; /* above the slider of the years */
   transform: translateX(-50%);
   padding: 0 22px;
   white-space: nowrap;
@@ -93,6 +93,7 @@ kbd {
 }
 #cabWreck {
   position: absolute;
+  z-index: 4;
   left: 50%;
   top: 34%;
   width: min(440px, 92vw);
@@ -215,6 +216,67 @@ kbd {
   user-select: none;
   -webkit-touch-callout: none;
 }
+.dial {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dial div {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.dial output {
+  min-width: 46px;
+  text-align: center;
+  font-size: 15px;
+}
+#cab .dial button {
+  min-width: 34px;
+  font-size: 16px;
+}
+/* The places in the mill, and which of them the visitor has taken. */
+.places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border);
+}
+#cab .places button {
+  flex: 1 1 auto;
+  background: transparent;
+  color: #b9c2c8;
+}
+#cab .places button[aria-current] {
+  border-color: var(--gold);
+  color: #fff;
+}
+#cab .places .yours span::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.cabTools button,
+.gauges b {
+  white-space: nowrap;
+}
+@media (max-width: 710px) {
+  #aboard {
+    bottom: 158px;
+  }
+}
+@media (max-width: 1080px) {
+  .cabHead:has(+ .cabBody .places) {
+    flex-wrap: wrap;
+  }
+}
 @media (max-width: 860px) {
   .cabHead {
     flex-wrap: wrap;
@@ -252,6 +314,9 @@ kbd {
   }
 }
 @media (max-height: 520px) {
+  #aboard {
+    bottom: 78px;
+  }
   .cabBody {
     max-height: 42dvh;
     overflow: auto;

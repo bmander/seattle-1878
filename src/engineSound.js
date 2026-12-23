@@ -105,7 +105,7 @@ export function strikesFor(type, detail, spec) {
 }
 
 // An audio parameter that is told only of what changes.
-function dial(param) {
+export function dial(param) {
   let was;
   return (value, now, ease) => {
     if (was === undefined) param.value = value;

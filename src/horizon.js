@@ -1,6 +1,8 @@
 import { grain } from "./noise.js";
 import { beacon, slopeState } from "./beacon.js";
+import { felling, lives } from "./lives.js";
 import { bounds as reach, growth, mask } from "./outskirts.js";
+import { clearing, cut, ROT } from "./clearing.js";
 import { beam, headlamp } from "./headlamp.js";
 import { lakeAt, lakes } from "./lakes.js";
 import { outland, rim, stitch, unpackRelief } from "./outland.js";
@@ -35,8 +37,12 @@ vec3 skyAt(vec3 v) {
 }
 `;
 // The evening haze lies low. Seen from the height of the print the air is clear.
+// Some shaders take both the mist and the dusk.
 const clear = `
+#ifndef CLEAR_AIR
+#define CLEAR_AIR
 float clearAir(){return smoothstep(95.,200.,cameraPosition.y);}
+#endif
 `;
 export const air = clear + `
 vec3 mist(vec3 col,vec3 delta,float level) {
@@ -68,9 +74,10 @@ vec3 shown(vec3 c){return 1.055*pow(max(vec3(.0005),c),vec3(1./2.4))-.055;}
 const use = `
 uniform sampler2D outskirts;
 uniform vec4 reach;
+${cut}
 `;
 const tame = `
-vec3 tame(vec3 col,vec3 p,float h,float light,float tuftAt){
+vec3 settled(vec3 col,vec3 p,float h,float light,float tuftAt){
   vec2 at=vec2(p.x,-p.z),st=(at-reach.xy)/reach.zw;
   if(st.x<=0.||st.x>=1.||st.y>=1.||at.y<-1350.)return col;
   vec3 use=st.y>0.?texture2D(outskirts,st).rgb:vec3(0.);
@@ -92,6 +99,21 @@ vec3 tame(vec3 col,vec3 p,float h,float light,float tuftAt){
   // Brush, burnt and logged ground.
   col*=1.-.5*smoothstep(.2,.7,use.b+.6*(tuft-.5));
   return mix(col,dirt,smoothstep(.3,.75,use.r+.3*(tuft-.5)));
+}
+// Land that was cut later lies brown between its stumps and then turns to grass.
+// Streets past the reach of the near pass are only a pale line.
+vec3 tame(vec3 col,vec3 p,float h,float light,float tuftAt){
+  col=settled(col,p,h,light,tuftAt);
+  vec2 at=vec2(p.x,-p.z);
+  vec2 years=since(at+14.*(vec2(noise(at*.11),noise(at.yx*.11+7.))-.5));
+  if(max(years.x,years.y)<0.||h<1.)return col;
+  float tuft=tuftAt*.6+noise(at*.83)*.4,shade=.8+.5*light;
+  vec3 slash=mix(vec3(.082,.074,.068),vec3(.176,.156,.138),tuft)*shade;
+  vec3 grass=mix(vec3(.058,.069,.05),vec3(.15,.153,.108),tuft)*shade;
+  vec3 open=mix(slash,grass,smoothstep(1.,6.,years.x+3.*(tuft-.5)));
+  col=mix(col,open,.9*smoothstep(0.,.3,years.x));
+  float far=smoothstep(1300.,1750.,length(p-cameraPosition));
+  return mix(col,vec3(.205,.196,.196)*(.66+.4*light),.75*far*step(0.,years.y));
 }
 `;
 const outskirts = use + tame;
@@ -250,6 +272,7 @@ function addGrove(scene, material, items, stock, kinds) {
   );
   g.setIndex([0, 1, 2, 0, 2, 3]);
   g.setAttribute("root", new T.InstancedBufferAttribute(new Float32Array(items), 4));
+  felling.cards(g, items);
   g.instanceCount = items.length / 4;
   const box = new T.Box3();
   for (let i = 0; i < items.length; i += 4) box.expandByPoint(new T.Vector3().fromArray(items, i));
@@ -355,7 +378,7 @@ function relief(data, scene, terrain, trees, local, bounds, city, stock) {
           if (!inside && !inlet && !strand && !cove && !beside(X, Y, x[a - 1], y[b - 1])) {
             indices.push(p - w - 1, p - w, p, p - w - 1, p, p - 1);
             // Ground that can hide a house, or the foot of one.
-            if (local && X < 1300 && X > -1400 && Y > -870 && Y < 2100 && (X > 155 || Y > 700 || (X <= -325 && Y > 520)))
+            if (local && X < 4200 && X > -2500 && Y > -870 && Y < 6000 && (X > 155 || Y > 700 || (X <= -325 && Y > 520)))
               cover.push(...indices.slice(-6));
           }
           if (!local || d > 8050 || Math.min(z, u, v, t) < 2.1) continue;
@@ -463,7 +486,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   world.reach.value = reach;
   const terrain = new T.ShaderMaterial({
     side: T.DoubleSide,
-    uniforms: { outskirts: world.outskirts, reach: world.reach, ...headlamp },
+    uniforms: { outskirts: world.outskirts, reach: world.reach, ...clearing, ...headlamp },
     vertexShader: `varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     fragmentShader:
       grain +
@@ -487,9 +510,9 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   // them. scene.js builds those from the stock.
   const stand = { value: new T.Vector4() }, stock = [];
   const trees = new T.ShaderMaterial({
-    uniforms: { pine: world.pine, brush: world.hardwood, stand },
+    uniforms: { pine: world.pine, brush: world.hardwood, stand, year: lives.uniforms.year },
     side: T.DoubleSide,
-    vertexShader: `uniform vec4 stand;attribute vec4 root;varying vec2 st;varying vec3 p;varying float tone; varying float shrub;
+    vertexShader: `uniform vec4 stand;uniform float year;attribute float end;attribute vec4 root;varying vec2 st;varying vec3 p;varying float tone; varying float shrub;
   void main(){
     shrub=1.-step(5.76,root.w);
     float k=fract(root.w*49.64);
@@ -500,22 +523,32 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     p.y+=position.y*root.w;
     tone=.58+.57*k+.25*position.y;
     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
-    if(root.x>=stand.x&&-root.z>=stand.y&&root.x<stand.z&&-root.z<stand.w)gl_Position=vec4(2.,2.,2.,1.);
+    // Cut by the date of the walk. Some leave a stump for a few years.
+    float years=year-end;
+    if(years>=0.){
+      p=root.xyz+vec3(v.y,0.,-v.x)*position.x*(.5+.9*k);
+      p.y+=position.y*(.6+.7*k)+.1;
+      shrub=2.;
+      gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+      if(years>${ROT}.||fract(abs(root.x*5.13-root.z*2.71))>=.42)gl_Position=vec4(2.,2.,2.,1.);
+    }else if(root.x>=stand.x&&-root.z>=stand.y&&root.x<stand.z&&-root.z<stand.w)gl_Position=vec4(2.,2.,2.,1.);
   }`,
     fragmentShader:
       air +
       `uniform sampler2D pine,brush;varying vec2 st;varying vec3 p;varying float tone; varying float shrub;
   void main(){
+    if(shrub>1.5){gl_FragColor=vec4(mist(vec3(.17,.15,.14)*(.6+.5*st.y),p-cameraPosition,p.y+54.65),1.);return;}
     vec4 sampleTree=shrub>.5?texture2D(brush,st):texture2D(pine,st);
     float a=sampleTree.a;
     if(a<.34)discard;
     gl_FragColor=vec4(mist((vec3(.064,.092,.125)+shrub*sampleTree.r*vec3(.098,.104,.07))*tone,p-cameraPosition,p.y+54.65),1.);
   }`,
   });
-  const patch = beacon(slope, scene, grain + air + outskirts, { outskirts: world.outskirts, reach: world.reach });
+  const patch = beacon(slope, scene, grain + air + outskirts, { outskirts: world.outskirts, reach: world.reach, ...clearing },
+    city?.inventory.filter((s) => s.district === "Beacon Hill" && s.parts));
   const forest = addGrove(scene, trees, patch.forest, stock), logged = addGrove(scene, trees, patch.grove);
-  function slopes(photo) {
-    const state = slopeState(photo);
+  function slopes(photo, year) {
+    const state = slopeState(photo, year);
     patch.show(state);
     forest.visible = state !== "logged";
     logged.visible = !forest.visible;
@@ -633,5 +666,5 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     renderer.render(scene, camera);
     if (!shared) renderer.clearDepth();
   }
-  return { render, slopes, stand, stock, cover: [...cover, near], ground: outland(nearRelief(shore, city), patch.ground, city) };
+  return { scene, render, slopes, stand, stock, cover: [...cover, near], ground: outland(nearRelief(shore, city), patch.ground, city) };
 }

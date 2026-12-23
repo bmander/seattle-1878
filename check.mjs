@@ -7,6 +7,7 @@ import { photosAtSpot, frameSpot, sightlineBlocked } from "./src/spotPhotos.js";
 import { buildingFaces, silhouette, outlines } from "./src/silhouette.js";
 import { frustum, photoLens, projectPoint, toWorld } from "./src/photoGeometry.js";
 import {pointTrips,onPoint} from "./src/peninsula.js";
+import { plan as millPlan, stations } from "./src/millPlan.js";
 import { findPlace, landmarks, residences } from "./src/places.js";
 import { nearestCorner, region } from "./src/placeName.js";
 import { nearRelief } from "./src/horizon.js";
@@ -15,7 +16,7 @@ import { lakeAt } from "./src/lakes.js";
 import { outland, stitch } from "./src/outland.js";
 import { decode } from "./src/scene.js";
 import { Surfaces, measure, extras } from "./standing.mjs";
-import { prepareMill, millPhase, millSettings, GABLES, LOWER } from "./src/mill.js";
+import { prepareMill, millPhase, millSettings, BEFORE, GABLES, LOWER } from "./src/mill.js";
 import { extend, prepareMethodist } from "./src/city.js";
 import fs from "node:fs";
 import z from "node:zlib";
@@ -31,6 +32,7 @@ import {
   point,
 } from "./src/streetLines.js";
 import assert from "node:assert/strict";
+import { when } from "./src/time.js";
 import { parseView, viewHash, viewZoom, walkFov } from "./src/viewHash.js";
 import { townSounds, received, mill, millLevel, eveningScore, randomSeries } from "./src/evening.js";
 import { walkInput } from "./src/walkInput.js";
@@ -964,6 +966,51 @@ for (let i = 0; i <= Math.ceil(pier.at(-1)[2] * 10); i++) {
   assert.equal(world.height(...p), -51.65);
 }
 console.log("Wharf clear", pier.at(-1)[2].toFixed(1), "metres");
+// The mill is open. One walks up from the wharf, through the hall and over the stile to
+// every station, and never through a wall, a machine or the edge of a floor.
+{
+  const { origin: [x0, y0], angle, hall } = map.waterfront, c = Math.cos(angle), s = Math.sin(angle);
+  const at = ([u, v]) => [x0 + u * c - v * s, y0 + u * s + v * c];
+  const level = (p) => world.height(...at(p)) - millPlan.floor;
+  const clear = (a, b) => world.clear(...at(a), ...at(b)) && world.clear(...at(b), ...at(a));
+  const { deck, half, length, solids, bridge, holes, open } = millPlan, bay = length / millPlan.bays;
+  for (const name of ["south", "north"])
+    for (let j = 0; j < millPlan.bays; j++) {
+      const u = (j + 0.5) * bay, side = name === "south" ? -1 : 1;
+      if (!open[name].includes(j)) assert(!clear([u, side * (half - 1)], [u, side * (half + 1)]) && !world.valid(...at([u, side * half])), `A wall to walk through at ${name} ${j}`);
+    }
+  for (const { name, box: [w, e, n, m] } of solids)
+    for (const f of [0.02, 0.5, 0.98]) assert(!world.valid(...at([w + (e - w) * f, (n + m) / 2])), "One walks through the " + name);
+  for (const { name, box: [w, e, n, m] } of holes) assert(!world.valid(...at([(w + e) / 2, (n + m) / 2])), "One walks over the " + name);
+  for (const { name, solid, box: [w, e, n, m] } of millPlan.traps) assert.equal(world.valid(...at([(w + e) / 2, (n + m) / 2])), !solid, "The walk at the " + name);
+  assert(!clear([60.8, 4.4], [63.4, 4.4]), "One walks out by the lumber hatch");
+  // From the wharf by steps of a hand's breadth to all that can be reached.
+  const step = 0.12, key = (i, j) => i + "," + j, from = [Math.round(54 / step), Math.round(-19.6 / step)];
+  const seen = new Map([[key(...from), from]]), queue = [from];
+  for (const [i, j] of queue)
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const next = [i + a, j + b], p = next.map((v) => v * step), k = key(...next);
+      if (seen.has(k) || p[0] < -3 || p[0] > 64 || p[1] < -21 || p[1] > 15 || !world.clear(...at([i * step, j * step]), ...at(p))) continue;
+      seen.set(k, next);
+      queue.push(next);
+    }
+  const reached = queue.map((q) => q.map((v) => v * step));
+  for (const { id, at: [u, v, z] } of stations) {
+    assert(world.valid(...at([u, v])) && Math.abs(level([u, v]) - z) < 0.01, "No footing at " + id);
+    assert(reached.some(([a, b]) => Math.hypot(a - u, b - v) < 0.1), "No way on foot to " + id);
+  }
+  const [u, v] = [(bridge.s[0] + bridge.s[1]) / 2, (bridge.platform[0] + bridge.platform[1]) / 2];
+  assert(Math.abs(level([u, v]) - bridge.top) < 0.01 && clear([u, -1.5], [u, 4.2]), "The stile over the rolls");
+  // Nobody falls off the floor, neither at the gables nor from the open bays.
+  const edges = [[[60.8, 0], [63.4, 0]], [[1, 0], [-1, 0]], [[41, 6], [41, 8]], [[20, -9], [20, -10.4]], [[17.35, 6], [17.35, 8]]];
+  for (const [a, b] of edges) assert(!clear(a, b), "A drop at " + a);
+  assert(Math.abs(level([20, -12]) - deck) < 0.01 && Math.abs(level([20, -8])) < 0.01, "Wharf and gallery");
+  assert(hall.floors.length > 40 && reached.length > 20000);
+  // A double click lands on the planks.
+  const spot = at([25, -4]), plank = { distance: 1, point: { x: spot[0], y: millPlan.floor + 0.008, z: -spot[1] }, face: { normal: { y: 1 } } };
+  assert.deepEqual(landing(plank, world)?.map((q) => +q.toFixed(6)), spot.map((q) => +q.toFixed(6)));
+  console.log("Verified the walk through the mill to", stations.length, "stations");
+}
 // Pick through the walk camera, including the current lens and canvas offset.
 // A visible surface must agree with the walking model at that exact location.
 {
@@ -1573,7 +1620,7 @@ console.log(map.north.count, "Union Street buildings, both gates and yard access
   ].map(m => m[1]));
   for (const site of [...map.inventory, ...map.place.millPhases.early, ...Object.values(fitSites)])
     if (site.walk) named.add(site.walk);
-  for (const key of named) {
+  for (const key of named.add("mill").add("logslip")) {
     const place = findPlace(key, map);
     assert(place, "Unknown place " + key);
     if (place.photo) assert(photos.some(q => q.letter===place.photo), "Unknown photo for " + key);
@@ -2784,9 +2831,13 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
       assert(deck && Math.abs(terrain.height(x,y)-deck.point.y)<.045, "Harness walk "+along);
     }
   }
+  // The gables stand in their own years only.
+  const today=when.now;
+  when.set(BEFORE);
   for(const s of map.place.millPhases.early){
     for(const [x,y] of s.parts) assert(!early.valid(x,y),s.id+" missing wall");
   }
+  when.set(today);
   const heightAt=(u,v)=>early.height(...uv(u,v));
   assert(Math.abs(heightAt(85.4,-30)+54.55)<.01,"High ground at shed sill");
   for(const [key,[end,letter,via]] of Object.entries(pointTrips)){

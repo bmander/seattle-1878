@@ -75,7 +75,7 @@ export function photosAtSpot(photos,spot,geometries) {
     const frame = frameSpot(photo,spot);
     if (!frame) return;
     matches.push({ photo, index, ...frame,
-      detail:sizes[photo.letter][0]/frame.width,
+      detail:(photo.size ?? sizes[photo.letter])[0]/frame.width,
       obscured:sightlineBlocked(geometries,photo,spot) });
   });
   return matches.sort((a,b) => a.obscured-b.obscured || b.detail-a.detail);

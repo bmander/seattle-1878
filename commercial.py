@@ -165,14 +165,15 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
    L(paint,(X,Y,h-.95),(X,Y+.83,h-.02),.061,None,4)
    t.chunk(X,Y,0)
   B(4,x+w/2,Y-.1,h-.05,w,.12,.09)
- for side,u,e,reach in [('E',9.53,33.04,3.04),('W',-11.15,33.44,2.25)]:
-  awning(side,u,11.5,e,-51.24,reach,8,4)
+ for key,side,u,e,reach in [('S104','E',9.53,33.04,3.04),('S105','W',-11.15,33.44,2.25)]:
+  with t.owners.of(key):awning(side,u,11.5,e,-51.24,reach,8,4)
  from fit_storefronts import fronts, bank_return
  from building import described  # it needs this module's frame
  measured=described('Commercial Street')
  for row in lots:
   key,side,wall,s,e,d,top,n,bays,paint,name,*_=row
   if key in [one.key for one in measured]:continue
+  t.owners.start(key)
   rand=Random(int(key[1:]))
   def pane():return rand.choice([6,6,6,6,6,8,9,10,11])
   u,v,rot,w=front(row,cp)
@@ -231,6 +232,7 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
    lettering('DEXTER HORTON & CO.',c,y-.577,z+4.78,8.14,.55)
    t.fittings.end()
    t.fittings.runs[key]['addition']=bank_return(t,x,y,z,glass)
+   t.owners.stop()
    continue
   unit=w/bays
   for j in range(bays+1):
@@ -282,6 +284,7 @@ def build(t,frame,register,barrier,lettering,glass,entry,cornice,cp):
        for k in (1,2):B(16,X,y-.1-.16*(3-k),z-.75,1.7,.32*(3-k),.75-.18*k)
      elif key=='R267' and level:glass(X,y-.09,-44.35+(level-1)*3.62,.87,2.15,pane(),trim)
      else:glass(X,y-.08,z+level*H+.69,1.1,2.06,pane(),trim)
+  t.owners.stop()
  for one in measured:
   one.place(t,register,barrier)
  # The flagpole at the peak of the gabled house on Washington.

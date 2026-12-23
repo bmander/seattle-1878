@@ -1,6 +1,8 @@
 // The two frontages occupy the same lots. Their dates do not fix the
 // street grade. Cache one surface for each combination on tile decode.
 export const GABLES = 1, LOWER = 2;
+// Before this year the early gables stood, and links to them open on the date of photograph P.
+export const FRONTAGE = 1873, BEFORE = 1872.5;
 export function millSettings(params, district) {
   const site = params.get("site");
   return {
@@ -13,7 +15,7 @@ export function millSettings(params, district) {
 export function millPhase(pose, checked, photoLow) {
   const j = pose.photo?.j;
   const comparison = j === 28 || j === 18; // Lava Beds P and the view across the livery AV
-  const early = pose.photo ? comparison && checked : pose.earlyMill;
+  const early = pose.photo && !pose.photo.later ? comparison && checked : pose.earlyMill;
   const low = comparison ? (photoLow ?? (j === 28)) : pose.lowGrade;
   return (early ? GABLES : 0) | (low ? LOWER : 0);
 }

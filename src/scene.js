@@ -8,15 +8,19 @@ import { horizon, wharfSkyline } from "./horizon.js";
 import { builtLater } from "./beacon.js";
 import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";
+import { clearing, trench } from "./clearing.js";
 import * as T from "three";
 import { gunzipSync } from "fflate";
 import { vertex, fragment, finish } from "./shaders.js";
+import { felling, lives } from "./lives.js";
+import { when } from "./time.js";
 
 export const world = ([x, y, z]) => new T.Vector3(x, z, -y);
-function batch(pos, attrs, indices, material) {
+function batch(pos, attrs, indices, material, owners) {
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.BufferAttribute(pos, 3));
   geometry.setAttribute("ink", new T.BufferAttribute(attrs, 4));
+  if (owners) geometry.setAttribute("owner", new T.BufferAttribute(owners, 1));
   if (indices) geometry.setIndex(new T.BufferAttribute(indices, 1));
   geometry.computeBoundingSphere();
   return new T.Mesh(geometry, material);
@@ -24,9 +28,11 @@ function batch(pos, attrs, indices, material) {
 
 // File layout: metadata line, then byte planes of quantized positions, material,
 // two window coordinates, ambient visibility and signed delta triangle indices.
-export function decode(bytes, meta, scene, material) {
+// Parts of the town end with two planes of owners, each as its step from the one
+// before. Those of the campus come from the index, as runs.
+export function decode(bytes, meta, scene, material, runs = {}) {
   let offset = bytes.indexOf(10) + 1;
-  for (const { origin, step, count: n, indices: k, name } of meta.parts) {
+  for (const { origin, step, count: n, indices: k, name, owners } of meta.parts) {
     const pos = new Float32Array(3 * n),
       attrs = new Uint8Array(4 * n),
       idx = new Uint32Array(k);
@@ -48,7 +54,16 @@ export function decode(bytes, meta, scene, material) {
       idx[i] = index;
     }
     offset += k * 4;
-    const mesh = batch(pos, attrs, idx, material);
+    let own = null;
+    if (owners) {
+      own = new Uint16Array(n);
+      for (let i = 0, now = 0; i < n; i++) own[i] = now += bytes[offset + i] | (bytes[offset + n + i] << 8);
+      offset += 2 * n;
+    } else if (runs[name]) {
+      own = new Uint16Array(n);
+      for (let i = 0, at = 0; i < runs[name].length; i += 2) own.fill(runs[name][i], at, (at += runs[name][i + 1]));
+    }
+    const mesh = batch(pos, attrs, idx, material, own);
     mesh.name = name;
     if (meta.lift) mesh.userData.lift = meta.lift;
     scene.add(mesh);
@@ -61,10 +76,13 @@ function woodland(trees, material, scene, near = false) {
   let seed = 1847;
   const rand = () => (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296;
   let pos = [],
-    colors = [];
+    colors = [],
+    rows = [];
   const flush = () => {
     if (!pos.length) return;
     const mesh = batch(new Float32Array(pos), new Uint8Array(colors), null, material);
+    felling.own(mesh.geometry, rows.map(([x, y, first], i) => [x, y, (rows[i + 1]?.[2] ?? pos.length / 3) - first]), !near);
+    rows = [];
     mesh.name = "Woodland";
     scene.add(mesh);
     pos = [];
@@ -85,6 +103,7 @@ function woodland(trees, material, scene, near = false) {
       flush();
       tile = next;
     }
+    rows.push([x, y, pos.length / 3]);
     const brush = kind === "Brush",
       conifer = kind.startsWith("Fir") || kind === "Evergreen";
     const h = s * (conifer ? 20 : brush ? 1.3 : 10),
@@ -185,7 +204,7 @@ function timber(rows, material, scene) {
     }
   }
   if (!pos.length) return;
-  const mesh = batch(new Float32Array(pos), new Uint8Array(colors), null, material);
+  const mesh = batch(new Float32Array(pos), new Uint8Array(colors), null, material, new Uint16Array(pos.length / 3).fill(lives.number("stumps")));
   mesh.name = "Stumps and logs";
   scene.add(mesh);
 }
@@ -202,10 +221,10 @@ function planting(rows, material, scene, near = false) {
     squares.get(key).push(row);
   }
   for (const square of squares.values()) {
-    const pos = [], inks = [], index = [];
+    const pos = [], inks = [], index = [], rows = [];
     const point = (x, y, z, ...ink) => (pos.push(x, z, -y), inks.push(...ink), pos.length / 3 - 1);
     for (const [kind, x, y, z, h, turn] of square) {
-      const foot = z - 0.18;
+      const foot = z - 0.18, first = pos.length / 3;
       const look = Math.floor(Math.abs(x * 17 + y * 31)) % 8, vary = Math.abs(x * 3.7 + y * 1.3) % 1;
       if (h > 2.7) {
         const r = Math.min(0.29, h * 0.015), top = foot + h * 0.36;
@@ -225,8 +244,10 @@ function planting(rows, material, scene, near = false) {
         point(x - u, y - v, top, m, 0, 255, ao);
         index.push(p, p + 1, p + 2, p, p + 2, p + 3);
       }
+      rows.push([x, y, pos.length / 3 - first]);
     }
     const mesh = batch(new Float32Array(pos), new Uint8Array(inks), new Uint32Array(index), material);
+    felling.own(mesh.geometry, rows, !near);
     mesh.name = "Plants";
     scene.add(mesh);
   }
@@ -243,12 +264,21 @@ function nearWood(stock, stand, material, scene) {
   }
   group.name = "Near trees";
   scene.add(group);
-  let at = "";
+  let at = "", version = 0;
   return (eye) => {
     group.visible = !!eye;
     if (!eye) return stand.value.set(0, 0, 0, 0);
     const i = Math.floor(eye.x / size), j = Math.floor(eye.y / size);
     stand.value.set((i - 2) * size, (j - 2) * size, (i + 3) * size, (j + 3) * size);
+    if (version !== felling.version) {
+      at = "";
+      version = felling.version;
+      for (const [key, square] of built) {
+        for (const mesh of square.children) mesh.geometry.dispose();
+        group.remove(square);
+        built.delete(key);
+      }
+    }
     if (at === i + "," + j) return;
     at = i + "," + j;
     const wanted = new Set();
@@ -271,6 +301,8 @@ function nearWood(stock, stand, material, scene) {
 
 export function createViewer(canvas, compressed, shore, ranges, probe, roads, slope, city) {
   const strandBounds = city.strand.bounds;
+  lives.load(city);
+  felling.load(city);
   const renderer = new T.WebGLRenderer({
     canvas,
     powerPreference: "low-power",
@@ -297,6 +329,9 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     fragmentShader: fragment,
     uniforms: {
       ...headlamp,
+      ...lives.uniforms,
+      ...clearing,
+      ...trench,
       seaPass: { value: 0 },
       pine: { value: null },
       hardwood: { value: null },
@@ -315,7 +350,6 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
       schoolCut: { value: false },
       plummerCut: { value: false },
       yardLater: { value: false },
-      view: { value: 0 },
       yardStore: { value: false },
       bankAO: { value: false },
       streetCut: { value: 0 },
@@ -326,7 +360,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     },
     side: T.DoubleSide,
   });
-  decode(bytes, meta, scene, material);
+  decode(bytes, meta, scene, material, city.campusOwners);
   // Campus trees that the wharf panoramas do not show, from trees.json.
   const cut = new Map(city.campusCuts.map(([x, y, s]) => [`${x},${y}`, s]));
   const kept = meta.trees.map(([k, x, y, z, s, ...r]) => [k, x, y, z, s * (cut.get(`${x},${y}`) ?? 1), ...r]).filter((q) => q[4] > 0);
@@ -344,7 +378,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   const plants = city.foliage.filter(([kind]) => !WOOD.includes(kind));
   planting(plants.filter(close), material, scene);
   timber(city.foliage.filter(([kind]) => WOOD.includes(kind)), material, scene);
-  const { render: landscape, slopes, cover, ground, stand, stock } = horizon(
+  const { scene: far, render: landscape, slopes, cover, ground, stand, stock } = horizon(
     shore, ranges, probe, material.uniforms, slope, city, plants.filter(p => !close(p)));
   scene.add(...cover);
   terrain.outland = ground;
@@ -419,13 +453,15 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     camera.zoom = pose.walk && !pose.photo ? (pose.zoom ?? 1) : 1;
     camera.clearViewOffset();
     camera.aspect = canvas.clientWidth / (canvas.clientHeight || 1);
+    // The later photographs show the town of their date, as the walk does.
+    const shot = pose.photo?.later ? null : pose.photo;
     const panorama =
-      pose.y > 88 ||
+      pose.y > 88 || pose.photo?.later ||
       [74, 79, 22, 75, 13, 14, 16, 12, 20, 27, 56, 90, 23, 25, 44, 47, 58, 18, 28, 30, 35, 17, 76, 10, 57, 42].includes(
         pose.photo?.j,
       );
 
-    slopes(pose.photo);
+    slopes(shot, when.now);
     thicket(pose.walk && !pose.photo && !pose.overhead ? pose : null);
     material.uniforms.visibility.value = pose.photo
       ? panorama
@@ -440,8 +476,8 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     material.uniforms.schoolCut.value =
       !!pose.photo?.crop?.schoolCut && document.getElementById("cutaway").checked;
     material.uniforms.plummerCut.value = pose.photo?.letter === "AX" && document.getElementById("cutaway").checked;
-    material.uniforms.yardLater.value = builtLater(pose.photo);
-    material.uniforms.view.value = !pose.photo ? 0 : pose.photo.letter === "W" ? 1 : 2;
+    material.uniforms.yardLater.value = shot ? builtLater(shot) : when.now >= 1880;
+    material.uniforms.view.value = !shot ? 0 : shot.letter === "W" ? 1 : 2;
     material.uniforms.yardStore.value = pose.photo?.letter === "AQ";
     material.uniforms.bankAO.value = pose.photo?.letter === "AO";
     material.uniforms.streetCut.value = document.getElementById("cutaway").checked
@@ -467,7 +503,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
       // AP looks past the houses on Commercial and Jackson that Glover draws at
       // its camera. B is older than the high stores on Front and was taken behind
       // them. G and R were taken in upper rooms of the shops. AR is older than the shed below it.
-      camera.near = q.letter === "AP" ? 36 : q.letter === "B" ? 40 : q.letter === "F" || q.letter === "S" ? 4 : q.letter === "G" ? 1.2 : q.letter === "R" ? 6 : cut ? near[q.j] ?? (material.uniforms.schoolCut.value ? 18 : 0.15) : 0.15;
+      camera.near = q.later ? (cut && q.near) || 0.15 : q.letter === "AP" ? 36 : q.letter === "B" ? 40 : q.letter === "F" || q.letter === "S" ? 4 : q.letter === "G" ? 1.2 : q.letter === "R" ? 6 : cut ? near[q.j] ?? (material.uniforms.schoolCut.value ? 18 : 0.15) : 0.15;
     } else if (pose.walk) {
       camera.near = 0.075;
       camera.position.set(pose.x, pose.z + 1.67, -pose.y);
@@ -511,6 +547,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     uniforms.margin.value = pose.overlook?.margin ?? 1;
     if (pose.overlook) uniforms.sheet.value.set(...pose.overlook.frame);
     cameras?.draw(!pose.walk || !!pose.photo || !!flight);
+    view.later?.update?.(pose, camera);
     // Leave the still picture at its full sharpness, as long as it is bent.
     const surface = moving && (software || !uniforms.bend.value) ? motionTarget : target;
     uniforms.capture.value = surface.texture;
@@ -561,5 +598,8 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     else delete material.defines.HEADLAMP;
     material.needsUpdate = true;
   }
-  return { headlight, material, poses, draw, develop, resize, scene, camera, renderer, terrain, software };
+  // The buildings of later/index.js join as view.later once they are made.
+  // felling.add takes a rule for trees that later buildings and clearings remove.
+  const view = { fell: felling.add, headlight, material, poses, draw, develop, resize, scene, far, camera, renderer, terrain, software, later: null };
+  return view;
 }

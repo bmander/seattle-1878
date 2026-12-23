@@ -1,4 +1,5 @@
 import survey from "../public/survey/controls.json" with { type: "json" };
+import later from "../later/photographs.json" with { type: "json" };
 import corrections from "../cameras.json" with { type: "json" };
 import { fromScene } from "./coords.js";
 import { projectPoint } from "./photoGeometry.js";
@@ -40,4 +41,7 @@ function corrected(q) {
   now.notes += " The buildings here have since been fitted to the photographs and the 1884 map, which moved this view or its marks.";
   return now;
 }
+// The photographs that the walk of 1878 was measured from.
 export const photos = survey.photos.map(corrected);
+// Those and the photographs of other years, which only serve as viewpoints.
+export const views = photos.concat(later.photos.map((q) => ({ ...q, later: true })));

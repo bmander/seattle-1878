@@ -53,7 +53,8 @@ export function trains(scene, place, height) {
     const train = { spec, build, line, loco, model, cars, carPivots: pivots, plain, heap, fine: null, fineHeap: null, trestle: 0, aboard: false, blocked: {}, far: 0, yaw: 0, points: [], loose: [], yard, works: null };
     if (yard) {
       yard.reset(loco);
-      all.add((train.works = yardModel(yard, material)).group);
+      // Not among the trains, since the tracks were there longer than these.
+      scene.add((train.works = yardModel(yard, material)).group);
     }
     for (const mesh of [model.group, ...(yard ? [] : cars)]) mesh.userData.train = train;
     return train;
