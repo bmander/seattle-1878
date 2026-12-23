@@ -16,6 +16,9 @@ id and what is to change, and marks the record as read:
     HL0124 s=1.5 bay=front:.25:1,right:.5:2 koch=7330,4402 n="Dwelling, 512 Terrace"
     HL0125 k=shed koch=no                        not drawn by Koch: built after him if the map has it
     HL0126 x="hatching of a cliff"               no building
+    HL0130 join=131,132 n="Boston Block"         one outline around all of them, the others go
+    HL0133 t=90 outline=[x,y,x,y,...]            an outline in the scene, t says where the front looks
+    new box=-304.6,-455.4,-270.9,-421.6 t=270    left, bottom, right, top on the map. Also resets a traced one
     HL0127 into=HL0126                           a part of another building: becomes a wing of it
     HL0128 ok                                    the draft is right
     new at=-312.5,40 size=12,20 turn=270 s=3 k=block w=brick built=1888.27,1890.95 gone=1893.5, koch=…
@@ -345,7 +348,12 @@ def chains():
             result[key][year] = lot
             for older in (1888, 1884):
                 if older < year and older not in result[key]:
-                    twin = same(lot, maps(older))
+                    if older == 1884 and year == 1893 and covered(1888, *lot['mid']):
+                        continue  # It would be on the map of 1888.
+                    # Nothing on the burnt ground outlived the fire.
+                    twin = None if year == 1893 and burnt(*lot['mid']) else same(lot, maps(older))
+                    if twin is not None and lot['kind'] != twin['kind']:
+                        twin = None
                     if twin is not None and (older, twin['n']) not in link:
                         link[older, twin['n']] = key
                         break
@@ -402,14 +410,14 @@ def drafts():
         if walls != 'frame':
             row['walls'] = walls
         if flat and len(lot['outline']) != 4:
-            row['outline'] = np.round(np.array(solid(lot['outline']).simplify(.3).exterior.coords)[:-1], 1).ravel().tolist()
-        wings = [w+[storeys, 'flat' if flat else roof, 'in'] for w in shape['wings']]
+            row['outline'] = fronted(np.array(solid(lot['outline']).buffer(.7, join_style=2).buffer(-.7, join_style=2).simplify(.8).exterior.coords)[:-1], shape['turn'])
+        wings = [w+[storeys, 'flat' if flat else roof] for w in shape['wings']]
         a, spot = radians(shape['turn']), np.array(shape['at'])
         def local(p):
             q = (np.array(p.exterior.coords)[:-1]-spot)@np.array([[cos(a), -sin(a)], [sin(a), cos(a)]])
             low, high = q.min(0), q.max(0)
             return [round(float(v), 1) for v in [*(low+high)/2, *(high-low)]]
-        wings += [local(p)+[1, 'flat' if flat else 'lean', 'in'] for p in lot['wings']]
+        wings += [local(p)+[1, 'flat' if flat else 'lean'] for p in lot['wings']]
         if wings:
             row['wings'] = wings
         if lot['porches']:
@@ -444,6 +452,27 @@ def settled(rows):
                 dropped.add(a_['n'])
     gone = {id(made[n]['row']) for n in dropped}
     return [r for r in rows if id(r) not in gone]
+
+
+def fronted(outline, turn):
+    """A flat outline, counterclockwise, that begins with the edge that looks where turn says."""
+    p = np.array(outline, float).reshape(-1, 2)
+    if np.dot(p[:, 0], np.roll(p[:, 1], -1))-np.dot(p[:, 1], np.roll(p[:, 0], -1)) < 0:
+        p = p[::-1]
+    d = np.roll(p, -1, 0)-p
+    a = radians(turn)
+    # The front looks along (sin a, -cos a), the outside of an edge is on its right.
+    i = int((d[:, 1]*sin(a)+d[:, 0]*cos(a)).argmax())
+    return np.round(np.roll(p, -i, 0), 1).ravel().tolist()
+
+
+def boxed(outline, turn):
+    """at and size of an outline in the frame of turn."""
+    p, a = np.array(outline, float).reshape(-1, 2), radians(turn)
+    m = np.array([[cos(a), -sin(a)], [sin(a), cos(a)]])
+    q = p@m
+    low, high = q.min(0), q.max(0)
+    return np.round(m@((low+high)/2), 1).tolist(), np.round(high-low, 1).tolist()
 
 
 def districts():
@@ -571,6 +600,21 @@ def value(key, text):
     return json.loads(text) if text[:1] in '[{' else text
 
 
+def quarter(row, q):
+    """Give a record the front q quarter turns further. The building itself stays as it is."""
+    a = -q*pi/2
+    if q % 2:
+        row['size'] = row['size'][::-1]
+    for part in ('wings', 'porches'):
+        for w in row.get(part, []):
+            u, v = w[:2]
+            w[0], w[1] = round(u*cos(a)-v*sin(a), 1), round(u*sin(a)+v*cos(a), 1)
+            if q % 2:
+                w[2], w[3] = w[3], w[2]
+                if part == 'wings' and len(w) > 6:
+                    w[6] = 'across' if w[6] == 'in' else 'in'
+
+
 def patch(name, lines):
     rows = read(name)
     index = {r['id']: r for r in rows}
@@ -619,12 +663,46 @@ def patch(name, lines):
                 a, b = radians(target['turn']), radians(row['turn']-target['turn'])
                 dx, dy = np.subtract(row['at'], target['at'])
                 w, d = row['size'] if abs(cos(b)) > .7 else row['size'][::-1]
-                target.setdefault('wings', []).append([round(dx*cos(a)+dy*sin(a), 1), round(dy*cos(a)-dx*sin(a), 1), w, d, row['storeys'], row['roof'], row.get('ridge', 'in')])
+                target.setdefault('wings', []).append([round(dx*cos(a)+dy*sin(a), 1), round(dy*cos(a)-dx*sin(a), 1), w, d, row['storeys'], row['roof']]+([row['ridge']] if 'ridge' in row else []))
                 row['x'] = 'part of '+target['id']
                 continue
+            if k == 'box':
+                l, b, r, t = value('at', text)
+                row['at'] = [round((l+r)/2, 1), round((b+t)/2, 1)]
+                row['size'] = [round(q, 1) for q in ((r-l, t-b) if round(row['turn']/90) % 2 == 0 else (t-b, r-l))]
+                row.pop('outline', None)
+                row.pop('wings', None)
+                row.pop('porches', None)
+                continue
+            if k == 'join':
+                others = [index.get(t if t[:2].isalpha() else f'{prefix}{int(t):04d}') for t in text.split(',')]
+                if None in others:
+                    print(f'line {n}: cannot join {text}')
+                    continue
+                whole = unary_union([solid(p).buffer(.9, join_style=2) for r in [row, *others] for p in rings(r)]).buffer(1.2, join_style=2).buffer(-2.1, join_style=2)
+                if whole.geom_type != 'Polygon':
+                    print(f'line {n}: the parts of {row["id"]} do not touch, the largest is kept')
+                    whole = max(whole.geoms, key=lambda g: g.area)
+                row['outline'] = fronted(np.array(Polygon(whole.exterior).simplify(1).exterior.coords)[:-1], row['turn'])
+                row['at'], row['size'] = boxed(row['outline'], row['turn'])
+                row.pop('wings', None)
+                for r in others:
+                    r['x'], r['read'] = 'part of '+row['id'], 1
+                continue
+            if k == 'turn' and row.get('size'):
+                # 90 for a house at 88.4 only says which side is the front: it keeps its angle.
+                q = round((value(k, text)-row['turn'])/90) % 4
+                if abs((value(k, text)-row['turn']-90*q+180) % 360-180) < 20:
+                    text = str(round((row['turn']+90*q) % 360, 1))
+                    if q and 'outline' not in row:
+                        quarter(row, q)
             row[k] = value(k, text)
-            if k == 'turn' and 'wings' in row:
-                pass
+            if k == 'outline':
+                row['outline'] = fronted(row['outline'], row['turn'])
+                row['at'], row['size'] = boxed(row['outline'], row['turn'])
+            if k == 'turn' and 'outline' in row:
+                row['outline'] = fronted(row['outline'], row['turn'])
+                row['at'], row['size'] = boxed(row['outline'], row['turn'])
             if k == 'koch':
                 if row['built'][1] is None or row['built'][1] > KOCH:
                     row['built'][1] = KOCH

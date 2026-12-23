@@ -85,7 +85,7 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 | `storeys` | halves have rooms in the roof. `basement` true for a high one |
 | `wall`, `rise` | metres of wall above the floor and of roof above the eave, when known |
 | `roof` | gable, hip, flat, mansard, lean, cross (gables on four sides), pyramid, monitor, sawtooth, barrel, cone |
-| `ridge` | in (gable to the front) or across |
+| `ridge` | in (gable to the front) or across. Default: along the longer side, both for the main block and for wings |
 | `floor` | elevation of the ground floor, otherwise from the ground under it |
 | `piles` | true: stands on piles over water or a gulch |
 | `porch` | full, door, wrap, none. `balcony` true for an upper gallery |
