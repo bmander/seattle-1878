@@ -327,6 +327,8 @@ def house(t,n):
             for j in [-1,1]:
                 opening(west,Y+j*w*.239,floor+.66+k*(e-floor)/2,.9,1.59)
         opening(west,Y,floor+.03,.925,2.14,door=True)
+        # Trees hide the foot of this wall in F and S. The steps are a guess.
+        if n==11:stairs(west,Y,1.2)
     for k in range(2 if two else 1):
         for j in (.39,.74):
             opening(west+d*j,south,floor+.69+k*(e-floor)/2,.84,1.5,True,lit=(j==.39 and n in (11,71)))

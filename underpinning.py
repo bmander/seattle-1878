@@ -35,6 +35,24 @@ def bank(x, y):
     return under(x, y)
 
 
+def daylight(x, y, sill, head):
+    """The sill and head of a window that the bank would cover. The sill comes
+    out of the ground, and where too little is left there is no window."""
+    g = bank(x, y)
+    if g is None or g < sill-.1:
+        return sill, head
+    return (g+.16, head) if head-g-.16 > .65 else None
+
+
+def doorway(x, y, sill, high, most):
+    """The sill and height of a door that the bank would cover. It opens on the
+    ground, and stays below the eave."""
+    g = bank(x, y)
+    if g is None or g < sill+.12:
+        return sill, high
+    return g+.06, min(high, most-g-.06)
+
+
 def outline(body, others=(), out=.35):
     """Places just outside the walls of a block, without those inside another."""
     (l, r), (a, b) = body['x'], body['y']
