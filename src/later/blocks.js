@@ -1,7 +1,7 @@
 // Business: stores with false fronts, blocks of brick, brick hotels and warehouses.
 import { corners, grow } from "./build.js";
 import { SIDES, masses } from "./plan.js";
-import { chimneys, extras, porchesOf, scheme, wallKind } from "./houses.js";
+import { chimneys, extras, mansardWindows, porchesOf, scheme, wallKind } from "./houses.js";
 
 const SHOPFRONT = ["bottle", "maroon", "cream", "brown", "slate", "olive", "white"];
 // The side of the building that an edge of its outline belongs to.
@@ -36,8 +36,9 @@ export function store(kit, p) {
   const look = { trim, roof: rand() < 0.15 ? "tinroof/tin" : "roof/shingle", porch: "none", porchStyle: "plain", rails: false, deep: 2.4 };
   const f = (look.facade = kit.facade({ on: wallKind(r), paint, trim, corners: true, window: rand() < 0.5 ? "sash" : "tall", foot: "boards", lit: 0.55, storeys: p.whole, first: p.low }));
   const iron = rand() < 0.5 ? trim : kit.pick(SHOPFRONT);
+  p.main.flush = "front";
   const blocks = masses(p, { skin: look.roof, trim, over: 0.22 }), m = blocks[0];
-  const tall = m.high + Math.max(0.9, Math.min(2.2, (m.roof === "gable" && m.ridge === "in" ? m.rise * 0.8 : 1.1)));
+  const tall = m.high + Math.max(0.9, Math.min(3, (m.roof === "gable" && m.ridge === "in" ? m.rise * 0.92 : 1.1)));
   const wide = q.w, n = Math.max(1, Math.round(wide / 2.6));
   kit.body(blocks, { dress: (s) => {
     if (s.mass === m && s.side === "front") return null;
@@ -149,6 +150,7 @@ export function block(kit, p) {
     const blocks = masses(p, { skin: p.roof === "flat" ? "tarroof/tar" : "roof/shingle", trim: wood ? trim : paint, parapet, over: 0.3 });
     look.blocks = blocks;
     kit.body(blocks, { dress: (s) => dressed(s.side, s.long, s.mass) });
+    mansardWindows(kit, blocks[0], plain, p.party);
     for (const e of edges) if (facing(e.side) && !p.party.has(e.side)) seenFront.push(e);
   }
   const crown = { romanesque: "corbel", italianate: "bracket", castiron: "bracket", plain: "corbel" }[style], metal = style === "plain" || style === "romanesque" ? (on === "brick" ? "brick/" + paint : "ashlar/" + paint) : "plain/" + trim;
@@ -171,12 +173,13 @@ export function block(kit, p) {
   if (text && !arcade && r.sign) kit.sign(text, ...inset(front, 0.12), p.low - 0.56, 0.5, {});
   // Oriels over the shops, two or three floors high.
   const oriels = r.bays ?? (!r.outline && p.whole > 2 && front.long > 9 && style !== "castiron" && rand() < 0.25 ? [["front", 0.22, p.whole - 1], ["front", 0.78, p.whole - 1]] : []);
+  const sheet = wood ? paint : kit.pick([trim, "maroon", "tan", "bottle", "brown"]);
   for (const [side, t, n = 1] of oriels) {
     const e = edges.find((e) => e.side === side);
     if (!e) continue;
     const at = [e.a[0] + (e.b[0] - e.a[0]) * t, e.a[1] + (e.b[1] - e.a[1]) * t], k = Math.min(n, Math.max(1, p.whole - 1));
     const h = Math.min(high - p.low - 0.2, k * ((high - p.low) / Math.max(1, p.whole - 1)) - 0.2);
-    if (p.whole > 1) kit.bay(at, side, { from: p.low + 0.15, high: h, storeys: k, wide: 2.9, out: 0.8, facade: { ...street, on: wood ? "clapboard" : "plain", paint: wood ? paint : trim, window: "sash", top: "sash", first: h / k, lit: 0.4 }, trim, skin: "tinroof/tin", rise: 0.4 });
+    if (p.whole > 1) kit.bay(at, side, { from: p.low + 0.15, high: h, storeys: k, wide: 2.9, out: 0.8, facade: { ...street, on: wood ? "clapboard" : "plain", paint: sheet, trim: wood ? trim : sheet, window: "sash", top: "sash", first: h / k, lit: 0.4 }, trim, skin: "tinroof/tin", rise: 0.4 });
   }
   extras(kit, { ...p, r: { ...r, bays: [] } }, look.blocks ?? masses(p, { parapet }), { ...look, facade: { ...street, ground: "same" }, roof: "slateroof/slateroof" });
   const list = seenFront.length ? seenFront : [front];
