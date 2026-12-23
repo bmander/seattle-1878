@@ -130,3 +130,8 @@ The estimates exclude individual barriers, reflections, weather gradients
 and masking. Playback adds soft reflections and a generic binaural head
 response. Loud sounds are compressed to protect headroom. Device volume
 sets actual listening levels. Never try to reproduce industrial SPL by ear.
+
+LOCOMOTIVES
+The three engines that can be driven are not recordings. The walk computes
+their exhaust, whistle, bell, wheels, valves and fire while you drive, in
+src/engineVoice.js. Pitch, loudness and tone are estimates.

@@ -728,7 +728,7 @@ for (const [kind, x, y] of map.foliage)
 {
   const spots = [[400,-90,"First Hill","Near Eighth & Seneca"],[172,-230,"First Hill","Near Sixth & Madison"],[-420,1200,"Belltown","Near Second & Wall"],
     [140,-1700,"Beacon Hill","South-east of South Sixth & Main"],[281,1000,"Woods toward Lake Union","North-east of Fifth & Lenora"],
-    [-600,372.3,"Waterfront","South of West & Virginia"],[-400,326.8,"Waterfront","Near Front & Pike"],
+    [-600,290,"Waterfront","South-west of Front & Pike"],[-400,296.3,"Waterfront","Near Front & Pike"],
     [-572.4,-545,"Waterfront","West of Commercial & Washington"],[-462,-600,"Waterfront","Near Commercial & Washington"],
     [-333,-340,"Waterfront","Near Front & Marion"],[-462,-925,"South peninsula","Near South Second & King"],
     [-209,540,"Denny Hill","Near Second & Stewart"],[-30,-20,"University Hill","Near Fourth & Seneca"]];
@@ -794,7 +794,7 @@ for (const [kind, x, y] of map.foliage)
   };
   feet(stitch(relief, map));
   feet(slope);
-  assert(world.clear(-325.4, 324.5, -477.9, 330) && world.clear(-478.1, 330, -730, 412), "The coal track is one walk from Front to its end");
+  assert(world.clear(-325.4, 324.5, -401.4, 295.8) && world.clear(-401.4, 295.8, -439, 281.6) && world.clear(-439, 281.6, -608, 290.4), "The coal track is one walk from Front to its end");
   assert(world.clear(-330, -318, -324, -316) && world.clear(-333, -323, -333, -334), "Way down to the beach at Marion");
   console.log("Verified the walk beyond the surveyed town,", houses, "buildings, step at its edge", worst.toFixed(3));
 }
@@ -1451,7 +1451,7 @@ for(const q of photos){
 }
 console.log('Verified all '+photos.length+' camera funnels and cropped photographic overlays on desktop and mobile.');
 
-assert.equal(photos.map((p) => p.letter).join(""), "ABCDEFGHIJKLMNOPQRSTUVWXYZAAABACADAEAFAGAHAIAJAKALAMANAOAPAQARASATAUAVAWAXAYAZBA");
+assert.equal(photos.map((p) => p.letter).join(""), "ABCDEFGHIJKLMNOPQRSTUVWXYZAAABACADAEAFAGAHAIAJAKALAMANAOAPAQARASATAUAVAWAXAYAZBABB");
 // The road should sit about one floor above the wharf. Check the
 // actual rendered terrain against the runtime collision surface.
 for (const q of photos.filter((q) => ["C", "E"].includes(q.letter))) {
@@ -2476,7 +2476,7 @@ for (const q of photos) {
       w = (1 - v.y) / 2;
     assert(Math.hypot(u - fit[0], w - fit[1]) < 1e-7);
     const err = 900 * Math.hypot(u - obs[0], (w - obs[1]) / q.aspect);
-    if (!q.credit) errors.push(err);
+    if (!q.credit && !q.library) errors.push(err);
     // Three.js subfrustum and DOM overlay must agree after zooming and panning.
     const left = 0.27,
       top = 0.12,

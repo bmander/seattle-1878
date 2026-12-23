@@ -63,7 +63,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
   async function loadPhoto(photo) {
     const current=++request;
     scan.hidden=true;
-    scan.alt=photo.title+(photo.credit ? " · "+photo.credit : photo.localFit ? " by Theodore Peiser" : " from Viewfinder");
+    scan.alt=photo.title+(photo.credit || photo.library ? " · "+(photo.credit || photo.library) : photo.localFit ? " by Theodore Peiser" : " from Viewfinder");
     scan.src="survey/"+photo.j+".jpg";
     try {
       await scan.decode();
@@ -302,6 +302,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
       ? (p.modeled ? "Modeled feature" : "Reference only") + " · " + p.err.toFixed(1) + " px error"
       : q.marks.length + " measurements · " + q.rms.toFixed(2) + " px RMS";
     if (q.credit) $("metric").textContent = p ? "Local fit · "+p.err.toFixed(1)+" px error" : q.marks.length+" local picks · "+q.rms.toFixed(1)+" px RMS";
+    else if (q.library) $("metric").textContent = p ? "Local fit · "+p.err.toFixed(1)+" px error" : q.marks.length+" local picks · "+q.rms.toFixed(2)+" px RMS";
     else if (!p && q.localFit) $("metric").textContent = "30 local image picks · 1 Viewfinder anchor";
     if (!p) {
       if(wharfSite || hillside) {
@@ -642,6 +643,9 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     if(q.credit) {
       $("pn").textContent=q.letter+"   /   Local camera fit · date uncertain";
       $("station").textContent=q.credit+" ↗";
+    } else if(q.library) {
+      $("pn").textContent=q.letter+"   /   "+q.dated[0].toUpperCase()+q.dated.slice(1)+" · local camera fit";
+      $("station").textContent=q.library+" ↗";
     } else if(q.localFit) $("pn").textContent="AP   /   circa 1880 · local camera fit";
     if(["AS","AT","AQ"].includes(q.letter)) $("pn").textContent=q.letter+"   /   Matching library print · "+(q.letter==="AQ"?"1883":"15 Oct 1880");
     $("station").href = link(q);

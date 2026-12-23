@@ -2,6 +2,7 @@ import { walkFov } from "./viewHash.js";
 import { photoLens, travel } from "./photoGeometry.js";
 import { roadStrips } from "./roads.js";
 import { streetField } from "./streetField.js";
+import { headlamp } from "./headlamp.js";
 import { horizon, wharfSkyline } from "./horizon.js";
 import { builtLater } from "./beacon.js";
 import { makeTerrain } from "./terrain.js";
@@ -294,6 +295,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     vertexShader: vertex,
     fragmentShader: fragment,
     uniforms: {
+      ...headlamp,
       seaPass: { value: 0 },
       pine: { value: null },
       hardwood: { value: null },
@@ -519,5 +521,17 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     uniforms.amount.value = pose.photo ? 0 : effect;
     renderer.render(pass, screen);
   }
-  return { material, poses, draw, resize, scene, camera, renderer, terrain, software };
+  // The lamp of the engine in use: a point and a direction in the scene. None puts it out.
+  // Without it the town keeps its old program, and so the same picture to the last bit.
+  function headlight(at, way, power = 1) {
+    const lit = !!at && power > 0;
+    if (lit) headlamp.headlight.value.set(at.x, at.y, at.z, power);
+    else headlamp.headlight.value.w = 0;
+    if (lit && way) headlamp.headway.value.copy(way).normalize();
+    if (lit === "HEADLAMP" in material.defines) return;
+    if (lit) material.defines.HEADLAMP = 1;
+    else delete material.defines.HEADLAMP;
+    material.needsUpdate = true;
+  }
+  return { headlight, material, poses, draw, resize, scene, camera, renderer, terrain, software };
 }

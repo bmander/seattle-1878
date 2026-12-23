@@ -1,4 +1,14 @@
 import * as T from "three";
+export const noise = `float hash(vec2 p){
+ vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);
+ return fract((q.x+q.y)*q.z);
+}
+float noise(vec2 p){
+ vec2 i=floor(p),f=fract(p);
+ f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
+}
+`;
 // Soft, wind-sheared plume. Align to the camera about the vertical only.
 export function plume(scene) {
   const mat = new T.ShaderMaterial({
@@ -20,16 +30,7 @@ export function plume(scene) {
  varying vec2 coord;
  varying float dist;
  uniform float drift;
- float hash(vec2 p){
-  vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);
-  return fract((q.x+q.y)*q.z);
- }
- float noise(vec2 p){
-  vec2 i=floor(p),f=fract(p);
-  f=f*f*(3.-2.*f);
-  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
- }
- void main(){
+ ${noise} void main(){
   float t=coord.y;
   vec2 p=coord*5.-vec2(0.,drift*.21);
   float n=noise(p)+.5*noise(p*2.1)+.25*noise(p*4.7)+.13*noise(p*9.8);

@@ -317,7 +317,7 @@ export function extend(terrain, info, phase=0) {
   function ground(x, y) {
     const planked = bridge(x, y);
     if (planked !== null) return planked;
-    if (x < -325 && y > 300 && y < 460) {
+    if (x < -325 && y > 265 && y < 345) {
       const deck = coalWharf(x, y);
       if (deck !== null) return deck;
     }
@@ -614,6 +614,8 @@ export function extend(terrain, info, phase=0) {
     }) || (boxes.get(here) ?? []).some((o) => within(x, y, o, 0.32));
   }
   function valid(x, y) {
+    // The trains stand wherever they were last driven to.
+    if (terrain.vehicles?.(x, y)) return false;
     const deck = ground(x, y);
     const pierHere = x < -360 && onPier(x, y);
     if (!pierHere && deck === null) {

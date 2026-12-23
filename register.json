@@ -7039,22 +7039,25 @@
   "district": "Denny Hill",
   "stage": "estimate",
   "controls": [],
-  "views": [],
-  "notes": "The Seattle Coal and Transportation Company brought Newcastle coal here from Lake Union on a narrow railway. A Peterson view of about 1876 shows the low deck, the trestle above it and the long bunker. The print of 1878 gives the place, the length and the bend. Accounts differ on whether shipworm brought it down in 1877 or it was given up in 1878. Its height and timbers are estimates.",
+  "views": [
+   "B",
+   "BB"
+  ],
+  "notes": "The Seattle Coal and Transportation Company brought Newcastle coal here from Lake Union on a narrow railway. B, a Peterson view of about 1876, shows the low deck, the trestle above it, the long bunker behind a steamer and part of the incline. BB shows the bare piles about 1881. The two together give the line, the bays and the heights: 173 m from the foot of the incline to the end of the bunker. The place is good to about 10 m across the line. The print of 1878 draws it farther north and longer, and gives only the crossing of Front and the arm at the outer end, which no photograph shows. Accounts differ on whether shipworm brought it down in 1877 or it was given up in 1878.",
   "parts": [
    [
-    -605.5,
-    371.5,
-    268.168,
+    -525.25,
+    286.1,
+    172.735,
     17,
-    5.96851
+    6.23106
    ],
    [
-    -720.044,
-    436.651,
+    -605.126,
+    316.803,
     10,
     36,
-    5.96851
+    6.23106
    ]
   ],
   "mesh": "town",
