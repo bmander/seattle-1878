@@ -63,8 +63,6 @@ function signs(meta, g) {
     });
     const m = new T.Mesh(new T.PlaneGeometry(w, h), mat);
     m.position.set(x, z, -y);
-    const u=.843391*(x+361.81)-.5373*(y+586.67), v=.5373*(x+361.81)+.843391*(y+586.67);
-    const nearerAV = u>4 && u<44 && v< -94 && v> -236 || u>53 && u<140 && v< -48 && v> -145;
     const laterMill = ["FURNITURE","WISCONSIN HOUSE","J. S. MAGGS · DENTIST","SADDLERY & HARNESS"].includes(title);
     const west = x < -320 && y > -550 && y < -450;
     const grocery = ["OCCIDENTAL GROCERY", "CARPENTER", "& JOBBING SHOP"].includes(title) && y < -617 && x < -300 && x > -330;
@@ -76,7 +74,7 @@ function signs(meta, g) {
       const cuts = g.children[0].material.uniforms;
       mat.uniforms.hiddenShop.value =
         !lives.alive(owner, lives.uniforms.year.value, cuts.view?.value > 0) ||
-        (nearerAV && cuts.acrossLivery.value) || (west && cuts.cutaway.value) || (grocery && cuts.grocery.value) ||
+        (west && cuts.cutaway.value) || (grocery && cuts.grocery.value) ||
         (cuts.streetCut.value > 0 && camera.position.distanceTo(m.position) < cuts.streetCut.value);
     };
     m.rotation.y = ({ E: 1, W: -1, S: 0, N: 2 }[o] * Math.PI) / 2 + rot;

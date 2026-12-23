@@ -22,7 +22,7 @@ export const fragment = `
 varying vec4 props;
 varying vec3 at;
 uniform int view;
-uniform bool yardLater,yardStore,cutaway,grocery,plummerCut,hillCut,schoolCut,bankAO,earlyMill,acrossLivery;
+uniform bool yardLater,yardStore,cutaway,grocery,plummerCut,hillCut,schoolCut,bankAO,earlyMill;
 uniform float streetCut, seaTime;
 uniform float visibility;
 uniform sampler2D pine,hardwood;
@@ -75,14 +75,6 @@ void main(){
  if(streetCut>0. && depth<streetCut && k!=41 && k!=43 && k!=45){
    bool retainingWall = k==22 && abs(at.x+325.)<.05 && at.y< -220.;
    if(!retainingWall && !(bankAO && k==46))discard;
- }
- // AV predates the high Brunswick and the group in the foreground
- // of P. Cut at the block edges so the street surface stays continuous.
- if(acrossLivery && k!=41 && k!=43 && k!=45 && k!=46 && k!=63){
-   vec2 d=at.xy-vec2(-361.81,-586.67);
-   vec2 p=vec2(dot(d,vec2(.843391,-.5373)),dot(d,vec2(.5373,.843391)));
-   if((p.x>4. && p.x<44. && p.y< -94. && p.y> -236.) ||
-      (p.x>53. && p.x<140. && p.y< -48. && p.y> -145.))discard;
  }
  // AD school study. Preserve the terrain so the base of the wall remains legible.
  if(schoolCut && k!=41 && k!=45 && (at.x < -100. || at.y < -177.5))discard;

@@ -52,7 +52,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     drag,
     selected = null,
     split = new URLSearchParams(location.search).get("split") === "1";
-  const cut = new Set([13, 14, 5, 56, 27, 10, 36, 4, 40, 66, 18, "plummer-west"]);
+  const cut = new Set([13, 14, 5, 56, 27, 10, 36, 4, 40, 66, "plummer-west"]);
   const frame = $("alignment"),
     port = $("viewport");
   const main = document.querySelector('main');
@@ -175,7 +175,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     }
     q.crop = { left, top, scale, schoolCut, stableCut, blockCut };
     $("occlusion").hidden = !cut.has(q.j) && !schoolCut && !blockCut;
-    if (q.j===18) $("hideLabel").textContent=blockCut ? "Clear foreground and the shops across the stable" : "Clear the shops across the stable";
+    if (q.j===18) $("hideLabel").textContent="Clear foreground";
     if (q.j===42) $("hideLabel").textContent=blockCut ? "Clear foreground before Masonic Hall" : "Hide blocks in front of school";
     Object.assign($("original").style, {
       width: scale * 100 + "%",
@@ -617,7 +617,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     $("occlusion").hidden = !cut.has(q.j) && !q.near;
     $("hideLabel").textContent = q.near ? "Clear what stands at the camera" :
       [13,14].includes(q.j) ? "Clear the later wharf at the camera" :
-      q.letter==="AR" ? "Clear the Moore house at the camera" : q.letter==="AX" ? "Hide the two street trees absent in this print" : q.j === 18 ? "Clear the shops across the stable" : q.j === 66 ? "Cut away the opposite shop" : [36, 4, 40].includes(q.j) ? "Cut away later buildings in front" : q.j === 42
+      q.letter==="AR" ? "Clear the Moore house at the camera" : q.letter==="AX" ? "Hide the two street trees absent in this print" : q.j === 66 ? "Cut away the opposite shop" : [36, 4, 40].includes(q.j) ? "Cut away later buildings in front" : q.j === 42
         ? "Hide blocks in front of school"
         : q.j === 10
           ? "Hide cupola frame and campus trees"
@@ -698,7 +698,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
   photos.forEach((q, i) => {
     const b = document.createElement("button");
     b.textContent = q.letter;
-    b.title = q.dated ? q.title + " · " + q.dated : q.title;
+    b.title = q.title + " · " + dates(q);
     b.setAttribute("aria-label", q.title);
     b.onclick = () => open(i);
     $("shots").append(b);

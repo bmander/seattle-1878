@@ -345,7 +345,6 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
       reach: { value: null },
       hillCut: { value: false },
       earlyMill: { value: false },
-      acrossLivery: { value: false },
       schoolCut: { value: false },
       plummerCut: { value: false },
       yardLater: { value: false },
@@ -467,7 +466,6 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
         ? 1
         : 0
       : pose.overhead ? 1 : T.MathUtils.smoothstep(pose.y, 88, 244);
-    material.uniforms.acrossLivery.value = pose.photo?.j === 18 && document.getElementById("cutaway").checked;
     material.uniforms.hillCut.value =
       [1, 21].includes(pose.photo?.j) && document.getElementById("cutaway").checked;
     material.uniforms.grocery.value =
