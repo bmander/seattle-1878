@@ -80,15 +80,20 @@ def through(m, p):
     return q[:, :2]/q[:, 2:]
 
 
+# A plane camera fitted once, to the ties of every district together.
+# Koch's view is no true perspective, and one fitted to downtown alone puts West Seattle behind the camera.
+PLANE = np.array([[1.29114, -1.25464, 7471.57],
+                  [-0.46174, -0.13759, 4383.55],
+                  [5.92401e-05, 6.19878e-05, 1.0]])
+
+
 class Tie:
     """A plane camera through the marked corners and a thin plate bent to meet them.
     The plate is laid over the print, where a metre far off counts for less than one near by."""
-    def __init__(self, rows=None, stiff=.004):
-        import cv2
+    def __init__(self, rows=None, stiff=.01):
         rows = ties() if rows is None else rows
         self.town, self.print = (np.array([r[k] for r in rows], float) for k in ('at', 'px'))
-        core = np.array([r['region'] in PLANE for r in rows])
-        self.plane = cv2.findHomography(self.town[core], self.print[core], cv2.RANSAC, 80)[0]
+        self.plane = PLANE
         self.back = np.linalg.inv(self.plane)
         flat = through(self.plane, self.town)
         self.bend = self.plate(flat/1000, self.print-flat, stiff)
@@ -113,13 +118,16 @@ class Tie:
     def place(self, q):
         """Places on the ground of pixels."""
         q = np.reshape(np.asarray(q, float), (-1, 2))
-        f = q-self.bend(q/1000)
-        for _ in range(40):
-            f = .3*f+.7*(q-self.bend(f/1000))
+        near = ((q[:, None]-self.print[None])**2).sum(2).argmin(1)
+        f = through(self.plane, self.town)[near]+q-self.print[near]
+        for _ in range(12):
+            gap = q-f-self.bend(f/1000)
+            east, south = ((self.bend((f+d)/1000)-self.bend((f-d)/1000))/2+d for d in np.eye(2))
+            turn = east[:, 0]*south[:, 1]-east[:, 1]*south[:, 0]
+            turn = np.where(abs(turn) < .05, .05, turn)
+            step = np.c_[gap[:, 0]*south[:, 1]-gap[:, 1]*south[:, 0], east[:, 0]*gap[:, 1]-east[:, 1]*gap[:, 0]]/turn[:, None]
+            f = f+step*np.minimum(1, 300/np.maximum(np.hypot(*step.T), 1e-9))[:, None]
         return through(self.back, f)
-
-
-PLANE = 'downtown', 'belltown', 'first hill', 'queen anne'
 
 
 @lru_cache(None)
