@@ -177,6 +177,33 @@
   "Third below S429 and S430": {"axis": -121.4, "half": 7.5, "ease": [5.5, 7], "ends": 8, "profile": [[-504, -32.0, 0.03], [-490, -32.1, 0.07], [-480, -32.0, 0.09], [-470, -31.7, 0.09], [-460, -31.4, 0.09], [-450, -31.0, 0.09], [-440, -30.4, 0.07], [-428, -29.7, 0.05]]}
  }
 },
+"cross_streets": {
+ "note": "Graded streets that climb from the bay, town.py. Without this the first estimate carried steps of 25 to 30 in 100 across them, just east of Third and again east of Fourth, where a bank beside the street or a lot had been drawn over the roadway too. Rows of the profile are [x, middle of the roadway, rise to the north per metre]. half, ease and ends are as under street_ends. The crossings are the heights printed on the Sanborn sheets. The axis is that of the survey unless a road gives its own. The lots and their banks keep their own ground.",
+ "roads": {
+  "Columbia": {"note": "S, of the summer of 1878, looks up the street. The edge of its north boardwalk climbs in one straight line from Front to beyond the middle of the second block. Ten picks along it lie within 0.8 m of a slope of 12 in 100, and a pale crossing at Third reads 86 ft, the height printed there. So the roadway climbs evenly, 11 in 100 from Front to Third and 14 in 100 from there, past the 130 ft printed at Fourth, to the lots beside the cottage S1305. Then it is nearly level to the 157 ft at Fifth, where the street ended in 1878, and joins the hillside. Above Third the photograph shows no more than the roofs beside the street, so the even slope there rests on the printed heights.",
+   "half": 9.3, "ease": [6, 4], "ends": 9,
+   "profile": [[-304, -48.95, 0.05], [-219, -39.45, 0.055], [-180, -35.2, 0.10], [-160, -32.95, 0.11], [-140, -30.75, 0.08], [-122, -28.8, 0.075], [-90, -24.4, 0.05], [-23.7, -15.4, 0.03], [36, -7.4, 0.02], [74, -7.1, 0.02], [88, -4.6, 0.02], [102, -0.4, 0.02], [112, 2.6, 0.02]]},
+  "Cherry": {"note": "R, of January 1880, shows a gentle first block, then one straight climb from Second to a crest at Fifth, a little easier at Third. In T the boardwalk on the north side is one straight line of 14.6 in 100 from Third to beyond Fifth, 1 to 2 m above the middle of the roadway given here. The crossings printed in 1888 and 1893 are 42, 70, 125 and 172 ft. At Third the photographs put the ground 1.8 m higher than the print, and the model follows them. Whether the grading was complete in May 1878 is not known.",
+   "half": 9.3, "ease": [6, 6], "ends": 9,
+   "profile": [[-232, -43.6, 0.02], [-220, -42.9, 0.02], [-122, -31.9, 0.03], [-24.6, -16.9, 0.05], [72.5, -2.6, 0.05], [84, -1.6, 0.05]]},
+  "James": {"note": "James above Fourth only. J, of 1881, shows the cutting below end near Fourth. From there the road climbs to the 130 ft printed at Fifth in 1888. It does not go over the lot of S1311, which T puts 2 to 3 m higher beside it. The shape of the climb is a guess.",
+   "half": 8, "ease": [7, 7], "ends": 9,
+   "profile": [[-22, -19.95, 0.0], [5, -16.1, 0.0], [26, -15.1, 0.0], [50, -15.1, 0.0], [72, -15.4, 0.0], [92, -15.4, 0.0]]},
+  "Jefferson": {"note": "The even slope between the heights printed in 1888 at Fourth, 80 ft, and on the bridge over the gulch, 100 ft. East of the bridge it joins the crossing of Fifth, which keeps the 125 ft of 1893, where the sheet of 1888 has 115. The gulch is cut through it.",
+   "axis": [[-50, -692.3], [100, -692.3]], "half": 4, "ease": [6, 6], "ends": 9,
+   "profile": [[-44, -30.75, 0.0], [-25, -30.6, 0.0], [34, -24.4, 0.0], [57, -21.6, 0.0], [80, -17.0, 0.0], [90, -15.9, 0.0]]}
+ }
+},
+"gulch": {
+ "note": "The gulch behind downtown and the upper creek, gulch.py. Rows of the course are [x, y, height of the bed, half its width, slope of the banks], from the head down. The place above James is read from Glover (1878), who draws the creek from Eighth and Marion, across Columbia just below Seventh and Cherry just above Sixth, each with a plank bridge, then down to James between Fifth and Sixth. His streets there are true to about 10 m. The heights printed at the crossings agree: Columbia is almost level from Sixth, 214 ft, to Seventh, 215 ft, with higher ground on both sides of his line. The depth above James is a guess. Below James the Sanborn sheet of 1888 labels the Gulch and draws both banks, about 17 m apart. It prints 80 ft at the head, east of Fifth, and 60 ft just above Jefferson, 12 and 13 m below the crossings of Fifth. Springs there filled two reservoirs. In 1893 it is filled. Glover shows the same hollow behind the houses on Fourth, and draws Fourth as solid ground, so the water must have gone under it. No source shows the creek between Fourth and the hollow behind the parish south of Mill, where good_help.py takes it up 5 m lower. The model leaves that ground closed.",
+ "course": [[370, -252, 20.6, 1.2, 0.35], [336, -297, 16.9, 1.3, 0.4], [315, -349, 14.7, 1.4, 0.45], [282, -398, 10.8, 1.5, 0.45], [264, -433, 7.9, 1.5, 0.45], [248, -449, 6.9, 1.5, 0.5], [225, -464, 5.4, 1.5, 0.5], [210, -493, 3.0, 1.5, 0.5], [195, -518, 1.0, 1.5, 0.5], [170, -549, -6.4, 1.8, 0.5], [149, -568, -12.5, 2.0, 0.35], [125, -590, -16.2, 2.0, 0.4], [118, -604, -18.6, 2.0, 0.8], [107, -619, -28.0, 2.2, 1.2], [91, -627, -30.6, 2.5, 1.2], [64, -648, -33.6, 2.6, 1.1], [36, -683, -36.7, 2.8, 1.0], [14, -696, -37.8, 2.6, 1.05], [0, -701, -38.4, 2.2, 1.2]],
+ "water": {"note": "The town's grid has water from this row of the course to the plank box under Fourth, short metres before the end. The grid reaches to x 155.", "from": 10, "short": 0, "east": 152},
+ "bridges": {
+  "Jefferson": {"note": "Glover draws a trestle on posts just above Fourth, with a rail on the uphill side. The sheet of 1888 has a wooden bridge over the gulch from x -16 to 62, with 100 ft printed on the deck at x 34. That is the even slope from Fourth to Fifth. The deck here ends where the ground meets that slope.", "from": [-13, -692.3], "to": [57, -692.3], "half": 2.6},
+  "Cherry": {"note": "A plank bridge just above Sixth, Glover.", "from": [190, -511.3], "to": [209, -511.8], "half": 2.0},
+  "Columbia": {"note": "A plank bridge just below Seventh, Glover.", "from": [261.5, -418.2], "to": [281, -418.2], "half": 2.0}
+ }
+},
 "ridge_pads": {
  "note": "Level house pads, lava.py. The first is S429 in measured.py, the others are under measured ridge ends. Rows are [x, y, width, depth, elevation, distance to regain the slope].",
  "pads": [[-138.7, -456.5, 9.9, 7.6, -33.5, 12], [-140.59, -483.67, 8.6, 6.48, -34.37, 14], [5.65, -343.62, 11.2, 8.76, -11.19, 23]]
@@ -308,8 +335,8 @@
    [1390, -1000, 35], [1390, -780, 27], [1400, -580, 11], [1000, -1170, -26]]}
 },
 "jefferson": {
-  "note": "Between Third and Fifth from James to Mill, town.py. Rows are [x, y, elevation]. The first estimate had a false ridge here, 12 m above the 80 ft printed at Fourth and Jefferson in 1888. T shows the courthouse and the gable of S1329 on the lower slope. The levels are the printed heights, the Mill readings of good_help.py and the foot of the courthouse in T. Along James the last three keep the ground under the Baptist church and the Terry home, which the photographs fix 4 to 6 m above the heights printed there.",
-  "levels": [[-25, -694, -30.62], [-26, -784, -30.62], [75, -698, -16.9], [89, -788, -19.95], [-113, -745, -39.76], [-195, -693, -44.64], [-107, -712, -34.2], [71, -603, -10.5], [-24, -600, -16.2], [-125, -598, -30.1], [-93, -596, -27.4]],
+  "note": "Between Third and Fifth from James to Mill, town.py. Rows are [x, y, elevation]. The first estimate had a false ridge here, 12 m above the 80 ft printed at Fourth and Jefferson in 1888. T shows the courthouse and the gable of S1329 on the lower slope. The levels are the printed heights, the Mill readings of good_help.py and the foot of the courthouse in T. Along James the last three keep the ground under the Baptist church and the Terry home, which the photographs fix 4 to 6 m above the heights printed there. Fifth and James has the 130 ft of 1888. The 146 ft of 1893 came after the gulch was filled.",
+  "levels": [[-25, -694, -30.62], [-26, -784, -30.62], [75, -698, -16.9], [89, -788, -19.95], [-113, -745, -39.76], [-195, -693, -44.64], [-107, -712, -34.2], [71, -603, -15.38], [-24, -600, -16.2], [-125, -598, -30.1], [-93, -596, -27.4]],
   "x": [-142, 80], "ease_x": [25, 18], "y": [-832, -604], "ease_y": [40, 56]
  },
 "mill_at_fifth": {
@@ -401,6 +428,10 @@
     [4, -541, -15], [4, -553.5, -14.8], [17, -541, -13.7], [17, -547, -13.6], [17, -553.5, -13.5], [-9, -547, -15.4], [6, -566, -14.5], [-9, -563, -15],
     [-38, -297, null], [-46, -297, null], [0, -300, null], [0, -340, null], [12, -340, null], [20, -356, null], [-72, -300, null], [-60, -330, null], [-72, -345, null], [-75, -376, null], [-72, -400, null], [-72, -424, null], [-72, -456, null], [-62, -464, null], [-66, -480, null], [-72, -500, null], [-52, -508, null], [-40, -524, null], [-60, -540, null], [-72, -560, null], [-50, -580, null],
     [3, -448, null], [3, -458, null], [12, -453, null], [10, -418, null], [24, -384, null], [28, -429, null], [24, -470, null], [4, -478, null], [4, -508, null], [-4, -530, null], [28, -510, null], [28, -540, null], [28, -575, null], [0, -585, null], [-20, -588, null]]},
+  "James from Fifth to Sixth": {
+   "note": "The hollow above James where the gulch begins. The sheet of 1888 prints 130 ft at Fifth and, inside the block to the north, 130 ft 28 m up the hill and 140 ft behind a yard on a platform 14 ft high. The first estimate stood up to 9 m above them. The lots on Cherry and Fourth keep their ground.",
+   "x": [16, 400], "y": [-655, -512], "kept": [], "smoothing": 0.03,
+   "levels": [[72, -602, -15.38], [50, -601, -14.9], [99.5, -577.5, -15.38], [147, -581.5, -12.3], [125, -597, -15.0], [150, -600, -9.5], [110, -590, -15.4], [72, -580, -12.2], [80, -563, -9.0], [130, -563, -9.5], [150, -561, -6.3], [105, -546, -4.2], [130, -541, -2.0], [152, -541, -0.6], [30, -600, null], [22, -622, null], [36, -575, null], [58, -545, null], [105, -531, null], [92, -524, null], [130, -527, null], [150, -524, null], [70, -522, null], [45, -528, null], [30, -645, null], [70, -650, null], [91, -655, null], [113, -640, null], [145, -627, null], [154, -640, null]]},
   "Cherry at Fifth": {"x": [40, 128], "y": [-574, -504], "kept": [], "smoothing": 0.03,
    "note": "The first estimate rose here to a crest 2 to 3 m above the line between the heights printed at Fifth, 172 ft, and at Sixth, 190 ft. The roofs of S1315 in R, T and V and of S1308 in R and T leave room for one storey only if the ground follows that line. The feet of the walls are not seen.",
    "levels": [[101, -524, 0.1], [102, -532, -0.1], [109.5, -520, 0.3], [109.5, -530, 0.3], [105, -517, 0.2], [93, -533, -0.3], [101, -541, 0], [64, -537, -5.2], [64, -546, -5.5], [51, -541, null], [57, -548, null], [58, -533, null], [72, -510, null], [88, -510, 0], [120, -512, null], [122, -530, null], [122, -545, null], [80, -536, -2.4], [76, -522, null], [90, -560, null], [110, -562, null], [60, -565, null]]}

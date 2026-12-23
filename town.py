@@ -1,7 +1,7 @@
 import block28, hilltop, trees
 import methodist
 import columbia, peterson, twin_gables, marion
-import good_help
+import good_help, gulch
 import gasworks
 import cove
 import mill_hill, peninsula
@@ -203,7 +203,8 @@ def surface(x,y):
   # Mill below Fifth and the creek beyond it keep the levels of good_help.py.
   if q is steep[0][0]:w=min(w,(pioneer_place.local(x,y)[1]-1)/14)
   if w>0:h+=w*w*(3-2*w)*(float(slope([[x,y]])[0])-h)
- return level_road(x,y,h)
+ h=cross_street(x,y,level_road(x,y,h))
+ return float(gulch.grade(x,y,h)) if x>-40 and -740<y<-480 else h
 # Streets that would lie in a trough or on a side slope that no source has.
 def level_road(x,y,h):
  for q in grades["street_ends"]["roads"].values():
@@ -211,6 +212,16 @@ def level_road(x,y,h):
   d=x-q["axis"];ease=q["ease"][d>0]
   w=min(1,(q["half"]+ease-abs(d))/ease,(y-ys[0])/q["ends"],(ys[-1]-y)/q["ends"])
   if w>0:h+=w*w*(3-2*w)*(float(np.interp(y,ys,zs))+d*float(np.interp(y,ys,cross))-h)
+ return h
+# Columbia and Cherry, graded evenly from the bay to Fifth.
+graded=[(q,*np.array(q.get("axis") or next(r["points"] for r in streets["roads"] if r["name"]==name)).T,*np.array(q["profile"]).T)
+        for name,q in grades["cross_streets"]["roads"].items()]
+def cross_street(x,y,h):
+ for q,east,north,at,zs,cross in graded:
+  if not (at[0]<x<at[-1] and north[-1]-20<y<north[0]+20):continue
+  d=y-np.interp(x,east,north);ease=q["ease"][int(d>0)]
+  w=min(1,(q["half"]+ease-abs(d))/ease,(x-at[0])/q["ends"],(at[-1]-x)/q["ends"])
+  if w>0:h+=w*w*(3-2*w)*(float(np.interp(x,at,zs))+d*float(np.interp(x,at,cross))-h)
  return h
 grid=[[round(surface(x,y),3) for x in xs] for y in ys]
 def land(x,y):
@@ -278,12 +289,16 @@ def write(name,*tiles,fileobj=None):
 # Terrain with shared vertices, cut around the original two Blender patches
 a,b,_=bins[tile]
 creek_indices=[]
+gulch_indices=[]
 for j,y in enumerate(ys):
  for i,x in enumerate(xs):
   a.append((x,y,grid[j][i],41,0,0,26))
   if i*j==0:continue
   if x<=front_wall.FACE and front_wall.SOUTH<y<=front_wall.NORTH:continue
   if x>-71 and x<=109 and y>-111 and y<=115 or x>-147 and x<=-71 and y>-92 and y<=58:continue
+  if -725<y< -540 and -20<x<155 and gulch.near((x+xs[i-1])/2,(y+ys[j-1])/2):
+   gulch_indices.append((i-1,j-1))
+   continue
   if -875<y< -745 and -282<x< -60 and good_help.near_channel(xs[i-1],ys[j-1]):
    creek_indices.append((i-1,j-1))
    continue
@@ -1042,6 +1057,7 @@ mill_hill.build(sys.modules[__name__])
 good_help.build(sys.modules[__name__],creek_indices)
 gasworks.build(sys.modules[__name__])
 cove.build(sys.modules[__name__])
+gulch.build(sys.modules[__name__],[(i,ys.index(-870)+j) for i,j in gulch_indices])
 peterson_sky=peterson.build(sys.modules[__name__])
 twins=twin_gables.build(sys.modules[__name__],twin_index)
 marion_walk=marion.build(sys.modules[__name__],marion_indices)

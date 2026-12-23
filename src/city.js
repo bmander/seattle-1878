@@ -262,12 +262,34 @@ export function extend(terrain, info, phase=0) {
     millHeight(...local(xs[i],ys[j]),z,41,phase,lower)));
   const road=phase && mill.vs.map(v=>mill.us.map(u=>millHeight(u,v,lower.level,46,phase,lower)));
   const creekCells = new Map(place.creek.cells.map(([x,y,h]) => [xs.indexOf(x)+xs.length*ys.indexOf(y),h]));
+  // The upper creek and its bridges, as in gulch.py.
+  const { cells: gulchCells, bridges, course } = place.gulch;
+  for (const [x,y,h] of gulchCells) creekCells.set(xs.indexOf(x)+xs.length*ys.indexOf(y), h);
+  const [bridgeWest, bridgeEast] = [Math.min(...bridges.map((b) => b[0])), Math.max(...bridges.map((b) => b[2]))];
+  function bridge(x, y) {
+    if (x < bridgeWest || x > bridgeEast || y > -410 || y < -700) return null;
+    for (const [a, b, c, d, half, z, w] of bridges) {
+      const t = (x - a) / (c - a);
+      if (t >= 0 && t <= 1 && Math.abs(y - b - t * (d - b)) <= half) return z + (w - z) * t;
+    }
+    return null;
+  }
   const reach = place.creek.profile;
   function nearCreek(x,y,margin) {
     if(y > -780 || x < -302 || x > -65) return false;
     const [u,v]=local(x,y);
     const p=reach[Math.round(reach[0][1]-v)];
     return !!p && Math.abs(u-p[0])<margin;
+  }
+  // In the hollow between James and Fourth, below the brow of its banks.
+  function inGulch(x, y) {
+    if (y > -596 || y < -720 || x < -14 || x > 130) return false;
+    for (let i = 1; i < course.length; i++) {
+      const [a, b] = course[i - 1], [c, d] = course[i];
+      const t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)));
+      if (Math.hypot(x - a - t * (c - a), y - b - t * (d - b)) < 11) return true;
+    }
+    return false;
   }
   // The beach below the log wall and the way down to it, as in foreshore.py.
   const shoreline = place.foreshore;
@@ -293,6 +315,8 @@ export function extend(terrain, info, phase=0) {
     return null;
   }
   function ground(x, y) {
+    const planked = bridge(x, y);
+    if (planked !== null) return planked;
     if (x < -325 && y > 265 && y < 345) {
       const deck = coalWharf(x, y);
       if (deck !== null) return deck;
@@ -500,6 +524,8 @@ export function extend(terrain, info, phase=0) {
     if (info.twins && Math.abs(x-info.twins[0][0])<4 && Math.abs(y-info.twins[0][1])<18)
       for (const tread of info.twins)
         if (within(x,y,tread)) return tread[4];
+    const planked = bridge(x, y);
+    if (planked !== null) return planked;
     const deck = ground(x, y);
     if (outland?.beyond(x, y)) return deck ?? outland.height(x, y);
     if (y < ys[0] && deck !== null) return deck;
@@ -538,6 +564,8 @@ export function extend(terrain, info, phase=0) {
       if (u>=west && u<=east && v>=south && v<=north) return top;
       const [l,r,s,n,z] = place.creek.main;
       if (u>=l && u<=r && v>=s && v<=n) return z;
+    }
+    if (y < -540) {
       const patch = creekCells.get(i+xs.length*j);
       if (patch) {
         const n = Math.sqrt(patch.length)-1;
@@ -612,5 +640,5 @@ export function extend(terrain, info, phase=0) {
     }
     return true;
   }
-  return { height, valid, clear, local, onPier, nearCreek, outland, planks, coalWharf };
+  return { height, valid, clear, local, onPier, nearCreek, inGulch, outland, planks, coalWharf };
 }

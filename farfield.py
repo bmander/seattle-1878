@@ -10,6 +10,7 @@ from pathlib import Path
 from math import asinh, cos, hypot, pi, radians, sin, tan
 import subprocess
 import sys
+import gulch
 import hilltop
 import lakes
 
@@ -215,6 +216,9 @@ def coast(x, y, r):
     # North of Stewart the knoll at Lenora begins 40 m beyond that edge.
     wide = np.where(x > 155, 40, 90 - 45 * ease(0, 30, y - 700) * ease(-450, -400, x))
     h = mix(z, h, ease(0, wide, np.hypot(x - ax, y - ay)))
+    # The upper creek, below First Hill.
+    hill = (x > 155) & (x < 420) & (y > -640) & (y < -200)
+    h[hill] = gulch.grade(x[hill], y[hill], h[hill] + TIDE) - TIDE
     # The bank below Front, under the beach that union_shore.py lays on it.
     ramp = mix(-1, z, np.clip(d / np.maximum(-325 - sh, 1), 0, 1) ** 0.74)
     west = (x < -325) & (x > -2500) & (y >= -870)
@@ -250,12 +254,11 @@ def mountains(x, y, r):
     return np.maximum(h - 1.7, -6)
 
 
-def bake():
+def bake(only=None):
     root = Path("public/distance")
     root.mkdir(parents=True, exist_ok=True)
-    only = "shore" in sys.argv[1:]
+    # Map scene-referred log sky luminance to a small single-channel texture.
     if not only:
-        # Map scene-referred log sky luminance to a small single-channel texture.
         sky = probe()
         Image.fromarray(np.rint(np.clip((sky + 3) * 31, 0, 255)).astype("u1")).save(
             root / "clouds.jpg", quality=92
@@ -270,8 +273,19 @@ def bake():
         np.arange(5600, 10001, 200),
     ]
     axis = np.r_[-half[:0:-1], half]
-    xs = np.unique(np.r_[axis, -325, 155])
-    ys = np.unique(np.r_[axis, -870, 700])
+    # Closer lines across the upper creek, which is no wider than one of the others.
+    # Beyond the creek they lie on the surface that the other lines have there.
+    east, north = np.r_[axis, -325, 155], np.r_[axis, -870, 700]
+    xs = np.unique(np.r_[east, np.arange(160, 385, 8)])
+    ys = np.unique(np.r_[north, np.arange(-600, -240, 8)])
+    def flat(h):
+        for j in np.flatnonzero((ys < -640) | (ys > -200)):
+            for i in np.flatnonzero(~np.isin(xs, east)):
+                h[j, i] = (h[j, i - 1] + h[j, i + 1]) / 2
+        for j in np.flatnonzero(~np.isin(ys, north)):
+            away = (xs < -341) | (xs > 400)
+            h[j, away] = (h[j - 1, away] + h[j + 1, away]) / 2
+        return h
     # Equal steps on adjacent boundaries keep the rings watertight.
     half = np.r_[
         np.arange(0, 10000, 200),
@@ -289,7 +303,7 @@ def bake():
         x, y = np.meshgrid(a, b)
         r = np.hypot(x, y)
         if local:
-            h = coast(x, y, r)
+            h = flat(coast(x, y, r))
         else:
             h = mountains(x, y, r)
             # Cull submerged and deeply occluded samples beyond the first ridges.
@@ -327,4 +341,6 @@ def bake():
 
 
 if __name__ == "__main__":
-    bake()
+    # "python3 farfield.py shore" bakes the near relief alone, after a change of the
+    # town's eastern edge. It needs neither the sky nor the far ranges.
+    bake("shore" if "shore" in sys.argv[1:] else None)

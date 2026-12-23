@@ -106,6 +106,9 @@ def build(t):
     creek = t.place['creek']
     course = [world(u, v) for u, v, _ in creek['profile']]
     lines += [(p, q, .6) for p, q in zip(course, course[1:])]
+    gulch = t.place['gulch']
+    lines += [(p[:2], q[:2], .9) for p, q in zip(gulch['course'], gulch['course'][1:])]
+    lines += [(b[:2], b[2:4], b[4]) for b in gulch['bridges']]
     lines += [(world(l, (a+b)/2), world(r, (a+b)/2), (b-a)/2) for l, r, a, b, _ in (creek['bridge'], creek['main'])]
     ways = Index(lines, lambda r: (min(r[0][0], r[1][0])-14, min(r[0][1], r[1][1])-14, max(r[0][0], r[1][0])+14, max(r[0][1], r[1][1])+14))
     photos = json.loads(Path('public/survey/controls.json').read_text())['photos']

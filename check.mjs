@@ -1704,6 +1704,55 @@ const O = map.place.origin,
 function uv(u, v) {
   return [O[0] + u * C - v * S, O[1] + u * S + v * C];
 }
+// Columbia and Cherry were graded. From one stretch of 12 m to the next the
+// roadway may ease into another slope, but it has no steps, and both reach the
+// heights printed at the crossings (Sanborn 1888 and 1893, feet).
+{
+  const line = (name) => JSON.parse(fs.readFileSync("public/survey/streets.json","utf8")).roads.find((r) => r.name === name).points;
+  const middle = (points, x) => {
+    const i = Math.max(1, points.findIndex((p) => p[0] >= x)), [a, b] = points[i-1], [c, d] = points[i];
+    return [x, b + (d - b) * (x - a) / (c - a)];
+  };
+  for (const [name, west, steepest, crossings] of [
+    ["Columbia", -292, .15, [[-121.1,86],[-23.8,130],[74,157]]],
+    ["Cherry", -215, .16, [[-24.6,125],[72.4,172]]],
+  ]) {
+    const points = line(name), at = (x) => world.height(...middle(points, x));
+    let grade;
+    for (let x = west; x + 12 <= 72; x += 4) {
+      const next = (at(x + 12) - at(x)) / 12;
+      assert(next > -.01 && next < steepest, `${name} at ${x}: ${next}`);
+      if (grade !== undefined) assert(Math.abs(next - grade) < .07, `Step on ${name} at ${x}`);
+      grade = next;
+    }
+    for (const [x, feet] of crossings)
+      assert(Math.abs(at(x) + 55 - feet * .3048) < .45, `${name} at ${x}: ${at(x) + 55}`);
+  }
+}
+// The gulch, by the heights circled on the Sanborn sheet of 1888, with the
+// trestle on Jefferson over it and water that runs down to Fourth.
+{
+  const { bridges, profile, course } = map.place.gulch;
+  for (const [x, y, feet] of [[91,-627,80],[36,-683,60],[34,-692.3,100],[99.5,-577.5,130],[147,-581.5,140]])
+    assert(Math.abs(world.height(x, y) + 55 - feet * .3048) < .9, `Gulch at ${[x, y]}: ${world.height(x, y) + 55}`);
+  for (let i = 1; i < course.length; i++) assert(course[i][2] < course[i-1][2], "Upper creek runs uphill at " + course[i]);
+  for (let i = 1; i < profile.length; i++) {
+    const [x, y, z] = profile[i];
+    assert(z <= profile[i-1][2], "Water runs uphill at " + [x, y]);
+    if (Math.abs(y + 692.3) < 3.5) continue;
+    assert(world.height(x, y) < z - .16 && world.height(x, y) > z - .7, "Dry bed in the gulch at " + [x, y]);
+  }
+  for (const [a, b, c, d, half] of bridges) {
+    const run = Math.hypot(c - a, d - b), p = (c - a) / run, q = (d - b) / run;
+    const on = (s, w) => [a + p * s - q * w, b + q * s + p * w];
+    assert(world.clear(...on(-3, 0), ...on(run + 3, 0)) && world.clear(...on(run + 3, 0), ...on(-3, 0)), "Bridge at " + [a, b]);
+    assert(world.height(...on(run / 2, 0)) > world.height(...on(run / 2, half + 1.5)) + .3, "No hollow under the bridge at " + [a, b]);
+    onSurface(...on(run / 2, .1));
+  }
+  assert.equal(region({ x: 45, y: -668 }, world), "The Gulch");
+  assert.equal(region({ x: -26, y: -692 }, world), "First Hill");
+  console.log("Even grades on Columbia and Cherry, and the gulch from Eighth to Fourth, checked");
+}
 // Our Lady of Good Help. The same physical spire must be visible in
 // all three in-app cameras, independently of the ground underneath it.
 {
