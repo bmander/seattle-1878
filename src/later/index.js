@@ -72,7 +72,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   };
   const found = survey(records, ground), byId = new Map(found.map((e) => [e.r.id, e]));
   const u = viewer.material.uniforms, now = { value: 0 };
-  const skin = facade({ now, visibility: u.visibility, seaPass: u.seaPass, glyphs: { value: drawGlyphs(T) } }), blind = unseen(now);
+  const shared = { now, visibility: u.visibility, seaPass: u.seaPass, glyphs: { value: drawGlyphs(T) } };
+  const skin = facade(shared, false), lace = facade(shared), blind = unseen(shared);
   const group = new T.Group(), far = new T.Group();
   group.name = far.name = "Later town";
   viewer.scene.add(group);
@@ -168,7 +169,10 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     if (!waiting.length) done(stats);
     invalidate();
   }
+  // The squares near the eye come first, also when it hops away while the town is still being built.
+  let sorted = [NaN, NaN];
   function order(x, y) {
+    sorted = [x, y];
     const away = (c) => Math.hypot((c.i + 0.5) * CELL - x, (c.j + 0.5) * CELL - y);
     waiting.sort((a, b) => away(b) - away(a));
   }
@@ -191,7 +195,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     const sink = detail.sink;
     sink.reset();
     for (const e of cell.members) raise(detail, e, true);
-    return sink.indices ? pair(geometryOf(sink), skin, blind, group, far) : { place() {}, drop() {} };
+    return sink.indices ? pair(geometryOf(sink), lace, blind, group, far) : { place() {}, drop() {} };
   }
   let at = null, wanted = [];
   function stream(x, y, high) {
@@ -223,16 +227,16 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
 
   // Called before every picture, with the camera as it will be.
   function update(pose, camera) {
-    const { x, y: z, z: back } = camera.position, y = -back, shared = camera.far > 1e5;
+    const { x, y: z, z: back } = camera.position, y = -back, joined = camera.far > 1e5;
     now.value = Math.max(0, Math.min(65534, (when.now - 1850) * 1000));
-    if (waiting.length === chunks.length) order(x, y);
+    if (waiting.length && !(Math.hypot(x - sorted[0], y - sorted[1]) < 60)) order(x, y);
     const floor = ground(x, y);
     stream(x, y, Number.isFinite(floor) ? z - floor : 0);
     for (const c of chunks) {
       if (!c.piece) continue;
       if (c.seen !== when.now) (c.seen = when.now), (c.alive = c.members.some(stands));
       const reach = Math.hypot(Math.max(0, c.min.x - x, x - c.max.x), Math.max(0, c.min.y - z, z - c.max.y), Math.max(0, c.min.z - back, back - c.max.z));
-      c.where = !c.alive ? "none" : shared ? "shared" : reach < 25 ? "town" : "far";
+      c.where = !c.alive ? "none" : joined ? "shared" : reach < 25 ? "town" : "far";
       c.piece.place(c.where);
     }
     for (const piece of fine.values()) piece.place(piece.chunk.where ?? "none");
@@ -265,7 +269,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     if (best) best.site = siteOf(best.record);
     return best;
   }
-  later();
+  // After the first picture, which tells where the eye is.
+  setTimeout(later, 0);
   return {
     update, pick, extend, group, records, ready, stats, built,
     byId: (id) => byId.get(id)?.r,
@@ -276,8 +281,9 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
       for (const piece of fine.values()) piece.drop();
       viewer.scene.remove(group);
       viewer.far.remove(far);
-      skin.uniforms.glyphs.value.dispose();
+      shared.glyphs.value.dispose();
       skin.dispose();
+      lace.dispose();
       blind.dispose();
     },
   };
@@ -286,7 +292,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
 const words = (kind) => ({ block: "business block", public: "public building", power: "power house", carbarn: "car barn", tank: "tank", outhouse: "privy", boathouse: "boat house", boarding: "boarding house" })[kind] ?? kind;
 // A record in the form that the inspector knows.
 export function siteOf(r) {
-  const name = r.name ?? words(r.kind).replace(/^./, (c) => c.toUpperCase());
+  const name = r.name || words(r.kind).replace(/^./, (c) => c.toUpperCase());
   const [from, to] = span(r);
   return { ...r, name, district: r.district ?? "Later town", controls: [], views: [], later: r, life: [from, to] };
 }

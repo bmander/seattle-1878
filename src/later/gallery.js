@@ -66,7 +66,10 @@ function start(list) {
   const height = (x, y) => high + slope * (x * Math.cos(way) + y * Math.sin(way));
   const found = survey(list, height), material = facade();
   material.uniforms.glyphs.value = drawGlyphs(T);
-  material.uniforms.now.value = (num("year", 1893) - 1850) * 1000;
+  // One building alone is shown in a year in which it stood.
+  const [built, gone] = list[0]?.alone || list[0]?.was ? found[0].life : [0, Infinity];
+  const usual = built <= 1893 && 1893 < gone ? 1893 : Number.isFinite(built) ? Math.min(built + 0.5, (built + gone) / 2) : gone - 0.5;
+  material.uniforms.now.value = (num("year", usual) - 1850) * 1000;
   const scene = new T.Scene(), stats = [];
   const begun = performance.now();
   for (const near of params.get("detail") === "0" ? [false] : [false, true]) {

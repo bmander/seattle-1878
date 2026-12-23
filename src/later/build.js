@@ -297,11 +297,14 @@ export class Kit {
   // A flat polygon of any shape.
   flat(path, z, skin) {
     if (!this.on) return;
-    const k = this.skin(skin);
-    const first = this.sink.count;
+    const k = this.skin(skin), first = this.sink.count;
     for (const [u, v] of path) this.vertex(u, v, z, u % 300, v % 300, 0, 0, k);
+    this.cut(first, path);
+  }
+  // Triangles for the points of a polygon that may be hollow.
+  cut(first, path) {
+    const s = this.sink;
     for (const [a, b, c] of ears(path)) {
-      const s = this.sink;
       if (s.indices + 3 > s.indexRoom) s.growIndex(s.indexRoom * 2);
       s.index[s.indices++] = first + a;
       s.index[s.indices++] = first + b;
@@ -331,7 +334,8 @@ export class Kit {
         if (gable) p(wide * peak, high + gable);
         p(0, high);
       }
-      this.fan(first, top ? 2 + top.length : gable ? 5 : 4);
+      if (top?.length > 3) this.cut(first, [[0, low], [wide, lowB], ...top]);
+      else this.fan(first, top ? 2 + top.length : gable ? 5 : 4);
     }
     if (relief && this.near && typeof f === "object") this.fine(() => this.relief(a, b, wide, high, f, { from, gable }));
   }
@@ -588,10 +592,10 @@ export class Kit {
   }
   lathe(at, rows, { sides = 12, skin = "white", turn } = {}) {
     if (!this.on) return;
-    const k = this.skin(skin), rings = [];
+    const k = this.skin(skin), rings = [], girth = TAU * Math.max(0.2, ...rows.map(([r]) => r));
     for (const [r, z] of rows) {
       const row = [], ring = round(at, Math.max(r, 0.001), sides, turn);
-      for (let i = 0; i <= sides; i++) row.push(this.vertex(...ring[i % sides], z, (i / sides) * TAU * Math.max(r, 0.2), z - rows[0][1], 0, 0, k));
+      for (let i = 0; i <= sides; i++) row.push(this.vertex(...ring[i % sides], z, (i / sides) * girth, z - rows[0][1], 0, 0, k));
       rings.push(row);
     }
     const s = this.sink;
@@ -713,7 +717,7 @@ export class Kit {
       if (bell) this.lathe(at, [[0.42, from + base + 0.55], [0.36, from + base + 0.62], [0.26, from + base + 0.95], [0.16, from + base + 1.12], [0, from + base + 1.16]], { sides: 10, skin: "plain/iron" });
     });
     if (roof === "dome") this.dome(at, r, from + high, rise, { sides: 12, over: 0.3, skin: roofing });
-    else this.spire(at, r, from + high, rise, { sides, over: 0.45, bell: sides === 4 ? 0.1 : 0.14, skin: roofing, trim: skin.split("/").at(-1), finial });
+    else this.spire(at, r, from + high, rise, { sides, over: Math.min(0.45, wide * 0.16), bell: sides === 4 ? 0.1 : 0.14, skin: roofing, trim: skin.split("/").at(-1), finial });
     return from + high + rise;
   }
   dormer(at, facing, { wide = 1.7, high = 1.5, rise = 0.9, deep = 2.4, facade, skin = "roof/shingle", z }) {
@@ -728,8 +732,10 @@ export class Kit {
   }
 
   // ---- outdoors
+  // A face with holes, which is there only near by.
   screen(p, q, high, pattern, name = "white") {
-    if (!this.on) return;
+    if (!this.near) return;
+    if (!this.deep) return this.fine(() => this.screen(p, q, high, pattern, name));
     const l = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
     const key = "screen " + pattern + " " + name;
     let f = this.skins.get(key);
