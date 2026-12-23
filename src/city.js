@@ -3,17 +3,19 @@ import * as T from "three";
 import { gunzipSync } from "fflate";
 import { decode } from "./scene.js";
 import { onMesh } from "./outland.js";
+import { lives, runs } from "./lives.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
-    url === "grounds.bin" ? "third2" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "block3" : "";
+    url === "grounds.bin" ? "third2" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "block4" : "";
   const r = await fetch(version ? url + "?v=" + version : url, { signal });
   if (!r.ok) throw Error(url + " missing");
   const a = new Uint8Array(await r.arrayBuffer());
   return a[0] === 31 ? gunzipSync(a) : a;
 }
 function signs(meta, g) {
-  for (const [title, x, y, z, o, w, h, rot = 0] of meta.signs) {
+  for (const [n, [title, x, y, z, o, w, h, rot = 0]] of meta.signs.entries()) {
+    const owner = meta.signOwners?.[n] ?? 0;
     const c = document.createElement("canvas");
     c.width = 1024;
     c.height = 128;
@@ -67,11 +69,13 @@ function signs(meta, g) {
     const west = x < -320 && y > -550 && y < -450;
     const grocery = ["OCCIDENTAL GROCERY", "CARPENTER", "& JOBBING SHOP"].includes(title) && y < -617 && x < -300 && x > -330;
     m.userData.sign=title;
+    m.userData.owner=owner;
     m.userData.laterMill = laterMill;
     m.userData.smithy = title==="WAGON & BLACKSMITH SHOP";
     m.onBeforeRender = (_renderer, _scene, camera) => {
       const cuts = g.children[0].material.uniforms;
       mat.uniforms.hiddenShop.value =
+        !lives.alive(owner, lives.uniforms.year.value, cuts.view?.value > 0) ||
         (nearerAV && cuts.acrossLivery.value) || (west && cuts.cutaway.value) || (grocery && cuts.grocery.value) ||
         (cuts.streetCut.value > 0 && camera.position.distanceTo(m.position) < cuts.streetCut.value);
     };
@@ -191,7 +195,7 @@ export function stream(viewer, info, invalidate, base, gables) {
         (missing ? missing + " delayed" : waiting ? waiting + " loading" : "up to date");
   }
   function update(p) {
-    church(p.photo);
+    church(p.photo?.later ? null : p.photo);
     const next=millPhase(p,document.getElementById("cutaway").checked,
       document.getElementById("photoLowGrade").checked);
     if(next!==phase){
@@ -213,7 +217,7 @@ export function stream(viewer, info, invalidate, base, gables) {
         ? t.l === 1
           ? 925
           : 465
-        : [74, 79, 22, 75, 13, 14, 0, 1, 2, 8, 21, 26, 33, 30, 35, 16, 23, 25, 44, 47, 58, 90, 28, 18].includes(p.photo?.j)
+        : [74, 79, 22, 75, 13, 14, 0, 1, 2, 8, 21, 26, 33, 30, 35, 16, 23, 25, 44, 47, 58, 90, 28, 18].includes(p.photo?.j) || p.photo?.later
           ? t.l === 1
             ? 500
             : 282
@@ -240,6 +244,8 @@ export function stream(viewer, info, invalidate, base, gables) {
 }
 export function extend(terrain, info, phase=0) {
   const early = !!(phase & GABLES);
+  if (lives.city !== info) lives.load(info);
+  const wharf = (name) => lives.alive(lives.number("wharf:" + name));
   const { xs, ys, docks, frontCut } = info, outland = terrain.outland;
   const overWater = (x,y) => x < frontCut[0] ||
     (x < frontCut[2] && y > frontCut[1] && y < frontCut[3]);
@@ -255,6 +261,17 @@ export function extend(terrain, info, phase=0) {
   // of the underlying hill. Use the exported road subdivision at the yard.
   const mill=place.millPhases, lower=place.lowerTown;
   const without=(items,[first,end])=>items.slice(0,first).concat(items.slice(end));
+  // What a wall or a walk belongs to decides whether it is there at this date.
+  const owned = new Map(), { rowOwners = {} } = info;
+  const stands = (thing) => lives.alive(owned.get(thing) ?? 0);
+  function own(things, numbers) {
+    const list = runs(numbers);
+    if (list.length) things.forEach((thing, i) => list[i] && owned.set(thing, list[i]));
+  }
+  own(info.obstacles, info.obstacleOwners);
+  own(docks, rowOwners.docks);
+  own(info.walks, rowOwners.walks);
+  own(place.peninsula.paths, rowOwners.paths);
   const obstacles=early?without(info.obstacles,mill.laterObstacles):info.obstacles;
   const entries = [info.school, info.church, info.methodist, info.plymouth, info.house5, info.madison, info.baxter, info.brotherhood, info.dennyhome, info.arthur, ...Object.values(info.stewart ?? {}), ...Object.values(info.marion ?? {}), ...Object.values(info.columbia ?? {}), ...Object.values(info.front ?? {})].filter(Boolean);
   const fittedLots = entries.flatMap((e) => e.lots ?? []);
@@ -319,11 +336,11 @@ export function extend(terrain, info, phase=0) {
     if (planked !== null) return planked;
     if (x < -325 && y > 265 && y < 345) {
       const deck = coalWharf(x, y);
-      if (deck !== null) return deck;
+      if (deck !== null && wharf("pike")) return deck;
     }
     if (x < -380 && y < -530) {
       const deck = planks(...local(x, y));
-      if (deck !== null) return deck;
+      if (deck !== null && wharf("commercial")) return deck;
     }
     if (x < -325 && x > -345 && y < -302 && y > -389) {
       const sand = beach(x, y);
@@ -353,7 +370,7 @@ export function extend(terrain, info, phase=0) {
     const shore = info.strand;
     if (shore && x < shore.bounds[1] && x >= shore.bounds[0] &&
         y >= shore.bounds[2] && y <= shore.bounds[3]) {
-      for (const [l,r,s,n,z,slope=0] of shore.decks)
+      for (const [l,r,s,n,z,slope=0] of wharf("seneca") ? shore.decks : [])
         if (x>=l && x<=r && y>=s && y<=n) return z + (x-l)*slope;
       const {xs,ys,grid} = shore, i = bin(xs,x), j = bin(ys,y);
       const a=(x-xs[i])/(xs[i+1]-xs[i]), b=(y-ys[j])/(ys[j+1]-ys[j]);
@@ -371,7 +388,9 @@ export function extend(terrain, info, phase=0) {
       let top=-Infinity;
       const [du,dv,dz]=point.deckFit ? point.deckFit(u,v) : [u,v,0];
       for(const [l,r,s,n,h] of point.decks) if(du>=l && du<=r && dv>=s && dv<=n) return h+dz;
-      for(const [a,b,dx,dy,len,r,z,rise] of point.paths) {
+      for(const path of point.paths) {
+        const [a,b,dx,dy,len,r,z,rise]=path;
+        if(!stands(path)) continue;
         const along=(u-a)*dx+(v-b)*dy;
         if(along>=0 && along<=len && Math.abs((v-b)*dx-(u-a)*dy)<=r)
           top=Math.max(top,z+rise*along);
@@ -455,10 +474,27 @@ export function extend(terrain, info, phase=0) {
   const obbs = lots
     .concat(fittedLots)
     .concat(pier.boxes)
-    // The houses that beacon.py builds are known only from the register. The later
-    // ones stand only in the photograph AU.
-    .concat(info.inventory.filter((s) => s.district === "Beacon Hill" && !s.later).flatMap((s) => s.parts ?? []))
+    // The houses that beacon.py builds are known only from the register.
+    .concat(info.inventory.filter((s) => s.district === "Beacon Hill").flatMap((s) => s.parts ?? []))
     .map(([x, y, w, d, r, shear=0]) => [x, y, w / 2 + 0.29, d / 2 + 0.29, Math.cos(r), Math.sin(r), shear]);
+  // Whose footprint the middle of a lot lies in. The porches and steps of the
+  // campus and the churches lie beside theirs.
+  {
+    const parts = info.inventory.concat(mill.early).flatMap((s) => (s.parts ?? []).map((p) => [lives.number(s.id), ...p]));
+    const spots = obbs.map((lot) => [lot, lot[0], lot[1], 1.5]).concat(entries.filter((e) => e.origin).map((e) => [e, ...e.origin, 9]));
+    for (const [lot, px, py, far] of spots) {
+      let best = 0, least = far;
+      for (const [n, x, y, w, d, r] of parts) {
+        const p = px - x, q = py - y;
+        if (Math.abs(p) > 40 || Math.abs(q) > 40) continue;
+        const cos = Math.cos(r), sin = Math.sin(r);
+        const gap = Math.hypot(Math.max(0, Math.abs(p * cos + q * sin) - w / 2), Math.max(0, Math.abs(q * cos - p * sin) - d / 2))
+          + 1e-3 * Math.hypot(p, q);
+        if (gap < least) [best, least] = [n, gap];
+      }
+      if (best) owned.set(lot, best);
+    }
+  }
   const within = (x, y, [l, b, r, t], p = 0) =>
     x >= l - p && x <= r + p && y >= b - p && y <= t + p;
   const old = (x, y) =>
@@ -475,14 +511,10 @@ export function extend(terrain, info, phase=0) {
   };
   // The tops of the rough planks sit about four inches above grade.
   // Blend the rise across the foot's contact patch at the walkway edge.
-  const boards = info.walks.map(([x, y, u, v, w]) => [
-    x,
-    y,
-    u - x,
-    v - y,
-    1 / ((x - u) ** 2 + (y - v) ** 2),
-    w / 2,
-  ]);
+  const boards = info.walks.map((walk) => {
+    const [x, y, u, v, w] = walk;
+    return [x, y, u - x, v - y, 1 / ((x - u) ** 2 + (y - v) ** 2), w / 2, walk];
+  });
   // The walk asks for heights many times a frame, so the boards lie sorted by squares.
   const walkways = new Map(), square = (v) => Math.floor(v / 10);
   for (const board of boards) {
@@ -496,7 +528,8 @@ export function extend(terrain, info, phase=0) {
   }
   function plankRise(x, y) {
     let rise = 0;
-    for (const [a, b, dx, dy, k, half] of walkways.get(square(x) * 10000 + square(y)) ?? []) {
+    for (const [a, b, dx, dy, k, half, walk] of walkways.get(square(x) * 10000 + square(y)) ?? []) {
+      if (!stands(walk)) continue;
       const t = Math.max(0, Math.min(1, ((x - a) * dx + (y - b) * dy) * k));
       const dist = Math.hypot(x - a - t * dx, y - b - t * dy);
       rise = Math.max(rise, 0.111 * (1 - T.MathUtils.smoothstep(dist, half - 0.18, half + 0.13)));
@@ -506,6 +539,7 @@ export function extend(terrain, info, phase=0) {
   function height(x, y) {
     if (old(x, y)) return terrain.height(x, y) + plankRise(x, y);
     for (const entry of entries) {
+      if (!stands(entry)) continue;
       if (Math.abs(x - entry.origin[0]) >= 18 || Math.abs(y - entry.origin[1]) >= 18) continue;
       const [a, b] = entry.axis,
         dx = x - entry.origin[0],
@@ -608,16 +642,16 @@ export function extend(terrain, info, phase=0) {
   // Walls, with room for the walker's shoulders.
   function built(x, y) {
     const here = Math.floor(x / 12) * 1000 + Math.floor(y / 12);
-    return (turned.get(here) ?? []).some(([a, b, w, d, c, s, shear]) => {
-      const u = (x-a)*c + (y-b)*s;
-      return Math.abs(u) < w && Math.abs((y-b)*c - (x-a)*s - u*shear) < d;
-    }) || (boxes.get(here) ?? []).some((o) => within(x, y, o, 0.32));
+    return (turned.get(here) ?? []).some((lot) => {
+      const [a, b, w, d, c, s, shear] = lot, u = (x-a)*c + (y-b)*s;
+      return Math.abs(u) < w && Math.abs((y-b)*c - (x-a)*s - u*shear) < d && stands(lot);
+    }) || (boxes.get(here) ?? []).some((o) => within(x, y, o, 0.32) && stands(o));
   }
   function valid(x, y) {
     // The trains stand wherever they were last driven to.
     if (terrain.vehicles?.(x, y)) return false;
     const deck = ground(x, y);
-    const pierHere = x < -360 && onPier(x, y);
+    const pierHere = x < -360 && onPier(x, y) && wharf("yesler");
     if (!pierHere && deck === null) {
       const far = x < xs[0] ? y > 304 : x > xs.at(-1) || y > ys.at(-1) || y < ys[0];
       if (far && !outland?.within(x, y)) return false;
@@ -626,7 +660,7 @@ export function extend(terrain, info, phase=0) {
       if (z === null || z < -54.52) return false;
       if (far) return !outland?.wet(x, y) && !built(x, y);
     }
-    if (!pierHere && deck === null && overWater(x,y) && !docks.some((o) => within(x, y, o))) return false;
+    if (!pierHere && deck === null && overWater(x,y) && !docks.some((o) => within(x, y, o) && stands(o))) return false;
     if (old(x, y) && !terrain.valid(x, y)) return false;
     return !built(x, y);
   }
@@ -642,5 +676,5 @@ export function extend(terrain, info, phase=0) {
     }
     return true;
   }
-  return { height, valid, clear, local, onPier, nearCreek, inGulch, outland, planks, coalWharf };
+  return { height, valid, clear, built, vehicles: (x, y) => !!terrain.vehicles?.(x, y), local, onPier, nearCreek, inGulch, outland, planks, coalWharf };
 }

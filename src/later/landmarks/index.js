@@ -1,0 +1,40 @@
+// Buildings that deserve a model of their own. See the head of ../build.js for the kit.
+//
+// A file in this folder calls register(name, build) for each of its models. build.mjs
+// takes in every file of the folder, there is no list to keep. A record asks for a model
+// with "model": name.
+//
+//     import { register } from "./index.js";
+//     register("pioneer-building", (kit, record, plan) => {
+//       const brick = kit.facade({ on: "brick", paint: "brick", trim: "sandstone", … });
+//       kit.block({ size: [34, 32], high: 22, facade: brick, roof: "flat", parapet: 1 });
+//       kit.fine(() => { … what is only seen from near … });
+//     });
+//
+// The frame is that of the record: u along the front, v into the building, z up from the
+// ground floor, all from the middle of the main block. plan.q.w and plan.q.d are the size
+// of the record, plan.shop, plan.party … what else it says. Everything is in metres.
+// Build with the sizes of the record where one can, so that the footprint, which decides
+// where one can walk, is that of the model.
+//
+// pioneer-building.js and queen-anne-school.js are worked examples, one of masonry and
+// one of wood. Say at the head of a file what is measured and what is a guess.
+//
+// kit.solid(u0, v0, u1, v1) closes a place outside the footprint to the walker, as under
+// a porch. veranda(), turret() and stack() do it by themselves. kit.ground(u, v) tells how
+// far the ground lies below the floor; walls that start at 0 reach down to it.
+//
+// Budget: up to 6,000 triangles for the shell and 40,000 for the detail inside kit.fine.
+// Look at it alone at later.html?model=pioneer-building&view=front (or corner, back,
+// left, right, above, street, far; or &az=30&el=10&dist=60, degrees from the front and
+// above the ground). The page takes the record from later/samples/gallery.json or from
+// later/records, or stands the model on flat ground with ?size=30,20.
+export function register(name, build) {
+  const all = (register.all ??= new Map());
+  // The page goes on with the first one. check-later.mjs refuses it.
+  if (all.has(name)) return void ((register.twice ??= []).push(name), console.warn("Two landmarks are called " + name));
+  all.set(name, build);
+}
+export const landmark = (name) => register.all?.get(name);
+export const landmarksTwice = () => register.twice ?? [];
+export const landmarkNames = () => [...(register.all?.keys() ?? [])];

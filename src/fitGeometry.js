@@ -127,7 +127,7 @@ export function transform(s, p) {
   };
 }
 export function camera(q) {
-  const [w, h] = sizes[q.letter];
+  const [w, h] = q.size ?? sizes[q.letter];
   function project(pt) {
     const uv = projectPoint(q, world(pt));
     return uv && [w*uv[0],h*uv[1]];
