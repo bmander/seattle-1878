@@ -345,6 +345,7 @@ def campus(town):
 def assign(t, sites, early):
     """All of it: owners per vertex for each tile, and what index.gz keeps."""
     marks = t.owners
+    assert not marks.kept, 'A label was started and never stopped'
     town = Town(sites, early)
     for name, (a, b, _) in t.bins.items():
         if a:
