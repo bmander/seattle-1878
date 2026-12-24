@@ -201,15 +201,36 @@ register("new-york-block", (kit, record, plan) => {
 
 // ---- Boston Block, 1888. It stood when the fire stopped across the street, and for a
 // year it was the business centre of the town. Four storeys, plain and early for its kind.
+// The roof and the height of the walls are measured on photograph CX, taken from across the
+// street late in 1890: tin that falls from the edge on Columbia, a row of six chimneys, a
+// skylight, no parapet on the streets but a low railing of wrought iron.
 register("boston-block", (kit, record, plan) => {
   const u = plan.q.w / 2, v = plan.q.d / 2, path = corners([-u, -v, u, v]), [a, b, c, d] = path;
-  const z = [0, 5.1, 9.2, 13.1, 17.2], top = 18.2;
+  const z = [0, 5.1, 9.4, 13.6, 18.1], top = 19;
   const three = (n) => [open({ n, wide: 0.84, low: 0.6, top: 0.55, deep: 0.35, sill: SMOOTH, lintel: SMOOTH }), open({ n, wide: 0.84, low: 0.7, top: 0.6, deep: 0.35, sill: SMOOTH, lintel: SMOOTH }), open({ n, wide: 0.84, low: 0.7, top: 0.9, deep: 0.35, sill: SMOOTH })];
   const store = shop({ trim: "white" }), bay = (n = 3, low = store) => [n * 1.42, low, ...three(n)];
   const f = front(kit, a, b, { z, skin: BRICK, cols: [[0.6], bay(), [0.7], bay(), [0.7], bay(), [0.7], [3.6, arch({ wide: 0.72, low: 0, top: 0.7, deep: 1.4, panes: [2, 2], lit: 1, ring: STONE, thick: 0.7, proud: 0.2 }), ...three(2)], [0.7], bay(), [0.7], bay(), [0.7], bay(), [0.6]] });
   const g = front(kit, d, a, { z, skin: BRICK, cols: [[0.6], bay(3, open({ n: 3, wide: 0.7, low: 1.4, top: 0.9, head: "low" })), [0.7], bay(3, open({ n: 3, wide: 0.7, low: 1.4, top: 0.9, head: "low" })), [0.7], bay(2, open({ wide: 0.45, low: 0, top: 1.4, panes: [2, 2] })), [0.7], bay(3, open({ n: 3, wide: 0.7, low: 1.4, top: 0.9, head: "low" })), [0.7], bay(), [0.6]] });
   plainWalls(kit, path, [[1, 0], [2, 9]], z[4], { storeys: 4, first: 5.1 });
-  roofs(kit, path, z[4], top - z[4], { chimneys: [[u - 0.7, -8], [u - 0.7, 5], [-3, v - 0.6], [2, -v + 9]], lights: [[-7, 0, 3, 8], [8, 0, 3, 8]], hut: [0, 6] });
+  // The walls to the top, then the roof behind them.
+  for (const [p, q] of [[a, b], [b, c], [c, d], [d, a]]) kit.wall(p, q, top - z[4], kit.facade({ on: "brick", paint: "brick", trim: "brick", bays: 0 }), { from: z[4], foot: 0, relief: false });
+  const fold = -11, low = 18.1;
+  kit.plane([[-u, -v, top], [fold, -v, low], [fold, v, low], [-u, v, top]], "tinroof/tin");
+  kit.flat([[fold, -v], [u, -v], [u, v], [fold, v]], low, "tinroof/tin");
+  for (const [p, q] of [[b, a], [c, b], [d, c]]) kit.wall(p, q, top - low, kit.facade({ on: "brick", paint: "darkbrick", trim: "brick", bays: 0 }), { from: low, foot: 0, relief: false });
+  kit.band([b, c, d], top - 0.02, top + 0.08, 0.06, "plain/tin", { closed: false });
+  for (const y of [-10.6, -6, -1.5, 3.1, 8, 13.2]) kit.chimney([-u + 0.45, y], top - 0.15, top + 1.45, { wide: 0.75, deep: 1.35, skin: "brick/brick" });
+  kit.chimney([fold - 0.1, -8], low, low + 2.1, { wide: 0.85, deep: 0.85, skin: "brick/brick" });
+  for (const x of [-13.7, -4.9, 5, 13]) kit.chimney([x, v - 0.45], low, top + 0.9, { wide: 0.9, deep: 0.7, skin: "brick/brick" });
+  // The skylight over the stairs, with a round ventilator at its north end.
+  const [s0, s1, s2, s3] = [-7.6, 8, -5.6, -2.6], mid = (s2 + s3) / 2;
+  kit.box([s0, s2, low], [s1, s3, low + 0.12], "plain/tin", { top: false });
+  kit.gable([s0, s2, s1, s3], low + 0.12, 0.85, { along: "u", over: 0.05, skin: "glass/slate", trim: "white", deep: 0.06 });
+  for (const [x, y0, y1] of [[s0, s3, s2], [s1, s2, s3]]) kit.wall([x, y0], [x, y1], 0.02, kit.facade({ on: "plain", paint: "white", bays: 0 }), { from: low + 0.1, foot: 0, gable: 0.85, relief: false });
+  kit.lathe([s0 + 0.45, mid], [[0.24, low + 0.85], [0.24, low + 1.45], [0.32, low + 1.45], [0.02, low + 1.75]], { sides: 12, skin: "white" });
+  kit.fine(() => {
+    for (let x = s0; x <= s1 + 0.01; x += 1.04) for (const [y0, y1] of [[s2, mid], [s3, mid]]) kit.beam([x, y0, low + 0.14], [x, y1, low + 0.99], 0.07, 0.05, "plain/white");
+  });
   const line = [d, a, b];
   course(kit, line, 4.85, 0.35, 0.22, "plain/white");
   course(kit, line, z[3] + 0.32, 0.22, 0.12, SMOOTH);
@@ -217,9 +238,24 @@ register("boston-block", (kit, record, plan) => {
   kit.fine(() => {
     // The piers of brick run through to the cornice. Windows in the bare south wall.
     for (const e of [f, g]) for (let i = 0; i < e.x.length - 1; i += 2) kit.bar(e.p, e.x[i] + 0.05, e.x[i + 1] - 0.05, 5.2, z[4] - 0.4, 0.14, BRICK);
-    // A cresting of iron on the parapet.
-    kit.rail(d, a, top + 0.1, { high: 0.5, pattern: "cresting", skin: "iron" });
-    kit.rail(a, b, top + 0.1, { high: 0.5, pattern: "cresting", skin: "iron" });
+    // The railing: four thin bars, and every 1.6 metres two posts with a scroll between.
+    for (const [p, q] of [[d, a], [a, b]]) {
+      const at = kit.onWall(p, q, top + 0.12), l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.round(l / 1.6), w = l / n, o = 0.12;
+      const iron = (x0, y0, x1, y1, t = 0.03) => kit.beam(at(x0, y0, o), at(x1, y1, o), t, t, "plain/iron", { ends: false });
+      for (const y of [0.05, 0.2, 0.52, 0.66]) iron(0, y, l, y);
+      for (let i = 0; i < n; i++) {
+        const c = (i + 0.5) * w;
+        for (const s of [-1, 1]) {
+          iron(c + s * 0.22, -0.12, c + s * 0.22, 0.82, 0.045);
+          kit.pyramid(at(c + s * 0.22, 0, o).slice(0, 2), 0.09, top + 0.94, 0.14, { skin: "iron", trim: "iron", over: 0, finial: 0 });
+          const heart = [[0, 0.1], [0.12, 0.26], [0.17, 0.42], [0.12, 0.55], [0.04, 0.52], [0.05, 0.42]];
+          for (let k = 1; k < heart.length; k++) iron(c + s * heart[k - 1][0], heart[k - 1][1], c + s * heart[k][0], heart[k][1]);
+          iron(c + s * 0.22, 0.62, c + s * 0.38, 0.5);
+          iron(c + s * 0.38, 0.5, c + s * 0.38, 0.22);
+          iron(c + s * 0.38, 0.22, c + s * 0.22, 0.1);
+        }
+      }
+    }
     kit.sign("BOSTON BLOCK", f.p(f.x[7] - 0.4, 0, 0).slice(0, 2), f.p(f.x[8] + 0.4, 0, 0).slice(0, 2), 4.55, 0.4, { out: 0.3 });
   });
 });

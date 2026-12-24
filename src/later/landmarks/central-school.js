@@ -5,65 +5,72 @@
 // central-school: the brick building of 1889 with the tall clock tower at its north end.
 // The plan, the basement of stone and the attic of wood are off the Sanborn map of 1893.
 // The look follows a photograph in the Museum of History and Industry and one by La
-// Roche, both from the north west. Guessed: the back and the south end.
+// Roche, both from the north west. The heights and the south end are measured on photograph
+// CX: two tall storeys over a low basement, the attic in the steep roof, a third floor of
+// brick only in the middle, and a south tower as broad as the north one with a plain steep
+// roof. The survey of the photographs puts the tops of both towers within a metre of these.
+// Guessed: the back.
 //
 // school-board-office: brick, one floor, map of 1893 and a picture by La Roche.
 import { register } from "./index.js";
 import { clock, corners, cresting, dormers, onto, raised, volume } from "./public-parts.js";
 
-register("central-school", (raw) => raised(raw, 2, [-20, -15], [[-19, -12.5], [20, -12.5], [20, 15.5], [-19, 15.5]], (kit) => {
-  const each = 4.45, eave = 3 * each, brick = "brick/brick", stone = "sandstone", light = "plain/sandstone", slate = "slateroof/slateroof";
-  const wall = kit.facade({ on: "brick", paint: "brick", trim: stone, storeys: 3, first: each, window: "lintelpair", every: 3.7, piers: true, foot: "stone", lit: 0.12 });
-  const one = { ...wall, storeys: 1, first: 0 }, attic = 4.6;
+register("central-school", (raw) => raised(raw, 0.55, [-20, -15], [[-19, -12.5], [20, -12.5], [20, 15.5], [-19, 15.5]], (kit) => {
+  const each = 4.55, eave = 10.8, crown = 14.9, brick = "brick/brick", stone = "sandstone", light = "plain/sandstone", slate = "slateroof/slateroof";
+  const wall = kit.facade({ on: "brick", paint: "brick", trim: stone, storeys: 2, first: each, window: "classroom", every: 2.45, piers: true, foot: "stone", lit: 0.12 });
+  const one = { ...wall, storeys: 1, first: 0 }, attic = 5.2;
   const main = [-19, -12.5, 20, 15.5], mid = [-5.6, -15, 6.5, 17.5];
   volume(kit, main, 0, eave, wall);
   kit.mansard(main, eave, attic, { inset: 2.4, over: 0.5, skin: slate, trim: stone });
-  volume(kit, mid, 0, eave + 1.6, { all: { ...wall, every: 0, bays: 0 }, front: { ...wall, every: 0, bays: 3 }, back: { ...wall, every: 0, bays: 3 } });
-  kit.mansard(mid, eave + 1.6, attic + 1.9, { inset: 2.6, over: 0.45, skin: slate, trim: stone });
+  volume(kit, mid, 0, crown, { all: { ...wall, storeys: 3, every: 0, bays: 0 }, front: { ...wall, storeys: 3, every: 0, bays: 5 }, back: { ...wall, storeys: 3, every: 0, bays: 5 } });
+  kit.mansard(mid, crown, 5.8, { inset: 3.4, over: 0.45, skin: slate, trim: stone });
   // Light courses round everything at each floor and under the sills.
   const round = [[-19, -12.5], [mid[0], -12.5], [mid[0], mid[1]], [mid[2], mid[1]], [mid[2], -12.5], [20, -12.5], [20, 15.5], [mid[2], 15.5], [mid[2], mid[3]], [mid[0], mid[3]], [mid[0], 15.5], [-19, 15.5]];
-  for (let k = 0; k < 3; k++) {
-    kit.band(round, k * each - 0.05, k * each + 0.25, 0.12, light);
-    kit.fine(() => kit.band(round, k * each + 3.15, k * each + 3.32, 0.08, light));
+  for (const z of [0, each, 9.35]) {
+    kit.band(round, z - 0.05, z + 0.2, 0.12, light);
+    if (z < 9) kit.fine(() => kit.band(round, z + 1.75, z + 1.92, 0.08, light));
   }
+  kit.band(corners(mid), 11.3, 11.5, 0.14, light);
+  kit.cornice(corners(mid), crown - 0.55, { high: 0.7, out: 0.4, skin: "brick", style: "corbel", every: 0.75 });
   kit.cornice(round, eave - 0.7, { high: 0.9, out: 0.45, skin: "brick", style: "corbel", every: 0.75 });
   kit.band(round, eave + 0.1, eave + 0.35, 0.5, light);
-  // Gabled windows of wood in the steep roof, with small spikes.
-  const dress = kit.facade({ on: "plain", paint: "sandstone", trim: stone, window: "pair", bays: 1, lit: 0.05 });
-  const set = { wide: 2.3, high: 2.2, rise: 2.2, deep: 2.6, z: eave + 0.6, facade: dress, skin: slate };
-  dormers(kit, [-15.2, -9.8, 11, 16.2].map((u) => [u, -11.6]), "front", set);
-  dormers(kit, [-15.2, -9.8, 11, 16.2].map((u) => [u, 14.6]), "back", set);
-  dormers(kit, [-9, 10.5].map((v) => [-18.1, v]), "left", set);
-  dormers(kit, [-8, 10.5].map((v) => [19.1, v]), "right", set);
+  // One gable of brick on each wing, flush with the wall, between two small pinnacles.
+  for (const u of [-11.4, 12.4]) for (const [v, facing, way] of [[-12.5, "front", -1], [15.5, "back", 1]]) {
+    kit.dormer([u, v + way * 0.12], facing, { wide: 4.4, high: 1.2, rise: 3.1, deep: 3.2, z: eave - 0.6, facade: { ...one, every: 0, bays: 1, window: "slit", foot: "wall" }, skin: slate, trim: stone });
+    kit.fine(() => { for (const x of [-2.3, 2.3]) kit.turret({ at: [u + x, v + way * 0.15], wide: 0.6, sides: 8, from: eave - 0.9, high: 3, facade: { ...one, every: 0, bays: 0 }, roof: "cone", rise: 1.3, skin: light, trim: stone, over: 0.1, finial: 0.5, foot: 0 }); });
+  }
   // On the middle, a high gable of brick between two pinnacles, on both fronts.
+  const sill = 11.6;
   for (const [a, b] of [[[mid[0], mid[1]], [mid[2], mid[1]]], [[mid[2], mid[3]], [mid[0], mid[3]]]]) {
-    const p = onto(kit, a, b, eave + 1.6), l = mid[2] - mid[0], c = l / 2, way = a[1] < 0 ? 1 : -1;
-    const g0 = p(c - 2.5, 0, 0.12), g1 = p(c + 2.5, 0, 0.12);
-    kit.wall(g0.slice(0, 2), g1.slice(0, 2), 3, { ...one, every: 0, bays: 1, window: "roundtriple" }, { from: eave + 1.6, foot: 0, gable: 3 });
+    const p = onto(kit, a, b, sill), l = mid[2] - mid[0], c = l / 2, way = a[1] < 0 ? 1 : -1;
+    const g0 = p(c - 2.5, 0, 0.12), g1 = p(c + 2.5, 0, 0.12), high = 4.4;
+    kit.wall(g0.slice(0, 2), g1.slice(0, 2), high, { ...one, every: 0, bays: 1, window: "roundtriple" }, { from: sill, foot: 0, gable: 3.2 });
     const rect = a[1] < 0 ? [Math.min(g0[0], g1[0]), g0[1], Math.max(g0[0], g1[0]), g0[1] + 4.6] : [Math.min(g0[0], g1[0]), g0[1] - 4.6, Math.max(g0[0], g1[0]), g0[1]];
-    kit.gable(rect, eave + 4.6, 3, { along: "v", over: 0.15, ends: way > 0 ? [0.1, 0] : [0, 0.1], skin: slate, trim: stone });
-    for (const s of [-1, 1]) kit.plane((s * way < 0 ? [[rect[0], rect[1]], [rect[0], rect[3]]].reverse() : [[rect[2], rect[1]], [rect[2], rect[3]]]).flatMap((q, i, two) => (i ? [[...two[0], eave + 1.6], [...two[1], eave + 1.6], [...two[1], eave + 4.6], [...two[0], eave + 4.6]] : [])), brick);
+    kit.gable(rect, sill + high, 3.2, { along: "v", over: 0.15, ends: way > 0 ? [0.1, 0] : [0, 0.1], skin: slate, trim: stone });
+    for (const s of [-1, 1]) kit.plane((s * way < 0 ? [[rect[0], rect[1]], [rect[0], rect[3]]].reverse() : [[rect[2], rect[1]], [rect[2], rect[3]]]).flatMap((q, i, two) => (i ? [[...two[0], sill], [...two[1], sill], [...two[1], sill + high], [...two[0], sill + high]] : [])), brick);
     kit.fine(() => {
       for (const x of [c - 2.6, c + 2.6]) {
         const [u, v] = p(x, 0, 0.05);
-        kit.turret({ at: [u, v], wide: 0.7, sides: 8, from: eave + 0.6, high: 4.8, facade: { ...one, every: 0, bays: 0 }, roof: "cone", rise: 1.7, skin: light, trim: stone, over: 0.12, finial: 0.7, foot: 0 });
+        kit.turret({ at: [u, v], wide: 0.7, sides: 8, from: sill - 1, high: 6.2, facade: { ...one, every: 0, bays: 0 }, roof: "cone", rise: 1.7, skin: light, trim: stone, over: 0.12, finial: 0.7, foot: 0 });
       }
-      kit.finial([...p(c, 0, -0.1).slice(0, 2)], eave + 7.5, 1.2, "iron");
+      kit.finial([...p(c, 0, -0.1).slice(0, 2)], sill + high + 3.1, 1.2, "iron");
     });
   }
   const mt = eave + attic, top = [main[0] + 2.4, main[1] + 2.4, main[2] - 2.4, main[3] - 2.4];
   cresting(kit, corners(top), mt, 0.8);
-  cresting(kit, corners([mid[0] + 2.6, mid[1] + 2.6, mid[2] - 2.6, mid[3] - 2.6]), mt + 3.5, 0.9);
-  for (const v of [-7.5, 10]) kit.chimney([v < 0 ? mid[0] + 0.9 : mid[2] - 0.9, v], eave + 1.6, mt + 5.6, { wide: 1.1, deep: 3, skin: brick });
+  cresting(kit, corners([mid[0] + 3.4, mid[1] + 3.4, mid[2] - 3.4, mid[3] - 3.4]), crown + 5.8, 0.7);
+  for (const [u, v] of [[mid[0] - 0.7, -7.5], [mid[0] - 0.7, 10], [14.6, -5], [14.6, 9]]) kit.chimney([u, v], mt - 0.1, mt + (u < 0 ? 4.6 : 3), { wide: 1.5, deep: 1.1, skin: brick });
+  // A second roof over the hall of the south wing.
+  kit.hip([5.5, -2.5, 15.5, 6.5], mt, 3.6, { over: 0.2, skin: slate, trim: stone });
 
   // The tower at the north end: buttressed corners that turn into pinnacles, a gable with
   // a clock on every side, a steep roof with a crest.
-  const t = [-24.5, -2.1, -17, 5.4], at = [(t[0] + t[2]) / 2, (t[1] + t[3]) / 2], h = (t[2] - t[0]) / 2, belt = eave + 6.4, up = belt + 5.4;
+  const t = [-24.5, -2.1, -17, 5.4], at = [(t[0] + t[2]) / 2, (t[1] + t[3]) / 2], h = (t[2] - t[0]) / 2, belt = eave + 5.8, up = belt + 4.6;
   const path = corners(t), shaft = { ...one, every: 0, bays: 0 };
-  volume(kit, t, 0, eave, { all: { ...wall, every: 0, bays: 1, window: "roundpair" }, front: { ...wall, every: 0, bays: 1, window: "roundpair", ground: "blank", door: 1 }, left: { ...wall, every: 0, bays: 1, window: "roundpair", ground: "blank", door: 1 } });
+  volume(kit, t, 0, eave, { all: { ...wall, every: 0, bays: 1, window: "classroom" }, front: { ...wall, every: 0, bays: 1, window: "roundpair", ground: "blank", door: 1 }, left: { ...wall, every: 0, bays: 1, window: "roundpair", ground: "blank", door: 1 } });
   kit.walls(path, belt - eave, { ...shaft, bays: 1, window: "roundtriple" }, { from: eave, foot: 0 });
   kit.walls(path, up - belt, shaft, { from: belt, foot: 0 });
-  for (const z of [0, each, 2 * each, eave, belt]) kit.band(path, z - 0.05, z + 0.28, 0.14, light);
+  for (const z of [0, each, 9.35, belt]) kit.band(path, z - 0.05, z + 0.28, 0.14, light);
   kit.cornice(path, belt - 0.8, { high: 0.8, out: 0.35, skin: "brick", style: "corbel", every: 0.6 });
   path.forEach((a, i) => {
     const b = path[(i + 1) % 4], p = onto(kit, a, b, up), l = 2 * h, rise = 4.8;
@@ -93,14 +100,25 @@ register("central-school", (raw) => raised(raw, 2, [-20, -15], [[-19, -12.5], [2
       kit.arch(a, b, { at: x, foot: 0, wide: 2.7, high: 4, thick: 0.5, out: 0.25, skin: light, sides: 12 });
     }
   });
-  const s = [20, -3, 23.6, 4];
-  volume(kit, s, 0, eave + 2.4, { all: { ...wall, every: 0, bays: 0 }, right: { ...wall, every: 0, bays: 2, window: "round" }, left: null });
-  for (let k = 0; k < 4; k++) kit.band(corners(s), k * each - 0.05, k * each + 0.25, 0.13, light);
-  kit.cornice(corners(s), eave + 1.7, { high: 0.8, out: 0.35, skin: "brick", style: "corbel", every: 0.6 });
-  kit.pyramid([21.8, 0.5], 5, eave + 2.4, 6.4, { skin: slate, trim: stone, over: 0.2, finial: 1.4 });
+  const s = [16.3, -3.3, 23.8, 4.2], se = 17.4, sa = corners(s), sm = [20.05, 0.45], shut = { ...shaft, bays: 1 };
+  volume(kit, s, 0, eave, { all: { ...wall, every: 0, bays: 0 }, right: { ...wall, every: 0, bays: 2 }, front: { ...wall, every: 0, bays: 1, ground: "blank", door: 1 } });
+  volume(kit, s, eave, se, { all: { ...shaft }, right: { ...shut, window: "lintelpair" }, front: { ...shut, window: "classroom" }, back: { ...shut, window: "classroom" } });
+  for (const z of [0, each, 9.35]) kit.band(sa, z - 0.05, z + 0.2, 0.13, light);
+  kit.cornice(sa, se - 0.75, { high: 0.85, out: 0.4, skin: "brick", style: "corbel", every: 0.6 });
+  kit.pyramid(sm, 7.5, se, 10, { skin: slate, trim: stone, over: 0.45, finial: 2.6 });
+  // A gablet on every side of the roof and a pinnacle at every corner of it.
+  for (const [q, facing] of [[[20.05, -2.35], "front"], [[20.05, 3.25], "back"], [[22.85, 0.45], "right"], [[17.25, 0.45], "left"]]) kit.dormer(q, facing, { z: se + 2, wide: 2.1, high: 1.5, rise: 2, deep: 1.7, facade: { ...shut, window: "slit", foot: "wall" }, skin: slate, trim: stone });
+  kit.fine(() => {
+    for (const a of sa) kit.turret({ at: [a[0] + (sm[0] - a[0]) * 0.13, a[1] + (sm[1] - a[1]) * 0.13], wide: 0.9, sides: 8, from: se, high: 2.4, facade: { ...shaft }, roof: "cone", rise: 2.2, skin: light, trim: stone, over: 0.1, finial: 0.6, foot: 0 });
+    for (const i of [0, 2]) {
+      const a = sa[i], b = sa[(i + 1) % 4], p = kit.onWall(a, b);
+      kit.bar(p, 2.45, 5.05, 0, 3.3, 0.03, "plain/brown");
+      kit.arch(a, b, { at: 3.75, foot: 0, wide: 2.7, high: 3.9, thick: 0.5, out: 0.25, skin: light, sides: 12 });
+    }
+  });
   kit.steps([-24.5 + h, t[1]], [0, -1], { wide: 3, skin: "sandstone", solid: true });
   kit.steps([-24.5 + h, t[3]], [0, 1], { wide: 3, skin: "sandstone", solid: true });
-  for (const [v, w] of [[s[1], -1], [s[3], 1]]) kit.steps([21.8, v], [0, w], { wide: 2.4, skin: "sandstone", solid: true });
+  for (const [v, w] of [[s[1], -1], [s[3], 1]]) kit.steps([20.05, v], [0, w], { wide: 2.4, skin: "sandstone", solid: true });
   for (const u of [mid[0] - 0.9, mid[2] + 0.9]) for (const [v, w] of [[-12.5, -1], [15.5, 1]]) kit.steps([u, v], [0, w], { wide: 1.7, skin: "sandstone", solid: true });
 }));
 

@@ -164,11 +164,11 @@ register("fire-headquarters", (raw) => raised(raw, 0.3, [0, -10], [[-12.8, -8.8]
   for (let i = 0; i <= 7; i++) kit.post([box[0] + 0.15 + (i * 9.5) / 7, box[1] + 0.15], deck + 0.9, deck + 2.7, 0.18, "tan");
   for (const s of [-1, 1]) for (const v of [-7.7, -5.4, -3.4]) kit.post([s * 4.75, v], deck + 0.9, deck + 2.7, 0.18, "tan");
   kit.hip(box, deck + 2.7, 1.9, { over: 0.9, trim: "tan" });
-  // The tower for hoses and bell at the back.
-  const t = [9, 2, 13, 6.3], th = 16.5;
+  // The tower for hoses and bell at the back. The map of 1893 gives 65 feet, and so does CX.
+  const t = [9, 2, 13, 6.3], th = 13.4;
   volume(kit, t, 0, th, { ...none, storeys: 3, first, bays: 1, window: "brick" });
   kit.cornice(corners(t), th - 0.5, { high: 0.6, out: 0.35, skin: "brick", style: "corbel", every: 0.45 });
-  kit.belfry({ at: [11, 4.15], wide: 3.9, from: th, high: 3, skin: "tan", roof: "spire", rise: 3.4, posts: 2, finial: 1 });
+  kit.belfry({ at: [11, 4.15], wide: 3.9, from: th, high: 2.6, skin: "tan", roof: "spire", rise: 2.8, posts: 2, finial: 0.8 });
   kit.chimney([-9, 4], eave + 1, eave + 4.4, { wide: 0.9, deep: 0.9 });
   kit.fine(() => kit.box([-12.8, -12, kit.ground(0, -10.4) - 0.2], [12.8, -8.8, kit.ground(0, -10.4) + 0.06], "deck/plank"));
 }));

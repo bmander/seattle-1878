@@ -120,7 +120,7 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | CU · The great fire · 6 June 1889 | 1889.42 | 1889.44 | 1889.43 | The fire began at about half past two on 6 June 1889, and the picture shows its first hour. |
 | CV · After the fire · Dexter Horton's bank and the hill | 1889.44 | 1889.7 | 1889.5 | The fire was on 6 June 1889. Tents are up and new scaffolds are being raised, so some weeks have passed. |
 | CW · The new docks and the rebuilt town | 1890 | 1890.95 | 1890.7 | The six-storey Bailey Block of Koch’s view is not there yet. |
-| CX · Columbia Street and the Rainier Hotel | 1889.86 | 1890.95 | 1890.1 | Bare trees after the hotel opened in the autumn of 1889, and no Hinckley Block, which Koch draws in December 1890. |
+| CX · Columbia Street and the Rainier Hotel | 1890.2 | 1890.95 | 1890.88 | The camera stands at the height of the cupola of the Hinckley Block, whose rooms Warner & Randolph used, and the new Fire Department Headquarters of 1 November 1890 shows its belfry. The trees are bare. The houses at 314-324 Columbia, the first of which Koch draws in December 1890, are not there. |
 | CY · Denny Hill · Third Avenue, about 1903 | 1903 | 1906.5 | 1893.4 | The library says about 1895. But rails run up Third Avenue above Pine Street, and Dorpat writes that this line was built for the Washington Hotel, which opened in 1903. |
 | CZ · Court house hill · the business streets and the bay | 1891.4 | 1892.95 | 1891.6 | The court house opened in June 1891, and the Seattle Theatre of 1892 is missing. |
 | DA · Court house hill · north to the Rainier Hotel and the school | 1891.4 | 1892.7 | 1891.6 | The court house opened in June 1891, and Plymouth Church has no tower. |

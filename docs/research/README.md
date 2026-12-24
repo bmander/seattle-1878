@@ -108,5 +108,6 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 These have no chapter in the walk, which opens them only beside the buildings of 1878.
 
 - [The Central School of 1883](central-school-1883.md)
+- [Columbia Street from the Hinckley Block, 1890](columbia-street-1890.md)
 - [The hillside of cabins below Front Street, and Kikisoblu's home](kikisoblu-hillside.md)
 - [Street railways, 1888 to 1893](street-railways.md)
