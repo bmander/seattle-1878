@@ -1,0 +1,179 @@
+// The large meshes of the town are drawn in pieces that lie together, so that what is
+// behind the eye is left out, and without the triangles of what does not stand at the
+// date. The whole mesh stays in the scene as it was, for picking, sounds, outlines and
+// all who change its corners or its index. It only is not drawn itself: its pieces hang
+// below it, share its corners and follow its changes.
+import * as T from "three";
+import { lives } from "./lives.js";
+import { gliding } from "./sift.js";
+import { when } from "./time.js";
+
+// Metres of the smallest square, triangles from which a square is divided, and the width
+// from which a triangle lies with others of its size, so that it does not widen the rest.
+const CELL = 16, MOST = 5000, WIDE = 40;
+const EVER = 1e9;
+
+// The squares of a tree: groups of triangles, each in the order of the mesh, since of two
+// faces in one plane the later one shows.
+export function squares(position, index, most = MOST) {
+  const n = index.length / 3, p = position.array, spot = new Uint32Array(n);
+  let west = Infinity, south = Infinity, east = -Infinity, north = -Infinity;
+  for (let k = 0; k < index.length; k++) {
+    const x = p[3 * index[k]], z = p[3 * index[k] + 2];
+    if (x < west) west = x;
+    if (x > east) east = x;
+    if (z < south) south = z;
+    if (z > north) north = z;
+  }
+  let across = 1;
+  while (across * CELL < Math.max(east - west, north - south) + 1) across *= 2;
+  const cells = across * across, counts = new Uint32Array(2 * cells + 1);
+  for (let i = 0; i < n; i++) {
+    const a = 3 * index[3 * i], b = 3 * index[3 * i + 1], c = 3 * index[3 * i + 2];
+    const l = Math.min(p[a], p[b], p[c]), r = Math.max(p[a], p[b], p[c]);
+    const s = Math.min(p[a + 2], p[b + 2], p[c + 2]), t = Math.max(p[a + 2], p[b + 2], p[c + 2]);
+    const cell = Math.floor(((l + r) / 2 - west) / CELL) + across * Math.floor(((s + t) / 2 - south) / CELL);
+    counts[(spot[i] = cell + (Math.max(r - l, t - s) > WIDE ? cells : 0)) + 1]++;
+  }
+  const out = [], place = new Int32Array(2 * cells).fill(-1), sizes = [];
+  function divide(first, i, j, size) {
+    let sum = 0;
+    for (let b = j; b < j + size; b++) for (let a = i; a < i + size; a++) sum += counts[first + a + across * b + 1];
+    if (!sum) return;
+    if (sum > most && size > 1) {
+      for (const b of [j, j + size / 2]) for (const a of [i, i + size / 2]) divide(first, a, b, size / 2);
+      return;
+    }
+    for (let b = j; b < j + size; b++) for (let a = i; a < i + size; a++) place[first + a + across * b] = sizes.length;
+    sizes.push(0);
+    out.push(new Uint32Array(sum));
+  }
+  divide(0, 0, 0, across);
+  divide(cells, 0, 0, across);
+  for (let i = 0; i < n; i++) {
+    const k = place[spot[i]];
+    out[k][sizes[k]++] = i;
+  }
+  return out;
+}
+
+const box = new T.Box3(), frustum = new T.Frustum(), both = new T.Matrix4(), corner = new T.Vector3();
+const nowhere = new T.Sphere(new T.Vector3(), -Infinity);
+// Leaves a mesh out of the next picture, but not from under the pointer.
+export const showing = (mesh, seen) => ((mesh.boundingSphere = seen ? undefined : nowhere), seen);
+
+export function split(mesh, { owners = true, most } = {}) {
+  const { geometry } = mesh, { position, owner } = geometry.attributes, source = geometry.index;
+  if (mesh.boundingSphere === nowhere) return;
+  const pieces = squares(position, source.array, most).map((faces) => {
+    const g = new T.BufferGeometry();
+    for (const [name, attribute] of Object.entries(geometry.attributes)) g.setAttribute(name, attribute);
+    g.setIndex(new T.BufferAttribute(new Uint32Array(3 * faces.length), 1));
+    g.boundingBox = new T.Box3();
+    g.boundingSphere = new T.Sphere();
+    const m = new T.Mesh(g, [mesh.material].flat()[0]);
+    m.name = mesh.name + " part";
+    m.renderOrder = mesh.renderOrder;
+    m.layers.mask = mesh.layers.mask;
+    m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false;
+    // Whoever looks for what is under the pointer finds the whole mesh.
+    m.raycast = () => {};
+    mesh.add(m);
+    return { m, g, faces, index: -1, position: -1, ranges: "", from: EVER, to: -EVER };
+  });
+  mesh.boundingSphere = nowhere;
+  geometry.addEventListener("dispose", () => pieces.forEach(({ g }) => g.dispose()));
+  // The parts of the index that are drawn, as [start, end] in triangles.
+  const ranges = () => {
+    const { start, count } = geometry.drawRange, end = Math.min(source.count, start + count);
+    if (!Array.isArray(mesh.material)) return [[start / 3, end / 3]];
+    return geometry.groups.map((q) => [Math.max(start, q.start) / 3, Math.min(end, q.start + q.count) / 3]).filter(([a, b]) => b > a);
+  };
+  function bound(piece) {
+    box.makeEmpty();
+    for (const f of piece.faces) for (let k = 3 * f; k < 3 * f + 3; k++) box.expandByPoint(corner.fromBufferAttribute(position, source.array[k]));
+    piece.g.boundingBox.copy(box);
+    box.getBoundingSphere(piece.g.boundingSphere);
+    piece.position = position.version;
+  }
+  // Fills the index of a piece: what is drawn and stands, then what is drawn and does not.
+  function fill(piece, year, spans, key) {
+    const { faces, g } = piece, { array } = g.index, from = source.array;
+    const table = owners && owner ? lives.uniforms.lives.value.image.data : null;
+    const rest = [];
+    let at = 0, start = -EVER, end = EVER;
+    const put = (f) => {
+      for (let k = 3 * f; k < 3 * f + 3; k++) array[at++] = from[k];
+    };
+    for (const f of faces) {
+      if (!spans.some(([a, b]) => f >= a && f < b)) continue;
+      const o = table ? owner.array[from[3 * f]] : 0;
+      if (!o) {
+        put(f);
+        continue;
+      }
+      const a = table[2 * o], b = table[2 * o + 1];
+      if (a <= year) start = Math.max(start, a);
+      else end = Math.min(end, a);
+      if (b <= year) start = Math.max(start, b);
+      else end = Math.min(end, b);
+      if (year >= a && year < b) put(f);
+      else rest.push(f);
+    }
+    const alive = at;
+    rest.forEach(put);
+    g.index.needsUpdate = true;
+    Object.assign(piece, { index: source.version, ranges: key, from: start, to: end, alive, all: at });
+  }
+  mesh.userData.cull = (frustum) => {
+    const year = Math.fround(when.now), spans = ranges(), key = spans.join();
+    for (const piece of pieces) {
+      if (piece.position !== position.version) bound(piece);
+      if (!(piece.m.visible = frustum.intersectsBox(piece.g.boundingBox))) continue;
+      const changed = piece.index !== source.version || piece.ranges !== key, other = !(year >= piece.from && year < piece.to);
+      if (changed || (other && !gliding())) fill(piece, year, spans, key);
+      const count = year >= piece.from && year < piece.to ? piece.alive : piece.all;
+      piece.g.setDrawRange(0, count);
+      piece.m.visible = count > 0;
+    }
+  };
+  return pieces;
+}
+
+// The mirror of the bay is small, broken by waves and fades with the distance. The joinery
+// of the tiles shows in it from close by only, and stumps, mountains and all that is far not at all.
+const MIRRORED = 400, FINE = 45, TILE = /^-?\d+_-?\d+_\d$/, UNSEEN = /^(Woodland|Plants|Stumps and logs|Ranges|Lake .*)$/;
+const none = { intersectsBox: () => false };
+
+// Chooses the pieces of a scene anew for every eye, so also for the one below the water.
+// On foot what is behind the walls is left out too, see hidden.js. Photographs cut walls away.
+export function culled(scene, { walls = null, afoot = () => false, mirror = () => false } = {}) {
+  let through = false, below = false, eye;
+  const view = { intersectsBox: (box) => frustum.intersectsBox(box) && !(through && walls.hides(box)) };
+  const [near, fine] = [MIRRORED, FINE].map((reach) => ({ intersectsBox: (box) => box.distanceToPoint(eye) < reach && view.intersectsBox(box) }));
+  scene.onBeforeRender = (_renderer, _scene, camera) => {
+    frustum.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    // The later ground comes a little toward the eye in depth, see shader.js there.
+    frustum.planes[4].constant += 0.01 * camera.far;
+    (through = afoot()), (below = mirror()), (eye = camera.position);
+    if (through) walls.look(camera, both, Math.fround(when.now));
+    scene.traverseVisible((m) => m.userData.cull?.(!below ? view : UNSEEN.test(m.name) ? none : LAND.has(m.name) ? view : TILE.test(m.name) ? fine : near));
+  };
+}
+// The houses along the shore and the hills around, which the mirror shows from afar.
+const LAND = new Set(["outer", "Sound", "Seam", "Beacon Hill and south flats", "Fir cover"]);
+const WHOLE = new Set(["Woodland", "Plants", "Hidden by hills", "Sound", "Ranges", "Fir cover", "Lake Union"]);
+// Splits all that is large in a scene. The hills that only hide have no dates.
+export function splitLarge(root) {
+  const large = [];
+  root.traverse((m) => {
+    if (m.isMesh && !m.geometry.isInstancedBufferGeometry && m.geometry.index?.count / 3 > 1.6 * MOST) large.push(m);
+  });
+  for (const m of large) split(m, { owners: m.name !== "Hidden by hills" });
+  // Smaller ones stay whole, and only go when they are hidden.
+  root.traverse((m) => {
+    if (!m.isMesh || !m.frustumCulled || m.userData.cull || m.boundingSphere || !WHOLE.has(m.name)) return;
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    m.userData.cull = (view) => showing(m, view.intersectsBox(m.geometry.boundingBox));
+  });
+}

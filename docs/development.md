@@ -29,6 +29,15 @@ A real graphics card can be measured in the browser. Open the walk with `?debug=
 - `samples` blends the four samples of the edges after every pass of a frame, not only after the last.
 - `shader` works out every texture and noise of the town's shader, also where nothing shows of it.
 - `size` keeps the picture in motion at one size. Otherwise `src/pace.js` makes it smaller in steps while the frames run late, and larger again when there is room. `study.steps()` tells the step on foot and aboard an engine, where 0 is the full size.
+- `walls` draws on foot also what stands behind the walls, see `src/hidden.js` below.
+
+The large meshes, `base` first of all, are drawn in pieces. `src/chunks.js` divides them into squares with about 5000 triangles at most, hangs the pieces below the whole mesh and chooses those in view for each pass, also for the one below the water. Whoever picks, measures or edits works with the whole mesh as before. A piece follows the version numbers of its position and index, so set `needsUpdate` after a change. A piece also leaves out the triangles whose owner does not stand at the date. Faces in one plane may win over each other in another order than in one large mesh. That changes a few pixels in a picture.
+
+The town after 1878 is sorted by date in the same way. `src/sift.js` puts what stands first and `src/later/ground/living.js` draws only that, so in 1878 none of the later streets, posts and timbers goes to the graphics card. It sorts again when the date has come to rest beyond the next first or last year. While the date glides, all is drawn and the shaders choose.
+
+On foot `src/hidden.js` also leaves out what stands behind the walls. It takes the flat panels of `base` that look largest from the eye, lays them into a grid of 256 by 144 depths and holds the box of each piece against it, for each pass and without looking at an earlier picture. A cell counts only where one panel covers it whole. So a gap between two houses stays open, and nothing that shows is left out. Panels of houses that do not stand at the date and those that a later street cuts into are not used. Photographs, flights and the view from above do without the test.
+
+The pass below the water leaves out more, by the names of the meshes in `src/chunks.js`: woods, stumps and mountains at any distance, the joinery of the tiles beyond 45 m and the town beyond 400 m. The hills and the coarse houses around the bay stay, since they show in it from afar. Unlike the rest this changes the picture a little, in the water alone.
 
 ## Publish the walk
 

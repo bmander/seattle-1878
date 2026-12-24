@@ -27,9 +27,13 @@ export function depthFirst(scene, material) {
   pass.children = list;
   pass.matrixWorldAutoUpdate = false;
   return (renderer, eye) => {
+    // The pieces for this eye, and not those of the last picture or of the mirror. See chunks.js.
+    eye.updateMatrixWorld();
+    scene.onBeforeRender(renderer, scene, eye);
     scene.traverseVisible((mesh) => {
-      // The planes of leaves are all holes.
-      if (mesh.material !== material || mesh.name === "Plants") return;
+      // The planes of leaves are all holes. A mesh in pieces is not drawn itself, and would
+      // bring all its pieces along.
+      if (mesh.material !== material || mesh.name.startsWith("Plants") || mesh.boundingSphere?.radius < 0) return;
       const { center, radius } = mesh.geometry.boundingSphere;
       if (at.copy(center).applyMatrix4(mesh.matrixWorld).distanceTo(eye.position) < radius + NEAR) list.push(mesh);
     });
