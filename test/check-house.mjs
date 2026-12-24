@@ -3,20 +3,14 @@
 // then the failures are listed together.
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import zlib from "node:zlib";
 import * as T from "three";
 import miller from "../data/orders/miller.json" with { type: "json" };
-import { beacon } from "../src/beacon.js";
-import { extend } from "../src/city.js";
-import { nearRelief } from "../src/horizon.js";
 import { DAY, Job, reason } from "../src/house/job.js";
 import { houseModel } from "../src/house/houseModel.js";
 import { Bill } from "../src/mill/bill.js";
 import { billPages } from "../src/mill/billBook.js";
-import { outland } from "../src/outland.js";
-import { decode } from "../src/scene.js";
-import { makeTerrain } from "../src/terrain.js";
 import { day, decimal, when } from "../src/time.js";
+import { town1878 } from "./town1878.mjs";
 
 const began = performance.now(), failures = [];
 let count = 0;
@@ -157,12 +151,7 @@ await check("the paper offers what can be done at the house", () => {
 });
 
 // ------------------------------------------------------------------ On the lot
-const read = (name) => { const d = fs.readFileSync(new URL("../public/" + name, import.meta.url)); return new Uint8Array(d[0] === 31 ? zlib.gunzipSync(d) : d); };
-const bytes = read("grounds.bin"), meta = JSON.parse(new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(10)))), land = new T.Scene();
-decode(bytes, meta, land, new T.MeshBasicMaterial());
-const city = JSON.parse(new TextDecoder().decode(read("coast/index.gz")));
-const slope = beacon(read("distance/beacon.gz"), new T.Scene(), "").ground;
-const town = extend(Object.assign(makeTerrain(land.getObjectByName("land"), meta.trees), { outland: outland(nearRelief(read("distance/shore.gz"), city), slope, city) }), city);
+const { city, town } = town1878();
 const bill = sawn(), { job } = bill;
 bill.asked = job.sent = true;
 const model = houseModel({ scene: new T.Scene(), software: true }, bill, (x, y) => town.height(x, y));
@@ -224,7 +213,7 @@ await check("the carpenters build, and hand over the hammer", async () => {
   const { building } = await import("../src/house/building.js");
   const mine = new Bill(miller), pose = { x: 0, y: 0, z: 0, photo: null }, viewer = { scene: new T.Scene(), software: true, terrain: {} };
   let papers = 0;
-  const site = building({ viewer, terrain: () => town, pose, reducedMotion: { matches: false }, api: { invalidate() {}, changed() {}, stand([x, y]) { Object.assign(pose, { x, y }); } } }, { bill: mine, paper() { papers++; }, keep() {} });
+  const site = building({ viewer, city, terrain: () => town, pose, reducedMotion: { matches: false }, api: { invalidate() {}, changed() {}, stand([x, y]) { Object.assign(pose, { x, y }); } } }, { bill: mine, paper() { papers++; }, keep() {} });
   const run = (seconds, dt = 0.1) => { for (let i = 0; i < seconds / dt; i++) site.step(dt); };
   const { job } = mine;
   run(1);

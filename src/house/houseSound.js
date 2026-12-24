@@ -4,14 +4,14 @@ import { clamp } from "../maths.js";
 import { outputs, quiet } from "./houseVoice.js";
 // Places the voice of the wagon and of the carpenters around the listener: one worklet with
 // four outputs, as src/streetcars/electricSound.js has for a car.
-const { abs, exp, max, min, sqrt } = Math;
+const { abs, max, min, sqrt } = Math;
 const FAR = 230; // metres from which one hears a hammer
 const PATIENCE = 4; // seconds of quiet before the voice is let go
 const RATE = 1 / 60;
 
 // In the order of the outputs of the voice. ref is the distance in metres where a sound
-// begins to fall, and fall its power of distance.
-const outlets = [{ level: 0.5, ref: 2.4, fall: 1 }, { level: 0.62, ref: 2.6, fall: 1 }, { level: 0.6, ref: 4, fall: 1 }, { level: 0.7, ref: 4, fall: 1 }];
+// begins to fall.
+const outlets = [{ level: 0.5, ref: 2.4 }, { level: 0.62, ref: 2.6 }, { level: 0.6, ref: 4 }, { level: 0.7, ref: 4 }];
 
 // --- What a piece of the house sounds like as it goes up: [name, level, wait, which]. ---
 const nails = (n, level, from, gap) => Array.from({ length: n }, (_, i) => ["nail", level * (0.8 + 0.2 * i / max(1, n - 1)), from + i * gap, i]);
@@ -39,7 +39,7 @@ export class Carpenters {
   }
 }
 // Lumber that is laid or thrown down.
-export const clatter = (n, level = 0.8) => Array.from({ length: n }, (_, i) => ["board", level * (0.7 + 0.3 * abs(Math.sin(i * 2.4))), i * 0.17 + 0.05 * Math.sin(i * 5), i]);
+export const clatter = (n) => Array.from({ length: n }, (_, i) => ["board", 0.8 * (0.7 + 0.3 * abs(Math.sin(i * 2.4))), i * 0.17 + 0.05 * Math.sin(i * 5), i]);
 
 const at = new Vector3(), inverse = new Quaternion();
 class Voice {
@@ -72,7 +72,7 @@ class Voice {
       at.copy(spot).sub(camera.position);
       const far = at.length(), close = clamp(1 - far / 0.7);
       air(min(ctx.sampleRate * 0.45, 3490 / sqrt(max(0.001, far / 1000))), now, 0.04);
-      gain(outlet.level * (1 + (far / outlet.ref) ** 2) ** (-outlet.fall / 2), now, 0.04);
+      gain(outlet.level / sqrt(1 + (far / outlet.ref) ** 2), now, 0.04);
       at.applyQuaternion(inverse);
       at.z -= 0.8 * close;
       at.normalize();
@@ -105,8 +105,8 @@ class Voice {
 // getField gives { ctx, mix, camera }, or null while nothing can be heard.
 export function houseSounds(getField = () => null) {
   const modules = new WeakMap(), state = quiet(), crew = new Carpenters();
-  // Where each output is now, in the axes of the scene. Null for one that is not there.
-  const places = Object.fromEntries(outputs.map((name) => [name, null])), spots = Object.fromEntries(outputs.map((name) => [name, new Vector3()]));
+  // Where each output is now, in the axes of the scene. Null for one that was never there.
+  const places = Object.fromEntries(outputs.map((name) => [name, null]));
   let voice = null, waiting = [], clock = 0, told = 0, last = 0;
   function ready(ctx) {
     if (!modules.has(ctx)) {
@@ -134,8 +134,8 @@ export function houseSounds(getField = () => null) {
   }
   return {
     state,
-    // Puts an output at a point of the scene, or takes it away.
-    put(name, x, y, z) { places[name] = x === null ? null : spots[name].set(x, y, z); },
+    // Puts an output at a point of the scene.
+    put(name, x, y, z) { (places[name] ??= new Vector3()).set(x, y, z); },
     // Blows as [name, level, wait, which], in the order of the voice.
     strike(list) { if (list.length) { waiting.push(...list); last = clock; } },
     // One more piece of the house.

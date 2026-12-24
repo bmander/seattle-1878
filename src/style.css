@@ -144,7 +144,8 @@ footer {
   transform: translateX(-50%);
   width: min(860px, 93%);
 }
-#timeline {
+#timeline,
+#days {
   display: grid;
   grid-template-columns: auto 158px 1fr;
   align-items: center;
@@ -159,17 +160,8 @@ footer {
 }
 /* The weeks of one house, over the line of the years. */
 #days {
-  display: grid;
-  grid-template-columns: auto 158px 1fr;
-  align-items: center;
-  gap: 0 12px;
   height: 46px;
   margin-bottom: 7px;
-  padding: 0 24px 0 7px;
-  background: var(--pan);
-  border: 1px solid var(--border);
-  border-radius: 30px;
-  pointer-events: auto;
 }
 #days[hidden],
 .dated #days {
@@ -188,13 +180,6 @@ footer {
   display: block;
   font-size: 13px;
   font-weight: 500;
-}
-#dayPlay {
-  border: 0;
-  background: transparent;
-}
-#dayPlay:hover {
-  color: var(--gold);
 }
 #dayLine {
   grid-column: 3;
@@ -215,11 +200,13 @@ footer {
 #play.running .halt {
   display: block;
 }
-#play {
+#play,
+#dayPlay {
   border: 0;
   background: transparent;
 }
-#play:hover {
+#play:hover,
+#dayPlay:hover {
   color: var(--gold);
 }
 #date b {

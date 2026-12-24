@@ -30,11 +30,12 @@ export function calendar({ api }, job) {
   };
   button.onclick = () => { if (running) stop(); else play(); button.blur(); };
   return {
-    play, stop,
+    play,
     get running() { return running; },
-    // here: whether one stands before the lot. free: whether nobody has work left to do, so
-    // that the days can run by themselves.
-    step(dt, here, free, up) {
+    // here: whether one stands before the lot.
+    step(dt, here) {
+      // The days run by themselves when nobody has work left to do.
+      const free = !job.own || job.done;
       if (box.hidden === here) box.hidden = !here;
       if (!here || !free) stop();
       if (!here) return;
@@ -44,7 +45,7 @@ export function calendar({ api }, job) {
         go(Math.min(last, at + PACE * Math.min(dt, 0.1)));
         if (at >= last) stop();
       }
-      const year = when.now, i = Math.max(0, Math.min(last, (year - ordered) / DAY));
+      const year = when.now, { up } = job.shown(year), i = Math.max(0, Math.min(last, (year - ordered) / DAY));
       const stage = up === job.total ? "finished" : up ? job.stageAt(up).name : year < ordered ? "not begun" : "the foundation";
       // The date is rounded, and may lie a moment before the day that it means.
       const date = day(year + DAY / 10), text = `${year < ordered - DAY || year > job.days.at(-1) + DAY ? date : date.replace(/ \d+$/, "")} · ${stage}`, key = [text, running, free, i.toFixed(2)].join();
@@ -52,7 +53,6 @@ export function calendar({ api }, job) {
       told = key;
       label.textContent = text;
       if (document.activeElement !== slider) slider.value = Math.round(i);
-      slider.style.setProperty("--at", `${(i / last) * 100}%`);
       slider.setAttribute("aria-valuetext", text);
       button.hidden = !free;
       button.setAttribute("aria-label", running ? "Stop the days" : "See the house go up");

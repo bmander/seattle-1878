@@ -1,30 +1,32 @@
 import { beckon, crewWord } from "../machinery/hands.js";
 import { landing } from "../hop.js";
+import { beside, blocks } from "../mill/lumberPile.js";
 import { decimal, evening, when } from "../time.js";
 import { calendar } from "./calendar.js";
 import { clatter, houseSounds } from "./houseSound.js";
-import { DAY, reason } from "./job.js";
+import { DAY, EPS, reason } from "./job.js";
 import { houseModel } from "./houseModel.js";
+import { hauling } from "./hauling.js";
 // The lot on Fourth Street: the wagons that come and the carpenters at work, who go on while
 // somebody is near, and a visitor who takes the hammer. job.js keeps the account. The date
 // moves on with the work, day by day, and at any other date the house stands as it did then.
 // Without lumber from the visitor the crew builds all of it, each piece on its day.
 const { min, max, hypot, cos, sin } = Math;
+const HEAPS = 0.2; // seconds at least before the stacks beside the house are drawn anew
 const SEEN = 350; // metres from which a house is made that the crew builds alone
 const NEAR = 60; // metres from which one follows the work
 const RATE = 4, HURRY = 170, LOAD = 3; // pieces a second, the same in a hurry, and seconds for a load
 const SOON = 3.6 * DAY; // the work moves the date by so much and no more
-const EPS = DAY * 0.3;
 
 const count = (n) => n.toLocaleString("en-US");
-export function building({ viewer, terrain, pose, reducedMotion, sound, api }, mill) {
+export function building(driver, mill) {
+  const { viewer, terrain, pose, reducedMotion, sound, api } = driver;
   const { bill } = mill, { job } = bill, { site } = bill.data, days = calendar({ api }, job), sounds = houseSounds(sound);
   let risen = null, brought = null; // what one has seen so far, for the ear
-  let wagon = null; // for whoever wants to drive it, see hauling.js
-  let model = null, mine = false, hurry = false, credit = 0, wait = 0, clock = 0, tick = 0, asked = 0, notice = null, told = null, busy = false;
+  let model = null, mine = false, hurry = false, credit = 0, wait = 0, clock = 0, tick = 0, heaped = 0, asked = 0, notice = null, told = null, busy = false;
 
-  const beside = (s, l, [s0, s1, l0, l1]) => hypot(max(0, s0 - s, s - s1), max(0, l0 - l, l - l1));
   const far = () => hypot(pose.x - site.at[0], pose.y - site.at[1]);
+  const near = () => far() < NEAR && !pose.photo && evening(when.now);
   const there = () => (job.own || far() < SEEN) && when.now >= job.dates.ordered - 4 * DAY && when.now < job.dates.until && !pose.photo;
   const { vehicles } = viewer.terrain;
   viewer.terrain.vehicles = (x, y) => {
@@ -32,13 +34,13 @@ export function building({ viewer, terrain, pose, reducedMotion, sound, api }, m
     if (!model?.group.visible) return false;
     const [s, l] = model.inside(x, y);
     if (hypot(s - 5, l) > 25) return false;
-    const [u, v] = model.inside(pose.x, pose.y);
-    return [...model.walls, ...model.stacks].some((box) => beside(s, l, box) < 0.29 && beside(u, v, box) >= 0.29);
+    return blocks([...model.walls, ...model.stacks], [s, l], model.inside(pose.x, pose.y));
   };
+  const wagon = hauling(driver, mill, sounds); // for whoever wants to drive it
 
   function say(text, hold = 6) {
     // On the seat of the wagon one listens to the horses.
-    notice = text && !wagon?.aboard ? { text, until: clock + hold } : null;
+    notice = text && !wagon.aboard ? { text, until: clock + hold } : null;
     word();
   }
   const word = () => crewWord(say, notice && notice.until > clock ? notice.text : "");
@@ -61,7 +63,7 @@ export function building({ viewer, terrain, pose, reducedMotion, sound, api }, m
     if (!job.own) return;
     // Somebody looks at an earlier day. Nothing new can happen there.
     if (seen.up < job.up || seen.hauled < job.hauled) { hurry = false; return; }
-    const load = wagon?.mine ? null : job.nextLoad, item = mine ? null : job.nextItem;
+    const load = job.driven ? null : job.nextLoad, item = mine ? null : job.nextItem;
     if (load !== null && load <= year + EPS) {
       if ((wait += dt) >= LOAD || hurry) {
         wait = 0;
@@ -75,7 +77,7 @@ export function building({ viewer, terrain, pose, reducedMotion, sound, api }, m
       credit = min(credit + dt * (hurry ? HURRY : RATE), hurry ? 60 : 3);
       while (credit >= 1 && job.nextItem !== null && job.nextItem <= year + EPS) { credit--; put(); }
       busy = true;
-    } else if (!(load !== null && load <= year + EPS)) {
+    } else if (load === null || load > year + EPS) {
       // The day is over.
       const next = min(load ?? Infinity, item ?? Infinity);
       if (next - year < (hurry ? 1 : SOON)) when.set(next);
@@ -109,7 +111,7 @@ export function building({ viewer, terrain, pose, reducedMotion, sound, api }, m
       sounds.put("work", x, y, z);
       sounds.piece(job.items[k].name);
     }
-    if (brought !== null && hauled > brought && close && !wagon?.aboard) {
+    if (brought !== null && hauled > brought && close && !wagon.aboard) {
       const [x, y] = model.outside(2, -7);
       sounds.put("lumber", x, model.base + 0.5, -y);
       sounds.strike(clatter(6));
@@ -130,7 +132,7 @@ export function building({ viewer, terrain, pose, reducedMotion, sound, api }, m
       return mill.keep();
     }
     if (what === "send" || what === "finish") {
-      wagon?.give();
+      wagon.give();
       job.sent = true;
       if (when.now < job.dates.haul || when.now >= job.dates.until || !job.hauled) when.set(job.latest);
     }
@@ -140,11 +142,11 @@ export function building({ viewer, terrain, pose, reducedMotion, sound, api }, m
       if (job.shown(when.now).up < job.up) when.set(job.latest);
     }
     if (what === "crew") mine = false;
-    if (what === "anew") { wagon?.give(); mine = hurry = false; model?.clear(); }
+    if (what === "anew") { wagon.give(); mine = hurry = false; model?.clear(); }
     if (what === "house" || what === "finish") go();
     // To the lot on a day of the order book, or for all of the days one after the other.
     if (what === "rise" || what.startsWith("day-")) {
-      wagon?.give();
+      wagon.give();
       go();
       when.set(what === "rise" ? job.dates.frame - DAY : decimal(what.slice(4)));
       if (what === "rise") days.play();
@@ -167,7 +169,6 @@ export function building({ viewer, terrain, pose, reducedMotion, sound, api }, m
     act,
     get mine() { return mine; },
     get wagon() { return wagon; },
-    set wagon(value) { wagon = value; },
     get model() { return model; },
     get sounds() { return sounds; },
     get days() { return days; },
@@ -196,7 +197,7 @@ export function building({ viewer, terrain, pose, reducedMotion, sound, api }, m
         if (was) { model.group.visible = false; model.clear(); beckon(offer, ""); say(""); }
         hurry = busy = false;
         risen = brought = null;
-        days.step(dt, far() < NEAR && !pose.photo && evening(when.now), !job.own || job.done, 0);
+        days.step(dt, near());
         return was;
       }
       clock += dt;
@@ -205,13 +206,13 @@ export function building({ viewer, terrain, pose, reducedMotion, sound, api }, m
       model.group.visible = true;
       if (mine && far() > 32) mine = false;
       if (dt && !document.querySelector("dialog[open]")) work(dt);
-      days.step(dt, far() < NEAR && evening(when.now), !job.own || job.done, job.shown(when.now).up);
+      days.step(dt, near());
       const seen = job.shown(when.now);
       listen(seen);
       if (seen.up < job.up || hurry) model.clear();
       if (model.aloft) { model.fly(dt); moved = true; }
       if (model.show(seen.up - model.aloft)) moved = true;
-      if (model.stock(job.stock(seen))) moved = true;
+      if (clock >= heaped && model.stock(job.stock(seen))) { heaped = clock + HEAPS; moved = true; }
       if (clock >= asked) {
         asked = clock + 0.15;
         offer();

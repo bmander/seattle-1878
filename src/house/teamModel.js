@@ -2,20 +2,20 @@ import * as T from "three";
 import { carMaterial } from "../engines/carModel.js";
 import { wheel } from "../later/fleet/wagons.js";
 import { shop } from "../machinery/workshop.js";
+import { chance, clamp } from "../maths.js";
+import { foot, inch } from "../mill/millPlan.js";
 // The lumber wagon and its two horses. The wagon has its own frame: s forward from the rear
 // axle, l to the left, z up from the ground. A horse has its own too, with the ground under
 // the middle of its body. Every hoof stays where it stands while the body goes over it.
 const { abs, acos, atan2, cos, hypot, max, min, PI, sin } = Math;
 export const BASE = 3.6; // from axle to axle
 export const TEAM = 3; // from the front axle to the middle of the horses
-const inch = 0.0254, foot = 0.3048, HALF = 0.55; // from the pole to the middle of a horse
+const HALF = 0.55; // from the pole to the middle of a horse
 const BED = 0.98, WIDE = 1.16; // the load: its foot, and its width between the stakes
 const NOSE = BASE + 0.3; // where the front ends of the lumber lie
 const SEAT = [BASE + 0.62, 0, 1.52];
-export const EYE = [BASE + 0.62, 0, 2.3];
+const EYE = [BASE + 0.62, 0, 2.3];
 const both = [-1, 1];
-const chance = (a, b = 0) => { const x = sin(a * 91.3 + b * 47.77) * 43758.5453; return x - Math.floor(x); };
-const clamp = (x, a = 0, b = 1) => max(a, min(b, x));
 
 // --- A horse. ---
 // Rings around a line of [s, z, half as wide, half as high], square to the way it goes.
@@ -208,7 +208,7 @@ export function teamModel(scene) {
       const p = (horse.phase + 1 - late) % 1, fell = way > 0 && going > 0.3 && p < part.was - 0.5, reach = (stride * duty) / 2, stands = p < duty, u = stands ? p / duty : (p - duty) / (1 - duty);
       const dx = stands ? reach * (1 - 2 * u) : reach * (2 * u * u * (3 - 2 * u) - 1), lift = stands ? 0 : (0.13 + 0.05 * trot) * sin(PI * u);
       part.was = p;
-      if (fell) falls.push([part.kind === "fore" ? 0.9 : 0.7, horse.side]);
+      if (fell) falls.push(part.kind === "fore" ? 0.9 : 0.7);
       // At rest every foot is under its joint, and one hind foot takes it easy.
       const rest = (part.kind === "hind" ? -0.04 : 0.02) + 0.05 * part.e * horse.side;
       step(part, dx * going + rest * (1 - going * 0.7) - 0.07 * low, lift * going, bob);

@@ -1,28 +1,24 @@
 import * as T from "three";
 import { carMaterial } from "../engines/carModel.js";
-import { shop } from "../machinery/workshop.js";
-import { footprints, lay } from "../mill/lumberPile.js";
+import { cross, shop, unit } from "../machinery/workshop.js";
+import { chance } from "../maths.js";
+import { footprints, lay, stacks } from "../mill/lumberPile.js";
+import { foot as ft, inch } from "../mill/millPlan.js";
 import { wood } from "../mill/wharfPile.js";
 // The house of a bill, stick by stick, with its foundation and the lumber that waits beside
 // it. s runs from the front to the back, l to the left of whoever comes out of the front
 // door, both in metres from the middle of the front. z is the height over the foundation.
 const { abs, ceil, floor, max, min, sin, hypot, sign } = Math;
-const chance = (a, b = 0) => { const x = sin(a * 91.3 + b * 47.77) * 43758.5453; return x - floor(x); };
-const ft = 0.3048, inch = 0.0254;
 const BED = 0.28; // the foundation over the highest ground
 
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const unit = (a) => { const n = hypot(...a) || 1; return a.map((x) => x / n); };
 const mix = (p, ...terms) => p.map((x, i) => terms.reduce((sum, [d, k]) => sum + d[i] * k, x));
 
-// Where the stacks lie beside the house, all across the slope so that each is level.
-const beside = [
-  ["timbers", -3.2, (q) => q.thick > 2], ["joists", -1, (q) => q.thick === 2 && q.wide > 6], ["studs", 1.2, (q) => q.thick === 2 && q.wide < 6], ["rafters", 3.4, (q) => q.thick === 2],
-  ["rough boards", 5.6, (q) => !q.dressed], ["planed boards", 7.8, (q) => q.dressed], ["planed boards", 10, (q) => q.dressed],
-];
+// Where the stacks of the wharf lie beside the house, in metres along it, all across the
+// slope so that each is level.
+const rows = [-3.2, -1, 1.2, 3.4, 5.6, 7.8, 10];
 
 export function houseModel(viewer, bill, ground) {
-  const { data, job } = bill, { house, parts, site } = data, wide = house.wide, back = house.long + house.ell;
+  const { data, job } = bill, { house, parts, shape: { ell, pitch }, site } = data, wide = house.wide, back = house.long + house.ell;
   const [x, y] = site.at, ca = Math.cos(site.turn), sa = sin(site.turn), group = new T.Group(), metal = carMaterial();
   const outside = (s, l) => [x + s * ca - l * sa, y + s * sa + l * ca];
   const inside = (X, Y) => [ca * (X - x) + sa * (Y - y), ca * (Y - y) - sa * (X - x)];
@@ -41,7 +37,6 @@ export function houseModel(viewer, bill, ground) {
     return mesh;
   };
   const put = (u, v, z) => [u * ft, (wide / 2 - v) * ft, z * ft];
-  const ell = data.sticks.filter((q) => parts[q[0]].name === "ell rafter").reduce(([a, b], q) => [min(a, q[2], q[5]), max(b, q[2], q[5])], [99, -99]).map((v, i) => v + (i ? -1 : 1));
 
   // --- One piece of wood from a to b, its width along w. ---
   function beam(b, paint, p, q, w, broad, thick) {
@@ -61,14 +56,14 @@ export function houseModel(viewer, bill, ground) {
     let w;
     if (way === "flat") w = unit(cross([0, 0, 1], d));
     else if (across !== undefined || way === "u") w = [[1, 0, 0], [0, 1, 0], [0, 0, 1]][across ?? 0];
-    else if (way === "slope") w = unit([0, v0 < wide / 2 ? -1 : 1, 8 / 12]); // up to the ridge
+    else if (way === "slope") w = unit([0, v0 < wide / 2 ? -1 : 1, pitch]); // up to the ridge
     else w = unit(mix([0, 0, 1], [d, -d[2]]));
     if (name === "siding") {
       // Every board stands out over the one below it.
       const n = abs(v1 - v0) < 0.01 ? [0, v0 < wide / 2 ? 1 : -1, 0] : [u0 < house.long / 2 ? -1 : 1, 0, 0];
       w = unit(mix(w, [n, -0.13]));
     }
-    b.open = part === 1 || name === "floor board" ? 5 : 7;
+    b.open = name === "girder" || name === "floor board" ? 5 : 7;
     b.shade = (dressed ? 1.3 : 0.92) + 0.3 * chance(seed, 2);
     beam(b, "fir", p, q, w, broad * inch - (dressed ? 0.004 : 0.001), (thick - (dressed ? 0.12 : 0)) * inch - 0.0004);
   }
@@ -193,7 +188,7 @@ export function houseModel(viewer, bill, ground) {
     });
     return b;
   }
-  const stone = add(foundation(), "foundation");
+  add(foundation(), "foundation");
 
   // --- What stands. A stage is made when its first piece goes up. ---
   const stages = job.stages.map(({ to }, i) => ({ from: i ? job.stages[i - 1].to : 0, to, mesh: null, marks: null }));
@@ -239,7 +234,7 @@ export function houseModel(viewer, bill, ground) {
     const mesh = add(b, "flying");
     const middle = mesh.geometry.boundingSphere.center;
     const from = job.items[k].stick ? stackOf(bill.lines[lineOf(k)]).at : [-6, 0];
-    flights.push({ k, mesh, t: 0, off: new T.Vector3(from[1] - middle.x, 0.8 - middle.y, -from[0] + 1.5 - middle.z) });
+    flights.push({ mesh, t: 0, off: new T.Vector3(from[1] - middle.x, 0.8 - middle.y, -from[0] + 1.5 - middle.z) });
     mesh.position.copy(flights.at(-1).off);
   }
   // The middle of a piece, in the axes of the scene.
@@ -266,7 +261,8 @@ export function houseModel(viewer, bill, ground) {
   }
 
   // --- The stacks beside the house. ---
-  const places = beside.map(([name, s, takes]) => {
+  const places = stacks.map(({ name, takes }, i) => {
+    const s = rows[i];
     const spots = [-0.6, 0.6].flatMap((ds) => [-5.3, -8, -10.5].map((l) => under(s + ds, l))), z = max(...spots) + 0.03;
     return { name, at: [-5.3, s], way: -1, across: true, takes, z, foot: z - min(...spots) + 0.1 };
   });
@@ -286,7 +282,7 @@ export function houseModel(viewer, bill, ground) {
   // The steps, once they are there. The door has its middle at l.
   const doors = data.extras.filter(([what]) => what === "steps").map(([, u, v, , , out]) => { const [s, l] = put(u, v, 0); return out < 0 ? [s - 1.5, s, l - 0.62, l + 0.62] : [s, s + 1.25, l - 4.2, l + 0.62]; });
   return {
-    group, inside, outside, base, stone, show, launch, spot, fly, stock,
+    group, inside, outside, base, show, launch, spot, fly, stock,
     get walls() { return standing === job.total ? walls.concat(doors) : walls; },
     get aloft() { return flights.length; },
     clear() { while (flights.length) land(); },

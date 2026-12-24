@@ -3,7 +3,7 @@ import { DECK, foot, inch } from "./millPlan.js";
 // place in one of seven stacks, because a carpenter asks for joists and not for whatever
 // comes first. A lot goes on top of what is there already. Sticks lie between the courses.
 // Everything is worked out here without a picture, and wharfPile.js draws it.
-const { floor, max, min } = Math;
+const { floor, hypot, max, min } = Math;
 
 // The open deck beside the wide east door. Two rows of stacks with a lane between them, for a
 // wagon to stand in. All ends that face the lane are even. at is that end and the middle of
@@ -61,13 +61,16 @@ export function lay(lines, stacked, { count = (i) => lines[i].lot, places = stac
   }
   return laid;
 }
-// The room that each stack takes up on the deck, for whoever walks there. Some lots may not
-// have come yet, so only those are asked for whose lines are named.
-export function footprints(laid, here = () => true) {
+// The room that each stack takes up on the deck, for whoever walks there.
+export function footprints(laid) {
   const boxes = new Map();
-  for (const { line, items } of laid) if (here(line)) for (const { stack, box: [s0, s1, l0, l1] } of items) {
+  for (const { items } of laid) for (const { stack, box: [s0, s1, l0, l1] } of items) {
     const b = boxes.get(stack) ?? [Infinity, -Infinity, Infinity, -Infinity];
     boxes.set(stack, [min(b[0], s0), max(b[1], s1), min(b[2], l0), max(b[3], l1)]);
   }
   return [...boxes.values()];
 }
+// How far a point is from such a box, and whether boxes stop somebody on the way to a point.
+// Whoever stands in one already, because it has just come, may walk off.
+export const beside = (s, l, [s0, s1, l0, l1]) => hypot(max(0, s0 - s, s - s1), max(0, l0 - l, l - l1));
+export const blocks = (boxes, to, from) => boxes.some((box) => beside(...to, box) < 0.29 && beside(...from, box) >= 0.29);

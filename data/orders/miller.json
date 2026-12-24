@@ -12,6 +12,7 @@
  "elsewhere": ["Cedar shingles","Brick, lath and nails"],
  "works": {"name":"Stetson & Post","site":"S423","ready":"1878-06-14","source":{"what":"Stetson & Post, Seattle Planing Mills, Daily Intelligencer, June 4, 1878, p. 3","url":"https://www.loc.gov/resource/sn83045610/1878-06-04/ed-1/?sp=3","words":"Sash, doors, blinds, frames, shutters, and wood finish of every description"},"items":[{"what":"Window with two sashes","wide":32,"high":72,"want":11},{"what":"Window with two sashes","wide":32,"high":64,"want":11},{"what":"Outer door","wide":36,"high":84,"want":3},{"what":"Inner door","wide":36,"high":84,"want":10},{"what":"Flight of stairs","want":1}]},
  "house": {"long":30,"wide":24,"ell":13},
+ "shape": {"ell":[4,20],"pitch":0.6666666666666666},
  "site": {"record":"FH0012","at":[-30.5,-279.7],"turn":3.1124,"until":1883.85,"haul":"1878-05-30","frame":"1878-06-03","done":"1878-06-29"},
  "stages": [
   {"name":"sills","to":11},

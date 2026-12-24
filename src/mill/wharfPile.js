@@ -1,11 +1,11 @@
 import { drawing, shop } from "../machinery/workshop.js";
+import { chance } from "../maths.js";
 import { lay } from "./lumberPile.js";
 import { write, written } from "./millHouse.js";
 import { DECK, inch } from "./millPlan.js";
 // The lumber of a bill as it lies on the wharf, board by board, with the name of the house on
 // a board beside it. lumberPile.js says where every piece goes.
-const { floor, max, min, sin } = Math;
-const chance = (a, b = 0) => { const x = sin(a * 91.3 + b * 47.77) * 43758.5453; return x - floor(x); };
+const { floor, max, min } = Math;
 const SIGN = { s: 73.7, l: 6.45, z: DECK + 1.28, wide: 1.3, high: 0.66 };
 const SOON = 14, WITHIN = 12; // pieces a second at least, and seconds for however many
 
@@ -43,7 +43,7 @@ function stake() {
   return b;
 }
 const count = (n) => n.toLocaleString("en-US");
-export const signLines = (bill, there = bill.tallied) => [
+const signLines = (bill, there) => [
   bill.data.sign[0], bill.data.sign[1],
   there === bill.pieces ? `All ${count(there)} pieces` : `${count(there)} of ${count(bill.pieces)} pieces`,
 ];
@@ -88,11 +88,11 @@ export function buildPile(kit) {
     // Whether the lumber lies there at the date, and how it grows. Tells whether anything
     // has changed. at once is for a visitor who was not there to see it.
     // gone counts the pieces of each line that wagons have taken away.
-    stand(bill, there, dt, atOnce = false, gone = null) {
+    stand(bill, there, dt, atOnce, gone) {
       let changed = false;
-      const count = (i) => bill.lines[i].lot - (gone?.[i] ?? 0), some = bill.stacked.filter((i) => count(i) > 0);
+      const count = (i) => bill.lines[i].lot - gone[i], some = bill.stacked.filter((i) => count(i) > 0);
       // After every load the rest is stacked anew. It only grows bit by bit while it comes from the mill.
-      const taken = left !== (left = (gone ?? []).join());
+      const taken = left !== (left = gone.join());
       if (taken || lots.length > some.length || lots.some(({ line }, i) => line !== some[i])) {
         atOnce ||= taken;
         for (const { mesh } of lots.splice(0)) {

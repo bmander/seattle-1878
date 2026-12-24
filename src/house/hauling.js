@@ -1,9 +1,10 @@
 import * as T from "three";
+import { MPH } from "../engines/engines.js";
 import { beckon, code, crewWord, gaugeRow, make, panelRows } from "../machinery/hands.js";
 import { stepDown } from "../machinery/seat.js";
 import { clamp, wrap } from "../maths.js";
 import { evening, when } from "../time.js";
-import { DAY } from "./job.js";
+import { DAY, EPS } from "./job.js";
 import { clatter } from "./houseSound.js";
 import { guide, streets, Way } from "./streets.js";
 import { Team, teamster } from "./team.js";
@@ -13,10 +14,9 @@ import { BASE, TEAM, teamModel } from "./teamModel.js";
 // Without a visitor the wagon stands at one end or the other, and building.js brings the loads.
 const { abs, hypot, max, min, round } = Math;
 const $ = (id) => document.getElementById(id);
-const MPH = 2.23694, POUND = 2.20462, MOST = 3; // loads that go on at once
+const POUND = 2.20462, MOST = 3; // loads that go on at once
 const PILE = 3.5, LOT = 11; // metres to either side within which one can load and unload
 const FAR = 60; // metres from the wagon at which the crew takes it back
-const EPS = DAY * 0.3;
 const wrecks = {
   ran: ["She ran back", "The wagon rolled back down the hill faster than two horses can hold. It swung across the street, and the lumber lies in the mud. Set the brake whenever they stand on a hill."],
   away: ["She ran away with them", "The wagon pushed the horses down the hill faster than they could hold it, and nobody set the brake. Go down at a walk, with the brake on."],
@@ -41,7 +41,7 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
   const height = (x, y) => { const z = terrain().height(x, y); return Number.isFinite(z) ? z : way.floor ?? 0; };
   const lot = bill.data.site.at, gate = [lot[0] + 8, lot[1] - 2];
   const doors = town.legs.filter((q) => q.street === "Fourth" && /Marion|Madison/.test(q.from) && /Marion|Madison/.test(q.to)).map((leg) => ({ leg, at: town.along(leg, ...gate)[1] }));
-  let model = null, aboard = false, mine = false, crewed = false, quick = false, open = true, inputs = new Map(), look = 0, notice = null, clock = 0, tick = 0, called = 0, stands = "", moving = false, told = null;
+  let model = null, aboard = false, crewed = false, quick = false, open = true, inputs = new Map(), look = 0, notice = null, clock = 0, tick = 0, called = 0, stands = "", moving = false, told = null;
   const held = new Set();
 
   // --- Where the wagon is. ---
@@ -64,21 +64,19 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
   const cost = (leg) => { const { up, down } = climb(leg), hard = team.feet ? up / 0.16 : up / 0.25; return leg.long * (1 + 2 * hard + 40 * max(0, hard - 1) + (down > 0.2 ? 6 : 0)); };
   function put(what) {
     if (what === "pile") way.put(town.pile.leg, town.pile.at);
-    else way.put(doors[0].leg, doors[0].at);
+    else way.put(doors[0].leg, doors[0].at + 10); // it leaves the view of the house free
     way.floor = height(...way.point(way.at));
-    const was = team.feet;
     team.reset();
-    team.feet = was;
     model?.put(way, height);
   }
 
   // Loads on the wagon, as so many pieces of each line.
-  const onto = () => (job.carried ? job.count(job.loads[job.hauled - 1]?.to ?? 0, job.loads[job.hauled + job.carried - 1].to) : null);
+  const onto = () => (job.carried ? job.count(job.until(job.hauled), job.until(job.hauled + job.carried)) : null);
   function weigh() {
     team.feet = Array.from({ length: job.carried }, (_, i) => job.loads[job.hauled + i].feet).reduce((a, b) => a + b, 0);
     model?.carry(bill.lines, onto());
   }
-  const open_ = () => bill.stacked.length > 0 && !pose.photo && evening(when.now) && when.now < job.dates.until;
+  const available = () => bill.stacked.length > 0 && !pose.photo && evening(when.now) && when.now < job.dates.until;
   // The day on which a load goes.
   function toDay(k) {
     const on = job.loadDays[k];
@@ -92,9 +90,8 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
     if (key === stands) return false;
     const other = !stands.startsWith(here);
     stands = key;
-    // Before the lot it leaves the view of the house free.
-    if (other) { put(here); if (here === "lot") way.put(doors[0].leg, doors[0].at + 10); }
-    model.carry(bill.lines, here === "pile" && job.loading ? job.count(job.loads[job.hauled - 1]?.to ?? 0, job.loads[job.hauled].to) : null);
+    if (other) put(here);
+    model.carry(bill.lines, here === "pile" && job.loading ? job.count(job.until(job.hauled), job.until(job.hauled + 1)) : null);
     model.put(way, height);
     return true;
   }
@@ -107,8 +104,8 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
 
   // --- Taking the lines and giving them back. ---
   function own() {
-    if (mine) return;
-    mine = job.driven = true;
+    if (job.driven) return;
+    job.driven = true;
     job.sent = true;
     crewed = false;
     if (!stands) put("pile");
@@ -121,15 +118,15 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
   }
   function give() {
     if (aboard) leave(true);
-    if (!mine) return;
-    mine = job.driven = crewed = false;
-    job.carried = team.feet = 0;
+    if (!job.driven) return;
+    job.driven = crewed = false;
+    job.carried = 0;
     team.reset();
     stands = "";
     $("cabWreck").hidden = true;
   }
   function board() {
-    if (!open_()) return;
+    if (!available()) return;
     model ??= teamModel(viewer.scene);
     own();
     api.still();
@@ -172,8 +169,8 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
   // Boards that are thrown on or off.
   function drop(n) {
     const { x, y, z } = model.wagon.position;
-    sounds?.put("lumber", x, y + 0.8, z);
-    sounds?.strike(clatter(n));
+    sounds.put("lumber", x, y + 0.8, z);
+    sounds.strike(clatter(n));
   }
   const summary = (from, n) => Array.from({ length: n }, (_, i) => job.cargo(from + i)).join(", ");
   function handle() {
@@ -277,7 +274,7 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
     if (id === "up") {
       if (team.blown) return say("They are blown. Let them stand until they have their breath again.");
       team.pace = min(2, team.pace + 1);
-      sounds?.strike([["jingle", 0.8, 0], ["jingle", 0.5, 0.12]]);
+      sounds.strike([["jingle", 0.8, 0], ["jingle", 0.5, 0.12]]);
       if (team.pace === 2 && team.feet) say("They will not trot far with a load.");
     } else if (id === "whoa") team.pace = max(0, team.pace - 1);
     else if (id === "brake") team.brake = !team.brake;
@@ -338,8 +335,8 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
   }
   function hear() {
     for (const what of team.take()) {
-      if (what === "wreck") { drop(job.carried ? 9 : 2); sounds?.strike([["crash", 1, 0], ["snort", 1, 0.7], ["snort", 0.7, 1.6]]); if (aboard) mourn(); continue; }
-      if (what === "blown") sounds?.strike([["snort", 0.9, 0.2]]);
+      if (what === "wreck") { drop(job.carried ? 9 : 2); sounds.strike([["crash", 1, 0], ["snort", 1, 0.7], ["snort", 0.7, 1.6]]); if (aboard) mourn(); continue; }
+      if (what === "blown") sounds.strike([["snort", 0.9, 0.2]]);
       if (!aboard || crewed && what !== "stuck") continue;
       if (what === "blown") say("They are blown, and stop by themselves.", 5);
       if (what === "stuck") {
@@ -351,7 +348,7 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
   }
   function mourn() {
     const [title, words] = wrecks[team.wrecked];
-    const begin = () => { $("cabWreck").hidden = true; const n = job.carried; put("pile"); job.carried = n; weigh(); api.changed(); };
+    const begin = () => { $("cabWreck").hidden = true; put("pile"); weigh(); api.changed(); };
     $("cabWreck").replaceChildren(make("h3", { textContent: title }), make("p", { textContent: words }),
       make("div", { className: "choices" }, make("button", { textContent: "Begin again at the wharf", onclick: begin }), make("button", { className: "plain", textContent: "Leave it to the crew", onclick: () => { leave(); give(); } })));
     $("cabWreck").hidden = false;
@@ -386,27 +383,25 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
   let bored = 9;
   function voice(dt) {
     const there = !!model?.group.visible, held = !there || !!document.querySelector("dialog[open]");
-    if (sounds) {
-      const { state } = sounds, falls = model?.falls ?? [], roll = held || !moving ? 0 : abs(team.v) * (quick ? 1.6 : 1);
-      if (there) {
-        const f = way.point(way.at), h = way.point(way.at + TEAM), { x, y, z } = model.wagon.position, [s] = town.inside(f[0], f[1]);
-        sounds.put("wagon", (x + f[0]) / 2, y + 0.6, (z - f[1]) / 2);
-        sounds.put("horses", h[0], height(...h) + 0.5, -h[1]);
-        state.planks = way.leg.street === "Mill" && s < 81 ? 1 : 0;
-      }
-      Object.assign(state, { speed: roll, load: min(1, job.carried / 2), brake: team.shoe, breath: held || !mine ? 0 : clamp(1.25 * (1 - team.wind) - 0.15) });
-      // At three times the speed one hears every other hoof.
-      if (!held) sounds.strike(falls.filter((_, i) => !quick || i % 2).map(([level]) => ["hoof", level * (team.v > 1.9 ? 1 : 0.75), 0]));
-      if (!held && (bored -= dt) < 0) { bored = 9 + 14 * Math.random(); sounds.strike(Math.random() < 0.4 ? [["snort", 0.5, 0]] : [["jingle", 0.6, 0], ["jingle", 0.4, 0.14], ["hoof", 0.4, 0.3]]); }
-      sounds.update(dt);
+    const { state } = sounds, falls = model?.falls ?? [], roll = held || !moving ? 0 : abs(team.v) * (quick ? 1.6 : 1);
+    if (there) {
+      const f = way.point(way.at), h = way.point(way.at + TEAM), { x, y, z } = model.wagon.position;
+      sounds.put("wagon", (x + f[0]) / 2, y + 0.6, (z - f[1]) / 2);
+      sounds.put("horses", h[0], height(...h) + 0.5, -h[1]);
+      state.planks = +terrain().onPier(...f);
     }
+    Object.assign(state, { speed: roll, load: min(1, job.carried / 2), brake: team.shoe, breath: held || !job.driven ? 0 : clamp(1.25 * (1 - team.wind) - 0.15) });
+    // At three times the speed one hears every other hoof.
+    if (!held) sounds.strike(falls.filter((_, i) => !quick || i % 2).map((level) => ["hoof", level * (team.v > 1.9 ? 1 : 0.75), 0]));
+    if (!held && (bored -= dt) < 0) { bored = 9 + 14 * Math.random(); sounds.strike(Math.random() < 0.4 ? [["snort", 0.5, 0]] : [["jingle", 0.6, 0], ["jingle", 0.4, 0.14], ["hoof", 0.4, 0.3]]); }
+    sounds.update(dt);
   }
   // One step of the way, and what the teamster does with the lines.
   function drive(dt) {
     const s = slope(-BASE / 2, BASE), ahead = slope(TEAM, 1.4);
     if (crewed && !team.wrecked) {
       const goals = job.carried ? doors : [town.pile], leg = way.last.leg, here = goals.some((q) => within(q, job.carried ? 3 : 1));
-      if (way.last.part === leg && way.left < 30 && !(goals.some((q) => q.leg === leg && way.at - way.on(way.at).from < q.at))) {
+      if (way.left < 30 && !(goals.some((q) => q.leg === leg && way.at - way.on(way.at).from < q.at))) {
         const { turn } = guide(town, leg, goals.map((q) => q.leg), cost) ?? { turn: 0 };
         way.wish = turn > 0.5 ? 1 : turn < -0.5 ? -1 : 0;
       }
@@ -427,7 +422,6 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
   return {
     board, leave, key, give,
     get aboard() { return aboard; },
-    get mine() { return mine; },
     get model() { return model; },
     get way() { return way; },
     get team() { return team; },
@@ -436,7 +430,7 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
     begin() {
       if (job.hauled >= job.loads.length) return;
       toDay(job.hauled);
-      if (!mine) { stands = "pile"; put("pile"); }
+      if (!job.driven) stands = "";
       board();
     },
     release() { held.clear(); team.backing = false; },
@@ -455,13 +449,13 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
       return moved;
     },
     go(dt) {
-      const here = open_() && (mine || works()) || passing();
+      const here = available() && (job.driven || works()) || passing();
       moving = false;
       if (!here) {
         const was = !!model?.group.visible;
         if (aboard) leave(true);
         if (was) model.group.visible = false;
-        stands = mine ? stands : "";
+        stands = job.driven ? stands : "";
         beckon(offer, "");
         return was;
       }
@@ -469,14 +463,14 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
       if (document.querySelector("dialog[open]")) return false;
       model ??= teamModel(viewer.scene);
       // It does not appear on top of somebody.
-      if (!mine && !model.group.visible) { stand(); if (fills(pose.x, pose.y, 0.8)) return false; }
+      if (!job.driven && !model.group.visible) { stand(); if (fills(pose.x, pose.y, 0.8)) return false; }
       let moved = !model.group.visible;
       model.group.visible = true;
-      if (mine && !aboard && from(place()) > FAR) {
+      if (job.driven && !aboard && from(place()) > FAR) {
         give();
         if (!works()) return true;
       }
-      if (!mine) moved = stand() || moved;
+      if (!job.driven) moved = stand() || moved;
       else if (aboard || abs(team.v) > 0) {
         const long = dt * (quick ? 3 : 1), n = max(1, Math.ceil(long / 0.034)), at = way.at;
         for (let i = 0; i < n; i++) drive(long / n);
@@ -491,7 +485,7 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
         tick = clock + 0.1;
         word();
         if (aboard) refresh();
-        else offer(open_() && (from(place()) < 3.6 || from(way.point(way.at + TEAM)) < 2.6), true);
+        else offer(available() && (from(place()) < 3.6 || from(way.point(way.at + TEAM)) < 2.6), true);
       }
       return moved;
     },

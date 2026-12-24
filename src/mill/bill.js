@@ -1,5 +1,5 @@
 import miller from "../../data/orders/miller.json" with { type: "json" };
-import { Job } from "../house/job.js";
+import { feet, Job } from "../house/job.js";
 // A bill of lumber: all that a building needs, in many sizes, sawn as one order. The mill
 // saws a few pieces of every size while one watches or works, and the crew then sees to the
 // rest of that lot and stacks it on the wharf. seattle/orders.py works out the bill from the
@@ -8,7 +8,6 @@ export const bills = { miller };
 
 // So many of a lot are sawn here, and have to be before it counts as done.
 export const sample = (lot) => (lot <= 50 ? 1 : lot <= 150 ? 2 : 3);
-const feet = ({ thick, wide, long }) => (thick * wide * long) / 12;
 
 export class Bill {
   constructor(data) {
@@ -16,7 +15,7 @@ export class Bill {
     this.id = data.id;
     // Each line is an order like those of the yard: want and have are the pieces sawn here.
     this.lines = data.lines.map(({ want: lot, thick, wide, long, dressed, for: uses }, at) => ({
-      text: uses[0], uses, at, thick, wide, long, dressed, vessel: data.name, lot, want: sample(lot), have: 0,
+      uses, at, thick, wide, long, dressed, vessel: data.name, lot, want: sample(lot), have: 0,
     }));
     this.stacked = []; // the lots on the wharf, by their lines, in the order in which they came
     this.asked = false; // whether the sash works have their part of the order

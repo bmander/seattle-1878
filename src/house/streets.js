@@ -1,4 +1,6 @@
 import survey from "../../public/survey/streets.json" with { type: "json" };
+import { Line } from "../engines/rails.js";
+import { wrap } from "../maths.js";
 import { LANE } from "../mill/lumberPile.js";
 // The way of a wagon between the wharf and Fourth Street: the blocks from James to Madison,
 // the corners between them, and the loop on the wharf that goes up the lane between the
@@ -7,7 +9,6 @@ import { LANE } from "../mill/lumberPile.js";
 const { abs, atan2, ceil, cos, floor, hypot, max, min, PI, sin, tan } = Math;
 const CORNER = 7; // metres before the middle of a corner at which a turn begins
 export const BEHIND = 7, AHEAD = 5; // what the front axle needs of its way: room for the wagon, and for the team
-const wrap = (a) => a - 2 * PI * Math.round(a / (2 * PI));
 const mix = (a, b, k) => a + (b - a) * k;
 
 // A line through corners that are rounded off, with a point every half metre or so.
@@ -28,12 +29,6 @@ function rounded(corners) {
   let far = 0;
   return out.map(([x, y], i) => { if (i) far += hypot(x - out[i - 1][0], y - out[i - 1][1]); return [x, y, far]; });
 }
-const onLine = (line, d) => {
-  let a = 0, b = line.length - 1;
-  while (b - a > 1) { const m = (a + b) >> 1; if (line[m][2] <= d) a = m; else b = m; }
-  const [x, y, u] = line[a], [X, Y, v] = line[b], k = (d - u) / (v - u);
-  return [mix(x, X, k), mix(y, Y, k)];
-};
 
 const across = ["James", "Cherry", "Columbia", "Marion", "Madison"], up = ["Front", "Second", "Third", "Fourth"];
 
@@ -44,7 +39,7 @@ export function streets({ origin: [ox, oy], angle }) {
   for (const name of across) survey.roads.find((q) => q.name === name).points.slice(0, 4).forEach(([x, y], i) => corner.set(`${up[i]} & ${name}`, [x, y]));
   const leg = (street, from, to, points) => {
     const line = rounded(points);
-    legs.push({ street, from, to, line, long: line.at(-1)[2], out: atan2(line[1][1] - line[0][1], line[1][0] - line[0][0]), into: atan2(line.at(-1)[1] - line.at(-2)[1], line.at(-1)[0] - line.at(-2)[0]) });
+    legs.push({ street, from, to, line, long: line.at(-1)[2], out: atan2(line[1][1] - line[0][1], line[1][0] - line[0][0]), rail: new Line(line), into: atan2(line.at(-1)[1] - line.at(-2)[1], line.at(-1)[0] - line.at(-2)[0]) });
   };
   const block = (street, a, b) => {
     const p = corner.get(a), q = corner.get(b), d = hypot(q[0] - p[0], q[1] - p[1]), k = CORNER / d, at = (k) => [mix(p[0], q[0], k), mix(p[1], q[1], k)];
@@ -60,7 +55,7 @@ export function streets({ origin: [ox, oy], angle }) {
   const yard = legs.at(-1);
 
   // The ways out of a corner for whoever comes by a leg, from left to right.
-  const ways = legs.map((a) => legs.filter((b) => b.from === a.to && !(b.to === a.from && b !== a && a !== yard && b !== yard)).filter((b) => !(a === yard && b === yard))
+  const ways = legs.map((a) => legs.filter((b) => b.from === a.to && b.to !== a.from)
     .map((b) => ({ leg: b, turn: wrap(b.out - a.into) })).sort((p, q) => q.turn - p.turn));
   legs.forEach((a, i) => { a.id = i; a.ways = ways[i]; });
   const bends = new Map();
@@ -69,7 +64,7 @@ export function streets({ origin: [ox, oy], angle }) {
     const key = a.id * 100 + b.id;
     if (!bends.has(key)) {
       const [x, y] = corner.get(a.to), turn = abs(wrap(b.out - a.into)), line = rounded([a.line.at(-1), [x, y, turn < 0.3 ? 0 : (CORNER * 0.985) / tan(turn / 2)], b.line[0]]);
-      bends.set(key, { street: b.street, line, long: line.at(-1)[2], bend: true, leg: b });
+      bends.set(key, { line, long: line.at(-1)[2], rail: new Line(line) });
     }
     return bends.get(key);
   }
@@ -78,8 +73,7 @@ export function streets({ origin: [ox, oy], angle }) {
   const [lx, ly] = wharf(lane, 9);
   // The middle of the lane on the way in.
   const pile = { leg: yard, at: along({ line: yard.line.slice(0, floor(yard.line.length / 2)) }, lx, ly)[1] };
-  const inside = (x, y) => [ca * (x - ox) + sa * (y - oy), ca * (y - oy) - sa * (x - ox)];
-  return { legs, yard, inside, pile, bend, corner, along, wharf };
+  return { legs, yard, pile, bend, along };
 }
 
 // The way of one wagon: the legs behind it and the one it is on. at is the front axle.
@@ -98,7 +92,7 @@ export class Way {
   // The last leg that has been chosen, at whose end the next choice is due.
   get last() { return this.chain.at(-1); }
   on(d) { return this.chain.find((q) => d <= q.to) ?? this.last; }
-  point(d) { const q = this.on(d); return onLine(q.part.line, max(0, min(q.part.long, d - q.from))); }
+  point(d) { const q = this.on(d); return q.part.rail.at(max(0, min(q.part.long, d - q.from))).slice(0, 2); }
   heading(d, e = 0.4) { const [x, y] = this.point(d - e), [u, v] = this.point(d + e); return atan2(v - y, u - x); }
   // What the wish comes to at the next corner.
   get choice() {
@@ -126,12 +120,12 @@ export class Way {
 // The best way from a leg to a place, given what one metre costs on each. Tells which of
 // the ways out of the first corner to take.
 export function guide(town, from, goals, cost) {
-  const best = new Map(), open = from.ways.map(({ leg, turn }) => ({ leg, turn, sum: cost(leg) }));
+  const best = new Set(), open = from.ways.map(({ leg, turn }) => ({ leg, turn, sum: cost(leg) }));
   while (open.length) {
     open.sort((a, b) => a.sum - b.sum);
     const q = open.shift();
     if (best.has(q.leg)) continue;
-    best.set(q.leg, q.sum);
+    best.add(q.leg);
     if (goals.includes(q.leg)) return q;
     for (const { leg } of q.leg.ways) if (!best.has(leg)) open.push({ leg, turn: q.turn, sum: q.sum + cost(leg) });
   }

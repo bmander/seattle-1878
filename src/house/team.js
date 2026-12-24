@@ -1,9 +1,10 @@
 // Two horses before a lumber wagon: what they can pull, how long they keep it up, and what
 // the hill does. No picture here. Metres, kilograms, newtons and watts.
-const { abs, cos, hypot, max, min, sign, sin, atan } = Math;
+const { abs, cos, max, min, sign, sin, atan } = Math;
 const G = 9.81;
-export const HORSES = 2 * 590, WAGON = 590, DRIVER = 75;
-export const WET = 1.45; // kilograms of a board foot of fir from the saw
+export const HORSES = 2 * 590;
+const WAGON = 590, DRIVER = 75;
+const WET = 1.45; // kilograms of a board foot of fir from the saw
 const ROLL = 0.055; // of the weight, on a street of wet earth
 const LONG = 2 * 740, MOST = 2 * 2700; // watts that the two can give all day, and for a short while
 const BREATH = 250e3; // joules beyond that, until they are blown
@@ -11,8 +12,8 @@ const REST = 9e3; // watts at which it comes back. In truth it takes some minute
 const PULL = 0.6; // of their weight, as the greatest pull, fresh
 const HOLD = 0.15; // the same when they hold back in the breeching, beside their own weight
 const SHOE = 0.32; // of the weight of the wagon, for the brake on the rear wheels
-export const paces = [0, 1.5, 2.7]; // to stand, to walk and to trot
-export const CORNERS = 2.6; // metres a second squared, sideways, at which a load goes over
+const paces = [0, 1.5, 2.7]; // to stand, to walk and to trot
+const CORNERS = 2.6; // metres a second squared, sideways, at which a load goes over
 
 export class Team {
   constructor() { this.reset(); }

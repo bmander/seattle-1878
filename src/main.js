@@ -37,7 +37,6 @@ import { timeline } from "./timeline.js";
 import { parseView, viewHash, viewZoom } from "./viewHash.js";
 import { walkInput } from "./walkInput.js";
 import { building } from "./house/building.js";
-import { hauling } from "./house/hauling.js";
 import { working } from "./mill/working.js";
 
 const { clamp } = MathUtils;
@@ -357,13 +356,14 @@ function frame(now) {
 
     if (!$("cache").hidden) monitor(streamer, pose, invalidate);
     wind(dt, !!pose.photo || evening(when.now), when.now);
+    const live = aboard() || sawmill.lively || house.lively || wagon.lively || powerhouse?.lively;
     const fast =
-      !!flight || streamer.stats.waiting > 0 && (!(aboard() || sawmill.lively || house.lively || wagon.lively || powerhouse?.lively) || viewer.software) ||
+      !!flight || streamer.stats.waiting > 0 && (!live || viewer.software) ||
       (!pose.photo && pose.zoom !== zoomTarget) ||
-      !!(r || f || turn || input.active && !(aboard() || sawmill.lively || house.lively || wagon.lively || powerhouse?.lively)) ||
-      viewer.software && !!(aboard() || sawmill.lively || house.lively || wagon.lively || powerhouse?.lively);
+      !!(r || f || turn || input.active && !live) ||
+      viewer.software && !!live;
     // Without a graphics card the picture in motion is as small as it may be.
-    const next = off("size") || viewer.software || pose.photo && !flight ? null : fast ? walking : aboard() || sawmill.lively || house.lively || wagon.lively || powerhouse?.lively ? riding : null;
+    const next = off("size") || viewer.software || pose.photo && !flight ? null : fast ? walking : live ? riding : null;
     if (next !== pace) pace?.rest();
     pace = next;
     // A ride goes on without a rest. Between the few frames of an engine that stands, the picture is sharp.
@@ -686,7 +686,7 @@ async function init() {
   railway = driving(driver);
   sawmill = working(driver);
   sawmill.site = house = building(driver, sawmill);
-  house.wagon = wagon = hauling(driver, sawmill, house.sounds);
+  wagon = house.wagon;
   for (const q of photos) q.when = city.cameras?.[q.letter];
   years = timeline({ photos, cameras: city.cameras, position: () => pose });
   wire();

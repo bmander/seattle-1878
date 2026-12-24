@@ -1,6 +1,6 @@
 import { bind, kbd, link, table } from "../machinery/manual.js";
-import { reason } from "../house/job.js";
-import { day, decimal, WALK } from "../time.js";
+import { LOAD, reason } from "../house/job.js";
+import { day, decimal, iso, WALK } from "../time.js";
 // The bill of lumber as a paper to take in hand. It is written anew each time it is opened,
 // because it shows how far the mill has come.
 const number = (n) => Math.round(n).toLocaleString("en-US");
@@ -9,7 +9,7 @@ const button = (act, text) => `<button type="button" class="act" data-act="${act
 
 // Whether somebody wrote it down at the time, or we made it up, or reckoned it from the rest.
 const marks = { known: "Known", supposed: "Supposed", reckoned: "Worked out" };
-export const mark = (kind) => `<span class="mark ${kind}">${marks[kind]}</span>`;
+const mark = (kind) => `<span class="mark ${kind}">${marks[kind]}</span>`;
 const paper = "https://www.loc.gov/resource/sn83045610/";
 
 const inches = (n) => [Math.floor(n / 12) && `${Math.floor(n / 12)} ft`, n % 12 && `${n % 12} in`].filter(Boolean).join(" ");
@@ -18,30 +18,29 @@ const inches = (n) => [Math.floor(n / 12) && `${Math.floor(n / 12)} ft`, n % 12 
 function daybook({ data, job }) {
   const { works, sources } = data;
   return [
-    [decimal(data.ordered), "The order comes to the mill.", "supposed"],
-    [decimal(data.sawn), "All of it is sawn and lies on the wharf.", "supposed"],
+    [job.dates.ordered, "The order comes to the mill.", "supposed"],
+    [job.dates.sawn, "All of it is sawn and lies on the wharf.", "supposed"],
     [job.dates.haul, "The first wagon goes up the hill.", "supposed"],
     [job.dates.frame, "The first sill is laid.", "supposed"],
     [decimal("1878-06-04"), `“The foundations are set, and framing commenced.” ${link(sources[0].url, "Daily Intelligencer")}`, "known"],
-    [decimal(works.ready), `Windows and doors are ready at ${works.name}.`, "supposed"],
+    [job.dates.ready, `Windows and doors are ready at ${works.name}.`, "supposed"],
     [job.loadDays.at(-1), `The last of ${job.loads.length} loads.`, "supposed"],
     [job.days.at(-1), "The house is finished.", "supposed"],
   ].sort((a, b) => a[0] - b[0]);
 }
-const iso = (year) => { const d = new Date(`${day(year + 1e-5)} UTC`); return d.toISOString().slice(0, 10); };
 
 export function billPages(bill, taken, now = WALK, site = null, sure = false) {
   const { data, lines, done, next, stacked, tallied, asked, job } = bill, { works } = data, started = lines.some((q) => q.have);
-  const state = !next ? `<strong>Filled.</strong> The crew had the whole lot sawn by ${day(decimal(data.sawn))}.`
+  const state = !next ? `<strong>Filled.</strong> The crew had the whole lot sawn by ${day(job.dates.sawn)}.`
     : taken ? `<strong>In the saws.</strong> ${done} of ${lines.length} sizes are done. The mill saws a few pieces of each while you are here, and the crew sees to the rest of the lot.`
     : started ? `<strong>Laid aside.</strong> ${done} of ${lines.length} sizes are done.`
-    : `The mill saws a few pieces of each size while you are here, and the crew sees to the rest of the lot. Taking it moves the date to ${day(decimal(data.ordered))}.`;
+    : `The mill saws a few pieces of each size while you are here, and the crew sees to the rest of the lot. Taking it moves the date to ${day(job.dates.ordered)}.`;
   const gone = job.gone(job.hauled + job.carried), away = gone.reduce((a, b) => a + b, 0);
   const yard = !stacked.length ? "" : away === bill.pieces ? "The wagons have taken all of it to the lot." : away ? `${number(away)} pieces have gone to the lot, ${number(tallied - away)} lie on the wharf, at the east end of the mill.` : tallied === bill.pieces ? `All of it lies on the wharf, at the east end of the mill, sorted by size.` : `${number(tallied)} of ${number(bill.pieces)} pieces lie on the wharf, at the east end of the mill.`;
   const back = job.own || started ? button("anew", sure ? "Really forget all of it?" : "Give the order back") : "";
   const acts = !next ? "" : taken ? button("rest", "Leave the rest to the crew") + button("aside", "Lay it aside") : button("take", started ? "Go on with it" : "Take the order");
   const see = tallied > away ? button("pile", "Go to the pile") : "";
-  const ready = decimal(works.ready), list = !asked ? "The list has not gone out yet." : now < ready ? `<strong>Sent.</strong> They will be ready by ${day(ready)}.` : job.done ? "<strong>All set in place.</strong>" : "<strong>Ready.</strong> They come to the lot when the carpenters want them.";
+  const { ready } = job.dates, list = !asked ? "The list has not gone out yet." : now < ready ? `<strong>Sent.</strong> They will be ready by ${day(ready)}.` : job.done ? "<strong>All set in place.</strong>" : "<strong>Ready.</strong> They come to the lot when the carpenters want them.";
   const row = (q) => [`${number(q.lot)}`, `${q.thick} × ${q.wide}`, `${q.long} ft`, many(q.uses) + (q.dressed ? ", planed" : ""),
     q.have >= q.want ? (gone[q.at] === q.lot ? "at the lot" : "stacked") : taken && q.have ? `${q.have} of ${q.want}` : ""];
   // The house itself.
@@ -90,7 +89,7 @@ export function billPages(bill, taken, now = WALK, site = null, sure = false) {
         ["Sash and doors", `That ${works.name} made and sold them.`, mark("known")],
         ["", "That Miller’s came from there, how many there were, and when they were ready.", mark("supposed")],
         ["The pile", "Where the lumber lay on the wharf and how it was stacked.", mark("supposed")],
-        ["The wagon", `Its form, its two horses and what they can pull, and ${job.loads.length} loads of up to 640 board feet.`, mark("supposed")],
+        ["The wagon", `Its form, its two horses and what they can pull, and ${job.loads.length} loads of up to ${LOAD} board feet.`, mark("supposed")],
         ["The hills", "How steep each street is, from the ground of this model. No survey of 1878 lies behind it.", mark("reckoned")],
         ["The work", `How many carpenters there were, in what order they worked, and that they were done on ${job.finished}.`, mark("supposed")],
         ["By others", `${data.elsewhere.join(". ")}. The foundation of field stone, the chimney, and the steps before the doors.`, mark("supposed")],

@@ -4,11 +4,11 @@ import { day, decimal } from "../time.js";
 // only what is done, what comes next, and what it has to wait for. seattle/orders.py says
 // which stick goes up after which, and from which piece it is cut.
 const { min, max, floor } = Math;
-const LOAD = 640; // board feet, wet, that two horses can take up the hill
+export const LOAD = 640; // board feet, wet, that two horses can take up the hill
 const LOADS = 2, PER_DAY = 24; // loads in a day, and working days for the house
 export const DAY = 1 / 365;
-const EPS = DAY * 0.3;
-const feet = ({ thick, wide, long }) => (thick * wide * long) / 12;
+export const EPS = DAY * 0.3; // dates are rounded, and one so close to a day means that day
+export const feet = ({ thick, wide, long }) => (thick * wide * long) / 12;
 // Working days from a date on, without the Sundays. 2 June 1878 was one.
 const SUNDAY = decimal("1878-06-02");
 const sunday = (year) => { const k = Math.round((year - SUNDAY) / DAY); return ((k % 7) + 7) % 7 === 0; };
@@ -55,7 +55,7 @@ export class Job {
       const last = max(...first.filter((q) => q.line === line).map((q) => q.first));
       for (let i = 0; i < spare; i++) first.push({ line, first: last });
     });
-    this.pieces = first.map((q, i) => ({ ...q, i })).sort((a, b) => a.first - b.first || a.line - b.line || a.i - b.i);
+    this.pieces = first.map((q, i) => ({ ...q, i })).sort((a, b) => a.first - b.first || a.line - b.line);
     this.begun = this.pieces.map((q) => q.first);
     // A wagon takes what is wanted next.
     this.loads = [];
@@ -68,7 +68,8 @@ export class Job {
       load.lines.add(line);
     });
     this.loadDays = this.loads.map((_, i) => nth(this.dates.haul, floor(i / LOADS)));
-    this.days = order.map((_, k) => nth(this.dates.frame, floor((k * PER_DAY) / order.length)));
+    const days = Array.from({ length: PER_DAY }, (_, i) => nth(this.dates.frame, i));
+    this.days = order.map((_, k) => days[floor((k * PER_DAY) / order.length)]);
     // The same with the hour, for a house that rises while the days go by. A day that has
     // come shows all of its work, and nothing of the next.
     const ends = new Map();
@@ -97,7 +98,7 @@ export class Job {
   // What the next load waits for, as lines of the bill that are not sawn.
   get missing() { return this.sent && this.hauled < this.loads.length ? [...this.loads[this.hauled].lines].filter((i) => !this.bill.stacked.includes(i)).map((i) => this.bill.lines[i]) : []; }
   get deed() { return this.done ? "" : deeds[this.items[this.up].name]; }
-  stageAt(k = this.up) { return this.stages[min(this.stages.length - 1, upTo(this.stages.map((q) => q.to), k))]; }
+  stageAt(k = this.up) { return this.stages.find((q) => k < q.to) ?? this.stages.at(-1); }
 
   // --- One step on. The date on which it happens, or null if it cannot. ---
   get nextLoad() { return this.loading ? this.loadDays[this.hauled] : null; }
@@ -107,7 +108,7 @@ export class Job {
   get finished() { return day(this.days.at(-1)); }
   // What a load is made of, in words.
   cargo(i) {
-    const from = i ? this.loads[i - 1].to : 0, n = this.count(from, this.loads[i].to);
+    const n = this.count(this.until(i), this.until(i + 1));
     const kinds = new Map();
     this.bill.lines.forEach(({ thick, wide }, line) => { if (n[line]) kinds.set(`${thick} × ${wide}`, (kinds.get(`${thick} × ${wide}`) ?? 0) + n[line]); });
     return [...kinds].map(([size, some]) => `${some} of ${size}`).join(", ");
@@ -128,10 +129,12 @@ export class Job {
   }
   // Pieces at the lot that nobody has cut yet, by the lines of the bill.
   stock({ hauled, up }) {
-    return this.count(upTo(this.begun, up - 1), hauled ? this.loads[hauled - 1].to : 0);
+    return this.count(upTo(this.begun, up - 1), this.until(hauled));
   }
   // Pieces that have left the wharf.
-  gone(hauled) { return this.count(0, hauled ? this.loads[hauled - 1].to : 0); }
+  gone(hauled) { return this.count(0, this.until(hauled)); }
+  // How many pieces the first loads have, that many of them.
+  until(loads) { return loads ? this.loads[loads - 1].to : 0; }
   count(from, to) {
     const n = this.bill.lines.map(() => 0);
     for (let i = from; i < to; i++) n[this.pieces[i].line]++;

@@ -89,7 +89,6 @@ class Frame:
         self.across = []         # the axis along which the width runs, where the part does not tell
         self.stage = []          # the stage in which each goes up
         self.now = 'sills'
-        self.openings = [] # width, height, and whether it is in an outer wall
         self.shingles = []       # by courses: from u to u, then v and z of the lower and the upper edge
         self.fittings = []       # what goes into them: middle of the foot, the axis of the wall, the weather side, width, height
 
@@ -131,7 +130,6 @@ class Wall:
     def __init__(self, frame, along, at, ends, low, high, out=0, openings=()):
         self.f, self.along, self.at, self.ends, self.low, self.high, self.out = frame, along, at, ends, low, high, out
         self.holes = openings
-        frame.openings += [(w, h, bool(out)) for _, w, _, h in openings]
         frame.fittings += [['door' if h == 7 else 'window', *(round(q, 3) for q in self.point(s+w/2, z)), 'uv'.index(along), out, w, h] for s, w, z, h in openings]
 
     def point(self, s, z, off=0):
@@ -260,8 +258,8 @@ def frame():
 
     # The walls. Windows are 2 ft 8 in wide.
     f.now = 'outer walls'
-    def window(s, upper=False, h=None):
-        return (s, 32*IN, UPPER+1.8, h or 5.3) if upper else (s, 32*IN, FLOOR+2, h or 6)
+    def window(s, upper=False):
+        return (s, 32*IN, UPPER+1.8, 5.3) if upper else (s, 32*IN, FLOOR+2, 6)
 
     def door(s, floor=FLOOR):
         return s, 3, floor, 7
@@ -320,10 +318,10 @@ def frame():
         f.add('corner board', (u+o*2.5*IN, v-p*2*IN, 0), (u+o*2.5*IN, v-p*2*IN, top), 1)
         f.add('corner board', (u-o*2*IN, v+p*2.5*IN, 0), (u-o*2*IN, v+p*2.5*IN, top), 0)
     show, f.now = 5.25*IN, 'floors'
-    for z, u0, u1, v0, v1 in ((FLOOR, .3, long-.3, .3, wide-.3), (UPPER, .3, long-.3, .3, wide-.3)):
-        for i in range(ceil((v1-v0)/show)):
-            v = min(v0+(i+.5)*show, v1)
-            f.run('floor board', (u0, v, z-.5*IN), (u1, v, z-.5*IN))
+    for z in (FLOOR, UPPER):
+        for i in range(ceil((wide-.6)/show)):
+            v = min(.3+(i+.5)*show, wide-.3)
+            f.run('floor board', (.3, v, z-.5*IN), (long-.3, v, z-.5*IN))
     for i in range(ceil((HOUSE['ell']-.3)/show)):
         u = min(long+(i+.5)*show, back-.3)
         f.run('floor board', (u, e0+.3, FLOOR-.5*IN), (u, e1-.3, FLOOR-.5*IN))
@@ -357,7 +355,7 @@ def sequence(f):
     """The work of the carpenters from first to last: numbers of sticks, and from their end on
     the numbers of what others bring. Within a stage the sticks go up as they were framed."""
     u, v = CHIMNEY
-    lifts = [[round(z, 3), round(z+4, 3)] for z in (i*4-1 for i in range(8))]
+    lifts = [[z, z+4] for z in range(-1, 28, 4)]
     extras = {
         'chimney': [['bricks', u, v, *q] for q in lifts],
         'shingles': f.shingles,
@@ -385,11 +383,11 @@ def sequence(f):
     return order, stages, count
 
 
-def millwork(openings):
+def millwork(fittings):
     """What the sash works make for the house, counted from the openings in the walls."""
     count = Counter()
-    for w, h, out in openings:
-        count[('Outer door' if out else 'Inner door') if h == 7 else 'Window with two sashes', round(w/IN), round(h/IN)] += 1
+    for what, *_, out, w, h in fittings:
+        count[('Outer door' if out else 'Inner door') if what == 'door' else 'Window with two sashes', round(w/IN), round(h/IN)] += 1
     order = ('Window with two sashes', 'Outer door', 'Inner door')
     items = [{'what': what, 'wide': w, 'high': h, 'want': n} for (what, w, h), n in sorted(count.items(), key=lambda q: (order.index(q[0][0]), -q[0][2]))]
     return items+[{'what': 'Flight of stairs', 'want': 1}]
@@ -445,9 +443,10 @@ def bill():
             'name': 'Stetson & Post', 'site': 'S423', 'ready': '1878-06-14',
             'source': {'what': 'Stetson & Post, Seattle Planing Mills, Daily Intelligencer, June 4, 1878, p. 3', 'url': 'https://www.loc.gov/resource/sn83045610/1878-06-04/ed-1/?sp=3',
                        'words': 'Sash, doors, blinds, frames, shutters, and wood finish of every description'},
-            'items': millwork(f.openings),
+            'items': millwork(f.fittings),
         },
         'house': HOUSE,
+        'shape': {'ell': ELL, 'pitch': PITCH},
         # The days are supposed, except that the framing had begun by June 4.
         'site': {**SITE, 'until': until, 'haul': '1878-05-30', 'frame': '1878-06-03', 'done': '1878-06-29'},
         'stages': stages,

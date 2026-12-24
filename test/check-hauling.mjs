@@ -2,24 +2,17 @@
 // horses can pull up them, and the visitor on the seat. Every block runs, then the failures
 // are listed together.
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import zlib from "node:zlib";
 import * as T from "three";
 import miller from "../data/orders/miller.json" with { type: "json" };
-import { beacon } from "../src/beacon.js";
-import { extend } from "../src/city.js";
-import { nearRelief } from "../src/horizon.js";
-import { DAY, reason } from "../src/house/job.js";
+import { reason } from "../src/house/job.js";
 import { AHEAD, BEHIND, streets, Way } from "../src/house/streets.js";
-import { HORSES, Team } from "../src/house/team.js";
-import { BASE, cargo, TEAM, teamModel } from "../src/house/teamModel.js";
+import { Team } from "../src/house/team.js";
+import { cargo, teamModel } from "../src/house/teamModel.js";
 import { Bill } from "../src/mill/bill.js";
 import { billPages } from "../src/mill/billBook.js";
 import { footprints, lay } from "../src/mill/lumberPile.js";
-import { outland } from "../src/outland.js";
-import { decode } from "../src/scene.js";
-import { makeTerrain } from "../src/terrain.js";
 import { when } from "../src/time.js";
+import { town1878 } from "./town1878.mjs";
 
 const began = performance.now(), failures = [];
 let count = 0;
@@ -29,12 +22,7 @@ async function check(name, body) {
 }
 const { abs, atan2, cos, hypot, max, min, PI, sin } = Math;
 const near = (a, b, far, what) => assert(abs(a - b) <= far, `${what}: ${a} is not within ${far} of ${b}`);
-const read = (name) => { const d = fs.readFileSync(new URL("../public/" + name, import.meta.url)); return new Uint8Array(d[0] === 31 ? zlib.gunzipSync(d) : d); };
-const bytes = read("grounds.bin"), meta = JSON.parse(new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(10)))), land = new T.Scene();
-decode(bytes, meta, land, new T.MeshBasicMaterial());
-const city = JSON.parse(new TextDecoder().decode(read("coast/index.gz")));
-const slope = beacon(read("distance/beacon.gz"), new T.Scene(), "").ground;
-const town = extend(Object.assign(makeTerrain(land.getObjectByName("land"), meta.trees), { outland: outland(nearRelief(read("distance/shore.gz"), city), slope, city) }), city);
+const { city, town } = town1878();
 const net = streets(city.waterfront), sawn = () => { const bill = new Bill(miller); bill.lines.forEach((q) => bill.stack(q)); return bill; };
 const { origin: [ox, oy], angle } = city.waterfront, inside = (x, y) => [cos(angle) * (x - ox) + sin(angle) * (y - oy), cos(angle) * (y - oy) - sin(angle) * (x - ox)];
 
@@ -181,12 +169,11 @@ const nodes = {}, node = () => {
 const main = node();
 globalThis.HTMLElement = class {};
 globalThis.document = { querySelector: (q) => (q === "main" ? main : null), getElementById: (id) => (nodes[id] ??= node()), createElement: node, body: node() };
-const [{ hauling }, { building }] = await Promise.all([import("../src/house/hauling.js"), import("../src/house/building.js")]);
+const { building } = await import("../src/house/building.js");
 function lot(bill = sawn()) {
   const pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, photo: null }, viewer = { scene: new T.Scene(), software: true, terrain: {} };
   const driver = { viewer, city, terrain: () => town, pose, reducedMotion: { matches: false }, api: { invalidate() {}, changed() {}, still() {}, fly() {}, zoom() {}, rotate(yaw, pitch) { Object.assign(pose, { yaw, pitch }); }, stand([x, y]) { Object.assign(pose, { x, y }); } } };
-  const mill = { bill, paper() {}, keep() {} }, site = building(driver, mill), wagon = hauling(driver, mill);
-  site.wagon = wagon;
+  const mill = { bill, paper() {}, keep() {} }, site = building(driver, mill), { wagon } = site;
   when.set(bill.job.dates.sawn);
   const step = (dt) => { site.step(dt); wagon.step(dt); };
   const run = (seconds, until = () => false, dt = 0.1) => { for (let t = 0; t < seconds; t += dt) { if (until()) return t; step(dt); } return until() ? seconds : Infinity; };
@@ -242,17 +229,17 @@ await check("the crew takes the wagon when one walks away", () => {
   assert(/data-act="send"/.test(pages) && !/data-act="drive"/.test(pages) && /yours/.test(reason(job)));
   const p = wagon.way.point(wagon.way.at - 1);
   press("e");
-  assert(!wagon.aboard && wagon.mine);
+  assert(!wagon.aboard && job.driven);
   run(1);
   assert(viewer.terrain.vehicles(...p) && !viewer.terrain.vehicles(pose.x, pose.y));
   Object.assign(pose, { x: 0, y: 0 });
   run(15);
-  assert(!wagon.mine && !job.driven && job.carried === 0 && job.hauled > 0, "the crew goes on");
+  assert(!job.driven && job.carried === 0 && job.hauled > 0, "the crew goes on");
   // The paper gives it back as well.
   site.act("drive");
-  assert(wagon.mine);
+  assert(job.driven);
   site.act("send");
-  assert(!wagon.mine && !wagon.aboard);
+  assert(!job.driven && !wagon.aboard);
 });
 await check("the wagon goes back without its driver, and begins again after a wreck", () => {
   const { job, site, wagon, run, press, pose } = lot(), lane = () => { const [s, l] = inside(pose.x, pose.y); near(s, 72, 0.5, "in the lane"); assert(abs(l) < 17 && abs(cos(pose.yaw - angle - PI / 2)) > 0.99, "looking along it"); };
@@ -283,7 +270,7 @@ await check("the wagon of the crew stands where nobody is", () => {
   // Nobody has brought lumber, and it waits before the lot all the same.
   site.act("day-1878-06-04");
   run(1);
-  assert(!job.own && wagon.model.group.visible && !wagon.mine && !nodes.aboard?.onclick);
+  assert(!job.own && wagon.model.group.visible && !job.driven && !nodes.aboard?.onclick);
   const [x, y] = wagon.way.point(wagon.way.at - 1);
   assert(hypot(x - pose.x, y - pose.y) > 6, "beside the view of the house");
   when.set(1878.6);

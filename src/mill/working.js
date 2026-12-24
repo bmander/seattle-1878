@@ -5,7 +5,7 @@ import { closeManual, openBook } from "../machinery/manual.js";
 import { clamp, wrap } from "../maths.js";
 import { Bill, bills } from "./bill.js";
 import { billBook } from "./billBook.js";
-import { footprints, LANE, lay } from "./lumberPile.js";
+import { beside, blocks, footprints, LANE, lay } from "./lumberPile.js";
 import { millBook } from "./millBook.js";
 import { controlsAt, millControls } from "./millControls.js";
 import { millModel } from "./millModel.js";
@@ -16,7 +16,7 @@ import { advice, readings, refusals, wrecks } from "./millWords.js";
 import { Mill } from "./millWorks.js";
 import { engineSteam } from "../machinery/steam.js";
 import { spare } from "../spare.js";
-import { day, decimal, evening, when } from "../time.js";
+import { day, evening, when } from "../time.js";
 // Working in Yesler's mill: the seven places where a hand can stand, the levers there,
 // the panel below, and the crew, who do everything that the visitor leaves alone.
 const { abs, max, min, sin, cos, hypot, round, PI } = Math;
@@ -40,12 +40,12 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   const { origin: [ox, oy], angle } = city.waterfront, ca = cos(angle), sa = sin(angle), { long, half } = { long: 62, half: 7 };
   const mill = new Mill(), voices = millSounds(sound), steam = engineSteam(viewer.scene), breathe = millSteam();
   let model = null, at = null, controls = [], inputs = new Map(), held = new Set(), caught = new Set(), home = [0, 0];
-  const house = new Bill(bills.miller); // kept when it is laid aside, and from one visit to the next
-  try { house.restore(JSON.parse(localStorage.getItem(STORE))?.[house.id]); } catch { /* It begins anew. */ }
-  let kept = JSON.stringify(house.kept), stood = [], lots = "", old = true;
+  const bill = new Bill(bills.miller); // kept when it is laid aside, and from one visit to the next
+  try { bill.restore(JSON.parse(localStorage.getItem(STORE))?.[bill.id]); } catch { /* It begins anew. */ }
+  let kept = JSON.stringify(bill.kept), stood = [], lots = "", old = true;
   function keep() {
-    if (kept === (kept = JSON.stringify(house.kept))) return;
-    try { localStorage.setItem(STORE, JSON.stringify({ [house.id]: house.kept })); } catch { /* It holds until the page closes. */ }
+    if (kept === (kept = JSON.stringify(bill.kept))) return;
+    try { localStorage.setItem(STORE, JSON.stringify({ [bill.id]: bill.kept })); } catch { /* It holds until the page closes. */ }
   }
   let notice = null, clock = 0, tick = 0, called = 0, shown = 0, near = false, open = true, turned = 0, restless = false, whole = false;
   // Between the town and the mill: s east along the hall, l north of its ridge.
@@ -57,33 +57,30 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   };
 
   // --- The lumber on the wharf. ---
-  const ordered = decimal(house.data.ordered), sawn = decimal(house.data.sawn);
+  const { ordered, sawn } = bill.job.dates;
   let site = null; // where the house is built, see house/building.js
   function pile(dt, atOnce) {
     const heap = model.parts.pile;
     if (!heap) return false;
     // What was stacked on an earlier visit lies there already.
-    const { taken } = house.job.shown(when.now), gone = house.job.gone(taken);
-    const changed = heap.stand(house, when.now > ordered - DAYS, dt, atOnce || old, gone);
+    const { taken } = bill.job.shown(when.now), gone = bill.job.gone(taken);
+    const changed = heap.stand(bill, when.now > ordered - DAYS, dt, atOnce || old, gone);
     old = false;
     if (!changed) return false;
     const here = heap.here, now = [taken, ...here].join();
-    if (lots !== (lots = now)) stood = footprints(lay(house.lines, house.stacked, { count: (i) => house.lines[i].lot - gone[i] }), (line) => here.has(line));
+    if (lots !== (lots = now)) stood = footprints(lay(bill.lines, bill.stacked, { count: (i) => bill.lines[i].lot - gone[i] }).filter(({ line }) => here.has(line)));
     return true;
   }
-  const beside = (s, l, [s0, s1, l0, l1]) => hypot(max(0, s0 - s, s - s1), max(0, l0 - l, l - l1));
-  // Whoever stands where a stack comes to lie may walk off.
   const { vehicles } = viewer.terrain ?? {};
   if (viewer.terrain) viewer.terrain.vehicles = (x, y) => {
     if (vehicles?.(x, y)) return true;
     if (!stood.length || !model?.group.visible || when.now <= ordered - DAYS) return false;
-    const [s, l] = inside(x, y), [u, v] = inside(pose.x, pose.y);
-    return stood.some((box) => beside(s, l, box) < 0.29 && beside(u, v, box) >= 0.29);
+    return blocks(stood, inside(x, y), inside(pose.x, pose.y));
   };
   // To the pile, in the lane between the stacks, on a day on which it lies there.
   function toPile() {
     leave(true);
-    if (!evening(when.now) || when.now < ordered) when.set(house.next ? ordered : sawn);
+    if (!evening(when.now) || when.now < ordered) when.set(bill.next ? ordered : sawn);
     const [x, y] = outside((LANE[0] + LANE[1]) / 2, 1.6);
     api.stand([x, y], angle + PI / 2);
     api.changed();
@@ -210,31 +207,40 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     api.still();
     held.clear();
     letGo();
-    openBook(billBook(house, mill.bill === house, deal, when.now, site, sure), api.invalidate);
+    openBook(billBook(bill, mill.bill === bill, deal, when.now, site, sure), api.invalidate);
   }
   const piece = (q) => `${q.thick} × ${q.wide}, ${q.long} feet`;
   let sure = false; // whether one has been asked if all of it may go
+  // What the paper can ask of the mill. All else is for the lot.
+  const deeds = {
+    anew() {
+      mill.layAside();
+      bill.clear();
+      say("The order is back with the crew, as if nobody had taken it.", 7);
+      site?.act("anew");
+    },
+    take() {
+      if (!mill.accept(bill)) return;
+      if (abs(when.now - ordered) > DAYS) when.set(ordered);
+      say(`The order for ${bill.data.name} is in hand. First: ${piece(mill.order)}.`, 9);
+    },
+    aside() { if (mill.layAside()) say(`The bill waits. The mill saws for the yard again: ${piece(mill.order)}.`, 7); },
+    rest() { mill.leaveRest(); },
+    works() {
+      bill.asked = true;
+      const { ready } = bill.job.dates;
+      say(`A boy runs to ${bill.data.works.name} with the list. ${when.now < ready ? `The doors and windows will be ready by ${day(ready)}.` : "The doors and windows are ready there."}`, 8);
+    },
+    pile: toPile,
+    drive() { leave(true); site?.act("drive"); },
+  };
   function deal(what) {
     if (what === "anew" && !sure) { sure = true; return paper(); }
     sure = false;
-    if (what === "anew") { mill.layAside(); house.clear(); say("The order is back with the crew, as if nobody had taken it.", 7); }
-    if (what === "take" && mill.accept(house)) {
-      if (abs(when.now - ordered) > DAYS) when.set(ordered);
-      say(`The order for ${house.data.name} is in hand. First: ${piece(mill.order)}.`, 9);
-    } else if (what === "aside" && mill.layAside()) say(`The bill waits. The mill saws for the yard again: ${piece(mill.order)}.`, 7);
-    else if (what === "rest") mill.leaveRest();
-    else if (what === "works") {
-      house.asked = true;
-      const { name, ready } = house.data.works, by = decimal(ready);
-      say(`A boy runs to ${name} with the list. ${when.now < by ? `The doors and windows will be ready by ${day(by)}.` : "The doors and windows are ready there."}`, 8);
-    }
     closeManual();
+    if (deeds[what]) deeds[what]();
+    else site?.act(what);
     keep();
-    if (what === "pile") return toPile();
-    if (["send", "drive", "house", "finish", "crew", "rise", "anew"].includes(what) || what.startsWith("day-")) {
-      if (["house", "rise"].includes(what) || what.startsWith("day-") || what === "finish" || what === "drive") leave(true);
-      site?.act(what);
-    }
     api.changed();
   }
   // The rest of the lot takes the crew some days, and the date moves on with them. Not for
@@ -409,9 +415,9 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   function offer(station, passing = false) {
     if (!passing) called = clock + 8;
     else if (clock < called) return;
-    beckon(offer, station && !at ? (station === stack ? `Look over ${house.data.name.replace(" house", " lumber")}` : greetings[station.id][0]) : "", () => (station === stack ? paper() : take(station)));
+    beckon(offer, station && !at ? station.hail ?? greetings[station.id][0] : "", station?.act ?? (() => take(station)));
   }
-  const stack = { id: "pile" };
+  const stack = { id: "pile", hail: `Look over ${bill.data.name.replace(" house", " lumber")}`, act: paper };
   // Close beside a stack, or a step farther off and turned to it.
   function byPile() {
     if (!stood.length || when.now <= ordered - DAYS || abs(pose.z - FLOOR - DECK) > 0.6) return null;
@@ -435,7 +441,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
 
   const sounds = (dt, far) => model?.ready && voices.update(mill, model.places, model.group.matrixWorld, dt, clock, { far, at: at?.id ?? null });
   return {
-    mill, take, leave, key, paper, keep, bill: house,
+    mill, take, leave, key, paper, keep, bill,
     set site(value) { site = value; },
     get model() { return model; },
     get aboard() { return at; },
