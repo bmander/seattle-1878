@@ -31,7 +31,7 @@ import { soundControls } from "./sound.js";
 import { stopwatch } from "./stopwatch.js";
 import { spotList } from "./survey/spotList.js";
 import { surveyUI } from "./survey/survey.js";
-import { daylight } from "./daylight.js";
+import { daylight, light } from "./daylight.js";
 import { sunTrail, weather } from "./sunTrail.js";
 import { ribbon } from "./ribbon.js";
 import { off } from "./switches.js";
@@ -196,6 +196,11 @@ function writeView() {
     if (error.name !== "SecurityError") throw error;
   }
 }
+// Neither the years nor the hours run on.
+function halt() {
+  years.stop();
+  hours.stop();
+}
 // The hour of a link, on the date that is set.
 function atHour(hour) {
   if (hour >= 0 && hour < 24) when.to(Math.floor(when.at) + hour / 24);
@@ -234,8 +239,7 @@ function restoreView(first) {
   rotate(view.yaw, view.pitch);
   setZoom(viewZoom(pose, aspect(), view.fov));
   pose.zoom = zoomTarget;
-  years.stop();
-  hours.stop();
+  halt();
   when.set(year);
   if (Number.isFinite(view.hour)) atHour(view.hour);
   else if (!first || !params.has("hour")) when.rest();
@@ -304,14 +308,16 @@ function frame(now) {
   const beat = clamp(dt, 0.001, 0.1), from = when.days;
   when.step(beat);
   if (sunTrail.step(beat, from)) invalidate();
-  if (daylight.step(beat, !!pose.photo)) invalidate();
+  const turning = daylight.step(beat, !!pose.photo);
+  if (turning) invalidate();
+  viewer.hurried = !!light.other.value && (turning || when.now !== when.goal);
   if (opening) {
     if (opening.stands) { years.run(dt); hours.run(dt); }
     const passing = viewer.software && opening.stands && changed;
     if (dirty || settle && now >= settle) {
       // Without a graphics card the years pass coarsely, and the picture sharpens when they stand still.
       viewer.draw({ ...pose, walk: false, overhead: true, overlook: opening.camera() }, 0, passing);
-      settle = passing ? now + 180 : 0;
+      settle = passing || viewer.hurried ? now + 180 : 0;
       dirty = changed = false;
     }
     const share = opening.tick(now);
@@ -388,7 +394,7 @@ function frame(now) {
     dirty = changed = false;
     drew = true;
     spare.drew();
-    settle = share ? now + 180 : 0;
+    settle = share || viewer.hurried ? now + 180 : 0;
     nextRipple = now + 100;
   } else if ((settle && now >= settle) ||
       (!settle && !pose.photo && !flight && !viewer.software &&
@@ -572,8 +578,7 @@ function wire() {
 function land(place) {
   const from = viewer.camera.clone(), { margin } = opening.camera();
   opening = null;
-  years.stop();
-  hours.stop();
+  halt();
   // A later house may stand on the usual place of a landmark.
   const at = !terrain.valid(...place.at) && footing?.(terrain, ...place.at);
   stand(at ? { ...place, at } : place);
@@ -632,7 +637,8 @@ async function init() {
   for (const scene of [viewer.scene, viewer.far]) {
     splitLarge(scene);
     culled(scene, {
-      walls, afoot: () => !off("walls") && !viewer.casting && pose.walk && !pose.photo && !pose.overhead && !flight && !opening,
+      // The sun, which looks along parallel lines, sees over all walls.
+      walls, afoot: (eye) => !off("walls") && eye.isPerspectiveCamera && pose.walk && !pose.photo && !pose.overhead && !flight && !opening,
       mirror: () => viewer.material.uniforms.seaPass.value < 0,
     });
   }
@@ -705,6 +711,11 @@ async function init() {
   wagon = house.wagon;
   for (const q of photos) q.when = city.cameras?.[q.letter];
   hours = ribbon({ halt: () => years.stop() });
+  // What stands above the footer asks for its height. It has none while it is hidden.
+  const footer = document.querySelector("footer");
+  new ResizeObserver(() => {
+    if (footer.offsetHeight) document.querySelector("main").style.setProperty("--foot", innerHeight - footer.getBoundingClientRect().top + "px");
+  }).observe(footer);
   years = timeline({ photos, cameras: city.cameras, position: () => pose });
   wire();
   // Everything that holds a whole building: the town, the campus and Beacon Hill.
@@ -723,8 +734,7 @@ async function init() {
       keys.clear();
       input.reset();
       if (!pose.photo) [oldPose, oldYear] = [{ ...pose }, when.goal];
-      years.stop();
-      hours.stop();
+      halt();
       const [x, y, z] = q.cam;
       Object.assign(pose, { x, y, z, yaw: Math.atan2(q.axes[2][1], q.axes[2][0]), photo: q });
       // The town as it stood when the photograph was taken.
@@ -813,6 +823,7 @@ async function init() {
       viewer,
       cameras,
       when,
+      daylight,
       city,
       streamer,
       railway,

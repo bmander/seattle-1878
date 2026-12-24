@@ -15,6 +15,9 @@ export const words = (year) => (event(year)?.day ? day(event(year).at) : month(y
 // than a clock does, but a step that ends beside one keeps to the months.
 export const step = (year, months) => within(year + months * MONTH);
 
+// Whether a control of the time is out of reach, and with it all that it had set going.
+export const away = (box) => !!(box.closest("[hidden]") || document.querySelector("main.photo, main.aboard"));
+
 // The slider along the bottom of the walk. Its knob is where one wants to be. The gold line
 // before it ends at the date itself, which follows.
 export function timeline({ photos, cameras = {}, position }) {
@@ -108,7 +111,7 @@ export function timeline({ photos, cameras = {}, position }) {
     },
     run(dt) {
       if (!running) return;
-      if (box.closest("[hidden]") || document.querySelector("main.photo, main.aboard")) return stop();
+      if (away(box)) return stop();
       go(when.goal + PACE * Math.min(dt, 0.2));
       if (when.goal >= LAST) stop();
     },

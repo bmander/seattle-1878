@@ -77,9 +77,10 @@ export function travel({ days, speed }, goal, dt) {
 }
 
 const listeners = new Set();
+// light is how high the sun stands, before or after noon. A date that is set keeps it.
 let now = WALK, goal = WALK, light = EVENING, hour = hourOf(dayOf(WALK), EVENING), glide = null;
 let trip = { days: dusk(WALK), speed: 0 };
-const still = () => !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+export const still = () => !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const first = 0, last = dayOf(LAST);
 function tell(year) {
   if (year === now) return;
@@ -106,8 +107,6 @@ export const when = {
   // The day of the calendar with the hour as its fraction, and the hour by itself.
   get at() { return dayOf(goal) + hour / 24; },
   get hour() { return hour; },
-  // How high the sun is, before or after noon. A date that is set keeps it.
-  get light() { return light; },
   get evening() { return light.after && Math.abs(light.level - EVENING.level) < 1e-3; },
   // Whether the hours glide to where to() sent them.
   get gliding() { return !!glide; },

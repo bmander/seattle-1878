@@ -199,12 +199,13 @@ void main(){
   if(other>0.){
    vec3 way=vec3(ray.x,ray.z,-ray.y);
    float hit=max(0.,dot(way,beamWay)+.012*(grit-.5));
-   glass=beamLight*(1.6*pow(hit,900.)+.32*pow(hit,60.));
+   glass=flash(hit);
   }
  }
  if(k==35)glow=col=vec3(2.,1.58,.69);
  // The ground and the decks begin anew below.
- if((k>=25&&k<=27)||k==41||k==43||(k==46&&abs(n.z)>.4)||k>=48)glow=vec3(0.);
+ bool ground=(k>=25&&k<=27)||k==41||k==43||(k==46&&abs(n.z)>.4);
+ if(ground||k>=48)glow=vec3(0.);
  // On the original Horton block, Soil extends well past both street edges.
  // Use the same field on both sides of the mesh seam.
  // The campus and the yard west of it have no streets, only the paths in their mesh.
@@ -714,7 +715,7 @@ void main(){
   float sunlit=sunlitAt(vec3(at.x,at.z,-at.y),leaf?beamWay:to);
   if(leaf)to=normalize(beamWay*.8+vec3(0.,.6,0.)+to*.4);
   col=max(vec3(0.),col-glow);
-  if((k>=25&&k<=27)||k==41||k==43||(k==46&&abs(n.z)>.4)||(k>=48&&k<=51)||k==62||k==63)col=dried(col);
+  if(ground||(k>=48&&k<=51)||k==62||k==63)col=dried(col);
   col=held(col*hourOn(to,sunlit))+glow*lampLight+glass*sunlit;
  }
  // On foot the farther town stands in the mist of the relief and the bay behind it.

@@ -475,7 +475,6 @@ uniform vec3 lamp,fire;
 uniform float lampPower,firePower,flicker;
 ${beam}
 ${dusk}
-vec3 mirrored(vec3 r){return mix(vec3(.004,.004,.006),vec3(.10,.125,.195)*skyShare(),smoothstep(-.12,.5,r.y));}
 vec3 light(vec4 paint,vec3 at,vec3 n,float open){
  vec3 v=normalize(cameraPosition-at);
  float edge=pow(1.-clamp(dot(n,v),0.,1.),3.);

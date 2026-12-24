@@ -14,12 +14,9 @@ import * as T from "three";
 
 const cloud = sunTrailGLSL + lightGLSL + `
 uniform sampler2D clouds;
-uniform vec3 skyHigh,skyTop,skyLow,skyGlow,cloudLight,cloudBlush,cloudWhite,haloLight,sunWay,moonWay,moonFace,seaLight;
-uniform float cloudPuff,starLight;
-uniform mat3 heaven;
+uniform vec3 skyHigh,skyTop,skyLow,skyGlow,cloudLight,cloudBlush,cloudWhite,haloLight,sunWay,seaLight;
+uniform float cloudPuff;
 const float PI=3.14159265359;
-float hash1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float noise1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash1(i),hash1(i+vec2(1,0)),f.x),mix(hash1(i+vec2(0,1)),hash1(i+1.),f.x),f.y);}
 // How far a direction looks to the side on which the day begins or ends.
 float west(vec3 v){return dot(normalize(v.xz+vec2(.00001)),glowWay);}
 // The bright sky about the sun runs softly into white.
@@ -66,13 +63,19 @@ vec3 skyAt(vec3 v) {
   }
   return col;
 }
+`;
+// What stands in the sky at other hours than the evening, for the dome alone. Needs grain.
+const bodies = `
+uniform vec3 moonWay,moonFace;
+uniform float starLight;
+uniform mat3 heaven;
 // The sun itself and the moon with its phase, before the sky and behind its clouds.
 vec3 bodies(vec3 col,vec3 v){
   if(starLight>.01){
     // The Milky Way, by its pole and its middle.
     vec3 at=v*heaven;
     float across=dot(at,vec3(-.8676,-.1981,.4560)),mid=dot(at,vec3(-.0549,-.8734,-.4838));
-    float cloudy=noise1(at.xy*9.+at.z*7.)*.6+noise1(at.yz*23.+at.x*17.)*.4;
+    float cloudy=noise(at.xy*9.+at.z*7.)*.6+noise(at.yz*23.+at.x*17.)*.4;
     float band=exp(-across*across*(38.-14.*max(0.,mid)))*(.5+.5*cloudy)*(.75+.5*max(0.,mid));
     band*=1.-.75*exp(-pow((across+.012+(cloudy-.5)*.09)*26.,2.))*smoothstep(-.35,.4,mid);
     col+=vec3(.105,.115,.15)*band*starLight*starLight*smoothstep(.02,.45,v.y)*(1.-rush);
@@ -89,7 +92,7 @@ vec3 bodies(vec3 col,vec3 v){
       // Across the face from the dark side to the lit one, which looks at the sun.
       vec3 to=normalize(sunWay-moonWay*dot(sunWay,moonWay));
       float along=dot(v-moonWay,to)/.0088,side=dot(v-moonWay,cross(moonWay,to))/.0088,rim=sqrt(max(0.,1.-side*side));
-      float bright=smoothstep(-.09,.09,along-rim*(1.-2.*moonFace.y)),sea=noise1(vec2(along,side)*2.1+4.);
+      float bright=smoothstep(-.09,.09,along-rim*(1.-2.*moonFace.y)),sea=noise(vec2(along,side)*2.1+4.);
       col=mix(col,mix(col+vec3(.03,.035,.045),vec3(1.,.97,.88)*(.8+.2*sea),bright),smoothstep(1.05,.95,d)*moonFace.x*(1.-rush));
     }
   }
@@ -126,9 +129,8 @@ vec3 mist(vec3 col,vec3 delta,float level) {
 }
 `;
 
-// How a colour in linear light fades into the dusk, and how the screen shows it.
+// How a colour in linear light fades into the dusk. shown() is the screen's, see daylight.js.
 export const dusk = clear + `
-vec3 shown(vec3 c){return 1.055*pow(max(vec3(.0005),c),vec3(1./2.4))-.055;}
 // The town's own haze.
 vec3 townHaze(vec3 col,float depth){
  depth*=mix(1.,.16,clearAir());
@@ -565,7 +567,9 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
       vertexShader: `varying vec3 dir;
    void main(){dir=position;gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*dir,1.)).xyww;}`,
       fragmentShader:
+        grain +
         cloud +
+        bodies +
         `varying vec3 dir;
    void main(){
      vec3 v=normalize(dir),col=skyAt(v);

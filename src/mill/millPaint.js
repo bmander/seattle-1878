@@ -106,7 +106,7 @@ vec3 light(vec4 paint,vec3 at,vec3 n,float open){
  float sky=clamp(.50+.46*n.y-.08*n.x+.05*n.z,.09,1.);
  vec3 col=paint.rgb*(outside(at,n,sky)*open*open*eaves+3.6*evening(p,d,.3)*open*(1.-where.x)*where.y);
  float metal=smoothstep(.4,.85,paint.a),turn=atan(r.z,r.x+1e-4);
- vec3 mirror=mix(vec3(.004,.004,.006),vec3(.10,.125,.195)*skyShare(),smoothstep(-.12,.5,r.y))*eaves+(mix(2.4,1.3,metal)*evening(p,mat3(hall)*r,.08)*smoothstep(.75,.2,r.y)+.004)*(1.-where.x);
+ vec3 mirror=mirrored(r)*eaves+(mix(2.4,1.3,metal)*evening(p,mat3(hall)*r,.08)*smoothstep(.75,.2,r.y)+.004)*(1.-where.x);
  // Polished metal has little colour of its own. It shows the lit floor below, the walls
  // around with posts and bays, and the dark under the roof.
  mirror+=(vec3(.105,.062,.028)*smoothstep(.1,-.6,r.y)+metal*vec3(.2,.125,.066)*exp(-9.*r.y*r.y)*(.55+.45*sin(turn*5.+at.x*.4)*sin(turn*2.+1.)))*(1.-where.x)*where.y*(.3+.7*shadow.x);
@@ -139,7 +139,7 @@ vec3 glint(vec3 at,vec3 n){
  float edge=pow(1.-clamp(dot(n,v),0.,1.),3.);
  vec3 p=(hall*vec4(at,1.)).xyz;
  vec2 where=room(p);
- vec3 shine=(mix(vec3(.004,.004,.006),vec3(.10,.125,.195)*skyShare(),smoothstep(-.12,.5,r.y))*where.x+evening(p,mat3(hall)*r,.1)*(1.-where.x))*(.05+.5*edge);
+ vec3 shine=(mirrored(r)*where.x+evening(p,mat3(hall)*r,.1)*(1.-where.x))*(.05+.5*edge);
  for(int i=0;i<${lamps.length};i++){
   vec3 a=lamps[i].xyz-at;float w=dot(a,a);
   shine+=vec3(1.,.58,.235)*abs(lamps[i].w)/(1.3+w)*.6*pow(max(0.,dot(normalize(a/sqrt(w)+v),n)),160.);

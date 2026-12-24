@@ -44,7 +44,9 @@ const day = sky({
 });
 const noon = { ...day, high: [0.455, 0.665, 0.885], top: [0.165, 0.38, 0.7], open: [0.24, 0.29, 0.36], beam: [1.5, 1.36, 1.08], halo: [0.3, 0.28, 0.23] };
 
-// By degrees above the horizon, after noon and before it.
+// By degrees above the horizon, after noon and before it. DUSK is the walk's own evening,
+// with the sun 7 degrees below.
+const DUSK = sunAt(dayOf(WALK), HOUR).alt;
 const AFTER = [
   [-18, night],
   [-12.5, sky({
@@ -52,7 +54,7 @@ const AFTER = [
     cloud: [0.09, 0.09, 0.1], blush: [0.08, 0.02, -0.01], white: [0.5, 0.5, 0.6], puff: 0,
     open: [0.043, 0.055, 0.094], beam: [0, 0, 0], halo: [0, 0, 0], lamps: 1, stars: 0.45, mist: 0.1, print: 1,
   })],
-  [sunAt(dayOf(WALK), HOUR).alt, evening], // 7 degrees below
+  [DUSK, evening],
   [-3, sky({
     high: [0.6, 0.6, 0.735], top: [0.3, 0.38, 0.575], low: [0.82, 0.735, 0.785], glow: [1, 0.67, 0.46],
     cloud: [0.15, 0.115, 0.1], blush: [0.2, 0.06, -0.03], white: [1, 0.68, 0.6], puff: 0.3,
@@ -108,7 +110,7 @@ export function palette(alt, after) {
   let i = 0;
   while (i < keys.length - 2 && alt > keys[i + 1][0]) i++;
   const [[a, p], [b, q]] = [keys[i], keys[i + 1]], t = clamp((alt - a) / (b - a)), out = {};
-  for (const name of NAMES) out[name] = Array.isArray(p[name]) ? p[name].map((v, k) => (t ? v + (q[name][k] - v) * t : v)) : p[name] + (q[name] - p[name]) * t;
+  for (const name of NAMES) out[name] = Array.isArray(p[name]) ? p[name].map((v, k) => v + (q[name][k] - v) * t) : p[name] + (q[name] - p[name]) * t;
   return out;
 }
 
@@ -116,40 +118,42 @@ export function palette(alt, after) {
 // clouds, and the night keeps some stars. so() keeps the sky away from both.
 export function skyOf(at, still = false) {
   const day = Math.floor(at), hour = still ? HOUR : (at - day) * 24, sun = sunAt(still ? dayOf(WALK) : day, hour), after = hour >= 12;
-  const q = palette(sun.alt, after), overcast = smooth(0.3, 1, cloud(day, hour / 24)), by = smooth(-3, 6, sun.alt) * overcast;
+  const cover = cloud(day, hour / 24);
+  const q = palette(sun.alt, after), overcast = smooth(0.3, 1, cover), by = smooth(-3, 6, sun.alt) * overcast;
   q.puff = min(1, q.puff * (0.55 + 0.75 * overcast));
   q.beam = times(q.beam, 1 - 0.42 * by);
   q.halo = times(q.halo, 1 - 0.7 * by);
   const pale = (q.top[0] + q.top[1] + q.top[2]) / 3 + 0.12;
   q.top = q.top.map((v) => v + (pale - v) * 0.35 * by);
-  q.stars *= 1 - 0.45 * smooth(0.5, 1, cloud(day, hour / 24));
-  return Object.assign(q, { sun, after, hour, day });
+  q.stars *= 1 - 0.45 * smooth(0.5, 1, cover);
+  return Object.assign(q, { sun, after, hour, day, cover });
 }
 // How many of the windows that are lit in the evening still are, or are again.
 export const awake = (hour) => 0.13 + 0.87 * (hour > 12 ? 1 - smooth(21.8, 25.4, hour) : hour < 3 ? 1 - smooth(21.8, 25.4, hour + 24) : smooth(4.6, 6.6, hour) * 0.75);
 
 const WARM = [-0.84339, -0.5373]; // west, where the evening glows
-const v3 = (c) => ({ value: new Vector3(...c) });
+// The uniforms that hold a colour of the table, and those that hold a number of it.
+const FIELDS = { skyHigh: "high", skyTop: "top", skyLow: "low", skyGlow: "glow", cloudLight: "cloud", cloudBlush: "blush", cloudWhite: "white", mistA: "mistA", mistB: "mistB", hazeNear: "near", hazeFar: "far", seaLight: "sea", openLight: "open", beamLight: "beam", haloLight: "halo" };
+const PLAIN = { cloudPuff: "puff", lampLight: "lamps", mistMore: "mist", printLight: "print", starLight: "stars", awake: "awake" };
+const each = (names, make) => Object.fromEntries(names.map((name) => [name, { value: make() }]));
+// All are filled in by put(), at first with the evening.
 export const light = {
   // Whether the hour is another than the evening of the walk. Without it all stays as painted.
   other: { value: 0 },
-  skyHigh: v3(evening.high), skyTop: v3(evening.top), skyLow: v3(evening.low), skyGlow: v3(evening.glow),
-  cloudLight: v3(evening.cloud), cloudBlush: v3(evening.blush), cloudWhite: v3(evening.white), cloudPuff: { value: 0 },
-  mistA: v3(evening.mistA), mistB: v3(evening.mistB), hazeNear: v3(evening.near), hazeFar: v3(evening.far), seaLight: v3(evening.sea),
-  openLight: v3(evening.open), beamLight: v3(evening.beam), haloLight: v3(evening.halo), beamWay: v3([0, 1, 0]), sunWay: v3([0, -1, 0]), glowWay: { value: new Vector2(...WARM) },
-  lampLight: { value: 1 }, awake: { value: 1 }, mistMore: { value: 0 }, printLight: { value: 1 },
-  starLight: { value: 0 }, heaven: { value: new Matrix3() }, moonWay: v3([0, -1, 0]), moonFace: v3([0, 0, 0]),
+  ...each(Object.keys(FIELDS), () => new Vector3()),
+  ...each(Object.keys(PLAIN), () => 0),
+  ...each(["beamWay", "sunWay", "moonWay", "moonFace"], () => new Vector3()),
+  glowWay: { value: new Vector2() },
+  heaven: { value: new Matrix3() },
   ...shade.uniforms,
 };
 
-const FIELDS = { skyHigh: "high", skyTop: "top", skyLow: "low", skyGlow: "glow", cloudLight: "cloud", cloudBlush: "blush", cloudWhite: "white", mistA: "mistA", mistB: "mistB", hazeNear: "near", hazeFar: "far", seaLight: "sea", openLight: "open", beamLight: "beam", haloLight: "halo" };
-const PLAIN = { cloudPuff: "puff", lampLight: "lamps", mistMore: "mist", printLight: "print", starLight: "stars", awake: "awake" };
 // The moon lights what the sun has left. Its light is more than nature gives, as in a painting.
 const MOON = [0.135, 0.178, 0.262];
 function target(at, still, pace = 0) {
-  const q = skyOf(at, still), { sun, hour, day } = q, moon = moonAt(day, hour);
+  const q = skyOf(at, still), { sun, hour, day, cover } = q, moon = moonAt(day, hour);
   q.awake = still ? 1 : awake(hour);
-  const dark = smooth(-4, -9, sun.alt), up = smooth(-0.5, 7, moon.alt), shine = still ? 0 : dark * up * pow(moon.lit, 1.4) * (1 - 0.65 * cloud(day, hour / 24));
+  const dark = smooth(-4, -9, sun.alt), up = smooth(-0.5, 7, moon.alt), shine = still ? 0 : dark * up * pow(moon.lit, 1.4) * (1 - 0.65 * cover);
   q.moon = still ? 0 : up * smooth(4, -6, sun.alt) * smooth(0.008, 0.05, moon.lit);
   // Stars that whirl round would glitter.
   q.stars *= 1 - smooth(0.3, 1.2, pace);
@@ -165,34 +169,31 @@ function target(at, still, pace = 0) {
     q.stars *= 1 - 0.55 * shine;
   } else q.beam = times(q.beam, smooth(-0.9, 1.2, sun.alt));
   // The glow stands over the sun, but in the still evening it is due west as it was painted.
-  const [x, , z] = way(0, sun.az), k = still ? 0 : smooth(0, 6, abs(sun.alt - AFTER[2][0])) || +!q.after, n = Math.hypot(WARM[0] + (x - WARM[0]) * k, WARM[1] + (z - WARM[1]) * k);
+  const [x, , z] = way(0, sun.az), k = still ? 0 : smooth(0, 6, abs(sun.alt - DUSK)) || +!q.after, n = Math.hypot(WARM[0] + (x - WARM[0]) * k, WARM[1] + (z - WARM[1]) * k);
   q.glowWay = [(WARM[0] + (x - WARM[0]) * k) / n, (WARM[1] + (z - WARM[1]) * k) / n];
   return q;
 }
 
 // The numbers follow the time a little late, and the more so the faster it goes. Whoever
 // throws the days past sees them run into one light and no flashes, see sunTrail.js.
-let shown = null, key = "", rate = 0, was = when.at;
+let key = "", done = false, photographed = false, rate = 0, was = when.at;
 const ways = { sunWay: new Vector3(), moonWay: new Vector3(), beamWay: new Vector3() };
 function put(q, k) {
   const near = (u, to) => (k === 1 || abs(to - u) < 1e-4 ? to : u + (to - u) * k);
   let gap = 0;
-  for (const [name, from] of Object.entries(FIELDS)) {
-    const u = light[name].value, to = q[from];
+  const follow = (u, to) => {
     u.set(near(u.x, to[0]), near(u.y, to[1]), near(u.z, to[2]));
     gap = max(gap, abs(u.x - to[0]), abs(u.y - to[1]), abs(u.z - to[2]));
-  }
+    return u;
+  };
+  for (const [name, from] of Object.entries(FIELDS)) follow(light[name].value, q[from]);
   for (const [name, from] of Object.entries(PLAIN)) {
     light[name].value = near(light[name].value, q[from]);
     gap = max(gap, abs(light[name].value - q[from]));
   }
   light.glowWay.value.set(near(light.glowWay.value.x, q.glowWay[0]), near(light.glowWay.value.y, q.glowWay[1])).normalize();
   // The ways follow late as well, or a sun that whirls round would flicker on every wall.
-  for (const [name, to] of [["sunWay", q.sunWay], ["moonWay", q.moonWay], ["beamWay", q.moonlit ? q.moonWay : q.sunWay]]) {
-    const u = ways[name].set(near(ways[name].x, to[0]), near(ways[name].y, to[1]), near(ways[name].z, to[2]));
-    gap = max(gap, abs(u.x - to[0]), abs(u.y - to[1]), abs(u.z - to[2]));
-    light[name].value.copy(u).normalize();
-  }
+  for (const [name, to] of [["sunWay", q.sunWay], ["moonWay", q.moonWay], ["beamWay", q.moonlit ? q.moonWay : q.sunWay]]) light[name].value.copy(follow(ways[name], to)).normalize();
   light.moonFace.value.set(q.moon, q.lit, q.waxing ? 1 : -1);
   // A sun on the very horizon would cast shadows without end.
   const w = light.beamWay.value;
@@ -202,27 +203,23 @@ function put(q, k) {
   return gap;
 }
 export const daylight = {
-  uniforms: light,
   // Follows the time by one frame. Photographs are compared in the still evening, whatever
   // the hour. True as long as something changes.
   step(dt, photo = false) {
     const at = when.at, still = photo || when.evening;
     // While the years run past, the light stays as it is and turns to the season at the end.
-    if (when.now !== when.goal && shown && !photo) return false;
+    if (when.now !== when.goal && key && !photo) return false;
     const now = still ? "evening" : at.toFixed(6), gone = abs(at - was) / max(dt, 0.004);
     was = at;
     rate = max(gone, rate * exp(-dt / 0.3));
-    if (now === key && shown === "done") return false;
-    const jump = !shown || photo !== daylight.photo;
-    if (now !== key) shown = "moving";
+    if (now === key && done) return false;
+    const jump = !key || photo !== photographed;
     key = now;
-    daylight.photo = photo;
-    const gap = put(target(at, still, rate), jump ? 1 : 1 - exp(-dt / (0.045 + 0.4 * smooth(0.25, 1.6, rate))));
+    photographed = photo;
+    const q = target(at, still, rate), gap = put(q, jump ? 1 : 1 - exp(-dt / (0.045 + 0.4 * smooth(0.25, 1.6, rate))));
     light.other.value = +!(still && gap < 1e-3);
-    if (gap < 1e-3 && rate < 0.3) {
-      if (still) put(target(at, true), 1);
-      shown = "done";
-    }
+    done = gap < 1e-3 && rate < 0.3;
+    if (done) put(q, 1);
     return true;
   },
 };
@@ -236,36 +233,43 @@ uniform float other,lampLight,awake,mistMore,printLight;
 uniform vec3 openLight,beamLight,beamWay,hazeNear,hazeFar,mistA,mistB;
 uniform vec2 glowWay;
 ${shadeGLSL}
+// The open light in which the town was painted.
+const vec3 DUSKLIGHT=vec3(${evening.open});
 // How much more light a face gets than in the evening. n looks to the side of the eye, in the
 // axes of the scene. sunlit is the share of the sun or the moon that reaches the place.
 vec3 hourOn(vec3 n,float sunlit){
  float sky=.25+.81*clamp(.50+.46*n.y-.08*n.x+.05*n.z,.09,1.);
- return (openLight*sky+beamLight*max(0.,dot(n,beamWay))*sunlit)/(vec3(.082,.096,.144)*sky);
+ return (openLight*sky+beamLight*max(0.,dot(n,beamWay))*sunlit)/(DUSKLIGHT*sky);
 }
 // Earth and planks lie wet under the evening sky and shine with it. Under a brighter one they
 // are dry: what was shine loses its blue and most of its strength, and dust stays dust.
 vec3 dried(vec3 col){
- vec3 c=col/vec3(.082,.096,.144);
+ vec3 c=col/DUSKLIGHT;
  float y=dot(c,vec3(.3,.55,.15));
  // Grass keeps its green, and more of it.
  vec3 tone=mix(vec3(1.16,1.,.76),vec3(.86,1.12,.5),smoothstep(.0,.13,(c.g-c.r)/max(y,.001)));
  c=mix(c,y*tone,.6)/(1.+1.5*y);
- return mix(c*vec3(.082,.096,.144),col,printLight);
+ return mix(c*DUSKLIGHT,col,printLight);
 }
 // Pale ground in full sun keeps short of white, and its colour.
 vec3 held(vec3 col){float y=max(col.r,max(col.g,col.b));return y>.45?col*((.45+.33*tanh((y-.45)/.33))/y):col;}
 // The open sky on a face of the machines and of the halls, who mix their paints a little
 // brighter, and what of it comes in at a window or shines back from brass.
 vec3 outside(vec3 at,vec3 n,float sky){
- if(other<=0.)return vec3(.11,.128,.19)*(.25+.81*sky);
- return vec3(.11,.128,.19)*(.25+.81*sky)*hourOn(n,sunlitAt(at,n));
+ vec3 col=vec3(.11,.128,.19)*(.25+.81*sky);
+ return other>0.?col*hourOn(n,sunlitAt(at,n)):col;
 }
-vec3 skyShare(){return other>0.?(openLight+.16*beamLight)/vec3(.082,.096,.144):vec3(1.);}
-// The same for a colour of the relief, which is one of the screen.
+vec3 skyShare(){return other>0.?(openLight+.16*beamLight)/DUSKLIGHT:vec3(1.);}
+// What polished metal and glass indoors mirror of it. r is the way the eye looks from there.
+vec3 mirrored(vec3 r){return mix(vec3(.004,.004,.006),vec3(.10,.125,.195)*skyShare(),smoothstep(-.12,.5,r.y));}
+// A pane that throws the sun back flashes like fire. hit is how straight it does.
+vec3 flash(float hit){return beamLight*(1.6*pow(hit,900.)+.32*pow(hit,60.));}
+// How the screen shows a colour.
+vec3 shown(vec3 c){return 1.055*pow(max(vec3(.0005),c),vec3(1./2.4))-.055;}
+// The light of the hour for a colour of the relief, which is one of the screen.
 vec3 hourScreen(vec3 col,vec3 n,float sunlit){
  if(other<=0.)return col;
- vec3 c=pow((max(col,vec3(0.))+.055)/1.055,vec3(2.4))*hourOn(n,sunlit);
- return 1.055*pow(max(vec3(.0005),c),vec3(1./2.4))-.055;
+ return shown(pow((max(col,vec3(0.))+.055)/1.055,vec3(2.4))*hourOn(n,sunlit));
 }
 #endif
 `;

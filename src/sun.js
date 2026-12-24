@@ -13,9 +13,10 @@ export const declination = (day) => TILT * sin((2 * Math.PI * ((((day % YEAR) + 
 
 // A direction by its height and its bearing from north over east, in the axes of the scene.
 const turn = gridBearing * RAD, ST = sin(turn), CT = cos(turn);
+const inScene = (east, up, north) => [east * ST + north * CT, up, east * CT - north * ST];
 export function way(alt, az) {
   const east = cos(alt * RAD) * sin(az * RAD), north = cos(alt * RAD) * cos(az * RAD);
-  return [east * ST + north * CT, sin(alt * RAD), east * CT - north * ST];
+  return inScene(east, sin(alt * RAD), north);
 }
 // Height and bearing in degrees of what has a declination and an hour angle.
 function stand(dec, angle) {
@@ -24,6 +25,8 @@ function stand(dec, angle) {
   return { alt: asin(Math.max(-1, Math.min(1, up))) / RAD, az: (atan2(east, north) / RAD + 360) % 360 };
 }
 export const sunAt = (day, hour) => stand(declination(floor(day) + 0.5), (hour - 12) * 15);
+// The height by a day with its hour as the fraction, like when.at.
+export const heightAt = (at) => sunAt(at, (at - floor(at)) * 24).alt;
 
 // The hour at which the sun passes a height before or after noon, or comes closest to it.
 export function hourAt(day, alt, after) {
@@ -39,12 +42,14 @@ export const sunset = (day) => hourAt(day, -0.83, true);
 // horizon it is the height itself, and beyond a share of the way to midnight. So an evening
 // stays an evening when the date moves from May to December, and only the clock differs.
 const DARK = -12;
+// Its height at noon and at midnight.
+const reach = (day) => { const dec = declination(floor(day) + 0.5); return [90 - LAT + dec, dec - 90 + LAT]; };
 export function lightAt(day, hour) {
-  const dec = declination(floor(day) + 0.5), high = 90 - LAT + dec, low = dec - 90 + LAT, { alt } = sunAt(day, hour);
+  const [high, low] = reach(day), { alt } = sunAt(day, hour);
   return { after: hour >= 12, level: alt >= 0 ? alt / high : alt > DARK ? alt / -DARK : -1 - (alt - DARK) / (low - DARK) };
 }
 export function hourOf(day, { after, level }) {
-  const dec = declination(floor(day) + 0.5), high = 90 - LAT + dec, low = dec - 90 + LAT;
+  const [high, low] = reach(day);
   return hourAt(day, level >= 0 ? level * high : level > -1 ? level * -DARK : DARK - (level + 1) * (low - DARK), after);
 }
 
@@ -75,7 +80,7 @@ export function starsAt(day, hour) {
     const u = y * ce + z * se, w = z * ce - y * se, a = x * cos(drift) - u * sin(drift), b = x * sin(drift) + u * cos(drift);
     const Y = b * ce - w * se, Z = b * se + w * ce, along = a * cos(lst) + Y * sin(lst), west = a * sin(lst) - Y * cos(lst);
     const up = S * Z + C * along, north = C * Z - S * along, east = -west;
-    return [east * ST + north * CT, up, east * CT - north * ST];
+    return inScene(east, up, north);
   };
   const [a, b, c] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(turned);
   return [0, 1, 2].map((i) => [a[i], b[i], c[i]]);

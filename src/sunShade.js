@@ -30,6 +30,8 @@ float soft(highp sampler2DShadow map,vec3 q,float s){
 // one sees: the depths are asked a little before it, so that no wall shades itself.
 float sunlitAt(vec3 p,vec3 n){
  if(casting<=0.)return 1.;
+ // A face well turned away gets none, nor does it mirror any, whatever stands before it.
+ if(dot(n,beamWay)<-.35)return 0.;
  float lean=2.-abs(dot(n,beamWay));
  vec3 a=(toNear*vec4(p+(n*lean+beamWay)*shadeSize.x,1.)).xyz,e=abs(a-.5);
  float edge=smoothstep(.43,.49,max(e.x,max(e.y,e.z))),near=1.,far=1.;
@@ -44,11 +46,11 @@ float sunlitAt(vec3 p,vec3 n){
 `;
 
 const NEAR = 48, FAR = 460, ALOFT = 1700;
-// scene is the pass of the town, material that of its walls and cast the one that stands in
-// for it here. light has the way and the strength of the sun. version changes with the town.
-export function caster(scene, material, cast, light, software) {
+// scene is the pass of the town. A material with a long shader names a short one that stands
+// in for it here, as its shade. light has the way and the strength of the sun.
+export function caster(scene, light, software) {
   const make = (size) => {
-    const map = new T.WebGLRenderTarget(size, size, { generateMipmaps: false });
+    const map = new T.WebGLRenderTarget(size, size, { generateMipmaps: false, format: T.RedFormat });
     map.depthTexture = new T.DepthTexture(size, size, T.UnsignedIntType);
     map.depthTexture.compareFunction = T.LessEqualCompare;
     map.depthTexture.minFilter = map.depthTexture.magFilter = T.LinearFilter;
@@ -75,7 +77,7 @@ export function caster(scene, material, cast, light, software) {
     // Whole steps of the map, or the shadows would creep along with the eye.
     const step = (2 * radius) / m.size;
     at.set(0, 0, 0).applyMatrix4(eye.matrixWorldInverse);
-    eye.position.add(new T.Vector3(at.x % step, at.y % step, 0).transformDirection(eye.matrixWorld).multiplyScalar(Math.hypot(at.x % step, at.y % step)));
+    eye.translateX(at.x % step).translateY(at.y % step);
     eye.updateProjectionMatrix();
     eye.updateMatrixWorld();
     uniforms[to].value.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse).premultiply(bias);
@@ -84,18 +86,19 @@ export function caster(scene, material, cast, light, software) {
     scene.traverseVisible((mesh) => {
       if (!mesh.isMesh || leftOut(mesh) || !(mesh.layers.mask & 1)) return;
       const look = first(mesh);
-      if (look === material) own.push([mesh, mesh.material]);
+      if (look.shade) own.push([mesh, mesh.material, look.shade]);
       else if (look.transparent || !look.depthWrite) return;
       list.push(mesh);
     });
-    for (const [mesh] of own) mesh.material = cast;
+    for (const [mesh, , plain] of own) mesh.material = plain;
     renderer.setRenderTarget(m.map);
     renderer.clear();
     renderer.render(pass, eye);
     for (const [mesh, look] of own) mesh.material = look;
     list.length = own.length = 0;
   }
-  // Before a picture. moving: more pictures follow at once. live: engines and cars are at work.
+  // Before a picture. version changes with the town. moving: more pictures follow at once.
+  // live: engines and cars are at work.
   return function update(renderer, eye, version, { moving = false, live = false } = {}) {
     const beam = light.beamLight.value, way = light.beamWay.value;
     uniforms.casting.value = 0;
@@ -112,13 +115,18 @@ export function caster(scene, material, cast, light, software) {
       far.key = version;
       draw(renderer, far, radius, 1.5 * radius, eye.position, way, "toFar");
     }
-    if (live || near.key !== version || turned(near) > 0.0012 || near.centre.distanceTo(eye.position) > 0.2 * NEAR) {
+    // High over the town nothing lies within the fine map. Then every place is outside of
+    // it, and the map of nothing stands in for it.
+    if (eye.position.y > 170) {
+      near.key = "";
+      uniforms.toNear.value.set(0, 0, 0, 9, 0, 0, 0, 9, 0, 0, 0, 9, 0, 0, 0, 1);
+    } else if (live || near.key !== version || turned(near) > 0.0012 || near.centre.distanceTo(eye.position) > 0.2 * NEAR) {
       near.key = version;
       draw(renderer, near, NEAR, 260, eye.position, way, "toNear");
     }
     renderer.autoClear = autoClear;
     renderer.setRenderTarget(surface);
-    uniforms.shadeNear.value = near.map.depthTexture;
+    if (near.key) uniforms.shadeNear.value = near.map.depthTexture;
     uniforms.shadeFar.value = far.map.depthTexture;
     uniforms.shadeSize.value.set((2 * NEAR) / near.size, (2 * radius) / far.size, 1 / near.size, 1 / far.size);
     uniforms.casting.value = 1;

@@ -136,6 +136,7 @@ assert.deepEqual([HOUR, 0, 5, 12].map(heard), ["111111", "000011", "100011", "11
 const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(`${dir}/${f.name}`) : f.name.endsWith(".js") ? [`${dir}/${f.name}`] : []));
 for (const file of files("src")) {
   const text = readFileSync(file, "utf8");
-  if (/import \{[^}]*\blightGLSL\b[^}]*\} from/.test(text) && /new (T\.|THREE\.)?ShaderMaterial/.test(text)) assert.match(text, /\.\.\.light\b/, `${file} uses the light of the hour without its uniforms`);
+  // The dusk and the air bring it along, see horizon.js.
+  if (/import \{[^}]*\b(lightGLSL|dusk|air)\b[^}]*\} from/.test(text) && /new (T\.|THREE\.)?ShaderMaterial/.test(text)) assert.match(text, /\.\.\.(light|hours)\b/, `${file} uses the light of the hour without its uniforms`);
 }
 console.log(`Sun, moon and ${stars.length / 6} stars, the evening as painted, and at most ${most.toFixed(1)} flashes a second while the days run past`);

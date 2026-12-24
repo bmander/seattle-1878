@@ -78,6 +78,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   // one looks out through its walls, and a lining with the real windows stands before them.
   const outer = { skin: facade(shared, false), lace: facade(shared), blind: unseen(shared) };
   for (const m of Object.values(outer)) m.side = T.FrontSide;
+  // For the shadows. The lace has holes, and stands for itself.
+  skin.shade = blind, outer.skin.shade = outer.blind;
   const group = new T.Group(), far = new T.Group();
   group.name = far.name = "Later town";
   viewer.scene.add(group);

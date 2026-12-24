@@ -175,7 +175,7 @@ vec3 glass(vec2 uv,vec3 n,vec3 V,float phase,float lit,float shop,float sharp){
  vec3 col=reflection*(.63+1.37*fresnel)+vec3(.0015,.0018,.0021);
  if(other>0.){
   float hit=max(0.,dot(vec3(ray.x,ray.z,-ray.y),beamWay));
-  col=col*hour+beamLight*(1.6*pow(hit,900.)+.32*pow(hit,60.))*sunlit;
+  col=col*hour+flash(hit)*sunlit;
   // Late at night most of the rooms go dark, one after another.
   if(fract(phase*17.3)*.98>awake)lit=0.;
  }
@@ -193,7 +193,7 @@ vec3 glass(vec2 uv,vec3 n,vec3 V,float phase,float lit,float shop,float sharp){
  float bulb=1./(1.+dot(off,off)*12.);
  vec3 amber=mix(vec3(.208,.066,.019),vec3(.95,.581,.21),bulb);
  amber*=mix(1.,mix(.75,fold*.53,sharp),curtain)*shade;
- return col+amber*(.44+.86*phase)*(.86+.2*noise(uv*vec2(5.,3.)+phase*5.))*(other>0.?lampLight:1.);
+ return col+amber*(.44+.86*phase)*(.86+.2*noise(uv*vec2(5.,3.)+phase*5.))*lampLight;
 }
 // Sash bars: across and up are the panes of one sash.
 float bars(vec2 p,float a,float h,vec2 panes,vec2 fw){
@@ -301,7 +301,7 @@ void main(){
   float ink=texture2D(glyphs,uv).r;
   paint=mix(paint*(.88+.2*noise(at.xy*3.+at.z)),trim,smoothstep(.36,.62,ink));
  }else if(s==${S("lamp")}){
-  solid=0.;extra=vec3(2.,1.58,.69)*.75*(other>0.?max(.12,lampLight):1.);
+  solid=0.;extra=vec3(2.,1.58,.69)*.75*max(.12,lampLight);
  }else if(s==${S("glass")}){
   // A plain pane, or a whole glazed wall with bars. The share of lit rooms counts.
   float bay=max(plan.x,1.),row=max(plan.y,1.);
@@ -614,8 +614,7 @@ void main(){
      solid=1.-hole*open;extra=pane*hole*open;
     }
     if(lines<1.&&!gable&&!door&&!wagon&&!arcade&&cover>0.){
-     float lamps=other>0.?share*lampLight*awake:share;
-     vec3 mean=mix(vec3(.007,.01,.017)*hour,vec3(.3,.14,.05),lamps*.75);
+     vec3 mean=mix(vec3(.007,.01,.017)*hour,vec3(.3,.14,.05),share*lampLight*awake*.75);
      paint=mix(mix(own*weather*.93,trim*.9,B.z>0.?.55*cover:.1),paint,lines);
      solid=mix(1.-.8*cover,solid,lines);extra=mix(mean*.8*cover,extra,lines);
     }

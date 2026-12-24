@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { COLS, Film, ROWS, SPAN, cloud, declination, sunTrail, weather } from "../src/sunTrail.js";
+import { COLS, Film, ROWS, SPAN, cloud, sunTrail, weather } from "../src/sunTrail.js";
+import { declination } from "../src/sun.js";
 import { FIRE, FIRST, LAST, WALK, YEAR, dusk, travel, when } from "../src/time.js";
 
 // The weather reaches from the first day to past the last, in shares of the sky, and summer

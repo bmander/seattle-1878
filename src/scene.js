@@ -8,7 +8,7 @@ import { horizon, wharfSkyline } from "./horizon.js";
 import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";
 import { clearing, trench } from "./clearing.js";
-import { daylight, light } from "./daylight.js";
+import { light } from "./daylight.js";
 import { depthFirst } from "./depthFirst.js";
 import * as T from "three";
 import { gunzipSync } from "fflate";
@@ -387,8 +387,8 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   terrain.outland = ground;
   const thicket = nearWood(stock, stand, material, scene);
   const depths = off("depth") ? null : depthFirst(scene, material);
-  const casting = new T.ShaderMaterial({ name: "Town shadows", vertexShader: vertex, fragmentShader: cast, uniforms: material.uniforms, side: T.DoubleSide, colorWrite: false });
-  const shadows = caster(scene, material, casting, light, software);
+  material.shade = new T.ShaderMaterial({ name: "Town shadows", vertexShader: vertex, fragmentShader: cast, uniforms: material.uniforms, side: T.DoubleSide, colorWrite: false });
+  const shadows = caster(scene, light, software);
   // Changes with whatever may cast a shadow: the tiles, the later town and the date.
   const standingNow = () => scene.children.reduce((sum, m) => sum + (m.visible ? m.id * 7 + m.children.length : 0), 0) + ":" + when.now;
   let shared = false;
@@ -563,9 +563,8 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     const u = material.uniforms;
     u.seaPass.value = 0;
     camera.updateMatrixWorld();
-    view.casting = true;
-    shadows(renderer, camera, standingNow(), { moving: !!moving, live: view.live });
-    view.casting = false;
+    shadows(renderer, camera, standingNow(), { moving: !!moving || view.hurried, live: view.live });
+    const air = light.other.value ? own.setRGB(...light.skyLow.value) : sky;
     u.seaTime.value = performance.now() * 0.00037;
     if (!flight && pose.walk && !pose.photo && ((pose.x < -370 && pose.y < -282) || (atStrand && pose.x < -345))) {
       mirror.copy(camera);
@@ -577,13 +576,13 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
       u.reflection.value = null;
       u.seaPass.value = -1;
       renderer.setRenderTarget(tide);
-      renderer.setClearColor(light.other.value ? own.setRGB(...light.skyLow.value) : sky);
+      renderer.setClearColor(air);
       renderWorld(mirror);
       u.reflection.value = tide.texture;
       u.seaPass.value = 1;
     }
     renderer.setRenderTarget(surface);
-    renderer.setClearColor(light.other.value ? own.setRGB(...light.skyLow.value) : sky);
+    renderer.setClearColor(air);
     renderWorld(camera);
     renderer.setRenderTarget(null);
     uniforms.amount.value = pose.photo ? 0 : effect;
@@ -608,7 +607,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
       all.children.push(Object.create(mesh, { children: { value: [] } }));
     });
     const none = new T.BufferGeometry();
-    for (const look of more) all.children.push(new T.Mesh(none, look));
+    for (const look of [material.shade, ...more]) all.children.push(new T.Mesh(none, look));
     // The kind of surface is a part of the program.
     renderer.setRenderTarget(target);
     renderer.compile(all, camera);
@@ -629,6 +628,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   }
   // The buildings of data/later/index.js join as view.later once they are made.
   // felling.add takes a rule for trees that later buildings and clearings remove.
-  const view = { daylight, live: false, casting: false, fell: felling.add, headlight, material, poses, draw, develop, prepare, resize, scene, far, camera, renderer, terrain, software, later: null };
+  // live and hurried are for the shadows: machines at work, and hours or years that run past.
+  const view = { live: false, hurried: false, fell: felling.add, headlight, material, poses, draw, develop, prepare, resize, scene, far, camera, renderer, terrain, software, later: null };
   return view;
 }

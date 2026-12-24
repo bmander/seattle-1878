@@ -3,8 +3,9 @@
 // of that night. Drag it, flick it, turn the wheel over it or press a place on it.
 import { skyOf } from "./daylight.js";
 import { clamp } from "./maths.js";
-import { hourOf, moonAt, sunAt } from "./sun.js";
-import { EVENING, LAST, dayOf, oclock, weekday, when } from "./time.js";
+import { heightAt, hourOf, moonAt } from "./sun.js";
+import { EVENING, LAST, dayOf, oclock, still, weekday, when } from "./time.js";
+import { away } from "./timeline.js";
 
 const HOUR = 1 / 24, QUARTER = HOUR / 4;
 // Hours that go by in a second when they run by themselves.
@@ -15,7 +16,7 @@ const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
 // What one would call the light of an hour.
 export function called(at) {
-  const hour = (at - floor(at)) * 24, { alt } = sunAt(floor(at), hour), am = hour < 12;
+  const hour = (at - floor(at)) * 24, alt = heightAt(at), am = hour < 12;
   if (alt < -12) return "night";
   if (alt < -4) return am ? "dawn" : "dusk";
   if (alt < 1.2) return am ? "sunrise" : "sunset";
@@ -56,8 +57,8 @@ export function ribbon({ halt = () => {} } = {}) {
     // The moon where it stands highest in the dark, with its phase.
     let best = null;
     for (let u = 0.06; u < 0.95; u += 0.01) {
-      const at = day + 0.5 + u, hour = (at - floor(at)) * 24, m = moonAt(floor(at), hour);
-      if (sunAt(floor(at), hour).alt < -5 && m.alt > (best?.alt ?? 6)) best = { ...m, u };
+      const at = day + 0.5 + u, m = moonAt(at, (at - floor(at)) * 24);
+      if (heightAt(at) < -5 && m.alt > (best?.alt ?? 6)) best = { ...m, u };
     }
     if (best && best.lit > 0.03) moon(c, best.u * w, h * 0.33, 4.4 * dots, best);
     tiles.set(day, t);
@@ -76,9 +77,8 @@ export function ribbon({ halt = () => {} } = {}) {
     c.fill();
   }
 
-  const heightOf = (at) => sunAt(floor(at), (at - floor(at)) * 24).alt;
   function paint() {
-    const at = when.at, { width, height } = strip, day0 = at - width / dots / unit / 2, x = (t) => (t - day0) * unit;
+    const at = when.at, day0 = at - wide / unit / 2, x = (t) => (t - day0) * unit;
     pen.setTransform(dots, 0, 0, dots, 0, 0);
     pen.fillStyle = "#101720";
     pen.fillRect(0, 0, wide, high);
@@ -91,7 +91,7 @@ export function ribbon({ halt = () => {} } = {}) {
     pen.beginPath();
     let on = false;
     for (let px = 0; px <= wide; px += 2) {
-      const t = day0 + px / unit, alt = t < 0 || t > last ? -1 : heightOf(t);
+      const t = day0 + px / unit, alt = t < 0 || t > last ? -1 : heightAt(t);
       if (alt >= 0) pen[on ? "lineTo" : "moveTo"](px, y(alt));
       on = alt >= 0;
     }
@@ -108,7 +108,7 @@ export function ribbon({ halt = () => {} } = {}) {
       pen.fillStyle = "#152235";
       pen.fillText(weekday(d).split(" ").slice(0, unit > 90 ? 3 : 2).join(" "), x(d + 0.5), high - 7);
     }
-    const mid = wide / 2, alt = heightOf(at);
+    const mid = wide / 2, alt = heightAt(at);
     for (const [colour, w] of [["rgba(10,16,26,.55)", 4], ["#ffd697", 2]]) {
       pen.fillStyle = colour;
       pen.fillRect(mid - w / 2, 0, w, high);
@@ -206,7 +206,7 @@ export function ribbon({ halt = () => {} } = {}) {
     held = null;
     strip.classList.remove("held");
     strip.blur();
-    if (e.type === "pointercancel" || !moved || e.timeStamp - t > 90 || matchMedia("(prefers-reduced-motion: reduce)").matches) speed = 0;
+    if (e.type === "pointercancel" || !moved || e.timeStamp - t > 90 || still()) speed = 0;
     if (!moved && e.type === "pointerup") go(when.at + (e.clientX - strip.getBoundingClientRect().left - wide / 2) / unit, true);
   };
   strip.onpointerup = strip.onpointercancel = release;
@@ -240,7 +240,7 @@ export function ribbon({ halt = () => {} } = {}) {
     },
     // Every frame.
     run(dt) {
-      if (box.closest("[hidden]") || document.querySelector("main.photo, main.aboard")) return stop();
+      if (away(box)) return stop();
       // Somebody has moved the date by other means.
       if ((running || speed) && !held && mine !== null && abs(when.at - mine) > 1e-6) stop();
       if (running) go(when.at + PACE * HOUR * min(dt, 0.1));

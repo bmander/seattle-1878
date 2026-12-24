@@ -41,7 +41,6 @@ function clear(day) {
   return through;
 }
 
-export { declination };
 
 export class Film {
   data = new Float32Array(COLS * ROWS);
