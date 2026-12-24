@@ -52,7 +52,7 @@
 "S1407": {"gone": [1881.73, 1888.27], "why": "Not on the map of 1888, the first to cover this ground. It still stands in J of September 27, 1881.", "sources": ["Glover 1878", "Sanborn 1888", "photograph J"]},
 "S1410": {"gone": [1878.42, 1893.5], "why": "Not on the map of 1893, the first to cover this ground. Koch draws other houses here.", "sources": ["Glover 1878", "Koch 1891", "Sanborn 1893"]},
 "S1411": {"gone": [1878.42, 1888.27], "why": "Not on the map of 1888, the first to cover this ground.", "sources": ["Glover 1878", "Sanborn 1888"]},
-"S1413": {"gone": [1878.42, 1888.27], "why": "Not on the map of 1888, the first to cover this ground.", "sources": ["Glover 1878", "Sanborn 1888"]},
+"S1413": {"gone": [1878.42, 1888.27], "end": 1882.2, "guessed": ["end"], "why": "Not on the map of 1888, the first to cover this ground. It stands where the bank of Yesler Avenue came, and is taken to have gone when the street was cut.", "sources": ["Glover 1878", "Sanborn 1888"]},
 "S1414": {"gone": [1878.42, 1888.27], "why": "Not on the map of 1888, the first to cover this ground.", "sources": ["Glover 1878", "Sanborn 1888"]},
 "S1649": {"gone": [1878.42, 1888.27], "why": "The map of 1888, the first to cover this ground, has buildings of other size and place here. Taken as replaced.", "sources": ["Glover 1878", "Sanborn 1888"]},
 "S1650": {"gone": [1878.42, 1888.27], "why": "The map of 1888, the first to cover this ground, has buildings of other size and place here. Taken as replaced.", "sources": ["Glover 1878", "Sanborn 1888"]},

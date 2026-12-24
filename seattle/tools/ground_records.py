@@ -100,6 +100,10 @@ def main():
             bad.append(f"{r['id']}: replaces {r['was']}, which is not here")
         if r['surface'] not in ('plank', 'dirt', 'brick', 'path') or not 5 <= r['width'] <= 31 or len(r['walks']) != 2:
             bad.append(f"{r['id']}: surface, width or walks")
+        # A street with a bank is cut to its level, and lots are cut with it.
+        lots = r.get('lots', [0, 0])
+        if 'bank' in r and (not isinstance(r.get('level'), list) or not .5 <= r['bank'] <= 5) or len(lots) != 2 or not all(0 <= d <= 21 for d in lots) or any(lots) and 'bank' not in r:
+            bad.append(f"{r['id']}: bank or lots")
     for r in files['fences']:
         if not isinstance(r.get('level'), (int, float, list)) and not r.get('height'):
             bad.append(f"{r['id']}: neither level nor height")

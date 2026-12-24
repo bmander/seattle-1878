@@ -1,4 +1,5 @@
 import * as T from "three";
+import { ditch, levelled } from "./clearing.js";
 import { beam, headlamp } from "./headlamp.js";
 import { lifeGLSL, lives } from "./lives.js";
 
@@ -56,10 +57,11 @@ export function beacon(data, scene, skyShader, ground, houses = []) {
     varying vec3 p;varying float k;
     void main(){p=position;k=kind;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
       if(!standing(owner))gl_Position=vec4(2.,2.,2.,1.);}`,
-    fragmentShader: skyShader + beam + `
+    fragmentShader: skyShader + beam + ditch + levelled + `
     uniform float logged;
     varying vec3 p;varying float k;
     void main(){
+      if(k<.5&&levelled(p))discard;
       vec3 delta=p-cameraPosition;
       float h=p.y+54.65;
       vec3 n=normalize(cross(dFdx(p),dFdy(p)));
