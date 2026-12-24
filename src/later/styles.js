@@ -96,6 +96,7 @@ export const WINDOWS = {
   loft: w(1.7, 2.1, 0.02, 0, 1, 0, 0.13, 0.05, 1, 1, 0, 3),
   slit: w(0.55, 0.62, 1.7, 0, 1, 0, 0.09, 0.05, 1, 1, 0),
   arch: w(2.1, 2.9, 0.5, 2, 1, 0, 0, 0.3, 2, 1, 3),
+  classroom: w(0.94, 3.0, 1.15, 0, 1, 0, 0.14, 0.1, 2, 1, 1),
 };
 export const windowNames = Object.keys(WINDOWS);
 const windowIndex = Object.fromEntries(windowNames.map((k, i) => [k, i]));

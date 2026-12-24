@@ -12,6 +12,7 @@ export function unpack(bytes) {
   const view = new DataView(bytes.buffer, bytes.byteOffset + at), yards = [];
   if (view.byteLength !== count * YARD) throw Error("Incomplete ground");
   // kind 0 tree, 1 shrub: x, y, height. kind 2 pickets, 3 boards: from and to.
+  // 4 white pickets on a base board, 5 high boards: those of records, with posts on the right.
   for (let i = 0; i < count; i++) {
     const o = i * YARD, kind = view.getUint8(o), v = [1, 2, 3, 4].map((k) => view.getInt16(o + 2 * k, true));
     const end = view.getUint16(o + 12, true);

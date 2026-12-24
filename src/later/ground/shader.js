@@ -176,12 +176,14 @@ void main(){
   col=lit(vec3(.4,.4,.42),n,grit)*(.6+.5*hash(floor(b)))*(1.-.5*max(seam(b.x,.05),seam(b.y,.07)));
  }else if(k==${M.wall}&&u>=2){
   // Fences of the yards: pickets, painted or not, and tall boards.
-  float pitch=u==2?.16:.2,run=st.x/pitch,far=smoothstep(.25,.9,fwidth(run)),h=(u==2?1.02:1.55)-st.y;
-  float slat=abs(fract(run)-.5),rails=min(abs(h-.28),abs(h-(u==2?.76:1.2)));
-  float tip=u==2?1.02-.12*slat*2.:1.55;
-  if(h>tip||(slat>(u==2?.29:.46)&&rails>.05&&hash(floor(gl_FragCoord.xy))>far*.62))discard;
-  bool white=u==2&&seed>95.;
-  col=lit(white?vec3(.82,.8,.78):vec3(.3,.27,.26),n,grit)*(.7+.3*mix(hash(vec2(floor(run),seed)),.5,far)+.12*noise(st*vec2(40.,3.)));
+  // Of a record: white pickets on a base board (4) and high boards without gaps (5).
+  float high=u==2?1.02:u==3?1.55:u==4?1.4:2.3;
+  float pitch=u==2||u==4?.16:.2,run=st.x/pitch,far=smoothstep(.25,.9,fwidth(run)),h=high-st.y;
+  float slat=abs(fract(run)-.5),rails=u==4?min(max(0.,h-.33),abs(h-1.12)):min(abs(h-.28),abs(h-(u==2?.76:1.2)));
+  float tip=u==2?1.02-.12*slat*2.:high;
+  if(h>tip||(u<5&&slat>(u==2||u==4?.29:.46)&&rails>.05&&hash(floor(gl_FragCoord.xy))>far*.62))discard;
+  bool white=(u==2&&seed>95.)||u==4;
+  col=lit(white?vec3(.82,.8,.78):u==5?vec3(.6,.57,.53):vec3(.3,.27,.26),n,grit)*(.7+.3*mix(hash(vec2(floor(run),seed)),.5,far)+.12*noise(st*vec2(40.,3.)));
  }else{
   // A bulkhead of planks behind posts.
   float row=st.y/.3,post=abs(fract(st.x/2.4)-.5)*2.4,near=1.-smoothstep(.2,.9,fwidth(row));
