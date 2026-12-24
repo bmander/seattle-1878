@@ -187,7 +187,7 @@ vec3 glint(vec3 at,vec3 n){
  for(int i=0;i<${NEAR};i++){
   if(abs(kinds[i].x-here)>.5)continue;
   vec3 a=lamps[i].xyz-at;float w=dot(a,a);
-  shine+=mix(filament,vec3(1.,.5,.17),kinds[i].y)*lamps[i].w/(1.3+w)*.6*pow(max(0.,dot(normalize(a/sqrt(w)+v),n)),160.);
+  shine+=mix(filament,vec3(1.,.5,.17),kinds[i].y)*lamps[i].w/(1.3+w)*.6*pow(max(0.,dot(normalize(a/sqrt(w)+v),n)),480.);
  }
  return shine;
 }

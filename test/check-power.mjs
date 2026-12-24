@@ -6,7 +6,7 @@ import fs from "node:fs";
 import { boiling, LIFTS, psi, SEATS } from "../src/power/powerBoilerSim.js";
 import { powerBook } from "../src/power/powerBook.js";
 import { choosers, controlsAt, intervals, keyOf, manifold, powerControls } from "../src/power/powerControls.js";
-import { Dynamo, FAST, FLEET, GAP, RATED, saturation, shunt } from "../src/power/powerElectric.js";
+import { CARLONG, Dynamo, FAST, FLEET, GAP, RATED, ROOM, saturation, shunt } from "../src/power/powerElectric.js";
 import { dynamos as places, panels, ratios } from "../src/power/powerPlan.js";
 import { Corliss, INERTIA } from "../src/power/powerSteamEngine.js";
 import { advice, alarm, events, looks, readings, refusals, wrecks } from "../src/power/powerWords.js";
@@ -636,7 +636,7 @@ await check("cars go out and come in", () => {
     for (const c of barn.cars) {
       if (was.has(c)) assert(abs(c.s - was.get(c)) < 0.08, "a car jumps");
       was.set(c, c.s);
-      for (const o of barn.cars) if (o !== c && o.track === c.track) assert(abs(o.s - c.s) > 6.05, `cars ${o.no} and ${c.no} touch`);
+      for (const o of barn.cars) if (o !== c && o.track === c.track) assert(abs(o.s - c.s) > CARLONG + 0.05, `cars ${o.no} and ${c.no} touch`);
     }
   };
   const total = p.line.cars + barn.cars.length;
@@ -648,12 +648,12 @@ await check("cars go out and come in", () => {
   }
   assert.equal(p.act("send"), "noCar");
   assert(p.line.cars === total && barn.cars.length === 0);
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < ROOM[0] + ROOM[1]; i++) {
     press(p, "recall");
     assert.equal(p.act("recall"), "called");
     until(p, "it is in", () => !p.line.coming.length && barn.cars.length === i + 1 && !barn.cars.some((c) => c.going), 80, watch);
   }
-  assert(min(...barn.cars.map((c) => c.s)) > 4 && max(...barn.cars.map((c) => c.s)) < 34 && GAP > 6);
+  assert(min(...barn.cars.map((c) => c.s)) > 6 && max(...barn.cars.map((c) => c.s)) < 33 && GAP > CARLONG);
   assert.equal(p.act("recall"), "full");
   assert.equal(p.line.cars + barn.cars.length, total);
   // Doors wait for a car. The gong brings its crew.
@@ -663,7 +663,7 @@ await check("cars go out and come in", () => {
   press(p, "send");
   run(p, 1, watch);
   ctl.doorA = ctl.doorB = 0;
-  until(p, "it gets out", () => barn.cars.length === 9, 40, watch);
+  until(p, "it gets out", () => barn.cars.length === ROOM[0] + ROOM[1] - 1, 40, watch);
   run(p, 5);
   assert(barn.north === 0 && barn.south === 0);
   for (let n = 1; n <= 6; n++) ctl["main" + n] = 0;

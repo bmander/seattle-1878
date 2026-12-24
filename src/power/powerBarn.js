@@ -13,7 +13,7 @@ import { PI, TAU, about, abs, both, bucket, chance, coil, cos, crate, handWheel,
 const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], z = (h) => UP + h, HALF = tracks.gauge / 2, TIE = 4.57; // the underside of the tie beams
 
 // --- Rails, stops, wires. ---
-const STOP = tracks.s[0][1] - 0.2, REST = 33; // REST is the middle of the car that stands farthest in, as powerElectric.js has it
+const STOP = tracks.s[0][1] - 0.2, REST = 32.4; // REST is the middle of the car that stands farthest in, as powerElectric.js has it
 function rails() {
   const b = make(4);
   tracks.l.forEach((l, k) => {

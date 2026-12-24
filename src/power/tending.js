@@ -7,9 +7,10 @@ import { clamp, wrap } from "../maths.js";
 import { when } from "../time.js";
 import { powerBook } from "./powerBook.js";
 import { choosers, controlsAt, keyOf, named, powerControls } from "./powerControls.js";
+import { CARLONG } from "./powerElectric.js";
 import { distance, inside, outside, powerFloors } from "./powerFloors.js";
 import { powerModel } from "./powerModel.js";
-import { doors, FLOOR, FULL, house, leaves, SITE, START, stations, UP } from "./powerPlan.js";
+import { doors, FLOOR, FULL, house, leaves, SITE, START, stations, tracks, UP } from "./powerPlan.js";
 import { powerSounds } from "./powerSound.js";
 import { powerSteam } from "./powerSteam.js";
 import { advice, alarm, events, looks, readings, refusals, wrecks } from "./powerWords.js";
@@ -67,7 +68,7 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
     shut: (side) => power.barn[side] < 0.6,
     more: () => [...power.barn.cars.map(({ track, s }) => cars[track](s)), ...leaves.flatMap((pair, i) => (power.barn[i ? "south" : "north"] > 0.3 ? pair : []))],
   });
-  const HALF = 3.3, WIDE = 1.05, cars = [5.2, -0.4].map((l) => (s) => [s - HALF, s + HALF, l - WIDE, l + WIDE]);
+  const LONG = CARLONG / 2 + 0.05, WIDE = 1.1, cars = tracks.l.map((l) => (s) => [s - LONG, s + LONG, l - WIDE, l + WIDE]);
   const get = (id) => power.ctl[keyOf(id, power.ctl)];
   // After a visitor has gone, the crew brings everything back to work, however far off that
   // visitor is by then. Only then may the house rest while nobody looks.

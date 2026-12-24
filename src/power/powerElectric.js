@@ -163,10 +163,10 @@ export const FLEET = 12; // cars that belong to the house
 const WIRE = [0.04, 0.42]; // ohms of the feeder, and of the trolley wire to its far end with the rails back
 const HILLS = [[0.06, 0.13], [0.31, 0.38], [0.6, 0.67], [0.86, 0.91]]; // where the round climbs, ours
 const NUMBERS = [3, 7, 5, 1, 2, 4, 6, 8, 9, 10, 11, 12];
-export const CARLONG = 6, GAP = 6.5; // metres
-const DEEP = [33, 33]; // the middle of the car that stands farthest in, on each track
-export const ROOM = [5, 5];
-const FRONT = 3.45; // a car whose middle is east of this is clear of the doors
+export const CARLONG = 7, GAP = 7.6; // metres
+const DEEP = [32.4, 32.4]; // the middle of the car that stands farthest in, on each track
+export const ROOM = [4, 4];
+const FRONT = 6; // a car whose middle is east of this is clear of the doors
 
 export class Line {
   constructor(random, say) {
