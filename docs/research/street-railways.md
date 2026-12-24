@@ -133,25 +133,41 @@ not in the data.
 
 ## What was changed in the streets
 
-These records of `data/later/ground/streets.json` carry a car line and were at fault.
+These 17 records of `data/later/ground/streets.json` carry a car line or cross one, and were changed for the cars. Levels
+are metres of the scene, from the first point of the line to the last. A dash means that the street had none and followed
+the ground of the model. "Printed" means the feet at the corners on the Sanborn sheets of 1893, unless a year is named.
 
-| Record | Change | Ground for it |
-| --- | --- | --- |
-| R-james-4 | heights at Seventh, Eighth and Ninth | 221, 267 and 310 feet, printed 1893 |
-| R-james-3 | softened by less than a metre above Sixth | none, for the cars |
-| R-madison-6 | even grade from First to Second | 80 feet at Second; the ground at First |
-| R-madison-2 | climbs from the shore to First | seen in laroche 256; its foot is a guess |
-| R-front-7 | even over the hollow south of Madison, after the fire | heights of the ground at the corners |
-| R-yesler-4, R-yesler-5 | meet at 115 feet at Fifth, then an even climb | 115 feet, printed 1893; the climb is a guess |
-| R-west-7 | an even climb on a low fill, 24 per cent before | none, for the North End cars; a guess |
-| R-west-6 | an even climb on a fill of 1 m at most | none, for the North End cars; a guess |
-| R-washington-3, -4, -5 | even climbs from Fifth to Eighth, on a fill | 47, 82, 126 and 172 feet, printed 1893; the fill is a guess |
-| R-south-fifth-1, -2, R-south-sixth-2, R-south-seventh-3 | meet Washington Street on that fill | none; a guess |
-| R-jackson-9 | ends where the trestle begins | Koch |
+| Record | Old levels | New levels | Evidence | Guess |
+| --- | --- | --- | --- | --- |
+| R-front-7 | - | -49.0, -48.45, -46.9, -46.37, -43.1, -38.1, -33.3 | the ground of the model at the corners | the even run over the hollow south of Madison |
+| R-jackson-9 | - | - (ends 20 m sooner) | Koch: the trestle begins there | the exact place |
+| R-james-3 | -43.96, -10.5, -2.3, 12.33 | -43.96, -10.5, -2.0, 1.2, 12.33 | printed heights at the corners | the softer foot above Sixth, less than 1 m |
+| R-james-4 | - | 12.33, 26.35, 39.45 | printed: 221, 267 and 310 feet | none |
+| R-madison-2 | -53.2 (four times) | -53.2, -53.2, -53.2, -46.37 | laroche 256 shows the climb to First | the foot of the climb and the heights |
+| R-madison-6 | - | -33.28, -46.37 | 80 feet at Second; at First the ground, 0.5 m under the 30 feet of 1888 | the even grade between |
+| R-south-fifth-1 | -48.37, -47.44, -40.67 | -48.37, -47.44, -39.2 | none | the last height, 1.5 m over the printed 47 feet |
+| R-south-fifth-2 | -40.67, -29.09 | -39.2, -29.09 | none | the first height, as above |
+| R-south-sixth-2 | -21.95, -37.39, -47.77, -53.29 | -21.95, -26.6, -37.39, -47.77, -53.29 | none | the height at Washington, 3.4 m over the printed 82 feet |
+| R-south-seventh-3 | -3.97, -25.51, -37.41, -53.33 | -3.97, -14.8, -25.51, -37.41, -53.33 | none | the height at Washington, 1.8 m over the printed 126 feet |
+| R-washington-3 | -47.38, -40.67 | -47.38, -42.05, -39.2, -39.2 | none | the fill at its east end |
+| R-washington-4 | -40.67, -17.4 | -39.2, -39.2, -26.6, -26.6, -14.8, -14.8 | Koch: the track lies in this street | the fill; all three corners stand over the printed heights |
+| R-washington-5 | - | -14.8, -14.8, -2.8, -2.57 | Koch: open from Seventh, with the track in it; printed: 172 feet at Eighth | the fill |
+| R-west-6 | - | from -32.97 to -25.15 in 14 points | none | all of it: an even climb, 1 m over the ground at most |
+| R-west-7 | -33.45, -31.86, -53.65, -53.2 | -33.45, -31.86, -40.7, -50.6, -53.65, -53.2 | the heights at the corners were kept | the even climb between them; 24 per cent before |
+| R-yesler-4 | -29.09, -22.09 | -29.09, -19.95 | printed: 115 feet at Fifth | none |
+| R-yesler-5 | -19.95, 20.19, 20.94 | -19.95, -19.95, -5.3, 20.19, 20.94 | printed: 115 feet at Fifth | the climb above Fifth, on a low fill |
 
-On Washington Street the printed heights give grades of 11 to 17 per cent. The ground of 1878 stands some 3 m above the
-82 feet of Sixth, and the model cannot cut it. So the street goes over it, and Fifth and Seventh lie 1 to 2 m too high.
-If the ground could be cut there, the printed heights would do.
+### Still open on the hills
+
+The later ground can be filled but not cut. Where the ground of 1878 stands above a printed height, the street goes over
+it, and some climbs are steeper than they were.
+
+- **Yesler Avenue above Fifth** climbs 29 per cent. The sheet prints 151 feet at Seventh, and the ground of the model stands
+  about 9 m above that.
+- **Washington Street at Sixth**: the ground stands some 3 m above the printed 82 feet. The Rainier cars climb 17 per cent
+  there. Between Seventh and Eighth the printed heights alone give 16.7 per cent. If the ground could be cut at Sixth, the
+  fill could go, and Fifth and Seventh could have their printed heights again.
+- **Beacon Hill south of the ridge**: the rails lie on a low fill of their own, a guess, for the ground falls 17 per cent.
 
 ## Addresses
 
