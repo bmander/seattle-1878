@@ -69,6 +69,11 @@ export class Job {
     });
     this.loadDays = this.loads.map((_, i) => nth(this.dates.haul, floor(i / LOADS)));
     this.days = order.map((_, k) => nth(this.dates.frame, floor((k * PER_DAY) / order.length)));
+    // The same with the hour, for a house that rises while the days go by. A day that has
+    // come shows all of its work, and nothing of the next.
+    const ends = new Map();
+    this.days.forEach((at, k) => { if (ends.has(at)) ends.get(at)[1] = k; else ends.set(at, [k, k]); });
+    this.hours = this.days.map((at, k) => { const [from, to] = ends.get(at); return at + EPS * (1.8 * ((k - from + 1) / (to - from + 1)) - 1); });
     // The load that has to be there for an item of the order. An item may be cut from a piece
     // that is in use already.
     const came = new Map(this.pieces.map(({ i }, at) => [i, this.loads.findIndex((q) => q.to > at)]));
@@ -111,11 +116,15 @@ export class Job {
   build() { if (this.waits) return false; this.up++; return true; }
 
   // --- What is to be seen on a date. ---
+  // As long as nobody has brought lumber for it, the house goes up without the visitor.
+  get own() { return this.bill.stacked.length > 0; }
   shown(year) {
     if (year < this.dates.ordered - 4 * DAY || year >= this.dates.until) return { hauled: 0, up: 0, taken: 0 };
-    const hauled = min(this.hauled, upTo(this.loadDays, year + EPS));
+    const loads = upTo(this.loadDays, year + EPS);
+    if (!this.own) return { hauled: loads, taken: loads, up: upTo(this.hours, year + EPS) };
+    const hauled = min(this.hauled, loads);
     // taken counts what has left the wharf, with what is under way.
-    return { hauled, taken: hauled + (hauled === this.hauled ? this.carried : 0), up: min(this.up, upTo(this.days, year + EPS)) };
+    return { hauled, taken: hauled + (hauled === this.hauled ? this.carried : 0), up: min(this.up, upTo(this.done ? this.hours : this.days, year + EPS)) };
   }
   // Pieces at the lot that nobody has cut yet, by the lines of the bill.
   stock({ hauled, up }) {

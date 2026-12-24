@@ -95,6 +95,38 @@ await check("lumber is on the wharf, at the lot or in the house", () => {
   assert.deepEqual([job.shown(1878.33), job.shown(job.dates.until)].map((q) => q.up + q.hauled), [0, 0]);
   assert.equal(job.shown(1880).up, job.total);
 });
+await check("without a visitor the crew builds it, a day at a time", () => {
+  const bill = new Bill(miller), { job } = bill, { dates } = job, up = (year) => job.shown(year).up;
+  assert.deepEqual([job.own, up(1878.33), up(dates.frame - DAY), up(job.days.at(-1)), up(1882), up(dates.until)], [false, 0, 0, job.total, job.total, 0]);
+  // A day that has come is whole, whatever was rounded off, and the pieces rise one by one on the way there.
+  for (const at of new Set(job.days)) assert.equal(up(at - 5e-5), job.days.filter((q) => q <= at).length, `${at}`);
+  let last = 0, most = 0;
+  for (let year = dates.frame - DAY; year < job.days.at(-1); year += DAY / 40) { const n = up(year); assert(n >= last); most = max(most, n - last); last = n; }
+  assert(most < 14, `${most} at once`);
+  const seen = job.shown(dates.frame + 4 * DAY);
+  assert(seen.hauled > 4 && seen.taken === seen.hauled && job.stock(seen).some((n) => n > 0) && job.stock(seen).every((n) => n >= 0), "with lumber beside it");
+  // The first lot on the wharf makes it the house of the visitor, until the order goes back.
+  bill.stack(bill.lines[0]);
+  assert.deepEqual([job.own, up(1882)], [true, 0]);
+  Object.assign(bill, { asked: true });
+  job.sent = true;
+  bill.clear();
+  assert.deepEqual([job.own, up(1882), bill.kept], [false, job.total, new Bill(miller).kept]);
+  assert(!bill.done);
+});
+await check("the order book tells known from supposed", () => {
+  const bill = new Bill(miller), pages = billPages(bill, false, 1878.45), html = (key) => pages.find((q) => new RegExp(key).test(JSON.stringify([q.key, q.id, q.title]) )).html;
+  const days = html("Day by day"), about = html("What we know");
+  const rows = (text) => [...text.matchAll(/<tr>.*?<\/tr>/gs)].map(([q]) => q).filter((q) => /<td>/.test(q));
+  assert(rows(days).length === 8 && rows(about).length > 10);
+  for (const row of [...rows(days), ...rows(about)]) assert.equal([...row.matchAll(/class="mark (known|supposed|reckoned)"/g)].length, 1, row);
+  // Only what a newspaper of the time says counts as known.
+  const known = rows(days).filter((q) => /mark known/.test(q));
+  assert(known.length === 1 && /4 June/.test(known[0]) && /loc\.gov/.test(known[0]));
+  const dates = [...days.matchAll(/data-act="day-([\d-]+)"/g)].map((q) => q[1]);
+  assert.deepEqual(dates, [...dates].sort());
+  assert.deepEqual([dates[0], dates.at(-1)], [miller.ordered, miller.site.done]);
+});
 await check("the browser keeps the house", () => {
   const bill = sawn(9), { job } = bill, again = () => { const other = new Bill(miller); other.restore(JSON.parse(JSON.stringify(bill.kept))); return other; };
   job.sent = true;
@@ -113,14 +145,14 @@ await check("the browser keeps the house", () => {
 await check("the paper offers what can be done at the house", () => {
   const bill = new Bill(miller), page = (site) => billPages(bill, false, 1878.45, site).find(({ html }) => /In this order/.test(html)).html;
   const acts = (site) => [...page(site).matchAll(/data-act="(\w+)"/g)].map((q) => q[1]);
-  assert.deepEqual(acts(), []);
+  assert.deepEqual(acts(), ["house", "rise"]);
   for (const q of bill.lines) bill.stack(q);
   assert.deepEqual(acts(), ["send", "drive", "house"]);
   bill.job.sent = true;
   assert.deepEqual([acts(), acts({ mine: true })], [["drive", "house", "finish"], ["drive", "house", "finish", "crew"]]);
   bill.asked = true;
   go(bill.job);
-  assert.deepEqual(acts(), ["house"]);
+  assert.deepEqual(acts(), ["house", "rise"]);
   assert(/Finished/.test(page()) && !/undefined|NaN/.test(billPages(bill, false, 1878.6).map((q) => q.html).join("")));
 });
 
@@ -187,7 +219,7 @@ await check("it grows piece by piece", () => {
 
 // ------------------------------------------------------------------ The carpenters
 await check("the carpenters build, and hand over the hammer", async () => {
-  const nodes = {}, node = () => ({ hidden: true, textContent: "", append() {}, replaceChildren() {}, setAttribute() {}, classList: { toggle() {}, add() {}, remove() {} }, style: {}, dataset: {} });
+  const nodes = {}, node = () => ({ hidden: true, textContent: "", append() {}, replaceChildren() {}, setAttribute() {}, classList: { toggle() {}, add() {}, remove() {} }, style: { setProperty() {} }, dataset: {} });
   globalThis.document = { querySelector: () => null, getElementById: (id) => (nodes[id] ??= node()), createElement: node, body: node() };
   const { building } = await import("../src/house/building.js");
   const mine = new Bill(miller), pose = { x: 0, y: 0, z: 0, photo: null }, viewer = { scene: new T.Scene(), software: true, terrain: {} };
@@ -196,7 +228,30 @@ await check("the carpenters build, and hand over the hammer", async () => {
   const run = (seconds, dt = 0.1) => { for (let i = 0; i < seconds / dt; i++) site.step(dt); };
   const { job } = mine;
   run(1);
-  assert(!site.model, "nothing before there is lumber");
+  assert(!site.model, "nothing is made for somebody far away");
+  // On the evening of the walk there is nothing on the lot yet, but the line of days is there.
+  Object.assign(pose, { x: miller.site.at[0] + 12, y: miller.site.at[1] });
+  when.set(1878.33);
+  run(1);
+  assert(!nodes.days.hidden && !nodes.dayPlay.hidden && !site.model?.group.visible);
+  // Whoever comes to the lot and has nothing to do with it sees the house go up by itself.
+  site.act("rise");
+  assert(site.days.running);
+  let seen = 0;
+  for (let i = 0; i < 400 && site.days.running; i++) { site.step(0.05); const { up } = job.shown(when.now); assert(up >= seen); seen = up; }
+  run(1);
+  assert(seen === job.total && !nodes.days.hidden && /finished/.test(nodes.dayWord.textContent), `${seen}, ${nodes.dayWord.textContent}`);
+  assert(job.up === 0 && !mine.kept.job.sent, "and it stays the work of the crew");
+  site.act("day-1878-06-04");
+  run(1);
+  assert(!site.days.running && /^4 June · /.test(nodes.dayWord.textContent), nodes.dayWord.textContent);
+  nodes.dayLine.value = 0;
+  nodes.dayLine.oninput();
+  run(1);
+  assert(job.shown(when.now).up === 0 && /foundation/.test(nodes.dayWord.textContent));
+  Object.assign(pose, { x: 0, y: 0 });
+  run(1);
+  assert(nodes.days.hidden);
   for (const q of mine.lines) mine.stack(q);
   when.set(job.dates.sawn);
   run(3);

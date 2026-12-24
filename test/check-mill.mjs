@@ -976,10 +976,10 @@ await check("the paper offers what can be done", () => {
   assert.deepEqual([acts(false), acts(true), acts(false, 1)], [["take"], ["rest", "aside"], ["works"]]);
   sound();
   bill.stack(bill.lines[3]);
-  assert.deepEqual([acts(false), acts(true)], [["take", "pile"], ["rest", "aside", "pile"]]);
+  assert.deepEqual([acts(false), acts(true)], [["take", "pile", "anew"], ["rest", "aside", "pile", "anew"]]);
   for (const q of bill.lines) bill.stack(q);
   bill.asked = true;
-  assert.deepEqual([acts(false), acts(false, 1)], [["pile"], []]);
+  assert.deepEqual([acts(false), acts(false, 1)], [["pile", "anew"], []]);
   sound();
   assert(/Sent/.test(billPages(bill, false, 1878.41)[1].html) && /Ready/.test(billPages(bill, false, 1878.5)[1].html));
 });

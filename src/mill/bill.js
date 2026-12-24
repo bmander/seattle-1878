@@ -40,6 +40,14 @@ export class Bill {
     if (!this.stacked.includes(line.at)) this.stacked.push(line.at);
   }
 
+  // As if nobody had ever taken it.
+  clear() {
+    for (const q of this.lines) q.have = 0;
+    this.stacked = [];
+    this.asked = false;
+    this.job.restore(null);
+  }
+
   // What a browser keeps between two visits. Lots that were begun are begun again.
   get kept() { return { stacked: [...this.stacked], asked: this.asked, job: this.job.kept }; }
   restore(kept) {

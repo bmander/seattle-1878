@@ -210,10 +210,14 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     api.still();
     held.clear();
     letGo();
-    openBook(billBook(house, mill.bill === house, deal, when.now, site), api.invalidate);
+    openBook(billBook(house, mill.bill === house, deal, when.now, site, sure), api.invalidate);
   }
   const piece = (q) => `${q.thick} × ${q.wide}, ${q.long} feet`;
+  let sure = false; // whether one has been asked if all of it may go
   function deal(what) {
+    if (what === "anew" && !sure) { sure = true; return paper(); }
+    sure = false;
+    if (what === "anew") { mill.layAside(); house.clear(); say("The order is back with the crew, as if nobody had taken it.", 7); }
     if (what === "take" && mill.accept(house)) {
       if (abs(when.now - ordered) > DAYS) when.set(ordered);
       say(`The order for ${house.data.name} is in hand. First: ${piece(mill.order)}.`, 9);
@@ -227,8 +231,8 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     closeManual();
     keep();
     if (what === "pile") return toPile();
-    if (["send", "drive", "house", "finish", "crew"].includes(what)) {
-      if (what === "house" || what === "finish" || what === "drive") leave(true);
+    if (["send", "drive", "house", "finish", "crew", "rise", "anew"].includes(what) || what.startsWith("day-")) {
+      if (["house", "rise"].includes(what) || what.startsWith("day-") || what === "finish" || what === "drive") leave(true);
       site?.act(what);
     }
     api.changed();

@@ -33,6 +33,10 @@ kbd {
   color: #17202a;
   background: var(--gold);
 }
+/* The weeks of the house have a line over that slider. */
+.hud:has(#days:not([hidden])) ~ #aboard {
+  bottom: 176px;
+}
 #aboard kbd {
   border-color: #17202a66;
 }
@@ -280,6 +284,9 @@ kbd {
 @media (max-width: 710px) {
   #aboard {
     bottom: 158px;
+  }
+  .hud:has(#days:not([hidden])) ~ #aboard {
+    bottom: 210px;
   }
 }
 @media (max-width: 1080px) {

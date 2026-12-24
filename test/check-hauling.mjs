@@ -174,7 +174,7 @@ await check("the horses set their hooves on the street", () => {
 // ----------------------------------------------------------------- On the seat
 
 const nodes = {}, node = () => {
-  const q = { hidden: true, textContent: "", title: "", children: [], append(...a) { q.children.push(...a); }, replaceChildren(...a) { q.children = a; }, setAttribute() {}, blur() {}, classList: { toggle() {}, add() {}, remove() {} }, style: {}, dataset: {} };
+  const q = { hidden: true, textContent: "", title: "", children: [], append(...a) { q.children.push(...a); }, replaceChildren(...a) { q.children = a; }, setAttribute() {}, blur() {}, classList: { toggle() {}, add() {}, remove() {} }, style: { setProperty() {} }, dataset: {} };
   Object.defineProperty(q, "firstChild", { get: () => q.children[0] });
   return q;
 };
@@ -277,6 +277,25 @@ await check("the wagon goes back without its driver, and begins again after a wr
   run(1);
   lane();
   assert(nodes.cabWreck.hidden && !wagon.team.wrecked && job.carried === 1 && job.hauled === 1);
+});
+await check("the wagon of the crew stands where nobody is", () => {
+  const { pose, wagon, site, run, job } = lot(new Bill(miller));
+  // Nobody has brought lumber, and it waits before the lot all the same.
+  site.act("day-1878-06-04");
+  run(1);
+  assert(!job.own && wagon.model.group.visible && !wagon.mine && !nodes.aboard?.onclick);
+  const [x, y] = wagon.way.point(wagon.way.at - 1);
+  assert(hypot(x - pose.x, y - pose.y) > 6, "beside the view of the house");
+  when.set(1878.6);
+  run(1);
+  assert(!wagon.model.group.visible, "it has done its work");
+  Object.assign(pose, { x, y });
+  when.set(1878.42);
+  run(1);
+  assert(!wagon.model.group.visible, "not on top of a visitor");
+  site.act("house");
+  run(1);
+  assert(wagon.model.group.visible);
 });
 await check("a load needs lumber, and the last one is the last", () => {
   const bill = new Bill(miller);

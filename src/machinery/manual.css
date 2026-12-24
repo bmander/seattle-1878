@@ -562,6 +562,31 @@
 #manual .bill :is(th, td):is(:nth-child(2), :nth-child(3), :last-child) {
   white-space: nowrap;
 }
+#manual .ledger td {
+  text-align: left;
+}
+#manual .ledger .act {
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+#manual .ledger thead {
+  display: none;
+}
+/* Three ways of knowing, told apart by their words and by their lines. */
+#manual .mark {
+  padding: 1px 6px;
+  border: 1px dashed var(--rule);
+  border-radius: 3px;
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+#manual .mark.known {
+  border: 1px solid var(--stamp);
+  color: var(--stamp);
+}
+#manual .mark.reckoned {
+  border-style: dotted;
+}
 #manual .thumbs {
   position: absolute;
   top: 58px;

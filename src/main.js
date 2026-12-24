@@ -686,7 +686,7 @@ async function init() {
   railway = driving(driver);
   sawmill = working(driver);
   sawmill.site = house = building(driver, sawmill);
-  house.wagon = wagon = hauling(driver, sawmill);
+  house.wagon = wagon = hauling(driver, sawmill, house.sounds);
   for (const q of photos) q.when = city.cameras?.[q.letter];
   years = timeline({ photos, cameras: city.cameras, position: () => pose });
   wire();

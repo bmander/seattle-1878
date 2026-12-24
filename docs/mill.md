@@ -27,6 +27,14 @@ Each finished lot goes out to the wharf and is stacked beside the east door of t
 
 The third page of the paper is the house itself. *Send the wagons* starts the haul from the wharf to the lot on Fourth Street, near Marion Street, 25 loads of up to 640 board feet, two on a working day from 30 May. The lumber is stacked beside the foundation, and what is left on the wharf shrinks with every load. The wagon stands at the pile or before the lot, whichever is nearer to you. A load can go as soon as every size on it is sawn, so the house can begin before the bill is done.
 
+### The house without you
+
+Nobody has to work for it. As long as no lumber from you lies on the wharf, the crew builds the house by itself, each piece on its day: the first sill on 3 June 1878, the last door on the 29th. Within 60 m of the lot a second line stands over the slider of the years. It has only the five weeks from 27 May to 29 June, because on the line of the years they are no wider than the knob. Drag it, or let the days run with the button beside it. *See it go up* on the paper does the same from anywhere. While you have work of your own at the house the line still leads from day to day, but the days do not run by themselves.
+
+The first lot on the wharf makes it your house, and from then on it only grows as far as you or your crew have come. *Give the order back* on the first page forgets all of that, after it has asked once more, and the crew has the house again.
+
+*Day by day* in the paper lists what happens when. A date leads to the lot on that day. The page after it goes through everything from the frame to the sounds. Each line of both pages is marked: **Known** stands in a source of the time, **Supposed** is made up after common practice, and **Worked out** follows from the rest.
+
 ### Driving the wagon
 
 *Drive a load yourself* on the third page of the paper, or E beside the wagon, puts you on the seat with the lines of two horses in your hands. The first load is on. ↑ and ↓ make them stand, walk or trot, ← and → choose the turn at the next corner, B is the brake and J backs up. The panel shows the weight, the breath of the horses, the hill under the wagon and the street that comes next. Near a corner a line of text says how steep that street is.
@@ -50,4 +58,6 @@ The house stands on every later date as far as it was built by then, and the bro
 
 `sequence` in `seattle/orders.py` puts the sticks into the order of the work. `src/house/job.js` counts the loads and the pieces and knows what waits for what, `src/house/houseModel.js` draws the house and the stacks beside it, and `src/house/building.js` is the lot with its carpenters and the visitor. `src/house/streets.js` has the way of the wagon as a net of streets, corners and the loop on the wharf, `src/house/team.js` reckons what two horses can do, `src/house/teamModel.js` draws them, and `src/house/hauling.js` is the seat with the lines.
 
-`node test/check-house.mjs` builds the house without a screen, `node test/check-hauling.mjs` drives the wagon there, `node test/check-mill.mjs` works the mill, and `node test/check-mill-voice.mjs` listens to it.
+`src/house/houseVoice.js` computes the sounds of the wagon and the carpenters, and `src/house/houseSound.js` puts them in their places. Every hoof sounds when it comes down, dull on earth and hollow on the planks of the wharf. Each piece of the house has the sound of its kind as it goes up: nails for boards, a thud first for a beam, a trowel for bricks. No more than three carpenters are heard at once. None of it is a recording, and all levels are estimates. `src/house/calendar.js` is the line of days.
+
+`node test/check-house.mjs` builds the house without a screen, `node test/check-house-voice.mjs` listens to it, `node test/check-hauling.mjs` drives the wagon there, `node test/check-mill.mjs` works the mill, and `node test/check-mill-voice.mjs` listens to it.

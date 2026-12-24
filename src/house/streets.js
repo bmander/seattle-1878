@@ -78,7 +78,8 @@ export function streets({ origin: [ox, oy], angle }) {
   const [lx, ly] = wharf(lane, 9);
   // The middle of the lane on the way in.
   const pile = { leg: yard, at: along({ line: yard.line.slice(0, floor(yard.line.length / 2)) }, lx, ly)[1] };
-  return { legs, yard, pile, bend, corner, along, wharf };
+  const inside = (x, y) => [ca * (x - ox) + sa * (y - oy), ca * (y - oy) - sa * (x - ox)];
+  return { legs, yard, inside, pile, bend, corner, along, wharf };
 }
 
 // The way of one wagon: the legs behind it and the one it is on. at is the front axle.

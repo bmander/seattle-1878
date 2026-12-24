@@ -242,6 +242,12 @@ export function houseModel(viewer, bill, ground) {
     flights.push({ k, mesh, t: 0, off: new T.Vector3(from[1] - middle.x, 0.8 - middle.y, -from[0] + 1.5 - middle.z) });
     mesh.position.copy(flights.at(-1).off);
   }
+  // The middle of a piece, in the axes of the scene.
+  function spot(k) {
+    const { stick: q, extra: e } = job.items[k], [u, v, z] = q ? [(q[1] + q[4]) / 2, (q[2] + q[5]) / 2, (q[3] + q[6]) / 2] : e[0] === "shingles" ? [(e[1] + e[2]) / 2, e[3], e[4]] : [e[1], e[2], e[3]];
+    const [s, l, h] = put(u, v, z);
+    return group.localToWorld(new T.Vector3(s, h, -l));
+  }
   const lineOf = (k) => { const at = job.bill.data.order[k]; return data.pieces.find(([, ...cuts]) => cuts.includes(at))[0]; };
   // Moves them on. Tells how many are still in the air.
   function fly(dt) {
@@ -280,7 +286,7 @@ export function houseModel(viewer, bill, ground) {
   // The steps, once they are there. The door has its middle at l.
   const doors = data.extras.filter(([what]) => what === "steps").map(([, u, v, , , out]) => { const [s, l] = put(u, v, 0); return out < 0 ? [s - 1.5, s, l - 0.62, l + 0.62] : [s, s + 1.25, l - 4.2, l + 0.62]; });
   return {
-    group, inside, outside, base, stone, show, launch, fly, stock,
+    group, inside, outside, base, stone, show, launch, spot, fly, stock,
     get walls() { return standing === job.total ? walls.concat(doors) : walls; },
     get aloft() { return flights.length; },
     clear() { while (flights.length) land(); },

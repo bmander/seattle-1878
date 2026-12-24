@@ -186,6 +186,7 @@ export function teamModel(scene) {
     return { all, side, neck, trunk: trunkMesh, parts, phase: i * 0.37 };
   });
   let load = null, loaded = "", going = 0, trot = 0, rolled = 0, low = 0;
+  const falls = []; // hooves that have come down since somebody asked
 
   // One leg with its foot dx before the joint and up from the ground.
   function step({ at: [s, l, z], long: [a, c], bend, e, upper, lower }, dx, lift, bob) {
@@ -204,8 +205,10 @@ export function teamModel(scene) {
     horse.phase = (horse.phase + way / stride + 8) % 1;
     for (const part of horse.parts) {
       const left = part.e > 0, late = part.kind === "hind" ? (left ? 0 : 0.5) : left ? 0.25 + 0.25 * trot : 0.75 + 0.25 * trot;
-      const p = (horse.phase + 1 - late) % 1, reach = (stride * duty) / 2, stands = p < duty, u = stands ? p / duty : (p - duty) / (1 - duty);
+      const p = (horse.phase + 1 - late) % 1, fell = way > 0 && going > 0.3 && p < part.was - 0.5, reach = (stride * duty) / 2, stands = p < duty, u = stands ? p / duty : (p - duty) / (1 - duty);
       const dx = stands ? reach * (1 - 2 * u) : reach * (2 * u * u * (3 - 2 * u) - 1), lift = stands ? 0 : (0.13 + 0.05 * trot) * sin(PI * u);
+      part.was = p;
+      if (fell) falls.push([part.kind === "fore" ? 0.9 : 0.7, horse.side]);
       // At rest every foot is under its joint, and one hind foot takes it easy.
       const rest = (part.kind === "hind" ? -0.04 : 0.02) + 0.05 * part.e * horse.side;
       step(part, dx * going + rest * (1 - going * 0.7) - 0.07 * low, lift * going, bob);
@@ -250,6 +253,7 @@ export function teamModel(scene) {
       group.updateMatrixWorld(true);
       return yaw;
     },
+    get falls() { return falls.splice(0); },
     // Where the eye of the driver is.
     eye: () => eye.set(EYE[0], EYE[2], -EYE[1]).applyMatrix4(wagon.matrixWorld),
   };

@@ -7,9 +7,30 @@ const number = (n) => Math.round(n).toLocaleString("en-US");
 const many = (uses) => uses.map((u) => (u === "siding" ? u : u + "s")).join(", ").replace(/^./, (c) => c.toUpperCase());
 const button = (act, text) => `<button type="button" class="act" data-act="${act}">${text}</button>`;
 
+// Whether somebody wrote it down at the time, or we made it up, or reckoned it from the rest.
+const marks = { known: "Known", supposed: "Supposed", reckoned: "Worked out" };
+export const mark = (kind) => `<span class="mark ${kind}">${marks[kind]}</span>`;
+const paper = "https://www.loc.gov/resource/sn83045610/";
+
 const inches = (n) => [Math.floor(n / 12) && `${Math.floor(n / 12)} ft`, n % 12 && `${n % 12} in`].filter(Boolean).join(" ");
 
-export function billPages(bill, taken, now = WALK, site = null) {
+// What happened on which day, for the order book: [date, what, mark].
+function daybook({ data, job }) {
+  const { works, sources } = data;
+  return [
+    [decimal(data.ordered), "The order comes to the mill.", "supposed"],
+    [decimal(data.sawn), "All of it is sawn and lies on the wharf.", "supposed"],
+    [job.dates.haul, "The first wagon goes up the hill.", "supposed"],
+    [job.dates.frame, "The first sill is laid.", "supposed"],
+    [decimal("1878-06-04"), `“The foundations are set, and framing commenced.” ${link(sources[0].url, "Daily Intelligencer")}`, "known"],
+    [decimal(works.ready), `Windows and doors are ready at ${works.name}.`, "supposed"],
+    [job.loadDays.at(-1), `The last of ${job.loads.length} loads.`, "supposed"],
+    [job.days.at(-1), "The house is finished.", "supposed"],
+  ].sort((a, b) => a[0] - b[0]);
+}
+const iso = (year) => { const d = new Date(`${day(year + 1e-5)} UTC`); return d.toISOString().slice(0, 10); };
+
+export function billPages(bill, taken, now = WALK, site = null, sure = false) {
   const { data, lines, done, next, stacked, tallied, asked, job } = bill, { works } = data, started = lines.some((q) => q.have);
   const state = !next ? `<strong>Filled.</strong> The crew had the whole lot sawn by ${day(decimal(data.sawn))}.`
     : taken ? `<strong>In the saws.</strong> ${done} of ${lines.length} sizes are done. The mill saws a few pieces of each while you are here, and the crew sees to the rest of the lot.`
@@ -17,6 +38,7 @@ export function billPages(bill, taken, now = WALK, site = null) {
     : `The mill saws a few pieces of each size while you are here, and the crew sees to the rest of the lot. Taking it moves the date to ${day(decimal(data.ordered))}.`;
   const gone = job.gone(job.hauled + job.carried), away = gone.reduce((a, b) => a + b, 0);
   const yard = !stacked.length ? "" : away === bill.pieces ? "The wagons have taken all of it to the lot." : away ? `${number(away)} pieces have gone to the lot, ${number(tallied - away)} lie on the wharf, at the east end of the mill.` : tallied === bill.pieces ? `All of it lies on the wharf, at the east end of the mill, sorted by size.` : `${number(tallied)} of ${number(bill.pieces)} pieces lie on the wharf, at the east end of the mill.`;
+  const back = job.own || started ? button("anew", sure ? "Really forget all of it?" : "Give the order back") : "";
   const acts = !next ? "" : taken ? button("rest", "Leave the rest to the crew") + button("aside", "Lay it aside") : button("take", started ? "Go on with it" : "Take the order");
   const see = tallied > away ? button("pile", "Go to the pile") : "";
   const ready = decimal(works.ready), list = !asked ? "The list has not gone out yet." : now < ready ? `<strong>Sent.</strong> They will be ready by ${day(ready)}.` : job.done ? "<strong>All set in place.</strong>" : "<strong>Ready.</strong> They come to the lot when the carpenters want them.";
@@ -24,22 +46,23 @@ export function billPages(bill, taken, now = WALK, site = null) {
     q.have >= q.want ? (gone[q.at] === q.lot ? "at the lot" : "stacked") : taken && q.have ? `${q.have} of ${q.want}` : ""];
   // The house itself.
   const stage = job.stageAt(), from = (i) => (i ? job.stages[i - 1].to : 0);
-  const built = job.done ? `<strong>Finished</strong> on ${job.finished}.`
-    : !stacked.length ? "The foundation is set. Lumber has to lie on the wharf before the wagons can go."
+  const built = !job.own ? `Nobody has brought lumber for it, so the crew sees to everything. The framing begins on ${day(job.dates.frame)}, and the house is finished on ${job.finished}. If you take the order, it waits for you.`
+    : job.done ? `<strong>Finished</strong> on ${job.finished}.`
     : !job.sent ? `The foundation is set. ${tallied === bill.pieces ? "The lumber" : "What there is of the lumber"} can go up the hill to it, in ${job.loads.length} loads when it is all there.`
     : `${job.hauled} of ${job.loads.length} loads are there. ${reason(job) ? `<strong>Waiting.</strong> ${reason(job)}` : `The carpenters are at the ${stage.name}. They go on while you are there, and E beside the house gives you the hammer.`}`;
   const deeds = [
     stacked.length && (!job.sent || job.driven) && job.hauled < job.loads.length ? button("send", job.driven ? "Leave the hauling to the crew" : "Send the wagons") : "",
     stacked.length && job.hauled < job.loads.length && !job.driven ? button("drive", "Drive a load yourself") : "",
-    stacked.length ? button("house", "Go to the lot") : "",
+    button("house", "Go to the lot"),
+    !job.own || job.done ? button("rise", "See it go up") : "",
     job.sent && !job.done ? button("finish", "Leave the rest to the crew") : "",
     site?.mine && !job.done ? button("crew", "Give back the hammer") : "",
   ].join("");
-  const rows = job.stages.map(({ name, to }, i) => { const n = to - from(i), some = Math.max(0, Math.min(n, job.up - from(i))); return [`${number(n)}`, name.replace(/^./, (c) => c.toUpperCase()), some === n ? "done" : some ? number(some) : ""]; });
+  const rows = job.stages.map(({ name, to }, i) => { const n = to - from(i), some = Math.max(0, Math.min(n, (job.own ? job.up : job.shown(now).up) - from(i))); return [`${number(n)}`, name.replace(/^./, (c) => c.toUpperCase()), some === n ? "done" : some ? number(some) : ""]; });
   return bind([
     ["bill", "Bill of lumber", `
       <p>For ${data.name} on Fourth Street, two storeys, ${data.house.wide} by ${data.house.long} feet, with an ell of ${data.house.ell} feet.</p>
-      <p>${state} ${yard}</p><p class="acts">${acts}${see}</p>
+      <p>${state} ${yard}</p><p class="acts">${acts}${see}${back}</p>
       ${table(["Pieces", "Inches", "Long", "For", "Sawn"], lines.map(row), "bill")}
       <p>${number(bill.pieces)} pieces, ${number(bill.feet)} board feet.</p>`],
     ["works", "Sash and doors", `
@@ -49,23 +72,33 @@ export function billPages(bill, taken, now = WALK, site = null) {
     ["house", "The house", `
       <p>${built}</p><p class="acts">${deeds}</p>
       ${table(["Pieces", "In this order", "Up"], rows, "bill")}`],
+    ["days", "Day by day", `
+      <p>A date leads to the lot on that day.</p>
+      ${table(["Day", "What happens", ""], daybook(bill).map(([at, what, kind]) => [button(`day-${iso(at)}`, day(at).replace(/ \d+$/, "")), what, mark(kind)]), "ledger")}
+      <p>The house stands until the maps of 1884 show another record on this lot. No work is done on Sundays.</p>`],
     ["about", "What we know, and what we supposed", `
       <p class="modern">This page is written today. No bill for this house is known.</p>
-      <h4>From sources</h4>
       ${data.sources.map((s) => `<p>“${s.words}” ${link(s.url, s.what)}.</p>`).join("")}
       <p>“${works.source.words}.” ${link(works.source.url, works.source.what)}.</p>
-      <p>The form of the bill, with number, size and length of the pieces, follows one that was printed in Seattle in July 1879. ${link("https://www.loc.gov/resource/sn83045610/1879-07-29/ed-1/?sp=3", "Daily Intelligencer, July 29, 1879, p. 3")}. That one asks for shingles apart from the lumber, and so do we.</p>
-      <h4>Supposed</h4>
-      <p>That this mill sawed the lumber, on which days, and that the house had a frame of studs. The paper calls it a <em>box</em>. That may mean its plain shape, or walls of upright planks without studs, which would make another bill. We took the first, because the paper speaks of framing.</p>
-      <p>The plan, the height of the rooms, the doors, windows and roof, and the place of every stick. They follow the common practice of the time.</p>
-      <p>That Miller’s windows and doors came from ${works.name}, how many there were, and when they were ready. Which lot was Miller’s: we chose one near Marion Street that was free in 1878 and where the maps from 1884 on show a house of about this size. How many carpenters there were, in what order they worked, and that the house was finished on ${job.finished}. The foundation, the chimney, the shingles, and the steps before the doors. Where the lumber lay on the wharf and how it was stacked.</p>
-      <h4>Worked out</h4>
-      <p>We drew the frame stick by stick and cut the sticks from the lengths on this bill. Of the boards one in twenty is spare.</p>
-      <h4>Asked of others</h4>
-      <p>${data.elsewhere.join(". ")}.</p>
+      ${table(["", "", ""], [
+        ["The house", "Its owner, its street, two storeys, its length and width, and that the framing had begun by 4 June.", mark("known")],
+        ["The frame", "That it had one of studs. The paper calls the house a <em>box</em>. That may mean its plain shape, or walls of upright planks without studs. We took the first, because the paper speaks of framing.", mark("supposed")],
+        ["The plan", "The height of the rooms, the doors, windows and roof, and the place of every stick. They follow the common practice of the time.", mark("supposed")],
+        ["The lot", "Which one was Miller’s. We chose one near Marion Street that was free in 1878 and where the maps from 1884 on show a house of about this size.", mark("supposed")],
+        ["The mill", "That this mill sawed the lumber, and on which days.", mark("supposed")],
+        ["The bill", `The number, size and length of the pieces, from our frame. One board in twenty is spare. The form follows a ${link(paper + "1879-07-29/ed-1/?sp=3", "bill printed in Seattle in July 1879")}, which also asks for shingles apart.`, mark("reckoned")],
+        ["Sash and doors", `That ${works.name} made and sold them.`, mark("known")],
+        ["", "That Miller’s came from there, how many there were, and when they were ready.", mark("supposed")],
+        ["The pile", "Where the lumber lay on the wharf and how it was stacked.", mark("supposed")],
+        ["The wagon", `Its form, its two horses and what they can pull, and ${job.loads.length} loads of up to 640 board feet.`, mark("supposed")],
+        ["The hills", "How steep each street is, from the ground of this model. No survey of 1878 lies behind it.", mark("reckoned")],
+        ["The work", `How many carpenters there were, in what order they worked, and that they were done on ${job.finished}.`, mark("supposed")],
+        ["By others", `${data.elsewhere.join(". ")}. The foundation of field stone, the chimney, and the steps before the doors.`, mark("supposed")],
+        ["The sounds", "Hooves, wheels, saws and hammers are computed. None is a recording.", mark("supposed")],
+      ], "ledger")}
       <p>${kbd("U")} puts the paper away.</p>`],
   ]);
 }
-export const billBook = (bill, taken, act, now, site) => ({
-  key: `bill-${bill.id}`, cloth: "#5a4a35", title: `Bill of lumber for ${bill.data.name}`, fresh: true, act, pages: () => billPages(bill, taken, now, site),
+export const billBook = (bill, taken, act, now, site, sure) => ({
+  key: `bill-${bill.id}`, cloth: "#5a4a35", title: `Bill of lumber for ${bill.data.name}`, fresh: true, act, pages: () => billPages(bill, taken, now, site, sure),
 });
