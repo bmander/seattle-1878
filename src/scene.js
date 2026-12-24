@@ -382,10 +382,14 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   const depths = off("depth") ? null : depthFirst(scene, material);
   let shared = false;
   function renderWorld(eye) {
+    // Three.js blends the samples of the edges at the end of every pass. Only the last needs it.
+    const surface = renderer.getRenderTarget(), { samples } = surface;
+    if (!off("samples")) surface.samples = 0;
     landscape(renderer, eye, shared);
     renderer.autoClear = false;
     // The mirror of the bay is too small to gain by it.
     if (eye === camera) depths?.(renderer, eye);
+    surface.samples = samples;
     renderer.render(scene, eye);
     renderer.autoClear = true;
   }
