@@ -147,7 +147,7 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     if (down && id === "manual") return book();
     if (down && id === "leave") return climbDown();
     // Between two tracks a car can change over only where they come together.
-    if (down && id === "ends") {
+    if (down && (id === "ends" || id === "turn")) {
       const [low, high] = traffic.extent(aboard);
       if ([low, (low + high) / 2, high].some((s) => route.gap(s) > 0.3)) return say("There is no crossover here. Run on to the end of the double track.");
     }

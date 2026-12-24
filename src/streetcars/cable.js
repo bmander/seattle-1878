@@ -109,7 +109,7 @@ export class CableCar {
 
   // Metres from the grip to the next place without a rope the way that she looks, and how
   // long that is. Under 0 the grip is in it. The end of the line is such a place too.
-  ahead() {
+  nextGap() {
     const { route, way, gripAt } = this;
     let best = { far: Infinity, long: 0, end: false };
     for (const { from, to } of this.gaps) {
@@ -127,7 +127,7 @@ export class CableCar {
   // Whether the rope runs high enough here for the jaws to take it.
   inReach() {
     const { route, way, gripAt } = this;
-    if (this.ahead().far <= 0) return false;
+    if (this.nextGap().far <= 0) return false;
     if (!route.loop && (way > 0 ? gripAt : route.length - gripAt) < REACH + this.length) return true;
     return this.gaps.some(({ from, to }) => {
       let past = way > 0 ? gripAt - to : from - gripAt;
@@ -149,7 +149,7 @@ export class CableCar {
     if (id === "hook") {
       if (this.caught) return "The rope is in the jaws.";
       if (!stands) return "Only at a stand.";
-      if (this.ahead().far <= 0) return "There is no rope to lift here. She has to be pushed. (P)";
+      if (this.nextGap().far <= 0) return "There is no rope to lift here. She has to be pushed. (P)";
       if (ctl.grip >= OPEN) return "Open the jaws first. Lever right forward. (↓)";
       this.hooking ||= 4;
       return "The conductor fishes for the rope with the hook.";
@@ -222,7 +222,7 @@ export class CableCar {
     // The lever moves faster than the jaws. Its rods and springs give.
     const to = this.strand ? max(ctl.grip, 0.75) : ctl.grip;
     this.bite += (to - this.bite) * (1 - exp(-dt * 9));
-    const gap = this.ahead();
+    const gap = this.nextGap();
     if (this.caught && this.bite < OPEN) {
       this.caught = this.locked = false;
       this.say("drop");
@@ -382,7 +382,7 @@ export class CableCar {
   crew(dt, { stop = Infinity } = {}) {
     if (this.wrecked) return this.secure();
     const { ctl, way, bounds: [low, high] } = this, M = this.mass, h = (this.hand ??= { calm: 0 });
-    const v = this.v * way, gap = this.ahead(), pull = this.hill() * way; // the hill, forward
+    const v = this.v * way, gap = this.nextGap(), pull = this.hill() * way; // the hill, forward
     let room = min(stop, way > 0 ? high - this.s : this.s - low) - 0.6;
     // She does not stand where there is no rope, unless it is the end of the line.
     const over = gap.far + gap.long + 1;
@@ -444,7 +444,7 @@ export class CableCar {
   }
 
   gauges() {
-    const gap = this.ahead(), slope = this.climb, { heat } = this;
+    const gap = this.nextGap(), slope = this.climb, { heat } = this;
     return [
       ["speed", "Speed, by eye", abs(this.v) < 0.05 ? "standing" : `${abs(this.v * MPH).toFixed(1)} mph`],
       ["rope", "Rope", this.strand ? "caught!" : this.rope < 0.05 ? "stopped" : !this.caught ? "in the slot" : this.locked ? "held" : this.bite > BITE + 0.02 ? "slipping" : "loose"],
@@ -456,7 +456,7 @@ export class CableCar {
   }
   advice() {
     if (this.wrecked) return "";
-    const { ctl, way } = this, v = this.v * way, gap = this.ahead(), slope = this.climb, [low, high] = this.bounds;
+    const { ctl, way } = this, v = this.v * way, gap = this.nextGap(), slope = this.climb, [low, high] = this.bounds;
     const room = way > 0 ? high - this.s : this.s - low, left = way > 0 ? this.route.length - this.s : this.s, end = !this.route.loop && left < 25;
     const far = (m) => `${max(5, Math.round(m / YARD / 5) * 5)} yards`;
     if (this.strand) return ctl.halt ? (this.rope > 0.1 ? "The power house has the signal. Hold on, and all brakes." : "The rope stands. They are cutting the strand away.") : "A strand holds the grip. Have the rope stopped. (2)";
