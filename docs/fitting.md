@@ -58,6 +58,8 @@ AV and AG moved about 5 m each, with their lenses 2% wider. `python3 -m seattle.
 
 **Commercial Street in 1865.** `data/later/records/landmarks-early.json` holds what stands in the foreground of [AV](http://127.0.0.1:3000/?photo=AV) and was gone before the 1880s: the wagon shop, the house of Thomas Mercer, Joseph Williamson, Welch & Greenfield and the house behind them, the shed and balcony beside the store of S. B. Hinds, and Sires’ Hotel. A shop with a false front of about 1868 is in AG and AH. The names come from the [numbered key](https://pauldorpat.com/wp-content/uploads/2018/02/CLIP-Sammis-Legend-WEB-copy.jpg) to AV. The models are in `src/later/landmarks/commercial-1865.js`. The two photographs make the row about 4 m longer than the ground between the livery and S405, so the shops are set a little closer together than they measure. The place of the hotel can be 10 m out. The store of Hinds is taken to be S139 and the bakery and saloon to be S405, from their measures. The steep roof of S139 is measured in AV.
 
+**Yesler’s cookhouse.** The same file has the cookhouse, the house of E. A. Clark, the low house beyond it and the store to the north, from [DE](http://127.0.0.1:3000/?photo=DE). No map has them. The place is from documents and the scale from a newspaper of 1866, as [the chapter](research/yesler-cookhouse.md) explains.
+
 **Commercial Street between Washington and Main.** Errors are RMS at 900 px. The last column uses cameras fitted without the building.
 
 | Site | Along the street, m | Photographs | Error, px | Cameras from neighbours, px |

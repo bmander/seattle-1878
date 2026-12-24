@@ -42,7 +42,8 @@ export const CELL = 200;
 export function floors(terrain, under) {
   const land = terrain.outland;
   return (x, y, year) => {
-    let z = (year && under?.(x, y, year)) ?? null;
+    // Year 0 is a house older than the walk, on the ground of 1878.
+    let z = year ? under?.(x, y, year) ?? null : null;
     if (z !== null) return z;
     if (!land?.beyond(x, y)) z = terrain.height(x, y);
     if (!Number.isFinite(z)) z = land?.height(x, y);
