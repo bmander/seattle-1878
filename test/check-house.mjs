@@ -91,7 +91,7 @@ await check("lumber is on the wharf, at the lot or in the house", () => {
     assert(gone.every((n, i) => n >= stock[i] && stock[i] >= 0 && n <= bill.lines[i].lot));
     last = seen;
   }
-  assert.deepEqual(last, { hauled: job.loads.length, up: job.total });
+  assert.deepEqual(last, { hauled: job.loads.length, taken: job.loads.length, up: job.total });
   assert.deepEqual([job.shown(1878.33), job.shown(job.dates.until)].map((q) => q.up + q.hauled), [0, 0]);
   assert.equal(job.shown(1880).up, job.total);
 });
@@ -115,9 +115,9 @@ await check("the paper offers what can be done at the house", () => {
   const acts = (site) => [...page(site).matchAll(/data-act="(\w+)"/g)].map((q) => q[1]);
   assert.deepEqual(acts(), []);
   for (const q of bill.lines) bill.stack(q);
-  assert.deepEqual(acts(), ["send", "house"]);
+  assert.deepEqual(acts(), ["send", "drive", "house"]);
   bill.job.sent = true;
-  assert.deepEqual([acts(), acts({ mine: true })], [["house", "finish"], ["house", "finish", "crew"]]);
+  assert.deepEqual([acts(), acts({ mine: true })], [["drive", "house", "finish"], ["drive", "house", "finish", "crew"]]);
   bill.asked = true;
   go(bill.job);
   assert.deepEqual(acts(), ["house"]);

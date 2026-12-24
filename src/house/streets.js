@@ -55,8 +55,8 @@ export function streets({ origin: [ox, oy], angle }) {
   for (const name of up) for (let j = 0; j < 4; j++) block(name, `${name} & ${across[j]}`, `${name} & ${across[j + 1]}`);
   // From Front down Mill Street to the wharf, up the lane, round the stacks and back.
   const home = "Front & James", [fx, fy] = corner.get(home), mill = survey.roads.find((q) => q.name === "Mill").axis.find(([x, y]) => abs(x + 319.88) < 1 && abs(y + 612.43) < 1);
-  const front = [mix(fx, mill[0], CORNER / hypot(mill[0] - fx, mill[1] - fy)), mix(fy, mill[1], CORNER / hypot(mill[0] - fx, mill[1] - fy))], lane = (LANE[0] + LANE[1]) / 2 + 0.4;
-  leg("Mill", home, home, [front, [...mill, 4.6], wharf(150, -17.4, 30), wharf(lane, -17.4, 5), wharf(lane, 16.05, 3.5), wharf(88, 16.05, 4), wharf(88, 5, 4), wharf(75, 5, 4.5), wharf(75, -16.2, 5), wharf(150, -16.2, 30), [...mill, 4.6], front]);
+  const front = [mix(fx, mill[0], CORNER / hypot(mill[0] - fx, mill[1] - fy)), mix(fy, mill[1], CORNER / hypot(mill[0] - fx, mill[1] - fy))], lane = (LANE[0] + LANE[1]) / 2 + 0.44;
+  leg("Mill", home, home, [front, [...mill, 4.6], wharf(150, -17.4, 30), wharf(lane, -17.4, 5), wharf(lane, 16.05, 2.6), wharf(88, 16.05, 4), wharf(88, 5, 4), wharf(75, 5, 4.5), wharf(75, -16.2, 5), wharf(150, -16.2, 30), [...mill, 4.6], front]);
   const yard = legs.at(-1);
 
   // The ways out of a corner for whoever comes by a leg, from left to right.
