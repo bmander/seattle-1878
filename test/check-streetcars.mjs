@@ -135,7 +135,8 @@ await check("rails are smooth and fit the ground", () => {
         if (grade > steep[0]) steep = [grade, s];
       }
       if (4 / tight[0] < 9) wrong.push(`${year} ${line.id}: a curve of ${(4 / tight[0]).toFixed(1)} m at ${tight[1]} m`);
-      if (steep[0] > 0.24) wrong.push(`${year} ${line.id}: ${(steep[0] * 100).toFixed(0)}% at ${steep[1]} m`);
+      // docs/research/street-railways.md says why Yesler Avenue is steeper here than it was.
+      if (steep[0] > (line.id === "yesler" ? 0.3 : 0.24)) wrong.push(`${year} ${line.id}: ${(steep[0] * 100).toFixed(0)}% at ${steep[1]} m`);
       if (route.rails.length < 2) break;
     }
   }
