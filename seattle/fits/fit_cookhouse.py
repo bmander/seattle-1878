@@ -16,7 +16,8 @@ second lot south of Mill, and Greg Lange confirmed it (see the article). The fou
 60 feet each: from the south line of Mill the maps of 1888 and 1893 have walls at 55 and 73 to 74 m.
 
 Pixels are those of the scan, 1200 x 826. The print of the University of Washington (SEA1352) shows
-more on both sides. `wide` turns a pixel of it into one of the scan, to 0.9 px.
+more on both sides. `wide` turns a pixel of it into one of the scan, to 0.9 px. A third print, in an album of
+Thomas Prosch (PSE051), shows still more. Its sky is painted over the upper floor of the house to the south.
 """
 import json
 import sys
@@ -121,10 +122,10 @@ def scene(at, s):
 
 
 WORDS = dict(
-    title='Yesler’s cookhouse · Commercial Street', dated='probably 1859 or 1860', library='UW Libraries, SEA1352 · from Paul Dorpat',
+    title='Yesler’s cookhouse · Commercial Street', dated='about 1860', library='UW Libraries, SEA1352 · from Paul Dorpat',
     notes='Henry Yesler built the cookhouse of hewn logs in the winter of 1852–53, for the men of his steam mill. It was also a courthouse, a church, a hotel and a refuge. '
           'It came down in July 1866. This is its only known photograph. Paul Dorpat takes it for the work of E. A. Clark, who lived in the house beside it and died in April 1860. '
-          'The library writes 1866. Most of the people here are Native, and perhaps worked for Yesler. None is named. '
+          'Thomas Prosch dates it 1860 in his album, and the library writes 1866 on this print. Most of the people here are Native, and perhaps worked for Yesler. None is named. '
           'The print has been retouched. The place follows Hanford and Greg Lange, the second lot south of Mill, good to a few metres. The model was measured from this picture, so it fits by itself.')
 
 

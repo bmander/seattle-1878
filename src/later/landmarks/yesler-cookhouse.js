@@ -169,7 +169,7 @@ register("low-house-1860", (kit, record, { q: { w, d } }) => {
 });
 
 // North of the gap. The photograph has the end of a high awning, a stage and two thick posts,
-// an engraving after it or after another like it the corner of a clapboard wall and a brace.
+// the print in the Prosch album the corner of a clapboard wall, an engraving a brace.
 register("awning-store-1860", (kit, record, { q: { w, d } }) => {
   const [a, b, c, e] = rect(w, d), front = 5.6, high = 4.5, rise = 1.0, f = a[1] - 2.6, side = wood(kit, "weathered");
   kit.wall(a, b, front, wood(kit, "white", { corners: true }));
