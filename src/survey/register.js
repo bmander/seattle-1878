@@ -1,12 +1,13 @@
 // The building register: every building of 1878 on the Sanborn maps, with its evidence. A page of
 // its own, register.html. ?site= opens it at one building.
 import {sites as fitSites} from "./fitGeometry.js";
-import { gunzipSync } from "fflate";
+import { bytes } from "../bytes.js";
 import L from "leaflet";
 import { evidence } from "./buildings.js";
 import { researchFor, histories } from "./research.js";
 import { chapter, sourceLink } from "./researchPanel.js";
 import { fromScene } from "../coords.js";
+import { ALL, ARCHIVE, LOCAL, credits, editions } from "./sanborn.js";
 
 const $=id=>document.getElementById(id);
 const palette={control:"#00605f",estimate:"#6243b4",review:"#af381e"};
@@ -26,18 +27,20 @@ const walk=query=>{location.href="./?"+new URLSearchParams(query)};
 const photo=(q,mark,site)=>walk({photo:q.letter,...(mark&&{mark}),outline:site.id});
 
 const corner=(z,x,y)=>L.CRS.EPSG3857.pointToLatLng(L.point(x*256,y*256),z);
-const bounds=L.latLngBounds(corner(16,10496,22886),corner(16,10499,22890));
-const credits='Historical maps via <a href="https://bmander.com/seamap" target="_blank" rel="noopener">bmander.com/seamap</a>';
+const around=(z,{west,east,north,south},inset=0)=>L.latLngBounds(corner(z,west+inset,north+inset),corner(z,east-inset,south-inset));
+const bounds=around(16,ALL);
 function sheets(atlas){
+  const attribution=`<a href="${credits.url}" target="_blank" rel="noopener">${credits.text}</a>`;
+  for(const year of editions)$("edition").add(new Option("Sanborn map of "+year,year));
   let shown=[];
   function draw(){
     const year=$("edition").value,options={bounds,noWrap:true,keepBuffer:0};
     for(const layer of shown)layer.remove();
     // The overview comes with the walk, closer views from the archive.
     shown=[
-      L.tileLayer(`survey/${year}/16/{x}/{y}.png`,{...options,attribution:credits,minNativeZoom:16,maxNativeZoom:16}),
-      L.tileLayer(`survey/${year}/17/{x}/{y}.png`,{...options,bounds:L.latLngBounds(corner(17,20993.001,45772.001),corner(17,20996.999,45778.999)),minZoom:17,maxNativeZoom:17,maxZoom:19}),
-      L.tileLayer(`https://storage.googleapis.com/seatimemap/${year}/{z}/{x}/{y}.png`,{...options,minZoom:18,maxZoom:19}),
+      L.tileLayer(`survey/${year}/16/{x}/{y}.png`,{...options,attribution,minNativeZoom:16,maxNativeZoom:16}),
+      L.tileLayer(`survey/${year}/17/{x}/{y}.png`,{...options,bounds:around(17,LOCAL,.001),minZoom:17,maxNativeZoom:17,maxZoom:19}),
+      L.tileLayer(`${ARCHIVE}${year}/{z}/{x}/{y}.png`,{...options,minZoom:18,maxZoom:19}),
     ].map(layer=>layer.addTo(atlas));
   }
   $("edition").onchange=draw;
@@ -186,11 +189,7 @@ function register(atlas,city){
 }
 
 async function start(){
-  const reply=await fetch("coast/index.gz");
-  if(!reply.ok)throw Error("coast/index.gz "+reply.status);
-  const data=new Uint8Array(await reply.arrayBuffer());
-  // Some servers have already unpacked it.
-  const city=JSON.parse(new TextDecoder().decode(data[0]===31 ? gunzipSync(data) : data));
+  const city=JSON.parse(new TextDecoder().decode(await bytes("coast/index.gz")));
   const atlas=L.map("sites",{zoomSnap:.125,zoomDelta:.75,minZoom:14.5,maxZoom:19,attributionControl:false,maxBounds:bounds.pad(.12)});
   L.control.attribution({prefix:false}).addTo(atlas);
   L.control.scale({imperial:false,maxWidth:90}).addTo(atlas);

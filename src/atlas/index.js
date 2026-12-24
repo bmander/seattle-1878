@@ -2,23 +2,26 @@
 // date of the walk, and whatever one picks says what it is and takes one there.
 import corners from "../../public/survey/corners.json" with { type: "json" };
 import { during } from "../approach.js";
-import { stands } from "../footprints.js";
+import { boxOf, stands } from "../footprints.js";
+import { make } from "../machinery/hands.js";
 import { findPlace, landmarks, placeNames } from "../places.js";
 import { evidence as found } from "../survey/buildings.js";
-import { sightThumb } from "../survey/inspector.js";
+import { lifeOf, sightThumb } from "../survey/inspector.js";
+import { heading } from "../survey/photoGeometry.js";
 import { dates, researchPanel } from "../survey/researchPanel.js";
+import { credits, editions } from "../survey/sanborn.js";
 import { listed } from "../survey/sightedBy.js";
 import { sightingsOf } from "../survey/sightings.js";
-import { FIRST, LAST, lifeWords } from "../time.js";
-import { credits, editions, loadGround } from "./sheets.js";
+import { FIRST, LAST, WALK, lifeWords } from "../time.js";
+import { loadGround } from "./sheets.js";
 import { evidence, townPainter } from "./town.js";
 import { MapView } from "./view.js";
 
 const $ = (id) => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
 function h(tag, more = {}, ...inside) {
-  const node = Object.assign(document.createElement(tag), more);
+  const node = make(tag, more, ...inside.flat().filter(Boolean));
   for (const [k, v] of Object.entries(more)) if (k.startsWith("aria-")) node.setAttribute(k, v);
-  node.append(...inside.flat().filter(Boolean));
   return node;
 }
 const plain = (text) => text.toLowerCase().replaceAll("&", "and").replaceAll("’", "'");
@@ -27,22 +30,20 @@ const TOWN = [-560, -930, 120, 620];
 
 // `town()` gives the footprints and `plan()` the streets and wharves after 1878, null until they
 // are there. `site(id)` gives a building as the inspector knows it, `corner(at, year)` the words
-// for a place. The rest takes one there: photo(i, mark, site), stand(place), visit(key), go(site, year),
-// step(at) and date(year), which hears of a new date when the map closes.
+// for a place. The rest takes one there: photo(i, mark, site), stand(place, year), visit(key, year),
+// go(site, year), step(at, yaw, year) and date(year), which hears of a new date when the map closes.
 export function townMap({ city, photos, town, plan, site: siteOf, corner, photo, stand, visit, go, step, date }) {
   const dialog = $("atlas"), panel = $("mapFound"), seek = $("seek"), hits = $("seekHits"), tip = $("mapTip"), layers = $("mapLayers"), slider = $("mapYear");
-  let ground = null, painter, drawn, began, ending = null;
-  const view = new MapView($("plan"), { paint: (g, v) => painter.paint(g, v), hover, pick });
-  const show = () => painter.show;
+  let ground = null, painter, keys, began, ending = null;
+  // What to show and what is chosen, for the painter.
+  const show = { photos: true, names: true, evidence: false, rights: false, paper: null, year: WALK, pool: photos, site: null, lit: null, bright: null, spot: null, here: null, ray: null };
+  const view = new MapView($("plan"), { paint: (g, v, now) => painter.paint(g, v, now), hover, pick });
+  renew();
   loadGround().then((g) => { ground = g; view.draw(); }, (error) => console.error(error));
 
   function renew() {
-    const now = plan();
-    if (painter && drawn === now) return;
-    const old = painter?.show;
-    painter = townPainter({ city, town, plan: now, photos, ground: () => ground });
-    if (old) Object.assign(painter.show, old);
-    drawn = now;
+    painter = townPainter({ city, town, plan: plan(), ground: () => ground, show });
+    keys = null;
   }
   const wide = () => dialog.clientWidth > 820;
   // What the panel and the controls cover.
@@ -50,12 +51,9 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
     const open = !panel.hidden;
     return wide() ? [40, 90, open ? panel.offsetWidth + 40 : 40, 90] : [24, 80, 24, open ? panel.offsetHeight + 24 : 150];
   };
-  const bring = ([x, y], scale = Math.max(view.scale, 1.1)) => {
-    const [l, t, r, b] = margins();
-    view.fly({ x: x + (r - l) / 2 / scale, y: y + (t - b) / 2 / scale, scale });
-  };
+  const bring = ([x, y]) => view.fly(view.frame([x, y, x, y], margins(), Math.max(view.scale, 1.1)));
   function year(value) {
-    show().year = value;
+    show.year = value;
     slider.value = value;
     $("mapDate").textContent = Math.floor(value + 1e-6);
     view.draw();
@@ -63,7 +61,7 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
 
   // ---- the panel
   function clear() {
-    Object.assign(show(), { site: null, spot: null, ray: null, bright: null, pool: photos });
+    Object.assign(show, { site: null, spot: null, ray: null, bright: null, pool: photos });
   }
   function open(name, ...inside) {
     const title = h("h2", { id: "foundName", tabIndex: -1 }, name), x = h("button", { className: "x", onclick: close, "aria-label": "Close" }, "×");
@@ -71,7 +69,7 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
     panel.hidden = false;
     dialog.classList.add("has");
     panel.scrollTop = 0;
-    if (document.activeElement === document.body || !dialog.contains(document.activeElement)) title.focus({ preventScroll: true });
+    if (!dialog.contains(document.activeElement)) title.focus({ preventScroll: true });
     view.draw();
   }
   function close() {
@@ -83,69 +81,61 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
   }
   const row = (...buttons) => h("div", { className: "deeds" }, buttons);
   const button = (text, onclick, main) => h("button", { className: main ? "main" : "", onclick }, text);
-  // Leave the map with something to do in the walk.
+  // Leave the map with something to do in the walk. It hears of the date if that has changed.
   function leave(act) {
     ending = act;
     dialog.close();
   }
   function shot(q, box, onclick) {
     const node = h("button", { className: "shot", onclick }, sightThumb(q, box && { box, lines: [] }), h("b", {}, dates(q)), h("small", {}, q.title));
-    node.onpointerenter = node.onfocus = () => { show().bright = q; view.draw(); };
+    node.onpointerenter = node.onfocus = () => { show.bright = q; view.draw(); };
     return node;
   }
   function building(id, from) {
     const place = town().byId(id), site = siteOf(id);
     if (!place || !site) return;
     clear();
-    if (!stands(place, show().year)) year(during(place, show().year));
-    show().site = id;
-    const life = site.later?.built ? site.later : site.life, words = life ? Object.values(lifeWords(life)).filter(Boolean).join(". ") : "";
+    if (!stands(place, show.year)) year(during(place, show.year));
+    show.site = id;
+    const life = lifeOf(site), words = life ? Object.values(lifeWords(life)).filter(Boolean).join(". ") : "";
     const boxes = new Map(sightingsOf(id).map((s) => [s.i, s.box])), all = [...listed(site).keys()].sort((a, b) => photos[a].when.best - photos[b].when.best);
-    if (all.length) show().pool = all.map((i) => photos[i]);
-    const { points, references } = found(site), more = all.slice(6), shots = h("div", { className: "shots" }, all.slice(0, 6).map((i) => shot(photos[i], boxes.get(i), () => leave(() => photo(i, null, site)))));
+    if (all.length) show.pool = all.map((i) => photos[i]);
+    const { points, references } = found(site), more = all.slice(6), thumb = (i) => shot(photos[i], boxes.get(i), () => leave(() => photo(i, null, site)));
+    const shots = h("div", { className: "shots" }, all.slice(0, 6).map(thumb));
     const rest = more.length > 0 && button(`Show ${more.length} more`, () => {
       rest.remove();
-      shots.append(...more.map((i) => shot(photos[i], boxes.get(i), () => leave(() => photo(i, null, site)))));
+      shots.append(...more.map(thumb));
     });
     const read = researchPanel(site, points, references, (i, mark) => leave(() => photo(i, mark, site)));
     read.removeAttribute("id");
-    open(site.name, words && h("p", { className: "life" }, words + "."), row(button("Go to this building", () => { const then = show().year; leave(() => go(site, then)); }, true)),
+    open(site.name, words && h("p", { className: "life" }, words + "."), row(button("Go to this building", () => { const then = show.year; leave(() => go(site, then)); }, true)),
       all.length > 0 && [h("h3", {}, all.length === 1 ? "Clearly seen in one photograph" : `Clearly seen in ${all.length} photographs`), shots, rest], read);
     if (!from) return bring(place.at);
     // Come from a photograph: the camera, the building and the line between them.
-    show().bright = from;
+    show.bright = from;
     const [x, y] = from.cam, [a, b] = place.at;
     view.jump(view.frame([Math.min(x, a) - 25, Math.min(y, b) - 25, Math.max(x, a) + 25, Math.max(y, b) + 25], margins()));
-    trace([x, y], [a, b]);
-  }
-  function trace(from, to) {
-    const ray = (show().ray = { from, to, t: matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0 }), start = performance.now();
-    const go = (now) => {
-      if (show().ray !== ray || ray.t === 1) return;
-      ray.t = Math.max(0, Math.min(1, (now - start) / 420));
-      view.now();
-      requestAnimationFrame(go);
-    };
-    requestAnimationFrame(go);
+    show.ray = { from: [x, y], to: [a, b], began: calm.matches ? -Infinity : performance.now() };
+    view.draw();
   }
   function print(q) {
     const i = photos.indexOf(q), enter = () => leave(() => photo(i, null, null)), image = h("img", { src: `survey/thumb/${q.letter}.jpg`, alt: "" });
     clear();
-    show().bright = q;
+    show.bright = q;
     image.onload = () => { image.onload = null; image.src = `survey/${q.j}.jpg`; };
     open(q.title, h("p", { className: "life" }, `${dates(q)}. ${corner(q.cam, q.when.best)}.`), h("button", { className: "big", onclick: enter, "aria-label": "Open the photograph" }, image),
-      row(button("Open the photograph", enter, true), button("Stand here", () => leave(() => step(q.cam, Math.atan2(q.axes[2][1], q.axes[2][0]), q.when.best)))), h("p", {}, q.notes));
+      row(button("Open the photograph", enter, true), button("Stand here", () => leave(() => step(q.cam, heading(q), q.when.best)))), h("p", {}, q.notes));
   }
   function several(all) {
     clear();
-    const xs = all.map((q) => q.cam[0]), ys = all.map((q) => q.cam[1]), box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    const box = boxOf(all.map((q) => q.cam));
     open(`${all.length} photographs`, h("p", { className: "life" }, "Taken close together."),
       Math.max(box[2] - box[0], box[3] - box[1]) > 6 && row(button("Come closer", () => { const to = view.frame(box, [110, 130, margins()[2] + 60, margins()[3] + 60], 5.5); view.fly({ ...to, scale: Math.max(to.scale, view.scale * 1.4) }); })),
       h("div", { className: "shots" }, [...all].sort((a, b) => a.when.best - b.when.best).map((q) => shot(q, null, () => print(q)))));
   }
   function spot(at, name, act) {
     clear();
-    show().spot = at;
+    show.spot = at;
     open(name, row(button("Go here", () => leave(act), true)));
   }
 
@@ -161,7 +151,7 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
       tip.style.left = Math.max(half, Math.min(view.wide - half, p[0])) + "px";
       tip.style.top = Math.max(44, p[1] - 14) + "px";
     }
-    if (show().lit !== id) (show().lit = id), view.draw();
+    if (show.lit !== id) (show.lit = id), view.draw();
   }
   function pick(p, touch) {
     hits.hidden = true;
@@ -170,21 +160,23 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
     if (hit.photos) return hit.photos.length === 1 ? print(hit.photos[0]) : several(hit.photos);
     if (hit.row) return building(hit.row.id);
     if (!painter.onDeck(hit.at) && (!ground || ground.water(...hit.at))) return close();
-    spot(hit.at, corner(hit.at, show().year), () => step(hit.at, null, show().year));
+    spot(hit.at, corner(hit.at, show.year), () => step(hit.at, null, show.year));
   }
 
   // ---- the search box
-  const places = placeNames.map(([key, name]) => ({ name, kind: "Place", at: findPlace(key, city).at, act: () => visit(key) }));
-  const stops = landmarks.map((place, i) => ({ name: place.name, kind: "On foot, stop " + (i + 1), at: place.at, act: () => stand(place) }));
+  const places = placeNames.map(([key, name]) => ({ name, kind: "Place", at: findPlace(key, city).at, act: (year) => visit(key, year) }));
+  const stops = landmarks.map((place, i) => ({ name: place.name, kind: "On foot, stop " + (i + 1), at: place.at, act: (year) => stand(place, year) }));
   const starts = (place) => ({ name: place.name, kind: place.kind, run() { spot(place.at, place.name, place.act); bring(place.at); } });
   function matches(q) {
-    const has = (text) => plain(text).includes(q), first = (a, b) => plain(b).startsWith(q) - plain(a).startsWith(q);
-    const houses = town().rows.filter((r) => (r.named && has(r.name)) || plain(r.id) === q)
-      .sort((a, b) => first(a.name, b.name) || sightingsOf(b.id).length - sightingsOf(a.id).length || a.name.localeCompare(b.name));
+    const has = (text) => plain(text).includes(q);
+    keys ??= town().rows.map(({ id, name, named }) => ({ id, name, plain: plain(name), code: plain(id), named }));
+    const houses = keys.filter((r) => (r.named && r.plain.includes(q)) || r.code === q)
+      .map((r) => ({ ...r, first: r.plain.startsWith(q), seen: sightingsOf(r.id).length }))
+      .sort((a, b) => b.first - a.first || b.seen - a.seen || a.name.localeCompare(b.name));
     return [
       ...houses.slice(0, 14).map((r) => ({ name: r.name, kind: "Building", run: () => building(r.id) })),
       ...[...stops, ...places].filter((p) => has(p.name)).slice(0, 8).map(starts),
-      ...corners.filter((c) => has(c.name)).slice(0, 6).map((c) => ({ name: c.name.replace("&", "and"), kind: "Corner", run() { spot(c.at, c.name.replace("&", "and"), () => step(c.at, null, show().year)); bring(c.at); } })),
+      ...corners.filter((c) => has(c.name)).slice(0, 6).map((c) => starts({ name: c.name.replace("&", "and"), kind: "Corner", at: c.at, act: () => step(c.at, null, show.year) })),
       ...photos.filter((q) => has(q.title)).slice(0, 5).map((q) => ({ name: q.title, kind: "Photograph", run() { print(q); bring(q.cam); } })),
     ];
   }
@@ -217,11 +209,11 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
   }
   $("layersButton").onclick = () => toggle(layers.hidden);
   for (const [id, key] of [["showPhotos", "photos"], ["showNames", "names"], ["showRights", "rights"], ["showEvidence", "evidence"]])
-    $(id).onchange = () => { show()[key] = $(id).checked; $("evidenceKey").hidden = !show().evidence; view.draw(); };
+    $(id).onchange = () => { show[key] = $(id).checked; $("evidenceKey").hidden = !show.evidence; view.draw(); };
   $("evidenceKey").prepend(...Object.values(evidence).map(([color, words]) => { const i = h("i"); i.style.background = color; return h("span", {}, i, words); }));
   $("papers").append(...[null, ...editions].map((edition) => {
     const input = h("input", { type: "radio", name: "paper", id: "paper" + (edition ?? "None"), checked: !edition });
-    input.onchange = () => { show().paper = edition; $("mapCredits").hidden = !edition; view.draw(); };
+    input.onchange = () => { show.paper = edition; $("mapCredits").hidden = !edition; view.draw(); };
     return h("label", {}, input, edition ? "Sanborn " + edition : "None");
   }));
   $("mapCredits").replaceChildren(h("a", { href: credits.url, target: "_blank", rel: "noopener" }, credits.text));
@@ -231,11 +223,11 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
   slider.max = LAST;
   slider.oninput = () => {
     year(+slider.value);
-    const chosen = show().site && town().byId(show().site);
-    if (chosen && !stands(chosen, show().year)) close();
+    const chosen = show.site && town().byId(show.site);
+    if (chosen && !stands(chosen, show.year)) close();
   };
   const whole = () => view.frame(TOWN, margins());
-  $("mapHere").onclick = () => bring([show().here.x, show().here.y]);
+  $("mapHere").onclick = () => bring([show.here.x, show.here.y]);
   $("mapWhole").onclick = () => view.fly(whole());
   $("mapIn").onclick = () => view.fly({ scale: view.scale * 1.6 });
   $("mapOut").onclick = () => view.fly({ scale: view.scale / 1.6 });
@@ -263,23 +255,26 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
     else close();
   });
   dialog.addEventListener("close", () => {
-    const act = ending;
+    const act = ending, year = show.year === began ? null : show.year;
     ending = null;
     tip.hidden = hits.hidden = true;
     toggle(false);
     view.stop();
-    if (show().year !== began) date(show().year);
-    act?.();
+    // Two pictures as large as the window would stay in memory.
+    view.canvas.width = 0;
+    painter.rest();
+    if (year) date(year);
+    act?.(year);
   });
 
   return {
     // `here` is where one stands, `site` the id of a building to show, and `from` the photograph it was seen in.
     open({ here, year: now, site, from }) {
-      renew();
-      const first = !show().here;
+      const first = !show.here;
       if (!dialog.open) dialog.showModal();
+      view.measure();
       close();
-      show().here = here;
+      show.here = here;
       year(now);
       if (first) {
         view.jump(whole());
@@ -288,7 +283,7 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
       }
       if (site) building(site, from);
       // A date that only the building asked for is not taken along.
-      began = show().year;
+      began = show.year;
       view.canvas.focus({ preventScroll: true });
     },
     // The later town has arrived.
@@ -296,8 +291,5 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
       renew();
       view.draw();
     },
-    get paper() { return painter?.show.paper; },
-    // For the checks of the page.
-    view, get show() { return show(); },
   };
 }

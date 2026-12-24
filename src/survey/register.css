@@ -31,7 +31,8 @@ button { cursor: pointer; border: 1px solid #fff3dc35; background: #101720; bord
 #siteFilters{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #siteFilters input, #siteFilters select{font:13px ui;background:#23313f;border:1px solid #ffffff35;color:#fff;border-radius:6px;padding:8px;min-width:0;width:100%}
 #findSite{grid-column:span 2}
-#siteKey, #results, #ledger .sources{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:9px}
+#siteKey, #results, #record .sources{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:9px}
+#record .sources{margin-top:6px}
 #siteKey button, #ledger #entries button{display:flex;align-items:center;text-align:left;gap:8px;background:transparent;border:0}
 #ledger #siteKey button{padding:2px;min-height:22px;font-size:12px}
 #ledger i{width:10px;height:10px;flex-shrink:0;display:inline-block}
@@ -51,7 +52,5 @@ button { cursor: pointer; border: 1px solid #fff3dc35; background: #101720; bord
 #record .walkSite:hover{background:#3a535d}
 #ledger .sources button{background:#355064;min-width:31px;border-radius:5px}
 #ledger .sources button:hover{background:#416c7d}
-#ledger .evidence{overflow-wrap:anywhere}
-#record .evidence{ margin-bottom: 0; color: #ffd697 }
-#record .sources{ margin-top: 6px }
+#record .evidence{overflow-wrap:anywhere;margin-bottom:0;color:var(--gold)}
 #record select{ max-width: 100% }

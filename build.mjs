@@ -10,7 +10,8 @@ import {
   writeFileSync as write,
 } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { gunzipSync, gzipSync } from "node:zlib";
+import { promisify } from "node:util";
+import { gunzipSync, gzip, gzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { marked } from "marked";
 import { camera, sites as fitSites, newDraft, validateDraft } from "./src/survey/fitGeometry.js";
@@ -128,8 +129,11 @@ write(dir + "later/ground.gz", ground);
     mkdir(name, { recursive: true });
     write(name + ".mjs", text);
     const { sightings } = await import(pathToFileURL(name + ".mjs"));
-    write(name + ".gz", gzipSync(JSON.stringify(await sightings(later.records, new Uint8Array(gunzipSync(ground)),
-      (file, data) => write(`${name}/${file}.gz`, gzipSync(data, { level: 9 })))), { level: 9 }));
+    // Other threads pack one photograph while the next is drawn.
+    const packing = [], keep = (file, data) => packing.push(promisify(gzip)(data, { level: 9 }).then((small) => write(`${name}/${file}.gz`, small)));
+    const list = await sightings(later.records, new Uint8Array(gunzipSync(ground)), keep);
+    await Promise.all(packing);
+    write(name + ".gz", gzipSync(JSON.stringify(list), { level: 9 }));
   }
   copy(name + ".gz", dir + "survey/sightings.gz");
   cpSync(name, dir + "survey/seen", { recursive: true });

@@ -1,7 +1,9 @@
 // Every building seen from above, with the years it stood: the town of 1878, the gables that
 // stood on South Second before it, and the later town. The map and approach.js ask here.
-import { called, footprint, frame } from "./later/plan.js";
+import { grid } from "./later/ground/plan.js";
+import { called, footprint, frame, named } from "./later/plan.js";
 import { lives } from "./lives.js";
+import { inside } from "./outskirts.js";
 import { onPoint } from "./peninsula.js";
 import { span } from "./time.js";
 
@@ -18,47 +20,38 @@ function slabs(record) {
       : corners.map(([i, j]) => [rect[0] + (i * rect[2]) / 2, rect[1] + (j * rect[3]) / 2]))).map(place));
 }
 
-// { id, name, from, to, shapes, box: [west, south, east, north] }. `named` says that the name is more than the kind.
-function row(id, name, named, [from, to], shapes, more) {
-  const box = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const [x, y] of shapes.flat()) box[0] = Math.min(box[0], x), box[1] = Math.min(box[1], y), box[2] = Math.max(box[2], x), box[3] = Math.max(box[3], y);
-  return { id, name, named, from, to, shapes, box, at: [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2], ...more };
-}
+export const boxOf = (points) => points.reduce(([l, b, r, t], [x, y]) => [Math.min(l, x), Math.min(b, y), Math.max(r, x), Math.max(t, y)], [Infinity, Infinity, -Infinity, -Infinity]);
+export const meets = (a, b) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
 export const stands = ({ from, to }, year) => from <= year && year < to;
-export const inside = (shape, x, y) => {
-  let odd = false;
-  for (let i = 0, j = shape.length - 1; i < shape.length; j = i++) {
-    const [a, b] = shape[i], [c, d] = shape[j];
-    if (b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a) odd = !odd;
-  }
-  return odd;
-};
+// The buildings of the walk of 1878, with the gables that stood on South Second before.
+export const sites1878 = (city) => [...city.inventory, ...city.place.millPhases.early].filter((s) => s.parts);
 
-const CELL = 60;
-export function footprints(city, records = []) {
-  const rows = [...city.inventory, ...city.place.millPhases.early].filter((s) => s.parts)
-    .map((s) => row(s.id, s.name, true, span(s.life), s.parts.map(slab), { stage: s.stage }));
-  for (const r of records) rows.push(row(r.id, called(r), !!r.name && !/^(Dwelling|Cottage|Tenement|Shed|Stable|Shop|Store|Outbuilding|Building|House)\b/.test(r.name), span(r), slabs(r), { stage: "later" }));
-  const ids = new Map(rows.map((r) => [r.id, r])), cells = new Map();
-  for (const r of rows)
-    for (let i = Math.floor(r.box[0] / CELL); i <= Math.floor(r.box[2] / CELL); i++)
-      for (let j = Math.floor(r.box[1] / CELL); j <= Math.floor(r.box[3] / CELL); j++) {
-        const key = i * 100003 + j;
-        (cells.get(key) ?? cells.set(key, []).get(key)).push(r);
-      }
+// { id, name, from, to, shapes, box: [west, south, east, north] }. `named` says that the name is more than the kind.
+function row(id, name, named, [from, to], shapes, stage) {
+  const box = boxOf(shapes.flat());
+  return { id, name, named, from, to, shapes, box, at: [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2], stage };
+}
+
+const CELL = 60; // metres
+// All of them, as a generator for spare.js or whole().
+export function* footprints(city, records = []) {
+  const rows = sites1878(city).map((s) => row(s.id, s.name, true, span(s.life), s.parts.map(slab), s.stage));
+  for (const [i, r] of records.entries()) {
+    rows.push(row(r.id, called(r), named(r), span(r), slabs(r), "later"));
+    if (i % 200 === 199) yield;
+  }
+  const ids = new Map(rows.map((r) => [r.id, r])), cells = grid(CELL);
+  for (const r of rows) cells.add(r, r.box);
   return {
     rows,
     byId: (id) => ids.get(id),
     // The building that stands at a place in a year.
-    at: (x, y, year) => cells.get(Math.floor(x / CELL) * 100003 + Math.floor(y / CELL))?.findLast((r) => stands(r, year) && r.shapes.some((s) => inside(s, x, y))),
+    at: (x, y, year) => cells.at(x, y).findLast((r) => stands(r, year) && r.shapes.some((s) => inside(x, y, s))),
     // Those that reach into a box in a year.
-    within([west, south, east, north], year) {
-      const found = new Set();
-      for (let i = Math.floor(west / CELL); i <= Math.floor(east / CELL); i++)
-        for (let j = Math.floor(south / CELL); j <= Math.floor(north / CELL); j++)
-          for (const r of cells.get(i * 100003 + j) ?? [])
-            if (stands(r, year) && r.box[0] <= east && r.box[2] >= west && r.box[1] <= north && r.box[3] >= south) found.add(r);
-      return [...found];
+    within(box, year) {
+      // Seen from afar, the box has more squares than there are with houses.
+      const [l, b, r, t] = box, many = ((r - l) * (t - b)) / CELL ** 2 > cells.cells.size;
+      return (many ? rows : cells.over(box)).filter((r) => stands(r, year) && meets(r.box, box));
     },
   };
 }
@@ -69,13 +62,12 @@ export function wharves(city, plan) {
     const [from, to] = thing ? lives.span(lives.number(thing)) : [-Infinity, Infinity];
     for (const shape of shapes) out.push({ shape, from, to });
   };
-  const { origin, angle, decks } = city.waterfront, c = Math.cos(angle), s = Math.sin(angle);
   const box = ([l, r, b, t]) => [[l, b], [r, b], [r, t], [l, t]], down = (rect) => box(rect).map((p) => onPoint(city.place, p));
   const run = ([a, b, , e, f, , right, left]) => {
     const long = Math.hypot(e - a, f - b), u = (e - a) / long, v = (f - b) / long;
     return [[a, b, right], [e, f, right], [e, f, left], [a, b, left]].map(([x, y, out]) => [x - v * out, y + u * out]);
   };
-  put("wharf:yesler", decks.map((shape) => shape.map(([u, v]) => [origin[0] + u * c - v * s, origin[1] + u * s + v * c])));
+  put("wharf:yesler", city.waterfront.decks.map((shape) => shape.map((p) => onPoint(city.waterfront, p))));
   put("wharf:commercial", city.wharves.decks.map(down));
   put("wharf:king", city.place.peninsula.decks.map(down));
   put("wharf:seneca", (city.strand?.decks ?? []).map(box));

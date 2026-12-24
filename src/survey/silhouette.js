@@ -148,6 +148,9 @@ export function edges({ cells, left, top, across, down, wide, high }) {
     .map((line) => straighten(line, 0.8).map(([x, y]) => [(left + x) / wide, (top + y) / high]));
 }
 
+// Closed lines as the path of an SVG so many units wide and high.
+export const pathOf = (lines, w, h = w) => lines.map((line) => "M" + line.map(([u, v]) => (w * u).toFixed(2) + " " + (h * v).toFixed(2)).join("L") + "Z").join("");
+
 // A ball around the faces, to pass by at once the photographs that look elsewhere.
 const balls = new WeakMap();
 function ball(faces) {

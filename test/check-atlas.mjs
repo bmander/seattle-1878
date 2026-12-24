@@ -3,8 +3,11 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { approach, during } from "../src/approach.js";
-import { footprints, inside, stands, wharves } from "../src/footprints.js";
+import { footprints, stands, wharves } from "../src/footprints.js";
 import { lives } from "../src/lives.js";
+import { inside } from "../src/outskirts.js";
+import { prominent } from "../src/places.js";
+import { whole } from "../src/spare.js";
 import { gather, modelNames } from "../src/later/bundle.mjs";
 import { loadSightings, sightingsOf } from "../src/survey/sightings.js";
 import { views } from "../src/survey/controls.js";
@@ -35,7 +38,7 @@ const unzip = (path) => gunzipSync(readFileSync(path)), json = (path) => JSON.pa
 }
 const city = json("public/coast/index.gz"), { records } = gather("data/later/records/", modelNames());
 lives.load(city);
-const town = footprints(city, records);
+const town = whole(footprints(city, records));
 {
   // Every photograph has its pixels, and they agree with the list of what it shows.
   loadSightings(json("dist/survey/sightings.gz"));
@@ -58,6 +61,7 @@ const town = footprints(city, records);
   const packed = unzip("dist/survey/seen/ground.gz"), start = packed.indexOf(10) + 1, parts = JSON.parse(packed.subarray(0, start));
   assert.equal(packed.length, start + parts.reduce((n, p) => n + p.wide * p.high, 0));
   assert.equal(new Set(town.rows.map((r) => r.id)).size, town.rows.length, "An id stands for one building");
+  for (const id of prominent) assert(town.byId(id)?.named, `${id} has no name for the map`);
   const hotel = town.byId("S141");
   assert.equal(town.at(hotel.shapes[0].reduce((s, p) => s + p[0] / 4, 0), hotel.shapes[0].reduce((s, p) => s + p[1] / 4, 0), WALK)?.id, "S141");
   assert(town.within(hotel.box, WALK).includes(hotel) && !town.within(hotel.box, 1890).includes(hotel));
@@ -84,7 +88,7 @@ const town = footprints(city, records);
   // Behind a house nobody stands when the other side is free.
   const box = (id, x) => ({ id, from: 0, to: 9999, at: [x, 0], box: [x - 5, -5, x + 5, 5], shapes: [[[x - 5, -5], [x + 5, -5], [x + 5, 5], [x - 5, 5]]] });
   const [a, b] = [box("a", 0), box("b", 12)], pair = { within: () => [a, b] };
-  assert(approach(a, { town: pair, roads: [[[12, -50], [12, 50]]], year: 1, good: () => true }).at[0] < 12 && inside(a.shapes[0], 1, 1));
+  assert(approach(a, { town: pair, roads: [[[12, -50], [12, 50]]], year: 1, good: () => true }).at[0] < 12 && inside(1, 1, a.shapes[0]));
   console.log("Found where to stand for", n, "buildings");
 }
 {

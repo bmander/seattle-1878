@@ -52,6 +52,8 @@ export const lifeOf = (r) => span(r);
 // The name of a building, or what it was.
 const words = { block: "business block", public: "public building", power: "power house", carbarn: "car barn", outhouse: "privy", boathouse: "boat house", boarding: "boarding house" };
 export const called = (r) => r.name || (words[r.kind] ?? r.kind).replace(/^./, (c) => c.toUpperCase());
+// Whether that says more than what it was.
+export const named = (r) => !!r.name && !/^(Dwelling|Cottage|Tenement|Shed|Stable|Shop|Store|Outbuilding|Building|House)\b/.test(r.name);
 
 // Rectangles [u, v, w, d] and polygons that a building stands on.
 export function footprint(r) {

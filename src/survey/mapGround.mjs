@@ -1,9 +1,10 @@
 // The ground of the map, seen from above and lit from the upper left. The build draws it from
 // the town of the walk: closely where the streets are, and roughly as far as the last suburb.
+import { SEA } from "../later/ground/base.js";
 import { WALK } from "../time.js";
+import { pack } from "./pointing.js";
 
-const SEA = -54.65;
-export const parts = [
+const parts = [
   { x: -5600, y: -5400, wide: 624, high: 568, step: 25 },
   { x: -1400, y: -3000, wide: 1000, high: 1400, step: 4 },
 ];
@@ -11,11 +12,8 @@ export const parts = [
 // A line of JSON with the parts, then one byte for every square, by rows from the upper left: 0 for
 // water, else how light the ground is.
 export function ground(world) {
-  const sheets = world.sheets(WALK), planes = parts.map((part) => shade(part, heights(part, sheets, world.outer), world.outer));
-  const line = new TextEncoder().encode(JSON.stringify(parts) + "\n"), all = new Uint8Array(planes.reduce((n, p) => n + p.length, line.length));
-  all.set(line);
-  planes.reduce((at, p) => (all.set(p, at), at + p.length), line.length);
-  return all;
+  const sheets = world.sheets(WALK);
+  return pack(parts, ...parts.map((part) => shade(part, heights(part, sheets, world.outer), world.outer)));
 }
 
 // The highest ground in the middle of every square, in metres above the sea.

@@ -1,15 +1,9 @@
 // What lies under the map: the ground, which mapGround.mjs has shaded in the build, and the
 // Sanborn maps as Web Mercator tiles, turned to the street grid.
-import { bytes } from "../city.js";
+import { bytes } from "../bytes.js";
 import { fromScene, toScene } from "../coords.js";
-
-export const editions = [1884, 1888, 1893];
-// The sheets reach over so many tiles at zoom 16. They come with the walk, as do the blocks
-// along Commercial Street at zoom 17. Closer views are fetched from the archive.
-const WEST = 10496, EAST = 10499, NORTH = 22886, SOUTH = 22890;
-const LOCAL = { west: 20993, east: 20997, north: 45772, south: 45779 };
-const ARCHIVE = "https://storage.googleapis.com/seatimemap/";
-export const credits = { text: "Historical maps via bmander.com/seamap", url: "https://bmander.com/seamap" };
+import { ALL, ARCHIVE, LOCAL } from "../survey/sanborn.js";
+import { unpack } from "../survey/pointing.js";
 
 const scene = (z, x, y) => {
   const n = 2 ** z, lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n))) * 180) / Math.PI;
@@ -34,12 +28,12 @@ function tile(url, loaded) {
 // Draw one edition. `view` is a MapView, `loaded` hears of every tile that arrives.
 export function drawSheets(g, view, year, loaded) {
   const box = view.box(), fine = view.scale * view.ratio, base = g.getTransform();
-  function level(z, { west, east, north, south }, url) {
+  function level(z, { west, east, north, south }, root) {
     for (let x = west; x < east; x++) for (let y = north; y < south; y++) {
       const a = scene(z, x, y), b = scene(z, x + 1, y), c = scene(z, x, y + 1), d = [b[0] + c[0] - a[0], b[1] + c[1] - a[1]];
       const xs = [a[0], b[0], c[0], d[0]], ys = [a[1], b[1], c[1], d[1]];
       if (Math.min(...xs) > box[2] || Math.max(...xs) < box[0] || Math.min(...ys) > box[3] || Math.max(...ys) < box[1]) continue;
-      const image = tile(url(x, y), loaded);
+      const image = tile(`${root}${year}/${z}/${x}/${y}.png`, loaded);
       if (!image) continue;
       const [o, p, q] = [a, b, c].map((at) => view.px(at)), n = image.naturalWidth;
       g.setTransform(base);
@@ -49,25 +43,29 @@ export function drawSheets(g, view, year, loaded) {
       g.drawImage(image, 0, 0, n + over, n + over);
     }
   }
-  const all = { west: WEST, east: EAST, north: NORTH, south: SOUTH }, times = (k) => Object.fromEntries(Object.entries(all).map(([side, v]) => [side, v * k]));
-  level(16, all, (x, y) => `survey/${year}/16/${x}/${y}.png`);
-  if (fine > 1.3) level(17, LOCAL, (x, y) => `survey/${year}/17/${x}/${y}.png`);
-  if (fine > 1.8) level(18, times(4), (x, y) => `${ARCHIVE}${year}/18/${x}/${y}.png`);
-  if (fine > 4) level(19, times(8), (x, y) => `${ARCHIVE}${year}/19/${x}/${y}.png`);
+  const times = (k) => ({ west: ALL.west * k, east: ALL.east * k, north: ALL.north * k, south: ALL.south * k });
+  level(16, ALL, "survey/");
+  if (fine > 1.3) level(17, LOCAL, "survey/");
+  if (fine > 1.8) level(18, times(4), ARCHIVE);
+  if (fine > 4) level(19, times(8), ARCHIVE);
   g.setTransform(base);
 }
 
 // ---- The ground
 export const SEA = "#111d2c";
 export async function loadGround() {
-  const data = await bytes("survey/seen/ground.gz"), start = data.indexOf(10) + 1, parts = JSON.parse(new TextDecoder().decode(data.subarray(0, start)));
-  let at = start;
+  const { head: parts, body } = unpack(await bytes("survey/seen/ground.gz"));
+  // The colour of every tone as four bytes, to write them all at once.
+  const colours = Uint8ClampedArray.from({ length: 1024 }, (_, i) => [17, 29, 44, 255][i % 4]);
+  for (let t = 1; t < 256; t++) colours.set([t * 0.5, t * 0.57, t * 0.62, 255], 4 * t);
+  const ink = new Uint32Array(colours.buffer);
+  let at = 0;
   for (const part of parts) {
-    const { wide, high } = part, tone = data.subarray(at, (at += wide * high)), canvas = document.createElement("canvas");
+    const { wide, high } = part, tone = body.subarray(at, (at += wide * high)), canvas = document.createElement("canvas");
     canvas.width = wide;
     canvas.height = high;
-    const g = canvas.getContext("2d"), image = g.createImageData(wide, high);
-    for (let k = 0; k < tone.length; k++) image.data.set(tone[k] ? [tone[k] * 0.5, tone[k] * 0.57, tone[k] * 0.62, 255] : [17, 29, 44, 255], 4 * k);
+    const g = canvas.getContext("2d"), image = g.createImageData(wide, high), dots = new Uint32Array(image.data.buffer);
+    for (let k = 0; k < tone.length; k++) dots[k] = ink[tone[k]];
     g.putImageData(image, 0, 0);
     Object.assign(part, { tone, canvas });
   }
@@ -90,7 +88,7 @@ export async function loadGround() {
 }
 
 // ---- The small map of the loaded tiles, with north up. See monitor.js.
-export function mapBase(g, pose, refresh, year = 1884) {
+export function mapBase(g, pose, refresh) {
   const size = 512, n = size * 2 ** 16;
   const px = (x, y) => {
     const { lat, lng } = fromScene({ x, y: 0, z: -y });
@@ -98,10 +96,10 @@ export function mapBase(g, pose, refresh, year = 1884) {
   };
   const center = px(pose.x, pose.y), a = px(pose.x + 1, pose.y), b = px(pose.x, pose.y + 1), { width: w, height: h } = g.canvas;
   g.translate(w / 2, h / 2);
-  for (let x = WEST; x < EAST; x++) for (let y = NORTH; y < SOUTH; y++) {
+  for (let x = ALL.west; x < ALL.east; x++) for (let y = ALL.north; y < ALL.south; y++) {
     const u = x * size - center.x, v = y * size - center.y;
     if (u > w / 2 || u + size < -w / 2 || v > h / 2 || v + size < -h / 2) continue;
-    const image = tile(`survey/${year}/16/${x}/${y}.png`, refresh);
+    const image = tile(`survey/1884/16/${x}/${y}.png`, refresh);
     if (image) g.drawImage(image, u, v, size, size);
   }
   g.fillStyle = "#081d2c73";

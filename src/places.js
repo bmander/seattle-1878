@@ -208,3 +208,28 @@ export const placeNames = [
   ["king", "King Street"], ["depot", "Freight depot"], ["works", "Sash & door works"], ["rail", "Coal trestle"], ["coal", "Outer coal wharf"],
   ["felker", "Felker House"], ["veranda", "Felker veranda"], ["felkerwest", "West gable by the bay"],
 ];
+
+// The buildings whose names the map shows from afar, the first of them first.
+export const prominent = [
+  "S370", // Territorial University
+  "S099", // Yesler’s steam mill
+  "S141", // Occidental Hotel
+  "S202", // Yesler Hall
+  "S000", // Third Avenue schoolhouse
+  "S260", // A. A. Denny residence
+  "S012", // First Presbyterian Church
+  "S002", // Plymouth Church
+  "S063", // Occidental Brotherhood Building
+  "S218", // First Methodist Episcopal Church
+  "LC0004", // McNaught mansion
+  "S371", // Dexter Horton home
+  "S219", // Baptist church
+  "R267", // Arlington House
+  "S127", // Brunswick Hotel
+  "S398", // New England House
+  "LC0003", // Stacy mansion
+  "LH0007", // Central School of 1883
+  "S139", // San Francisco Store
+  "S441", // Dr. G. A. Weed house · later John Leary
+  "S217", // C. C. Terry home
+];

@@ -2,11 +2,13 @@ import { Vector3 } from "three";
 import { sites } from "./fitGeometry.js";
 import { evidence } from "./buildings.js";
 import { el, researchPanel, sourceLink, dates } from "./researchPanel.js";
+import { pathOf } from "./silhouette.js";
+import { distanceTo } from "./sightedBy.js";
 import { FIRST, LAST, lifeWords, span } from "../time.js";
 
 // When it stood, in words. Each end is a button that takes the walk there.
 // A record of the later town carries its dates itself.
-const lifeOf = (site) => site.later?.why || site.later?.built ? site.later : site.life;
+export const lifeOf = (site) => site.later?.why || site.later?.built ? site.later : site.life;
 function years(life, goTo) {
   const row = el("div", "lifeEnds"), { built, gone } = lifeWords(life), [start, end] = span(life);
   const add = (text, year, hint) => {
@@ -69,7 +71,7 @@ export function sightThumb(photo, outline) {
   svg.setAttribute("viewBox", "0 0 100 100");
   svg.setAttribute("preserveAspectRatio", "none");
   svg.setAttribute("aria-hidden", "true");
-  const d = outline.lines.map((line) => "M" + line.map(([u, v]) => (100 * u).toFixed(1) + " " + (100 * v).toFixed(1)).join("L") + "Z").join("");
+  const d = pathOf(outline.lines, 100);
   for (let k = 0; k < 2; k++) {
     const path = document.createElementNS(SVG, "path");
     path.setAttribute("d", d);
@@ -127,11 +129,19 @@ export function buildingInspector(camera, openPhoto, goTo, sightedBy, actions) {
     beside = view;
     main.classList.toggle("asking", !!view);
     if (!site) return;
-    const at = site.later?.at ?? site.parts?.[0], away = view && (view.far ?? (at && Math.hypot(at[0] - view.photo.cam[0], at[1] - view.photo.cam[1])));
+    const away = view && (view.far ?? distanceTo(site, view.photo));
     far.textContent = away ? metres(away) + " from the camera" : "";
     model.hidden = !view;
     model.setAttribute("aria-pressed", "false");
     mark();
+  }
+  // Another photograph is open, or the walk again. There is room for the panel beside a
+  // photograph on a wide screen.
+  function follow(next, view) {
+    if (!next) return void (beside && close());
+    if (view && !beside && innerWidth <= 900) return;
+    if (site === next) dock(view);
+    else show(next, 0, view);
   }
   const mark = () => {
     for (const row of panel.querySelectorAll("[data-camera]")) row.toggleAttribute("aria-current", row.dataset.camera === beside?.photo.letter);
@@ -299,7 +309,7 @@ export function buildingInspector(camera, openPhoto, goTo, sightedBy, actions) {
       button.dataset.camera = photo.letter;
       button.title = info;
       button.onclick = () => openPhoto(i, guide, site);
-      const caption = el("span", "", photo.title), how = on ? "taken from here" : distance ? Math.round(distance) + " m away" : "";
+      const caption = el("span", "", photo.title), how = on ? "taken from here" : distance ? metres(distance) + " away" : "";
       caption.append(el("small", "", [dates(photo), how, !on && share < 0.4 && "mostly hidden", !outline && "outside the frame"].filter(Boolean).join("  ·  ")));
       button.append(sightThumb(photo, outline), el("strong", "", photo.letter), caption);
       const row = el("div", "studyCamera");
@@ -353,5 +363,5 @@ export function buildingInspector(camera, openPhoto, goTo, sightedBy, actions) {
       panel.append(fit);
     }
   }
-  return { show, close, draw, dock, get site() { return site; } };
+  return { show, close, draw, follow, get site() { return site; } };
 }

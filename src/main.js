@@ -2,7 +2,7 @@ import { MathUtils, Vector3, TextureLoader, ImageLoader } from "three";
 import { views as photos } from "./survey/controls.js";
 import { approach, during } from "./approach.js";
 import { townMap } from "./atlas/index.js";
-import { footprints } from "./footprints.js";
+import { footprints, sites1878 } from "./footprints.js";
 import { buildingAt } from "./survey/buildings.js";
 import { bytes, unpack, stream, extend } from "./city.js";
 import { culled, splitLarge } from "./chunks.js";
@@ -10,7 +10,7 @@ import { compass } from "./compass.js";
 import { mill, millLevel } from "./evening.js";
 import { prepareFits } from "./survey/fitWalk.js";
 import { funnels } from "./survey/funnels.js";
-import { spare } from "./spare.js";
+import { spare, whole } from "./spare.js";
 import { hiding } from "./hidden.js";
 import { aim, walkHit, landing } from "./hop.js";
 import { buildingInspector, metres } from "./survey/inspector.js";
@@ -18,7 +18,7 @@ import { BEFORE, FRONTAGE, millPhase, millSettings } from "./mill.js";
 import { monitor } from "./monitor.js";
 import { overlook } from "./overlook.js";
 import { pacer, SHARES } from "./pace.js";
-import { descent } from "./survey/photoGeometry.js";
+import { descent, heading } from "./survey/photoGeometry.js";
 import { driving } from "./engines/driving.js";
 import { nearestCorner, region } from "./placeName.js";
 import { findPlace, landmarks } from "./places.js";
@@ -48,7 +48,7 @@ const $ = (id) => document.getElementById(id),
   touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let opening, comparison, oldPose, oldYear, oldSite, cameras, flight, inspector, wind, sounds, settings, railway, tramway, sawmill, house, wagon, powerhouse, face, years;
+let opening, comparison, behind, cameras, flight, inspector, wind, sounds, settings, railway, tramway, sawmill, house, wagon, powerhouse, face, years;
 let viewer,
   driver,
   later,
@@ -146,24 +146,26 @@ function whereabouts([x, y], year) {
 }
 
 // ---- Buildings by name, for the photographs and the map
-let prints, printsOf, map, mapYear = null;
-// Every footprint, again once the later town is there.
-const allTown = () => (prints && printsOf === later ? prints : ((printsOf = later), (prints = footprints(city, later?.records))));
+let prints, models, map;
+// Every footprint. grow() makes them again in spare time once the later town is there.
+const allTown = () => (prints ??= whole(footprints(city, later?.records)));
 function siteOf(id) {
-  return city.inventory.find((s) => s.id === id && s.parts) ?? city.place.millPhases.early.find((s) => s.id === id) ?? later?.site(id) ?? null;
+  models ??= new Map(sites1878(city).map((s) => [s.id, s]));
+  return models.get(id) ?? later?.site(id) ?? null;
 }
-// Back in the walk, wherever one was, with the date that the map was left on.
-function walkAgain() {
+// Back in the walk, wherever one was, in another year if the map has chosen one.
+function walkAgain(year) {
   opening?.close();
   opening = null;
   if ($("spotList").open) $("spotList").close();
   if ($("atlas").open) $("atlas").close();
   if (pose.photo) {
+    if (year) behind.year = year;
     comparison.close();
-    if (mapYear) when.set(mapYear);
   }
-  mapYear = null;
   setFlight(null);
+  keys.clear();
+  input.reset();
   years.stop();
 }
 // Stand before a building, in the year asked for or the nearest one in which it stood.
@@ -188,28 +190,27 @@ function goBefore(site, asked = when.now) {
 function openMap(more = {}) {
   keys.clear();
   input.reset();
-  mapYear = null;
   map ??= townMap({
     city, photos, town: allTown, plan: () => later?.ground.plan ?? null, site: siteOf, corner: whereabouts,
     photo: (i, id, site) => comparison.open(i, id, false, null, site),
-    stand(place) { walkAgain(); stand(place); },
-    visit(key) { walkAgain(); visit(key); },
+    stand(place, year) { walkAgain(year); stand(place); },
+    visit(key, year) { walkAgain(year); visit(key); },
     go: goBefore,
     step(at, yaw, year) {
       walkAgain();
-      if (year) when.set(year);
+      when.set(year);
       const [x, y] = terrain.valid(...at) ? at : footing?.(terrain, ...at) ?? at;
       if (!Number.isFinite(terrain.height(x, y))) return;
       stand({ at: [x, y], look: [yaw ?? pose.yaw, 0] });
     },
-    // A photograph keeps its own date. The walk behind it takes this one on when one goes there.
+    // A photograph keeps its own date.
     date(year) {
-      if (pose.photo) return void (mapYear = year);
+      if (pose.photo) return;
       years.stop();
       when.set(year);
     },
   });
-  map.open({ here: pose.photo ? oldPose : pose, year: when.goal, ...more });
+  map.open({ here: pose.photo ? behind.pose : pose, year: when.goal, ...more });
 }
 // A short glide from where the camera is now to wherever the pose is next.
 function glide(distance) {
@@ -269,7 +270,7 @@ function writeView() {
 }
 function queueView() {
   if (opening) return;
-  const hash = viewHash(pose.photo ? oldPose : pose, aspect(), pose.photo ? oldYear : when.goal);
+  const hash = viewHash(pose.photo ? behind.pose : pose, aspect(), pose.photo ? behind.year : when.goal);
   if (hash === pendingHash) return;
   pendingHash = hash;
   // Limit history writes during continuous movement, including the last
@@ -289,19 +290,11 @@ function restoreView(first) {
   const year = view.year ?? (first && params.has("year") ? +params.get("year") : first && pose.earlyMill ? BEFORE : WALK);
   // A link with a date may lead into a house that was not there when it began.
   if (!Number.isFinite(terrain.height(view.x, view.y)) || (year === WALK && !terrain.valid(view.x, view.y))) return;
-  opening?.close();
-  opening = null;
-  if ($("spotList").open) $("spotList").close();
-  if (pose.photo) comparison.close();
-  if ($("atlas").open) $("atlas").close();
-  setFlight(null);
-  keys.clear();
-  input.reset();
+  walkAgain();
   if (Math.hypot(pose.x-view.x, pose.y-view.y) > .001) position(view.x, view.y);
   rotate(view.yaw, view.pitch);
   setZoom(viewZoom(pose, aspect(), view.fov));
   pose.zoom = zoomTarget;
-  years.stop();
   when.set(year);
   changed = true;
 }
@@ -764,22 +757,20 @@ async function init() {
     (q,fly) => {
       keys.clear();
       input.reset();
-      if (!pose.photo) [oldPose, oldYear, oldSite] = [{ ...pose }, when.goal, inspector.site];
+      if (!pose.photo) behind = { pose: { ...pose }, year: when.goal, site: inspector.site };
       years.stop();
       const [x, y, z] = q.cam;
-      Object.assign(pose, { x, y, z, yaw: Math.atan2(q.axes[2][1], q.axes[2][0]), photo: q });
+      Object.assign(pose, { x, y, z, yaw: heading(q), photo: q });
       // The town as it stood when the photograph was taken.
       when.set(city.cameras?.[q.letter]?.best ?? WALK);
       flyTo(new Vector3(x,z,-y),fly);
       invalidate();
     },
     (fly) => {
-      Object.assign(pose, oldPose, { photo: null, earlyMill: pose.earlyMill });
-      when.set(oldYear);
+      Object.assign(pose, behind.pose, { photo: null, earlyMill: pose.earlyMill });
+      when.set(behind.year);
       // The panel goes on with the building that one had chosen before the photograph.
-      if (!oldSite) inspector.close();
-      else if (inspector.site === oldSite) inspector.dock(null);
-      else inspector.show(oldSite);
+      inspector.follow(behind.site, null);
       flyTo(new Vector3(pose.x,pose.z+1.67,-pose.y),fly);
       changed = true;
       invalidate();
@@ -798,14 +789,7 @@ async function init() {
       },
       ask: (site, view) => inspector.show(site, 0, view),
       close: () => inspector.close(),
-      // Another photograph is open. There is room for the panel beside it on a wide screen.
-      follow(site, view) {
-        const beside = $("building").closest(".asking");
-        if (!site) return void (beside && inspector.close());
-        if (!beside && innerWidth <= 900) return;
-        if (inspector.site === site) inspector.dock(view);
-        else inspector.show(site, 0, view);
-      },
+      follow: (site, view) => inspector.follow(site, view),
     },
   );
   const surfaces = [block.getObjectByName("base"), block.getObjectByName("outer"), ...["house","college","land"].map(name=>viewer.scene.getObjectByName(name))];
@@ -917,6 +901,8 @@ async function grow() {
   fleet.settle();
   viewer.prepare([...ground.looks, ...town.looks]);
   redate(when.now);
+  prints = null;
+  spare.through(footprints(city, later.records)).then((all) => (prints ??= all));
   map?.grown();
   // A link to a car waits for its rails.
   if (tramway && params.has("car") && !params.has("photo") && !aboard() && !sawmill.aboard) tramway.show(params.get("car"));

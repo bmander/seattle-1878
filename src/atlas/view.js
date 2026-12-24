@@ -1,6 +1,6 @@
 // A canvas that one can drag and zoom. It lies as the streets do: scene x to the right, y up.
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-export const CLOSEST = 7, FARTHEST = 0.035;
+const CLOSEST = 7, FARTHEST = 0.035;
 const within = (s) => Math.max(FARTHEST, Math.min(CLOSEST, s));
 
 export class MapView {
@@ -8,8 +8,8 @@ export class MapView {
   // hover(null) says that it has gone.
   constructor(canvas, { paint, hover, pick }) {
     Object.assign(this, { canvas, paint, x: -220, y: -155, scale: 0.4, ratio: 1 });
-    this.watch = new ResizeObserver(() => this.draw());
-    this.watch.observe(canvas);
+    this.measure();
+    new ResizeObserver(() => { this.measure(); this.draw(); }).observe(canvas);
     const at = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.x, e.clientY - r.y]; };
     const fingers = new Map();
     let start = null;
@@ -59,13 +59,16 @@ export class MapView {
       this.hold(under, p);
     }, { passive: false });
   }
-  get wide() { return this.canvas.clientWidth; }
-  get high() { return this.canvas.clientHeight; }
+  // Kept, as every corner on the map asks for them.
+  measure() {
+    this.wide = this.canvas.clientWidth;
+    this.high = this.canvas.clientHeight;
+  }
   px([x, y]) { return [this.wide / 2 + (x - this.x) * this.scale, this.high / 2 - (y - this.y) * this.scale]; }
   world([a, b]) { return [this.x + (a - this.wide / 2) / this.scale, this.y - (b - this.high / 2) / this.scale]; }
   // What can be seen, as [west, south, east, north] of the grid.
-  box(more = 0) {
-    const [l, t] = this.world([-more, -more]), [r, b] = this.world([this.wide + more, this.high + more]);
+  box() {
+    const [l, t] = this.world([0, 0]), [r, b] = this.world([this.wide, this.high]);
     return [l, b, r, t];
   }
   // Keep a place of the town under a place of the canvas.
@@ -77,7 +80,7 @@ export class MapView {
   }
   stop() { this.trip = null; }
   // Frame a box, clear of what `margins` [left, top, right, bottom] cover.
-  frame([west, south, east, north], [l, t, r, b] = [40, 40, 40, 40], most = 1.6) {
+  frame([west, south, east, north], [l, t, r, b], most = 1.6) {
     const scale = within(Math.min(most, Math.max(80, this.wide - l - r) / Math.max(1, east - west), Math.max(80, this.high - t - b) / Math.max(1, north - south)));
     return { x: (west + east) / 2 + (r - l) / 2 / scale, y: (south + north) / 2 + (t - b) / 2 / scale, scale };
   }
@@ -88,24 +91,27 @@ export class MapView {
   }
   fly(to) {
     if (calm.matches) return this.jump(to);
-    const from = { x: this.x, y: this.y, scale: this.scale }, goal = { ...from, ...to }, began = performance.now(), trip = (this.trip = {});
+    const from = { x: this.x, y: this.y, scale: this.scale }, goal = { ...from, ...to };
     goal.scale = within(goal.scale);
-    const step = (now) => {
-      if (this.trip !== trip) return;
-      const t = Math.max(0, Math.min(1, (now - began) / 380)), e = 1 - (1 - t) ** 3;
+    this.trip = { from, goal, began: performance.now() };
+    this.draw();
+  }
+  // Every change waits for the next picture, so that one picture shows them all.
+  draw() {
+    this.due ??= requestAnimationFrame((now) => {
+      this.due = null;
+      this.now(now);
+    });
+  }
+  now(time) {
+    if (this.trip) {
+      const { from, goal, began } = this.trip, t = Math.max(0, Math.min(1, (time - began) / 380)), e = 1 - (1 - t) ** 3;
       this.x = from.x + (goal.x - from.x) * e;
       this.y = from.y + (goal.y - from.y) * e;
       this.scale = from.scale * (goal.scale / from.scale) ** e;
-      this.now();
-      if (t < 1) requestAnimationFrame(step);
-    };
-    step(began);
-  }
-  draw() {
-    cancelAnimationFrame(this.due);
-    this.due = requestAnimationFrame(() => this.now());
-  }
-  now() {
+      if (t < 1) this.draw();
+      else this.trip = null;
+    }
     const { canvas, wide, high } = this, k = (this.ratio = Math.min(2, devicePixelRatio || 1)), g = canvas.getContext("2d");
     if (!wide || !high) return;
     if (canvas.width !== Math.round(wide * k) || canvas.height !== Math.round(high * k)) {
@@ -113,6 +119,6 @@ export class MapView {
       canvas.height = Math.round(high * k);
     }
     g.setTransform(k, 0, 0, k, 0, 0);
-    this.paint(g, this);
+    this.paint(g, this, time);
   }
 }

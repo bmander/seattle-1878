@@ -67,7 +67,7 @@ Use **Run workflow** on `main` to republish without a new commit. Check [revisio
 
 ## The map
 
-`src/atlas/` draws the map on a canvas: `view.js` drags and zooms, `sheets.js` has the ground and the Sanborn tiles, `town.js` the town of a year, and `index.js` the search box, the layers and the panel. `src/footprints.js` lists every building seen from above with the years it stood. `src/approach.js` chooses where one stands to see a building: outdoors, near a street, with nothing in between. The places that the search box offers are `placeNames` in `src/places.js`. `node test/check-atlas.mjs` checks these.
+`src/atlas/` draws the map on a canvas: `view.js` drags and zooms, `sheets.js` has the ground and the Sanborn tiles, `town.js` the town of a year, and `index.js` the search box, the layers and the panel. `src/footprints.js` lists every building seen from above with the years it stood. `src/approach.js` chooses where one stands to see a building: outdoors, near a street, with nothing in between. The places that the search box offers are `placeNames` in `src/places.js`, and the buildings whose names show from afar are `prominent` there. `src/survey/sanborn.js` lists the Sanborn editions and their tiles, for the map and for the register. `node test/check-atlas.mjs` checks these.
 
 ## Building register
 

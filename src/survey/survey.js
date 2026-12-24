@@ -1,7 +1,7 @@
 import {sites,initial,camera,coverage,projection,transform,world} from "./fitGeometry.js";
 import { views as photos } from "./controls.js";
 import { pixelsOf } from "./pointing.js";
-import { edges } from "./silhouette.js";
+import { edges, pathOf } from "./silhouette.js";
 import { listed, when } from "./sightedBy.js";
 import stacy from "../../public/survey/stacy/views.json" with { type: "json" };
 import { dates } from "./researchPanel.js";
@@ -130,8 +130,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     traced = tracer.version();
     return tracer.trace(subject, q);
   }
-  const trail = (lines, w = 1000, h = w) => lines.map((l) => "M" + l.map(([u,v]) => (w*u).toFixed(2)+" "+(h*v).toFixed(2)).join("L") + "Z").join("");
-  const setPath = (svg, lines) => { for (const path of svg.children) path.setAttribute("d", trail(lines)); };
+  const setPath = (svg, lines) => { for (const path of svg.children) path.setAttribute("d", pathOf(lines, 1000)); };
   function setOutline(next) {
     outline = next;
     setPath($("outline"), outline ? outline.lines : []);
@@ -139,7 +138,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
   // The whole scan but for the building, which leaves the model to be seen in its place.
   function around(lines) {
     const w = frame.clientWidth * scale, h = frame.clientHeight * scale;
-    return `path(evenodd, "M0 0H${w}V${h}H0Z${trail(lines, w, h)}")`;
+    return `path(evenodd, "M0 0H${w}V${h}H0Z${pathOf(lines, w, h)}")`;
   }
   // The outline as the build saw it, for as long as the walls are not there to trace.
   function drawn(id) {
@@ -179,11 +178,14 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     mix();
     desk.ask(site, { i: idx, photo: q, far });
   }
-  function drop() {
-    if (!building) return;
+  function release() {
     building = subject = null;
     picked = -1;
     hole = false;
+  }
+  function drop() {
+    if (!building) return;
+    release();
     setOutline(null);
     remember(null);
     drawOutline();
@@ -774,9 +776,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
   }
   function close() {
     active = false;
-    building=subject=null;
-    picked=-1;
-    hole=false;
+    release();
     pixels=null;
     hint(null);
     spot=null;
