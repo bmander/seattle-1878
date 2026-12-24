@@ -28,6 +28,7 @@ A real graphics card can be measured in the browser. Open the walk with `?debug=
 - `depth` leaves out the pass of `src/depthFirst.js`, which writes the depths of the near town before its colours, so that hidden walls are not shaded.
 - `samples` blends the four samples of the edges after every pass of a frame, not only after the last.
 - `shader` works out every texture and noise of the town's shader, also where nothing shows of it.
+- `size` keeps the picture in motion at one size. Otherwise `src/pace.js` makes it smaller in steps while the frames run late, and larger again when there is room. `study.steps()` tells the step on foot and aboard an engine, where 0 is the full size.
 
 ## Publish the walk
 

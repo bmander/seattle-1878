@@ -447,10 +447,14 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     const tideScale = Math.min(0.54, Math.sqrt((software ? 64000 : 225000) / (X * Y)));
     tide.setSize(Math.ceil(X * tideScale), Math.ceil(Y * tideScale));
     camera.aspect = ar;
-    const ratio = Math.min(1, Math.sqrt((software ? 137000 : 510000) / (X * Y)));
-    motionTarget.setSize(Math.ceil(X * ratio), Math.ceil(Y * ratio));
     uniforms.pixel.value.set(1 / X, 1 / Y);
   }
+  // The picture in motion, or a share of its area when the frames run late. See pace.js.
+  function sizeMotion(share) {
+    const { width: X, height: Y } = target, ratio = Math.min(1, Math.sqrt(((software ? 137000 : 510000) * share) / (X * Y)));
+    motionTarget.setSize(Math.ceil(X * ratio), Math.ceil(Y * ratio));
+  }
+  // moving: false, or true, or the share of the usual size in motion.
   function draw(pose, effect, moving = false, flight = null, cameras = null) {
     // Scale the automatic walking lens, including the Denny Hill transition.
     // Survey frames use their own calibrated projection and crop.
@@ -539,6 +543,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     view.later?.update?.(pose, camera);
     // Leave the still picture at its full sharpness, as long as it is bent.
     const surface = moving && (software || !uniforms.bend.value) ? motionTarget : target;
+    if (moving) sizeMotion(+moving);
     uniforms.capture.value = surface.texture;
     uniforms.shadeContacts.value = !moving;
     uniforms.sceneDepth.value = moving ? null : target.depthTexture;
