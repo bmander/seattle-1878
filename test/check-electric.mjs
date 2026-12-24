@@ -99,6 +99,15 @@ await check("the crew stops at a place", () => {
   }
 });
 
+// From a stop on every slope that she can climb, also where the hill almost starts her.
+await check("the crew gets away on every slope", () => {
+  for (const spec of specs) for (let grade = -0.14; grade < 0.121; grade += 0.004) for (const v of [1, -1]) {
+    const c = put(spec, slope(grade * v), 600, v), from = c.s;
+    run(c, 25, () => { c.crew(1 / 30, { stop: 300 }); });
+    assert(v * (c.s - from) > 20 && !c.wrecked, `${spec.key} on ${(grade * 100).toFixed(1)}%: came ${(v * (c.s - from)).toFixed(1)} m in 25 s`);
+  }
+});
+
 // By hand on the steepest places of the real road, up and down: hold, start, stop.
 await check("starts and stops on the steepest grades", () => {
   for (const { line, year, route } of routes) {
