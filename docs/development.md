@@ -15,6 +15,7 @@ Shared code to reuse when adding a building or view:
 - `sightlines.py` traces a photograph through the baked town, to see what hides what.
 - `viewfinder.py` holds the camera poses, scan sizes and pixel projection for the fit scripts. `verify.py` keeps its own projection as an independent check.
 - `fittings.record(site)` in `architecture.py` notes the mesh and collision runs of a structure for the photo editor.
+- `orders.py` frames a house stick by stick and writes its bill of lumber to `data/orders/`, for the mill.
 - `save_sites` in `inventory.py` updates records in `data/register.json` without moving the others.
 - `src/grass.js` is the one colour of grass, for the campus, Belltown, the rest of the town, the banks and the later streets. `turf` in `src/horizon.js` is the same grass on the relief beyond the town. Change both together.
 - `src/places.js` lists the starting views behind `?place=` links, each with the way there on foot from one of the lines in `src/streetLines.js`. `src/placeName.js` gives the part of town and the nearest street corner for the heading, and `src/compass.js` turns the dial beside them. `python3 -m seattle.maps.corners` finds every corner where two streets of `glover.py` cross and writes `public/survey/corners.json`. Run it after changing a street. Farther than 150 m from any corner the heading gives the direction from the last one. The tests check that every linked place can be reached on foot. `src/settings.js` opens the settings menu and remembers its choices.

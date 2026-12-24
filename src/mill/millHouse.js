@@ -691,10 +691,11 @@ function boardFrame() {
 }
 const number = (n) => Math.round(n).toLocaleString("en-US");
 // What the board says by itself.
-export function tallyLines({ tally, order: wanted } = {}) {
+export function tallyLines({ tally, order: wanted, bill } = {}) {
   const lines = ["YESLER’S MILL"];
   if (wanted) lines.push(`For ${wanted.vessel ?? "the yard"}`, `${wanted.thick} × ${wanted.wide} in, ${wanted.long} ft: ${wanted.have} of ${wanted.want}`);
-  if (tally) lines.push(`Logs ${number(tally.logs)}   Boards ${number(tally.pieces)}`, `${number(tally.feet)} feet`);
+  if (bill) lines.push(`${number(wanted.lot)} in the lot`, `Sizes done: ${bill.done} of ${bill.lines.length}`);
+  else if (tally) lines.push(`Logs ${number(tally.logs)}   Boards ${number(tally.pieces)}`, `${number(tally.feet)} feet`);
   return lines;
 }
 
@@ -704,9 +705,9 @@ const hand = Object.fromEntries(`A02 39 62,15 55|B02 09,~09 49 58 47 06,~06 57 5
 a~45 36 06 03 12 32 44,46 42|b09 02,~04 26 46 54 32 12 03|c~45 26 06 03 12 32 43|d~45 26 06 03 12 32 44,49 42|e~04 44 46 16 04 02 32 43|f~49 29 17 15 12,06 36|g~45 26 06 03 22 44,~46 43 40 10 01|h09 02,~04 26 46 44 42|i06 02,08 08|j~26 22 20 00,28 28|k09 02,45 04,15 42|l09 02|m06 02,~04 16 36 34 32,~34 46 66 64 62|n06 02,~04 26 46 44 42|o~26 06 04 02 32 44 46 26 16|p06 00,~05 26 46 44 42 12 03|q~45 26 06 03 22 44,46 40|r06 02,~04 16 36|s~36 16 05 04 34 43 32 12 03|t19 13,~14 12 32,06 36|u~06 04 02 22 44,46 42|v06 22 46|w06 12 35 52 66|x06 42,46 02|y06 22,46 10|z06 46 02 42
 0~29 09 06 02 32 56 49 29 19|107 19 12|2~08 29 58 36 02,02 52|3~08 19 49 47 26,~26 56 43 32 03|439 04 54,37 32|549 09 06,~06 36 55 53 32 02|6~49 17 04 02 42 55 36 04|709 59 22|8~26 06 09 49 46 26 05 02 52 55 26|9~46 06 08 39 48 46 22|,13 01|.02 02|:02 02,05 05|’09 07|'09 07|×13 46,16 43|-05 35|–05 45|/02 49|½07 18 15,12 58,~53 64 63 50,50 70|(~29 07 04 20|)~09 27 24 00|&~62 07 29 47 04 12 42 65`.split(/[|\n]/).map((x) => [x[0], x.slice(1).split(",").map((q) => ({ round: q[0] === "~", points: q.replace("~", "").split(" ").map((p) => [+p[0], +p[1] - 2]) }))]));
 const reach = (c) => (hand[c] ? max(...hand[c].flatMap((q) => q.points.map(([x]) => x))) + 1.9 : 3.4);
-const written = (line) => [...line].reduce((x, c) => x + reach(c), 0);
+export const written = (line) => [...line].reduce((x, c) => x + reach(c), 0);
 // One line from x on, u the size of a square of the grid. No two letters come out alike.
-function write(ctx, line, x, y, u, seed, press = 1) {
+export function write(ctx, line, x, y, u, seed, press = 1) {
   for (const [i, c] of [...line].entries()) {
     const any = (k) => chance(seed * 7.7 + i, k + 3) - 0.5, size = u * (1 + 0.14 * any(1)), lean = 0.12 + 0.1 * any(2), up = y + u * 0.7 * any(4) + u * 0.5 * sin(i * 0.5 + seed);
     const at = ([a, b], k) => [x + (a + b * lean + 0.35 * any(k + 9)) * size, up - (b + 0.3 * any(k + 23)) * size];

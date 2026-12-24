@@ -79,7 +79,8 @@ function pages() {
       <p><strong>Getting the most from a log.</strong> Slab one side, turn, slab the next, and you have a corner to measure from. Slab all four, and the edger has nothing left to do.</p>
       <p><strong>The kerf</strong> is five sixteenths of an inch. Thin boards waste the most. This crew gets about two fifths of a log as lumber, and as much again goes under the boiler.</p>
       <h4>Orders</h4>
-      <p>The board by the pile says what is wanted: thickness, width, length and how many. Set the three gauges alike. Lumber is counted in board feet. One is a foot square and an inch thick, so a piece of 2 × 12, 16 feet long, makes 32.</p>`],
+      <p>The board by the pile says what is wanted: thickness, width, length and how many. Set the three gauges alike. Lumber is counted in board feet. One is a foot square and an inch thick, so a piece of 2 × 12, 16 feet long, makes 32.</p>
+      <p><strong>A whole house.</strong> ${kbd("P")} shows the bill of lumber for a house on Fourth Street, in all its sizes. Take it, and the board tells you the size in hand. A board of another size on the bill counts too.</p>`],
     ["hands", "Everything you can take hold of", `<p>Press the key, or take hold of the thing itself. Drag what slides. While this book is open the mill waits for you.</p>${sheet("fire")}${sheet("engine")}${sheet("finish")}`],
     ["hands2", "The same, along the line of the logs", `${sheet("logs")}${sheet("saw")}${sheet("edger")}${sheet("trim")}
       <h4>Everywhere</h4>${table(["Name", "Key", "What it does"], [...everywhere.map((c) => [c.name, kbd(...c.keys), c.does]), ["Work alone", kbd("X"), "Every place is yours, or the crew’s again."], ["The places", kbd("1") + " – " + kbd("7"), "Goes there."]], "controls")}`],
@@ -102,7 +103,7 @@ function pages() {
       <p>In June 1875 a newspaper wrote that Colman’s refit had left only the building. ${link("https://www.loc.gov/resource/sn84022793/1875-06-17/ed-1/?sp=3", "Puget Sound Dispatch, June 17, 1875")}. What stood inside in 1878 we do not know. We let the old division of work stand.</p>
       <p>The length of the mill, its roof and its chimney are measured from photographs. Pictures of 1878 show saw logs in the cove beside it. The mill burned on July 26, 1879.</p>
       <h4>Supposed</h4>
-      <p>Everything on this floor: which openings the walls had, where the machines stood, that the logs came in on the north side, one boiler, eighty pounds of steam, the sizes of both engines, ${main.rpm} and ${round(small.rpm)} turns a minute, the gearing, the slip, the carriage and every lever on it. They follow the common practice of American mills of the 1870s. The orders are made up.</p>
+      <p>Everything on this floor: which openings the walls had, where the machines stood, that the logs came in on the north side, one boiler, eighty pounds of steam, the sizes of both engines, ${main.rpm} and ${round(small.rpm)} turns a minute, the gearing, the slip, the carriage and every lever on it. They follow the common practice of American mills of the 1870s. The orders are made up. The house on Fourth Street was built, but its bill of lumber is ours.</p>
       <h4>Worked out</h4>
       <p>The walk reckons the fire, the steam, the water, the engines and their wheels, the slip of the belt, the power that each cut takes, and the shape of every log and board. This crew is quicker than any that ever lived, and nobody here can lose a finger. In a mill of that time many did.</p>`],
   ]);

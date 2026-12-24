@@ -7,12 +7,13 @@ import { castShade } from "./millShade.js";
 import { buildSaws } from "./millSaws.js";
 import { buildTimber } from "./timber.js";
 import { buildYard } from "./millYard.js";
+import { buildPile } from "./wharfPile.js";
 import { plate } from "../machinery/workshop.js";
 import { advance } from "../spare.js";
 // Yesler's mill from the inside, put together from its parts: the lining of the house,
 // the boiler and engines, the saws and what they stand on, and everything of wood that
 // goes through. It is built part by part when somebody first comes near.
-const builders = [["house", buildHouse], ["power", buildPower], ["saws", buildSaws], ["timber", buildTimber], ["yard", buildYard]];
+const builders = [["house", buildHouse], ["power", buildPower], ["saws", buildSaws], ["timber", buildTimber], ["yard", buildYard], ["pile", buildPile]];
 
 export function millModel(scene, { origin: [x, y], angle }) {
   const uniforms = millUniforms(), metal = millMaterial(uniforms), hot = millMaterial({ ...uniforms, lift: { value: 1 } });
@@ -45,7 +46,7 @@ export function millModel(scene, { origin: [x, y], angle }) {
     },
   };
   // What moves about casts no shadow of the lasting kind.
-  const moves = new Set(["carriage", "timber", "chips", "dust"]);
+  const moves = new Set(["carriage", "timber", "chips", "dust", "pile"]);
   let built = 0, shading = null;
   return {
     group, places, grabs, hot, parts,

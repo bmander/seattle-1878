@@ -1,12 +1,12 @@
 import { DECK, boiler, plan } from "./millPlan.js";
 import { shop } from "../machinery/workshop.js";
+import { chance } from "../maths.js";
 // What stands about the mill on the wharf, for those who come close: the posts under the
 // lean-to and the floor as hewn timber with its bolts, the boards of the walls, the stairs,
 // the gallery, the roof of the lean-to from below, the foot of the chimney, and the lumber in the yard board by board. mill.py bakes the
 // same things in plain boxes for the view from afar. These lie around them like a coat.
 const { sin, cos, floor, min, abs, hypot, PI } = Math;
 const both = [-1, 1], bay = plan.length / plan.bays;
-const chance = (a, b = 0) => { const x = sin(a * 91.3 + b * 47.77) * 43758.5453; return x - floor(x); };
 // Middle and courses of the piles, as in mill.py. The rest of them lie too far off.
 const piles = [[65, 2, 13], [68, 5, 10], [47, -14, 8], [32, -14, 13], [28.1, -16.2, 8], [4, -14, 14], [-4, -12, 11],
   [-12, -12, 6], [-15, -8, 17], [-24, 5, 12], [-21, 8, 8], [32, 12.4, 18], [25.4, 11, 11], [43, 10, 14]];

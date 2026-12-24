@@ -104,6 +104,8 @@ function calendar(year) {
   const days = (Date.UTC(whole + 1, 0, 1) - first) / 864e5;
   return new Date(first + Math.floor((year - whole) * days + 1e-6) * 864e5);
 }
+// "1889-06-06", which decimal reads.
+export const iso = (year) => calendar(year + 1e-5).toISOString().slice(0, 10);
 // "6 June 1889", "June 1889" and "about 1884".
 export function day(year) {
   const d = calendar(year);

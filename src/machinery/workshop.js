@@ -56,15 +56,17 @@ const paints = {
   slate: [[0.045, 0.048, 0.055], 0.42], marble: [[0.55, 0.54, 0.5], 0.4], porcelain: [[0.62, 0.6, 0.54], 0.5], lime: [[0.5, 0.48, 0.42], 0.01, 2],
   winding: [[0.13, 0.045, 0.022], 0.4, 2], rubber: [[0.03, 0.026, 0.024], 0.3], firebrick: [[0.36, 0.22, 0.12], 0.01, 2], ashes: [[0.2, 0.19, 0.18], 0, 2],
   matched: [[0.3, 0.19, 0.1], 0.12, 1], drab: [[0.17, 0.165, 0.13], 0.2],
+  // The coats of two horses, their manes and legs, and their hooves.
+  bay: [[0.15, 0.062, 0.03], 0.22], brown: [[0.075, 0.04, 0.026], 0.24], mane: [[0.02, 0.016, 0.015], 0.1], hoof: [[0.07, 0.06, 0.05], 0.1],
 };
 const names = Object.keys(paints), number = Object.fromEntries(names.map((name, i) => [name, i]));
 const palette = names.map((name) => new T.Vector4(...paints[name][0], paints[name][1] + 2 * (paints[name][2] ?? 0)));
 
 const { min, max, cos, sin, abs, hypot, round, PI } = Math;
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const unit = (a) => { const n = hypot(a[0], a[1], a[2]) || 1; return [a[0] / n, a[1] / n, a[2] / n]; };
+export const unit = (a) => { const n = hypot(a[0], a[1], a[2]) || 1; return [a[0] / n, a[1] / n, a[2] / n]; };
 const mixed = (a, u, x, v, y) => [a[0] + u[0] * x + v[0] * y, a[1] + u[1] * x + v[1] * y, a[2] + u[2] * x + v[2] * y];
 // A point of a drawing that lies across an axis: s sees (l, z), l sees (s, z), z sees (s, l).
 const onto = { s: (k, [x, y]) => [k, x, y], l: (k, [x, y]) => [x, k, y], z: (k, [x, y]) => [x, y, k] };
