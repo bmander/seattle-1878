@@ -5,8 +5,8 @@ import { clamp } from "../maths.js";
 // looks. The rope of its track always runs the way that it looks.
 //
 // The Seattle lines had single-jaw side grips, worked by a lever on a quadrant. Weights,
-// forces, the speed of the rope and the brakes are estimates after common practice of
-// about 1890. docs/research/street-railways.md has what the sources say.
+// forces and the brakes are estimates after common practice of about 1890, and so is the
+// speed of the rope where the record of the line calls it guessed. docs/research/street-railways.md has what the sources say.
 const { abs, exp, max, min, sign, sqrt } = Math;
 const g = 9.81;
 const STEP = 1 / 120;
@@ -400,17 +400,19 @@ export class CableCar {
     const drag = M * g * 0.01, need = (v * v) / (2 * max(0.05, room));
     // What all the brakes together can do on this hill, and from where they have to begin.
     const front = this.cars[0].mass * g, most = (WOOD * PRESS + RAIL * (1 - PRESS)) * front + RAIL * 0.95 * (M * g - front) - pull + drag;
-    const begin = clamp((0.6 * most) / M, 0.15, 0.75);
+    // Up a hill she stops by herself. Whoever has begun goes through with it.
+    const begin = max(clamp((0.6 * most) / M, 0.15, 0.75), (0.95 * (drag - pull)) / M) * (h.stopping ? 0.5 : 1);
+    h.stopping = room < 0.7 || room < 90 && need > begin;
     const ease = (id, to, rate = 1.4) => { ctl[id] += clamp(to - ctl[id], -rate * dt, rate * dt); };
     // Brakes for a force: the wheels first, then the blocks, and the conductor with them.
     const brake = (force) => {
       const { cars: [head] } = this, W = head.mass * g, own = RAIL * W * 0.9, rest = this.mass * g - W;
       const track = clamp((force - own * 0.7 - rest * 0.1) / ((WOOD - RAIL) * PRESS * W));
-      ctl.rear = force > own || room < 1.5;
+      ctl.rear = force > own || room < 1.5 && (force > 0 || v < 0.3);
       ease("wheel", force <= 0 ? 0 : clamp(force / own), 3);
       ease("track", force <= 0 ? 0 : track, 3);
     };
-    if (room < 0.7 || room < 90 && need > begin) {
+    if (h.stopping) {
       // Bring her to a stand there. The rope stays loose in the jaws, unless it ends here.
       ctl.grip = this.caught && !(gap.end && gap.far < 3) ? min(ctl.grip, FREE) : 0;
       if (room < 0.7 && v < 0.1) { ctl.rear = true; ease("wheel", 1, 2); ease("track", 1, 2); }

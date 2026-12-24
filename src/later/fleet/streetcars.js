@@ -67,7 +67,7 @@ function closed(b, o, fine, sign) {
     for (const side of both) {
       b.box("board", order(way * (half + 0.1), way * (half + 0.62)), order(side * (w - 0.18), side * (w + 0.1)), [0.33, 0.37]);
       for (const s of [half + 0.12, half + 0.6]) post(b, "iron", way * s, side * (w - 0.17), 0.33, z - 0.08, 0.015);
-      if (o.pane) { if (fine) b.pipe("iron", [[way * half, side * (w - 0.1), top - 0.5], [way * (half + 0.14), side * (w - 0.1), top - 0.2], [way * (half + 0.42), side * (w - 0.1), top - 0.02]], 0.014, { bend: 0.15, n: 5 }); }
+      if (o.pane) { if (fine) b.pipe("iron", [[way * half, side * (w - 0.1), top - 0.5], [way * (half + 0.14), side * (w - 0.1), top - 0.2], [way * (half + 0.42), side * (w - 0.1), top - 0.02]], 0.014, { bend: 0.15, n: 4 }); }
       else for (const s of [half + 0.08, h - 0.12]) post(b, "brass", way * s, side * (w - 0.14), z - 0.06, top, 0.018);
     }
     dash(b, way * (h - 0.2), way, w - 0.12, z - 0.06, fine, o.dash ?? o.panel, o.brake);
@@ -172,14 +172,14 @@ function lining(b, s0, s1, w, z, rise, droop, o, fine, from = s0, tuck = 0.35) {
     const x = Math.min(m - 1e-6, Math.max(0, (((s - mid) / h + 1) / 2) * m)), i = Math.floor(x), u = (k) => (k / m) * 2 - 1, both = (f) => mix(f(u(i)), f(u(i + 1)), x - i);
     return [s, -(w + by) * cos(a) * both((v) => draw(v, tuck)), z - both((v) => sink(v, droop)) + rise * sin(a) ** 0.85 - down];
   };
-  if (fine) for (let i = 0, a = Math.max(from, s0 + 0.25), n = Math.round((s1 - 0.25 - a) / 0.55); i <= n; i++) {
+  if (fine) for (let i = 0, a = Math.max(from, s0 + 0.25), n = Math.round((s1 - 0.25 - a) / 0.75); i <= n; i++) {
     const s = mix(a, s1 - 0.25, i / n);
-    for (let k = 0; k < 8; k++) { const [p, q] = [(PI * k) / 8, (PI * (k + 1)) / 8]; b.face("walnut", at(s, p, 0.055), at(s, q, 0.055), at(s, q, 0.012), at(s, p, 0.012)); }
+    for (let k = 0; k < 7; k++) { const [p, q] = [(PI * k) / 7, (PI * (k + 1)) / 7]; b.face("walnut", at(s, p, 0.055), at(s, q, 0.055), at(s, q, 0.012), at(s, p, 0.012)); }
   }
   const high = o.frieze ?? 0.09, spots = Array.from({ length: m + 1 }, (_, i) => mid + h * ((i / m) * 2 - 1));
   for (const a of [0, PI]) for (const by of [out, -0.03]) b.surface(o.edge ?? "cream", [0, high].map((d) => spots.map((s) => at(s, a, d - 0.015, by))));
   // Across the ends it hangs as an arch.
-  for (const s of from === s0 ? [s0, s1] : [s1]) b.surface(o.edge ?? "cream", [0, high].map((d) => Array.from({ length: (fine ? 10 : 6) + 1 }, (_, i) => at(s, (PI * i) / (fine ? 10 : 6), d - 0.008))));
+  for (const s of from === s0 ? [s0, s1] : [s1]) b.surface(o.edge ?? "cream", [0, high].map((d) => Array.from({ length: 7 }, (_, i) => at(s, (PI * i) / 6, d - 0.008))));
 }
 // The deck in the roof. Its ends lean, and its skin sweeps down over them.
 function deck(b, s0, s1, half, z, high, o, fine, { lit = 0, random } = {}) {
