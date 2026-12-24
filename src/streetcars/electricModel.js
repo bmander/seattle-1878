@@ -200,7 +200,7 @@ export function buildElectric(spec) {
 
   // --- What the car does. ---
   const level = asin(min(0.95, (o.pole - 0.05 - bz) / long)), hook = 0.05, v3 = (s, l, y) => new T.Vector3(s, y, -l);
-  const lampPoint = v3(0, 0, ceiling - 0.08), hoodPoint = v3(...hood), end = new T.Vector3(), spare = new T.Vector3(), ahead = new T.Vector3(1, 0, 0);
+  const lampPoint = v3(0, 0, ceiling - 0.45), hoodPoint = v3(...hood), end = new T.Vector3(), spare = new T.Vector3(), ahead = new T.Vector3(1, 0, 0);
   let pitch = level, yaw = 0, wild = 0;
   function trolley(car, time, dt) {
     let to = level, turn = 0;
@@ -243,7 +243,7 @@ export function buildElectric(spec) {
   return {
     group, bodies: [body], hot, grabs, moving, detail,
     cab: {
-      floor: F, back: -h + 0.12, front: h + 0.12, half: w, eye: [at.s - 0.5, 0.02], step: half + 0.35, lean: [half + 0.05, h - 0.4],
+      floor: F, back: -h + 0.12, front: h + 0.12, half: w, eye: [at.s - 0.64, 0.02], step: half + 0.35, lean: [half + 0.05, h - 0.4], pitch: -0.44, // enough to see the handles
       // Between the platforms one walks in the aisle, on a floor that may lie higher.
       aisle: { back: -half - 0.05, front: half + 0.05, half: 0.3, floor: z },
     },
@@ -267,7 +267,7 @@ export function buildElectric(spec) {
       bulb.uniforms.power.value = max(0.03, light * 1.7);
       bulb.uniforms.time.value = arc.uniforms.time.value = lens.uniforms.time.value = time;
       lens.uniforms.power.value = ctl.headlamp ? 1.5 : 0.03;
-      uniforms.lampPower.value = 0.5 * light + 0.6 * car.flash;
+      uniforms.lampPower.value = 0.95 * light + 0.6 * car.flash;
       uniforms.firePower.value = 0.28 * light;
       star.visible = car.flash > 0.03;
       star.scale.setScalar(0.4 + 2.2 * car.flash);
