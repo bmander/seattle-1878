@@ -47,6 +47,4 @@ S1361 of the model of 1878 is gone in BY. S1280 and S1360 stood where 1108 Seven
 
 ## Open
 
-- A heap of stones lies south of the fence of 605 Spring, and boards and a crate at the foot of the stable.
-- A ladder stands in the fruit tree of 615 Spring.
 - Clothes posts and a trellis stand in the garden of 614 Madison.

@@ -66,7 +66,7 @@ register("spring-605", house(({ kit, X, Y, Z, P, trim, plain, guess, part, south
       const p = kit.onWall(a, b), l = Math.hypot(b[0] - a[0], b[1] - a[1]);
       kit.bar(p, 0, l, Z(23.5), Z(24.7), 0.04, "plain/grey", { ends: false });
       kit.bar(p, 0, l, Z(23.42), Z(23.55), 0.08, "plain/" + trim, { ends: false });
-      for (let i = 0; i <= 6; i++) kit.bar(p, Math.max(0, (i * l) / 6 - 0.07), Math.min(l, (i * l) / 6 + 0.07), Z(24.2), Z(24.72), 0.42, "plain/grey");
+      for (let i = 0; i <= 6; i++) kit.bar(p, Math.max(0, (i * l) / 6 - 0.07), Math.min(l, (i * l) / 6 + 0.07), Z(24.1), Z(24.52), 0.42, "plain/grey");
     }
   });
   // The glass room. Small panes on the left, a glazed door and one more window on the right.
@@ -91,6 +91,13 @@ register("spring-605", house(({ kit, X, Y, Z, P, trim, plain, guess, part, south
   kit.bay(P(195.1, -161.8), "left", { wide: 3.4, out: 1.1, high: Z(20.2), facade: { ...guess(1, 3), corners: false } });
   stack(199.1, -170.5, 21, 22.2);
   stack(204.35, -168, 19.5, 21.7);
+  // A heap of stones south of the fence.
+  kit.fine(() => {
+    for (let i = 0; i < 22; i++) {
+      const x = 201.8 + ((i * 0.618) % 1) * 6.4, y = -181.7 - ((i * 0.37) % 1) * 1.1, r = 0.13 + ((i * 0.23) % 1) * 0.16, z = kit.ground(X(x), Y(y)) + (i % 3 ? 0 : 0.16);
+      kit.box([X(x) - r, Y(y) - r * 0.8, z - 0.1], [X(x) + r, Y(y) + r * 0.8, z + r], "plain/grey");
+    }
+  });
 }));
 
 // The stable of 605 Spring on the alley. Two floors under a hipped roof, and no opening to
@@ -101,6 +108,13 @@ register("spring-605-stable", house(({ kit, X, Y, Z, P, trim, plain, guess, part
   kit.fine(() => { const p = kit.onWall(P(214.6, -182.7), P(222.1, -182.7)); kit.bar(p, 0, 7.5, Z(22), Z(22.7), 0.04, "plain/grey", { ends: false }); });
   const q = kit.onWall(P(222.1, -182.7), P(222.1, -177.1));
   kit.bar(q, 1.2, 3.9, 0.05, 2.7, 0.06, "boards/weathered");
+  // A crate and some boards at the foot of the south wall.
+  kit.fine(() => {
+    const at = (x, y) => kit.ground(X(x), Y(y));
+    kit.box([X(217), Y(-183.5), at(217.6, -183.2) - 0.1], [X(218.3), Y(-182.9), at(217.6, -183.2) + 0.55], "boards/weathered");
+    for (let i = 0; i < 6; i++) { const x = 220.7 + i * 0.23; kit.beam([X(x - 0.25 + 0.05 * i), Y(-183.35), at(x, -183.35)], [X(x), Y(-182.78), at(x, -183) + 1.35 - 0.1 * (i % 3)], 0.17, 0.04, "boards/weathered"); }
+    kit.beam([X(219.8), Y(-183.6), at(220, -183.6) + 0.08], [X(222), Y(-183.8), at(222, -183.8) + 0.08], 0.22, 0.05, "deck/plank");
+  });
   // The low shed between the stable and the back row.
   kit.block({ at: P(212.6, -180.1), size: [4, 3.4], high: Z(19.1), rise: 0.35, roof: "lean", up: "back", trim, over: 0.15, skin: "boards/weathered", storeys: 1, facade: kit.facade({ on: "boards", paint: "weathered", trim: "weathered", bays: 0, foot: "boards" }) });
 }));
@@ -156,6 +170,12 @@ register("spring-615", house(({ kit, X, Y, Z, P, trim, plain, guess, part, south
   const tail = part(234.4, -173.9, 239.2, -164.6, 20.8, 22.35, { ridge: "in", storeys: 1, over: 0.4 });
   kit.body([main, wing, tail], { dress: (s) => (s.side === "front" ? plain : guess(s.mass === tail ? 1 : 2, s.long, 3)) });
   south(-164.6, 235.38, 20.95, 22.4, 0.95, { bars: [2, 2], hood: 0.14 });
+  // A ladder in the fruit tree before the gable.
+  kit.fine(() => {
+    const low = 16.15, foot = [232.9, -167.6], top = [233.35, -166.6, 19.7];
+    for (const w of [-0.2, 0.2]) kit.beam([X(foot[0] + w), Y(foot[1]), Z(low)], [X(top[0] + w * 0.7), Y(top[1]), Z(top[2])], 0.06, 0.06, "plain/white");
+    for (let i = 1; i < 10; i++) { const t = i / 10, x = foot[0] + (top[0] - foot[0]) * t, y = foot[1] + (top[1] - foot[1]) * t, z = low + (top[2] - low) * t; kit.beam([X(x - 0.2), Y(y), Z(z)], [X(x + 0.2), Y(y), Z(z)], 0.04, 0.04, "plain/white"); }
+  });
   south(-164.6, 233.2, 17.3, 19, 0.85);
   south(-173.9, 236.8, 17.6, 19.3, 0.85);
   lean(239.2, -173.9, 241.3, -165, 19.95, 20.75, "left");
