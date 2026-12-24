@@ -143,7 +143,7 @@ Kinds: street (surface plank, dirt, brick, path), deck, rail (`gauge` standard, 
 electric), wall, fill, yard, fence, cleared, water, pole line. `level` is a number, or a list with one
 height for each point of the line. Without it the thing lies on the ground. A yard is cut and
 filled to its `level`, and its `bank` says how many metres its slopes run for each metre of height. A fence has a `style`, pickets,
-boards or rails.
+boards, low boards or rails. A `pole line` with `high` has a pole at each point of its line, as high as its number says.
 
 What grew and stood in the yards is in `data/later/ground/yards.json` and in files beside it named `yards-<part>.json`:
 
