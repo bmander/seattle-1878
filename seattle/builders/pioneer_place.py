@@ -16,6 +16,14 @@ from seattle.builders import commercial
 from seattle.grades import FLAT, grades
 from seattle.builders.commercial import grade,cols as section_u,sections
 
+def footing(cp):
+ """The ground that build_place will draw, as far as one walks on it. cp gives a
+ control point of the survey in the frame of the district."""
+ from seattle.builders import peninsula
+ south=peninsula.levels_of()
+ return dict(lowerTown=dict(level=FLAT),grade=grade,sectionU=section_u,sections=sections,
+             peninsula=south|dict(paths=peninsula.paths(cp)))
+
 def build_place(t):
  rng=Random(2301878)
  OX,OY=origin

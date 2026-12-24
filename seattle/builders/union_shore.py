@@ -63,13 +63,15 @@ def surface(xs,ys,grid,x,y):
     return (lo[i]*(1-max(a,b))+hi[i+1]*min(a,b)
             +lo[i+1]*max(0,a-b)+hi[i]*max(0,b-a))
 
-def build(t):
-    t.rotate()
-    t.chunk()
-    rng = Random(1878151)
+def lots():
     sites = {s['id']:s['parts'][0] for s in json.loads((DATA/'register.json').read_text())
              if s['id'] in roofs}
     assert sites.keys()==roofs.keys()
+    return sites
+
+def shape(t):
+    """The beach and its decks as one walks on them, and how worn the sand is."""
+    sites = lots()
     with gzip.open(PUBLIC/'distance/shore.gz') as f:
         meta = json.loads(f.readline())
         raw = np.frombuffer(f.read(),'u1').reshape(2,len(meta['y']),len(meta['x']))
@@ -80,11 +82,11 @@ def build(t):
     ys = list(range(-224,305,2))
     xx,yy = np.meshgrid(xs,ys)
     coarse = original((yy,xx))+TIDE-(xx*xx+yy*yy)/14700000
-    grid = []
-    vertices,indices,_ = t.bins['base']
+    grid,worn = [],[]
     for j,y in enumerate(ys):
-        row = []
+        row,wears = [],[]
         grid.append(row)
+        worn.append(wears)
         shore = t.interp(y,waterline)+.82*sin(.195*y)+.42*sin(.54*y)
         top = t.land(-325,y)
         weight = ease(min(y/39,(304-y)/72))
@@ -114,9 +116,22 @@ def build(t):
             row.append(z)
             # Wear is interpolated with the terrain, avoiding a floating strip.
             sand = abs(d-4.9)+.5*sin(.17*y)
-            wear = round(255*max(1-ease((tread-.35)/2.35),.45*(1-ease(sand/2.6)))*weight)
+            wears.append(round(255*max(1-ease((tread-.35)/2.35),.45*(1-ease(sand/2.6)))*weight))
+    strand = dict(xs=xs,ys=ys,grid=grid,bounds=[xs[0],xs[-1],ys[0],ys[-1]],decks=decks+seneca.decks(t),path=path)
+    return strand,worn
+
+def build(t):
+    t.rotate()
+    t.chunk()
+    rng = Random(1878151)
+    sites = lots()
+    strand,worn = shape(t)
+    xs,ys,grid = strand['xs'],strand['ys'],strand['grid']
+    vertices,indices,_ = t.bins['base']
+    for j,y in enumerate(ys):
+        for i,x in enumerate(xs):
             v = len(vertices)
-            vertices.append((x,y,z,62,wear,0,26))
+            vertices.append((x,y,grid[j][i],62,worn[j][i],0,26))
             if i and j:
                 b = v-len(xs)
                 indices.extend((b-1,b,v,b-1,v,v-1))
@@ -229,8 +244,8 @@ def build(t):
         t.chunk()
     t.rotate()
     dress(t,ground,sites,rng)
-    piers = seneca.build(t,ground,skiff)
-    return dict(xs=xs,ys=ys,grid=grid,bounds=[xs[0],xs[-1],ys[0],ys[-1]],decks=decks+piers,path=path)
+    seneca.build(t,ground,skiff)
+    return strand
 
 def dress(t,ground,sites,rng):
     U = rng.uniform

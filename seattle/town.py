@@ -235,6 +235,12 @@ def land(x,y):
  i=max(0,min(len(xs)-2,np.searchsorted(xs,x)-1));j=max(0,min(len(ys)-2,np.searchsorted(ys,y)-1))
  a=(x-xs[i])/(xs[i+1]-xs[i]);b=(y-ys[j])/(ys[j+1]-ys[j])
  return grid[j][i]*(1-max(a,b))+grid[j+1][i+1]*min(a,b)+grid[j][i+1]*max(0,a-b)+grid[j+1][i]*max(0,b-a)
+# Houses are drawn before the beach and the ground south of Washington, and stand on them.
+from seattle import houses
+from seattle.builders import union_shore
+south_rows,south_land=mill_hill.southern(sys.modules[__name__])
+houses.stand_on(dict(xs=xs,ys=south_rows+ys,grid=south_land+grid,place=pioneer_place.footing(lambda i:(*pioneer_place.local(*CP[i][:2]),CP[i][2])),
+                     strand=union_shore.shape(sys.modules[__name__])[0],peterson=peterson.horizon()))
 def rd(x,y):
  d=99
  for (a,b),(u,v),w in samples:
@@ -1092,7 +1098,6 @@ with fittings.record("S441"):
 madison.yard(sys.modules[__name__])
 # Install the Denny frontage after the seeded garden fences.
 street.walk('Front',1,126,174,1.54)
-from seattle.builders import union_shore
 with owners.of('wharf:seneca',loose=True):strand=union_shore.build(sys.modules[__name__])
 with owners.of('beach',loose=True):foreshore.build(sys.modules[__name__])
 mill_hill.build(sys.modules[__name__])
@@ -1108,7 +1113,6 @@ methodist.grounds(sys.modules[__name__],methodist_walk)
 block28.build(sys.modules[__name__])
 from seattle.builders import front_street
 front_walk=front_street.build(sys.modules[__name__])
-from seattle import houses
 houses.build(sys.modules[__name__])
 from seattle.builders import coal_wharf
 with owners.of('wharf:pike',loose=True):coal_wharf.build(sys.modules[__name__])

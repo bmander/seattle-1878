@@ -99,11 +99,18 @@ def spit(u,v,end=352):
  if u<-41 and s<=242:land=min(land,levels["west_flat_limit"])
  return max(levels["sea_floor"],land)
 
+def levels_of():
+ """The ground by its columns and rows, and the strip north of it to Washington."""
+ def grid(us,vs):return dict(us=us,vs=vs,grid=[[round(terrain(u,v),4) for u in us] for v in vs])
+ us=sorted(set(cols+list(range(-90,-40))+list(range(-40,41,2))+list(range(40,144,2))+list(range(146,234,3))+[-61.3,-60.69,139]))
+ vs=sorted(set(list(range(-383,-241,2))+list(range(-379,-240,2))+[-316.42,-242]))
+ north=[-242,-239,-235,-231,-227,-223,-219,-215,-211,-208,-205,-201,-197,-193,-190,-187,-184]
+ return grid(us,vs)|dict(north=grid(us,north))
+
 def landform(t,frame):
  x,y=frame(0,0)
- def grid(us,vs,extension=False):
-  heights=[[round(terrain(u,v),4) for u in us] for v in vs]
-  def pt(i,j):return (x+us[i],y+vs[j],heights[j][i])
+ def draw(us,vs,grid,extension=False,**_):
+  def pt(i,j):return (x+us[i],y+vs[j],grid[j][i])
   for i,u in enumerate(us[:-1]):
    for j,v in enumerate(vs[:-1]):
     if extension and (-41<=u<40 or (u>=40 and v>=-205)):continue
@@ -111,12 +118,121 @@ def landform(t,frame):
     if max(q[2] for q in corners)<-54.8:continue
     road=(-9.03<=u<10 or (-288<=v<-270 and -55<=u<186) or (88<=u<108 and v>=-300))
     t.face(62 if min(q[2] for q in corners)<-52.12 else 46 if road else 49,*corners)
-  return dict(us=us,vs=vs,grid=heights)
- us=sorted(set(cols+list(range(-90,-40))+list(range(-40,41,2))+list(range(40,144,2))+list(range(146,234,3))+[-61.3,-60.69,139]))
- vs=sorted(set(list(range(-383,-241,2))+list(range(-379,-240,2))+[-316.42,-242]))
- g=grid(us,vs)
- g['north']=grid(us,[-242,-239,-235,-231,-227,-223,-219,-215,-211,-208,-205,-201,-197,-193,-190,-187,-184],True)
+ g=levels_of()
+ draw(**g)
+ draw(**g['north'],extension=True)
  return g
+
+YARD_DECK=-51.16
+
+def strip(u,v,a,b,w,z,h=None,piers=False,rail=False):
+ """A walk or deck from one end to the other as src/city.js walks on it: start,
+ direction, length, half the width, height and rise per metre."""
+ if h is None:h=z
+ span=hypot(a-u,b-v)
+ return [u,v,(a-u)/span,(b-v)/span,span,w/2,z,(h-z)/span]
+
+def coal_way():
+ """The middle of the high track on the coal wharf. W and AQ show a low deck at the
+ level of the yard and beside it a single high track that climbs all the way out.
+ AQ gives the edges and W the heights. W follows it to about u -336."""
+ from seattle.builders.railways import smooth
+ z=YARD_DECK
+ knots=[(-22,-373.2,z),(-26,-372.2,z),(-42,-370.4,-50.55),(-61.6,-367.9,-49.8),(-79,-363.2,-49.2),(-102,-357,-48.65),(-128,-349.4,-48.05),(-157,-341,-47.4),(-180,-335.2,-47),(-200,-331.2,-46.65),(-213,-328.5,-46.35),(-227,-325.3,-46.05),(-243,-320.8,-45.8),(-271,-311,-45.4),(-303,-300,-45.2),(-336,-288.6,-45.1)]
+ return smooth(knots,6.4)
+
+def low_way():
+ """The middle of the low deck of the coal wharf."""
+ from seattle.builders.railways import smooth
+ low=[(-61,-364.4),(-79,-355.6),(-107,-347),(-138,-338.6),(-176,-328.3),(-201,-323.2),(-229,-317),(-245,-311.4),(-268,-302.8),(-300,-291.8),(-333,-280.3)]
+ return [p[:2] for p in smooth([(*p,0) for p in low],7)]
+
+def ramp_of(cp):
+ a,b,h=cp(37)
+ return [(a,b,h),(13,-370.1,-50.6),(55,-369.1,-49.6),(90,-367.9,-49.16)]
+
+def decks(cp):
+ """Every walk and deck in the order of drawing: ends, width, heights of the ends."""
+ z=YARD_DECK
+ out={}
+ # Raised walks on the approaches, stopping at 66 ft crossings.
+ out['streets']=[(u,-a,u,-b,1.86,terrain(u,-a)+.17,terrain(u,-b)+.17) for u in (-8.81,8.68)
+                 for a,b in [(243,258),(258,268.5),(289,306),(306,320),(320,331)]]+[
+  (-12,-287,-30,-287,1.81,-50.13,-49.81),
+  (-30,-287,-42.4,-287,1.81,-49.81,-49.81),
+  (-51.3,-297,-51.3,-311.3,1.48,-49.47,-50.1),
+ ]
+ # AL looks along this plank walk from the railway. A low timber edges it.
+ out['edged']=[(-51.15,-a,-51.15,-b,2.55,terrain(-51,-a)+.27,terrain(-51,-b)+.27) for a,b in ((319.5,325),(325,331))]
+ out['yard']=[
+  (-42.5,-344.6,-34,-347.6,1.5,-51.17,-51.2,True),
+  (-34,-347.6,-25,-347.6,1.5,-51.2,None,True),
+  # One modest pile landing aligned with Jackson, as seen from the south.
+  (-47,-278.35,-69,-278.35,4.6,-50.01,-51.4,True),
+  (-69,-278.35,-119,-278.35,4.6,-51.4,None,True),
+  # Narrow approach walks. Two gates at the Plummer home.
+  (34,-269.99,86,-269.99,1.66,terrain(34,-269.99)+.14,terrain(86,-269.99)+.14),
+  (106.68,-267.97,106.68,-224,1.68,-51.22,-51.46),
+  (106.68,-224,106.68,-205,1.68,-51.46,-51.34),
+  (108.4,-270.11,136.5,-270.11,1.6,-51.225,-51.23),
+  (87.68,-244.8,87.68,-223.4,1.47,-51.29,-51.36),
+  # King Street pile work and its eastward continuation across the flats.
+  # The plan comes from AS, drawn out on the level of the deck.
+  # Commercial Street bends west around the board shop to the yard.
+  (3,-333.8,-6.6,-344.8,7,-50.77,z,True),
+  (-7,-341.8,-7,-354.6,7,z,None,True),
+  (-52,-331,-56,-354.6,24,z,None,True),
+  (-66,-362.9,-4.6,-362.9,16.6,z,None,True),
+  (-46,-376.7,161,-376.7,11.2,z,None,True),
+  # The pier north of the pool. AS shows it stripped to its caps in 1880.
+  # The print of 1878 still draws it planked.
+  (-4.6,-358,52,-358,8.8,z,None,True),
+  (52,-365.5,90,-365.5,11.4,z,None,True),
+  # The plank street from the lots to the yard.
+  (96,-325.5,90.26,-361.3,19,-51.3,z-.02,True),
+  # Lumber south of the tracks.
+  (84.5,-391,161,-391,17.4,z,None,True),
+  # The sash works and the wharf of the gabled building behind them, from AT.
+  (-43,-403.15,3,-403.15,41.7,z,None,True),
+  (3,-410.5,37,-410.5,29,z,None,True),
+  (110.6,-419.2,110.6,-462.5,13,z,None,True),
+  # Low outer landing with rough-sawn boards and a line of mooring posts.
+  (-36,-416,-80,-416,9.3,z,None,True),
+ ]
+ # Decks of one date. The freight sheds of the print stood in 1878,
+ # the depot in October 1880. See the shader for the two masks.
+ out['early']=[
+  (102.5,-341.5,124,-341.5,13,z,None,True),
+  # The southern pier left the tracks directly, and the first trestle had only
+  # its own width, where the deck of the engine house was laid later.
+  (110.6,-399.5,110.6,-419.4,13,z,None,True),
+  (131,-399.5,132.8,-409,4.6,z,None,True),
+  (132.8,-408.6,138.6,-417.3,4.6,z,None,True),
+  # The apron of the long shed S2171, as the print draws it.
+  (-43,-392.5,-67,-392.5,21,z,None,True),
+  # Planking before the two stores S2140 and S2141, open in AS.
+  (-11.9,-338.9,-11.9,-356.3,3,z,None,True),
+ ]
+ out['later']=[
+  (90,-365.5,123,-365.5,11.4,z,None,True),
+  (104,-409.5,161,-409.5,19.4,z,None,True),
+ ]
+ way=out['coal']=[]
+ for (u,v,H),(A,D,K) in zip(coal_way(),coal_way()[1:]):
+  if u>-25.9:continue
+  length=hypot(A-u,D-v);dx=(A-u)/length;dy=(D-v)/length
+  far=length+.16
+  way.append((u-dx*.16,v-dy*.16,u+dx*far,v+dy*far,4.2 if u>-227.1 else 7.65,H,K,True))
+ out['low']=[]
+ for (u,v),(A,D) in zip(low_way(),low_way()[1:]):
+  e=.35/hypot(A-u,D-v)
+  out['low'].append((u-(A-u)*e,v-(D-v)*e,A+(A-u)*e,D+(D-v)*e,11,z,None,True))
+ ramp=ramp_of(cp)
+ out['ramp']=[(u,v,A,D,2.7,H,K,True) for (u,v,H),(A,D,K) in zip(ramp,ramp[1:])]
+ return out
+
+def paths(cp):
+ return [strip(*q) for rows in decks(cp).values() for q in rows]
 
 # (id, description, center, dimensions, orientation of gable face, floor,
 # peak, eave, cladding, facade pattern, sources and uncertainty)
@@ -163,7 +279,7 @@ def build(t,frame,register,barrier,cp,g):
  def planks(u,v,a,b,w,z,h=None,piers=False,rail=False):
   if h==None:h=z
   span=hypot(a-u,b-v); dx=(a-u)/span;dy=(b-v)/span
-  t.owners.note('paths');paths.append([u,v,dx,dy,span,w/2,z,(h-z)/span])
+  t.owners.note('paths');paths.append(strip(u,v,a,b,w,z,h))
   def at(s,l=0,d=0):return (u+dx*s-dy*l,v+dy*s+dx*l,z+(h-z)*s/span+d)
   def V(s,l,d=0):return p(*at(s,l,d))
   lod()
@@ -192,67 +308,17 @@ def build(t,frame,register,barrier,cp,g):
     for j in range(1,ceil(w/4)):
      A,D,H=at(s,-r+w*j/ceil(w/4));pole(39,(A,D,-55.4),(A,D,H-.19),.155)
   lod()
- # Raised walks on the approaches, stopping at 66 ft crossings.
- for u in (-8.81,8.68):
-  for a,b in [(243,258),(258,268.5),(289,306),(306,320),(320,331)]:
-   deck(u,-a,u,-b,1.86,terrain(u,-a)+.17,terrain(u,-b)+.17)
- deck(-12,-287,-30,-287,1.81,-50.13,-49.81)
- deck(-30,-287,-42.4,-287,1.81,-49.81,-49.81)
- deck(-51.3,-297,-51.3,-311.3,1.48,-49.47,-50.1)
- # AL looks along this plank walk from the railway. A low timber edges it.
- for a,b in ((319.5,325),(325,331)):
-  deck(-51.15,-a,-51.15,-b,2.55,terrain(-51,-a)+.27,terrain(-51,-b)+.27)
+ planned=decks(cp)
+ for q in planned['streets']:deck(*q)
+ for q,(a,b) in zip(planned['edged'],((319.5,325),(325,331))):
+  deck(*q)
   pole(22,(-52.55,-a,terrain(-52.5,-a)+.3),(-52.55,-b,terrain(-52.5,-b)+.3),.15,None,4)
- deck(-42.5,-344.6,-34,-347.6,1.5,-51.17,-51.2,True)
- deck(-34,-347.6,-25,-347.6,1.5,-51.2,None,True)
- # One modest pile landing aligned with Jackson, as seen from the south.
- deck(-47,-278.35,-69,-278.35,4.6,-50.01,-51.4,True)
- deck(-69,-278.35,-119,-278.35,4.6,-51.4,None,True)
- # Narrow approach walks. Two gates at the Plummer home.
- deck(34,-269.99,86,-269.99,1.66,terrain(34,-269.99)+.14,terrain(86,-269.99)+.14)
- deck(106.68,-267.97,106.68,-224,1.68,-51.22,-51.46)
- deck(106.68,-224,106.68,-205,1.68,-51.46,-51.34)
- deck(108.4,-270.11,136.5,-270.11,1.6,-51.225,-51.23)
- deck(87.68,-244.8,87.68,-223.4,1.47,-51.29,-51.36)
- # King Street pile work and its eastward continuation across the flats.
- # The plan comes from AS, drawn out on the level of the deck.
- z=-51.16
- # Commercial Street bends west around the board shop to the yard.
- deck(3,-333.8,-6.6,-344.8,7,-50.77,z,True)
- deck(-7,-341.8,-7,-354.6,7,z,None,True)
- deck(-52,-331,-56,-354.6,24,z,None,True)
- deck(-66,-362.9,-4.6,-362.9,16.6,z,None,True)
- deck(-46,-376.7,161,-376.7,11.2,z,None,True)
- # The pier north of the pool. AS shows it stripped to its caps in 1880.
- # The print of 1878 still draws it planked.
- deck(-4.6,-358,52,-358,8.8,z,None,True)
- deck(52,-365.5,90,-365.5,11.4,z,None,True)
- # The plank street from the lots to the yard.
- deck(96,-325.5,90.26,-361.3,19,-51.3,z-.02,True)
- # Lumber south of the tracks.
- deck(84.5,-391,161,-391,17.4,z,None,True)
- # The sash works and the wharf of the gabled building behind them, from AT.
- deck(-43,-403.15,3,-403.15,41.7,z,None,True)
- deck(3,-410.5,37,-410.5,29,z,None,True)
- deck(110.6,-419.2,110.6,-462.5,13,z,None,True)
- # Low outer landing with rough-sawn boards and a line of mooring posts.
- deck(-36,-416,-80,-416,9.3,z,None,True)
- # Decks of one date. The freight sheds of the print stood in 1878,
- # the depot in October 1880. See the shader for the two masks.
+ for q in planned['yard']:deck(*q)
+ z=YARD_DECK
  t.mask=128
- deck(102.5,-341.5,124,-341.5,13,z,None,True)
- # The southern pier left the tracks directly, and the first trestle had only
- # its own width, where the deck of the engine house was laid later.
- deck(110.6,-399.5,110.6,-419.4,13,z,None,True)
- deck(131,-399.5,132.8,-409,4.6,z,None,True)
- deck(132.8,-408.6,138.6,-417.3,4.6,z,None,True)
- # The apron of the long shed S2171, as the print draws it.
- deck(-43,-392.5,-67,-392.5,21,z,None,True)
- # Planking before the two stores S2140 and S2141, open in AS.
- deck(-11.9,-338.9,-11.9,-356.3,3,z,None,True)
+ for q in planned['early']:deck(*q)
  t.mask=64
- deck(90,-365.5,123,-365.5,11.4,z,None,True)
- deck(104,-409.5,161,-409.5,19.4,z,None,True)
+ for q in planned['later']:deck(*q)
  t.mask=0
  # A railing beside the pool, and one along the plank street.
  for (u,v),(A,D) in [((-5,-359.2),(-5,-370.2)),((86.4,-332),(81.6,-357))]:
@@ -279,17 +345,14 @@ def build(t,frame,register,barrier,cp,g):
      s=(j+.5)*length/ceil(length/.68);U,V,_=at(s,0,0);lod(U,V,1)
      pole(16,at(s,-.95,.02),at(s,.95,.02),.075,None,4)
   lod()
- # Coal wharf. W and AQ show a low deck at the level of the yard and beside
- # it a single high track that climbs all the way out. AQ gives the edges and
- # W the heights. W follows it to about u -336.
- knots=[(-22,-373.2,z),(-26,-372.2,z),(-42,-370.4,-50.55),(-61.6,-367.9,-49.8),(-79,-363.2,-49.2),(-102,-357,-48.65),(-128,-349.4,-48.05),(-157,-341,-47.4),(-180,-335.2,-47),(-200,-331.2,-46.65),(-213,-328.5,-46.35),(-227,-325.3,-46.05),(-243,-320.8,-45.8),(-271,-311,-45.4),(-303,-300,-45.2),(-336,-288.6,-45.1)]
- way=g['rail']=smooth(knots,6.4)
+ way=g['rail']=coal_way()
+ coal=iter(planned['coal'])
  for i,((u,v,H),(A,D,K)) in enumerate(zip(way,way[1:])):
   length=hypot(A-u,D-v);dx=(A-u)/length;dy=(D-v)/length
   def on(s,l,d):return u+dx*s-dy*l,v+dy*s+dx*l,H+(K-H)*s/length+d
   if u>-25.9:continue
   wide=4.2 if u>-227.1 else 7.65
-  deck(*on(-.16,0,0)[:2],*on(length+.16,0,0)[:2],wide,H,K,True)
+  deck(*next(coal))
   for l in [-wide/2+.3,wide/2-.3]:
    pole(23,on(0,l,.089),on(length,l,.089),.116,None,4)
    if H-z>1.6:
@@ -299,11 +362,8 @@ def build(t,frame,register,barrier,cp,g):
  track([p for p in way if p[0]>-227.1])
  # A switch, then two tracks to the end.
  for side in (-1,1):track(wharf_track(way,side))
- low=[(-61,-364.4),(-79,-355.6),(-107,-347),(-138,-338.6),(-176,-328.3),(-201,-323.2),(-229,-317),(-245,-311.4),(-268,-302.8),(-300,-291.8),(-333,-280.3)]
- lower=[p[:2] for p in smooth([(*p,0) for p in low],7)]
- for (u,v),(A,D) in zip(lower,lower[1:]):
-  n=hypot(A-u,D-v);e=.35/n
-  deck(u-(A-u)*e,v-(D-v)*e,A+(A-u)*e,D+(D-v)*e,11,z,None,True)
+ lower=low_way()
+ for q in planned['low']:deck(*q)
  # Three tracks on the low deck, joined at the yard. Their number is from AQ.
  for l in (-3.2,0,3.2):
   line=beside([(*p,z) for p in lower],[l]*len(lower))
@@ -312,9 +372,8 @@ def build(t,frame,register,barrier,cp,g):
  # ends in the air above the plank street. AQ of 1883 shows it as well.
  # No source tells whether it stood in 1878.
  a,b,h=cp(37)
- ramp=[(a,b,h),(13,-370.1,-50.6),(55,-369.1,-49.6),(90,-367.9,-49.16)]
- for (u,v,H),(A,D,K) in zip(ramp,ramp[1:]):
-  deck(u,v,A,D,2.7,H,K,True)
+ ramp=ramp_of(cp)
+ for q in planned['ramp']:deck(*q)
  box(22,89.7,-367.9,-49.1,.3,2.6,.35)
  # The surveyed foot of the ramp, a short timber between the rails.
  box(22,a,b,h-.1,.36,.36,.14)
