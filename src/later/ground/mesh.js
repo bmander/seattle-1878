@@ -515,7 +515,8 @@ export function* steps(square, plan) {
 
   // A close fence of upright boards. Each board is a face of its own, sawn off a little
   // higher or lower than the next, with its foot some way above the ground. The rails
-  // and the posts are behind, to the left of the line.
+  // and the posts are behind, to the left of the line. A record may add what faces the street:
+  // a ledge so many metres below the top, a base board so high, and capped posts at metres along it.
   for (const fence of square.fences) {
     yield;
     const { start, end, record } = fence, rise = record.foot ?? 0.05, wide = 0.19, n = max(1, round(fence.length / wide)), step = fence.length / n;
@@ -528,7 +529,7 @@ export function* steps(square, plan) {
     for (let k = 0; k < n; k++) {
       const p = fence.at(k * step), q = fence.at((k + 1) * step), luck = chance(p[0], p[1], 3), off = 0.05 * (luck - 0.5);
       const f = [p, q].map((c) => base(c[0], c[1]) + rise + 0.09 * (chance(p[1], p[0], 5) - 0.5)), z = [top(p) + off, top(q) + off];
-      quad([p[0], p[1], f[0]], [q[0], q[1], f[1]], [q[0], q[1], z[1]], [p[0], p[1], z[0]], [[0, 0], [step, 0], [step, z[1] - f[1]], [0, z[0] - f[0]]], [M.wall, 9, 0, floor(luck * 250)], start, end);
+      quad([p[0], p[1], f[0]], [q[0], q[1], f[1]], [q[0], q[1], z[1]], [p[0], p[1], z[0]], [[0, 0], [step, 0], [step, z[1] - f[1]], [0, z[0] - f[0]]], [M.wall, record.paint === "grey" ? 8 : 9, 0, floor(luck * 250)], start, end);
     }
     const m = max(1, round(fence.length / 2.4)), behind = (s, d) => ((c) => [c[0] - c[3] * d, c[1] + c[2] * d, c])(fence.at(s));
     for (let k = 0; k <= m; k++) {
@@ -540,6 +541,18 @@ export function* steps(square, plan) {
         const at = (e) => { const g = base(e[0], e[1]) + rise; return g + (top(e) - g) * h; };
         beam([s, t, at(fence.at((k * fence.length) / m))], [u, v, at(d)], 0.05, 0.1, P.wood, start, end);
       }
+    }
+    const face = (s, d, z) => ((c) => [c[0] + c[3] * d, c[1] - c[2] * d, z(c)])(fence.at(s));
+    if (record.ledge || record.base) for (let k = 0, m = max(1, round(fence.length / 4)); k < m; k++) {
+      const a = max(0.01, (k * fence.length) / m), b = min(fence.length - 0.01, ((k + 1) * fence.length) / m);
+      if (record.ledge) for (const h of [0, record.ledge]) { const z = (c) => top(c) - h; beam(face(a, 0.05, z), face(b, 0.05, z), 0.14, 0.05, P.white, start, end, "mid"); }
+      if (record.base) { const z = (c) => base(c[0], c[1]) + rise + record.base / 2; beam(face(a, 0.02, z), face(b, 0.02, z), 0.05, record.base, P.white, start, end, "mid"); }
+    }
+    for (const s of record.posts ?? []) {
+      const at = (d) => face(s, 0.06, (c) => (d === null ? base(c[0], c[1]) - 0.2 : top(c) + d));
+      beam(at(null), at(0.14), 0.2, 0.2, P.white, start, end, "mid");
+      beam(at(0.14), at(0.22), 0.42, 0.42, P.white, start, end, "mid");
+      beam(at(0.22), at(0.3), 0.26, 0.26, P.white, start, end, "mid");
     }
   }
 
