@@ -4,10 +4,10 @@
 // It needs Playwright with a Chromium, and is no part of npm test. The clock of the page stands
 // still, so that two runs of one build give the same picture. The milliseconds of a renderer
 // without a graphics card mean little: judge by the counts.
-import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { createServer } from "node:http";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { extname, join, normalize } from "node:path";
+import { join } from "node:path";
+import { context } from "esbuild";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const [mode, first, ...rest] = process.argv.slice(2);
@@ -17,14 +17,7 @@ const file = (query) => query.replace(/[^a-z0-9]+/gi, "-");
 
 async function shoot(folder, queries) {
   mkdirSync(folder, { recursive: true });
-  const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml" };
-  const server = createServer((request, response) => {
-    const path = join("dist", normalize(decodeURIComponent(new URL(request.url, "http://x").pathname)).replace(/\/$/, "/index.html"));
-    if (!existsSync(path)) return response.writeHead(404).end();
-    response.writeHead(200, { "content-type": types[extname(path)] ?? "application/octet-stream" });
-    createReadStream(path).pipe(response);
-  });
-  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  const site = await context({}), { port } = await site.serve({ servedir: "dist", host: "127.0.0.1" });
   const browser = await launch(), rows = {};
   // The processor takes twenty seconds to compile the shaders of a page. So the stops share one.
   const stops = queries.filter((q) => /^stop=\d+(&year=\d+)?$/.test(q)), pages = [stops, ...queries.filter((q) => !stops.includes(q)).map((q) => [q])].filter((p) => p.length);
@@ -46,7 +39,7 @@ async function shoot(folder, queries) {
         study.draw = (...how) => draw(...how);
       } });
     });
-    await page.goto(`http://127.0.0.1:${server.address().port}/?debug=1&${list[0]}`);
+    await page.goto(`http://127.0.0.1:${port}/?debug=1&${list[0]}`);
     await page.waitForFunction(() => window.study?.viewer.later, null, { timeout: 60000, polling: 100 });
     for (const [i, query] of list.entries()) {
       if (i) await page.evaluate(([stop, year]) => {
@@ -82,7 +75,7 @@ async function shoot(folder, queries) {
   }
   await Promise.all(pages.map(run));
   await browser.close();
-  server.close();
+  await site.dispose();
   writeFileSync(join(folder, "counts.json"), JSON.stringify(Object.fromEntries(queries.map((q) => [q, rows[q]])), null, 1));
 }
 

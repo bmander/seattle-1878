@@ -15,7 +15,7 @@ import { buildingInspector } from "./survey/inspector.js";
 import { BEFORE, FRONTAGE, millPhase, millSettings } from "./mill.js";
 import { monitor } from "./monitor.js";
 import { overlook } from "./overlook.js";
-import { pacer } from "./pace.js";
+import { pacer, SHARES } from "./pace.js";
 import { descent } from "./survey/photoGeometry.js";
 import { driving } from "./engines/driving.js";
 import { nearestCorner, region } from "./placeName.js";
@@ -61,9 +61,9 @@ let viewer,
   running = false,
   grown = false,
   watch;
-// Shares of the size in motion for each step of pace.js. A ride begins at the full size of
+// The steps of the size in motion, see pace.js. A ride begins at the full size of
 // a picture at rest, and has one step more.
-const SHARES = [1, 0.74, 0.55, 0.4], walking = pacer(SHARES.length - 1), riding = pacer(SHARES.length);
+const walking = pacer(SHARES.length - 1), riding = pacer(SHARES.length);
 let pace = null;
 function invalidate() {
   dirty = true;
@@ -345,7 +345,7 @@ function frame(now) {
       !!flight || streamer.stats.waiting > 0 && (!(aboard() || sawmill.lively) || viewer.software) ||
       (!pose.photo && pose.zoom !== zoomTarget) ||
       !!(r || f || turn || input.active && !(aboard() || sawmill.lively)) ||
-      (viewer.software || off("size")) && !!(railway.coarse || tramway?.coarse || sawmill.coarse);
+      viewer.software && !!(aboard() || sawmill.lively);
     // Without a graphics card the picture in motion is as small as it may be.
     const next = off("size") || viewer.software || pose.photo && !flight ? null : fast ? walking : aboard() || sawmill.lively ? riding : null;
     if (next !== pace) pace?.rest();

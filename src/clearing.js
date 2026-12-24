@@ -15,8 +15,7 @@ export const TRENCH = { x: -497, y: -945, wide: 375, high: 824, cell: 2, first: 
 const nowhere = new T.DataTexture(new Float32Array([0, -9]), 1, 1, T.RGFormat, T.FloatType);
 nowhere.needsUpdate = true;
 export const trench = { trenches: { value: nowhere }, trenchDays: { value: nowhere } };
-let dug = null, digs = 0;
-export const timesDug = () => digs;
+let dug = null;
 export function dig(heights, days) {
   const half = (a) => Uint16Array.from(a, T.DataUtils.toHalfFloat);
   const map = (data, filter) => {
@@ -28,7 +27,6 @@ export function dig(heights, days) {
   trench.trenches.value = map(heights, T.LinearFilter);
   trench.trenchDays.value = map(days, T.NearestFilter);
   dug = { heights, days };
-  digs++;
 }
 // Whether old ground at a height is gone for a street below it.
 export function trenched(x, y, z, year = clearing.today.value) {
@@ -68,7 +66,6 @@ function clearings(map) {
 }
 export function lift() {
   bytes = dug = null;
-  digs++;
   trench.trenches.value = trench.trenchDays.value = nowhere;
   clearings(none);
 }

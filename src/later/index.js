@@ -9,7 +9,7 @@ import { CELL, Kit, Sink, raise, shelling, squares, surveying } from "./town.js"
 import { footprint } from "./plan.js";
 import { showing } from "../chunks.js";
 import { faces } from "../sift.js";
-import { spare } from "../spare.js";
+import { advance, spare } from "../spare.js";
 import { span } from "../time.js";
 
 // A part of a sink as a geometry of its own.
@@ -98,7 +98,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
         walls.get(k).push(row);
       }
   };
-  const stands = (e) => e.life[0] <= when.now && when.now < e.life[1];
+  const standing = (e, year) => e.life[0] <= year && year < e.life[1], stands = (e) => standing(e, when.now);
   function inside(path, u, v) {
     let odd = false;
     for (let i = 0, j = path.length - 1; i < path.length; j = i++) {
@@ -150,7 +150,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     return { ...old, valid, clear };
   }
 
-  // ---- shells, a few squares at a time, the nearest first
+  // ---- shells, one square after another
   const chunks = squares(found), kit = new Kit(new Sink(1 << 15)), detail = new Kit(new Sink(1 << 14));
   let waiting = [...chunks], done;
   const ready = new Promise((ok) => (done = ok)), stats = { buildings: found.length, triangles: 0, vertices: 0, chunks: chunks.length };
@@ -171,47 +171,36 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     stats.triangles += sink.indices / 3;
     stats.vertices += sink.count;
   }
-  // The squares near the eye come first, also when it hops away while the town is still being built.
-  let sorted = [NaN, NaN];
-  const away = (c) => Math.hypot((c.i + 0.5) * CELL - sorted[0], (c.j + 0.5) * CELL - sorted[1]) || 0;
-  function order(x, y) {
-    sorted = [x, y];
-    waiting.sort((a, b) => away(b) - away(a));
-    sure = null;
-  }
-  // A square with a house that stands at the date comes before the others, and does not wait
-  // for the eye to rest.
-  let sure = null, work = null, shown = 0;
-  const due = (c) => c.members.some((e) => stands(e) || e.life[0] <= when.goal && when.goal < e.life[1]);
-  function choose() {
-    const key = when.now + "," + when.goal;
-    if (sure === key) return;
-    sure = key;
-    for (const c of waiting) c.due = due(c);
-    const some = waiting.filter((c) => c.due);
-    waiting = [...waiting.filter((c) => !c.due), ...some];
+  // The last comes first: of the squares with a house that stands at the date the nearest to
+  // the eye, also when it hops away while the town is still being built. Then all others.
+  let eye = [NaN, NaN], sorted = null, work = null;
+  const away = (c) => Math.hypot((c.i + 0.5) * CELL - eye[0], (c.j + 0.5) * CELL - eye[1]) || 0;
+  function next() {
+    const key = [...eye, when.now, when.goal].join();
+    if (sorted !== key) {
+      sorted = key;
+      for (const c of waiting) c.due = c.members.some((e) => stands(e) || standing(e, when.goal));
+      waiting.sort((a, b) => a.due - b.due || away(b) - away(a));
+    }
+    return waiting.at(-1);
   }
   const quit = spare.add({
     waiting: () => !!work || waiting.length > 0,
-    soon: () => (choose(), !!(work ? work.chunk.due : waiting.at(-1)?.due)),
+    soon: () => (work?.chunk ?? next()).due,
     // Houses are quickly made and seen from afar. So those within two kilometres come along
     // with the streets within 250 metres.
-    far: () => away(work ? work.chunk : waiting.at(-1)) / 8,
+    far: () => away(work?.chunk ?? next()) / 8,
     work(until) {
-      let grown = false;
-      do {
-        if (!work) {
-          choose();
-          const chunk = waiting.pop();
-          work = Object.assign(shape(chunk), { chunk });
-        }
-        if (!work.next().done) continue;
-        grown ||= work.chunk.members.some(stands);
-        work = null;
-        if (!waiting.length) done(stats);
-      } while (work && performance.now() < until);
-      const now = performance.now();
-      if (grown && (!waiting.length || !waiting.at(-1).due || now - shown > 300)) (shown = now), spare.show(invalidate);
+      if (!work) {
+        const chunk = next();
+        waiting.pop();
+        work = { chunk, steps: shape(chunk) };
+      }
+      const { chunk, steps } = work;
+      if (!advance(steps, until).done) return;
+      work = null;
+      if (!waiting.length) done(stats);
+      if (chunk.members.some(stands)) spare.show(invalidate, !next()?.due);
     },
   });
 
@@ -262,7 +251,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   function update(pose, camera) {
     const { x, y: z, z: back } = camera.position, y = -back, joined = camera.far > 1e5;
     now.value = Math.max(0, Math.min(65534, (when.now - 1850) * 1000));
-    if (waiting.length && !(Math.hypot(x - sorted[0], y - sorted[1]) < 60)) order(x, y);
+    if (waiting.length && !(Math.hypot(x - eye[0], y - eye[1]) < 60)) eye = [x, y];
     const floor = ground(x, y);
     stream(x, y, Number.isFinite(floor) ? z - floor : 0);
     for (const c of chunks) {

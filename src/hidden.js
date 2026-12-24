@@ -3,7 +3,7 @@
 // against it. A cell counts only where a single panel covers all of it, with the farthest
 // depth in the cell, so that nothing is left out that shows, however fast one turns.
 import * as T from "three";
-import { timesDug, trenchedFrom } from "./clearing.js";
+import { trench, trenchedFrom } from "./clearing.js";
 import { lives } from "./lives.js";
 
 const WIDE = 256, HIGH = 144, TILE = 8, AREA = 6, REACH = 260, MOST = 500, SQUARE = 32, SEA = -54.65;
@@ -50,19 +50,24 @@ export function panels({ geometry }) {
 
 export function hiding(mesh) {
   const depths = new Float32Array(WIDE * HIGH), tiles = new Float32Array((WIDE / TILE) * (HIGH / TILE)), left = new Float64Array(HIGH + 1), right = new Float64Array(HIGH + 1);
-  const source = mesh.geometry, version = () => `${timesDug()},${source.index.version},${source.attributes.position.version},${source.drawRange.count}`;
-  let made, walls, squares, list = [], from = null, day = NaN;
+  const source = mesh.geometry, version = () => `${source.index.version},${source.attributes.position.version},${source.drawRange.count}`;
+  let made, walls, squares, list = [], from = null, day = NaN, dug, until;
   function gather() {
     made = version();
     walls = panels(mesh);
     squares = new Map();
     from = null;
-    walls.until = walls.owners.map((_, i) => trenchedFrom(walls.at.subarray(12 * i, 12 * i + 12)));
+    until = new Map();
     for (let i = 0; i < walls.owners.length; i++) {
       const key = Math.floor(walls.at[12 * i] / SQUARE) * 10007 + Math.floor(walls.at[12 * i + 2] / SQUARE);
       if (!squares.has(key)) squares.set(key, []);
       squares.get(key).push(i);
     }
+  }
+  // The year in which a street cuts into a panel, asked only of those that matter.
+  function cut(k) {
+    if (!until.has(k)) until.set(k, trenchedFrom(walls.at.subarray(12 * k, 12 * k + 12)));
+    return until.get(k);
   }
   // The panels that look largest from about here.
   function choose(eye, year) {
@@ -72,10 +77,10 @@ export function hiding(mesh) {
     day = year;
     const rows = [], n = Math.ceil(REACH / SQUARE), a = Math.floor(eye.x / SQUARE), b = Math.floor(eye.z / SQUARE);
     for (let i = a - n; i <= a + n; i++) for (let j = b - n; j <= b + n; j++) for (const k of squares.get(i * 10007 + j) ?? []) {
-      if (!lives.alive(walls.owners[k], year) || year >= walls.until[k]) continue;
+      if (!lives.alive(walls.owners[k], year)) continue;
       const o = 12 * k, x = (walls.at[o] + walls.at[o + 6]) / 2 - eye.x, y = (walls.at[o + 1] + walls.at[o + 7]) / 2 - eye.y, z = (walls.at[o + 2] + walls.at[o + 8]) / 2 - eye.z;
       const looks = walls.areas[k] / (x * x + y * y + z * z + 4);
-      if (looks > 0.003) rows.push([looks, k]);
+      if (looks > 0.003 && year < cut(k)) rows.push([looks, k]);
     }
     list = rows.sort((p, q) => q[0] - p[0]).slice(0, MOST).map(([, k]) => k);
   }
@@ -142,8 +147,10 @@ export function hiding(mesh) {
 
   function look(camera, both, year) {
     // The town and the land behind it are seen by one eye, one after the other.
-    if (made === version() && day === year && SEEN.every((k) => e[k] === both.elements[k])) return;
+    if (made === version() && dug === trench.trenches.value && day === year && SEEN.every((k) => e[k] === both.elements[k])) return;
     if (made !== version()) gather();
+    // Each digging makes a new map.
+    if (dug !== trench.trenches.value) (dug = trench.trenches.value), (from = null), until.clear();
     choose(camera.position, year);
     depths.fill(0);
     e.set(both.elements);
@@ -180,5 +187,5 @@ export function hiding(mesh) {
     }
     return true;
   }
-  return { look, hides, get panels() { return walls; }, get list() { return list; }, depths };
+  return { look, hides, get panels() { return walls; }, get list() { return list; } };
 }

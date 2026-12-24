@@ -1,9 +1,9 @@
 // The size of the picture in motion, with made-up frame times, and the clock of ?debug=1.
 import assert from "node:assert/strict";
-import { pacer } from "../src/pace.js";
+import { pacer, SHARES } from "../src/pace.js";
 import { stopwatch } from "../src/stopwatch.js";
 
-const SHARES = [1, 0.74, 0.55, 0.4], LAST = SHARES.length - 1;
+const LAST = SHARES.length - 1;
 // A machine takes some milliseconds for the picture and some for all else, and its screen
 // shows a frame on the next beat.
 const beat = (ms, screen = 1000 / 60) => Math.ceil(ms / screen - 1e-9) * screen;

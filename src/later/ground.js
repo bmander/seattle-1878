@@ -20,7 +20,7 @@ import { living } from "./ground/living.js";
 import { materials } from "./ground/shader.js";
 import { walk } from "./ground/walk.js";
 import { WALK } from "../time.js";
-import { spare } from "../spare.js";
+import { advance, spare } from "../spare.js";
 
 // Metres from the eye to the edge of a square: built, thrown away, small things seen,
 // poles and piles seen. From the height of Glover's print one sees much farther. See overlook.js.
@@ -60,32 +60,32 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
     return g;
   }
 
-  function mesh(kind, geometry, look, square, sphere) {
+  // Things are drawn as long as the eye is within reach of their square. See living.js.
+  function mesh(kind, geometry, look, square, sphere, reach) {
     geometry.boundingSphere = sphere;
     const m = kind === "wires" ? new T.LineSegments(geometry, look) : new T.Mesh(geometry, look);
     m.name = "Later " + kind;
+    m.userData.reach = reach;
     // pick() knows the lives. The rays of the town would hit what is not there.
     m.raycast = still;
     m.matrixAutoUpdate = false;
     square.group.add(m);
     return m;
   }
-  function instances(kind, model, rows, names, sizes, look, square, sphere) {
-    if (!rows.count) return null;
+  function instances(kind, model, rows, names, sizes, look, square, sphere, reach) {
+    if (!rows.count) return;
     const g = new T.InstancedBufferGeometry();
     g.setAttribute("position", model.getAttribute("position"));
     g.setIndex(model.index);
     rows.lists.forEach((list, i) => g.setAttribute(names[i], new T.InstancedBufferAttribute(list, sizes[i])));
     g.instanceCount = rows.count;
-    return mesh(kind, g, look, square, sphere);
+    mesh(kind, g, look, square, sphere, reach);
   }
   // Works on a square until the time is up. True once it stands.
   function raise(square, until) {
-    square.work ??= steps(square, plan);
-    let made = square.work.next();
-    while (!made.done && performance.now() < until) made = square.work.next();
-    if (!made.done) return false;
-    made = made.value, square.work = null;
+    const { done, value: made } = advance(square.work ??= steps(square, plan), until);
+    if (!done) return false;
+    square.work = null;
     square.group = new T.Group();
     const [x, y] = square.middle, z = Number.isFinite(made.low) ? (made.low + made.high) / 2 : 0;
     const sphere = new T.Sphere(new T.Vector3(x, z, -y), Math.hypot(SQUARE * 0.76, (made.high - made.low) / 2 + 15));
@@ -93,24 +93,22 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
       const g = new T.BufferGeometry();
       ["spot", "way", "look", "life"].forEach((name, i) => g.setAttribute(name, new T.BufferAttribute(made.faces.lists[i], [3, 2, 4, 2][i])));
       g.setIndex(new T.BufferAttribute(made.faces.index, 1));
-      square.faces = mesh("faces", g, looks.faces, square, sphere);
+      square.faces = mesh("faces", g, looks.faces, square, sphere, Infinity);
       square.tops = made.faces.tops / 3;
     }
     const names = ["from", "to", "size", "look", "life"], sizes = [3, 3, 2, 4, 2];
-    square.near = [], square.mid = [];
-    for (const [where, list] of [["near", square.near], ["mid", square.mid]]) {
-      list.push(instances("timber", unit, made.beams[where], names, sizes, looks.timber, square, sphere));
-      list.push(instances("posts", round, made.posts[where], names, sizes, looks.timber, square, sphere));
+    for (const [where, reach, posts] of [["near", NEAR, NEAR], ["mid", MID, FOOT]]) {
+      instances("timber", unit, made.beams[where], names, sizes, looks.timber, square, sphere, reach);
+      instances("posts", round, made.posts[where], names, sizes, looks.timber, square, sphere, posts);
     }
-    square.mid.push(instances("leaves", card, made.leaves, ["root", "sort", "life"], [4, 2, 2], looks.leaves, square, sphere));
+    instances("leaves", card, made.leaves, ["root", "sort", "life"], [4, 2, 2], looks.leaves, square, sphere, MID);
     if (made.wires.count) {
       const g = new T.BufferGeometry();
       g.setAttribute("position", new T.BufferAttribute(made.wires.lists[0], 3));
       g.setAttribute("life", new T.BufferAttribute(made.wires.lists[1], 2));
-      square.near.push(mesh("wires", g, looks.wires, square, sphere));
+      mesh("wires", g, looks.wires, square, sphere, NEAR);
     }
-    square.near = square.near.filter(Boolean), square.mid = square.mid.filter(Boolean);
-    living(square);
+    living(square, FOOT);
     group.add(square.group);
     return true;
   }
@@ -120,53 +118,36 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
       m.geometry.dispose();
     }
     group.remove(square.group);
-    square.group = square.faces = square.near = square.mid = null;
+    square.group = square.faces = null;
   }
 
-  // What is near enough to be seen. living.js leaves out what does not stand or lies out of view.
-  function show({ far, faces, near, mid }) {
-    for (const m of near) m.userData.near = far < NEAR;
-    for (const m of mid) m.userData.near = far < (m.name === "Later posts" ? FOOT : MID);
-    if (faces) (faces.userData.near = true), (faces.userData.feet = far < FOOT);
-  }
-
-  const stats = { squares: all.length, built: 0, waiting: 0 };
   // The squares within reach that are not built yet, the farthest first.
-  let wanted = [], shown = 0;
+  let wanted = [];
   function update(now = when.now) {
     clearing.today.value = now;
     const eye = viewer.camera.position, x = eye.x, y = -eye.z, half = SQUARE / 2;
     // The opening shows 1878 first. The later ground comes when the date moves.
     const high = eye.y > 200, reach = high && now !== WALK ? ALOFT : REACH, drop = eye.y > 95 ? Infinity : DROP;
-    let built = 0;
     wanted = [];
     for (const square of all) {
       const [a, b] = square.middle, far = Math.hypot(Math.max(0, Math.abs(a - x) - half), Math.max(0, Math.abs(b - y) - half));
       square.far = far;
       if (square.group) {
         if (far > drop) raze(square);
-        else {
-          built++;
-          show(square);
-        }
       } else if (far < reach) wanted.push(square);
     }
     wanted.sort((p, q) => q.far - p.far);
-    Object.assign(stats, { built, waiting: wanted.length });
     if (wanted.length) spare.wake();
   }
   // Nothing of this stands in 1878. Then it is only built ahead, while the eye rests.
   const quit = spare.add({
     waiting: () => wanted.length > 0,
-    soon: () => Math.max(when.now, when.goal ?? when.now) >= FROM,
+    soon: () => Math.max(when.now, when.goal) >= FROM,
     far: () => wanted.at(-1).far,
     work(until) {
       if (!raise(wanted.at(-1), until)) return;
-      show(wanted.pop());
-      stats.built++, stats.waiting--;
-      if (when.now < FROM) return;
-      const now = performance.now();
-      if (!wanted.length || now - shown > 300) (shown = now), spare.show(invalidate);
+      wanted.pop();
+      if (when.now >= FROM) spare.show(invalidate, !wanted.length);
     },
   });
 
@@ -197,7 +178,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
 
   let met;
   return {
-    group, stats, plan, update, pick, looks: Object.values(looks),
+    group, plan, update, pick, looks: Object.values(looks),
     get crossings() { return (met ??= crossings(plan.ways)); },
     extend: (town) => walk(town, plan, ground, () => when.now),
     cleared: (x, y, year = when.now) => felled(x, y, year, field) >= 0,

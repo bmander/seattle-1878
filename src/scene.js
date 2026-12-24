@@ -586,11 +586,19 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   // first mesh comes into view, and the walk stands still meanwhile.
   // Materials that no mesh has yet come as a list.
   function prepare(more = []) {
-    const none = new T.BufferGeometry(), extra = new T.Scene();
-    extra.children = more.map((look) => new T.Mesh(none, look));
+    // The town has many meshes of one material, and one of them will do.
+    const looks = new Set(), all = new T.Scene();
+    for (const world of [far, scene]) world.traverse((mesh) => {
+      const own = [mesh.material ?? []].flat();
+      if (own.every((look) => looks.has(look))) return;
+      own.forEach((look) => looks.add(look));
+      all.children.push(Object.create(mesh, { children: { value: [] } }));
+    });
+    const none = new T.BufferGeometry();
+    for (const look of more) all.children.push(new T.Mesh(none, look));
     // The kind of surface is a part of the program.
     renderer.setRenderTarget(target);
-    for (const world of [far, scene, extra]) renderer.compile(world, camera);
+    renderer.compile(all, camera);
     renderer.setRenderTarget(null);
   }
   // The lamp of the engine in use: a point and a direction in the scene. None puts it out.

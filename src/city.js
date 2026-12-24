@@ -151,12 +151,12 @@ export function stream(viewer, info, invalidate, base, gables) {
     const group = unpack(data, viewer.material);
     yield;
     info.fitGeometry?.(group);
-    group.userData.mill = prepareMill(group,info.place);
+    const applyMill = prepareMill(group,info.place);
     for (const mesh of [...group.children]) if (mesh.geometry.index && mesh.geometry.attributes.owner) {
       yield;
       split(mesh);
     }
-    if (wanted()) return group;
+    if (wanted()) return { group, applyMill };
     dispose(group);
     return null;
   }
@@ -168,8 +168,7 @@ export function stream(viewer, info, invalidate, base, gables) {
       // Several may come at once, and each takes some milliseconds.
       const made = await spare.through(make(data, () => !ctrl.signal.aborted && t.want));
       if (made) {
-        t.group = made;
-        t.applyMill = made.userData.mill;
+        Object.assign(t, made);
         t.applyMill(phase);
         viewer.scene.add(t.group);
         received++;

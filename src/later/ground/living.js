@@ -27,9 +27,9 @@ function room({ attributes }) {
 }
 
 // Streets and walks have sides, which are seen from nearby only.
-function streets(mesh, tops) {
-  const count = faces(mesh.geometry, tops);
-  return (year) => count(year, mesh.userData.feet) > 0;
+function streets(square, foot) {
+  const count = faces(square.faces.geometry, square.tops);
+  return (year) => count(year, square.far < foot) > 0;
 }
 // Timbers, posts and leaves. They keep the number that they began with.
 function things({ geometry }) {
@@ -44,12 +44,8 @@ function things({ geometry }) {
       a.needsUpdate = true;
     });
     return now;
-  });
-  return (year) => {
-    const now = count(year);
-    geometry.instanceCount = now === 0 ? 0 : now ? now.alive : all;
-    return geometry.instanceCount > 0;
-  };
+  }, { alive: all });
+  return (year) => (geometry.instanceCount = count(year).alive) > 0;
 }
 // Wires have few points. They are drawn when any of them hangs.
 function wires({ geometry }) {
@@ -60,13 +56,14 @@ function wires({ geometry }) {
   };
 }
 
-export function living(square) {
+// The sides of streets are drawn up to `foot` metres away.
+export function living(square, foot) {
   const parts = square.group.children.map((mesh) => ({
     mesh, box: room(mesh.geometry),
-    stands: mesh === square.faces ? streets(mesh, square.tops) : mesh.geometry.isInstancedBufferGeometry ? things(mesh) : wires(mesh),
+    stands: mesh === square.faces ? streets(square, foot) : mesh.geometry.isInstancedBufferGeometry ? things(mesh) : wires(mesh),
   }));
   square.group.userData.cull = (view) => {
     const year = Math.fround(clearing.today.value);
-    for (const { mesh, box, stands } of parts) mesh.visible = mesh.userData.near && view.intersectsBox(box) && stands(year);
+    for (const { mesh, box, stands } of parts) mesh.visible = square.far < mesh.userData.reach && view.intersectsBox(box) && stands(year);
   };
 }

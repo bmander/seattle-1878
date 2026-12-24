@@ -2,7 +2,7 @@
 // the time from one frame to the next, and gives a step: 0 is the full size, and each
 // further one is smaller. The caller leaves out gaps in which nothing had to be drawn.
 // All waits are counted in the time of the frames, so a clock that stands still does no harm.
-export const LATE = 22; // Milliseconds. Between a screen's 16.7 or 20 and the 33 of a missed beat.
+const LATE = 22; // Milliseconds. Between a screen's 16.7 or 20 and the 33 of a missed beat.
 const FRAMES = 20, FEW = 6, ENOUGH = 500; // Frames for a verdict, or fewer that took long.
 const WAIT = 2000, LONGEST = 64000, HOPELESS = 30000, GAP = 1000;
 
@@ -11,6 +11,9 @@ function usual(list) {
   const sorted = [...list].sort((a, b) => a - b), cut = Math.max(1, list.length >> 2), middle = sorted.slice(cut, -cut);
   return middle.reduce((sum, ms) => sum + ms, 0) / middle.length;
 }
+
+// Shares of the size in motion for each step.
+export const SHARES = [1, 0.74, 0.55, 0.4];
 
 export function pacer(last) {
   // trial: a larger size is being tried. before: what a frame took when the steps began.

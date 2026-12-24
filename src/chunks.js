@@ -5,13 +5,12 @@
 // below it, share its corners and follow its changes.
 import * as T from "three";
 import { lives } from "./lives.js";
-import { gliding } from "./sift.js";
+import { EVER, gliding } from "./sift.js";
 import { when } from "./time.js";
 
 // Metres of the smallest square, triangles from which a square is divided, and the width
 // from which a triangle lies with others of its size, so that it does not widen the rest.
 const CELL = 16, MOST = 5000, WIDE = 40;
-const EVER = 1e9;
 
 // The squares of a tree: groups of triangles, each in the order of the mesh, since of two
 // faces in one plane the later one shows.
@@ -61,10 +60,11 @@ const box = new T.Box3(), frustum = new T.Frustum(), both = new T.Matrix4(), cor
 const nowhere = new T.Sphere(new T.Vector3(), -Infinity);
 // Leaves a mesh out of the next picture, but not from under the pointer.
 export const showing = (mesh, seen) => ((mesh.boundingSphere = seen ? undefined : nowhere), seen);
+export const leftOut = (mesh) => mesh.boundingSphere === nowhere;
 
 export function split(mesh, { owners = true, most } = {}) {
   const { geometry } = mesh, { position, owner } = geometry.attributes, source = geometry.index;
-  if (mesh.boundingSphere === nowhere) return;
+  if (leftOut(mesh)) return;
   const pieces = squares(position, source.array, most).map((faces) => {
     const g = new T.BufferGeometry();
     for (const [name, attribute] of Object.entries(geometry.attributes)) g.setAttribute(name, attribute);
@@ -97,6 +97,7 @@ export function split(mesh, { owners = true, most } = {}) {
     piece.position = position.version;
   }
   // Fills the index of a piece: what is drawn and stands, then what is drawn and does not.
+  // As sift(), but in one go. It runs while one turns, and with sift() it takes twice as long.
   function fill(piece, year, spans, key) {
     const { faces, g } = piece, { array } = g.index, from = source.array;
     const table = owners && owner ? lives.uniforms.lives.value.image.data : null;
@@ -142,26 +143,32 @@ export function split(mesh, { owners = true, most } = {}) {
 
 // The mirror of the bay is small, broken by waves and fades with the distance. The joinery
 // of the tiles shows in it from close by only, and stumps, mountains and all that is far not at all.
-const MIRRORED = 400, FINE = 45, TILE = /^-?\d+_-?\d+_\d$/, UNSEEN = /^(Woodland|Plants|Stumps and logs|Ranges|Lake .*)$/;
-const none = { intersectsBox: () => false };
+function mirrored(name) {
+  if (/^(Woodland|Plants|Stumps and logs|Ranges|Lake .*)$/.test(name)) return 0;
+  if (/^-?\d+_-?\d+_\d$/.test(name)) return 45;
+  // The houses along the shore and the hills around show from afar.
+  return /^(outer|Sound|Seam|Beacon Hill and south flats|Fir cover)$/.test(name) ? Infinity : 400;
+}
 
 // Chooses the pieces of a scene anew for every eye, so also for the one below the water.
 // On foot what is behind the walls is left out too, see hidden.js. Photographs cut walls away.
 export function culled(scene, { walls = null, afoot = () => false, mirror = () => false } = {}) {
-  let through = false, below = false, eye;
-  const view = { intersectsBox: (box) => frustum.intersectsBox(box) && !(through && walls.hides(box)) };
-  const [near, fine] = [MIRRORED, FINE].map((reach) => ({ intersectsBox: (box) => box.distanceToPoint(eye) < reach && view.intersectsBox(box) }));
+  let through = false, reach = Infinity, eye;
+  const view = { intersectsBox: (box) => (reach === Infinity || box.distanceToPoint(eye) < reach) && frustum.intersectsBox(box) && !(through && walls.hides(box)) };
   scene.onBeforeRender = (_renderer, _scene, camera) => {
     frustum.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     // The later ground comes a little toward the eye in depth, see shader.js there.
     frustum.planes[4].constant += 0.01 * camera.far;
-    (through = afoot()), (below = mirror()), (eye = camera.position);
+    const below = mirror();
+    (through = afoot()), (eye = camera.position);
     if (through) walls.look(camera, both, Math.fround(when.now));
-    scene.traverseVisible((m) => m.userData.cull?.(!below ? view : UNSEEN.test(m.name) ? none : LAND.has(m.name) ? view : TILE.test(m.name) ? fine : near));
+    scene.traverseVisible((m) => {
+      if (!m.userData.cull) return;
+      reach = below ? mirrored(m.name) : Infinity;
+      m.userData.cull(view);
+    });
   };
 }
-// The houses along the shore and the hills around, which the mirror shows from afar.
-const LAND = new Set(["outer", "Sound", "Seam", "Beacon Hill and south flats", "Fir cover"]);
 const WHOLE = new Set(["Woodland", "Plants", "Hidden by hills", "Sound", "Ranges", "Fir cover", "Lake Union"]);
 // Splits all that is large in a scene. The hills that only hide have no dates.
 export function splitLarge(root) {

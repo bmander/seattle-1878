@@ -35,7 +35,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   const { origin: [ox, oy], angle } = city.waterfront, ca = cos(angle), sa = sin(angle), { long, half } = { long: 62, half: 7 };
   const mill = new Mill(), voices = millSounds(sound), steam = engineSteam(viewer.scene), breathe = millSteam();
   let model = null, at = null, controls = [], inputs = new Map(), held = new Set(), caught = new Set(), home = [0, 0];
-  let notice = null, clock = 0, tick = 0, called = 0, shown = 0, slow = 0, soft = false, near = false, open = true, turned = 0, restless = false, whole = false;
+  let notice = null, clock = 0, tick = 0, called = 0, shown = 0, near = false, open = true, turned = 0, restless = false, whole = false;
   // Between the town and the mill: s east along the hall, l north of its ridge.
   const inside = (x, y) => [ca * (x - ox) + sa * (y - oy), ca * (y - oy) - sa * (x - ox)];
   const outside = (s, l) => [ox + s * ca - l * sa, oy + s * sa + l * ca];
@@ -343,7 +343,6 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     get aboard() { return at; },
     // Whether something moves in every frame, so that the walk need not hurry on its account.
     get lively() { return near; },
-    get coarse() { return near && soft; },
     release() {
       held.clear();
       caught.clear();
@@ -358,7 +357,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     // A click on a machine from the floor.
     pick(hit) {
       let o = hit?.object;
-      while (o && !o.userData.mill) o = o.parent;
+      while (o && o !== model?.group) o = o.parent;
       if (!o || landing(hit, terrain())) return false;
       const [s, l] = inside(hit.point.x, -hit.point.z), far = ({ at: [a, b] }) => hypot(a - s, b - l);
       const station = stations.reduce((a, b) => (far(b) < far(a) ? b : a));
@@ -410,8 +409,6 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
         hear();
         settled();
         near = far < CLOSE;
-        slow += (dt - slow) * 0.06;
-        soft = near && (viewer.software || (soft ? slow > 0.021 : slow > 0.034));
       } else if (restless) {
         mill.step(dt);
         hear();

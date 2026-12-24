@@ -79,6 +79,7 @@ export function* planning(records, ground) {
   const zones = [], ways = [], tracks = [], others = [], terraces = [];
   let serial = 0;
   for (const record of records) {
+    yield;
     const [start, end] = life(record);
     if (!(end > max(start, FROM))) continue;
     if (record.kind === "street" && record.line?.length > 1) {
@@ -471,11 +472,11 @@ export function* planning(records, ground) {
     for (const way of ways) {
       // East of the surveyed town a street lies on the ground and cuts nothing.
       if (way.surface === "path" || way.box[2] < l || way.box[0] > r || way.box[3] < b || way.box[1] > t) continue;
-      yield;
       for (let n = 0; n < way.dirs.length; n++) {
         const [p, q] = way.points[n], [u, v] = way.dirs[n], long = way.arc[n + 1] - way.arc[n], room = way.half + 3;
         const [e, f] = way.points[n + 1], start = n === 0, stop = n === way.dirs.length - 1;
-        for (let j = max(0, floor((min(q, f) - room - south) / cell)); j <= min(high - 1, floor((max(q, f) + room - south) / cell)); j++)
+        for (let j = max(0, floor((min(q, f) - room - south) / cell)); j <= min(high - 1, floor((max(q, f) + room - south) / cell)); j++) {
+          yield;
           for (let i = max(0, floor((l - west) / cell) - 2, floor((min(p, e) - room - west) / cell)); i <= min(floor((r - west) / cell) + 2, wide - 1, floor((max(p, e) + room - west) / cell)); i++) {
             const x = west + (i + 0.5) * cell, y = south + (j + 0.5) * cell;
             const s = (x - p) * u + (y - q) * v, o = (y - q) * u - (x - p) * v;
@@ -488,10 +489,12 @@ export function* planning(records, ground) {
             else days[k] = from, days[k + 1] = to;
             heights[k] = z, heights[k + 1] = max(old, within);
           }
+        }
       }
     }
     for (const { outer: [l, b, r, t], z, start, end, inside } of terraces)
-      for (let j = max(0, floor((b - south) / cell) - 1); j <= min(high - 1, floor((t - south) / cell) + 1); j++)
+      for (let j = max(0, floor((b - south) / cell) - 1); j <= min(high - 1, floor((t - south) / cell) + 1); j++) {
+        yield;
         for (let i = max(0, floor((l - west) / cell) - 1); i <= min(wide - 1, floor((r - west) / cell) + 1); i++) {
           const x = west + (i + 0.5) * cell, y = south + (j + 0.5) * cell, k = 2 * (j * wide + i);
           const within = inside ? inside(x, y) : min(x - l, r - x, y - b, t - y);
@@ -499,6 +502,7 @@ export function* planning(records, ground) {
           heights[k] = z(x, y), heights[k + 1] = within;
           days[k] = start - first, days[k + 1] = min(end - first, 99);
         }
+      }
     return [heights, days];
   }
 

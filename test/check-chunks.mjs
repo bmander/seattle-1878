@@ -5,6 +5,7 @@ import { gunzipSync } from "node:zlib";
 import * as T from "three";
 import { culled, split, squares } from "../src/chunks.js";
 import { prepareMethodist } from "../src/city.js";
+import { randomSeries } from "../src/evening.js";
 import { felling, lives } from "../src/lives.js";
 import { GABLES, LOWER, prepareMill } from "../src/mill.js";
 import { decode } from "../src/scene.js";
@@ -109,9 +110,8 @@ for (const [year, phase] of [[WALK, 0], [1872.5, GABLES | LOWER], [1885, 0], [FI
   street.setIndex([0, 1, 2, 3, 4, 5]);
   const [a, b, c] = [poles, wires, street].map((g) => new T.Mesh(g));
   group.add(a, b, c);
-  const square = { group, faces: c, tops: 1 };
-  living(square);
-  for (const m of [a, b, c]) m.userData.near = m.userData.feet = true;
+  for (const m of [a, b, c]) m.userData.reach = 100;
+  living({ group, faces: c, tops: 1, far: 0 }, 100);
   const stage = new T.Scene().add(group), draw = (year, yaw) => {
     when.set(year), (clearing.today.value = when.now);
     camera.position.set(15, 2, 0), camera.rotation.set(0, yaw, 0), camera.updateMatrixWorld();
@@ -132,8 +132,8 @@ for (const [year, phase] of [[WALK, 0], [1872.5, GABLES | LOWER], [1885, 0], [FI
   // A box counts as hidden only if every ray to it meets a wall first.
   when.set(WALK), church(WALK), mill(0);
   const walls = hiding(base), both = new T.Matrix4(), box = new T.Box3(), ray = new T.Ray(), hit = new T.Vector3();
-  let seed = 7, tried = 0, hidden = 0;
-  const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+  let tried = 0, hidden = 0;
+  const rand = randomSeries(7);
   const corners = [0, 1, 2, 3].map(() => new T.Vector3()), blocked = (to) => {
     ray.origin.copy(camera.position);
     const far = ray.direction.subVectors(to, ray.origin).length();

@@ -48,6 +48,7 @@ export function* sorting(plan, extra = {}) {
       }
   }
   for (const track of plan.tracks) {
+    yield;
     const n = max(1, round(track.length / 3)), step = track.length / n;
     for (let k = 0; k < n; k++) {
       const [x, y] = track.at((k + 0.5) * step);

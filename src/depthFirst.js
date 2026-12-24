@@ -1,4 +1,5 @@
 import * as T from "three";
+import { leftOut } from "./chunks.js";
 import { solid, vertex } from "./shaders.js";
 
 // The shader of the town is long, and without help it runs two or three times for each
@@ -33,7 +34,7 @@ export function depthFirst(scene, material) {
     scene.traverseVisible((mesh) => {
       // The planes of leaves are all holes. A mesh in pieces is not drawn itself, and would
       // bring all its pieces along.
-      if (mesh.material !== material || mesh.name.startsWith("Plants") || mesh.boundingSphere?.radius < 0) return;
+      if (mesh.material !== material || mesh.name.startsWith("Plants") || leftOut(mesh)) return;
       const { center, radius } = mesh.geometry.boundingSphere;
       if (at.copy(center).applyMatrix4(mesh.matrixWorld).distanceTo(eye.position) < radius + NEAR) list.push(mesh);
     });

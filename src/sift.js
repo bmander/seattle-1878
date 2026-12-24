@@ -2,7 +2,8 @@
 // things of a date are sorted, so that those that stand come first, each in its old order.
 import { when } from "./time.js";
 
-const EVER = 1e9;
+export const EVER = 1e9;
+const NONE = { alive: 0, far: 0 };
 // While the years glide past, all is drawn that is there, and the shader chooses.
 export const gliding = () => when.now !== when.goal;
 
@@ -25,15 +26,16 @@ export function sift(count, days, at, year) {
   return { order, alive, from, to };
 }
 
-// Keeps the count of what stands. Sorts only when the date has passed a first or last
-// year of these things, and never before the first of them.
-export function dated(days, sort) {
+// How many of these things are drawn. Sorts only when the date has passed a first or last
+// year of them, and never before the first. The answer has the number `alive`, and what
+// else `sort` gives. For one that is not sorted yet all are drawn.
+export function dated(days, sort, all) {
   let first = Infinity, now = null;
   for (let i = 0; i < days.length; i += 2) first = Math.min(first, days[i]);
   return (year) => {
-    if (year < first) return 0;
+    if (year < first) return NONE;
     if (!now || (!(year >= now.from && year < now.to) && !gliding())) now = sort(year);
-    return year >= now.from && year < now.to ? now : null;
+    return year >= now.from && year < now.to ? now : all;
   };
 }
 // The faces of a geometry that has the days of each corner. The answer is how many are
@@ -52,9 +54,9 @@ export function faces(geometry, tops = Infinity, whole = null) {
     }
     index.needsUpdate = true;
     return now;
-  });
-  return (year, whole = true) => {
-    const now = count(year), n = now === 0 ? 0 : !now ? all : whole ? now.alive : now.far;
+  }, { alive: all, far: all });
+  return (year, sides = true) => {
+    const { alive, far } = count(year), n = sides ? alive : far;
     geometry.setDrawRange(0, 3 * n);
     return n;
   };
