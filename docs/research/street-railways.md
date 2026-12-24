@@ -153,7 +153,8 @@ the ground of the model. "Printed" means the feet at the corners on the Sanborn 
 | R-washington-4 | -40.67, -17.4 | -39.2, -39.2, -26.6, -26.6, -14.8, -14.8 | Koch: the track lies in this street | the fill; all three corners stand over the printed heights |
 | R-washington-5 | - | -14.8, -14.8, -2.8, -2.57 | Koch: open from Seventh, with the track in it; printed: 172 feet at Eighth | the fill |
 | R-west-6 | - | from -32.97 to -25.15 in 14 points | none | all of it: an even climb, 1 m over the ground at most |
-| R-west-7 | -33.45, -31.86, -53.65, -53.2 | -33.45, -31.86, -40.7, -50.6, -53.65, -53.2 | the heights at the corners were kept | the even climb between them; 24 per cent before |
+| R-west-7 | -33.45, -31.86, -53.65, -53.2 | -41.59, -50.6, -53.65, -53.2 (now ends at Pike) | the heights at the corners were kept; printed: 44 feet at Pike | the even climb below Pike; 24 per cent before |
+| R-west-14 | part of R-west-7 | -33.45, -31.86, -33.97, -41.59 | printed: 44 feet at Pike, 69 at Pine, 76 at Stewart; planks on posts in a [panorama](kikisoblu-hillside.md) | none |
 | R-yesler-4 | -29.09, -22.09 | -29.09, -19.95 | printed: 115 feet at Fifth | none |
 | R-yesler-5 | -19.95, 20.19, 20.94 | -19.95, -19.95, -5.3, 20.19, 20.94 | printed: 115 feet at Fifth | the climb above Fifth, on a low fill |
 

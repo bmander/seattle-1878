@@ -9,6 +9,8 @@ const { min, max, abs, hypot, floor, ceil, round, PI, cos, sin } = Math;
 export const P = { wood: 0, pile: 1, iron: 2, pole: 3, tie: 4, rail: 5, lamp: 6, glass: 7, white: 8, fence: 9, stump: 10, steel: 11 };
 // Heights of the fences by their kind, see pack.js. The shader has them too.
 export const FENCES = { 2: 1.02, 3: 1.55, 4: 1.4, 5: 2.3, 6: 1.35, 7: 1.65 };
+// The boards of a measured fence, a number that no kind above has.
+export const CLOSE = 8;
 const chance = (a, b, c = 0) => {
   const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
   return s - floor(s);
@@ -33,7 +35,7 @@ export function squareOf(x, y) {
 export function squares(plan, extra = {}) {
   const all = new Map(), of = (x, y) => {
     const key = squareOf(x, y);
-    if (!all.has(key)) all.set(key, { key, i: floor(x / SQUARE), j: floor(y / SQUARE), zones: [], tracks: [], piles: [], poles: [], lamps: [], walls: [], yards: [] });
+    if (!all.has(key)) all.set(key, { key, i: floor(x / SQUARE), j: floor(y / SQUARE), zones: [], tracks: [], piles: [], poles: [], lamps: [], walls: [], fences: [], yards: [] });
     return all.get(key);
   };
   for (const zone of plan.zones) {
@@ -56,6 +58,7 @@ export function squares(plan, extra = {}) {
       const n = max(1, ceil(wall.length / 20));
       for (let k = 0; k < n; k++) of(...wall.at(((k + 0.5) * wall.length) / n)).walls.push([wall, (k * wall.length) / n, ((k + 1) * wall.length) / n]);
     }
+  for (const fence of plan.others) if (fence.record.kind === "board fence") of(...fence.at(fence.length / 2)).fences.push(fence);
   for (const pole of poles(plan)) of(pole.x, pole.y).poles.push(pole);
   for (const lamp of lamps(plan)) of(lamp.x, lamp.y).lamps.push(lamp);
   for (const yard of extra.yards ?? []) of(yard[1], yard[2]).yards.push(yard);
@@ -164,11 +167,12 @@ export function* steps(square, plan) {
     };
     return { across: more(across, box[0], box[2]), along: more(along, box[1], box[3]), corners };
   };
-  // The banks of a yard, in steps of a metre and along its rim.
+  // The banks of a yard, in steps of a metre and along its rim, and uneven land in its own steps.
   const banks = (seams) => ([l, b, r, t]) => {
+    const step = seams.step ?? 1;
     const lines = (list, from, to) => {
       const out = list.filter((v) => v > from && v < to);
-      for (let v = ceil(from); v < to; v++) if (!out.some((w) => abs(w - v) < 0.05)) out.push(v);
+      for (let v = ceil(from / step) * step; v < to; v += step) if (!out.some((w) => abs(w - v) < 0.05)) out.push(v);
       return [...new Set(out)].sort((p, q) => p - q);
     };
     return { across: lines(seams.x, l, r), along: lines(seams.y, b, t), corners: null };
@@ -247,7 +251,9 @@ export function* steps(square, plan) {
           return;
         }
       }
-      if (other[0] !== null || other[1] !== null) {
+      // A street on posts is open towards the land that it crosses.
+      const open = mark === EDGE && zone.way.record.trestle && [a, b].every((c, i) => c[2] - (other[i] ?? -Infinity) > 0.5);
+      if (!open && (other[0] !== null || other[1] !== null)) {
         const [h, k] = [a, b].map((c, i) => c[2] - (other[i] ?? other[1 - i]));
         if (max(h, k) < 0.02 && min(h, k) > -0.02) return;
         side(zone, [a[0], a[1], max(a[2], a[2] - h)], [b[0], b[1], max(b[2], b[2] - k)], [abs(h) + 0.05, abs(k) + 0.05], max(abs(h), abs(k)) > 0.6 ? M.wall : M.side, start, end);
@@ -257,13 +263,14 @@ export function* steps(square, plan) {
     if (mark === CUT) return;
     if (mark === EDGE) {
       if (zone.way && zone.kind !== "cross") bank(zone, a, b, start, end);
-      const out = [a, b].map(([x, y, z]) => z - ground.bottom(x, y));
+      const out = [a, b].map(([x, y, z]) => z - plan.foot(x, y, start + 0.01));
       const [x, y] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], wet = ground.bottom(x, y) < SEA + 0.9;
+      if (zone.way?.record.trestle && zone.kind !== "cross" && min(...out) > 0.5) handrail(a, b, start, end);
       if (max(...out) < 0.4) deep = out.map((h) => max(0.12, h + 0.15));
       else if (wet || zone.piles || (zone.way?.record.piles ?? zone.way?.record.trestle)) deep = [0.42, 0.42];
       else paint = M.wall, deep = out.map((h) => max(0.12, h + 0.2));
       // A rim along the water, unless something joins there.
-      if (zone.kind === "deck" && (wet || zone.piles) && max(...out) > 1) {
+      if (zone.kind === "deck" && !zone.record.stairs && (wet || zone.piles) && max(...out) > 1) {
         const l = hypot(b[0] - a[0], b[1] - a[1]), p = (b[1] - a[1]) / l, q = -(b[0] - a[0]) / l, year = min(end - 0.01, max(start, FROM) + 0.3);
         const next = plan.top(x + p * 0.7, y + q * 0.7, year);
         if (!(next && abs(next.z - a[2]) < 1.2)) {
@@ -277,6 +284,13 @@ export function* steps(square, plan) {
       }
     }
     side(zone, a, b, deep, paint, start, end);
+  }
+  // Two rails on posts along a street that stands clear of the ground.
+  function handrail(a, b, start, end) {
+    const l = hypot(b[0] - a[0], b[1] - a[1]), n = max(1, round(l / 2.4)), p = (-0.12 * (b[1] - a[1])) / l, q = (0.12 * (b[0] - a[0])) / l;
+    const at = (f, h) => [a[0] + (b[0] - a[0]) * f + p, a[1] + (b[1] - a[1]) * f + q, a[2] + (b[2] - a[2]) * f + h];
+    for (const h of [0.5, 0.98]) beam(at(0, h), at(1, h), 0.05, 0.13, P.wood, start, end, "mid");
+    for (let k = 0; k < n; k++) beam(at(k / n, -0.2), at(k / n, 1), 0.1, 0.1, P.wood, start, end, "mid");
   }
   function side(zone, a, b, deep, paint, start, end) {
     const l = hypot(b[0] - a[0], b[1] - a[1]), s = (a[0] + a[1]) * 0.7;
@@ -295,18 +309,38 @@ export function* steps(square, plan) {
     quad([a[0], a[1], a[2] + h], [b[0], b[1], b[2] + k], [b[0] + p * 0.45, b[1] + q * 0.45, b[2] + k - 0.03], [a[0] + p * 0.45, a[1] + q * 0.45, a[2] + h - 0.03], [[s, 0], [s + l, 0], [s + l, 0.4], [s, 0.4]], [M.side, 0, 0, 1], start, end);
   }
 
+  // Steps on a slope of planks from one end of its line to the other, with a rail on each side.
+  function flight({ ring, z, start, end }) {
+    // The ring runs along the right side, over the head and back.
+    const [a, b, c, d] = ring, mid = [(a[0] + b[0] + c[0] + d[0]) / 4, (a[1] + b[1] + c[1] + d[1]) / 4];
+    if (!mine(...mid)) return;
+    const n = max(2, round(abs(z(...b) - z(...a)) / 0.19)), at = (p, q, f, h = 0) => { const x = p[0] + (q[0] - p[0]) * f, y = p[1] + (q[1] - p[1]) * f; return [x, y, z(x, y) + h]; };
+    const run = hypot(b[0] - a[0], b[1] - a[1]) / n;
+    for (let k = 0; k < n; k++) beam(at(a, b, (k + 0.5) / n, 0.04), at(d, c, (k + 0.5) / n, 0.04), run * 0.92, 0.05, P.fence, start, end);
+    const m = max(1, round((n * run) / 2.2));
+    for (const [p, q] of [[a, b], [d, c]]) {
+      for (const h of [0.5, 0.95]) beam(at(p, q, 0, h), at(p, q, 1, h), 0.06, 0.09, P.wood, start, end, "mid");
+      for (let k = 0; k <= m; k++) {
+        const [x, y, h] = at(p, q, k / m);
+        beam([x, y, min(h - 0.2, plan.foot(x, y, start + 0.01) - 0.2)], [x, y, h + 0.97], 0.11, 0.11, P.wood, start, end, "mid");
+      }
+    }
+  }
   // Piles under what stands clear of the ground, in rows.
   const mine = (x, y) => x >= west && x < west + SQUARE && y >= south && y < south + SQUARE;
   const done = new Set();
   function bent(zone, x, y, start, end, where = "mid", r = 0.17) {
     if (!mine(x, y)) return;
-    const z = zone.z(x, y), foot = ground.bottom(x, y);
-    if (z - foot < 1.1) return;
+    const z = zone.z(x, y), foot = plan.foot(x, y, start + 0.01);
+    if (z - foot < (zone.way?.record.trestle ? 0.6 : 1.1)) return;
     post(x + 0.2 * (chance(x, y) - 0.5), y + 0.2 * (chance(y, x) - 0.5), max(foot - 0.4, SEA - 1.6), z - 0.36, r * (0.85 + 0.3 * chance(x, y, 3)), P.pile, start, end, where);
   }
   for (const zone of square.zones) {
     yield;
-    if (zone.kind === "deck" && zone.piles !== false && !done.has(zone.body)) {
+    if (zone.record.stairs && !done.has(zone.body)) {
+      done.add(zone.body);
+      flight(zone);
+    } else if (zone.kind === "deck" && zone.piles !== false && !done.has(zone.body)) {
       done.add(zone.body);
       const { ring, dir: [u, v], origin: [ox, oy], start, end } = zone;
       // Close rows at the rim, and those that one sees between them.
@@ -329,8 +363,8 @@ export function* steps(square, plan) {
         const s = ((k + 0.5) * long) / n, x = a + u * s, y = b + v * s;
         if (abs(x - west - SQUARE / 2) > SQUARE / 2 + way.half || abs(y - south - SQUARE / 2) > SQUARE / 2 + way.half) continue;
         const z = zone.z(x, y);
-        if (z - ground.bottom(x, y) < 1.1) continue;
-        const wet = (o) => way.record.piles || ground.bottom(x - v * o, y + u * o) < SEA + 0.9;
+        if (!way.record.trestle && z - ground.bottom(x, y) < 1.1) continue;
+        const wet = (o) => way.record.piles || way.record.trestle || ground.bottom(x - v * o, y + u * o) < SEA + 0.9;
         for (let c = 0; c <= across; c++) {
           const o = (c / across - 0.5) * 2 * (way.half - 0.3);
           if (wet(o)) bent(zone, x - v * o, y + u * o, start, end, c % across ? "near" : "mid");
@@ -476,6 +510,36 @@ export function* steps(square, plan) {
       if (z[0] <= f[0] && z[1] <= f[1]) continue;
       quad([p[0], p[1], min(f[0], z[0])], [q[0], q[1], min(f[1], z[1])], [q[0], q[1], z[1]], [p[0], p[1], z[0]], [[from, z[0] - f[0]], [to, z[1] - f[1]], [to, 0], [from, 0]], [M.wall, wall.record.surface === "stone" ? 1 : 0, 0, 3], wall.start, wall.end);
       beam([p[0], p[1], z[0]], [q[0], q[1], z[1]], 0.35, 0.2, P.wood, wall.start, wall.end, "mid");
+    }
+  }
+
+  // A close fence of upright boards. Each board is a face of its own, sawn off a little
+  // higher or lower than the next, with its foot some way above the ground. The rails
+  // and the posts are behind, to the left of the line.
+  for (const fence of square.fences) {
+    yield;
+    const { start, end, record } = fence, rise = record.foot ?? 0.05, wide = 0.19, n = max(1, round(fence.length / wide)), step = fence.length / n;
+    const base = (x, y) => plan.top(x, y, max(start, FROM) + 0.01)?.z ?? plan.ground.bottom(x, y);
+    const top = (c) => {
+      const { level } = fence;
+      if (typeof level === "number") return level;
+      return level ? level[c[4]] + (level[c[4] + 1] - level[c[4]]) * c[5] : base(c[0], c[1]) + (record.height ?? 1.8);
+    };
+    for (let k = 0; k < n; k++) {
+      const p = fence.at(k * step), q = fence.at((k + 1) * step), luck = chance(p[0], p[1], 3), off = 0.05 * (luck - 0.5);
+      const f = [p, q].map((c) => base(c[0], c[1]) + rise + 0.09 * (chance(p[1], p[0], 5) - 0.5)), z = [top(p) + off, top(q) + off];
+      quad([p[0], p[1], f[0]], [q[0], q[1], f[1]], [q[0], q[1], z[1]], [p[0], p[1], z[0]], [[0, 0], [step, 0], [step, z[1] - f[1]], [0, z[0] - f[0]]], [M.wall, CLOSE, 0, floor(luck * 250)], start, end);
+    }
+    const m = max(1, round(fence.length / 2.4)), behind = (s, d) => ((c) => [c[0] - c[3] * d, c[1] + c[2] * d, c])(fence.at(s));
+    for (let k = 0; k <= m; k++) {
+      const [x, y, c] = behind(min(fence.length - 0.05, max(0.05, (k * fence.length) / m)), 0.12), foot = base(c[0], c[1]);
+      beam([x, y, foot - 0.3], [x, y, top(c) - 0.12], 0.1, 0.1, P.wood, start, end);
+      if (k === m) break;
+      const [u, v, d] = behind(((k + 1) * fence.length) / m - 0.001, 0.045), [s, t] = behind((k * fence.length) / m, 0.045);
+      for (const h of [0.2, 0.75]) {
+        const at = (e) => { const g = base(e[0], e[1]) + rise; return g + (top(e) - g) * h; };
+        beam([s, t, at(fence.at((k * fence.length) / m))], [u, v, at(d)], 0.05, 0.1, P.wood, start, end);
+      }
     }
   }
 
