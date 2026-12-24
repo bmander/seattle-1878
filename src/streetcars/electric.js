@@ -396,7 +396,8 @@ export class ElectricCar {
       } else if (!this.blown && !ctl.breaker) ctl.breaker = true;
       return;
     }
-    const needs = this.mass * g * (this.grade + 0.016);
+    // On a slight fall the hill alone may not start her: then she needs the first points too.
+    const stuck = u < 0.02 && !ctl.brake, needs = this.mass * g * max(this.grade + 0.016, stuck && this.grade > -0.06 ? 0.008 : -1);
     ctl.sand = this.slipping || ctl.sand && this.grade > 0.07 && u < 2.5;
     if (u < 0.1) {
       // Take up the weight on the first points, then let the brake off.

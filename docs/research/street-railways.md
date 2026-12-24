@@ -102,7 +102,9 @@ climb was probably gentler.
 - **Grade**: 16 per cent on average in the Street Railway Journal of January 1891 (extract). The
   heights printed in 1893 give 14 to 15 on the steep blocks.
 - **Works**: an engine of 500 horsepower, two Edison dynamos of 200 and a Thomson-Houston of 250 (Sanborn 1893).
-- **Cars**: an open grip car stands near the foot of James in boydBraas 96, too far off for details.
+- **Cars**: an open grip car stands near the foot of James in boydBraas 96. At full size its roof, bench, rests and
+  curtain can be made out, and the model follows them. Size, ends, colours and number are guesses. That it is a James
+  Street car rests on the street and the date.
 
 ## The outer lines
 
