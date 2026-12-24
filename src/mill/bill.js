@@ -1,7 +1,8 @@
 import miller from "../../data/orders/miller.json" with { type: "json" };
 // A bill of lumber: all that a building needs, in many sizes, sawn as one order. The mill
 // saws a few pieces of every size while one watches or works, and the crew then sees to the
-// rest of that lot. seattle/orders.py works out the bill from the frame of the house.
+// rest of that lot and stacks it on the wharf. seattle/orders.py works out the bill from the
+// frame of the house.
 export const bills = { miller };
 
 // So many of a lot are sawn here, and have to be before it counts as done.
@@ -16,10 +17,32 @@ export class Bill {
     this.lines = data.lines.map(({ want: lot, thick, wide, long, dressed, for: uses }, at) => ({
       text: uses[0], uses, at, thick, wide, long, dressed, vessel: data.name, lot, want: sample(lot), have: 0,
     }));
+    this.stacked = []; // the lots on the wharf, by their lines, in the order in which they came
+    this.asked = false; // whether the sash works have their part of the order
   }
   get open() { return this.lines.filter((q) => q.have < q.want); }
   get done() { return this.lines.length - this.open.length; }
   get next() { return this.lines.find((q) => q.have < q.want) ?? null; }
   get pieces() { return this.lines.reduce((n, q) => n + q.lot, 0); }
   get feet() { return this.lines.reduce((n, q) => n + q.lot * feet(q), 0); }
+  // What lies on the wharf, counted.
+  get tallied() { return this.stacked.reduce((n, i) => n + this.lines[i].lot, 0); }
+  // One more piece from the saws. Tells whether the lot is done with it.
+  add(line) {
+    if (++line.have < line.want) return false;
+    this.stack(line);
+    return true;
+  }
+  stack(line) {
+    line.have = line.want;
+    if (!this.stacked.includes(line.at)) this.stacked.push(line.at);
+  }
+
+  // What a browser keeps between two visits. Lots that were begun are begun again.
+  get kept() { return { stacked: [...this.stacked], asked: this.asked }; }
+  restore(kept) {
+    if (!Array.isArray(kept?.stacked)) return;
+    for (const i of kept.stacked) if (this.lines[i]) this.stack(this.lines[i]);
+    this.asked = kept.asked === true;
+  }
 }

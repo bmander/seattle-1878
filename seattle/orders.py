@@ -74,6 +74,7 @@ SAW = .25*IN                     # what the carpenter's saw takes between two st
 class Frame:
     def __init__(self):
         self.sticks = []
+        self.openings = [] # width, height, and whether it is in an outer wall
 
     def add(self, part, a, b):
         assert part in PARTS and hypot(*(q-p for p, q in zip(a, b))) > .1, (part, a, b)
@@ -111,6 +112,7 @@ class Wall:
     def __init__(self, frame, along, at, ends, low, high, out=0, openings=()):
         self.f, self.along, self.at, self.ends, self.low, self.high, self.out = frame, along, at, ends, low, high, out
         self.holes = openings
+        frame.openings += [(w, h, bool(out)) for _, w, _, h in openings]
 
     def point(self, s, z, off=0):
         c = self.at+off*self.out
@@ -281,7 +283,7 @@ def frame():
     for i in range(ceil((HOUSE['ell']-.3)/show)):
         u = min(long+(i+.5)*show, back-.3)
         f.run('floor board', (u, e0+.3, FLOOR-.5*IN), (u, e1-.3, FLOOR-.5*IN))
-    return f.sticks
+    return f
 
 
 def length(stick):
@@ -307,8 +309,19 @@ def cut(sticks):
     return bins
 
 
+def millwork(openings):
+    """What the sash works make for the house, counted from the openings in the walls."""
+    count = Counter()
+    for w, h, out in openings:
+        count[('Outer door' if out else 'Inner door') if h == 7 else 'Window with two sashes', round(w/IN), round(h/IN)] += 1
+    order = ('Window with two sashes', 'Outer door', 'Inner door')
+    items = [{'what': what, 'wide': w, 'high': h, 'want': n} for (what, w, h), n in sorted(count.items(), key=lambda q: (order.index(q[0][0]), -q[0][2]))]
+    return items+[{'what': 'Flight of stairs', 'want': 1}]
+
+
 def bill():
-    sticks = frame()
+    f = frame()
+    sticks = f.sticks
     names = list(PARTS)
     step = {p: STEPS.index(PARTS[p][0]) for p in names}
     lines, pieces = [], []
@@ -332,6 +345,7 @@ def bill():
         'id': 'miller',
         'name': 'A. S. Miller’s house',
         'text': 'A house on Fourth Street',
+        'sign': ['A. S. MILLER', '4th STREET'],
         'about': [
             'Written by python3 -m seattle.orders. Change that file, not this one.',
             'Known are the owner, the street, two storeys, 24 by 30 feet and an ell of 13 feet. Everything else is supposed.',
@@ -344,8 +358,15 @@ def bill():
                               'The building is a two story box, 24x30 feet on the main floor, with an ell of 13 feet.'}],
         # Both supposed. The lumber has to lie at the house before June 4, when the framing had begun.
         'ordered': '1878-05-27', 'sawn': '1878-05-29',
-        # Asked of others: shingles are split from cedar, and the sash works make the rest.
-        'elsewhere': ['Cedar shingles', 'Sash, doors and stairs', 'Brick, lath and nails'],
+        # Asked of others. Shingles are split from cedar.
+        'elsewhere': ['Cedar shingles', 'Brick, lath and nails'],
+        # The day is supposed: the frame has to stand before anybody can hang a door.
+        'works': {
+            'name': 'Stetson & Post', 'site': 'S423', 'ready': '1878-06-14',
+            'source': {'what': 'Stetson & Post, Seattle Planing Mills, Daily Intelligencer, June 4, 1878, p. 3', 'url': 'https://www.loc.gov/resource/sn83045610/1878-06-04/ed-1/?sp=3',
+                       'words': 'Sash, doors, blinds, frames, shutters, and wood finish of every description'},
+            'items': millwork(f.openings),
+        },
         'house': HOUSE,
         'steps': STEPS,
         'parts': [{'name': p, 'step': step[p], 'thick': PARTS[p][1], 'wide': PARTS[p][2], 'way': PARTS[p][3], 'dressed': PARTS[p][4]} for p in names],

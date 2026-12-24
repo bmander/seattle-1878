@@ -5,6 +5,7 @@ import fs from "node:fs";
 import miller from "../data/orders/miller.json" with { type: "json" };
 import { Bill, bills, sample } from "../src/mill/bill.js";
 import { billPages } from "../src/mill/billBook.js";
+import { footprints, LANE, lay } from "../src/mill/lumberPile.js";
 import { tallyLines } from "../src/mill/millHouse.js";
 import zlib from "node:zlib";
 import { lengths, millControls, thicknesses, widths } from "../src/mill/millControls.js";
@@ -964,17 +965,71 @@ await check("a bill is taken, laid aside and filled", () => {
   assert(said.at(-1)[0] === "bill" && said.at(-1)[1] === bill && m.order === yard && last.have === last.want && !bill.next && !m.accept(bill));
   const other = new Bill(miller);
   m.accept(other);
-  assert(m.leaveRest() && !m.leaveRest() && !other.next && m.order === yard && m.take().at(-1)[0] === "bill");
+  assert(m.leaveRest() && !m.leaveRest() && !other.next && other.tallied === other.pieces && m.order === yard && m.take().at(-1)[0] === "bill");
   m.accept(new Bill(miller));
   m.reset();
   assert(!m.bill && !m.waiting && m.order.have === 4);
 });
 await check("the paper offers what can be done", () => {
-  const bill = new Bill(miller), acts = (taken) => [...billPages(bill, taken)[0].html.matchAll(/data-act="(\w+)"/g)].map((q) => q[1]);
-  assert.deepEqual([acts(false), acts(true)], [["take"], ["rest", "aside"]]);
-  for (const q of bill.lines) q.have = q.want;
-  assert.deepEqual(acts(false), []);
-  assert(billPages(bill, false).every(({ html }) => !/undefined|NaN/.test(html)));
+  const bill = new Bill(miller), acts = (taken, page = 0) => [...billPages(bill, taken)[page].html.matchAll(/data-act="(\w+)"/g)].map((q) => q[1]);
+  const sound = () => assert([1878, 1879].every((year) => billPages(bill, false, year).every(({ html }) => !/undefined|NaN/.test(html))));
+  assert.deepEqual([acts(false), acts(true), acts(false, 1)], [["take"], ["rest", "aside"], ["works"]]);
+  sound();
+  bill.stack(bill.lines[3]);
+  assert.deepEqual([acts(false), acts(true)], [["take", "pile"], ["rest", "aside", "pile"]]);
+  for (const q of bill.lines) bill.stack(q);
+  bill.asked = true;
+  assert.deepEqual([acts(false), acts(false, 1)], [["pile"], []]);
+  sound();
+  assert(/Sent/.test(billPages(bill, false, 1878.41)[1].html) && /Ready/.test(billPages(bill, false, 1878.5)[1].html));
+});
+await check("the lumber of a bill is stacked on the wharf", () => {
+  const { lines, pieces } = new Bill(miller), all = lines.map((q) => q.at), backward = [...all].reverse();
+  for (const order of [all, backward, [...all.filter((i) => i % 2), ...all.filter((i) => i % 2 === 0)]]) {
+    const laid = lay(lines, order), items = laid.flatMap((q) => q.items), wood = items.filter((q) => !q.stick), boxes = footprints(laid);
+    assert.deepEqual([wood.length, laid.map((q) => q.line)], [pieces, order]);
+    laid.forEach(({ line, items: own }) => assert(own.filter((q) => !q.stick).every(({ box: [s0, s1] }) => abs(s1 - s0 - lines[line].long * foot) < 1e-9), "every piece has its length"));
+    // Nothing goes through anything else, and everything lies on something.
+    for (let k = 0; k < 7; k++) {
+      const own = items.filter((q) => q.stack === k).map((q) => q.box), e = 1e-6;
+      for (const [i, a] of own.entries()) {
+        let held = abs(a[4] - plan.deck) < e;
+        for (let j = i - 1; j >= 0; j--) {
+          const b = own[j], over = a[0] < b[1] - e && b[0] < a[1] - e && a[2] < b[3] - e && b[2] < a[3] - e;
+          if (!over) continue;
+          assert(a[4] > b[5] - e || b[4] > a[5] - e, `${a} in ${b}`);
+          held ||= abs(a[4] - b[5]) < e;
+        }
+        assert(held, `a piece of stack ${k} hangs at ${a}`);
+      }
+      assert(max(...own.map((b) => b[5])) - plan.deck < 2.3, "no higher than a man can reach");
+    }
+    // A wagon gets in between, somebody on foot round all of them.
+    assert(boxes.every(([s0, s1]) => s1 < LANE[0] + 0.05 || s0 > LANE[1] - 0.05) && LANE[1] - LANE[0] > 2.2);
+    for (const [i, a] of boxes.entries()) for (const b of boxes.slice(0, i)) assert(max(a[0] - b[1], b[0] - a[1], a[2] - b[3], b[2] - a[3]) > 0.7, `${a} close to ${b}`);
+  }
+  // What came first stays where it is.
+  assert.deepEqual(lay(lines, all.slice(0, 7)), lay(lines, all).slice(0, 7));
+});
+await check("the pile lies on open deck", () => {
+  const { waterfront: { origin: [x, y], angle, boxes, decks } } = JSON.parse(zlib.gunzipSync(fs.readFileSync("public/coast/index.gz"))), { lines } = new Bill(miller);
+  const [c, s] = [Math.cos(angle), Math.sin(angle)], there = boxes.map(([a, b, w, d]) => [c * (a - x) + s * (b - y), c * (b - y) - s * (a - x), w / 2, d / 2]);
+  const on = (u, v) => decks.some((q) => q.every(([a, b], i) => { const [e, f] = q[(i + 1) % q.length]; return (e - a) * (v - b) - (f - b) * (u - a) >= 0; }));
+  for (const [s0, s1, l0, l1] of footprints(lay(lines, lines.map((q) => q.at)))) {
+    for (const u of [s0, s1]) for (const v of [l0, l1]) assert(on(u, v), `${u}, ${v} is not on the wharf`);
+    for (const [u, v, w, d] of there) assert(max(s0 - u - w, u - w - s1, l0 - v - d, v - d - l1) > 0.7, `something stands at ${u}, ${v}`);
+  }
+});
+await check("a bill is remembered", () => {
+  const bill = new Bill(miller), again = new Bill(miller);
+  bill.stack(bill.lines[4]);
+  bill.stack(bill.lines[1]);
+  bill.stack(bill.lines[4]);
+  bill.add(bill.lines[9]);
+  bill.asked = true;
+  again.restore(JSON.parse(JSON.stringify(bill.kept)));
+  assert.deepEqual([again.stacked, again.done, again.asked, again.tallied], [[4, 1], 2, true, bill.tallied]);
+  for (const bad of [undefined, null, 7, {}, { stacked: "1" }, { stacked: [99, -1, "x", null] }]) { const b = new Bill(miller); b.restore(bad); assert(!b.done && !b.asked); }
 });
 await check("the crew saws a whole bill by itself", () => {
   const m = new Mill(), bill = new Bill(miller);

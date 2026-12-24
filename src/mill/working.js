@@ -5,10 +5,11 @@ import { closeManual, openBook } from "../machinery/manual.js";
 import { clamp, wrap } from "../maths.js";
 import { Bill, bills } from "./bill.js";
 import { billBook } from "./billBook.js";
+import { footprints, LANE, lay } from "./lumberPile.js";
 import { millBook } from "./millBook.js";
 import { controlsAt, millControls } from "./millControls.js";
 import { millModel } from "./millModel.js";
-import { FLOOR, stations } from "./millPlan.js";
+import { DECK, FLOOR, stations } from "./millPlan.js";
 import { millSounds } from "./millSound.js";
 import { millSteam } from "./millSteam.js";
 import { advice, readings, refusals, wrecks } from "./millWords.js";
@@ -18,7 +19,7 @@ import { spare } from "../spare.js";
 import { day, decimal, evening, when } from "../time.js";
 // Working in Yesler's mill: the seven places where a hand can stand, the levers there,
 // the panel below, and the crew, who do everything that the visitor leaves alone.
-const { abs, max, min, sin, cos, hypot, round } = Math;
+const { abs, max, min, sin, cos, hypot, round, PI } = Math;
 const $ = (id) => document.getElementById(id);
 // How the page offers a place to somebody who walks up to it, and what the crew says.
 const greetings = {
@@ -32,13 +33,20 @@ const greetings = {
 };
 const RUN = 88, SEEN = 50, CLOSE = 9; // metres from the hall: at work, seen to move, drawn in every frame
 const DAYS = 0.012; // of a year, near enough to the days of an order
+const STORE = "sea1878.orders.v1";
 const STRAY = 1.2; // how far one can step from a place without leaving it
 
 export function working({ viewer, city, terrain, pose, canvas, reducedMotion, sound, api }) {
   const { origin: [ox, oy], angle } = city.waterfront, ca = cos(angle), sa = sin(angle), { long, half } = { long: 62, half: 7 };
   const mill = new Mill(), voices = millSounds(sound), steam = engineSteam(viewer.scene), breathe = millSteam();
   let model = null, at = null, controls = [], inputs = new Map(), held = new Set(), caught = new Set(), home = [0, 0];
-  const house = new Bill(bills.miller); // kept when it is laid aside
+  const house = new Bill(bills.miller); // kept when it is laid aside, and from one visit to the next
+  try { house.restore(JSON.parse(localStorage.getItem(STORE))?.[house.id]); } catch { /* It begins anew. */ }
+  let kept = JSON.stringify(house.kept), stood = [], lots = "", old = true;
+  function keep() {
+    if (kept === (kept = JSON.stringify(house.kept))) return;
+    try { localStorage.setItem(STORE, JSON.stringify({ [house.id]: house.kept })); } catch { /* It holds until the page closes. */ }
+  }
   let notice = null, clock = 0, tick = 0, called = 0, shown = 0, near = false, open = true, turned = 0, restless = false, whole = false;
   // Between the town and the mill: s east along the hall, l north of its ridge.
   const inside = (x, y) => [ca * (x - ox) + sa * (y - oy), ca * (y - oy) - sa * (x - ox)];
@@ -47,6 +55,37 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     const [s, l] = inside(pose.x, pose.y);
     return hypot(max(0, -s, s - long), max(0, abs(l) - half), max(0, pose.z - FLOOR - 6));
   };
+
+  // --- The lumber on the wharf. ---
+  const ordered = decimal(house.data.ordered), sawn = decimal(house.data.sawn);
+  function pile(dt, atOnce) {
+    const heap = model.parts.pile;
+    if (!heap) return false;
+    // What was stacked on an earlier visit lies there already.
+    const changed = heap.stand(house, when.now > ordered - DAYS, dt, atOnce || old);
+    old = false;
+    if (!changed) return false;
+    const here = heap.here, now = [...here].join();
+    if (lots !== (lots = now)) stood = footprints(lay(house.lines, house.stacked), (line) => here.has(line));
+    return true;
+  }
+  const beside = (s, l, [s0, s1, l0, l1]) => hypot(max(0, s0 - s, s - s1), max(0, l0 - l, l - l1));
+  // Whoever stands where a stack comes to lie may walk off.
+  const { vehicles } = viewer.terrain ?? {};
+  if (viewer.terrain) viewer.terrain.vehicles = (x, y) => {
+    if (vehicles?.(x, y)) return true;
+    if (!stood.length || !model?.group.visible || when.now <= ordered - DAYS) return false;
+    const [s, l] = inside(x, y), [u, v] = inside(pose.x, pose.y);
+    return stood.some((box) => beside(s, l, box) < 0.29 && beside(u, v, box) >= 0.29);
+  };
+  // To the pile, in the lane between the stacks, on a day on which it lies there.
+  function toPile() {
+    leave(true);
+    if (!evening(when.now) || when.now < ordered) when.set(house.next ? ordered : sawn);
+    const [x, y] = outside((LANE[0] + LANE[1]) / 2, 1.6);
+    api.stand([x, y], angle + PI / 2);
+    api.changed();
+  }
 
   // The machines are made ahead while the eye rests, with their shaders. Who comes sooner
   // finds them growing part by part.
@@ -169,25 +208,30 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     api.still();
     held.clear();
     letGo();
-    openBook(billBook(house, mill.bill === house, deal), api.invalidate);
+    openBook(billBook(house, mill.bill === house, deal, when.now), api.invalidate);
   }
   const piece = (q) => `${q.thick} × ${q.wide}, ${q.long} feet`;
   function deal(what) {
     if (what === "take" && mill.accept(house)) {
-      const at = decimal(house.data.ordered);
-      if (abs(when.now - at) > DAYS) when.set(at);
+      if (abs(when.now - ordered) > DAYS) when.set(ordered);
       say(`The order for ${house.data.name} is in hand. First: ${piece(mill.order)}.`, 9);
     } else if (what === "aside" && mill.layAside()) say(`The bill waits. The mill saws for the yard again: ${piece(mill.order)}.`, 7);
     else if (what === "rest") mill.leaveRest();
+    else if (what === "works") {
+      house.asked = true;
+      const { name, ready } = house.data.works, by = decimal(ready);
+      say(`A boy runs to ${name} with the list. ${when.now < by ? `The doors and windows will be ready by ${day(by)}.` : "The doors and windows are ready there."}`, 8);
+    }
     closeManual();
+    keep();
+    if (what === "pile") return toPile();
     api.changed();
   }
   // The rest of the lot takes the crew some days, and the date moves on with them. Not for
   // somebody who has gone to another year in the meantime.
   function filled({ data, pieces, feet }) {
-    const from = decimal(data.ordered), to = decimal(data.sawn);
-    if (when.now > from - DAYS && when.now < to) when.set(to, { animate: !reducedMotion.matches });
-    if (at) say(`The bill is filled. It is ${day(to)}, and all ${pieces.toLocaleString("en-US")} pieces for ${data.name} are sawn, ${round(feet).toLocaleString("en-US")} feet.`, 12);
+    if (when.now > ordered - DAYS && when.now < sawn) when.set(sawn, { animate: !reducedMotion.matches });
+    if (at) say(`The bill is filled. It is ${day(sawn)}, and all ${pieces.toLocaleString("en-US")} pieces for ${data.name} are sawn, ${round(feet).toLocaleString("en-US")} feet. They go to the pile at the east end of the wharf.`, 12);
   }
 
   // --- Hands on the controls. ---
@@ -322,7 +366,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
       if (type === "bill") filled(detail);
       if (!at) continue;
       if (type === "order") say(`The order is filled. Next: ${mill.order.text.replace(/^./, (a) => a.toLowerCase())}, ${mill.order.want} pieces of ${mill.order.thick} × ${mill.order.wide}, ${mill.order.long} feet.`, 9);
-      if (type === "lot") say(`That is enough of ${piece(detail)}${detail.lot > detail.want ? `. The crew sees to the other ${detail.lot - detail.want}` : ""}.${mill.bill ? ` Next: ${piece(mill.order)}.` : ""}`, 8);
+      if (type === "lot") say(`That is enough of ${piece(detail)}${detail.lot > detail.want ? `. The crew sees to the other ${detail.lot - detail.want} and stacks them on the wharf` : ". It goes out to the wharf"}.${mill.bill ? ` Next: ${piece(mill.order)}.` : ""}`, 8);
       if (type === "noFuel" && !mill.crew.fire) say("There are no slabs left. The saws make the fuel.");
       if (type === "stall" && !mill.crew.saw) say("The saw has stalled in the cut. Run the carriage back to free it. (↓)", 6);
       if (type === "loose" && !mill.crew.saw) say("The log rolls on the blocks. Nothing holds it but the dogs.", 6);
@@ -355,7 +399,17 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   function offer(station, passing = false) {
     if (!passing) called = clock + 8;
     else if (clock < called) return;
-    beckon(offer, station && !at ? greetings[station.id][0] : "", () => take(station));
+    beckon(offer, station && !at ? (station === stack ? `Look over ${house.data.name.replace(" house", " lumber")}` : greetings[station.id][0]) : "", () => (station === stack ? paper() : take(station)));
+  }
+  const stack = { id: "pile" };
+  // Close beside a stack, or a step farther off and turned to it.
+  function byPile() {
+    if (!stood.length || when.now <= ordered - DAYS || abs(pose.z - FLOOR - DECK) > 0.6) return null;
+    const [s, l] = inside(pose.x, pose.y), way = pose.yaw - angle;
+    return stood.some((box) => {
+      const far = beside(s, l, box);
+      return far < 1.6 || (far < 2.6 && beside(s + 1.2 * cos(way), l + 1.2 * sin(way), box) < far - 0.5);
+    }) ? stack : null;
   }
   // The place one has walked up to: close by, and more or less in front.
   function closest() {
@@ -392,6 +446,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
       let o = hit?.object;
       while (o && o !== model?.group) o = o.parent;
       if (!o || landing(hit, terrain())) return false;
+      if (hit.object.name === "pile") { offer(stack); return true; }
       const [s, l] = inside(hit.point.x, -hit.point.z), far = ({ at: [a, b] }) => hypot(a - s, b - l);
       const station = stations.reduce((a, b) => (far(b) < far(a) ? b : a));
       if (far(station) < 5) offer(station);
@@ -470,8 +525,10 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
         if (more) moved = true;
         word();
         if (at) refresh();
-        else offer(far < 8 && !document.querySelector("dialog[open]") ? closest() : null, true);
+        else offer(document.querySelector("dialog[open]") ? null : (far < 8 ? closest() : null) ?? byPile(), true);
+        keep();
       }
+      if (pile(dt, far > RUN || reducedMotion.matches)) moved = true;
       if (whole && model.shade(viewer.software ? 40 : 5, dt)) moved = true;
       sounds(dt, far);
       return moved;

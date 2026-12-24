@@ -419,12 +419,17 @@ export class Mill {
     const { bill } = this;
     const same = (q) => !size.wany && size.thick === q.thick && size.wide === q.wide && size.long === q.long && (bill ? !!q.dressed === size.dressed : !q.dressed || size.dressed);
     const order = same(this.order) ? this.order : bill?.open.find(same);
-    if (!order || ++order.have < order.want) return;
+    if (!order) return;
     if (!bill) {
+      if (++order.have < order.want) return;
       this.say("order", order);
       return this.nextOrder();
     }
+    if (!bill.add(order)) return;
     this.say("lot", order);
+    // The lot goes out to the wharf, and the pieces that were sawn here go with it.
+    this.yard.stack.carting = true;
+    this.yard.stack.wait = 1.5;
     if (bill.next) {
       // Something beside the size in hand may have been filled.
       if (order === this.order) this.order = bill.next;
@@ -437,7 +442,7 @@ export class Mill {
   leaveRest() {
     const bill = this.layAside();
     if (!bill) return false;
-    for (const q of bill.lines) q.have = q.want;
+    for (const q of bill.open) bill.stack(q);
     this.say("bill", bill);
     return true;
   }

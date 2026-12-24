@@ -2,13 +2,15 @@
  "id": "miller",
  "name": "A. S. Miller’s house",
  "text": "A house on Fourth Street",
+ "sign": ["A. S. MILLER","4th STREET"],
  "about": ["Written by python3 -m seattle.orders. Change that file, not this one.","Known are the owner, the street, two storeys, 24 by 30 feet and an ell of 13 feet. Everything else is supposed.","Feet. u from the front gable to the back, v across, z up from the top of the foundation.","sticks: part, then the middle line from u, v, z to u, v, z. pieces: the line of the bill, then the sticks that are cut from the piece.","Spare boards are counted in the lines and have no piece."],
  "sources": [
   {"what":"Improvements, Daily Intelligencer, June 4, 1878, p. 3","url":"https://www.loc.gov/resource/sn83045610/1878-06-04/ed-1/?sp=3","words":"Work is in progress on A. S. Miller’s new residence building on Fourth Street. The foundations are set, and framing commenced. The building is a two story box, 24x30 feet on the main floor, with an ell of 13 feet."}
  ],
  "ordered": "1878-05-27",
  "sawn": "1878-05-29",
- "elsewhere": ["Cedar shingles","Sash, doors and stairs","Brick, lath and nails"],
+ "elsewhere": ["Cedar shingles","Brick, lath and nails"],
+ "works": {"name":"Stetson & Post","site":"S423","ready":"1878-06-14","source":{"what":"Stetson & Post, Seattle Planing Mills, Daily Intelligencer, June 4, 1878, p. 3","url":"https://www.loc.gov/resource/sn83045610/1878-06-04/ed-1/?sp=3","words":"Sash, doors, blinds, frames, shutters, and wood finish of every description"},"items":[{"what":"Window with two sashes","wide":32,"high":72,"want":11},{"what":"Window with two sashes","wide":32,"high":64,"want":11},{"what":"Outer door","wide":36,"high":84,"want":3},{"what":"Inner door","wide":36,"high":84,"want":10},{"what":"Flight of stairs","want":1}]},
  "house": {"long":30,"wide":24,"ell":13},
  "steps": ["sills","joists","studs","rafters","boards","finish"],
  "parts": [
