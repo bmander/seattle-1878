@@ -15,8 +15,9 @@ same houses. Heights are elevations in metres.
   - BZ: move [0, 0, -1.4]. It then needs `near` 30.
   - CT: move [0, 0, -6.2].
   - CB: move [-1.0363, 2.1172, -3.5318], turn [0.000709, 0.002044, 0.008763],
-    lens 0.008391. This is for measuring only. The camera is then 2.4 m under
-    the ground of the walk.
+    lens 0.008391. The camera is then 2.4 m under the ground of the walk.
+- The three stay as they are on the page for now. The ground under them on Denny
+  Hill would have to change first. The entries are for measuring only.
 
 ## Measured heights
 
@@ -28,8 +29,8 @@ same houses. Heights are elevations in metres.
 | House | UN0562 | BY | 14.4 | 16.7 | |
 | Shed | UN0881 | BY | 13.9 | 15.5 | |
 | 1211 Sixth | UN0490 | CB, CN | 11.4 to 11.6 | 14.2 | |
-| 1208 Sixth | UN0551 | CB, CN | 9.7 | 12.5 | |
-| House | UN0559 | CN | | 15.0 | |
+| 1208 Sixth | UN0551 | CB, CN | 9.7 to 10.0 | 12.5 to 12.7 | 7.2 |
+| House | UN0559 | CN | 12.0 | 15.1 | 9.2 |
 | 601 and 605 University | UN0419, UN0420 | CB, CN | 8.4 to 8.6 | | |
 | 1408 Fifth | UN0238 | CB, CN | -5.2 | -2.3 to -2.6 | |
 | 420 Union | UN0231 | CB, CN | -4.5 | -2.7 | |
@@ -81,6 +82,16 @@ CN and CB agree on its place.
 - North side of Spring at y -128.3: 11.7 to 12.0 in BY, 12.2 to 12.6 in the walk.
 - Plank walk at x 316 to 321: 11.8 to 11.95 in BY, 12.7 to 12.9 in the walk.
 
+## 1208 Sixth and the house south of it
+
+The records UN0551 and UN0559 have `start` 1887.9, because BY shows the roof of
+601 University where they would hide it. CN is older, 1885.2 to 1887.2, and
+shows two houses with white gables there. Their feet, measured at the places on
+the map, are at 7.2 and 9.2. That is the ground there. The small gable behind
+them in CN is UN0562, with its ridge at 16.6 as in BY (16.7). CB shows two white
+gables near the place of UN0559 too. So the two houses seem to stand by 1887.2,
+and the pale roof in BY may be wrongly named. This is not settled.
+
 ## Open
 
 - CB shows a broad gable from the north at 714 Spring that the model does not
@@ -102,7 +113,8 @@ There:
 
 - BY: UN0574, UN0595, UN0562, UN0567, UN0881
 - CB: UN0419, UN0420, UN0490, UN0238
-- CN: UN0419, UN0420, UN0490, UN0551, UN0559, UN0238, UN0231, UN0242, UN0241
+- CN: UN0419, UN0420, UN0490, UN0238, UN0231, UN0242, UN0241. Also UN0551 and
+  UN0559, once their years are settled.
 - CL: UN0776, UN0772, UN0755, FH0083, FH0126, FH0127
 
 Not yet: none that could be told for certain.
