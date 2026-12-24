@@ -142,6 +142,8 @@ export function split(mesh, { owners = true, most } = {}) {
 export function culled(scene) {
   scene.onBeforeRender = (_renderer, _scene, camera) => {
     view.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    // The later ground comes a little toward the eye in depth, see shader.js there.
+    view.planes[4].constant += 0.01 * camera.far;
     scene.traverseVisible((m) => m.userData.cull?.(view));
   };
 }

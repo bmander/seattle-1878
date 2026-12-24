@@ -16,6 +16,7 @@ import { squares, steps } from "./ground/mesh.js";
 import { unpack } from "./ground/pack.js";
 import { plan as draw, SQUARE } from "./ground/plan.js";
 import { crossings } from "./ground/names.js";
+import { living } from "./ground/living.js";
 import { materials } from "./ground/shader.js";
 import { walk } from "./ground/walk.js";
 import { WALK } from "../time.js";
@@ -96,7 +97,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
       ["spot", "way", "look", "life"].forEach((name, i) => g.setAttribute(name, new T.BufferAttribute(made.faces.lists[i], [3, 2, 4, 2][i])));
       g.setIndex(new T.BufferAttribute(made.faces.index, 1));
       square.faces = mesh("faces", g, looks.faces, square, sphere);
-      square.tops = made.faces.tops;
+      square.tops = made.faces.tops / 3;
     }
     const names = ["from", "to", "size", "look", "life"], sizes = [3, 3, 2, 4, 2];
     square.near = [], square.mid = [];
@@ -112,6 +113,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
       square.near.push(mesh("wires", g, looks.wires, square, sphere));
     }
     square.near = square.near.filter(Boolean), square.mid = square.mid.filter(Boolean);
+    living(square);
     group.add(square.group);
     return true;
   }
@@ -124,10 +126,11 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
     square.group = square.faces = square.near = square.mid = null;
   }
 
-  function show({ far, faces, near, mid, tops }) {
-    for (const m of near) m.visible = far < NEAR;
-    for (const m of mid) m.visible = far < (m.name === "Later posts" ? FOOT : MID);
-    faces?.geometry.setDrawRange(0, far < FOOT ? Infinity : tops);
+  // What is near enough to be seen. living.js leaves out what does not stand or lies out of view.
+  function show({ far, faces, near, mid }) {
+    for (const m of near) m.userData.near = far < NEAR;
+    for (const m of mid) m.userData.near = far < (m.name === "Later posts" ? FOOT : MID);
+    if (faces) (faces.userData.near = true), (faces.userData.feet = far < FOOT);
   }
 
   const stats = { squares: all.length, built: 0, waiting: 0 };

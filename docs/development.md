@@ -24,6 +24,8 @@ The tests verify projection at full scale and with an offset 3× crop. They deco
 
 The large meshes, `base` first of all, are drawn in pieces. `src/chunks.js` divides them into squares with about 5000 triangles at most, hangs the pieces below the whole mesh and chooses those in view for each pass, also for the one below the water. Whoever picks, measures or edits works with the whole mesh as before. A piece follows the version numbers of its position and index, so set `needsUpdate` after a change. A piece also leaves out the triangles whose owner does not stand at the date. Faces in one plane may win over each other in another order than in one large mesh. That changes a few pixels in a picture.
 
+The town after 1878 is sorted by date in the same way. `src/sift.js` puts what stands first and `src/later/ground/living.js` draws only that, so in 1878 none of the later streets, posts and timbers goes to the graphics card. It sorts again when the date has come to rest beyond the next first or last year. While the date glides, all is drawn and the shaders choose.
+
 ## Publish the walk
 
 Pushing to `main` runs [Publish Seattle 1878](https://github.com/bmander/seattle-1878/actions/workflows/pages.yml). The workflow installs the locked dependencies with Node.js 24, builds the viewer and runs the tests. Only a passing build can deploy `dist/` to [the live walk](https://bmander.github.io/seattle-1878/). Include the regenerated tiles and survey data in your commit when changing the Python models.

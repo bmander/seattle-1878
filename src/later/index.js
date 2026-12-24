@@ -7,6 +7,7 @@ import { facade, packYear, unseen } from "./facade.js";
 import { drawGlyphs } from "./glyphs.js";
 import { CELL, Kit, Sink, raise, squares, shell, survey } from "./town.js";
 import { footprint } from "./plan.js";
+import { faces } from "../sift.js";
 import { span } from "../time.js";
 
 // A part of a sink as a geometry of its own.
@@ -45,8 +46,11 @@ function pair(geometry, skin, blind, town, far) {
   here.name = there.name = "Later";
   town.add(here);
   far.add(there);
+  // Sorted by the date when it comes into view. pick() wants the faces of a building together.
+  const index = geometry.index.array.slice(), sort = faces(geometry, Infinity, index), { now } = skin.uniforms;
+  here.userData.cull = there.userData.cull = (view) => view.intersectsBox(geometry.boundingBox) && sort(Math.fround(now.value));
   return {
-    geometry,
+    geometry, index,
     place(where) {
       here.visible = where === "town" || where === "far";
       there.visible = where === "far" || where === "shared";
@@ -253,7 +257,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     let best = null, limit = end;
     for (const chunk of chunks) {
       if (!chunk.piece || !chunk.alive || !ray.intersectsBox(chunk.box)) continue;
-      const { position, index: { array } } = { ...chunk.piece.geometry.attributes, index: chunk.piece.geometry.index };
+      const { index: array, geometry: { attributes: { position } } } = chunk.piece;
       for (const e of chunk.members) {
         if (!e.count || !stands(e)) continue;
         ball.center.set(e.q.x, e.floor + e.tall / 2, -e.q.y);

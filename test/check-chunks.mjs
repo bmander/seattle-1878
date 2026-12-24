@@ -9,6 +9,9 @@ import { felling, lives } from "../src/lives.js";
 import { GABLES, LOWER, prepareMill } from "../src/mill.js";
 import { decode } from "../src/scene.js";
 import { FIRE, WALK, when } from "../src/time.js";
+import { clearing } from "../src/clearing.js";
+import { living } from "../src/later/ground/living.js";
+import { sift } from "../src/sift.js";
 
 const read = (file) => {
   const raw = readFileSync("public/" + file);
@@ -79,4 +82,49 @@ for (const [year, phase] of [[WALK, 0], [1872.5, GABLES | LOWER], [1885, 0], [FI
   }
 }
 
+{
+  // Things that come and go, sorted for every year.
+  const days = [1, 4, 2, 9, 5, 7, 0, 3];
+  for (let year = 0; year < 10; year += 0.5) {
+    const { order, alive, from, to } = sift(4, days, (i) => i, year), on = (i, y) => y >= days[2 * i] && y < days[2 * i + 1];
+    const now = [0, 1, 2, 3].filter((i) => on(i, year));
+    assert.deepEqual([...order.slice(0, alive)], now);
+    assert.deepEqual([...order].sort(), [0, 1, 2, 3]);
+    assert(year >= from && year < to);
+    for (let y = from < 0 ? 0 : from; y < Math.min(to, 10); y += 0.5) assert.deepEqual([0, 1, 2, 3].filter((i) => on(i, y)), now);
+  }
+}
+{
+  // Two poles of the later ground, wires that lie in the axes of the map, and a street.
+  const group = new T.Group(), list = (a, n, C = T.InstancedBufferAttribute) => new C(new Float32Array(a), n);
+  const poles = new T.InstancedBufferGeometry(), wires = new T.BufferGeometry(), street = new T.BufferGeometry();
+  poles.setAttribute("position", list([0, 0, 0], 3, T.BufferAttribute));
+  for (const [name, a, n] of [["from", [10, 50, 0, 20, 50, 0], 3], ["to", [10, 50, 8, 20, 50, 8], 3], ["size", [0.2, 0.2, 0.3, 0.3], 2], ["life", [1884, 1889, 1886, 9999], 2]]) poles.setAttribute(name, list(a, n));
+  poles.instanceCount = 2;
+  wires.setAttribute("position", list([10, 50, 8, 20, 50, 8], 3, T.BufferAttribute));
+  wires.setAttribute("life", list([1884, 1889, 1884, 1889], 2, T.BufferAttribute));
+  street.setAttribute("spot", list([0, 40, 0, 9, 40, 0, 9, 60, 0, 0, 60, 0, 0, 40, 1, 9, 40, 1], 3, T.BufferAttribute));
+  street.setAttribute("life", list([1885, 1890, 1885, 1890, 1885, 1890, 1880, 1885, 1880, 1885, 1880, 1885], 2, T.BufferAttribute));
+  street.setIndex([0, 1, 2, 3, 4, 5]);
+  const [a, b, c] = [poles, wires, street].map((g) => new T.Mesh(g));
+  group.add(a, b, c);
+  const square = { group, faces: c, tops: 1 };
+  living(square);
+  for (const m of [a, b, c]) m.userData.near = m.userData.feet = true;
+  const stage = new T.Scene().add(group), draw = (year, yaw) => {
+    when.set(year), (clearing.today.value = when.now);
+    camera.position.set(15, 2, 0), camera.rotation.set(0, yaw, 0), camera.updateMatrixWorld();
+    stage.onBeforeRender(null, stage, camera);
+    return [a.visible && poles.instanceCount, b.visible, c.visible && [...street.index.array.slice(0, street.drawRange.count)]];
+  };
+  culled(stage);
+  assert.deepEqual(draw(1878.33, 0), [false, false, false]);
+  assert.deepEqual(draw(1884.5, 0), [1, true, [3, 4, 5]]);
+  assert.deepEqual(draw(1887, 0), [2, true, [0, 1, 2]]);
+  assert.deepEqual(draw(1892, 0), [1, false, false]);
+  assert.equal(poles.attributes.from.array[0], 20, "The pole of 1886 comes first");
+  assert.deepEqual(draw(1885.5, 0), [1, true, [0, 1, 2]]);
+  assert.equal(poles.attributes.from.array[0], 10);
+  assert.deepEqual(draw(1887, Math.PI), [false, false, false], "Behind the eye");
+}
 console.log(`${pieces.length} pieces of the town, checked at 12 views`);
