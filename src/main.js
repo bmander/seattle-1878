@@ -608,6 +608,7 @@ async function init() {
   };
   railway = driving(driver);
   sawmill = working(driver);
+  for (const q of photos) q.when = city.cameras?.[q.letter];
   years = timeline({ photos, cameras: city.cameras, position: () => pose, reducedMotion });
   wire();
   // Everything that holds a whole building: the town, the campus and Beacon Hill.

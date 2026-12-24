@@ -1,6 +1,6 @@
 # Third Avenue schoolhouse
 
-Press 3, then Shift+P. The camera opens at the schoolhouse in [AB](http://127.0.0.1:3000/?stop=3&photo=AB&mark=ZW57I7YGJU7ZG). Choose **See AD** to look back at the south side and the two entrances from Washington Street. A reversible cutaway hides the intervening blocks in the magnified AD view. The full walk retains them. F, N and V also open on the school when following the west peak. AD predates the walk.
+Press 3, then Shift+P. The camera opens at the schoolhouse in [AB](http://127.0.0.1:3000/?stop=3&photo=AB&mark=ZW57I7YGJU7ZG). Choose **See AD** to look back at the south side and the two entrances from Washington Street. In the magnified AD view, turn on the cutaway in Details to hide the intervening blocks. The full walk retains them. F, N and V also open on the school when following the west peak. AD predates the walk.
 
 Run `python3 -m seattle.fits.fit_school` to reproduce the fit. The 46 hand-measured window centres remain separate from Viewfinder’s measurements. The ridge endpoints (308, 309) and bell cap (338) fix the building in space. Each view’s mean roof residual is subtracted when comparing the window grid to the scan. The viewer and tests retain the original poses and unshifted projections. For the 12 visible windows in AB the RMS difference is 1.15 px at 900 px wide. These are fit residuals on the same observations used to estimate the model.
 

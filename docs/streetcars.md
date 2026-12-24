@@ -52,7 +52,7 @@ Both kinds have the usual ends of the usual mistakes. A grip that slips too long
 
 As soon as somebody takes a car, the others of its line set out with their crews. They keep their distance, stop at the ends and on the way, and turn. When the driver steps down, each runs on to its next stop and rests there.
 
-On two tracks cars keep to the right. Where two tracks become one, a crew waits until the way is clear. Two crews who still meet nose to nose settle it: the one that has less far to go backs to the switch. A crew also gives way to a visitor. Where two lines cross, one car goes at a time. A crew stops for somebody on the track, and nobody can walk through a car.
+On two tracks cars keep to the right. Where two tracks become one, a crew waits until the way is clear. Two crews who still meet nose to nose settle it: the one that has less far to go backs to the switch. A crew also gives way to you. Where two lines cross, one car goes at a time. A crew stops for somebody on the track, and nobody can walk through a car.
 
 A date can take a car away. Whoever rides it then stands in the street. In the fire of June 1889 the tracks of Front Street and Yesler Avenue go for some days, and their cars with them.
 
@@ -61,7 +61,8 @@ A date can take a car away. Whoever rides it then stands in the street. In the f
 [The page on the street railways](research/street-railways.md) has the sources for each line. In short:
 
 - **Known** from maps, photographs and accounts: the streets of the five main lines, their opening within some weeks, the loop out on Yesler and back on Jackson, the way out by Pike and back by Pine on the Front Street line, the power houses, and grip No. 6 with trailer No. 2.
-- **Estimated**: how many cars ran and where they stand, their numbers and most colours, all weights, brakes and motors, 500 volts on the wire, the speed of the rope on Yesler and James, let-go points, passing places and curves.
+- **Estimated**: how many cars ran and where they stand, their numbers and most colours, all weights, brakes and motors, the feeder along the long lines, the speed of the rope on Yesler and James, let-go points, passing places and curves.
+- **Not found** in any source that we could open: the maker of the electric cars, their gears, and the volts on the wire. The model has 500.
 - **Outer lines**: one car each. Most of what they show but the line itself is a guess.
 - **Open**: Yesler Avenue climbs up to 29 per cent for some 45 m above Fifth. The real climb was probably gentler.
 - **Ours**: the rule books, what the crew says, and the rules by which crews make way. At a turntable the car is simply turned, and with two tracks it then stands on the other one.

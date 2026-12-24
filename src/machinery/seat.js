@@ -1,6 +1,6 @@
 import { clamp } from "../maths.js";
 // Where somebody stands in a cab or on a platform, and the way down from it.
-const { abs, atan2, cos, hypot, max, sin } = Math;
+const { abs, atan2, cos, hypot, max, min, sin } = Math;
 
 // One step in the cab. held tells which keys are down, and a is where the eye looks,
 // from the way the vehicle faces. One can lean out where the side is open, between the
@@ -9,11 +9,25 @@ export function shift(seat, held, a, dt, cab) {
   const k = (x) => +held.has(x), f = k("w") - k("s"), r = k("d") - k("a");
   if (!f && !r) return seat;
   const d = (dt * 1.1) / max(1, hypot(f, r));
-  const s = clamp(seat[0] + d * (f * cos(a) + r * sin(a)), cab.back + 0.28, cab.front - 0.42);
+  let s = clamp(seat[0] + d * (f * cos(a) + r * sin(a)), cab.back + 0.28, cab.front - 0.42);
   let l = clamp(seat[1] + d * (f * sin(a) - r * cos(a)), -cab.half - 0.42, cab.half + 0.42);
   const inside = cab.half - 0.24, wide = s > cab.lean[0] + 0.08 && s < cab.lean[1] - 0.08;
   if (abs(l) > inside && !wide) l = abs(seat[1]) > inside ? seat[1] : Math.sign(l) * inside;
+  // Between the benches only the aisle is free, and one enters it only from its end.
+  const { aisle } = cab, among = (x) => aisle && x > aisle.back && x < aisle.front;
+  if (among(s)) {
+    if (among(seat[0])) l = clamp(l, -aisle.half, aisle.half);
+    else if (abs(l) > aisle.half) s = seat[0];
+  }
   return abs(l) <= inside || wide ? [s, l] : seat;
+}
+
+// The floor under the seat. The one of an aisle may lie higher, and a step leads up to it.
+export function floorAt(cab, s) {
+  const { aisle } = cab;
+  if (!aisle) return cab.floor;
+  const up = clamp(min(s - aisle.back, aisle.front - s) / 0.3, 0, 1);
+  return cab.floor + (aisle.floor - cab.floor) * up;
 }
 
 // The nearest ground beside a track to step down to, or along it as far as it takes.

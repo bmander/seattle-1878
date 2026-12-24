@@ -17,7 +17,7 @@ The snapshot in public/survey/controls.json records station IDs, date windows, p
 | I · Occidental Grocery | 1865 or later | 9 | 3.43 px | Two chimney tops, an eave and a porch span of 10.00 m constrain the corner grocery. |
 | J · Occidental Hotel | 1871 or later | 7 | 2.38 px | Two gables, the south gallery and the stable behind the hotel. |
 | K · Mill Street east | 1871 or later | 18 | 2.93 px | Paired finials set an 18.4 m frontage. The fixed camera is only about 0.12 m above the estimated wharf. |
-| L · Mill Street west | 1874 | 16 | 2.40 px | Kellog’s reverse view places the furniture store, Wisconsin House and the harness sign. |
+| L · Mill Street west | about 1876 | 16 | 2.40 px | Kellog’s reverse view places the furniture store, Wisconsin House and the harness sign. |
 | M · Commercial Street north | 1877–81 | 18 | 3.05 px | The bank, projecting clothing sign and two cornices define the view toward Mill. |
 | N · Commercial Street shops | 1877–81 | 26 | 2.03 px | The survey set a 31.5 m frontage on the Brunswick, since corrected to 28.6 m. The bank and corner shops repeat in M. |
 | O · Commercial Street in snow | 10 January 1880 | 20 | 2.13 px | This later photograph checks the neighboring shop fronts. |
@@ -65,7 +65,7 @@ The check holds all 47 Viewfinder poses and the local AP pose fixed. Reprojectin
 
 The old dockhouse width estimated from A alone was 7.59 m. F places the southwest wall farther from the ridge. An earlier fit of the eaves to five hand picks in A and F gave 9.37 m with a residual of 3.46 px RMS at 840 px wide. S063 now uses the full building fit in `fit_brotherhood.py`, giving a width of 9.50 m. Run `python3 -m seattle.fits.fit_brotherhood` from the repository root to print residuals for each feature. Additional two-view fits in F and G set four street gable widths and roof drops. See fitfacades.py and public/survey/facades.json for picks, dimensions and residuals. The earlier one-view fits remain in controls.json for comparison. The shed uses its single-view fit with 6.35 px eave RMS at 900 px wide.
 
-Street grades, building depths, storefront text, the earlier shoreline, log rafts, foliage, Denny Hill terrain and lighting are interpretations. The distant scenery extends beyond the ground that can be walked. B, H, V, X, AB, the school detail of AD, AE, AF, AG and AO offer reversible cutaways confined to photo mode. The physical walk retains its selected frontage. Early camera stations can be near or below the later street grade. The cutaways hide foreground geometry for comparison.
+Street grades, building depths, storefront text, the earlier shoreline, log rafts, foliage, Denny Hill terrain and lighting are interpretations. The distant scenery extends beyond the ground that can be walked. A photograph shows the buildings of its own date. The cameras of B, G, H, R, AB, AO and AP are inside a building of the model or behind a railing, and open with a reversible cutaway at the lens. Close-ups of a measured gable in AD, AE, AF, AG, AK, AM and AV offer another past the buildings in front, which is off until you choose it in Details.
 
 ## Reconstruction notes
 

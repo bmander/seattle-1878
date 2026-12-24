@@ -266,9 +266,11 @@ function gap(a, b) {
     assert(Math.abs(turn-Math.hypot(...c.turn))<1e-4, letter);
     assert(Math.abs(Math.tan(was.fov*Math.PI/360)/Math.tan(q.fov*Math.PI/360)-Math.exp(c.lens))<1e-9, letter);
   }
-  // The points that move are the ones a building names and the five of fit_yard.py. They stay near the survey.
+  // The points that move are the ones a building names, the five of fit_yard.py and the eight of fit_sammis.py.
+  // They stay near the survey.
+  const shops = ["192","193","206","207","209","219","220","221"];
   const named = files.flatMap(f=>Object.keys(JSON.parse(fs.readFileSync("data/buildings/"+f,"utf8")).points ?? {}));
-  assert.deepEqual(Object.keys(corrections.points).sort(), [...named,"37","50","54","55","56"].sort());
+  assert.deepEqual(Object.keys(corrections.points).sort(), [...named,"37","50","54","55","56",...shops].sort());
   for (const [i,xyz] of Object.entries(corrections.points)) {
     const from = surveyed.flatMap(p=>p.marks).find(m=>m.i===+i).xyz;
     // AS and AU meet at a narrow angle at point 50, so it slides with the camera.
@@ -1109,7 +1111,8 @@ import { photos } from "../src/survey/controls.js";
   const [scene]=load("coast/base.bin");
   const mill=prepareMill(scene,map.place);
   const geo=scene.getObjectByName("base").geometry;
-  const church=prepareMethodist(geo,map.methodist);
+  const from=map.inventory.find(s=>s.id==="S218").life.then[0].from;
+  const church=prepareMethodist(geo,{...map.methodist,from});
   const {origin:[x,y],spire,pinnacles}=map.methodist;
   const indices=geo.index.array, start=indices.indexOf(spire[0]), split=indices.indexOf(pinnacles[0]);
   assert.equal(start+spire[1],split);
@@ -1118,8 +1121,9 @@ import { photos } from "../src/survey/controls.js";
   assert.equal(sightings.length,12);
   for(const q of [null,...sightings,null]){
     mill(q?.letter==="P"?LAVA:LOWER);
-    church(q);
-    const early=q?.marks.some(m=>m.i===262);
+    // The date of the picture chooses the tower that its marks show.
+    church(q ? map.cameras[q.letter].best : when.now);
+    const early=!!q?.marks.some(m=>m.i===262);
     const active=early?split:start, len=early?pinnacles[1]:spire[1];
     assert.deepEqual(indices.slice(active,active+len),original.slice(active-start,active-start+len));
     const hidden=early?indices.subarray(start,split):indices.subarray(split,split+pinnacles[1]);
@@ -1389,6 +1393,7 @@ for (const letter of ["P","AU"]) {
   // B looks past the board barns, which stood there by June 1878.
   const spot = {x:-374,y:-125,z:world.height(-374,-125)};
   const surfaces = [...baseScene.children,...campus.children].map(m=>m.geometry);
+  for (const q of photos) q.when = map.cameras[q.letter];
   const results = photosAtSpot(photos,spot,surfaces);
   assert.equal(results.length,11);
   assert(results.some(m=>m.photo.letter==="B" && !m.obscured));
@@ -2785,15 +2790,14 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   for(const query of ["","mill=early&millGrade=high"]){
     const pose=settings(query), saved=millPhase(pose);
     pose.photo={j:28};
-    assert.equal(millPhase(pose,true),LAVA);
-    assert.equal(millPhase(pose,false),LOWER);
-    assert.equal(millPhase(pose,true,false),GABLES);
-    assert.equal(millPhase(pose,false,false),0);
+    // The date of the photograph has set the frontage. Its station sets the grade.
+    assert.equal(millPhase(pose),saved & GABLES | LOWER);
+    assert.equal(millPhase(pose,false),saved & GABLES);
     pose.photo={j:18};
-    assert.equal(millPhase(pose,true),GABLES);
-    assert.equal(millPhase(pose,true,true),LAVA);
+    assert.equal(millPhase(pose),saved & GABLES);
+    assert.equal(millPhase(pose,true),saved & GABLES | LOWER);
     pose.photo={j:23};
-    assert.equal(millPhase(pose,true),saved & LOWER);
+    assert.equal(millPhase(pose),saved);
     pose.photo=null;
     assert.equal(millPhase(pose),saved);
   }

@@ -377,7 +377,7 @@ def assign(t, sites, early):
         else:
             near = [(hypot(x-a, y-b), n) for p in (-1, 0, 1) for q in (-1, 0, 1) for a, b, n in cells.get((round(x/3)+p, round(y/3)+q), ())]
             spots.append(min(near)[1] if near and min(near)[0] < 3 else town.number.get(tag[0], 0) if tag else 0)
-    signs = {name: [town.place(s[1], s[2], reach=3.4) for s in d[2]] for name, d in t.bins.items() if d[2]}
+    signs = {name: [town.place(s[1], s[2], reach=8) for s in d[2]] for name, d in t.bins.items() if d[2]}
     info = dict(owners=[k or '' for k in town.ids], things=town.table(), obstacleOwners=packed(spots),
                 rowOwners={name: packed([town.number.get(k, 0) for k in rows]) for name, rows in marks.lists.items()},
                 campusOwners={part: packed(vertices.pop(name)) for part, name in grounds.items()})
