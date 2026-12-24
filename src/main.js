@@ -30,6 +30,7 @@ import { soundControls } from "./sound.js";
 import { stopwatch } from "./stopwatch.js";
 import { spotList } from "./survey/spotList.js";
 import { surveyUI } from "./survey/survey.js";
+import { sunTrail, weather } from "./sunTrail.js";
 import { off } from "./switches.js";
 import { WALK, alive, evening, when } from "./time.js";
 import { timeline } from "./timeline.js";
@@ -283,6 +284,10 @@ function frame(now) {
   if ($("atlas").open || $("spotList").open) {last=now; railway.step(0, now); tramway?.step(0, now); sawmill.step(0, now); requestAnimationFrame(frame); return;}
   const dt = clamp((now - last) * 0.001, 0, 0.35);
   last = now;
+  // The date and the sky go by the same clock. A frame that hangs must not count as a slow one.
+  const beat = clamp(dt, 0.001, 0.1), from = when.days;
+  when.step(beat);
+  if (sunTrail.step(beat, from)) invalidate();
   if (opening) {
     if (opening.stands) years.run(dt);
     const passing = viewer.software && opening.stands && changed;
@@ -563,7 +568,7 @@ async function init() {
       return data;
     });
   };
-  const [grounds, base, info, shore, ranges, slope, probe, roads, seen] = await Promise.all([
+  const [grounds, base, info, shore, ranges, slope, probe, roads, seen, clouds] = await Promise.all([
     ...[
       "grounds.bin",
       "coast/base.bin",
@@ -576,7 +581,9 @@ async function init() {
     step(new ImageLoader().loadAsync("roads.jpg")),
     // The walk does without the list of what each photograph shows.
     step(bytes("survey/sightings.gz").catch((e) => console.error(e))),
+    step(bytes("distance/weather.gz").catch((e) => console.error(e))),
   ]);
+  if (clouds) weather(clouds);
   if (seen) loadSightings(JSON.parse(new TextDecoder().decode(seen)));
   city = JSON.parse(new TextDecoder().decode(info));
 
@@ -624,7 +631,7 @@ async function init() {
   when.on(redate);
   viewer.resize();
   cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate);
-  inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site), (year) => when.set(year, { animate: !reducedMotion.matches }),
+  inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site), (year) => when.set(year, { animate: true }),
     (site) => sightedBy(site, photos, (site, photo) => outline.trace(site, photo, 120)));
   sounds=soundControls(viewer,city,terrain,block.getObjectByName("base"));
   driver = {
@@ -666,7 +673,7 @@ async function init() {
   railway = driving(driver);
   sawmill = working(driver);
   for (const q of photos) q.when = city.cameras?.[q.letter];
-  years = timeline({ photos, cameras: city.cameras, position: () => pose, reducedMotion });
+  years = timeline({ photos, cameras: city.cameras, position: () => pose });
   wire();
   // Everything that holds a whole building: the town, the campus and Beacon Hill.
   const shells = [...block.children, ...viewer.scene.children].filter(({ name, geometry }) =>
