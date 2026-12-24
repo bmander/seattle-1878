@@ -18,6 +18,7 @@ import { nearestCorner, region } from "./placeName.js";
 import { findPlace, landmarks } from "./places.js";
 import { createViewer } from "./scene.js";
 import { settingsMenu } from "./settings.js";
+import { sightedBy } from "./survey/sightedBy.js";
 import { loadSightings } from "./survey/sightings.js";
 import { outlines } from "./survey/silhouette.js";
 import { plume } from "./smoke.js";
@@ -572,7 +573,8 @@ async function init() {
   when.on(redate);
   viewer.resize();
   cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate);
-  inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site), (year) => when.set(year, { animate: !reducedMotion.matches }));
+  inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site), (year) => when.set(year, { animate: !reducedMotion.matches }),
+    (site) => sightedBy(site, photos, (site, photo) => outline.trace(site, photo, 120)));
   sounds=soundControls(viewer,city,terrain,block.getObjectByName("base"));
   driver = {
     viewer, city, pose, canvas, reducedMotion,

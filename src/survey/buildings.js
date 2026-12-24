@@ -1,7 +1,6 @@
 import { sites } from "./fitGeometry.js";
 import { pickedSite } from "./fitWalk.js";
 import { photos } from "./controls.js";
-import { sightingsOf } from "./sightings.js";
 import { lives } from "../lives.js";
 
 // A scan can observe several controls on one structure. Keep the actual
@@ -35,13 +34,6 @@ export function evidence(site) {
     references.push({ i, photo, guide: site.detailS || (site.detailF && photo.letter === "F") || ["S004","S461","S462"].includes(site.id) ? site.id : guide });
   }
   return { points, references };
-}
-
-// The other photographs of any year in which the building should show, going by the
-// cameras and the model alone.
-export function seenIn(site, { points, references } = evidence(site)) {
-  const known = new Set([...points.flatMap((p) => p.views), ...references].map((v) => v.i));
-  return sightingsOf(site.id).filter((v) => !known.has(v.i));
 }
 
 // How far a place on the map lies outside one part of a footprint, and how far
