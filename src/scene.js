@@ -8,6 +8,7 @@ import { horizon, wharfSkyline } from "./horizon.js";
 import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";
 import { clearing, trench } from "./clearing.js";
+import { depthFirst } from "./depthFirst.js";
 import * as T from "three";
 import { gunzipSync } from "fflate";
 import { vertex, fragment, finish } from "./shaders.js";
@@ -378,10 +379,13 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   scene.add(...cover);
   terrain.outland = ground;
   const thicket = nearWood(stock, stand, material, scene);
+  const depths = off("depth") ? null : depthFirst(scene, material);
   let shared = false;
   function renderWorld(eye) {
     landscape(renderer, eye, shared);
     renderer.autoClear = false;
+    // The mirror of the bay is too small to gain by it.
+    if (eye === camera) depths?.(renderer, eye);
     renderer.render(scene, eye);
     renderer.autoClear = true;
   }

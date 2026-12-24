@@ -25,6 +25,7 @@ The tests verify projection at full scale and with an offset 3× crop. They deco
 A real graphics card can be measured in the browser. Open the walk with `?debug=1` and enter `await study.turn()` in the console. It turns once around on the spot, as with the arrow key, and `await study.turn(true)` does so in the full picture of a walker who stands still. Both give milliseconds for the middle and the slow end (95%) of the frames: `every` from one frame to the next, `processor` in our own drawing code, and `graphics` on the graphics card, where the browser has `EXT_disjoint_timer_query_webgl2`, as Chrome does. A screen waits for its next beat, so `every` seldom falls below 16.7. `study.times()` gives the same numbers for the last 300 frames of any walk or ride. To see what a change of the renderer brings, add `off=` with one or more of these names, separated by commas, and compare:
 
 - `chip` asks for the frugal graphics chip of a laptop that has two.
+- `depth` leaves out the pass of `src/depthFirst.js`, which writes the depths of the near town before its colours, so that hidden walls are not shaded.
 
 ## Publish the walk
 

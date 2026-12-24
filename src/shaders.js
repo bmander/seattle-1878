@@ -11,6 +11,7 @@ attribute float owner;
 ${lifeGLSL}
 varying vec4 props;
 varying vec3 at;
+invariant gl_Position;
 void main(){
  props=ink;
  at=vec3(position.x,-position.z,position.y);
@@ -18,20 +19,67 @@ void main(){
  // What does not stand at this date shrinks to a point outside the picture.
  if(!standing(owner))gl_Position=vec4(2.,2.,2.,1.);
 }`;
-export const fragment = `
+// What both passes over the town must know: the kind of a place on a face, and whether
+// a cutaway, a later street or the tide leaves anything of it. Its neighbours use the kind
+// even where nothing is left.
+const presence = `
 varying vec4 props;
 varying vec3 at;
 uniform int view;
-uniform bool grocery,schoolCut,lowBank,earlyMill;
-uniform float streetCut, seaTime;
+uniform bool grocery,schoolCut,lowBank;
+uniform float streetCut;
+${cut}
+${ditch}
+bool present(float depth,out int k){
+ k=int(props.x+.5);
+ // The lives in the vertex shader say what stands at a date, in a photograph as in
+ // the walk. Of the marks of eras.py two still count: 64 at the corner grocery, which
+ // stands around the camera of H, and 192 on the bay, for ships in the walk only.
+ bool grocer=at.x> -340. && at.x< -300. && at.y> -650. && at.y< -610.;
+ bool bay=at.x< -380. || at.y< -900. || at.y>420.;
+ // The ships of W show in the walk and in W. All others show in the walk only.
+ bool inW=at.x< -725. && at.x> -790. && at.y> -652. && at.y< -560. || at.x> -480. && at.x< -412. && at.y> -115. && at.y< -78.;
+ if(k>=192){if(bay && view>(inW ? 1 : 0))return false;k-=192;}
+ else if(k>=128)k-=128;
+ else if(k>=64){
+   if(grocer && grocery)return false;
+   k-=64;
+ }
+ // The boards and steps immediately at the bank, before they were raised.
+ if(k>=56 && k<=61){
+   if((k>=59)!=lowBank)return false;
+   k=(k==56||k==59)?16:(k==58?5:(k==60?2:22));
+ }
+ // Earlier downtown stations. Clip buildings without slicing the earth or piers.
+ if(streetCut>0. && depth<streetCut && k!=41 && k!=43 && k!=45){
+   bool retainingWall = k==22 && abs(at.x+325.)<.05 && at.y< -220.;
+   if(!retainingWall && !(lowBank && k==46))return false;
+ }
+ // AD school study. Preserve the terrain so the base of the wall remains legible.
+ if(schoolCut && k!=41 && k!=45 && (at.x < -100. || at.y < -177.5))return false;
+ // The ground and the boardwalks of 1878 give way to the later streets.
+ if(at.y>-945.&&dugAway(at,(k==41||(k>=25&&k<=27)||k==43||k==46||k==48||k==49||k==55||k==62||k==63)?5.:(k>=37&&k<=40)?1.1:(k==16&&abs(props.w-16.)<.5)?2.9:.23))return false;
+ if(k==45 || at.z< -54.65)return false;
+ return true;
+}
+`;
+// The depths of the town alone. Kinds with holes of their own, which are leaves, far
+// fences and the shallows of the creek, stay out: this pass may leave out, but not add.
+export const solid = presence + `
+void main(){
+ int k;
+ if(!present(length(vec3(cameraPosition.x,-cameraPosition.z,cameraPosition.y)-at),k)||(k>=52&&k<=55)||(k==49&&props.w>99.5))discard;
+ gl_FragColor=vec4(0.);
+}`;
+export const fragment = presence + `
+uniform bool earlyMill;
+uniform float seaTime;
 uniform float visibility;
 uniform sampler2D pine,hardwood;
 uniform vec3 palette[48];
 ${air}
 uniform sampler2D streetField,outskirts;
 uniform vec4 reach;
-${cut}
-${ditch}
 ${grain}
 ${roadway}
 ${wild}
@@ -47,35 +95,8 @@ void main(){
  vec3 eye=vec3(cameraPosition.x,-cameraPosition.z,cameraPosition.y);
  vec3 v=eye-at;
  float depth=length(v);
- int k=int(props.x+.5);
- // The lives in the vertex shader say what stands at a date, in a photograph as in
- // the walk. Of the marks of eras.py two still count: 64 at the corner grocery, which
- // stands around the camera of H, and 192 on the bay, for ships in the walk only.
- bool grocer=at.x> -340. && at.x< -300. && at.y> -650. && at.y< -610.;
- bool bay=at.x< -380. || at.y< -900. || at.y>420.;
- // The ships of W show in the walk and in W. All others show in the walk only.
- bool inW=at.x< -725. && at.x> -790. && at.y> -652. && at.y< -560. || at.x> -480. && at.x< -412. && at.y> -115. && at.y< -78.;
- if(k>=192){if(bay && view>(inW ? 1 : 0))discard;k-=192;}
- else if(k>=128)k-=128;
- else if(k>=64){
-   if(grocer && grocery)discard;
-   k-=64;
- }
- // The boards and steps immediately at the bank, before they were raised.
- if(k>=56 && k<=61){
-   if((k>=59)!=lowBank)discard;
-   k=(k==56||k==59)?16:(k==58?5:(k==60?2:22));
- }
- // Earlier downtown stations. Clip buildings without slicing the earth or piers.
- if(streetCut>0. && depth<streetCut && k!=41 && k!=43 && k!=45){
-   bool retainingWall = k==22 && abs(at.x+325.)<.05 && at.y< -220.;
-   if(!retainingWall && !(lowBank && k==46))discard;
- }
- // AD school study. Preserve the terrain so the base of the wall remains legible.
- if(schoolCut && k!=41 && k!=45 && (at.x < -100. || at.y < -177.5))discard;
- // The ground and the boardwalks of 1878 give way to the later streets.
- if(at.y>-945.&&dugAway(at,(k==41||(k>=25&&k<=27)||k==43||k==46||k==48||k==49||k==55||k==62||k==63)?5.:(k>=37&&k<=40)?1.1:(k==16&&abs(props.w-16.)<.5)?2.9:.23))discard;
- if(k==45 || at.z< -54.65)discard;
+ int k;
+ if(!present(depth,k))discard;
  vec3 n=normalize(cross(dFdx(at),dFdy(at)));
  float shade=props.w/31.;
  float sky=clamp(.50+.46*n.z-.08*n.x-.05*n.y,.09,1.);
