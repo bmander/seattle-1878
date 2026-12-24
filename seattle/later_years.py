@@ -15,6 +15,7 @@ it stands to its own end and the record takes over on that day, with the first y
 a third number for the inspector. Where nothing is left for the record, years.json holds null.
 """
 from collections import defaultdict
+from functools import lru_cache
 from math import cos, hypot, sin
 import gzip
 import json
@@ -61,6 +62,25 @@ def sites():
         end = life['end'] if life.get('end') is not None and life['end'] < later.END else FOREVER
         yield dict(id=site['id'], shape=unary_union(boxes), start=life['start'], first=[life['start']]*2, last=[gone[0] or life['start']+.5, gone[1] or FOREVER],
                    end=end, loose_start=False, loose_end='end' in life.get('guess', ()) and end != FIRE and bool(gone[1]), site=True)
+
+
+def opened(key, a, b, no, yes):
+    """Narrower bounds for a guess, so that a photograph opens on what somebody saw in it.
+
+    `no` and `yes` are the lists of seen.json for a building on this and on that side of the date."""
+    for row, best in pictures():
+        # A little after the picture, so that no rounding brings it back.
+        if key in row.get(no, ()) and a <= best < b-.05:
+            a = best+.05
+        if key in row.get(yes, ()) and a < best < b:
+            b = best
+    return a, b
+
+
+@lru_cache(None)
+def pictures():
+    best = json.loads((DATA/'chronology/cameras.json').read_text())
+    return [(row, best[letter]['best']) for letter, row in json.loads((DATA/'chronology/seen.json').read_text()).items() if letter in best]
 
 
 def rows():
@@ -123,9 +143,9 @@ def work():
     same = alike(all)
     for q in all:
         if q['loose_start']:
-            q['start'] = draw(same.get(q['id'], q['id']), *q['first'])
+            q['start'] = draw(same.get(q['id'], q['id']), *opened(q['id'], *q['first'], 'not yet', 'there'))
         if q['loose_end'] and not q['site']:
-            q['end'] = draw(q['id']+' end', *q['last'])
+            q['end'] = draw(q['id']+' end', *opened(q['id'], *q['last'], 'there', 'gone'))
             if q['end'] <= q['start']:
                 q['end'] = max(q['last'][0], min(q['last'][1], q['start']+.5))
     after = defaultdict(list)

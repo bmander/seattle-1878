@@ -105,7 +105,8 @@ function school(kit) {
     kit.wall(a, b, top - BELT, { ...bare, on: "boards" }, { from: BELT, foot: 0, gable: rise });
     kit.gable([-half, end, half, -d + 1.9], top, rise, { along: "v", over: OVER, ends: [VERGE, 0], skin: SHINGLE, trim: "white", deep: 0.17 });
     gableEnd(kit, a, b, top, rise, both);
-    kit.fine(() => crest(kit, [0, end - VERGE + 0.05], RIDGE));
+    // No fine detail: it is all that BY, taken from the tower, shows of the school.
+    crest(kit, [0, end - VERGE + 0.05], RIDGE);
     if (door) porch(kit, end);
   });
 
@@ -120,13 +121,16 @@ function school(kit) {
   kit.fine(() => {
     kit.band(deck, BREAK - 0.12, BREAK + 0.05, 0.1, white, { lift: 0 });
     deck.forEach((q, i) => kit.beam([...eave[i], EAVE + 0.03], [...q, BREAK + 0.03], 0.16, 0.06, white, { ends: false }));
-    // Five posts on the short sides, seven on the long ones.
+    // Five posts on the short sides, seven on the long ones. On the north BY, taken from the
+    // tower over this railing, shows the tip of one between the wing and the corner, and no
+    // other. Its lower edge passes 0.85 m over the deck line and has nothing of the ironwork.
     deck.forEach((a, i) => {
       const b = deck[(i + 1) % 4], n = i % 2 ? 6 : 4;
-      for (let k = 0; k < n; k++) spike(kit, [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n], BREAK, 1.27);
+      const along = i === 2 ? [0, 0.16] : Array.from({ length: n }, (_, k) => k / n);
+      for (const t of along) spike(kit, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], BREAK, 1.25);
     });
   });
-  cresting(kit, deck, BREAK + 0.05, 0.95);
+  cresting(kit, deck, BREAK + 0.05, 0.75);
   // Dormers over the middle of each flank.
   const face = { ...bare, trim: "white" };
   for (const side of Object.keys(WINGS)) kit.at({ turn: TURN[side] }, () => {
@@ -201,17 +205,34 @@ function gableEnd(kit, a, b, top, rise, both) {
   });
 }
 
-// The spike with two scrolls on the peak of a gable.
+// The ornament on the peak of a gable, sawn from boards: a post with a diamond on it and two
+// scrolls that run down the slopes. Measured in BY, where the one on the north gable stands
+// at the lower left, 19 m from the camera.
 function crest(kit, [u, v], z) {
-  const at = (x, y) => [u + x, v, z + y];
-  kit.beam(at(0, -0.1), at(0, 0.95), 0.07, 0.07, white, { ends: false });
-  kit.beam(at(0, 0.95), at(0, 1.3), 0.03, 0.03, white);
-  kit.beam(at(-0.16, 0.85), at(0.16, 0.85), 0.05, 0.05, white);
+  // A convex board, seen from both sides, with its edge.
+  const board = (list, thick = 0.05) => {
+    const [a, b] = [v - thick / 2, v + thick / 2], n = list.length;
+    kit.plane(list.map(([x, y]) => [u + x, a, z + y]), white);
+    kit.plane(list.map(([x, y]) => [u + x, b, z + y]).reverse(), white);
+    list.forEach(([x, y], i) => { const [p, q] = list[(i + 1) % n]; kit.plane([[u + p, a, z + q], [u + x, a, z + y], [u + x, b, z + y], [u + p, b, z + q]], white); });
+  };
+  const disc = (x, y, r) => board(Array.from({ length: 12 }, (_, i) => [x + r * Math.cos((i * Math.PI) / 6), y + r * Math.sin((i * Math.PI) / 6)]));
+  board([[-0.072, -0.1], [0.072, -0.1], [0.068, 1.12], [-0.068, 1.12]], 0.07);
+  board([[-0.1, 0.93], [0.1, 0.93], [0.068, 0.98], [-0.068, 0.98]], 0.07);
+  board([[0, 1.1], [0.145, 1.24], [0, 1.44], [-0.145, 1.24]], 0.07);
   for (const g of [-1, 1]) {
-    const curl = [[0.95, -0.3], [0.7, 0.02], [0.45, 0.12], [0.28, 0.32], [0.12, 0.42], [0.02, 0.62]];
-    for (let i = 1; i < curl.length; i++) kit.beam(at(g * curl[i - 1][0], curl[i - 1][1]), at(g * curl[i][0], curl[i][1]), 0.05, 0.07, white, { ends: false });
-    const ring = Array.from({ length: 9 }, (_, i) => [0.36 + 0.13 * Math.cos((i * Math.PI) / 4), 0.02 + 0.13 * Math.sin((i * Math.PI) / 4)]);
-    for (let i = 1; i < ring.length; i++) kit.beam(at(g * ring[i - 1][0], ring[i - 1][1]), at(g * ring[i][0], ring[i][1]), 0.04, 0.05, white, { ends: false });
+    const strip = (path, wide) => path.slice(1).forEach(([x, y], i) => {
+      const [p, q] = path[i], l = Math.hypot(x - p, y - q), n = [(-(y - q) / l) * wide / 2, ((x - p) / l) * wide / 2];
+      const four = [[g * (p - n[0]), q - n[1]], [g * (x - n[0]), y - n[1]], [g * (x + n[0]), y + n[1]], [g * (p + n[0]), q + n[1]]];
+      board(g > 0 ? four : four.reverse());
+    });
+    disc(g * 0.155, 0.66, 0.09);
+    strip([[0.11, 0.6], [0.17, 0.5], [0.28, 0.41], [0.36, 0.31], [0.42, 0.18], [0.5, -0.05]], 0.12);
+    disc(g * 0.5, 0.33, 0.08);
+    strip([[0.5, 0.27], [0.66, 0.16], [0.84, 0.06], [1.02, 0.02], [1.16, -0.08], [1.22, -0.36]], 0.12);
+    // The barb on the inner side.
+    strip([[0.13, 0.33], [0.24, 0.27], [0.36, 0.24]], 0.1);
+    disc(g * 0.28, 0.22, 0.05);
   }
 }
 

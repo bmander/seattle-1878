@@ -57,3 +57,7 @@ The default 1878 walk has 295 modeled sites including detached sheds and warehou
 Use the register site ID as the key in `src/survey/research.js`. For example, Viewfinder point 324 belongs to S274. S324 is a different site. Add a short history and named studies. `src/survey/chapters.js` says which chapters of [docs/research](research/README.md) a site opens. The build compiles them to `research.json` and copies the standalone studies in `public/research/` to the site root. Update the register for survey notes, measurements and site-specific evidence. The map register and walk share the research index.
 
 After changing the survey photos, observed points or register, run `python3 -m seattle.tools.research_previews` to regenerate the small images and index in `public/survey/details/`. Review automatic crops before committing, especially where a nearby roof blocks the view. Rebuild and run the tests.
+
+## A photograph beside the model
+
+`node test/photo-desk.mjs` keeps the page of a photograph open without a window, after `npm run build`. `python3 -m seattle.tools.photo_desk` asks it for pictures: `compare` puts a piece of the scan above the same piece of the model, `over` draws the records on the scan, yellow where the walk shows them at the date of the picture and red where it does not, and `at` finds the point behind a pixel. The head of the file has examples.

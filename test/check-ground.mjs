@@ -145,11 +145,23 @@ for (const record of records) if (record.stairs) {
     assert(Math.abs(world.height(x, y) - low - (high - low) * f) < 0.12, record.id + " climbs");
   }
 }
-// Fences of records are kept, and stand on the ground of their time.
+// Fences, plants and bare ground of records are kept, and fences stand on the ground of their time.
 {
-  const fences = yards.filter(([kind]) => kind > 3), wanted = sample ? [] : ["yards", "pike-hill"].flatMap((name) => JSON.parse(fs.readFileSync(`data/later/ground/${name}.json`))).filter((r) => r.kind === "fence");
+  const fences = yards.filter(([kind]) => kind > 3 && kind < 10), folder = "data/later/ground/";
+  const inside = (o, x, y) => o.reduce((odd, a, i) => {
+    if (i % 2) return odd;
+    const b = o[i + 1], c = o[(i + 2) % o.length], d = o[(i + 3) % o.length];
+    return b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a ? !odd : odd;
+  }, false);
+  const written = sample ? [] : fs.readdirSync(folder).filter((f) => /^(yards.*|pike-hill)\.json$/.test(f)).flatMap((f) => JSON.parse(fs.readFileSync(folder + f))), wanted = written.filter((r) => r.kind === "fence");
+  if (!sample) assert.equal(yards.filter(([kind]) => kind > 9).length, written.reduce((n, r) => n + (r.at?.length ?? 0), 0), "Every plant is packed");
+  for (const r of written) if (r.kind === "bare") for (const [kind, x, y] of yards) assert(kind > 3 || !inside(r.outline, x, y), "A rule plants in " + r.id);
   if (!sample) assert.equal(fences.length, wanted.reduce((n, r) => n + r.line.length - 1, 0), "Every fence is packed");
-  assert(!records.some((r) => r.kind === "fence"), "Fences stay out of the plan");
+  assert(!records.some((r) => ["fence", "plants", "bare"].includes(r.kind)), "Fences and plants stay out of the plan");
+  // Every sort of plant and fence can be drawn, also those that no record uses yet.
+  const each = [...squares(plan, { yards: [4, 5, 6, 7, 10, 11, 12, 13, 14].map((kind) => [kind, 100, 100, kind < 10 ? 110 : 9, kind < 10 ? 100 : 0, 1880, 1890]) }).values()].find((s) => s.yards.length);
+  const { leaves, posts } = build(each, plan);
+  assert(leaves.count >= 4 && posts.mid.count + posts.near.count > 5, "Plants of every sort");
   for (const [, x, y, a, b, start] of fences) for (const [u, v] of [[x, y], [(x + a) / 2, (y + b) / 2], [a, b]]) {
     year = start + 0.02;
     if (Math.abs(plan.earth(u, v, year) - world.height(u, v)) > 0.1) fault("fence", `${u}, ${v}`);
