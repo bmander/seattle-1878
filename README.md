@@ -39,7 +39,7 @@ The bake takes about four minutes. [Build and check](docs/development.md) says w
 | `seattle/maps/` | the Sanborn maps, Glover’s and Koch’s views, and the streets |
 | `seattle/studies/`, `seattle/tools/` | comparison pages, and the bakes of the distance, roads, sound and previews |
 | `seattle/blender/` | scripts of the early Blender studies |
-| `data/` | what people edit: the register, grades, buildings, houses, dates and the records of the later town |
+| `data/` | what people edit: the register, grades, buildings, houses, dates and the records of the later town. `orders/` holds bills of lumber that `seattle/orders.py` works out |
 | `public/` | what the walk loads: baked tiles, scans, sounds and finished studies |
 | `test/` | the checks behind `npm test` |
 | `docs/` | everything below |

@@ -2,6 +2,10 @@
 // block runs, then the failures are listed together, as in check-engines.mjs.
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import miller from "../data/orders/miller.json" with { type: "json" };
+import { Bill, bills, sample } from "../src/mill/bill.js";
+import { billPages } from "../src/mill/billBook.js";
+import { tallyLines } from "../src/mill/millHouse.js";
 import { lengths, millControls, thicknesses, widths } from "../src/mill/millControls.js";
 import { engines, psi, StationaryEngine } from "../src/mill/millEngine.js";
 import { carriage as bench, edger, foot, inch, pile, plan, planer, rolls, saw, SEA, slip } from "../src/mill/millPlan.js";
@@ -902,6 +906,90 @@ await check("words for everything", () => {
   assert(m.saws.ratio > 0.95 && !m.wrecked, "the advice starts the engine: " + asked.join(" | "));
   assert(asked.length >= 5, asked.join(" | "));
   assert(heard.size > 25, heard.size + " different sentences");
+});
+
+// ------------------------------------------------------- The bill for a house
+
+await check("every piece on the bill has its place in the house", () => {
+  const { lines, pieces, sticks, parts, house } = miller, cut = new Set(), stock = lines.map(() => 0);
+  const long = ([, ...p]) => hypot(p[3] - p[0], p[4] - p[1], p[5] - p[2]);
+  for (const [n, ...ids] of pieces) {
+    const line = lines[n], room = line.long - ids.reduce((sum, i) => sum + long(sticks[i]), 0);
+    stock[n]++;
+    assert(ids.length && room > -0.01, `a piece of line ${n} is ${room.toFixed(2)} ft too short`);
+    for (const i of ids) {
+      const part = parts[sticks[i][0]];
+      assert(!cut.has(i), `stick ${i} is cut twice`);
+      cut.add(i);
+      assert(part.thick === line.thick && part.wide === line.wide && part.dressed === line.dressed && line.for.includes(part.name), `${part.name} from line ${n}`);
+    }
+  }
+  assert.equal(cut.size, sticks.length, "every stick is cut from something");
+  lines.forEach((q, n) => assert(q.want === stock[n] + q.spare && q.spare <= ceil(stock[n] * 0.05), `line ${n}`));
+  // What the paper of 1878 says, and nothing beyond the eaves.
+  assert.deepEqual(house, { long: 30, wide: 24, ell: 13 });
+  const sills = sticks.filter((q) => parts[q[0]].name === "sill"), reach = (k) => [min(...sills.map((q) => min(q[k], q[k + 3]))), max(...sills.map((q) => max(q[k], q[k + 3])))];
+  assert.deepEqual([reach(1), reach(2)], [[0, 43], [0, 24]]);
+  for (const [, u, v, z, x, y, w] of sticks) for (const [a, b, c] of [[u, v, z], [x, y, w]]) assert(a >= -1.01 && a <= 44.01 && b >= -1.1 && b <= 25.1 && c >= 0 && c < 28, `a stick at ${a}, ${b}, ${c}`);
+  const feet = lines.reduce((n, q) => n + (q.want * q.thick * q.wide * q.long) / 12, 0);
+  assert(feet > 12000 && feet < 20000, feet + " feet");
+});
+await check("the mill can saw every size on the bill", () => {
+  for (const data of Object.values(bills)) {
+    for (const q of data.lines) assert(thicknesses.includes(q.thick) && widths.includes(q.wide) && lengths.includes(q.long) && sample(q.want) <= q.want, JSON.stringify(q));
+    assert.equal(new Set(data.lines.map((q) => [q.thick, q.wide, q.long, q.dressed].join())).size, data.lines.length);
+  }
+});
+const board = ({ thick, wide, long, dressed = false }, more = {}) => ({ size: { thick, wide, long, dressed, wany: false, ...more } });
+await check("a bill is taken, laid aside and filled", () => {
+  const m = new Mill(), bill = new Bill(miller), yard = m.order;
+  yard.have = 3;
+  assert(m.accept(bill) && !m.accept(bill) && m.order === bill.lines[0] && m.take().length === 0);
+  // Another size of the bill counts as well, a wrong one does not.
+  const [first, second] = bill.lines, last = bill.lines.at(-1), planed = bill.lines.find((q) => q.thick === 1 && q.wide === 6 && q.dressed), rough = bill.lines.find((q) => q.thick === 1 && q.wide === 6 && !q.dressed);
+  for (let i = 0; i < second.want; i++) m.piled(board(second));
+  assert(m.order === first && bill.done === 1 && m.take().filter(([t]) => t === "lot").length === 1);
+  for (const bad of [board(first, { wany: true }), board(first, { long: 8 }), board(second)]) m.piled(bad);
+  assert(first.have === 0 && second.have === second.want);
+  m.piled(board(planed));
+  m.piled(board(rough));
+  assert(planed.have === 1 && rough.have === 1, "rough and planed boards are kept apart");
+  assert(tallyLines(m).includes(`Sizes done: ${bill.done} of ${bill.lines.length}`));
+  // The yard gets back what it had, and so does the bill.
+  assert(m.layAside() === bill && m.order === yard && yard.have === 3 && !m.bill && !m.layAside());
+  assert(m.accept(bill) && m.order === bill.next && bill.done >= 1);
+  while (m.bill) m.piled(board(m.order));
+  const said = m.take();
+  assert(said.at(-1)[0] === "bill" && said.at(-1)[1] === bill && m.order === yard && last.have === last.want && !bill.next && !m.accept(bill));
+  const other = new Bill(miller);
+  m.accept(other);
+  assert(m.leaveRest() && !m.leaveRest() && !other.next && m.order === yard && m.take().at(-1)[0] === "bill");
+  m.accept(new Bill(miller));
+  m.reset();
+  assert(!m.bill && !m.waiting && m.order.have === 4);
+});
+await check("the paper offers what can be done", () => {
+  const bill = new Bill(miller), acts = (taken) => [...billPages(bill, taken)[0].html.matchAll(/data-act="(\w+)"/g)].map((q) => q[1]);
+  assert.deepEqual([acts(false), acts(true)], [["take"], ["rest", "aside"]]);
+  for (const q of bill.lines) q.have = q.want;
+  assert.deepEqual(acts(false), []);
+  assert(billPages(bill, false).every(({ html }) => !/undefined|NaN/.test(html)));
+});
+await check("the crew saws a whole bill by itself", () => {
+  const m = new Mill(), bill = new Bill(miller);
+  m.accept(bill);
+  let filled = 0, longest = 0, last = 0;
+  while (!filled && m.clock < 3600) {
+    m.step(1 / 20);
+    for (const [type] of m.take()) {
+      assert(!["wreck", "stall", "loose", "order"].includes(type), type);
+      if (type === "lot") { longest = max(longest, m.clock - last); last = m.clock; }
+      if (type === "bill") filled = m.clock;
+    }
+  }
+  const said = `the bill in ${(filled / 60).toFixed(0)} min, ${m.tally.pieces} pieces, longest size ${(longest / 60).toFixed(1)} min`;
+  notes.push(said);
+  assert(filled && longest < 900, said + "; open " + bill.open.map((q) => `${q.thick}x${q.wide}x${q.long}`));
 });
 
 // --------------------------------------------------------------- The same again

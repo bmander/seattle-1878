@@ -691,10 +691,11 @@ function boardFrame() {
 }
 const number = (n) => Math.round(n).toLocaleString("en-US");
 // What the board says by itself.
-export function tallyLines({ tally, order: wanted } = {}) {
+export function tallyLines({ tally, order: wanted, bill } = {}) {
   const lines = ["YESLER’S MILL"];
   if (wanted) lines.push(`For ${wanted.vessel ?? "the yard"}`, `${wanted.thick} × ${wanted.wide} in, ${wanted.long} ft: ${wanted.have} of ${wanted.want}`);
-  if (tally) lines.push(`Logs ${number(tally.logs)}   Boards ${number(tally.pieces)}`, `${number(tally.feet)} feet`);
+  if (bill) lines.push(`${number(wanted.lot)} in the lot`, `Sizes done: ${bill.done} of ${bill.lines.length}`);
+  else if (tally) lines.push(`Logs ${number(tally.logs)}   Boards ${number(tally.pieces)}`, `${number(tally.feet)} feet`);
   return lines;
 }
 

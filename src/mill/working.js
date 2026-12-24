@@ -3,6 +3,8 @@ import { beckon, code, crewWord, gaugeRow, hands, make, panelRows } from "../mac
 import { landing } from "../hop.js";
 import { closeManual, openBook } from "../machinery/manual.js";
 import { clamp, wrap } from "../maths.js";
+import { Bill, bills } from "./bill.js";
+import { billBook } from "./billBook.js";
 import { millBook } from "./millBook.js";
 import { controlsAt, millControls } from "./millControls.js";
 import { millModel } from "./millModel.js";
@@ -12,7 +14,7 @@ import { millSteam } from "./millSteam.js";
 import { advice, readings, refusals, wrecks } from "./millWords.js";
 import { Mill } from "./millWorks.js";
 import { engineSteam } from "../machinery/steam.js";
-import { evening, when } from "../time.js";
+import { day, decimal, evening, when } from "../time.js";
 // Working in Yesler's mill: the seven places where a hand can stand, the levers there,
 // the panel below, and the crew, who do everything that the visitor leaves alone.
 const { abs, max, min, sin, cos, hypot, round } = Math;
@@ -28,12 +30,14 @@ const greetings = {
   trim: ["Work the swing saw", "Here the boards get their length and go to the pile."],
 };
 const RUN = 88, SEEN = 50, CLOSE = 9; // metres from the hall: at work, seen to move, drawn in every frame
+const DAYS = 0.012; // of a year, near enough to the days of an order
 const STRAY = 1.2; // how far one can step from a place without leaving it
 
 export function working({ viewer, city, terrain, pose, canvas, reducedMotion, sound, api }) {
   const { origin: [ox, oy], angle } = city.waterfront, ca = cos(angle), sa = sin(angle), { long, half } = { long: 62, half: 7 };
   const mill = new Mill(), voices = millSounds(sound), steam = engineSteam(viewer.scene), breathe = millSteam();
   let model = null, at = null, controls = [], inputs = new Map(), held = new Set(), caught = new Set(), home = [0, 0];
+  const house = new Bill(bills.miller); // kept when it is laid aside
   let notice = null, clock = 0, tick = 0, called = 0, shown = 0, slow = 0, soft = false, near = false, open = true, turned = 0, restless = false, whole = false;
   // Between the town and the mill: s east along the hall, l north of its ridge.
   const inside = (x, y) => [ca * (x - ox) + sa * (y - oy), ca * (y - oy) - sa * (x - ox)];
@@ -127,6 +131,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     box.replaceChildren(
       make("div", { className: "cabHead" }, make("strong", { textContent: at.name }), gauges,
         make("div", { className: "cabTools" }, alone,
+          make("button", { onclick: paper }, make("span", { textContent: "House order" }), make("kbd", { textContent: "P" })),
           make("button", { onclick: book }, make("span", { textContent: "Mill book" }), make("kbd", { textContent: "U" })), fold,
           make("button", { onclick: () => leave() }, make("span", { textContent: "Step away" }), make("kbd", { textContent: "E" })))),
       make("div", { className: "cabBody" }, rows.slides, rows.switches, places));
@@ -144,6 +149,31 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     letGo();
     openBook(millBook, api.invalidate);
   };
+  // The bill of lumber for the house, and what one can do with it.
+  function paper() {
+    api.still();
+    held.clear();
+    letGo();
+    openBook(billBook(house, mill.bill === house, deal), api.invalidate);
+  }
+  const piece = (q) => `${q.thick} × ${q.wide}, ${q.long} feet`;
+  function deal(what) {
+    if (what === "take" && mill.accept(house)) {
+      const at = decimal(house.data.ordered);
+      if (abs(when.now - at) > DAYS) when.set(at);
+      say(`The order for ${house.data.name} is in hand. First: ${piece(mill.order)}.`, 9);
+    } else if (what === "aside" && mill.layAside()) say(`The bill waits. The mill saws for the yard again: ${piece(mill.order)}.`, 7);
+    else if (what === "rest") mill.leaveRest();
+    closeManual();
+    api.changed();
+  }
+  // The rest of the lot takes the crew some days, and the date moves on with them. Not for
+  // somebody who has gone to another year in the meantime.
+  function filled({ data, pieces, feet }) {
+    const from = decimal(data.ordered), to = decimal(data.sawn);
+    if (when.now > from - DAYS && when.now < to) when.set(to, { animate: !reducedMotion.matches });
+    if (at) say(`The bill is filled. It is ${day(to)}, and all ${pieces.toLocaleString("en-US")} pieces for ${data.name} are sawn, ${round(feet).toLocaleString("en-US")} feet.`, 12);
+  }
 
   // --- Hands on the controls. ---
   const control = (id) => controls.find((c) => c.id === id);
@@ -172,6 +202,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     }
     if (!way) return;
     if (id === "manual") return book();
+    if (id === "bill") return paper();
     if (id === "leave") return leave();
     if (id === "crew") {
       const crew = (mill.crew[at.id] = !mill.crew[at.id]);
@@ -273,8 +304,10 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     for (const [type, detail] of mill.take()) {
       voices.hear(type, detail);
       if (type === "wreck" && at) mourn();
+      if (type === "bill") filled(detail);
       if (!at) continue;
       if (type === "order") say(`The order is filled. Next: ${mill.order.text.replace(/^./, (a) => a.toLowerCase())}, ${mill.order.want} pieces of ${mill.order.thick} × ${mill.order.wide}, ${mill.order.long} feet.`, 9);
+      if (type === "lot") say(`That is enough of ${piece(detail)}${detail.lot > detail.want ? `. The crew sees to the other ${detail.lot - detail.want}` : ""}.${mill.bill ? ` Next: ${piece(mill.order)}.` : ""}`, 8);
       if (type === "noFuel" && !mill.crew.fire) say("There are no slabs left. The saws make the fuel.");
       if (type === "stall" && !mill.crew.saw) say("The saw has stalled in the cut. Run the carriage back to free it. (↓)", 6);
       if (type === "loose" && !mill.crew.saw) say("The log rolls on the blocks. Nothing holds it but the dogs.", 6);

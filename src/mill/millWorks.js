@@ -94,6 +94,7 @@ export class Mill {
     this.shaft.theta = this.line.theta = 0;
     this.tally = { logs: 0, pieces: 0, feet: 0, yield: 0, slabs: 0, minutes: 0, sizes: {} };
     this.orders = -1;
+    this.bill = this.waiting = null; // the bill in hand, and the order of the yard that waits for it
     this.nextOrder();
     yard.reset(this.seed);
     Object.assign(this.crew, { fire: true, engine: true, logs: true, saw: true, finish: true, edger: true, trim: true });
@@ -106,6 +107,31 @@ export class Mill {
   nextOrder() {
     this.orders = (this.orders + 1) % orders.length;
     this.order = { vessel: null, dressed: false, ...orders[this.orders], have: 0 };
+  }
+  // Take a bill in hand, new or laid aside before, and saw it size by size.
+  accept(bill) {
+    if (this.bill || !bill.next) return false;
+    this.waiting = this.order;
+    this.bill = bill;
+    this.order = bill.next;
+    return true;
+  }
+  // The bill keeps what has been sawn for it. The yard gets its own order back.
+  layAside() {
+    const { bill } = this;
+    if (!bill) return null;
+    this.order = this.waiting;
+    this.bill = this.waiting = null;
+    return bill;
+  }
+  // What a board of this thickness can become: the size in hand, or the widest other size of
+  // the bill. Without a length it has not been to the swing saw yet. Inches and feet.
+  fits(thick, wide, long = Infinity) {
+    const { order, bill } = this;
+    const good = (q) => abs(thick - q.thick) < 0.3 && wide >= q.wide && (long === Infinity || (wide < q.wide + 1 && long >= q.long));
+    if (good(order)) return order;
+    const others = (bill?.open ?? []).filter((q) => q.dressed === order.dressed && good(q));
+    return others.reduce((a, b) => (!a || b.wide * 100 + b.long > a.wide * 100 + a.long ? b : a), null);
   }
   // Put wood in the places where it would be in the middle of a shift.
   stage() {
@@ -390,11 +416,30 @@ export class Mill {
     return "unknown";
   }
   piled({ size }) {
-    const { order } = this;
-    if (size.wany || size.thick !== order.thick || size.wide !== order.wide || size.long !== order.long || (order.dressed && !size.dressed)) return;
-    if (++order.have < order.want) return;
-    this.say("order", order);
-    this.nextOrder();
+    const { bill } = this;
+    const same = (q) => !size.wany && size.thick === q.thick && size.wide === q.wide && size.long === q.long && (bill ? !!q.dressed === size.dressed : !q.dressed || size.dressed);
+    const order = same(this.order) ? this.order : bill?.open.find(same);
+    if (!order || ++order.have < order.want) return;
+    if (!bill) {
+      this.say("order", order);
+      return this.nextOrder();
+    }
+    this.say("lot", order);
+    if (bill.next) {
+      // Something beside the size in hand may have been filled.
+      if (order === this.order) this.order = bill.next;
+    } else {
+      this.layAside();
+      this.say("bill", bill);
+    }
+  }
+  // The crew saws what is left of the bill, while nobody looks.
+  leaveRest() {
+    const bill = this.layAside();
+    if (!bill) return false;
+    for (const q of bill.lines) q.have = q.want;
+    this.say("bill", bill);
+    return true;
   }
 
   // --- The crew. Each has one round of work, which begins with a look at how things are. ---
@@ -554,9 +599,8 @@ export class Mill {
       const t = yard.table[0];
       if (t?.settled && !yard.edgers.busy && !t.plain) {
         // The width of the order if it is in the board, else the widest without bark.
-        const [a, b, thick] = clear(t.poly), room = (b - a) / inch + 0.3, { order } = this;
-        const fits = abs(thick / inch - order.thick) < 0.3 && room >= order.wide;
-        const w = fits ? order.wide : widths.findLast((v) => v <= room) ?? widths[0];
+        const [a, b, thick] = clear(t.poly), room = (b - a) / inch + 0.3;
+        const w = this.fits(thick / inch, room)?.wide ?? widths.findLast((v) => v <= room) ?? widths[0];
         notes.edger = "edging a board";
         yield 0.5;
         if (ctl.width !== w) {
@@ -585,8 +629,8 @@ export class Mill {
           yield 1.4;
         } else {
           if (t.squared) {
-            const have = t.long / foot + 0.03, same = (t.wide ?? floor(breadth(t) / inch + 0.15)) === order.wide && abs(t.deep / inch - order.thick) < 0.3;
-            const L = same && have >= order.long ? order.long : lengths.findLast((v) => v <= have) ?? lengths[0];
+            const have = t.long / foot + 0.03;
+            const L = this.fits(t.deep / inch, t.wide ?? floor(breadth(t) / inch + 0.15), have)?.long ?? lengths.findLast((v) => v <= have) ?? lengths[0];
             if (ctl.length !== L) {
               ctl.length = L;
               yield 0.5;
