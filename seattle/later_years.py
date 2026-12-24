@@ -69,8 +69,9 @@ def opened(key, a, b, no, yes):
 
     `no` and `yes` are the lists of seen.json for a building on this and on that side of the date."""
     for row, best in pictures():
-        if key in row.get(no, ()) and a < best < b:
-            a = best
+        # A little after the picture, so that no rounding brings it back.
+        if key in row.get(no, ()) and a <= best < b-.05:
+            a = best+.05
         if key in row.get(yes, ()) and a < best < b:
             b = best
     return a, b

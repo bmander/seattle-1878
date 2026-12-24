@@ -307,7 +307,7 @@ function frame(now) {
     if (!pose.photo) face(pose.yaw);
 
     if (!$("cache").hidden) monitor(streamer, pose, invalidate);
-    wind(dt, !!pose.photo || evening(when.now));
+    wind(dt, !!pose.photo || evening(when.now), when.now);
     const fast =
       !!flight || streamer.stats.waiting > 0 && (!(aboard() || sawmill.lively) || viewer.software) ||
       (!pose.photo && pose.zoom !== zoomTarget) ||

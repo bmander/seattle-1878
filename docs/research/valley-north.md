@@ -32,27 +32,8 @@ The map of April 1888 ends near Eighth Street and near Stewart Street. Many reco
 - The long low house at u 1095 to 1124 may be DE0489.
 - The houses at u 995 to 1046, v 232 to 251 and at u 1112 to 1125, v 244 fall south of Pike Street in the ground plan.
 - The long fences at u 440 to 560, v 160 to 195 are not built.
-- A light walk climbs from (240, 230) to (175, 190), and tracks cross Queen Anne Hill at u 0 to 60, v 130 to 280. They have no record. They belong in streets.json.
-- The smoke of the Western Mill is not drawn.
+- Tracks cross Queen Anne Hill at u 0 to 60, v 130 to 280. They have no record. The light walk that climbs from (297, 237) to (175, 191) is R-plank-walk-by in streets.json.
 - The tip of the west shore is at (873, 170) in the scan, about x 1295, y 2710. The model has it at (861, 164), about x 1419, y 3127. Between u 750 and 830 the shore of the scan is about 100 to 260 m nearer. The far shore at v 157.5 is about x 1782, y 3505. The crest of Queen Anne Hill and the far hills agree.
 - The wood on the east shoulder of Queen Anne Hill, u 700 to 830, is lower and thinner in the model than in the scan.
 
 BG, BU, BZ, CI and CL look away from this ground. CB and CN have only sky or treetops where it would be. BD and BF, of the early 1890s, show the flat fully open.
-
-## Dead trunks to add
-
-These fourteen trunks are measured in BY. They are not in yards-north.json yet, because `src/later/ground/mesh.js` stops on the sort `snag`: it calls `cos` and `sin` without `Math`. Once that is mended this line can go in.
-
-```json
-{"id": "G-north-snags", "name": "Dead trunks north of Pike Street", "kind": "plants", "sort": "snag", "at": [[403.4, 143.8, 41.1, 0.6], [434.3, 195.6, 28.4, 0.5], [487.9, 246.9, 26.6, 0.6], [439.1, 193.2, 6.2], [442.1, 180.6, 7.2], [864.6, 1053.8, 20.9], [888.2, 985.4, 20.0], [650.8, 476.6, 31.7, 1.1], [654.7, 439.2, 21.2], [550.6, 244.6, 33.6, 0.7], [980.4, 907.5, 36.1], [1053.8, 942.5, 38.3], [593.9, 275.7, 9.1], [369.4, -46.8, 4.1, 0.8]], "built": [null, 1887.85], "start": 1878, "gone": [1883.6, null], "end": 1891, "why": "BY shows these trunks without boughs against the lake and the far shore.", "sources": ["photograph BY"], "guessed": "the depth of each, from the ground at its foot, and both years"}
-```
-
-The firs and low trees that are in the file have another effect. `test/check-ground.mjs`, line 91, counts every yard record with a kind above 3 as a fence, and plants of records have the kinds 10 to 14. It stops with "48 !== 2". With `kind > 3 && kind < 10` the check passes.
-
-## Lists for seen.json
-
-BY, there: DE0258, DE0575, DE0713, DE0835, DE0836, DE0872, DE0873, DE0874, DE0875, DE0876, LU0062, LU0114, LU0136, LU0956
-
-BY, not yet: DE0002, DE0003, DE0007, DE0008, DE0011, DE0017, DE0093, DE0094, DE0097, DE0099, DE0100, DE0103, DE0106, DE0208, DE0211, DE0218, DE0366, DE0552, DE0599, DE0813, DE0814, LU0568, LU0573, LU0574, LU0577, LU0583, LU0587, LU0599, LU0771, LU0780, LU0794, LU0917, LU0920, LU1029, LU1032, LU1033, LU1034, LU1035, LU1036, LU1037, LU1039, LU1042, LU1045, LU1049, LU1050, LU1051, LU1054, LU1055, LU1056, LU1057, LU1059, LU1062, LU1063, LU1064, LU1136, LU1139, LU1190, UN0148
-
-UN0148 is in the second list only. Its record is in university.json and was not changed.

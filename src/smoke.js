@@ -15,7 +15,7 @@ export function plume(scene) {
     transparent: true,
     side: T.DoubleSide,
     depthWrite: false,
-    uniforms: { drift: { value: 0 } },
+    uniforms: { drift: { value: 0 }, tone: { value: new T.Vector3(0.116, 0.124, 0.157) }, reach: { value: 225 }, body: { value: 0.78 }, wide: { value: 1 } },
     vertexShader: `
  varying vec2 coord;
  varying float dist;
@@ -29,14 +29,16 @@ export function plume(scene) {
     fragmentShader: `
  varying vec2 coord;
  varying float dist;
- uniform float drift;
+ uniform float drift,reach;
+ uniform vec3 tone;
+ uniform float body,wide;
  ${noise} void main(){
   float t=coord.y;
   vec2 p=coord*5.-vec2(0.,drift*.21);
   float n=noise(p)+.5*noise(p*2.1)+.25*noise(p*4.7)+.13*noise(p*9.8);
-  float x=(coord.x-.5+.28*t*t+.075*t*(n-.75))/(.014+t*.23);
-  float opacity=exp(-x*x*1.6)*(.34+.4*n)*(1.-smoothstep(.02,.91,t))*(1.-smoothstep(45.,225.,dist));
-  gl_FragColor=vec4(.116,.124,.157,opacity*.78);
+  float x=(coord.x-.5+.28*t*t+.075*t*(n-.75))/((.014+t*.23)*wide);
+  float opacity=exp(-x*x*1.6)*(.34+.4*n)*(1.-smoothstep(.02,.91,t))*(1.-smoothstep(reach*.2,reach,dist));
+  gl_FragColor=vec4(tone,min(.9,opacity*body));
  }`,
   });
   const g = new T.PlaneGeometry(29, 21);
@@ -48,8 +50,17 @@ export function plume(scene) {
   works.position.set(-585.536,-38.714,906.685);
   works.scale.setScalar(.75);
   scene.add(works);
-  return (dt, burning = true) => {
+  // The Western Mill on Lake Union, built in 1882. In BY its smoke is white, 100 m high and
+  // seen from 2 km away. The mill is LU1157 of the later town.
+  const pale = mat.clone();
+  pale.uniforms.tone.value.set(0.78, 0.8, 0.84), pale.uniforms.reach.value = 6000, pale.uniforms.body.value = 0.95, pale.uniforms.wide.value = 2.4;
+  const western = new T.Mesh(g, pale);
+  western.position.set(872, -31, -1716), western.scale.setScalar(5);
+  scene.add(western);
+  return (dt, burning = true, year = 0) => {
     m.visible = works.visible = burning;
+    western.visible = burning && year > 1882.6 && year < 1888.27;
+    pale.uniforms.drift.value += dt * 0.3;
     mat.uniforms.drift.value += dt;
   };
 }
