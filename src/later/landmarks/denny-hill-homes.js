@@ -55,7 +55,7 @@ register("denny-hip-house", (kit, record) => {
   kit.fine(() => { for (const [z, w] of [[10.1, 0.04], [10.35, 0.09], [10.6, 0.05]]) kit.box([0.45 - w, -0.49 - w, z], [0.95 + w, 0.01 + w, z + 0.25], "brick/brick", { under: true }); });
   kit.veranda([-3.85, -5.8, 3.85, -4.22], { eave: 2.55, rise: 0.75, trim, skin: roof, steps: "front", gap: -2.4, posts: 4, foot: "boards" });
   // The pole in the yard to the south, as tall as the picture has it.
-  kit.cylinder([7.8, -6.35], -2, 12, 0.09, 0.05, { sides: 6, skin: "plain/weathered" });
+  kit.cylinder([10.3, -6.15], -3.4, 12, 0.09, 0.05, { sides: 6, skin: "plain/weathered" });
 });
 
 // The low hip house at Pine, on the right of CK. It faces south, u runs east. Z shows the

@@ -31,7 +31,7 @@ export function squareOf(x, y) {
 export function squares(plan, extra = {}) {
   const all = new Map(), of = (x, y) => {
     const key = squareOf(x, y);
-    if (!all.has(key)) all.set(key, { key, i: floor(x / SQUARE), j: floor(y / SQUARE), zones: [], tracks: [], piles: [], poles: [], lamps: [], walls: [], yards: [] });
+    if (!all.has(key)) all.set(key, { key, i: floor(x / SQUARE), j: floor(y / SQUARE), zones: [], tracks: [], piles: [], poles: [], lamps: [], walls: [], fences: [], yards: [] });
     return all.get(key);
   };
   for (const zone of plan.zones) {
@@ -54,6 +54,7 @@ export function squares(plan, extra = {}) {
       const n = max(1, ceil(wall.length / 20));
       for (let k = 0; k < n; k++) of(...wall.at(((k + 0.5) * wall.length) / n)).walls.push([wall, (k * wall.length) / n, ((k + 1) * wall.length) / n]);
     }
+  for (const fence of plan.others) if (fence.record.kind === "fence") of(...fence.at(fence.length / 2)).fences.push(fence);
   for (const pole of poles(plan)) of(pole.x, pole.y).poles.push(pole);
   for (const lamp of lamps(plan)) of(lamp.x, lamp.y).lamps.push(lamp);
   for (const yard of extra.yards ?? []) of(yard[1], yard[2]).yards.push(yard);
@@ -450,6 +451,36 @@ export function* steps(square, plan) {
       if (z[0] <= f[0] && z[1] <= f[1]) continue;
       quad([p[0], p[1], min(f[0], z[0])], [q[0], q[1], min(f[1], z[1])], [q[0], q[1], z[1]], [p[0], p[1], z[0]], [[from, z[0] - f[0]], [to, z[1] - f[1]], [to, 0], [from, 0]], [M.wall, wall.record.surface === "stone" ? 1 : 0, 0, 3], wall.start, wall.end);
       beam([p[0], p[1], z[0]], [q[0], q[1], z[1]], 0.35, 0.2, P.wood, wall.start, wall.end, "mid");
+    }
+  }
+
+  // A close fence of upright boards. Each board is a face of its own, sawn off a little
+  // higher or lower than the next, with its foot some way above the ground. The rails
+  // and the posts are behind, to the left of the line.
+  for (const fence of square.fences) {
+    yield;
+    const { start, end, record } = fence, rise = record.foot ?? 0.05, wide = 0.19, n = max(1, round(fence.length / wide)), step = fence.length / n;
+    const base = (x, y) => plan.top(x, y, max(start, FROM) + 0.01)?.z ?? plan.ground.bottom(x, y);
+    const top = (c) => {
+      const { level } = fence;
+      if (typeof level === "number") return level;
+      return level ? level[c[4]] + (level[c[4] + 1] - level[c[4]]) * c[5] : base(c[0], c[1]) + (record.height ?? 1.8);
+    };
+    for (let k = 0; k < n; k++) {
+      const p = fence.at(k * step), q = fence.at((k + 1) * step), luck = chance(p[0], p[1], 3), off = 0.05 * (luck - 0.5);
+      const f = [p, q].map((c) => base(c[0], c[1]) + rise + 0.09 * (chance(p[1], p[0], 5) - 0.5)), z = [top(p) + off, top(q) + off];
+      quad([p[0], p[1], f[0]], [q[0], q[1], f[1]], [q[0], q[1], z[1]], [p[0], p[1], z[0]], [[0, 0], [step, 0], [step, z[1] - f[1]], [0, z[0] - f[0]]], [M.wall, 4, 0, floor(luck * 250)], start, end);
+    }
+    const m = max(1, round(fence.length / 2.4)), behind = (s, d) => ((c) => [c[0] - c[3] * d, c[1] + c[2] * d, c])(fence.at(s));
+    for (let k = 0; k <= m; k++) {
+      const [x, y, c] = behind(min(fence.length - 0.05, max(0.05, (k * fence.length) / m)), 0.12), foot = base(c[0], c[1]);
+      beam([x, y, foot - 0.3], [x, y, top(c) - 0.12], 0.1, 0.1, P.wood, start, end);
+      if (k === m) break;
+      const [u, v, d] = behind(((k + 1) * fence.length) / m - 0.001, 0.045), [s, t] = behind((k * fence.length) / m, 0.045);
+      for (const h of [0.2, 0.75]) {
+        const at = (e) => { const g = base(e[0], e[1]) + rise; return g + (top(e) - g) * h; };
+        beam([s, t, at(fence.at((k * fence.length) / m))], [u, v, at(d)], 0.05, 0.1, P.wood, start, end);
+      }
     }
   }
 
