@@ -47,7 +47,7 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     looks = car.machine.way;
     api.fly();
     ride(0);
-    Object.assign(pose, { yaw: look - 0.04, pitch: -0.3 });
+    Object.assign(pose, { yaw: look - 0.04, pitch: car.model.cab.pitch ?? -0.3 });
     api.zoom(0.78);
     panel();
     document.querySelector("main").classList.add("aboard");
