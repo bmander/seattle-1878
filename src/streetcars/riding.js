@@ -72,6 +72,7 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     closeManual();
     viewer.headlight(null);
     document.querySelector("main").classList.remove("aboard");
+    $("cab").classList.remove("tram");
     $("cab").hidden = $("cabWreck").hidden = true;
     crewWord(say, "");
     notice = null;
@@ -105,6 +106,7 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     const box = $("cab"), rows = panelRows(controls, { set, work, text: (c, v) => parts().words(m, c, v) });
     inputs = rows.inputs;
     box.hidden = false;
+    box.classList.add("tram");
     box.classList.toggle("folded", !open);
     const key = (id) => controls.find((c) => c.id === id)?.keys[0] ?? "";
     const fold = make("button", { className: "plain", onclick: () => { open = !open; label(); fold.blur(); } });
@@ -151,8 +153,12 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
       const [low, high] = traffic.extent(aboard);
       if ([low, (low + high) / 2, high].some((s) => route.gap(s) > 0.3)) return say("There is no crossover here. Run on to the end of the double track.");
     }
-    const answer = parts().work?.(m, id, down);
-    if (answer) return typeof answer === "string" ? say(answer) : undefined;
+    // A machine may do a press itself, and say what came of it.
+    if (down && c.kind === "press" && m.work) {
+      const answer = m.work(id);
+      if (answer) say(answer);
+      return;
+    }
     if (c.kind === "hold") m.ctl[id] = typeof m.ctl[id] === "boolean" ? !!down : +!!down;
     else if (!down) return;
     else if (c.kind === "switch") m.ctl[id] = typeof m.ctl[id] === "number" ? +!m.ctl[id] : !m.ctl[id];
