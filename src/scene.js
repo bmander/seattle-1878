@@ -328,6 +328,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   const material = new T.ShaderMaterial({
     vertexShader: vertex,
     fragmentShader: fragment,
+    defines: off("shader") ? { THOROUGH: 1 } : {},
     uniforms: {
       ...headlamp,
       ...lives.uniforms,

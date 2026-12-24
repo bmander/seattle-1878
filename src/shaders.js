@@ -72,6 +72,13 @@ void main(){
  gl_FragColor=vec4(0.);
 }`;
 export const fragment = presence + `
+// Asked before work whose result may count for nothing at this place. With ?off=shader
+// everything is worked out, and the picture must be the same.
+#ifdef THOROUGH
+#define NEEDED(test) true
+#else
+#define NEEDED(test) (test)
+#endif
 uniform bool earlyMill;
 uniform float seaTime;
 uniform float visibility;
@@ -92,12 +99,24 @@ float streak(vec3 refl,vec3 light){
  return exp(-dot(v,v)*2.);
 }
 void main(){
+ acrossX=dFdx(at.xy);acrossY=dFdy(at.xy);
  vec3 eye=vec3(cameraPosition.x,-cameraPosition.z,cameraPosition.y);
  vec3 v=eye-at;
  float depth=length(v);
  int k;
  if(!present(depth,k))discard;
  vec3 n=normalize(cross(dFdx(at),dFdy(at)));
+ // Holes first, before any work on what is not there.
+ if((k==54||k==55)&&depth<125.)discard;
+ vec4 leaves=vec4(0.);
+ if(k==52||k==53){
+  // A plane of leaves seen from its edge is only a line.
+  if(abs(dot(n,v))<.035*depth)discard;
+  vec2 uv=vec2((props.w+props.y/255.)*.125,props.z/255.);
+  if(k==52)leaves=texture2D(pine,uv);else leaves=texture2D(hardwood,uv);
+  // Crown cards on the grove branches omit the atlas trunk below the fork.
+  if(k==52?leaves.a<.36:leaves.a<.38||(at.y< -777. && at.x> -472. && at.z> -48. && props.z<67.))discard;
+ }
  float shade=props.w/31.;
  float sky=clamp(.50+.46*n.z-.08*n.x-.05*n.y,.09,1.);
  vec3 paint=palette[min(k,47)];
@@ -120,7 +139,8 @@ void main(){
    col+=vec3(.15,.085,.027)*tint*(.27+grit)+vec3(.005,.006,.009)*grit;
   }
  }
- if(k==26 || k==27 || k==25 || k==0 || (k>=30&&k<=34)){
+ // The ground (26, 41) and the planks of 46 get their colours further down.
+ if(NEEDED(k!=26) && (k==26 || k==27 || k==25 || k==0 || (k>=30&&k<=34))){
   float path=k==25?1.-smoothstep(90.,179.,props.y+22.*grit):float(k!=27);
   float rain= .22+.39*grit+.25*noise(seed*21.)+.15*noise(seed*.36);
   col+=vec3(.013,.015,.024)*rain*(.47+path*.88)*max(.15,n.z);
@@ -128,7 +148,7 @@ void main(){
  }
  // Old sash glass. Keep a cool sky reflection on the dark windows,
  // and vary transmitted light by room rather than repeating a radial dot.
- if(k==6||k==7||k==46||k==47||(k>=8&&k<=11)){
+ if(k==6||k==7||(k==46&&NEEDED(abs(n.z)<=.4))||k==47||(k>=8&&k<=11)){
   vec2 uv=props.yz/255.;
   float room=k>=46?props.w:floor(at.x*.26+at.y*.23);
   float phase=hash(vec2(room,4.8));
@@ -248,7 +268,6 @@ void main(){
   }
   float patches=noise(at.xy*.31)+.48*noise(at.xy*1.41)-.74;
   float wheel=dist+.27*sin(local.x*.21)+.18*sin(local.x*.61)+.43*patches;
-  float groundNoise=noise(at.xy*vec2(6.8,5.3));
   float furrows=noise(local*vec2(.37,6.73));
   float road=1.-smoothstep(width-.76,width+1.41,dist+1.81*patches+.48*(grit-.5));
   // Outlying streets that no survey of ours covers.
@@ -258,12 +277,12 @@ void main(){
   vec2 path=vec2(lane.x+.3*sin(lane.y*.071)+.2*sin(lane.y*.163+1.7),lane.y);
   path.x*=1.45/clamp(.8*width,.9,1.8);
   float beside=beaten*(1.-smoothstep(4.4,6.2,abs(path.x)));
-  vec3 turf=vec3(0.),dust=strip(lane,way,earth);
+  vec3 turf=vec3(0.);
+  float bare=0.;
   if(beside>0.){
    turf=strip(path,way,0.);
-   float bare=strip(path,way,1.).r;
+   bare=strip(path,way,1.).r;
    road=mix(road,bare,beside);
-   dust=mix(dust,turf,beside*bare);
   }
   road=max(road,smoothstep(.45,.95,use.r+.28*patches));
   float swale=1.-smoothstep(.08,.71,abs(dist-6.86+patches*.7));
@@ -271,43 +290,53 @@ void main(){
   // Uneven paired wagon ruts fade out across patches of unbroken turf.
   float pair=abs(wheel-.77);
   float doublePair=abs(abs(wheel-1.98)-.78);
-  float reach=mix(pair,doublePair,smoothstep(2.72,4.72,width));
-  float rut=(1.-smoothstep(.05,.23+.45*fwidth(dist),reach))*(.36+.64*furrows);
-  float sod=noise(at.xy*vec2(3.7,1.54))*.46+.54*noise(at.xy*.83);
-  float straw=smoothstep(.2,.94,sod+patches*.3);
-  vec3 verge=mix(vec3(.008,.013,.015),vec3(.041,.043,.032),straw)*(.48+.54*groundNoise+.43*grit);
-  verge=mix(verge,turf*vec3(.17,.2,.3),.8*beside);
-  float rain=smoothstep(.61,.92,noise(at.xy*.66)+.27*patches+.22*furrows);
-  vec3 soil=dust*vec3(.2,.235,.34)*mix(.92,1.12,max(worn,beside))*(.84+.3*grit);
-  soil*=1.-.2*rut*(1.-beside);
-  soil+=vec3(.048,.066,.106)*(.3*rain+.16*rut)*(1.-.75*beside)*(.23+grit);
+  float reach=mix(pair,doublePair,smoothstep(2.72,4.72,width)),spread=fwidth(dist);
   // Worn tracks from the Third Avenue boardwalk to the two school doors.
   vec2 yard=at.xy+vec2(98.39,171.41);
   float track=abs(abs(yard.y+.047*yard.x)-3.47);
   float yardPath=(1.-smoothstep(.45,1.17,track+.49*patches))*
              smoothstep(-11.,-9.,yard.x)*(1.-smoothstep(-1.,0.,yard.x));
+  // Most places are all grass or all soil, and need only the one.
+  float open=max(road,yardPath*.85),rain=0.;
+  if(NEEDED(open>0.||swale>0.))rain=smoothstep(.61,.92,noise(at.xy*.66)+.27*patches+.22*furrows);
   // Uneven cover on the cutover lots, with surviving bands of dry grass
   // against the tracks. Work in metres so markings stay put while moving.
-  if(at.y>40.&&at.x<62.){
-   float slope=smoothstep(40.,87.,at.y);
-   float field=noise(at.xy*vec2(.052,.096)+vec2(.33*patches));
-   float tuft=noise(at.xy*.17);
-   verge*=1.+slope*(1.07*field+.61*tuft-.74);
-   verge+=vec3(.016,.013,.004)*slope*smoothstep(.43,.81,field)*tuft;
-   soil+=vec3(.015,.014,.013)*slope*(.35+.71*furrows);
+  float slope=at.x<62.?smoothstep(40.,87.,at.y):0.;
+  vec3 verge=vec3(0.),soil=vec3(0.);
+  if(NEEDED(open<1.)){
+   float groundNoise=noise(at.xy*vec2(6.8,5.3));
+   float sod=noise(at.xy*vec2(3.7,1.54))*.46+.54*noise(at.xy*.83);
+   float straw=smoothstep(.2,.94,sod+patches*.3);
+   verge=mix(vec3(.008,.013,.015),vec3(.041,.043,.032),straw)*(.48+.54*groundNoise+.43*grit);
+   verge=mix(verge,turf*vec3(.17,.2,.3),.8*beside);
+   if(slope>0.){
+    float field=noise(at.xy*vec2(.052,.096)+vec2(.33*patches));
+    float tuft=noise(at.xy*.17);
+    verge*=1.+slope*(1.07*field+.61*tuft-.74);
+    verge+=vec3(.016,.013,.004)*slope*smoothstep(.43,.81,field)*tuft;
+   }
+   // Brush and burnt ground, in patches. Bare earth stays the paler of the two.
+   verge*=1.-.62*smoothstep(.2,.7,use.b+.45*patches);
   }
-  // Brush and burnt ground, in patches. Bare earth stays the paler of the two.
-  verge*=1.-.62*smoothstep(.2,.7,use.b+.45*patches);
-  // The eye loses the furrows of a track with distance, and it reads paler.
-  soil*=1.+.5*smoothstep(45.,190.,depth);
-  col=mix(verge,soil,max(road,yardPath*.85));
-  float grit2=noise(at.xy*18.7)+.56*noise(at.xy*39.8);
-  float closeDetail=1.-smoothstep(8.,27.,depth);
+  if(NEEDED(open>0.)){
+   vec3 dust=mix(strip(lane,way,earth),turf,beside*bare);
+   float rut=(1.-smoothstep(.05,.23+.45*spread,reach))*(.36+.64*furrows);
+   soil=dust*vec3(.2,.235,.34)*mix(.92,1.12,max(worn,beside))*(.84+.3*grit);
+   soil*=1.-.2*rut*(1.-beside);
+   soil+=vec3(.048,.066,.106)*(.3*rain+.16*rut)*(1.-.75*beside)*(.23+grit);
+   soil+=vec3(.015,.014,.013)*slope*(.35+.71*furrows);
+   // The eye loses the furrows of a track with distance, and it reads paler.
+   soil*=1.+.5*smoothstep(45.,190.,depth);
+  }
+  col=mix(verge,soil,open);
+  bool strand=k==41 && at.y< -875. && (at.x< -175. || at.y< -944.) && at.z< -51.5;
+  float closeDetail=1.-smoothstep(8.,27.,depth),grit2=0.;
+  if(NEEDED(closeDetail>0.||strand))grit2=noise(at.xy*18.7)+.56*noise(at.xy*39.8);
   col*=1.+closeDetail*(grit2-.78)*.57;
   col+=vec3(.031,.026,.023)*road*closeDetail*smoothstep(1.19,1.4,grit2);
   col+=vec3(.018,.026,.042)*swale*rain*grit;
   if(k==41)col*=1.-.69*props.z/255.;
-  if(k==41 && at.y< -875. && (at.x< -175. || at.y< -944.) && at.z< -51.5){
+  if(strand){
     float beach=(1.-smoothstep(-54.,-51.5,at.z+.35*patches))*smoothstep(875.,898.,-at.y);
     vec3 mud=mix(vec3(.014,.013,.016),vec3(.064,.052,.043),.53*grit2+.19*patches);
     col=mix(col,mud,beach*(1.-.84*road));
@@ -459,7 +488,8 @@ void main(){
   float puddle=.54*noise(mud*.64)+.29*noise(sub*1.83)+.17*noise(mud*3.93);
   float wet=smoothstep(.41,.78,puddle);
   float footprint=length(fwidth(st));
-  float pebbles=mix(noise(sub*37.)-.5,0.,smoothstep(.014,.08,footprint));
+  float pebbles=1.-smoothstep(.014,.08,footprint);
+  if(NEEDED(pebbles>0.))pebbles*=noise(sub*37.)-.5;
   float grain=.35*noise(mud*8.3)+.25*noise(sub*13.5)+.4*grit+.26*pebbles;
   float rut=1.-smoothstep(.02,.19,wheel+.14*(grit-.5));
   col=strip(jackson?vec2(-st.x,st.y):st,jackson?vec2(.843391,-.5373):vec2(.5373,.843391),second?5.:4.);
@@ -636,7 +666,6 @@ void main(){
  // At the hilltop the fine plank and picket meshes have streamed out.
  // Keep their width and bearing, with softer contrast at the transition.
  if(k==54||k==55){
-   if(depth<125.)discard;
    float stock=noise(seed*.69);
    if(k==54){
     // Blend unresolved slat gaps with the ground and retain the rails.
@@ -651,23 +680,14 @@ void main(){
     col=(columbiaBoards ? vec3(.148,.143,.139) : vec3(.079,.082,.099))*(.57+.59*grit+.35*stock);
    }
  }
- // A plane of leaves seen from its edge is only a line.
- if((k==52 || k==53) && abs(dot(normalize(cross(dFdx(at),dFdy(at))),v))<.035*depth)discard;
  if(k==53){
-   vec2 uv=vec2((props.w+props.y/255.)*.125,props.z/255.);
-   vec4 leaves=texture2D(hardwood,uv);
-   // Crown cards on the grove branches omit the atlas trunk below the fork.
-   if(leaves.a<.38 || (at.y< -777. && at.x> -472. && at.z> -48. && props.z<67.))discard;
    float clump=noise(seed*.96);
    float tint=.4+.55*hash(vec2(props.w,1.));
    vec3 green=mix(vec3(.015,.029,.032),vec3(.046,.048,.025),tint);
-   col=vec3(.0025,.004,.0055)+green*1.28*pow(leaves.r,1.84)*(.21+.51*grit+.67*clump)*(.59+.64*uv.y);
+   col=vec3(.0025,.004,.0055)+green*1.28*pow(leaves.r,1.84)*(.21+.51*grit+.67*clump)*(.59+.64*props.z/255.);
  }
  if(k==52){
-   vec2 uv=vec2((props.w+props.y/255.)*.125,props.z/255.);
-   float needles=texture2D(pine,uv).a;
-   if(needles<.36)discard;
-   col=vec3(.004,.009,.015)*(.46+.49*uv.y+.42*grit+.29*noise(seed*.76));
+   col=vec3(.004,.009,.015)*(.46+.49*props.z/255.+.42*grit+.29*noise(seed*.76));
  }
  // Match the west bluff and the outlying firs to the atmospheric
  // perspective of the relief beyond the walkable grid.

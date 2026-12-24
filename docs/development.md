@@ -27,6 +27,7 @@ A real graphics card can be measured in the browser. Open the walk with `?debug=
 - `chip` asks for the frugal graphics chip of a laptop that has two.
 - `depth` leaves out the pass of `src/depthFirst.js`, which writes the depths of the near town before its colours, so that hidden walls are not shaded.
 - `samples` blends the four samples of the edges after every pass of a frame, not only after the last.
+- `shader` works out every texture and noise of the town's shader, also where nothing shows of it.
 
 ## Publish the walk
 
