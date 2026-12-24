@@ -159,7 +159,7 @@ function roof(b, o, fine) {
   b.box("ash", [-0.55, 0.55], [-0.32, 0.32], [crown + 0.12, crown + 0.16]);
   if (!o.vestibule) for (const way of both) {
     // A little dome over each platform lets the air out.
-    const s = way * (half + 0.42), y = roofAt(o, s, 0) - 0.02;
+    const s = way * (half + 0.42), y = roofAt(o, s, 0);
     b.surface(o.roof, Array.from({ length: 5 }, (_, i) => Array.from({ length: 9 }, (_, j) => { const u = (i / 4) * PI / 2, v = (j / 8) * PI; return [s + way * 0.34 * sin(u), 0.3 * cos(v) * cos(u * 0.85), y + 0.15 * sin(v) * cos(u * 0.9)]; })));
     toned(b, 0.6, () => b.face("jacket", ...Array.from({ length: 9 }, (_, j) => [s + way * 0.01, 0.29 * cos((j * PI) / 8), y + 0.14 * sin((j * PI) / 8)])));
   } else for (const way of both) b.turned("iron", [way * (h - 0.55), 0, roofAt(o, h - 0.55, 0) - 0.01], [way * (h - 0.55), 0, roofAt(o, h - 0.55, 0) + 0.13], [[0, 0.07], [0.45, 0.07], [0.5, 0.13], [0.7, 0.12], [1, 0]], 12);
