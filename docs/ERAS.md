@@ -104,7 +104,7 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 | `ridge` | in (gable to the front) or across. Default: along the longer side, both for the main block and for wings |
 | `floor` | elevation of the ground floor, otherwise from the ground under it |
 | `piles` | true: stands on piles over water or a gulch |
-| `hollow` | true: its model has open doors and is drawn from outside only, because another model fills it from within. So far only the [power house](power-house.md) |
+| `hollow` | true: its model has open doors and is drawn from outside only, because another model fills it from within. So far the [power house](power-house.md) and the [telephone exchange](telephone-exchange.md) |
 | `porch` | full, door, wrap, none. `balcony` true for an upper gallery |
 | `steps` | aside: without a porch, the steps go down beside the door and not toward the street. For a house above a cut |
 | `bays` | `[[side, position 0–1, storeys], …]` bay windows. Sides are front, right, back, left |

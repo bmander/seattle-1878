@@ -217,6 +217,17 @@
 #manual .trouble td:nth-child(2) {
   width: 35%;
 }
+#manual .scan {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid currentcolor;
+  background: none;
+  color: var(--stamp);
+  font: inherit;
+  cursor: pointer;
+}
 #manual .number {
   margin: 8px 0 0;
   text-align: center;
