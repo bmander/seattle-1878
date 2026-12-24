@@ -26,16 +26,12 @@ kbd {
 #aboard {
   position: absolute;
   left: 50%;
-  bottom: calc(124px + var(--days, 0px)); /* above the slider of the years */
+  bottom: calc(var(--foot, 169px) + 12px); /* above the lines of the hours and the years */
   transform: translateX(-50%);
   padding: 0 22px;
   white-space: nowrap;
   color: #17202a;
   background: var(--gold);
-}
-/* The weeks of the house have a line over that slider. */
-.hud:has(#days:not([hidden])) ~ #aboard {
-  --days: 52px;
 }
 #aboard kbd {
   border-color: #17202a66;
@@ -281,11 +277,6 @@ kbd {
 .gauges b {
   white-space: nowrap;
 }
-@media (max-width: 710px) {
-  #aboard {
-    bottom: calc(158px + var(--days, 0px));
-  }
-}
 @media (max-width: 1080px) {
   .cabHead:has(+ .cabBody .places) {
     flex-wrap: wrap;
@@ -346,9 +337,6 @@ kbd {
   }
 }
 @media (max-height: 520px) {
-  #aboard {
-    bottom: calc(78px + var(--days, 0px));
-  }
   .cabBody {
     max-height: 42dvh;
     overflow: auto;

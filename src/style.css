@@ -145,6 +145,7 @@ footer {
   width: min(860px, 93%);
 }
 #timeline,
+#hours,
 #days {
   display: grid;
   grid-template-columns: auto 158px 1fr;
@@ -190,22 +191,81 @@ footer {
   cursor: pointer;
   touch-action: none;
 }
+/* The hours of the day, between the two. */
+#hours {
+  height: 50px;
+  margin-bottom: 7px;
+  padding-right: 6px;
+}
+#clock {
+  white-space: nowrap;
+}
+#clock b {
+  display: block;
+  font: 19px/1.15 display, Georgia;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+#clock small {
+  color: var(--gold);
+  font-size: 11px;
+}
+#skies {
+  position: relative;
+  height: 38px;
+  min-width: 0;
+}
+#strip {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9px 20px 20px 9px;
+  cursor: grab;
+  touch-action: none;
+}
+#strip.held {
+  cursor: grabbing;
+}
+#strip:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+#rest {
+  position: absolute;
+  right: 5px;
+  top: 6px;
+  min-width: 0;
+  min-height: 26px;
+  padding: 0 11px;
+  font-size: 12px;
+  color: var(--gold);
+  background: #101720cc;
+  border: 1px solid var(--border);
+}
+#rest:hover {
+  background: #101720;
+}
 #play .halt,
+#hourPlay .halt,
 #dayPlay .halt,
 #dayPlay.running .go,
+#hourPlay.running .go,
 #play.running .go {
   display: none;
 }
 #dayPlay.running .halt,
+#hourPlay.running .halt,
 #play.running .halt {
   display: block;
 }
 #play,
+#hourPlay,
 #dayPlay {
   border: 0;
   background: transparent;
 }
 #play:hover,
+#hourPlay:hover,
 #dayPlay:hover {
   color: var(--gold);
 }
@@ -433,6 +493,29 @@ a {
     padding: 0 14px 0 2px;
     grid-template-columns: auto 150px 1fr;
   }
+  #hours {
+    grid-template-columns: auto 1fr;
+    height: auto;
+    border-radius: 18px;
+    padding: 0 6px 6px 2px;
+  }
+  #hourPlay {
+    min-height: 38px;
+  }
+  #skies {
+    grid-column: 1 / -1;
+    height: 36px;
+    margin-left: 4px;
+  }
+  #strip {
+    border-radius: 9px 9px 13px 13px;
+  }
+  #rest {
+    top: -34px;
+    right: 2px;
+    background: none;
+  }
+  #clock,
   #date {
     display: flex;
     align-items: baseline;
@@ -1442,7 +1525,7 @@ main:not(.overlooking) :is(#sheet, #sheetInk, #overlook) {
 .dated .hud {
   z-index: 1;
 }
-.dated #timeline {
+.dated :is(#timeline, #hours) {
   visibility: visible;
   animation: pinIn 0.6s both;
 }
@@ -1456,6 +1539,22 @@ main:not(.overlooking) :is(#sheet, #sheetInk, #overlook) {
 .dated #note {
   display: none;
 }
+/* Side by side where there is room, for the town lies just above. */
+@media (min-width: 1080px) {
+  .dated footer {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 0 10px;
+    width: min(1500px, 95%);
+  }
+  .dated #hours {
+    height: 58px;
+  }
+  .dated :is(#hours, #timeline) {
+    grid-template-columns: auto 148px 1fr;
+    margin-bottom: 11px;
+  }
+}
 .dated .overlookFoot {
   bottom: max(26px, env(safe-area-inset-bottom));
   width: 93%;
@@ -1464,7 +1563,17 @@ main:not(.overlooking) :is(#sheet, #sheetInk, #overlook) {
   font-size: 12px;
   text-wrap: balance;
 }
+@media (min-width: 1080px) and (max-width: 1420px) {
+  .dated #events [data-event="koch"] span {
+    display: none;
+  }
+}
+/* On a phone the skies would cover half the town. They wait on the street. */
 @media (max-width: 710px) {
+  .dated #hours,
+  #overlookHint .wider {
+    display: none;
+  }
   .dated footer {
     bottom: max(48px, env(safe-area-inset-bottom) + 42px);
   }
@@ -1653,7 +1762,7 @@ main:not(.overlooking) :is(#sheet, #sheetInk, #overlook) {
 @media (prefers-reduced-motion: reduce) {
   .overlookTitle,
   .overlookFoot,
-  .dated #timeline,
+  .dated :is(#timeline, #hours),
   #overlookPins button {
     transition: none;
     animation: none;

@@ -4,6 +4,7 @@ import { felling, lives } from "./lives.js";
 import { bounds as reach, growth, mask } from "./outskirts.js";
 import { clearing, cut, ditch, levelled, ROT, trench } from "./clearing.js";
 import { beam, headlamp } from "./headlamp.js";
+import { light, lightGLSL } from "./daylight.js";
 import { lakeAt, lakes } from "./lakes.js";
 import { sunTrail, sunTrailGLSL } from "./sunTrail.js";
 import { outland, rim, stitch, unpackRelief } from "./outland.js";
@@ -11,10 +12,19 @@ import { outland, rim, stitch, unpackRelief } from "./outland.js";
 // a ridge a hundred kilometres away doesn't cost precision on a nearby window.
 import * as T from "three";
 
-const cloud = sunTrailGLSL + `
+const cloud = sunTrailGLSL + lightGLSL + `
 uniform sampler2D clouds;
+uniform vec3 skyHigh,skyTop,skyLow,skyGlow,cloudLight,cloudBlush,cloudWhite,haloLight,sunWay,seaLight;
+uniform float cloudPuff;
 const float PI=3.14159265359;
-float west(vec3 v){return dot(normalize(v.xz+vec2(.00001)),vec2(-.84339,-.53730));}
+// How far a direction looks to the side on which the day begins or ends.
+float west(vec3 v){return dot(normalize(v.xz+vec2(.00001)),glowWay);}
+// The bright sky about the sun runs softly into white.
+// Half of that keeps the hue, or a golden sky would turn yellow.
+vec3 eased(vec3 c){
+  float most=max(c.r,max(c.g,c.b)),to=min(most,.8)+.175*tanh(max(0.,most-.8)/.175);
+  return mix(min(c,.8)+.175*tanh(max(vec3(0.),c-.8)/.175),c*to/max(most,.001),.7);
+}
 vec3 skyAt(vec3 v) {
   float h=clamp(v.y,0.,1.);
   float u=atan(v.z,v.x)/(2.*PI)+.017;
@@ -33,12 +43,19 @@ vec3 skyAt(vec3 v) {
   l=l*8.226-3.;
   float dusk=pow(max(0.,west(v)),4.);
   float band=exp(-h*6.);
-  vec3 low=mix(vec3(.756,.794,.887),vec3(.858,.818,.814),dusk);
-  vec3 high=mix(vec3(.538,.605,.755),vec3(.266,.332,.488),smoothstep(.05,.92,h));
+  vec3 low=mix(skyLow,skyGlow,dusk);
+  vec3 high=mix(skyHigh,skyTop,smoothstep(.05,.92,h));
   vec3 col=mix(high,low,exp(-h*4.5));
   float intensity=tanh((l-.15)*.825);
-  col+=intensity*vec3(.146,.135,.119)*(.94-.42*band);
-  col+=vec3(.058,.023,-.012)*band*dusk*max(0.,intensity);
+  col+=intensity*cloudLight*(.94-.42*band);
+  col+=cloudBlush*band*dusk*max(0.,intensity);
+  if(other>0.){
+    // White clouds, brightest and warmest about the sun, and the light around it.
+    float near=max(0.,dot(v,sunWay)),puff=cloudPuff*smoothstep(-.35,.75,intensity)*(1.-.55*band);
+    col=mix(col,cloudWhite*(.93+.07*near*near),puff);
+    col+=haloLight*(.34*pow(near,9.)+.5*pow(near,90.))*(.8+.35*intensity);
+    col=eased(col);
+  }
   // Days and nights that run together leave a deep blue.
   if(exposed){
     vec3 deep=mix(vec3(.1,.17,.4),vec3(.4,.45,.63),exp(-h*4.2));
@@ -47,14 +64,49 @@ vec3 skyAt(vec3 v) {
   return col;
 }
 `;
+// What stands in the sky at other hours than the evening, for the dome alone. Needs grain.
+const bodies = `
+uniform vec3 moonWay,moonFace;
+uniform float starLight;
+uniform mat3 heaven;
+// The sun itself and the moon with its phase, before the sky and behind its clouds.
+vec3 bodies(vec3 col,vec3 v){
+  if(starLight>.01){
+    // The Milky Way, by its pole and its middle.
+    vec3 at=v*heaven;
+    float across=dot(at,vec3(-.8676,-.1981,.4560)),mid=dot(at,vec3(-.0549,-.8734,-.4838));
+    float cloudy=noise(at.xy*9.+at.z*7.)*.6+noise(at.yz*23.+at.x*17.)*.4;
+    float band=exp(-across*across*(38.-14.*max(0.,mid)))*(.5+.5*cloudy)*(.75+.5*max(0.,mid));
+    band*=1.-.75*exp(-pow((across+.012+(cloudy-.5)*.09)*26.,2.))*smoothstep(-.35,.4,mid);
+    col+=vec3(.105,.115,.15)*band*starLight*starLight*smoothstep(.02,.45,v.y)*(1.-rush);
+  }
+  float l=1.-.75*cloudPuff*smoothstep(-.1,.8,dot(col,vec3(.33))-.55),d=length(v-sunWay);
+  if(sunWay.y>-.03){
+    col=eased(col+haloLight*exp(-d*38.)*1.1*l);
+    col=mix(col,vec3(1.,.985,.93),max(smoothstep(.0105,.0085,d),.8*exp(-d*70.))*(1.-rush)*min(1.,l+.35));
+  }
+  d=length(v-moonWay)/.0088;
+  if(moonFace.x>0.&&d<14.){
+    col+=vec3(.2,.23,.27)*moonFace.x*moonFace.y*exp(-d*.42);
+    if(d<1.05){
+      // Across the face from the dark side to the lit one, which looks at the sun.
+      vec3 to=normalize(sunWay-moonWay*dot(sunWay,moonWay));
+      float along=dot(v-moonWay,to)/.0088,side=dot(v-moonWay,cross(moonWay,to))/.0088,rim=sqrt(max(0.,1.-side*side));
+      float bright=smoothstep(-.09,.09,along-rim*(1.-2.*moonFace.y)),sea=noise(vec2(along,side)*2.1+4.);
+      col=mix(col,mix(col+vec3(.03,.035,.045),vec3(1.,.97,.88)*(.8+.2*sea),bright),smoothstep(1.05,.95,d)*moonFace.x*(1.-rush));
+    }
+  }
+  return col;
+}
+`;
 // The evening haze lies low. Seen from the height of the print the air is clear.
 // Some shaders take both the mist and the dusk.
-const clear = `
+const clear = lightGLSL + `
 #ifndef CLEAR_AIR
 #define CLEAR_AIR
 float clearAir(){return smoothstep(95.,200.,cameraPosition.y);}
 // There is more light on the town as well, so that it reads like the print.
-vec3 clearLight(){return mix(vec3(1.),vec3(4.1,3.7,3.2),clearAir());}
+vec3 clearLight(){return mix(vec3(1.),mix(vec3(1.),vec3(4.1,3.7,3.2),printLight),clearAir());}
 // How far a place in the town has passed from its own haze into the mist of the hills and the
 // bay. All that is farther off must share one air, or the town pales into a band before the
 // water and the shore shows through it as a stripe. The two are alike at about 100 m. The
@@ -67,30 +119,30 @@ float veil(float d){return .097+.51*(1.-exp(-d*.00057))+.117*(1.-exp(-d*.000041)
 export const air = clear + `
 vec3 mist(vec3 col,vec3 delta,float level) {
  float d=length(delta)*mix(1.,.12,clearAir());
- float w=dot(normalize(delta.xz+vec2(.0001)),vec2(-.84339,-.5373));
+ float w=dot(normalize(delta.xz+vec2(.0001)),glowWay);
  float strand=.5+.5*sin(level*.046+sin(delta.x*.00064)*1.8+sin(delta.z*.0012));
  float basin=exp(-abs(level-46.)*.022);
  float warm=pow(max(0.,w),4.);
- vec3 vapor=mix(vec3(.68,.72,.829),vec3(.833,.794,.805),warm);
- return mix(col,vapor,clamp(veil(d)+.086*basin*strand*smoothstep(550.,2400.,d),.0,.89));
+ vec3 vapor=mix(mistA,mistB,warm);
+ float low=mistMore*(.12*basin+.42*exp(-max(0.,level-3.)*.055))*smoothstep(160.,1300.,d)*(.7+.3*strand);
+ return mix(col,vapor,clamp(veil(d)+.086*basin*strand*smoothstep(550.,2400.,d)+low,.0,.89));
 }
 `;
 
-// How a colour in linear light fades into the dusk, and how the screen shows it.
+// How a colour in linear light fades into the dusk. shown() is the screen's, see daylight.js.
 export const dusk = clear + `
-vec3 shown(vec3 c){return 1.055*pow(max(vec3(.0005),c),vec3(1./2.4))-.055;}
 // The town's own haze.
 vec3 townHaze(vec3 col,float depth){
  depth*=mix(1.,.16,clearAir());
- col=mix(col,vec3(.36,.414,.59),.18*clamp((depth-32.)/184.,0.,1.));
- return mix(col,vec3(.253,.297,.409),.86*smoothstep(175.,1070.,depth));
+ col=mix(col,hazeNear,.18*clamp((depth-32.)/184.,0.,1.));
+ return mix(col,hazeFar,.86*smoothstep(175.,1070.,depth));
 }
 // The same, and from beyond() on the mist, without its warmth in the west.
 vec3 haze(vec3 col,float depth){
  vec3 own=townHaze(col,depth);
  float far=beyond(depth,0.);
  if(far<=0.)return own;
- vec3 c=mix(shown(own),mix(shown(col),vec3(.68,.72,.829),veil(depth)),far);
+ vec3 c=mix(shown(own),mix(shown(col),mistA,veil(depth)),far);
  return pow((c+.055)/1.055,vec3(2.4));
 }
 `;
@@ -114,7 +166,7 @@ vec3 turf(vec2 at,float light){
 // goes through the mist. The town and the land around it then brighten together.
 vec3 lifted(vec3 col){
   if(clearAir()<=0.)return col;
-  vec3 veil=.097*vec3(.68,.72,.829);
+  vec3 veil=.097*mistA;
   vec3 c=pow((col*.903+veil+.055)/1.055,vec3(2.4))*clearLight();
   return (1.055*pow(c,vec3(1./2.4))-.055-veil)/.903;
 }
@@ -176,6 +228,8 @@ vec3 wild(vec3 p){
     float snow=smoothstep(1320.,2050.,h+390.*(light-.55)+300.*(texture2-.5));
     vec3 ice=mix(vec3(.276,.346,.493),vec3(.952,.922,.927),smoothstep(.04,.91,light));
     col=mix(col,ice*(.87+.24*texture1),snow);
+    // Woods catch the sun on every crown, not only where the slope looks at it.
+    if(other>0.)col=hourScreen(col,normalize(n+beamWay*.35),d<900.?sunlitAt(p,n):1.);
     return mist(col,delta,h);
 }
 `;
@@ -503,7 +557,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     camera = new T.PerspectiveCamera();
   probe.wrapS = T.RepeatWrapping;
   probe.flipY = false;
-  const uniforms = { clouds: { value: probe }, ...sunTrail.uniforms };
+  const uniforms = { clouds: { value: probe }, ...sunTrail.uniforms, ...light };
   const sky = new T.Mesh(
     new T.SphereGeometry(1, 48, 24),
     new T.ShaderMaterial({
@@ -513,10 +567,13 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
       vertexShader: `varying vec3 dir;
    void main(){dir=position;gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*dir,1.)).xyww;}`,
       fragmentShader:
+        grain +
         cloud +
+        bodies +
         `varying vec3 dir;
    void main(){
      vec3 v=normalize(dir),col=skyAt(v);
+     if(other>0.)col=bodies(col,v);
      if(exposed)col=burn(col,exposure(v),v.y)/daylight;
      gl_FragColor=vec4(col,1.);
    }`,
@@ -529,7 +586,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   world.reach.value = reach;
   const terrain = new T.ShaderMaterial({
     side: T.DoubleSide,
-    uniforms: { outskirts: world.outskirts, reach: world.reach, ...clearing, ...trench, ...headlamp },
+    uniforms: { outskirts: world.outskirts, reach: world.reach, ...clearing, ...trench, ...headlamp, ...light },
     vertexShader: `varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     fragmentShader:
       grain +
@@ -556,7 +613,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   // them. scene.js builds those from the stock.
   const stand = { value: new T.Vector4() }, stock = [];
   const trees = new T.ShaderMaterial({
-    uniforms: { pine: world.pine, brush: world.hardwood, stand, year: lives.uniforms.year },
+    uniforms: { pine: world.pine, brush: world.hardwood, stand, year: lives.uniforms.year, ...light },
     side: T.DoubleSide,
     vertexShader: `uniform vec4 stand;uniform float year;attribute float end;attribute vec4 root;varying vec2 st;varying vec3 p;varying float tone; varying float shrub;
   void main(){
@@ -584,18 +641,26 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     fragmentShader:
       air +
       `uniform sampler2D pine,brush;varying vec2 st;varying vec3 p;varying float tone; varying float shrub;
+  // A card has no sides. Its crown counts as round, so that one half of it takes the light.
+  vec3 leafy(vec3 col,vec3 p,vec2 st){
+    vec3 to=normalize(cameraPosition-p),side=normalize(vec3(to.z,0.,-to.x));
+    float across=(fract(st.x*8.)-.5)*1.9;
+    return hourScreen(col,normalize(to*.75+side*across+vec3(0.,.55*st.y,0.)),1.);
+  }
   void main(){
     if(shrub>1.5){
       // Round, wider at the foot, with the light wood of the cut on top.
       float side=abs(st.x-.5)*2.,edge=.72+.28*pow(1.-st.y,3.);
       if(side>edge)discard;
       vec3 wood=st.y>.93?vec3(.2,.185,.17):vec3(.105,.092,.086)*(.45+.55*sqrt(max(0.,1.-side*side/(edge*edge))))*(.7+.4*st.y);
-      gl_FragColor=vec4(mist(wood,p-cameraPosition,p.y+54.65),1.);return;
+      gl_FragColor=vec4(mist(hourScreen(wood,normalize(vec3(beamWay.x,.7,beamWay.z)),1.),p-cameraPosition,p.y+54.65),1.);return;
     }
     vec4 sampleTree=shrub>.5?texture2D(brush,st):texture2D(pine,st);
     float a=sampleTree.a;
     if(a<.34)discard;
-    gl_FragColor=vec4(mist((vec3(.064,.092,.125)+shrub*sampleTree.r*vec3(.098,.104,.07))*tone,p-cameraPosition,p.y+54.65),1.);
+    vec3 crown=(vec3(.064,.092,.125)+shrub*sampleTree.r*vec3(.098,.104,.07))*tone;
+    if(other>0.)crown=leafy(crown,p,st);
+    gl_FragColor=vec4(mist(crown,p-cameraPosition,p.y+54.65),1.);
   }`,
   });
   const patch = beacon(slope, scene, grain + air + outskirts, { outskirts: world.outskirts, reach: world.reach, ...clearing, ...trench },
@@ -670,7 +735,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
       vec3 light=skyAt(r);
       float breeze=noise(q*vec2(.085,.57))-.5;
       vec3 c=light*(.61+.08*(band-.5)+breeze*.089);
-      c+=vec3(.077,.093,.114)*smoothstep(80.,5400.,d);
+      c+=seaLight*smoothstep(80.,5400.,d);
       // How little of the water here is mirror.
       float far=1.;
       if(seaPass>0){
@@ -680,7 +745,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
         vec3 reflected=texture2D(reflection,clamp(uv,.002,.998)).rgb;
         float fresnel=pow(1.-r.y,3.);
         vec3 mirror=reflected*vec3(.68,.69,.71)*(.57+.44*fresnel)*(.91+.36*rough);
-        mirror+=vec3(.016,.024,.044)*(.64+ripple);
+        mirror+=seaLight*vec3(.208,.258,.386)*(.64+ripple);
         far=smoothstep(36.,730.,d);
         c=mix(mirror,c,far);
       } else {
@@ -694,6 +759,14 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
           sum+=exposure(way)*vec2(.11,.2);
         }
         c=mix(c,burn(c,sum,r.y)*.92,(.62+.6*(swell-.5)*(1.-rush))*far);
+      }
+      if(other>0.){
+        // The way of the sun or the moon over the water, broken by every wave.
+        float fine=noise(q*vec2(1.7,8.3)+seaTime*1.7)-.5,small=noise(q*vec2(6.1,23.)-seaTime*2.3)-.5;
+        vec3 way=normalize(vec3(r.x,max(.002,r.y),r.z)+vec3((fine+small)*.05,(swell-.5)*.16+small*.13,(fine-small)*.05));
+        vec2 off=vec2(dot(way.xz,vec2(-beamWay.z,beamWay.x))/max(.05,length(beamWay.xz)),way.y-beamWay.y);
+        float path=exp(-off.x*off.x*95.-off.y*off.y*26.),sparks=smoothstep(.52,.9,.5+fine*.75+small*.85);
+        c+=beamLight*(path*(.16+1.5*sparks)*(1.-.6*smoothstep(3000.,16000.,d)));
       }
       float gloss=noise(q*vec2(.96,9.2)+rough*.47);
       c+=vec3(.053,.049,.054)*(gloss-.5)*(1.-smoothstep(120.,450.,d));
