@@ -85,7 +85,8 @@ export function gaugeRow(inputs, id, name) {
 
 // Hands on the things themselves: point, press, pull. model() tells what is within
 // reach just now, {grabs, hot}, or null when nobody stands at the controls.
-export function hands({ viewer, canvas, model, control, work, pull, invalidate, far = 2.6 }) {
+// point, if it is there, is told the name of what the hand has come to, or null.
+export function hands({ viewer, canvas, model, control, work, pull, invalidate, point, far = 2.6 }) {
   const ray = new T.Raycaster(), spot = new T.Vector2();
   let drag = null, hover = null, tipSize = [0, 0];
   function reachFor(e) {
@@ -105,6 +106,7 @@ export function hands({ viewer, canvas, model, control, work, pull, invalidate, 
       if (hover?.parent?.isMesh) hover.parent.material = hover.material;
       hover = grab;
       if (grab?.parent?.isMesh) grab.parent.material = model().hot;
+      point?.(grab?.name ?? null);
       invalidate();
     }
     tip.hidden = !grab;
