@@ -1,5 +1,5 @@
-// Runs every check of this folder, as many at once as there are processors. None depends
-// on another. They need the files of `npm run build`.
+// Runs the checks of this folder, as many at once as there are processors. None depends on
+// another. They need the files of `npm run build`.
 //   node test/all.mjs [words of file names]
 import { spawn } from "node:child_process";
 import { readdirSync } from "node:fs";
@@ -12,7 +12,10 @@ const jobs = files.filter((f) => !words.length || words.some((w) => f.includes(w
   // The longest goes first, and in parts.
   .flatMap((f) => (f === "check-streetcars.mjs" ? Array.from({ length: PARTS }, (_, i) => [f, `--part=${i + 1}/${PARTS}`]) : [[f]]))
   .sort((a, b) => b.length - a.length);
-const failed = [], total = jobs.length, began = performance.now();
+// Measures the time of the processor against a narrow limit, so it runs by itself at the end.
+const alone = jobs.filter(([f]) => f === "check-mill-voice.mjs");
+for (const job of alone) jobs.splice(jobs.indexOf(job), 1);
+const failed = [], total = jobs.length + alone.length, began = performance.now();
 if (!total) {
   console.error("No check has such a name.");
   process.exit(1);
@@ -33,5 +36,6 @@ function run([file, ...args]) {
 await Promise.all(Array.from({ length: Math.max(1, availableParallelism()) }, async () => {
   while (jobs.length) await run(jobs.shift());
 }));
+for (const job of alone) await run(job);
 console.log(failed.length ? `Failed: ${failed.join(", ")}` : `All ${total} checks passed in ${((performance.now() - began) / 1000).toFixed(0)} s.`);
 process.exitCode = failed.length ? 1 : 0;
