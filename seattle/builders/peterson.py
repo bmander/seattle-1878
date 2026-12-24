@@ -155,6 +155,10 @@ def backdrop(x,y,z,clearance=0):
             return z+weight*min(0,limit-z)
         a,b=c,d
 
+def horizon():
+    """The camera of F and the skyline above, for the cap on the far slope."""
+    return dict(eye=photos['F']['cam'],rim=[ray(u,v,275) for u,v in skyline])
+
 def on_lot(x,y):
     return any(abs(x-a)<w/2+1.5 and abs(y-b)<d/2+1.5 for a,b,w,d,_ in lots)
 
@@ -206,7 +210,7 @@ def build(t):
         for pick in picks:
             tree(t,pick,fir)
     t.chunk()
-    return dict(eye=photos['F']['cam'],rim=[ray(u,v,275) for u,v in skyline])
+    return horizon()
 
 if __name__=='__main__':
     register()

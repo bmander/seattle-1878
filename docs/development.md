@@ -1,6 +1,6 @@
 # Build and check
 
-Run `npm ci`, `npm run build` and `npm test` with Node 22.12+ or Node 24. Third-party license notices are in dist/licenses.txt. The built site needs no Node installation. Source images, geometry and the overview run without a live Viewfinder API connection.
+Run `npm ci`, `python3 -m seattle.town`, `npm run build` and `npm test` with Node 22.12+ or Node 24. The second makes `public/coast/`, which is not in the repository, and needs what is in `requirements.txt`. Third-party license notices are in dist/licenses.txt. The built site needs no Node installation. Source images, geometry and the overview run without a live Viewfinder API connection.
 
 To regenerate, install `requirements.txt` in your Python environment. Run the commands from the root of the repository. `seattle/paths.py` finds the folders. Run `python3 -m seattle.maps.trace` for the street coordinates, `python3 -m seattle.fits.verify` to check the cameras and reproduce the single-view baselines, `python3 -m seattle.fits.fitfacades` to recompute the paired roof fits, and `python3 -m seattle.town` to regenerate the town from the stored fits and campus. To regenerate the included regional files after changing terrain, ensure curl is available. Run `python3 -m seattle.tools.farfield` after `town.py`, or `python3 -m seattle.tools.farfield shore` for the near relief alone, and then `town.py` once more so that the houses outside stand on it. The first run fetches the public elevation tiles and HDR panorama into `far-cache/`. Then test and build as above. The campus mesh is supplied as a baked asset. The anchor table includes selected source measurements with uncertainty fields. Viewfinder edits require a new snapshot and review.
 
@@ -50,7 +50,7 @@ Where a scan has a mount, a margin or a line of text around the picture, add the
 
 ## Publish the walk
 
-Pushing to `main` runs [Publish Seattle 1878](https://github.com/bmander/seattle-1878/actions/workflows/pages.yml). The workflow installs the locked dependencies with Node.js 24, builds the viewer and runs the tests. Only a passing build can deploy `dist/` to [the live walk](https://bmander.github.io/seattle-1878/). Include the regenerated tiles and survey data in your commit when changing the Python models.
+Pushing to `main` runs [Publish Seattle 1878](https://github.com/bmander/seattle-1878/actions/workflows/pages.yml). The workflow bakes the town, installs the locked dependencies with Node.js 24, builds the viewer and runs the tests. Only a passing build can deploy `dist/` to [the live walk](https://bmander.github.io/seattle-1878/). The bake also writes `Seattle-1878.geojson`, `Seattle-Lava-Beds.geojson`, `architecture.json` and `chimney.json` in `public/survey/`. Include those in your commit when changing the Python models.
 
 GitHub Pages serves the project directly from this repository with **Settings → Pages → Source → GitHub Actions**. The workflow uses GitHub’s built-in token. Leave the separate `bmander.github.io` repository alone when publishing the walk.
 

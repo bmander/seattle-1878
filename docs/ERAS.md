@@ -183,5 +183,5 @@ picture shows as plants and fences.
 - Look at the pictures. A record that nobody compared with a map or a photograph is a draft.
 - Text in the style of the README: plain, short sentences, no superlatives, no dashes for effect.
 - Commit often to the branch of your own session and push it. Change no file outside your part.
-  Do not open a pull request. Do not rebake `public/coast` (that happens once, at the end).
+  Do not open a pull request. `public/coast` is not in the repository: bake it for yourself.
 - Commit messages say what is there now, not who asked for it.

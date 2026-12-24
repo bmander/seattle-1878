@@ -10,3 +10,5 @@ far-cache/
 *.log
 .DS_Store
 build/
+# python3 -m seattle.town makes these.
+/public/coast/

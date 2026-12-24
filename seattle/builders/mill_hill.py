@@ -34,11 +34,15 @@ def grade(x,y,h):
     yard=plane(upper["yard"],u,v)
     return h+w*(ramp+pad*(yard-ramp)-h)
 
+def southern(t):
+    """Rows of the walking grid south of its former edge, and their ground."""
+    rows=t.axis([-944,-870],-944,-870)[:-1]
+    return rows,[[round(t.surface(x,y),3) for x in t.xs] for y in rows]
+
 def extend(t):
     # The yard falls just beyond the former edge of the walking grid.
     # Add rows after the original bake to preserve existing vertex IDs.
-    rows=t.axis([-944,-870],-944,-870)[:-1]
-    land=[[round(t.surface(x,y),3) for x in t.xs] for y in rows]
+    rows,land=southern(t)
     t.ys[:0]=rows
     t.grid[:0]=land
     t.rotate()

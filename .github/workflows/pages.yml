@@ -25,6 +25,12 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # The tiles of the town are not in the repository.
+      - name: Bake the town
+        run: |
+          python3 -m venv "$RUNNER_TEMP/bake"
+          "$RUNNER_TEMP/bake/bin/pip" install -q -r requirements.txt
+          "$RUNNER_TEMP/bake/bin/python" -m seattle.town
       - run: npm ci
       - run: npm run build
       - run: npm test

@@ -65,15 +65,18 @@ def bank(t, x, y, top, coarse, north, ease):
     return h+(north-h)*ease((y-2)/34)
 
 
+def decks(t):
+    """West, east, south and north edge of each deck, its level and its slope."""
+    level = [[*rect,LEVEL] for rect in PIERS]
+    return level+[[start,-325,y-w/2,y+w/2,LEVEL,(t.land(-325,y)-LEVEL)/(-325-start)] for start,y,w in APPROACHES]
+
+
 def build(t,ground,skiff):
     sites = {s['id']:s['parts'] for s in json.loads((DATA/'register.json').read_text())
              if s['id'] in ROOFS}
     assert sites.keys()==ROOFS.keys()
     rng = Random(379380)
-    decks = [[*rect,LEVEL] for rect in PIERS]
-    for start,y,w in APPROACHES:
-        decks.append([start,-325,y-w/2,y+w/2,LEVEL,(t.land(-325,y)-LEVEL)/(-325-start)])
-    for i,deck in enumerate(decks):
+    for i,deck in enumerate(decks(t)):
         build_deck(t,ground,Random(380+i),*deck)
     for long in OLDER:
         for _ in range(2+ceil(long/.265)):rng.randint(19,28)
@@ -91,7 +94,6 @@ def build(t,ground,skiff):
     t.chunk(-389,-43,1)
     t.pole(16,(-389.6,-40.34,-54.05),(-386.4,-39.15,-52.36),.023,N=4)
     t.chunk()
-    return decks
 
 
 def build_deck(t,ground,rng,a,b,c,d,floor,slope=0):

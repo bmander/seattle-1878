@@ -4,10 +4,12 @@ A walk through Seattle on a still evening in May 1878, rebuilt from photographs,
 
 ## Run the walk
 
-Use Node.js 22.12+ or 24. The baked scene, streamed tiles and survey images are included. Python 3 provides a local static server.
+Use Node.js 22.12+ or 24 and Python 3.12+. The survey images are included. The tiles of the town are not: the third line bakes them into `public/coast/` in about three minutes.
 
 ```sh
 npm ci
+pip install -r requirements.txt
+python3 -m seattle.town
 npm run build
 npm test
 python3 -m http.server 3000 --bind 127.0.0.1 --directory dist
@@ -17,16 +19,15 @@ Open [the walk](http://127.0.0.1:3000/) or [Main Street at South Second](http://
 
 ## Change the town
 
-The Python in `seattle/` bakes the town of 1878 from the files in `data/` into `public/coast/`. The versions in `requirements.txt` give the same files byte for byte. Run every command from the root of the repository.
+The Python in `seattle/` bakes the town of 1878 from the files in `data/` into `public/coast/`, which git ignores. The versions in `requirements.txt` give the same files byte for byte. Run every command from the root of the repository.
 
 ```sh
-pip install -r requirements.txt
 python3 -m seattle.town
 npm run build
 npm test
 ```
 
-The bake takes about four minutes. [Build and check](docs/development.md) says what else to run after which change.
+Bake again after pulling or switching to a branch that changes `seattle/` or `data/`. The build warns when a file there is newer than the bake. [Build and check](docs/development.md) says what else to run after which change.
 
 ## Where things are
 
@@ -40,7 +41,7 @@ The bake takes about four minutes. [Build and check](docs/development.md) says w
 | `seattle/studies/`, `seattle/tools/` | comparison pages, and the bakes of the distance, roads, sound and previews |
 | `seattle/blender/` | scripts of the early Blender studies |
 | `data/` | what people edit: the register, grades, buildings, houses, dates and the records of the later town |
-| `public/` | what the walk loads: baked tiles, scans, sounds and finished studies |
+| `public/` | what the walk loads: scans, sounds, finished studies and, once baked, the tiles of the town |
 | `test/` | the checks behind `npm test` |
 | `docs/` | everything below |
 
