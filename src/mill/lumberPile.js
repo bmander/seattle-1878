@@ -25,36 +25,38 @@ const BEARER = 4 * inch, STICK = inch, EVERY = 4; // courses from one row of sti
 const size = (q) => [q.thick * inch, q.wide * inch].map((d) => d - (q.dressed ? inch / 8 : 0));
 
 // The lots one after the other, each with its pieces and sticks as { stack, box: [s0, s1, l0,
-// l1, z0, z1] } in the order in which they are laid.
-export function lay(lines, stacked) {
-  const tops = stacks.map(() => ({ z: DECK, long: 0 })), laid = [];
+// l1, z0, z1] } in the order in which they are laid. Other places than the wharf may be given,
+// each on the height z, across for a stack that runs along l. count says how much of a lot is there.
+export function lay(lines, stacked, { count = (i) => lines[i].lot, places = stacks } = {}) {
+  const tops = places.map(({ z = DECK }) => ({ from: z, z, long: 0 })), laid = [];
+  const put = ({ across }, [a0, a1, c0, c1, z0, z1]) => (across ? [c0, c1, a0, a1, z0, z1] : [a0, a1, c0, c1, z0, z1]);
   for (const i of stacked) {
     const q = lines[i], [thick, wide] = size(q), long = q.long * foot, across = max(1, floor((WIDE + 0.01) / (q.wide * inch)));
-    const open = stacks.flatMap((stack, k) => (stack.takes(q) ? [k] : [])), first = stacks[open[0]].name;
-    const mine = open.filter((k) => stacks[k].name === first), lot = { line: i, items: [] };
-    let left = q.lot, k = mine[0], row = 0;
+    const open = places.flatMap((stack, k) => (stack.takes(q) ? [k] : [])), first = places[open[0]].name;
+    const mine = open.filter((k) => places[k].name === first), lot = { line: i, items: [] };
+    let left = count(i), k = mine[0], row = 0;
     const sticks = (deep) => {
-      const { at: [s, l], way } = stacks[k], top = tops[k], reach = top.long ? min(top.long, long) : long;
+      const { at: [s, l], way, foot: low = 0 } = places[k], top = tops[k], reach = top.long ? min(top.long, long) : long;
       for (const part of [0.07, 0.5, 0.93]) {
         const x = s + way * reach * part;
-        lot.items.push({ stack: k, stick: true, box: [x - deep / 2, x + deep / 2, l - WIDE / 2 - 0.02, l + WIDE / 2 + 0.02, top.z, top.z + deep] });
+        lot.items.push({ stack: k, stick: true, box: put(places[k], [x - deep / 2, x + deep / 2, l - WIDE / 2 - 0.02, l + WIDE / 2 + 0.02, top.z - (top.z === top.from ? low : 0), top.z + deep]) });
       }
       top.z += deep;
     };
     while (left) {
-      const next = mine.find((j) => tops[j].z - DECK < HIGH) ?? mine.at(-1);
+      const next = mine.find((j) => tops[j].z - tops[j].from < HIGH) ?? mine.at(-1);
       if (!row || next !== k) [k, row] = [next, 0];
-      const { at: [s, l], way } = stacks[k], top = tops[k], n = min(left, across);
-      if (row % EVERY === 0) sticks(top.z === DECK ? BEARER : STICK);
+      const { at: [s, l], way } = places[k], top = tops[k], n = min(left, across);
+      if (row % EVERY === 0) sticks(top.z === top.from ? BEARER : STICK);
       // A course that is not full is spread out, so that the next one lies level on it.
       const step = n > 1 ? (WIDE - wide) / (n - 1) : 0, from = n > 1 ? l - WIDE / 2 : l - wide / 2;
-      for (let j = 0; j < n; j++) lot.items.push({ stack: k, box: [min(s, s + way * long), max(s, s + way * long), from + j * step, from + j * step + wide, top.z, top.z + thick] });
+      for (let j = 0; j < n; j++) lot.items.push({ stack: k, box: put(places[k], [min(s, s + way * long), max(s, s + way * long), from + j * step, from + j * step + wide, top.z, top.z + thick]) });
       top.z += thick;
       top.long = long;
       left -= n;
       row++;
     }
-    laid.push(lot);
+    if (lot.items.length) laid.push(lot);
   }
   return laid;
 }

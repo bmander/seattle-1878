@@ -286,6 +286,9 @@ kbd {
   .cabHead:has(+ .cabBody .places) {
     flex-wrap: wrap;
   }
+  .cabHead:has(+ .cabBody .places) .cabTools {
+    flex-wrap: wrap;
+  }
 }
 /* The street cars have more to read and to work than the engines. */
 @media (max-width: 1240px) {

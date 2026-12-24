@@ -36,6 +36,7 @@ import { WALK, alive, evening, when } from "./time.js";
 import { timeline } from "./timeline.js";
 import { parseView, viewHash, viewZoom } from "./viewHash.js";
 import { walkInput } from "./walkInput.js";
+import { building } from "./house/building.js";
 import { working } from "./mill/working.js";
 
 const { clamp } = MathUtils;
@@ -44,7 +45,7 @@ const $ = (id) => document.getElementById(id),
   touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let opening, comparison, oldPose, oldYear, cameras, flight, inspector, wind, sounds, settings, railway, tramway, sawmill, powerhouse, face, years;
+let opening, comparison, oldPose, oldYear, cameras, flight, inspector, wind, sounds, settings, railway, tramway, sawmill, house, powerhouse, face, years;
 let viewer,
   driver,
   later,
@@ -332,6 +333,7 @@ function frame(now) {
   if (railway.step(dt, now)) invalidate();
   if (tramway?.step(dt, now)) invalidate();
   if (sawmill.step(dt, now)) invalidate();
+  if (house.step(dt)) invalidate();
   if (powerhouse?.step(dt, now)) invalidate();
   if (!travelling && turn) {
     rotate(pose.yaw + (turn * dt * 1.7) / pose.zoom, pose.pitch);
@@ -353,12 +355,12 @@ function frame(now) {
     if (!$("cache").hidden) monitor(streamer, pose, invalidate);
     wind(dt, !!pose.photo || evening(when.now), when.now);
     const fast =
-      !!flight || streamer.stats.waiting > 0 && (!(aboard() || sawmill.lively || powerhouse?.lively) || viewer.software) ||
+      !!flight || streamer.stats.waiting > 0 && (!(aboard() || sawmill.lively || house.lively || powerhouse?.lively) || viewer.software) ||
       (!pose.photo && pose.zoom !== zoomTarget) ||
-      !!(r || f || turn || input.active && !(aboard() || sawmill.lively || powerhouse?.lively)) ||
-      viewer.software && !!(aboard() || sawmill.lively || powerhouse?.lively);
+      !!(r || f || turn || input.active && !(aboard() || sawmill.lively || house.lively || powerhouse?.lively)) ||
+      viewer.software && !!(aboard() || sawmill.lively || house.lively || powerhouse?.lively);
     // Without a graphics card the picture in motion is as small as it may be.
-    const next = off("size") || viewer.software || pose.photo && !flight ? null : fast ? walking : aboard() || sawmill.lively || powerhouse?.lively ? riding : null;
+    const next = off("size") || viewer.software || pose.photo && !flight ? null : fast ? walking : aboard() || sawmill.lively || house.lively || powerhouse?.lively ? riding : null;
     if (next !== pace) pace?.rest();
     pace = next;
     // A ride goes on without a rest. Between the few frames of an engine that stands, the picture is sharp.
@@ -479,7 +481,7 @@ function wire() {
       if (aboard() || sawmill.aboard || powerhouse?.aboard) return null;
       if (cameras.enter(x, y, touch)) return null;
       const hit = walkHit(viewer, canvas, x, y);
-      if (railway.pick(hit) || tramway?.pick(hit) || sawmill.pick(hit) || powerhouse?.pick(hit)) return null;
+      if (railway.pick(hit) || tramway?.pick(hit) || sawmill.pick(hit) || house.pick(hit) || powerhouse?.pick(hit)) return null;
       // A later building or deck may stand before the town of 1878.
       const newer = later?.pick?.(aim(viewer, canvas, x, y));
       const front = newer && !(hit?.distance < newer.distance) ? newer : null;
@@ -501,7 +503,7 @@ function wire() {
       return;
     }
     if(flight && !flight.hop)return;
-    if (railway.key(e, true) || tramway?.key(e, true) || sawmill.key(e, true) || powerhouse?.key(e, true)) return;
+    if (railway.key(e, true) || tramway?.key(e, true) || sawmill.key(e, true) || house.key(e, true) || powerhouse?.key(e, true)) return;
     if (!e.repeat && e.key.toLowerCase() === "p" && !document.querySelector("dialog[open]")) {
       if(e.shiftKey)comparison.related();
       else $("photos").click();
@@ -678,6 +680,7 @@ async function init() {
   };
   railway = driving(driver);
   sawmill = working(driver);
+  sawmill.site = house = building(driver, sawmill);
   for (const q of photos) q.when = city.cameras?.[q.letter];
   years = timeline({ photos, cameras: city.cameras, position: () => pose });
   wire();
@@ -790,6 +793,7 @@ async function init() {
       railway,
       get tramway(){return tramway},
       sawmill,
+      house,
       get powerhouse(){return powerhouse},
       get terrain(){return terrain},
       pose,

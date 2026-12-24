@@ -10,7 +10,7 @@ const SIGN = { s: 73.7, l: 6.45, z: DECK + 1.28, wide: 1.3, high: 0.66 };
 const SOON = 14, WITHIN = 12; // pieces a second at least, and seconds for however many
 
 // One lot. marks[i] is how many corners there are with i pieces laid, to let it grow.
-function wood({ line, items }, dressed) {
+export function wood({ line, items }, dressed) {
   const b = shop(), marks = [0];
   items.forEach(({ stick, box: [s0, s1, l0, l1, z0, z1] }, i) => {
     const seed = line * 131 + i, tone = chance(seed, 2);
@@ -43,9 +43,9 @@ function stake() {
   return b;
 }
 const count = (n) => n.toLocaleString("en-US");
-export const signLines = (bill) => [
+export const signLines = (bill, there = bill.tallied) => [
   bill.data.sign[0], bill.data.sign[1],
-  bill.tallied === bill.pieces ? `All ${count(bill.pieces)} pieces` : `${count(bill.tallied)} of ${count(bill.pieces)} pieces`,
+  there === bill.pieces ? `All ${count(there)} pieces` : `${count(there)} of ${count(bill.pieces)} pieces`,
 ];
 function paint(texture, lines) {
   const ctx = texture.image.getContext("2d"), { width: w, height: h } = texture.image;
@@ -70,13 +70,13 @@ function paint(texture, lines) {
 
 export function buildPile(kit) {
   const { add, group, label } = kit, lots = [];
-  let sign = null, text = "", rest = 0;
+  let sign = null, text = "", rest = 0, left = "";
   const reveal = (lot, n) => {
     lot.shown = n;
     lot.mesh.geometry.setDrawRange(0, lot.marks[n]);
   };
-  function board(bill) {
-    const lines = signLines(bill);
+  function board(bill, there) {
+    const lines = signLines(bill, there);
     if (!sign) {
       const texture = drawing(768, 390, () => {}), { s, l, z, wide, high } = SIGN, face = label(texture, [s, l, z], [1, 0, 0], [0, 0, 1], wide - 0.01, high - 0.01);
       face.name = "pile";
@@ -87,22 +87,27 @@ export function buildPile(kit) {
   return {
     // Whether the lumber lies there at the date, and how it grows. Tells whether anything
     // has changed. at once is for a visitor who was not there to see it.
-    stand(bill, there, dt, atOnce = false) {
+    // gone counts the pieces of each line that wagons have taken away.
+    stand(bill, there, dt, atOnce = false, gone = null) {
       let changed = false;
-      if (lots.length > bill.stacked.length || lots.some(({ line }, i) => line !== bill.stacked[i])) {
+      const count = (i) => bill.lines[i].lot - (gone?.[i] ?? 0), some = bill.stacked.filter((i) => count(i) > 0);
+      // After every load the rest is stacked anew. It only grows bit by bit while it comes from the mill.
+      const taken = left !== (left = (gone ?? []).join());
+      if (taken || lots.length > some.length || lots.some(({ line }, i) => line !== some[i])) {
+        atOnce ||= taken;
         for (const { mesh } of lots.splice(0)) {
           group.remove(mesh);
           mesh.geometry.dispose();
         }
         changed = true;
       }
-      if (lots.length < bill.stacked.length) {
-        for (const lot of lay(bill.lines, bill.stacked).slice(lots.length)) {
+      if (lots.length < some.length) {
+        for (const lot of lay(bill.lines, some, { count }).slice(lots.length)) {
           const { b, marks } = wood(lot, bill.lines[lot.line].dressed), mesh = add(b, "pile");
           lots.push({ line: lot.line, mesh, marks, shown: 0 });
           reveal(lots.at(-1), 0);
         }
-        board(bill);
+        board(bill, some.reduce((n, i) => n + count(i), 0));
         group.updateMatrixWorld(true);
         changed = true;
       }
@@ -111,10 +116,10 @@ export function buildPile(kit) {
         mesh.visible = seen;
         changed = true;
       }
-      const left = lots.reduce((n, q) => n + q.marks.length - 1 - q.shown, 0);
-      if (!left) rest = 0;
+      const more = lots.reduce((n, q) => n + q.marks.length - 1 - q.shown, 0);
+      if (!more) rest = 0;
       else {
-        rest += atOnce || !seen ? left : dt * max(SOON, left / WITHIN);
+        rest += atOnce || !seen ? more : dt * max(SOON, more / WITHIN);
         for (const lot of lots) {
           const n = min(floor(rest), lot.marks.length - 1 - lot.shown);
           if (n < 1) continue;

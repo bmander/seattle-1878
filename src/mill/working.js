@@ -58,15 +58,17 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
 
   // --- The lumber on the wharf. ---
   const ordered = decimal(house.data.ordered), sawn = decimal(house.data.sawn);
+  let site = null; // where the house is built, see house/building.js
   function pile(dt, atOnce) {
     const heap = model.parts.pile;
     if (!heap) return false;
     // What was stacked on an earlier visit lies there already.
-    const changed = heap.stand(house, when.now > ordered - DAYS, dt, atOnce || old);
+    const { hauled } = house.job.shown(when.now), gone = house.job.gone(hauled);
+    const changed = heap.stand(house, when.now > ordered - DAYS, dt, atOnce || old, gone);
     old = false;
     if (!changed) return false;
-    const here = heap.here, now = [...here].join();
-    if (lots !== (lots = now)) stood = footprints(lay(house.lines, house.stacked), (line) => here.has(line));
+    const here = heap.here, now = [hauled, ...here].join();
+    if (lots !== (lots = now)) stood = footprints(lay(house.lines, house.stacked, { count: (i) => house.lines[i].lot - gone[i] }), (line) => here.has(line));
     return true;
   }
   const beside = (s, l, [s0, s1, l0, l1]) => hypot(max(0, s0 - s, s - s1), max(0, l0 - l, l - l1));
@@ -208,7 +210,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     api.still();
     held.clear();
     letGo();
-    openBook(billBook(house, mill.bill === house, deal, when.now), api.invalidate);
+    openBook(billBook(house, mill.bill === house, deal, when.now, site), api.invalidate);
   }
   const piece = (q) => `${q.thick} × ${q.wide}, ${q.long} feet`;
   function deal(what) {
@@ -225,6 +227,10 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     closeManual();
     keep();
     if (what === "pile") return toPile();
+    if (["send", "house", "finish", "crew"].includes(what)) {
+      if (what === "house" || what === "finish") leave(true);
+      site?.act(what);
+    }
     api.changed();
   }
   // The rest of the lot takes the crew some days, and the date moves on with them. Not for
@@ -425,7 +431,8 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
 
   const sounds = (dt, far) => model?.ready && voices.update(mill, model.places, model.group.matrixWorld, dt, clock, { far, at: at?.id ?? null });
   return {
-    mill, take, leave, key,
+    mill, take, leave, key, paper, keep, bill: house,
+    set site(value) { site = value; },
     get model() { return model; },
     get aboard() { return at; },
     // Whether something moves in every frame, so that the walk need not hurry on its account.
