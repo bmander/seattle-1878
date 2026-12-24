@@ -13,7 +13,7 @@ The camera had been fitted to six marks on the hill, all more than 200 m away, a
 Late in 1890, most likely November or early December.
 
 * The Fire Department Headquarters, opened on 1 November 1890, shows its belfry below the tanks of the Coppins Water Works.
-* The Hinckley Block carries the camera. [PCAD](https://pcad.lib.washington.edu/building/4635) dates it to 1890 and 1891. That page is known here only from a search result and has not been read.
+* The Hinckley Block carries the camera. [PCAD](https://pcad.lib.washington.edu/building/4635) gives its construction as 1890 to 1891, with the design begun in 1889. The camera needs the walls up to the roof, not the building finished.
 * The lot from 314 to 324 Columbia is empty behind a fence. Koch draws the first of its houses in December 1890.
 * The trees are bare.
 
