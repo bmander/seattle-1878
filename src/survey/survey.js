@@ -3,7 +3,7 @@ import { views as photos } from "./controls.js";
 import { evidence, seenIn } from "./buildings.js";
 import stacy from "../../public/survey/stacy/views.json" with { type: "json" };
 import { dates } from "./researchPanel.js";
-import { words } from "../timeline.js";
+import { about } from "../time.js";
 import {views as roofViews} from "../../public/survey/main-roofs.json";
 import {views as baseStackViews} from "../../public/survey/chimney.json";
 const $ = (id) => document.getElementById(id);
@@ -615,9 +615,9 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     document.querySelector(".scaleNote").textContent=q.credit
       ? "Local errors use the original scan pixels. These same roof and porch points guided the fit."
       : "Control errors use a 900 px image width. Zoom and drag to compare details.";
-    // When the picture was taken, and the month in which the model stands beside it.
-    const known = dates(q), stands = q.when ? words(q.when.best) : "";
-    $("pn").textContent = q.letter + "   /   " + known + (stands && stands !== known ? " · town of " + stands : "");
+    // When the picture was taken. Of a range of years, also the one that the model beside it shows.
+    const known = dates(q), model = known.includes("–") ? " · model shows " + about(q.when.best) : "";
+    $("pn").textContent = q.letter + "   /   " + known + model;
     $("occlusion").hidden = !opens(q);
     $("hideLabel").textContent = q.j === 10 ? "Hide cupola frame and campus trees" : q.near ? "Clear what stands at the camera"
       : q.j === 66 ? "Cut away the opposite shop" : q.j === 27 ? "Hide the grocery block" : "Clear foreground";

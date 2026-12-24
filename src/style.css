@@ -1212,7 +1212,7 @@ a {
   #survey {--top:105px;--bottom:82px}
   #survey #exit,#survey #inspect {font-size:12px;gap:4px;padding:0 10px;min-height:38px}
   .photoBar {grid-template-columns:auto 1fr auto;gap:6px}
-  #pn {font-size:10px;letter-spacing:.7px}
+  #pn {font-size:10px;letter-spacing:.7px;text-wrap:balance}
   #survey .photoTitle h2 {font-size:19px}
   #survey #blender {padding:0 13px;gap:8px}
 }
