@@ -7,6 +7,8 @@ import { M, SQUARE, drape, middle, FROM } from "./plan.js";
 const { min, max, abs, hypot, floor, ceil, round, PI } = Math;
 // Paints of timbers and posts.
 export const P = { wood: 0, pile: 1, iron: 2, pole: 3, tie: 4, rail: 5, lamp: 6, glass: 7, white: 8, fence: 9, stump: 10, steel: 11 };
+// Heights of the fences by their kind, see pack.js. The shader has them too.
+export const FENCES = { 2: 1.02, 3: 1.55, 4: 1.4, 5: 2.3 };
 const chance = (a, b, c = 0) => {
   const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
   return s - floor(s);
@@ -156,6 +158,15 @@ export function* steps(square, plan) {
     };
     return { across: more(across, box[0], box[2]), along: more(along, box[1], box[3]), corners };
   };
+  // The banks of a yard, in steps of a metre and along its rim.
+  const banks = (seams) => ([l, b, r, t]) => {
+    const lines = (list, from, to) => {
+      const out = list.filter((v) => v > from && v < to);
+      for (let v = ceil(from); v < to; v++) if (!out.some((w) => abs(w - v) < 0.05)) out.push(v);
+      return [...new Set(out)].sort((p, q) => p - q);
+    };
+    return { across: lines(seams.x, l, r), along: lines(seams.y, b, t), corners: null };
+  };
   const inside = (poly) => slice(slice([poly], [west, west + SQUARE], 0), [south, south + SQUARE], 1).filter((p) => {
     const [x, y] = middle(p);
     return x >= west && x < west + SQUARE && y >= south && y < south + SQUARE;
@@ -174,8 +185,8 @@ export function* steps(square, plan) {
       const { start, end } = piece;
       for (const part of inside(piece.poly)) {
         // A deck and a street at a height of its own over the bay are flat.
-        const level = zone.body || (zone.way.level !== null && !zone.way.ties.length && clear(zone, part));
-        for (const cell of level ? [part] : drape(part, zone.way && plan.curved(zone.way) ? closer : ground.lines)) {
+        const level = zone.body ? !zone.bank : (zone.way.level !== null && !zone.way.ties.length && clear(zone, part));
+        for (const cell of level ? [part] : drape(part, zone.bank ? banks(zone.bank) : zone.way && plan.curved(zone.way) ? closer : ground.lines)) {
           if (area(cell) < 2e-4) continue;
           const n = cell.length / 3, first = faces.count, look = [mat, floor(min(255, (zone.half ?? 0) * 8)), 0, seed], top = [];
           for (let i = 0; i < cell.length; i += 3) {
@@ -347,7 +358,7 @@ export function* steps(square, plan) {
     };
     const own = level(m, (from + to) / 2);
     for (const { start, end, found } of plan.phases(m[0], m[1], max(track.start, FROM), track.end, (z) => z.kind === "road" || z.kind === "deck" || z.kind === "cross")) {
-      const paved = found && !["walk", "track", "fill"].includes(found.zone.kind) && (own === null || abs(found.z - own) < 0.8);
+      const paved = found && !["walk", "track", "fill", "yard"].includes(found.zone.kind) && (own === null || abs(found.z - own) < 0.8);
       if (paved) {
         // Rails in the street, with planks between them.
         const w = wide / 2 + 0.42, corners = [across(a, -w), across(b, -w), across(b, w), across(a, w)];
@@ -488,7 +499,7 @@ export function* steps(square, plan) {
   // What yards.js planted and fenced.
   for (const [kind, x, y, a, b, start, end] of square.yards) {
     yield;
-    const at = (p, q) => ground.ground(p, q);
+    const at = (p, q) => plan.earth(p, q, max(start, FROM) + 0.01);
     const z = at(x, y);
     if (z === null) continue;
     if (kind < 2) {
@@ -497,11 +508,16 @@ export function* steps(square, plan) {
       if (!kind && a > 2.5) post(x, y, z - 0.2, z + a * 0.42, 0.05 + a * 0.011, P.stump, start, end);
     } else {
       // A fence from a point to another, two rails and its boards as one face.
-      const l = hypot(a - x, b - y), n = max(1, ceil(l / 5)), tall = kind === 2 ? 1.02 : 1.55, look = [kind === 2 ? M.wall : M.wall, kind === 2 ? 2 : 3, 0, floor(chance(x, y) * 250)];
+      const l = hypot(a - x, b - y), n = max(1, ceil(l / 5)), tall = FENCES[kind], look = [M.wall, kind, 0, floor(chance(x, y) * 250)];
       for (let k = 0; k < n; k++) {
         const p = [x + ((a - x) * k) / n, y + ((b - y) * k) / n], q = [x + ((a - x) * (k + 1)) / n, y + ((b - y) * (k + 1)) / n], zp = at(...p), zq = at(...q);
         if (zp === null || zq === null) continue;
         quad([...p, zp], [...q, zq], [...q, zq + tall], [...p, zp + tall], [[(l * k) / n, tall], [(l * (k + 1)) / n, tall], [(l * (k + 1)) / n, 0], [(l * k) / n, 0]], look, start, end);
+      }
+      // The posts of the high boards stand on the right of the line.
+      if (kind === 5) for (let k = 0, m = round(l / 2.4); k <= m; k++) {
+        const p = x + ((a - x) * k) / m + ((b - y) / l) * 0.08, q = y + ((b - y) * k) / m - ((a - x) / l) * 0.08, foot = at(p, q);
+        if (foot !== null) beam([p, q, foot - 0.1], [p, q, foot + tall - 0.12], 0.12, 0.12, P.fence, start, end, "mid");
       }
     }
   }
