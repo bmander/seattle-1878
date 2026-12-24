@@ -435,7 +435,7 @@ export class ElectricCar {
     if (this.rheostat > 380) return "The rheostat is glowing. Do not stay on the resistance points.";
     if (v < 0.05) {
       if (this.notch && this.closed && this.push * (this.turn || 1) > 500 && ctl.brake < 0.05 && this.notch >= POINTS - 1) return "She will not move. Look at the grade and the brake.";
-      if (this.room < 1.5) return "This is as far as she goes. Change ends. (Q)";
+      if (this.room < 1.5) return { car: "A car stands ahead. Wait for it.", walker: "Somebody stands on the track. Ring the gong. (Space)" }[this.ahead] ?? "This is as far as she goes. Change ends. (Q)";
       if (!this.turn) return "Put the reversing handle ahead. (→)";
       if (this.grade > 0.035 && !this.notch) return "On this hill take the third point first, and then let the brake off. (↑, V)";
       if (this.grade < -0.035 && !this.notch) return "The hill starts her. Ring the gong, and ease the brake. (Space, V)";
@@ -444,7 +444,7 @@ export class ElectricCar {
       return "";
     }
     const room = u > 0 ? this.room : this.roomBehind;
-    if (room < 8 + (v * v) / 0.8 && v > 0.6) return `${room < 3 ? "Stop her!" : `The road ends in ${round(room / 0.9144 / 5) * 5} yards.`} ${this.notch ? "Handle off, and brake. (↓, B)" : "Wind on the brake. (B)"}`;
+    if (room < 8 + (v * v) / 0.8 && v > 0.6) return `${room < 3 ? "Stop her!" : `${{ car: "A car stands", walker: "Somebody stands on the track" }[u > 0 ? this.ahead : this.behind] ?? "The road ends"} in ${round(room / 0.9144 / 5) * 5} yards.`} ${this.notch ? "Handle off, and brake. (↓, B)" : "Wind on the brake. (B)"}`;
     if (u < -0.3 && this.turn > 0) return "She is rolling back! Brake. (B)";
     if (u < -1.5) return "Slowly. The pole is ahead of the car, and will jump.";
     const { route, way } = this;
@@ -496,7 +496,7 @@ export const words = (car, { id }, value) => {
 };
 export const wrecks = {
   track: ["Off the rails", "She took the corner too fast. The flanges climbed the rail, and she went across the street. Shut off well before a corner, and go round it at a walk."],
-  block: ["A hard stop", "She ran into what stood at the end of the road. A hand brake needs time. Shut off early and wind it on before you need it."],
+  block: ["A hard stop", "She ran into what stood in her way. A hand brake needs time. Shut off early and wind it on before you need it."],
   motor: ["A motor has burnt out", "Too much current for too long. The varnish charred, and then the armature went. Do not hold her on a hill with the current, and shut off when you smell her."],
   rheostat: ["The rheostat has burnt through", "The resistance under the floor is for starting. It turns current into heat, and it has melted. Pass over the first points in a few seconds."],
 };
