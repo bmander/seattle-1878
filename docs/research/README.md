@@ -20,6 +20,9 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The Denny residence near Union](denny-residence.md)
 - [The beach below Front Street](beach-below-front.md)
 - [Houses below the Central School, 1887](below-the-school.md)
+- [The edges of the valley in photograph BY](valley-edges.md)
+- [The middle of the valley](valley-middle.md)
+- [The valley north of Pike Street](valley-north.md)
 - [Third Avenue schoolhouse](third-avenue-school.md)
 
 ## Seneca to Marion
