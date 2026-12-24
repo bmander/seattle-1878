@@ -6,7 +6,7 @@ import { both, mix, rope, spar, toned } from "./kit.js";
 
 const { PI, cos, sin } = Math;
 const order = (a, b) => (a < b ? [a, b] : [b, a]);
-function wheel(b, s, l, r, fine, paint = "red") {
+export function wheel(b, s, l, r, fine, paint = "red") {
   const n = fine ? 22 : 10, arms = fine ? (r > 0.5 ? 14 : 12) : 6, t = 0.028;
   const tyre = [[0, r], [1, r], [1, r - 0.07], [0, r - 0.07], [0, r]];
   b.turned(paint, [s, l - t, r], [s, l + t, r], tyre, n);

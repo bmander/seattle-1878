@@ -56,6 +56,8 @@ const paints = {
   slate: [[0.045, 0.048, 0.055], 0.42], marble: [[0.55, 0.54, 0.5], 0.4], porcelain: [[0.62, 0.6, 0.54], 0.5], lime: [[0.5, 0.48, 0.42], 0.01, 2],
   winding: [[0.13, 0.045, 0.022], 0.4, 2], rubber: [[0.03, 0.026, 0.024], 0.3], firebrick: [[0.36, 0.22, 0.12], 0.01, 2], ashes: [[0.2, 0.19, 0.18], 0, 2],
   matched: [[0.3, 0.19, 0.1], 0.12, 1], drab: [[0.17, 0.165, 0.13], 0.2],
+  // The coats of two horses, their manes and legs, and their hooves.
+  bay: [[0.15, 0.062, 0.03], 0.22], brown: [[0.075, 0.04, 0.026], 0.24], mane: [[0.02, 0.016, 0.015], 0.1], hoof: [[0.07, 0.06, 0.05], 0.1],
 };
 const names = Object.keys(paints), number = Object.fromEntries(names.map((name, i) => [name, i]));
 const palette = names.map((name) => new T.Vector4(...paints[name][0], paints[name][1] + 2 * (paints[name][2] ?? 0)));

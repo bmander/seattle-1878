@@ -15,7 +15,7 @@ export function billPages(bill, taken, now = WALK, site = null) {
     : taken ? `<strong>In the saws.</strong> ${done} of ${lines.length} sizes are done. The mill saws a few pieces of each while you are here, and the crew sees to the rest of the lot.`
     : started ? `<strong>Laid aside.</strong> ${done} of ${lines.length} sizes are done.`
     : `The mill saws a few pieces of each size while you are here, and the crew sees to the rest of the lot. Taking it moves the date to ${day(decimal(data.ordered))}.`;
-  const gone = job.gone(job.hauled), away = gone.reduce((a, b) => a + b, 0);
+  const gone = job.gone(job.hauled + job.carried), away = gone.reduce((a, b) => a + b, 0);
   const yard = !stacked.length ? "" : away === bill.pieces ? "The wagons have taken all of it to the lot." : away ? `${number(away)} pieces have gone to the lot, ${number(tallied - away)} lie on the wharf, at the east end of the mill.` : tallied === bill.pieces ? `All of it lies on the wharf, at the east end of the mill, sorted by size.` : `${number(tallied)} of ${number(bill.pieces)} pieces lie on the wharf, at the east end of the mill.`;
   const acts = !next ? "" : taken ? button("rest", "Leave the rest to the crew") + button("aside", "Lay it aside") : button("take", started ? "Go on with it" : "Take the order");
   const see = tallied > away ? button("pile", "Go to the pile") : "";
@@ -29,7 +29,8 @@ export function billPages(bill, taken, now = WALK, site = null) {
     : !job.sent ? `The foundation is set. ${tallied === bill.pieces ? "The lumber" : "What there is of the lumber"} can go up the hill to it, in ${job.loads.length} loads when it is all there.`
     : `${job.hauled} of ${job.loads.length} loads are there. ${reason(job) ? `<strong>Waiting.</strong> ${reason(job)}` : `The carpenters are at the ${stage.name}. They go on while you are there, and E beside the house gives you the hammer.`}`;
   const deeds = [
-    !job.sent && stacked.length ? button("send", "Send the wagons") : "",
+    stacked.length && (!job.sent || job.driven) && job.hauled < job.loads.length ? button("send", job.driven ? "Leave the hauling to the crew" : "Send the wagons") : "",
+    stacked.length && job.hauled < job.loads.length && !job.driven ? button("drive", "Drive a load yourself") : "",
     stacked.length ? button("house", "Go to the lot") : "",
     job.sent && !job.done ? button("finish", "Leave the rest to the crew") : "",
     site?.mine && !job.done ? button("crew", "Give back the hammer") : "",

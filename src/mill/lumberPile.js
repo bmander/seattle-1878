@@ -11,7 +11,8 @@ const { floor, max, min } = Math;
 const WEST = 70.2, EAST = 72.8, WIDE = 48 * inch;
 export const LANE = [WEST, EAST];
 export const stacks = [
-  { name: "timbers", at: [EAST, 14.2], way: 1, takes: (q) => q.thick > 2 },
+  // The longest lie farther back, so that a team can swing round them out of the lane.
+  { name: "timbers", at: [EAST + 2.6, 14.2], way: 1, takes: (q) => q.thick > 2 },
   { name: "joists", at: [EAST, 7.9], way: 1, takes: (q) => q.thick === 2 && q.wide > 6 },
   { name: "studs", at: [WEST, 7.9], way: -1, takes: (q) => q.thick === 2 && q.wide < 6 },
   { name: "rafters", at: [EAST, 10], way: 1, takes: (q) => q.thick === 2 },

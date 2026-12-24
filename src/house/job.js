@@ -27,12 +27,12 @@ const deeds = {
 };
 
 // Why the work stands still, for the carpenters and for the paper.
-export function reason({ bill, waits, missing }) {
+export function reason({ bill, waits, missing, driven }) {
   if (waits === "wagons") return "The lumber is still on the wharf. Somebody has to send the wagons.";
   if (waits === "works") return `The windows and doors are missing. The list for ${bill.data.works.name} has not gone out.`;
   if (waits !== "lumber") return "";
   const [q] = missing;
-  return q ? `The mill has not sawn the ${q.thick} × ${q.wide} of ${q.long} feet yet.` : "The next wagon is on its way.";
+  return q ? `The mill has not sawn the ${q.thick} × ${q.wide} of ${q.long} feet yet.` : driven ? "The wagon is yours, and nobody else brings the next load." : "The next wagon is on its way.";
 }
 
 export class Job {
@@ -42,6 +42,8 @@ export class Job {
     this.sent = false; // whether the wagons have been sent for
     this.hauled = 0; // loads at the lot
     this.up = 0; // items of the order of work that are done
+    this.carried = 0; // loads on the wagon of a visitor. They come after those at the lot
+    this.driven = false; // whether a visitor has the wagon
     this.total = order.length;
     this.stages = data.stages;
     this.dates = { ordered: decimal(data.ordered), sawn: decimal(data.sawn), haul: decimal(site.haul), frame: decimal(site.frame), until: site.until, ready: decimal(data.works.ready) };
@@ -78,7 +80,9 @@ export class Job {
   // --- What has to be waited for. ---
   get done() { return this.up === this.total; }
   // The next load can go when all that belongs on it lies on the wharf.
-  get loading() { return this.sent && this.hauled < this.loads.length && [...this.loads[this.hauled].lines].every((i) => this.bill.stacked.includes(i)); }
+  get loading() { return this.sent && this.ready(0); }
+  // The same for the load after so many others.
+  ready(n) { const load = this.loads[this.hauled + n]; return !!load && [...load.lines].every((i) => this.bill.stacked.includes(i)); }
   get waits() {
     if (this.done) return "done";
     if (!this.sent) return "wagons";
@@ -108,8 +112,10 @@ export class Job {
 
   // --- What is to be seen on a date. ---
   shown(year) {
-    if (year < this.dates.ordered - 4 * DAY || year >= this.dates.until) return { hauled: 0, up: 0 };
-    return { hauled: min(this.hauled, upTo(this.loadDays, year + EPS)), up: min(this.up, upTo(this.days, year + EPS)) };
+    if (year < this.dates.ordered - 4 * DAY || year >= this.dates.until) return { hauled: 0, up: 0, taken: 0 };
+    const hauled = min(this.hauled, upTo(this.loadDays, year + EPS));
+    // taken counts what has left the wharf, with what is under way.
+    return { hauled, taken: hauled + (hauled === this.hauled ? this.carried : 0), up: min(this.up, upTo(this.days, year + EPS)) };
   }
   // Pieces at the lot that nobody has cut yet, by the lines of the bill.
   stock({ hauled, up }) {
@@ -129,7 +135,7 @@ export class Job {
     this.sent = kept?.sent === true;
     // Nothing that could not have happened.
     const { hauled, up } = this.sent ? { hauled: whole(kept.hauled, this.loads.length), up: whole(kept.up, this.total) } : { hauled: 0, up: 0 };
-    this.hauled = this.up = 0;
+    this.hauled = this.up = this.carried = 0;
     while (this.hauled < hauled && this.haul());
     while (this.up < up && this.build());
   }

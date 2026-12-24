@@ -15,6 +15,7 @@ const EPS = DAY * 0.3;
 const count = (n) => n.toLocaleString("en-US");
 export function building({ viewer, terrain, pose, reducedMotion, api }, mill) {
   const { bill } = mill, { job } = bill, { site } = bill.data;
+  let wagon = null; // for whoever wants to drive it, see hauling.js
   let model = null, mine = false, hurry = false, credit = 0, wait = 0, clock = 0, tick = 0, asked = 0, notice = null, told = null, busy = false;
 
   const beside = (s, l, [s0, s1, l0, l1]) => hypot(max(0, s0 - s, s - s1), max(0, l0 - l, l - l1));
@@ -31,7 +32,8 @@ export function building({ viewer, terrain, pose, reducedMotion, api }, mill) {
   };
 
   function say(text, hold = 6) {
-    notice = text ? { text, until: clock + hold } : null;
+    // On the seat of the wagon one listens to the horses.
+    notice = text && !wagon?.aboard ? { text, until: clock + hold } : null;
     word();
   }
   const word = () => crewWord(say, notice && notice.until > clock ? notice.text : "");
@@ -53,7 +55,7 @@ export function building({ viewer, terrain, pose, reducedMotion, api }, mill) {
     busy = false;
     // Somebody looks at an earlier day. Nothing new can happen there.
     if (seen.up < job.up || seen.hauled < job.hauled) { hurry = false; return; }
-    const load = job.nextLoad, item = mine ? null : job.nextItem;
+    const load = wagon?.mine ? null : job.nextLoad, item = mine ? null : job.nextItem;
     if (load !== null && load <= year + EPS) {
       if ((wait += dt) >= LOAD || hurry) {
         wait = 0;
@@ -101,7 +103,12 @@ export function building({ viewer, terrain, pose, reducedMotion, api }, mill) {
     api.changed();
   }
   function act(what) {
+    if (what === "drive") {
+      wagon.begin();
+      return mill.keep();
+    }
     if (what === "send" || what === "finish") {
+      wagon?.give();
       job.sent = true;
       if (when.now < job.dates.haul || when.now >= job.dates.until) when.set(job.latest);
     }
@@ -129,6 +136,8 @@ export function building({ viewer, terrain, pose, reducedMotion, api }, mill) {
   return {
     act,
     get mine() { return mine; },
+    get wagon() { return wagon; },
+    set wagon(value) { wagon = value; },
     get model() { return model; },
     get lively() { return busy || !!model?.aloft; },
     // Held down, E goes on nailing.

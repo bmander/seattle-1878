@@ -63,11 +63,11 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     const heap = model.parts.pile;
     if (!heap) return false;
     // What was stacked on an earlier visit lies there already.
-    const { hauled } = house.job.shown(when.now), gone = house.job.gone(hauled);
+    const { taken } = house.job.shown(when.now), gone = house.job.gone(taken);
     const changed = heap.stand(house, when.now > ordered - DAYS, dt, atOnce || old, gone);
     old = false;
     if (!changed) return false;
-    const here = heap.here, now = [hauled, ...here].join();
+    const here = heap.here, now = [taken, ...here].join();
     if (lots !== (lots = now)) stood = footprints(lay(house.lines, house.stacked, { count: (i) => house.lines[i].lot - gone[i] }), (line) => here.has(line));
     return true;
   }
@@ -227,8 +227,8 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     closeManual();
     keep();
     if (what === "pile") return toPile();
-    if (["send", "house", "finish", "crew"].includes(what)) {
-      if (what === "house" || what === "finish") leave(true);
+    if (["send", "drive", "house", "finish", "crew"].includes(what)) {
+      if (what === "house" || what === "finish" || what === "drive") leave(true);
       site?.act(what);
     }
     api.changed();
