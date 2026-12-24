@@ -1,8 +1,8 @@
 [
  {"id": "P1", "at": [2875, 3207], "what": "shop, gable roof behind a false front, facing Front from the west", "is": "S800"},
  {"id": "P2", "at": [2835, 3237], "what": "low shed with a false front beside the coal railway", "is": "S801"},
- {"id": "P3", "at": [2905, 3233], "what": "gable house with a false front beside the coal railway", "is": "S802"},
- {"id": "P4", "at": [2945, 3279], "what": "large two storey gable building, false front on Front", "is": "S803", "why": "West of Front the print has no street corner to tie it, and every shore building placed from a photograph lies east of where the print would put it. Glover draws this building on Front itself, so it is set on the west side of the street."},
+ {"id": "P3", "at": [2905, 3233], "what": "gable house with a false front beside the coal railway", "is": "S802", "why": "Its place is taken from Peterson’s view of 1878 and the view from the water of about 1881, which show the false front on the north side of Pike."},
+ {"id": "P4", "at": [2945, 3279], "what": "large two storey gable building, false front on Front", "is": "S803", "why": "West of Front the print has no street corner to tie it, and every shore building placed from a photograph lies east of where the print would put it. Peterson’s view of 1878 gives the line of a dark gable here, and the track in the print keeps it to the south side."},
  {"id": "P5", "at": [3030, 3253], "what": "shop with a false front on Front, porch behind", "is": "S804"},
  {"id": "P6", "at": [3080, 3251], "what": "shop with a false front on Front, lean-to behind", "is": "S805"},
  {"id": "P7", "at": [3125, 3263], "what": "low gable house", "is": "S806"},
