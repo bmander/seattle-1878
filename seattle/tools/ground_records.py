@@ -1,4 +1,4 @@
-"""Checks streets.json, carlines.json, corners.json, cleared.json and yards.json.
+"""Checks streets.json, carlines.json, fences.json, corners.json, cleared.json and yards.json.
 
     python3 -m seattle.tools.ground_records          the checks
     python3 -m seattle.tools.ground_records --list   the houses of 1893 that stand in a street
@@ -14,7 +14,7 @@ from seattle.paths import DATA
 
 HERE = DATA/'later/ground'
 KNOWN = json.loads((HERE/'instreet.json').read_text())
-KINDS = {'street', 'rail', 'deck', 'cleared', 'forest', 'park', 'cemetery', 'orchard', 'water', 'yard', 'fence'}
+KINDS = {'street', 'rail', 'deck', 'cleared', 'forest', 'park', 'cemetery', 'orchard', 'water', 'yard', 'fence', 'board fence'}
 
 
 def bounds(r, bad):
@@ -67,7 +67,7 @@ def standing(streets):
 
 def main():
     bad, ids = [], set()
-    files = {n: json.loads((HERE/f'{n}.json').read_text()) for n in ('streets', 'carlines', 'cleared', 'yards')}
+    files = {n: json.loads((HERE/f'{n}.json').read_text()) for n in ('streets', 'carlines', 'fences', 'cleared', 'yards')}
     for rows in files.values():
         for r in rows:
             if r['id'] in ids:
@@ -88,6 +88,9 @@ def main():
             bad.append(f"{r['id']}: replaces {r['was']}, which is not here")
         if r['surface'] not in ('plank', 'dirt', 'brick', 'path') or not 5 <= r['width'] <= 31 or len(r['walks']) != 2:
             bad.append(f"{r['id']}: surface, width or walks")
+    for r in files['fences']:
+        if not isinstance(r.get('level'), (int, float, list)) and not r.get('height'):
+            bad.append(f"{r['id']}: neither level nor height")
     for c in json.loads((HERE/'corners.json').read_text()):
         if len(c) != 5 or abs(-55+float(c[4])*.3048-c[2]) > 7:
             bad.append(f'corner {c}')

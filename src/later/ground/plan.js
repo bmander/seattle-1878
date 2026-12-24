@@ -101,7 +101,7 @@ export function plan(records, ground) {
       });
     } else if (record.kind === "rail" && record.line?.length > 1) {
       for (const track of rails(record)) tracks.push(Object.assign(track, { record, start, end, level: record.level ?? null }));
-    } else if (["wall", "pole line"].includes(record.kind) && record.line?.length > 1)
+    } else if (["wall", "board fence", "pole line"].includes(record.kind) && record.line?.length > 1)
       others.push(Object.assign(new Way(record.line), { record, start, end, level: record.level ?? null }));
   }
   // A deck or a fill as triangles or, if it is convex, in one piece.

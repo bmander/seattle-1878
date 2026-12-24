@@ -229,3 +229,17 @@ assert(SEA === -54.65);
   assert.equal(region({ x: 500, y: 7500 }, null, 1891), "Ballard");
   assert.equal(region({ x: 760, y: 1640 }, null, 1891), "Lake Union");
 }
+
+// The board fence of CK stands along the walk, with its top as measured.
+{
+  const fences = plan.others.filter((f) => f.record.kind === "board fence"), at = 1884.95;
+  for (const { record, start, end } of fences.filter((f) => f.record.id.startsWith("F-second"))) {
+    assert(start <= at && at < end, record.id + " stands in CK");
+    record.line.forEach(([x, y], i) => {
+      const found = plan.top(x, y, at), high = record.level[i] - found?.z;
+      assert(found?.zone.kind === "walk" && high > 0.8 && high < 2.4, `${record.id} is ${high} m high at ${y}`);
+    });
+  }
+  const made = new Map([...squares(plan).values()].filter((s) => s.fences.length).map((s) => [s, build(s, plan)]));
+  assert(made.size && [...made.values()].every((m) => m.faces.count > 0), "The boards are drawn");
+}

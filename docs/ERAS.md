@@ -140,10 +140,11 @@ the records side by side.
     {"id": "C-first-hill", "kind": "cleared", "outline": […], …}
 
 Kinds: street (surface plank, dirt, brick, path), deck, rail (`gauge` standard, narrow, cable,
-electric), wall, fill, yard, fence, cleared, water, pole line. `level` is a number, or a list with one
+electric), wall, fill, yard, fence, board fence, cleared, water, pole line. `level` is a number, or a list with one
 height for each point of the line. Without it the thing lies on the ground. A yard is cut and
 filled to its `level`, and its `bank` says how many metres its slopes run for each metre of height. A fence has a `style`, pickets
-or boards.
+or boards. A board fence is measured: `level` or `height` is its top, `foot` the gap below the boards, and its rails are to the
+left of the line.
 
 ## Working on a part
 
