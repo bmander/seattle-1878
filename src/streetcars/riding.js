@@ -1,7 +1,7 @@
 import * as T from "three";
 import { beckon, code, crewWord, gaugeRow, hands, make, panelRows } from "../machinery/hands.js";
 import { closeManual, openBook } from "../machinery/manual.js";
-import { shift, stepDown } from "../machinery/seat.js";
+import { floorAt, shift, stepDown } from "../machinery/seat.js";
 import { clamp, wrap } from "../maths.js";
 import { when } from "../time.js";
 import { builds } from "./builds.js";
@@ -257,7 +257,7 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     if (turn || nod) api.rotate(pose.yaw + turn * dt * 1.5, clamp(pose.pitch + nod * dt, -1.3, 1.32));
     // A car on a short base nods over its rail joints.
     const rough = reducedMotion.matches ? 0 : min(1, abs(m.v) / 6), t = m.s;
-    eye.set(seat[0], cab.floor + 1.67 + rough * (0.005 * sin(t * 1.03) + 0.003 * sin(t * 2.7)), -seat[1] + rough * 0.009 * sin(t * 0.61));
+    eye.set(seat[0], floorAt(cab, seat[0]) + 1.67 + rough * (0.005 * sin(t * 1.03) + 0.003 * sin(t * 2.7)), -seat[1] + rough * 0.009 * sin(t * 0.61));
     eye.applyMatrix4(body.matrixWorld);
     Object.assign(pose, { x: eye.x, y: -eye.z, z: eye.y - 1.67 });
   }

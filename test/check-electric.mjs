@@ -1,6 +1,7 @@
 // Tests of the electric street cars: the machine on the real grades of its lines, each
 // way of going wrong, the voice, the platform and the rule book.
 //   node test/check-electric.mjs [word of a check] [-v]
+import { floorAt, shift } from "../src/machinery/seat.js";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { cars, lines, routeOn } from "./streetcar-routes.mjs";
@@ -384,6 +385,26 @@ const pen = new Proxy({}, { get: (o, k) => o[k] ?? (() => new Proxy({ width: 10 
 globalThis.document ??= { createElement: () => ({ width: 1, height: 1, style: {}, getContext: () => pen }) };
 const { buildElectric } = await import("../src/streetcars/electricModel.js");
 const triangles = (group) => { let n = 0; group.traverseVisible((m) => { if (m.geometry) n += ((m.geometry.index ?? m.geometry.attributes.position).count / 3) * (m.count ?? 1); }); return n; };
+
+// On foot from one platform to the other: between the benches, never through them.
+await check("one walks through the aisle", () => {
+  for (const spec of specs) {
+    const { cab } = buildElectric(spec), { aisle } = cab, walk = (seat, key, a, n = 900) => {
+      for (let i = 0; i < n; i++) {
+        seat = shift(seat, new Set([key]), a, 1 / 30, cab);
+        assert(!(seat[0] > aisle.back && seat[0] < aisle.front) || abs(seat[1]) <= aisle.half + 1e-9, `${spec.key} stands in a bench at ${seat}`);
+      }
+      return seat;
+    };
+    const rear = walk([cab.eye[0], 0], "s", 0);
+    assert(rear[0] < aisle.back, `${spec.key}: gets only to ${rear}`);
+    assert(walk(rear, "w", 0)[0] > aisle.front, `${spec.key}: does not come back`);
+    assert(walk([cab.eye[0], aisle.half + 0.15], "s", 0)[0] >= aisle.front, `${spec.key}: walks into a bench`);
+    walk([0, 0], "a", 0);
+    assert.equal(floorAt(cab, 0), aisle.floor);
+    assert.equal(floorAt(cab, cab.eye[0]), cab.floor);
+  }
+});
 
 await check("controls and platform", () => {
   const taken = ["w", "a", "s", "d", "h", "f", "0", "1", "2", "3", "4", "5", "6", "7", "8"];

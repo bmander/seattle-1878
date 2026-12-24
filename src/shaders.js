@@ -16,13 +16,13 @@ void main(){
  at=vec3(position.x,-position.z,position.y);
  gl_Position=projectionMatrix*viewMatrix*vec4(position.x,at.z,position.z,1.);
  // What does not stand at this date shrinks to a point outside the picture.
- if(!standing(owner,props.x))gl_Position=vec4(2.,2.,2.,1.);
+ if(!standing(owner))gl_Position=vec4(2.,2.,2.,1.);
 }`;
 export const fragment = `
 varying vec4 props;
 varying vec3 at;
 uniform int view;
-uniform bool yardLater,yardStore,cutaway,grocery,plummerCut,hillCut,schoolCut,bankAO,earlyMill,acrossLivery;
+uniform bool grocery,schoolCut,lowBank,earlyMill;
 uniform float streetCut, seaTime;
 uniform float visibility;
 uniform sampler2D pine,hardwood;
@@ -48,41 +48,28 @@ void main(){
  vec3 v=eye-at;
  float depth=length(v);
  int k=int(props.x+.5);
- // Marks for parts that not every view has. 64: built after 1879, with two
- // older uses, the corner grocery and the trees at the Plummer fence. 128: gone
- // by 1880, or the west shops of Front that E looks through. 192: on the bay and
- // the railways, in the walk only. Inland it is the later Mill frontage.
+ // The lives in the vertex shader say what stands at a date, in a photograph as in
+ // the walk. Of the marks of eras.py two still count: 64 at the corner grocery, which
+ // stands around the camera of H, and 192 on the bay, for ships in the walk only.
  bool grocer=at.x> -340. && at.x< -300. && at.y> -650. && at.y< -610.;
- bool fence=at.x> -425. && at.x< -405. && at.y> -879. && at.y< -860.;
- bool westShops=at.x> -345. && at.x< -315. && at.y> -560. && at.y< -480.;
  bool bay=at.x< -380. || at.y< -900. || at.y>420.;
  // The ships of W show in the walk and in W. All others show in the walk only.
  bool inW=at.x< -725. && at.x> -790. && at.y> -652. && at.y< -560. || at.x> -480. && at.x< -412. && at.y> -115. && at.y< -78.;
- if(k>=192){if(bay ? view>(inW ? 1 : 0) : at.y >= -550. && hillCut)discard;k-=192;}
- else if(k>=128){if(westShops ? cutaway : yardLater)discard; k-=128;}
+ if(k>=192){if(bay && view>(inW ? 1 : 0))discard;k-=192;}
+ else if(k>=128)k-=128;
  else if(k>=64){
-   // A store on the shore stands only in AQ of 1883.
-   bool store=at.x< -552. && at.y< -860. && at.y> -884.;
-   if(grocer ? grocery : fence ? plummerCut : store ? !yardStore : !yardLater)discard;
+   if(grocer && grocery)discard;
    k-=64;
  }
- // Only the boards and steps immediately at the bank change in AO.
+ // The boards and steps immediately at the bank, before they were raised.
  if(k>=56 && k<=61){
-   if((k>=59)!=bankAO)discard;
+   if((k>=59)!=lowBank)discard;
    k=(k==56||k==59)?16:(k==58?5:(k==60?2:22));
  }
  // Earlier downtown stations. Clip buildings without slicing the earth or piers.
  if(streetCut>0. && depth<streetCut && k!=41 && k!=43 && k!=45){
    bool retainingWall = k==22 && abs(at.x+325.)<.05 && at.y< -220.;
-   if(!retainingWall && !(bankAO && k==46))discard;
- }
- // AV predates the high Brunswick and the group in the foreground
- // of P. Cut at the block edges so the street surface stays continuous.
- if(acrossLivery && k!=41 && k!=43 && k!=45 && k!=46 && k!=63){
-   vec2 d=at.xy-vec2(-361.81,-586.67);
-   vec2 p=vec2(dot(d,vec2(.843391,-.5373)),dot(d,vec2(.5373,.843391)));
-   if((p.x>4. && p.x<44. && p.y< -94. && p.y> -236.) ||
-      (p.x>53. && p.x<140. && p.y< -48. && p.y> -145.))discard;
+   if(!retainingWall && !(lowBank && k==46))discard;
  }
  // AD school study. Preserve the terrain so the base of the wall remains legible.
  if(schoolCut && k!=41 && k!=45 && (at.x < -100. || at.y < -177.5))discard;

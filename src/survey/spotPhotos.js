@@ -1,5 +1,6 @@
 import { Box3, Ray, Vector3 } from "three";
 import { projectPoint, toWorld } from "./photoGeometry.js";
+import { lives } from "../lives.js";
 import sizes from "../../public/survey/thumb/sizes.json" with { type: "json" };
 
 // Test the ground point, independent of where the walker is facing, which
@@ -41,11 +42,11 @@ export function sightlineBlocked(geometries, photo, spot) {
   const eye = new Vector3(spot.x, spot.z+1.67, -spot.y);
   const ray = new Ray(toWorld(photo.cam)).lookAt(eye);
   const far = ray.origin.distanceTo(eye)-.1;
-  // B (56) is older than the high stores on Front that now stand by its camera.
-  const near = ({10:6, 5:12, 13:68, 14:68, 56:64})[photo.j] ?? .15;
+  // B shows the shore over the roof of S077, which the model has a little too high.
+  const near = photo.letter==="B" ? 64 : photo.near ?? .15;
   const a = new Vector3(), b = new Vector3(), c = new Vector3(), hit = new Vector3();
   for (const geo of geometries) {
-    const { position:p, ink } = geo.attributes;
+    const { position:p, ink, owner } = geo.attributes;
     const idx = geo.index, boxes = batches(geo);
     const {start,count} = geo.drawRange;
     const end = Math.min(idx.count,start+count);
@@ -53,10 +54,11 @@ export function sightlineBlocked(geometries, photo, spot) {
       if (!ray.intersectsBox(boxes[i])) continue;
       const stop = Math.min(end,(i+1)*batchSize);
       for (let j=Math.max(start,i*batchSize); j<stop; j+=3) {
-        const u = idx.getX(j), type = ink.getX(u), kind = type%64;
+        const u = idx.getX(j), kind = ink.getX(u)%64;
         // Skip water, foliage cards, distant proxies and alternate bank steps.
         if (kind===45 || (kind>=52 && kind<=55) || (kind>=59 && kind<=61)) continue;
-        if (photo.j===56 && type>=128 && type<192) continue;
+        // Only what stood on the day of the photograph can be in its way.
+        if (owner && !lives.alive(owner.getX(u), photo.when?.best)) continue;
         a.fromBufferAttribute(p,u);
         b.fromBufferAttribute(p,idx.getX(j+1));
         c.fromBufferAttribute(p,idx.getX(j+2));

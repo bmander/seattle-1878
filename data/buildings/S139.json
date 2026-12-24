@@ -1,9 +1,9 @@
 {
- "about": ["San Francisco Store", "Clapboard store with a loft behind a bracketed false front. AN and O name it on the projecting board. In N the board reads Miner's Supplies."],
+ "about": ["San Francisco Store", "Clapboard store with a loft behind a bracketed false front. AN and O name it on the projecting board. In N the board reads Miner's Supplies. The eave of the steep roof is measured in AV of about 1865."],
  "district": "Commercial Street",
  "at": ["wall", "south"],
  "facing": "east",
- "sizes": {"wall": -12.119, "south": -139.346, "wide": 8.69, "floor": -51.525, "crown": -43.366, "proud": 0.802, "ledge": -47.427, "ledgeout": 0.171,
+ "sizes": {"wall": -12.119, "south": -139.346, "wide": 8.69, "floor": -51.525, "crown": -43.366, "eave": -48.47, "proud": 0.802, "ledge": -47.427, "ledgeout": 0.171,
   "sash": 4.446, "sill": -46.589, "high": 1.761, "sashw": 0.866, "head": -47.858, "pier1": 0.684, "pier2": 3.699, "pier3": 5.339, "pier4": 8.125,
   "miner": 5.227, "minerin": 0.073, "minerout": 2.89, "minerlow": -46.322, "minerhigh": -45.239, "store": 5.108, "storein": 0.203, "storeout": 4.0, "storelow": -47.295, "storehigh": -46.731},
  "priors": {"wall": [-12.3, 1], "floor": [-51.4, 0.5], "crown": [-42.9, 1], "proud": [0.7, 0.3], "ledge": [-47.2, 1], "ledgeout": [0.4, 0.3],
@@ -13,8 +13,8 @@
  "touches": {"south": ["S140", "south+wide"]},
  "pieces": {
   "front": {"kind": "walls", "x": [0, "wide"], "y": [0, 0.3], "z": ["floor", "crown-.05"], "paint": 4, "trim": 4},
-  "body": {"kind": "walls", "x": [0, "wide"], "y": [0.3, 18], "z": ["floor", "crown-1.9"], "paint": 4, "trim": 4},
-  "roof": {"kind": "gable", "x": [0, "wide"], "y": [0.3, 18], "eave": "crown-1.9", "ridge": "crown-.5", "over": 0.05},
+  "body": {"kind": "walls", "x": [0, "wide"], "y": [0.3, 18], "z": ["floor", "eave"], "paint": 4, "trim": 4},
+  "roof": {"kind": "gable", "x": [0, "wide"], "y": [0.3, 18], "eave": "eave", "ridge": "crown-.5", "over": 0.05},
   "cornice": {"kind": "cornice", "x": [0, "wide"], "top": "crown", "out": "proud", "high": 0.45, "end": "proud*.5", "brackets": 4, "drop": 1.1},
   "loft": {"kind": "windows", "at": ["sash"], "sill": "sill", "high": "high", "wide": "sashw", "panes": [2, 4]},
   "ledge": {"kind": "cornice", "x": [0, "wide"], "top": "ledge", "out": "ledgeout", "high": 0.3, "end": 0},
@@ -23,7 +23,7 @@
   "store board": {"kind": "sign", "on": ["store", 0, -90], "x": ["storein", "storeout"], "z": ["storelow", "storehigh"], "out": 0, "text": "SAN FRANCISCO STORE", "paint": 4, "post": "floor", "walk": false}
  },
  "footprint": ["body"],
- "guessed": ["Depth of 18 m", "Roof behind the false front", "Which board hung here in 1878: the walk follows N"],
+ "guessed": ["Depth of 18 m, AV shows at least that much", "Which board hung here in 1878: the walk follows N"],
  "points": {"92": "cornice left outer", "91": "cornice right outer"},
  "fit": ["AN", "AJ", "N", "O"],
  "picks": {

@@ -1,5 +1,7 @@
 {
 "walk:front": {"name": "Front Street walk", "start": 1876.9, "why": "Front Street was raised and planked in 1876. The fire took the walk."},
+"tree@-412,-863": {"name": "Street tree", "start": 1868, "end": 1884.2, "why": "One of two trees at the Plummer fence. AX, of 1866 at the latest, has none here. AW shows both. The year of planting is a guess."},
+"tree@-419,-872": {"name": "Street tree", "start": 1868, "end": 1882.74, "why": "One of two trees at the Plummer fence. AX, of 1866 at the latest, has none here. AW shows both. The year of planting is a guess."},
 "wharf:yesler": {"name": "Yesler’s wharf", "part": "yesler-wharf"},
 "street:mill": {"name": "Mill Street and Pioneer Place", "why": "The planks of the street are drawn in every year. How they looked before the 1870s is not known, and they came back after the fire."},
 "wharf:commercial": {"name": "Wharves below Commercial Street", "part": "wharves"},

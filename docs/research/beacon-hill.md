@@ -6,7 +6,7 @@ The hill has three states on one surface.
 
 * **1878, in the walk and in the earlier photographs.** The print of 1878 draws forest down to the shore, with eight houses along the beach road and above it (S1723 to S1730). They stand in small clearings. V shows forest without a gap in this direction, so the trees must have hidden them. The other six buildings of AU (S1720 to S1722 and S1731 to S1733) are in no source of 1878, and the walk leaves them out. The tree tops in V, W and AS lie 40 to 45 m above the ground of the model, so the firs here are 25 to 46 m tall. The railway crosses the flats on the first trestle. W shows it standing, with no line along the shore. AU has its bare piles on the same course. [Shipworm soon destroyed it](https://historylink.org/file/9925).
 * **October 1880.** AS shows the track curving to the shore. AS, AT, AQ and U open with that line, the forest and the eight houses.
-* **AU.** Its church has the enlargement of 1882. The logged slope, the six later buildings, fences and roads appear only when AU is open.
+* **AU.** Its church has the enlargement of 1882. The logged slope, the six later buildings, fences and roads appear from 1882.
 
 `data/grades.json` holds the course of the first trestle. AU and W disagree on the outer bend by up to 40 m, and the course lies between them. The state of the lower slope in 1880 is not modelled: AS shows some houses and clearings there.
 
