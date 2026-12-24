@@ -1,6 +1,6 @@
 import {sites,initial,camera,coverage,projection,transform,world} from "./fitGeometry.js";
 import { views as photos } from "./controls.js";
-import { evidence } from "./buildings.js";
+import { evidence, seenIn } from "./buildings.js";
 import stacy from "../../public/survey/stacy/views.json" with { type: "json" };
 import { dates } from "./researchPanel.js";
 import { words } from "../timeline.js";
@@ -668,8 +668,12 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     show(q,fly);
   }
   function shows(site, i) {
-    const { points, references } = evidence(site);
-    return references.some(r => r.i===i) || points.some(p => p.views.some(v => v.i===i));
+    const known = evidence(site), { points, references } = known;
+    return references.some(r => r.i===i) || points.some(p => p.views.some(v => v.i===i)) || seenIn(site, known).some(v => v.i===i);
+  }
+  // Take up a building that was not there yet when its link opened the photograph.
+  function follow(site) {
+    if (active && !building && !spot && scale===1 && shows(site, idx)) open(idx, selected, false, null, site);
   }
   function close() {
     active = false;
@@ -784,6 +788,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
   return {
     open,
     close,
+    follow,
     retrace,
     related() {
       if (!nearSchool()) return open(idx);

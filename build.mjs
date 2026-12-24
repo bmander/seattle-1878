@@ -7,7 +7,8 @@ import {
   readFileSync as read,
   writeFileSync as write,
 } from "node:fs";
-import { gunzipSync } from "node:zlib";
+import { pathToFileURL } from "node:url";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { marked } from "marked";
 import { camera, sites as fitSites, newDraft, validateDraft } from "./src/survey/fitGeometry.js";
@@ -86,7 +87,26 @@ for (const folder of ["sound", "coast", "survey", "distance"])
 cpSync("data/later/fleet.json", dir + "later/fleet.json");
 
 // Streets, wharves, rails and clearings after 1878, for src/later/ground.js.
-write(dir + "later/ground.gz", packGround());
+const ground = packGround();
+write(dir + "later/ground.gz", ground);
+
+// Which photographs show which building, for the panel of a building. Drawing the town
+// for every camera takes half a minute, so the answer is kept in build/ for as long as
+// the code, the records and the baked files that it comes from stay the same.
+{
+  const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/survey/sightings.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22", plugins: [landmarks] });
+  const key = createHash("sha256").update(text).update(JSON.stringify(later.records)).update(ground);
+  for (const file of ["grounds.bin", "coast/base.bin", "coast/index.gz", "distance/beacon.gz", "distance/shore.gz"]) key.update(read("public/" + file));
+  const name = "build/sightings/" + key.digest("hex").slice(0, 16);
+  if (!existsSync(name + ".gz")) {
+    console.log("Finding the buildings in every photograph…");
+    mkdir("build/sightings", { recursive: true });
+    write(name + ".mjs", text);
+    const { sightings } = await import(pathToFileURL(name + ".mjs"));
+    write(name + ".gz", gzipSync(JSON.stringify(await sightings(later.records, new Uint8Array(gunzipSync(ground)))), { level: 9 }));
+  }
+  copy(name + ".gz", dir + "survey/sightings.gz");
+}
 
 // Share the decoded walking surfaces with the street section. Embed the
 // small schedule so the exported diagram also works independently offline.
