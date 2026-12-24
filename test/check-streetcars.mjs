@@ -1,6 +1,7 @@
 // The street cars on their lines, without a screen: where each stands all its life, that
 // a line runs by its crews for an hour, and what a change of the date does.
 //   node test/check-streetcars.mjs [word of a check] [-v]
+//   node test/check-streetcars.mjs --part=2/4    every fourth check, from the second on
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { heightOn, lines, cars, tracks, routeOn } from "./streetcar-routes.mjs";
@@ -12,11 +13,14 @@ import { model } from "../src/later/fleet/models.js";
 import { alive, FIRE, LAST, span } from "../src/time.js";
 
 const { abs, hypot, max, min, round } = Math;
-const args = process.argv.slice(2), loud = args.includes("-v"), only = args.find((a) => a !== "-v");
+const args = process.argv.slice(2), loud = args.includes("-v"), only = args.find((a) => !a.startsWith("-"));
+const [part, parts] = (args.find((a) => a.startsWith("--part="))?.slice(7) ?? "1/1").split("/").map(Number);
+let asked = 0;
 const began = performance.now(), failures = [], notes = [];
 let count = 0;
 async function check(name, body) {
   if (only && !name.includes(only)) return;
+  if (asked++ % parts !== part - 1) return;
   count++;
   const from = performance.now();
   try { await body(); } catch (e) { failures.push([name, e]); }

@@ -133,6 +133,16 @@ kbd {
   color: var(--gold);
   white-space: nowrap;
 }
+/* The street cars bear the long names of their lines. */
+.tram .cabHead strong {
+  min-width: 130px;
+  font-size: 16px;
+  line-height: 1.15;
+  white-space: normal;
+}
+.tram .cabTools {
+  flex: none;
+}
 .gauges {
   flex: 1;
   justify-content: space-evenly;
@@ -284,6 +294,7 @@ kbd {
   }
   .tram .gauges {
     order: 3;
+    flex-wrap: wrap;
     flex-basis: 100%;
     justify-content: space-between;
   }

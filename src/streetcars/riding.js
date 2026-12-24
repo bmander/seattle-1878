@@ -84,7 +84,7 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     const c = Math.cos(body.yaw), d = Math.sin(body.yaw), step = model?.cab.step ?? 0, { route } = state;
     const x0 = body.x + c * step, y0 = body.y + d * step, from = route?.nearest(x0, y0), way = m?.way ?? 1;
     const best = stepDown({
-      at: (far) => (route && from.off < 6 && far ? [...route.rail(from.s + far, way), body.yaw] : [x0 + c * far, y0 + d * far, body.z + d * 0, body.yaw]),
+      at: (far) => (route && from.off < 6 && far ? [...route.rail(from.s + far, way), body.yaw] : [x0 + c * far, y0 + d * far, body.z, body.yaw]),
       terrain: terrain(), fills: town.fills, outs: DOWN,
     });
     api.fly();
