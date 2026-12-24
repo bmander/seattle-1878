@@ -337,7 +337,7 @@ function runs(from, till, step, test) {
   }
   return found;
 }
-function roadDrawing(spec, line) {
+export function roadDrawing(spec, line) {
   const [low, high] = spec.limits, wide = 480, left = 18, x = (s) => left + ((s - low) / (high - low)) * (wide - 2 * left);
   const at = [];
   for (let s = low; s < high; s += 6) at.push([s, line.at(s)[2]]);

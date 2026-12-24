@@ -630,7 +630,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     $("roofStudy").hidden = !roofViews[q.letter] && !q.credit;
     $("beaconStudy").hidden = ![18,22,28].includes(q.j);
     loadPhoto(q);
-    $("station").textContent = q.localFit ? "Open Seattle Public Library print" : "Open Viewfinder station";
+    $("station").textContent = q.localFit ? (q.source.includes("pauldorpat.com") ? "Open Paul Dorpat’s page" : "Open Seattle Public Library print") : "Open Viewfinder station";
     if(q.credit) {
       $("station").textContent=q.credit+" ↗";
     } else if(q.library) {

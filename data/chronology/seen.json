@@ -17,7 +17,7 @@
 "U": {"there": ["LC0018", "PK0273"], "not yet": ["PK0485", "PK0501"], "note": "The low gabled houses near Third and Pike still stand."},
 "X": {"there": ["S272", "S246", "S264", "S874", "S253", "S248", "S320", "S319", "S287", "S284", "S285", "S265", "S386", "part:coal-railway-pike"], "not yet": ["S848", "S849", "S328", "S263", "S1790", "S892", "S891", "S317"], "note": "The slope below the University is open. S246 has no porch yet."},
 "Y": {"there": ["S318", "S319", "S320", "S322", "S323", "S324", "S325", "S293", "S253", "S287"], "not yet": ["S1790", "S892", "S891"], "note": "The slope below the University is open, with a white fence across it."},
-"Z": {"there": ["S281"], "not yet": ["PK0415", "PK0402"], "gone": ["S317"], "note": "Scrub and open ground are beside the boardwalk."},
+"Z": {"there": ["S281", "PK0071", "PK0176"], "not yet": ["PK0415", "PK0402"], "gone": ["S317"], "note": "Scrub and open ground are beside the boardwalk. The two hip houses above are in full view."},
 "AA": {"there": ["S269", "PK0402", "PK0415", "PK0176"], "not yet": ["PK0417", "LH0001", "PK0905", "PK0203", "PK0194", "PK0204"], "note": "A house, a fence and open planks are where the stable and the blacksmith came to stand, and Denny Hill has no hotel."},
 "AB": {"there": ["S132"], "not yet": ["S441", "S497", "S892", "S891", "S878", "S877", "S862"], "note": "A garden is where the parsonage stood. A small cottage stands on the ground of S892, and the field beside it is open."},
 "AC": {"there": ["S001", "S461", "S1547"], "gone": ["S099"], "note": "The hillside is open behind the livery stable. The barn on the south wharf is in the foreground."},
@@ -71,7 +71,7 @@
 "CL": {"there": ["FH0115", "FH0116", "FH0122", "FH0291", "FH0083", "FH0126", "FH0127", "FH0129", "UN0776"], "not yet": ["FH0301", "FH0302", "FH0365", "FH0366", "FH0355", "FH0357", "FH0134", "FH0137"], "note": "New houses are at Eighth and Madison, one in its scaffold. The ground in front of the camera is open."},
 "CM": {"there": ["LC0001", "LH0020", "YT0153", "YT0187", "YT0185", "FH0280", "FH0483", "FH0259", "YT0029", "YT0030"], "note": "Two spires, one in its scaffold. Two dark houses are being built on James."},
 "CO": {"there": ["PK0417", "PK0203", "PK0071", "PK0402", "PK0415", "S259"], "not yet": ["PK0630", "PK0194", "PK0204", "PK0190", "PK0449", "PK0461", "PK0451"], "note": "Trees and low roofs are on the ground of Weed House. The yards round Second and Pike are open."},
-"CP": {"there": ["PK0417", "LC0018", "PK0203"], "not yet": ["PK0190", "PK0485"], "note": "The church is at the lower left. The corner lot in front of the hip roof is empty."},
+"CP": {"there": ["PK0417", "LC0018", "PK0203", "PK0402", "PK0415", "PK0905"], "not yet": ["PK0190", "PK0485"], "note": "The church is at the lower left. The corner lot in front of the hip roof is empty."},
 "CQ": {"there": ["LH0020"], "not yet": ["PK0630", "LB0036", "LH0001"], "note": "Trees and small houses are on the ground of Weed House, and Denny Hill has no hotel."},
 "CS": {"not yet": ["TF0135"], "note": "Only the trestles and the oxen are on the ground of the storehouse."},
 "CT": {"there": ["DE0553", "UN0433", "UN0435", "UN0256", "UN0115", "DE0718", "DE0711", "DE0552"], "not yet": ["UN0432", "UN0441", "UN0442", "UN0443", "UN0444", "UN0445"], "gone": ["DE0723"], "note": "The store with the awning is at the lower left, the two like gables are on the hill at the right. Scrub and forest are around them."},
@@ -80,5 +80,8 @@
 "CW": {"there": ["LB0001", "LB0014", "LB0015", "LB0016", "LP0013", "LB0028"], "not yet": ["LC0008", "LP0012", "LB0002"], "note": "Houses and trees are on the ground of the church. Low roofs are on that of the Yesler Block. The hill and its stairs show where the Bailey Block would stand."},
 "CX": {"there": ["LH0002", "LH0008", "LH0028", "LB0004", "CO0565", "CO0566", "FH0207", "FH0216", "FH0218", "FH0220", "FH0246", "FH0249", "FH0072", "FH0074", "FH0258", "FH0299"], "not yet": ["FH0210", "FH0211", "FH0212", "FH0213", "FH0214"], "note": "The signs name the Seattle Press, the Shorey Block, the Eureka bakery and O. Cruse & Son. The lot from 314 to 324 Columbia is empty behind its fence. The camera is on the Hinckley Block."},
 "CZ": {"there": ["LP0001", "LB0001", "LB0002", "LB0034", "YT0356", "YT0027"], "not yet": ["FH0232", "FH0233", "LB0003", "PK0751", "PK0845"], "note": "Small houses are on the ground of the theatre. The south wall of the Arlington is bare, and the dome of the Hinckley Block shows over the ground of the New York Block."},
-"DA": {"there": ["LB0001", "LH0002", "LH0008", "FH0485", "FH0486", "FH0487", "FH0488"], "not yet": ["LC0008"], "note": "Only sky and low roofs are left of the Rainier Hotel, where the church tower would rise."}
+"DA": {"there": ["LB0001", "LH0002", "LH0008", "FH0485", "FH0486", "FH0487", "FH0488"], "not yet": ["LC0008"], "note": "Only sky and low roofs are left of the Rainier Hotel, where the church tower would rise."},
+"DB": {"there": ["PH0001", "PK0168"], "not yet": [], "note": "The house at the right edge has the place of cabin 25 to about 4 degrees."},
+"DC": {"there": ["PH0002", "PK0156"], "not yet": ["PH0001"], "note": "Nothing stands behind the older cabin where the later one would rise over the stump. The tall shack at the right has the place and height of cabin 16."},
+"DD": {"there": ["PH0001", "PK0168", "PK0329", "PK0332", "PK0333"], "note": "Numbered by Ron Edge."}
 }

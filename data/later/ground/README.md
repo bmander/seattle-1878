@@ -8,6 +8,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   of the same street from before the fire.
 - `carlines.json`: horse, cable and electric lines, and the bridges at Fremont and Latona.
   `power` names the power house.
+- `fences.json`: board fences measured in a photograph. `level` is the top at each point of the
+  line, `foot` the gap below the boards.
 - `cleared.json`: how the forest went back. Besides `cleared` it has the kinds `forest`, `park`,
   `cemetery`, `orchard` and `water`. A `forest` still stood in December 1890, and its `gone` is
   open. `cover` is meadow, stumps, orchard or forest. Each `cleared` record is the ground opened
@@ -18,6 +20,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards.json`: ground cut and filled to one `level` inside its outline. `bank` is how many metres
   its slopes run for each metre of height, until they meet the old ground. A `fence` has a `line` and a `style`, pickets or boards.
   Its posts stand on the right of the line.
+- `pike-hill.json`: the hillside of cabins between Pike and Stewart. A yard with `spots`, heights that
+  `python3 -m seattle.fits.fit_pike_hill --write` reads from a photograph, three stairs, brush and a fence.
 - `instreet.json`: shapes of `traced/1893.json` that lie in a street, and why.
 
 `level` is given where the street of 1893 lies more than 0.6 m from the ground of the model.

@@ -59,6 +59,19 @@ export class Way {
   }
 }
 
+// The tracks of a rail record. apart is the distance between the middles of two tracks,
+// one number or one at each point of the line, which runs between them. Where it is 0
+// the two are one, and each of them is drawn from the middle of the line outward.
+export const apartAt = ({ apart }, i) => (Array.isArray(apart) ? apart[min(i, apart.length - 1)] : apart) ?? 0;
+function rails(record) {
+  const way = new Way(record.line);
+  if (!record.line.some((_, i) => apartAt(record, i) > 0)) return [way];
+  return [1, -1].map((hand) => {
+    const one = new Way(way.points.map((_, i) => way.side(i, (hand * apartAt(record, i)) / 2)));
+    return Object.assign(one, { hand, apart: way.points.map((_, i) => apartAt(record, i)) });
+  });
+}
+
 export function plan(records, ground) {
   const zones = [], ways = [], tracks = [], others = [], terraces = [];
   let serial = 0;
@@ -87,8 +100,8 @@ export function plan(records, ground) {
         zones.push(...plate({ ...record, outline, level: [high(i), high(i + 1), high(i + 1), high(i)] }, start, end, serial++));
       });
     } else if (record.kind === "rail" && record.line?.length > 1) {
-      tracks.push(Object.assign(new Way(record.line), { record, start, end, level: record.level ?? null }));
-    } else if (["wall", "pole line"].includes(record.kind) && record.line?.length > 1)
+      for (const track of rails(record)) tracks.push(Object.assign(track, { record, start, end, level: record.level ?? null }));
+    } else if (["wall", "board fence", "pole line"].includes(record.kind) && record.line?.length > 1)
       others.push(Object.assign(new Way(record.line), { record, start, end, level: record.level ?? null }));
   }
   // A deck or a fill as triangles or, if it is convex, in one piece.
@@ -124,6 +137,7 @@ export function plan(records, ground) {
   function terrace(record, start, end, n) {
     const flat = plate(record, start, end, n);
     if (!flat.length) return [];
+    if (record.spots) return relief(record, flat);
     const { body } = flat[0], { ring } = body, level = record.level, run = record.bank ?? 1.5;
     const z = (x, y) => {
       const under = ground.ground(x, y), d = apart(ring, x, y) / run;
@@ -146,13 +160,41 @@ export function plan(records, ground) {
     const [w, s, e, h] = outer;
     let rest = [[w, s, EDGE, e, s, EDGE, e, h, EDGE, w, h, EDGE]];
     for (const { poly } of flat) rest = rest.flatMap((p) => carve(p, poly, SEAM)[0]);
-    Object.assign(body, { z, outer });
+    Object.assign(body, { z, outer, covers: (x, y) => x > outer[0] && x < outer[2] && y > outer[1] && y < outer[3] });
     terraces.push(body);
     const seams = { x: ring.map((p) => p[0]), y: ring.map((p) => p[1]) };
     return [
       ...flat.map((zone) => ({ ...zone, poly: zone.poly.map((v, i) => (i % 3 === 2 ? SEAM : v)), z })),
       ...rest.map((poly) => ({ ...body, body, poly, box: box(poly), bank: seams })),
     ];
+  }
+
+  // Uneven land whose heights are known at a number of spots. A smooth surface goes
+  // through them, and over the last metres inside the outline it returns to the old ground.
+  function relief(record, flat) {
+    const { body } = flat[0], { ring } = body, outer = box(ring.flatMap(([x, y]) => [x, y, 0])), fade = record.fade ?? 10, step = 2.5;
+    const surface = through(record.spots), known = new Map();
+    const node = (i, j) => {
+      const key = i * 100003 + j;
+      let z = known.get(key);
+      if (z === undefined) {
+        const x = i * step, y = j * step, under = ground.ground(x, y), k = ease(-apart(ring, x, y, true) / fade), wanted = surface(x, y);
+        known.set(key, z = under === null ? (k > 0 ? wanted : SEA) : under + (wanted - under) * k);
+      }
+      return z;
+    };
+    const z = (x, y) => {
+      const i = floor(x / step), j = floor(y / step), s = x / step - i, t = y / step - j;
+      return LIFT.dirt + (node(i, j) * (1 - s) + node(i + 1, j) * s) * (1 - t) + (node(i, j + 1) * (1 - s) + node(i + 1, j + 1) * s) * t;
+    };
+    Object.assign(body, { z, outer, inside: (x, y) => -apart(ring, x, y, true), covers: (x, y) => apart(ring, x, y, true) < 0 });
+    terraces.push(body);
+    return flat.map((zone) => ({ ...zone, poly: zone.poly.map((v, i) => (i % 3 === 2 ? SEAM : v)), z, bank: { x: [], y: [], step } }));
+  }
+  // The land under a street on the day it was made.
+  function before(way, x, y) {
+    for (const { start, end, covers, z } of terraces) if (start <= way.start && way.start < end && covers(x, y)) return z(x, y);
+    return ground.ground(x, y);
   }
 
   // Which street lies on top where two meet.
@@ -245,7 +287,7 @@ export function plan(records, ground) {
     return top;
   }
   function own(way, x, y, i) {
-    const under = ground.ground(x, y);
+    const under = before(way, x, y);
     let z = null;
     if (way.level !== null) {
       if (typeof way.level === "number") z = way.level;
@@ -390,8 +432,13 @@ export function plan(records, ground) {
   }
   // The land itself, with the yards that were levelled by then.
   function earth(x, y, year) {
-    const yard = terraces.find(({ start, end, outer: [l, b, r, t] }) => start <= year && year < end && x > l && x < r && y > b && y < t);
+    const yard = terraces.find(({ start, end, covers }) => start <= year && year < end && covers(x, y));
     return yard ? yard.z(x, y) : ground.ground(x, y);
+  }
+  // The same, or the bed of the bay.
+  function foot(x, y, year) {
+    const yard = terraces.find(({ start, end, covers }) => start <= year && year < end && covers(x, y));
+    return yard ? yard.z(x, y) : ground.bottom(x, y);
   }
   // The dates between a and b at which the street under a point changes.
   function phases(x, y, a, b, want = () => true) {
@@ -422,7 +469,7 @@ export function plan(records, ground) {
         const [p, q] = way.points[n], [u, v] = way.dirs[n], long = way.arc[n + 1] - way.arc[n], room = way.half + 3;
         const [e, f] = way.points[n + 1], start = n === 0, stop = n === way.dirs.length - 1;
         for (let j = max(0, floor((min(q, f) - room - south) / cell)); j <= min(high - 1, floor((max(q, f) + room - south) / cell)); j++)
-          for (let i = max(0, floor((min(p, e) - room - west) / cell)); i <= min(floor((r - west) / cell) + 2, wide - 1, floor((max(p, e) + room - west) / cell)); i++) {
+          for (let i = max(0, floor((l - west) / cell) - 2, floor((min(p, e) - room - west) / cell)); i <= min(floor((r - west) / cell) + 2, wide - 1, floor((max(p, e) + room - west) / cell)); i++) {
             const x = west + (i + 0.5) * cell, y = south + (j + 0.5) * cell;
             const s = (x - p) * u + (y - q) * v, o = (y - q) * u - (x - p) * v;
             // Past a bend the next piece goes on.
@@ -436,11 +483,13 @@ export function plan(records, ground) {
           }
       }
     }
-    for (const { outer: [l, b, r, t], z, start, end } of terraces)
+    for (const { outer: [l, b, r, t], z, start, end, inside } of terraces)
       for (let j = max(0, floor((b - south) / cell) - 1); j <= min(high - 1, floor((t - south) / cell) + 1); j++)
         for (let i = max(0, floor((l - west) / cell) - 1); i <= min(wide - 1, floor((r - west) / cell) + 1); i++) {
           const x = west + (i + 0.5) * cell, y = south + (j + 0.5) * cell, k = 2 * (j * wide + i);
-          heights[k] = z(x, y), heights[k + 1] = min(x - l, r - x, y - b, t - y);
+          const within = inside ? inside(x, y) : min(x - l, r - x, y - b, t - y);
+          if (inside && within <= 0) continue;
+          heights[k] = z(x, y), heights[k + 1] = within;
           days[k] = start - first, days[k + 1] = min(end - first, 99);
         }
     return [heights, days];
@@ -480,7 +529,7 @@ export function plan(records, ground) {
     }
     return (zone.pieces = list);
   }
-  return { zones, ways, tracks, others, terraces, corners, top, earth, phases, pieces, index, ground, trenches, beside, curved };
+  return { zones, ways, tracks, others, terraces, corners, top, earth, foot, phases, pieces, index, ground, trenches, beside, curved };
 }
 
 export const middle = (poly) => {
@@ -536,15 +585,38 @@ export function grid(size) {
   };
 }
 
-// How far a place lies outside a ring, 0 inside.
-function apart(ring, x, y) {
+// How far a place lies outside a ring, 0 inside or, if asked, below 0.
+function apart(ring, x, y, signed = false) {
   let least = Infinity, inside = false;
   ring.forEach(([a, b], i) => {
     const [c, d] = ring[(i + 1) % ring.length], u = c - a, v = d - b, t = max(0, min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v)));
     least = min(least, hypot(x - a - t * u, y - b - t * v));
     if (b > y !== d > y && x < a + (u * (y - b)) / v) inside = !inside;
   });
-  return inside ? 0 : least;
+  return inside ? (signed ? -least : 0) : least;
+}
+
+// A smooth surface through spots [x, y, z]: one hyperbola on each, and a mean.
+function through(spots) {
+  const n = spots.length, near = (x, y, [a, b]) => Math.sqrt((x - a) ** 2 + (y - b) ** 2 + 16);
+  const rows = spots.map(([x, y, z]) => [...spots.map((p) => near(x, y, p)), 1, z]);
+  rows.push([...spots.map(() => 1), 0, 0]);
+  for (let i = 0; i <= n; i++) {
+    let best = i;
+    for (let j = i + 1; j <= n; j++) if (abs(rows[j][i]) > abs(rows[best][i])) best = j;
+    [rows[i], rows[best]] = [rows[best], rows[i]];
+    for (let j = i + 1; j <= n; j++) {
+      const k = rows[j][i] / rows[i][i];
+      if (k) for (let m = i; m <= n + 1; m++) rows[j][m] -= k * rows[i][m];
+    }
+  }
+  const w = new Array(n + 1);
+  for (let i = n; i >= 0; i--) {
+    let v = rows[i][n + 1];
+    for (let j = i + 1; j <= n; j++) v -= rows[i][j] * w[j];
+    w[i] = v / rows[i][i];
+  }
+  return (x, y) => spots.reduce((s, p, i) => s + w[i] * near(x, y, p), w[n]);
 }
 
 // The plane through the corners of a ring, by least squares.

@@ -32,7 +32,7 @@ The bake takes about four minutes. [Build and check](docs/development.md) says w
 
 | | |
 |---|---|
-| `src/` | the viewer, in Three.js. `mill/`, `engines/` and the `machinery/` they share, `survey/` for photographs, fits and research, `later/` for the town after 1878, `pages/` for the study pages |
+| `src/` | the viewer, in Three.js. `mill/`, `engines/` and the `machinery/` they share, `streetcars/` for the cable and electric cars, `survey/` for photographs, fits and research, `later/` for the town after 1878, `pages/` for the study pages |
 | `seattle/` | the Python. `town.py` is the bake, and what several parts share lies beside it |
 | `seattle/builders/` | one module for each place or kind of thing in the town |
 | `seattle/fits/` | measurements of buildings and cameras in the photographs |
@@ -47,7 +47,7 @@ The bake takes about four minutes. [Build and check](docs/development.md) says w
 ## Read more
 
 - [Using the walk](docs/walk.md): controls, the opening, the slider of years, views to share, photographs of a spot
-- [Drive the engines](docs/engines.md) and [work in Yesler’s mill](docs/mill.md)
+- [Drive the engines](docs/engines.md) and [the street cars](docs/streetcars.md), and [work in Yesler’s mill](docs/mill.md)
 - [A still evening on May 1, 1878](docs/sound.md): the sounds and where they come from
 - [The town after 1878](docs/later-town.md), and [the form of its records](docs/ERAS.md)
 - [Fit a building to photographs](docs/fitting.md)
