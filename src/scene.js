@@ -203,7 +203,9 @@ function timber(rows, material, scene) {
     }
   }
   if (!pos.length) return;
-  const mesh = batch(new Float32Array(pos), new Uint8Array(colors), null, material, new Uint16Array(pos.length / 3).fill(lives.number("stumps")));
+  // With an index chunks.js can divide them.
+  const index = Uint32Array.from({ length: pos.length / 3 }, (_, i) => i);
+  const mesh = batch(new Float32Array(pos), new Uint8Array(colors), index, material, new Uint16Array(index.length).fill(lives.number("stumps")));
   mesh.name = "Stumps and logs";
   scene.add(mesh);
 }

@@ -3,6 +3,7 @@ import { views as photos } from "./survey/controls.js";
 import { showMap } from "./atlas.js";
 import { buildingAt } from "./survey/buildings.js";
 import { bytes, unpack, stream, extend } from "./city.js";
+import { culled, splitLarge } from "./chunks.js";
 import { compass } from "./compass.js";
 import { mill, millLevel } from "./evening.js";
 import { prepareFits } from "./survey/fitWalk.js";
@@ -544,6 +545,10 @@ async function init() {
   const gables=unpack(await bytes("coast/"+city.tiles.find(id=>id.endsWith("_3"))+".bin"),viewer.material);
   wind = plume(viewer.scene);
   streamer = stream(viewer, city, invalidate, block, gables);
+  for (const scene of [viewer.scene, viewer.far]) {
+    splitLarge(scene);
+    culled(scene);
+  }
   survey();
   $("millPhase").onchange=$("millGrade").onchange=()=>{
     if (pose.photo) comparison.close();

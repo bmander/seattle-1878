@@ -2,6 +2,7 @@ import { GABLES, millPhase, millHeight, prepareMill } from "./mill.js";
 import * as T from "three";
 import { gunzipSync } from "fflate";
 import { decode } from "./scene.js";
+import { split } from "./chunks.js";
 import { onMesh } from "./outland.js";
 import { lives, runs } from "./lives.js";
 import { when } from "./time.js";
@@ -154,6 +155,7 @@ export function stream(viewer, info, invalidate, base, gables) {
         info.fitGeometry?.(t.group);
         t.applyMill = prepareMill(t.group,info.place);
         t.applyMill(phase);
+        for (const mesh of [...t.group.children]) if (mesh.geometry.index && mesh.geometry.attributes.owner) split(mesh);
         viewer.scene.add(t.group);
         received++;
         t.retry = 0;
