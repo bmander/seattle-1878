@@ -183,7 +183,7 @@ function goBefore(site, asked = when.now) {
   }
   stand(place);
   // On a narrow screen the panel would hide what one came to see.
-  if (innerWidth > 760) inspector.show(site);
+  if (innerWidth > 760) inspector.show(site, 0);
 }
 function openMap(more = {}) {
   keys.clear();

@@ -1749,6 +1749,7 @@ main:not(.overlooking) :is(#sheet, #sheetInk, #overlook) {
 .shot b {margin-top:6px}
 .shot small {color:#c9c4b8}
 .shots + button {margin-top:12px}
+.deeds + .shots {margin-top:14px}
 .big {display:block;width:100%;margin-top:14px;padding:0;border:0;border-radius:4px;background:#0c121b;overflow:hidden}
 .big img {display:block;width:100%}
 #mapNorth {left:18px;top:74px;width:44px;height:44px;pointer-events:none}
