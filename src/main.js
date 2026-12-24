@@ -21,6 +21,7 @@ import { settingsMenu } from "./settings.js";
 import { outlines } from "./survey/silhouette.js";
 import { plume } from "./smoke.js";
 import { soundControls } from "./sound.js";
+import { stopwatch } from "./stopwatch.js";
 import { spotList } from "./survey/spotList.js";
 import { surveyUI } from "./survey/survey.js";
 import { WALK, alive, evening, when } from "./time.js";
@@ -50,7 +51,10 @@ let viewer,
   dirty = true,
   settle = 0,
   changed = true,
-  last = 0;
+  last = 0,
+  drew = false,
+  running = false,
+  watch;
 function invalidate() {
   dirty = true;
 }
@@ -243,8 +247,23 @@ function redate(year) {
   dirty = changed = true;
 }
 
+// A full turn on the spot, for ?debug=1, as with the arrow key or in the full picture.
+async function turn(full = false) {
+  const from = performance.now(), { yaw } = pose, next = () => new Promise(requestAnimationFrame);
+  watch.clear();
+  if (!full) keys.add("arrowleft");
+  for (let share = 0; share < 1; share = (await next() - from) / 3700) if (full) rotate(yaw + share * 2 * Math.PI, pose.pitch);
+  keys.delete("arrowleft");
+  await next();
+  return watch.times();
+}
+
 let nextRipple = 0;
 function frame(now) {
+  // The time since the last frame is that of a picture only if it and the one before had to draw.
+  if (drew && running) watch?.every(now - last);
+  running = drew;
+  drew = false;
   if ($("atlas").open || $("spotList").open) {last=now; railway.step(0, now); tramway?.step(0, now); sawmill.step(0, now); requestAnimationFrame(frame); return;}
   const dt = clamp((now - last) * 0.001, 0, 0.35);
   last = now;
@@ -316,6 +335,7 @@ function frame(now) {
     sounds.move();
     if (!pose.photo && !flight) inspector.draw();
     dirty = changed = false;
+    drew = true;
     settle = fast ? now + 180 : 0;
     nextRipple = now + 100;
   } else if ((settle && now >= settle) ||
@@ -705,8 +725,11 @@ async function init() {
       return !life || alive(life, when.now);
     },
   });
-  if (params.has("debug"))
+  if (params.has("debug")) {
+    watch = stopwatch(viewer);
     window.study = {
+      times: watch.times,
+      turn,
       viewer,
       cameras,
       when,
@@ -720,6 +743,7 @@ async function init() {
       stand,
       landmarks,
     };
+  }
   frame(performance.now());
   // The town after 1878 comes once the first picture is there.
   setTimeout(() => grow().catch((e) => console.error(e)), 60);

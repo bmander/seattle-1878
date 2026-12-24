@@ -22,6 +22,10 @@ The tests verify projection at full scale and with an offset 3× crop. They deco
 
 `node test/measure.mjs shoot <folder>` counts the triangles and draw calls of a frame at seven views of `dist/` and keeps their pictures. `node test/measure.mjs compare <before> <after>` says what changed between two builds, to the pixel. It takes a minute, needs Playwright, and is no part of `npm test`.
 
+A real graphics card can be measured in the browser. Open the walk with `?debug=1` and enter `await study.turn()` in the console. It turns once around on the spot, as with the arrow key, and `await study.turn(true)` does so in the full picture of a walker who stands still. Both give milliseconds for the middle and the slow end (95%) of the frames: `every` from one frame to the next, `processor` in our own drawing code, and `graphics` on the graphics card, where the browser has `EXT_disjoint_timer_query_webgl2`, as Chrome does. A screen waits for its next beat, so `every` seldom falls below 16.7. `study.times()` gives the same numbers for the last 300 frames of any walk or ride. To see what a change of the renderer brings, add `off=` with one or more of these names, separated by commas, and compare:
+
+- `chip` asks for the frugal graphics chip of a laptop that has two.
+
 ## Publish the walk
 
 Pushing to `main` runs [Publish Seattle 1878](https://github.com/bmander/seattle-1878/actions/workflows/pages.yml). The workflow installs the locked dependencies with Node.js 24, builds the viewer and runs the tests. Only a passing build can deploy `dist/` to [the live walk](https://bmander.github.io/seattle-1878/). Include the regenerated tiles and survey data in your commit when changing the Python models.

@@ -13,6 +13,7 @@ import { gunzipSync } from "fflate";
 import { vertex, fragment, finish } from "./shaders.js";
 import { felling, lives } from "./lives.js";
 import { when } from "./time.js";
+import { off } from "./switches.js";
 
 export const world = ([x, y, z]) => new T.Vector3(x, z, -y);
 function batch(pos, attrs, indices, material, owners) {
@@ -304,7 +305,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   felling.load(city);
   const renderer = new T.WebGLRenderer({
     canvas,
-    powerPreference: "high-performance",
+    powerPreference: off("chip") ? "low-power" : "high-performance",
     alpha: false,
     antialias: false,
   });
