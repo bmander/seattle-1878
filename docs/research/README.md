@@ -112,5 +112,6 @@ These have no chapter in the walk, which opens them only beside the buildings of
 
 - [The Central School of 1883](central-school-1883.md)
 - [Columbia Street from the Hinckley Block, 1890](columbia-street-1890.md)
+- [Yesler's College and the corner of Second and Seneca](yeslers-college.md)
 - [The hillside of cabins below Front Street, and Kikisoblu's home](kikisoblu-hillside.md)
 - [Street railways, 1888 to 1893](street-railways.md)

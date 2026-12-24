@@ -634,8 +634,10 @@ def second(t):
     for u in (.6,-2):d.b(5,u,-.03,-27.1,.6,.1,2.5)
 
 def seneca(t):
-    # S262. G looks at the south front, W at the back. The plan of 1884 has
-    # two storeys, a low wing to the west and a porch to the east.
+    # S262, the house of John Suffern. G looks at the south front, W at the
+    # back. A photograph from the corner of Seneca, taken before 1880, has the
+    # east front: two windows, the door with its side lights at the north end,
+    # and a porch with four posts and fretwork over the whole width.
     z,e=-31.15,-24.75
     f=Front(t,-238.5,-24.1,W)
     west,south,east,north=shell(f,7.8,9.3,z,e,-22.75,1,4,True,True,ridge=4.4)
@@ -643,9 +645,11 @@ def seneca(t):
         for k,(sill,high) in enumerate(((-30.45,1.85),(-27.2,1.65))):
             south.window(x+233.85,sill,.72,high,(i,k)==(2,0),4,16,2,4)
     north.window(1.65,-27.1,.75,1.75)
-    for u in (-2.2,2.2):east.window(u,-27.2,.75,1.65)
-    east.door(0,z,4,True)
-    east.gallery(0,z,7.5,1.8,2.95,3)
+    for u in (-2.7,0,2.45):east.window(u,-27.2,.75,1.65,0,4,16,2,4)
+    for u in (-2.7,0):east.window(u,z+.75,.78,1.95,0,4,16,2,4)
+    east.door(2.45,z,4,True)
+    for u in (1.58,3.32):east.window(u,z+.6,.28,1.85,0,4,16,1,3,False)
+    east.gallery(0,z,7.5,1.8,2.95,3,stairs=2.45)
     f.flue(0,4.5,-21.15)
     # Its low hip meets the main wall below the upper windows.
     wing=Front(t,-238.4,-24.4,W)

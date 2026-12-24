@@ -31,10 +31,10 @@ Many bounds rest on buildings. `chronology/seen.json` lists, for each photograph
 | W · Pike valley · Elliott Bay | 1877 | 1879.57 | 1878.42 | Lettered 1878; one panorama with V. |
 | X · Across the clearing | 1871 | 1875 | 1872.5 | Houses of 1871 stand, and more forest than in Y. |
 | Y · Prosch · up Third Avenue | 1872 | 1877 | 1874.8 | Baptist church of 1872; captions of 1874 to 1876. |
-| Z · Second Avenue from above | 1879 | 1883 | 1882.7 | Yesler College stands; the library has 1882, perhaps by Watkins. |
+| Z · Second Avenue from above | 1880.4 | 1883 | 1882.7 | Yesler’s College stands, built in 1880; the library has 1882, perhaps by Watkins. |
 | AA · Savery residence · looking north | 1884.72 | 1885.9 | 1884.8 | A horsecar, but the car stable that stands in CK is missing. |
 | AB · From the cupola to the mill | 1871 | 1875.95 | 1872.8 | The bank block of 1871 stands. A garden is where the parsonage stood later. |
-| AC · South of Yesler’s wharf | 1879.56 | 1882.8 | 1881 | Yesler College stands and the mill that burned in July 1879 is gone. A barn seen here is gone in September 1882. |
+| AC · South of Yesler’s wharf | 1880.4 | 1882.8 | 1881 | Yesler’s College of 1880 stands, and the mill that burned in July 1879 is gone. A barn seen here is gone in September 1882. |
 | AD · Front Street from Washington | 1870.6 | 1873.95 | 1872.3 | School of 1870, no street lamps and no brick store of Schwabacher. |
 | AE · First Yesler home · 1859 | 1859 | 1860.33 | 1859.95 | Lettered 1859 on a later copy; Clark died in April 1860. |
 | AF · From Front toward the Pioneer house | 1858.5 | 1860.33 | 1859.5 | Clark's first picture, by Dorpat; he died in April 1860. |
