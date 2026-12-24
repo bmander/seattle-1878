@@ -118,7 +118,7 @@ export function chapters(site) {
   else if (district === "First Hill" && !["S000","S001","S002","S005","S441"].includes(id)) add("denny-hill-south");
   if (district === "Front Street") add("front-street-grade");
   if (district === "Cherry & James" || ["S202","S203","S207"].includes(id)) add("cherry-street");
-  if (id === "S698") add("pike-coal-wharf");
+  if (["S698", "S802", "S803"].includes(id)) add("pike-coal-wharf");
   if (["Denny Hill","Pike valley"].includes(district) && !["S698","S273","S274","S439","S440"].includes(id))
     add("hill-houses","denny-hill-south");
   if (["Union & University","Campus"].includes(district)) add("campus-gardens","union-street");
