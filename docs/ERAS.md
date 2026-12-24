@@ -142,8 +142,18 @@ the records side by side.
 Kinds: street (surface plank, dirt, brick, path), deck, rail (`gauge` standard, narrow, cable,
 electric), wall, fill, yard, fence, cleared, water, pole line. `level` is a number, or a list with one
 height for each point of the line. Without it the thing lies on the ground. A yard is cut and
-filled to its `level`, and its `bank` says how many metres its slopes run for each metre of height. A fence has a `style`, pickets
-or boards.
+filled to its `level`, and its `bank` says how many metres its slopes run for each metre of height. A fence has a `style`, pickets,
+boards or rails.
+
+What grew and stood in the yards is in `data/later/ground/yards.json` and in files beside it named `yards-<part>.json`:
+
+    {"id": "G-spring-615", "kind": "plants", "sort": "tree", "at": [[x, y, height], [x, y, height, width], …], "built": […], "gone": […], "why": …, "sources": […]}
+    {"id": "O-madison-spring", "kind": "bare", "outline": [x, y, …], "start": 1884.5, "built": […], "gone": […], "why": …, "sources": […]}
+
+A `sort` is tree (round, as a fruit tree), shrub, fir, snag (a dead trunk) or stump. Heights are those of the picture.
+`bare` is for ground that a photograph shows well enough to say what grew on it. From its `start` the trees of
+1878 are gone there, and the rule that plants and fences the yards of later houses leaves it alone. Give what the
+picture shows as plants and fences.
 
 ## Working on a part
 

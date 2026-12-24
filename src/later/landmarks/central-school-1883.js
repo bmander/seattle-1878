@@ -120,13 +120,16 @@ function school(kit) {
   kit.fine(() => {
     kit.band(deck, BREAK - 0.12, BREAK + 0.05, 0.1, white, { lift: 0 });
     deck.forEach((q, i) => kit.beam([...eave[i], EAVE + 0.03], [...q, BREAK + 0.03], 0.16, 0.06, white, { ends: false }));
-    // Five posts on the short sides, seven on the long ones.
+    // Five posts on the short sides, seven on the long ones. On the north BY, taken from the
+    // tower over this railing, shows the tip of one between the wing and the corner, and no
+    // other. Its lower edge passes 0.55 m over the deck line and has nothing of the ironwork.
     deck.forEach((a, i) => {
       const b = deck[(i + 1) % 4], n = i % 2 ? 6 : 4;
-      for (let k = 0; k < n; k++) spike(kit, [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n], BREAK, 1.27);
+      const along = i === 2 ? [0, 0.16] : Array.from({ length: n }, (_, k) => k / n);
+      for (const t of along) spike(kit, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], BREAK, 0.95);
     });
   });
-  cresting(kit, deck, BREAK + 0.05, 0.95);
+  cresting(kit, deck, BREAK + 0.05, 0.45);
   // Dormers over the middle of each flank.
   const face = { ...bare, trim: "white" };
   for (const side of Object.keys(WINGS)) kit.at({ turn: TURN[side] }, () => {

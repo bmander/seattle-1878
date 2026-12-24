@@ -10,6 +10,9 @@ import { YARD } from "./pack.js";
 const CLEARED = 45; // metres around a building or a street
 const SHOPS = new Set(["store", "block", "hotel", "warehouse", "factory"]);
 const HOMES = new Set(["dwelling", "tenement", "boarding"]);
+// The numbers that pack.js explains.
+export const RECORDED = { pickets: 4, boards: 5, rails: 6 };
+export const PLANTS = { tree: 10, shrub: 11, fir: 12, snag: 13, stump: 14 };
 const { floor, ceil, max, min, hypot, round, abs, cos, sin, PI } = Math;
 
 export function read(folder) {
@@ -130,13 +133,17 @@ export function bake(records, buildings) {
   const free = (x, y, room, start, end) => !(paths.get(key(x, y)) ?? []).some(([p, q, w]) => reach(x, y, p, q) < w + room) &&
     !(grid.get(key(x, y)) ?? []).some((o) => o.start < end && o.end > start && abs((x - o.x) * o.c + (y - o.y) * o.s) < o.w + room + 0.6 && abs((y - o.y) * o.c - (x - o.x) * o.s) < o.d + room + 1.6);
   const yards = [];
-  // Fences that a photograph shows. They stay out of the plan of streets.
-  for (const r of records) if (r.kind === "fence") {
+  // Fences and plants that a photograph shows. They stay out of the plan of streets.
+  for (const r of records) {
+    if (r.kind !== "fence" && r.kind !== "plants") continue;
     const [start, end] = span(r);
-    r.line.slice(1).forEach((q, i) => yards.push([r.style === "pickets" ? 4 : 5, ...r.line[i], ...q, start, end]));
+    if (r.kind === "fence") r.line.slice(1).forEach((q, i) => yards.push([RECORDED[r.style], ...r.line[i], ...q, start, end]));
+    else for (const [x, y, tall, wide = 0] of r.at) yards.push([PLANTS[r.sort], x, y, tall, wide, start, end]);
   }
+  // Where a photograph shows what grew, no rule adds to it.
+  const known = records.filter((r) => r.kind === "bare"), open = (x, y) => !known.some((r) => within(r.outline, x, y));
   for (const { x, y, w, d, c, s, record, start, end } of lots) {
-    if (!HOMES.has(record.kind) || record.piles || start <= FROM) continue;
+    if (!HOMES.has(record.kind) || record.piles || start <= FROM || !open(x, y)) continue;
     const at = (u, v) => [x + u * c - v * s, y + u * s + v * c], luck = (k) => chance(x, y, k);
     // Two or three things that grow, most of them behind the house.
     for (let k = 0; k < 4; k++) {
@@ -162,13 +169,13 @@ export function bake(records, buildings) {
 
   const keep = "id kind name line width surface walks level bank outline piles trestle gauge apart built gone start end trade height arms".split(" ");
   const short = (v) => (typeof v === "number" ? round(v * 100) / 100 : Array.isArray(v) ? v.map(short) : v);
-  const slim = records.filter((r) => !["cleared", "fence"].includes(r.kind)).map((r) => Object.fromEntries(keep.filter((k) => r[k] != null).map((k) => [k, ["built", "gone", "start", "end"].includes(k) ? r[k] : short(r[k])])));
+  const slim = records.filter((r) => !["cleared", "fence", "plants", "bare"].includes(r.kind)).map((r) => Object.fromEntries(keep.filter((k) => r[k] != null).map((k) => [k, ["built", "gone", "start", "end"].includes(k) ? r[k] : short(r[k])])));
   const tail = Buffer.alloc(yards.length * YARD), whole = (v) => max(-32768, min(32767, round(v)));
   yards.forEach(([kind, x, y, a, b, start, end], i) => {
     const o = i * YARD;
     tail.writeUInt8(kind, o);
     tail.writeInt16LE(whole(x * 4), o + 2), tail.writeInt16LE(whole(y * 4), o + 4);
-    tail.writeInt16LE(whole(kind < 2 ? a * 100 : a * 4), o + 6), tail.writeInt16LE(whole(b * 4), o + 8);
+    tail.writeInt16LE(whole(kind < 2 || kind > 9 ? a * 100 : a * 4), o + 6), tail.writeInt16LE(whole(b * 4), o + 8);
     tail.writeUInt16LE(max(0, min(65534, round((start - 1859) * 200))), o + 10);
     tail.writeUInt16LE(end === Infinity ? 65535 : max(0, min(65534, round((end - 1859) * 200))), o + 12);
   });

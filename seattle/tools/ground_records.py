@@ -1,4 +1,4 @@
-"""Checks streets.json, carlines.json, corners.json, cleared.json and yards.json.
+"""Checks streets.json, carlines.json, corners.json, cleared.json, yards.json and every yards-*.json.
 
     python3 -m seattle.tools.ground_records          the checks
     python3 -m seattle.tools.ground_records --list   the houses of 1893 that stand in a street
@@ -14,7 +14,9 @@ from seattle.paths import DATA
 
 HERE = DATA/'later/ground'
 KNOWN = json.loads((HERE/'instreet.json').read_text())
-KINDS = {'street', 'rail', 'deck', 'cleared', 'forest', 'park', 'cemetery', 'orchard', 'water', 'yard', 'fence'}
+KINDS = {'street', 'rail', 'deck', 'cleared', 'forest', 'park', 'cemetery', 'orchard', 'water', 'yard', 'fence', 'plants', 'bare'}
+STYLES = {'pickets', 'boards', 'rails'}
+SORTS = {'tree', 'shrub', 'fir', 'snag', 'stump'}
 
 
 def bounds(r, bad):
@@ -31,7 +33,10 @@ def bounds(r, bad):
 
 
 def shape(r, bad):
-    if 'line' in r:
+    if r['kind'] == 'plants':
+        if r.get('sort') not in SORTS or not r.get('at') or not all(3 <= len(p) <= 4 and 0 < p[2] <= 70 and (len(p) == 3 or 0 <= p[3] < 39) for p in r['at']):
+            bad.append(f"{r['id']}: sort, or a plant that is not [x, y, height, width]")
+    elif 'line' in r:
         l = r['line']
         if len(l) < 2 or any(math.dist(a, b) < .5 for a, b in zip(l, l[1:])):
             bad.append(f"{r['id']}: a point is given twice")
@@ -67,7 +72,7 @@ def standing(streets):
 
 def main():
     bad, ids = [], set()
-    files = {n: json.loads((HERE/f'{n}.json').read_text()) for n in ('streets', 'carlines', 'cleared', 'yards')}
+    files = {n: json.loads((HERE/f'{n}.json').read_text()) for n in ('streets', 'carlines', 'cleared', *sorted(p.stem for p in HERE.glob('yards*.json')))}
     for rows in files.values():
         for r in rows:
             if r['id'] in ids:
@@ -77,11 +82,14 @@ def main():
                 bad.append(f"{r['id']}: kind {r['kind']}")
             bounds(r, bad)
             shape(r, bad)
-    for r in files['yards']:
+    for r in (r for n, rows in files.items() if n.startswith('yards') for r in rows):
         if r['kind'] == 'fence':
-            if r.get('style') not in ('pickets', 'boards') or 'line' not in r:
+            if r.get('style') not in STYLES or 'line' not in r:
                 bad.append(f"{r['id']}: style or line")
-        elif r['kind'] != 'yard' or not isinstance(r.get('level'), (int, float)) or not .5 <= r.get('bank', 1.5) <= 5:
+        elif r['kind'] == 'bare':
+            if not isinstance(r.get('start'), (int, float)) or 'outline' not in r:
+                bad.append(f"{r['id']}: start or outline")
+        elif r['kind'] != 'plants' and (r['kind'] != 'yard' or not isinstance(r.get('level'), (int, float)) or not .5 <= r.get('bank', 1.5) <= 5):
             bad.append(f"{r['id']}: kind, level or bank")
     for r in files['streets']:
         if str(r.get('was')).startswith('R-') and r['was'] not in ids:

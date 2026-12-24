@@ -8,7 +8,7 @@ const { min, max, abs, hypot, floor, ceil, round, PI } = Math;
 // Paints of timbers and posts.
 export const P = { wood: 0, pile: 1, iron: 2, pole: 3, tie: 4, rail: 5, lamp: 6, glass: 7, white: 8, fence: 9, stump: 10, steel: 11 };
 // Heights of the fences by their kind, see pack.js. The shader has them too.
-export const FENCES = { 2: 1.02, 3: 1.55, 4: 1.4, 5: 2.3 };
+export const FENCES = { 2: 1.02, 3: 1.55, 4: 1.4, 5: 2.3, 6: 1.35 };
 const chance = (a, b, c = 0) => {
   const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
   return s - floor(s);
@@ -511,7 +511,24 @@ export function* steps(square, plan) {
     const at = (p, q) => plan.earth(p, q, max(start, FROM) + 0.01);
     const z = at(x, y);
     if (z === null) continue;
-    if (kind < 2) {
+    if (kind > 9) {
+      // What a record plants. The width of a tree is that of its crown, of a trunk that of its foot.
+      const luck = chance(x, y);
+      if (kind < 13) leaves.add([x, y, z - 0.12, a], [kind + min(0.99, b / 40), luck], [start, end]);
+      if (kind === 10) post(x, y, z - 0.2, z + a * 0.42, 0.05 + a * 0.011, P.stump, start, end);
+      if (kind === 12) post(x, y, z - 0.2, z + a * 0.3, 0.06 + a * 0.009, P.stump, start, end);
+      if (kind === 14) post(x, y, z - 0.2, z + a, (b || 0.5 + 0.5 * luck) / 2, P.stump, start, end, "mid");
+      if (kind === 13) {
+        // Thinner in steps, with the stubs of a few boughs.
+        const foot = (b || 0.25 + a * 0.016) / 2;
+        for (let k = 0; k < 4; k++) post(x, y, k ? z + (a * k) / 4 : z - 0.2, z + (a * (k + 1)) / 4, foot * (1 - 0.23 * k), P.stump, start, end);
+        for (let k = 0; k < 7; k++) {
+          const turn = 2.4 * k + 6 * luck, up = z + a * (0.45 + 0.075 * k), l = (0.5 + chance(y, x, k)) * 0.05 * a;
+          beam([x, y, up], [x + cos(turn) * l, y + sin(turn) * l, up + l * 0.25], 0.07, 0.07, P.stump, start, end, "mid");
+        }
+      }
+      low = min(low, z), high = max(high, z + a);
+    } else if (kind < 2) {
       leaves.add([x, y, z - 0.12, a], [kind, chance(x, y)], [start, end]);
       low = min(low, z), high = max(high, z + a);
       if (!kind && a > 2.5) post(x, y, z - 0.2, z + a * 0.42, 0.05 + a * 0.011, P.stump, start, end);
@@ -524,7 +541,7 @@ export function* steps(square, plan) {
         quad([...p, zp], [...q, zq], [...q, zq + tall], [...p, zp + tall], [[(l * k) / n, tall], [(l * (k + 1)) / n, tall], [(l * (k + 1)) / n, 0], [(l * k) / n, 0]], look, start, end);
       }
       // The posts of the high boards stand on the right of the line.
-      if (kind === 5) for (let k = 0, m = round(l / 2.4); k <= m; k++) {
+      if (kind === 5 || kind === 6) for (let k = 0, m = max(1, round(l / 2.4)); k <= m; k++) {
         const p = x + ((a - x) * k) / m + ((b - y) / l) * 0.08, q = y + ((b - y) * k) / m - ((a - x) / l) * 0.08, foot = at(p, q);
         if (foot !== null) beam([p, q, foot - 0.1], [p, q, foot + tall - 0.12], 0.12, 0.12, P.fence, start, end, "mid");
       }
