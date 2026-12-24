@@ -4,7 +4,8 @@ The Viewfinder solution in public/survey/controls.json stays as it is. It fits
 points across the town, which can leave a camera out of place for the buildings
 right in front of it. cameras.json records moves, turns and small changes of
 lens found together with those buildings by building.py,
-by fit_yard.py for AS, by fit_sammis.py for AV and AG and by fit_gallery.py for I. Photographs without a
+by fit_yard.py for AS, by fit_sammis.py for AV and AG, by fit_gallery.py for I,
+by fit_valley.py for BY and by fit_docks.py for CF and CD. Photographs without a
 record keep the Viewfinder pose.
 
 The fit holds the surveyed points still, except those that a building file
