@@ -59,6 +59,8 @@ export function squares(position, index, most = MOST) {
 
 const box = new T.Box3(), frustum = new T.Frustum(), both = new T.Matrix4(), corner = new T.Vector3();
 const nowhere = new T.Sphere(new T.Vector3(), -Infinity);
+// Leaves a mesh out of the next picture, but not from under the pointer.
+export const showing = (mesh, seen) => ((mesh.boundingSphere = seen ? undefined : nowhere), seen);
 
 export function split(mesh, { owners = true, most } = {}) {
   const { geometry } = mesh, { position, owner } = geometry.attributes, source = geometry.index;
@@ -138,20 +140,28 @@ export function split(mesh, { owners = true, most } = {}) {
   return pieces;
 }
 
+// The mirror of the bay is small, broken by waves and fades with the distance. The joinery
+// of the tiles shows in it from close by only, and stumps, mountains and all that is far not at all.
+const MIRRORED = 400, FINE = 45, TILE = /^-?\d+_-?\d+_\d$/, UNSEEN = /^(Woodland|Plants|Stumps and logs|Ranges|Lake .*)$/;
+const none = { intersectsBox: () => false };
+
 // Chooses the pieces of a scene anew for every eye, so also for the one below the water.
 // On foot what is behind the walls is left out too, see hidden.js. Photographs cut walls away.
-export function culled(scene, walls = null, afoot = () => false) {
-  const view = { intersectsBox: (box) => frustum.intersectsBox(box) };
-  const street = { intersectsBox: (box) => frustum.intersectsBox(box) && !walls.hides(box) };
+export function culled(scene, { walls = null, afoot = () => false, mirror = () => false } = {}) {
+  let through = false, below = false, eye;
+  const view = { intersectsBox: (box) => frustum.intersectsBox(box) && !(through && walls.hides(box)) };
+  const [near, fine] = [MIRRORED, FINE].map((reach) => ({ intersectsBox: (box) => box.distanceToPoint(eye) < reach && view.intersectsBox(box) }));
   scene.onBeforeRender = (_renderer, _scene, camera) => {
     frustum.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     // The later ground comes a little toward the eye in depth, see shader.js there.
     frustum.planes[4].constant += 0.01 * camera.far;
-    const through = afoot();
+    (through = afoot()), (below = mirror()), (eye = camera.position);
     if (through) walls.look(camera, both, Math.fround(when.now));
-    scene.traverseVisible((m) => m.userData.cull?.(through ? street : view));
+    scene.traverseVisible((m) => m.userData.cull?.(!below ? view : UNSEEN.test(m.name) ? none : LAND.has(m.name) ? view : TILE.test(m.name) ? fine : near));
   };
 }
+// The houses along the shore and the hills around, which the mirror shows from afar.
+const LAND = new Set(["outer", "Sound", "Seam", "Beacon Hill and south flats", "Fir cover"]);
 const WHOLE = new Set(["Woodland", "Plants", "Hidden by hills", "Sound", "Ranges", "Fir cover", "Lake Union"]);
 // Splits all that is large in a scene. The hills that only hide have no dates.
 export function splitLarge(root) {
@@ -164,6 +174,6 @@ export function splitLarge(root) {
   root.traverse((m) => {
     if (!m.isMesh || !m.frustumCulled || m.userData.cull || m.boundingSphere || !WHOLE.has(m.name)) return;
     if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
-    m.userData.cull = (view) => (m.boundingSphere = view.intersectsBox(m.geometry.boundingBox) ? undefined : nowhere);
+    m.userData.cull = (view) => showing(m, view.intersectsBox(m.geometry.boundingBox));
   });
 }

@@ -7,6 +7,7 @@ import { facade, packYear, unseen } from "./facade.js";
 import { drawGlyphs } from "./glyphs.js";
 import { CELL, Kit, Sink, raise, squares, shell, survey } from "./town.js";
 import { footprint } from "./plan.js";
+import { showing } from "../chunks.js";
 import { faces } from "../sift.js";
 import { span } from "../time.js";
 
@@ -48,7 +49,7 @@ function pair(geometry, skin, blind, town, far) {
   far.add(there);
   // Sorted by the date when it comes into view. pick() wants the faces of a building together.
   const index = geometry.index.array.slice(), sort = faces(geometry, Infinity, index), { now } = skin.uniforms;
-  here.userData.cull = there.userData.cull = (view) => view.intersectsBox(geometry.boundingBox) && sort(Math.fround(now.value));
+  for (const m of [here, there]) m.userData.cull = (view) => showing(m, view.intersectsBox(geometry.boundingBox)) && sort(Math.fround(now.value));
   return {
     geometry, index,
     place(where) {

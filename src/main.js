@@ -549,7 +549,10 @@ async function init() {
   const walls = hiding(block.getObjectByName("base"));
   for (const scene of [viewer.scene, viewer.far]) {
     splitLarge(scene);
-    culled(scene, walls, () => pose.walk && !pose.photo && !pose.overhead && !flight && !opening);
+    culled(scene, {
+      walls, afoot: () => pose.walk && !pose.photo && !pose.overhead && !flight && !opening,
+      mirror: () => viewer.material.uniforms.seaPass.value < 0,
+    });
   }
   survey();
   $("millPhase").onchange=$("millGrade").onchange=()=>{
