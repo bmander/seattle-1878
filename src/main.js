@@ -8,6 +8,7 @@ import { compass } from "./compass.js";
 import { mill, millLevel } from "./evening.js";
 import { prepareFits } from "./survey/fitWalk.js";
 import { funnels } from "./survey/funnels.js";
+import { hiding } from "./hidden.js";
 import { aim, walkHit, landing } from "./hop.js";
 import { buildingInspector } from "./survey/inspector.js";
 import { BEFORE, FRONTAGE, millPhase, millSettings } from "./mill.js";
@@ -545,9 +546,10 @@ async function init() {
   const gables=unpack(await bytes("coast/"+city.tiles.find(id=>id.endsWith("_3"))+".bin"),viewer.material);
   wind = plume(viewer.scene);
   streamer = stream(viewer, city, invalidate, block, gables);
+  const walls = hiding(block.getObjectByName("base"));
   for (const scene of [viewer.scene, viewer.far]) {
     splitLarge(scene);
-    culled(scene);
+    culled(scene, walls, () => pose.walk && !pose.photo && !pose.overhead && !flight && !opening);
   }
   survey();
   $("millPhase").onchange=$("millGrade").onchange=()=>{

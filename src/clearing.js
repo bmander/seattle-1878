@@ -15,7 +15,8 @@ export const TRENCH = { x: -497, y: -945, wide: 375, high: 824, cell: 2, first: 
 const nowhere = new T.DataTexture(new Float32Array([0, -9]), 1, 1, T.RGFormat, T.FloatType);
 nowhere.needsUpdate = true;
 export const trench = { trenches: { value: nowhere }, trenchDays: { value: nowhere } };
-let dug = null;
+let dug = null, digs = 0;
+export const timesDug = () => digs;
 export function dig(heights, days) {
   const half = (a) => Uint16Array.from(a, T.DataUtils.toHalfFloat);
   const map = (data, filter) => {
@@ -27,6 +28,7 @@ export function dig(heights, days) {
   trench.trenches.value = map(heights, T.LinearFilter);
   trench.trenchDays.value = map(days, T.NearestFilter);
   dug = { heights, days };
+  digs++;
 }
 // Whether old ground at a height is gone for a street below it.
 export function trenched(x, y, z, year = clearing.today.value) {
@@ -34,6 +36,23 @@ export function trenched(x, y, z, year = clearing.today.value) {
   if (!dug || i < 0 || j < 0 || i >= TRENCH.wide || j >= TRENCH.high) return false;
   const day = year - TRENCH.first;
   return dug.heights[k + 1] > 0 && day >= dug.days[k] && day < dug.days[k + 1] && z > dug.heights[k] - 0.15 && z < dug.heights[k] + 5;
+}
+// The first year in which a street is dug through a flat panel with four corners in the
+// scene. The ditch below cuts a slit into it from that day.
+export function trenchedFrom(corners) {
+  if (!dug) return Infinity;
+  const span = (k, sign) => {
+    const v = [0, 3, 6, 9].map((i) => sign * corners[i + k]);
+    return [Math.min(...v), Math.max(...v)];
+  };
+  const [west, east] = span(0, 1), [south, north] = span(2, -1), [low, high] = span(1, 1), cell = (v, o) => Math.floor((v - o) / TRENCH.cell);
+  let first = Infinity;
+  for (let j = Math.max(0, cell(south, TRENCH.y) - 1); j <= Math.min(TRENCH.high - 1, cell(north, TRENCH.y) + 1); j++)
+    for (let i = Math.max(0, cell(west, TRENCH.x) - 1); i <= Math.min(TRENCH.wide - 1, cell(east, TRENCH.x) + 1); i++) {
+      const k = 2 * (j * TRENCH.wide + i);
+      if (dug.heights[k + 1] > -2 && dug.heights[k] + 5 > low && dug.heights[k] - 5 < high) first = Math.min(first, TRENCH.first + dug.days[k]);
+    }
+  return first;
 }
 
 export function lay(data) {
@@ -49,6 +68,7 @@ function clearings(map) {
 }
 export function lift() {
   bytes = dug = null;
+  digs++;
   trench.trenches.value = trench.trenchDays.value = nowhere;
   clearings(none);
 }

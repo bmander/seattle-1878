@@ -26,6 +26,8 @@ The large meshes, `base` first of all, are drawn in pieces. `src/chunks.js` divi
 
 The town after 1878 is sorted by date in the same way. `src/sift.js` puts what stands first and `src/later/ground/living.js` draws only that, so in 1878 none of the later streets, posts and timbers goes to the graphics card. It sorts again when the date has come to rest beyond the next first or last year. While the date glides, all is drawn and the shaders choose.
 
+On foot `src/hidden.js` also leaves out what stands behind the walls. It takes the flat panels of `base` that look largest from the eye, lays them into a grid of 256 by 144 depths and holds the box of each piece against it, for each pass and without looking at an earlier picture. A cell counts only where one panel covers it whole. So a gap between two houses stays open, and nothing that shows is left out. Panels of houses that do not stand at the date and those that a later street cuts into are not used. Photographs, flights and the view from above do without the test.
+
 ## Publish the walk
 
 Pushing to `main` runs [Publish Seattle 1878](https://github.com/bmander/seattle-1878/actions/workflows/pages.yml). The workflow installs the locked dependencies with Node.js 24, builds the viewer and runs the tests. Only a passing build can deploy `dist/` to [the live walk](https://bmander.github.io/seattle-1878/). Include the regenerated tiles and survey data in your commit when changing the Python models.

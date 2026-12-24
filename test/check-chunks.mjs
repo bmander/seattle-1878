@@ -9,7 +9,8 @@ import { felling, lives } from "../src/lives.js";
 import { GABLES, LOWER, prepareMill } from "../src/mill.js";
 import { decode } from "../src/scene.js";
 import { FIRE, WALK, when } from "../src/time.js";
-import { clearing } from "../src/clearing.js";
+import { clearing, dig, lift, TRENCH } from "../src/clearing.js";
+import { hiding } from "../src/hidden.js";
 import { living } from "../src/later/ground/living.js";
 import { sift } from "../src/sift.js";
 
@@ -126,5 +127,47 @@ for (const [year, phase] of [[WALK, 0], [1872.5, GABLES | LOWER], [1885, 0], [FI
   assert.deepEqual(draw(1885.5, 0), [1, true, [0, 1, 2]]);
   assert.equal(poles.attributes.from.array[0], 10);
   assert.deepEqual(draw(1887, Math.PI), [false, false, false], "Behind the eye");
+}
+{
+  // A box counts as hidden only if every ray to it meets a wall first.
+  when.set(WALK), church(WALK), mill(0);
+  const walls = hiding(base), both = new T.Matrix4(), box = new T.Box3(), ray = new T.Ray(), hit = new T.Vector3();
+  let seed = 7, tried = 0, hidden = 0;
+  const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+  const corners = [0, 1, 2, 3].map(() => new T.Vector3()), blocked = (to) => {
+    ray.origin.copy(camera.position);
+    const far = ray.direction.subVectors(to, ray.origin).length();
+    ray.direction.divideScalar(far);
+    return walls.list.some((k) => {
+      corners.forEach((c, i) => c.fromArray(walls.panels.at, 12 * k + 3 * i));
+      const [a, b, c, d] = corners;
+      return [[a, b, c], [a, c, d]].some((t) => ray.intersectTriangle(...t, false, hit) && hit.distanceTo(ray.origin) < far);
+    });
+  };
+  for (const [x, y, z] of [[-250, -480, -30], [-180, -330, -20], [-300, -420, -45], [60, -300, 12]]) for (let turn = 0; turn < 6; turn++) {
+    look(x, y, z, turn, 0.2 * rand() - 0.1);
+    walls.look(camera, both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), Math.fround(WALK));
+    for (let i = 0; i < 60; i++) {
+      const far = 20 + 300 * rand(), way = turn + rand() - 0.5, size = 2 + 25 * rand();
+      box.setFromCenterAndSize(at.set(x + far * Math.cos(way), z + 10 * rand() - 5, -y - far * Math.sin(way)), hit.set(size, 2 + 8 * rand(), size));
+      tried++;
+      if (!walls.hides(box)) continue;
+      hidden++;
+      for (let n = 0; n < 12; n++) {
+        const to = new T.Vector3(box.min.x + rand() * size, box.min.y + rand() * (box.max.y - box.min.y), box.min.z + rand() * size), on = to.clone().project(camera);
+        if (Math.abs(on.x) < 1 && Math.abs(on.y) < 1) assert(blocked(to), "A box in view counts as hidden");
+      }
+    }
+  }
+  assert(hidden > tried / 20, `${hidden} of ${tried} boxes are hidden`);
+  // A house that is gone hides nothing, and neither does a wall with a street dug through it.
+  for (const k of walls.list) assert(lives.alive(walls.panels.owners[k], WALK));
+  const count = walls.list.length, heights = new Float32Array(2 * TRENCH.wide * TRENCH.high).fill(-20), days = new Float32Array(heights.length);
+  for (let i = 1; i < heights.length; i += 2) (heights[i] = 1), (days[i - 1] = -1), (days[i] = 99);
+  dig(heights, days);
+  walls.look(camera, both, Math.fround(WALK));
+  assert(walls.list.length < count, "Walls that a street cuts still hide");
+  lift();
+  console.log(`${hidden} of ${tried} boxes behind walls`);
 }
 console.log(`${pieces.length} pieces of the town, checked at 12 views`);

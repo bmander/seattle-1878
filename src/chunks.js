@@ -57,7 +57,7 @@ export function squares(position, index, most = MOST) {
   return out;
 }
 
-const box = new T.Box3(), view = new T.Frustum(), both = new T.Matrix4(), corner = new T.Vector3();
+const box = new T.Box3(), frustum = new T.Frustum(), both = new T.Matrix4(), corner = new T.Vector3();
 const nowhere = new T.Sphere(new T.Vector3(), -Infinity);
 
 export function split(mesh, { owners = true, most } = {}) {
@@ -139,14 +139,20 @@ export function split(mesh, { owners = true, most } = {}) {
 }
 
 // Chooses the pieces of a scene anew for every eye, so also for the one below the water.
-export function culled(scene) {
+// On foot what is behind the walls is left out too, see hidden.js. Photographs cut walls away.
+export function culled(scene, walls = null, afoot = () => false) {
+  const view = { intersectsBox: (box) => frustum.intersectsBox(box) };
+  const street = { intersectsBox: (box) => frustum.intersectsBox(box) && !walls.hides(box) };
   scene.onBeforeRender = (_renderer, _scene, camera) => {
-    view.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    frustum.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     // The later ground comes a little toward the eye in depth, see shader.js there.
-    view.planes[4].constant += 0.01 * camera.far;
-    scene.traverseVisible((m) => m.userData.cull?.(view));
+    frustum.planes[4].constant += 0.01 * camera.far;
+    const through = afoot();
+    if (through) walls.look(camera, both, Math.fround(when.now));
+    scene.traverseVisible((m) => m.userData.cull?.(through ? street : view));
   };
 }
+const WHOLE = new Set(["Woodland", "Plants", "Hidden by hills", "Sound", "Ranges", "Fir cover", "Lake Union"]);
 // Splits all that is large in a scene. The hills that only hide have no dates.
 export function splitLarge(root) {
   const large = [];
@@ -154,4 +160,10 @@ export function splitLarge(root) {
     if (m.isMesh && !m.geometry.isInstancedBufferGeometry && m.geometry.index?.count / 3 > 1.6 * MOST) large.push(m);
   });
   for (const m of large) split(m, { owners: m.name !== "Hidden by hills" });
+  // Smaller ones stay whole, and only go when they are hidden.
+  root.traverse((m) => {
+    if (!m.isMesh || !m.frustumCulled || m.userData.cull || m.boundingSphere || !WHOLE.has(m.name)) return;
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    m.userData.cull = (view) => (m.boundingSphere = view.intersectsBox(m.geometry.boundingBox) ? undefined : nowhere);
+  });
 }
