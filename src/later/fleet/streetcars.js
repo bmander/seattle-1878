@@ -132,7 +132,7 @@ const lampVent = (b, s, z, fine) => b.turned("cream", [s, 0, z], [s, 0, z + 0.3]
 function benches(b, s0, s1, w, z, o, fine) {
   for (const side of both) {
     const at = (l) => side * l, seat = w - 0.32, back = AISLE + 0.05;
-    toned(b, 0.85, () => b.box("walnut", [s0, s1], order(at(seat - 0.05), at(back)), [z, z + 0.4]));
+    toned(b, 0.85, () => b.box(o.box ?? "walnut", [s0, s1], order(at(seat - 0.05), at(back)), [z, z + 0.4]));
     if (fine) for (let i = 0, n = Math.max(1, Math.round((s1 - s0) / 0.8)); i < n; i++) { const d = (s1 - s0) / n; b.moulding("oak", "l", at(seat - 0.05), side, [[s0 + i * d + 0.03, z + 0.05], [s0 + (i + 1) * d - 0.03, z + 0.05], [s0 + (i + 1) * d - 0.03, z + 0.35], [s0 + i * d + 0.03, z + 0.35]], 0.05, 0.012); }
     // Slats, on a curve that leans to the middle of the car.
     const curve = (k) => (k < 0.42 ? [mix(seat, back + 0.05, k / 0.42), z + 0.44 - 0.03 * sin((k / 0.42) * PI)] : [back + 0.05 - 0.07 * ((k - 0.42) / 0.58) ** 0.8, mix(z + 0.45, z + 0.92, (k - 0.42) / 0.58)]);
@@ -234,6 +234,26 @@ function levers(b, s, z) {
   b.box("iron", [s - 0.3, s + 0.3], [-0.05, 0.05], [z + 0.4, z + 0.52]);
 }
 
+// The open car of James Street, UW boydBraas 96: one long bench on each side, set low,
+// with six rests, a roof in two steps with a curtain round it, and a dash at each end.
+function jamesCar(b, o, fine, sign) {
+  const { long, wide, floor: z, wall, rests = 6 } = o, h = long / 2, w = wide / 2, top = z + wall, in0 = -h + 0.5, in1 = h - 0.5, rise = 0.15, low = z - 0.16, up = top + rise * 0.7;
+  underneath(b, o, w, z, fine);
+  b.box("board", [-h + 0.04, h - 0.04], [-w + 0.1, w - 0.1], [z - 0.045, z]);
+  for (const side of both) b.box("board", [-h + 0.2, h - 0.2], order(side * (w - 0.3), side * w), [low - 0.03, low + 0.02]);
+  benches(b, in0, in1, w, low, o, fine);
+  if (fine) for (const side of both) for (let i = 1; i <= rests; i++) {
+    const s = mix(in0, in1, i / (rests + 1)), l = side * (AISLE + 0.09);
+    b.pipe("iron", [[s, l, low + 0.8], [s, l + side * 0.16, low + 0.72], [s, l + side * 0.2, low + 0.46]], 0.014, { bend: 0.06, n: 3 });
+  }
+  posts(b, [-h * 0.5, 0, h * 0.5], [-h + 0.14, h - 0.14], w, z, top, o, fine);
+  if (o.levers !== false) levers(b, 0, z);
+  for (const way of both) dash(b, way * (h - 0.1), way, w - 0.1, z - 0.04, fine, o.panel, false);
+  roofSkin(b, -h - 0.16, h + 0.16, w + 0.07, top, rise, 0.05, fine, o.roof, 0.2);
+  lining(b, -h - 0.16, h + 0.16, w + 0.07, top, rise, 0.05, { ...o, frieze: 0.26 }, fine, -h - 0.16, 0.2);
+  for (const side of both) b.box("walnut", [-h * 0.82, h * 0.82], order(side * (w + 0.075), side * (w + 0.1)), [top - 0.06, top + 0.01]);
+  roofSkin(b, -h * 0.84, h * 0.84, w * 0.72, up, 0.24, 0.14, fine, o.roof, 0.2);
+}
 function gripCar(b, o, fine, sign) {
   const { long, wide, floor: z, wall, ends = 0.95 } = o, h = long / 2, w = wide / 2, top = z + wall, in0 = -h + ends, in1 = h - ends, rise = 0.17, half = 0.52, up = top + rise * 0.86;
   underneath(b, o, w, z, fine);
@@ -325,7 +345,7 @@ export const streetcars = {
   "grip-yesler": { draw: gripCar, grip: true, look: "UW curtis 424 and MOHAI imlsmohai 2723: grip No. 3 with trailer No. 4, late 1888", long: 4.7, wide: 2.2, base: 1.65, floor: 0.62, wall: 2.12, paint: "walnut", panel: "walnut", roof: "cream", number: "3", gap: 0.4 },
   "trailer-yesler": { draw: trailer, look: "UW curtis 424 and MOHAI imlsmohai 2723", long: 6.2, body: 4.4, wide: 2.1, base: 1.85, floor: 0.75, wall: 2.0, windows: 5, paint: "cream", panel: "black", band: "wine", dash: "cream", roof: "cream", monitor: true, pane: true, company: "SEATTLE CONSTRUCTION CO.", line: "SECOND, MILL & JACKSON STS.", board: "LAKE WASHINGTON", number: "4" },
   // Cars with levers for both ways, on one truck, from an account of the line. No early photograph found.
-  "grip-james": { draw: gripCar, grip: true, look: "build after the grip of Front Street, no early photograph found", long: 5.6, wide: 2.2, base: 1.9, floor: 0.62, wall: 2.12, paint: "walnut", panel: "walnut", roof: "cream", number: "2" },
+  "grip-james": { draw: jamesCar, grip: true, look: "UW boydBraas 96, about 1891, seen from one side; the size, the ends and the colours are guessed", long: 6.2, wide: 2.2, base: 1.9, floor: 0.45, wall: 2.2, paint: "walnut", panel: "ash", box: "ash", roof: "cream", number: "2" },
   // First at Cherry in 1890, UW boydBraas 4.
   "cable-front": { draw: combination, look: "UW boydBraas 4", long: 8.6, open: 3.3, wide: 2.2, base: 4.9, floor: 0.68, wall: 2.12, windows: 5, paint: "cream", panel: "olive", roof: "cream", company: "FRONT ST. CABLE RAILWAY CO.", line: "FRONT, SECOND & DEPOT STS.", number: "15" },
   "cable-madison": { draw: combination, look: "UW seattle 274, MOHAI imlsmohai 7288, colours guessed", long: 8.8, open: 3.4, wide: 2.25, base: 5, floor: 0.68, wall: 2.12, windows: 5, paint: "cream", panel: "claret", roof: "cream", company: "MADISON STREET CABLE RY.", line: "LAKE WASHINGTON AND MADISON PARK", front: ["LAKE|WASHINGTON", "MADISON|STREET"], number: "9" },
