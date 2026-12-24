@@ -1,5 +1,6 @@
 // One square of the plan as arrays for the screen: faces, square timbers and round
 // posts, each with the dates of its life.
+import { whole } from "../../spare.js";
 import { SEA } from "./base.js";
 import { SEAM, EDGE, KERB, CUT, box, slice, area } from "./clip.js";
 import { M, SQUARE, drape, middle, FROM } from "./plan.js";
@@ -30,13 +31,15 @@ export function squareOf(x, y) {
 }
 
 // What each square will need, sorted at the start. The work itself waits for the eye.
-export function squares(plan, extra = {}) {
+export const squares = (plan, extra) => whole(sorting(plan, extra));
+export function* sorting(plan, extra = {}) {
   const all = new Map(), of = (x, y) => {
     const key = squareOf(x, y);
     if (!all.has(key)) all.set(key, { key, i: floor(x / SQUARE), j: floor(y / SQUARE), zones: [], tracks: [], piles: [], poles: [], lamps: [], walls: [], fences: [], yards: [] });
     return all.get(key);
   };
   for (const zone of plan.zones) {
+    yield;
     const [l, b, r, t] = zone.box;
     for (let i = floor(l / SQUARE); i <= floor(r / SQUARE); i++)
       for (let j = floor(b / SQUARE); j <= floor(t / SQUARE); j++) {
@@ -57,15 +60,15 @@ export function squares(plan, extra = {}) {
       for (let k = 0; k < n; k++) of(...wall.at(((k + 0.5) * wall.length) / n)).walls.push([wall, (k * wall.length) / n, ((k + 1) * wall.length) / n]);
     }
   for (const fence of plan.others) if (fence.record.kind === "board fence") of(...fence.at(fence.length / 2)).fences.push(fence);
-  for (const pole of poles(plan)) of(pole.x, pole.y).poles.push(pole);
-  for (const lamp of lamps(plan)) of(lamp.x, lamp.y).lamps.push(lamp);
+  for (const pole of yield* poles(plan)) of(pole.x, pole.y).poles.push(pole);
+  for (const lamp of yield* lamps(plan)) of(lamp.x, lamp.y).lamps.push(lamp);
   for (const yard of extra.yards ?? []) of(yard[1], yard[2]).yards.push(yard);
   return all;
 }
 
 // Poles of the telegraph and the telephone from 1883, of the electric light from 1886,
 // at the kerbs of the streets with shops, and those that the records have.
-function poles(plan) {
+function* poles(plan) {
   const out = [];
   const row = (way, side, gap, first, since, end, arms, kind, trade) => {
     const n = floor((way.length - 6) / gap);
@@ -85,6 +88,7 @@ function poles(plan) {
     }
   };
   for (const way of plan.ways) {
+    yield;
     const { trade } = way.record;
     if (!trade || way.length < 30) continue;
     const kerb = (side) => (side > 0 ? way.half - way.walks[0] + 0.4 : -(way.half - way.walks[1] + 0.4));
@@ -96,9 +100,10 @@ function poles(plan) {
 }
 // The day from which there are shops at a place along a street, or null.
 const busy = (trade, s) => trade.find(([from, to]) => s >= from && s <= to)?.[2] ?? null;
-function lamps(plan) {
+function* lamps(plan) {
   const out = [], seen = new Set();
   for (const { way, other, x, y, s, t } of plan.corners) {
+    yield;
     const day = way.record.trade && other.record.trade && (busy(way.record.trade, s) ?? busy(other.record.trade, t));
     if (day == null) continue;
     const start = max(way.start, other.start, day), end = min(way.end, other.end), key = [round(x / 6), round(y / 6), round(start * 4)].join();
@@ -116,11 +121,7 @@ function lamps(plan) {
 
 // All of a square at once, or in small steps so that no picture waits for it.
 export function build(square, plan) {
-  const work = steps(square, plan);
-  for (;;) {
-    const { done, value } = work.next();
-    if (done) return value;
-  }
+  return whole(steps(square, plan));
 }
 export function* steps(square, plan) {
   const { ground } = plan, west = square.i * SQUARE, south = square.j * SQUARE;

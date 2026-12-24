@@ -4,7 +4,7 @@
 //   const ground = await createGround({ viewer, city, terrain, when, invalidate });
 //   ground.group            joins the scene
 //   ground.extend(town)     the walk's terrain with these surfaces at when.now
-//   ground.update(now)      before each frame: the date, and squares near the eye
+//   ground.update(now)      before each frame: the date, and which squares are wanted
 //   ground.pick(ray)        { distance, point, face, object, record } of the first surface
 //   ground.top(x, y, year)  { z, kind, record } of what one stands on there, or null
 //   ground.cleared(x, y, year)
@@ -12,14 +12,15 @@ import * as T from "three";
 import { bytes } from "../city.js";
 import { clearedOn, clearing, dig, felled, lay, lift, TRENCH } from "../clearing.js";
 import { base, SEA } from "./ground/base.js";
-import { squares, steps } from "./ground/mesh.js";
+import { sorting, steps } from "./ground/mesh.js";
 import { unpack } from "./ground/pack.js";
-import { plan as draw, SQUARE } from "./ground/plan.js";
+import { FROM, planning, SQUARE } from "./ground/plan.js";
 import { crossings } from "./ground/names.js";
 import { living } from "./ground/living.js";
 import { materials } from "./ground/shader.js";
 import { walk } from "./ground/walk.js";
 import { WALK } from "../time.js";
+import { spare } from "../spare.js";
 
 // Metres from the eye to the edge of a square: built, thrown away, small things seen,
 // poles and piles seen. From the height of Glover's print one sees much farther. See overlook.js.
@@ -28,13 +29,9 @@ const still = () => {};
 
 export async function createGround({ viewer, city, terrain, when, invalidate, data = null }) {
   const { records, field, yards } = unpack(data ?? await bytes("later/ground.gz"));
-  const texture = lay(field), ground = base(terrain, city), plan = draw(records, ground), all = [...squares(plan, { yards }).values()];
-  let begun = performance.now();
-  dig(...await plan.trenches(TRENCH, async () => {
-    if (performance.now() - begun < 12) return;
-    await new Promise((done) => setTimeout(done));
-    begun = performance.now();
-  }));
+  const texture = lay(field), ground = base(terrain, city), plan = await spare.through(planning(records, ground));
+  const all = [...(await spare.through(sorting(plan, { yards }))).values()];
+  dig(...await spare.through(plan.trenches(TRENCH)));
   const looks = materials(viewer.material.uniforms), group = new T.Group();
   viewer.scene.add(group);
   // Trees go where a later house or street has cleared the land.
@@ -83,7 +80,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
     return mesh(kind, g, look, square, sphere);
   }
   // Works on a square until the time is up. True once it stands.
-  function raise(square, until = Infinity) {
+  function raise(square, until) {
     square.work ??= steps(square, plan);
     let made = square.work.next();
     while (!made.done && performance.now() < until) made = square.work.next();
@@ -134,14 +131,15 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
   }
 
   const stats = { squares: all.length, built: 0, waiting: 0 };
-  let asked = false, waited = 0;
+  // The squares within reach that are not built yet, the farthest first.
+  let wanted = [], shown = 0;
   function update(now = when.now) {
     clearing.today.value = now;
     const eye = viewer.camera.position, x = eye.x, y = -eye.z, half = SQUARE / 2;
-    let waiting = 0, built = 0;
     // The opening shows 1878 first. The later ground comes when the date moves.
     const high = eye.y > 200, reach = high && now !== WALK ? ALOFT : REACH, drop = eye.y > 95 ? Infinity : DROP;
-    const wanted = [];
+    let built = 0;
+    wanted = [];
     for (const square of all) {
       const [a, b] = square.middle, far = Math.hypot(Math.max(0, Math.abs(a - x) - half), Math.max(0, Math.abs(b - y) - half));
       square.far = far;
@@ -153,28 +151,27 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
         }
       } else if (far < reach) wanted.push(square);
     }
-    wanted.sort((p, q) => p.far - q.far);
-    // The squares at the feet at once, others as time allows.
-    // Where a picture takes long, the squares get longer too.
-    const until = performance.now() + (viewer.software ? (high ? 200 : 40) : high ? 24 : 7) + (asked ? 0 : Math.min(300, waited / 2));
-    for (const square of wanted) {
-      if (square.far > 60 && performance.now() > until || !raise(square, square.far > 60 ? until : Infinity)) waiting++;
-      else {
-        built++;
-        show(square);
-      }
-    }
-    Object.assign(stats, { built, waiting });
-    if (waiting && !asked) {
-      asked = true;
-      const begun = performance.now();
-      setTimeout(() => {
-        asked = false;
-        waited = performance.now() - begun;
-        invalidate();
-      });
-    }
+    wanted.sort((p, q) => q.far - p.far);
+    Object.assign(stats, { built, waiting: wanted.length });
+    if (wanted.length) spare.wake();
   }
+  // Nothing of this stands in 1878. Then it is only built ahead, while the eye rests.
+  const quit = spare.add({
+    waiting: () => wanted.length > 0,
+    soon: () => Math.max(when.now, when.goal ?? when.now) >= FROM,
+    work(until) {
+      let grown = false;
+      while (wanted.length && raise(wanted.at(-1), until)) {
+        show(wanted.pop());
+        stats.built++, stats.waiting--;
+        grown = true;
+        if (performance.now() >= until) break;
+      }
+      if (!grown || when.now < FROM) return;
+      const now = performance.now();
+      if (!wanted.length || now - shown > 300) (shown = now), spare.show(invalidate);
+    },
+  });
 
   const hitting = {};
   function pick(ray) {
@@ -203,7 +200,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
 
   let met;
   return {
-    group, stats, plan, update, pick,
+    group, stats, plan, update, pick, looks: Object.values(looks),
     get crossings() { return (met ??= crossings(plan.ways)); },
     extend: (town) => walk(town, plan, ground, () => when.now),
     cleared: (x, y, year = when.now) => felled(x, y, year, field) >= 0,
@@ -211,12 +208,8 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
       const found = plan.top(x, y, year);
       return found && { z: found.z, kind: found.zone.kind, record: found.zone.record };
     },
-    // Builds everything within reach at once, for a picture.
-    settle() {
-      do update();
-      while (stats.waiting);
-    },
     dispose() {
+      quit();
       for (const square of all) if (square.group) raze(square);
       group.removeFromParent();
       for (const look of Object.values(looks)) look.dispose();

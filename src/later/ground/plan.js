@@ -1,6 +1,7 @@
 // The records of data/later/ground as a plan: convex zones with a life, which one lies on
 // top, and how high it is. No drawing here, so that check-ground.mjs can ask the same.
 import { span } from "../../time.js";
+import { whole } from "../../spare.js";
 import { SEA } from "./base.js";
 import { SEAM, EDGE, KERB, CUT, box, carve, holds, slice, split, area } from "./clip.js";
 
@@ -72,7 +73,9 @@ function rails(record) {
   });
 }
 
-export function plan(records, ground) {
+// At once, or in small steps so that no picture waits for it.
+export const plan = (records, ground) => whole(planning(records, ground));
+export function* planning(records, ground) {
   const zones = [], ways = [], tracks = [], others = [], terraces = [];
   let serial = 0;
   for (const record of records) {
@@ -187,7 +190,7 @@ export function plan(records, ground) {
       const i = floor(x / step), j = floor(y / step), s = x / step - i, t = y / step - j;
       return LIFT.dirt + (node(i, j) * (1 - s) + node(i + 1, j) * s) * (1 - t) + (node(i, j + 1) * (1 - s) + node(i + 1, j + 1) * s) * t;
     };
-    Object.assign(body, { z, outer, inside: (x, y) => -apart(ring, x, y, true), covers: (x, y) => apart(ring, x, y, true) < 0 });
+    Object.assign(body, { z, outer, inside: (x, y) => -apart(ring, x, y, true), covers: (x, y) => x >= outer[0] && x <= outer[2] && y >= outer[1] && y <= outer[3] && apart(ring, x, y, true) < 0 });
     terraces.push(body);
     return flat.map((zone) => ({ ...zone, poly: zone.poly.map((v, i) => (i % 3 === 2 ? SEAM : v)), z, bank: { x: [], y: [], step } }));
   }
@@ -224,6 +227,7 @@ export function plan(records, ground) {
       // The middle one, so that the edge of a bluff does not pull the street down.
       raw.push(found.length > 2 ? found.sort((p, q) => p - q)[found.length >> 1] : null), any ||= found.length > 2;
     }
+    yield;
     if (any) way.profile = { step, z: raw.map((z, i) => {
       if (z === null) return null;
       let sum = 0, all = 0;
@@ -252,6 +256,7 @@ export function plan(records, ground) {
   // Where the axes of two streets cross, or where one ends in the other.
   const corners = [];
   for (const way of ways) {
+    yield;
     const seen = new Set();
     for (let i = 0; i < way.dirs.length; i++) {
       const [a, b] = way.points[i], [c, d] = way.points[i + 1], r = way.half + 2;
@@ -353,6 +358,7 @@ export function plan(records, ground) {
     return [...a, SEAM, ...b, i === way.dirs.length - 1 ? EDGE : SEAM, ...c, SEAM, ...d, i ? SEAM : EDGE];
   };
   for (const way of ways) {
+    yield;
     const { half, walks: [left, right], surface } = way, common = { way, start: way.start, end: way.end, record: way.record };
     const l = half - left, r = right - half;
     for (let i = 0; i < way.dirs.length; i++) {
@@ -370,6 +376,7 @@ export function plan(records, ground) {
   }
   // Planks to cross on, from walk to walk.
   for (const { way, s, other, j, t, turn, x, y } of corners) {
+    yield;
     const roll = other.half - max(...other.walks);
     if (other.surface === "path" || way.surface === "path" || !(way.walks[0] || way.walks[1]) || !other.walks.some(Boolean) || roll < 2 || turn < 0.6) continue;
     // Not where the street merely ends short of the other or its line bends.
@@ -457,14 +464,14 @@ export function plan(records, ground) {
 
   // The heights and the years of the streets in the surveyed town, for the shader that
   // takes the old ground away from above them. Rests now and then for the page.
-  async function trenches({ x: west, y: south, wide, high, cell, first }, rest) {
+  function* trenches({ x: west, y: south, wide, high, cell, first }) {
     const heights = new Float32Array(2 * wide * high), days = new Float32Array(2 * wide * high);
     for (let i = 0; i < wide * high; i++) heights[2 * i + 1] = -9, days[2 * i] = 99, days[2 * i + 1] = 99;
     const [l, b, r, t] = ground.bounds;
     for (const way of ways) {
       // East of the surveyed town a street lies on the ground and cuts nothing.
       if (way.surface === "path" || way.box[2] < l || way.box[0] > r || way.box[3] < b || way.box[1] > t) continue;
-      await rest();
+      yield;
       for (let n = 0; n < way.dirs.length; n++) {
         const [p, q] = way.points[n], [u, v] = way.dirs[n], long = way.arc[n + 1] - way.arc[n], room = way.half + 3;
         const [e, f] = way.points[n + 1], start = n === 0, stop = n === way.dirs.length - 1;
@@ -588,11 +595,11 @@ export function grid(size) {
 // How far a place lies outside a ring, 0 inside or, if asked, below 0.
 function apart(ring, x, y, signed = false) {
   let least = Infinity, inside = false;
-  ring.forEach(([a, b], i) => {
-    const [c, d] = ring[(i + 1) % ring.length], u = c - a, v = d - b, t = max(0, min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v)));
+  for (let i = 0, n = ring.length; i < n; i++) {
+    const p = ring[i], q = ring[i + 1 === n ? 0 : i + 1], a = p[0], b = p[1], u = q[0] - a, v = q[1] - b, t = max(0, min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v)));
     least = min(least, hypot(x - a - t * u, y - b - t * v));
-    if (b > y !== d > y && x < a + (u * (y - b)) / v) inside = !inside;
-  });
+    if (b > y !== q[1] > y && x < a + (u * (y - b)) / v) inside = !inside;
+  }
   return inside ? (signed ? -least : 0) : least;
 }
 

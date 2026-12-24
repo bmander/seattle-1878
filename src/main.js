@@ -8,6 +8,7 @@ import { compass } from "./compass.js";
 import { mill, millLevel } from "./evening.js";
 import { prepareFits } from "./survey/fitWalk.js";
 import { funnels } from "./survey/funnels.js";
+import { spare } from "./spare.js";
 import { hiding } from "./hidden.js";
 import { aim, walkHit, landing } from "./hop.js";
 import { buildingInspector } from "./survey/inspector.js";
@@ -357,6 +358,7 @@ function frame(now) {
     if (!pose.photo && !flight) inspector.draw();
     dirty = changed = false;
     drew = true;
+    spare.drew();
     settle = share ? now + 180 : 0;
     nextRipple = now + 100;
   } else if ((settle && now >= settle) ||
@@ -774,6 +776,9 @@ async function init() {
       landmarks,
     };
   }
+  // Without a graphics card pictures are few, and each leaves more time.
+  if (viewer.software) spare.share = 40;
+  viewer.prepare();
   frame(performance.now());
   // The town after 1878 comes once the first picture is there.
   setTimeout(() => grow().catch((e) => console.error(e)).finally(() => (grown = true)), 60);
@@ -793,6 +798,7 @@ async function grow() {
   terrains.clear();
   survey();
   fleet.settle();
+  viewer.prepare([...ground.looks, ...town.looks]);
   redate(when.now);
   // A link to a car waits for its rails.
   if (tramway && params.has("car") && !params.has("photo") && !aboard() && !sawmill.aboard) tramway.show(params.get("car"));

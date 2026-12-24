@@ -5,10 +5,11 @@ import * as T from "three";
 import { gunzipSync } from "fflate";
 import { facade, packYear, unseen } from "./facade.js";
 import { drawGlyphs } from "./glyphs.js";
-import { CELL, Kit, Sink, raise, squares, shell, survey } from "./town.js";
+import { CELL, Kit, Sink, raise, shelling, squares, surveying } from "./town.js";
 import { footprint } from "./plan.js";
 import { showing } from "../chunks.js";
 import { faces } from "../sift.js";
+import { spare } from "../spare.js";
 import { span } from "../time.js";
 
 // A part of a sink as a geometry of its own.
@@ -77,7 +78,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     // The bed of the bay under a wharf.
     return Number.isFinite(z) ? Math.max(z, SEA - 4) : NaN;
   };
-  const found = survey(records, ground), byId = new Map(found.map((e) => [e.r.id, e]));
+  const found = await spare.through(surveying(records, ground)), byId = new Map(found.map((e) => [e.r.id, e]));
   const u = viewer.material.uniforms, now = { value: 0 };
   const shared = { now, visibility: u.visibility, seaPass: u.seaPass, glyphs: { value: drawGlyphs(T) } };
   const skin = facade(shared, false), lace = facade(shared), blind = unseen(shared);
@@ -151,11 +152,12 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
 
   // ---- shells, a few squares at a time, the nearest first
   const chunks = squares(found), kit = new Kit(new Sink(1 << 15)), detail = new Kit(new Sink(1 << 14));
-  let waiting = [...chunks], dead = false, done;
-  const ready = new Promise((ok) => (done = ok)), stats = { buildings: found.length, triangles: 0, vertices: 0, ms: 0, chunks: chunks.length };
-  function shape(chunk) {
-    const t = performance.now(), sink = kit.sink;
-    shell(kit, chunk);
+  let waiting = [...chunks], done;
+  const ready = new Promise((ok) => (done = ok)), stats = { buildings: found.length, triangles: 0, vertices: 0, chunks: chunks.length };
+  function* shape(chunk) {
+    const { sink } = kit;
+    yield* shelling(kit, chunk);
+    yield;
     chunk.piece = null;
     if (sink.indices) {
       const geometry = geometryOf(sink);
@@ -168,13 +170,6 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     for (const e of chunk.members) for (const box of e.solids) solid(e, ...box);
     stats.triangles += sink.indices / 3;
     stats.vertices += sink.count;
-    stats.ms += performance.now() - t;
-  }
-  function build(limit) {
-    const t = performance.now();
-    while (waiting.length && performance.now() - t < limit) shape(waiting.pop());
-    if (!waiting.length) done(stats);
-    invalidate();
   }
   // The squares near the eye come first, also when it hops away while the town is still being built.
   let sorted = [NaN, NaN];
@@ -182,15 +177,40 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     sorted = [x, y];
     const away = (c) => Math.hypot((c.i + 0.5) * CELL - x, (c.j + 0.5) * CELL - y);
     waiting.sort((a, b) => away(b) - away(a));
+    sure = null;
   }
-  // Where a picture takes long, as without a graphics card, the squares get as long.
-  let left = performance.now();
-  const later = () => {
-    if (dead || !waiting.length) return;
-    build(Math.min(400, Math.max(24, performance.now() - left)));
-    left = performance.now();
-    setTimeout(later, 0);
-  };
+  // A square with a house that stands at the date comes before the others, and does not wait
+  // for the eye to rest.
+  let sure = null, work = null, shown = 0;
+  const due = (c) => c.members.some((e) => stands(e) || e.life[0] <= when.goal && when.goal < e.life[1]);
+  function choose() {
+    const key = when.now + "," + when.goal;
+    if (sure === key) return;
+    sure = key;
+    for (const c of waiting) c.due = due(c);
+    const some = waiting.filter((c) => c.due);
+    waiting = [...waiting.filter((c) => !c.due), ...some];
+  }
+  const quit = spare.add({
+    waiting: () => !!work || waiting.length > 0,
+    soon: () => (choose(), !!(work ? work.chunk.due : waiting.at(-1)?.due)),
+    work(until) {
+      let grown = false;
+      do {
+        if (!work) {
+          choose();
+          const chunk = waiting.pop();
+          work = Object.assign(shape(chunk), { chunk });
+        }
+        if (!work.next().done) continue;
+        grown ||= work.chunk.members.some(stands);
+        work = null;
+        if (!waiting.length) done(stats);
+      } while ((work || waiting.length) && performance.now() < until);
+      const now = performance.now();
+      if (grown && (!waiting.length || !waiting.at(-1).due || now - shown > 300)) (shown = now), spare.show(invalidate);
+    },
+  });
 
   // ---- detail near the eye
   const fine = new Map(), cells = new Map();
@@ -279,13 +299,11 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     if (best) best.site = siteOf(best.record);
     return best;
   }
-  // After the first picture, which tells where the eye is.
-  setTimeout(later, 0);
   return {
-    update, pick, extend, group, records, ready, stats, built,
+    update, pick, extend, group, records, looks: [skin, lace, blind], ready, stats, built,
     byId: (id) => byId.get(id)?.r,
     dispose() {
-      dead = true;
+      quit();
       stop();
       for (const c of chunks) c.piece?.drop();
       for (const piece of fine.values()) piece.drop();

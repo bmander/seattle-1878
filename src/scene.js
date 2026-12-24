@@ -582,6 +582,17 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     renderer.setRenderTarget(null);
     renderer.render(pass, screen);
   }
+  // Sends all shaders to the graphics card ahead of time. Otherwise each is made when its
+  // first mesh comes into view, and the walk stands still meanwhile.
+  // Materials that no mesh has yet come as a list.
+  function prepare(more = []) {
+    const none = new T.BufferGeometry(), extra = new T.Scene();
+    extra.children = more.map((look) => new T.Mesh(none, look));
+    // The kind of surface is a part of the program.
+    renderer.setRenderTarget(target);
+    for (const world of [far, scene, extra]) renderer.compile(world, camera);
+    renderer.setRenderTarget(null);
+  }
   // The lamp of the engine in use: a point and a direction in the scene. None puts it out.
   // Without it the town keeps its old program, and so the same picture to the last bit.
   function headlight(at, way, power = 1) {
@@ -596,6 +607,6 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   }
   // The buildings of data/later/index.js join as view.later once they are made.
   // felling.add takes a rule for trees that later buildings and clearings remove.
-  const view = { fell: felling.add, headlight, material, poses, draw, develop, resize, scene, far, camera, renderer, terrain, software, later: null };
+  const view = { fell: felling.add, headlight, material, poses, draw, develop, prepare, resize, scene, far, camera, renderer, terrain, software, later: null };
   return view;
 }
