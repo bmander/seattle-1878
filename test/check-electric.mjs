@@ -121,12 +121,10 @@ await check("starts and stops on the steepest grades", () => {
       run(c, 20);
       assert.equal(c.s, at, what + ": the brake holds");
       let back = 0;
-      run(c, 20, (k, t) => {
+      run(c, 14, (k, t) => {
         k.handle = g > 0.02 ? min(7, 3 + max(0, t - 2)) : g < -0.02 ? 0 : min(5, 1 + t);
-        // In a hollow the hill does not take her out.
-        if (g < -0.02 && t > 4 && c.onward < 0.5) k.handle = min(5, t - 3);
         k.sand = g > 0.08;
-        k.brake = max(k.handle ? 0 : (-g - 0.02) * 3, 0, 1 - max(0, t - 0.8) * 1.2);
+        k.brake = max(0, (-c.grade - 0.02) * 3, 1 - max(0, t - 0.8) * 1.2); // less as the hill eases
         back = min(back, c.onward);
         return c.onward > 1.8;
       });
