@@ -8,11 +8,13 @@ import { horizon, wharfSkyline } from "./horizon.js";
 import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";
 import { clearing, trench } from "./clearing.js";
+import { daylight, light } from "./daylight.js";
 import { depthFirst } from "./depthFirst.js";
 import * as T from "three";
 import { gunzipSync } from "fflate";
-import { vertex, fragment, finish } from "./shaders.js";
+import { cast, vertex, fragment, finish } from "./shaders.js";
 import { felling, lives } from "./lives.js";
+import { caster } from "./sunShade.js";
 import { sunTrail } from "./sunTrail.js";
 import { when } from "./time.js";
 import { off } from "./switches.js";
@@ -334,6 +336,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     defines: off("shader") ? { THOROUGH: 1 } : {},
     uniforms: {
       ...headlamp,
+      ...light,
       ...lives.uniforms,
       ...clearing,
       ...trench,
@@ -384,6 +387,10 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   terrain.outland = ground;
   const thicket = nearWood(stock, stand, material, scene);
   const depths = off("depth") ? null : depthFirst(scene, material);
+  const casting = new T.ShaderMaterial({ name: "Town shadows", vertexShader: vertex, fragmentShader: cast, uniforms: material.uniforms, side: T.DoubleSide, colorWrite: false });
+  const shadows = caster(scene, material, casting, light, software);
+  // Changes with whatever may cast a shadow: the tiles, the later town and the date.
+  const standingNow = () => scene.children.reduce((sum, m) => sum + (m.visible ? m.id * 7 + m.children.length : 0), 0) + ":" + when.now;
   let shared = false;
   function renderWorld(eye) {
     // Three.js blends the samples of the edges at the end of every pass. Only the last needs it.
@@ -432,7 +439,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     ),
   );
   const stops = [...meta.cams, [[-46, 13, 8], [-2, 0, 8.6], 38]];
-  const sky = new T.Color(0.776, 0.804, 0.963);
+  const sky = new T.Color(0.776, 0.804, 0.963), own = new T.Color();
   const poses = stops.map(([from, at, lens]) => {
     const focus = world(at),
       delta = world(from).sub(focus),
@@ -555,6 +562,10 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     // world coordinates so the reflected geometry stays attached to its piles.
     const u = material.uniforms;
     u.seaPass.value = 0;
+    camera.updateMatrixWorld();
+    view.casting = true;
+    shadows(renderer, camera, standingNow(), { moving: !!moving, live: view.live });
+    view.casting = false;
     u.seaTime.value = performance.now() * 0.00037;
     if (!flight && pose.walk && !pose.photo && ((pose.x < -370 && pose.y < -282) || (atStrand && pose.x < -345))) {
       mirror.copy(camera);
@@ -566,13 +577,13 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
       u.reflection.value = null;
       u.seaPass.value = -1;
       renderer.setRenderTarget(tide);
-      renderer.setClearColor(sky);
+      renderer.setClearColor(light.other.value ? own.setRGB(...light.skyLow.value) : sky);
       renderWorld(mirror);
       u.reflection.value = tide.texture;
       u.seaPass.value = 1;
     }
     renderer.setRenderTarget(surface);
-    renderer.setClearColor(sky);
+    renderer.setClearColor(light.other.value ? own.setRGB(...light.skyLow.value) : sky);
     renderWorld(camera);
     renderer.setRenderTarget(null);
     uniforms.amount.value = pose.photo ? 0 : effect;
@@ -607,7 +618,8 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   // Without it the town keeps its old program, and so the same picture to the last bit.
   function headlight(at, way, power = 1) {
     const lit = !!at && power > 0;
-    if (lit) headlamp.headlight.value.set(at.x, at.y, at.z, power);
+    // An oil flame counts for little by day.
+    if (lit) headlamp.headlight.value.set(at.x, at.y, at.z, power * (0.04 + 0.96 * light.lampLight.value));
     else headlamp.headlight.value.w = 0;
     if (lit && way) headlamp.headway.value.copy(way).normalize();
     if (lit === "HEADLAMP" in material.defines) return;
@@ -617,6 +629,6 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   }
   // The buildings of data/later/index.js join as view.later once they are made.
   // felling.add takes a rule for trees that later buildings and clearings remove.
-  const view = { fell: felling.add, headlight, material, poses, draw, develop, prepare, resize, scene, far, camera, renderer, terrain, software, later: null };
+  const view = { daylight, live: false, casting: false, fell: felling.add, headlight, material, poses, draw, develop, prepare, resize, scene, far, camera, renderer, terrain, software, later: null };
   return view;
 }

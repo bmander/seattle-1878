@@ -167,7 +167,7 @@ export function overlook({ onSpot }) {
     const spots = buttons.map(({ at }) => onScreen(at));
     // Every number shows, so no name may cover one.
     const dots = spots.map((p, i) => p && world.stands(landmarks[i]) && [p[0] - 14, p[1] - 14, p[0] + 14, p[1] + 14]);
-    const taken = [], floor = $("timeline").getBoundingClientRect().top - 12;
+    const taken = [], floor = $("timeline").closest("footer").getBoundingClientRect().top - 12;
     for (const [i, { button }] of buttons.entries()) {
       const p = spots[i];
       button.hidden = !p || !world.stands(landmarks[i]) || p[0] < 20 || p[0] > innerWidth - 20 || p[1] < 90 || p[1] > floor;

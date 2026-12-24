@@ -1,6 +1,7 @@
+import { sunAt } from "./sun.js";
 import { evening, when } from "./time.js";
 import { Vector3, Quaternion } from "three";
-import { eveningScore, millBed, townSounds, received } from "./evening.js";
+import { eveningScore, millBed, townSounds, received, stirring } from "./evening.js";
 import bank from "../public/sound/bank.json" with { type:"json" };
 
 const amp = db => 10**(db/20);
@@ -244,7 +245,7 @@ export function soundControls(viewer,city,terrain,base) {
       const buffers=await loadSounds(ctx);
       const town=townSounds(city,terrain,viewer.terrain.woods,base.geometry);
       // Only the birds sing in every year.
-      field=soundField(ctx,buffers,town,viewer.camera,Math.random,source=>!!source.kind || evening(when.now));
+      field=soundField(ctx,buffers,town,viewer.camera,Math.random,source=>(!!source.kind || evening(when.now)) && (when.evening || stirring(source,when.hour,sunAt(Math.floor(when.at),when.hour).alt)));
     } catch(error) {
       failed=true;
       console.warn("Evening audio unavailable",error);

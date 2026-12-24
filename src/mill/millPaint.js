@@ -1,6 +1,7 @@
 import * as T from "three";
 import { edger, lamps, plan, planer, saw, swing } from "./millPlan.js";
 import { beam, headlamp } from "../headlamp.js";
+import { light } from "../daylight.js";
 import { dusk } from "../horizon.js";
 import { shadeGlsl, shadeVolume } from "./millShade.js";
 import { engineMaterial } from "../machinery/workshop.js";
@@ -91,7 +92,7 @@ vec2 room(vec3 p){
 vec3 evening(vec3 p,vec3 d,float wrap){
  vec4 e=texture2D(daylight,vec2(p.x/${L.toFixed(4)},.5-p.z/${(2 * half).toFixed(4)}));
  vec4 to=max(vec4(0.),vec4(d.z,-d.z,d.x,-d.x))*(1.-wrap)+wrap;
- return vec3(.115,.132,.19)*dot(e,to);
+ return vec3(.115,.132,.19)*skyShare()*dot(e,to);
 }
 vec3 light(vec4 paint,vec3 at,vec3 n,float open){
  vec3 v=normalize(cameraPosition-at),r=reflect(-v,n);
@@ -103,9 +104,9 @@ vec3 light(vec4 paint,vec3 at,vec3 n,float open){
  // Under the lean-to only the south is open.
  float eaves=where.x*(p.z>0.&&p.z<13.2&&p.y<3.9-.27*(p.z-6.4)&&p.x>0.&&p.x<${L.toFixed(2)}?.7+.6*max(0.,d.z):1.);
  float sky=clamp(.50+.46*n.y-.08*n.x+.05*n.z,.09,1.);
- vec3 col=paint.rgb*(vec3(.11,.128,.19)*(.25+.81*sky)*open*open*eaves+3.6*evening(p,d,.3)*open*(1.-where.x)*where.y);
+ vec3 col=paint.rgb*(outside(at,n,sky)*open*open*eaves+3.6*evening(p,d,.3)*open*(1.-where.x)*where.y);
  float metal=smoothstep(.4,.85,paint.a),turn=atan(r.z,r.x+1e-4);
- vec3 mirror=mix(vec3(.004,.004,.006),vec3(.10,.125,.195),smoothstep(-.12,.5,r.y))*eaves+(mix(2.4,1.3,metal)*evening(p,mat3(hall)*r,.08)*smoothstep(.75,.2,r.y)+.004)*(1.-where.x);
+ vec3 mirror=mix(vec3(.004,.004,.006),vec3(.10,.125,.195)*skyShare(),smoothstep(-.12,.5,r.y))*eaves+(mix(2.4,1.3,metal)*evening(p,mat3(hall)*r,.08)*smoothstep(.75,.2,r.y)+.004)*(1.-where.x);
  // Polished metal has little colour of its own. It shows the lit floor below, the walls
  // around with posts and bays, and the dark under the roof.
  mirror+=(vec3(.105,.062,.028)*smoothstep(.1,-.6,r.y)+metal*vec3(.2,.125,.066)*exp(-9.*r.y*r.y)*(.55+.45*sin(turn*5.+at.x*.4)*sin(turn*2.+1.)))*(1.-where.x)*where.y*(.3+.7*shadow.x);
@@ -138,7 +139,7 @@ vec3 glint(vec3 at,vec3 n){
  float edge=pow(1.-clamp(dot(n,v),0.,1.),3.);
  vec3 p=(hall*vec4(at,1.)).xyz;
  vec2 where=room(p);
- vec3 shine=(mix(vec3(.004,.004,.006),vec3(.10,.125,.195),smoothstep(-.12,.5,r.y))*where.x+evening(p,mat3(hall)*r,.1)*(1.-where.x))*(.05+.5*edge);
+ vec3 shine=(mix(vec3(.004,.004,.006),vec3(.10,.125,.195)*skyShare(),smoothstep(-.12,.5,r.y))*where.x+evening(p,mat3(hall)*r,.1)*(1.-where.x))*(.05+.5*edge);
  for(int i=0;i<${lamps.length};i++){
   vec3 a=lamps[i].xyz-at;float w=dot(a,a);
   shine+=vec3(1.,.58,.235)*abs(lamps[i].w)/(1.3+w)*.6*pow(max(0.,dot(normalize(a/sqrt(w)+v),n)),160.);
@@ -202,6 +203,6 @@ void wear(inout vec4 paint,inout vec3 n,vec3 at,vec3 part,vec3 q,float kind,floa
 #endif
 `;
 // The uniforms that belong to it.
-export const lit = (uniforms) => ({ lamps: uniforms.lamps, fire: uniforms.fire, firePower: uniforms.firePower, hall: uniforms.hall, daylight: uniforms.daylight, shades: uniforms.shades, shaded: uniforms.shaded, carried: uniforms.carried, ...headlamp });
+export const lit = (uniforms) => ({ lamps: uniforms.lamps, fire: uniforms.fire, firePower: uniforms.firePower, hall: uniforms.hall, daylight: uniforms.daylight, shades: uniforms.shades, shaded: uniforms.shaded, carried: uniforms.carried, ...headlamp, ...light });
 // The paints and the vertices of workshop.js under these lamps.
 export const millMaterial = (uniforms, map = null, inside = 1, glass = false) => engineMaterial(uniforms, map, inside, glass, millLight + wear);

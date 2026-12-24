@@ -1,5 +1,6 @@
 import * as T from "three";
 import { beam, headlamp } from "../headlamp.js";
+import { light } from "../daylight.js";
 import { dusk } from "../horizon.js";
 import { noise } from "../smoke.js";
 // Builds the metal and wood of the engines. Lengths are metres in the frame of
@@ -474,12 +475,12 @@ uniform vec3 lamp,fire;
 uniform float lampPower,firePower,flicker;
 ${beam}
 ${dusk}
-vec3 mirrored(vec3 r){return mix(vec3(.004,.004,.006),vec3(.10,.125,.195),smoothstep(-.12,.5,r.y));}
+vec3 mirrored(vec3 r){return mix(vec3(.004,.004,.006),vec3(.10,.125,.195)*skyShare(),smoothstep(-.12,.5,r.y));}
 vec3 light(vec4 paint,vec3 at,vec3 n,float open){
  vec3 v=normalize(cameraPosition-at);
  float edge=pow(1.-clamp(dot(n,v),0.,1.),3.);
  float sky=clamp(.50+.46*n.y-.08*n.x+.05*n.z,.09,1.);
- vec3 col=paint.rgb*vec3(.11,.128,.19)*(.25+.81*sky)*open*open;
+ vec3 col=paint.rgb*outside(at,n,sky)*open*open;
  col+=mirrored(reflect(-v,n))*open*paint.a*(.16+.84*edge)*mix(vec3(1.),paint.rgb*2.2,.6);
  vec3 a=lamp-at;float d=dot(a,a);a/=sqrt(d);
  float g=lampPower*flicker/(.12+d);
@@ -505,7 +506,7 @@ export function engineMaterial(uniforms, map = null, inside = 1, glass = false, 
     defines: { ...(glass ? { GLASS: 1 } : map && { DRAWN: 1 }), ...(lighting !== lantern && { MILL: 1 }) },
     // The alpha of the picture belongs to what stands behind the glass.
     ...(glass && { transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor }),
-    uniforms: { ...uniforms, ...headlamp, palette: { value: palette }, lift: uniforms.lift ?? { value: 0 }, drawn: { value: map }, inside: { value: inside } },
+    uniforms: { ...uniforms, ...headlamp, ...light, palette: { value: palette }, lift: uniforms.lift ?? { value: 0 }, drawn: { value: map }, inside: { value: inside } },
     vertexShader: `${common}
 #if defined(DRAWN)||defined(GLASS)
 varying vec2 st;

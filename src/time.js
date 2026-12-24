@@ -1,5 +1,7 @@
 // The date of the walk, in decimal years. Everything that changes with it asks
-// here, and nothing else keeps a date of its own.
+// here, and nothing else keeps a date of its own. The hour of the day lives here as well.
+import { YEAR, hourOf, lightAt } from "./sun.js";
+export { YEAR };
 export const FIRST = 1859, LAST = 1893.5, WALK = 1878.33, FIRE = 1889.43;
 
 // Trains, ships, smoke and the sounds of the evening belong to the time around the walk.
@@ -36,11 +38,25 @@ export function alive(life, year) {
 // A trip through the years. The slider sets where it goes, and the date follows. It gathers
 // speed and brakes by equal factors in equal times, so that near both ends one can tell the
 // days apart. It arrives after sunset, in the evening of the walk. In days from FIRST on.
-export const YEAR = 365.2425;
 const RISE = 13, BRAKE = 9; // the factors, as exponents by the second
 const SLOW = 0.55; // days a second, at the least
 const daysTo = (year) => (year - FIRST) * YEAR;
-export const dusk = (year) => Math.floor(daysTo(year) + 1e-6) + 0.83;
+// Days of the calendar since the first of the slider, and the date that stands for a day. The
+// events keep their own date, so that whoever goes a day on and back is at the walk again.
+const start = Date.UTC(FIRST, 0, 1);
+export const dayOf = (year) => Math.round((calendar(year + 1e-5) - start) / 864e5);
+export function yearOf(day) {
+  const event = events.find((e) => dayOf(e.at) === day);
+  if (event) return event.at;
+  const at = start + day * 864e5, y = new Date(at).getUTCFullYear(), first = Date.UTC(y, 0, 1);
+  return y + ((at - first) / 864e5 + 0.5) / ((Date.UTC(y + 1, 0, 1) - first) / 864e5);
+}
+// The still evening in which the walk begins, just after sunset. What counts for the picture
+// is how far the sun is down, see sun.js: at another date the clock shows another time.
+export const HOUR = 0.83 * 24;
+export const EVENING = Object.freeze(lightAt(dayOf(WALK), HOUR));
+const arrival = (year, light) => Math.floor(daysTo(year) + 1e-6) + hourOf(dayOf(year), light) / 24;
+export const dusk = (year) => arrival(year, EVENING);
 export function travel({ days, speed }, goal, dt) {
   const steps = Math.ceil(dt / 0.004), h = dt / steps;
   for (let i = 0; i < steps && days !== goal; i++) {
@@ -61,12 +77,24 @@ export function travel({ days, speed }, goal, dt) {
 }
 
 const listeners = new Set();
-let now = WALK, goal = WALK, trip = { days: dusk(WALK), speed: 0 };
-const reducedMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
+let now = WALK, goal = WALK, light = EVENING, hour = hourOf(dayOf(WALK), EVENING), glide = null;
+let trip = { days: dusk(WALK), speed: 0 };
+const still = () => !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const first = 0, last = dayOf(LAST);
 function tell(year) {
   if (year === now) return;
   now = year;
   for (const fn of listeners) fn(now);
+}
+// To a day and an hour in one number, at once. Only this changes the light.
+function turn(at) {
+  at = Math.max(first, Math.min(last + 1 - 1e-6, at));
+  const day = Math.floor(at);
+  hour = (at - day) * 24;
+  light = lightAt(day, hour);
+  if (day !== dayOf(goal)) goal = Math.round(within(yearOf(day)) * 1e4) / 1e4;
+  trip = { days: arrival(goal, light), speed: 0 };
+  tell(goal);
 }
 export const when = {
   get now() { return now; },
@@ -75,18 +103,47 @@ export const when = {
   // The very time of a trip, in days from FIRST on, and how many of them go by in a second.
   get days() { return trip.days; },
   get speed() { return Math.abs(trip.speed); },
+  // The day of the calendar with the hour as its fraction, and the hour by itself.
+  get at() { return dayOf(goal) + hour / 24; },
+  get hour() { return hour; },
+  // How high the sun is, before or after noon. A date that is set keeps it.
+  get light() { return light; },
+  get evening() { return light.after && Math.abs(light.level - EVENING.level) < 1e-3; },
+  // Whether the hours glide to where to() sent them.
+  get gliding() { return !!glide; },
   // Goes to a date at once, or animated by a trip that step takes on. A trip under way
   // only gets a new goal. With reduced motion every date changes at once.
   set(year, { animate = false } = {}) {
     if (!known(year)) return;
+    glide = null;
     goal = Math.round(within(year) * 1e4) / 1e4;
-    if (animate && !reducedMotion?.matches) return;
-    trip = { days: dusk(goal), speed: 0 };
+    hour = hourOf(dayOf(goal), light);
+    if (animate && !still()) return;
+    trip = { days: arrival(goal, light), speed: 0 };
     tell(goal);
+  },
+  // Goes to a time like that of at: the whole part is the day, the rest its hour.
+  to(at, { animate = false } = {}) {
+    if (!known(at)) return;
+    const from = this.at;
+    glide = null;
+    if (!animate || still() || now !== goal || at === from) return turn(at);
+    glide = { from, to: at, t: 0, long: Math.min(3.4, 0.8 + 1.7 * Math.abs(at - from)) };
+  },
+  // The still evening of the date.
+  rest() {
+    light = EVENING;
+    this.set(goal);
   },
   // Takes a trip on by dt seconds.
   step(dt) {
-    const end = dusk(goal);
+    if (glide) {
+      const { from, to, long } = glide, t = Math.min(1, (glide.t += dt) / long);
+      turn(from + (to - from) * t * t * (3 - 2 * t));
+      if (t === 1) glide = null;
+      return;
+    }
+    const end = arrival(goal, light);
     if (now === goal && trip.days === end) return;
     trip = travel(trip, end, dt);
     tell(trip.days === end ? goal : within(FIRST + trip.days / YEAR));
@@ -103,6 +160,16 @@ function calendar(year) {
   const whole = Math.floor(year + 1e-9), first = Date.UTC(whole, 0, 1);
   const days = (Date.UTC(whole + 1, 0, 1) - first) / 864e5;
   return new Date(first + Math.floor((year - whole) * days + 1e-6) * 864e5);
+}
+const WEEK = "Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" ");
+// "Wed 1 May" of a day like that of when.at, and "7:55 pm" of an hour.
+export function weekday(day) {
+  const d = new Date(start + Math.floor(day) * 864e5);
+  return `${WEEK[d.getUTCDay()].slice(0, 3)} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)}`;
+}
+export function oclock(hour) {
+  const m = Math.floor(((hour * 60 + 1e-6) % 1440) / 5) * 5, h = Math.floor(m / 60);
+  return `${h % 12 || 12}:${String(m % 60).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
 }
 // "1889-06-06", which decimal reads.
 export const iso = (year) => calendar(year + 1e-5).toISOString().slice(0, 10);

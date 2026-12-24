@@ -1,0 +1,141 @@
+// The hours of the day: where the sun, the moon and the stars stand, how the time moves, and
+// that the light of the walk's own evening is still the one in which the town was painted.
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import { weather } from "../src/sunTrail.js";
+import { hourOf, lightAt, moonAt, starsAt, sunAt, sunrise, sunset, way } from "../src/sun.js";
+import { HOUR, LAST, WALK, dayOf, oclock, weekday, when, yearOf } from "../src/time.js";
+import { awake, daylight, light, palette, skyOf } from "../src/daylight.js";
+import { called, eveningOf } from "../src/ribbon.js";
+import { stirring } from "../src/evening.js";
+import { parseView, viewHash } from "../src/viewHash.js";
+
+const near = (a, b, by, what) => assert.ok(Math.abs(a - b) <= by, `${what ?? "Value"}: ${a} instead of ${b}`);
+const day = (y, m, d) => (Date.UTC(y, m - 1, d) - Date.UTC(1859, 0, 1)) / 864e5;
+const walk = dayOf(WALK);
+
+// Seattle's longest and shortest days, and noon.
+assert.equal(walk, day(1878, 5, 1));
+near(sunset(day(1878, 6, 21)) - sunrise(day(1878, 6, 21)), 15.98, 0.1, "Hours of the longest day");
+near(sunset(day(1878, 12, 21)) - sunrise(day(1878, 12, 21)), 8.42, 0.1, "Hours of the shortest day");
+near(sunAt(walk, 12).az, 180, 0.01);
+assert.ok(sunAt(walk, 19).az > 270 && sunAt(walk, 5).az < 90);
+// A direction has the length of one, and the evening glows where the old sky had its west.
+const west = way(0, 270);
+near(Math.hypot(...west), 1, 1e-9);
+// New moon with the eclipse of 29 July 1878, full moon with that of 13 August.
+assert.ok(moonAt(day(1878, 7, 29), 14).lit < 0.002 && moonAt(day(1878, 8, 12), 16).lit > 0.997);
+const moon = moonAt(day(1878, 7, 29), 14), sun = sunAt(day(1878, 7, 29), 14);
+const apart = Math.acos(way(moon.alt, moon.az).reduce((s, v, i) => s + v * way(sun.alt, sun.az)[i], 0)) / (Math.PI / 180);
+assert.ok(apart < 3, "The moon misses the sun on the day of the eclipse");
+// Polaris stands about as high as Seattle lies north, at every hour.
+const ra = 37.95 * (Math.PI / 180), dec = 89.264 * (Math.PI / 180), pole = [Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)];
+for (const h of [0, 5, 13, 21]) near(Math.asin(starsAt(walk, h)[1].reduce((s, v, i) => s + v * pole[i], 0)) / (Math.PI / 180), 47.6, 1.5, "Height of Polaris");
+const stars = gunzipSync(readFileSync("public/distance/stars.gz"));
+assert.ok(stars.length % 6 === 0 && stars.length > 6000);
+
+// The walk begins in its evening. The date moves without the hour changing its light.
+assert.ok(when.evening && Math.abs(when.hour - HOUR) < 1e-9 && when.now === WALK);
+for (const year of [1859, 1870.9, 1878.96, 1889.43, LAST]) {
+  when.set(year);
+  assert.ok(when.evening, `No evening in ${year}`);
+  near(sunAt(dayOf(when.now), when.hour).alt, sunAt(walk, HOUR).alt, 1e-6, "Height of the sun in the evening");
+}
+when.set(WALK);
+when.to(walk + 1 + 9 / 24);
+assert.ok(!when.evening && when.hour > 8.99 && when.hour < 9.01);
+near(when.now, WALK + 1 / 365, 2e-3);
+when.to(eveningOf(when.at - 1));
+assert.ok(when.evening && when.now === WALK, "One does not come back to the walk");
+when.to(-5);
+assert.equal(when.at, 0);
+when.to(1e9);
+assert.ok(when.now <= LAST);
+when.to(NaN);
+when.set(WALK);
+when.rest();
+assert.ok(when.evening && when.now === WALK);
+for (let d = 0; d <= dayOf(LAST); d++) assert.equal(dayOf(yearOf(d)), d);
+for (const d of [walk, day(1878, 12, 21), day(1880, 6, 21)]) for (let h = 0.25; h < 24; h += 0.5) near(hourOf(d, lightAt(d, h)), h, 1e-6, `Hour ${h}`);
+// A glide ends where it was sent.
+when.to(walk + 0.25, { animate: true });
+for (let i = 0; when.gliding; i++) { assert.ok(i < 400); when.step(1 / 60); }
+near(when.at, walk + 0.25, 1e-9);
+assert.deepEqual([weekday(walk), oclock(HOUR), oclock(0), oclock(12.5)], ["Wed 1 May", "7:55 pm", "12:00 am", "12:30 pm"]);
+assert.deepEqual([0, 4.75, 12, 16.5, 18.2, 19.92].map((h) => called(walk + h / 24)), ["night", "sunrise", "midday", "afternoon", "golden hour", "dusk"]);
+
+// Links keep the hour, and those without one are of the evening.
+const pose = { x: 0, y: 0, height: 10, yaw: 1, pitch: 0, zoom: 1 };
+assert.equal(parseView(viewHash(pose, 1.5, WALK, 9.25), 1.5).hour, 9.25);
+assert.ok(!Number.isFinite(parseView(viewHash(pose, 1.5, WALK), 1.5).hour));
+
+// The numbers of the evening are those with which the shaders were written.
+const evening = { skyHigh: [0.538, 0.605, 0.755], skyTop: [0.266, 0.332, 0.488], skyLow: [0.756, 0.794, 0.887], skyGlow: [0.858, 0.818, 0.814], cloudLight: [0.146, 0.135, 0.119], cloudBlush: [0.058, 0.023, -0.012], mistA: [0.68, 0.72, 0.829], mistB: [0.833, 0.794, 0.805], hazeNear: [0.36, 0.414, 0.59], hazeFar: [0.253, 0.297, 0.409], seaLight: [0.077, 0.093, 0.114], openLight: [0.082, 0.096, 0.144], beamLight: [0, 0, 0] };
+function still(what) {
+  for (let i = 0; i < 2000 && daylight.step(1 / 60); i++);
+  assert.equal(light.other.value, 0, what);
+  for (const [name, to] of Object.entries(evening)) light[name].value.toArray().forEach((v, i) => near(v, to[i], 1e-9, `${what}, ${name}`));
+  near(light.glowWay.value.x, -0.84339, 1e-3);
+}
+weather(gunzipSync(readFileSync("public/distance/weather.gz")));
+when.rest();
+still("At the start");
+when.to(walk + 0.5);
+for (let i = 0; i < 2000 && daylight.step(1 / 60); i++);
+assert.equal(light.other.value, 1);
+assert.ok(light.beamLight.value.x > 0.8 && light.lampLight.value < 0.01);
+// Photographs are compared in the evening whatever the hour.
+daylight.step(1 / 60, true);
+assert.equal(light.other.value, 0);
+daylight.step(1 / 60, false);
+assert.equal(light.other.value, 1);
+when.rest();
+still("Back again");
+
+// By day it is brighter than in the evening and by night darker, in every season and weather.
+const lum = (c) => 0.3 * c[0] + 0.6 * c[1] + 0.1 * c[2];
+for (const d of [walk, day(1878, 12, 21), day(1880, 6, 21)]) assert.ok(lum(skyOf(d + 0.5).open) > lum(evening.openLight) && lum(skyOf(d + 1 / 24).open) < lum(evening.openLight));
+for (let alt = -60; alt < 66; alt += 0.25) for (const after of [true, false]) for (const [name, v] of Object.entries(palette(alt, after))) assert.ok([v].flat().every(Number.isFinite), name);
+assert.ok(awake(21) > 0.99 && awake(3) < 0.2 && awake(3) > 0);
+
+// However fast one pulls the days past the needle, there are no more than three flashes in a
+// second: rises and falls of a tenth of full white, see check-sun.mjs.
+const screen = (v) => (v <= 0.0031 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
+function shown() {
+  const up = Math.max(0, light.beamWay.value.y), wall = Math.max(0, -light.beamWay.value.x), [open, beam] = [light.openLight.value.toArray(), light.beamLight.value.toArray()];
+  return [lum(light.skyHigh.value.toArray()), lum(light.skyLow.value.toArray()), screen(0.45 * lum(open.map((v, i) => v + beam[i] * up))), screen(0.45 * lum(open.map((v, i) => 0.6 * v + beam[i] * wall)))];
+}
+let most = 0;
+for (const pace of [0.3, 0.7, 1, 1.4, 1.8, 2.5, 3.2, 4, 5.5, 8, 13, 24, 31, 60]) {
+  const SECONDS = 8, marks = shown().map((v) => ({ low: v, high: v, up: null, turns: 0 }));
+  let at = walk;
+  when.to(at);
+  for (let i = 0; i < (SECONDS + 3) * 60; i++) {
+    when.to((at += pace / 60));
+    daylight.step(1 / 60);
+    if (i < 180) { shown().forEach((v, k) => Object.assign(marks[k], { low: v, high: v })); continue; }
+    shown().forEach((v, k) => {
+      const m = marks[k];
+      m.low = Math.min(m.low, v);
+      m.high = Math.max(m.high, v);
+      if (m.up !== true && v - m.low > 0.1) { m.up = true; m.turns++; m.high = v; }
+      else if (m.up !== false && m.high - v > 0.1) { m.up = false; m.turns++; m.low = v; }
+    });
+  }
+  const flashes = Math.max(...marks.map((m) => m.turns)) / 2 / SECONDS;
+  most = Math.max(most, flashes);
+  assert.ok(flashes <= 3, `${flashes} flashes a second at ${pace} days a second`);
+}
+
+// The town sounds as it did in its evening, and at midnight only the mill, the trains and dogs are left.
+const heard = (hour) => [{ kind: "robin", key: "robin1" }, { key: "blow2" }, { key: "piano0" }, { key: "cup1" }, { key: "bark" }, { key: "main" }].map((s) => +stirring(s, hour, sunAt(walk, hour).alt)).join("");
+assert.deepEqual([HOUR, 0, 5, 12].map(heard), ["111111", "000011", "100011", "111111"]);
+
+// Every material that takes the light of the hour has its uniforms.
+const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(`${dir}/${f.name}`) : f.name.endsWith(".js") ? [`${dir}/${f.name}`] : []));
+for (const file of files("src")) {
+  const text = readFileSync(file, "utf8");
+  if (/import \{[^}]*\blightGLSL\b[^}]*\} from/.test(text) && /new (T\.|THREE\.)?ShaderMaterial/.test(text)) assert.match(text, /\.\.\.light\b/, `${file} uses the light of the hour without its uniforms`);
+}
+console.log(`Sun, moon and ${stars.length / 6} stars, the evening as painted, and at most ${most.toFixed(1)} flashes a second while the days run past`);

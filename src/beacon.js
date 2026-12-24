@@ -1,5 +1,6 @@
 import * as T from "three";
 import { ditch, levelled } from "./clearing.js";
+import { light } from "./daylight.js";
 import { beam, headlamp } from "./headlamp.js";
 import { lifeGLSL, lives } from "./lives.js";
 
@@ -50,7 +51,7 @@ export function beacon(data, scene, skyShader, ground, houses = []) {
   geo.setIndex(new T.BufferAttribute(planes(Uint32Array, faces, 3), 1));
   const shader = new T.ShaderMaterial({
     side: T.DoubleSide,
-    uniforms: { logged: { value: 0 }, ...ground, ...headlamp, ...lives.uniforms },
+    uniforms: { logged: { value: 0 }, ...ground, ...headlamp, ...light, ...lives.uniforms },
     vertexShader: `attribute float kind;
     attribute float owner;
     ${lifeGLSL}
@@ -102,6 +103,7 @@ export function beacon(data, scene, skyShader, ground, houses = []) {
         c*=.89+.18*speck;
         if(id==7)c=vec3(.96,.646,.308);
       }
+      if(other>0.&&int(k+.5)!=7)c=hourScreen(c,k<.5?normalize(n+beamWay*.35):n,1.);
       vec3 col=mist(c,delta,h);
       if(headlight.w>0.)col=relit(col,p,n);
       gl_FragColor=vec4(col,1.);

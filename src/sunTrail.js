@@ -5,9 +5,9 @@
 import { DataTexture, FloatType, LinearFilter, MathUtils, RedFormat, RepeatWrapping, Vector3 } from "three";
 import { gridBearing } from "./coords.js";
 import { clamp } from "./maths.js";
+import { declination, latitude as LAT } from "./sun.js";
 import { YEAR, when } from "./time.js";
 
-const LAT = (47.608 * Math.PI) / 180, TILT = 23.44;
 // Hours across and declinations down, the degrees that these span, and the rows of the glow.
 export const COLS = 128, ROWS = 960, SPAN = 84;
 const LOW = 120, STEP = SPAN / ROWS;
@@ -18,7 +18,6 @@ const KEEP = 0.06, CRISP = 0.045, FADE = 0.45;
 // The days on the film while so many go by in every frame.
 const holds = (days, dt) => days * Math.max(1, KEEP / dt);
 
-export const declination = (day) => TILT * Math.sin((2 * Math.PI * ((day % YEAR) - 80.5)) / YEAR);
 const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 // The share of the sky under cloud in percent, for every three hours from the first day of
 // the slider on, by python3 -m seattle.tools.weather. Without it every day is clear.
@@ -41,6 +40,8 @@ function clear(day) {
   }
   return through;
 }
+
+export { declination };
 
 export class Film {
   data = new Float32Array(COLS * ROWS);

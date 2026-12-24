@@ -72,6 +72,20 @@ void main(){
  if(!present(length(vec3(cameraPosition.x,-cameraPosition.z,cameraPosition.y)-at),k)||(k>=52&&k<=55)||(k==49&&props.w>99.5))discard;
  gl_FragColor=vec4(0.);
 }`;
+// What casts a shadow: walls, ground and leaves, but no water and no fence that stands in
+// for a nearer one.
+export const cast = `
+uniform sampler2D pine,hardwood;
+` + presence + `
+void main(){
+ int k;
+ if(!present(1.e5,k)||k==54||k==55||k==49)discard;
+ if(k==52||k==53){
+  vec2 uv=vec2((props.w+props.y/255.)*.125,props.z/255.);
+  if((k==52?texture2D(pine,uv).a:texture2D(hardwood,uv).a)<.38)discard;
+ }
+ gl_FragColor=vec4(0.);
+}`;
 export const fragment = presence + `
 // Asked before work whose result may count for nothing at this place. With ?off=shader
 // everything is worked out, and the picture must be the same.
@@ -100,7 +114,10 @@ float streak(vec3 refl,vec3 light){
  vec2 v=(refl.xy-light.xy)/vec2(1.,1.7);
  return exp(-dot(v,v)*2.);
 }
+// What a lamp or a lit window adds, and not the sky.
+#define LAMP(c) {vec3 l=c;col+=l;glow+=l;}
 void main(){
+ vec3 glow=vec3(0.),glass=vec3(0.);
  acrossX=dFdx(at.xy);acrossY=dFdy(at.xy);
  vec3 eye=vec3(cameraPosition.x,-cameraPosition.z,cameraPosition.y);
  vec3 v=eye-at;
@@ -131,12 +148,12 @@ void main(){
  vec3 col=paint*vec3(.082,.096,.144)*(.25+.81*sky)*control*(.86+.23*grit);
  if(at.x < -72.&&at.x > -104.&&at.y < -10.&&at.y > -31.){
   float lamp=bulb(at-vec3(-96.57,-15.76,-12.42))+.77*bulb(at-vec3(-90.46,-22.91,-12.42));
-  col+=paint*vec3(.34,.147,.042)*lamp*step(at.z,-10.85);
+  LAMP(paint*vec3(.34,.147,.042)*lamp*step(at.z,-10.85))
   if((k>=30&&k<=34)||(at.y< -26.&&at.z< -16.)) {
    vec3 mir=at+vec3(v.xy,-v.z)*((at.z+14.36)/max(v.z,.02));
    mir.xy+=(grit-.5)*.82;
    float tint=streak(mir,vec3(-86.1,-25.67,0.))+streak(mir,vec3(-80.24,-25.3,0.))+streak(mir,vec3(-94,-22.,0.));
-   col+=vec3(.15,.085,.027)*tint*(.27+grit)+vec3(.005,.006,.009)*grit;
+   LAMP(vec3(.15,.085,.027)*tint*(.27+grit)+vec3(.005,.006,.009)*grit)
   }
  }
  if(k==0 || (k>=30&&k<=34)){
@@ -155,11 +172,13 @@ void main(){
   vec3 reflection=mix(vec3(.0015,.002,.0031),vec3(.022,.034,.061),refl)*ripple;
   float fresnel=pow(1.-clamp(abs(dot(normalize(v),n)),0.,1.),3.);
   col=reflection*(.63+1.37*fresnel)+vec3(.0015,.0018,.0021);
+  glow=vec3(0.);
   // Diffuse light through the west diamond panes. An ink value of
   // 255 distinguishes them from the clear sash glass (visibility 0–31).
   if(k==7 && props.w>254.5){
-   float glow=.42+.58*(1.-smoothstep(.06,.64,length(uv-vec2(.43,.39))));
-   col=col*.7+vec3(.155,.093,.046)*glow*(.75+.36*noise(seed*2.4)+.2*grit);
+   float shine=.42+.58*(1.-smoothstep(.06,.64,length(uv-vec2(.43,.39))));
+   col*=.7;
+   LAMP(vec3(.155,.093,.046)*shine*(.75+.36*noise(seed*2.4)+.2*grit))
   }
   if(k==47||(k>=8&&k<=11)){
    float t=abs(uv.x-.5);
@@ -172,10 +191,20 @@ void main(){
    vec3 amber=mix(vec3(.208,.066,.019),vec3(.95,.581,.21),bulbGlow);
    amber*=mix(1.,fold*.53,curtain)*(.59+.41*edgeFade)*shade;
    float power=k==47?.44+.86*phase:(k==8?.63:k==10?1.65:1.1);
-   col+=amber*power*(.75+.37*grit);
+   // Late at night most of the rooms go dark, one after another.
+   float up=smoothstep(-.02,.02,awake-hash(vec2(room,31.7))*.98);
+   LAMP(amber*power*(.75+.37*grit)*up)
+  }
+  // The windows that look at a low sun flash like fire.
+  if(other>0.){
+   vec3 way=vec3(ray.x,ray.z,-ray.y);
+   float hit=max(0.,dot(way,beamWay)+.012*(grit-.5));
+   glass=beamLight*(1.6*pow(hit,900.)+.32*pow(hit,60.));
   }
  }
- if(k==35)col=vec3(2.,1.58,.69);
+ if(k==35)glow=col=vec3(2.,1.58,.69);
+ // The ground and the decks begin anew below.
+ if((k>=25&&k<=27)||k==41||k==43||(k==46&&abs(n.z)>.4)||k>=48)glow=vec3(0.);
  // On the original Horton block, Soil extends well past both street edges.
  // Use the same field on both sides of the mesh seam.
  // The campus and the yard west of it have no streets, only the paths in their mesh.
@@ -382,7 +411,7 @@ void main(){
      d=min(d,length(max(vec2(0.),abs(p-vec2(465.,-306.6))-vec2(5.5,6.3))));
      d=min(d,length(max(vec2(0.),abs(p-vec2(451.,-322.))-vec2(4.1,6.3))));
      col*=.33+.67*smoothstep(0.,2.3,d);
-     col+=vec3(.061,.022,.003)*grit*exp(-.38*dot(p-vec2(461.,-300.),p-vec2(461.,-300.)));
+     LAMP(vec3(.061,.022,.003)*grit*exp(-.38*dot(p-vec2(461.,-300.),p-vec2(461.,-300.))))
    }
    if(k==15)col*=1.4;
    if(k==17)col*=1.-.64*smoothstep(-45.,-42.8,at.z+grit*.54);
@@ -441,7 +470,7 @@ void main(){
     col*=1.-.71*edge*(1.-smoothstep(12.,15.,-mill.y))*smoothstep(-8.,-6.,-mill.y);
     for(int j=0;j<3;j++){
       vec2 d=mill-vec2(j==0?11.07:j==1?37.66:55.36,-9.48);
-      col+=vec3(.177,.08,.012)*exp(-dot(d*vec2(.68,.34),d*vec2(.68,.34)))*(.12+wet)*grain;
+      LAMP(vec3(.177,.08,.012)*exp(-dot(d*vec2(.68,.34),d*vec2(.68,.34)))*(.12+wet)*grain)
     }
   }else col=vec3(.012,.01,.011);
  }
@@ -485,7 +514,7 @@ void main(){
   col+=vec3(.028,.033,.053)*wet*(.39+grain);
   col+=vec3(.013,.014,.018)*rut*noise(vec2(st.x*33.,st.y*1.55));
   float light=exp(-.088*dot(st-vec2(6.45,-36.),st-vec2(6.45,-36.)));
-  if(!second)col+=vec3(.164,.082,.022)*light*wet;
+  if(!second)LAMP(vec3(.164,.082,.022)*light*wet)
   col+=vec3(.031,.037,.047)*(.32+wet)*(1.-smoothstep(.046,.29,wheel));
   col+=vec3(.016,.019,.025)*wet*block*exp(-2.2*abs(r-edge+.54+grain*.25));
   col*=1.-.66*block*smoothstep(edge-.55,edge+.52,r+.26*grain);
@@ -518,7 +547,7 @@ void main(){
    vec2 uv=vec2(dot(delta,vec2(.843391,-.5373)),dot(delta,vec2(.5373,.843391)));
    vec2 a=at.xy-vec2(-360.82,-597.49),b=at.xy-vec2(-352.06,-587.13),c=uv-vec2(76.,-7.69);
    float glint=exp(-.18*dot(a,a))+exp(-.18*dot(b,b))+exp(-.16*dot(c,c));
-   if(k==41||k==43||k==16||k==22||k==46)col+=vec3(.104,.048,.014)*glint*(grit+.12);
+   if(k==41||k==43||k==16||k==22||k==46)LAMP(vec3(.104,.048,.014)*glint*(grit+.12))
  }
  // Split cedar shakes and staggered brick courses, filtered to avoid
  // crawling lines in the full valley views.
@@ -564,7 +593,7 @@ void main(){
        float sh=min(length(max(abs(st-vec2(83.6,-115.))-vec2(5.5,6.2),0.)),length(max(abs(st-vec2(113.4,-116.))-vec2(4.,10.),0.)));
        sh=min(sh,length(max(abs(st-vec2(78.,-78.8))-vec2(7.8,4.),0.)));
        col*=.38+.62*smoothstep(.0,2.71,sh);
-       col+=vec3(.058,.024,.003)*exp(-.38*dot(st-vec2(87.,-75.6),st-vec2(87.,-75.6)))*grit;
+       LAMP(vec3(.058,.024,.003)*exp(-.38*dot(st-vec2(87.,-75.6),st-vec2(87.,-75.6)))*grit)
      }
    }
  }
@@ -584,7 +613,7 @@ void main(){
      if(k==49 || k==63) {
        float edge=length(max(abs(g-vec2(117.9,-260.1))-vec2(7.6,4.3),0.));
        col*=.34+.66*smoothstep(0.,2.1,edge);
-       col+=vec3(.054,.022,.007)*bulb(vec3(g-vec2(111.,-261.6),.77))*(.4+.6*grit);
+       LAMP(vec3(.054,.022,.007)*bulb(vec3(g-vec2(111.,-261.6),.77))*(.4+.6*grit))
      }
    }
  }
@@ -601,7 +630,7 @@ void main(){
     float board=p.y>3.69?p.y:p.x;
     float stripe=hash(vec2(floor(board/.17),3.));
     col+=vec3(.021,.022,.029)*(.16+.4*stripe+.5*grit);
-    col+=vec3(.052,.024,.007)*bulb(vec3(p-vec2(3.17,3.68),.6))*(.6+grit*.4);
+    LAMP(vec3(.052,.024,.007)*bulb(vec3(p-vec2(3.17,3.68),.6))*(.6+grit*.4))
   }
   if(k==1||k==2||k==4)col*=1.24;
   if((k==22||k==23)&&at.y< -838. && abs(n.z)<.4)col*=1.46;
@@ -677,6 +706,17 @@ void main(){
  if(k==52){
    col=vec3(.004,.009,.015)*(.46+.49*props.z/255.+.42*grit+.29*noise(seed*.76));
  }
+ if(other>0.){
+  // The light of the hour, see daylight.js. Leaves have no side of their own, and count as
+  // turned half to the light.
+  vec3 to=vec3(n.x,n.z,-n.y);
+  bool leaf=k==52||k==53;
+  float sunlit=sunlitAt(vec3(at.x,at.z,-at.y),leaf?beamWay:to);
+  if(leaf)to=normalize(beamWay*.8+vec3(0.,.6,0.)+to*.4);
+  col=max(vec3(0.),col-glow);
+  if((k>=25&&k<=27)||k==41||k==43||(k==46&&abs(n.z)>.4)||(k>=48&&k<=51)||k==62||k==63)col=dried(col);
+  col=held(col*hourOn(to,sunlit))+glow*lampLight+glass*sunlit;
+ }
  // On foot the farther town stands in the mist of the relief and the bay behind it.
  float far=beyond(depth,visibility);
  vec3 distant=vec3(0.);
@@ -706,8 +746,8 @@ void main(){
  if((k>=1&&k<=4)||k==24)col*=1.+.34*focus;
  if(k==15)col*=1.+focus*(.59*noise(at.xy*.39)-.37);
 
- col=mix(col,vec3(.36,.414,.59),.18*fog);
- col=mix(col,vec3(.253,.297,.409),.86*smoothstep(175.,1070.,depth));
+ col=mix(col,hazeNear,.18*fog);
+ col=mix(col,hazeFar,.86*smoothstep(175.,1070.,depth));
  vec3 shown=1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055;
  shown=mix(shown,distant,far);
  // The bank below Front runs on into the relief north of y 304. Let its cover
