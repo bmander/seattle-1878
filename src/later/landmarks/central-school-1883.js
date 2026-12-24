@@ -105,7 +105,8 @@ function school(kit) {
     kit.wall(a, b, top - BELT, { ...bare, on: "boards" }, { from: BELT, foot: 0, gable: rise });
     kit.gable([-half, end, half, -d + 1.9], top, rise, { along: "v", over: OVER, ends: [VERGE, 0], skin: SHINGLE, trim: "white", deep: 0.17 });
     gableEnd(kit, a, b, top, rise, both);
-    kit.fine(() => crest(kit, [0, end - VERGE + 0.05], RIDGE));
+    // No fine detail: it is all that BY, taken from the tower, shows of the school.
+    crest(kit, [0, end - VERGE + 0.05], RIDGE);
     if (door) porch(kit, end);
   });
 
