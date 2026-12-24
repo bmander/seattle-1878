@@ -11,6 +11,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [Front and Stewart](front-and-stewart.md)
 - [Who lived at 124 Stewart?](stewart-124.md)
 - [The coal wharf at Pike Street](pike-coal-wharf.md)
+- [Inside the Hotel Denny](hotel-denny.md)
 
 ## The university and Union Street
 
