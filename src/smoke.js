@@ -53,7 +53,7 @@ export function plume(scene) {
   // The Western Mill on Lake Union, built in 1882. In BY its smoke is white, 100 m high and
   // seen from 2 km away. The mill is LU1157 of the later town.
   const pale = mat.clone();
-  pale.uniforms.tone.value.set(0.78, 0.8, 0.84), pale.uniforms.reach.value = 6000, pale.uniforms.body.value = 0.95, pale.uniforms.wide.value = 2.4;
+  pale.uniforms.tone.value.set(0.78, 0.8, 0.84), pale.uniforms.reach.value = 6000, pale.uniforms.body.value = 0.95, pale.uniforms.wide.value = 4;
   const western = new T.Mesh(g, pale);
   western.position.set(872, -31, -1716), western.scale.setScalar(5);
   scene.add(western);

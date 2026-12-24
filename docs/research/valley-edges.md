@@ -76,11 +76,9 @@ CN and CB agree on its place.
 
 ## The ground of the walk
 
-- South-east corner of Seventh and Spring: the feet of the fence are at 12.7 to
-  13.1. The walk has 14.0 to 14.7. The rail fence therefore stands too high in
-  the walk.
+- South-east corner of Seventh and Spring: 12.7 to 13.1 in BY, 12.9 to 13.3 in the walk.
 - North side of Spring at y -128.3: 11.7 to 12.0 in BY, 12.2 to 12.6 in the walk.
-- Plank walk at x 316 to 321: 11.8 to 11.95 in BY, 12.7 to 12.9 in the walk.
+- Plank walk at x 316 to 321: 11.8 to 11.95 in BY, 12.7 to 12.9 in the walk. It is still too high.
 
 ## 1208 Sixth and the house south of it
 
@@ -101,22 +99,8 @@ and the pale roof in BY may be wrongly named. This is not settled.
   gables in CN, but lie 11 to 17 pixels from them. They are not matched.
 - The small roofs at u 0 to 120 of BY are not matched.
 - The log and plank walk at u 1090 to 1230 of BY is not built.
-- The walk still draws two firs in front of 724 Seneca, and the sheds UN0578
-  and UN0590, where BY shows trees, slash and parts of light roofs.
+- The sheds UN0578 and UN0590 stand in plain view where BY shows trees, slash
+  and parts of light roofs.
 - 1013 Eighth is still wider in the walk than in CL, although its rear part was
   made narrower.
 - The walk draws three firs near Seventh where CL shows open ground.
-
-## For seen.json
-
-There:
-
-- BY: UN0574, UN0595, UN0562, UN0567, UN0881
-- CB: UN0419, UN0420, UN0490, UN0238
-- CN: UN0419, UN0420, UN0490, UN0238, UN0231, UN0242, UN0241. Also UN0551 and
-  UN0559, once their years are settled.
-- CL: UN0776, UN0772, UN0755, FH0083, FH0126, FH0127
-
-Not yet: none that could be told for certain.
-
-Gone: none that could be told for certain.

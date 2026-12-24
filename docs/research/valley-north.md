@@ -21,7 +21,7 @@ The camera is good here. The light road of Eighth Street lies at x 388 from y 16
 
 ## The edge of the map of 1888
 
-The map of April 1888 ends near Eighth Street and near Stewart Street. Many records beyond its paper had April 1888 as the earliest year, as if the map showed bare ground there. 101 of them, in the lists for Denny, Lake Union, Queen Anne and Belltown, now start from 1878.42 and say so. Five more are in capitol-hill.json and are not changed: CA0128, CA0171, CA0174, CA0189 and CA0228. Ground south of y 255 was not looked at. The rule is `covered()` in `seattle/later.py`, which counts ground up to about 30 m past the edge of a sheet.
+The map of April 1888 ends near Eighth Street and near Stewart Street. Many records beyond its paper had April 1888 as the earliest year, as if the map showed bare ground there. 106 of them, in the lists for Denny, Lake Union, Queen Anne, Belltown and Capitol Hill, now start from 1878.42 and say so. Ground south of y 255 was not looked at. The rule is `covered()` in `seattle/later.py`, which counts ground up to about 30 m past the edge of a sheet.
 
 ## What is open
 

@@ -48,3 +48,13 @@ S1361 of the model of 1878 is gone in BY. S1280 and S1360 stood where 1108 Seven
 ## Open
 
 - Clothes posts and a trellis stand in the garden of 614 Madison.
+
+## The pale roof at Sixth and University
+
+BY has a pale roof at u 187 to 217, v 300 to 331. It bears on the date of the picture.
+
+- Its right edge fits 601 University (UN0419) to about 4 pixels and misses 1208 Sixth (UN0551) by about 30.
+- If it is 601 University, then 1208 Sixth and the house south of it (UN0559) were not there yet. They would hide it. CN, of March 1887 at the latest, shows both at their places on the map. BY would then be older than CN.
+- A light line at u 218 to 240, v 302 lies where the ridge of 1208 Sixth should be, with a tree below it. So the house may be there after all.
+
+The church and eight houses on Dexter that are on the map of April 1888 and not in BY fit either answer. The library says about 1885, Dorpat 1887. The walk keeps 1887.5, with 1883.6 and 1887.85 as the bounds. A better scan could settle it.
