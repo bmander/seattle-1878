@@ -33,6 +33,8 @@ function house(draw) {
         stack: (x, y, foot, top, more) => kit.chimney(P(x, y), Z(foot), Z(top), { wide: 0.55, deep: 0.55, ...more }),
         lean: (x0, y0, x1, y1, low, high, up, more) => kit.lean([X(x0), Y(y0), X(x1), Y(y1)], Z(low), Z(high), { up, over: 0.12, trim, skin: SHINGLE, ...more }),
         posts: (list, z0, z1, thick = 0.13) => kit.fine(() => { for (const [x, y] of list) kit.post(P(x, y), Z(z0), Z(z1), thick, trim); }),
+        // From afar the depth of a porch does not show, so the wall in it gets the colour of its shade.
+        shade: (y, x0, x1, z0, z1) => { if (!kit.near) kit.plane([[X(x0), Y(y), Z(z0)], [X(x1), Y(y), Z(z0)], [X(x1), Y(y), Z(z1)], [X(x0), Y(y), Z(z1)]], "plain/iron"); },
         // A board along a wall, from one elevation to another.
         belt: (a, b, z0, z1, out = 0.06, skin = "plain/" + trim) => kit.fine(() => kit.bar(kit.onWall(P(...a), P(...b)), 0, Math.hypot(b[0] - a[0], b[1] - a[1]), Z(z0), Z(z1), out, skin, { ends: false })),
         deck: (x0, y0, x1, y1, z) => {
@@ -49,8 +51,8 @@ function house(draw) {
 // 1402 Seventh. White, two storeys, with a steep hipped roof whose ridge runs along Union. The
 // eastern half stands a little forward and ends in a hip of its own. Under it is a porch of
 // two floors with a small pediment, and beside the house a low wing behind a veranda.
-register("seventh-1402", house(({ kit, X, Y, Z, P, trim, plain, guess, part, south, west, north, stack, lean, deck, posts, belt }) => {
-  const e = -2.1, top = 2.75, f = 193.9, back = 195.3, l = 304.4, r = 312;
+register("seventh-1402", house(({ kit, X, Y, Z, P, trim, plain, guess, part, south, west, north, stack, lean, deck, posts, belt, shade }) => {
+  const e = -2.1, top = 2.75, f = 193.9, back = 194.9, l = 304.4, r = 312;
   const long = part(298.9, 194.9, r, 202.7, e, top, { roof: "none", storeys: 2 });
   const cross = part(l, back, r, 204.9, e, top, { roof: "none", storeys: 2 });
   const wing = part(r, back, 317.8, 202.6, -4.9, -3.7, { roof: "hip", storeys: 1, over: 0.3 });
@@ -93,7 +95,11 @@ register("seventh-1402", house(({ kit, X, Y, Z, P, trim, plain, guess, part, sou
   });
   door(kit, P(312, back), P(317.8, back), { x: 2, y: Z(-8.9), w: 0.85, h: 2, light: 0.3, trim, paint: "brown" });
   south(back, 316.4, -8, -6.4);
-  stack(303.6, 200.4, 1.5, 3.6);
+  shade(back - 0.06, l + 0.75, 308.7, upper, e - 0.1);
+  shade(back - 0.06, l + 0.75, r, -8.9, upper - 0.15);
+  shade(back - 0.06, r + 0.2, 317.6, -8.9, -5.1);
+  // A light chimney comes out of the roof just above the southern eave.
+  stack(304.2, 195.5, -2.2, 1.35, { skin: "plain/white" });
 }));
 
 // 621 Union. Two storeys to the street under a low hipped roof, with a frieze below the eave.
