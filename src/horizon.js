@@ -55,6 +55,13 @@ const clear = `
 float clearAir(){return smoothstep(95.,200.,cameraPosition.y);}
 // There is more light on the town as well, so that it reads like the print.
 vec3 clearLight(){return mix(vec3(1.),vec3(4.1,3.7,3.2),clearAir());}
+// How far a place in the town has passed from its own haze into the mist of the hills and the
+// bay. All that is farther off must share one air, or the town pales into a band before the
+// water and the shore shows through it as a stripe. The two are alike at about 100 m. The
+// panoramas (visibility) and the height of the print have clear air of their own.
+float beyond(float depth,float visibility){return (1.-visibility)*(1.-clearAir())*smoothstep(50.,150.,depth);}
+// How much of a colour the mist takes over a distance.
+float veil(float d){return .097+.51*(1.-exp(-d*.00057))+.117*(1.-exp(-d*.000041));}
 #endif
 `;
 export const air = clear + `
@@ -65,20 +72,27 @@ vec3 mist(vec3 col,vec3 delta,float level) {
  float basin=exp(-abs(level-46.)*.022);
  float warm=pow(max(0.,w),4.);
  vec3 vapor=mix(vec3(.68,.72,.829),vec3(.833,.794,.805),warm);
- float local=.097+.51*(1.-exp(-d*.00057))+.086*basin*strand*smoothstep(550.,2400.,d);
- float distant=.117*(1.-exp(-d*.000041));
- return mix(col,vapor,clamp(local+distant,.0,.89));
+ return mix(col,vapor,clamp(veil(d)+.086*basin*strand*smoothstep(550.,2400.,d),.0,.89));
 }
 `;
 
 // How a colour in linear light fades into the dusk, and how the screen shows it.
 export const dusk = clear + `
-vec3 haze(vec3 col,float depth){
+vec3 shown(vec3 c){return 1.055*pow(max(vec3(.0005),c),vec3(1./2.4))-.055;}
+// The town's own haze.
+vec3 townHaze(vec3 col,float depth){
  depth*=mix(1.,.16,clearAir());
  col=mix(col,vec3(.36,.414,.59),.18*clamp((depth-32.)/184.,0.,1.));
  return mix(col,vec3(.253,.297,.409),.86*smoothstep(175.,1070.,depth));
 }
-vec3 shown(vec3 c){return 1.055*pow(max(vec3(.0005),c),vec3(1./2.4))-.055;}
+// The same, and from beyond() on the mist, without its warmth in the west.
+vec3 haze(vec3 col,float depth){
+ vec3 own=townHaze(col,depth);
+ float far=beyond(depth,0.);
+ if(far<=0.)return own;
+ vec3 c=mix(shown(own),mix(shown(col),vec3(.68,.72,.829),veil(depth)),far);
+ return pow((c+.055)/1.055,vec3(2.4));
+}
 `;
 
 // Ground of the outskirts, laid over the woods of the relief: scrub near the

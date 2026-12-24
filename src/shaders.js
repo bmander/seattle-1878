@@ -677,9 +677,12 @@ void main(){
  if(k==52){
    col=vec3(.004,.009,.015)*(.46+.49*props.z/255.+.42*grit+.29*noise(seed*.76));
  }
+ // On foot the farther town stands in the mist of the relief and the bay behind it.
+ float far=beyond(depth,visibility);
+ vec3 distant=vec3(0.);
  // Match the west bluff and the outlying firs to the atmospheric
  // perspective of the relief beyond the walkable grid.
- if(at.x < -220. && at.y>150. && depth>280.){
+ if(far<1. && at.x < -220. && at.y>150. && depth>280.){
    float rim=smoothstep(220.,310.,-at.x)*smoothstep(150.,345.,at.y)*smoothstep(280.,550.,depth);
    vec3 local=1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055;
    vec3 haze=mist(local,vec3(-v.x,-v.z,v.y),at.z+54.65);
@@ -689,6 +692,7 @@ void main(){
 #ifdef HEADLAMP
  if(headlight.w>0.)col+=min(col*PAINT,vec3(.7))*beam(vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y));
 #endif
+ if(far>0.)distant=mist(1.055*pow(max(vec3(.0005),col*clearLight()),vec3(1./2.4))-.055,vec3(-v.x,-v.z,v.y),at.z+54.65);
  depth=mix(depth,depth*.27+min(depth,500.)*.13,visibility);
  // As in mist(): clear air from the height of the print, and more light on the roofs.
  float aloft=clearAir();
@@ -705,6 +709,7 @@ void main(){
  col=mix(col,vec3(.36,.414,.59),.18*fog);
  col=mix(col,vec3(.253,.297,.409),.86*smoothstep(175.,1070.,depth));
  vec3 shown=1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055;
+ shown=mix(shown,distant,far);
  // The bank below Front runs on into the relief north of y 304. Let its cover
  // change over sixty metres, in patches, and not along a line.
  if(k==62 && at.x< -324.9 && at.y>236.)

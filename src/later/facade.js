@@ -634,9 +634,9 @@ void main(){
   float slope=smoothstep(60.,240.,eye.y);
   col*=1.+slope*(roofed?.53:.85*solid*smoothstep(.03,.3,dot(paint,vec3(.33))));
  }
- // Beyond the grid of the old town the buildings stand in the air of the relief.
+ // Farther off and beyond the grid of the old town the buildings stand in the air of the relief.
  float past=max(max(at.x-155.,at.y-700.),max(-944.-at.y,min(-325.-at.x,at.y-304.)));
- float rim=smoothstep(0.,110.,past)*smoothstep(280.,550.,depth);
+ float rim=max(smoothstep(0.,110.,past)*smoothstep(280.,550.,depth),beyond(depth,visibility));
  // As in shaders.js: more light and clear air from the height of the print.
  float aloft=clearAir();
  col*=clearLight();
