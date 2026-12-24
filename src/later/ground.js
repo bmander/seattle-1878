@@ -10,7 +10,7 @@
 //   ground.cleared(x, y, year)
 import * as T from "three";
 import { bytes } from "../city.js";
-import { clearedOn, clearing, dig, felled, lay, lift, TRENCH } from "../clearing.js";
+import { clearedOn, clearing, dig, dugFrom, felled, lay, lift, TRENCH } from "../clearing.js";
 import { base, SEA } from "./ground/base.js";
 import { sorting, steps } from "./ground/mesh.js";
 import { unpack } from "./ground/pack.js";
@@ -20,6 +20,7 @@ import { living } from "./ground/living.js";
 import { materials } from "./ground/shader.js";
 import { walk } from "./ground/walk.js";
 import { WALK } from "../time.js";
+import { lives } from "../lives.js";
 import { advance, spare } from "../spare.js";
 
 // Metres from the eye to the edge of a square: built, thrown away, small things seen,
@@ -36,6 +37,12 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
   viewer.scene.add(group);
   // Trees go where a later house or street has cleared the land.
   viewer.fell?.(clearedOn);
+  // The brush and the trees of the lots go with the ground they stand on.
+  for (const [id, { at }] of Object.entries(city.things ?? {})) {
+    if (!/^(yard|tree)@/.test(id) || !at) continue;
+    const z = ground.ground(...at);
+    if (z !== null) lives.end(id, dugFrom(...at, z));
+  }
   group.name = "Later ground";
   for (const square of all) square.middle = [(square.i + 0.5) * SQUARE, (square.j + 0.5) * SQUARE];
   // A box along x and a prism of five sides, one metre each.

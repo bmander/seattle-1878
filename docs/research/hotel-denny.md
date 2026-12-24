@@ -1,6 +1,6 @@
 # Inside the Hotel Denny
 
-Five photographs show the inside of the hotel, four of the lobby and one of the dining hall. They are fitted here to each other and compared with the insurance map of 1893. Nothing of the inside is built in the walk yet. The outside is in `src/later/landmarks/hotel-denny.js`.
+Five photographs show the inside of the hotel, four of the lobby and one of the dining hall. They are fitted here to each other and compared with the insurance map of 1893. The empty lobby and its stairs are built in the walk. The dining hall is not. The outside is in `src/later/landmarks/hotel-denny.js`.
 
 ## The photographs
 
@@ -69,10 +69,27 @@ The map can be trusted for the outer walls and for which room lies where. Its in
 - The map cuts the southwest corner of the dining hall. In the photograph the slanting wall is in the southeast. We follow the photograph.
 - The printed scale bar is about 5 % too long against the 66 feet of the streets on the same sheet. The streets are used.
 
+## In the walk
+
+From the middle of 1890 on the slider one can go up the porch, through the open front door and round the lobby, and climb the stairs to the balcony and the landing above it. Links lead [into the lobby](http://127.0.0.1:3000/?station=lobby) and [onto the balcony](http://127.0.0.1:3000/?station=balcony). The rooms are empty, as Wilse saw them, without the chandeliers, carpets and furniture of 1903.
+
+| | |
+| --- | --- |
+| Measured in the photographs | The six columns, the desk with its arches, the first three flights with their posts, the balcony, the arch over it, the well in the ceiling, the beams, the front door, the windows of the west half and the west fireplace |
+| Seen, not measured | The carving of the capitals and of the balcony, the panelling, the cornices, the pattern of the floor boards |
+| By symmetry | The east half of the front, with its windows and its fireplace |
+| Guessed | The ends of the corridors at 17.5 m to either side, the office behind the desk, the hall upstairs, all colours, the lanterns, the fire, and the chair, trestles and boards that stand about. A watchman lived in the empty hotel, but no source shows a fire in the lobby. Boards close the last flight, because nothing is known of the floor above |
+
+**The porch** follows the architect's drawing and an advertisement of 1903: brick posts under a flat beam, and a broad stair between low walls. How many steps it had is a guess.
+
+**The ground.** The hill was cut down for the hotel. We set the terrace at 17.0 m, the height at which the crown carries the house without high banks. The photographs CT and DA allow about 3 m more or less. Before, the walk had it on the uncut hill of 1878, which rises to 25 m there. The record is `Y-hotel-denny` in `data/later/ground/yards.json`.
+
+`src/hotel/hotelPlan.js` holds all measures. `hotelRooms.js`, `hotelStairs.js` and `hotelThings.js` draw it, `hotelPaint.js` has the light, `hotelFloors.js` the walking, and `visiting.js` builds it when somebody comes near. `node test/check-hotel.mjs` walks from the street to the second landing and builds the model.
+
 ## What stays open
 
 - The dining hall rests on one photograph. Its walls are good to about half a metre and its length is not measured. Its camera comes out about a metre beyond the north wall of the map, which is inside its error.
-- Not measured yet: ceilings and beams, the upper flight and the landing, the roof trusses, and the dormers of the hall. The dormers are missing on our outside too.
+- Not measured yet: the last flight and the landing upstairs, the roof trusses, and the dormers of the hall. The dormers are missing on our outside too.
 - The front door and the ends of the lobby are seen only at an angle.
 - No photograph shows the bedroom floors, the kitchen or the laundry.
 - How finished the rooms were in 1893 is not known. The map calls the hotel “left unfinished”. Wilse's empty rooms are five years later.

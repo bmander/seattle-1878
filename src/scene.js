@@ -185,9 +185,9 @@ function woodland(trees, material, scene, near = false) {
 // What the clearing left behind. Stumps, felled trunks and dead firs, from foliage.py.
 const WOOD = ["Stump", "Log", "Snag"];
 function timber(rows, material, scene) {
-  const pos = [], colors = [];
+  const pos = [], colors = [], own = [];
   for (const [kind, x, y, z, h, turn] of rows) {
-    const r = kind === "Snag" ? h * 0.013 + 0.08 : 0.34 + 0.21 * (turn % 1), sides = kind === "Stump" ? 7 : 5;
+    const from = pos.length, r = kind === "Snag" ? h * 0.013 + 0.08 : 0.34 + 0.21 * (turn % 1), sides = kind === "Stump" ? 7 : 5;
     const top = kind === "Snag" ? 0.25 : kind === "Log" ? 0.7 : 1, foot = kind === "Log" ? 1 : 1.5;
     // A trunk along its own axis, laid down for a log.
     const spot = (i, w, v) => {
@@ -204,11 +204,13 @@ function timber(rows, material, scene) {
       pos.push(...a, ...b, ...d, ...a, ...d, ...c, ...c, ...d, ...spot(0, 0, high * (kind === "Stump" ? 0.93 : 1)));
       for (let k = 0; k < 9; k++) colors.push(k < 6 ? 39 : 22, 0, 0, 19);
     }
+    own.push([x, y, (pos.length - from) / 3]);
   }
   if (!pos.length) return;
   // With an index chunks.js can divide them.
   const index = Uint32Array.from({ length: pos.length / 3 }, (_, i) => i);
-  const mesh = batch(new Float32Array(pos), new Uint8Array(colors), index, material, new Uint16Array(index.length).fill(lives.number("stumps")));
+  const mesh = batch(new Float32Array(pos), new Uint8Array(colors), index, material);
+  felling.own(mesh.geometry, own, true, lives.number("stumps"));
   mesh.name = "Stumps and logs";
   scene.add(mesh);
 }

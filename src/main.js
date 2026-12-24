@@ -45,7 +45,7 @@ const $ = (id) => document.getElementById(id),
   touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let opening, comparison, oldPose, oldYear, cameras, flight, inspector, wind, sounds, settings, railway, tramway, sawmill, house, wagon, powerhouse, face, years;
+let opening, comparison, oldPose, oldYear, cameras, flight, inspector, wind, sounds, settings, railway, tramway, sawmill, house, wagon, powerhouse, hotel, face, years;
 let viewer,
   driver,
   later,
@@ -133,7 +133,7 @@ function visit(key) {
 function updateUI() {
   const { way, name } = nearestCorner(pose, when.now, later?.crossings), corner = document.createElement("b");
   corner.textContent = name;
-  document.querySelector("h1").textContent = powerhouse?.within ? "The Power House" : region(pose, terrain, when.now);
+  document.querySelector("h1").textContent = powerhouse?.within ? "The Power House" : hotel?.within ? "The Hotel Denny" : region(pose, terrain, when.now);
   $("corner").replaceChildren(`${way} `, corner);
 }
 // A short glide from where the camera is now to wherever the pose is next.
@@ -238,7 +238,8 @@ function survey() {
   if (!terrains.has(phase)) {
     const town = extend(viewer.terrain, city, phase);
     const grown = later?.extend?.(town) ?? town;
-    terrains.set(phase, powerhouse?.extend(grown) ?? grown);
+    const worked = powerhouse?.extend(grown) ?? grown;
+    terrains.set(phase, hotel?.extend(worked) ?? worked);
   }
   terrain = terrains.get(phase);
 }
@@ -337,6 +338,7 @@ function frame(now) {
   if (house.step(dt)) invalidate();
   if (wagon.step(dt)) invalidate();
   if (powerhouse?.step(dt, now)) invalidate();
+  if (hotel?.step(dt, now)) invalidate();
   if (!travelling && turn) {
     rotate(pose.yaw + (turn * dt * 1.7) / pose.zoom, pose.pitch);
   }
@@ -356,7 +358,7 @@ function frame(now) {
 
     if (!$("cache").hidden) monitor(streamer, pose, invalidate);
     wind(dt, !!pose.photo || evening(when.now), when.now);
-    const live = aboard() || sawmill.lively || house.lively || wagon.lively || powerhouse?.lively;
+    const live = aboard() || sawmill.lively || house.lively || wagon.lively || powerhouse?.lively || hotel?.lively;
     const fast =
       !!flight || streamer.stats.waiting > 0 && (!live || viewer.software) ||
       (!pose.photo && pose.zoom !== zoomTarget) ||
@@ -802,6 +804,7 @@ async function init() {
       house,
       wagon,
       get powerhouse(){return powerhouse},
+      get hotel(){return hotel},
       get terrain(){return terrain},
       pose,
       stand,
@@ -819,13 +822,14 @@ async function init() {
 async function grow() {
   if (!LATER) return;
   const [earth, houses, fleets, cars, tracks] = await Promise.all([import("./later/ground.js"), import("./later/index.js"), import("./later/fleet/index.js"), import("./streetcars/town.js"), import("./streetcars/route.js")]);
-  const { riding } = await import("./streetcars/riding.js"), { tending } = await import("./power/tending.js"), old = terrain;
+  const { riding } = await import("./streetcars/riding.js"), { tending } = await import("./power/tending.js"), { visiting } = await import("./hotel/visiting.js"), old = terrain;
   const ground = await earth.createGround({ viewer, city, terrain, when, invalidate });
   const town = await houses.createLater({ viewer, city, terrain, when, invalidate, under: (x, y, year) => ground.top(x, y, year)?.z });
   const fleet = await fleets.createFleet({ viewer, when, invalidate, height: (x, y) => ground.top(x, y)?.z ?? terrain.height(x, y) });
   const lines = await cars.streetcars().catch((error) => console.warn("No street cars", error));
   if (lines) tramway = riding({ ...driver, records: lines, fleet, height: tracks.bedOf(ground.plan, (x, y) => old.height(x, y)) });
   powerhouse = tending(driver);
+  hotel = visiting(driver);
   later = viewer.later = earth.join(ground, town, fleet);
   footing = earth.footing;
   terrains.clear();
@@ -837,6 +841,7 @@ async function grow() {
   if (tramway && params.has("car") && !params.has("photo") && !aboard() && !sawmill.aboard) tramway.show(params.get("car"));
   // So does a link to a place in the power house, which came long after the walk.
   if (powerhouse.has(params.get("station")) && !params.has("photo") && !aboard()) powerhouse.show(params.get("station"));
+  if (hotel.has(params.get("station")) && !params.has("photo") && !aboard()) hotel.show(params.get("station"));
   invalidate();
   // A link to a photograph can name a later building, whose outline has to wait for its walls.
   const site = params.has("photo") && town.site(params.get("outline"));
