@@ -255,10 +255,11 @@ function gap(a, b) {
   const surveyed = JSON.parse(fs.readFileSync("public/survey/controls.json","utf8")).photos;
   // BY belongs to the later town. Its marks lie far across the valley and were placed with
   // the old pose, and fit_valley.py brings it into the tower with the houses below it.
+  // CF and CD do too. fit_docks.py solves them from the buildings on the docks.
   const later = JSON.parse(fs.readFileSync("data/later/photographs.json","utf8")).photos;
   for (const [letter,c] of Object.entries(corrections.cameras)) {
     const free = ["AN","AS","I"].includes(letter);
-    assert((scans[letter] || letter==="BY") && c.move.length===3 && c.turn.length===3, letter);
+    assert((scans[letter] || ["BY","CD","CF"].includes(letter)) && c.move.length===3 && c.turn.length===3, letter);
     assert(Math.hypot(...c.move)<(free ? 30 : 10) && Math.hypot(...c.turn)<(free ? .2 : .02), letter+" moved too far");
     assert(Math.abs(c.lens)<(free ? .5 : .06), letter+" changed its lens");
     assert(c.controls[1]<c.controls[0]+(letter==="BY" ? 3 : 1.2), letter+" left its surveyed points");
