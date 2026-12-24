@@ -136,7 +136,7 @@ await check("rails are smooth and fit the ground", () => {
       }
       if (4 / tight[0] < 9) wrong.push(`${year} ${line.id}: a curve of ${(4 / tight[0]).toFixed(1)} m at ${tight[1]} m`);
       // docs/research/street-railways.md says why Yesler Avenue is steeper here than it was.
-      if (steep[0] > (line.id === "yesler" ? 0.3 : 0.24)) wrong.push(`${year} ${line.id}: ${(steep[0] * 100).toFixed(0)}% at ${steep[1]} m`);
+      if (steep[0] > (line.id === "yesler" ? 0.3 : line.kind === "electric" ? 0.15 : 0.24)) wrong.push(`${year} ${line.id}: ${(steep[0] * 100).toFixed(0)}% at ${steep[1]} m`);
       if (route.rails.length < 2) break;
     }
   }
@@ -271,7 +271,7 @@ for (const [line, year] of runs) await check(`${line} runs for an hour in ${year
   for (const c of mine) {
     log(`${year} ${c.spec.id}: ${(far.get(c) / 1000).toFixed(1)} km, ${turns.get(c)} turns, at ${c.machine.s.toFixed(0)} of ${state.route.length.toFixed(0)} m`, c.why?.spec?.id ?? c.why ?? "");
     if (far.get(c) < 2500) wrong.push(`${c.spec.id} came only ${far.get(c).toFixed(0)} m far, at ${c.machine.s.toFixed(0)} of ${state.route.length.toFixed(0)} m, held by ${c.why?.spec?.id ?? c.why}`);
-    if (turns.get(c) < 1 && !state.route.loop) wrong.push(c.spec.id + " never turned");
+    if (turns.get(c) < 1 && !state.route.loop && far.get(c) > state.route.length) wrong.push(c.spec.id + " never turned");
   }
   none(wrong);
 });

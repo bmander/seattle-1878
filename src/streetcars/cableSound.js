@@ -106,12 +106,12 @@ class Voice {
       z(at.z, now, ease);
     }
   }
-  tell({ car }, dt) {
+  tell({ machine: car }, dt) {
     // The latches click over their teeth, and the cord rings the bell of the conductor.
     const teeth = ["grip", "wheel", "track"].map((id) => Math.round(car.ctl[id] * TEETH));
     if (this.teeth && teeth.some((n, i) => n !== this.teeth[i])) this.strike("latch", 0.32);
     this.teeth = teeth;
-    if (this.cord !== undefined && this.cord !== car.ctl.rear) this.strike("cord", car.ctl.rear ? 1 : 0);
+    if (this.cord !== undefined && this.cord !== car.ctl.rear) this.hear("cord", car.ctl.rear ? 1 : 0);
     this.cord = car.ctl.rear;
     // The clock of the machine stands still while the walk is paused.
     this.still = car.clock === this.clock ? this.still + dt : 0;
@@ -124,11 +124,8 @@ class Voice {
     this.sent = Object.assign(sent ?? {}, state);
     this.node.port.postMessage({ set: state });
   }
-  // By the name of an event of the machine, or of a single blow of the voice.
-  strike(name, level = 1, wait = 0) {
-    const blows = strikesFor(name, level);
-    this.node.port.postMessage({ strike: blows.length ? blows.map(([n, l, w]) => [n, l, w + wait]) : [[name, level, wait]] });
-  }
+  hear(type, detail) { for (const blow of strikesFor(type, detail)) this.strike(...blow); }
+  strike(name, level = 1, wait = 0) { this.node.port.postMessage({ strike: [[name, level, wait]] }); }
   end(done) {
     const { ctx, out, node, chains } = this;
     out.gain.cancelScheduledValues(ctx.currentTime);
@@ -186,9 +183,9 @@ export function sounds(getField) {
       // The nearest first, so that they get the voices.
       const near = cars.map((thing) => ({ thing, far: thing.aboard ? 0 : at.setFromMatrixPosition(thing.model.bodies[0].matrixWorld).distanceTo(camera.position) })).sort((a, b) => a.far - b.far);
       for (const { thing, far } of near) {
-        const { spec: { key }, car } = thing;
+        const { spec: { key }, machine } = thing;
         let voice = voices.get(key);
-        const heard = far < (car.busy ? FAR : NEAR) * (voice ? 1.1 : 1);
+        const heard = far < (machine.busy ? FAR : NEAR) * (voice ? 1.1 : 1);
         seen.add(key);
         if (!voice) {
           if (!heard || !ready(ctx) || alive >= MOST) continue;
@@ -203,8 +200,9 @@ export function sounds(getField) {
       // Cars that are no longer there.
       for (const key of [...voices.keys()]) if (!seen.has(key)) release(key);
     },
-    // name is an event of the machine (gong, take, drop, wreck ...) with its detail, or a
-    // single blow: gong, ting, latch, jaws, fall, link, snap or crash.
+    // An event of the machine, as take() gives it.
+    hear(thing, type, detail) { voices.get(thing.spec.key)?.hear(type, detail); },
+    // A single blow: gong, ting, latch, jaws, fall, link, snap or crash.
     strike(thing, name, level, wait) { voices.get(thing.spec.key)?.strike(name, level, wait); },
   };
 }

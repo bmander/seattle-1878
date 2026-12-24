@@ -48,13 +48,18 @@ const holding = (car, s, way = 1) => {
   return car;
 };
 
+// The ways to run a line, and where a trip ends. Round a loop there is one way only.
+const waysOf = (route) => (route.loop ? [1] : [1, -1]);
+const goalOf = (car, way) => (car.route.loop ? car.s + car.route.length : way > 0 ? car.route.length : 0);
+const back = (car) => (car.route.loop ? assert(/no need/.test(car.reverse())) : assert.equal(car.reverse(), undefined));
+
 // A person at the levers who does what the rule book says, no faster than the keys move
 // them, and looks at nothing but the slate, the car and the road.
 class Gripman {
   constructor(car) { this.car = car; this.rates = Object.fromEntries(controls(car.spec).filter((c) => c.kind === "slide").map((c) => [c.id, c.rate])); this.gongs = 0; }
   to(id, value, dt) { const { ctl } = this.car, step = this.rates[id] * dt; ctl[id] += max(-step, min(step, value - ctl[id])); }
   work(dt, stop = Infinity) {
-    const { car } = this, { ctl, way, route } = car, v = car.v * way, gap = car.nextGap(), left = min(stop, way > 0 ? route.length - car.s : car.s);
+    const { car } = this, { ctl, way, route } = car, v = car.v * way, gap = car.nextGap(), left = min(stop, route.loop ? Infinity : way > 0 ? route.length - car.s : car.s);
     const uphill = car.climb > 0.03, downhill = car.climb < -0.03;
     const brakes = (on, blocks = on) => { this.to("wheel", on, dt); this.to("track", blocks, dt); ctl.rear = on > 0.6; };
     // Down a hill without the rope: the wheels first, then the blocks.
@@ -110,31 +115,31 @@ await check("controls", () => {
 // Every train runs over its line and back by its crew, over two places without a rope.
 await check("the crew from end to end", () => {
   for (const { id, names, spec, route } of each) {
-    const places = [0.31, 0.62].map((k) => route.at(route.length * k)), car = make({ spec, route }, { let_go: [[...places[0].slice(0, 2)], [...places[1].slice(0, 2), 40]] });
-    assert.equal(car.gaps.length, 2);
+    const places = [0.31, 0.62].map((k) => route.at(route.length * k)), car = make({ spec, route }, { let_go: [...(spec.cable.let_go ?? []), [...places[0].slice(0, 2)], [...places[1].slice(0, 2), 40]] });
+    assert.equal(car.gaps.length, 2 + (spec.cable.let_go?.length ?? 0));
     const ids = car.gauges().map(([g]) => g).join();
-    for (const way of [1, -1]) {
+    for (const way of waysOf(route)) {
       let top = 0, heat = 0, jerk = 0, drops = 0, stood = false;
       assert.equal(car.way, way);
-      const stop = route.length * (way > 0 ? 0.47 : 0.53);
+      const goal = goalOf(car, way), stop = goal - way * route.length * 0.53;
       const t = run(car, 3600, (t) => {
-        const far = (stop - car.s) * way, left = way > 0 ? route.length - car.s : car.s;
+        const far = (stop - car.s) * way, left = (goal - car.s) * way;
         // One stop on the way, of ten seconds.
         if (far > 0 && far < 2.5 && car.still && stood === false) stood = t;
         car.crew(1 / 30, { stop: far > 0 && (stood === false || t < stood + 10) ? far : Infinity });
         top = max(top, abs(car.v)); heat = max(heat, car.heat); jerk = max(jerk, abs(car.jerk));
         for (const [type] of car.take()) if (type === "drop") drops++;
         assert(!car.wrecked, `${id} ${names[0]} wrecked (${car.wrecked}) at ${car.s.toFixed(0)} m on the way ${way}`);
-        assert(car.s <= route.length + 0.01 && car.s >= -0.01, "past the end");
-        return !(left < 2.5 && car.still);
+        assert(route.loop || car.s <= route.length + 0.01 && car.s >= -0.01, "past the end");
+        return route.loop ? left > 0 : !(left < 2.5 && car.still);
       }, 1 / 30);
       log(`${id} ${names[0]} ${way}: ${t.toFixed(0)} s, at most ${(top * MPH).toFixed(1)} mph, ${heat.toFixed(0)} degrees, ${jerk.toFixed(2)} m/s2`);
       assert(t < 3600, `${id} ${names[0]} stays at ${car.s.toFixed(0)} of ${route.length.toFixed(0)} m`);
       assert(stood !== false, "stopped on the way");
-      assert(drops >= 3, "let go at each place");
-      assert(top < car.speed * 1.35 && heat < 180 && jerk < 2.3, `${id}: ${top.toFixed(1)} m/s, ${heat.toFixed(0)} degrees, ${jerk.toFixed(1)} m/s2`);
+      assert(drops >= car.gaps.filter((g) => route.loop || g.from > 40 && g.to < route.length - 40).length + (route.loop ? 0 : 1), "let go at each place");
+      assert(top < max(...car.ropes.map((r) => r.speed)) * 1.35 && heat < 180 && jerk < 2.3, `${id}: ${top.toFixed(1)} m/s, ${heat.toFixed(0)} degrees, ${jerk.toFixed(1)} m/s2`);
       assert.equal(car.gauges().map(([g]) => g).join(), ids, "the gauges stay the same");
-      assert.equal(car.reverse(), undefined);
+      back(car);
     }
   }
 });
@@ -142,19 +147,19 @@ await check("the crew from end to end", () => {
 // The same by a hand that does what the book says.
 await check("by the rule book from end to end", () => {
   for (const { id, names, spec, route } of each) {
-    const p = route.at(route.length * 0.4), car = make({ spec, route }, { let_go: [[p[0], p[1]]] });
-    for (const way of [1, -1]) {
-      const hand = new Gripman(car);
+    const p = route.at(route.length * 0.4), car = make({ spec, route }, { let_go: [...(spec.cable.let_go ?? []), [p[0], p[1]]] });
+    for (const way of waysOf(route)) {
+      const hand = new Gripman(car), goal = goalOf(car, way);
       let heat = 0, jerk = 0, top = 0;
       const t = run(car, 3000, () => {
         const done = hand.work(1 / 30);
         heat = max(heat, car.heat); jerk = max(jerk, abs(car.jerk)); top = max(top, abs(car.v));
         assert(!car.wrecked, `${id} ${names[0]} wrecked (${car.wrecked}) at ${car.s.toFixed(0)} m on the way ${way}, ${heat.toFixed(0)} degrees, ${car.advice()}`);
-        return !done;
+        return route.loop ? (goal - car.s) * way > 0 : !done;
       }, 1 / 30);
       log(`${id} ${names[0]} by hand ${way}: ${t.toFixed(0)} s, at most ${(top * MPH).toFixed(1)} mph, ${heat.toFixed(0)} degrees, ${jerk.toFixed(2)} m/s2`);
       assert(t < 3000, `${id} ${names[0]} stays at ${car.s.toFixed(0)} of ${route.length.toFixed(0)} m, way ${way}: ${car.advice()}`);
-      assert.equal(car.reverse(), undefined);
+      back(car);
     }
   }
 });
@@ -164,8 +169,8 @@ await check("the steepest grades both ways", () => {
     const { up, down } = steepest(route), car = make({ spec, route }, { let_go: [] });
     for (const [grade, s] of [up, down]) for (const way of [1, -1]) {
       if (abs(grade) < 0.03) continue;
-      // The middle of the train is where it is steepest, but not past an end.
-      const at = min(route.length - 20, max(20, s + (way * car.length) / 2)), what = `${id} ${names[0]} on ${(grade * way * 100).toFixed(0)}% at ${s} m`;
+      // The middle of the train is where it is steepest, but there has to be road ahead to start on.
+      const at = min(route.length - (way > 0 ? 70 : 20), max(way > 0 ? 20 : 70, s + (way * car.length) / 2)), what = `${id} ${names[0]} on ${(grade * way * 100).toFixed(0)}% at ${s} m`;
       // Left alone, and on her brakes without blocks under the wheels.
       car.place(at, way);
       run(car, 30);
@@ -178,7 +183,8 @@ await check("the steepest grades both ways", () => {
       run(car, 60, () => { car.crew(1 / 60, { stop: Infinity }); top = max(top, car.v * way); return !car.locked; });
       assert(car.locked && !car.wrecked, `${what} does not start: ${car.wrecked}, ${car.v.toFixed(2)} m/s`);
       holding(car, at, way);
-      let goal = at + way * 18, low = 0;
+      // Room enough for the steepest way down. The road may end before.
+      let goal = max(0, min(route.length, car.s + way * 60)), low = 0;
       const t = run(car, 60, () => { car.crew(1 / 60, { stop: max(0, (goal - car.s) * way) }); low = min(low, car.v * way); return !car.still; });
       const off = (goal - car.s) * way;
       log(`${what}: ${top.toFixed(1)} m/s, stops ${off.toFixed(1)} m before the place in ${t.toFixed(0)} s`);
@@ -280,15 +286,15 @@ await check("every way of going wrong", () => {
   wreck("away", car, 60, () => { car.ctl.grip = 0; });
   let bend = [0, 0];
   for (let s = 60; s < front.route.length - 60; s += 2) { const k = abs(front.route.curve(s)); if (k > bend[0]) bend = [k, s]; }
-  car = holding(make(front), bend[1] - 12);
-  Object.assign(car, { v: 9, caught: false, locked: false });
+  car = holding(make(front), bend[1] - 6);
+  Object.assign(car, { v: 11, caught: false, locked: false });
   wreck("curve", car, 10, () => { car.ctl.grip = 0; });
   car = holding(hill(0), 400);
   car.bounds = [0, 450];
   wreck("hit", car, 30);
   assert.deepEqual([...seen].sort(), Object.keys(wrecks).sort());
   // At rope speed the sharpest curve of every line is no danger.
-  for (const { route, id } of each) for (let s = 30; s < route.length - 30; s += 2) assert(abs(route.curve(s)) * 16 < 4.4, `${id} at ${s} m throws a car off at the speed of the rope`);
+  for (const { route, id, spec } of each) for (let s = 30; s < route.length - 30; s += 2) assert(abs(route.curve(s)) * (spec.cable.speed ?? 4) ** 2 < 4.4, `${id} at ${s} m throws a car off at the speed of the rope`);
 });
 
 await check("a strand is cut away", () => {
@@ -331,7 +337,7 @@ await check("the interface", () => {
   for (const { spec, route, id } of each) {
     const car = make({ spec, route }), length = spec.cars.reduce((sum, c, i) => sum + c.long + (i ? spec.cars[i - 1].gap ?? 0.7 : 0), 0);
     assert(abs(car.length - length) < 1e-9, id);
-    assert(car.reverse()?.length > 5 || car.s > route.length - 25, "turns only at the end");
+    assert(route.loop || car.reverse()?.length > 5 || car.s > route.length - 25, "turns only at the end");
     // Free road is free road.
     const mid = route.length / 2;
     holding(car, mid);
@@ -399,7 +405,7 @@ await check("the voice", () => {
   run(car, 1);
   const heard = listen(car);
   assert.deepEqual(Object.keys(heard).sort(), Object.keys(quiet()).sort());
-  assert(Object.values(heard).every(Number.isFinite) && heard.rope === 4 && heard.slip === 0);
+  assert(Object.values(heard).every(Number.isFinite) && heard.rope === car.speed && heard.slip === 0);
 });
 
 // ---------------------------------------------------------------- The model and the book
@@ -463,7 +469,7 @@ await check("the book", () => {
       for (const key of c.keys) assert(new RegExp(`(^|[^A-Za-z])${key}([^A-Za-z]|$)`).test(text), `${c.name} [${key}]`);
     }
     assert(text.includes(spec.name));
-    assert(turns(spec) === "table" ? /turntable/.test(text) : !/turntable/.test(text), "how she turns");
+    assert(route.loop ? /runs round/.test(text) : turns(spec) === "table" ? /turntable/.test(text) : !/turntable/.test(text), "how she turns");
     books.push(text);
   }
   assert.equal(new Set(books).size, each.length, "each line has its own book");

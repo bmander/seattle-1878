@@ -80,7 +80,8 @@ await check("the crew runs the lines", () => {
     }
     assert(back > -0.4, `${what} rolls back at ${back}`);
     assert(fast > 3 && fast < 6, `${what} reaches ${fast} m/s`);
-    assert(low > 380 && hot < 300 && c.motor < 60, `${what}: ${low} volts, rheostat ${hot}, motor ${c.motor}`);
+    // Three tenths of the pressure may be lost on the way to the far end of a long line.
+    assert(low > (route.length < 3000 ? 440 : 350) && hot < 300 && c.motor < 60, `${what}: ${low} volts, rheostat ${hot}, motor ${c.motor}`);
     notes.push(`${what}: at most ${fast.toFixed(1)} m/s, ${top.toFixed(0)} A, at least ${low.toFixed(0)} V, rheostat ${hot.toFixed(0)}°`);
   }
 });

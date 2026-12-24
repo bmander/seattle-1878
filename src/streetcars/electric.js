@@ -18,6 +18,7 @@ export const MPH = 2.23694;
 const common = {
   volts: 500, // at the power house
   ohms: 0.42, // of the wire and the rails, for a kilometre
+  feeder: 0.12, // the same beyond the first kilometre, where a thick cable on the poles feeds the wire: an estimate
   others: 45, // amperes that other cars draw through the same wire
   motors: 2,
   horsepower: 15, // of each motor
@@ -114,7 +115,9 @@ export class ElectricCar {
     if (route.loop) far = min(far, route.length - far);
     // Other cars start and stop somewhere on the line.
     const t = this.clock ?? 0, rest = m.others * (0.7 + 0.22 * Math.sin(t * 0.23) + 0.18 * Math.sin(t * 0.61 + 2));
-    return max(0, m.volts * 1.03 - (m.ohms * far * (amps + rest * 0.6)) / 1000 - 0.05 * amps);
+    const ohms = (d) => (m.ohms * min(d, 1000) + m.feeder * max(0, d - 1000)) / 1000;
+    // They are spread along the line, so on the whole no farther out than the middle.
+    return max(0, m.volts * 1.03 - ohms(far) * amps - ohms(min(far, route.length / 2)) * rest * 0.6 - 0.05 * amps);
   }
   // Volts that a motor makes for each metre a second.
   field(amps) { return (this.most * amps) / (amps + this.knee); }
@@ -399,7 +402,9 @@ export class ElectricCar {
       // Take up the weight on the first points, then let the brake off.
       const ready = this.push > needs * 0.9 || needs < 0;
       ctl.brake = max(0, min(1, ctl.brake + dt * (ready ? -1.6 : u < -0.02 ? 1 : 0)));
-      if (man.wait <= 0 && !(ready && this.push > needs * 1.25)) {
+      // A slight fall may not start her by itself.
+      const stuck = needs < 0 && ctl.brake === 0 && this.push < 500;
+      if (man.wait <= 0 && (stuck || !(ready && this.push > needs * 1.25))) {
         ctl.handle = min(POINTS - 1, this.notch + 1);
         man.wait = this.grade > 0.04 ? 0.35 : 0.8;
       }
