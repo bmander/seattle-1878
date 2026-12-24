@@ -3,6 +3,7 @@
 // wall, and fade to their average before they become smaller than a pixel. The
 // light, the haze and the glass are those of shaders.js.
 import * as T from "three";
+import { light } from "../daylight.js";
 import { air } from "../horizon.js";
 import { beam, headlamp } from "../headlamp.js";
 import { DOOR, PAINTS, SHOP, WAGON, WINDOWS, surface, windowStyle } from "./styles.js";
@@ -161,6 +162,9 @@ vec3 skin(int s,vec2 q,vec2 fw,vec3 paint,float seed,vec3 n,out float relief){
 `;
 
 const glazing = `
+// The light of the hour on the face at hand, see daylight.js, and the sun that reaches it.
+vec3 hour=vec3(1.);
+float sunlit=0.;
 // Old sash glass and the light behind it, after the windows of the town.
 vec3 glass(vec2 uv,vec3 n,vec3 V,float phase,float lit,float shop,float sharp){
  vec3 ray=reflect(-V,n);
@@ -169,11 +173,17 @@ vec3 glass(vec2 uv,vec3 n,vec3 V,float phase,float lit,float shop,float sharp){
  vec3 reflection=mix(vec3(.0015,.002,.0031),vec3(.022,.034,.061),refl)*ripple;
  float fresnel=pow(1.-clamp(abs(dot(V,n)),0.,1.),3.);
  vec3 col=reflection*(.63+1.37*fresnel)+vec3(.0015,.0018,.0021);
+ if(other>0.){
+  float hit=max(0.,dot(vec3(ray.x,ray.z,-ray.y),beamWay));
+  col=col*hour+flash(hit)*sunlit;
+  // Late at night most of the rooms go dark, one after another.
+  if(fract(phase*17.3)*.98>awake)lit=0.;
+ }
  if(lit<.5){
   // Curtains and blinds show a little even in a dark room.
   float blind=smoothstep(.02,.05,uv.y-(.5+.62*fract(phase*7.3)));
   float drape=smoothstep(.27,.4,abs(uv.x-.5))*step(.45,fract(phase*3.7));
-  return col+vec3(.012,.0125,.0135)*max(blind,drape*.6)*(1.-shop);
+  return col+vec3(.012,.0125,.0135)*hour*max(blind,drape*.6)*(1.-shop);
  }
  float t=abs(uv.x-.5);
  float fold=.7+.3*sin(uv.x*47.+phase*5.+uv.y*.55);
@@ -183,7 +193,7 @@ vec3 glass(vec2 uv,vec3 n,vec3 V,float phase,float lit,float shop,float sharp){
  float bulb=1./(1.+dot(off,off)*12.);
  vec3 amber=mix(vec3(.208,.066,.019),vec3(.95,.581,.21),bulb);
  amber*=mix(1.,mix(.75,fold*.53,sharp),curtain)*shade;
- return col+amber*(.44+.86*phase)*(.86+.2*noise(uv*vec2(5.,3.)+phase*5.));
+ return col+amber*(.44+.86*phase)*(.86+.2*noise(uv*vec2(5.,3.)+phase*5.))*lampLight;
 }
 // Sash bars: across and up are the panes of one sash.
 float bars(vec2 p,float a,float h,vec2 panes,vec2 fw){
@@ -230,6 +240,11 @@ void main(){
  vec3 extra=vec3(0.);
  int flags=int(more.z+.5);
  float shine=0.;
+ if(other>0.){
+  vec3 to=vec3(n.x,n.z,-n.y);
+  sunlit=sunlitAt(vec3(at.x,at.z,-at.y),to);
+  hour=hourOn(to,sunlit);
+ }
 
  if(false){
 #ifdef SCREENS
@@ -286,7 +301,7 @@ void main(){
   float ink=texture2D(glyphs,uv).r;
   paint=mix(paint*(.88+.2*noise(at.xy*3.+at.z)),trim,smoothstep(.36,.62,ink));
  }else if(s==${S("lamp")}){
-  solid=0.;extra=vec3(2.,1.58,.69)*.75;
+  solid=0.;extra=vec3(2.,1.58,.69)*.75*max(.12,lampLight);
  }else if(s==${S("glass")}){
   // A plain pane, or a whole glazed wall with bars. The share of lit rooms counts.
   float bay=max(plan.x,1.),row=max(plan.y,1.);
@@ -599,7 +614,7 @@ void main(){
      solid=1.-hole*open;extra=pane*hole*open;
     }
     if(lines<1.&&!gable&&!door&&!wagon&&!arcade&&cover>0.){
-     vec3 mean=mix(vec3(.007,.01,.017),vec3(.3,.14,.05),share*.75);
+     vec3 mean=mix(vec3(.007,.01,.017)*hour,vec3(.3,.14,.05),share*lampLight*awake*.75);
      paint=mix(mix(own*weather*.93,trim*.9,B.z>0.?.55*cover:.1),paint,lines);
      solid=mix(1.-.8*cover,solid,lines);extra=mix(mean*.8*cover,extra,lines);
     }
@@ -626,10 +641,11 @@ void main(){
  float sky=clamp(.50+.46*n.z-.08*n.x-.05*n.y,.09,1.);
  vec2 fleck=at.xy+vec2(.352,1.12)*at.z;
  float grit=noise(fleck*4.);
- vec3 col=paint*vec3(.082,.096,.144)*(.25+.81*sky)*.95*ao*relief*(.86+.23*grit)*solid+extra;
+ vec3 col=paint*vec3(.082,.096,.144)*(.25+.81*sky)*.95*ao*relief*(.86+.23*grit)*solid;
  bool roofed=s>=${S("roof")}&&s<=${S("slateroof")};
  if(roofed)col+=vec3(.004,.006,.011)*(.44+.73*noise(at.xy*.76))*max(0.,n.z);
  if(s==${S("deck")}&&n.z>.7)col+=vec3(.03,.039,.062)*smoothstep(.37,.9,noise(at.xy*.64))*(.4+grit)*.6;
+ col=held(col*hour)+extra;
  if(eye.y>60.){
   float slope=smoothstep(60.,240.,eye.y);
   col*=1.+slope*(roofed?.53:.85*solid*smoothstep(.03,.3,dot(paint,vec3(.33))));
@@ -653,8 +669,8 @@ void main(){
  float focus=visibility*smoothstep(32.,137.,depth)*(1.-smoothstep(260.,418.,depth));
  fog*=1.-.48*focus;
  if(!roofed)col*=1.+.34*focus;
- col=mix(col,vec3(.36,.414,.59),.18*fog);
- col=mix(col,vec3(.253,.297,.409),.86*smoothstep(175.,1070.,depth));
+ col=mix(col,hazeNear,.18*fog);
+ col=mix(col,hazeFar,.86*smoothstep(175.,1070.,depth));
  gl_FragColor=vec4(1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055,1.);
 }`;
 
@@ -673,6 +689,7 @@ export function facade(uniforms = {}, screens = true) {
       glyphs: { value: null },
       seaPass: { value: 0 },
       ...headlamp,
+      ...light,
       ...uniforms,
     },
   });

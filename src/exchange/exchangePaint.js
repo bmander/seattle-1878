@@ -4,8 +4,8 @@ import { beam, headlamp } from "../headlamp.js";
 import { dusk } from "../horizon.js";
 import { shadeGlsl, shadeVolume } from "./exchangeShade.js";
 import { engineMaterial } from "../machinery/workshop.js";
-// The light in the telephone exchange: gas flames in glass globes, and what is left of the dusk
-// in two large windows on the street corner. The brothers of these shaders are in
+// The light in the telephone exchange: gas flames in glass globes, and what the hour
+// sends in at two large windows on the street corner. The brothers of these shaders are in
 // power/powerPaint.js and mill/millPaint.js. One room, so there is no question of which lamp
 // lights what.
 const { PI, sin, abs, min } = Math;
@@ -63,7 +63,7 @@ float room(vec3 p){
 vec3 evening(vec3 p,vec3 d,float wrap){
  vec4 e=texture2D(daylight,vec2((p.x-${f(room.s[0])})/${f(room.s[1] - room.s[0])},(-p.z-${f(room.l[0])})/${f(room.l[1] - room.l[0])}));
  vec4 to=max(vec4(0.),vec4(d.z,-d.z,d.x,-d.x))*(1.-wrap)+wrap;
- return vec3(.115,.132,.19)*dot(e,to);
+ return vec3(.115,.132,.19)*skyShare()*dot(e,to);
 }
 vec3 light(vec4 paint,vec3 at,vec3 n,float open){
  vec3 v=normalize(cameraPosition-at),r=reflect(-v,n);
@@ -73,9 +73,9 @@ vec3 light(vec4 paint,vec3 at,vec3 n,float open){
  vec2 shadow=shade(p+d*.05,d);
  open*=mix(1.,.25+.75*shadow.y,within);
  float sky=clamp(.50+.46*n.y-.08*n.x+.05*n.z,.09,1.);
- vec3 col=paint.rgb*(vec3(.11,.128,.19)*(.25+.81*sky)*open*open*mix(1.,.12,within)+2.6*evening(side,d,.3)*open*within);
+ vec3 col=paint.rgb*(outside(at,n,sky)*open*open*mix(1.,.12,within)+2.6*evening(side,d,.3)*open*within);
  float metal=smoothstep(.4,.85,paint.a),turn=atan(r.z,r.x+1e-4);
- vec3 mirror=mix(vec3(.004,.004,.006),vec3(.10,.125,.195),smoothstep(-.12,.5,r.y))*(1.-within)+(1.3*evening(side,mat3(hall)*r,.08)*smoothstep(.75,.2,r.y)+.004)*within;
+ vec3 mirror=mirrored(r)*(1.-within)+(1.3*evening(side,mat3(hall)*r,.08)*smoothstep(.75,.2,r.y)+.004)*within;
  float lit=0.;
  vec3 sum=vec3(0.),gleam=vec3(0.);
  float open2=.35+.65*open,gloss=mix(9.,110.,paint.a*paint.a),spark=.1+.95*paint.a*paint.a;
@@ -106,7 +106,7 @@ vec3 glint(vec3 at,vec3 n){
  float edge=pow(1.-clamp(dot(n,v),0.,1.),3.);
  vec3 p=(hall*vec4(at,1.)).xyz;
  float within=room(p+mat3(hall)*n*.1);
- vec3 shine=(mix(vec3(.004,.004,.006),vec3(.10,.125,.195),smoothstep(-.12,.5,r.y))*(1.-within)+evening(p,mat3(hall)*r,.1)*within)*(.05+.5*edge);
+ vec3 shine=(mirrored(r)*(1.-within)+evening(p,mat3(hall)*r,.1)*within)*(.05+.5*edge);
  for(int i=0;i<${N};i++){
   vec3 a=lamps[i].xyz-at;float w=dot(a,a);
   shine+=GAS*lamps[i].w/(1.+w)*.5*pow(max(0.,dot(normalize(a/sqrt(w)+v),n)),480.)*within;

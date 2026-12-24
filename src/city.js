@@ -1,5 +1,6 @@
 import { GABLES, millPhase, millHeight, prepareMill } from "./mill.js";
 import * as T from "three";
+import { light, lightGLSL } from "./daylight.js";
 import { bytes } from "./bytes.js";
 import { decode } from "./scene.js";
 import { split } from "./chunks.js";
@@ -58,11 +59,11 @@ function signs(meta, g) {
     const mat = new T.ShaderMaterial({
       // Retain the light and dark boards against each other in K. At
       // this distance the lettering itself is below scan resolution.
-      uniforms: { haze: { value: gallery ? .65 : 1 }, hiddenShop: { value: false }, sign: { value: tex } },
+      uniforms: { ...light, haze: { value: gallery ? .65 : 1 }, hiddenShop: { value: false }, sign: { value: tex } },
       vertexShader:
-        "varying vec2 st; varying float d; void main(){st=uv;vec4 p=modelViewMatrix*vec4(position,1.); d=-p.z;gl_Position=projectionMatrix*p;}",
+        "varying vec2 st; varying float d; varying vec3 at,face; void main(){at=(modelMatrix*vec4(position,1.)).xyz;face=mat3(modelMatrix)*normal;st=uv;vec4 p=modelViewMatrix*vec4(position,1.); d=-p.z;gl_Position=projectionMatrix*p;}",
       fragmentShader:
-        "uniform float haze;uniform bool hiddenShop;uniform sampler2D sign;varying vec2 st;varying float d; void main(){if(hiddenShop)discard;gl_FragColor=vec4(mix(texture2D(sign,st).rgb*vec3(.46,.49,.56),vec3(.39,.42,.46),haze*smoothstep(24.,180.,d)),1.);}",
+        lightGLSL + "uniform float haze;uniform bool hiddenShop;uniform sampler2D sign;varying vec2 st;varying float d;varying vec3 at,face; void main(){if(hiddenShop)discard;vec3 col=mix(texture2D(sign,st).rgb*vec3(.46,.49,.56),vec3(.39,.42,.46),haze*smoothstep(24.,180.,d));if(other>0.)col=hourScreen(col,face,sunlitAt(at,face));gl_FragColor=vec4(col,1.);}",
     });
     const m = new T.Mesh(new T.PlaneGeometry(w, h), mat);
     m.position.set(x, z, -y);

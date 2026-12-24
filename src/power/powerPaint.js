@@ -1,6 +1,7 @@
 import * as T from "three";
 import { FLOORS, UP, WINDOW, boilers, boiler, cross, doors, house, inner, lamps, lanterns, offices, roomOf, stores, windows } from "./powerPlan.js";
 import { beam, headlamp } from "../headlamp.js";
+import { light } from "../daylight.js";
 import { dusk } from "../horizon.js";
 import { shadeGlsl, shadeVolume } from "./powerShade.js";
 import { engineMaterial } from "../machinery/workshop.js";
@@ -116,7 +117,7 @@ vec3 evening(vec3 p,vec3 d,float wrap){
  float up=step(${f(FLOORS)},p.y),v=clamp(.5-p.z/${f(2 * house.half)},.03,.97);
  vec4 e=texture2D(daylight,vec2(p.x/${f(house.long)},(v+up)*.5));
  vec4 to=max(vec4(0.),vec4(d.z,-d.z,d.x,-d.x))*(1.-wrap)+wrap;
- return vec3(.115,.132,.19)*dot(e,to);
+ return vec3(.115,.132,.19)*skyShare()*dot(e,to);
 }
 // How a lamp of one room is seen in another: through the glass of the partition, and out of
 // the doors.
@@ -135,9 +136,9 @@ vec3 light(vec4 paint,vec3 at,vec3 n,float open){
  vec2 shadow=shade(p+d*.12,d);
  open*=mix(1.,.25+.75*shadow.y,within);
  float sky=clamp(.50+.46*n.y-.08*n.x+.05*n.z,.09,1.);
- vec3 col=paint.rgb*(vec3(.11,.128,.19)*(.25+.81*sky)*open*open*mix(1.,.16,within)+3.4*evening(side,d,.3)*open*within);
+ vec3 col=paint.rgb*(outside(at,n,sky)*open*open*mix(1.,.16,within)+3.4*evening(side,d,.3)*open*within);
  float metal=smoothstep(.4,.85,paint.a),turn=atan(r.z,r.x+1e-4);
- vec3 mirror=mix(vec3(.004,.004,.006),vec3(.10,.125,.195),smoothstep(-.12,.5,r.y))*(1.-within)+(mix(2.4,1.3,metal)*evening(side,mat3(hall)*r,.08)*smoothstep(.75,.2,r.y)+.004)*within;
+ vec3 mirror=mirrored(r)*(1.-within)+(mix(2.4,1.3,metal)*evening(side,mat3(hall)*r,.08)*smoothstep(.75,.2,r.y)+.004)*within;
  // Polished metal shows the lit floor, the walls around and the ceiling.
  float lit=0.;
  vec3 sum=vec3(0.),gleam=vec3(0.);
@@ -183,7 +184,7 @@ vec3 glint(vec3 at,vec3 n){
  float edge=pow(1.-clamp(dot(n,v),0.,1.),3.);
  vec3 p=(hall*vec4(at,1.)).xyz;
  float here=room(p+mat3(hall)*n*.1),within=min(1.,here);
- vec3 shine=(mix(vec3(.004,.004,.006),vec3(.10,.125,.195),smoothstep(-.12,.5,r.y))*(1.-within)+evening(p,mat3(hall)*r,.1)*within)*(.05+.5*edge);
+ vec3 shine=(mirrored(r)*(1.-within)+evening(p,mat3(hall)*r,.1)*within)*(.05+.5*edge);
  for(int i=0;i<${NEAR};i++){
   if(abs(kinds[i].x-here)>.5)continue;
   vec3 a=lamps[i].xyz-at;float w=dot(a,a);
@@ -252,4 +253,4 @@ void wear(inout vec4 paint,inout vec3 n,vec3 at,vec3 part,vec3 q,float kind,floa
 // The paints and the vertices of workshop.js under these lamps.
 export const powerMaterial = (uniforms, map = null, inside = 1, glass = false) => engineMaterial(uniforms, map, inside, glass, powerLight + wear);
 // The uniforms of the light, for shaders of others that use powerLight.
-export const lit = (uniforms) => ({ ...Object.fromEntries(["lamps", "kinds", "filament", "glows", "hall", "daylight", "shades", "shaded"].map((k) => [k, uniforms[k]])), ...headlamp });
+export const lit = (uniforms) => ({ ...Object.fromEntries(["lamps", "kinds", "filament", "glows", "hall", "daylight", "shades", "shaded"].map((k) => [k, uniforms[k]])), ...headlamp, ...light });

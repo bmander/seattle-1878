@@ -1,6 +1,7 @@
 import * as T from "three";
 import { randomSeries } from "../evening.js";
 import { beam, headlamp } from "../headlamp.js";
+import { light } from "../daylight.js";
 import { dusk } from "../horizon.js";
 import { clamp } from "../maths.js";
 // The steam and smoke of the engines, puff by puff. One pool of soft cards serves
@@ -81,7 +82,7 @@ function cards(buffer) {
     blendSrcAlpha: T.ZeroFactor,
     blendDstAlpha: T.OneMinusSrcAlphaFactor,
     side: T.DoubleSide,
-    uniforms: { billow: { value: null }, ...headlamp },
+    uniforms: { billow: { value: null }, ...headlamp, ...light },
     vertexShader: `
 attribute vec4 puff,look,tone; // place and radius; opacity, wear, turn, drawing; light and the ground below
 varying vec2 st;
@@ -107,9 +108,10 @@ void main(){
  vec3 up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;
  above=(puff.y+dot(q,up.xy)-tone.w)*1.6;
  // The open sky lights a cloud from above, and the last of the day from the west.
- vec3 light=(viewMatrix*vec4(-.42,.88,-.2,0.)).xyz;
+ vec3 light=(viewMatrix*vec4(other>0.?normalize(beamWay+vec3(0.,.4,0.)):vec3(-.42,.88,-.2),0.)).xyz;
  sun=vec3(vec2(c*light.x+s*light.y,-s*light.x+c*light.y),light.z);
  vec3 col=tone.rgb;
+ if(other>0.&&!spark)col*=hourOn(normalize(beamWay+vec3(0.,1.,0.)),1.);
  vec3 warm=vec3(0.);
  if(headlight.w>0.&&!spark){
   vec3 way=headlight.xyz-puff.xyz;

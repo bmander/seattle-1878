@@ -28,12 +28,15 @@ import { sightedBy } from "./survey/sightedBy.js";
 import { loadSightings } from "./survey/sightings.js";
 import { outlines } from "./survey/silhouette.js";
 import { plume } from "./smoke.js";
+import { starMesh } from "./stars.js";
 import { soundControls } from "./sound.js";
 import { stopwatch } from "./stopwatch.js";
 import { spotList } from "./survey/spotList.js";
 import { pointAt } from "./survey/pointing.js";
 import { surveyUI } from "./survey/survey.js";
+import { daylight, light } from "./daylight.js";
 import { sunTrail, weather } from "./sunTrail.js";
+import { ribbon } from "./ribbon.js";
 import { off } from "./switches.js";
 import { WALK, alive, evening, when } from "./time.js";
 import { timeline } from "./timeline.js";
@@ -48,7 +51,7 @@ const $ = (id) => document.getElementById(id),
   touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let opening, comparison, behind, cameras, flight, inspector, wind, sounds, settings, railway, tramway, sawmill, house, wagon, powerhouse, exchange, face, years;
+let opening, comparison, behind, cameras, flight, inspector, wind, sounds, settings, railway, tramway, sawmill, house, wagon, powerhouse, exchange, face, years, hours;
 let viewer,
   driver,
   later,
@@ -167,7 +170,7 @@ function walkAgain(year) {
   setFlight(null);
   keys.clear();
   input.reset();
-  years.stop();
+  halt();
 }
 // Stand before a building, in the year asked for or the nearest one in which it stood.
 function goBefore(site, asked = when.now) {
@@ -207,7 +210,7 @@ function openMap(more = {}) {
     // A photograph keeps its own date.
     date(year) {
       if (pose.photo) return;
-      years.stop();
+      halt();
       when.set(year);
     },
   });
@@ -262,6 +265,7 @@ function writeView() {
     // From here on the fragment keeps the date.
     const url = new URL(location.href);
     url.searchParams.delete("year");
+    url.searchParams.delete("hour");
     url.hash = pendingHash;
     history.replaceState(history.state, "", url);
   } catch (error) {
@@ -269,9 +273,18 @@ function writeView() {
     if (error.name !== "SecurityError") throw error;
   }
 }
+// Neither the years nor the hours run on.
+function halt() {
+  years.stop();
+  hours.stop();
+}
+// The hour of a link, on the date that is set.
+function atHour(hour) {
+  if (hour >= 0 && hour < 24) when.to(Math.floor(when.at) + hour / 24);
+}
 function queueView() {
   if (opening) return;
-  const hash = viewHash(pose.photo ? behind.pose : pose, aspect(), pose.photo ? behind.year : when.goal);
+  const hash = viewHash(pose.photo ? behind.pose : pose, aspect(), pose.photo ? behind.year : when.goal, when.evening ? null : when.hour);
   if (hash === pendingHash) return;
   pendingHash = hash;
   // Limit history writes during continuous movement, including the last
@@ -297,6 +310,8 @@ function restoreView(first) {
   setZoom(viewZoom(pose, aspect(), view.fov));
   pose.zoom = zoomTarget;
   when.set(year);
+  if (Number.isFinite(view.hour)) atHour(view.hour);
+  else if (!first || !params.has("hour")) when.rest();
   changed = true;
 }
 
@@ -362,13 +377,16 @@ function frame(now) {
   const beat = clamp(dt, 0.001, 0.1), from = when.days;
   when.step(beat);
   if (sunTrail.step(beat, from)) invalidate();
+  const turning = daylight.step(beat, !!pose.photo);
+  if (turning) invalidate();
+  viewer.hurried = !!light.other.value && (turning || when.now !== when.goal);
   if (opening) {
-    if (opening.stands) years.run(dt);
+    if (opening.stands) { years.run(dt); hours.run(dt); }
     const passing = viewer.software && opening.stands && changed;
     if (dirty || settle && now >= settle) {
       // Without a graphics card the years pass coarsely, and the picture sharpens when they stand still.
       viewer.draw({ ...pose, walk: false, overhead: true, overlook: opening.camera() }, 0, passing);
-      settle = passing ? now + 180 : 0;
+      settle = passing || viewer.hurried ? now + 180 : 0;
       dirty = changed = false;
     }
     const share = opening.tick(now);
@@ -377,6 +395,7 @@ function frame(now) {
     return;
   }
   years.run(dt);
+  hours.run(dt);
   let k = (x) => +keys.has(x);
   const turn = k("arrowleft") - k("arrowright"),
     f = k("w") + k("arrowup") - k("s") - k("arrowdown"),
@@ -426,7 +445,7 @@ function frame(now) {
 
     if (!$("cache").hidden) monitor(streamer, pose, invalidate);
     wind(dt, !!pose.photo || evening(when.now), when.now);
-    const live = aboard() || sawmill.lively || house.lively || wagon.lively || powerhouse?.lively || exchange?.lively;
+    const live = viewer.live = aboard() || sawmill.lively || house.lively || wagon.lively || powerhouse?.lively || exchange?.lively;
     const fast =
       !!flight || streamer.stats.waiting > 0 && (!live || viewer.software) ||
       (!pose.photo && pose.zoom !== zoomTarget) ||
@@ -445,7 +464,7 @@ function frame(now) {
     dirty = changed = false;
     drew = true;
     spare.drew();
-    settle = share ? now + 180 : 0;
+    settle = share || viewer.hurried ? now + 180 : 0;
     nextRipple = now + 100;
   } else if ((settle && now >= settle) ||
       (!settle && !pose.photo && !flight && !viewer.software &&
@@ -551,7 +570,7 @@ function wire() {
   });
   window.onkeydown = (e) => {
     if (opening && e.key.toLowerCase() !== "f") {
-      if (opening.stands && !e.metaKey && !e.altKey && !e.ctrlKey) years.key(e);
+      if (opening.stands && !e.metaKey && !e.altKey && !e.ctrlKey) years.key(e) || hours.key(e);
       return;
     }
     if(flight && !flight.hop)return;
@@ -572,7 +591,7 @@ function wire() {
       keys.add(k);
       return;
     }
-    if (!pose.photo && !aboard() && years.key(e)) return;
+    if (!pose.photo && !aboard() && (years.key(e) || hours.key(e))) return;
     if (e.repeat) return;
     if (k === "e" && !$("aboard").hidden) $("aboard").click();
     if (k === "m") $("map").click();
@@ -610,7 +629,7 @@ function wire() {
 function land(place) {
   const from = viewer.camera.clone(), { margin } = opening.camera();
   opening = null;
-  years.stop();
+  halt();
   // A later house may stand on the usual place of a landmark.
   const at = !terrain.valid(...place.at) && footing?.(terrain, ...place.at);
   stand(at ? { ...place, at } : place);
@@ -632,7 +651,7 @@ async function init() {
       return data;
     });
   };
-  const [grounds, base, info, shore, ranges, slope, probe, roads, seen, clouds] = await Promise.all([
+  const [grounds, base, info, shore, ranges, slope, probe, roads, seen, clouds, stars] = await Promise.all([
     ...[
       "grounds.bin",
       "coast/base.bin",
@@ -646,6 +665,7 @@ async function init() {
     // The walk does without the list of what each photograph shows.
     step(bytes("survey/sightings.gz").catch((e) => console.error(e))),
     step(bytes("distance/weather.gz").catch((e) => console.error(e))),
+    step(bytes("distance/stars.gz").catch((e) => console.error(e))),
   ]);
   if (clouds) weather(clouds);
   if (seen) loadSightings(JSON.parse(new TextDecoder().decode(seen)));
@@ -653,6 +673,7 @@ async function init() {
 
   prepareFits(city,params);
   viewer = createViewer(canvas, grounds, shore, ranges, probe, roads, slope, city);
+  if (stars) viewer.far.add(starMesh(stars));
   const district=city.place.millPhases;
   Object.assign(pose,millSettings(params,district));
   $("millPhase").value=pose.earlyMill?"early":"later";
@@ -667,7 +688,8 @@ async function init() {
   for (const scene of [viewer.scene, viewer.far]) {
     splitLarge(scene);
     culled(scene, {
-      walls, afoot: () => !off("walls") && pose.walk && !pose.photo && !pose.overhead && !flight && !opening,
+      // The sun, which looks along parallel lines, sees over all walls.
+      walls, afoot: (eye) => !off("walls") && eye.isPerspectiveCamera && pose.walk && !pose.photo && !pose.overhead && !flight && !opening,
       mirror: () => viewer.material.uniforms.seaPass.value < 0,
     });
   }
@@ -745,6 +767,12 @@ async function init() {
   sawmill.site = house = building(driver, sawmill);
   wagon = house.wagon;
   for (const q of photos) q.when = city.cameras?.[q.letter];
+  hours = ribbon({ halt: () => years.stop() });
+  // What stands above the footer asks for its height. It has none while it is hidden.
+  const footer = document.querySelector("footer");
+  new ResizeObserver(() => {
+    if (footer.offsetHeight) document.querySelector("main").style.setProperty("--foot", innerHeight - footer.getBoundingClientRect().top + "px");
+  }).observe(footer);
   years = timeline({ photos, cameras: city.cameras, position: () => pose });
   wire();
   // Everything that holds a whole building: the town, the campus and Beacon Hill.
@@ -763,7 +791,7 @@ async function init() {
       keys.clear();
       input.reset();
       if (!pose.photo) behind = { pose: { ...pose }, year: when.goal, site: inspector.site };
-      years.stop();
+      halt();
       const [x, y, z] = q.cam;
       Object.assign(pose, { x, y, z, yaw: heading(q), photo: q });
       // The town as it stood when the photograph was taken.
@@ -812,6 +840,7 @@ async function init() {
   visit(params.get("place"));
   if (params.has("year")) when.set(+params.get("year"));
   else if (pose.earlyMill) when.set(BEFORE);
+  if (params.has("hour")) atHour(+params.get("hour"));
   years.show();
   restoreView(true);
   if (!params.has("photo")) {
@@ -864,6 +893,7 @@ async function init() {
       viewer,
       cameras,
       when,
+      daylight,
       city,
       streamer,
       railway,

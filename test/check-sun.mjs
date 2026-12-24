@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { COLS, Film, ROWS, SPAN, cloud, declination, sunTrail, weather } from "../src/sunTrail.js";
+import { COLS, Film, ROWS, SPAN, cloud, sunTrail, weather } from "../src/sunTrail.js";
+import { declination } from "../src/sun.js";
 import { FIRE, FIRST, LAST, WALK, YEAR, dusk, travel, when } from "../src/time.js";
 
 // The weather reaches from the first day to past the last, in shares of the sky, and summer
@@ -30,7 +31,7 @@ const height = (day) => {
 const top = (day) => Math.asin(height(Math.floor(day) + 0.5)) / rad;
 assert.ok(Math.abs(top(172) - 65.8) < 0.2 && Math.abs(top(355) - 19) < 0.2);
 assert.ok(Math.abs(declination(80.5)) < 0.01);
-for (let day = 0; day < YEAR; day++) assert.ok(height(dusk(FIRST) + day) < 0, `The sun is still up on day ${day}`);
+for (let day = 0; day < YEAR; day++) assert.ok(height(dusk(FIRST + (day + 0.5) / YEAR)) < 0, `The sun is still up on day ${day}`);
 assert.equal(when.days, dusk(WALK));
 
 // A trip begins and ends slowly enough to see single days, whichever way it goes.

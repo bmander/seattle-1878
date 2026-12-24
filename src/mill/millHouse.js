@@ -3,6 +3,7 @@ import { lamps, plan } from "./millPlan.js";
 import { lightLamps, millMaterial } from "./millPaint.js";
 import { props } from "./millProps.js";
 import { drawing, glowMaterial, shop } from "../machinery/workshop.js";
+import { light } from "../daylight.js";
 import { dusk } from "../horizon.js";
 import { noise } from "../smoke.js";
 // The inside of the mill hall: planks, boards, trusses, lamps, the stile over the rolls
@@ -649,8 +650,9 @@ ${dusk}${noise}void main(){
  float up=smoothstep(-.16,.12,v.y+.03*noise(part.xz*3.));
  float grime=noise(vec2(part.x+part.z,part.y)*2.7)*.6+noise(vec2(part.x+part.z,part.y)*11.)*.4;
  vec3 col=mix(vec3(.012,.013,.017),vec3(.062,.079,.137),up)*(.45+.6*grime);
- gl_FragColor=vec4(shown(col),1.);
+ gl_FragColor=vec4(shown(col*skyShare()),1.);
 }`,
+    uniforms: { ...light },
   }));
 }
 

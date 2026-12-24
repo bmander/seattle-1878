@@ -9,7 +9,7 @@
 const query = new URLSearchParams(location.search);
 // The register used to be a part of the map.
 if (query.get("map") === "register") location.replace("register.html" + (query.has("site") ? "?site=" + encodeURIComponent(query.get("site")) : ""));
-const direct = ["place", "stop", "photo", "site", "map", "spot", "engine", "car", "station", "year"].some((k) => query.has(k)) ||
+const direct = ["place", "stop", "photo", "site", "map", "spot", "engine", "car", "station", "year", "hour"].some((k) => query.has(k)) ||
   query.get("ui") === "0" || query.get("intro") === "0" || location.hash.startsWith("#lat=");
 if (!direct) {
   document.querySelector("main").className = "overlooking";
@@ -33,7 +33,7 @@ if (!direct) {
 </nav>
 <section id="settings" aria-label="Settings" hidden>
 <h2>Sound</h2>
-<label title="Hear Seattle at dusk"><span>Evening sounds<small id="soundStatus" role="status"></small></span><input id="sound" type="checkbox" role="switch" checked autocomplete="off"></label>
+<label title="Hear the town at this hour"><span>Sounds of the town<small id="soundStatus" role="status"></small></span><input id="sound" type="checkbox" role="switch" checked autocomplete="off"></label>
 <label>Volume<input id="loudness" type="range" min="0" max="100" value="75" autocomplete="off"></label>
 <h2>View</h2>
 <label><span>Photo funnels<small>Where each photographer stood</small></span><kbd>P</kbd><input id="photos" type="checkbox" role="switch" checked autocomplete="off"></label>
@@ -47,6 +47,9 @@ if (!direct) {
 <button id="cache" aria-label="Hide live tile map" hidden><canvas width="418" height="258" id="tiles"></canvas><span id="liveCount"></span></button>
 <footer>
 <div id="days" role="group" aria-label="Miller’s house, day by day" hidden><button id="dayPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5V19L19 12Z"/><path class="halt" d="M8 5V19 M16 5V19"/></svg></button><div><small>Miller’s house, day by day</small><b id="dayWord"></b></div><input type="range" id="dayLine" aria-label="Day of the building" autocomplete="off"></div>
+<div id="hours" role="group" aria-label="Time of day"><button id="hourPlay" aria-label="Let the hours run"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5V19L19 12Z"/><path class="halt" d="M8 5V19 M16 5V19"/></svg></button>
+<div id="clock"><b>7:55 pm</b><small>Wed 1 May · dusk</small></div>
+<div id="skies"><canvas id="strip" tabindex="0" role="slider" aria-label="Time of day" title="Drag to move through the hours"></canvas><button id="rest" hidden title="Back to the evening light">Evening</button></div></div>
 <div id="timeline" role="group" aria-label="Date">
 <button id="play" aria-label="Run the years"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5V19L19 12Z"/><path class="halt" d="M8 5V19 M16 5V19"/></svg></button>
 <div id="date"><b>1 May 1878</b><small></small></div>
@@ -66,7 +69,7 @@ if (!direct) {
 <div class="overlookTitle"><div class="eyebrow">Bird’s-eye view</div><h1>Seattle, <span id="overlookYear">1878</span></h1>
 <p><span id="overlookFrom">Drawn by E. S. Glover</span> · <a href="https://www.loc.gov/item/75696660/" target="_blank" rel="noopener">Library of Congress</a></p></div>
 <div class="overlookFoot"><div id="overlookLoad" role="status"><span id="overlookStatus">Building the town of 1878…</span><i><b id="overlookBar"></b></i></div>
-<div id="overlookHint" hidden>Drag the line to move through the years, or choose a spot to go down to the street</div></div>
+<div id="overlookHint" hidden>Drag <span class="wider">the skies for another hour and </span>the line for another year, or choose a spot to go down to the street</div></div>
 </section>
 <div id="loading" hidden>Preparing the grounds…</div>
 <button id="show" hidden>Show controls</button>
@@ -130,11 +133,12 @@ if (!direct) {
 <div class="eyebrow">Viewfinder &nbsp; / &nbsp; Field notes</div><h2>Seattle at dusk</h2>
 <p>Wander from Denny Hill to the Territorial University, past the Horton home, and down Front Street through Pioneer Place to the steam mill on Elliott Bay.</p>
 <h3>Wednesday, May 1, 1878 · just after sunset</h3>
-<p>The evening sounds start with your first click or key press. Headphones work best. Turn in place to follow the saw or listen for a robin behind you. Settings has the volume and the switch.</p>
+<p>Drag the strip of skies along the bottom to move through the hours and the days, or press the arrow beside it to let them run. <b>Evening</b> brings back the light in which the walk begins. The sun, the moon and the stars stand where they stood on that date.</p>
+<p>The sounds start with your first click or key press. Headphones work best. Turn in place to follow the saw or listen for a robin behind you. Settings has the volume and the switch.</p>
 <p id="millEstimate"></p>
 <p>This still evening is imagined. Modern Puget Sound recordings stand in for the spring birds. The mill running late, the piano practice and the timing of yard work are conjectures. <a href="sound/credits.txt" target="_blank" rel="noopener">Sound sources and acoustic estimates</a></p>
 <p>Look south from Denny Hill for Mount Rainier, or west from the end of Yesler’s wharf for the Olympics. In photograph U, Mount Rainier was hand-drawn onto the negative. The real summit falls beyond the right edge of U’s frame. Switch to W or Z to see where it falls in the model.</p>
-<p>Regional relief uses <a target="_blank" rel="noopener" href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> from USGS, NOAA and Canadian sources. The waterfront before filling, forests and weather are estimates. While the years run past, the clouds before the sun follow weather diaries of Olympia and Esquimalt from NOAA’s archives. The clouds of the evening use <a target="_blank" rel="noopener" href="https://polyhaven.com/a/belfast_sunset_puresky">Belfast Sunset</a> by Dimitrios Savva, Jarod Guest and Greg Zaal. <a href="distance/credits.txt" target="_blank" rel="noopener">Terrain and sky credits</a></p>
+<p>Regional relief uses <a target="_blank" rel="noopener" href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> from USGS, NOAA and Canadian sources. The waterfront before filling, forests and weather are estimates. The clouds before the sun follow weather diaries of Olympia and Esquimalt from NOAA’s archives. The clouds themselves use <a target="_blank" rel="noopener" href="https://polyhaven.com/a/belfast_sunset_puresky">Belfast Sunset</a> by Dimitrios Savva, Jarod Guest and Greg Zaal. <a href="distance/credits.txt" target="_blank" rel="noopener">Terrain and sky credits</a></p>
 <p>North of campus, explore <a href="?place=union">Union Street</a> or the <a href="?place=cottages">cottage yards</a>. Compare the two gables in <a href="?place=cottages&amp;photo=Y&amp;mark=OBCWOPQPJVGLY&amp;split=1">photo Y</a>. The peaks are survey points. The street entrances, fence lines and depths of the sheds are estimates.</p>
 <p><a href="./fit.html">Fit buildings to photographs · Main and Jackson</a></p>
 <p><a href="./peninsula.html">Jackson to King · peninsula plan and photographs</a></p>
