@@ -116,8 +116,8 @@ is a guess. So are the curves, of 16 to 18 m, 500 volts and how the cars turned.
 | Queen Anne, cable | 1891 | Second, Queen Anne Avenue, Highland Drive (HistoryLink, extract). One list has 1 March. Koch draws tracks up the slope already. A shuttle car is a guess. |
 | West Seattle, cable | September 1890 | The 1st, 6th or 13th by three accounts (extracts). Koch draws the loop from the ferry landing. Closed in 1897. |
 | Lake Union, Fremont and Green Lake, electric | October 1890 | To Lake Union by the 19th or 20th of October (HistoryLink, extract). On piles along the lake (Sanborn 1893). For Green Lake the lists give 1 April 1890, others 1890 or 1891. Car No. 1 is in UW laroche 47. |
-| West Street and North End, electric | 16 January 1891 | To Ballard by Smith Cove (list, extract; Koch). |
-| Rainier Avenue, electric | 1890 | Begun in 1889, ran on trestles and fills over wet ground, reached Columbia by April 1891 (extracts). Koch names it. |
+| West Street and North End, electric | 16 January 1891 | To Ballard by Smith Cove (list, extract; Koch). Its way past the wharf at Thomas Street is a guess. |
+| Rainier Avenue, electric | 1890 | Begun in 1889, ran on trestles and fills over wet ground, reached Columbia by April 1891 (extracts). Koch names it, and draws one track with poles on Washington Street from about Sixth to Fourteenth, over Jackson and south. Where it began in the west is a guess. |
 | Grant Street, electric | about 1892 | Incorporated in 1891. On the plank road at the foot of Beacon Hill to Georgetown. The date is a guess. |
 | Broadway, electric | 10 August 1891 | Met the James Street cars (list, extract). Where it ended is a guess. |
 | Beacon Hill, electric | 31 May 1891 | From one blog (extract). The route is a guess. |
@@ -144,7 +144,14 @@ These records of `data/later/ground/streets.json` carry a car line and were at f
 | R-front-7 | even over the hollow south of Madison, after the fire | heights of the ground at the corners |
 | R-yesler-4, R-yesler-5 | meet at 115 feet at Fifth, then an even climb | 115 feet, printed 1893; the climb is a guess |
 | R-west-7 | an even climb on a low fill, 24 per cent before | none, for the North End cars; a guess |
+| R-west-6 | an even climb on a fill of 1 m at most | none, for the North End cars; a guess |
+| R-washington-3, -4, -5 | even climbs from Fifth to Eighth, on a fill | 47, 82, 126 and 172 feet, printed 1893; the fill is a guess |
+| R-south-fifth-1, -2, R-south-sixth-2, R-south-seventh-3 | meet Washington Street on that fill | none; a guess |
 | R-jackson-9 | ends where the trestle begins | Koch |
+
+On Washington Street the printed heights give grades of 11 to 17 per cent. The ground of 1878 stands some 3 m above the
+82 feet of Sixth, and the model cannot cut it. So the street goes over it, and Fifth and Seventh lie 1 to 2 m too high.
+If the ground could be cut there, the printed heights would do.
 
 ## Addresses
 
