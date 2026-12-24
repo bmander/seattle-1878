@@ -80,5 +80,8 @@
 "CW": {"there": ["LB0001", "LB0014", "LB0015", "LB0016", "LP0013", "LB0028"], "not yet": ["LC0008", "LP0012", "LB0002"], "note": "Houses and trees are on the ground of the church. Low roofs are on that of the Yesler Block. The hill and its stairs show where the Bailey Block would stand."},
 "CX": {"there": ["LH0002", "FH0207", "FH0218", "FH0074", "FH0220"], "not yet": ["LB0007"], "note": "The signs name the Shorey Block and the Eureka bakery. The view over the ground of the Hinckley Block is free."},
 "CZ": {"there": ["LP0001", "LB0001", "LB0002", "LB0034", "YT0356", "YT0027"], "not yet": ["FH0232", "FH0233", "LB0003", "PK0751", "PK0845"], "note": "Small houses are on the ground of the theatre. The south wall of the Arlington is bare, and the dome of the Hinckley Block shows over the ground of the New York Block."},
-"DA": {"there": ["LB0001", "LH0002", "LH0008", "FH0485", "FH0486", "FH0487", "FH0488"], "not yet": ["LC0008"], "note": "Only sky and low roofs are left of the Rainier Hotel, where the church tower would rise."}
+"DA": {"there": ["LB0001", "LH0002", "LH0008", "FH0485", "FH0486", "FH0487", "FH0488"], "not yet": ["LC0008"], "note": "Only sky and low roofs are left of the Rainier Hotel, where the church tower would rise."},
+"DB": {"there": ["PH0001", "PK0168"], "not yet": [], "note": "The house at the right edge has the place of cabin 25 to about 4 degrees."},
+"DC": {"there": ["PH0002", "PK0156"], "not yet": ["PH0001"], "note": "Nothing stands behind the older cabin where the later one would rise over the stump. The tall shack at the right has the place and height of cabin 16."},
+"DD": {"there": ["PH0001", "PK0168", "PK0329", "PK0332", "PK0333"], "note": "Numbered by Ron Edge."}
 }

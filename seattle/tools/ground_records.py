@@ -1,4 +1,5 @@
-"""Checks streets.json, carlines.json, fences.json, corners.json, cleared.json and yards.json.
+"""Checks streets.json, carlines.json, fences.json, corners.json, cleared.json, yards.json
+and pike-hill.json.
 
     python3 -m seattle.tools.ground_records          the checks
     python3 -m seattle.tools.ground_records --list   the houses of 1893 that stand in a street
@@ -14,7 +15,7 @@ from seattle.paths import DATA
 
 HERE = DATA/'later/ground'
 KNOWN = json.loads((HERE/'instreet.json').read_text())
-KINDS = {'street', 'rail', 'deck', 'cleared', 'forest', 'park', 'cemetery', 'orchard', 'water', 'yard', 'fence', 'board fence'}
+KINDS = {'street', 'rail', 'deck', 'cleared', 'forest', 'park', 'cemetery', 'orchard', 'water', 'yard', 'fence', 'board fence', 'growth'}
 
 
 def bounds(r, bad):
@@ -43,6 +44,9 @@ def shape(r, bad):
                 bad.append(f"{r['id']}: turns back at {b}")
         if isinstance(r.get('level'), list) and len(r['level']) != len(l):
             bad.append(f"{r['id']}: level does not fit the line")
+    elif r['kind'] == 'growth':
+        if r.get('style') not in ('tree', 'shrub') or not r['plants'] or any(len(p) != 3 or not .2 < p[2] < 30 for p in r['plants']):
+            bad.append(f"{r['id']}: style or plants")
     else:
         o = r['outline']
         if len(o) % 2 or len(o) < 6 or not Polygon(list(zip(o[::2], o[1::2]))).is_valid:
@@ -67,7 +71,7 @@ def standing(streets):
 
 def main():
     bad, ids = [], set()
-    files = {n: json.loads((HERE/f'{n}.json').read_text()) for n in ('streets', 'carlines', 'fences', 'cleared', 'yards')}
+    files = {n: json.loads((HERE/f'{n}.json').read_text()) for n in ('streets', 'carlines', 'fences', 'cleared', 'yards', 'pike-hill')}
     for rows in files.values():
         for r in rows:
             if r['id'] in ids:
@@ -77,8 +81,16 @@ def main():
                 bad.append(f"{r['id']}: kind {r['kind']}")
             bounds(r, bad)
             shape(r, bad)
-    for r in files['yards']:
-        if r['kind'] == 'fence':
+    for r in files['yards']+files['pike-hill']:
+        if r.get('spots'):
+            if any(len(p) != 3 for p in r['spots']) or len({(p[0], p[1]) for p in r['spots']}) < len(r['spots']):
+                bad.append(f"{r['id']}: spots")
+        elif r['kind'] == 'growth':
+            pass
+        elif r['kind'] == 'deck':
+            if r.get('stairs') and (len(r['line']) != 2 or len(r['level']) != 2):
+                bad.append(f"{r['id']}: stairs go straight from one level to another")
+        elif r['kind'] == 'fence':
             if r.get('style') not in ('pickets', 'boards') or 'line' not in r:
                 bad.append(f"{r['id']}: style or line")
         elif r['kind'] != 'yard' or not isinstance(r.get('level'), (int, float)) or not .5 <= r.get('bank', 1.5) <= 5:

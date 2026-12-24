@@ -159,11 +159,12 @@ export function* steps(square, plan) {
     };
     return { across: more(across, box[0], box[2]), along: more(along, box[1], box[3]), corners };
   };
-  // The banks of a yard, in steps of a metre and along its rim.
+  // The banks of a yard, in steps of a metre and along its rim, and uneven land in its own steps.
   const banks = (seams) => ([l, b, r, t]) => {
+    const step = seams.step ?? 1;
     const lines = (list, from, to) => {
       const out = list.filter((v) => v > from && v < to);
-      for (let v = ceil(from); v < to; v++) if (!out.some((w) => abs(w - v) < 0.05)) out.push(v);
+      for (let v = ceil(from / step) * step; v < to; v += step) if (!out.some((w) => abs(w - v) < 0.05)) out.push(v);
       return [...new Set(out)].sort((p, q) => p - q);
     };
     return { across: lines(seams.x, l, r), along: lines(seams.y, b, t), corners: null };
@@ -242,7 +243,9 @@ export function* steps(square, plan) {
           return;
         }
       }
-      if (other[0] !== null || other[1] !== null) {
+      // A street on posts is open towards the land that it crosses.
+      const open = mark === EDGE && zone.way.record.trestle && [a, b].every((c, i) => c[2] - (other[i] ?? -Infinity) > 0.5);
+      if (!open && (other[0] !== null || other[1] !== null)) {
         const [h, k] = [a, b].map((c, i) => c[2] - (other[i] ?? other[1 - i]));
         if (max(h, k) < 0.02 && min(h, k) > -0.02) return;
         side(zone, [a[0], a[1], max(a[2], a[2] - h)], [b[0], b[1], max(b[2], b[2] - k)], [abs(h) + 0.05, abs(k) + 0.05], max(abs(h), abs(k)) > 0.6 ? M.wall : M.side, start, end);
@@ -252,13 +255,14 @@ export function* steps(square, plan) {
     if (mark === CUT) return;
     if (mark === EDGE) {
       if (zone.way && zone.kind !== "cross") bank(zone, a, b, start, end);
-      const out = [a, b].map(([x, y, z]) => z - ground.bottom(x, y));
+      const out = [a, b].map(([x, y, z]) => z - plan.foot(x, y, start + 0.01));
       const [x, y] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], wet = ground.bottom(x, y) < SEA + 0.9;
+      if (zone.way?.record.trestle && zone.kind !== "cross" && min(...out) > 0.5) handrail(a, b, start, end);
       if (max(...out) < 0.4) deep = out.map((h) => max(0.12, h + 0.15));
       else if (wet || zone.piles || (zone.way?.record.piles ?? zone.way?.record.trestle)) deep = [0.42, 0.42];
       else paint = M.wall, deep = out.map((h) => max(0.12, h + 0.2));
       // A rim along the water, unless something joins there.
-      if (zone.kind === "deck" && (wet || zone.piles) && max(...out) > 1) {
+      if (zone.kind === "deck" && !zone.record.stairs && (wet || zone.piles) && max(...out) > 1) {
         const l = hypot(b[0] - a[0], b[1] - a[1]), p = (b[1] - a[1]) / l, q = -(b[0] - a[0]) / l, year = min(end - 0.01, max(start, FROM) + 0.3);
         const next = plan.top(x + p * 0.7, y + q * 0.7, year);
         if (!(next && abs(next.z - a[2]) < 1.2)) {
@@ -272,6 +276,13 @@ export function* steps(square, plan) {
       }
     }
     side(zone, a, b, deep, paint, start, end);
+  }
+  // Two rails on posts along a street that stands clear of the ground.
+  function handrail(a, b, start, end) {
+    const l = hypot(b[0] - a[0], b[1] - a[1]), n = max(1, round(l / 2.4)), p = (-0.12 * (b[1] - a[1])) / l, q = (0.12 * (b[0] - a[0])) / l;
+    const at = (f, h) => [a[0] + (b[0] - a[0]) * f + p, a[1] + (b[1] - a[1]) * f + q, a[2] + (b[2] - a[2]) * f + h];
+    for (const h of [0.5, 0.98]) beam(at(0, h), at(1, h), 0.05, 0.13, P.wood, start, end, "mid");
+    for (let k = 0; k < n; k++) beam(at(k / n, -0.2), at(k / n, 1), 0.1, 0.1, P.wood, start, end, "mid");
   }
   function side(zone, a, b, deep, paint, start, end) {
     const l = hypot(b[0] - a[0], b[1] - a[1]), s = (a[0] + a[1]) * 0.7;
@@ -290,18 +301,38 @@ export function* steps(square, plan) {
     quad([a[0], a[1], a[2] + h], [b[0], b[1], b[2] + k], [b[0] + p * 0.45, b[1] + q * 0.45, b[2] + k - 0.03], [a[0] + p * 0.45, a[1] + q * 0.45, a[2] + h - 0.03], [[s, 0], [s + l, 0], [s + l, 0.4], [s, 0.4]], [M.side, 0, 0, 1], start, end);
   }
 
+  // Steps on a slope of planks from one end of its line to the other, with a rail on each side.
+  function flight({ ring, z, start, end }) {
+    // The ring runs along the right side, over the head and back.
+    const [a, b, c, d] = ring, mid = [(a[0] + b[0] + c[0] + d[0]) / 4, (a[1] + b[1] + c[1] + d[1]) / 4];
+    if (!mine(...mid)) return;
+    const n = max(2, round(abs(z(...b) - z(...a)) / 0.19)), at = (p, q, f, h = 0) => { const x = p[0] + (q[0] - p[0]) * f, y = p[1] + (q[1] - p[1]) * f; return [x, y, z(x, y) + h]; };
+    const run = hypot(b[0] - a[0], b[1] - a[1]) / n;
+    for (let k = 0; k < n; k++) beam(at(a, b, (k + 0.5) / n, 0.04), at(d, c, (k + 0.5) / n, 0.04), run * 0.92, 0.05, P.fence, start, end);
+    const m = max(1, round((n * run) / 2.2));
+    for (const [p, q] of [[a, b], [d, c]]) {
+      for (const h of [0.5, 0.95]) beam(at(p, q, 0, h), at(p, q, 1, h), 0.06, 0.09, P.wood, start, end, "mid");
+      for (let k = 0; k <= m; k++) {
+        const [x, y, h] = at(p, q, k / m);
+        beam([x, y, min(h - 0.2, plan.foot(x, y, start + 0.01) - 0.2)], [x, y, h + 0.97], 0.11, 0.11, P.wood, start, end, "mid");
+      }
+    }
+  }
   // Piles under what stands clear of the ground, in rows.
   const mine = (x, y) => x >= west && x < west + SQUARE && y >= south && y < south + SQUARE;
   const done = new Set();
   function bent(zone, x, y, start, end, where = "mid", r = 0.17) {
     if (!mine(x, y)) return;
-    const z = zone.z(x, y), foot = ground.bottom(x, y);
-    if (z - foot < 1.1) return;
+    const z = zone.z(x, y), foot = plan.foot(x, y, start + 0.01);
+    if (z - foot < (zone.way?.record.trestle ? 0.6 : 1.1)) return;
     post(x + 0.2 * (chance(x, y) - 0.5), y + 0.2 * (chance(y, x) - 0.5), max(foot - 0.4, SEA - 1.6), z - 0.36, r * (0.85 + 0.3 * chance(x, y, 3)), P.pile, start, end, where);
   }
   for (const zone of square.zones) {
     yield;
-    if (zone.kind === "deck" && zone.piles !== false && !done.has(zone.body)) {
+    if (zone.record.stairs && !done.has(zone.body)) {
+      done.add(zone.body);
+      flight(zone);
+    } else if (zone.kind === "deck" && zone.piles !== false && !done.has(zone.body)) {
       done.add(zone.body);
       const { ring, dir: [u, v], origin: [ox, oy], start, end } = zone;
       // Close rows at the rim, and those that one sees between them.
@@ -324,8 +355,8 @@ export function* steps(square, plan) {
         const s = ((k + 0.5) * long) / n, x = a + u * s, y = b + v * s;
         if (abs(x - west - SQUARE / 2) > SQUARE / 2 + way.half || abs(y - south - SQUARE / 2) > SQUARE / 2 + way.half) continue;
         const z = zone.z(x, y);
-        if (z - ground.bottom(x, y) < 1.1) continue;
-        const wet = (o) => way.record.piles || ground.bottom(x - v * o, y + u * o) < SEA + 0.9;
+        if (!way.record.trestle && z - ground.bottom(x, y) < 1.1) continue;
+        const wet = (o) => way.record.piles || way.record.trestle || ground.bottom(x - v * o, y + u * o) < SEA + 0.9;
         for (let c = 0; c <= across; c++) {
           const o = (c / across - 0.5) * 2 * (way.half - 0.3);
           if (wet(o)) bent(zone, x - v * o, y + u * o, start, end, c % across ? "near" : "mid");
