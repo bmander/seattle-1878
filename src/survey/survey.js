@@ -1,5 +1,7 @@
 import {sites,initial,camera,coverage,projection,transform,world} from "./fitGeometry.js";
 import { views as photos } from "./controls.js";
+import { pixelsOf } from "./pointing.js";
+import { edges, pathOf } from "./silhouette.js";
 import { listed, when } from "./sightedBy.js";
 import stacy from "../../public/survey/stacy/views.json" with { type: "json" };
 import { dates } from "./researchPanel.js";
@@ -8,7 +10,7 @@ import {views as roofViews} from "../../public/survey/main-roofs.json";
 import {views as baseStackViews} from "../../public/survey/chimney.json";
 const $ = (id) => document.getElementById(id);
 const link = (q) => q.localFit ? q.source : "https://viewfinder.bmander.com/world?sta=" + q.station + "&focus=" + q.photo;
-export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], tracer) {
+export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], tracer, desk) {
   const owners = new Map();
   for (const site of inventory) {
     for (const c of site.controls) owners.set(c.id, site.id);
@@ -65,7 +67,22 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
   // The building that led to this photograph, and its outline on the scan.
   // It is only the subject of those that face it.
   let building=null,subject=null,outline=null,traced="",frameOutline=false;
+  // The photograph in which the reader has clicked the building, and whether it shows the model there.
+  let picked=-1,hole=false;
+  // What stands at every place of the photograph, and what the pointer is on.
+  let pixels=null,hinted=null;
   const scan=$("original");
+  async function loadPixels(photo) {
+    pixels=null;
+    hint(null);
+    try {
+      const data=await pixelsOf(photo.letter);
+      if(active && q===photo)pixels=data;
+    } catch(error) {
+      // The photograph is still there to look at.
+      console.error(error);
+    }
+  }
   async function loadPhoto(photo) {
     const current=++request;
     scan.hidden=true;
@@ -86,6 +103,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     q.box={x:r.x+(r.width-w)/2,y:r.y+(r.height-h)/2,width:w,
       screenW:$('world').clientWidth,screenH:$('world').clientHeight};
     Object.assign(frame.style,{width:w+'px',height:h+'px',left:q.box.x+'px',top:q.box.y+'px'});
+    if(hole)mix();
     dirty();
   }
   function details(on) {
@@ -101,7 +119,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     $("original").style.opacity = split ? 1 : v / 100;
     $("original").style.clipPath = split
       ? "inset(0 0 0 " + (left + (1 - v / 100) / scale) * 100 + "%)"
-      : "none";
+      : hole && outline ? around(outline.lines) : "none";
     $("rule").hidden = !split || v === 100 || v === 0;
     $("rule").style.left = 100 - v + "%";
     $("ratio").textContent = v + "%";
@@ -112,11 +130,86 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     traced = tracer.version();
     return tracer.trace(subject, q);
   }
+  const setPath = (svg, lines) => { for (const path of svg.children) path.setAttribute("d", pathOf(lines, 1000)); };
   function setOutline(next) {
     outline = next;
-    const k = 1000, line = (l) => "M" + l.map(([u,v]) => (k*u).toFixed(2)+" "+(k*v).toFixed(2)).join("L") + "Z";
-    const d = outline ? outline.lines.map(line).join("") : "";
-    for (const path of $("outline").children) path.setAttribute("d", d);
+    setPath($("outline"), outline ? outline.lines : []);
+  }
+  // The whole scan but for the building, which leaves the model to be seen in its place.
+  function around(lines) {
+    const w = frame.clientWidth * scale, h = frame.clientHeight * scale;
+    return `path(evenodd, "M0 0H${w}V${h}H0Z${pathOf(lines, w, h)}")`;
+  }
+  // The outline as the build saw it, for as long as the walls are not there to trace.
+  function drawn(id) {
+    const shape = pixels?.shape(id);
+    return shape ? { lines: edges(shape), box: shape.box } : null;
+  }
+  const inPrint = () => [left, top, 1/scale, 1/scale].map(v => 1000*v).join(" ");
+  // Name what is under the pointer, with a line around it.
+  function hint(id, text = "", [x, y] = []) {
+    const svg = $("hint"), name = $("hintName");
+    if (id !== hinted) {
+      hinted = id;
+      const shape = id && pixels?.shape(id);
+      setPath(svg, shape ? edges(shape) : []);
+    }
+    svg.toggleAttribute("hidden", !id);
+    name.hidden = !text;
+    if (!text) return;
+    name.textContent = text;
+    name.style.left = 100*x+"%";
+    name.style.top = 100*y+"%";
+    name.style.setProperty("--offset", x<.2?"-8%":x>.8?"-92%":"-50%");
+    name.classList.toggle("below", y<.12);
+  }
+  // Read about a building of this photograph.
+  function choose(site, far) {
+    hint(null);
+    details(false);
+    $("askHint").hidden = true;
+    building = subject = site;
+    picked = idx;
+    hole = false;
+    $("outlineChoice").lastElementChild.textContent = "Outline " + site.name;
+    setOutline(trace() ?? drawn(site.id));
+    remember(site.id);
+    drawOutline();
+    mix();
+    desk.ask(site, { i: idx, photo: q, far });
+  }
+  function release() {
+    building = subject = null;
+    picked = -1;
+    hole = false;
+  }
+  function drop() {
+    if (!building) return;
+    release();
+    setOutline(null);
+    remember(null);
+    drawOutline();
+    mix();
+    desk.close();
+  }
+  // The address leads to the building again.
+  function remember(id) {
+    const u = new URL(location.href);
+    if (id) u.searchParams.set("outline", id);
+    else u.searchParams.delete("outline");
+    history.replaceState(null, "", u);
+  }
+  function pointed([x, y], reach) {
+    return pixels?.at(left + x/scale, top + y/scale, reach);
+  }
+  function pick(at, reach) {
+    const hit = pointed(at, reach);
+    if (!hit) return;
+    const site = hit.id && desk.find(hit.id);
+    if (site) return choose(site, hit.far);
+    drop();
+    // Trees, people and boats are not in the drawing, so one lands on what is behind them.
+    hint(null, hit.id ? "This building is still loading" : desk.where(q, left + at[0]/scale, top + at[1]/scale, hit.far), at);
   }
   function drawOutline() {
     const on = !!subject && $("outlineOn").checked;
@@ -125,12 +218,12 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     svg.toggleAttribute("hidden", !(on && outline));
     name.hidden = !on;
     if (!on) return;
-    const other = listed(subject).has(idx) ? "" : when(subject, q) || "hidden";
+    const other = picked === idx || listed(subject).has(idx) ? "" : when(subject, q) || "hidden";
     name.textContent = subject.name + (!outline ? " · outside this photograph" : { before: " · not built yet", after: " · gone by then", hidden: " · probably hidden" }[other] ?? "");
     name.classList.toggle("away", !outline);
     name.style.left = name.style.top = "";
     if (!outline) return;
-    svg.setAttribute("viewBox", [left, top, 1/scale, 1/scale].map(v => 1000*v).join(" "));
+    svg.setAttribute("viewBox", inPrint());
     const [l, t, r, b] = outline.box.map((v,i) => (v - (i%2 ? top : left))*scale);
     name.hidden = r<0 || l>1 || b<0 || t>1;
     const x = (Math.max(0,l)+Math.min(1,r))/2;
@@ -215,6 +308,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
       guide.style.width=(b-a)*scale*100+"%";
       guide.style.top=(.237-top)*scale*100+"%";
     }
+    $("hint").setAttribute("viewBox", inPrint());
     drawOutline();
     // The walking pin is a projection, never a measured control. Keep it
     // independent of the scan's opacity and the surveyed landmark layer.
@@ -585,7 +679,9 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
   function open(i, id = null, fly = false, match = null, site = building) {
     spot = match;
     if (spot && active) details(false);
+    hole = false;
     if (!active) {
+      picked = -1;
       flew=fly;
       if(fly) {
         split=false;
@@ -631,6 +727,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     $("roofStudy").hidden = !roofViews[q.letter] && !q.credit;
     $("beaconStudy").hidden = ![18,22,28].includes(q.j);
     loadPhoto(q);
+    loadPixels(q);
     $("station").textContent = q.localFit ? (q.source.includes("pauldorpat.com") ? "Open Paul Dorpat’s page" : "Open Seattle Public Library print") : "Open Viewfinder station";
     if(q.credit) {
       $("station").textContent=q.credit+" ↗";
@@ -667,6 +764,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     if (!id && keep) $("pins").hidden = !($("pinsOn").checked = true);
     resize();
     show(q,fly);
+    desk.follow(building, { i: idx, photo: q });
   }
   // Known to be there, or at least within the frame.
   function shows(site, i) {
@@ -678,7 +776,9 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
   }
   function close() {
     active = false;
-    building=subject=null;
+    release();
+    pixels=null;
+    hint(null);
     spot=null;
     $("spotReturn").hidden=$("walkPin").hidden=true;
     request++;
@@ -748,11 +848,21 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
   port.onpointerdown = (e) => {
     const [x, y] = relative(e);
     port.setPointerCapture(e.pointerId);
-    drag = { x, y, left, top, wipe: split && Math.abs(x - 1 + $("mix").value / 100) < 0.06 };
+    hint(null);
+    drag = { x, y, left, top, from: [e.clientX, e.clientY], still: true, wipe: split && Math.abs(x - 1 + $("mix").value / 100) < 0.06 };
   };
   port.onpointermove = (e) => {
-    if (!drag) return;
     const [x, y] = relative(e);
+    if (!drag) {
+      if (e.pointerType !== "mouse") return;
+      const id = pointed([x, y], 2)?.id, site = id && id !== subject?.id ? desk.find(id) : null;
+      port.classList.toggle("pointing", !!id);
+      hint(site ? id : null, site?.name, [x, y]);
+      return;
+    }
+    // A finger never holds quite still.
+    if (drag.still && Math.hypot(e.clientX - drag.from[0], e.clientY - drag.from[1]) < (e.pointerType === "mouse" ? 4 : 9)) return;
+    drag.still = false;
     if (drag.wipe) {
       $("mix").value = (1 - x) * 100;
       mix();
@@ -762,24 +872,26 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
   };
   port.onlostpointercapture = () => (drag = null);
   port.onpointerup = (e) => {
-    if (!drag || $("pins").hidden || drag.wipe) return;
-    const [x, y] = relative(e);
-    if (Math.hypot(x - drag.x, y - drag.y) > 0.02) return;
+    if (!drag?.still || drag.wipe) return;
+    const [x, y] = relative(e), touch = e.pointerType !== "mouse";
     const d = (p) =>
       Math.hypot(
         ((p.obs[0] - left) * scale - x) * frame.clientWidth,
         ((p.obs[1] - top) * scale - y) * frame.clientHeight,
       );
-    const p = [...q.marks].sort((a, b) => d(a) - d(b))[0];
+    const p = !$("pins").hidden && [...q.marks].sort((a, b) => d(a) - d(b))[0];
     if (p && d(p) < 18) inspect(p.id);
+    else pick([x, y], touch ? 8 : 5);
   };
+  port.onpointerleave = () => drag || hint(null);
   new ResizeObserver(resize).observe(port);
   window.addEventListener(
     "keydown",
     (e) => {
-      if (!active || $("spotList").open) return;
+      if (!active || $("spotList").open || $("atlas").open) return;
       e.stopImmediatePropagation();
-      if (e.key === "Escape") return close();
+      if (e.key === "Escape") return building && picked >= 0 ? drop() : close();
+      if (e.target.closest?.("#building")) return;
       if (e.target === $("mix") || e.target === $("feature")) return;
       if (e.key === "ArrowRight") open(idx + 1);
       if (e.key === "ArrowLeft") open(idx - 1);
@@ -791,6 +903,13 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     close,
     follow,
     retrace,
+    drop,
+    // The building as the model has it, in its place on the photograph.
+    model(on) {
+      hole = on;
+      if (on && split) $("wipe").click();
+      mix();
+    },
     related() {
       if (!nearSchool()) return open(idx);
       const i = photos.findIndex(q=>q.letter==="AB");

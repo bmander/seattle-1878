@@ -26,10 +26,13 @@ let page, letter;
 async function open(next) {
   await page?.close();
   letter = next;
-  page = await browser.newPage({ viewport: { width: 1400, height: 641 } });
+  // The page draws while it builds. A small one leaves more time for the building.
+  page = await browser.newPage({ viewport: { width: 210, height: 96 } });
   page.on("pageerror", (e) => console.log("error", e.message));
   await page.goto(`http://127.0.0.1:3110/?debug=1&ccd=0&photo=${letter}`);
   await page.waitForFunction(() => window.study && study.viewer.later, null, { timeout: 120000, polling: 300 });
+  // The later town is built in slices. A picture before the last one lacks houses.
+  await page.evaluate(() => study.viewer.later.ready.then(() => {}));
   await page.addStyleTag({ content: "body>*:not(main):not(canvas), main>*:not(canvas){opacity:0!important}" });
   await page.evaluate(() => (window.shown = { ...study.pose.photo, crop: undefined, box: undefined }));
 }
@@ -43,9 +46,10 @@ async function shot(q) {
     Object.assign(pose, { x: photo.cam[0], y: photo.cam[1], z: photo.cam[2], photo });
     when.set(q.year);
     viewer.resize();
-    for (let i = 0, calm = 0; i < 160 && calm < 4; i++) {
+    viewer.draw(pose, 0, false, null, null);
+    for (let i = 0, calm = 0; i < 400 && calm < 4; i++) {
       streamer.update(pose);
-      calm = streamer.stats.waiting > 0 ? 0 : calm + 1;
+      calm = streamer.stats.waiting > 0 || viewer.later.ground.waiting > 0 ? 0 : calm + 1;
       await new Promise((done) => setTimeout(done, 60));
     }
     viewer.draw(pose, 0, false, null, null);

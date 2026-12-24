@@ -12,6 +12,9 @@ export function projectPoint(q, xyz) {
   return [.5 + (f*a)/depth, .5 - (f*q.aspect*b)/depth];
 }
 
+// Which way the camera looks on the map, as an angle from the x axis.
+export const heading = ({ axes: [, , [x, y]] }) => Math.atan2(y, x);
+
 // The plane distance is for display. Every corner stays on the corresponding
 // image ray, including at stations with several differently rolled exposures.
 export function frustum(q) {

@@ -8,7 +8,7 @@ import { buildingFaces, silhouette, outlines } from "../src/survey/silhouette.js
 import { frustum, photoLens, projectPoint, toWorld } from "../src/survey/photoGeometry.js";
 import {pointTrips,onPoint} from "../src/peninsula.js";
 import { plan as millPlan, stations } from "../src/mill/millPlan.js";
-import { findPlace, landmarks, residences } from "../src/places.js";
+import { findPlace, landmarks, placeNames, residences } from "../src/places.js";
 import { nearestCorner, region } from "../src/placeName.js";
 import { nearRelief } from "../src/horizon.js";
 import { beacon } from "../src/beacon.js";
@@ -1626,7 +1626,7 @@ console.log(map.north.count, "Union Street buildings, both gates and yard access
 // open ground and have clear legs both ways along its way there on foot.
 {
   const named = new Set([
-    ...fs.readFileSync("src/index.html","utf8").matchAll(/data-place="(\w+)"/g),
+    ...placeNames.map((row) => [, row[0]]),
     ...["README.md", ...fs.readdirSync("docs",{recursive:true}).filter(f=>f.endsWith(".md")).map(f=>"docs/"+f)]
       .flatMap(f => [...fs.readFileSync(f,"utf8").matchAll(/[?&]place=(\w+)/g)]),
   ].map(m => m[1]));

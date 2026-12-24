@@ -1,6 +1,8 @@
 import { MathUtils, Vector3, TextureLoader, ImageLoader } from "three";
 import { views as photos } from "./survey/controls.js";
-import { showMap } from "./atlas.js";
+import { approach, during } from "./approach.js";
+import { townMap } from "./atlas/index.js";
+import { footprints, sites1878 } from "./footprints.js";
 import { buildingAt } from "./survey/buildings.js";
 import { bytes, unpack, stream, extend } from "./city.js";
 import { culled, splitLarge } from "./chunks.js";
@@ -8,15 +10,15 @@ import { compass } from "./compass.js";
 import { mill, millLevel } from "./evening.js";
 import { prepareFits } from "./survey/fitWalk.js";
 import { funnels } from "./survey/funnels.js";
-import { spare } from "./spare.js";
+import { spare, whole } from "./spare.js";
 import { hiding } from "./hidden.js";
 import { aim, walkHit, landing } from "./hop.js";
-import { buildingInspector } from "./survey/inspector.js";
+import { buildingInspector, metres } from "./survey/inspector.js";
 import { BEFORE, FRONTAGE, millPhase, millSettings } from "./mill.js";
 import { monitor } from "./monitor.js";
 import { overlook } from "./overlook.js";
 import { pacer, SHARES } from "./pace.js";
-import { descent } from "./survey/photoGeometry.js";
+import { descent, heading } from "./survey/photoGeometry.js";
 import { driving } from "./engines/driving.js";
 import { nearestCorner, region } from "./placeName.js";
 import { findPlace, landmarks } from "./places.js";
@@ -29,6 +31,7 @@ import { plume } from "./smoke.js";
 import { soundControls } from "./sound.js";
 import { stopwatch } from "./stopwatch.js";
 import { spotList } from "./survey/spotList.js";
+import { pointAt } from "./survey/pointing.js";
 import { surveyUI } from "./survey/survey.js";
 import { sunTrail, weather } from "./sunTrail.js";
 import { off } from "./switches.js";
@@ -45,7 +48,7 @@ const $ = (id) => document.getElementById(id),
   touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let opening, comparison, oldPose, oldYear, cameras, flight, inspector, wind, sounds, settings, railway, tramway, sawmill, house, wagon, powerhouse, exchange, face, years;
+let opening, comparison, behind, cameras, flight, inspector, wind, sounds, settings, railway, tramway, sawmill, house, wagon, powerhouse, exchange, face, years;
 let viewer,
   driver,
   later,
@@ -137,6 +140,79 @@ function updateUI() {
   document.querySelector("h1").textContent = powerhouse?.within ? "The Power House" : exchange?.within ? "The Telephone Exchange" : region(pose, terrain, when.now);
   $("corner").replaceChildren(`${way} `, corner);
 }
+// The words for a place, such as "Near Mill and Commercial".
+function whereabouts([x, y], year) {
+  const { way, name } = nearestCorner({ x, y }, year, later?.crossings);
+  return `${way} ${name.replace("&", "and")}`;
+}
+
+// ---- Buildings by name, for the photographs and the map
+let prints, models, map;
+// Every footprint. grow() makes them again in spare time once the later town is there.
+const allTown = () => (prints ??= whole(footprints(city, later?.records)));
+function siteOf(id) {
+  models ??= new Map(sites1878(city).map((s) => [s.id, s]));
+  return models.get(id) ?? later?.site(id) ?? null;
+}
+// Back in the walk, wherever one was, in another year if the map has chosen one.
+function walkAgain(year) {
+  opening?.close();
+  opening = null;
+  if ($("spotList").open) $("spotList").close();
+  if ($("atlas").open) $("atlas").close();
+  if (pose.photo) {
+    if (year) behind.year = year;
+    comparison.close();
+  }
+  setFlight(null);
+  keys.clear();
+  input.reset();
+  years.stop();
+}
+// Stand before a building, in the year asked for or the nearest one in which it stood.
+function goBefore(site, asked = when.now) {
+  const all = allTown(), row = all.byId(site.id);
+  if (!row) return;
+  walkAgain();
+  const year = during(row, asked);
+  when.set(year);
+  const roads = [...city.roads.map(([a, b]) => [a, b]), ...(later?.ground.plan.ways ?? [])
+    .filter((w) => w.record.kind === "street" && w.start <= year && year < w.end).map((w) => w.record.line)];
+  const good = (x, y) => terrain.valid(x, y) && Number.isFinite(terrain.height(x, y));
+  let place = approach(row, { town: all, roads, year, good });
+  if (!place) {
+    const at = footing?.(terrain, ...row.at) ?? landmarks[0].at;
+    place = { at, look: [Math.atan2(row.at[1] - at[1], row.at[0] - at[0]), 0.13] };
+  }
+  stand(place);
+  // On a narrow screen the panel would hide what one came to see.
+  if (innerWidth > 760) inspector.show(site, 0);
+}
+function openMap(more = {}) {
+  keys.clear();
+  input.reset();
+  map ??= townMap({
+    city, photos, town: allTown, plan: () => later?.ground.plan ?? null, site: siteOf, corner: whereabouts,
+    photo: (i, id, site) => comparison.open(i, id, false, null, site),
+    stand(place, year) { walkAgain(year); stand(place); },
+    visit(key, year) { walkAgain(year); visit(key); },
+    go: goBefore,
+    step(at, yaw, year) {
+      walkAgain();
+      when.set(year);
+      const [x, y] = terrain.valid(...at) ? at : footing?.(terrain, ...at) ?? at;
+      if (!Number.isFinite(terrain.height(x, y))) return;
+      stand({ at: [x, y], look: [yaw ?? pose.yaw, 0] });
+    },
+    // A photograph keeps its own date.
+    date(year) {
+      if (pose.photo) return;
+      years.stop();
+      when.set(year);
+    },
+  });
+  map.open({ here: pose.photo ? behind.pose : pose, year: when.goal, ...more });
+}
 // A short glide from where the camera is now to wherever the pose is next.
 function glide(distance) {
   if (!reducedMotion.matches) {
@@ -195,7 +271,7 @@ function writeView() {
 }
 function queueView() {
   if (opening) return;
-  const hash = viewHash(pose.photo ? oldPose : pose, aspect(), pose.photo ? oldYear : when.goal);
+  const hash = viewHash(pose.photo ? behind.pose : pose, aspect(), pose.photo ? behind.year : when.goal);
   if (hash === pendingHash) return;
   pendingHash = hash;
   // Limit history writes during continuous movement, including the last
@@ -215,19 +291,11 @@ function restoreView(first) {
   const year = view.year ?? (first && params.has("year") ? +params.get("year") : first && pose.earlyMill ? BEFORE : WALK);
   // A link with a date may lead into a house that was not there when it began.
   if (!Number.isFinite(terrain.height(view.x, view.y)) || (year === WALK && !terrain.valid(view.x, view.y))) return;
-  opening?.close();
-  opening = null;
-  if ($("spotList").open) $("spotList").close();
-  if (pose.photo) comparison.close();
-  if ($("atlas").open) $("atlas").close();
-  setFlight(null);
-  keys.clear();
-  input.reset();
+  walkAgain();
   if (Math.hypot(pose.x-view.x, pose.y-view.y) > .001) position(view.x, view.y);
   rotate(view.yaw, view.pitch);
   setZoom(viewZoom(pose, aspect(), view.fov));
   pose.zoom = zoomTarget;
-  years.stop();
   when.set(year);
   changed = true;
 }
@@ -254,7 +322,6 @@ function redate(year) {
     pose.earlyMill = early;
     $("millPhase").value = early ? "early" : "later";
     survey();
-    $("millPhase").dispatchEvent(new Event("millchange"));
     spotted = chosen;
   }
   tramway?.redate(year);
@@ -394,34 +461,13 @@ function wire() {
   $("walkZoom").onclick = () => setZoom(1);
   if (touchScreen.matches)
     $("note").textContent = "Tap a building for research   ·   Double-tap ground to hop   ·   Drag to look   ·   Pinch to zoom";
-  landmarks.forEach((place, i) => {
-    const b = document.createElement("button");
-    b.innerHTML = "<b>0" + (i + 1) + "</b>" + place.name;
-    b.onclick = () => {
-      $("atlas").close();
-      stand(place);
-    };
-    $("landmarks").appendChild(b);
-  });
-  document.querySelectorAll("[data-place]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        $("atlas").close();
-        visit(b.dataset.place);
-      }),
-  );
   // A map launch link should stop reopening the map once it has been closed.
   if (params.has("map")) $("atlas").addEventListener("close", () => {
     const url = new URL(location.href);
     url.searchParams.delete("map");
-    if (params.get("map") === "register") url.searchParams.delete("site");
     history.replaceState(history.state, "", url);
   }, { once: true });
-  $("map").onclick = () => {
-    keys.clear();
-    input.reset();
-    showMap(pose, city, stand, (i, id, site) => comparison.open(i, id, false, null, site), visit);
-  };
+  $("map").onclick = () => openMap();
   $("live").onchange = () => {
     $("cache").hidden = !$("live").checked;
     invalidate();
@@ -649,8 +695,14 @@ async function init() {
   when.on(redate);
   viewer.resize();
   cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate);
-  inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site), (year) => when.set(year, { animate: true }),
-    (site) => sightedBy(site, photos, (site, photo) => outline.trace(site, photo, 120)));
+  inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site),
+    (year, site) => pose.photo ? goBefore(site, year) : when.set(year, { animate: true }),
+    (site) => sightedBy(site, photos, (site, photo) => outline.trace(site, photo, 120)), {
+      go: (site) => goBefore(site),
+      map: (site) => openMap({ site: site.id, from: pose.photo }),
+      model: (on) => comparison.model(on),
+      dismiss: () => comparison.drop(),
+    });
   sounds=soundControls(viewer,city,terrain,block.getObjectByName("base"));
   driver = {
     viewer, city, pose, canvas, reducedMotion,
@@ -710,18 +762,20 @@ async function init() {
     (q,fly) => {
       keys.clear();
       input.reset();
-      if (!pose.photo) [oldPose, oldYear] = [{ ...pose }, when.goal];
+      if (!pose.photo) behind = { pose: { ...pose }, year: when.goal, site: inspector.site };
       years.stop();
       const [x, y, z] = q.cam;
-      Object.assign(pose, { x, y, z, yaw: Math.atan2(q.axes[2][1], q.axes[2][0]), photo: q });
+      Object.assign(pose, { x, y, z, yaw: heading(q), photo: q });
       // The town as it stood when the photograph was taken.
       when.set(city.cameras?.[q.letter]?.best ?? WALK);
       flyTo(new Vector3(x,z,-y),fly);
       invalidate();
     },
     (fly) => {
-      Object.assign(pose, oldPose, { photo: null, earlyMill: pose.earlyMill });
-      when.set(oldYear);
+      Object.assign(pose, behind.pose, { photo: null, earlyMill: pose.earlyMill });
+      when.set(behind.year);
+      // The panel goes on with the building that one had chosen before the photograph.
+      inspector.follow(behind.site, null);
       flyTo(new Vector3(pose.x,pose.z+1.67,-pose.y),fly);
       changed = true;
       invalidate();
@@ -731,6 +785,17 @@ async function init() {
     city.fitParams,
     city.inventory,
     outline,
+    {
+      find: siteOf,
+      where(q, u, v, far) {
+        if (!far) return "Sky";
+        const at = pointAt(q, u, v, far);
+        return `${whereabouts(at, when.now)}, ${metres(far)} away`;
+      },
+      ask: (site, view) => inspector.show(site, 0, view),
+      close: () => inspector.close(),
+      follow: (site, view) => inspector.follow(site, view),
+    },
   );
   const surfaces = [block.getObjectByName("base"), block.getObjectByName("outer"), ...["house","college","land"].map(name=>viewer.scene.getObjectByName(name))];
   const spot = spotList(photos, surfaces.map(mesh=>mesh.geometry), () => {
@@ -812,6 +877,9 @@ async function init() {
       pose,
       stand,
       landmarks,
+      go: (id, year) => goBefore(siteOf(id), year),
+      get map(){return map},
+      get later(){return later},
     };
   }
   // Without a graphics card pictures are few, and each leaves more time.
@@ -840,6 +908,9 @@ async function grow() {
   fleet.settle();
   viewer.prepare([...ground.looks, ...town.looks]);
   redate(when.now);
+  prints = null;
+  spare.through(footprints(city, later.records)).then((all) => (prints ??= all));
+  map?.grown();
   // A link to a car waits for its rails.
   if (tramway && params.has("car") && !params.has("photo") && !aboard() && !sawmill.aboard) tramway.show(params.get("car"));
   // So does a link to a place in the power house or to the switchboard, which came after the walk.

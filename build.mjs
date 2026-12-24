@@ -10,7 +10,8 @@ import {
   writeFileSync as write,
 } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { gunzipSync, gzipSync } from "node:zlib";
+import { promisify } from "node:util";
+import { gunzipSync, gzip, gzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { marked } from "marked";
 import { camera, sites as fitSites, newDraft, validateDraft } from "./src/survey/fitGeometry.js";
@@ -83,12 +84,17 @@ for (const [entry, file] of voices.filter(([entry]) => existsSync(`src/${entry}.
 const html = read("src/index.html", "utf8").replace(
   "/*CSS*/",
   () =>
-    sheetRule + ["node_modules/leaflet/dist/leaflet.css", "src/style.css", "src/engines/cab.css", "src/machinery/manual.css", "src/exchange/scanBook.css"].map((f) => read(f, "utf8")).join("\n"),
+    sheetRule + ["src/style.css", "src/engines/cab.css", "src/machinery/manual.css", "src/exchange/scanBook.css"].map((f) => read(f, "utf8")).join("\n"),
 );
 write(
   dir + "index.html",
   html.replace("<script>/*APP*/</script>", `<script src="${versioned("viewer.js")}"></script>`),
 );
+// The building register, on the Sanborn maps.
+await build({ entryPoints: ["src/survey/register.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "register.js" });
+write(dir + "register.html", read("src/register.html", "utf8")
+  .replace("/*CSS*/", () => ["node_modules/leaflet/dist/leaflet.css", "src/survey/register.css"].map((f) => read(f, "utf8")).join("\n"))
+  .replace("<script>/*APP*/</script>", () => `<script src="${versioned("register.js")}"></script>`));
 // The later town: its records in one file, and a page that shows its models alone.
 mkdir(dir + "later", { recursive: true });
 const later = gather("data/later/records/", modelNames());
@@ -109,9 +115,10 @@ cpSync("data/later/ground/carlines.json", dir + "later/carlines.json");
 const ground = packGround();
 write(dir + "later/ground.gz", ground);
 
-// Which photographs show which building, for the panel of a building. Drawing the town
-// for every camera takes half a minute, so the answer is kept in build/ for as long as
-// the code, the records and the baked files that it comes from stay the same.
+// Which photographs show which building, for the panel of a building, which building stands at
+// every place in a photograph, and the ground of the map. Drawing the town for every camera takes
+// a minute, so the answers are kept in build/ for as long as the code, the records and the baked
+// files that they come from stay the same.
 {
   const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/survey/sightings.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22", plugins: [landmarks] });
   const key = createHash("sha256").update(text).update(JSON.stringify(later.records)).update(ground);
@@ -119,12 +126,17 @@ write(dir + "later/ground.gz", ground);
   const name = "build/sightings/" + key.digest("hex").slice(0, 16);
   if (!existsSync(name + ".gz")) {
     console.log("Finding the buildings in every photograph…");
-    mkdir("build/sightings", { recursive: true });
+    mkdir(name, { recursive: true });
     write(name + ".mjs", text);
     const { sightings } = await import(pathToFileURL(name + ".mjs"));
-    write(name + ".gz", gzipSync(JSON.stringify(await sightings(later.records, new Uint8Array(gunzipSync(ground)))), { level: 9 }));
+    // Other threads pack one photograph while the next is drawn.
+    const packing = [], keep = (file, data) => packing.push(promisify(gzip)(data, { level: 9 }).then((small) => write(`${name}/${file}.gz`, small)));
+    const list = await sightings(later.records, new Uint8Array(gunzipSync(ground)), keep);
+    await Promise.all(packing);
+    write(name + ".gz", gzipSync(JSON.stringify(list), { level: 9 }));
   }
   copy(name + ".gz", dir + "survey/sightings.gz");
+  cpSync(name, dir + "survey/seen", { recursive: true });
 }
 
 // Share the decoded walking surfaces with the street section. Embed the
