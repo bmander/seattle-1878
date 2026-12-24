@@ -123,6 +123,9 @@ is a guess. So are the curves, of 16 to 18 m, 500 volts and how the cars turned.
 **Eastlake** and its branch to Brooklyn have tracks but no car. The way out of the town is a guess, and as drawn
 it falls 34 per cent over the bluff near (1515, 1670). It needs a better route first.
 
+The electric power house by Lake Union had dynamos for railway power in 1893 (Sanborn, record LU0307). That it fed the
+Green Lake line is a guess. For the North End line the feed is put at the middle, also a guess.
+
 Guy Phinney's private car (UW seattle 41 and 180) ran in Woodland Park from 25 July 1891 (list, extract). It is
 not in the data.
 
@@ -138,6 +141,7 @@ These records of `data/later/ground/streets.json` carry a car line and were at f
 | R-madison-2 | climbs from the shore to First | seen in laroche 256; its foot is a guess |
 | R-front-7 | even over the hollow south of Madison, after the fire | heights of the ground at the corners |
 | R-yesler-4, R-yesler-5 | meet at 115 feet at Fifth, then an even climb | 115 feet, printed 1893; the climb is a guess |
+| R-west-7 | an even climb on a low fill, 24 per cent before | none, for the North End cars; a guess |
 | R-jackson-9 | ends where the trestle begins | Koch |
 
 ## Addresses
