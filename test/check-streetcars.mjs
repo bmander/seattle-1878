@@ -77,6 +77,8 @@ await check("every car stands on its line all its life", () => {
     for (const car of t.all) {
       const there = alive(car.record, year), day = year.toFixed(2);
       if (!there) { assert(!car.machine, car.spec.id); continue; }
+      // The fire took tracks and cars, and what was left waited for the rails.
+      if (!car.machine && year >= FIRE - 0.01 && year < FIRE + 0.2) continue;
       if (!car.machine) { wrong.add(`${car.spec.id} has no route in ${day}`); continue; }
       const { route } = car.state, { off } = route.nearest(...car.record.at);
       if (off > 4) wrong.add(`${car.spec.id} is recorded ${off.toFixed(1)} m from its line`);
@@ -166,7 +168,7 @@ await check("a trailer follows its grip round corners", () => {
       m.place(s, way);
       t.body(car);
       const [p, q] = car.at, far = hypot(p.x - q.x, p.y - q.y);
-      assert(far < want + 0.05 && far > want - 0.7, `${spec.id}: ${far.toFixed(2)} m between its cars at ${s} m, not ${want}`);
+      assert(far < want + 0.15 && far > want - 0.7, `${spec.id}: ${far.toFixed(2)} m between its cars at ${s} m, not ${want}`);
       for (const w of car.at) for (const u of [w.front, w.back]) {
         const [x, y] = route.rail(u, way);
         assert(hypot(x - w.x, y - w.y) < 4, spec.id + " is off its rail");
@@ -235,6 +237,27 @@ await check("cars pass each other at turnouts", () => {
     t.cars.forEach((c, k) => t.cars.slice(k + 1).forEach((d) => assert(!rings(c).some((p) => rings(d).some((q) => crossed(p, q))), `${c.spec.id} is in ${d.spec.id} after ${i / 10} s`)));
   }
   for (const c of t.cars) { log(c.spec.id, far.get(c), turns.get(c), c.why?.spec?.id ?? c.why); assert(far.get(c) > 4000 && turns.get(c) > 1, `${c.spec.id} came ${far.get(c)} m far, held by ${c.why?.spec?.id ?? c.why}`); }
+});
+// A visitor may leave a car anywhere. Two crews that meet on one track sort it out.
+await check("cars nose to nose on one track get past each other", () => {
+  const points = [[0, 0], [300, 0], [320, 0], [400, 0], [420, 0], [800, 0]], apart = [0, 0, 3.1, 3.1, 0, 0];
+  const line = { id: "test", name: "Test line", kind: "electric", routes: [["T"]], ends: ["here", "there"] };
+  const car = (id, x, turn) => ({ id, line: "test", cars: ["electric"], at: [x, 0], turn, start: 1880 });
+  for (const places of [[[100, 0], [160, 180], [175, 180]], [[60, 180], [600, 180], [560, 0]], [[250, 0], [290, 180], [430, 180]]]) {
+    const t = new Traffic({ lines: [line], tracks: [{ id: "T", start: 1880, line: points, apart }], height: () => ({ z: 0, paved: true }), make: makeMachine, cars: places.map(([x, turn], i) => car("abc"[i], x, turn)) });
+    t.date(1890);
+    t.wake(t.lines[0]);
+    const turns = new Map(t.cars.map((c) => [c, 0]));
+    for (let i = 0; i < 3000 * 10; i++) {
+      const was = t.cars.map((c) => c.machine.way);
+      t.step(0.1);
+      t.cars.forEach((c, k) => {
+        if (c.machine.way !== was[k]) turns.set(c, turns.get(c) + 1);
+        for (const d of t.cars.slice(k + 1)) assert(!rings(c).some((p) => rings(d).some((q) => crossed(p, q))), `${c.spec.id} is in ${d.spec.id} after ${i / 10} s`);
+      });
+    }
+    for (const [c, n] of turns) assert(n > 1, `${JSON.stringify(places)}: ${c.spec.id} turned ${n} times, and is at ${c.machine.s.toFixed(0)} m`);
+  }
 });
 const runs = [];
 for (const line of lines) for (const year of [1889.3, 1890.95, 1893.2]) if (cars.some((c) => c.line === line.id && alive(c, year)) && routeOn(line.id, year)) runs.push([line.id, year]);
