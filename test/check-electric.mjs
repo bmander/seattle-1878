@@ -136,7 +136,9 @@ await check("points and speed", () => {
     assert(hill[1] > hill[0] && hill[1] < 0.75 * level[3] && hill[1] > 2, `${spec.key} climbs at ${hill}`);
     assert(level[3] > 5 && level[4] < 10, `${spec.key} runs at ${level}`);
     // The lamps sink as the car draws, and further from the power house.
-    const near1 = put(spec, slope(0), 1150), far = put(spec, slope(0), 50);
+    const near1 = put(spec, slope(0), 600), far = put(spec, slope(0), 600);
+    near1.feed = 600;
+    far.feed = 1700;
     near1.ctl.handle = far.ctl.handle = 2;
     run(near1, 3), run(far, 3);
     assert(far.volts < near1.volts - 5 && far.light < near1.light, `${far.volts} volts far out, ${near1.volts} near`);

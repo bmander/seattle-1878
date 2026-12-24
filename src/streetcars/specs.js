@@ -15,7 +15,7 @@ export function carSpec(line, record) {
   const { number } = cars[0], way = line.name.replace(/ line$/i, "");
   return {
     id: record.id, key: record.id, kind: line.kind, number, line, company: line.company, record,
-    name: `${way} ${cars.length > 1 ? "train" : "car"}${number ? ` No. ${number}` : ""}`,
+    name: `${way} ${cars.length > 1 ? "train" : "car"}${number ? ` No.\u00a0${number}` : ""}`,
     cloth: line.cloth ?? cloths[line.id] ?? "#26323c",
     // Metres from the front coupler back to the middle of each car, and of the whole train.
     cars, places, length: back - (cars.at(-1).gap ?? 0.7),

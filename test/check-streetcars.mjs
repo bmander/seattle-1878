@@ -122,11 +122,13 @@ await check("rails are smooth and fit the ground", () => {
   for (const year of [1889.3, 1890.95, 1893]) for (const line of lines) {
     const route = routeOn(line.id, year);
     if (!route) continue;
+    // Where the ways part into two streets the middle is the way out.
+    const split = (s) => [-4, 0, 4].some((d) => { const p = route.rail(s + d, 1), q = route.at(s + d); return route.gap(s + d) > 1 && hypot(p[0] - q[0], p[1] - q[1]) < 0.1; });
     for (const way of [1, -1]) {
       let tight = [0, 0], steep = [0, 0];
       for (let s = 8; s < route.length - 8; s += 2) {
         const p = route.rail(s, way), q = route.at(s);
-        if (abs(hypot(p[0] - q[0], p[1] - q[1]) - route.gap(s) / 2) > 0.6) wrong.push(`${year} ${line.id}: the track leaves the line at ${s} m`);
+        if (!split(s) && abs(hypot(p[0] - q[0], p[1] - q[1]) - route.gap(s) / 2) > 0.6) wrong.push(`${year} ${line.id}: the track leaves the line at ${s} m`);
         const a = route.rail(s - 4, way), b = route.rail(s + 4, way), turn = abs(Math.atan2((p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]), (p[0] - a[0]) * (b[0] - p[0]) + (p[1] - a[1]) * (b[1] - p[1])));
         if (turn > tight[0]) tight = [turn, s];
         const grade = abs(b[2] - a[2]) / 8;
@@ -147,12 +149,14 @@ await check("rails lie in the streets that they run through", () => {
   for (const year of [1889.3, 1890.95, 1893.2]) for (const { id } of lines) {
     const route = routeOn(id, year);
     if (!route) continue;
+    for (const way of route.rails.length > 1 ? [1, -1] : [1]) {
     let from = null, most = 0;
     for (let s = 0; s <= route.length + 5; s += 5) {
-      const [x, y, z] = s <= route.length ? route.at(s) : [], bed = s <= route.length ? height(x, y, year) : null, off = bed?.paved ? z - bed.z : 0;
+      const [x, y, z] = s <= route.length ? route.rail(s, way) : [], bed = s <= route.length ? height(x, y, year) : null, off = bed?.paved ? z - bed.z : 0;
       if (abs(off) > 0.5) { from ??= s; if (abs(off) > abs(most)) most = off; continue; }
       if (from !== null && s - from > 10) wrong.push(`${year} ${id}: ${most.toFixed(1)} m off the street from ${from} to ${s - 5} m`);
       [from, most] = [null, 0];
+    }
     }
   }
   none(wrong);
@@ -287,7 +291,7 @@ await check("cars come to rest when the driver has gone", () => {
 await check("a careless driver is held by what stands ahead", () => {
   // Nobody looks out: the lever stays where it is, towards an end or another car.
   for (const [line, year] of runs) for (const way of [1, -1]) {
-    const t = traffic(year), state = t.lines.find((s) => s.line.id === line), me = state.cars.find((c) => c.machine), { machine: m } = me, { route } = state;
+    const t = traffic(year), state = t.lines.find((s) => s.line.id === line), mine = state.cars.filter((c) => c.machine), me = mine.find((c) => c.machine.way === way) ?? mine[0], { machine: m } = me, { route } = state;
     if (route.loop) continue;
     me.aboard = true;
     m.place(m.way === way ? m.s : m.s + way * me.spec.length, way);

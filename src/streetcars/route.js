@@ -14,13 +14,18 @@ export const PASS = 2.8; // metres between two tracks on which cars can pass eac
 const CELL = 4;
 
 // The tracks in use on a date: the first list whose tracks are all there. A name with a
-// minus before it is run from its last point to its first.
+// minus before it is run from its last point to its first. Where line.back names another
+// track in the same place of the list, the cars come back by that one, through another
+// street. Each entry is the way out and the way back.
 export function tracksOn(line, byId, year) {
-  for (const names of line.routes) {
-    const found = names.map((name) => [byId.get(name.replace(/^-/, "")), name.startsWith("-")]);
-    const lost = names.find((_, i) => !found[i][0]);
-    if (lost) throw new Error(`${line.id} runs on ${lost}, which is not in carlines.json`);
-    if (found.every(([r]) => alive(r, year))) return found;
+  const find = (names) => names.map((name) => {
+    const record = byId.get(name.replace(/^-/, ""));
+    if (!record) throw new Error(`${line.id} runs on ${name}, which is not in carlines.json`);
+    return [record, name.startsWith("-")];
+  });
+  for (const [i, names] of line.routes.entries()) {
+    const out = find(names), back = line.back?.[i] ? find(line.back[i]) : out;
+    if (out.every(([r]) => alive(r, year))) return out.map((one, k) => [one, back[k] && alive(back[k][0], year) ? back[k] : one]);
   }
   return null;
 }
@@ -35,38 +40,77 @@ export const bedOf = (plan, old) => (x, y, year) => {
   return Number.isFinite(z) ? { z, paved: false } : null;
 };
 
-// height(x, y) gives { z, paved } of the ground on that date, or null where there is none.
-export function layRoute(line, byId, year, height) {
-  const tracks = tracksOn(line, byId, year);
-  if (!tracks) return null;
-  const corners = []; // x, y, the level on record or null, metres between the two tracks
+// The points of tracks that follow on each other: x, y, the level on record or null, and
+// the metres between two tracks.
+function corners(tracks) {
+  const list = [];
   for (const [record, back] of tracks) {
     const { line: points, level } = record;
     const own = points.map(([x, y], i) => [x, y, Array.isArray(level) ? level[i] : level ?? null, apartAt(record, i)]);
     for (const p of back ? own.reverse() : own) {
-      const last = corners.at(-1);
+      const last = list.at(-1);
       if (last && hypot(p[0] - last[0], p[1] - last[1]) < 0.5) last[2] ??= p[2];
-      else corners.push([...p]);
+      else list.push([...p]);
     }
   }
-  const out = [], sides = []; // sides holds what a metre to the right is at each point
-  const dirs = corners.slice(1).map((b, i) => { const a = corners[i], l = hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; });
-  for (let i = 1; i < corners.length; i++) {
-    const a = corners[i - 1], b = corners[i], n = max(1, Math.round(hypot(b[0] - a[0], b[1] - a[1]) / STEP));
+  return list;
+}
+const between = (a, b, t) => a.map((v, i) => (v === null || b[i] === null ? null : v + (b[i] - v) * t));
+// The same every two metres, each with what a metre to the right is there.
+function fine(list) {
+  const out = [], dirs = list.slice(1).map((b, i) => { const a = list[i], l = hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; });
+  for (let i = 1; i < list.length; i++) {
+    const a = list[i - 1], b = list[i], n = max(1, Math.round(hypot(b[0] - a[0], b[1] - a[1]) / STEP));
     for (let k = i > 1 ? 1 : 0; k <= n; k++) {
-      const t = k / n;
-      const own = a[2] === null || b[2] === null ? null : a[2] + (b[2] - a[2]) * t;
-      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, own, a[3] + (b[3] - a[3]) * t]);
       // At a corner the tracks meet as those of plan.js do.
       const [u, v] = dirs[i - 1], [p, q] = dirs[k === n && i < dirs.length ? i : i - 1], m = max(0.35, 1 + u * p + v * q);
-      sides.push([(v + q) / m, -(u + p) / m]);
+      out.push({ p: between(a, b, k / n), side: [(v + q) / m, -(u + p) / m] });
     }
   }
-  const rails = out.some((p) => p[3] > 0) ? [1, -1] : [0];
-  const laid = rails.map((way) => level(out.map(([x, y, own, apart], i) => [x + (sides[i][0] * way * apart) / 2, y + (sides[i][1] * way * apart) / 2, own]), height));
+  return out;
+}
+
+// height(x, y) gives { z, paved } of the ground on that date, or null where there is none.
+export function layRoute(line, byId, year, height) {
+  const tracks = tracksOn(line, byId, year);
+  if (!tracks) return null;
+  // Tracks that both ways share go together. A pair in two streets stands alone.
+  const groups = [];
+  for (const [out, back] of tracks) {
+    const split = out[0] !== back[0], last = groups.at(-1);
+    if (split || !last || last.split) groups.push({ split, out: [out], back: [back] });
+    else last.out.push(out);
+  }
+  // Each step has a place in the middle, on the rail out and on the rail back.
+  const steps = [];
+  for (const { split, out, back } of groups) {
+    const list = fine(corners(out)), last = steps.at(-1), own = [];
+    if (split) {
+      // The two ways count the same metres, those of the way out.
+      const there = new Line(list.map(({ p }) => [p[0], p[1], 0])), other = corners(back), home = new Line(other.map(([x, y]) => [x, y, 0]));
+      list.forEach(({ p }, i) => {
+        const s = (there.arc[i] / there.length) * home.length;
+        let k = 1;
+        while (k < home.arc.length - 1 && home.arc[k] < s) k++;
+        const q = between(other[k - 1], other[k], (s - home.arc[k - 1]) / (home.arc[k] - home.arc[k - 1]));
+        own.push({ middle: p, rails: [p.slice(0, 3), q.slice(0, 3)], apart: hypot(p[0] - q[0], p[1] - q[1]) });
+      });
+    } else for (const { p, side } of list)
+      own.push({ middle: p, apart: p[3], rails: [1, -1].map((way) => [p[0] + (side[0] * way * p[3]) / 2, p[1] + (side[1] * way * p[3]) / 2, p[2]]) });
+    const far = (a, b) => hypot(a[0] - b[0], a[1] - b[1]);
+    own.forEach((step, i) => { step.on = i ? far(step.middle, own[i - 1].middle) : last ? far(step.rails[0], last.rails[0]) : 0; });
+    // Where one group ends the next begins.
+    if (last && own[0].on < 0.5) own[1].on += own.shift().on;
+    steps.push(...own);
+  }
+  const two = steps.some(({ apart }) => apart > 0), laid = [0, 1].slice(0, two ? 2 : 1).map((k) => level(steps.map(({ rails }) => rails[k]), height));
   if (laid.some((points) => !points)) return null;
-  const middle = laid.length === 1 ? laid[0] : laid[0].map((p, i) => [out[i][0], out[i][1], (p[2] + laid[1][i][2]) / 2]);
-  return new Route(middle, line, out.map((p) => p[3]), laid, tracks.map(([r]) => r.id));
+  let s = 0;
+  const points = steps.map(({ middle: [x, y] }, i) => [x, y, laid.reduce((sum, own) => sum + own[i][2], 0) / laid.length]);
+  return new Route(points, line, {
+    rails: laid, apart: steps.map(({ apart }) => apart), arc: steps.map(({ on }) => (s += on)),
+    tracks: tracks.flatMap(([out, back]) => (out[0] === back[0] ? [out[0].id] : [out[0].id, back[0].id])),
+  });
 }
 
 // Gives each point the height of its rail.
@@ -96,14 +140,21 @@ function level(points, height) {
 }
 
 export class Route extends Line {
-  constructor(points, line, apart = points.map(() => 0), rails = [points], tracks = []) {
+  constructor(points, line, { arc, apart = points.map(() => 0), rails = [points], tracks = [] } = {}) {
     super(points);
-    Object.assign(this, { line, apart, tracks });
+    arc ??= this.arc;
+    Object.assign(this, { line, apart, tracks, arc, length: arc.at(-1) });
     // A loop has no ends. Metres go on past the last point into the next round.
     this.loop = !!line.loop;
     // All of them share the metres of the middle.
-    this.rails = rails.map((own) => { const one = new Line(points); one.points = own; return one; });
+    this.rails = rails.map((own) => Object.assign(new Line(own), { arc, length: this.length }));
     this.cells = [];
+    this.views = {};
+  }
+  // The same route with the places, curves and grades of the track of one way.
+  view(way) {
+    if (this.rails.length < 2) return this;
+    return this.views[way] ??= Object.assign(Object.create(this), { at: (s, out) => this.rail(s, way, out) });
   }
   wrap(s) { return this.loop ? s - Math.floor(s / this.length) * this.length : s; }
   at(s, out) { return super.at(this.wrap(s), out); }
@@ -118,12 +169,12 @@ export class Route extends Line {
   }
   // The metres along the route that lie nearest to a place, and how far off it is.
   nearest(x, y) {
-    const { points, arc } = this;
+    const { arc } = this;
     let best = Infinity, s = 0;
-    for (let i = 1; i < points.length; i++) {
-      const [a, b] = points[i - 1], [c, d] = points[i], l = arc[i] - arc[i - 1];
-      const t = max(0, min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / (l * l))), off = hypot(x - a - (c - a) * t, y - b - (d - b) * t);
-      if (off < best) [best, s] = [off, arc[i - 1] + l * t];
+    for (const { points } of [this, ...(this.rails.length > 1 ? this.rails : [])]) for (let i = 1; i < points.length; i++) {
+      const [a, b] = points[i - 1], [c, d] = points[i], l = (c - a) ** 2 + (d - b) ** 2 || 1e-9;
+      const t = max(0, min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / l)), off = hypot(x - a - (c - a) * t, y - b - (d - b) * t);
+      if (off < best) [best, s] = [off, arc[i - 1] + (arc[i] - arc[i - 1]) * t];
     }
     return { s, off: best };
   }

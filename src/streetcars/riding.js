@@ -127,10 +127,10 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     for (const [id, name, words] of m.gauges()) inputs.get("read-" + id)?.(words, name);
   }
   function book() {
-    const { spec, state } = aboard, { pages } = builds[spec.kind];
+    const { spec, machine } = aboard, { pages } = builds[spec.kind];
     api.still();
     held.clear();
-    openBook({ key: `${spec.kind} ${spec.id}`, cloth: spec.cloth, title: `Rule book of the ${spec.name}`, pages: () => pages(spec, state.route) }, api.invalidate);
+    openBook({ key: `${spec.kind} ${spec.id}`, cloth: spec.cloth, title: `Rule book of the ${spec.name}`, pages: () => pages(spec, machine.route) }, api.invalidate);
   }
 
   // --- Hands on the controls. ---
