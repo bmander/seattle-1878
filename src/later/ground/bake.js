@@ -130,6 +130,11 @@ export function bake(records, buildings) {
   const free = (x, y, room, start, end) => !(paths.get(key(x, y)) ?? []).some(([p, q, w]) => reach(x, y, p, q) < w + room) &&
     !(grid.get(key(x, y)) ?? []).some((o) => o.start < end && o.end > start && abs((x - o.x) * o.c + (y - o.y) * o.s) < o.w + room + 0.6 && abs((y - o.y) * o.c - (x - o.x) * o.s) < o.d + room + 1.6);
   const yards = [];
+  // Fences that a photograph shows. They stay out of the plan of streets.
+  for (const r of records) if (r.kind === "fence") {
+    const [start, end] = span(r);
+    r.line.slice(1).forEach((q, i) => yards.push([r.style === "pickets" ? 4 : 5, ...r.line[i], ...q, start, end]));
+  }
   for (const { x, y, w, d, c, s, record, start, end } of lots) {
     if (!HOMES.has(record.kind) || record.piles || start <= FROM) continue;
     const at = (u, v) => [x + u * c - v * s, y + u * s + v * c], luck = (k) => chance(x, y, k);
@@ -155,9 +160,9 @@ export function bake(records, buildings) {
     }
   }
 
-  const keep = "id kind name line width surface walks level outline piles trestle gauge built gone start end trade height foot arms".split(" ");
+  const keep = "id kind name line width surface walks level bank outline piles trestle gauge apart built gone start end trade height foot arms".split(" ");
   const short = (v) => (typeof v === "number" ? round(v * 100) / 100 : Array.isArray(v) ? v.map(short) : v);
-  const slim = records.filter((r) => r.kind !== "cleared").map((r) => Object.fromEntries(keep.filter((k) => r[k] != null).map((k) => [k, ["built", "gone", "start", "end"].includes(k) ? r[k] : short(r[k])])));
+  const slim = records.filter((r) => !["cleared", "fence"].includes(r.kind)).map((r) => Object.fromEntries(keep.filter((k) => r[k] != null).map((k) => [k, ["built", "gone", "start", "end"].includes(k) ? r[k] : short(r[k])])));
   const tail = Buffer.alloc(yards.length * YARD), whole = (v) => max(-32768, min(32767, round(v)));
   yards.forEach(([kind, x, y, a, b, start, end], i) => {
     const o = i * YARD;

@@ -74,6 +74,28 @@ for (const zone of plan.zones.filter((_, i) => i % 7 === 0)) {
   assert(zone.start >= FROM && on(zone.start) && !on(zone.start - 0.01), zone.record.id + " begins");
   if (zone.end < 1893.5) assert(on(zone.end - 0.01) && !on(zone.end), zone.record.id + " ends");
 }
+// A yard is level inside, joins the old ground at its rim, and goes with its record.
+for (const { outer: [l, b, r, t], ring, record, start, end } of plan.terraces) {
+  const [x, y] = [ring.reduce((n, p) => n + p[0], 0) / ring.length, ring.reduce((n, p) => n + p[1], 0) / ring.length], inner = holds(ring.flatMap(([u, v]) => [u, v, 0]), x, y);
+  year = Math.min(start + 0.1, end - 0.01);
+  if (inner) assert(Math.abs(world.height(x, y) - record.level) < 0.05, record.id + " is level");
+  for (let k = 0; k <= 60; k++) for (const [u, v] of [[l + ((r - l) * k) / 60, b + 0.01], [l + ((r - l) * k) / 60, t - 0.01], [l + 0.01, b + ((t - b) * k) / 60], [r - 0.01, b + ((t - b) * k) / 60]]) {
+    const step = Math.abs(world.height(u, v) - ground.ground(u, v));
+    if (step > 0.2) fault("bank", `${record.id} ${step.toFixed(2)} m at ${u.toFixed(0)}, ${v.toFixed(0)}`);
+  }
+  year = end + 0.01;
+  if (inner) assert.equal(world.height(x, y), town.height(x, y), record.id + " goes");
+}
+// Fences of records are kept, and stand on the ground of their time.
+{
+  const fences = yards.filter(([kind]) => kind > 3), wanted = sample ? [] : JSON.parse(fs.readFileSync("data/later/ground/yards.json")).filter((r) => r.kind === "fence");
+  if (!sample) assert.equal(fences.length, wanted.reduce((n, r) => n + r.line.length - 1, 0), "Every fence is packed");
+  assert(!records.some((r) => r.kind === "fence"), "Fences stay out of the plan");
+  for (const [, x, y, a, b, start] of fences) for (const [u, v] of [[x, y], [(x + a) / 2, (y + b) / 2], [a, b]]) {
+    year = start + 0.02;
+    if (Math.abs(plan.earth(u, v, year) - world.height(u, v)) > 0.1) fault("fence", `${u}, ${v}`);
+  }
+}
 // Along every street without a step, across its corners and joints.
 let walked = 0;
 for (year of [1884.6, 1888.27, 1890.95]) {
@@ -210,7 +232,7 @@ assert(SEA === -54.65);
 
 // The board fence of CK stands along the walk, with its top as measured.
 {
-  const fences = plan.others.filter((f) => f.record.kind === "fence"), at = 1884.95;
+  const fences = plan.others.filter((f) => f.record.kind === "board fence"), at = 1884.95;
   for (const { record, start, end } of fences.filter((f) => f.record.id.startsWith("F-second"))) {
     assert(start <= at && at < end, record.id + " stands in CK");
     record.line.forEach(([x, y], i) => {

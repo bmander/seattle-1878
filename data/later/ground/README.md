@@ -17,6 +17,9 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `corners.json`: `[x, y, z, year, "feet as printed"]` for the circled heights at the crossings.
   z = -55 + feet * 0.3048. Outside the town grid the curve of the earth is taken off as well.
   The heights of 1888 are from before the streets were raised.
+- `yards.json`: ground cut and filled to one `level` inside its outline. `bank` is how many metres
+  its slopes run for each metre of height, until they meet the old ground. A `fence` has a `line` and a `style`, pickets or boards.
+  Its posts stand on the right of the line.
 - `instreet.json`: shapes of `traced/1893.json` that lie in a street, and why.
 
 `level` is given where the street of 1893 lies more than 0.6 m from the ground of the model.

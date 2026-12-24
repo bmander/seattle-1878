@@ -98,3 +98,10 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The rest of the town · Glover’s print of 1878](glover-print.md)
 - [Streets, boardwalks and lights](streets-and-lights.md)
 - [The distant landscape](distant-landscape.md)
+
+## After 1878
+
+These have no chapter in the walk, which opens them only beside the buildings of 1878.
+
+- [The Central School of 1883](central-school-1883.md)
+- [Street railways, 1888 to 1893](street-railways.md)

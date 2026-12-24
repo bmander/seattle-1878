@@ -7,6 +7,8 @@ import { M, SQUARE, drape, middle, FROM } from "./plan.js";
 const { min, max, abs, hypot, floor, ceil, round, PI } = Math;
 // Paints of timbers and posts.
 export const P = { wood: 0, pile: 1, iron: 2, pole: 3, tie: 4, rail: 5, lamp: 6, glass: 7, white: 8, fence: 9, stump: 10, steel: 11 };
+// Heights of the fences by their kind, see pack.js. The shader has them too.
+export const FENCES = { 2: 1.02, 3: 1.55, 4: 1.4, 5: 2.3 };
 const chance = (a, b, c = 0) => {
   const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
   return s - floor(s);
@@ -54,7 +56,7 @@ export function squares(plan, extra = {}) {
       const n = max(1, ceil(wall.length / 20));
       for (let k = 0; k < n; k++) of(...wall.at(((k + 0.5) * wall.length) / n)).walls.push([wall, (k * wall.length) / n, ((k + 1) * wall.length) / n]);
     }
-  for (const fence of plan.others) if (fence.record.kind === "fence") of(...fence.at(fence.length / 2)).fences.push(fence);
+  for (const fence of plan.others) if (fence.record.kind === "board fence") of(...fence.at(fence.length / 2)).fences.push(fence);
   for (const pole of poles(plan)) of(pole.x, pole.y).poles.push(pole);
   for (const lamp of lamps(plan)) of(lamp.x, lamp.y).lamps.push(lamp);
   for (const yard of extra.yards ?? []) of(yard[1], yard[2]).yards.push(yard);
@@ -157,6 +159,15 @@ export function* steps(square, plan) {
     };
     return { across: more(across, box[0], box[2]), along: more(along, box[1], box[3]), corners };
   };
+  // The banks of a yard, in steps of a metre and along its rim.
+  const banks = (seams) => ([l, b, r, t]) => {
+    const lines = (list, from, to) => {
+      const out = list.filter((v) => v > from && v < to);
+      for (let v = ceil(from); v < to; v++) if (!out.some((w) => abs(w - v) < 0.05)) out.push(v);
+      return [...new Set(out)].sort((p, q) => p - q);
+    };
+    return { across: lines(seams.x, l, r), along: lines(seams.y, b, t), corners: null };
+  };
   const inside = (poly) => slice(slice([poly], [west, west + SQUARE], 0), [south, south + SQUARE], 1).filter((p) => {
     const [x, y] = middle(p);
     return x >= west && x < west + SQUARE && y >= south && y < south + SQUARE;
@@ -175,8 +186,8 @@ export function* steps(square, plan) {
       const { start, end } = piece;
       for (const part of inside(piece.poly)) {
         // A deck and a street at a height of its own over the bay are flat.
-        const level = zone.body || (zone.way.level !== null && !zone.way.ties.length && clear(zone, part));
-        for (const cell of level ? [part] : drape(part, zone.way && plan.curved(zone.way) ? closer : ground.lines)) {
+        const level = zone.body ? !zone.bank : (zone.way.level !== null && !zone.way.ties.length && clear(zone, part));
+        for (const cell of level ? [part] : drape(part, zone.bank ? banks(zone.bank) : zone.way && plan.curved(zone.way) ? closer : ground.lines)) {
           if (area(cell) < 2e-4) continue;
           const n = cell.length / 3, first = faces.count, look = [mat, floor(min(255, (zone.half ?? 0) * 8)), 0, seed], top = [];
           for (let i = 0; i < cell.length; i += 3) {
@@ -347,11 +358,15 @@ export function* steps(square, plan) {
       return [c[0] - ((q + f) / l) * o, c[1] + ((p + e) / l) * o];
     };
     const own = level(m, (from + to) / 2);
+    // Of two tracks that run together each keeps to its own side of the middle.
+    const { hand = 0 } = track, half = ([, , , , i, t]) => (track.apart[i] + (track.apart[i + 1] - track.apart[i]) * t) / 2;
+    const keep = (c, o) => (hand > 0 ? max(o, -half(c)) : hand < 0 ? min(o, half(c)) : o), room = hand ? min(half(a), half(b)) : 9;
+    const lines = [-wide / 2, wide / 2].filter((o) => o * hand >= 0 || room > wide / 2);
     for (const { start, end, found } of plan.phases(m[0], m[1], max(track.start, FROM), track.end, (z) => z.kind === "road" || z.kind === "deck" || z.kind === "cross")) {
-      const paved = found && !["walk", "track", "fill"].includes(found.zone.kind) && (own === null || abs(found.z - own) < 0.8);
+      const paved = found && !["walk", "track", "fill", "yard"].includes(found.zone.kind) && (own === null || abs(found.z - own) < 0.8);
       if (paved) {
         // Rails in the street, with planks between them.
-        const w = wide / 2 + 0.42, corners = [across(a, -w), across(b, -w), across(b, w), across(a, w)];
+        const w = wide / 2 + 0.42, corners = [across(a, keep(a, -w)), across(b, keep(b, -w)), across(b, keep(b, w)), across(a, keep(a, w))];
         const poly = corners.flatMap(([x, y]) => [x, y, SEAM]), year = end === Infinity ? start + 0.01 : (start + end) / 2;
         const l = hypot(b[0] - a[0], b[1] - a[1]) || 1, u = (b[0] - a[0]) / l, v = (b[1] - a[1]) / l;
         const look = [record.gauge === "cable" ? M.cable : M.street, round(wide * 100), found.zone.mat, 7];
@@ -363,20 +378,23 @@ export function* steps(square, plan) {
           }
           fan(first, cell.length / 3);
         }
-        if (record.gauge === "electric" && k % 12 === 6) trolley(m, found.zone, wide, start, end, track);
+        if (record.gauge === "electric" && k % 12 === 6) trolley(m, found.zone, start, end, track, hand, 2 * room);
         continue;
       }
       const bed = (c) => ground.ground(c[0], c[1]);
       const za = own === null ? (bed(a) ?? SEA + 3.2) + 0.34 : level(a, from), zb = own === null ? (bed(b) ?? SEA + 3.2) + 0.34 : level(b, to), zm = (za + zb) / 2;
       const foot = ground.bottom(m[0], m[1]), high = record.trestle ? zm - foot > 0.9 : zm - foot > (bed(m) === null ? 0 : 1.8);
       const place = (c, o, z) => [...across(c, o), z];
-      for (const o of [-wide / 2, wide / 2]) beam(place(a, o, za - 0.06), place(b, o, zb - 0.06), 0.07, 0.13, P.rail, start, end, "mid");
+      for (const o of lines) beam(place(a, o, za - 0.06), place(b, o, zb - 0.06), 0.07, 0.13, P.rail, start, end, "mid");
       const n = max(1, round((to - from) / 0.62));
       for (let i = 0; i < n; i++) {
-        const s = from + ((i + 0.5) * (to - from)) / n, [x, y, u, v] = track.at(s), z = za + ((zb - za) * (i + 0.5)) / n - 0.21, w = wide / 2 + 0.52 + 0.06 * chance(x, y);
-        beam([x + v * w, y - u * w, z], [x - v * w, y + u * w, z], 0.2, 0.17, P.tie, start, end);
+        const s = from + ((i + 0.5) * (to - from)) / n, c = track.at(s), [x, y, u, v] = c, z = za + ((zb - za) * (i + 0.5)) / n - 0.21, w = wide / 2 + 0.52 + 0.06 * chance(x, y);
+        const p = hand ? keep(c, -w) : -w, q = hand ? keep(c, w) : w;
+        beam([x - v * p, y + u * p, z], [x - v * q, y + u * q, z], 0.2, 0.17, P.tie, start, end);
       }
       const strip = (c1, c2, o1, o2, drop, mat) => {
+        if (hand) [o1, o2] = [o1, o2].map((o) => keep(b, keep(a, o)));
+        if (o2 - o1 < 0.01) return;
         const p = place(a, o1, za - drop[0]), q = place(b, o1, zb - drop[0]), r = place(b, o2, zb - drop[1]), t = place(a, o2, za - drop[1]);
         if (drop[2] !== undefined) {
           const down = (e, z) => min(z, (ground.ground(e[0], e[1]) ?? ground.bottom(e[0], e[1])) - 0.05);
@@ -392,12 +410,12 @@ export function* steps(square, plan) {
         strip(a, b, -w - 0.95, -w, [0.55, 0.19, 0], M.ballast);
         strip(a, b, w, w + 0.95, [0.19, 0.55, 1], M.ballast);
       } else {
-        for (const o of [-wide / 2, wide / 2]) beam(place(a, o, za - 0.5), place(b, o, zb - 0.5), 0.3, 0.4, P.wood, start, end, "mid");
+        for (const o of lines) beam(place(a, o, za - 0.5), place(b, o, zb - 0.5), 0.3, 0.4, P.wood, start, end, "mid");
         if (k % 2 === 0) {
           // A bent: cap, four legs and, when it is high, braces crossed on it.
           const [x, y, u, v] = a, t = za - 0.72, side = (o, z) => [x - v * o, y + u * o, z], f = max(ground.bottom(x, y) - 0.4, SEA - 1.4), tall = t - f;
           beam(side(-wide / 2 - 0.9, t), side(wide / 2 + 0.9, t), 0.32, 0.32, P.wood, start, end, "mid");
-          for (const o of [-1, 1]) {
+          for (const o of hand ? [hand] : [-1, 1]) {
             post(...side(o * 0.45, 0).slice(0, 2), f, t, 0.15, P.pile, start, end);
             const out = o * (wide / 2 + 0.55), lean = min(1.6, tall * 0.13) * o;
             post(...side(out, 0).slice(0, 2), f, t, 0.15, P.pile, start, end, "mid", [-v * lean, u * lean]);
@@ -408,18 +426,20 @@ export function* steps(square, plan) {
           }
         }
       }
-      if (record.gauge === "electric" && k % 12 === 6) trolley(m, null, wide, start, end, track, zm);
+      if (record.gauge === "electric" && k % 12 === 6) trolley(m, null, start, end, track, hand, 2 * room, zm);
     }
   }
   // Two poles, the wire between them, and the wire that the car runs under.
-  function trolley([x, y, u, v], zone, wide, start, end, track, level) {
+  function trolley([x, y, u, v], zone, start, end, track, hand, apart, level) {
     let reach = 3.2;
     if (zone?.way) {
       const w = zone.way, i = zone.i, [p, q] = w.points[i], [e, f] = w.dirs[i], o = (y - q) * e - (x - p) * f;
       reach = [w.half - w.walks[0] + 0.35 - o, w.half - w.walks[1] + 0.35 + o];
       if (e * u + f * v < 0) reach.reverse();
-    } else reach = [reach, reach];
+    } else reach = [reach, hand ? reach + apart : reach];
     const z = (level ?? zone.z(x, y)) + 5.7, ends = [1, -1].map((e, i) => [x - v * e * reach[i], y + u * e * reach[i]]);
+    // Two tracks hang from one pair of poles.
+    if (hand < 0) return line(track, start, end, x, y, z);
     for (const [a, b] of ends) post(a, b, z - 7.2, z + 1, 0.12, P.pole, start, end);
     wires.add([ends[0][0], ends[0][1], z + 0.7], [start, end]), wires.add([x, y, z + 0.1], [start, end]);
     wires.add([x, y, z + 0.1], [start, end]), wires.add([ends[1][0], ends[1][1], z + 0.7], [start, end]);
@@ -519,7 +539,7 @@ export function* steps(square, plan) {
   // What yards.js planted and fenced.
   for (const [kind, x, y, a, b, start, end] of square.yards) {
     yield;
-    const at = (p, q) => ground.ground(p, q);
+    const at = (p, q) => plan.earth(p, q, max(start, FROM) + 0.01);
     const z = at(x, y);
     if (z === null) continue;
     if (kind < 2) {
@@ -528,11 +548,16 @@ export function* steps(square, plan) {
       if (!kind && a > 2.5) post(x, y, z - 0.2, z + a * 0.42, 0.05 + a * 0.011, P.stump, start, end);
     } else {
       // A fence from a point to another, two rails and its boards as one face.
-      const l = hypot(a - x, b - y), n = max(1, ceil(l / 5)), tall = kind === 2 ? 1.02 : 1.55, look = [kind === 2 ? M.wall : M.wall, kind === 2 ? 2 : 3, 0, floor(chance(x, y) * 250)];
+      const l = hypot(a - x, b - y), n = max(1, ceil(l / 5)), tall = FENCES[kind], look = [M.wall, kind, 0, floor(chance(x, y) * 250)];
       for (let k = 0; k < n; k++) {
         const p = [x + ((a - x) * k) / n, y + ((b - y) * k) / n], q = [x + ((a - x) * (k + 1)) / n, y + ((b - y) * (k + 1)) / n], zp = at(...p), zq = at(...q);
         if (zp === null || zq === null) continue;
         quad([...p, zp], [...q, zq], [...q, zq + tall], [...p, zp + tall], [[(l * k) / n, tall], [(l * (k + 1)) / n, tall], [(l * (k + 1)) / n, 0], [(l * k) / n, 0]], look, start, end);
+      }
+      // The posts of the high boards stand on the right of the line.
+      if (kind === 5) for (let k = 0, m = round(l / 2.4); k <= m; k++) {
+        const p = x + ((a - x) * k) / m + ((b - y) / l) * 0.08, q = y + ((b - y) * k) / m - ((a - x) / l) * 0.08, foot = at(p, q);
+        if (foot !== null) beam([p, q, foot - 0.1], [p, q, foot + tall - 0.12], 0.12, 0.12, P.fence, start, end, "mid");
       }
     }
   }

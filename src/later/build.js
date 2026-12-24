@@ -720,14 +720,14 @@ export class Kit {
     else this.spire(at, r, from + high, rise, { sides, over: Math.min(0.45, wide * 0.16), bell: sides === 4 ? 0.1 : 0.14, skin: roofing, trim: skin.split("/").at(-1), finial });
     return from + high + rise;
   }
-  dormer(at, facing, { wide = 1.7, high = 1.5, rise = 0.9, deep = 2.4, facade, skin = "roof/shingle", z }) {
+  dormer(at, facing, { wide = 1.7, high = 1.5, rise = 0.9, deep = 2.4, over = 0.2, out = 0.25, facade, skin = "roof/shingle", z }) {
     // at is the middle of its foot on the roof, facing the side it looks to.
     this.at({ at, z, turn: { front: 0, right: 90, back: 180, left: 270 }[facing] }, () => {
       const h = wide / 2;
       this.wall([-h, 0], [h, 0], high, facade, { gable: rise, foot: -0.3 });
       this.quad([h, 0, -0.3], [h, deep, -0.3], [h, deep, high], [h, 0, high], { ...facade, bays: 0, corners: false, attic: 0 });
       this.quad([-h, deep, -0.3], [-h, 0, -0.3], [-h, 0, high], [-h, deep, high], { ...facade, bays: 0, corners: false, attic: 0 });
-      this.gable([-h, 0, h, deep], high, rise, { along: "v", over: 0.2, ends: [0.25, rise], skin, trim: facade.trim, deep: 0.1 });
+      this.gable([-h, 0, h, deep], high, rise, { along: "v", over, ends: [out, rise], skin, trim: facade.trim, deep: 0.1 });
     });
   }
 
