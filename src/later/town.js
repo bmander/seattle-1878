@@ -7,6 +7,7 @@ import { block, store, warehouse } from "./blocks.js";
 import { boathouse, carbarn, depot, mill, outhouse, power, shed, stable, tank } from "./works.js";
 import { church, school } from "./civic.js";
 import { landmark } from "./landmarks/index.js";
+import { whole } from "../spare.js";
 
 const hotel = (kit, p) => (p.r.walls && p.r.walls !== "frame" ? block : tenement)(kit, p);
 export const BUILDERS = {
@@ -52,9 +53,11 @@ export function floors(terrain, under) {
   };
 }
 // What is known of every building before it is drawn: place, floor, life, reach.
-export function survey(records, height) {
+export const survey = (records, height) => whole(surveying(records, height));
+export function* surveying(records, height) {
   const seed = twins(records), list = [];
   for (const r of records) {
+    yield;
     const q = frame(r), life = lifeOf(r);
     if (!(life[1] > life[0])) continue;
     // The ground as it lay when the house was built.
@@ -81,10 +84,12 @@ export function squares(list) {
   return [...cells.values()];
 }
 // The shells of one square, alone in the sink. Each building knows its triangles.
-export function shell(kit, chunk) {
+export const shell = (kit, chunk) => whole(shelling(kit, chunk));
+export function* shelling(kit, chunk) {
   const { sink } = kit;
   sink.reset();
   for (const e of chunk.members) {
+    yield;
     const at = sink.count;
     e.first = sink.indices;
     raise(kit, e, false);
