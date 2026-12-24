@@ -85,7 +85,9 @@ const about = {
   front: "The Front Street line opened in March 1889. It runs from Pioneer Place to the power house at Depot Street.",
   yesler: "The first cable line of the city, open since 1888. It climbs from Pioneer Place over the hill and goes down to Lake Washington.",
   madison: "The line runs up Madison Street from the water front, over the ridge and down to Lake Washington.",
-  james: "The short line up James Street to Broadway. It is short because the hill is steep.",
+  james: "The short line up James Street, from Pioneer Place to the power house at Broadway.",
+  "queen-anne": "The line up Queen Anne Hill, opened in 1891. It goes from the power house at Depot Street to Highland Drive. That a car went to and fro on the hill, and not through to Pioneer Place, is a guess.",
+  "west-seattle": "The line of West Seattle, from the ferry landing round the town. Its way round is a guess.",
 };
 
 export function pages(spec, route) {
@@ -161,7 +163,7 @@ export function pages(spec, route) {
       <p class="modern">This page is written today. The book itself was made for this walk. We do not know the rules of any Seattle cable company.</p>
       <h4>From sources</h4>
       <p>The cars are drawn after photographs in the collections of the ${link("https://digitalcollections.lib.washington.edu/", "University of Washington Libraries and the Museum of History &amp; Industry")}, and one shown by ${link("https://pauldorpat.com/2020/05/28/seattle-now-then-post-fire-front-street-cable-railway-1889/", "Paul Dorpat")}. The upright grip lever with its quadrant, and a second lever beside it, are in pictures of Seattle gripmen from 1939 and 1940.</p>
-      <p>On 12 May 1889 a Front Street car ran away when its grip came off the rope, and people were thrown off in a curve. ${link("https://www.historylink.org/File/3283", "HistoryLink")}. Accounts differ about the cause.</p>
+      <p>On 12 May 1889 a Front Street car ran away when its grip came off the rope, and people were thrown off in a curve. One of them, a young mother, was killed. ${link("https://www.historylink.org/File/3283", "HistoryLink")}. Accounts differ about the cause.</p>
       <p>The bell signals, one for brake on and two for off, and the blocks of pine on the rail are the practice of San Francisco, as the Cable Car Museum there describes it.</p>
       ${guessed("speed") ? "" : `<p>The speed of ${mph} miles an hour is in the sources of this line, which its record in this walk names.</p>`}
       <h4>Supposed</h4>
