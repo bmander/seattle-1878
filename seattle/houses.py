@@ -109,8 +109,23 @@ def records():
 
 
 @lru_cache(None)
-def baked():
+def index():
+    """What the last bake left in public/coast/."""
     return json.loads(gzip.decompress((PUBLIC/'coast/index.gz').read_bytes()))
+
+
+# The ground of a bake that is under way. The first houses are drawn before the beach
+# and the ground south of Washington, so town.py works out all of it at the start.
+underway = None
+
+
+def stand_on(ground):
+    global underway
+    underway = ground
+
+
+def baked():
+    return underway or index()
 
 
 @lru_cache(None)
@@ -256,7 +271,7 @@ def hollow(x, y):
 
 
 def book():
-    """The hand-made ground of the last bake, or of this one once town.py has it."""
+    """The hand-made ground of the last bake, or of this one while town.py runs."""
     return baked()['place']
 
 
@@ -573,7 +588,7 @@ def sites(rows=None):
 
 def build(t):
     """Draw all of them into the town."""
-    # The ground under this bake, not that of the last one.
+    # The ground as town.py has drawn it.
     global land, book
     land, book = t.land, lambda: t.place
     for b in houses():

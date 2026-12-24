@@ -21,6 +21,14 @@ gallery=json.loads((DATA/'gallery.json').read_text())
 # East and west end of the front of S144.
 CORNER=((gallery['east23'],-10.3),(gallery['west22']+8.95,-10.3))
 
+def footing(cp):
+ """The ground that build_place will draw, as far as one walks on it. cp gives a
+ control point of the survey in the frame of the district."""
+ from seattle.builders import peninsula
+ south=peninsula.levels_of()
+ return dict(lowerTown=dict(level=FLAT),grade=grade,sectionU=section_u,sections=sections,
+             peninsula=south|dict(paths=peninsula.paths(cp)))
+
 def build_place(t):
  rng=Random(2301878)
  OX,OY=origin
