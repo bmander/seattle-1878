@@ -220,6 +220,16 @@ await check("the trolley leaves the wire and is put back", () => {
   }
 });
 
+await check("the conductor sees what stands ahead", () => {
+  for (const [ahead, still, moving] of [["end", /Change ends/, /road ends/], ["car", /car stands ahead/, /car stands in/], ["walker", /gong/, /Somebody/]]) {
+    const c = put(specs[0], slope(0), 500);
+    Object.assign(c, { ahead, bounds: [0, 501] });
+    assert.match(c.advice(), still);
+    c.bounds = [0, 510];
+    assert.match(roll(c, 3).advice(), moving);
+  }
+});
+
 await check("each wreck can happen", () => {
   assert.deepEqual(Object.keys(wrecks).sort(), ["block", "motor", "rheostat", "track"]);
   for (const text of Object.values(wrecks)) assert(text.length === 2 && text[0].length > 5 && text[1].length > 40);

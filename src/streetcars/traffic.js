@@ -64,10 +64,9 @@ export class Traffic {
       for (const car of state.cars) if (car.machine) this.drop(car);
       return;
     }
-    if (!same) {
-      state.singles = singles(route, max(...state.cars.map((c) => c.spec.length)));
-      state.stops = [];
-    }
+    // Round a loop all run the same way, and a car alone on its line meets nobody.
+    state.singles = route.loop || wanted.length < 2 ? [] : singles(route, max(...state.cars.map((c) => c.spec.length)));
+    state.stops = [];
     for (const car of state.cars) {
       if (!wanted.includes(car)) continue;
       const { machine } = car;
