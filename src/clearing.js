@@ -37,6 +37,23 @@ export function trenched(x, y, z, deep = 5, year = clearing.today.value) {
   const day = year - TRENCH.first;
   return dug.heights[k + 1] > 0 && day >= dug.days[k] && day < dug.days[k + 1] && z > dug.heights[k] - 0.15 && z < dug.heights[k] + deep;
 }
+// The first year in which a street is dug through a flat panel with four corners in the
+// scene. The ditch below cuts a slit into it from that day.
+export function trenchedFrom(corners) {
+  if (!dug) return Infinity;
+  const span = (k, sign) => {
+    const v = [0, 3, 6, 9].map((i) => sign * corners[i + k]);
+    return [Math.min(...v), Math.max(...v)];
+  };
+  const [west, east] = span(0, 1), [south, north] = span(2, -1), [low, high] = span(1, 1), cell = (v, o) => Math.floor((v - o) / TRENCH.cell);
+  let first = Infinity;
+  for (let j = Math.max(0, cell(south, TRENCH.y) - 1); j <= Math.min(TRENCH.high - 1, cell(north, TRENCH.y) + 1); j++)
+    for (let i = Math.max(0, cell(west, TRENCH.x) - 1); i <= Math.min(TRENCH.wide - 1, cell(east, TRENCH.x) + 1); i++) {
+      const k = 2 * (j * TRENCH.wide + i);
+      if (dug.heights[k + 1] > -2 && dug.heights[k] + DEEP > low && dug.heights[k] - 5 < high) first = Math.min(first, TRENCH.first + dug.days[k]);
+    }
+  return first;
+}
 
 export function lay(data) {
   bytes = data;

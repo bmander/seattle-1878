@@ -21,7 +21,7 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
   const town = cars({ scene: viewer.scene, records, height, fleet }), { traffic } = town;
   const voices = Object.fromEntries(Object.entries(builds).map(([kind, { sounds }]) => [kind, sounds(sound)]));
   let aboard = null, controls = [], inputs = new Map(), held = new Set(), look = 0, looks = 1, seat = [0, 0];
-  let notice = null, clock = 0, tick = 0, called = 0, slow = 0, soft = false, open = true, fresh = 0, near = { car: null, far: Infinity };
+  let notice = null, clock = 0, tick = 0, called = 0, open = true, fresh = 0, near = { car: null, far: Infinity };
   const parts = () => machines[aboard.spec.kind];
   // The engines of 1878 have asked first who stands in the way of somebody on foot.
   const { vehicles } = viewer.terrain;
@@ -285,7 +285,6 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
   return {
     town, board, leave, key, redate,
     get aboard() { return aboard; },
-    get coarse() { return !!aboard && soft; },
     release() {
       held.clear();
       if (aboard) for (const c of controls) if (c.kind === "hold") work(c.id, false);
@@ -326,8 +325,6 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
       if (aboard) {
         ride(dt);
         shine();
-        slow += (dt - slow) * 0.06;
-        soft = viewer.software || (soft ? slow > 0.021 : slow > 0.034);
         // At a stand nothing moves but what a hand has just touched.
         if (aboard.machine.busy || held.size || grips.busy || clock < fresh) {
           town.put(aboard, clock, dt);
