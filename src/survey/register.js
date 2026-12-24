@@ -1,10 +1,13 @@
+// The building register: every building of 1878 on the Sanborn maps, with its evidence. A page of
+// its own, register.html. ?site= opens it at one building.
 import {sites as fitSites} from "./fitGeometry.js";
+import { bytes } from "../bytes.js";
 import L from "leaflet";
 import { evidence } from "./buildings.js";
 import { researchFor, histories } from "./research.js";
 import { chapter, sourceLink } from "./researchPanel.js";
-import { lives } from "../lives.js";
-import { WALK, when } from "../time.js";
+import { fromScene } from "../coords.js";
+import { ALL, ARCHIVE, LOCAL, credits, editions } from "./sanborn.js";
 
 const $=id=>document.getElementById(id);
 const palette={control:"#00605f",estimate:"#6243b4",review:"#af381e"};
@@ -15,14 +18,42 @@ function tag(name,text,cls=""){
   el.className=cls;
   return el;
 }
-export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
-  const sites=inventory.concat(mill.early);
-  // On the date of the walk the whole register, on any other what stood then.
-  const active=s=>when.now===WALK ? !mill.early.includes(s) : !s.life || lives.alive(lives.number(s.id));
-  const index=$("ledger"), cards=$("entries"), detail=$("record");
-  const places=$("placesOn"),lots=$("lotsOn"),title=$("atlasTitle");
+const ll=([x,y])=>{
+  const {lat,lng}=fromScene({x,y:0,z:-y});
+  return [lat,lng];
+};
+// The walk opens at a photograph, a mark on it, or the front of a building.
+const walk=query=>{location.href="./?"+new URLSearchParams(query)};
+const photo=(q,mark,site)=>walk({photo:q.letter,...(mark&&{mark}),outline:site.id});
+
+const corner=(z,x,y)=>L.CRS.EPSG3857.pointToLatLng(L.point(x*256,y*256),z);
+const around=(z,{west,east,north,south},inset=0)=>L.latLngBounds(corner(z,west+inset,north+inset),corner(z,east-inset,south-inset));
+const bounds=around(16,ALL);
+function sheets(atlas){
+  const attribution=`<a href="${credits.url}" target="_blank" rel="noopener">${credits.text}</a>`;
+  for(const year of editions)$("edition").add(new Option("Sanborn map of "+year,year));
+  let shown=[];
+  function draw(){
+    const year=$("edition").value,options={bounds,noWrap:true,keepBuffer:0};
+    for(const layer of shown)layer.remove();
+    // The overview comes with the walk, closer views from the archive.
+    shown=[
+      L.tileLayer(`survey/${year}/16/{x}/{y}.png`,{...options,attribution,minNativeZoom:16,maxNativeZoom:16}),
+      L.tileLayer(`survey/${year}/17/{x}/{y}.png`,{...options,bounds:around(17,LOCAL,.001),minZoom:17,maxNativeZoom:17,maxZoom:19}),
+      L.tileLayer(`${ARCHIVE}${year}/{z}/{x}/{y}.png`,{...options,minZoom:18,maxZoom:19}),
+    ].map(layer=>layer.addTo(atlas));
+  }
+  $("edition").onchange=draw;
+  draw();
+}
+
+function register(atlas,city){
+  const mill=city.place.millPhases,sites=city.inventory.concat(mill.early),early=()=>$("gables").value==="early";
+  // The shops of 1878 and the gables before them stood on the same lots.
+  const active=s=>!(early()?mill.laterIds:mill.early.map(e=>e.id)).includes(s.id);
+  const cards=$("entries"),detail=$("record"),blocks=L.layerGroup().addTo(atlas);
   const layers=new Map();
-  let selected=null, subset=sites, previous, focus=null;
+  let selected=null, subset=sites, focus=null;
   function renderDetail(site){
     detail.replaceChildren();
     if (!site)return;
@@ -35,11 +66,11 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
     if(research.title) detail.append(tag("p",research.title,"extent"));
     function sources(label, views, target=detail) {
       const row=tag("div","","sources");
-      for(const {i, photo:q, mark, guide} of views){
+      for(const {photo:q, mark, guide} of views){
         const b=tag("button",q.letter);
         b.title=q.title;
         b.setAttribute("aria-label",label+" · "+q.letter+" · "+q.title);
-        b.onclick=()=>photo(i,mark?.id ?? guide,site);
+        b.onclick=()=>photo(q,mark?.id ?? guide,site);
         row.append(b);
       }
       target.append(tag("p",label,"evidence"));
@@ -71,15 +102,14 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
       detail.append(a,tag("br",""));
     }
     if(site.walk || fitSites[site.id]){
-      const walk=tag("button","Walk to this frontage","walkSite");
-      walk.onclick=()=>{$("atlas").close();visit(site.walk || fitSites[site.id].walk)};
-      detail.append(walk);
+      const go=tag("button","Walk to this frontage","walkSite");
+      go.onclick=()=>walk({place:site.walk || fitSites[site.id].walk});
+      detail.append(go);
     }
     for(const [url,label] of research.docs)detail.append(sourceLink(label+" ↗",url),tag("br",""));
     if(site.parts)for(const id of research.chapters)detail.append(chapter(id));
   }
   function select(site,move=true){
-    if(index.hidden)toggle(true);
     if(focus)focus.remove();
     selected=site;
     const group=layers.get(site);
@@ -88,11 +118,7 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
     if(move)atlas.setView(bounds.getCenter(),Math.max(17.5,atlas.getZoom()),{animate:false});
     renderDetail(site);
     document.querySelectorAll("#entries button").forEach(b=>b.classList.toggle("current",b.dataset.site===site.id));
-    const panel=index.parentElement;
-    panel.scrollTop=0;
-    const overflow=detail.getBoundingClientRect().bottom-panel.getBoundingClientRect().bottom+12;
-    const head=detail.getBoundingClientRect().top-panel.getBoundingClientRect().top-8;
-    if(overflow>0)panel.scrollTop=Math.min(head,overflow);
+    detail.scrollIntoView({block:"nearest"});
   }
   for(const site of sites){
     const group=L.featureGroup(),color=palette[site.stage];
@@ -111,7 +137,7 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
   const district=$("district"),stage=$("stage"),term=$("findSite");
   for(const name of [...new Set(sites.map(s=>s.district))].sort())district.add(new Option(name,name));
   function refit(){
-    if(index.hidden||!subset.length){fit();return;}
+    if(!subset.length)return;
     const b=L.latLngBounds([]);
     subset.forEach(s=>b.extend(layers.get(s).getBounds()));
     atlas.fitBounds(b,{padding:[22,22],maxZoom:18,animate:false});
@@ -124,11 +150,11 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
     cards.replaceChildren();
     for(const s of sites){
       const layer=layers.get(s);
-      if((index.hidden?active(s)&&!s.point:subset.includes(s)))blocks.addLayer(layer);
+      if(subset.includes(s))blocks.addLayer(layer);
       else blocks.removeLayer(layer);
     }
     if(!subset.includes(selected)){selected=null;focus?.remove();renderDetail(null);}
-    $("siteCount").textContent=subset.length+" "+(subset.length===1?"site":"sites")+(when.now===WALK?"":" in "+Math.floor(when.now));
+    $("siteCount").textContent=subset.length+" "+(subset.length===1?"site":"sites");
     for(const site of [...subset].sort((a,b)=>Number(!!b.walk)-Number(!!a.walk)||(b.id>"S380"&&b.id<="S386")-(a.id>"S380"&&a.id<="S386")||a.name.localeCompare(b.name))){
       const b=tag("button",site.name);
       b.dataset.site=site.id;b.classList.toggle("current",selected===site);
@@ -140,27 +166,11 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
     if(!subset.length)cards.append(tag("p","No matches. Try a different district or search."));
     if(move)refit();
   }
-  function toggle(on){
-    index.hidden=!on;$("placesPanel").hidden=on;
-    $("refit").textContent=on?"Fit sites":"Fit town";
-    title.textContent=on?"Building register":"Seattle on foot";
-    $("browse").textContent=on?"← Places & photos":"Building register ↗";
-    if(on){
-      previous=[places.checked,lots.checked];
-      places.checked=false;lots.checked=true;
-    }else{
-      [places.checked,lots.checked]=previous;
-      selected=null;focus?.remove();renderDetail(null);
-    }
-    places.onchange();lots.onchange();
-    filter();
-  }
-  $("browse").onclick=()=>toggle(index.hidden);
   $("refit").onclick=refit;
   term.oninput=district.onchange=stage.onchange=()=>filter();
   $("resetSites").onclick=()=>{term.value=district.value=stage.value="";selected=null;focus?.remove();renderDetail(null);filter()};
   function counts(){
-    $("results").querySelector("a").href=$("millPhase").value==="early" ?
+    $("results").querySelector("a").href=early() ?
       "survey/Seattle-Lava-Beds.geojson" : "survey/Seattle-1878.geojson";
     $("siteKey").replaceChildren();
     for(const k of Object.keys(stages)){
@@ -170,16 +180,24 @@ export function register(atlas,inventory,blocks,ll,photo,fit,visit,mill){
     $("siteKey").append(b);
     }
   }
-  let shown=when.now;
-  function redate(){if(shown!==when.now){shown=when.now;counts();filter(false)}}
-  $("millPhase").addEventListener("millchange",redate);
+  $("gables").onchange=()=>{counts();filter(false)};
+  const site=sites.find(s=>s.id===new URLSearchParams(location.search).get("site"));
+  if(mill.early.includes(site))$("gables").value="early";
   counts();
-  filter(false);
-  const params=new URLSearchParams(location.search);
-  if(params.get("map")==="register"){
-    toggle(true);
-    const site=sites.find(s=>s.id===params.get("site"));
-    if(site)select(site);
-  }
-  return ()=>{redate();if(selected&&!index.hidden)select(selected);else refit()};
+  filter();
+  if(site)select(site);
 }
+
+async function start(){
+  const city=JSON.parse(new TextDecoder().decode(await bytes("coast/index.gz")));
+  const atlas=L.map("sites",{zoomSnap:.125,zoomDelta:.75,minZoom:14.5,maxZoom:19,attributionControl:false,maxBounds:bounds.pad(.12)});
+  L.control.attribution({prefix:false}).addTo(atlas);
+  L.control.scale({imperial:false,maxWidth:90}).addTo(atlas);
+  atlas.fitBounds(bounds,{animate:false});
+  sheets(atlas);
+  register(atlas,city);
+}
+start().catch(error=>{
+  console.error(error);
+  $("siteCount").textContent="The register did not load. Reload the page to try again.";
+});

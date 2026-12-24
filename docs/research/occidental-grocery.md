@@ -33,7 +33,7 @@ The camera of I moved 11 m and its lens is a fifth shorter. The building is 8.86
 | Years | Model | What it rests on |
 |---|---|---|
 | about 1865 to 1872 | LE0013 | DF. The roof ends in a gable over the back wall. The back is a guess. |
-| 1872 to 1880 | [S095](http://127.0.0.1:3000/?map=register&site=S095) | E has the balcony, the open stair to the studio door, two more chimneys and a wing behind in lighter shingles, as deep as the lot of 1884. The shopfront is that of I. |
+| 1872 to 1880 | [S095](http://127.0.0.1:3000/register.html?site=S095) | E has the balcony, the open stair to the studio door, two more chimneys and a wing behind in lighter shingles, as deep as the lot of 1884. The shopfront is that of I. |
 | 1880 to the fire of 1889 | LE0015 | In I the stair is gone. Its line is left on the wall, the studio door is a window and G. W. Kimball, carpenter, has his board at the corner. |
 
 The years 1872 and 1880 are guesses. The first lies between DF and E, the second between E and the map of 1884.

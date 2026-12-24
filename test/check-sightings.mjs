@@ -6,7 +6,7 @@ import { evidence } from "../src/survey/buildings.js";
 import { sightedBy } from "../src/survey/sightedBy.js";
 import { views } from "../src/survey/controls.js";
 import { loadSightings, sightingsOf } from "../src/survey/sightings.js";
-import { clear, sight } from "../src/survey/sightings.mjs";
+import { clear, draw, sight } from "../src/survey/sightings.mjs";
 import { gather, modelNames } from "../src/later/bundle.mjs";
 import { alive, span } from "../src/time.js";
 
@@ -19,7 +19,7 @@ const json = (path) => JSON.parse(gunzipSync(readFileSync(path)));
   });
   const photo = { letter: "?", cam: [0, 0, 0], axes: [[1, 0, 0], [0, 0, 1], [0, 1, 0]], fov: 90, aspect: 1, when: { best: 1880 } };
   const world = { name: (n) => n ? "H" + n : null, stands: (n, year) => n !== 9 || year > 1885, inside: () => false };
-  const look = (...walls) => sight(photo, world, walls);
+  const look = (...walls) => sight(photo, world, draw(photo, world, walls));
   const [pixels, whole, box] = look(wall(1, 20)).H1;
   assert(pixels === whole && Math.abs(pixels - 300 ** 2) < 1500, "A wall fills a quarter of the width at 20 m");
   assert.deepEqual(box.map((v) => Math.round(v * 40) / 40), [0.375, 0.375, 0.625, 0.625]);

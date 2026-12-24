@@ -140,6 +140,17 @@ function straighten(line, slack) {
   return [...keep].sort((a, b) => a - b).map((i) => line[i]);
 }
 
+// The edge of a shape of pixels, as closed lines in shares of the picture. See pointing.js.
+export function edges({ cells, left, top, across, down, wide, high }) {
+  const lines = loops(cells, across, down), size = lines.map(area), most = size.reduce((a, b) => Math.abs(b) > Math.abs(a) ? b : a, 0);
+  // Not the gaps in a railing, which run the other way round, nor crumbs beside the house.
+  return lines.filter((_, i) => size[i] * most > 0 && Math.abs(size[i]) > Math.max(3, Math.abs(most) / 60))
+    .map((line) => straighten(line, 0.8).map(([x, y]) => [(left + x) / wide, (top + y) / high]));
+}
+
+// Closed lines as the path of an SVG so many units wide and high.
+export const pathOf = (lines, w, h = w) => lines.map((line) => "M" + line.map(([u, v]) => (w * u).toFixed(2) + " " + (h * v).toFixed(2)).join("L") + "Z").join("");
+
 // A ball around the faces, to pass by at once the photographs that look elsewhere.
 const balls = new WeakMap();
 function ball(faces) {

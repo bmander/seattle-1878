@@ -23,6 +23,12 @@ export function when(site, photo) {
   return day < span(life)[0] ? "before" : "after";
 }
 
+// How far a building is from the camera, if one knows where it stood.
+export function distanceTo(site, { cam }) {
+  const at = site.later?.at ?? site.parts?.[0];
+  return at && Math.hypot(at[0] - cam[0], at[1] - cam[1]);
+}
+
 // The part of the picture that an outline takes up.
 function size({ box }) {
   const [l, t, r, b] = box.map((v) => Math.max(0, Math.min(1, v)));
@@ -35,8 +41,7 @@ export function sightedBy(site, photos, trace) {
   for (const [i, photo] of photos.entries()) {
     const row = known.get(i), outline = trace(site, photo);
     if (!row && !outline) continue;
-    const at = site.later?.at ?? site.parts?.[0];
-    const distance = at && Math.hypot(at[0] - photo.cam[0], at[1] - photo.cam[1]);
+    const distance = distanceTo(site, photo);
     // Somebody who found it in a photograph knows better than its dates.
     const group = row ? "clear" : when(site, photo) || "hidden";
     groups[group].push({ i, photo, outline, distance, ...row, size: outline ? size(outline) : 0 });

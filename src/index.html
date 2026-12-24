@@ -7,6 +7,8 @@
 <script>{
 // Open on the print, ahead of the viewer. A link to a place, a photograph, an engine, a street car, the mill or a view goes straight there.
 const query = new URLSearchParams(location.search);
+// The register used to be a part of the map.
+if (query.get("map") === "register") location.replace("register.html" + (query.has("site") ? "?site=" + encodeURIComponent(query.get("site")) : ""));
 const direct = ["place", "stop", "photo", "site", "map", "spot", "engine", "car", "station", "year"].some((k) => query.has(k)) ||
   query.get("ui") === "0" || query.get("intro") === "0" || location.hash.startsWith("#lat=");
 if (!direct) {
@@ -37,6 +39,9 @@ if (!direct) {
 <label><span>Photo funnels<small>Where each photographer stood</small></span><kbd>P</kbd><input id="photos" type="checkbox" role="switch" checked autocomplete="off"></label>
 <label><span>Photo grain<small>Noise and softness of an early digital camera</small></span><kbd>C</kbd><input id="film" type="checkbox" role="switch" checked autocomplete="off"></label>
 <label><span>Live tile map<small>Which pieces of the city are loaded</small></span><kbd>T</kbd><input id="live" type="checkbox" role="switch" autocomplete="off"></label>
+<h2>South Second Street</h2>
+<label><span>Buildings at Mill Street</span><select id="millPhase" autocomplete="off"><option value="later">Shops of 1878</option><option value="early">Earlier gables</option></select></label>
+<label><span>Grade<small>Nobody knows how high the street lay</small></span><select id="millGrade" autocomplete="off"><option value="low">Lower</option><option value="high">Higher (≈3 m)</option></select></label>
 <button id="hide">Hide all controls<kbd>H</kbd></button>
 </section>
 <button id="cache" aria-label="Hide live tile map" hidden><canvas width="418" height="258" id="tiles"></canvas><span id="liveCount"></span></button>
@@ -65,7 +70,7 @@ if (!direct) {
 </section>
 <div id="loading" hidden>Preparing the grounds…</div>
 <button id="show" hidden>Show controls</button>
-<div id="alignment" hidden><img id="original" hidden decoding="async" draggable="false"><div id="roofGuide" hidden><span>North gable</span><span>Long roof</span></div><div id="stackGuide" hidden><span>Projected chimney · estimate</span></div><div id="groveSpan" hidden><span>Plummer home · estimated</span></div><svg id="outline" preserveAspectRatio="none" hidden aria-hidden="true"><path/><path/></svg><div id="pins" hidden></div><div id="rule" hidden></div><div id="outlineName" hidden></div><div id="walkPin" hidden><span>You are here</span></div></div>
+<div id="alignment" hidden><img id="original" hidden decoding="async" draggable="false"><div id="roofGuide" hidden><span>North gable</span><span>Long roof</span></div><div id="stackGuide" hidden><span>Projected chimney · estimate</span></div><div id="groveSpan" hidden><span>Plummer home · estimated</span></div><svg id="outline" preserveAspectRatio="none" hidden aria-hidden="true"><path/><path/></svg><svg id="hint" preserveAspectRatio="none" hidden aria-hidden="true"><path/><path/></svg><div id="pins" hidden></div><div id="rule" hidden></div><div id="outlineName" hidden></div><div id="walkPin" hidden><span>You are here</span></div><div id="hintName" role="status" hidden></div><p id="askHint">Click a building to read about it</p></div>
 <section id="survey" hidden>
 <div id="viewport"></div>
 <div class="photoBar">
@@ -98,33 +103,29 @@ if (!direct) {
 <p id="spotSummary"></p>
 <div id="spotRows"></div>
 </dialog>
-<dialog id="atlas">
-<button class="close" aria-label="Close">×</button>
-<div class="eyebrow">Seattle &nbsp; / &nbsp; 1878</div><h2 id="atlasTitle">Seattle on foot</h2>
-<div id="layout">
-<div id="plan" aria-label="Historical city map"></div>
-<div class="index">
-<div class="maptools"><select id="edition" aria-label="Sanborn map edition"><option value="1884">Sanborn 1884</option><option value="1888">Sanborn 1888</option><option value="1893">Sanborn 1893</option></select><button id="refit">Fit town</button></div>
-<p id="resolution" hidden>Showing local tiles where the detail map is unavailable.</p>
-<label class="maptools">South Second at Mill
-<select id="millPhase"><option value="later">1878 shops</option><option value="early">Earlier gables</option></select></label>
-<label class="maptools">South Second grade
-<select id="millGrade"><option value="low">Lower</option><option value="high">Higher (≈3 m)</option></select></label>
-<button id="browse">Building register ↗</button>
-<section id="ledger" hidden>
-<div id="siteKey"></div>
-<p>Choose a site to inspect its evidence. Open circles mark research leads. Blank lots have no model yet.</p>
-<div id="siteFilters">
-<input id="findSite" type="search" placeholder="Find a building or control" aria-label="Find a building or control">
-<select id="district" aria-label="District"><option value="">All districts</option></select>
-<select id="stage" aria-label="Evidence"><option value="">All evidence</option><option value="control">Control-based</option><option value="estimate">Photo estimates</option><option value="review">To investigate</option></select>
-</div>
-<div id="record"></div><div id="results"><strong id="siteCount"></strong><button id="resetSites">Reset</button><a href="survey/Seattle-1878.geojson" download>GeoJSON ↓</a></div>
-<div id="entries"></div></section>
-<section id="placesPanel"><p>Choose a place, a numbered landmark or a blue photo marker to go there. Choose 1888 for the hill. Turn on 66 ft rights-of-way to see both property lines.</p>
-<div class="places" aria-label="Explore the neighborhood"><button data-place="wharf">Yesler’s Wharf</button><button data-place="denny">Denny Hill ↓</button><button data-place="union">Union Street</button><button data-place="arthur">A. A. Denny house</button><button data-place="bluff">Front Street bluff</button><button data-place="strand">Beach below Front</button><button data-place="seneca">Seneca landing</button><button data-place="northwharf">North wharf</button><button data-place="cottages">Cottage yards</button><button data-place="gardens">University slope</button><button data-place="lowersecond">Second below Union</button><button data-place="rainier">Mount Rainier</button><button data-place="sound">Elliott Bay</button><button data-place="summit">Denny Hill ↑</button><button data-place="boards">Pike boardwalk</button><button data-place="pike">Pike cottage</button><button data-place="gable">Pike &amp; Third</button><button data-place="cherry">Cherry uphill</button><button data-place="downhill">Cherry downhill</button><button data-place="columbiahill">Columbia uphill</button><button data-place="gulch">The Gulch on Jefferson</button><button data-place="millrow">Mill Street shops</button><button data-place="goodhelp">Our Lady of Good Help</button><button data-place="rockery">Parish garden &amp; creek</button><button data-place="gascove">Gas Cove · creek mouth</button><button data-place="uppermain">Upper Main Street</button><button data-place="southschool">South School</button><button data-place="coveyard">Gas Cove shore</button><button data-place="gasworks">Seattle Gas Light works</button><button data-place="millhill">White gable on Mill</button><button data-place="millwest">West gable</button><button data-place="westmill">Mill Street west</button><button data-place="millcorner">Corner awning</button><button data-place="pioneer">Occidental Hotel</button><button data-place="corner">Mill &amp; Commercial</button><button data-place="lava">Lava Beds</button><button data-place="millgable">South Second at Mill</button><button data-place="smithy">Blacksmith shop</button><button data-place="whitehouse">South Second gables</button><button data-place="commercial">Commercial Street</button><button data-place="arcade">East boardwalk</button><button data-place="bank">Horton bank</button><button data-place="newengland">New England House</button><button data-place="brunswick">Brunswick Hotel</button><button data-place="arlington">Arlington House</button><button data-place="sfhotel">San Francisco Hotel</button><button data-place="peninsula">Jackson landing</button><button data-place="jackson">Jackson Street</button><button data-place="mainroofs">Main Street roofs</button><button data-place="stable">Plummer stable?</button><button data-place="stablefront">Wagon entrance</button><button data-place="soap">Soap factory</button><button data-place="soapmain">Factory from Main</button><button data-place="oldhouse">Old dwelling</button><button data-place="plummer">Plummer home</button><button data-place="plummerwalk">Occidental grove</button><button data-place="yards">South yards</button><button data-place="beach">Tidal beach</button><button data-place="king">King Street</button><button data-place="depot">Freight depot</button><button data-place="works">Sash &amp; door works</button><button data-place="rail">Coal trestle</button><button data-place="coal">Outer coal wharf</button><button data-place="felker">Felker House</button><button data-place="veranda">Felker veranda</button><button data-place="felkerwest">West gable by the bay</button></div><div id="landmarks"></div>
-<div class="toggles"><label><input id="placesOn" type="checkbox" checked> Places &amp; photos</label><label><input id="streetsOn" type="checkbox"> 66 ft rights-of-way</label><label><input id="lotsOn" type="checkbox"> Models</label></div>
-<p class="small">Viewfinder’s Sanborn maps postdate the walk. Switching maps keeps the 1878 models in place. <a target="_blank" rel="noopener" href="https://spl.contentdm.oclc.org/digital/collection/p16118coll2/id/77">Harris map, 1875</a></p></section></div></div></dialog>
+<dialog id="atlas" aria-label="Map of the town">
+<canvas id="plan" tabindex="-1" role="img" aria-label="Map of the town. The search box lists its buildings, corners and places."></canvas>
+<div id="mapTip" role="status" hidden></div>
+<div id="seekBox"><input id="seek" type="search" placeholder="Find a building, corner or place" aria-label="Find a building, corner or place" autocomplete="off"><div id="seekHits" hidden></div></div>
+<div id="mapCorner"><div class="mapButtons"><button id="layersButton" aria-expanded="false" aria-controls="mapLayers">Layers</button><button id="mapClose" aria-label="Close the map" title="Close (Esc)">×</button></div>
+<div id="mapLayers" hidden>
+<h3>Show</h3>
+<label><input id="showPhotos" type="checkbox" checked autocomplete="off">Photographs</label>
+<label><input id="showNames" type="checkbox" checked autocomplete="off">Names</label>
+<label><input id="showRights" type="checkbox" autocomplete="off">66 ft rights-of-way</label>
+<label><input id="showEvidence" type="checkbox" autocomplete="off">Evidence for each building</label>
+<div id="evidenceKey" hidden><a href="survey/Seattle-1878.geojson" download>Download as GeoJSON</a></div>
+<h3>Paper map underneath</h3>
+<div id="papers"></div>
+<p>The paper maps are later than the walk. <a target="_blank" rel="noopener" href="https://spl.contentdm.oclc.org/digital/collection/p16118coll2/id/77">Harris map, 1875</a></p>
+<a href="register.html">Building register →</a>
+</div></div>
+<aside id="mapFound" aria-labelledby="foundName" hidden></aside>
+<svg id="mapNorth" viewBox="0 0 44 44" role="img" aria-label="North is up and to the right"><g transform="rotate(32.5 22 22)"><path d="M22 5l6 15h-12z"/><text x="22" y="35" text-anchor="middle">N</text></g></svg>
+<div id="mapWhen"><b id="mapDate"></b><input type="range" id="mapYear" step="0.1" aria-label="Year shown on the map" autocomplete="off"></div>
+<div id="mapMove"><button id="mapHere">Where I am</button><button id="mapWhole">Whole town</button><button id="mapIn" aria-label="Zoom in">+</button><button id="mapOut" aria-label="Zoom out">−</button></div>
+<div id="mapCredits" hidden></div>
+</dialog>
 <dialog id="notes"><button class="close" aria-label="Close">×</button>
 <div class="eyebrow">Viewfinder &nbsp; / &nbsp; Field notes</div><h2>Seattle at dusk</h2>
 <p>Wander from Denny Hill to the Territorial University, past the Horton home, and down Front Street through Pioneer Place to the steam mill on Elliott Bay.</p>
@@ -139,14 +140,15 @@ if (!direct) {
 <p><a href="./peninsula.html">Jackson to King · peninsula plan and photographs</a></p>
 <p><a href="./felker.html">Felker House · compare Peiser’s print with the model</a></p>
 <p><a href="./commercial.html">Commercial Street plan, building sources and grade</a></p>
-<p>The campus comes from the original Blender study. Viewfinder roof peaks, the schoolhouse, church spire, storefronts and mill stack guide the extension. Road grades, paths, trees, signs, lighting and most individual facades are interpretations. Viewfinder dates E and F to 1878. J–P cover Pioneer Place, Mill and Commercial. M and N fall within 1877–81. L and O bracket the walk in 1874 and 1880. P shows the earlier view from South Second. In P and AV, use Details to compare the earlier gables with the 1878 storefronts. You can change the South Second grade separately here and on the map. Q and R look up Cherry Street. S and T show the hillside across the water. R, S and T date from 1880 or later. U shows the later Judkins panorama. V and W span the view from station 2874. X, Y and Z show the lower slope, Third and Second. AA looks back up the hill. AB looks out from the university cupola. Choose Details → Plummer grove to enlarge the eastern shore. AW and AX compare two locally fitted photographs of the Plummer home on Jackson. AC looks north across Yesler’s wharf. AD looks north from Washington Street. The schoolhouse openings are fitted to AB, AD, F, N and V. The paired entrances and yard grade are inferred. The pier follows a simplified trace of the 1884 Sanborn sheet. Cargo and the schooner are inferred. Other photographs have wider or open date ranges. Every photograph shows the buildings of its own date. B, G, H, R, AB, AO and AP open with a cutaway, because the camera is inside a building of the model. See the source views of <a target="_blank" rel="noopener" href="https://viewfinder.bmander.com/api/blobs/17dd7ee6c00584f44e95a29dc2b1680fe8496f1a8edde96ebbe3321a8d1a30a8">Front Street</a> and <a target="_blank" rel="noopener" href="https://viewfinder.bmander.com/api/blobs/1274dd27f3b67e211888a716003e7a9593f46f05bb02300ceb33f4ebe23f0261">the mill</a>.</p>
+<p>The campus comes from the original Blender study. Viewfinder roof peaks, the schoolhouse, church spire, storefronts and mill stack guide the extension. Road grades, paths, trees, signs, lighting and most individual facades are interpretations. Viewfinder dates E and F to 1878. J–P cover Pioneer Place, Mill and Commercial. M and N fall within 1877–81. L and O bracket the walk in 1874 and 1880. P shows the earlier view from South Second. In P and AV, use Details to compare the earlier gables with the 1878 storefronts. You can change the South Second grade separately here and in Settings. Q and R look up Cherry Street. S and T show the hillside across the water. R, S and T date from 1880 or later. U shows the later Judkins panorama. V and W span the view from station 2874. X, Y and Z show the lower slope, Third and Second. AA looks back up the hill. AB looks out from the university cupola. Choose Details → Plummer grove to enlarge the eastern shore. AW and AX compare two locally fitted photographs of the Plummer home on Jackson. AC looks north across Yesler’s wharf. AD looks north from Washington Street. The schoolhouse openings are fitted to AB, AD, F, N and V. The paired entrances and yard grade are inferred. The pier follows a simplified trace of the 1884 Sanborn sheet. Cargo and the schooner are inferred. Other photographs have wider or open date ranges. Every photograph shows the buildings of its own date. B, G, H, R, AB, AO and AP open with a cutaway, because the camera is inside a building of the model. See the source views of <a target="_blank" rel="noopener" href="https://viewfinder.bmander.com/api/blobs/17dd7ee6c00584f44e95a29dc2b1680fe8496f1a8edde96ebbe3321a8d1a30a8">Front Street</a> and <a target="_blank" rel="noopener" href="https://viewfinder.bmander.com/api/blobs/1274dd27f3b67e211888a716003e7a9593f46f05bb02300ceb33f4ebe23f0261">the mill</a>.</p>
 <p><a href="./survey/houses/">Compare the houses along the Denny Hill walk</a></p>
 <p>Street reservations extend 66 feet from fence to fence. The width of wagon wear and the lengths of the plank walks are estimates. Two of the four downtown lamp posts are located by photographs.</p>
 <h3>Walking</h3>
 <p>Choose Photos of this spot to see which photographs include your position. Select one to fly to its camera. The gold pin marks your position on the ground. Use Photos to switch views or Walk to return.</p>
 <p>Copy the address bar to share your location, viewing direction and zoom.</p>
 <p>Click or tap a building to read its research, sources and field notes. Choose Points &amp; photos to see its control points. Select a point on the building or in the list to see which photographs recorded it. Choose a photograph to compare the measured location with the model. Walk returns to your selection. Tap elsewhere or press Escape to dismiss it.</p>
-<p>Double-tap or double-click visible ground to hop there. Drag with one finger to look around. Spread two fingers to zoom in or pinch them together to widen the view. A mouse wheel also changes the field of view. Press 0 or tap the zoom level to reset the lens without moving. Use WASD or the arrow keys to walk. Hold Shift to run. The map lists places all over town to start from.</p>
-<p>Keys 1–8 go to the numbered landmarks. M opens the Sanborn maps. P shows or hides camera funnels. Shift+P opens a photograph of the last place you chose. Click or tap a gold wireframe to move to the photographer’s position. Slide between model and photo, or open Details for landmarks and split view. Walk or Escape returns to your previous spot. T shows the local map and active tile count. C toggles the photo grain. H hides controls. R returns to the university. Settings holds the same switches.</p>
+<p>In a photograph, click or tap a building to read about it, to go to it in the year of the photograph, or to see on the map where the photographer stood. Trees, people and boats are not in the model, so you land on what is behind them.</p>
+<p>Double-tap or double-click visible ground to hop there. Drag with one finger to look around. Spread two fingers to zoom in or pinch them together to widen the view. A mouse wheel also changes the field of view. Press 0 or tap the zoom level to reset the lens without moving. Use WASD or the arrow keys to walk. Hold Shift to run. The search box of the map lists places all over town to start from.</p>
+<p>Keys 1–8 go to the numbered landmarks. M opens the map of the town on its date. Its Layers hold the Sanborn maps. P shows or hides camera funnels. Shift+P opens a photograph of the last place you chose. Click or tap a gold wireframe to move to the photographer’s position. Slide between model and photo, or open Details for landmarks and split view. Walk or Escape returns to your previous spot. T shows the local map and active tile count. C toggles the photo grain. H hides controls. R returns to the university. Settings holds the same switches.</p>
 <p class="small"><a href="https://viewfinder.bmander.com/" target="_blank" rel="noopener">Viewfinder project</a></p></dialog>
 </main><script>/*APP*/</script></body></html>

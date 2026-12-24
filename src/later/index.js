@@ -6,7 +6,7 @@ import { gunzipSync } from "fflate";
 import { facade, packYear, unseen } from "./facade.js";
 import { drawGlyphs } from "./glyphs.js";
 import { CELL, Kit, Sink, floors, raise, shelling, squares, surveying } from "./town.js";
-import { footprint } from "./plan.js";
+import { called, footprint } from "./plan.js";
 import { showing } from "../chunks.js";
 import { faces } from "../sift.js";
 import { advance, spare } from "../spare.js";
@@ -70,7 +70,7 @@ function pair(geometry, skin, blind, town, far) {
 export async function createLater({ viewer, city, terrain, when, invalidate = () => {}, records, under }) {
   records ??= await loadRecords();
   const land = terrain.outland, ground = floors(terrain, under);
-  const found = await spare.through(surveying(records, ground)), byId = new Map(found.map((e) => [e.r.id, e]));
+  const found = await spare.through(surveying(records, ground)), byId = new Map(found.map((e) => [e.r.id, e])), sites = new Map();
   const u = viewer.material.uniforms, now = { value: 0 };
   const shared = { now, visibility: u.visibility, seaPass: u.seaPass, glyphs: { value: drawGlyphs(T) } };
   const skin = facade(shared, false), lace = facade(shared), blind = unseen(shared);
@@ -309,7 +309,11 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     update, pick, extend, group, records, looks: [skin, lace, blind, ...Object.values(outer)], ready, stats, built,
     faces: shellOf,
     byId: (id) => byId.get(id)?.r,
-    site: (id) => byId.has(id) ? siteOf(byId.get(id).r) : null,
+    // The same object each time, by which the outlines and the panel know the building again.
+    site(id) {
+      if (!sites.has(id) && byId.has(id)) sites.set(id, siteOf(byId.get(id).r));
+      return sites.get(id) ?? null;
+    },
     dispose() {
       quit();
       stop();
@@ -326,10 +330,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   };
 }
 
-const words = (kind) => ({ block: "business block", public: "public building", power: "power house", carbarn: "car barn", tank: "tank", outhouse: "privy", boathouse: "boat house", boarding: "boarding house" })[kind] ?? kind;
 // A record in the form that the inspector knows.
 export function siteOf(r) {
-  const name = r.name || words(r.kind).replace(/^./, (c) => c.toUpperCase());
   const [from, to] = span(r);
-  return { ...r, name, district: r.district ? r.district.replace(/^landmarks-.*/, "landmark").replaceAll("-", " ") : "Later town", controls: [], views: [], later: r, life: [from, to] };
+  return { ...r, name: called(r), district: r.district ? r.district.replace(/^landmarks-.*/, "landmark").replaceAll("-", " ") : "Later town", controls: [], views: [], later: r, life: [from, to] };
 }

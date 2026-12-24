@@ -8,6 +8,7 @@ import { gunzipSync } from "node:zlib";
 import * as T from "three";
 import { beacon, slopeState } from "../beacon.js";
 import { extend } from "../city.js";
+import { sites1878 } from "../footprints.js";
 import { dig, trenched, TRENCH } from "../clearing.js";
 import { nearRelief } from "../horizon.js";
 import { lives } from "../lives.js";
@@ -24,6 +25,8 @@ import { landmarkNames } from "../later/landmarks/index.js";
 import { Kit, Sink, floors, shell, squares, survey } from "../later/town.js";
 import { partGap } from "./buildings.js";
 import { views } from "./controls.js";
+import { ground } from "./mapGround.mjs";
+import { farByte, pack, pointAt } from "./pointing.js";
 import prints from "../../data/prints.json" with { type: "json" };
 import sizes from "../../public/survey/thumb/sizes.json" with { type: "json" };
 
@@ -110,16 +113,29 @@ export async function town(records, packedGround) {
     const { sink } = kit, position = sink.position.slice(0, 3 * sink.count);
     for (const e of chunk.members) later.push(sheet(position, sink.index.slice(e.first, e.first + e.count), number.get(e)));
   }
-  const sites = new Map([...city.inventory, ...city.place.millPhases.early].filter((s) => s.parts).map((s) => [s.id, s]));
+  const sites = new Map(sites1878(city).map((s) => [s.id, s]));
   const slopes = new Map();
   return {
-    city, found,
+    city, found, outer,
     // Whether a place is in or on a building, by its number.
     inside(n, x, y) {
       if (n < first) return sites.get(lives.id(n)).parts.some((part) => partGap({}, part, x, y).distance < 1);
       const { r, q } = found[n - first], u = (x - q.x) * q.c + (y - q.y) * q.s, v = (y - q.y) * q.c - (x - q.x) * q.s;
       return footprint(r).some(({ rect, ring, round }) => rect ? Math.abs(u - rect[0]) < rect[2] / 2 + 1 && Math.abs(v - rect[1]) < rect[3] / 2 + 1
         : ring ? Math.abs(u) < q.w / 2 && Math.abs(v) < q.d / 2 : Math.hypot(u, v) < round + 1);
+    },
+    // A measure for one building: how far a place lies outside its footprint.
+    apart(n) {
+      if (n < first) {
+        const { parts } = sites.get(lives.id(n));
+        return (x, y) => Math.min(...parts.map((part) => partGap({}, part, x, y).distance));
+      }
+      const { r, q } = found[n - first], shapes = footprint(r).map(({ rect, round }) => ({ rect: rect ?? [0, 0, q.w, q.d], round }));
+      return (x, y) => {
+        const u = (x - q.x) * q.c + (y - q.y) * q.s, v = (y - q.y) * q.c - (x - q.x) * q.s;
+        return Math.min(...shapes.map(({ rect: [a, b, w, d], round }) => round ? Math.max(0, Math.hypot(u, v) - round)
+          : Math.hypot(Math.max(0, Math.abs(u - a) - w / 2), Math.max(0, Math.abs(v - b) - d / 2))));
+      };
     },
     // The building with a number, or null for ground, walks, fences and wharves.
     name: (n) => n >= first ? found[n - first].r.id : sites.has(lives.id(n)) ? lives.id(n) : null,
@@ -138,10 +154,10 @@ export async function town(records, packedGround) {
 // Ships, which only the walk shows. See shaders.js.
 const ships = (p, i) => p.getX(i) < -380 || -p.getZ(i) < -900 || -p.getZ(i) > 420;
 
-// One photograph of the town: { id: [pixels seen, pixels with nothing in front, box, whether
-// the camera stands on it] }. The box around what is seen is in shares of the scan. Mounts
-// and margins, from data/prints.json, are no picture.
-export function sight(photo, world, sheets = world.sheets(photo.when.best)) {
+// One photograph of the town: the number of what is seen in every pixel, one over its distance,
+// and how many pixels each number would have with nothing in front. Mounts and margins, from
+// data/prints.json, are no picture.
+export function draw(photo, world, sheets = world.sheets(photo.when.best)) {
   const wide = Math.round(WIDE * Math.min(1, photo.aspect)), high = Math.round(wide / photo.aspect);
   const year = photo.when.best, near = photo.near ?? 0.15, f = (0.5 * wide) / Math.tan((photo.fov * Math.PI) / 360);
   const [left, top, end, foot] = (prints[photo.letter] ?? [0, 0, 1, 1]).map((v, i) => Math.round(v * (i % 2 ? high : wide)));
@@ -225,6 +241,12 @@ export function sight(photo, world, sheets = world.sheets(photo.when.best)) {
     }
   }
   close();
+  return { wide, high, seen, depth, all };
+}
+
+// The buildings of a drawing: { id: [pixels seen, pixels with nothing in front, box, whether
+// the camera stands on it] }. The box around what is seen is in shares of the scan.
+export function sight(photo, world, { wide, high, seen, all }) {
   const rows = new Map();
   for (let y = 0, k = 0; y < high; y++) for (let x = 0; x < wide; x++, k++) {
     const n = seen[k];
@@ -248,15 +270,43 @@ export function clear(photo, [pixels, whole, box]) {
   return !((l < left + touch || r > right - touch) && r - l < STRIP) && !((t < top + touch || b > foot - touch) && b - t < STRIP);
 }
 
+// What one points at in a photograph, for pointing.js: a line of JSON with the size and the
+// names of the buildings, then for every pixel the low and the high byte of the place in
+// that list, counted from one, and its distance. Each has a plane of its own, which packs well.
+export function pixels(photo, world, { wide, high, seen, depth }) {
+  const n = wide * high, [low, over, away] = [0, 1, 2].map(() => new Uint8Array(n)), names = [], known = new Map();
+  for (let k = 0; k < n; k++) {
+    const who = seen[k], far = depth[k] ? 1 / depth[k] : 0;
+    away[k] = farByte(far);
+    if (!who) continue;
+    if (!known.has(who)) {
+      const id = world.name(who);
+      known.set(who, id && { number: names.push(id), apart: world.apart(who) });
+    }
+    const house = known.get(who);
+    if (!house) continue;
+    // Walls and rails that hold up the ground beside a house can have its number. They are not it.
+    const [x, y] = pointAt(photo, ((k % wide) + 0.5) / wide, (Math.floor(k / wide) + 0.5) / high, far);
+    if (house.apart(x, y) > 3 + far * 0.004) continue;
+    low[k] = house.number & 255;
+    over[k] = house.number >> 8;
+  }
+  return pack({ wide, high, names }, low, over, away);
+}
+
 // All photographs, for sightings.js: the letters, and for every building that some of them show a
 // list with the best first, as the number of the letter, the percentage that is not hidden
 // (0 where the camera stands on the building) and the box in thousandths of the scan.
-export async function sightings(records, packedGround) {
+// `keep` takes the pixels of every photograph and the ground of the map as files.
+export async function sightings(records, packedGround, keep = () => {}) {
   if (!landmarkNames().length) throw Error("The landmarks are missing. Bundle this with the plugin of bundle.mjs.");
   const world = await town(records, packedGround), sites = {};
+  keep("ground", ground(world));
   for (const [i, q] of views.entries()) {
     const photo = { ...q, when: world.city.cameras[q.letter] }, detail = Math.max(...(q.size ?? sizes[q.letter])) / WIDE;
-    for (const [id, seen] of Object.entries(sight(photo, world))) {
+    const drawing = draw(photo, world);
+    keep(q.letter, pixels(photo, world, drawing));
+    for (const [id, seen] of Object.entries(sight(photo, world, drawing))) {
       const [pixels, whole, box, on] = seen;
       if (clear(photo, seen))
         (sites[id] ??= []).push([on ? 0 : pixels * detail ** 2, i, on ? 0 : Math.max(1, Math.round((100 * pixels) / whole)), ...box.map((v) => Math.round(1000 * v))]);
