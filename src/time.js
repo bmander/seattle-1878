@@ -39,7 +39,7 @@ export function alive(life, year) {
 export const YEAR = 365.2425;
 const RISE = 13, BRAKE = 9; // the factors, as exponents by the second
 const SLOW = 0.55; // days a second, at the least
-export const daysTo = (year) => (year - FIRST) * YEAR;
+const daysTo = (year) => (year - FIRST) * YEAR;
 export const dusk = (year) => Math.floor(daysTo(year) + 1e-6) + 0.83;
 export function travel({ days, speed }, goal, dt) {
   const steps = Math.ceil(dt / 0.004), h = dt / steps;
