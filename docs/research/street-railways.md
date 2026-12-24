@@ -56,6 +56,8 @@ climb was probably gentler.
 - **Way**: north on Front, Pike and Second to the power house at Depot Street (Denny Way). South
   on Second, Pine and Front (extract). Two tracks, one of them on Pike and the other on Pine. Two tracks are seen at
   Cherry (UW boydBraas 4), south of Pioneer Place (boydBraas 95) and at Madison (laroche 256).
+- **In the model** the cars still come back on Pike, until the program can follow another way back. The
+  record of the line has it in `back`. The two switches this takes are made up.
 - **South end**: at first at Yesler. Later there was a turntable at Front and King (extract). We put
   the change at 1890, which is a guess between the fire and Koch.
 - **After the fire** the cars ran again from 18 June 1889 (Dorpat, read).
