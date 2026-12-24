@@ -55,4 +55,13 @@ CQ, of 1887 or 1888, still looks past the ground of Knapp, Burrell and Company a
 - The north and east sides of every building, and the outline of the docks away from the water.
 - The missing letters of the coal company. WAR, then TER and COAL CO. can be read. The model leaves the middle blank.
 
-Behind the bunkers CF and CD show a trestle with rails that leads toward Front Street. The model does not have it yet, nor the moored boats and the sails.
+- The distance of the hull on the dock, of the old piles south of Columbia Street and of the float behind them.
+- That the Berlin was the restaurant of the maps.
+
+## The walk behind Front Street
+
+Behind the bunkers CF and CD show a long platform with a railing, on posts, one storey above the dock. It is not a trestle. The map of 1888 has it as "Platf." behind the shops on Front Street, with a 2 for the second floor. Its floor is at -47.6, the height of Front Street there. With the edge at x = -348.5 the posts of the two photographs fall within 1 m of each other.
+
+In CD a sign hangs over it at the back of 807-811 Front, which is a restaurant on both maps. The first line reads THE BERLIN. The second line ends in what may be HOUSE and is left out.
+
+The map of 1888 has a storehouse behind the restaurant. Neither photograph shows it, so LD0018 is the row without it, up to 1887. The floor of the row is set to the height of Front Street, with a storey below it at the back. Both photographs look across the ground of the shops at 114-116 Columbia, CO0777, to the walk. So these shops start in 1887 as well.

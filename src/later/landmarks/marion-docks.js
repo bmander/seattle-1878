@@ -11,10 +11,10 @@ import { sash } from "./commercial-1865.js";
 import { gap, hall, lumber, onDeck, onRoof, painted, pathOf, rectOf, slider } from "./works-parts.js";
 
 const boards = (kit, paint, more = {}) => kit.facade({ on: "boards", paint, trim: paint, bays: 0, foot: "boards", corners: false, lit: 0, ...more });
-const pile = "timber/pile", old = "timber/weathered";
+const pile = "timber/pile", old = "timber/weathered", pale = "timber/tan";
 
 // An open boat, bow towards +v. at is its middle, z the keel.
-function boat(kit, [u, v], z, { long = 4.6, wide = 1.4, high = 0.55, skin = "boards/white" } = {}) {
+function boat(kit, [u, v], z, { long = 4.6, wide = 1.4, high = 0.55, skin = "plain/white" } = {}) {
   const ring = [-1, -0.6, 0, 0.55, 1].map((s) => [v + (s * long) / 2, (wide / 2) * [0.62, 0.95, 1, 0.72, 0.03][Math.round((s + 1) * 2)], high * (1 + 0.35 * s * s)]);
   for (let i = 0; i < 4; i++) for (const k of [-1, 1]) {
     const [a, b] = [ring[i], ring[i + 1]], q = [[u + k * a[1] * 0.45, a[0], z], [u + k * b[1] * 0.45, b[0], z], [u + k * b[1], b[0], z + b[2]], [u + k * a[1], a[0], z + a[2]]];
@@ -24,6 +24,11 @@ function boat(kit, [u, v], z, { long = 4.6, wide = 1.4, high = 0.55, skin = "boa
   const [s] = ring;
   kit.quad([u - s[1] * 0.45, s[0], z], [u + s[1] * 0.45, s[0], z], [u + s[1], s[0], z + s[2]], [u - s[1], s[0], z + s[2]], skin);
   for (const t of [-0.25, 0.2]) kit.box([u - wide * 0.45, v + t * long - 0.12, z + high * 0.6], [u + wide * 0.45, v + t * long + 0.12, z + high * 0.68], "plain/brown", { under: true });
+}
+// A sail, or any other sheet that is seen from both sides.
+function sail(kit, points, skin = "plain/white") {
+  kit.plane(points, skin);
+  kit.plane(points.slice().reverse(), skin);
 }
 // The buildings are drawn over the sea, so what floats must end at the water.
 const water = (kit) => -54.65 - kit.oz;
@@ -124,7 +129,12 @@ const budlong = (open) => (kit, record, plan) => {
   } else {
     kit.walls([a, b, c, e], -0.24 - top, "boards/slate", { from: top, foot: 0 });
     float(kit, [-w / 2 - 0.6, -d / 2 - 4.4, w / 2 + 0.6, d / 2 + 0.6], top);
-    kit.fine(() => { for (const [v, n] of [[-3, 4.8], [2.6, 4.4]]) boat(kit, [w / 2 + 2.4, v], sea - 0.02, { long: n, wide: 1.6, high: 0.62 }); });
+    kit.fine(() => {
+      for (const [u, v, n] of [[12.41, -22.06, 4.6], [14.13, -21.3, 4.6], [w / 2 + 2.4, 3.4, 4.4]]) boat(kit, [u, v], sea - 0.02, { long: n, wide: 1.5, high: 0.62 });
+      // One has its sail up to dry.
+      kit.cylinder([13.02, -21.81], sea, sea + 4.56, 0.05, 0.03, { sides: 6, skin: "plain/tan" });
+      sail(kit, [[13.02, -21.81, sea + 0.91], [14.57, -21.15, sea + 1.67], [13.55, -21.67, sea + 4.36]]);
+    });
   }
   // Four piles that hold the float.
   for (const [u, v] of [[l - 0.3, -d * 0.32], [r + 0.3, -d * 0.36], [l - 0.3, d * 0.3], [r + 0.3, d * 0.3]]) kit.cylinder([u, v], sea, -0.4, 0.17, 0.15, { sides: 7, skin: pile });
@@ -137,13 +147,12 @@ register("marion-coal-bunkers", (kit, record, plan) => {
   const { w, d } = plan.q, high = record.wall, rise = record.rise, h = w / 2, bays = 6, step = d / bays;
   const rail = 3.7, mid = 3.05, low = 1.45, wood = "boards/weathered";
   // The hopper: a boarded box whose floor falls from the middle to both long sides.
-  for (const [v, flip] of [[-d / 2, false], [d / 2, true]]) {
-    const face = [[-h, v, low], [0, v, mid], [h, v, low], [h, v, rail], [-h, v, rail]];
-    kit.plane([face[0], face[1], [0, v, rail], face[4]][flip ? "reverse" : "slice"](), wood);
-    kit.plane([face[1], face[2], face[3], [0, v, rail]][flip ? "reverse" : "slice"](), wood);
+  for (const [v, k] of [[-d / 2, 1], [d / 2, -1]]) {
+    kit.wall([-h * k, v], [0, v], rail, wood, { foot: [low, mid] });
+    kit.wall([0, v], [h * k, v], rail, wood, { foot: [mid, low] });
   }
-  kit.quad([h, -d / 2, low], [h, d / 2, low], [h, d / 2, rail], [h, -d / 2, rail], wood);
-  kit.quad([-h, d / 2, low], [-h, -d / 2, low], [-h, -d / 2, rail], [-h, d / 2, rail], wood);
+  kit.wall([h, -d / 2], [h, d / 2], rail, wood, { foot: low });
+  kit.wall([-h, d / 2], [-h, -d / 2], rail, wood, { foot: low });
   for (const s of [-1, 1]) kit.quad(...[[s * h, -d / 2, low], [0, -d / 2, mid], [0, d / 2, mid], [s * h, d / 2, low]], "boards/pile", 0, 0), kit.quad(...[[s * h, d / 2, low], [0, d / 2, mid], [0, -d / 2, mid], [s * h, -d / 2, low]], "boards/pile");
   kit.flat(corners([-h + 0.1, -d / 2 + 0.1, h - 0.1, d / 2 - 0.1]), rail - 0.35, "plain/black");
   // The frame.
@@ -152,13 +161,19 @@ register("marion-coal-bunkers", (kit, record, plan) => {
     for (const u of [-h + 0.12, h - 0.12]) kit.post([u, v], 0, high, 0.24, old);
     kit.post([0, v], 0, mid, 0.22, old);
     kit.beam([-h, v, high - 0.1], [h, v, high - 0.1], 0.2, 0.22, old);
-    if (i === 0 || i === bays) kit.beam([-h, v, 0.4], [h, v, 0.4], 0.22, 0.24, old);
+    // The timbers of the ends stand before the boards, with the fall of the floor and a sill.
+    if (i === 0 || i === bays) {
+      const o = v + (i ? 0.1 : -0.1);
+      kit.beam([-h, o, 0.3], [h, o, 0.3], 0.2, 0.26, pale);
+      kit.beam([-h, o, rail], [h, o, rail], 0.16, 0.2, pale);
+      for (const s of [-1, 1]) kit.beam([s * h, o, low - 0.05], [0, o, mid - 0.05], 0.16, 0.24, pale, { ends: false }), kit.post([s * (h - 0.12), o], 0, high, 0.2, pale);
+      kit.post([0, o], 0, mid, 0.2, pale);
+    }
     kit.fine(() => {
       // Struts carry the wide eaves.
       for (const s of [-1, 1]) {
         kit.beam([s * h, v, high - 1.35], [s * (h + 1.25), v, high - 0.72], 0.1, 0.14, old);
         kit.beam([s * (h - 0.1), v, 4.4], [s * 0.7, v, high - 0.15], 0.1, 0.14, old);
-        kit.beam([s * h, v, low], [0, v - 0.02, mid], 0.14, 0.18, old, { ends: false });
       }
       kit.beam([-1.6, v, high + 0.75], [1.6, v, high + 0.75], 0.12, 0.16, old);
     });
@@ -168,10 +183,13 @@ register("marion-coal-bunkers", (kit, record, plan) => {
     kit.fine(() => {
       for (const z of [rail + 0.1, rail + 0.85]) kit.beam([s * (h - 0.1), -d / 2, z], [s * (h - 0.1), d / 2, z], 0.1, 0.16, old);
       for (let i = 0; i < bays; i++) {
-        // Chutes with their gates, let down on the south side.
-        const v = -d / 2 + (i + 0.5) * step;
-        if (s > 0) kit.quad([h, v - 0.55, low + 0.75], [h + 1.7, v - 0.45, low + (i % 2 ? 1.5 : 0.1)], [h + 1.7, v + 0.45, low + (i % 2 ? 1.5 : 0.1)], [h, v + 0.55, low + 0.75], "boards/weathered", 0, 0);
-        if (s > 0) kit.beam([h, v, high - 0.9], [h + 1.6, v, low + (i % 2 ? 1.5 : 0.1)], 0.04, 0.04, "plain/iron", { ends: false });
+        // Chutes on the south side. All but the first are swung up, as in CF and CD.
+        const v = -d / 2 + (i + 0.5) * step, z = i ? rail + 0.55 - (i % 2) * 0.5 : 0.6, o = i ? 2.4 : 0.35;
+        if (s > 0) {
+          const q = [[h, v - 0.4, low + 1.5], [h + o, v - 0.3, z], [h + o, v + 0.3, z], [h, v + 0.4, low + 1.5]];
+          kit.quad(...q, "boards/weathered", 0, 0), kit.quad(...q.slice().reverse(), "boards/weathered");
+          for (const k of [-0.4, 0.4]) kit.beam([h, v + k, low + 1.55], [h + o, v + k * 0.75, z + 0.05], 0.08, 0.18, k < 0 ? pale : old);
+        }
         kit.beam([s * (h - 0.12), v - step / 2, rail + 0.9], [s * (h - 0.12), v + step / 2, high - 0.2], 0.08, 0.14, old, { ends: false });
       }
     });
@@ -242,7 +260,7 @@ register("columbia-coal-office", (kit, record, plan) => {
   const x = -w / 2 - 0.05, on = (y) => [x, y - record.at[1]];
   painted(kit, "WAR", on(-388.6), on(-390.8), 4.35, 0.55);
   painted(kit, "TER", on(-393.8), on(-395.7), 4.35, 0.55);
-  painted(kit, "& COAL CO.", on(-396.6), on(-398.5), 4.2, 0.45);
+  painted(kit, "& COAL CO.", on(-396.9), on(-399.7), 4.15, 0.55);
 });
 
 register("pile-driver-scow", (kit, record, plan) => {
@@ -256,27 +274,29 @@ register("pile-driver-scow", (kit, record, plan) => {
   kit.flat(corners([l, -h, r, h]), 0, "deck/weathered");
   kit.fine(() => { for (const v of [-h, h]) kit.beam([l, v, -0.06], [r, v, -0.06], 0.16, 0.18, old); });
   // The cabin.
-  const c = [l + 2.5, -h + 0.35, l + 9.3, h - 0.45], path = corners(c), high = record.wall;
+  const c = [-5.95, -h + 0.35, 2.0, h - 0.45], path = corners(c), high = record.wall;
   kit.walls(path, high, boards(kit, "grey", { on: "clapboard" }), { foot: 0 });
   kit.box([c[0] - 0.15, c[1] - 0.15, high], [c[2] + 0.15, c[3] + 0.15, high + 0.12], "tarroof/tar", { under: true });
   kit.fine(() => {
     const p = kit.onWall(path[0], path[1]);
-    for (const [x0, x1, y0, y1] of [[2.3, 3.05, 0.05, 1.85], [3.2, 3.65, 1.15, 1.6], [4.9, 6.1, 1.05, 1.45]]) kit.bar(p, x0, x1, y0, y1, 0.02, "plain/black");
+    for (const [x0, x1, y0, y1] of [[2.6, 3.5, 0.05, 1.8], [3.7, 4.15, 1.1, 1.55], [5.6, 6.95, 1.1, 1.45]]) kit.bar(p, x0, x1, y0, y1, 0.02, "plain/black");
   });
-  // The leads, two uprights between which the hammer falls, and the raking legs behind.
-  const m = r - 0.35, top = 14;
-  for (const v of [-0.35, 0.35]) kit.beam([m, v, 0], [m, v, top], 0.26, 0.26, "timber/plank");
-  for (const v of [-0.9, 0.9]) kit.beam([m - 6, v * 1.4, 0.05], [m - 0.25, v * 0.4, top - 0.4], 0.2, 0.24, "timber/plank");
-  kit.beam([m - 5, 0, 0.05], [m - 0.2, 0, top * 0.52], 0.2, 0.22, "timber/plank");
-  kit.box([m - 0.35, -0.6, top], [m + 0.35, 0.6, top + 0.35], "timber/plank", { under: true });
+  // The leads at the end of the hull, two uprights between which the hammer falls. One raking
+  // leg goes to their top and one to the middle.
+  const m = 7.65, near = -1.9, top = 14, wood = "timber/tan", foot = 3.1;
+  kit.beam([m, near, 0], [m, near, top], 0.24, 0.24, wood);
+  kit.beam([m + 0.35, near + 0.5, 0], [m + 0.35, near + 0.5, top], 0.24, 0.24, old);
+  kit.beam([foot, -1.6, 0.05], [m - 0.1, near, top - 0.2], 0.2, 0.24, wood);
+  kit.beam([foot + 0.65, -1.4, 0.05], [m - 0.1, near, 7.2], 0.2, 0.22, wood);
+  kit.box([m - 0.25, near - 0.2, top], [m + 0.6, near + 0.75, top + 0.35], wood, { under: true });
   kit.fine(() => {
-    for (const [z, x] of [[3.1, 4.7], [8.3, 2.5], [10.8, 1.4]]) for (const v of [-0.5, 0.5]) kit.beam([m - x, v, z], [m, v * 0.7, z], 0.1, 0.18, "timber/plank");
-    kit.box([m - 0.3, -0.24, 4.2], [m + 0.12, 0.24, 5.3], "plain/iron", { under: true });
-    kit.beam([m, 0, 5.3], [m, 0, top], 0.03, 0.03, "plain/iron", { ends: false });
-    // A boiler and the drum of the winch.
-    kit.cylinder([m - 2.4, 0.4], 0, 1.7, 0.5, 0.5, { sides: 10, skin: "plain/iron" });
-    kit.cylinder([m - 2.4, 0.4], 1.7, 3.4, 0.12, 0.12, { sides: 7, skin: "plain/iron" });
-    kit.box([m - 4.2, -0.6, 0], [m - 3.3, 0.9, 0.8], "plain/iron");
+    for (const z of [3.1, 7.8, 9.9]) kit.beam([foot + ((m - foot) * z) / top, -1.6 - (0.3 * z) / top, z], [m, near, z], 0.1, 0.18, wood);
+    kit.box([m + 0.02, near + 0.1, 4.2], [m + 0.36, near + 0.42, 5.3], "plain/iron", { under: true });
+    kit.beam([m + 0.18, near + 0.26, 5.3], [m + 0.18, near + 0.26, top], 0.03, 0.03, "plain/iron", { ends: false });
+    // A heap of rope and tackle at its foot, and the drum of the winch.
+    kit.lathe([6.6, -1.2], [[0.85, 0], [0.8, 0.45], [0.5, 0.8], [0, 0.95]], { sides: 11, skin: "plain/pile" });
+    kit.beam([4.4, 0.2, 0.55], [4.4, 1.7, 0.55], 0.6, 0.6, "timber/plank");
+    for (const v of [0.1, 1.8]) kit.beam([4, v, 0], [4.4, v, 0.9], 0.14, 0.14, old), kit.beam([4.8, v, 0], [4.4, v, 0.9], 0.14, 0.14, old);
   });
 });
 
@@ -303,10 +323,86 @@ register("columbia-landing-float", (kit, record, plan) => {
     kit.box([u0 - 0.15, -0.6, high], [u1 + 0.15, 1.85, high + 0.08], "tarroof/tar", { under: true });
   }
   // The pile it is made fast to.
-  kit.cylinder([1, -d / 2 - 0.45], sea, -48.2 - kit.oz, 0.36, 0.3, { sides: 10, skin: pile });
+  kit.cylinder([1, -d / 2 - 0.45], sea, -48.2 - kit.oz, 0.34, 0.3, { sides: 10, skin: old });
+  kit.cylinder([1.75, -d / 2 - 0.1], sea, -49 - kit.oz, 0.27, 0.24, { sides: 9, skin: pile });
   kit.fine(() => {
     for (const u of [-w / 2 + 0.2, -w / 2 + 2.2]) kit.post([u, d / 2 - 0.3], 0, 2.1, 0.09, old);
     kit.beam([-w / 2 + 0.2, d / 2 - 0.3, 2.1], [-0.6, d / 2 - 0.3, 2.1], 0.08, 0.1, old);
     boat(kit, [-2.6, 0.3], 0.05, { long: 3.2, wide: 1.2 });
   });
+});
+
+// The tall piles that kept ships off the dock before the hay warehouse. They stand 0.9 m above
+// the planks. at gives each as metres east and north of the first.
+register("marion-fenders", (kit) => {
+  const sea = water(kit), west = [326.9, 327.6, 329.3, 329.9, 331.8, 333.4, 336.5, 338.4, 338.9, 340.6, 342.3, 343.1], south = [486.4, 483.9, 480.7, 477.5, 474.5, 471.4, 467.9, 465];
+  const x = kit.ox, y = kit.oy;
+  const stand = (u, v, k) => kit.cylinder([u, v], sea, (k % 3 ? 0.9 : 1.05) + (k % 2) * 0.08, 0.2, 0.17, { sides: 7, skin: old });
+  west.forEach((v, k) => stand(-488.25 - x, -v - y, k));
+  south.forEach((u, k) => stand(-u - x, -343.75 - y, k));
+  // A beam behind them on the west, with a step in it where the bay shows below the planks.
+  kit.fine(() => { for (const z of [-0.35, -1.6]) kit.beam([-488.15 - x, -326 - y, z], [-488.15 - x, -343.6 - y, z], 0.16, 0.26, old); });
+});
+
+register("columbia-hull", (kit, record, plan) => {
+  onDeck(kit);
+  const { w, d } = plan.q;
+  boat(kit, [0, 0], 0.3, { long: d, wide: w, high: 0.85, skin: "boards/weathered" });
+  kit.fine(() => {
+    for (const v of [-0.3, 0, 0.3]) kit.beam([-w / 2, v * d, 0.15], [w / 2, v * d, 0.15], 0.25, 0.3, old);
+    // Barrels in a row behind it, on a low stand.
+    kit.box([w / 2 + 0.6, -4.8, 0], [w / 2 + 1.4, -0.4, 0.75], "deck/weathered", { under: false });
+    for (let i = 0; i < 6; i++) kit.lathe([w / 2 + 1, -4.4 + i * 0.72], [[0.27, 0.75], [0.34, 1.25], [0.27, 1.75], [0.2, 1.73]], { sides: 9, skin: "boards/plank" });
+  });
+  kit.solid(w / 2 + 0.6, -4.8, w / 2 + 1.4, -0.4);
+});
+
+// The two boats that sail past the boathouse in CD, a catboat and a sloop.
+register("budlong-sailboats", (kit, record) => {
+  const rig = (sloop) => {
+    boat(kit, [0, 0], 0, { long: 6.4, wide: 1.9, high: 0.6 });
+    const mast = sloop ? 0.4 : 2.5, top = sloop ? 8.6 : 8.2;
+    kit.cylinder([0, mast], 0.1, top, 0.07, 0.04, { sides: 6, skin: "plain/tan" });
+    sail(kit, sloop ? [[0.1, mast - 0.1, 1], [0.9, mast - 5, 1.7], [0.3, mast - 1.7, 8.3], [0.1, mast - 0.1, 6]] : [[0.1, mast - 0.1, 1.1], [0.9, mast - 5.4, 1.8], [0.3, mast - 1.8, 7.9], [0.1, mast - 0.1, 5.6]]);
+    if (sloop) sail(kit, [[0, mast + 0.3, 1.2], [0, mast + 2.8, 0.8], [0, mast + 0.1, 6.2]]);
+  };
+  rig(false);
+  // The sloop, on the other course, 13 m to the east and 20 to the south.
+  const [e, n] = [-428.3 - record.at[0], -375.5 - record.at[1]], { c, s: q } = kit;
+  kit.at({ at: [e * c + n * q, n * c - e * q], turn: 180 }, () => rig(true));
+});
+
+// What is left of older docks south of the Columbia Street dock, and a low white shed on a float.
+register("columbia-old-piles", (kit, record, plan) => {
+  onDeck(kit, 0.1);
+  const { w, d } = plan.q, sea = water(kit), [x, y] = record.at;
+  float(kit, [-w / 2 - 0.5, -d / 2 - 0.4, w / 2 + 0.6, d / 2 + 0.4], 0);
+  kit.walls(pathOf(0, 0, w, d), record.wall, boards(kit, "white"), { foot: 0 });
+  kit.box([-w / 2 - 0.15, -d / 2 - 0.15, record.wall], [w / 2 + 0.15, d / 2 + 0.15, record.wall + 0.08], "tarroof/tar", { under: true });
+  for (const [a, b, z] of [[-432, -405.9, -51.2], [-438, -405.8, -51.5], [-429, -407.2, -51.9], [-444, -406.5, -51.1], [-441, -407.7, -49.8], [-435, -409.8, -50.7], [-446, -409.1, -52], [-437, -411.6, -51.7], [-440, -412.3, -52.2], [-430, -409.4, -52.4], [-434, -407.2, -52]]) {
+    // From the scene into the frame of the shed.
+    const [e, n] = [a - x, b - y], { c, s: q } = kit;
+    kit.cylinder([e * c + n * q, n * c - e * q], sea, z - kit.oz, 0.2, 0.17, { sides: 7, skin: pile });
+  }
+});
+
+// The walk on posts along the back of the shops on Front Street, at the height of the street,
+// one storey above the dock. "Platf." on the map of 1888.
+register("front-street-back-walk", (kit, record, plan) => {
+  onDeck(kit);
+  const { w, d } = plan.q, l = -w / 2, r = w / 2, low = -52 - kit.oz;
+  kit.box([l, -d / 2, -0.12], [r, d / 2, 0], "deck/weathered", { under: true });
+  for (const u of [l + 0.1, r - 0.3]) kit.beam([u, -d / 2, -0.24], [u, d / 2, -0.24], 0.2, 0.26, old);
+  // The posts at -370.3, -373.7, -376.3 and -379.3 are in CF and CD. The others keep their distance.
+  for (let y = -335.4; y - record.at[1] > -d / 2; y -= 2.93) {
+    const v = y - record.at[1];
+    kit.beam([l + 0.1, v, low], [l + 0.1, v, 0.85], 0.17, 0.17, old);
+    kit.fine(() => { kit.post([r - 0.3, v], low, -0.12, 0.17, old), kit.beam([l, v, -0.3], [r, v, -0.3], 0.14, 0.2, old); });
+  }
+  kit.fine(() => { for (const z of [0.45, 0.85]) kit.beam([l + 0.1, -d / 2, z], [l + 0.1, d / 2, z], 0.07, 0.12, old); });
+  // The sign on the wall behind it, while that part of the walk stood. A second line cannot be read.
+  if (d < 40) return;
+  const x = r + 0.02, n = -367.3 - record.at[1], s = -374.1 - record.at[1];
+  kit.box([x - 0.1, s, 2.55], [x, n, 3.4], "plain/white", { under: true });
+  painted(kit, "THE BERLIN", [x - 0.12, n - 0.7], [x - 0.12, s + 0.7], 2.9, 0.38, { ink: "black" });
 });
