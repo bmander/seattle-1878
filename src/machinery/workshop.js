@@ -51,6 +51,11 @@ const paints = {
   blade: [[0.29, 0.295, 0.3], 0.95, 5], bronze: [[0.4, 0.23, 0.085], 0.6, 5], belt: [[0.13, 0.066, 0.036], 0.24, 6], duck: [[0.4, 0.35, 0.26], 0.02, 2],
   tin: [[0.27, 0.275, 0.28], 0.5, 5], sawdust: [[0.5, 0.35, 0.19], 0, 2], char: [[0.014, 0.012, 0.011], 0.06, 2], fir: [[0.4, 0.26, 0.135], 0.04, 1],
   grey: [[0.2, 0.175, 0.15], 0.02, 1], weather: [[0.29, 0.232, 0.168], 0.02, 1], stone: [[0.19, 0.18, 0.165], 0.02, 2],
+  // The power house: slate and marble of the switchboard, porcelain, white-washed walls,
+  // the shellacked cotton of a winding, hard rubber, fire brick, ashes, and matched boards.
+  slate: [[0.045, 0.048, 0.055], 0.42], marble: [[0.55, 0.54, 0.5], 0.4], porcelain: [[0.62, 0.6, 0.54], 0.5], lime: [[0.5, 0.48, 0.42], 0.01, 2],
+  winding: [[0.13, 0.045, 0.022], 0.4, 2], rubber: [[0.03, 0.026, 0.024], 0.3], firebrick: [[0.36, 0.22, 0.12], 0.01, 2], ashes: [[0.2, 0.19, 0.18], 0, 2],
+  matched: [[0.3, 0.19, 0.1], 0.12, 1], drab: [[0.17, 0.165, 0.13], 0.2],
 };
 const names = Object.keys(paints), number = Object.fromEntries(names.map((name, i) => [name, i]));
 const palette = names.map((name) => new T.Vector4(...paints[name][0], paints[name][1] + 2 * (paints[name][2] ?? 0)));

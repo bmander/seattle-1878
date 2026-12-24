@@ -12,8 +12,8 @@ const jobs = files.filter((f) => !words.length || words.some((w) => f.includes(w
   // The longest goes first, and in parts.
   .flatMap((f) => (f === "check-streetcars.mjs" ? Array.from({ length: PARTS }, (_, i) => [f, `--part=${i + 1}/${PARTS}`]) : [[f]]))
   .sort((a, b) => b.length - a.length);
-// Measures the time of the processor against a narrow limit, so it runs by itself at the end.
-const alone = jobs.filter(([f]) => f === "check-mill-voice.mjs");
+// These measure the time of the processor against a narrow limit, so they run by themselves at the end.
+const alone = jobs.filter(([f]) => /^check-(mill|power)-voice\.mjs$/.test(f));
 for (const job of alone) jobs.splice(jobs.indexOf(job), 1);
 const failed = [], total = jobs.length + alone.length, began = performance.now();
 if (!total) {
