@@ -1,5 +1,6 @@
 // Records into triangles. No drawing here, so that the tests can run it.
 import { Kit, Sink } from "./build.js";
+import { SEA } from "./ground/base.js";
 import { KINDS, floorOf, footprint, frame, lifeOf, plan, twins } from "./plan.js";
 import { dwelling, tenement } from "./houses.js";
 import { block, store, warehouse } from "./blocks.js";
@@ -36,6 +37,19 @@ export function raise(kit, e, near) {
 }
 
 export const CELL = 200;
+// The height on which a later building was set, for survey(): the walk's ground, and
+// a later street or wharf where the building stands on one.
+export function floors(terrain, under) {
+  const land = terrain.outland;
+  return (x, y, year) => {
+    let z = (year && under?.(x, y, year)) ?? null;
+    if (z !== null) return z;
+    if (!land?.beyond(x, y)) z = terrain.height(x, y);
+    if (!Number.isFinite(z)) z = land?.height(x, y);
+    // The bed of the bay under a wharf.
+    return Number.isFinite(z) ? Math.max(z, SEA - 4) : NaN;
+  };
+}
 // What is known of every building before it is drawn: place, floor, life, reach.
 export function survey(records, height) {
   const seed = twins(records), list = [];

@@ -18,6 +18,7 @@ import { nearestCorner, region } from "./placeName.js";
 import { findPlace, landmarks } from "./places.js";
 import { createViewer } from "./scene.js";
 import { settingsMenu } from "./settings.js";
+import { loadSightings } from "./survey/sightings.js";
 import { outlines } from "./survey/silhouette.js";
 import { plume } from "./smoke.js";
 import { soundControls } from "./sound.js";
@@ -518,7 +519,7 @@ async function init() {
       return data;
     });
   };
-  const [grounds, base, info, shore, ranges, slope, probe, roads] = await Promise.all([
+  const [grounds, base, info, shore, ranges, slope, probe, roads, seen] = await Promise.all([
     ...[
       "grounds.bin",
       "coast/base.bin",
@@ -529,7 +530,10 @@ async function init() {
     ].map((u) => step(bytes(u))),
     step(new TextureLoader().loadAsync("distance/clouds.jpg")),
     step(new ImageLoader().loadAsync("roads.jpg")),
+    // The walk does without the list of what each photograph shows.
+    step(bytes("survey/sightings.gz").catch((e) => console.error(e))),
   ]);
+  if (seen) loadSightings(JSON.parse(new TextDecoder().decode(seen)));
   city = JSON.parse(new TextDecoder().decode(info));
 
   prepareFits(city,params);
@@ -620,6 +624,7 @@ async function init() {
       ? city.inventory.filter(s => !district.laterIds.includes(s.id)).concat(district.early)
       : city.inventory,
     (x, y) => terrain.height(x, y),
+    (id) => later?.faces(id) ?? null,
   );
   comparison = surveyUI(
     (q,fly) => {
@@ -743,6 +748,9 @@ async function grow() {
   // A link to a car waits for its rails.
   if (tramway && params.has("car") && !params.has("photo") && !aboard() && !sawmill.aboard) tramway.show(params.get("car"));
   invalidate();
+  // A link to a photograph can name a later building, whose outline has to wait for its walls.
+  const site = params.has("photo") && town.site(params.get("outline"));
+  if (site) town.ready.then(() => comparison.follow(site));
 }
 init().catch((e) => {
   console.error(e);
