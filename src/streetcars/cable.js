@@ -31,7 +31,7 @@ export const wrecks = {
   letgo: ["The grip is torn out", "She still held the rope where it leaves the slot, and the grip ran against the iron. At a let-go point the lever has to be right forward, and she coasts over."],
   strand: ["Caught in the rope", "A broken strand had wound itself round the grip, and the rope dragged the car on until something stopped it. Only the power house can stop a rope. Have the conductor signal as soon as the lever does not let go."],
   away: ["Run away", "With no hold on the rope she got away down the hill faster than the brakes could bear. Go down with a full hold. The rope is the best brake that she has. If you lose it, all brakes at once, before she gathers speed."],
-  curve: ["Off in the curve", "She came round the corner much too fast and left the rails. So it went on Front Street on 12 May 1889, when a grip came off the rope on the hill, and people were thrown from the car in the curve."],
+  curve: ["Off in the curve", "She came round the corner much too fast and left the rails. So it went on Front Street on 12 May 1889, when a grip came off the rope on the hill, and people were thrown from the car in the curve. One was killed."],
   hit: ["A collision", "She ran into what stood ahead on the track. Let go of the rope a long way out, and have the brakes on before you need them."],
 };
 

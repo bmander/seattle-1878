@@ -161,7 +161,7 @@ export function pages(spec, route) {
       <p class="modern">This page is written today. The book itself was made for this walk. We do not know the rules of any Seattle cable company.</p>
       <h4>From sources</h4>
       <p>The cars are drawn after photographs in the collections of the ${link("https://digitalcollections.lib.washington.edu/", "University of Washington Libraries and the Museum of History &amp; Industry")}, and one shown by ${link("https://pauldorpat.com/2020/05/28/seattle-now-then-post-fire-front-street-cable-railway-1889/", "Paul Dorpat")}. The upright grip lever with its quadrant, and a second lever beside it, are in pictures of Seattle gripmen from 1939 and 1940.</p>
-      <p>On 12 May 1889 a Front Street car ran away when its grip came off the rope, and people were thrown off in a curve. ${link("https://www.historylink.org/File/3283", "HistoryLink")}. Accounts differ about the cause.</p>
+      <p>On 12 May 1889 a Front Street car ran away when its grip came off the rope, and people were thrown off in a curve. One of them, a young mother, was killed. ${link("https://www.historylink.org/File/3283", "HistoryLink")}. Accounts differ about the cause.</p>
       <p>The bell signals, one for brake on and two for off, and the blocks of pine on the rail are the practice of San Francisco, as the Cable Car Museum there describes it.</p>
       ${guessed("speed") ? "" : `<p>The speed of ${mph} miles an hour is in the sources of this line, which its record in this walk names.</p>`}
       <h4>Supposed</h4>
