@@ -88,6 +88,7 @@ export class ElectricCar {
     this.lean = 0;
     this.jerk = 0;
     this.gonged = 0;
+    this.flash = 0; // of a spark at the wire
     this.slipping = false;
     this.bucking = false;
     this.wrecked = null;
@@ -96,7 +97,10 @@ export class ElectricCar {
     this.events = [];
     this.lastNotch = 0;
   }
-  say(type, detail) { if (this.events.length < 200) this.events.push([type, detail]); }
+  say(type, detail) {
+    if (type === "spark") this.flash = max(this.flash, detail);
+    if (this.events.length < 200) this.events.push([type, detail]);
+  }
   take() {
     const { events } = this;
     this.events = [];
@@ -156,6 +160,7 @@ export class ElectricCar {
     while (this.left >= STEP) {
       this.left -= STEP;
       this.clock += STEP;
+      this.flash = max(0, this.flash - STEP * 7);
       this.hands(STEP);
       this.current(STEP);
       this.run(STEP);

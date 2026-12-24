@@ -4,6 +4,7 @@
 import { randomSeries } from "../../evening.js";
 import { both, house, mix, post, railing, rope, spar, toned } from "./kit.js";
 import { wheel } from "./rolling.js";
+import { trolleyCar } from "./electricCar.js";
 
 const { PI, abs, cos, sin } = Math;
 const order = (a, b) => (a < b ? [a, b] : [b, a]);
@@ -185,8 +186,10 @@ export const streetcars = {
   // First at Cherry in 1890, UW boydBraas 4.
   "cable-front": { draw: combination, look: "UW boydBraas 4", long: 9, open: 3.2, wide: 2.2, base: 5, floor: 0.8, wall: 2.1, windows: 6, paint: "cream", panel: "olive", roof: "cream", company: "FRONT STREET CABLE RAILWAY", number: "15" },
   "cable-madison": { draw: combination, look: "UW seattle 175 for the type, colours guessed", long: 9.4, open: 3.4, wide: 2.25, base: 5.2, floor: 0.8, wall: 2.1, windows: 6, paint: "cream", panel: "claret", roof: "cream", company: "MADISON STREET CABLE RY.", line: "MADISON PARK", number: "9" },
-  // No. 8 about 1890, MOHAI imlsmohai 2866.
-  electric: { draw: closed, motor: true, look: "MOHAI imlsmohai 2866", long: 7, body: 4.9, wide: 2.15, base: 1.85, floor: 0.88, wall: 2.05, windows: 6, paint: "ash", panel: "wine", rocker: "cream", roof: "cream", monitor: true, pole: 5.7, company: "SEATTLE ELECTRIC RAILWAY CO.", number: "8", front: "LAKE UNION" },
-  "electric-consolidated": { draw: closed, motor: true, look: "UW seattle 64 and 882", long: 8.4, body: 5, wide: 2.25, base: 2, floor: 0.9, wall: 2.1, windows: 4, paint: "cream", panel: "wine", roof: "cream", monitor: true, vestibule: true, band: "wine", pole: 5.8, line: "SEATTLE CONSOLIDATED STREET RAILWAY COMPANY", number: "27", front: "GREEN LAKE" },
+  // No. 8 about 1890, MOHAI imlsmohai 2866. The colours are guessed from the greys.
+  electric: { draw: trolleyCar, motor: true, look: "MOHAI imlsmohai 2866", long: 7, body: 4.9, wide: 2.15, base: 1.85, floor: 0.88, wall: 1.95, windows: 6, arch: 0.09, paint: "cream", panel: "wine", rocker: "cream", dash: "black", roof: "cream", monitor: true, board: true, pole: 5.8, company: "SEATTLE ELECTRIC RAILWAY CO.", number: "8", front: "LAKE UNION" },
+  // Car No. 1 of the line to Fremont and Green Lake, UW laroche 47. Square windows, a pale dash.
+  "electric-green-lake": { draw: trolleyCar, motor: true, look: "UW laroche 47", long: 7, body: 4.9, wide: 2.15, base: 1.85, floor: 0.88, wall: 1.95, windows: 6, paint: "ash", panel: "wine", rocker: "cream", dash: "cream", dashInk: "#3a2a1c", roof: "cream", monitor: true, pole: 5.8, company: "GREEN LAKE ELECTRIC RAILWAY COMPANY", line: "LAKE UNION FREMONT AND EDGEWATER", number: "1", front: "GREEN LAKE" },
+  "electric-consolidated": { draw: trolleyCar, motor: true, look: "UW seattle 64 and 882", long: 8.4, body: 3.9, wide: 2.25, base: 2, floor: 0.92, wall: 2.05, windows: 4, panes: 6, paint: "ash", panel: "wine", rocker: "cream", roof: "cream", monitor: true, vestibule: true, band: "wine", pole: 5.8, line: "SEATTLE CONSOLIDATED STREET RAILWAY COMPANY", number: "27", front: "GREEN LAKE" },
 };
 for (const spec of Object.values(streetcars)) { spec.far = 520; spec.near = 38; spec.beam = spec.wide; }
