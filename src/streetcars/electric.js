@@ -403,7 +403,9 @@ export class ElectricCar {
       // Take up the weight on the first points, then let the brake off.
       const ready = this.push > needs * 0.9 || needs < 0;
       ctl.brake = max(0, min(1, ctl.brake + dt * (ready ? -1.6 : u < -0.02 ? 1 : 0)));
-      if (man.wait <= 0 && !(ready && this.push > needs * 1.25)) {
+      // A slight fall may not start her by itself.
+      const stuck = needs < 0 && ctl.brake === 0 && this.push < 500;
+      if (man.wait <= 0 && (stuck || !(ready && this.push > needs * 1.25))) {
         ctl.handle = min(POINTS - 1, this.notch + 1);
         man.wait = this.grade > 0.04 ? 0.35 : 0.8;
       }
