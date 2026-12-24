@@ -169,8 +169,8 @@ await check("the steepest grades both ways", () => {
     const { up, down } = steepest(route), car = make({ spec, route }, { let_go: [] });
     for (const [grade, s] of [up, down]) for (const way of [1, -1]) {
       if (abs(grade) < 0.03) continue;
-      // The middle of the train is where it is steepest, but not past an end.
-      const at = min(route.length - 20, max(20, s + (way * car.length) / 2)), what = `${id} ${names[0]} on ${(grade * way * 100).toFixed(0)}% at ${s} m`;
+      // The middle of the train is where it is steepest, but there has to be road ahead to start on.
+      const at = min(route.length - (way > 0 ? 70 : 20), max(way > 0 ? 20 : 70, s + (way * car.length) / 2)), what = `${id} ${names[0]} on ${(grade * way * 100).toFixed(0)}% at ${s} m`;
       // Left alone, and on her brakes without blocks under the wheels.
       car.place(at, way);
       run(car, 30);
