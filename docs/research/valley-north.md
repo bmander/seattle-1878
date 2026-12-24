@@ -17,7 +17,7 @@ The camera is good here. The light road of Eighth Street lies at x 388 from y 16
 
 - The years in which the wood was cleared: 1884.5 on the flat and on Queen Anne Hill, 1885.5 below Capitol Hill. The bound is only that it was done by the summer of 1887.
 - The east edge of the clearing on Capitol Hill.
-- The distance of single firs and of the four cottages, from the ground at their foot. The depth of the cottages and both their years.
+- The distance of single firs, of the thirteen dead trunks and of the four cottages, from the ground at their foot. The depth of the cottages and both their years.
 
 ## The edge of the map of 1888
 
@@ -38,16 +38,6 @@ The map of April 1888 ends near Eighth Street and near Stewart Street. Many reco
 - The wood on the east shoulder of Queen Anne Hill, u 700 to 830, is lower and thinner in the model than in the scan.
 
 BG, BU, BZ, CI and CL look away from this ground. CB and CN have only sky or treetops where it would be. BD and BF, of the early 1890s, show the flat fully open.
-
-## Dead trunks to add
-
-These fourteen trunks are measured in BY. They are not in yards-north.json yet, because `src/later/ground/mesh.js` stops on the sort `snag`: it calls `cos` and `sin` without `Math`. Once that is mended this line can go in.
-
-```json
-{"id": "G-north-snags", "name": "Dead trunks north of Pike Street", "kind": "plants", "sort": "snag", "at": [[403.4, 143.8, 41.1, 0.6], [434.3, 195.6, 28.4, 0.5], [487.9, 246.9, 26.6, 0.6], [439.1, 193.2, 6.2], [442.1, 180.6, 7.2], [864.6, 1053.8, 20.9], [888.2, 985.4, 20.0], [650.8, 476.6, 31.7, 1.1], [654.7, 439.2, 21.2], [550.6, 244.6, 33.6, 0.7], [980.4, 907.5, 36.1], [1053.8, 942.5, 38.3], [593.9, 275.7, 9.1], [369.4, -46.8, 4.1, 0.8]], "built": [null, 1887.85], "start": 1878, "gone": [1883.6, null], "end": 1891, "why": "BY shows these trunks without boughs against the lake and the far shore.", "sources": ["photograph BY"], "guessed": "the depth of each, from the ground at its foot, and both years"}
-```
-
-The firs and low trees that are in the file have another effect. `test/check-ground.mjs`, line 91, counts every yard record with a kind above 3 as a fence, and plants of records have the kinds 10 to 14. It stops with "48 !== 2". With `kind > 3 && kind < 10` the check passes.
 
 ## Lists for seen.json
 
