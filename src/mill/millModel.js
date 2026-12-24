@@ -8,6 +8,7 @@ import { buildSaws } from "./millSaws.js";
 import { buildTimber } from "./timber.js";
 import { buildYard } from "./millYard.js";
 import { plate } from "../machinery/workshop.js";
+import { advance } from "../spare.js";
 // Yesler's mill from the inside, put together from its parts: the lining of the house,
 // the boiler and engines, the saws and what they stand on, and everything of wood that
 // goes through. It is built part by part when somebody first comes near.
@@ -19,7 +20,6 @@ export function millModel(scene, { origin: [x, y], angle }) {
   group.name = "Mill";
   group.position.set(x, FLOOR, -y);
   group.rotation.y = angle;
-  group.userData.mill = true;
   group.updateMatrixWorld(true);
   scene.add(group);
   const kit = {
@@ -68,8 +68,7 @@ export function millModel(scene, { origin: [x, y], angle }) {
       }
       if (built < builders.length) return false;
       shading ??= castShade(group, uniforms.shades.value, moves);
-      const until = performance.now() + ms;
-      do if (shading.next().done) shading = true; while (shading !== true && performance.now() < until);
+      if (advance(shading, performance.now() + ms).done) shading = true;
       return false;
     },
     detail(near) {

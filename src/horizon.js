@@ -296,9 +296,12 @@ function addGrove(scene, material, items, stock, kinds) {
   g.setAttribute("root", new T.InstancedBufferAttribute(new Float32Array(items), 4));
   felling.cards(g, items);
   g.instanceCount = items.length / 4;
-  const box = new T.Box3();
-  for (let i = 0; i < items.length; i += 4) box.expandByPoint(new T.Vector3().fromArray(items, i));
-  g.boundingSphere = box.expandByScalar(55).getBoundingSphere(new T.Sphere());
+  g.boundingBox = new T.Box3();
+  for (let i = 0; i < items.length; i += 4) {
+    const [x, y, z, h] = [0, 1, 2, 3].map((k) => items[i + k]);
+    g.boundingBox.expandByPoint(new T.Vector3(x - h, y, z - h)).expandByPoint(new T.Vector3(x + h, y + h, z + h));
+  }
+  g.boundingSphere = g.boundingBox.getBoundingSphere(new T.Sphere());
   const o = new T.Mesh(g, material);
   o.name = "Fir cover";
   o.renderOrder = 2;

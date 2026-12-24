@@ -8,12 +8,14 @@ import { horizon, wharfSkyline } from "./horizon.js";
 import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";
 import { clearing, trench } from "./clearing.js";
+import { depthFirst } from "./depthFirst.js";
 import * as T from "three";
 import { gunzipSync } from "fflate";
 import { vertex, fragment, finish } from "./shaders.js";
 import { felling, lives } from "./lives.js";
 import { sunTrail } from "./sunTrail.js";
 import { when } from "./time.js";
+import { off } from "./switches.js";
 
 export const world = ([x, y, z]) => new T.Vector3(x, z, -y);
 function batch(pos, attrs, indices, material, owners) {
@@ -204,7 +206,9 @@ function timber(rows, material, scene) {
     }
   }
   if (!pos.length) return;
-  const mesh = batch(new Float32Array(pos), new Uint8Array(colors), null, material, new Uint16Array(pos.length / 3).fill(lives.number("stumps")));
+  // With an index chunks.js can divide them.
+  const index = Uint32Array.from({ length: pos.length / 3 }, (_, i) => i);
+  const mesh = batch(new Float32Array(pos), new Uint8Array(colors), index, material, new Uint16Array(index.length).fill(lives.number("stumps")));
   mesh.name = "Stumps and logs";
   scene.add(mesh);
 }
@@ -305,7 +309,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   felling.load(city);
   const renderer = new T.WebGLRenderer({
     canvas,
-    powerPreference: "low-power",
+    powerPreference: off("chip") ? "low-power" : "high-performance",
     alpha: false,
     antialias: false,
   });
@@ -327,6 +331,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   const material = new T.ShaderMaterial({
     vertexShader: vertex,
     fragmentShader: fragment,
+    defines: off("shader") ? { THOROUGH: 1 } : {},
     uniforms: {
       ...headlamp,
       ...lives.uniforms,
@@ -378,10 +383,17 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   scene.add(...cover);
   terrain.outland = ground;
   const thicket = nearWood(stock, stand, material, scene);
+  const depths = off("depth") ? null : depthFirst(scene, material);
   let shared = false;
   function renderWorld(eye) {
+    // Three.js blends the samples of the edges at the end of every pass. Only the last needs it.
+    const surface = renderer.getRenderTarget(), { samples } = surface;
+    if (!off("samples")) surface.samples = 0;
     landscape(renderer, eye, shared);
     renderer.autoClear = false;
+    // The mirror of the bay is too small to gain by it.
+    if (eye === camera) depths?.(renderer, eye);
+    surface.samples = samples;
     renderer.render(scene, eye);
     renderer.autoClear = true;
   }
@@ -439,10 +451,14 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     const tideScale = Math.min(0.54, Math.sqrt((software ? 64000 : 225000) / (X * Y)));
     tide.setSize(Math.ceil(X * tideScale), Math.ceil(Y * tideScale));
     camera.aspect = ar;
-    const ratio = Math.min(1, Math.sqrt((software ? 137000 : 510000) / (X * Y)));
-    motionTarget.setSize(Math.ceil(X * ratio), Math.ceil(Y * ratio));
     uniforms.pixel.value.set(1 / X, 1 / Y);
   }
+  // The picture in motion, or a share of its area when the frames run late. See pace.js.
+  function sizeMotion(share) {
+    const { width: X, height: Y } = target, ratio = Math.min(1, Math.sqrt(((software ? 137000 : 510000) * share) / (X * Y)));
+    motionTarget.setSize(Math.ceil(X * ratio), Math.ceil(Y * ratio));
+  }
+  // moving: false, or true, or the share of the usual size in motion.
   function draw(pose, effect, moving = false, flight = null, cameras = null) {
     // Scale the automatic walking lens, including the Denny Hill transition.
     // Survey frames use their own calibrated projection and crop.
@@ -531,6 +547,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     view.later?.update?.(pose, camera);
     // Leave the still picture at its full sharpness, as long as it is bent.
     const surface = moving && (software || !uniforms.bend.value) ? motionTarget : target;
+    if (moving) sizeMotion(+moving);
     uniforms.capture.value = surface.texture;
     uniforms.shadeContacts.value = !moving;
     uniforms.sceneDepth.value = moving ? null : target.depthTexture;
@@ -567,6 +584,25 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     renderer.setRenderTarget(null);
     renderer.render(pass, screen);
   }
+  // Sends all shaders to the graphics card ahead of time. Otherwise each is made when its
+  // first mesh comes into view, and the walk stands still meanwhile.
+  // Materials that no mesh has yet come as a list.
+  function prepare(more = []) {
+    // The town has many meshes of one material, and one of them will do.
+    const looks = new Set(), all = new T.Scene();
+    for (const world of [far, scene]) world.traverse((mesh) => {
+      const own = [mesh.material ?? []].flat();
+      if (own.every((look) => looks.has(look))) return;
+      own.forEach((look) => looks.add(look));
+      all.children.push(Object.create(mesh, { children: { value: [] } }));
+    });
+    const none = new T.BufferGeometry();
+    for (const look of more) all.children.push(new T.Mesh(none, look));
+    // The kind of surface is a part of the program.
+    renderer.setRenderTarget(target);
+    renderer.compile(all, camera);
+    renderer.setRenderTarget(null);
+  }
   // The lamp of the engine in use: a point and a direction in the scene. None puts it out.
   // Without it the town keeps its old program, and so the same picture to the last bit.
   function headlight(at, way, power = 1) {
@@ -581,6 +617,6 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   }
   // The buildings of data/later/index.js join as view.later once they are made.
   // felling.add takes a rule for trees that later buildings and clearings remove.
-  const view = { fell: felling.add, headlight, material, poses, draw, develop, resize, scene, far, camera, renderer, terrain, software, later: null };
+  const view = { fell: felling.add, headlight, material, poses, draw, develop, prepare, resize, scene, far, camera, renderer, terrain, software, later: null };
   return view;
 }
