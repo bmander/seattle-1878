@@ -4,7 +4,9 @@ import {
   cpSync,
   existsSync,
   mkdirSync as mkdir,
+  readdirSync,
   readFileSync as read,
+  statSync,
   writeFileSync as write,
 } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -18,6 +20,19 @@ import { projectPoint } from "./src/survey/photoGeometry.js";
 import { chapters, titles } from "./src/survey/chapters.js";
 import { pack as packGround } from "./src/later/ground/bake.js";
 import { gather, landmarks, modelNames, packed } from "./src/later/bundle.mjs";
+
+// The baked town is not in the repository, so it can be missing, or older than what it is made of.
+const baked = "public/coast/index.gz";
+if (!existsSync(baked)) {
+  console.error("public/coast/ is empty. Bake the town first, which takes about three minutes:\n  pip install -r requirements.txt\n  python3 -m seattle.town");
+  process.exit(1);
+}
+const age = (file) => statSync(file).mtimeMs;
+const [newest] = ["seattle", "data"]
+  .flatMap((folder) => readdirSync(folder, { recursive: true }).map((f) => folder + "/" + f))
+  .filter((f) => /\.(py|json)$/.test(f) && !/^seattle\/(blender|fits|studies|tools)\//.test(f))
+  .sort((a, b) => age(b) - age(a));
+if (age(newest) > age(baked)) console.warn(`${newest} is newer than the baked town. If it changes the town of 1878, run python3 -m seattle.town.`);
 
 const dir = "dist/";
 mkdir(dir, { recursive: true });

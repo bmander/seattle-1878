@@ -1,7 +1,8 @@
 """A slope map of the town's ground, to find banks and bumps that no source has.
 
     python3 -m seattle.tools.slopes                      build/slopes.png and a table of the streets
-    python3 -m seattle.tools.slopes --before HEAD        two maps, the ground of that commit on the left
+    python3 -m seattle.tools.slopes --before OLD.gz      two maps, on the left the ground of a copy of
+                                                         public/coast/index.gz made before the change
     python3 -m seattle.tools.slopes --area -140 155 -740 -380
 
 The map is shaded by steepness, with contours every 2 m above the zero of the Sanborn
@@ -13,7 +14,6 @@ the largest change of grade from one stretch to the next. A graded street has a 
 import argparse
 import gzip
 import json
-import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -104,11 +104,11 @@ def draw(maps, area, path):
 
 if __name__ == '__main__':
     say = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    say.add_argument('--before', metavar='COMMIT')
+    say.add_argument('--before', type=Path, metavar='INDEX')
     say.add_argument('--area', nargs=4, type=float, default=[-325, 155, -870, -300], metavar=('WEST', 'EAST', 'SOUTH', 'NORTH'))
     say.add_argument('--out', type=Path, default=BUILD/'slopes.png')
     q = say.parse_args()
     new = ground((ROOT/BAKE).read_bytes())
-    old = ground(subprocess.run(['git', 'show', f'{q.before}:{BAKE}'], capture_output=True, check=True).stdout) if q.before else None
+    old = ground(q.before.read_bytes()) if q.before else None
     table(old, new)
     draw(([(f'Before ({q.before})', old)] if old else [])+[('Now' if old else 'Slope of the ground', new)], q.area, q.out)
