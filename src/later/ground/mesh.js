@@ -400,7 +400,7 @@ export function* steps(square, plan) {
     const keep = (c, o) => (hand > 0 ? max(o, -half(c)) : hand < 0 ? min(o, half(c)) : o), room = hand ? min(half(a), half(b)) : 9;
     const lines = [-wide / 2, wide / 2].filter((o) => o * hand >= 0 || room > wide / 2);
     for (const { start, end, found } of plan.phases(m[0], m[1], max(track.start, FROM), track.end, (z) => z.kind === "road" || z.kind === "deck" || z.kind === "cross")) {
-      const paved = found && !["walk", "track", "fill", "yard"].includes(found.zone.kind) && (own === null || abs(found.z - own) < 0.8);
+      const paved = found && !["walk", "track", "fill", "yard", "bank"].includes(found.zone.kind) && (own === null || abs(found.z - own) < 0.8);
       if (paved) {
         // Rails in the street, with planks between them.
         const w = wide / 2 + 0.42, corners = [across(a, keep(a, -w)), across(b, keep(b, -w)), across(b, keep(b, w)), across(a, keep(a, w))];
