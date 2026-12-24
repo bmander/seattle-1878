@@ -5,8 +5,8 @@ import { clamp } from "../maths.js";
 // looks. The rope of its track always runs the way that it looks.
 //
 // The Seattle lines had single-jaw side grips, worked by a lever on a quadrant. Weights,
-// forces, the speed of the rope and the brakes are estimates after common practice of
-// about 1890. docs/research/street-railways.md has what the sources say.
+// forces and the brakes are estimates after common practice of about 1890, and so is the
+// speed of the rope where the record of the line calls it guessed. docs/research/street-railways.md has what the sources say.
 const { abs, exp, max, min, sign, sqrt } = Math;
 const g = 9.81;
 const STEP = 1 / 120;
@@ -35,10 +35,11 @@ export const wrecks = {
   hit: ["A collision", "She ran into what stood ahead on the track. Let go of the rope a long way out, and have the brakes on before you need them."],
 };
 
+// Whoever drags a lever with the hand draws it back toward the eye.
 export const controls = (spec) => [
-  { id: "grip", name: "Grip lever", keys: ["↑", "↓"], kind: "slide", range: [0, 1], rate: 0.45, does: "Right forward the jaws are open and the rope falls out. A little back they hold it loosely. Farther back they squeeze it, and the rope takes the car along." },
-  { id: "wheel", name: "Wheel brake", keys: ["B", "V"], kind: "slide", range: [0, 1], rate: 0.9, does: "Presses iron shoes on the wheels of this car. B puts it on, V takes it off." },
-  { id: "track", name: "Track brake", keys: ["→", "←"], kind: "slide", range: [0, 1], rate: 0.9, does: "Presses blocks of pine on the rails, for the steep hills. The blocks smoke and lose their hold if you drag them for long." },
+  { id: "grip", name: "Grip lever", keys: ["↑", "↓"], kind: "slide", drag: [0, 1], range: [0, 1], rate: 0.45, does: "Right forward the jaws are open and the rope falls out. A little back they hold it loosely. Farther back they squeeze it, and the rope takes the car along." },
+  { id: "wheel", name: "Wheel brake", keys: ["B", "V"], kind: "slide", drag: [0, 1], range: [0, 1], rate: 0.9, does: "Presses iron shoes on the wheels of this car. B puts it on, V takes it off." },
+  { id: "track", name: "Track brake", keys: ["→", "←"], kind: "slide", drag: [0, 1], range: [0, 1], rate: 0.9, does: "Presses blocks of pine on the rails, for the steep hills. The blocks smoke and lose their hold if you drag them for long." },
   ...(spec.cable?.slot_brake ? [{ id: "slot", name: "Slot brake", keys: ["K"], kind: "press", does: "Drives an iron wedge into the slot. It stops her at once, and stays there. For the last need only." }] : []),
   { id: "gong", name: "Gong", keys: ["Space"], kind: "press", does: "One stroke. Two before you start, and at every crossing." },
   { id: "rear", name: "Conductor’s brake", keys: ["1"], kind: "switch", does: "One pull on the bell cord and the conductor winds on the brake behind. Two, and it comes off." },
@@ -46,7 +47,7 @@ export const controls = (spec) => [
   { id: "hook", name: "Lift the rope", keys: ["T"], kind: "press", apart: true, does: "The conductor lifts the rope into the open jaws with a hook. Only at a stand." },
   { id: "push", name: "Push her", keys: ["P"], kind: "press", apart: true, does: "The crew and some passengers put their shoulders to her, where she stands without a rope. On a climb a team of horses helps them." },
   { id: "halt", name: "Stop the rope", keys: ["2"], kind: "switch", apart: true, does: "The conductor signals the power house. It takes a quarter of a minute, and stops every car on this rope." },
-  { id: "turn", name: "Turn round", keys: ["R"], kind: "press", apart: true, does: turns(spec) === "table" ? "At the end of the line. The crew walks the car round on the turntable." : "At the end of the line. You go to the levers of the other end." },
+  ...(spec.line?.loop ? [] : [{ id: "turn", name: "Turn round", keys: ["R"], kind: "press", apart: true, does: turns(spec) === "table" ? "At the end of the line. The crew walks the car round on the turntable." : "At the end of the line. You go to the levers of the other end." }]),
   { id: "manual", name: "Rule book", keys: ["U"], kind: "press", head: true, does: "Lies on the bench beside you." },
   { id: "leave", name: "Step down", keys: ["E"], kind: "press", apart: true, head: true, does: "Only at a stand." },
 ];
@@ -64,7 +65,6 @@ export class CableCar {
     this.spec = spec;
     this.route = route;
     const own = spec.cable ?? {};
-    this.speed = own.speed ?? 4;
     this.strokes = 0; // of the gong, for the foot that one sees
     this.cars = spec.cars.map((c, i) => ({ long: c.long, gap: i ? spec.cars[i - 1].gap ?? 0.7 : 0, mass: c.mass ?? weigh(c) }));
     let back = 0;
@@ -83,13 +83,15 @@ export class CableCar {
       const { s, off } = route.nearest(x, y);
       return off < 40 && { from: s - long / 2, to: s + long / 2 };
     }).filter(Boolean).sort((a, b) => a.from - b.from);
+    // One rope after another as one goes out, each with its own speed and the metres where it ends.
+    this.ropes = (own.speeds ?? [[null, own.speed ?? 4]]).map(([at, speed]) => ({ to: at ? route.nearest(...at).s : Infinity, speed }));
     this.bounds = route.loop ? [-Infinity, Infinity] : [0, route.length];
     this.place(route.loop ? 0 : this.length + 1, 1);
   }
   place(s, way = 1) {
     this.ctl = fresh();
     Object.assign(this, {
-      s, way, v: 0, rope: this.speed, caught: false, locked: false, bite: 0, heat: 0, wear: 0.1, fray: 0, strand: false,
+      s, way, v: 0, turning: 1, caught: false, locked: false, bite: 0, heat: 0, wear: 0.1, fray: 0, strand: false,
       wood: 0, rear: 1, chocks: true, hooking: 0, pushing: 0, freeing: 0, wedged: false, wrecked: null,
       slide: 0, jerk: 0, jolted: 0, lean: 0, still: true, travelled: 0, clock: 0, left: 0, events: [], hand: null,
     });
@@ -99,10 +101,16 @@ export class CableCar {
   take() { const { events } = this; this.events = []; return events; }
 
   get gripAt() { return this.s - this.way * this.gripBack; }
+  // The rope under the grip: how fast it runs when it runs, and how fast it runs now.
+  get speed() {
+    const { route, gripAt } = this, s = route.loop ? route.wrap(gripAt) : gripAt;
+    return this.ropes.find((r) => s <= r.to)?.speed ?? this.ropes.at(-1).speed;
+  }
+  get rope() { return this.speed * this.turning; }
   get slip() { return this.rope * this.way - this.v; }
   get slipping() { return this.caught && !this.locked && this.bite > BITE + 0.02 && abs(this.slip) > 0.05; }
   get moving() { return abs(this.v) > 0.01; }
-  get busy() { return !this.still || this.ctl.halt || this.rope < this.speed || !this.wrecked && (this.hooking > 0 || this.pushing > 0 || this.freeing > 0 || this.caught && this.bite > BITE); }
+  get busy() { return !this.still || this.ctl.halt || this.turning < 1 || !this.wrecked && (this.hooking > 0 || this.pushing > 0 || this.freeing > 0 || this.caught && this.bite > BITE); }
   // Middle of each car, the front one first.
   places() { return this.cars.map((c) => this.s - this.way * c.back); }
   // Rise per metre the way that she looks.
@@ -207,8 +215,8 @@ export class CableCar {
     if (ctl.halt !== this.asked) this.waiting = ctl.halt ? 9 : 5;
     this.asked = ctl.halt;
     this.waiting = max(0, (this.waiting ?? 0) - dt);
-    if (!this.waiting) this.rope = clamp(this.rope + (ctl.halt ? -0.6 : 0.4) * dt, 0, this.speed);
-    if (this.strand && this.rope === 0) {
+    if (!this.waiting) this.turning = clamp(this.turning + (ctl.halt ? -0.15 : 0.1) * dt);
+    if (this.strand && !this.turning) {
       this.freeing += dt;
       if (this.freeing > 8) {
         this.strand = false;
@@ -331,7 +339,7 @@ export class CableCar {
     // Whatever slips gets hot. Some of it stays in the dies, the rope carries off the rest.
     const rub = hold && !this.locked ? hold * RUB * abs(line - this.v) : 0;
     this.slide = rub;
-    this.heat = max(0, this.heat + dt * ((0.6 * rub) / 2600 - this.heat * (0.012 + 0.02 * (this.caught ? this.rope / this.speed : 0))));
+    this.heat = max(0, this.heat + dt * ((0.6 * rub) / 2600 - this.heat * (0.012 + 0.02 * (this.caught ? this.turning : 0))));
     this.wear = min(1, this.wear + (dt * rub * (1 + (this.heat / 200) ** 3)) / 2.4e8);
     if (rub && this.heat > SCORCH && !this.wrecked) {
       this.fray += dt / 16;
@@ -390,16 +398,21 @@ export class CableCar {
     if (!gap.end && room > gap.far - 3 && room < over && gap.far > 2) room = gap.far - 3;
     this.chocks = room < 0.7 && this.still;
     const drag = M * g * 0.01, need = (v * v) / (2 * max(0.05, room));
+    // What all the brakes together can do on this hill, and from where they have to begin.
+    const front = this.cars[0].mass * g, most = (WOOD * PRESS + RAIL * (1 - PRESS)) * front + RAIL * 0.95 * (M * g - front) - pull + drag;
+    // Up a hill she stops by herself. Whoever has begun goes through with it.
+    const begin = max(clamp((0.6 * most) / M, 0.15, 0.75), (0.95 * (drag - pull)) / M) * (h.stopping ? 0.5 : 1);
+    h.stopping = room < 0.7 || room < 90 && need > begin;
     const ease = (id, to, rate = 1.4) => { ctl[id] += clamp(to - ctl[id], -rate * dt, rate * dt); };
     // Brakes for a force: the wheels first, then the blocks, and the conductor with them.
     const brake = (force) => {
       const { cars: [head] } = this, W = head.mass * g, own = RAIL * W * 0.9, rest = this.mass * g - W;
       const track = clamp((force - own * 0.7 - rest * 0.1) / ((WOOD - RAIL) * PRESS * W));
-      ctl.rear = force > own || room < 1.5;
+      ctl.rear = force > own || room < 1.5 && (force > 0 || v < 0.3);
       ease("wheel", force <= 0 ? 0 : clamp(force / own), 3);
       ease("track", force <= 0 ? 0 : track, 3);
     };
-    if (room < 0.7 || room < 40 && need > 0.75) {
+    if (h.stopping) {
       // Bring her to a stand there. The rope stays loose in the jaws, unless it ends here.
       ctl.grip = this.caught && !(gap.end && gap.far < 3) ? min(ctl.grip, FREE) : 0;
       if (room < 0.7 && v < 0.1) { ctl.rear = true; ease("wheel", 1, 2); ease("track", 1, 2); }
@@ -409,9 +422,9 @@ export class CableCar {
     if (gap.far < max(1.2, v * 0.6) + 0.6) {
       // No rope here. Lever forward and over it on her way.
       ctl.grip = 0;
-      const most = this.speed * 1.05;
+      const fast = this.speed * 1.05;
       if (v < 0.9) { this.pushing = max(this.pushing, 1); brake(0); }
-      else brake(v > most ? pull + M * (v - most) : 0);
+      else brake(v > fast ? pull + M * (v - fast) : 0);
       return;
     }
     if (!this.caught) {
@@ -436,16 +449,17 @@ export class CableCar {
       ease("grip", this.lever(turn / RUB), 0.8);
       brake(this.hold() * RUB + pull < drag && v < 0.3 ? -pull + drag : 0);
     } else {
-      // The hill alone starts her.
+      // The hill alone starts her. If she still stands, the brakes come off farther.
+      h.calm = v < 0.3 ? h.calm + dt * 0.25 : max(0, h.calm - dt * 0.25);
       ease("grip", FREE, 1);
-      brake(pull - drag - M * 0.7);
+      brake((pull - drag - M * 0.7) * max(0, 1 - h.calm));
     }
   }
 
   gauges() {
     const gap = this.nextGap(), slope = this.climb, { heat } = this;
     return [
-      ["speed", "Speed, by eye", abs(this.v) < 0.05 ? "standing" : `${abs(this.v * MPH).toFixed(1)} mph`],
+      ["speed", "Speed, by eye", abs(this.v) < 0.05 ? "standing" : `${abs(this.v * MPH).toFixed(1)} mph${this.v * this.way < 0 ? " back" : ""}`],
       ["rope", "Rope", this.strand ? "caught!" : this.rope < 0.05 ? "stopped" : !this.caught ? "in the slot" : this.locked ? "held" : this.bite > BITE + 0.02 ? "slipping" : "loose"],
       ["dies", "Grip dies", heat < 60 ? (this.wear > 0.75 ? "worn" : "cool") : heat < 180 ? "warm" : heat < SCORCH ? "hot" : "smoking"],
       ["rear", "Brake behind", abs(this.rear - (this.ctl.rear ? 1 : 0)) > 0.05 ? (this.ctl.rear ? "winding on" : "letting off") : this.rear > 0.5 ? "on" : "off"],
