@@ -870,11 +870,12 @@ export class Kit {
       if (rails) for (const o of [-h, h]) this.fine(() => this.screen(at(0, o), at(l, o), 1, "rail", "weathered"));
     }
   }
-  letters(text, a, b, z, high, { ink = "black", board, font = 0, out = 0.05, fill = 0.94 } = {}) {
+  letters(text, a, b, z, high, { ink = "black", board, font = 0, out = 0.05, fill = 0.94, down } = {}) {
     if (!this.on) return;
-    const chars = plainText(text), l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    // down: the line runs down the wall for so many metres from z, heads towards b.
+    const chars = plainText(text), l = down ?? Math.hypot(b[0] - a[0], b[1] - a[1]);
     const cells = chars.map((c) => glyph(c, font)), whole = cells.reduce((s, c) => s + c.wide, 0) * high;
-    const squeeze = Math.min(1, (l * fill) / whole), p = this.onWall(a, b, z);
+    const squeeze = Math.min(1, (l * fill) / whole), q = this.onWall(a, b, z), p = down ? (x, y, o) => q(y, -x, o) : q;
     const k = this.skin({ ...PLAIN, on: "letters", paint: board ?? "cream", trim: ink });
     const cell = (x0, x1, [l0, l1, m0, m1]) => {
       const i = this.sink.count;
