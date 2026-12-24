@@ -46,9 +46,6 @@ tall front on the other side, and beside it a second front of the same shape, 60
 
 ## Not there in the summer of 1887
 
-- **1200 and 1208 Sixth, UN0559 and UN0551.** They are on the map of April 1888 and would stand
-  in front of 601 University. BY shows its roof down to the eave and the wall below. Both have a
-  guessed start at the end of 1887.
 - **The livery stable on Eighth, UN0310.** Its ground is open brush. It has a guessed start in 1889.
 
 ## On the picture and not in the traced map
@@ -74,6 +71,10 @@ tall front on the other side, and beside it a second front of the same shape, 60
 
 ## Open
 
+- 1200 and 1208 Sixth, UN0559 and UN0551. CN shows gabled houses at their places, at u 680-703 and
+  u 647-675. In BY they do not show clearly. The pale roof at u 187-216, v 300-331 ends on the right
+  where 601 University should, at u 215, and not where 1208 should, at u 247. But 1208 would stand in
+  front of it. So the place of 1208, or what the pale roof is, is not settled.
 - 1212 Sixth, S1260, and 608 Union, S1232, are still drawn as in 1878. BY has a ridge from west to
   east on both, at 11.5 and -6.8.
 - 1313 Seventh, S1257, has its ridge at 0.0 and an eave at or below -3.3.
@@ -86,11 +87,11 @@ tall front on the other side, and beside it a second front of the same shape, 60
 There: UN0136, UN0266, UN0267, UN0270, UN0272, UN0276, UN0278, UN0280, UN0283, UN0289, UN0301, UN0302,
 UN0388, UN0413, UN0419, UN0550, UN0553, UN0554, UN0871, UN0872, UN0873, S1232, S1257, S1260.
 
-Not yet: UN0310, UN0551, UN0559.
+Not yet: UN0310.
 
 Gone: S1245, S1247.
 
-For CN, there: UN0266, UN0272, UN0278.
+For CN, there: UN0266, UN0272, UN0278, UN0551, UN0559.
 
 Without these lists the years drawn for UN0136, UN0267 and UN0388 fall just after the date of
 BY, and UN0266 and UN0272 after that of CN. With them, all the houses above stand in 1887.5, and `photo_dates check` finds no conflict.
