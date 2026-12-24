@@ -165,25 +165,26 @@ const says = {
     const [a, b, thick] = clear(t.poly), room = floor((b - a) / inch + 0.3);
     if (t.plain) return "This one is square already. It goes straight on.";
     if (!yard.gap(t)) return refusals.ahead;
-    const fits = abs(thick / inch - order.thick) < 0.3 && room >= order.wide;
-    if (fits && ctl.width !== order.wide) return `There are ${room} inches without bark. The order wants ${size(order)}. ${either("width")}`;
+    const fits = mill.fits(thick / inch, room);
+    if (fits && ctl.width !== fits.wide) return `There are ${room} inches without bark. The ${fits === order ? "order" : "bill"} wants ${size(fits)}. ${either("width")}`;
     if (ctl.width > room) return `Only ${room} inches of it are without bark. Set the saws closer. ${either("width")}`;
     if (!fits && ctl.width <= room - 3) return `There are ${room} inches without bark. Set the saws wider. ${either("width")}`;
     return `Drop the feed rolls on the board. ${by("edge")}`;
   },
   trim(mill) {
-    const { yard, line, ctl, order } = mill, t = yard.trimming;
+    const { yard, line, ctl } = mill, t = yard.trimming;
     if (line.ratio < 0.5) return refusals.still;
     if (!t) return "No board is waiting. The next one comes from the edger.";
     if (!t.rests || yard.swing.out > 0.03) return "";
     if (t.stage === "square") return `Square the end. Pull the saw across. ${by("pull")}`;
     if (t.stage === "length") return `Now cut it to length. ${by("pull")}`;
     if (!t.squared) return `Run the board on to the saw. ${by("run")}`;
-    const have = t.long / foot + 0.03, whole = 2 * floor(have / 2), same = abs((t.wide ?? round(breadth(t) / inch)) - order.wide) < 0.1 && abs(t.deep / inch - order.thick) < 0.3;
-    if (order.dressed && !ctl.dress && same) return `The order wants dressed boards. Send them through the planer. ${by("dress")}`;
-    if (same && have >= order.long && ctl.length !== order.long) return `The order wants ${order.long} feet. Move the stop. ${either("length")}`;
+    const have = t.long / foot + 0.03, whole = 2 * floor(have / 2), wide = t.wide ?? round(breadth(t) / inch), order = mill.fits(t.deep / inch, wide, have);
+    if (mill.order.dressed && !ctl.dress && abs(wide - mill.order.wide) < 0.1 && abs(t.deep / inch - mill.order.thick) < 0.3) return `The order wants dressed boards. Send them through the planer. ${by("dress")}`;
+    if (mill.bill && ctl.dress && !mill.order.dressed) return `The bill wants this size rough. Let the boards pass by the planer. ${by("dress")}`;
+    if (order && ctl.length !== order.long) return `The ${order === mill.order ? "order" : "bill"} wants ${order.long} feet. Move the stop. ${either("length")}`;
     if (ctl.length > have) return `The board is only ${whole} feet long. Move the stop. ${either("length")}`;
-    if (!(same && have >= order.long) && ctl.length < whole && whole - ctl.length < 8) return `The board makes ${whole} feet. Move the stop. ${either("length")}`;
+    if (!order && ctl.length < whole && whole - ctl.length < 8) return `The board makes ${whole} feet. Move the stop. ${either("length")}`;
     return `Run the board on to the stop. ${by("run")}`;
   },
 };

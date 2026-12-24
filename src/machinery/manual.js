@@ -489,6 +489,9 @@ function build() {
     if (e.target.closest(".back")) return turn(-1);
     if (e.target.closest(".on")) return turn(1);
     if (e.target.closest(".contents-key")) return show(0);
+    // What a paper offers to do. The book itself says what that means.
+    const deed = e.target.closest("[data-act]");
+    if (deed) return shown.act?.(deed.dataset.act);
     const page = e.target.closest("[data-page]");
     if (page) show(pages.findIndex((p) => p.id === page.dataset.page));
   });
@@ -545,9 +548,10 @@ export function openManual(spec, { line, yard, onClose }) {
 }
 export function openBook(book, onClose) {
   if (!dialog) build();
-  if (shown?.key !== book.key) {
+  // A fresh one is written anew whenever it is opened.
+  if (shown?.key !== book.key || book.fresh) {
     shown = book;
-    if (!bound.has(book.key)) bound.set(book.key, book.pages());
+    if (book.fresh || !bound.has(book.key)) bound.set(book.key, book.pages());
     pages = bound.get(book.key);
     dialog.style.setProperty("--cloth", book.cloth);
     find("#manualName").textContent = book.title;

@@ -64,6 +64,7 @@ export const millControls = {
 // At every place.
 export const everywhere = [
   { id: "manual", name: "Mill book", keys: ["U"], kind: "press", head: true, apart: true, does: "What a hand in this mill has to know." },
+  { id: "bill", name: "House order", keys: ["P"], kind: "press", head: true, apart: true, does: "A bill of lumber for a whole house. Take it, and the mill saws it size by size." },
   { id: "crew", name: "Crew", keys: ["Y"], kind: "switch", apart: true, does: "The hand who has this place works it until you touch something. Give it back whenever you like." },
   { id: "leave", name: "Step away", keys: ["E"], kind: "press", apart: true, head: true, does: "Back to walking. The crew takes over." },
 ];

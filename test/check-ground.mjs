@@ -7,14 +7,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import zlib from "node:zlib";
-import * as T from "three";
-import { beacon } from "../src/beacon.js";
-import { extend } from "../src/city.js";
 import { felled } from "../src/clearing.js";
-import { nearRelief } from "../src/horizon.js";
-import { outland } from "../src/outland.js";
-import { decode } from "../src/scene.js";
-import { makeTerrain } from "../src/terrain.js";
 import { base, SEA } from "../src/later/ground/base.js";
 import { pack } from "../src/later/ground/bake.js";
 import { holds, area, split, carve } from "../src/later/ground/clip.js";
@@ -22,19 +15,7 @@ import { build, squares } from "../src/later/ground/mesh.js";
 import { unpack } from "../src/later/ground/pack.js";
 import { FROM, SQUARE, parts, plan as draw } from "../src/later/ground/plan.js";
 import { walk } from "../src/later/ground/walk.js";
-
-const gunzip = (path) => {
-  const data = fs.readFileSync(path);
-  return new Uint8Array(data[0] === 31 ? zlib.gunzipSync(data) : data);
-};
-export function town1878() {
-  const bytes = gunzip("public/grounds.bin"), meta = JSON.parse(new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(10)))), scene = new T.Scene();
-  decode(bytes, meta, scene, new T.MeshBasicMaterial());
-  const city = JSON.parse(new TextDecoder().decode(gunzip("public/coast/index.gz")));
-  const slope = beacon(gunzip("public/distance/beacon.gz"), new T.Scene(), "").ground;
-  const outer = outland(nearRelief(gunzip("public/distance/shore.gz"), city), slope, city);
-  return { city, town: extend(Object.assign(makeTerrain(scene.getObjectByName("land"), meta.trees), { outland: outer }), city) };
-}
+import { town1878 } from "./town1878.mjs";
 
 // Convex pieces.
 {
