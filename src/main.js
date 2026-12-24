@@ -25,6 +25,7 @@ import { plume } from "./smoke.js";
 import { soundControls } from "./sound.js";
 import { spotList } from "./survey/spotList.js";
 import { surveyUI } from "./survey/survey.js";
+import { sunTrail } from "./sunTrail.js";
 import { WALK, alive, evening, when } from "./time.js";
 import { timeline } from "./timeline.js";
 import { parseView, viewHash, viewZoom } from "./viewHash.js";
@@ -250,6 +251,7 @@ function frame(now) {
   if ($("atlas").open || $("spotList").open) {last=now; railway.step(0, now); tramway?.step(0, now); sawmill.step(0, now); requestAnimationFrame(frame); return;}
   const dt = clamp((now - last) * 0.001, 0, 0.35);
   last = now;
+  if (sunTrail.step(dt)) invalidate();
   if (opening) {
     if (opening.stands) years.run(dt);
     const passing = viewer.software && opening.stands && changed;

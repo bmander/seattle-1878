@@ -5,12 +5,13 @@ import { bounds as reach, growth, mask } from "./outskirts.js";
 import { clearing, cut, ditch, levelled, ROT, trench } from "./clearing.js";
 import { beam, headlamp } from "./headlamp.js";
 import { lakeAt, lakes } from "./lakes.js";
+import { sunTrail, sunTrailGLSL } from "./sunTrail.js";
 import { outland, rim, stitch, unpackRelief } from "./outland.js";
 // World-space backdrop. The distance pass has its own depth buffer range so
 // a ridge a hundred kilometres away doesn't cost precision on a nearby window.
 import * as T from "three";
 
-const cloud = `
+const cloud = sunTrailGLSL + `
 uniform sampler2D clouds;
 const float PI=3.14159265359;
 float west(vec3 v){return dot(normalize(v.xz+vec2(.00001)),vec2(-.84339,-.53730));}
@@ -24,7 +25,13 @@ vec3 skyAt(vec3 v) {
   vec2 uv=vec2(u,clamp(t,.002,.995));
   vec2 dx=dFdx(uv),dy=dFdy(uv);
   dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);
-  float l=textureGrad(clouds,uv,dx,dy).r*8.226-3.;
+  float l=textureGrad(clouds,uv,dx,dy).r;
+  if(exposed){
+    // The clouds are drawn out along the wind.
+    l=0.;
+    for(int i=0;i<9;i++){float k=(float(i)-4.)*.011*rush;l+=textureLod(clouds,uv+vec2(k,k*.25),rush*1.5).r/9.;}
+  }
+  l=l*8.226-3.;
   float dusk=pow(max(0.,west(v)),4.);
   float band=exp(-h*6.);
   vec3 low=mix(vec3(.756,.794,.887),vec3(.858,.818,.814),dusk);
@@ -33,6 +40,11 @@ vec3 skyAt(vec3 v) {
   float intensity=tanh((l-.15)*.825);
   col+=intensity*vec3(.146,.135,.119)*(.94-.42*band);
   col+=vec3(.058,.023,-.012)*band*dusk*max(0.,intensity);
+  // Days and nights that run together leave a deep blue.
+  if(exposed){
+    vec3 deep=mix(vec3(.1,.17,.4),vec3(.4,.45,.63),exp(-h*4.2));
+    col=mix(col,deep+.35*(col-.55)*vec3(.9,.9,.8),rush*.72);
+  }
   return col;
 }
 `;
@@ -475,7 +487,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     camera = new T.PerspectiveCamera();
   probe.wrapS = T.RepeatWrapping;
   probe.flipY = false;
-  const uniforms = { clouds: { value: probe } };
+  const uniforms = { clouds: { value: probe }, ...sunTrail.uniforms };
   const sky = new T.Mesh(
     new T.SphereGeometry(1, 48, 24),
     new T.ShaderMaterial({
@@ -487,7 +499,11 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
       fragmentShader:
         cloud +
         `varying vec3 dir;
-   void main(){gl_FragColor=vec4(skyAt(normalize(dir)),1.);}`,
+   void main(){
+     vec3 v=normalize(dir),col=skyAt(v);
+     if(exposed)col=burn(col,exposure(v),v.y)/(1.+rush*DAYLIGHT);
+     gl_FragColor=vec4(col,1.);
+   }`,
     }),
   );
   sky.frustumCulled = false;
@@ -650,6 +666,16 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
         c=mix(mirror,c,smoothstep(36.,730.,d));
       } else {
         c*=mix(.39+.21*rough,1.,smoothstep(20.,240.,d));
+      }
+      if(exposed){
+        // The swell breaks up the tracks. Near the eye the mirror has them already.
+        vec2 sum=vec2(0.);
+        for(int i=0;i<5;i++){
+          vec3 way=normalize(vec3(r.x,max(.004,r.y+((swell-.5)*.1+breeze*.07)*(1.-.55*rush)+float(i)*.018),r.z));
+          sum+=exposure(way)*vec2(.11,.2);
+        }
+        float far=seaPass>0?smoothstep(36.,730.,d):1.;
+        c=mix(c,burn(c,sum,r.y)*.92,(.62+.6*(swell-.5)*(1.-rush))*far);
       }
       float gloss=noise(q*vec2(.96,9.2)+rough*.47);
       c+=vec3(.053,.049,.054)*(gloss-.5)*(1.-smoothstep(120.,450.,d));

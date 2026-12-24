@@ -12,6 +12,7 @@ import * as T from "three";
 import { gunzipSync } from "fflate";
 import { vertex, fragment, finish } from "./shaders.js";
 import { felling, lives } from "./lives.js";
+import { sunTrail } from "./sunTrail.js";
 import { when } from "./time.js";
 
 export const world = ([x, y, z]) => new T.Vector3(x, z, -y);
@@ -393,6 +394,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     screen = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const uniforms = {
     capture: { value: target.texture },
+    daylight: sunTrail.daylight,
     sceneDepth: { value: target.depthTexture },
     invProjection: { value: camera.projectionMatrixInverse },
     shadeContacts: { value: true },

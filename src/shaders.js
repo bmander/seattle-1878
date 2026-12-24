@@ -684,7 +684,9 @@ uniform sampler2D bendMap;
 uniform vec4 sheet;
 varying vec2 st;
 ${front}
-vec3 tap(vec2 q){return texture2D(capture,q).rgb;}
+// The town in the light of the days that go by, see sunTrail.js. White when they stand still.
+uniform vec3 daylight;
+vec3 tap(vec2 q){return texture2D(capture,q).rgb*daylight;}
 // Short-range contact shade for recessed openings, porches and foundations.
 // Use the actual camera projection, including the principal-point shift in a crop.
 vec3 viewAt(vec2 uv){
