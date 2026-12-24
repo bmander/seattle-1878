@@ -23,6 +23,7 @@ Point at a lever and pull it, or use its key or the panel. WASD moves about the 
 | B V | wheel brake on, off |
 | → ← | track brake on, off: blocks of pine on the rails, for the hills |
 | 1 | the conductor’s brake |
+| K | slot brake, on the cars that have one: a wedge in the slot, for the last need |
 | T | has the rope lifted into the open jaws, at a stand |
 | P | has the car pushed, where there is no rope |
 | 2 | signals the power house to stop the rope, or to start it again |
@@ -52,7 +53,7 @@ Both kinds have the usual ends of the usual mistakes. A grip that slips too long
 
 As soon as somebody takes a car, the others of its line set out with their crews. They keep their distance, stop at the ends and on the way, and turn. When the driver steps down, each runs on to its next stop and rests there.
 
-On two tracks cars keep to the right. Where two tracks become one, a crew waits until the way is clear. Two crews who still meet nose to nose settle it: the one that has less far to go backs to the switch. A crew also gives way to a visitor. Where two lines cross, one car goes at a time. A crew stops for somebody on the track, and nobody can walk through a car.
+On two tracks cars keep to the right. Where two tracks become one, a crew waits until the way is clear. Two crews who still meet nose to nose settle it: the one that has less far to go backs to the switch. A crew also gives way to you. Where two lines cross, one car goes at a time. A crew stops for somebody on the track, and nobody can walk through a car.
 
 A date can take a car away. Whoever rides it then stands in the street. In the fire of June 1889 the tracks of Front Street and Yesler Avenue go for some days, and their cars with them.
 
