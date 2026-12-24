@@ -41,7 +41,7 @@ vec3 lit(vec3 paint,vec3 n,float grit){
  float sky=clamp(.50+.46*n.z-.08*n.x-.05*n.y,.09,1.);
  return paint*vec3(.082,.096,.144)*(.25+.81*sky)*(.86+.23*grit);
 }
-// Over the town the haze of its walls, outside that of the hills.
+// Near by in the town the haze of its walls, farther off and outside the mist of the hills.
 vec4 seen(vec3 col,vec3 n){
  vec3 delta=vec3(at.x,at.z,-at.y)-cameraPosition;
  float depth=length(delta);
@@ -49,9 +49,9 @@ vec4 seen(vec3 col,vec3 n){
  col*=clearLight();
  float d=mix(depth,depth*.27+min(depth,500.)*.13,visibility);
  float past=max(max(at.x-155.,at.y-700.),max(-944.-at.y,at.y>304.?-325.-at.x:-1.));
- float wild=smoothstep(-20.,70.,past);
+ float wild=max(smoothstep(-20.,70.,past),beyond(depth,visibility));
  vec3 c=vec3(0.);
- if(wild<1.)c+=(1.-wild)*shown(haze(col,d));
+ if(wild<1.)c+=(1.-wild)*shown(townHaze(col,d));
  if(wild>0.)c+=wild*mist(shown(col),delta,at.z+54.65);
  return vec4(c,1.);
 }
