@@ -639,7 +639,7 @@ void main(){
  float rim=smoothstep(0.,110.,past)*smoothstep(280.,550.,depth);
  // As in shaders.js: more light and clear air from the height of the print.
  float aloft=clearAir();
- col*=mix(vec3(1.),vec3(4.1,3.7,3.2),aloft);
+ col*=clearLight();
  vec3 lamp=headlight.w>0.?min(col*PAINT,vec3(.7))*beam(vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y)):vec3(0.);
  if(rim>0.){
   vec3 local=1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055;

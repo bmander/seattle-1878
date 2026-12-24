@@ -3,6 +3,7 @@
 import * as T from "three";
 import { clearing } from "../../clearing.js";
 import { beam, headlamp } from "../../headlamp.js";
+import { grass } from "../../grass.js";
 import { air, dusk } from "../../horizon.js";
 import { M } from "./plan.js";
 import { P } from "./mesh.js";
@@ -45,7 +46,7 @@ vec4 seen(vec3 col,vec3 n){
  vec3 delta=vec3(at.x,at.z,-at.y)-cameraPosition;
  float depth=length(delta);
  if(headlight.w>0.)col+=min(col*PAINT,vec3(.7))*beam(vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y));
- col*=mix(vec3(1.),vec3(4.1,3.7,3.2),clearAir());
+ col*=clearLight();
  float d=mix(depth,depth*.27+min(depth,500.)*.13,visibility);
  float past=max(max(at.x-155.,at.y-700.),max(-944.-at.y,at.y>304.?-325.-at.x:-1.));
  float wild=smoothstep(-20.,70.,past);
@@ -73,7 +74,7 @@ void main(){
 const facesFragment = `
 varying vec2 st;
 varying vec4 kind;
-${light}
+${light}${grass}
 float seam(float v,float wide){float f=fwidth(v);return (1.-smoothstep(wide*.3,wide+f*.5,min(fract(v),1.-fract(v))))*(1.-smoothstep(.12,.8,f));}
 // Rough planks. p.x across the boards and p.y along them, in metres.
 vec3 boards(vec2 p,float wide,float size,float seed,float grit,vec3 wood){
@@ -94,15 +95,14 @@ vec3 boards(vec2 p,float wide,float size,float seed,float grit,vec3 wood){
  return col;
 }
 vec3 earth(vec2 p,float hw,float grit,float worn){
- float patches=noise(at.xy*.31)+.48*noise(at.xy*1.41)-.74;
+ float patches=unevenness();
  float dist=abs(p.y),wheel=dist+.27*sin(p.x*.21)+.18*sin(p.x*.61)+.43*patches;
  float clods=noise(at.xy*vec2(6.8,5.3)),furrows=noise(p*vec2(.37,6.73));
  float road=1.-smoothstep(hw-.9,hw+1.2,dist+1.8*patches+.48*(grit-.5));
  float ruts=min(abs(wheel-.77),abs(abs(wheel-1.98)-.78));
  ruts=min(ruts,abs(abs(wheel-4.6)-.75)+step(hw,4.));
  float rut=(1.-smoothstep(.05,.23+.45*fwidth(dist),ruts))*(.36+.64*furrows);
- float sod=noise(at.xy*vec2(3.7,1.54))*.46+.54*noise(at.xy*.83),straw=smoothstep(.2,.94,sod+patches*.3);
- vec3 verge=mix(vec3(.008,.013,.015),vec3(.041,.043,.032),straw)*(.48+.54*clods+.43*grit);
+ vec3 verge=grass(patches,grit);
  float rain=smoothstep(.61,.92,noise(at.xy*.66)+.27*patches+.22*furrows);
  vec3 soil=mix(vec3(.026,.023,.022),vec3(.047,.041,.038),worn)*(.39+.48*furrows+.51*grit+.34*clods);
  soil*=1.-.44*rut;
@@ -145,8 +145,8 @@ void main(){
   col=vec3(.045,.024,.019)*(.6+.6*mix(hash(floor(b)),.5,far)+.4*grit)*(1.-.5*max(seam(b.x,.08),seam(b.y,.05)));
   col+=vec3(.025,.032,.052)*smoothstep(.5,.85,noise(at.xy*.5)+.2*grit);
  }else if(k==${M.fill}){
-  float straw=noise(at.xy*vec2(3.7,1.54))*.46+.54*noise(at.xy*.83),bare=smoothstep(.4,.7,noise(at.xy*.09)+.3*noise(at.xy*.7)-.1);
-  col=mix(mix(vec3(.01,.015,.015),vec3(.044,.045,.032),straw),vec3(.041,.036,.034)*(.5+.6*grit),bare)*(.6+.5*grit);
+  float bare=smoothstep(.4,.7,noise(at.xy*.09)+.3*noise(at.xy*.7)-.1);
+  col=mix(grass(unevenness(),grit),vec3(.041,.036,.034)*(.5+.6*grit)*(.6+.5*grit),bare);
  }else if(k==${M.ballast}){
   float stones=mix(noise(at.xy*21.),.5,smoothstep(20.,70.,depth));
   col=vec3(.034,.031,.031)*(.45+.6*stones+.5*grit)*(.5+.5*n.z);

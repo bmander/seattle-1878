@@ -1,5 +1,6 @@
 import { beam } from "./headlamp.js";
 import { cut, DEEP, ditch } from "./clearing.js";
+import { grass } from "./grass.js";
 import { air, wild } from "./horizon.js";
 import { lifeGLSL } from "./lives.js";
 import { grain } from "./noise.js";
@@ -34,6 +35,7 @@ ${cut}
 ${ditch}
 ${grain}
 ${roadway}
+${grass}
 ${wild}
 #ifdef HEADLAMP
 ${beam}
@@ -82,12 +84,10 @@ void main(){
  vec3 paint=palette[min(k,47)];
  vec2 seed=at.xy+vec2(.352,1.12)*at.z;
  float grit=noise(seed*4.);
- if(k==25)paint=mix(vec3(.13,.089,.054),vec3(.044,.045,.036),smoothstep(97.,176.,props.y+26.*grit));
  if(k==15)paint*=1.96;
  if(k==36)paint=vec3(.048,.034,.032);
  if(k>=37)paint*=.96;
  float control=.34+.66*shade;
- if(k==25||k==27||k==26)control*=.57+.57*noise(seed*.38);
  vec3 col=paint*vec3(.082,.096,.144)*(.25+.81*sky)*control*(.86+.23*grit);
  if(at.x < -72.&&at.x > -104.&&at.y < -10.&&at.y > -31.){
   float lamp=bulb(at-vec3(-96.57,-15.76,-12.42))+.77*bulb(at-vec3(-90.46,-22.91,-12.42));
@@ -99,11 +99,9 @@ void main(){
    col+=vec3(.15,.085,.027)*tint*(.27+grit)+vec3(.005,.006,.009)*grit;
   }
  }
- if(k==26 || k==27 || k==25 || k==0 || (k>=30&&k<=34)){
-  float path=k==25?1.-smoothstep(90.,179.,props.y+22.*grit):float(k!=27);
+ if(k==0 || (k>=30&&k<=34)){
   float rain= .22+.39*grit+.25*noise(seed*21.)+.15*noise(seed*.36);
-  col+=vec3(.013,.015,.024)*rain*(.47+path*.88)*max(.15,n.z);
-  if(k==26)col+=vec3(.013,.015,.018)*smoothstep(.56,.85,noise(vec2(at.x*1.25,at.y*.223)))*rain;
+  col+=vec3(.013,.015,.024)*rain*1.35*max(.15,n.z);
  }
  // Old sash glass. Keep a cool sky reflection on the dark windows,
  // and vary transmitted light by room rather than repeating a radial dot.
@@ -140,7 +138,9 @@ void main(){
  if(k==35)col=vec3(2.,1.58,.69);
  // On the original Horton block, Soil extends well past both street edges.
  // Use the same field on both sides of the mesh seam.
- if(k==41 || k==26){
+ // The campus and the yard west of it have no streets, only the paths in their mesh.
+ bool lawn=k==25 || k==27;
+ if(k==41 || k==26 || lawn){
   vec4 field=texture2D(streetField,((at.xy+vec2(400.,760.))*2.+.5)/vec2(1120.,2880.))*255.;
   vec2 d=field.xz/20.;
   vec2 widths=field.yw/32.;
@@ -225,9 +225,9 @@ void main(){
       if(foot<dist-1.4){dist=foot; width=1.03; local=p.yx; lane=vec2(foot,p.y); way=north;}
     }
   }
-  float patches=noise(at.xy*.31)+.48*noise(at.xy*1.41)-.74;
+  if(lawn){dist=50.;width=0.;local=lane=at.xy;way=vec2(0.,1.);earth=3.;}
+  float patches=unevenness();
   float wheel=dist+.27*sin(local.x*.21)+.18*sin(local.x*.61)+.43*patches;
-  float groundNoise=noise(at.xy*vec2(6.8,5.3));
   float furrows=noise(local*vec2(.37,6.73));
   float road=1.-smoothstep(width-.76,width+1.41,dist+1.81*patches+.48*(grit-.5));
   // Outlying streets that no survey of ours covers.
@@ -236,7 +236,7 @@ void main(){
   float beaten=1.-smoothstep(2.7,3.8,width);
   vec2 path=vec2(lane.x+.3*sin(lane.y*.071)+.2*sin(lane.y*.163+1.7),lane.y);
   path.x*=1.45/clamp(.8*width,.9,1.8);
-  float beside=beaten*(1.-smoothstep(4.4,6.2,abs(path.x)));
+  float beside=lawn?0.:beaten*(1.-smoothstep(4.4,6.2,abs(path.x)));
   vec3 turf=vec3(0.),dust=strip(lane,way,earth);
   if(beside>0.){
    turf=strip(path,way,0.);
@@ -244,7 +244,7 @@ void main(){
    road=mix(road,bare,beside);
    dust=mix(dust,turf,beside*bare);
   }
-  road=max(road,smoothstep(.45,.95,use.r+.28*patches));
+  road=lawn?(k==25?1.-smoothstep(90.,179.,props.y+22.*grit):0.):max(road,smoothstep(.45,.95,use.r+.28*patches));
   float swale=1.-smoothstep(.08,.71,abs(dist-6.86+patches*.7));
   float worn=smoothstep(1.,4.86,width);
   // Uneven paired wagon ruts fade out across patches of unbroken turf.
@@ -252,9 +252,7 @@ void main(){
   float doublePair=abs(abs(wheel-1.98)-.78);
   float reach=mix(pair,doublePair,smoothstep(2.72,4.72,width));
   float rut=(1.-smoothstep(.05,.23+.45*fwidth(dist),reach))*(.36+.64*furrows);
-  float sod=noise(at.xy*vec2(3.7,1.54))*.46+.54*noise(at.xy*.83);
-  float straw=smoothstep(.2,.94,sod+patches*.3);
-  vec3 verge=mix(vec3(.008,.013,.015),vec3(.041,.043,.032),straw)*(.48+.54*groundNoise+.43*grit);
+  vec3 verge=grass(patches,grit);
   verge=mix(verge,turf*vec3(.17,.2,.3),.8*beside);
   float rain=smoothstep(.61,.92,noise(at.xy*.66)+.27*patches+.22*furrows);
   vec3 soil=dust*vec3(.2,.235,.34)*mix(.92,1.12,max(worn,beside))*(.84+.3*grit);
@@ -265,16 +263,8 @@ void main(){
   float track=abs(abs(yard.y+.047*yard.x)-3.47);
   float yardPath=(1.-smoothstep(.45,1.17,track+.49*patches))*
              smoothstep(-11.,-9.,yard.x)*(1.-smoothstep(-1.,0.,yard.x));
-  // Uneven cover on the cutover lots, with surviving bands of dry grass
-  // against the tracks. Work in metres so markings stay put while moving.
-  if(at.y>40.&&at.x<62.){
-   float slope=smoothstep(40.,87.,at.y);
-   float field=noise(at.xy*vec2(.052,.096)+vec2(.33*patches));
-   float tuft=noise(at.xy*.17);
-   verge*=1.+slope*(1.07*field+.61*tuft-.74);
-   verge+=vec3(.016,.013,.004)*slope*smoothstep(.43,.81,field)*tuft;
-   soil+=vec3(.015,.014,.013)*slope*(.35+.71*furrows);
-  }
+  // The tracks across the cutover lots are paler. The grass there is that of the town.
+  if(!lawn&&at.y>40.&&at.x<62.)soil+=vec3(.015,.014,.013)*smoothstep(40.,87.,at.y)*(.35+.71*furrows);
   // Brush and burnt ground, in patches. Bare earth stays the paler of the two.
   verge*=1.-.62*smoothstep(.2,.7,use.b+.45*patches);
   // The eye loses the furrows of a track with distance, and it reads paler.
@@ -299,7 +289,7 @@ void main(){
    vec3 wet=mix(vec3(.013,.014,.019),vec3(.075,.094,.131),smoothstep(.39,.73,sand));
    vec3 earth=mix(vec3(.018,.016,.016),vec3(.065,.048,.037),sand)*(.46+.56*sky);
    float sod=smoothstep(-52.2,-50.8,at.z+grit*.77);
-   earth=mix(earth,mix(vec3(.01,.016,.013),vec3(.053,.047,.027),noise(at.xy*4.1)),sod);
+   earth=mix(earth,grass(unevenness(),grit),sod);
    // Wear on the unpaved diagonal and the damp band above high water.
    if(at.y>0. && at.x< -324.9){
      float wear=smoothstep(.35,.88,props.y/255.+.42*(sand-.5)+.24*(noise(at.xy*.74)-.5));
@@ -325,7 +315,7 @@ void main(){
    col=(vec3(.041,.031,.026)*(.38+1.15*grain)+vec3(.034,.041,.065)*wet*(.31+grain))*(1.-.66*slot);
  }
  if(k==49){
-   col=mix(vec3(.010,.016,.013),vec3(.053,.047,.027),noise(at.xy*4.1))*(.62+.56*grit);
+   col=grass(unevenness(),grit);
  }
  if(at.y < -755. && at.y >= -944. && at.x > -192. && at.x < -62.){
    // Pale paint, greyed fence boards and the wash on the north line.
@@ -664,7 +654,7 @@ void main(){
  // As in mist(): clear air from the height of the print, and more light on the roofs.
  float aloft=clearAir();
  depth*=mix(1.,.16,aloft);
- col*=mix(vec3(1.),vec3(4.1,3.7,3.2),aloft);
+ col*=clearLight();
  float fog=clamp((depth-32.)/184.,0.,1.);
  // Retain separation between the north walls and wet cedar roofs in the
  // middle ground. Ease back into the far haze beyond the commercial core.
