@@ -1,0 +1,57 @@
+/* The building register, a page of its own beside the walk. */
+@font-face { font-family: display; src: url(serif.woff2) }
+@font-face { font-family: ui; src: url(sans.woff2) }
+:root { color-scheme: dark; --gold: #ffd697 }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  margin: 0; height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 390px;
+  color: #fff7e9; background: #121924; font: 14px/1.5 ui, system-ui, sans-serif;
+}
+header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 12px 20px }
+h1 { font: 27px/1.1 display, Georgia; margin: 0 }
+header p { margin: 0 auto 0 0; color: #ced2d7 }
+a { color: var(--gold) }
+button, select, input { font: inherit; color: inherit }
+button { cursor: pointer; border: 1px solid #fff3dc35; background: #101720; border-radius: 6px }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px }
+#sites { background: #283845; isolation: isolate; font-family: ui }
+#ledger { overflow: auto; padding: 0 18px 24px }
+#ledger p { color: #ced2d7 }
+#gables, #edition { grid-column: span 2 }
+#sites .leaflet-tooltip { color: #182833; font: 13px ui }
+#sites .leaflet-control-attribution a { color: #075377 }
+#record a, #record details { font-size: 13px }
+#record summary { cursor: pointer; padding: 5px 0 }
+#record img { max-width: 100% }
+@media (max-width: 800px) {
+  body { grid-template: auto 42dvh minmax(0, 1fr) / minmax(0, 1fr) }
+}
+#ledger button{color:inherit;min-height:30px;padding:4px 6px}
+#siteFilters{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#siteFilters input, #siteFilters select{font:13px ui;background:#23313f;border:1px solid #ffffff35;color:#fff;border-radius:6px;padding:8px;min-width:0;width:100%}
+#findSite{grid-column:span 2}
+#siteKey, #results, #ledger .sources{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:9px}
+#siteKey button, #ledger #entries button{display:flex;align-items:center;text-align:left;gap:8px;background:transparent;border:0}
+#ledger #siteKey button{padding:2px;min-height:22px;font-size:12px}
+#ledger i{width:10px;height:10px;flex-shrink:0;display:inline-block}
+#ledger .control{background:#44c8b7}
+#ledger .estimate{background:#b7a3ff}
+#ledger .review{border:2px solid #ff8d68;border-radius:50%}
+#entries small, #results a{margin-left:auto}
+#entries{margin-top:6px}
+#ledger #entries button{width:100%;border-top:1px solid #ffffff20;border-radius:0;padding:10px 4px;font-size:13px}
+#ledger #entries button:hover, #ledger #entries .current, #ledger #siteKey button:hover{background:#ffffff17}
+#entries small, #record small{opacity:.74;font:12px ui}
+#record:not(:empty){border-left:2px solid var(--gold);padding:11px 12px;background:#ffffff0a;margin-top:12px}
+#record h3{font:23px/1.13 display;margin:6px 0}
+#record .extent{color:var(--gold);font-size:12px}
+#record a{display:inline-block;margin-top:8px}
+#record .walkSite{display:block;margin-top:12px;background:#283d46;border:1px solid #789399;border-radius:6px;width:100%}
+#record .walkSite:hover{background:#3a535d}
+#ledger .sources button{background:#355064;min-width:31px;border-radius:5px}
+#ledger .sources button:hover{background:#416c7d}
+#ledger .evidence{overflow-wrap:anywhere}
+#record .evidence{ margin-bottom: 0; color: #ffd697 }
+#record .sources{ margin-top: 6px }
+#record select{ max-width: 100% }

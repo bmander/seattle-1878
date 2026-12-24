@@ -6,7 +6,7 @@ import { gunzipSync } from "fflate";
 import { facade, packYear, unseen } from "./facade.js";
 import { drawGlyphs } from "./glyphs.js";
 import { CELL, Kit, Sink, floors, raise, shelling, squares, surveying } from "./town.js";
-import { footprint } from "./plan.js";
+import { called, footprint } from "./plan.js";
 import { showing } from "../chunks.js";
 import { faces } from "../sift.js";
 import { advance, spare } from "../spare.js";
@@ -326,10 +326,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   };
 }
 
-const words = (kind) => ({ block: "business block", public: "public building", power: "power house", carbarn: "car barn", tank: "tank", outhouse: "privy", boathouse: "boat house", boarding: "boarding house" })[kind] ?? kind;
 // A record in the form that the inspector knows.
 export function siteOf(r) {
-  const name = r.name || words(r.kind).replace(/^./, (c) => c.toUpperCase());
   const [from, to] = span(r);
-  return { ...r, name, district: r.district ? r.district.replace(/^landmarks-.*/, "landmark").replaceAll("-", " ") : "Later town", controls: [], views: [], later: r, life: [from, to] };
+  return { ...r, name: called(r), district: r.district ? r.district.replace(/^landmarks-.*/, "landmark").replaceAll("-", " ") : "Later town", controls: [], views: [], later: r, life: [from, to] };
 }

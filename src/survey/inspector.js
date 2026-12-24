@@ -46,7 +46,7 @@ const GROUPS = [
 
 // A small print with the outline of the building, or a ring around one that would be a speck.
 const SVG = "http://www.w3.org/2000/svg";
-function sightThumb(photo, outline) {
+export function sightThumb(photo, outline) {
   const thumb = el("span", "sightThumb"), frame = el("span", ""), image = el("img", "");
   frame.style.aspectRatio = photo.aspect;
   frame.style.width = Math.min(100, photo.aspect * 66) + "%";
@@ -79,19 +79,26 @@ function sightThumb(photo, outline) {
   return thumb;
 }
 
-export function buildingInspector(camera, openPhoto, goTo, sightedBy) {
+export const metres = (far) => far < 30 ? Math.round(far) + " m" : far < 1000 ? 5 * Math.round(far / 5) + " m" : (far / 1000).toFixed(1) + " km";
+
+// `goTo(year, site)` takes the walk to a date, `actions.go(site)` before the building,
+// `actions.map(site)` shows it on the map, `actions.model(on)` in place of its photograph, and
+// `actions.dismiss()` hears that the reader has closed the panel.
+export function buildingInspector(camera, openPhoto, goTo, sightedBy, actions) {
   const panel = document.getElementById("building");
   const markers = document.getElementById("buildingPins");
   const main = panel.closest("main");
   let pins = [];
   let chooseSide = false;
+  let site = null, beside = null, far, model;
   const screen = new Vector3();
   function close() {
     if (panel.hidden) return;
     panel.hidden = true;
+    site = beside = null;
     panel.classList.remove("reading");
     delete panel.dataset.site;
-    main.classList.remove("hasBuilding");
+    main.classList.remove("hasBuilding", "asking");
     pins = [];
     chooseSide = false;
     markers.replaceChildren();
@@ -114,9 +121,39 @@ export function buildingInspector(camera, openPhoto, goTo, sightedBy) {
     }
   }
 
-  function show(site, clickX) {
-    close();
+  // Beside a photograph the panel stands at its edge, says how far the building is from the
+  // camera and marks the photograph in its lists. `view` is { i, photo, far }, or null in the walk.
+  function dock(view) {
+    beside = view;
+    main.classList.toggle("asking", !!view);
     if (!site) return;
+    const at = site.later?.at ?? site.parts?.[0], away = view && (view.far ?? (at && Math.hypot(at[0] - view.photo.cam[0], at[1] - view.photo.cam[1])));
+    far.textContent = away ? metres(away) + " from the camera" : "";
+    model.hidden = !view;
+    model.setAttribute("aria-pressed", "false");
+    mark();
+  }
+  const mark = () => {
+    for (const row of panel.querySelectorAll("[data-camera]")) row.toggleAttribute("aria-current", row.dataset.camera === beside?.photo.letter);
+  };
+  function deeds() {
+    const row = el("div", "buildingDeeds"), go = el("button", "", "Go to this building"), map = el("button", "", "Show on the map");
+    go.onclick = () => actions.go(site);
+    map.onclick = () => actions.map(site);
+    model = el("button", "", "Show the model here");
+    model.onclick = () => {
+      const on = model.getAttribute("aria-pressed") !== "true";
+      model.setAttribute("aria-pressed", on);
+      actions.model(on);
+    };
+    row.append(go, map, model);
+    return row;
+  }
+
+  function show(next, clickX, view = null) {
+    close();
+    if (!next) return;
+    site = next;
     const { points, references } = evidence(site);
     panel.hidden = false;
     panel.dataset.site = site.id;
@@ -125,7 +162,10 @@ export function buildingInspector(camera, openPhoto, goTo, sightedBy) {
     const heading = el("div", "buildingTitle");
     const dismiss = el("button", "dismiss", "×");
     dismiss.setAttribute("aria-label", "Close building details");
-    dismiss.onclick = close;
+    dismiss.onclick = () => {
+      close();
+      actions.dismiss();
+    };
     const expand = el("button", "readSize");
     function resize(large) {
       panel.classList.toggle("reading", large);
@@ -138,7 +178,8 @@ export function buildingInspector(camera, openPhoto, goTo, sightedBy) {
     title.id = "buildingName";
     heading.append(dismiss, expand, el("small", "", site.district + "  ·  " + site.id), title);
     const life = lifeOf(site);
-    if (life) heading.append(years(life, goTo));
+    if (life) heading.append(years(life, (year) => goTo(year, next)));
+    heading.append(far = el("p", "buildingFar"), deeds());
     const body = el("div", "buildingBody");
     body.id = "sitePoints";
     body.tabIndex = 0;
@@ -169,6 +210,7 @@ export function buildingInspector(camera, openPhoto, goTo, sightedBy) {
       panel.append(page);
     }
     switchPage(research);
+    dock(view);
     const list = el("div", "pointList");
     const shots = el("div", "cameraList");
     const label = el("h3", "");
@@ -272,6 +314,7 @@ export function buildingInspector(camera, openPhoto, goTo, sightedBy) {
         all.onclick = () => {
           all.remove();
           list.append(...more.map(sightRow));
+          mark();
         };
         parts.push(all);
       }
@@ -294,12 +337,13 @@ export function buildingInspector(camera, openPhoto, goTo, sightedBy) {
         const box = el("details", "otherYears"), number = others.reduce((sum, [, , rows]) => sum + rows.length, 0);
         box.append(el("summary", "", number + (number === 1 ? " photograph" : " photographs") + " of other years"));
         // Nothing is made or loaded for them until somebody looks.
-        const fill = () => { if (box.childElementCount === 1) for (const [, title, rows] of others) box.append(...sightGroup(title, rows)); };
+        const fill = () => { if (box.childElementCount === 1) for (const [, title, rows] of others) box.append(...sightGroup(title, rows)), mark(); };
         box.ontoggle = fill;
         if (!own.length) fill(), (box.open = true);
         sights.append(box);
       }
       if (groups.length) sights.append(el("p", "buildingNotes", "The outline is where the model puts the building. What is in clear view is worked out from the town of the day, without its trees, or was found on the print."));
+      mark();
     }
     requestAnimationFrame(() => setTimeout(look));
 
@@ -309,5 +353,5 @@ export function buildingInspector(camera, openPhoto, goTo, sightedBy) {
       panel.append(fit);
     }
   }
-  return { show, close, draw };
+  return { show, close, draw, dock, get site() { return site; } };
 }

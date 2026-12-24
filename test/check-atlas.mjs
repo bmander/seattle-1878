@@ -1,0 +1,98 @@
+// What one points at in a photograph, the footprints of the map, and where one stands to see a building.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import { approach, during } from "../src/approach.js";
+import { footprints, inside, stands, wharves } from "../src/footprints.js";
+import { lives } from "../src/lives.js";
+import { gather, modelNames } from "../src/later/bundle.mjs";
+import { loadSightings, sightingsOf } from "../src/survey/sightings.js";
+import { views } from "../src/survey/controls.js";
+import { farByte, pointAt, unpackPixels } from "../src/survey/pointing.js";
+import { edges } from "../src/survey/silhouette.js";
+import { WALK } from "../src/time.js";
+
+const unzip = (path) => gunzipSync(readFileSync(path)), json = (path) => JSON.parse(unzip(path));
+{
+  // Six by four pixels, with a house of 2 × 2 in the middle, 100 m away, before a sky.
+  const wide = 6, high = 4, low = new Uint8Array(24), far = new Uint8Array(24);
+  for (const k of [8, 9, 14, 15]) (low[k] = 1), (far[k] = farByte(100));
+  const print = unpackPixels(Buffer.concat([Buffer.from(JSON.stringify({ wide, high, names: ["S1"] }) + "\n"), low, new Uint8Array(24), far]));
+  assert.equal(print.at(0.42, 0.4).id, "S1");
+  assert(Math.abs(print.at(0.42, 0.4).far / 100 - 1) < 0.03, "A distance keeps to a few hundredths");
+  assert.deepEqual(print.at(0.05, 0.4), { id: null, far: 0 });
+  assert.equal(print.at(0.05, 0.4, 2).id, "S1", "A near miss still counts");
+  assert.equal(print.at(1.2, 0.4), null);
+  assert.deepEqual(print.shape("S1").box, [2 / 6, 1 / 4, 4 / 6, 3 / 4]);
+  assert.equal(print.shape("S2"), null);
+  assert.throws(() => unpackPixels(Buffer.from('{"wide":2,"high":2,"names":[]}\n')));
+  // A ring of pixels gives its outer edge alone.
+  const cells = new Uint8Array(100);
+  for (let y = 1; y < 9; y++) for (let x = 1; x < 9; x++) cells[y * 10 + x] = x < 3 || x > 6 || y < 3 || y > 6 ? 1 : 0;
+  assert.equal(edges({ cells, left: 0, top: 0, across: 10, down: 10, wide: 10, high: 10 }).length, 1);
+  const q = views[0], ahead = pointAt(q, 0.5, 0.5, 10);
+  assert(Math.abs(Math.hypot(...ahead.map((v, i) => v - q.cam[i])) - 10) < 0.01, "The middle of a scan lies straight ahead");
+}
+const city = json("public/coast/index.gz"), { records } = gather("data/later/records/", modelNames());
+lives.load(city);
+const town = footprints(city, records);
+{
+  // Every photograph has its pixels, and they agree with the list of what it shows.
+  loadSightings(json("dist/survey/sightings.gz"));
+  let asked = 0, met = 0;
+  for (const [i, { letter }] of views.entries()) {
+    const print = unpackPixels(unzip(`dist/survey/seen/${letter}.gz`));
+    assert(print.wide * print.high > 5e4, letter);
+    for (const id of print.names) assert(town.byId(id), `${id} in ${letter} is no building`);
+    const clear = new Set(print.names);
+    for (const id of new Set(town.rows.map((r) => r.id))) {
+      if (!sightingsOf(id).some((s) => s.i === i)) continue;
+      asked++;
+      met += clear.has(id);
+    }
+  }
+  assert(met / asked > 0.97, `Only ${met} of ${asked} buildings in the list can be clicked`);
+  console.log(met, "of", asked, "clear views can be clicked in", views.length, "photographs");
+}
+{
+  const packed = unzip("dist/survey/seen/ground.gz"), start = packed.indexOf(10) + 1, parts = JSON.parse(packed.subarray(0, start));
+  assert.equal(packed.length, start + parts.reduce((n, p) => n + p.wide * p.high, 0));
+  assert.equal(new Set(town.rows.map((r) => r.id)).size, town.rows.length, "An id stands for one building");
+  const hotel = town.byId("S141");
+  assert.equal(town.at(hotel.shapes[0].reduce((s, p) => s + p[0] / 4, 0), hotel.shapes[0].reduce((s, p) => s + p[1] / 4, 0), WALK)?.id, "S141");
+  assert(town.within(hotel.box, WALK).includes(hotel) && !town.within(hotel.box, 1890).includes(hotel));
+  assert(wharves(city).every(({ shape, from, to }) => shape.length > 2 && shape.flat().every(Number.isFinite) && from < to));
+}
+{
+  // A year in which it stood, as near as can be, and a place outdoors that looks at it.
+  assert.equal(during({ from: 1870, to: 1880 }, 1875), 1875);
+  assert.equal(during({ from: 1870, to: 1880 }, 1860), 1870.5);
+  assert.equal(during({ from: 1870, to: 1880 }, 1890), 1879.5);
+  const roads = city.roads.map(([a, b]) => [a, b]);
+  let n = 0;
+  for (const row of town.rows.filter((_, i) => i % 23 === 0)) {
+    const year = during(row, WALK);
+    assert(stands(row, year), `${row.id} did not stand in ${year}`);
+    const place = approach(row, { town, roads, year, good: () => true });
+    assert(place, "No place to see " + row.id);
+    const { at: [x, y], look: [yaw], lens } = place;
+    assert(!town.at(x, y, year), `One stands in a building to see ${row.id}`);
+    assert(Math.abs(Math.atan2(row.at[1] - y, row.at[0] - x) - yaw) < 1e-9 && lens.least >= 58 && lens.least <= 84);
+    n++;
+  }
+  assert.equal(approach(town.byId("S141"), { town, roads, year: WALK, good: () => false }), null);
+  // Behind a house nobody stands when the other side is free.
+  const box = (id, x) => ({ id, from: 0, to: 9999, at: [x, 0], box: [x - 5, -5, x + 5, 5], shapes: [[[x - 5, -5], [x + 5, -5], [x + 5, 5], [x - 5, 5]]] });
+  const [a, b] = [box("a", 0), box("b", 12)], pair = { within: () => [a, b] };
+  assert(approach(a, { town: pair, roads: [[[12, -50], [12, 50]]], year: 1, good: () => true }).at[0] < 12 && inside(a.shapes[0], 1, 1));
+  console.log("Found where to stand for", n, "buildings");
+}
+{
+  // The register has a page of its own, with every part that its script asks for.
+  const page = readFileSync("dist/register.html", "utf8"), script = readFileSync("src/survey/register.js", "utf8");
+  for (const [, id] of script.matchAll(/\$\("(\w+)"\)/g)) assert(page.includes(`id="${id}"`), `register.html has no ${id}`);
+  const walk = readFileSync("dist/index.html", "utf8");
+  for (const [, id] of ["index.js", "town.js"].map((f) => readFileSync("src/atlas/" + f, "utf8")).join("").matchAll(/\$\("(\w+)"\)/g))
+    assert(walk.includes(`id="${id}"`), `index.html has no ${id}`);
+  assert(existsSync("dist/survey/Seattle-1878.geojson"));
+}

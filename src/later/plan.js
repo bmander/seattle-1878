@@ -49,6 +49,9 @@ export function frame(r) {
   return q;
 }
 export const lifeOf = (r) => span(r);
+// The name of a building, or what it was.
+const words = { block: "business block", public: "public building", power: "power house", carbarn: "car barn", outhouse: "privy", boathouse: "boat house", boarding: "boarding house" };
+export const called = (r) => r.name || (words[r.kind] ?? r.kind).replace(/^./, (c) => c.toUpperCase());
 
 // Rectangles [u, v, w, d] and polygons that a building stands on.
 export function footprint(r) {

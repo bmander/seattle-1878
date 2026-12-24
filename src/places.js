@@ -188,3 +188,23 @@ export function findPlace(key, city) {
   const { at = start, look, lens, photo = line.photo, via = [] } = place;
   return { at, look, lens, photo, way: [start, ...via, at] };
 }
+
+// The places that the map finds by name, besides the landmarks.
+export const placeNames = [
+  ["wharf", "Yesler’s Wharf"], ["denny", "Denny Hill ↓"], ["union", "Union Street"], ["arthur", "A. A. Denny house"], ["bluff", "Front Street bluff"],
+  ["strand", "Beach below Front"], ["seneca", "Seneca landing"], ["northwharf", "North wharf"], ["cottages", "Cottage yards"],
+  ["gardens", "University slope"], ["lowersecond", "Second below Union"], ["rainier", "Mount Rainier"], ["sound", "Elliott Bay"],
+  ["summit", "Denny Hill ↑"], ["boards", "Pike boardwalk"], ["pike", "Pike cottage"], ["gable", "Pike & Third"], ["cherry", "Cherry uphill"],
+  ["downhill", "Cherry downhill"], ["columbiahill", "Columbia uphill"], ["gulch", "The Gulch on Jefferson"], ["millrow", "Mill Street shops"],
+  ["goodhelp", "Our Lady of Good Help"], ["rockery", "Parish garden & creek"], ["gascove", "Gas Cove · creek mouth"],
+  ["uppermain", "Upper Main Street"], ["southschool", "South School"], ["coveyard", "Gas Cove shore"], ["gasworks", "Seattle Gas Light works"],
+  ["millhill", "White gable on Mill"], ["millwest", "West gable"], ["westmill", "Mill Street west"], ["millcorner", "Corner awning"],
+  ["pioneer", "Occidental Hotel"], ["corner", "Mill & Commercial"], ["lava", "Lava Beds"], ["millgable", "South Second at Mill"],
+  ["smithy", "Blacksmith shop"], ["whitehouse", "South Second gables"], ["commercial", "Commercial Street"], ["arcade", "East boardwalk"],
+  ["bank", "Horton bank"], ["newengland", "New England House"], ["brunswick", "Brunswick Hotel"], ["arlington", "Arlington House"],
+  ["sfhotel", "San Francisco Hotel"], ["peninsula", "Jackson landing"], ["jackson", "Jackson Street"], ["mainroofs", "Main Street roofs"],
+  ["stable", "Plummer stable?"], ["stablefront", "Wagon entrance"], ["soap", "Soap factory"], ["soapmain", "Factory from Main"],
+  ["oldhouse", "Old dwelling"], ["plummer", "Plummer home"], ["plummerwalk", "Occidental grove"], ["yards", "South yards"], ["beach", "Tidal beach"],
+  ["king", "King Street"], ["depot", "Freight depot"], ["works", "Sash & door works"], ["rail", "Coal trestle"], ["coal", "Outer coal wharf"],
+  ["felker", "Felker House"], ["veranda", "Felker veranda"], ["felkerwest", "West gable by the bay"],
+];
