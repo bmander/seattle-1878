@@ -304,7 +304,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   felling.load(city);
   const renderer = new T.WebGLRenderer({
     canvas,
-    powerPreference: "low-power",
+    powerPreference: "high-performance",
     alpha: false,
     antialias: false,
   });
