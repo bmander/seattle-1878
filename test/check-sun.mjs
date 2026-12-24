@@ -70,15 +70,16 @@ assert.ok(film.data.slice(row(25) * COLS).every((v) => !v) && film.data.slice(0,
 // tenth of full white, as in the guidelines for the web (WCAG 2.3.1). It counts where a good
 // part of the band does it at once.
 const bright = (v) => 0.12 + 0.75 * (1 - Math.exp(-v * 1.15));
-let worst = 0;
-for (const pace of [0.5, 1, 1.25, 1.35, 1.45, 1.6, 1.75, 1.9, 2.2, 3, 5, 9, 15, 30]) {
+// Exposes a frame for every day that next gives, until it gives none, and counts from the
+// frame start on.
+function flashes(next, start = 0, dt = FRAME) {
   film.clear();
-  const rows = [], seconds = 3;
+  const rows = [];
   for (let r = row(-22); r < row(22); r += 3) rows.push({ r, low: null, high: null, up: null, flashes: 0 });
-  let now = 4000;
-  for (let i = 0; i < (seconds + 1) * 60; i++) {
-    film.frame(now, (now += (pace * YEAR) / 60), FRAME);
-    if (i < 60) continue;
+  let now = next(), n = 0;
+  for (let day; (day = next()) !== undefined; now = day) {
+    film.frame(now, day, dt);
+    if (n++ < start) continue;
     for (const q of rows) {
       // Over some two degrees of the sky, and not a single line.
       let v = 0;
@@ -94,11 +95,66 @@ for (const pace of [0.5, 1, 1.25, 1.35, 1.45, 1.6, 1.75, 1.9, 2.2, 3, 5, 9, 15, 
       else q.high = v;
     }
   }
-  const share = rows.map((q) => q.flashes / seconds).sort((a, b) => b - a)[Math.floor(rows.length / 4)];
-  worst = Math.max(worst, share);
-  if (process.argv.includes("--list")) console.log(`${pace} years a second: ${share.toFixed(1)} flashes a second`);
-  assert.ok(share <= 3, `${share.toFixed(1)} flashes a second at ${pace} years a second`);
+  return rows.map((q) => q.flashes).sort((a, b) => b - a)[Math.floor(rows.length / 4)];
 }
+let worst = 0;
+const last = (LAST - FIRST) * YEAR, seconds = 3;
+for (const pace of [0.5, 1, 1.25, 1.35, 1.45, 1.6, 1.75, 1.9, 2.2, 3, 5, 9, 15, 30, 60]) {
+  // On a slow screen, too, more goes by between two frames.
+  for (const rate of [60, 30]) {
+    // Back and forth between the first day and the last, where there is weather.
+    let i = 0;
+    const next = () => {
+      if (i > (seconds + 1) * rate) return;
+      const way = (4000 + (i++ * pace * YEAR) / rate) % (2 * last);
+      return way < last ? way : 2 * last - way;
+    };
+    const share = flashes(next, rate, 1 / rate) / seconds;
+    worst = Math.max(worst, share);
+    if (process.argv.includes("--list")) console.log(`${pace} years a second, ${rate} frames: ${share.toFixed(1)} flashes a second`);
+    assert.ok(share <= 3, `${share.toFixed(1)} flashes a second at ${pace} years a second and ${rate} frames`);
+  }
+}
+// A whole trip lasts less than three seconds, and flashes no more often than one second may.
+for (const [from, to] of [[FIRST, LAST], [LAST, FIRST], [WALK, FIRE], [WALK, WALK + 3]]) {
+  let trip = { days: dusk(from), speed: 0 }, done = false;
+  const n = flashes(() => {
+    if (done) return;
+    const { days } = trip;
+    done = days === dusk(to);
+    trip = travel(trip, dusk(to), FRAME);
+    return days;
+  });
+  if (process.argv.includes("--list")) console.log(`From ${from} to ${to}: ${n} flashes`);
+  assert.ok(n <= 3, `${n} flashes from ${from} to ${to}`);
+}
+
+// Once a whole year is on the film, every frame has the gaps of other days in the same band.
+// Some years have more sun than others, but its middle stays within a few degrees.
+film.clear();
+const bands = [], pace = (20 * YEAR) / 60;
+for (let i = 0; i < 40; i++) {
+  film.frame(2000 + i * pace, 2000 + (i + 1) * pace, FRAME);
+  if (i >= 30) bands.push(film.data.slice());
+}
+const total = (band) => band.reduce((sum, v) => sum + v, 0);
+const middle = (band) => (band.reduce((sum, v, k) => sum + v * Math.floor(k / COLS), 0) / total(band)) * (SPAN / ROWS) - SPAN / 2;
+if (process.argv.includes("--list")) console.log("Middle of the band", bands.map((band) => middle(band).toFixed(1)).join(" "));
+for (const [i, band] of bands.entries()) {
+  if (!i) continue;
+  const change = band.reduce((sum, v, k) => sum + Math.abs(v - bands[i - 1][k]), 0) / total(band);
+  assert.ok(change > 0.02 && change < 0.4, `Two frames differ by ${change.toFixed(3)}`);
+  assert.ok(Math.abs(middle(band)) < 6, `The band stands at ${middle(band).toFixed(1)} degrees`);
+}
+// It is the weather of the year up to the date, however the date got there.
+const year = new Film(), slid = new Film();
+year.expose(5000 - 365, 5000);
+for (let day = 5600; day > 5000; day -= 40) slid.frame(day, day - 40, FRAME);
+slid.clear();
+slid.frame(5040, 5000, FRAME);
+const gain = total(slid.data) / total(year.data);
+assert.ok(gain > 0.2 && year.data.every((v, i) => Math.abs(slid.data[i] / gain - v) < 1e-3));
+
 // The sky of a whole trip through the app. The last picture is the still evening again.
 const step = () => {
   const from = when.days;

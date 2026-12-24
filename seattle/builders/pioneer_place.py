@@ -1,6 +1,7 @@
 """Pioneer Place district, about 1878. Local u runs east on Mill, v north
 along Commercial. All heights use the same datum as town.py. Station poses
 and control positions are immutable. See docs/research for source qualifications."""
+import json
 from math import sin,cos,pi,hypot,atan2,radians,ceil
 from random import Random
 from seattle import houses, trees
@@ -14,7 +15,11 @@ def world(u,v):
  return origin[0]+C*u-S*v,origin[1]+S*u+C*v
 from seattle.builders import commercial
 from seattle.grades import FLAT, grades
+from seattle.paths import DATA
 from seattle.builders.commercial import grade,cols as section_u,sections
+gallery=json.loads((DATA/'gallery.json').read_text())
+# East and west end of the front of S144.
+CORNER=((gallery['east23'],-10.3),(gallery['west22']+8.95,-10.3))
 
 def build_place(t):
  rng=Random(2301878)
@@ -266,16 +271,24 @@ def build_place(t):
  # determine the bearing, with a separate lower sidewalk post pick.
  later_start=len(boxes)
  t.mask=192 # Later Mill frontage
- a,b,h=cp(282)
- shop('',(a,b),(86.75,b),12,h,1,24,2,1.96,floor=-51.04)
- a,b,h=cp(177)
- shop('',(110.33,b),(103.86,b),12,-41.69,2,1,4,1.94,floor=-50.87)
- x,y=frame(a,b)
- glass(x,y-.09,h-.74,.95,1.46,6)
- B(4,x,y-.133,h-.05,1.09,.09,.1)
- B(4,x,y-.19,h-.075,.09,.065,.15)
+ # S144, lot 23 of 1884. I shows its front. mill_row.py adds the cover over the walk.
+ shop('',CORNER[0],CORNER[1],12,gallery['top23'],1,24,2,0,floor=-51.04)
+ x,y=frame(86.4,-10.3,pi,1)
+ glass(x,y-.082,-47.55,.8,1.77,6)
+ # A shop that stood in South Second until fit_gallery.py put the camera of I in its
+ # place. Its window is on the west wall of the furniture store. The later shops still
+ # depend on its random numbers.
+ kept=len(boxes),len(buildings)
+ t.retired(shop,'',(110.33,-11.16),(103.86,-11.16),12,-41.69,2,1,4,1.94,floor=-50.87)
+ del boxes[kept[0]:],buildings[kept[1]:]
  a,b,h=cp(197);l,m,_=cp(198)
  shop('FURNITURE',(a,b),(l,m),15,h,2,1,4,3.1,True,floor=-50.29,bays=3)
+ # Its west wall across South Second in I, two sashes 3 to 6 m behind the front.
+ # Under them, not drawn here, the letters FU of FURNITURE are painted as high as a man.
+ r=atan2(m-b,l-a)
+ for s in (3.4,5.6):
+  x,y=frame(l-s*sin(r),m+s*cos(r),r+pi/2,1)
+  glass(x,y-.05,-45.32,.6,1.37,6)
  a,b,h=cp(184);x,y=frame(a,b)
  L(4,(x,y,cp(95)[2]),(x,y,h),.089,None,6)
  B(2,x-4.9,y,h-.18,9.9,.16,.18)
@@ -291,7 +304,7 @@ def build_place(t):
    rng.choice(range(6))
  # Rear doors and windows on the row facing Mill. South Second
  # approaches these ends of the buildings in view P.
- for a,b,d in [(cp(282)[:2],(86.75,cp(282)[1]),12),((110.33,cp(177)[1]),(103.86,cp(177)[1]),12),(cp(197)[:2],cp(198)[:2],15)]:
+ for a,b,d in [(*CORNER,12),(cp(197)[:2],cp(198)[:2],15)]:
   dx,dy=b[0]-a[0],b[1]-a[1];w=hypot(dx,dy)
   x,y=frame(b[0]-dy*d/w,b[1]+dx*d/w,atan2(-dy,-dx),1)
   entry(x+w*.33,y-.09,-50.91)
@@ -322,7 +335,7 @@ def build_place(t):
  from seattle.builders import stable
  stable.build(t,frame,register,barrier,glass,lava_walks)
  mill_phases=dict(us=us,vs=vs,harnessWalk=harness_walk,early=early_sites,laterBoxes=later_boxes,
-                  laterObstacles=t.store_obstacles,laterIds=['S098','S144','S145','S146','S147','S148','S149'])
+                  laterObstacles=t.store_obstacles,laterIds=['S098','S144','S146','S147','S148','S149'])
  # The corner opposite the grocery and the block above James. Keep the
  # triangular open ground between Front and the hotel clear.
  a,b,h=cp(285)

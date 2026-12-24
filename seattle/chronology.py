@@ -100,6 +100,13 @@ def cameras():
 
 
 @lru_cache(None)
+def followed():
+    """Site and photograph, where seen.json has the photograph show the form that came after the site."""
+    was = {r['id']: r.get('was', ()) for f in (DATA/'later/records').glob('*.json') for r in json.loads(f.read_text()) if not r.get('x')}
+    return {(site, letter) for letter, row in json.loads((folder/'seen.json').read_text()).items() for i in row.get('there', ()) for site in was.get(i, ())}
+
+
+@lru_cache(None)
 def marked():
     """The few houses that a file in data/houses/ gives to one side of 1880."""
     out = {}
@@ -401,7 +408,7 @@ def apply(info):
         if 'end' in life.get('guess', ()) and handed().get(key, [None, None])[1]:
             life['end'] = handed()[key][1]
         # A guess gives way to the date at which the walk opens a photograph of it.
-        for best in (cameras()[q]['best'] for q in sorted({*site['matches'], *site['views']})):
+        for best in (cameras()[q]['best'] for q in sorted({*site['matches'], *site['views']}) if (key, q) not in followed()):
             if 'start' in life.get('guess', ()) and life['start'] > best >= (life['built'][0] or 0):
                 life['start'] = best
             if 'end' in life.get('guess', ()) and life['end'] <= best < (life['gone'][1] or END):
@@ -499,6 +506,8 @@ def check():
         if later.burnt(*site['parts'][0][:2]) and end > FIRE:
             say(f'outlives the fire, to {end}')
         for letter in sorted(set(site['matches'])):
+            if (key, letter) in followed():
+                continue
             p, q = info['cameras'][letter]['taken']
             best = info['cameras'][letter]['best']
             if q and start > q+.01 or p and end < p-.01:

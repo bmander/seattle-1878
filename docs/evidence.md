@@ -14,7 +14,7 @@ The snapshot in public/survey/controls.json records station IDs, date windows, p
 | F · Peterson, from the wharf | June 1878 | 31 | 1.05 px | The panorama ties the dockhouse, four neighboring gables, school, university, Frye buildings, Shoudy home and square tower to the same hillside. |
 | G · Elephant Store | 1878–1883 | 20 | 2.49 px | Four gable peaks also appear in F. The distant tree and houses suggest the Denny Hill skyline. |
 | H · North from Mill Street | 1871–1889 | 16 | 1.66 px | The opposite view of E places the western chimney and shop corners. The camera falls behind the inferred grocery block. |
-| I · Occidental Grocery | 1865 or later | 9 | 3.43 px | Two chimney tops, an eave and a porch span of 10.00 m constrain the corner grocery. |
+| I · Occidental Grocery | about 1883 | 9 | 3.43 px | The Viewfinder pose. All nine points are on the row before the camera, and fit_gallery.py found the camera 11 m away. |
 | J · Occidental Hotel | 1871 or later | 7 | 2.38 px | Two gables, the south gallery and the stable behind the hotel. |
 | K · Mill Street east | 1871 or later | 18 | 2.93 px | Paired finials set an 18.4 m frontage. The fixed camera is only about 0.12 m above the estimated wharf. |
 | L · Mill Street west | about 1876 | 16 | 2.40 px | Kellog’s reverse view places the furniture store, Wisconsin House and the harness sign. |

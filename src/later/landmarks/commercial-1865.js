@@ -9,20 +9,20 @@ import { register } from "./index.js";
 const rect = (w, d) => [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
 
 // A sash window in relief: a casing, dark glass and thin bars.
-function sash(kit, p, x0, x1, y0, y1, { across = 2, up = 4, trim = "plain/white" } = {}) {
+export function sash(kit, p, x0, x1, y0, y1, { across = 2, up = 4, trim = "plain/white", out = 0 } = {}) {
   const c = 0.1, t = 0.035;
-  kit.bar(p, x0 - c, x1 + c, y0 - c, y1 + c, 0.04, trim);
-  kit.bar(p, x0, x1, y0, y1, 0.05, "plain/black", { ends: false, top: false, under: false });
-  for (let i = 1; i < across; i++) { const x = x0 + ((x1 - x0) * i) / across; kit.bar(p, x - t / 2, x + t / 2, y0, y1, 0.07, trim, { top: false, under: false }); }
-  for (let i = 1; i < up; i++) { const y = y0 + ((y1 - y0) * i) / up, h = i * 2 === up ? t : t / 2; kit.bar(p, x0, x1, y - h, y + h, 0.07, trim, { ends: false }); }
-  kit.bar(p, x0 - c, x1 + c, y0 - c - 0.05, y0 - c, 0.1, trim);
+  kit.bar(p, x0 - c, x1 + c, y0 - c, y1 + c, out + 0.04, trim);
+  kit.bar(p, x0, x1, y0, y1, out + 0.065, "plain/black", { ends: false, top: false, under: false });
+  for (let i = 1; i < across; i++) { const x = x0 + ((x1 - x0) * i) / across; kit.bar(p, x - t / 2, x + t / 2, y0, y1, out + 0.09, trim, { top: false, under: false }); }
+  for (let i = 1; i < up; i++) { const y = y0 + ((y1 - y0) * i) / up, h = i * 2 === up ? t : t / 2; kit.bar(p, x0, x1, y - h, y + h, out + 0.09, trim, { ends: false }); }
+  kit.bar(p, x0 - c, x1 + c, y0 - c - 0.05, y0 - c, out + 0.1, trim);
 }
 // A door: glass in the upper part if it has any, a panel below.
-function door(kit, p, x0, x1, high, { glass = 0, leaf = "plain/white", trim = "plain/white" } = {}) {
+export function door(kit, p, x0, x1, high, { glass = 0, leaf = "plain/white", trim = "plain/white" } = {}) {
   const c = 0.1;
   kit.bar(p, x0 - c, x1 + c, 0, high + c, 0.04, trim, { under: false });
-  kit.bar(p, x0, x1, 0.04, high, 0.05, leaf, { ends: false, top: false, under: false });
-  if (glass) sash(kit, p, x0 + 0.12, x1 - 0.12, high - glass, high - 0.12, { trim });
+  kit.bar(p, x0, x1, 0.04, high, 0.065, leaf, { ends: false, top: false, under: false });
+  if (glass) sash(kit, p, x0 + 0.12, x1 - 0.12, high - glass, high - 0.12, { trim: leaf, out: 0.045 });
 }
 // A false front, whose back shows over a lower roof behind it.
 function falseFront(kit, a, b, high, face, { cap, out = 0.3, thick = 0.14 }) {
@@ -36,7 +36,7 @@ function falseFront(kit, a, b, high, face, { cap, out = 0.3, thick = 0.14 }) {
   kit.box([a[0] - 0.12, a[1] - out, high - 0.02], [b[0] + 0.12, b[1] + thick + 0.05, high + 0.1], "plain/" + cap, { under: true });
   kit.fine(() => kit.box([a[0] - 0.06, a[1] - out * 0.55, high - 0.2], [b[0] + 0.06, b[1], high - 0.02], "plain/" + cap, { under: true }));
 }
-const wood = (kit, paint, more = {}) => kit.facade({ on: "clapboard", paint, trim: paint, bays: 0, corners: true, foot: "boards", lit: 0, ...more });
+export const wood = (kit, paint, more = {}) => kit.facade({ on: "clapboard", paint, trim: paint, bays: 0, corners: true, foot: "boards", lit: 0, ...more });
 
 register("wagon-shop-1865", (kit, record, { q: { w, d } }) => {
   const [a, b, c, e] = rect(w, d), high = 2.9, rise = 1.4, wall = wood(kit, "weathered");

@@ -26,6 +26,7 @@ from scipy.spatial.transform import Rotation
 
 from seattle import later, photo_dates
 from seattle.paths import DATA, PUBLIC
+from seattle.viewfinder import sizes
 
 HOST = 'http://127.0.0.1:3111'
 
@@ -47,7 +48,7 @@ class Desk:
         self.letter = letter
         photos = {p['letter']: p for f in (PUBLIC/'survey/controls.json', DATA/'later/photographs.json') for p in json.loads(f.read_text())['photos']}
         q = photos[letter]
-        self.wide, self.high = q['size']
+        self.wide, self.high = q.get('size') or sizes[letter]
         fix = json.loads((DATA/'cameras.json').read_text())['cameras'].get(letter, dict(move=[0]*3, turn=[0]*3, lens=0))
         self.cam = np.array(q['cam'])+fix['move']
         self.axes = Rotation.from_rotvec(fix['turn']).as_matrix() @ np.array(q['axes'])
