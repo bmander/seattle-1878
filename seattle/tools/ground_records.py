@@ -14,7 +14,7 @@ from seattle.paths import DATA
 
 HERE = DATA/'later/ground'
 KNOWN = json.loads((HERE/'instreet.json').read_text())
-KINDS = {'street', 'rail', 'deck', 'cleared', 'forest', 'park', 'cemetery', 'orchard', 'water', 'yard'}
+KINDS = {'street', 'rail', 'deck', 'cleared', 'forest', 'park', 'cemetery', 'orchard', 'water', 'yard', 'fence'}
 
 
 def bounds(r, bad):
@@ -78,7 +78,10 @@ def main():
             bounds(r, bad)
             shape(r, bad)
     for r in files['yards']:
-        if r['kind'] != 'yard' or not isinstance(r.get('level'), (int, float)) or not .5 <= r.get('bank', 1.5) <= 5:
+        if r['kind'] == 'fence':
+            if r.get('style') not in ('pickets', 'boards') or 'line' not in r:
+                bad.append(f"{r['id']}: style or line")
+        elif r['kind'] != 'yard' or not isinstance(r.get('level'), (int, float)) or not .5 <= r.get('bank', 1.5) <= 5:
             bad.append(f"{r['id']}: kind, level or bank")
     for r in files['streets']:
         if str(r.get('was')).startswith('R-') and r['was'] not in ids:

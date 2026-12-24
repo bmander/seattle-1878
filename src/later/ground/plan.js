@@ -388,6 +388,11 @@ export function plan(records, ground) {
     }
     return best ? { zone: best, z: high } : bedAt(x, y, year);
   }
+  // The land itself, with the yards that were levelled by then.
+  function earth(x, y, year) {
+    const yard = terraces.find(({ start, end, outer: [l, b, r, t] }) => start <= year && year < end && x > l && x < r && y > b && y < t);
+    return yard ? yard.z(x, y) : ground.ground(x, y);
+  }
   // The dates between a and b at which the street under a point changes.
   function phases(x, y, a, b, want = () => true) {
     const cuts = [a, b], here = index.at(x, y).filter((z) => want(z) && z.start < b && z.end > a && holds(z.poly, x, y));
@@ -475,7 +480,7 @@ export function plan(records, ground) {
     }
     return (zone.pieces = list);
   }
-  return { zones, ways, tracks, others, terraces, corners, top, phases, pieces, index, ground, trenches, beside, curved };
+  return { zones, ways, tracks, others, terraces, corners, top, earth, phases, pieces, index, ground, trenches, beside, curved };
 }
 
 export const middle = (poly) => {

@@ -53,8 +53,20 @@ BY was taken from the tower itself, looking north. The white crest of the north 
 - Two white ventilators north and south of the tower, a brick chimney south-east of it, and eight small dormers.
 - Clocks in round drums on all sides of the tower. Both that show in Peiser's view have one hand down and one to the right.
 
+## The yard
+
+Two sheds, a board fence and a picket fence stand in the yard. They are placed with the corrected cameras of the solution above.
+
+- **Two privies** (LH0505 and LH0506, `src/later/landmarks/school-privy.js`). CL shows two equal white sheds at the east edge of the yard, one near Marion and one near Madison. Each has a hipped roof, a tall shaft, two openings high in the end and a screen of boards before each end. They measure 4.2 × 5.9 m without the screens, 4.2 m to the eave and 8.7 m to the top of the shaft. CE shows the southern one, and the lines of sight of CE and CL cross at its south end within a metre. No source says what they were. The shaft and the screens are those of a privy.
+- **Board fence.** Pale boards, 2.3 m high, from 5 m east of the east wing to the edge of Seventh Street. CL shows the whole and CE the middle. It runs between the two privies, so it may have kept the boys from the girls.
+- **Picket fence.** White flat pickets on a base board, 1.4 m high, from the steps of the south porch towards Sixth Street. [seattle/1555](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/1555) shows it close up. CL and U show its length, and their lines of sight cross at its west end at x 183, the edge of Sixth Street. The walk ends it at x 190.5, where its bank down to Sixth begins. Peiser's view of 1883 has no fence there.
+- **The Sixth Street School** stood across the line of the board fence. [MOHAI 5965](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/5965) says that it was sold and moved in 1884, so the walk now takes it away in that year instead of 1886.
+
+Not drawn: a low line along Madison Street in CL that may be a fence or a walk, three tall posts near the northern privy, and a hole and a few darker boards in the board fence.
+
 ## Open
 
 - **Colour.** Peiser's walls are darker than his trim. In CE, CL and MOHAI 7144 all is white. The school was probably painted again by 1885. The walk has it white for all its years.
-- **The ground.** The photographs have the yard nearly level, about 1.4 m below the floor at the corners seen in Peiser's view, CL and U. The hill of the walk falls from 0.7 m below the floor at the south-east to 3.7 m at the north-west, so the yard is now cut and filled to 20.15 m, 1.45 m below the floor (Y-central-school in `data/later/ground/yards.json`). How far the level ground reached is a guess: 2 to 10 m beyond the walls. So are its banks, which run 1.3 m for each metre of height and end before the streets. The fences and the shed in CL are not drawn. After the fire of 1888 the ground of the walk is the old slope again, on which the brick school stands.
+- **The ground.** The photographs have the yard nearly level, about 1.4 m below the floor at the corners seen in Peiser's view, CL and U. The hill of the walk falls from 0.7 m below the floor at the south-east to 3.7 m at the north-west, so the yard is now cut and filled to 20.15 m, 1.45 m below the floor (Y-central-school in `data/later/ground/yards.json`). How far the level ground reached is a guess: 2 to 10 m beyond the walls. So are its banks, which run 1.3 m for each metre of height and end before the streets. After the fire of 1888 the ground of the walk is the old slope again, on which the brick school stands.
+- **The yard.** The year of the fences, 1884, is a guess between Peiser's view and U or CL. So are the west sides, the north ends and the doors of the privies, and that both stood until the fire.
 - **Guesses.** The flagpole's height, the double door behind each porch, the window at the east side of the north wing, which no photograph shows, and the boards in the north and east gables.

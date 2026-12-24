@@ -86,6 +86,16 @@ for (const { outer: [l, b, r, t], ring, record, start, end } of plan.terraces) {
   year = end + 0.01;
   if (inner) assert.equal(world.height(x, y), town.height(x, y), record.id + " goes");
 }
+// Fences of records are kept, and stand on the ground of their time.
+{
+  const fences = yards.filter(([kind]) => kind > 3), wanted = sample ? [] : JSON.parse(fs.readFileSync("data/later/ground/yards.json")).filter((r) => r.kind === "fence");
+  if (!sample) assert.equal(fences.length, wanted.reduce((n, r) => n + r.line.length - 1, 0), "Every fence is packed");
+  assert(!records.some((r) => r.kind === "fence"), "Fences stay out of the plan");
+  for (const [, x, y, a, b, start] of fences) for (const [u, v] of [[x, y], [(x + a) / 2, (y + b) / 2], [a, b]]) {
+    year = start + 0.02;
+    if (Math.abs(plan.earth(u, v, year) - world.height(u, v)) > 0.1) fault("fence", `${u}, ${v}`);
+  }
+}
 // Along every street without a step, across its corners and joints.
 let walked = 0;
 for (year of [1884.6, 1888.27, 1890.95]) {
