@@ -4,6 +4,7 @@ import { gunzipSync } from "fflate";
 import { decode } from "./scene.js";
 import { onMesh } from "./outland.js";
 import { lives, runs } from "./lives.js";
+import { when } from "./time.js";
 const text = new TextDecoder();
 export async function bytes(url, signal) {
   const version =
@@ -64,7 +65,6 @@ function signs(meta, g) {
     const m = new T.Mesh(new T.PlaneGeometry(w, h), mat);
     m.position.set(x, z, -y);
     const laterMill = ["FURNITURE","WISCONSIN HOUSE","J. S. MAGGS · DENTIST","SADDLERY & HARNESS"].includes(title);
-    const west = x < -320 && y > -550 && y < -450;
     const grocery = ["OCCIDENTAL GROCERY", "CARPENTER", "& JOBBING SHOP"].includes(title) && y < -617 && x < -300 && x > -330;
     m.userData.sign=title;
     m.userData.owner=owner;
@@ -73,8 +73,8 @@ function signs(meta, g) {
     m.onBeforeRender = (_renderer, _scene, camera) => {
       const cuts = g.children[0].material.uniforms;
       mat.uniforms.hiddenShop.value =
-        !lives.alive(owner, lives.uniforms.year.value, cuts.view?.value > 0) ||
-        (west && cuts.cutaway.value) || (grocery && cuts.grocery.value) ||
+        !lives.alive(owner, lives.uniforms.year.value) ||
+        (grocery && cuts.grocery.value) ||
         (cuts.streetCut.value > 0 && camera.position.distanceTo(m.position) < cuts.streetCut.value);
     };
     m.rotation.y = ({ E: 1, W: -1, S: 0, N: 2 }[o] * Math.PI) / 2 + rot;
@@ -104,8 +104,8 @@ export function prepareMethodist(geometry, schedule) {
   }
   const spire=span(schedule.spire), pinnacles=span(schedule.pinnacles);
   let previous;
-  return photo => {
-    const early = !!photo?.marks?.some(mark => mark.i===262);
+  return year => {
+    const early = year < schedule.from;
     if (early===previous) return;
     spire(!early);
     pinnacles(early);
@@ -118,8 +118,9 @@ export function stream(viewer, info, invalidate, base, gables) {
   // Keep the small gable tile resident with the base. A switch never
   // exposes an empty lot while waiting for a new request to finish.
   const applyBase = prepareMill(base,info.place);
-  const church=prepareMethodist(base.getObjectByName("base").geometry,info.methodist);
-  church(null);
+  const spire=info.inventory.find(s=>s.id==="S218").life.then[0].from;
+  const church=prepareMethodist(base.getObjectByName("base").geometry,{...info.methodist,from:spire});
+  church(when.now);
   let phase = 0;
   applyBase(phase);
   gables.visible=false;
@@ -193,7 +194,7 @@ export function stream(viewer, info, invalidate, base, gables) {
         (missing ? missing + " delayed" : waiting ? waiting + " loading" : "up to date");
   }
   function update(p) {
-    church(p.photo?.later ? null : p.photo);
+    church(when.now);
     const next=millPhase(p, document.getElementById("photoLowGrade").checked);
     if(next!==phase){
       phase=next;
