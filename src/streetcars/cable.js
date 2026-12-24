@@ -21,8 +21,9 @@ const RUB = 0.85; // of that, while the rope slips through
 const RAIL = 0.17; // wheel on a street rail
 const WOOD = 0.4, PRESS = 0.92; // blocks of pine on iron, and how much of the car they can carry
 const COAST = 14, DIVE = 12, REACH = 30; // metres without a rope at a let-go point and before the end, and of rope in reach behind them
-const SCORCH = 330, MELT = 560; // degrees over the air: the dies cut the rope, and they are gone
-const THROW = 4, JOLT = 2.3; // m/s2
+const SCORCH = 330, MELT = 400; // degrees over the air: the dies cut the rope, and they are gone
+const THROW = 3.4, JOLT = 2.3; // m/s2 at which people fall as she starts. Braking they are ready for, and bear BRACED times as much
+const BRACED = 1.8;
 
 export const wrecks = {
   thrown: ["Everybody is on the floor", "The car jerked so hard that it threw the passengers off their seats, and one off the step. Bring the lever back a little at a time, and let the rope slip while she gathers way."],
@@ -43,7 +44,7 @@ export const controls = (spec) => [
   { id: "rear", name: "Conductor’s brake", keys: ["1"], kind: "switch", does: "One pull on the bell cord and the conductor winds on the brake behind. Two, and it comes off." },
   { id: "lamp", name: "Headlamp", keys: ["X"], kind: "switch", apart: true, does: "Oil lamp on the dash." },
   { id: "hook", name: "Lift the rope", keys: ["T"], kind: "press", apart: true, does: "The conductor lifts the rope into the open jaws with a hook. Only at a stand." },
-  { id: "push", name: "Push her", keys: ["P"], kind: "press", apart: true, does: "The crew and some passengers put their shoulders to her, where she stands without a rope." },
+  { id: "push", name: "Push her", keys: ["P"], kind: "press", apart: true, does: "The crew and some passengers put their shoulders to her, where she stands without a rope. On a climb a team of horses helps them." },
   { id: "halt", name: "Stop the rope", keys: ["2"], kind: "switch", apart: true, does: "The conductor signals the power house. It takes a quarter of a minute, and stops every car on this rope." },
   { id: "turn", name: "Turn round", keys: ["R"], kind: "press", apart: true, does: turns(spec) === "table" ? "At the end of the line. The crew walks the car round on the turntable." : "At the end of the line. You go to the levers of the other end." },
   { id: "manual", name: "Rule book", keys: ["U"], kind: "press", head: true, does: "Lies on the bench beside you." },
@@ -101,7 +102,7 @@ export class CableCar {
   get slip() { return this.rope * this.way - this.v; }
   get slipping() { return this.caught && !this.locked && this.bite > BITE + 0.02 && abs(this.slip) > 0.05; }
   get moving() { return abs(this.v) > 0.01; }
-  get busy() { return !this.still || this.hooking > 0 || this.pushing > 0 || this.freeing > 0 || this.caught && this.bite > BITE || this.ctl.halt || this.rope < this.speed; }
+  get busy() { return !this.still || this.ctl.halt || this.rope < this.speed || !this.wrecked && (this.hooking > 0 || this.pushing > 0 || this.freeing > 0 || this.caught && this.bite > BITE); }
   // Middle of each car, the front one first.
   places() { return this.cars.map((c) => this.s - this.way * c.back); }
   // Rise per metre the way that she looks.
@@ -157,7 +158,7 @@ export class CableCar {
     if (id === "push") {
       if (abs(this.v) > 1) return "She is moving well enough.";
       this.pushing = 12;
-      return "All hands to her. Take the brakes off.";
+      return this.climb > 0.05 ? "They hitch a team of horses to her. Take the brakes off." : "All hands to her. Take the brakes off.";
     }
     return "";
   }
@@ -291,33 +292,32 @@ export class CableCar {
     if (this.chocks && abs(v) < 0.02) resist = Infinity;
     let force = this.hill();
     if (this.pushing > 0) {
-      this.pushing -= dt;
-      force += this.way * 0.055 * M * g * clamp((1.3 - v * this.way) * 2);
+      // They leave her only where the rope is in reach again.
+      if (abs(v) < 0.05 || this.nextGap().far > 0) this.pushing -= dt;
+      // Men are enough on the level. On a climb a team of horses helps them.
+      force += this.way * max(0.055 * M * g, -this.hill() * this.way + 0.04 * M * g) * clamp((1.3 - v * this.way) * 2);
     }
     const line = this.rope * this.way, hold = this.wrecked ? 0 : this.hold();
-    let a = 0, pull = 0;
+    let pull = 0;
     this.still = false;
     if (this.locked) {
       pull = sign(line) * min(resist, 1e9) - force;
       if (abs(pull) > hold || !hold) this.locked = false;
-      else {
-        a = (line - v) / dt;
-        this.v = line;
-      }
+      else this.v = line;
     }
     if (!this.locked) {
-      pull = hold * RUB * sign(line - v);
+      // At the very speed of the rope the grip pulls against whatever draws the car away from it.
+      pull = hold * RUB * sign(line - v || sign(v) * resist - force);
       const all = force + pull;
       if (abs(v) < 0.004 && abs(all) <= resist) {
         this.v = 0;
         this.still = true;
       } else {
         const way = abs(v) < 0.004 ? sign(all) : sign(v);
-        a = (all - way * resist) / M;
-        let next = v + a * dt;
+        let next = v + ((all - way * resist) / M) * dt;
         if (v && sign(next) !== sign(v) && abs(all) <= resist) next = 0;
         // Where the car has come up to the rope, or down to it, the two run on as one.
-        if (hold && (line - v) * (line - next) <= 0) {
+        if (hold && line !== v && (line - v) * (line - next) <= 0) {
           next = line;
           if (abs(sign(line) * resist - force) <= hold) this.locked = true;
         }
@@ -328,13 +328,13 @@ export class CableCar {
     this.s += this.v * dt;
     this.travelled += abs(this.v) * dt;
 
-    // Whatever slips gets hot. Half of it stays in the dies, the rope carries off the rest.
+    // Whatever slips gets hot. Some of it stays in the dies, the rope carries off the rest.
     const rub = hold && !this.locked ? hold * RUB * abs(line - this.v) : 0;
     this.slide = rub;
-    this.heat = max(0, this.heat + dt * ((0.5 * rub) / 2600 - this.heat * (0.012 + 0.02 * (this.caught ? this.rope / this.speed : 0))));
+    this.heat = max(0, this.heat + dt * ((0.6 * rub) / 2600 - this.heat * (0.012 + 0.02 * (this.caught ? this.rope / this.speed : 0))));
     this.wear = min(1, this.wear + (dt * rub * (1 + (this.heat / 200) ** 3)) / 2.4e8);
     if (rub && this.heat > SCORCH && !this.wrecked) {
-      this.fray += dt / 9;
+      this.fray += dt / 16;
       if (this.fray > 1 && !this.strand) {
         this.strand = true;
         this.say("strand");
@@ -345,10 +345,11 @@ export class CableCar {
     this.wood = max(0, this.wood + dt * ((brakes.track * abs(this.v)) / 2.2e6 - this.wood * 0.008));
 
     // What the passengers feel.
-    this.jerk += (a - this.jerk) * (1 - exp(-dt * 9));
-    if (abs(a) < 60 && !this.wrecked) {
-      if (abs(this.jerk) > THROW) this.fail("thrown");
-      else if (abs(this.jerk) > JOLT && this.clock - this.jolted > 2) {
+    this.jerk += ((this.v - v) / dt - this.jerk) * (1 - exp(-dt * 9));
+    if (!this.wrecked) {
+      const most = this.jerk * this.v < 0 ? BRACED : 1;
+      if (abs(this.jerk) > THROW * most) this.fail("thrown");
+      else if (abs(this.jerk) > JOLT * most && this.clock - this.jolted > 2) {
         this.jolted = this.clock;
         this.say("jolt", clamp(abs(this.jerk) / THROW));
       }
@@ -409,10 +410,8 @@ export class CableCar {
       // No rope here. Lever forward and over it on her way.
       ctl.grip = 0;
       const most = this.speed * 1.05;
-      if (v < 0.5) { this.pushing = max(this.pushing, 1); brake(0); if (pull < -0.05 * M * g) this.shove = true; }
+      if (v < 0.9) { this.pushing = max(this.pushing, 1); brake(0); }
       else brake(v > most ? pull + M * (v - most) : 0);
-      if (this.shove || v < 1) this.v = way * max(v, min(0.9, v + 0.4 * dt)); // a team of horses, where men are not enough
-      this.shove = false;
       return;
     }
     if (!this.caught) {
@@ -462,6 +461,7 @@ export class CableCar {
     if (this.strand) return ctl.halt ? (this.rope > 0.1 ? "The power house has the signal. Hold on, and all brakes." : "The rope stands. They are cutting the strand away.") : "A strand holds the grip. Have the rope stopped. (2)";
     if (this.wedged) return "The wedge holds her in the slot. This trip is over.";
     if (this.rope < 0.1) return "The rope stands. Signal to have it started. (2)";
+    if (this.caught && v > this.speed * 1.1) return "She runs ahead of the rope. Take hold, and it holds her back. (↑)";
     if (v < -0.2) return this.caught ? "She is rolling back! Take hold, or all brakes. (↑ or B, →)" : "She is rolling back! All brakes. (B, →, 1)";
     if (v > this.speed * 1.25) return "She is running away! All brakes at once. (B, →, 1)";
     if (this.caught && gap.far < v * 6 + 4 && v > 0.5) return gap.end ? `End of the rope, ${far(gap.far)}. Lever right forward, and brake. (↓, B)` : `Let go, ${far(gap.far)}. Lever right forward, and let her coast. (↓)`;

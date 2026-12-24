@@ -231,7 +231,7 @@ export class ElectricCar {
       back = this.field(this.amps * loop) * inside;
       this.amps = max(0, (this.amps + k * (this.volts - back)) / (1 + k * (ohms * m.motors + ohm)));
       if (this.amps < 0.02 && this.volts > back) this.amps = 0.02;
-      this.strain += ((this.draw / m.fuse) ** 2 - this.strain) * dt / 3;
+      this.strain += ((this.draw / m.fuse) ** 2 - this.strain) * dt / 1.2;
       if (this.strain > 1) {
         this.blown = true;
         this.strain = 0;
@@ -250,7 +250,7 @@ export class ElectricCar {
     }
     this.push = turn * this.field(this.amps * loop) * this.amps * 0.84 * m.motors * +sound;
     // Heat. Standing with the current on burns the same few bars of the commutator.
-    const stall = abs(this.rim) < 0.12 && this.amps > 5 ? 5 : 1, big = m.horsepower / 15;
+    const stall = abs(this.rim) < 0.12 && this.amps > 5 ? 25 : 1, big = m.horsepower / 15;
     this.motor += dt * ((this.amps ** 2 * ohm * stall) / (52000 * big) - (this.motor - 18) / 2100);
     this.rheostat += dt * (this.draw ** 2 * ohms / (13500 * big) - (this.rheostat - 18) / 420);
     if (this.motor > CHARRED && sound && !this.wrecked) this.fail("motor");
@@ -267,9 +267,9 @@ export class ElectricCar {
       if (this.moving) this.box = max(0, this.box - dt / 300);
     }
     const hold = grip * weight, hill = -M * g * this.grade, bend = this.bend;
-    const shoes = 0.215 * weight * ctl.brake ** 1.2;
+    const shoes = 0.25 * weight * ctl.brake ** 1.2;
     // Oil in the boxes is stiff at a stand, and the gears drag. A curve grinds on the flanges.
-    const drag = M * g * (0.009 + 0.006 * exp(-abs(u) * 1.6) + 0.00016 * u * u + 0.4 * min(0.1, bend)) + (this.wrecked === "track" ? M * g * 0.5 : 0);
+    const drag = M * g * (0.009 + 0.006 * exp(-abs(u) * 1.6) + 0.0004 * u * u + 0.4 * min(0.1, bend)) + (this.wrecked === "track" ? M * g * 0.5 : 0);
     const { push } = this, still = abs(u) < 0.004 && abs(this.rim) < 0.004;
     let a = 0, rest = false;
     if (!this.slipping) {
