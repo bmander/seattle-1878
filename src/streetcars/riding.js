@@ -148,10 +148,11 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     stir();
     if (down && id === "manual") return book();
     if (down && id === "leave") return climbDown();
-    // Between two tracks a car can change over only where they come together.
+    // Between two tracks a car can change over only where they come together, and at the
+    // ends of the line, where the crew sees to it.
     if (down && (id === "ends" || id === "turn")) {
       const [low, high] = traffic.extent(aboard);
-      if ([low, (low + high) / 2, high].some((s) => route.gap(s) > 0.3)) return say("There is no crossover here. Run on to the end of the double track.");
+      if (low > 20 && high < route.length - 20 && [low, (low + high) / 2, high].some((s) => route.gap(s) > 0.3)) return say("There is no crossover here. Run on to the end of the double track.");
     }
     // A machine may do a press itself, and say what came of it.
     if (down && c.kind === "press" && m.work) {
