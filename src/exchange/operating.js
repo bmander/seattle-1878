@@ -10,6 +10,8 @@ import { controls, named, plain, thing } from "./exchangeControls.js";
 import { distance, exchangeFloors, inside, outside } from "./exchangeFloors.js";
 import { exchangeFront, lived } from "./exchangeFront.js";
 import { handbook } from "./exchangeHandbook.js";
+import { closeScan, openScan } from "./scanBook.js";
+import { pictureOf, scan, scans } from "./scans.js";
 import { exchangeModel } from "./exchangeModel.js";
 import { END, FLOOR, LINES, OPENED, PAIRS, SIT, SITE, START, stations } from "./exchangePlan.js";
 import { exchangeSounds } from "./exchangeSound.js";
@@ -17,13 +19,13 @@ import { advice, events, readings, refusals } from "./exchangeWords.js";
 import { Exchange } from "./exchangeWorks.js";
 // Working the switchboard of the telephone exchange: the chair, the panel below, the plugs in
 // the hand, and the operator, who does it all while the visitor only looks. The way of
-// power/tending.js, with one place in one room.
+// power/tending.js. The other place in the room is the shelf, where one stands and takes a book.
 const { abs, cos, hypot, max, min, sin } = Math;
 const $ = (id) => document.getElementById(id);
 const RUN = 40, SEEN = 32, BUILD = 40, CLOSE = 3, AHEAD = 150, FRONT = 260; // metres from the room: at work, seen from inside, built, drawn in every frame, built ahead, its front built
 const REACH = 0.34; // how far one can lean from the chair
 const UP = [1.35, 2.2, 0]; // where one stands after getting up
-const [chair] = stations;
+const [chair, shelf] = stations;
 const stands = (year = when.now) => year >= START && year < END;
 // The directory of 1887 has the second name. The first is remembered.
 const operator = () => (when.now < 1885 ? "Miss Harriett Hanson is remembered as the first operator here." : when.now > 1886.5 ? "The directory of 1887 has Miss Alma B. Estabrook at this board." : "The operator does the work.");
@@ -55,21 +57,22 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
     api.spot(x, y);
     api.changed();
   }
-  function take() {
+  function take(place = chair) {
     if (pose.photo || !stands() || at) return;
     model ??= exchangeModel(viewer.scene, SITE);
     while (model.grow());
     held.clear();
     grips.let();
     api.still();
-    api.zoom(0.68);
-    at = chair;
+    api.zoom(place === chair ? 0.68 : 1.15);
+    at = place;
     lean = [0, 0];
     api.fly();
-    put(chair.at, chair.look);
+    put(place.at, place.look);
     panel();
     document.querySelector("main").classList.add("aboard");
     beckon(offer, "");
+    if (place === shelf) return say("Four books of the time, as they were scanned. Take one. (1 to 4)", 7);
     exchange.next = min(exchange.next, 2.5);
     say(`${operator()} Watch, or touch anything, and the board is yours. How to work it is in the book. (U)`, 9);
   }
@@ -78,16 +81,18 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
     if (!at) return;
     letGo();
     exchange.crew = true;
+    const was = at;
     at = jack = null;
     state.hand = state.point = null;
     held.clear();
     grips.let();
+    closeScan();
     closeManual();
     document.querySelector("main").classList.remove("aboard");
     $("cab").hidden = true;
     notice = null;
     crewWord(say, "");
-    if (stands()) put(UP);
+    if (stands() && was === chair) put(UP);
     api.zoom(1);
     api.forget("station");
     api.changed();
@@ -99,6 +104,15 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
     const box = $("cab");
     box.hidden = false;
     box.classList.toggle("folded", !open);
+    if (at === shelf) {
+      inputs = new Map();
+      jack = null;
+      const row = make("div", { className: "switches" });
+      scans.forEach((b, i) => row.append(make("button", { title: thing("scan-" + b.id).does, onclick: () => leaf(b) }, make("span", { textContent: `${b.title}, ${b.year.split(", ").at(-1)}` }), make("kbd", { textContent: i + 1 }))));
+      box.replaceChildren(make("div", { className: "cabHead" }, make("strong", { textContent: "The bookshelf" }), make("div", { className: "gauges" }), make("div", { className: "cabTools" },
+        make("button", { title: "Sit down at the board.", onclick: change }, make("span", { textContent: "To the board" }), make("kbd", { textContent: plain.shelf.keys[0] })), make("button", { title: "Go on through the room.", onclick: () => leave() }, make("span", { textContent: "Step away" }), make("kbd", { textContent: "E" })))), make("div", { className: "cabBody" }, row));
+      return;
+    }
     const rows = panelRows(controls.filter((c) => c.id !== "number"), { set() {}, work, text: (c, v) => c.unit(v) });
     inputs = rows.inputs;
     const gauges = make("div", { className: "gauges" });
@@ -120,7 +134,18 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
     for (const c of controls) inputs.get(c.id)?.(value(c.id));
     readings(exchange).forEach(([name, text], i) => inputs.get("read-" + i)?.(String(text), name));
   }
-  const read = (book) => { api.still(); held.clear(); letGo(); openBook(book, api.invalidate); };
+  const still = () => { api.still(); held.clear(); letGo(); };
+  const read = (book) => { still(); openBook(book, api.invalidate); };
+  // A book from the shelf, at a picture of the scan or where one last read.
+  const leaf = (book, picture) => { still(); openScan(book, { at: picture, sound: () => voices.strike("page", 0.7), onClose: api.invalidate }); };
+  // The printed rules point into the scans: data-act="lockwood 84", or "meetings 96 1889".
+  const rules = { ...handbook, act(where) { const [id, page, year] = where.split(" "); leaf(scan(id), pictureOf(scan(id), +page, year)); } };
+  // From the board to the shelf and back.
+  function change() {
+    const to = at === shelf ? chair : shelf;
+    leave(true);
+    take(to);
+  }
 
   // --- Hands. ---
   // Whoever touches the board has it.
@@ -162,8 +187,10 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
     if (id === "crank") return void (state.crank = down ? 1 : 0);
     if (!down) return;
     if (id === "leave") return leave();
+    if (id === "shelf") return change();
+    if (id.startsWith("scan-")) return leaf(scan(id.slice(5)));
     if (id === "manual" || id === "ledger") return read(exchangeBook);
-    if (id === "handbook" || id === "books") return read(handbook);
+    if (id === "handbook" || id === "books") return read(rules);
     if (id === "list") return read(listBook);
     if (id === "crew") {
       exchange.crew = !exchange.crew;
@@ -223,7 +250,7 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
 
   function key(e, down) {
     if (!at) return false;
-    const k = e.key.toLowerCase(), c = controls.find((q) => q.keys.some((x) => code(x) === k));
+    const k = e.key.toLowerCase(), c = controls.find((q) => q.keys.some((x) => code(x) === k) && (at === chair || ["shelf", "leave"].includes(q.id)));
     if (!down) {
       held.delete(k);
       held.delete("look" + k);
@@ -247,6 +274,8 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
     if (c?.kind === "dial") { work(c.id, code(c.keys[0]) === k ? 1 : -1); return true; }
     if (e.repeat) return true;
     if (c) work(c.id, true);
+    else if (at === shelf && /^[1-4]$/.test(k)) leaf(scans[k - 1]);
+    else if (at === shelf) return k !== "escape";
     else if (/^\d$/.test(k)) { mine(); exchange.ctl.pair = +k || 10; api.invalidate(); }
     else if (k === "h") $("cab").hidden = !$("cab").hidden;
     else if (k === "escape" && state.hand) { state.hand = null; api.invalidate(); }
@@ -258,7 +287,7 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
     model: () => (at && model && !pose.photo ? model : null),
     pull() {},
     point(name) { state.point = name; },
-    invalidate: api.invalidate, far: 1.9,
+    invalidate: api.invalidate, far: 2.6,
   });
 
   // --- What is said. ---
@@ -267,12 +296,12 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
     word();
   }
   function word() {
-    crewWord(say, notice && notice.until > clock ? notice.text : at ? (exchange.crew ? "The operator has the board. Touch anything to take it." : advice(exchange)) : "");
+    crewWord(say, notice && notice.until > clock ? notice.text : at === shelf ? "Take a book." : at ? (exchange.crew ? "The operator has the board. Touch anything to take it." : advice(exchange)) : "");
   }
   function hear() {
     for (const [type, detail] of exchange.take()) {
       voices.hear(type, detail);
-      if (!at) continue;
+      if (at !== chair) continue;
       const text = events(type, detail);
       if (!text) continue;
       say(text, type === "ask" ? 7 : 4.5);
@@ -288,8 +317,8 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
     if (f || r) {
       const c = cos(pose.yaw), s = sin(pose.yaw), q = (dt * 0.5) / max(1, hypot(f, r));
       lean = [clamp(lean[0] + q * (c * f + s * r), -REACH, REACH * 0.8), clamp(lean[1] + q * (s * f - c * r), -REACH, REACH)];
-      const [x, y] = outside(chair.at[0] + lean[0], chair.at[1] + lean[1]);
-      Object.assign(pose, { x, y, z: FLOOR + SIT + 0.25 * min(0, lean[0]) });
+      const [x, y] = outside(at.at[0] + lean[0], at.at[1] + lean[1]);
+      Object.assign(pose, { x, y, z: FLOOR + at.at[2] + (at === chair ? 0.25 * min(0, lean[0]) : 0) });
       api.invalidate();
     }
     const turn = k("lookarrowleft") - k("lookarrowright"), nod = k("lookarrowup") - k("lookarrowdown");
@@ -298,9 +327,13 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
   function offer(there, passing = false) {
     if (!passing) called = clock + 8;
     else if (clock < called) return;
-    beckon(offer, there && !at ? "Work the switchboard" : "", take);
+    beckon(offer, !there || at ? "" : there === shelf ? "Look at the books" : "Work the switchboard", () => take(there));
   }
-  const beside = () => { const [s, l] = inside(pose.x, pose.y); return hypot(s - chair.at[0], l - chair.at[1]) + 0.25 * abs(wrap(pose.yaw - SITE.angle - chair.look[0])) < 2.1; };
+  // The place that is near, or null.
+  const beside = () => {
+    const [s, l] = inside(pose.x, pose.y), off = (p) => hypot(s - p.at[0], l - p.at[1]) + 0.25 * abs(wrap(pose.yaw - SITE.angle - p.look[0]));
+    return off(shelf) < 0.75 ? shelf : off(chair) < 2.1 ? chair : off(shelf) < 1.4 ? shelf : null;
+  };
 
   return {
     exchange, take, leave, key, stands,
@@ -310,10 +343,10 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
     get lively() { return near; },
     get within() { return stands() && distance(pose.x, pose.y, pose.z) === 0; },
     release() { held.clear(); letGo(); },
-    has: (id) => id === chair.id,
-    show() {
+    has: (id) => stations.some((p) => p.id === id),
+    show(id) {
       if (!stands()) when.set(OPENED);
-      take();
+      take(stations.find((p) => p.id === id));
     },
     // A click on the board from the floor.
     pick(hit) {
@@ -321,7 +354,8 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
       while (o && o !== model?.group) o = o.parent;
       if (!o || landing(hit, terrain())) return false;
       const [s, l] = inside(hit.point.x, -hit.point.z);
-      if (hypot(s - chair.at[0], l - chair.at[1]) < 1.6) offer(true);
+      if (hypot(s - chair.at[0], l - chair.at[1]) < 1.6) offer(chair);
+      else if (hypot(s - shelf.at[0], l - shelf.at[1]) < 1) offer(shelf);
       return true;
     },
     // Called every frame. Tells whether the picture has changed.
@@ -332,7 +366,7 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
       if (model) model.group.visible = here && far < SEEN && model.ready;
       if (!front && far < FRONT && lived(when.now)) front = exchangeFront(viewer.scene);
       front?.show(when.now, its, !!model?.group.visible);
-      const heard = (t) => voices.update(exchange, model?.ready ? model : null, t, { far, seated: !!at });
+      const heard = (t) => voices.update(exchange, model?.ready ? model : null, t, { far, seated: at === chair });
       if (!here) { heard(dt); beckon(offer, ""); return false; }
       if (!model && far < BUILD) model = exchangeModel(viewer.scene, SITE);
       if (model && far < BUILD && model.grow()) {
@@ -352,7 +386,7 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
       }
       const due = now >= tick, seen = model?.ready && far < SEEN;
       if (lively && seen && ((near && !viewer.software) || due)) {
-        state.lift = at && exchange.pairs.some((p) => p.cam) ? 1 : 0;
+        state.lift = at === chair && exchange.pairs.some((p) => p.cam) ? 1 : 0;
         model.cranked = state.crank;
         model.show(exchange, clock, min(0.2, shown), state);
         shown = 0;
@@ -362,7 +396,7 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
         tick = now + (viewer.software ? 250 : 70);
         word();
         if (at) refresh();
-        else offer(far < 1 && !document.querySelector("dialog[open]") && beside(), true);
+        else offer(far < 1 && !document.querySelector("dialog[open]") ? beside() : null, true);
       }
       if (seen && far < 12 && model.shade(viewer.software ? 40 : 5, dt)) moved = true;
       heard(dt);

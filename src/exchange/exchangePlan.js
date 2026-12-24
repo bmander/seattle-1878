@@ -21,8 +21,8 @@ export const room = { s: [-1.55, 5.65], l: [-0.75, 5.35], high: 3.45 };
 // Openings in the outer walls: the middle, the width, the sill and the head.
 export const door = { l: 4.25, wide: 1.0, high: 2.3, transom: 2.95 };
 export const windows = { east: [{ at: 1.3, wide: 2.3, low: 0.62, high: 2.95 }], north: [{ at: 0.9, wide: 1.9, low: 0.62, high: 2.95 }, { at: 3.95, wide: 1.9, low: 0.62, high: 2.95 }] };
-// Gas lights: [s, l, z of the flame, strength]. The first hangs over the board.
-export const lamps = [[0.5, 2.2, 2.18, 1], [4.2, 2.0, 2.35, 0.8], [2.42, 5.17, 1.82, 0.5], [1.3, -0.57, 1.75, 0.6]];
+// Gas lights: [s, l, z of the flame, strength]. The first hangs over the board, the last is by the books.
+export const lamps = [[0.5, 2.2, 2.18, 1], [4.2, 2.0, 2.35, 0.8], [2.42, 5.17, 1.82, 0.5], [1.3, -0.57, 1.75, 0.6], [-1.2, 3.6, 1.72, 0.6]];
 
 // --- The board. Its operator looks west. x is to the right of its middle, which is north. ---
 export const LINES = 100, PAIRS = 10;
@@ -45,6 +45,7 @@ export const hook = { x: -0.39, z: 1.33 }, night = { x: 0.39, z: 1.2 }, transmit
 
 // --- What else stands in the room. ---
 export const side = { s: [-0.45, 0.06], l: [2.78, 3.24], z: 0.74 }; // the little table for the books
+export const shelf = { s: [-1.55, -1.34], l: [2.8, 3.36], z: 1.0, low: 0.7 }; // the books, on the wall behind that table
 export const list = { l: 1.38, z: 1.28, wide: 0.52, high: 0.76 }; // the list of subscribers, on a stand
 export const counter = { s: [2.6, 3.1], l: [3.05, 5.35], z: 1.06 };
 export const rail = { s: 2.85, l: [-0.75, 1.5], z: 0.92 };
@@ -56,13 +57,16 @@ export const chair = { at: [0.62, 2.2], seat: 0.5 };
 export const cells = { s: [-1.5, -1.2], l: [0.2, 1.1] }; // the jars of the batteries
 export const bell = [-1.53, 3.75, 2.5], clock = [-1.53, 4.55, 2.15];
 
-// The one place where a hand can work. The eye of somebody who sits is lower.
+// The two places where a hand can work: the board, and the shelf with the books. The eye of
+// somebody who sits is lower.
 export const SIT = -0.4;
-export const stations = [{ id: "exchange", name: "The exchange", crew: "operator", at: [0.55, 2.2, SIT], look: [Math.PI, -0.36] }];
+export const stations = [
+  { id: "exchange", name: "The exchange", crew: "operator", at: [0.55, 2.2, SIT], look: [Math.PI, -0.36] },
+  { id: "books", name: "The bookshelf", crew: "operator", at: [-0.74, 3.07, -0.22], look: [Math.PI, -0.47] }];
 export const solids = [
   [chair.at[0] - 0.24, chair.at[0] + 0.3, chair.at[1] - 0.22, chair.at[1] + 0.22],
   [board.back, board.edge, board.l - board.half - 0.04, board.l + board.half + 0.04],
   [side.s[0], side.s[1], ...side.l], [-0.42, -0.26, list.l - list.wide / 2, list.l + list.wide / 2],
   [...counter.s, ...counter.l], [rail.s - 0.04, rail.s + 0.04, ...rail.l], [...telegraph.s, ...telegraph.l], [...desk.s, ...desk.l],
-  [stove.at[0] - 0.3, stove.at[0] + 0.3, stove.at[1] - 0.3, stove.at[1] + 0.3], [...bench.s, ...bench.l], [...cells.s, ...cells.l],
+  [stove.at[0] - 0.3, stove.at[0] + 0.3, stove.at[1] - 0.3, stove.at[1] + 0.3], [...bench.s, ...bench.l], [...cells.s, ...cells.l], [...shelf.s, ...shelf.l],
 ];

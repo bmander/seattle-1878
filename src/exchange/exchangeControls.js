@@ -1,6 +1,7 @@
 import { TRAFFIC } from "./exchangeWorks.js";
 import { who } from "./subscribers.js";
 import { PAIRS } from "./exchangePlan.js";
+import { scans } from "./scans.js";
 // What a hand can work at the board. kind as in mill/millControls.js: dial (one of the steps),
 // switch (0 or 1), hold (1 as long as it is pressed), press (does its work at once) and read.
 export const controls = [
@@ -21,6 +22,7 @@ export const controls = [
   { id: "crew", name: "Operator", keys: ["Y"], kind: "switch", does: "Pressed, the operator works the board and you look over her shoulder. Released, the board is yours." },
   { id: "list", name: "List of subscribers", keys: ["L"], kind: "press", does: "Who has a telephone, and the number of the line." },
   { id: "handbook", name: "Printed rules", keys: ["K"], kind: "press", does: "What books and companies of the time printed about the work at a switchboard." },
+  { id: "shelf", name: "Bookshelf", keys: ["O"], kind: "press", does: "The shelf on the wall, with four books of the time. They are the scans of the real ones, and you can leaf through all of them." },
   { id: "manual", name: "How to work it", keys: ["U"], kind: "press", head: true, does: "The whole way of a call, step by step." },
   { id: "leave", name: "Step away", keys: ["E"], kind: "press", head: true, does: "Get up from the chair." },
 ];
@@ -36,6 +38,7 @@ const things = new Map();
 const line = (n) => `${n}. ${who(n)?.name ?? "Not let"}`;
 export function thing(name) {
   if (things.has(name)) return things.get(name);
+  const book = scans.find((b) => "scan-" + b.id === name);
   const { what, n, end } = named(name), make = {
     jack: () => [line(n), "press", "The jack of this line. With a plug in your hand, a click puts it in. Without one, the next plug of your pair goes in. A click on a plug that sits here draws it out."],
     drop: () => [line(n), "press", "The drop of this line. It falls when the subscriber turns the crank. A click raises it."],
@@ -51,7 +54,7 @@ export function thing(name) {
     books: () => [plain.handbook.name, "press", plain.handbook.does, plain.handbook.keys],
     ledger: () => [plain.manual.name, "press", plain.manual.does, plain.manual.keys],
   }[what];
-  const [title, kind, does, keys = []] = make?.() ?? [what, "read", ""];
+  const [title, kind, does, keys = []] = (book && [book.title, "press", `${book.by}. ${book.year}. ${book.n - book.blank.length} pages, as they were scanned.`]) ?? make?.() ?? [what, "read", ""];
   const c = { id: name, name: title, kind, does, keys };
   things.set(name, c);
   return c;

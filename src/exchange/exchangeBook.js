@@ -75,7 +75,7 @@ const pages = () => bind([
   ["guessed", "What is guessed", `<h4>Guessed</h4><p>The room: its walls, its lamps, where the board stood, and every piece of furniture. The kind of board. Ours is the “Standard” one of the Western Electric Company as Poole describes and draws it, which Brooklyn had from 1882. The size of its parts is ours too. A second board must have come when the lines were more than a hundred. We do not show it. The numbers of the lines are ours.</p>
     <p>All talk on the wires is made up. None of it is known of the people on the list, nor is it known whom they called, except that three saloons and the brewery were wanted most.</p>
     <h4>Made easier</h4><p>The town was quieter than this. Ninety lines may have made a hundred calls in a day, and here that many come within the hour. Lamps burn stronger, so that one can read the numbers. And one hand here does what took two.</p>
-    <p>The printed rules lie on the small table, ${key("handbook")}.</p>`],
+    <p>The printed rules lie on the small table, ${key("handbook")}. The books they come from stand on the shelf by the wall, ${key("shelf")}, as they were scanned.</p>`],
 ]);
 const half = Math.ceil(COUNT / 2);
 export const listBook = { key: "exchangeList", cloth: "#3a3a2c", title: "The subscribers", pages: () => bind([["one", "Nos. 1 to " + half, names(subscribers.slice(0, half))], ["two", `Nos. ${half + 1} to ${COUNT}`, names(subscribers.slice(half))]]) };

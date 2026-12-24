@@ -83,7 +83,7 @@ for (const [entry, file] of voices.filter(([entry]) => existsSync(`src/${entry}.
 const html = read("src/index.html", "utf8").replace(
   "/*CSS*/",
   () =>
-    sheetRule + ["node_modules/leaflet/dist/leaflet.css", "src/style.css", "src/engines/cab.css", "src/machinery/manual.css"].map((f) => read(f, "utf8")).join("\n"),
+    sheetRule + ["node_modules/leaflet/dist/leaflet.css", "src/style.css", "src/engines/cab.css", "src/machinery/manual.css", "src/exchange/scanBook.css"].map((f) => read(f, "utf8")).join("\n"),
 );
 write(
   dir + "index.html",
@@ -98,7 +98,7 @@ write(dir + "later/city.gz", packed(later.records));
 copy("data/later/samples/gallery.json", dir + "later/gallery.json");
 await build({ entryPoints: ["src/later/gallery.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "gallery.js", plugins: [landmarks] });
 write(dir + "later.html", read("src/later.html", "utf8").replace("/*APP*/", () => versioned("gallery.js")));
-for (const folder of ["sound", "coast", "survey", "distance"])
+for (const folder of ["books", "sound", "coast", "survey", "distance"])
   cpSync("public/" + folder, dir + folder, { recursive: true });
 cpSync("data/later/fleet.json", dir + "later/fleet.json");
 // The street cars, and the tracks that their lines are strung from.

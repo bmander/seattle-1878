@@ -11,7 +11,7 @@ export const outputs = ["board", "generator", "ear", "bell", "sounder"];
 // turn is the speed of the generator, 0 to 1. line is 1 while a line hums at the ear, and
 // night 1 while the night bell rings.
 export const quiet = () => ({ turn: 0, line: 0, night: 0 });
-export const blows = ["drop", "raise", "plug", "pull", "home", "cam", "key", "ring", "rattle", "speech", "down", "up"];
+export const blows = ["drop", "raise", "plug", "pull", "home", "cam", "key", "ring", "rattle", "speech", "down", "up", "page"];
 // The mouth: vowels as pairs of what rings in it, in hertz.
 const VOWELS = [[660, 1720], [570, 840], [300, 2250], [440, 1020], [530, 1850], [490, 1350], [640, 1190], [390, 1990]];
 
@@ -35,6 +35,8 @@ export class ExchangeVoice extends Source {
     this.mouth = [new Band(rate, 500, 7), new Band(rate, 1500, 9)];
     this.wire = [new Band(rate, 1000, 0.75), new Band(rate, 1150, 2.6)];
     this.breath = new Band(rate, 1900, 0.8);
+    this.paper = [new Band(rate, 2600, 0.7), new Band(rate, 6200, 0.9)];
+    this.leaf = 0; // how much of a turning leaf is still to come
     this.words = []; // syllables that wait: [start, length, note, vowel, how loud]
     this.throat = 0;
   }
@@ -52,6 +54,7 @@ export class ExchangeVoice extends Source {
     else if (name === "rattle") this.scratch = max(this.scratch, x);
     else if (name === "down") { this.brass.hit(0.9 * x); this.box.hit(0.7 * x); }
     else if (name === "up") { this.brass.hit(0.35 * x); this.box.hit(0.55 * x); }
+    else if (name === "page") { this.leaf = 1; this.soft = x; }
     else if (name === "speech") {
       // where is [syllables, note of the voice in hertz, whether it asks]. A new voice waits for the old.
       const [n, note, asks] = where ?? [6, 180, 0];
@@ -73,6 +76,12 @@ export class ExchangeVoice extends Source {
       for (let k = sounds.length - 1; k >= 0; k--) if (sounds[k].at <= this.time) this.trigger(sounds.splice(k, 1)[0]);
       const white = this.noise();
       board[i] = tanh(this.shutter.run() * 0.45 + this.case.run() * 0.8 + this.jack.run() * 0.4 + this.lead.run() * 0.8 + this.lever.run() * 0.42);
+      // A leaf of paper: it slides, hangs in the air, and falls flat.
+      if (this.leaf > 0) {
+        const u = 1 - this.leaf, w = white * this.soft * (0.55 * exp(-(((u - 0.18) / 0.13) ** 2)) + 0.12 + 0.9 * exp(-(((u - 0.84) / 0.07) ** 2))) * min(1, this.leaf * 14, u * 14);
+        board[i] += (this.paper[0].run(w) + this.paper[1].run(w)) * 0.34;
+        this.leaf -= dt / 0.52;
+      }
       // The gear wheels of the generator, tooth by tooth.
       let g = 0;
       if (now.turn > 0.004) {

@@ -1,7 +1,7 @@
 import * as T from "three";
-import { across, bell, bench, board, cells, chair, clock, counter, desk, list, rail, room, side, stove as heater, telegraph } from "./exchangePlan.js";
+import { across, bell, bench, board, cells, chair, clock, counter, desk, list, rail, room, shelf, side, stove as heater, telegraph } from "./exchangePlan.js";
 import { wallE, wallN, wallS, wallW } from "./exchangeRoom.js";
-import { lockwood } from "./exchangeHandbook.js";
+import { picture, pictureOf, scan } from "./scans.js";
 import { subscribers } from "./subscribers.js";
 import { about, chance, order, slab, stick, stove, sum } from "../power/powerThings.js";
 import { drawing, shop } from "../machinery/workshop.js";
@@ -21,6 +21,17 @@ const sheet = (kit, w, h, at, right, up, size, draw, ground = "#ddd2b4") => {
     if (ground[1] > "8") for (let i = 0; i < 26; i++) { c.fillStyle = `rgba(120,88,44,${0.02 + 0.04 * chance(i, w)})`; c.beginPath(); c.arc(w * chance(i, 1), h * chance(i, 2), w * (0.02 + 0.09 * chance(i, 3)), 0, TAU); c.fill(); }
     c.textBaseline = "middle";
     draw(c, w, h);
+  });
+  return kit.label(texture, at, right, up, ...size);
+};
+// A page of a scanned book on its paper, as soon as the picture has come.
+const scanned = (kit, url, w, h, at, right, up, size, ground = "#e8dfc6") => {
+  const texture = drawing(w, h, (c) => {
+    c.fillStyle = ground; c.fillRect(0, 0, w, h);
+    if (typeof Image === "undefined") return;
+    const image = new Image();
+    image.onload = () => { c.globalCompositeOperation = "multiply"; c.imageSmoothingQuality = "high"; c.drawImage(image, 0, 0, w, h); texture.needsUpdate = true; };
+    image.src = url;
   });
   return kit.label(texture, at, right, up, ...size);
 };
@@ -55,7 +66,7 @@ function lead(kit) {
   for (const [l, z] of [[2.0, 2.7], [2.0, 2.95], [2.0, 3.2], [2.4, 2.7], [2.4, 2.95], [2.4, 3.2]]) b.ring("rope", wallW(l, 0.068, z), Z, 0.0345, 0.0028, 18, 5);
   for (const z of [1.9, 1.75, 1.62]) b.ring("rope", wallW(2.2, 0.066, z), Z, 0.0305, 0.0026, 16, 5);
   // The ground plate's wire, which goes to the pipe of the water company.
-  b.pipe("copper", [wallW(l1 - 0.05, 0.036, z0 + 0.05), wallW(l1 + 0.08, 0.02, z0 + 0.02), wallW(l1 + 0.08, 0.05, 0.02)], 0.003, { bend: 0.03, n: 6 });
+  b.pipe("copper", [wallW(l1 - 0.05, 0.036, z0 + 0.05), wallW(l1 - 0.09, 0.02, z0 - 0.03), wallW(l1 - 0.09, 0.02, 0.02)], 0.003, { bend: 0.03, n: 6 });
 
   // --- The cells for the transmitter, in jars on a shelf by the partition. ---
   const [c0, c1] = cells.l, [k0, k1] = cells.s, mid = (k0 + k1) / 2;
@@ -155,17 +166,11 @@ function sitting(kit) {
   b.face("green", slope(-0.142, 0.012, 0.004), slope(0.142, 0.012, 0.004), slope(0.142, 0.212, 0.004), slope(-0.142, 0.212, 0.004));
   for (const k of both) b.surface("cream", [0.018, 0.205].map((q) => Array.from({ length: 7 }, (_, i) => { const x = i / 6; return slope(k * (0.002 + 0.13 * x), q, 0.007 + 0.013 * sin(PI * (0.2 + 0.78 * x))); })));
   kit.add(b, "Chair and table");
-  // Its two pages, pp. 84 and 85 of Lockwood, set anew. The lines do not break as in the book.
-  const [found, features, bell] = lockwood.slice(3, 6), turn = features.indexOf("with any line to answer");
-  const pages = [[found, features.slice(0, turn)], [features.slice(turn), bell]];
-  pages.forEach((list, i) => {
-    const k = i ? 1 : -1, n = [0.42, 0, 1], u = 1 / Math.hypot(...n), up = [-1 * u, 0, 0.42 * u];
-    sheet(kit, 512, 786, slope(k * 0.066, 0.112, 0.0205), Y, up, [0.112, 0.172], (c, w) => {
-      text(c, i ? "THE TELEPHONE SWITCH-BOARD.   85" : "84   THE TELEPHONE SWITCH-BOARD.", w / 2, 36, 21);
-      let y = 84;
-      for (const words of list) y = lines(c, words, 34, y, 22, w - 68) + 12;
-    }, "#e8dfc6");
-  });
+  // Its two pages, pp. 84 and 85 of Lockwood, from the scan.
+  for (const k of both) {
+    const n = [0.42, 0, 1], u = 1 / Math.hypot(...n);
+    scanned(kit, picture(scan("lockwood"), pictureOf(scan("lockwood"), k > 0 ? 85 : 84)), 594, 800, slope(k * 0.0655, 0.111, 0.0205), Y, [-1 * u, 0, 0.42 * u], [0.123, 0.166]);
+  }
   kit.grab("books", slope(-0.02, 0.11, 0.03), [0.26, 0.32, 0.14]);
   // A second book lies flat below the rest: how to work this board.
   const c = shop(), L = [l1 - 0.115, l1 - 0.005], S = [s0 + 0.29, s1 - 0.01];
@@ -317,11 +322,57 @@ function office(kit) {
   });
 }
 
+// --- The bookshelf on the wall behind the small table: four books, each as large as its scan
+// says and as thick as its leaves make it. Cloth and lettering of the spines are ours. ---
+function books(kit) {
+  const b = shop(), [s0, s1] = shelf.s, [l0, l1] = shelf.l, z = shelf.z, back = s0 + 0.012;
+  b.block("walnut", [s0, s1], [l0, l1], [z - 0.02, z], 0.004).block("walnut", [s0, s1 - 0.03], [l0, l1], [shelf.low - 0.02, shelf.low], 0.004);
+  // Two sides with a hollow in their front edge, and a rail at the back.
+  for (const l of [l0 + 0.01, l1 - 0.01]) b.cut("walnut", "l", about(l, 0.01), [[s0, z - 0.42], [s0 + 0.05, z - 0.42], [s1 - 0.05, z - 0.36], [s1 - 0.02, z - 0.27], [s1 - 0.06, z - 0.16], [s1 - 0.01, z - 0.04], [s1, z + 0.02], [s1 - 0.05, z + 0.07], [s1 - 0.09, z + 0.2], [s0 + 0.05, z + 0.29], [s0, z + 0.29]], { bevel: 0.003 });
+  b.block("walnut", [s0, back], [l0 + 0.02, l1 - 0.02], [z + 0.19, z + 0.25], 0.003);
+  let l = l0 + 0.045;
+  for (const book of [scan("meetings"), scan("poole"), scan("lockwood")]) {
+    const [high, deep, thick] = book.size, front = s1 - 0.022, S = [front - deep, front], L = [l, l + thick], top = z + high;
+    b.block(book.paint, S, [L[0], L[0] + 0.0025], [z, top], 0.001).block(book.paint, S, [L[1] - 0.0025, L[1]], [z, top], 0.001).block(book.paint, [front - 0.004, front], L, [z, top], 0.0018);
+    b.box("cream", [S[0] + 0.004, front - 0.003], [L[0] + 0.002, L[1] - 0.002], [z + 0.003, top - 0.004]);
+    // The title runs down the spine.
+    const w = 1024, h = Math.round((w * (thick - 0.003)) / (high - 0.004)), [name, title, year] = book.spine;
+    sheet(kit, w, h, [front + 0.0006, l + thick / 2, z + high / 2], [0, 0, -1], Y, [high - 0.004, thick - 0.003], (c) => {
+      c.fillStyle = book.cloth; c.fillRect(0, 0, w, h);
+      c.fillStyle = "#c9a04e"; for (const x of [26, 40, w - 44, w - 30]) c.fillRect(x, 0, 4, h);
+      const size = min(h * 0.5, 62), ink = "#dcb662";
+      if (h > 200) { text(c, name, w / 2 - 50, h * 0.34, size * 1.05, { bold: true, ink, most: 720 }); text(c, title, w / 2 - 50, h * 0.66, size * 0.9, { ink, most: 720 }); }
+      else { text(c, name, 62, h / 2, size, { bold: true, ink, align: "left", most: 230 }); text(c, title, 545, h / 2, size * 0.8, { ink, most: 490 }); }
+      text(c, year, w - 62, h / 2, size * 0.86, { ink, align: "right", most: 130 });
+    }, book.cloth);
+    kit.grab("scan-" + book.id, [front - deep / 2, l + thick / 2, z + high / 2], [deep + 0.02, thick + 0.004, high + 0.02]);
+    l += thick + 0.0015;
+  }
+  // An iron book end. Then the rules of Victoria, a thin pamphlet that shows its cover.
+  b.block("black", [s1 - 0.13, s1 - 0.03], [l + 0.001, l + 0.004], [z, z + 0.13], 0.001).block("black", [s1 - 0.13, s1 - 0.03], [l, l + 0.07], [z, z + 0.002], 0.0005);
+  const thin = scan("victoria"), [high, wide, thick] = thin.size, tilt = 0.3, mid = l + 0.115 + wide / 2, u = 1 / Math.hypot(1, tilt);
+  const lean = (x, h, d = 0) => [s1 - 0.075 - (tilt * h - d) * u, mid + x, z + 0.001 + (h + tilt * d) * u];
+  const sheetOf = (d0, d1, paint, e) => { const c = (x, h, d) => lean(x * (wide / 2 - e), h ? high - e : e, d); b.face(paint, c(-1, 0, d1), c(1, 0, d1), c(1, 1, d1), c(-1, 1, d1)).face(paint, c(1, 0, d0), c(1, 0, d1), c(-1, 0, d1), c(-1, 0, d0)).face(paint, c(1, 1, d1), c(1, 1, d0), c(-1, 1, d0), c(-1, 1, d1)).face(paint, c(1, 0, d1), c(1, 0, d0), c(1, 1, d0), c(1, 1, d1)).face(paint, c(-1, 0, d0), c(-1, 0, d1), c(-1, 1, d1), c(-1, 1, d0)); };
+  sheetOf(0, thick, "cream", 0.001); sheetOf(thick, thick + 0.0005, "olive", 0);
+  scanned(kit, picture(thin, 0), 496, 800, lean(0, high / 2, thick + 0.0011), Y, [-tilt * u, 0, u], [wide, high], "#c4b795");
+  b.block("walnut", about(s1 - 0.058, 0.007), about(mid, wide / 2 + 0.02), [z, z + 0.011], 0.002); // the strip that keeps it from sliding
+  kit.grab("scan-victoria", lean(0, high / 2, 0.01), [0.11, wide + 0.02, high + 0.02]);
+  // Below: boxes with the slips on which calls were counted, and a ball of twine.
+  for (const [k, words] of [[0, "SLIPS"], [1, "TICKETS"]]) {
+    const x = l0 + 0.13 + k * 0.17, L = about(x, 0.07), Z0 = shelf.low;
+    b.block(k === 1 ? "drab" : "olive", [s0 + 0.02, s1 - 0.055], L, [Z0, Z0 + 0.1], 0.002).block(k === 1 ? "drab" : "olive", [s0 + 0.017, s1 - 0.052], [L[0] - 0.003, L[1] + 0.003], [Z0 + 0.072, Z0 + 0.104], 0.002);
+    sheet(kit, 256, 110, [s1 - 0.0513, x, Z0 + 0.036], Y, Z, [0.084, 0.036], (c, w, h) => { c.strokeStyle = INK; c.lineWidth = 3; c.strokeRect(6, 6, w - 12, h - 12); text(c, words, w / 2, h / 2 + 2, 46, { bold: true }); });
+  }
+  b.ball("rope", [s1 - 0.1, l1 - 0.11, shelf.low + 0.04], 0.04, 18);
+  kit.add(b, "The bookshelf");
+}
+
 export function buildFurniture(kit) {
   const beat = lead(kit), { hands, bob } = timepiece(kit);
   sitting(kit);
   union(kit);
   office(kit);
+  books(kit);
   kit.group.add(jars(kit));
   kit.places.board = [board.face, across(0), 1.3];
   let blow = 0;

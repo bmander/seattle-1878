@@ -1,11 +1,13 @@
 import { bind, link } from "../machinery/manual.js";
 // What was printed at the time about the work at a switchboard, bound as one small book that
 // lies open beside the operator. No handbook of the Seattle exchange was found. The words are
-// those of the sources, letter by letter as far as the scans allow; [...] marks what is left
-// out. The page images could not be opened, so the scanner's mistakes were put right by hand,
-// from the sense. All of it is long out of copyright.
+// those of the sources, compared with the pictures of the pages; [...] marks what is left out.
+// Two misprints of the Victoria rules are put right. All of it is long out of copyright. The
+// whole books stand on the shelf, see scans.js, and `page` leads to them.
 const p = (...list) => list.map((text) => `<p>${text}</p>`).join("");
 const from = (text) => `<p class="small">${text}</p>`;
+// A button that opens a book of the shelf at a printed page: "lockwood 84", "meetings 96 1889".
+const page = (where, text) => `<button type="button" class="scan" data-act="${where}">${text}</button>`;
 export const sources = {
   lockwood: "https://archive.org/details/practicalinform00lockgoog", victoria: "https://archive.org/details/cihm_16351",
   meeting: "https://archive.org/details/meetingnational00assogoog", poole: "https://archive.org/details/practicalteleph03poolgoog",
@@ -72,16 +74,16 @@ const said = (list) => list.map(([who, text]) => `<p><strong>${who}.</strong> ${
 
 export const handbookPages = () => bind([
   ["title", "Title", `<div class="titlepage"><p class="over">What was in print for</p><h3>THE OPERATOR</h3><p>of a telephone exchange</p><p class="small">1881 to 1891</p><!--contents--></div>
-    <p class="small">No handbook of the exchange at Seattle is known to us. These are pages that others printed for the same work, in their own words. [...] marks what is left out. The mistakes of the scanner were put right by hand.</p>`],
-  ["lockwood", "Information for Telephonists", `<h4>PRACTICAL INFORMATION FOR TELEPHONISTS</h4><p class="small">By T. D. Lockwood. New York: W. J. Johnston, 1882. The book for operators that one could buy when the exchange at Seattle opened.</p><h4>From the preface</h4>${p(preface)}<h4>The Telephone Switch-Board</h4>${p(lockwood[0])}`],
-  ["speed", "Speed of connection", `<h4>THE TELEPHONE SWITCH-BOARD</h4>${p(...lockwood.slice(1, 4))}${from("Lockwood, 1882, pp. 83 and 84.")}`],
-  ["features", "The parts of a board", `<h4>THE TELEPHONE SWITCH-BOARD</h4>${p(...lockwood.slice(4))}${from("Lockwood, 1882, pp. 84 to 88. What is left out describes the boards of Charles Williams, Jr., and of Francis Blake.")}`],
-  ["irate", "The irate subscriber", `${p(...irate)}${from("Lockwood, 1882, pp. 124, 135 and 136, on inspectors.")}`],
-  ["standard", "The Standard board", `<h4>THE “STANDARD” SWITCH-BOARD</h4>${p(...poole)}${from("J. Poole, The Practical Telephone Handbook, 1891, pp. 134 to 137. The board in this room follows it. A manager in Brooklyn said in 1889 that his exchange had changed to the Western Electric standard in 1882.")}`],
-  ["calling", "To make a call", `<h4>Rules for subscribers, 1881</h4>${p(...calling)}${from("Victoria and Esquimalt Telephone Co., Rules, Regulations, Stations, etc. for the Guidance of Subscribers, pp. 9 and 11. The nearest exchange whose rules we found. “So intimate” is a verb here, and means: say so.")}`],
-  ["speaking", "To speak", `<h4>Rules for subscribers, 1881</h4>${p(...speaking)}${from("Victoria and Esquimalt Telephone Co., p. 11.")}`],
-  ["hello", "Hello", `<h4>What the managers said on “Hello” and on ringing</h4>${said(managers)}${from("National Telephone Exchange Association, meeting at Minneapolis, September 1889, pp. 59 to 62.")}`],
-  ["number", "Number, please?", `<h4>What the managers said on the words of the operator</h4>${said(managers2)}${from("The same meeting, pp. 63 to 65 and 96. The operator in this room says what Mr. Keller told.")}`],
-  ["scans", "Where to read the whole", `<ul><li>${link(sources.lockwood, "Lockwood, Practical Information for Telephonists")}, 1882</li><li>${link(sources.victoria, "Victoria and Esquimalt Telephone Company, rules")}, 1881</li><li>${link(sources.meeting, "National Telephone Exchange Association, 1889")}</li><li>${link(sources.poole, "Poole, The Practical Telephone Handbook")}, 1891</li></ul><p>All four are at the Internet Archive.</p>`],
+    <p class="small">No handbook of the exchange at Seattle is known to us. These are pages that others printed for the same work, in their own words. [...] marks what is left out. The whole books stand on the shelf by the wall. Under each piece a button opens the real page.</p>`],
+  ["lockwood", "Information for Telephonists", `<h4>PRACTICAL INFORMATION FOR TELEPHONISTS</h4><p class="small">By T. D. Lockwood. New York: W. J. Johnston, 1882. The book for operators that one could buy when the exchange at Seattle opened.</p><h4>From the preface</h4>${p(preface)}${from(page("lockwood 5", "The page itself"))}<h4>The Telephone Switch-Board</h4>${p(lockwood[0])}${from(page("lockwood 82", "The page itself, 82"))}`],
+  ["speed", "Speed of connection", `<h4>THE TELEPHONE SWITCH-BOARD</h4>${p(...lockwood.slice(1, 4))}${from(`Lockwood, 1882, ${page("lockwood 83", "pp. 83 and 84")}.`)}`],
+  ["features", "The parts of a board", `<h4>THE TELEPHONE SWITCH-BOARD</h4>${p(...lockwood.slice(4))}${from(`Lockwood, 1882, ${page("lockwood 84", "pp. 84 to 88")}. What is left out describes the boards of Charles Williams, Jr., and of Francis Blake.`)}`],
+  ["irate", "The irate subscriber", `${p(...irate)}${from(`Lockwood, 1882, ${page("lockwood 124", "p. 124")} and ${page("lockwood 135", "pp. 135 and 136")}, on inspectors.`)}`],
+  ["standard", "The Standard board", `<h4>THE “STANDARD” SWITCH-BOARD</h4>${p(...poole)}${from(`J. Poole, The Practical Telephone Handbook, 1891, ${page("poole 134", "pp. 134 to 137, with a picture of the board")}. The board in this room follows it. A manager in Brooklyn said in 1889 that his exchange had changed to the Western Electric standard in 1882.`)}`],
+  ["calling", "To make a call", `<h4>Rules for subscribers, 1881</h4>${p(...calling)}${from(`Victoria and Esquimalt Telephone Co., Rules, Regulations, Stations, etc. for the Guidance of Subscribers, ${page("victoria 9", "p. 9")} and ${page("victoria 11", "p. 11")}. The nearest exchange whose rules we found. “So intimate” is a verb here, and means: say so.`)}`],
+  ["speaking", "To speak", `<h4>Rules for subscribers, 1881</h4>${p(...speaking)}${from(`Victoria and Esquimalt Telephone Co., ${page("victoria 11", "p. 11")}.`)}`],
+  ["hello", "Hello", `<h4>What the managers said on “Hello” and on ringing</h4>${said(managers)}${from(`National Telephone Exchange Association, meeting at Minneapolis, September 1889, ${page("meetings 59 1889", "pp. 59 to 62")}.`)}`],
+  ["number", "Number, please?", `<h4>What the managers said on the words of the operator</h4>${said(managers2)}${from(`The same meeting, ${page("meetings 63 1889", "pp. 63 to 65")} and ${page("meetings 96 1889", "p. 96")}. The operator in this room says what Mr. Keller told.`)}`],
+  ["scans", "Where to read the whole", `<p>All four stand on the shelf in this room, from cover to cover. Two of them were printed after the exchange had left the house.</p><ul><li>${link(sources.lockwood, "Lockwood, Practical Information for Telephonists")}, 1882</li><li>${link(sources.victoria, "Victoria and Esquimalt Telephone Company, rules")}, 1881</li><li>${link(sources.meeting, "National Telephone Exchange Association, 1889")}</li><li>${link(sources.poole, "Poole, The Practical Telephone Handbook")}, 1891</li></ul><p>All four are at the Internet Archive.</p>`],
 ]);
 export const handbook = { key: "exchangeHandbook", cloth: "#22392b", title: "For the operator", pages: handbookPages };

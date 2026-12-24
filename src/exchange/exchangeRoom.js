@@ -78,7 +78,7 @@ export function buildRoom(kit) {
   b.face("frame", ...[[e0 - 0.2, 0], [e0 - 0.2, eh + 0.2], [e1 + 0.2, eh + 0.2], [e1 + 0.2, 0]].map(([x, z]) => wallS(x, -0.06, z))); // the dark behind its joints
   leaf(b, (x, y, z) => wallS(e0 + 0.004 + x, y - 0.01, z + 0.008), e1 - e0 - 0.008, eh - 0.012, { tone: 0.56 });
 
-  // --- The gas: a pipe along the ceiling, two pendants and two brackets. ---
+  // --- The gas: a pipe along the ceiling, two pendants and three brackets. ---
   const pipeZ = H - 0.02;
   b.shade = 0.9;
   b.pipe("cast", [[2.42, L1 - 0.02, 1.0], [2.42, L1 - 0.02, pipeZ], [2.42, 2.1, pipeZ]], 0.009, { bend: 0.03, n: 8 }).pipe("cast", [[lamps[0][0], lamps[0][1], pipeZ], [2.42, 2.1, pipeZ], [lamps[1][0], lamps[1][1], pipeZ]], 0.009, { n: 8 }).pipe("cast", [[2.42, 2.1, pipeZ], [lamps[3][0], 2.1, pipeZ], [lamps[3][0], L0 + 0.02, pipeZ], [lamps[3][0], L0 + 0.02, lamps[3][2] - 0.1]], 0.008, { bend: 0.03, n: 8 });
@@ -104,6 +104,9 @@ export function buildRoom(kit) {
     b.pipe("brass", [[s, w + way * 0.02, z - 0.11], [s, w + way * 0.08, z - 0.15], [s, l, z - 0.14], [s, l, z - 0.07]], 0.006, { bend: 0.04, n: 8 });
     burner([s, l, z]);
   }
+  const [bs, bl, bz] = lamps[4];
+  b.turned("brass", [S0, bl, bz - 0.11], [S0 + 0.022, bl, bz - 0.11], [[0, 0.042], [0.5, 0.042], [1, 0.02]], 20, 3).pipe("brass", [[S0 + 0.02, bl, bz - 0.11], [S0 + 0.1, bl, bz - 0.15], [bs, bl, bz - 0.14], [bs, bl, bz - 0.07]], 0.006, { bend: 0.04, n: 8 }).pipe("cast", [[S0 + 0.012, bl, bz - 0.1], [S0 + 0.012, bl, pipeZ], [S0 + 0.012, L1 - 0.02, pipeZ], [2.42, L1 - 0.02, pipeZ]], 0.008, { bend: 0.03, n: 8 });
+  burner(lamps[4]);
   kit.add(b, "The room");
   const flame = shop();
   for (const [s, l, z] of flames) for (const way of [0, 1]) flame.cut("inLamp", way ? "l" : "s", way ? [l - 0.0015, l + 0.0015] : [s - 0.0015, s + 0.0015], [[0, 0], [0.012, 0.008], [0.024, 0.03], [0.016, 0.045], [0.009, 0.04], [0, 0.055], [-0.009, 0.04], [-0.016, 0.045], [-0.024, 0.03], [-0.012, 0.008]].map(([x, y]) => [(way ? s : l) + x * (way ? 0.35 : 1), z + y]));

@@ -74,7 +74,7 @@ const within = ([s, l]) => s > room.s[0] && s < room.s[1] && l > room.l[0] && l 
     const list = reach(street), seat = [stations[0].at[0] + 0.95, stations[0].at[1]];
     assert(list.length > 1500, `Only ${list.length} places in ${year}`);
     assert(gap(list, seat) < 0.35, `${year}: no way on foot to the board, only to ${gap(list, seat).toFixed(2)} m`);
-    for (const [name, p] of Object.entries({ list: [0.3, 1.0], telegraph: [1.0, 4.1], desk: [1.3, 0.55], door: [5.0, door.l], bench: [3.9, 0.2] })) assert(gap(list, p) < 0.45, `${year}: no way on foot to the ${name}, only to ${gap(list, p).toFixed(2)} m`);
+    for (const [name, p] of Object.entries({ list: [0.3, 1.0], telegraph: [1.0, 4.1], desk: [1.3, 0.55], door: [5.0, door.l], books: stations[1].at, bench: [3.9, 0.2] })) assert(gap(list, p) < 0.45, `${year}: no way on foot to the ${name}, only to ${gap(list, p).toFixed(2)} m`);
     for (const p of list) if (within(p)) { assert(world.height(...outside(...p)) === FLOOR); assert(!solids.some(([a, b, c, d]) => p[0] > a && p[0] < b && p[1] > c && p[1] < d), `Stands in a thing at ${p}`); }
     sizes.push(list.filter(within).length);
     // Nobody walks through a wall or a window.
@@ -107,6 +107,7 @@ when.now = START + 0.3;
     assert(far < 1.9, `${name} is ${far.toFixed(2)} m from the eye`);
   }
   for (const g of model.grabs) assert(named(g.name) && thing(g.name), `No control for ${g.name}`);
+  for (const id of ["lockwood", "victoria", "poole", "meetings"]) assert(names.has("scan-" + id), "Not on the shelf: " + id);
   for (const c of controls) assert(plain[c.id]?.name && plain[c.id].does, `No words for ${c.id}`);
   near(controls.flatMap((c) => c.keys), (k) => k);
   for (const name of outputs.filter((n) => n !== "ear" && n !== "generator")) assert(model.places[name], "No place " + name);
@@ -139,12 +140,32 @@ when.now = START + 0.3;
     const all = text(book);
     assert(all.length > 3000, `${name} has ${all.length} letters`);
     assert(!/undefined|NaN|\[object/.test(all), `A hole in ${name}: ${/.{60}(undefined|NaN|\[object).{30}/.exec(all)?.[0]}`);
-    for (const tag of ["p", "h3", "h4", "strong", "table", "tr", "td", "svg", "div", "ol", "li", "a", "kbd"]) {
+    for (const tag of ["p", "h3", "h4", "strong", "button", "table", "tr", "td", "svg", "div", "ol", "li", "a", "kbd"]) {
       const opened = all.match(new RegExp(`<${tag}(?=[ >])`, "g"))?.length ?? 0, closed = all.match(new RegExp(`</${tag}>`, "g"))?.length ?? 0;
       assert.equal(opened, closed, `${name}: ${opened} <${tag}> and ${closed} </${tag}>`);
     }
   }
   const all = text(handbook);
+  // The scans: every picture is there, every bookmark and every button of the rules leads to a page,
+  // and what is printed as odd lies on the right.
+  const { scans, scan, picture, pictureOf, printed } = await import("../src/exchange/scans.js"), { bend, spreadOf } = await import("../src/exchange/scanBook.js");
+  for (const b of scans) {
+    assert(b.n % 2 === 0, `${b.id} has half a leaf`);
+    const have = new Set(fs.readdirSync("public/books/" + b.id));
+    assert.equal(have.size, b.n - b.blank.length, b.id);
+    for (let k = 0; k < b.n; k++) { const url = picture(b, k); assert(url ? have.has(url.split("/").pop()) : b.blank.includes(k)); const p = printed(b, k); if (p) assert(p[0] % 2 !== k % 2 && pictureOf(b, ...p) === k, `${b.id} ${k}`); }
+    assert(b.marks.length > 9 && b.marks.every(([k, title], i) => title && k >= 0 && k < b.n && !(i && b.marks[i - 1][0] >= k)), `The bookmarks of ${b.id}`);
+    // The model of the book is as wide as its pages.
+    assert(abs(b.size[1] / b.size[0] - b.aspect) < 0.03, `${b.id}: ${b.size[1] / b.size[0]}`);
+  }
+  assert(picture(scans[0], -1) === null && picture(scans[0], scans[0].n) === null);
+  assert.deepEqual([0, 1, 2, 3, 4].map(spreadOf), [0, 1, 1, 2, 2]);
+  const acts = [...all.matchAll(/data-act="([^"]+)"/g)].map((m) => m[1].split(" "));
+  assert(acts.length > 12);
+  for (const [id, p, y] of acts) assert(pictureOf(scan(id), +p, y) > 0, `${id} ${p}`);
+  // A leaf starts flat, ends flat, and never bends back through the pages below it.
+  for (const t of [0, 0.1, 0.35, 0.5, 0.8, 1]) { const a = bend(t); let z = 0; for (const [i, x] of a.entries()) { assert(x >= 0 && x <= Math.PI + 1e-9 && (!i || x >= a[i - 1])); z += Math.sin(x); assert(z > -1e-9); } }
+  assert(bend(0).every((x) => x === 0) && bend(1).every((x) => abs(x - Math.PI) < 1e-9));
   for (const link of Object.values(sources)) assert(all.includes(link), `No link to ${link}`);
   console.log("Verified the three books of the exchange");
 }
