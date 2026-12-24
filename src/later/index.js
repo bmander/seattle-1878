@@ -173,9 +173,9 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   }
   // The squares near the eye come first, also when it hops away while the town is still being built.
   let sorted = [NaN, NaN];
+  const away = (c) => Math.hypot((c.i + 0.5) * CELL - sorted[0], (c.j + 0.5) * CELL - sorted[1]) || 0;
   function order(x, y) {
     sorted = [x, y];
-    const away = (c) => Math.hypot((c.i + 0.5) * CELL - x, (c.j + 0.5) * CELL - y);
     waiting.sort((a, b) => away(b) - away(a));
     sure = null;
   }
@@ -194,6 +194,9 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   const quit = spare.add({
     waiting: () => !!work || waiting.length > 0,
     soon: () => (choose(), !!(work ? work.chunk.due : waiting.at(-1)?.due)),
+    // Houses are quickly made and seen from afar. So those within two kilometres come along
+    // with the streets within 250 metres.
+    far: () => away(work ? work.chunk : waiting.at(-1)) / 8,
     work(until) {
       let grown = false;
       do {
@@ -206,7 +209,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
         grown ||= work.chunk.members.some(stands);
         work = null;
         if (!waiting.length) done(stats);
-      } while ((work || waiting.length) && performance.now() < until);
+      } while (work && performance.now() < until);
       const now = performance.now();
       if (grown && (!waiting.length || !waiting.at(-1).due || now - shown > 300)) (shown = now), spare.show(invalidate);
     },

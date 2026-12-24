@@ -55,6 +55,8 @@ async function shoot(folder, queries) {
       }, query.match(/\d+/g).map(Number));
       await page.waitForTimeout(400);
       const ready = await page.waitForFunction(() => study.streamer.stats.count > 0 && !study.streamer.stats.waiting, null, { timeout: 15000, polling: 100 }).then(() => true, () => false);
+      // The mill grows by one part with every frame near it.
+      await page.evaluate(() => new Promise((done) => { let n = 30; const wait = () => (n-- ? requestAnimationFrame(wait) : done()); wait(); }));
       const { picture, ...row } = await page.evaluate(() => {
         const { viewer: v, pose, cameras } = study, R = v.renderer, render = R.render, passes = [];
         R.info.autoReset = false;

@@ -55,6 +55,14 @@ const job = (left, soon) => ({
   assert.equal(more.left, rest, "A job that left does no more");
 }
 {
+  // Two jobs share the time by how far off their next piece is, and what shows comes first.
+  const done = [], piece = (name, ways, soon) => ({ waiting: () => ways.length > 0, soon: () => soon, far: () => ways[0], work: () => { now += 10; done.push(name + ways.shift()); } });
+  const quit = [piece("street", [0, 300, 900], true), piece("house", [100, 200, 400], true), piece("ahead", [0], false)].map(spare.add);
+  pass(1000);
+  assert.deepEqual(done, ["street0", "house100", "house200", "street300", "house400", "street900", "ahead0"]);
+  quit.forEach((q) => q());
+}
+{
   // Generators, in order, also in motion, and with their faults.
   const order = [];
   function* count(name, n) {

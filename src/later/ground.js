@@ -159,15 +159,12 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
   const quit = spare.add({
     waiting: () => wanted.length > 0,
     soon: () => Math.max(when.now, when.goal ?? when.now) >= FROM,
+    far: () => wanted.at(-1).far,
     work(until) {
-      let grown = false;
-      while (wanted.length && raise(wanted.at(-1), until)) {
-        show(wanted.pop());
-        stats.built++, stats.waiting--;
-        grown = true;
-        if (performance.now() >= until) break;
-      }
-      if (!grown || when.now < FROM) return;
+      if (!raise(wanted.at(-1), until)) return;
+      show(wanted.pop());
+      stats.built++, stats.waiting--;
+      if (when.now < FROM) return;
       const now = performance.now();
       if (!wanted.length || now - shown > 300) (shown = now), spare.show(invalidate);
     },

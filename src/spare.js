@@ -14,10 +14,18 @@ export function spareTime({ clock = () => performance.now(), wait = setTimeout, 
   function tick() {
     timer = null;
     const moving = clock() - drawn < STILL, until = clock() + (moving ? share : SLICE);
-    for (const job of [...jobs]) {
-      if (clock() >= until) break;
-      if (job.waiting() && (!moving || job.soon())) job.work(until);
-    }
+    // What shows comes first, and of that the nearest.
+    const rank = (job) => (job.first ? -1 : (job.far?.() ?? 0) + (job.soon() ? 0 : 1e9));
+    do {
+      let next = null, least = Infinity;
+      for (const job of jobs) {
+        if (!job.waiting() || (moving && !job.soon())) continue;
+        const far = rank(job);
+        if (far < least) (least = far), (next = job);
+      }
+      if (!next) break;
+      next.work(until);
+    } while (clock() < until);
     // After a picture drew() comes first. Without one the eye rests.
     if (timer === null && jobs.some((job) => job.waiting())) after(moving ? STILL : 0);
   }
@@ -39,7 +47,8 @@ export function spareTime({ clock = () => performance.now(), wait = setTimeout, 
       invalidate();
     },
     wake,
-    // A job has waiting(), soon() for what shows at the date, and work(until).
+    // A job has waiting(), soon() for what shows at the date, and work(until), which returns
+    // after each finished piece. far() tells how far off the next one is, to choose between jobs.
     add(job) {
       jobs.push(job);
       wake();

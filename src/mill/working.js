@@ -12,6 +12,7 @@ import { millSteam } from "./millSteam.js";
 import { advice, readings, refusals, wrecks } from "./millWords.js";
 import { Mill } from "./millWorks.js";
 import { engineSteam } from "../machinery/steam.js";
+import { spare } from "../spare.js";
 import { evening, when } from "../time.js";
 // Working in Yesler's mill: the seven places where a hand can stand, the levers there,
 // the panel below, and the crew, who do everything that the visitor leaves alone.
@@ -42,6 +43,20 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     const [s, l] = inside(pose.x, pose.y);
     return hypot(max(0, -s, s - long), max(0, abs(l) - half), max(0, pose.z - FLOOR - 6));
   };
+
+  // The machines are made ahead while the eye rests, with their shaders. Who comes sooner
+  // finds them growing part by part.
+  spare.add({
+    waiting: () => !model?.ready && evening(when.now),
+    soon: () => false,
+    work() {
+      model ??= millModel(viewer.scene, city.waterfront);
+      model.grow();
+      if (!model.ready) return;
+      model.show(mill, clock, 0);
+      viewer.prepare();
+    },
+  });
 
   // After a visitor has gone, the crew brings everything back to work, however far off
   // that visitor is by then. Only then may the mill rest while nobody looks.
