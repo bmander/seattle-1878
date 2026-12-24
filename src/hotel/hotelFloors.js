@@ -1,12 +1,16 @@
-// Walking in the Hotel Denny, from the drive up to the balcony of the stairs. The way of
-// power/powerFloors.js: the town knows one height for a place, so the floor nearest to the
-// feet counts, and a way is followed step by step.
-import { back, door, ends, FLOOR, floors, front, inside, lines, MID, reach, solids } from "./hotelPlan.js";
+// Walking in the Hotel Denny, from the drive up to the balcony of the stairs and into the
+// dining hall. The way of power/powerFloors.js: the town knows one height for a place, so the
+// floor nearest to the feet counts, and a way is followed step by step.
+import * as hall from "./hallPlan.js";
+import * as plan from "./hotelPlan.js";
+import { back, door, ends, FLOOR, front, inside, MID, reach } from "./hotelPlan.js";
 const { abs, ceil, hypot, max } = Math;
 const M = 0.2, STEP = 0.38; // how near one comes to a wall, and the highest step
+export const [floors, solids, lines] = ["floors", "solids", "lines"].map((k) => [...plan[k], ...hall[k]]);
+const box = ({ x: [a, b], y: [c, d] }, x, y) => x > a && x < b && y > c && y < d;
 
 export function hotelFloors(at, stands = () => true) {
-  const near = (x, y) => stands() && x > reach.x[0] && x < reach.x[1] && y > reach.y[0] && y < reach.y[1];
+  const near = (x, y) => stands() && (box(reach, x, y) || box(hall.reach, x, y));
   function floor(x, y, z) {
     let best = null;
     for (const [a, b, c, d, h] of floors) if (x >= a && x <= b && y >= c && y <= d && (best === null || abs(h - z) < abs(best - z))) best = h;
@@ -46,13 +50,16 @@ export function hotelFloors(at, stands = () => true) {
   }
   return { extend, floor, free };
 }
-// How far a place is from the lobby and its porch, in metres. 0 within.
+// How far a place is from the lobby and its porch, in metres. 0 within, and in the hall, into
+// which nobody sees from outside.
 export function distance(X, Y, Z) {
   const [x, y] = inside(X, Y);
+  if (hall.inHall(x, y) && abs(Z - FLOOR - 3) < 4) return 0;
   return hypot(max(0, reach.x[0] - x, x - reach.x[1]), max(0, reach.y[0] - y, y - reach.y[1]), max(0, Z - FLOOR - 6, FLOOR - 5 - Z));
 }
 // Whether one is behind the front door.
 export function within(X, Y, Z) {
   const [x, y] = inside(X, Y);
+  if (hall.inHall(x, y) && abs(Z - FLOOR - 1.5) < 3) return true;
   return x > ends[0] && x < ends[1] && y > door && y < back && (y > front || abs(x - MID) < 6.4) && abs(Z - FLOOR - 1.5) < 3;
 }

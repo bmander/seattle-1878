@@ -1,7 +1,7 @@
 import { chance } from "../power/powerWalls.js";
 import { arch, back, breast, desk, levels, low, north, rear, riser, stairs, tread, upstairs, well } from "./hotelPlan.js";
 import { level } from "./hotelRooms.js";
-import { DARK, PI, WOOD, balustrade, cornice, cos, door, hypot, lining, max, min, newel, panelled, piece, plaster, raised, round, side, sin, toned } from "./hotelWood.js";
+import { DARK, PI, WOOD, balustrade, cornice, cos, frame, hypot, lining, max, min, newel, panelled, piece, plaster, raised, round, side, sin, toned, without } from "./hotelWood.js";
 // The stairs of the lobby: up the west wall, along the back to a balcony over the fireplace,
 // on to a second landing, and back over one's head to the floor above. All of it is drawn
 // after the photographs but the hall upstairs, of which they show only a rail.
@@ -135,11 +135,11 @@ export function buildStairs(kit) {
   for (const [x, y] of [[wx0, wy], [wx0, Y], [X4, wy]]) { newel(b, [x, y], low - 0.18, L4 + 1.1, 0.07); toned(b, DARK, () => b.turned(WOOD, [x, y, low - 0.18], [x, y, low - 0.42], [[0, 0.07], [0.3, 0.08], [0.45, 0.04], [0.7, 0.07], [1, 0]], 10)); }
   balustrade(b, [wx0, wy, L4], [wx0, back, L4], { high: 0.9 });
   balustrade(b, [X4, wy, L4], [wx0, wy, L4], { high: 0.9 });
-  // Upstairs only bare walls and a floor.
+  // Upstairs only bare walls and a floor. Seen through the arch from the dining hall they are pale.
   const up = upstairs;
   for (const [x, y] of [[[W, wx1], [up.south, wy]], [[W, wx0], [wy, back]], [[X4, E], [wy, Y - 9 * tread + 0.01]]]) level(b, "fir", x, y, L4);
   level(b, "white", [W, wx1], [up.south, back], up.ceiling);
-  for (const w of [side([W, back], [W, up.south]), side([W, up.south], [E, up.south]), side([E, up.south], [E, desk.side[1] + 0.3])]) { plaster(b, w.put, [0, w.long], [L4, up.ceiling]); panelled(b, w.put, [0, w.long], [L4, L4 + 1.2], { tone: DARK, squares: 0 }); }
+  for (const w of [side([W, back], [W, up.south]), side([W, up.south], [E, up.south]), side([E, up.south], [E, desk.side[1] + 0.3])]) { plaster(b, w.put, [0, w.long], [L4, up.ceiling]); toned(b, DARK, () => piece(b, WOOD, w.put, [0, w.long], [0, 0.04], [L4, L4 + 0.25])); }
   plaster(b, side([E, F], [E, desk.side[1] + 0.3]).put, [0, desk.side[1] + 0.3 - F], [low - 0.05, L4]);
 
   // --- The back wall, with the arch over the landing and the door to the dining hall. ---
@@ -159,14 +159,9 @@ export function buildStairs(kit) {
     piece(b, WOOD, (x, y, z) => [x, back - y, z], [arch.x - arch.half - 0.2, arch.x + arch.half + 0.2], [-0.12, 0.11], [arch.sill - 0.07, arch.sill]);
     piece(b, WOOD, (x, y, z) => [x, back - y, z], [arch.x - 0.03, arch.x + 0.03], [-0.1, -0.05], [arch.sill, arch.bar]);
   });
-  // The dining hall behind it is not built. A dull sheet stands for its dusk.
   // Behind the plaster all is dark, so that no crack between its pieces shows the sky.
-  const [d0, d1] = [arch.x - 1.4, arch.x + 1.4];
-  for (const [x0, x1, z0, z1] of [[W, d0, 0, up.ceiling], [d1, E, 0, up.ceiling], [d0, d1, 0, 3], [d0, d1, 5.9, up.ceiling]])
+  for (const [x0, x1, z0, z1] of without([W, E, 0, up.ceiling], [[arch.x - 1.2, arch.x + 1.2, 3.1, 5.8], [rear.x[0] - 0.1, rear.x[1] + 0.1, 0, rear.high + 0.1]]))
     b.face("walnut", ...[[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => [x, back + 0.22, z]));
-  b.open = 2;
-  b.face("grey", [arch.x - 1.4, back + 0.15, 3], [arch.x + 1.4, back + 0.15, 3], [arch.x + 1.4, back + 0.15, 5.9], [arch.x - 1.4, back + 0.15, 5.9]);
-  b.open = 5;
   // Panelling along the landings.
   const dressing = (x0, x1, z, tall, k = 0) => climbing(B, at(x1), at(x0), z + (k ? (x1 - x0) * k : 0), -k, tall);
   dressing(W, S2, L1, high);
@@ -180,8 +175,8 @@ export function buildStairs(kit) {
   climbing(right, 0, 9 * tread, L4, -slope, 1.12);
   climbing(right, 9 * tread, right.long, L3, 0, 1.3);
   plaster(b, side([E, desk.side[1] + 0.3], [E, back]).put, [0, back - desk.side[1] - 0.3], [low - 0.05, up.ceiling]);
-  // Below the second landing.
-  door(b, B.put, doorway, [0, rear.high]);
+  // Below the second landing, the way into the dining hall. Its leaves are in hallRooms.js.
+  toned(b, 0.72, () => frame(b, B.put, doorway, [0, rear.high]));
   panelled(b, B.put, [0, doorway[0] - 0.14], [0, 1.82], { tone: DARK });
   level(b, "white", [breast.pier[1], E], [Y, back], L3 - 0.2);
   toned(b, DARK, () => b.box(WOOD, [breast.pier[1] - 0.1, E], [Y - 0.02, Y + 0.06], [L3 - 0.36, L3 - 0.02]));

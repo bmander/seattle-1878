@@ -5,13 +5,18 @@
 // Measured: the plan, off the Sanborn map of 1893, with its turrets, the verandas, the
 // dining room in the court and the number of storeys. Brick below, wood in the two upper
 // storeys, as the map says. The heights are scaled from a photograph of the north side
-// (Warner 513) and one from Fourth and Virginia. The front follows a photograph of 1903.
-// Guessed: colours, the court, the backs of the wings.
+// (Warner 513) and one from Fourth and Virginia. The front follows a photograph of 1903. The
+// court with the dining hall follows one from Third and Lenora of about 1892, and what
+// hotel/hallPlan.js has from within.
+// Guessed: colours, the backs of the wings.
 //
-// One can walk into the lobby, which hotel/ builds. So everything here looks outward (hollow in
-// the record), the front has a real opening for the door, and no wall runs through the lobby.
+// One can walk into the lobby and the dining hall, which hotel/ builds. So everything here looks
+// outward (hollow in the record), the front has a real opening for the door, and no wall runs
+// through the rooms.
 // The porch has the broad stair of the architect's drawing and of an advertisement of 1903.
-import { entry, flight, porch as stair, SITE, UP } from "../../hotel/hotelPlan.js";
+import * as dining from "../../hotel/hallPlan.js";
+import { arch as over, entry, flight, porch as stair, rear, SITE, UP } from "../../hotel/hotelPlan.js";
+import { grow } from "../build.js";
 import { register } from "./index.js";
 import { corners, dormers, volume } from "./public-parts.js";
 
@@ -58,8 +63,26 @@ register("hotel-denny", (kit) => {
 
   // The range on the front: four floors, the upper half storey behind dormers.
   const main = [-25, -22, 18, -7];
-  volume(kit, main, 0, brickTop, { front: null, back: wall, left: wall, right: null }, { roof: "gable", ridge: "across", rise: 6.4, over: 0.6, skin: slate, trim: white });
-  ring(main, brickTop, [[main[0], main[1]], [-5.6, main[1]]], [[7.6, main[1]], [main[2], main[1]]]);
+  // Toward the court the wall goes up a storey more, and the roof starts above it.
+  const spine = [(main[1] + main[3]) / 2, brickTop + 6.4], fall = 0.6;
+  kit.plane([[main[0], main[1] - fall, brickTop - fall * 0.85], [main[2], main[1] - fall, brickTop - fall * 0.85], [main[2], ...spine], [main[0], ...spine]], slate);
+  kit.plane([[main[2], main[3] + fall, eave - fall * 0.41], [main[0], main[3] + fall, eave - fall * 0.41], [main[0], ...spine], [main[2], ...spine]], slate);
+  kit.eaves([[main[0], main[1] - fall], [main[2], main[1] - fall]], brickTop - fall * 0.85, { trim: white, over: fall, closed: false });
+  kit.eaves([[main[2], main[3] + fall], [main[0], main[3] + fall]], eave - fall * 0.41, { trim: white, over: fall, closed: false });
+  kit.band([[main[0], main[1]], [main[2], main[1]]], brickTop - 0.3, brickTop + 0.35, 0.22, "plain/" + white, { closed: false });
+  kit.fine(() => [[[main[0], main[1]], [-5.6, main[1]]], [[7.6, main[1]], [main[2], main[1]]]].forEach((path) => kit.band(path, base - 0.1, base + 0.2, 0.12, stone, { closed: false })));
+  // The wall behind the dining hall is bare, and open where the door and the arch are.
+  const [su] = SITE.shift, h0 = dining.mid - dining.face + su, h1 = dining.mid + dining.face + su, court = { ...wall, storeys: 5 }, gap = [rear.x[0] - 0.1, rear.x[1] + 0.1, over.x - 1.2, over.x + 1.2].map((x) => x + su);
+  const behind = (u0, u1, z0, z1) => kit.wall([u1, main[3]], [u0, main[3]], z1 - z0, { ...wall, bays: 0 }, z0 ? { from: z0, foot: 0 } : {});
+  kit.wall([main[2], main[3]], [h1, main[3]], eave, { ...court, bays: 2 });
+  kit.wall([h0, main[3]], [main[0], main[3]], eave, { ...court, bays: 5 });
+  kit.wall([h1, main[3]], [h0, main[3]], eave - 10.45, { ...wall, storeys: 2, first: 3.5, bays: 2 }, { from: 10.45, foot: 0 });
+  behind(h0, h1, 0, UP - 0.05);
+  behind(gap[1], h1, UP - 0.05, UP + 2.95);
+  behind(h0, gap[0], UP - 0.05, UP + 2.95);
+  behind(h0, gap[2], UP + 2.95, UP + 5.8);
+  behind(gap[3], h1, UP + 2.95, UP + 5.8);
+  behind(h0, h1, UP + 5.8, 10.45);
   const [a, b] = [[main[0], main[1]], [main[2], main[1]]];
   // Bays of 4.4 m on either side of the pavilion, as the windows of the lobby lie.
   for (const [u0, u1, bays] of [[main[0], -22.4, 0], [-22.4, -4.8, 4], [6.8, 15.6, 2], [15.6, main[2], 0]]) kit.wall([u0, main[1]], [u1, main[1]], brickTop, { ...wall, bays });
@@ -137,17 +160,112 @@ register("hotel-denny", (kit) => {
   kit.band(Array.from({ length: 16 }, (_, i) => [se[0] + 4.95 * Math.cos((i * Math.PI) / 8), se[1] + 4.95 * Math.sin((i * Math.PI) / 8)]), brickTop - 0.3, brickTop + 0.3, 0.2, "plain/" + white);
   kit.turret({ at: [29.4, 25], wide: 4.6, sides: 8, from: brickTop - 0.2, high: eave - brickTop + 1.4, facade: { ...upper, window: "pair", bays: 1 }, roof: "cone", rise: 6.6, skin: slate, trim: white, finial: 1, foot: 0 });
 
-  // In the court: the laundry below, the dining room above with its five-sided end.
-  const hall = [[-7.4, -7], [9, -7], [9, 14], [4.4, 19.4], [-3.2, 19.4], [-7.4, 14.4]];
-  const tall = kit.facade({ ...shell, storeys: 2, first: 3.8, window: "lintelpair", top: "roundpair" });
-  kit.walls(hall, 9, (i) => (i ? { ...tall, bays: Math.max(1, Math.round(Math.hypot(hall[(i + 1) % 6][0] - hall[i][0], hall[(i + 1) % 6][1] - hall[i][1]) / 3.6)) } : null));
-  const peak = [0.8, 9, 14], front = [0.8, -7, 14];
-  for (let i = 1; i < 6; i++) {
-    const [g, e] = [hall[i], hall[(i + 1) % 6]];
-    kit.plane(i === 1 || i === 5 ? (i === 1 ? [[...g, 9], [...e, 9], peak, front] : [[...g, 9], [...e, 9], front, peak]) : [[...g, 9], [...e, 9], peak], slate);
+  // --- In the court: the laundry below, the dining hall above. ---
+  const at = ([x, y], z) => (z === undefined ? [x + su, y + SITE.shift[1]] : [x + su, y + SITE.shift[1], z + UP]), D = dining, ring8 = grow(D.corners.map((p) => at(p)), D.thick), out8 = grow(ring8, 0.45);
+  // In the north the eaves lie close to the wall, for the heads of the windows go through them.
+  // In the south the roof ends at the wall of the front range.
+  for (const [i, j, n] of [[4, 3, ring8[4][1] + 0.05], [5, 6, ring8[4][1] + 0.05], [0, 7, main[3] + 0.03], [1, 2, main[3] + 0.03]]) { const [u, v] = out8[i], [s, t] = out8[j]; out8[i] = [u + ((s - u) * (v - n)) / (v - t), n]; }
+  const top = D.eave + UP + 0.3, lip = top - 0.45 * D.slope, crest = D.ridge + UP + 0.4, tips = [D.first, D.last].map((y) => [...at([D.mid, y]), crest]);
+  const glazing = { on: "glass", paint: "slate", trim: white, window: "none", lit: 0 };
+  const cellar = { ...wall, window: "lintelpair" };
+  // A window of our own: dark glass, its bars and its stones. x along the wall, z from the lobby floor.
+  const pane = (p, x0, x1, z0, z1, { mullions = 0, bow = false } = {}) => {
+    const c = (x0 + x1) / 2, r = (x1 - x0) / 2, n = 10, [u0, v0, from] = p(x0, z0, 0.03), [u1, v1] = p(x1, z0, 0.03);
+    const curve = Array.from({ length: n + 1 }, (_, i) => [r + r * Math.cos((Math.PI * i) / n), z1 - z0 + r * Math.sin((Math.PI * i) / n)]);
+    kit.wall([u0, v0], [u1, v1], z1 - z0, { ...glazing, bays: mullions + 1, storeys: Math.max(1, Math.round((z1 - z0) / 1.3)) }, { from, foot: 0, relief: false, ...(bow && { top: curve }) });
+    const bar = (a, b, q, t, o = 0.08) => kit.bar(p, a, b, q, t, o, "plain/" + white, { ends: false });
+    for (let i = 1; i <= mullions; i++) { const x = x0 + ((x1 - x0) * i) / (mullions + 1); bar(x - 0.07, x + 0.07, z0, bow ? z1 + r * 0.98 : z1); }
+    kit.bar(p, x0 - 0.12, x1 + 0.12, z0 - 0.18, z0, 0.12, stone);
+    if (!bow) kit.bar(p, x0 - 0.15, x1 + 0.15, z1, z1 + 0.25, 0.06, stone);
+    kit.fine(() => { for (const z of [(z0 + z1) / 2, ...(bow ? [z1] : [])]) bar(x0, x1, z - 0.04, z + 0.04, 0.07); for (const x of [x0, x1]) bar(x - 0.04, x + 0.04, z0, z1, 0.07); });
+  };
+  for (let i = 1; i < 8; i++) {
+    const g = ring8[i], e = ring8[(i + 1) % 8], long = Math.hypot(e[0] - g[0], e[1] - g[1]), skew = (long - D.long(i)) / 2, p = kit.onWall(g, e, UP);
+    const covered = { 2: 3, 6: 2, 7: 1 }[i];
+    kit.wall(g, e, UP - 0.1, { ...cellar, storeys: 1, bays: covered || i === 4 ? 0 : i === 3 || i === 5 ? 2 : 1 });
+    // Where the annex stands the wall begins above its rooms, which open into the hall.
+    const bare = (x0, x1, z0) => kit.wall([...p(x0, 0, 0)].slice(0, 2), [...p(x1, 0, 0)].slice(0, 2), top - z0, { ...wall, bays: 0 }, { from: z0, foot: 0 });
+    const cut = i === 6 ? D.annex.y.map((y, k) => D.last + skew - y - (k ? 0.35 : -0.35)).sort((x, y) => x - y) : [0, 0];
+    bare(0, cut[0], UP - 0.1);
+    bare(...cut, UP + D.annex.high + 0.2);
+    bare(cut[1], long, UP - 0.1);
+    for (const [x0, x1, z0, z1] of D.windows[i] ?? []) pane(p, x0 + skew, x1 + skew, z0, z1, { mullions: x1 - x0 > 1.25 ? 1 : 0 });
+    if (i !== 4) continue;
+    // The north end. Its round heads rise through the eaves under small gables.
+    for (const [x, w, z0, spring] of D.arches) {
+      if (!x) continue;
+      const c = long / 2 - x, r = w + 0.35, foot = spring + UP + 0.35, tip = foot + w + 0.45, back = (z) => -(z - lip) / ((crest - lip) / (D.north - D.last + D.thick));
+      kit.wall([...p(c - r, 0, 0.02)].slice(0, 2), [...p(c + r, 0, 0.02)].slice(0, 2), foot - top + 0.6, { ...wall, bays: 0 }, { from: top - 0.6, foot: 0, gable: w + 0.45 });
+      for (const s of [-1, 1]) { const q = [[r, 0.2, foot], [0, 0.2, tip], [0, back(tip), tip], [r, back(foot), foot]].map(([x, o, z]) => p(c + s * x, z - UP + 0.05, o)); kit.plane(s > 0 ? q.reverse() : q, slate); }
+      pane(p, c - w, c + w, z0, spring, { mullions: 1, bow: true });
+      kit.arch(g, e, { at: c, foot: UP + z0, wide: 2 * w, high: spring + w - z0, thick: 0.3, out: 0.07, skin: stone, sides: 12, head: 2 });
+      pane(kit.onWall(g, e, 0), c - 0.95, c + 0.95, 0.75, 2.7, { mullions: 1 });
+    }
+    // The chimney stands before the wall, goes in twice, and has the third window in it.
+    const [cu, cv] = p(long / 2, 0, 0), deep = 0.55, behind_ = cv - 0.2, half = D.arches[2][1], [, , low, spring] = D.arches[2], face = cv + deep, foot = Math.min(kit.ground(cu, face), 0) - 0.4;
+    // It has no back, for one looks out of the hall through its window.
+    kit.plane([[cu + 1.55, face, foot], [cu - 1.55, face, foot], [cu - 1.55, face, UP + 7.2], [cu + 1.55, face, UP + 7.2]], red);
+    for (const s of [-1, 1]) { const x = cu + s * 1.55, q = [[x, behind_, foot], [x, face, foot], [x, face, UP + 7.2], [x, behind_, UP + 7.2]]; kit.plane(s > 0 ? q : q.reverse(), red); }
+    kit.plane([[cu + 1.55, face, UP + 7.2], [cu - 1.55, face, UP + 7.2], [cu - 0.85, face, UP + 10], [cu + 0.85, face, UP + 10]], red);
+    for (const s of [-1, 1]) { const q = [[cu + s * 1.55, face, UP + 7.2], [cu + s * 0.85, face, UP + 10], [cu + s * 0.85, behind_, UP + 10], [cu + s * 1.55, behind_, UP + 7.2]]; kit.plane(s > 0 ? q : q.reverse(), red); }
+    kit.plane([[cu - 1.55, behind_, UP + 7.2], [cu + 1.55, behind_, UP + 7.2], [cu + 0.85, behind_, UP + 10], [cu - 0.85, behind_, UP + 10]], red);
+    kit.box([cu - 0.85, behind_, UP + 9.9], [cu + 0.85, face, UP + 14.2], red);
+    kit.fine(() => kit.band(corners([cu - 0.85, behind_, cu + 0.85, face]), UP + 14, UP + 14.25, 0.1, stone));
+    kit.chimney([cu, cv], UP + 14.2, UP + 18.4, { wide: 0.95, deep: 0.8, skin: red });
+    const q = kit.onWall([cu + 1.55, face], [cu - 1.55, face], UP);
+    pane(q, 1.55 - half, 1.55 + half, low, spring, { bow: true });
+    kit.arch([cu + 1.55, face], [cu - 1.55, face], { at: 1.55, foot: UP + low, wide: 2 * half, high: spring + half - low, thick: 0.28, out: 0.07, skin: stone, sides: 12, head: 2 });
   }
-  volume(kit, [-16.6, -7, -7.4, 10.5], 0, 4.4, { all: { ...wall, storeys: 1 }, right: null, left: null, front: null }, { roof: "flat" });
-  volume(kit, [9, -7, 17.4, 12], 0, 7.6, { all: { ...wall, storeys: 2 }, left: null, right: null, front: null }, { roof: "flat" });
+  // The roof, with one dormer to either side.
+  const lipped = (i) => [...out8[i % 8], lip];
+  kit.plane([lipped(2), lipped(3), tips[1], tips[0]], slate);
+  kit.plane([lipped(6), lipped(7), tips[0], tips[1]], slate);
+  for (const [i, tip] of [[1, 0], [3, 1], [4, 1], [5, 1], [7, 0]]) kit.plane([lipped(i), lipped(i + 1), tips[tip]], slate);
+  // The south end is higher, for the arch from the lobby opens under it.
+  const [left, right] = [0, 1].map((i) => [...out8[i], UP + D.gable + 0.45]);
+  kit.plane([left, right, tips[0]], slate);
+  kit.plane([lipped(1), tips[0], right], slate);
+  kit.plane([lipped(0), left, tips[0]], slate);
+  kit.eaves([...out8.slice(1), out8[0]], lip, { trim: white, over: 0.05, closed: false });
+  // Each ends on the slope, for the hall is open to its roof.
+  const dd = D.dormer, wood = "shingles/" + white, height = (h) => top + D.slope * h, inFrom = (z) => (z - top) / D.slope;
+  for (const s of [-1, 1]) {
+    const q = (h, y, z) => { const [u, v] = at([D.mid + s * (D.half - h), y]); return [u, v, z]; }, face = (skin, ...p) => kit.plane(s > 0 ? p : p.reverse(), skin);
+    const h0 = dd.back - 0.3, [y0, y1] = [dd.y - dd.half - 0.2, dd.y + dd.half + 0.2], low = height(h0) - 0.1, wall_ = UP + dd.eave + 0.2, tip = UP + dd.ridge + 0.4;
+    face(wood, q(h0, y0, low), q(h0, y1, low), q(h0, y1, wall_), q(h0, dd.y, tip - 0.12), q(h0, y0, wall_));
+    for (const [y, w] of [[y0, -1], [y1, 1]]) {
+      const cheek = [q(h0, y, low), q(h0, y, wall_), q(inFrom(wall_), y, wall_)], out = y + w * 0.25, z = wall_ - 0.25 * (tip - wall_) / (dd.half + 0.2);
+      face(wood, ...(w > 0 ? cheek.reverse() : cheek));
+      const roof = [q(h0 - 0.3, out, z), q(h0 - 0.3, dd.y, tip), q(inFrom(tip), dd.y, tip), q(inFrom(z), out, z)];
+      face(slate, ...(w > 0 ? roof.reverse() : roof));
+    }
+    const g = q(h0, s > 0 ? y0 : y1, 0), e = q(h0, s > 0 ? y1 : y0, 0), p = kit.onWall(g, e, UP), c = dd.half + 0.2;
+    for (const [x0, x1] of [[-dd.outer, -dd.light - 0.12], [dd.light + 0.12, dd.outer]]) pane(p, c + x0, c + x1, dd.sill, dd.head);
+    pane(p, c - dd.light, c + dd.light, dd.sill, dd.spring, { bow: true });
+  }
+
+  // The annex on the west with its kitchen below. Between it and the front lies an open court.
+  const [ax, ay] = [[D.annex.x[0] - 0.35 + su, ring8[7][0]], D.annex.y.map((y, k) => y + (k ? 0.35 : -0.35) + SITE.shift[1])], high = UP + D.annex.high + 0.3;
+  for (const [g, e, list] of [[[ax[0], ay[0]], [ax[1], ay[0]], D.annex.south.map(([x, w, ...z]) => [x - w + su - ax[0], x + w + su - ax[0], ...z])], [[ax[1], ay[1]], [ax[0], ay[1]], D.annex.north.map(([x, w, ...z]) => [ax[1] - x - w - su, ax[1] - x + w - su, ...z])]]) {
+    kit.wall(g, e, UP - 0.1, { ...cellar, storeys: 1, bays: 5, window: "lintel" });
+    kit.wall(g, e, high - UP + 0.1, { ...wall, bays: 0 }, { from: UP - 0.1, foot: 0 });
+    for (const w of list) pane(kit.onWall(g, e, UP), ...w);
+  }
+  kit.hip([ax[0] - 1.6, ay[0], ax[1] - 0.45, ay[1]], high, 1.7, { over: 0.4, skin: slate, trim: white });
+  // The passage in the corner behind the stairs, with a door to the court.
+  const nook = [ring8[0], at([-7.3, 8.9]), ring8[0].map((x, k) => x + (ring8[7][k] - x) * 0.76)];
+  kit.wall(nook[2], nook[1], UP + 0.4, { ...wall, storeys: 1, bays: 1, ground: "door", door: 0 });
+  kit.plane([[...nook[2], UP + 0.4], [...nook[1], UP + 0.4], [...nook[0], UP + 0.4]], "tarroof/tar");
+  // The passage on the east: open below, one low storey above, and wooden stores behind it.
+  const [ex, ey] = [[ring8[2][0], east[0] + 0.05], [16.2, 27.4].map((y) => y + SITE.shift[1])], bridge = { ...wall, storeys: 1, window: "lintel" };
+  for (const [g, e] of [[[ex[0], ey[0]], [ex[1], ey[0]]], [[ex[1], ey[1]], [ex[0], ey[1]]]]) {
+    kit.wall(g, e, 3.35, { ...bridge, bays: 4 }, { from: UP, foot: 0 });
+    kit.bar(kit.onWall(g, e), 0, Math.abs(e[0] - g[0]), UP - 0.3, UP, 0.05, stone);
+  }
+  kit.plane([[ex[0], ey[1], UP - 0.3], [ex[1], ey[1], UP - 0.3], [ex[1], ey[0], UP - 0.3], [ex[0], ey[0], UP - 0.3]], "plain/brown");
+  kit.flat([[ex[0], ey[0]], [ex[1], ey[0]], [ex[1], ey[1]], [ex[0], ey[1]]], UP + 3.35, "tarroof/tar");
+  const store = kit.facade({ on: "boards", paint: "grey", trim: "white", window: "sash", storeys: 2, first: 3.4, bays: 2, lit: 0 });
+  volume(kit, [13.4 + su, main[3], ex[1], ey[0] - 0.05], 0, 6.4, { left: store }, { roof: "flat" });
 
   // The verandas along the three sides, brick arches below and a roofed gallery above.
   const post = kit.facade({ on: "brick", paint: "brick", trim: "sandstone", ground: "arcade", storeys: 1, lit: 0 });

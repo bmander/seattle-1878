@@ -114,7 +114,7 @@ export const solids = [
   // The desk with the office behind it.
   wall(desk.piers[0], desk.piers[2] + desk.wide, desk.y - 0.08, back),
   // The stairs.
-  wall(stairs.west - T, stairs.west, north, back), wall(stairs.west, stairs.east, back, back + T),
+  wall(stairs.west - T, stairs.west, north, back), wall(stairs.west, rear.x[0], back, back + T), wall(rear.x[1], stairs.east, back, back + T),
   wall(newel[0] - 0.22, newel[0] + 0.22, newel[1] - 0.22, newel[1] + 0.22, -1, 2), wall(0.5, 0.62, newel[1], 4.4, -1, 1.4), wall(0.26, 0.34, 4.3, 6.55, -1, 3.2),
   wall(stairs.rail, breast.pier[1], stairs.line, back, -1, 1.7), wall(breast.x[0] - 0.1, breast.x[1] + 0.1, stairs.line - 0.35, stairs.line, -1, 1.1),
   wall(stairs.second, balcony[0][0], stairs.line - 0.08, stairs.line, 1.8, 3.4), wall(balcony[5][0], stairs.last, stairs.line - 0.08, stairs.line, 2.3, 4.2),

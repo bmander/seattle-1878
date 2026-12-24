@@ -4,7 +4,7 @@ import { fire, lanterns, things } from "./hotelPlan.js";
 import { cos, lining, sin, toned } from "./hotelWood.js";
 // What stands about in the empty house: the lanterns of the watchman, his fire, a chair, and
 // what the joiners left behind. All of it is a guess, and so is where it stands.
-function lantern(b, [x, y, z]) {
+export function lantern(b, [x, y, z]) {
   b.turned("tin", [x, y, z - 0.12], [x, y, z - 0.03], [[0, 0.075], [0.5, 0.078], [0.6, 0.045], [1, 0.05]], 14, 1);
   b.turned("lit", [x, y, z - 0.025], [x, y, z + 0.045], [[0, 0.008], [0.35, 0.016], [1, 0.002]], 8);
   b.turned("tin", [x, y, z + 0.1], [x, y, z + 0.17], [[0, 0.05], [0.4, 0.045], [0.5, 0.03], [1, 0.034]], 14, 1);

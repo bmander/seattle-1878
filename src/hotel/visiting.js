@@ -1,5 +1,6 @@
 import * as T from "three";
 import { when } from "../time.js";
+import { mid, north } from "./hallPlan.js";
 import { distance, hotelFloors, within } from "./hotelFloors.js";
 import { hotelModel } from "./hotelModel.js";
 import { angle, door, entry, FLOOR, GONE, levels, outside, START } from "./hotelPlan.js";
@@ -10,7 +11,7 @@ const OPEN = 1892; // the date of ?station=, if the slider has none with the hot
 export const stands = (year = when.now) => year >= START && year < GONE;
 
 // Where ?station= can put one down, as x, y and height, then the turn to the left of north and the pitch.
-const spots = { lobby: [[2.5, -4.6, 0], 0, 0.05], balcony: [[2.5, 6, levels[1]], 2.75, -0.32] };
+const spots = { lobby: [[2.5, -4.6, 0], 0, 0.05], balcony: [[2.5, 6, levels[1]], 2.75, -0.32], dining: [[mid + 4.4, north - 2.6, 0], 2.83, 0.1] };
 
 export function visiting({ viewer, pose, reducedMotion, ...api }) {
   const floors = hotelFloors(pose, stands);
