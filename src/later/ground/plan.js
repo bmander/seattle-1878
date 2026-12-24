@@ -59,6 +59,19 @@ export class Way {
   }
 }
 
+// The tracks of a rail record. apart is the distance between the middles of two tracks,
+// one number or one at each point of the line, which runs between them. Where it is 0
+// the two are one, and each of them is drawn from the middle of the line outward.
+export const apartAt = ({ apart }, i) => (Array.isArray(apart) ? apart[min(i, apart.length - 1)] : apart) ?? 0;
+function rails(record) {
+  const way = new Way(record.line);
+  if (!record.line.some((_, i) => apartAt(record, i) > 0)) return [way];
+  return [1, -1].map((hand) => {
+    const one = new Way(way.points.map((_, i) => way.side(i, (hand * apartAt(record, i)) / 2)));
+    return Object.assign(one, { hand, apart: way.points.map((_, i) => apartAt(record, i)) });
+  });
+}
+
 export function plan(records, ground) {
   const zones = [], ways = [], tracks = [], others = [];
   let serial = 0;
@@ -85,7 +98,7 @@ export function plan(records, ground) {
         zones.push(...plate({ ...record, outline, level: [high(i), high(i + 1), high(i + 1), high(i)] }, start, end, serial++));
       });
     } else if (record.kind === "rail" && record.line?.length > 1) {
-      tracks.push(Object.assign(new Way(record.line), { record, start, end, level: record.level ?? null }));
+      for (const track of rails(record)) tracks.push(Object.assign(track, { record, start, end, level: record.level ?? null }));
     } else if (["wall", "pole line"].includes(record.kind) && record.line?.length > 1)
       others.push(Object.assign(new Way(record.line), { record, start, end, level: record.level ?? null }));
   }
