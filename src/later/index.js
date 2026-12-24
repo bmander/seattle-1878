@@ -74,6 +74,10 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   const u = viewer.material.uniforms, now = { value: 0 };
   const shared = { now, visibility: u.visibility, seaPass: u.seaPass, glyphs: { value: drawGlyphs(T) } };
   const skin = facade(shared, false), lace = facade(shared), blind = unseen(shared);
+  // A house that one can walk into is drawn by itself and from the outside only. From within
+  // one looks out through its walls, and a lining with the real windows stands before them.
+  const outer = { skin: facade(shared, false), lace: facade(shared), blind: unseen(shared) };
+  for (const m of Object.values(outer)) m.side = T.FrontSide;
   const group = new T.Group(), far = new T.Group();
   group.name = far.name = "Later town";
   viewer.scene.add(group);
@@ -143,7 +147,9 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   }
 
   // ---- shells, one square after another
-  const chunks = squares(found), kit = new Kit(new Sink(1 << 15)), detail = new Kit(new Sink(1 << 14));
+  const hollow = found.filter((e) => e.r.hollow), chunks = squares(found.filter((e) => !e.r.hollow));
+  for (const e of hollow) chunks.push((e.chunk = { ...squares([e])[0], hollow: true }));
+  const kit = new Kit(new Sink(1 << 15)), detail = new Kit(new Sink(1 << 14));
   let waiting = [...chunks], done;
   const ready = new Promise((ok) => (done = ok)), stats = { buildings: found.length, triangles: 0, vertices: 0, chunks: chunks.length };
   function* shape(chunk) {
@@ -153,7 +159,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     chunk.piece = null;
     if (sink.indices) {
       const geometry = geometryOf(sink);
-      chunk.piece = pair(geometry, skin, blind, group, far);
+      chunk.piece = chunk.hollow ? pair(geometry, outer.skin, outer.blind, group, far) : pair(geometry, skin, blind, group, far);
       const { min, max } = geometry.boundingBox;
       chunk.box = geometry.boundingBox;
       chunk.min = min;
@@ -199,7 +205,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   // ---- detail near the eye
   const fine = new Map(), cells = new Map();
   for (const e of found) {
-    const k = spot(e.q.x, e.q.y, NEAR);
+    const k = e.r.hollow ? "in" + e.r.id : spot(e.q.x, e.q.y, NEAR);
     if (!cells.has(k)) cells.set(k, { x: (Math.floor(e.q.x / NEAR) + 0.5) * NEAR, y: (Math.floor(e.q.y / NEAR) + 0.5) * NEAR, members: [] });
     cells.get(k).members.push(e);
   }
@@ -209,6 +215,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     const sink = detail.sink;
     sink.reset();
     for (const e of cell.members) raise(detail, e, true);
+    if (sink.indices && cell.members[0].r.hollow) return pair(geometryOf(sink), outer.lace, outer.blind, group, far);
     return sink.indices ? pair(geometryOf(sink), lace, blind, group, far) : { place() {}, drop() {} };
   }
   let at = null, wanted = [];
@@ -217,6 +224,11 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
       at = [x, y];
       wanted = [];
       const n = Math.ceil(DETAIL / NEAR) + 1, i = Math.floor(x / NEAR), j = Math.floor(y / NEAR);
+      if (high < DETAIL)
+        for (const e of hollow) {
+          const key = "in" + e.r.id, cell = cells.get(key);
+          if (!fine.has(key) && apart(cell, x, y) < DETAIL) wanted.push([apart(cell, x, y), key, cell]);
+        }
       if (high < DETAIL)
         for (let a = -n; a <= n; a++)
           for (let b = -n; b <= n; b++) {
@@ -294,7 +306,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     return list;
   }
   return {
-    update, pick, extend, group, records, looks: [skin, lace, blind], ready, stats, built,
+    update, pick, extend, group, records, looks: [skin, lace, blind, ...Object.values(outer)], ready, stats, built,
     faces: shellOf,
     byId: (id) => byId.get(id)?.r,
     site: (id) => byId.has(id) ? siteOf(byId.get(id).r) : null,
@@ -309,6 +321,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
       skin.dispose();
       lace.dispose();
       blind.dispose();
+      for (const m of Object.values(outer)) m.dispose();
     },
   };
 }

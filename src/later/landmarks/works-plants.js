@@ -243,29 +243,6 @@ register("home-electric", (kit, record, plan) => {
   kit.sign("HOME ELECTRIC CO.", [-7.5, -d / 2], [7.5, -d / 2], 4.5, 0.9, { board: "white", ink: "black", out: 0.2 });
 });
 
-register("consolidated-power", (kit, record, plan) => {
-  // Car doors under a low gable on Fifth, a long brick side with two rows of windows on Pine,
-  // boilers at the Sixth Street end.
-  const { w, d } = plan.q, high = 7.6, f = brick(kit, { storeys: 2, first: 4.2, window: "round" }), h = w / 2;
-  const front = { ...f, storeys: 1, first: high, window: "none" };
-  const m = hall(kit, { size: [w, d], high, rise: 3.4, facade: { ...front, bays: 0 }, side: { ...f, bays: 19 }, skip: ["back"], trim: "sandstone", skin: "tarroof/tar", over: 0.25, ends: [0, 0.2] }), [a, b, c, e] = m.path;
-  kit.wall(c, e, high, { ...f, bays: 4 }, { gable: 3.4 });
-  for (const [s, t] of [[b, c], [e, a]]) piers(kit, s, t, 19, high - 0.5, { wide: 0.5 });
-  // The front: three doors for cars with round heads, a string course and the gable as a pediment.
-  for (const x of [-5.6, 0, 5.6]) {
-    portal(kit, a, b, h + x, { wide: 3.9, high: 4.9 });
-    kit.fine(() => { const q = kit.onWall(a, b); for (const o of [-1.05, 1.05]) kit.beam([...q(h + x + o * 0.7, 0, 0).slice(0, 2), 0.05], [...q(h + x + o * 0.7, 0, 7).slice(0, 2), 0.05], 0.08, 0.1, "plain/iron"); });
-  }
-  piers(kit, a, b, 3, high, { wide: 0.9, out: 0.2 });
-  kit.cornice([a, b], high - 0.3, { high: 0.7, out: 0.55, skin: "sandstone", style: "dentil", closed: false });
-  kit.fine(() => { for (const s of [-1, 1]) kit.beam([s * (h + 0.4), -d / 2 - 0.3, high - 0.05], [0, -d / 2 - 0.3, high + 3.45], 0.6, 0.75, "ashlar/sandstone", { ends: false }); });
-  kit.sign("SEATTLE CONSOLIDATED STREET RY.", [-h + 1, -d / 2], [h - 1, -d / 2], 6.1, 0.85, { board: "white", ink: "black", out: 0.24 });
-  lantern(kit, { from: -d * 0.42, to: d * 0.08, u: 0, z: m.top - 0.6, wide: 3, high: 1.3, skin: "tarroof/tin" });
-  // Fire wall between the cars and the engines, and the two iron chimneys.
-  kit.fine(() => { for (const s of [-1, 1]) kit.beam([s * (h + 0.2), -d * 0.06, high + 0.5], [0, -d * 0.06, high + 4], 0.4, 0.7, "brick/brick"); });
-  for (const v of [d / 2 - 5, d / 2 - 8]) pipe(kit, [-6.2, v], high + 0.9, 27, { wide: 1.3, guys: 6, low: high - 0.4 });
-});
-
 register("union-trunk", (kit, record, plan) => {
   // The front on Broadway steps up in three parts, with arches for the cars. Engines are below.
   const { w, d } = plan.q, high = 8.6, p = pathOf(0, 0, w, d), [a, b, c, e] = p, f = brick(kit, { storeys: 2, first: 5, window: "roundpair", foot: "basement" });
