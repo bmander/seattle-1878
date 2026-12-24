@@ -873,57 +873,19 @@ for u,w,t in [(9.3,9,'SEATTLE BAKERY'),(0,9.45,'PIONEER DRUG STORE')]:
    box(16,X+u+1.36+2.69*(j-1),Y+.13,-50.18,2.74,.08,.06)
 chunk();box(2,X,Y,-51.65,.162,.162,Z+51.65)
 rotate()
-# Corner grocery. Two storeys below a hipped shingle roof, on the diagonal
-# street axis defined by the porch endpoints. The camera of H falls behind it.
+# The Occidental Grocery. The camera of H falls behind it.
 mask=64
-left,right=CP[279],CP[280]
-e=right-left;w=np.linalg.norm(e);e/=w
-theta=math.atan2(e[1],e[0])
-cx0,cy0,porch=left
-rotate(cx0,cy0,theta)
-X,Y=cx0,cy0
-chunk()
-Z=-51.32
-t=CP[281][2]
-box(2,X+w/2,Y-7.22,Z-2,w+.65,11.55,t-Z+2)
-block(X+w/2,Y-7.22,w+.65,11.55)
-footprints.append([*transform(X+w/2,Y-7.22),w+.65,11.55,theta])
-lo=X-.49; hi=X+w+.49; front=Y-1.28; rear=Y-13.15
-l=(X+w/2,Y-6.22,t+2.95);r=(l[0],Y-8.18,l[2])
-P,Q,R,S0=(lo,front,t),(hi,front,t),(hi,rear,t),(lo,rear,t)
-face(15,P,Q,l);face(15,Q,R,r,l);face(15,R,S0,r);face(15,S0,P,l,r)
-for a,b in [(P,Q),(Q,R),(R,S0),(S0,P)]:pole(4,a,b,.11)
-box(16,X+w/2,Y-.32,Z-.31,w+1,3.5,.31)
-box(2,X+w/2,Y-.73,porch-.16,w+.36,1.92,.16)
-for j in range(5):
- x=X+j*w/4
- box(1,x,Y,Z,.125,.125,porch-Z)
- box(1,x,Y,porch,.12,.12,.9)
- if j:
-  for a in [0,1]:pole(2,(x-w/4,Y,porch+.85*a),(x,Y,porch+.85*(1-a)),.045)
-box(1,X+w/2,Y,porch+.86,w,.1,.1)
-box(13,X+w/2,Y+.11,porch+.1,3.5,.1,.73)
-bins[tile][2].append(['OCCIDENTAL GROCERY',*transform(X+w/2,Y+.18),porch+.46,'N',3.48,.7,theta])
-for j in range(7):
- box(22,X+1,Y+1.4+.31*j,Z-.12-j*.064,1.33,.34,.13)
-rotate()
-for i in [278,277]:
- x,y,h=CP[i]
- box(17,x,y,t,.58,.58,h-t)
- box(17,x,y,h-.22,.74,.74,.22)
 from seattle.builders import mill_row
-mill_row.grocery(sys.modules[__name__],X+w/2*cos(theta)+1.445*sin(theta),
-                  Y+w/2*sin(theta)-1.445*cos(theta),theta,Z,porch,w)
+with owners.of('S095'):mill_row.grocery(sys.modules[__name__])
 mask=0
 mask=192
 store_start=len(obstacles)
-mill_row.tall_store(sys.modules[__name__],theta)
+mill_row.tall_store(sys.modules[__name__])
 store_obstacles=[store_start,len(obstacles)]
 # Preserve trim and pane draws from the previous S098 treatment.
 choice([2,4,24,1])
 for _ in range(4):choice([6,8,9,10,11])
 choice([6,8,9])
-x,y,h=CP[171];chunk();box(17,x,y,h-3,.61,.61,3);box(17,x,y,h-.17,.72,.72,.17)
 mask=0
 
 from seattle.builders import mill

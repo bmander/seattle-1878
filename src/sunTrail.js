@@ -5,7 +5,7 @@
 import { DataTexture, FloatType, LinearFilter, MathUtils, RedFormat, RepeatWrapping, Vector3 } from "three";
 import { gridBearing } from "./coords.js";
 import { clamp } from "./maths.js";
-import { WALK, YEAR, daysTo, when } from "./time.js";
+import { YEAR, when } from "./time.js";
 
 const LAT = (47.608 * Math.PI) / 180, TILT = 23.44;
 // Hours across and declinations down, the degrees that these span, and the rows of the glow.
@@ -13,8 +13,8 @@ export const COLS = 128, ROWS = 960, SPAN = 84;
 const LOW = 120, STEP = SPAN / ROWS;
 const DARK = 200; // rows at either edge that the sun never reaches
 const LINE = 0.13; // half the width of a track, in degrees
-const WALKED = Math.round(daysTo(Math.floor(WALK)));
-const KEEP = 0.06, FADE = 0.45; // seconds that a frame stays on the film, in motion and at rest
+// Seconds that a frame stays on the film: in motion, among whole years and at rest.
+const KEEP = 0.06, CRISP = 0.045, FADE = 0.45;
 // The days on the film while so many go by in every frame.
 const holds = (days, dt) => days * Math.max(1, KEEP / dt);
 
@@ -30,12 +30,16 @@ export function cloud(day, u) {
   const t = ((day + u) * 24 + LATE) / 3 - 0.5, i = clamp(Math.floor(t), 0, cover.length - 2), f = clamp(t - i);
   return (cover[i] * (1 - f) + cover[i + 1] * f) / 100;
 }
-// How much of the sun came through. The file has how much of the sky was
-// covered. Which gap passed before the sun is a guess.
-function clear(day, u) {
-  const c = u * 26, i = Math.floor(c), f = c - i, k = MathUtils.smoothstep(f, 0, 1), under = cloud(day, u);
-  const gap = (n) => clamp((hash(day, n) * 1.15 - under) / 0.15);
-  return gap(i) * (1 - k) + gap(i + 1) * k;
+// How much of the sun came through in every column of a day. The file has how much of the
+// sky was covered. Which gap passed before the sun is a guess.
+const GAPS = 26, draws = new Float64Array(GAPS + 2), through = new Float64Array(COLS);
+function clear(day) {
+  for (let n = 0; n < draws.length; n++) draws[n] = hash(day, n) * 1.15;
+  for (let col = 0; col < COLS; col++) {
+    const u = (col + 0.5) / COLS, c = u * GAPS, i = Math.floor(c), k = MathUtils.smoothstep(c - i, 0, 1), under = cloud(day, u);
+    through[col] = clamp((draws[i] - under) / 0.15) * (1 - k) + clamp((draws[i + 1] - under) / 0.15) * k;
+  }
+  return through;
 }
 
 export class Film {
@@ -43,23 +47,24 @@ export class Film {
   glow = new Float32Array(COLS * LOW);
   #spare = new Float32Array(COLS * LOW);
   #sums = new Float64Array(COLS);
-  #year = null;
+  #year = null; // the tracks of a whole year
+  #since = 0; // and the day on which it begins
 
   clear() { this.data.fill(0); }
   dim(by) { for (let i = 0; i < this.data.length; i++) this.data[i] *= by; }
   // Expose from one time to another, in days. The longer the exposure that the whole film
-  // holds, the more it is stopped down.
+  // holds, the more it is stopped down. A share below zero takes days off the film again.
   expose(from, to, held = Math.abs(to - from), share = 1) {
     const a = Math.min(from, to), b = Math.max(from, to), reach = Math.ceil((3 * LINE) / STEP);
     const light = (share * 1.9) / Math.max(1, Math.min(held, YEAR)) ** 0.27, across = new Float32Array(2 * reach + 1);
     for (let day = Math.floor(a); day < b; day++) {
-      const c0 = Math.max(0, a - day) * COLS, c1 = Math.min(1, b - day) * COLS;
+      const sun = clear(day), c0 = Math.max(0, a - day) * COLS, c1 = Math.min(1, b - day) * COLS;
       // From noon to midnight the sun climbs by less than half its width, so noon stands for the day.
       const at = (declination(day + 0.5) + SPAN / 2) / STEP - 0.5, low = Math.round(at) - reach;
       for (let i = 0; i < across.length; i++) across[i] = Math.exp(-0.5 * (((low + i - at) * STEP) / LINE) ** 2);
       for (let c = Math.floor(c0); c < c1; c++) {
-        const k = light * (Math.min(c + 1, c1) - Math.max(c, c0)) * clear(day, (c + 0.5) / COLS);
-        if (k > 0) for (let i = 0; i < across.length; i++) this.data[(low + i) * COLS + c] += k * across[i];
+        const k = light * (Math.min(c + 1, c1) - Math.max(c, c0)) * sun[c];
+        if (k) for (let i = 0; i < across.length; i++) this.data[(low + i) * COLS + c] += k * across[i];
       }
     }
   }
@@ -68,20 +73,32 @@ export class Film {
   // A band that swings from winter to summer and back several times a second would flash
   // across the whole sky, which can bring on a seizure. No more than three flashes a second
   // are safe. The play button stays below that. Beyond it the swing passes into the tracks
-  // of a whole year, that of the walk, all at once. These stand still.
+  // of the whole year up to the date, all at once. The band stands still then, and only the
+  // gaps in it change with the weather of the years.
   frame(from, to, dt) {
-    const days = Math.abs(to - from), pace = days / dt / YEAR, still = MathUtils.smoothstep(pace, 1.25, 1.5);
-    const keep = Math.exp(-dt / (days < 0.2 ? FADE : KEEP)), { data } = this;
+    const days = Math.abs(to - from), pace = days / dt / YEAR, whole = MathUtils.smoothstep(pace, 1.25, 1.5);
+    // Years that follow each other within a few frames would blur into one another.
+    const brief = MathUtils.lerp(KEEP, CRISP, MathUtils.smoothstep(pace, 1.5, 10));
+    const keep = Math.exp(-dt / (days < 0.2 ? FADE : brief)), { data } = this;
     this.dim(keep);
-    if (still < 1) this.expose(from, to, holds(days, dt), 1 - still);
-    if (!still) return;
-    if (!this.#year) {
-      const whole = new Film();
-      whole.expose(WALKED, WALKED + 365);
-      this.#year = whole.data;
-    }
-    const year = this.#year, k = still * (1 - keep);
+    if (whole < 1) this.expose(from, to, holds(days, dt), 1 - whole);
+    if (!whole) return;
+    const year = this.#yearTo(to), k = whole * (1 - keep);
     for (let i = 0; i < data.length; i++) data[i] += k * year[i];
+  }
+  // The year up to a day, or the first one of the slider. Only the days that come and go
+  // are exposed, unless they are so many that a new film is quicker.
+  #yearTo(day) {
+    const since = Math.max(0, day - 365), was = this.#since, gone = since - was;
+    this.#since = since;
+    if (!this.#year || Math.abs(gone) > 180) {
+      (this.#year ??= new Film()).clear();
+      this.#year.expose(since, since + 365);
+    } else if (gone) {
+      this.#year.expose(was, since, 365, -Math.sign(gone));
+      this.#year.expose(was + 365, since + 365, 365, Math.sign(gone));
+    }
+    return this.#year.data;
   }
   // A coarse, blurred copy for the light around the tracks. The sums run along with the
   // window, so that a wide one costs no more than a narrow one.

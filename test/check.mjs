@@ -249,14 +249,15 @@ function gap(a, b) {
   }
   // Corrected cameras stay close to the Viewfinder poses and to the surveyed points.
   // AN has no surveyed point of its own, and the five of AS left its lens free,
-  // so fit_yard.py solves AS from the yard. These two may go farther.
+  // so fit_yard.py solves AS from the yard. All points of I lie on the row right before it,
+  // and fit_gallery.py found the camera 11 m from its pose. These three may go farther.
   const corrections = JSON.parse(fs.readFileSync("data/cameras.json","utf8"));
   const surveyed = JSON.parse(fs.readFileSync("public/survey/controls.json","utf8")).photos;
   // BY belongs to the later town. Its marks lie far across the valley and were placed with
   // the old pose, and fit_valley.py brings it into the tower with the houses below it.
   const later = JSON.parse(fs.readFileSync("data/later/photographs.json","utf8")).photos;
   for (const [letter,c] of Object.entries(corrections.cameras)) {
-    const free = letter==="AN" || letter==="AS";
+    const free = ["AN","AS","I"].includes(letter);
     assert((scans[letter] || letter==="BY") && c.move.length===3 && c.turn.length===3, letter);
     assert(Math.hypot(...c.move)<(free ? 30 : 10) && Math.hypot(...c.turn)<(free ? .2 : .02), letter+" moved too far");
     assert(Math.abs(c.lens)<(free ? .5 : .06), letter+" changed its lens");
@@ -269,11 +270,12 @@ function gap(a, b) {
     assert(Math.abs(turn-Math.hypot(...c.turn))<1e-4, letter);
     assert(Math.abs(Math.tan(was.fov*Math.PI/360)/Math.tan(q.fov*Math.PI/360)-Math.exp(c.lens))<1e-9, letter);
   }
-  // The points that move are the ones a building names, the five of fit_yard.py and the eight of fit_sammis.py.
+  // The points that move are the ones a building names, the five of fit_yard.py, the eight of fit_sammis.py
+  // and the nine of fit_gallery.py.
   // They stay near the survey.
-  const shops = ["192","193","206","207","209","219","220","221"];
+  const shops = ["192","193","206","207","209","219","220","221"], grocery = ["171","177","227","277","278","279","280","281","282"];
   const named = files.flatMap(f=>Object.keys(JSON.parse(fs.readFileSync("data/buildings/"+f,"utf8")).points ?? {}));
-  assert.deepEqual(Object.keys(corrections.points).sort(), [...named,"37","50","54","55","56",...shops].sort());
+  assert.deepEqual(Object.keys(corrections.points).sort(), [...named,"37","50","54","55","56",...shops,...grocery].sort());
   for (const [i,xyz] of Object.entries(corrections.points)) {
     const from = surveyed.flatMap(p=>p.marks).find(m=>m.i===+i).xyz;
     // AS and AU meet at a narrow angle at point 50, so it slides with the camera.
@@ -2104,7 +2106,7 @@ for (const [a,b,c,d,z] of map.place.millWalks) {
   assert(world.valid(...p));
   onSurface(...p);
 }
-for (const [a,b,v] of [[52.75,63.55,-8.47],[63.46,86.19,-8.69],[10.2,47.72,-9.47],[14.2,22.4,-9.83],[30.7,40.1,-9.74]]) {
+for (const [a,b,v] of [[47.7,86.19,-9.2],[10.2,47.72,-9.47],[14.2,22.4,-9.83],[30.7,40.1,-9.74]]) {
   assert(world.clear(...uv(a,v),...uv(b,v)), "Mill sidewalk blocked");
   assert(world.clear(...uv(b,v),...uv(a,v)));
   assert(world.clear(...uv((a+b)/2,0),...uv((a+b)/2,v)));
@@ -2663,7 +2665,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   // Houses in data/houses/ come and go with their records. The hand-kept register does not.
   const count = stage => sites.filter(s => s.stage === stage && !s.record).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[128,116,22]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[127,116,22]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){
@@ -2805,10 +2807,12 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
     assert.equal(millPhase(pose),saved);
   }
   const shopsLow=extend({},map,LOWER), gablesHigh=extend({},map,GABLES);
-  for(const [u,v] of [[78.8,-19],[90,-16],[107,-17],[116,-17],[129,-17],[143,-16],[164,-15]]){
+  for(const [u,v] of [[78.8,-19],[86.5,-16],[116,-17],[129,-17],[143,-16],[164,-15]]){
     for(const [shops,gables] of [[world,gablesHigh],[shopsLow,early]])
       assert(!shops.valid(...uv(u,v)) && gables.valid(...uv(u,v)), "Incorrect shop collision "+[u,v]);
   }
+  // L shows open street between the corner shop and the furniture store.
+  assert(world.valid(...uv(107,-17)), "Something stands in South Second");
   // Post 182 is the west end of the rail, open on the alley side.
   const gallery=map.inventory.find(s=>s.id==="S149");
   const control=evidence(gallery).points[0];
@@ -2904,7 +2908,7 @@ console.log("Elliott Bay open, Rainier bearing from Denny Hill", bearing.toFixed
     }
   }
   roofs();
-  const shops=()=>hits(90,-16).some(hit=>hit.object.geometry.attributes.ink.getX(hit.face.a)>=192);
+  const shops=()=>hits(86.5,-16).some(hit=>hit.object.geometry.attributes.ink.getX(hit.face.a)>=192);
   assert(shops());
   apply(LAVA);
   roofs();

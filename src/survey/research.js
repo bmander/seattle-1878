@@ -87,6 +87,7 @@ export const histories = {
   S462: { title: "Small gable near Second Street", text: "The short ridge peeking out over the trees above the Frye home may be the roof in AZ and BA. Its sightlines meet at a shallow angle. Keeping the walls behind the Second Street fence moves the near peak about 1.7 metres from the intersection, so its position and depth remain uncertain." },
   S009: { ...twins, title: "The Marion end · later 822 Second" },
   S010: { ...twins, title: "The south half · later 820 Second" },
+  S095: { title: "The gallery over the drug store", text: "About 1865 this was Kellogg’s drug store, and the photographer E. M. Sammis had his gallery upstairs. The skylight in the roof and the wide window gave him light. The stair in the alley led to his door. Sammis made the only known photograph of Chief Seattle, but Paul Dorpat writes that this was in an earlier studio at Main and Commercial.", reconstruction: "DF of about 1865 and I of about 1883 show the same walls from near. The balcony, the stair and the wing behind are those of E, a year or so before 1878. The years of the changes are guesses." },
   S306: {
     studies: ["parishGrade", "goodHelp", "prefontaine", "firstChurch", "map"],
     title: "Father Prefontaine’s garden",
