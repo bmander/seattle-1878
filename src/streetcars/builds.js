@@ -2,11 +2,11 @@
 import { pages as cablePages } from "./cableBook.js";
 import { buildCable } from "./cableModel.js";
 import { sounds as cableSounds } from "./cableSound.js";
+import { pages as electricPages } from "./electricBook.js";
 import { buildElectric } from "./electricModel.js";
+import { sounds as electricSounds } from "./electricSound.js";
 
-const silent = () => ({ update() {}, strike() {} });
-const page = (spec) => [["title", "Title page", `<p>${spec.name}</p>`]];
 export const builds = {
   cable: { build: buildCable, pages: cablePages, sounds: cableSounds },
-  electric: { build: buildElectric, pages: page, sounds: silent },
+  electric: { build: buildElectric, pages: electricPages, sounds: electricSounds },
 };
