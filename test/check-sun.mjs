@@ -3,8 +3,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { Film, cloud, declination, height, sunTrail, weather } from "../src/sunTrail.js";
-import { FIRE, FIRST, LAST, WALK, YEAR, travel, when } from "../src/time.js";
+import { COLS, Film, ROWS, SPAN, cloud, declination, sunTrail, weather } from "../src/sunTrail.js";
+import { FIRE, FIRST, LAST, WALK, YEAR, dusk, travel, when } from "../src/time.js";
 
 // The weather reaches from the first day to past the last, in shares of the sky, and summer
 // is the clear season.
@@ -12,24 +12,33 @@ const cover = gunzipSync(readFileSync(new URL("../public/distance/weather.gz", i
 assert.ok(cover.length >= 8 * Math.ceil((LAST - FIRST) * YEAR) && cover.every((c) => c <= 100));
 assert.equal(cloud(0, 0.5), 0);
 weather(cover);
-const noons = (from, to) => { let sum = 0, n = 0; for (let day = 0; day < cover.length / 8; day++) if (day % YEAR >= from && day % YEAR < to) { sum += cloud(day, 0.5); n++; } return sum / n; };
+const noons = (from, to) => {
+  const days = [...Array(cover.length / 8).keys()].filter((day) => day % YEAR >= from && day % YEAR < to);
+  return days.reduce((sum, day) => sum + cloud(day, 0.5), 0) / days.length;
+};
 assert.ok(noons(181, 243) < 0.62 && noons(334, 365) > 0.75);
 // Noon of the sun falls into the fifth part of the day, from 12 to 3 by the clock.
 assert.ok(Math.abs(cloud(100, 0.5) * 100 - (cover[803] + (cover[804] - cover[803]) * (12.1556 / 3 - 3.5))) < 1e-6);
 
 // The sky at noon through the year at Seattle, and evening at the end of every trip.
-const top = (day) => (Math.asin(height(Math.floor(day) + 0.5)) * 180) / Math.PI;
+const rad = Math.PI / 180, lat = 47.608 * rad;
+// Height of the sun as a sine. Midnight is where a day begins.
+const height = (day) => {
+  const d = declination(day) * rad;
+  return Math.sin(lat) * Math.sin(d) + Math.cos(lat) * Math.cos(d) * Math.cos(2 * Math.PI * ((day % 1) - 0.5));
+};
+const top = (day) => Math.asin(height(Math.floor(day) + 0.5)) / rad;
 assert.ok(Math.abs(top(172) - 65.8) < 0.2 && Math.abs(top(355) - 19) < 0.2);
 assert.ok(Math.abs(declination(80.5)) < 0.01);
-for (let day = 0; day < YEAR; day++) assert.ok(height(day + 0.83) < 0, `The sun is still up on day ${day}`);
-assert.ok(Math.abs((when.days % 1) - 0.83) < 1e-9);
+for (let day = 0; day < YEAR; day++) assert.ok(height(dusk(FIRST) + day) < 0, `The sun is still up on day ${day}`);
+assert.equal(when.days, dusk(WALK));
 
 // A trip begins and ends slowly enough to see single days, whichever way it goes.
-const FRAME = 1 / 60, at = (year) => Math.floor((year - FIRST) * YEAR) + 0.83;
+const FRAME = 1 / 60;
 for (const [from, to] of [[WALK, FIRE], [FIRST, LAST], [LAST, FIRST], [WALK, WALK + 1 / 12], [WALK, WALK - 1]]) {
-  let trip = { days: at(from), speed: 0 }, frames = [];
-  while (trip.days !== at(to)) {
-    const next = travel(trip, at(to), FRAME);
+  let trip = { days: dusk(from), speed: 0 }, frames = [];
+  while (trip.days !== dusk(to)) {
+    const next = travel(trip, dusk(to), FRAME);
     assert.ok((next.days - trip.days) * (to - from) > 0, "The date turns back on its way");
     frames.push(Math.abs(next.days - trip.days));
     trip = next;
@@ -40,15 +49,15 @@ for (const [from, to] of [[WALK, FIRE], [FIRST, LAST], [LAST, FIRST], [WALK, WAL
   if (Math.abs(to - from) > 5) assert.ok(Math.max(...frames) > 100);
 }
 // Turning round on the way does not jump.
-let trip = { days: at(WALK), speed: 0 };
-for (let i = 0; i < 25; i++) trip = travel(trip, at(FIRE), FRAME);
+let trip = { days: dusk(WALK), speed: 0 };
+for (let i = 0; i < 25; i++) trip = travel(trip, dusk(FIRE), FRAME);
 const { days, speed } = trip;
-trip = travel(trip, at(FIRST), FRAME);
+trip = travel(trip, dusk(FIRST), FRAME);
 assert.ok(Math.abs(trip.days - days) <= speed * FRAME);
-while (trip.days !== at(FIRST)) trip = travel(trip, at(FIRST), FRAME);
+while (trip.days !== dusk(FIRST)) trip = travel(trip, dusk(FIRST), FRAME);
 
 // One day leaves one line, where the sun was.
-const COLS = 128, ROWS = 960, SPAN = 84, film = new Film(), noon = COLS / 2;
+const film = new Film(), noon = COLS / 2;
 const row = (dec) => Math.floor(((dec + SPAN / 2) / SPAN) * ROWS);
 film.expose(172, 173);
 for (let c = 0; c < COLS; c++)
@@ -91,17 +100,22 @@ for (const pace of [0.5, 1, 1.25, 1.35, 1.45, 1.6, 1.75, 1.9, 2.2, 3, 5, 9, 15, 
   assert.ok(share <= 3, `${share.toFixed(1)} flashes a second at ${pace} years a second`);
 }
 // The sky of a whole trip through the app. The last picture is the still evening again.
-const waiting = [];
-globalThis.requestAnimationFrame = (fn) => waiting.push(fn);
-sunTrail.step(FRAME);
+const step = () => {
+  const from = when.days;
+  when.step(FRAME);
+  return sunTrail.step(FRAME, from);
+};
 when.set(FIRE, { animate: true });
-let shown = 0, drawn = true, exposed = false;
-for (let t = 0; drawn || when.now !== FIRE; t += 1000 * FRAME) {
-  for (const fn of waiting.splice(0)) fn(t);
-  drawn = sunTrail.step(FRAME);
-  if (drawn) { shown++; exposed = sunTrail.uniforms.exposed.value; }
-  assert.ok(t < 8000, "The sky does not come to rest");
-}
-assert.ok(shown > 60 && !exposed && sunTrail.uniforms.rush.value === 0 && sunTrail.daylight.value.toArray().every((v) => v === 1));
+let shown = 0;
+while (step()) assert.ok(++shown < 500, "The sky does not come to rest");
+const { exposed, rush, daylight } = sunTrail.uniforms;
+const still = () => !exposed.value && rush.value === 0 && daylight.value.toArray().every((v) => v === 1);
+assert.ok(when.now === FIRE && shown > 60 && still());
+// A date that is set at once leaves nothing on the sky, also in the middle of a trip.
+when.set(FIRST, { animate: true });
+for (let i = 0; i < 30; i++) step();
+assert.ok(when.now < FIRE && exposed.value);
+when.set(WALK);
+assert.ok(when.now === WALK && step() && still() && !step());
 
 console.log(`Verified the sun of every day, five trips and at most ${worst.toFixed(1)} flashes a second.`);

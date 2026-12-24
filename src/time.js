@@ -39,7 +39,8 @@ export function alive(life, year) {
 export const YEAR = 365.2425;
 const RISE = 13, BRAKE = 9; // the factors, as exponents by the second
 const SLOW = 0.55; // days a second, at the least
-const daysTo = (year) => (year - FIRST) * YEAR, dusk = (year) => Math.floor(daysTo(year) + 1e-6) + 0.83;
+export const daysTo = (year) => (year - FIRST) * YEAR;
+export const dusk = (year) => Math.floor(daysTo(year) + 1e-6) + 0.83;
 export function travel({ days, speed }, goal, dt) {
   const steps = Math.ceil(dt / 0.004), h = dt / steps;
   for (let i = 0; i < steps && days !== goal; i++) {
@@ -60,7 +61,8 @@ export function travel({ days, speed }, goal, dt) {
 }
 
 const listeners = new Set();
-let now = WALK, goal = WALK, turn = 0, trip = { days: dusk(WALK), speed: 0 }, moving = false, jumps = 0;
+let now = WALK, goal = WALK, trip = { days: dusk(WALK), speed: 0 };
+const reducedMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
 function tell(year) {
   if (year === now) return;
   now = year;
@@ -73,34 +75,21 @@ export const when = {
   // The very time of a trip, in days from FIRST on, and how many of them go by in a second.
   get days() { return trip.days; },
   get speed() { return Math.abs(trip.speed); },
-  // Counts the dates that were set at once.
-  get jumps() { return jumps; },
+  // Goes to a date at once, or animated by a trip that step takes on. A trip under way
+  // only gets a new goal. With reduced motion every date changes at once.
   set(year, { animate = false } = {}) {
     if (!known(year)) return;
     goal = Math.round(within(year) * 1e4) / 1e4;
-    if (!animate || typeof requestAnimationFrame === "undefined") {
-      if (!moving && now === goal) return;
-      turn++;
-      jumps++;
-      moving = false;
-      trip = { days: dusk(goal), speed: 0 };
-      return tell(goal);
-    }
-    // A trip under way only gets a new goal.
-    if (moving || now === goal) return;
-    moving = true;
-    const mine = ++turn;
-    let last;
-    const step = (t) => {
-      if (mine !== turn) return;
-      const end = dusk(goal);
-      trip = travel(trip, end, Math.max(0.001, Math.min(0.1, (t - (last ?? t - 16)) / 1000)));
-      last = t;
-      moving = trip.days !== end;
-      if (moving) requestAnimationFrame(step);
-      tell(moving ? within(FIRST + trip.days / YEAR) : goal);
-    };
-    requestAnimationFrame(step);
+    if (animate && !reducedMotion?.matches) return;
+    trip = { days: dusk(goal), speed: 0 };
+    tell(goal);
+  },
+  // Takes a trip on by dt seconds.
+  step(dt) {
+    const end = dusk(goal);
+    if (now === goal && trip.days === end) return;
+    trip = travel(trip, end, dt);
+    tell(trip.days === end ? goal : within(FIRST + trip.days / YEAR));
   },
   // Calls fn with the date after each change. Returns a function that stops it.
   on(fn) {

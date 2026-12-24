@@ -394,7 +394,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     screen = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const uniforms = {
     capture: { value: target.texture },
-    daylight: sunTrail.daylight,
+    daylight: sunTrail.uniforms.daylight,
     sceneDepth: { value: target.depthTexture },
     invProjection: { value: camera.projectionMatrixInverse },
     shadeContacts: { value: true },

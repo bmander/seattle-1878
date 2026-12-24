@@ -65,11 +65,11 @@ def diary(station, first, last):
 def airport(years):
     """The sky over the airport by day and hour, in shares."""
     def one(y):
-        return y, fetch(f"https://noaa-isd-pds.s3.amazonaws.com/data/{y}/727930-24233-{y}.gz", f"{y}.gz")
+        return fetch(f"https://noaa-isd-pds.s3.amazonaws.com/data/{y}/727930-24233-{y}.gz", f"{y}.gz")
     first, last = date(years[0], 1, 1).toordinal(), date(years[-1], 12, 31).toordinal()
     sky = np.full((last - first + 1, 24), np.nan)
     with ThreadPoolExecutor(8) as pool:
-        for _, path in pool.map(one, years):
+        for path in pool.map(one, years):
             if not path.stat().st_size:
                 continue
             for line in gzip.open(path, "rt", errors="replace"):
@@ -79,7 +79,7 @@ def airport(years):
                     continue
                 # Nine means that fog hid the sky. The hours are of universal time.
                 hour = int(line[23:25]) - 8
-                k = date(int(line[15:19]), int(line[19:21]), int(line[21:23])).toordinal() - first + (hour < 0)*-1
+                k = date(int(line[15:19]), int(line[19:21]), int(line[21:23])).toordinal() - first - (hour < 0)
                 if 0 <= k < len(sky):
                     sky[k, hour % 24] = min(8, int(eighths)) / 8
     whole = np.isfinite(sky).sum(1) >= 20
@@ -162,8 +162,8 @@ def bake():
     first, sky, book, bookday, usable = library()
     n = LAST - FIRST + 1
     yday, pick, source = season(FIRST, n), np.full(n, -1), np.zeros(n, int)
-    for code, station, a, b in ((1, OLYMPIA, date(1877, 7, 1), LAST), (2, ESQUIMALT, date(1872, 1, 1), date(1879, 7, 31))):
-        a, b = a.toordinal(), b if isinstance(b, int) else b.toordinal()
+    for code, station, a, b in ((1, OLYMPIA, date(1877, 7, 1).toordinal(), LAST),
+                                (2, ESQUIMALT, date(1872, 1, 1).toordinal(), date(1879, 7, 31).toordinal())):
         found = match(signs(diary(station, a, b), a), season(a, b - a + 1), book, bookday, usable)
         here = slice(a - FIRST, b - FIRST + 1)
         free = (pick[here] < 0) & (found >= 0)
@@ -171,11 +171,11 @@ def bake():
         source[here] = np.where(free, code, source[here])
     # Without a diary: the years from 1949 on, one after the other.
     whole = [y for y in YEARS if np.isfinite(sky[date(y, 1, 1).toordinal() - first:date(y, 12, 31).toordinal() - first + 1, 0]).mean() > .98]
-    seen = np.isfinite(sky[:, 0])
+    seen = np.flatnonzero(np.isfinite(sky[:, 0]))
     for k in np.flatnonzero(pick < 0):
         y = date.fromordinal(FIRST + k).year - 1859
         want = date(whole[y % len(whole)], 1, 1).toordinal() - first + yday[k] - 1
-        pick[k] = min(np.flatnonzero(seen), key=lambda q: abs(q - want)) if not seen[min(want, len(seen) - 1)] else want
+        pick[k] = seen[np.abs(seen - want).argmin()]
     cover = np.rint(100*sky[pick].reshape(n, 8, 3).mean(2)).astype(np.uint8)
     data = gzip.compress(cover.tobytes(), 9, mtime=0)
     (PUBLIC/"distance"/"weather.gz").write_bytes(data)

@@ -17,7 +17,7 @@ export const step = (year, months) => within(year + months * MONTH);
 
 // The slider along the bottom of the walk. Its knob is where one wants to be. The gold line
 // before it ends at the date itself, which follows.
-export function timeline({ photos, cameras = {}, position, reducedMotion }) {
+export function timeline({ photos, cameras = {}, position }) {
   const $ = (id) => document.getElementById(id);
   const box = $("timeline"), slider = $("year"), play = $("play"), date = $("date");
   let running = false, near = "";
@@ -48,22 +48,20 @@ export function timeline({ photos, cameras = {}, position, reducedMotion }) {
     return b;
   });
 
-  function go(year, animate = true) {
-    when.set(year, { animate: animate && !reducedMotion.matches });
-  }
+  const go = (year) => when.set(year, { animate: true });
   function stop() {
     if (!running) return;
     running = false;
     show();
   }
   function show() {
-    const year = when.now, at = event(year), text = when.speed > BLUR ? String(Math.floor(year + 1e-9)) : words(year);
+    const year = when.now, at = event(year), whole = String(Math.floor(year + 1e-9)), text = when.speed > BLUR ? whole : words(year);
     if (document.activeElement !== slider || +slider.value !== when.goal) slider.value = when.goal;
     slider.style.setProperty("--at", place(year));
     slider.setAttribute("aria-valuetext", at ? `${text}, ${at.name}` : text);
     date.firstChild.textContent = text;
     date.lastChild.textContent = at ? at.name : "";
-    $("thisYear").textContent = Math.floor(year + 1e-9);
+    $("thisYear").textContent = whole;
     events.forEach((e, i) => buttons[i].toggleAttribute("aria-current", e === at));
     play.classList.toggle("running", running);
     play.setAttribute("aria-label", running ? "Stop the years" : "Run the years");
@@ -111,7 +109,7 @@ export function timeline({ photos, cameras = {}, position, reducedMotion }) {
     run(dt) {
       if (!running) return;
       if (box.closest("[hidden]") || document.querySelector("main.photo, main.aboard")) return stop();
-      go(Math.min(LAST, when.goal + PACE * Math.min(dt, 0.2)));
+      go(when.goal + PACE * Math.min(dt, 0.2));
       if (when.goal >= LAST) stop();
     },
     // Marks above the line for the photographs taken close to where one stands.
