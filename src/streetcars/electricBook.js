@@ -165,6 +165,7 @@ export function pages(spec, route) {
       <p>The first electric cars ran on 31 March 1889, says HistoryLink. We read that account only in extracts. Elihu Thomson wrote in 1888 that the Thomson-Houston company had the contract for Seattle, that a rheostat in the armature circuit starts and stops the motor, and that all the resistance is in at the start. We read this too in extracts.</p>
       <p>A second photograph of a car on Second Street shows the motorman with a hand on each of two cranks. ${link("https://digitalcollections.lib.washington.edu/digital/collection/boydBraas/id/96", "University of Washington, Boyd and Braas 96")}.</p>
       <p>The reversing switch at each end, and the loop that cuts out part of the field, are in a patent of the company filed in July 1889, US 452,422. A car that the company sent to Melbourne in 1888 had a fuse on the frame, switches over the platforms, and gears in two pairs. Controllers that set two motors first in series came in 1892, so there is none here.</p>
+      ${m.engines ? `<p>The power house had ${m.engines}.</p>` : ""}
       <h4>Supposed</h4>
       <p>We found no number and power of the motors of the Seattle cars. The ${m.motors} motors of ${m.horsepower} horse power, the ${POINTS} points of the handle, the size of the fuse, the weight of the car, the resistance of the wire, the sand, the form of the handles, the inside of the car and the note of the gong are common practice of the time, or our estimate.</p>
       <h4>Worked out</h4>
