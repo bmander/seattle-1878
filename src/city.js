@@ -51,6 +51,13 @@ function signs(meta, g) {
       ctx.fillText("J. S. MAGGS",512,104,924);
       ctx.fillText("D E N T I S T",512,222,920);
       ctx.restore();
+    } else if (title === "OCCIDENTAL GROCERY") {
+      // Two lines on the board of the balcony in I.
+      ctx.save();
+      ctx.scale(1,.5);
+      ctx.fillText("OCCIDENTAL",512,112,900);
+      ctx.fillText("GROCERY.",512,226,700);
+      ctx.restore();
     } else ctx.fillText(title, 512, 97, 958);
     const tex = new T.CanvasTexture(c);
     tex.anisotropy = 4;
@@ -67,7 +74,7 @@ function signs(meta, g) {
     const m = new T.Mesh(new T.PlaneGeometry(w, h), mat);
     m.position.set(x, z, -y);
     const laterMill = ["FURNITURE","WISCONSIN HOUSE","J. S. MAGGS · DENTIST","SADDLERY & HARNESS"].includes(title);
-    const grocery = ["OCCIDENTAL GROCERY", "CARPENTER", "& JOBBING SHOP"].includes(title) && y < -617 && x < -300 && x > -330;
+    const grocery = title === "OCCIDENTAL GROCERY";
     m.userData.sign=title;
     m.userData.owner=owner;
     m.userData.laterMill = laterMill;
@@ -425,11 +432,6 @@ export function extend(terrain, info, phase=0) {
       }
       return top < -54.45 ? null : top;
     }
-    if (u > 51 && u < 64 && v > -12 && v < -7) {
-      const [a,b,theta,z] = place.groceryDeck;
-      const dx=x-a, dy=y-b, cos=Math.cos(theta), sin=Math.sin(theta);
-      if (Math.abs(dx*cos+dy*sin) <= 5.498 && Math.abs(dy*cos-dx*sin) <= 1.75) return z;
-    }
     if (!early && u>145 && u<168) {
       const [a,b,back,front,l,r] = mill.harnessWalk;
       if(u>=a && u<=b && v>=back && v<=front) return l+(r-l)*(u-a)/(b-a);
@@ -441,7 +443,7 @@ export function extend(terrain, info, phase=0) {
       if (along >= 0 && along <= span && out >= 0 && out <= 2.985)
         return out <= 2.64 ? z : z-.192;
     }
-    if (v > -11 && v < -7 && u > 27 && u < 87)
+    if (v > -11 && v < -7 && u > 27 && u < 90)
       for (const [west, east, back, front, z] of place.millWalks)
         if (u >= west && u <= east && v >= back && v <= front) return z;
     if (u >= 40 && u <= 139 && v >= -205 && v <= -11) {

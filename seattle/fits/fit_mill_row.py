@@ -1,18 +1,13 @@
 """Pioneer Place, south side of Mill. Picks are in the viewer's 900 px frames.
 u runs east along Mill and v north. All orientations and stations stay fixed.
-The parapets have no independent depth. Their shared v comes from the street
-line between the grocery and the tall gabled store. Roof picks for the low
-gable are the outer trim, including the projection in front of the wall.
+Roof picks for the low gable are the outer trim, including the projection in
+front of the wall. fit_gallery.py measures the row east of the alley.
 """
 from seattle.viewfinder import project
 from seattle.builders.pioneer_place import world
 import numpy as np
 from scipy.optimize import least_squares
 
-PARAPETS = {
-    'S387': [(323,173),(410,150)], # east, west
-    'S388': [(244,214),(318,199)],
-}
 GABLE = { # east rake end, peak, west rake end
     'E': [(505,389),(544,356),(582,390)],
     'K': [(475,566),(493,503),(509,556)],
@@ -28,11 +23,6 @@ def solve(verbose=False):
         results[key]=fit.x
         if verbose: print(key,fit.x.round(3),'point RMS',round(rms,2),'px',fit.fun.reshape(-1,2).round(1))
         assert fit.success and np.isfinite(rms),key
-    for key,picks in PARAPETS.items():
-        def residual(p):
-            u,w,z=p
-            return np.concatenate([pixel('I',u+s*w/2,-10.60,z)-pt for s,pt in zip((1,-1),picks)])
-        record(key,least_squares(residual,[68,6,-44]))
     def residual(p):
         u,v,w,e,h=p
         return np.concatenate([pixel(letter,u+s*w/2,v,e if s else h)-pt
