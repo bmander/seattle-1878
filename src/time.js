@@ -82,6 +82,14 @@ export function month(year) {
   const d = calendar(year);
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
+// When a photograph was taken, as closely as its bounds allow: "September 1881", "1878" or "1870–1872".
+export function taken({ taken: [a, b] = [], best }) {
+  if (!known(a)) return known(b) ? "By " + Math.floor(b - 0.005) : "Undated";
+  if (!known(b)) return Math.floor(a) + " or later";
+  if (b - a < 0.1) return best === FIRE ? day(best) : month(best);
+  const from = Math.floor(a + 1e-9), to = Math.floor(b - 0.005);
+  return from === to ? String(from) : `${from}–${to}`;
+}
 export const about = (year) => "about " + Math.floor(year + 1e-9);
 // Decimal year of a date like 1878-05-01.
 export function decimal(text) {

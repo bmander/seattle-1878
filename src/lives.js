@@ -1,36 +1,33 @@
 import * as T from "three";
-import { FIRE, LAST, span, when } from "./time.js";
+import { LAST, span, when } from "./time.js";
 
 // Every vertex of the town carries the number of its owner: a building, a fence, a
 // wharf, a ship. Here is the table of when each owner stands. The shaders look it
 // up on the graphics card, and picking and walking ask the same numbers, so that a
 // new date moves no geometry. Number 0 is the ground, which is always there.
 const WIDE = 256, EVER = 1e5;
-// A guessed date can be off by years. A photograph hides only what is out by more.
-const ROOM = [6, 4];
 
-// Four numbers for each owner: first and last date, and the same with room for error.
-let table = new Float32Array([-EVER, EVER, -EVER, EVER]), count = 1, trees = new Map(), loaded, ids = [], numbers = new Map(), texture;
+// Two numbers for each owner: first and last date. The walk, the view from above and
+// every photograph ask the same two, so that a camera shows the town of its day.
+let table = new Float32Array([-EVER, EVER]), count = 1, trees = new Map(), loaded, ids = [], numbers = new Map(), texture;
 
 function grow(rows) {
-  const next = new Float32Array(4 * WIDE * rows);
+  const next = new Float32Array(2 * WIDE * rows);
   for (let i = 0; i < next.length; i++) next[i] = i % 2 ? EVER : -EVER;
   next.set(table.subarray(0, Math.min(table.length, next.length)));
   table = next;
   const old = texture;
-  texture = new T.DataTexture(table, WIDE, rows, T.RGBAFormat, T.FloatType);
+  texture = new T.DataTexture(table, WIDE, rows, T.RGFormat, T.FloatType);
   texture.needsUpdate = true;
   old?.dispose();
   uniforms.lives.value = texture;
 }
-// view is 0 on foot and in the view from above, 1 or 2 in a photograph.
-const uniforms = { lives: { value: null }, year: { value: when.now }, view: { value: 0 } };
+const uniforms = { lives: { value: null }, year: { value: when.now } };
 when.on((year) => (uniforms.year.value = year));
 
-function put(i, [start, end], [from, to] = [start, end]) {
-  if (4 * i >= table.length) grow(Math.ceil((i + 1) / WIDE) + 8);
-  const row = [start, end, Math.min(start, from), Math.max(end, to)];
-  table.set(row.map((v) => Math.max(-EVER, Math.min(EVER, v))), 4 * i);
+function put(i, life) {
+  if (2 * i >= table.length) grow(Math.ceil((i + 1) / WIDE) + 8);
+  table.set(life.map((v) => Math.max(-EVER, Math.min(EVER, v))), 2 * i);
   texture.needsUpdate = true;
 }
 // Numbers kept as runs in the index: number, length, number, length.
@@ -38,13 +35,6 @@ export function runs(packed = []) {
   const out = [];
   for (let i = 0; i < packed.length; i += 2) for (let n = packed[i + 1]; n--;) out.push(packed[i]);
   return out;
-}
-// The dates that a photograph goes by. It never loses a building that was measured in it.
-function loose({ life, matches }, cameras = {}) {
-  const [start, end] = span(life), guess = life.guess ?? [];
-  const seen = Object.keys(matches ?? {}).map((letter) => cameras[letter]?.best).filter(Number.isFinite);
-  return [Math.min(guess.includes("start") ? start - ROOM[0] : start, ...seen),
-    Math.max(end !== FIRE && guess.includes("end") ? end + ROOM[1] : end, ...seen.map((year) => year + 0.01))];
 }
 export const thingSpan = ([start, end]) => [start ?? -Infinity, end === null || end >= LAST ? Infinity : end];
 
@@ -55,7 +45,7 @@ export const lives = {
     ids = [...(city.owners ?? [""])];
     numbers = new Map(ids.map((id, i) => [id, i]));
     trees = new Map();
-    table = table.slice(0, 4);
+    table = table.slice(0, 2);
     const sites = new Map([...city.inventory, ...city.place.millPhases.early].map((s) => [s.id, s]));
     // The campus and Beacon Hill come from files of their own. They need numbers too.
     for (const id of sites.keys()) if (!numbers.has(id)) numbers.set(id, ids.push(id) - 1);
@@ -64,14 +54,8 @@ export const lives = {
     grow(Math.ceil(count / WIDE) + 8);
     for (const [i, id] of ids.entries()) {
       const site = sites.get(id), thing = city.things?.[id];
-      if (site?.life) put(i, span(site.life), loose(site, city.cameras));
-      else if (thing) {
-        const [start, end] = thingSpan(thing.life ?? [null, null]);
-        const by = (thing.by ?? []).map((k) => sites.get(k)).filter((s) => s?.life).map((s) => loose(s, city.cameras));
-        // Ships, walks and trees were in the photographs before they had a date.
-        put(i, [start, end], by.length ? [Math.min(...by.map((s) => s[0])), end === FIRE ? end : Math.max(...by.map((s) => s[1]))]
-          : [-Infinity, end === FIRE ? end : Infinity]);
-      }
+      if (site?.life) put(i, span(site.life));
+      else if (thing) put(i, thingSpan(thing.life ?? [null, null]));
     }
   },
   get city() { return loaded; },
@@ -96,31 +80,23 @@ export const lives = {
       held = null;
     }
   },
-  alive(i, year = held ?? when.now, photo = false) {
-    if (!i || 4 * i >= table.length) return true;
-    const at = Math.fround(year), k = 4 * i + (photo ? 2 : 0);
+  alive(i, year = held ?? when.now) {
+    if (!i || 2 * i >= table.length) return true;
+    const at = Math.fround(year), k = 2 * i;
     return !(at < table[k]) && at < table[k + 1];
   },
-  span: (i) => [table[4 * i], table[4 * i + 1]],
+  span: (i) => [table[2 * i], table[2 * i + 1]],
 };
 grow(1);
 
-// Marks 64 and 128 part the photographs before and after 1880, and 192 has the shops on
-// Mill Street. There they decide, in the walk the life does.
 export const lifeGLSL = `
 uniform sampler2D lives;
 uniform float year;
-uniform int view;
-bool standing(float owner,inout float mark){
- int i=int(owner+.5), k=int(mark+.5);
+bool standing(float owner){
+ int i=int(owner+.5);
  if(i==0)return true;
- vec4 life=texelFetch(lives,ivec2(i%${WIDE},i/${WIDE}),0);
- bool marked=k>=64&&k<192;
- if(view==0){
-  if(marked)mark-=k>=128?128.:64.;
-  return year>=life.x&&year<life.y;
- }
- return k>=64||year>=life.z&&year<life.w;
+ vec2 life=texelFetch(lives,ivec2(i%${WIDE},i/${WIDE}),0).xy;
+ return year>=life.x&&year<life.y;
 }`;
 
 // Trees fall when a house takes their place or a hill is cleared. Each answer to

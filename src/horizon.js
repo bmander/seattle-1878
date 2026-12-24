@@ -550,8 +550,8 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   const patch = beacon(slope, scene, grain + air + outskirts, { outskirts: world.outskirts, reach: world.reach, ...clearing },
     city?.inventory.filter((s) => s.district === "Beacon Hill" && s.parts));
   const forest = addGrove(scene, trees, patch.forest, stock), logged = addGrove(scene, trees, patch.grove);
-  function slopes(photo, year) {
-    const state = slopeState(photo, year);
+  function slopes(year) {
+    const state = slopeState(year);
     patch.show(state);
     forest.visible = state !== "logged";
     logged.visible = !forest.visible;

@@ -46,7 +46,9 @@ them and the ground.
 | | |
 |---|---|
 | `data/chronology/<part>.json` | lives of what the 1878 model already holds, by site id, and of all 105 photographs in `data/chronology/cameras.json` |
+| `data/chronology/seen.json` | dated buildings that stand in a photograph, are not there yet or are gone |
 | `data/later/records/<district>.json` | buildings raised after 1878, one record a line |
+| `data/later/records/landmarks-early.json` | buildings of the 1860s on Commercial Street that photographs show and the 1878 model does not hold |
 | `data/later/ground/<part>.json` | streets, walks, decks, piers, rails, clearings with their lives |
 | `data/later/traced/<year>.json` | footprints read off the 1888 and 1893 maps by `footprints.py` |
 | `data/koch/` | street corners marked on the view, its legend, the census of what it draws |
@@ -61,6 +63,19 @@ A worker owns the files of its own district or part and touches no others.
              "sources": ["photograph F", "Sanborn 1888", "https://…"]}
 
 Cameras: `"A": {"taken": [1878.42, 1883.0], "best": 1879.5, "why": "…", "sources": […]}`.
+
+## Reading a photograph
+
+    "AR": {"there": ["S001", "S099"], "not yet": [], "gone": ["R251"], "note": "White dormers in the dark mansard at the left."}
+
+A photograph and the buildings in it date each other. `python3 -m seattle.photo_dates open AR` lists the buildings
+in the frame that may or may not have stood. Look for each one in the scan, `public/survey/<j>.jpg`.
+
+* Write a building down only if you can tell it from its neighbours, or if its ground is in plain view and empty. Trees, smoke, a roof in front or a soft print leave it open.
+* A building that stood on the same ground before is not the building. Compare roof, storeys and windows.
+* A picture with firm dates gives bounds to the building: change `built` or `gone` in `data/chronology/<part>.json` or its record, name the photograph in `sources`, and say in `why` what is seen. A building with firm dates gives bounds to the picture: change `taken` and `best` in `data/chronology/cameras.json`.
+* Never use a guess for this. `start` and `end` are often guesses, and so is a bound that rests on the photograph itself.
+* Then run `python3 -m seattle.later_years`, `python3 -m seattle.chronology`, `python3 -m seattle.photo_dates check` and `node test/check-time.mjs`.
 
 ## A record of a later building
 

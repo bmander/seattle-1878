@@ -44,4 +44,9 @@ function corrected(q) {
 // The photographs that the walk of 1878 was measured from.
 export const photos = survey.photos.map(corrected);
 // Those and the photographs of other years, which only serve as viewpoints.
+// These cameras are inside a building of the model or right behind a wall of it. As many
+// metres open in front of the lens, unless somebody turns that off. What stands farther
+// away is up to the date alone. AB is in the cupola, G and R in upper rooms.
+const near = { B: 40, G: 1.2, R: 6, AB: 6, AP: 36 };
+for (const q of photos) if (near[q.letter]) q.near = near[q.letter];
 export const views = photos.concat(later.photos.map((q) => ({ ...q, later: true })));

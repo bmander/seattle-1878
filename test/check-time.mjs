@@ -11,7 +11,7 @@ import { BEFORE, FRONTAGE } from "../src/mill.js";
 import { decode } from "../src/scene.js";
 import { slopeState } from "../src/beacon.js";
 import { landmarks } from "../src/places.js";
-import { FIRE, FIRST, LAST, WALK, alive, day, decimal, evening, events, lifeWords, month, span, when, within } from "../src/time.js";
+import { FIRE, FIRST, LAST, WALK, alive, day, decimal, evening, events, lifeWords, month, span, taken, when, within } from "../src/time.js";
 import { step, words } from "../src/timeline.js";
 import { parseView, viewHash } from "../src/viewHash.js";
 
@@ -125,19 +125,48 @@ assert.ok(shown[1865] < 0.3 * shown[WALK] && shown[FIRE] < 0.8 * shown[1889.42])
 
 // The table on the graphics card holds the very numbers that alive() asks.
 const table = lives.uniforms.lives.value;
-assert.equal(table.image.data.length, 4 * table.image.width * table.image.height);
+assert.equal(table.image.data.length, 2 * table.image.width * table.image.height);
 for (const id of ["S063", "S000", "wharf:yesler"]) {
   const i = lives.number(id), [start, end] = lives.span(i);
   assert.ok(i && lives.alive(i, end - 0.02) && !lives.alive(i, end) && !lives.alive(i, start - 0.02), id);
 }
 assert.ok(lifeGLSL.includes("texelFetch"));
 assert.ok(lives.alive(0, 1500) && lives.alive(65535));
-// What a photograph measures is there when it opens.
+// A photograph shows the town of its date, whichever camera looks. No second set of dates.
 for (const site of inventory) {
   if (!site.life) continue;
-  for (const letter of Object.keys(site.matches))
-    assert.ok(lives.alive(lives.number(site.id), map.cameras[letter].best, true), site.id + " in " + letter);
+  const i = lives.number(site.id);
+  for (const { best } of Object.values(map.cameras))
+    assert.equal(lives.alive(i, best), alive(site.life, best), site.id + " at " + best);
 }
+assert.ok(!/view|photo/.test(lifeGLSL));
+// What is measured in a photograph stands on its date. In these the point belongs to another
+// building, as the register says: the first Brown Church, a roof on Cherry and the later mill.
+const others = new Set(["S001 AZ", "S001 BA", "S216 R", "S380 AC"]);
+for (const site of sites.values())
+  for (const letter of site.life ? Object.keys(site.matches ?? {}) : [])
+    assert.equal(lives.alive(lives.number(site.id), map.cameras[letter].best), !others.has(site.id + " " + letter), `${site.id} in ${letter}`);
+// So does the tower of the White Church, which got its spire in 1876.
+const spire = sites.get("S218").life.then[0].from;
+for (const q of views)
+  for (const { i } of q.marks)
+    if (i === 262 || i === 332) assert.equal(map.cameras[q.letter].best < spire, i === 262, "The White Church in " + q.letter);
+// The buildings that somebody saw in a photograph, or missed there, agree with the date at which it opens.
+const seen = JSON.parse(fs.readFileSync("data/chronology/seen.json"));
+assert.ok(Object.keys(seen).length > 25);
+for (const [letter, row] of Object.entries(seen)) {
+  const { best } = map.cameras[letter], dated = (id) => sites.get(id)?.life;
+  for (const id of row.there ?? []) if (dated(id)) assert.ok(lives.alive(lives.number(id), best), `${id} stands in ${letter}`);
+  for (const id of [...row["not yet"] ?? [], ...row.gone ?? []])
+    if (dated(id)) assert.ok(!lives.alive(lives.number(id), best), `${id} is missing in ${letter}`);
+}
+for (const [letter, { taken: [a, b], best }] of Object.entries(map.cameras)) if (a < LAST) assert.ok(a <= best && best <= b, letter);
+// The date in the title of a photograph.
+assert.equal(taken(map.cameras.J), "September 1881");
+assert.equal(taken(map.cameras.CU), "6 June 1889");
+assert.equal(taken(map.cameras.AZ), "1869");
+assert.equal(taken(map.cameras.BA), "1870–1872");
+assert.equal(taken({ taken: [null, 1880] }), "By 1879");
 // All trees of one year share an owner.
 assert.equal(lives.until(1881.25), lives.until(1881.25));
 assert.equal(lives.until(Infinity), 0);
@@ -175,7 +204,7 @@ when.set(WALK);
 for (const { life } of map.place.millPhases.early) assert.equal(life.end, FRONTAGE);
 for (const id of map.place.millPhases.laterIds) assert.equal(sites.get(id).life.start, FRONTAGE);
 assert.ok(BEFORE < FRONTAGE);
-assert.deepEqual([1860, 1875, WALK, 1881, 1890].map((at) => slopeState(null, at)), ["empty", "early", "1878", "shore", "logged"]);
+assert.deepEqual([1860, 1875, WALK, 1881, 1890].map((at) => slopeState(at)), ["empty", "early", "1878", "shore", "logged"]);
 // The numbers on the opening go with their buildings.
 for (const { name, site } of landmarks) if (site) assert.ok(sites.get(site)?.life && alive(sites.get(site).life, WALK), name + " stands in the walk");
 assert.deepEqual(landmarks.filter(({ site }) => !site || alive(sites.get(site).life, 1890.95)).map(({ name }) => name),

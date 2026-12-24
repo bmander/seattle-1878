@@ -400,7 +400,8 @@ def build(t):
     for key, q in WEST.items():
         shop(t, q)
     low_shops(t)
-    market(t)
+    with t.owners.of('S2024'):
+        market(t)
     corner(t)
     strip(t)
     hardware(t)

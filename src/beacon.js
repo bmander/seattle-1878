@@ -3,18 +3,12 @@ import { beam, headlamp } from "./headlamp.js";
 import { lifeGLSL, lives } from "./lives.js";
 
 // The ground is shared. The walk has the first trestle, the forest of 1878 and
-// the eight houses that the print of that year draws there. Photographs of the
-// 1880s bring the line on the shore, and AU the logged slope with the rest.
+// the eight houses that the print of that year draws there. The 1880s bring the
+// line on the shore, and then the logged slope with the rest.
 // The material channel is negative in clearings and positive on built surfaces.
-const later = { AS: "shore", AT: "shore", AQ: "shore", U: "shore", AU: "logged" };
-// Photographs of 1880 or later. They bring back what was built after the walk
-// of 1878 and hide what was gone by then.
-const after1879 = new Set(["AS", "AT", "AQ", "AU", "U", "AL", "AC", "T", "R", "O", "J", "Z"]);
-export const builtLater = (photo) => after1879.has(photo?.letter);
-// In the walk the date decides. The trestle came in 1877, the line on the shore late in 1879.
+// The date decides, on foot and in a photograph. The trestle came in 1877, the line on the shore late in 1879.
 // AT has the forest in October 1880, AU the logged slope in 1882.
-export const slopeState = (photo, year = 1878.33) => photo ? later[photo.letter] ?? "1878"
-  : year < 1870 ? "empty" : year < 1877 ? "early" : year < 1879.9 ? "1878" : year < 1882 ? "shore" : "logged";
+export const slopeState = (year = 1878.33) => year < 1870 ? "empty" : year < 1877 ? "early" : year < 1879.9 ? "1878" : year < 1882 ? "shore" : "logged";
 
 export function beacon(data, scene, skyShader, ground, houses = []) {
   const nl = data.indexOf(10);
@@ -61,7 +55,7 @@ export function beacon(data, scene, skyShader, ground, houses = []) {
     ${lifeGLSL}
     varying vec3 p;varying float k;
     void main(){p=position;k=kind;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
-      float mark=0.;if(!standing(owner,mark))gl_Position=vec4(2.,2.,2.,1.);}`,
+      if(!standing(owner))gl_Position=vec4(2.,2.,2.,1.);}`,
     fragmentShader: skyShader + beam + `
     uniform float logged;
     varying vec3 p;varying float k;

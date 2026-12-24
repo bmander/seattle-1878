@@ -1,8 +1,9 @@
 """Marks for parts that not every view shows, added to the material of a face.
 
-The town is that of 1878. A photograph of 1880 or later brings back what was
-built after it and hides what was gone by then. See builtLater in beacon.js
-for the photographs and shaders.js for the test.
+The dates in chronology.py say what stands, on foot and in every photograph, and
+shaders.js takes the first two marks off. They still tell sightlines.py which parts
+are not of 1878. The third keeps the ships out of the photographs. The first also
+marks the corner grocery, which can be hidden around the camera of H.
 """
 LATER, GONE, WALK = 64, 128, 192
 
