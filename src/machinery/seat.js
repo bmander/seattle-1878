@@ -26,7 +26,7 @@ export function shift(seat, held, a, dt, cab) {
 export function floorAt(cab, s) {
   const { aisle } = cab;
   if (!aisle) return cab.floor;
-  const up = clamp(min(s - aisle.back, aisle.front - s) / 0.3 + 1, 0, 1);
+  const up = clamp(min(s - aisle.back, aisle.front - s) / 0.3, 0, 1);
   return cab.floor + (aisle.floor - cab.floor) * up;
 }
 
