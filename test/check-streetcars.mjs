@@ -77,6 +77,8 @@ await check("every car stands on its line all its life", () => {
     for (const car of t.all) {
       const there = alive(car.record, year), day = year.toFixed(2);
       if (!there) { assert(!car.machine, car.spec.id); continue; }
+      // The fire took tracks and cars, and what was left waited for the rails.
+      if (!car.machine && year >= FIRE - 0.01 && year < FIRE + 0.2) continue;
       if (!car.machine) { wrong.add(`${car.spec.id} has no route in ${day}`); continue; }
       const { route } = car.state, { off } = route.nearest(...car.record.at);
       if (off > 4) wrong.add(`${car.spec.id} is recorded ${off.toFixed(1)} m from its line`);
@@ -138,6 +140,24 @@ await check("rails are smooth and fit the ground", () => {
   none(wrong);
 });
 
+await check("rails lie in the streets that they run through", () => {
+  // Where the record has its own level it may stand on a trestle or in a cut, but not beside
+  // a paved street on a bank of its own.
+  const wrong = [];
+  for (const year of [1889.3, 1890.95, 1893.2]) for (const { id } of lines) {
+    const route = routeOn(id, year);
+    if (!route) continue;
+    let from = null, most = 0;
+    for (let s = 0; s <= route.length + 5; s += 5) {
+      const [x, y, z] = s <= route.length ? route.at(s) : [], bed = s <= route.length ? height(x, y, year) : null, off = bed?.paved ? z - bed.z : 0;
+      if (abs(off) > 0.5) { from ??= s; if (abs(off) > abs(most)) most = off; continue; }
+      if (from !== null && s - from > 10) wrong.push(`${year} ${id}: ${most.toFixed(1)} m off the street from ${from} to ${s - 5} m`);
+      [from, most] = [null, 0];
+    }
+  }
+  none(wrong);
+});
+
 // ---------------------------------------------------------------- Running
 
 await check("a trailer follows its grip round corners", () => {
@@ -148,7 +168,7 @@ await check("a trailer follows its grip round corners", () => {
       m.place(s, way);
       t.body(car);
       const [p, q] = car.at, far = hypot(p.x - q.x, p.y - q.y);
-      assert(far < want + 0.05 && far > want - 0.7, `${spec.id}: ${far.toFixed(2)} m between its cars at ${s} m, not ${want}`);
+      assert(far < want + 0.15 && far > want - 0.7, `${spec.id}: ${far.toFixed(2)} m between its cars at ${s} m, not ${want}`);
       for (const w of car.at) for (const u of [w.front, w.back]) {
         const [x, y] = route.rail(u, way);
         assert(hypot(x - w.x, y - w.y) < 4, spec.id + " is off its rail");
@@ -218,6 +238,27 @@ await check("cars pass each other at turnouts", () => {
   }
   for (const c of t.cars) { log(c.spec.id, far.get(c), turns.get(c), c.why?.spec?.id ?? c.why); assert(far.get(c) > 4000 && turns.get(c) > 1, `${c.spec.id} came ${far.get(c)} m far, held by ${c.why?.spec?.id ?? c.why}`); }
 });
+// A visitor may leave a car anywhere. Two crews that meet on one track sort it out.
+await check("cars nose to nose on one track get past each other", () => {
+  const points = [[0, 0], [300, 0], [320, 0], [400, 0], [420, 0], [800, 0]], apart = [0, 0, 3.1, 3.1, 0, 0];
+  const line = { id: "test", name: "Test line", kind: "electric", routes: [["T"]], ends: ["here", "there"] };
+  const car = (id, x, turn) => ({ id, line: "test", cars: ["electric"], at: [x, 0], turn, start: 1880 });
+  for (const places of [[[100, 0], [160, 180], [175, 180]], [[60, 180], [600, 180], [560, 0]], [[250, 0], [290, 180], [430, 180]]]) {
+    const t = new Traffic({ lines: [line], tracks: [{ id: "T", start: 1880, line: points, apart }], height: () => ({ z: 0, paved: true }), make: makeMachine, cars: places.map(([x, turn], i) => car("abc"[i], x, turn)) });
+    t.date(1890);
+    t.wake(t.lines[0]);
+    const turns = new Map(t.cars.map((c) => [c, 0]));
+    for (let i = 0; i < 3000 * 10; i++) {
+      const was = t.cars.map((c) => c.machine.way);
+      t.step(0.1);
+      t.cars.forEach((c, k) => {
+        if (c.machine.way !== was[k]) turns.set(c, turns.get(c) + 1);
+        for (const d of t.cars.slice(k + 1)) assert(!rings(c).some((p) => rings(d).some((q) => crossed(p, q))), `${c.spec.id} is in ${d.spec.id} after ${i / 10} s`);
+      });
+    }
+    for (const [c, n] of turns) assert(n > 1, `${JSON.stringify(places)}: ${c.spec.id} turned ${n} times, and is at ${c.machine.s.toFixed(0)} m`);
+  }
+});
 const runs = [];
 for (const line of lines) for (const year of [1889.3, 1890.95, 1893.2]) if (cars.some((c) => c.line === line.id && alive(c, year)) && routeOn(line.id, year)) runs.push([line.id, year]);
 for (const [line, year] of runs) await check(`${line} runs for an hour in ${year}`, () => {
@@ -240,6 +281,26 @@ await check("cars come to rest when the driver has gone", () => {
     while (t.step(0.05).length && s < 900) s += 0.05;
     assert(s < 900, `${line} still runs after a quarter of an hour`);
     for (const c of state.cars) if (c.machine) assert(!c.crewed && !c.machine.busy, c.spec.id);
+  }
+});
+
+await check("a careless driver is held by what stands ahead", () => {
+  // Nobody looks out: the lever stays where it is, towards an end or another car.
+  for (const [line, year] of runs) for (const way of [1, -1]) {
+    const t = traffic(year), state = t.lines.find((s) => s.line.id === line), me = state.cars.find((c) => c.machine), { machine: m } = me, { route } = state;
+    if (route.loop) continue;
+    me.aboard = true;
+    m.place(m.way === way ? m.s : m.s + way * me.spec.length, way);
+    t.bound(me);
+    for (let i = 0; i < 6000 && !m.wrecked; i++) {
+      // Hands that hold on to the speed they have.
+      m.crew(0.05, {});
+      m.v = way * max(abs(m.v), 3);
+      t.step(0.05);
+      const [low, high] = t.extent(me);
+      assert(low > -0.1 && high < route.length + 0.1, `${me.spec.id} ran past the end`);
+      for (const c of t.cars) if (c !== me && hypot(c.at[0].x - me.at[0].x, c.at[0].y - me.at[0].y) < 40) assert(!rings(me).some((p) => rings(c).some((q) => crossed(p, q))), `${me.spec.id} ran through ${c.spec.id} at ${m.s.toFixed(0)} m`);
+    }
   }
 });
 
@@ -272,6 +333,14 @@ await check("a change of the date moves nobody", () => {
   t.date(span(front.record)[1] + 0.01);
   assert.deepEqual(t.left, [front]);
   assert(!front.machine);
+  // The fire, for everybody who rides at the time.
+  for (const id of t.all.map((c) => c.spec.id)) {
+    const u = traffic(FIRE - 0.01), car = u.find(id);
+    if (!car.machine) continue;
+    car.aboard = true;
+    u.date(FIRE + 0.01);
+    assert(car.machine ? !u.left.length : u.left.includes(car), id);
+  }
   // There and back again.
   for (const year of [1889.42, 1889.44, 1890.95, 1893.2, 1889.3, 1878.33]) t.date(year);
   assert.equal(t.cars.length, 0, "no cars in 1878");

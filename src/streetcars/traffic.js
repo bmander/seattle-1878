@@ -27,7 +27,7 @@ export class Traffic {
     for (const record of cars) {
       const state = this.lines.find((s) => s.line.id === record.line);
       if (!state) throw Error(`${record.id} runs on ${record.line}, which is no line`);
-      state.cars.push({ record, spec: carSpec(state.line, record), state, machine: null, moved: false, crewed: false, aboard: false, blocked: {}, at: [], points: [], get car() { return this.machine; } });
+      state.cars.push({ record, spec: carSpec(state.line, record), state, machine: null, moved: false, crewed: false, aboard: false, goal: null, stuck: 0, blocked: {}, at: [], points: [], get car() { return this.machine; } });
     }
     this.all = this.lines.flatMap((s) => s.cars);
     this.walker = null; // [x, y, z] of somebody on foot, for whom the crews stop
@@ -96,7 +96,7 @@ export class Traffic {
     let front = s + (way * length) / 2;
     if (!route.loop) front = way > 0 ? max(END + length, min(route.length - END, front)) : max(END, min(route.length - END - length, front));
     machine.place(front, way);
-    Object.assign(car, { moved: false, crewed: false, halt: null, turning: 0, rest: 0, stuck: 0, backing: false });
+    Object.assign(car, { moved: false, crewed: false, halt: null, turning: 0, rest: 0, stuck: 0, goal: null });
     this.bound(car);
     this.body(car);
   }
@@ -259,7 +259,7 @@ export class Traffic {
     for (const car of state.cars) if (car.machine && !car.aboard && !car.machine.wrecked) this.send(car);
   }
   send(car, last = false) {
-    if (!car.crewed) Object.assign(car, { crewed: true, turning: 0, rest: 1 + (car.spec.id.length + car.state.cars.indexOf(car) * 2.3) % 5, halt: null, stuck: 0 });
+    if (!car.crewed) Object.assign(car, { crewed: true, turning: 0, rest: 1 + (car.spec.id.length + car.state.cars.indexOf(car) * 2.3) % 5, halt: null, stuck: 0, goal: null });
     car.last = last;
   }
   // The visitor has gone: each runs on to its next stop and stays there.
@@ -352,26 +352,45 @@ export class Traffic {
     car.machine.secure();
     Object.assign(car, { crewed: false, granted: null, last: false });
   }
-  // Two cars nose to nose on one track: the crew backs to the switch behind it.
+  // Where the front of a car stands once it has backed out of a single track, or null.
+  retreat(car) {
+    const { machine: { way }, state: { singles: all, route }, spec: { length } } = car, [low, high] = this.extent(car);
+    const zone = all.find((z) => high > z.from && low < z.to);
+    if (!zone || route.loop) return null;
+    const goal = way > 0 ? zone.from - 4 : zone.to + 4;
+    // Out of an end there is nowhere to go.
+    return goal < length || goal > route.length - length ? null : goal;
+  }
+  // Two cars nose to nose on one track: a crew backs to the switch behind it. Between a
+  // visitor and a crew it is the crew, and between two crews the one that has less far to go.
   yield(car, dt) {
-    const { machine: m, state } = car, { route } = state, who = car.blocked.ahead;
-    const facing = who?.aboard && who.state === state && who.machine.way !== m.way && car.blocked.room < 9 && abs(m.v) < 0.05 && abs(who.machine.v) < 0.05;
-    car.stuck = facing || car.backing ? car.stuck + dt : 0;
-    if (car.stuck < 5) return false;
-    const [low, high] = this.extent(car), zone = state.singles.find((z) => high > z.from && low < z.to);
-    if (!zone || car.blocked.back < 0.4) { car.backing = false; return false; }
-    const goal = m.way > 0 ? zone.from - 4 : zone.to + 4;
-    // It came out of an end where there is nowhere to go: it begins again elsewhere.
-    if (goal < car.spec.length || goal > route.length - car.spec.length) {
-      if (car.stuck < 12) return false;
-      const { s } = this.clearing(car);
-      m.place(s, m.way);
-      Object.assign(car, { backing: false, stuck: 0, halt: null, rest: STAND });
+    const { machine: m, state, blocked: { ahead: who, behind, room, back } } = car;
+    if (car.goal === null) {
+      const facing = who?.machine && who.state === state && who.machine.way !== m.way && room < 9 && abs(m.v) < 0.05 && abs(who.machine.v) < 0.05 && (who.aboard || who.crewed && who.goal === null);
+      car.stuck = facing ? car.stuck + dt : 0;
+      if (car.stuck < 5) return false;
+      const goal = this.retreat(car), far = (c, g) => (g === null ? Infinity : abs(c.machine.s - g));
+      if (!who.aboard) {
+        const mine = far(car, goal), theirs = far(who, this.retreat(who));
+        if (mine > theirs || mine === theirs && state.cars.indexOf(car) > state.cars.indexOf(who)) return false;
+      }
+      if (goal === null) {
+        // It begins again elsewhere.
+        if (car.stuck < 12) return false;
+        m.place(this.clearing(car).s, m.way);
+        Object.assign(car, { stuck: 0, halt: null, rest: STAND });
+        return true;
+      }
+      car.goal = goal;
+    }
+    if ((m.s - car.goal) * m.way <= 0) {
+      Object.assign(car, { goal: null, stuck: 0, halt: null, rest: 3 });
       return true;
     }
-    car.backing = (m.s - goal) * m.way > 0;
-    if (car.backing) m.place(m.s - m.way * min(1.6 * dt, car.blocked.back - 0.3), m.way);
-    else Object.assign(car, { stuck: 0, halt: null, rest: 3 });
+    if (back > 0.4) m.place(m.s - m.way * min(1.6 * dt, back - 0.3), m.way);
+    // Whoever stands behind it goes back too.
+    else if (behind?.machine && behind.state === state && behind.crewed && behind.goal === null && behind.machine.way === m.way) behind.goal = car.goal - m.way * (car.spec.length + GAP);
+    else if ((car.stuck += dt) > 40) car.goal = null;
     return true;
   }
   // A stretch of free track for a car that has to go somewhere else.

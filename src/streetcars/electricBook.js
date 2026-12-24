@@ -45,7 +45,7 @@ export function climb(spec, grade, point = POINTS - 1) {
 // The front platform, as the motorman sees it: left is left, and up is up.
 const f1 = (v) => v.toFixed(1);
 function platformDrawing(spec, numbers) {
-  const o = spec.cars[0], q = lines(o), at = stands(o), wide = 620, high = 500, k = 190;
+  const o = spec.cars[0], q = lines(o), at = stands(o), wide = 500, high = 500, k = 190;
   const X = (l) => wide / 2 - l * k, Y = (z) => high - 34 - (z - at.F) * k, out = [], add = (...some) => out.push(...some);
   const box = (kind, l0, l1, z0, z1) => `<path class="${kind}" d="M${f1(X(l0))} ${f1(Y(z0))}H${f1(X(l1))}V${f1(Y(z1))}H${f1(X(l0))}Z"/>`;
   const round1 = (kind, l, z, r) => `<circle class="${kind}" cx="${f1(X(l))}" cy="${f1(Y(z))}" r="${f1(r * k)}"/>`;
@@ -117,7 +117,7 @@ export function pages(spec, route) {
       <!--contents-->`],
     ["platform", "The front platform", `<p>You stand on the front platform and look ahead. The current is in your left hand, the brake in your right.</p>
       ${platformDrawing(spec, numbers)}
-      <ol class="legend">${numbers.map((c) => `<li value="${c.n}"><span class="n">${c.n}</span> ${c.name} ${key(c)}</li>`).join("")}</ol>
+      <ol class="legend" style="columns:2">${numbers.map((c) => `<li value="${c.n}"><span class="n">${c.n}</span> ${c.name} ${key(c)}</li>`).join("")}</ol>
       <p class="small">The trolley rope hangs at the rear platform. It is the conductor’s, who comes when you press ${kbd("T")}.</p>`],
     ["controls", "The controls", `<p>Press the key, or take hold of the thing itself. While this book is open the car waits for you.</p>
       ${table(["Name", "Key", "What it does"], list.map((c) => [c.name, key(c), c.does]), "controls")}`],
