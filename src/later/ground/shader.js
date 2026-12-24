@@ -174,7 +174,7 @@ void main(){
  }else if(k==${M.wall}&&u==1){
   vec2 b=vec2(st.x*1.4,st.y*2.6);b.x+=.5*mod(floor(b.y),2.);
   col=lit(vec3(.4,.4,.42),n,grit)*(.6+.5*hash(floor(b)))*(1.-.5*max(seam(b.x,.05),seam(b.y,.07)));
- }else if(k==${M.wall}&&u==4){
+ }else if(k==${M.wall}&&u==9){
   // One board of a close fence, new and pale, darker at the foot.
   float fibre=mix(noise(vec2(st.x*46.+seed,st.y*1.7)),.5,smoothstep(.006,.04,fwidth(st.x)));
   col=lit(vec3(.9,.86,.79),n,grit)*(.7+.2*hash(vec2(seed,7.))+.2*fibre+.1*grit)*(.8+.2*smoothstep(0.,.45,st.y));

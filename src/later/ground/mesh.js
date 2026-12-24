@@ -526,7 +526,7 @@ export function* steps(square, plan) {
     for (let k = 0; k < n; k++) {
       const p = fence.at(k * step), q = fence.at((k + 1) * step), luck = chance(p[0], p[1], 3), off = 0.05 * (luck - 0.5);
       const f = [p, q].map((c) => base(c[0], c[1]) + rise + 0.09 * (chance(p[1], p[0], 5) - 0.5)), z = [top(p) + off, top(q) + off];
-      quad([p[0], p[1], f[0]], [q[0], q[1], f[1]], [q[0], q[1], z[1]], [p[0], p[1], z[0]], [[0, 0], [step, 0], [step, z[1] - f[1]], [0, z[0] - f[0]]], [M.wall, 4, 0, floor(luck * 250)], start, end);
+      quad([p[0], p[1], f[0]], [q[0], q[1], f[1]], [q[0], q[1], z[1]], [p[0], p[1], z[0]], [[0, 0], [step, 0], [step, z[1] - f[1]], [0, z[0] - f[0]]], [M.wall, 9, 0, floor(luck * 250)], start, end);
     }
     const m = max(1, round(fence.length / 2.4)), behind = (s, d) => ((c) => [c[0] - c[3] * d, c[1] + c[2] * d, c])(fence.at(s));
     for (let k = 0; k <= m; k++) {
