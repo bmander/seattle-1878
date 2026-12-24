@@ -52,7 +52,7 @@ export class ElectricCar {
     this.spec = spec;
     this.route = route;
     const m = (this.machine = build(spec)), cars = spec.cars ?? [{ long: 7 }];
-    this.length = cars.reduce((sum, c, i) => sum + c.long + (i ? c.gap ?? 0.4 : 0.24), 0);
+    this.length = spec.length ?? cars.reduce((sum, c, i) => sum + c.long + (i ? cars[i - 1].gap ?? 0.7 : 0), 0);
     this.mass = m.tare + m.load + (cars.length - 1) * 3600;
     this.weight = (m.tare + m.load) * g; // on driven wheels
     // The motor from its rating: full load at eight tenths, and at nine miles an hour.

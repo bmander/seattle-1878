@@ -207,7 +207,7 @@ export function buildElectric(spec) {
     const { route, swing = 0 } = car, reach = long * cos(level) - bs;
     if (route) {
       // The wire hangs over the middle of the track, also where the car stands across it.
-      const { way } = car, s = car.s - (way * car.length) / 2, m = route.at(s), a = route.heading(s, o.base / 2) + (way < 0 ? PI : 0), p = route.at(s - way * reach);
+      const { way } = car, s = car.s - (way * car.length) / 2, m = route.rail(s, way), a = route.heading(s, o.base / 2) + (way < 0 ? PI : 0), p = route.rail(s - way * reach, way);
       const x = p[0] - m[0], y = p[1] - m[1], off = -x * sin(a) + y * cos(a), dz = p[2] - m[2] + route.grade(s, o.base / 2) * way * reach;
       turn = -asin(max(-0.6, min(0.6, off / reach)));
       to = asin(max(0.1, min(0.97, (o.pole - 0.05 - bz + max(-1, min(1, dz))) / long)));
