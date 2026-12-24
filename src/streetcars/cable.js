@@ -35,10 +35,11 @@ export const wrecks = {
   hit: ["A collision", "She ran into what stood ahead on the track. Let go of the rope a long way out, and have the brakes on before you need them."],
 };
 
+// Whoever drags a lever with the hand draws it back toward the eye.
 export const controls = (spec) => [
-  { id: "grip", name: "Grip lever", keys: ["↑", "↓"], kind: "slide", range: [0, 1], rate: 0.45, does: "Right forward the jaws are open and the rope falls out. A little back they hold it loosely. Farther back they squeeze it, and the rope takes the car along." },
-  { id: "wheel", name: "Wheel brake", keys: ["B", "V"], kind: "slide", range: [0, 1], rate: 0.9, does: "Presses iron shoes on the wheels of this car. B puts it on, V takes it off." },
-  { id: "track", name: "Track brake", keys: ["→", "←"], kind: "slide", range: [0, 1], rate: 0.9, does: "Presses blocks of pine on the rails, for the steep hills. The blocks smoke and lose their hold if you drag them for long." },
+  { id: "grip", name: "Grip lever", keys: ["↑", "↓"], kind: "slide", drag: [0, 1], range: [0, 1], rate: 0.45, does: "Right forward the jaws are open and the rope falls out. A little back they hold it loosely. Farther back they squeeze it, and the rope takes the car along." },
+  { id: "wheel", name: "Wheel brake", keys: ["B", "V"], kind: "slide", drag: [0, 1], range: [0, 1], rate: 0.9, does: "Presses iron shoes on the wheels of this car. B puts it on, V takes it off." },
+  { id: "track", name: "Track brake", keys: ["→", "←"], kind: "slide", drag: [0, 1], range: [0, 1], rate: 0.9, does: "Presses blocks of pine on the rails, for the steep hills. The blocks smoke and lose their hold if you drag them for long." },
   ...(spec.cable?.slot_brake ? [{ id: "slot", name: "Slot brake", keys: ["K"], kind: "press", does: "Drives an iron wedge into the slot. It stops her at once, and stays there. For the last need only." }] : []),
   { id: "gong", name: "Gong", keys: ["Space"], kind: "press", does: "One stroke. Two before you start, and at every crossing." },
   { id: "rear", name: "Conductor’s brake", keys: ["1"], kind: "switch", does: "One pull on the bell cord and the conductor winds on the brake behind. Two, and it comes off." },
@@ -445,7 +446,7 @@ export class CableCar {
   gauges() {
     const gap = this.nextGap(), slope = this.climb, { heat } = this;
     return [
-      ["speed", "Speed, by eye", abs(this.v) < 0.05 ? "standing" : `${abs(this.v * MPH).toFixed(1)} mph`],
+      ["speed", "Speed, by eye", abs(this.v) < 0.05 ? "standing" : `${abs(this.v * MPH).toFixed(1)} mph${this.v * this.way < 0 ? " back" : ""}`],
       ["rope", "Rope", this.strand ? "caught!" : this.rope < 0.05 ? "stopped" : !this.caught ? "in the slot" : this.locked ? "held" : this.bite > BITE + 0.02 ? "slipping" : "loose"],
       ["dies", "Grip dies", heat < 60 ? (this.wear > 0.75 ? "worn" : "cool") : heat < 180 ? "warm" : heat < SCORCH ? "hot" : "smoking"],
       ["rear", "Brake behind", abs(this.rear - (this.ctl.rear ? 1 : 0)) > 0.05 ? (this.ctl.rear ? "winding on" : "letting off") : this.rear > 0.5 ? "on" : "off"],

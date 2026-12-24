@@ -48,18 +48,18 @@ function leverDrawing(spec, numbers) {
   const teeth = [];
   for (let i = 0; i <= 26; i++) { const a = 0.5 - i * 0.04; teeth.push(`M${at(0.66, a)}L${at(0.69, a)}`); }
   out.push(`<path class="fine" d="${teeth.join("")}"/>`);
-  for (const [v, word, dx, anchor] of [[0, "open", 8, "start"], [BITE, "loose", 0, "middle"], [1, "home", -8, "end"]]) {
+  for (const [v, word] of [[0, "open"], [BITE, "loose"], [1, "home"]]) {
     const [x, y] = at(0.74, swing(v)).split(" ");
-    out.push(`<path class="red" d="M${at(0.6, swing(v))}L${at(0.72, swing(v))}"/><text x="${f1(+x + dx)}" y="${f1(+y - 2)}" text-anchor="${anchor}">${word}</text>`);
+    out.push(`<path class="red" d="M${at(0.6, swing(v))}L${at(0.72, swing(v))}"/><text x="${f1(+x - (v === BITE ? 7 : v ? 0 : -5))}" y="${f1(+y - 5)}">${word}</text>`);
   }
-  const lever = (v, long, wide) => `<path class="steel" d="M${at(0, 0)}L${at(long * 0.8, swing(v))}" style="stroke-width:${wide}"/><path class="line" d="M${at(long * 0.78, swing(v))}L${at(long, swing(v))}" style="stroke-width:${wide + 4};stroke-linecap:round"/>`;
-  out.push(lever(0, 1.0, 4), lever(0.2, 1.36, 6));
+  const lever = (a, long, wide) => `<path class="steel" d="M${at(0, 0)}L${at(long * 0.8, a)}" style="stroke-width:${wide}"/><path class="line" d="M${at(long * 0.78, a)}L${at(long, a)}" style="stroke-width:${wide + 4};stroke-linecap:round"/>`;
+  out.push(lever(0.72, 1.0, 4), lever(swing(0.65), 1.36, 6));
   // The shank goes down through the slot, and the jaws hold the rope.
   out.push(`<path class="line" d="M${X - 6} 304V326H${X + 6}V304"/><path class="iron" d="M${X - 22} 325H${X + 22}V339H${X - 22}Z"/>`);
   out.push(`<circle class="line" cx="${X + 74}" cy="288" r="5"/><path class="line" d="M${X + 56} 306a18 12 0 0 0 36 0"/>`);
   out.push(`<path class="rope" d="M30 40H450M${X - 60} 40V92"/><path class="wood" d="M${X - 64} 92h8l3 22h-14z"/>`);
   out.push(`<path class="wood" d="M60 292V210H140V292M56 210H144V203H56Z"/><path class="book" d="M80 196H122V203H80Z"/>`);
-  const spots = { grip: [...at(1.3, swing(0.2)).split(" "), 34, -16], wheel: [...at(0.96, swing(0)).split(" "), 32, 4], gong: [X + 78, 285, 26, -18], rear: [X - 60, 104, -32, 8], manual: [100, 198, -26, -26], slot: [...at(0.4, swing(0)).split(" "), 40, 10] };
+  const spots = { grip: [...at(1.3, swing(0.65)).split(" "), 34, -16], wheel: [...at(0.96, 0.72).split(" "), 32, -12], gong: [X + 78, 285, 26, -18], rear: [X - 60, 104, -32, 8], manual: [100, 198, -26, -26], slot: [...at(0.4, 0.72).split(" "), 40, 10] };
   const tags = numbers.filter((c) => spots[c.id]).map(({ id, n }) => {
     const [x, y, dx, dy] = spots[id].map(Number), label = id === "wheel" ? `${n}, ${numbers.find((c) => c.id === "track").n}` : n, r = id === "wheel" ? 17 : 12.5, k = 1 - r / Math.hypot(dx, dy);
     return `<g><path class="lead" d="M${f1(x)} ${f1(y)}l${f1(dx * k)} ${f1(dy * k)}"/><circle class="tag" cx="${f1(x + dx)}" cy="${f1(y + dy)}" r="${r}"/><text x="${f1(x + dx)}" y="${f1(y + dy + 5.6)}">${label}</text></g>`;
@@ -104,7 +104,7 @@ export function pages(spec, route) {
       <!--contents-->`],
     ["levers", "The levers", `<p>You stand in the middle of the car and look forward. The rope runs under you in the slot, day and night, and always at the same speed. <strong>The car has no engine. It has a hand that holds the rope.</strong></p>
       ${leverDrawing(spec, numbers)}
-      <ol class="legend">${numbers.map((c) => `<li value="${c.n}"><span class="n">${c.n}</span> ${c.name} ${kbd(...c.keys)}</li>`).join("")}</ol>`],
+      <ol class="legend" style="columns: 2">${numbers.map((c) => `<li value="${c.n}"><span class="n">${c.n}</span> ${c.name} ${kbd(...c.keys)}</li>`).join("")}</ol>`],
     ["controls", "The controls", `<p>Press the key, or take hold of the thing itself. While this book is open the car waits for you.</p>
       ${table(["Name", "Key", "What it does"], list.map((c) => [c.name, kbd(...c.keys), c.does]), "controls")}`],
     ["start", "Getting under way", steps([
