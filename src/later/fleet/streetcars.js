@@ -20,9 +20,12 @@ function running(b, base, r, g, fine, { arms = 8, wheels = true } = {}) {
     b.rod("iron", [s, -g - 0.1, r], [s, g + 0.1, r], 0.04, 0.04, 6);
   }
 }
-const roofSkin = (b, s0, s1, w, z, rise, droop, fine, paint = "cream") => {
+// How far the roof sinks and draws in toward its ends, u from -1 to 1.
+const sink = (u, droop) => droop * Math.max(0, (abs(u) - 0.68) / 0.32) ** 2;
+const draw = (u, tuck) => 1 - tuck * Math.max(0, (abs(u) - 0.86) / 0.14) ** 2;
+const roofSkin = (b, s0, s1, w, z, rise, droop, fine, paint = "cream", tuck = 0.35) => {
   const n = fine ? 10 : 6, m = fine ? 8 : 4, h = (s1 - s0) / 2, mid = (s0 + s1) / 2;
-  b.surface(paint, Array.from({ length: m + 1 }, (_, i) => { const u = (i / m) * 2 - 1, k = droop * Math.max(0, (abs(u) - 0.68) / 0.32) ** 2; return Array.from({ length: n + 1 }, (_, j) => { const a = (PI * j) / n; return [mid + u * h, -w * cos(a) * (1 - 0.35 * Math.max(0, (abs(u) - 0.86) / 0.14) ** 2), z - k + rise * sin(a) ** 0.85]; }); }));
+  b.surface(paint, Array.from({ length: m + 1 }, (_, i) => { const u = (i / m) * 2 - 1; return Array.from({ length: n + 1 }, (_, j) => { const a = (PI * j) / n; return [mid + u * h, -w * cos(a) * draw(u, tuck), z - sink(u, droop) + rise * sin(a) ** 0.85]; }); }));
 };
 // A deck roof: a row of small panes along the middle.
 function monitor(b, s0, s1, half, z, high, paint, random, fine, ends = 0.45) {
@@ -52,7 +55,7 @@ function closed(b, o, fine, sign) {
     for (let i = 0; i < n; i++) {
       const s0 = -half + i * d + 0.05, s1 = s0 + d - 0.1, l = side * (w - 0.035), lit = random() < (o.lit ?? 0.7);
       toned(b, lit ? 0.18 : 0.8, () => b.face(lit ? "lit" : "jacket", [s0, l, z + 0.84], [s1, l, z + 0.84], [s1, l, top - 0.3], [s0, l, top - 0.3]));
-      if (fine) b.box(o.paint, [s0, s1], order(l, side * (w - 0.015)), [z + 1.32, z + 1.35]);
+      if (fine && !o.pane) b.box(o.paint, [s0, s1], order(l, side * (w - 0.015)), [z + 1.32, z + 1.35]);
     }
   }
   for (const way of both) {
@@ -64,7 +67,8 @@ function closed(b, o, fine, sign) {
     for (const side of both) {
       b.box("board", order(way * (half + 0.1), way * (half + 0.62)), order(side * (w - 0.18), side * (w + 0.1)), [0.33, 0.37]);
       for (const s of [half + 0.12, half + 0.6]) post(b, "iron", way * s, side * (w - 0.17), 0.33, z - 0.08, 0.015);
-      for (const s of [half + 0.08, h - 0.12]) post(b, "brass", way * s, side * (w - 0.14), z - 0.06, top, 0.018);
+      if (o.pane) { if (fine) b.pipe("iron", [[way * half, side * (w - 0.1), top - 0.5], [way * (half + 0.14), side * (w - 0.1), top - 0.2], [way * (half + 0.42), side * (w - 0.1), top - 0.02]], 0.014, { bend: 0.15, n: 5 }); }
+      else for (const s of [half + 0.08, h - 0.12]) post(b, "brass", way * s, side * (w - 0.14), z - 0.06, top, 0.018);
     }
     dash(b, way * (h - 0.2), way, w - 0.12, z - 0.06, fine, o.dash ?? o.panel, o.brake);
     b.box("iron", order(way * (h - 0.1), way * (h + 0.12)), [-0.08, 0.08], [0.42, 0.52]);
@@ -75,7 +79,7 @@ function closed(b, o, fine, sign) {
   words(sign, o.company, 0, w - 0.02, z + 0.12, body * 0.94, 0.26, "#201713");
   words(sign, o.line, 0, w + 0.025, top - 0.18, body * 0.94, 0.2, o.band ? "#e8dcb8" : "#3a1d14");
   words(sign, o.number, 0, w + 0.02, z + 0.52, 0.42, 0.25, "#d2ab55");
-  if (fine) for (const way of both) { b.box("black", order(way * (h + 0.02), way * (h + 0.22)), [-0.14, 0.14], [z + 0.95, z + 1.25]); toned(b, 0.35, () => b.turned("lit", [way * (h + 0.22), 0, z + 1.1], [way * (h + 0.23), 0, z + 1.1], [[0, 0.1], [1, 0]], 12)); }
+  if (fine && !o.pane) for (const way of both) { b.box("black", order(way * (h + 0.02), way * (h + 0.22)), [-0.14, 0.14], [z + 0.95, z + 1.25]); toned(b, 0.35, () => b.turned("lit", [way * (h + 0.22), 0, z + 1.1], [way * (h + 0.23), 0, z + 1.1], [[0, 0.1], [1, 0]], 12)); }
 }
 
 // Benches under a roof on posts: the summer horse car.
@@ -155,16 +159,27 @@ function posts(b, wood, iron, w, z, top, o, fine) {
         b.ring("iron", [s + way * 0.085, l, top - 0.03], [0, 1, 0], 0.045, 0.006, 8, 3);
       }
     }
-    for (const s of iron) post(b, "iron", s, side * (w - 0.06), z, top + 0.02, 0.017);
+    for (const s of iron) post(b, "iron", s, side * (w - 0.1), z, top - 0.05, 0.017);
   }
 }
 // Bent ribs under the roof, and the board along its edge.
-function lining(b, s0, s1, w, top, rise, o, fine) {
-  if (fine) for (let i = 0, n = Math.round((s1 - s0) / 0.42); i <= n; i++) {
-    const s = mix(s0, s1, i / n), m = 6, at = (k, d) => { const a = (PI * k) / m; return [s, -w * 0.98 * cos(a), top + rise * sin(a) ** 0.85 - d]; };
-    for (let k = 0; k < m; k++) b.face("walnut", at(k, 0.05), at(k + 1, 0.05), at(k + 1, 0.01), at(k, 0.01));
+// Ribs under the roof of roofSkin, and the board along its edge, which follows it round the
+// ends. The numbers are those of the roof.
+function lining(b, s0, s1, w, z, rise, droop, o, fine, from = s0, tuck = 0.35) {
+  const mid = (s0 + s1) / 2, h = (s1 - s0) / 2, out = 0.012, m = fine ? 8 : 4;
+  // The roof is straight from one of its m stations to the next.
+  const at = (s, a, down, by = 0) => {
+    const x = Math.min(m - 1e-6, Math.max(0, (((s - mid) / h + 1) / 2) * m)), i = Math.floor(x), u = (k) => (k / m) * 2 - 1, both = (f) => mix(f(u(i)), f(u(i + 1)), x - i);
+    return [s, -(w + by) * cos(a) * both((v) => draw(v, tuck)), z - both((v) => sink(v, droop)) + rise * sin(a) ** 0.85 - down];
+  };
+  if (fine) for (let i = 0, a = Math.max(from, s0 + 0.25), n = Math.round((s1 - 0.25 - a) / 0.55); i <= n; i++) {
+    const s = mix(a, s1 - 0.25, i / n);
+    for (let k = 0; k < 8; k++) { const [p, q] = [(PI * k) / 8, (PI * (k + 1)) / 8]; b.face("walnut", at(s, p, 0.055), at(s, q, 0.055), at(s, q, 0.012), at(s, p, 0.012)); }
   }
-  for (const side of both) b.box(o.edge ?? "cream", [s0, s1], order(side * (w - 0.05), side * (w + 0.01)), [top - (o.frieze ?? 0.09), top + 0.02]);
+  const high = o.frieze ?? 0.09, spots = Array.from({ length: m + 1 }, (_, i) => mid + h * ((i / m) * 2 - 1));
+  for (const a of [0, PI]) for (const by of [out, -0.03]) b.surface(o.edge ?? "cream", [0, high].map((d) => spots.map((s) => at(s, a, d - 0.015, by))));
+  // Across the ends it hangs as an arch.
+  for (const s of from === s0 ? [s0, s1] : [s1]) b.surface(o.edge ?? "cream", [0, high].map((d) => Array.from({ length: (fine ? 10 : 6) + 1 }, (_, i) => at(s, (PI * i) / (fine ? 10 : 6), d - 0.008))));
 }
 // The deck in the roof. Its ends lean, and its skin sweeps down over them.
 function deck(b, s0, s1, half, z, high, o, fine, { lit = 0, random } = {}) {
@@ -227,8 +242,8 @@ function gripCar(b, o, fine, sign) {
   posts(b, [in0 + 0.03, 0, in1 - 0.03].flatMap((s, i) => (i === 1 && long > 5.4 ? [-0.6, 0.6] : [s])), [-h + 0.16, in0 - 0.04, in1 + 0.04, h - 0.16].concat(fine ? [0.02] : []), w, z, top, o, fine);
   if (o.levers !== false) levers(b, 0, z);
   for (const way of both) mesh(b, way * (h - 0.1), way, w, z, fine);
-  roofSkin(b, -h - 0.04, h + 0.04, w + 0.07, top, rise, 0.06, fine, o.roof);
-  lining(b, -h + 0.1, h - 0.1, w + 0.04, top, rise, o, fine);
+  roofSkin(b, -h - 0.16, h + 0.16, w + 0.07, top, rise, 0.06, fine, o.roof);
+  lining(b, -h - 0.16, h + 0.16, w + 0.07, top, rise, 0.06, o, fine);
   deck(b, -h * 0.55, h * 0.55, half, up, 0.27, o, fine);
   lampVent(b, 0, up + 0.32, fine);
   for (const way of both) sign?.({ text: o.number, at: [way * (h * 0.55 + 0.1), 0, up + 0.13], face: way, side: 1, wide: 0.3, high: 0.18, ink: "#3a1d14" });
@@ -239,8 +254,8 @@ function trailer(b, o, fine, sign) {
   closed(b, o, fine, sign);
   const { long, body, wide, floor: z, wall } = o, h = long / 2, top = z + wall + 0.62;
   if (o.board) {
-    b.box("cream", [-body * 0.36, body * 0.36], [-0.03, 0.03], [top, top + 0.3]);
-    for (const side of both) sign?.({ text: o.board, at: [0, side * 0.035, top + 0.15], side, wide: body * 0.7, high: 0.26, ink: "#3a1d14" });
+    b.box("cream", [-body * 0.44, body * 0.44], [-0.03, 0.03], [top, top + 0.42]);
+    for (const side of both) sign?.({ text: o.board, at: [0, side * 0.035, top + 0.21], side, wide: body * 0.85, high: 0.38, ink: "#4a4038" });
   }
   for (const s of o.board ? [] : [-body * 0.3, body * 0.3]) lampVent(b, s, top - 0.04, fine);
   // Springs over the boxes, and the drawbar to the grip.
@@ -265,7 +280,6 @@ function combination(b, o, fine, sign) {
       toned(b, lit ? 0.18 : 0.8, () => b.face(lit ? "lit" : "jacket", [a, l, z + 0.84], [c, l, z + 0.84], [c, l, top - 0.25], [a, l, top - 0.25]));
       if (fine) b.box(o.paint, [a, c], order(l, side * (w - 0.015)), [z + 1.36, z + 1.39]);
     }
-    b.box(o.band ?? o.panel, [-h + 0.2, h - 0.12], order(side * (w - 0.02), side * (w + 0.035)), [top - 0.22, top + 0.01]);
     // The step to the platform behind.
     b.box("board", [-h + 0.12, s0 - 0.1], order(side * (w - 0.12), side * (w + 0.12)), [0.33, 0.37]);
     for (const s of [-h + 0.17, s0 - 0.15]) post(b, "iron", s, side * (w - 0.05), 0.33, z - 0.05, 0.016);
@@ -292,12 +306,12 @@ function combination(b, o, fine, sign) {
   if (o.lamp !== false) toned(b, 0.35, () => b.turned("lit", [f + 0.045, 0, z + 0.52], [f + 0.05, 0, z + 0.52], [[0, 0.13], [1, 0]], fine ? 20 : 8));
   b.surface(o.panel, [z - 0.02, z + 0.86].map((y) => Array.from({ length: 7 }, (_, i) => { const x = (i / 6) * 2 - 1; return [-h + 0.08 - 0.12 * (1 - x ** 4), x * (w - 0.1), y]; })));
   if (o.brake !== false) b.rod("brass", [-h + 0.12, 0.42, z], [-h + 0.12, 0.42, z + 1.12], 0.018, 0.018, 6).rod("brass", [-h + 0.12, 0.42, z + 1.12], [-h + 0.32, 0.42, z + 1.15], 0.014, 0.014, 5);
-  roofSkin(b, -h - 0.02, h + 0.06, w + 0.1, top, rise, 0.09, fine, o.roof);
-  lining(b, s1 + 0.1, h - 0.1, w + 0.02, top, rise, { ...o, edge: o.band ?? o.panel, frieze: 0.05 }, fine);
+  roofSkin(b, -h - 0.02, h + 0.14, w + 0.1, top, rise, 0.09, fine, o.roof, 0.14);
+  lining(b, -h - 0.02, h + 0.14, w + 0.1, top, rise, 0.09, { ...o, edge: o.band ?? o.panel, frieze: 0.2 }, fine, s1 + 0.1, 0.14);
   deck(b, s0 + 0.1, mix(s1, h, 0.45), w * 0.52, up, 0.32, o, fine, { lit: 0.5, random });
   for (const s of [mix(s0, s1, 0.35), mix(s1, h, 0.3)]) lampVent(b, s, up + 0.38, fine);
   words(sign, o.company, (s0 + s1) / 2, w - 0.08, z + 0.08, body * 0.92, 0.24, "#201713");
-  words(sign, o.line, 0, w + 0.04, top - 0.1, long * 0.78, 0.16, "#e2c98a");
+  words(sign, o.line, 0, w + 0.12, top - 0.085, long * 0.78, 0.16, "#e2c98a");
   words(sign, o.number, (s0 + s1) / 2, w + 0.008, z + 0.57, 0.42, 0.22, "#d2ab55");
   (o.front ?? [o.number, o.number]).forEach((text, i) => sign?.({ text, at: [face + 0.006, (i ? -1 : 1) * (w * 0.5 + 0.05), z + 0.46], face: 1, side: 1, wide: w - 0.45, high: o.front ? 0.34 : 0.28, ink: "#e2c98a" }));
 }
@@ -307,9 +321,9 @@ export const streetcars = {
   "horse-car": { draw: closed, look: "UW prosch_washington 155 and warner 606", long: 5.9, body: 4.1, wide: 2, base: 1.75, floor: 0.75, wall: 2.0, windows: 6, paint: "cream", panel: "claret", rocker: "cream", roof: "cream", company: "SEATTLE STREET RAILWAY", band: "claret", line: "SECOND & FRONT STS", number: "4", gauge: 0.5 },
   "horse-car-open": { draw: openCar, look: "UW warner 606", long: 5.8, wide: 2, base: 1.75, floor: 0.75, wall: 2.0, benches: 4, paint: "cream", panel: "claret", roof: "cream", company: "SEATTLE STREET RAILWAY", number: "5", gauge: 0.5 },
   "grip-front": { draw: gripCar, grip: true, look: "Dorpat, 28 May 2020: grip No. 6 with trailer No. 2, June 1889", long: 4.9, wide: 2.2, base: 1.7, floor: 0.62, wall: 2.12, paint: "walnut", panel: "walnut", roof: "cream", number: "6", gap: 0.4 },
-  "trailer-front": { draw: trailer, look: "Dorpat, 28 May 2020", long: 6.4, body: 4.6, wide: 2.1, base: 1.85, floor: 0.75, wall: 2.0, windows: 5, paint: "cream", panel: "olive", band: "olive", roof: "cream", monitor: true, company: "FRONT ST. CABLE RAILWAY CO.", line: "FRONT, SECOND & DEPOT STS.", number: "2" },
+  "trailer-front": { draw: trailer, look: "Dorpat, 28 May 2020", long: 6.4, body: 4.6, wide: 2.1, base: 1.85, floor: 0.75, wall: 2.0, windows: 7, paint: "cream", panel: "olive", band: "olive", roof: "cream", monitor: true, pane: true, company: "FRONT ST. CABLE RAILWAY CO.", line: "FRONT, SECOND & DEPOT STS.", number: "2" },
   "grip-yesler": { draw: gripCar, grip: true, look: "UW curtis 424 and MOHAI imlsmohai 2723: grip No. 3 with trailer No. 4, late 1888", long: 4.7, wide: 2.2, base: 1.65, floor: 0.62, wall: 2.12, paint: "walnut", panel: "walnut", roof: "cream", number: "3", gap: 0.4 },
-  "trailer-yesler": { draw: trailer, look: "UW curtis 424 and MOHAI imlsmohai 2723", long: 6.2, body: 4.4, wide: 2.1, base: 1.85, floor: 0.75, wall: 2.0, windows: 5, paint: "cream", panel: "black", band: "wine", dash: "cream", roof: "cream", monitor: true, company: "SEATTLE CONSTRUCTION CO.", line: "SECOND, MILL & JACKSON STS.", board: "LAKE WASHINGTON", number: "4" },
+  "trailer-yesler": { draw: trailer, look: "UW curtis 424 and MOHAI imlsmohai 2723", long: 6.2, body: 4.4, wide: 2.1, base: 1.85, floor: 0.75, wall: 2.0, windows: 5, paint: "cream", panel: "black", band: "wine", dash: "cream", roof: "cream", monitor: true, pane: true, company: "SEATTLE CONSTRUCTION CO.", line: "SECOND, MILL & JACKSON STS.", board: "LAKE WASHINGTON", number: "4" },
   // Cars with levers for both ways, on one truck, from an account of the line. No early photograph found.
   "grip-james": { draw: gripCar, grip: true, look: "build after the grip of Front Street, no early photograph found", long: 5.6, wide: 2.2, base: 1.9, floor: 0.62, wall: 2.12, paint: "walnut", panel: "walnut", roof: "cream", number: "2" },
   // First at Cherry in 1890, UW boydBraas 4.

@@ -12,7 +12,7 @@ const oneIn = (grade) => (abs(grade) < 0.005 ? "level" : `1 in ${round(1 / abs(g
 const slope = (grade) => Object.assign(new Line([[0, 0, 0], [4000, 0, 4000 * grade]]), { loop: false });
 // Metres that she runs on after the rope is let go at full speed. A minus is downhill.
 export function pullUp(spec, grade, hands) {
-  const car = new CableCar({ ...spec, cable: { ...spec.cable, let_go: [] } }, slope(grade)).place(2000, 1);
+  const car = new CableCar({ ...spec, cable: { ...spec.cable, let_go: [], speeds: undefined } }, slope(grade)).place(2000, 1);
   car.chocks = false;
   car.v = car.speed;
   Object.assign(car.ctl, { grip: 0, wheel: 0, track: 0, rear: false });
@@ -93,10 +93,11 @@ export function pages(spec, route) {
   let n = 0;
   const numbers = list.filter((c) => !c.apart).map((c) => ({ ...c, n: ++n }));
   const table_ = turns(spec) === "table", train = spec.cars.length > 1, [head] = spec.cars, { up, down } = steepest(route), worst = max(up[0], -down[0]);
-  const mph = round(car.speed * MPH), gaps = car.gaps, minutes = round(route.length / car.speed / 60);
+  const speeds = [...new Set(car.ropes.map((r) => round(r.speed * MPH)))], mph = speeds.join(" and "), pace = route.length / car.ropes.reduce((sum, r, i) => sum + (min(r.to, route.length) - (i ? car.ropes[i - 1].to : 0)) / r.speed, 0), gaps = car.gaps, minutes = round(route.length / pace / 60);
   const dist = (m) => (Number.isFinite(m) ? yards(m) : "She does not stop");
   const rows = [0, -0.05, -0.1, ...(worst > 0.115 ? [-worst] : [])].map((k) => [k ? `${oneIn(k)} down` : "Level", dist(pullUp(spec, k, { wheel: true, rear: true })), dist(pullUp(spec, k, { wheel: true, rear: true, track: true }))]);
   const slot = list.find((c) => c.id === "slot");
+  const guessed = (what) => !spec.cable?.[what] || (spec.cable.guessed ?? []).some((g) => g.startsWith(what) || what === "speed" && /rope ran as fast/.test(g));
   return bind([
     ["title", "Title page", `<div class="titlepage"><p class="company">${line.company ?? spec.company ?? ""}</p><hr><p class="rules">Rules</p><p>for gripmen and conductors</p><p class="engine">${spec.name}</p><hr></div>
       <p>${about[line.id] ?? ""} ${train ? "An open grip car goes ahead with the gripman, and a closed trailer comes behind it." : head.open ? "The car is open in front, where the gripman stands, and closed behind." : "The car is open on both sides and alike at both ends."}</p>
@@ -118,7 +119,7 @@ export function pages(spec, route) {
     ])],
     ["running", "Holding on, and stopping", `
       <p><strong>All or nothing.</strong> A grip that holds stays cool. A grip that slips gets hot, and hot dies cut the rope. The slate shows how the dies are: warm is well, hot is a warning, and when they smoke you have about fifteen seconds. Let go or hold hard.</p>
-      <p><strong>Your speed is the speed of the rope</strong>, ${mph} miles an hour. You cannot go faster. For a slow walk let the rope slip a little, but not for long.</p>
+      <p><strong>Your speed is the speed of the rope</strong>, ${mph} miles an hour${speeds.length > 1 ? ", for this line has two ropes" : ""}. You cannot go faster. For a slow walk let the rope slip a little, but not for long.</p>
       <p><strong>To stop</strong>, bring the lever forward to <em>loose</em>, ${kbd("↓")}, and put on the wheel brake, ${kbd("B")}. The rope stays in the jaws and runs through them, and you can start again without the hook. If the lever goes all the way forward, the rope falls out.</p>
       <p>From the full speed of the rope, with the grip let go, she runs on so far:</p>
       ${table(["Grade", `Wheels and conductor ${kbd("B")} ${kbd("1")}`, `With the track brake ${kbd("→")}`], rows, "stops")}
@@ -130,22 +131,22 @@ export function pages(spec, route) {
       <p><strong>If you lose the rope on a hill</strong>, put on all brakes at once, ${kbd("B")} ${kbd("→")} ${kbd("1")}. Every second that you wait costs yards. You cannot catch the rope again while she runs.</p>
       <p>The steepest place of this line as you go out is ${up[0] >= -down[0] ? "a climb" : "a fall"} of ${oneIn(worst)}, about ${yards(up[0] >= -down[0] ? up[1] : down[1])} from ${ends[0]}.</p>`],
     ["rope", "Letting go, and taking the rope again", `
-      <p>In some places the rope leaves the slot: where another rope crosses it, where one rope ends and the next begins, and at the ends of the line. <strong>There the lever has to be right forward, or the grip is torn out of the car.</strong></p>
+      <p>In some places the rope leaves the slot: where another rope crosses it, where one rope ends and the next begins${route.loop ? "" : ", and at the ends of the line"}. <strong>There the lever has to be right forward, or the grip is torn out of the car.</strong></p>
       ${steps([
         `The slate shows how far it is to the next let-go. Ten yards before it, push the lever right forward, ${kbd("↓")}. On the level keep the brakes off, and she coasts over. On a fall hold her back with the wheel brake, ${kbd("B")}, and on a steep one with the track brake, ${kbd("→")}, until you have the rope again.`,
         `On the other side the rope comes up again. Bring the lever back to <em>loose</em>, ${kbd("↑")}, and you have it. Then take hold as you do in starting. She has lost little speed, so it goes quickly. Take off the brake as the rope begins to hold her.`,
         `If the jaws close on nothing, open them again and try once more. After some thirty yards the rope lies too low. Stop, and have it lifted, ${kbd("T")}.`,
         `If she stands where there is no rope, brakes off, and have her pushed, ${kbd("P")}.`,
       ])}
-      <p>${gaps.length === 0 ? "On this line we know of no such place on the way, only the two ends." : gaps.length === 1 ? `On this line there is one on the way, about ${yards(gaps[0].from)} from ${ends[0]}.` : `On this line there are ${gaps.length} on the way.`}</p>`],
+      <p>${gaps.length === 0 ? `On this line we know of no such place on the way${route.loop ? "" : ", only the two ends"}.` : gaps.length === 1 ? `On this line there is one on the way, about ${yards(gaps[0].from)} from ${ends[0]}.` : `On this line there are ${gaps.length} on the way.`}</p>`],
     ["signals", "Gong and cord", `
       <p>The gong is under your foot, ${kbd("Space")}. Two strokes before you start, one at every crossing, and as many as you like for a wagon on the track.</p>
       <p>The cord runs under the roof to the conductor’s bell. One key does it, ${kbd("1")}:</p>
       ${table(["Sound", "Meaning"], [["One stroke", `<strong>Brake on.</strong> The conductor winds on the brake ${train ? "of the trailer" : "of the car"}. It takes about two seconds.`], ["Two strokes", "<strong>Brake off.</strong>"]], "signals")}
       <p>The conductor can also signal the power house to <strong>stop the rope</strong>, ${kbd("2")}. It takes a quarter of a minute, and every car on this rope stands. The same key has it started again.</p>`],
     ["road", "The road ahead", `${profile(route, line, gaps)}
-      <p>From ${ends[0]} to ${ends[1]} it is ${(route.length / 1609.34).toFixed(1)} miles.</p>
-      <p><strong>At the end of the line</strong> let go of the rope some fifteen yards out, and bring her to a stand with the brakes. ${table_ ? `Then have the crew walk her round on the turntable, ${kbd("R")}.` : `Then go to the levers at the other end of the car, ${kbd("R")}.`} She stands ready to go back, with the rope in reach.</p>
+      ${route.loop ? `<p>The line runs round, from ${ends[0]} by way of ${ends[1]} and back again on other streets, ${(route.length / 1609.34).toFixed(1)} miles in all. There is no end where she has to be turned.</p>` : `<p>From ${ends[0]} to ${ends[1]} it is ${(route.length / 1609.34).toFixed(1)} miles.</p>
+      <p><strong>At the end of the line</strong> let go of the rope some fifteen yards out, and bring her to a stand with the brakes. ${table_ ? `Then have the crew walk her round on the turntable, ${kbd("R")}.` : `Then go to the levers at the other end of the car, ${kbd("R")}.`} She stands ready to go back, with the rope in reach.</p>`}
       <p>The headlamp, ${kbd("X")}, burns from dusk.</p>`],
     ["trouble", "If something goes wrong", table(["What you see", "Why", "What to do"], [
       ["The lever comes back and nothing happens", "The jaws have closed on nothing. The rope lies under them.", `Lever right forward, ${kbd("↓")}. Have the rope lifted, ${kbd("T")}, then try again.`],
@@ -162,8 +163,9 @@ export function pages(spec, route) {
       <p>The cars are drawn after photographs in the collections of the ${link("https://digitalcollections.lib.washington.edu/", "University of Washington Libraries and the Museum of History &amp; Industry")}, and one shown by ${link("https://pauldorpat.com/2020/05/28/seattle-now-then-post-fire-front-street-cable-railway-1889/", "Paul Dorpat")}. The upright grip lever with its quadrant, and a second lever beside it, are in pictures of Seattle gripmen from 1939 and 1940.</p>
       <p>On 12 May 1889 a Front Street car ran away when its grip came off the rope, and people were thrown off in a curve. ${link("https://www.historylink.org/File/3283", "HistoryLink")}. Accounts differ about the cause.</p>
       <p>The bell signals, one for brake on and two for off, and the blocks of pine on the rail are the practice of San Francisco, as the Cable Car Museum there describes it.</p>
+      ${guessed("speed") ? "" : `<p>The speed of ${mph} miles an hour is in the sources of this line, which its record in this walk names.</p>`}
       <h4>Supposed</h4>
-      <p>We found no source for the speed of the ropes in Seattle. ${mph} miles an hour is an estimate. So are the weights of the cars, the force of the grip and of the brakes, which brakes these cars had and where the levers stood, the foot gong and its strokes, and how high the rope ran where it could be taken. ${slot ? "" : "We found no sign of a slot brake here, so this car has none. "}${line.id === "james" ? "We found no early photograph of a James Street car. Its shape is an estimate. " : ""}</p>
+      <p>${guessed("speed") ? `We found no source for the speed of this rope. ${mph} miles an hour is an estimate. ` : ""}${guessed("let_go") ? "Where the rope has to be let go is an estimate too. " : ""}Estimates are also the weights of the cars, the force of the grip and of the brakes, which brakes these cars had and where the levers stood, the foot gong and its strokes, and how high the rope ran where it could be taken. ${slot ? "" : "We found no sign of a slot brake here, so this car has none. "}${line.id === "james" ? "We found no early photograph of a James Street car. Its shape is an estimate. " : ""}</p>
       <h4>Worked out</h4>
       <p>Speeds and distances in this book come from running the car of this walk, not from history. The crew that lifts the rope and pushes the car is quicker than any that ever lived.</p>`],
   ]);
