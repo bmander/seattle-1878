@@ -76,11 +76,13 @@ That year is a guess between 1878 and April 1888.
   there are two at James (UW boydBraas 96, seen). The year of the change, 1890.3, and the one
   passing place before it are guesses.
 - **Works**: Consolidated's house at Fifth and Pine had two engines of 225 horsepower, six dynamos and
-  five boilers (Sanborn 1893).
+  five boilers (Sanborn 1893). The sheet writes "6 T.H DYNAMOS IN B.", for Thomson-Houston in the
+  basement. Paul Dorpat has the barn built in 1889 and burned in 1896 (read). HistoryLink 1970 puts the
+  first plant at the foot of Pike Street (extract). See [the power house](../power-house.md).
 - **Cars**: No. 8 (MOHAI imlsmohai 2866) and a car signed LAKE UNION (boydBraas 96). Consolidated's
   cars with closed ends are of about 1894 (UW seattle 64 and 882).
-- **Not found**: the maker of the first cars and motors, their volts and their horsepower. The 500
-  volts in the data are a guess.
+- **Not found**: the maker of the first cars and motors, their volts and their horsepower. The
+  dynamos make Thomson-Houston likely. The 500 volts in the data are a guess.
 
 ### Madison Street, cable
 

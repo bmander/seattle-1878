@@ -76,8 +76,8 @@ const js = result.outputFiles[0].text;
 write(dir + "viewer.js", js);
 const { sheet, aspect } = readJSON("public/overlook/camera.json");
 const sheetRule = ":root{" + Object.entries({ ...sheet, aspect }).map(([k, v]) => `--sheet-${k}:${v}`).join(";") + "}\n";
-// The sounds of the engines and of the mill run in a thread of their own.
-const voices = [["engines/engineVoice", "engine-voice"], ["mill/millVoice", "mill-voice"], ["streetcars/cableVoice", "cable-voice"], ["streetcars/electricVoice", "electric-voice"]];
+// The sounds of the engines, of the mill and of the power house run in a thread of their own.
+const voices = [["engines/engineVoice", "engine-voice"], ["mill/millVoice", "mill-voice"], ["power/powerVoice", "power-voice"], ["streetcars/cableVoice", "cable-voice"], ["streetcars/electricVoice", "electric-voice"]];
 for (const [entry, file] of voices.filter(([entry]) => existsSync(`src/${entry}.js`)))
   await build({ entryPoints: [`src/${entry}.js`], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + file + ".js" });
 const html = read("src/index.html", "utf8").replace(
