@@ -2,25 +2,22 @@
 // cars from 1889. The middle is at s = 0 and z is up from the rail. Both ends of most
 // of them are alike. Nobody is aboard, and no horse stands before them.
 import { randomSeries } from "../../evening.js";
-import { both, house, mix, post, rope, spar, toned } from "./kit.js";
+import { both, house, mix, post, toned } from "./kit.js";
 import { wheel } from "./rolling.js";
+import { trolleyCar } from "./electricCar.js";
 
 const { PI, abs, cos, sin } = Math;
 const order = (a, b) => (a < b ? [a, b] : [b, a]);
 const words = (sign, text, s, l, z, wide, high, ink) => { if (text) for (const side of both) sign?.({ text, at: [s, side * l, z], side, wide, high, ink }); };
 
 // The truck: two axles close together, springs above their boxes.
-function running(b, base, r, g, fine, { arms = 8, motor = false, wheels = true } = {}) {
+function running(b, base, r, g, fine, { arms = 8, wheels = true } = {}) {
   for (const s of [-base / 2, base / 2]) {
     for (const side of both) {
       if (wheels) wheel(b, s, side * g, r, side, fine, { arms, wide: 0.08 });
       b.box("iron", [s - 0.09, s + 0.09], order(side * (g + 0.06), side * (g + 0.17)), [r - 0.09, r + 0.11]);
     }
     b.rod("iron", [s, -g - 0.1, r], [s, g + 0.1, r], 0.04, 0.04, 6);
-  }
-  if (motor) {
-    for (const side of both) b.box("frame", [-base / 2 - 0.45, base / 2 + 0.45], order(side * (g + 0.08), side * (g + 0.14)), [r - 0.06, r + 0.08]);
-    b.box("frame", [-base / 2 + 0.1, base / 2 - 0.1], [-0.45, 0.45], [0.2, r + 0.2]);
   }
 }
 const roofSkin = (b, s0, s1, w, z, rise, droop, fine, paint = "cream") => {
@@ -42,7 +39,7 @@ function dash(b, s, way, w, z, fine, paint, brake = true) {
 // A closed car with a platform at each end.
 function closed(b, o, fine, sign) {
   const { long, wide, body, floor: z, wall } = o, h = long / 2, w = wide / 2, half = body / 2, top = z + wall, random = randomSeries(o.seed ?? 3);
-  running(b, o.base, o.r ?? 0.38, o.gauge ?? 0.53, fine, { motor: o.motor, wheels: o.wheels });
+  running(b, o.base, o.r ?? 0.38, o.gauge ?? 0.53, fine, { wheels: o.wheels });
   b.box("frame", [-h + 0.15, h - 0.15], [-w + 0.25, w - 0.25], [z - 0.16, z]);
   // The panel below the belt curves in, as on a carriage.
   for (const side of both) {
@@ -69,30 +66,15 @@ function closed(b, o, fine, sign) {
       for (const s of [half + 0.12, half + 0.6]) post(b, "iron", way * s, side * (w - 0.17), 0.33, z - 0.08, 0.015);
       for (const s of [half + 0.08, h - 0.12]) post(b, "brass", way * s, side * (w - 0.14), z - 0.06, top, 0.018);
     }
-    if (o.vestibule) {
-      const row = (y) => [-1, -0.45, 0.45, 1].map((x) => [way * (h - (abs(x) > 0.5 ? 0.28 : 0.02)), x * (w - 0.08), y]);
-      for (const [y0, y1, paint, t] of [[z - 0.06, z + 0.9, o.panel, 1], [z + 0.9, z + 0.98, o.paint, 1], [top - 0.35, top, o.paint, 1]]) toned(b, t, () => { const [p, q] = [row(y0), row(y1)]; for (let i = 1; i < 4; i++) b.face(paint, p[i - 1], p[i], q[i], q[i - 1]); });
-      const [p, q] = [row(z + 0.98), row(top - 0.35)];
-      for (let i = 0; i < 4; i++) b.rod(o.paint, p[i], q[i], 0.04, 0.04, 4);
-      toned(b, 0.8, () => { for (let i = 1; i < 4; i++) b.face("jacket", ...[[p, i - 1, 0.1], [p, i - 1, 0.9], [q, i - 1, 0.9], [q, i - 1, 0.1]].map(([row2, j, k]) => row2[j].map((x, c) => mix(x, row2[j + 1][c], k) - (c === 0 ? way * 0.01 : 0)))); });
-    } else dash(b, way * (h - 0.2), way, w - 0.12, z - 0.06, fine, o.dash ?? o.panel, o.brake);
+    dash(b, way * (h - 0.2), way, w - 0.12, z - 0.06, fine, o.dash ?? o.panel, o.brake);
     b.box("iron", order(way * (h - 0.1), way * (h + 0.12)), [-0.08, 0.08], [0.42, 0.52]);
   }
   roofSkin(b, -h + 0.02, h - 0.02, w + 0.1, top, 0.26, o.monitor ? 0.06 : 0.12, fine, o.roof);
   b.box(o.paint, [-h + 0.35, h - 0.35], [-w - 0.03, w + 0.03], [top - 0.05, top]);
-  if (o.monitor) monitor(b, -half * 0.86, half * 0.86, w * 0.52, top + 0.16, 0.34, o.paint, random, fine, o.vestibule ? 0.6 : 0.95);
-  if (o.pole) {
-    // The trolley pole, tied down where no wire hangs, else up at the wire.
-    const zt = top + (o.monitor ? 0.62 : 0.3);
-    b.box("iron", [-0.35, 0.35], [-0.2, 0.2], [zt - 0.1, zt + 0.12]);
-    spar(b, "ash", [0.1, 0, zt + 0.12], [-3.4, 0, o.pole], 0.028, 0.018, 5);
-    b.rod("brass", [-3.4, -0.03, o.pole + 0.03], [-3.4, 0.03, o.pole + 0.03], 0.06, 0.06, 8);
-    rope(b, [-3.4, 0, o.pole], [-h + 0.1, 0.3, z + 0.9], 0.008, "rope");
-  }
+  if (o.monitor) monitor(b, -half * 0.86, half * 0.86, w * 0.52, top + 0.16, 0.34, o.paint, random, fine, 0.95);
   words(sign, o.company, 0, w - 0.02, z + 0.12, body * 0.94, 0.26, "#201713");
   words(sign, o.line, 0, w + 0.025, top - 0.18, body * 0.94, 0.2, o.band ? "#e8dcb8" : "#3a1d14");
   words(sign, o.number, 0, w + 0.02, z + 0.52, 0.42, 0.25, "#d2ab55");
-  if (o.front) for (const way of both) sign?.({ text: o.front, at: [way * (h + (o.vestibule ? 0.02 : 0.03)), 0, z + 0.5], face: way, side: 1, wide: 1.1, high: 0.3, ink: "#d2ab55" });
   if (fine) for (const way of both) { b.box("black", order(way * (h + 0.02), way * (h + 0.22)), [-0.14, 0.14], [z + 0.95, z + 1.25]); toned(b, 0.35, () => b.turned("lit", [way * (h + 0.22), 0, z + 1.1], [way * (h + 0.23), 0, z + 1.1], [[0, 0.1], [1, 0]], 12)); }
 }
 
@@ -333,8 +315,10 @@ export const streetcars = {
   // First at Cherry in 1890, UW boydBraas 4.
   "cable-front": { draw: combination, look: "UW boydBraas 4", long: 8.6, open: 3.3, wide: 2.2, base: 4.9, floor: 0.68, wall: 2.12, windows: 5, paint: "cream", panel: "olive", roof: "cream", company: "FRONT ST. CABLE RAILWAY CO.", line: "FRONT, SECOND & DEPOT STS.", number: "15" },
   "cable-madison": { draw: combination, look: "UW seattle 274, MOHAI imlsmohai 7288, colours guessed", long: 8.8, open: 3.4, wide: 2.25, base: 5, floor: 0.68, wall: 2.12, windows: 5, paint: "cream", panel: "claret", roof: "cream", company: "MADISON STREET CABLE RY.", line: "LAKE WASHINGTON AND MADISON PARK", front: ["LAKE|WASHINGTON", "MADISON|STREET"], number: "9" },
-  // No. 8 about 1890, MOHAI imlsmohai 2866.
-  electric: { draw: closed, motor: true, look: "MOHAI imlsmohai 2866", long: 7, body: 4.9, wide: 2.15, base: 1.85, floor: 0.88, wall: 2.05, windows: 6, paint: "ash", panel: "wine", rocker: "cream", roof: "cream", monitor: true, pole: 5.7, company: "SEATTLE ELECTRIC RAILWAY CO.", number: "8", front: "LAKE UNION" },
-  "electric-consolidated": { draw: closed, motor: true, look: "UW seattle 64 and 882", long: 8.4, body: 5, wide: 2.25, base: 2, floor: 0.9, wall: 2.1, windows: 4, paint: "cream", panel: "wine", roof: "cream", monitor: true, vestibule: true, band: "wine", pole: 5.8, line: "SEATTLE CONSOLIDATED STREET RAILWAY COMPANY", number: "27", front: "GREEN LAKE" },
+  // No. 8 about 1890, MOHAI imlsmohai 2866. The colours are guessed from the greys.
+  electric: { draw: trolleyCar, motor: true, look: "MOHAI imlsmohai 2866", long: 7, body: 4.9, wide: 2.15, base: 1.85, floor: 0.88, wall: 1.95, windows: 6, arch: 0.09, paint: "cream", panel: "wine", rocker: "cream", dash: "black", roof: "cream", monitor: true, board: true, pole: 5.8, company: "SEATTLE ELECTRIC RAILWAY CO.", number: "8", front: "LAKE UNION" },
+  // Car No. 1 of the line to Fremont and Green Lake, UW laroche 47. Square windows, a pale dash.
+  "electric-green-lake": { draw: trolleyCar, motor: true, look: "UW laroche 47", long: 7, body: 4.9, wide: 2.15, base: 1.85, floor: 0.88, wall: 1.95, windows: 6, paint: "ash", panel: "wine", rocker: "cream", dash: "cream", dashInk: "#3a2a1c", roof: "cream", monitor: true, pole: 5.8, company: "GREEN LAKE ELECTRIC RAILWAY COMPANY", line: "LAKE UNION FREMONT AND EDGEWATER", number: "1", front: "GREEN LAKE" },
+  "electric-consolidated": { draw: trolleyCar, motor: true, look: "UW seattle 64 and 882", long: 8.4, body: 3.9, wide: 2.25, base: 2, floor: 0.92, wall: 2.05, windows: 4, panes: 6, paint: "ash", panel: "wine", rocker: "cream", roof: "cream", monitor: true, vestibule: true, band: "wine", pole: 5.8, line: "SEATTLE CONSOLIDATED STREET RAILWAY COMPANY", number: "27", front: "GREEN LAKE" },
 };
 for (const spec of Object.values(streetcars)) { spec.far = 520; spec.near = 38; spec.beam = spec.wide; }
