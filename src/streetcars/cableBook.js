@@ -85,7 +85,9 @@ const about = {
   front: "The Front Street line opened in March 1889. It runs from Pioneer Place to the power house at Depot Street.",
   yesler: "The first cable line of the city, open since 1888. It climbs from Pioneer Place over the hill and goes down to Lake Washington.",
   madison: "The line runs up Madison Street from the water front, over the ridge and down to Lake Washington.",
-  james: "The short line up James Street to Broadway. It is short because the hill is steep.",
+  james: "The short line up James Street, from Pioneer Place to the power house at Broadway.",
+  "queen-anne": "The line up Queen Anne Hill, opened in 1891. It goes from the power house at Depot Street to Highland Drive. That a car went to and fro on the hill, and not through to Pioneer Place, is a guess.",
+  "west-seattle": "The line of West Seattle, from the ferry landing round the town. Its way round is a guess.",
 };
 
 export function pages(spec, route) {
