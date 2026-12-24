@@ -60,10 +60,10 @@ function washing(kit, a, b, high = 1.9) {
     x = e + kit.between(0.06, 0.4);
   }
 }
-function stovepipe(kit, at, z, high, r = 0.085) {
+function stovepipe(kit, at, z, high, r = 0.085, cap = true) {
   kit.cylinder(at, z, z + high, r, r, { sides: 8, skin: "plain/iron" });
   kit.fine(() => {
-    kit.cylinder(at, z + high + 0.07, z + high + 0.16, r * 1.7, r * 0.3, { sides: 8, skin: "plain/iron" });
+    if (cap) kit.cylinder(at, z + high + 0.07, z + high + 0.16, r * 1.7, r * 0.3, { sides: 8, skin: "plain/iron" });
     kit.box([at[0] - 0.2, at[1] - 0.2, z - 0.05], [at[0] + 0.2, at[1] + 0.2, z + 0.06], "tinroof/tin");
   });
 }
@@ -183,12 +183,18 @@ function porch(kit, [l, f, r, b], { d, w, high, roofed, cover }) {
 
 // ---- Kikisoblu's last cabin, built for her in 1891. The frame is that of the town: v runs
 // north, up the coast. The front is the porch on the south, as La Roche took it ("Queen
-// Angeline & Her Palace", No. 99); the back, with the chimney and the bean rows, is from an
-// unsigned view on the same page. The plan is cabin 24 of the map of 1893. Measured in the
-// panorama: the eave. From the two views by proportion: the pitch, the porch, the door, the
-// window, the chimney, the fence, the stump and the privy. Guessed: the east wall, and how
-// far the ground falls under the west one.
-const W = 1.7, S = -2.05, N = 2.1, EAVE = 2.12, PITCH = 1.42;
+// Angeline & Her Palace", No. 99, photograph DB); the back, with the chimney and the bean rows,
+// is from an unsigned view on the same page. The plan is cabin 24 of the map of 1893.
+// seattle/fits/fit_kikisoblu.py measures the eave, the pitch, the porch, the fence, the stump and
+// the shed in DB. By proportion: the door, the window, the chimney. Guessed: the east wall.
+const W = 1.7, S = -2.05, N = 2.1, EAVE = 2.17, PITCH = 1.58, DECK = -0.23, RIM = S - 1;
+// The stump beside both cabins, from the middle of the last one.
+const STUMP = [0.95, -4.6];
+function stump(kit, [u, v]) {
+  const g = kit.ground(u, v);
+  kit.lathe([u, v], [[0.6, g - 0.3], [0.42, g + 0.2], [0.33, g + 0.6], [0.3, g + 1.26], [0.27, g + 1.32], [0, g + 1.26]], { sides: 11, skin: "boards/pile" });
+  kit.solid(u - 0.4, v - 0.4, u + 0.4, v + 0.4);
+}
 register("kikisoblu-1891", (kit) => {
   const g = (u, v) => kit.ground(u, v), side = { on: "clapboard", paint: "weathered", trim: "weathered", corners: true, bays: 0, foot: "boards", lit: 1 };
   const plain = kit.facade(side), a = [-W, S], b = [W, S], c = [W, N], e = [-W, N];
@@ -198,67 +204,67 @@ register("kikisoblu-1891", (kit) => {
   kit.wall(e, a, EAVE, kit.facade({ ...side, bays: 1, window: "cottage" }), { foot: -0.2 });
   // Upright boards close the space below the west wall.
   kit.wall([-W + 0.04, N], [-W + 0.04, S], 0.02, kit.facade({ ...side, on: "boards", corners: false }));
-  kit.gable([-W, S, W, N], EAVE, PITCH, { along: "v", over: 0.22, ends: [0.14, 0.18], skin: "roof/shingle", trim: "weathered", deep: 0.12 });
+  kit.gable([-W, S, W, N], EAVE, PITCH, { along: "v", over: 0.17, ends: [0.14, 0.18], skin: "roof/shingle", trim: "weathered", deep: 0.12 });
   // The chimney stands outside the north gable, on a foot that narrows in steps.
   const brick = "brick/darkbrick";
   [[0.95, -0.6, 0.55], [0.8, 0.55, 0.68], [0.66, 0.68, 0.81], [0.52, 0.81, 0.94], [0.42, 0.94, 1.07]].forEach(([h, z0, z1], i) => kit.box([-h, N, i ? z0 : g(0, N + 0.4) - 0.3], [h, N + (i < 2 ? 0.62 : 0.55), z1], brick));
   kit.box([-0.33, N, 1.07], [0.33, N + 0.52, EAVE + PITCH + 0.72], brick);
   kit.box([-0.39, N - 0.04, EAVE + PITCH + 0.52], [0.39, N + 0.58, EAVE + PITCH + 0.66], brick);
-  stovepipe(kit, [-0.62, 0.75], EAVE + PITCH * 0.62, 0.72, 0.13);
+  stovepipe(kit, [-0.42, -0.05], EAVE + PITCH * 0.72, 0.8, 0.11, false);
   // The porch: a floor on a beam, four posts and a thin roof of boards.
-  kit.box([-W, S - 1.05, -0.2], [W, S, -0.05], "deck/plank", { under: true });
-  for (const u of [-W + 0.07, W - 0.07]) kit.post([u, S - 0.98], g(u, S - 0.98) - 0.3, 1.86, 0.11, post);
-  kit.lean([-W - 0.12, S - 1.05, W + 0.12, S], 1.86, 2.2, { up: "back", over: 0.16, skin: "deck/weathered", trim: "weathered", deep: 0.05 });
-  kit.solid(-W, S - 1.1, W, S);
+  kit.box([-W, S - 0.95, DECK - 0.16], [W, S, DECK], "deck/plank", { under: true });
+  for (const u of [-W + 0.07, W - 0.07]) kit.post([u, S - 0.88], g(u, S - 0.88) - 0.3, 1.76, 0.11, post);
+  kit.lean([-W - 0.12, S - 0.95, W + 0.12, S], 1.76, 2.18, { up: "back", over: 0.16, skin: "deck/weathered", trim: "weathered", deep: 0.05 });
+  kit.solid(-W, S - 1, W, S);
   // The privy, or a woodshed: boards, its high side to the front.
-  const [x, y] = [4.6, -3.4], at = kit.ground(x, y) + 0.05;
-  kit.at({ at: [x, y], z: at, turn: -14 }, () => {
-    room(kit, [-0.85, -0.6, 0.85, 0.6], { high: 1.42, rise: 0.45, roof: "lean", up: "front", skin: { on: "boards", paint: "weathered", bays: 0 }, cover: "roof/shingle", trim: "weathered", over: 0.1, boards: true });
+  const [x, y] = [4.5, -4.25], at = kit.ground(x, y) + 0.05;
+  kit.at({ at: [x, y], z: at, turn: -33 }, () => {
+    room(kit, [-0.7, -0.7, 0.7, 0.7], { high: 1.48, rise: 0.35, roof: "lean", up: "front", skin: { on: "boards", paint: "weathered", bays: 0 }, cover: "roof/shingle", trim: "weathered", over: 0.1, boards: true });
     kit.fine(() => {
-      const p = kit.onWall([-0.85, -0.6], [0.85, -0.6]);
-      kit.bar(p, 0.72, 1.42, 0.06, 1.7, 0.03, "boards/weathered");
-      for (const h of [0.35, 1.35]) kit.bar(p, 0.74, 1.02, h, h + 0.05, 0.05, "plain/iron");
-      kit.bar(p, 1.3, 1.38, 0.85, 0.98, 0.06, "plain/iron");
+      const p = kit.onWall([-0.7, -0.7], [0.7, -0.7]);
+      kit.bar(p, 0.55, 1.2, 0.06, 1.7, 0.03, "boards/weathered");
+      for (const h of [0.35, 1.35]) kit.bar(p, 0.57, 0.85, h, h + 0.05, 0.05, "plain/iron");
+      kit.bar(p, 1.1, 1.17, 0.85, 0.98, 0.06, "plain/iron");
     });
   });
   kit.solid(x - 0.9, y - 0.8, x + 0.9, y + 0.8);
   // The stump that Haynes shows beside her older cabin and La Roche before the new one.
-  const [p, q] = STUMP, root = g(p, q);
-  kit.lathe([p, q], [[0.78, root - 0.3], [0.56, root + 0.16], [0.46, root + 0.5], [0.43, root + 1.02], [0.4, root + 1.08], [0, root + 1.02]], { sides: 11, skin: "boards/pile" });
-  kit.solid(p - 0.5, q - 0.5, p + 0.5, q + 0.5);
+  stump(kit, STUMP);
 
   kit.fine(() => {
     const front = kit.onWall(a, b);
     // The door of planks at the left with its casing.
-    kit.bar(front, 0.42, 1.36, -0.03, 1.94, 0.04, grey, { under: false });
-    kit.bar(front, 0.5, 1.28, 0, 1.86, 0.055, "boards/weathered", { ends: false, top: false, under: false });
-    kit.bar(front, 1.16, 1.22, 0.9, 1.0, 0.1, "plain/iron");
+    kit.bar(front, 0.42, 1.36, DECK, 1.8, 0.04, grey, { under: false });
+    kit.bar(front, 0.5, 1.28, DECK + 0.03, 1.72, 0.055, "boards/weathered", { ends: false, top: false, under: false });
+    kit.bar(front, 1.16, 1.22, 0.72, 0.82, 0.1, "plain/iron");
     // A trough under the west eave.
-    kit.beam([-W - 0.3, S - 0.2, EAVE - 0.12], [-W - 0.3, N + 0.15, EAVE - 0.05], 0.13, 0.1, post);
-    // The slats before the porch begin beside the door and run on past the corner.
-    const rim = S - 1.1, slats = (x0, x1, z) => { for (let u = x0; u < x1; u += 0.165) kit.beam([u, rim - 0.03, z(u)], [u, rim - 0.03, z(u) + 1.12 + 0.05 * Math.sin(u * 9)], 0.115, 0.025, kit.chance(0.2) ? "timber/plank" : grey); };
-    const run = (u) => -0.12 + 0.05 * (u + 0.45);
-    slats(-0.45, 3.35, run);
-    kit.beam([-0.5, rim - 0.06, run(-0.5) + 0.62], [3.35, rim - 0.06, run(3.35) + 0.84], 0.03, 0.12, post);
-    kit.beam([-0.5, rim, run(-0.5) + 0.05], [1.75, rim, run(1.75) - 0.02], 0.06, 0.3, post);
-    for (const u of [-0.42, 1.72, 3.3]) kit.post([u, rim + 0.05], g(u, rim) - 0.3, run(u) + 1.05, 0.12, post);
+    kit.beam([-W - 0.2, S - 0.14, EAVE - 0.16], [-W - 0.2, N + 0.15, EAVE - 0.12], 0.13, 0.1, post);
+    // The slats before the porch begin beside the door and run on past the corner, rising a little.
+    const line = (u, pts) => { let k = 1; while (k < pts.length - 1 && u > pts[k][0]) k++; const [[a0, z0], [a1, z1]] = [pts[k - 1], pts[k]]; return z0 + ((u - a0) * (z1 - z0)) / (a1 - a0); };
+    const foot = (u) => line(u, [[-0.8, -0.54], [0.81, -0.31], [3.5, -0.19]]), head = (u) => line(u, [[-0.8, 0.78], [0.84, 1.12], [3.77, 1.36]]);
+    for (let u = -0.8; u < 3.7; u += 0.165) kit.beam([u, RIM - 0.03, foot(u)], [u, RIM - 0.03, head(u) + 0.03 * Math.sin(u * 9)], 0.115, 0.025, kit.chance(0.2) ? "timber/plank" : grey);
+    kit.beam([-0.9, RIM - 0.06, 0.33], [0.83, RIM - 0.06, 0.62], 0.03, 0.13, post);
+    kit.beam([0.83, RIM - 0.06, 0.62], [3.8, RIM - 0.06, 0.92], 0.03, 0.13, post);
+    kit.beam([-0.6, RIM, -0.62], [1.72, RIM, -0.42], 0.06, 0.3, post);
+    for (const u of [-0.75, 1.0, 1.72, 3.65]) kit.post([u, RIM + 0.05], g(u, RIM) - 0.3, head(u) - 0.1, 0.12, post);
     // The gangway of loose planks up to the door, with a handrail and more slats on its west.
-    const top = [-1.05, rim], foot = [-1.75, rim - 2.9], zt = -0.1, zf = g(...foot) + 0.08, l = 2.98, way = [(foot[0] - top[0]) / l, (foot[1] - top[1]) / l], out = [way[1], -way[0]];
+    const top = [-1.35, RIM], low = [-2.2, RIM - 1.6], zt = -0.48, zf = g(...low) + 0.08, l = Math.hypot(low[0] - top[0], low[1] - top[1]), way = [(low[0] - top[0]) / l, (low[1] - top[1]) / l], out = [way[1], -way[0]];
     const on = (x, o, z = 0) => [top[0] + way[0] * x + out[0] * o, top[1] + way[1] * x + out[1] * o, zt + ((zf - zt) * x) / l + z];
     for (const o of [-0.42, 0.42]) kit.beam(on(0, o, -0.1), on(l, o, -0.1), 0.1, 0.14, post);
     for (let s = 0.12; s < l; s += 0.24) { const k = kit.between(-0.08, 0.08); kit.beam(on(s, -0.6 + k, 0.01), on(s, 0.6 + k, 0.01 + kit.between(-0.02, 0.03)), 0.21, 0.04, kit.pick(["timber/weathered", "timber/plank", "timber/canvas"])); }
-    kit.beam(on(0, 0.66, 0.92), on(l, 0.66, 0.8), 0.05, 0.11, post);
-    for (const s of [0.05, l / 2, l - 0.05]) { const c = on(s, 0.66); kit.post(c.slice(0, 2), g(c[0], c[1]) - 0.3, c[2] + 0.9, 0.09, post); }
+    kit.beam(on(0, 0.66, 0.88), on(l, 0.66, 0.8), 0.05, 0.11, post);
+    for (const s of [0.05, l / 2, l - 0.05]) { const c = on(s, 0.66); kit.post(c.slice(0, 2), g(c[0], c[1]) - 0.3, c[2] + 0.86, 0.09, post); }
     for (let s = 0.1; s < l; s += 0.24) { const c = on(s, 0.72); kit.beam([c[0], c[1], c[2] - 0.35], [c[0], c[1], c[2] + 0.98 + 0.06 * Math.sin(s * 11)], 0.03, 0.12, grey); }
-    // A long log and what is left of the older cabin, along the front.
-    const log = [[-1.0, rim - 2.2], [3.4, rim - 2.5]];
-    kit.beam([...log[0], g(...log[0]) + 0.16], [...log[1], g(...log[1]) + 0.16], 0.42, 0.34, "log/weathered");
-    scraps(kit, [2.6, rim - 2.0], 9, 2.4, 1.6);
-    scraps(kit, [5.4, rim - 0.6], 6, 1.2, 1.3);
-    // A boulder, a tin pail, a basket under the porch.
-    kit.lathe([4.6, rim - 1.6], [[0.42, g(4.6, rim - 1.6) - 0.1], [0.5, g(4.6, rim - 1.6) + 0.15], [0.36, g(4.6, rim - 1.6) + 0.42], [0, g(4.6, rim - 1.6) + 0.52]], { sides: 9, skin: "rubble/granite" });
-    barrel(kit, [4.05, rim - 2.0], undefined, { r: 0.14, high: 0.26, skin: "plain/tin" });
-    barrel(kit, [1.35, rim + 0.25], undefined, { r: 0.2, high: 0.36, skin: "plain/canvas" });
+    // A long timber across the front, and boards that may be what is left of the older cabin.
+    const log = [[-1.1, -4.1], [2.1, -6.9]];
+    kit.beam([...log[0], g(...log[0]) + 0.14], [...log[1], g(...log[1]) + 0.14], 0.38, 0.3, "log/weathered");
+    scraps(kit, [2.4, -5.4], 9, 2.0, 1.5);
+    scraps(kit, [5.6, -5.4], 6, 1.2, 1.3);
+    // A boulder, a tin pail, a basket at the foot of the fence.
+    const stone = [3.2, -5.75], z0 = g(...stone);
+    kit.lathe(stone, [[0.36, z0 - 0.1], [0.43, z0 + 0.13], [0.31, z0 + 0.36], [0, z0 + 0.45]], { sides: 9, skin: "rubble/granite" });
+    barrel(kit, [2.75, -6.1], undefined, { r: 0.14, high: 0.26, skin: "plain/tin" });
+    barrel(kit, [0.6, -3.5], undefined, { r: 0.2, high: 0.36, skin: "timber/weathered" });
     // Behind: a garden in boxes with posts and rails for its netting.
     for (const [v0, v1] of [[3.35, 4.15], [4.65, 5.45]]) for (const v of [v0, v1]) kit.beam([-1.5, v, g(-1.5, v) + 0.12], [2.0, v, g(2.0, v) + 0.12], 0.05, 0.3, post);
     for (const [v0, v1] of [[3.35, 4.15], [4.65, 5.45]]) kit.plane([[-1.5, v0, g(-1.5, v0) + 0.2], [2.0, v0, g(2.0, v0) + 0.2], [2.0, v1, g(2.0, v1) + 0.2], [-1.5, v1, g(-1.5, v1) + 0.2]], "coal/pile");
@@ -272,40 +278,36 @@ register("kikisoblu-1891", (kit) => {
     });
   });
 });
-export const STUMP = [2.0, -4.15]; // from the middle of the last cabin
 
 // ---- Her cabin before that, as F. Jay Haynes photographed it in 1890, looking northwest.
 // Split boards set upright, more of them nailed aslant over the gable, a steep roof of cedar
-// shakes in five courses, no window, and a doorway without a door on the side of the bay.
-// It stood just south of the later one. Its size is taken from the doorway and the barrels.
+// shakes in five courses, no window, and a doorway without a door at the right end of its front.
+// fit_kikisoblu.py has its size, turn and place from the photograph (DC) and from the stump.
 register("kikisoblu-1890", (kit, record, { q: { w, d } }) => {
-  const l = -w / 2, r = w / 2, f = -d / 2, b = d / 2, high = 1.78, rise = 1.75;
-  const wall = kit.facade({ on: "boards", paint: "weathered", trim: "weathered", bays: 0, foot: "boards" }), door = [l + 0.75, l + 1.45];
+  const l = -w / 2, r = w / 2, f = -d / 2, b = d / 2, high = 1.85, rise = 1.79;
+  const wall = kit.facade({ on: "boards", paint: "weathered", trim: "weathered", bays: 0, foot: "boards" }), door = [r - 0.98, r - 0.15];
   // The front in three parts, so that the doorway is open.
   kit.wall([l, f], [door[0], f], high, wall);
   kit.wall([door[1], f], [r, f], high, wall);
-  kit.wall([door[0], f], [door[1], f], high - 1.62, wall, { from: 1.62 });
-  kit.plane([[door[0], f + 0.12, -0.1], [door[1], f + 0.12, -0.1], [door[1], f + 0.12, 1.66], [door[0], f + 0.12, 1.66]], dark);
+  kit.wall([door[0], f], [door[1], f], high - 1.56, wall, { from: 1.56 });
+  kit.plane([[door[0], f + 0.12, -0.1], [door[1], f + 0.12, -0.1], [door[1], f + 0.12, 1.6], [door[0], f + 0.12, 1.6]], dark);
   kit.wall([r, f], [r, b], high, wall, { gable: rise });
   kit.wall([r, b], [l, b], high, wall);
   kit.wall([l, b], [l, f], high, wall, { gable: rise });
   // Shakes: five courses a side, each lying on the one below.
-  const courses = 5, out = 0.28;
+  const courses = 5, out = 0.06, el = l - 0.4, er = r + 0.29;
   for (const s of [-1, 1]) for (let i = 0; i < courses; i++) {
     const at = (k) => [s * ((d / 2 + out) * (1 - k / courses)), high + rise * (k / courses) - (out * rise * 2) / d * (1 - k / courses)], [v0, z0] = at(i), [v1, z1] = at(i + 1), lift = 0.05;
-    const p = [[l - 0.16, v0, z0 + lift], [r + 0.2, v0, z0 + lift], [r + 0.2, v1, z1 + 0.015], [l - 0.16, v1, z1 + 0.015]];
+    const p = [[el, v0, z0 + lift], [er, v0, z0 + lift], [er, v1, z1 + 0.015], [el, v1, z1 + 0.015]];
     kit.plane(s < 0 ? p : p.reverse(), "boards/weathered");
-    kit.plane(s < 0 ? [[l - 0.16, v0, z0], [r + 0.2, v0, z0], [r + 0.2, v0, z0 + lift], [l - 0.16, v0, z0 + lift]] : [[r + 0.2, v0, z0], [l - 0.16, v0, z0], [l - 0.16, v0, z0 + lift], [r + 0.2, v0, z0 + lift]], grey);
+    kit.plane(s < 0 ? [[el, v0, z0], [er, v0, z0], [er, v0, z0 + lift], [el, v0, z0 + lift]] : [[er, v0, z0], [el, v0, z0], [el, v0, z0 + lift], [er, v0, z0 + lift]], grey);
     // The underside, where the roof reaches out.
-    kit.plane((s < 0 ? [[l - 0.16, v0, z0], [l - 0.16, v1, z1], [r + 0.2, v1, z1], [r + 0.2, v0, z0]] : [[r + 0.2, v0, z0], [r + 0.2, v1, z1], [l - 0.16, v1, z1], [l - 0.16, v0, z0]]), "boards/pile");
+    kit.plane((s < 0 ? [[el, v0, z0], [el, v1, z1], [er, v1, z1], [er, v0, z0]] : [[er, v0, z0], [er, v1, z1], [el, v1, z1], [el, v0, z0]]), "boards/pile");
   }
-  // The stump at the corner uphill.
-  const c = [r + 1.15, b - 0.2], g = kit.ground(...c);
-  kit.lathe(c, [[0.78, g - 0.3], [0.56, g + 0.16], [0.46, g + 0.5], [0.43, g + 1.02], [0.4, g + 1.08], [0, g + 1.02]], { sides: 11, skin: "boards/pile" });
-  kit.solid(c[0] - 0.5, c[1] - 0.5, c[0] + 0.5, c[1] + 0.5);
+  stump(kit, [-1.1, 4.8]);
   kit.fine(() => {
     // Uneven ends of the shakes and the seams between them.
-    for (const s of [-1, 1]) for (let i = 0; i < courses; i++) for (let u = l - 0.1; u < r + 0.15; u += kit.between(0.16, 0.24)) {
+    for (const s of [-1, 1]) for (let i = 0; i < courses; i++) for (let u = el + 0.06; u < er - 0.05; u += kit.between(0.16, 0.24)) {
       const v = s * ((d / 2 + out) * (1 - i / courses)), z = high + rise * (i / courses) - ((out * rise * 2) / d) * (1 - i / courses), k = kit.between(0.03, 0.12), t = 0.5 * (d / 2 + out) / courses;
       kit.beam([u, v - 0 + s * k, z - (k * rise * 2) / d + 0.055], [u, v - s * t, z + (t * rise * 2) / d + 0.05], kit.between(0.11, 0.17), 0.02, kit.pick([grey, "plain/weathered", "timber/weathered"]));
     }
@@ -321,11 +323,11 @@ register("kikisoblu-1890", (kit, record, { q: { w, d } }) => {
     for (let x = 0.05; x < w - 0.1; x += kit.between(0.17, 0.3)) if (x < door[0] - l - 0.12 || x > door[1] - l + 0.02) kit.bar(p, x, x + kit.between(0.09, 0.15), -0.1, high - kit.between(0.02, 0.2), kit.between(0.015, 0.035), kit.pick([grey, "timber/weathered", "timber/plank"]), { under: false });
     kit.bar(p, 0, w, high - 0.16, high + 0.02, 0.05, post);
     // The step, two barrels, a tub, firewood and the heap of boards.
-    const s = [(door[0] + door[1]) / 2, f - 0.45], z = kit.ground(...s);
+    const s = [door[0] - 0.1, f - 0.5], z = kit.ground(...s);
     kit.box([s[0] - 0.4, s[1] - 0.22, z], [s[0] + 0.4, s[1] + 0.22, z + 0.2], "deck/weathered");
-    barrel(kit, [l + 0.42, f - 0.36], undefined, { full: true });
-    barrel(kit, [l + 0.05, f - 0.3]);
-    barrel(kit, [l + 0.35, f - 0.36], kit.ground(l + 0.35, f - 0.36) + 0.8, { r: 0.2, high: 0.26, skin: "plain/tin" });
+    barrel(kit, [l + 1.05, f - 0.36], undefined, { full: true });
+    barrel(kit, [l + 0.5, f - 0.3]);
+    barrel(kit, [l + 1.0, f - 0.36], kit.ground(l + 1.0, f - 0.36) + 0.8, { r: 0.2, high: 0.26, skin: "plain/tin" });
     barrel(kit, [r + 0.42, b - 0.65], undefined, { r: 0.3, high: 0.55 });
     scraps(kit, [r + 1.0, f + 0.3], 12, 1.4, 2.4);
     firewood(kit, r + 0.25, r + 1.2, f + 0.9, 0.35);

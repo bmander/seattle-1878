@@ -124,9 +124,12 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | CY · Denny Hill · Third Avenue, about 1903 | 1903 | 1906.5 | 1893.4 | The library says about 1895. But rails run up Third Avenue above Pine Street, and Dorpat writes that this line was built for the Washington Hotel, which opened in 1903. |
 | CZ · Court house hill · the business streets and the bay | 1891.4 | 1892.95 | 1891.6 | The court house opened in June 1891, and the Seattle Theatre of 1892 is missing. |
 | DA · Court house hill · north to the Rainier Hotel and the school | 1891.4 | 1892.7 | 1891.6 | The court house opened in June 1891, and Plymouth Church has no tower. |
+| DB · Kikisoblu at home · the cabin of 1891 | 1891 | 1896.42 | 1893.3 | The cabin was built in 1891, and she died in 1896; trees coming into leaf. The year is a guess. |
+| DC · Kikisoblu at home · the older cabin | 1890 | 1890.99 | 1890.5 | The visit of F. Jay Haynes in 1890. |
+| DD · From the bay · the hillside of cabins | 1893.6 | 1905 | 1893.4 | The Ripley of the map of 1893 is the Hotel York by now. |
 
 **Weak dates.** BD, BF and BG, BE, BK, BL, BM (1865 or 1868), BU, BV and CB, BW, CR and CT: the year within the range is a guess. CZ and DA are set to the summer of 1891, soon after the court house opened. Viewfinder has June 1892 without a source. CD, CF and CJ rest on captions.
 
-**After the walk.** BQ is probably, and CY certainly, later than 1893. They open the last year of the walk, and no building was dated by them.
+**After the walk.** BQ is probably, and CY and DD certainly, later than 1893. They open the last year of the walk, and no building was dated by them.
 
 **Where the captions disagree.** CC is 1885 at the library, but the hospital tower of 1887 stands. CI is lettered 1884, but has the horse cars of September 1884 and leaves on the trees. CL is about 1886 for Dorpat, with the same tower. CQ is called 1891 in Viewfinder, but the dock burned in 1889. CS is 1885 for Prosch, and another print is lettered 4 July 1887.

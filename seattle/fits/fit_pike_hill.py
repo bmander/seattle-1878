@@ -30,8 +30,8 @@ RAILROAD = -470, 340, -52., 3400
 
 # Where the ground can be seen: x on the map of 1893, then the pixel.
 GROUND = {
-    'below cabin 25': (-424, 4950, 2600), 'cabin 27': (-427, 5300, 2525),
-    'cabin 28': (-434, 5770, 2590), 'cabin 29': (-440, 6300, 2815), 'porch of 29': (-444, 6350, 2990),
+    'below cabin 25': (-424, 4950, 2600), 
+    'below cabin 28': (-437, 5750, 2700), 'cabin 29': (-440, 6300, 2815), 'porch of 29': (-444, 6350, 2990),
     'cabin 30': (-430, 6600, 2735), 'cabin 34': (-428, 6850, 2745), 'below cabin 32': (-425, 7250, 2950),
     'carpenter shop': (-452, 7000, 3200), 'foot of its stairs': (-458, 6650, 3190),
     'cabin 11, whitewashed': (-459, 1650, 2690), 'cabin 10': (-454, 1100, 2535), 'cabin 13': (-454, 2240, 2675),
@@ -46,10 +46,13 @@ GROUND = {
     'tall house, foot': (-372, 4950, 1900), 'terrace of cabin 10': (-383, 700, 1850), 'bank by the street': (-392, 200, 1900),
     'Miles House': (-343, 1500, 1440), 'below the boarding house': (-350, 4000, 1500),
 }
-# What the picture does not show. The roof of the packing house hides the foot of cabin 24,
+# What the picture does not show. The roof of the packing house hides the feet of cabins 24 and 27,
 # so its ground is no higher than -41.7. Lines of the hill as the map of 1893 draws them, at heights
 # of their neighbours above, and the old ground where the new must meet it.
 GUESSED = [
+    # From the portraits of Kikisoblu by La Roche and Haynes, see fit_kikisoblu.py: where La Roche stood,
+    # the foot of the stump, the shed, the older cabin, and the ground on the way to Haynes's camera.
+    [-435.3, 357.4, -43.2], [-431.1, 361.9, -43.0], [-427.9, 361.6, -42.5], [-430.8, 356.6, -42.95], [-428.0, 353.3, -42.95], [-424.5, 350.4, -42.95], [-420.8, 347.4, -42.95], [-426, 344, -42.9],
     [-478, 436, -46.0], [-473, 411, -47.0], [-458, 379, -46.0], [-456, 366, -46.6], [-452, 352, -46.6], [-441, 330, -47.6],   # upper line of the bank
     [-486, 437, -52.4], [-484, 413, -52.6], [-476, 392, -52.6], [-469, 379, -52.6], [-465, 366, -52.6], [-460, 352, -52.6], [-455, 340, -52.4],  # its lower line
     [-435, 365, -42.4], [-446, 366, -44.0], [-446, 380, -42.2], [-440, 400, -40.9], [-430, 405, -39.4], [-440, 425, -40.4], [-440, 440, -40.0], [-460, 440, -43.0],
@@ -116,7 +119,7 @@ def main():
         print(f'{name:28s}', *seen[-1])
     # Land beside and under West Street, just below its planks.
     street = [[x, y, round(float(np.interp(y, *STREET))-d, 1)] for y in (270, 290, 312, 345, 370, 395, 420, 440, 465, 480)
-              for x, d in ((-396, .3), (-405, .7 if y > 330 else .3), (-414, 1.5 if y > 330 else .3))]
+              for x, d in ((-396, .3), (-405, .7 if y > 330 else .3), (-414, 3.2 if 335 < y < 360 else 1.5 if y > 330 else .3))]
     spots = []
     for s in seen+street+GUESSED+OLD:
         # Two readings of one place would make a crease.
