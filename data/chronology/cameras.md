@@ -14,7 +14,7 @@ Many bounds rest on buildings. `chronology/seen.json` lists, for each photograph
 | F · Peterson · From the wharf | 1878.4 | 1878.75 | 1878.42 | Lettered 1878; the survey sets June 1. |
 | G · The Elephant Store | 1878 | 1878.42 | 1878.3 | Captions of 1878; the tall stores of the print of 1878 are not built. |
 | H · North from Mill Street | 1878.42 | 1883.5 | 1879.5 | Later than G. The shops on the ground of the brick market of 1884 stand. |
-| I · Occidental Grocery | 1871 | 1884.5 | 1879 | Thin evidence; agrees with E, K and L. |
+| I · Occidental Grocery | 1877.5 | 1884.6 | 1883 | The stair in the alley is gone, which E still has, and No. 17 of the map of 1884 is built. Dorpat judges about 1883 from the brick. |
 | J · Occidental Hotel | 1881.73 | 1881.75 | 1881.74 | The Garfield memorial of September 27, 1881. |
 | K · Mill Street east | 1874.9 | 1883.9 | 1878 | The brick corner store stands, which AI of 1875 or later lacks, and the wooden Occidental Hotel. |
 | L · Mill Street west | 1874.9 | 1879.57 | 1876.5 | The brick corner store stands, which AI of 1875 or later lacks. The lettered 1874 is wrong; an album copy has 1876. |
@@ -127,6 +127,7 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | DB · Kikisoblu at home · the cabin of 1891 | 1891 | 1896.42 | 1893.3 | The cabin was built in 1891, and she died in 1896; trees coming into leaf. The year is a guess. |
 | DC · Kikisoblu at home · the older cabin | 1890 | 1890.99 | 1890.5 | The visit of F. Jay Haynes in 1890. |
 | DD · From the bay · the hillside of cabins | 1893.6 | 1905 | 1893.4 | The Ripley of the map of 1893 is the Hotel York by now. |
+| DE · Kellogg’s drug store and the gallery of Sammis | 1864.5 | 1867 | 1865.5 | The Gazette of 1865 has the gallery as new. |
 
 **Weak dates.** BD, BF and BG, BE, BK, BL, BM (1865 or 1868), BU, BV and CB, BW, CR and CT: the year within the range is a guess. CZ and DA are set to the summer of 1891, soon after the court house opened. Viewfinder has June 1892 without a source. CD, CF and CJ rest on captions.
 

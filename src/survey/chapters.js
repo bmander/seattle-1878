@@ -36,6 +36,7 @@ export const titles = {
   "yesler-mill-and-wharf": "The mill and Yesler’s wharf",
   "pioneer-place": "Pioneer Place and the commercial district",
   "mill-street-south": "Pioneer Place | Mill Street south side",
+  "occidental-grocery": "Pioneer Place | The Occidental Grocery and the gallery of Sammis",
   "mill-street-commercial": "Mill Street toward Commercial",
   "mill-early-gables": "Two earlier gables near Mill",
   "mill-capped-gable": "The capped gable and its yard",
@@ -97,8 +98,9 @@ export function chapters(site) {
   if (["S434","S435","S436","S437","S438"].includes(id)) add("schoolhouse-roofs");
   if (district === "Commercial Street" || ["S104","S105","S384"].includes(id))
     add("commercial-street","commercial-road-surfaces");
-  if (["S095","S098","S104","S144","S145","S146","S147","S148","S149","S387","S388","S389","S390"].includes(id))
+  if (["S095","S098","S104","S144","S146","S147","S148","S149","S387","S388","S389","S390"].includes(id))
     add("mill-street-south","mill-street-commercial");
+  if (["S095","S098","S144","S146","S387","S388","S389"].includes(id)) add("occidental-grocery");
   if (district === "Mill & Commercial") add("pioneer-place");
   if (["S382","S383","S384","S385","S381"].includes(id)) add("commercial-first-studies");
   if (["P01","P02"].includes(id)) add("mill-early-gables","mill-capped-gable");

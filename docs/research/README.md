@@ -62,6 +62,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 
 - [Pioneer Place and the commercial district](pioneer-place.md)
 - [Pioneer Place | Mill Street south side](mill-street-south.md)
+- [Pioneer Place | The Occidental Grocery and the gallery of Sammis](occidental-grocery.md)
 - [Mill Street toward Commercial](mill-street-commercial.md)
 - [Two earlier gables near Mill](mill-early-gables.md)
 - [The capped gable and its yard](mill-capped-gable.md)

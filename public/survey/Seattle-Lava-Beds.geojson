@@ -1880,24 +1880,24 @@
      [
       [
        [
-        -122.33346909,
-        47.60151353
+        -122.33335263,
+        47.60161689
        ],
        [
-        -122.33332756,
-        47.60151627
+        -122.33347039,
+        47.60161609
        ],
        [
-        -122.33333195,
-        47.60162011
+        -122.33346795,
+        47.60145096
        ],
        [
-        -122.33347347,
-        47.60161737
+        -122.33335019,
+        47.60145176
        ],
        [
-        -122.33346909,
-        47.60151353
+        -122.33335263,
+        47.60161689
        ]
       ]
      ]
@@ -1910,7 +1910,7 @@
     "stage": "control",
     "control_ids": "JOLQK6ZVQULXI ZHKXBON4IZT62 Y4E2OZKTY2A3W QJYIIX263SUQA SVJLKXHGJYG24",
     "views": "A E I K P",
-    "notes": "The hip roof, gallery, upstairs door, unequal sashes and glazed shopfront follow I. The side sign refers to carpentry and jobbing. Exact joinery and layout beyond the corner are inferred.",
+    "notes": "Kellogg's drug store and the gallery of E. M. Sammis in 1865. The walls, the hipped block, its openings and its first chimney are measured from DE and I together. The balcony, the shopfront and the second chimney follow I, the open stair and the wing behind follow E. The depth is that of the lots of 1884. The back wall and the inside of the shopfront are guesses.",
     "source": ""
    }
   },
@@ -6988,24 +6988,24 @@
      [
       [
        [
-        -122.33324279,
-        47.60161882
+        -122.33327009,
+        47.60161629
        ],
        [
-        -122.33332246,
-        47.60161882
+        -122.33333999,
+        47.60161629
        ],
        [
-        -122.33332246,
-        47.60152348
+        -122.33333999,
+        47.60150026
        ],
        [
-        -122.33324279,
-        47.60152348
+        -122.33327009,
+        47.60150026
        ],
        [
-        -122.33324279,
-        47.60161882
+        -122.33327009,
+        47.60161629
        ]
       ]
      ]
@@ -7018,7 +7018,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "I K",
-    "notes": "The taller false front immediately east of the grocery in I. Two upper windows are visible. K shows the row at an oblique angle. The assumed wall line sets the scale. Depth and survival to 1878 are uncertain.",
+    "notes": "The taller false front immediately east of the grocery in I. Two upper windows are visible. K shows the row at an oblique angle. Its walls in I agree with lot 20 of 1884, which gives the depth. Whether it stood in 1878 is not sure.",
     "source": "https://viewfinder.bmander.com/world?sta=4YFERV3576Q52&focus=EC4PHACMIYORQ"
    }
   },
@@ -7031,24 +7031,24 @@
      [
       [
        [
-        -122.33315671,
-        47.60161882
+        -122.33320054,
+        47.60161906
        ],
        [
-        -122.3332386,
-        47.60161882
+        -122.33326941,
+        47.60161906
        ],
        [
-        -122.3332386,
-        47.60154327
+        -122.33326941,
+        47.60152372
        ],
        [
-        -122.33315671,
-        47.60154327
+        -122.33320054,
+        47.60152372
        ],
        [
-        -122.33315671,
-        47.60161882
+        -122.33320054,
+        47.60161906
        ]
       ]
      ]
@@ -7061,7 +7061,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "I K",
-    "notes": "The shorter false front in I has a real-estate sign, an off-centre entrance and a divided display window. K shows the row obliquely. The proprietor, rear wall and dates of occupancy remain open.",
+    "notes": "The shorter false front in I has a real-estate sign, an off-centre entrance and a divided display window. K shows the row obliquely. Its walls in I agree with lot 21 of 1884, which gives the depth. The proprietor, the rear wall and the dates of occupancy remain open.",
     "source": "https://viewfinder.bmander.com/world?sta=4YFERV3576Q52&focus=EC4PHACMIYORQ"
    }
   },
@@ -40708,24 +40708,24 @@
      [
       [
        [
-        -122.33298281,
-        47.60141552
+        -122.33298284,
+        47.60139396
        ],
        [
-        -122.33298281,
-        47.60147488
+        -122.33298284,
+        47.60145332
        ],
        [
-        -122.33311181,
-        47.60147488
+        -122.33311185,
+        47.60145332
        ],
        [
-        -122.33311181,
-        47.60141552
+        -122.33311185,
+        47.60139396
        ],
        [
-        -122.33298281,
-        47.60141552
+        -122.33298284,
+        47.60139396
        ]
       ]
      ]

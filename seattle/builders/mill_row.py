@@ -1,22 +1,30 @@
 """Mill Street, looking across Pioneer Place. Distances in metres.
 Front.x increases to the viewer's right (west). Exterior depth is negative.
-Photo I is undated. E shows both low gables in January 1878.
+I and DE are the near photographs. fit_gallery.py measures the grocery and the
+row east of it from them and writes gallery.json. E shows both low gables and
+the stair of the grocery, a year or so before 1878.
 """
-from math import cos,sin,pi,atan2
+import json
+from math import cos,pi,sin
 from seattle.builders.residences import Front, shell
 from seattle.builders import pioneer_place as place
 from seattle.fits.fit_mill_row import solve, western_picks
+from seattle.paths import DATA
+
+G=json.loads((DATA/'gallery.json').read_text())
 
 def plans():
     fit=solve()
-    a,w,top=fit['S387']
-    b,r,h=fit['S388']
+    a,b=[(G['west'+k]+G['east'+k])/2 for k in ('20','21')]
+    w,r=[G['east'+k]-G['west'+k] for k in ('20','21')]
+    top,h=G['top20'],G['top21']
     u,v,span,eave,ridge=fit['S389']
     east,_=western_picks()
     # (front centre u,v, wall width, assumed depth, floor, cornice or eave, ridge)
     return {
-        'S387':(a,-10.60,w,10.6,-51.31,top,top-.59),
-        'S388':(b,-10.60,r,8.4,-51.19,h,h-1.02),
+        # Depths of lots 20 and 21 on the map of 1884.
+        'S387':(a,G['v20'],w,12.9,-51.4,top,top-.59),
+        'S388':(b,G['v21'],r,10.6,-51.25,h,h-1.02),
         'S389':(u,v-.265,span-.684,12.2,-51.32,eave+.122,ridge),
         'S390a':east,
         'S390b':(31.54,-10.92,6.20,8.48,-51.32,-47.16,-47.79)
@@ -64,31 +72,33 @@ def display(f,x,z,w,h,cols,lit):
     f.window(x,z+.48,w,h-.66,lit,4,16,cols,3,False)
     for j in range(cols):panel(f,x+w*((j+.5)/cols-.5),z+.055,w/cols-.036,.344)
 
-def tall_store(t,theta):
-    """S098. Retain the measured peak, stack and existing rotated footprint.
-    Three tall transomed bays and three sash are visible at left in I.
+def tall_store(t):
+    """S098, lot 22 of 1884. Peak, eaves, both chimneys, the three upper sashes and
+    the three transomed bays stand where I puts them. The depth is that of the map.
     """
-    x,y,ridge=t.CP[227]
     z=-51.08
-    a=Front(t,x+.35*sin(theta),y-.35*cos(theta),theta+pi)
-    a,b,c,d=shell(a,9.15,14.4,z,ridge-3.12,ridge,2,4)
-    # Keep the same undirected plan rotation as the original register.
-    t.footprints[-1][4]=theta
-    for j in (-1,0,1):
-        entry(a,j*2.81,z,1.68 if j else 1.42,3.58,j!=0)
-        a.window(j*2.81,z+4.51,1.19,2.24,j==1,4,16,2,3,False)
-        c.window(j*2.75,z+4.33,.94,1.93)
+    l,r=G['west22'],G['east22']
+    w,e,ridge=r-l,G['eave22'],G['ridge22']
+    a=Front(t,*place.world((l+r)/2,G['v22']),place.angle+pi)
+    a,b,c,d=shell(a,w,18.2,z,e,ridge,2,4)
+    for j,x in enumerate((-2.42,.41,3.13)):
+        entry(a,x,z,1.42 if j==1 else 1.55,3.3,j!=1)
+    for j,x in enumerate((-2.47,.18,2.74)):
+        a.window(x,-46.92,.97,2.1,j==1,4,16,2,3,False)
+        c.window(x,z+4.33,.94,1.93)
     a.start()
-    a.b(4,0,-.113,z+3.55,9.19,.231,.238)
-    a.b(16,0,-.169,z+3.77,9.24,.258,.069)
+    a.b(4,0,-.113,z+3.35,w+.04,.231,.238)
+    a.b(16,0,-.169,z+3.57,w+.09,.258,.069)
     c.door(-2.16,z)
     for k in (1,2):c.b(16,-2.16,-.02-.16*(3-k),z-.65,1.5,.32*(3-k),.65-.16*k)
+    # I shows the west wall blank as far as the ridge of the grocery.
     for f in (b,d):
-        for k in [-4.2,0,4.2]:f.window(k,z+4.45,.94,1.91)
-    # The rear chimney shows above the ridge in I. Its depth is approximate.
+        for k in [-5.6,0,5.6]:
+            if f is d or k>0:f.window(k,z+4.25,.94,1.91)
     a.start()
-    a.b(17,0,12.38,ridge-.48,.451,.553,1.08)
-    a.b(17,0,12.38,ridge+.55,.594,.657,.173)
+    for x,y,top in ((-G['chimney22_u'],G['chimney22_v'],G['chimney22_top']),(0,17.06,-39.58)):
+        a.b(17,x,y,ridge-1.2,.58,.58,top-ridge+1.2)
+        a.b(17,x,y,top-.17,.7,.7,.17)
     t.rotate()
     t.chunk()
 
@@ -106,13 +116,14 @@ def upstairs(f,w,d,z,h,r):
     # I, x=323..410. Two upper windows, a narrow east entrance, a
     # glazed display and a wider pair of leaves on the grocery side.
     a,b,c,e=false_front(f,w,d,z,h,r,1)
+    k=w/5.99
     a.start()
     a.b(4,0,-.132,z+3.16,w+.09,.289,.156)
     a.b(16,0,-.204,z+3.32,w+.11,.208,.068)
-    entry(a,-2.19,z,1.018,3.16)
-    display(a,-.43,z,1.74,3.16,3,True)
-    entry(a,1.694,z,1.918,3.16,True)
-    for x in (-1.29,1.16):a.window(x,z+3.78,.97,1.83,x<0,4,16,2,3,False)
+    entry(a,-2.19*k,z,1.018*k,3.16)
+    display(a,-.43*k,z,1.74*k,3.16,3,True)
+    entry(a,1.694*k,z,1.918*k,3.16,True)
+    for x in (-1.18,.97):a.window(x,-47.89,.77,1.46,x<0,4,16,2,3,False)
     for x in (-1.96,1.96):c.window(x,z+3.71,.82,1.41)
     a.start(1)
     a.b(16,0,-.069,z+3.62,w,.112,.067)
@@ -121,19 +132,17 @@ def upstairs(f,w,d,z,h,r):
 def office(f,w,d,z,h,r):
     # I, x=244..318. A tall blank front conceals a single-storey shop.
     a,b,c,e=false_front(f,w,d,z,h,r,24)
-    entry(a,-1.614,z,1.63,3.33,True)
-    display(a,1.184,z,2.548,3.33,3,False)
+    k=w/6.157
+    entry(a,-1.614*k,z,1.63*k,3.0,True)
+    display(a,1.184*k,z,2.548*k,3.0,3,False)
     a.start()
-    a.b(4,0,-.128,z+3.317,w+.048,.265,.189)
-    a.b(16,0,-.21,z+3.476,w+.112,.294,.086)
+    a.b(4,0,-.128,z+2.98,w+.048,.265,.189)
+    a.b(16,0,-.21,z+3.14,w+.112,.294,.086)
     # Retain the readable trade, without guessing a proprietor.
-    a.b(4,-.45,-.133,z+3.721,4.32,.217,.541)
-    a.t.bins[a.t.tile][2].append(['REAL ESTATE',*a.xy(-.45,-.255),z+3.992,'S',4.19,.485,a.a])
+    a.b(4,-.35,-.133,z+3.31,3.9,.217,.44)
+    a.t.bins[a.t.tile][2].append(['REAL ESTATE',*a.xy(-.35,-.255),z+3.53,'S',3.78,.4,a.a])
     a.start(1)
-    for s in (-1,1):
-        a.b(4,s*(w/2-.064),-.08,z+3.5,.155,.134,h-z-3.67)
-        a.b(16,s*1.46-.45,-.071,z+3.526,.085,.089,.906)
-    a.b(4,-.45,-.135,z+4.248,2.03,.13,.162)
+    for s in (-1,1):a.b(4,s*(w/2-.064),-.08,z+3.2,.155,.134,h-z-3.37)
 
 def west_gable(f,w,d,z,h,r):
     # K and E. The light-painted triangular face rises above a lean-to
@@ -248,60 +257,147 @@ def west_pair(t,plans_cache):
     a.b(4,w/2,-2.56,z+3.325,w,.073,.081)
     boards(t,27.84,40.96,-10.93,-8.31,z)
 
+def corner_awning(t):
+    """S144. The lean cover over the walk in I, on posts at its edge."""
+    l,r=G['west22']+8.95,G['east23']
+    a=Front(t,*place.world((l+r)/2,-10.3),place.angle+pi)
+    w=r-l
+    a.face(15,(-w/2-.1,-2.36,-48.15),(w/2+.1,-2.36,-48.15),(w/2+.1,0,-47.62),(-w/2-.1,0,-47.62))
+    a.face(16,(w/2+.1,-2.36,-48.17),(-w/2-.1,-2.36,-48.17),(-w/2-.1,0,-47.64),(w/2+.1,0,-47.64))
+    a.b(4,0,-2.33,-48.36,w+.2,.1,.2)
+    for x in (-w/2+.1,0,w/2-.1):
+        a.b(4,x,-2.26,-51.9,.13,.13,3.6)
+        t.place['boxes'].append([*a.xy(x,-2.26),.16,.16,a.a])
+
+DECK=-51.48        # of the grocery, see the note in grocery()
+BALCONY=-48.6
+
+def grocery_front(t):
+    turn=G['turn']+place.angle
+    c,s=cos(G['turn']),sin(G['turn'])
+    w=G['wide']/2
+    return Front(t,*place.world(G['u']+w*c,G['v']+w*s),turn+pi)
+
 def build(t):
-    # The existing grocery platform follows the skew of the measured rail.
-    l,r=t.CP[279],t.CP[280]
-    direction=atan2(r[1]-l[1],r[0]-l[0])
-    mid=(l+r)/2
-    t.place['groceryDeck']=[mid[0]+.32*sin(direction),mid[1]-.32*cos(direction),direction,-51.32]
-    for j in range(5):t.place['boxes'].append([*(l+(r-l)*j/4)[:2],.125,.125,direction])
+    a=grocery_front(t)
+    w=G['wide']
+    for s in CANOPY_POSTS:t.place['boxes'].append([*a.xy(w/2-s,-2.72),.16,.16,a.a])
+    side=a.offset(w/2,0,pi/2)
+    t.place['boxes'].append([*side.xy(3.4,-.53),6.2,1.06,side.a])
     t.place['millWalks']=[]
     plans_cache=plans()
     for key,fn in [('S387',upstairs),('S388',office),('S389',west_gable)]:
         u,v,w,d,z,h,r=plans_cache[key]
-        fn(Front(t,*place.world(u,v),place.angle+pi),w,d,z,h,r)
+        with t.owners.of(key):fn(Front(t,*place.world(u,v),place.angle+pi),w,d,z,h,r)
     west_pair(t,plans_cache)
-    boards(t,63.19,69.81,-10.64,-7.98,-51.31)
-    boards(t,69.81,77.14,-10.64,-7.98,-51.19)
-    boards(t,77.14,86.54,-10.48,-7.98,-51.08)
+    boards(t,52.2,62.0,-10.86,-7.98,DECK)
+    boards(t,62.0,67.7,-10.86,-7.98,-51.4)
+    boards(t,67.7,74.1,-10.52,-7.98,-51.25)
+    boards(t,74.1,90.0,-10.40,-7.98,-51.08)
     boards(t,40.96,47.96,-10.69,-8.31,-51.32)
+    with t.owners.of('S144'):corner_awning(t)
     t.rotate()
     t.chunk()
 
-def grocery(t,x,y,theta,z,porch,w):
-    """S095. I resolves an uneven upper sash, a balcony door and a glazed
-    shop below. The two corner and two chimney controls stay in town.py."""
-    a=Front(t,x,y,theta+pi)
-    entry(a,-4.37,z,1.09,3.21)
-    display(a,-2.45,z,2.16,3.21,3,True)
-    entry(a,.07,z,1.99,3.21,True)
-    display(a,2.17,z,1.49,3.21,2,False)
-    display(a,4.02,z,1.49,3.21,2,True)
-    # Three unequal openings on the balcony, two sashes and the dark door.
-    a.window(-3.21,porch+.32,1.15,1.57,False,4,16,1,2,False)
-    a.window(.43,porch+.32,2.07,1.57,True,4,16,3,2,False)
+# Metres east of the west corner.
+CANOPY_POSTS=(.1,3.05,5.9,8.76)
+
+def grocery(t):
+    """S095. The building of 1865 in DE, a hipped block with a gabled rear end, and the
+    wing that E shows behind it, as deep as the lot of 1884. E also has the balcony, both
+    chimneys on the block, a third on the wing and the open stair to the old studio door.
+    I shows the balcony and the shopfront from near.
+
+    The pictures put the foot of the walls at -52.0. The street of the walk lies
+    at -51.6 here, so floor and deck stand on that, half a metre high."""
+    f=grocery_front(t)
+    w,e,p,z=G['wide'],G['eave'],G['ridge'],DECK
+    d=18.36
+    o=G['over']
+    f.start()
+    f.block(0,d/2,w,d,True)
+    a,b,c,q=walls=[f,f.offset(w/2,d/2,pi/2),f.offset(0,d,pi),f.offset(-w/2,d/2,-pi/2)]
+    for j,k in enumerate(walls):
+        L=d if j%2 else w
+        k.wall(L,z,e,1,4)
+        k.eave=e
+        if j==2:continue
+        k.start()
+        k.b(4,0,-o/2,e-.16,L+2*o,o,.16)
+        k.start(1)
+        k.b(4,0,-.05,e-.42,L+.1,.1,.1)
+    c.gable(w,e,p-e,4,1)
+    X,front=w/2+o,G['front']
     a.start()
-    a.b(5,3.61,-.041,porch,1.03,.12,2.014)
-    a.b(12,3.61,-.103,porch,.94,.057,1.97,15)
+    a.face(15,(-X,-o,e),(X,-o,e),(0,front,p))
+    a.face(15,(X,-o,e),(X,d+o,e),(0,d+o,p),(0,front,p))
+    a.face(15,(-X,d+o,e),(-X,-o,e),(0,front,p),(0,d+o,p))
+    a.line(21,(0,front,p),(0,d+o,p),.05,None,5)
+    for s in (-1,1):a.line(15,(s*X,-o,e),(0,front,p),.05,None,4)
+    for s,y,wide,top in ((G['chimney_s'],G['chimney_t'],.45,G['chimney_top']),(G['second_s'],G['second_t'],.4,G['second_top']),(w/2,13.9,.42,-42.24)):
+        a.b(17,w/2-s,y,p-1,wide,wide,top-p+1)
+        a.b(17,w/2-s,y,top-.2,wide+.13,wide+.13,.2)
+    def at(k):return w/2-(G[k+'0']+G[k+'1'])/2,abs(G[k+'0']-G[k+'1'])
+    x,k=at('a');a.window(x,G['sash_sill'],k,G['sash']-G['sash_sill'],False,4,16,2,4,False)
+    x,k=at('b');a.window(x,G['studio_sill'],k,G['studio']-G['studio_sill'],True,4,16,6,4,False)
+    x,k=at('c')
+    a.start()
+    a.b(5,x,-.041,BALCONY,k+.1,.12,G['sash']-BALCONY)
+    a.b(12,x,-.103,BALCONY,k,.057,G['sash']-BALCONY-.04,15)
     a.start(1)
-    a.b(4,0,-.099,porch+1.995,w+.76,.21,.147)
-    for s in [-1,1]:
-        a.b(4,3.61+s*.536,-.121,porch,.087,.136,1.996)
-        a.b(4,s*(w/2+.252),-.072,z,.149,.14,porch+2.18-z)
-    side=a.offset(w/2+.325,0,pi/2)
-    for k in [3.61,6.74,9.79]:
-        side.window(k,porch+.33,.92,1.55,False,4,16,2,2,False)
-        if k>4:side.window(k,z+.68,1.03,1.83,False,4,16,2,3,False)
-    # Side board in I. Omit the owner's name and keep the trade.
-    side.start(1)
-    side.b(13,1.39,-.107,z+1.61,2.39,.117,.659)
-    for label,h in [('CARPENTER',2.085),('& JOBBING SHOP',1.778)]:
-        t.bins[t.tile][2].append([label,*side.xy(1.39,-.182),z+h,'S',2.33,.292,side.a])
+    a.b(4,x,-.1,G['sash'],k+.32,.18,.13)
+    for s in (-1,1):a.b(4,x+s*(k/2+.08),-.1,BALCONY,.12,.14,G['sash']-BALCONY)
+    # The shops below, west to east as I shows them through the posts.
+    for s,wide,cols,lit in ((.82,1.1,2,True),(3.3,.8,1,False),(4.5,1.24,2,True),(6.5,1.3,2,False)):
+        display(a,w/2-s,z,wide,2.45,cols,lit)
+    entry(a,w/2-2.08,z,1.3,2.5,True)
+    entry(a,w/2-7.85,z,1.15,2.5,True)
     a.start()
+    a.b(4,w/2-5.44,-.09,z,.55,.2,2.6)
+    a.b(4,0,-.07,z+2.5,w,.14,.18)
+    # The cover over the walk is the floor of the balcony.
+    a.b(22,0,-1.4,BALCONY-.16,w+.1,2.8,.16)
+    a.b(4,0,-2.78,BALCONY-.32,w+.16,.08,.26)
+    for s in (-1,1):a.b(4,s*(w/2+.05),-1.4,BALCONY-.32,.08,2.8,.26)
+    for s in CANOPY_POSTS:a.b(4,w/2-s,-2.72,z-.6,.14,.14,BALCONY-z+.45)
+    y,top=-1.55,-47.92
+    posts=[.05,1.62,3.05,3.62,6.05,7.7,w-.05]
+    for s in posts:a.b(4,w/2-s,y,BALCONY,.11,.11,top-BALCONY)
+    for h in (BALCONY+.08,top):a.b(4,0,y,h,w,.07,.08)
     for s in (-1,1):
-        for h in [.08,.843]:
-            a.b(4,s*w/2,-.722,porch+h,.068,1.45,.082)
-        a.line(4,(s*w/2,-1.446,porch+.095),(s*w/2,0,porch+.857),.041)
-        a.line(4,(s*w/2,-1.446,porch+.857),(s*w/2,0,porch+.095),.041)
+        for h in (BALCONY+.08,top):a.b(4,s*(w/2-.05),y/2,h,.07,-y,.08)
+        for h,k in ((BALCONY+.12,top),(top,BALCONY+.12)):a.line(4,(s*(w/2-.05),y,h),(s*(w/2-.05),0,k),.03,None,4)
+    a.start(1)
+    for l,r in zip(posts,posts[1:]):
+        if l==3.62:continue
+        for h,k in ((BALCONY+.12,top),(top,BALCONY+.12)):a.line(4,(w/2-l,y,h),(w/2-r,y,k),.03,None,4)
+    a.start()
+    a.b(13,w/2-4.83,y-.09,BALCONY+.08,2.5,.06,.64)
+    t.bins[t.tile][2].append(['OCCIDENTAL GROCERY',*a.xy(w/2-4.83,y-.17),BALCONY+.4,'S',2.42,.58,a.a])
+    # West wall, x south of the corner. The stair climbs from the street to the
+    # door of the old studio. Its line is that of the boards in DE, less a rail.
+    side=a.offset(w/2,0,pi/2)
+    for k in 'ef':
+        x=(G[k+'0']+G[k+'1'])/2
+        side.window(x,G['side_sill'],G[k+'1']-G[k+'0'],G['side']-G['side_sill'],k=='f',4,16,2,2,False)
+    x,k,land=(G['d0']+G['d1'])/2,G['d1']-G['d0'],-48.15
+    side.start()
+    side.b(5,x,-.041,land,k+.1,.12,G['door']-land)
+    side.b(12,x,-.103,land,k,.057,G['door']-land-.04,15)
+    side.b(4,x,-.1,G['door'],k+.3,.18,.12)
+    for s in (-1,1):side.b(4,x+s*(k/2+.07),-.1,land,.11,.14,G['door']-land)
+    side.b(22,5.53,-.53,land-.18,1.86,1.06,.18)
+    foot,head=.35,4.6
+    for y in (-.08,-1.):
+        side.line(4,(foot,y,z-.1),(head,y,land-.12),.09,None,4)
+    for x in (2.5,4.6,6.4):side.b(4,x,-1.,z-.9,.11,.11,(land if x>4 else -49.8)-z+.85)
+    side.line(4,(foot+.1,-1.,z+.95),(head,-1.,land+.85),.04,None,4)
+    side.line(4,(head,-1.,land+.85),(6.46,-1.,land+.85),.04,None,4)
+    side.line(4,(6.46,-1.,land+.85),(6.46,-.05,land+.85),.04,None,4)
+    side.start(1)
+    n=17
+    for j in range(n):side.b(22,foot+(head-foot)*(j+.5)/n,-.54,z+(land-z)*(j+1)/n-.05,.27,.94,.05)
+    c.door(1.6,z)
+    for x in (-2.2,2.2):c.window(x,z+3.8,.8,1.45,0,4,16,2,2,False)
     t.rotate()
     t.chunk()

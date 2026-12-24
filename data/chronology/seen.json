@@ -3,7 +3,8 @@
 "B": {"not yet": ["S076", "S078", "S081", "S1069", "S1900"], "note": "A scow lies on the open beach where the stores of Front Street were built."},
 "C": {"there": ["S076", "S078", "S081"], "note": "The tall stores and the tea shop on the west side."},
 "D": {"there": ["S091", "S092", "S1070", "S1071", "S1072", "S1073"], "note": "The row under one walk."},
-"E": {"there": ["S079", "S1901"], "not yet": ["S1069"], "note": "The painted side wall of the gabled store is in full view, where the next shop would hide it."},
+"E": {"there": ["S079", "S1901", "S095", "S389"], "not yet": ["S1069"], "note": "The painted side wall of the gabled store is in full view, where the next shop would hide it."},
+"I": {"there": ["LE0011", "LE0012", "S387", "S388", "S098", "S144", "S146"], "not yet": [], "note": "The line of the old stair on the west wall of the grocery. The tall front beyond the alley. Behind the corner shop is open street as far as the furniture store."},
 "G": {"there": ["S078", "S1900"], "not yet": ["S076", "S081"], "note": "The camera is in the upper room of the tea shop and looks over the low roof beside it. The street is open to view where the tall stores would stand."},
 "H": {"there": ["S2024", "S114", "S115", "S076", "S081"], "note": "The market and two shops at the left are on the ground of the Yesler-Leary building. The tall stores are beyond."},
 "J": {"there": ["S1397", "S1396", "S2000", "S1402", "S165", "S164", "S1404", "S1400", "S1399", "S1406", "S1407", "S1398", "S2021"], "note": "The houses on the hill behind the hotel."},
@@ -12,7 +13,7 @@
 "M": {"there": ["S104", "S079"], "note": "The brick store at the right, and a long roof to the left of the dark gable."},
 "N": {"there": ["S079"], "note": "The same roof as in M, to the left of the dark gable."},
 "O": {"there": ["S104", "S398"], "note": "The brick store at the far end, and the New England House with its sign."},
-"P": {"there": ["P01", "P02", "S150", "S427", "S428"], "not yet": ["S012", "S144", "S145", "S146", "S1509", "S1564", "S1565", "S1574", "S1593"], "note": "The low gables on Mill Street in the foreground. Trees are east of the hotel, and board shops along Mill Street."},
+"P": {"there": ["P01", "P02", "S150", "S427", "S428"], "not yet": ["S012", "S144", "S146", "S1509", "S1564", "S1565", "S1574", "S1593"], "note": "The low gables on Mill Street in the foreground. Trees are east of the hotel, and board shops along Mill Street."},
 "T": {"there": ["S1533", "S1547", "S1388", "S1390", "S1391", "S1392", "S1397", "S1396", "S1398", "S1402", "S164", "S1404", "S1399", "S1400", "S1406", "S1327", "S1329", "S1401", "S1880", "S1304", "S1036", "S1356", "S1013"], "gone": ["S2170"], "note": "The middle wharf has stacks of lumber and no shed at the east, and the barn stands at the end of the south wharf."},
 "U": {"there": ["LC0018", "PK0273"], "not yet": ["PK0485", "PK0501"], "note": "The low gabled houses near Third and Pike still stand."},
 "X": {"there": ["S272", "S246", "S264", "S874", "S253", "S248", "S320", "S319", "S287", "S284", "S285", "S265", "S386", "part:coal-railway-pike"], "not yet": ["S848", "S849", "S328", "S263", "S1790", "S892", "S891", "S317"], "note": "The slope below the University is open. S246 has no porch yet."},
@@ -24,7 +25,7 @@
 "AD": {"there": ["S139", "LE0004", "LE0007"], "not yet": ["S104", "S105", "S080"], "note": "A white false front and low roofs are where S080 stands later."},
 "AE": {"there": ["S382", "S383", "S501"], "note": "The edge of the house with the porch is at the right."},
 "AF": {"there": ["S163", "S382", "S383", "S501"], "note": "The house with four porch posts, and the porch of its neighbour at the right edge."},
-"AG": {"there": ["S123", "S141", "S213", "S216", "S405", "LE0001", "LE0002", "LE0003", "LE0004", "LE0005"], "not yet": ["S121", "S145", "S146", "S147", "S148", "S1574", "S1593", "S1509", "S1510", "S210", "S211", "S215", "S1036", "S1037", "S1038", "S242", "S1306", "S1307"], "note": "The street in front of the long shed is open. Behind the stable are a barn and a fenced field."},
+"AG": {"there": ["S123", "S141", "S213", "S216", "S405", "LE0001", "LE0002", "LE0003", "LE0004", "LE0005"], "not yet": ["S121", "S146", "S147", "S148", "S1574", "S1593", "S1509", "S1510", "S210", "S211", "S215", "S1036", "S1037", "S1038", "S242", "S1306", "S1307"], "note": "The street in front of the long shed is open. Behind the stable are a barn and a fenced field."},
 "AH": {"there": ["S123", "S218", "S327", "S370", "S384", "S139", "S405", "LE0002", "LE0004", "LE0007"], "note": "The belfry with four pinnacles is above the sign of the stable."},
 "AI": {"there": ["S138", "S105", "S080", "S132"], "not yet": ["S104", "S012", "S079"], "note": "The rough stone wall at the left edge. The brick corner of Mill Street is missing. The rough stone wall at the left edge. Low shops and the hillside are where the brick store was built, and a trestle is to the left of the dark gable."},
 "AJ": {"there": ["S139", "S405", "LE0004", "LE0005", "LE0007"], "not yet": ["S104", "S105", "S080", "S132", "S398", "S397"], "note": "The hill shows where the brick store of Schwabacher stands later."},
@@ -85,5 +86,6 @@
 "DA": {"there": ["LB0001", "LH0002", "LH0008", "FH0485", "FH0486", "FH0487", "FH0488"], "not yet": ["LC0008"], "note": "Only sky and low roofs are left of the Rainier Hotel, where the church tower would rise."},
 "DB": {"there": ["PH0001", "PK0168"], "not yet": [], "note": "The house at the right edge has the place of cabin 25 to about 4 degrees."},
 "DC": {"there": ["PH0002", "PK0156"], "not yet": ["PH0001"], "note": "Nothing stands behind the older cabin where the later one would rise over the stump. The tall shack at the right has the place and height of cabin 16."},
-"DD": {"there": ["PH0001", "PK0168", "PK0329", "PK0332", "PK0333"], "note": "Numbered by Ron Edge."}
+"DD": {"there": ["PH0001", "PK0168", "PK0329", "PK0332", "PK0333"], "note": "Numbered by Ron Edge."},
+"DE": {"there": ["LE0009", "LE0010"], "not yet": ["S387"], "note": "Woods stand east of the building, where the row is later."}
 }

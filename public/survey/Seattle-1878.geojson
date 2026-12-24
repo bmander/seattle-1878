@@ -1880,24 +1880,24 @@
      [
       [
        [
-        -122.33346909,
-        47.60151353
+        -122.33335263,
+        47.60161689
        ],
        [
-        -122.33332756,
-        47.60151627
+        -122.33347039,
+        47.60161609
        ],
        [
-        -122.33333195,
-        47.60162011
+        -122.33346795,
+        47.60145096
        ],
        [
-        -122.33347347,
-        47.60161737
+        -122.33335019,
+        47.60145176
        ],
        [
-        -122.33346909,
-        47.60151353
+        -122.33335263,
+        47.60161689
        ]
       ]
      ]
@@ -1910,7 +1910,7 @@
     "stage": "control",
     "control_ids": "JOLQK6ZVQULXI ZHKXBON4IZT62 Y4E2OZKTY2A3W QJYIIX263SUQA SVJLKXHGJYG24",
     "views": "A E I K P",
-    "notes": "The hip roof, gallery, upstairs door, unequal sashes and glazed shopfront follow I. The side sign refers to carpentry and jobbing. Exact joinery and layout beyond the corner are inferred.",
+    "notes": "Kellogg's drug store and the gallery of E. M. Sammis in 1865. The walls, the hipped block, its openings and its first chimney are measured from DE and I together. The balcony, the shopfront and the second chimney follow I, the open stair and the wing behind follow E. The depth is that of the lots of 1884. The back wall and the inside of the shopfront are guesses.",
     "source": ""
    }
   },
@@ -1923,24 +1923,24 @@
      [
       [
        [
-        -122.33313811,
-        47.60149051
+        -122.33306586,
+        47.60162033
        ],
        [
-        -122.33301647,
-        47.60149286
+        -122.33318353,
+        47.60162033
        ],
        [
-        -122.33302194,
-        47.60162232
+        -122.33318353,
+        47.60145663
        ],
        [
-        -122.33314358,
-        47.60161998
+        -122.33306586,
+        47.60145663
        ],
        [
-        -122.33313811,
-        47.60149051
+        -122.33306586,
+        47.60162033
        ]
       ]
      ]
@@ -1953,7 +1953,7 @@
     "stage": "control",
     "control_ids": "SOBA6CVTJOB2C JMB4ZGLFPXZ3A",
     "views": "I K L",
-    "notes": "The peak and first chimney are solved. Three upper sashes and three transomed entrances follow photo I. The second chimney position and rear elevation are estimates. The steps at the back door are a guess.",
+    "notes": "Peak, eaves, both chimneys, three upper sashes and three transomed entrances follow photo I. The width agrees with lot 22 of 1884 and the depth is that of the map. The rear elevation is an estimate. The steps at the back door are a guess.",
     "source": ""
    }
   },
@@ -2831,24 +2831,24 @@
      [
       [
        [
-        -122.33293074,
-        47.60162297
+        -122.33297275,
+        47.60162152
        ],
        [
-        -122.33301535,
-        47.60162297
+        -122.3330645,
+        47.60162152
        ],
        [
-        -122.33301535,
-        47.60151504
+        -122.3330645,
+        47.60151359
        ],
        [
-        -122.33293074,
-        47.60151504
+        -122.33297275,
+        47.60151359
        ],
        [
-        -122.33293074,
-        47.60162297
+        -122.33297275,
+        47.60162152
        ]
       ]
      ]
@@ -2861,50 +2861,7 @@
     "stage": "control",
     "control_ids": "75P645OS7ZIYI",
     "views": "I L",
-    "notes": "The steps at the back door are a guess.",
-    "source": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S145",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33270175,
-        47.6016138
-       ],
-       [
-        -122.33278779,
-        47.6016138
-       ],
-       [
-        -122.33278779,
-        47.60150587
-       ],
-       [
-        -122.33270175,
-        47.60150587
-       ],
-       [
-        -122.33270175,
-        47.6016138
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S145",
-    "name": "Shop by the furniture store",
-    "district": "Mill & Commercial",
-    "stage": "control",
-    "control_ids": "OMHHYAH5JJCYQ",
-    "views": "I K",
-    "notes": "",
+    "notes": "Lot 23 of 1884. I shows the front with a door between two windows, one sash above and a lean cover over the walk. The depth and the steps at the back door are guesses.",
     "source": ""
    }
   },
@@ -2945,8 +2902,8 @@
     "name": "Furniture store",
     "district": "Mill & Commercial",
     "stage": "control",
-    "control_ids": "PEZZUJY3O3JBC KGMCHPD3QHBL2 JALRMSVY46K4A BSIYQM2D4WR5A",
-    "views": "K L",
+    "control_ids": "PEZZUJY3O3JBC KGMCHPD3QHBL2 JALRMSVY46K4A BSIYQM2D4WR5A OMHHYAH5JJCYQ",
+    "views": "I K L",
     "notes": "",
     "source": ""
    }
@@ -7289,24 +7246,24 @@
      [
       [
        [
-        -122.33324279,
-        47.60161882
+        -122.33327009,
+        47.60161629
        ],
        [
-        -122.33332246,
-        47.60161882
+        -122.33333999,
+        47.60161629
        ],
        [
-        -122.33332246,
-        47.60152348
+        -122.33333999,
+        47.60150026
        ],
        [
-        -122.33324279,
-        47.60152348
+        -122.33327009,
+        47.60150026
        ],
        [
-        -122.33324279,
-        47.60161882
+        -122.33327009,
+        47.60161629
        ]
       ]
      ]
@@ -7319,7 +7276,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "I K",
-    "notes": "The taller false front immediately east of the grocery in I. Two upper windows are visible. K shows the row at an oblique angle. The assumed wall line sets the scale. Depth and survival to 1878 are uncertain.",
+    "notes": "The taller false front immediately east of the grocery in I. Two upper windows are visible. K shows the row at an oblique angle. Its walls in I agree with lot 20 of 1884, which gives the depth. Whether it stood in 1878 is not sure.",
     "source": "https://viewfinder.bmander.com/world?sta=4YFERV3576Q52&focus=EC4PHACMIYORQ"
    }
   },
@@ -7332,24 +7289,24 @@
      [
       [
        [
-        -122.33315671,
-        47.60161882
+        -122.33320054,
+        47.60161906
        ],
        [
-        -122.3332386,
-        47.60161882
+        -122.33326941,
+        47.60161906
        ],
        [
-        -122.3332386,
-        47.60154327
+        -122.33326941,
+        47.60152372
        ],
        [
-        -122.33315671,
-        47.60154327
+        -122.33320054,
+        47.60152372
        ],
        [
-        -122.33315671,
-        47.60161882
+        -122.33320054,
+        47.60161906
        ]
       ]
      ]
@@ -7362,7 +7319,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "I K",
-    "notes": "The shorter false front in I has a real-estate sign, an off-centre entrance and a divided display window. K shows the row obliquely. The proprietor, rear wall and dates of occupancy remain open.",
+    "notes": "The shorter false front in I has a real-estate sign, an off-centre entrance and a divided display window. K shows the row obliquely. Its walls in I agree with lot 21 of 1884, which gives the depth. The proprietor, the rear wall and the dates of occupancy remain open.",
     "source": "https://viewfinder.bmander.com/world?sta=4YFERV3576Q52&focus=EC4PHACMIYORQ"
    }
   },
@@ -41009,24 +40966,24 @@
      [
       [
        [
-        -122.33298281,
-        47.60141552
+        -122.33298284,
+        47.60139396
        ],
        [
-        -122.33298281,
-        47.60147488
+        -122.33298284,
+        47.60145332
        ],
        [
-        -122.33311181,
-        47.60147488
+        -122.33311185,
+        47.60145332
        ],
        [
-        -122.33311181,
-        47.60141552
+        -122.33311185,
+        47.60139396
        ],
        [
-        -122.33298281,
-        47.60141552
+        -122.33298284,
+        47.60139396
        ]
       ]
      ]
