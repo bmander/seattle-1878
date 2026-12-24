@@ -1,6 +1,6 @@
 import {sites,initial,camera,coverage,projection,transform,world} from "./fitGeometry.js";
 import { views as photos } from "./controls.js";
-import { evidence, seenIn } from "./buildings.js";
+import { listed, when } from "./sightedBy.js";
 import stacy from "../../public/survey/stacy/views.json" with { type: "json" };
 import { dates } from "./researchPanel.js";
 import { about } from "../time.js";
@@ -63,7 +63,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
   let grove=false,roofs=false,stack=false,wharfSite=null;
   let flew=false,request=0,spot=null;
   // The building that led to this photograph, and its outline on the scan.
-  // It is only the subject of those that list it.
+  // It is only the subject of those that face it.
   let building=null,subject=null,outline=null,traced="",frameOutline=false;
   const scan=$("original");
   async function loadPhoto(photo) {
@@ -125,7 +125,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     svg.toggleAttribute("hidden", !(on && outline));
     name.hidden = !on;
     if (!on) return;
-    name.textContent = subject.name + (outline ? "" : " · outside this photograph");
+    const other = listed(subject).has(idx) ? "" : when(subject, q) || "hidden";
+    name.textContent = subject.name + (!outline ? " · outside this photograph" : { before: " · not built yet", after: " · gone by then", hidden: " · probably hidden" }[other] ?? "");
     name.classList.toggle("away", !outline);
     name.style.left = name.style.top = "";
     if (!outline) return;
@@ -667,9 +668,9 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     resize();
     show(q,fly);
   }
+  // Known to be there, or at least within the frame.
   function shows(site, i) {
-    const known = evidence(site), { points, references } = known;
-    return references.some(r => r.i===i) || points.some(p => p.views.some(v => v.i===i)) || seenIn(site, known).some(v => v.i===i);
+    return listed(site).has(i) || !!tracer.trace(site, photos[i]);
   }
   // Take up a building that was not there yet when its link opened the photograph.
   function follow(site) {
