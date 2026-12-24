@@ -85,5 +85,6 @@
 "DA": {"there": ["LB0001", "LH0002", "LH0008", "FH0485", "FH0486", "FH0487", "FH0488"], "not yet": ["LC0008"], "note": "Only sky and low roofs are left of the Rainier Hotel, where the church tower would rise."},
 "DB": {"there": ["PH0001", "PK0168"], "not yet": [], "note": "The house at the right edge has the place of cabin 25 to about 4 degrees."},
 "DC": {"there": ["PH0002", "PK0156"], "not yet": ["PH0001"], "note": "Nothing stands behind the older cabin where the later one would rise over the stump. The tall shack at the right has the place and height of cabin 16."},
-"DD": {"there": ["PH0001", "PK0168", "PK0329", "PK0332", "PK0333"], "note": "Numbered by Ron Edge."}
+"DD": {"there": ["PH0001", "PK0168", "PK0329", "PK0332", "PK0333"], "note": "Numbered by Ron Edge."},
+"DE": {"there": ["LE0009", "LE0010", "LE0011", "LE0012"], "note": "The four were modelled from this picture."}
 }

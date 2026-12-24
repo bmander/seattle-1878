@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as T from "three";
 import { check, gather, modelNames, models } from "../src/later/bundle.mjs";
-import { Kit, Sink, raise, shell, squares, survey } from "../src/later/town.js";
+import { Kit, Sink, floors, raise, shell, squares, survey } from "../src/later/town.js";
 import { KINDS, ROOFS, STYLES, WALLS, footprint, frame, plan } from "../src/later/plan.js";
 import { WINDOWS, openings, paint, surface } from "../src/later/styles.js";
 import { packYear } from "../src/later/facade.js";
@@ -171,6 +171,11 @@ function closed(r, list, e, name) {
   later.dispose();
   assert(!viewer.scene.children.length && !viewer.far.children.length && !heard.size);
   console.log("Verified picking, walking and drawing of the later town by date.");
+}
+{
+  // The ground by date. A house older than the walk asks for year 0 and has the ground of 1878.
+  const ground = floors({ height: () => -51.5 }, (x, y, year) => (year < 1880 ? null : -50));
+  assert.deepEqual([ground(0, 0, 0), ground(0, 0, 1860), ground(0, 0, 1885)], [-51.5, -51.5, -50], "The ground under a house has the wrong height");
 }
 {
   // All records, as far as there are any.
