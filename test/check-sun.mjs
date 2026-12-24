@@ -1,8 +1,21 @@
 // The sun over the slider of years: where it stands, how the date travels, and that the
 // sky never flashes.
 import assert from "node:assert/strict";
-import { Film, declination, height } from "../src/sunTrail.js";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import { Film, cloud, declination, height, sunTrail, weather } from "../src/sunTrail.js";
 import { FIRE, FIRST, LAST, WALK, YEAR, travel, when } from "../src/time.js";
+
+// The weather reaches from the first day to past the last, in shares of the sky, and summer
+// is the clear season.
+const cover = gunzipSync(readFileSync(new URL("../public/distance/weather.gz", import.meta.url)));
+assert.ok(cover.length >= 8 * Math.ceil((LAST - FIRST) * YEAR) && cover.every((c) => c <= 100));
+assert.equal(cloud(0, 0.5), 0);
+weather(cover);
+const noons = (from, to) => { let sum = 0, n = 0; for (let day = 0; day < cover.length / 8; day++) if (day % YEAR >= from && day % YEAR < to) { sum += cloud(day, 0.5); n++; } return sum / n; };
+assert.ok(noons(181, 243) < 0.62 && noons(334, 365) > 0.75);
+// Noon of the sun falls into the fifth part of the day, from 12 to 3 by the clock.
+assert.ok(Math.abs(cloud(100, 0.5) * 100 - (cover[803] + (cover[804] - cover[803]) * (12.1556 / 3 - 3.5))) < 1e-6);
 
 // The sky at noon through the year at Seattle, and evening at the end of every trip.
 const top = (day) => (Math.asin(height(Math.floor(day) + 0.5)) * 180) / Math.PI;
@@ -77,4 +90,18 @@ for (const pace of [0.5, 1, 1.25, 1.35, 1.45, 1.6, 1.75, 1.9, 2.2, 3, 5, 9, 15, 
   if (process.argv.includes("--list")) console.log(`${pace} years a second: ${share.toFixed(1)} flashes a second`);
   assert.ok(share <= 3, `${share.toFixed(1)} flashes a second at ${pace} years a second`);
 }
+// The sky of a whole trip through the app. The last picture is the still evening again.
+const waiting = [];
+globalThis.requestAnimationFrame = (fn) => waiting.push(fn);
+sunTrail.step(FRAME);
+when.set(FIRE, { animate: true });
+let shown = 0, drawn = true, exposed = false;
+for (let t = 0; drawn || when.now !== FIRE; t += 1000 * FRAME) {
+  for (const fn of waiting.splice(0)) fn(t);
+  drawn = sunTrail.step(FRAME);
+  if (drawn) { shown++; exposed = sunTrail.uniforms.exposed.value; }
+  assert.ok(t < 8000, "The sky does not come to rest");
+}
+assert.ok(shown > 60 && !exposed && sunTrail.uniforms.rush.value === 0 && sunTrail.daylight.value.toArray().every((v) => v === 1));
+
 console.log(`Verified the sun of every day, five trips and at most ${worst.toFixed(1)} flashes a second.`);

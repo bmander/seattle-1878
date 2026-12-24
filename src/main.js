@@ -25,7 +25,7 @@ import { plume } from "./smoke.js";
 import { soundControls } from "./sound.js";
 import { spotList } from "./survey/spotList.js";
 import { surveyUI } from "./survey/survey.js";
-import { sunTrail } from "./sunTrail.js";
+import { sunTrail, weather } from "./sunTrail.js";
 import { WALK, alive, evening, when } from "./time.js";
 import { timeline } from "./timeline.js";
 import { parseView, viewHash, viewZoom } from "./viewHash.js";
@@ -522,7 +522,7 @@ async function init() {
       return data;
     });
   };
-  const [grounds, base, info, shore, ranges, slope, probe, roads, seen] = await Promise.all([
+  const [grounds, base, info, shore, ranges, slope, probe, roads, seen, clouds] = await Promise.all([
     ...[
       "grounds.bin",
       "coast/base.bin",
@@ -535,7 +535,9 @@ async function init() {
     step(new ImageLoader().loadAsync("roads.jpg")),
     // The walk does without the list of what each photograph shows.
     step(bytes("survey/sightings.gz").catch((e) => console.error(e))),
+    step(bytes("distance/weather.gz").catch((e) => console.error(e))),
   ]);
+  if (clouds) weather(clouds);
   if (seen) loadSightings(JSON.parse(new TextDecoder().decode(seen)));
   city = JSON.parse(new TextDecoder().decode(info));
 

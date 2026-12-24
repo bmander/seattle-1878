@@ -19,3 +19,12 @@ The sky shader uses a log-luminance texture derived from Belfast Sunset
 Greg Zaal (processing), via Poly Haven, CC0 1.0.
 https://polyhaven.com/a/belfast_sunset_puresky
 https://creativecommons.org/publicdomain/zero/1.0/
+
+The clouds that break the tracks of the sun follow the daily rain and temperature
+of Olympia (from 1877) and Esquimalt (from 1872) in the Global Historical
+Climatology Network, and hourly skies over Seattle-Tacoma Airport from 1948 to 1995
+in the Integrated Surface Database. Both by NOAA's National Centers for
+Environmental Information. The sky of the most similar later day stands in for the
+lost one. Before 1872 whole later years stand in.
+https://registry.opendata.aws/noaa-ghcn/
+https://registry.opendata.aws/noaa-isd/

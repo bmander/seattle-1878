@@ -4,12 +4,13 @@
 // slow frame holds one arc. A fast one holds months, which lie side by side as a band.
 import { DataTexture, FloatType, LinearFilter, RedFormat, RepeatWrapping, Vector3 } from "three";
 import { gridBearing } from "./coords.js";
-import { YEAR, when } from "./time.js";
+import { FIRST, WALK, YEAR, when } from "./time.js";
 
 const LAT = (47.608 * Math.PI) / 180, TILT = 23.44;
 // Hours across and declinations down, the degrees that these span, and the rows of the glow.
 const COLS = 128, ROWS = 960, SPAN = 84, LOW = 120, STEP = SPAN / ROWS;
 const LINE = 0.13; // half the width of a track, in degrees
+const WALKED = Math.round((Math.floor(WALK) - FIRST) * YEAR);
 const KEEP = 0.06, FADE = 0.45; // seconds that a frame stays on the film, in motion and at rest
 
 export const declination = (day) => TILT * Math.sin((2 * Math.PI * ((day % YEAR) - 80.5)) / YEAR);
@@ -21,11 +22,22 @@ export function height(day) {
 
 const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-// How much of the sun came through at an hour. The days are invented, but winters have more cloud.
+// The share of the sky under cloud in percent, for every three hours from the first day of
+// the slider on, by python3 -m seattle.tools.weather. Without it every day is clear.
+let cover = null;
+export const weather = (bytes) => (cover = bytes);
+const NOON = 12 + 2.334 / 15; // of the sun, by the clock of the file
+export function cloud(day, u) {
+  if (!cover) return 0;
+  const t = ((day + u - 0.5) * 24 + NOON) / 3 - 0.5, i = Math.max(0, Math.min(cover.length - 2, Math.floor(t))), f = Math.max(0, Math.min(1, t - i));
+  return (cover[i] * (1 - f) + cover[i + 1] * f) / 100;
+}
+// How much of the sun came through. The file has how much of the sky was
+// covered. Which gap passed before the sun is a guess.
 function clear(day, u) {
-  const c = u * 26, i = Math.floor(c), f = c - i, k = f * f * (3 - 2 * f);
-  const n = 0.45 * hash(day, 999) + 0.55 * (hash(day, i) * (1 - k) + hash(day, i + 1) * k);
-  return Math.max(0, Math.min(1, (n - 0.52 + (0.24 * declination(day)) / TILT) * 5 + 0.5));
+  const c = u * 26, i = Math.floor(c), f = c - i, k = f * f * (3 - 2 * f), under = cloud(day, u);
+  const gap = (n) => Math.max(0, Math.min(1, (hash(day, n) * 1.15 - under) / 0.15));
+  return gap(i) * (1 - k) + gap(i + 1) * k;
 }
 
 export class Film {
@@ -56,16 +68,16 @@ export class Film {
   // A band that swings from winter to summer and back several times a second would flash
   // across the whole sky, which can bring on a seizure. No more than three flashes a second
   // are safe. The play button stays below that. Beyond it the swing passes into the tracks
-  // of a whole year, all at once, and these stand still.
+  // of a whole year, that of the walk, all at once. These stand still.
   frame(from, to, dt) {
-    const days = Math.abs(to - from), pace = days / dt / YEAR, still = smooth(1.3, 1.9, pace);
+    const days = Math.abs(to - from), pace = days / dt / YEAR, still = smooth(1.25, 1.5, pace);
     const keep = Math.exp(-dt / (days < 0.2 ? FADE : KEEP)), { data } = this;
     for (let i = 0; i < data.length; i++) data[i] *= keep;
     if (still < 1 && days) this.expose(from, to, Math.max(days, (days * KEEP) / dt), 1 - still);
     if (!still) return;
     if (!this.#year) {
       const whole = new Film();
-      whole.expose(0, Math.floor(YEAR));
+      whole.expose(WALKED, WALKED + 365);
       this.#year = whole.data;
     }
     const year = this.#year, k = still * (1 - keep);
