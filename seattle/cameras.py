@@ -90,6 +90,9 @@ class Camera:
         weight = [.5 if sightings[m['id']] > 2 else .25 for m in self.marks]
         return self.strays()*np.reshape(weight, (-1, 1))
 
+    def uncorrected(self):
+        return Camera(self.letter, NONE)
+
     def miss(self):
         return rms(np.linalg.norm(self.strays(), axis=1)) if self.marks else 0.
 
@@ -102,7 +105,7 @@ def store(cameras, spreads, points):
         move, turn, lens = np.split(camera.correction, [3, 6])
         records[letter] = dict(move=move.round(4).tolist(), turn=turn.round(6).tolist(), lens=round(float(lens[0]), 6),
                                spread=np.round(spread, 5).tolist(),
-                               controls=[round(c.miss(), 2) for c in (Camera(letter, NONE), camera)])
+                               controls=[round(c.miss(), 2) for c in (camera.uncorrected(), camera)])
     points = places | points
     parts = {'cameras': records, 'points': {i: np.round(points[i], 4).tolist() for i in sorted(points)}}
     path.write_text('{\n'+',\n'.join(f' "{name}": {{\n'+',\n'.join(

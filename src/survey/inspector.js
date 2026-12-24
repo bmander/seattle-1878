@@ -35,7 +35,51 @@ function reasons(life) {
   return box;
 }
 
-export function buildingInspector(camera, openPhoto, goTo) {
+// So many photographs of a group show at first.
+const FEW = 12;
+const GROUPS = [
+  ["clear", "In clear view"],
+  ["hidden", "Facing it, but hidden or hard to make out"],
+  ["before", "Before it was built"],
+  ["after", "After it was gone"],
+];
+
+// A small print with the outline of the building, or a ring around one that would be a speck.
+const SVG = "http://www.w3.org/2000/svg";
+function sightThumb(photo, outline) {
+  const thumb = el("span", "sightThumb"), frame = el("span", ""), image = el("img", "");
+  frame.style.aspectRatio = photo.aspect;
+  frame.style.width = Math.min(100, photo.aspect * 66) + "%";
+  image.alt = "";
+  image.loading = "lazy";
+  image.decoding = "async";
+  image.src = "survey/thumb/" + photo.letter + ".jpg";
+  frame.append(image);
+  thumb.append(frame);
+  if (!outline) return thumb;
+  const [l, t, r, b] = outline.box;
+  if (Math.max(r - l, (b - t) / photo.aspect) < 0.07) {
+    const ring = el("i", "");
+    ring.style.left = 50 * (l + r) + "%";
+    ring.style.top = 50 * (t + b) + "%";
+    frame.append(ring);
+    return thumb;
+  }
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("aria-hidden", "true");
+  const d = outline.lines.map((line) => "M" + line.map(([u, v]) => (100 * u).toFixed(1) + " " + (100 * v).toFixed(1)).join("L") + "Z").join("");
+  for (let k = 0; k < 2; k++) {
+    const path = document.createElementNS(SVG, "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
+  frame.append(svg);
+  return thumb;
+}
+
+export function buildingInspector(camera, openPhoto, goTo, sightedBy) {
   const panel = document.getElementById("building");
   const markers = document.getElementById("buildingPins");
   const main = panel.closest("main");
@@ -96,62 +140,72 @@ export function buildingInspector(camera, openPhoto, goTo) {
     const life = lifeOf(site);
     if (life) heading.append(years(life, goTo));
     const body = el("div", "buildingBody");
-    body.id = "siteCameras";
+    body.id = "sitePoints";
     body.tabIndex = 0;
+    const sights = el("div", "buildingBody");
+    sights.id = "siteCameras";
+    sights.tabIndex = 0;
     const research = researchPanel(site, points, references, (i, id) => openPhoto(i, id, site));
     if (life) research.append(reasons(life));
     const tabs = el("div", "buildingTabs");
     const read = el("button", "", "Research");
-    const survey = el("button", "", points.length ? "Points & photos" : "Reference photos");
-    read.setAttribute("aria-controls",research.id);
-    survey.setAttribute("aria-controls",body.id);
-    function switchPage(measurements) {
-      research.hidden = measurements;
-      body.hidden = !measurements;
-      survey.setAttribute("aria-pressed",measurements);
-      read.setAttribute("aria-pressed",!measurements);
+    const survey = el("button", "", "Points");
+    const seen = el("button", "", "Sighted by");
+    const pages = [[read, research], [seen, sights], ...(points.length ? [[survey, body]] : [])];
+    function switchPage(chosen) {
+      for (const [tab, page] of pages) {
+        page.hidden = page !== chosen;
+        tab.setAttribute("aria-pressed", page === chosen);
+      }
     }
-    read.onclick = () => switchPage(false);
-    survey.onclick = () => switchPage(true);
-    tabs.append(read,survey);
-    panel.append(heading,tabs,research,body);
-    switchPage(false);
+    panel.append(heading, tabs);
+    for (const [tab, page] of pages) {
+      tab.setAttribute("aria-controls", page.id);
+      tab.onclick = () => {
+        if (page === sights) look();
+        switchPage(page);
+      };
+      tabs.append(tab);
+      panel.append(page);
+    }
+    switchPage(research);
     const list = el("div", "pointList");
     const shots = el("div", "cameraList");
     const label = el("h3", "");
     const choices = [];
     const local = points[0]?.local;
 
+    function original(photo) {
+      if (!photo.source) return [];
+      const link = sourceLink("↗",photo.source);
+      link.title = "Original source · " + photo.letter + " · " + photo.title;
+      link.setAttribute("aria-label",link.title);
+      return [link];
+    }
+    function cameraRow({ i, photo, mark }, point) {
+      const button = el("button", "cameraRow");
+      const image = el("img", "");
+      image.alt = "";
+      image.decoding = "async";
+      image.loading = "lazy";
+      image.src = "survey/thumb/" + photo.letter + ".jpg";
+      const caption = el("span", "", photo.title);
+      const letter = el("strong", "", photo.letter);
+      const info = photo.letter + " · " + photo.title;
+      button.title = info + " · " + mark.err.toFixed(1) + " px reprojection error";
+      button.setAttribute("aria-label", info + " · " + point.feature);
+      button.dataset.camera = photo.letter;
+      button.append(image, letter, caption);
+      button.onclick = () => openPhoto(i, mark.id, site);
+      caption.append(el("small","",dates(photo)));
+      const row = el("div","studyCamera");
+      row.append(button);
+      row.append(...original(photo));
+      return row;
+    }
     function cameras(rows, point) {
-      label.textContent = point ? "Observed in " + rows.length + (rows.length === 1 ? " photograph" : " photographs")
-        : "Reference photographs";
-      shots.replaceChildren();
-      for (const { i, photo, mark, guide } of rows) {
-        const button = el("button", "cameraRow");
-        const image = el("img", "");
-        image.alt = "";
-        image.decoding = "async";
-        image.loading = "lazy";
-        image.src = "survey/thumb/" + photo.letter + ".jpg";
-        const caption = el("span", "", photo.title);
-        const letter = el("strong", "", photo.letter);
-        const info = photo.letter + " · " + photo.title;
-        button.title = mark ? info + " · " + mark.err.toFixed(1) + " px reprojection error" : info;
-        button.setAttribute("aria-label", info + (point ? " · " + point.feature : ""));
-        button.dataset.camera = photo.letter;
-        button.append(image, letter, caption);
-        button.onclick = () => openPhoto(i, mark?.id ?? guide, site);
-        caption.append(el("small","",dates(photo)));
-        const row = el("div","studyCamera");
-        row.append(button);
-        if (photo.source) {
-          const link = sourceLink("↗",photo.source);
-          link.title = "Original source · " + info;
-          link.setAttribute("aria-label",link.title);
-          row.append(link);
-        }
-        shots.append(row);
-      }
+      label.textContent = "Observed in " + rows.length + (rows.length === 1 ? " photograph" : " photographs");
+      shots.replaceChildren(...rows.map((row) => cameraRow(row, point)));
     }
     function select(point) {
       for (const [p, button] of choices) button.setAttribute("aria-pressed", p === point);
@@ -161,10 +215,10 @@ export function buildingInspector(camera, openPhoto, goTo) {
     }
 
     if (points.length) {
-      const count = el("h3", "", (local ? "Local fit points" : "Control points") + " · " + points.length);
+      const amount = el("h3", "", (local ? "Local fit points" : "Control points") + " · " + points.length);
       if (site.id === "S380") body.append(el("p","studySummary",
         "Pin 112 marks the likely later ridge out on the wharf. The walk places the 1878 mill closer to the bank."));
-      body.append(count, list, label, shots);
+      body.append(amount, list, label, shots);
       if (local) list.classList.add("many");
       for (const [i, point] of points.entries()) {
         const number = point.local ? i + 1 : point.i;
@@ -184,7 +238,7 @@ export function buildingInspector(camera, openPhoto, goTo) {
         node.title = point.feature;
         node.setAttribute("aria-label", "Select " + point.feature);
         node.onclick = () => {
-          switchPage(true);
+          switchPage(body);
           select(point);
           choice.scrollIntoView({ block: "nearest" });
         };
@@ -195,24 +249,59 @@ export function buildingInspector(camera, openPhoto, goTo) {
       draw();
       // On direct links the camera is first updated in the next render.
       chooseSide = clickX == null;
-    } else {
-      body.append(el("p", "noPoints", "No control points attached to this building."));
-      if (references.length) {
-        body.append(label, shots);
-        cameras(references);
-      }
     }
-    if (points.length && references.length) {
-      const more = el("div", "otherViews");
-      more.append(el("h3", "", "Other references"));
-      for (const { i, photo, guide } of references) {
-        const b = el("button", "", photo.letter);
-        b.title = photo.title;
-        b.onclick = () => openPhoto(i, guide, site);
-        more.append(b);
-      }
-      body.append(more);
+
+    // The photographs that face it, with its outline on each.
+    function sightRow({ i, photo, outline, distance, guide, on, share }) {
+      const button = el("button", "sightRow"), info = photo.letter + " · " + photo.title;
+      button.dataset.camera = photo.letter;
+      button.title = info;
+      button.onclick = () => openPhoto(i, guide, site);
+      const caption = el("span", "", photo.title), how = on ? "taken from here" : distance ? Math.round(distance) + " m away" : "";
+      caption.append(el("small", "", [dates(photo), how, !on && share < 0.4 && "mostly hidden", !outline && "outside the frame"].filter(Boolean).join("  ·  ")));
+      button.append(sightThumb(photo, outline), el("strong", "", photo.letter), caption);
+      const row = el("div", "studyCamera");
+      row.append(button, ...original(photo));
+      return row;
     }
+    function sightGroup(title, rows) {
+      const list = el("div", "cameraList"), more = rows.slice(FEW), parts = [el("h3", "", title + " · " + rows.length), list];
+      list.append(...rows.slice(0, FEW).map(sightRow));
+      if (more.length) {
+        const all = el("button", "moreCameras", "Show " + more.length + " more");
+        all.onclick = () => {
+          all.remove();
+          list.append(...more.map(sightRow));
+        };
+        parts.push(all);
+      }
+      return parts;
+    }
+    // The first outline of a visit takes a moment, so the panel does not wait for them.
+    let looked = false;
+    function look() {
+      if (looked || !panel.contains(sights)) return;
+      looked = true;
+      const sighted = sightedBy(site);
+      // Only its own years count.
+      const count = sighted.clear.length + sighted.hidden.length;
+      if (count) seen.textContent += " · " + count;
+      const groups = GROUPS.map(([key, title]) => [key, title, sighted[key]]).filter(([, , rows]) => rows.length);
+      const own = groups.filter(([key]) => key === "clear" || key === "hidden"), others = groups.filter((g) => !own.includes(g));
+      for (const [, title, rows] of own) sights.append(...sightGroup(title, rows));
+      if (!own.length) sights.append(el("p", "noPoints", others.length ? "No photograph of its own years faces this building." : "No photograph of the walk faces this building."));
+      if (others.length) {
+        const box = el("details", "otherYears"), number = others.reduce((sum, [, , rows]) => sum + rows.length, 0);
+        box.append(el("summary", "", number + (number === 1 ? " photograph" : " photographs") + " of other years"));
+        // Nothing is made or loaded for them until somebody looks.
+        const fill = () => { if (box.childElementCount === 1) for (const [, title, rows] of others) box.append(...sightGroup(title, rows)); };
+        box.ontoggle = fill;
+        if (!own.length) fill(), (box.open = true);
+        sights.append(box);
+      }
+      if (groups.length) sights.append(el("p", "buildingNotes", "The outline is where the model puts the building. What is in clear view is worked out from the town of the day, without its trees, or was found on the print."));
+    }
+    requestAnimationFrame(() => setTimeout(look));
 
     if (sites[site.id]) {
       const fit = el("a", "buildingFit", "Fit building to photographs →");

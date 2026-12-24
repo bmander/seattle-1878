@@ -1,9 +1,9 @@
 import {sites,initial,camera,coverage,projection,transform,world} from "./fitGeometry.js";
 import { views as photos } from "./controls.js";
-import { evidence } from "./buildings.js";
+import { listed, when } from "./sightedBy.js";
 import stacy from "../../public/survey/stacy/views.json" with { type: "json" };
 import { dates } from "./researchPanel.js";
-import { words } from "../timeline.js";
+import { about } from "../time.js";
 import {views as roofViews} from "../../public/survey/main-roofs.json";
 import {views as baseStackViews} from "../../public/survey/chimney.json";
 const $ = (id) => document.getElementById(id);
@@ -63,7 +63,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
   let grove=false,roofs=false,stack=false,wharfSite=null;
   let flew=false,request=0,spot=null;
   // The building that led to this photograph, and its outline on the scan.
-  // It is only the subject of those that list it.
+  // It is only the subject of those that face it.
   let building=null,subject=null,outline=null,traced="",frameOutline=false;
   const scan=$("original");
   async function loadPhoto(photo) {
@@ -125,7 +125,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     svg.toggleAttribute("hidden", !(on && outline));
     name.hidden = !on;
     if (!on) return;
-    name.textContent = subject.name + (outline ? "" : " · outside this photograph");
+    const other = listed(subject).has(idx) ? "" : when(subject, q) || "hidden";
+    name.textContent = subject.name + (!outline ? " · outside this photograph" : { before: " · not built yet", after: " · gone by then", hidden: " · probably hidden" }[other] ?? "");
     name.classList.toggle("away", !outline);
     name.style.left = name.style.top = "";
     if (!outline) return;
@@ -615,9 +616,9 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     document.querySelector(".scaleNote").textContent=q.credit
       ? "Local errors use the original scan pixels. These same roof and porch points guided the fit."
       : "Control errors use a 900 px image width. Zoom and drag to compare details.";
-    // When the picture was taken, and the month in which the model stands beside it.
-    const known = dates(q), stands = q.when ? words(q.when.best) : "";
-    $("pn").textContent = q.letter + "   /   " + known + (stands && stands !== known ? " · town of " + stands : "");
+    // When the picture was taken. Of a range of years, also the one that the model beside it shows.
+    const known = dates(q), model = known.includes("–") ? " · model shows " + about(q.when.best) : "";
+    $("pn").textContent = q.letter + "   /   " + known + model;
     $("occlusion").hidden = !opens(q);
     $("hideLabel").textContent = q.j === 10 ? "Hide cupola frame and campus trees" : q.near ? "Clear what stands at the camera"
       : q.j === 66 ? "Cut away the opposite shop" : q.j === 27 ? "Hide the grocery block" : "Clear foreground";
@@ -667,9 +668,13 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     resize();
     show(q,fly);
   }
+  // Known to be there, or at least within the frame.
   function shows(site, i) {
-    const { points, references } = evidence(site);
-    return references.some(r => r.i===i) || points.some(p => p.views.some(v => v.i===i));
+    return listed(site).has(i) || !!tracer.trace(site, photos[i]);
+  }
+  // Take up a building that was not there yet when its link opened the photograph.
+  function follow(site) {
+    if (active && !building && !spot && scale===1 && shows(site, idx)) open(idx, selected, false, null, site);
   }
   function close() {
     active = false;
@@ -784,6 +789,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
   return {
     open,
     close,
+    follow,
     retrace,
     related() {
       if (!nearSchool()) return open(idx);

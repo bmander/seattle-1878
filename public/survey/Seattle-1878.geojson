@@ -21212,24 +21212,48 @@
      [
       [
        [
-        -122.34040981,
-        47.60884645
+        -122.34020919,
+        47.60887369
        ],
        [
-        -122.34045625,
-        47.60889575
+        -122.3402735,
+        47.60894197
        ],
        [
-        -122.3405572,
-        47.60885226
+        -122.34034865,
+        47.60890959
        ],
        [
-        -122.34051076,
-        47.60880295
+        -122.34028434,
+        47.60884132
        ],
        [
-        -122.34040981,
-        47.60884645
+        -122.34020919,
+        47.60887369
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.34020619,
+        47.60887051
+       ],
+       [
+        -122.34020919,
+        47.60887369
+       ],
+       [
+        -122.34028434,
+        47.60884132
+       ],
+       [
+        -122.34028134,
+        47.60883813
+       ],
+       [
+        -122.34020619,
+        47.60887051
        ]
       ]
      ]
@@ -21237,12 +21261,12 @@
    },
    "properties": {
     "id": "S802",
-    "name": "Gabled house beside the coal railway",
+    "name": "False front north of the coal railway",
     "district": "Front and Pike",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "Glover draws a gabled house with a false front beside the coal railway, below Front Street. Nothing else is known of it. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Width. Depth. Height. Openings.",
+    "views": "AY BB",
+    "notes": "Peterson’s view of 1878 and the view from the water of about 1881 show the same large pale wall with a flat top, about 7 m long and 6.5 m high. A gable roof runs back from it to the north, lower than the wall. The sightlines cross on the north side of Pike, 10 m or so uncertain along them. So this is probably the gabled house with a false front that Glover draws there, beside the coal railway. The wall faces the track. It has one small window that both views show, and stands above a dark open foot. The house was still there about 1881. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Street front. North and west openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -21255,24 +21279,24 @@
      [
       [
        [
-        -122.34016072,
-        47.60871595
+        -122.34015102,
+        47.60863534
        ],
        [
-        -122.34022146,
-        47.60878042
+        -122.34022248,
+        47.6087112
        ],
        [
-        -122.34031119,
-        47.60874176
+        -122.340301,
+        47.60867737
        ],
        [
-        -122.34025046,
-        47.60867729
+        -122.34022954,
+        47.60860152
        ],
        [
-        -122.34016072,
-        47.60871595
+        -122.34015102,
+        47.60863534
        ]
       ]
      ]
@@ -21280,12 +21304,12 @@
    },
    "properties": {
     "id": "S803",
-    "name": "Large false front at Pike",
+    "name": "Large dark house at Pike",
     "district": "Front and Pike",
     "stage": "estimate",
     "control_ids": "",
     "views": "AY",
-    "notes": "Glover draws the largest building of this row at the corner where the coal railway crossed Front, with the track close on its north side. It had two storeys, a gable toward the bay and a false front to the street. Peterson’s view of 1878 shows a large pale wall at this place. The view from the water of about 1881 shows the same wall, 7 to 8 m long and about 6 m high, over dark ground, with a low roof behind it. The two sightlines cross near here, with an error of about 9 m along them. The track in the print puts the house on the south side of that line. Evidence: place from the photograph, size from a guess, shape from the 1878 print. Guessed: Depth. Openings. False front. Height of the floor.",
+    "notes": "Glover draws the largest building of this row at the corner where the coal railway crossed Front, with the track close on its north side. Peterson’s view of 1878 shows a dark gable here, about 7 m wide, in front of the pale wall of S802. Its walls look like bare boards, and no opening can be made out. One view gives only the line, so the distance rests on the gap between the track and the shop to the south. Glover turns the gable to the bay, but the photograph has it facing south, so it is not certain that both show one building. The view from the water of about 1881 no longer has it. The pale wall was taken for this house before. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance from the camera. Length. Openings. Height of the floor.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },

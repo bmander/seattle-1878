@@ -3,6 +3,7 @@
 import * as T from "three";
 import { clearing } from "../../clearing.js";
 import { beam, headlamp } from "../../headlamp.js";
+import { grass } from "../../grass.js";
 import { air, dusk } from "../../horizon.js";
 import { M } from "./plan.js";
 import { P } from "./mesh.js";
@@ -45,7 +46,7 @@ vec4 seen(vec3 col,vec3 n){
  vec3 delta=vec3(at.x,at.z,-at.y)-cameraPosition;
  float depth=length(delta);
  if(headlight.w>0.)col+=min(col*PAINT,vec3(.7))*beam(vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y));
- col*=mix(vec3(1.),vec3(4.1,3.7,3.2),clearAir());
+ col*=clearLight();
  float d=mix(depth,depth*.27+min(depth,500.)*.13,visibility);
  float past=max(max(at.x-155.,at.y-700.),max(-944.-at.y,at.y>304.?-325.-at.x:-1.));
  float wild=smoothstep(-20.,70.,past);
@@ -73,7 +74,7 @@ void main(){
 const facesFragment = `
 varying vec2 st;
 varying vec4 kind;
-${light}
+${light}${grass}
 float seam(float v,float wide){float f=fwidth(v);return (1.-smoothstep(wide*.3,wide+f*.5,min(fract(v),1.-fract(v))))*(1.-smoothstep(.12,.8,f));}
 // Rough planks. p.x across the boards and p.y along them, in metres.
 vec3 boards(vec2 p,float wide,float size,float seed,float grit,vec3 wood){
@@ -94,15 +95,14 @@ vec3 boards(vec2 p,float wide,float size,float seed,float grit,vec3 wood){
  return col;
 }
 vec3 earth(vec2 p,float hw,float grit,float worn){
- float patches=noise(at.xy*.31)+.48*noise(at.xy*1.41)-.74;
+ float patches=unevenness();
  float dist=abs(p.y),wheel=dist+.27*sin(p.x*.21)+.18*sin(p.x*.61)+.43*patches;
  float clods=noise(at.xy*vec2(6.8,5.3)),furrows=noise(p*vec2(.37,6.73));
  float road=1.-smoothstep(hw-.9,hw+1.2,dist+1.8*patches+.48*(grit-.5));
  float ruts=min(abs(wheel-.77),abs(abs(wheel-1.98)-.78));
  ruts=min(ruts,abs(abs(wheel-4.6)-.75)+step(hw,4.));
  float rut=(1.-smoothstep(.05,.23+.45*fwidth(dist),ruts))*(.36+.64*furrows);
- float sod=noise(at.xy*vec2(3.7,1.54))*.46+.54*noise(at.xy*.83),straw=smoothstep(.2,.94,sod+patches*.3);
- vec3 verge=mix(vec3(.008,.013,.015),vec3(.041,.043,.032),straw)*(.48+.54*clods+.43*grit);
+ vec3 verge=grass(patches,grit);
  float rain=smoothstep(.61,.92,noise(at.xy*.66)+.27*patches+.22*furrows);
  vec3 soil=mix(vec3(.026,.023,.022),vec3(.047,.041,.038),worn)*(.39+.48*furrows+.51*grit+.34*clods);
  soil*=1.-.44*rut;
@@ -145,8 +145,8 @@ void main(){
   col=vec3(.045,.024,.019)*(.6+.6*mix(hash(floor(b)),.5,far)+.4*grit)*(1.-.5*max(seam(b.x,.08),seam(b.y,.05)));
   col+=vec3(.025,.032,.052)*smoothstep(.5,.85,noise(at.xy*.5)+.2*grit);
  }else if(k==${M.fill}){
-  float straw=noise(at.xy*vec2(3.7,1.54))*.46+.54*noise(at.xy*.83),bare=smoothstep(.4,.7,noise(at.xy*.09)+.3*noise(at.xy*.7)-.1);
-  col=mix(mix(vec3(.01,.015,.015),vec3(.044,.045,.032),straw),vec3(.041,.036,.034)*(.5+.6*grit),bare)*(.6+.5*grit);
+  float bare=smoothstep(.4,.7,noise(at.xy*.09)+.3*noise(at.xy*.7)-.1);
+  col=mix(grass(unevenness(),grit),vec3(.041,.036,.034)*(.5+.6*grit)*(.6+.5*grit),bare);
  }else if(k==${M.ballast}){
   float stones=mix(noise(at.xy*21.),.5,smoothstep(20.,70.,depth));
   col=vec3(.034,.031,.031)*(.45+.6*stones+.5*grit)*(.5+.5*n.z);
@@ -174,7 +174,7 @@ void main(){
  }else if(k==${M.wall}&&u==1){
   vec2 b=vec2(st.x*1.4,st.y*2.6);b.x+=.5*mod(floor(b.y),2.);
   col=lit(vec3(.4,.4,.42),n,grit)*(.6+.5*hash(floor(b)))*(1.-.5*max(seam(b.x,.05),seam(b.y,.07)));
- }else if(k==${M.wall}&&u==4){
+ }else if(k==${M.wall}&&u==9){
   // One board of a close fence, new and pale, darker at the foot.
   float fibre=mix(noise(vec2(st.x*46.+seed,st.y*1.7)),.5,smoothstep(.006,.04,fwidth(st.x)));
   col=lit(vec3(.9,.86,.79),n,grit)*(.7+.2*hash(vec2(seed,7.))+.2*fibre+.1*grit)*(.8+.2*smoothstep(0.,.45,st.y));
@@ -183,14 +183,15 @@ void main(){
   col*=1.-.6*(1.-smoothstep(.003,.006+blur*.5,joint))*clamp(.012/max(blur,.012),0.,1.);
  }else if(k==${M.wall}&&u>=2){
   // Fences of the yards: pickets, painted or not, and tall boards.
-  // Of a record: white pickets on a base board (4) and high boards without gaps (5).
-  float high=u==2?1.02:u==3?1.55:u==4?1.4:2.3;
+  // Of a record: white pickets on a base board (4), boards without gaps (5, 7) and rails (6).
+  float high=u==2?1.02:u==3?1.55:u==4?1.4:u==6?1.35:u==7?1.65:2.3;
   float pitch=u==2||u==4?.16:.2,run=st.x/pitch,far=smoothstep(.25,.9,fwidth(run)),h=high-st.y;
   float slat=abs(fract(run)-.5),rails=u==4?min(max(0.,h-.33),abs(h-1.12)):min(abs(h-.28),abs(h-(u==2?.76:1.2)));
   float tip=u==2?1.02-.12*slat*2.:high;
+  if(u==6&&min(min(abs(h-.3),abs(h-.75)),abs(h-1.2))>.075&&hash(floor(gl_FragCoord.xy))>far*.3)discard;
   if(h>tip||(u<5&&slat>(u==2||u==4?.29:.46)&&rails>.05&&hash(floor(gl_FragCoord.xy))>far*.62))discard;
   bool white=(u==2&&seed>95.)||u==4;
-  col=lit(white?vec3(.82,.8,.78):u==5?vec3(.6,.57,.53):vec3(.3,.27,.26),n,grit)*(.7+.3*mix(hash(vec2(floor(run),seed)),.5,far)+.12*noise(st*vec2(40.,3.)));
+  col=lit(white?vec3(.82,.8,.78):u==5?vec3(.6,.57,.53):u==7?vec3(.1,.092,.085):vec3(.3,.27,.26),n,grit)*(.7+.3*mix(hash(vec2(floor(run),seed)),.5,far)+.12*noise(st*vec2(40.,3.)));
  }else{
   // A bulkhead of planks behind posts.
   float row=st.y/.3,post=abs(fract(st.x/2.4)-.5)*2.4,near=1.-smoothstep(.2,.9,fwidth(row));
@@ -284,34 +285,41 @@ attribute vec2 life;
 varying vec3 at;
 varying vec2 uv2;
 varying float tint;
+varying float fir;
 ${place}
 void main(){
+ // A record says how high a plant was in its picture, and from 10 on how wide.
+ bool told=sort.x>9.5;
+ float kind=told?floor(sort.x)-10.:sort.x,crown=told?fract(sort.x)*40.:0.;
+ fir=kind>1.5?1.:0.;
  vec2 v=normalize(vec2(cameraPosition.x,-cameraPosition.z)-root.xy+vec2(.0001));
- float grown=mix(.45,1.,smoothstep(0.,6.,today-life.x)),h=root.w*grown;
- float wide=h*(sort.x>.5?1.25:.82);
+ float grown=told?1.:mix(.45,1.,smoothstep(0.,6.,today-life.x)),h=root.w*grown;
+ float wide=crown>.1?crown:h*(kind>1.5?.36+.2*sort.y:kind>.5?1.25:.82);
  at=root.xyz+vec3(-v.y,v.x,0.)*position.x*wide;
  at.z+=position.y*h;
- uv2=vec2((floor(sort.y*8.)+position.x+.5)*.125,sort.x>.5?.27+position.y*.73:position.y);
+ uv2=vec2((floor(sort.y*8.)+position.x+.5)*.125,kind>.5&&kind<1.5?.27+position.y*.73:position.y);
  tint=sort.y;
  gl_Position=place(vec3(at.x,at.z,-at.y),0.);
  if(today<life.x||today>=life.y)gl_Position=AWAY;
 }`;
 const leafFragment = `
-uniform sampler2D hardwood;
+uniform sampler2D hardwood,pine;
 varying vec2 uv2;
 varying float tint;
+varying float fir;
 ${light}
 void main(){
- vec4 leaves=texture2D(hardwood,uv2);
+ vec4 leaves=fir>.5?texture2D(pine,uv2):texture2D(hardwood,uv2);
  if(leaves.a<.38)discard;
+ if(fir>.5)leaves.r=.45+.3*uv2.y;
  float grit=noise(at.xy*4.+at.z*3.),clump=noise(at.xy*.96+at.z);
  vec3 green=mix(vec3(.015,.029,.032),vec3(.046,.048,.025),fract(tint*7.));
  vec3 col=vec3(.0025,.004,.0055)+green*1.28*pow(leaves.r,1.84)*(.21+.51*grit+.67*clump)*(.59+.64*uv2.y);
- gl_FragColor=seen(col*1.25,vec3(0.,0.,1.));
+ gl_FragColor=seen(col*.5,vec3(0.,0.,1.));
 }`;
 
 export function materials(world) {
-  const uniforms = { ...headlamp, ...clearing, visibility: world.visibility, hardwood: world.hardwood };
+  const uniforms = { ...headlamp, ...clearing, visibility: world.visibility, hardwood: world.hardwood, pine: world.pine };
   const make = (vertexShader, fragmentShader, more) => new T.ShaderMaterial({ uniforms, vertexShader, fragmentShader, side: T.DoubleSide, ...more });
   return {
     faces: make(facesVertex, facesFragment),

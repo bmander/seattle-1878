@@ -4,19 +4,19 @@
 //
 // Measured: the plan and the storeys, off the Sanborn map of 1893. The front follows two
 // photographs by La Roche from the north west and one by Warner from the south west. The
-// heights are scaled from them. Guessed: the yard, the colours.
+// heights are measured on photograph CX, which has the whole front above its bank of earth. Guessed: the yard, the colours.
 import { register } from "./index.js";
 import { corners, dormers, gambrel, volume } from "./public-parts.js";
 
 register("rainier-hotel", (kit) => {
-  const first = 3.9, each = 3.2, eave = first + 2 * each, trim = "tan", roof = "roof/shingle";
+  const first = 3.7, each = 3.05, eave = first + 2 * each, trim = "tan", roof = "roof/shingle";
   const body = kit.facade({ on: "shingles", paint: "weathered", trim, storeys: 3, first, window: "sash", every: 3, lit: 0.45, belts: true });
   const front = kit.facade({ ...body, window: "pair", every: 3.8 });
   const small = kit.facade({ on: "shingles", paint: "weathered", trim, window: "pair", bays: 1, lit: 0.4 });
 
   // The wings run back up the hill, the last piece a storey lower. A great gambrel to Fifth.
   for (const [l, r, s] of [[-26.5, -15.2, -1], [16.2, 27.4, 1]]) {
-    const f = -33.6, b = -1.2, end = s < 0 ? 11.6 : 10.8, rise = 8.2, mid = (l + r) / 2;
+    const f = -33.6, b = -1.2, end = s < 0 ? 11.6 : 10.8, rise = 7.6, mid = (l + r) / 2;
     const top = gambrel(kit, [l, f, r, b], eave, { rise, over: 0.6, ends: [0.7, 0.1], trim, knee: 0.56, step: 0.42 });
     kit.wall([l, f], [r, f], eave, { ...front, bays: 3 }, { top });
     kit.wall([r, b], [l, b], eave, { ...body, bays: 0 }, { top });
@@ -38,7 +38,7 @@ register("rainier-hotel", (kit) => {
       for (let v = f + 5.5; v < b - 1; v += 5.2) list.push([u, v]);
       dormers(kit, list, side, { wide: 2.4, high: 2, rise: 1.6, deep: 2.8, z: eave + 0.7, facade: small, skin: roof });
     }
-    kit.chimney([mid - s * 2, -20], eave + 5, eave + 10, { wide: 1.4, deep: 0.8 });
+    kit.chimney([mid - s * 2, -20], eave + 5, eave + 8.6, { wide: 1.4, deep: 0.8 });
     // The piece toward Sixth: two floors and rooms in the roof.
     const low = first + each, rear = [l + (s < 0 ? 0.6 : 0), b, r - 0.3, end], w = rear[2] - rear[0];
     volume(kit, rear, 0, low, { all: { ...body, storeys: 2 }, front: null }, { roof: "hip", rise: 5, over: 0.5, deck: 0.35, trim });
@@ -54,14 +54,14 @@ register("rainier-hotel", (kit) => {
     }
   }
   // The round tower on the inner corner of the north wing.
-  kit.turret({ at: [-17.4, -32.4], wide: 4.3, sides: 16, from: 0, high: eave + 4.6, facade: { ...body, storeys: 4, bays: 6, belts: true }, roof: "cone", rise: 6.2, skin: roof, trim, over: 0.45, finial: 1.6 });
+  kit.turret({ at: [-17.4, -32.4], wide: 4.3, sides: 16, from: 0, high: eave + 4.3, facade: { ...body, storeys: 4, bays: 6, belts: true }, roof: "cone", rise: 5.2, skin: roof, trim, over: 0.45, finial: 0.8 });
 
   // The long middle, set back, its roof across.
   const mid = [-15.4, -29.8, 16.4, -17];
-  volume(kit, mid, 0, eave, { all: { ...body, every: 3.2 }, left: null, right: null }, { roof: "gable", ridge: "across", rise: 5.6, over: 0.5, ends: [0, 0], trim });
+  volume(kit, mid, 0, eave, { all: { ...body, every: 3.2 }, left: null, right: null }, { roof: "gable", ridge: "across", rise: 6.2, over: 0.5, ends: [0, 0], trim });
   dormers(kit, [-12, -7.8, 11.6].map((u) => [u, mid[1] + 0.8]), "front", { wide: 2.4, high: 2, rise: 1.5, deep: 3, z: eave + 0.7, facade: small, skin: roof });
   dormers(kit, [-11, -5, 1, 7, 13].map((u) => [u, mid[3] - 0.8]), "back", { wide: 2.2, high: 1.8, rise: 1.4, deep: 3, z: eave + 0.7, facade: small, skin: roof });
-  for (const u of [-10, 9]) kit.chimney([u, -23.4], eave + 4.6, eave + 8, { wide: 1.6, deep: 0.8 });
+  for (const u of [-10, 12.4]) kit.chimney([u, -23.4], eave + 4.6, eave + 7.3, { wide: 1.6, deep: 0.8 });
   // Before it the entrance bay with an open loggia, the flat-topped lookout and the square tower.
   const bay = [-5.4, -31.6, 4.2, -29];
   volume(kit, bay, 0, eave + 0.4, { all: { ...front, bays: 0 }, front: { ...front, bays: 2 }, back: null }, { roof: "none", trim });
@@ -69,19 +69,19 @@ register("rainier-hotel", (kit) => {
   for (const u of [-5.2, -2.9, -0.6, 1.7, 4]) kit.post([u, bay[1] + 0.2], eave + 0.4, eave + 3, 0.26, trim);
   kit.lean([bay[0], bay[1], bay[2], bay[3] + 1.4], eave + 3, eave + 4.6, { up: "back", over: 0.4, trim });
   kit.fine(() => kit.rail([bay[0], bay[1] + 0.1], [bay[2], bay[1] + 0.1], eave + 0.4, { skin: trim, pattern: "spindles", high: 0.95 }));
-  kit.turret({ at: [-7.2, -30.6], wide: 3.6, sides: 8, from: 0, high: eave + 5.4, facade: { ...body, storeys: 4, bays: 1 }, roof: "flat", trim });
+  kit.turret({ at: [-7.2, -30.6], wide: 3.6, sides: 8, from: 0, high: eave + 6.2, facade: { ...body, storeys: 4, bays: 1 }, roof: "flat", trim });
   kit.fine(() => {
     const ring = Array.from({ length: 8 }, (_, i) => [-7.2 + 2 * Math.cos((i + 0.5) * Math.PI / 4), -30.6 + 2 * Math.sin((i + 0.5) * Math.PI / 4)]);
-    kit.band(ring, eave + 5.2, eave + 5.5, 0.18, "plain/" + trim);
-    ring.forEach((p, i) => kit.rail(p, ring[(i + 1) % 8], eave + 5.5, { skin: trim, high: 0.9 }));
+    kit.band(ring, eave + 6, eave + 6.3, 0.18, "plain/" + trim);
+    ring.forEach((p, i) => kit.rail(p, ring[(i + 1) % 8], eave + 6.3, { skin: trim, high: 0.9 }));
   });
   const at = [5.9, -30.6];
   kit.turret({ at, wide: 3.8, sides: 4, from: 0, high: eave + 2.6, facade: { ...body, storeys: 3, bays: 1, window: "pair" }, roof: "none" });
-  kit.belfry({ at, wide: 3.9, from: eave + 2.6, high: 3, skin: trim, roof: "spire", rise: 5.4, posts: 3, bell: false, finial: 1.4 });
+  kit.belfry({ at, wide: 3.9, from: eave + 2.6, high: 2.8, skin: trim, roof: "spire", rise: 3.6, posts: 3, bell: false, finial: 0.8 });
 
   // The veranda along the whole front and round both wings, with the porch for carriages
   // and a balcony before the middle.
-  const v = { trim, storeys: 1, eave: 3.3, rise: 0.7, floor: "deck/plank", foot: "lattice" };
+  const v = { trim, storeys: 1, eave: 2.95, rise: 0.75, floor: "deck/plank", foot: "lattice" };
   kit.veranda([-29.6, -36.6, 30, -33.6], { ...v, open: { front: true, left: true, right: true }, gap: 0 });
   kit.veranda([-29.6, -33.5, -26.5, -17.6], { ...v, open: { left: true, back: true }, steps: "back" });
   kit.veranda([27.4, -33.5, 30, -1.4], { ...v, open: { right: true, back: true }, steps: "back" });

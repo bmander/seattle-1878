@@ -1,12 +1,15 @@
 """Bring the later photographs of Viewfinder into the walk as viewpoints.
 
 usage: python3 -m seattle.tools.later_photographs WORLD.json FOLDER
+       python3 -m seattle.tools.later_photographs captions
 
 WORLD.json is the reply of /api/stations/<any station>/world, and FOLDER holds
 the scans by the id of the photograph. The poses are those of Viewfinder and
 are not refitted here. data/later/photographs.json receives them with the points
 seen in each, and public/survey/later the scans, at most 1800 pixels wide.
 Names, dates in words and notes come from data/later/captions.json, by letter.
+A "pose" there takes the place of that of Viewfinder, see fit_columbia.py.
+With `captions` only the words and the poses of that file are brought up to date.
 Entries with `localFit` have cameras solved here and stay as they are.
 
 The photographs of 1878 stay in public/survey/controls.json, where the
@@ -34,6 +37,49 @@ def axes(az, tilt, roll):
     level = np.array([cos(az), sin(az), 0])
     right = cos(roll)*level+sin(roll)*np.cross(level, forward)
     return np.array([right, np.cross(right, forward), forward])@GRID.T
+
+
+def placed(q, pose):
+    """A photograph with another camera, and its marks as that one sees them."""
+    turn, cam = axes(*(pose[k] for k in ('az', 'tilt', 'roll'))), np.array(pose['cam'])
+    half = np.tan(radians(pose['fov']/2))
+    lng, lat, alt = GRID.T@cam/[75191, 111182, 1]+[LNG, LAT, 55]
+    marks = []
+    for m in q['marks']:
+        x, y, z = turn@(m['xyz']-cam)
+        fit = np.array([.5+x/z/half/2, .5-y/z/half/2*q['aspect']])
+        err = 900*np.hypot(*(fit-m['obs'])/[1, q['aspect']])
+        marks.append(m | dict(fit=fit.round(5).tolist(), err=round(float(err), 2)))
+    return q | dict(lat=float(lat), lng=float(lng), alt=float(alt), **{k: pose[k] for k in ('az', 'tilt', 'roll', 'fov')},
+                    cam=cam.round(3).tolist(), axes=np.round(turn, 7).tolist(), marks=marks,
+                    rms=round(float(np.sqrt(np.mean([m['err']**2 for m in marks]))), 2) if marks else None)
+
+
+def stored():
+    return json.loads((DATA/'later/photographs.json').read_text())['photos']
+
+
+def write(out):
+    text = ',\n'.join('  '+json.dumps(q, ensure_ascii=False) for q in out)
+    (DATA/'later/photographs.json').write_text('{"photos": [\n'+text+'\n]}\n')
+
+
+def recaption():
+    captions = json.loads((DATA/'later/captions.json').read_text())
+    out = []
+    for q in stored():
+        if q.get('localFit'):
+            out.append(q)
+            continue
+        c = captions[q['letter']]
+        if 'pose' in c:
+            q = placed(q, c['pose'])
+        if 'lift' not in c:
+            q['notes'] = c['notes']
+        head = {k: q[k] for k in ('letter', 'j', 'title', 'notes', 'dated')} | {k: c[k] for k in ('title', 'dated')}
+        head |= {k: c[k] for k in ('near', 'lift') if k in c}
+        out.append(head | {k: v for k, v in q.items() if k not in head and k not in ('near', 'lift')})
+    write(out)
 
 
 def view(world, photo):
@@ -66,17 +112,20 @@ def view(world, photo):
 
 
 def main():
+    if sys.argv[1:] == ['captions']:
+        return recaption()
     from PIL import Image
     Image.MAX_IMAGE_PIXELS = None
     world, folder = json.loads(Path(sys.argv[1]).read_text()), Path(sys.argv[2])
     photos = {p['id']: p for p in world['photos']}
     out, scans = [], PUBLIC/'survey/later'
     # Those that Viewfinder does not have come from fits of their own, such as fit_kikisoblu.py.
-    path = DATA/'later/photographs.json'
-    own = [q for q in json.loads(path.read_text())['photos'] if q.get('localFit')]
+    own = [q for q in stored() if q.get('localFit')]
     scans.mkdir(exist_ok=True)
     for letter, c in json.loads((DATA/'later/captions.json').read_text()).items():
         q = view(world, photos[c['photo']])
+        if 'pose' in c:
+            q = placed(q, c['pose'])
         with Image.open(folder/c['photo']) as im:
             im = im.convert('RGB')
             im.thumbnail((1800, 1800))
@@ -89,8 +138,7 @@ def main():
             q['cam'][2], q['alt'] = round(q['cam'][2]+c['lift'], 3), q['alt']+c['lift']
             c['notes'] += f" The ground of the walk is higher here than in the picture, so this view is raised by {c['lift']} m."
         out.append({'letter': letter, 'j': 'later/'+letter, 'title': c['title'], 'notes': c['notes'], 'dated': c['dated'], **{k: c[k] for k in ('near', 'lift') if k in c}, 'size': size, **q})
-    text = ',\n'.join('  '+json.dumps(q, ensure_ascii=False) for q in out+own)
-    path.write_text('{"photos": [\n'+text+'\n]}\n')
+    write(out+own)
     print(len(out), 'photographs,', sum(f.stat().st_size for f in scans.glob('*.jpg'))//10**6, 'MB')
 
 

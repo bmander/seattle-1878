@@ -140,10 +140,31 @@ function straighten(line, slack) {
   return [...keep].sort((a, b) => a - b).map((i) => line[i]);
 }
 
+// A ball around the faces, to pass by at once the photographs that look elsewhere.
+const balls = new WeakMap();
+function ball(faces) {
+  if (!balls.has(faces)) {
+    const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
+    for (const f of faces) for (let i = 0; i < 9; i++) {
+      low[i % 3] = Math.min(low[i % 3], f[i]);
+      high[i % 3] = Math.max(high[i % 3], f[i]);
+    }
+    balls.set(faces, { middle: low.map((v, i) => (v + high[i]) / 2), radius: Math.hypot(...low.map((v, i) => high[i] - v)) / 2 });
+  }
+  return balls.get(faces);
+}
+function inFrame(photo, faces) {
+  const { middle, radius } = ball(faces), from = middle.map((v, i) => v - photo.cam[i]);
+  const [a, b, ahead] = photo.axes.map((t) => t[0] * from[0] + t[1] * from[1] + t[2] * from[2]);
+  const wide = Math.tan((photo.fov * Math.PI) / 360), high = wide / photo.aspect;
+  return ahead > -radius && Math.abs(a) - ahead * wide <= radius * Math.hypot(1, wide) && Math.abs(b) - ahead * high <= radius * Math.hypot(1, high);
+}
+
 // The outline of the faces on a scan, as closed lines, and the box around it.
 // Both use normalized scan coordinates. It passes behind anything in front,
 // and runs just outside the scan where the building leaves the frame.
 export function silhouette(photo, faces, detail = 1000) {
+  if (!faces.length || !inFrame(photo, faces)) return null;
   const shapes = [], margin = 0.02, box = [1, 1, 0, 0];
   for (const f of faces) {
     const pts = [0, 3, 6].map((i) => projectPoint(photo, f.slice(i, i + 3)));
@@ -170,16 +191,18 @@ export function silhouette(photo, faces, detail = 1000) {
 }
 
 // Trace buildings from the resident meshes. The church towers and Mill Street
-// change with the photograph, so the faces are only kept until they do.
-export function outlines(meshes, inventory, ground) {
+// change with the photograph, so the faces are only kept until they do. A building of the
+// later town brings its own faces, or null as long as it is not drawn yet.
+export function outlines(meshes, inventory, ground, later = () => null) {
   const version = () => meshes().map(({ geometry: g }) =>
     [g.id, g.index.version, g.attributes.position.version]).join();
   let kept = {};
-  function trace(site, photo) {
+  function trace(site, photo, detail) {
     const now = version();
     if (kept.site !== site || kept.now !== now)
-      kept = { site, now, faces: buildingFaces(site, inventory(), meshes(), ground) };
-    return silhouette(photo, kept.faces);
+      kept = { site, now, faces: site.later ? later(site.id) : buildingFaces(site, inventory(), meshes(), ground) };
+    if (!kept.faces) return (kept = {}), null;
+    return silhouette(photo, kept.faces, detail);
   }
   return { version, trace };
 }

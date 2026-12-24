@@ -252,14 +252,17 @@ function gap(a, b) {
   // so fit_yard.py solves AS from the yard. These two may go farther.
   const corrections = JSON.parse(fs.readFileSync("data/cameras.json","utf8"));
   const surveyed = JSON.parse(fs.readFileSync("public/survey/controls.json","utf8")).photos;
+  // BY belongs to the later town. Its marks lie far across the valley and were placed with
+  // the old pose, and fit_valley.py brings it into the tower with the houses below it.
+  const later = JSON.parse(fs.readFileSync("data/later/photographs.json","utf8")).photos;
   for (const [letter,c] of Object.entries(corrections.cameras)) {
     const free = letter==="AN" || letter==="AS";
-    assert(scans[letter] && c.move.length===3 && c.turn.length===3, letter);
+    assert((scans[letter] || letter==="BY") && c.move.length===3 && c.turn.length===3, letter);
     assert(Math.hypot(...c.move)<(free ? 30 : 10) && Math.hypot(...c.turn)<(free ? .2 : .02), letter+" moved too far");
     assert(Math.abs(c.lens)<(free ? .5 : .06), letter+" changed its lens");
-    assert(c.controls[1]<c.controls[0]+1.2, letter+" left its surveyed points");
+    assert(c.controls[1]<c.controls[0]+(letter==="BY" ? 3 : 1.2), letter+" left its surveyed points");
     // The viewer turns the pose as cameras.py does and keeps the axes square.
-    const q = photos.find(p=>p.letter===letter), was = surveyed.find(p=>p.letter===letter);
+    const q = views.find(p=>p.letter===letter), was = surveyed.concat(later).find(p=>p.letter===letter);
     const dot = (a,b) => a.reduce((sum,v,i)=>sum+v*b[i],0);
     q.axes.forEach((a,i)=>q.axes.forEach((b,j)=>assert(Math.abs(dot(a,b)-(i===j))<1e-4,letter)));
     const turn = Math.acos((q.axes.reduce((sum,a,i)=>sum+dot(a,was.axes[i]),0)-1)/2);
@@ -1104,7 +1107,7 @@ for (const m of controls.values()) {
 }
 console.log(controls.size, "landmarks near decoded mesh vertices");
 import { toScene } from "../src/coords.js";
-import { photos } from "../src/survey/controls.js";
+import { photos, views } from "../src/survey/controls.js";
 // A change of church silhouette must survive the independent switch of
 // Mill Street frontages. The inactive tower cannot intercept picking rays.
 {
