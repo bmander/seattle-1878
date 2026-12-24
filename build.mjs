@@ -61,7 +61,8 @@ write(dir + "viewer.js", js);
 const { sheet, aspect } = readJSON("public/overlook/camera.json");
 const sheetRule = ":root{" + Object.entries({ ...sheet, aspect }).map(([k, v]) => `--sheet-${k}:${v}`).join(";") + "}\n";
 // The sounds of the engines and of the mill run in a thread of their own.
-for (const [entry, file] of [["engines/engineVoice", "engine-voice"], ["mill/millVoice", "mill-voice"]])
+const voices = [["engines/engineVoice", "engine-voice"], ["mill/millVoice", "mill-voice"], ["streetcars/cableVoice", "cable-voice"], ["streetcars/electricVoice", "electric-voice"]];
+for (const [entry, file] of voices.filter(([entry]) => existsSync(`src/${entry}.js`)))
   await build({ entryPoints: [`src/${entry}.js`], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + file + ".js" });
 const html = read("src/index.html", "utf8").replace(
   "/*CSS*/",
@@ -84,6 +85,9 @@ write(dir + "later.html", read("src/later.html", "utf8").replace("/*APP*/", () =
 for (const folder of ["sound", "coast", "survey", "distance"])
   cpSync("public/" + folder, dir + folder, { recursive: true });
 cpSync("data/later/fleet.json", dir + "later/fleet.json");
+// The street cars, and the tracks that their lines are strung from.
+cpSync("data/later/streetcars.json", dir + "later/streetcars.json");
+cpSync("data/later/ground/carlines.json", dir + "later/carlines.json");
 
 // Streets, wharves, rails and clearings after 1878, for src/later/ground.js.
 write(dir + "later/ground.gz", packGround());

@@ -5,9 +5,9 @@
 <main><canvas id="world" aria-label="Walk through Seattle in 1878"></canvas>
 <img id="sheet" crossorigin="anonymous" fetchpriority="high" alt="Bird’s-eye view of Seattle, drawn by E. S. Glover in 1878" draggable="false">
 <script>{
-// Open on the print, ahead of the viewer. A link to a place, a photograph, an engine, the mill or a view goes straight there.
+// Open on the print, ahead of the viewer. A link to a place, a photograph, an engine, a street car, the mill or a view goes straight there.
 const query = new URLSearchParams(location.search);
-const direct = ["place", "stop", "photo", "site", "map", "spot", "engine", "station", "year"].some((k) => query.has(k)) ||
+const direct = ["place", "stop", "photo", "site", "map", "spot", "engine", "car", "station", "year"].some((k) => query.has(k)) ||
   query.get("ui") === "0" || query.get("intro") === "0" || location.hash.startsWith("#lat=");
 if (!direct) {
   document.querySelector("main").className = "overlooking";
