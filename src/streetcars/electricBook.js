@@ -167,7 +167,7 @@ export function pages(spec, route) {
       <p>The reversing switch at each end, and the loop that cuts out part of the field, are in a patent of the company filed in July 1889, US 452,422. A car that the company sent to Melbourne in 1888 had a fuse on the frame, switches over the platforms, and gears in two pairs. Controllers that set two motors first in series came in 1892, so there is none here.</p>
       ${m.engines ? `<p>The power house had ${m.engines}.</p>` : ""}
       <h4>Supposed</h4>
-      <p>We found neither the maker nor the number and power of the motors of the Seattle cars in a source that we could open. The ${m.motors} motors of ${m.horsepower} horse power, the ${POINTS} points of the handle, their gears, the ${m.volts} volts, the size of the fuse, the weight of the car, the resistance of the wire, the sand, the form of the handles, the inside of the car and the note of the gong are common practice of the time, or our estimate.</p>
+      <p>We found neither the maker nor the number and power of the motors of the Seattle cars in a source that we could open. The ${m.motors} motors of ${m.horsepower} horse power, the ${POINTS} points of the handle, their gears, the ${m.volts} volts, the size of the fuse, the weight of the car, the resistance of the wire and the cable that feeds it on long lines, the sand, the form of the handles, the inside of the car and the note of the gong are common practice of the time, or our estimate.</p>
       <h4>Worked out</h4>
       <p>Speeds, currents and distances in this book hold for the car of this walk. They come from running it on this road, not from history.</p>`],
   ]);

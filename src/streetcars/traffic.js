@@ -83,7 +83,7 @@ export class Traffic {
         // What a machine has marked on its route lies elsewhere now.
         if (!same) {
           const fresh = this.make(car.spec, route);
-          for (const mark of ["gaps", "feed"]) if (mark in fresh) machine[mark] = fresh[mark];
+          for (const mark of ["gaps", "ropes", "feed"]) if (mark in fresh) machine[mark] = fresh[mark];
         }
         this.bound(car);
         this.body(car);

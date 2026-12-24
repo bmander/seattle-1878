@@ -34,6 +34,8 @@ const specs = names.map((name) => {
 });
 const YEARS = [1889.3, 1890.95, 1893.2];
 const routes = electric.flatMap((line) => YEARS.map((year) => ({ line, year, route: routeOn(line.id, year) }))).filter((r) => r.route);
+// A build as it runs on some line, with the wire and the power house of that line.
+const on = (line, spec) => carSpec(line, spec.record);
 const slope = (grade, long = 1200) => new Route(Array.from({ length: long / 2 + 1 }, (_, i) => [i * 2, 0, i * 2 * grade]), { id: "slope" });
 const put = (spec, route, s, way = 1) => { const c = new ElectricCar(spec, route); c.place(s, way); return c; };
 const roll = (c, u) => { c.v = u * c.way; c.rim = u; c.ctl.brake = 0; return c; };
@@ -60,7 +62,7 @@ await check("there are lines and builds to test", () => {
 // The crew takes every build from end to end and back, changing ends as it should.
 await check("the crew runs the lines", () => {
   for (const { line, year, route } of routes) for (const spec of specs) {
-    const c = put(spec, route, route.loop ? 0 : spec.length + 1), what = `${spec.key} on ${line.id} in ${year}`;
+    const c = put(on(line, spec), route, route.loop ? 0 : spec.length + 1), what = `${spec.key} on ${line.id} in ${year}`;
     let low = 999, hot = 0, fast = 0, back = 0, top = 0;
     for (const trip of [1, 2]) {
       const from = c.travelled, seen = run(c, route.length, (k, t) => {
@@ -99,13 +101,22 @@ await check("the crew stops at a place", () => {
   }
 });
 
+// From a stop on every slope that she can climb, also where the hill almost starts her.
+await check("the crew gets away on every slope", () => {
+  for (const spec of specs) for (let grade = -0.14; grade < 0.121; grade += 0.004) for (const v of [1, -1]) {
+    const c = put(spec, slope(grade * v), 600, v), from = c.s;
+    run(c, 25, () => { c.crew(1 / 30, { stop: 300 }); });
+    assert(v * (c.s - from) > 20 && !c.wrecked, `${spec.key} on ${(grade * 100).toFixed(1)}%: came ${(v * (c.s - from)).toFixed(1)} m in 25 s`);
+  }
+});
+
 // By hand on the steepest places of the real road, up and down: hold, start, stop.
 await check("starts and stops on the steepest grades", () => {
   for (const { line, year, route } of routes) {
     const steep = [[0, 0], [0, 0]];
     for (let s = 25; s < route.length - 25; s += 1) { const g = route.grade(s, 4); if (g > steep[0][0]) steep[0] = [g, s]; if (g < steep[1][0]) steep[1] = [g, s]; }
     for (const [, s] of steep) for (const spec of specs) for (const way of [1, -1]) {
-      const c = put(spec, route, s + (way * spec.length) / 2, way), g = c.grade, what = `${spec.key} on ${line.id} in ${year} at ${s} m, grade ${(g * 100).toFixed(1)}%`;
+      const c = put(on(line, spec), route, s + (way * spec.length) / 2, way), g = c.grade, what = `${spec.key} on ${line.id} in ${year} at ${s} m, grade ${(g * 100).toFixed(1)}%`;
       const at = c.s;
       run(c, 20);
       assert.equal(c.s, at, what + ": the brake holds");
@@ -113,7 +124,7 @@ await check("starts and stops on the steepest grades", () => {
       run(c, 14, (k, t) => {
         k.handle = g > 0.02 ? min(7, 3 + max(0, t - 2)) : g < -0.02 ? 0 : min(5, 1 + t);
         k.sand = g > 0.08;
-        k.brake = max(0, (-g - 0.02) * 3, 1 - max(0, t - 0.8) * 1.2);
+        k.brake = max(0, (-c.grade - 0.02) * 3, 1 - max(0, t - 0.8) * 1.2); // less as the hill eases
         back = min(back, c.onward);
         return c.onward > 1.8;
       });
