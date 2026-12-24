@@ -4,6 +4,7 @@ import { closeManual, openBook } from "../machinery/manual.js";
 import { engineSteam } from "../machinery/steam.js";
 import { landing } from "../hop.js";
 import { clamp, wrap } from "../maths.js";
+import { spare } from "../spare.js";
 import { when } from "../time.js";
 import { powerBook } from "./powerBook.js";
 import { choosers, controlsAt, keyOf, named, powerControls } from "./powerControls.js";
@@ -33,7 +34,7 @@ const greetings = {
   barn: ["Send out the cars", "The starter’s place. The slate tells which cars are out."],
 };
 const GONE = 1896; // the house burned, says Paul Dorpat
-const RUN = 88, SEEN = 45, BUILD = 60, CLOSE = 3; // metres from the walls: at work, seen from inside, built, drawn in every frame
+const RUN = 88, SEEN = 45, BUILD = 60, CLOSE = 3, AHEAD = 300; // metres from the walls: at work, seen from inside, built, drawn in every frame, built ahead
 const STRAY = 1.2; // how far one can step from a place without leaving it
 const stands = (year = when.now) => year >= START && year < GONE;
 
@@ -61,7 +62,7 @@ function covers(scene) {
 export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, api }) {
   const power = new Power(), voices = powerSounds(sound), steam = engineSteam(viewer.scene), breathe = powerSteam(), dark = covers(viewer.scene);
   let model = null, at = null, controls = [], inputs = new Map(), held = new Set(), caught = new Set(), home = [0, 0];
-  let notice = null, clock = 0, tick = 0, called = 0, shown = 0, slow = 0, soft = false, near = false, open = true, turned = 0, whole = false;
+  let notice = null, clock = 0, tick = 0, called = 0, shown = 0, near = false, open = true, turned = 0, whole = false;
   let restless = 0; // seconds that the crew may still take to put everything right after a visitor
   const walk = powerFloors(pose, {
     stands,
@@ -76,6 +77,20 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
   function settle(dt) {
     if (restless > 0) restless = !at && regular() ? 0 : restless - dt;
   }
+
+  // The machines are made ahead while the eye rests not far away, with their shaders. Who
+  // comes sooner finds them growing part by part.
+  spare.add({
+    waiting: () => !model?.ready && stands() && distance(pose.x, pose.y, pose.z) < AHEAD,
+    soon: () => false,
+    work() {
+      model ??= powerModel(viewer.scene, SITE);
+      model.grow();
+      if (!model.ready) return;
+      model.show(power, clock, 0, viewer.camera.position);
+      viewer.prepare();
+    },
+  });
 
   // --- Taking a place and leaving it. ---
   function put([s, l, z], look) {
@@ -401,7 +416,6 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
     get model() { return model; },
     get aboard() { return at; },
     get lively() { return near; },
-    get coarse() { return near && soft; },
     // Whether one is under its roof, where the floors count and not the streets.
     get within() { return stands() && distance(pose.x, pose.y, pose.z) === 0; },
     release() {
@@ -419,7 +433,7 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
     // A click on a machine from the floor.
     pick(hit) {
       let o = hit?.object;
-      while (o && !o.userData.power) o = o.parent;
+      while (o && o !== model?.group) o = o.parent;
       if (!o || landing(hit, terrain())) return false;
       const [s, l] = inside(hit.point.x, -hit.point.z), z = hit.point.y - FLOOR;
       let best = null, least = 4;
@@ -475,11 +489,7 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
         hear();
         settle(dt);
       }
-      if (lively) {
-        near = far < CLOSE;
-        slow += (dt - slow) * 0.06;
-        soft = near && (viewer.software || (soft ? slow > 0.021 : slow > 0.034));
-      }
+      if (lively) near = far < CLOSE;
       const due = now >= tick, seen = model?.ready && far < SEEN;
       if (lively && seen && (near && !viewer.software || due)) {
         model.show(power, clock, min(0.2, shown), viewer.camera.position);

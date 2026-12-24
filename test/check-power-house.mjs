@@ -158,3 +158,17 @@ console.log("Verified the plan of the power house");
   }
   console.log(`Verified the model of the power house: ${round(triangles / 1000)} thousand triangles in ${meshes} pieces, ${model.grabs.length} levers`);
 }
+
+// --- A click on a house of the town is none for the power house. ---
+{
+  // A page that answers everything, since only the click is of interest. See check-mill.mjs.
+  const any = new Proxy(function () {}, { get: (_, key) => (key === Symbol.toPrimitive ? () => 0 : key === Symbol.iterator ? [][Symbol.iterator].bind([]) : any), apply: () => any, construct: () => any, set: () => true });
+  Object.assign(globalThis, { document: any, window: any });
+  const { tending } = await import("../src/power/tending.js");
+  const house = tending({ viewer: { scene: new T.Scene() }, terrain: () => ({ valid: () => false }), pose: { x: 1e4, y: 1e4, z: 0 }, canvas: any, reducedMotion: any, sound: any, api: any });
+  const wall = new T.Mesh(), tile = new T.Group().add(wall);
+  // A tile of the town may carry what it likes.
+  tile.userData.power = () => {};
+  assert.equal(house.pick({ object: wall, point: new T.Vector3(), face: { normal: new T.Vector3(1, 0, 0) } }), false);
+  console.log("Verified that a click on a house is none for the power house");
+}

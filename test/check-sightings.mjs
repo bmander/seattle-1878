@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { evidence, seenIn } from "../src/survey/buildings.js";
+import { evidence } from "../src/survey/buildings.js";
+import { sightedBy } from "../src/survey/sightedBy.js";
 import { views } from "../src/survey/controls.js";
 import { loadSightings, sightingsOf } from "../src/survey/sightings.js";
 import { clear, sight } from "../src/survey/sightings.mjs";
@@ -61,15 +62,31 @@ const json = (path) => JSON.parse(gunzipSync(readFileSync(path)));
   for (const site of city.inventory.filter((s) => s.parts)) {
     const letters = new Set(sightingsOf(site.id).map((v) => v.photo.letter)), { points, references } = evidence(site);
     for (const q of new Set([...points.flatMap((p) => p.views), ...references].map((v) => v.photo))) known++, hits += letters.has(q.letter);
-    // What is listed by hand is not listed again.
-    const seen = seenIn(site).map((v) => v.i);
-    assert(![...points.flatMap((p) => p.views), ...references].some((v) => seen.includes(v.i)), site.id);
   }
   assert(hits > 0.75 * known, `Only ${hits} of ${known} known views are found`);
   // The Central School of 1883 was measured in the first six. BY was taken from its tower.
   const school = sightingsOf("LH0007"), letters = school.map((v) => v.photo.letter);
   for (const letter of ["U", "CC", "CE", "CF", "CL", "CM"]) assert(letters.includes(letter), "LH0007 is missing in " + letter);
   assert(school.at(-1).photo.letter === "BY" && school.at(-1).on);
-  assert.equal(seenIn({ id: "LH0007", controls: [], views: [] }).length, school.length);
+
+  // Under a building stand all photographs that face it, each once, by its own years first.
+  for (const q of views) q.when = city.cameras[q.letter];
+  const everywhere = () => ({ lines: [], box: [0.4, 0.4, 0.5, 0.5] }), nowhere = () => null;
+  const record = later.find((r) => r.id === "LH0007"), place = { id: "LH0007", controls: [], views: [], later: record };
+  const all = sightedBy(place, views, everywhere), day = (v) => v.photo.when.best;
+  assert.equal(new Set(Object.values(all).flat().map((v) => v.i)).size, views.length);
+  assert.equal(Object.values(all).flat().length, views.length);
+  assert.deepEqual(all.clear.map((v) => v.i), school.map((v) => v.i), "The best view first, and last the one from its tower");
+  assert(all.hidden.length && all.hidden.every((v) => alive(record, day(v))));
+  assert(all.before.length && all.before.every((v) => day(v) < span(record)[0]));
+  assert(all.after.every((v) => day(v) >= span(record)[1]));
+  // What does not face it is only listed where it is known to show it.
+  const few = sightedBy(place, views, nowhere);
+  assert(few.clear.length === school.length && !few.hidden.length && !few.before.length && !few.after.length);
+  // Whoever found a building in a photograph is believed.
+  for (const site of city.inventory.filter((s) => s.parts)) {
+    const { points, references } = evidence(site), clear = new Set(sightedBy(site, views, nowhere).clear.map((v) => v.i));
+    assert([...points.flatMap((p) => p.views), ...references].every((v) => clear.has(v.i)), site.id);
+  }
   console.log(`Verified ${links} views of ${Object.keys(found.sites).length} buildings, and ${hits} of ${known} that were known.`);
 }

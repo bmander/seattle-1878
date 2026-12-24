@@ -8,6 +8,7 @@ import { buildShops } from "./powerShops.js";
 import { lightFires, lightLamps, powerMaterial, powerUniforms } from "./powerPaint.js";
 import { castShade } from "./powerShade.js";
 import { plate } from "../machinery/workshop.js";
+import { advance } from "../spare.js";
 // The power house from the inside, put together from its parts: the lining of the house, the
 // engines and the shaft, the boilers with their pumps, the dynamos and the switchboard, and
 // the shops with the cars. It is built part by part when somebody first comes near. The way
@@ -20,7 +21,6 @@ export function powerModel(scene, { origin: [x, y], angle }, parted = builders) 
   group.name = "Power house";
   group.position.set(x, FLOOR, -y);
   group.rotation.y = angle;
-  group.userData.power = true;
   group.updateMatrixWorld(true);
   scene.add(group);
   const kit = {
@@ -70,8 +70,7 @@ export function powerModel(scene, { origin: [x, y], angle }, parted = builders) 
       }
       if (built < parted.length) return false;
       shading ??= castShade(group, uniforms.shades.value, moves);
-      const until = performance.now() + ms;
-      do if (shading.next().done) shading = true; while (shading !== true && performance.now() < until);
+      if (advance(shading, performance.now() + ms).done) shading = true;
       return false;
     },
     detail(near) {

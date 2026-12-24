@@ -13,6 +13,7 @@ import { nearRelief } from "../horizon.js";
 import { lives } from "../lives.js";
 import { outland } from "../outland.js";
 import { decode } from "../scene.js";
+import { whole } from "../spare.js";
 import { makeTerrain } from "../terrain.js";
 import { WALK } from "../time.js";
 import { base } from "../later/ground/base.js";
@@ -101,7 +102,7 @@ export async function town(records, packedGround) {
 
   // The later town on its own ground.
   const below = plan(unpack(packedGround).records, base(terrain, city));
-  dig(...await below.trenches(TRENCH, () => {}));
+  dig(...whole(below.trenches(TRENCH)));
   const kit = new Kit(new Sink(1 << 15)), first = 1 << 16, found = survey(records, floors(terrain, (x, y, year) => below.top(x, y, year)?.z));
   const number = new Map(found.map((e, i) => [e, first + i])), later = [];
   for (const chunk of squares(found)) {
