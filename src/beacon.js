@@ -55,7 +55,7 @@ export function beacon(data, scene, skyShader, ground, houses = []) {
     ${lifeGLSL}
     varying vec3 p;varying float k;
     void main(){p=position;k=kind;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
-      float mark=0.;if(!standing(owner,mark))gl_Position=vec4(2.,2.,2.,1.);}`,
+      if(!standing(owner))gl_Position=vec4(2.,2.,2.,1.);}`,
     fragmentShader: skyShader + beam + `
     uniform float logged;
     varying vec3 p;varying float k;

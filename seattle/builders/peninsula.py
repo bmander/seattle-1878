@@ -734,7 +734,7 @@ def build(t,frame,register,barrier,cp,g):
   stop(U,V,.41,.41)
   street_tree=U in (105.23,106.05)
   if street_tree:
-   # Flag the two street trees separately for the unobstructed AX view.
+   # things.json plants the two street trees after AX, which lacks them.
    t.mask=64
    pole(2,(U,V,Z-.1),(U+.045,V+.03,Z+1.95),.279,.222,9)
   pole(39,(U,V,Z-1),(U,V,Z),.253,.244)

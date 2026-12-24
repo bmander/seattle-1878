@@ -52,7 +52,11 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     drag,
     selected = null,
     split = new URLSearchParams(location.search).get("split") === "1";
-  const cut = new Set([13, 14, 5, 56, 27, 10, 36, 4, 66, "plummer-west"]);
+  // The date alone says what stands in a photograph. H and AO are inside a shop of the model,
+  // which opens around them, and `near` does the same for others. Whoever wants to look past
+  // the buildings of the day at a detail has to ask for it.
+  const cut = new Set([27, 66]);
+  const opens = (q) => cut.has(q.j) || !!q.near;
   const frame = $("alignment"),
     port = $("viewport");
   const main = document.querySelector('main');
@@ -174,8 +178,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
       blockCut = depth - (peak.i===222 ? 2.6 : peak.i===203 ? 8 : 20);
     }
     q.crop = { left, top, scale, schoolCut, stableCut, blockCut };
-    $("occlusion").hidden = !cut.has(q.j) && !schoolCut && !stableCut && !blockCut;
-    if (q.j===18) $("hideLabel").textContent="Clear foreground";
+    $("occlusion").hidden = !opens(q) && !schoolCut && !stableCut && !blockCut;
+    if (!opens(q)) $("hideLabel").textContent="Clear foreground";
     if (q.j===42) $("hideLabel").textContent=blockCut ? "Clear foreground before Masonic Hall" : "Hide blocks in front of school";
     Object.assign($("original").style, {
       width: scale * 100 + "%",
@@ -614,17 +618,10 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     // When the picture was taken, and the month in which the model stands beside it.
     const known = dates(q), stands = q.when ? words(q.when.best) : "";
     $("pn").textContent = q.letter + "   /   " + known + (stands && stands !== known ? " · town of " + stands : "");
-    $("occlusion").hidden = !cut.has(q.j) && !q.near;
-    $("hideLabel").textContent = q.near ? "Clear what stands at the camera" :
-      [13,14].includes(q.j) ? "Clear the later wharf at the camera" :
-      q.letter==="AR" ? "Clear the Moore house at the camera" : q.letter==="AX" ? "Hide the two street trees absent in this print" : q.j === 66 ? "Cut away the opposite shop" : [36, 4, 40].includes(q.j) ? "Cut away later buildings in front" : q.j === 42
-        ? "Hide blocks in front of school"
-        : q.j === 10
-          ? "Hide cupola frame and campus trees"
-          : q.j === 27
-            ? "Hide the grocery block"
-            : "Hide foreground shops";
-    $("cutaway").checked = true;
+    $("occlusion").hidden = !opens(q);
+    $("hideLabel").textContent = q.j === 10 ? "Hide cupola frame and campus trees" : q.near ? "Clear what stands at the camera"
+      : q.j === 66 ? "Cut away the opposite shop" : q.j === 27 ? "Hide the grocery block" : "Clear foreground";
+    $("cutaway").checked = opens(q);
     $("photoGrade").hidden = ![28,18].includes(q.j);
     $("photoLowGrade").checked = q.j === 28;
     $("picnote").textContent = q.letter==="AB"

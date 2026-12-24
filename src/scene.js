@@ -343,17 +343,13 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
       roads: { value: roadStrips(roads, renderer) },
       outskirts: { value: null },
       reach: { value: null },
-      hillCut: { value: false },
       earlyMill: { value: false },
       schoolCut: { value: false },
-      plummerCut: { value: false },
-      yardLater: { value: false },
-      yardStore: { value: false },
-      bankAO: { value: false },
+      lowBank: { value: false },
+      view: { value: 0 },
       streetCut: { value: 0 },
       visibility: { value: 0 },
       grocery: { value: false },
-      cutaway: { value: false },
       palette: { value: palette },
     },
     side: T.DoubleSide,
@@ -451,7 +447,8 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     camera.zoom = pose.walk && !pose.photo ? (pose.zoom ?? 1) : 1;
     camera.clearViewOffset();
     camera.aspect = canvas.clientWidth / (canvas.clientHeight || 1);
-    // Every photograph shows the town of its date. `shot` has cuts and marks of its own.
+    // Every photograph shows the town of its date, see lives.js. Only ships, which come
+    // and go within a year, ask for the view.
     const shot = pose.photo?.later ? null : pose.photo;
     const panorama =
       pose.y > 88 || pose.photo?.later ||
@@ -466,41 +463,26 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
         ? 1
         : 0
       : pose.overhead ? 1 : T.MathUtils.smoothstep(pose.y, 88, 244);
-    material.uniforms.hillCut.value =
-      [1, 21].includes(pose.photo?.j) && document.getElementById("cutaway").checked;
     material.uniforms.grocery.value =
       pose.photo?.j === 27 && document.getElementById("cutaway").checked;
     material.uniforms.schoolCut.value =
       !!pose.photo?.crop?.schoolCut && document.getElementById("cutaway").checked;
-    material.uniforms.plummerCut.value = pose.photo?.letter === "AX" && document.getElementById("cutaway").checked;
-    material.uniforms.yardLater.value = when.now >= 1880;
     material.uniforms.view.value = !shot ? 0 : shot.letter === "W" ? 1 : 2;
-    material.uniforms.yardStore.value = pose.photo?.letter === "AQ";
-    material.uniforms.bankAO.value = pose.photo?.letter === "AO";
+    // AO of about 1876 has a lower walk at the bank than M of 1877 or later. On foot the
+    // boards keep the level on which one walks.
+    material.uniforms.lowBank.value = !!pose.photo && when.now < 1877;
     material.uniforms.streetCut.value = document.getElementById("cutaway").checked
-      ? pose.photo?.crop?.blockCut ?? ({36: 33, 4: 57, 40: pose.photo?.crop?.stableCut ? 251 : 0, 66: 18}[pose.photo?.j] || 0) : 0;
+      ? pose.photo?.crop?.blockCut ?? ({40: pose.photo?.crop?.stableCut ? 251 : 0, 66: 18}[pose.photo?.j] || 0) : 0;
     camera.far = panorama ? 2250 : 1800;
-    material.uniforms.cutaway.value =
-      pose.photo?.j === 56 && document.getElementById("cutaway").checked;
     if (pose.overlook) {
       photoLens(camera, pose.overlook, pose.overlook.box);
     } else if (pose.photo) {
       const q = pose.photo;
       photoLens(camera,q,q.box);
-      // AB is inside the campus cupola. Clip just the nearby railing and posts.
       const cut = document.getElementById("cutaway").checked;
-      // Earlier stations can be inside later structures. Keep the full
-      // scene available by clearing the photo viewer cutaway checkbox.
-      // AR is inside the Moore house. AZ and BA look past the later wharf.
-      // Its crossbeam intersects AZ below the peak at 44 m. The closest
-      // measured feature in either photo is more than 230 m away.
-      const near = {10: 6, 5: 32, 13: 68, 14: 68};
       // F and S look over open water. Preserve depth precision for
       // window casings and fences several hundred metres up the hill.
-      // AP looks past the houses on Commercial and Jackson that Glover draws at
-      // its camera. B is older than the high stores on Front and was taken behind
-      // them. G and R were taken in upper rooms of the shops. AR is older than the shed below it.
-      camera.near = q.later ? (cut && q.near) || 0.15 : q.letter === "AP" ? 36 : q.letter === "B" ? 40 : q.letter === "F" || q.letter === "S" ? 4 : q.letter === "G" ? 1.2 : q.letter === "R" ? 6 : cut ? near[q.j] ?? (material.uniforms.schoolCut.value ? 18 : 0.15) : 0.15;
+      camera.near = ["F", "S"].includes(q.letter) ? 4 : !cut ? 0.15 : q.near ?? (material.uniforms.schoolCut.value ? 18 : 0.15);
     } else if (pose.walk) {
       camera.near = 0.075;
       camera.position.set(pose.x, pose.z + 1.67, -pose.y);
