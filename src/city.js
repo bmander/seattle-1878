@@ -1,7 +1,7 @@
 import { GABLES, millPhase, millHeight, prepareMill } from "./mill.js";
 import * as T from "three";
-import { gunzipSync } from "fflate";
 import { light, lightGLSL } from "./daylight.js";
+import { bytes } from "./bytes.js";
 import { decode } from "./scene.js";
 import { split } from "./chunks.js";
 import { onMesh } from "./outland.js";
@@ -9,14 +9,7 @@ import { spare } from "./spare.js";
 import { lives, runs } from "./lives.js";
 import { when } from "./time.js";
 const text = new TextDecoder();
-export async function bytes(url, signal) {
-  const version =
-    url === "grounds.bin" ? "third2" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "yard1" : "";
-  const r = await fetch(version ? url + "?v=" + version : url, { signal });
-  if (!r.ok) throw Error(url + " missing");
-  const a = new Uint8Array(await r.arrayBuffer());
-  return a[0] === 31 ? gunzipSync(a) : a;
-}
+export { bytes };
 function signs(meta, g) {
   for (const [n, [title, x, y, z, o, w, h, rot = 0]] of meta.signs.entries()) {
     const owner = meta.signOwners?.[n] ?? 0;
