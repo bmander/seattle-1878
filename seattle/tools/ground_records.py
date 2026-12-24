@@ -14,8 +14,8 @@ from seattle.paths import DATA
 
 HERE = DATA/'later/ground'
 KNOWN = json.loads((HERE/'instreet.json').read_text())
-KINDS = {'street', 'rail', 'deck', 'cleared', 'forest', 'park', 'cemetery', 'orchard', 'water', 'yard', 'fence', 'plants', 'bare'}
-STYLES = {'pickets', 'boards', 'rails'}
+KINDS = {'street', 'rail', 'deck', 'cleared', 'forest', 'park', 'cemetery', 'orchard', 'water', 'yard', 'fence', 'plants', 'bare', 'pole line'}
+STYLES = {'pickets', 'boards', 'low boards', 'rails'}
 SORTS = {'tree', 'shrub', 'fir', 'snag', 'stump'}
 
 
@@ -86,6 +86,9 @@ def main():
         if r['kind'] == 'fence':
             if r.get('style') not in STYLES or 'line' not in r:
                 bad.append(f"{r['id']}: style or line")
+        elif r['kind'] == 'pole line':
+            if len(r.get('high', r['line'])) != len(r['line']):
+                bad.append(f"{r['id']}: high does not fit the line")
         elif r['kind'] == 'bare':
             if not isinstance(r.get('start'), (int, float)) or 'outline' not in r:
                 bad.append(f"{r['id']}: start or outline")

@@ -80,6 +80,8 @@ AV and AG moved about 5 m each, with their lenses 2% wider. `python3 -m seattle.
 - **Changing boards.** Boards and awnings are measured like walls, and each lists the photographs that show it. SAN FRANCISCO STORE hangs over the same shop on the west side in AN and O (1880). In N (1877–81) that shop reads MINER'S SUPPLIES, and the San Francisco Store board is across the street beside the Brunswick. In the same way FURNITURE in AN becomes BEER HALL in N. The walk follows N. L. A. Treen's board hangs in front of S394, not the gabled house. The outer edge of the awning on S132 is not measured in O, where deep snow covers it.
 - **North of Washington.** The buildings between Mill and Washington are not fitted yet and stand too far south. The bank, S138, is as wide as on the 1884 map, 9.6 m, but the map puts it 4.3 m further north.
 
+BY moved into the north opening of the tower of the Central School. `python3 -m seattle.fits.fit_valley` solves it from corners of houses on the Sanborn map of 1888 and from the hills. See [the houses below the school](research/below-the-school.md).
+
 ## Comparing fits across the city
 
 The following drafts open with measured picks, fixed floor elevations and fixed horizontal centers. **Views** compares the original building with the draft in each photograph. Select a photograph letter to inspect it. **Fit** includes its enabled points in the solver. **Check** sets the entire photo aside, marks its observations blue and reports their errors separately. Switching roles starts the unlocked parameters from the original model and refits. **Measurements** retains individual exclusions when switching a photo back. **Preview walk** opens a temporary local view. The published geometry stays unchanged.

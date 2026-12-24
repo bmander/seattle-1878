@@ -61,6 +61,7 @@ createServer(async (ask, answer) => {
       if (ask.url === "/reload") return void (await open(letter ?? "BY"), answer.end("ok"));
       const q = JSON.parse(text);
       if ((q.letter ?? letter) !== letter) await open(q.letter);
+      if (!page) await open("BY");
       if (q.eval) return void answer.end(JSON.stringify(await page.evaluate(q.eval)) ?? "null");
       await writeFile(q.out, Buffer.from((await shot(q)).split(",")[1], "base64"));
       answer.end("ok");

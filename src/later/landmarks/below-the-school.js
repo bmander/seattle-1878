@@ -105,6 +105,12 @@ register("spring-605-stable", house(({ kit, X, Y, Z, P, trim, plain, guess, part
   kit.block({ at: P(212.6, -180.1), size: [4, 3.4], high: Z(19.1), rise: 0.35, roof: "lean", up: "back", trim, over: 0.15, skin: "boards/weathered", storeys: 1, facade: kit.facade({ on: "boards", paint: "weathered", trim: "weathered", bays: 0, foot: "boards" }) });
 }));
 
+// The sheds of the yards: upright boards, and a roof of boards that climbs to the east.
+register("yard-shed", (kit, record) => {
+  const [w, d] = record.size, bare = "weathered", roof = record.trim === "white" ? "plain/white" : "boards/weathered";
+  kit.block({ size: [w, d], high: record.wall, rise: record.rise, roof: "lean", up: "right", trim: bare, over: 0.15, skin: roof, storeys: 1, facade: kit.facade({ on: "boards", paint: bare, trim: bare, bays: 0, foot: "boards" }) });
+});
+
 // 614 Madison. A steep gable to the street, a wing to the east with a roof of the same height,
 // and a porch that runs past the corner.
 register("madison-614", house(({ kit, X, Y, Z, P, trim, plain, guess, part, south, west, stack, lean, deck, posts }) => {
@@ -125,8 +131,8 @@ register("madison-614", house(({ kit, X, Y, Z, P, trim, plain, guess, part, sout
   lean(236.3, -210.3, 240, -208.9, 20.85, 21.35, "back", { skin: "boards/weathered" });
   posts([[236.4, -210.2], [239.9, -210.2]], 18.2, 20.8);
   door(kit, P(236, -208.9), P(240, -208.9), { x: 2.4, w: 0.85, h: 2, light: 0.3, trim, paint: "brown" });
-  // The summer kitchen at the back, one storey.
-  kit.block({ at: P(229.9, -203), size: [6, 3.6], high: Z(20.9), rise: 1.2, roof: "gable", ridge: "across", trim, storeys: 1, facade: guess(1, 4) });
+  // The summer kitchen at the back, one storey. Its pale roof falls to the alley.
+  kit.block({ at: P(229.75, -203.1), size: [6.1, 3.8], high: Z(20.35), rise: 1.1, roof: "lean", up: "right", trim, over: 0.3, skin: "boards/weathered", storeys: 1, facades: { front: guess(1, 4), back: guess(1, 4), left: plain, right: null } });
   stack(233.2, -206.4, 25.2, 26.45);
   stack(237.3, -206.4, 25.2, 26.45);
 }));

@@ -19,6 +19,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [Union Street north of the university](union-street.md)
 - [The Denny residence near Union](denny-residence.md)
 - [The beach below Front Street](beach-below-front.md)
+- [Houses below the Central School, 1887](below-the-school.md)
 - [Third Avenue schoolhouse](third-avenue-school.md)
 
 ## Seneca to Marion

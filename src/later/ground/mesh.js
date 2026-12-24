@@ -4,11 +4,11 @@ import { SEA } from "./base.js";
 import { SEAM, EDGE, KERB, CUT, box, slice, area } from "./clip.js";
 import { M, SQUARE, drape, middle, FROM } from "./plan.js";
 
-const { min, max, abs, hypot, floor, ceil, round, PI } = Math;
+const { min, max, abs, hypot, floor, ceil, round, PI, cos, sin } = Math;
 // Paints of timbers and posts.
 export const P = { wood: 0, pile: 1, iron: 2, pole: 3, tie: 4, rail: 5, lamp: 6, glass: 7, white: 8, fence: 9, stump: 10, steel: 11 };
 // Heights of the fences by their kind, see pack.js. The shader has them too.
-export const FENCES = { 2: 1.02, 3: 1.55, 4: 1.4, 5: 2.3, 6: 1.35 };
+export const FENCES = { 2: 1.02, 3: 1.55, 4: 1.4, 5: 2.3, 6: 1.35, 7: 1.65 };
 const chance = (a, b, c = 0) => {
   const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
   return s - floor(s);
@@ -90,7 +90,13 @@ function poles(plan) {
     if (way.walks[0]) row(way, kerb(1), 38, 1883, 1883.4, way.end, 5, "wire", trade);
     if (way.walks[1] && way.half > 8) row(way, kerb(-1), 34, 1886, 1886.22, way.end, 3, "light", trade);
   }
-  for (const way of plan.others) if (way.record.kind === "pole line") row(way, 0, 42, way.start, way.start, way.end, way.record.arms ?? 2, "own");
+  for (const way of plan.others) if (way.record.high) {
+    // Poles that a photograph shows, one at each point of the line, each with its height.
+    way.record.line.forEach(([x, y], i, line) => {
+      const [a, b] = line[max(0, i - 1)], [c, d] = line[min(line.length - 1, i + 1)], l = hypot(c - a, d - b);
+      out.push({ x, y, u: (c - a) / l, v: (d - b) / l, z: plan.ground.bottom(x, y), start: way.start, end: way.end, arms: way.record.arms ?? 0, first: 1883, kind: "own", high: way.record.high[i], last: i && way.record.arms ? out.at(-1) : null });
+    });
+  } else if (way.record.kind === "pole line") row(way, 0, 42, way.start, way.start, way.end, way.record.arms ?? 2, "own");
   return out;
 }
 // The day from which there are shops at a place along a street, or null.
@@ -515,6 +521,8 @@ export function* steps(square, plan) {
       // What a record plants. The width of a tree is that of its crown, of a trunk that of its foot.
       const luck = chance(x, y);
       if (kind < 13) leaves.add([x, y, z - 0.12, a], [kind + min(0.99, b / 40), luck], [start, end]);
+      // A garden tree is in leaf down to the grass: a second card without a trunk, a step aside.
+      if (kind === 10) leaves.add([x + 0.3, y - 0.3, z + 0.1, a * 0.8], [11 + min(0.99, ((b || a) * 0.92) / 40), chance(y, x)], [start, end]);
       if (kind === 10) post(x, y, z - 0.2, z + a * 0.42, 0.05 + a * 0.011, P.stump, start, end);
       if (kind === 12) post(x, y, z - 0.2, z + a * 0.3, 0.06 + a * 0.009, P.stump, start, end);
       if (kind === 14) post(x, y, z - 0.2, z + a, (b || 0.5 + 0.5 * luck) / 2, P.stump, start, end, "mid");
@@ -541,7 +549,7 @@ export function* steps(square, plan) {
         quad([...p, zp], [...q, zq], [...q, zq + tall], [...p, zp + tall], [[(l * k) / n, tall], [(l * (k + 1)) / n, tall], [(l * (k + 1)) / n, 0], [(l * k) / n, 0]], look, start, end);
       }
       // The posts of the high boards stand on the right of the line.
-      if (kind === 5 || kind === 6) for (let k = 0, m = max(1, round(l / 2.4)); k <= m; k++) {
+      if (kind > 4) for (let k = 0, m = max(1, round(l / 2.4)); k <= m; k++) {
         const p = x + ((a - x) * k) / m + ((b - y) / l) * 0.08, q = y + ((b - y) * k) / m - ((a - x) / l) * 0.08, foot = at(p, q);
         if (foot !== null) beam([p, q, foot - 0.1], [p, q, foot + tall - 0.12], 0.12, 0.12, P.fence, start, end, "mid");
       }

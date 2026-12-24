@@ -42,7 +42,7 @@ Corners, eaves, peaks, the deck line and the tower were picked in U, CC, CE, CF,
 
 The errors are those of the solution. Two things that did not go into it agree. Halfway between the middle lines of Madison and Marion lies −276, and survey point 162, the top of the tower as seen in ten photographs, is within a metre of the axis.
 
-BY was taken from the tower itself, looking north. The white crest of the north gable stands at its lower left. Its camera as solved lies 9 m too far south, on the other side of the tower, so the walk clears the first 12.5 m before the lens.
+BY was taken from the tower itself, looking north. The white crest of the north gable stands at its lower left. Its camera stands in the north opening of the tower and the walk clears the first 4.8 m before the lens. The points of the iron crest on the roof are as high as BY shows them: on the north side only the one at the corner and one beside it reach into the picture. See [the houses below the school](below-the-school.md).
 
 ## Read from the photographs
 
