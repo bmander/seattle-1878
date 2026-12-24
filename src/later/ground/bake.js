@@ -78,6 +78,10 @@ export function bake(records, buildings) {
       if (start <= FROM) continue;
       const ring = r.outline, xs = ring.filter((_, i) => i % 2 === 0), ys = ring.filter((_, i) => i % 2);
       put(cleared, min(...xs), min(...ys), max(...xs), max(...ys), code(start), (x, y) => !inTown(x, y) && within(ring, x, y));
+    } else if (r.spots) {
+      // The trees of 1878 stand on the old ground.
+      const ring = r.outline, xs = ring.filter((_, i) => i % 2 === 0), ys = ring.filter((_, i) => i % 2);
+      put(cleared, min(...xs), min(...ys), max(...xs), max(...ys), code(start), (x, y) => within(ring, x, y));
     } else if (r.line && ["street", "rail"].includes(r.kind)) {
       if (r.kind === "street") streets.push({ r, start, end });
       if (start <= FROM) continue;
@@ -140,9 +144,15 @@ export function bake(records, buildings) {
     if (r.kind === "fence") r.line.slice(1).forEach((q, i) => yards.push([RECORDED[r.style], ...r.line[i], ...q, start, end]));
     else for (const [x, y, tall, wide = 0] of r.at) yards.push([PLANTS[r.sort], x, y, tall, wide, start, end]);
   }
+  // Trees and shrubs that one shows, [x, y, height] each.
+  for (const r of records) if (r.kind === "growth") {
+    const [start, end] = span(r);
+    for (const [x, y, high] of r.plants) yards.push([+(r.style !== "tree"), x, y, high, 0, start, end]);
+  }
   // Where a photograph shows what grew, no rule adds to it.
   const known = records.filter((r) => r.kind === "bare"), quarter = (v) => round(v * 4) / 4, open = (x, y) => !known.some((r) => within(r.outline, quarter(x), quarter(y)));
   for (const { x, y, w, d, c, s, record, start, end } of lots) {
+    if (/^(squatter|kikisoblu-)/.test(record.model)) continue; // bare earth
     if (!HOMES.has(record.kind) || record.piles || start <= FROM || !open(x, y)) continue;
     const at = (u, v) => [x + u * c - v * s, y + u * s + v * c], luck = (k) => chance(x, y, k);
     // Two or three things that grow, most of them behind the house.
@@ -167,9 +177,9 @@ export function bake(records, buildings) {
     }
   }
 
-  const keep = "id kind name line width surface walks level bank outline piles trestle gauge apart built gone start end trade height high arms".split(" ");
+  const keep = "id kind name line width surface walks level bank spots fade outline piles stairs trestle gauge apart built gone start end trade height high foot arms".split(" ");
   const short = (v) => (typeof v === "number" ? round(v * 100) / 100 : Array.isArray(v) ? v.map(short) : v);
-  const slim = records.filter((r) => !["cleared", "fence", "plants", "bare"].includes(r.kind)).map((r) => Object.fromEntries(keep.filter((k) => r[k] != null).map((k) => [k, ["built", "gone", "start", "end"].includes(k) ? r[k] : short(r[k])])));
+  const slim = records.filter((r) => !["cleared", "fence", "growth", "plants", "bare"].includes(r.kind)).map((r) => Object.fromEntries(keep.filter((k) => r[k] != null).map((k) => [k, ["built", "gone", "start", "end"].includes(k) ? r[k] : short(r[k])])));
   const tail = Buffer.alloc(yards.length * YARD), whole = (v) => max(-32768, min(32767, round(v)));
   yards.forEach(([kind, x, y, a, b, start, end], i) => {
     const o = i * YARD;

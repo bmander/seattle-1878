@@ -11,7 +11,7 @@ let bytes = null;
 // Where a later street was cut into the ground of the surveyed town, or a yard into that
 // of the town and the blocks up to Seventh Street, on cells of 2 m:
 // its height and how far inside its edge a place is, then its first and last year.
-export const TRENCH = { x: -387, y: -945, wide: 320, high: 824, cell: 2, first: 1878 };
+export const TRENCH = { x: -497, y: -945, wide: 375, high: 824, cell: 2, first: 1878 };
 const nowhere = new T.DataTexture(new Float32Array([0, -9]), 1, 1, T.RGFormat, T.FloatType);
 nowhere.needsUpdate = true;
 export const trench = { trenches: { value: nowhere }, trenchDays: { value: nowhere } };
@@ -78,9 +78,9 @@ bool dugAway(vec3 at,float reach){
  return street.y>.03&&today>=days.x&&today<days.y&&at.z>street.x-.13&&at.z<street.x+reach;
 }
 `;
-// The same for the land east of the surveyed town, which horizon.js draws. After cut and ditch.
+// The same for the land east and west of the surveyed town, which horizon.js draws. After cut and ditch.
 export const levelled = `
-bool levelled(vec3 p){return p.x>161.&&p.x<${TRENCH.x + TRENCH.wide * TRENCH.cell}.&&dugAway(vec3(p.x,-p.z,p.y),5.);}
+bool levelled(vec3 p){return (p.x>161.||p.x<-325.)&&p.x<${TRENCH.x + TRENCH.wide * TRENCH.cell}.&&dugAway(vec3(p.x,-p.z,p.y),5.);}
 `;
 export const cut = `
 uniform sampler2D clearings;

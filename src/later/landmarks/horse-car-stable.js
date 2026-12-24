@@ -4,18 +4,19 @@
 // Measured: the plan, off the Sanborn map of 1888. The front follows photograph CJ of the
 // walk, which has two cars before it: a broad gable of dark boards with a short tower for
 // air on the ridge, a wagon door right of the middle and three windows above. The height of
-// the walls is read from that picture. The back and the east side are guesses.
+// the walls is read from that picture, that of the ridge from CI, CK, CO and CP together. The
+// roof is pale in CK, where it is new. The back and the east side are guesses.
 import { register } from "./index.js";
 import { corners, onto } from "./public-parts.js";
 
 register("horse-car-stable", (kit, record, plan) => {
-  const w = 16.5 / 2, d = 23.5 / 2, high = 3.9, rise = 4.6, rect = [-w, -d, w, d], [a, b, c, e] = corners(rect);
+  const w = 16.5 / 2, d = 23.5 / 2, high = 3.9, rise = 5.5, rect = [-w, -d, w, d], [a, b, c, e] = corners(rect);
   const wood = { on: "clapboard", paint: "brown", trim: "brown", storeys: 1, first: high, foot: "boards", corners: true, lit: 0.15 };
   kit.wall(a, b, high, kit.facade({ ...wood, bays: 0 }), { gable: rise });
   kit.wall(b, c, high, kit.facade({ ...wood, bays: 5, window: "sash" }));
   kit.wall(c, e, high, kit.facade({ ...wood, bays: 0 }), { gable: rise });
   kit.wall(e, a, high, kit.facade({ ...wood, bays: 6, window: "sash" }));
-  kit.gable(rect, high, rise, { along: "v", over: 0.45, skin: "roof/shingle", trim: "brown" });
+  kit.gable(rect, high, rise, { along: "v", over: 0.45, skin: "roof/weathered", trim: "brown" });
   kit.chimney([-w + 2.2, -d + 4.5], high + 0.6, high + 2.7, { wide: 0.6, deep: 0.6, skin: "brick/brick" });
   kit.chimney([-0.5, -d + 1.4], high + rise - 0.6, high + rise + 1.3, { wide: 0.6, deep: 0.6, skin: "brick/brick" });
   // Ventilators along the ridge.
