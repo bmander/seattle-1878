@@ -1,7 +1,5 @@
 // The model, the book and the voice of each kind of car.
-import { engineMaterial, shop } from "../machinery/workshop.js";
 import { buildElectric } from "./electricModel.js";
-import * as T from "three";
 
 const silent = () => ({ update() {}, strike() {} });
 const page = (spec) => [["title", "Title page", `<p>${spec.name}</p>`]];
