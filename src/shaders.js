@@ -12,6 +12,7 @@ attribute float owner;
 ${lifeGLSL}
 varying vec4 props;
 varying vec3 at;
+invariant gl_Position;
 void main(){
  props=ink;
  at=vec3(position.x,-position.z,position.y);
@@ -19,20 +20,74 @@ void main(){
  // What does not stand at this date shrinks to a point outside the picture.
  if(!standing(owner))gl_Position=vec4(2.,2.,2.,1.);
 }`;
-export const fragment = `
+// What both passes over the town must know: the kind of a place on a face, and whether
+// a cutaway, a later street or the tide leaves anything of it. Its neighbours use the kind
+// even where nothing is left.
+const presence = `
 varying vec4 props;
 varying vec3 at;
 uniform int view;
-uniform bool grocery,schoolCut,lowBank,earlyMill;
-uniform float streetCut, seaTime;
+uniform bool grocery,schoolCut,lowBank;
+uniform float streetCut;
+${cut}
+${ditch}
+bool present(float depth,out int k){
+ k=int(props.x+.5);
+ // The lives in the vertex shader say what stands at a date, in a photograph as in
+ // the walk. Of the marks of eras.py two still count: 64 at the corner grocery, which
+ // stands around the camera of H, and 192 on the bay, for ships in the walk only.
+ bool grocer=at.x> -340. && at.x< -300. && at.y> -650. && at.y< -610.;
+ bool bay=at.x< -380. || at.y< -900. || at.y>420.;
+ // The ships of W show in the walk and in W. All others show in the walk only.
+ bool inW=at.x< -725. && at.x> -790. && at.y> -652. && at.y< -560. || at.x> -480. && at.x< -412. && at.y> -115. && at.y< -78.;
+ if(k>=192){if(bay && view>(inW ? 1 : 0))return false;k-=192;}
+ else if(k>=128)k-=128;
+ else if(k>=64){
+   if(grocer && grocery)return false;
+   k-=64;
+ }
+ // The boards and steps immediately at the bank, before they were raised.
+ if(k>=56 && k<=61){
+   if((k>=59)!=lowBank)return false;
+   k=(k==56||k==59)?16:(k==58?5:(k==60?2:22));
+ }
+ // Earlier downtown stations. Clip buildings without slicing the earth or piers.
+ if(streetCut>0. && depth<streetCut && k!=41 && k!=43 && k!=45){
+   bool retainingWall = k==22 && abs(at.x+325.)<.05 && at.y< -220.;
+   if(!retainingWall && !(lowBank && k==46))return false;
+ }
+ // AD school study. Preserve the terrain so the base of the wall remains legible.
+ if(schoolCut && k!=41 && k!=45 && (at.x < -100. || at.y < -177.5))return false;
+ // The ground and the boardwalks of 1878 give way to the later streets.
+ if(at.y>-945.&&dugAway(at,k==41?${DEEP}.:((k>=25&&k<=27)||k==43||k==46||k==48||k==49||k==55||k==62||k==63)?5.:(k>=37&&k<=40)?1.1:(k==16&&abs(props.w-16.)<.5)?2.9:.23))return false;
+ if(k==45 || at.z< -54.65)return false;
+ return true;
+}
+`;
+// The depths of the town alone. Kinds with holes of their own, which are leaves, far
+// fences and the shallows of the creek, stay out: this pass may leave out, but not add.
+export const solid = presence + `
+void main(){
+ int k;
+ if(!present(length(vec3(cameraPosition.x,-cameraPosition.z,cameraPosition.y)-at),k)||(k>=52&&k<=55)||(k==49&&props.w>99.5))discard;
+ gl_FragColor=vec4(0.);
+}`;
+export const fragment = presence + `
+// Asked before work whose result may count for nothing at this place. With ?off=shader
+// everything is worked out, and the picture must be the same.
+#ifdef THOROUGH
+#define NEEDED(test) true
+#else
+#define NEEDED(test) (test)
+#endif
+uniform bool earlyMill;
+uniform float seaTime;
 uniform float visibility;
 uniform sampler2D pine,hardwood;
 uniform vec3 palette[48];
 ${air}
 uniform sampler2D streetField,outskirts;
 uniform vec4 reach;
-${cut}
-${ditch}
 ${grain}
 ${roadway}
 ${grass}
@@ -46,39 +101,24 @@ float streak(vec3 refl,vec3 light){
  return exp(-dot(v,v)*2.);
 }
 void main(){
+ acrossX=dFdx(at.xy);acrossY=dFdy(at.xy);
  vec3 eye=vec3(cameraPosition.x,-cameraPosition.z,cameraPosition.y);
  vec3 v=eye-at;
  float depth=length(v);
- int k=int(props.x+.5);
- // The lives in the vertex shader say what stands at a date, in a photograph as in
- // the walk. Of the marks of eras.py two still count: 64 at the corner grocery, which
- // stands around the camera of H, and 192 on the bay, for ships in the walk only.
- bool grocer=at.x> -340. && at.x< -300. && at.y> -650. && at.y< -610.;
- bool bay=at.x< -380. || at.y< -900. || at.y>420.;
- // The ships of W show in the walk and in W. All others show in the walk only.
- bool inW=at.x< -725. && at.x> -790. && at.y> -652. && at.y< -560. || at.x> -480. && at.x< -412. && at.y> -115. && at.y< -78.;
- if(k>=192){if(bay && view>(inW ? 1 : 0))discard;k-=192;}
- else if(k>=128)k-=128;
- else if(k>=64){
-   if(grocer && grocery)discard;
-   k-=64;
- }
- // The boards and steps immediately at the bank, before they were raised.
- if(k>=56 && k<=61){
-   if((k>=59)!=lowBank)discard;
-   k=(k==56||k==59)?16:(k==58?5:(k==60?2:22));
- }
- // Earlier downtown stations. Clip buildings without slicing the earth or piers.
- if(streetCut>0. && depth<streetCut && k!=41 && k!=43 && k!=45){
-   bool retainingWall = k==22 && abs(at.x+325.)<.05 && at.y< -220.;
-   if(!retainingWall && !(lowBank && k==46))discard;
- }
- // AD school study. Preserve the terrain so the base of the wall remains legible.
- if(schoolCut && k!=41 && k!=45 && (at.x < -100. || at.y < -177.5))discard;
- // The ground and the boardwalks of 1878 give way to the later streets.
- if(at.y>-945.&&dugAway(at,k==41?${DEEP}.:((k>=25&&k<=27)||k==43||k==46||k==48||k==49||k==55||k==62||k==63)?5.:(k>=37&&k<=40)?1.1:(k==16&&abs(props.w-16.)<.5)?2.9:.23))discard;
- if(k==45 || at.z< -54.65)discard;
+ int k;
+ if(!present(depth,k))discard;
  vec3 n=normalize(cross(dFdx(at),dFdy(at)));
+ // Holes first, before any work on what is not there.
+ if((k==54||k==55)&&depth<125.)discard;
+ vec4 leaves=vec4(0.);
+ if(k==52||k==53){
+  // A plane of leaves seen from its edge is only a line.
+  if(abs(dot(n,v))<.035*depth)discard;
+  vec2 uv=vec2((props.w+props.y/255.)*.125,props.z/255.);
+  if(k==52)leaves=texture2D(pine,uv);else leaves=texture2D(hardwood,uv);
+  // Crown cards on the grove branches omit the atlas trunk below the fork.
+  if(k==52?leaves.a<.36:leaves.a<.38||(at.y< -777. && at.x> -472. && at.z> -48. && props.z<67.))discard;
+ }
  float shade=props.w/31.;
  float sky=clamp(.50+.46*n.z-.08*n.x-.05*n.y,.09,1.);
  vec3 paint=palette[min(k,47)];
@@ -105,7 +145,7 @@ void main(){
  }
  // Old sash glass. Keep a cool sky reflection on the dark windows,
  // and vary transmitted light by room rather than repeating a radial dot.
- if(k==6||k==7||k==46||k==47||(k>=8&&k<=11)){
+ if(k==6||k==7||(k==46&&NEEDED(abs(n.z)<=.4))||k==47||(k>=8&&k<=11)){
   vec2 uv=props.yz/255.;
   float room=k>=46?props.w:floor(at.x*.26+at.y*.23);
   float phase=hash(vec2(room,4.8));
@@ -237,12 +277,12 @@ void main(){
   vec2 path=vec2(lane.x+.3*sin(lane.y*.071)+.2*sin(lane.y*.163+1.7),lane.y);
   path.x*=1.45/clamp(.8*width,.9,1.8);
   float beside=lawn?0.:beaten*(1.-smoothstep(4.4,6.2,abs(path.x)));
-  vec3 turf=vec3(0.),dust=strip(lane,way,earth);
+  vec3 turf=vec3(0.);
+  float bare=0.;
   if(beside>0.){
    turf=strip(path,way,0.);
-   float bare=strip(path,way,1.).r;
+   bare=strip(path,way,1.).r;
    road=mix(road,bare,beside);
-   dust=mix(dust,turf,beside*bare);
   }
   road=lawn?(k==25?1.-smoothstep(90.,179.,props.y+22.*grit):0.):max(road,smoothstep(.45,.95,use.r+.28*patches));
   float swale=1.-smoothstep(.08,.71,abs(dist-6.86+patches*.7));
@@ -250,33 +290,41 @@ void main(){
   // Uneven paired wagon ruts fade out across patches of unbroken turf.
   float pair=abs(wheel-.77);
   float doublePair=abs(abs(wheel-1.98)-.78);
-  float reach=mix(pair,doublePair,smoothstep(2.72,4.72,width));
-  float rut=(1.-smoothstep(.05,.23+.45*fwidth(dist),reach))*(.36+.64*furrows);
-  vec3 verge=grass(patches,grit);
-  verge=mix(verge,turf*vec3(.17,.2,.3),.8*beside);
-  float rain=smoothstep(.61,.92,noise(at.xy*.66)+.27*patches+.22*furrows);
-  vec3 soil=dust*vec3(.2,.235,.34)*mix(.92,1.12,max(worn,beside))*(.84+.3*grit);
-  soil*=1.-.2*rut*(1.-beside);
-  soil+=vec3(.048,.066,.106)*(.3*rain+.16*rut)*(1.-.75*beside)*(.23+grit);
+  float reach=mix(pair,doublePair,smoothstep(2.72,4.72,width)),spread=fwidth(dist);
   // Worn tracks from the Third Avenue boardwalk to the two school doors.
   vec2 yard=at.xy+vec2(98.39,171.41);
   float track=abs(abs(yard.y+.047*yard.x)-3.47);
   float yardPath=(1.-smoothstep(.45,1.17,track+.49*patches))*
              smoothstep(-11.,-9.,yard.x)*(1.-smoothstep(-1.,0.,yard.x));
-  // The tracks across the cutover lots are paler. The grass there is that of the town.
-  if(!lawn&&at.y>40.&&at.x<62.)soil+=vec3(.015,.014,.013)*smoothstep(40.,87.,at.y)*(.35+.71*furrows);
-  // Brush and burnt ground, in patches. Bare earth stays the paler of the two.
-  verge*=1.-.62*smoothstep(.2,.7,use.b+.45*patches);
-  // The eye loses the furrows of a track with distance, and it reads paler.
-  soil*=1.+.5*smoothstep(45.,190.,depth);
-  col=mix(verge,soil,max(road,yardPath*.85));
-  float grit2=noise(at.xy*18.7)+.56*noise(at.xy*39.8);
-  float closeDetail=1.-smoothstep(8.,27.,depth);
+  // Most places are all grass or all soil, and need only the one.
+  float open=max(road,yardPath*.85),rain=0.;
+  if(NEEDED(open>0.||swale>0.))rain=smoothstep(.61,.92,noise(at.xy*.66)+.27*patches+.22*furrows);
+  vec3 verge=vec3(0.),soil=vec3(0.);
+  if(NEEDED(open<1.)){
+   verge=mix(grass(patches,grit),turf*vec3(.17,.2,.3),.8*beside);
+   // Brush and burnt ground, in patches. Bare earth stays the paler of the two.
+   verge*=1.-.62*smoothstep(.2,.7,use.b+.45*patches);
+  }
+  if(NEEDED(open>0.)){
+   vec3 dust=mix(strip(lane,way,earth),turf,beside*bare);
+   float rut=(1.-smoothstep(.05,.23+.45*spread,reach))*(.36+.64*furrows);
+   soil=dust*vec3(.2,.235,.34)*mix(.92,1.12,max(worn,beside))*(.84+.3*grit);
+   soil*=1.-.2*rut*(1.-beside);
+   soil+=vec3(.048,.066,.106)*(.3*rain+.16*rut)*(1.-.75*beside)*(.23+grit);
+   // The tracks across the cutover lots are paler. The grass there is that of the town.
+   if(!lawn&&at.y>40.&&at.x<62.)soil+=vec3(.015,.014,.013)*smoothstep(40.,87.,at.y)*(.35+.71*furrows);
+   // The eye loses the furrows of a track with distance, and it reads paler.
+   soil*=1.+.5*smoothstep(45.,190.,depth);
+  }
+  col=mix(verge,soil,open);
+  bool strand=k==41 && at.y< -875. && (at.x< -175. || at.y< -944.) && at.z< -51.5;
+  float closeDetail=1.-smoothstep(8.,27.,depth),grit2=0.;
+  if(NEEDED(closeDetail>0.||strand))grit2=noise(at.xy*18.7)+.56*noise(at.xy*39.8);
   col*=1.+closeDetail*(grit2-.78)*.57;
   col+=vec3(.031,.026,.023)*road*closeDetail*smoothstep(1.19,1.4,grit2);
   col+=vec3(.018,.026,.042)*swale*rain*grit;
   if(k==41)col*=1.-.69*props.z/255.;
-  if(k==41 && at.y< -875. && (at.x< -175. || at.y< -944.) && at.z< -51.5){
+  if(strand){
     float beach=(1.-smoothstep(-54.,-51.5,at.z+.35*patches))*smoothstep(875.,898.,-at.y);
     vec3 mud=mix(vec3(.014,.013,.016),vec3(.064,.052,.043),.53*grit2+.19*patches);
     col=mix(col,mud,beach*(1.-.84*road));
@@ -428,7 +476,8 @@ void main(){
   float puddle=.54*noise(mud*.64)+.29*noise(sub*1.83)+.17*noise(mud*3.93);
   float wet=smoothstep(.41,.78,puddle);
   float footprint=length(fwidth(st));
-  float pebbles=mix(noise(sub*37.)-.5,0.,smoothstep(.014,.08,footprint));
+  float pebbles=1.-smoothstep(.014,.08,footprint);
+  if(NEEDED(pebbles>0.))pebbles*=noise(sub*37.)-.5;
   float grain=.35*noise(mud*8.3)+.25*noise(sub*13.5)+.4*grit+.26*pebbles;
   float rut=1.-smoothstep(.02,.19,wheel+.14*(grit-.5));
   col=strip(jackson?vec2(-st.x,st.y):st,jackson?vec2(.843391,-.5373):vec2(.5373,.843391),second?5.:4.);
@@ -605,7 +654,6 @@ void main(){
  // At the hilltop the fine plank and picket meshes have streamed out.
  // Keep their width and bearing, with softer contrast at the transition.
  if(k==54||k==55){
-   if(depth<125.)discard;
    float stock=noise(seed*.69);
    if(k==54){
     // Blend unresolved slat gaps with the ground and retain the rails.
@@ -620,23 +668,14 @@ void main(){
     col=(columbiaBoards ? vec3(.148,.143,.139) : vec3(.079,.082,.099))*(.57+.59*grit+.35*stock);
    }
  }
- // A plane of leaves seen from its edge is only a line.
- if((k==52 || k==53) && abs(dot(normalize(cross(dFdx(at),dFdy(at))),v))<.035*depth)discard;
  if(k==53){
-   vec2 uv=vec2((props.w+props.y/255.)*.125,props.z/255.);
-   vec4 leaves=texture2D(hardwood,uv);
-   // Crown cards on the grove branches omit the atlas trunk below the fork.
-   if(leaves.a<.38 || (at.y< -777. && at.x> -472. && at.z> -48. && props.z<67.))discard;
    float clump=noise(seed*.96);
    float tint=.4+.55*hash(vec2(props.w,1.));
    vec3 green=mix(vec3(.015,.029,.032),vec3(.046,.048,.025),tint);
-   col=vec3(.0025,.004,.0055)+green*1.28*pow(leaves.r,1.84)*(.21+.51*grit+.67*clump)*(.59+.64*uv.y);
+   col=vec3(.0025,.004,.0055)+green*1.28*pow(leaves.r,1.84)*(.21+.51*grit+.67*clump)*(.59+.64*props.z/255.);
  }
  if(k==52){
-   vec2 uv=vec2((props.w+props.y/255.)*.125,props.z/255.);
-   float needles=texture2D(pine,uv).a;
-   if(needles<.36)discard;
-   col=vec3(.004,.009,.015)*(.46+.49*uv.y+.42*grit+.29*noise(seed*.76));
+   col=vec3(.004,.009,.015)*(.46+.49*props.z/255.+.42*grit+.29*noise(seed*.76));
  }
  // Match the west bluff and the outlying firs to the atmospheric
  // perspective of the relief beyond the walkable grid.
@@ -684,7 +723,9 @@ uniform sampler2D bendMap;
 uniform vec4 sheet;
 varying vec2 st;
 ${front}
-vec3 tap(vec2 q){return texture2D(capture,q).rgb;}
+// The town in the light of the days that go by, see sunTrail.js. White when they stand still.
+uniform vec3 daylight;
+vec3 tap(vec2 q){return texture2D(capture,q).rgb*daylight;}
 // Short-range contact shade for recessed openings, porches and foundations.
 // Use the actual camera projection, including the principal-point shift in a crop.
 vec3 viewAt(vec2 uv){

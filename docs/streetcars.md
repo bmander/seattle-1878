@@ -63,6 +63,7 @@ A date can take a car away. Whoever rides it then stands in the street. In the f
 - **Known** from maps, photographs and accounts: the streets of the five main lines, their opening within some weeks, the loop out on Yesler and back on Jackson, the way out by Pike and back by Pine on the Front Street line, the power houses, and grip No. 6 with trailer No. 2.
 - **Estimated**: how many cars ran and where they stand, their numbers and most colours, all weights, brakes and motors, the feeder along the long lines, the speed of the rope on Yesler and James, let-go points, passing places and curves.
 - **Not found** in any source that we could open: the maker of the electric cars, their gears, and the volts on the wire. The model has 500.
+- **The power** of the first electric line came from Fifth and Pine. One can [go in and work the house](power-house.md). Its load is reckoned by itself and does not follow the cars that one sees in the streets.
 - **Outer lines**: one car each. Most of what they show but the line itself is a guess.
 - **Open**: Yesler Avenue climbs up to 29 per cent for some 45 m above Fifth. The real climb was probably gentler.
 - **Ours**: the rule books, what the crew says, and the rules by which crews make way. At a turntable the car is simply turned, and with two tracks it then stands on the other one.

@@ -2,14 +2,14 @@
 
     python3 -m seattle.fits.fit_gallery            the solution
     python3 -m seattle.fits.fit_gallery --write    the same, and the camera of I, its points and data/gallery.json
-    python3 -m seattle.fits.fit_gallery SCAN       the same, and the entry DE of the walk
+    python3 -m seattle.fits.fit_gallery SCAN       the same, and the entry DF of the walk
 
-DE is the photograph of about 1865 from which A. Curtis and T. W. Prosch both copied: Kellogg's drug
+DF is the photograph of about 1865 from which A. Curtis and T. W. Prosch both copied: Kellogg's drug
 store on the street and the gallery of E. M. Sammis over it. SCAN is the copy of Paul Dorpat,
 https://pauldorpat.com/wp-content/uploads/2015/10/kellogg-bro-druggists-on-mill-street-early-web.jpg
 I shows the same building about 1880, with its row to the east.
 
-DE has no surveyed point, and the Viewfinder pose of I leaves ten metres between its walls and the lots
+DF has no surveyed point, and the Viewfinder pose of I leaves ten metres between its walls and the lots
 of 1884. So the building, the row and both cameras come out together. The guesses are the lots 18 to 23
 of the Sanborn map of 1884, and the freedom of each is what the drawing of that map leaves open. E, K, A
 and L keep their poses. They see the roof, the chimneys and the corner from other sides and hold the
@@ -45,7 +45,7 @@ GUESS = dict(
     sash=(-46.6, .5), sash_sill=(-48.2, .5), studio=(-46.6, .5), studio_sill=(-48.2, .5),
     # The west wall: the door at the head of the stair and two sashes.
     d0=(6, 2), d1=(6.7, 2), door=(-46.6, .5), e0=(7.8, 2), e1=(8.4, 2), f0=(9.8, 2), f1=(10.5, 2), side=(-46.6, .5), side_sill=(-48.2, .6),
-    # The chimney of DE, and one before it that was built later: s, t, width and top.
+    # The chimney of DF, and one before it that was built later: s, t, width and top.
     chimney_s=(4.7, .5), chimney_t=(8, 3), chimney_wide=(.55, .15), chimney_top=(-41.6, .6),
     second_s=(5.2, 1), second_t=(3.6, 1.5), second_wide=(.55, .15), second_top=(-41.4, .6),
     # Lots 20 and 21: west and east wall, top of the parapet and the plane of the front.
@@ -58,7 +58,7 @@ GUESS = dict(
     east23=(89.8, .6), top23=(-46.5, 1))
 
 # Pixels of the scans, and an error where it is not the usual one. None where an edge fixes only one of the two.
-DE = {
+DF = {
     'west end of the front eave': (600, 150), 'east end of the front eave': (94, 185), 'south end of the west eave': (920, 219),
     'front end of the ridge': (488, 21), 'rear end of the ridge': (687, 79, 4), 'west corner, high': (594, None), 'west corner, foot': (593.5, 588, 3),
     'east corner, high': (126, None), 'east corner, foot': (124, 574, 4), 'rear corner': (898.5, None),
@@ -91,8 +91,8 @@ HELD = 'KAL'
 FURNITURE = 110.7
 TOP282 = next(m['xyz'][2] for r in photos.values() for m in r['marks'] if m['i'] == 282)
 
-# What only DE or I shows, on a plane that the fit gives. (letter, plane, pixels)
-FRONT = {  # DE, the shops: pixels on the front wall
+# What only DF or I shows, on a plane that the fit gives. (letter, plane, pixels)
+FRONT = {  # DF, the shops: pixels on the front wall
     'variety door': ((162, 400), (237, 571)), 'first box window': ((280, 401), (350, 582)), 'druggist door': ((385, 397), (470, 576)), 'second box window': ((486, 395), (560, 580)),
     'VARIETY STORE.': ((124, 378), (317, 393)), 'KELLOGG & BRO DRUGGISTS': ((353, 348), (502, 387)),
 }
@@ -165,7 +165,7 @@ def solve():
         p, near = cameras(x)
         made = features(q)
         errors = {}
-        for letter, picks, usual, seen in (('DE', DE, 1.5, lambda at: fit_kikisoblu.project(p, at, SIZE)), ('I', I, 3, near.project), ('E', E, 2, fixed['E'].project)):
+        for letter, picks, usual, seen in (('DF', DF, 1.5, lambda at: fit_kikisoblu.project(p, at, SIZE)), ('I', I, 3, near.project), ('E', E, 2, fixed['E'].project)):
             at = seen(scene([made[k] for k in picks]))
             errors[letter] = [(k, j, at[i, j]-o[j], o[2] if len(o) > 2 else usual) for i, (k, o) in enumerate(picks.items()) for j in (0, 1) if o[j] is not None]
         for letter in HELD:
@@ -210,7 +210,7 @@ def main():
     q, p, near, errors, sd, sp, si = solve()
     made = features(q)
     print('building and row', {k: (round(float(a), 2), round(float(sd[k]), 2)) for k, a in q.items()})
-    print('DE camera', np.round(street.local(*p[:2]), 2), round(p[2], 2), '±', np.round(sp[:3], 2), 'tilt and roll', np.round(np.degrees(p[4:6]), 2), 'field', round(degrees(2*atan2(500, p[6])), 1))
+    print('DF camera', np.round(street.local(*p[:2]), 2), round(p[2], 2), '±', np.round(sp[:3], 2), 'tilt and roll', np.round(np.degrees(p[4:6]), 2), 'field', round(degrees(2*atan2(500, p[6])), 1))
     print('I correction', near.correction.round(4), 'at', np.round(street.local(*near.position[:2]), 2), 'surveyed points', round(near.uncorrected().miss(), 2), 'to', round(near.miss(), 2))
     for k, rows in errors.items():
         d = np.array([r[2] for r in rows])
@@ -247,18 +247,18 @@ WORDS = dict(
 
 def entry(p, made, scan):
     from PIL import Image
-    picks = {k: (scene(made[k])[0], o[:2]) for k, o in DE.items() if o[0] is not None and o[1] is not None}
-    row = fit_kikisoblu.entry('DE', p, picks, size=SIZE, source=ARTICLE, **WORDS)
+    picks = {k: (scene(made[k])[0], o[:2]) for k, o in DF.items() if o[0] is not None and o[1] is not None}
+    row = fit_kikisoblu.entry('DF', p, picks, size=SIZE, source=ARTICLE, first=-601, **WORDS)
     with Image.open(scan) as im:
         assert im.size == SIZE, im.size
         im = im.convert('RGB')
-        im.save(PUBLIC/'survey/later/DE.jpg', quality=90, optimize=True)
+        im.save(PUBLIC/'survey/later/DF.jpg', quality=90, optimize=True)
         row['size'] = im.size
         im.thumbnail((248, 170))
-        im.save(PUBLIC/'survey/thumb/DE.jpg', quality=78)
-    print('DE', row['rms'], 'at 900 wide')
+        im.save(PUBLIC/'survey/thumb/DF.jpg', quality=78)
+    print('DF', row['rms'], 'at 900 wide')
     path = DATA/'later/photographs.json'
-    rows = [q for q in json.loads(path.read_text())['photos'] if q['letter'] != 'DE']+[row]
+    rows = [q for q in json.loads(path.read_text())['photos'] if q['letter'] != 'DF']+[row]
     path.write_text('{"photos": [\n'+',\n'.join('  '+json.dumps(q, ensure_ascii=False) for q in rows)+'\n]}\n')
 
 

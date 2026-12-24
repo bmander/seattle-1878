@@ -1,6 +1,6 @@
 // The Occidental Grocery before and after the year of the walk, and its neighbour across the alley.
 //
-// DE shows the building about 1865, with Kellogg's drug store and the gallery of E. M. Sammis.
+// DF shows the building about 1865, with Kellogg's drug store and the gallery of E. M. Sammis.
 // I shows it about 1883. fit_gallery.py measured it from both, and gallery.json has the sizes.
 // The model of 1878, in between, is in seattle/builders/mill_row.py. What stands on a guess is
 // said where it is drawn. The back of the building is in no photograph.
@@ -38,7 +38,7 @@ const chimney = [G.chimney_s, G.chimney_t, G.chimney_top, 0.45], second = [G.sec
 
 register("sammis-gallery-1865", (kit, record, { q: { d } }) => {
   const { h, front, z, x, a, b, north, west } = house(kit, d, record.floor, [chimney]);
-  // The skylight lies on the front slope, from corner to corner as DE has it.
+  // The skylight lies on the front slope, from corner to corner as DF has it.
   const lift = 0.09, glass = [[6.04, 0.08], [2.88, 0.18], [2.95, 2.71], [5.95, 2.8]];
   const slope = (t) => z(G.eave) + ((t + G.over) / (G.front + G.over)) * (G.ridge - G.eave) + lift;
   const at = ([s, t], up = 0) => [h - s, front + t, slope(t) + up];
@@ -125,7 +125,7 @@ register("occidental-grocery-1883", (kit, record, { q: { d } }) => {
   });
 });
 
-// The gable at the right edge of DE. Its corner, eave, rake and window are measured on the corner
+// The gable at the right edge of DF. Its corner, eave, rake and window are measured on the corner
 // of the lot of 1884. The low shop S389 of 1878 has the same eave and ridge within 80 cm and may be
 // the same building with a new front. The other half mirrors what the picture shows.
 register("alley-gable-1865", (kit, record, { q: { w, d } }) => {

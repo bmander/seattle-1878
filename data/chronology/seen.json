@@ -4,7 +4,7 @@
 "C": {"there": ["S076", "S078", "S081"], "note": "The tall stores and the tea shop on the west side."},
 "D": {"there": ["S091", "S092", "S1070", "S1071", "S1072", "S1073"], "note": "The row under one walk."},
 "E": {"there": ["S079", "S1901", "S095", "S389"], "not yet": ["S1069"], "note": "The painted side wall of the gabled store is in full view, where the next shop would hide it."},
-"I": {"there": ["LE0011", "LE0012", "S387", "S388", "S098", "S144", "S146"], "not yet": [], "note": "The line of the old stair on the west wall of the grocery. The tall front beyond the alley. Behind the corner shop is open street as far as the furniture store."},
+"I": {"there": ["LE0015", "LE0016", "S387", "S388", "S098", "S144", "S146"], "not yet": [], "note": "The line of the old stair on the west wall of the grocery. The tall front beyond the alley. Behind the corner shop is open street as far as the furniture store."},
 "G": {"there": ["S078", "S1900"], "not yet": ["S076", "S081"], "note": "The camera is in the upper room of the tea shop and looks over the low roof beside it. The street is open to view where the tall stores would stand."},
 "H": {"there": ["S2024", "S114", "S115", "S076", "S081"], "note": "The market and two shops at the left are on the ground of the Yesler-Leary building. The tall stores are beyond."},
 "J": {"there": ["S1397", "S1396", "S2000", "S1402", "S165", "S164", "S1404", "S1400", "S1399", "S1406", "S1407", "S1398", "S2021"], "note": "The houses on the hill behind the hotel."},
@@ -87,5 +87,6 @@
 "DB": {"there": ["PH0001", "PK0168"], "not yet": [], "note": "The house at the right edge has the place of cabin 25 to about 4 degrees."},
 "DC": {"there": ["PH0002", "PK0156"], "not yet": ["PH0001"], "note": "Nothing stands behind the older cabin where the later one would rise over the stump. The tall shack at the right has the place and height of cabin 16."},
 "DD": {"there": ["PH0001", "PK0168", "PK0329", "PK0332", "PK0333"], "note": "Numbered by Ron Edge."},
-"DE": {"there": ["LE0009", "LE0010"], "not yet": ["S387"], "note": "Woods stand east of the building, where the row is later."}
+"DE": {"there": ["LE0009", "LE0010", "LE0011", "LE0012"], "note": "The four were modelled from this picture."},
+"DF": {"there": ["LE0013", "LE0014"], "not yet": ["S387"], "note": "Woods stand east of the building, where the row is later."}
 }

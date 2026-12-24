@@ -2,6 +2,7 @@
 // block runs, then the failures are listed together, as in check-engines.mjs.
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import zlib from "node:zlib";
 import { lengths, millControls, thicknesses, widths } from "../src/mill/millControls.js";
 import { engines, psi, StationaryEngine } from "../src/mill/millEngine.js";
 import { carriage as bench, edger, foot, inch, pile, plan, planer, rolls, saw, SEA, slip } from "../src/mill/millPlan.js";
@@ -931,6 +932,18 @@ await check("the mill is found at work", () => {
   assert(REACH > bench.bed + 0.4 && NORTH > SOUTH && TOOTH < saw.s && edger.guide > rolls.l[0] && planer.s < rolls.dry[0]);
   assert(thicknesses.includes(m.order.thick) && widths.includes(m.order.wide) && lengths.includes(m.order.long));
   assert(m.offer().thick > 0 && m.offer().wide > 0.3);
+});
+await check("a click on a house is none for the mill", async () => {
+  // A page that answers everything, since only the click is of interest.
+  const any = new Proxy(function () {}, { get: (_, key) => (key === Symbol.toPrimitive ? () => 0 : key === Symbol.iterator ? [][Symbol.iterator].bind([]) : any), apply: () => any, construct: () => any, set: () => true });
+  Object.assign(globalThis, { document: any, window: any });
+  const T = await import("three"), { working } = await import("../src/mill/working.js");
+  const city = JSON.parse(zlib.gunzipSync(fs.readFileSync("public/coast/index.gz")));
+  const hands = working({ viewer: { scene: new T.Scene() }, city, terrain: () => ({ valid: () => false }), pose: { x: 0, y: 0, z: 0 }, canvas: any, reducedMotion: any, sound: any, api: any });
+  const wall = new T.Mesh(), tile = new T.Group().add(wall);
+  // A tile of the town may carry what it likes.
+  tile.userData.mill = () => {};
+  assert.equal(hands.pick({ object: wall, point: new T.Vector3(), face: { normal: new T.Vector3(1, 0, 0) } }), false);
 });
 await check("it costs little", () => {
   const m = new Mill(), from = performance.now();

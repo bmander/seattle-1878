@@ -75,6 +75,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [First five studies](commercial-first-studies.md)
 - [San Francisco Hotel grade](san-francisco-hotel.md)
 - [The bank on Commercial Street](commercial-bank.md)
+- [Yesler's cookhouse, about 1860](yesler-cookhouse.md)
 
 ## Main Street and the Lava Beds
 

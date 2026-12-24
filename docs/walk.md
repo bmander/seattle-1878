@@ -30,8 +30,19 @@ Click a building to read when it was built and when it went, with the reason and
 * `later_years.py` draws one year for each building of the later town that has only bounds, and lets a building of 1878 with a guessed end go when its successor comes. Run it after a change to `data/chronology/` or `data/later/records/`, and `chronology.py` after it. `python3 -m seattle.later_years check` lists buildings that still share their ground in the same years.
 * `owners.py` gives each corner of the baked mesh the building or thing that it belongs to. This is part of `python3 -m seattle.town`. The graphics card then leaves out whatever does not stand at the date.
 * `src/time.js` holds the date, `src/lives.js` the lives and `src/timeline.js` the line. `node test/check-time.mjs` tests them.
+* `src/sunTrail.js` holds the sun of the days that go by. `node test/check-sun.mjs` tests it.
 
-Streets, grades, wharves and tracks change with the date as well. When a house comes up where you stand, you are set down beside it, and on your old spot when it is free again. The light is that of the same evening at every date. The engines of 1878 and the sounds of that evening are there from the middle of 1877 to the middle of 1879.
+Streets, grades, wharves and tracks change with the date as well. When a house comes up where you stand, you are set down beside it, and on your old spot when it is free again. Wherever the date stands still, the light is that of the same evening. The engines of 1878 and the sounds of that evening are there from the middle of 1877 to the middle of 1879.
+
+### The sun of the days that go by
+
+The date follows the knob. It gathers speed, runs and brakes, and the gold line ends where it is. In the meantime the sky shows the sun as a camera with its shutter open would record it, like the pinhole cameras that are left out for half a year. Every frame adds the tracks of the days since the last one. Near both ends of a trip these are single arcs. Further on they lie side by side as a band, which moves between the low track of December and the high one of June. The last sun sets as the date arrives, and the still evening comes back.
+
+The tracks stand where the sun was, for the latitude of Seattle and the day of the year. A break in a line is a cloud.
+
+The weather goes back to two diaries. The observer at Olympia wrote down the rain and the highest and lowest temperature of every day from July 1877 on, and the one at Esquimalt on Vancouver Island from 1872. Neither noted the clouds in the records that survive in the archive. `seattle/tools/weather.py` looks for the day since 1948 that is most like each of theirs and takes over its sky, which was observed every hour at the airport of Seattle. So a wet week of 1878 is a grey week on the slider, but the single gap in the clouds is borrowed. Tried on days of the 1950s whose sky is known, 62 percent come out rightly as clear, mixed or overcast, against 46 percent for any day of the season. Clear and overcast are confused on 6 percent. Before 1872 there is no diary, and whole later years stand in. Olympia lies 73 km southwest of Seattle and Esquimalt 120 km northwest, so a shower may have missed the town. `python3 -m seattle.tools.weather check` repeats the trial.
+
+A band that swings across the sky several times a second would flash, and that can bring on a seizure. Above about one and a half years a second the sky shows the tracks of a whole year at once, which stand still. `check-sun.mjs` counts the flashes at every pace and allows three a second. With reduced motion set in the system the date changes at once and the sky stays as it is. From the place of Glover’s print one looks north and northeast, where the sun never stands, so there only the sky and the light change.
 
 ## Share a walking view
 

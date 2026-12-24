@@ -1,6 +1,6 @@
 """Mill Street, looking across Pioneer Place. Distances in metres.
 Front.x increases to the viewer's right (west). Exterior depth is negative.
-I and DE are the near photographs. fit_gallery.py measures the grocery and the
+I and DF are the near photographs. fit_gallery.py measures the grocery and the
 row east of it from them and writes gallery.json. E shows both low gables and
 the stair of the grocery, a year or so before 1878.
 """
@@ -303,7 +303,7 @@ def build(t):
 CANOPY_POSTS=(.1,3.05,5.9,8.76)
 
 def grocery(t):
-    """S095. The building of 1865 in DE, a hipped block with a gabled rear end, and the
+    """S095. The building of 1865 in DF, a hipped block with a gabled rear end, and the
     wing that E shows behind it, as deep as the lot of 1884. E also has the balcony, both
     chimneys on the block, a third on the wing and the open stair to the old studio door.
     I shows the balcony and the shopfront from near.
@@ -375,7 +375,7 @@ def grocery(t):
     a.b(13,w/2-4.83,y-.09,BALCONY+.08,2.5,.06,.64)
     t.bins[t.tile][2].append(['OCCIDENTAL GROCERY',*a.xy(w/2-4.83,y-.17),BALCONY+.4,'S',2.42,.58,a.a])
     # West wall, x south of the corner. The stair climbs from the street to the
-    # door of the old studio. Its line is that of the boards in DE, less a rail.
+    # door of the old studio. Its line is that of the boards in DF, less a rail.
     side=a.offset(w/2,0,pi/2)
     for k in 'ef':
         x=(G[k+'0']+G[k+'1'])/2

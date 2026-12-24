@@ -176,9 +176,11 @@ def old(new_camera):
     return q[:7], tied(q[12:], OLD)[0], q[7:10], q[10], q[11], set_out(q), spread(best)
 
 
-def entry(letter, p, picks, size=None, source=ARTICLE, **words):
-    """One line of data/later/photographs.json."""
+def entry(letter, p, picks, size=None, source=ARTICLE, first=None, **words):
+    """One line of data/later/photographs.json. Marks are numbered down from `first`."""
     size, turn = size or SIZE[letter], axes(p)
+    if first is None:
+        first = -201-100*'DB DC DD'.split().index(letter)
     east, north, up = GRID.T@p[:3]
     ahead, right = GRID.T@turn[2], GRID.T@turn[0]
     az, tilt = atan2(-ahead[0], ahead[1]), asin(ahead[2])
@@ -188,7 +190,7 @@ def entry(letter, p, picks, size=None, source=ARTICLE, **words):
         if not (0 < pixel[0] < size[0] and 0 < pixel[1] < size[1]):
             continue
         fit = project(p, at, size)[0]
-        marks.append(dict(i=-201-len(marks)-100*'DB DC DD DE'.split().index(letter), id=f'{letter}-{len(marks)+1}'.lower(), name=name, xyz=np.round(at, 3).tolist(), obs=np.round(np.divide(pixel, size), 5).tolist(),
+        marks.append(dict(i=first-len(marks), id=f'{letter}-{len(marks)+1}'.lower(), name=name, xyz=np.round(at, 3).tolist(), obs=np.round(np.divide(pixel, size), 5).tolist(),
                           fit=np.round(fit/size, 5).tolist(), err=round(float(np.hypot(*(fit-pixel))*900/size[0]), 2), modeled=False))
     return dict(letter=letter, j='later/'+letter, **words, station=None, photo=None, window=dict(captured_at_lower=None, captured_at_upper=None), localFit=True,
                 lat=LAT+north/111182, lng=LNG+east/75191, alt=up+55, az=az, tilt=tilt, roll=atan2(right@np.cross(level, ahead), right@level),
