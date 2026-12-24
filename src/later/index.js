@@ -5,7 +5,7 @@ import * as T from "three";
 import { gunzipSync } from "fflate";
 import { facade, packYear, unseen } from "./facade.js";
 import { drawGlyphs } from "./glyphs.js";
-import { CELL, Kit, Sink, raise, squares, shell, survey } from "./town.js";
+import { CELL, Kit, Sink, floors, raise, squares, shell, survey } from "./town.js";
 import { footprint } from "./plan.js";
 import { span } from "../time.js";
 
@@ -33,7 +33,7 @@ export async function loadRecords(url = "later/city.gz") {
   return JSON.parse(new TextDecoder().decode(data[0] === 31 ? gunzipSync(data) : data));
 }
 
-const SEA = -54.65, NEAR = 50, DETAIL = 170, STEP = 20;
+const NEAR = 50, DETAIL = 170, STEP = 20;
 const spot = (x, y, size) => Math.floor(x / size) * 100003 + Math.floor(y / size);
 
 // Town and landscape are drawn one after the other with depths of their own. A square
@@ -63,15 +63,7 @@ function pair(geometry, skin, blind, town, far) {
 
 export async function createLater({ viewer, city, terrain, when, invalidate = () => {}, records, under }) {
   records ??= await loadRecords();
-  const land = terrain.outland, ground = (x, y, year) => {
-    // A later street or wharf, for the floor of what stands on it.
-    let z = (year && under?.(x, y, year)) ?? null;
-    if (z !== null) return z;
-    if (!land?.beyond(x, y)) z = terrain.height(x, y);
-    if (!Number.isFinite(z)) z = land?.height(x, y);
-    // The bed of the bay under a wharf.
-    return Number.isFinite(z) ? Math.max(z, SEA - 4) : NaN;
-  };
+  const land = terrain.outland, ground = floors(terrain, under);
   const found = survey(records, ground), byId = new Map(found.map((e) => [e.r.id, e]));
   const u = viewer.material.uniforms, now = { value: 0 };
   const shared = { now, visibility: u.visibility, seaPass: u.seaPass, glyphs: { value: drawGlyphs(T) } };
@@ -274,11 +266,23 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     if (best) best.site = siteOf(best.record);
     return best;
   }
+  // The shell of one building for its outline on a photograph, as nine map coordinates for each
+  // triangle, or null while it is not drawn yet.
+  function faces(id) {
+    const e = byId.get(id), geometry = e?.count && e.chunk.piece?.geometry;
+    if (!geometry) return null;
+    const { index: { array }, attributes: { position: p } } = geometry, list = [];
+    for (let i = e.first; i < e.first + e.count; i += 3)
+      list.push([0, 1, 2].flatMap((k) => { const j = array[i + k]; return [p.getX(j), -p.getZ(j), p.getY(j)]; }));
+    return list;
+  }
   // After the first picture, which tells where the eye is.
   setTimeout(later, 0);
   return {
     update, pick, extend, group, records, ready, stats, built,
+    faces,
     byId: (id) => byId.get(id)?.r,
+    site: (id) => byId.has(id) ? siteOf(byId.get(id).r) : null,
     dispose() {
       dead = true;
       stop();

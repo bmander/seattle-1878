@@ -452,7 +452,7 @@
 "outskirts": {
  "note": "Beyond the walkable town, farfield.py. The modern relief is bent to pass through these levels and fades back to itself away from them.",
  "levels": {
-  "note": "Heights circled at the street crossings, read from the Sanborn sheets of 1893 or, where those have none, of 1888. Rows are [x, y, feet, year]. On First Hill the sheets of 1893 agree with the modern ground to a few feet, those of 1888 are often rounded to tens. Denny Hill was removed after 1898 and survives only in these numbers. Some crossings had been cut or filled since 1878. The rows of photographs are the feet of houses and of the brow in photographs of about 1880 and earlier, reckoned to feet. Above Seventh between James and Jefferson they are 2 to 6 m above the printed crossings, at the brow between Marion and Columbia about 3 m. The rows of 1882, between Sixth and Eighth north of University, are feet in two plates of Watkins (fit_hill.py), good to about 2 m. The row at x 190 between Madison and Marion is the skyline of the brow in S, T, F, AL and Watkins 5211, 1 to 3 m above the first estimate.",
+  "note": "Heights circled at the street crossings, read from the Sanborn sheets of 1893 or, where those have none, of 1888. Rows are [x, y, feet, year]. On First Hill the sheets of 1893 agree with the modern ground to a few feet, those of 1888 are often rounded to tens. Denny Hill was removed after 1898 and survives only in these numbers. Some crossings had been cut or filled since 1878. The rows of photographs are the feet of houses and of the brow in photographs of about 1880 and earlier, reckoned to feet. Above Seventh between James and Jefferson they are 2 to 6 m above the printed crossings, at the brow between Marion and Columbia about 3 m. The rows of 1882, between Sixth and Eighth north of University, are feet in two plates of Watkins (fit_hill.py), good to about 2 m. The row at x 190 between Madison and Marion is the skyline of the brow in S, T, F, AL and Watkins 5211, 1 to 3 m above the first estimate. The rows of 1887, between Madison and University, are the feet of houses and fences in photograph BY, at the places where the map of 1888 draws them (fit_valley.py), good to about half a metre. On Seventh they take the place of two printed crossings. The sheet of 1888 has 200 feet at Spring and 184 at Seneca, that of 1893 has 227 and 208, and the picture lies between them. The streets carry the heights of 1893 later on.",
   "photographs": [
     [36, -255, 163, 1878], [37, -288, 160, 1878], [38, -307, 157, 1878],
     [144.5, -243, 207.3, 1878], [164, -249, 224.4, 1878],
@@ -461,7 +461,11 @@
     [216, 202, 143.4, 1882], [194.5, 238, 133.5, 1882], [195, 258, 134.2, 1882], [201, 270, 134.8, 1882], [196, 295, 136.8, 1882], [258, 385, 123.0, 1882], [263, 358, 130.6, 1882],
     [260, 322, 138.5, 1882], [235, 358, 124.7, 1882], [355, 158, 160.8, 1882], [258, 136, 149.0, 1882], [234, 156, 154.9, 1882], [251, 158, 160.8, 1882], [255, 100, 169.3, 1882],
     [258, 31, 185.4, 1882], [257, 65, 177.8, 1882], [201, 100, 161.1, 1882], [288, 98, 171.3, 1882], [191, 157, 149.9, 1882], [191, 109, 160.8, 1882], [191, 52, 169.9, 1882], [203, 7, 201.1, 1882],
-    [190, -360, 245, 1880], [190, -340, 247, 1880], [190, -320, 250, 1880], [190, -300, 250, 1880], [190, -280, 248, 1880], [190, -260, 243, 1880], [190, -240, 239, 1880]
+    [190, -360, 245, 1880], [190, -340, 247, 1880], [190, -320, 250, 1880], [190, -300, 250, 1880], [190, -280, 248, 1880], [190, -260, 243, 1880], [190, -240, 239, 1880],
+    [218.5, -183, 238.2, 1887], [201.5, -183, 234.2, 1887], [260.5, -190, 235.2, 1887], [234, -213.7, 242.8, 1887], [229, -127.3, 227.4, 1887], [238, -127.3, 226.0, 1887],
+    [232, -112, 223.1, 1887], [206, -85, 223.8, 1887], [283, -128, 220.8, 1887], [311, -128, 220.8, 1887], [289, -148, 224.1, 1887], [277, -139.5, 222.4, 1887],
+    [285, -105, 214.6, 1887], [285, -94, 212.9, 1887], [278, -45, 199.5, 1887], [290, -55, 201.8, 1887], [306, -55, 204.1, 1887], [294, -10.6, 190.3, 1887],
+    [302, -10.8, 189.6, 1887], [318, -26.5, 194.2, 1887], [256.5, -16.4, 198.5, 1887], [352, -29, 209.3, 1887]
    ],
    "points": [
    [16, -1269, 67, 1893], [65, -1192, 97, 1893], [32, -1062, 97, 1893], [166, -1038, 172, 1893],
@@ -478,9 +482,9 @@
    [172, -324, 234, 1893], [270, -326, 235, 1893], [369, -326, 245, 1893], [466, -329, 290, 1893], [567, -329, 315, 1893], [-317, -221, 30, 1888],
    [-215, -219, 80, 1888], [-119, -228, 119, 1893], [-22, -231, 156, 1893], [76, -231, 183, 1893], [174, -232, 225, 1893], [272, -235, 240, 1893],
    [375, -232, 250, 1893], [473, -233, 275, 1893], [569, -233, 306, 1893], [-314, -133, 46, 1888], [-213, -132, 90, 1888], [-118, -136, 123, 1893],
-   [-20, -137, 164, 1893], [77, -138, 193, 1893], [175, -140, 226, 1893], [277, -140, 227, 1893], [376, -141, 238, 1893], [474, -141, 256, 1893],
+   [-20, -137, 164, 1893], [77, -138, 193, 1893], [175, -140, 226, 1893], [376, -141, 238, 1893], [474, -141, 256, 1893],
    [571, -143, 306, 1893], [-300, -32, 60, 1888], [-212, -39, 77, 1893], [-119, -38, 125, 1893], [-14, -40, 172, 1893], [82, -41, 193, 1893],
-   [176, -45, 214, 1893], [278, -45, 208, 1893], [377, -47, 225, 1893], [-312, 56, 70, 1888], [-210, 54, 80, 1893], [-113, 53, 120, 1893],
+   [176, -45, 214, 1893], [377, -47, 225, 1893], [-312, 56, 70, 1888], [-210, 54, 80, 1893], [-113, 53, 120, 1893],
    [181, 50, 173, 1893], [274, 47, 175, 1893], [378, 46, 160, 1893], [477, 42, 225, 1893], [84, 179, 140, 1893], [178, 179, 134, 1893],
    [277, 175, 151, 1893], [378, 175, 152, 1893], [476, 176, 175, 1893], [572, 176, 250, 1893], [-310, 183, 90, 1888], [-210, 187, 100, 1888],
    [-114, 186, 114, 1888], [-12, 180, 125, 1893], [-306, 315, 108, 1893], [-204, 318, 112, 1893], [-109, 311, 116, 1888], [-13, 314, 117, 1893],

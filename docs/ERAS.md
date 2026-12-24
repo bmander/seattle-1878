@@ -104,6 +104,7 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 | `floor` | elevation of the ground floor, otherwise from the ground under it |
 | `piles` | true: stands on piles over water or a gulch |
 | `porch` | full, door, wrap, none. `balcony` true for an upper gallery |
+| `steps` | aside: without a porch, the steps go down beside the door and not toward the street. For a house above a cut |
 | `bays` | `[[side, position 0–1, storeys], …]` bay windows. Sides are front, right, back, left |
 | `towers` | `[{"at": [u, v], "wide": 3, "sides": 4, "high": 12, "roof": "cone", "rise": 5}, …]`. `high` from the floor to its eave. 4 sides are square, 8 octagonal, 24 round |
 | `shop` | sides with shop fronts below, `["front", "left"]` |
@@ -142,12 +143,24 @@ the records side by side.
 Kinds: street (surface plank, dirt, brick, path), deck, rail (`gauge` standard, narrow, cable,
 electric), wall, fill, yard, fence, board fence, growth, cleared, water, pole line. `level` is a number, or a list with one
 height for each point of the line. Without it the thing lies on the ground. A yard is cut and
-filled to its `level`, and its `bank` says how many metres its slopes run for each metre of height. A fence has a `style`, pickets
-or boards. A board fence is measured: `level` or `height` is its top, `foot` the gap below the boards, and its rails are to the
+filled to its `level`, and its `bank` says how many metres its slopes run for each metre of height. A street with a
+`level` is only filled, and goes over ground that stands above it. With a `bank` it is cut to its level too, and earth slopes up from its
+edges to the old ground. `lots`, two depths in metres, left and right of the line, are cut with it for the houses. The old ground is there until the `start` of the street. A fence has a `style`, pickets,
+boards, low boards or rails. A board fence is measured: `level` or `height` is its top, `foot` the gap below the boards, and its rails are to the
 left of the line. A yard with `spots`, a list of [x, y, z], has a smooth surface through them instead of a
 level, and returns to the old ground over the last `fade` metres inside its outline. A `growth` has a
 `style`, tree or shrub, and `plants`, a list of [x, y, height]. A street with `trestle` is open
-underneath and gets a rail. A deck with `stairs` is one flight between its two levels.
+underneath and gets a rail. A deck with `stairs` is one flight between its two levels. A `pole line` with `high` has a pole at each point of its line, as high as its number says.
+
+What grew and stood in the yards is in `data/later/ground/yards.json` and in files beside it named `yards-<part>.json`:
+
+    {"id": "G-spring-615", "kind": "plants", "sort": "tree", "at": [[x, y, height], [x, y, height, width], …], "built": […], "gone": […], "why": …, "sources": […]}
+    {"id": "O-madison-spring", "kind": "bare", "outline": [x, y, …], "start": 1884.5, "built": […], "gone": […], "why": …, "sources": […]}
+
+A `sort` is tree (round, as a fruit tree), shrub, fir, snag (a dead trunk) or stump. Heights are those of the picture.
+`bare` is for ground that a photograph shows well enough to say what grew on it. From its `start` the trees of
+1878 are gone there, and the rule that plants and fences the yards of later houses leaves it alone. Give what the
+picture shows as plants and fences.
 
 ## Working on a part
 

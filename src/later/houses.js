@@ -156,7 +156,7 @@ export function dwelling(kit, p) {
   } });
   const door = look.door ?? null;
   const covered = (r.porch ?? look.porch) === "none" && !r.porches ? false : porchesOf(kit, p, blocks, look, door);
-  if (!covered && door !== null) stoop(kit, blocks[0], door, trim);
+  if (!covered && door !== null) stoop(kit, blocks[0], door, trim, r.steps === "aside");
   if (look.rear) {
     const s = look.rear, f = s.x1 - s.x0, x = s.x1 - (0.5 * f) / Math.max(1, across(f, look.every * 1.25)), u = s.mass.r - x;
     kit.steps([u, s.mass.b + 0.02], [0, 1], { wide: 1.1, skin: "plank" });
@@ -184,7 +184,8 @@ function crest(kit, m, trim) {
   const z = m.high + m.rise, u = (m.l + m.r) / 2, v = (m.f + m.b) / 2;
   for (const at of m.ridge === "in" ? [[u, m.f - 0.3], [u, m.b + 0.3]] : [[m.l - 0.3, v], [m.r + 0.3, v]]) kit.finial(at, z, 0.7, trim);
 }
-export function stoop(kit, box, door, trim) {
+// Above a cut street the steps go down beside the door, to the side where the land is lower.
+export function stoop(kit, box, door, trim, aside = false) {
   const g = kit.ground(door, box.f - 1.2);
   if (g > -0.25) return;
   kit.fine(() => {
@@ -195,7 +196,9 @@ export function stoop(kit, box, door, trim) {
     kit.quad([door - 0.85, box.f - 0.8, 2.62], [door + 0.85, box.f - 0.8, 2.62], [door + 0.85, box.f - 0.8, 2.73], [door - 0.85, box.f - 0.8, 2.73], "plain/" + trim);
     for (const u of [door - 0.72, door + 0.72]) kit.beam([u, box.f, 2.2], [u, box.f - 0.7, 2.68], 0.07, 0.08, "plain/" + trim, { ends: false });
   });
-  kit.steps([door, box.f - 1.1], [0, -1], { wide: 1.4, top: -0.06, skin: "plank" });
+  const hand = kit.ground(door - 2.5, box.f - 0.6) < kit.ground(door + 2.5, box.f - 0.6) ? -1 : 1;
+  if (aside) kit.steps([door + hand * 0.8, box.f - 0.55], [hand, 0], { wide: 1.1, top: -0.06, skin: "plank" });
+  else kit.steps([door, box.f - 1.1], [0, -1], { wide: 1.4, top: -0.06, skin: "plank" });
 }
 function dormers(kit, p, blocks, look, more) {
   const m = blocks[0];

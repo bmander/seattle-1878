@@ -32,7 +32,7 @@ export function tracksOn(line, byId, year) {
 
 // What a rail lies on: the street or the deck of the date, or the bare ground beside it.
 // plan is that of src/later/ground/plan.js, as mesh.js asks it, and old the walk of 1878.
-const soft = new Set(["walk", "track", "fill"]);
+const soft = new Set(["walk", "track", "fill", "bank"]);
 export const bedOf = (plan, old) => (x, y, year) => {
   const found = plan.top(x, y, year);
   if (found && !soft.has(found.zone.kind)) return { z: found.z, paved: true };

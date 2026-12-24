@@ -94,6 +94,39 @@ for (const { outer: [l, b, r, t], ring, record, start, end } of plan.terraces) {
   year = end + 0.01;
   if (inner) assert.equal(world.height(x, y), town.height(x, y), record.id + " goes");
 }
+// A cut street holds its level. Its banks only take away, meet the old ground without a step, and
+// nothing is dug before its first day.
+if (!sample) assert(plan.cuts.length >= 6, "Streets are cut");
+for (const way of plan.cuts) {
+  const { start, half, lots, record } = way;
+  let deep = 0;
+  for (let s = 0; s <= way.length; s += 2) {
+    const [x, y, u, v, i] = way.at(s), old = ground.ground(x, y);
+    year = start + 0.05;
+    const on = plan.top(x, y, year)?.zone;
+    if (on?.record === record && on.kind === "road") {
+      // Around a corner the street bends to meet the other one.
+      const clear = plan.corners.every((c) => !(c.way === way && Math.abs(c.s - s) < 35) && !(c.other === way && Math.abs(c.t - s) < 35));
+      const along = (s - way.arc[i]) / (way.arc[i + 1] - way.arc[i]), wanted = record.level[i] + (record.level[i + 1] - record.level[i]) * along, off = Math.abs(world.height(x, y) - wanted);
+      if (clear && off > 0.15) fault("cut", `${record.id} ${off.toFixed(2)} m off its level at ${x.toFixed(0)}, ${y.toFixed(0)}`);
+      deep = Math.max(deep, old - world.height(x, y));
+    }
+    assert.equal(plan.earth(x, y, 1878.42), old, record.id + " is not dug too soon");
+    for (const hand of [1, -1]) for (let o = half, last = null; o < half + lots[hand > 0 ? 0 : 1] + 16; o += 0.5) {
+      const a = x - v * hand * o, b = y + u * hand * o, was = ground.ground(a, b), now = plan.earth(a, b, year);
+      if (was === null || now === null) break;
+      if (now > was + 0.12) fault("cut", `${record.id} stands ${(now - was).toFixed(2)} m over the old ground at ${a.toFixed(0)}, ${b.toFixed(0)}`);
+      if (last !== null && now - last > 1.1 && now - last > was - ground.ground(a + v * hand * 0.5, b - u * hand * 0.5) + 0.6) fault("cut", `${record.id} has a step of ${(now - last).toFixed(2)} m at ${a.toFixed(0)}, ${b.toFixed(0)}`);
+      last = now;
+    }
+  }
+  console.log(`${record.id} is cut up to ${deep.toFixed(1)} m deep`);
+}
+// The crossings of the cut streets have the heights printed in 1893.
+if (!sample) for (const [x, y, feet] of [[-82, -879, 47], [1, -930, 82], [82, -981, 126], [166.5, -925, 151]]) {
+  year = 1892;
+  assert(Math.abs(world.height(x, y) - (-55 + feet * 0.3048)) < 0.45, `${feet} feet at ${x}, ${y}: ${world.height(x, y)}`);
+}
 // A yard with measured spots passes through them where nothing is laid over it.
 for (const { record, ring } of plan.terraces) {
   if (!record.spots) continue;
@@ -112,11 +145,23 @@ for (const record of records) if (record.stairs) {
     assert(Math.abs(world.height(x, y) - low - (high - low) * f) < 0.12, record.id + " climbs");
   }
 }
-// Fences of records are kept, and stand on the ground of their time.
+// Fences, plants and bare ground of records are kept, and fences stand on the ground of their time.
 {
-  const fences = yards.filter(([kind]) => kind > 3), wanted = sample ? [] : ["yards", "pike-hill"].flatMap((name) => JSON.parse(fs.readFileSync(`data/later/ground/${name}.json`))).filter((r) => r.kind === "fence");
+  const fences = yards.filter(([kind]) => kind > 3 && kind < 10), folder = "data/later/ground/";
+  const inside = (o, x, y) => o.reduce((odd, a, i) => {
+    if (i % 2) return odd;
+    const b = o[i + 1], c = o[(i + 2) % o.length], d = o[(i + 3) % o.length];
+    return b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a ? !odd : odd;
+  }, false);
+  const written = sample ? [] : fs.readdirSync(folder).filter((f) => /^(yards.*|pike-hill)\.json$/.test(f)).flatMap((f) => JSON.parse(fs.readFileSync(folder + f))), wanted = written.filter((r) => r.kind === "fence");
+  if (!sample) assert.equal(yards.filter(([kind]) => kind > 9).length, written.reduce((n, r) => n + (r.at?.length ?? 0), 0), "Every plant is packed");
+  for (const r of written) if (r.kind === "bare") for (const [kind, x, y] of yards) assert(kind > 3 || !inside(r.outline, x, y), "A rule plants in " + r.id);
   if (!sample) assert.equal(fences.length, wanted.reduce((n, r) => n + r.line.length - 1, 0), "Every fence is packed");
-  assert(!records.some((r) => r.kind === "fence"), "Fences stay out of the plan");
+  assert(!records.some((r) => ["fence", "plants", "bare"].includes(r.kind)), "Fences and plants stay out of the plan");
+  // Every sort of plant and fence can be drawn, also those that no record uses yet.
+  const each = [...squares(plan, { yards: [4, 5, 6, 7, 10, 11, 12, 13, 14].map((kind) => [kind, 100, 100, kind < 10 ? 110 : 9, kind < 10 ? 100 : 0, 1880, 1890]) }).values()].find((s) => s.yards.length);
+  const { leaves, posts } = build(each, plan);
+  assert(leaves.count >= 4 && posts.mid.count + posts.near.count > 5, "Plants of every sort");
   for (const [, x, y, a, b, start] of fences) for (const [u, v] of [[x, y], [(x + a) / 2, (y + b) / 2], [a, b]]) {
     year = start + 0.02;
     if (Math.abs(plan.earth(u, v, year) - world.height(u, v)) > 0.1) fault("fence", `${u}, ${v}`);
@@ -237,7 +282,7 @@ console.log(`${sum.faces} faces, ${sum.beams} timbers, ${sum.posts} posts, ${sum
 console.log(`Walked ${Math.round(walked / 1000)} km, looked for holes at ${looked} places and off ${ends} edges over the bay`);
 for (const [kind, list] of faults) console.log(`${kind}: ${list.length}\n  ${[...new Set(list)].slice(0, +(process.env.SHOW ?? 6)).join("\n  ")}`);
 assert(worst < 1.5e6, "Too much to draw");
-assert(!["no height", "off a wharf"].some((k) => faults.has(k)));
+assert(!["no height", "off a wharf", "cut"].some((k) => faults.has(k)));
 const share = (kind) => (faults.get(kind)?.length ?? 0) / looked;
 assert(share("hole") < 0.004 && share("drawn elsewhere") < 0.03, "Streets and faces do not agree");
 assert((faults.get("step")?.length ?? 0) <= walked / 400, "Too many steps in the streets");

@@ -28,7 +28,8 @@ function posed(q) {
   const place = fromScene({ x: cam[0], y: cam[2], z: -cam[1] });
   return { ...q, ...place, cam, axes: turned(q.axes, c.turn), fov: (half * 360) / Math.PI };
 }
-function corrected(q) {
+const FITTED = " The buildings here have since been fitted to the photographs and the 1884 map, which moved this view or its marks.";
+function corrected(q, said = FITTED) {
   const marks = q.marks.map((m) => (corrections.points[m.i] ? { ...m, xyz: corrections.points[m.i] } : m));
   if (!corrections.cameras[q.letter] && marks.every((m, i) => m === q.marks[i])) return q;
   // The stored errors, in pixels at 900 wide, belong to the old poses and places.
@@ -38,15 +39,17 @@ function corrected(q) {
     return { ...m, fit, err: 900 * Math.hypot(fit[0] - m.obs[0], (fit[1] - m.obs[1]) / q.aspect) };
   });
   now.rms = Math.sqrt(now.marks.reduce((sum, m) => sum + m.err ** 2, 0) / now.marks.length);
-  now.notes += " The buildings here have since been fitted to the photographs and the 1884 map, which moved this view or its marks.";
+  now.notes += said;
   return now;
 }
 // The photographs that the walk of 1878 was measured from.
-export const photos = survey.photos.map(corrected);
+export const photos = survey.photos.map((q) => corrected(q));
 // Those and the photographs of other years, which only serve as viewpoints.
 // These cameras are inside a building of the model or right behind a wall of it. As many
 // metres open in front of the lens, unless somebody turns that off. What stands farther
 // away is up to the date alone. AB is in the cupola, G and R in upper rooms.
 const near = { B: 40, G: 1.2, R: 6, AB: 6, AP: 36 };
 for (const q of photos) if (near[q.letter]) q.near = near[q.letter];
-export const views = photos.concat(later.photos.map((q) => ({ ...q, later: true })));
+// Of these only BY has been moved, by fit_valley.py.
+const LOWER = " Where the map of 1888 has the houses below the school has since moved this view 8 m north, into the opening of the tower.";
+export const views = photos.concat(later.photos.map((q) => ({ ...(corrections.cameras[q.letter] ? corrected(q, LOWER) : q), later: true })));

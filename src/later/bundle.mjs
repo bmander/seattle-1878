@@ -38,7 +38,7 @@ const fields = {
   porches: [rows(numbers(4, 5)), "[[u, v, w, d, storeys], …]"],
   walls: [one(WALLS), "one of " + WALLS.join(", ")], roof: [one(ROOFS), "one of " + ROOFS.join(", ")], ridge: [one(["in", "across"]), "in or across"],
   wall: [number, "metres"], rise: [number, "metres"], floor: [number, "an elevation"], piles: [flag, "true or false"],
-  porch: [one(["full", "door", "wrap", "none"]), "full, door, wrap or none"], balcony: [flag, "true or false"],
+  porch: [one(["full", "door", "wrap", "none"]), "full, door, wrap or none"], steps: [one(["aside"]), "aside"], balcony: [flag, "true or false"],
   bays: [rows((b) => Array.isArray(b) && SIDES.includes(b[0]) && number(b[1]) && (b[2] == null || number(b[2]))), "[[side, position, storeys], …]"],
   towers: [rows((t) => t && numbers(2)(t.at) && number(t.high)), '[{"at": [u, v], "wide", "sides", "high", "roof", "rise"}, …]'],
   shop: [some(SIDES), "a list of sides"], party: [some(SIDES), "a list of sides"], style: [one(STYLES), "one of " + STYLES.join(", ")],

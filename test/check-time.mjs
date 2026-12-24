@@ -98,6 +98,13 @@ for (const name of ["base", ...map.tiles]) {
       assert.ok(owner.array[i] < owners.length);
       if (owner.array[i]) owned++;
     }
+    // The numbers in the tiles belong to the names in the index: a tree is where its name says.
+    for (let i = 0, p = mesh.geometry.attributes.position; i < owner.count; i++) {
+      const id = owners[owner.array[i]];
+      if (!id.startsWith("tree@")) continue;
+      const [x, y] = things[id].at, far = Math.hypot(p.getX(i) + mesh.position.x - x, -p.getZ(i) - mesh.position.z - y);
+      assert.ok(far < 60, `${id} is drawn ${far.toFixed(0)} m away. index.gz and the tiles are not of one bake`);
+    }
     // Glass goes with its house. It has the number of the streets, but stands upright.
     const at = mesh.geometry.attributes.position;
     for (let i = 0; i < index.length; i += 3) {

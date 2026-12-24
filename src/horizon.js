@@ -526,28 +526,36 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     p.y+=position.y*root.w;
     tone=.58+.57*k+.25*position.y;
     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
-    // Cut by the date of the walk. Some leave a stump for a few years.
+    // Cut by the date of the walk. Some leave a stump for a few years, and brush leaves none.
     float years=year-end;
     if(years>=0.){
       p=root.xyz+vec3(v.y,0.,-v.x)*position.x*(.5+.9*k);
       p.y+=position.y*(.6+.7*k)+.1;
+      bool small=shrub>.5;
       shrub=2.;
+      st=vec2(u,position.y);
       gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
-      if(years>${ROT}.||fract(abs(root.x*5.13-root.z*2.71))>=.42)gl_Position=vec4(2.,2.,2.,1.);
+      if(small||years>${ROT}.||fract(abs(root.x*5.13-root.z*2.71))>=.42)gl_Position=vec4(2.,2.,2.,1.);
     }else if(root.x>=stand.x&&-root.z>=stand.y&&root.x<stand.z&&-root.z<stand.w)gl_Position=vec4(2.,2.,2.,1.);
   }`,
     fragmentShader:
       air +
       `uniform sampler2D pine,brush;varying vec2 st;varying vec3 p;varying float tone; varying float shrub;
   void main(){
-    if(shrub>1.5){gl_FragColor=vec4(mist(vec3(.17,.15,.14)*(.6+.5*st.y),p-cameraPosition,p.y+54.65),1.);return;}
+    if(shrub>1.5){
+      // Round, wider at the foot, with the light wood of the cut on top.
+      float side=abs(st.x-.5)*2.,edge=.72+.28*pow(1.-st.y,3.);
+      if(side>edge)discard;
+      vec3 wood=st.y>.93?vec3(.2,.185,.17):vec3(.105,.092,.086)*(.45+.55*sqrt(max(0.,1.-side*side/(edge*edge))))*(.7+.4*st.y);
+      gl_FragColor=vec4(mist(wood,p-cameraPosition,p.y+54.65),1.);return;
+    }
     vec4 sampleTree=shrub>.5?texture2D(brush,st):texture2D(pine,st);
     float a=sampleTree.a;
     if(a<.34)discard;
     gl_FragColor=vec4(mist((vec3(.064,.092,.125)+shrub*sampleTree.r*vec3(.098,.104,.07))*tone,p-cameraPosition,p.y+54.65),1.);
   }`,
   });
-  const patch = beacon(slope, scene, grain + air + outskirts, { outskirts: world.outskirts, reach: world.reach, ...clearing },
+  const patch = beacon(slope, scene, grain + air + outskirts, { outskirts: world.outskirts, reach: world.reach, ...clearing, ...trench },
     city?.inventory.filter((s) => s.district === "Beacon Hill" && s.parts));
   const forest = addGrove(scene, trees, patch.forest, stock), logged = addGrove(scene, trees, patch.grove);
   function slopes(year) {

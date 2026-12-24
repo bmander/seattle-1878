@@ -1,6 +1,6 @@
 import { Vector3 } from "three";
 import { sites } from "./fitGeometry.js";
-import { evidence } from "./buildings.js";
+import { evidence, seenIn } from "./buildings.js";
 import { el, researchPanel, sourceLink, dates } from "./researchPanel.js";
 import { FIRST, LAST, lifeWords, span } from "../time.js";
 
@@ -34,6 +34,9 @@ function reasons(life) {
     box.append(/^https?:/.test(source) ? sourceLink(new URL(source).hostname.replace("www.", ""), source) : el("small", "", source));
   return box;
 }
+
+// So many of the photographs found by the model show at first.
+const FEW = 12;
 
 export function buildingInspector(camera, openPhoto, goTo) {
   const panel = document.getElementById("building");
@@ -73,7 +76,7 @@ export function buildingInspector(camera, openPhoto, goTo) {
   function show(site, clickX) {
     close();
     if (!site) return;
-    const { points, references } = evidence(site);
+    const known = evidence(site), { points, references } = known, seen = seenIn(site, known);
     panel.hidden = false;
     panel.dataset.site = site.id;
     panel.classList.toggle("onLeft", clickX > innerWidth * 0.5);
@@ -102,7 +105,7 @@ export function buildingInspector(camera, openPhoto, goTo) {
     if (life) research.append(reasons(life));
     const tabs = el("div", "buildingTabs");
     const read = el("button", "", "Research");
-    const survey = el("button", "", points.length ? "Points & photos" : "Reference photos");
+    const survey = el("button", "", points.length ? "Points & photos" : "Reference photos" + (references.length + seen.length ? " · " + (references.length + seen.length) : ""));
     read.setAttribute("aria-controls",research.id);
     survey.setAttribute("aria-controls",body.id);
     function switchPage(measurements) {
@@ -122,36 +125,37 @@ export function buildingInspector(camera, openPhoto, goTo) {
     const choices = [];
     const local = points[0]?.local;
 
+    function cameraRow({ i, photo, mark, guide, on, share }, point) {
+      const button = el("button", "cameraRow");
+      const image = el("img", "");
+      image.alt = "";
+      image.decoding = "async";
+      image.loading = "lazy";
+      image.src = "survey/thumb/" + photo.letter + ".jpg";
+      const caption = el("span", "", photo.title);
+      const letter = el("strong", "", photo.letter);
+      const info = photo.letter + " · " + photo.title;
+      button.title = mark ? info + " · " + mark.err.toFixed(1) + " px reprojection error" : info;
+      button.setAttribute("aria-label", info + (point ? " · " + point.feature : ""));
+      button.dataset.camera = photo.letter;
+      button.append(image, letter, caption);
+      button.onclick = () => openPhoto(i, mark?.id ?? guide, site);
+      const how = on ? "  ·  taken from here" : share < 0.4 ? "  ·  mostly hidden" : "";
+      caption.append(el("small","",dates(photo) + how));
+      const row = el("div","studyCamera");
+      row.append(button);
+      if (photo.source) {
+        const link = sourceLink("↗",photo.source);
+        link.title = "Original source · " + info;
+        link.setAttribute("aria-label",link.title);
+        row.append(link);
+      }
+      return row;
+    }
     function cameras(rows, point) {
       label.textContent = point ? "Observed in " + rows.length + (rows.length === 1 ? " photograph" : " photographs")
         : "Reference photographs";
-      shots.replaceChildren();
-      for (const { i, photo, mark, guide } of rows) {
-        const button = el("button", "cameraRow");
-        const image = el("img", "");
-        image.alt = "";
-        image.decoding = "async";
-        image.loading = "lazy";
-        image.src = "survey/thumb/" + photo.letter + ".jpg";
-        const caption = el("span", "", photo.title);
-        const letter = el("strong", "", photo.letter);
-        const info = photo.letter + " · " + photo.title;
-        button.title = mark ? info + " · " + mark.err.toFixed(1) + " px reprojection error" : info;
-        button.setAttribute("aria-label", info + (point ? " · " + point.feature : ""));
-        button.dataset.camera = photo.letter;
-        button.append(image, letter, caption);
-        button.onclick = () => openPhoto(i, mark?.id ?? guide, site);
-        caption.append(el("small","",dates(photo)));
-        const row = el("div","studyCamera");
-        row.append(button);
-        if (photo.source) {
-          const link = sourceLink("↗",photo.source);
-          link.title = "Original source · " + info;
-          link.setAttribute("aria-label",link.title);
-          row.append(link);
-        }
-        shots.append(row);
-      }
+      shots.replaceChildren(...rows.map((row) => cameraRow(row, point)));
     }
     function select(point) {
       for (const [p, button] of choices) button.setAttribute("aria-pressed", p === point);
@@ -196,11 +200,10 @@ export function buildingInspector(camera, openPhoto, goTo) {
       // On direct links the camera is first updated in the next render.
       chooseSide = clickX == null;
     } else {
-      body.append(el("p", "noPoints", "No control points attached to this building."));
       if (references.length) {
         body.append(label, shots);
         cameras(references);
-      }
+      } else if (!seen.length) body.append(el("p", "noPoints", "No photograph of the walk is known to show this building."));
     }
     if (points.length && references.length) {
       const more = el("div", "otherViews");
@@ -212,6 +215,22 @@ export function buildingInspector(camera, openPhoto, goTo) {
         more.append(b);
       }
       body.append(more);
+    }
+
+    // The photographs that nobody listed, the best view first.
+    if (seen.length) {
+      const list = el("div", "cameraList"), more = seen.slice(FEW);
+      list.append(...seen.slice(0, FEW).map((row) => cameraRow(row)));
+      body.append(el("h3", "", (points.length || references.length ? "Also in view of " : "In view of ") + seen.length + (seen.length === 1 ? " photograph" : " photographs")), list,
+        el("p", "buildingNotes", "Worked out from the cameras and the model at the date of each photograph, the best view first. Trees are not counted, and a camera or a building can be a little off."));
+      if (more.length) {
+        const all = el("button", "moreCameras", "Show " + more.length + " more");
+        all.onclick = () => {
+          all.remove();
+          list.append(...more.map((row) => cameraRow(row)));
+        };
+        list.after(all);
+      }
     }
 
     if (sites[site.id]) {
