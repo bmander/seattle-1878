@@ -81,6 +81,11 @@ export class Traffic {
       if (same || found?.off < 2) {
         const s = same ? machine.s : found.s + (machine.way * car.spec.length) / 2;
         Object.assign(machine, { route, s });
+        // What a machine has marked on its route lies elsewhere now.
+        if (!same) {
+          const fresh = this.make(car.spec, route);
+          for (const mark of ["gaps", "feed"]) if (mark in fresh) machine[mark] = fresh[mark];
+        }
         this.bound(car);
         this.body(car);
       } else {
@@ -169,6 +174,8 @@ export class Traffic {
     // Whoever has come too near may still go away again.
     machine.bounds = [min(end, low), max(top, high)];
     car.blocked = machine.way > 0 ? { ahead, behind, room: top - high, back: low - end } : { ahead: behind, behind: ahead, room: low - end, back: top - high };
+    // The curves and grades that it meets are those of its own track.
+    machine.route = route.view(machine.way);
     // The machine may say what it is that comes nearer.
     machine.ahead = kind(car.blocked.ahead);
     machine.behind = kind(car.blocked.behind);
@@ -245,7 +252,7 @@ export class Traffic {
     const drops = (state.line[state.line.kind]?.let_go ?? []).map((p) => route.nearest(...(Array.isArray(p) ? p : p.at)).s);
     for (let s = 60, last = 60 - APART / 2; s < route.length - 60; s += 3) {
       if (s - last < APART) continue;
-      const steep = max(...[-long, -long / 2, 0, long / 2, long].map((d) => abs(route.grade(s + d))));
+      const steep = max(...[-long, -long / 2, 0, long / 2, long].flatMap((d) => [1, -1].map((way) => abs(route.view(way).grade(s + d)))));
       if (steep > 0.05 && s - last < APART * 2) continue;
       if (zones.some((z) => s + long > z.from && s - long < z.to) || drops.some((d) => abs(d - s) < 45)) continue;
       state.stops.push((last = s));
