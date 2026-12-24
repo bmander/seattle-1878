@@ -23,7 +23,6 @@ Point at a lever and pull it, or use its key or the panel. WASD moves about the 
 | B V | wheel brake on, off |
 | → ← | track brake on, off: blocks of pine on the rails, for the hills |
 | 1 | the conductor’s brake |
-| K | slot brake, on the cars that have one: a wedge in the slot, for the last need |
 | T | has the rope lifted into the open jaws, at a stand |
 | P | has the car pushed, where there is no rope |
 | 2 | signals the power house to stop the rope, or to start it again |
