@@ -49,7 +49,7 @@ const fields = {
 };
 const notes = ["about", "why", "sources", "guessed", "was", "koch", "legend", "district"];
 // Streets, tracks and wharves are drawn by the ground, not from here.
-const grounds = new Set(["street", "deck", "rail", "wall", "fill", "cleared", "water", "poles", "pole line"]);
+const grounds = new Set(["street", "deck", "rail", "wall", "fill", "yard", "cleared", "water", "poles", "pole line"]);
 const dropped = new Set(["read", "maps", "trace", "evidence", "replaces", "x"]);
 
 // Reads all records. Says what is wrong with a record and leaves it out.

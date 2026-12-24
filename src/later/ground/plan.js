@@ -11,7 +11,7 @@ export const FROM = 1878.45;
 export const M = { plank: 0, walk: 1, dirt: 2, brick: 3, path: 4, deck: 5, cross: 6, fill: 7, ballast: 8, ties: 9, street: 10, side: 11, wall: 12, cable: 13, gravel: 14 };
 const LIFT = { plank: 0.055, dirt: 0.04, brick: 0.055, path: 0.03, gravel: 0.045 };
 const KERBED = 0.16;
-const RANK = { fill: 0, deck: 1e4, walk: 2e4, road: 3e4, cross: 4e4 };
+const RANK = { yard: 0, fill: 0, deck: 1e4, walk: 2e4, road: 3e4, cross: 4e4 };
 const WHARF = -51.6; // the decks of the waterfront
 const DIG = 2.4;
 const { min, max, abs, hypot, floor } = Math;
@@ -60,7 +60,7 @@ export class Way {
 }
 
 export function plan(records, ground) {
-  const zones = [], ways = [], tracks = [], others = [];
+  const zones = [], ways = [], tracks = [], others = [], terraces = [];
   let serial = 0;
   for (const record of records) {
     const [start, end] = life(record);
@@ -77,6 +77,8 @@ export function plan(records, ground) {
       ways.push(way);
     } else if (record.outline && ["deck", "fill"].includes(record.kind)) {
       zones.push(...plate(record, start, end, serial++));
+    } else if (record.kind === "yard" && record.outline) {
+      zones.push(...terrace(record, start, end, serial++));
     } else if (record.kind === "deck" && record.line?.length > 1) {
       // A bridge, as wide as it says along its line.
       const way = new Way(record.line), wide = (record.width ?? 6) / 2, high = (i) => (Array.isArray(record.level) ? record.level[min(i, record.level.length - 1)] : record.level ?? SEA + 3.4);
@@ -115,6 +117,42 @@ export function plan(records, ground) {
       z: plane ? (x, y) => plane[0] * x + plane[1] * y + plane[2] : () => flat,
     };
     return parts(ring).map((poly) => ({ ...body, body, poly, box: box(poly) }));
+  }
+
+  // A yard cut and filled to one level, with banks of earth from its outline to the old
+  // ground. bank is how far they run for each metre of height.
+  function terrace(record, start, end, n) {
+    const flat = plate(record, start, end, n);
+    if (!flat.length) return [];
+    const { body } = flat[0], { ring } = body, level = record.level, run = record.bank ?? 1.5;
+    const z = (x, y) => {
+      const under = ground.ground(x, y), d = apart(ring, x, y) / run;
+      return LIFT.dirt + (under === null || !d ? level : max(level - d, min(level + d, under)));
+    };
+    // On each side as far as the longest bank.
+    const outer = box(ring.flatMap(([x, y]) => [x, y, 0])), [l, b, r, t] = outer;
+    for (let side = 0; side < 4; side++) {
+      const upright = side % 2 === 0, [from, to] = upright ? [b, t] : [l, r], way = side < 2 ? -1 : 1, edge = outer[side];
+      let far = 0;
+      for (let k = 0; k <= 40; k++) {
+        const v = from + ((to - from) * k) / 40;
+        for (let d = 0; d < 12; d += 0.25) {
+          const under = upright ? ground.ground(edge + way * d, v) : ground.ground(v, edge + way * d);
+          if (under === null || abs(under - level) <= d / run) { far = max(far, d); break; }
+        }
+      }
+      outer[side] = edge + way * (far + 0.3);
+    }
+    const [w, s, e, h] = outer;
+    let rest = [[w, s, EDGE, e, s, EDGE, e, h, EDGE, w, h, EDGE]];
+    for (const { poly } of flat) rest = rest.flatMap((p) => carve(p, poly, SEAM)[0]);
+    Object.assign(body, { z, outer });
+    terraces.push(body);
+    const seams = { x: ring.map((p) => p[0]), y: ring.map((p) => p[1]) };
+    return [
+      ...flat.map((zone) => ({ ...zone, poly: zone.poly.map((v, i) => (i % 3 === 2 ? SEAM : v)), z })),
+      ...rest.map((poly) => ({ ...body, body, poly, box: box(poly), bank: seams })),
+    ];
   }
 
   // Which street lies on top where two meet.
@@ -372,13 +410,14 @@ export function plan(records, ground) {
     for (let i = 0; i < wide * high; i++) heights[2 * i + 1] = -9, days[2 * i] = 99, days[2 * i + 1] = 99;
     const [l, b, r, t] = ground.bounds;
     for (const way of ways) {
+      // East of the surveyed town a street lies on the ground and cuts nothing.
       if (way.surface === "path" || way.box[2] < l || way.box[0] > r || way.box[3] < b || way.box[1] > t) continue;
       await rest();
       for (let n = 0; n < way.dirs.length; n++) {
         const [p, q] = way.points[n], [u, v] = way.dirs[n], long = way.arc[n + 1] - way.arc[n], room = way.half + 3;
         const [e, f] = way.points[n + 1], start = n === 0, stop = n === way.dirs.length - 1;
         for (let j = max(0, floor((min(q, f) - room - south) / cell)); j <= min(high - 1, floor((max(q, f) + room - south) / cell)); j++)
-          for (let i = max(0, floor((min(p, e) - room - west) / cell)); i <= min(wide - 1, floor((max(p, e) + room - west) / cell)); i++) {
+          for (let i = max(0, floor((min(p, e) - room - west) / cell)); i <= min(floor((r - west) / cell) + 2, wide - 1, floor((max(p, e) + room - west) / cell)); i++) {
             const x = west + (i + 0.5) * cell, y = south + (j + 0.5) * cell;
             const s = (x - p) * u + (y - q) * v, o = (y - q) * u - (x - p) * v;
             // Past a bend the next piece goes on.
@@ -392,6 +431,13 @@ export function plan(records, ground) {
           }
       }
     }
+    for (const { outer: [l, b, r, t], z, start, end } of terraces)
+      for (let j = max(0, floor((b - south) / cell) - 1); j <= min(high - 1, floor((t - south) / cell) + 1); j++)
+        for (let i = max(0, floor((l - west) / cell) - 1); i <= min(wide - 1, floor((r - west) / cell) + 1); i++) {
+          const x = west + (i + 0.5) * cell, y = south + (j + 0.5) * cell, k = 2 * (j * wide + i);
+          heights[k] = z(x, y), heights[k + 1] = min(x - l, r - x, y - b, t - y);
+          days[k] = start - first, days[k + 1] = min(end - first, 99);
+        }
     return [heights, days];
   }
 
@@ -429,7 +475,7 @@ export function plan(records, ground) {
     }
     return (zone.pieces = list);
   }
-  return { zones, ways, tracks, others, corners, top, phases, pieces, index, ground, trenches, beside, curved };
+  return { zones, ways, tracks, others, terraces, corners, top, phases, pieces, index, ground, trenches, beside, curved };
 }
 
 export const middle = (poly) => {
@@ -483,6 +529,17 @@ export function grid(size) {
       return [...found];
     },
   };
+}
+
+// How far a place lies outside a ring, 0 inside.
+function apart(ring, x, y) {
+  let least = Infinity, inside = false;
+  ring.forEach(([a, b], i) => {
+    const [c, d] = ring[(i + 1) % ring.length], u = c - a, v = d - b, t = max(0, min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v)));
+    least = min(least, hypot(x - a - t * u, y - b - t * v));
+    if (b > y !== d > y && x < a + (u * (y - b)) / v) inside = !inside;
+  });
+  return inside ? 0 : least;
 }
 
 // The plane through the corners of a ring, by least squares.

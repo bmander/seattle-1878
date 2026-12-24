@@ -156,6 +156,15 @@ export function* steps(square, plan) {
     };
     return { across: more(across, box[0], box[2]), along: more(along, box[1], box[3]), corners };
   };
+  // The banks of a yard, in steps of a metre and along its rim.
+  const banks = (seams) => ([l, b, r, t]) => {
+    const lines = (list, from, to) => {
+      const out = list.filter((v) => v > from && v < to);
+      for (let v = ceil(from); v < to; v++) if (!out.some((w) => abs(w - v) < 0.05)) out.push(v);
+      return [...new Set(out)].sort((p, q) => p - q);
+    };
+    return { across: lines(seams.x, l, r), along: lines(seams.y, b, t), corners: null };
+  };
   const inside = (poly) => slice(slice([poly], [west, west + SQUARE], 0), [south, south + SQUARE], 1).filter((p) => {
     const [x, y] = middle(p);
     return x >= west && x < west + SQUARE && y >= south && y < south + SQUARE;
@@ -174,8 +183,8 @@ export function* steps(square, plan) {
       const { start, end } = piece;
       for (const part of inside(piece.poly)) {
         // A deck and a street at a height of its own over the bay are flat.
-        const level = zone.body || (zone.way.level !== null && !zone.way.ties.length && clear(zone, part));
-        for (const cell of level ? [part] : drape(part, zone.way && plan.curved(zone.way) ? closer : ground.lines)) {
+        const level = zone.body ? !zone.bank : (zone.way.level !== null && !zone.way.ties.length && clear(zone, part));
+        for (const cell of level ? [part] : drape(part, zone.bank ? banks(zone.bank) : zone.way && plan.curved(zone.way) ? closer : ground.lines)) {
           if (area(cell) < 2e-4) continue;
           const n = cell.length / 3, first = faces.count, look = [mat, floor(min(255, (zone.half ?? 0) * 8)), 0, seed], top = [];
           for (let i = 0; i < cell.length; i += 3) {
@@ -347,7 +356,7 @@ export function* steps(square, plan) {
     };
     const own = level(m, (from + to) / 2);
     for (const { start, end, found } of plan.phases(m[0], m[1], max(track.start, FROM), track.end, (z) => z.kind === "road" || z.kind === "deck" || z.kind === "cross")) {
-      const paved = found && !["walk", "track", "fill"].includes(found.zone.kind) && (own === null || abs(found.z - own) < 0.8);
+      const paved = found && !["walk", "track", "fill", "yard"].includes(found.zone.kind) && (own === null || abs(found.z - own) < 0.8);
       if (paved) {
         // Rails in the street, with planks between them.
         const w = wide / 2 + 0.42, corners = [across(a, -w), across(b, -w), across(b, w), across(a, w)];

@@ -74,6 +74,18 @@ for (const zone of plan.zones.filter((_, i) => i % 7 === 0)) {
   assert(zone.start >= FROM && on(zone.start) && !on(zone.start - 0.01), zone.record.id + " begins");
   if (zone.end < 1893.5) assert(on(zone.end - 0.01) && !on(zone.end), zone.record.id + " ends");
 }
+// A yard is level inside, joins the old ground at its rim, and goes with its record.
+for (const { outer: [l, b, r, t], ring, record, start, end } of plan.terraces) {
+  const [x, y] = [ring.reduce((n, p) => n + p[0], 0) / ring.length, ring.reduce((n, p) => n + p[1], 0) / ring.length], inner = holds(ring.flatMap(([u, v]) => [u, v, 0]), x, y);
+  year = Math.min(start + 0.1, end - 0.01);
+  if (inner) assert(Math.abs(world.height(x, y) - record.level) < 0.05, record.id + " is level");
+  for (let k = 0; k <= 60; k++) for (const [u, v] of [[l + ((r - l) * k) / 60, b + 0.01], [l + ((r - l) * k) / 60, t - 0.01], [l + 0.01, b + ((t - b) * k) / 60], [r - 0.01, b + ((t - b) * k) / 60]]) {
+    const step = Math.abs(world.height(u, v) - ground.ground(u, v));
+    if (step > 0.2) fault("bank", `${record.id} ${step.toFixed(2)} m at ${u.toFixed(0)}, ${v.toFixed(0)}`);
+  }
+  year = end + 0.01;
+  if (inner) assert.equal(world.height(x, y), town.height(x, y), record.id + " goes");
+}
 // Along every street without a step, across its corners and joints.
 let walked = 0;
 for (year of [1884.6, 1888.27, 1890.95]) {

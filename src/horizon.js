@@ -2,7 +2,7 @@ import { grain } from "./noise.js";
 import { beacon, slopeState } from "./beacon.js";
 import { felling, lives } from "./lives.js";
 import { bounds as reach, growth, mask } from "./outskirts.js";
-import { clearing, cut, ROT } from "./clearing.js";
+import { clearing, cut, ditch, levelled, ROT, trench } from "./clearing.js";
 import { beam, headlamp } from "./headlamp.js";
 import { lakeAt, lakes } from "./lakes.js";
 import { outland, rim, stitch, unpackRelief } from "./outland.js";
@@ -486,7 +486,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   world.reach.value = reach;
   const terrain = new T.ShaderMaterial({
     side: T.DoubleSide,
-    uniforms: { outskirts: world.outskirts, reach: world.reach, ...clearing, ...headlamp },
+    uniforms: { outskirts: world.outskirts, reach: world.reach, ...clearing, ...trench, ...headlamp },
     vertexShader: `varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     fragmentShader:
       grain +
@@ -494,8 +494,11 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
       use +
       wild +
       beam +
+      ditch +
+      levelled +
       `varying vec3 p;
   void main(){
+    if(levelled(p))discard;
     vec3 col=wild(p);
     if(headlight.w>0.){
       vec3 n=normalize(cross(dFdx(p),dFdy(p)));if(n.y<0.)n=-n;
@@ -646,7 +649,13 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   scene.add(...lakes(city.lakes, unpackRelief(shore), still));
   // The two passes keep separate depths. Draw the hills into that of the town
   // without colour, so that they hide what stands behind and below them.
-  const unseen = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide });
+  const unseen = new T.ShaderMaterial({
+    colorWrite: false,
+    side: T.DoubleSide,
+    uniforms: { today: clearing.today, ...trench },
+    vertexShader: `varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+    fragmentShader: "uniform float today;" + ditch + levelled + `varying vec3 p;void main(){if(levelled(p))discard;gl_FragColor=vec4(0.);}`,
+  });
   const cover = [...hills, patch.hill].map(shape => {
     const hill = new T.Mesh(shape, unseen);
     hill.name = "Hidden by hills";
