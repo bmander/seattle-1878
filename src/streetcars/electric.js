@@ -52,7 +52,7 @@ export class ElectricCar {
     this.spec = spec;
     this.route = route;
     const m = (this.machine = build(spec)), cars = spec.cars ?? [{ long: 7 }];
-    this.length = cars.reduce((sum, c, i) => sum + c.long + (i ? c.gap ?? 0.4 : 0.24), 0);
+    this.length = spec.length ?? cars.reduce((sum, c, i) => sum + c.long + (i ? cars[i - 1].gap ?? 0.7 : 0), 0);
     this.mass = m.tare + m.load + (cars.length - 1) * 3600;
     this.weight = (m.tare + m.load) * g; // on driven wheels
     // The motor from its rating: full load at eight tenths, and at nine miles an hour.
@@ -88,6 +88,7 @@ export class ElectricCar {
     this.lean = 0;
     this.jerk = 0;
     this.gonged = 0;
+    this.flash = 0; // of a spark at the wire
     this.slipping = false;
     this.bucking = false;
     this.wrecked = null;
@@ -96,7 +97,10 @@ export class ElectricCar {
     this.events = [];
     this.lastNotch = 0;
   }
-  say(type, detail) { if (this.events.length < 200) this.events.push([type, detail]); }
+  say(type, detail) {
+    if (type === "spark") this.flash = max(this.flash, detail);
+    if (this.events.length < 200) this.events.push([type, detail]);
+  }
   take() {
     const { events } = this;
     this.events = [];
@@ -114,7 +118,7 @@ export class ElectricCar {
   }
   // Volts that a motor makes for each metre a second.
   field(amps) { return (this.most * amps) / (amps + this.knee); }
-  get ahead() { return this.v * this.way; }
+  get onward() { return this.v * this.way; }
   get notch() { return clamp(round(this.ctl.handle), 0, POINTS); }
   get turn() { return abs(this.ctl.reverse) < 0.5 ? 0 : sign(this.ctl.reverse); }
   get live() { return this.pole === "wire" && !this.swing; }
@@ -156,6 +160,7 @@ export class ElectricCar {
     while (this.left >= STEP) {
       this.left -= STEP;
       this.clock += STEP;
+      this.flash = max(0, this.flash - STEP * 7);
       this.hands(STEP);
       this.current(STEP);
       this.run(STEP);
@@ -254,7 +259,7 @@ export class ElectricCar {
 
   // Everything here is in the way the car looks: ahead is positive.
   run(dt) {
-    const { ctl, mass: M, weight, rotor } = this, mid = this.s - (this.way * this.length) / 2, u = this.ahead;
+    const { ctl, mass: M, weight, rotor } = this, mid = this.s - (this.way * this.length) / 2, u = this.onward;
     // Mud and dust on a rail that lies in the street. Sand cures it while there is any.
     let grip = 0.215 - 0.018 * Math.sin(mid * 0.11) - 0.014 * Math.sin(mid * 0.031 + 1);
     if (ctl.sand && this.box > 0) {
@@ -356,7 +361,7 @@ export class ElectricCar {
   // The fastest that the road within reach lets her go, with a brake that takes half a
   // metre a second each second.
   allowed(stop = Infinity, slow = 0.5) {
-    const { route, way } = this, u = max(0, this.ahead);
+    const { route, way } = this, u = max(0, this.onward);
     let fast = this.machine.pace;
     const end = min(stop, this.room - 0.6);
     fast = min(fast, sqrt(2 * slow * 0.8 * max(0, end - 0.3)));
@@ -369,7 +374,7 @@ export class ElectricCar {
   }
   // A man at the handles. running calls this before each step for cars that nobody rides.
   crew(dt, { stop = Infinity } = {}) {
-    const { ctl, man } = this, u = this.ahead;
+    const { ctl, man } = this, u = this.onward;
     if (this.wrecked || this.swing > 0) return;
     man.wait -= dt;
     ctl.reverse = 1;
@@ -417,7 +422,7 @@ export class ElectricCar {
 
   // What the conductor calls forward.
   advice() {
-    const { ctl } = this, u = this.ahead, v = abs(u);
+    const { ctl } = this, u = this.onward, v = abs(u);
     if (this.wrecked || this.swing > 0) return this.swing > 0 ? "The conductor walks the pole round." : "";
     if (this.fitting > 0) return "A new fuse is going in.";
     if (this.pole === "hand") return ctl.pole ? "The conductor feels for the wire with the wheel." : "";
