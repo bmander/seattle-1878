@@ -1,0 +1,60 @@
+# The Central School of 1883
+
+[Alone, from the corner](http://127.0.0.1:3000/later.html?id=LH0007&view=corner) · [First Hill, CL](http://127.0.0.1:3000/?photo=CL) · [First Hill, CE](http://127.0.0.1:3000/?photo=CE) · [Denny Hill, U](http://127.0.0.1:3000/?photo=U) · [North from the tower, BY](http://127.0.0.1:3000/?photo=BY)
+
+The first building of the Central School stood in the middle of the block between Madison and Marion, Sixth and Seventh. It was of wood, opened on May 7, 1883, and burnt on April 10, 1888. The brick school LH0008 followed it on the same ground.
+
+Theodore Peiser took it from close by at Sixth and Marion, in [seattle/1627](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/1627). The picture shows the south front with its porch and the west side. The model in `src/later/landmarks/central-school-1883.js` and the record LH0007 are measured in that view and in six photographs of the walk together.
+
+## What was wrong before
+
+The first model was a box of 26 × 18 m with its front to Madison Street, scaled from one picture that was thought to look from Denny Hill. That picture, [MOHAI 7144](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/7144), looks from the south, from near Seventh and James. The school has a gabled wing on each of its four sides, is longer from north to south, and has doors to both streets. With its wings it measures about 34 × 40 m.
+
+## The fit
+
+Corners, eaves, peaks, the deck line and the tower were picked in U, CC, CE, CF, CL and CM, whose cameras are known, and in Peiser's view, whose camera is not. One solution gives the building, the camera of Peiser's view and small corrections to the other cameras. The same answer comes out of different starting points.
+
+| View | Side | Error (px) |
+|---|---|---|
+| Peiser, seattle/1627 | south and west | 3.2 of 768 |
+| U | north and west | 1.8 |
+| CC | west | 1.8 |
+| CE | south | 1.6 |
+| CF | west | 1.1 |
+| CL | south and east | 2.2 |
+| CM | south | 2.0 |
+
+| | Metres |
+|---|---|
+| Middle of the block, east and north | 210.0 ± 0.9, −275.6 ± 1.0 |
+| Turned from north | 0.2° |
+| Ground floor above the datum | 21.6 ± 0.5 |
+| Block without wings | 26.3 × 33.1 ± 0.2 |
+| South and north wings, wide and deep | 9.9 × 3.3 |
+| West wing | 11.1 × 4.1 |
+| East wing | 10.8 × 3.4 |
+| Eaves, above the floor | 10.2 |
+| Ridges of the wings | 12.5 |
+| Break of the roof at the railing | 13.0 |
+| Tower, wide | 5.7 |
+| Middle of the clocks | 23.9 |
+| Top of the tower without its railing | 26.0 |
+
+The errors are those of the solution. Two things that did not go into it agree. Halfway between the middle lines of Madison and Marion lies −276, and survey point 162, the top of the tower as seen in ten photographs, is within a metre of the axis.
+
+BY was taken from the tower itself, looking north. The white crest of the north gable stands at its lower left. Its camera as solved lies 9 m too far south, on the other side of the tower, so the walk clears the first 12.5 m before the lens.
+
+## Read from the photographs
+
+- Three windows on each side of the south and north wings, four on each side of the east and west wings. The west wing has six close together on each floor and the east wing four.
+- The west wing has a window to the south on each floor and none to the north. The east wing has none at its sides.
+- Entrances to Marion and to Madison Street. U shows the one to Madison with the same porch and steps as in Peiser's view, and a window on each floor in the west side of the north wing.
+- A cap over each window, one long cap over the three above the entrance, slanting boards and brackets under the eaves, and upright boards with a lozenge in the gables.
+- Two white ventilators north and south of the tower, a brick chimney south-east of it, and eight small dormers.
+- Clocks in round drums on all sides of the tower. Both that show in Peiser's view have one hand down and one to the right.
+
+## Open
+
+- **Colour.** Peiser's walls are darker than his trim. In CE, CL and MOHAI 7144 all is white. The school was probably painted again by 1885. The walk has it white for all its years.
+- **The ground.** The photographs have the yard nearly level, about 1.4 m below the floor at the corners seen in Peiser's view, CL and U. The ground of the walk still slopes as before the school, from 0.7 m below the floor at the south-east to 3.7 m at the north-west. The basement therefore stands too high on that side.
+- **Guesses.** The flagpole's height, the double door behind each porch, the window at the east side of the north wing, which no photograph shows, and the boards in the north and east gables.

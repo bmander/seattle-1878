@@ -1,10 +1,6 @@
-// The Central School on the block between Madison and Marion, Sixth and Seventh, in the
-// two buildings that stood there, and the office of the school board beside it.
-//
-// central-school-1883: a white box of wood with a clock tower, opened in 1883 and burnt in
-// April 1888. It follows a photograph of about 1886 taken from Denny Hill, which shows
-// the front to Madison Street and the west side. No plan of it was found: all lengths are
-// scaled from the picture and are guesses.
+// The brick Central School on the block between Madison and Marion, Sixth and Seventh, and
+// the office of the school board beside it. The wooden school of 1883 that stood here before
+// is in central-school-1883.js.
 //
 // central-school: the brick building of 1889 with the tall clock tower at its north end.
 // The plan, the basement of stone and the attic of wood are off the Sanborn map of 1893.
@@ -14,41 +10,6 @@
 // school-board-office: brick, one floor, map of 1893 and a picture by La Roche.
 import { register } from "./index.js";
 import { clock, corners, cresting, dormers, onto, raised, volume } from "./public-parts.js";
-
-register("central-school-1883", (raw) => raised(raw, 1.5, [0, -12], [[-13, -9], [13, -9], [13, 9], [-13, 9]], (kit) => {
-  const w = 13, d = 9, first = 4.4, eave = 8.9, trim = "white";
-  const wall = kit.facade({ on: "clapboard", paint: "white", trim, storeys: 2, first, window: "school", every: 2.6, corners: true, belts: true, foot: "basement", lit: 0.15 });
-  const rect = [-w, -d, w, d], mid = [-3.6, -d - 0.9, 3.6, -d];
-  volume(kit, rect, 0, eave, wall);
-  // A steep lower slope, then a flat one up to a railed deck, as the picture shows.
-  kit.mansard(rect, eave, 2.3, { inset: 2.6, over: 0.7, skin: "roof/shingle", top: "roof/shingle", trim });
-  kit.fine(() => kit.cornice(corners(rect), eave - 0.6, { high: 0.6, out: 0.55, skin: trim, style: "bracket", every: 1.3 }));
-  kit.hip([-w + 2.6, -d + 2.6, w - 2.6, d - 2.6], eave + 2.3, 1.9, { over: 0, deck: 0.35, trim });
-  volume(kit, mid, 0, eave, { front: { ...wall, bays: 3, every: 0, window: "school", top: "round", ground: "door", door: 1, attic: 1 }, left: { ...wall, bays: 0, every: 0 }, right: { ...wall, bays: 0, every: 0 } });
-  kit.wall([mid[0], mid[1]], [mid[2], mid[1]], 0.02, { ...wall, bays: 0, every: 0, attic: 1 }, { from: eave, foot: 0, gable: 2.6 });
-  kit.gable([mid[0], mid[1], mid[2], -d + 4], eave, 2.6, { along: "v", over: 0.6, ends: [0.6, 0], trim });
-  for (const [side, list] of [["front", [[-8.4, -d + 0.9], [8.4, -d + 0.9]]], ["left", [[-w + 0.9, 0]]], ["right", [[w - 0.9, 0]]], ["back", [[-6, d - 0.9], [6, d - 0.9]]]]) dormers(kit, list, side, { wide: 1.8, high: 1.3, rise: 0.9, deep: 2, z: eave + 0.6, facade: { ...wall, storeys: 1, first: 0, every: 0, bays: 1, window: "sash", belts: false, corners: false } });
-  const deck = corners([-3.4, -2.2, 3.4, 2.2]), dz = eave + 4.1;
-  kit.flat(deck, dz + 0.02, "deck/plank");
-  kit.fine(() => deck.forEach((a, i) => kit.rail(a, deck[(i + 1) % 4], dz, { skin: trim, high: 0.95 })));
-  // The clock tower: a base, an open stage, a stage with leaning sides and four clocks.
-  const at = [0, -0.4], h = 1.9, sq = (k) => corners([at[0] - k, at[1] - k, at[0] + k, at[1] + k]);
-  kit.walls(sq(h), 2.2, { ...wall, storeys: 1, bays: 0, every: 0, foot: "wall" }, { from: dz, foot: -1.5 });
-  kit.belfry({ at, wide: 2 * h, from: dz + 2.2, high: 2.8, skin: trim, roof: "flat", rise: 0.3, posts: 2, finial: 0 });
-  const c0 = dz + 5.4, c1 = c0 + 2.9, [lo, hi] = [sq(1.95), sq(1.5)];
-  lo.forEach((a, i) => {
-    const b = lo[(i + 1) % 4], c = hi[(i + 1) % 4], e = hi[i];
-    kit.quad([...a, c0], [...b, c0], [...c, c1], [...e, c1], "clapboard/white");
-    clock(kit, [(a[0] + e[0]) / 2, (a[1] + e[1]) / 2], [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2], (c0 + c1) / 2, 0.95, { out: 0.24 });
-  });
-  kit.band(sq(1.95), c0 - 0.2, c0 + 0.1, 0.35, "plain/" + trim);
-  kit.band(sq(1.5), c1, c1 + 0.35, 0.4, "plain/" + trim);
-  kit.flat(sq(1.9), c1 + 0.35, "tinroof/tin");
-  cresting(kit, sq(1.6), c1 + 0.35, 0.8, { skin: "iron" });
-  for (const u of [-9, 9]) kit.chimney([u, 3], eave + 2, eave + 6.4, { wide: 0.8, deep: 0.8 });
-  kit.steps([0, mid[1]], [0, -1], { wide: 3.2, skin: "plank", rails: trim });
-  kit.steps([0, d], [0, 1], { wide: 2, skin: "plank", rails: trim });
-}));
 
 register("central-school", (raw) => raised(raw, 2, [-20, -15], [[-19, -12.5], [20, -12.5], [20, 15.5], [-19, 15.5]], (kit) => {
   const each = 4.45, eave = 3 * each, brick = "brick/brick", stone = "sandstone", light = "plain/sandstone", slate = "slateroof/slateroof";
