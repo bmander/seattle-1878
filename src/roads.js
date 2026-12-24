@@ -29,9 +29,12 @@ export function roadStrips(image, renderer) {
 export const roadway = `
 uniform sampler2D lanes,stretches;
 uniform highp sampler2DArray roads;
+// How far a place moves over the ground to the next dot of the picture. The shader sets it
+// first of all, since a branch cannot ask its neighbours.
+vec2 acrossX,acrossY;
 vec3 strip(vec2 lane,vec2 way,float layer){
  vec2 st=lane/12.8+vec2(layer==2.?.625:.5,0.);
- vec2 dx=dFdx(at.xy),dy=dFdy(at.xy),side=vec2(way.y,-way.x);
+ vec2 dx=acrossX,dy=acrossY,side=vec2(way.y,-way.x);
  dx=vec2(dot(dx,side),dot(dx,way))/12.8;
  dy=vec2(dot(dy,side),dot(dy,way))/12.8;
  float turn=smoothstep(.38,.62,noise(vec2(lane.y*.13+layer*7.,lane.x*.16)));

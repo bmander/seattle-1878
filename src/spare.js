@@ -1,0 +1,91 @@
+// Work that no picture may wait for: unpacking tiles, and building the town of later years.
+// It is done in small slices between the pictures. While they follow each other, only what
+// shows at the date gets one short slice after each. All else waits until the eye rests.
+// A slice never grows with the time that a picture takes. Slow pictures would get slower.
+const STILL = 160, SLICE = 10, SHARE = 4, OFTEN = 300; // Milliseconds.
+
+export function spareTime({ clock = () => performance.now(), wait = setTimeout, stop = clearTimeout } = {}) {
+  const jobs = [];
+  let drawn = -Infinity, shown = -Infinity, own = false, timer = null, share = SHARE;
+  const after = (ms) => {
+    if (timer !== null) stop(timer);
+    timer = wait(tick, ms);
+  };
+  function tick() {
+    timer = null;
+    const moving = clock() - drawn < STILL, until = clock() + (moving ? share : SLICE);
+    // What shows comes first, and of that the nearest.
+    const rank = (job) => (job.far?.() ?? 0) + (job.soon() ? 0 : 1e9);
+    do {
+      let next = null, least = Infinity;
+      for (const job of jobs) {
+        if (!job.waiting() || (moving && !job.soon())) continue;
+        const far = rank(job);
+        if (far < least) (least = far), (next = job);
+      }
+      if (!next) break;
+      next.work(until);
+    } while (clock() < until);
+    // After a picture drew() comes first. Without one the eye rests.
+    if (timer === null && jobs.some((job) => job.waiting())) after(moving ? STILL : 0);
+  }
+  const wake = () => {
+    if (timer === null) after(0);
+  };
+  const spare = {
+    // How long a slice between two pictures may take.
+    set share(ms) { share = ms; },
+    // Called after every picture in motion.
+    drew() {
+      if (own) return void (own = false);
+      drawn = clock();
+      after(0);
+    },
+    // Something new shows, and the eye still rests. The next picture is no motion.
+    // Only the last piece is sure to be drawn at once, the others now and then.
+    show(invalidate, last) {
+      if (!last && clock() - shown < OFTEN) return;
+      shown = clock();
+      if (shown - drawn >= STILL) own = true;
+      invalidate();
+    },
+    wake,
+    // A job has waiting(), soon() for what shows at the date, and work(until), which returns
+    // after each finished piece. far() tells how far off the next one is, to choose between jobs.
+    add(job) {
+      jobs.push(job);
+      wake();
+      return () => void (jobs.includes(job) && jobs.splice(jobs.indexOf(job), 1));
+    },
+    // Runs a generator in slices, before all jobs and after the generators that came
+    // before it, and gives what it returns.
+    through(work) {
+      return new Promise((done, fail) => {
+        const quit = spare.add({
+          waiting: () => true, soon: () => true, far: () => -1,
+          work(until) {
+            try {
+              const step = advance(work, until, clock);
+              if (!step.done) return;
+              done(step.value);
+            } catch (error) {
+              fail(error);
+            }
+            quit();
+          },
+        });
+      });
+    },
+  };
+  return spare;
+}
+export const spare = spareTime();
+// Runs a generator until the time is up, and gives its last step.
+export function advance(work, until = Infinity, clock = () => performance.now()) {
+  let step;
+  do step = work.next();
+  while (!step.done && clock() < until);
+  return step;
+}
+// The same at once, for the tests and for a picture that must be whole.
+export const whole = (work) => advance(work).value;

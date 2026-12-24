@@ -25,7 +25,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   const town = trains(viewer.scene, city.place, (x, y) => terrain().height(x, y));
   const steam = engineSteam(viewer.scene), voices = engineSounds(sound);
   let aboard = null, controls = [], held = new Set(), look = 0;
-  let seat = [0, 0], notice = null, blasts = [], slow = 0, tick = 0, called = 0, clock = 0, prodded = 0, open = true, soft = false;
+  let seat = [0, 0], notice = null, blasts = [], tick = 0, called = 0, clock = 0, prodded = 0, open = true;
   let inputs = new Map();
   viewer.terrain.vehicles = (x, y) => evening(when.now) && town.fills(x, y) && town.fills(x, y, terrain().height(x, y)) && !town.fills(pose.x, pose.y);
 
@@ -404,7 +404,6 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     },
     get aboard() { return aboard; },
     // Whether to draw at the lower resolution while she runs.
-    get coarse() { return !!aboard && soft; },
     show(key) { const train = town.find(key); if (train) board(train); },
     // A click on a train from the ground.
     pick(hit) {
@@ -450,8 +449,6 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
       if (aboard) {
         ride(dt);
         if (aboard.loco.supply(dt)) say("The crew takes on water, fuel and sand while she stands here.", 6);
-        slow += (dt - slow) * 0.06;
-        soft = viewer.software || (soft ? slow > 0.021 : slow > 0.034);
         lampAt.copy(aboard.model.places.headlamp).applyMatrix4(aboard.model.group.matrixWorld);
         forward.set(1, -0.06, 0).transformDirection(aboard.model.group.matrixWorld);
         viewer.headlight(lampAt, forward, aboard.loco.ctl.lamp ? 1 : 0);

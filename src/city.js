@@ -2,7 +2,9 @@ import { GABLES, millPhase, millHeight, prepareMill } from "./mill.js";
 import * as T from "three";
 import { gunzipSync } from "fflate";
 import { decode } from "./scene.js";
+import { split } from "./chunks.js";
 import { onMesh } from "./outland.js";
+import { spare } from "./spare.js";
 import { lives, runs } from "./lives.js";
 import { when } from "./time.js";
 const text = new TextDecoder();
@@ -144,15 +146,29 @@ export function stream(viewer, info, invalidate, base, gables) {
       }
     }
   }
+  function* make(data, wanted) {
+    if (!wanted()) return null;
+    const group = unpack(data, viewer.material);
+    yield;
+    info.fitGeometry?.(group);
+    const applyMill = prepareMill(group,info.place);
+    for (const mesh of [...group.children]) if (mesh.geometry.index && mesh.geometry.attributes.owner) {
+      yield;
+      split(mesh);
+    }
+    if (wanted()) return { group, applyMill };
+    dispose(group);
+    return null;
+  }
   async function get(t) {
     const ctrl = (t.req = new AbortController());
     inflight++;
     try {
       const data = await bytes("coast/" + t.id + ".bin", ctrl.signal);
-      if (!ctrl.signal.aborted && t.want) {
-        t.group = unpack(data, viewer.material);
-        info.fitGeometry?.(t.group);
-        t.applyMill = prepareMill(t.group,info.place);
+      // Several may come at once, and each takes some milliseconds.
+      const made = await spare.through(make(data, () => !ctrl.signal.aborted && t.want));
+      if (made) {
+        Object.assign(t, made);
         t.applyMill(phase);
         viewer.scene.add(t.group);
         received++;
