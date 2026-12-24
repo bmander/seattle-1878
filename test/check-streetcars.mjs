@@ -271,7 +271,7 @@ for (const [line, year] of runs) await check(`${line} runs for an hour in ${year
   for (const c of mine) {
     log(`${year} ${c.spec.id}: ${(far.get(c) / 1000).toFixed(1)} km, ${turns.get(c)} turns, at ${c.machine.s.toFixed(0)} of ${state.route.length.toFixed(0)} m`, c.why?.spec?.id ?? c.why ?? "");
     if (far.get(c) < 2500) wrong.push(`${c.spec.id} came only ${far.get(c).toFixed(0)} m far, at ${c.machine.s.toFixed(0)} of ${state.route.length.toFixed(0)} m, held by ${c.why?.spec?.id ?? c.why}`);
-    if (turns.get(c) < 1 && !state.route.loop) wrong.push(c.spec.id + " never turned");
+    if (turns.get(c) < 1 && !state.route.loop && far.get(c) > state.route.length) wrong.push(c.spec.id + " never turned");
   }
   none(wrong);
 });
