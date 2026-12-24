@@ -28,6 +28,8 @@ The town after 1878 is sorted by date in the same way. `src/sift.js` puts what s
 
 On foot `src/hidden.js` also leaves out what stands behind the walls. It takes the flat panels of `base` that look largest from the eye, lays them into a grid of 256 by 144 depths and holds the box of each piece against it, for each pass and without looking at an earlier picture. A cell counts only where one panel covers it whole. So a gap between two houses stays open, and nothing that shows is left out. Panels of houses that do not stand at the date and those that a later street cuts into are not used. Photographs, flights and the view from above do without the test.
 
+The pass below the water leaves out more, by the names of the meshes in `src/chunks.js`: woods, stumps and mountains at any distance, the joinery of the tiles beyond 45 m and the town beyond 400 m. The hills and the coarse houses around the bay stay, since they show in it from afar. Unlike the rest this changes the picture a little, in the water alone.
+
 ## Publish the walk
 
 Pushing to `main` runs [Publish Seattle 1878](https://github.com/bmander/seattle-1878/actions/workflows/pages.yml). The workflow installs the locked dependencies with Node.js 24, builds the viewer and runs the tests. Only a passing build can deploy `dist/` to [the live walk](https://bmander.github.io/seattle-1878/). Include the regenerated tiles and survey data in your commit when changing the Python models.
