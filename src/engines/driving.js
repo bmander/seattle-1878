@@ -6,12 +6,13 @@ import { beckon, code, crewWord, gaugeRow, hands, make, panelRows } from "../mac
 import { lives } from "../lives.js";
 import { closeManual, openManual } from "../machinery/manual.js";
 import { clamp, wrap } from "../maths.js";
+import { shift, stepDown } from "../machinery/seat.js";
 import { engineSteam } from "../machinery/steam.js";
 import { evening, when } from "../time.js";
 import { trains } from "./trains.js";
 // Riding and driving the engines: the way up into the cab and down again, hands
 // on the levers, the panel for touch and eye, and what the crew has to say.
-const { abs, min, max, sin, cos, hypot, round } = Math;
+const { abs, min, max, sin, round } = Math;
 const $ = (id) => document.getElementById(id);
 const wrecks = {
   head: ["A cylinder head is gone", "Water does not squeeze. It gathered in the cold cylinders and the piston drove it through the front cover. Open the cylinder cocks before you start, and leave them open until dry steam blows."],
@@ -60,15 +61,11 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     const train = aboard, { loco, spec, model } = train, { line } = loco;
     loco.secure();
     voices.strike(train, "latch", 0.6);
-    let best = null;
     const here = loco.s - spec.length + model.cab.step;
-    for (let far = 0; far < 700 && !best; far += far < 8 ? 1 : 3)
-      for (const s of far ? [here - far, here + far] : [here])
-        for (const out of [2.6, -2.6, 2.1, -2.1, 3.4, -3.4, 1.75, -1.75]) {
-          const [x, y, z] = line.at(s), a = line.heading(s), u = x - out * sin(a), v = y + out * cos(a);
-          const ground = terrain().height(u, v);
-          if (!best && Number.isFinite(ground) && ground > z - 2.4 && ground < z + 1 && !town.fills(u, v) && terrain().valid(u, v)) best = { at: [u, v], far, to: Math.atan2(y - v, x - u) };
-        }
+    const best = stepDown({
+      at: (d) => [...line.at(here + d), line.heading(here + d)], terrain: terrain(), fills: town.fills,
+      outs: [2.6, -2.6, 2.1, -2.1, 3.4, -3.4, 1.75, -1.75],
+    });
     train.aboard = false;
     aboard = null;
     held.clear();
@@ -386,16 +383,8 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     const { model, loco, yaw } = aboard, { cab } = model;
     pose.yaw += wrap(yaw - look);
     look = yaw;
-    const k = (x) => +held.has(x), f = k("w") - k("s"), r = k("d") - k("a");
-    if (f || r) {
-      const a = pose.yaw - yaw, d = (dt * 1.1) / max(1, hypot(f, r));
-      const s = clamp(seat[0] + d * (f * cos(a) + r * sin(a)), cab.back + 0.28, cab.front - 0.42);
-      let l = clamp(seat[1] + d * (f * sin(a) - r * cos(a)), -cab.half - 0.42, cab.half + 0.42);
-      // One can lean out where the side is open, between the posts.
-      const inside = cab.half - 0.24, wide = s > cab.lean[0] + 0.08 && s < cab.lean[1] - 0.08;
-      if (abs(l) > inside && !wide) l = abs(seat[1]) > inside ? seat[1] : Math.sign(l) * inside;
-      if (abs(l) <= inside || wide) seat = [s, l];
-    }
+    const k = (x) => +held.has(x);
+    seat = shift(seat, held, pose.yaw - yaw, dt, cab);
     const turn = k("lookarrowleft") - k("lookarrowright"), nod = k("lookarrowup") - k("lookarrowdown");
     if (turn || nod) api.rotate(pose.yaw + turn * dt * 1.5, clamp(pose.pitch + nod * dt, -1.3, 1.32));
     const rough = reducedMotion.matches ? 0 : min(1, abs(loco.v) / 7), t = loco.travelled;

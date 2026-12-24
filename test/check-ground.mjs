@@ -78,17 +78,43 @@ for (const zone of plan.zones.filter((_, i) => i % 7 === 0)) {
 for (const { outer: [l, b, r, t], ring, record, start, end } of plan.terraces) {
   const [x, y] = [ring.reduce((n, p) => n + p[0], 0) / ring.length, ring.reduce((n, p) => n + p[1], 0) / ring.length], inner = holds(ring.flatMap(([u, v]) => [u, v, 0]), x, y);
   year = Math.min(start + 0.1, end - 0.01);
-  if (inner) assert(Math.abs(world.height(x, y) - record.level) < 0.05, record.id + " is level");
-  for (let k = 0; k <= 60; k++) for (const [u, v] of [[l + ((r - l) * k) / 60, b + 0.01], [l + ((r - l) * k) / 60, t - 0.01], [l + 0.01, b + ((t - b) * k) / 60], [r - 0.01, b + ((t - b) * k) / 60]]) {
+  if (inner && !record.spots) assert(Math.abs(world.height(x, y) - record.level) < 0.05, record.id + " is level");
+  // One with spots keeps to its outline, part of which lies under the wharves.
+  if (record.spots) ring.forEach(([a, b], i) => {
+    const [c, d] = ring[(i + 1) % ring.length];
+    for (let k = 0; k < 40; k++) {
+      const u = a + ((c - a) * k) / 40, v = b + ((d - b) * k) / 40, old = ground.ground(u, v), now = plan.earth(u, v, year);
+      if (old !== null && now !== null && Math.abs(now - old) > 0.2) fault("bank", `${record.id} ${Math.abs(now - old).toFixed(2)} m at ${u.toFixed(0)}, ${v.toFixed(0)}`);
+    }
+  });
+  else for (let k = 0; k <= 60; k++) for (const [u, v] of [[l + ((r - l) * k) / 60, b + 0.01], [l + ((r - l) * k) / 60, t - 0.01], [l + 0.01, b + ((t - b) * k) / 60], [r - 0.01, b + ((t - b) * k) / 60]]) {
     const step = Math.abs(world.height(u, v) - ground.ground(u, v));
     if (step > 0.2) fault("bank", `${record.id} ${step.toFixed(2)} m at ${u.toFixed(0)}, ${v.toFixed(0)}`);
   }
   year = end + 0.01;
   if (inner) assert.equal(world.height(x, y), town.height(x, y), record.id + " goes");
 }
+// A yard with measured spots passes through them where nothing is laid over it.
+for (const { record, ring } of plan.terraces) {
+  if (!record.spots) continue;
+  const rim = (x, y) => Math.min(...ring.map(([a, b], i) => { const [c, d] = ring[(i + 1) % ring.length], t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return Math.hypot(x - a - t * (c - a), y - b - t * (d - b)); }));
+  const within = (x, y) => ring.reduce((odd, [a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; return b > y !== d > y && x < a + ((y - b) * (c - a)) / (d - b) ? !odd : odd; }, false);
+  const inside = record.spots.filter(([x, y]) => within(x, y) && rim(x, y) > record.fade + 0.5), off = inside.map(([x, y, z]) => Math.abs(plan.earth(x, y, 1893) - z)).sort((a, b) => a - b);
+  assert(inside.length > 40 && off[Math.floor(off.length * 0.9)] < 0.5, `${record.id}: ${inside.length} spots, nine tenths within ${off[Math.floor(off.length * 0.9)]?.toFixed(2)} m`);
+  console.log(`Verified ${inside.length} spots of ${record.id}, half within ${off[off.length >> 1].toFixed(2)} m and nine tenths within ${off[Math.floor(off.length * 0.9)].toFixed(2)} m.`);
+}
+// A stair leads from its one level to the other.
+for (const record of records) if (record.stairs) {
+  year = 1893.4;
+  const [a, b] = record.line, [low, high] = record.level;
+  for (const f of [0.05, 0.5, 0.95]) {
+    const x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f;
+    assert(Math.abs(world.height(x, y) - low - (high - low) * f) < 0.12, record.id + " climbs");
+  }
+}
 // Fences of records are kept, and stand on the ground of their time.
 {
-  const fences = yards.filter(([kind]) => kind > 3), wanted = sample ? [] : JSON.parse(fs.readFileSync("data/later/ground/yards.json")).filter((r) => r.kind === "fence");
+  const fences = yards.filter(([kind]) => kind > 3), wanted = sample ? [] : ["yards", "pike-hill"].flatMap((name) => JSON.parse(fs.readFileSync(`data/later/ground/${name}.json`))).filter((r) => r.kind === "fence");
   if (!sample) assert.equal(fences.length, wanted.reduce((n, r) => n + r.line.length - 1, 0), "Every fence is packed");
   assert(!records.some((r) => r.kind === "fence"), "Fences stay out of the plan");
   for (const [, x, y, a, b, start] of fences) for (const [u, v] of [[x, y], [(x + a) / 2, (y + b) / 2], [a, b]]) {
@@ -228,4 +254,18 @@ assert(SEA === -54.65);
   assert.equal(nearestCorner({ x: 12140, y: 1241 }, 1891, met).name, "Pioneer Place");
   assert.equal(region({ x: 500, y: 7500 }, null, 1891), "Ballard");
   assert.equal(region({ x: 760, y: 1640 }, null, 1891), "Lake Union");
+}
+
+// The board fence of CK stands along the walk, with its top as measured.
+{
+  const fences = plan.others.filter((f) => f.record.kind === "board fence"), at = 1884.95;
+  for (const { record, start, end } of fences.filter((f) => f.record.id.startsWith("F-second"))) {
+    assert(start <= at && at < end, record.id + " stands in CK");
+    record.line.forEach(([x, y], i) => {
+      const found = plan.top(x, y, at), high = record.level[i] - found?.z;
+      assert(found?.zone.kind === "walk" && high > 0.8 && high < 2.4, `${record.id} is ${high} m high at ${y}`);
+    });
+  }
+  const made = new Map([...squares(plan).values()].filter((s) => s.fences.length).map((s) => [s, build(s, plan)]));
+  assert(made.size && [...made.values()].every((m) => m.faces.count > 0), "The boards are drawn");
 }

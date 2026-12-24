@@ -7,6 +7,7 @@ the scans by the id of the photograph. The poses are those of Viewfinder and
 are not refitted here. data/later/photographs.json receives them with the points
 seen in each, and public/survey/later the scans, at most 1800 pixels wide.
 Names, dates in words and notes come from data/later/captions.json, by letter.
+Entries with `localFit` have cameras solved here and stay as they are.
 
 The photographs of 1878 stay in public/survey/controls.json, where the
 buildings of the walk were measured from them.
@@ -70,6 +71,9 @@ def main():
     world, folder = json.loads(Path(sys.argv[1]).read_text()), Path(sys.argv[2])
     photos = {p['id']: p for p in world['photos']}
     out, scans = [], PUBLIC/'survey/later'
+    # Those that Viewfinder does not have come from fits of their own, such as fit_kikisoblu.py.
+    path = DATA/'later/photographs.json'
+    own = [q for q in json.loads(path.read_text())['photos'] if q.get('localFit')]
     scans.mkdir(exist_ok=True)
     for letter, c in json.loads((DATA/'later/captions.json').read_text()).items():
         q = view(world, photos[c['photo']])
@@ -85,8 +89,8 @@ def main():
             q['cam'][2], q['alt'] = round(q['cam'][2]+c['lift'], 3), q['alt']+c['lift']
             c['notes'] += f" The ground of the walk is higher here than in the picture, so this view is raised by {c['lift']} m."
         out.append({'letter': letter, 'j': 'later/'+letter, 'title': c['title'], 'notes': c['notes'], 'dated': c['dated'], **{k: c[k] for k in ('near', 'lift') if k in c}, 'size': size, **q})
-    text = ',\n'.join('  '+json.dumps(q, ensure_ascii=False) for q in out)
-    (DATA/'later/photographs.json').write_text('{"photos": [\n'+text+'\n]}\n')
+    text = ',\n'.join('  '+json.dumps(q, ensure_ascii=False) for q in out+own)
+    path.write_text('{"photos": [\n'+text+'\n]}\n')
     print(len(out), 'photographs,', sum(f.stat().st_size for f in scans.glob('*.jpg'))//10**6, 'MB')
 
 
