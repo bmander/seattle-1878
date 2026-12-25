@@ -143,7 +143,7 @@ function visit(key) {
 function updateUI() {
   const { way, name } = nearestCorner(pose, when.now, later?.crossings), corner = document.createElement("b");
   corner.textContent = name;
-  document.querySelector("h1").textContent = powerhouse?.within ? "The Power House" : exchange?.within ? "The Telephone Exchange" : hotel?.within ? "The Hotel Denny" : region(pose, terrain, when.now);
+  document.querySelector("header h1").textContent = powerhouse?.within ? "The Power House" : exchange?.within ? "The Telephone Exchange" : hotel?.within ? "The Hotel Denny" : region(pose, terrain, when.now);
   $("corner").replaceChildren(`${way} `, corner);
 }
 // The words for a place, such as "Near Mill and Commercial".
@@ -643,18 +643,28 @@ function reveal() {
   cover(null);
   queueView();
 }
+// While the opening is on the screen the walk is made in slices, so that the town goes on
+// growing. Without it nobody waits for a picture.
+const made = (work) => opening ? spare.through(work) : whole(work);
+const pause = () => opening && new Promise((done) => setTimeout(done));
+// Until something is so, but no longer than some milliseconds.
+async function until(so, most) {
+  for (const end = performance.now() + most; !so() && performance.now() < end;) await new Promise((done) => setTimeout(done, 20));
+}
+const SHADERS = 20000; // Milliseconds that the first pictures wait for the shaders at most.
 // What one sees from where one stands has to be there first. Then the camera of the opening
 // comes down to the same place, and the walk shows.
 const ROUND = 400; // metres
 async function arrive() {
   const next = () => new Promise((done) => setTimeout(done, 60));
-  let until = Infinity;
+  let end = Infinity;
   const there = () => !dirty && !streamer.stats.waiting && (when.goal < FROM || grown && (!later || later.settled(ROUND)));
-  for (let calm = 0; calm < 2 && !$("atlas").open && performance.now() < until; await next()) {
+  for (let calm = 0; calm < 2 && !$("atlas").open && performance.now() < end; await next()) {
     calm = there() ? calm + 1 : 0;
     // Whatever goes wrong, one has to get in.
-    if (grown) until = Math.min(until, performance.now() + 45000);
+    if (grown) end = Math.min(end, performance.now() + 45000);
   }
+  await until(viewer.ready, SHADERS);
   // What is new for the graphics card holds up nothing later if it is drawn once now.
   cover("whole");
   while (dirty) await next();
@@ -676,14 +686,15 @@ async function init() {
     ...[TextureLoader, ImageLoader].map((Loader, i) => new Loader().loadAsync(PICTURES[i])),
     ...EXTRAS.map((u) => bytes(u).catch((e) => console.error(e))),
   ]);
-  opening?.built(0, 0.4);
+  opening?.built(0, 0.25);
   if (clouds) weather(clouds);
   if (seen) loadSightings(JSON.parse(new TextDecoder().decode(seen)));
   city = JSON.parse(new TextDecoder().decode(info));
 
   prepareFits(city,params);
   await opening?.shown;
-  viewer = createViewer(canvas, grounds, shore, ranges, probe, roads, slope, city);
+  viewer = await made(createViewer(canvas, grounds, shore, ranges, probe, roads, slope, city));
+  opening?.built(0.25, 0.4);
   if (stars) viewer.far.add(starMesh(stars));
   const district=city.place.millPhases;
   Object.assign(pose,millSettings(params,district));
@@ -692,20 +703,25 @@ async function init() {
   const block=unpack(base,viewer.material);
   city.fitGeometry?.(block);
   viewer.scene.add(block);
+  await pause();
   viewer.first = createFirst(early, viewer);
+  await pause();
   const gables=unpack(await bytes(gablesOf(city)),viewer.material);
   wind = plume(viewer.scene);
   streamer = stream(viewer, city, invalidate, block, gables);
+  await pause();
   const walls = hiding(block.getObjectByName("base"));
   for (const scene of [viewer.scene, viewer.far]) {
-    splitLarge(scene);
+    await made(splitLarge(scene));
     culled(scene, {
       // The sun, which looks along parallel lines, sees over all walls.
       walls, afoot: (eye) => !off("walls") && eye.isPerspectiveCamera && !pose.photo && !flight,
       mirror: () => viewer.material.uniforms.seaPass.value < 0,
     });
   }
+  await pause();
   survey();
+  await pause();
   $("millPhase").onchange=$("millGrade").onchange=()=>{
     if (pose.photo) comparison.close();
     const early=$("millPhase").value==="early";
@@ -931,10 +947,9 @@ async function init() {
   viewer.prepare();
   // The town waits while nobody can see it.
   document.addEventListener("visibilitychange", () => { if (!document.hidden) last = performance.now(); });
-  last = performance.now();
-  frame(performance.now());
-  // The town after 1878 comes once the first picture is there.
-  setTimeout(() => grow().catch((e) => {
+  // The town after 1878 comes once the first picture is there. Under the opening nobody sees
+  // that one, and the shaders for it may take their time.
+  const more = () => grow().catch((e) => {
     console.error(e);
     // Without its houses 1893 would be bare ground.
     if (!opening?.street) return;
@@ -943,7 +958,13 @@ async function init() {
   }).finally(() => {
     grown = true;
     opening?.built(0.75, 1);
-  }), 60);
+  });
+  if (opening) {
+    more();
+    await until(viewer.ready, SHADERS);
+  } else setTimeout(more, 60);
+  last = performance.now();
+  frame(last);
   if (opening) arrive();
 }
 // Ground, houses and all that floats and rolls after 1878. build.mjs sees whether they are there.

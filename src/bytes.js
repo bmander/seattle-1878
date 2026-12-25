@@ -12,7 +12,12 @@ export async function bytes(url, signal) {
   const early = await globalThis.overture?.take(address(url))?.catch(() => null);
   return unzipped(early ?? await load(url, signal));
 }
-const unzipped = (a) => a[0] === 31 ? gunzipSync(a) : a;
+async function unzipped(a) {
+  if (a[0] !== 31) return a;
+  // The browser does it beside the page.
+  if (globalThis.DecompressionStream) return new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+  return gunzipSync(a);
+}
 async function load(url, signal) {
   const r = await fetch(address(url), { signal });
   if (!r.ok) throw Error(url + " missing");

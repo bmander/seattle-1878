@@ -111,7 +111,7 @@ function opening() {
   const canvasFor = () => {
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");
-    layer.prepend(canvas);
+    $("openingPoster").after(canvas);
     return canvas;
   };
   const town = fetch(TOWN, { priority: "high" }).then((reply) => reply.ok ? reply.arrayBuffer() : Promise.reject(TOWN + " missing"));
