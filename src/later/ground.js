@@ -19,13 +19,12 @@ import { crossings } from "./ground/names.js";
 import { living } from "./ground/living.js";
 import { materials } from "./ground/shader.js";
 import { walk } from "./ground/walk.js";
-import { WALK } from "../time.js";
 import { lives } from "../lives.js";
 import { advance, spare } from "../spare.js";
 
 // Metres from the eye to the edge of a square: built, thrown away, small things seen,
-// poles and piles seen. From the height of Glover's print one sees much farther. See overlook.js.
-const REACH = 1850, DROP = 2600, ALOFT = 7000, NEAR = 260, MID = 1150, FOOT = 750;
+// poles and piles seen.
+const REACH = 1850, DROP = 2600, NEAR = 260, MID = 1150, FOOT = 750;
 const still = () => {};
 
 export async function createGround({ viewer, city, terrain, when, invalidate, data = null }) {
@@ -133,15 +132,13 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
   function update(now = when.now) {
     clearing.today.value = now;
     const eye = viewer.camera.position, x = eye.x, y = -eye.z, half = SQUARE / 2;
-    // The opening shows 1878 first. The later ground comes when the date moves.
-    const high = eye.y > 200, reach = high && now !== WALK ? ALOFT : REACH, drop = eye.y > 95 ? Infinity : DROP;
     wanted = [];
     for (const square of all) {
       const [a, b] = square.middle, far = Math.hypot(Math.max(0, Math.abs(a - x) - half), Math.max(0, Math.abs(b - y) - half));
       square.far = far;
       if (square.group) {
-        if (far > drop) raze(square);
-      } else if (far < reach) wanted.push(square);
+        if (far > DROP) raze(square);
+      } else if (far < REACH) wanted.push(square);
     }
     wanted.sort((p, q) => q.far - p.far);
     if (wanted.length) spare.wake();
@@ -189,6 +186,8 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
     get crossings() { return (met ??= crossings(plan.ways)); },
     // Squares within reach that do not stand yet.
     get waiting() { return wanted.length; },
+    // Whether all of them stand that are so many metres from the eye.
+    settled: (reach) => !wanted.length || wanted.at(-1).far > reach,
     extend: (town) => walk(town, plan, ground, () => when.now),
     cleared: (x, y, year = when.now) => felled(x, y, year, field) >= 0,
     top(x, y, year = when.now) {
@@ -219,6 +218,7 @@ export function join(ground, town, fleet) {
       town.update(pose, camera);
       fleet?.update(undefined, camera);
     },
+    settled: (reach) => town.settled(reach) && ground.settled(reach),
     pick(ray) {
       const a = town.pick(ray), b = ground.pick(ray);
       return a && !(b?.distance < a.distance) ? a : b;

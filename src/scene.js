@@ -1,6 +1,5 @@
 import { walkFov } from "./viewHash.js";
-import { descend, photoLens, travel } from "./survey/photoGeometry.js";
-import { bendMap } from "./sheet.js";
+import { photoLens, travel } from "./survey/photoGeometry.js";
 import { roadStrips } from "./roads.js";
 import { streetField } from "./streetField.js";
 import { headlamp } from "./headlamp.js";
@@ -439,12 +438,6 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     shadeContacts: { value: true },
     pixel: { value: new T.Vector2() },
     amount: { value: 1 },
-    // The opening from the point of view of the print. See overlook.js and sheet.js.
-    develop: { value: 1 },
-    bend: { value: 0 },
-    bendMap: { value: bendMap() },
-    sheet: { value: new T.Vector4(0, 0, 1, 1) },
-    margin: { value: 1 },
   };
   // A pass over the whole picture.
   const whole = (uniforms, fragmentShader) => new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
@@ -453,14 +446,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   }));
   pass.add(whole(uniforms, finish));
   const rain = rainfall(shadows.roof, uniforms.pixel);
-  const stops = [...meta.cams, [[-46, 13, 8], [-2, 0, 8.6], 38]];
   const sky = new T.Color(0.776, 0.804, 0.963), own = new T.Color();
-  const poses = stops.map(([from, at, lens]) => {
-    const focus = world(at),
-      delta = world(from).sub(focus),
-      sphere = new T.Spherical().setFromVector3(delta);
-    return { focus, theta: sphere.theta, phi: sphere.phi, radius: sphere.radius, lens };
-  });
   function resize() {
     const w = canvas.clientWidth || 1,
       h = canvas.clientHeight || 1,
@@ -489,11 +475,12 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     renderer.setRenderTarget(null);
     renderer.render(pass, screen);
   }
-  // moving: false, or true, or the share of the usual size in motion.
-  function draw(pose, effect, moving = false, flight = null, cameras = null) {
+  const onStrand = ({ x, y }) => strandBounds && x >= strandBounds[0] && x <= strandBounds[1] && y >= strandBounds[2] && y <= strandBounds[3];
+  // Sets the camera and all that goes by it. The later town builds what is near the eye.
+  function aim(pose, flight = null, cameras = null) {
     // Scale the automatic walking lens, including the Denny Hill transition.
     // Survey frames use their own calibrated projection and crop.
-    camera.zoom = pose.walk && !pose.photo ? (pose.zoom ?? 1) : 1;
+    camera.zoom = !pose.photo ? (pose.zoom ?? 1) : 1;
     camera.clearViewOffset();
     camera.aspect = canvas.clientWidth / (canvas.clientHeight || 1);
     // Every photograph shows the town of its date, see lives.js. Only ships, which come
@@ -508,12 +495,12 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     clearing.today.value = when.now;
     view.first?.update(when.now);
     slopes(when.now);
-    thicket(pose.walk && !pose.photo && !pose.overhead ? pose : null);
+    thicket(!pose.photo ? pose : null);
     material.uniforms.visibility.value = pose.photo
       ? panorama
         ? 1
         : 0
-      : pose.overhead ? 1 : T.MathUtils.smoothstep(pose.y, 88, 244);
+      : T.MathUtils.smoothstep(pose.y, 88, 244);
     material.uniforms.grocery.value =
       pose.photo?.j === 27 && document.getElementById("cutaway").checked;
     material.uniforms.schoolCut.value =
@@ -525,61 +512,41 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     material.uniforms.streetCut.value = document.getElementById("cutaway").checked
       ? pose.photo?.crop?.blockCut ?? ({40: pose.photo?.crop?.stableCut ? 251 : 0, 66: 18}[pose.photo?.j] || 0) : 0;
     camera.far = panorama ? 2250 : 1800;
-    if (pose.overlook) {
-      photoLens(camera, pose.overlook, pose.overlook.box);
-    } else if (pose.photo) {
+    if (pose.photo) {
       const q = pose.photo;
       photoLens(camera,q,q.box);
       const cut = document.getElementById("cutaway").checked;
       // F and S look over open water. Preserve depth precision for
       // window casings and fences several hundred metres up the hill.
       camera.near = ["F", "S"].includes(q.letter) ? 4 : !cut ? 0.15 : q.near ?? (material.uniforms.schoolCut.value ? 18 : 0.15);
-    } else if (pose.walk) {
+    } else {
       camera.near = 0.075;
       camera.position.set(pose.x, pose.z + 1.67, -pose.y);
       camera.rotation.set(pose.pitch, pose.yaw - Math.PI / 2, 0, "YXZ");
       camera.fov = walkFov(pose, camera.aspect);
-    } else {
-      camera.near = 0.25;
-      const { focus, phi, theta, radius, lens } = pose;
-      camera.position.setFromSphericalCoords(radius, phi, theta).add(focus);
-      camera.lookAt(focus);
-      const frame = Math.max(28.8, 32 / Math.max(0.15, camera.aspect));
-      camera.fov = T.MathUtils.radToDeg(2 * Math.atan(frame / (2 * lens)));
     }
     // Beyond the town's own ground, and in photographs from the far side of
     // the flats, the woods of the relief stand before the town. There the two
     // passes share one range of depth.
-    const beyond = pose.walk && !pose.photo && terrain.outland.beyond(pose.x, pose.y);
+    const beyond = !pose.photo && terrain.outland.beyond(pose.x, pose.y);
     shared = beyond || camera.position.z > -city.place.gasworks.ys[0];
     if (shared) {
       camera.near = beyond ? 0.3 : 1.2;
       camera.far = 205000;
     }
-    // From the height of the print the town and the relief share their depths.
-    const aloft = pose.overlook ? 1 : flight?.overlook ? 1 - flight.t : 0;
-    if (aloft) {
-      shared = true;
-      camera.near = Math.max(.3, 200 * aloft ** 5);
-      camera.far = 205000;
-      material.uniforms.visibility.value = Math.max(material.uniforms.visibility.value, T.MathUtils.smoothstep(aloft, .1, .5));
-    }
     const clearCupola = pose.photo?.j === 10 && document.getElementById("cutaway").checked;
-    const atStrand = strandBounds && pose.x >= strandBounds[0] && pose.x <= strandBounds[1] &&
-      pose.y >= strandBounds[2] && pose.y <= strandBounds[3];
     for (const m of campus)
       m.visible =
-        (panorama || aloft || (pose.x > -330 && pose.y > -325) || atStrand) && !(clearCupola && m.name === "Woodland");
+        (panorama || (pose.x > -330 && pose.y > -325) || onStrand(pose)) && !(clearCupola && m.name === "Woodland");
     camera.updateProjectionMatrix();
-    if (flight) (flight.overlook ? descend : travel)(camera, flight);
-    // The bend to the print eases off on the way down.
-    uniforms.bend.value = aloft && 1 - T.MathUtils.smoothstep(1 - aloft, 0, .45);
-    uniforms.margin.value = pose.overlook?.margin ?? 1;
-    if (pose.overlook) uniforms.sheet.value.set(...pose.overlook.frame);
-    cameras?.draw(!pose.walk || !!pose.photo || !!flight);
+    if (flight) travel(camera, flight);
+    cameras?.draw(!!pose.photo || !!flight);
     view.later?.update?.(pose, camera);
-    // Leave the still picture at its full sharpness, as long as it is bent.
-    const surface = moving && (software || !uniforms.bend.value) ? motionTarget : target;
+  }
+  // moving: false, or true, or the share of the usual size in motion.
+  function draw(pose, effect, moving = false, flight = null, cameras = null) {
+    aim(pose, flight, cameras);
+    const surface = moving ? motionTarget : target;
     if (moving) sizeMotion(+moving);
     uniforms.capture.value = surface.texture;
     uniforms.shadeContacts.value = !moving;
@@ -592,7 +559,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     shadows.update(renderer, camera, standing, { moving: !!moving || view.hurried, live: view.live });
     const air = light.other.value ? own.setRGB(...light.skyLow.value) : sky;
     if (!view.calm) u.seaTime.value = performance.now() * 0.00037;
-    if (!flight && pose.walk && !pose.photo && ((pose.x < -370 && pose.y < -282) || (atStrand && pose.x < -345))) {
+    if (!flight && !pose.photo && ((pose.x < -370 && pose.y < -282) || (onStrand(pose) && pose.x < -345))) {
       mirror.copy(camera);
       mirror.layers.disable(1);
       mirror.position.y = 2 * -54.65 - camera.position.y;
@@ -612,8 +579,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     renderWorld(camera);
     uniforms.amount.value = pose.photo ? 0 : effect;
     show();
-    // From the height of the print and on the way down one sees the rain only as a veil.
-    wetted = rain.any && !aloft && !pose.photo && !pose.overhead ? surface.depthTexture : null;
+    wetted = rain.any && !pose.photo ? surface.depthTexture : null;
     if (!wetted) return;
     shadows.overhead(renderer, camera, standing, view.hurried);
     rain.draw(renderer, camera, wetted);
@@ -630,11 +596,6 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     renderer.setRenderTarget(null);
     renderer.render(copy, screen);
     rain.draw(renderer, camera, wetted);
-  }
-  // The same picture again, further along the way from the print.
-  function develop(share) {
-    uniforms.develop.value = share;
-    show();
   }
   // Sends all shaders to the graphics card ahead of time. Otherwise each is made when its
   // first mesh comes into view, and the walk stands still meanwhile.
@@ -687,6 +648,6 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   // felling.add takes a rule for trees that later buildings and clearings remove.
   // calm: only the light has moved on, and the waves of a still picture stay where they are.
   // live and hurried are for the shadows: machines at work, and hours or years that run past.
-  const view = { live: false, hurried: false, calm: false, fell: felling.add, forest, headlight, material, poses, draw, fall, get falling() { return !!wetted; }, develop, prepare, resize, scene, far, camera, renderer, terrain, software, first: null, later: null };
+  const view = { live: false, hurried: false, calm: false, fell: felling.add, forest, headlight, material, aim, draw, fall, get falling() { return !!wetted; }, prepare, resize, scene, far, camera, renderer, terrain, software, first: null, later: null };
   return view;
 }

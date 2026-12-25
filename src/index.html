@@ -1,22 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Seattle, 1878 · Denny Hill to Yesler’s Mill</title><link rel="icon" href="data:,"><style>/*CSS*/</style></head>
+<title>Seattle, 1856 to 1893 · A town to walk through</title><link rel="icon" href="data:,"><style>/*CSS*/</style></head>
 <body>
-<main><canvas id="world" aria-label="Walk through Seattle in 1878"></canvas>
-<img id="sheet" crossorigin="anonymous" fetchpriority="high" alt="Bird’s-eye view of Seattle, drawn by E. S. Glover in 1878" draggable="false">
-<script>{
-// Open on the print, ahead of the viewer. A link to a place, a photograph, an engine, a street car, the mill or a view goes straight there.
-const query = new URLSearchParams(location.search);
-// The register used to be a part of the map.
-if (query.get("map") === "register") location.replace("register.html" + (query.has("site") ? "?site=" + encodeURIComponent(query.get("site")) : ""));
-const direct = ["place", "stop", "photo", "site", "map", "spot", "engine", "car", "station", "year", "hour"].some((k) => query.has(k)) ||
-  query.get("ui") === "0" || query.get("intro") === "0" || location.hash.startsWith("#lat=");
-if (!direct) {
-  document.querySelector("main").className = "overlooking";
-  document.getElementById("sheet").src = "overlook/print.webp";
-}
-}</script>
-<canvas id="sheetInk" hidden aria-hidden="true"></canvas>
+<main><canvas id="world" aria-label="Walk through Seattle"></canvas>
 <div id="activeFits"></div>
 <div id="buildingPins"></div>
 <aside id="building" aria-labelledby="buildingName" hidden></aside>
@@ -61,14 +47,13 @@ if (!direct) {
 <div id="cabWord" role="status" hidden></div>
 <section id="cabWreck" role="alert" hidden></section>
 <section id="cab" aria-label="Controls within reach" hidden></section>
-<section id="overlook" aria-label="Choose a spot in the town">
-<div id="overlookPins"></div>
-<div id="spotMarker" hidden aria-hidden="true"><i></i><span></span></div>
-<div class="overlookTitle"><div class="eyebrow">Bird’s-eye view</div><h1>Seattle, <span id="overlookYear">1878</span></h1>
-<p><span id="overlookFrom">Drawn by E. S. Glover</span> · <a href="https://www.loc.gov/item/75696660/" target="_blank" rel="noopener">Library of Congress</a></p></div>
-<div class="overlookFoot"><div id="overlookLoad" role="status"><span id="overlookStatus">Building the town of 1878…</span><i><b id="overlookBar"></b></i></div>
-<div id="overlookHint" hidden>Drag <span class="wider">the skies for another hour and </span>the line for another year, or choose a spot to go down to the street</div></div>
+<section id="opening" aria-label="The town grows while the walk loads" hidden>
+<div class="openingHead"><h1>Seattle</h1><strong id="openingYear">1856</strong><p id="openingCount"></p><p id="openingEvent"></p></div>
+<div class="openingFoot"><p>A town you can walk through, year by year, rebuilt from photographs, maps and prints</p>
+<div class="openingYears"><div><b id="openingDate">1856</b><small id="openingShare">Loading</small></div>
+<div id="openingRail" role="progressbar" aria-label="Loading the walk" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><u></u><div id="openingMarks" aria-hidden="true"></div></div></div></div>
 </section>
+<script>/*OPENING*/</script>
 <div id="loading" hidden>Preparing the grounds…</div>
 <button id="show" hidden>Show controls</button>
 <div id="alignment" hidden><img id="original" hidden decoding="async" draggable="false"><div id="roofGuide" hidden><span>North gable</span><span>Long roof</span></div><div id="stackGuide" hidden><span>Projected chimney · estimate</span></div><div id="groveSpan" hidden><span>Plummer home · estimated</span></div><svg id="outline" preserveAspectRatio="none" hidden aria-hidden="true"><path/><path/></svg><svg id="hint" preserveAspectRatio="none" hidden aria-hidden="true"><path/><path/></svg><div id="pins" hidden></div><div id="rule" hidden></div><div id="outlineName" hidden></div><div id="walkPin" hidden><span>You are here</span></div><div id="hintName" role="status" hidden></div><p id="askHint">Click a building to read about it</p></div>

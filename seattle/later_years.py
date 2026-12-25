@@ -36,6 +36,8 @@ GROWTH = np.array([(1878, 3000), (1880.45, 3533), (1882, 5000), (1883.5, 7500), 
                    (1890.45, 42837), (1891.5, 47500), (1892.5, 51000), (1893.6, 53000)], float)
 FIRE = 1889.43
 FOREVER = 9999
+# A week, the least that a building stands. years.json has two decimals, and a shorter life can round to none.
+WEEK = .02
 
 
 def chance(key):
@@ -178,6 +180,16 @@ def work():
     for q in all:
         if q['loose_start'] and q['start'] >= q['end']:
             q['start'] = q['first'][0]+(q['end']-q['first'][0])*.8*chance(q['id'])
+    # Where a guess fell on the very day of the picture that shows the building. The walk lets a
+    # building without a known end go on the last day on which it was seen.
+    for q in all:
+        if q['site']:
+            continue
+        seen = q['last'][0]
+        if q['loose_start'] and q['end'] == FOREVER and seen < later.END and round(q['start'], 2) >= seen and seen-WEEK >= q['first'][0] and not q.get('moved'):
+            q['start'] = seen-WEEK
+        if q['loose_end'] and q['end'] < q['start']+WEEK <= q['last'][1]:
+            q['end'] = q['start']+WEEK
     # Last, since the ends of the sites have to be settled.
     for q in all:
         olds = [by[i] for i in q.get('was', ()) if i in by and by[i]['start'] < by[i]['end']]
