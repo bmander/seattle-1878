@@ -48,7 +48,7 @@ them and the ground.
 
 | | |
 |---|---|
-| `data/chronology/<part>.json` | lives of what the 1878 model already holds, by site id, and of all 117 photographs in `data/chronology/cameras.json` |
+| `data/chronology/<part>.json` | lives of what the 1878 model already holds, by site id, and of all 124 photographs in `data/chronology/cameras.json` |
 | `data/chronology/seen.json` | dated buildings that stand in a photograph, are not there yet or are gone |
 | `data/later/records/<district>.json` | buildings raised after 1878, one record a line |
 | `data/later/records/landmarks-early.json` | buildings of the 1860s on Commercial Street that photographs show and the 1878 model does not hold |
@@ -116,6 +116,7 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 | `hollow` | true: its model has open doors and is drawn from outside only, because another model fills it from within. So far the [power house](power-house.md), the [telephone exchange](telephone-exchange.md) and the [Hotel Denny](research/hotel-denny.md) |
 | `porch` | full, door, wrap, none. `balcony` true for an upper gallery |
 | `steps` | aside: without a porch, the steps go down beside the door and not toward the street. For a house above a cut |
+| `door` | left or right, the end of the front with the door of a dwelling, seen from the street |
 | `bays` | `[[side, position 0–1, storeys], …]` bay windows. Sides are front, right, back, left |
 | `towers` | `[{"at": [u, v], "wide": 3, "sides": 4, "high": 12, "roof": "cone", "rise": 5}, …]`. `high` from the floor to its eave. 4 sides are square, 8 octagonal, 24 round |
 | `shop` | sides with shop fronts below, `["front", "left"]` |

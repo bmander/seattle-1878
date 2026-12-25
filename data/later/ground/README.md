@@ -24,12 +24,15 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   z = -55 + feet * 0.3048. Outside the town grid the curve of the earth is taken off as well.
   The heights of 1888 are from before the streets were raised.
 - `yards.json`: ground cut and filled to one `level` inside its outline. `bank` is how many metres
-  its slopes run for each metre of height, until they meet the old ground. A `fence` has a `line` and a `style`, pickets or boards.
+  its slopes run for each metre of height, until they meet the old ground. With 0 the ground ends at a wall. A `fence` has a `line` and a `style`, pickets or boards.
   Its posts stand on the right of the line.
 - `pike-hill.json`: the hillside of cabins between Pike and Stewart. A yard with `spots`, heights that
   `python3 -m seattle.fits.fit_pike_hill --write` reads from a photograph, three stairs, brush and a fence.
 - `yards-court-house.json`: trees of the gardens below the court house, read from photograph CZ, and the
   ground on which it shows no firs.
+- `yards-coppins.json`: the yard, the walk and the poles of the water works at Ninth and Columbia, read from
+  photographs DN and DP. `yards-ninth.json`: stumps, brush and fences between Eighth and Ninth in photograph CL,
+  and the fences on Terry in DR and DS.
 - `instreet.json`: shapes of `traced/1893.json` that lie in a street, and why.
 
 `level` is given where the street of 1893 lies more than 0.6 m from the ground of the model.
