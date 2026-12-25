@@ -95,6 +95,8 @@ Copy the address bar after walking, turning or zooming. For example, [look towar
 
 The fragment uses map latitude and longitude in degrees. `az` is clockwise from geographic north, `alt` is the angle above the horizon and `fov` is the horizontal field of view, all in degrees. The camera stands 1.67 m above the local walking surface. The lens stays within the viewer’s 0.65–5× zoom range, so very different screen shapes can limit how closely the framing matches.
 
+The figure beside the map button opens the same place, direction, angle and field of view in Google Street View. Google shows the panorama nearest to the place, from the height of its own camera, and takes a field of view of 10 to 100 degrees only, so a wider lens is cut to 100.
+
 Older links end in a `walk` value, which is ignored. While comparing a photograph, `?photo=` and `?mark=` still select the photograph and detail. The fragment keeps the walking view to return to.
 
 ## Photos of this spot

@@ -2,7 +2,7 @@ import { MathUtils } from "three";
 import { SUMMER as FIRST, LAST, WALK } from "./time.js";
 import { fromScene, toScene, gridBearing } from "./coords.js";
 
-const { degToRad, radToDeg, smoothstep, euclideanModulo } = MathUtils;
+const { clamp, degToRad, radToDeg, smoothstep, euclideanModulo } = MathUtils;
 
 // Unzoomed vertical lens, shared by rendering and link restoration.
 // The longer lens belongs to the overlook on Denny Hill, not to the town around it.
@@ -19,16 +19,33 @@ function halfWidth(pose, aspect) {
 
 // Use the map's geographic coordinates and the photographs' horizontal
 // lens convention. The terrain determines eye height, including on stairs.
-// The date goes with the view unless it is that of the walk, and the hour unless it is evening.
-export function viewHash(pose, aspect, year = WALK, hour = null) {
+function sight(pose, aspect) {
   const { x, y, yaw, pitch, zoom } = pose;
   const { lat, lng } = fromScene({ x, y: 0, z: -y });
-  const az = euclideanModulo(gridBearing - radToDeg(yaw), 360);
-  const fov = radToDeg(2 * Math.atan(halfWidth(pose, aspect) / zoom));
+  return {
+    lat, lng, alt: radToDeg(pitch),
+    az: euclideanModulo(gridBearing - radToDeg(yaw), 360),
+    fov: radToDeg(2 * Math.atan(halfWidth(pose, aspect) / zoom)),
+  };
+}
+
+// The date goes with the view unless it is that of the walk, and the hour unless it is evening.
+export function viewHash(pose, aspect, year = WALK, hour = null) {
+  const { lat, lng, az, alt, fov } = sight(pose, aspect);
   return `#lat=${lat.toFixed(9)}&lng=${lng.toFixed(9)}&az=${+az.toFixed(3) % 360}` +
-    `&alt=${+radToDeg(pitch).toFixed(3)}&fov=${+fov.toFixed(4)}` +
+    `&alt=${+alt.toFixed(3)}&fov=${+fov.toFixed(4)}` +
     (year === WALK ? "" : `&year=${+year.toFixed(4)}`) +
     (hour === null ? "" : `&hour=${+hour.toFixed(2)}`);
+}
+
+// The same view in Google Street View, which opens the panorama nearest to the place.
+// It takes the horizontal field of view as well, but only from 10 to 100 degrees.
+export function streetView(pose, aspect) {
+  const { lat, lng, az, alt, fov } = sight(pose, aspect);
+  return "https://www.google.com/maps/@?" + new URLSearchParams({
+    api: 1, map_action: "pano", viewpoint: `${lat.toFixed(7)},${lng.toFixed(7)}`,
+    heading: +az.toFixed(2) % 360, pitch: +alt.toFixed(2), fov: +clamp(fov, 10, 100).toFixed(2),
+  });
 }
 
 const number = (v) => /^-?(?:\d+\.?\d*|\.\d+)$/.test(v) ? Number(v) : NaN;

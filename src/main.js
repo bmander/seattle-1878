@@ -46,7 +46,7 @@ import { START } from "./years.js";
 import { EXTRAS, FIRST_FILES, PICTURES, gablesOf } from "./files.js";
 import { FROM } from "./later/ground/plan.js";
 import { timeline } from "./timeline.js";
-import { parseView, viewHash, viewZoom } from "./viewHash.js";
+import { parseView, streetView, viewHash, viewZoom } from "./viewHash.js";
 import { walkInput } from "./walkInput.js";
 import { building } from "./house/building.js";
 import { working } from "./mill/working.js";
@@ -491,6 +491,9 @@ function wire() {
     history.replaceState(history.state, "", url);
   }, { once: true });
   $("map").onclick = () => openMap();
+  // The address has to be right before the browser follows, copies or shows it.
+  for (const event of ["pointerenter", "pointerdown", "focus", "click"])
+    $("streetView").addEventListener(event, (e) => (e.currentTarget.href = streetView(pose, aspect())));
   $("live").onchange = () => {
     $("cache").hidden = !$("live").checked;
     invalidate();
