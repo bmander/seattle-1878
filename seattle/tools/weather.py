@@ -14,7 +14,7 @@ Seattle, stands in for the lost one. Before 1872 there is no diary, and whole ye
 borrowed as they come.
 
 The file has the share of the sky under cloud in percent, eight times a day from midnight of
-January 1, 1859, Pacific standard time.
+January 1, 1856, Pacific standard time. 1856 to 1858 have the borrowed skies of 1868 to 1870, but for the day of the battle.
 """
 
 from concurrent.futures import ThreadPoolExecutor
@@ -28,7 +28,7 @@ from seattle.paths import PUBLIC, ROOT
 
 CACHE = ROOT/"far-cache"/"weather"
 OLYMPIA, ESQUIMALT, AIRPORT = "USC00456109", "CAN01012700", "USW00024227"
-FIRST, LAST = date(1859, 1, 1).toordinal(), date(1893, 12, 31).toordinal()
+FIRST, LAST = date(1856, 1, 1).toordinal(), date(1893, 12, 31).toordinal()
 YEARS = range(1948, 1996)  # later the airport reported no cloud above 12,000 feet
 SEASON = 20  # days before and after
 
@@ -174,9 +174,13 @@ def bake():
     seen = np.flatnonzero(np.isfinite(sky[:, 0]))
     for k in np.flatnonzero(pick < 0):
         y = date.fromordinal(FIRST + k).year - 1859
+        y += 12 if y < 0 else 0
         want = date(whole[y % len(whole)], 1, 1).toordinal() - first + yday[k] - 1
         pick[k] = seen[np.abs(seen - want).argmin()]
     cover = np.rint(100*sky[pick].reshape(n, 8, 3).mean(2)).astype(np.uint8)
+    # Phelps: the night of January 25, 1856, set in heavily overcast and misty, and the battle of
+    # the next day was fought beneath an overcast and lowering sky.
+    cover[date(1856, 1, 25).toordinal() - FIRST, 6:] = cover[date(1856, 1, 26).toordinal() - FIRST] = 100
     data = gzip.compress(cover.tobytes(), 9, mtime=0)
     (PUBLIC/"distance"/"weather.gz").write_bytes(data)
     print(f"{n} days in {len(data)//1024} KB. {(source == 1).sum()} by the diary of Olympia, {(source == 2).sum()} by that of Esquimalt, "

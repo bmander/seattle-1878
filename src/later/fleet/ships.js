@@ -284,6 +284,60 @@ export function scow(b, spec, fine) {
   if (load === "lumber") for (let i = 0; i < 4; i++) for (let k = 0; k < (fine ? 6 : 2); k++) toned(b, 0.8 + 0.5 * random(), () => { b.along = "s"; const t = fine ? 0.3 : 0.9; b.box("split", [1.5 + i * (long - 3) / 4, 1.2 + (i + 1) * (long - 3) / 4], [-beam * 0.4, beam * 0.4], [1.12 + k * t, 1.09 + (k + 1) * t]); b.along = null; });
   else if (load === "coal") b.surface("coal", Array.from({ length: 13 }, (_, i) => Array.from({ length: 9 }, (_, j) => { const u = i / 6 - 1, v = j / 4 - 1; return [long / 2 + u * (long / 2 - 1.4), v * beam * 0.44, 1.12 + 1.3 * (1 - u ** 4) * (1 - v * v) * (0.86 + 0.28 * random())]; })));
 }
+// Logs in a pond, held by a chain of boom sticks. loose from 0, all in rows, to 1, as the
+// tide left them. Logs of the Sound were up to a metre and a half thick.
+export function raft(b, spec, fine) {
+  const { long = 50, beam = 20, loose = 0.3, seed = "raft" } = spec, random = seeded(seed + long), n = fine ? 8 : 5;
+  const log = (s, l, half, r, way, z = -0.1) => toned(b, 0.6 + 0.55 * random(), () => {
+    const c = Math.cos(way), d = Math.sin(way), end = (k) => [s + c * half * k, l + d * half * k, z + (random() - 0.5) * 0.12], p = end(-1), q = end(1);
+    b.turned("bark", p, q, [[0, r], [1, r * 0.86]], n);
+    for (const [e, f, w] of [[p, -1, r], [q, 1, r * 0.86]]) b.turned("split", e, [e[0] + f * c * 0.03, e[1] + f * d * 0.03, e[2]], [[0, w * 0.97], [1, w * 0.97], [1, 0]], n);
+  });
+  for (let s = 5; s < long - 4;) {
+    const each = 9 + 5 * random(), half = Math.min(each, long - 1 - s) / 2 - 0.3;
+    if (half < 2) break;
+    for (let l = -beam / 2 + 0.8; l < beam / 2 - 0.6;) {
+      const r = 0.3 + 0.38 * random() ** 1.5, free = random() < loose;
+      if (random() > 0.05 + loose * 0.2) log(s + half + (random() - 0.5) * 1.4, Math.max(-beam / 2 + 1.2, Math.min(beam / 2 - 1.2, l + r)), half * (0.8 + 0.2 * random()), r, (random() - 0.5) * (free ? 1.1 * loose + 0.1 : 0.05), free && random() < 0.3 ? 0.35 : -0.1);
+      l += 2 * r + 0.12 + (free ? 0.6 * random() : 0);
+    }
+    s += each;
+  }
+  // The boom sticks lie end to end around them.
+  const round = (a, c) => { const m = Math.max(1, Math.round(Math.hypot(c[0] - a[0], c[1] - a[1]) / 15)); for (let i = 0; i < m; i++) { const at = (k) => [a[0] + ((c[0] - a[0]) * k) / m, a[1] + ((c[1] - a[1]) * k) / m, -0.04]; toned(b, 0.8, () => b.turned("bark", at(i + 0.02), at(i + 0.98), [[0, 0.26], [1, 0.24]], n, 1)); } };
+  const h = beam / 2, w = [[0, -h], [long, -h], [long, h], [0, h]];
+  w.forEach((a, i) => round(a, w[(i + 1) % 4]));
+}
+// A pile driver on its scow: two leads with the hammer between them, stayed to the stern,
+// and the hoisting engine.
+export function pileDriver(b, spec, fine) {
+  const { long, beam, tall } = spec, bow = long - 0.7;
+  b.cut("board", "l", [-beam / 2, beam / 2], [[1, -0.4], [long - 1, -0.4], [long, 0.8], [0, 0.8]]);
+  for (const side of both) {
+    b.box("walnut", [0.2, long - 0.2], [side * beam * 0.5 - 0.1, side * beam * 0.5 + 0.1], [0.8, 1.05]);
+    spar(b, "ash", [bow, side * 0.42, 0.8], [bow, side * 0.42, tall], 0.17, 0.15, 4);
+    spar(b, "ash", [bow - 0.4, side * 1.6, 0.8], [bow, side * 0.5, tall - 1], 0.14, 0.12, 4);
+    spar(b, "ash", [long * 0.36, side * 1.5, 0.8], [bow - 0.1, side * 0.45, tall - 0.7], 0.15, 0.12, 4);
+  }
+  for (let z = 3; z < tall - 1; z += 2.4) {
+    const k = z / tall, wide = mix(1.6, 0.5, k), back = mix(long * 0.36, bow - 0.1, k);
+    b.box("ash", [bow - 0.1, bow + 0.02], [-wide, wide], [z, z + 0.16]);
+    for (const side of both) spar(b, "ash", [bow, side * wide * 0.9, z + 0.1], [back, side * wide * 0.9, z + 0.1], 0.07, 0.07, 4);
+    if (fine) for (const side of both) spar(b, "ash", [bow, side * wide * 0.9, z + 0.1], [mix(long * 0.36, bow - 0.1, k + 2.4 / tall), side * mix(1.6, 0.5, k + 2.4 / tall) * 0.9, z + 2.4], 0.05, 0.05, 4);
+  }
+  b.box("walnut", [bow - 0.35, bow + 0.35], [-0.75, 0.75], [tall, tall + 0.3]);
+  b.rod("iron", [bow + 0.1, -0.1, tall + 0.5], [bow + 0.1, 0.1, tall + 0.5], 0.36, 0.36, fine ? 14 : 7);
+  b.box("iron", [bow - 0.1, bow + 0.45], [-0.3, 0.3], [4.4, 5.6]);
+  spar(b, "bark", [bow + 0.35, 0, -4], [bow + 0.35, 0, 4.3], 0.17, 0.2, fine ? 10 : 6);
+  rope(b, [bow + 0.3, 0, 5.6], [bow + 0.3, 0, tall + 0.5]);
+  rope(b, [bow - 0.2, 0, tall + 0.5], [2.6, 0, 1.7]);
+  // An upright boiler with its funnel, the drum of the hoist and a roof over both.
+  b.turned("iron", [1.7, 0.5, 0.8], [1.7, 0.5, 3.1], [[0, 0.55], [0.9, 0.55], [1, 0.3]], fine ? 14 : 8);
+  b.rod("iron", [1.7, 0.5, 3], [1.7, 0.5, 5], 0.16, 0.16, 8);
+  b.rod("iron", [2.8, -0.7, 1.4], [2.8, 0.7, 1.4], 0.32, 0.32, fine ? 14 : 7);
+  b.box("board", [0.5, 4], [-1.7, 1.7], [3.25, 3.35]);
+  for (const s of [0.6, 3.9]) for (const l of [-1.6, 1.6]) post(b, "ash", s, l, 0.8, 3.3, 0.07);
+}
 
 // --- The man of war. ---
 // UW, Boyd & Braas 31, a broadside in Elliott Bay: 0.075 m to a pixel of the
@@ -444,4 +498,6 @@ export const vessels = {
   "small-schooner": { draw: schooner, look: "Koch", long: 13, beam: 4, masts: 2, tall: 14.5, sails: true },
   boats: { draw: rowingBoats, long: 0, beam: 0 },
   scow: { draw: scow, long: 22, beam: 7 },
+  raft: { draw: raft, look: "UW warner 81", long: 50, beam: 20 },
+  "pile-driver": { draw: pileDriver, look: "UW warner 81", long: 13, beam: 6, tall: 14.2 },
 };

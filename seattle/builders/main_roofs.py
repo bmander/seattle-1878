@@ -143,8 +143,9 @@ def build(t,frame,register,barrier,glass,entry,walks):
     w=H*rng.uniform(.12,.19)
     u=X+cos(a)*w*.44;v=Y+sin(a)*w*.44;k=K+rng.uniform(-.45,.45)*w
     dx=cos(a)*w;dy=sin(a)*w
-    if H:face(53,(u-dx,v-dy,k-w,0,0,j%8),(u+dx,v+dy,k-w,255,0,j%8),
-            (u+dx,v+dy,k+w,255,255,j%8),(u-dx,v-dy,k+w,0,255,j%8))
+    look=trees.look(j,trees.sort(x+U,y+V,H),x+U,y+V,True)
+    if H:face(53,(u-dx,v-dy,k-w,0,0,look),(u+dx,v+dy,k-w,255,0,look),
+            (u+dx,v+dy,k+w,255,255,look),(u-dx,v-dy,k+w,0,255,look))
  for a,b,v in [(49,55.42,-174.96),(57.67,63.8,-174.96),(48.92,63.7,-155.4),(65.7,74.9,-155.4)]:
   t.chunk(x+a,y+v,1)
   barrier(x+(a+b)/2,y+v,b-a,.105)

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { PLAN } from "./first/land.js";
 // When the forest around the town was cut and where its later streets run, on cells
 // of 10 m. All shaders of the land share it, as they do the headlamp. Until a later
 // town is loaded nothing is cut, and the picture is that of 1878.
@@ -17,6 +18,11 @@ nowhere.needsUpdate = true;
 export const trench = { trenches: { value: nowhere }, trenchDays: { value: nowhere } };
 // How far the old land may rise above a street and still be gone. The cut of Yesler Avenue is 9 m deep.
 export const DEEP = 12;
+// The ground before the town was filled and graded, from first/: until when it lay at a place,
+// in years from 1850, and whether it is known there. On cells of 2 m.
+const unknown = new T.DataTexture(new Float32Array([0, 0]), 1, 1, T.RGFormat, T.FloatType);
+unknown.needsUpdate = true;
+export const early = { firstDays: { value: unknown } };
 let dug = null;
 export function dig(heights, days) {
   const half = (a) => Uint16Array.from(a, T.DataUtils.toHalfFloat);
@@ -92,6 +98,28 @@ export function clearedOn(x, y) {
 // How long the stumps last, for horizon.js.
 export const ROT = 7;
 
+// The edge between the two grounds is ragged. Both ask the same, so that each place has one.
+// By the graders' last day of 1877 all of it is gone.
+export const firstGLSL = `
+uniform sampler2D firstDays;
+bool firstGround(vec2 at){
+ if(today>1878.)return false;
+ vec2 c=(at-vec2(${PLAN.x}.,${PLAN.y}.))/${PLAN.cell}.;
+ ivec2 size=textureSize(firstDays,0),i=ivec2(floor(c));
+ if(c.x<0.||c.y<0.||i.x>=size.x||i.y>=size.y)return false;
+ vec2 here=texelFetch(firstDays,i,0).rg;
+ if(here.y<.5)return false;
+ // The years between the four points around it, of those that have a first ground.
+ c+=.35*sin(at.yx*vec2(1.31,1.13)+2.*sin(at.xy*vec2(.71,.93)))-.5;
+ vec2 f=fract(c),sum=vec2(0.);
+ for(int k=0;k<4;k++){
+  ivec2 o=ivec2(k&1,k>>1);
+  vec2 there=texelFetch(firstDays,clamp(ivec2(floor(c))+o,ivec2(0),size-1),0).rg;
+  if(there.y>.5)sum+=vec2(there.x,1.)*(o.x==1?f.x:1.-f.x)*(o.y==1?f.y:1.-f.y);
+ }
+ return today-1850.<(sum.y>.01?sum.x/sum.y:here.x);
+}
+`;
 export const ditch = `
 uniform sampler2D trenches,trenchDays;
 // Ground goes as far as it rises above the street, small plants to a metre, and of

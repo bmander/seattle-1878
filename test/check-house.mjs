@@ -10,7 +10,7 @@ import { houseModel } from "../src/house/houseModel.js";
 import { Bill } from "../src/mill/bill.js";
 import { billPages } from "../src/mill/billBook.js";
 import { day, decimal, when } from "../src/time.js";
-import { town1878 } from "../src/town1878.mjs";
+import { town1878 } from "./town1878.mjs";
 
 const began = performance.now(), failures = [];
 let count = 0;

@@ -1,12 +1,14 @@
-"""The lakes behind the town, from "lakes" in grades.json.
+"""The lakes behind the town and Salmon Bay, from "lakes" and "salmon_bay" in grades.json.
 
-farfield.py shapes the ground to them, foliage.py keeps its plants out of them
-and src/lakes.js draws their water.
+farfield.py shapes the ground to them and foliage.py keeps its plants out of them.
+src/lakes.js draws the water of the lakes. The bay is part of the Sound and has its sheet.
 """
 import numpy as np
 from seattle.grades import grades
 
 WATERS = grades['outskirts']['lakes']['waters']
+BAY = grades['outskirts']['salmon_bay']
+BEND = 14700000  # as in src/outland.js
 
 
 def distance(ring, x, y):
@@ -26,7 +28,7 @@ def distance(ring, x, y):
 
 def wet(x, y):
     """Whether a place lies in a lake."""
-    for water in WATERS:
+    for water in [*WATERS, BAY]:
         (l, b), (r, t) = np.min(water['shore'], 0), np.max(water['shore'], 0)
         if l <= x <= r and b <= y <= t and distance(water['shore'], np.array([x]), np.array([y]))[0] < 0:
             return True
@@ -44,4 +46,22 @@ def shape(x, y, h):
         steep = np.clip(.05+(y[near]-1900)/2000, .05, .3) if water['name'] == 'Lake Union' else .3
         bank = np.clip(was, level+.15+.012*np.minimum(d, 60), level+.3+steep*d)
         h[near] = np.where(d < 0, level-.3-.07*np.minimum(-d, 70), np.where(d < 150, bank, was))
+    return tidal(x, y, h)
+
+
+def tidal(x, y, h):
+    """Salmon Bay as it was before the locks of 1916 raised it, which now lies dry in the modern relief."""
+    (l, b), (r, t) = np.min(BAY['shore'], 0), np.max(BAY['shore'], 0)
+    near = (x > l-900) & (x < r+900) & (y > b-900) & (y < t+900)
+    e, n, was = x[near], y[near], h[near]
+    d = distance(BAY['shore'], e, n)
+    # The survey's contours of two feet lie about 7 m apart behind the mills. Under the bluffs they crowd.
+    low = np.clip((e+n-6700)/300, 0, 1)
+    bank = np.clip(was, .35+.012*np.minimum(d, 60), .5+(.3-.2*low)*d)
+    # The open Sound beyond the mouth stays as it was.
+    here = np.where(d < 0, np.minimum(was, -.4-.05*np.minimum(-d, 60)), np.where((d < 150) & (was > -.5), bank, was))
+    # The page bends the relief with the earth but not the sheet of the sea. That would drown four metres
+    # of this shore. The land round the bay is lifted by as much, and less and less behind it.
+    fade = np.clip((d-250)/600, 0, 1)
+    h[near] = here+(e*e+n*n)/BEND*(1-fade*fade*(3-2*fade))
     return h

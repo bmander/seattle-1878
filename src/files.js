@@ -1,6 +1,6 @@
 // The files with which the walk begins, for main.js, which loads them, and for build.mjs, which
 // gives them to the opening with their sizes.
-export const FIRST_FILES = ["grounds.bin", "coast/base.bin", "coast/index.gz", "distance/shore.gz", "distance/ranges.gz", "distance/beacon.gz"];
+export const FIRST_FILES = ["grounds.bin", "coast/base.bin", "coast/index.gz", "distance/shore.gz", "distance/ranges.gz", "distance/beacon.gz", "first/land.gz"];
 export const PICTURES = ["distance/clouds.jpg", "roads.jpg"];
 // The walk does without these: what each photograph shows, the weather and the stars.
 export const EXTRAS = ["survey/sightings.gz", "distance/weather.gz", "distance/stars.gz"];

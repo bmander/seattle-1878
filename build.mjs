@@ -20,6 +20,7 @@ import { pointTrips } from "./src/peninsula.js";
 import { projectPoint } from "./src/survey/photoGeometry.js";
 import { chapters, titles } from "./src/survey/chapters.js";
 import { pack as packGround } from "./src/later/ground/bake.js";
+import { bakeFirst } from "./src/first/bake.js";
 import { gather, landmarks, modelNames, packed } from "./src/later/bundle.mjs";
 import { address } from "./src/bytes.js";
 import { FIRST } from "./src/years.js";
@@ -38,7 +39,7 @@ if (!existsSync(baked)) {
 const age = (file) => statSync(file).mtimeMs;
 const [newest] = ["seattle", "data"]
   .flatMap((folder) => readdirSync(folder, { recursive: true }).map((f) => folder + "/" + f))
-  .filter((f) => /\.(py|json)$/.test(f) && !/^seattle\/(blender|fits|studies|tools)\//.test(f))
+  .filter((f) => /\.(py|json)$/.test(f) && !/^(seattle\/(blender|fits|studies|tools)|data\/first)\//.test(f))
   .sort((a, b) => age(b) - age(a));
 if (age(newest) > age(baked)) console.warn(`${newest} is newer than the baked town. If it changes the town of 1878, run python3 -m seattle.town.`);
 
@@ -113,6 +114,11 @@ cpSync("data/later/ground/carlines.json", dir + "later/carlines.json");
 // Streets, wharves, rails and clearings after 1878, for src/later/ground.js.
 const ground = packGround();
 write(dir + "later/ground.gz", ground);
+
+// The ground as it lay before the town was filled and graded, for src/first/.
+mkdir(dir + "first", { recursive: true });
+const { bytes: first } = bakeFirst();
+write(dir + "first/land.gz", first);
 
 // Which photographs show which building, for the panel of a building, which building stands at
 // every place in a photograph, and the ground of the map. Drawing the town for every camera takes

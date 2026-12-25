@@ -275,14 +275,25 @@ def bake(only=None):
     axis = np.r_[-half[:0:-1], half]
     # Closer lines across the upper creek, which is no wider than one of the others.
     # Beyond the creek they lie on the surface that the other lines have there.
-    east, north = np.r_[axis, -325, 155], np.r_[axis, -870, 700]
-    xs = np.unique(np.r_[east, np.arange(160, 385, 8)])
-    ys = np.unique(np.r_[north, np.arange(-600, -240, 8)])
+    # Closer lines across Salmon Bay, and closer still where the mills of Ballard stand on its shore.
+    east, north = np.r_[axis, -325, 155], np.r_[axis, -870, 700, np.arange(5840, 9201, 40), np.arange(6740, 7741, 10)]
+    # And closer lines at Fremont, for the shore of the lake and its narrow outlet.
+    fine = np.r_[np.arange(1262, 1500, 6), np.arange(1500, 1790, 10)], np.r_[np.arange(4230, 4470, 10), np.arange(4470, 4675, 6)]
+    fremont = [np.setdiff1d(new, old) for new, old in zip(fine, (east, north))]
+    xs = np.unique(np.r_[east, np.arange(160, 385, 8), fremont[0]])
+    ys = np.unique(np.r_[north, np.arange(-600, -240, 8), fremont[1]])
     def flat(h):
-        for j in np.flatnonzero((ys < -640) | (ys > -200)):
-            for i in np.flatnonzero(~np.isin(xs, east)):
+        # On the coarse rows between them the fine lines of Fremont take the ground of the coarse ones.
+        for axis, old, own, other, reach in [(1, east, fremont[0], ys, (4170, 4720)), (0, north, fremont[1], xs, (1230, 1830))]:
+            here, g = (xs, h) if axis else (ys, h.T)
+            plain = np.isin(here, old)
+            for k in np.flatnonzero((other < reach[0]) | (other > reach[1])):
+                new = np.isin(here, own)
+                g[k, new] = np.interp(here[new], here[plain], g[k, plain])
+        for j in np.flatnonzero(((ys < -640) | (ys > -200)) & ((ys < 6740) | (ys > 7740))):
+            for i in np.flatnonzero(~np.isin(xs, np.r_[east, fremont[0]])):
                 h[j, i] = (h[j, i - 1] + h[j, i + 1]) / 2
-        for j in np.flatnonzero(~np.isin(ys, north)):
+        for j in np.flatnonzero(~np.isin(ys, np.r_[north, fremont[1]])):
             away = (xs < -341) | (xs > 400)
             h[j, away] = (h[j - 1, away] + h[j + 1, away]) / 2
         return h

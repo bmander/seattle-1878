@@ -25,7 +25,8 @@ of Olympia (from 1877) and Esquimalt (from 1872) in the Global Historical
 Climatology Network, and hourly skies over Seattle-Tacoma Airport from 1948 to 1995
 in the Integrated Surface Database. Both by NOAA's National Centers for
 Environmental Information. The sky of the most similar later day stands in for the
-lost one. Before 1872 whole later years stand in.
+lost one. Before 1872 whole later years stand in. The sky over the
+Battle of Seattle, 26 January 1856, is that of the account by T. S. Phelps.
 https://registry.opendata.aws/noaa-ghcn/
 https://registry.opendata.aws/noaa-isd/
 

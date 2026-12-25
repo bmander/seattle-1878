@@ -1,4 +1,4 @@
-// Where the camera of the opening stands: over the wharves of 1859, over the whole town, and
+// Where the camera of the opening stands: over the mill of 1856, over the whole town, and
 // on the way down into the street. Coordinates are those of the map, with the height last.
 import { clamp } from "../maths.js";
 

@@ -1,0 +1,45 @@
+# The first ground, 1856
+
+The model of 1878 has streets that were filled, cut and planked. This is the ground before that, from the Battle of Seattle on 26 January 1856 until each place got the ground of 1878. The curves are in `data/first/ground.json`, the forest too. `data/first/works.json` holds the first wharves and the breastwork, and `data/later/records/landmarks-1856.json` the buildings. `src/first/bake.js` turns the curves into a surface on cells of 2 m, and `npm run build` writes it to `first/land.gz`.
+
+## Sources
+
+- The [plan of Lieutenant T. S. Phelps](https://en.wikipedia.org/wiki/Battle_of_Seattle_(1856)#/media/File:Plan_of_Seattle_1855-6.jpg), 1855 to 1856. It is not to scale. It was tied to the scene by Commercial, Mill and Main Street and by the houses that are known otherwise. North of Mill Street a place on it can be 50 m out, and more near the block house.
+- [Phelps's account of the war](https://archive.org/details/ReminiscencesOfSeattleWashingtonTerritoryAndTheU.S.Sloop-of-war), *Reminiscences of Seattle*, 1881, read in the text of the Internet Archive. The town stood on a small peninsula. A low neck of marshy ground joined it to the mainland, and a narrow channel through the bar of sand let the water of the swamp out to the bay. The south and west banks rose three to fifteen feet from the beach. In the model they rise 3 to 16. A mound "about thirty feet above the level of the bay" stood where the neck met the main. It is 26 to 28 here. Yesler made the neck firm with earth and sawdust before the war. In October 1855 there were about thirty houses. The second block house stood two hundred feet east of the hotel, as here.
+- [HistoryLink 11045](https://www.historylink.org/File/11045) on its errors: the north block house stood at Cherry Street, two blocks south of where he draws it, and the south one was built about two weeks after the battle.
+- [HistoryLink 10229](https://www.historylink.org/File/10229) on the grading of Front Street from July 1876 to May 1877: a cut of 25 feet at Spring Street, a fill of 8 feet between Marion and Madison, log cribs up to 27 feet high.
+- [HistoryLink 5208](https://www.historylink.org/File/5208) on the breastwork: 3,600 feet long, two fences five feet high and 18 inches apart with earth between them.
+- [PCAD](https://pcad.lib.washington.edu/building/15609/) on the south block house: two floors of half-squared logs, the upper one standing out, under a gable roof.
+- Paul Dorpat's history of the waterfront, [chapter 4](https://pauldorpat.com/seattle-now-then-archive/the-seattle-waterfront-an-illustrated-history/seattle-waterfront-history-chapter-4/) and [chapter 5](https://pauldorpat.com/seattle-now-then-archive/the-seattle-waterfront-an-illustrated-history/seattle-waterfront-history-chapter-5/), and [First and Seneca](https://pauldorpat.com/2016/12/24/seattle-now-then-first-and-seneca/): the low neck between Yesler Way and Washington Street, which high tides covered, the marsh and its bar of sand, the knoll at Cherry Street, the ravine at Seneca Street.
+- The photographs AE and AF of about 1859 and AZ of 1869, from their own cameras in the model.
+
+The clouds over 1856 to 1858 are borrowed from later years, as they are for every year before 1872. `seattle/tools/weather.py` does it.
+
+The day of the battle is overcast, for Phelps writes so.
+
+## What was made of them
+
+| Place | In 1856 | Later |
+|---|---|---|
+| Neck at Mill Street | about 1 m above high tide | sawdust and earth, by 1865 |
+| Point | as in 1878, but for its edges | |
+| Marsh | at high tide, with the four pools of the plan | filled from the houses outward, by 1874 |
+| Bar of sand | in line with Main Street, open at its west end | under the fill |
+| Front Street, Columbia to Madison | a bank 1.5 to 2.5 m lower | raised in 1876 |
+| Knoll at Cherry Street | 2.5 m higher | cut down in 1876 |
+| Front Street between Madison and Spring | up to 4.5 m higher | cut in 1876 |
+| Ravine at Seneca Street | open to the beach | bridged and filled in 1876 |
+
+The cut at Spring Street is less than the 25 feet of the record, for the hill behind the street, which nobody graded, is not high enough for more.
+
+## Guesses
+
+- The height of the neck. That high tides covered it is told, how deep is not. A walker crosses it dry in the model.
+- The years in which the marsh and the neck were filled. The fill spreads from each building on them from the year in which it was built.
+- The edge of the forest. Phelps draws woods close behind the houses. AF has bare ground with stumps up to about Third Street and tall firs beyond, and AZ only scattered firs on the ridge. The forest falls between those pictures and is gone from the streets by 1871. `src/first/woods.js` has the curve. Its 7,000 firs are not trees that anybody recorded.
+- The streets, yards and fences of 1878 appear one to three years after the forest around them was cut.
+- The houses. Phelps gives a small mark for each. Their size, shape and paint are guesses, and the year in which they went mostly so.
+- The course of the breastwork, about 500 m of the 1,100 m that are told. The plan has the rest on ground that we could not place.
+- The rigging, size and heading of the Decatur and the Brontes. Their anchorages are on the plan. Until 19 January the Decatur lay on the beach at Yesler's wharf for repair. The side of the wharf is a guess.
+
+Not drawn: the camps of Curley's and Tecumseh's people, which the plan marks north of the mill and at the south end, for we found no picture of their houses there.

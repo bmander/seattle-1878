@@ -1,4 +1,4 @@
-// The first thing on the page, ahead of the viewer. The town grows from 1859 to the year of
+// The first thing on the page, ahead of the viewer. The town grows from 1856 to the year of
 // the walk as fast as the files come in, and then the camera goes down into the street, where
 // the walk takes over from the same place. This script starts the downloads as well, so that
 // they need not wait for the viewer. A link goes straight to its view as soon as that is there.

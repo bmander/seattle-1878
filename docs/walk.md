@@ -16,13 +16,13 @@ Serve the contents of `dist/` over HTTP. Run `python3 -m http.server 3000 --dire
 
 ## The opening
 
-While the walk loads, the town grows on the screen from the sawmill of 1859 to the city of 1893. The line of the years is the bar of the load: its share follows the bytes that have come and then the building of the walk. When the streets near by are built, the camera comes down into Pioneer Place before the Pioneer Building, on the evening of May 1, 1893, and the walk takes over from the same spot. A click, Enter, Space or Escape skips the way down. If the browser asks for reduced motion the camera stays still and the picture fades. A link with a place, a photograph, an engine, a year or a view shows the town growing up to the year of the link and then fades to that view. `?intro=0` starts at the university in 1878 without the opening, as does `?ui=0`.
+While the walk loads, the town grows on the screen from the sawmill of 1856 to the city of 1893. The line of the years is the bar of the load: its share follows the bytes that have come and then the building of the walk. When the streets near by are built, the camera comes down into Pioneer Place before the Pioneer Building, on the evening of May 1, 1893, and the walk takes over from the same spot. A click, Enter, Space or Escape skips the way down. If the browser asks for reduced motion the camera stays still and the picture fades. A link with a place, a photograph, an engine, a year or a view shows the town growing up to the year of the link and then fades to that view. `?intro=0` starts at the university in 1878 without the opening, as does `?ui=0`.
 
 `src/opening/index.js` is a small script within the page. It shows the opening and starts the downloads before the viewer has come. `src/files.js` lists the files for it and for the walk, and `build.mjs` adds their sizes and the tiles around the first view. `stage.js` draws the town in a worker, so that it goes on growing while the page is busy, or on the page where a browser cannot do that. `bake.mjs` makes the model of `dist/opening/town.gz` during `npm run build`, from the same buildings, streets, wharves and tracks as the walk, simplified to about 140 KB. `views.js` holds the camera. `node test/check-opening.mjs` tests them.
 
 ## Move through the years
 
-The line along the bottom holds the date. Drag it and the town around you is built, burns and is cleared while you stand still. The walk begins on May 1, 1893, and the line runs from 1859 to 1893. Links without a year show May 1, 1878. Press `[` and `]` for a year back and on, with Shift for a month. The dots are dates to jump to: the maps, the fire and Koch’s view. The small ticks above the line are the photographs taken near where you stand. H hides the line with the other controls.
+The line along the bottom holds the date. Drag it and the town around you is built, burns and is cleared while you stand still. The walk begins on May 1, 1893, and the line runs from January 1856 to 1893. Links without a year show May 1, 1878. Press `[` and `]` for a year back and on, with Shift for a month. The dots are dates to jump to: the Battle of Seattle, the maps, the fire and Koch’s view. The ground changes as well. In the first years the point south of Mill Street is almost an island beside a salt marsh, Front Street runs along an ungraded bank, and firs stand close behind the town. The small ticks above the line are the photographs taken near where you stand. H hides the line with the other controls.
 
 Click a building to read when it was built and when it went, with the reason and the sources. The two dates move the walk to its first and last year. Where we only have bounds, such as two maps with and without the house, the date is a guess between them and the panel says so. One of the two is such a guess for 991 of the 1,022 buildings with a footprint. Opening a photograph moves the date to the best date of that photograph, and the model shows the town of that date. The line above the title gives the range in which the picture was taken and the month of the model. Every camera goes by the same dates as the walk, so two photographs of one month show the same buildings. **Walk** goes back to the date you left. `?year=1885` opens the walk in a year.
 
@@ -46,6 +46,17 @@ The walk begins just after sunset, in the light it was painted for. From then on
 * `src/ribbon.js` is the strip. `node test/check-hours.mjs` tests all of this.
 
 The colours are chosen by eye. The moon gives more light than a real one. Clouds dim the sun by the weather of the day, see below, but they never close the sky, and it does not rain. The windows go dark one after another before midnight and some light up before dawn. The birds, the hammering and the pianos keep to their hours. The mill works through the night. Photographs are always compared in the light of the evening. `?off=shade` leaves out the shadows, to compare.
+
+### The seasons
+
+Trees, brush and grass follow the date on the slider. The town was painted for the first of May, and on that day nothing about them has changed. In the middle of April the fruit trees bloom while the maples are only coming into leaf. The grass is dry by August, the maples and orchards turn in October, and by December only the firs and the evergreen part of the brush keep their leaves.
+
+* `src/season.js` has the calendar of each kind of plant: when it comes into leaf, turns, falls and blooms. The shaders of the town, of the hills and of the later yards all ask there. No two trees keep the same date.
+* `trees.look()` and `trees.leaf()` in `seattle/trees.py` mark the plants of the bake with their kind. The hardwoods of `foliage.py` have one already. For those planted by hand the pictures do not tell, so their height decides: brush, a fruit tree, or else an alder or a maple.
+* The bare boughs are a second atlas in `src/horizon.js`, drawn from the same seed as the crowns in leaf.
+* `node test/check-season.mjs` tests this.
+
+The dates are the usual ones at Puget Sound and do not follow the weather of each year. The colours are chosen by eye. There is no snow, and no fallen leaves lie on the ground. Photographs are always compared in the leaves of May, whatever their month. While more than about one year goes by in a second the seasons run together, for the reason given below for the sun. `?off=season` leaves them out, to compare.
 
 ### The sun of the days that go by
 

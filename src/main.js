@@ -17,6 +17,7 @@ import { buildingInspector, metres } from "./survey/inspector.js";
 import { BEFORE, FRONTAGE, millPhase, millSettings } from "./mill.js";
 import { monitor } from "./monitor.js";
 import { pacer, SHARES } from "./pace.js";
+import { createFirst } from "./first/index.js";
 import { heading } from "./survey/photoGeometry.js";
 import { driving } from "./engines/driving.js";
 import { nearestCorner, region } from "./placeName.js";
@@ -34,6 +35,7 @@ import { spotList } from "./survey/spotList.js";
 import { pointAt } from "./survey/pointing.js";
 import { surveyUI } from "./survey/survey.js";
 import { daylight, light } from "./daylight.js";
+import { season } from "./season.js";
 import { sunTrail, weather } from "./sunTrail.js";
 import { ribbon } from "./ribbon.js";
 import { off } from "./switches.js";
@@ -317,7 +319,7 @@ const terrains = new Map();
 function survey() {
   const phase = millPhase({ ...pose, photo: null });
   if (!terrains.has(phase)) {
-    const town = extend(viewer.terrain, city, phase);
+    const town = viewer.first.extend(extend(viewer.terrain, city, phase));
     const grown = later?.extend?.(town) ?? town;
     terrains.set(phase, [powerhouse, exchange, hotel].reduce((town, house) => house?.extend(town) ?? town, grown));
   }
@@ -390,6 +392,7 @@ function frame(now) {
   const turning = daylight.step(beat, !!pose.photo);
   // By itself the light moves on in small steps, which leave the rest of a still picture alone.
   if (turning && daylight.hurried) invalidate();
+  if (season.step(!!pose.photo)) invalidate();
   const relit = turning && !dirty;
   viewer.calm = false;
   viewer.hurried = !!light.other.value && (turning && daylight.hurried || when.now !== when.goal);
@@ -668,7 +671,7 @@ async function init() {
   // The opening is on the screen already, unless the link leaves it out.
   $("loading").hidden = !!opening;
   if (opening) cover("first");
-  const [grounds, base, info, shore, ranges, slope, probe, roads, seen, clouds, stars] = await Promise.all([
+  const [grounds, base, info, shore, ranges, slope, early, probe, roads, seen, clouds, stars] = await Promise.all([
     ...FIRST_FILES.map((u) => bytes(u)),
     ...[TextureLoader, ImageLoader].map((Loader, i) => new Loader().loadAsync(PICTURES[i])),
     ...EXTRAS.map((u) => bytes(u).catch((e) => console.error(e))),
@@ -689,6 +692,7 @@ async function init() {
   const block=unpack(base,viewer.material);
   city.fitGeometry?.(block);
   viewer.scene.add(block);
+  viewer.first = createFirst(early, viewer);
   const gables=unpack(await bytes(gablesOf(city)),viewer.material);
   wind = plume(viewer.scene);
   streamer = stream(viewer, city, invalidate, block, gables);
@@ -946,9 +950,9 @@ async function init() {
 async function grow() {
   if (!LATER) return;
   const [earth, houses, fleets, cars, tracks] = await Promise.all([import("./later/ground.js"), import("./later/index.js"), import("./later/fleet/index.js"), import("./streetcars/town.js"), import("./streetcars/route.js")]);
-  const { riding } = await import("./streetcars/riding.js"), { tending } = await import("./power/tending.js"), { operating } = await import("./exchange/operating.js"), { visiting } = await import("./hotel/visiting.js"), old = terrain;
-  const ground = await earth.createGround({ viewer, city, terrain, when, invalidate });
-  const town = await houses.createLater({ viewer, city, terrain, when, invalidate, under: (x, y, year) => ground.top(x, y, year)?.z });
+  const { riding } = await import("./streetcars/riding.js"), { tending } = await import("./power/tending.js"), { operating } = await import("./exchange/operating.js"), { visiting } = await import("./hotel/visiting.js"), old = terrain.raw;
+  const ground = await earth.createGround({ viewer, city, terrain: old, when, invalidate });
+  const town = await houses.createLater({ viewer, city, terrain: old, when, invalidate, under: (x, y, year) => ground.top(x, y, year)?.z ?? (year ? viewer.first.height(x, y, year) : null) });
   const fleet = await fleets.createFleet({ viewer, when, invalidate, height: (x, y) => ground.top(x, y)?.z ?? terrain.height(x, y) });
   const lines = await cars.streetcars().catch((error) => console.warn("No street cars", error));
   if (lines) tramway = riding({ ...driver, records: lines, fleet, height: tracks.bedOf(ground.plan, (x, y) => old.height(x, y)) });

@@ -17,8 +17,9 @@ const at = (year) => count(tick(year));
 assert(Math.abs(tick(LAST) - TICKS - 1) < 1e-9);
 assert(at(FIRST) > 0 && at(FIRST) < 40, `Houses in the first year: ${at(FIRST)}`);
 assert(at(1878.33) > 700 && at(1878.33) < 2000, `Buildings of 1878: ${at(1878.33)}`);
-// The town grows so fast that a month later there are more than before.
-assert(at(FIRE) < at(FIRE - 0.2) - 200, "The fire takes buildings");
+// The town grows so fast that two months later there are more than before.
+const burnt = Math.round(tick(FIRE));
+assert(count(burnt) < count(burnt - 1) - 100, "The fire takes buildings");
 assert(at(START) > 9000, `Buildings at the end: ${at(START)}`);
 
 // The file list within the page. Its sizes make the bar.

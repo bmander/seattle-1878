@@ -10,7 +10,8 @@ import { frame, plan } from "../later/plan.js";
 import { clamp } from "../maths.js";
 import { inside } from "../outskirts.js";
 import { FIRST, LAST, span } from "../time.js";
-import { town1878 } from "../town1878.mjs";
+import { opened } from "../first/woods.js";
+import { town1878 } from "../first/town1878.mjs";
 import { FAR, FELLED, LOW, NEAR, TICKS, tick } from "./grids.js";
 
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
@@ -159,9 +160,13 @@ export function bake(records) {
   const felled = new Uint8Array(FELLED.nx * FELLED.ny).fill(255);
   for (const r of json(folder + "cleared.json")) {
     if (["forest", "water"].includes(r.kind) || r.cover === "forest") continue;
-    const ring = pairs(r.outline), from = r.id === "C-1878" ? 0 : tickOf(span(r)[0]);
+    const ring = pairs(r.outline), from = tickOf(span(r)[0]);
     const [[x0, x1], [y0, y1]] = [0, 1].map((e) => [Math.min, Math.max].map((most) => most(...ring.map((p) => p[e]))));
-    each(FELLED, (x, y, k) => { if (from < felled[k] && x >= x0 && x <= x1 && y >= y0 && y <= y1 && inside(x, y, ring)) felled[k] = from; });
+    each(FELLED, (x, y, k) => {
+      if (x < x0 || x > x1 || y < y0 || y > y1 || !inside(x, y, ring)) return;
+      // The town of 1878 cut its forest bit by bit.
+      felled[k] = Math.min(felled[k], r.id === "C-1878" ? tickOf(opened(x, y)) : from);
+    });
   }
   each(FELLED, (x, y, k) => {
     if (at(x, y) <= -50) felled[k] = 1;
@@ -170,16 +175,18 @@ export function bake(records) {
   });
   put("c", felled);
 
-  // Streets and rails in pieces that follow the ground.
-  const pieces = [], line = (points, wide, [from, to], kind) => points.slice(1).forEach((q, n) => {
+  // Streets and rails in pieces that follow the ground. The dates can depend on the place.
+  const pieces = [], line = (points, wide, dates, kind) => points.slice(1).forEach((q, n) => {
     const p = points[n], many = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / (kind ? 90 : 60)));
     for (let i = 0; i < many; i++) {
       const [a, b, c, d] = [i, i + 1].flatMap((k) => [0, 1].map((e) => Math.round(p[e] + ((q[e] - p[e]) * k) / many)));
+      const [from, to] = typeof dates === "function" ? dates((a + c) / 2, (b + d) / 2) : dates;
       if (a > -1300 && a < 3300 && b > -3600 && b < 3600) pieces.push([a, b, c, d, clamp(Math.round(wide), 1, 255), tickOf(from), tickOf(to), kind]);
     }
   });
   for (const r of json(folder + "streets.json")) line(r.line, r.width * 0.62, span(r), 0);
-  for (const [a, b, wide] of city.roads) line([a, b], wide * 0.8, [-Infinity, Infinity], 0);
+  // A street of 1878 came soon after the forest had gone.
+  for (const [a, b, wide] of city.roads) line([a, b], wide * 0.8, (x, y) => [opened(x, y) + 1, Infinity], 0);
   for (const r of json(folder + "railways.json")) line(r.line, 5, span(r), 1);
   ["sx0", "sy0", "sx1", "sy1"].forEach((name, k) => put(name, Int16Array.from(pieces, (p) => p[k])));
   ["sw", "sa", "sb", "sk"].forEach((name, k) => put(name, Uint8Array.from(pieces, (p) => p[4 + k])));

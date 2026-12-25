@@ -1,7 +1,7 @@
 // What bake.mjs and town.js have to agree on. Nothing else, for the opening loads first.
 import { FIRST, LAST } from "../years.js";
 
-// The dates of the opening are ticks, from 1 for 1859 to 254 for the middle of 1893. As a
+// The dates of the opening are ticks, from 1 for 1856 to 254 for the middle of 1893. As a
 // byte, 0 is before all of them and 255 after.
 export const TICKS = 253;
 export const tick = (year) => ((year - FIRST) / (LAST - FIRST)) * TICKS + 1;

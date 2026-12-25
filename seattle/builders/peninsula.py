@@ -9,7 +9,7 @@ from random import Random
 from bisect import bisect_right
 from seattle.builders.commercial import cols,sections
 from seattle.grades import FLAT, grades
-from seattle.trees import clear, room as space
+from seattle.trees import clear, look as crown, room as space
 import json
 
 # Openings read in a photograph, by gable (1, -1) or side (2, -2): distance
@@ -768,7 +768,8 @@ def build(t,frame,register,barrier,cp,g):
     for i in range(3):
      w=own.uniform(.2,.33);c=ang+i*1.1;dx,dy=cos(c)*w,sin(c)*w
      P,Q,K=(B[n]+own.uniform(-.25,.25) for n in range(3))
-     F(53,(*p(P-dx,Q-dy,K-w),0,0,i+j),(*p(P+dx,Q+dy,K-w),255,0,i+j),(*p(P+dx,Q+dy,K+w),255,255,i+j),(*p(P-dx,Q-dy,K+w),0,255,i+j))
+     look=crown(i+j,'maple',U,V,True)
+     F(53,(*p(P-dx,Q-dy,K-w),0,0,look),(*p(P+dx,Q+dy,K-w),255,0,look),(*p(P+dx,Q+dy,K+w),255,255,look),(*p(P-dx,Q-dy,K+w),0,255,look))
  stream=rng
  for index,tree in enumerate(trees+yard):
   if not tree:
@@ -808,7 +809,7 @@ def build(t,frame,register,barrier,cp,g):
     q=ang+i*.84;w=rng.uniform(.097,.167)*S
     P=X+cos(q)*.57;Q=Y+sin(q)*.57;K=H+rng.uniform(-.87,.59)
     if street_tree:w*=.73
-    dx=cos(q)*w;dy=sin(q)*w;tint=(i+j)%8
+    dx=cos(q)*w;dy=sin(q)*w;tint=crown(i+j,'maple',U,V,True)
     F(53,(*p(P-dx,Q-dy,K-w),0,0,tint),(*p(P+dx,Q+dy,K-w),255,0,tint),(*p(P+dx,Q+dy,K+w),255,255,tint),(*p(P-dx,Q-dy,K+w),0,255,tint))
   t.mask=0
   t.owners.stop()
@@ -840,9 +841,10 @@ def build(t,frame,register,barrier,cp,g):
   elif Z<-52.1 or (U>36 and abs(V+279)>11) or (U< -52 and V<-283):
    if dry:Z=terrain(U,V)
    if space(*pioneer_place.world(U,V))<.5:continue
+   look=crown(j,'brush',U,V)
    for a0 in range(3):
     dx=cos(angle+a0)*.36;dy=sin(angle+a0)*.36
-    F(53,(*p(U-dx,V-dy,Z-.32),0,0,j%8),(*p(U+dx,V+dy,Z-.32),255,0,j%8),(*p(U+dx,V+dy,Z+.43),255,255,j%8),(*p(U-dx,V-dy,Z+.43),0,255,j%8))
+    F(53,(*p(U-dx,V-dy,Z-.32),0,0,look),(*p(U+dx,V+dy,Z-.32),255,0,look),(*p(U+dx,V+dy,Z+.43),255,255,look),(*p(U-dx,V-dy,Z+.43),0,255,look))
  # Partially submerged pile remnants, rough timber rafts, ramps and cargo.
  t.owners.stop()
  for i in range(55):

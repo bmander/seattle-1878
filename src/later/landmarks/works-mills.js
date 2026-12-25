@@ -6,8 +6,8 @@
 // over the log way and the stack on a brick foot after Koch.
 // western-mill: from La Roche's picture over Westlake (Dorpat): iron-clad power house with
 // three stacks behind it and the tank on its braced tower, the long clerestory of the mill beyond.
-// lake-shore-mill, kerry-mill, kerry-power, stimson-mill, fremont-mill, union-bay-mill: plans of
-// 1893 (Union Bay has none), masses after Koch.
+// lake-shore-mill, kerry-mill, kerry-power, union-bay-mill: plans of 1893 (Union Bay has none),
+// masses after Koch. fremont.js has the mill of Fremont and works-stimson.js those of Stimson.
 // yesler-mill-1884, mechanics-mill: the mill on Yesler's wharf on the maps of 1884 and 1888. Only
 // the plans, the floors and the iron of the second are known.
 // grain-elevator: Seattle Terminal Railway & Elevator Co., from Warner 27 and Koch.
@@ -201,42 +201,6 @@ register("kerry-power", (kit, record, plan) => {
   pipe(kit, [w * 0.2, d * 0.18], arc(w * 0.2) - 0.2, 24, { wide: 1.5, guys: 7, low: 8.4 });
   hall(kit, { at: [0, d / 2 + 2], size: [6, 4], high: 3, rise: 1.4, facade: { ...f, storeys: 1, bays: 1, first: 3 }, trim: "buff" });
   kit.sign("SEATTLE DRY DOCK & SHIP BUILDING CO.", [-w / 2 + 1, -d / 2], [w / 2 - 1, -d / 2], 4.05, 0.62, { board: "white", ink: "black" });
-});
-
-register("stimson-mill", (kit, record, plan) => {
-  // A very long house of two floors, white, with sheds across its yard side and the log way at the bay.
-  onDeck(kit);
-  const { w, d } = plan.q, f = mill(kit, { on: "clapboard", paint: "white", trim: "white", foot: "boards", first: 4 }), n = Math.round(d / 4.2);
-  const m = hall(kit, { size: [w, d], high: 7.4, rise: w * 0.3, facade: { ...f, bays: Math.round(w / 3.4), attic: 2 }, side: { ...f, bays: n }, trim: "white", over: 0.6 });
-  lantern(kit, { from: -d * 0.36, to: d * 0.3, u: 0, z: m.top - 0.9, wide: 2.2, paint: "white" });
-  for (const [k, l, o] of [[-0.34, 0.16, 7], [-0.1, 0.17, 8.5], [0.17, 0.2, 6]]) hall(kit, { at: [-w / 2 - o / 2, d * k], size: [o, d * l], high: 5.2, rise: 2.6, along: "u", facade: { ...f, storeys: 1, bays: 3 }, trim: "white" });
-  leanTo(kit, [w / 2, -d * 0.38], [w / 2, d * 0.3], { out: 4.4, high: 6, low: 3.8, facade: { ...f, bays: Math.round(n * 0.7) }, trim: "white" });
-  slider(kit, m.path[0], m.path[1], w * 0.36, { wide: 3.4, high: 3.5, skin: "white", trim: "weathered" });
-  gap(kit, m.path[2], m.path[3], w / 2, { from: 4, wide: 4.6, high: 3 });
-  logway(kit, [0, d / 2], [0, 1], { long: 30, wide: 3.2, top: 4, end: -3.4 });
-  const x = -w / 2 - 12;
-  hall(kit, { at: [x, d * 0.1], size: [5.5, 10], high: 4, rise: 1.8, facade: { ...f, storeys: 1, bays: 2, on: "corrugated", paint: "tin" }, skin: "tarroof/tin" });
-  for (const v of [d * 0.1 - 2.4, d * 0.1 + 2.4]) pipe(kit, [x, v], 5, 21, { wide: 1.15, guys: 6, low: 3.8 });
-  barrels(kit, -d * 0.47, -d * 0.38, m.top, { every: 5 });
-  onRoof(kit, "STIMSON MILL CO.", [w / 2 - 0.5, -d * 0.28, 7.75], [w / 2 - 0.5, d * 0.18, 7.75], [0, -d * 0.28, m.top], 1.7, { ink: "white" });
-});
-
-register("fremont-mill", (kit, record, plan) => {
-  onDeck(kit);
-  const { w, d } = plan.q, f = mill(kit, { on: "clapboard", paint: "white", trim: "weathered", foot: "boards", first: 4 });
-  const m = hall(kit, { size: [w, d], high: 7, rise: 3.6, along: "u", facade: { ...f, bays: 11 }, end: { ...f, bays: 3, attic: 1 }, over: 0.6 });
-  // Koch gives the inner end a cross gable and hangs an open shed on posts at the other side.
-  hall(kit, { at: [-w * 0.2, -d / 2 - 1.5], size: [11, 4], high: 7, rise: 3, facade: { ...f, bays: 3, attic: 1 }, skip: ["back"] });
-  leanTo(kit, [w * 0.04, -d / 2], [w * 0.44, -d / 2], { out: 3.2, high: 5.8, low: 3.9, facade: { ...f, bays: 5 } });
-  hall(kit, { at: [w * 0.12, -d / 2 - 7], size: [12.4, 6], high: 3.9, rise: 1.8, along: "u", facade: { ...f, storeys: 1, bays: 3, on: "corrugated", paint: "tin" }, skin: "tarroof/tin" });
-  pipe(kit, [w * 0.06, -d / 2 - 7], 5, 22, { wide: 1.25, guys: 6, low: 3.8 });
-  pipe(kit, [w * 0.18, -d / 2 - 7], 5, 19, { wide: 1.05, guys: 6, low: 3.8 });
-  slider(kit, m.path[2], m.path[3], w * 0.3, { wide: 3.6, high: 3.5, skin: "white", trim: "weathered" });
-  gap(kit, m.path[2], m.path[3], w * 0.6, { wide: 3.6, high: 3.4 });
-  logway(kit, [w / 2, 0], [1, 0], { long: 24, top: 4, end: -3 });
-  gap(kit, m.path[1], m.path[2], d / 2, { from: 4, wide: 4, high: 2.8 });
-  kit.sign("FREMONT MILL CO.", kit.onWall(m.path[2], m.path[3])(w * 0.36, 0, 0).slice(0, 2), kit.onWall(m.path[2], m.path[3])(w * 0.62, 0, 0).slice(0, 2), 3.85, 0.7, { board: "white", ink: "black" });
-  barrels(kit, -w / 2 + 5, w / 2 - 5, m.top, { along: "u", every: 8 });
 });
 
 register("union-bay-mill", (kit, record, plan) => {
