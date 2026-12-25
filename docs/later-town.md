@@ -26,7 +26,9 @@
 
 **Yesler's College and the Pavilion**, on Second to both sides of Seneca, are fitted to the same views and to two prints of July 1889. The first was the school of the Holy Names, built in 1880. [Their page](research/yeslers-college.md) has the measurements, the corner house before 1880 and two cottages in the street that were only bare paper on the maps.
 
-**The King Street wharf and the back of the business streets** follow CC, of the winter of 1887 to 1888. `seattle/fits/fit_king_street_1888.py` solves its camera from the hill and five buildings behind the cars, and `src/later/landmarks/king-street-1888.js` has the models. [Its page](research/king-street-1888.md) has the measurements and what is still open.
+**The King Street wharf, the back of the business streets and the hill south of James** follow CC, of the winter of 1887 to 1888. `seattle/fits/fit_king_street_1888.py` solves its camera from the hill, thirteen houses on it and five buildings behind the cars, and `src/later/landmarks/king-street-1888.js` has the models. [Its page](research/king-street-1888.md) has the measurements and what is still open.
+
+**Beacon Hill, the cove and the academy** are fitted to the panorama CG and CH of about 1885 and to BX. [Their page](research/beacon-panorama.md) has the cameras, 30 measured houses and the guesses. `seattle/fits/fit_beacon_panorama.py` solves them, and `src/later/landmarks/beacon-panorama.js` has the models.
 
 **The new docks and the blocks behind them** are fitted to CW, taken from the coal wharves in 1890. [Its page](research/new-docks-1890.md) has the measurements. `seattle/fits/fit_new_docks_1890.py` solves the camera, `src/later/landmarks/new-docks-1890.js` has the sheds and stores, and the vessels are in `fleet.json`.
 
