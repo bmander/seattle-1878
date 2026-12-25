@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { weather } from "../src/sunTrail.js";
 import { hourOf, lightAt, moonAt, starsAt, sunAt, sunrise, sunset, way } from "../src/sun.js";
-import { FIRST, HOUR, LAST, WALK, dayOf, oclock, weekday, when, yearOf } from "../src/time.js";
+import { FIRE, FIRST, HOUR, LAST, WALK, dayOf, decimal, oclock, weekday, when, yearOf } from "../src/time.js";
 import { awake, daylight, light, palette, skyOf } from "../src/daylight.js";
 import { called, eveningOf } from "../src/ribbon.js";
 import { stirring } from "../src/evening.js";
@@ -58,11 +58,35 @@ when.rest();
 assert.ok(when.evening && when.now === WALK);
 for (let d = 0; d <= dayOf(LAST); d++) assert.equal(dayOf(yearOf(d)), d);
 for (const d of [walk, day(1878, 12, 21), day(1880, 6, 21)]) for (let h = 0.25; h < 24; h += 0.5) near(hourOf(d, lightAt(d, h)), h, 1e-6, `Hour ${h}`);
+// So does every day by its date, which is rounded when it is set.
+for (let d = walk; d < walk + 800; d++) { when.set(decimal(new Date(Date.UTC(FIRST, 0, 1 + d)).toISOString().slice(0, 10))); assert.equal(dayOf(when.goal), d); }
+when.set(WALK);
 // A glide ends where it was sent.
 when.to(walk + 0.25, { animate: true });
 for (let i = 0; when.gliding; i++) { assert.ok(i < 400); when.step(1 / 60); }
 near(when.at, walk + 0.25, 1e-9);
-assert.deepEqual([weekday(walk), oclock(HOUR), oclock(0), oclock(12.5)], ["Wed 1 May", "7:55 pm", "12:00 am", "12:30 pm"]);
+// The time passes by itself, over midnight as well, and is nobody's doing.
+const moves = when.moves;
+for (let i = 0; i < 3600; i++) when.pass(1 / 60);
+near((when.at - walk - 0.25) * 86400, 60, 1e-3, "Seconds in a minute");
+when.pass(-5);
+when.pass(NaN);
+near((when.at - walk - 0.25) * 86400, 60, 1e-3);
+when.pass(18 * 3600);
+assert.ok(dayOf(when.now) === walk + 1 && when.hour < 0.02 && when.moves === moves);
+// A glide and a trip through the years go on, and the time that passed meanwhile is not lost.
+when.to(walk + 0.25);
+when.to(walk + 0.5, { animate: true });
+for (let i = 0; when.gliding; i++) { assert.ok(i < 400); when.pass(2); when.step(1 / 60); if (!when.gliding) near((when.at - walk - 0.5) * 86400, 2 * (i + 1), 1e-3); }
+when.to(walk + 0.5);
+when.set(FIRE, { animate: true });
+for (let i = 0; when.now !== when.goal; i++) { assert.ok(i < 2000); when.pass(i ? 0 : 90); when.step(1 / 60); }
+assert.equal(when.now, FIRE);
+near(when.hour * 3600, 12 * 3600 + 90, 1);
+when.to(1e9);
+when.pass(1e6);
+assert.ok(when.now <= LAST && dayOf(when.now) === dayOf(LAST));
+assert.deepEqual([weekday(walk), oclock(HOUR), oclock(0), oclock(12.5), oclock(HOUR + 0.05)], ["Wed 1 May", "7:55 pm", "12:00 am", "12:30 pm", "7:58 pm"]);
 assert.deepEqual([0, 4.75, 12, 16.5, 18.2, 19.92].map((h) => called(walk + h / 24)), ["night", "sunrise", "midday", "afternoon", "golden hour", "dusk"]);
 
 // Links keep the hour, and those without one are of the evening.
@@ -92,6 +116,23 @@ daylight.step(1 / 60, false);
 assert.equal(light.other.value, 1);
 when.rest();
 still("Back again");
+
+// The light follows the passing time in small steps that nobody sees, and holds still between them.
+{
+  let steps = 0, last = light.skyHigh.value.clone(), most = 0;
+  for (let i = 0; i < 600 * 60; i++) {
+    when.pass(1 / 60);
+    if (!daylight.step(1 / 60)) continue;
+    assert.ok(!daylight.hurried);
+    steps++;
+    most = Math.max(most, last.distanceTo(light.skyHigh.value));
+    last.copy(light.skyHigh.value);
+  }
+  assert.ok(!when.evening && light.other.value === 1 && steps > 60 && steps < 200, `${steps} steps of the light in ten minutes`);
+  assert.ok(most < 1 / 255, `The sky jumps by ${most}`);
+  when.rest();
+  still("After ten minutes");
+}
 
 // By day it is brighter than in the evening and by night darker, in every season and weather.
 const lum = (c) => 0.3 * c[0] + 0.6 * c[1] + 0.1 * c[2];

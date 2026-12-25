@@ -1,0 +1,36 @@
+{
+ "about": "Dining hall of the Hotel Denny. Written by seattle/fits/fit_denny_hall.py, in the frame of hotel-denny.json. Metres.",
+ "sizes": {
+  "mid": [
+   2.592,
+   0.058
+  ],
+  "half": [
+   7.453,
+   0.132
+  ],
+  "face": [
+   3.846,
+   0.049
+  ],
+  "first": [
+   11.749,
+   0.307
+  ],
+  "apart": [
+   6.122,
+   0.452
+  ]
+ },
+ "camera": [
+  7.3837,
+  32.515,
+  1.5116,
+  160.431,
+  -0.0077,
+  -0.2554,
+  0.7885,
+  0.0015,
+  0.1472
+ ]
+}

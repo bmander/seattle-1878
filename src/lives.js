@@ -74,13 +74,13 @@ export const lives = {
   get city() { return loaded; },
   number: (id) => numbers.get(id) ?? 0,
   id: (i) => ids[i] || null,
-  // An owner for all trees that fall in one year.
-  until(year) {
+  // An owner for all trees that fall in one year, and that stood from another on.
+  until(year, from = -Infinity) {
     if (!Number.isFinite(year)) return 0;
-    const key = Math.round(year * 100) / 100;
+    const last = Math.round(year * 100) / 100, key = `${from},${last}`;
     if (!trees.has(key)) {
       trees.set(key, count);
-      put(count++, [-Infinity, key]);
+      put(count++, [from, last]);
     }
     return trees.get(key);
   },
@@ -94,6 +94,11 @@ export const lives = {
     } finally {
       held = null;
     }
+  },
+  // An owner that goes before its time.
+  end(id, year) {
+    const i = numbers.get(id);
+    if (i && year < table[2 * i + 1]) put(i, [table[2 * i], year]);
   },
   alive(i, year = held ?? when.now) {
     if (!i || 2 * i >= table.length) return true;
@@ -136,14 +141,16 @@ export const felling = {
     for (const update of stands) update();
   },
   // Trees of one mesh as [x, y, vertices]. The dates change with every new answer.
-  own(geometry, rows, kept = true) {
+  // Stumps have an owner of their own, and go with it unless something takes them before.
+  own(geometry, rows, kept = true, whole = 0) {
     const owner = new T.BufferAttribute(new Uint16Array(geometry.attributes.position.count), 1);
     geometry.setAttribute("owner", owner);
+    const [from, to] = lives.span(whole), first = from > -EVER ? from : -Infinity;
     const update = () => {
       let at = 0;
       for (const [x, y, n] of rows) {
         const year = felling.year(x, y);
-        owner.array.fill(year < EVER ? lives.until(year) : 0, at, (at += n));
+        owner.array.fill(year < Math.min(to, EVER) ? lives.until(year, first) : whole, at, (at += n));
       }
       owner.needsUpdate = true;
     };

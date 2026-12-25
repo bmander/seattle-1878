@@ -187,9 +187,9 @@ function woodland(trees, material, scene, near = false) {
 // What the clearing left behind. Stumps, felled trunks and dead firs, from foliage.py.
 const WOOD = ["Stump", "Log", "Snag"];
 function timber(rows, material, scene) {
-  const pos = [], colors = [];
+  const pos = [], colors = [], own = [];
   for (const [kind, x, y, z, h, turn] of rows) {
-    const r = kind === "Snag" ? h * 0.013 + 0.08 : 0.34 + 0.21 * (turn % 1), sides = kind === "Stump" ? 7 : 5;
+    const from = pos.length, r = kind === "Snag" ? h * 0.013 + 0.08 : 0.34 + 0.21 * (turn % 1), sides = kind === "Stump" ? 7 : 5;
     const top = kind === "Snag" ? 0.25 : kind === "Log" ? 0.7 : 1, foot = kind === "Log" ? 1 : 1.5;
     // A trunk along its own axis, laid down for a log.
     const spot = (i, w, v) => {
@@ -206,11 +206,13 @@ function timber(rows, material, scene) {
       pos.push(...a, ...b, ...d, ...a, ...d, ...c, ...c, ...d, ...spot(0, 0, high * (kind === "Stump" ? 0.93 : 1)));
       for (let k = 0; k < 9; k++) colors.push(k < 6 ? 39 : 22, 0, 0, 19);
     }
+    own.push([x, y, (pos.length - from) / 3]);
   }
   if (!pos.length) return;
   // With an index chunks.js can divide them.
   const index = Uint32Array.from({ length: pos.length / 3 }, (_, i) => i);
-  const mesh = batch(new Float32Array(pos), new Uint8Array(colors), index, material, new Uint16Array(index.length).fill(lives.number("stumps")));
+  const mesh = batch(new Float32Array(pos), new Uint8Array(colors), index, material);
+  felling.own(mesh.geometry, own, true, lives.number("stumps"));
   mesh.name = "Stumps and logs";
   scene.add(mesh);
 }
@@ -572,7 +574,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     camera.updateMatrixWorld();
     shadows(renderer, camera, standingNow(), { moving: !!moving || view.hurried, live: view.live });
     const air = light.other.value ? own.setRGB(...light.skyLow.value) : sky;
-    u.seaTime.value = performance.now() * 0.00037;
+    if (!view.calm) u.seaTime.value = performance.now() * 0.00037;
     if (!flight && pose.walk && !pose.photo && ((pose.x < -370 && pose.y < -282) || (atStrand && pose.x < -345))) {
       mirror.copy(camera);
       mirror.layers.disable(1);
@@ -633,10 +635,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     else delete material.defines.HEADLAMP;
     material.needsUpdate = true;
   }
-  // The buildings of data/later/index.js join as view.later once they are made.
-  // felling.add takes a rule for trees that later buildings and clearings remove.
-  // live and hurried are for the shadows: machines at work, and hours or years that run past.
-    // Firs of the first forest, as [x, y, z, height, the year in which it was cut].
+  // Firs of the first forest, as [x, y, z, height, the year in which it was cut].
   function forest(rows) {
     for (const [x, y, z, h, end] of rows) {
       felling.until(x, y, end);
@@ -650,6 +649,10 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     }
     cells.forEach(plant);
   }
-  const view = { live: false, hurried: false, fell: felling.add, forest, headlight, material, poses, draw, develop, prepare, resize, scene, far, camera, renderer, terrain, software, first: null, later: null };
+  // The buildings of data/later/index.js join as view.later once they are made.
+  // felling.add takes a rule for trees that later buildings and clearings remove.
+  // calm: only the light has moved on, and the waves of a still picture stay where they are.
+  // live and hurried are for the shadows: machines at work, and hours or years that run past.
+  const view = { live: false, hurried: false, calm: false, fell: felling.add, forest, headlight, material, poses, draw, develop, prepare, resize, scene, far, camera, renderer, terrain, software, first: null, later: null };
   return view;
 }

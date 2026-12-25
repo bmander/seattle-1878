@@ -208,7 +208,7 @@ await check("it grows piece by piece", () => {
 
 // ------------------------------------------------------------------ The carpenters
 await check("the carpenters build, and hand over the hammer", async () => {
-  const nodes = {}, node = () => ({ hidden: true, textContent: "", append() {}, replaceChildren() {}, setAttribute() {}, classList: { toggle() {}, add() {}, remove() {} }, style: { setProperty() {} }, dataset: {} });
+  const nodes = {}, node = () => ({ hidden: true, textContent: "", append() {}, replaceChildren() {}, setAttribute() {}, toggleAttribute() {}, classList: { toggle() {}, add() {}, remove() {} }, style: { setProperty() {} }, dataset: {} });
   globalThis.document = { querySelector: () => null, getElementById: (id) => (nodes[id] ??= node()), createElement: node, body: node() };
   const { building } = await import("../src/house/building.js");
   const mine = new Bill(miller), pose = { x: 0, y: 0, z: 0, photo: null }, viewer = { scene: new T.Scene(), software: true, terrain: {} };
@@ -222,20 +222,23 @@ await check("the carpenters build, and hand over the hammer", async () => {
   Object.assign(pose, { x: miller.site.at[0] + 12, y: miller.site.at[1] });
   when.set(1878.33);
   run(1);
-  assert(!nodes.days.hidden && !nodes.dayPlay.hidden && !site.model?.group.visible);
-  // Whoever comes to the lot and has nothing to do with it sees the house go up by itself.
+  assert(!nodes.days.hidden && !site.model?.group.visible);
+  // Whoever comes to the lot and has nothing to do with it sees the house go up on a trip through its days.
+  const trip = () => { for (let i = 0; when.now !== when.goal; i++) { assert(i < 400); when.step(1 / 60); site.step(1 / 60); } };
   site.act("rise");
-  assert(site.days.running);
+  assert(when.now < job.dates.frame && when.goal !== when.now);
   let seen = 0;
-  for (let i = 0; i < 400 && site.days.running; i++) { site.step(0.05); const { up } = job.shown(when.now); assert(up >= seen); seen = up; }
+  for (let i = 0; when.now !== when.goal; i++) { assert(i < 400); when.step(1 / 60); site.step(1 / 60); const { up } = job.shown(when.now); assert(up >= seen); seen = up; }
   run(1);
   assert(seen === job.total && !nodes.days.hidden && /finished/.test(nodes.dayWord.textContent), `${seen}, ${nodes.dayWord.textContent}`);
   assert(job.up === 0 && !mine.kept.job.sent, "and it stays the work of the crew");
   site.act("day-1878-06-04");
   run(1);
-  assert(!site.days.running && /^4 June · /.test(nodes.dayWord.textContent), nodes.dayWord.textContent);
+  assert(/^4 June · /.test(nodes.dayWord.textContent), nodes.dayWord.textContent);
   nodes.dayLine.value = 0;
   nodes.dayLine.oninput();
+  assert(when.now !== when.goal, "the date follows the knob");
+  trip();
   run(1);
   assert(job.shown(when.now).up === 0 && /foundation/.test(nodes.dayWord.textContent));
   Object.assign(pose, { x: 0, y: 0 });
