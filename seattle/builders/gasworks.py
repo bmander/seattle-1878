@@ -238,7 +238,7 @@ def build(t):
             r=h*(.18 if tall else .58)
             shade=rng.randrange(8)
             if clear:face(52 if tall else 53,*[(b*r*cos(a),b*r*sin(a),z+d*h)
-                 for b,d in [(-1,0),(1,0),(1,1),(-1,1)]],uv=True,ao=shade)
+                 for b,d in [(-1,0),(1,0),(1,1),(-1,1)]],uv=True,ao=shade if tall else trees.look(shade,"brush",x,y))
     for i in range(65):
         u=rng.uniform(322,401)
         v=-231-.43*(u-295)+rng.uniform(-3,4)

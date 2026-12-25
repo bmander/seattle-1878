@@ -6,6 +6,7 @@ import { Matrix3, Vector2, Vector3 } from "three";
 import { clamp } from "./maths.js";
 import { cloud } from "./sunTrail.js";
 import { moonAt, starsAt, sunAt, way } from "./sun.js";
+import { season, seasonGLSL } from "./season.js";
 import { HOUR, WALK, dayOf, when } from "./time.js";
 import { shade, shadeGLSL } from "./sunShade.js";
 
@@ -146,6 +147,7 @@ export const light = {
   glowWay: { value: new Vector2() },
   heaven: { value: new Matrix3() },
   ...shade.uniforms,
+  ...season.uniforms,
 };
 
 // The moon lights what the sun has left. Its light is more than nature gives, as in a painting.
@@ -240,6 +242,7 @@ uniform float other,lampLight,awake,mistMore,printLight;
 uniform vec3 openLight,beamLight,beamWay,hazeNear,hazeFar,mistA,mistB;
 uniform vec2 glowWay;
 ${shadeGLSL}
+${seasonGLSL}
 // The open light in which the town was painted.
 const vec3 DUSKLIGHT=vec3(${evening.open});
 // How much more light a face gets than in the evening. n looks to the side of the eye, in the

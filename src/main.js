@@ -36,6 +36,7 @@ import { spotList } from "./survey/spotList.js";
 import { pointAt } from "./survey/pointing.js";
 import { surveyUI } from "./survey/survey.js";
 import { daylight, light } from "./daylight.js";
+import { season } from "./season.js";
 import { sunTrail, weather } from "./sunTrail.js";
 import { ribbon } from "./ribbon.js";
 import { off } from "./switches.js";
@@ -384,6 +385,7 @@ function frame(now) {
   const turning = daylight.step(beat, !!pose.photo);
   // By itself the light moves on in small steps, which leave the rest of a still picture alone.
   if (turning && daylight.hurried) invalidate();
+  if (season.step(!!pose.photo)) invalidate();
   const relit = turning && !dirty;
   viewer.calm = false;
   viewer.hurried = !!light.other.value && (turning && daylight.hurried || when.now !== when.goal);

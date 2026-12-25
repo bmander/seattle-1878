@@ -15,6 +15,7 @@ import { gunzipSync } from "fflate";
 import { cast, vertex, fragment, finish } from "./shaders.js";
 import { felling, lives } from "./lives.js";
 import { caster } from "./sunShade.js";
+import { KINDS, season } from "./season.js";
 import { sunTrail } from "./sunTrail.js";
 import { when } from "./time.js";
 import { off } from "./switches.js";
@@ -95,10 +96,11 @@ function woodland(trees, material, scene, near = false) {
   const bin = ([k, x, y]) => Math.floor(x / 52) * 100 + Math.floor(y / 52);
   trees.sort((a, b) => bin(a) - bin(b));
   let tile = null;
-  function face(a, b, c, m) {
+  // mark and rank tell what the season does to a leaf, see inLeaf() in season.js.
+  function face(a, b, c, m, mark = 0, rank = 0) {
     for (const p of [a, b, c]) {
       pos.push(p[0], p[2], -p[1]);
-      colors.push(m, 0, 0, 19);
+      colors.push(m, mark, rank, 19);
     }
   }
   for (const [kind, x, y, z, s, rot] of trees) {
@@ -164,6 +166,7 @@ function woodland(trees, material, scene, near = false) {
     }
     const levels = brush ? 2 : 6,
       segs = brush ? 5 : 9;
+    const sort = Math.max(0, KINDS.indexOf(kind.toLowerCase())), own = 16 * Math.floor((Math.abs(x * 3.71 + y * 1.93) % 1) * 16);
     for (let i = 0; i < levels; i++) {
       let u = i / levels,
         base = brush ? u * 0.7 : 0.33 + 0.59 * u;
@@ -177,7 +180,12 @@ function woodland(trees, material, scene, near = false) {
         const left = ring(a, r * (0.7 + rand() * 0.47), base - 0.06 * rand());
         const right = ring(b, r * (0.7 + rand() * 0.47), base - 0.06 * rand());
         const tip = ring((a + b) * 0.5, r * 0.27, base + (brush ? 0.64 : 0.21));
-        face(left, right, tip, m);
+        const rank = Math.floor((Math.abs(a * 5.3 + i * 0.37 + x) % 1) * 255);
+        face(left, right, tip, m, 1 + sort + own, rank);
+        // The twigs that held it, once the crown is thin.
+        const low = Math.max(0, base - 0.16), foot = brush ? 0.02 : 0.034 * (1 - 0.6 * u);
+        for (const end of [left, ring((a + b) / 2, r * 0.9, base + 0.1), right])
+          face(ring(a, w * foot, low), ring(a + 2, w * foot, low), end, 39, 6 + sort + own);
       }
     }
   }
@@ -234,6 +242,8 @@ function planting(rows, material, scene, near = false) {
     for (const [kind, x, y, z, h, turn] of square) {
       const foot = z - 0.18, first = pos.length / 3;
       const look = Math.floor(Math.abs(x * 17 + y * 31)) % 8, vary = Math.abs(x * 3.7 + y * 1.3) % 1;
+      // As trees.look() marks the plants of the bake.
+      const marks = 8 * Math.max(0, KINDS.indexOf(kind.toLowerCase())) + 32 * Math.floor((Math.abs(x * 3.71 + y * 1.93) % 1) * 4);
       if (h > 2.7) {
         const r = Math.min(0.29, h * 0.015), top = foot + h * 0.36;
         for (let j = 0; j < 5; j++) {
@@ -245,7 +255,7 @@ function planting(rows, material, scene, near = false) {
       const planes = h > 9 ? 4 : 3, half = h * (0.5 + 0.1 * vary) * (kind === "Brush" ? 1.2 : 1);
       for (let j = 0; j < planes; j++) {
         const a = turn + (j * Math.PI) / planes, u = Math.cos(a) * half, v = Math.sin(a) * half;
-        const top = foot + h * (1 - 0.05 * j), m = 53, ao = (look + 3 * j) % 8;
+        const top = foot + h * (1 - 0.05 * j), m = 53, ao = ((look + 3 * j) % 8) + marks;
         const p = point(x - u, y - v, foot, m, 0, 0, ao);
         point(x + u, y + v, foot, m, 255, 0, ao);
         point(x + u, y + v, top, m, 255, 255, ao);
@@ -350,6 +360,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
       seaPass: { value: 0 },
       pine: { value: null },
       hardwood: { value: null },
+      boughs: { value: null },
       reflection: { value: null },
       reflectionVP: { value: new T.Matrix4() },
       seaTime: { value: 0 },
@@ -397,7 +408,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   material.shade = new T.ShaderMaterial({ name: "Town shadows", vertexShader: vertex, fragmentShader: cast, uniforms: material.uniforms, side: T.DoubleSide, colorWrite: false });
   const shadows = caster(scene, light, software);
   // Changes with whatever may cast a shadow: the tiles, the later town and the date.
-  const standingNow = () => scene.children.reduce((sum, m) => sum + (m.visible ? m.id * 7 + m.children.length : 0), 0) + ":" + when.now;
+  const standingNow = () => scene.children.reduce((sum, m) => sum + (m.visible ? m.id * 7 + m.children.length : 0), 0) + ":" + when.now + ":" + season.uniforms.season.value.y;
   let shared = false;
   function renderWorld(eye) {
     // Three.js blends the samples of the edges at the end of every pass. Only the last needs it.

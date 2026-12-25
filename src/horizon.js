@@ -7,6 +7,7 @@ import { clearing, cut, ditch, levelled, ROT, trench } from "./clearing.js";
 import { beam, headlamp } from "./headlamp.js";
 import { light, lightGLSL } from "./daylight.js";
 import { lakeAt, lakes } from "./lakes.js";
+import { KINDS, cardGLSL } from "./season.js";
 import { sunTrail, sunTrailGLSL } from "./sunTrail.js";
 import { outland, rim, stitch, unpackRelief } from "./outland.js";
 // World-space backdrop. The distance pass has its own depth buffer range so
@@ -161,7 +162,11 @@ const tame = openedGLSL + `
 vec3 turf(vec2 at,float light){
   float patches=noise(at*.31)+.48*noise(at*1.41)-.74;
   float straw=smoothstep(.2,.94,noise(at*vec2(3.7,1.54))*.46+.54*noise(at*.83)+patches*.3);
-  return mix(vec3(.016,.038,.042),vec3(.168,.17,.125),straw)*(.8+.5*light);
+  // The colours here are those of the screen, and nothing greys them later as dried() does
+  // in the town.
+  vec3 now=sward(straw);
+  if(season.y>0.)now=mix(vec3(dot(now,vec3(.3,.6,.1))),now,.4);
+  return mix(vec3(.016,.038,.042),vec3(.168,.17,.125),straw)*(.8+.5*light)*pow(now,vec3(1./2.4));
 }
 // The light of clearLight() on a colour of the relief, which is one of the screen and still
 // goes through the mist. The town and the land around it then brighten together.
@@ -179,7 +184,7 @@ vec3 settled(vec3 col,vec3 p,float h,float light,float tuftAt){
   float tuft=tuftAt*.6+noise(p.xz*.83)*.4;
   // Undergrowth between the trees and on the bluff, like the ground of the town.
   float rim=min(min(st.x,1.-st.x),1.-st.y);
-  vec3 scrub=mix(vec3(.046,.052,.036),vec3(.112,.113,.07),tuft)*(.8+.5*light);
+  vec3 scrub=mix(vec3(.046,.052,.036),vec3(.112,.113,.07),tuft)*(.8+.5*light)*pow(thicket(tuft),vec3(1./2.4));
   // Between the trees the turf of the town goes on past its edge and fades out.
   float past=max(max(at.x-155.,at.y-700.),max(-944.-at.y,-325.-at.x));
   vec3 grass=turf(at,light);
@@ -221,7 +226,8 @@ vec3 wild(vec3 p){
     float forest=.74*texture1+.26*texture2;
     float tuftAt=noise(p.xz*.17);
     vec3 col=vec3(.075,.102,.142)*(.45+1.03*forest+.42*light);
-    col+=vec3(.115,.101,.058)*smoothstep(.61,.87,texture2)*exp(-d*.0004);
+    // The hardwoods among the firs.
+    col+=vec3(.115,.101,.058)*thicket(texture1)*smoothstep(.61,.87,texture2)*exp(-d*.0004);
     col=mix(vec3(.284,.261,.253)*(.44+.68*texture1),col,smoothstep(.7,5.3,h));
     col=tame(col,p,h,light,tuftAt);
     // Bare clay where the sea cuts into the land.
@@ -240,13 +246,30 @@ vec3 wild(vec3 p){
 // Single vertical cards keep the visible canopy attached to the slope.
 // Irregular crowns for the volunteer hardwoods and fruit trees. Alpha keeps
 // holes through to the roofs. Luminance stores the light on a spray of leaves.
-function hardwoodAtlas() {
-  const c = document.createElement("canvas");
-  c.width = 2048;
-  c.height = 256;
+// The boughs of the same crowns, bare and with their twigs, are a second atlas of twice the
+// size. Whatever draws them must take its chances from the same seed in the same order.
+const hardwoodAtlas = () => crowns(false), boughAtlas = () => crowns(true);
+function crowns(bare) {
+  const c = document.createElement("canvas"), size = bare ? 2 : 1;
+  c.width = 2048 * size;
+  c.height = 256 * size;
   const g = c.getContext("2d");
+  g.scale(size, size);
   let seed = 7168;
   const r = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  let bud = 2718;
+  const chance = () => (bud = (Math.imul(bud, 1664525) + 1013904223) >>> 0) / 4294967296;
+  // What the leaves hide in May: twigs on the end of every bough.
+  function twig(x, y, b, h, n) {
+    const u = x + Math.sin(b) * h, v = y - Math.cos(b) * h;
+    g.strokeStyle = grey(Math.floor(70 + 90 * chance()));
+    g.lineWidth = 0.55 + 0.25 * n;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.quadraticCurveTo((x + u) / 2 + h * (chance() - 0.5) * 0.3, (y + v) / 2, u, v);
+    g.stroke();
+    if (n) for (const s of [-1, 0, 1]) if (s || chance() < 0.6) twig(u, v, b * 0.9 + s * (0.3 + 0.5 * chance()), h * (0.6 + 0.3 * chance()), n - 1);
+  }
   const grey = (a) => "rgb(" + [a, a, a].join(",") + ")";
   for (let k = 0; k < 8; k++) {
     g.save();
@@ -255,8 +278,8 @@ function hardwoodAtlas() {
     function fork(x, y, b, h, w, n) {
       const u = x + Math.sin(b) * h,
         v = y - Math.cos(b) * h;
-      g.strokeStyle = grey(21 + 9 * n);
-      g.lineWidth = w;
+      g.strokeStyle = grey(bare ? 60 + 12 * n : 21 + 9 * n);
+      g.lineWidth = bare ? Math.max(0.9, w) : w;
       g.lineCap = "round";
       g.beginPath();
       g.moveTo(x, y);
@@ -265,6 +288,7 @@ function hardwoodAtlas() {
       g.stroke();
       if (n === 0) {
         branches.push([u, v]);
+        if (bare && v < 200) twig(u, v, b, 10 + 6 * chance(), 1);
         return;
       }
       for (const s of [-1, 1])
@@ -291,7 +315,7 @@ function hardwoodAtlas() {
           g.moveTo(u + 1.9, v);
           g.ellipse(u, v, 1.9 + r() * 1.5, 1 + r() * 1.3, t, 0, 6.284);
         }
-        g.fill();
+        if (!bare) g.fill();
       }
     }
     g.restore();
@@ -364,6 +388,14 @@ function addGrove(scene, material, items, stock, kinds) {
   );
   g.setIndex([0, 1, 2, 0, 2, 3]);
   g.setAttribute("root", new T.InstancedBufferAttribute(new Float32Array(items), 4));
+  // Which calendar of season.js a hardwood keeps, and its own time within that.
+  const sort = new Float32Array(items.length / 2);
+  for (let i = 0; i < items.length; i += 4) {
+    // The same as in planting(), so that no tree changes as one comes near.
+    const own = Math.floor((Math.abs(items[i] * 3.71 - items[i + 2] * 1.93) % 1) * 4) / 3;
+    sort.set([Math.max(0, KINDS.indexOf(kinds?.[i / 4][0].toLowerCase())), own], i / 2);
+  }
+  g.setAttribute("sort", new T.InstancedBufferAttribute(sort, 2));
   felling.cards(g, items);
   g.instanceCount = items.length / 4;
   g.boundingBox = new T.Box3();
@@ -615,15 +647,17 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   });
   world.pine.value = forestAtlas();
   world.hardwood.value = hardwoodAtlas();
+  world.boughs.value = boughAtlas();
   // Around the eye the cards give way to solid trees, west, south, east and north of
   // them. scene.js builds those from the stock.
   const stand = { value: new T.Vector4() }, stock = [];
   const trees = new T.ShaderMaterial({
-    uniforms: { pine: world.pine, brush: world.hardwood, stand, year: lives.uniforms.year, ...light },
+    uniforms: { pine: world.pine, brush: world.hardwood, boughs: world.boughs, stand, year: lives.uniforms.year, ...light },
     side: T.DoubleSide,
-    vertexShader: `uniform vec4 stand;uniform float year;attribute float end;attribute vec4 root;varying vec2 st;varying vec3 p;varying float tone; varying float shrub;
+    vertexShader: `uniform vec4 stand;uniform float year;attribute float end;attribute vec4 root;attribute vec2 sort;varying vec2 st;varying vec2 plant;varying vec3 p;varying float tone; varying float shrub;
   void main(){
     shrub=1.-step(5.76,root.w);
+    plant=sort;
     float k=fract(root.w*49.64);
     float u=position.x+.5;
     st=vec2((floor(k*8.)+u)*.125,position.y);
@@ -645,8 +679,10 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     }else if(root.x>=stand.x&&-root.z>=stand.y&&root.x<stand.z&&-root.z<stand.w)gl_Position=vec4(2.,2.,2.,1.);
   }`,
     fragmentShader:
+      grain +
       air +
-      `uniform sampler2D pine,brush;varying vec2 st;varying vec3 p;varying float tone; varying float shrub;
+      cardGLSL +
+      `uniform sampler2D pine,brush;varying vec2 plant;varying vec2 st;varying vec3 p;varying float tone; varying float shrub;
   // A card has no sides. Its crown counts as round, so that one half of it takes the light.
   vec3 leafy(vec3 col,vec3 p,vec2 st){
     vec3 to=normalize(cameraPosition-p),side=normalize(vec3(to.z,0.,-to.x));
@@ -661,10 +697,20 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
       vec3 wood=st.y>.93?vec3(.2,.185,.17):vec3(.105,.092,.086)*(.45+.55*sqrt(max(0.,1.-side*side/(edge*edge))))*(.7+.4*st.y);
       gl_FragColor=vec4(mist(hourScreen(wood,normalize(vec3(beamWay.x,.7,beamWay.z)),1.),p-cameraPosition,p.y+54.65),1.);return;
     }
-    vec4 sampleTree=shrub>.5?texture2D(brush,st):texture2D(pine,st);
+    vec4 sampleTree,time=vec4(1.,0.,0.,0.);
+    int kind=int(plant.x+.5);
+    float spray=1.;
+    if(shrub>.5){time=phase(kind,plant.y);spray=cardLeaf(brush,st,time,plant.y,sampleTree);}
+    else sampleTree=texture2D(pine,st);
     float a=sampleTree.a;
     if(a<.34)discard;
     vec3 crown=(vec3(.064,.092,.125)+shrub*sampleTree.r*vec3(.098,.104,.07))*tone;
+    if(shrub>.5&&season.y>0.){
+      // By as much as the leaf of the near trees changes, on the screen.
+      const vec3 MAY=vec3(.031,.039,.028);
+      if(spray<.5)crown=(vec3(.115,.118,.137)+.1*sampleTree.r)*tone;
+      else crown*=pow((spray>1.5?BLOSSOM:leafColour(MAY,kind,plant.y,time,sampleTree.r))/MAY,vec3(1./2.4));
+    }
     if(other>0.)crown=leafy(crown,p,st);
     gl_FragColor=vec4(mist(crown,p-cameraPosition,p.y+54.65),1.);
   }`,
@@ -698,7 +744,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   }));
   for (const [cell, items] of Object.entries(groves)) {
     addGrove(scene, trees, items, stock, names[cell]);
-    addGrove(near, trees, items);
+    addGrove(near, trees, items, null, names[cell]);
   }
   const hills = relief(shore, scene, terrain, trees, true, patch.bounds, city, stock);
   relief(ranges, scene, terrain, trees, false);
