@@ -170,13 +170,14 @@ export function culled(scene, { walls = null, afoot = () => false, mirror = () =
   };
 }
 const WHOLE = new Set(["Woodland", "Plants", "Hidden by hills", "Sound", "Ranges", "Fir cover", "Lake Union"]);
-// Splits all that is large in a scene. The hills that only hide have no dates.
-export function splitLarge(root) {
+// Splits all that is large in a scene, one mesh after another for
+// spare.js. The hills that only hide have no dates.
+export function* splitLarge(root) {
   const large = [];
   root.traverse((m) => {
     if (m.isMesh && !m.geometry.isInstancedBufferGeometry && m.geometry.index?.count / 3 > 1.6 * MOST) large.push(m);
   });
-  for (const m of large) split(m, { owners: m.name !== "Hidden by hills" });
+  for (const m of large) split(m, { owners: m.name !== "Hidden by hills" }), yield;
   // Smaller ones stay whole, and only go when they are hidden.
   root.traverse((m) => {
     if (!m.isMesh || !m.frustumCulled || m.userData.cull || m.boundingSphere || !WHOLE.has(m.name)) return;

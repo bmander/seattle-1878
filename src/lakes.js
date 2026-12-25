@@ -1,15 +1,15 @@
 import * as T from "three";
-import { inside } from "./outskirts.js";
+import { within } from "./outskirts.js";
 
 // The lakes behind the town, from grades.json. farfield.py lays the ground
 // under the water inside each shore and over it outside.
 export function lakeAt(waters = []) {
   const near = waters.map((water) => {
     const xs = water.shore.map((p) => p[0]), ys = water.shore.map((p) => p[1]);
-    return [water, Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    return [water, Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys), within(water.shore)];
   });
   return (x, y) =>
-    near.find(([water, l, r, b, t]) => x >= l && x <= r && y >= b && y <= t && inside(x, y, water.shore))?.[0] ?? null;
+    near.find(([, l, r, b, t, within]) => x >= l && x <= r && y >= b && y <= t && within(x, y))?.[0] ?? null;
 }
 
 // The water lies over every square of the relief that has a corner in the lake.

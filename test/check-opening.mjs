@@ -8,7 +8,7 @@ import { threshold } from "../src/places.js";
 import { FIRE, FIRST, LAST, START } from "../src/years.js";
 import { tick, TICKS } from "../src/opening/grids.js";
 import { unpack } from "../src/opening/town.js";
-import { above, down, facing, matrix } from "../src/opening/views.js";
+import { above, down, facing, matrix, poster, POSTER } from "../src/opening/views.js";
 
 const packed = readFileSync("dist/opening/town.gz");
 assert(packed.length < 200e3, `The model of the opening is small enough to come first: ${packed.length} bytes`);
@@ -35,6 +35,24 @@ for (const [, file, size] of rows) {
   assert.equal(+size, real, "The size of " + file);
 }
 assert(html.indexOf('id="opening"') < html.indexOf('<script id="viewer"'), "The opening comes before the viewer");
+assert(html.indexOf("globalThis.overture=") < html.indexOf('class="hud"'), "A slow page shows the opening before the controls of the walk");
+
+// The first picture is within the page, and style.css lays it where the canvas draws the same.
+const inline = html.match(/id="openingPoster" src="data:image\/webp;base64,([^"]+)"/);
+assert(inline, "The first picture is in the page");
+assert(inline[1].length < 48e3, `It is small enough to wait for: ${inline[1].length} characters`);
+{
+  const css = readFileSync("src/style.css", "utf8"), styles = [...css.matchAll(/#openingPoster \{([^}]+)\}/g)].map(([, body]) => body);
+  const percent = (body, name) => +body.match(new RegExp(`\\b${name}: (-?[\\d.]+)`))[1] / 100;
+  for (const [[w, h], body] of [[[1280, 800], styles[0]], [[390, 844], styles[1]]]) {
+    const [left, right, bottom, top] = above(w, h, 0).edges, { edges: [west, east, south, north] } = poster();
+    const tall = top - bottom, near = (a, b) => assert(Math.abs(a - b) < 2e-4, `${w} × ${h}: ${a} is not ${b}`);
+    near(percent(body, "height"), (north - south) / tall);
+    near(percent(body, "top"), (top - north) / tall);
+    assert(west <= left && east >= right, "It fills the screen");
+  }
+  assert(POSTER.side > 21 / 9, "Also a very wide one");
+}
 
 // Where a point of the map is on the screen, from -1 to 1.
 const project = (view, [x, y, z]) => {

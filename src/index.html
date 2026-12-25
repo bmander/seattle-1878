@@ -1,8 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Seattle, 1856 to 1893 · A town to walk through</title><link rel="icon" href="data:,"><style>/*CSS*/</style></head>
+<title>Seattle, 1856 to 1893 · A town to walk through</title><link rel="icon" href="data:,"><link rel="preload" href="serif.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="sans.woff2" as="font" type="font/woff2" crossorigin><style>/*CSS*/</style></head>
 <body>
 <main><canvas id="world" aria-label="Walk through Seattle"></canvas>
+<section id="opening" aria-label="The town grows while the walk loads" hidden>
+<img id="openingPoster" src="/*POSTER*/" alt="" draggable="false">
+<div class="openingHead"><h1>Seattle</h1><strong id="openingYear">1856</strong><p id="openingCount">&nbsp;</p><p id="openingEvent">A sawmill and a few houses on Elliott Bay</p></div>
+<div class="openingFoot"><p>A town you can walk through, year by year, rebuilt from photographs, maps and prints</p>
+<div class="openingYears"><div><b id="openingDate">1856</b><small id="openingShare">Loading</small></div>
+<div id="openingRail" role="progressbar" aria-label="Loading the walk" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><u></u><div id="openingMarks" aria-hidden="true"></div></div></div></div>
+</section>
+<script>/*OPENING*/</script>
 <div id="activeFits"></div>
 <div id="buildingPins"></div>
 <aside id="building" aria-labelledby="buildingName" hidden></aside>
@@ -47,13 +55,6 @@
 <div id="cabWord" role="status" hidden></div>
 <section id="cabWreck" role="alert" hidden></section>
 <section id="cab" aria-label="Controls within reach" hidden></section>
-<section id="opening" aria-label="The town grows while the walk loads" hidden>
-<div class="openingHead"><h1>Seattle</h1><strong id="openingYear">1856</strong><p id="openingCount"></p><p id="openingEvent"></p></div>
-<div class="openingFoot"><p>A town you can walk through, year by year, rebuilt from photographs, maps and prints</p>
-<div class="openingYears"><div><b id="openingDate">1856</b><small id="openingShare">Loading</small></div>
-<div id="openingRail" role="progressbar" aria-label="Loading the walk" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><u></u><div id="openingMarks" aria-hidden="true"></div></div></div></div>
-</section>
-<script>/*OPENING*/</script>
 <div id="loading" hidden>Preparing the grounds…</div>
 <button id="show" hidden>Show controls</button>
 <div id="alignment" hidden><img id="original" hidden decoding="async" draggable="false"><div id="roofGuide" hidden><span>North gable</span><span>Long roof</span></div><div id="stackGuide" hidden><span>Projected chimney · estimate</span></div><div id="groveSpan" hidden><span>Plummer home · estimated</span></div><svg id="outline" preserveAspectRatio="none" hidden aria-hidden="true"><path/><path/></svg><svg id="hint" preserveAspectRatio="none" hidden aria-hidden="true"><path/><path/></svg><div id="pins" hidden></div><div id="rule" hidden></div><div id="outlineName" hidden></div><div id="walkPin" hidden><span>You are here</span></div><div id="hintName" role="status" hidden></div><p id="askHint">Click a building to read about it</p></div>

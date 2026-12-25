@@ -32,10 +32,16 @@ function onto({ cam, axes, tall }, w, h, up, wider) {
   return { cam, axes, edges: [-x, x, -y * (1 + up), y * (1 - up)] };
 }
 // A narrow screen shows more sky and bay, with the town above the line of the years.
-const UP = (w, h) => (w < h ? 0.18 : 0), WIDER = (w, h) => (w < h ? 1.35 : 1);
+const LIFT = 0.18, WIDE = 1.35, UP = (w, h) => (w < h ? LIFT : 0), WIDER = (w, h) => (w < h ? WIDE : 1);
 
 // 0 is close on the wharves, 1 the whole town.
 export const above = (w, h, grown) => onto(between(FIRST, WHOLE, ease(clamp(grown))), w, h, UP(w, h), WIDER(w, h));
+
+// The first of these pictures for every screen in one, which poster.mjs draws. Screens only
+// differ in how much they show around the same middle. Its sides are in halves of the height
+// that a wide screen sees, and style.css lays it under the canvas by them.
+export const POSTER = { side: 2.35, up: WIDE * (1 - LIFT), down: WIDE * (1 + LIFT) };
+export const poster = () => ({ ...FIRST, edges: [-POSTER.side, POSTER.side, -POSTER.down, POSTER.up].map((v) => v * FIRST.tall) });
 
 // From there down to a view in a street, as t goes from 0 to 1: first to a point above it,
 // then straight down, where no block is in the way.

@@ -13,6 +13,7 @@ import { nearestCorner, region } from "../src/placeName.js";
 import { nearRelief } from "../src/horizon.js";
 import { beacon } from "../src/beacon.js";
 import { lakeAt } from "../src/lakes.js";
+import { gap as offLine, growth, inside, within } from "../src/outskirts.js";
 import { outland, stitch } from "../src/outland.js";
 import { decode } from "../src/scene.js";
 import { Surfaces, measure, extras } from "./standing.mjs";
@@ -752,6 +753,23 @@ for (const [kind, x, y] of map.foliage)
   assert.equal(new Set(corners.map((c) => c.name)).size, corners.length);
   for (const { name, at: [x, y] } of corners) assert.deepEqual(nearestCorner({ x, y }), { way: "Near", name });
   console.log("Verified", corners.length, "street corners");
+  // The relief asks for the forest and the lakes by squares and bands. That gives what a look
+  // at every lot, road and shore gives.
+  {
+    const { roads, cleared } = map.outskirts, lots = map.inventory.filter((s) => s.parts).flatMap((s) => s.parts), grows = growth(map.outskirts, lots);
+    const slowly = (x, y) => lots.some(([a, b, w, d]) => Math.abs(a - x) < w / 2 + 12 && Math.abs(b - y) < d / 2 + 12) ||
+      roads.some((r) => r.points.some((p, i) => i && offLine(x, y, r.points[i - 1], p) < 9)) ? 0 : cleared.some((ring) => inside(x, y, ring)) ? 0.1 : 1;
+    const rings = [...cleared, ...map.lakes.map((l) => l.shore)].map((ring) => [ring, within(ring)]), met = new Set();
+    // Even steps across the town, and the corners of the rings, where the bands could err.
+    const spots = Array.from({ length: 6000 }, (_, i) => [-1500 + ((i * 0.6180339887) % 1) * 2600, -1100 + (i / 6000) * 3000]).concat(rings.flatMap(([ring]) => ring));
+    for (const [x, y] of spots) {
+      const free = grows(x, y);
+      met.add(free);
+      assert.equal(free, slowly(x, y), `The forest at ${x}, ${y}`);
+      for (const [ring, holds] of rings) assert.equal(holds(x, y), inside(x, y, ring), `A ring at ${x}, ${y}`);
+    }
+    assert.equal(met.size, 3, "Tracks, clearings and woods");
+  }
   // The coal railway ends at Lake Union. One can stand on the shore and not in the water.
   {
     const union = map.lakes.find((l) => l.name === "Lake Union"), at = lakeAt(map.lakes);
