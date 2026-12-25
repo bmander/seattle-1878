@@ -72,6 +72,9 @@ def recaption():
             out.append(q)
             continue
         c = captions[q['letter']]
+        if 'drop' in c:
+            # Marks left out, each with its reason: the number of the point, and why.
+            q = q | dict(marks=[m for m in q['marks'] if str(m['i']) not in c['drop']])
         if 'pose' in c:
             q = placed(q, c['pose'])
         if 'lift' not in c:

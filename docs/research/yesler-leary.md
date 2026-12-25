@@ -20,7 +20,7 @@
 
 `data/chronology/cameras.json` has the reasons for the years. The print or the catalogue says something else, or less, for four of them:
 
-* EA has "the day before the fire" on its back. The east end of the Occidental Hotel still has its scaffolds, so it is about 1887. Paul Dorpat showed this.
+* EA has "the day before the fire" on its back. The east end of the Occidental Hotel still has its scaffolds, so it is not of 1889. Paul Dorpat showed this and has about 1887. CC, of the winter of 1887 to 1888, still has the shorter hotel, so EA is put in early 1888.
 * EC has 1888 lettered on it. The cable cars on Front Street ran from March 1889.
 * ED is of February 1884 in the library and of the winter of 1884 to 1885 in the album. The hotel is finished in it, which favours the album.
 * DU is of 1883 to 1889 in the library. The sign on the wall of the walk is the one of DV, and the building looks new.
