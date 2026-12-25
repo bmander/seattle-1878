@@ -72,6 +72,8 @@ The heights on Front Street now agree with the 40 and 56 feet of the map.
 
 **From CA.** The Ocean House, later the St. Elmo Hotel, was not yet there in the late summer of 1882. Only low sheds and loose timber are at its place. The map of 1884 has it, so it is put in 1883.
 
+**From CO.** [Judkins's panorama of the autumn of 1884](judkins-panorama.md) has the depot already, with a white north part and a grey south part. It is far off there, so the shape follows CC and the year follows CO. CO also shows the north wall of the Marshall Block white. Its place would be 2 m farther east by CO. CC meets the map to 0.7 px, so the map is kept.
+
 ## What is guessed
 
 - The years in which the wharf, the hoist and the siding were built. Only the map and CC bound them.

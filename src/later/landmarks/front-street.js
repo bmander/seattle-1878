@@ -94,6 +94,11 @@ const HOUSES = {
     kit.parapet(ring, top + 0.2, 0.7, "brick/pinkbrick", { cap: "sandstone" });
     peak(kit, a, b, l / 2, 4.7, top + 0.75, 4.1, "brick/pinkbrick", stone, { blind: true });
     piers(kit, a, b, [0.45, edges[1], edges[2], l - 0.45], top + 0.4, top + 2.3, { wide: 0.7, skin: "brick/pinkbrick", cap: stone });
+    // The end of a painted sign along the north wall, in CO and CP. The name cannot be read.
+    kit.fine(() => {
+      const c = ring[2], w = span(b, c);
+      kit.letters("& CO. CLOTHIERS", along(b, c, w - 14.6, 0.08), along(b, c, w - 0.6, 0.08), top - 0.75, 1.35, { ink: "white", board: "black" });
+    });
     // The banking house: a wide arched window between two arched doors.
     kit.fine(() => {
       const p = kit.onWall(a, b);

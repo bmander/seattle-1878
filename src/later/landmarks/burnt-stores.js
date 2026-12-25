@@ -2,9 +2,9 @@
 // Voss with the Golden Rule Bazaar, and the wing of Schwabacher's store on Mill Street.
 //
 // From the maps of 1884 and 1888: outlines, storeys, heights. The front of the bazaar
-// comes from a photograph. The front of Schwabacher's wing is a guess after what the
-// newspaper of 8 July 1883 says of it: stone below, three floors and a high basement, five
-// piers.
+// comes from a photograph. CO shows the front of Schwabacher's wing from far away, with
+// five tall windows on a floor, and its white west wall. The rest of that front follows the
+// newspaper of 8 July 1883: stone below, three floors and a high basement, five piers.
 import { register } from "./index.js";
 import { along, front, outline, piers, span } from "./burnt-parts.js";
 
@@ -56,8 +56,10 @@ register("golden-rule", (kit, record, plan) => {
 register("schwabacher-mill", (kit, record, plan) => {
   const ring = outline(plan), [a, b] = ring, l = span(a, b), low = 5.3, each = 5.1, top = low + 2 * each + 0.6;
   const face = kit.facade({ on: "brick", paint: "brick", trim: "sandstone", window: "brickpair", lit: 0.3 });
-  front(kit, a, b, { floors: [low, each, each + 0.6], face, piers: 0.85, out: 0.28, pier: "ashlar/sandstone", parts: [1, 1, 1, 1].map(() => ({ wide: 1, up: ["lintelpair", "brickpair"], low: "shop" })), shop: { paint: "bottle", trim: "bottle" } });
-  back(kit, ring, top, { storeys: 3, low });
+  front(kit, a, b, { floors: [low, each, each + 0.6], face, piers: 0.85, out: 0.28, pier: "ashlar/sandstone", parts: [1, 1, 1, 1, 1].map(() => ({ wide: 1, up: ["lintel", "brick"], low: "shop" })), shop: { paint: "bottle", trim: "bottle" } });
+  back(kit, ring, top, { storeys: 3, low, skip: [1] });
+  // The west wall is white and blank, in CO and CP.
+  kit.wall(b, ring[2], top + 0.9, kit.facade({ on: "plain", paint: "white", trim: "white", window: "none", bays: 0 }));
   kit.cornice([a, b], top - 0.6, { high: 1.25, out: 0.75, skin: "sandstone", every: 0.7, closed: false });
   kit.parapet([a, b], top + 0.6, 0.8, "brick/brick", { cap: "sandstone", closed: false });
   kit.pediment(along(a, b, l / 2 - 2.6, 0.1), along(a, b, l / 2 + 2.6, 0.1), top + 1.4, 1.2, { skin: "sandstone", out: 0.35 });

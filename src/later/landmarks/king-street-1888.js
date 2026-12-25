@@ -437,7 +437,8 @@ register("marshall-block-1888", (kit, record, { q }) => {
   // roofs of Main Street: a painted sign, a plain cornice and small windows under the roof.
   const { w, d } = q, high = record.wall, [a, b, c, e] = ring(q), f = kit.facade({ on: "brick", paint: "brick", trim: "sandstone", storeys: 2, first: 5.4, bays: 6, window: "arch", lit: 0.4 }), plain = kit.facade({ on: "brick", paint: "brick", trim: "brick", storeys: 2, first: 5.4, bays: 0 });
   kit.wall(a, b, high, { ...f, ground: "shop" });
-  for (const [g, h] of [[b, c], [c, e], [e, a]]) kit.wall(g, h, high, plain);
+  kit.wall(b, c, high, { ...plain, paint: "white" }); // CO, from the north
+  for (const [g, h] of [[c, e], [e, a]]) kit.wall(g, h, high, plain);
   kit.flat([a, b, c, e], high - 0.5, "tarroof/tar");
   kit.parapet([a, b, c, e], high - 0.5, 0.5, "brick/brick", { cap: "brown", thick: 0.3 });
   kit.cornice([a, b], high, { high: 0.9, out: 0.5, skin: "sandstone", closed: false });
