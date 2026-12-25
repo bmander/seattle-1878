@@ -46,6 +46,15 @@ function blendLens(camera,from,f) {
   for (const k of [8,9]) b[k]=a[k]+(b[k]-a[k])*f;
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 }
+// Takes a flight on by one frame of so many milliseconds. A late frame counts as a short one:
+// the click before a hop and the first picture of a new place take long, and by the clock
+// most of the way would be over before anybody saw it. Returns true at the end.
+const LATEST = 34;
+export function onward(flight, ms, most = LATEST) {
+  // The first picture is still that of where it begins.
+  flight.t = flight.t === null ? 0 : Math.min(1, flight.t + Math.min(ms, most) / flight.duration);
+  return flight.t === 1;
+}
 export function travel(camera,{from,t,rise:arc}) {
   const f = t*t*(3-2*t);
   const rise = arc ?? Math.min(23, camera.position.distanceTo(from.position)*.15);

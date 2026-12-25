@@ -2,6 +2,22 @@
 import assert from "node:assert/strict";
 import { pacer, SHARES } from "../src/pace.js";
 import { stopwatch } from "../src/stopwatch.js";
+import { onward } from "../src/survey/photoGeometry.js";
+
+// A hop shows the whole of its way, however long the click and the first picture took.
+{
+  const fly = (gaps, most) => {
+    const flight = { t: null, duration: 324 }, way = [];
+    for (let i = 0, end = false; !end; i++) end = onward(flight, gaps[i] ?? 1000 / 60, most), way.push(flight.t);
+    return way;
+  };
+  assert.equal(fly([]).length, 21, "A fast machine takes the time of the hop");
+  const late = fly([500, 180, 60]);
+  assert.equal(late[0], 0, "It begins where one stands");
+  assert(late.every((t, i) => !i || t - late[i - 1] < 0.11), "No late frame leaps ahead");
+  assert.equal(late.at(-1), 1);
+  assert.equal(fly([500, 500], Infinity).length, 2, "Without a graphics card it goes by the clock");
+}
 
 const LAST = SHARES.length - 1;
 // A machine takes some milliseconds for the picture and some for all else, and its screen
