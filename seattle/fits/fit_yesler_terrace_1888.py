@@ -2,6 +2,7 @@
 
     python3 -m seattle.fits.fit_yesler_terrace_1888             prints cameras, houses and errors
     python3 -m seattle.fits.fit_yesler_terrace_1888 --write     puts both poses into the captions too
+    python3 -m seattle.fits.fit_yesler_terrace_1888 check       fits without a part of the picks
 
 CM (winter of 1888) and CE (1885 or 1886) stood 12 m apart and share most of their houses. Viewfinder
 fitted them to marks that lie 100 m away or more. Here the corners of the houses in front are added.
@@ -12,7 +13,8 @@ map and are solved with the cameras.
 CZ, which looks down on James Street from the other side, takes part with the corners that
 fit_courthouse.py has for it. They are measured on the map of 1893, which has a shift too.
 
-Picks marked `check` stay out of the fit. Errors are pixels of a scan 1400 wide.
+`check` instead leaves out every sixth pick in turn, fits the rest, and prints how far off the ones left out fall.
+Errors are pixels of a scan 1400 wide.
 """
 from concurrent.futures import ProcessPoolExecutor
 import json
@@ -293,7 +295,7 @@ def main(write):
     miss = scaled(fit, PICKS, fit.misses(parts, PICKS))
     for p, e in zip(PICKS, miss):
         if '-v' in sys.argv or np.nanmax(abs(e)) > 4:
-            print(f'{p[0]} {p[1]:24}{p[2]:>4}{p[3]:>4} {p[4]:6}{e.round(1)} {"check" if p[7:] else ""}')
+            print(f'{p[0]} {p[1]:24}{p[2]:>4}{p[3]:>4} {p[4]:6}{e.round(1)}')
     for k, (names, xyz, seen, _) in fit.marks.items():
         e = (seen_by(parts[0][k], fit.size[k], xyz)-seen)*1400/fit.size[k][0]
         print(k, 'marks', '; '.join(f'{n} {a.round(1)}' for n, a in zip(names, e)))
