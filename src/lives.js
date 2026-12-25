@@ -1,4 +1,5 @@
 import * as T from "three";
+import { opened } from "./first/woods.js";
 import { LAST, span, when } from "./time.js";
 
 // Every vertex of the town carries the number of its owner: a building, a fence, a
@@ -38,6 +39,16 @@ export function runs(packed = []) {
 }
 export const thingSpan = ([start, end]) => [start ?? -Infinity, end === null || end >= LAST ? Infinity : end];
 
+// Yards, fences and planted trees of the town of 1878 that have no first year. They came some
+// time after the forest was cut there, and the town grew little before 1865. Guesses. A trunk
+// is drawn as part of its yard and comes with its tree.
+const town = ([x, y]) => (x > -342 && x < 265 && y > -940 && y < 740) || (x > -560 && x <= -342 && y > -940 && y < -590);
+function settled(id, { at, life = [null, null] }, trunk) {
+  if (!at || !/^(yard|fence|tree)@/.test(id) || !town(at) || !(life[0] === null || (life[0] < 1860 && trunk(at)))) return thingSpan(life);
+  const [x, y] = at, start = Math.max(1865, opened(x, y) + 1.5) + (Math.abs(x * 7.31 + y * 3.77) % 3);
+  return thingSpan([life[1] === null ? start : Math.min(start, life[1] - 1), life[1]]);
+}
+
 let held = null;
 export const lives = {
   uniforms,
@@ -52,10 +63,12 @@ export const lives = {
     count = ids.length;
     loaded = city;
     grow(Math.ceil(count / WIDE) + 8);
+    const planted = Object.entries(city.things ?? {}).filter(([id]) => id.startsWith("tree@")).map(([, t]) => t.at);
+    const trunk = ([x, y]) => planted.some(([a, b]) => Math.hypot(a - x, b - y) < 3.6);
     for (const [i, id] of ids.entries()) {
       const site = sites.get(id), thing = city.things?.[id];
       if (site?.life) put(i, span(site.life));
-      else if (thing) put(i, thingSpan(thing.life ?? [null, null]));
+      else if (thing) put(i, settled(id, thing, trunk));
     }
   },
   get city() { return loaded; },
@@ -71,6 +84,8 @@ export const lives = {
     }
     return trees.get(key);
   },
+  // The year that is asked for: that of during(), else the date of the walk.
+  get year() { return held ?? when.now; },
   // Asks what stood in one year whatever the date of the walk is.
   during(year, fn) {
     held = year;
@@ -106,7 +121,7 @@ bool standing(float owner){
 
 // Trees fall when a house takes their place or a hill is cleared. Each answer to
 // felling.add() is a year for a spot, or null where the tree stays.
-let falls = [], stands = [];
+let falls = [], stands = [], woods = new Map();
 export const felling = {
   version: 0,
   load(city) {
@@ -114,8 +129,11 @@ export const felling = {
     for (const [i, year] of foliage) cut.set(`${city.foliage[i][1]},${city.foliage[i][2]}`, year);
     for (const [x, y, year] of campus) cut.set(`${x},${y}`, year);
     stands = [];
-    falls = [(x, y) => cut.get(`${x},${y}`)];
+    woods = new Map();
+    falls = [(x, y) => cut.get(`${x},${y}`), (x, y) => woods.get(`${x},${y}`)];
   },
+  // The year for one tree. It has to be told before the tree is drawn.
+  until: (x, y, year) => woods.set(`${x},${y}`, year),
   year: (x, y) => Math.min(EVER, ...falls.map((fn) => fn(x, y) ?? EVER)),
   add(fn) {
     falls.push(fn);

@@ -1,4 +1,4 @@
-# Streets, car lines and cleared land, 1859 to 1893
+# Streets, car lines and cleared land, 1856 to 1893
 
 Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records` checks all files.
 
