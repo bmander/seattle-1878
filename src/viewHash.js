@@ -19,15 +19,16 @@ function halfWidth(pose, aspect) {
 
 // Use the map's geographic coordinates and the photographs' horizontal
 // lens convention. The terrain determines eye height, including on stairs.
-// The date goes with the view unless it is that of the walk.
-export function viewHash(pose, aspect, year = WALK) {
+// The date goes with the view unless it is that of the walk, and the hour unless it is evening.
+export function viewHash(pose, aspect, year = WALK, hour = null) {
   const { x, y, yaw, pitch, zoom } = pose;
   const { lat, lng } = fromScene({ x, y: 0, z: -y });
   const az = euclideanModulo(gridBearing - radToDeg(yaw), 360);
   const fov = radToDeg(2 * Math.atan(halfWidth(pose, aspect) / zoom));
   return `#lat=${lat.toFixed(9)}&lng=${lng.toFixed(9)}&az=${+az.toFixed(3) % 360}` +
     `&alt=${+radToDeg(pitch).toFixed(3)}&fov=${+fov.toFixed(4)}` +
-    (year === WALK ? "" : `&year=${+year.toFixed(2)}`);
+    (year === WALK ? "" : `&year=${+year.toFixed(4)}`) +
+    (hour === null ? "" : `&hour=${+hour.toFixed(2)}`);
 }
 
 const number = (v) => /^-?(?:\d+\.?\d*|\.\d+)$/.test(v) ? Number(v) : NaN;
@@ -42,8 +43,10 @@ export function parseView(hash) {
   const { x, z } = toScene({ lat, lng, alt: 0 });
   const yaw = degToRad(euclideanModulo(gridBearing - az + 180, 360) - 180);
   const view = { x, y: -z, yaw, pitch: degToRad(alt), fov };
-  const year = number(params.get("year"));
-  return year >= FIRST && year <= LAST ? { ...view, year } : view;
+  const year = number(params.get("year")), hour = number(params.get("hour"));
+  if (year >= FIRST && year <= LAST) view.year = year;
+  if (hour >= 0 && hour < 24) view.hour = hour;
+  return view;
 }
 
 export function viewZoom(pose, aspect, fov) {

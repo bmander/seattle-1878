@@ -201,8 +201,11 @@ register("denny-gable-house", (kit, record) => {
   door(kit, ...F, { x: 1.4, w: 1, h: 2.1, light: 0.35, trim, paint: "brown" });
   opening(kit, ...B, { x: 3.4, y: 4.4, w: 0.8, h: 1.4, trim, bars: [2, 2] });
   opening(kit, [2.35, 4.1], [2.35, 7.6], { x: 2, y: 0.65, w: 0.75, h: 1, trim, bars: [2, 1] });
-  kit.veranda([-3.2, -5.8, 3.2, -4.1], { eave: 2.75, rise: 0.3, trim, skin: tin, steps: "front", gap: -2, foot: "boards" });
-  kit.chimney([0, 0.23], high + rise - 0.5, 9.1, { wide: 0.6, deep: 0.6, skin: "plain/white" });
+  // CI looks past this corner and has no porch on the front.
+  kit.steps([-2, -4.1], [0, -1], { wide: 1.3, top: 0, skin: "deck/plank" });
+  // An iron pipe with a wide cap, on the south slope. CI has it dark against the bay.
+  kit.cylinder([-2, 0.23], high + 1.2, 8.85, 0.1, 0.1, { sides: 6, skin: "plain/iron" });
+  kit.cylinder([-2, 0.23], 8.85, 9.15, 0.27, 0.24, { sides: 6, skin: "plain/iron" });
   // The tall flue of the kitchen.
   kit.box([1.2, 5, 2], [1.55, 5.35, 6.3], "plain/weathered");
 });
@@ -210,10 +213,10 @@ register("denny-gable-house", (kit, record) => {
 // The hip house at the bend of Second below, with the bay of two floors on the street. It
 // faces west, u runs south. CO shows its north side from near, CP and CK the bay.
 register("denny-bay-house", (kit, record) => {
-  const trim = record.trim ?? "tan", t = "plain/" + trim, M = [-4.65, -4.7, 4.65, 4.7], high = 7.74, rise = 1.96;
+  const trim = record.trim ?? "tan", t = "plain/" + trim, M = [-4.65, -4.7, 5.45, 4.7], high = 7.74, rise = 1.96;
   const wall = boards(kit, trim, { storeys: 2, first: 3.9 });
   kit.body([
-    box(...M, high, { storeys: 2, roof: "hip", rise, over: 0.8, trim: "white" }),
+    box(...M, high, { storeys: 2, roof: "hip", rise, over: 0.65, trim: "white" }),
     box(-4.65, 4.7, 3, 8.9, 3.75, { roof: "hip", rise: 1.1, over: 0.35, trim: "white" }),
   ], { dress: () => wall });
   const [F, R, B, L] = sides(...M), o = { trim, bars: [2, 2] };
@@ -237,5 +240,7 @@ register("denny-bay-house", (kit, record) => {
   kit.plane([[Y[0] - 0.25, Y[1] - 0.25, 7.2], [Y[2] + 0.25, Y[1] - 0.25, 7.2], [Y[2] + 0.25, Y[3], 7.3], [Y[0] - 0.25, Y[3], 7.3]], tin);
   kit.eaves([[Y[0] - 0.25, Y[3]], [Y[0] - 0.25, Y[1] - 0.25], [Y[2] + 0.25, Y[1] - 0.25], [Y[2] + 0.25, Y[3]]], 7.2, { trim: "white", deep: 0.2, over: 0, closed: false });
   kit.solid(...Y);
+  // The veranda from the bay to the south-west corner, which CI has from near.
+  kit.veranda([0.45, -5.95, 5.45, -4.7], { open: { front: true, right: true }, eave: 2.85, rise: 0.4, trim: "white", posts: 3, steps: "front", gap: 1.6, foot: "boards" });
   for (const [u, v, z] of [[-2.4, 0, 10.2], [-1.2, 4.3, 9.4], [0.6, 4.4, 9.6]]) kit.chimney([u, v], high, z, { wide: 0.5, deep: 0.5, skin: "brick/brick" });
 });

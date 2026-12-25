@@ -160,7 +160,7 @@ export function culled(scene, { walls = null, afoot = () => false, mirror = () =
     // The later ground comes a little toward the eye in depth, see shader.js there.
     frustum.planes[4].constant += 0.01 * camera.far;
     const below = mirror();
-    (through = afoot()), (eye = camera.position);
+    (through = afoot(camera)), (eye = camera.position);
     if (through) walls.look(camera, both, Math.fround(when.now));
     scene.traverseVisible((m) => {
       if (!m.userData.cull) return;

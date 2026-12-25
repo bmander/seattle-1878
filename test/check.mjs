@@ -8,7 +8,7 @@ import { buildingFaces, silhouette, outlines } from "../src/survey/silhouette.js
 import { frustum, photoLens, projectPoint, toWorld } from "../src/survey/photoGeometry.js";
 import {pointTrips,onPoint} from "../src/peninsula.js";
 import { plan as millPlan, stations } from "../src/mill/millPlan.js";
-import { findPlace, landmarks, residences } from "../src/places.js";
+import { findPlace, landmarks, placeNames, residences } from "../src/places.js";
 import { nearestCorner, region } from "../src/placeName.js";
 import { nearRelief } from "../src/horizon.js";
 import { beacon } from "../src/beacon.js";
@@ -255,10 +255,11 @@ function gap(a, b) {
   const surveyed = JSON.parse(fs.readFileSync("public/survey/controls.json","utf8")).photos;
   // BY belongs to the later town. Its marks lie far across the valley and were placed with
   // the old pose, and fit_valley.py brings it into the tower with the houses below it.
+  // CF and CD do too. fit_docks.py solves them from the buildings on the docks.
   const later = JSON.parse(fs.readFileSync("data/later/photographs.json","utf8")).photos;
   for (const [letter,c] of Object.entries(corrections.cameras)) {
     const free = ["AN","AS","I"].includes(letter);
-    assert((scans[letter] || letter==="BY") && c.move.length===3 && c.turn.length===3, letter);
+    assert((scans[letter] || ["BY","CD","CF"].includes(letter)) && c.move.length===3 && c.turn.length===3, letter);
     assert(Math.hypot(...c.move)<(free ? 30 : 10) && Math.hypot(...c.turn)<(free ? .2 : .02), letter+" moved too far");
     assert(Math.abs(c.lens)<(free ? .5 : .06), letter+" changed its lens");
     assert(c.controls[1]<c.controls[0]+(letter==="BY" ? 3 : 1.2), letter+" left its surveyed points");
@@ -1625,7 +1626,7 @@ console.log(map.north.count, "Union Street buildings, both gates and yard access
 // open ground and have clear legs both ways along its way there on foot.
 {
   const named = new Set([
-    ...fs.readFileSync("src/index.html","utf8").matchAll(/data-place="(\w+)"/g),
+    ...placeNames.map((row) => [, row[0]]),
     ...["README.md", ...fs.readdirSync("docs",{recursive:true}).filter(f=>f.endsWith(".md")).map(f=>"docs/"+f)]
       .flatMap(f => [...fs.readFileSync(f,"utf8").matchAll(/[?&]place=(\w+)/g)]),
   ].map(m => m[1]));

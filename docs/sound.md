@@ -1,6 +1,6 @@
 # A still evening on May 1, 1878
 
-The evening sounds are on by default. Browsers hold them back until your first click, tap or key press. Use stereo headphones and start with a low volume. Turn the view to locate sources, or stand still and listen in place. Open **Settings** to change the volume or turn the sounds off. The walk remembers both. **Field notes** give an estimate of the mill level at your current position. Muting or hiding the tab suspends audio. The scene has no continuous wind or water sound.
+The sounds are on by default. They were made for one evening. At other hours those that do not belong there fall silent: the birds and the hammering in the dark, the pianos and the dishes at night. Browsers hold them back until your first click, tap or key press. Use stereo headphones and start with a low volume. Turn the view to locate sources, or stand still and listen in place. Open **Settings** to change the volume or turn the sounds off. The walk remembers both. **Field notes** give an estimate of the mill level at your current position. Muting or hiding the tab suspends audio. The scene has no continuous wind or water sound.
 
 This is an imagined Wednesday just after sunset. We let Yesler’s crew work late. A [Seattle description of another mill in 1883](https://www.loc.gov/resource/sn83045611/1883-08-04/ed-1/?sp=2) suggests a distant hum. Two engines work at different speeds. The lower, louder exhaust slows slightly as the saw takes a log. Nearby construction uses six recorded sequences of hammering with their original timing.
 

@@ -27,6 +27,8 @@
 "fence@-189,495": {"name": "Fence on Second Street", "start": 1876, "end": 1883.35, "why": "It ran out to the line of the later walk of Second Street. CK, of the winter of 1884 to 1885, has nothing of it before the house or above the board fence. The day it went is a guess."},
 "fence@-195,513": {"name": "Fence on Second Street", "start": 1876, "end": 1883.35, "why": "It ran out to the line of the later walk of Second Street. CK, of the winter of 1884 to 1885, has nothing of it before the house or above the board fence. The day it went is a guess."},
 "fence@-188,503": {"name": "Fence on Second Street", "start": 1876, "end": 1883.35, "why": "It ran out to the line of the later walk of Second Street. CK, of the winter of 1884 to 1885, has nothing of it before the house or above the board fence. The day it went is a guess."},
+"fence@-199,371": {"name": "Fence on Second Street", "start": 1880, "end": 1885.1, "why": "CI shows a fence of close white boards on this line, F-pike-1 to 3. The day it took the place of this one is a guess."},
+"fence@-199,395": {"name": "Fence on Second Street", "start": 1880, "end": 1885.1, "why": "CI shows a fence of close white boards on this line, F-pike-1 to 3. The day it took the place of this one is a guess."},
 "yard@-200,515": {"name": "Yard plant", "start": 1876, "end": 1883.35, "why": "It grew where the later walk of Second Street was laid. The day is a guess."},
 "yard@-199,513": {"name": "Yard plant", "start": 1876, "end": 1883.35, "why": "It grew where the later walk of Second Street was laid. The day is a guess."},
 "yard@-197,516": {"name": "Yard plant", "start": 1876, "end": 1883.35, "why": "It grew where the later walk of Second Street was laid. The day is a guess."},
@@ -47,5 +49,7 @@
 "tree@-196,509": {"name": "Shrub", "end": 1883.35, "why": "It grew where the later walk of Second Street and the board fence beside it came. The day is a guess."},
 "tree@-197,494": {"name": "Shrub", "end": 1883.35, "why": "It grew where the later walk of Second Street and the board fence beside it came. The day is a guess."},
 "yard@-197,499": {"name": "Yard plant", "start": 1876, "end": 1883.35, "why": "It grew where the later walk of Second Street and the board fence beside it came. The day is a guess."},
-"yard@-197,493": {"name": "Yard plant", "start": 1876, "end": 1883.35, "why": "It grew where the later walk of Second Street and the board fence beside it came. The day is a guess."}
+"yard@-197,493": {"name": "Yard plant", "start": 1876, "end": 1883.35, "why": "It grew where the later walk of Second Street and the board fence beside it came. The day is a guess."},
+"fence@-253,-515": {"name": "Fence on Cherry Street", "end": 1879.83, "why": "It stood where the shops west of Second and Cherry came, which the map of 1884 shows. The day is that of the first of them, a guess."},
+"fence@-232,-521": {"name": "Fence on Second Street", "end": 1879.83, "why": "It stood on the ground of the house at Second and Cherry, which the map of 1884 shows. The day is a guess."}
 }

@@ -1,6 +1,8 @@
 import { MathUtils, Vector3, TextureLoader, ImageLoader } from "three";
 import { views as photos } from "./survey/controls.js";
-import { showMap } from "./atlas.js";
+import { approach, during } from "./approach.js";
+import { townMap } from "./atlas/index.js";
+import { footprints, sites1878 } from "./footprints.js";
 import { buildingAt } from "./survey/buildings.js";
 import { bytes, unpack, stream, extend } from "./city.js";
 import { culled, splitLarge } from "./chunks.js";
@@ -8,15 +10,15 @@ import { compass } from "./compass.js";
 import { mill, millLevel } from "./evening.js";
 import { prepareFits } from "./survey/fitWalk.js";
 import { funnels } from "./survey/funnels.js";
-import { spare } from "./spare.js";
+import { spare, whole } from "./spare.js";
 import { hiding } from "./hidden.js";
 import { aim, walkHit, landing } from "./hop.js";
-import { buildingInspector } from "./survey/inspector.js";
+import { buildingInspector, metres } from "./survey/inspector.js";
 import { BEFORE, FRONTAGE, millPhase, millSettings } from "./mill.js";
 import { monitor } from "./monitor.js";
 import { overlook } from "./overlook.js";
 import { pacer, SHARES } from "./pace.js";
-import { descent } from "./survey/photoGeometry.js";
+import { descent, heading } from "./survey/photoGeometry.js";
 import { driving } from "./engines/driving.js";
 import { nearestCorner, region } from "./placeName.js";
 import { findPlace, landmarks } from "./places.js";
@@ -26,11 +28,15 @@ import { sightedBy } from "./survey/sightedBy.js";
 import { loadSightings } from "./survey/sightings.js";
 import { outlines } from "./survey/silhouette.js";
 import { plume } from "./smoke.js";
+import { starMesh } from "./stars.js";
 import { soundControls } from "./sound.js";
 import { stopwatch } from "./stopwatch.js";
 import { spotList } from "./survey/spotList.js";
+import { pointAt } from "./survey/pointing.js";
 import { surveyUI } from "./survey/survey.js";
+import { daylight, light } from "./daylight.js";
 import { sunTrail, weather } from "./sunTrail.js";
+import { ribbon } from "./ribbon.js";
 import { off } from "./switches.js";
 import { WALK, alive, evening, when } from "./time.js";
 import { timeline } from "./timeline.js";
@@ -45,7 +51,7 @@ const $ = (id) => document.getElementById(id),
   touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let opening, comparison, oldPose, oldYear, cameras, flight, inspector, wind, sounds, settings, railway, tramway, sawmill, house, wagon, powerhouse, hotel, face, years;
+let opening, comparison, behind, cameras, flight, inspector, wind, sounds, settings, railway, tramway, sawmill, house, wagon, powerhouse, exchange, hotel, face, years, hours;
 let viewer,
   driver,
   later,
@@ -100,6 +106,7 @@ function position(x, y) {
   sawmill?.leave(true);
   wagon?.leave(true);
   powerhouse?.leave(true);
+  exchange?.leave(true);
   inspector?.close();
   spotted = [x, y];
   Object.assign(pose, { x, y, z: terrain.height(x, y) });
@@ -133,8 +140,81 @@ function visit(key) {
 function updateUI() {
   const { way, name } = nearestCorner(pose, when.now, later?.crossings), corner = document.createElement("b");
   corner.textContent = name;
-  document.querySelector("h1").textContent = powerhouse?.within ? "The Power House" : hotel?.within ? "The Hotel Denny" : region(pose, terrain, when.now);
+  document.querySelector("h1").textContent = powerhouse?.within ? "The Power House" : exchange?.within ? "The Telephone Exchange" : hotel?.within ? "The Hotel Denny" : region(pose, terrain, when.now);
   $("corner").replaceChildren(`${way} `, corner);
+}
+// The words for a place, such as "Near Mill and Commercial".
+function whereabouts([x, y], year) {
+  const { way, name } = nearestCorner({ x, y }, year, later?.crossings);
+  return `${way} ${name.replace("&", "and")}`;
+}
+
+// ---- Buildings by name, for the photographs and the map
+let prints, models, map;
+// Every footprint. grow() makes them again in spare time once the later town is there.
+const allTown = () => (prints ??= whole(footprints(city, later?.records)));
+function siteOf(id) {
+  models ??= new Map(sites1878(city).map((s) => [s.id, s]));
+  return models.get(id) ?? later?.site(id) ?? null;
+}
+// Back in the walk, wherever one was, in another year if the map has chosen one.
+function walkAgain(year) {
+  opening?.close();
+  opening = null;
+  if ($("spotList").open) $("spotList").close();
+  if ($("atlas").open) $("atlas").close();
+  if (pose.photo) {
+    if (year) behind.year = year;
+    comparison.close();
+  }
+  setFlight(null);
+  keys.clear();
+  input.reset();
+  halt();
+}
+// Stand before a building, in the year asked for or the nearest one in which it stood.
+function goBefore(site, asked = when.now) {
+  const all = allTown(), row = all.byId(site.id);
+  if (!row) return;
+  walkAgain();
+  const year = during(row, asked);
+  when.set(year);
+  const roads = [...city.roads.map(([a, b]) => [a, b]), ...(later?.ground.plan.ways ?? [])
+    .filter((w) => w.record.kind === "street" && w.start <= year && year < w.end).map((w) => w.record.line)];
+  const good = (x, y) => terrain.valid(x, y) && Number.isFinite(terrain.height(x, y));
+  let place = approach(row, { town: all, roads, year, good });
+  if (!place) {
+    const at = footing?.(terrain, ...row.at) ?? landmarks[0].at;
+    place = { at, look: [Math.atan2(row.at[1] - at[1], row.at[0] - at[0]), 0.13] };
+  }
+  stand(place);
+  // On a narrow screen the panel would hide what one came to see.
+  if (innerWidth > 760) inspector.show(site, 0);
+}
+function openMap(more = {}) {
+  keys.clear();
+  input.reset();
+  map ??= townMap({
+    city, photos, town: allTown, plan: () => later?.ground.plan ?? null, site: siteOf, corner: whereabouts,
+    photo: (i, id, site) => comparison.open(i, id, false, null, site),
+    stand(place, year) { walkAgain(year); stand(place); },
+    visit(key, year) { walkAgain(year); visit(key); },
+    go: goBefore,
+    step(at, yaw, year) {
+      walkAgain();
+      when.set(year);
+      const [x, y] = terrain.valid(...at) ? at : footing?.(terrain, ...at) ?? at;
+      if (!Number.isFinite(terrain.height(x, y))) return;
+      stand({ at: [x, y], look: [yaw ?? pose.yaw, 0] });
+    },
+    // A photograph keeps its own date.
+    date(year) {
+      if (pose.photo) return;
+      halt();
+      when.set(year);
+    },
+  });
+  map.open({ here: pose.photo ? behind.pose : pose, year: when.goal, ...more });
 }
 // A short glide from where the camera is now to wherever the pose is next.
 function glide(distance) {
@@ -185,6 +265,7 @@ function writeView() {
     // From here on the fragment keeps the date.
     const url = new URL(location.href);
     url.searchParams.delete("year");
+    url.searchParams.delete("hour");
     url.hash = pendingHash;
     history.replaceState(history.state, "", url);
   } catch (error) {
@@ -192,9 +273,18 @@ function writeView() {
     if (error.name !== "SecurityError") throw error;
   }
 }
+// Neither the years nor the hours run on.
+function halt() {
+  years.stop();
+  hours.stop();
+}
+// The hour of a link, on the date that is set.
+function atHour(hour) {
+  if (hour >= 0 && hour < 24) when.to(Math.floor(when.at) + hour / 24);
+}
 function queueView() {
   if (opening) return;
-  const hash = viewHash(pose.photo ? oldPose : pose, aspect(), pose.photo ? oldYear : when.goal);
+  const hash = viewHash(pose.photo ? behind.pose : pose, aspect(), pose.photo ? behind.year : when.goal, when.evening ? null : when.hour);
   if (hash === pendingHash) return;
   pendingHash = hash;
   // Limit history writes during continuous movement, including the last
@@ -214,20 +304,14 @@ function restoreView(first) {
   const year = view.year ?? (first && params.has("year") ? +params.get("year") : first && pose.earlyMill ? BEFORE : WALK);
   // A link with a date may lead into a house that was not there when it began.
   if (!Number.isFinite(terrain.height(view.x, view.y)) || (year === WALK && !terrain.valid(view.x, view.y))) return;
-  opening?.close();
-  opening = null;
-  if ($("spotList").open) $("spotList").close();
-  if (pose.photo) comparison.close();
-  if ($("atlas").open) $("atlas").close();
-  setFlight(null);
-  keys.clear();
-  input.reset();
+  walkAgain();
   if (Math.hypot(pose.x-view.x, pose.y-view.y) > .001) position(view.x, view.y);
   rotate(view.yaw, view.pitch);
   setZoom(viewZoom(pose, aspect(), view.fov));
   pose.zoom = zoomTarget;
-  years.stop();
   when.set(year);
+  if (Number.isFinite(view.hour)) atHour(view.hour);
+  else if (!first || !params.has("hour")) when.rest();
   changed = true;
 }
 
@@ -238,8 +322,7 @@ function survey() {
   if (!terrains.has(phase)) {
     const town = extend(viewer.terrain, city, phase);
     const grown = later?.extend?.(town) ?? town;
-    const worked = powerhouse?.extend(grown) ?? grown;
-    terrains.set(phase, hotel?.extend(worked) ?? worked);
+    terrains.set(phase, [powerhouse, exchange, hotel].reduce((town, house) => house?.extend(town) ?? town, grown));
   }
   terrain = terrains.get(phase);
 }
@@ -248,16 +331,16 @@ function redate(year) {
   // Whoever works in the mill lets go before it is gone.
   if (!evening(year)) sawmill?.leave();
   if (!powerhouse?.stands(year)) powerhouse?.leave();
+  if (!exchange?.stands(year)) exchange?.leave();
   const early = year < FRONTAGE, chosen = spotted;
   if (early !== pose.earlyMill) {
     pose.earlyMill = early;
     $("millPhase").value = early ? "early" : "later";
     survey();
-    $("millPhase").dispatchEvent(new Event("millchange"));
     spotted = chosen;
   }
   tramway?.redate(year);
-  if (!pose.photo && !aboard() && !sawmill?.aboard && !powerhouse?.aboard) {
+  if (!pose.photo && !aboard() && !sawmill?.aboard && !powerhouse?.aboard && !exchange?.aboard) {
     // Streets rise under one's feet and wharves go. Once the years stand still one lands.
     const at = !flight && footing && year === when.goal ? footing(terrain, ...spotted) : null, [x, y] = at ?? [pose.x, pose.y], z = terrain.height(x, y);
     if (Number.isFinite(z)) Object.assign(pose, { x, y, z });
@@ -287,20 +370,23 @@ function frame(now) {
   } else pace?.rest();
   running = drew;
   drew = false;
-  if ($("atlas").open || $("spotList").open) {last=now; railway.step(0, now); tramway?.step(0, now); sawmill.step(0, now); powerhouse?.step(0, now); requestAnimationFrame(frame); return;}
+  if ($("atlas").open || $("spotList").open) {last=now; railway.step(0, now); tramway?.step(0, now); sawmill.step(0, now); powerhouse?.step(0, now); exchange?.step(0, now); requestAnimationFrame(frame); return;}
   const dt = clamp((now - last) * 0.001, 0, 0.35);
   last = now;
   // The date and the sky go by the same clock. A frame that hangs must not count as a slow one.
   const beat = clamp(dt, 0.001, 0.1), from = when.days;
   when.step(beat);
   if (sunTrail.step(beat, from)) invalidate();
+  const turning = daylight.step(beat, !!pose.photo);
+  if (turning) invalidate();
+  viewer.hurried = !!light.other.value && (turning || when.now !== when.goal);
   if (opening) {
-    if (opening.stands) years.run(dt);
+    if (opening.stands) { years.run(dt); hours.run(dt); }
     const passing = viewer.software && opening.stands && changed;
     if (dirty || settle && now >= settle) {
       // Without a graphics card the years pass coarsely, and the picture sharpens when they stand still.
       viewer.draw({ ...pose, walk: false, overhead: true, overlook: opening.camera() }, 0, passing);
-      settle = passing ? now + 180 : 0;
+      settle = passing || viewer.hurried ? now + 180 : 0;
       dirty = changed = false;
     }
     const share = opening.tick(now);
@@ -309,6 +395,7 @@ function frame(now) {
     return;
   }
   years.run(dt);
+  hours.run(dt);
   let k = (x) => +keys.has(x);
   const turn = k("arrowleft") - k("arrowright"),
     f = k("w") + k("arrowup") - k("s") - k("arrowdown"),
@@ -338,6 +425,7 @@ function frame(now) {
   if (house.step(dt)) invalidate();
   if (wagon.step(dt)) invalidate();
   if (powerhouse?.step(dt, now)) invalidate();
+  if (exchange?.step(dt, now)) invalidate();
   if (hotel?.step(dt, now)) invalidate();
   if (!travelling && turn) {
     rotate(pose.yaw + (turn * dt * 1.7) / pose.zoom, pose.pitch);
@@ -358,7 +446,7 @@ function frame(now) {
 
     if (!$("cache").hidden) monitor(streamer, pose, invalidate);
     wind(dt, !!pose.photo || evening(when.now), when.now);
-    const live = aboard() || sawmill.lively || house.lively || wagon.lively || powerhouse?.lively || hotel?.lively;
+    const live = viewer.live = aboard() || sawmill.lively || house.lively || wagon.lively || powerhouse?.lively || exchange?.lively || hotel?.lively;
     const fast =
       !!flight || streamer.stats.waiting > 0 && (!live || viewer.software) ||
       (!pose.photo && pose.zoom !== zoomTarget) ||
@@ -377,7 +465,7 @@ function frame(now) {
     dirty = changed = false;
     drew = true;
     spare.drew();
-    settle = share ? now + 180 : 0;
+    settle = share || viewer.hurried ? now + 180 : 0;
     nextRipple = now + 100;
   } else if ((settle && now >= settle) ||
       (!settle && !pose.photo && !flight && !viewer.software &&
@@ -393,34 +481,13 @@ function wire() {
   $("walkZoom").onclick = () => setZoom(1);
   if (touchScreen.matches)
     $("note").textContent = "Tap a building for research   ·   Double-tap ground to hop   ·   Drag to look   ·   Pinch to zoom";
-  landmarks.forEach((place, i) => {
-    const b = document.createElement("button");
-    b.innerHTML = "<b>0" + (i + 1) + "</b>" + place.name;
-    b.onclick = () => {
-      $("atlas").close();
-      stand(place);
-    };
-    $("landmarks").appendChild(b);
-  });
-  document.querySelectorAll("[data-place]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        $("atlas").close();
-        visit(b.dataset.place);
-      }),
-  );
   // A map launch link should stop reopening the map once it has been closed.
   if (params.has("map")) $("atlas").addEventListener("close", () => {
     const url = new URL(location.href);
     url.searchParams.delete("map");
-    if (params.get("map") === "register") url.searchParams.delete("site");
     history.replaceState(history.state, "", url);
   }, { once: true });
-  $("map").onclick = () => {
-    keys.clear();
-    input.reset();
-    showMap(pose, city, stand, (i, id, site) => comparison.open(i, id, false, null, site), visit);
-  };
+  $("map").onclick = () => openMap();
   $("live").onchange = () => {
     $("cache").hidden = !$("live").checked;
     invalidate();
@@ -483,10 +550,10 @@ function wire() {
     },
     pick(x, y, touch) {
       inspector.close();
-      if (aboard() || sawmill.aboard || powerhouse?.aboard) return null;
+      if (aboard() || sawmill.aboard || powerhouse?.aboard || exchange?.aboard) return null;
       if (cameras.enter(x, y, touch)) return null;
       const hit = walkHit(viewer, canvas, x, y);
-      if (railway.pick(hit) || tramway?.pick(hit) || sawmill.pick(hit) || house.pick(hit) || wagon.pick(hit) || powerhouse?.pick(hit)) return null;
+      if (railway.pick(hit) || tramway?.pick(hit) || sawmill.pick(hit) || house.pick(hit) || wagon.pick(hit) || powerhouse?.pick(hit) || exchange?.pick(hit)) return null;
       // A later building or deck may stand before the town of 1878.
       const newer = later?.pick?.(aim(viewer, canvas, x, y));
       const front = newer && !(hit?.distance < newer.distance) ? newer : null;
@@ -504,11 +571,11 @@ function wire() {
   });
   window.onkeydown = (e) => {
     if (opening && e.key.toLowerCase() !== "f") {
-      if (opening.stands && !e.metaKey && !e.altKey && !e.ctrlKey) years.key(e);
+      if (opening.stands && !e.metaKey && !e.altKey && !e.ctrlKey) years.key(e) || hours.key(e);
       return;
     }
     if(flight && !flight.hop)return;
-    if (railway.key(e, true) || tramway?.key(e, true) || sawmill.key(e, true) || wagon.key(e, true) || house.key(e, true) || powerhouse?.key(e, true)) return;
+    if (railway.key(e, true) || tramway?.key(e, true) || sawmill.key(e, true) || wagon.key(e, true) || house.key(e, true) || powerhouse?.key(e, true) || exchange?.key(e, true)) return;
     if (!e.repeat && e.key.toLowerCase() === "p" && !document.querySelector("dialog[open]")) {
       if(e.shiftKey)comparison.related();
       else $("photos").click();
@@ -525,7 +592,7 @@ function wire() {
       keys.add(k);
       return;
     }
-    if (!pose.photo && !aboard() && years.key(e)) return;
+    if (!pose.photo && !aboard() && (years.key(e) || hours.key(e))) return;
     if (e.repeat) return;
     if (k === "e" && !$("aboard").hidden) $("aboard").click();
     if (k === "m") $("map").click();
@@ -544,6 +611,7 @@ function wire() {
     sawmill.key(e, false);
     wagon.key(e, false);
     powerhouse?.key(e, false);
+    exchange?.key(e, false);
     keys.delete(e.key.toLowerCase());
   };
   window.onblur = () => {
@@ -552,6 +620,7 @@ function wire() {
     sawmill.release();
     wagon.release();
     powerhouse?.release();
+    exchange?.release();
     keys.clear();
     input.reset();
   };
@@ -561,7 +630,7 @@ function wire() {
 function land(place) {
   const from = viewer.camera.clone(), { margin } = opening.camera();
   opening = null;
-  years.stop();
+  halt();
   // A later house may stand on the usual place of a landmark.
   const at = !terrain.valid(...place.at) && footing?.(terrain, ...place.at);
   stand(at ? { ...place, at } : place);
@@ -583,7 +652,7 @@ async function init() {
       return data;
     });
   };
-  const [grounds, base, info, shore, ranges, slope, probe, roads, seen, clouds] = await Promise.all([
+  const [grounds, base, info, shore, ranges, slope, probe, roads, seen, clouds, stars] = await Promise.all([
     ...[
       "grounds.bin",
       "coast/base.bin",
@@ -597,6 +666,7 @@ async function init() {
     // The walk does without the list of what each photograph shows.
     step(bytes("survey/sightings.gz").catch((e) => console.error(e))),
     step(bytes("distance/weather.gz").catch((e) => console.error(e))),
+    step(bytes("distance/stars.gz").catch((e) => console.error(e))),
   ]);
   if (clouds) weather(clouds);
   if (seen) loadSightings(JSON.parse(new TextDecoder().decode(seen)));
@@ -604,6 +674,7 @@ async function init() {
 
   prepareFits(city,params);
   viewer = createViewer(canvas, grounds, shore, ranges, probe, roads, slope, city);
+  if (stars) viewer.far.add(starMesh(stars));
   const district=city.place.millPhases;
   Object.assign(pose,millSettings(params,district));
   $("millPhase").value=pose.earlyMill?"early":"later";
@@ -618,7 +689,8 @@ async function init() {
   for (const scene of [viewer.scene, viewer.far]) {
     splitLarge(scene);
     culled(scene, {
-      walls, afoot: () => !off("walls") && pose.walk && !pose.photo && !pose.overhead && !flight && !opening,
+      // The sun, which looks along parallel lines, sees over all walls.
+      walls, afoot: (eye) => !off("walls") && eye.isPerspectiveCamera && pose.walk && !pose.photo && !pose.overhead && !flight && !opening,
       mirror: () => viewer.material.uniforms.seaPass.value < 0,
     });
   }
@@ -646,8 +718,14 @@ async function init() {
   when.on(redate);
   viewer.resize();
   cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate);
-  inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site), (year) => when.set(year, { animate: true }),
-    (site) => sightedBy(site, photos, (site, photo) => outline.trace(site, photo, 120)));
+  inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site),
+    (year, site) => pose.photo ? goBefore(site, year) : when.set(year, { animate: true }),
+    (site) => sightedBy(site, photos, (site, photo) => outline.trace(site, photo, 120)), {
+      go: (site) => goBefore(site),
+      map: (site) => openMap({ site: site.id, from: pose.photo }),
+      model: (on) => comparison.model(on),
+      dismiss: () => comparison.drop(),
+    });
   sounds=soundControls(viewer,city,terrain,block.getObjectByName("base"));
   driver = {
     viewer, city, pose, canvas, reducedMotion,
@@ -690,6 +768,12 @@ async function init() {
   sawmill.site = house = building(driver, sawmill);
   wagon = house.wagon;
   for (const q of photos) q.when = city.cameras?.[q.letter];
+  hours = ribbon({ halt: () => years.stop() });
+  // What stands above the footer asks for its height. It has none while it is hidden.
+  const footer = document.querySelector("footer");
+  new ResizeObserver(() => {
+    if (footer.offsetHeight) document.querySelector("main").style.setProperty("--foot", innerHeight - footer.getBoundingClientRect().top + "px");
+  }).observe(footer);
   years = timeline({ photos, cameras: city.cameras, position: () => pose });
   wire();
   // Everything that holds a whole building: the town, the campus and Beacon Hill.
@@ -707,18 +791,20 @@ async function init() {
     (q,fly) => {
       keys.clear();
       input.reset();
-      if (!pose.photo) [oldPose, oldYear] = [{ ...pose }, when.goal];
-      years.stop();
+      if (!pose.photo) behind = { pose: { ...pose }, year: when.goal, site: inspector.site };
+      halt();
       const [x, y, z] = q.cam;
-      Object.assign(pose, { x, y, z, yaw: Math.atan2(q.axes[2][1], q.axes[2][0]), photo: q });
+      Object.assign(pose, { x, y, z, yaw: heading(q), photo: q });
       // The town as it stood when the photograph was taken.
       when.set(city.cameras?.[q.letter]?.best ?? WALK);
       flyTo(new Vector3(x,z,-y),fly);
       invalidate();
     },
     (fly) => {
-      Object.assign(pose, oldPose, { photo: null, earlyMill: pose.earlyMill });
-      when.set(oldYear);
+      Object.assign(pose, behind.pose, { photo: null, earlyMill: pose.earlyMill });
+      when.set(behind.year);
+      // The panel goes on with the building that one had chosen before the photograph.
+      inspector.follow(behind.site, null);
       flyTo(new Vector3(pose.x,pose.z+1.67,-pose.y),fly);
       changed = true;
       invalidate();
@@ -728,6 +814,17 @@ async function init() {
     city.fitParams,
     city.inventory,
     outline,
+    {
+      find: siteOf,
+      where(q, u, v, far) {
+        if (!far) return "Sky";
+        const at = pointAt(q, u, v, far);
+        return `${whereabouts(at, when.now)}, ${metres(far)} away`;
+      },
+      ask: (site, view) => inspector.show(site, 0, view),
+      close: () => inspector.close(),
+      follow: (site, view) => inspector.follow(site, view),
+    },
   );
   const surfaces = [block.getObjectByName("base"), block.getObjectByName("outer"), ...["house","college","land"].map(name=>viewer.scene.getObjectByName(name))];
   const spot = spotList(photos, surfaces.map(mesh=>mesh.geometry), () => {
@@ -744,6 +841,7 @@ async function init() {
   visit(params.get("place"));
   if (params.has("year")) when.set(+params.get("year"));
   else if (pose.earlyMill) when.set(BEFORE);
+  if (params.has("hour")) atHour(+params.get("hour"));
   years.show();
   restoreView(true);
   if (!params.has("photo")) {
@@ -796,6 +894,7 @@ async function init() {
       viewer,
       cameras,
       when,
+      daylight,
       city,
       streamer,
       railway,
@@ -804,11 +903,15 @@ async function init() {
       house,
       wagon,
       get powerhouse(){return powerhouse},
+      get exchange(){return exchange},
       get hotel(){return hotel},
       get terrain(){return terrain},
       pose,
       stand,
       landmarks,
+      go: (id, year) => goBefore(siteOf(id), year),
+      get map(){return map},
+      get later(){return later},
     };
   }
   // Without a graphics card pictures are few, and each leaves more time.
@@ -822,13 +925,14 @@ async function init() {
 async function grow() {
   if (!LATER) return;
   const [earth, houses, fleets, cars, tracks] = await Promise.all([import("./later/ground.js"), import("./later/index.js"), import("./later/fleet/index.js"), import("./streetcars/town.js"), import("./streetcars/route.js")]);
-  const { riding } = await import("./streetcars/riding.js"), { tending } = await import("./power/tending.js"), { visiting } = await import("./hotel/visiting.js"), old = terrain;
+  const { riding } = await import("./streetcars/riding.js"), { tending } = await import("./power/tending.js"), { operating } = await import("./exchange/operating.js"), { visiting } = await import("./hotel/visiting.js"), old = terrain;
   const ground = await earth.createGround({ viewer, city, terrain, when, invalidate });
   const town = await houses.createLater({ viewer, city, terrain, when, invalidate, under: (x, y, year) => ground.top(x, y, year)?.z });
   const fleet = await fleets.createFleet({ viewer, when, invalidate, height: (x, y) => ground.top(x, y)?.z ?? terrain.height(x, y) });
   const lines = await cars.streetcars().catch((error) => console.warn("No street cars", error));
   if (lines) tramway = riding({ ...driver, records: lines, fleet, height: tracks.bedOf(ground.plan, (x, y) => old.height(x, y)) });
   powerhouse = tending(driver);
+  exchange = operating(driver);
   hotel = visiting(driver);
   later = viewer.later = earth.join(ground, town, fleet);
   footing = earth.footing;
@@ -837,11 +941,13 @@ async function grow() {
   fleet.settle();
   viewer.prepare([...ground.looks, ...town.looks]);
   redate(when.now);
+  prints = null;
+  spare.through(footprints(city, later.records)).then((all) => (prints ??= all));
+  map?.grown();
   // A link to a car waits for its rails.
   if (tramway && params.has("car") && !params.has("photo") && !aboard() && !sawmill.aboard) tramway.show(params.get("car"));
-  // So does a link to a place in the power house, which came long after the walk.
-  if (powerhouse.has(params.get("station")) && !params.has("photo") && !aboard()) powerhouse.show(params.get("station"));
-  if (hotel.has(params.get("station")) && !params.has("photo") && !aboard()) hotel.show(params.get("station"));
+  // So does a link to a place in the power house, the switchboard or the hotel, which came after the walk.
+  for (const house of [powerhouse, exchange, hotel]) if (house.has(params.get("station")) && !params.has("photo") && !aboard()) house.show(params.get("station"));
   invalidate();
   // A link to a photograph can name a later building, whose outline has to wait for its walls.
   const site = params.has("photo") && town.site(params.get("outline"));

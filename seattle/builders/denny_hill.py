@@ -217,8 +217,16 @@ def build(t):
  x,y,e=cp(159)
  house(x,y-4.25,e+2.66,8.5,10.61,-15.71,2.66,W,1,porch=1.76)
  peak(304,5.45,8.95,-16.74,1.76,N,color=24)
- peak(237,7.32,10.83,-12.3,3.28,S,porch=1.74)
- peak(191,7.6,10.35,-12.27,3.32,W,porch=1.71)
+ # The twin gables above Pike. AA has the south gable from the front, with one window
+ # under its peak, and CI the west side: the eave, the narrow steep west gable and the
+ # porch between the two. AA has the west wall a metre farther out than CI. This is the mean.
+ peak(237,5.9,10.83,-12.3,2.15,S)
+ x,y,p=cp(237)
+ glass(x,y,p-2.65,.78,1.36,6,4)
+ peak(191,4.6,10.35,-12.27,2.67,W)
+ t.rotate(-189.6,388.5,W)
+ veranda(-189.6,388.5,-12.3,4.8,1.8,3.45)
+ reset()
  moore(*cp(72))
  peak(73,2.85,3.36,-9.32,1.73,E,color=22,simple=True)
  # Keep the window-light sequence for the unaffected houses.

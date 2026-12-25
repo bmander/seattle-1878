@@ -1,4 +1,4 @@
-import { mapBase } from "./atlas.js";
+import { mapBase } from "./atlas/sheets.js";
 // Small local view of the actual tile cache, centred on the walker.
 export function monitor(streamer, pose, refresh) {
   const c = document.getElementById("tiles"),

@@ -1,0 +1,247 @@
+// The town of one year on the map: ground or paper, wharves, streets, houses, names and the
+// places where photographers stood.
+import streets from "../../public/survey/streets.json" with { type: "json" };
+import { boxOf, meets, stands, wharves } from "../footprints.js";
+import { inside } from "../outskirts.js";
+import { onPoint } from "../peninsula.js";
+import { GROWN } from "../placeName.js";
+import { prominent } from "../places.js";
+import { heading } from "../survey/photoGeometry.js";
+import { drawSheets, SEA } from "./sheets.js";
+
+export const evidence = {
+  control: ["#3fc9b3", "Placed from survey points"],
+  estimate: ["#b79bff", "Estimated from photographs"],
+  later: ["#a9b0b3", "Later town, from directories and maps"],
+};
+const GOLD = "#ffd697", INK = "#121924", TEAL = "#2fd0b8";
+// Photographs so close on the screen share one number.
+const TOGETHER = 34;
+
+const BAY = [-790, -120], ALWAYS = { from: -Infinity, to: Infinity };
+const short = (name) => name.replace(/ (Street|Avenue)$/, "");
+
+// `show` says what to show and what is chosen. See index.js.
+export function townPainter({ city, town, plan, ground, show }) {
+  const decks = wharves(city, plan).map((d) => ({ ...d, box: boxOf(d.shape) }));
+  const old = city.roads.map(([a, b, half]) => ({ line: [a, b], width: 2 * half, box: boxOf([a, b]), ...ALWAYS }));
+  const ways = (plan?.ways ?? []).filter((w) => w.record.kind === "street" && w.record.line?.length > 1)
+    .map(({ record: r, start, end }) => ({ line: r.line, width: r.width ?? 12, name: r.name && short(r.name), from: start, to: end, box: boxOf(r.line) }));
+  const named = streets.roads.map((r) => ({ name: r.name, line: r.points, box: boxOf(r.points), ...ALWAYS }));
+  const rights = [...streets.roads.flatMap((r) => r.edges), city.place.gulch.course, ...city.place.creek.lanes.map((lane) => lane.map((p) => onPoint(city.place, p)))];
+  let groups = [], labels = [];
+
+  // A line through so many points. One more than it has closes a shape.
+  const trail = (g, view, line, points = line.length) => {
+    const s = view.scale, x = view.wide / 2 - view.x * s, y = view.high / 2 + view.y * s;
+    for (let i = 0; i < points; i++) {
+      const p = line[i % line.length];
+      i ? g.lineTo(x + p[0] * s, y - p[1] * s) : g.moveTo(x + p[0] * s, y - p[1] * s);
+    }
+  };
+  function fill(g, view, shapes, color) {
+    g.beginPath();
+    // closePath() takes Chrome half a second with all the houses of 1893 in one path.
+    for (const shape of shapes) trail(g, view, shape, shape.length + 1);
+    g.fillStyle = color;
+    g.fill();
+  }
+  // The streets go on together, so that no corner is lighter than the street.
+  const paving = document.createElement("canvas");
+  function pave(g, view, list) {
+    const { width, height } = g.canvas, p = paving.getContext("2d");
+    if (paving.width !== width || paving.height !== height) Object.assign(paving, { width, height });
+    p.setTransform(1, 0, 0, 1, 0, 0);
+    p.clearRect(0, 0, width, height);
+    p.scale(view.ratio, view.ratio);
+    p.lineCap = "round";
+    p.strokeStyle = "#fff";
+    for (const way of list) {
+      p.beginPath();
+      trail(p, view, way.line);
+      p.lineWidth = Math.max(1, way.width * view.scale * 0.8);
+      p.stroke();
+    }
+    g.globalAlpha = 0.09;
+    g.drawImage(paving, 0, 0, view.wide, view.high);
+    g.globalAlpha = 1;
+  }
+  function gather(view) {
+    groups = [];
+    if (!show.photos) return;
+    for (const q of show.pool) {
+      const [x, y] = view.px(q.cam), near = groups.find((s) => Math.hypot(s.at[0] - x, s.at[1] - y) < TOGETHER);
+      near ? near.all.push(q) : groups.push({ at: [x, y], all: [q] });
+    }
+    for (const s of groups) s.at = [0, 1].map((k) => s.all.reduce((sum, q) => sum + view.px(q.cam)[k], 0) / s.all.length);
+  }
+  const font = "600 14px ui, sans-serif";
+  function name(g, view, rows) {
+    labels = [];
+    if (!show.names) return;
+    g.font = font;
+    const taken = groups.map(({ at: [x, y] }) => [x - 15, y - 15, x + 15, y + 15]), bay = view.px(BAY);
+    taken.push([bay[0] - 62, bay[1] - 18, bay[0] + 62, bay[1] + 10]);
+    // Others wait until they are wide enough on the screen.
+    const wide = view.scale < 1.1 ? [] : rows.filter((r) => r.named && (r.box[2] - r.box[0]) * view.scale > 0.8 * g.measureText(r.name).width);
+    const chosen = [show.site, ...prominent].map((id) => id && town().byId(id)).filter((r) => r && stands(r, show.year));
+    for (const r of new Set([...chosen, ...wide])) {
+      const [x, y] = view.px(r.at), w = g.measureText(r.name).width + 12, up = view.scale > 1 ? 33 : 25;
+      if (x < 0 || y < 0 || x > view.wide || y > view.high) continue;
+      for (const [l, t] of [[x - w / 2, y - up], [x - w / 2, y + up - 19], [x + 12, y - 10], [x - w - 12, y - 10], [x - w / 2, y - up - 18]]) {
+        const box = [l, t, l + w, t + 19];
+        if (taken.some((b) => meets(b, box))) continue;
+        taken.push(box);
+        labels.push({ text: r.name, box });
+        break;
+      }
+    }
+  }
+  function nameStreets(g, view, box) {
+    if (!show.names || view.scale < 0.35) return;
+    g.font = "500 13px ui, sans-serif";
+    g.fillStyle = show.paper ? "#fff7e9" : "#d8d3c6";
+    const put = [...labels.map(({ box: b }) => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]), ...groups.map((s) => s.at)], said = new Map();
+    for (const way of show.year < GROWN || !ways.length ? named : ways) {
+      if (!way.name || !meets(way.box, box) || !stands(way, show.year)) continue;
+      const need = g.measureText(way.name).width + 16;
+      let best = null, long = need;
+      for (let i = 1; i < way.line.length; i++) {
+        const a = view.px(way.line[i - 1]), b = view.px(way.line[i]), d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (d < long) continue;
+        // The middle of what shows of it.
+        const inside = (t) => { const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t; return x > 20 && y > 20 && x < view.wide - 20 && y < view.high - 20; };
+        const seen = Array.from({ length: 21 }, (_, k) => k / 20).filter(inside);
+        if (!seen.length) continue;
+        const t = seen[seen.length >> 1];
+        long = d;
+        best = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(b[1] - a[1], b[0] - a[0])];
+      }
+      if (!best || put.some((p) => Math.hypot(p[0] - best[0], p[1] - best[1]) < 46) || (said.get(way.name) ?? []).some((p) => Math.hypot(p[0] - best[0], p[1] - best[1]) < 420)) continue;
+      put.push(best);
+      said.set(way.name, [...(said.get(way.name) ?? []), best]);
+      let turn = best[2];
+      if (turn > 1.6) turn -= Math.PI;
+      if (turn < -1.6) turn += Math.PI;
+      g.save();
+      g.translate(best[0], best[1]);
+      g.rotate(turn);
+      write(g, way.name, 0, 4);
+      g.restore();
+    }
+  }
+  function write(g, text, x, y) {
+    g.lineWidth = 4;
+    g.lineJoin = "round";
+    g.strokeStyle = INK;
+    g.strokeText(text, x, y);
+    g.fillText(text, x, y);
+  }
+  function dot(g, [x, y], r, color, edge = INK) {
+    g.beginPath();
+    g.arc(x, y, r, 0, 7);
+    g.fillStyle = color;
+    g.fill();
+    g.strokeStyle = edge;
+    g.lineWidth = 2;
+    g.stroke();
+  }
+  function cone(g, view, q, bright) {
+    const [x, y] = view.px(q.cam), r = bright ? 90 : 34, turn = -heading(q), half = Math.min(1.45, (q.fov * Math.PI) / 360);
+    g.beginPath();
+    g.moveTo(x, y);
+    g.arc(x, y, r, turn - half, turn + half);
+    g.closePath();
+    g.fillStyle = show.paper ? "#8a4e1540" : bright ? "#ffd69755" : "#ffd6972e";
+    g.fill();
+    g.strokeStyle = show.paper ? "#8a4e15" : bright ? GOLD : "#ffd69799";
+    g.lineWidth = bright ? 1.5 : 1;
+    g.stroke();
+    dot(g, [x, y], bright ? 5.5 : 4.5, GOLD);
+  }
+
+  function paint(g, view, now) {
+    const { year, paper } = show, box = view.box();
+    g.fillStyle = SEA;
+    g.fillRect(0, 0, view.wide, view.high);
+    ground()?.draw(g, view);
+    if (!paper) {
+      fill(g, view, decks.filter((d) => stands(d, year) && meets(d.box, box)).map((d) => d.shape), "#66655f");
+      pave(g, view, [...old, ...ways].filter((way) => meets(way.box, box) && stands(way, year)));
+    } else drawSheets(g, view, paper, () => view.draw());
+    if (show.rights) {
+      g.beginPath();
+      for (const line of rights) trail(g, view, line);
+      g.strokeStyle = paper ? "#007867" : "#3fc9b3";
+      g.lineWidth = 1.5;
+      g.stroke();
+    }
+    const rows = town().within(box, year), shapes = (list) => list.flatMap((r) => r.shapes);
+    if (show.evidence) for (const stage of ["later", "estimate", "control"]) fill(g, view, shapes(rows.filter((r) => r.stage === stage)), evidence[stage][0] + (paper ? "b0" : ""));
+    else fill(g, view, shapes(rows), paper ? "#29527280" : "#b9bdbb");
+    for (const [id, color] of [[show.lit, "#fff7e9"], [show.site, "#ffb43c"]]) {
+      const r = id && town().byId(id);
+      if (!r || !stands(r, year)) continue;
+      fill(g, view, r.shapes, color);
+      g.strokeStyle = "#1c1406";
+      g.lineWidth = 1;
+      g.stroke();
+    }
+
+    gather(view);
+    name(g, view, rows);
+    g.textAlign = "center";
+    nameStreets(g, view, box);
+    if (show.names) {
+      g.fillStyle = "#9fb4c9";
+      g.font = "italic 400 21px display, serif";
+      write(g, "Elliott Bay", ...view.px(BAY));
+    }
+    if (show.ray) {
+      const { from, to, began } = show.ray, t = Math.max(0, Math.min(1, (now - began) / 420));
+      const [a, b] = [view.px(from), view.px(to)], end = [0, 1].map((k) => a[k] + (b[k] - a[k]) * t);
+      if (t < 1) view.draw();
+      g.beginPath();
+      g.moveTo(...a);
+      g.lineTo(...end);
+      g.strokeStyle = "#ffb43c";
+      g.lineWidth = 2;
+      g.stroke();
+    }
+    for (const { at, all } of groups) {
+      const bright = all.includes(show.bright), one = all.length === 1;
+      if (one || bright) cone(g, view, bright ? show.bright : all[0], bright);
+      if (one) continue;
+      dot(g, at, 14, bright ? "#fff7e9" : GOLD);
+      g.fillStyle = "#1c2430";
+      g.font = "700 13px ui, sans-serif";
+      g.fillText(all.length, at[0], at[1] + 4.5);
+    }
+    if (show.photos && show.bright && !show.pool.includes(show.bright)) cone(g, view, show.bright, true);
+    g.font = font;
+    g.fillStyle = "#fff7e9";
+    for (const { text, box: [l, t, r] } of labels) write(g, text, (l + r) / 2, t + 14);
+    if (show.spot) dot(g, view.px(show.spot), 7, "#ffb43c", "#1c1406");
+    if (show.here) {
+      const at = view.px([show.here.x, show.here.y]);
+      g.beginPath();
+      g.moveTo(...at);
+      g.arc(...at, 36, -show.here.yaw - 0.55, -show.here.yaw + 0.55);
+      g.closePath();
+      g.fillStyle = TEAL + "66";
+      g.fill();
+      dot(g, at, 7, TEAL, "#fff");
+    }
+  }
+  const onDeck = (at) => decks.some((d) => stands(d, show.year) && inside(...at, d.shape));
+  // What is at a place of the canvas: { photos } or { row }, always with `at` in the town.
+  function find(view, p, reach = 0) {
+    const at = view.world(p), group = groups.find((s) => Math.hypot(s.at[0] - p[0], s.at[1] - p[1]) < 16 + reach);
+    if (group) return { at, photos: group.all };
+    const row = town().at(...at, show.year);
+    if (row || !reach) return { at, row };
+    const near = town().within([at[0] - reach / view.scale, at[1] - reach / view.scale, at[0] + reach / view.scale, at[1] + reach / view.scale], show.year);
+    return { at, row: near[0] };
+  }
+  return { paint, find, onDeck, rest: () => void (paving.width = 0) };
+}

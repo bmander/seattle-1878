@@ -4,6 +4,7 @@ import * as T from "three";
 import { clearing } from "../../clearing.js";
 import { beam, headlamp } from "../../headlamp.js";
 import { grass } from "../../grass.js";
+import { light as hours } from "../../daylight.js";
 import { air, dusk } from "../../horizon.js";
 import { M } from "./plan.js";
 import { P } from "./mesh.js";
@@ -41,8 +42,13 @@ vec3 lit(vec3 paint,vec3 n,float grit){
  float sky=clamp(.50+.46*n.z-.08*n.x-.05*n.y,.09,1.);
  return paint*vec3(.082,.096,.144)*(.25+.81*sky)*(.86+.23*grit);
 }
+bool shines=false; // a lamp, which owes nothing to the sky
 // Near by in the town the haze of its walls, farther off and outside the mist of the hills.
 vec4 seen(vec3 col,vec3 n){
+ if(other>0.){
+  vec3 to=vec3(n.x,n.z,-n.y);
+  col=shines?col*max(.12,lampLight):held(dried(col)*hourOn(to,sunlitAt(vec3(at.x,at.z,-at.y),to)));
+ }
  vec3 delta=vec3(at.x,at.z,-at.y)-cameraPosition;
  float depth=length(delta);
  if(headlight.w>0.)col+=min(col*PAINT,vec3(.7))*beam(vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y));
@@ -174,10 +180,10 @@ void main(){
  }else if(k==${M.wall}&&u==1){
   vec2 b=vec2(st.x*1.4,st.y*2.6);b.x+=.5*mod(floor(b.y),2.);
   col=lit(vec3(.4,.4,.42),n,grit)*(.6+.5*hash(floor(b)))*(1.-.5*max(seam(b.x,.05),seam(b.y,.07)));
- }else if(k==${M.wall}&&u==9){
+ }else if(k==${M.wall}&&(u==9||u==8)){
   // One board of a close fence, new and pale, darker at the foot.
   float fibre=mix(noise(vec2(st.x*46.+seed,st.y*1.7)),.5,smoothstep(.006,.04,fwidth(st.x)));
-  col=lit(vec3(.9,.86,.79),n,grit)*(.7+.2*hash(vec2(seed,7.))+.2*fibre+.1*grit)*(.8+.2*smoothstep(0.,.45,st.y));
+  col=lit(u==9?vec3(.9,.86,.79):vec3(.42,.39,.36),n,grit)*(.7+.2*hash(vec2(seed,7.))+.2*fibre+.1*grit)*(.8+.2*smoothstep(0.,.45,st.y));
   // The joint with the next board.
   float joint=min(st.x,.19-st.x),blur=fwidth(st.x);
   col*=1.-.6*(1.-smoothstep(.003,.006+blur*.5,joint))*clamp(.012/max(blur,.012),0.,1.);
@@ -258,7 +264,7 @@ void main(){
   vec3 v=normalize(vec3(cameraPosition.x,-cameraPosition.z,cameraPosition.y)-at);
   col=n.z>.7?vec3(.047,.058,.086)*(.6+1.1*pow(1.-abs(v.z),3.))*(.8+.4*grit):vec3(.017,.012,.011)*(.6+.8*grit);
  }
- if(k==${P.lamp})col=vec3(1.25,.72,.27)*(.75+.5*n.z*n.z);
+ if(k==${P.lamp})shines=true,col=vec3(1.25,.72,.27)*(.75+.5*n.z*n.z);
  gl_FragColor=seen(col,n);
 }`;
 const wireVertex = `
@@ -319,7 +325,7 @@ void main(){
 }`;
 
 export function materials(world) {
-  const uniforms = { ...headlamp, ...clearing, visibility: world.visibility, hardwood: world.hardwood, pine: world.pine };
+  const uniforms = { ...headlamp, ...hours, ...clearing, visibility: world.visibility, hardwood: world.hardwood, pine: world.pine };
   const make = (vertexShader, fragmentShader, more) => new T.ShaderMaterial({ uniforms, vertexShader, fragmentShader, side: T.DoubleSide, ...more });
   return {
     faces: make(facesVertex, facesFragment),

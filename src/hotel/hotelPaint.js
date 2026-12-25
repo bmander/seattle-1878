@@ -5,7 +5,7 @@ import { shadows } from "../machinery/shade.js";
 import { engineMaterial } from "../machinery/workshop.js";
 import * as hall from "./hallPlan.js";
 import { back, ceiling, desk, door, ends, fire, front, lanterns, mirror, north, openings, south, splay, stairs, upstairs, west } from "./hotelPlan.js";
-// The light in the empty hotel: what is left of the evening in the windows of the front, the
+// The light in the empty hotel: the sky in its windows at the hour of the day, the
 // lanterns of the watchman and his fire. No gas or current was ever laid on before 1903. The
 // lanterns are stronger than any was, so that one sees the rooms. The way of power/powerPaint.js.
 // The lobby and the dining hall each have their own, since neither sees much of the other.
@@ -48,8 +48,8 @@ vec3 light(vec4 paint,vec3 at,vec3 n,float open){
  vec2 shadow=shade(p+d*.1,d);
  open*=mix(1.,.3+.7*shadow.y,in_);
  float sky=clamp(.50+.46*n.y-.08*n.x+.05*n.z,.09,1.);
- vec3 col=paint.rgb*(vec3(.11,.128,.19)*(.25+.81*sky)*open*open*(1.-in_)+(9.5*evening(p,d,.22)+vec3(.0085,.0092,.0115)*(1.2+.5*d.y))*open*in_);
- vec3 mirror=mix(vec3(.004,.004,.006),vec3(.10,.125,.195),smoothstep(-.12,.5,r.y))*(1.-in_)+(2.2*evening(p,r,.05)+.003)*in_;
+ vec3 col=paint.rgb*(outside(at,n,sky)*open*open*(1.-in_)+(9.5*evening(p,d,.22)+vec3(.0085,.0092,.0115)*skyShare()*(1.2+.5*d.y))*open*in_);
+ vec3 mirror=mirrored(r)*(1.-in_)+(2.2*evening(p,r,.05)+.003)*in_;
  col+=mirror*open*paint.a*(.16+.84*edge)*mix(vec3(1.),paint.rgb*2.4,.6);
  float lit=0.,gloss=mix(9.,95.,paint.a*paint.a),spark=.1+.95*paint.a*paint.a,most=.35+.65*open;
  vec3 sum=vec3(0.),gleam=vec3(0.);
@@ -80,7 +80,7 @@ vec3 glint(vec3 at,vec3 n){
  float edge=pow(1.-clamp(dot(n,v),0.,1.),3.);
  vec3 p=(hall*vec4(at,1.)).xyz,d=mat3(hall)*n,w=mat3(hall)*v,r=reflect(-w,d);
  float in_=within(p+d*.25);
- vec3 shine=(mix(vec3(.004,.004,.006),vec3(.10,.125,.195),smoothstep(-.12,.5,r.y))*(1.-in_)+2.*evening(p,r,.05)*in_)*(.05+.5*edge);
+ vec3 shine=(mirrored(r)*(1.-in_)+2.*evening(p,r,.05)*in_)*(.05+.5*edge);
  for(int i=0;i<${N};i++){
   vec4 l=flame(i);
   vec3 a=l.xyz-p;float q=dot(a,a);
@@ -127,7 +127,7 @@ export const lobby = painted({
  ${pours(openings)}
  // The corridor sees the windows only from its mouth, the stairs through the lobby.
  float far=max((${f(west)})-p.x,p.x-(${f(mirror(west))}));
- return vec3(.115,.132,.19)*sum*(1.-.85*smoothstep(-.3,3.,far));`,
+ return vec3(.115,.132,.19)*skyShare()*sum*(1.-.85*smoothstep(-.3,3.,far));`,
   fire: ` vec3 a=${v3(fire)}+vec3(0.,.1,.45)-p;float q=dot(a,a);a/=sqrt(q);
  // The fire shines out of its arch.
  float hot=glow*2.6*(p.z<-6.45&&p.y<1.5?1.:smoothstep(-.1,.5,p.z+6.5))*in_*mix(1.,shadow.x,.5)*smoothstep(150.,60.,q);
@@ -154,7 +154,7 @@ export const dining = painted({
  ${pours(hall.side)}
  sum=hall_+sum*near_;
  }
- return vec3(.115,.132,.19)*sum;`,
+ return vec3(.115,.132,.19)*skyShare()*sum;`,
   swept: ` float round_=exp(-.35*pow(p.x-${f(mid + 2)},2.))*smoothstep(-${f(hall.north - 2)},-${f(hall.north - 6)},p.z);`,
 });
 // Called with the time in seconds.

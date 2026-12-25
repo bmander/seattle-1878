@@ -187,6 +187,8 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
   return {
     group, plan, update, pick, looks: Object.values(looks),
     get crossings() { return (met ??= crossings(plan.ways)); },
+    // Squares within reach that do not stand yet.
+    get waiting() { return wanted.length; },
     extend: (town) => walk(town, plan, ground, () => when.now),
     cleared: (x, y, year = when.now) => felled(x, y, year, field) >= 0,
     top(x, y, year = when.now) {

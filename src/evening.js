@@ -119,6 +119,18 @@ export function townSounds(city,terrain,woods,geo) {
   };
 }
 
+// Whether a sound belongs to an hour, with the height of the sun in degrees. The birds sing and
+// the carpenters work from the first light to the end of the dusk, and the houses sleep at
+// night. The mill, the yard engine and the dogs are heard at any time.
+export function stirring({kind,key},hour,alt) {
+  const light=alt>-8;
+  if(kind || key.startsWith("killdeer"))return light;
+  if(key.startsWith("blow"))return light && hour>6;
+  if(key.startsWith("piano"))return hour>9 && hour<22.5;
+  if(key.startsWith("cup") || key==="door")return hour>5.5 && hour<23;
+  return true;
+}
+
 // Event times are real seconds. Generate phrases and rests rather than
 // retriggering sounds on entering a tile.
 export function eveningScore(town,listener,random=Math.random) {

@@ -92,7 +92,7 @@ The map can be trusted for the outer walls and for which room lies where. Its in
 
 ## In the walk
 
-From the middle of 1890 on the slider one can go up the porch, through the open front door and round the lobby, climb the stairs to the balcony and the landing above it, and go through the door beside the fireplace into the dining hall. Links lead [into the lobby](http://127.0.0.1:3000/?station=lobby), [onto the balcony](http://127.0.0.1:3000/?station=balcony) and [into the dining hall](http://127.0.0.1:3000/?station=dining). The rooms are empty, as Wilse saw them, without the chandeliers, carpets and furniture of 1903.
+From the middle of 1890 on the slider one can go up the porch, through the open front door and round the lobby, climb the stairs to the balcony and the landing above it, and go through the door beside the fireplace into the dining hall. Links lead [into the lobby](http://127.0.0.1:3000/?station=lobby), [onto the balcony](http://127.0.0.1:3000/?station=balcony) and [into the dining hall](http://127.0.0.1:3000/?station=dining). The rooms are empty, as Wilse saw them, without the chandeliers, carpets and furniture of 1903. The light in the windows follows the hour of the day.
 
 **The lobby**
 

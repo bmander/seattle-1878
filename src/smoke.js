@@ -1,4 +1,5 @@
 import * as T from "three";
+import { light, lightGLSL } from "./daylight.js";
 export const noise = `float hash(vec2 p){
  vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);
  return fract((q.x+q.y)*q.z);
@@ -15,7 +16,7 @@ export function plume(scene) {
     transparent: true,
     side: T.DoubleSide,
     depthWrite: false,
-    uniforms: { drift: { value: 0 }, tone: { value: new T.Vector3(0.116, 0.124, 0.157) }, reach: { value: 225 }, body: { value: 0.78 }, wide: { value: 1 } },
+    uniforms: { ...light, drift: { value: 0 }, tone: { value: new T.Vector3(0.116, 0.124, 0.157) }, reach: { value: 225 }, body: { value: 0.78 }, wide: { value: 1 } },
     vertexShader: `
  varying vec2 coord;
  varying float dist;
@@ -32,13 +33,13 @@ export function plume(scene) {
  uniform float drift,reach;
  uniform vec3 tone;
  uniform float body,wide;
- ${noise} void main(){
+ ${noise}${lightGLSL} void main(){
   float t=coord.y;
   vec2 p=coord*5.-vec2(0.,drift*.21);
   float n=noise(p)+.5*noise(p*2.1)+.25*noise(p*4.7)+.13*noise(p*9.8);
   float x=(coord.x-.5+.28*t*t+.075*t*(n-.75))/((.014+t*.23)*wide);
   float opacity=exp(-x*x*1.6)*(.34+.4*n)*(1.-smoothstep(.02,.91,t))*(1.-smoothstep(reach*.2,reach,dist));
-  gl_FragColor=vec4(tone,min(.9,opacity*body));
+  gl_FragColor=vec4(hourScreen(tone,normalize(beamWay+vec3(0.,.8,0.)),1.),min(.9,opacity*body));
  }`,
   });
   const g = new T.PlaneGeometry(29, 21);
@@ -53,6 +54,7 @@ export function plume(scene) {
   // The Western Mill on Lake Union, built in 1882. In BY its smoke is white, 100 m high and
   // seen from 2 km away. The mill is LU1157 of the later town.
   const pale = mat.clone();
+  Object.assign(pale.uniforms, light);
   pale.uniforms.tone.value.set(0.78, 0.8, 0.84), pale.uniforms.reach.value = 6000, pale.uniforms.body.value = 0.95, pale.uniforms.wide.value = 4;
   const western = new T.Mesh(g, pale);
   western.position.set(872, -31, -1716), western.scale.setScalar(5);

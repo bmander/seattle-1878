@@ -28,3 +28,9 @@ Environmental Information. The sky of the most similar later day stands in for t
 lost one. Before 1872 whole later years stand in.
 https://registry.opendata.aws/noaa-ghcn/
 https://registry.opendata.aws/noaa-isd/
+
+The stars of the night are those of the XHIP catalogue (Anderson and Francis 2012), as
+packed in d3-celestial 0.7.35 by Olaf Frohn, copyright (c) 2015, BSD 3-Clause License.
+seattle/tools/stars.py keeps their places, brightness and colours.
+https://github.com/ofrohn/d3-celestial
+https://cdsarc.cds.unistra.fr/viz-bin/cat/V/137D
