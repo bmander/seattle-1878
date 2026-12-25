@@ -20,7 +20,7 @@ A life is four bounds and, if one knows better, two best dates:
     "gone":  [1889.43, 1889.43], still there at the first date, gone at the second
     "start": 1887, "end": 1889.43   best estimate, only when better than the middle of the bounds
 
-`null` is an unknown bound. These are the same four dates that a point has in Viewfinder
+`null` is an unknown bound. A building without a second date in `gone` stays to the end of the walk. These are the same four dates that a point has in Viewfinder
 (`dates` in source-index.json). A life needs a reason in words, `why`, and a source.
 
 Dates that decide many lives:
@@ -46,7 +46,7 @@ them and the ground.
 
 | | |
 |---|---|
-| `data/chronology/<part>.json` | lives of what the 1878 model already holds, by site id, and of all 115 photographs in `data/chronology/cameras.json` |
+| `data/chronology/<part>.json` | lives of what the 1878 model already holds, by site id, and of all 117 photographs in `data/chronology/cameras.json` |
 | `data/chronology/seen.json` | dated buildings that stand in a photograph, are not there yet or are gone |
 | `data/later/records/<district>.json` | buildings raised after 1878, one record a line |
 | `data/later/records/landmarks-early.json` | buildings of the 1860s on Commercial Street that photographs show and the 1878 model does not hold |

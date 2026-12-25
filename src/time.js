@@ -23,10 +23,13 @@ const known = Number.isFinite;
 
 // First and last date of a life: the best estimates, else the middle of the
 // bounds, else the one bound that is known. Without any it was always there.
+// What was last seen at some date and has no known end stays, so that a street
+// does not go empty on the day of the last map or view that shows it.
 export function span(life) {
   const end = (best, [a, b] = [], open) => known(best) ? best
     : known(a) && known(b) ? (a + b) / 2 : known(a) ? a : known(b) ? b : open;
-  const from = end(life?.start, life?.built ?? undefined, -Infinity), to = end(life?.end, life?.gone ?? undefined, Infinity);
+  const from = end(life?.start, life?.built ?? undefined, -Infinity);
+  const to = known(life?.end) || known(life?.gone?.[1]) ? end(life.end, life.gone ?? undefined, Infinity) : Infinity;
   // What still stands on the last map has no end within reach of the slider.
   return [from <= FIRST ? -Infinity : from, to >= LAST ? Infinity : to];
 }

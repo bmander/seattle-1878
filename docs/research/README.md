@@ -26,6 +26,10 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The valley north of Pike Street](valley-north.md)
 - [Third Avenue schoolhouse](third-avenue-school.md)
 
+## North of Lake Union
+
+- [Brooklyn, Latona and Ravenna, now the University District](brooklyn.md)
+
 ## Seneca to Marion
 
 - [The wharves at Seneca Street](seneca-wharves.md)
