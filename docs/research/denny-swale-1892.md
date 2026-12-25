@@ -141,3 +141,6 @@ Fences, a low wall, a board with bills, four poles and some brush are in
 - A light roof at the lower right, u 1400 to 1495, v 580 to 605, may be the drying platform of the
   Chinese laundry, DE0859. It reaches further north than the laundry does on the map.
 - The map has iron chimneys on the two factories on Sixth. I could not find them in the picture.
+- The Skookum planing mill, DE0522, belongs to the ground of photograph BG. Its roof and chimney cover
+  u 330 to 640, v 605 to 637 in the model, where CT shows the houses behind it. From this camera nothing
+  there can stand above z -3.3 at x 60, or above -5.5 to -6.5 at x 78.
