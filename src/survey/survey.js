@@ -2,6 +2,7 @@ import {sites,initial,camera,coverage,projection,transform,world} from "./fitGeo
 import { views as photos } from "./controls.js";
 import { pixelsOf } from "./pointing.js";
 import { edges, pathOf } from "./silhouette.js";
+import { GROVE, SUBJECTS, markFraming, siteFraming, siteShown, subjectFraming } from "./framings.js";
 import { listed, when } from "./sightedBy.js";
 import stacy from "../../public/survey/stacy/views.json" with { type: "json" };
 import { dates } from "./researchPanel.js";
@@ -62,7 +63,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
   const frame = $("alignment"),
     port = $("viewport");
   const main = document.querySelector('main');
-  let grove=false,roofs=false,stack=false,wharfSite=null;
+  // What inspect() shows: a named subject of framings.js, or a building without marks.
+  let grove=false,named=null,wharfSite=null;
   let flew=false,request=0,spot=null;
   // The building that led to this photograph, and its outline on the scan.
   // It is only the subject of those that face it.
@@ -283,7 +285,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     });
     // Label two candidate correspondences independently of the bundle marks.
     const group=$("roofGuide");
-    group.hidden=!(roofs && scale>=5);
+    group.hidden=!(named==="roofs" && scale>=5);
     if(!group.hidden){
       const {fit,size:[w,h]}=roofViews[q.letter];
       const anchors=[fit[0],fit[3].map((a,i)=>(a+fit[4][i])/2)];
@@ -294,7 +296,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
       }
     }
     const chimney=$("stackGuide");
-    chimney.hidden=!(stack && scale>=4);
+    chimney.hidden=!(named==="stack" && scale>=4);
     if(!chimney.hidden){
       const [u,v]=stackViews[q.letter];
       chimney.firstChild.style.left=(u-left)*scale*100+"%";
@@ -348,333 +350,117 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     const n = Math.max(1, Math.min(12, scale * factor));
     crop(left + rx / scale + (0.5 - rx) / n, top + ry / scale + (0.5 - ry) / n, n);
   }
+  // One more button under the photograph.
+  function button(textContent, onclick, more) {
+    $("connections").append(Object.assign(document.createElement("button"), { textContent, onclick, ...more }));
+  }
+  const numbered = (letter) => photos.findIndex((t) => t.letter === letter);
+  // What leads from the whole photograph, or a subject without a mark, to others.
+  function links() {
+    const {letter}=q;
+    if (wharfSite || SUBJECTS[named]?.street) button("Full photograph", () => inspect(null));
+    for (const [name, {at, label, back}] of Object.entries(SUBJECTS)) {
+      if (label && at[letter]) button(named===name ? back : label, () => inspect(named===name ? null : name));
+    }
+    if (SUBJECTS.madison.at[letter]) {
+      const to = named!=="madison" ? letter : letter==="F" ? "AL" : "F";
+      button("Madison house · "+to, () => open(numbered(to), "madison"));
+    }
+    if (roofViews[letter]) {
+      button("Main roofs · Cupola", () => open(numbered("AB"), "roofs"));
+      button("Main roofs · Denny Hill", () => open(numbered("AR"), "roofs"));
+      const to = named!=="stack" ? letter : letter==="AB" ? "AR" : "AB";
+      button(named==="stack" ? "Chimney · "+to : "Probable soap factory", () => open(numbered(to), "stack"));
+    }
+    if (q.credit || letter==="AB") {
+      button("Plummer grove · AB", () => {
+        if (letter!=="AB" || named) open(numbered("AB"));
+        grove=true;
+        const url=new URL(location.href);
+        url.searchParams.set("grove","1");
+        history.replaceState(null,"",url);
+        crop(...GROVE);
+      });
+      if (letter!=="AW") button("Jackson corner · AW", () => open(numbered("AW")));
+      if (letter!=="AX") button("West porch · AX", () => open(numbered("AX")));
+    }
+    if ([18,28].includes(q.j)) button("Compare the two gables · P / AV", () => inspect(q.marks.find(m=>m.i===269).id));
+    if ([0,1].includes(q.j)) {
+      const next = photos.findIndex((other) => other.station === q.station && other.j !== q.j);
+      button(q.j === 1 ? "Right panel · W →" : "← Left panel · V", () => open(next));
+    }
+  }
+  // The line about the measurements of the photograph or of a mark.
+  function measured(p) {
+    const local = q.credit || q.library;
+    if (p) return (local ? "Local fit" : p.modeled ? "Modeled feature" : "Reference only")+" · "+p.err.toFixed(1)+" px error";
+    if (named) return SUBJECTS[named].line;
+    if (wharfSite) return wharfSite.id+" · "+wharfSite.name+" · estimated"+
+      (wharfSite.ridgePicks ? " · "+wharfSite.ridgePicks[q.letter][3] : "")+
+      (wharfSite.id==="S485" ? " · "+stacy[q.letter].status : "");
+    if (local) return q.marks.length+" local picks · "+q.rms.toFixed(q.credit ? 1 : 2)+" px RMS";
+    if (q.localFit) return "30 local image picks · 1 Viewfinder anchor";
+    return q.marks.length+" measurements · "+q.rms.toFixed(2)+" px RMS";
+  }
+  // The part of the photograph to show when no mark is selected.
+  function framing(framed) {
+    // Aim for about 80 metres across, retaining context on wide panoramas.
+    if (spot) return [...spot.uv, Math.min(5, spot.width/80)];
+    if (named) return subjectFraming(named, q, stackViews[q.letter]);
+    if (wharfSite) return siteFraming(wharfSite, q);
+    if (grove) return GROVE;
+    if (framed && outline) {
+      // Leave the neighbours in view, to find the place in the whole print.
+      const [l,t,r,b]=outline.box.map(v=>Math.max(0,Math.min(1,v)));
+      return [(l+r)/2,(t+b)/2,Math.min(8,.3/(r-l),.3/(b-t))];
+    }
+    return [.5,.5,1];
+  }
+  // The address of the photograph as it is shown now.
+  function address() {
+    const u = new URL(location.href);
+    const put = (key, value) => value ? u.searchParams.set(key, value) : u.searchParams.delete(key);
+    put("photo", q.letter);
+    put("spot", spot && "1");
+    put("outline", subject?.id);
+    put("map", null);
+    put("split", split && "1");
+    if (spot || !q.plummerSpan || selected || named) put("grove", null);
+    put("mark", wharfSite?.id || named || selected);
+    return u;
+  }
   function inspect(id) {
     if (id) spot=null;
     const framed = frameOutline;
     frameOutline = false;
     $("spotReturn").hidden = !spot;
-    const main = q.letter==="AS" && ["uppermain","coveyard"].includes(id) ? id : null;
-    const gas = id==="gasworks" && ["AS","AU"].includes(q.letter);
-    const millhill = id==="millhill" && q.letter==="K";
-    const boardwalk = q.letter==="S" && id==="columbiaWalk";
-    const block31=q.letter==="S" && id==="block31";
-    const hillside = block31 || boardwalk || (q.letter==="S" && id==="columbia");
-    wharfSite = id && inventory.find(s => s.id === id && (
-      (q.letter === "F" && s.detailF) ||
-      (s.detailS && s.views.includes(q.letter)) ||
-      (["S004","S461","S462"].includes(s.id) && s.views.includes(q.letter))
-    ));
-    const madison = id==="madison" && ["F","AL"].includes(q.letter);
-    stack=id==="stack" && !!stackViews[q.letter];
-    roofs=id==="roofs" && !!roofViews[q.letter];
+    named = SUBJECTS[id]?.at[q.letter] ? id : null;
+    wharfSite = id && inventory.find((s) => s.id === id && siteShown(s, q.letter));
     const p = q.marks.find((m) => m.id === id);
-    selected = id = p?.id || null;
+    selected = p?.id || null;
     // A camera can cover several editable sites. A selected control
     // should never send the walker to a different building's editor.
-    const fit = madison ? "S441" : p && owners.has(id) ? owners.get(id) : suggestedFit;
-    $("fitPhoto").hidden = !!wharfSite || hillside || main || gas || millhill || !sites[fit];
+    const fit = SUBJECTS[named]?.fit || owners.get(selected) || suggestedFit;
+    $("fitPhoto").hidden = !!wharfSite || !!SUBJECTS[named]?.noFit || !sites[fit];
     if (sites[fit]) $("fitPhoto").href = "fit.html?site="+fit+"&photo="+q.letter;
-    const u = new URL(location.href);
-    u.searchParams.set("photo", q.letter);
-    if (spot) u.searchParams.set("spot","1");
-    else u.searchParams.delete("spot");
-    if (subject) u.searchParams.set("outline",subject.id);
-    else u.searchParams.delete("outline");
-    u.searchParams.delete("map");
-    if (split) u.searchParams.set("split", "1");
-    else u.searchParams.delete("split");
-    if(spot || !q.plummerSpan || id || roofs || stack)u.searchParams.delete("grove");
-    if(wharfSite)u.searchParams.set("mark",wharfSite.id);
-    else if(hillside)u.searchParams.set("mark",block31 ? "block31" : boardwalk ? "columbiaWalk" : "columbia");
-    else if(main)u.searchParams.set("mark",main);
-    else if(gas)u.searchParams.set("mark","gasworks");
-    else if(millhill)u.searchParams.set("mark","millhill");
-    else if(madison)u.searchParams.set("mark","madison");
-    else if(stack)u.searchParams.set("mark","stack");
-    else if(roofs)u.searchParams.set("mark","roofs");
-    else if (id) u.searchParams.set("mark", id);
-    else u.searchParams.delete("mark");
-    history.replaceState(null, "", u);
-    $("feature").value = id || "";
+    history.replaceState(null, "", address());
+    $("feature").value = selected || "";
     $("pinsOn").checked = !!p;
     $("pins").hidden = !p;
+    $("metric").textContent = measured(p);
     $("connections").replaceChildren();
-    $("metric").textContent = p
-      ? (p.modeled ? "Modeled feature" : "Reference only") + " · " + p.err.toFixed(1) + " px error"
-      : q.marks.length + " measurements · " + q.rms.toFixed(2) + " px RMS";
-    if (q.credit) $("metric").textContent = p ? "Local fit · "+p.err.toFixed(1)+" px error" : q.marks.length+" local picks · "+q.rms.toFixed(1)+" px RMS";
-    else if (q.library) $("metric").textContent = p ? "Local fit · "+p.err.toFixed(1)+" px error" : q.marks.length+" local picks · "+q.rms.toFixed(2)+" px RMS";
-    else if (!p && q.localFit) $("metric").textContent = "30 local image picks · 1 Viewfinder anchor";
-    if (!p) {
-      if(wharfSite || hillside) {
-        $("metric").textContent = hillside ? "Columbia Street · Front to Third" : wharfSite.id+" · "+wharfSite.name+" · estimated";
-        const b=document.createElement("button");
-        if (block31) $("metric").textContent="South of Columbia · Methodist church and neighbors";
-        if (wharfSite?.ridgePicks) $("metric").textContent+=" · "+wharfSite.ridgePicks[q.letter][3];
-        if (wharfSite?.id==="S485") $("metric").textContent+=" · "+stacy[q.letter].status;
-        b.textContent="Full photograph";
-        b.onclick=()=>inspect(null);
-        $("connections").append(b);
-      }
-      if(q.letter==="AS"){
-        for(const [key,label] of [["uppermain","Houses above Main"],["coveyard","Shore sheds"]]){
-          const b=document.createElement("button");
-          b.textContent=main===key ? "Full photograph" : label;
-          b.onclick=()=>inspect(main===key ? null : key);
-          $("connections").append(b);
-        }
-        if(main)$("metric").textContent="Positions estimated from the 1880 print";
-      }
-      if (["AS","AU"].includes(q.letter)) {
-        const b=document.createElement("button");
-        b.textContent=gas ? "Full photograph" : "Gas works on the beach";
-        b.onclick=()=>inspect(gas ? null : "gasworks");
-        $("connections").append(b);
-        if(gas)$("metric").textContent="S450 · approximate site, no surveyed corners";
-      }
-      if (q.letter==="K") {
-        const b=document.createElement("button");
-        b.textContent=millhill ? "Full Mill Street view" : "White gable up Mill Street";
-        b.onclick=()=>inspect(millhill ? null : "millhill");
-        $("connections").append(b);
-        if(millhill)$("metric").textContent="S449 · proposed site at South Seventh";
-      }
-      if (["F","AL"].includes(q.letter)) {
-        const other = q.letter === "F" ? "AL" : "F";
-        const b = document.createElement("button");
-        b.textContent = "Madison house · " + (madison ? other : q.letter);
-        b.onclick = () => open(photos.findIndex(t => t.letter === (madison ? other : q.letter)), "madison");
-        $("connections").append(b);
-        if (madison) $("metric").textContent = "Madison above Second · estimated from F and AL";
-      }
-      if(roofViews[q.letter]){
-        for(const [letter,label] of [["AB","Cupola"],["AR","Denny Hill"]]){
-          const b=document.createElement("button");
-          b.textContent="Main roofs · "+label;
-          b.onclick=()=>open(photos.findIndex(t=>t.letter===letter),"roofs");
-          $("connections").append(b);
-        }
-        const other=q.letter==="AB"?"AR":"AB";
-        const chimney=document.createElement("button");
-        chimney.textContent=stack?"Chimney · "+other:"Probable soap factory";
-        chimney.onclick=()=>open(photos.findIndex(t=>t.letter===(stack?other:q.letter)),"stack");
-        $("connections").append(chimney);
-        if(stack)$("metric").textContent="Chimney position estimated from Glover’s drawing";
-        if(roofs)$("metric").textContent="Two proposed roof matches · local estimates";
-      }
-      if (q.credit || q.letter==="AB") {
-        for(const [letter,title] of [["AB","Plummer grove · AB"],["AW","Jackson corner · AW"],["AX","West porch · AX"]]){
-          if(letter===q.letter && letter!=="AB") continue;
-          const b=document.createElement("button");
-          b.textContent=title;
-          b.onclick=()=> {
-            if(letter!==q.letter || roofs || stack)open(photos.findIndex(t=>t.letter===letter));
-            if(letter==="AB"){
-              grove=true;
-              const url=new URL(location.href);
-              url.searchParams.set("grove","1");
-              history.replaceState(null,"",url);
-              crop(.237,.283,4.6);
-            }
-          };
-          $("connections").append(b);
-        }
-      }
-      if ([18,28].includes(q.j)) {
-        const cap=q.marks.find(m=>m.i===269);
-        const b=document.createElement("button");
-        b.textContent="Compare the two gables · P / AV";
-        b.onclick=()=>inspect(cap.id);
-        $("connections").append(b);
-      }
-      if ([0, 1].includes(q.j)) {
-        const b = document.createElement("button");
-        const next = photos.findIndex((other) => other.station === q.station && other.j !== q.j);
-        b.textContent = q.j === 1 ? "Right panel · W →" : "← Left panel · V";
-        b.onclick = () => open(next);
-        $("connections").append(b);
-      }
-      grove=!!q.plummerSpan && new URLSearchParams(location.search).get("grove")==="1";
-      // Aim for about 80 metres across, retaining context on wide panoramas.
-      if (spot) crop(...spot.uv, Math.min(5, spot.width/80));
-      else if(block31) crop(1610/1920,443/1483,3.15);
-      else if(boardwalk) crop(1190/1920,535/1483,4.1);
-      else if(hillside) crop(958/1920,485/1483,2.22);
-      else if(wharfSite){
-        if(wharfSite.ridgePicks){
-          const [x,y,span]=wharfSite.ridgePicks[q.letter];
-          const {w,h}=camera(q);
-          crop(x/w,(y+span*.075)/h,Math.min(12,w/span));
-        } else if(wharfSite.id==="S485"){
-          const [x,y,width,height]=stacy[q.letter].box;
-          const {w,h}=camera(q);
-          crop((x+width/2)/w,(y+height/2)/h, Math.min(12,w/(2.6*width),h/(2.6*height)));
-        } else if(q.letter==="S"){
-          const [u,v]=wharfSite.detailS;
-          crop(u/1920,(v+32)/1483,6.4);
-        } else if(q.letter==="T") crop(433/2586,449/1124,9);
-        else if(q.letter==="AZ" && wharfSite.id==="S477") crop(1383/1600,351/687,6.5);
-        else if(q.letter==="F" && !wharfSite.detailF) crop(1510/1600,410/905,6.3);
-        else if(q.letter==="BA"){
-          const [u,v]={S461:[960,300],S462:[1085,245],S004:[940,291]}[wharfSite.id];
-          crop(u/1400,v/585,4.6);
-        } else if(q.letter==="AC") crop(1600/1920,490/1225,8);
-        else if(q.letter==="AZ") crop(893/1600,300/687,6.5);
-        else {
-          const [u,v]=wharfSite.detailF;
-          crop(u/1600,(v+22)/905,7);
-        }
-      }
-      else if(stack){
-        const [u,v]=stackViews[q.letter];
-        crop(u,v+.018,q.letter==="AB"?8:10.5);
-      }
-      else if(main){
-        if(split)$("mix").value=50;
-        crop(...(main==="uppermain" ? [312/2000,365/1362,6.1] : [761/2000,492/1362,8]));
-      }
-      else if(gas){
-        if(split)$("mix").value=50;
-        crop(...(q.letter==="AS" ? [1085/2000,454/1362,5.2] : [976/1500,429/967,7]));
-      }
-      else if (millhill) {
-        if (split) $("mix").value = 50;
-        crop(344/1200,687/993,10.8);
-      }
-      else if(madison)crop(...(q.letter==="F"?[565/1600,345/905,10.2]:[158/1900,466/1278,12]));
-      else if(roofs)crop(...(q.letter==="AB"?[.302,.292,7.4]:[.36,.348,10.6]));
-      else if(grove)crop(.237,.283,4.6);
-      else if(framed && outline){
-        // Leave the neighbours in view, to find the place in the whole print.
-        const [l,t,r,b]=outline.box.map(v=>Math.max(0,Math.min(1,v)));
-        crop((l+r)/2,(t+b)/2,Math.min(8,.3/(r-l),.3/(b-t)));
-      }
-      else crop(0.5, 0.5, 1);
+    if (p) {
+      const frame = markFraming(q, p);
+      if (frame) crop(...frame);
+      photos.forEach((other, i) => {
+        if (i !== idx && other.marks.some((m) => m.id === p.id)) button("See "+other.letter, () => open(i, p.id), { title: other.title });
+      });
       return;
     }
-    // The surveyed peak sits high and to the right of the full cottage in AB.
-    // Both dwellings can be compared from the north ridge control.
-    const twins = {
-      F: [1317/1600, 360/905, 9], S: [548/1920, 438/1483, 8.8],
-      N: [1080/1920, 683/1259, 12], O: [1052/1920, 655/1222, 12],
-      AL: [405/1900, 498/1278, 12], T: [65/2586, 456/1124, 12],
-    };
-    // Compare the whole Marion slope from the Frye ridge. Other surveyed
-    // marks open closer to the individual gable, including partial views.
-    const marion = {
-      325: { S:[735/1920,605/1483,6.6], G:[833/1400,532/915,3.3], F:[1448/1600,456/905,6.5] },
-      326: { S:[588/1920,612/1483,6.2], G:[838/1400,502/915,3.3], F:[1344/1600,465/905,7] },
-      248: { S:[842/1920,456/1483,6.4], F:[1490/1600,368/905,7], AZ:[1513/1600,249/687,8.5] },
-      89: { F:[823/1600,426/905,3.08], AZ:[771/1600,324/687,2.74],
-            BA:[1088/1400,265/585,2.53], G:[1020/1400,435/915,4.4], AB:[1680/2200,680/1508,7] },
-      90: { F:[656/1600,456/905,7], AZ:[644/1600,366/687,6.2], AV:[579/3000,821/1612,12] },
-      247: { F:[965/1600,395/905,7], BA:[1240/1400,231/585,5.4],
-             AL:[166/1900,505/1278,9], AB:[1419/2200,637/1508,7] },
-      328: { F:[1004/1600,490/905,8.2], S:[80/1920,635/1483,9.5],
-             G:[607/1400,548/915,5.2], AC:[1691/1920,488/1225,8] },
-    };
-    if (marion[p.i]?.[q.letter]) crop(...marion[p.i][q.letter]);
-    else if ([188,203,222].includes(p.i)) {
-      const {w,h}=camera(q);
-      const frame=({
-        AM:[1133,558,540],AK:[314,687,567],AD:[2228,1420,632],
-        AV:p.i===222?[2011,908,276]:[1456,884,357],
-        AE:p.i===222?[1080,416,340]:[111,337,343],AF:[661,373,318],
-      })[q.letter];
-      if(frame) crop(frame[0]/w,frame[1]/h,w/frame[2]);
-    }
-    else if (p.i===332 || p.i===262) {
-      const {w,h}=camera(q);
-      const [dx,dy,span]=({S:[0,101,383],AD:[39,89,525],P:[20,32,304],
-        AH:[25,48,284],AV:[10,26,185],T:[0,54,263],AL:[0,37,201]})[q.letter] ||
-        [p.i===262?12:0,36,230];
-      crop(p.obs[0]+dx/w,p.obs[1]+dy/h,w/span);
-    }
-    else if (p.i===246 && twins[q.letter]) crop(...twins[q.letter]);
-    else if (p.i===269 && q.letter==="P") crop(.485,.294,2.55);
-    else if(p.i===269 && q.letter==="AV") crop(.76,.597,7);
-    else if(p.i===178 && q.letter==="P") crop(.866,.35,1.54);
-    else if (q.letter==="AQ" && p.i===53) crop(.166,.42,4.6);
-    else if (q.letter==="AR" && p.i===53) crop(.58,.35,10);
-    else if (q.letter === "AB" && p.i === 339) crop(0.266, 0.706, 2.48);
-    // Keep the high chimney and raised walk in frame together.
-    else if (q.letter === "AH" && p.i === 181) crop(.1, .493, 1.23);
-    else if ([263,284,283].includes(p.i)) {
-      // Compare both ends of the gallery even when switching via a peak.
-      const hotel={
-        J:[3410/5891,2360/4303,1.52],
-        // The flag mark in P includes the back of the ridge. The
-        // lower gable and rail marks give closer comparisons.
-        P:p.i===263 ? [1495/2838,395/1726,3.27] : [1358/2838,391/1726,5.25],
-        L:p.i===283 ? [.90,315/735,2.38] : [948/1000,283/735,4.16],
-        K:[66/1200,755/993,4.95],
-        AV:[2150/3000,915/1612,7.5], AG:[536/1169,369/713,3.95],
-      };
-      crop(...(hotel[q.letter] || [...p.obs,3]));
-    }
-    else if (p.i===276) {
-      // Keep the raised threshold in frame as well as the west peak.
-      const stable={
-        AG:[830/1169,389/713,4.3], AV:[2597/3000,906/1612,8.2],
-        J:[5113/5891,2490/4303,2.85], K:[108/1200,706/993,4.9],
-        P:[2190/2838,395/1726,5.1],
-      };
-      crop(...(stable[q.letter] || [...p.obs,3]));
-    }
-    else if (p.i === 182) {
-      // In L the corner is at the extreme left. Include the post feet
-      // below the signs. In K show the short return above the awning.
-      if(q.letter==="L") crop(.17,.628,1.34);
-      else crop(397/1200,766/993,9.8);
-    } else if (p.i === 160 || p.i === 161) {
-      // Keep the pair together when switching stations.
-      const pair = { X: [0.188, 0.431, 6.1], Y: [0.253, 0.51, 2.86], U: [0.382, 0.64, 5.55] };
-      crop(...(pair[q.letter] || [...p.obs, 3]));
-    } else if ([329,330,253,254].includes(p.i)) {
-      const framing = {
-        A: [988/1600,479/1045,1.77], F: [508/1600,515/905,3.98],
-        AC: [1486/1920,506/1225,9.1], C: [211/542,330/600,4.8],
-        H: [1120/2300,838/1705,7], G: [62/1400,480/915,4],
-      };
-      crop(...(framing[q.letter] || [...p.obs, 3]));
-    } else if (p.i === 50) {
-      // Keep both runs of pale fence below the gable in the King Street crop.
-      if (q.letter === "AS") crop(712/2000,359/1362,6.6);
-      else crop(p.obs[0],p.obs[1]+.012,10);
-    } else if (p.i === 306) {
-      crop(p.obs[0],p.obs[1]+(q.letter==="AU" ? .019 : .026),q.letter==="AU"?9:10);
-    } else if (p.i === 319) {
-      // Center the building around the corner finial, which otherwise
-      // leaves the west end or the foot of the staircase out of frame.
-      const framing = {
-        F: [132/1600,508/905,4.1], A: [1420/1600,489/1045,1.35],
-        G: [80/1400,489/915,3.3], H: [1185/2300,850/1705,7.9],
-        C: [225/542,332/600,5.2], AC: [1400/1920,495/1225,8.9],
-      };
-      crop(...(framing[q.letter] || [...p.obs, 3]));
-    } else if (p.i === 249) {
-      // Keep both gables and the porch in view around the chimney mark.
-      if (q.letter === "AB") crop(1137/2200, 621/1508, 5.4);
-      else if (q.letter === "F") crop(696/1600, 319/905, 12);
-      else crop(...p.obs, 3);
-    } else if ([308, 309, 338].includes(p.i)) {
-      const framing = {
-        AB: [0.311, 0.376, 4.1],
-        AD: [0.26, 0.275, 10],
-        V: [0.65, 0.225, 9],
-        F: [0.416, 0.322, 9],
-        N: [0.576, 0.497, 10],
-      };
-      crop(...(framing[q.letter] || [...p.obs, 4]));
-    } else crop(...p.obs, 3);
-    photos.forEach((other, i) => {
-      if (i === idx || !other.marks.some((m) => m.id === id)) return;
-      const b = document.createElement("button");
-      b.textContent = "See " + other.letter;
-      b.title = other.title;
-      b.onclick = () => open(i, id);
-      $("connections").append(b);
-    });
+    links();
+    grove=!!q.plummerSpan && new URLSearchParams(location.search).get("grove")==="1";
+    if (split && SUBJECTS[named]?.label) $("mix").value=50;
+    crop(...framing(framed));
   }
   function open(i, id = null, fly = false, match = null, site = building) {
     spot = match;
@@ -820,7 +606,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     mix();
   };
   $("one").onclick = () => {
-    if(roofs||stack||wharfSite)return inspect(null);
+    if(named==="roofs"||named==="stack"||wharfSite)return inspect(null);
     const url=new URL(location.href);
     url.searchParams.delete("grove");
     history.replaceState(null,"",url);
