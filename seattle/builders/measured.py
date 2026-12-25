@@ -402,7 +402,7 @@ def elephant(t):
 
 def shed(t):
     # S065. The west gable faces the bay in S: a loft door with a small light
-    # beside it, and a wide door between two windows. The walls stay in town.py.
+    # beside it, and a wide door between two windows. The walls stay in shed.py, next to this one.
     f=Front(t,-364.3,-436.17,W)
     fittings(f,dict(kind='opening',x=[-.67,.64],z=[-49.8,-47.47]),
         dict(kind='opening',x=[-.87,.8],z=[-53.37,-50.55]),

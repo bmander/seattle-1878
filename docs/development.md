@@ -8,6 +8,9 @@ Ground elevations are in `data/grades.json`: street profiles, hill sections, spo
 
 Shared code to reuse when adding a building or view:
 
+- `town.py` lists in `main()` what is built, in order. `Town` there is what each builder gets as `t`. The oldest builders share one stream of random numbers, so neither the order nor a draw may change. `t.spend` and `t.retired` make the draws of buildings that are gone.
+- `pen.py` draws the mesh: `t.chunk`, `t.rotate`, `t.box`, `t.pole`, `t.face` and `t.block`.
+- `ground.py` gives the ground of the town. It can be imported alone, for `surface(x, y)`, and `land(x, y)` for the grid that is walked on.
 - `grades.py` loads `data/grades.json`. `bench` shapes a yard from it and `plane` gives the height of a sloping one.
 - `slopes.py` maps the slope of the ground and the grade of each street.
 - `campus.py` gives the ground of the baked campus and moves its mesh to the heights in `data/grades.json`.

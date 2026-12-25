@@ -30,7 +30,7 @@ Any other key of the schema can be given as JSON: wings=[[...]].
 """
 from collections import defaultdict
 from functools import lru_cache
-from math import atan2, cos, degrees, hypot, pi, radians, sin
+from math import cos, degrees, hypot, pi, radians, sin
 from multiprocessing import Pool
 from pathlib import Path
 import json
