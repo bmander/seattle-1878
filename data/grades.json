@@ -335,7 +335,14 @@
   "points": [
    [-153, -1715, 6], [-70, -1767, 27], [-122, -1849, 10], [-37.5, -1901, 70], [-90, -1976, 69], [116, -2020, 200], [204, -1877, 225], [35, -1972, 132],
    [200, -2075, 281], [9, -1821, 85], [145, -1799, 165], [51, -1743, 102], [-85, -1429, 23], [-1, -1481, 63], [129, -1456, 120], [81, -1534, 88],
-   [-54, -1560, 41], [-138, -1507, 10], [-94, -1625, 21], [-21, -1692, 35], [30, -1613, 66], [110, -1664, 112], [258, -1651, 180]]}
+   [-54, -1560, 41], [-138, -1507, 10], [-94, -1625, 21], [-21, -1692, 35], [30, -1613, 66], [110, -1664, 112], [258, -1651, 180]]},
+ "house_feet": {
+  "note": "[x, y, elevation] at the corners of four houses whose walls CG and CH show down to the ground: the gabled house by the camera, the small house below it, the house on Plummer Street and the old church. Between the printed grades the first surface was 1 to 2.5 m too high here. The fall across each house is a guess.",
+  "points": [
+   [105.3, -2001.2, 6.41], [112.8, -2005.9, 6.79], [121.3, -1992.6, 7.21], [113.8, -1987.9, 6.84],
+   [46.2, -1830.1, -23.3], [52.3, -1834.0, -22.69], [56.0, -1828.3, -22.33], [49.9, -1824.4, -22.94],
+   [65.2, -1880.5, -14.71], [71.9, -1884.8, -13.94], [77.6, -1875.9, -13.7], [70.9, -1871.6, -14.47],
+   [97.6, -1420.7, -22.93], [104.6, -1425.2, -22.36], [111.0, -1415.1, -21.49], [104.0, -1410.6, -22.06]]}
 },
 "jefferson": {
   "note": "Between Third and Fifth from James to Mill, town.py. Rows are [x, y, elevation]. The first estimate had a false ridge here, 12 m above the 80 ft printed at Fourth and Jefferson in 1888. T shows the courthouse and the gable of S1329 on the lower slope. The levels are the printed heights, the Mill readings of good_help.py and the foot of the courthouse in T. Along James the last three keep the ground under the Baptist church and the Terry home, which the photographs fix 4 to 6 m above the heights printed there. Fifth and James has the 130 ft of 1888. The 146 ft of 1893 came after the gulch was filled.",

@@ -40,6 +40,7 @@ guides=[(u,v,z-eye) for u,v,z in stations]+list(feet.values())
 guides.extend([(u,v,TIDE) for v,u in strand])
 guides.extend(hill["contours"]["points"])
 guides.extend((*map(float,local(x,y)),-55+feet*.3048) for x,y,feet in hill["street_grades"]["points"])
+guides.extend((*map(float,local(x,y)),z) for x,y,z in hill["house_feet"]["points"])
 controls=np.array(guides)
 surface=RBFInterpolator(controls[:,:2],controls[:,2],kernel='thin_plate_spline')
 with gzip.open(out/'shore.gz') as f:
