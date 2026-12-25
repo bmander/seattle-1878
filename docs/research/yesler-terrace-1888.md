@@ -100,6 +100,8 @@ Four things near the camera stand in the pictures and on no map, and have record
 
 CZ of 1891 had 512, 514 and 516 James from the other side. Its ridges and eaves agree with these within half a metre. It has the shape of 617 Fifth as well, which was first drawn as one dark gable. Its south wall is white, and the east end stood in the shade.
 
+CC, from the King Street wharf, reads the ridge of 616 Fifth 1.7 m higher than it is here, at about 0.9 in place of −0.8. The lower height stays. In CM and in CE the ridge lies against the white wall of 618 Fifth, a few metres behind it, and the lower windows of that wall are clear above it. Raised by 1.7 m it would cover them. The ends of the ridge are within 4 pixels in both. CM and CE stand about 240 m away, CC 840 m, where the difference is only 6 pixels. Why CC has the peak higher is not known. The gable read there may be another one.
+
 ## What changed between the two
 
 * **514 and 516 James** go up in CM, with lumber before them. CE has an empty lot there.
