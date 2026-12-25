@@ -129,6 +129,8 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | DD · From the bay · the hillside of cabins | 1893.6 | 1905 | 1893.4 | The Ripley of the map of 1893 is the Hotel York by now. |
 | DE · Yesler’s cookhouse · Commercial Street | 1858.5 | 1866.54 | 1860 | The cookhouse came down in July 1866. Dorpat takes it for the work of E. A. Clark, who died in April 1860. Prosch dates it 1860 in his album. The library says 1866 for another print. |
 | DF · Kellogg’s drug store and the gallery of Sammis | 1864.5 | 1867 | 1865.5 | The Gazette of 1865 has the gallery as new. |
+| DG · Brooklyn and Portage Bay from Denny Hall | 1895.5 | 1897.5 | 1893.4 | The first students came to Denny Hall in 1895. The walk ends in 1893 and shows that year. |
+| DH · The Latona Bridge | 1890.8 | 1891.5 | 1891.2 | Before the dedication of 1 July 1891, with no wire on the bridge yet. The day is a guess. |
 
 **Weak dates.** BD, BF and BG, BE, BK, BL, BM (1865 or 1868), BU, BV and CB, BW, CR and CT: the year within the range is a guess. CZ and DA are set to the summer of 1891, soon after the court house opened. Viewfinder has June 1892 without a source. CD, CF and CJ rest on captions.
 
