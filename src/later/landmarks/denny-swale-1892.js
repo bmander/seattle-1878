@@ -284,7 +284,7 @@ register("denny-swale-unitarian", house((h) => {
   const annex = part(318.5, 239, 326.5, 241, -4.4, -3.5, { roof: "lean", up: "front", over: 0.2 });
   kit.body([nave, annex], { dress: () => plain });
   west(l, 232.6, -6.4, -1, 3.2, { head: "pointed", bars: [4, 4] });
-  belt([l, 239], [l, 228.8], 0.2, 0.5, 0.1);
+  belt([l, 234.8], [l, 228.8], 0.2, 0.5, 0.1);
   west(l, 236.8, -6.2, -4.1, 0.9, { head: "pointed" });
   for (const x of [300.5, 305, 309.5, 314]) north(239, x, -6.4, -4, 1.1, { head: "pointed" });
   const x = 296.8, y = 225.9, r = 2.8, ring = [P(x - r, y - r), P(x + r, y - r), P(x + r, y + r), P(x - r, y + r)];
