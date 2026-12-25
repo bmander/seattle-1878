@@ -128,7 +128,7 @@ function stand({ at, look, lens, photo }) {
   if (lens) {
     const { least, tangent } = lens;
     const field = (2 * Math.atan(aspect() * tangent) * 180) / Math.PI;
-    setZoom(viewZoom(pose, aspect(), Math.max(least, field)));
+    setZoom(viewZoom(aspect(), Math.max(least, field)));
   }
   pose.zoom = zoomTarget;
   if (photo) comparison?.preferred(photo);
@@ -303,7 +303,7 @@ function restoreView(first) {
   walkAgain();
   if (Math.hypot(pose.x-view.x, pose.y-view.y) > .001) position(view.x, view.y);
   rotate(view.yaw, view.pitch);
-  setZoom(viewZoom(pose, aspect(), view.fov));
+  setZoom(viewZoom(aspect(), view.fov));
   pose.zoom = zoomTarget;
   when.set(year);
   if (Number.isFinite(view.hour)) atHour(view.hour);

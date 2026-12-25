@@ -488,7 +488,7 @@ export function* createViewer(canvas, compressed, shore, ranges, probe, roads, s
   const onStrand = ({ x, y }) => strandBounds && x >= strandBounds[0] && x <= strandBounds[1] && y >= strandBounds[2] && y <= strandBounds[3];
   // Sets the camera and all that goes by it. The later town builds what is near the eye.
   function aim(pose, flight = null, cameras = null) {
-    // Scale the automatic walking lens, including the Denny Hill transition.
+    // Scale the walking lens.
     // Survey frames use their own calibrated projection and crop.
     camera.zoom = !pose.photo ? (pose.zoom ?? 1) : 1;
     camera.clearViewOffset();
@@ -533,7 +533,7 @@ export function* createViewer(canvas, compressed, shore, ranges, probe, roads, s
       camera.near = 0.075;
       camera.position.set(pose.x, pose.z + 1.67, -pose.y);
       camera.rotation.set(pose.pitch, pose.yaw - Math.PI / 2, 0, "YXZ");
-      camera.fov = walkFov(pose, camera.aspect);
+      camera.fov = walkFov(camera.aspect);
     }
     // Beyond the town's own ground, and in photographs from the far side of
     // the flats, the woods of the relief stand before the town. There the two

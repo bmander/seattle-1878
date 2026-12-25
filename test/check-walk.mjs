@@ -86,7 +86,7 @@ await check("two fingers on the glass", () => {
   console.log("Verified touch zoom, pan, capture loss and double-tap travel");
 });
 // Compare the saved field of view with actual Three.js rays, including
-// portrait displays and the Denny Hill lens transition.
+// portrait displays. The lens does not depend on where one stands.
 await check("links and fields of view", () => {
   const { degToRad, radToDeg } = t.MathUtils;
   const cam = new t.PerspectiveCamera();
@@ -95,7 +95,7 @@ await check("links and fields of view", () => {
       for (const [x,y] of [[-308.4,-248.5],[-256,553],[-250,577]]) {
         const pose = { x,y,zoom,yaw:degToRad(57.5+3*360),pitch:-0.14 };
         cam.aspect = aspect;
-        cam.fov = walkFov(pose,aspect);
+        cam.fov = walkFov(aspect);
         cam.zoom = zoom;
         cam.updateProjectionMatrix();
         const width = radToDeg(2 * Math.atan(1/cam.projectionMatrix.elements[0]));
@@ -105,7 +105,7 @@ await check("links and fields of view", () => {
         assert(Math.abs(v.fov-width)<.000051);
         assert(Math.abs(v.pitch-pose.pitch)<.00001);
         assert(Math.hypot(v.x-x,v.y-y)<.0001);
-        const restored = viewZoom(v,aspect,v.fov);
+        const restored = viewZoom(aspect,v.fov);
         assert(Math.abs(zoom-restored)<.0001);
         assert.equal(viewHash({...v,zoom:restored},aspect),hash);
       }
