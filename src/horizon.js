@@ -456,7 +456,7 @@ export function nearRelief(data, city) {
   return land;
 }
 
-function relief(data, scene, terrain, trees, local, bounds, city, stock) {
+function* relief(data, scene, terrain, trees, local, bounds, city, stock) {
   const frontCut = city?.frontCut, strandBounds = city?.strand.bounds;
   const { x, y, h } = local ? nearRelief(data, city) : unpackRelief(data);
   // The forest leaves room for the streets and houses beyond the walkable town.
@@ -560,6 +560,7 @@ function relief(data, scene, terrain, trees, local, bounds, city, stock) {
         shape.setIndex(cover);
         hills.push(shape);
       }
+      yield;
     }
   if (local) {
     const { position, index } = stitch({ x, y, h }, city);
@@ -593,7 +594,8 @@ function hem({ xs, ys, grid }, material) {
   mesh.name = "Hem";
   return mesh;
 }
-export function horizon(shore, ranges, probe, world, slope, city, plants) {
+// Builds what lies around the town, in steps for spare.js.
+export function* horizon(shore, ranges, probe, world, slope, city, plants) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera();
   probe.wrapS = T.RepeatWrapping;
@@ -623,6 +625,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   sky.frustumCulled = false;
   sky.renderOrder = -3;
   scene.add(sky);
+  yield;
   world.outskirts.value = mask(city.outskirts, city.inventory.filter(s=>s.parts).flatMap(s=>s.parts));
   world.reach.value = reach;
   const terrain = new T.ShaderMaterial({
@@ -648,9 +651,13 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     gl_FragColor=vec4(col,1.);
   }`,
   });
+  yield;
   world.pine.value = forestAtlas();
+  yield;
   world.hardwood.value = hardwoodAtlas();
+  yield;
   world.boughs.value = boughAtlas();
+  yield;
   // Around the eye the cards give way to solid trees, west, south, east and north of
   // them. scene.js builds those from the stock.
   const stand = { value: new T.Vector4() }, stock = [];
@@ -719,6 +726,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     gl_FragColor=vec4(mist(crown,p-cameraPosition,p.y+54.65),1.);
   }`,
   });
+  yield;
   const patch = beacon(slope, scene, grain + air + outskirts, { outskirts: world.outskirts, reach: world.reach, ...clearing, ...trench },
     city?.inventory.filter((s) => s.district === "Beacon Hill" && s.parts));
   const forest = addGrove(scene, trees, patch.forest, stock), logged = addGrove(scene, trees, patch.grove);
@@ -730,6 +738,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     wood.visible = forest.visible;
     for (const grove of first) grove.visible = year < 1879;
   }
+  yield;
   // Far plants stand in both passes, so that those before a house cover it.
   const groves = {}, names = {};
   for (const [kind, x, y, z, h] of plants) {
@@ -749,9 +758,10 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   for (const [cell, items] of Object.entries(groves)) {
     addGrove(scene, trees, items, stock, names[cell]);
     addGrove(near, trees, items, null, names[cell]);
+    yield;
   }
-  const hills = relief(shore, scene, terrain, trees, true, patch.bounds, city, stock);
-  relief(ranges, scene, terrain, trees, false);
+  const hills = yield* relief(shore, scene, terrain, trees, true, patch.bounds, city, stock);
+  yield* relief(ranges, scene, terrain, trees, false);
   scene.add(hem(city, terrain));
   // Smaller faces near the town. With two triangles of 42 km the water was left
   // out in some directions, seen from low on the beach.
@@ -839,7 +849,9 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
   const still = sea.material.clone();
   Object.assign(still.uniforms, sea.material.uniforms, { seaPass: { value: 0 } });
   still.side = T.DoubleSide;
+  yield;
   scene.add(...lakes(city.lakes, unpackRelief(shore), still));
+  yield;
   // The two passes keep separate depths. Draw the hills into that of the town
   // without colour, so that they hide what stands behind and below them.
   const unseen = new T.ShaderMaterial({

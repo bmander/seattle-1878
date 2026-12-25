@@ -165,6 +165,7 @@ write(dir + "first/land.gz", first);
     define: { FILES: JSON.stringify(sent), STAGE: JSON.stringify(versioned("opening.js")), TOWN: JSON.stringify(versioned("opening/town.gz")) },
   });
   write(dir + "index.html", html
+    .replace("/*POSTER*/", "data:image/webp;base64," + read("src/opening/poster.webp", "base64"))
     .replace("/*OPENING*/", () => text.trim().replaceAll("</script", "<\\/script"))
     .replace("<script>/*APP*/</script>", () => `<script id="viewer" src="${versioned("viewer.js")}" async fetchpriority="high"></script>`));
 }

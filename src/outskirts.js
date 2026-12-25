@@ -21,6 +21,42 @@ export function inside(x, y, ring) {
   return odd;
 }
 
+// The same test for many places in one ring. Only the edges beside a place are looked at.
+const BAND = 16; // metres
+export function within(ring) {
+  const bands = new Map();
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [a, b] = ring[i], [c, d] = ring[j];
+    if (b === d) continue;
+    for (let k = Math.floor(Math.min(b, d) / BAND); k <= Math.floor(Math.max(b, d) / BAND); k++) {
+      if (!bands.has(k)) bands.set(k, []);
+      bands.get(k).push(a, b, c, d);
+    }
+  }
+  return (x, y) => {
+    const edges = bands.get(Math.floor(y / BAND));
+    let odd = false;
+    if (edges) for (let i = 0; i < edges.length; i += 4) {
+      const a = edges[i], b = edges[i + 1], c = edges[i + 2], d = edges[i + 3];
+      if (b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a) odd = !odd;
+    }
+    return odd;
+  };
+}
+// Things by the squares of the map that they reach into, each as [thing, west, east, south,
+// north]. Gives those that may reach a place.
+const SQUARE = 32, NONE = []; // metres
+function sorted(things) {
+  const squares = new Map(), at = (v) => Math.floor(v / SQUARE), key = (i, j) => i * 1e5 + j;
+  for (const [thing, west, east, south, north] of things)
+    for (let i = at(west); i <= at(east); i++) for (let j = at(south); j <= at(north); j++) {
+      const k = key(i, j);
+      if (!squares.has(k)) squares.set(k, []);
+      squares.get(k).push(thing);
+    }
+  return (x, y) => squares.get(key(at(x), at(y))) ?? NONE;
+}
+
 // The trees of the old campus model without those where a house or a track is by now.
 export function standing(woods, { inventory, outskirts, roads }) {
   const lots = inventory.filter((s) => s.record && s.parts).flatMap((s) => s.parts);
@@ -35,10 +71,20 @@ export function standing(woods, { inventory, outskirts, roads }) {
 // How freely the forest may grow: 0 on tracks and around houses, a few
 // survivors in cleared land, 1 beyond.
 export function growth({ roads, cleared }, parts) {
+  // The relief asks for some hundred thousand trees.
+  const lots = sorted(parts.map((part) => {
+    const [a, b, w, d] = part, u = w / 2 + 12, v = d / 2 + 12;
+    return [part, a - u, a + u, b - v, b + v];
+  }));
+  const ways = sorted(roads.flatMap((r) => r.points.slice(1).map((q, i) => {
+    const p = r.points[i];
+    return [[p, q], Math.min(p[0], q[0]) - 9, Math.max(p[0], q[0]) + 9, Math.min(p[1], q[1]) - 9, Math.max(p[1], q[1]) + 9];
+  })));
+  const open = cleared.map(within);
   return (x, y) => {
-    if (parts.some(([a, b, w, d]) => Math.abs(a - x) < w / 2 + 12 && Math.abs(b - y) < d / 2 + 12)) return 0;
-    if (roads.some((r) => r.points.some((p, i) => i && gap(x, y, r.points[i - 1], p) < 9))) return 0;
-    return cleared.some((ring) => inside(x, y, ring)) ? 0.1 : 1;
+    if (lots(x, y).some(([a, b, w, d]) => Math.abs(a - x) < w / 2 + 12 && Math.abs(b - y) < d / 2 + 12)) return 0;
+    if (ways(x, y).some(([p, q]) => gap(x, y, p, q) < 9)) return 0;
+    return open.some((within) => within(x, y)) ? 0.1 : 1;
   };
 }
 

@@ -1,10 +1,12 @@
 @font-face {
   font-family: display;
   src: url(serif.woff2);
+  font-display: swap;
 }
 @font-face {
   font-family: ui;
   src: url(sans.woff2);
+  font-display: swap;
 }
 :root {
   color-scheme: dark;
@@ -1481,6 +1483,21 @@ main.photo #activeFits{display:none}
 }
 #opening.drawn canvas {
   opacity: 1;
+}
+/* The first picture comes within the page and lies just where the canvas will draw it. A wide
+   screen is 2 of its 2.7 parts high, and a narrow one all of it. See POSTER in views.js. */
+#openingPoster {
+  position: absolute;
+  top: -5.35%;
+  left: 50%;
+  height: 135%;
+  transform: translateX(-50%);
+}
+@media (orientation: portrait) {
+  #openingPoster {
+    top: 0;
+    height: 100%;
+  }
 }
 .hud,
 #fade {

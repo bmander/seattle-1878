@@ -321,7 +321,8 @@ function nearWood(stock, stand, material, scene) {
   return Object.assign(thicket, { add });
 }
 
-export function createViewer(canvas, compressed, shore, ranges, probe, roads, slope, city) {
+// Makes the walk in steps for spare.js, so that the page goes on while it does.
+export function* createViewer(canvas, compressed, shore, ranges, probe, roads, slope, city) {
   const strandBounds = city.strand.bounds;
   lives.load(city);
   felling.load(city);
@@ -343,6 +344,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     { length: 48 },
     (_, i) => new T.Vector3(...(meta.palette[i]?.slice(1) || [0, 0, 0])),
   );
+  yield;
   const mirror = new T.PerspectiveCamera();
   const tide = new T.WebGLRenderTarget(1, 1);
   const field = streetField();
@@ -381,26 +383,34 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     },
     side: T.DoubleSide,
   });
+  yield;
   decode(bytes, meta, scene, material, city.campusOwners);
+  yield;
   // Campus trees that the wharf panoramas do not show, from trees.json.
   const cut = new Map(city.campusCuts.map(([x, y, s]) => [`${x},${y}`, s]));
   const kept = meta.trees.map(([k, x, y, z, s, ...r]) => [k, x, y, z, s * (cut.get(`${x},${y}`) ?? 1), ...r]).filter((q) => q[4] > 0);
   const terrain = makeTerrain(scene.getObjectByName("land"), kept);
   terrain.woods = standing(terrain.woods, city);
+  yield;
   // Keep the planted campus locations and lower the old background firs
   // that obscure the school and the isolated tree in Peterson’s panorama.
   for (const tree of terrain.woods) {
     const [kind,x,y,z,s]=tree;
     if (kind==="Fir") tree[4]=Math.max(.2,(wharfSkyline(city.peterson,x,y,z+20*s)-z)/20);
   }
+  yield;
   woodland(terrain.woods, material, scene);
+  yield;
   const campus = [...scene.children];
   const close = ([, x, y]) => x > city.xs[0] - 60 && x < 185 && y > city.ys[0] && y < city.ys.at(-1) + 40;
   const plants = city.foliage.filter(([kind]) => !WOOD.includes(kind));
   planting(plants.filter(close), material, scene);
+  yield;
   timber(city.foliage.filter(([kind]) => WOOD.includes(kind)), material, scene);
-  const { scene: far, render: landscape, slopes, cover, ground, stand, stock, plant } = horizon(
+  yield;
+  const { scene: far, render: landscape, slopes, cover, ground, stand, stock, plant } = yield* horizon(
     shore, ranges, probe, material.uniforms, slope, city, plants.filter(p => !close(p)));
+  yield;
   scene.add(...cover);
   terrain.outland = ground;
   const thicket = nearWood(stock, stand, material, scene);
@@ -600,6 +610,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   // Sends all shaders to the graphics card ahead of time. Otherwise each is made when its
   // first mesh comes into view, and the walk stands still meanwhile.
   // Materials that no mesh has yet come as a list.
+  let pending = [];
   function prepare(more = []) {
     // The town has many meshes of one material, and one of them will do.
     const looks = new Set(), all = new T.Scene();
@@ -613,9 +624,15 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     for (const look of [material.shade, ...more]) all.children.push(new T.Mesh(none, look));
     // The kind of surface is a part of the program.
     renderer.setRenderTarget(target);
-    renderer.compile(all, camera);
+    pending.push(...renderer.compile(all, camera));
     renderer.setRenderTarget(null);
-    renderer.compile(rain.scene, camera);
+    pending.push(...renderer.compile(rain.scene, camera));
+  }
+  // Whether the card has made them all, as far as the browser can tell. A picture before that
+  // waits for the card, and the whole page with it.
+  function ready() {
+    pending = pending.filter((look) => renderer.properties.get(look).currentProgram?.isReady() === false);
+    return !pending.length;
   }
   // The lamp of the engine in use: a point and a direction in the scene. None puts it out.
   // Without it the town keeps its old program, and so the same picture to the last bit.
@@ -648,6 +665,6 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   // felling.add takes a rule for trees that later buildings and clearings remove.
   // calm: only the light has moved on, and the waves of a still picture stay where they are.
   // live and hurried are for the shadows: machines at work, and hours or years that run past.
-  const view = { live: false, hurried: false, calm: false, fell: felling.add, forest, headlight, material, aim, draw, fall, get falling() { return !!wetted; }, prepare, resize, scene, far, camera, renderer, terrain, software, first: null, later: null };
+  const view = { live: false, hurried: false, calm: false, fell: felling.add, forest, headlight, material, aim, draw, fall, get falling() { return !!wetted; }, prepare, ready, resize, scene, far, camera, renderer, terrain, software, first: null, later: null };
   return view;
 }
