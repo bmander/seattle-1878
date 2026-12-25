@@ -74,6 +74,11 @@ const job = (left, soon) => ({
   for (let i = 0; i < 40; i++) spare.drew(), pass(20);
   assert.deepEqual(await all, [30, 5]);
   assert.deepEqual(order, ["a", "b"]);
+  // What shows around the eye does not wait for a long plan that came before it.
+  const plan = spare.through(count("plan", 50)), tile = spare.through(count("tile", 5), { urgent: true });
+  pass(500);
+  assert.deepEqual(await Promise.all([plan, tile]), [50, 5]);
+  assert.deepEqual(order.slice(2), ["tile", "plan"]);
   const bad = spare.through((function* () { yield; throw Error("No"); })());
   pass(300);
   await assert.rejects(bad, /No/);

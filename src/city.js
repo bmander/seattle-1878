@@ -177,8 +177,9 @@ export function stream(viewer, info, invalidate, base, gables) {
     inflight++;
     try {
       const data = await bytes(tileFile(t.id), ctrl.signal);
-      // Several may come at once, and each takes some milliseconds.
-      const made = await spare.through(make(data, () => !ctrl.signal.aborted && t.want));
+      // Several may come at once, and each takes some milliseconds. They show around the eye,
+      // so they do not wait until the town after 1878 is planned.
+      const made = await spare.through(make(data, () => !ctrl.signal.aborted && t.want), { urgent: true });
       if (made) {
         Object.assign(t, made);
         t.applyMill(phase);

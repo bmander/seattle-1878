@@ -1,12 +1,16 @@
 // What a frame of the walk costs, and whether a change of the renderer shows in the picture.
 //   node test/measure.mjs shoot <folder> [query ...]   counts and pictures of dist/ at a few places
 //   node test/measure.mjs compare <before> <after>     differences between two such folders
+//   node test/measure.mjs load [query ...]             how long dist/ takes until the walk shows
 // It needs Playwright with a Chromium, and is no part of npm test. The clock of the page stands
 // still, so that two runs of one build give the same picture. The milliseconds of a renderer
-// without a graphics card mean little: judge by the counts.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+// without a graphics card mean little: judge by the counts. The clock runs for load alone. Its
+// files come at once, so what it tells is the work of the page. Compare it on one computer only,
+// with nothing else going on.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { context } from "esbuild";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -110,9 +114,44 @@ async function compare(before, after) {
   await browser.close();
 }
 
+// The opening, a scene of 1878 and one of a later year.
+const scenes = ["", "place=stable", "place=stable&year=1893"];
+async function load(queries) {
+  const site = await context({}), { port } = await site.serve({ servedir: "dist", host: "127.0.0.1" });
+  const browser = await launch();
+  // One after another, since each needs all processors.
+  for (const query of queries) {
+    const page = await browser.newPage({ viewport: { width: 800, height: 450 } }), files = new Set(), errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("response", (r) => r.ok() && files.add(new URL(r.url()).pathname.slice(1) || "index.html"));
+    await page.addInitScript(() => {
+      const times = (window.loading = { walk: null, pauses: [] });
+      new PerformanceObserver((list) => list.getEntries().forEach((e) => times.pauses.push([e.startTime, e.duration]))).observe({ entryTypes: ["longtask"] });
+      document.addEventListener("DOMContentLoaded", () => {
+        const main = document.querySelector("main"), shows = () => !main.classList.contains("opening") && (times.walk ??= performance.now());
+        new MutationObserver(shows).observe(main, { attributes: true, attributeFilter: ["class"] });
+      });
+    });
+    await page.goto(`http://127.0.0.1:${port}/?debug=1&${query}`, { waitUntil: "commit" });
+    const waited = (test) => page.waitForFunction(test, null, { timeout: 90000, polling: 50 }).then(() => page.evaluate(() => performance.now()), () => NaN);
+    await waited(() => window.loading.walk);
+    // Servers pack scripts and pages on the way.
+    const size = (f) => (/\.(js|html|json|css)$/.test(f) ? gzipSync(readFileSync("dist/" + f)) : readFileSync("dist/" + f)).length;
+    const bytes = [...files].filter((f) => existsSync("dist/" + f)).reduce((sum, f) => sum + size(f), 0);
+    const later = await waited(() => window.study?.later), { walk, pauses } = await page.evaluate(() => window.loading);
+    const seconds = (ms) => (ms / 1000).toFixed(1) + " s", after = pauses.filter(([start]) => start >= walk).map(([, ms]) => ms);
+    console.log(`?${query}`.padEnd(26), `walk after ${seconds(walk ?? NaN)}, ${(bytes / 1e6).toFixed(1)} MB by then, later town after ${seconds(later)},`,
+      `pauses in the walk until then: ${seconds(after.reduce((sum, ms) => sum + ms, 0))}, longest ${seconds(Math.max(0, ...after))}`, errors.length ? errors : "");
+    await page.close();
+  }
+  await browser.close();
+  await site.dispose();
+}
+
 if (mode === "shoot" && first) await shoot(first, rest.length ? rest : places);
 else if (mode === "compare" && rest[0]) await compare(first, rest[0]);
+else if (mode === "load") await load(process.argv.length > 3 ? process.argv.slice(3) : scenes);
 else {
-  console.error("node test/measure.mjs shoot <folder> [query ...] | compare <before> <after>");
+  console.error("node test/measure.mjs shoot <folder> [query ...] | compare <before> <after> | load [query ...]");
   process.exitCode = 1;
 }

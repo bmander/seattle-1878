@@ -637,16 +637,21 @@ const SHADERS = 20000; // Milliseconds that the first pictures wait for the shad
 // comes down to the same place, and the walk shows.
 const ROUND = 400; // metres
 const BUILDS = 0.45, DRAWS = 0.95; // the shares of the building from which these two stages go
-async function arrive() {
+// more() starts the town after 1878, for which only a view that needs it waits here.
+async function arrive(more, linked) {
   const next = () => new Promise((done) => setTimeout(done, 60));
   let end = Infinity, most = 0;
-  const there = () => !dirty && !streamer.stats.waiting && (when.goal < FROM || grown && (!later || later.settled(ROUND)));
+  const awaited = () => linked || when.goal >= FROM;
+  const built = () => when.goal < FROM ? !linked || grown : grown && (!later || later.settled(ROUND));
+  const there = () => !dirty && !streamer.stats.waiting && built();
   for (let calm = 0; calm < 2 && !$("atlas").open && performance.now() < end; await next()) {
+    // The address can change to a later year meanwhile.
+    if (awaited()) more();
     calm = there() ? calm + 1 : 0;
     // Whatever goes wrong, one has to get in.
-    if (!grown) continue;
+    if (awaited() && !grown) continue;
     end = Math.min(end, performance.now() + 45000);
-    // The squares that stand by now are the measure of the way.
+    if (!awaited()) continue;
     const left = later?.left(ROUND) ?? 0, share = (n) => BUILDS + (DRAWS - BUILDS) * (1 - n / most);
     most = Math.max(most, left, 1);
     opening.built(share(left), share(Math.max(0, left - 1)));
@@ -931,8 +936,10 @@ async function init() {
   // The town waits while nobody can see it.
   document.addEventListener("visibilitychange", () => { if (!document.hidden) last = performance.now(); });
   // The town after 1878 comes once the first picture is there. Under the opening nobody sees
-  // that one, and the shaders for it may take their time.
-  const more = () => grow().catch((e) => {
+  // that one, and the shaders for it may take their time. A view of an earlier year does not
+  // wait for it: then it comes when the walk shows.
+  let growing = null;
+  const more = () => growing ??= grow().catch((e) => {
     console.error(e);
     // Without its houses 1893 would be bare ground.
     if (!opening?.street) return;
@@ -942,13 +949,21 @@ async function init() {
     grown = true;
     opening?.built(BUILDS, BUILDS + 0.05, "Building the streets and houses");
   });
+  const linked = leadsLater();
   if (opening) {
-    more();
+    if (linked || when.goal >= FROM) more();
     await until(viewer.ready, SHADERS);
   } else setTimeout(more, 60);
   last = performance.now();
   frame(last);
-  if (opening) arrive();
+  if (opening) arrive(more, linked).finally(() => setTimeout(more, 60));
+}
+// Whether the link goes to something of the town after 1878 whatever its date: a street car, a
+// place in one of the later houses, or the outline of a later building. See the end of grow().
+// The map has all years, and the walk does not show until it is closed.
+function leadsLater() {
+  if (params.has("photo")) return params.has("outline") && !siteOf(params.get("outline"));
+  return params.has("map") || params.has("car") || params.has("station") && !workplaces.busy;
 }
 // Ground, houses and all that floats and rolls after 1878. build.mjs sees whether they are there.
 async function grow() {
