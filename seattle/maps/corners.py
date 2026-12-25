@@ -12,9 +12,8 @@ from math import hypot
 import json
 import re
 
-import numpy as np
-
 from seattle.paths import PUBLIC
+from seattle.maps.drawing import longer, meet
 from seattle.maps.glover import streets
 
 NORTH = 'Front West Second Third Fourth Fifth Sixth Seventh Eighth Ninth Tenth'.split()
@@ -40,21 +39,6 @@ def lines():
     for name, line in streets().items():
         found.setdefault(re.sub(r'(?<=\w) South( East)?$', '', name), []).append(line)
     return found
-
-
-def longer(line, reach):
-    d, e = line[0]-line[1], line[-1]-line[-2]
-    return np.vstack([line[0]+d/hypot(*d)*reach, line, line[-1]+e/hypot(*e)*reach])
-
-
-def meet(one, two):
-    for p, q in zip(one, one[1:]):
-        for r, s in zip(two, two[1:]):
-            m = np.array([q-p, r-s]).T
-            if abs(np.linalg.det(m)) > 1e-6:
-                t, u = np.linalg.solve(m, r-p)
-                if 0 <= t <= 1 and 0 <= u <= 1:
-                    return p+t*(q-p)
 
 
 def corners():

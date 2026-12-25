@@ -26,6 +26,7 @@ import subprocess
 import sys
 
 import numpy as np
+from seattle.maps.drawing import dense, label, name_street, ruler
 from seattle.paths import BUILD, DATA
 
 folder = DATA/'koch'
@@ -183,18 +184,6 @@ def census():
     return rows
 
 
-def label(image, text, spot, colour, size=.45):
-    import cv2
-    spot = tuple(int(v) for v in spot)
-    cv2.putText(image, text, spot, 0, size, (255, 255, 255), 3, cv2.LINE_AA)
-    cv2.putText(image, text, spot, 0, size, colour, 1, cv2.LINE_AA)
-
-
-def dense(line, step=12):
-    line = np.array(line, float)
-    return np.concatenate([a+(b-a)*np.linspace(0, 1, max(2, int(hypot(*(b-a))/step)))[:, None] for a, b in zip(line, line[1:])])
-
-
 def crop(x0, y0, x1, y1, plain=False, wide=1500):
     """Enlarge a part of the view."""
     import cv2
@@ -206,13 +195,11 @@ def crop(x0, y0, x1, y1, plain=False, wide=1500):
     at = lambda q: ((np.asarray(q)-(x0, y0))*k).round().astype(int)
     if not plain:
         for street in streets():
-            q = tie().pixel(dense(street['points']))
+            q = tie().pixel(dense(street['points'], 12))
             q[(abs(q) > 1e5).any(1)] = 1e5
             for a in np.split(q, np.flatnonzero(np.hypot(*np.diff(q, axis=0).T) > 400)+1):
                 cv2.polylines(image, [at(a)], False, (60, 60, 255), 1, cv2.LINE_AA)
-            inside = q[(q > (x0+20, y0+20)).all(1) & (q < (x1-90, y1-10)).all(1)]
-            if len(inside):
-                label(image, street['name'], at(inside[len(inside)//2]), (0, 0, 220), .4)
+            name_street(image, street['name'], q, at, x0, y0, x1, y1, .4)
         seen = lambda q: x0 < q[0] < x1 and y0 < q[1] < y1
         rows = feet()
         if rows:
@@ -231,13 +218,7 @@ def crop(x0, y0, x1, y1, plain=False, wide=1500):
         for t in ties():
             if x0 < t['px'][0] < x1 and y0 < t['px'][1] < y1:
                 cv2.circle(image, at(t['px']), 4, (0, 170, 255), 2, cv2.LINE_AA)
-    step = 100 if x1-x0 <= 2000 else 200
-    for v in range(-(-x0//step)*step, x1, step):
-        cv2.line(image, (int((v-x0)*k), 0), (int((v-x0)*k), 7), (0, 0, 0), 1)
-        label(image, str(v), ((v-x0)*k+2, 12), (0, 0, 0), .4)
-    for v in range(-(-y0//step)*step, y1, step):
-        cv2.line(image, (0, int((v-y0)*k)), (7, int((v-y0)*k)), (0, 0, 0), 1)
-        label(image, str(v), (2, (v-y0)*k-2), (0, 0, 0), .4)
+    ruler(image, x0, y0, x1, y1, k, 100 if x1-x0 <= 2000 else 200)
     return image
 
 
