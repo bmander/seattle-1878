@@ -2,17 +2,19 @@
 // It is done in small slices between the pictures. While they follow each other, only what
 // shows at the date gets one short slice after each. All else waits until the eye rests.
 // A slice never grows with the time that a picture takes. Slow pictures would get slower.
-const STILL = 160, SLICE = 10, SHARE = 4, OFTEN = 300, COVERED = 40; // Milliseconds.
+const STILL = 160, SLICE = 10, SHARE = 4, OFTEN = 300, SELDOM = 4000, COVERED = 40; // Milliseconds.
 
 export function spareTime({ clock = () => performance.now(), wait = setTimeout, stop = clearTimeout } = {}) {
   const jobs = [];
-  let drawn = -Infinity, shown = -Infinity, own = false, timer = null, share = SHARE;
+  let drawn = -Infinity, shown = -Infinity, took = 0, own = false, timing = false, timer = null, share = SHARE;
   const after = (ms) => {
     if (timer !== null) stop(timer);
     timer = wait(tick, ms);
   };
   function tick() {
     timer = null;
+    // Without a graphics card a picture takes its time only after the page has asked for it.
+    if (timing) (timing = false), (took = clock() - shown);
     const moving = !spare.covered && clock() - drawn < STILL, until = clock() + (spare.covered ? COVERED : moving ? share : SLICE);
     // What shows comes first, and of that the nearest.
     const rank = (job) => (job.far?.() ?? 0) + (job.soon() ? 0 : 1e9);
@@ -39,14 +41,19 @@ export function spareTime({ clock = () => performance.now(), wait = setTimeout, 
     covered: false,
     // Called after every picture in motion.
     drew() {
-      if (own) return void (own = false);
+      if (own) {
+        own = false;
+        timing = true;
+        return after(0);
+      }
       drawn = clock();
       after(0);
     },
     // Something new shows, and the eye still rests. The next picture is no motion.
-    // Only the last piece is sure to be drawn at once, the others now and then.
+    // Only the last piece is sure to be drawn at once, the others now and then. Where such a
+    // picture takes long, most of the time still goes to the work.
     show(invalidate, last) {
-      if (!last && clock() - shown < OFTEN) return;
+      if (!last && clock() - shown < Math.min(Math.max(OFTEN, 5 * took), SELDOM)) return;
       shown = clock();
       if (shown - drawn >= STILL) own = true;
       invalidate();

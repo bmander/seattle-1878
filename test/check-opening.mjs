@@ -26,9 +26,10 @@ assert(at(START) > 9000, `Buildings at the end: ${at(START)}`);
 const html = readFileSync("dist/index.html", "utf8");
 assert(!html.includes("/*OPENING*/") && !html.includes("/*APP*/"));
 const rows = [...html.matchAll(/\["([\w./-]+?)(?:\?v=\w+)?",(\d+),([\d.]+)(?:,(1))?\]/g)];
-const names = rows.map(([, file]) => file), tiles = rows.filter((row) => row[4]).length;
+const names = rows.map(([, file]) => file), tiles = rows.filter((row) => row[4] && row[1].startsWith("coast/")).length, streets = rows.filter((row) => row[1].startsWith("later/streets/"));
 for (const file of ["viewer.js", ...FIRST_FILES, ...PICTURES, ...EXTRAS, ...LATER_FILES]) assert(names.includes(file), "The opening fetches " + file);
 assert(tiles > 10 && tiles < 60, `Tiles around the first view: ${tiles}`);
+assert(streets.length > 8 && streets.length < 25 && streets.every((row) => row[4] && +row[3] > 1878), `Squares of streets around the first view, for a later year only: ${streets.length}`);
 for (const [, file, size] of rows) {
   assert(existsSync("dist/" + file), file + " is there");
   const real = file === "viewer.js" ? gzipSync(readFileSync("dist/" + file)).length : statSync("dist/" + file).size;

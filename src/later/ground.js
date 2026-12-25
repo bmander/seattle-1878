@@ -10,10 +10,12 @@
 //   ground.cleared(x, y, year)
 import * as T from "three";
 import { bytes } from "../city.js";
+import { apartFrom, nameOf, streetFile, streetsFrom, STREETS } from "../files.js";
 import { clearedOn, clearing, dig, dugFrom, felled, lay, lift, TRENCH } from "../clearing.js";
 import { base, SEA } from "./ground/base.js";
 import { sorting, steps } from "./ground/mesh.js";
 import { unpack } from "./ground/pack.js";
+import { unpack as unpackSquare } from "./ground/ready.js";
 import { FROM, planning, SQUARE } from "./ground/plan.js";
 import { crossings } from "./ground/names.js";
 import { living } from "./ground/living.js";
@@ -25,9 +27,34 @@ import { advance, spare } from "../spare.js";
 // Metres from the eye to the edge of a square: built, thrown away, small things seen,
 // poles and piles seen.
 const REACH = 1850, DROP = 2600, NEAR = 260, MID = 1150, FOOT = 750;
+const PATIENCE = 10; // Seconds for a square to come before the page makes it.
+// They count only while the page has time to look: what came while it was busy is not late.
+async function patience() {
+  for (let i = 0; i < PATIENCE; i++) await new Promise((done) => setTimeout(done, 1000));
+  throw new Error("too slow");
+}
 const still = () => {};
 
-export async function createGround({ viewer, city, terrain, when, invalidate, data = null }) {
+// ready: whether the ground is the one from which the build has made its squares.
+export async function createGround({ viewer, city, terrain, when, invalidate, data = null, pose = null, ready = false }) {
+  const soon = () => Math.max(when.now, when.goal) >= FROM;
+  // The squares that the build has made, by name: null while one is on its way, its bytes, or
+  // false if it did not come.
+  const files = new Map();
+  const streets = ready ? await bytes("later/streets.json").then((b) => JSON.parse(new TextDecoder().decode(b)), () => null) : null, known = new Set(streets?.squares);
+  function ask(name) {
+    if (!known.has(name) || files.has(name)) return;
+    files.set(name, null);
+    Promise.race([bytes(streetFile(name, streets.version)), patience()]).catch((error) => {
+      console.warn("The page makes the streets of " + name + " itself:", error.message);
+      return false;
+    }).then((file) => {
+      files.set(name, file);
+      spare.wake();
+    });
+  }
+  // They come while the streets are planned. In 1878 none shows, and none is fetched.
+  if (pose && streets && soon()) streetsFrom(streets.squares, SQUARE, [pose.x, pose.y]).forEach(ask);
   const { records, field, yards } = unpack(data ?? await bytes("later/ground.gz"));
   const texture = lay(field), ground = base(terrain, city), plan = await spare.through(planning(records, ground));
   const all = [...(await spare.through(sorting(plan, { yards }))).values()];
@@ -89,9 +116,21 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
   }
   // Works on a square until the time is up. True once it stands.
   function raise(square, until) {
-    const { done, value: made } = advance(square.work ??= steps(square, plan), until);
-    if (!done) return false;
+    const name = nameOf(square), file = files.get(name);
+    let step;
+    try {
+      step = advance(square.work ??= file ? unpackSquare(square, file) : steps(square, plan), until);
+    } catch (error) {
+      if (!file) throw error;
+      console.warn(error.message);
+      files.set(name, false);
+      square.work = null;
+      return false;
+    }
+    if (!step.done) return false;
+    const made = step.value;
     square.work = null;
+    if (file) files.delete(name);
     square.group = new T.Group();
     const [x, y] = square.middle, z = Number.isFinite(made.low) ? (made.low + made.high) / 2 : 0;
     const sphere = new T.Sphere(new T.Vector3(x, z, -y), Math.hypot(SQUARE * 0.76, (made.high - made.low) / 2 + 15));
@@ -131,26 +170,32 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
   let wanted = [];
   function update(now = when.now) {
     clearing.today.value = now;
-    const eye = viewer.camera.position, x = eye.x, y = -eye.z, half = SQUARE / 2;
+    const eye = viewer.camera.position, x = eye.x, y = -eye.z;
     wanted = [];
     for (const square of all) {
-      const [a, b] = square.middle, far = Math.hypot(Math.max(0, Math.abs(a - x) - half), Math.max(0, Math.abs(b - y) - half));
+      const far = apartFrom([square.i, square.j], SQUARE, x, y);
       square.far = far;
       if (square.group) {
         if (far > DROP) raze(square);
-      } else if (far < REACH) wanted.push(square);
+      } else if (far < REACH) {
+        wanted.push(square);
+        if (far <= STREETS && !square.work && soon()) ask(nameOf(square));
+      }
     }
     wanted.sort((p, q) => q.far - p.far);
     if (wanted.length) spare.wake();
   }
   // Nothing of this stands in 1878. Then it is only built ahead, while the eye rests.
+  // What is still on its way is passed over.
+  const next = () => wanted.findLast((square) => square.work || files.get(nameOf(square)) !== null);
   const quit = spare.add({
-    waiting: () => wanted.length > 0,
-    soon: () => Math.max(when.now, when.goal) >= FROM,
-    far: () => wanted.at(-1).far,
+    waiting: () => !!next(),
+    soon,
+    far: () => next().far,
     work(until) {
-      if (!raise(wanted.at(-1), until)) return;
-      wanted.pop();
+      const square = next();
+      if (!raise(square, until)) return;
+      wanted.splice(wanted.indexOf(square), 1);
       if (when.now >= FROM) spare.show(invalidate, !wanted.length);
     },
   });
@@ -219,7 +264,7 @@ export function join(ground, town, fleet) {
       town.update(pose, camera);
       fleet?.update(undefined, camera);
     },
-    settled: (reach) => town.settled(reach) && ground.settled(reach),
+    settled: (reach) => town.settled(reach) && ground.settled(reach) && (fleet?.settled ?? true),
     // What is made until then. The houses farther off come along, see far() in index.js.
     left: (reach) => town.left(8 * reach) + ground.left(reach),
     pick(ray) {

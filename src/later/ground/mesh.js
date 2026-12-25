@@ -127,10 +127,12 @@ function* lamps(plan) {
 }
 
 // All of a square at once, or in small steps so that no picture waits for it.
-export function build(square, plan) {
-  return whole(steps(square, plan));
+export function build(square, plan, note) {
+  return whole(steps(square, plan, note));
 }
-export function* steps(square, plan) {
+// note hears of each piece that one walks on, for ready.js: its first corner, how many they
+// are, and what gives their metres along and across.
+export function* steps(square, plan, note) {
   const { ground } = plan, west = square.i * SQUARE, south = square.j * SQUARE;
   // position, metres along and across, look, life
   const faces = new Rows(3, 2, 4, 2), index = [], sides = [];
@@ -205,6 +207,7 @@ export function* steps(square, plan) {
             point(x, y, h, arc + (x - ox) * u + (y - oy) * v, (y - oy) * u - (x - ox) * v, look, start, end);
           }
           fan(first, n);
+          note?.(first, n, ox, oy, u, v, arc);
           for (let i = 0; i < n; i++) {
             const mark = cell[3 * i + 2];
             if (mark === SEAM) continue;

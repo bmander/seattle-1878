@@ -6,6 +6,7 @@ import {
   mkdirSync as mkdir,
   readdirSync,
   readFileSync as read,
+  rmSync,
   statSync,
   writeFileSync as write,
 } from "node:fs";
@@ -25,9 +26,10 @@ import { gather, landmarks, modelNames, packed } from "./src/later/bundle.mjs";
 import { address } from "./src/bytes.js";
 import { FIRST } from "./src/years.js";
 import { tilesFrom } from "./src/city.js";
-import { EXTRAS, FIRST_FILES, LATER_FILES, PICTURES, gablesOf, tileFile } from "./src/files.js";
+import { EXTRAS, FIRST_FILES, LATER_FILES, PICTURES, gablesOf, streetFile, streetsFrom, tileFile } from "./src/files.js";
 import { threshold } from "./src/places.js";
-import { FROM } from "./src/later/ground/plan.js";
+import { FROM, SQUARE } from "./src/later/ground/plan.js";
+import { files as streetFiles } from "./src/later/ground/squares.mjs";
 import { bake } from "./src/opening/bake.mjs";
 
 // The baked town is not in the repository, so it can be missing, or older than what it is made of.
@@ -115,6 +117,31 @@ cpSync("data/later/ground/carlines.json", dir + "later/carlines.json");
 const ground = packGround();
 write(dir + "later/ground.gz", ground);
 
+// The same made ready for the graphics card, one file for each square with much in it. The page
+// fetches those around the eye and makes the others by itself. It takes half a minute, so the
+// files are kept in build/ like the sightings below.
+let streets;
+{
+  const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/later/ground/squares.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22" });
+  const key = createHash("sha256").update(text).update(ground);
+  for (const file of ["grounds.bin", "coast/index.gz", "distance/beacon.gz", "distance/shore.gz"]) key.update(read("public/" + file));
+  const version = key.digest("hex").slice(0, 10), name = "build/streets/" + version;
+  if (!existsSync(name + ".json")) {
+    console.log("Laying the streets of the later town…");
+    mkdir(name, { recursive: true });
+    const squares = [];
+    for (const [square, data] of streetFiles(ground)) {
+      write(`${name}/${square}.gz`, gzipSync(data, { level: 9 }));
+      squares.push(square);
+    }
+    write(name + ".json", JSON.stringify({ version, squares }));
+  }
+  streets = readJSON(name + ".json");
+  copy(name + ".json", dir + "later/streets.json");
+  rmSync(dir + "later/streets", { recursive: true, force: true });
+  cpSync(name, dir + "later/streets", { recursive: true });
+}
+
 // The ground as it lay before the town was filled and graded, for src/first/.
 mkdir(dir + "first", { recursive: true });
 const { bytes: first, ...firstGround } = bakeFirst();
@@ -157,7 +184,8 @@ write(dir + "first/land.gz", first);
     ...[...FIRST_FILES, gablesOf(town), ...PICTURES, ...EXTRAS].map((f) => [f, FIRST]),
     ...LATER_FILES.map((f) => [f, FROM]),
     ...tilesFrom(town, { x, y, yaw }).map((id) => [tileFile(id), FIRST, 1]),
-  ].map(([file, ...when]) => [address(file), statSync(dir + file).size, ...when]);
+    ...streetsFrom(streets.squares, SQUARE, [x, y]).map((name) => [streetFile(name, streets.version), FROM, 1]),
+  ].map(([file, ...when]) => [address(file), statSync(dir + file.split("?")[0]).size, ...when]);
   // Servers pack scripts on the way.
   sent.unshift([versioned("viewer.js"), gzipSync(read(dir + "viewer.js")).length, FIRST]);
   const { outputFiles: [{ text }] } = await build({

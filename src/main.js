@@ -14,7 +14,7 @@ import { spare, whole } from "./spare.js";
 import { hiding } from "./hidden.js";
 import { WALKING, aim, walkHit, landing } from "./hop.js";
 import { buildingInspector, metres } from "./survey/inspector.js";
-import { BEFORE, FRONTAGE, millPhase, millSettings } from "./mill.js";
+import { BEFORE, FRONTAGE, LOWER, millPhase, millSettings } from "./mill.js";
 import { monitor } from "./monitor.js";
 import { pacer, SHARES } from "./pace.js";
 import { createFirst } from "./first/index.js";
@@ -77,6 +77,7 @@ let viewer,
   drew = false,
   running = false,
   grown = false,
+  looks = 0, // how often the walk has gone over what it needs around the eye
   watch;
 // The steps of the size in motion, see pace.js. A ride begins at the full size of
 // a picture at rest, and has one step more.
@@ -431,6 +432,7 @@ function frame(now) {
       dirty = false;
       streamer.update(pose);
       viewer.aim(pose, flight, cameras);
+      looks++;
       nextBuild = performance.now() + 100;
     }
   } else if (dirty || relit) {
@@ -461,6 +463,7 @@ function frame(now) {
     sounds.move();
     if (!pose.photo && !flight) inspector.draw();
     dirty = changed = false;
+    looks++;
     drew = true;
     spare.drew();
     settle = share || viewer.hurried ? now + 180 : 0;
@@ -646,11 +649,16 @@ async function arrive(more, linked) {
   let end = Infinity, most = 0;
   const awaited = () => linked || when.goal >= FROM;
   const built = () => when.goal < FROM ? !linked || grown : grown && (!later || later.settled(ROUND));
-  const there = () => !dirty && !streamer.stats.waiting && built();
+  const there = () => !streamer.stats.waiting && built();
+  // Far streets go on asking for a new picture while they are built. They do not hold up the
+  // walk: it counts that nothing near is missing after another look.
+  let looked = looks;
   for (let calm = 0; calm < 2 && !$("atlas").open && performance.now() < end; await next()) {
     // The address can change to a later year meanwhile.
     if (awaited()) more();
-    calm = there() ? calm + 1 : 0;
+    if (!there()) calm = 0;
+    else if (!dirty || looks > looked) calm++;
+    looked = looks;
     // Whatever goes wrong, one has to get in.
     if (awaited() && !grown) continue;
     end = Math.min(end, performance.now() + 45000);
@@ -665,7 +673,7 @@ async function arrive(more, linked) {
   await next();
   // What is new for the graphics card holds up nothing later if it is drawn once now.
   cover("whole");
-  while (dirty) await next();
+  for (const before = looks; dirty && looks === before;) await next();
   if (opening.street) {
     cover("holds");
     await opening.land([pose.x, pose.y, pose.z + 1.67], pose.yaw, pose.pitch, viewer.camera.fov);
@@ -973,7 +981,9 @@ async function grow() {
   if (!LATER) return;
   const [earth, houses, fleets, cars, tracks] = await Promise.all([import("./later/ground.js"), import("./later/index.js"), import("./later/fleet/index.js"), import("./streetcars/town.js"), import("./streetcars/route.js")]);
   const { riding } = await import("./streetcars/riding.js"), { tending } = await import("./power/tending.js"), { operating } = await import("./exchange/operating.js"), { visiting } = await import("./hotel/visiting.js"), old = terrain.raw;
-  const ground = await earth.createGround({ viewer, city, terrain: old, when, invalidate });
+  // The build has made the streets on the low grade of Mill Street, and for no fitted building.
+  const ready = millPhase({ ...pose, photo: null }) === LOWER && !Object.keys(city.fitParams).length;
+  const ground = await earth.createGround({ viewer, city, terrain: old, when, invalidate, pose: { ...pose }, ready });
   opening?.built(0.4, BUILDS);
   const town = await houses.createLater({ viewer, city, terrain: old, when, invalidate, under: (x, y, year) => ground.top(x, y, year)?.z ?? (year ? viewer.first.height(x, y, year) : null) });
   const fleet = await fleets.createFleet({ viewer, when, invalidate, height: (x, y) => ground.top(x, y)?.z ?? terrain.height(x, y) });
