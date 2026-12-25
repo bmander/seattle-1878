@@ -258,6 +258,8 @@ await check("the walk beyond the surveyed town", () => {
   // The slip runs in as far as the back of the sheds, as T, the print and the view of 1881 show.
   assert(!world.valid(-504.6, -606.0), "Planks over the slip");
   for (const [x, y] of [[-900,900],[-700,1000],[-500,500],[-450,-1500],[1500,0],[700,2600]]) assert(!world.valid(x, y), `Open water or far country at ${[x, y]}`);
+  // The tiles of the relief had four islands in the mouth of the bay.
+  for (const [x, y] of [[-3590,2110],[-3480,3540],[-3990,4890],[-4110,6080]]) assert(outer.height(x, y) < -58, `Land in Elliott Bay at ${[x, y]}`);
   let houses = 0;
   for (const { id, parts, walk, later } of map.inventory)
     for (const [x, y] of parts ?? [])
