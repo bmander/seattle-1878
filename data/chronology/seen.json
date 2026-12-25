@@ -102,5 +102,16 @@
 "DQ": {"there": ["LC0006"], "note": "Only the tower stands clear of the roofs."},
 "DR": {"there": ["FH0158", "FH0405", "FH0406", "FH0407"], "not yet": ["FH0399"], "note": "The ground at Terry and Columbia, north of 804, is open."},
 "DS": {"there": ["FH0154", "FH0608"], "note": "The block between Ninth and Terry is empty."},
-"DT": {"there": ["FH0563"], "not yet": ["FH0584"], "note": "A lawn lies where 616 Tenth was built."}
+"DT": {"there": ["FH0563"], "not yet": ["FH0584"], "note": "A lawn lies where 616 Tenth was built."},
+"DU": {"there": ["LK0001"], "note": "The corner with the door of the bank. The spire is whole but the vane is lost in the sky."},
+"DV": {"there": ["LK0001"], "note": "The whole corner, with the stores of Front Street behind it."},
+"DW": {"there": ["LK0001"], "note": "The building at the left, and Front Street beyond it."},
+"DX": {"there": ["LK0001", "LK0004"], "note": "The two bays on Mill Street, the corner and the hotel behind."},
+"DY": {"there": ["LK0001", "LK0002"], "note": "The front on Front Street up to its north end, and the Miles store at the left."},
+"DZ": {"there": ["LK0001", "LK0002", "LK0005"], "note": "The building in the middle, past the corner of the hotel."},
+"EA": {"there": ["LK0001", "LK0002", "LK0003", "LK0005"], "note": "The Post Building with its round gable, then the Miles store, then the tower."},
+"EB": {"there": ["LK0001", "LK0004"], "note": "The hotel at the right, the tower behind the car."},
+"EC": {"there": ["LK0001", "LK0002"], "note": "The two fronts up to their ends."},
+"ED": {"there": ["LK0001", "LK0004"], "note": "The corner bay at the left, the tip of the hotel in the middle."},
+"EE": {"there": ["LK0038"], "note": "The iron front at the corner and the wall of the Miles store."}
 }

@@ -5,14 +5,16 @@ import { eveningScore, millBed, townSounds, received, stirring } from "./evening
 import bank from "../public/sound/bank.json" with { type:"json" };
 
 const amp = db => 10**(db/20);
-export async function loadSounds(ctx) {
+// The files that sound in a year. Only the birds sing in all of them.
+export const soundsOf = year => evening(year) ? ["birds","town","bark"] : ["birds"];
+export async function loadSounds(ctx,files) {
   const read = async file => {
-    const r = await fetch("sound/"+file+".mp3?v=twin55");
+    // Nobody hears anything before the first click, so the town comes first.
+    const r = await fetch("sound/"+file+".mp3?v=halves",{priority:"low"});
     if (!r.ok) throw new Error("Missing sound: "+file);
-    return ctx.decodeAudioData(await r.arrayBuffer());
+    return [file,await ctx.decodeAudioData(await r.arrayBuffer())];
   };
-  const [evening,bark] = await Promise.all([read("evening"),read("bark")]);
-  return {evening,bark};
+  return Object.fromEntries(await Promise.all(files.map(read)));
 }
 
 // A short stereo scattering tail for outdoor reflections. No continuous
@@ -54,6 +56,8 @@ function transmission(source,distance,rate) {
   return [fc,10*Math.log10(Math.max(power,1e-9))];
 }
 
+// buffers has the files by name, and may get more of them later. Then begin() starts what goes on
+// all the time.
 export function soundField(ctx,buffers,town,camera,random=Math.random,heard=()=>true) {
   const output=ctx.createGain(), mix=ctx.createGain(), sum=ctx.createGain();
   mix.connect(sum);
@@ -136,8 +140,10 @@ export function soundField(ctx,buffers,town,camera,random=Math.random,heard=()=>
     if(source.cutting && bed.share.saw<=0) return;
     const d=camera.position.distanceTo(source.at);
     if(!loop && (!heard(source) || !source.mill && received(source,d)<25)) return;
-    const clip=bank[source.key], node=ctx.createBufferSource();
-    node.buffer=source.key==="bark"?buffers.bark:buffers.evening;
+    const clip=bank[source.key];
+    if(!buffers[clip.file]) return;
+    const node=ctx.createBufferSource();
+    node.buffer=buffers[clip.file];
     const nominal=source.rpm ? source.rpm*clip.length/(60*clip.turns) : source.rate||1;
     node.playbackRate.value=nominal;
     const pan=ctx.createPanner(), level=ctx.createGain();
@@ -178,7 +184,13 @@ export function soundField(ctx,buffers,town,camera,random=Math.random,heard=()=>
     }
   }
   inverse.copy(camera.quaternion).invert();
-  for(const s of town.loops)play(s,0,true);
+  let waiting=town.loops;
+  function begin() {
+    const ready=waiting.filter(s=>buffers[bank[s.key].file]);
+    waiting=waiting.filter(s=>!ready.includes(s));
+    for(const s of ready)play(s,0,true);
+  }
+  begin();
   function move() {
     inverse.copy(camera.quaternion).invert();
     for(const voice of active)position(voice,ctx.currentTime,false);
@@ -192,7 +204,7 @@ export function soundField(ctx,buffers,town,camera,random=Math.random,heard=()=>
   function volume(value) {
     output.gain.setTargetAtTime(value,ctx.currentTime,.045);
   }
-  return {move,tick,volume,mill,ctx,mix,camera};
+  return {begin,move,tick,volume,mill,ctx,mix,camera};
 }
 
 export function soundControls(viewer,city,terrain,base) {
@@ -202,9 +214,13 @@ export function soundControls(viewer,city,terrain,base) {
     toggle.checked=false;
     toggle.disabled=volume.disabled=true;
     status.textContent="Not available in this browser";
-    return {move() {},field:()=>null};
+    return {start() {},move() {},field:()=>null};
   }
   let ctx,field,loading=false,failed=false,interval,sleep;
+  const buffers={};
+  const missing=()=>[...new Set([when.now,when.goal].flatMap(soundsOf))].filter(file=>!buffers[file]);
+  // With another year other sounds can be missing.
+  const tick=()=>{ field.tick(); if(!failed)start(); };
   const audible=()=>toggle.checked && !document.hidden;
   const level=()=>audible()?(volume.value/100)**1.5:0;
   function message() {
@@ -220,7 +236,7 @@ export function soundControls(viewer,city,terrain,base) {
     if(audible() && field) {
       field.move();
       field.tick();
-      interval=setInterval(field.tick,160);
+      interval=setInterval(tick,160);
     } else if(!audible() && ctx?.state==="running") {
       sleep=setTimeout(()=>ctx.suspend().catch(()=>{}),240);
     }
@@ -232,7 +248,8 @@ export function soundControls(viewer,city,terrain,base) {
     if(audible() && ctx && ctx.state!=="running") ctx.resume().catch(()=>{});
   }
   async function start() {
-    if(!toggle.checked || field || loading) return;
+    const files=missing();
+    if(!toggle.checked || loading || field && !files.length) return;
     loading=true;
     failed=false;
     try {
@@ -242,10 +259,11 @@ export function soundControls(viewer,city,terrain,base) {
       }
       wake();
       update();
-      const buffers=await loadSounds(ctx);
-      const town=townSounds(city,terrain,viewer.terrain.woods,base.geometry);
+      Object.assign(buffers,await loadSounds(ctx,files));
+      const town=field ? null : townSounds(city,terrain,viewer.terrain.woods,base.geometry);
+      if(field) field.begin();
       // Only the birds sing in every year.
-      field=soundField(ctx,buffers,town,viewer.camera,Math.random,source=>(!!source.kind || evening(when.now)) && (when.evening || stirring(source,when.hour,heightAt(when.at))));
+      else field=soundField(ctx,buffers,town,viewer.camera,Math.random,source=>(!!source.kind || evening(when.now)) && (when.evening || stirring(source,when.hour,heightAt(when.at))));
     } catch(error) {
       failed=true;
       console.warn("Evening audio unavailable",error);
@@ -266,8 +284,9 @@ export function soundControls(viewer,city,terrain,base) {
   for(const event of ["pointerdown","touchend","keydown"])
     window.addEventListener(event,wake,{capture:true,passive:true});
   update();
-  start();
   return {
+    // Once the date is known, which tells what sounds.
+    start,
     move() { if(audible()) field?.move(); },
     // For the engines and the mill: the mix they join, or null while nothing can be heard.
     field:()=>field && audible() && ctx.state==="running" ? field : null,
