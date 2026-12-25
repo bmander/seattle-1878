@@ -130,9 +130,13 @@ nav {
   text-transform: uppercase;
   color: var(--gold);
 }
+/* The cupola lies on whole pixels at this size, as in src/brand/cupola-32.svg. */
 .eyebrow svg {
-  width: 26px;
-  height: 21px;
+  width: 28px;
+  height: 25px;
+  margin: -2px 0;
+  fill: currentColor;
+  stroke: none;
 }
 h1,
 h2 {
