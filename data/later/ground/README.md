@@ -1,4 +1,4 @@
-# Streets, car lines and cleared land, 1859 to 1893
+# Streets, car lines and cleared land, 1856 to 1893
 
 Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records` checks all files.
 
@@ -6,7 +6,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   `width` is the distance between the property lines. It is up to a quarter less where a house
   reaches in. `was` names what the record replaces: a street of the 1878 model, or the record
   of the same street from before the fire.
-- `carlines.json`: horse, cable and electric lines, and the bridges at Fremont and Latona.
+- `carlines.json`: horse, cable and electric lines, and the bridge at Fremont. The Latona Bridge is
+  three pieces of street in `streets.json`, since wagons used it before the cars.
   `power` names the power house.
 - `fences.json`: board fences measured in a photograph. `level` is the top at each point of the
   line, `foot` the gap below the boards. `ledge` is a white ledge so many metres below the top,
@@ -14,6 +15,7 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   along the line, and `paint` can be grey.
 - `yards-pike.json`: the trees and the poles about Pike in photographs CI and CP, and the yard of
   Yesler's College in CO, with its bridge on the map of 1884.
+- `yards-brooklyn.json`: firs and stumps by the Latona Bridge in photograph DM.
 - `cleared.json`: how the forest went back. Besides `cleared` it has the kinds `forest`, `park`,
   `cemetery`, `orchard` and `water`. A `forest` still stood in December 1890, and its `gone` is
   open. `cover` is meadow, stumps, orchard or forest. Each `cleared` record is the ground opened

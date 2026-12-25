@@ -127,7 +127,8 @@ is a guess. So are the curves, of 16 to 18 m, 500 volts and how the cars turned.
 | Beacon Hill, electric | 31 May 1891 | From one blog (extract). The route is a guess. |
 
 **Eastlake** and its branch to Brooklyn have tracks but no car. The way out of the town is a guess, and as drawn
-it falls 34 per cent over the bluff near (1515, 1670). It needs a better route first.
+it falls 34 per cent over the bluff near (1515, 1670). It needs a better route first. North of the lake the line follows the Latona Bridge and the poles in a
+[view of Brooklyn](brooklyn.md) of about 1896.
 
 The electric power house by Lake Union had dynamos for railway power in 1893 (Sanborn, record LU0307). That it fed the
 Green Lake line is a guess. For the North End line the feed is put at the middle, also a guess.

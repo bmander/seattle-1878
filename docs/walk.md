@@ -22,7 +22,7 @@ The walk opens on [E. S. Glover's print of 1878](https://www.loc.gov/item/756966
 
 ## Move through the years
 
-The line along the bottom holds the date. Drag it and the town around you is built, burns and is cleared while you stand still. The walk begins on May 1, 1878, and the line runs from 1859 to 1893. Press `[` and `]` for a year back and on, with Shift for a month. The dots are dates to jump to: the maps, the fire and Koch’s view. The small ticks above the line are the photographs taken near where you stand. H hides the line with the other controls.
+The line along the bottom holds the date. Drag it and the town around you is built, burns and is cleared while you stand still. The walk begins on May 1, 1878, and the line runs from January 1856 to 1893. Press `[` and `]` for a year back and on, with Shift for a month. The dots are dates to jump to: the Battle of Seattle, the maps, the fire and Koch’s view. The ground changes as well. In the first years the point south of Mill Street is almost an island beside a salt marsh, Front Street runs along an ungraded bank, and firs stand close behind the town. The small ticks above the line are the photographs taken near where you stand. H hides the line with the other controls.
 
 Click a building to read when it was built and when it went, with the reason and the sources. The two dates move the walk to its first and last year. Where we only have bounds, such as two maps with and without the house, the date is a guess between them and the panel says so. One of the two is such a guess for 991 of the 1,022 buildings with a footprint. Opening a photograph moves the date to the best date of that photograph, and the model shows the town of that date. The line above the title gives the range in which the picture was taken and the month of the model. Every camera goes by the same dates as the walk, so two photographs of one month show the same buildings. **Walk** goes back to the date you left. `?year=1885` opens the walk in a year.
 
@@ -68,9 +68,9 @@ So a wet week of 1878 is a wet week, but the hour of a single shower is borrowed
 
 * On days of the 1950s, 62 percent come out rightly as clear, mixed or overcast, against 46 percent for any day of the season. Clear and overcast are confused on 5 percent. Wet and dry are right on 76 percent, against 55.
 * In 1897 and 1898 the highest temperature of the day is off by 1.3 °C on average and the lowest by 1.0 °C.
-* Before 1872 there is only the reanalysis. In the years after, it has rain or none as the diaries do on about 80 percent of the days.
+* From 1856 to 1871 there is only the reanalysis. In the years after, it has rain or none as the diaries do on about 80 percent of the days.
 
-Some days show that it fits. Snow lies on 10 January 1880, as in the photographs of that day, and 6 June 1889, the day of the Great Fire, is warm and dry. The first of May 1878 was not left to the method alone. The walk was painted for an evening with gaps in the clouds, and Olympia noted only a few drops that day, so the day that stands in for it is the most similar one with such an evening, the third of 1,148.
+Some days show that it fits. Snow lies on 10 January 1880, as in the photographs of that day, and 6 June 1889, the day of the Great Fire, is warm and dry. The first of May 1878 was not left to the method alone. The walk was painted for an evening with gaps in the clouds, and Olympia noted only a few drops that day, so the day that stands in for it is the most similar one with such an evening, the third of 1,148. The Battle of Seattle, 26 January 1856, has a day without a gap in the clouds, for T. S. Phelps wrote that it was fought beneath an overcast and lowering sky.
 
 * `src/weather.js` reads the file and tells the weather of any hour. `src/daylight.js` turns it into light and air for the shaders.
 * `src/rainfall.js` draws the drops and flakes over the finished picture, so that a walker who stands still sees them fall without the town being drawn again. A map of what lies overhead keeps them out from under the roofs.

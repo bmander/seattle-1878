@@ -90,7 +90,8 @@ export function bake(records, buildings) {
       // Between the streets of 1878 the trees stand in yards, and only the roadway takes them.
       line(cleared, r.line, light + (r.width ?? 4) / 2, code(start), (x, y) => !old(x, y));
       line(cleared, r.line, (r.width ?? 4) / 2 + 1, code(start), old);
-      line(roads, r.line, max(5.1, (r.width ?? 4) / 2), code(start));
+      // A track is narrower than a cell and shows from near only.
+      if (r.surface !== "path") line(roads, r.line, max(5.1, (r.width ?? 4) / 2), code(start));
     }
   }
 
@@ -112,7 +113,7 @@ export function bake(records, buildings) {
         const here = floor((length - l + s) / 80), x = p[0] + ((q[0] - p[0]) * s) / l, y = p[1] + ((q[1] - p[1]) * s) / l;
         for (const di of [-1, 0, 1]) for (const dj of [-1, 0, 1])
           for (const lot of grid.get(key(x + di * 30, y + dj * 30)) ?? [])
-            if (SHOPS.has(lot.record.kind) && lot.end > start && lot.start < end && hypot(lot.x - x, lot.y - y) < (r.width ?? 10) / 2 + hypot(lot.w, lot.d)) (shops[here] ??= new Map()).set(lot, max(lot.start, start, 1859));
+            if (SHOPS.has(lot.record.kind) && lot.end > start && lot.start < end && hypot(lot.x - x, lot.y - y) < (r.width ?? 10) / 2 + hypot(lot.w, lot.d)) (shops[here] ??= new Map()).set(lot, max(lot.start, start, 1856));
       }
     });
     const trade = [];
@@ -186,8 +187,8 @@ export function bake(records, buildings) {
     tail.writeUInt8(kind, o);
     tail.writeInt16LE(whole(x * 4), o + 2), tail.writeInt16LE(whole(y * 4), o + 4);
     tail.writeInt16LE(whole(kind < 2 || kind > 9 ? a * 100 : a * 4), o + 6), tail.writeInt16LE(whole(b * 4), o + 8);
-    tail.writeUInt16LE(max(0, min(65534, round((start - 1859) * 200))), o + 10);
-    tail.writeUInt16LE(end === Infinity ? 65535 : max(0, min(65534, round((end - 1859) * 200))), o + 12);
+    tail.writeUInt16LE(max(0, min(65534, round((start - 1856) * 200))), o + 10);
+    tail.writeUInt16LE(end === Infinity ? 65535 : max(0, min(65534, round((end - 1856) * 200))), o + 12);
   });
   return Buffer.concat([Buffer.from(JSON.stringify({ records: slim, yards: yards.length }) + "\n"), cleared, roads, tail]);
 }

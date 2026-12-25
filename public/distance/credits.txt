@@ -30,6 +30,8 @@ CIRES-DOE Twentieth Century Reanalysis version 3, provided by the NOAA Physical
 Sciences Laboratory, Boulder, Colorado, https://psl.noaa.gov. Support for the
 reanalysis was provided by the U.S. Department of Energy, Office of Science, and by
 the National Oceanic and Atmospheric Administration Climate Program Office.
+The sky over the Battle of Seattle, 26 January 1856, is that of the account by
+T. S. Phelps.
 https://registry.opendata.aws/noaa-ghcn/
 https://registry.opendata.aws/noaa-isd/
 

@@ -130,6 +130,12 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | DE · Yesler’s cookhouse · Commercial Street | 1858.5 | 1866.54 | 1860 | The cookhouse came down in July 1866. Dorpat takes it for the work of E. A. Clark, who died in April 1860. Prosch dates it 1860 in his album. The library says 1866 for another print. |
 | DF · Kellogg’s drug store and the gallery of Sammis | 1864.5 | 1867 | 1865.5 | The Gazette of 1865 has the gallery as new. |
 | DG · The Stimson mills from the log pond | 1891 | 1892.99 | 1891.9 | The library’s years for Warner & Randolph. The pump house of the map of 1893 is not there yet. |
+| DH · Fremont from Queen Anne Hill · the tannery and the mill | 1890.78 | 1892.9 | 1891.3 | Poles of the trestle of October 1890 stand in the bay. The back of the print says about 1891. |
+| DI · Fremont from Queen Anne Hill · before the trestle | 1888.6 | 1892.9 | 1890.5 | No poles in the bay, so it is taken to be earlier than DH. The year is a guess. |
+| DJ · Fremont from the trestle on Lake Union | 1893 | 1893.99 | 1893.4 | Dated by the photographer, Clarence L. Andrews. |
+| DK · Logs in Lake Union at Fremont | 1892 | 1892.99 | 1892.5 | Dated by the photographer, Clarence L. Andrews. |
+| DL · Brooklyn and Portage Bay from Denny Hall | 1895.5 | 1897.5 | 1893.4 | The first students came to Denny Hall in 1895. The walk ends in 1893 and shows that year. |
+| DM · The Latona Bridge | 1890.8 | 1891.5 | 1891.2 | Before the dedication of 1 July 1891, with no wire on the bridge yet. The day is a guess. |
 
 **Weak dates.** BD, BF and BG, BE, BK, BL, BM (1865 or 1868), BU, BV and CB, BW, CR and CT: the year within the range is a guess. CZ and DA are set to the summer of 1891, soon after the court house opened. Viewfinder has June 1892 without a source. CD, CF and CJ rest on captions.
 

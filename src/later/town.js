@@ -8,6 +8,7 @@ import { boathouse, carbarn, depot, mill, outhouse, power, shed, stable, tank } 
 import { church, school } from "./civic.js";
 import { landmark } from "./landmarks/index.js";
 import { whole } from "../spare.js";
+import { FIRST } from "../time.js";
 
 const hotel = (kit, p) => (p.r.walls && p.r.walls !== "frame" ? block : tenement)(kit, p);
 export const BUILDERS = {
@@ -61,7 +62,7 @@ export function* surveying(records, height) {
     const q = frame(r), life = lifeOf(r);
     if (!(life[1] > life[0])) continue;
     // The ground as it lay when the house was built.
-    const year = Number.isFinite(life[0]) ? life[0] + 0.05 : 0, there = (x, y) => height(x, y, year);
+    const year = Number.isFinite(life[0]) ? life[0] + 0.05 : r.start <= FIRST ? FIRST + 0.05 : 0, there = (x, y) => height(x, y, year);
     let reach = 0;
     for (const { rect, ring, round } of footprint(r)) {
       if (rect) reach = Math.max(reach, Math.hypot(Math.abs(rect[0]) + rect[2] / 2, Math.abs(rect[1]) + rect[3] / 2));

@@ -28,7 +28,7 @@ for (let at = 0; at < days; at += 1 / 6) {
   hours++;
   rain += w.rain > 0.04;
   snow += w.rain > 0.04 && w.snow > 0.5;
-  warmth[new Date(Date.UTC(1859, 0, 1) + at * 864e5).getUTCMonth()].push(w.warm);
+  warmth[new Date(Date.UTC(FIRST, 0, 1) + at * 864e5).getUTCMonth()].push(w.warm);
 }
 assert.ok(rain / hours > 0.1 && rain / hours < 0.25 && snow / hours > 0.001 && snow / hours < 0.02, `Rain in ${rain / hours} and snow in ${snow / hours} of the hours`);
 const mean = warmth.map((list) => list.reduce((a, b) => a + b) / list.length);
@@ -46,6 +46,9 @@ assert.ok(frost < mean[0] - 1.5, `January 1862 at ${frost} °C, others at ${mean
 assert.match(source(day("1878-05-01")), /Olympia/);
 assert.match(source(day("1874-05-01")), /Esquimalt/);
 assert.match(source(day("1865-05-01")), /barometer/);
+
+// Phelps on the Battle of Seattle: overcast from the evening before.
+for (let at = day("1856-01-25") + 0.85; at < day("1856-01-26") + 0.9; at += 1 / 24) assert.ok(weatherAt(at).cloud > 0.97, `${weatherAt(at).cloud} of the sky under cloud at the battle`);
 
 // The evening of the walk had gaps in its clouds as it was painted, and it was dry until night.
 const walk = dayOf(WALK) + HOUR / 24;

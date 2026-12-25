@@ -452,7 +452,7 @@
 "outskirts": {
  "note": "Beyond the walkable town, farfield.py. The modern relief is bent to pass through these levels and fades back to itself away from them.",
  "levels": {
-  "note": "Heights circled at the street crossings, read from the Sanborn sheets of 1893 or, where those have none, of 1888. Rows are [x, y, feet, year]. On First Hill the sheets of 1893 agree with the modern ground to a few feet, those of 1888 are often rounded to tens. Denny Hill was removed after 1898 and survives only in these numbers. Some crossings had been cut or filled since 1878. The rows of photographs are the feet of houses and of the brow in photographs of about 1880 and earlier, reckoned to feet. Above Seventh between James and Jefferson they are 2 to 6 m above the printed crossings, at the brow between Marion and Columbia about 3 m. The rows of 1882, between Sixth and Eighth north of University, are feet in two plates of Watkins (fit_hill.py), good to about 2 m. The row at x 190 between Madison and Marion is the skyline of the brow in S, T, F, AL and Watkins 5211, 1 to 3 m above the first estimate. The rows of 1887, between Madison and University, are the feet of houses and fences in photograph BY, at the places where the map of 1888 draws them (fit_valley.py), good to about half a metre. On Seventh they take the place of two printed crossings. The sheet of 1888 has 200 feet at Spring and 184 at Seneca, that of 1893 has 227 and 208, and the picture lies between them. The streets carry the heights of 1893 later on.",
+  "note": "Heights circled at the street crossings, read from the Sanborn sheets of 1893 or, where those have none, of 1888. Rows are [x, y, feet, year]. On First Hill the sheets of 1893 agree with the modern ground to a few feet, those of 1888 are often rounded to tens. Denny Hill was removed after 1898 and survives only in these numbers. Some crossings had been cut or filled since 1878. The rows of photographs are the feet of houses and of the brow in photographs of about 1880 and earlier, reckoned to feet. Above Seventh between James and Jefferson they are 2 to 6 m above the printed crossings, at the brow between Marion and Columbia about 3 m. The rows of 1882, between Sixth and Eighth north of University, are feet in two plates of Watkins (fit_hill.py), good to about 2 m. The row at x 190 between Madison and Marion is the skyline of the brow in S, T, F, AL and Watkins 5211, 1 to 3 m above the first estimate. The rows of 1887, between Madison and University, are the feet of houses and fences in photograph BY, at the places where the map of 1888 draws them (fit_valley.py), good to about half a metre. On Seventh they take the place of two printed crossings. The sheet of 1888 has 200 feet at Spring and 184 at Seneca, that of 1893 has 227 and 208, and the picture lies between them. The streets carry the heights of 1893 later on. The eleven rows north of y 4200 are Fremont, on the sheet of 1893. The ground there now stands up to 7 m higher, on the fill of about 1911 and the bank of the ship canal. Three photographs of the 1890s agree with the lower streets to about 2 m (docs/research/fremont.md). The rows of 1892 are guesses. Four are the yard of the Fremont mill, which lies flat and barely over the lake in UW seattle/961, and one keeps Ewing Avenue even between two crossings.",
   "photographs": [
     [36, -255, 163, 1878], [37, -288, 160, 1878], [38, -307, 157, 1878],
     [144.5, -243, 207.3, 1878], [164, -249, 224.4, 1878],
@@ -465,7 +465,8 @@
     [218.5, -183, 238.2, 1887], [201.5, -183, 234.2, 1887], [260.5, -190, 235.2, 1887], [234, -213.7, 242.8, 1887], [229, -127.3, 227.4, 1887], [238, -127.3, 226.0, 1887],
     [232, -112, 223.1, 1887], [206, -85, 223.8, 1887], [283, -128, 220.8, 1887], [311, -128, 220.8, 1887], [289, -148, 224.1, 1887], [277, -139.5, 222.4, 1887],
     [285, -105, 214.6, 1887], [285, -94, 212.9, 1887], [278, -45, 199.5, 1887], [290, -55, 201.8, 1887], [306, -55, 204.1, 1887], [294, -10.6, 190.3, 1887],
-    [302, -10.8, 189.6, 1887], [318, -26.5, 194.2, 1887], [256.5, -16.4, 198.5, 1887], [352, -29, 209.3, 1887]
+    [302, -10.8, 189.6, 1887], [318, -26.5, 194.2, 1887], [256.5, -16.4, 198.5, 1887], [352, -29, 209.3, 1887],
+    [1455, 4390, 16, 1892], [1478, 4352, 15, 1892], [1442, 4332, 15, 1892], [1482, 4425, 16, 1892], [1482, 4569, 22, 1892], [1336, 4236, 18, 1892], [1336, 4250, 18, 1892], [1344, 4265, 18, 1892]
    ],
    "points": [
    [16, -1269, 67, 1893], [65, -1192, 97, 1893], [32, -1062, 97, 1893], [166, -1038, 172, 1893],
@@ -501,15 +502,24 @@
    [-322, 1278, 100, 1888], [-228, 1310, 114, 1893], [-9, 1267, 164, 1893], [-751, 1342, 25, 1893], [-657, 1371, 63, 1893], [-442, 1336, 101, 1893],
    [-350, 1371, 108, 1893], [-134, 1332, 151, 1893], [-38, 1365, 163, 1893], [-777, 1430, 15, 1893], [-562, 1399, 90, 1893], [-469, 1426, 101, 1893],
    [-254, 1399, 112, 1893], [-161, 1425, 122, 1893], [-41, 1437, 123, 1888], [-682, 1461, 60, 1893], [-588, 1488, 99, 1893], [-374, 1459, 112, 1893],
-   [-280, 1485, 118, 1893], [-494, 1513, 113, 1893], [-401, 1544, 113, 1888], [-186, 1514, 119, 1893], [-294, 1586, 120, 1888]
+   [-280, 1485, 118, 1893], [-494, 1513, 113, 1893], [-401, 1544, 113, 1888], [-186, 1514, 119, 1893], [-294, 1586, 120, 1888],
+   [1517.6, 4532.8, 20, 1893], [1468.5, 4449.3, 16, 1893], [1410.9, 4359.7, 18, 1893], [1312.8, 4426.1, 20, 1893],
+   [1360, 4280.8, 18, 1893], [1435.5, 4613.6, 25, 1893], [1560.5, 4607.2, 48, 1893], [1649.9, 4400.6, 25, 1893],
+   [1707.4, 4490, 92, 1893], [1781.9, 4269.2, 30, 1893], [1838.8, 4355.8, 72, 1893]
   ]},
  "lakes": {
   "note": "[x, y] round each shore. The level is in metres above the tide of the model, before the curve of the earth.",
   "waters": [
-   {"name": "Lake Union", "level": 3.4, "source": "Shore traced from the Baist atlas of 1908, which draws it under the later fill, and at the south end from the Sanborn sheets of 1888 and 1893. The mill of 1882 stood in the water there. Level of the modern relief.",
+   {"name": "Lake Union", "level": 3.4, "source": "Shore traced from the Baist atlas of 1908, which draws it under the later fill, and at the south end from the Sanborn sheets of 1888 and 1893. The mill of 1882 stood in the water there. Level of the modern relief. At Fremont, from the tannery to the foundry, the shore is that of the sheet of 1893, with the outlet that the sheet calls a canal. From the end of the trestle to the tannery it is read off the photograph DH of about 1891, good to about 5 m. Under the lumber wharf it is a guess. The last 100 m of the outlet, west of the sheet, follow the present ship canal and are a guess too.",
     "shore": [
     [834, 2250], [873, 2349], [940, 2428], [1019, 2501], [1101, 2572], [1174, 2648], [1229, 2735], [1280, 2826], [1337, 2912], [1370, 3013], [1396, 3120], [1429, 3221], [1444, 3334], [1482, 3433],
-    [1506, 3540], [1533, 3645], [1554, 3755], [1531, 3843], [1478, 3975], [1428, 4068], [1379, 4161], [1365, 4231], [1354, 4275], [1349, 4307], [1456, 4313], [1520, 4351], [1628, 4335], [1776, 4212],
+    [1506, 3540], [1533, 3645], [1554, 3755], [1531, 3843], [1478, 3975], [1428, 4068], [1381, 4115], [1347, 4156], [1349.4, 4191], [1350, 4210], [1354, 4231], [1364, 4243], [1385, 4246.5], [1397, 4262], [1407, 4267], [1424, 4279], [1435, 4288], [1448, 4301],
+    [1464, 4309], [1481, 4316], [1491, 4320], [1492, 4380], [1493, 4440], [1498, 4470], [1491.5, 4475.5], [1473.4, 4486.5], [1463.7, 4491.4], [1449, 4507.8],
+    [1441.6, 4514.6], [1430.9, 4523.1], [1422.9, 4531.6], [1409.3, 4544.6], [1400.3, 4551.1], [1390.6, 4554.3], [1388.4, 4559.9], [1383.8, 4566.2], [1376.5, 4571.3], [1366.3, 4578.1],
+    [1349.9, 4587.7], [1325, 4605], [1298, 4628], [1272, 4656], [1277, 4661], [1303, 4636], [1330, 4614], [1355.8, 4596.2], [1362.9, 4592.2], [1371.9, 4583.7],
+    [1386.1, 4577.2], [1393.5, 4569.6], [1404.8, 4561.1], [1416.1, 4552.6], [1426.3, 4540.7], [1437.7, 4531.6], [1446.7, 4521.4], [1459.2, 4510.6], [1469.4, 4498.7], [1475.4, 4491],
+    [1492.5, 4479], [1514.7, 4469.2], [1532, 4453.6], [1545, 4438], [1558, 4425.9], [1577, 4408.6], [1606.5, 4389.5], [1617, 4370.4], [1643, 4351.4], [1658.5, 4334],
+    [1669, 4313], [1674, 4290.7], [1675.8, 4276.8], [1689.7, 4263], [1698.4, 4266], [1715.7, 4254.3], [1743.4, 4245.6], [1762.5, 4233.5], [1782, 4214],
     [1931, 4069], [1996, 3969], [2030, 3898], [2041, 3793], [2062, 3671], [2088, 3557], [2148, 3465], [2208, 3421], [2266, 3434], [2322, 3506], [2384, 3604], [2472, 3665], [2592, 3746], [2704, 3812],
     [2832, 3858], [2982, 3909], [3119, 3969], [3206, 3983], [3323, 3918], [3462, 3859], [3524, 3878], [3609, 3873], [3721, 3802], [3743, 3680], [3750, 3538], [3781, 3401], [3880, 3278], [3920, 3155],
     [3854, 3020], [3918, 2950], [3964, 2852], [3972, 2710], [3952, 2664], [3876, 2653], [3805, 2541], [3839, 2471], [3890, 2428], [3806, 2296], [3673, 2272], [3536, 2242], [3366, 2223], [3330, 2353],

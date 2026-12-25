@@ -2,13 +2,14 @@
 // here, and nothing else keeps a date of its own. The hour of the day lives here as well.
 import { YEAR, hourOf, lightAt } from "./sun.js";
 export { YEAR };
-export const FIRST = 1859, LAST = 1893.5, WALK = 1878.33, FIRE = 1889.43;
+export const FIRST = 1856, LAST = 1893.5, WALK = 1878.33, FIRE = 1889.43;
 
 // Trains, ships, smoke and the sounds of the evening belong to the time around the walk.
 export const evening = (year) => year >= 1877.5 && year < 1879.5;
 
 // The dates that decide most lives, and the marks on the slider.
 export const events = [
+  { at: 1856 + 25.5 / 366, day: true, name: "Battle of Seattle", short: "1856", about: "The Battle of Seattle, 26 January 1856" },
   { at: WALK, day: true, name: "The walk", short: "1878", about: "1 May 1878, the evening of the walk" },
   { at: 1884.6, name: "Map of 1884", short: "1884", about: "Sanborn map of August 1884" },
   { at: 1888.27, name: "Map of 1888", short: "1888", about: "Sanborn map of April 1888" },
@@ -22,10 +23,13 @@ const known = Number.isFinite;
 
 // First and last date of a life: the best estimates, else the middle of the
 // bounds, else the one bound that is known. Without any it was always there.
+// What was last seen at some date and has no known end stays, so that a street
+// does not go empty on the day of the last map or view that shows it.
 export function span(life) {
   const end = (best, [a, b] = [], open) => known(best) ? best
     : known(a) && known(b) ? (a + b) / 2 : known(a) ? a : known(b) ? b : open;
-  const from = end(life?.start, life?.built ?? undefined, -Infinity), to = end(life?.end, life?.gone ?? undefined, Infinity);
+  const from = end(life?.start, life?.built ?? undefined, -Infinity);
+  const to = known(life?.end) || known(life?.gone?.[1]) ? end(life.end, life.gone ?? undefined, Infinity) : Infinity;
   // What still stands on the last map has no end within reach of the slider.
   return [from <= FIRST ? -Infinity : from, to >= LAST ? Infinity : to];
 }

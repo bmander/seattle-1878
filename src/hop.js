@@ -37,6 +37,14 @@ export function walkHit(viewer, canvas, clientX, clientY) {
     .find((hit) => {
       const { ink, owner } = hit.object.geometry.attributes;
       if (!lives.alive(owner?.getX(hit.face.a) ?? hit.object.userData.owner ?? 0)) return false;
+      // The first ground has risen since 1856, and hides that of 1878 where it lies.
+      const { first } = viewer, z = first?.height(hit.point.x, -hit.point.z) ?? null;
+      if (hit.object === first?.mesh) {
+        if (z === null) return false;
+        hit.point.y = z;
+        return true;
+      }
+      if (z !== null && ink && !owner?.getX(hit.face.a)) return false;
       const kind = ink?.getX(hit.face.a) % 64;
       // Ground under a later street or where a yard was cut into the slope.
       if ((ink ? kind >= 25 : hit.point.x > 154.9 || hit.point.x < -325 || hit.point.z > 943.9) && trenched(hit.point.x, -hit.point.z, hit.point.y, !ink || kind === 41 ? DEEP : 5)) return false;

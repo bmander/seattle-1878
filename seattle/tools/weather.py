@@ -21,14 +21,17 @@ its clouds, its showers, its fog and the course of its temperature. How warm and
 how cold it became comes from the diary and the reanalysis themselves, by the rule that
 held between them and the thermometers in Seattle from 1894 to 1898.
 
-Only the first of May 1878 was not left to this. Its evening is the one that the walk was painted
-in, with gaps in the clouds, and nobody wrote down another. So the day that stands in for it is
-the most similar one with such an evening, the third of the 1148 of its season.
+Three days were not left to this alone, and the most similar day that fits stands in for them.
+The first of May 1878 has the evening that the walk was painted in, with gaps in the clouds. Nobody
+wrote down another, and the day that fits is the third of the 1148 of its season. Of the Battle of
+Seattle T. S. Phelps wrote that the night before, January 25, 1856, set in heavily overcast and
+misty, and that they fought beneath an overcast and lowering sky.
 
-The file has four tables, one after the other, from midnight of January 1, 1859, Pacific
+The file has four tables, one after the other, from midnight of January 1, 1856, Pacific
 standard time. Eight times a day: the share of the sky under cloud in percent, the temperature
-in quarters of a degree Celsius above -25, and the snow on the ground in millimetres of water. Every hour: how hard it rains from 0 to 5, and 8 more for
-snow and 16 more for fog. The temperature is given as steps from the entry before.
+in quarters of a degree Celsius above -25, and the snow on the ground in millimetres of water.
+Every hour: how hard it rains from 0 to 5, and 8 more for snow and 16 more for fog. The
+temperature is given as steps from the entry before.
 """
 
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -44,14 +47,13 @@ from seattle.paths import PUBLIC, ROOT
 CACHE = ROOT/"far-cache"/"weather"
 OLYMPIA, ESQUIMALT, SEATTLE, AIRPORT = "USC00456109", "CAN01012700", "USW00024281", "USW00024233"
 HOURLY = "727930-24233"  # the airport again
-FIRST, LAST = date(1859, 1, 1).toordinal(), date(1893, 12, 31).toordinal()
+FIRST, LAST = date(1856, 1, 1).toordinal(), date(1893, 12, 31).toordinal()
 BOOK = range(1948, 1979)  # the years of the airport that are searched
 THERMOMETERS = range(1894, 1899)  # when Seattle, Olympia and Esquimalt all read theirs
 SEASON = 20  # days before and after
 REANALYSIS = "https://downloads.psl.noaa.gov/Datasets/20thC_ReanV3/Dailies/"
 FIELDS = {"air": "2mSI/air.2m", "rhum": "2mSI/rhum.2m", "prate": "sfcSI/prate", "tcdc": "miscSI/tcdc.eatm"}
 HERE = 47.6, 237.67
-WALK = date(1878, 5, 1).toordinal()  # whose evening is painted
 
 
 def fetch(url, name):
@@ -206,6 +208,19 @@ def as_painted(hours):
     return ((cloud >= 0.1) & (cloud <= 0.7) & (fog == 0)).all(1) & (rain == 0).all(1)
 
 
+def overcast(hours):
+    """Days without a gap in the clouds."""
+    return (hours[:, :, 0] == 1).all(1)
+
+
+# What the day that stands in for a certain one has to be like.
+ASKED = {
+    date(1856, 1, 25).toordinal(): lambda hours: overcast(hours[:, 18:]),
+    date(1856, 1, 26).toordinal(): overcast,
+    date(1878, 5, 1).toordinal(): as_painted,
+}
+
+
 def match(marks, yday, book, bookday, usable):
     """The most similar day in the book for each day."""
     out = np.empty(len(marks), int)
@@ -279,9 +294,9 @@ def past(first, last, book):
         if here.any():
             told = signs(days, world, first)
             pick[here] = match(told[here], yday[here], marks, bookday, usable)
-            if first <= WALK <= last and here[WALK - first]:
-                one = slice(WALK - first, WALK - first + 1)
-                pick[one] = match(told[one], yday[one], marks, bookday, usable & as_painted(hours))
+            for k, fits in ((day - first, fits) for day, fits in ASKED.items() if first <= day <= last):
+                if here[k]:
+                    pick[k] = match(told[k:k + 1], yday[k:k + 1], marks, bookday, usable & fits(hours))[0]
     cloud, warm, rain, fog = np.moveaxis(hours[pick], 2, 0)
     high, low = warmth(first, last)
     top, foot = warm.max(1, keepdims=True), warm.min(1, keepdims=True)

@@ -3,11 +3,12 @@ import { gridBearing } from "./coords.js";
 
 // Koch's view and the maps of 1884 to 1893 reach far beyond the town of 1878.
 export const GROWN = 1884.6;
-const suburbs = [["Ballard", 507, 7400], ["Fremont", 1650, 4450], ["Latona", 3450, 3950], ["Ravenna Park", 5609, 4150], ["Yesler", 5613, 2961],
+const suburbs = [["Ballard", 507, 7400], ["Fremont", 1650, 4450], ["Latona", 3450, 3950], ["Brooklyn", 4200, 3750], ["Ravenna Park", 5609, 4150], ["Yesler", 5613, 2961],
   ["Woodland Park", 2216, 6712], ["Interbay", -300, 5500], ["West Seattle", -4500, 300], ["South Seattle", -1720, -4120], ["Madison Park", 5200, 280],
   ["Leschi", 2500, -2700], ["Kirkland", 12300, 1400], ["Houghton", 11200, -255]];
 function beyond(x, y) {
-  if (y > 4000 || y < -3300 || x < -2500 || x > 4300 || (x > 2300 && y < -1900)) {
+  // Latona and Brooklyn reach farther south than Fremont, down to Portage Bay.
+  if (y > 4000 || (y > 3600 && x > 2200) || (y > 3100 && x > 3650) || y < -3300 || x < -2500 || x > 4300 || (x > 2300 && y < -1900)) {
     let best, reach = Infinity;
     for (const [name, a, b] of suburbs) if (Math.hypot(x - a, y - b) < reach) [best, reach] = [name, Math.hypot(x - a, y - b)];
     return best;

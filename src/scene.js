@@ -7,7 +7,7 @@ import { headlamp } from "./headlamp.js";
 import { horizon, wharfSkyline } from "./horizon.js";
 import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";
-import { clearing, trench } from "./clearing.js";
+import { clearing, early, trench } from "./clearing.js";
 import { light } from "./daylight.js";
 import { depthFirst } from "./depthFirst.js";
 import * as T from "three";
@@ -276,21 +276,24 @@ function planting(rows, material, scene, near = false) {
 // are built by squares of 25 m, so that a tree keeps its shape as one passes.
 function nearWood(stock, stand, material, scene) {
   const size = 25, cells = new Map(), group = new T.Group(), built = new Map();
-  for (const row of stock) {
+  const add = (row) => {
     const key = Math.floor(row[1] / size) + "," + Math.floor(row[2] / size);
     if (!cells.has(key)) cells.set(key, []);
     cells.get(key).push(row);
-  }
+  };
+  stock.forEach(add);
   group.name = "Near trees";
   scene.add(group);
-  let at = "", version = 0;
-  return (eye) => {
+  let at = "", version = 0, first = false;
+  // Rows of the first forest have a mark, and are left out once it is long gone.
+  const thicket = (eye) => {
     group.visible = !!eye;
     if (!eye) return stand.value.set(0, 0, 0, 0);
     const i = Math.floor(eye.x / size), j = Math.floor(eye.y / size);
     stand.value.set((i - 2) * size, (j - 2) * size, (i + 3) * size, (j + 3) * size);
-    if (version !== felling.version) {
+    if (version !== felling.version || first !== when.now < 1871) {
       at = "";
+      first = when.now < 1871;
       version = felling.version;
       for (const [key, square] of built) {
         for (const mesh of square.children) mesh.geometry.dispose();
@@ -311,11 +314,12 @@ function nearWood(stock, stand, material, scene) {
     for (const key of wanted) {
       if (built.has(key)) continue;
       const square = new T.Group();
-      planting(cells.get(key), material, square, true);
+      planting(first ? cells.get(key) : cells.get(key).filter((row) => !row[6]), material, square, true);
       built.set(key, square);
       group.add(square);
     }
   };
+  return Object.assign(thicket, { add });
 }
 
 export function createViewer(canvas, compressed, shore, ranges, probe, roads, slope, city) {
@@ -353,6 +357,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
       ...lives.uniforms,
       ...clearing,
       ...trench,
+      ...early,
       seaPass: { value: 0 },
       pine: { value: null },
       hardwood: { value: null },
@@ -395,7 +400,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   const plants = city.foliage.filter(([kind]) => !WOOD.includes(kind));
   planting(plants.filter(close), material, scene);
   timber(city.foliage.filter(([kind]) => WOOD.includes(kind)), material, scene);
-  const { scene: far, render: landscape, slopes, cover, ground, stand, stock } = horizon(
+  const { scene: far, render: landscape, slopes, cover, ground, stand, stock, plant } = horizon(
     shore, ranges, probe, material.uniforms, slope, city, plants.filter(p => !close(p)));
   scene.add(...cover);
   terrain.outland = ground;
@@ -500,6 +505,8 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
         pose.photo?.j,
       );
 
+    clearing.today.value = when.now;
+    view.first?.update(when.now);
     slopes(when.now);
     thicket(pose.walk && !pose.photo && !pose.overhead ? pose : null);
     material.uniforms.visibility.value = pose.photo
@@ -662,10 +669,24 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     else delete material.defines.HEADLAMP;
     material.needsUpdate = true;
   }
+  // Firs of the first forest, as [x, y, z, height, the year in which it was cut].
+  function forest(rows) {
+    for (const [x, y, z, h, end] of rows) {
+      felling.until(x, y, end);
+      thicket.add(["Fir", x, y, z, h, (Math.abs(x) * 7.3) % 6, true]);
+    }
+    const cells = new Map();
+    for (const [x, y, z, h] of rows) {
+      const key = Math.floor(x / 200) + "," + Math.floor(y / 200);
+      if (!cells.has(key)) cells.set(key, []);
+      cells.get(key).push(x, z, -y, h);
+    }
+    cells.forEach(plant);
+  }
   // The buildings of data/later/index.js join as view.later once they are made.
   // felling.add takes a rule for trees that later buildings and clearings remove.
   // calm: only the light has moved on, and the waves of a still picture stay where they are.
   // live and hurried are for the shadows: machines at work, and hours or years that run past.
-  const view = { live: false, hurried: false, calm: false, fell: felling.add, headlight, material, poses, draw, fall, get falling() { return !!wetted; }, develop, prepare, resize, scene, far, camera, renderer, terrain, software, later: null };
+  const view = { live: false, hurried: false, calm: false, fell: felling.add, forest, headlight, material, poses, draw, fall, get falling() { return !!wetted; }, develop, prepare, resize, scene, far, camera, renderer, terrain, software, first: null, later: null };
   return view;
 }
