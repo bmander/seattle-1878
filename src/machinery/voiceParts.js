@@ -4,6 +4,16 @@ import { clamp } from "../maths.js";
 export const TAU = Math.PI * 2;
 const { abs, sin, cos, exp, max, min, tan } = Math;
 
+// What dies away never quite reaches zero. After half a minute it is a number so small that
+// a processor takes many times longer over it, and a few machines that have stopped are then
+// enough to choke the audio thread. So whatever is far below hearing becomes zero.
+const FAINT = 1e-20;
+export const settle = (x) => (x < FAINT && x > -FAINT ? 0 : x);
+// The same for every number that an object keeps. A voice does it once in a stretch of sound.
+export function settleAll(part) {
+  for (const key in part) if (typeof part[key] === "number") part[key] = settle(part[key]);
+}
+
 // A state variable filter: band, low and high from one pass.
 export class Band {
   constructor(rate, f, q) { this.rate = rate; this.a = this.b = 0; this.tune(f, q); }
@@ -17,8 +27,8 @@ export class Band {
   }
   run(x) {
     const v3 = x - this.b, v1 = this.a1 * this.a + this.a2 * v3, v2 = this.b + this.a2 * this.a + this.a3 * v3;
-    this.a = 2 * v1 - this.a;
-    this.b = 2 * v2 - this.b;
+    this.a = settle(2 * v1 - this.a);
+    this.b = settle(2 * v2 - this.b);
     this.low = v2;
     this.high = x - this.k * v1 - v2;
     return (this.band = v1 * this.k);

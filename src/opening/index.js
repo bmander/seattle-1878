@@ -7,7 +7,7 @@ import { FIRE, FIRST, LAST, START, WALK } from "../years.js";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1));
 const linked = ["mill", "place", "stop", "photo", "site", "map", "spot", "engine", "car", "station", "year", "hour"].some((k) => query.has(k)) || hash.has("lat");
-const LOADED = 0.82; // the share of the bar for the downloads. The rest is for the building.
+const LOADED = 0.5; // the share of the bar for the downloads. The rest is for the building, which takes as long.
 const FIRST_LOOK = 1500; // milliseconds that the walk waits at most for the first picture here
 const PATIENCE = 12000; // milliseconds after which the walk shows without the way down
 
@@ -104,7 +104,8 @@ function opening() {
     $("openingYear").textContent = $("openingDate").textContent = Math.floor(year + 1e-6);
     $("openingCount").textContent = `${buildings.toLocaleString("en-US")} buildings`;
     $("openingEvent").textContent = share < 1 && year - from < 2.6 ? words : "";
-    $("openingShare").textContent = share < 1 ? `Loading, ${Math.round(share * 100)}%` : "Ready";
+    $("openingShare").textContent = share < 1 ? `Loading, ${Math.min(99, Math.round(share * 100))}%` : "Ready";
+    if (share === 1) layer.classList.add("ready");
     rail.style.setProperty("--at", place(year) + "%");
     rail.setAttribute("aria-valuenow", Math.round(share * 100));
   }
@@ -173,8 +174,12 @@ function opening() {
     shown,
     // A file that is on its way already.
     take,
-    // How far the building of the walk has come, from 0 to 1.
-    built: (share, next) => report(LOADED + (1 - LOADED) * share, LOADED + (1 - LOADED) * next),
+    // How far the building of the walk has come, from 0 to 1, and in words what comes now.
+    // Those stay on the screen, with something that turns, however long the page is busy.
+    built(share, next, words) {
+      if (words) $("openingWork").textContent = words;
+      report(LOADED + (1 - LOADED) * share, LOADED + (1 - LOADED) * next);
+    },
     // The way down to [place of the eye, yaw, pitch, field of view]. Done when the walk is to show.
     land(...street) {
       post({ street });

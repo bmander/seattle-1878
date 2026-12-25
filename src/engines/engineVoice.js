@@ -1,5 +1,5 @@
 import { clamp } from "../maths.js";
-import { Band, Pink, Ring, Source, TAU, admit, worklet } from "../machinery/voiceParts.js";
+import { Band, Pink, Ring, Source, TAU, admit, settleAll, worklet } from "../machinery/voiceParts.js";
 // The voice of a steam locomotive, sample by sample. Runs in an audio worklet,
 // and in plain Node for the tests. Every sound starts from what the machine does:
 // the exhaust from the angle of the cranks, the wheels from the joints in the rail,
@@ -99,6 +99,8 @@ export class EngineVoice extends Source {
   render(stack, cab, gear, dome) {
     const { rate, now, to } = this, n = stack.length, dt = 1 / rate, ease = 1 - exp(-n / (rate * 0.02));
     for (const key in now) now[key] += (to[key] - now[key]) * (key === "whistle" || key === "gear" ? 1 : ease);
+    settleAll(now);
+    settleAll(this);
     // Follow the machine. The angle is pulled gently to the true one between messages.
     const aim = to.turns;
     let off = (to.theta - this.theta) % TAU;

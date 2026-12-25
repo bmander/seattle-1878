@@ -88,7 +88,7 @@ export function gaugeRow(inputs, id, name) {
 // point, if it is there, is told the name of what the hand has come to, or null.
 export function hands({ viewer, canvas, model, control, work, pull, invalidate, point, far = 2.6 }) {
   const ray = new T.Raycaster(), spot = new T.Vector2();
-  let drag = null, hover = null, tipSize = [0, 0];
+  let drag = null, hover = null, own = null, tipSize = [0, 0];
   function reachFor(e) {
     const r = canvas.getBoundingClientRect();
     spot.set((2 * (e.clientX - r.left)) / r.width - 1, 1 - (2 * (e.clientY - r.top)) / r.height);
@@ -103,9 +103,13 @@ export function hands({ viewer, canvas, model, control, work, pull, invalidate, 
   function tipFor(grab, e) {
     const tip = $("cabTip"), other = hover !== grab;
     if (other) {
-      if (hover?.parent?.isMesh) hover.parent.material = hover.material;
+      // What the thing itself wore, since the box about it may wear anything.
+      if (hover?.parent?.isMesh) hover.parent.material = own;
       hover = grab;
-      if (grab?.parent?.isMesh) grab.parent.material = model().hot;
+      if (grab?.parent?.isMesh) {
+        own = grab.parent.material;
+        grab.parent.material = model().hot;
+      }
       point?.(grab?.name ?? null);
       invalidate();
     }

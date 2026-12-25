@@ -1,5 +1,5 @@
 import { clamp } from "../maths.js";
-import { Band, Blow, Ring, Shaft, Source, TAU, admit, worklet } from "../machinery/voiceParts.js";
+import { Band, Blow, Ring, Shaft, Source, TAU, admit, settleAll, worklet } from "../machinery/voiceParts.js";
 // The voice of the power house, sample by sample, in the way of mill/millVoice.js. Every
 // sound starts from what the machines do: the click of the trip from the angle of the crank
 // and the cut-off, the slap of a lacing from the length of its belt, the note of a dynamo
@@ -533,6 +533,7 @@ export class PowerVoice extends Source {
     this.jet = new Jet(rate, 79);
     this.telephone = new Telephone(rate, 83);
     this.house = new Barn(rate, 89);
+    this.parts = Object.values(this).flat().filter((part) => part instanceof Source);
     this.struck = new Map(); // every kind of blow at every place where it has fallen
     this.sounding = [];
     this.on = outputs.map(() => false);
@@ -574,6 +575,7 @@ export class PowerVoice extends Source {
       const key = names[k], a = now[key], b = to[key];
       if (a !== b) now[key] = direct.has(key) || abs(b - a) < 1e-5 ? b : a + (b - a) * ease;
     }
+    for (const part of this.parts) settleAll(part);
     this.time += n * dt;
     for (let k = sounds.length - 1; k >= 0; k--) if (sounds[k].at < this.time) this.trigger(sounds.splice(k, 1)[0]);
     for (const x of out) x.fill(0);

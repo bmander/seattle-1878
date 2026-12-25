@@ -188,6 +188,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
     get waiting() { return wanted.length; },
     // Whether all of them stand that are so many metres from the eye.
     settled: (reach) => !wanted.length || wanted.at(-1).far > reach,
+    left: (reach) => wanted.filter((square) => square.far <= reach).length,
     extend: (town) => walk(town, plan, ground, () => when.now),
     cleared: (x, y, year = when.now) => felled(x, y, year, field) >= 0,
     top(x, y, year = when.now) {
@@ -219,6 +220,8 @@ export function join(ground, town, fleet) {
       fleet?.update(undefined, camera);
     },
     settled: (reach) => town.settled(reach) && ground.settled(reach),
+    // What is made until then. The houses farther off come along, see far() in index.js.
+    left: (reach) => town.left(8 * reach) + ground.left(reach),
     pick(ray) {
       const a = town.pick(ray), b = ground.pick(ray);
       return a && !(b?.distance < a.distance) ? a : b;

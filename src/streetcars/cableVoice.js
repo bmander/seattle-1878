@@ -1,5 +1,5 @@
 import { clamp } from "../maths.js";
-import { Band, Pink, Ring, Source, TAU, worklet } from "../machinery/voiceParts.js";
+import { Band, Pink, Ring, Source, TAU, settleAll, worklet } from "../machinery/voiceParts.js";
 // The voice of a cable car, sample by sample. Runs in an audio worklet, and in plain
 // Node for the tests. Every sound starts from what the machine does: the hum of the rope
 // from its strands as they run over the pulleys, the grip from the strands that slip
@@ -67,6 +67,8 @@ export class CableVoice extends Source {
   render(slot, gear, levers, gong) {
     const { rate, now, to, box, dies, roll, deck, pine, shoe } = this, n = slot.length, dt = 1 / rate, ease = 1 - exp(-n / (rate * 0.025));
     for (const key in now) now[key] += (to[key] - now[key]) * ease;
+    settleAll(now);
+    settleAll(this);
     // The note of the grip falls as the car comes up to the rope.
     const buzz = now.slip / STRAND, hum = now.rope / STRAND, press = now.bite * min(1, now.slip * 1.5) * (0.55 + 0.45 / (1 + now.slip));
     dies[0].tune(clamp(300 + buzz * 2.2, 200, 1100));
