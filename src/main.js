@@ -914,6 +914,7 @@ async function init() {
   };
   new ResizeObserver(resize).observe(canvas);
   canvas.addEventListener("webglcontextrestored", resize);
+  sounds.start();
   $("loading").hidden = true;
   opening?.built(0.3, 0.4, "Laying out the streets");
   if (params.has("debug")) {
