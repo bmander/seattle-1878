@@ -2,19 +2,16 @@ import { MathUtils } from "three";
 import { SUMMER as FIRST, LAST, WALK } from "./time.js";
 import { fromScene, toScene, gridBearing } from "./coords.js";
 
-const { clamp, degToRad, radToDeg, smoothstep, euclideanModulo } = MathUtils;
+const { clamp, degToRad, radToDeg, euclideanModulo } = MathUtils;
 
 // Unzoomed vertical lens, shared by rendering and link restoration.
-// The longer lens belongs to the overlook on Denny Hill, not to the town around it.
-export function walkFov({ x, y }, aspect) {
-  const usual = Math.min(101, Math.max(57, radToDeg(2 * Math.atan(0.55 / aspect))));
-  const overlook = radToDeg(2 * Math.atan(0.385 / Math.min(1.72, aspect)));
-  const there = smoothstep(y, 539, 567) * (1 - smoothstep(Math.hypot(x + 252, y - 575), 45, 85));
-  return usual + (Math.min(overlook, 79) - usual) * there;
+// It is the same everywhere in town.
+export function walkFov(aspect) {
+  return Math.min(101, Math.max(57, radToDeg(2 * Math.atan(0.55 / aspect))));
 }
 
-function halfWidth(pose, aspect) {
-  return aspect * Math.tan(degToRad(walkFov(pose, aspect)) / 2);
+function halfWidth(aspect) {
+  return aspect * Math.tan(degToRad(walkFov(aspect)) / 2);
 }
 
 // Use the map's geographic coordinates and the photographs' horizontal
@@ -25,7 +22,7 @@ function sight(pose, aspect) {
   return {
     lat, lng, alt: radToDeg(pitch),
     az: euclideanModulo(gridBearing - radToDeg(yaw), 360),
-    fov: radToDeg(2 * Math.atan(halfWidth(pose, aspect) / zoom)),
+    fov: radToDeg(2 * Math.atan(halfWidth(aspect) / zoom)),
   };
 }
 
@@ -66,8 +63,8 @@ export function parseView(hash) {
   return view;
 }
 
-export function viewZoom(pose, aspect, fov) {
-  const zoom = halfWidth(pose, aspect) / Math.tan(degToRad(fov) / 2);
+export function viewZoom(aspect, fov) {
+  const zoom = halfWidth(aspect) / Math.tan(degToRad(fov) / 2);
   // Four decimal places of FOV can introduce a tiny error at 1×.
   return Math.abs(zoom - 1) < 1e-5 ? 1 : zoom;
 }

@@ -1,6 +1,6 @@
 # Gardens and houses between campus and the bay
 
-Start at [University slope](http://127.0.0.1:3000/?place=gardens) for a closer view from Denny Hill. The view opens up as you walk downhill. [Second below Union](http://127.0.0.1:3000/?place=lowersecond) starts opposite a new house at street level. Compare with [V](http://127.0.0.1:3000/?place=gardens&photo=V&split=1) and [W](http://127.0.0.1:3000/?place=gardens&photo=W&split=1) from the lower station. V and W share a camera centre. A feature in both halves would give no stereo baseline. The later U view is useful for orientation, but its later street wall and retouched mountain are excluded from this pass.
+Start at [University slope](http://127.0.0.1:3000/?place=gardens) for the view from Denny Hill. [Second below Union](http://127.0.0.1:3000/?place=lowersecond) starts opposite a new house at street level. Compare with [V](http://127.0.0.1:3000/?place=gardens&photo=V&split=1) and [W](http://127.0.0.1:3000/?place=gardens&photo=W&split=1) from the lower station. V and W share a camera centre. A feature in both halves would give no stereo baseline. The later U view is useful for orientation, but its later street wall and retouched mountain are excluded from this pass.
 
 The district in `middle_distance.py` retains ten houses with two kinds of evidence.
 
