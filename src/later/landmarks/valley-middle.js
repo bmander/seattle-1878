@@ -14,7 +14,7 @@ import { door, opening, sides } from "./church-parts.js";
 
 const SHINGLE = "roof/shingle";
 
-function house(draw) {
+export function house(draw) {
   return (kit, record) => {
     const [ax, ay] = record.at, floor = record.floor;
     const X = (x) => x - ax, Y = (y) => y - ay, Z = (z) => z - floor, P = (x, y) => [X(x), Y(y)];
