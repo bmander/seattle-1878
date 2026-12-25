@@ -23,7 +23,7 @@ float noise(vec2 p){
 }`;
 // The picture keeps its place, but far off a surface comes a little toward the eye in
 // depth, so that it does not flicker with the ground that it lies on.
-const place = `
+export const place = `
 uniform float today;
 const vec4 AWAY=vec4(2.,2.,2.,1.);
 vec4 place(vec3 p,float lift){
@@ -34,7 +34,7 @@ vec4 place(vec3 p,float lift){
  q.z=r.z/(1.-k);
  return q;
 }`;
-const light = `
+export const light = `
 uniform float visibility;
 ${air}${dusk}${grain}${beam}
 varying vec3 at;

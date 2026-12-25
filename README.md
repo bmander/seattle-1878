@@ -1,6 +1,6 @@
 # Seattle, circa 1878 • Denny Hill, the Territorial University and Yesler’s Mill
 
-A walk through Seattle on a still evening in May 1878, rebuilt from photographs, maps and prints, with a slider that carries the town from 1859 to 1893 and another that moves through the hours of the day. [Open the live walk](https://bmander.github.io/seattle-1878/).
+A walk through Seattle on a still evening in May 1878, rebuilt from photographs, maps and prints, with a slider that carries the town from the Battle of Seattle in January 1856 to 1893 and another that moves through the hours of the day. [Open the live walk](https://bmander.github.io/seattle-1878/).
 
 ## Run the walk
 

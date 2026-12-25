@@ -1,6 +1,7 @@
 import { grain } from "./noise.js";
 import { beacon, slopeState } from "./beacon.js";
 import { felling, lives } from "./lives.js";
+import { opened, openedGLSL } from "./first/woods.js";
 import { bounds as reach, growth, mask } from "./outskirts.js";
 import { clearing, cut, ditch, levelled, ROT, trench } from "./clearing.js";
 import { beam, headlamp } from "./headlamp.js";
@@ -155,7 +156,7 @@ uniform sampler2D outskirts;
 uniform vec4 reach;
 ${cut}
 `;
-const tame = `
+const tame = openedGLSL + `
 // The grass of grass.js as the relief shows it, before the mist.
 vec3 turf(vec2 at,float light){
   float patches=noise(at*.31)+.48*noise(at*1.41)-.74;
@@ -174,6 +175,7 @@ vec3 settled(vec3 col,vec3 p,float h,float light,float tuftAt){
   vec2 at=vec2(p.x,-p.z),st=(at-reach.xy)/reach.zw;
   if(st.x<=0.||st.x>=1.||st.y>=1.||at.y<-1350.)return col;
   vec3 use=st.y>0.?texture2D(outskirts,st).rgb:vec3(0.);
+  if(today<1873.)use*=settling(at);
   float tuft=tuftAt*.6+noise(p.xz*.83)*.4;
   // Undergrowth between the trees and on the bluff, like the ground of the town.
   float rim=min(min(st.x,1.-st.x),1.-st.y);
@@ -498,7 +500,11 @@ function relief(data, scene, terrain, trees, local, bounds, city, stock) {
               v * Math.max(0, s - r) +
               t * Math.min(r, s);
             // Thin by place, not by chance, to keep the sequence.
-            if (!inside && !lake(xx,yy) && grows(xx,yy) > (Math.abs(xx*7.31+yy*3.77) % 1)) {
+            if (inside || lake(xx,yy)) continue;
+            const old = grows(xx,yy) <= (Math.abs(xx*7.31+yy*3.77) % 1);
+            // Where the outskirts are open the forest stood until the first years of the town.
+            if (old) felling.until(xx, yy, opened(xx, yy));
+            {
               const root=base - 56.6 - (d*d)/14700000;
               const crown=hillSkyline(city.outskirts?.skyline,xx,yy,wharfSkyline(city.peterson,xx,yy,root+height));
               grove.push(xx,root,-yy,Math.max(2,crown-root));
@@ -672,6 +678,7 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     forest.visible = state !== "logged";
     logged.visible = !forest.visible;
     wood.visible = forest.visible;
+    for (const grove of first) grove.visible = year < 1879;
   }
   // Far plants stand in both passes, so that those before a house cover it.
   const groves = {}, names = {};
@@ -811,5 +818,10 @@ export function horizon(shore, ranges, probe, world, slope, city, plants) {
     renderer.render(scene, camera);
     if (!shared) renderer.clearDepth();
   }
-  return { scene, render, slopes, stand, stock, cover: [...cover, near], ground: outland(nearRelief(shore, city), patch.ground, city) };
+  // The forest of the first years, as [x, z, -y, height], which is gone by 1871.
+  const first = [];
+  function plant(items) {
+    for (const group of [scene, near]) first.push(addGrove(group, trees, items));
+  }
+  return { scene, render, slopes, stand, stock, plant, cover: [...cover, near], ground: outland(nearRelief(shore, city), patch.ground, city) };
 }

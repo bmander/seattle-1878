@@ -1,0 +1,49 @@
+{
+  "about": "The ground before Front Street was graded and the salt marsh filled. docs/research/first-ground.md says what is known. Heights are elevations in metres, high tide is -54.65. u runs east and v north in the frame of the streets south of Mill Street. All depths are estimates.",
+  "front": {
+    "about": "The top of the bank along Front Street from James to Madison by y. The knoll at the foot of Cherry is at y -510.",
+    "crest": [[-600, -51.9], [-575, -51.6], [-560, -50.6], [-530, -48.5], [-510, -46.4], [-485, -47.8], [-460, -49.6], [-440, -50], [-400, -50], [-380, -49.9], [-340, -49.6], [-300, -49.4], [-260, -48.8], [-230, -47.6], [-205, -47.1]],
+    "lots": [-306, -280]
+  },
+  "cut": {
+    "about": "Metres that the grading of 1876 took from the street north of Madison, by y. Below zero it was a fill. The deepest cut, 25 feet, was at Spring Street, but the ground never stands higher here than the hill behind it. Seneca Street had a ravine.",
+    "depth": [[-224, -1.2], [-195, 0], [-165, 4], [-130, 7.6], [-100, 5], [-75, 1.5], [-55, 0], [-20, 0.5], [54, 2], [120, 1.5], [188, 1], [260, 0.5], [320, 0]],
+    "across": [-331, -323, -292, -252],
+    "ravine": { "y": -37, "half": 15, "deep": 7, "x": [-330, -262] }
+  },
+  "point": {
+    "about": "The height of the point along Commercial Street by v. The low neck at v -30 was under water at the highest tides.",
+    "along": [[70, -50.6], [45, -51.8], [30, -52.7], [10, -53.3], [-10, -53.6], [-50, -53.6], [-80, -53.2], [-110, -52.9], [-150, -52.6], [-190, -52], [-230, -51.8], [-260, -51.3], [-290, -50]],
+    "natural": [-255, -290]
+  },
+  "shore": {
+    "about": "The line of high tide, from Madison Street south around the point, along its south-east side to the spit, and then behind the land that never changed.",
+    "north": [[-331, -200], [-332, -300], [-332, -440], [-331, -500], [-340, -530]],
+    "south": [[-28, 32], [-33, 0], [-34, -50], [-38, -100], [-43, -140], [-51, -170], [-61, -200], [-65, -235], [-67, -290], [-64, -345], [-64, -420], [85, -420], [82, -326], [128, -314], [150, -296], [160, -275], [157, -250], [160, -224], [170, -207], [175, -201]]
+  },
+  "marsh": {
+    "level": -54.45,
+    "west": [[52, 8], [44, -10], [40, -35], [42, -80], [48, -120], [60, -150], [85, -168], [125, -181], [160, -190], [176, -196]],
+    "hill": [-50.6, -49.2],
+    "pools": [[100, -44, 21, 26, 0.5], [72, -82, 12, 7, -0.4], [120, -105, 19, 8, -0.5], [180, -152, 27, 13, -0.4]],
+    "pool": -55.4,
+    "outlet": [174, -197]
+  },
+  "spit": { "from": [181, -201], "to": [268, -203], "half": 8, "top": -53.5 },
+  "made": {
+    "about": "Guesses at the year in which a place got the ground of 1878. The grading of Front Street ran from July 1876 to May 1877. South of Mill Street the fill came with the buildings.",
+    "front": [1876.55, 1876.9], "grading": 0.25,
+    "beach": 1876.8, "wharves": 1876,
+    "neck": 1865, "marsh": 1873.8, "sawdust": 3, "first": 1.2, "spread": 0.3
+  },
+  "yards": {
+    "about": "AE of about 1859 shows level earth from the camera to the steps of Yesler's first home. x, y, the half width, the height beside the house and the fall from there on.",
+    "places": [[-304, -583, 6, -50.95, 0.055]]
+  },
+  "woods": {
+    "about": "The forest on the hill behind the town. Phelps draws its edge. When the rest was cut is a guess from photographs: AF of about 1860 has bare ground with stumps as far as Third Street, and AZ of 1869 only a few firs on the ridge.",
+    "places": [[-312, -508, 26], [-261, -429, 20], [-300, -286, 26], [-193, -445, 22]],
+    "trails": [[-250, -590, -23, -603, 5], [-23, -603, 265, -640, 5], [-311, -470, -311, 740, 3.5]],
+    "ground": 130, "tall": [26, 50]
+  }
+}

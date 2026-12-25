@@ -5,14 +5,14 @@ import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { weather } from "../src/sunTrail.js";
 import { hourOf, lightAt, moonAt, starsAt, sunAt, sunrise, sunset, way } from "../src/sun.js";
-import { HOUR, LAST, WALK, dayOf, oclock, weekday, when, yearOf } from "../src/time.js";
+import { FIRST, HOUR, LAST, WALK, dayOf, oclock, weekday, when, yearOf } from "../src/time.js";
 import { awake, daylight, light, palette, skyOf } from "../src/daylight.js";
 import { called, eveningOf } from "../src/ribbon.js";
 import { stirring } from "../src/evening.js";
 import { parseView, viewHash } from "../src/viewHash.js";
 
 const near = (a, b, by, what) => assert.ok(Math.abs(a - b) <= by, `${what ?? "Value"}: ${a} instead of ${b}`);
-const day = (y, m, d) => (Date.UTC(y, m - 1, d) - Date.UTC(1859, 0, 1)) / 864e5;
+const day = (y, m, d) => (Date.UTC(y, m - 1, d) - Date.UTC(FIRST, 0, 1)) / 864e5;
 const walk = dayOf(WALK);
 
 // Seattle's longest and shortest days, and noon.
@@ -37,7 +37,7 @@ assert.ok(stars.length % 6 === 0 && stars.length > 6000);
 
 // The walk begins in its evening. The date moves without the hour changing its light.
 assert.ok(when.evening && Math.abs(when.hour - HOUR) < 1e-9 && when.now === WALK);
-for (const year of [1859, 1870.9, 1878.96, 1889.43, LAST]) {
+for (const year of [FIRST, 1859, 1870.9, 1878.96, 1889.43, LAST]) {
   when.set(year);
   assert.ok(when.evening, `No evening in ${year}`);
   near(sunAt(dayOf(when.now), when.hour).alt, sunAt(walk, HOUR).alt, 1e-6, "Height of the sun in the evening");

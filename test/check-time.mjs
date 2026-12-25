@@ -12,6 +12,7 @@ import { decode } from "../src/scene.js";
 import { slopeState } from "../src/beacon.js";
 import { landmarks } from "../src/places.js";
 import { FIRE, FIRST, LAST, WALK, alive, day, decimal, evening, events, lifeWords, month, span, taken, when, within } from "../src/time.js";
+import { surface, unpackFirst } from "../src/first/surface.js";
 import { step, words } from "../src/timeline.js";
 import { parseView, viewHash } from "../src/viewHash.js";
 
@@ -75,7 +76,7 @@ assert.equal(new Set(views.map((q) => q.letter)).size, views.length);
 assert.ok(more.length > 40);
 for (const q of more) {
   const { best, taken, why } = map.cameras[q.letter] ?? {};
-  assert.ok(best >= 1859 && best <= 1893.5 && why, q.letter);
+  assert.ok(best >= FIRST && best <= 1893.5 && why, q.letter);
   // Two pictures are later than the walk and open its last year.
   assert.ok((best >= taken[0] && best <= taken[1]) || (taken[0] >= 1893.5 && best === 1893.4) , q.letter + " is dated outside its range");
   assert.ok(q.dated && q.title && q.notes, q.letter);
@@ -194,9 +195,11 @@ const early = sites.get("S063").life.start - 1;
 when.set(early);
 assert.ok(town.valid(x, y) || town.height(x, y) < -51, "The lot of S063 is free before its time");
 let blocked = {};
+// Before the wharves and the planks there is the first ground.
+const walked = surface(unpackFirst(new Uint8Array(z.gunzipSync(fs.readFileSync("dist/first/land.gz"))))).extend(town);
 for (const at of [1862, WALK, FIRE, 1893]) {
   when.set(at);
-  blocked[at] = inventory.filter((s) => s.parts && !town.valid(...s.parts[0])).length;
+  blocked[at] = inventory.filter((s) => s.parts && !walked.valid(...s.parts[0])).length;
 }
 assert.ok(blocked[1862] < blocked[WALK] / 3 && blocked[FIRE] < blocked[WALK], JSON.stringify(blocked));
 when.set(WALK);

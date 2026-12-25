@@ -35,6 +35,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [Baxter’s store at Front and Madison](baxter-store.md)
 - [The Occidental Brotherhood Building](occidental-brotherhood.md)
 - [The Denny site on Front Street](denny-front-street.md)
+- [The first ground, 1856](first-ground.md)
 - [Front Street grade](front-street-grade.md)
 - [The shops and walks of Front Street](front-street-shops.md)
 - [The slope from Mill to Spring in Watkins 5211](mill-to-spring.md)

@@ -53,8 +53,8 @@ export function hourOf(day, { after, level }) {
   return hourAt(day, level >= 0 ? level * high : level > -1 ? level * -DARK : DARK - (level + 1) * (low - DARK), after);
 }
 
-// Days since noon of 1 January 2000 in Greenwich. 1859 began 2400045.5 days into the Julian count.
-const since2000 = (day, hour) => 2400045.5 + floor(day) + (hour - LNG / 15) / 24 - 2451545;
+// Days since noon of 1 January 2000 in Greenwich. 1856 began 2398949.5 days into the Julian count.
+const since2000 = (day, hour) => 2398949.5 + floor(day) + (hour - LNG / 15) / 24 - 2451545;
 const sidereal = (n) => 280.4606 + 360.98564737 * n + LNG;
 
 // The moon after the short series of the Astronomical Almanac, good to a third of a degree.

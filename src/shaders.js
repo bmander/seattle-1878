@@ -1,5 +1,6 @@
 import { beam } from "./headlamp.js";
-import { cut, DEEP, ditch } from "./clearing.js";
+import { cut, DEEP, ditch, firstGLSL } from "./clearing.js";
+import { openedGLSL } from "./first/woods.js";
 import { grass } from "./grass.js";
 import { air, wild } from "./horizon.js";
 import { lifeGLSL } from "./lives.js";
@@ -12,9 +13,11 @@ attribute float owner;
 ${lifeGLSL}
 varying vec4 props;
 varying vec3 at;
+varying float bare; // the ground and what else has no owner
 invariant gl_Position;
 void main(){
  props=ink;
+ bare=owner<.5?1.:0.;
  at=vec3(position.x,-position.z,position.y);
  gl_Position=projectionMatrix*viewMatrix*vec4(position.x,at.z,position.z,1.);
  // What does not stand at this date shrinks to a point outside the picture.
@@ -26,11 +29,13 @@ void main(){
 const presence = `
 varying vec4 props;
 varying vec3 at;
+varying float bare;
 uniform int view;
 uniform bool grocery,schoolCut,lowBank;
 uniform float streetCut;
 ${cut}
 ${ditch}
+${firstGLSL}
 bool present(float depth,out int k){
  k=int(props.x+.5);
  // The lives in the vertex shader say what stands at a date, in a photograph as in
@@ -61,6 +66,8 @@ bool present(float depth,out int k){
  // The ground and the boardwalks of 1878 give way to the later streets.
  if(at.y>-945.&&dugAway(at,k==41?${DEEP}.:((k>=25&&k<=27)||k==43||k==46||k==48||k==49||k==55||k==62||k==63)?5.:(k>=37&&k<=40)?1.1:(k==16&&abs(props.w-16.)<.5)?2.9:.23))return false;
  if(k==45 || at.z< -54.65)return false;
+ // Before the town was graded and filled another ground lay here, with nothing planted.
+ if((bare>.5||(k>=37&&k<=40)||k==52||k==53)&&firstGround(at.xy))return false;
  return true;
 }
 `;
@@ -315,7 +322,10 @@ void main(){
    road=mix(road,bare,beside);
   }
   road=lawn?(k==25?1.-smoothstep(90.,179.,props.y+22.*grit):0.):max(road,smoothstep(.45,.95,use.r+.28*patches));
-  float swale=1.-smoothstep(.08,.71,abs(dist-6.86+patches*.7));
+  // Before the forest was cut there was no street.
+  float settledBy=1.;
+  if(today<1873.){settledBy=settling(at.xy);road*=settledBy;}
+  float swale=settledBy-settledBy*smoothstep(.08,.71,abs(dist-6.86+patches*.7));
   float worn=smoothstep(1.,4.86,width);
   // Uneven paired wagon ruts fade out across patches of unbroken turf.
   float pair=abs(wheel-.77);
@@ -334,6 +344,7 @@ void main(){
    verge=mix(grass(patches,grit),turf*vec3(.17,.2,.3),.8*beside);
    // Brush and burnt ground, in patches. Bare earth stays the paler of the two.
    verge*=1.-.62*smoothstep(.2,.7,use.b+.45*patches);
+   if(settledBy<1.)verge=mix(vec3(.021,.019,.013)*(.45+.75*noise(at.xy*2.3)+.3*grit),verge,.35+.65*settledBy);
   }
   if(NEEDED(open>0.)){
    vec3 dust=mix(strip(lane,way,earth),turf,beside*bare);

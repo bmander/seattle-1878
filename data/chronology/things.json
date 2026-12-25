@@ -3,7 +3,7 @@
 "tree@-412,-863": {"name": "Street tree", "start": 1868, "end": 1884.2, "why": "One of two trees at the Plummer fence. AX, of 1866 at the latest, has none here. AW shows both. The year of planting is a guess."},
 "tree@-419,-872": {"name": "Street tree", "start": 1868, "end": 1882.74, "why": "One of two trees at the Plummer fence. AX, of 1866 at the latest, has none here. AW shows both. The year of planting is a guess."},
 "wharf:yesler": {"name": "Yesler’s wharf", "part": "yesler-wharf"},
-"street:mill": {"name": "Mill Street and Pioneer Place", "why": "The planks of the street are drawn in every year. How they looked before the 1870s is not known, and they came back after the fire."},
+"street:mill": {"name": "Mill Street and Pioneer Place", "start": 1866, "why": "AE of about 1859 has bare earth here. The year in which the planks came is a guess. They came back after the fire."},
 "wharf:commercial": {"name": "Wharves below Commercial Street", "part": "wharves"},
 "wharf:king": {"name": "Wharf at King Street", "part": "king-coal-wharf"},
 "wharf:king-early": {"name": "First decks at King Street", "part": "king-coal-wharf", "end": 1880, "why": "Glover draws them in 1878. A photograph of October 1880 no longer has them."},
