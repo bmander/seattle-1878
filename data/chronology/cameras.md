@@ -136,9 +136,16 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | DK · Logs in Lake Union at Fremont | 1892 | 1892.99 | 1892.5 | Dated by the photographer, Clarence L. Andrews. |
 | DL · Brooklyn and Portage Bay from Denny Hall | 1895.5 | 1897.5 | 1893.4 | The first students came to Denny Hall in 1895. The walk ends in 1893 and shows that year. |
 | DM · The Latona Bridge | 1890.8 | 1891.5 | 1891.2 | Before the dedication of 1 July 1891, with no wire on the bridge yet. The day is a guess. |
+| DN · The Coppins Water Works | 1888.3 | 1899.9 | 1892.5 | The library and the museum have 1890. DR and DS of about 1891 show no smoke pipes and no wind wheel, and the map of 1893 has a pipe. |
+| DO · The Coppins Water Works in colour | 1888.3 | 1899.9 | 1892.5 | The negative of DN. |
+| DP · The Coppins Water Works from Ninth and Cherry | 1893.6 | 1899.9 | 1893.4 | Shops stand on Ninth that are not on the map of 1893. The walk ends in 1893 and shows that year. |
+| DQ · The tower of the Coppins Water Works from the Haller house | 1890 | 1899.9 | 1893.4 | The brick Central School of 1890 stands, and one of the two smoke pipes is gone. |
+| DR · From the water tower · east over Terry | 1890 | 1893.3 | 1891 | The Ranke house of 1890 stands. The double house at 814 Tenth, on the map of 1893, does not. |
+| DS · From the water tower · north to Marion | 1890 | 1893.3 | 1891 | It joins DR. |
+| DT · From the water tower · south-east to the Haller house | 1889 | 1893.3 | 1891 | 616 Tenth, on the map of 1893, is still a lawn. The year is that of DR, a guess. |
 
 **Weak dates.** BD, BF and BG, BE, BK, BL, BM (1865 or 1868), BU, BV and CB, BW, CR and CT: the year within the range is a guess. CZ and DA are set to the summer of 1891, soon after the court house opened. Viewfinder has June 1892 without a source. CD, CF and CJ rest on captions.
 
-**After the walk.** BQ is probably, and CY and DD certainly, later than 1893. They open the last year of the walk, and no building was dated by them.
+**After the walk.** BQ and DQ are probably, and CY, DD and DP certainly, later than 1893. They open the last year of the walk, and no building was dated by them.
 
 **Where the captions disagree.** CC is 1885 at the library, but the hospital tower of 1887 stands. CI is lettered 1884, but has the horse cars of September 1884 and leaves on the trees. CL is about 1886 for Dorpat, with the same tower. CQ is called 1891 in Viewfinder, but the dock burned in 1889. CS is 1885 for Prosch, and another print is lettered 4 July 1887.

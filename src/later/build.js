@@ -70,6 +70,7 @@
 //   letters("TEXT", a, b, z, high, {ink, board, font, out})  painted or raised lettering on a wall
 //   at({at: [u, v], z, turn}, () => { … })      a frame of its own inside this one, turn in degrees
 //   fine(() => { … })                           detail that is only there near the eye
+//   during(from, to, () => { … })               what stands only for some years of the building
 //   ground(u, v)                                height of the ground, below the floor negative
 //   rand(), pick(list), chance(p)               the same for a record in every run
 import { FOOTINGS, GROUNDS, SCREENS, openings, paint, surface, windowStyle } from "./styles.js";
@@ -156,6 +157,13 @@ export class Kit {
     this.deep = 0;
     this.skins = new Map();
     this.frames = [];
+  }
+  // What draw adds stands only from one year to another within the life of the building.
+  during(from, to, draw) {
+    const whole = this.life, a = packYear(from), b = packYear(to);
+    this.life = (Math.max(whole & 0xffff, a) | (Math.min(whole >>> 16, b) << 16)) >>> 0;
+    draw();
+    this.life = whole;
   }
   // Begin a building. x, y, z is the middle of its main block on the ground floor.
   begin({ id, x, y, z, turn = 0, life = [1850, 1915], ground, seed = id }) {

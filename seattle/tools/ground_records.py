@@ -104,12 +104,12 @@ def main():
         elif r['kind'] == 'bare':
             if not isinstance(r.get('start'), (int, float)) or 'outline' not in r:
                 bad.append(f"{r['id']}: start or outline")
-        elif r['kind'] != 'plants' and (r['kind'] != 'yard' or not isinstance(r.get('level'), (int, float)) or not .5 <= r.get('bank', 1.5) <= 5):
+        elif r['kind'] != 'plants' and (r['kind'] != 'yard' or not isinstance(r.get('level'), (int, float)) or r.get('bank') != 0 and not .5 <= r.get('bank', 1.5) <= 5):
             bad.append(f"{r['id']}: kind, level or bank")
     for r in files['streets']:
         if str(r.get('was')).startswith('R-') and r['was'] not in ids:
             bad.append(f"{r['id']}: replaces {r['was']}, which is not here")
-        if r['surface'] not in ('plank', 'dirt', 'brick', 'path') or not 5 <= r['width'] <= 31 or len(r['walks']) != 2:
+        if r['surface'] not in ('plank', 'dirt', 'brick', 'path') or not (1.5 if r['surface'] in ('path', 'plank') else 5) <= r['width'] <= 31 or len(r['walks']) != 2:
             bad.append(f"{r['id']}: surface, width or walks")
         # A street with a bank is cut to its level, and lots are cut with it.
         lots = r.get('lots', [0, 0])

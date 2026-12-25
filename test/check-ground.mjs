@@ -59,7 +59,8 @@ for (const zone of plan.zones.filter((_, i) => i % 7 === 0)) {
 for (const { outer: [l, b, r, t], ring, record, start, end } of plan.terraces) {
   const [x, y] = [ring.reduce((n, p) => n + p[0], 0) / ring.length, ring.reduce((n, p) => n + p[1], 0) / ring.length], inner = holds(ring.flatMap(([u, v]) => [u, v, 0]), x, y);
   year = Math.min(start + 0.1, end - 0.01);
-  if (inner && !record.spots) assert(Math.abs(world.height(x, y) - record.level) < 0.05, record.id + " is level");
+  // A walk may lie over it, so this is the height of the ground itself.
+  if (inner && !record.spots) assert(Math.abs(plan.earth(x, y, year) - record.level) < 0.05, record.id + " is level");
   // One with spots keeps to its outline, part of which lies under the wharves.
   if (record.spots) ring.forEach(([a, b], i) => {
     const [c, d] = ring[(i + 1) % ring.length];
@@ -68,7 +69,8 @@ for (const { outer: [l, b, r, t], ring, record, start, end } of plan.terraces) {
       if (old !== null && now !== null && Math.abs(now - old) > 0.2) fault("bank", `${record.id} ${Math.abs(now - old).toFixed(2)} m at ${u.toFixed(0)}, ${v.toFixed(0)}`);
     }
   });
-  else for (let k = 0; k <= 60; k++) for (const [u, v] of [[l + ((r - l) * k) / 60, b + 0.01], [l + ((r - l) * k) / 60, t - 0.01], [l + 0.01, b + ((t - b) * k) / 60], [r - 0.01, b + ((t - b) * k) / 60]]) {
+  // One without a bank ends at a wall.
+  else if (record.bank !== 0) for (let k = 0; k <= 60; k++) for (const [u, v] of [[l + ((r - l) * k) / 60, b + 0.01], [l + ((r - l) * k) / 60, t - 0.01], [l + 0.01, b + ((t - b) * k) / 60], [r - 0.01, b + ((t - b) * k) / 60]]) {
     const step = Math.abs(world.height(u, v) - ground.ground(u, v));
     if (step > 0.2) fault("bank", `${record.id} ${step.toFixed(2)} m at ${u.toFixed(0)}, ${v.toFixed(0)}`);
   }
