@@ -41,8 +41,8 @@ register("denny-swale-church", house((h) => {
   kit.body([nave, home, school], { dress: (s) => (s.side === EAST && s.mass !== nave ? guess(1, s.long) : plain) });
   for (const y of [490.8, 493.9, 496.4]) west(250, y, -23.7, -21.7, 0.9);
   for (const y of [484.9, 487.4]) west(250, y, -23.6, -22.7, 0.8);
-  kit.dormer(P(250.7, 495.7), WEST, { wide: 1.7, high: 0.9, rise: 0.65, deep: 2.2, z: Z(-19.4), facade: plain });
-  kit.dormer(P(250.7, 492.4), WEST, { wide: 1.7, high: 1.4, rise: 0.75, deep: 2.6, z: Z(-19.4), facade: plain });
+  kit.dormer(P(250.05, 495.7), WEST, { wide: 1.7, high: 0.9, rise: 0.65, deep: 2.2, z: Z(-19.4), facade: plain });
+  kit.dormer(P(250.05, 492.4), WEST, { wide: 1.7, high: 1.4, rise: 0.75, deep: 2.6, z: Z(-19.4), facade: plain });
   for (const x of [259, 261.8, 264.6]) { north(497.7, x, -23, -21, 0.9, { head: "pointed" }); south(489.2, x, -23, -21, 0.9, { head: "pointed" }); }
   deck(248.2, 489.2, 250, 497.7, -24.6);
   // The tower. Its upper stage is white and open, under a square spire.
