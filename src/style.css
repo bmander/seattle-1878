@@ -1555,6 +1555,40 @@ main.photo #activeFits{display:none}
   text-align: center;
   text-shadow: 0 0 8px #0a1220, 0 1px 3px #0a1220;
 }
+/* What the page is at. The compositor turns the ring, also while the page itself is busy. */
+.openingWork {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 12px;
+  font-size: 15px;
+  background: #101720e6;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  transition: opacity 0.4s;
+}
+.openingWork i {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid #ffd69740;
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  will-change: transform;
+  animation: openingTurn 1s linear infinite;
+}
+#opening.ready .openingWork {
+  opacity: 0;
+}
+@keyframes openingTurn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes openingPulse {
+  50% {
+    opacity: 0.25;
+  }
+}
 .openingYears {
   display: grid;
   grid-template-columns: 172px 1fr;
@@ -1652,9 +1686,14 @@ main.photo #activeFits{display:none}
 @media (prefers-reduced-motion: reduce) {
   #opening,
   #opening canvas,
+  .openingWork,
   .hud,
   #fade {
     transition: none;
+  }
+  .openingWork i {
+    will-change: opacity;
+    animation: openingPulse 2.4s ease-in-out infinite;
   }
 }
 
