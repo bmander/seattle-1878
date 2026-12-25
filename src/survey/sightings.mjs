@@ -9,6 +9,7 @@ import * as T from "three";
 import { beacon, slopeState } from "../beacon.js";
 import { extend } from "../city.js";
 import { sites1878 } from "../footprints.js";
+import { squared } from "./photoGeometry.js";
 import { dig, trenched, TRENCH } from "../clearing.js";
 import { nearRelief } from "../horizon.js";
 import { lives } from "../lives.js";
@@ -194,7 +195,7 @@ export function draw(photo, world, sheets = world.sheets(photo.when.best)) {
   }
   // Half the width and height of the picture at a distance of one, and how fast the
   // edges of the view leave a ball.
-  const w2 = wide / 2 / f, h2 = high / 2 / f, wr = Math.hypot(1, w2), hr = Math.hypot(1, h2);
+  const w2 = wide / 2 / f, h2 = high / 2 / f, wr = Math.hypot(1, w2), hr = Math.hypot(1, h2 + Math.abs(squared(photo).lean));
   const at = new Float64Array(9), ring = new Float64Array(15);
   let last = 0;
   const close = () => {

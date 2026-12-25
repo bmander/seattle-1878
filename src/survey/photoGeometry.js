@@ -12,6 +12,14 @@ export function projectPoint(q, xyz) {
   return [.5 + (f*a)/depth, .5 - (f*q.aspect*b)/depth];
 }
 
+// A lens that was moved up or down before the plate puts the horizon away from the middle and
+// keeps the walls upright. Such a photograph has a second axis that leans along the third: the
+// projection above needs no more. This gives the square axes, and how far the second leaned.
+export function squared({ axes: [right, up, ahead] }) {
+  const lean = up.reduce((sum, v, i) => sum + v * ahead[i], 0);
+  return Math.abs(lean) < 1e-4 ? { right, up, ahead, lean: 0 } : { right, up: up.map((v, i) => v - lean * ahead[i]), ahead, lean };
+}
+
 // Which way the camera looks on the map, as an angle from the x axis.
 export const heading = ({ axes: [, , [x, y]] }) => Math.atan2(y, x);
 
@@ -19,10 +27,10 @@ export const heading = ({ axes: [, , [x, y]] }) => Math.atan2(y, x);
 // image ray, including at stations with several differently rolled exposures.
 export function frustum(q) {
   const apex = toWorld(q.cam);
-  const [right,up,forward] = q.axes.map(toWorld);
+  const at = squared(q), [right,up,forward] = [at.right,at.up,at.ahead].map(toWorld);
   const half = Math.tan(MathUtils.degToRad(q.fov/2));
   const rays = [[-1,1],[1,1],[1,-1],[-1,-1]].map(([x,y]) =>
-    forward.clone().addScaledVector(right,x*half).addScaledVector(up,y*half/q.aspect));
+    forward.clone().addScaledVector(right,x*half).addScaledVector(up,y*half/q.aspect-at.lean));
   return {apex,rays};
 }
 
@@ -30,12 +38,13 @@ export function frustum(q) {
 // canvas. The DOM scan and the rendered crop share this exact pixel rectangle.
 export function photoLens(camera,q,box) {
   const {left,top,scale} = q.crop;
-  const [right,up,forward] = q.axes.map(toWorld);
+  const at = squared(q), [right,up,forward] = [at.right,at.up,at.ahead].map(toWorld);
   camera.position.copy(toWorld(q.cam));
   camera.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(right,up,forward.negate()));
   camera.fov = MathUtils.radToDeg(2*Math.atan(Math.tan(MathUtils.degToRad(q.fov/2))/q.aspect));
   const w = box.width*scale, h = w/q.aspect;
-  camera.setViewOffset(w,h,left*w-box.x,top*h-box.y,box.screenW,box.screenH);
+  const raised = at.lean*w/2/Math.tan(MathUtils.degToRad(q.fov/2));
+  camera.setViewOffset(w,h,left*w-box.x,top*h-box.y+raised,box.screenW,box.screenH);
 }
 
 // Interpolate focal length in screen coordinates so the last frame of the

@@ -62,14 +62,18 @@ class Desk:
         z = np.where(z > .3, z, np.nan)
         return np.stack([self.wide/2+self.f*x/z, self.high/2-self.f*y/z], -1)
 
+    def ray(self, u, v):
+        # Not the transpose: a raised lens leans the second axis, see later_photographs.py.
+        return np.linalg.solve(self.axes, [(u-self.wide/2)/self.f, (self.high/2-v)/self.f, 1])
+
     def at(self, u, v, x=None, y=None, z=None):
-        ray = self.axes.T @ [(u-self.wide/2)/self.f, (self.high/2-v)/self.f, 1]
+        ray = self.ray(u, v)
         i, to = next((i, k) for i, k in enumerate((x, y, z)) if k is not None)
         return self.cam+ray*(to-self.cam[i])/ray[i]
 
     def foot(self, u, v):
         """Where the ray through a pixel meets the ground of the walk."""
-        ray = self.axes.T @ [(u-self.wide/2)/self.f, (self.high/2-v)/self.f, 1]
+        ray = self.ray(u, v)
         s = np.concatenate([np.arange(5, 400, 2), np.arange(400, 2500, 10)])/np.hypot(*ray[:2])
         way = self.cam+s[:, None]*ray
         under = np.array([np.nan if g is None else g for g in ground(way[:, :2])], float)

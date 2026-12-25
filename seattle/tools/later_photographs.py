@@ -8,7 +8,9 @@ the scans by the id of the photograph. The poses are those of Viewfinder and
 are not refitted here. data/later/photographs.json receives them with the points
 seen in each, and public/survey/later the scans, at most 1800 pixels wide.
 Names, dates in words and notes come from data/later/captions.json, by letter.
-A "pose" there takes the place of that of Viewfinder, see fit_columbia.py.
+A "pose" there takes the place of that of Viewfinder, see fit_columbia.py. Its `raised`
+leans the second of the three axes along the third, and all who project with them get it right.
+To go back from a pixel, `squared` in src/survey/photoGeometry.js undoes it.
 With `captions` only the words and the poses of that file are brought up to date.
 Entries with `localFit` have cameras solved here and stay as they are.
 
@@ -43,6 +45,8 @@ def placed(q, pose):
     """A photograph with another camera, and its marks as that one sees them."""
     turn, cam = axes(*(pose[k] for k in ('az', 'tilt', 'roll'))), np.array(pose['cam'])
     half = np.tan(radians(pose['fov']/2))
+    # A lens moved up or down before the plate: the middle of what it sees lies `raised` widths above that of the scan.
+    turn[1] += 2*half*pose.get('raised', 0)*turn[2]
     lng, lat, alt = GRID.T@cam/[75191, 111182, 1]+[LNG, LAT, 55]
     marks = []
     for m in q['marks']:

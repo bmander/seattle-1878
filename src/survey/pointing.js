@@ -1,6 +1,7 @@
 // What one points at in a photograph. The build has drawn the town through every camera, see
 // pixels() in sightings.mjs, and kept the building and the distance of each pixel.
 import { bytes } from "../bytes.js";
+import { squared } from "./photoGeometry.js";
 
 // Distances from 1 m to 20 km in 254 steps, each 4 % above the last. 0 is the sky.
 const FAR = Math.log(20000) / 254;
@@ -68,7 +69,7 @@ export function unpackPixels(data) {
 
 // Where the line through a place on the scan ends after so many metres.
 export function pointAt(photo, u, v, far) {
-  const half = Math.tan((photo.fov * Math.PI) / 360), a = (2 * u - 1) * half, b = ((1 - 2 * v) * half) / photo.aspect, [right, up, ahead] = photo.axes;
+  const half = Math.tan((photo.fov * Math.PI) / 360), a = (2 * u - 1) * half, { right, up, ahead, lean } = squared(photo), b = ((1 - 2 * v) * half) / photo.aspect - lean;
   return photo.cam.map((c, i) => c + far * (ahead[i] + a * right[i] + b * up[i]));
 }
 

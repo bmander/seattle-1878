@@ -2,7 +2,7 @@ import { Box3, Vector3 } from "three";
 import { partGap } from "./buildings.js";
 import { pickedSite } from "./fitWalk.js";
 import { batches, batchSize } from "./spotPhotos.js";
-import { projectPoint } from "./photoGeometry.js";
+import { projectPoint, squared } from "./photoGeometry.js";
 
 // Surfaces a building can be made of: no ground, water, plants or stand-ins.
 const built = new Set([...Array(25).keys(), 28, 29, 46, 47, 48, 49, 50, 51, 62, 63]);
@@ -167,7 +167,7 @@ function ball(faces) {
 function inFrame(photo, faces) {
   const { middle, radius } = ball(faces), from = middle.map((v, i) => v - photo.cam[i]);
   const [a, b, ahead] = photo.axes.map((t) => t[0] * from[0] + t[1] * from[1] + t[2] * from[2]);
-  const wide = Math.tan((photo.fov * Math.PI) / 360), high = wide / photo.aspect;
+  const wide = Math.tan((photo.fov * Math.PI) / 360), high = wide / photo.aspect + Math.abs(squared(photo).lean);
   return ahead > -radius && Math.abs(a) - ahead * wide <= radius * Math.hypot(1, wide) && Math.abs(b) - ahead * high <= radius * Math.hypot(1, high);
 }
 
