@@ -12,7 +12,7 @@ import { prepareFits } from "./survey/fitWalk.js";
 import { funnels } from "./survey/funnels.js";
 import { spare, whole } from "./spare.js";
 import { hiding } from "./hidden.js";
-import { aim, walkHit, landing } from "./hop.js";
+import { WALKING, aim, walkHit, landing } from "./hop.js";
 import { buildingInspector, metres } from "./survey/inspector.js";
 import { BEFORE, FRONTAGE, millPhase, millSettings } from "./mill.js";
 import { monitor } from "./monitor.js";
@@ -171,7 +171,7 @@ function walkAgain(year) {
   setFlight(null);
   keys.clear();
   input.reset();
-  halt();
+  hours.stop();
 }
 // Stand before a building, in the year asked for or the nearest one in which it stood.
 function goBefore(site, asked = when.now) {
@@ -211,7 +211,7 @@ function openMap(more = {}) {
     // A photograph keeps its own date.
     date(year) {
       if (pose.photo) return;
-      halt();
+      hours.stop();
       when.set(year);
     },
   });
@@ -231,7 +231,10 @@ function glide(distance) {
   }
 }
 function hop(x, y) {
-  glide(Math.hypot(x - pose.x, y - pose.y));
+  const distance = Math.hypot(x - pose.x, y - pose.y);
+  glide(distance);
+  // The town has had the time that the way would have taken on foot.
+  when.pass(distance / WALKING);
   cameras.hover();
   position(x, y);
 }
@@ -273,11 +276,6 @@ function writeView() {
     // Embedded and background documents can lose access to History.
     if (error.name !== "SecurityError") throw error;
   }
-}
-// Neither the years nor the hours run on.
-function halt() {
-  years.stop();
-  hours.stop();
 }
 // The hour of a link, on the date that is set.
 function atHour(hour) {
@@ -371,6 +369,11 @@ function frame(now) {
   } else pace?.rest();
   running = drew;
   drew = false;
+  // A second of the town for every second, on the map as well. A photograph keeps its own
+  // hour, and what goes by meanwhile is made up for on the way back.
+  const gone = Math.max(0, now - last) / 1000;
+  if (pose.photo) behind.passed += gone;
+  else when.pass(gone);
   if ($("atlas").open || $("spotList").open) {last=now; railway.step(0, now); tramway?.step(0, now); sawmill.step(0, now); powerhouse?.step(0, now); exchange?.step(0, now); requestAnimationFrame(frame); return;}
   const dt = clamp((now - last) * 0.001, 0, 0.35);
   last = now;
@@ -379,13 +382,17 @@ function frame(now) {
   when.step(beat);
   if (sunTrail.step(beat, from)) invalidate();
   const turning = daylight.step(beat, !!pose.photo);
-  if (turning) invalidate();
+  // By itself the light moves on in small steps, which leave the rest of a still picture alone.
+  if (turning && daylight.hurried) invalidate();
   if (season.step(!!pose.photo)) invalidate();
-  viewer.hurried = !!light.other.value && (turning || when.now !== when.goal);
+  const relit = turning && !dirty;
+  viewer.calm = false;
+  viewer.hurried = !!light.other.value && (turning && daylight.hurried || when.now !== when.goal);
   if (opening) {
-    if (opening.stands) { years.run(dt); hours.run(dt); }
+    if (opening.stands) hours.run(dt);
     const passing = viewer.software && opening.stands && changed;
-    if (dirty || settle && now >= settle) {
+    if (dirty || relit || settle && now >= settle) {
+      viewer.calm = !dirty && relit;
       // Without a graphics card the years pass coarsely, and the picture sharpens when they stand still.
       viewer.draw({ ...pose, walk: false, overhead: true, overlook: opening.camera() }, 0, passing);
       settle = passing || viewer.hurried ? now + 180 : 0;
@@ -396,7 +403,6 @@ function frame(now) {
     requestAnimationFrame(frame);
     return;
   }
-  years.run(dt);
   hours.run(dt);
   let k = (x) => +keys.has(x);
   const turn = k("arrowleft") - k("arrowright"),
@@ -438,7 +444,8 @@ function frame(now) {
       d = (dt * (k("shift") ? 5.6 : 2.5)) / Math.max(1, Math.hypot(f, r));
     move(d * (c * f + sn * r), d * (sn * f - c * r));
   }
-  if (dirty) {
+  if (dirty || relit) {
+    viewer.calm = !dirty;
     if (!aboard()) queueView();
     streamer.update(pose);
     if (pose.photo) comparison.retrace();
@@ -632,7 +639,7 @@ function wire() {
 function land(place) {
   const from = viewer.camera.clone(), { margin } = opening.camera();
   opening = null;
-  halt();
+  hours.stop();
   // A later house may stand on the usual place of a landmark.
   const at = !terrain.valid(...place.at) && footing?.(terrain, ...place.at);
   stand(at ? { ...place, at } : place);
@@ -770,7 +777,7 @@ async function init() {
   sawmill.site = house = building(driver, sawmill);
   wagon = house.wagon;
   for (const q of photos) q.when = city.cameras?.[q.letter];
-  hours = ribbon({ halt: () => years.stop() });
+  hours = ribbon();
   // What stands above the footer asks for its height. It has none while it is hidden.
   const footer = document.querySelector("footer");
   new ResizeObserver(() => {
@@ -793,8 +800,8 @@ async function init() {
     (q,fly) => {
       keys.clear();
       input.reset();
-      if (!pose.photo) behind = { pose: { ...pose }, year: when.goal, site: inspector.site };
-      halt();
+      if (!pose.photo) behind = { pose: { ...pose }, year: when.goal, site: inspector.site, passed: 0 };
+      hours.stop();
       const [x, y, z] = q.cam;
       Object.assign(pose, { x, y, z, yaw: heading(q), photo: q });
       // The town as it stood when the photograph was taken.
@@ -805,6 +812,7 @@ async function init() {
     (fly) => {
       Object.assign(pose, behind.pose, { photo: null, earlyMill: pose.earlyMill });
       when.set(behind.year);
+      when.pass(behind.passed);
       // The panel goes on with the building that one had chosen before the photograph.
       inspector.follow(behind.site, null);
       flyTo(new Vector3(pose.x,pose.z+1.67,-pose.y),fly);
@@ -917,8 +925,14 @@ async function init() {
     };
   }
   // Without a graphics card pictures are few, and each leaves more time.
-  if (viewer.software) spare.share = 40;
+  if (viewer.software) {
+    spare.share = 40;
+    daylight.patience = 60;
+  }
   viewer.prepare();
+  // The town waits while nobody can see it.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) last = performance.now(); });
+  last = performance.now();
   frame(performance.now());
   // The town after 1878 comes once the first picture is there.
   setTimeout(() => grow().catch((e) => console.error(e)).finally(() => (grown = true)), 60);

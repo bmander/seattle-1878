@@ -21,7 +21,7 @@ const SOON = 3.6 * DAY; // the work moves the date by so much and no more
 const count = (n) => n.toLocaleString("en-US");
 export function building(driver, mill) {
   const { viewer, terrain, pose, reducedMotion, sound, api } = driver;
-  const { bill } = mill, { job } = bill, { site } = bill.data, days = calendar({ api }, job), sounds = houseSounds(sound);
+  const { bill } = mill, { job } = bill, { site } = bill.data, days = calendar(job), sounds = houseSounds(sound);
   let risen = null, brought = null; // what one has seen so far, for the ear
   let model = null, mine = false, hurry = false, credit = 0, wait = 0, clock = 0, tick = 0, heaped = 0, asked = 0, notice = null, told = null, busy = false;
 
@@ -144,12 +144,12 @@ export function building(driver, mill) {
     if (what === "crew") mine = false;
     if (what === "anew") { wagon.give(); mine = hurry = false; model?.clear(); }
     if (what === "house" || what === "finish") go();
-    // To the lot on a day of the order book, or for all of the days one after the other.
+    // To the lot on a day of the order book, or on a trip through all of the days.
     if (what === "rise" || what.startsWith("day-")) {
       wagon.give();
       go();
-      when.set(what === "rise" ? job.dates.frame - DAY : decimal(what.slice(4)));
-      if (what === "rise") days.play();
+      if (what === "rise") days.rise();
+      else when.set(decimal(what.slice(4)));
     }
     if (what === "send") say(`${bill.data.name}: the wagons are loading at the wharf.`, 6);
     mill.keep();
@@ -171,8 +171,7 @@ export function building(driver, mill) {
     get wagon() { return wagon; },
     get model() { return model; },
     get sounds() { return sounds; },
-    get days() { return days; },
-    get lively() { return busy || days.running || !!model?.aloft; },
+    get lively() { return busy || !!model?.aloft; },
     // Held down, E goes on nailing.
     key(e, down) {
       if (!down || !e.repeat || !mine || e.key.toLowerCase() !== "e" || document.querySelector("dialog[open]") || clock < tick) return false;
@@ -197,7 +196,7 @@ export function building(driver, mill) {
         if (was) { model.group.visible = false; model.clear(); beckon(offer, ""); say(""); }
         hurry = busy = false;
         risen = brought = null;
-        days.step(dt, near());
+        days.step(near());
         return was;
       }
       clock += dt;
@@ -206,7 +205,7 @@ export function building(driver, mill) {
       model.group.visible = true;
       if (mine && far() > 32) mine = false;
       if (dt && !document.querySelector("dialog[open]")) work(dt);
-      days.step(dt, near());
+      days.step(near());
       const seen = job.shown(when.now);
       listen(seen);
       if (seen.up < job.up || hurry) model.clear();

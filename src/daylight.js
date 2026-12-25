@@ -155,8 +155,10 @@ const MOON = [0.135, 0.178, 0.262];
 function target(at, still, pace = 0) {
   const q = skyOf(at, still), { sun, hour, day, cover } = q, moon = moonAt(day, hour);
   q.awake = still ? 1 : awake(hour);
-  const dark = smooth(-4, -9, sun.alt), up = smooth(-0.5, 7, moon.alt), shine = still ? 0 : dark * up * pow(moon.lit, 1.4) * (1 - 0.65 * cover);
-  q.moon = still ? 0 : up * smooth(4, -6, sun.alt) * smooth(0.008, 0.05, moon.lit);
+  // The still evening has no moon. As it goes by, the moon comes up little by little.
+  const own = still ? 0 : q.after ? smooth(0, 1, abs(sun.alt - DUSK)) : 1;
+  const dark = smooth(-4, -9, sun.alt), up = smooth(-0.5, 7, moon.alt), shine = own * dark * up * pow(moon.lit, 1.4) * (1 - 0.65 * cover);
+  q.moon = own * up * smooth(4, -6, sun.alt) * smooth(0.008, 0.05, moon.lit);
   // Stars that whirl round would glitter.
   q.stars *= 1 - smooth(0.3, 1.2, pace);
   q.sunWay = way(sun.alt, sun.az);
@@ -178,7 +180,7 @@ function target(at, still, pace = 0) {
 
 // The numbers follow the time a little late, and the more so the faster it goes. Whoever
 // throws the days past sees them run into one light and no flashes, see sunTrail.js.
-let key = "", done = false, photographed = false, rate = 0, was = when.at;
+let key = "", done = false, photographed = false, rate = 0, was = when.at, shown = when.at;
 const ways = { sunWay: new Vector3(), moonWay: new Vector3(), beamWay: new Vector3() };
 function put(q, k) {
   const near = (u, to) => (k === 1 || abs(to - u) < 1e-4 ? to : u + (to - u) * k);
@@ -205,6 +207,10 @@ function put(q, k) {
   return gap;
 }
 export const daylight = {
+  // The time passes too slowly to be seen. The light follows it in steps of so many seconds.
+  patience: 5,
+  // Whether the hours run past faster than that.
+  get hurried() { return rate > 2e-3; },
   // Follows the time by one frame. Photographs are compared in the still evening, whatever
   // the hour. True as long as something changes.
   step(dt, photo = false) {
@@ -214,9 +220,10 @@ export const daylight = {
     const now = still ? "evening" : at.toFixed(6), gone = abs(at - was) / max(dt, 0.004);
     was = at;
     rate = max(gone, rate * exp(-dt / 0.3));
-    if (now === key && done) return false;
+    if (done && photo === photographed && (now === key || !still && abs(at - shown) < this.patience / 86400)) return false;
     const jump = !key || photo !== photographed;
     key = now;
+    shown = at;
     photographed = photo;
     const q = target(at, still, rate), gap = put(q, jump ? 1 : 1 - exp(-dt / (0.045 + 0.4 * smooth(0.25, 1.6, rate))));
     light.other.value = +!(still && gap < 1e-3);
