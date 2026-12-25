@@ -30,6 +30,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   `python3 -m seattle.fits.fit_pike_hill --write` reads from a photograph, three stairs, brush and a fence.
 - `yards-court-house.json`: trees of the gardens below the court house, read from photograph CZ, and the
   ground on which it shows no firs.
+- `yards-king-street-1888.json`: the wharf before the coal dock and the planks of the outer track, read from
+  photograph CC.
 - `yards-coppins.json`: the yard, the walk and the poles of the water works at Ninth and Columbia, read from
   photographs DN and DP. `yards-ninth.json`: stumps, brush and fences between Eighth and Ninth in photograph CL,
   and the fences on Terry in DR and DS.

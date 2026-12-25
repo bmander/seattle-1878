@@ -26,6 +26,8 @@
 
 **Yesler's College and the Pavilion**, on Second to both sides of Seneca, are fitted to the same views and to two prints of July 1889. The first was the school of the Holy Names, built in 1880. [Their page](research/yeslers-college.md) has the measurements, the corner house before 1880 and two cottages in the street that were only bare paper on the maps.
 
+**The King Street wharf and the back of the business streets** follow CC, of the winter of 1887 to 1888. `seattle/fits/fit_king_street_1888.py` solves its camera from the hill and five buildings behind the cars, and `src/later/landmarks/king-street-1888.js` has the models. [Its page](research/king-street-1888.md) has the measurements and what is still open.
+
 **Ballard** has the two mills of Stimson from DG and the Sanborn map, and Salmon Bay with its trestles from the canal survey of 1895. [Its page](research/ballard.md) has the sources, the measurements and the guesses.
 
 These pictures also corrected some dates: the horse car stable, the Columbia Street commission house, the railroad storehouse, Ocean Dock and City Dock, the Methodist church, some houses on Beacon Hill, and the firs on First Hill and Denny Hill. The burnt bank of Dexter Horton is drawn from two of them.

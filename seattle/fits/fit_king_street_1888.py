@@ -140,6 +140,10 @@ if __name__ == '__main__':
     # The Northern Pacific's 34-foot cars were about 10.5 m long over the end sills.
     ends = [found.x[:3]+r*(-51.43-found.x[2])/r[2] for r in (ray(found.x[:7], q, (1800, 1033)) for q in ((850, 629), (1126, 625)))]
     print(f'Car 11996 is {np.hypot(*(ends[1]-ends[0])[:2]):.1f} m long')
+    # Nor is this: the Marshall Block, on the map at Commercial and Washington, in both pictures.
+    block = np.array([[*(a*A+b*B), -39.6] for a, b in ((-32.5, -791.7), (-32.5, -810), (-1.4, -810))])
+    for v, p, seen in zip(views, (found.x[:7], found.x[7:14]), ((775, 893, np.nan), (1105.5, 1187.5, 1292))):
+        print(f'Marshall Block in {v.letter}, misses of the corners across: {(project(p, block, v.size)[:, 0]-seen).round(1).tolist()} px')
     if '--write' in sys.argv:
         x, y, z, yaw, tilt, roll, focal = found.x[:7]
         file = DATA/'later/captions.json'
