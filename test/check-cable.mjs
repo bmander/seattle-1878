@@ -447,6 +447,48 @@ await check("the model", async () => {
   }
 });
 
+// The hand lights up what it comes to. Each thing gets its own look back when the hand has gone.
+await check("a hand comes and goes", async () => {
+  const T = await import("three"), { hands } = await import("../src/machinery/hands.js"), { buildCable } = await import("../src/streetcars/cableModel.js");
+  const node = () => ({ style: {}, append() {}, replaceChildren() {}, offsetWidth: 10, offsetHeight: 10 }), nodes = {}, heard = {}, before = globalThis.document;
+  const canvas = { style: {}, addEventListener: (type, f) => (heard[type] = f), setPointerCapture() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 200 }) };
+  const pen = new Proxy({}, { get: () => () => ({ addColorStop() {} }), set: () => true });
+  globalThis.document = { createElement: () => Object.assign(node(), { getContext: () => pen }), getElementById: (id) => (nodes[id] ??= node()) };
+  Object.assign(globalThis, { innerWidth: 200, innerHeight: 200 });
+  try {
+    const e = each[0], model = buildCable(e.spec), list = controls(e.spec), camera = new T.PerspectiveCamera(50, 1, 0.01, 10), ctl = {};
+    while (model.detail(true));
+    model.show(make(e), 0, 1);
+    const grips = hands({ viewer: { camera }, canvas, model: () => model, control: (id) => list.find((c) => c.id === id), work() {}, pull: ({ id }) => (ctl[id] = true), invalidate() {} });
+    const event = (more) => ({ pointerId: 1, pointerType: "mouse", button: 0, buttons: 0, clientX: 100, clientY: 100, stopImmediatePropagation() {}, preventDefault() {}, ...more });
+    for (const id of ["grip", "wheel", "track", "gong", "rear", "manual"]) {
+      const grab = model.grabs.find((g) => g.name === id), thing = grab.parent, own = thing.material, at = grab.getWorldPosition(new T.Vector3());
+      assert(thing.isMesh && own.visible, id + " is seen at first");
+      const come = () => {
+        // From just above, where no other thing is in the way.
+        camera.position.copy(at).add(new T.Vector3(-0.05, 0.6, 0));
+        camera.lookAt(at);
+        camera.updateMatrixWorld(true);
+        heard.pointermove(event());
+        assert.equal(thing.material, model.hot, id + " lights up");
+      };
+      for (let i = 0; i < 2; i++) {
+        come();
+        heard.pointerdown(event({ buttons: 1 }));
+        heard.pointermove(event({ buttons: 1, clientY: 110 }));
+        heard.pointerup(event());
+        heard.pointerleave();
+        assert.equal(thing.material, own, id + " looks as before");
+      }
+      come();
+      grips.let();
+      assert.equal(thing.material, own, id + " looks as before when one steps down");
+    }
+    assert(ctl.grip && ctl.wheel && ctl.track, "the levers were pulled");
+    model.dispose();
+  } finally { globalThis.document = before; }
+});
+
 await check("the book", () => {
   const books = [];
   for (const e of each) {
