@@ -39,6 +39,7 @@ import { ribbon } from "./ribbon.js";
 import { off } from "./switches.js";
 import { WALK, evening, when } from "./time.js";
 import { START } from "./years.js";
+import { EXTRAS, FIRST_FILES, PICTURES, gablesOf } from "./files.js";
 import { FROM } from "./later/ground/plan.js";
 import { timeline } from "./timeline.js";
 import { parseView, viewHash, viewZoom } from "./viewHash.js";
@@ -60,13 +61,12 @@ let viewer,
   city,
   streamer,
   terrain,
-  pose = { walk: true, zoom: 1 },
+  pose = { zoom: 1 },
   zoomTarget = 1,
   keys = new Set(),
   input,
   dirty = true,
   settle = 0,
-  glimpse = 0, // when the next picture under the opening is due
   changed = true,
   last = 0,
   drew = false,
@@ -356,6 +356,15 @@ async function turn(full = false) {
   return watch.times();
 }
 
+// What the walk does under the opening: its "first" picture, which readies the shaders, then it
+// "builds" the town without a picture, then one "whole" picture, with which it "holds" still.
+let under = null, nextBuild = 0;
+function cover(step) {
+  under = step;
+  // Nobody sees or touches anything yet, so the building may take its time.
+  spare.covered = step === "first" || step === "builds";
+  dirty = changed = true;
+}
 let nextRipple = 0;
 function frame(now) {
   // The time since the last frame is that of a picture only if it and the one before had to draw.
@@ -370,7 +379,7 @@ function frame(now) {
   // hour, and what goes by meanwhile is made up for on the way back.
   const gone = Math.max(0, now - last) / 1000;
   if (pose.photo) behind.passed += gone;
-  else when.pass(gone);
+  else if (!opening) when.pass(gone);
   if ($("atlas").open || $("spotList").open) {last=now; railway.step(0, now); tramway?.step(0, now); sawmill.step(0, now); powerhouse?.step(0, now); exchange?.step(0, now); requestAnimationFrame(frame); return;}
   const dt = clamp((now - last) * 0.001, 0, 0.35);
   last = now;
@@ -425,8 +434,15 @@ function frame(now) {
       d = (dt * (k("shift") ? 5.6 : 2.5)) / Math.max(1, Math.hypot(f, r));
     move(d * (c * f + sn * r), d * (sn * f - c * r));
   }
-  if (now < glimpse) {
-    // Under the opening a picture now and then is enough. The town needs the time.
+  if (under === "holds") {
+    // The way down needs the graphics card.
+  } else if (under === "builds") {
+    if (dirty && now >= nextBuild) {
+      dirty = false;
+      streamer.update(pose);
+      viewer.aim(pose, flight, cameras);
+      nextBuild = performance.now() + 100;
+    }
   } else if (dirty || relit) {
     viewer.calm = !dirty;
     if (!aboard()) queueView();
@@ -451,17 +467,15 @@ function frame(now) {
     // A ride goes on without a rest. Between the few frames of an engine that stands, the picture is sharp.
     const step = pace === riding && !running ? 0 : pace?.step ?? 0;
     const share = fast ? SHARES[step] : step ? SHARES[step - 1] : false;
-    // Under the opening the first picture readies the shaders. The others only build the town.
-    viewer.unseen = spare.covered && glimpse > 0;
     viewer.draw(pose, +$("film").checked, share, flight, cameras);
     sounds.move();
     if (!pose.photo && !flight) inspector.draw();
     dirty = changed = false;
     drew = true;
     spare.drew();
-    settle = !spare.covered && (share || viewer.hurried) ? now + 180 : 0;
+    settle = share || viewer.hurried ? now + 180 : 0;
     nextRipple = now + 100;
-    glimpse = spare.covered ? performance.now() + 100 : 0;
+    if (under === "first") cover("builds");
   } else if ((settle && now >= settle) ||
       (!settle && !pose.photo && !flight && !viewer.software &&
        now >= nextRipple && !reducedMotion.matches && terrain.nearCreek(pose.x,pose.y,11))) {
@@ -530,7 +544,7 @@ function wire() {
     { passive: false },
   );
   input = walkInput(canvas, {
-    enabled: () => !flight && !pose.photo && pose.walk,
+    enabled: () => !flight && !pose.photo,
     hover: cameras.hover,
     zoom: () => pose.zoom,
     setZoom(value) {
@@ -623,7 +637,7 @@ function reveal() {
   if (!opening) return;
   opening.close();
   opening = null;
-  glimpse = 0;
+  cover(null);
   queueView();
 }
 // What one sees from where one stands has to be there first. Then the camera of the opening
@@ -633,21 +647,16 @@ async function arrive() {
   const next = () => new Promise((done) => setTimeout(done, 60));
   let until = Infinity;
   const there = () => !dirty && !streamer.stats.waiting && (when.goal < FROM || grown && (!later || later.settled(ROUND)));
-  for (let calm = 0; opening && calm < 2 && !$("atlas").open && performance.now() < until; await next()) {
+  for (let calm = 0; calm < 2 && !$("atlas").open && performance.now() < until; await next()) {
     calm = there() ? calm + 1 : 0;
     // Whatever goes wrong, one has to get in.
     if (grown) until = Math.min(until, performance.now() + 45000);
   }
-  // The clock has run while the walk was loading. It begins in the still evening.
-  if (opening?.street) when.rest();
-  // One whole picture first, so that what is new for the graphics card holds up nothing later.
-  spare.covered = false;
-  glimpse = 0;
-  invalidate();
-  while (dirty && opening) await next();
-  // That picture stands still until the walk shows. The way down needs the graphics card.
-  if (opening?.street) {
-    glimpse = Infinity;
+  // What is new for the graphics card holds up nothing later if it is drawn once now.
+  cover("whole");
+  while (dirty) await next();
+  if (opening.street) {
+    cover("holds");
     await opening.land([pose.x, pose.y, pose.z + 1.67], pose.yaw, pose.pitch, viewer.camera.fov);
   }
   reveal();
@@ -658,20 +667,11 @@ async function init() {
   if (params.get("ccd") === "0") $("film").checked = false;
   // The opening is on the screen already, unless the link leaves it out.
   $("loading").hidden = !!opening;
-  spare.covered = !!opening;
+  if (opening) cover("first");
   const [grounds, base, info, shore, ranges, slope, probe, roads, seen, clouds, stars] = await Promise.all([
-    ...[
-      "grounds.bin",
-      "coast/base.bin",
-      "coast/index.gz",
-      "distance/shore.gz",
-      "distance/ranges.gz",
-      "distance/beacon.gz",
-    ].map((u) => bytes(u)),
-    new TextureLoader().loadAsync("distance/clouds.jpg"),
-    new ImageLoader().loadAsync("roads.jpg"),
-    // The walk does without the list of what each photograph shows.
-    ...["survey/sightings.gz", "distance/weather.gz", "distance/stars.gz"].map((u) => bytes(u).catch((e) => console.error(e))),
+    ...FIRST_FILES.map((u) => bytes(u)),
+    ...[TextureLoader, ImageLoader].map((Loader, i) => new Loader().loadAsync(PICTURES[i])),
+    ...EXTRAS.map((u) => bytes(u).catch((e) => console.error(e))),
   ]);
   opening?.built(0, 0.4);
   if (clouds) weather(clouds);
@@ -689,7 +689,7 @@ async function init() {
   const block=unpack(base,viewer.material);
   city.fitGeometry?.(block);
   viewer.scene.add(block);
-  const gables=unpack(await bytes("coast/"+city.tiles.find(id=>id.endsWith("_3"))+".bin"),viewer.material);
+  const gables=unpack(await bytes(gablesOf(city)),viewer.material);
   wind = plume(viewer.scene);
   streamer = stream(viewer, city, invalidate, block, gables);
   const walls = hiding(block.getObjectByName("base"));
@@ -697,7 +697,7 @@ async function init() {
     splitLarge(scene);
     culled(scene, {
       // The sun, which looks along parallel lines, sees over all walls.
-      walls, afoot: (eye) => !off("walls") && eye.isPerspectiveCamera && pose.walk && !pose.photo && !flight,
+      walls, afoot: (eye) => !off("walls") && eye.isPerspectiveCamera && !pose.photo && !flight,
       mirror: () => viewer.material.uniforms.seaPass.value < 0,
     });
   }
@@ -940,7 +940,7 @@ async function init() {
     grown = true;
     opening?.built(0.75, 1);
   }), 60);
-  arrive();
+  if (opening) arrive();
 }
 // Ground, houses and all that floats and rolls after 1878. build.mjs sees whether they are there.
 async function grow() {

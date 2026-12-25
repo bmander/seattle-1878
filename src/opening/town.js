@@ -1,21 +1,21 @@
 // The town of the opening, drawn with nothing but WebGL 2 from the file of bake.mjs, so that
 // it stands long before the walk does. Dates are ticks, see grids.js.
+import { clamp } from "../maths.js";
+import { grain } from "../noise.js";
 import { FIRE as BURNT } from "../years.js";
 import { FAR, FELLED, LOW, NEAR, TICKS, tick } from "./grids.js";
-import { clamp, matrix, unit } from "./views.js";
+import { matrix, unit } from "./views.js";
 
 const FIRE = Math.round(tick(BURNT));
-const NOISE = `float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}`;
 const HEAD = `#version 300 es
 precision highp float;precision highp int;
 uniform mat4 P;uniform vec3 eye,right;uniform float now,rest;
-${NOISE}
+${grain}
 const vec3 haze=vec3(.50,.55,.65),sun=normalize(vec3(-.55,-.5,.62));
 vec3 air(vec3 c,float d){return mix(c,haze,1.-exp(-max(0.,d-1200.)/9000.));}
 `;
 const SHADERS = {
-  sky: [`out vec2 at;void main(){at=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(at,.99999,1);}`,
+  sky: [`out vec2 at;void main(){at=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(at,1,1);}`,
     `in vec2 at;out vec4 c;uniform vec4 edge;uniform mat3 axes;uniform sampler2D ridge;
 void main(){vec2 q=mix(edge.xz,edge.yw,at*.5+.5);vec3 d=normalize(axes*vec3(q,1.));
  float e=d.z;vec3 s=mix(vec3(.72,.765,.86),vec3(.585,.64,.775),smoothstep(0.,.42,e));
@@ -103,7 +103,7 @@ export async function unpack(data) {
       return out;
     },
     // How many buildings stand at a tick.
-    count: (at) => get("n", Uint16Array)[clamp(Math.round(at), 0, TICKS)],
+    count: (at) => get("n", Uint16Array)[clamp(Math.round(at), 0, TICKS + 1)],
   };
 }
 
@@ -229,12 +229,7 @@ export function town(canvas, { get, run }) {
       if (u.rest) gl.uniform1f(u.rest, rest);
       if (u.edge) gl.uniform4fv(u.edge, view.edges), gl.uniformMatrix3fv(u.axes, false, view.axes.flat());
     }
-    gl.disable(gl.DEPTH_TEST);
-    use("sky", none);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.DEPTH_TEST);
-    use("sea", none);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     for (const land of lands) use("land", land.vao), gl.drawElements(gl.TRIANGLES, land.many, gl.UNSIGNED_INT, 0);
     use("way", ways);
     gl.drawArrays(gl.TRIANGLES, 0, wp.length / 3);
@@ -242,6 +237,13 @@ export function town(canvas, { get, run }) {
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 42, many);
     use("tree", wood);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 3, trees.length / 4);
+    // The water and the sky are the dearest, so they fill only what is left.
+    use("sea", none);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.depthFunc(gl.LEQUAL);
+    use("sky", none);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.depthFunc(gl.LESS);
   };
 }
 // The skyline of the Cascades from the north to the east, read off a picture of the walk.

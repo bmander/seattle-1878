@@ -15,7 +15,7 @@ import { build, squares } from "../src/later/ground/mesh.js";
 import { unpack } from "../src/later/ground/pack.js";
 import { FROM, SQUARE, parts, plan as draw } from "../src/later/ground/plan.js";
 import { walk } from "../src/later/ground/walk.js";
-import { town1878 } from "./town1878.mjs";
+import { town1878 } from "../src/town1878.mjs";
 
 // Convex pieces.
 {

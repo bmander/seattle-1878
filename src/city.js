@@ -5,6 +5,7 @@ import { bytes } from "./bytes.js";
 import { decode } from "./scene.js";
 import { split } from "./chunks.js";
 import { onMesh } from "./outland.js";
+import { tileFile } from "./files.js";
 import { spare } from "./spare.js";
 import { lives, runs } from "./lives.js";
 import { when } from "./time.js";
@@ -117,6 +118,19 @@ export function prepareMethodist(geometry, schedule) {
   };
 }
 
+// A tile of the town with its middle and its level, and how far it is from the eye and from a
+// spot ahead of it.
+const tileOf = (id) => {
+  const [i, j, l] = id.split("_").map(Number);
+  return { id, x: i * 64 + 32, y: j * 64 + 32, l };
+};
+const apart = (t, { x, y, yaw }) => [Math.hypot(x - t.x, y - t.y), Math.hypot(x - t.x + Math.cos(yaw) * 48, y - t.y + Math.sin(yaw) * 48)];
+const within = ([d, ahead], r) => d < r || ahead < r - 12;
+const WALKING = (l) => l === 1 ? 161 : 85; // metres
+const streamed = (info) => info.tiles.filter((id) => !id.endsWith("_3")).map(tileOf);
+// The tiles that someone on foot there waits for.
+export const tilesFrom = (info, pose) => streamed(info).filter((t) => within(apart(t, pose), WALKING(t.l))).map((t) => t.id);
+
 export function stream(viewer, info, invalidate, base, gables) {
   // Keep the small gable tile resident with the base. A switch never
   // exposes an empty lot while waiting for a new request to finish.
@@ -128,10 +142,7 @@ export function stream(viewer, info, invalidate, base, gables) {
   applyBase(phase);
   gables.visible=false;
   viewer.scene.add(gables);
-  const tiles = info.tiles.filter(id=>!id.endsWith("_3")).map((id) => {
-    let [i, j, l] = id.split("_").map(Number);
-    return { id, x: i * 64 + 32, y: j * 64 + 32, l };
-  });
+  const tiles = streamed(info);
   let inflight = 0,
     received = 0,
     evicted = 0,
@@ -165,7 +176,7 @@ export function stream(viewer, info, invalidate, base, gables) {
     const ctrl = (t.req = new AbortController());
     inflight++;
     try {
-      const data = await bytes("coast/" + t.id + ".bin", ctrl.signal);
+      const data = await bytes(tileFile(t.id), ctrl.signal);
       // Several may come at once, and each takes some milliseconds.
       const made = await spare.through(make(data, () => !ctrl.signal.aborted && t.want));
       if (made) {
@@ -220,14 +231,8 @@ export function stream(viewer, info, invalidate, base, gables) {
       viewer.material.uniforms.earlyMill.value=gables.visible;
       for(const tile of tiles)tile.applyMill?.(phase);
     }
-    const x = p.x,
-      y = p.y,
-      a = p.yaw;
     for (const t of tiles) {
-      const dx = x - t.x,
-        dy = y - t.y,
-        d = Math.hypot(dx, dy),
-        ahead = Math.hypot(dx + Math.cos(a) * 48, dy + Math.sin(a) * 48);
+      const away = apart(t, p), [d, ahead] = away;
       const r = [17, 76, 10, 57, 42].includes(p.photo?.j)
         ? t.l === 1
           ? 925
@@ -240,11 +245,9 @@ export function stream(viewer, info, invalidate, base, gables) {
             ? t.l === 1
               ? 240
               : 145
-            : t.l === 1
-              ? 161
-              : 85;
+            : WALKING(t.l);
       t.score = Math.min(d, ahead + 17) + (t.l - 1) * 32;
-      t.want = d < r || ahead < r - 12;
+      t.want = within(away, r);
       if (!t.want && t.req) t.req.abort();
       if (d > r + 72 && t.group) {
         dispose(t.group);

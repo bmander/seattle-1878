@@ -205,10 +205,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   // Whether every house that stands at the date and so many metres from the eye is there, with
   // the detail near by. What has never been looked at has no eye yet.
   function settled(reach) {
-    if (work?.chunk.due && away(work.chunk) < reach) return false;
-    if (!waiting.length) return !wanted.length;
-    const first = next();
-    return Number.isFinite(eye[0]) && !(first.due && away(first) < reach) && !wanted.length;
+    const near = (chunk) => !!chunk?.due && away(chunk) < reach;
+    return !wanted.length && !near(work?.chunk) && !near(next());
   }
 
   // ---- detail near the eye

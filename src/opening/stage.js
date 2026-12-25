@@ -1,10 +1,11 @@
 // The clock of the opening and its picture. It runs in a worker with a canvas of its own, so
 // that the town goes on growing while the page is busy building the walk. Where a browser
 // cannot do that, index.js calls it on the page.
+import { clamp } from "../maths.js";
 import { FIRST } from "../years.js";
 import { tick } from "./grids.js";
 import { town, unpack } from "./town.js";
-import { above, clamp, down, facing } from "./views.js";
+import { above, down, facing } from "./views.js";
 
 const LEAST = 2.4; // seconds in which the whole town may grow at the soonest
 const HOLD = 0.5, FALL = 3.6; // seconds that it stands, and that the way down takes
@@ -45,9 +46,7 @@ export function stage(send) {
   }
   async function begin(message) {
     ({ canvas, size, until, still } = message);
-    const reply = await fetch(message.file);
-    if (!reply.ok) throw Error(message.file + " missing");
-    const file = await unpack(await reply.arrayBuffer());
+    const file = await unpack(message.file);
     count = file.count;
     draw = town(canvas, file);
     frame(step);

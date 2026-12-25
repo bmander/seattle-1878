@@ -1,8 +1,9 @@
 // Where the camera of the opening stands: over the wharves of 1859, over the whole town, and
 // on the way down into the street. Coordinates are those of the map, with the height last.
-export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-export const mix = (a, b, t) => a + (b - a) * t;
-export const ease = (t) => t * t * (3 - 2 * t);
+import { clamp } from "../maths.js";
+
+const mix = (a, b, t) => a + (b - a) * t;
+const ease = (t) => t * t * (3 - 2 * t);
 export const unit = (a) => a.map((v) => v / Math.hypot(...a));
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];

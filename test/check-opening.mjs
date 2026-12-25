@@ -2,7 +2,8 @@
 // where the walk begins.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { gunzipSync, gzipSync } from "node:zlib";
+import { gzipSync } from "node:zlib";
+import { EXTRAS, FIRST_FILES, LATER_FILES, PICTURES } from "../src/files.js";
 import { threshold } from "../src/places.js";
 import { FIRE, FIRST, LAST, START } from "../src/years.js";
 import { tick, TICKS } from "../src/opening/grids.js";
@@ -23,8 +24,10 @@ assert(at(START) > 9000, `Buildings at the end: ${at(START)}`);
 // The file list within the page. Its sizes make the bar.
 const html = readFileSync("dist/index.html", "utf8");
 assert(!html.includes("/*OPENING*/") && !html.includes("/*APP*/"));
-const rows = [...html.matchAll(/\["([\w./-]+?)(?:\?v=\w+)?",(\d+),([\d.]+)\]/g)];
-assert(rows.length >= 14, `Files that the opening fetches: ${rows.length}`);
+const rows = [...html.matchAll(/\["([\w./-]+?)(?:\?v=\w+)?",(\d+),([\d.]+)(?:,(1))?\]/g)];
+const names = rows.map(([, file]) => file), tiles = rows.filter((row) => row[4]).length;
+for (const file of ["viewer.js", ...FIRST_FILES, ...PICTURES, ...EXTRAS, ...LATER_FILES]) assert(names.includes(file), "The opening fetches " + file);
+assert(tiles > 10 && tiles < 60, `Tiles around the first view: ${tiles}`);
 for (const [, file, size] of rows) {
   assert(existsSync("dist/" + file), file + " is there");
   const real = file === "viewer.js" ? gzipSync(readFileSync("dist/" + file)).length : statSync("dist/" + file).size;

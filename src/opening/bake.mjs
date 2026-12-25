@@ -3,53 +3,35 @@
 // comes from the files of the walk. build.mjs writes it to dist/opening/town.gz, and
 // town.js draws it while the walk itself is still loading.
 import { readFileSync } from "node:fs";
-import { gunzipSync, gzipSync } from "node:zlib";
-import * as T from "three";
-import { beacon } from "../beacon.js";
-import { extend } from "../city.js";
+import { gzipSync } from "node:zlib";
 import { sites1878, wharves } from "../footprints.js";
-import { nearRelief } from "../horizon.js";
+import { ears } from "../later/build.js";
 import { frame, plan } from "../later/plan.js";
-import { lives } from "../lives.js";
-import { outland } from "../outland.js";
+import { clamp } from "../maths.js";
 import { inside } from "../outskirts.js";
-import { decode } from "../scene.js";
-import { makeTerrain } from "../terrain.js";
 import { FIRST, LAST, span } from "../time.js";
+import { town1878 } from "../town1878.mjs";
 import { FAR, FELLED, LOW, NEAR, TICKS, tick } from "./grids.js";
 
-const open = (path) => {
-  const data = readFileSync(path);
-  return new Uint8Array(data[0] === 31 ? gunzipSync(data) : data);
-};
-const json = (path) => JSON.parse(new TextDecoder().decode(open(path)));
-const head = (data) => JSON.parse(new TextDecoder().decode(data.subarray(0, data.indexOf(10))));
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const json = (path) => JSON.parse(readFileSync(path, "utf8"));
 
 // A date as a byte: 0 was always there, 255 never goes.
-export function tickOf(year) {
+function tickOf(year) {
   if (year <= FIRST) return 0;
   return year >= LAST ? 255 : clamp(Math.round(tick(year)), 1, 254);
-}
-
-// The height of the ground of the walk, as in survey/sightings.mjs.
-function groundOf(city) {
-  lives.load(city);
-  const scene = new T.Scene(), paint = new T.MeshBasicMaterial(), campus = open("public/grounds.bin"), meta = head(campus);
-  decode(campus, meta, scene, paint, city.campusOwners);
-  const slope = beacon(open("public/distance/beacon.gz"), new T.Scene(), "", {}, city.inventory.filter((s) => s.parts && s.district === "Beacon Hill"));
-  const relief = nearRelief(open("public/distance/shore.gz"), city);
-  const terrain = extend(Object.assign(makeTerrain(scene.getObjectByName("land"), meta.trees), { outland: outland(relief, slope.ground, city) }), city);
-  return terrain.height;
 }
 
 const each = (q, fn) => {
   for (let j = 0, k = 0; j < q.ny; j++) for (let i = 0; i < q.nx; i++, k++) fn(q.x + i * q.d, q.y + j * q.d, k);
 };
-// Heights in a grid. The bay lies at LOW, and specks of land in it are left out.
-function sample(q, height, speck) {
+// Heights in a grid. The bay lies at LOW.
+function sample(q, height) {
   const out = new Float64Array(q.nx * q.ny);
   each(q, (x, y, k) => (out[k] = height(x, y)));
+  return out;
+}
+// Leaves out islands of fewer points than that.
+function cleaned(q, out, speck) {
   const seen = new Uint8Array(out.length);
   for (let k = 0; k < out.length; k++) {
     if (seen[k] || !(out[k] > LOW)) continue;
@@ -80,30 +62,22 @@ function inGrid({ us, vs, grid }, u, v) {
   const a = (u - us[i]) / (us[i + 1] - us[i]), b = (v - vs[j]) / (vs[j + 1] - vs[j]);
   return (grid[j][i] * (1 - a) + grid[j][i + 1] * a) * (1 - b) + (grid[j + 1][i] * (1 - a) + grid[j + 1][i + 1] * a) * b;
 }
-function grounds(city) {
-  const height = groundOf(city), { place } = city, c = Math.cos(place.angle), s = Math.sin(place.angle);
-  // The walk has boards over the bay, where it says how high they are. Here the bay is water.
-  const land = (x, y, z) => (!Number.isFinite(z) || z < -53.4 || (x < -318 && z < -48.4) ? LOW : z);
-  const point = (x, y) => {
-    const a = x - place.origin[0], b = y - place.origin[1], u = a * c + b * s, v = b * c - a * s;
-    return Math.max(...[place.peninsula, place.peninsula.north].map((g) => inGrid(g, u, v) ?? -99));
-  };
-  const raw = new Float64Array(NEAR.nx * NEAR.ny);
-  each(NEAR, (x, y, k) => {
-    const z = height(x, y), low = point(x, y), dry = y < 760 ? land(x, y, z) : z >= -53.4 ? z : LOW;
-    // Lots that the walk has no ground for, since houses stand on them.
-    const lot = x > -350 && x < -120 && y > -800 && y < -380 && dry === LOW;
-    raw[k] = dry === LOW && low > -54.3 ? low : lot ? -51.4 : dry;
+function grounds(city, town) {
+  // The walk has boards over the bay, where it says how high they are. Here the bay is water,
+  // west of the bluff and, where the first streets stood on fill, a little farther out.
+  const land = (x, y, z) => (!Number.isFinite(z) || z < -53.4 || (x < (y > -800 && y < -380 ? -350 : -318) && z < -48.4) ? LOW : z);
+  const { peninsula } = city.place, point = (x, y) => Math.max(...[peninsula, peninsula.north].map((g) => inGrid(g, ...town.local(x, y)) ?? -99));
+  const near = sample(NEAR, (x, y) => {
+    const z = town.height(x, y), low = point(x, y), dry = y < 760 ? land(x, y, z) : z >= -53.4 ? z : LOW;
+    return dry === LOW && low > -54.3 ? low : dry;
   });
   // The low point of the south hangs on the town by streets on fill. Close the gaps of up to 120 m.
-  const old = Uint8Array.from(raw, (z) => z > LOW), whole = closing(old, NEAR, 3);
+  const old = Uint8Array.from(near, (z) => z > LOW), whole = closing(old, NEAR, 3);
   each(NEAR, (x, y, k) => {
-    if (whole[k] && !old[k] && x < -150 && y > -1050 && y < -380) raw[k] = -51.4;
+    if (whole[k] && !old[k] && x < -150 && y > -1050 && y < -380) near[k] = -51.4;
   });
-  let next = 0;
-  const near = sample(NEAR, () => raw[next++], 300);
-  const far = sample(FAR, (x, y) => land(x, y, height(x, y)), 60);
-  return { near, far };
+  const far = sample(FAR, (x, y) => land(x, y, town.height(x, y)));
+  return { near: cleaned(NEAR, near, 300), far: cleaned(FAR, far, 60) };
 }
 const packed = (heights) => Uint8Array.from(heights, (z) => clamp(Math.round((z - LOW) * 1.6), 0, 255));
 
@@ -145,7 +119,7 @@ function hilbert(x, y) {
 }
 
 export function bake(records) {
-  const city = json("public/coast/index.gz"), { near, far } = grounds(city), list = [], index = {};
+  const { city, town } = town1878(), { near, far } = grounds(city, town), list = [], index = {};
   let size = 0;
   const put = (name, data) => {
     const raw = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
@@ -186,7 +160,8 @@ export function bake(records) {
   for (const r of json(folder + "cleared.json")) {
     if (["forest", "water"].includes(r.kind) || r.cover === "forest") continue;
     const ring = pairs(r.outline), from = r.id === "C-1878" ? 0 : tickOf(span(r)[0]);
-    each(FELLED, (x, y, k) => { if (from < felled[k] && inside(x, y, ring)) felled[k] = from; });
+    const [[x0, x1], [y0, y1]] = [0, 1].map((e) => [Math.min, Math.max].map((most) => most(...ring.map((p) => p[e]))));
+    each(FELLED, (x, y, k) => { if (from < felled[k] && x >= x0 && x <= x1 && y >= y0 && y <= y1 && inside(x, y, ring)) felled[k] = from; });
   }
   each(FELLED, (x, y, k) => {
     if (at(x, y) <= -50) felled[k] = 1;
@@ -210,29 +185,17 @@ export function bake(records) {
   ["sw", "sa", "sb", "sk"].forEach((name, k) => put(name, Uint8Array.from(pieces, (p) => p[4 + k])));
 
   // Wharves in triangles, in half metres.
-  const decks = wharves(city, null);
-  for (const r of json(folder + "waterfront.json")) {
-    if (r.kind !== "deck" || !r.outline) continue;
-    const [from, to] = span(r);
-    decks.push({ shape: pairs(r.outline), from, to });
-  }
+  const decks = wharves(city, { zones: json(folder + "waterfront.json").map((record) => ({ record })) });
   const corners = [], first = [], last = [];
-  for (const { shape, from, to } of decks) {
-    const ring = shape.map(([x, y]) => new T.Vector2(x, y));
-    if (T.ShapeUtils.isClockWise(ring)) ring.reverse();
-    for (const face of T.ShapeUtils.triangulateShape(ring, [])) {
-      for (const i of face) corners.push(Math.round(ring[i].x * 2), Math.round(ring[i].y * 2));
-      first.push(tickOf(from)), last.push(tickOf(to));
-    }
+  for (const { shape, from, to } of decks) for (const face of ears(shape)) {
+    for (const i of face) corners.push(...shape[i].map((v) => Math.round(v * 2)));
+    first.push(tickOf(from)), last.push(tickOf(to));
   }
   put("dk", Int16Array.from(corners)), put("da", Uint8Array.from(first)), put("db", Uint8Array.from(last));
 
   // How many buildings stand at each tick, small ones as well.
-  const spans = [...sites1878(city).map((s) => span(s.life)), ...records.map(span)];
-  put("n", Uint16Array.from({ length: TICKS + 1 }, (_, i) => {
-    const year = FIRST + ((LAST - FIRST) * i) / TICKS;
-    return spans.reduce((n, [from, to]) => n + (from <= year && year < to), 0);
-  }));
+  const spans = [...sites1878(city).map((s) => span(s.life)), ...records.map(span)].map((ends) => ends.map(tickOf));
+  put("n", Uint16Array.from({ length: TICKS + 2 }, (_, i) => spans.reduce((n, [from, to]) => n + (from <= i && i < to), 0)));
 
   // The length of the index, the index, and the numbers.
   let names = JSON.stringify(index);

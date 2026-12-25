@@ -23,6 +23,9 @@ import { pack as packGround } from "./src/later/ground/bake.js";
 import { gather, landmarks, modelNames, packed } from "./src/later/bundle.mjs";
 import { address } from "./src/bytes.js";
 import { FIRST } from "./src/years.js";
+import { tilesFrom } from "./src/city.js";
+import { EXTRAS, FIRST_FILES, LATER_FILES, PICTURES, gablesOf, tileFile } from "./src/files.js";
+import { threshold } from "./src/places.js";
 import { FROM } from "./src/later/ground/plan.js";
 import { bake } from "./src/opening/bake.mjs";
 
@@ -136,18 +139,19 @@ write(dir + "later/ground.gz", ground);
 }
 
 // The opening: a script within the page, a worker that draws, and the town that it draws. The
-// bar goes by the sizes of the files that it fetches, so those have to be there by now.
+// bar goes by the sizes of the files that it fetches, so those have to be there by now. Each
+// comes with the year from which it is needed, and 1 if only a visit without a link needs it.
 {
   mkdir(dir + "opening", { recursive: true });
   write(dir + "opening/town.gz", bake(later.records));
   const small = { bundle: true, minify: true, format: "iife", target: "es2022" };
   await build({ ...small, entryPoints: ["src/opening/stage.js"], outfile: dir + "opening.js" });
-  const gables = JSON.parse(gunzipSync(read(baked))).tiles.find((id) => id.endsWith("_3"));
+  const town = JSON.parse(gunzipSync(read(baked))), { at: [x, y], look: [yaw] } = threshold;
   const sent = [
-    ...["grounds.bin", "roads.jpg", "coast/base.bin", "coast/index.gz", `coast/${gables}.bin`, ...["shore.gz", "ranges.gz", "beacon.gz", "clouds.jpg", "weather.gz", "stars.gz"].map((f) => "distance/" + f), "survey/sightings.gz"].map((f) => [f, FIRST]),
-    // Only a visit to a later year waits for these.
-    ...["later/ground.gz", "later/city.gz"].map((f) => [f, FROM]),
-  ].map(([file, from]) => [address(file), statSync(dir + file).size, from]);
+    ...[...FIRST_FILES, gablesOf(town), ...PICTURES, ...EXTRAS].map((f) => [f, FIRST]),
+    ...LATER_FILES.map((f) => [f, FROM]),
+    ...tilesFrom(town, { x, y, yaw }).map((id) => [tileFile(id), FIRST, 1]),
+  ].map(([file, ...when]) => [address(file), statSync(dir + file).size, ...when]);
   // Servers pack scripts on the way.
   sent.unshift([versioned("viewer.js"), gzipSync(read(dir + "viewer.js")).length, FIRST]);
   const { outputFiles: [{ text }] } = await build({
@@ -156,7 +160,7 @@ write(dir + "later/ground.gz", ground);
   });
   write(dir + "index.html", html
     .replace("/*OPENING*/", () => text.trim().replaceAll("</script", "<\\/script"))
-    .replace("<script>/*APP*/</script>", () => `<script id="viewer" src="${versioned("viewer.js")}" async></script>`));
+    .replace("<script>/*APP*/</script>", () => `<script id="viewer" src="${versioned("viewer.js")}" async fetchpriority="high"></script>`));
 }
 
 // Share the decoded walking surfaces with the street section. Embed the

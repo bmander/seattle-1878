@@ -164,8 +164,7 @@ footer {
   height: 50px;
   margin-bottom: 7px;
 }
-#days[hidden],
-.dated #days {
+#days[hidden] {
   display: none;
 }
 #days > :first-child {

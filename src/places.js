@@ -16,7 +16,7 @@ export const landmarks = [
 ].map(([metres, name, site, ...look]) => ({ name, site, at: point(metres), look, photo: "A" }));
 
 // Where a visit without a link begins: before the Pioneer Building of 1892.
-export const threshold = { name: "Pioneer Place", at: [-352, -600], look: [0.75, 0.16] };
+export const threshold = { at: [-352, -600], look: [0.75, 0.16] };
 
 // The street lines that lead to the views, with the photograph to suggest
 // where a view names none.

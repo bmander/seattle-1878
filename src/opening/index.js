@@ -6,7 +6,7 @@ import { FIRE, FIRST, LAST, START, WALK } from "../years.js";
 
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1));
-const linked = ["place", "stop", "photo", "site", "map", "spot", "engine", "car", "station", "year", "hour"].some((k) => query.has(k)) || hash.has("lat");
+const linked = ["mill", "place", "stop", "photo", "site", "map", "spot", "engine", "car", "station", "year", "hour"].some((k) => query.has(k)) || hash.has("lat");
 const LOADED = 0.82; // the share of the bar for the downloads. The rest is for the building.
 const FIRST_LOOK = 1500; // milliseconds that the walk waits at most for the first picture here
 const PATIENCE = 12000; // milliseconds after which the walk shows without the way down
@@ -35,13 +35,13 @@ function year() {
 
 // The files of the walk with their sizes. The bar goes by bytes.
 function downloads(until, tell) {
-  const files = FILES.filter(([, , from]) => until >= from), whole = files.reduce((sum, [, size]) => sum + size, 0), held = new Map(), got = new Map();
+  const files = FILES.filter(([, , from, street]) => until >= from && !(street && linked)), whole = files.reduce((sum, [, size]) => sum + size, 0), held = new Map(), got = new Map();
   const note = (url, bytes) => {
     got.set(url, bytes);
     tell([...got.values()].reduce((sum, v) => sum + v, 0) / whole);
   };
   async function fetched(url, size) {
-    const reply = await fetch(url);
+    const reply = await fetch(url, { priority: "low" }); // after the town and the viewer
     if (!reply.ok || !reply.body) throw Error(url + " missing");
     const reader = reply.body.getReader(), parts = [];
     let have = 0;
@@ -83,10 +83,11 @@ function opening() {
   const main = document.querySelector("main"), layer = $("opening"), rail = $("openingRail"), until = year();
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const size = () => {
-    const k = Math.min(2, devicePixelRatio || 1);
+    // The walk needs the graphics card as well.
+    const k = Math.min(2, devicePixelRatio || 1, Math.sqrt(2.6e6 / (innerWidth * innerHeight)));
     return [innerWidth, innerHeight].map((v) => Math.max(1, Math.round(v * k)));
   };
-  let post, worker = null, lost = false, landed, seen, reached = 0;
+  let post, worker = null, onPage = false, landed, seen, reached = 0;
   const down = new Promise((done) => (landed = done)), shown = new Promise((done) => (seen = done));
   setTimeout(seen, FIRST_LOOK);
   main.classList.add("opening");
@@ -113,16 +114,17 @@ function opening() {
     layer.prepend(canvas);
     return canvas;
   };
-  const begin = { until, still, file: TOWN };
+  const town = fetch(TOWN, { priority: "high" }).then((reply) => reply.ok ? reply.arrayBuffer() : Promise.reject(TOWN + " missing"));
+  const begin = (canvas, ...rest) => town.then((file) => post({ until, still, file, canvas, size: size() }, ...rest)).catch(failed);
   // Without a worker, on the page.
   function failed(why) {
-    if (!worker) {
-      lost = true;
+    if (onPage) {
       seen();
       console.warn("No picture for the opening:", why);
       return landed();
     }
-    worker.terminate();
+    onPage = true;
+    worker?.terminate();
     worker = null;
     layer.querySelector("canvas")?.remove();
     const script = document.createElement("script");
@@ -131,9 +133,8 @@ function opening() {
     const waiting = [];
     post = (message) => waiting.push(message);
     script.onload = () => {
-      const stage = globalThis.openingStage((data) => hear({ data }));
-      post = Object.assign((message) => stage(message), { quit: stage.quit });
-      post({ ...begin, canvas: canvasFor(), size: size() });
+      post = globalThis.openingStage((data) => hear({ data }));
+      begin(canvasFor());
       post({ share: reached, next: reached });
       waiting.forEach(post);
     };
@@ -144,10 +145,9 @@ function opening() {
     worker.onmessage = hear;
     worker.onerror = (e) => failed(e.message);
     const canvas = canvasFor().transferControlToOffscreen();
-    worker.postMessage({ ...begin, canvas, size: size() }, [canvas]);
-    post = (message) => worker?.postMessage(message);
+    post = (...message) => worker?.postMessage(...message);
+    begin(canvas, [canvas]);
   } catch (error) {
-    worker ??= { terminate() {} };
     failed(error);
   }
 
@@ -166,7 +166,6 @@ function opening() {
   const take = downloads(until, (share) => {
     report(LOADED * share, LOADED * Math.min(1, share + 0.03));
   });
-  let open = true;
   return {
     // Whether the walk begins in the street, and not at the view of a link.
     street: !linked,
@@ -179,12 +178,10 @@ function opening() {
     // The way down to [place of the eye, yaw, pitch, field of view]. Done when the walk is to show.
     land(...street) {
       post({ street });
-      setTimeout(landed, lost ? 0 : PATIENCE);
+      setTimeout(landed, PATIENCE);
       return down;
     },
     close() {
-      if (!open) return;
-      open = false;
       removeEventListener("resize", resize);
       removeEventListener("keydown", skip);
       main.classList.remove("opening");
@@ -192,7 +189,10 @@ function opening() {
       setTimeout(() => {
         worker?.terminate();
         post.quit?.();
+        // Some listener may keep the layer, but not its picture.
+        layer.replaceChildren();
         layer.remove();
+        globalThis.overture = null;
       }, still ? 0 : 1200);
     },
   };
