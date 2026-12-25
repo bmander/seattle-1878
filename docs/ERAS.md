@@ -127,6 +127,8 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 | `paint`, `trim` | white, cream, buff, grey, sage, olive, tan, brown, barn, slate, weathered, brick, pinkbrick, sandstone, granite. |
 | `sign` | lettering read in a source |
 | `model` | name of a builder in `src/later/landmarks/`, for buildings that deserve their own |
+| `tall` | factor on all heights of the model above its floor, where a photograph gives a cornice higher or lower than the model has it |
+| `frame`, `lights` | read by single models: metres of open frame before a shed, and the part of a long wall that has windows, `[from, to]` between 0 and 1 |
 | `replaces` | ids of drafts in other files that this record stands for. They stay out of the scene |
 | `koch` | `[px, py]` middle of its foot on the view, `legend` its number there |
 | `trace` | `[1893, n]`, the row of the traced map it came from |

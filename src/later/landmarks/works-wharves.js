@@ -4,12 +4,11 @@
 // ocean-dock, city-dock: the two docks of the Columbia & Puget Sound Railroad, 1882 to 1889,
 // from a picture at MOHAI taken from the town (roofs with their letters, the square ventilator)
 // and the maps of 1884 and 1888.
-// improvement-a, improvement-b: the warehouses of the Oregon Improvement Company built on the
-// same ground after the fire, with roofs on bowed trusses, from pictures of 1891 and 1895.
-// yesler-warehouse: the building of 1889 with YESLER WHARF on its gable and white doors, from
-// pictures of about 1891. yesler-freight and yesler-store: before the fire, plans from the map of
-// 1888; their looks are guesses.
-// hatfield-wharf: the long sheds that Koch numbers 80. hay-warehouse: Harrington & Smith, 1888.
+// improvement-b: a warehouse of the Oregon Improvement Company built on the same ground after the
+// fire, with a roof on bowed trusses, from pictures of 1891 and 1895. Its neighbour A and the sheds
+// on Yesler's and Hatfield's Wharf are in new-docks-1890.js.
+// yesler-freight and yesler-store: before the fire, plans from the map of 1888; their looks are guesses.
+// hay-warehouse: Harrington & Smith, 1888.
 // colman-dock, west-seattle-ferry: map of 1893 and Koch. schwabacher-warehouse: a picture
 // taken after the fire, from the railway.
 import { register } from "./index.js";
@@ -61,30 +60,6 @@ register("city-dock", (kit, record, plan) => {
   cargo(kit, [-w / 2 + 16, d / 2 + 2, w / 2 - 16, d / 2 + 7], 10);
 });
 
-register("improvement-a", (kit, record, plan) => {
-  onDeck(kit);
-  const { w, d } = plan.q, high = 5.6, rise = 7.4, f = shed(kit, "barn"), arc = bowed(kit, { size: [w, d], high, rise, facade: f, trim: "black", sides: 18 });
-  const [a, b, c, e] = corners([-w / 2, -d / 2, w / 2, d / 2]);
-  // OREGON IMPROVEMENT CO. follows the arch, and a tall A stands under it.
-  const text = "OREGON IMPROVEMENT CO.", half = w * 0.41;
-  curved(kit, text, a, b, (t) => { const x = -half + 2 * half * t; return [x + w / 2, arc(x) - 2.35]; }, 1.45);
-  const p = kit.onWall(a, b), q = (x, y) => p(w / 2 + x, y, 0.09), stroke = (x0, y0, x1, y1, t) => {
-    const l = Math.hypot(x1 - x0, y1 - y0), [s, k] = [((y1 - y0) / l) * t, ((x1 - x0) / l) * t];
-    kit.quad(q(x0 + s, y0 - k), q(x1 + s, y1 - k), q(x1 - s, y1 + k), q(x0 - s, y0 + k), "plain/white");
-  };
-  stroke(-1.25, 4, 0, 7.6, 0.24);
-  stroke(0, 7.6, 1.25, 4, 0.34);
-  stroke(-0.8, 5.1, 0.8, 5.1, 0.18);
-  for (const x of [w * 0.12, w * 0.33, w * 0.72]) slider(kit, a, b, x, { wide: 3.8, high: 3.6, trim: "barn" });
-  for (const x of [0.2, 0.5, 0.8]) for (const [s, t, l] of [[b, c, d], [c, e, w], [e, a, d]]) slider(kit, s, t, l * x, { wide: 4, high: 4.1, trim: "barn" });
-  // Warehouse C on the south side: baggage and offices under a gable roof.
-  const g = kit.facade({ on: "boards", paint: "barn", trim: "barn", bays: 6, window: "sash", first: 4, foot: "boards" });
-  const h = hall(kit, { at: [w / 2 + 5.2, 7.2], size: [10.3, 32.7], high: 4.1, rise: 2.7, along: "v", facade: { ...g, bays: 2 }, side: { ...g, bays: 0 }, trim: "weathered", over: 0.5 });
-  for (const x of [5, 13, 27]) slider(kit, h.path[1], h.path[2], x, { wide: 3, high: 3.1, trim: "barn" });
-  cargo(kit, [w / 2 + 1, -d / 2, w / 2 + 9, -d / 2 + 11], 6);
-  cargo(kit, [-w / 2, -d / 2 - 7, w / 2, -d / 2 - 2.5], 8);
-});
-
 register("improvement-b", (kit, record, plan) => {
   onDeck(kit);
   const { w, d } = plan.q, high = 5.4, rise = 5.9, f = shed(kit, "barn"), arc = bowed(kit, { size: [w, d], high, rise, facade: f, skin: "tarroof/redroof", trim: "black", sides: 14 });
@@ -107,29 +82,6 @@ register("improvement-b", (kit, record, plan) => {
   kit.lean(s, 3.5, 1.4, { up: "left", skin: "tarroof/redroof", trim: "barn" });
   for (const x of [4.5, 14]) slider(kit, k[1], k[2], x, { wide: 3.4, high: 3, trim: "barn" });
   cargo(kit, [-w / 2, d / 2 + 2, w / 2, d / 2 + 6], 8);
-});
-
-register("yesler-warehouse", (kit, record, plan) => {
-  onDeck(kit);
-  const { w, d } = plan.q, high = 4.6, rise = 7.2, f = shed(kit, "maroon"), h = hall(kit, { size: [w, d], high, rise, facade: { ...f, attic: 1, window: "loft" }, side: f, trim: "maroon", over: 0.7 }), [a, b, c, e] = h.path;
-  painted(kit, "YESLER WHARF", [-6.6, -d / 2 - 0.05], [6.6, -d / 2 - 0.05], high + 0.35, 1.3);
-  gap(kit, a, b, w * 0.3, { wide: 3.4, high: 3.7, trim: "maroon" });
-  slider(kit, a, b, w * 0.68, { wide: 3.4, high: 3.7, skin: "maroon", trim: "maroon" });
-  // The long white doors under the eaves of the south side.
-  const p = kit.onWall(b, c);
-  for (const [x0, x1] of [[2, 11], [14.5, 21], [25, 31]]) {
-    kit.bar(p, x0, x1, 0.05, 3.8, 0.1, "boards/white");
-    kit.fine(() => { for (let x = x0; x <= x1 + 0.1; x += (x1 - x0) / 3) kit.bar(p, x - 0.07, x + 0.07, 0.05, 3.8, 0.15, "plain/white"); });
-  }
-  for (const x of [8, 20, 31]) slider(kit, e, a, x, { wide: 3.4, high: 3.7, skin: "maroon", trim: "maroon" });
-  // Office and baggage room at the back.
-  gap(kit, c, e, w * 0.2, { wide: 3, high: 3.4, trim: "maroon" });
-  const o = kit.facade({ on: "boards", paint: "maroon", trim: "white", bays: 2, window: "sash", foot: "boards", ground: "door" });
-  kit.wall([w / 2 - 1, d / 2 + 0.06], [w / 2 - 11, d / 2 + 0.06], 3.6, o);
-  kit.fine(() => kit.cylinder([0, -d * 0.2], h.top - 0.2, h.top + 2.4, 0.12, 0.12, { sides: 8, skin: "plain/iron" }));
-  // Doors for hoisting under a small roof, as on a gable in the picture.
-  cargo(kit, [w / 2 + 2, -d / 2, w / 2 + 6, d / 2], 16);
-  cargo(kit, [-w / 2, -d / 2 - 7, w / 2, -d / 2 - 3], 9);
 });
 
 register("yesler-freight", (kit, record, plan) => {
@@ -157,21 +109,6 @@ register("yesler-store", (kit, record, plan) => {
   cargo(kit, [w / 2 + 1, -d / 2, w / 2 + 3, d / 2], 8);
 });
 
-register("hatfield-wharf", (kit, record, plan) => {
-  // Koch: a long low shed, red at the end towards the water, brown along the sides.
-  onDeck(kit);
-  const { w, d } = plan.q, f = shed(kit, "barn"), g = shed(kit, "brown"), n = Math.round(d / 9.5);
-  const h = hall(kit, { size: [w, d], high: 4.4, rise: 2.6, facade: { ...f, attic: 1, window: "loft" }, side: g, trim: "brown", over: 0.45 }), [a, b, c, e] = h.path;
-  slider(kit, a, b, w / 2, { wide: 3.4, high: 3.5, trim: "white" });
-  for (let i = 0; i < n; i++) for (const [p, q] of [[b, c], [e, a]]) (kit.chance(0.2) ? gap : slider)(kit, p, q, ((i + 0.5) * d) / n, { wide: 3.1, high: 3.4, skin: "brown", trim: "brown" });
-  gap(kit, c, e, w / 2, { wide: 3, high: 3.4, trim: "brown" });
-  // White boards along the edge of the front gable, as on a picture of 1895.
-  kit.fine(() => {
-    for (const k of [-1, 1]) kit.beam([k * (w / 2 + 0.3), -d / 2 - 0.5, 4.2], [0, -d / 2 - 0.5, 7.05], 0.08, 0.36, "plain/white", { ends: false });
-  });
-  cargo(kit, [w / 2 + 1, -d / 2, w / 2 + 3, d / 2], 10);
-});
-
 register("hay-warehouse", (kit, record, plan) => {
   onDeck(kit);
   const { w, d } = plan.q, f = shed(kit, "weathered"), h = hall(kit, { size: [w, d], high: 4.4, rise: 2.5, along: "u", facade: { ...f, attic: 1, window: "loft" }, side: f, trim: "weathered" }), [a, b, c, e] = h.path;
@@ -184,31 +121,38 @@ register("hay-warehouse", (kit, record, plan) => {
 
 register("colman-dock", (kit, record, plan) => {
   // From the avenue to the water: hay and feed with an office, the dock warehouse, the waiting room.
+  // Photograph CW shows the south sides and the ends to the bay of the first two: a gable 7 m high
+  // over the hay, and a roof of one slope, high on the south side, over the warehouse.
   onDeck(kit);
-  const { w, d } = plan.q, y = -d / 2, f = kit.facade({ on: "clapboard", paint: "grey", trim: "white", window: "sash", first: 4.2, foot: "boards", bays: 3, ground: "shop" });
-  const wide = 15.5, deep = 22;
-  hall(kit, { at: [0, y + deep / 2], size: [wide, deep], high: 5, rise: 3.4, facade: f, side: { ...f, bays: 0, ground: "same" }, skip: ["back"], trim: "white" });
-  kit.wall([wide / 2, y + deep], [-wide / 2, y + deep], 5, { ...f, bays: 0, ground: "same" }, { gable: 3.4 });
-  kit.sign("HAY, GRAIN & FEED", [-wide / 2, y], [wide / 2, y], 4.2, 0.75, { board: "white", ink: "black" });
-  const u = wide / 2 - 4.2, s = shed(kit, "grey");
-  hall(kit, { at: [u, y + deep + 10.7], size: [8.3, 21.4], high: 4.3, rise: 2.4, facade: s, trim: "white", skip: ["front"] });
-  const p = [[u + 4.15, y + deep], [u + 4.15, y + deep + 21.4]], q = [[u - 4.15, y + deep + 21.4], [u - 4.15, y + deep]];
-  for (const x of [5, 15]) for (const [a, b] of [p, q]) slider(kit, a, b, x, { wide: 3, high: 3.2, skin: "grey", trim: "white" });
-  kit.sign("COLMAN DOCK", ...q, 3.5, 0.75, { board: "white", ink: "black" });
+  const { w, d } = plan.q, y = -d / 2, f = kit.facade({ on: "boards", paint: "grey", trim: "white", window: "sash", first: 4.2, foot: "boards", bays: 3, ground: "shop" });
+  const wide = w, deep = 22, s = shed(kit, "grey"), high = 4.4, rise = 2.5;
+  hall(kit, { at: [0, y + deep / 2], size: [wide, deep], high, rise, facade: f, side: s, skip: ["back"], trim: "weathered", skin: "roof/weathered" });
+  kit.wall([wide / 2, y + deep], [-wide / 2, y + deep], high, s, { gable: rise });
+  kit.sign("HAY, GRAIN & FEED", [-wide / 2, y], [wide / 2, y], 3.6, 0.65, { board: "white", ink: "black" });
+  kit.fine(() => kit.bar(kit.onWall([-wide / 2, y + deep], [-wide / 2, y]), 10.6, 12.3, 2.6, 3.4, 0.06, "plain/white"));
+  const [r, l, v0, v1] = [wide / 2, wide / 2 - 8.7, y + deep, y + deep + 21.4], tall = 5.7, low = 3.1;
+  kit.wall([l, v1], [l, v0], tall, s);
+  kit.wall([r, v0], [r, v1], low, s);
+  kit.wall([r, v1], [l, v1], low, s, { peak: 1, gable: tall - low });
+  kit.lean([l, v0, r, v1], low, tall - low, { up: "left", over: 0.3, skin: "roof/weathered", trim: "weathered" });
+  // Two dark doors with round heads on the south side.
+  for (const x of [5, 10.5]) kit.fine(() => gap(kit, [l, v1], [l, v0], x, { wide: 2.4, high: 2.3, trim: "grey" }));
+  for (const x of [5, 15]) slider(kit, [r, v0], [r, v1], x, { wide: 3, high: 2.7, skin: "grey", trim: "weathered" });
+  slider(kit, [r, v1], [l, v1], 6.2, { wide: 1.9, high: 2.5, skin: "white", trim: "white", brace: "" });
   // The waiting room looks over the water.
-  const g = kit.facade({ on: "clapboard", paint: "white", trim: "brown", window: "sash", first: 3.4, foot: "boards", bays: 3, ground: "door" });
-  const v = y + deep + 21.4 + 5.3;
-  hall(kit, { at: [u + 0.3, v], size: [7.7, 10.6], high: 3.5, rise: 2, facade: { ...g, bays: 2 }, side: g, trim: "brown", skip: ["front"], over: 0.6 });
-  shelter(kit, [u + 4.15, v + 5.3], [u - 3.55, v + 5.3], { z: 3.3, out: 2, drop: 0.5, every: 2.6 });
-  cargo(kit, [u - 9, y + deep + 3, u - 5.5, y + deep + 18], 6);
+  const g = kit.facade({ on: "clapboard", paint: "white", trim: "brown", window: "sash", first: 3.4, foot: "boards", bays: 3, ground: "door" }), u = r - 4.2, v = v1 + 5.3;
+  hall(kit, { at: [u + 0.3, v], size: [7.7, 10.6], high: 2.9, rise: 1.6, facade: { ...g, bays: 2 }, side: g, trim: "brown", skip: ["front"], over: 0.6 });
+  shelter(kit, [u + 4.15, v + 5.3], [u - 3.55, v + 5.3], { z: 2.8, out: 2, drop: 0.5, every: 2.6 });
+  cargo(kit, [l - 5, v0 + 3, l - 2, v0 + 18], 6);
 });
 
 register("west-seattle-ferry", (kit, record, plan) => {
   // Koch: two gabled houses and between them a gable with a wide arch over the way to the boat.
+  // The gable of the south house to the bay is 8 m high on photograph CW.
   onDeck(kit);
   const { w, d } = plan.q, f = kit.facade({ on: "clapboard", paint: "pinkbrick", trim: "white", window: "sash", first: 3.6, foot: "boards", ground: "door", lit: 0.5 });
   const way = 5.4, mid = w * 0.02, n = [-w / 2, mid - way / 2], s = [mid + way / 2, w / 2], y = -d / 2;
-  for (const [[u0, u1], deep] of [[n, d], [s, d * 0.86]]) hall(kit, { at: [(u0 + u1) / 2, y + deep / 2], size: [u1 - u0, deep], high: 3.9, rise: 2.6, facade: { ...f, bays: 2 }, side: { ...f, bays: 3, ground: "same" }, trim: "white" });
+  for (const [[u0, u1], deep] of [[n, d], [s, d * 0.86]]) hall(kit, { at: [(u0 + u1) / 2, y + deep / 2], size: [u1 - u0, deep], high: 5.7, rise: 2.4, facade: { ...f, bays: 2 }, side: { ...f, bays: 3, ground: "same" }, trim: "white" });
   // The gate: a wall with an arch in front, a roof behind.
   const a = [mid - way / 2, y - 0.25], b = [mid + way / 2, y - 0.25], high = 4.3, rise = 2.9, r = 2.05, spring = 2.3, p = kit.onWall(a, b), depth = 8;
   for (const [k, o] of [[1, 0], [-1, -0.25]]) {
