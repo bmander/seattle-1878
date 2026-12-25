@@ -49,7 +49,9 @@ async function shot(q) {
     viewer.draw(pose, 0, false, null, null);
     for (let i = 0, calm = 0; i < 400 && calm < 4; i++) {
       streamer.update(pose);
-      calm = streamer.stats.waiting > 0 || viewer.later.ground.waiting > 0 ? 0 : calm + 1;
+      // Each frame draws at most one more of the cars and ships, and some of what is only seen from near.
+      viewer.draw(pose, 0, false, null, null);
+      calm = streamer.stats.waiting > 0 || viewer.later.ground.waiting > 0 || !viewer.later.settled(250) ? 0 : calm + 1;
       await new Promise((done) => setTimeout(done, 60));
     }
     // The fleet draws one new model for each frame. Here it draws them all at once.

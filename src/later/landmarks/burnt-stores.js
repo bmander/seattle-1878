@@ -54,7 +54,7 @@ register("golden-rule", (kit, record, plan) => {
 });
 
 register("schwabacher-mill", (kit, record, plan) => {
-  const ring = outline(plan), [a, b] = ring, l = span(a, b), low = 5.2, each = 4.6, top = low + 2 * each + 0.6;
+  const ring = outline(plan), [a, b] = ring, l = span(a, b), low = 5.3, each = 5.1, top = low + 2 * each + 0.6;
   const face = kit.facade({ on: "brick", paint: "brick", trim: "sandstone", window: "brickpair", lit: 0.3 });
   front(kit, a, b, { floors: [low, each, each + 0.6], face, piers: 0.85, out: 0.28, pier: "ashlar/sandstone", parts: [1, 1, 1, 1, 1].map(() => ({ wide: 1, up: ["lintel", "brick"], low: "shop" })), shop: { paint: "bottle", trim: "bottle" } });
   back(kit, ring, top, { storeys: 3, low, skip: [1] });
