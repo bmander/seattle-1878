@@ -82,6 +82,34 @@ def clear(x, y, h, wide):
     return h if k >= 1 else h*k if k > .25 else 0
 
 
+# The calendars of src/season.js, in its order.
+KINDS = 'maple', 'fruit', 'alder', 'brush'
+
+
+def sort(x, y, h):
+    """What a hand-planted hardwood is, by its height. The pictures do not tell."""
+    return 'brush' if h < 2.7 else 'fruit' if h < 7.5 else 'alder' if (x*.37+y*.11) % 1 < .4 else 'maple'
+
+
+def own(x, y, steps):
+    """The time that a plant keeps among those of its kind, in steps."""
+    return int(abs(x*3.71+y*1.93) % 1*steps)
+
+
+def look(crown, kind, x, y, many=False):
+    """The ao of a card of leaves: one of the eight crowns of the atlas, its calendar and its
+    own time. many is for trees of a hundred small cards, most of which go in winter."""
+    return crown % 8+8*KINDS.index(kind)+32*own(x, y, 4)+128*many
+
+
+def leaf(kind, x, y, rank):
+    """The same for a leaf without the atlas, as the leaf of face(). rank from 0 to 1 says
+    which leaves come first and fall last. The kind 'grass' is dry in summer, and 'twig'
+    shows when a maple is bare. See inLeaf() in src/season.js."""
+    code = {'grass': 5, 'twig': 6}.get(kind) or 1+KINDS.index(kind)
+    return code+16*own(x, y, 16), int(rank % 1*255)
+
+
 def fit(x, y, h, wide, foot):
     """The height that a tree may have here, 0 for none. wide is half the crown's width."""
     planted.append([round(float(v), 2) for v in (x, y, h, wide, foot)])

@@ -6,6 +6,7 @@ import { beam, headlamp } from "../../headlamp.js";
 import { grass } from "../../grass.js";
 import { light as hours } from "../../daylight.js";
 import { air, dusk } from "../../horizon.js";
+import { cardGLSL } from "../../season.js";
 import { M } from "./plan.js";
 import { P } from "./mesh.js";
 
@@ -292,12 +293,18 @@ varying vec3 at;
 varying vec2 uv2;
 varying float tint;
 varying float fir;
+varying vec2 plant;
 ${place}
 void main(){
  // A record says how high a plant was in its picture, and from 10 on how wide.
  bool told=sort.x>9.5;
  float kind=told?floor(sort.x)-10.:sort.x,crown=told?fract(sort.x)*40.:0.;
+ // The lower boughs of a garden tree.
+ bool skirt=kind>4.5;
+ if(skirt)kind=1.;
  fir=kind>1.5?1.:0.;
+ // The calendar that it keeps in season.js: of the shrubs, or by its height of the fruit trees.
+ plant=vec2(kind>.5&&!skirt?3.:root.w<6.5?1.:fract(root.x*.37)<.4?2.:0.,fract(abs(root.x*3.71+root.y*1.93)));
  vec2 v=normalize(vec2(cameraPosition.x,-cameraPosition.z)-root.xy+vec2(.0001));
  float grown=told?1.:mix(.45,1.,smoothstep(0.,6.,today-life.x)),h=root.w*grown;
  float wide=crown>.1?crown:h*(kind>1.5?.36+.2*sort.y:kind>.5?1.25:.82);
@@ -313,19 +320,26 @@ uniform sampler2D hardwood,pine;
 varying vec2 uv2;
 varying float tint;
 varying float fir;
-${light}
+varying vec2 plant;
+${light}${cardGLSL}
 void main(){
- vec4 leaves=fir>.5?texture2D(pine,uv2):texture2D(hardwood,uv2);
+ int kind=int(plant.x+.5);
+ float spray=1.;
+ vec4 leaves,time=vec4(1.,0.,0.,0.);
+ if(fir>.5)leaves=texture2D(pine,uv2);
+ else{time=phase(kind,plant.y);spray=cardLeaf(hardwood,uv2,time,plant.y,leaves);}
  if(leaves.a<.38)discard;
  if(fir>.5)leaves.r=.45+.3*uv2.y;
  float grit=noise(at.xy*4.+at.z*3.),clump=noise(at.xy*.96+at.z);
  vec3 green=mix(vec3(.015,.029,.032),vec3(.046,.048,.025),fract(tint*7.));
+ if(fir<.5)green=spray>1.5?BLOSSOM:leafColour(green,kind,plant.y,time,clump);
  vec3 col=vec3(.0025,.004,.0055)+green*1.28*pow(leaves.r,1.84)*(.21+.51*grit+.67*clump)*(.59+.64*uv2.y);
+ if(spray<.5)col=BARK*2.*(.45+.8*leaves.r+.4*grit);
  gl_FragColor=seen(col*.5,vec3(0.,0.,1.));
 }`;
 
 export function materials(world) {
-  const uniforms = { ...headlamp, ...hours, ...clearing, visibility: world.visibility, hardwood: world.hardwood, pine: world.pine };
+  const uniforms = { ...headlamp, ...hours, ...clearing, visibility: world.visibility, hardwood: world.hardwood, boughs: world.boughs, pine: world.pine };
   const make = (vertexShader, fragmentShader, more) => new T.ShaderMaterial({ uniforms, vertexShader, fragmentShader, side: T.DoubleSide, ...more });
   return {
     faces: make(facesVertex, facesFragment),

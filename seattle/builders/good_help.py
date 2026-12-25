@@ -485,7 +485,7 @@ class Parish:
                 a=i+j*pi/3
                 shade=R.randrange(8)
                 if r:self.t.face(53,*[self.xyz(x+s*r*cos(a),y+s*r*sin(a),z+d) for s,d in
-                                 [(-1,0),(1,0),(1,1.74*r),(-1,1.74*r)]],uv=True,ao=shade)
+                                 [(-1,0),(1,0),(1,1.74*r),(-1,1.74*r)]],uv=True,ao=trees.look(shade,'brush',x,y))
 
     def banks(self):
         # A wooded reach gives way to low vegetation on the tide flats.

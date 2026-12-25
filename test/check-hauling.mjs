@@ -162,7 +162,7 @@ await check("the horses set their hooves on the street", () => {
 // ----------------------------------------------------------------- On the seat
 
 const nodes = {}, node = () => {
-  const q = { hidden: true, textContent: "", title: "", children: [], append(...a) { q.children.push(...a); }, replaceChildren(...a) { q.children = a; }, setAttribute() {}, blur() {}, classList: { toggle() {}, add() {}, remove() {} }, style: { setProperty() {} }, dataset: {} };
+  const q = { hidden: true, textContent: "", title: "", children: [], append(...a) { q.children.push(...a); }, replaceChildren(...a) { q.children = a; }, setAttribute() {}, toggleAttribute() {}, blur() {}, classList: { toggle() {}, add() {}, remove() {} }, style: { setProperty() {} }, dataset: {} };
   Object.defineProperty(q, "firstChild", { get: () => q.children[0] });
   return q;
 };

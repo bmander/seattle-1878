@@ -15,7 +15,7 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   along the line, and `paint` can be grey.
 - `yards-pike.json`: the trees and the poles about Pike in photographs CI and CP, and the yard of
   Yesler's College in CO, with its bridge on the map of 1884.
-- `yards-brooklyn.json`: firs and stumps by the Latona Bridge in photograph DH.
+- `yards-brooklyn.json`: firs and stumps by the Latona Bridge in photograph DI.
 - `cleared.json`: how the forest went back. Besides `cleared` it has the kinds `forest`, `park`,
   `cemetery`, `orchard` and `water`. A `forest` still stood in December 1890, and its `gone` is
   open. `cover` is meadow, stumps, orchard or forest. Each `cleared` record is the ground opened

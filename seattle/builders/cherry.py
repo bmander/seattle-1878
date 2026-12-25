@@ -489,7 +489,8 @@ def build(t):
         q=grow(tip,phi,leaf.uniform(.06,.39),leaf.uniform(-.27,.32))
         rad=leaf.uniform(.094,.243)
         F(leaf.choice([37,38,40]),grow(q,phi,rad,-rad*.46),
-          grow(q,phi+2.09,rad,-rad*.48),grow(q,phi+4.19,rad,rad))
+          grow(q,phi+2.09,rad,-rad*.48),grow(q,phi+4.19,rad,rad),
+          leaf=trees.leaf("fruit",x,y,phi*.37+step*.29+k*.13))
  for x,y,h in [(-203,-493.5,5.45),(-204,-515.5,5.26),(-190,-516,6.85),(-155,-491,6.9),
                (-168,-490,7.3),(-132,-521,5.5),(-101.5,-494,6.1),(-100,-487,4.5),
                (-69,-486,8.1),(-54,-492,7.4),(-53,-521,6.9),(-17,-494,7.65),

@@ -148,12 +148,12 @@ footer {
 #hours,
 #days {
   display: grid;
-  grid-template-columns: auto 158px 1fr;
+  grid-template-columns: 158px 1fr;
   align-items: center;
   gap: 0 12px;
   height: 58px;
   margin-bottom: 11px;
-  padding: 0 24px 0 7px;
+  padding: 0 24px;
   background: var(--pan);
   border: 1px solid var(--border);
   border-radius: 30px;
@@ -161,15 +161,14 @@ footer {
 }
 /* The weeks of one house, over the line of the years. */
 #days {
-  height: 46px;
+  height: 50px;
   margin-bottom: 7px;
 }
 #days[hidden],
 .dated #days {
   display: none;
 }
-#days > div {
-  grid-column: 2;
+#days > :first-child {
   white-space: nowrap;
 }
 #days small {
@@ -182,14 +181,9 @@ footer {
   font-size: 13px;
   font-weight: 500;
 }
-#dayLine {
-  grid-column: 3;
-  width: 100%;
-  height: 26px;
-  margin: 0;
-  accent-color: var(--gold);
-  cursor: pointer;
-  touch-action: none;
+/* Without ticks above it. */
+#days .line {
+  top: -6px;
 }
 /* The hours of the day, between the two. */
 #hours {
@@ -245,30 +239,6 @@ footer {
 #rest:hover {
   background: #101720;
 }
-#play .halt,
-#hourPlay .halt,
-#dayPlay .halt,
-#dayPlay.running .go,
-#hourPlay.running .go,
-#play.running .go {
-  display: none;
-}
-#dayPlay.running .halt,
-#hourPlay.running .halt,
-#play.running .halt {
-  display: block;
-}
-#play,
-#hourPlay,
-#dayPlay {
-  border: 0;
-  background: transparent;
-}
-#play:hover,
-#hourPlay:hover,
-#dayPlay:hover {
-  color: var(--gold);
-}
 #date b {
   display: block;
   font: 19px/1.15 display, Georgia;
@@ -279,12 +249,13 @@ footer {
   color: var(--gold);
   font-size: 11px;
 }
-#years {
+/* A line of dates: the years, and the days of the house. */
+.line {
   position: relative;
   height: 100%;
   min-width: 0;
 }
-#year {
+.line input {
   position: absolute;
   z-index: 1;
   inset: 14px -8px auto;
@@ -297,11 +268,11 @@ footer {
   cursor: pointer;
   touch-action: none;
 }
-#year::-webkit-slider-runnable-track {
+.line input::-webkit-slider-runnable-track {
   height: 3px;
   background: linear-gradient(to right, var(--gold) var(--at), #63747f var(--at)) 8px 0 / calc(100% - 16px) no-repeat;
 }
-#year::-webkit-slider-thumb {
+.line input::-webkit-slider-thumb {
   appearance: none;
   width: 16px;
   height: 16px;
@@ -310,15 +281,15 @@ footer {
   background: var(--gold);
   box-shadow: 0 0 0 4px #ffda9020;
 }
-#year::-moz-range-track {
+.line input::-moz-range-track {
   height: 3px;
   background: #63747f;
 }
-#year::-moz-range-progress {
+.line input::-moz-range-progress {
   height: 3px;
   background: var(--gold);
 }
-#year::-moz-range-thumb {
+.line input::-moz-range-thumb {
   width: 16px;
   height: 16px;
   border: 0;
@@ -340,17 +311,17 @@ footer {
   height: 2px;
   background: #ffe9c640;
 }
-#events > * {
+.dots > * {
   position: absolute;
   top: 34px;
   transform: translateX(-50%);
   font: 11px/16px ui;
   color: #c4ccd2;
 }
-#events .decade {
+.dots .decade {
   opacity: 0.55;
 }
-#events button {
+.dots button {
   min-width: 0;
   min-height: 0;
   padding: 0 2px;
@@ -358,7 +329,7 @@ footer {
   border-radius: 4px;
   background: none;
 }
-#events button::before {
+.dots button::before {
   content: "";
   position: absolute;
   top: -9.5px;
@@ -367,8 +338,8 @@ footer {
   border-radius: 50%;
   background: #c4ccd2;
 }
-#events button:hover,
-#events [aria-current] {
+.dots button:hover,
+.dots [aria-current] {
   color: var(--gold);
 }
 /* Two events lie close together. One has its name above the line. */
@@ -482,7 +453,7 @@ a {
     bottom: max(12px, env(safe-area-inset-bottom));
   }
   #timeline {
-    grid-template-columns: auto 1fr;
+    grid-template: 42px 50px / 1fr;
     height: 92px;
     border-radius: 18px;
     padding: 0 6px 0 2px;
@@ -490,20 +461,16 @@ a {
   }
   #days {
     border-radius: 18px;
-    padding: 0 14px 0 2px;
-    grid-template-columns: auto 150px 1fr;
+    padding: 0 30px 0 16px;
+    grid-template-columns: 134px 1fr;
   }
   #hours {
-    grid-template-columns: auto 1fr;
+    grid-template: 38px auto / 1fr;
     height: auto;
     border-radius: 18px;
     padding: 0 6px 6px 2px;
   }
-  #hourPlay {
-    min-height: 38px;
-  }
   #skies {
-    grid-column: 1 / -1;
     height: 36px;
     margin-left: 4px;
   }
@@ -520,14 +487,14 @@ a {
     display: flex;
     align-items: baseline;
     gap: 10px;
+    margin-left: 14px;
   }
   #years {
-    grid-column: 1 / -1;
     height: 50px;
     margin: -6px 14px 0 18px;
   }
   /* Room for a finger. */
-  #events button {
+  .dots button {
     padding: 0 0 12px;
   }
   #events [data-event="koch"] span {
@@ -1551,7 +1518,7 @@ main:not(.overlooking) :is(#sheet, #sheetInk, #overlook) {
     height: 58px;
   }
   .dated :is(#hours, #timeline) {
-    grid-template-columns: auto 148px 1fr;
+    grid-template-columns: 148px 1fr;
     margin-bottom: 11px;
   }
 }

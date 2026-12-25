@@ -89,6 +89,7 @@
 "DD": {"there": ["PH0001", "PK0168", "PK0329", "PK0332", "PK0333"], "note": "Numbered by Ron Edge."},
 "DE": {"there": ["LE0009", "LE0010", "LE0011", "LE0012"], "note": "The four were modelled from this picture."},
 "DF": {"there": ["LE0013", "LE0014"], "not yet": ["S387"], "note": "Woods stand east of the building, where the row is later."},
-"DG": {"there": ["NS1111", "NS1012", "NS1115", "NS1116", "NS1117", "NS1118", "NS1119", "NS1120", "NS1121", "NS1122", "NS1123", "NS1124", "NS1125", "NS1126", "NS1127", "NS1128", "NS1129", "NS1130", "NS1131", "NS1132", "NS1133", "NS1134", "NS1135", "NS1136", "NS1137", "NS1138", "NS1139", "NS1140", "NS1141", "NS1142", "NS1143", "NS1144", "NS1145", "NS1146", "NS1147", "NS1148", "NS1149", "NS1150", "NS1151", "NS1152", "NS1153", "NS1154", "NS1155"], "note": "The houses were placed from this picture. It is later than the walk, so it does not say that they stood by 1893."},
-"DH": {"there": ["NS1002", "NS1111"], "not yet": ["NS1125"], "note": "The ground east of the hotel, where a house stands in DG, is open."}
+"DG": {"there": ["LW0036", "LW0037", "LW0064"], "not yet": ["NS0101"], "note": "The mills were modelled from this picture. The ground of the pump house is in view."},
+"DH": {"there": ["NS1111", "NS1012", "NS1115", "NS1116", "NS1117", "NS1118", "NS1119", "NS1120", "NS1121", "NS1122", "NS1123", "NS1124", "NS1125", "NS1126", "NS1127", "NS1128", "NS1129", "NS1130", "NS1131", "NS1132", "NS1133", "NS1134", "NS1135", "NS1136", "NS1137", "NS1138", "NS1139", "NS1140", "NS1141", "NS1142", "NS1143", "NS1144", "NS1145", "NS1146", "NS1147", "NS1148", "NS1149", "NS1150", "NS1151", "NS1152", "NS1153", "NS1154", "NS1155"], "note": "The houses were placed from this picture. It is later than the walk, so it does not say that they stood by 1893."},
+"DI": {"there": ["NS1002", "NS1111"], "not yet": ["NS1125"], "note": "The ground east of the hotel, where a house stands in DH, is open."}
 }

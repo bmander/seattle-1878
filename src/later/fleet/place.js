@@ -1,10 +1,10 @@
 // Where a thing of the fleet stands: from its record to a frame in the scene.
 // No drawing here, so that check-fleet.mjs can ask the same questions.
 export const TIDE = -54.65;
-// Level of the lakes above high tide, before the curve of the earth.
+// Level of the lakes above high tide. Their water bends with the earth, as the hills do. The sheet of the sea is flat.
 const LAKES = { union: 3.4, washington: 6.1 };
 const { atan2, cos, hypot, PI, sin } = Math;
-export const waterAt = (x, y, lake) => TIDE + (LAKES[lake] ?? 0) - (x * x + y * y) / 14700000;
+export const waterAt = (x, y, lake) => (lake in LAKES ? TIDE + LAKES[lake] - (x * x + y * y) / 14700000 : TIDE);
 
 // A line of points with the distance along it.
 export function along(line) {

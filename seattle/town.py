@@ -264,10 +264,10 @@ def chunk(x=0,y=0,l=0):
  global tile
  x,y=transform(x,y)
  tile=home if not l else f'{math.floor(x/S)}_{math.floor(y/S)}_{l}'
-def face(m,*pts,ao=26,uv=False):
+def face(m,*pts,ao=26,uv=False,leaf=(0,0)):
  a,b,_=bins[tile];i=len(a)
  for j,p in enumerate(pts):
-  u,v=([(0,0),(255,0),(255,255),(0,255)][j] if uv else (0,0))
+  u,v=([(0,0),(255,0),(255,255),(0,255)][j] if uv else leaf)
   a.append((*transform(p[0],p[1]),p[2],m+mask,*(p[3:] if len(p)>3 else (u,v,ao))))
  b.extend([i,i+1,i+2])
  if len(pts)==4:b.extend([i,i+2,i+3])

@@ -395,7 +395,12 @@ def build_place(t):
     def leaf(a):
      return (x+r*rng.uniform(.74,1.29)*cos(a),y+r*rng.uniform(.74,1.27)*sin(a),top+r*rng.uniform(-.32,.36))
     branch=rng.choice([37,38,40]),(x,y,top+.146*h),leaf(u0),leaf(u0+.86)
-    if plant:F(*branch)
+    if not plant:continue
+    F(*branch,leaf=trees.leaf('maple',a,b,j*.618+k*.37) if broad else (0,0))
+    # A bough to every spray, for the winter.
+    if broad:
+     for tip in branch[2:]:
+      F(39,(x-.05,y,top-.1*h),(x+.05,y,top-.1*h),tip,leaf=trees.leaf('twig',a,b,0))
  for j in range(120):
   X=rng.uniform(166,358);Y=rng.uniform(-856,-536)
   tree(*local(X,Y),rng.uniform(5,21),j%6==0)
