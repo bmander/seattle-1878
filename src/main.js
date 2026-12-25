@@ -18,7 +18,7 @@ import { BEFORE, FRONTAGE, millPhase, millSettings } from "./mill.js";
 import { monitor } from "./monitor.js";
 import { pacer, SHARES } from "./pace.js";
 import { createFirst } from "./first/index.js";
-import { heading } from "./survey/photoGeometry.js";
+import { heading, onward } from "./survey/photoGeometry.js";
 import { driving } from "./engines/driving.js";
 import { nearestCorner, region } from "./placeName.js";
 import { findPlace, landmarks, threshold } from "./places.js";
@@ -95,7 +95,7 @@ function flyTo(target, animate) {
   const from = viewer.camera;
   const distance = from.position.distanceTo(target);
   setFlight(animate && !reducedMotion.matches
-    ? { from: from.clone(), start: null, duration: 540 + Math.min(650, distance * 5), t: 0 }
+    ? { from: from.clone(), t: null, duration: 540 + Math.min(650, distance * 5) }
     : null);
 }
 function setZoom(value) {
@@ -221,8 +221,7 @@ function glide(distance) {
     flight = {
       hop: true,
       from: viewer.camera.clone(),
-      start: null,
-      t: 0,
+      t: null,
       duration: Math.min(480, 200 + 12 * distance),
       rise: Math.min(0.8, distance * 0.08),
     };
@@ -400,9 +399,8 @@ function frame(now) {
   // Render the landing frame before walking on.
   const travelling = !!flight;
   if(flight) {
-    flight.start ??= now;
-    flight.t = Math.min(1,(now-flight.start)/flight.duration);
-    if(flight.t>=1) setFlight(null);
+    // Without a graphics card every frame is late, and a flight goes by the clock.
+    if(onward(flight, gone * 1000, viewer.software ? Infinity : undefined)) setFlight(null);
     invalidate();
   }
   // Ease in log focal length so a wheel notch has the same relative

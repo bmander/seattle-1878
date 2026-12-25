@@ -78,6 +78,39 @@ for (const [year, phase] of [[WALK, 0], [1872.5, GABLES | LOWER], [1885, 0], [FI
 }
 
 {
+  // A ray finds the same in the pieces as in the whole mesh, also after the church and the
+  // mill have changed, and where the mesh has moved or has several materials.
+  const rand = randomSeries(11), caster = new T.Raycaster(), way = new T.Vector3(), { raycast } = T.Mesh.prototype;
+  let found = 0, slow = 0, fast = 0;
+  function same(mesh, from) {
+    caster.set(from, way.set(rand() - 0.5, 0.5 * rand() - 0.4, rand() - 0.5).normalize());
+    caster.near = 0.1, caster.far = 600;
+    const all = [], few = [], start = performance.now();
+    raycast.call(mesh, caster, all);
+    const middle = performance.now();
+    mesh.raycast(caster, few);
+    fast += performance.now() - middle, slow += middle - start;
+    const plain = (hits) => hits.map(({ distance, point, faceIndex, face, object, uv }) => [distance, point.toArray(), faceIndex, face.a, face.b, face.c, face.materialIndex, face.normal.toArray(), object === mesh, uv?.toArray()]);
+    assert.deepEqual(plain(few), plain(all));
+    found += all.length;
+  }
+  for (const [year, phase] of [[WALK, 0], [1872.5, GABLES | LOWER], [1885, 0]]) {
+    when.set(year), church(year), mill(phase);
+    for (let i = 0; i < 12; i++) same(base, at.set(-300 + 300 * rand(), -45 + 40 * rand(), 300 + 250 * rand()));
+  }
+  assert(found > 50, `${found} hits`);
+  assert(fast < slow / 3, `A click takes ${fast.toFixed(0)} ms in the pieces and ${slow.toFixed(0)} ms in the whole`);
+  const ball = new T.SphereGeometry(20, 150, 100), half = ball.index.count / 2;
+  ball.addGroup(0, half, 1), ball.addGroup(half, half - 300, 1);
+  const moved = new T.Mesh(ball, [new T.MeshBasicMaterial(), new T.MeshBasicMaterial({ side: T.DoubleSide })]);
+  moved.position.set(3, 4, 5), moved.rotation.y = 1, moved.updateMatrixWorld();
+  assert(split(moved, { owners: false, most: 500 }).length > 3);
+  found = 0;
+  for (let i = 0; i < 40; i++) same(moved, at.set(10 * rand(), 10 * rand(), 10 * rand()));
+  assert(found > 30, `${found} hits`);
+}
+
+{
   // Things that come and go, sorted for every year.
   const days = [1, 4, 2, 9, 5, 7, 0, 3];
   for (let year = 0; year < 10; year += 0.5) {

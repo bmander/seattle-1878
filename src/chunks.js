@@ -2,7 +2,7 @@
 // behind the eye is left out, and without the triangles of what does not stand at the
 // date. The whole mesh stays in the scene as it was, for picking, sounds, outlines and
 // all who change its corners or its index. It only is not drawn itself: its pieces hang
-// below it, share its corners and follow its changes.
+// below it, share its corners and follow its changes. A ray asks them where to look.
 import * as T from "three";
 import { lives } from "./lives.js";
 import { EVER, gliding } from "./sift.js";
@@ -56,7 +56,7 @@ export function squares(position, index, most = MOST) {
   return out;
 }
 
-const box = new T.Box3(), frustum = new T.Frustum(), both = new T.Matrix4(), corner = new T.Vector3();
+const box = new T.Box3(), frustum = new T.Frustum(), both = new T.Matrix4(), corner = new T.Vector3(), ray = new T.Ray();
 const nowhere = new T.Sphere(new T.Vector3(), -Infinity);
 // Leaves a mesh out of the next picture, but not from under the pointer.
 export const showing = (mesh, seen) => ((mesh.boundingSphere = seen ? undefined : nowhere), seen);
@@ -79,23 +79,59 @@ export function split(mesh, { owners = true, most } = {}) {
     // Whoever looks for what is under the pointer finds the whole mesh.
     m.raycast = () => {};
     mesh.add(m);
-    return { m, g, faces, index: -1, position: -1, ranges: "", from: EVER, to: -EVER };
+    return { m, g, faces, index: -1, position: -1, order: -1, ranges: "", from: EVER, to: -EVER };
   });
   mesh.boundingSphere = nowhere;
   geometry.addEventListener("dispose", () => pieces.forEach(({ g }) => g.dispose()));
-  // The parts of the index that are drawn, as [start, end] in triangles.
+  // The parts of the index that are drawn, as [start, end] in triangles, and the material of each.
   const ranges = () => {
     const { start, count } = geometry.drawRange, end = Math.min(source.count, start + count);
-    if (!Array.isArray(mesh.material)) return [[start / 3, end / 3]];
-    return geometry.groups.map((q) => [Math.max(start, q.start) / 3, Math.min(end, q.start + q.count) / 3]).filter(([a, b]) => b > a);
+    if (!Array.isArray(mesh.material)) return [[start / 3, end / 3, 0]];
+    return geometry.groups.map((q) => [Math.max(start, q.start) / 3, Math.min(end, q.start + q.count) / 3, q.materialIndex]).filter(([a, b]) => b > a);
   };
   function bound(piece) {
+    // The church changes its corners by its index alone.
+    if (piece.position === position.version && piece.order === source.version) return;
     box.makeEmpty();
     for (const f of piece.faces) for (let k = 3 * f; k < 3 * f + 3; k++) box.expandByPoint(corner.fromBufferAttribute(position, source.array[k]));
     piece.g.boundingBox.copy(box);
     box.getBoundingSphere(piece.g.boundingSphere);
     piece.position = position.version;
+    piece.order = source.version;
   }
+  // Finds just what a ray finds in the whole mesh, in the same order, but looks only at the
+  // pieces that it meets. The base has more than a million triangles.
+  const few = new T.Mesh(new T.BufferGeometry());
+  few.matrixAutoUpdate = few.matrixWorldAutoUpdate = false;
+  few.geometry.boundingSphere = new T.Sphere(new T.Vector3(), Infinity);
+  mesh.raycast = (caster, hits) => {
+    ray.copy(caster.ray).applyMatrix4(both.copy(mesh.matrixWorld).invert());
+    const met = pieces.filter((piece) => {
+      bound(piece);
+      // A flat piece must not be missed by a rounding.
+      return ray.intersectsBox(box.copy(piece.g.boundingBox).expandByScalar(0.01));
+    });
+    if (!met.length) return;
+    few.matrixWorld.copy(mesh.matrixWorld);
+    for (const [name, attribute] of Object.entries(geometry.attributes)) few.geometry.setAttribute(name, attribute);
+    const most = met.reduce((sum, { faces }) => sum + faces.length, 0), many = Array.isArray(mesh.material);
+    for (const [a, b, look] of ranges()) {
+      const list = new Uint32Array(most), found = [];
+      let n = 0;
+      for (const { faces } of met) for (const f of faces) if (f >= a && f < b) list[n++] = f;
+      const faces = list.subarray(0, n).sort(), index = new Uint32Array(3 * n);
+      for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) index[3 * i + k] = source.array[3 * faces[i] + k];
+      few.geometry.setIndex(new T.BufferAttribute(index, 1));
+      few.material = many ? mesh.material[look] : mesh.material;
+      few.raycast(caster, found);
+      for (const hit of found) {
+        hit.faceIndex = faces[hit.faceIndex];
+        hit.object = mesh;
+        if (many) hit.face.materialIndex = look;
+        hits.push(hit);
+      }
+    }
+  };
   // Fills the index of a piece: what is drawn and stands, then what is drawn and does not.
   // As sift(), but in one go. It runs while one turns, and with sift() it takes twice as long.
   function fill(piece, year, spans, key) {
@@ -129,7 +165,7 @@ export function split(mesh, { owners = true, most } = {}) {
   mesh.userData.cull = (frustum) => {
     const year = Math.fround(when.now), spans = ranges(), key = spans.join();
     for (const piece of pieces) {
-      if (piece.position !== position.version) bound(piece);
+      bound(piece);
       if (!(piece.m.visible = frustum.intersectsBox(piece.g.boundingBox))) continue;
       const changed = piece.index !== source.version || piece.ranges !== key, other = !(year >= piece.from && year < piece.to);
       if (changed || (other && !gliding())) fill(piece, year, spans, key);
