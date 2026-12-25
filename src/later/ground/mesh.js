@@ -100,7 +100,7 @@ function* poles(plan) {
     // Poles that a photograph shows, one at each point of the line, each with its height.
     way.record.line.forEach(([x, y], i, line) => {
       const [a, b] = line[max(0, i - 1)], [c, d] = line[min(line.length - 1, i + 1)], l = hypot(c - a, d - b);
-      out.push({ x, y, u: (c - a) / l, v: (d - b) / l, z: plan.ground.bottom(x, y), start: way.start, end: way.end, arms: way.record.arms ?? 0, first: 1883, kind: "own", high: way.record.high[i], last: i && way.record.arms ? out.at(-1) : null });
+      out.push({ x, y, u: (c - a) / l, v: (d - b) / l, z: plan.foot(x, y, max(way.start, FROM) + 0.01), start: way.start, end: way.end, arms: way.record.arms ?? 0, first: 1883, kind: "own", high: way.record.high[i], last: i && way.record.arms ? out.at(-1) : null });
     });
   } else if (way.record.kind === "pole line") row(way, 0, 42, way.start, way.start, way.end, way.record.arms ?? 2, "own");
   return out;

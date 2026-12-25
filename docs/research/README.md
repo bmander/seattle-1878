@@ -13,6 +13,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [Who lived at 124 Stewart?](stewart-124.md)
 - [The coal wharf at Pike Street](pike-coal-wharf.md)
 - [Inside the Hotel Denny](hotel-denny.md)
+- [The hollow below the Denny Hotel, about 1892](denny-swale-1892.md)
 
 ## The university and Union Street
 
@@ -110,6 +111,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The wharves south of Yesler’s](southern-wharves.md)
 - [The south end from the coal wharf and the Occidental Hotel](south-end-views.md)
 - [Beacon Hill · looking across the southern flats](beacon-hill.md)
+- [Beacon Hill · the panorama of 1885](beacon-panorama.md)
 
 ## The whole town
 
@@ -123,6 +125,7 @@ These have no chapter in the walk, which opens them only beside the buildings of
 
 - [The Central School of 1883](central-school-1883.md)
 - [Columbia Street from the Hinckley Block, 1890](columbia-street-1890.md)
+- [The new docks and the rebuilt town, 1890](new-docks-1890.md)
 - [The streets below the court house, 1891](court-house-view.md)
 - [The Coppins Water Works and the view from its tower](coppins-water-works.md)
 - [The Yesler-Leary Building](yesler-leary.md)

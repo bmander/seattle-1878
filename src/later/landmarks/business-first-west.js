@@ -6,8 +6,11 @@
 // Footprints and storeys are those of the Sanborn map of 1893. The fronts follow Warner's
 // photographs, among them two taken from close by with a long plate. The heights are
 // measured on those photographs against the widths on the map, and may be off by a metre.
+// The backs to Post Street follow photograph CW of 1890 (docs/research/new-docks-1890.md),
+// which also gives the heights of the cornices, "tall" in the records.
 import { register } from "./index.js";
-import { arch, ball, capital, corners, course, front, open, panels, plainWalls, ring, roofs, shop, slab, slab4, urn } from "./business-kit.js";
+import { arch, ball, capital, corners, course, front, open, panels, plainWalls, readWall, ring, roofs, shop, slab, slab4, urn } from "./business-kit.js";
+import { painted } from "./works-parts.js";
 
 const BRICK = "brick/brick", PINK = "brick/pinkbrick", STONE = "rustic/sandstone", GRANITE = "rustic/granite", TILE = "plain/terracotta", SMOOTH = "plain/sandstone";
 const spot = (e, x, o = 0) => e.p(x, 0, o).slice(0, 2);
@@ -21,7 +24,9 @@ register("safe-deposit-building", (kit, record, plan) => {
   const four = open({ n: 4, wide: 0.82, low: 0.35, top: 0.35, deep: 0.35, panes: [2, 2], trim: "brown", lit: 0.45 });
   const inside = kit.facade({ on: "glass", paint: "bottle", trim: "brown", bays: 5, storeys: 2, window: "none", lit: 0.8 });
   const f = front(kit, a, b, { z, skin: BRICK, base: GRANITE, cols: [[0.95, { skin: GRANITE }], [w - 1.9, open({ metres: w - 2.6, low: 0, top: 1.75, head: "round", deep: 1.1, skin: GRANITE, inside })], [0.95, { skin: GRANITE }]].map((q, i) => i === 1 ? [...q, four, four, four, four, four] : q) });
-  plainWalls(kit, path, [[1, 7], [2, 3], [3, 7]], z[6], { storeys: 7, first: 5, skin: PINK });
+  plainWalls(kit, path, [[1, 7], [3, 7]], z[6], { storeys: 7, first: 5, skin: PINK });
+  readWall(kit, c, d, z[6], { top, skin: PINK, cols: [[3.7, 1.7, 2], [-1.6, -3.6, 2]], rows: [[11.3, 14.1], [16.2, 18.6], [20.2, 22.5], [24, 26.3], [27.6, 30], [31.2, 33.3]] });
+  { const p = kit.onWall(c, d); for (const x of [0.3, u - 1.3, u + 1.2, w - 0.3]) kit.bar(p, x - 0.3, x + 0.3, 0, z[6], 0.22, PINK); }
   roofs(kit, path, z[6], top - z[6], { skin: BRICK, chimneys: [[-u + 0.6, 3], [u - 0.6, 9]], lights: [[0, 3, 2, 6]] });
   // Bare brick over the neighbours, with the painted boards that made it a landmark.
   kit.letters("MERCHANTS NATIONAL BANK.", kit.onWall(d, a)(5, 0, 0).slice(0, 2), a, top - 2, 1.6, { ink: "white", board: "black", out: 0.06, font: 1, fill: 0.96 });
@@ -67,7 +72,8 @@ register("gordon-hardware", (kit, record, plan) => {
   const one = (n) => open({ n, wide: n > 1 ? 0.74 : 0.7, low: 1, top: 0.75, head: "low", ring: SMOOTH, thick: 0.18, key: SMOOTH, deep: 0.25, trim: "white", lit: 0.25 });
   const row = (n) => [one(n), one(n), one(n), { ...one(n), top: 1.1 }];
   const f = front(kit, a, b, { z, skin: BRICK, cols: [[[0.4, 0.1]], [2, shop({ trim: "maroon" }), ...row(1)], [[0.4, 0.1]], [3.5, shop({ trim: "maroon", door: 0 }), ...row(2)], [[0.4, 0.1]], [2, shop({ trim: "maroon" }), ...row(1)], [[0.4, 0.1]]] });
-  plainWalls(kit, path, [[1, 0], [2, 3], [3, 4]], z[5], { storeys: 5, first: 5.4 });
+  plainWalls(kit, path, [[1, 0], [3, 4]], z[5], { storeys: 5, first: 5.4 });
+  readWall(kit, c, d, z[5], { top, skin: PINK, cols: [[3.1, 1.7], [0.5, -0.8], [-2, -3.3]], rows: [[8.1, 10.4], [12, 14.5], [16.4, 18.4], [20.5, 22.4], [24.1, 26]] });
   roofs(kit, path, z[5], top - z[5], { chimneys: [[-u + 0.6, 4]], lights: [[0, 3, 2, 6]] });
   kit.bar(f.p, 0, w, 5, 5.35, 0.35, "plain/maroon");
   kit.cornice([a, b], z[5] - 0.2, { high: 1.3, out: 0.45, skin: SMOOTH, style: "dentil", closed: false });
@@ -89,7 +95,8 @@ register("kline-rosenberg", (kit, record, plan) => {
   const [u, v, path] = setup(plan), [a, b, c, d] = path, w = 2 * u, IRON = "castiron/buff";
   const z = [0, 3.9, 6.9, 10.5, 13.6], top = 14.4, more = { trim: "brown", deep: 0.3, low: 0.5, top: 0.6 };
   const f = front(kit, a, b, { z, skin: IRON, cols: [[0.4], ...[0, 1].flatMap(() => [[4.2, shop({ trim: "olive" }), open({ n: 2, wide: 0.84, ...more }), arch({ n: 2, wide: 0.8, ...more, ring: "plain/buff", thick: 0.16, panes: [1, 2] }), open({ n: 4, wide: 0.7, ...more, head: "round", ring: "plain/buff", thick: 0.14 })], [0.4]])] });
-  plainWalls(kit, path, [[1, 0], [2, 3], [3, 0]], z[4], { storeys: 4, first: 3.9 });
+  plainWalls(kit, path, [[1, 0], [3, 0]], z[4], { storeys: 4, first: 3.9 });
+  readWall(kit, c, d, z[4], { top, skin: PINK, cols: [[3.2, 1.6, 2], [0.7, -0.9, 2], [-1.8, -3.4, 2]], rows: [[7.4, 9.9], [11.2, 14], [15.3, 17.9], [19.1, 21.6]] });
   roofs(kit, path, z[4], top - z[4], { chimneys: [[-u + 0.6, 4]], lights: [[0, 2, 2, 5]] });
   for (const y of z.slice(1, 4)) kit.cornice([a, b], y - 0.45, { high: 0.55, out: 0.3, skin: "plain/buff", style: "dentil", closed: false });
   kit.cornice([a, b], z[4] - 0.1, { high: 0.9, out: 0.5, skin: "plain/buff", style: "bracket", every: 0.6, closed: false });
@@ -106,7 +113,9 @@ register("washington-building", (kit, record, plan) => {
   const slim = [open({ wide: 0.62, low: 0.7, top: 0.9, ...{ deep: 0.4 } }), open({ n: 3, wide: 0.64, ...more }), open({ n: 3, wide: 0.64, ...more }), open({ n: 3, wide: 0.64, ...more, head: "round", ring: TILE, thick: 0.2 }), open({ n: 3, wide: 0.64, ...more }), open({ n: 3, wide: 0.64, ...more })];
   slim[0] = arch({ wide: 0.62, low: 0, top: 0.9, deep: 1.5, panes: [2, 2], lit: 1, skin: STONE, ring: SMOOTH, thick: 0.6, proud: 0.16 });
   const f = front(kit, a, b, { z, skin: BRICK, cols: [[[0.9, 0.18]], [4.2, ...wide(shop({ trim: "maroon" }))], [[0.5, 0.1]], [4, ...slim], [[0.5, 0.1]], [4.2, ...wide(shop({ trim: "maroon" }))], [[0.9, 0.18]]] });
-  plainWalls(kit, path, [[1, 3], [2, 5], [3, 0]], z[6], { storeys: 6, first: 5 });
+  plainWalls(kit, path, [[1, 3], [3, 0]], z[6], { storeys: 6, first: 5 });
+  readWall(kit, c, d, z[6], { top, skin: PINK, cols: [[6.3, 4.1, 2], [3, 0.9, 2], [-0.9, -3, 2], [-4.2, -6.3, 2]], rows: [[7, 10.4], [11.9, 14.4], [16.2, 18.6], [20.1, 22.5], [23.9, 26.3], [27.4, 29.6]] });
+  { const p = kit.onWall(c, d); for (const x of [0.35, u, w - 0.35]) kit.bar(p, x - 0.3, x + 0.3, 0, z[6], 0.2, PINK); }
   roofs(kit, path, z[6], top - z[6], { chimneys: [[u - 0.6, 4], [-u + 0.6, 9]], lights: [[0, 3, 3, 6]], hut: [3, 9] });
   course(kit, [a, b], 4.55, 0.42, 0.32, TILE);
   course(kit, [a, b], z[4] + 0.05, 0.25, 0.25, TILE);
@@ -128,7 +137,9 @@ register("union-block", (kit, record, plan) => {
   const flat = open({ wide: 0.62, low: 0.85, top: 0.85, ...more, panes: [2, 2] }), tall = open({ n: 3, wide: 0.52, low: 0.6, top: 0.95, head: "round", ring: SMOOTH, thick: 0.16, skin: PALE, ...more }), low3 = { ...tall, head: "flat", ring: undefined };
   const one = { ...tall, n: 1, wide: 0.5 }, store = shop({ trim: "brown" });
   const f = front(kit, a, b, { z, skin: BRICK, cols: [[0.6], [3.6, store, flat, flat, flat], [0.6], [3.6, store, flat, flat, flat], [0.6], [6.4, store, low3, tall, tall], [0.6, null, { skin: PALE }, { skin: PALE }, { skin: PALE }], [2.2, open({ wide: 0.62, low: 0.05, top: 0.9, deep: 1.4, panes: [2, 2], lit: 1 }), one, one, one], [0.6, null, { skin: PALE }, { skin: PALE }, { skin: PALE }], [6.4, store, low3, tall, tall], [0.6, null, { skin: PALE }, { skin: PALE }, { skin: PALE }]] });
-  plainWalls(kit, path, [[1, 0], [2, 7], [3, 0]], z[4], { storeys: 4, first: 5 });
+  plainWalls(kit, path, [[1, 0], [3, 0]], z[4], { storeys: 4, first: 5 });
+  readWall(kit, c, d, z[4], { top, skin: PINK, cols: [[12.4, 11.3], [10, 8.9], [7.5, 6.4], [5.1, 4], [1.4, 0.3], [-1.1, -2.2], [-3.5, -4.6], [-6.4, -7.5], [-8.6, -9.7], [-10.8, -11.9]], rows: [[7.5, 9.8], [11.3, 13.6], [15, 17.4], [18.8, 20.8]] });
+  painted(kit, "CITY OF PARIS", [u - 0.8, v + 0.03], [2.6, v + 0.03], z[4] - 0.35, 1.05);
   roofs(kit, path, z[4], top - z[4], { chimneys: [[-u + 0.6, 3], [u - 0.6, 6], [0, v - 0.6]], lights: [[-7, 2, 2.4, 5], [5, 2, 2.4, 5]], hut: [0, 8] });
   course(kit, [a, b], 4.55, 0.42, 0.32, "plain/brown");
   for (const y of [z[2], z[3]]) course(kit, [a, b], y + 0.02, 0.24, 0.2, SMOOTH);
@@ -169,7 +180,9 @@ register("toklas-singerman", (kit, record, plan) => {
   const f = front(kit, a, b, { z, skin: BRICK, cols: [[0.8], ...[0, 1, 2].flatMap(() => [[6.6, ...four(shop({ trim: "black", lit: 0.95 }))], [0.9]])] });
   const lunette = arch({ wide: 0.42, low: 2.6, top: 1.3, ring: SMOOTH, thick: 0.35, deep: 0.3 });
   const g = front(kit, b, c, { z, skin: BRICK, cols: [[0.7], [4, ...pair(shop({ trim: "black", lit: 0.95 }))], [0.8], ...[0, 1, 2].flatMap((i) => [[4.6, ...pair(lunette, i === 1 ? 4 : 2)], [0.8]]), [6, ...pair({ ...lunette, n: 2 }, 3)], [0.7]] });
-  plainWalls(kit, path, [[2, 6], [3, 0]], z[4], { storeys: 4, first: 5.5 });
+  plainWalls(kit, path, [[3, 0]], z[4], { storeys: 4, first: 5.5 });
+  readWall(kit, c, d, z[4], { top, skin: "brick/buff", cols: [[6.6, 5.2, 2], [3.7, 2.4, 2], [1.4, 0.1, 2], [-1.2, -2.5, 2], [-4, -5.4, 2], [-6.6, -7.8, 2], [-9.1, -10.4, 2]], rows: [[7.6, 10.4], [12, 14.9], [16.6, 19.4], [21.2, 23.6]] });
+  kit.fine(() => kit.bar(kit.onWall(c, d), 3.4, 3.55, 0, z[4], 0.12, "plain/black"));
   roofs(kit, path, z[4], top - z[4], { chimneys: [[-u + 0.6, 4], [3, v - 0.6]], lights: [[-3, 2, 4, 8]], hut: [6, 8] });
   const line = [a, b, c];
   course(kit, [a, b], 4.95, 0.55, 0.35, "plain/black");

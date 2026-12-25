@@ -61,8 +61,8 @@ CORNERS = [
     ('1108 Howell', 'south west', 705.4, 678.1, -13, 437),
     ('1108 Howell', 'south east', 709.8, 677.8, -13, 457),
     ('1112 Howell', 'south west', 724.6, 683.7, -13, 525),
-    ('1809 Fairview', 'south west', 741.2, 708.3, -13, 568.5),
-    ('1809 Fairview', 'south east', 748.6, 710.4, -13, 600),
+    ('1809 Minor', 'south west', 741.2, 708.3, -13, 568.5),
+    ('1809 Minor', 'south east', 748.6, 710.4, -13, 600),
     ('1200 Howell', 'south west', 777.9, 697.6, -13, 747),
     ('1200 Howell', 'south east', 785.5, 699.9, -13, 775.7),
     ('1200 Howell', 'north west', 773.9, 711, -13, 704.6),
@@ -72,7 +72,7 @@ CORNERS = [
 ]
 HELD = {('1504 Terry', 'south east'), ('1006 Pike', 'bay, south east'), ('1012 Pike', 'north west'), ('1011 Pike', 'wing, north west'), ('1521 Boren', 'wing, south west'),
         ('1022 Pine', 'south east'), ('1012 Pine', 'south west'), ('Pavilion', 'north west'), ('1010 Howell', 'north west'), ('1200 Howell', 'north west'), ('German church', 'south east')}
-FARTHER = {'Pavilion', '1010 Howell', '1108 Howell', '1112 Howell', '1809 Fairview', '1200 Howell', 'German church', 'Pontius mansion'}
+FARTHER = {'Pavilion', '1010 Howell', '1108 Howell', '1112 Howell', '1809 Minor', '1200 Howell', 'German church', 'Pontius mansion'}
 STRAY, FAR, ACROSS = .35, 2.2, .7
 # The south edge of a deck: north, height at one east and at another, and where it is in the scan.
 # The heights are those printed at the crossings.
