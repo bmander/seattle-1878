@@ -1,4 +1,5 @@
 import { walkFov } from "./viewHash.js";
+import { places } from "./repack.js";
 import { photoLens, travel } from "./survey/photoGeometry.js";
 import { roadStrips } from "./roads.js";
 import { streetField } from "./streetField.js";
@@ -37,21 +38,24 @@ function batch(pos, attrs, indices, material, owners) {
 // before. Those of the campus come from the index, as runs.
 export function decode(bytes, meta, scene, material, runs = {}) {
   let offset = bytes.indexOf(10) + 1;
-  for (const { origin, step, count: n, indices: k, name, owners } of meta.parts) {
+  for (const part of meta.parts) {
+    const { origin, step, count: n, indices: k, name, owners } = part, packed = part.fresh === undefined ? null : places(bytes, offset, part);
+    // The rest of a corner lies behind its place, which takes six bytes unless it is packed.
+    const looks = offset + (packed?.size ?? 6 * n);
     const pos = new Float32Array(3 * n),
       attrs = new Uint8Array(4 * n),
       idx = new Uint32Array(k);
     for (let i = 0; i < n; i++) {
       for (let j = 0; j < 3; j++) {
         const u = offset + 2 * j * n + i;
-        pos[i * 3 + j] = origin[j] + (bytes[u] + 256 * bytes[u + n]) * step[j];
+        pos[i * 3 + j] = origin[j] + (packed ? packed.q[i * 3 + j] : bytes[u] + 256 * bytes[u + n]) * step[j];
       }
       const a = pos[i * 3 + 1];
       pos[i * 3 + 1] = pos[i * 3 + 2];
       pos[i * 3 + 2] = -a;
-      for (let j = 0; j < 4; j++) attrs[i * 4 + j] = bytes[offset + (6 + j) * n + i];
+      for (let j = 0; j < 4; j++) attrs[i * 4 + j] = bytes[looks + j * n + i];
     }
-    offset += n * 10;
+    offset = looks + 4 * n;
     let index = 0;
     for (let i = 0; i < k; i++) {
       const j = offset + i;

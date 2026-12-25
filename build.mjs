@@ -24,6 +24,7 @@ import { pack as packGround } from "./src/later/ground/bake.js";
 import { bakeFirst } from "./src/first/bake.js";
 import { gather, landmarks, modelNames, packed } from "./src/later/bundle.mjs";
 import { address } from "./src/bytes.js";
+import { pack as packMeshes, packHill } from "./src/repack.js";
 import { FIRST, MILLED } from "./src/years.js";
 import { tilesFrom } from "./src/city.js";
 import { EXTRAS, FIRST_FILES, LATER_FILES, PICTURES, gablesOf, streetFile, streetsFrom, tileFile } from "./src/files.js";
@@ -57,7 +58,7 @@ function page(source, name, slot, data) {
 // Name a script by its contents, so a cached copy never outlives a release.
 const versioned = (name) =>
   name + "?v=" + createHash("sha256").update(read(dir + name)).digest("hex").slice(0, 10);
-for (const f of ["grounds.bin", "roads.jpg"]) copy("public/" + f, dir + f);
+copy("public/roads.jpg", dir + "roads.jpg");
 for (const [font, weight, file] of [
   ["source-serif-4", 400, "serif"],
   ["manrope", 600, "sans"],
@@ -127,6 +128,24 @@ await build({ entryPoints: ["src/later/gallery.js"], bundle: true, minify: true,
 write(dir + "later.html", read("src/later.html", "utf8").replace("/*APP*/", () => versioned("gallery.js")));
 for (const folder of ["books", "sound", "coast", "survey", "distance"])
   cpSync("public/" + folder, dir + folder, { recursive: true });
+// The meshes of 1878 packed closer, see repack.js. Kept in build/ like the streets below.
+{
+  const meshes = ["grounds.bin", "distance/beacon.gz", ...readdirSync("public/coast").filter((f) => f.endsWith(".bin")).map((f) => "coast/" + f)], key = createHash("sha256").update(read("src/repack.js"));
+  for (const file of meshes) key.update(file).update(read("public/" + file));
+  const name = "build/meshes/" + key.digest("hex").slice(0, 10);
+  if (!existsSync(name + "/ready")) {
+    console.log("Packing the meshes of 1878…");
+    for (const folder of ["coast", "distance"]) mkdir(`${name}/${folder}`, { recursive: true });
+    const shrink = promisify(gzip), one = async (file) => {
+      const data = read("public/" + file), whole = new Uint8Array(data[0] === 31 ? gunzipSync(data) : data);
+      write(`${name}/${file}`, await shrink((file === "distance/beacon.gz" ? packHill : packMeshes)(whole), { level: 9 }));
+    };
+    // Few at a time, for each is large when unpacked.
+    for (let i = 0; i < meshes.length; i += 8) await Promise.all(meshes.slice(i, i + 8).map(one));
+    write(name + "/ready", "");
+  }
+  for (const file of meshes) copy(`${name}/${file}`, dir + file);
+}
 cpSync("data/later/fleet.json", dir + "later/fleet.json");
 // The street cars, and the tracks that their lines are strung from.
 cpSync("data/later/streetcars.json", dir + "later/streetcars.json");

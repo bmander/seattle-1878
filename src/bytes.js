@@ -3,7 +3,7 @@ import { gunzipSync } from "fflate";
 // Where a file of the walk is. The version keeps an old copy from being used after a change.
 export function address(url) {
   const version =
-    url === "grounds.bin" ? "third2" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "yard1" : "";
+    url === "grounds.bin" ? "third3" : (url.startsWith("coast/") || url==="distance/beacon.gz") ? "yard2" : "";
   return version ? url + "?v=" + version : url;
 }
 // A file of the walk, unpacked. Some servers have already unpacked it.
