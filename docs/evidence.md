@@ -26,7 +26,7 @@ The snapshot in public/survey/controls.json records station IDs, date windows, p
 | R · The January snowfall | 10 January 1880 | 10 | 2.36 px | Snow outlines the grade at the cross streets and the planted margins. |
 | S · Peterson, Columbia hillside | summer of 1878, survey 1880–81 | 18 | 1.57 px | The church, the gable of 325 Columbia and the houses to the north tie together the two panoramas S and F. |
 | T · Across the bay, First Hill | 1880 or later | 16 | 1.34 px | The cupola, cross gable, bay-window house and the Terry house are visible from the water. |
-| U · Judkins panorama | 1884–88 | 43 | 2.43 px | Later view south over Third and the campus. Rainier was hand-drawn onto the negative. |
+| U · Judkins panorama | 1884 | 43 | 2.43 px | Later view south over Third and the campus. Rainier was hand-drawn onto the negative. |
 | V · Pike valley, university | 1877–81 | 21 | 1.68 px | Station 2874, left half. |
 | W · Pike valley, Elliott Bay | 1877–81 | 18 | 2.72 px | Same camera position looking west of Second. |
 | X · Across the clearing | 1871–81 | 17 | 0.93 px | Gables and the picture shed below the camera. |
