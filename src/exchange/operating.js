@@ -1,6 +1,8 @@
 import * as T from "three";
-import { beckon, code, crewWord, gaugeRow, hands, make, panelRows } from "../machinery/hands.js";
+import { gaugeRow, hands, make, panelRows, partOf } from "../machinery/hands.js";
 import { closeManual, openBook } from "../machinery/manual.js";
+import { byKey, clearPanel, crew, elsewhere, folding, keyboard, offers, tool } from "../machinery/post.js";
+import { lookRound } from "../machinery/seat.js";
 import { landing } from "../hop.js";
 import { clamp, wrap } from "../maths.js";
 import { spare } from "../spare.js";
@@ -33,7 +35,8 @@ const operator = () => (when.now < 1885 ? "Miss Harriett Hanson is remembered as
 export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound, api }) {
   const exchange = new Exchange(), voices = exchangeSounds(sound), floors = exchangeFloors(pose, { stands });
   let model = null, front = null, at = null, inputs = new Map(), held = new Set(), lean = [0, 0];
-  let notice = null, clock = 0, tick = 0, called = 0, shown = 0, near = false, open = true, jack = null;
+  const calls = offers(() => clock), fold = folding();
+  let clock = 0, tick = 0, shown = 0, near = false, jack = null;
   const state = { point: null, hand: null, lift: 0, crank: 0 }; // what the model shows of the hands
 
   // The room is made ahead while the eye rests not far away, with its shaders.
@@ -71,7 +74,7 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
     put(place.at, place.look);
     panel();
     document.querySelector("main").classList.add("aboard");
-    beckon(offer, "");
+    calls.end();
     if (place === shelf) return say("Four books of the time, as they were scanned. Take one. (1 to 4)", 7);
     exchange.next = min(exchange.next, 2.5);
     say(`${operator()} Watch, or touch anything, and the board is yours. How to work it is in the book. (U)`, 9);
@@ -88,29 +91,27 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
     grips.let();
     closeScan();
     closeManual();
-    document.querySelector("main").classList.remove("aboard");
-    $("cab").hidden = true;
-    notice = null;
-    crewWord(say, "");
+    clearPanel();
+    hush();
     if (stands() && was === chair) put(UP);
     api.zoom(1);
     api.forget("station");
     api.changed();
-    if (!quiet) called = clock + 1.5;
+    if (!quiet) calls.wait(1.5);
   }
 
   // --- The panel. ---
   function panel() {
     const box = $("cab");
     box.hidden = false;
-    box.classList.toggle("folded", !open);
+    const folder = fold.button(box);
     if (at === shelf) {
       inputs = new Map();
       jack = null;
       const row = make("div", { className: "switches" });
-      scans.forEach((b, i) => row.append(make("button", { title: thing("scan-" + b.id).does, onclick: () => leaf(b) }, make("span", { textContent: `${b.title}, ${b.year.split(", ").at(-1)}` }), make("kbd", { textContent: i + 1 }))));
+      scans.forEach((b, i) => row.append(tool(`${b.title}, ${b.year.split(", ").at(-1)}`, i + 1, () => leaf(b), { title: thing("scan-" + b.id).does })));
       box.replaceChildren(make("div", { className: "cabHead" }, make("strong", { textContent: "The bookshelf" }), make("div", { className: "gauges" }), make("div", { className: "cabTools" },
-        make("button", { title: "Sit down at the board.", onclick: change }, make("span", { textContent: "To the board" }), make("kbd", { textContent: plain.shelf.keys[0] })), make("button", { title: "Go on through the room.", onclick: () => leave() }, make("span", { textContent: "Step away" }), make("kbd", { textContent: "E" })))), make("div", { className: "cabBody" }, row));
+        tool("To the board", plain.shelf.keys[0], change, { title: "Sit down at the board." }), tool("Step away", "E", () => leave(), { title: "Go on through the room." }))), make("div", { className: "cabBody" }, row));
       return;
     }
     const rows = panelRows(controls.filter((c) => c.id !== "number"), { set() {}, work, text: (c, v) => c.unit(v) });
@@ -121,11 +122,9 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
     jack = make("input", { type: "text", inputMode: "numeric", maxLength: 3, title: plain.number.does, autocomplete: "off" });
     jack.setAttribute("aria-label", plain.number.name);
     rows.slides.append(make("label", { className: "byNumber" }, make("div", {}, make("span", { textContent: plain.number.name }), make("kbd", { textContent: plain.number.keys[0] })), jack));
-    const fold = make("button", { className: "plain", textContent: open ? "Hide panel" : "Show panel", onclick: () => { open = !open; box.classList.toggle("folded", !open); fold.textContent = open ? "Hide panel" : "Show panel"; fold.setAttribute("aria-expanded", open); fold.blur(); } });
-    fold.setAttribute("aria-expanded", open);
-    const button = (id, label = plain[id].name) => make("button", { title: plain[id].does, onclick: () => work(id, true) }, make("span", { textContent: label }), make("kbd", { textContent: plain[id].keys[0] }));
+    const button = (id) => tool(plain[id].name, plain[id].keys[0], () => work(id, true), { title: plain[id].does });
     box.replaceChildren(
-      make("div", { className: "cabHead" }, make("strong", { textContent: "The exchange" }), gauges, make("div", { className: "cabTools" }, button("manual"), fold, button("leave"))),
+      make("div", { className: "cabHead" }, make("strong", { textContent: "The exchange" }), gauges, make("div", { className: "cabTools" }, button("manual"), folder, button("leave"))),
       make("div", { className: "cabBody" }, rows.slides, rows.switches));
     refresh();
   }
@@ -217,7 +216,7 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
       state.hand = state.hand === n + end ? null : n + end;
       return voices.strike("pull", 0.4);
     }
-    if (id === "number") return void (open ? (jack.focus(), jack.select()) : say("Show the panel first."));
+    if (id === "number") return void (fold.open ? (jack.focus(), jack.select()) : say("Show the panel first."));
     if (id === "answer") {
       const [first] = exchange.waiting, i = exchange.free();
       if (!first || !i) return say(refusals[first ? "full" : "none"]);
@@ -248,39 +247,31 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
     answer(exchange.plug(pair.i, pair.a ? "b" : "a", n));
   }
 
+  const keys = keyboard({
+    pose, held, work, stir: api.invalidate, free: ["escape"],
+    // On one's feet at the shelf only two of them are within reach.
+    find: (k) => byKey(at === chair ? controls : controls.filter((c) => ["shelf", "leave"].includes(c.id)), k),
+    dial: (c, way) => work(c.id, way),
+    press(k) {
+      if (at === shelf && /^[1-4]$/.test(k)) leaf(scans[k - 1]);
+      else if (at === shelf) return k !== "escape";
+      else if (/^\d$/.test(k)) { mine(); exchange.ctl.pair = +k || 10; api.invalidate(); }
+      else if (k === "escape" && state.hand) { state.hand = null; api.invalidate(); }
+      else return;
+      return true;
+    },
+  });
   function key(e, down) {
     if (!at) return false;
-    const k = e.key.toLowerCase(), c = controls.find((q) => q.keys.some((x) => code(x) === k) && (at === chair || ["shelf", "leave"].includes(q.id)));
-    if (!down) {
-      held.delete(k);
-      held.delete("look" + k);
-      if (c?.kind === "hold") { work(c.id, false); e.preventDefault(); }
-      return true;
-    }
-    if (pose.photo || e.metaKey || e.altKey || e.ctrlKey || document.querySelector("dialog[open]")) return false;
-    if (e.target.closest?.("#settings")) return false;
-    if (e.target === jack) {
+    // The number of a line is typed.
+    if (down && e.target === jack && !elsewhere(e, pose)) {
+      const k = e.key.toLowerCase();
       if (k === "enter") byNumber();
       else if (k === "escape") jack.blur();
       else if (k.length === 1 && !/\d/.test(k)) e.preventDefault();
       return true;
     }
-    if (e.shiftKey && k.startsWith("arrow")) { held.add("look" + k); e.preventDefault(); return true; }
-    if (c || ["w", "a", "s", "d"].includes(k) || k.startsWith("arrow")) {
-      e.preventDefault();
-      if (e.target instanceof HTMLElement && e.target.closest("#cab")) e.target.blur();
-    }
-    if (["w", "a", "s", "d"].includes(k)) { held.add(k); api.invalidate(); return true; }
-    if (c?.kind === "dial") { work(c.id, code(c.keys[0]) === k ? 1 : -1); return true; }
-    if (e.repeat) return true;
-    if (c) work(c.id, true);
-    else if (at === shelf && /^[1-4]$/.test(k)) leaf(scans[k - 1]);
-    else if (at === shelf) return k !== "escape";
-    else if (/^\d$/.test(k)) { mine(); exchange.ctl.pair = +k || 10; api.invalidate(); }
-    else if (k === "h") $("cab").hidden = !$("cab").hidden;
-    else if (k === "escape" && state.hand) { state.hand = null; api.invalidate(); }
-    else if (k === "escape") return false;
-    return true;
+    return keys(e, down);
   }
   const grips = hands({
     viewer, canvas, control: thing, work,
@@ -291,13 +282,10 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
   });
 
   // --- What is said. ---
-  function say(text, hold = 4.5) {
-    notice = text ? { text, until: clock + hold } : null;
-    word();
-  }
-  function word() {
-    crewWord(say, notice && notice.until > clock ? notice.text : at === shelf ? "Take a book." : at ? (exchange.crew ? "The operator has the board. Touch anything to take it." : advice(exchange)) : "");
-  }
+  const { say, word, hush } = crew({
+    clock: () => clock,
+    advice: () => at === shelf ? "Take a book." : at && (exchange.crew ? "The operator has the board. Touch anything to take it." : advice(exchange)),
+  });
   function hear() {
     for (const [type, detail] of exchange.take()) {
       voices.hear(type, detail);
@@ -321,13 +309,10 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
       Object.assign(pose, { x, y, z: FLOOR + at.at[2] + (at === chair ? 0.25 * min(0, lean[0]) : 0) });
       api.invalidate();
     }
-    const turn = k("lookarrowleft") - k("lookarrowright"), nod = k("lookarrowup") - k("lookarrowdown");
-    if (turn || nod) api.rotate(pose.yaw + turn * dt * 1.5, clamp(pose.pitch + nod * dt, -1.3, 1.32));
+    lookRound({ pose, held, rotate: api.rotate }, dt);
   }
   function offer(there, passing = false) {
-    if (!passing) called = clock + 8;
-    else if (clock < called) return;
-    beckon(offer, !there || at ? "" : there === shelf ? "Look at the books" : "Work the switchboard", () => take(there));
+    calls.make(!there || at ? "" : there === shelf ? "Look at the books" : "Work the switchboard", () => take(there), passing);
   }
   // The place that is near, or null.
   const beside = () => {
@@ -350,9 +335,7 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
     },
     // A click on the board from the floor.
     pick(hit) {
-      let o = hit?.object;
-      while (o && o !== model?.group) o = o.parent;
-      if (!o || landing(hit, terrain())) return false;
+      if (!partOf(hit, model?.group) || landing(hit, terrain())) return false;
       const [s, l] = inside(hit.point.x, -hit.point.z);
       if (hypot(s - chair.at[0], l - chair.at[1]) < 1.6) offer(chair);
       else if (hypot(s - shelf.at[0], l - shelf.at[1]) < 1) offer(shelf);
@@ -367,7 +350,7 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
       if (!front && far < FRONT && lived(when.now)) front = exchangeFront(viewer.scene);
       front?.show(when.now, its, !!model?.group.visible);
       const heard = (t) => voices.update(exchange, model?.ready ? model : null, t, { far, seated: at === chair });
-      if (!here) { heard(dt); beckon(offer, ""); return false; }
+      if (!here) { heard(dt); calls.end(); return false; }
       if (!model && far < BUILD) model = exchangeModel(viewer.scene, SITE);
       if (model && far < BUILD && model.grow()) {
         if (model.ready) model.show(exchange, clock, 0, state);

@@ -22,6 +22,26 @@ export function shift(seat, held, a, dt, cab) {
   return abs(l) <= inside || wide ? [s, l] : seat;
 }
 
+// Looking round with Shift and the arrows, which held has under "look".
+export function lookRound({ pose, held, rotate }, dt) {
+  const k = (x) => +held.has("lookarrow" + x), turn = k("left") - k("right"), nod = k("up") - k("down");
+  if (turn || nod) rotate(pose.yaw + turn * dt * 1.5, clamp(pose.pitch + nod * dt, -1.3, 1.32));
+}
+// A step to either side of the place at home, on the floor there. One stays within reach of
+// it. Tells whether a key for it is down.
+const STRAY = 1.2; // metres
+export function stray({ pose, held, home, terrain }, dt) {
+  const k = (x) => +held.has(x), f = k("w") - k("s"), r = k("d") - k("a");
+  if (!f && !r) return false;
+  const d = (dt * 1.5) / max(1, hypot(f, r)), c = cos(pose.yaw), s = sin(pose.yaw), dx = d * (c * f + s * r), dy = d * (s * f - c * r);
+  for (const [x, y] of [[pose.x + dx, pose.y + dy], [pose.x + dx, pose.y], [pose.x, pose.y + dy]])
+    if (hypot(x - home[0], y - home[1]) < STRAY && terrain.clear(pose.x, pose.y, x, y)) {
+      Object.assign(pose, { x, y, z: terrain.height(x, y) });
+      break;
+    }
+  return true;
+}
+
 // The floor under the seat. The one of an aisle may lie higher, and a step leads up to it.
 export function floorAt(cab, s) {
   const { aisle } = cab;

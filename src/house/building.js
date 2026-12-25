@@ -1,4 +1,5 @@
-import { beckon, crewWord } from "../machinery/hands.js";
+import { beckon, partOf } from "../machinery/hands.js";
+import { crew } from "../machinery/post.js";
 import { landing } from "../hop.js";
 import { beside, blocks } from "../mill/lumberPile.js";
 import { decimal, evening, when } from "../time.js";
@@ -23,7 +24,7 @@ export function building(driver, mill) {
   const { viewer, terrain, pose, reducedMotion, sound, api } = driver;
   const { bill } = mill, { job } = bill, { site } = bill.data, days = calendar(job), sounds = houseSounds(sound);
   let risen = null, brought = null; // what one has seen so far, for the ear
-  let model = null, mine = false, hurry = false, credit = 0, wait = 0, clock = 0, tick = 0, heaped = 0, asked = 0, notice = null, told = null, busy = false;
+  let model = null, mine = false, hurry = false, credit = 0, wait = 0, clock = 0, tick = 0, heaped = 0, asked = 0, told = null, busy = false;
 
   const far = () => hypot(pose.x - site.at[0], pose.y - site.at[1]);
   const near = () => far() < NEAR && !pose.photo && evening(when.now);
@@ -38,12 +39,9 @@ export function building(driver, mill) {
   };
   const wagon = hauling(driver, mill, sounds); // for whoever wants to drive it
 
-  function say(text, hold = 6) {
-    // On the seat of the wagon one listens to the horses.
-    notice = text && !wagon.aboard ? { text, until: clock + hold } : null;
-    word();
-  }
-  const word = () => crewWord(say, notice && notice.until > clock ? notice.text : "");
+  const { say: tell, word } = crew({ clock: () => clock });
+  // On the seat of the wagon one listens to the horses.
+  const say = (text, hold = 6) => tell(wagon.aboard ? "" : text, hold);
 
   // --- The work. ---
   function put() {
@@ -182,9 +180,7 @@ export function building(driver, mill) {
       return true;
     },
     pick(hit) {
-      let o = hit?.object;
-      while (o && o !== model?.group) o = o.parent;
-      if (!o || landing(hit, terrain())) return false;
+      if (!partOf(hit, model?.group) || landing(hit, terrain())) return false;
       mill.paper();
       return true;
     },

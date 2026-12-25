@@ -83,6 +83,23 @@ export function gaugeRow(inputs, id, name) {
   return make("div", {}, small, b);
 }
 
+// Whether a click has met this thing or a part of it.
+export function partOf(hit, thing) {
+  let o = hit?.object;
+  while (o && o !== thing) o = o.parent;
+  return !!o;
+}
+// Pulls a dial from step to step. The result is a pull for hands().
+export function notches(work) {
+  let slack = 0;
+  return (c, dx, dy) => {
+    slack += dx - dy;
+    const n = Math.trunc(slack / 24);
+    if (n) work(c.id, Math.sign(n));
+    slack -= n * 24;
+  };
+}
+
 // Hands on the things themselves: point, press, pull. model() tells what is within
 // reach just now, {grabs, hot}, or null when nobody stands at the controls.
 // point, if it is there, is told the name of what the hand has come to, or null.

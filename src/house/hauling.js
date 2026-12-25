@@ -1,7 +1,8 @@
 import * as T from "three";
 import { MPH } from "../engines/engines.js";
-import { beckon, code, crewWord, gaugeRow, make, panelRows } from "../machinery/hands.js";
-import { stepDown } from "../machinery/seat.js";
+import { gaugeRow, make, panelRows, partOf } from "../machinery/hands.js";
+import { byKey, clearPanel, crew, folding, keyboard, offers, tool, wreckNote } from "../machinery/post.js";
+import { lookRound, stepDown } from "../machinery/seat.js";
 import { clamp, wrap } from "../maths.js";
 import { evening, when } from "../time.js";
 import { DAY, EPS } from "./job.js";
@@ -41,8 +42,8 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
   const height = (x, y) => { const z = terrain().height(x, y); return Number.isFinite(z) ? z : way.floor ?? 0; };
   const lot = bill.data.site.at, gate = [lot[0] + 8, lot[1] - 2];
   const doors = town.legs.filter((q) => q.street === "Fourth" && /Marion|Madison/.test(q.from) && /Marion|Madison/.test(q.to)).map((leg) => ({ leg, at: town.along(leg, ...gate)[1] }));
-  let model = null, aboard = false, crewed = false, quick = false, open = true, inputs = new Map(), look = 0, notice = null, clock = 0, tick = 0, called = 0, stands = "", moving = false, told = null;
-  const held = new Set();
+  let model = null, aboard = false, crewed = false, quick = false, inputs = new Map(), look = 0, clock = 0, tick = 0, stands = "", moving = false, told = null;
+  const held = new Set(), calls = offers(() => clock), fold = folding();
 
   // --- Where the wagon is. ---
   const place = () => way.point(way.at - BASE / 2);
@@ -139,7 +140,7 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
     api.zoom(0.78);
     panel();
     document.querySelector("main").classList.add("aboard");
-    beckon(offer, "");
+    calls.end();
     say(job.carried ? "The lines are in your hands, and a load is on." : "The lines are in your hands.", 5);
     api.changed();
   }
@@ -154,12 +155,10 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
     });
     aboard = quick = false;
     held.clear();
-    document.querySelector("main").classList.remove("aboard");
-    $("cab").hidden = $("cabWreck").hidden = true;
-    notice = null;
-    crewWord(say, "");
+    clearPanel();
+    hush();
     api.zoom(1);
-    called = clock + 1.5;
+    calls.wait(1.5);
     api.changed();
     if (best) { api.fly(); api.stand(best.at, best.to); }
   }
@@ -224,15 +223,12 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
     const box = $("cab"), rows = panelRows(controls, { set() {}, work, text: String });
     inputs = rows.inputs;
     box.hidden = false;
-    box.classList.toggle("folded", !open);
-    const fold = make("button", { className: "plain", textContent: open ? "Hide panel" : "Show panel", onclick: () => { open = !open; box.classList.toggle("folded", !open); fold.textContent = open ? "Hide panel" : "Show panel"; fold.setAttribute("aria-expanded", open); fold.blur(); } });
-    fold.setAttribute("aria-expanded", open);
     box.replaceChildren(
       make("div", { className: "cabHead" }, make("strong", { textContent: "Lumber wagon" }),
         make("div", { className: "gauges" }, ...[["load", "Load, lb"], ["breath", "Breath"], ["speed", "Pace"], ["hill", "The hill"], ["corner", "Next corner"]].map(([id, name]) => gaugeRow(inputs, id, name))),
         make("div", { className: "cabTools" },
-          make("button", { onclick: mill.paper }, make("span", { textContent: "House order" }), make("kbd", { textContent: "P" })), fold,
-          make("button", { onclick: down }, make("span", { textContent: "Step down" }), make("kbd", { textContent: "E" })))),
+          tool("House order", "P", mill.paper), fold.button(box),
+          tool("Step down", "E", down))),
       make("div", { className: "cabBody" }, rows.switches));
     refresh();
   }
@@ -282,36 +278,20 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
     else if (id === "right") way.wish = max(-1, way.wish - 1);
     refresh();
   }
-  function key(e, press) {
-    if (!aboard) return false;
-    const k = e.key.toLowerCase(), c = controls.find((q) => q.keys.some((x) => code(x) === k));
-    if (!press) {
-      held.delete(k);
-      if (c?.kind === "hold") work(c.id, false);
+  const keys = keyboard({
+    pose, held, work, find: (k) => byKey(controls, k), free: ["escape", "f", "0"],
+    stir() {}, // one keeps the seat
+    press(k) {
+      if (k !== "p" && k !== "e") return;
+      if (k === "p") mill.paper();
+      else down();
       return true;
-    }
-    if (pose.photo || e.metaKey || e.altKey || e.ctrlKey || document.querySelector("dialog[open]")) return false;
-    if (e.target.closest?.("#settings")) return false;
-    if (e.shiftKey && k.startsWith("arrow")) { held.add(k); e.preventDefault(); return true; }
-    if (c || ["w", "a", "s", "d"].includes(k)) {
-      e.preventDefault();
-      if (e.target instanceof HTMLElement && e.target.closest("#cab")) e.target.blur();
-    }
-    if (e.repeat) return !["f", "0", "escape"].includes(k);
-    if (c) work(c.id, true);
-    else if (k === "p") mill.paper();
-    else if (k === "e") down();
-    else if (k === "h") $("cab").hidden = !$("cab").hidden;
-    else if (["escape", "f", "0"].includes(k)) return false;
-    return true;
-  }
+    },
+  });
+  const key = (e, press) => aboard && keys(e, press);
 
   // --- What there is to say. ---
-  function say(words, hold = 4.5) {
-    notice = words ? { text: words, until: clock + hold } : null;
-    word();
-  }
-  const word = () => crewWord(say, team.wrecked && aboard ? "" : notice && notice.until > clock ? notice.text : aboard ? advice() : "");
+  const { say, word, hush } = crew({ clock: () => clock, mute: () => team.wrecked && aboard, advice: () => aboard && advice() });
   function advice() {
     const s = slope(-BASE / 2, BASE), still = abs(team.v) < 0.05, hill = abs(s) > 0.03;
     if (crewed) return team.resting ? "The teamster lets them blow." : "";
@@ -347,21 +327,17 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
     }
   }
   function mourn() {
-    const [title, words] = wrecks[team.wrecked];
     const begin = () => { $("cabWreck").hidden = true; put("pile"); weigh(); api.changed(); };
-    $("cabWreck").replaceChildren(make("h3", { textContent: title }), make("p", { textContent: words }),
-      make("div", { className: "choices" }, make("button", { textContent: "Begin again at the wharf", onclick: begin }), make("button", { className: "plain", textContent: "Leave it to the crew", onclick: () => { leave(); give(); } })));
-    $("cabWreck").hidden = false;
+    wreckNote(wrecks[team.wrecked], ["Begin again at the wharf", begin], ["Leave it to the crew", () => { leave(); give(); }]);
   }
 
   // --- The seat. ---
   const eye = new T.Vector3();
   function ride(dt) {
-    const yaw = way.heading(way.at - BASE / 2, BASE / 2), k = (x) => +held.has(x);
+    const yaw = way.heading(way.at - BASE / 2, BASE / 2);
     pose.yaw += wrap(yaw - look);
     look = yaw;
-    const turn = k("arrowleft") - k("arrowright"), nod = k("arrowup") - k("arrowdown");
-    if (turn || nod) api.rotate(pose.yaw + turn * dt * 1.5, clamp(pose.pitch + nod * dt, -1.3, 1.32));
+    lookRound({ pose, held, rotate: api.rotate }, dt);
     eye.copy(model.eye());
     if (!reducedMotion.matches) eye.y += min(1, abs(team.v)) * (0.008 * Math.sin(team.steps * 2.1) + 0.006 * Math.sin(team.steps * 5.3));
     Object.assign(pose, { x: eye.x, y: -eye.z, z: eye.y - 1.67 });
@@ -375,10 +351,7 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
   const { vehicles } = viewer.terrain;
   viewer.terrain.vehicles = (x, y) => vehicles?.(x, y) || !!model?.group.visible && !aboard && fills(x, y) && !fills(pose.x, pose.y);
 
-  function offer(near, walking = false) {
-    if (walking && clock < called) return;
-    beckon(offer, near && !aboard ? "Take the lines of the lumber wagon" : "", board);
-  }
+  const offer = (near, passing) => calls.make(near && !aboard ? "Take the lines of the lumber wagon" : "", board, passing);
   // What there is to hear of it: hooves as they come down, wheels, and horses out of breath.
   let bored = 9;
   function voice(dt) {
@@ -435,12 +408,8 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
     },
     release() { held.clear(); team.backing = false; },
     pick(hit) {
-      let o = hit?.object;
-      while (o && o !== model?.group) o = o.parent;
-      if (!o) return false;
-      called = 0;
+      if (!partOf(hit, model?.group)) return false;
       offer(true);
-      called = clock + 8;
       return true;
     },
     step(dt) {
@@ -456,7 +425,7 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
         if (aboard) leave(true);
         if (was) model.group.visible = false;
         stands = job.driven ? stands : "";
-        beckon(offer, "");
+        calls.end();
         return was;
       }
       clock += dt;

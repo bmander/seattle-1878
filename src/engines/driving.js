@@ -2,11 +2,12 @@ import * as T from "three";
 import { cabControls } from "./cabControls.js";
 import { engineSounds, strikesFor } from "./engineSound.js";
 import { MPH, psi, YARD } from "./engines.js";
-import { beckon, code, crewWord, gaugeRow, hands, make, panelRows } from "../machinery/hands.js";
+import { crewWord, gaugeRow, hands, make, panelRows } from "../machinery/hands.js";
 import { lives } from "../lives.js";
 import { closeManual, openManual } from "../machinery/manual.js";
 import { clamp, wrap } from "../maths.js";
-import { shift, stepDown } from "../machinery/seat.js";
+import { byKey, clearPanel, crew, folding, keyboard, offers, push, tool, wreckNote } from "../machinery/post.js";
+import { lookRound, shift, stepDown } from "../machinery/seat.js";
 import { engineSteam } from "../machinery/steam.js";
 import { evening, when } from "../time.js";
 import { trains } from "./trains.js";
@@ -25,7 +26,8 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   const town = trains(viewer.scene, city.place, (x, y) => terrain().height(x, y));
   const steam = engineSteam(viewer.scene), voices = engineSounds(sound);
   let aboard = null, controls = [], held = new Set(), look = 0;
-  let seat = [0, 0], notice = null, blasts = [], tick = 0, called = 0, clock = 0, prodded = 0, open = true;
+  const calls = offers(() => clock, true), fold = folding();
+  let seat = [0, 0], blasts = [], tick = 0, clock = 0, prodded = 0;
   let inputs = new Map();
   viewer.terrain.vehicles = (x, y) => evening(when.now) && town.fills(x, y) && town.fills(x, y, terrain().height(x, y)) && !town.fills(pose.x, pose.y);
 
@@ -50,7 +52,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     api.zoom(0.78);
     panel(train);
     document.querySelector("main").classList.add("aboard");
-    beckon(offer, "");
+    calls.end();
     say(train.loco.wrecked ? "" : `Welcome aboard. The rule book is on the table to your left. (U)`, 7);
     if (train.loco.wrecked) mourn(train);
     api.changed();
@@ -73,8 +75,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     grips.let();
     closeManual();
     viewer.headlight(null);
-    document.querySelector("main").classList.remove("aboard");
-    $("cab").hidden = $("cabWreck").hidden = true;
+    clearPanel();
     crewWord(say, "");
     api.zoom(1);
     api.forget("engine");
@@ -100,24 +101,21 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     controls = cabControls(train.spec);
     const box = $("cab");
     box.hidden = false;
-    box.classList.toggle("folded", !open);
     const rows = panelRows(controls, {
       set, work,
       text: (c, v) => c.id === "reverse" ? (abs(v) < 0.05 ? "mid" : `${v > 0 ? "ahead" : "astern"} ${round(train.loco.cutoff * 100)}%`) : v < 0.01 ? (c.id === "throttle" ? "shut" : "off") : round(v * 100) + "%",
     });
     inputs = rows.inputs;
     for (const [n, text] of [[1, "Call car brakes on"], [2, "Call car brakes off"]])
-      rows.switches.append(make("button", { title: n === 1 ? "One short whistle" : "Two short whistles", onclick: (e) => { signal(n); e.currentTarget.blur(); } }, make("span", { textContent: text }), make("kbd", { textContent: n })));
+      rows.switches.append(tool(text, n, (e) => { signal(n); e.currentTarget.blur(); }, { title: n === 1 ? "One short whistle" : "Two short whistles" }));
     const gauge = (id, name) => gaugeRow(inputs, id, name);
-    const fold = make("button", { className: "plain", textContent: open ? "Hide panel" : "Show panel", onclick: () => { open = !open; box.classList.toggle("folded", !open); fold.textContent = open ? "Hide panel" : "Show panel"; fold.setAttribute("aria-expanded", open); fold.blur(); } });
-    fold.setAttribute("aria-expanded", open);
     box.replaceChildren(
       make("div", { className: "cabHead" }, make("strong", { textContent: train.spec.name }),
         make("div", { className: "gauges" }, gauge("steam", "Steam, lb"), gauge("water", "Glass"), gauge("speed", "Speed, by eye"), gauge("cars", "Car brakes"),
           ...(train.yard ? [gauge("load", "Cars"), gauge("switch", "Next switch")] : [])),
         make("div", { className: "cabTools" },
-          make("button", { onclick: () => book() }, make("span", { textContent: "Manual" }), make("kbd", { textContent: "U" })), fold,
-          make("button", { onclick: climbDown }, make("span", { textContent: "Climb down" }), make("kbd", { textContent: "E" })))),
+          tool("Manual", "U", () => book()), fold.button(box),
+          tool("Climb down", "E", climbDown))),
       ...(train.yard ? [slate()] : []),
       make("div", { className: "cabBody" }, rows.slides, rows.switches));
     refresh();
@@ -240,7 +238,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   function byHand({ sw, train }) {
     const why = train.yard.throw(sw);
     say(why ? "There is something standing on the switch." : `Set for the ${sw.set ? "siding" : "line"}.`);
-    called = 0;
+    calls.wait(0);
     api.invalidate();
   }
   // Short whistles by the count, for the brakemen.
@@ -249,33 +247,15 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     for (let i = 0; i < n; i++) blasts.push([1, 0.34], [0, 0.26]);
   }
 
-  function key(e, down) {
-    if (!aboard) return false;
-    const k = e.key.toLowerCase();
-    // A key let go counts in any case, or what it held would run on.
-    if (!down) {
-      held.delete(k);
-      held.delete("look" + k);
-      if (k === " ") { work("whistle", false); e.preventDefault(); }
+  const keys = keyboard({
+    pose, held, work, stir: api.invalidate, find: (k) => byKey(controls, k), free: ["escape", "f", "0"],
+    press(k) {
+      if (k !== "1" && k !== "2") return;
+      signal(+k);
       return true;
-    }
-    if (pose.photo || e.metaKey || e.altKey || e.ctrlKey || document.querySelector("dialog[open]")) return false;
-    if (e.target.closest?.("#settings")) return false;
-    if (e.shiftKey && k.startsWith("arrow")) { held.add("look" + k); e.preventDefault(); return true; }
-    const c = controls.find((q) => q.keys.some((x) => code(x) === k));
-    if (c || ["w", "a", "s", "d"].includes(k)) {
-      e.preventDefault();
-      if (e.target instanceof HTMLElement && e.target.closest("#cab")) e.target.blur();
-    }
-    if (["w", "a", "s", "d"].includes(k) || c?.kind === "slide") { held.add(k); api.invalidate(); return true; }
-    if (e.repeat) return true;
-    if (c) work(c.id, true);
-    else if (k === "1" || k === "2") signal(+k);
-    else if (k === "h") $("cab").hidden = !$("cab").hidden;
-    else if (k === "escape") return false;
-    else if (["f", "0"].includes(k)) return false;
-    return true;
-  }
+    },
+  });
+  const key = (e, down) => !!aboard && keys(e, down);
 
   // --- Hands in the cab itself: point, press, pull. ---
   const pull = {
@@ -291,13 +271,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   });
 
   // --- What the crew says. ---
-  function say(text, hold = 4.5) {
-    notice = text ? { text, until: clock + hold } : null;
-    word();
-  }
-  function word() {
-    crewWord(say, notice && notice.until > clock ? notice.text : aboard ? advice(aboard) : "");
-  }
+  const { say, word } = crew({ clock: () => clock, advice: () => aboard && advice(aboard) });
   function advice(train) {
     const { loco, spec } = train, { ctl } = loco, v = abs(loco.v);
     if (loco.wrecked) return "";
@@ -372,10 +346,9 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   }
   // What went wrong, and the way to begin again.
   function mourn(train) {
-    const [title, text] = wrecks[train.loco.wrecked];
-    $("cabWreck").replaceChildren(make("h3", { textContent: title }), make("p", { textContent: text }),
-      make("div", { className: "choices" }, make("button", { textContent: "Begin again", onclick: () => { restart(train); town.bounds(train); $("cabWreck").hidden = true; api.changed(); } }), make("button", { className: "plain", textContent: "Climb down", onclick: () => { train.loco.v = train.loco.rim = 0; leave(); } })));
-    $("cabWreck").hidden = false;
+    wreckNote(wrecks[train.loco.wrecked],
+      ["Begin again", () => { restart(train); town.bounds(train); $("cabWreck").hidden = true; api.changed(); }],
+      ["Climb down", () => { train.loco.v = train.loco.rim = 0; leave(); }]);
   }
   // --- The seat. The eye rides with the engine, and turns with it. ---
   const eye = new T.Vector3();
@@ -383,10 +356,8 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     const { model, loco, yaw } = aboard, { cab } = model;
     pose.yaw += wrap(yaw - look);
     look = yaw;
-    const k = (x) => +held.has(x);
     seat = shift(seat, held, pose.yaw - yaw, dt, cab);
-    const turn = k("lookarrowleft") - k("lookarrowright"), nod = k("lookarrowup") - k("lookarrowdown");
-    if (turn || nod) api.rotate(pose.yaw + turn * dt * 1.5, clamp(pose.pitch + nod * dt, -1.3, 1.32));
+    lookRound({ pose, held, rotate: api.rotate }, dt);
     const rough = reducedMotion.matches ? 0 : min(1, abs(loco.v) / 7), t = loco.travelled;
     eye.set(seat[0], cab.floor + 1.67 + rough * (0.006 * sin(t * 0.86) + 0.004 * sin(t * 2.3)), -seat[1] + rough * 0.012 * sin(t * 0.55));
     if (loco.slipping && rough) eye.y += 0.003 * sin(clock * 60);
@@ -420,17 +391,13 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
       town.group.visible = shown;
       const rails = !pose.photo && lives.alive(lives.number("rails:pike"));
       for (const { works } of town.list) if (works) works.group.visible = rails;
-      if (!here) { beckon(offer, ""); return false; }
+      if (!here) { calls.end(); return false; }
       if (!shown) { sounds(dt); return false; }
       if (aboard) {
         const { loco } = aboard;
         // A paused page or an open book holds the engine, not the fire.
         if (document.querySelector("dialog[open]")) { sounds(dt); return false; }
-        for (const c of controls) {
-          if (c.kind !== "slide") continue;
-          const [up, down] = c.keys.map((k) => +held.has(code(k))), way = c.id === "reverse" ? down - up : up - down;
-          if (way) set(c.id, loco.ctl[c.id] + way * c.rate * dt);
-        }
+        push(controls, { held, set, value: (id) => loco.ctl[id] }, dt);
         if (blasts.length) {
           loco.ctl.whistle = blasts[0][0];
           if ((blasts[0][1] -= dt) <= 0) blasts.shift();
@@ -485,9 +452,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     return null;
   }
   function offer(train, passing = false) {
-    if (!passing) called = clock + 8;
-    else if (!train && clock < called) return;
     const text = !train || aboard ? "" : train.sw ? `Throw the switch for the ${train.sw.set ? "line" : "siding"}` : "Climb aboard the " + train.spec.name;
-    beckon(offer, text, () => (train.sw ? byHand(train) : board(train)));
+    calls.make(text, () => (train.sw ? byHand(train) : board(train)), passing);
   }
 }
