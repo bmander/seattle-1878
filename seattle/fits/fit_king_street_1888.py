@@ -50,6 +50,27 @@ HELD = {('depot', 'eave se'), ('stable', 'top e'), ('hotel', 'wall nw'), ('shops
 HILL_HELD = {'CC': {12, 121, 6}, 'CA': {121, 300, 266, 12, 19, 268}}
 OUT = {'CC': {22, 143}, 'CA': set()}
 
+# Point 243 was solved from nearly parallel views and falls in Fourth Street. The register has the
+# house itself (S211) by the map of 1884, and the west gable stands there.
+MOVED = {243: (-46.8, -484.2, -6.9)}
+# Houses on the hill. First those measured in CM (docs/research/yesler-terrace-1888.md), with their
+# heights: west gable tips, and eaves at the corners. Then houses that only the map of 1888 places.
+# x, y, z, then the pixel. None is not read. All may shift together by HILL_SHIFT metres on the map.
+HILLSIDE = {
+    '622 Jefferson peak': (230.98, -682.36, 20.5, 1618.5, 220.8), '622 Jefferson nw': (230.98, -679.75, 18.4, 1611, 226), '622 Jefferson sw': (230.98, -684.97, 18.4, 1627.5, 226),
+    '600 Jefferson peak': (186.49, -681.57, 10.6, 1607, 243.5), '600 Jefferson nw': (186.49, -678.88, 8.0, 1601, 251), '600 Jefferson sw': (186.49, -684.26, 8.0, 1618, 251),
+    '511 Seventh peak': (238.76, -656.52, 23.0, 1539, 216), '511 Seventh nw': (238.76, -653.84, 20.5, 1532.5, None), '511 Seventh sw': (238.76, -659.20, 20.5, 1551, 224.5),
+    '516 Sixth nw': (181.08, -643.13, 3.3, 1474.5, 266), '516 Sixth sw': (181.08, -650.32, 3.3, 1498, 266),
+    '603 James nw': (183.12, -616.65, 7.1, 1388, 256), '603 James sw': (183.12, -632.29, 7.1, 1438.6, 255.5),
+    '512 James peak': (108.51, -587.32, -2.1, 1250, 274), '512 James sw': (108.51, -590.01, -5.1, 1260, None),
+    '617 Fifth ridge': (51.90, -542.85, 5.1, None, 240), '617 Fifth nw': (51.90, -537.6, None, 1036, None), '617 Fifth lean-to sw': (51.90, -548.1, None, 1068, None), '618 Fifth sw': (89.79, -545.18, 1.6, 1092, 258.5), '616 Fifth peak': (97.99, -551.25, -.8, 1115, 263),
+    '514 Jefferson, lower house, nw': (100.6, -674.3, None, 1554, None), '514 Jefferson, lower house, sw': (100.4, -682.3, None, 1586, None),
+    '621 Cherry nw': (247.2, -525.5, None, 1147, None), '621 Cherry sw': (247.2, -536.4, None, 1178, None),
+    'Seventh south of Cherry nw': (247.5, -547.8, None, 1218, None), 'Seventh south of Cherry sw': (247.8, -556.8, None, 1243, None),
+    '609 Seventh nw': (250.8, -558.5, None, 1247, None), 'Court house se': (-82, -716.5, None, 1680, None)}
+HILLSIDE_HELD = {'600 Jefferson peak', '511 Seventh sw', '603 James nw', '616 Fifth peak', '621 Cherry sw', '622 Jefferson nw'}
+HILL_SHIFT = 1.0
+
 
 def box(name):
     h = HOUSES[name]
@@ -82,7 +103,7 @@ class View:
         q = next(q for q in later_photographs.stored() if q['letter'] == letter)
         self.letter, self.size = letter, np.array(q['size'], float)
         self.marks = [m for m in q['marks'] if m['i'] not in OUT[letter]]
-        self.at, self.seen = np.array([m['xyz'] for m in self.marks]), np.array([m['obs'] for m in self.marks])*self.size
+        self.at, self.seen = np.array([MOVED.get(m['i'], m['xyz']) for m in self.marks], float), np.array([m['obs'] for m in self.marks])*self.size
         # The marks are known to about 0.8 m, which is 2 to 4 pixels here, and are read to about one.
         far = np.hypot(*(self.at-q['cam'])[:, :2].T)
         self.sure = np.hypot(1, .8*self.size[0]/2/np.tan(np.radians(q['fov']/2))/far)[:, None]
@@ -103,14 +124,27 @@ def near(p, shapes):
     return np.nan_to_num(project(p, at, (1800, 1033))-seen)
 
 
+def hillside(p, shift):
+    """Misses at the houses on the hill, in pixels, and how sure each is."""
+    q = np.array([[np.nan if k is None else k for k in q] for q in HILLSIDE.values()], float)
+    at = np.where(np.isnan(q[:, :3]), 0, q[:, :3])+[*shift, 0]
+    far = np.hypot(*(at-p[:3])[:, :2].T)
+    miss = project(p, at, (1800, 1033))-q[:, 3:]
+    # Without a height only the pixel across counts. A wall is known to .4 m from CM, to .8 m from the map.
+    sure = np.hypot(1, np.where(np.isnan(q[:, 2]), .8, .4)*p[6]/far)[:, None]
+    return np.nan_to_num(miss), sure
+
+
 def solve(views):
+    keep = np.array([n not in HILLSIDE_HELD for n in HILLSIDE])
     use = np.array([(n, w) not in HELD for n, w, *_ in CC])
 
     def errors(q):
-        cc, ca, shapes = q[:7], q[7:14], mean+q[14:].reshape(mean.shape)*free
-        return np.concatenate([*[(v.hill(p)/v.sure)[~v.held].ravel() for v, p in zip(views, (cc, ca))], near(cc, shapes)[use].ravel(), q[14:]*1.0])
-    x0 = np.concatenate([views[0].start, views[1].start, np.zeros(mean.size)])
-    scale = np.concatenate([[1, 1, 1, .01, .01, .01, 20]*2, np.ones(mean.size)])
+        cc, ca, shift, shapes = q[:7], q[7:14], q[14:16], mean+q[16:].reshape(mean.shape)*free
+        miss, sure = hillside(cc, shift)
+        return np.concatenate([(miss/sure)[keep].ravel(), shift/HILL_SHIFT, *[(v.hill(p)/v.sure)[~v.held].ravel() for v, p in zip(views, (cc, ca))], near(cc, shapes)[use].ravel(), q[16:]*1.0])
+    x0 = np.concatenate([views[0].start, views[1].start, [0, 0], np.zeros(mean.size)])
+    scale = np.concatenate([[1, 1, 1, .01, .01, .01, 20]*2, np.ones(2+mean.size)])
     found = least_squares(errors, x0, x_scale=scale, loss='soft_l1', f_scale=1.5)
     return found, spread(found)
 
@@ -128,14 +162,19 @@ if __name__ == '__main__':
         print(v.letter, 'east, north, up, yaw, tilt, roll, focal', p.round(4).tolist(), '±', s.round(4).tolist())
         print(f'  moved {(p[:3]-v.start[:3]).round(2).tolist()} m. Hill, fitted {rms(e0[~v.held]):.2f} -> {rms(e[~v.held]):.2f} px, held back {rms(e0[v.held]):.2f} -> {rms(e[v.held]):.2f} px, middle {np.median(np.hypot(*e.T)):.2f}')
         print('  over 3 px:', ', '.join(f"{m['name']} {x.round(1).tolist()}" for m, x in zip(v.marks, e) if np.hypot(*x) > 3))
-    shapes = mean+found.x[14:].reshape(mean.shape)*free
+    shapes = mean+found.x[16:].reshape(mean.shape)*free
     e, first = near(found.x[:7], shapes), near(views[0].start, mean)
     held = np.array([(n, w) in HELD for n, w, *_ in CC])
     print(f'Houses in CC, fitted {rms(e[~held]):.2f} px, held back {rms(e[held]):.2f} px. The old camera and the map as it is miss the walls by {np.median(np.abs(first[[q[3] is None for q in CC]][:, 0])):.1f} px')
     for q, x in zip(CC, e):
         print(f"  {q[0]:7}{q[1]:9}{x.round(1).tolist()}{' held back' if q[:2] in HELD else ''}")
-    for n, p, s in zip(names, shapes, sure[14:].reshape(mean.shape)*free):
+    for n, p, s in zip(names, shapes, sure[16:].reshape(mean.shape)*free):
         print(n, ', '.join(f'{k} {v:.2f}±{w:.2f}' for k, v, w in zip(KEYS, p, s)), 'moved', (p-mean[names.index(n)])[:4].round(2).tolist())
+    e, _ = hillside(found.x[:7], found.x[14:16])
+    held = np.array([n in HILLSIDE_HELD for n in HILLSIDE])
+    print(f'Houses on the hill in CC, shifted {found.x[14:16].round(2).tolist()} ± {sure[14:16].round(2).tolist()} m: fitted {rms(e[~held]):.2f} px, held back {rms(e[held]):.2f} px')
+    for n, x in zip(HILLSIDE, e):
+        print(f"  {n:32}{x.round(1).tolist()}{' held back' if n in HILLSIDE_HELD else ''}")
     # A check that is no part of the fit: car 11996 stands on its track between these two pixels.
     # The Northern Pacific's 34-foot cars were about 10.5 m long over the end sills.
     ends = [found.x[:3]+r*(-51.43-found.x[2])/r[2] for r in (ray(found.x[:7], q, (1800, 1033)) for q in ((850, 629), (1126, 625)))]
