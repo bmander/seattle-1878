@@ -19,8 +19,20 @@ const order = [
 // ride: one goes along with it, and it moves the eye. rests: it stands still under the map and
 // the list of spots, where the others go on without any time. title: the headline within.
 
+const AGAIN = 30000; // Milliseconds after which a place that did not come is fetched anew.
 const open = {}; // by name, as they are made. Some come only with the later town, or never
 let all = [];
+const coming = new Set();
+function fetched(place) {
+  return place.under ??= place.load().then((code) => {
+    coming.delete(place);
+    for (const [name, made] of Object.entries(place.make(code))) workplaces.open(name, made);
+    workplaces.opened?.();
+  }, (error) => {
+    console.warn(`The ${place.name} did not come:`, error);
+    setTimeout(() => (place.under = null), AGAIN);
+  });
+}
 export const workplaces = {
   names: order.map(({ name }) => name),
   open(name, place) {
@@ -29,6 +41,13 @@ export const workplaces = {
     return place;
   },
   get: (name) => open[name],
+  // A place that is fetched when somebody needs it. It has a name for the console, needed(),
+  // load(), which fetches its code, and make(code), which gives what it opens, by name. It can
+  // have has(id) for the links, and meanwhile(), called every frame until it is there.
+  expect(place) { coming.add(place); },
+  // Fetches what is needed from here, and what a link names. They are open once this is done.
+  due: (id) => Promise.all([...coming].filter((place) => place.needed() || id && place.has?.(id)).map(fetched)),
+  opened: null, // called when such a place has opened
   // Whether one rides something, and whether one is at any controls at all.
   get riding() { return all.some(({ ride, place }) => ride && place.aboard); },
   get busy() { return all.some(({ place }) => place.aboard); },
@@ -37,6 +56,10 @@ export const workplaces = {
   // Every one of them has its step, whatever the others answer.
   step(dt, now) {
     let moved = false;
+    for (const place of coming) {
+      place.meanwhile?.();
+      if (!place.under && place.needed()) fetched(place);
+    }
     for (const { place } of all) if (place.step(dt, now)) moved = true;
     return moved;
   },

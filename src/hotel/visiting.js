@@ -1,27 +1,17 @@
-import * as T from "three";
 import { when } from "../time.js";
-import { mid, north } from "./hallPlan.js";
+import { cover, spots, stands as open } from "./darkDoor.js";
 import { distance, hotelFloors, within } from "./hotelFloors.js";
 import { hotelModel } from "./hotelModel.js";
-import { angle, door, entry, FLOOR, GONE, levels, outside, START } from "./hotelPlan.js";
+import { angle, FLOOR, outside } from "./hotelPlan.js";
 // Going into the Hotel Denny. It is drawn from within only while somebody is near. From far
 // off a dark sheet stands in the open door. The way of power/tending.js, without the work.
 const { PI } = Math, BUILD = 45, SEEN = 40, CLOSE = 6; // metres from the porch and the walls: built, drawn, the fire flickers
 const OPEN = 1892; // the date of ?station=, if the slider has none with the hotel
-export const stands = (year = when.now) => year >= START && year < GONE;
+const stands = (year = when.now) => open(year);
 
-// Where ?station= can put one down, as x, y and height, then the turn to the left of north and the pitch.
-const spots = { lobby: [[2.5, -4.6, 0], 0, 0.05], balcony: [[2.5, 6, levels[1]], 2.75, -0.32], dining: [[mid + 4.4, north - 2.6, 0], 2.83, 0.1] };
-
-export function visiting({ viewer, pose, reducedMotion, api }) {
+// dark: the sheet in the door, if it is there already.
+export function visiting({ viewer, pose, reducedMotion, api, dark = cover(viewer.scene) }) {
   const floors = hotelFloors(pose, stands);
-  const dark = new T.Mesh(new T.PlaneGeometry(entry.lights[1][1] - entry.lights[0][0] + 0.4, entry.over[1] + 0.3), new T.MeshBasicMaterial({ color: 0x0d0a07, side: T.DoubleSide }));
-  const [x, y] = outside((entry.lights[0][0] + entry.lights[1][1]) / 2, door + 0.1);
-  dark.name = "Dark door of the hotel";
-  dark.position.set(x, FLOOR + entry.over[1] / 2, -y);
-  dark.rotation.y = angle;
-  dark.visible = false;
-  viewer.scene.add(dark);
   let model = null, clock = 0, tick = 0, near = false;
   return {
     stands, extend: floors.extend,
