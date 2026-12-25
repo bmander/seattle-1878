@@ -8,15 +8,11 @@ import { manifold, powerControls } from "../src/power/powerControls.js";
 import { BARS, PowerVoice, belts, outputs, still, strokes } from "../src/power/powerVoice.js";
 import { Watch, between, controlStrikes, levelAt, listen, outlets, powerSounds, shares, strikesFor, strokeOf } from "../src/power/powerSound.js";
 import { powerSteam, under } from "../src/power/powerSteam.js";
+import { check, finish, loud, near } from "./kit/check.mjs";
+import { db, ear } from "./kit/sound.mjs";
 
 const { PI, abs, acos, cos, floor, hypot, log10, max, min, sin, sqrt } = Math;
-const began = performance.now(), failures = [];
-let count = 0;
-async function check(name, body) {
-  count++;
-  try { await body(); } catch (e) { failures.push([name, e]); }
-}
-const rate = 48000, block = 128;
+const rate = 48000, block = 128, { at, rms, peak, tone, strongest } = ear(rate);
 // Each output by its name, for so many seconds of a state that may change with time.
 function sound(seconds, state) {
   const v = new PowerVoice(rate), n = Math.ceil((rate * seconds) / block) * block, out = outputs.map(() => new Float32Array(n)), part = out.map(() => new Float32Array(block)), run = {};
@@ -31,22 +27,6 @@ function sound(seconds, state) {
   }
   return Object.fromEntries(outputs.map((name, k) => [name, out[k]]));
 }
-const at = (t) => floor(t * rate);
-const rms = (x, a = 0, b = x.length / rate) => { let e = 0; for (let k = at(a); k < at(b); k++) e += x[k] ** 2; return sqrt(e / (at(b) - at(a))); };
-const peak = (x, a = 0, b = x.length / rate) => { let p = 0; for (let k = at(a); k < at(b); k++) p = max(p, abs(x[k])); return p; };
-const db = (x) => 20 * log10(x + 1e-12);
-const near = (a, b, e, what) => assert(abs(a - b) <= e, `${what}: ${a}, not ${b}`);
-// How strong one tone is.
-const tone = (x, f, a, b) => {
-  let re = 0, im = 0;
-  for (let k = at(a), n = at(b), w = (2 * PI * f) / rate; k < n; k++) { const h = 1 - cos((2 * PI * (k - at(a))) / (n - at(a))); re += x[k] * cos(w * k) * h; im += x[k] * sin(w * k) * h; }
-  return hypot(re, im) / (at(b) - at(a));
-};
-const strongest = (x, from, to, a, b, step = 1.004) => {
-  let best = [0, 0];
-  for (let f = from; f < to; f *= step) { const v = tone(x, f, a, b); if (v > best[0]) best = [v, f]; }
-  return best[1];
-};
 // The share of a sound over a frequency.
 const over = (x, hz, a, b) => {
   const k = 1 - Math.exp((-2 * PI * hz) / rate);
@@ -197,7 +177,7 @@ await check("cost", () => {
   const all = { ...Object.fromEntries(Object.keys(still()).map((k) => [k, 1])), ...work, pump2: 1, pump3: 1 };
   const share = (state) => { sound(0.6, () => state); const a = process.cpuUsage().user; sound(3, () => state); return (process.cpuUsage().user - a) / 3e6; };
   const least = (state) => min(share(state), share(state)), most = least(all), usual = least(work), rest = least({});
-  if (process.argv.includes("-v")) console.log(`cost: all at once ${(100 * most).toFixed(1)}%, at work ${(100 * usual).toFixed(1)}%, cold ${(100 * rest).toFixed(1)}% of a core`);
+  if (loud) console.log(`cost: all at once ${(100 * most).toFixed(1)}%, at work ${(100 * usual).toFixed(1)}%, cold ${(100 * rest).toFixed(1)}% of a core`);
   assert(most < 0.3, `${(100 * most).toFixed(0)}% of a core`);
   assert(usual < 0.2, `${(100 * usual).toFixed(0)}% of a core at work`);
   assert(rest < 0.03, `${(100 * rest).toFixed(0)}% of a core at rest`);
@@ -450,9 +430,7 @@ await check("the true works", () => {
     assert(strikesFor("wreck", { what: what ?? "wheel", where }).every(([name]) => strokes.includes(name)));
     p.mend();
   }
-  if (process.argv.includes("-v")) console.log("events heard:", [...known].join(" "), "| without a sound:", [...deaf].join(" "));
+  if (loud) console.log("events heard:", [...known].join(" "), "| without a sound:", [...deaf].join(" "));
 });
 
-for (const [name, e] of failures) console.error(`FAILED ${name}: ${e.name === "AssertionError" ? e.message : e.stack}`);
-console.log(`Verified ${count - failures.length} of ${count} groups of tests of the voice of the power house in ${((performance.now() - began) / 1000).toFixed(1)} s`);
-if (failures.length) process.exitCode = 1;
+finish("The voice of the power house");

@@ -3,32 +3,22 @@
 // books, and the voice. The works have check-exchange.mjs.
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import zlib from "node:zlib";
 import * as T from "three";
-import { beacon } from "../src/beacon.js";
-import { extend } from "../src/city.js";
-import { nearRelief } from "../src/horizon.js";
-import { base } from "../src/later/ground/base.js";
-import { pack } from "../src/later/ground/bake.js";
-import { unpack } from "../src/later/ground/pack.js";
-import { plan as draw } from "../src/later/ground/plan.js";
-import { walk } from "../src/later/ground/walk.js";
-import { gather, modelNames } from "../src/later/bundle.mjs";
-import { outland } from "../src/outland.js";
 import { controls, named, plain, thing } from "../src/exchange/exchangeControls.js";
 import { distance, exchangeFloors, inside, outside } from "../src/exchange/exchangeFloors.js";
 import { bench, board, chair, desk, door, END, FLOOR, HOUSE, house, LINES, PAIRS, room, SITE, solids, START, stations } from "../src/exchange/exchangePlan.js";
 import { ExchangeVoice, blows, outputs, quiet } from "../src/exchange/exchangeVoice.js";
 import { clicks, morse } from "../src/exchange/exchangeSound.js";
-import { decode } from "../src/scene.js";
-import { makeTerrain } from "../src/terrain.js";
+import "./kit/page.mjs";
+import { laterTown } from "./kit/later.mjs";
 
 const { abs, hypot, max, min, round, sqrt } = Math;
-const pen = new Proxy({}, { get: (o, k) => o[k] ?? (k === "measureText" ? () => ({ width: 40, actualBoundingBoxAscent: 1, actualBoundingBoxDescent: 0, actualBoundingBoxLeft: 0, actualBoundingBoxRight: 1 }) : k === "getImageData" ? (x, y, w, h) => ({ data: new Uint8ClampedArray(4 * w * h) }) : () => pen), set: (o, k, v) => { o[k] = v; return true; } });
-globalThis.document ??= { createElement: () => ({ width: 1, height: 1, style: {}, getContext: () => pen }) };
 const near = (list, key) => assert.equal(new Set(list.map(key)).size, list.length);
 
-const records = gather("data/later/records/", modelNames()).records, record = records.find((r) => r.id === SITE.record);
+// --- The ground, the streets and the neighbours, as the walk has them.
+const when = { now: START };
+const { records, streets, later } = await laterTown(when, ({ at }) => at && hypot(at[0] - SITE.origin[0], at[1] - SITE.origin[1]) < 60);
+const record = records.find((r) => r.id === SITE.record);
 {
   // The record of the house, the plan and the model say the same.
   assert(record?.hollow && record.model === "telephone-exchange");
@@ -38,20 +28,8 @@ const records = gather("data/later/records/", modelNames()).records, record = re
   assert(HOUSE[0] < START && START < END && END < HOUSE[1]);
   assert(!records.some((r) => r.id === "CO0688"), "The draft of the house stands beside it");
 }
-
-// --- The ground, the streets and the neighbours, as the walk has them.
-const gz = (p) => { const d = fs.readFileSync(p); return new Uint8Array(d[0] === 31 ? zlib.gunzipSync(d) : d); };
-const bytes = gz("public/grounds.bin"), meta = JSON.parse(new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(10)))), scene = new T.Scene();
-decode(bytes, meta, scene, new T.MeshBasicMaterial());
-const city = JSON.parse(new TextDecoder().decode(gz("public/coast/index.gz"))), slope = beacon(gz("public/distance/beacon.gz"), new T.Scene(), "").ground;
-const old = extend(Object.assign(makeTerrain(scene.getObjectByName("land"), meta.trees), { outland: outland(nearRelief(gz("public/distance/shore.gz"), city), slope, city) }), city);
-const plans = unpack(new Uint8Array(zlib.gunzipSync(pack(".")))), ground = base(old, city), plan = draw(plans.records, ground), when = { now: START, on: () => () => {} };
-const { createLater } = await import("../src/later/index.js");
-const viewer = { scene: new T.Scene(), far: new T.Scene(), material: { uniforms: { visibility: { value: 0 }, seaPass: { value: 0 } } } };
-const later = await createLater({ viewer, city, terrain: old, when, records: records.filter(({ at }) => at && hypot(at[0] - SITE.origin[0], at[1] - SITE.origin[1]) < 60), under: (x, y, year) => plan.top(x, y, year)?.z });
-await later.ready;
 const pose = { x: 0, y: 0, z: 0 }, feet = exchangeFloors(pose, { stands: () => when.now >= START && when.now < END });
-const world = feet.extend(later.extend(walk(old, plan, ground, () => when.now)));
+const world = feet.extend(later.extend(streets));
 
 // Everywhere one gets by steps of a hand's breadth from a place, as [s, l].
 const G = 0.12;

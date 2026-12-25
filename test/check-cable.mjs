@@ -9,19 +9,11 @@ import { CableVoice, quiet } from "../src/streetcars/cableVoice.js";
 import { listen, strikesFor } from "../src/streetcars/cableSound.js";
 import { streetcars } from "../src/later/fleet/streetcars.js";
 import { Line } from "../src/engines/rails.js";
+import { check, finish, log } from "./kit/check.mjs";
+import { db, ear } from "./kit/sound.mjs";
+import "./kit/page.mjs";
 
-const { abs, hypot, max, min, sqrt } = Math;
-const args = process.argv.slice(2), loud = args.includes("-v"), only = args.find((a) => a !== "-v");
-const began = performance.now(), failures = [], notes = [];
-let count = 0;
-async function check(name, body) {
-  if (only && !name.includes(only)) return;
-  count++;
-  const from = performance.now();
-  try { await body(); } catch (e) { failures.push([name, e]); }
-  notes.push(`${((performance.now() - from) / 1000).toFixed(2)} s ${name}`);
-}
-const log = (...text) => loud && console.log(...text);
+const { abs, hypot, max, min } = Math;
 
 // The trains of the records on their lines, and one for James Street, which has none yet.
 const YEAR = 1893.2, cable = lines.filter((l) => l.kind === "cable");
@@ -375,8 +367,7 @@ function sound(seconds, state, blow) {
   for (let i = 0; i < n; i += 128) { if (i % 768 === 0) v.set({ ...quiet(), ...state(i / rate) }); v.render(...part); part.forEach((x, k) => out[k].set(x, i)); }
   return out;
 }
-const rms = (x, a = 0, b = x.length / rate) => { let e = 0; const i = Math.floor(a * rate), j = Math.floor(b * rate); for (let k = i; k < j; k++) e += x[k] ** 2; return sqrt(e / (j - i)); };
-const db = (x) => 20 * Math.log10(x + 1e-12), peak = (x) => x.reduce((a, b) => max(a, abs(b)), 0);
+const { rms, peak } = ear(rate);
 // The strongest note between two frequencies.
 const note = (x, low, high) => { let best = [0, 0]; for (let f = low; f < high; f *= 1.01) { let re = 0, im = 0; for (let k = 0; k < rate; k++) { const w = (2 * Math.PI * f * k) / rate; re += x[k + rate / 2] * Math.cos(w); im += x[k + rate / 2] * Math.sin(w); } const a = hypot(re, im); if (a > best[0]) best = [a, f]; } return best[1]; };
 
@@ -411,8 +402,6 @@ await check("the voice", () => {
 // ---------------------------------------------------------------- The model and the book
 
 await check("the model", async () => {
-  const pen = new Proxy({ measureText: () => ({ width: 10 }) }, { get: (t, k) => (k in t ? t[k] : () => ({ addColorStop() {} })), set: () => true });
-  globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => pen }) };
   const { buildCable } = await import("../src/streetcars/cableModel.js");
   for (const e of [...each, { ...each[0], spec: specOf("front", ["grip-front"], { slot_brake: true }) }]) {
     const { spec } = e, model = buildCable(spec, {}), car = make(e), list = controls(spec);
@@ -475,7 +464,4 @@ await check("the book", () => {
   assert.equal(new Set(books).size, each.length, "each line has its own book");
 });
 
-if (loud) console.log(notes.join("\n"));
-for (const [name, e] of failures) console.error(`FAILED ${name}: ${e instanceof assert.AssertionError ? e.message : e.stack}`);
-console.log(`Cable cars: ${count - failures.length} of ${count} checks passed in ${((performance.now() - began) / 1000).toFixed(1)} s`);
-if (failures.length) process.exitCode = 1;
+finish("Cable cars");

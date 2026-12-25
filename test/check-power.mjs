@@ -11,17 +11,9 @@ import { dynamos as places, panels, ratios } from "../src/power/powerPlan.js";
 import { Corliss, INERTIA } from "../src/power/powerSteamEngine.js";
 import { advice, alarm, events, looks, readings, refusals, wrecks } from "../src/power/powerWords.js";
 import { Power, seeded, stations } from "../src/power/powerWorks.js";
+import { check, finish, near, notes } from "./kit/check.mjs";
 
-const began = performance.now(), failures = [], notes = [];
-let count = 0;
-async function check(name, body) {
-  count++;
-  const from = performance.now();
-  try { await body(); } catch (e) { failures.push([name, e]); }
-  notes.push(`${((performance.now() - from) / 1000).toFixed(2)} s ${name}`);
-}
 const { abs, max, min, PI, round, sin } = Math;
-const near = (a, b, far, what) => assert(abs(a - b) <= far, `${what}: ${a} is not within ${far} of ${b}`);
 const every = Object.values(powerControls).flat();
 const pick = (list, by) => list.reduce((a, b) => (by(b) > by(a) ? b : a));
 
@@ -995,7 +987,4 @@ await check("it costs little", () => {
   assert(each < 0.3, each + " ms a frame");
 });
 
-if (process.argv.includes("-v")) console.log(notes.join("\n"));
-for (const [name, e] of failures) console.error(`\n✗ ${name}\n${e.message}\n${(e.stack ?? "").split("\n").filter((l) => /\.m?js:/.test(l)).slice(0, 4).join("\n")}`);
-console.log(`\n${count - failures.length} of ${count} checks of the power house passed in ${((performance.now() - began) / 1000).toFixed(1)} s`);
-process.exit(failures.length ? 1 : 0);
+finish("The power house");

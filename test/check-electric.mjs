@@ -13,19 +13,11 @@ import { carSpec } from "../src/streetcars/specs.js";
 import { streetcars } from "../src/later/fleet/streetcars.js";
 import { randomSeries } from "../src/evening.js";
 import { alive } from "../src/time.js";
+import { check, finish, near, notes } from "./kit/check.mjs";
+import { db, ear } from "./kit/sound.mjs";
+import "./kit/page.mjs";
 
-const { PI, abs, ceil, cos, floor, max, min, sin, sqrt } = Math;
-const args = process.argv.slice(2), loud = args.includes("-v"), only = args.find((a) => a !== "-v");
-const began = performance.now(), failures = [], notes = [];
-let count = 0;
-async function check(name, body) {
-  if (only && !name.includes(only)) return;
-  count++;
-  const from = performance.now();
-  try { await body(); } catch (e) { failures.push([name, e]); }
-  notes.push(`${((performance.now() - from) / 1000).toFixed(2)} s ${name}`);
-}
-const near = (a, b, far, what) => assert(abs(a - b) <= far, `${what}: ${a} is not within ${far} of ${b}`);
+const { PI, abs, ceil, cos, floor, max, min, sin } = Math;
 
 // One car of each build, as the records have it, or as they may have it one day.
 const electric = lines.filter((l) => l.kind === "electric"), names = Object.keys(streetcars).filter((k) => k.startsWith("electric"));
@@ -316,8 +308,7 @@ function sound(seconds, state, build = fit(specs[0])) {
   }
   return out;
 }
-const rms = (x, a = 0, b = x.length / rate) => { let e = 0; const i = floor(a * rate), j = floor(b * rate); for (let k = i; k < j; k++) e += x[k] ** 2; return sqrt(e / (j - i)); };
-const peak = (x) => x.reduce((a, b) => max(a, abs(b)), 0), db = (x) => 20 * Math.log10(x + 1e-12);
+const { rms, peak } = ear(rate);
 const tone = (x, f, from = rate / 2, n = rate) => { let re = 0, im = 0; for (let k = 0; k < n; k++) { const w = (2 * PI * f * k) / rate; re += x[from + k] * cos(w); im += x[from + k] * sin(w); } return (2 * Math.hypot(re, im)) / n; };
 const blows = ["gong", "notch", "pawl", "switch", "spark", "wheel", "clank", "fuse", "crash"];
 
@@ -381,8 +372,6 @@ await check("the ear hears the machine", () => {
 
 // ---------------------------------------------------------------- The platform
 
-const pen = new Proxy({}, { get: (o, k) => o[k] ?? (() => new Proxy({ width: 10 }, { get: (m, n) => m[n] ?? (() => {}) })), set: (o, k, v) => { o[k] = v; return true; } });
-globalThis.document ??= { createElement: () => ({ width: 1, height: 1, style: {}, getContext: () => pen }) };
 const { buildElectric } = await import("../src/streetcars/electricModel.js");
 const triangles = (group) => { let n = 0; group.traverseVisible((m) => { if (m.geometry) n += ((m.geometry.index ?? m.geometry.attributes.position).count / 3) * (m.count ?? 1); }); return n; };
 
@@ -543,7 +532,4 @@ await check("rule book", async () => {
   assert.equal(books.size, specs.length);
 });
 
-if (loud) console.log(notes.join("\n"));
-for (const [name, e] of failures) console.error(`FAILED ${name}: ${e.name === "AssertionError" ? e.message : e.stack}`);
-console.log(`Electric cars: ${count - failures.length} of ${count} checks passed in ${((performance.now() - began) / 1000).toFixed(1)} s`);
-if (failures.length) process.exitCode = 1;
+finish("Electric cars");

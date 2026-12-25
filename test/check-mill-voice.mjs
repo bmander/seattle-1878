@@ -4,15 +4,11 @@ import assert from "node:assert/strict";
 import { mill as sources, millBed, received } from "../src/evening.js";
 import { MillVoice, outputs, still, strokes } from "../src/mill/millVoice.js";
 import { bedState, gainAt, heard, listen, outlets, strikesFor } from "../src/mill/millSound.js";
+import { check, finish, loud, near } from "./kit/check.mjs";
+import { db, ear } from "./kit/sound.mjs";
 
-const { PI, abs, cos, floor, hypot, log10, max, sin, sqrt } = Math;
-const began = performance.now(), failures = [];
-let count = 0;
-async function check(name, body) {
-  count++;
-  try { await body(); } catch (e) { failures.push([name, e]); }
-}
-const rate = 48000;
+const { PI, abs, max, sin, sqrt } = Math;
+const rate = 48000, { at, rms, peak, tone, strongest } = ear(rate);
 // Each output by its name, for so many seconds of a state that may change with time.
 function sound(seconds, state) {
   const v = new MillVoice(rate), block = 128, n = Math.ceil((rate * seconds) / block) * block;
@@ -31,22 +27,6 @@ function sound(seconds, state) {
   }
   return Object.fromEntries(outputs.map((name, k) => [name, out[k]]));
 }
-const at = (t) => floor(t * rate);
-const rms = (x, a = 0, b = x.length / rate) => { let e = 0; for (let k = at(a); k < at(b); k++) e += x[k] ** 2; return sqrt(e / (at(b) - at(a))); };
-const peak = (x, a = 0, b = x.length / rate) => { let p = 0; for (let k = at(a); k < at(b); k++) p = max(p, abs(x[k])); return p; };
-const db = (x) => 20 * log10(x + 1e-12);
-const near = (a, b, e, what) => assert(abs(a - b) <= e, `${what}: ${a}, not ${b}`);
-// How strong one tone is.
-const tone = (x, f, a, b) => {
-  let re = 0, im = 0;
-  for (let k = at(a), n = at(b), w = (2 * PI * f) / rate; k < n; k++) { const h = 1 - cos((2 * PI * (k - at(a))) / (n - at(a))); re += x[k] * cos(w * k) * h; im += x[k] * sin(w * k) * h; }
-  return hypot(re, im) / (at(b) - at(a));
-};
-const strongest = (x, from, to, a, b, step = 1.004) => {
-  let best = [0, 0];
-  for (let f = from; f < to; f *= step) { const v = tone(x, f, a, b); if (v > best[0]) best = [v, f]; }
-  return best[1];
-};
 const work = { turns: 55 / 60, beat: 0.6, chest: 0.5, cutoff: 0.66, governor: 1, turns2: 1.4375, beat2: 0.5, chest2: 0.4, line: 3.08, shaft: 2.75, saw: 7, planer: 27.7, swing: 14.2, pressure: 0.9, glow: 0.7, draft: 1 };
 const running = sound(6, () => work);
 
@@ -143,7 +123,7 @@ await check("cost", () => {
   const busy = { ...work, upper: 9.6, cut: 1, cutUpper: 1, rate: 0.6, carriageSpeed: 0.4, slip: 0.25, hauling: 1, edging: 1, swinging: 1, planing: 1, whistle: 1, safety: 0.4, cocks: 1, cocks2: 1, door: 1 };
   const share = (state) => { sound(1, () => state); const a = process.cpuUsage().user; sound(4, () => state); return (process.cpuUsage().user - a) / 4e6; };
   const most = share(busy), usual = share(work), least = share({});
-  if (process.argv.includes("-v")) console.log(`cost: all at once ${(100 * most).toFixed(1)}%, at work ${(100 * usual).toFixed(1)}%, cold ${(100 * least).toFixed(1)}% of a core`);
+  if (loud) console.log(`cost: all at once ${(100 * most).toFixed(1)}%, at work ${(100 * usual).toFixed(1)}%, cold ${(100 * least).toFixed(1)}% of a core`);
   assert(most < 0.25, `${(100 * most).toFixed(0)}% of a core`);
   assert(least < 0.03, `${(100 * least).toFixed(0)}% of a core at rest`);
 });
@@ -212,6 +192,4 @@ await check("words for the voice", async () => {
   for (const [where, what] of [["boiler", "plug"], ["main", "head"], ["small", "wheel"], ["saw", "teeth"]]) assert(strikesFor("wreck", { where, what }).length, what);
 });
 
-for (const [name, e] of failures) console.error(`FAILED ${name}: ${e.name === "AssertionError" ? e.message : e.stack}`);
-console.log(`Verified ${count - failures.length} of ${count} groups of tests of the voice of the mill in ${((performance.now() - began) / 1000).toFixed(1)} s`);
-if (failures.length) process.exitCode = 1;
+finish("The voice of the mill");

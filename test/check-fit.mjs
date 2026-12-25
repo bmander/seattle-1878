@@ -1,9 +1,7 @@
 import trial from "../public/survey/S437-trial.json" with { type: "json" };
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { gunzipSync } from "node:zlib";
 import * as T from "three";
-import { decode } from "../src/scene.js";
 import {
   sites,
   fixed,
@@ -24,13 +22,14 @@ import { measures, fit, rms, refit, sharedCenters } from "../src/survey/fitSolve
 import { applySite, pickedSite } from "../src/survey/fitWalk.js";
 import survey from "../public/survey/controls.json" with { type: "json" };
 import chimney from "../public/survey/chimney.json" with { type: "json" };
+import { json, meshes } from "./kit/files.mjs";
 
 const views = survey.photos.map(camera);
 const sameStation = ["AK", "AM", "M"].map((letter) => ({ letter, enabled: true }));
 assert.deepEqual(sharedCenters(sameStation, views), [["AK", "AM"]]);
 sameStation[0].enabled = false;
 assert.deepEqual(sharedCenters(sameStation, views), []);
-const city = JSON.parse(gunzipSync(fs.readFileSync("public/coast/index.gz")));
+const city = json("public/coast/index.gz");
 const near = (a, b, tolerance = 1e-7) => assert(Math.abs(a - b) < tolerance, a + " differs from " + b);
 const residence = newDraft("S432", views);
 assert.equal(measures(residence, views).length, 34);
@@ -229,9 +228,7 @@ for (const [id, site] of Object.entries(sites)) {
     }
   }
   for (const [tile, [start, end]] of Object.entries(site.tiles)) {
-    const b = gunzipSync(fs.readFileSync("public/coast/" + tile + ".bin"));
-    const group = new T.Group();
-    decode(b, JSON.parse(b.subarray(0, b.indexOf(10))), group, new T.MeshBasicMaterial());
+    const [group] = meshes("public/coast/" + tile + ".bin");
     const object = group.children[0],
       pos = object.geometry.attributes.position;
     assert(start >= 0 && end <= pos.count && end > start);
@@ -397,10 +394,8 @@ console.log(
   const info = structuredClone(city);
   const apply = applySite(info, "S138", params);
   const tile = sites.S138.addition.tile;
-  const bytes = gunzipSync(fs.readFileSync("public/coast/" + tile + ".bin"));
   for (let n = 0; n < 2; n++) {
-    const group = new T.Group();
-    decode(bytes, JSON.parse(bytes.subarray(0, bytes.indexOf(10))), group, new T.MeshBasicMaterial());
+    const [group] = meshes("public/coast/" + tile + ".bin");
     apply(group);
     assert.deepEqual(group.children.slice(1).map((object) => pickedSite({ object, face: { a: 0 } })), ["S138"]);
     assert.equal(group.children[0].userData.fitted.length, 1);
@@ -433,9 +428,7 @@ for (const [key, pt] of Object.entries(s.points)) {
 const adjustStack = applySite(structuredClone(city), "S437", d.params);
 const [cx, cy, cz] = s.points["Chimney cap"];
 for (const [tile, [start, end]] of Object.entries(s.tiles)) {
-  const b = gunzipSync(fs.readFileSync("public/coast/" + tile + ".bin"));
-  const group = new T.Group();
-  decode(b, JSON.parse(b.subarray(0, b.indexOf(10))), group, new T.MeshBasicMaterial());
+  const [group] = meshes("public/coast/" + tile + ".bin");
   const pos = group.children[0].geometry.attributes.position;
   const before = pos.array.slice();
   adjustStack(group);
