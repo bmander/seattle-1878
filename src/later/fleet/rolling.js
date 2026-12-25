@@ -201,6 +201,22 @@ function flatCar(b, o, fine) {
     for (const side of both) for (const s of [-h * 0.75, -h * 0.25, h * 0.25, h * 0.75]) post(b, "ash", s, side * (w - 0.06), z, z + 1.7, 0.06);
   } else if (o.load === "logs") for (const [l, y] of [[-0.8, 0.48], [0.1, 0.52], [0.9, 0.45], [-0.35, 1.25], [0.5, 1.22]]) { b.turned("bark", [-h + 0.2 + random(), l, z + y], [h - 0.2 - random(), l, z + y], [[0, 0.46], [1, 0.4]], fine ? 12 : 7); for (const s of both) b.turned("split", [s * (h - 0.75), l, z + y], [s * (h + 0.02), l, z + y], [[0, 0.41], [1, 0.41], [1, 0]], fine ? 12 : 7); }
 }
+// Long logs on two trucks without a car between them, chained to a bunk on each.
+function logTrucks(b, o, fine) {
+  const g = gauges[o.gauge], h = o.long / 2, z = 1.02, random = randomSeries(o.seed ?? 11), n = fine ? 12 : 7;
+  for (const s of [-o.base / 2, o.base / 2]) {
+    truck(b, s, g, { r: 0.42, base: 1.7 }, fine);
+    b.box("walnut", [s - 0.16, s + 0.16], [-1.45, 1.45], [z - 0.24, z]);
+    if (fine) for (const side of both) b.box("walnut", [s - 0.12, s + 0.12], [side * 1.35 - 0.1, side * 1.35 + 0.1], [z, z + 0.22]);
+  }
+  for (const [l, y, r] of [[-0.68, 0.6, 0.62], [0.64, 0.56, 0.58], [-0.05, 1.62, 0.56]]) {
+    const [a, c] = [-h + random() * 0.9, h - random() * 0.9];
+    toned(b, 0.75 + 0.4 * random(), () => {
+      b.turned("bark", [a, l, z + y], [c, l, z + y - 0.04], [[0, r], [1, r * 0.88]], n);
+      for (const [s, f, w] of [[a, -1, r], [c, 1, r * 0.88]]) b.turned("split", [s, l, z + y], [s + f * 0.03, l, z + y], [[0, w * 0.98], [1, w * 0.98], [1, 0]], n);
+    });
+  }
+}
 function coalHopper(b, o, fine) {
   // The four-wheel cars of the older mines were gone. These have two trucks and doors below.
   gondola(b, o, fine);
@@ -274,6 +290,7 @@ export const rolling = {
   "box-plain": { ...box, long: 9.8, high: 1.95, paint: "claret", tone: 0.65, number: "1148" },
   "gondola-slse": { draw: gondola, look: "MOHAI imlsmohai 3139", gauge: "standard", long: 10.2, base: 6.8, wide: 2.65, floor: 1.15, high: 0.95, paint: "claret", load: false, lettering: "S. L. S. & E. RY." },
   flat, "flat-lumber": { ...flat, load: "lumber" }, "flat-logs": { ...flat, load: "logs" },
+  "log-trucks": { draw: logTrucks, look: "MOHAI imlsmohai 8527", gauge: "standard", long: 17, base: 11.4, wide: 2.9 },
   "coal-narrow": { draw: coalHopper, look: "Koch and UW prosch_washington 239, size estimated", gauge: "narrow", long: 7.6, base: 4.7, wide: 2.1, floor: 0.98, high: 0.95, r: 0.33, paint: "board", gap: 0.55 },
   "flat-narrow": { draw: flatCar, look: "build typical", gauge: "narrow", long: 8, base: 5.2, wide: 2.1, floor: 0.92, r: 0.33, load: "lumber" },
   "box-narrow": { draw: boxCar, look: "build typical", gauge: "narrow", long: 8, base: 5.2, wide: 2.15, floor: 0.95, high: 1.75, r: 0.33, paint: "claret", tone: 0.75, lettering: "C. & P. S." },

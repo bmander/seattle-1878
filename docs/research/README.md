@@ -116,3 +116,4 @@ These have no chapter in the walk, which opens them only beside the buildings of
 - [Yesler's College and the corner of Second and Seneca](yeslers-college.md)
 - [The hillside of cabins below Front Street, and Kikisoblu's home](kikisoblu-hillside.md)
 - [Street railways, 1888 to 1893](street-railways.md)
+- [Ballard and Salmon Bay](ballard.md)

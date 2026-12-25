@@ -129,6 +129,7 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | DD · From the bay · the hillside of cabins | 1893.6 | 1905 | 1893.4 | The Ripley of the map of 1893 is the Hotel York by now. |
 | DE · Yesler’s cookhouse · Commercial Street | 1858.5 | 1866.54 | 1860 | The cookhouse came down in July 1866. Dorpat takes it for the work of E. A. Clark, who died in April 1860. Prosch dates it 1860 in his album. The library says 1866 for another print. |
 | DF · Kellogg’s drug store and the gallery of Sammis | 1864.5 | 1867 | 1865.5 | The Gazette of 1865 has the gallery as new. |
+| DG · The Stimson mills from the log pond | 1891 | 1892.99 | 1891.9 | The library’s years for Warner & Randolph. The pump house of the map of 1893 is not there yet. |
 
 **Weak dates.** BD, BF and BG, BE, BK, BL, BM (1865 or 1868), BU, BV and CB, BW, CR and CT: the year within the range is a guess. CZ and DA are set to the summer of 1891, soon after the court house opened. Viewfinder has June 1892 without a source. CD, CF and CJ rest on captions.
 

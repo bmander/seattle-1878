@@ -12,6 +12,7 @@ Shared code to reuse when adding a building or view:
 - `slopes.py` maps the slope of the ground and the grade of each street.
 - `campus.py` gives the ground of the baked campus and moves its mesh to the heights in `data/grades.json`.
 - `building.py` fits, checks and draws the files in `data/buildings/` from the pieces in `kit.py`.
+- `canal.py` lays the canal survey of 1895 on the ground from Salmon Bay to Lake Washington.
 - `sightlines.py` traces a photograph through the baked town, to see what hides what.
 - `viewfinder.py` holds the camera poses, scan sizes and pixel projection for the fit scripts. `verify.py` keeps its own projection as an independent check.
 - `fittings.record(site)` in `architecture.py` notes the mesh and collision runs of a structure for the photo editor.
