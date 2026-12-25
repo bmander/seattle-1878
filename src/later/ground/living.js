@@ -56,6 +56,10 @@ function wires({ geometry }) {
   };
 }
 
+// The model of a post begins with the three triangles of its upper end. Farther off than
+// this many metres it is drawn without them: a pile is about a pixel wide there.
+export const ENDS = 260, END = 9;
+
 // The sides of streets are drawn up to `foot` metres away.
 export function living(square, foot) {
   const parts = square.group.children.map((mesh) => ({
@@ -64,6 +68,9 @@ export function living(square, foot) {
   }));
   square.group.userData.cull = (view) => {
     const year = Math.fround(clearing.today.value);
-    for (const { mesh, box, stands } of parts) mesh.visible = square.far < mesh.userData.reach && view.intersectsBox(box) && stands(year);
+    for (const { mesh, box, stands } of parts) {
+      mesh.visible = square.far < mesh.userData.reach && view.intersectsBox(box) && stands(year);
+      if (mesh.name === "Later posts") mesh.geometry.setDrawRange(square.far < ENDS ? 0 : END, Infinity);
+    }
   };
 }
