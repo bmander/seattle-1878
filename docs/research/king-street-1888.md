@@ -8,26 +8,31 @@ The map used beside it is the Sanborn map of April 1888.
 
 ## The camera
 
-`python3 -m seattle.fits.fit_king_street_1888` solves CC and CA. CC had eighteen marks, nearly all on the hill a kilometre away. The corners, eaves and ridges of five buildings behind the cars now hold it too: the depot, the St. Elmo Hotel, the shops at 119 to 125 Main, the Union Livery stable and the New England Hotel. The map gives them a loose place, and the fit may move each of them. Every fourth hill mark and five lines of the houses are held back. The loss is robust.
+`python3 -m seattle.fits.fit_king_street_1888` solves CC and CA. CC had eighteen marks, nearly all on the hill a kilometre away. The corners, eaves and ridges of five buildings behind the cars hold it too: the depot, the St. Elmo Hotel, the shops at 119 to 125 Main, the Union Livery stable and the New England Hotel. The map gives them a loose place, and the fit may move each of them. Thirteen houses on the hill came last. Those that [CM](http://127.0.0.1:3000/?photo=CM) measured count with their heights, and the others with their place on the map only. They share one free shift, since the map of the hill may lie a little off that of the wharf. Every fourth hill mark, five lines of the front and six points of the hill houses are held back. The loss is robust.
 
-| CC, px of 1800 | Before | After |
-|---|---|---|
-| Hill marks in the fit | 4.26 | 4.61 |
-| Hill marks held back | 3.16 | 4.06 |
-| Lines of the houses in the fit | | 0.69 |
-| Lines of the houses held back | | 2.79 |
-| Walls of the houses on the map, middle | 19.3 | |
+| CC, px of 1800 | Hill marks alone | With the front | With the houses on the hill |
+|---|---|---|---|
+| Hill marks in the fit | 4.26 | 4.61 | 3.04 |
+| Hill marks held back | 3.16 | 4.06 | 3.63 |
+| Lines of the front in the fit | | 0.69 | 0.70 |
+| Lines of the front held back | | 2.79 | 2.85 |
+| Houses on the hill in the fit | | | 2.14 |
+| Houses on the hill held back | | | 4.19 |
 
-The middle of the errors on the hill is 2.7 px, or 2.1 px at 1400 wide. The hill pays about half a pixel for the houses.
+These are root mean squares. The middle of the errors at the hill marks is 2.8 px, or 2.2 px at 1400 wide. No mark is above 6 px at 1400 wide. The Episcopal spire is the worst, 5.2 px of 1800.
+
+**The mark was wrong, not the pose.** `uphill cherry` was 13.5 px off. Its reading in the picture is right. Its place had been solved from views that are nearly parallel, and falls in the middle of Fourth Street. The register says so at S211, whose west gable stood ten metres farther west. With that place the mark is 3 px off. The first two columns of the table still have the old one. With the new place the old pose misses the marks of the fit by 2.84 px and those held back by 4.06 px. So the houses on the hill cost the first 0.2 px, the second gain 0.4 px, and the front stays as it was.
 
 | | East, north, up, m | One standard error, m |
 |---|---|---|
-| CC | -714.2, -747.8, -44.0 | 2.2, 0.7, 0.2 |
+| CC | -714.9, -748.1, -44.0 | 2.2, 0.7, 0.2 |
 | CA | -763.1, -703.1, -38.7 | 4.1, 2.1, 0.9 |
 
-CA stays as it was, with 1.86 px in the fit and 1.66 px held back, of 1300. One thing speaks against it. The Marshall Block of 1882 is in both pictures. In CC its corners on the map are met to 0.7 px, without being in the fit. In CA they miss by 22 to 28 px, about 7 m. A camera for CA that takes them in stands 15 m away, puts the two nearest marks of the town 12 and 8 px off, and raises the error of the held-back marks from 1.6 to 2.5 px. So it was not taken. Which of the two is wrong needs another building at the foot of Main Street.
+The common shift of the houses on the hill is 0.5 m to the west and 0.8 m to the south, with standard errors of 1.0 and 0.4 m. Two of them do not fit well. The peak of 616 Fifth is 6 px off each way, held back: CC has the ridge some 1.7 m higher than CM. The corners of 600 Jefferson are 4 to 5 px off across the picture, or a metre and a half.
 
-Above 6 px in CC is only `uphill cherry`, 13.5 px. It is 3 px off in CA. The mark in CC is on another object, or the point on the hill is wrong. The Episcopal spire is 5.2 px off. Two marks were left out, with the reason in `data/later/captions.json`: 22 is the place of another derrick, and 143 cannot be told on the scan.
+CA stays as it was, with 1.86 px in the fit and 1.66 px held back, of 1300. The houses on the hill did not help there. In CC the corners of the Marshall Block of 1882 are met to 1.1 px without being in the fit. In CA they miss by 23 to 29 px, about 7 m. A camera for CA that takes them in stands 15 m away, puts the two nearest marks of the town 12 and 8 px off, and raises the error of the held-back marks from 1.6 to 2.5 px. So it was not taken. Another building at the foot of Main Street would be needed to tell which is wrong.
+
+Two marks were left out, with the reason in `data/later/captions.json`: 22 is the place of another derrick, and 143 cannot be told on the scan.
 
 ## The front
 
@@ -74,6 +79,58 @@ The heights on Front Street now agree with the 40 and 56 feet of the map.
 
 **From CO.** [Judkins's panorama of the autumn of 1884](judkins-panorama.md) has the depot already, with a white north part and a grey south part. It is far off there, so the shape follows CC and the year follows CO. CO also shows the north wall of the Marshall Block white. Its place would be 2 m farther east by CO. CC meets the map to 0.7 px, so the map is kept.
 
+## The hillside south of James
+
+From Third Street up to the skyline, columns 1060 to 1750 of the scan, 277 buildings of the walk stood or may have stood in the winter of 1887 to 1888. 29 of them CM has measured, and they were only used for the camera. The other 248 fall into three groups.
+
+| | Buildings |
+|---|---|
+| Measured | 20 |
+| Seen, but not measurable | 28 |
+| Hidden or not to be told | 200 |
+
+Of the 200, buildings in front cover 97 and the hill itself 60. Another 40 should show by their place on the map, but the scan has only trees, haze or a pale spot there. These are mostly sheds and houses near the crest: FH0387, FH0390, FH0391, FH0501, FH0510, FH0519, FH0520, FH0522, FH0558, FH0573, FH0579, FH0582, PS0578, YT0005, YT0006, YT0031, YT0052, YT0053, YT0102, YT0104, YT0107, YT0109, YT0114, YT0117, YT0126, YT0141, YT0143, YT0161, YT0169, YT0171, YT0172, YT0176, YT0201, YT0204, YT0205, YT0212, YT0229, YT0231, YT0233, YT0354. The last three are missing from the picture altogether.
+
+Heights are metres of the walk, in which high tide is at -54.65. At this distance a pixel is 0.25 to 0.4 m, so they are good to about half a metre.
+
+| Building | Ground or floor | Eave | Ridge or top | What CC shows |
+|---|---|---|---|---|
+| Yesler mansion, LC0002 | -23.3 | -15.0 | -11.7, tower -6.3 | Three front parts under gables and a hipped roof, a porch along the front with its roof at -19.4, a square tower |
+| Turner Hall, LH0026 | | | -14.9 | A long dark roof level across the picture |
+| Court house, LH0032 | | -22.7 | tower -19.1 | The pale building with the square tower |
+| Below Fifth on James, YT0028 | -16.1 | -9.6 | -6.8 | The long white house. A gallery of two storeys along the west front, its upper floor at -12.1 |
+| YT0119 | below -21 | -14.0 | -10.9 | A narrow white gable to the west |
+| YT0120 | | -6.3 | -5.2 | As in CZ |
+| 515 Jefferson, YT0149 | | -2.2 | -0.4 | As in CM |
+| 621 Cherry, FH0515 | 6.5 | 11.3 | | White, one storey and a half |
+| Seventh south of Cherry, FH0528 | 6.4 | 9.6 | | White gable to the west, a low roof behind at 8.8 |
+| 609 Seventh, YT0033 | 6.1 | 10.2 | 13.6 | White gable to the west |
+| 704 James, YT0039 | 15.7 | 18.8 | 21, gable 23 | Long side to the west, with a gable in it |
+| 623 James, YT0155 | 14.9 | 17.6 | | Low and long, white |
+| YT0193 | 8.7 | 14.2 | 15.5 | Gable of the wing to the west |
+| 513 Eighth, YT0209 | 32.0 | 37.4 | 40.2 | |
+| 711 Jefferson, YT0195 | 35.7 | 39.1 | 42.6 | On the skyline at the right, with a porch |
+| 706 to 708 Eighth, FH0395 | 33.5 | 39.8 | 43.5 | Hipped, on the terrace |
+| 700 Eighth, FH0533 | 33.6 | 38.1 | 40.9 | Hipped, on the terrace |
+| Eighth and James, FH0549 | 32.2 | 38.0 | 40.0 | Hipped, with a porch to 36.1 |
+| 704 Ninth, FH0534 | 39.8 | 44.9 | 48.7 | Two gables |
+| 611 Ninth, YT0044 | 38.0 | 43.6 | 46.1 | Dark, against the sky |
+
+The mansion and the court house have models of their own. The rest are fields of the records. The white picket fence of the terrace on Eighth Street, its three slanting fences and the levelled lots on Seventh are in `data/later/ground/yards-king-street-1888.json`.
+
+**Seen, but not measurable:**
+
+- The terrace at 312 to 322 James, 414 and 422 James and the tenements YT0123: only parts of the roofs show. The roof of 414 James is 2.5 m lower here than CZ has it in 1891, and that of the tenements 1.7 m. The records keep the heights of CZ.
+- The stables YT0075, YT0076 and YT0137. A dark roof from column 1492 to 1572 with a gable at its right end stands among them, wider than any outline there.
+- YT0108: a white gable 8.8 m wide with its peak at -15.6. The map has 5.5 m.
+- YT0037 and YT0042: a white gable from column 1320 to 1338 with its peak at 12.6, which fits neither outline.
+- FH0506, a bare frame or a ruin. FH0512, FH0523, FH0536, FH0537, YT0055, YT0131, YT0159, YT0160, YT0166, YT0218, YT0220, YT0222 and PS0584, and the older houses S1323, S1324 and S1325. A wall or a roof shows behind trees or without a clear edge.
+- The Coppins water works, LC0006. The tower and the hipped house below it agree with the model.
+
+**On the map of April 1888 but not in CC:** 610 James, YT0040, the house YT0156 above Sixth, and FH0539 on the skyline, where CC has only sky. They now begin after this winter.
+
+**Without a record:** a white gable at columns 1316 to 1341, rows 320 to 334, below the mansion, and a white box at columns 1530 to 1543, rows 295 to 308. Neither is drawn.
+
 ## What is guessed
 
 - The years in which the wharf, the hoist and the siding were built. Only the map and CC bound them.
@@ -91,6 +148,9 @@ The heights on Front Street now agree with the 40 and 56 feet of the map.
 - The board with WARNER'S SAFE... and the railing at the far left are not modelled.
 - **The painted sign of the Marshall Block** is on its back in the walk from 1882. CA shows the wall still bare in that year, and no source tells when it was painted.
 - **The camera of CA** and the Marshall Block, as told above.
+- **616 Fifth**, whose ridge CC has 1.7 m higher than CM, and 414 James and the tenements YT0123, which CC has lower than CZ.
+- **The houses at the right edge** below Jefferson. The print has faded there.
+- The hill has more trees in the walk than in CC, and they cover some of its houses.
 - Poles stand along Commercial Street in the walk. CC has fewer, and smaller ones.
 
 ## Other pictures
