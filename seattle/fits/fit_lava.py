@@ -27,10 +27,6 @@ def cross(q,p,a):
  L,R=l+s*d,r+t*f
  return (L+R)/2,np.linalg.norm(L-R)
 
-def intersect(q,x,y,v):
- l,d=ray(q['P'],x,y)
- return l+d*((v-l[1])/d[1])
-
 # The west roof lies under the small cap. Compare the two unobstructed
 # east corners separately, rather than constraining them to be rectangular.
 ties=[

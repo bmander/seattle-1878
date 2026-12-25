@@ -18,6 +18,7 @@ import json
 import numpy as np
 from scipy.optimize import least_squares
 
+from seattle.free_camera import spread
 from seattle.paths import DATA
 from seattle.tools import later_photographs
 
@@ -75,8 +76,8 @@ def main():
 
     found = min((least_squares(errors, [x, -430, -20, q['az'], 0, 0, q['fov']], x_scale=[10, 10, 5, .05, .05, .05, 2],
                                loss='soft_l1', f_scale=2) for x in (-330, -280, -240)), key=lambda s: s.cost)
-    now, spread = pose(found.x), np.sqrt(np.diag(np.linalg.pinv(found.jac.T@found.jac)))
-    print('east, north, up, turn, tilt, roll, lens', found.x.round(4), '±', spread.round(4))
+    now = pose(found.x)
+    print('east, north, up, turn, tilt, roll, lens', found.x.round(4), '±', spread(found).round(4))
     for (name, x, y, _, _), miss in zip(CORNERS, project(now, size, flat)[:, 0]-u):
         away = np.hypot(x-found.x[0], y-found.x[1])
         print(f'{name:34}{miss:7.1f} px{miss*away*2*np.tan(np.radians(found.x[6]/2))/size[0]:7.2f} m')

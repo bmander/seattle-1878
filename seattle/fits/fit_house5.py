@@ -95,23 +95,18 @@ def cage(run, anchor, dims):
     size = [2*(half-overhang),n+s-2*rake,-cap-rise-floor,rise]
     g = Cage(run,"House 5 · Third near Madison","house5",(*district.local(x,y),z),
              -district.angle,(0,(n-s)/2,floor),size,"Chimney cap","AB F","F")
-    for name, pt in features(dims).items():
-        g.add(name,*pt)
-    for name, pt in wing_features(dims,fit_wing(dims)).items():
-        g.add(name,*pt)
+    g.place(features(dims))
+    g.place(wing_features(dims,fit_wing(dims)))
     g.line("Lean-to","Wing N","West peak","Wing S","Porch W","Porch E")
     g.line("Valley","West peak","Loft")
-    for name, xy in wing_picks.items():
-        g.pick("F",name,*xy)
+    g.mark({"F": wing_picks})
     g.add("Stack base",0,0,-cap)
     g.line("North peak","Stack base","South peak")
     g.line("Stack base","Chimney cap")
     g.line("NE eave","SE eave","South peak","SW eave","NW eave","North peak","NE eave")
     for k in ("NE","NW","SE","SW"):
         g.line(k+" upper",k+" lower")
-    for letter, marks in picks.items():
-        for name, xy in marks.items():
-            g.pick(letter,name,*xy)
+    g.mark(picks)
     g.survey({249:"Chimney cap"}, "AB F")
     return g.spec
 

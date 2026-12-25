@@ -35,6 +35,24 @@ class Cage:
         assert name in self.points
         self.picks.setdefault(letter, {})[name] = [round(x, 3), round(y, 3)]
 
+    def place(self, points, x=0, y=0, z=0):
+        """Add named points, measured from one of their own."""
+        for key, (a, b, c) in points.items():
+            self.add(key, a-x, b-y, c-z)
+
+    def mark(self, picks):
+        """Add the picks of every photograph."""
+        for letter, marks in picks.items():
+            for name, xy in marks.items():
+                self.pick(letter, name, *xy)
+
+    def box(self):
+        """Join the corners along the sill, along the eave and between the two."""
+        for edge in ('sill', 'eave'):
+            self.line(*(corner+' '+edge for corner in ('NW', 'SW', 'SE', 'NE', 'NW')))
+        for corner in ('NW', 'SW', 'SE', 'NE'):
+            self.line(corner+' sill', corner+' eave')
+
     def survey(self, names, letters):
         for letter in letters.split():
             w, h = sizes[letter]
@@ -100,7 +118,7 @@ def occidental(t):
     g=Cage(t.runs['S141'],"Occidental Hotel","occidental",(u,v,0),radians(data['rotation']),
            ((end-half)/2,length/2,hotel.FLOOR),(end+half,length,e-hotel.FLOOR,pts['Flag peak'][2]-e),
            "Flag peak"," ".join(hotel.TRAIN+hotel.CHECK)," ".join(hotel.CHECK))
-    for key,p in pts.items():g.add(key,*p)
+    g.place(pts)
     g.line('Back left','Left eave','Flag peak','Valley eave','Corner','South peak','Far eave','Valley')
     g.line('Valley eave','Valley','South peak')
     g.line('Back left','Rear peak','Back right')
@@ -113,8 +131,7 @@ def occidental(t):
     g.line('Left sill','Right sill')
     g.spec['bands'] = {k:8 for k in g.points if k.startswith(('Front ','Return ')) and k!='Front 2'}
     g.spec['bands'].update({'Attic 1':9,'Attic 2':9})
-    for letter,obs in hotel.PICKS.items():
-        for name,pt in obs.items():g.pick(letter,name,*pt)
+    g.mark(hotel.PICKS)
     g.survey(hotel.CONTROLS,' '.join(hotel.TRAIN+hotel.CHECK))
     return g.spec
 

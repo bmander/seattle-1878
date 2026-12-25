@@ -15,6 +15,7 @@ Shared code to reuse when adding a building or view:
 - `canal.py` lays the canal survey of 1895 on the ground from Salmon Bay to Lake Washington.
 - `sightlines.py` traces a photograph through the baked town, to see what hides what.
 - `viewfinder.py` holds the camera poses, scan sizes and pixel projection for the fit scripts. `verify.py` keeps its own projection as an independent check.
+- `free_camera.py` is the camera of a photograph that the Viewfinder has not solved: its projection, the spread of a fit and its entry in `data/later/photographs.json`.
 - `fittings.record(site)` in `architecture.py` notes the mesh and collision runs of a structure for the photo editor.
 - `orders.py` frames a house stick by stick and writes its bill of lumber to `data/orders/`, for the mill.
 - `save_sites` in `inventory.py` updates records in `data/register.json` without moving the others.

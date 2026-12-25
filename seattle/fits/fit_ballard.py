@@ -23,7 +23,7 @@ import numpy as np
 from PIL import Image
 from scipy.optimize import least_squares
 
-from seattle.fits.fit_kikisoblu import entry, project, spread, tied
+from seattle.free_camera import entry, project, spread, tied
 from seattle.paths import DATA, PUBLIC
 
 SOURCE = 'https://digitalcollections.lib.washington.edu/digital/collection/warner/id/81'

@@ -5,9 +5,10 @@ The refinement leaves all 3D controls fixed, so it is a sensitivity check,
 not independent survey evidence. It does not change the cameras in the walk.
 """
 import json
-from math import cos, sin, radians, tan
+from math import radians, tan
 import numpy as np
 from scipy.optimize import least_squares
+from seattle.free_camera import bearing
 from seattle.paths import PUBLIC
 
 
@@ -20,12 +21,7 @@ def refit(photo):
 
     def residuals(params):
         az, tilt, roll, fov = params[3:]
-        az -= radians(32.5)
-        right = np.array([cos(az), sin(az), 0])
-        look = np.array([-sin(az)*cos(tilt), cos(az)*cos(tilt), sin(tilt)])
-        up = np.cross(right, look)
-        axes = np.array([right*cos(roll)+up*sin(roll), up*cos(roll)-right*sin(roll), look])
-        x, y, z = axes @ (pts - params[:3]).T
+        x, y, z = np.array(bearing(az - radians(32.5), tilt, roll)) @ (pts - params[:3]).T
         pixels = size / 2 + np.stack((x / z, -y / z), axis=1) * (450 / tan(fov / 2))
         return (pixels - observed * size).ravel()
 

@@ -79,8 +79,7 @@ def cage(run, tip, dimensions, floor):
              -district.angle, (middle,0,-floor), (east-west+1,2*half+1,floor-eave,eave-deck),
              'Tip', 'F AR AC AB W G Z', 'AC AB W G Z')
     points = features(dimensions)
-    for name, point in points.items():
-        g.add(name,*point)
+    g.place(points)
     for name, x, j in [('NW',west-.5,1),('SW',west-.5,-1),('SE',east+.5,-1),('NE',east+.5,1)]:
         g.add('Sill '+name, x, j*(half+.5), -floor)
         g.line('Deck '+name, 'Eave '+name, 'Sill '+name)
@@ -94,8 +93,6 @@ def cage(run, tip, dimensions, floor):
             g.line(key,key+' head')
     for a,b in zip('ESNB','SNBE'):
         g.line('Tip','Cornice '+a,'Cornice '+b)
-    for l, obs in picks.items():
-        for name,xy in obs.items():
-            g.pick(l,name,*xy)
+    g.mark(picks)
     g.survey({336:'Tip'}, 'F AR AC AB W G Z')
     return g.spec

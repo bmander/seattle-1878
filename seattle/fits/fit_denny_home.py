@@ -7,7 +7,8 @@ in front of the house. The west openings follow BA by inspection only.
 import numpy as np
 from scipy.optimize import least_squares
 from seattle.fits.fit_landmarks import Cage
-from seattle.viewfinder import photos, project
+from seattle.fits.report import misses
+from seattle.viewfinder import photos
 
 views = 'F AZ BA AV'
 checks = 'BA AV'
@@ -41,8 +42,7 @@ def landmarks(d):
     return pts
 
 def residual(d,k):
-    pts=landmarks(d)
-    return project(k,[pts[key] for key in picks[k]])-np.array(list(picks[k].values()))
+    return misses(k,landmarks(d),picks[k])
 
 def fit():
     # A weak prior keeps the hidden threshold and stack within the lot.
@@ -71,9 +71,7 @@ def cage(run,d):
     g.line('NE rake','East ridge','SE rake')
     g.line('West ridge','East ridge')
     g.line('South sash 1','South sash 2')
-    for k,obs in picks.items():
-        for name,xy in obs.items():
-            g.pick(k,name,*xy)
+    g.mark(picks)
     g.survey({179:'West ridge'},views)
     return g.spec
 

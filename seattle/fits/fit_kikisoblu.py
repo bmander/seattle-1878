@@ -14,7 +14,7 @@ out together too. The stump that both pictures show gives it its place, and cabi
 right its direction. Lengths in DC are only as good as the guess of a door 1.7 m high."""
 import json
 import sys
-from math import asin, atan, atan2, cos, degrees, radians, sin, tan
+from math import atan, atan2, cos, degrees, sin
 from pathlib import Path
 
 import numpy as np
@@ -22,8 +22,8 @@ from scipy.optimize import least_squares
 
 from seattle import later
 from seattle.fits import fit_pike_hill
+from seattle.free_camera import entry, project, ray, spread, tied
 from seattle.paths import DATA, PUBLIC
-from seattle.tools.later_photographs import GRID, LAT, LNG
 
 ARTICLE = 'https://pauldorpat.com/2017/10/22/seattle-now-and-then-princess-angeline-at-home/'
 SCANS = dict(DB='1-princess-angeline-featured-home-laroche-then.jpeg', DC='4-angelines-earlier-home-then.jpeg', DD='02-mohai-princess-angeline-numbered.jpg')
@@ -86,35 +86,12 @@ def older(s):
 STUMP = dict(DB=[(782, 482), (790, 725)], DC=[(963, 452), (975, 600)])
 
 
-def axes(p):
-    """Right, up and forward of a camera x, y, z, yaw, tilt, roll, focal length."""
-    yaw, tilt, roll = p[3:6]
-    ahead = np.array([cos(yaw)*cos(tilt), sin(yaw)*cos(tilt), sin(tilt)])
-    right = np.array([sin(yaw), -cos(yaw), 0])
-    up = np.cross(right, ahead)
-    return np.array([right*cos(roll)+up*sin(roll), up*cos(roll)-right*sin(roll), ahead])
-
-
-def project(p, at, size):
-    a, b, far = axes(p)@(np.atleast_2d(at)-p[:3]).T
-    return np.c_[size[0]/2+p[6]*a/far, size[1]/2-p[6]*b/far]
-
-
-def ray(p, pixel, size):
-    return np.array([(pixel[0]-size[0]/2)/p[6], (size[1]/2-pixel[1])/p[6], 1])@axes(p)
-
-
 def off(p, made, size, place=lambda at: at):
     return project(p, [place(at) for at, *_ in made.values()], size)-[pixel for _, pixel, _ in made.values()]
 
 
 def weighed(e, made):
     return (e/np.array([w for *_, w in made.values()])[:, None]/4).ravel()
-
-
-def tied(q, guess):
-    s = dict(zip(guess, q))
-    return s, [(s[k]-a)/b for k, (a, b) in guess.items()]
 
 
 def new():
@@ -137,10 +114,6 @@ def new():
     best = min((least_squares(misses, np.r_[x, y, .2, atan2(-2-y, 1-x), .05, 0, f, start], loss='soft_l1', x_scale=np.r_[1, 1, .5, .1, .1, .02, 300, [b for _, b in NEW.values()]])
                 for x in (-3, -1) for y in (-7, -10) for f in (1000, 1500)), key=lambda t: t.cost)
     return best.x[:7], tied(best.x[7:], NEW)[0], spread(best)
-
-
-def spread(t):
-    return np.sqrt(np.diag(np.linalg.pinv(t.jac.T@t.jac)))
 
 
 def lot(name):
@@ -176,28 +149,6 @@ def old(new_camera):
     return q[:7], tied(q[12:], OLD)[0], q[7:10], q[10], q[11], set_out(q), spread(best)
 
 
-def entry(letter, p, picks, size=None, source=ARTICLE, first=None, **words):
-    """One line of data/later/photographs.json. Marks are numbered down from `first`."""
-    size, turn = size or SIZE[letter], axes(p)
-    if first is None:
-        first = -201-100*'DB DC DD'.split().index(letter)
-    east, north, up = GRID.T@p[:3]
-    ahead, right = GRID.T@turn[2], GRID.T@turn[0]
-    az, tilt = atan2(-ahead[0], ahead[1]), asin(ahead[2])
-    level = np.array([cos(az), sin(az), 0])
-    marks = []
-    for name, (at, pixel) in picks.items():
-        if not (0 < pixel[0] < size[0] and 0 < pixel[1] < size[1]):
-            continue
-        fit = project(p, at, size)[0]
-        marks.append(dict(i=first-len(marks), id=f'{letter}-{len(marks)+1}'.lower(), name=name, xyz=np.round(at, 3).tolist(), obs=np.round(np.divide(pixel, size), 5).tolist(),
-                          fit=np.round(fit/size, 5).tolist(), err=round(float(np.hypot(*(fit-pixel))*900/size[0]), 2), modeled=False))
-    return dict(letter=letter, j='later/'+letter, **words, station=None, photo=None, window=dict(captured_at_lower=None, captured_at_upper=None), localFit=True,
-                lat=LAT+north/111182, lng=LNG+east/75191, alt=up+55, az=az, tilt=tilt, roll=atan2(right@np.cross(level, ahead), right@level),
-                fov=degrees(2*atan(size[0]/2/p[6])), aspect=size[0]/size[1], cam=np.round(p[:3], 3).tolist(), axes=np.round(turn, 7).tolist(), marks=marks,
-                rms=round(float(np.sqrt(np.mean([m['err']**2 for m in marks]))), 2), source=source)
-
-
 WORDS = dict(
     DB=dict(title='Kikisoblu at home · the cabin of 1891', dated='between 1891 and 1896', library='MOHAI · from Paul Dorpat',
             notes='Frank La Roche took Kikisoblu, daughter of Chief Si’ahl, on the porch of her last home with her dog. The town called her Princess Angeline. '
@@ -230,7 +181,7 @@ def main():
     print('tree', np.round(here[:2]+k*a, 1))
     picks = dict(DB={n: (np.add(at, HOME), e) for n, (at, e, _) in cabin24(s).items()}, DC={n: (place(at), e) for n, (at, e, _) in older(t).items()},
                  DD={f'upright edge at {x:.0f}, {y:.0f}': ((x, y, -40), (u, float(project(view, (x, y, -40), SIZE['DD'])[0, 1]))) for x, y, u, _ in fit_pike_hill.UPRIGHTS})
-    rows = [entry(k, c, picks[k], **WORDS[k]) for k, c in (('DB', here), ('DC', q), ('DD', view))]
+    rows = [entry(k, c, picks[k], size=SIZE[k], source=ARTICLE, first=-201-100*i, **WORDS[k]) for i, (k, c) in enumerate((('DB', here), ('DC', q), ('DD', view)))]
     print('errors at 900 wide', {r['letter']: r['rms'] for r in rows})
     if len(sys.argv) < 2:
         return
