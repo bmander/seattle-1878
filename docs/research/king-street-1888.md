@@ -86,10 +86,10 @@ From Third Street up to the skyline, columns 1060 to 1750 of the scan, 277 build
 | | Buildings |
 |---|---|
 | Measured | 20 |
-| Seen, but not measurable | 28 |
-| Hidden or not to be told | 200 |
+| Seen, but not measurable | 25 |
+| Hidden or not to be told | 203 |
 
-Of the 200, buildings in front cover 97 and the hill itself 60. Another 40 should show by their place on the map, but the scan has only trees, haze or a pale spot there. These are mostly sheds and houses near the crest: FH0387, FH0390, FH0391, FH0501, FH0510, FH0519, FH0520, FH0522, FH0558, FH0573, FH0579, FH0582, PS0578, YT0005, YT0006, YT0031, YT0052, YT0053, YT0102, YT0104, YT0107, YT0109, YT0114, YT0117, YT0126, YT0141, YT0143, YT0161, YT0169, YT0171, YT0172, YT0176, YT0201, YT0204, YT0205, YT0212, YT0229, YT0231, YT0233, YT0354. The last three are missing from the picture altogether.
+Of the 203, buildings in front cover 100 and the hill itself 60. Another 40 should show by their place on the map, but the scan has only trees, haze or a pale spot there. These are mostly sheds and houses near the crest: FH0387, FH0390, FH0391, FH0501, FH0510, FH0519, FH0520, FH0522, FH0558, FH0573, FH0579, FH0582, PS0578, YT0005, YT0006, YT0031, YT0052, YT0053, YT0102, YT0104, YT0107, YT0109, YT0114, YT0117, YT0126, YT0141, YT0143, YT0161, YT0169, YT0171, YT0172, YT0176, YT0201, YT0204, YT0205, YT0212, YT0229, YT0231, YT0233, YT0354. The last three are missing from the picture altogether.
 
 Heights are metres of the walk, in which high tide is at -54.65. At this distance a pixel is 0.25 to 0.4 m, so they are good to about half a metre.
 
@@ -116,12 +116,11 @@ Heights are metres of the walk, in which high tide is at -54.65. At this distanc
 | 704 Ninth, FH0534 | 39.8 | 44.9 | 48.7 | Two gables |
 | 611 Ninth, YT0044 | 38.0 | 43.6 | 46.1 | Dark, against the sky |
 
-The mansion and the court house have models of their own. The rest are fields of the records. The white picket fence of the terrace on Eighth Street, its three slanting fences and the levelled lots on Seventh are in `data/later/ground/yards-king-street-1888.json`.
+The mansion, Turner Hall and the court house have models of their own. The rest are fields of the records. Turner Hall had stood 2.5 m too high, because Jefferson Street ran in one slope from Third to Fifth. The map of April 1888 prints 80 feet at Fourth, which is -30.6, and the street now has that height there. The court house stands on its floor of -31.0 whatever the street does. The white picket fence of the terrace on Eighth Street, its three slanting fences and the levelled lots on Seventh are in `data/later/ground/yards-king-street-1888.json`.
 
 **Seen, but not measurable:**
 
 - The terrace at 312 to 322 James, 414 and 422 James and the tenements YT0123: only parts of the roofs show. The roof of 414 James is 2.5 m lower here than CZ has it in 1891, and that of the tenements 1.7 m. The records keep the heights of CZ.
-- The stables YT0075, YT0076 and YT0137. A dark roof from column 1492 to 1572 with a gable at its right end stands among them, wider than any outline there.
 - YT0108: a white gable 8.8 m wide with its peak at -15.6. The map has 5.5 m.
 - YT0037 and YT0042: a white gable from column 1320 to 1338 with its peak at 12.6, which fits neither outline.
 - FH0506, a bare frame or a ruin. FH0512, FH0523, FH0536, FH0537, YT0055, YT0131, YT0159, YT0160, YT0166, YT0218, YT0220, YT0222 and PS0584, and the older houses S1323, S1324 and S1325. A wall or a roof shows behind trees or without a clear edge.
