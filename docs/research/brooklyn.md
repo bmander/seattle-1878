@@ -71,9 +71,9 @@ The names of Brooklyn are from [HistoryLink](https://www.historylink.org/File/33
 | NS0604 | Ravenna station | roof and platform | the place, good to 40 m |
 | NS0605 | Ravenna flour mill | front and east side | the place, good to 50 m, and the wing |
 
-The six models are in `src/later/landmarks/portage-bay.js`, the records in `data/later/records/north-shore.json`. The houses of Latona that only Koch shows were moved between the streets of the plat, up to 24 m from where a plain reading of his print puts them.
+The six models are in `src/later/landmarks/portage-bay.js`, the records in `data/later/records/north-shore.json`. The houses of Latona that only Koch shows were moved between the streets of the plat, up to 24 m from where a plain reading of his print puts them. The houses of Ravenna stand where that reading puts them, which can be 100 to 250 m off out here.
 
-Koch is the last to show most of Latona and Ravenna. The records first had these houses end with his print, in December 1890, which left Latona empty in the later years. Nothing shows that they went, and DG has many houses there, so they now stay. Ravenna had been counted twice in his print, with two mills and two stations. Each building is there once now, NS0604 and NS0605 for the station and the mill and ES0187 to ES0194 for the houses.
+Koch is the last to show most of Latona and Ravenna. Nothing shows that these houses went, and DG has many there, so they stay to the end of the walk.
 
 DG is three years later than the walk. Few houses were built after the panic of 1893, so nearly all that it shows are in the walk, each with a start drawn by chance between 1891 and 1893. How many of them were there by then is not known.
 

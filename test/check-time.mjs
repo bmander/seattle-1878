@@ -32,6 +32,8 @@ assert.ok(evening(WALK) && !evening(1885) && !evening(1870));
 // Lives. The last day is not part of one, so that nothing outlasts the fire.
 assert.deepEqual(span({ built: [1870, 1874], gone: [FIRE, FIRE] }), [1872, FIRE]);
 assert.deepEqual(span({ start: 1855, built: [null, 1860], gone: [LAST, null] }), [-Infinity, Infinity]);
+assert.deepEqual(span({ start: 1889, gone: [1890.95, null] }), [1889, Infinity], "What was last seen in 1890 and has no known end stays");
+assert.deepEqual(span({ start: 1885, gone: [null, 1888] }), [1885, 1888]);
 assert.ok(alive({ start: 1870, end: FIRE }, 1889.42) && !alive({ start: 1870, end: FIRE }, FIRE));
 assert.equal(lifeWords({ start: 1872, built: [1865, 1874.9], gone: [FIRE, FIRE], end: FIRE }).gone, "Gone in the fire of 6 June 1889");
 assert.equal(lifeWords({ start: 1872, end: LAST, built: [1865, 1874.9], gone: [LAST, null] }).gone, "Still there in 1893");
