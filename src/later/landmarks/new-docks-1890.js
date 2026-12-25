@@ -4,9 +4,15 @@
 // improvement-a: warehouses A and C of the Oregon Improvement Company.
 // yesler-warehouse, hatfield-wharf: the sheds on Yesler's and on Hatfield's Wharf.
 // harrington-smith: the wooden store with the long black sign.
+// yesler-storehouse, hibbard-store: the tall dark storehouse on Yesler's Wharf and the store beside it.
+// machinery-supplies: the store with two rows of letters behind Harrington & Smith's.
+// commission-house: the long houses of Western Avenue, their side to the bay.
+// noyes-block, knipe-building, campbell-block: the backs of three blocks north of Marion Street.
 import { register } from "./index.js";
 import { corners } from "../build.js";
-import { cargo, curved, gap, hall, onDeck, slider } from "./works-parts.js";
+import { block, warehouse } from "../blocks.js";
+import { readWall } from "./business-kit.js";
+import { cargo, curved, gap, hall, lumber, onDeck, painted, slider } from "./works-parts.js";
 
 const shed = (kit, paint, more = {}) => kit.facade({ on: "boards", paint, trim: paint, bays: 0, foot: "boards", corners: false, lit: 0.1, ...more });
 // A sash window with a white frame, from x0 to x1 along a wall and from y0 to y1 up it.
@@ -19,6 +25,12 @@ function sash(kit, a, b, x0, x1, y0, y1, trim = "white") {
     kit.bar(p, m - 0.02, m + 0.02, y0, y1, 0.045, "plain/" + trim);
     kit.bar(p, x0, x1, h - 0.03, h + 0.03, 0.05, "plain/" + trim);
   });
+}
+
+// Piles that stand before the edge of a wharf and rise over its deck.
+const WATER = -4.8;
+function fenders(kit, points, top, thick = 0.4) {
+  for (const [u, v, z = top] of points) kit.post([u, v], WATER, z + (kit.chance(0.3) ? 0.25 : 0), thick, "timber/weathered");
 }
 
 register("improvement-a", (kit, record, plan) => {
@@ -91,13 +103,17 @@ register("improvement-a", (kit, record, plan) => {
   // Sacks and barrels before the walls.
   cargo(kit, [w / 2 + 1, y + 1.5, w / 2 + 3, y + 9], 6);
   cargo(kit, [s + 5.5, v0 + 3, s + 8, v1 - 14], 14);
+  // The piles along the two edges of the deck, each where the photograph has it, a cluster at the corner.
+  fenders(kit, [-21.5, -20.7, -19.8, -18.8, -16.65, -15.4, -14.5, -13.7, -12.7, -12.1, -11.3, -10.5, -9.85, -9.25, -8.65, -7.8, -6.6, -5.7, -4.9, -4, -3.2, -2.3, -1.3, -0.2, 0.8, 1.75, 3.2, 4, 5.1, 5.9].map((v) => [37.8, v]), 0.35);
+  fenders(kit, [[26.6, -25.3], [27.6, -25.3], [31.9, -25.3], [33.7, -25.3], [35.2, -25.3], [35.9, -25.3], [37.9, -25.2], [38.4, -24.6], [38.7, -25.5], [39.3, -24.9], [38, -23.6]], 0.6);
+  kit.fine(() => { for (const z of [-0.55, -1.7]) kit.beam([26, -25.6, z], [36.4, -25.6, z], 0.16, 0.3, "timber/weathered"); });
   kit.solid(l, v0, s, v1);
 });
 
 register("yesler-warehouse", (kit, record, plan) => {
   onDeck(kit);
   const { w, d } = plan.q, high = 3.75, rise = 5.1, f = shed(kit, "maroon"), h = hall(kit, { size: [w, d], high, rise, facade: f, trim: "black", over: 0.7, skin: "roof/weathered" }), [a, b, c, e] = h.path;
-  kit.letters("YESLER WHARF", [-5, -d / 2], [8.3, -d / 2], high + 0.05, 1.15, { ink: "white", out: 0.06, fill: 1 });
+  painted(kit, "YESLER WHARF", [-5, -d / 2 - 0.02], [8.3, -d / 2 - 0.02], high + 0.05, 1.1);
   // Doors of the front: light boards, and a dark opening at the north corner.
   const x = (u) => u + w / 2;
   slider(kit, a, b, x(-3.2), { wide: 3.6, high: 3, skin: "weathered", trim: "weathered", brace: "" });
@@ -119,6 +135,9 @@ register("yesler-warehouse", (kit, record, plan) => {
   kit.wall([w / 2 - 1, d / 2 + 0.06], [w / 2 - 11, d / 2 + 0.06], 3.5, o);
   cargo(kit, [w / 2 + 2, -d / 2, w / 2 + 6, d / 2], 16);
   cargo(kit, [-w / 2, -d / 2 - 7, w / 2, -d / 2 - 3], 9);
+  // Piles along the outer edge, and a row of tall ones close together off the north corner.
+  fenders(kit, Array.from({ length: 17 }, (_, i) => [-22.4 + 2.65 * i, -33.2]), 0.4, 0.4);
+  fenders(kit, Array.from({ length: 20 }, (_, i) => [-33 + 0.1 * i, -33 + i]), 1.2, 0.45);
 });
 
 register("hatfield-wharf", (kit, record, plan) => {
@@ -168,10 +187,10 @@ register("harrington-smith", (kit, record, plan) => {
   const p = kit.onWall(e, a), at = (v) => y - v;
   // Three rows of white letters on the black band.
   kit.bar(p, 0, d, 7.52, 9.75, 0.05, "plain/black");
-  const row = (text, v0, v1, z, tall) => kit.letters(text, [-side, v0], [-side, v1], z, tall, { ink: "white", out: 0.08, fill: 1 });
+  const row = (text, v0, v1, z, tall) => painted(kit, text, [-side - 0.04, v0], [-side - 0.04, v1], z, tall);
   row("HARRINGTON & SMITH", 10.6, -10.6, 8.35, 1.25);
   row("WHOLESALE DEALERS IN GROCERIES & HARNESS", 10.6, -18, 7.62, 0.62);
-  row("HARDWARE", -12, -17.8, 9, 0.6);
+  row("HARDWARE", -12, -17.8, 8.6, 0.8);
   kit.bar(p, 0, d, 7.4, 7.58, 0.14, "plain/white");
   kit.bar(p, 0, d, floor - 0.12, floor + 0.1, 0.14, "plain/white");
   for (const v of [-y + 0.1, y - 0.1]) kit.bar(p, at(v) - 0.1, at(v) + 0.1, 0, high, 0.1, "plain/white");
@@ -189,4 +208,89 @@ register("harrington-smith", (kit, record, plan) => {
   }
   kit.bar(p, 0, d, 0, 0.16, 0.06, "plain/white");
   cargo(kit, [-side - 4, -y + 4, -side - 1.5, y - 3], 10);
+});
+
+register("yesler-storehouse", (kit, record, plan) => {
+  // Two tall floors of dark boards. The wall to the south stands over the roof, which falls to the north.
+  onDeck(kit);
+  const { w, d } = plan.q, u = w / 2, v = d / 2, high = 13, low = 8.8, f = shed(kit, "maroon"), [a, b, c, e] = corners([-u, -v, u, v]), S = [e, a];
+  kit.wall(...S, high, f);
+  kit.wall(a, b, low, f, { top: [[w, low], [5, high], [0, high]] });
+  kit.wall(b, c, low, f);
+  kit.wall(c, e, low, f, { top: [[w, high], [w - 5, high], [0, low]] });
+  kit.plane([[-u, -v, high - 0.05], [-u + 5, -v, high - 0.05], [-u + 5, v, high - 0.05], [-u, v, high - 0.05]], "tarroof/weathered");
+  kit.plane([[-u + 5, -v, high], [u + 0.3, -v, low], [u + 0.3, v, low], [-u + 5, v, high]], "tarroof/weathered");
+  for (const z of [11.05, 7.67, 4.63, 1.56, -1.34, -4.47, -7.43, -10.21]) sash(kit, ...S, v - z - 0.55, v - z + 0.55, 6.85, 8.85);
+  // Two square shutters under the eaves.
+  const p = kit.onWall(...S);
+  for (const z of [6.1, -5.9]) {
+    kit.bar(p, v - z - 0.85, v - z + 0.85, 9.9, 11.4, 0.05, "boards/weathered");
+    kit.fine(() => { for (const [l, r, y0, y1] of [[-0.95, 0.95, 9.8, 9.95], [-0.95, 0.95, 11.35, 11.5], [-0.95, -0.8, 9.8, 11.5], [0.8, 0.95, 9.8, 11.5]]) kit.bar(p, v - z + l, v - z + r, y0, y1, 0.08, "plain/white"); });
+  }
+  for (const x of [5, 12, 18.5]) slider(kit, ...S, x, { wide: 3, high: 3.2, skin: "maroon", trim: "maroon" });
+  gap(kit, a, b, w / 2, { wide: 3, high: 3.2, trim: "maroon" });
+});
+
+register("hibbard-store", (kit, record, plan) => {
+  // The lower store beside it. The wall with the name is seen, the rest is a guess.
+  onDeck(kit);
+  const { w, d } = plan.q, high = 9.6, f = shed(kit, "maroon"), path = corners([-w / 2, -d / 2, w / 2, d / 2]), [a, , , e] = path;
+  kit.walls(path, high, f);
+  kit.flat(path, high, "tarroof/tar");
+  painted(kit, "C. L. HIBBARD", [-w / 2 - 0.03, 3.3], [-w / 2 - 0.03, -3.8], 7.5, 0.85);
+  slider(kit, e, a, d / 2, { wide: 3, high: 3.2, skin: "maroon", trim: "maroon" });
+});
+
+register("machinery-supplies", (kit, record, plan) => {
+  // Two rows of white letters with upright boards between them, along the side to the south.
+  warehouse(kit, plan);
+  const { w, d } = plan.q, a = [w / 2 + 0.12, -d / 2], b = [w / 2 + 0.12, d / 2], p = kit.onWall(a, b), at = (v) => v + d / 2;
+  kit.quad(p(0, 0, 0), p(d, 0, 0), p(d, 10.1, 0), p(0, 10.1, 0), "boards/black");
+  painted(kit, "ENGINEERS SUPPLIES", [a[0] + 0.02, -0.4], [a[0] + 0.02, d / 2 - 0.3], 9.1, 0.85);
+  kit.fine(() => { for (let x = at(-4); x < d - 0.2; x += 0.95) kit.bar(p, x, x + 0.3, 6.5, 8.7, 0.06, "boards/weathered"); });
+});
+
+register("commission-house", (kit, record, plan) => {
+  // Two floors under a flat roof. The upper floor has a round-headed window every 1.7 metres.
+  block(kit, plan);
+  const { w, d } = plan.q, [, , c, e] = corners([-w / 2, -d / 2, w / 2, d / 2]), p = kit.onWall(c, e), high = plan.high, out = 0.07;
+  kit.quad(p(0, 0, out), p(w, 0, out), p(w, high + 1.05, out), p(0, high + 1.05, out), "boards/grey");
+  kit.bar(p, 0, w, high + 0.75, high + 1.1, 0.35, "plain/cream");
+  const [from, to] = record.lights ?? [0, 1], n = Math.floor(((to - from) * w - 1) / 1.7);
+  for (let i = 0; i < n; i++) {
+    const x = from * w + ((i + 0.5) * (to - from) * w) / n, y0 = 6.2, y1 = 7.9, arc = Array.from({ length: 7 }, (_, k) => [x + 0.36 * Math.cos((k * Math.PI) / 6), y1 + 0.36 * Math.sin((k * Math.PI) / 6)]);
+    kit.quad(p(x - 0.36, y0, 0.1), p(x + 0.36, y0, 0.1), p(x + 0.36, y1, 0.1), p(x - 0.36, y1, 0.1), "glass/black");
+    kit.plane(arc.map(([s, y]) => p(s, y, 0.1)), "glass/black");
+    kit.fine(() => {
+      for (const s of [-0.45, 0.45]) kit.bar(p, x + s - 0.1, x + s + 0.1, y0, y1, 0.16, "plain/cream");
+      kit.arch(c, e, { at: x, foot: y1, wide: 0.9, high: 0.45, thick: 0.2, out: 0.16, skin: "plain/cream" });
+    });
+  }
+});
+
+register("douthitt-rising", (kit, record, plan) => {
+  // Its lower floors stand, with two pairs of lights to the west. The front is a guess.
+  const { w, d } = plan.q, high = 9.6, path = corners([-w / 2, -d / 2, w / 2, d / 2]), [a, b, c, e] = path, bare = kit.facade({ on: "brick", paint: "brick", trim: "brick", bays: 0, foot: "wall" });
+  kit.wall(a, b, high, kit.facade({ on: "brick", paint: "brick", trim: "sandstone", bays: 5, storeys: 2, first: 4.7, window: "brick", foot: "wall", lit: 0 }));
+  kit.wall(b, c, high, bare);
+  kit.wall(e, a, high, bare);
+  readWall(kit, c, e, high, { skin: "brick/buff", cols: [[7.6, 5.8, 2], [4, 2.2, 2], [-0.6, -2.4, 2], [-4.2, -6, 2]], rows: [[18.4, 20.7], [22.3, 25.2]], lit: 0 });
+  kit.flat(path, 8.6, "deck/plank");
+  // Poles of a scaffold.
+  kit.fine(() => { for (const u of [-w / 2 + 0.5, -3, 3, w / 2 - 0.5]) kit.post([u, -d / 2 - 0.9], 0, high + 1.6, 0.16, "timber/weathered"); });
+});
+
+// The west walls of three blocks on First Avenue: broad lights between piers, light bands below them.
+const backs = {
+  "noyes-block": { skin: "brick/tan", cols: [[16.9, 13, 3], [12, 0.2, 7], [-1, -11.6, 6], [-14, -18, 3]], rows: [[7.4, 9.9], [11.4, 13.9], [15.7, 17.8], [19.4, 21.8]] },
+  "knipe-building": { skin: "brick/tan", cols: [[3, -0.4, 2], [-0.9, -4.3, 2]], rows: [[7.4, 9.7], [11.5, 13.6], [15.4, 17.5], [19.6, 21.7]] },
+  "campbell-block": { skin: "brick/buff", cols: [[0.5, -2.6, 2]], rows: [[7.2, 10.2], [11.3, 14.3], [15.6, 18.4], [19.8, 22.3]] },
+};
+for (const [name, look] of Object.entries(backs)) register(name, (kit, record, plan) => {
+  block(kit, plan);
+  const { w, d } = plan.q, top = plan.high + 1.1, [, , c, e] = corners([-w / 2, -d / 2, w / 2, d / 2]);
+  readWall(kit, c, e, top, { ...look, trim: "cream", out: 0.12 });
+  const p = kit.onWall(c, e);
+  kit.bar(p, 0, w, top - 0.5, top + 0.05, 0.4, "plain/cream");
+  if (name === "noyes-block") for (const u of [17.6, 12.5, -0.4, -12.8]) kit.bar(p, w / 2 - u - 0.4, w / 2 - u + 0.4, 0, top - 0.5, 0.3, "brick/tan");
 });

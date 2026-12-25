@@ -177,6 +177,31 @@ export function plainWalls(kit, path, edges, high, { storeys, first, skin = "bri
   const [on, paint] = skin.split("/");
   for (const [i, bays, to = high] of edges) kit.wall(path[i], path[(i + 1) % path.length], to, kit.facade({ on, paint, trim: paint, window: "brick", storeys, first, bays, lit, foot: "wall" }));
 }
+// A wall whose windows are read off a photograph, from a to b as seen from outside.
+// cols: [left, right, lights] in metres from the middle, left positive. rows: [sill, head]
+// in metres above the decks of the wharves, so that a new height of the street moves nothing.
+export function readWall(kit, a, b, high, { skin = "brick/brick", trim = "sandstone", cols, rows, top = high, out = 0, lit = 0.12 }) {
+  const [on, paint] = skin.split("/"), p = kit.onWall(a, b), mid = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2;
+  if (!out) kit.wall(a, b, high, kit.facade({ on, paint, trim: paint, bays: 0, foot: "wall" }));
+  else kit.quad(p(0, 0, out), p(2 * mid, 0, out), p(2 * mid, high, out), p(0, high, out), skin);
+  // The parapet has the paint of the wall.
+  if (top > high) kit.quad(p(0, high, 0.02), p(2 * mid, high, 0.02), p(2 * mid, top, 0.02), p(0, top, 0.02), skin);
+  const up = (z) => (z - 51.6 - kit.oz) / kit.tall;
+  for (const [low, top] of rows) for (const [l, r, n = 1] of cols) {
+    const [y0, y1] = [up(low), up(top)], [x0, x1] = [mid - l, mid - r];
+    if (y0 < 0.2 || y1 > top) continue;
+    kit.quad(p(x0, y0, out + 0.03), p(x1, y0, out + 0.03), p(x1, y1, out + 0.03), p(x0, y1, out + 0.03), kit.chance(lit) ? "glass/bottle" : "glass/black");
+    kit.fine(() => {
+      const w = (x1 - x0) / n, y = (y0 + y1) / 2;
+      for (let i = 0; i < n; i++) {
+        kit.bar(p, x0 + i * w, x0 + (i + 1) * w, y - 0.04, y + 0.04, out + 0.07, "plain/" + trim);
+        if (i) kit.bar(p, x0 + i * w - 0.09, x0 + i * w + 0.09, y0, y1, out + 0.09, "plain/" + trim);
+      }
+      kit.bar(p, x0 - 0.12, x1 + 0.12, y0 - 0.16, y0, out + 0.12, "plain/" + trim);
+      for (const x of [x0, x1]) kit.bar(p, x - 0.05, x + 0.05, y0, y1, out + 0.07, "plain/" + trim);
+    });
+  }
+}
 // Roof with its parapet, seen from above and from the back, chimneys, skylights, stair hut.
 export function roofs(kit, path, z, high, { skin = "brick/brick", cap = "sandstone", chimneys = [], lights = [], hut } = {}) {
   kit.flat(path, z, "tarroof/tar");
