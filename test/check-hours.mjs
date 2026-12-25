@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { weather } from "../src/sunTrail.js";
 import { hourOf, lightAt, moonAt, starsAt, sunAt, sunrise, sunset, way } from "../src/sun.js";
-import { FIRE, HOUR, LAST, WALK, dayOf, oclock, weekday, when, yearOf } from "../src/time.js";
+import { FIRE, HOUR, LAST, WALK, dayOf, decimal, oclock, weekday, when, yearOf } from "../src/time.js";
 import { awake, daylight, light, palette, skyOf } from "../src/daylight.js";
 import { called, eveningOf } from "../src/ribbon.js";
 import { stirring } from "../src/evening.js";
@@ -58,6 +58,9 @@ when.rest();
 assert.ok(when.evening && when.now === WALK);
 for (let d = 0; d <= dayOf(LAST); d++) assert.equal(dayOf(yearOf(d)), d);
 for (const d of [walk, day(1878, 12, 21), day(1880, 6, 21)]) for (let h = 0.25; h < 24; h += 0.5) near(hourOf(d, lightAt(d, h)), h, 1e-6, `Hour ${h}`);
+// So does every day by its date, which is rounded when it is set.
+for (let d = walk; d < walk + 800; d++) { when.set(decimal(new Date(Date.UTC(1859, 0, 1 + d)).toISOString().slice(0, 10))); assert.equal(dayOf(when.goal), d); }
+when.set(WALK);
 // A glide ends where it was sent.
 when.to(walk + 0.25, { animate: true });
 for (let i = 0; when.gliding; i++) { assert.ok(i < 400); when.step(1 / 60); }

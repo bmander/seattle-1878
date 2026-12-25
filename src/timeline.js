@@ -13,6 +13,24 @@ export const words = (year) => (event(year)?.day ? day(event(year).at) : month(y
 // than a clock does, but a step that ends beside one keeps to the months.
 export const step = (year, months) => within(year + months * MONTH);
 
+// Every line of dates sends the date on a trip, see time.js. It is under way for a second or so.
+export const go = (year) => when.set(year, { animate: true });
+// Under such a line, a dot for each date worth a jump.
+export const dots = (marks, list, place) => list.map((e) => {
+  const b = document.createElement("button");
+  b.style.left = place(e.at);
+  b.title = e.about;
+  b.setAttribute("aria-label", e.about);
+  b.dataset.event = e.short.toLowerCase();
+  b.append(Object.assign(document.createElement("span"), { textContent: e.short }));
+  b.onclick = () => {
+    go(e.at);
+    b.blur();
+  };
+  marks.append(b);
+  return b;
+});
+
 // The slider along the bottom of the walk. Its knob is where one wants to be. The gold line
 // before it ends at the date itself, which follows.
 export function timeline({ photos, cameras = {}, position }) {
@@ -30,22 +48,8 @@ export function timeline({ photos, cameras = {}, position }) {
     mark.textContent = decade;
     marks.append(mark);
   }
-  const buttons = events.map((e) => {
-    const b = document.createElement("button");
-    b.style.left = place(e.at);
-    b.title = e.about;
-    b.setAttribute("aria-label", e.about);
-    b.dataset.event = e.short.toLowerCase();
-    b.append(Object.assign(document.createElement("span"), { textContent: e.short }));
-    b.onclick = () => {
-      go(e.at);
-      b.blur();
-    };
-    marks.append(b);
-    return b;
-  });
+  const buttons = dots(marks, events, place);
 
-  const go = (year) => when.set(year, { animate: true });
   function show() {
     const year = when.now, at = event(year), whole = String(Math.floor(year + 1e-9)), text = when.speed > BLUR ? whole : words(year);
     if (document.activeElement !== slider || +slider.value !== when.goal) slider.value = when.goal;

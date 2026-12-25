@@ -43,8 +43,9 @@ const SLOW = 0.55; // days a second, at the least
 const daysTo = (year) => (year - FIRST) * YEAR;
 // Days of the calendar since the first of the slider, and the date that stands for a day. The
 // events keep their own date, so that whoever goes a day on and back is at the walk again.
+// A date that is set is rounded to four places, and may lie a little before the day it means.
 const start = Date.UTC(FIRST, 0, 1);
-export const dayOf = (year) => Math.round((calendar(year + 1e-5) - start) / 864e5);
+export const dayOf = (year) => Math.round((calendar(year + 6e-5) - start) / 864e5);
 export function yearOf(day) {
   const event = events.find((e) => dayOf(e.at) === day);
   if (event) return event.at;
