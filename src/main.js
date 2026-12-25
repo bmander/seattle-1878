@@ -502,7 +502,9 @@ function wire() {
     const ear = viewer.camera.position;
     const meters = Math.round(ear.distanceTo(mill[2].at));
     const cut = Math.round(millLevel(ear)), idle = Math.round(millLevel(ear, false));
-    $("millEstimate").textContent = `From here, ${meters} m from Yesler’s saw, the mill alone would reach about ${cut} dBA during a cut and ${idle} dBA between cuts. We’ve modeled two engines at 55 and 86 rpm. Each releases steam twice per turn. Your playback volume is independent.`;
+// The mill is heard only in the years around 1878.
+    $("millEstimate").hidden = !evening(when.now);
+    $("millEstimate").textContent = `From where you stand, ${meters} m from Yesler’s saw, the mill alone would reach about ${cut} dBA during a cut and ${idle} dBA between cuts.`;
     $("notes").showModal();
   };
   for (let b of document.querySelectorAll(".close")) b.onclick = () => b.parentElement.close();
