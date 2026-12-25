@@ -43,7 +43,7 @@ After the spring and before December 1890. The month is a guess.
 | Shed beside it | 9.5 m wide, eaves at 3.9 m, ridge at 6.2 m. The windows, the doors and the ventilator are placed one by one. |
 | Deck of warehouse A | Thirty piles along the south side with a gap for a slip, and a cluster at the corner. |
 | Yesler's warehouse | Eaves at 3.7 m, ridge at 8.9 m, YESLER WHARF over the doors, two broad white doors to the south, a dark hatch on the ridge. |
-| Hatfield's shed | Eaves at 3.9 m, ridge at 7.5 m. The first bay is an open frame, and it ends 4 m short of the map. |
+| Hatfield's shed | Eaves at 3.9 m, ridge at 7.5 m. The first bay is an open frame, and it ends 4.5 m short of the map. |
 | Colman Dock | The hay shed with its low shed to the south. |
 | Harrington & Smith | Two floors, 10.1 m, a black band with three rows of letters, windows 3.75 m apart, white posts with arms over a drive. |
 | Storehouse on Yesler's Wharf | A wall of 13 m to the south, eight windows with white frames, two shutters. The store of C. L. Hibbard stands before it. |
