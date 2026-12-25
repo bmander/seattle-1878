@@ -64,7 +64,7 @@ things.forEach((a, i) => {
   for (const b of things.slice(i + 1)) if (a.r !== b.r && together(a, b) && Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]) < 120 && meet(a.ring, b.ring)) say(a.r.id, "lies in " + b.r.id);
 });
 for (const [year, from, to] of [[1888, 1880, FIRE], [1893, 1889.8, LAST]]) {
-  // The wharf sheet of 1893 joins the town at a slant. Its docks lie where seattle/fits/fit_new_docks.py puts them.
+  // The wharf sheet of 1893 joins the town at a slant. Its docks lie where seattle/fits/fit_new_docks_1890.py puts them.
   const [cos, sin] = [Math.cos(radians(1.68)) * 0.971, Math.sin(radians(1.68)) * 0.971];
   const put = ([x, y]) => (year === 1893 && x > -720 && x < -512 && y > -640 && y < -390 ? [(x + 450) * cos - (y + 530) * sin - 450, (x + 450) * sin + (y + 530) * cos - 530] : [x, y]);
   const houses = read(`data/later/traced/${year}.json`).map((row) => ({ kind: row[0], ring: pairs(row[2]).map(put) }));

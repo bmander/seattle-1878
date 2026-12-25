@@ -1,7 +1,7 @@
 """The camera of CW over the new docks, from the brick blocks, the wharf sheds and the hill at once.
 
-    python3 -m seattle.fits.fit_new_docks           camera, errors, heights
-    python3 -m seattle.fits.fit_new_docks --write   the same, with the pose stored in captions.json
+    python3 -m seattle.fits.fit_new_docks_1890           camera, errors, heights
+    python3 -m seattle.fits.fit_new_docks_1890 --write   the same, with the pose stored in captions.json
 
 Viewfinder had twelve marks, all of them on the hill, and stood some forty metres too near the docks. Here
 corners of the business blocks and of the wharf sheds on the Sanborn map of 1893 are added. The map
@@ -10,7 +10,8 @@ share a height, and that holds the horizon and the height of the camera.
 
 The wharf sheet of the map joins the town at Yesler Avenue and the railway tracks. There the lines
 of both sheets meet, but Yesler Avenue has a kink of about two degrees. So the wharf sheet may turn
-about SEAM and be a little too large. Points in CHECK never enter the fit.
+about SEAM and be a little too large. The scale bar of the sheet gives no such stretch: it stands for
+the few metres that the docks lie nearer to the town than the two sheets put together have them. Points in CHECK never enter the fit.
 """
 import json
 import sys
