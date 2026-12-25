@@ -189,7 +189,7 @@ export function* planning(records, ground) {
   // Uneven land whose heights are known at a number of spots. A smooth surface goes
   // through them, and over the last metres inside the outline it returns to the old ground.
   function relief(record, flat) {
-    const { body } = flat[0], { ring } = body, outer = box(ring.flatMap(([x, y]) => [x, y, 0])), fade = record.fade ?? 10, step = 2.5;
+    const { body } = flat[0], { ring } = body, outer = box(ring.flatMap(([x, y]) => [x, y, 0])), fade = record.fade ?? 10, step = record.step ?? 2.5;
     const surface = through(record.spots), known = new Map();
     const node = (i, j) => {
       const key = i * 100003 + j;

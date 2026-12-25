@@ -8,8 +8,10 @@ on the Sanborn map of 1893 are read in the scan, from Sixth Street up to Boren. 
 to about a metre, so every house may move by that much as a whole. It has no heights, so each
 house has an eave of its own, which its corners share. The height of the camera hangs on the
 streets: the map prints the feet at Pine and Seventh, Pine and Eighth, and Olive and Seventh, and the plank
-walks between them can be followed in the scan. Those lie close together and leave the height open by some
-metres, so three houses on the far slope help, whose heights Viewfinder has from BF as well.
+walks between them can be followed in the scan. Those lie close together in the left half and leave the height
+and the roll open. Three houses on the far slope help, whose heights Viewfinder has from BF as well. At the
+right it is the foot of the Crescent building, on Sixth between two printed heights, and 1422 Seventh, whose
+eave and ridge were measured in BY.
 
 The other points of Viewfinder and HELD never enter the fit.
 """
@@ -26,7 +28,7 @@ from seattle.tools import later_photographs
 SIZE = np.array([1500, 637.])
 START = [-73, 602, 14.1, .0762, .0132, .0213, 2234]
 MAP, PIXEL = 1., 1.
-RISE = 1.   # metres a walk may lie above or below the printed height at its end
+RISE = 2.   # metres an edge of a walk may lie above or below the printed height at its end
 
 
 def feet(f):
@@ -62,7 +64,11 @@ HOUSES = {
 WALKS = {
     'Pine and Eighth, south west corner': ((375, 428.5), 1.5, feet(157)+.2, .5, (484, 443)),
     'Pine and Seventh, south west corner': ((275.4, 428.5), 1.5, feet(108)+.2, .5, (687, 555)),
+    'Crescent building, foot at the south west': ((194, 353.7), 1, feet(109.9)+.2, .5, (1338, 584)),
+    'dwelling, 1422 Seventh, ridge': ((298, 249), 1, -2.6, .5, (1367, 423.5)),
 }
+# Heights that another photograph gives, and how far they may be off.
+EAVES = {'dwelling, 1422 Seventh': (-5.7, .4)}
 # Edges of walks between two printed heights. Only the distance across the line counts.
 EDGES = [
     ('Seventh, west walk, Pine to Olive', (275.4, 446.7, feet(108)+.2), (275.4, 556, feet(82)+.2), [(60, 611), (120, 605.5), (180, 600), (250, 593.5)]),
@@ -124,7 +130,7 @@ class Fit:
     def misses(self, q):
         off, walk, lines, h, w, rise = self.errors(q)
         return np.concatenate([off.ravel()/PIXEL, walk.ravel()/PIXEL, *[d/PIXEL/np.sqrt(len(d)/2) for d in lines],
-                               (h[:, :2]/MAP).ravel(), (h[~self.tall, 2]+13)/5, (w/self.loose).ravel(), rise.ravel()/RISE, solved(q[:7], [m for m in MARKS if m['name'] in SHARED]).ravel()/SOLVED])
+                               (h[:, :2]/MAP).ravel(), (h[~self.tall, 2]+13)/5, [(h[self.houses.index(n), 2]-z)/e for n, (z, e) in EAVES.items() if n in self.houses], (w/self.loose).ravel(), rise.ravel()/RISE, solved(q[:7], [m for m in MARKS if m['name'] in SHARED]).ravel()/SOLVED])
 
 
 def main(write):
@@ -154,7 +160,6 @@ def main(write):
             away.append(np.hypot(*miss))
         print(f"  Viewfinder, {m['name']:32}", miss.round(1).tolist(), 'in the fit' if m['name'] in SHARED else '')
     print(f'{len(away)} held back, middle {np.median(away):.1f}, worst {max(away):.1f} px of 1500')
-    print('  eave of 1422 Seventh, measured from other photographs at -2.6:', round(fit.eaves['dwelling, 1422 Seventh'][0], 2))
     if write:
         file = DATA/'later/captions.json'
         captions = json.loads(file.read_text())
