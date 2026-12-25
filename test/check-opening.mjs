@@ -37,6 +37,11 @@ for (const [, file, size] of rows) {
 assert(html.indexOf('id="opening"') < html.indexOf('<script id="viewer"'), "The opening comes before the viewer");
 assert(html.indexOf("globalThis.overture=") < html.indexOf('class="hud"'), "A slow page shows the opening before the controls of the walk");
 
+// Something says that the walk is still coming, and turns without the page: only what the
+// compositor moves by itself goes on while the walk is built.
+assert(html.includes('id="openingWork"'), "The opening says what is being made");
+assert.match(html, /@keyframes openingTurn \{\s*to \{\s*transform: rotate\(1turn\);\s*\}\s*\}/);
+
 // The first picture is within the page, and style.css lays it where the canvas draws the same.
 const inline = html.match(/id="openingPoster" src="data:image\/webp;base64,([^"]+)"/);
 assert(inline, "The first picture is in the page");

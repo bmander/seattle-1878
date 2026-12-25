@@ -20,13 +20,19 @@ Greg Zaal (processing), via Poly Haven, CC0 1.0.
 https://polyhaven.com/a/belfast_sunset_puresky
 https://creativecommons.org/publicdomain/zero/1.0/
 
-The clouds that break the tracks of the sun follow the daily rain and temperature
-of Olympia (from 1877) and Esquimalt (from 1872) in the Global Historical
-Climatology Network, and hourly skies over Seattle-Tacoma Airport from 1948 to 1995
-in the Integrated Surface Database. Both by NOAA's National Centers for
-Environmental Information. The sky of the most similar later day stands in for the
-lost one. Before 1872 whole later years stand in. The sky over the
-Battle of Seattle, 26 January 1856, is that of the account by T. S. Phelps.
+The weather of every hour, and the clouds that break the tracks of the sun, rest on
+the daily rain and temperature of Olympia (from 1877), Esquimalt (from 1872) and
+Seattle (1894 to 1898) in the Global Historical Climatology Network, and on hourly
+reports of Seattle-Tacoma Airport from 1948 to 1978 in the Integrated Surface
+Database. Both by NOAA's National Centers for Environmental Information. The hours of
+the most similar later day stand in for the lost ones. They also rest on the NOAA-
+CIRES-DOE Twentieth Century Reanalysis version 3, provided by the NOAA Physical
+Sciences Laboratory, Boulder, Colorado, https://psl.noaa.gov. Support for the
+reanalysis was provided by the U.S. Department of Energy, Office of Science, and by
+the National Oceanic and Atmospheric Administration Climate Program Office.
+The weather of 1851 to 1855 is lent by 1863 to 1867.
+The sky over the Battle of Seattle, 26 January 1856, is that of the account by
+T. S. Phelps.
 https://registry.opendata.aws/noaa-ghcn/
 https://registry.opendata.aws/noaa-isd/
 

@@ -13,7 +13,7 @@ The model of 1878 has streets that were filled, cut and planked. This is the gro
 - Paul Dorpat's history of the waterfront, [chapter 4](https://pauldorpat.com/seattle-now-then-archive/the-seattle-waterfront-an-illustrated-history/seattle-waterfront-history-chapter-4/) and [chapter 5](https://pauldorpat.com/seattle-now-then-archive/the-seattle-waterfront-an-illustrated-history/seattle-waterfront-history-chapter-5/), and [First and Seneca](https://pauldorpat.com/2016/12/24/seattle-now-then-first-and-seneca/): the low neck between Yesler Way and Washington Street, which high tides covered, the marsh and its bar of sand, the knoll at Cherry Street, the ravine at Seneca Street.
 - The photographs AE and AF of about 1859 and AZ of 1869, from their own cameras in the model.
 
-The clouds over 1856 to 1858 are borrowed from later years, as they are for every year before 1872. `seattle/tools/weather.py` does it.
+The weather of 1851 to 1855 is borrowed whole from 1863 to 1867. From 1856 on it is worked out from old barometer readings. `seattle/tools/weather.py` does it.
 
 The day of the battle is overcast, for Phelps writes so.
 

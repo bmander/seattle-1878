@@ -3,16 +3,17 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { COLS, Film, ROWS, SPAN, cloud, sunTrail, weather } from "../src/sunTrail.js";
+import { COLS, Film, ROWS, SPAN, sunTrail } from "../src/sunTrail.js";
+import { cloud, weather } from "../src/weather.js";
 import { declination } from "../src/sun.js";
 import { FIRE, FIRST, LAST, WALK, YEAR, dusk, travel, when } from "../src/time.js";
 
-// The weather reaches from the first day to past the last, in shares of the sky, and summer
-// is the clear season.
-const cover = gunzipSync(readFileSync(new URL("../public/distance/weather.gz", import.meta.url)));
+// The weather reaches from the first day to past the last, see check-weather.mjs. The clouds
+// come first in its file, in shares of the sky, and summer is the clear season.
+const file = gunzipSync(readFileSync(new URL("../public/distance/weather.gz", import.meta.url))), cover = file.subarray(0, file.length / 6);
 assert.ok(cover.length >= 8 * Math.ceil((LAST - FIRST) * YEAR) && cover.every((c) => c <= 100));
 assert.equal(cloud(0, 0.5), 0);
-weather(cover);
+weather(file);
 const noons = (from, to) => {
   const days = [...Array(cover.length / 8).keys()].filter((day) => day % YEAR >= from && day % YEAR < to);
   return days.reduce((sum, day) => sum + cloud(day, 0.5), 0) / days.length;

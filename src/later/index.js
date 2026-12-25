@@ -213,6 +213,12 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     return !wanted.length && !near(work?.chunk) && !near(next());
   }
 
+  // How many squares of such houses are still to come, for the bar of the opening.
+  function left(reach) {
+    next();
+    return waiting.filter((c) => c.due && away(c) < reach).length + (work?.chunk.due ? 1 : 0);
+  }
+
   // ---- detail near the eye
   const fine = new Map(), cells = new Map();
   for (const e of found) {
@@ -318,7 +324,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     return list;
   }
   return {
-    update, settled, pick, extend, group, records, looks: [skin, lace, blind, ...Object.values(outer)], ready, stats, built,
+    update, settled, left, pick, extend, group, records, looks: [skin, lace, blind, ...Object.values(outer)], ready, stats, built,
     faces: shellOf,
     byId: (id) => byId.get(id)?.r,
     // The same object each time, by which the outlines and the panel know the building again.

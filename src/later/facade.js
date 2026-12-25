@@ -654,6 +654,7 @@ void main(){
  bool roofed=s>=${S("roof")}&&s<=${S("slateroof")};
  if(roofed)col+=vec3(.004,.006,.011)*(.44+.73*noise(at.xy*.76))*max(0.,n.z);
  if(s==${S("deck")}&&n.z>.7)col+=vec3(.03,.039,.062)*smoothstep(.37,.9,noise(at.xy*.64))*(.4+grit)*.6;
+ col=snowed(col,vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y)*solid);
  col=held(col*hour)+extra;
  if(eye.y>60.){
   float slope=smoothstep(60.,240.,eye.y);
@@ -680,7 +681,7 @@ void main(){
  if(!roofed)col*=1.+.34*focus;
  col=mix(col,hazeNear,.18*fog);
  col=mix(col,hazeFar,.86*smoothstep(175.,1070.,depth));
- gl_FragColor=vec4(1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055,1.);
+ gl_FragColor=vec4(murked(1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055,depth),1.);
 }`;
 
 // Only the detail has faces with holes. Without them a graphics card can skip what is

@@ -1,5 +1,5 @@
 import { clamp } from "../maths.js";
-import { Band, Ring, Source, TAU, admit, worklet } from "../machinery/voiceParts.js";
+import { Band, Ring, Source, TAU, admit, settleAll, worklet } from "../machinery/voiceParts.js";
 // The voice of Yesler's mill, sample by sample. As with the locomotives, every
 // sound starts from what the machines do: the exhaust from the angle of the crank,
 // the note of a saw from the teeth that pass, the rasp from the wood it takes.
@@ -515,6 +515,7 @@ export class MillVoice extends Source {
     this.chain = new Slip(rate, 101);
     this.overhead = new Line(rate, 103);
     this.rolls = new Line(rate, 107);
+    this.parts = Object.values(this).flat().filter((part) => part instanceof Source);
     this.struck = new Map(); // every kind of blow at every place where it has fallen
     this.sounding = [];
   }
@@ -553,6 +554,7 @@ export class MillVoice extends Source {
   render(...out) {
     const { rate, now, to, sounds } = this, n = out[0].length, dt = 1 / rate, ease = 1 - exp(-n / (rate * 0.02));
     for (const key in now) now[key] = direct.has(key) ? to[key] : abs(to[key] - now[key]) < 1e-5 ? to[key] : now[key] + (to[key] - now[key]) * ease;
+    for (const part of this.parts) settleAll(part);
     this.time += n * dt;
     for (let k = sounds.length - 1; k >= 0; k--) if (sounds[k].at < this.time) this.trigger(sounds.splice(k, 1)[0]);
     for (const x of out) x.fill(0);

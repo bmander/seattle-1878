@@ -15,6 +15,7 @@ import { cast, vertex, fragment, finish } from "./shaders.js";
 import { felling, lives } from "./lives.js";
 import { caster } from "./sunShade.js";
 import { KINDS, season } from "./season.js";
+import { rainfall } from "./rainfall.js";
 import { sunTrail } from "./sunTrail.js";
 import { when } from "./time.js";
 import { off } from "./switches.js";
@@ -436,6 +437,7 @@ export function* createViewer(canvas, compressed, shore, ranges, probe, roads, s
   });
   target.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType);
   const motionTarget = new T.WebGLRenderTarget(1, 1);
+  motionTarget.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType);
   const pass = new T.Scene(),
     screen = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const uniforms = {
@@ -447,18 +449,13 @@ export function* createViewer(canvas, compressed, shore, ranges, probe, roads, s
     pixel: { value: new T.Vector2() },
     amount: { value: 1 },
   };
-  pass.add(
-    new T.Mesh(
-      new T.PlaneGeometry(2, 2),
-      new T.ShaderMaterial({
-        uniforms,
-        depthTest: false,
-        depthWrite: false,
-        vertexShader: "varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}",
-        fragmentShader: finish,
-      }),
-    ),
-  );
+  // A pass over the whole picture.
+  const whole = (uniforms, fragmentShader) => new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
+    uniforms, fragmentShader, depthTest: false, depthWrite: false,
+    vertexShader: "varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}",
+  }));
+  pass.add(whole(uniforms, finish));
+  const rain = rainfall(shadows.roof, uniforms.pixel);
   const sky = new T.Color(0.776, 0.804, 0.963), own = new T.Color();
   function resize() {
     const w = canvas.clientWidth || 1,
@@ -478,6 +475,15 @@ export function* createViewer(canvas, compressed, shore, ranges, probe, roads, s
   function sizeMotion(share) {
     const { width: X, height: Y } = target, ratio = Math.min(1, Math.sqrt(((software ? 137000 : 510000) * share) / (X * Y)));
     motionTarget.setSize(Math.ceil(X * ratio), Math.ceil(Y * ratio));
+  }
+  // The depths of the last picture if it rains or snows in it, and whether still holds it.
+  let wetted = null, stored = false;
+  const still = new T.WebGLRenderTarget(1, 1, { depthBuffer: false }), copy = new T.Scene();
+  copy.add(whole({ still: { value: still.texture } }, "uniform sampler2D still;void main(){gl_FragColor=texelFetch(still,ivec2(gl_FragCoord.xy),0);}"));
+  function show() {
+    stored = false;
+    renderer.setRenderTarget(null);
+    renderer.render(pass, screen);
   }
   const onStrand = ({ x, y }) => strandBounds && x >= strandBounds[0] && x <= strandBounds[1] && y >= strandBounds[2] && y <= strandBounds[3];
   // Sets the camera and all that goes by it. The later town builds what is near the eye.
@@ -557,10 +563,10 @@ export function* createViewer(canvas, compressed, shore, ranges, probe, roads, s
     uniforms.sceneDepth.value = moving ? null : target.depthTexture;
     // Mirror the eye and its pitch about the water line. Project back from
     // world coordinates so the reflected geometry stays attached to its piles.
-    const u = material.uniforms;
+    const u = material.uniforms, standing = standingNow();
     u.seaPass.value = 0;
     camera.updateMatrixWorld();
-    shadows(renderer, camera, standingNow(), { moving: !!moving || view.hurried, live: view.live });
+    shadows.update(renderer, camera, standing, { moving: !!moving || view.hurried, live: view.live });
     const air = light.other.value ? own.setRGB(...light.skyLow.value) : sky;
     if (!view.calm) u.seaTime.value = performance.now() * 0.00037;
     if (!flight && !pose.photo && ((pose.x < -370 && pose.y < -282) || (onStrand(pose) && pose.x < -345))) {
@@ -581,9 +587,25 @@ export function* createViewer(canvas, compressed, shore, ranges, probe, roads, s
     renderer.setRenderTarget(surface);
     renderer.setClearColor(air);
     renderWorld(camera);
-    renderer.setRenderTarget(null);
     uniforms.amount.value = pose.photo ? 0 : effect;
-    renderer.render(pass, screen);
+    show();
+    wetted = rain.any && !pose.photo ? surface.depthTexture : null;
+    if (!wetted) return;
+    shadows.overhead(renderer, camera, standing, view.hurried);
+    rain.draw(renderer, camera, wetted);
+  }
+  // The same picture again with the rain a little lower. The finished picture is kept for as
+  // long as only the rain moves, for its last pass costs more than all the drops.
+  function fall() {
+    if (!stored) {
+      still.setSize(target.width, target.height);
+      renderer.setRenderTarget(still);
+      renderer.render(pass, screen);
+      stored = true;
+    }
+    renderer.setRenderTarget(null);
+    renderer.render(copy, screen);
+    rain.draw(renderer, camera, wetted);
   }
   // Sends all shaders to the graphics card ahead of time. Otherwise each is made when its
   // first mesh comes into view, and the walk stands still meanwhile.
@@ -604,6 +626,7 @@ export function* createViewer(canvas, compressed, shore, ranges, probe, roads, s
     renderer.setRenderTarget(target);
     pending.push(...renderer.compile(all, camera));
     renderer.setRenderTarget(null);
+    pending.push(...renderer.compile(rain.scene, camera));
   }
   // Whether the card has made them all, as far as the browser can tell. A picture before that
   // waits for the card, and the whole page with it.
@@ -644,6 +667,6 @@ export function* createViewer(canvas, compressed, shore, ranges, probe, roads, s
   // felling.add takes a rule for trees that later buildings and clearings remove.
   // calm: only the light has moved on, and the waves of a still picture stay where they are.
   // live and hurried are for the shadows: machines at work, and hours or years that run past.
-  const view = { live: false, hurried: false, calm: false, fell: felling.add, forest, headlight, material, aim, draw, prepare, ready, resize, scene, far, camera, renderer, terrain, software, first: null, later: null };
+  const view = { live: false, hurried: false, calm: false, fell: felling.add, forest, headlight, material, aim, draw, fall, get falling() { return !!wetted; }, prepare, ready, resize, scene, far, camera, renderer, terrain, software, first: null, later: null };
   return view;
 }
