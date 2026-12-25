@@ -21,7 +21,7 @@ import sys
 import numpy as np
 from scipy.optimize import least_squares
 
-from seattle.free_camera import project, spread
+from seattle.free_camera import GRID, axes, project, spread
 from seattle.paths import DATA
 from seattle.tools import later_photographs
 
@@ -181,6 +181,15 @@ def held(cams):
     return out
 
 
+def turned(p):
+    """The direction, tilt and roll of a camera as the captions have them, the direction counted from north."""
+    turn = axes(p)
+    ahead, right = GRID.T@turn[2], GRID.T@turn[0]
+    az = float(np.arctan2(-ahead[0], ahead[1]))
+    level = np.array([np.cos(az), np.sin(az), 0])
+    return dict(az=az, tilt=float(np.arcsin(ahead[2])), roll=float(np.arctan2(right@np.cross(level, ahead), right@level)))
+
+
 def main(write):
     fit = Fit(['BG', 'BD', 'E1', 'E2']).solve()
     off, lines, at = fit.errors(fit.found.x)
@@ -207,9 +216,9 @@ def main(write):
         file = DATA/'later/captions.json'
         captions = json.loads(file.read_text())
         for c in ('BG', 'BD'):
-            x, y, z, yaw, tilt, roll, focal = fit.cams[c].tolist()
+            pose = turned(fit.cams[c])
             captions[c].pop('lift', None)
-            captions[c]['pose'] = dict(cam=np.round([x, y, z], 3).tolist(), az=round(yaw-np.pi/2, 6), tilt=round(tilt, 6), roll=round(roll, 6), fov=round(float(np.degrees(2*np.arctan(SIZE[c][0]/2/focal))), 4))
+            captions[c]['pose'] = dict(cam=fit.cams[c][:3].round(3).tolist(), **{k: round(v, 6) for k, v in pose.items()}, fov=round(float(np.degrees(2*np.arctan(SIZE[c][0]/2/fit.cams[c][6]))), 4))
         file.write_text('{\n'+',\n'.join(f'{json.dumps(k)}: {json.dumps(c, ensure_ascii=False)}' for k, c in captions.items())+'\n}\n')
         later_photographs.recaption()
 
