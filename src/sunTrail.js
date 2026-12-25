@@ -72,7 +72,7 @@ export class Film {
   //
   // A band that swings from winter to summer and back several times a second would flash
   // across the whole sky, which can bring on a seizure. No more than three flashes a second
-  // are safe. The play button stays below that. Beyond it the swing passes into the tracks
+  // are safe. Beyond that the swing passes into the tracks
   // of the whole year up to the date, all at once. The band stands still then, and only the
   // gaps in it change with the weather of the years.
   frame(from, to, dt) {
@@ -163,7 +163,8 @@ export const sunTrail = {
   // True as long as the sky has something to show.
   step(dt, from) {
     // A photograph or a link sets its date at once. No time goes by in the sky.
-    const jumped = from !== last, { days } = when, gone = Math.abs(days - from);
+    // What passes by itself, or during a hop, is not worth a new film.
+    const jumped = Math.abs(from - last) > 0.02, { days } = when, gone = Math.abs(days - from);
     last = days;
     if (jumped && exposed.value) return this.rest();
     if (!gone && !exposed.value) return false;

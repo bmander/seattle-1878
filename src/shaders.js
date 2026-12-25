@@ -4,6 +4,7 @@ import { grass } from "./grass.js";
 import { air, wild } from "./horizon.js";
 import { lifeGLSL } from "./lives.js";
 import { grain } from "./noise.js";
+import { cardGLSL, seasonGLSL } from "./season.js";
 import { front } from "./sheet.js";
 import { roadway } from "./roads.js";
 export const vertex = `
@@ -31,6 +32,7 @@ uniform bool grocery,schoolCut,lowBank;
 uniform float streetCut;
 ${cut}
 ${ditch}
+${seasonGLSL}
 bool present(float depth,out int k){
  k=int(props.x+.5);
  // The lives in the vertex shader say what stands at a date, in a photograph as in
@@ -61,6 +63,8 @@ bool present(float depth,out int k){
  // The ground and the boardwalks of 1878 give way to the later streets.
  if(at.y>-945.&&dugAway(at,k==41?${DEEP}.:((k>=25&&k<=27)||k==43||k==46||k==48||k==49||k==55||k==62||k==63)?5.:(k>=37&&k<=40)?1.1:(k==16&&abs(props.w-16.)<.5)?2.9:.23))return false;
  if(k==45 || at.z< -54.65)return false;
+ // The leaves of the solid crowns come and fall, see season.js.
+ if(k>=37&&k<=40&&!inLeaf(props.yz))return false;
  return true;
 }
 `;
@@ -76,13 +80,18 @@ void main(){
 // for a nearer one.
 export const cast = `
 uniform sampler2D pine,hardwood;
-` + presence + `
+` + grain + presence + cardGLSL + `
 void main(){
  int k;
  if(!present(1.e5,k)||k==54||k==55||k==49)discard;
  if(k==52||k==53){
-  vec2 uv=vec2((props.w+props.y/255.)*.125,props.z/255.);
-  if((k==52?texture2D(pine,uv).a:texture2D(hardwood,uv).a)<.38)discard;
+  int look=int(props.w+.5);
+  vec2 uv=vec2((float(look%8)+props.y/255.)*.125,props.z/255.);
+  float own=float((look/32)%4)/3.;
+  vec4 leaves;
+  if(k==52)leaves=texture2D(pine,uv);
+  else if(cardLeaf(hardwood,uv,phase((look/8)%4,own),own,leaves)<.5&&look>127&&look%8>0)discard;
+  if(leaves.a<.38)discard;
  }
  gl_FragColor=vec4(0.);
 }`;
@@ -103,6 +112,7 @@ ${air}
 uniform sampler2D streetField,outskirts;
 uniform vec4 reach;
 ${grain}
+${cardGLSL}
 ${roadway}
 ${grass}
 ${wild}
@@ -127,12 +137,22 @@ void main(){
  vec3 n=normalize(cross(dFdx(at),dFdy(at)));
  // Holes first, before any work on what is not there.
  if((k==54||k==55)&&depth<125.)discard;
- vec4 leaves=vec4(0.);
+ vec4 leaves=vec4(0.),time=vec4(1.,0.,0.,0.);
+ float own=0.,spray=1.;
+ int sort=0,look=0;
  if(k==52||k==53){
   // A plane of leaves seen from its edge is only a line.
   if(abs(dot(n,v))<.035*depth)discard;
-  vec2 uv=vec2((props.w+props.y/255.)*.125,props.z/255.);
-  if(k==52)leaves=texture2D(pine,uv);else leaves=texture2D(hardwood,uv);
+  // The crown in the atlas, the kind of the plant and its own time, see trees.look() in Python.
+  int marks=int(props.w+.5);
+  look=marks%8;sort=(marks/8)%4;own=float((marks/32)%4)/3.;
+  vec2 uv=vec2((float(look)+props.y/255.)*.125,props.z/255.);
+  if(k==52)leaves=texture2D(pine,uv);
+  else{
+   time=phase(sort,own);spray=cardLeaf(hardwood,uv,time,own,leaves);
+   // Of a crown of a hundred cards a few are enough for the bare boughs.
+   if(spray<.5&&marks>127&&look>0)discard;
+  }
   // Crown cards on the grove branches omit the atlas trunk below the fork.
   if(k==52?leaves.a<.36:leaves.a<.38||(at.y< -777. && at.x> -472. && at.z> -48. && props.z<67.))discard;
  }
@@ -144,6 +164,19 @@ void main(){
  if(k==15)paint*=1.96;
  if(k==36)paint=vec3(.048,.034,.032);
  if(k>=37)paint*=.96;
+ if(k>=37&&k<=40&&props.y>.5&&season.y>0.){
+  int mark=int(props.y+.5),kind=mark%16;
+  float mine=float(mark/16)/15.;
+  // The paint is that of the day, and a leaf has its colour in the dusk.
+  const vec3 DIM=vec3(.33,.36,.44);
+  if(kind==5)paint*=sward(grit);
+  else if(kind>5)paint*=1.9;
+  else if(kind<5){
+   vec4 p=phase(kind-1,mine);
+   float rank=props.z/255.;
+   paint=(rank<p.z*.9?BLOSSOM:leafColour(paint*DIM,kind-1,mine,p,rank))/DIM;
+  }
+ }
  float control=.34+.66*shade;
  vec3 col=paint*vec3(.082,.096,.144)*(.25+.81*sky)*control*(.86+.23*grit);
  if(at.x < -72.&&at.x > -104.&&at.y < -10.&&at.y > -31.){
@@ -700,9 +733,11 @@ void main(){
  }
  if(k==53){
    float clump=noise(seed*.96);
-   float tint=.4+.55*hash(vec2(props.w,1.));
+   float tint=.4+.55*hash(vec2(look,1.));
    vec3 green=mix(vec3(.015,.029,.032),vec3(.046,.048,.025),tint);
+   green=spray>1.5?BLOSSOM:leafColour(green,sort,own,time,clump);
    col=vec3(.0025,.004,.0055)+green*1.28*pow(leaves.r,1.84)*(.21+.51*grit+.67*clump)*(.59+.64*props.z/255.);
+   if(spray<.5)col=BARK*(.45+.8*leaves.r+.4*grit);
  }
  if(k==52){
    col=vec3(.004,.009,.015)*(.46+.49*props.z/255.+.42*grit+.29*noise(seed*.76));

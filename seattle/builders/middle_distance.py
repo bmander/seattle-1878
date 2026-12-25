@@ -63,7 +63,7 @@ def tree(t, x, y, h, variant, spread, conifer=False, ground=None):
             (x + dx, y + dy, top),
             (x - dx, y - dy, top),
             uv=True,
-            ao=(variant + j * 3) % 8,
+            ao=trees.look(variant + j * 3, trees.sort(x, y, h), x, y),
         )
     if not conifer and h > 4:
         t.chunk(x, y, 1)
