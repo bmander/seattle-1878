@@ -1460,6 +1460,49 @@ main.photo #activeFits{display:none}
 @media(max-width:710px) {#settings {top:calc(max(17px,env(safe-area-inset-top)) + 52px)}}
 @media(max-height:520px) {#settings {top:64px;max-height:calc(100% - 72px)}}
 
+/* About the walk. */
+#notes {width:min(560px,95vw);padding:28px 34px 24px;scrollbar-width:thin}
+#notes .eyebrow {font-size:11px;letter-spacing:2px;padding-right:44px}
+#notes h2 {font-size:38px;margin:10px 0 12px}
+#notes p {margin:0;line-height:1.55}
+#notes .lede {font-size:16px;color:#e9e6df}
+#notes h3 {font:11px ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold);margin:20px 0 8px}
+#notes .credit {
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px;
+  margin-top:18px;padding:16px 0;border:solid var(--border);border-width:1px 0;
+}
+#notes .credit small {display:block;font-size:12px;color:#adb8be}
+#notes .credit b {font:19px/1.3 display,Georgia,serif;letter-spacing:-.015em;color:#fff7e9}
+#notes .github {
+  display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 20px;border-radius:40px;
+  background:var(--gold);color:#1c2430;font-size:15px;text-decoration:none;transition:background .15s;
+}
+#notes .github:hover {background:#ffe6bf}
+#notes .github svg {width:20px;height:20px;fill:currentColor}
+#notes a:focus-visible,#notes summary:focus-visible {outline:2px solid var(--gold);outline-offset:3px}
+#notes .keys {margin:0 0 8px}
+#notes .keys div {display:grid;grid-template-columns:148px 1fr;align-items:center;gap:14px;min-height:29px}
+#notes dd {margin:0;color:#ced2d7}
+#notes kbd {
+  display:inline-block;font:12px/20px ui,sans-serif;min-width:22px;padding:0 6px;margin-right:4px;
+  text-align:center;color:#fff7e9;border:1px solid var(--border);border-radius:5px;
+}
+#notes details {margin-top:18px;border-top:1px solid var(--border)}
+#notes summary {cursor:pointer;padding:15px 0 0;color:var(--gold)}
+#notes details p {font-size:13px;margin-top:12px}
+#notes details b {font-weight:normal;color:#fff7e9}
+#notes .keys .touch {display:none}
+@media(pointer:coarse) {
+  #notes .keys .touch {display:grid}
+  #notes .keys .mouse {display:none}
+}
+@media(max-width:710px) {
+  #notes {padding:24px 20px}
+  #notes h2 {font-size:31px}
+  #notes .keys div {grid-template-columns:122px 1fr}
+}
+@media(max-width:480px) {#notes .github {width:100%;justify-content:center}}
+
 /* The opening. The town grows on the screen, with the line of the years as the bar of the load. */
 #opening {
   position: absolute;
