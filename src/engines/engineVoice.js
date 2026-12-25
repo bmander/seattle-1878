@@ -1,5 +1,5 @@
 import { clamp } from "../maths.js";
-import { Band, Ring, Source, TAU, admit, worklet } from "../machinery/voiceParts.js";
+import { Band, Pink, Ring, Source, TAU, admit, worklet } from "../machinery/voiceParts.js";
 // The voice of a steam locomotive, sample by sample. Runs in an audio worklet,
 // and in plain Node for the tests. Every sound starts from what the machine does:
 // the exhaust from the angle of the cranks, the wheels from the joints in the rail,
@@ -25,7 +25,7 @@ export class EngineVoice extends Source {
     this.theta = 0;
     this.turns = 0;
     this.speed = 0;
-    this.pink = [0, 0, 0];
+    this.pink = new Pink();
     // The stack and smokebox ring like a stopped pipe of hot steam, about 470 m/s.
     const base = 470 / (4 * stack);
     this.pipe = [
@@ -105,7 +105,7 @@ export class EngineVoice extends Source {
     if (off > Math.PI) off -= TAU;
     if (off < -Math.PI) off += TAU;
     const chase = abs(aim) > 0.02 ? clamp(off, -0.6, 0.6) * 0.9 : 0;
-    const p = max(0, now.pressure), { sounds, pipe } = this;
+    const p = max(0, now.pressure), { pipe } = this;
     const blast = now.whistle * p ** 0.35, lift = p ** 0.5, jets = now.cocks * max(0, now.chest) ** 0.6;
     const muffle = 1 / (1 + (abs(this.turns) / 3.4) ** 2);
     this.wander += (this.noise() - this.wander) * 0.02;
@@ -113,14 +113,8 @@ export class EngineVoice extends Source {
       this.whistleTone[0].tune(this.pitch * (0.985 + 0.02 * p));
     }
     for (let i = 0; i < n; i++) {
-      this.time += dt;
-      for (let k = sounds.length - 1; k >= 0; k--)
-        if (sounds[k].at <= this.time) this.trigger(sounds.splice(k, 1)[0]);
-      const white = this.noise(), pk = this.pink;
-      pk[0] = 0.997 * pk[0] + 0.03 * white;
-      pk[1] = 0.963 * pk[1] + 0.07 * white;
-      pk[2] = 0.57 * pk[2] + 0.2 * white;
-      const pink = pk[0] + pk[1] + pk[2] + 0.06 * white;
+      this.tick(dt);
+      const white = this.noise(), pink = this.pink.run(white);
       this.turns += (aim - this.turns) * dt * 24;
       this.speed += (to.speed - this.speed) * dt * 24;
       this.theta += (this.turns * TAU + chase) * dt;

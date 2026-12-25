@@ -1,5 +1,5 @@
 import { clamp } from "../maths.js";
-import { Band, Ring, Source, TAU, worklet } from "../machinery/voiceParts.js";
+import { Band, Pink, Ring, Source, TAU, worklet } from "../machinery/voiceParts.js";
 // The voice of an electric street car, sample by sample, in an audio worklet or in plain
 // Node for the tests. Nothing here is a recording, and no recording of a car of 1889 is
 // known to us. The pitch of the gears follows from their teeth and the speed. How loud
@@ -24,7 +24,7 @@ export class ElectricVoice extends Source {
     this.now = quiet();
     this.to = quiet();
     this.speed = this.rim = 0;
-    this.pink = [0, 0, 0];
+    this.pink = new Pink();
     // Teeth that meet in a second, for each metre a second. The pinion has fourteen.
     const turn = 1 / (TAU * radius);
     this.mesh = [turn * gears * 14, double ? turn * 58 : 0];
@@ -74,18 +74,12 @@ export class ElectricVoice extends Source {
 
   // Fills four arrays with the next stretch of sound.
   render(wire, gear, cab, gong) {
-    const { rate, now, to, phase, mesh, rough, sounds, pink: pk } = this, n = gear.length, dt = 1 / rate, ease = 1 - exp(-n / (rate * 0.03));
+    const { rate, now, to, phase, mesh, rough } = this, n = gear.length, dt = 1 / rate, ease = 1 - exp(-n / (rate * 0.03));
     for (const key in now) now[key] += (to[key] - now[key]) * ease;
     this.wander += (this.noise() - this.wander) * 0.02;
     for (let i = 0; i < n; i++) {
-      this.time += dt;
-      for (let k = sounds.length - 1; k >= 0; k--)
-        if (sounds[k].at <= this.time) this.trigger(sounds.splice(k, 1)[0]);
-      const white = this.noise();
-      pk[0] = 0.997 * pk[0] + 0.03 * white;
-      pk[1] = 0.963 * pk[1] + 0.07 * white;
-      pk[2] = 0.57 * pk[2] + 0.2 * white;
-      const pink = pk[0] + pk[1] + pk[2] + 0.06 * white;
+      this.tick(dt);
+      const white = this.noise(), pink = this.pink.run(white);
       this.speed += (to.speed - this.speed) * dt * 20;
       this.rim += (to.rim - this.rim) * dt * 20;
       const v = abs(this.speed), u = abs(this.rim);

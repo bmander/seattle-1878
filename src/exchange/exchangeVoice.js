@@ -68,12 +68,11 @@ export class ExchangeVoice extends Source {
     }
   }
   render(board, generator, ear, bell, sounder) {
-    const { rate, now, to, sounds, gears, mouth, wire, words } = this, n = board.length, dt = 1 / rate, ease = 1 - exp(-n / (rate * 0.04));
+    const { rate, now, to, gears, mouth, wire, words } = this, n = board.length, dt = 1 / rate, ease = 1 - exp(-n / (rate * 0.04));
     for (const key in now) now[key] += (to[key] - now[key]) * ease;
     let turned = -1;
     for (let i = 0; i < n; i++) {
-      this.time += dt;
-      for (let k = sounds.length - 1; k >= 0; k--) if (sounds[k].at <= this.time) this.trigger(sounds.splice(k, 1)[0]);
+      this.tick(dt);
       const white = this.noise();
       board[i] = tanh(this.shutter.run() * 0.45 + this.case.run() * 0.8 + this.jack.run() * 0.4 + this.lead.run() * 0.8 + this.lever.run() * 0.42);
       // A leaf of paper: it slides, hangs in the air, and falls flat.

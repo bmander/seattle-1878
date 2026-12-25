@@ -1,4 +1,4 @@
-import { Band, Ring, Source, TAU, worklet } from "../machinery/voiceParts.js";
+import { Band, Pink, Ring, Source, TAU, worklet } from "../machinery/voiceParts.js";
 // The voice of the lumber wagon and of the carpenters, sample by sample, in an audio worklet
 // or in plain Node for the tests. Nothing here is a recording. How loud each part is and
 // what note it has are estimates.
@@ -22,7 +22,7 @@ export class HouseVoice extends Source {
     super(rate, seed);
     this.now = quiet();
     this.to = quiet();
-    this.pink = [0, 0, 0];
+    this.pink = new Pink();
     this.wander = this.metres = this.tour = this.lungs = this.thud = this.grit = this.snort = this.crash = this.saws = this.dust = this.scrape = 0;
     // A shoe on earth is a thud with a little grit, and on planks a knock on a hollow box.
     this.soil = [new Band(rate, 78, 1.4), new Band(rate, 190, 0.9), new Band(rate, 1700, 0.7)];
@@ -72,20 +72,14 @@ export class HouseVoice extends Source {
 
   // Fills four arrays with the next stretch of sound.
   render(horses, wagon, work, lumber) {
-    const { rate, now, to, sounds, pink: pk, soil, roll, nose, block, teeth } = this, n = wagon.length, dt = 1 / rate, ease = 1 - exp(-n / (rate * 0.05));
+    const { rate, now, to, soil, roll, nose, block, teeth } = this, n = wagon.length, dt = 1 / rate, ease = 1 - exp(-n / (rate * 0.05));
     for (const key in now) now[key] += (to[key] - now[key]) * ease;
     if (abs(now.speed) < 1e-3 && !to.speed) now.speed = 0;
     this.wander += (this.noise() - this.wander) * 0.02;
     const v = abs(now.speed), light = 1 - 0.6 * now.load, { planks } = now;
     for (let i = 0; i < n; i++) {
-      this.time += dt;
-      for (let k = sounds.length - 1; k >= 0; k--)
-        if (sounds[k].at <= this.time) this.trigger(sounds.splice(k, 1)[0]);
-      const white = this.noise();
-      pk[0] = 0.997 * pk[0] + 0.03 * white;
-      pk[1] = 0.963 * pk[1] + 0.07 * white;
-      pk[2] = 0.57 * pk[2] + 0.2 * white;
-      const pink = pk[0] + pk[1] + pk[2] + 0.06 * white;
+      this.tick(dt);
+      const white = this.noise(), pink = this.pink.run(white);
 
       // --- The horses. ---
       let h = this.deck.run() * 0.5 + this.shoe.run() * 0.3 + this.chain.run() * 0.24;

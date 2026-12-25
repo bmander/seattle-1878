@@ -1,7 +1,8 @@
 // What the computed voices of the engines and of the mill are made of: noise,
 // filters, struck metal and wood, and the way into an audio worklet.
+import { clamp } from "../maths.js";
 export const TAU = Math.PI * 2;
-const { sin, cos, exp, max, min, tan } = Math;
+const { abs, sin, cos, exp, max, min, tan } = Math;
 
 // A state variable filter: band, low and high from one pass.
 export class Band {
@@ -53,6 +54,17 @@ export class Ring {
   }
 }
 
+// Noise that is stronger the lower it is, made of white noise.
+export class Pink {
+  constructor() { this.a = this.b = this.c = 0; }
+  run(white) {
+    this.a = 0.997 * this.a + 0.03 * white;
+    this.b = 0.963 * this.b + 0.07 * white;
+    this.c = 0.57 * this.c + 0.2 * white;
+    return this.a + this.b + this.c + 0.06 * white;
+  }
+}
+
 // Is steam let into this end of the cylinder at angle x?
 export const admit = (x, cutoff) => {
   const u = ((x / Math.PI) % 1 + 1) % 1;
@@ -74,6 +86,65 @@ export class Source {
   // Single blows and strokes, by name, some seconds from now.
   strike(name, level = 1, wait = 0, where) {
     this.sounds.push({ name, level, at: this.time + wait, where });
+  }
+  // One sample later. What is due by then is struck.
+  tick(dt) {
+    const { sounds } = this;
+    this.time += dt;
+    for (let k = sounds.length - 1; k >= 0; k--) if (sounds[k].at <= this.time) this.trigger(sounds.splice(k, 1)[0]);
+  }
+}
+
+// The turning of a shaft between two messages. It is pulled gently to the true angle.
+export class Shaft {
+  constructor() { this.theta = this.turns = this.aim = this.rate = 0; this.angles = new Float64Array(128); }
+  join(theta, turns) { this.theta = this.aim = theta; this.turns = this.rate = turns; }
+  tell(theta, turns) { this.aim = theta; this.rate = turns; }
+  run(n, dt) {
+    if (this.angles.length < n) this.angles = new Float64Array(n);
+    let off = (this.aim - this.theta) % TAU;
+    if (off > Math.PI) off -= TAU;
+    if (off < -Math.PI) off += TAU;
+    const chase = abs(this.rate) > 0.02 ? clamp(off, -0.6, 0.6) * 2 : 0;
+    for (let i = 0; i < n; i++) {
+      this.turns += (this.rate - this.turns) * dt * 24;
+      this.angles[i] = this.theta += (this.turns * TAU + chase) * dt;
+    }
+    this.aim += this.rate * TAU * dt * n;
+    if (abs(this.turns) < 1e-5) this.turns = 0;
+  }
+}
+
+// A blow on something: what rings of it, and a burst of noise as frequency, sharpness, decay,
+// level and how long it takes to come.
+export class Blow extends Source {
+  constructor(rate, [partials, noise], seed) {
+    super(rate, seed);
+    this.ring = new Ring(rate, partials);
+    this.burst = this.swell = 0;
+    if (!noise) return;
+    const [f, q, decay, level, rise = 0.0015] = noise;
+    this.band = new Band(rate, f, q);
+    this.level = level;
+    this.fade = exp(-1 / (decay * rate));
+    this.rise = 1 / (rise * rate);
+  }
+  // No two blows fall alike.
+  hit(x) {
+    this.ring.left = this.ring.long;
+    for (const q of this.ring.p) q.y1 += x * q.g * (0.85 + 0.25 * this.noise());
+    if (this.band) this.burst = min(3, this.burst + x);
+  }
+  add(out, n) {
+    const { ring } = this;
+    if (ring.left) for (let i = 0; i < n; i++) out[i] += ring.run();
+    if (this.burst > 1e-4 || this.swell > 1e-4) for (let i = 0; i < n; i++) {
+      this.swell += (this.burst - this.swell) * this.rise;
+      this.burst *= this.fade;
+      out[i] += this.band.run(this.noise()) * this.swell * this.level;
+    }
+    else this.burst = this.swell = 0;
+    return ring.left > 0 || this.burst > 0;
   }
 }
 
