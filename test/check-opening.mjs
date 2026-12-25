@@ -5,7 +5,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { EXTRAS, FIRST_FILES, LATER_FILES, PICTURES } from "../src/files.js";
 import { threshold } from "../src/places.js";
-import { FIRE, FIRST, LAST, START } from "../src/years.js";
+import { FIRE, SUMMER as FIRST, LAST, START } from "../src/years.js";
 import { tick, TICKS } from "../src/opening/grids.js";
 import { unpack } from "../src/opening/town.js";
 import { above, down, facing, matrix, poster, POSTER } from "../src/opening/views.js";

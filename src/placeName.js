@@ -6,6 +6,14 @@ export const GROWN = 1884.6;
 const suburbs = [["Ballard", 507, 7400], ["Fremont", 1650, 4450], ["Latona", 3450, 3950], ["Brooklyn", 4200, 3750], ["Ravenna Park", 5609, 4150], ["Yesler", 5613, 2961],
   ["Woodland Park", 2216, 6712], ["Interbay", -300, 5500], ["West Seattle", -4500, 300], ["South Seattle", -1720, -4120], ["Madison Park", 5200, 280],
   ["Leschi", 2500, -2700], ["Kirkland", 12300, 1400], ["Houghton", 11200, -255]];
+// The first plats, with the first names of streets, are of 23 May 1853. Before them there is the
+// village on the point, and the forest and the marsh about it.
+export const PLATTED = 1853.39;
+function unplatted(x, y, [u, v]) {
+  if (u > -90 && u < 60 && v > -330 && v < 40) return "Dzidzilalich";
+  if (u >= 60 && u < 330 && v > -330 && v < -5) return "Salt marsh";
+  return x < -265 ? "Elliott Bay" : "Forest";
+}
 function beyond(x, y) {
   // Latona and Brooklyn reach farther south than Fremont, down to Portage Bay.
   if (y > 4000 || (y > 3600 && x > 2200) || (y > 3100 && x > 3650) || y < -3300 || x < -2500 || x > 4300 || (x > 2300 && y < -1900)) {
@@ -27,6 +35,7 @@ export function region({ x, y }, terrain, year = 1878) {
   const later = year >= GROWN && beyond(x, y);
   if (later) return later;
   const [u, v] = terrain.local(x, y);
+  if (year < PLATTED) return unplatted(x, y, [u, v]);
   if (terrain.onPier(x, y)) return x < -479 ? "Yesler’s Wharf" : "Yesler’s Mill";
   if (terrain.coalWharf(x, y) !== null || terrain.planks(u, v) !== null) return "Waterfront";
   if (y < -1168 || (y < -944 && x >= 78)) return "Beacon Hill";
@@ -69,10 +78,11 @@ export function nearestCorner({ x, y }, year = 1878, later = null) {
     const d = Math.hypot(x - corner.at[0], y - corner.at[1]);
     if (d < reach) [best, reach] = [corner, d];
   }
-  if (reach < 150) return { way: "Near", name: best.name };
+  const the = year < PLATTED ? " the later" : "";
+  if (reach < 150) return { way: "Near" + the, name: best.name };
   const from = ([a, b]) => wind(gridBearing - (Math.atan2(y - b, x - a) * 180) / Math.PI);
   // Across a lake or the bay the last corner says nothing.
   const pioneer = [-335, -590], far = Math.hypot(x - pioneer[0], y - pioneer[1]);
   if (later && year >= GROWN && reach > 1000) return { way: `${Math.round(far / 1000)} km ${from(pioneer).toLowerCase()} of`, name: "Pioneer Place" };
-  return { way: `${from(best.at)} of`, name: best.name };
+  return { way: `${from(best.at)} of${the}`, name: best.name };
 }

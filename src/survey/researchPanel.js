@@ -1,5 +1,5 @@
 import previews from "../../public/survey/details/index.json" with { type: "json" };
-import { titles } from "./chapters.js";
+import { titles, told } from "./chapters.js";
 import { researchFor } from "./research.js";
 import { taken } from "../time.js";
 
@@ -134,7 +134,7 @@ export function researchPanel(site, points, references, openPhoto) {
     panel.append(el("h3","","Sources & studies"));
     for (const [url,label] of docs) panel.append(sourceLink(label,url));
   }
-  const status = points[0]?.local ? "Local photo fit" : points.length ? "Viewfinder controls" : "Estimated from images or maps";
+  const status = points[0]?.local ? "Local photo fit" : points.length ? "Viewfinder controls" : told(site) ? "Written accounts" : "Estimated from images or maps";
   panel.append(el("h3","","Reconstruction"));
   if (notes) panel.append(el("p","studySummary",notes));
   const facts = el("dl","studyFacts");

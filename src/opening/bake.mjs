@@ -9,7 +9,9 @@ import { ears } from "../later/build.js";
 import { frame, plan } from "../later/plan.js";
 import { clamp } from "../maths.js";
 import { inside } from "../outskirts.js";
-import { FIRST, LAST, span } from "../time.js";
+import { SUMMER as FIRST, LAST, span } from "../time.js";
+import { before, local, SEA } from "../first/land.js";
+import { surface } from "../first/surface.js";
 import { opened } from "../first/woods.js";
 import { town1878 } from "../first/town1878.mjs";
 import { FAR, FELLED, LOW, NEAR, TICKS, tick } from "./grids.js";
@@ -63,14 +65,16 @@ function inGrid({ us, vs, grid }, u, v) {
   const a = (u - us[i]) / (us[i + 1] - us[i]), b = (v - vs[j]) / (vs[j + 1] - vs[j]);
   return (grid[j][i] * (1 - a) + grid[j][i + 1] * a) * (1 - b) + (grid[j + 1][i] * (1 - a) + grid[j + 1][i + 1] * a) * b;
 }
-function grounds(city, town) {
+function grounds(city, town, early) {
   // The walk has boards over the bay, where it says how high they are. Here the bay is water,
   // west of the bluff and, where the first streets stood on fill, a little farther out.
   const land = (x, y, z) => (!Number.isFinite(z) || z < -53.4 || (x < (y > -800 && y < -380 ? -350 : -318) && z < -48.4) ? LOW : z);
   const { peninsula } = city.place, point = (x, y) => Math.max(...[peninsula, peninsula.north].map((g) => inGrid(g, ...town.local(x, y)) ?? -99));
   const near = sample(NEAR, (x, y) => {
     const z = town.height(x, y), low = point(x, y), dry = y < 760 ? land(x, y, z) : z >= -53.4 ? z : LOW;
-    return dry === LOW && low > -54.3 ? low : dry;
+    // The neck and the beach of the first years are lower than all fill.
+    const old = early(x, y);
+    return dry !== LOW ? dry : low > -54.3 ? low : old !== null && old > SEA + 0.3 ? old : LOW;
   });
   // The low point of the south hangs on the town by streets on fill. Close the gaps of up to 120 m.
   const old = Uint8Array.from(near, (z) => z > LOW), whole = closing(old, NEAR, 3);
@@ -85,8 +89,10 @@ const packed = (heights) => Uint8Array.from(heights, (z) => clamp(Math.round((z 
 // Boxes: x, y, width, depth, turn, height of the eaves, rise of the roof, kind of roof
 // (0 flat, 1 with its ridge across, 2 along, 3 hipped), first and last tick, 1 for brick or stone.
 function boxes(city, records) {
+  // The houses before the town are small, and count all the same.
+  const FEW = 1856.2;
   const rows = [], put = (x, y, w, d, turn, high, rise, roof, [from, to], stone) => {
-    if (w * d > 32 && x > -1200 && x < 3300 && y > -3000 && y < 3400 && to > from) rows.push([x, y, w, d, turn, high, rise, roof, tickOf(from), tickOf(to), +stone]);
+    if (w * d > (from < FEW ? 9 : 32) && x > -1200 && x < 3300 && y > -3000 && y < 3400 && to > from) rows.push([x, y, w, d, turn, high, rise, roof, tickOf(from), tickOf(to), +stone, from]);
   };
   // The buildings of 1878 have no storeys in the index. Their size tells about how high they are.
   for (const site of sites1878(city)) for (const [x, y, w, d, turn] of site.parts) {
@@ -99,7 +105,7 @@ function boxes(city, records) {
     for (const m of [main, ...wings]) {
       const [u, v] = m.at, [w, d] = m.size, flat = m.rise < 0.3 || m.roof === "flat" || m.roof === "lean";
       const roof = flat ? 0 : ["hip", "pyramid", "mansard", "cone"].includes(m.roof) ? 3 : (m.ridge ?? (d >= w ? "in" : "across")) === "in" ? 2 : 1;
-      put(x + u * c - v * s, y + u * s + v * c, w, d, turn, m.high, flat ? 0 : m.rise, roof, span(r), stone);
+      put(x + u * c - v * s, y + u * s + v * c, w, d, turn, m.high, flat ? 0 : m.rise, roof, span(r), !(r.start >= FEW) && ["mat-house", "fish-rack", "long-house", "long-house-left", "log-cabin", "maynard-store"].includes(r.model) ? 2 : stone);
     }
   }
   // Neighbours one after the other pack best.
@@ -119,8 +125,8 @@ function hilbert(x, y) {
   return d;
 }
 
-export function bake(records) {
-  const { city, town } = town1878(), { near, far } = grounds(city, town), list = [], index = {};
+export function bake(records, ground) {
+  const { city, town } = town1878(), old = surface(ground), early = (x, y) => old.height(x, y, FIRST), { near, far } = grounds(city, town, early), list = [], index = {};
   let size = 0;
   const put = (name, data) => {
     const raw = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
@@ -153,7 +159,7 @@ export function bake(records) {
   put("w", byte(2, 2)), put("d", byte(3, 2));
   put("t", Uint8Array.from(rows, (r) => Math.round((((r[4] % Math.PI) + Math.PI) % Math.PI / Math.PI) * 64) % 64));
   put("h", byte(5, 2)), put("r", byte(6, 4)), put("k", byte(7, 1)), put("a", byte(8, 1)), put("b", byte(9, 1));
-  put("z", Uint8Array.from(rows, (r) => clamp(Math.max(-51.5, at(r[0], r[1])) - LOW, 0, 255)));
+  put("z", Uint8Array.from(rows, (r) => clamp((r[11] < 1856.2 ? Math.max(early(r[0], r[1]) ?? LOW, at(r[0], r[1])) : Math.max(-51.5, at(r[0], r[1]))) - LOW, 0, 255)));
   put("m", byte(10, 1));
 
   const folder = "data/later/ground/", pairs = (flat) => Array.from({ length: flat.length / 2 }, (_, i) => [flat[2 * i], flat[2 * i + 1]]);
@@ -170,8 +176,11 @@ export function bake(records) {
   }
   each(FELLED, (x, y, k) => {
     if (at(x, y) <= -50) felled[k] = 1;
-    // The low point never had a forest.
-    if (x > -800 && x < -100 && y > -1300 && y < -340) felled[k] = 0;
+    // The low point was wooded until the mill came, but for the beach with the houses, and the marsh behind it never.
+    if (x > -800 && x < -100 && y > -1300 && y < -340) {
+      const [u, v] = local(x, y);
+      felled[k] = at(x, y) > SEA + 1 && u < 60 && u > -4 && v > -300 && !before(x, y, at(x, y)).some((share) => share > 0.3) ? tickOf(1853.6) : 0;
+    }
   });
   put("c", felled);
 

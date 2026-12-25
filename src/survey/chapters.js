@@ -3,6 +3,7 @@
 // first subheading. The names here are what the walk shows. A heading in the
 // file may change without them.
 export const titles = {
+  "dzidzilalich": "Dzidzilalich, 1851 · what is drawn, and from what",
   "denny-hill-south": "Looking south from Denny Hill",
   "hill-houses": "House studies on the hill",
   "front-and-stewart": "Front and Stewart",
@@ -62,6 +63,11 @@ export const titles = {
   "beacon-hill": "Beacon Hill · looking across the southern flats",
   "glover-print": "The rest of the town · Glover’s print of 1878",
 };
+
+// A chapter that the walk shows to its end, for its tables give the source of each detail.
+export const whole = new Set(["dzidzilalich"]);
+// Buildings that are known from words alone.
+export const told = ({ id }) => /^(DZ|FC)\d/.test(id);
 
 export const marionSites = new Set(["S004","S006","S007","S068","S461","S462"]);
 

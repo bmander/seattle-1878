@@ -18,7 +18,7 @@ import { camera, sites as fitSites, newDraft, validateDraft } from "./src/survey
 import { refit } from "./src/survey/fitSolver.js";
 import { pointTrips } from "./src/peninsula.js";
 import { projectPoint } from "./src/survey/photoGeometry.js";
-import { chapters, titles } from "./src/survey/chapters.js";
+import { chapters, titles, whole } from "./src/survey/chapters.js";
 import { pack as packGround } from "./src/later/ground/bake.js";
 import { bakeFirst } from "./src/first/bake.js";
 import { gather, landmarks, modelNames, packed } from "./src/later/bundle.mjs";
@@ -117,7 +117,7 @@ write(dir + "later/ground.gz", ground);
 
 // The ground as it lay before the town was filled and graded, for src/first/.
 mkdir(dir + "first", { recursive: true });
-const { bytes: first } = bakeFirst();
+const { bytes: first, ...firstGround } = bakeFirst();
 write(dir + "first/land.gz", first);
 
 // Which photographs show which building, for the panel of a building, which building stands at
@@ -149,7 +149,7 @@ write(dir + "first/land.gz", first);
 // comes with the year from which it is needed, and 1 if only a visit without a link needs it.
 {
   mkdir(dir + "opening", { recursive: true });
-  write(dir + "opening/town.gz", bake(later.records));
+  write(dir + "opening/town.gz", bake(later.records, firstGround));
   const small = { bundle: true, minify: true, format: "iife", target: "es2022" };
   await build({ ...small, entryPoints: ["src/opening/stage.js"], outfile: dir + "opening.js" });
   const town = JSON.parse(gunzipSync(read(baked))), { at: [x, y], look: [yaw] } = threshold;
@@ -246,8 +246,8 @@ const notes = {};
 for (const id of Object.keys(titles)) {
   const file = "docs/research/" + id + ".md";
   if (!existsSync(file)) throw Error("Missing research chapter " + file);
-  // What stands before the first subheading. The files link to public/, which is the root of the site.
-  const [text] = read(file,"utf8").replace(/^# .*\n/,"").split(/^#{2,4} /m);
+  // What stands before the first subheading, or all of a few. The files link to public/, which is the root of the site.
+  const all = read(file,"utf8").replace(/^# .*\n/,""), text = whole.has(id) ? all : all.split(/^#{2,4} /m)[0];
   const html = marked.parse(text.trim().replaceAll("http://127.0.0.1:3000/", "./")
     .replaceAll("](../../public/research/", "](").replaceAll("](../../public/", "]("));
   for (const [,url] of html.matchAll(/href="([^"]+)"/g)) {

@@ -30,6 +30,10 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 
 - [Brooklyn, Latona and Ravenna, now the University District](brooklyn.md)
 
+## Before the town
+
+- [Dzidzilalich, 1851](dzidzilalich.md)
+
 ## Seneca to Marion
 
 - [The wharves at Seneca Street](seneca-wharves.md)

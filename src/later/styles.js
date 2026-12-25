@@ -36,6 +36,7 @@ export const PAINTS = {
   slateroof: [0.075, 0.08, 0.092],
   darkbrick: [0.19, 0.075, 0.048],
   blue: [0.13, 0.19, 0.27],
+  cattail: [0.4, 0.315, 0.175],
 };
 export const paintNames = Object.keys(PAINTS);
 const paintIndex = Object.fromEntries(paintNames.map((k, i) => [k, i]));
@@ -49,7 +50,7 @@ export function paint(name) {
 export const SURFACES = [
   "clapboard", "shingles", "scales", "boards", "brick", "ashlar", "rustic", "corrugated",
   "log", "plain", "roof", "tinroof", "tarroof", "slateroof", "deck", "timber",
-  "piles", "screen", "letters", "glass", "lamp", "castiron", "canvas", "crib", "rubble", "coal",
+  "piles", "screen", "letters", "glass", "lamp", "castiron", "canvas", "crib", "rubble", "coal", "mat",
 ];
 const surfaceIndex = Object.fromEntries(SURFACES.map((k, i) => [k, i]));
 export function surface(name) {

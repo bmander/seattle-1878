@@ -77,10 +77,10 @@ void main(){
  gl_Position=P*vec4(p,1);}`,
     `in vec3 at,n;flat in vec4 h;in vec2 uv;flat in vec2 si;flat in float roof;out vec4 c;void main(){
  float d=length(at-eye),l=.58+.62*max(0.,dot(normalize(n),sun)),r=h.x;
- vec3 wall=r<.45?vec3(.66,.65,.65):r<.7?vec3(.52,.47,.42):r<.86?vec3(.40,.31,.27):vec3(.47,.49,.47);if(h.w>.5)wall=vec3(.42,.27,.235);
+ vec3 wall=r<.45?vec3(.66,.65,.65):r<.7?vec3(.52,.47,.42):r<.86?vec3(.40,.31,.27):vec3(.47,.49,.47);if(h.w>.5)wall=vec3(.42,.27,.235);if(h.w>1.5)wall=vec3(.41,.365,.315);
  vec3 top=mix(vec3(.265,.26,.285),vec3(.37,.34,.33),fract(r*7.)),e=mix(wall,top,roof)*l;
  // A lamp in the windows of some, a glow on what has just gone up, and the fire.
- float win=step(.5,fract(uv.x*max(1.,floor(si.x/4.5))))*step(.35,fract(uv.y*max(1.,floor(si.y/3.))))*(1.-roof);
+ float win=step(.5,fract(uv.x*max(1.,floor(si.x/4.5))))*step(.35,fract(uv.y*max(1.,floor(si.y/3.))))*(1.-roof)*step(h.w,1.5);
  e=mix(e,vec3(1.,.77,.42),win*step(.84,fract(r*13.))*.75);
  float fresh=exp(-h.y*.17);e=mix(e,vec3(1.,.80,.50)*(.75+.45*l),fresh*.88);
  e=mix(e,vec3(1.,.42,.12)*1.15,h.z);
@@ -195,7 +195,7 @@ export function town(canvas, { get, run }) {
   const random = () => ((seed = (Math.imul(seed ^ (seed >>> 15), 2246822519) + 3266489917) | 0) >>> 0) / 4294967296;
   for (let y = -3600; y < 4200; y += 30) for (let x = -1150; x < 4600; x += 30) {
     const a = x + 30 * random(), b = y + 30 * random(), c = felled(a, b), z = height(a, b);
-    if (c > 1 && z > -48) trees.push(a, b, z, ever(c));
+    if (c > 1 && z > -53.6) trees.push(a, b, z, ever(c));
   }
   const wood = mesh([new Float32Array(trees), 4, true]);
 

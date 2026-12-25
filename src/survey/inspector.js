@@ -1,10 +1,11 @@
 import { Vector3 } from "three";
 import { sites } from "./fitGeometry.js";
 import { evidence } from "./buildings.js";
-import { el, researchPanel, sourceLink, dates } from "./researchPanel.js";
+import { sourceName } from "./sources.js";
+import { chapter, el, researchPanel, sourceLink, dates } from "./researchPanel.js";
 import { pathOf } from "./silhouette.js";
 import { distanceTo } from "./sightedBy.js";
-import { FIRST, LAST, lifeWords, span } from "../time.js";
+import { SUMMER as FIRST, LAST, lifeWords, span } from "../time.js";
 
 // When it stood, in words. Each end is a button that takes the walk there.
 // A record of the later town carries its dates itself.
@@ -33,7 +34,9 @@ function reasons(life) {
   if (other.length) box.append(el("p", "", `Guesses: ${other.join(", ").replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}.`));
   for (const { from, what } of life.then ?? []) box.append(el("p", "", `${Math.floor(from)}: ${what}.`));
   for (const source of life.sources ?? [])
-    box.append(/^https?:/.test(source) ? sourceLink(new URL(source).hostname.replace("www.", ""), source) : el("small", "", source));
+    box.append(/^https?:/.test(source) ? sourceLink(sourceName(source), source) : el("small", "", source));
+  // The village before the town has a chapter that gives the page for each detail.
+  if (/^(DZ|V-canoe)/.test(life.id)) box.append(chapter("dzidzilalich"));
   return box;
 }
 

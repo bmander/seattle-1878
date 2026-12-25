@@ -1,14 +1,16 @@
 // The date of the walk, in decimal years. Everything that changes with it asks
 // here, and nothing else keeps a date of its own. The hour of the day lives here as well.
 import { YEAR, hourOf, lightAt } from "./sun.js";
-import { FIRE, FIRST, LAST, WALK } from "./years.js";
-export { YEAR, FIRE, FIRST, LAST, WALK };
+import { FIRE, FIRST, LAST, SUMMER, WALK } from "./years.js";
+export { YEAR, FIRE, FIRST, LAST, SUMMER, WALK };
 
 // Trains, ships, smoke and the sounds of the evening belong to the time around the walk.
 export const evening = (year) => year >= 1877.5 && year < 1879.5;
 
 // The dates that decide most lives, and the marks on the slider.
 export const events = [
+  { at: 1851.6, name: "Dzidzilalich", short: "1851", about: "The summer village of Dzidzilalich, August 1851" },
+  { at: 1852.8, name: "First cabins", short: "1852", about: "The first cabins of the settlers, October 1852" },
   { at: 1856 + 25.5 / 366, day: true, name: "Battle of Seattle", short: "1856", about: "The Battle of Seattle, 26 January 1856" },
   { at: WALK, day: true, name: "The walk", short: "1878", about: "1 May 1878, the evening of the walk" },
   { at: 1884.6, name: "Map of 1884", short: "1884", about: "Sanborn map of August 1884" },
@@ -18,7 +20,7 @@ export const events = [
   { at: LAST, name: "Map of 1893", short: "1893", about: "Sanborn map of 1893" },
 ];
 
-export const within = (year) => Math.max(FIRST, Math.min(LAST, year));
+export const within = (year) => Math.max(SUMMER, Math.min(LAST, year));
 const known = Number.isFinite;
 
 // First and last date of a life: the best estimates, else the middle of the
@@ -31,7 +33,7 @@ export function span(life) {
   const from = end(life?.start, life?.built ?? undefined, -Infinity);
   const to = known(life?.end) || known(life?.gone?.[1]) ? end(life.end, life.gone ?? undefined, Infinity) : Infinity;
   // What still stands on the last map has no end within reach of the slider.
-  return [from <= FIRST ? -Infinity : from, to >= LAST ? Infinity : to];
+  return [from <= SUMMER ? -Infinity : from, to >= LAST ? Infinity : to];
 }
 // Gone on the very day that it ends, so that the fire leaves nothing standing.
 export function alive(life, year) {
@@ -86,7 +88,7 @@ const listeners = new Set();
 let now = WALK, goal = WALK, light = EVENING, hour = hourOf(dayOf(WALK), EVENING), glide = null;
 let trip = { days: dusk(WALK), speed: 0 }, moves = 0;
 export const still = () => !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-const first = 0, last = dayOf(LAST);
+const first = dayOf(SUMMER), last = dayOf(LAST);
 function tell(year) {
   if (year === now) return;
   now = year;

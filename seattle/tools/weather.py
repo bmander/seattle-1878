@@ -14,7 +14,7 @@ Seattle, stands in for the lost one. Before 1872 there is no diary, and whole ye
 borrowed as they come.
 
 The file has the share of the sky under cloud in percent, eight times a day from midnight of
-January 1, 1856, Pacific standard time. 1856 to 1858 have the borrowed skies of 1868 to 1870, but for the day of the battle.
+January 1, 1851, Pacific standard time. 1851 to 1858 have the borrowed skies of 1863 to 1870, but for the day of the battle.
 """
 
 from concurrent.futures import ThreadPoolExecutor
@@ -28,7 +28,7 @@ from seattle.paths import PUBLIC, ROOT
 
 CACHE = ROOT/"far-cache"/"weather"
 OLYMPIA, ESQUIMALT, AIRPORT = "USC00456109", "CAN01012700", "USW00024227"
-FIRST, LAST = date(1856, 1, 1).toordinal(), date(1893, 12, 31).toordinal()
+FIRST, LAST = date(1851, 1, 1).toordinal(), date(1893, 12, 31).toordinal()
 YEARS = range(1948, 1996)  # later the airport reported no cloud above 12,000 feet
 SEASON = 20  # days before and after
 

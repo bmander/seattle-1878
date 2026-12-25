@@ -1,4 +1,4 @@
-# Seattle through time · 1856 to 1893
+# Seattle through time · 1851 to 1893
 
 The walk began as one evening in May 1878. This file is the plan for the rest: everything
 that stands in the scene has a start and an end, one can stand in a spot and move a slider
@@ -12,7 +12,7 @@ Order of authority: photograph, document of the time, Sanborn map, print.
 ## Time
 
 Decimal years everywhere, `1889.43` being the fire of June 6, 1889. The slider runs from
-1856 to 1893.5. The page opens on 1878.33, and `?year=1890.95` opens on another date.
+1851.5 to 1893.5. The page opens on 1878.33, and `?year=1890.95` opens on another date.
 
 A life is four bounds and, if one knows better, two best dates:
 
@@ -27,6 +27,8 @@ Dates that decide many lives:
 
 | | |
 |---|---|
+| 1851.5 | the walk begins, two months before the scouts of the Denny party |
+| 1852.8 | the first cabins, and Yesler's choice of ground for the mill |
 | 1856.07 | the Battle of Seattle, 26 January 1856, and the plan of Lieutenant Phelps |
 | 1878.42 | Glover's print and Peterson's panorama, F |
 | 1884.6 | Sanborn map of August 1884, `data/sanborn.json` |
@@ -50,6 +52,8 @@ them and the ground.
 | `data/chronology/seen.json` | dated buildings that stand in a photograph, are not there yet or are gone |
 | `data/later/records/<district>.json` | buildings raised after 1878, one record a line |
 | `data/later/records/landmarks-early.json` | buildings of the 1860s on Commercial Street that photographs show and the 1878 model does not hold |
+| `data/later/records/landmarks-1851.json` | Dzidzilalich, and the houses of mats to 1855. [dzidzilalich.md](research/dzidzilalich.md) gives the source of each detail |
+| `data/later/records/landmarks-1852.json` | the first houses of the settlers, 1852 to 1855 |
 | `data/later/records/landmarks-1856.json` | what Phelps’s plan of 1856 shows and nothing else holds: houses, Yesler’s first mill, the two block houses |
 | `data/first/` | the ground of 1856, the forest on the hill, the first wharves and the breastwork. [first-ground.md](research/first-ground.md) says what each rests on |
 | `src/first/` | bakes that ground and draws it until each place was filled or graded |

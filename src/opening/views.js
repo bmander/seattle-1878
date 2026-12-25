@@ -1,4 +1,4 @@
-// Where the camera of the opening stands: over the mill of 1856, over the whole town, and
+// Where the camera of the opening stands: over the village of 1851, over the whole town, and
 // on the way down into the street. Coordinates are those of the map, with the height last.
 import { clamp } from "../maths.js";
 
@@ -18,7 +18,7 @@ const over = (at, yaw, pitch, far, field) => {
   const view = facing(at, yaw, pitch, field);
   return { ...view, cam: at.map((v, i) => v - view.axes[2][i] * far) };
 };
-const FIRST = over([-300, -520, -40], 0.62, -0.23, 1050, 30), WHOLE = over([-60, -300, -40], 0.62, -0.33, 2750, 34);
+const FIRST = over([-300, -600, -46], 0.62, -0.23, 800, 30), WHOLE = over([-60, -300, -40], 0.62, -0.33, 2750, 34);
 
 // Between two of them. The eye turns with its place.
 function between(a, b, t) {

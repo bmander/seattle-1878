@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { weather } from "../src/sunTrail.js";
 import { hourOf, lightAt, moonAt, starsAt, sunAt, sunrise, sunset, way } from "../src/sun.js";
-import { FIRE, FIRST, HOUR, LAST, WALK, dayOf, decimal, oclock, weekday, when, yearOf } from "../src/time.js";
+import { FIRE, FIRST, HOUR, LAST, SUMMER, WALK, dayOf, decimal, oclock, weekday, when, yearOf } from "../src/time.js";
 import { awake, daylight, light, palette, skyOf } from "../src/daylight.js";
 import { called, eveningOf } from "../src/ribbon.js";
 import { stirring } from "../src/evening.js";
@@ -37,7 +37,7 @@ assert.ok(stars.length % 6 === 0 && stars.length > 6000);
 
 // The walk begins in its evening. The date moves without the hour changing its light.
 assert.ok(when.evening && Math.abs(when.hour - HOUR) < 1e-9 && when.now === WALK);
-for (const year of [FIRST, 1859, 1870.9, 1878.96, 1889.43, LAST]) {
+for (const year of [SUMMER, 1859, 1870.9, 1878.96, 1889.43, LAST]) {
   when.set(year);
   assert.ok(when.evening, `No evening in ${year}`);
   near(sunAt(dayOf(when.now), when.hour).alt, sunAt(walk, HOUR).alt, 1e-6, "Height of the sun in the evening");
@@ -49,14 +49,14 @@ near(when.now, WALK + 1 / 365, 2e-3);
 when.to(eveningOf(when.at - 1));
 assert.ok(when.evening && when.now === WALK, "One does not come back to the walk");
 when.to(-5);
-assert.equal(when.at, 0);
+assert.equal(when.at, dayOf(SUMMER), "The walk begins in the summer of its first year");
 when.to(1e9);
 assert.ok(when.now <= LAST);
 when.to(NaN);
 when.set(WALK);
 when.rest();
 assert.ok(when.evening && when.now === WALK);
-for (let d = 0; d <= dayOf(LAST); d++) assert.equal(dayOf(yearOf(d)), d);
+for (let d = dayOf(SUMMER); d <= dayOf(LAST); d++) assert.equal(dayOf(yearOf(d)), d);
 for (const d of [walk, day(1878, 12, 21), day(1880, 6, 21)]) for (let h = 0.25; h < 24; h += 0.5) near(hourOf(d, lightAt(d, h)), h, 1e-6, `Hour ${h}`);
 // So does every day by its date, which is rounded when it is set.
 for (let d = walk; d < walk + 800; d++) { when.set(decimal(new Date(Date.UTC(FIRST, 0, 1 + d)).toISOString().slice(0, 10))); assert.equal(dayOf(when.goal), d); }

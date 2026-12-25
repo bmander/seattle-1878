@@ -2,7 +2,7 @@
 // that the town goes on growing while the page is busy building the walk. Where a browser
 // cannot do that, index.js calls it on the page.
 import { clamp } from "../maths.js";
-import { FIRST } from "../years.js";
+import { SUMMER as FIRST } from "../years.js";
 import { tick } from "./grids.js";
 import { town, unpack } from "./town.js";
 import { above, down, facing } from "./views.js";
