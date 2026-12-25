@@ -2,8 +2,9 @@
 // column has the colours of its own hour, with the weather, the way of the sun and the moon
 // of that night. Drag it, flick it, turn the wheel over it or press a place on it.
 import { skyOf } from "./daylight.js";
-import { clamp } from "./maths.js";
+import { clamp, mix } from "./maths.js";
 import { heightAt, hourOf, moonAt } from "./sun.js";
+import { weatherAt } from "./weather.js";
 import { EVENING, LAST, dayOf, oclock, still, weekday, when } from "./time.js";
 
 const HOUR = 1 / 24, QUARTER = HOUR / 4;
@@ -11,7 +12,6 @@ const HOUR = 1 / 24, QUARTER = HOUR / 4;
 const SPENT = HOUR / 6;
 const { abs, exp, floor, max, min, PI, round, sin } = Math;
 const css = (c, a = 1) => `rgba(${c.map((v) => round(clamp(v) * 255)).join()},${a})`;
-const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
 // What one would call the light of an hour.
 export function called(at) {
@@ -52,6 +52,15 @@ export function ribbon() {
         c.fillStyle = `rgba(255,250,235,${q.stars * (0.35 + 2 * chance)})`;
         c.fillRect(x, ((chance * 97) % 1) * h * 0.72, dots, dots);
       }
+    }
+    // Rain falls in fine lines, and snow in dots.
+    for (let x = 0; x < w; x += 3 * step) {
+      const { rain, snow } = weatherAt(clamp(day + 0.5 + x / w, 0, last)), chance = abs(sin(day * 53.7 + x * 97.3) * 43758.5453) % 1;
+      if (rain < 0.05 || chance > 0.35 + rain) continue;
+      const y = ((chance * 61) % 1) * h * 0.6;
+      c.fillStyle = `rgba(240,246,255,${snow > 0.5 ? 0.85 : 0.5})`;
+      if (snow > 0.5) c.fillRect(x, y, 1.6 * dots, 1.6 * dots);
+      else c.fillRect(x, y, max(1, 0.7 * dots), h * (0.14 + 0.2 * rain));
     }
     // The moon where it stands highest in the dark, with its phase.
     let best = null;

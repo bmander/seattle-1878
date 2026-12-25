@@ -44,21 +44,25 @@ vec3 lit(vec3 paint,vec3 n,float grit){
  return paint*vec3(.082,.096,.144)*(.25+.81*sky)*(.86+.23*grit);
 }
 bool shines=false; // a lamp, which owes nothing to the sky
+bool bare=false; // what snow slides off
 // Near by in the town the haze of its walls, farther off and outside the mist of the hills.
 vec4 seen(vec3 col,vec3 n){
- if(other>0.){
-  vec3 to=vec3(n.x,n.z,-n.y);
-  col=shines?col*max(.12,lampLight):held(dried(col)*hourOn(to,sunlitAt(vec3(at.x,at.z,-at.y),to)));
+ vec3 p=vec3(at.x,at.z,-at.y),to=vec3(n.x,n.z,-n.y);
+ if(shines)col*=other>0.?max(.12,lampLight):1.;
+ else if(other>0.){
+  col=dried(col);
+  if(!bare)col=snowed(col,p,to);
+  col=held(col*hourOn(to,sunlitAt(p,to)));
  }
- vec3 delta=vec3(at.x,at.z,-at.y)-cameraPosition;
+ vec3 delta=p-cameraPosition;
  float depth=length(delta);
- if(headlight.w>0.)col+=min(col*PAINT,vec3(.7))*beam(vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y));
+ if(headlight.w>0.)col+=min(col*PAINT,vec3(.7))*beam(p,to);
  col*=clearLight();
  float d=mix(depth,depth*.27+min(depth,500.)*.13,visibility);
  float past=max(max(at.x-155.,at.y-700.),max(-944.-at.y,at.y>304.?-325.-at.x:-1.));
  float wild=max(smoothstep(-20.,70.,past),beyond(depth,visibility));
  vec3 c=vec3(0.);
- if(wild<1.)c+=(1.-wild)*shown(townHaze(col,d));
+ if(wild<1.)c+=(1.-wild)*murked(shown(townHaze(col,d)),d*mix(1.,.16,clearAir()));
  if(wild>0.)c+=wild*mist(shown(col),delta,at.z+54.65);
  return vec4(c,1.);
 }
@@ -282,6 +286,7 @@ ${light}
 void main(){
  float d=length(vec3(at.x,at.z,-at.y)-cameraPosition);
  if(hash(floor(gl_FragCoord.xy))<smoothstep(35.,170.,d))discard;
+ bare=true;
  gl_FragColor=seen(vec3(.02,.022,.029),vec3(0.,0.,1.));
 }`;
 // Fruit trees and shrubs, a card each that turns to the eye, from the atlas of the town.
@@ -335,6 +340,7 @@ void main(){
  if(fir<.5)green=spray>1.5?BLOSSOM:leafColour(green,kind,plant.y,time,clump);
  vec3 col=vec3(.0025,.004,.0055)+green*1.28*pow(leaves.r,1.84)*(.21+.51*grit+.67*clump)*(.59+.64*uv2.y);
  if(spray<.5)col=BARK*2.*(.45+.8*leaves.r+.4*grit);
+ bare=true;
  gl_FragColor=seen(col*.5,vec3(0.,0.,1.));
 }`;
 
