@@ -50,11 +50,12 @@ export const photos = survey.photos.map((q) => corrected(q));
 // away is up to the date alone. AB is in the cupola, G and R in upper rooms.
 const near = { B: 40, G: 1.2, R: 6, AB: 6, AP: 36 };
 for (const q of photos) if (near[q.letter]) q.near = near[q.letter];
-// What moved the later views, by fit_valley.py and fit_docks.py.
+// What moved the later views, by fit_valley.py, fit_docks.py and fit_judkins.py.
 const DOCKS = " The sheds on the docks between Marion and Columbia Street, measured together with the map of 1888, have since moved this view 6 m to the west.";
 const LATER = {
   BY: " Where the map of 1888 has the houses below the school has since moved this view 8 m north, into the opening of the tower.",
   CD: DOCKS,
   CF: DOCKS,
+  CO: " The school of the Holy Names, the Pavilion and three houses on the map of 1884 have since turned this view by about one pixel. The tripod stays at the place of U.",
 };
 export const views = photos.concat(later.photos.map((q) => ({ ...(corrections.cameras[q.letter] ? corrected(q, LATER[q.letter]) : q), later: true })));

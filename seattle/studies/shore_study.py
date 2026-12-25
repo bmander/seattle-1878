@@ -76,7 +76,7 @@ def plan():
     <text x="80" y="537">25 m</text><text x="67" y="46">N</text></svg>'''
 
 doc='''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Below Front Street · Seattle 1878</title>
+<title>Below Front Street · Seattle Time Machine</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#f6f2e9;color:#1c3237;font:18px/1.5 Georgia,serif;max-width:1080px;padding:32px 5% 60px}
 header,button,small{font:700 13px system-ui;letter-spacing:.06em}header{color:#805132;text-transform:uppercase;border-bottom:1px solid #9f998c;padding-bottom:15px}
