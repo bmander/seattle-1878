@@ -100,7 +100,7 @@ function start(list) {
 
   const camera = new T.PerspectiveCamera(42, 1, 0.3, 6000), target = new T.WebGLRenderTarget(1, 1, { samples: num("aa", 4) });
   target.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType);
-  const uniforms = { capture: { value: target.texture }, sceneDepth: { value: target.depthTexture }, invProjection: { value: camera.projectionMatrixInverse }, shadeContacts: { value: true }, pixel: { value: new T.Vector2() }, amount: { value: params.get("film") === "0" ? 0 : 1 } };
+  const uniforms = { capture: { value: target.texture }, sceneDepth: { value: target.depthTexture }, invProjection: { value: camera.projectionMatrixInverse }, shadeContacts: { value: true }, pixel: { value: new T.Vector2() }, amount: { value: params.get("film") === "0" ? 0 : 1 }, daylight: { value: new T.Vector3(1, 1, 1) } };
   const pass = new T.Scene(), flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   pass.add(new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms, depthTest: false, depthWrite: false, vertexShader: "varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}", fragmentShader: finish })));
 
