@@ -8,8 +8,9 @@ corners of the business blocks and of the wharf sheds on the Sanborn map of 1893
 gives their place. Their heights are unknown and are solved: two corners of one cornice or eave
 share a height, and that holds the horizon and the height of the camera.
 
-The wharf sheets of the map lie outside the grid of streets, so they may shift and turn a little
-as one piece. Points in CHECK never enter the fit.
+The wharf sheet of the map joins the town at Yesler Avenue and the railway tracks. There the lines
+of both sheets meet, but Yesler Avenue has a kink of about two degrees. So the wharf sheet may turn
+about SEAM and be a little too large. Points in CHECK never enter the fit.
 """
 import json
 import sys
@@ -73,18 +74,18 @@ WHERE = np.array([r[2:4] for r in ROWS], float)
 SEEN = np.array([[np.nan if k is None else k for k in r[5:]] for r in ROWS], float)
 KIND = np.array([r[1] for r in ROWS])
 IN = np.array([r[0] not in CHECK for r in ROWS])
-MIDDLE = np.array([-640., -510.])
+SEAM = np.array([-450., -530.])
 
 
 def shift(p, at):
-    """The wharf sheet, moved by p[7], p[8] and turned by p[9]."""
-    c, s = np.cos(p[9]), np.sin(p[9])
-    return (at-MIDDLE)@np.array([[c, s], [-s, c]])+MIDDLE+p[7:9]
+    """The wharf sheet, turned by p[7] about the seam and stretched by p[8]."""
+    c, s = np.cos(p[7]), np.sin(p[7])
+    return (np.asarray(at)-SEAM)@np.array([[c, s], [-s, c]])*(1+p[8])+SEAM
 
 
 def misses(p):
     at = np.where((KIND == 'wharf')[:, None], shift(p, WHERE), WHERE)
-    level = np.array([DECK if r[4] == 'deck' else p[10+LEVELS.index(r[4])] if isinstance(r[4], str) else -35. if r[4] is None else r[4] for r in ROWS])
+    level = np.array([DECK if r[4] == 'deck' else p[9+LEVELS.index(r[4])] if isinstance(r[4], str) else -35. if r[4] is None else r[4] for r in ROWS])
     return project(p, np.c_[at, level])-SEEN
 
 
@@ -96,8 +97,8 @@ def solve(use=IN, start=(-835, -637, -41, -.523, -.009, 0, 39.7)):
         size = np.hypot(*e.T)[:, None]+1e-9
         soft = e*np.sqrt(2*(np.sqrt(1+size**2)-1))/size
         # A level seen at one corner only is free. The prior keeps it finite and says nothing else.
-        return np.concatenate([soft.ravel(), p[7:9]/3, [p[9]/.02, p[5]/.02], (p[10:]+30)/100])
-    return least_squares(errors, [*start, 0, 0, 0, *[-30]*len(LEVELS)], x_scale=[30, 30, 3, .05, .02, .02, 2, 3, 3, .02, *[5]*len(LEVELS)])
+        return np.concatenate([soft.ravel(), [p[7]/.03, p[8]/.04, p[5]/.02], (p[9:]+30)/100])
+    return least_squares(errors, [*start, 0, 0, *[-30]*len(LEVELS)], x_scale=[30, 30, 3, .05, .02, .02, 2, .02, .02, *[5]*len(LEVELS)])
 
 
 def report(name, e):
@@ -111,8 +112,8 @@ if __name__ == '__main__':
     sure = np.sqrt(np.diag(np.linalg.inv(found.jac.T@found.jac)))
     print('east, north, up', p[:3].round(2), '±', sure[:3].round(2))
     print('turn, tilt, roll in degrees', np.degrees(p[3:6]).round(3), '±', np.degrees(sure[3:6]).round(3), 'lens', p[6].round(2), '±', sure[6].round(2))
-    print('wharf sheet moved', p[7:9].round(2), '±', sure[7:9].round(2), 'm, turned', np.degrees(p[9]).round(2), '±', np.degrees(sure[9]).round(2))
-    for n, z, s in zip(LEVELS, p[10:], sure[10:]):
+    print(f'wharf sheet turned {np.degrees(p[7]):.2f} ± {np.degrees(sure[7]):.2f}°, stretched {p[8]:+.1%} ± {sure[8]:.1%}')
+    for n, z, s in zip(LEVELS, p[9:], sure[9:]):
         print(f'   {n:12}{z:8.2f} ± {s:.2f}')
     for r, miss, used in zip(ROWS, e, IN):
         print(f"{'' if used else '*':2}{r[0]:34}{miss[0]:7.1f}{miss[1]:7.1f}")
