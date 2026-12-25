@@ -73,7 +73,7 @@ export function wharfCar(under) {
     b.box("board", [-h - 0.12, h + 0.12], [-0.23, 0.23], [top + 0.4, top + 0.43]);
   };
 }
-const base = { gauge: "standard", long: 10.3, base: 6.9, wide: 2.65, floor: 1.15, high: 2.1, paint: "claret", ink: "#e4dfd0", gap: 0.75, look: "photograph CC" };
+const base = { gauge: "standard", long: 10.3, base: 6.9, wide: 2.65, beam: 2.65, floor: 1.15, high: 2.1, paint: "claret", ink: "#e4dfd0", gap: 0.75, look: "photograph CC" };
 const express = "AIR BRAKE|EXPRESS FREIGHT", goods = "AIR BRAKE MERCHANDISE";
 export const wharfCars = (under) => Object.fromEntries(Object.entries({
   "np-8665": { long: 10.4, gap: 1.5, number: "8665", freight: goods },
