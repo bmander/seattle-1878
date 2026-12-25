@@ -118,3 +118,4 @@ These have no chapter in the walk, which opens them only beside the buildings of
 - [The hillside of cabins below Front Street, and Kikisoblu's home](kikisoblu-hillside.md)
 - [Street railways, 1888 to 1893](street-railways.md)
 - [Ballard and Salmon Bay](ballard.md)
+- [Fremont, 1888 to 1893](fremont.md)

@@ -89,5 +89,9 @@
 "DD": {"there": ["PH0001", "PK0168", "PK0329", "PK0332", "PK0333"], "note": "Numbered by Ron Edge."},
 "DE": {"there": ["LE0009", "LE0010", "LE0011", "LE0012"], "note": "The four were modelled from this picture."},
 "DF": {"there": ["LE0013", "LE0014"], "not yet": ["S387"], "note": "Woods stand east of the building, where the row is later."},
-"DG": {"there": ["LW0036", "LW0037", "LW0064"], "not yet": ["NS0101"], "note": "The mills were modelled from this picture. The ground of the pump house is in view."}
+"DG": {"there": ["LW0036", "LW0037", "LW0064"], "not yet": ["NS0101"], "note": "The mills were modelled from this picture. The ground of the pump house is in view."},
+"DH": {"there": ["LW0038", "LW0068", "LW0069", "LH0507", "NS0410", "NS0414", "NS0419", "NS0420", "NS0462", "NS0467", "NS0472", "NS0579", "NS0580", "NS0582", "NS1128", "NS1129", "NS1130"], "not yet": ["NS1131", "NS1132"], "note": "The houses on the hill were placed from this picture."},
+"DI": {"there": ["LW0038", "LW0068", "LH0507", "NS0410"], "note": "Few logs at the mill, and no poles in the bay."},
+"DJ": {"there": ["LW0038", "LW0068", "LH0507", "NS1131", "NS1132"]},
+"DK": {"there": ["LW0038", "LW0069", "LW0070", "NS0440", "NS0470", "NS0492", "NS0498", "NS0499"], "not yet": ["NS0555"], "note": "The camera stands at the corner where the foundry came."}
 }
