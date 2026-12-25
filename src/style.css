@@ -1407,15 +1407,17 @@ main.photo #activeFits{display:none}
   .spotCaption {font-size:17px}
   .spotCaption small {font-size:11px;gap:6px;flex-wrap:wrap}
 }
-@media(max-width:510px){
-  .whereabouts {margin-top:30px;max-width:89vw}
-  header .eyebrow svg {display:none}
-  header .eyebrow {font-size:9px;letter-spacing:1px}
+/* The name stands on two lines beside the buttons. The timeline has the year. */
+@media(max-width:530px){
+  .whereabouts {margin-top:19px;max-width:89vw}
+  header .eyebrow svg,header .eyebrow b,#thisYear {display:none}
+  header .eyebrow {font-size:9px;letter-spacing:1px;line-height:12px}
+  .siteName span {display:block}
 }
 @media(max-width:390px){
-  .whereabouts {margin-top:36px}
+  .whereabouts {margin-top:25px}
 }
-/* The buttons need the whole line. The timeline has the year as well. */
+/* The buttons need the whole line. */
 @media(max-width:356px){
   header .eyebrow {visibility:hidden}
 }

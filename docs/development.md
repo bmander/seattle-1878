@@ -48,6 +48,10 @@ The streets around the first view come ready-made. `npm run build` makes every s
 
 The opening ends when all within 400 m stands. What is farther off comes while one looks around, the nearest first.
 
+The viewer comes in pieces too. `build.mjs` leaves in `dist/viewer.js` what every view needs, and puts the rest into `dist/code/`, cut wherever the source says `import()`. The opening asks for the piece of the later town, `src/later/all.js`, at a date after 1878, and for that of the mill and the Miller house, `src/mill/order.js`, from 1877 to 1884. The insides of the power house, the exchange and the Hotel Denny come when somebody is within 500 m in their years, or by a link such as `?station=boilers`. Until then `src/later/doors.js` only hangs the dark sheets into their open doors.
+
+A new place of this kind is given to `workplaces.expect()`, which says when to fetch it. Whatever `main.js` or `src/later/all.js` imports the plain way is in the first piece or in that of the later town. `test/check-opening.mjs` fails if one of the insides gets there. An open page finds the pieces of its own version gone after a release. Then such a house keeps its dark door until the page is loaded anew.
+
 On foot `src/hidden.js` also leaves out what stands behind the walls. It takes the flat panels of `base` that look largest from the eye, lays them into a grid of 256 by 144 depths and holds the box of each piece against it, for each pass and without looking at an earlier picture. A cell counts only where one panel covers it whole. So a gap between two houses stays open, and nothing that shows is left out. Panels of houses that do not stand at the date and those that a later street cuts into are not used. Photographs, flights and the view from above do without the test.
 
 The pass below the water leaves out more, by the names of the meshes in `src/chunks.js`: woods, stumps and mountains at any distance, the joinery of the tiles beyond 45 m and the town beyond 400 m. The hills and the coarse houses around the bay stay, since they show in it from afar. Unlike the rest this changes the picture a little, in the water alone.
@@ -60,7 +64,7 @@ Where a scan has a mount, a margin or a line of text around the picture, add the
 
 ## Publish the walk
 
-Pushing to `main` runs [Publish Seattle 1878](https://github.com/bmander/seattle-1878/actions/workflows/pages.yml). The workflow bakes the town, installs the locked dependencies with Node.js 24, builds the viewer and runs the tests. Only a passing build can deploy `dist/` to [the live walk](https://bmander.github.io/seattle-1878/). The bake also writes `Seattle-1878.geojson`, `Seattle-Lava-Beds.geojson`, `architecture.json` and `chimney.json` in `public/survey/`. Include those in your commit when changing the Python models.
+Pushing to `main` runs [Publish Seattle Time Machine](https://github.com/bmander/seattle-1878/actions/workflows/pages.yml). The workflow bakes the town, installs the locked dependencies with Node.js 24, builds the viewer and runs the tests. Only a passing build can deploy `dist/` to [the live walk](https://bmander.github.io/seattle-1878/). The bake also writes `Seattle-1878.geojson`, `Seattle-Lava-Beds.geojson`, `architecture.json` and `chimney.json` in `public/survey/`. Include those in your commit when changing the Python models.
 
 GitHub Pages serves the project directly from this repository with **Settings → Pages → Source → GitHub Actions**. The workflow uses GitHub’s built-in token. Leave the separate `bmander.github.io` repository alone when publishing the walk.
 

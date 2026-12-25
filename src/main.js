@@ -42,14 +42,12 @@ import { weatherGlass } from "./weatherGlass.js";
 import { ribbon } from "./ribbon.js";
 import { off } from "./switches.js";
 import { WALK, evening, when } from "./time.js";
-import { START } from "./years.js";
+import { MILLED, START } from "./years.js";
 import { EXTRAS, FIRST_FILES, PICTURES, gablesOf } from "./files.js";
 import { FROM } from "./later/ground/plan.js";
 import { timeline } from "./timeline.js";
 import { parseView, streetView, viewHash, viewZoom } from "./viewHash.js";
 import { walkInput } from "./walkInput.js";
-import { building } from "./house/building.js";
-import { working } from "./mill/working.js";
 import { workplaces } from "./workplaces.js";
 
 const { clamp } = MathUtils;
@@ -318,10 +316,9 @@ function survey() {
   const phase = millPhase({ ...pose, photo: null });
   if (!terrains.has(phase)) {
     const town = viewer.first.extend(extend(viewer.terrain, city, phase));
-    const grown = later?.extend?.(town) ?? town;
-    terrains.set(phase, workplaces.extend(grown));
+    terrains.set(phase, later?.extend?.(town) ?? town);
   }
-  terrain = terrains.get(phase);
+  terrain = workplaces.extend(terrains.get(phase));
 }
 // What a new date changes on foot. The rest follows on the graphics card.
 function redate(year) {
@@ -796,9 +793,13 @@ async function init() {
       },
     },
   };
-  const railway = workplaces.open("railway", driving(driver)), sawmill = workplaces.open("sawmill", working(driver));
-  const house = sawmill.site = workplaces.open("house", building(driver, sawmill));
-  workplaces.open("wagon", house.wagon);
+  const railway = workplaces.open("railway", driving(driver)), milled = (year) => year >= MILLED[0] && year < MILLED[1];
+  workplaces.expect({
+    name: "mill", needed: () => milled(when.now) || milled(when.goal),
+    load: () => import("./mill/order.js"), make: ({ order }) => order(driver),
+  });
+  // Another floor may have come under one's feet.
+  workplaces.opened = () => (survey(), invalidate());
   for (const q of photos) q.when = city.cameras?.[q.letter];
   hours = ribbon();
   glass = weatherGlass();
@@ -882,10 +883,9 @@ async function init() {
   if (params.has("hour")) atHour(+params.get("hour"));
   years.show();
   restoreView(true);
-  if (!params.has("photo")) {
-    railway.show(params.get("engine"));
-    if (!railway.aboard) sawmill.show(params.get("station"));
-  }
+  if (!params.has("photo")) railway.show(params.get("engine"));
+  await workplaces.due();
+  if (!params.has("photo") && !railway.aboard) workplaces.get("sawmill")?.show(params.get("station"));
   updateUI();
   queueView();
   window.addEventListener("hashchange", () => restoreView());
@@ -914,6 +914,7 @@ async function init() {
   };
   new ResizeObserver(resize).observe(canvas);
   canvas.addEventListener("webglcontextrestored", resize);
+  sounds.start();
   $("loading").hidden = true;
   opening?.built(0.3, 0.4, "Laying out the streets");
   if (params.has("debug")) {
@@ -979,19 +980,17 @@ function leadsLater() {
 // Ground, houses and all that floats and rolls after 1878. build.mjs sees whether they are there.
 async function grow() {
   if (!LATER) return;
-  const [earth, houses, fleets, cars, tracks] = await Promise.all([import("./later/ground.js"), import("./later/index.js"), import("./later/fleet/index.js"), import("./streetcars/town.js"), import("./streetcars/route.js")]);
-  const { riding } = await import("./streetcars/riding.js"), { tending } = await import("./power/tending.js"), { operating } = await import("./exchange/operating.js"), { visiting } = await import("./hotel/visiting.js"), old = terrain.raw;
+  const earth = await import("./later/all.js"), old = terrain.raw;
   // The build has made the streets on the low grade of Mill Street, and for no fitted building.
   const ready = millPhase({ ...pose, photo: null }) === LOWER && !Object.keys(city.fitParams).length;
   const ground = await earth.createGround({ viewer, city, terrain: old, when, invalidate, pose: { ...pose }, ready });
   opening?.built(0.4, BUILDS);
-  const town = await houses.createLater({ viewer, city, terrain: old, when, invalidate, under: (x, y, year) => ground.top(x, y, year)?.z ?? (year ? viewer.first.height(x, y, year) : null) });
-  const fleet = await fleets.createFleet({ viewer, when, invalidate, height: (x, y) => ground.top(x, y)?.z ?? terrain.height(x, y) });
-  const lines = await cars.streetcars().catch((error) => console.warn("No street cars", error));
-  const tramway = lines && workplaces.open("tramway", riding({ ...driver, records: lines, fleet, height: tracks.bedOf(ground.plan, (x, y) => old.height(x, y)) }));
-  workplaces.open("powerhouse", tending(driver));
-  workplaces.open("exchange", operating(driver));
-  workplaces.open("hotel", visiting(driver));
+  const town = await earth.createLater({ viewer, city, terrain: old, when, invalidate, under: (x, y, year) => ground.top(x, y, year)?.z ?? (year ? viewer.first.height(x, y, year) : null) });
+  const fleet = await earth.createFleet({ viewer, when, invalidate, height: (x, y) => ground.top(x, y)?.z ?? terrain.height(x, y) });
+  const lines = await earth.streetcars().catch((error) => console.warn("No street cars", error));
+  const tramway = lines && workplaces.open("tramway", earth.riding({ ...driver, records: lines, fleet, height: earth.bedOf(ground.plan, (x, y) => old.height(x, y)) }));
+  earth.doors(driver).forEach(workplaces.expect);
+  await workplaces.due(params.has("photo") ? null : params.get("station"));
   later = viewer.later = earth.join(ground, town, fleet);
   footing = earth.footing;
   terrains.clear();

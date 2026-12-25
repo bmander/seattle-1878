@@ -7,6 +7,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 ## Denny Hill and the north
 
 - [Looking south from Denny Hill](denny-hill-south.md)
+- [Judkins's panorama from Denny Hill, autumn 1884](judkins-panorama.md)
 - [House studies on the hill](hill-houses.md)
 - [Front and Stewart](front-and-stewart.md)
 - [Who lived at 124 Stewart?](stewart-124.md)
@@ -122,8 +123,10 @@ These have no chapter in the walk, which opens them only beside the buildings of
 
 - [The Central School of 1883](central-school-1883.md)
 - [Columbia Street from the Hinckley Block, 1890](columbia-street-1890.md)
+- [The new docks and the rebuilt town, 1890](new-docks-1890.md)
 - [The streets below the court house, 1891](court-house-view.md)
 - [The Coppins Water Works and the view from its tower](coppins-water-works.md)
+- [The Yesler-Leary Building](yesler-leary.md)
 - [Yesler's College and the corner of Second and Seneca](yeslers-college.md)
 - [The hillside of cabins below Front Street, and Kikisoblu's home](kikisoblu-hillside.md)
 - [Street railways, 1888 to 1893](street-railways.md)

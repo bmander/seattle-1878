@@ -26,13 +26,13 @@ Many bounds rest on buildings. `chronology/seen.json` lists, for each photograph
 | R · The January snowfall | 1880.02 | 1880.04 | 1880.03 | Lettered January 10, 1880. |
 | S · Peterson · Columbia hillside | 1878.3 | 1878.8 | 1878.45 | The same scow and shed as in F. |
 | T · Across the bay · First Hill | 1879.57 | 1881.58 | 1880.4 | After the fire of July 1879; no Stetson and Post block. |
-| U · Denny Hill · Judkins panorama | 1885.8 | 1887.4 | 1885.95 | The Swedish church has the cap on its tower that CP lacks; bare trees. |
+| U · Denny Hill · Judkins panorama | 1884.73 | 1884.92 | 1884.83 | One panorama with CO, which has the bare walls of the Opera House. |
 | V · Pike valley · the university | 1877 | 1879.57 | 1878.42 | Lettered 1878; one panorama with W. |
 | W · Pike valley · Elliott Bay | 1877 | 1879.57 | 1878.42 | Lettered 1878; one panorama with V. |
 | X · Across the clearing | 1871 | 1875 | 1872.5 | Houses of 1871 stand, and more forest than in Y. |
 | Y · Prosch · up Third Avenue | 1872 | 1877 | 1874.8 | Baptist church of 1872; captions of 1874 to 1876. |
 | Z · Second Avenue from above | 1880.4 | 1883 | 1882.7 | Yesler’s College stands, built in 1880; the library has 1882, perhaps by Watkins. |
-| AA · Savery residence · looking north | 1884.72 | 1885.9 | 1884.8 | A horsecar, but the car stable that stands in CK is missing. |
+| AA · Savery residence · looking north | 1884.72 | 1884.9 | 1884.74 | A horsecar, but the car stable that stands in CO is missing. |
 | AB · From the cupola to the mill | 1871 | 1875.95 | 1872.8 | The bank block of 1871 stands. A garden is where the parsonage stood later. |
 | AC · South of Yesler’s wharf | 1880.4 | 1882.8 | 1881 | Yesler’s College of 1880 stands, and the mill that burned in July 1879 is gone. A barn seen here is gone in September 1882. |
 | AD · Front Street from Washington | 1870.6 | 1873.95 | 1872.3 | School of 1870, no street lamps and no brick store of Schwabacher. |
@@ -61,7 +61,7 @@ Many bounds rest on buildings. `chronology/seen.json` lists, for each photograph
 | BA · Winter on the waterfront | 1870.9 | 1872.3 | 1872.05 | School of 1870, and the Brown Church before its second storey of the summer of 1872; snow. |
 | BB · Pike Street coal wharf · in ruins | 1880 | 1882.99 | 1881.5 | Only the piles of the Pike Street wharf are left. |
 
-**Order between the pictures.** AF, AE, AV, AG. AV before AH. AH and AZ come before BA. BA comes before AR, BO and BP, because the Brown Church got its mansard roof in the summer of 1872. AR was taken from the same yard as BO and BP. AD and AJ before AK and AM, which have the brick store of Schwabacher. AJ before AI. AI before E, K, L and BR, because the brick corner of Mill and Commercial and the store beside the hotel come after the bank of 1875. AD before AK and AM. X before Y. AO, M, N. AN before N and O before N. AA before CK, and CK and CP before U and CO, by the stable roof and the church tower. B and G before C and H, and G before A. Q before R. P before L, because the shops on Mill Street are new in L. G and AY before AC. A before the mill fire of July 1879, and AC after it. W before Z. F, S and AY are one season, and so are AK and AM. V and W are one panorama, and so are AS and AT. AF before AE rests on Dorpat, X before Y on the forest only, and AD before AK and AM on the missing lamps.
+**Order between the pictures.** AF, AE, AV, AG. AV before AH. AH and AZ come before BA. BA comes before AR, BO and BP, because the Brown Church got its mansard roof in the summer of 1872. AR was taken from the same yard as BO and BP. AD and AJ before AK and AM, which have the brick store of Schwabacher. AJ before AI. AI before E, K, L and BR, because the brick corner of Mill and Commercial and the store beside the hotel come after the bank of 1875. AD before AK and AM. X before Y. AO, M, N. AN before N and O before N. AA before U and CO, by the stable. U and CO before CK, and CK before CP, by the Opera House, which is bare walls, then a frame, then finished. B and G before C and H, and G before A. Q before R. P before L, because the shops on Mill Street are new in L. G and AY before AC. A before the mill fire of July 1879, and AC after it. W before Z. F, S and AY are one season, and so are AK and AM. V and W are one panorama, and so are AS and AT. AF before AE rests on Dorpat, X before Y on the forest only, and AD before AK and AM on the missing lamps.
 
 **What stays open.** E, L and BR are lettered 1874 in one hand, and the buildings in them are later. The survey has January 1878 for E, and its trees are in leaf. How long after 1875 L and BR were taken is open, and their best dates follow an album copy of L that says 1876. The lamps in D, AK and AM could date those pictures to 1874 or later, if they burned gas. I, K, P, AH, AP and AW have thin evidence. AP is earlier than the coal wharf of 1877, but the year within its range is a guess. In AZ and BA the model shows the Brown Church with its later roof, because the low church before it (R251) is not modelled. AQ stands on the old coal wharf in 1882, and when its new decks came is a guess.
 
@@ -107,11 +107,11 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | CH · Beacon Hill · Peiser's panorama, the bay and the trestles | 1884.6 | 1886.9 | 1885.5 | Dorpat gives 1884 for this panorama, and in other places 1884 to 1885. |
 | CI · Second Avenue south from Pike Street | 1884.73 | 1886.9 | 1885.5 | Horsecars began to run on 23 September 1884, so the date of June 1884 in Viewfinder is too early. |
 | CJ · The horsecar stable at Second and Pike | 1885 | 1889.3 | 1886.5 | The museum writes that the company bought the corner and built the stable in 1885, when the line was carried on to Belltown. |
-| CK · Second Avenue and the unfinished Opera House | 1884.73 | 1885.9 | 1884.95 | The new car stable stands. The Opera House seems to be a bare frame. |
+| CK · Second Avenue and the unfinished Opera House | 1884.83 | 1885.3 | 1884.9 | A pointed frame stands where the dome of the Opera House came. CO has no frame yet. |
 | CL · First Hill · the Central School and the hospital spire | 1886.9 | 1888.27 | 1888 | The spire behind the school falls where the great tower of the hospital should be, and the repository dates that tower to 1887. |
 | CM · First Hill · two spires in the winter of 1888 | 1887.8 | 1888.27 | 1888 | Dorpat gives the winter of 1887 to 1888 as most likely, and the library says probably 1888. |
 | CN · Denny Hill · south-east to First Hill, winter | 1885.2 | 1887.2 | 1886 | Dorpat dates the panorama to 1885 and writes that this half is the later of the two. |
-| CO · Denny Hill · Judkins's panorama, the town and the bay | 1885.8 | 1887.4 | 1885.95 | The roof of the car stable has turned grey, and in CP it is pale; bare trees. |
+| CO · Denny Hill · Judkins's panorama, the town and the bay | 1884.73 | 1884.92 | 1884.83 | The Opera House of December 1884 is bare walls, and the rails of September 1884 are laid. |
 | CP · Denny Hill · Second Avenue and the bay, summer | 1885.15 | 1886.9 | 1885.6 | The Swedish church was dedicated on 22 February 1885. |
 | CQ · Ocean Dock from the King Street wharf | 1887.4 | 1888.5 | 1888.2 | The museum has 1888, and Dorpat gives most likely 1887. |
 | CR · The Yesler mansion and the new court house | 1891.22 | 1901 | 1893.4 | The cable cars on James Street began on 19 March 1891, and the court house on the hill opened in June 1891. |
@@ -143,9 +143,20 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | DR · From the water tower · east over Terry | 1890 | 1893.3 | 1891 | The Ranke house of 1890 stands. The double house at 814 Tenth, on the map of 1893, does not. |
 | DS · From the water tower · north to Marion | 1890 | 1893.3 | 1891 | It joins DR. |
 | DT · From the water tower · south-east to the Haller house | 1889 | 1893.3 | 1891 | 616 Tenth, on the map of 1893, is still a lawn. The year is that of DR, a guess. |
+| DU · The Yesler-Leary Building | 1883.9 | 1887 | 1884.4 | The library has 1883 to 1889. Dorpat shows the same print with the building when it was new. The sign of F. C. Young & Co. is also in DV. The year is a guess. |
+| DV · The Yesler-Leary Building with its weather vane | 1883.9 | 1887.99 | 1885.6 | The library has 1885 to 1887. The sign on the wall of the walk is the one of DU, so it is put early in that span. That is a guess. |
+| DW · Front Street north from Mill | 1885 | 1888.5 | 1887.4 | The library has about 1887, from the back of the print. |
+| DX · Mill Street east, along the Yesler-Leary Building | 1886 | 1887.8 | 1886.9 | The library has 1886 to 1887. |
+| DY · The Yesler-Leary Building and Front Street | 1884 | 1888.5 | 1886.5 | The museum has about 1886. |
+| DZ · Mill Street west, the day before the fire | 1889.42 | 1889.43 | 1889.42 | The library has June 5, 1889, the day before the fire. |
+| EA · Mill Street east from the railroad | 1887.3 | 1888.5 | 1887.7 | The Occidental Hotel is being carried on to Second Street, with scaffolds on Mill Street. Dorpat and Ron Edge have about 1887. A note on the back has the day before the fire, which the scaffolds rule out. |
+| EB · The first street car | 1884.7 | 1884.99 | 1884.75 | The first horse cars, with the mayor. The library has the fall of 1884. |
+| EC · The turntable of the cable cars | 1888 | 1889.43 | 1889.3 | A cable car and the turntable are on Front Street, and the line opened in March 1889. The building burnt on 6 June. 1888 is lettered on the print, and Dorpat follows it for the turntable. |
+| ED · Mill Street in deep snow | 1884.08 | 1885.2 | 1884.97 | Winter of 1884 to 1885 is lettered in the album of Prosch, who lived in the town. The library has February 1884. The hotel is finished in it, which favours the album. |
+| EE · The ruins of the Yesler-Leary Building | 1889.43 | 1889.5 | 1889.45 | After the fire of June 6, 1889. The museum has June 1889. |
 
 **Weak dates.** BD, BF and BG, BE, BK, BL, BM (1865 or 1868), BU, BV and CB, BW, CR and CT: the year within the range is a guess. CZ and DA are set to the summer of 1891, soon after the court house opened. Viewfinder has June 1892 without a source. CD, CF and CJ rest on captions.
 
 **After the walk.** BQ and DQ are probably, and CY, DD and DP certainly, later than 1893. They open the last year of the walk, and no building was dated by them.
 
-**Where the captions disagree.** CC is 1885 at the library, but the hospital tower of 1887 stands. CI is lettered 1884, but has the horse cars of September 1884 and leaves on the trees. CL is about 1886 for Dorpat, with the same tower. CQ is called 1891 in Viewfinder, but the dock burned in 1889. CS is 1885 for Prosch, and another print is lettered 4 July 1887.
+**Where the captions disagree.** CC is 1885 at the library, but the hospital tower of 1887 stands. CI is lettered 1884, but has the horse cars of September 1884 and leaves on the trees. CL is about 1886 for Dorpat, with the same tower. CQ is called 1891 in Viewfinder, but the dock burned in 1889. CS is 1885 for Prosch, and another print is lettered 4 July 1887. EA has the day before the fire of 1889 on its back, and the scaffolds of the Occidental Hotel are of about 1887. EC is lettered 1888, but has the cable cars of March 1889. ED is of February 1884 at the library, and the finished hotel favours the winter after it.
