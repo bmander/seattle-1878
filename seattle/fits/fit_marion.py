@@ -7,6 +7,7 @@ import numpy as np
 from scipy.optimize import least_squares
 from seattle.paths import DATA, PUBLIC
 from seattle.fits.fit_landmarks import Cage
+from seattle.fits.report import misses
 from seattle.viewfinder import photos, project, sizes
 from math import radians, tan
 from seattle.builders import pioneer_place as district
@@ -125,9 +126,7 @@ def points(i,d):
     return f
 
 def error(i,d,l):
-    p=points(i,d)
-    rows=picks[i][l]
-    return project(l,[p[k] for k in rows])-list(rows.values())
+    return misses(l,points(i,d),picks[i][l])
 
 def fit(i,street=True):
     prior,sigma=priors[i]
@@ -182,7 +181,7 @@ def cage(i,run):
     z=anchor(i,d)[2]-d[3]
     g=Cage(run,names[i],f'marion{i}',(*district.local(x,y),z),-district.angle,
            (0,0,0),(a,b,d[3]-d[2],d[2]),'Peak',' '.join(picks[i]),checks[i])
-    for key,(u,v,h) in points(i,d).items():g.add(key,u-x,v-y,h-z)
+    g.place(points(i,d),x,y,z)
     g.line('Peak','Far peak')
     for s in ['Left','Right']:
         f='Far '+s.lower()
@@ -191,8 +190,7 @@ def cage(i,run):
     if i==4:g.line('Left rake','Lean-to')
     if i==7:g.line('Wing foot','Wing eave')
     if i==6:g.line('Attic head','Attic','Attic sill')
-    for l,marks in picks[i].items():
-        for key,(u,v) in marks.items():g.pick(l,key,u,v)
+    g.mark(picks[i])
     return g.spec
 
 def crossing(i,key):

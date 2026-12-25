@@ -33,6 +33,7 @@ import subprocess
 import sys
 
 import numpy as np
+from seattle.maps.drawing import dense, label, longer, meet, name_street, ruler
 from seattle.paths import BUILD, DATA, PUBLIC
 
 folder = DATA/'glover'
@@ -64,18 +65,10 @@ def streets():
 
 def corner(a, b, reach=700):
     """Where two streets meet, each continued past its ends."""
-    def longer(p):
-        d, e = p[0]-p[1], p[-1]-p[-2]
-        return np.vstack([p[0]+d/hypot(*d)*reach, p, p[-1]+e/hypot(*e)*reach])
-    one, two = longer(streets()[a]), longer(streets()[b])
-    for p, q in zip(one, one[1:]):
-        for r, s in zip(two, two[1:]):
-            m = np.array([q-p, r-s]).T
-            if abs(np.linalg.det(m)) > 1e-6:
-                t, u = np.linalg.solve(m, r-p)
-                if 0 <= t <= 1 and 0 <= u <= 1:
-                    return p+t*(q-p)
-    raise ValueError(f'{a} does not meet {b}')
+    spot = meet(longer(streets()[a], reach), longer(streets()[b], reach))
+    if spot is None:
+        raise ValueError(f'{a} does not meet {b}')
+    return spot
 
 
 def outskirts():
@@ -180,17 +173,6 @@ def ring(part):
     return corners(part)
 
 
-def label(image, text, spot, colour, size=.45):
-    import cv2
-    spot = tuple(int(v) for v in spot)
-    cv2.putText(image, text, spot, 0, size, (255, 255, 255), 3, cv2.LINE_AA)
-    cv2.putText(image, text, spot, 0, size, colour, 1, cv2.LINE_AA)
-
-
-def dense(line, step=8):
-    return np.concatenate([a+(b-a)*np.linspace(0, 1, max(2, int(hypot(*(b-a))/step)))[:, None] for a, b in zip(line, line[1:])])
-
-
 def crop(x0, y0, x1, y1, plain=False, wide=1500):
     """Enlarge a part of the print. Red: streets of the map, with their names.
     Blue: our buildings. Green dots: census entries that are done, magenta: open."""
@@ -200,11 +182,9 @@ def crop(x0, y0, x1, y1, plain=False, wide=1500):
     at = lambda q: ((np.asarray(q)-(x0, y0))*k).round().astype(int)
     if not plain:
         for name, line in streets().items():
-            q = tie().pixel(dense(line))
+            q = tie().pixel(dense(line, 8))
             cv2.polylines(image, [at(q)], False, (60, 60, 255), 1, cv2.LINE_AA)
-            inside = q[(q > (x0+20, y0+20)).all(1) & (q < (x1-90, y1-10)).all(1)]
-            if len(inside):
-                label(image, name, at(inside[len(inside)//2]), (0, 0, 220))
+            name_street(image, name, q, at, x0, y0, x1, y1)
         for key, site in standing().items():
             for part in site['parts']:
                 q = tie().pixel(ring(part))
@@ -216,13 +196,7 @@ def crop(x0, y0, x1, y1, plain=False, wide=1500):
                 colour = (40, 150, 0) if r.get('is') else (200, 0, 200)
                 cv2.circle(image, at(r['at']), 4, colour, -1)
                 label(image, r['id'], at(r['at'])+(5, 4), colour, .35)
-    step = 100 if x1-x0 < 1500 else 200
-    for v in range(-(-x0//step)*step, x1, step):
-        cv2.line(image, (int((v-x0)*k), 0), (int((v-x0)*k), 7), (0, 0, 0), 1)
-        label(image, str(v), ((v-x0)*k+2, 12), (0, 0, 0), .4)
-    for v in range(-(-y0//step)*step, y1, step):
-        cv2.line(image, (0, int((v-y0)*k)), (7, int((v-y0)*k)), (0, 0, 0), 1)
-        label(image, str(v), (2, (v-y0)*k-2), (0, 0, 0), .4)
+    ruler(image, x0, y0, x1, y1, k, 100 if x1-x0 < 1500 else 200)
     return image
 
 
@@ -245,8 +219,8 @@ def sheet(x0, y0, x1, y1, wide=1500):
             if 'storeys' in lot:
                 label(image, f"{lot['storeys']} {lot.get('label', '')[:16]}", at(p.mean(0))-(20, 0), (120, 120, 120), .32)
     for name, line in streets().items():
-        cv2.polylines(image, [at(dense(line))], False, (60, 60, 255), 1)
-        q = [p for p in dense(line) if x0+5 < p[0] < x1-15 and y0+3 < p[1] < y1-3]
+        cv2.polylines(image, [at(dense(line, 8))], False, (60, 60, 255), 1)
+        q = [p for p in dense(line, 8) if x0+5 < p[0] < x1-15 and y0+3 < p[1] < y1-3]
         if q:
             label(image, name, at(q[len(q)//2]), (0, 0, 220))
     from seattle.houses import records

@@ -18,7 +18,7 @@ import sys
 import numpy as np
 from scipy.optimize import least_squares
 
-from seattle.cameras import NONE, YARD, Camera, records, rms, store
+from seattle.cameras import NONE, Camera, rms, store
 from seattle.builders.pioneer_place import local, world
 
 DECK, GAUGE = -51.16, .914

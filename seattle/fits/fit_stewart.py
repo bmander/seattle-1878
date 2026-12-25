@@ -102,9 +102,7 @@ def cages(runs,cp):
             g.line('Roof corner','Gallery corner','Floor corner')
             g.line('West return','Gallery return','Floor return')
             g.line('East end','Gallery end','Floor end')
-        for letter,pts in picks[key].items():
-            for label,pt in pts.items():
-                g.pick(letter,label,*pt)
+        g.mark(picks[key])
         g.survey({origins[key]:feature}, 'G AC AY H')
         result[key] = g.spec
     return result

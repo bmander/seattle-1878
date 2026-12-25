@@ -28,6 +28,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   Its posts stand on the right of the line.
 - `pike-hill.json`: the hillside of cabins between Pike and Stewart. A yard with `spots`, heights that
   `python3 -m seattle.fits.fit_pike_hill --write` reads from a photograph, three stairs, brush and a fence.
+- `yards-court-house.json`: trees of the gardens below the court house, read from photograph CZ, and the
+  ground on which it shows no firs.
 - `instreet.json`: shapes of `traced/1893.json` that lie in a street, and why.
 
 `level` is given where the street of 1893 lies more than 0.6 m from the ground of the model.

@@ -1,42 +1,18 @@
 // Tests of the power house as a place: the way on foot from the streets to every station,
 // over two floors, and the model with its levers. The works have check-power.mjs.
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import zlib from "node:zlib";
 import * as T from "three";
-import { beacon } from "../src/beacon.js";
-import { extend } from "../src/city.js";
-import { nearRelief } from "../src/horizon.js";
-import { base } from "../src/later/ground/base.js";
-import { pack } from "../src/later/ground/bake.js";
-import { unpack } from "../src/later/ground/pack.js";
-import { plan as draw } from "../src/later/ground/plan.js";
-import { footing, walk } from "../src/later/ground/walk.js";
-import { gather, modelNames } from "../src/later/bundle.mjs";
-import { outland } from "../src/outland.js";
+import { footing } from "../src/later/ground/walk.js";
 import { controlsAt, manifold, named, powerControls } from "../src/power/powerControls.js";
 import { distance, inside, outside, powerFloors } from "../src/power/powerFloors.js";
 import { board, boilers, doors, dynamos, FLOOR, floors, hole, house, inner, lamps, lanterns, posts, roomOf, solids, stations, UP } from "../src/power/powerPlan.js";
-import { decode } from "../src/scene.js";
-import { makeTerrain } from "../src/terrain.js";
+import "./kit/page.mjs";
+import { laterTown } from "./kit/later.mjs";
 
 const { abs, hypot, min, round } = Math, YEAR = 1892.6;
-const pen = new Proxy({}, { get: (o, k) => o[k] ?? (k === "measureText" ? () => ({ width: 40, actualBoundingBoxAscent: 1, actualBoundingBoxDescent: 0, actualBoundingBoxLeft: 0, actualBoundingBoxRight: 1 }) : k === "getImageData" ? (x, y, w, h) => ({ data: new Uint8ClampedArray(4 * w * h) }) : () => pen), set: (o, k, v) => { o[k] = v; return true; } });
-globalThis.document ??= { createElement: () => ({ width: 1, height: 1, style: {}, getContext: () => pen }) };
 
 // --- The ground, the streets and the neighbours of 1892, as the walk has them.
-const gz = (p) => { const d = fs.readFileSync(p); return new Uint8Array(d[0] === 31 ? zlib.gunzipSync(d) : d); };
-const bytes = gz("public/grounds.bin"), meta = JSON.parse(new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(10)))), scene = new T.Scene();
-decode(bytes, meta, scene, new T.MeshBasicMaterial());
-const city = JSON.parse(new TextDecoder().decode(gz("public/coast/index.gz"))), slope = beacon(gz("public/distance/beacon.gz"), new T.Scene(), "").ground;
-const old = extend(Object.assign(makeTerrain(scene.getObjectByName("land"), meta.trees), { outland: outland(nearRelief(gz("public/distance/shore.gz"), city), slope, city) }), city);
-const { records } = unpack(new Uint8Array(zlib.gunzipSync(pack(".")))), ground = base(old, city), plan = draw(records, ground);
-const streets = walk(old, plan, ground, () => YEAR);
-const { createLater } = await import("../src/later/index.js");
-const viewer = { scene: new T.Scene(), far: new T.Scene(), material: { uniforms: { visibility: { value: 0 }, seaPass: { value: 0 } } } };
-const near = gather("data/later/records/", modelNames()).records.filter(({ at }) => at && abs(at[0] - 135) < 90 && abs(at[1] - 457) < 90);
-const later = await createLater({ viewer, city, terrain: old, when: { now: YEAR, on: () => () => {} }, records: near, under: (x, y, year) => plan.top(x, y, year)?.z });
-await later.ready;
+const { streets, later } = await laterTown({ now: YEAR }, ({ at }) => at && abs(at[0] - 135) < 90 && abs(at[1] - 457) < 90);
 const pose = { x: 0, y: 0, z: 0 }, barn = { north: 1, south: 1 }, cars = [];
 const feet = powerFloors(pose, { shut: (side) => barn[side] < 0.6, more: () => cars }), world = feet.extend(later.extend(streets));
 

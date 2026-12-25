@@ -165,7 +165,7 @@ export function dwelling(kit, p) {
   mansardWindows(kit, blocks[0], look.facade, p.party);
   dormers(kit, p, blocks, look, large && rand() < 0.35);
   chimneys(kit, p, blocks, area > 110 ? 2 : 1);
-  if (manner === "queen" && blocks[0].roof === "gable") kit.fine(() => crest(kit, blocks[0], trim));
+  if (manner === "queen" && blocks[0].roof === "gable" && !blocks[0].clip) kit.fine(() => crest(kit, blocks[0], trim));
 }
 // Windows in the steep slope of a mansard.
 export function mansardWindows(kit, m, facade, hidden = new Set()) {

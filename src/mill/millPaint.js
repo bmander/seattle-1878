@@ -10,7 +10,6 @@ import { engineMaterial } from "../machinery/workshop.js";
 // evening of the town.
 const { PI, sin, abs, min } = Math;
 const { length: L, half, bays, peak, open, hatch } = plan, bay = L / bays;
-export const openTop = 3.62; // the bays are open from the floor to the wall plate
 const CELLS = [72, 16];
 
 // Openings as [side, from, to, share of the height]: south, north, east and west.

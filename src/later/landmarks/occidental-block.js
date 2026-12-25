@@ -1,16 +1,20 @@
 // The Occidental Block on the triangle between James Street, Yesler Way and Second Avenue,
 // built in 1889 and 1890 where the Occidental Hotel had burned, later the Collins Block and
 // the Seattle Hotel. Plastered brick with tall windows in pairs between pilasters. The
-// west end is one window wide. Photographs of 1908, of the 1950s and of the demolition
-// in 1961 show the west end and the side on Yesler Way; that on James Street was alike.
+// west end is one window wide, at the head of a flight of steps. Photographs of the first
+// years, of 1908, of the 1950s and of the demolition in 1961 show the west end and the
+// sides on James Street and Yesler Way. In the early ones the plaster is dark like stone.
 import { register } from "./index.js";
 import { Front, blank, entry, rear, ringOf, roofOver, shop, wins } from "./street-front.js";
 
-const WALL = "plain/cream", TRIM = "plain/cream", EAVE = 20, TOP = 21.4;
+// The heights were drawn for a block of 21.4 m. UP brings the floors to the height that the
+// photograph from the court house and the 68 feet of the map have at Second Avenue.
+const WALL = "plain/sandstone", TRIM = "plain/buff", SKIN = "sandstone", UP = 1.08, EAVE = 20 * UP, TOP = EAVE + 1.4;
+const up = (list) => list.map(([a, b, ...rest]) => [a * UP, b * UP, ...rest]);
 
 register("occidental-block", (kit, record, plan) => {
   const ring = ringOf(plan.q), [a, b, c, d, e] = ring;
-  const look = { levels: [0, 5.5, 9.4, 13.1, 16.7, EAVE], skin: WALL, stone: TRIM, foot: "ashlar/granite", high: TOP, wood: "brown", lit: 0.2, flush: true };
+  const look = { levels: [0, 5.5, 9.4, 13.1, 16.7, 20].map((z) => z * UP), skin: WALL, stone: TRIM, foot: "ashlar/granite", high: TOP, wood: "brown", lit: 0.2, flush: true };
   const upper = (n, w, pitch) => [
     wins(n, { w, pitch, h: 2.7, sill: 0.65, head: 1, ring: 0.14, ringOut: 0.16, ringSkin: TRIM, course: true }),
     wins(n, { w, pitch, h: 2.65, sill: 0.45, head: 2, ring: 0.16, ringOut: 0.16, label: true, columns: true }),
@@ -33,19 +37,19 @@ register("occidental-block", (kit, record, plan) => {
         if (x1 - x0 > 1.6) {
           // Keystones and small panels under the third floor.
           for (const s of [-0.81, 0.81]) if (x1 - x0 < 4.6) {
-            f.bar((x0 + x1) / 2 + s - 0.12, (x0 + x1) / 2 + s + 0.12, 12.4, 12.8, 0.24, TRIM);
-            f.bar((x0 + x1) / 2 + s - 0.42, (x0 + x1) / 2 + s + 0.42, 8.98, 9.38, 0.06, TRIM);
+            f.bar((x0 + x1) / 2 + s - 0.12, (x0 + x1) / 2 + s + 0.12, 12.4 * UP, 12.8 * UP, 0.24, TRIM);
+            f.bar((x0 + x1) / 2 + s - 0.42, (x0 + x1) / 2 + s + 0.42, 8.98 * UP, 9.38 * UP, 0.06, TRIM);
           }
           continue;
         }
         const h = (x0 + x1) / 2;
-        for (const [y0, y1] of [[5.75, 12.7], [13.3, 16.2], [16.85, 19.7]]) {
+        for (const [y0, y1] of up([[5.75, 12.7], [13.3, 16.2], [16.85, 19.7]])) {
           f.pilaster(h - 0.36, h + 0.36, y0, y1, 0.16, WALL, { stone: TRIM, foot: 0.35, cap: 0.32 });
           f.bar(h - 0.16, h + 0.16, y0 + 0.7, y1 - 0.6, 0.21, WALL);
         }
-        f.pilaster(h - 0.4, h + 0.4, 0, 4.85, 0.22, "ashlar/cream", { stone: TRIM, foot: 0.7, cap: 0.4 });
+        f.pilaster(h - 0.4, h + 0.4, 0, 4.85 * UP, 0.22, "ashlar/" + SKIN, { stone: TRIM, foot: 0.7, cap: 0.4 });
       }
-      for (const [y0, y1, out] of [[4.9, 5.1, 0.24], [5.1, 5.4, 0.42], [12.95, 13.2, 0.26], [16.45, 16.7, 0.26], [19.75, 19.95, 0.14]]) f.course(y0, y1, out, TRIM);
+      for (const [y0, y1, out] of up([[4.9, 5.1, 0.24], [5.1, 5.4, 0.42], [12.95, 13.2, 0.26], [16.45, 16.7, 0.26], [19.75, 19.95, 0.14]])) f.course(y0, y1, out, TRIM);
     });
     f.rect(0, f.l, EAVE, TOP, WALL);
   };
@@ -63,12 +67,12 @@ register("occidental-block", (kit, record, plan) => {
   west.rect(0, west.l, EAVE, TOP, WALL);
   kit.fine(() => {
     for (const x of [0.06, west.l - 0.7]) {
-      west.pilaster(x, x + 0.64, 0, 4.85, 0.24, "ashlar/cream", { stone: TRIM, foot: 0.7, cap: 0.45 });
-      for (const [y0, y1] of [[5.75, 12.7], [13.3, 16.2], [16.85, 19.7]]) west.pilaster(x, x + 0.6, y0, y1, 0.14, WALL, { stone: TRIM });
+      west.pilaster(x, x + 0.64, 0, 4.85 * UP, 0.24, "ashlar/" + SKIN, { stone: TRIM, foot: 0.7, cap: 0.45 });
+      for (const [y0, y1] of up([[5.75, 12.7], [13.3, 16.2], [16.85, 19.7]])) west.pilaster(x, x + 0.6, y0, y1, 0.14, WALL, { stone: TRIM });
     }
-    for (const [y0, y1, out] of [[4.9, 5.1, 0.24], [5.1, 5.4, 0.42], [12.95, 13.2, 0.26], [16.45, 16.7, 0.26], [19.75, 19.95, 0.14]]) west.course(y0, y1, out, TRIM);
+    for (const [y0, y1, out] of up([[4.9, 5.1, 0.24], [5.1, 5.4, 0.42], [12.95, 13.2, 0.26], [16.45, 16.7, 0.26], [19.75, 19.95, 0.14]])) west.course(y0, y1, out, TRIM);
     const [u, v] = west.at(west.l / 2, 0.1), way = west.at(west.l / 2, 1.1);
-    kit.steps([u, v], [way[0] - u, way[1] - v], { wide: 2, top: 0, skin: "granite", solid: true });
+    kit.steps([u, v], [way[0] - u, way[1] - v], { wide: 3, top: 0, skin: "granite", solid: true });
   });
 
   // The corner to Second Avenue and the front there, in the manner of the long sides.
@@ -80,10 +84,10 @@ register("occidental-block", (kit, record, plan) => {
   dress(second);
 
   // The cornice goes all round, a low parapet behind it.
-  kit.cornice(ring, 19.95, { high: 1.45, out: 0.85, skin: "cream", every: 0.8 });
+  kit.cornice(ring, EAVE - 0.05, { high: 1.45, out: 0.85, skin: "buff", every: 0.8 });
   const peak = [west.at(0.1, 0.5), west.at(west.l - 0.1, 0.5)];
   kit.box([Math.min(peak[0][0], peak[1][0]), west.at(0, 0.45)[1], TOP], [Math.max(peak[0][0], peak[1][0]), west.at(0, 0.45)[1] + 0.9, TOP + 1.1], WALL);
-  kit.pediment(peak[0], peak[1], TOP + 1.1, 1.05, { out: 0.16, skin: "cream" });
+  kit.pediment(peak[0], peak[1], TOP + 1.1, 1.05, { out: 0.16, skin: "buff" });
   kit.fine(() => {
     kit.letters("OCCIDENTAL", peak[0], peak[1], TOP + 0.42, 0.44, { ink: "black", out: 0.08 });
     kit.letters("1890", west.at(west.l / 2 - 0.7, 0.5), west.at(west.l / 2 + 0.7, 0.5), TOP + 1.18, 0.42, { ink: "black", out: 0.1 });
@@ -91,7 +95,7 @@ register("occidental-block", (kit, record, plan) => {
   // The middle bay of the long sides has a pediment of its own.
   for (const f of [yesler, james]) {
     const x = f.x[11], x1 = f.x[12], q = [f.at(x, 0.4), f.at(x1, 0.4)];
-    kit.pediment(q[0], q[1], TOP, 1.6, { out: 0.2, skin: "cream" });
+    kit.pediment(q[0], q[1], TOP, 1.6, { out: 0.2, skin: "buff" });
   }
   roofOver(kit, ring, TOP - 0.6, { skin: "tarroof/tar", wall: WALL, parapet: 1.1, lights: [], huts: [], chimneys: [] });
   // Light courts and chimneys along the middle line.

@@ -1,29 +1,20 @@
 // Tests of the yards of the lake railway: the switches, the turntables, the cars that
 // stand by themselves, the coal and the rope. The last ones work whole round trips.
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import z from "node:zlib";
 import * as t from "three";
 import { Line } from "../src/engines/rails.js";
 import { engines } from "../src/engines/engines.js";
 import { randomSeries } from "../src/evening.js";
 import { Locomotive } from "../src/engines/locomotive.js";
-import { decode } from "../src/scene.js";
 import { Yard } from "../src/engines/yard.js";
+import { check, finish, near, notes } from "./kit/check.mjs";
+import "./kit/page.mjs";
+import { json, meshes } from "./kit/files.mjs";
 
-const began = performance.now(), failures = [], notes = [];
-let count = 0;
-const only = process.argv.slice(2).find((a) => a[0] !== "-"); // part of a name, to run only those
-async function check(name, body) {
-  if (only && !name.includes(only)) return;
-  count++;
-  try { await body(); } catch (e) { failures.push([name, e]); }
-}
 const { abs, max, min, hypot, sign, sqrt, cos } = Math;
-const index = JSON.parse(z.gunzipSync(fs.readFileSync("public/coast/index.gz"))), { place } = index, plan = place.yards;
+const index = json("public/coast/index.gz"), { place } = index, plan = place.yards;
 const spec = engines.find((e) => e.yard), { length } = spec, each = spec.cars.length + spec.cars.gap;
 const yardEnds = new Yard(place.railways, plan, spec).ends;
-const near = (a, b, far, what) => assert(abs(a - b) <= far, `${what}: ${a} is not within ${far} of ${b}`);
 function begin() {
   const yard = new Yard(place.railways, plan, spec), loco = new Locomotive(spec, new Line(place.railways[spec.line]));
   yard.reset(loco);
@@ -385,8 +376,7 @@ await check("the way is clear", () => {
   }
   const files = ["base", ...index.tiles].map((k) => `public/coast/${k}.bin`);
   for (const file of files) {
-    const raw = fs.readFileSync(file), data = raw[0] === 31 ? z.gunzipSync(raw) : raw, town = new t.Scene();
-    decode(data, JSON.parse(data.subarray(0, data.indexOf(10))), town, new t.MeshBasicMaterial());
+    const [town] = meshes(file);
     for (const { geometry: { attributes: { position: { array: p } }, index: { array: tri } } } of town.children)
       for (let i = 0; i < tri.length; i += 3) {
         const [a, b, c] = [tri[i] * 3, tri[i + 1] * 3, tri[i + 2] * 3];
@@ -475,8 +465,6 @@ await check("two round trips by the slate", () => {
 
 // ------------------------------------------------------------- The drawing
 
-const pen = new Proxy({}, { get: (o, k) => o[k] ?? (() => new Proxy({ width: 10 }, { get: (m, n) => m[n] ?? (() => {}) })), set: (o, k, v) => { o[k] = v; return true; } });
-globalThis.document ??= { createElement: () => ({ width: 1, height: 1, style: {}, getContext: () => pen }) };
 await check("trains and yards are drawn where they are", async () => {
   const { trains } = await import("../src/engines/trains.js");
   const scene = new t.Scene(), town = trains(scene, place, () => null), train = town.find(spec.key), { yard, loco } = train;
@@ -516,7 +504,4 @@ await check("trains and yards are drawn where they are", async () => {
   assert(town.fills(x, y, z) && !town.fills(x + 6, y + 6, z));
 });
 
-for (const [name, e] of failures) console.error(`FAILED ${name}: ${e.name === "AssertionError" ? e.message : e.stack}`);
-if (process.argv.includes("-v")) console.log(notes.join("\n"));
-console.log(`Verified ${count - failures.length} of ${count} groups of tests of the yards in ${((performance.now() - began) / 1000).toFixed(1)} s`);
-if (failures.length) process.exitCode = 1;
+finish("The yards");

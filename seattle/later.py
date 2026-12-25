@@ -30,7 +30,7 @@ Any other key of the schema can be given as JSON: wings=[[...]].
 """
 from collections import defaultdict
 from functools import lru_cache
-from math import atan2, cos, degrees, hypot, pi, radians, sin
+from math import cos, degrees, hypot, pi, radians, sin
 from multiprocessing import Pool
 from pathlib import Path
 import json
@@ -45,6 +45,7 @@ from shapely.ops import unary_union
 
 from seattle.paths import BUILD, DATA
 from seattle.maps import footprints
+from seattle.maps.drawing import label
 
 folder = DATA/'later/records'
 FIRE, KOCH = 1889.43, 1890.95
@@ -519,12 +520,6 @@ def squares(name):
         q[0] += 1
         q[1] += not r.get('read')
     return [(i*WIDE, j*HIGH, (i+1)*WIDE, (j+1)*HIGH, *n) for (i, j), n in sorted(count.items(), key=lambda q: (-q[0][1], q[0][0]))]
-
-
-def label(image, text, spot, colour, size=.42):
-    spot = tuple(int(v) for v in spot)
-    cv2.putText(image, text, spot, 0, size, (255, 255, 255), 3, cv2.LINE_AA)
-    cv2.putText(image, text, spot, 0, size, colour, 1, cv2.LINE_AA)
 
 
 def look(x0, y0, x1, y1, year=1893, wide=1500):

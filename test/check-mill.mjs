@@ -7,24 +7,16 @@ import { Bill, bills, sample } from "../src/mill/bill.js";
 import { billPages } from "../src/mill/billBook.js";
 import { footprints, LANE, lay } from "../src/mill/lumberPile.js";
 import { tallyLines } from "../src/mill/millHouse.js";
-import zlib from "node:zlib";
 import { lengths, millControls, thicknesses, widths } from "../src/mill/millControls.js";
 import { engines, psi, StationaryEngine } from "../src/mill/millEngine.js";
 import { carriage as bench, edger, foot, inch, pile, plan, planer, rolls, saw, SEA, slip } from "../src/mill/millPlan.js";
 import { advice, readings, refusals, wrecks } from "../src/mill/millWords.js";
 import { Mill } from "../src/mill/millWorks.js";
 import { area, breadth, clear, clip, DOG, KERF, NORTH, REACH, sawn, seeded, SOUTH, square, thickness, TOOTH } from "../src/mill/sawing.js";
+import { check, finish, near, notes } from "./kit/check.mjs";
+import { json } from "./kit/files.mjs";
 
-const began = performance.now(), failures = [], notes = [];
-let count = 0;
-async function check(name, body) {
-  count++;
-  const from = performance.now();
-  try { await body(); } catch (e) { failures.push([name, e]); }
-  notes.push(`${((performance.now() - from) / 1000).toFixed(2)} s ${name}`);
-}
 const { abs, ceil, cos, floor, hypot, max, min, PI, round, sin, sqrt } = Math;
-const near = (a, b, far, what) => assert(abs(a - b) <= far, `${what}: ${a} is not within ${far} of ${b}`);
 const stations = Object.keys(millControls);
 const rpm = (engine) => engine.turns * 60;
 
@@ -1012,7 +1004,7 @@ await check("the lumber of a bill is stacked on the wharf", () => {
   assert.deepEqual(lay(lines, all.slice(0, 7)), lay(lines, all).slice(0, 7));
 });
 await check("the pile lies on open deck", () => {
-  const { waterfront: { origin: [x, y], angle, boxes, decks } } = JSON.parse(zlib.gunzipSync(fs.readFileSync("public/coast/index.gz"))), { lines } = new Bill(miller);
+  const { waterfront: { origin: [x, y], angle, boxes, decks } } = json("public/coast/index.gz"), { lines } = new Bill(miller);
   const [c, s] = [Math.cos(angle), Math.sin(angle)], there = boxes.map(([a, b, w, d]) => [c * (a - x) + s * (b - y), c * (b - y) - s * (a - x), w / 2, d / 2]);
   const on = (u, v) => decks.some((q) => q.every(([a, b], i) => { const [e, f] = q[(i + 1) % q.length]; return (e - a) * (v - b) - (f - b) * (u - a) >= 0; }));
   for (const [s0, s1, l0, l1] of footprints(lay(lines, lines.map((q) => q.at)))) {
@@ -1081,7 +1073,7 @@ await check("a click on a house is none for the mill", async () => {
   const any = new Proxy(function () {}, { get: (_, key) => (key === Symbol.toPrimitive ? () => 0 : key === Symbol.iterator ? [][Symbol.iterator].bind([]) : any), apply: () => any, construct: () => any, set: () => true });
   Object.assign(globalThis, { document: any, window: any });
   const T = await import("three"), { working } = await import("../src/mill/working.js");
-  const city = JSON.parse(zlib.gunzipSync(fs.readFileSync("public/coast/index.gz")));
+  const city = json("public/coast/index.gz");
   const hands = working({ viewer: { scene: new T.Scene() }, city, terrain: () => ({ valid: () => false }), pose: { x: 0, y: 0, z: 0 }, canvas: any, reducedMotion: any, sound: any, api: any });
   const wall = new T.Mesh(), tile = new T.Group().add(wall);
   // A tile of the town may carry what it likes.
@@ -1096,7 +1088,4 @@ await check("it costs little", () => {
   assert(each < 0.3, each + " ms a frame");
 });
 
-if (process.argv.includes("-v")) console.log(notes.join("\n"));
-for (const [name, e] of failures) console.error(`\n✗ ${name}\n${e.message}\n${(e.stack ?? "").split("\n").filter((l) => /\.m?js:/.test(l)).slice(0, 4).join("\n")}`);
-console.log(`\n${count - failures.length} of ${count} checks of the mill passed in ${((performance.now() - began) / 1000).toFixed(1)} s`);
-process.exit(failures.length ? 1 : 0);
+finish("The mill");

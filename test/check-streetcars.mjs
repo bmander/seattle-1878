@@ -11,22 +11,9 @@ import { PASS } from "../src/streetcars/route.js";
 import { foot, radians, setOut } from "../src/later/fleet/place.js";
 import { model } from "../src/later/fleet/models.js";
 import { alive, FIRE, LAST, span } from "../src/time.js";
+import { check, finish, log } from "./kit/check.mjs";
 
 const { abs, hypot, max, min, round } = Math;
-const args = process.argv.slice(2), loud = args.includes("-v"), only = args.find((a) => !a.startsWith("-"));
-const [part, parts] = (args.find((a) => a.startsWith("--part="))?.slice(7) ?? "1/1").split("/").map(Number);
-let asked = 0;
-const began = performance.now(), failures = [], notes = [];
-let count = 0;
-async function check(name, body) {
-  if (only && !name.includes(only)) return;
-  if (asked++ % parts !== part - 1) return;
-  count++;
-  const from = performance.now();
-  try { await body(); } catch (e) { failures.push([name, e]); }
-  notes.push(`${((performance.now() - from) / 1000).toFixed(2)} s ${name}`);
-}
-const log = (...words) => loud && console.log(...words);
 const none = (wrong) => assert(!wrong.length, "\n  " + wrong.slice(0, 25).join("\n  ") + (wrong.length > 25 ? `\n  and ${wrong.length - 25} more` : ""));
 const heights = new Map();
 const height = (x, y, year) => (heights.get(year) ?? heights.set(year, heightOn(year)).get(year))(x, y);
@@ -355,7 +342,4 @@ await check("a change of the date moves nobody", () => {
   assert.equal(t.cars.length, 0, "no cars in 1878");
 });
 
-if (loud || failures.length) console.log(notes.join("\n"));
-for (const [name, e] of failures) console.error(`\nFAILED ${name}: ${loud && !(e instanceof assert.AssertionError) ? e.stack : e.message}`);
-console.log(`Street cars: ${count - failures.length} of ${count} checks passed in ${((performance.now() - began) / 1000).toFixed(1)} s`);
-process.exit(failures.length ? 1 : 0);
+finish("Street cars");

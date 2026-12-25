@@ -5,7 +5,8 @@ The south wall carries the eave, with the west gable toward the bay. AC is
 reserved as an independent check on the massing, C and H on the gallery.
 """
 from seattle.fits.fit_landmarks import Cage
-from seattle.viewfinder import photos, project
+from seattle.fits.report import misses, report
+from seattle.viewfinder import photos
 from scipy.optimize import least_squares
 import numpy as np
 
@@ -55,8 +56,7 @@ def features(d):
     return pts
 
 def residuals(d,k):
-    f=features(d)
-    return project(k,[f[key] for key in picks[k]])-np.array(list(picks[k].values()))
+    return misses(k,features(d),picks[k])
 
 def fit():
     def error(d):
@@ -67,10 +67,7 @@ def fit():
 if __name__=="__main__":
     d=fit()
     print(d)
-    for k in picks:
-        errors=residuals(d,k)
-        print(k, np.sqrt(np.mean(np.sum(errors**2,axis=1))))
-        for key,delta in zip(picks[k],errors):print(key,delta.round(2))
+    report(picks,lambda k:residuals(d,k))
 
 def cage(run, d):
     from seattle.builders import pioneer_place as district
@@ -81,20 +78,14 @@ def cage(run, d):
     g = Cage(run,"S. Baxter & Co. · Front and Madison","baxter",
              (*district.local(*center),z),-district.angle,(0,0,0),
              [width,length,eave-z,rise],"Finial","F A G AC H C",checks)
-    for name,(x,y,h) in features(d).items():
-        g.add(name,x-center[0],y-center[1],h-z)
-    for edge in ("sill","eave"):
-        g.line(*(corner+" "+edge for corner in ("NW","SW","SE","NE","NW")))
-    for corner in ("NW","SW","SE","NE"):
-        g.line(corner+" sill",corner+" eave")
+    g.place(features(d),*center,z)
+    g.box()
     g.line("NW eave","West ridge","SW eave")
     g.line("West ridge","East ridge","SE eave","False front","False front return","NE eave")
     g.line("SE eave","Canopy","Finial","Post collar","Gallery rail","Gallery deck","Sign base")
     g.line("Gallery deck","Gallery return")
     for i in range(1,5):
         g.line(*(f"Bay {i}.{j}" for j in range(1,4)))
-    for letter,marks in picks.items():
-        for name,xy in marks.items():
-            g.pick(letter,name,*xy)
+    g.mark(picks)
     g.survey({319:"Finial"},"A G F H C AC")
     return g.spec

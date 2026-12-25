@@ -11,16 +11,11 @@
 // the paint of a wall ends that far above the ground, on boards or posts. The size
 // of a finding is in metres.
 import fs from "node:fs";
-import zlib from "node:zlib";
 import { pathToFileURL } from "node:url";
-import * as T from "three";
-import { decode } from "../src/scene.js";
 import { makeTerrain } from "../src/terrain.js";
-import { extend } from "../src/city.js";
-import { nearRelief } from "../src/horizon.js";
-import { beacon } from "../src/beacon.js";
-import { outland } from "../src/outland.js";
 import { standing } from "../src/outskirts.js";
+import { meshes } from "./kit/files.mjs";
+import { town1878 } from "./town1878.mjs";
 
 const LATER = 64, GLASS = new Set([6, 7, 8, 9, 10, 11, 46, 47]), LEAF = 12, FOOTING = 22;
 // Logs and their braces, and the trunks of trees. They hold a wall up and are not one.
@@ -350,20 +345,11 @@ export function measure(world, map, surfaces, { later = new Set(), trees = [], f
 }
 
 export function load() {
-  const read = (f) => { const b = fs.readFileSync("public/" + f); return b[0] === 31 ? zlib.gunzipSync(b) : b; };
-  const scene = (f) => {
-    const b = read(f), s = new T.Scene(), m = JSON.parse(b.subarray(0, b.indexOf(10)));
-    decode(b, m, s, new T.MeshBasicMaterial());
-    return [s, m];
-  };
-  const [campus, meta] = scene("grounds.bin"), map = JSON.parse(read("coast/index.gz"));
-  const slope = beacon(new Uint8Array(read("distance/beacon.gz")), new T.Scene(), "").ground;
-  const land = makeTerrain(campus.getObjectByName("land"), meta.trees);
-  land.outland = outland(nearRelief(new Uint8Array(read("distance/shore.gz")), map), slope, map);
+  const { city: map, town: world } = town1878(), [campus, meta] = meshes("public/grounds.bin");
   const surfaces = new Surfaces();
-  for (const s of [campus, scene("coast/base.bin")[0], ...map.tiles.filter((t) => !t.endsWith("_3")).map((t) => scene(`coast/${t}.bin`)[0])])
+  for (const s of [campus, ...["base", ...map.tiles.filter((t) => !t.endsWith("_3"))].map((t) => meshes(`public/coast/${t}.bin`)[0])])
     for (const mesh of s.children) if (mesh.name !== "land") surfaces.add(mesh);
-  return { world: extend(land, map), map, surfaces, woods: land.woods };
+  return { world, map, surfaces, woods: makeTerrain(campus.getObjectByName("land"), meta.trees).woods };
 }
 
 // Later buildings, the plants the bake drew, and every fence.

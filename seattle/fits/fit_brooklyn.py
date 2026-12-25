@@ -23,7 +23,7 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import least_squares
 
-from seattle.fits.fit_kikisoblu import entry, project, ray, spread
+from seattle.free_camera import entry, project, ray, spread
 from seattle.paths import DATA, PUBLIC
 
 ARTICLE = 'https://pauldorpat.com/2013/06/29/seattle-now-then-the-latona-bridge/'

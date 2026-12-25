@@ -24,6 +24,8 @@ article "A Room with a View atop the WAC Roof". The same details are given in
 import numpy as np
 from scipy.optimize import least_squares
 
+from seattle.free_camera import basis, pixels, rays as directions
+
 SIZE = {'right': (1600, 848), 'half': (1296, 1352), 'left': (1600, 965)}
 # Name, place, pixel in right, pixel in half.
 KNOWN = [
@@ -62,13 +64,6 @@ NORTH = [('far corner of the fence', 738.5, 159.5, 28, 203), ('fence at the tree
 NORTH_CENTRE = np.array([423.5, 350])
 
 
-def basis(azimuth, tilt, roll):
-    ahead = np.array([np.cos(tilt)*np.cos(azimuth), np.cos(tilt)*np.sin(azimuth), np.sin(tilt)])
-    right = np.array([np.sin(azimuth), -np.cos(azimuth), 0])
-    up = np.cross(right, ahead)
-    return right*np.cos(roll)+up*np.sin(roll), up*np.cos(roll)-right*np.sin(roll), ahead
-
-
 def view(p, name):
     """Azimuth, tilt, roll, log of the focal length, and the shift of the centre."""
     i = ('right', 'half', 'left').index(name)
@@ -78,16 +73,12 @@ def view(p, name):
 
 def project(p, name, points):
     q, centre = view(p, name)
-    right, up, ahead = basis(*q[:3])
-    d = np.asarray(points, float)-p[:3]
-    return centre+np.exp(q[3])*np.c_[d@right, -(d@up)]/(d@ahead)[:, None]
+    return pixels(basis(*q[:3]), np.exp(q[3]), centre, np.asarray(points, float)-p[:3])
 
 
-def rays(p, name, pixels):
+def rays(p, name, seen):
     q, centre = view(p, name)
-    right, up, ahead = basis(*q[:3])
-    u, v = ((np.asarray(pixels, float)-centre)/np.exp(q[3])).T
-    d = ahead+u[:, None]*right-v[:, None]*up
+    d = directions(basis(*q[:3]), np.exp(q[3]), centre, seen)
     return d/np.linalg.norm(d, axis=1)[:, None]
 
 
@@ -140,9 +131,7 @@ def north(p):
     points = np.array(points)
 
     def place(q, spots):
-        right, up, ahead = basis(*q[3:6])
-        d = spots-q[:3]
-        return NORTH_CENTRE+np.exp(q[6])*np.c_[d@right, -(d@up)]/(d@ahead)[:, None]
+        return pixels(basis(*q[3:6]), np.exp(q[6]), NORTH_CENTRE, spots-q[:3])
 
     def camera(rows, picks, loose):
         def residual(q):
@@ -162,7 +151,7 @@ def north(p):
               'rms %.1f, left out %.1f, shuffled %.0f to %.0f px' % (rms(np.hypot(*(place(q, points)-seen).T)), rms(out), min(false), max(false)))
         if name.startswith('at'):
             q0 = q
-    right, up, ahead = basis(*q0[3:6])
+    ahead = basis(*q0[3:6])[2]
     count = 0
     for i, r in houses.records().items():
         spot = np.array([[*r['at'], houses.ground(*r['at']) or 0]])

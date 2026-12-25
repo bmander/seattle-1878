@@ -6,7 +6,7 @@ The marks are local to this study. Point 245 is on a nearer gable.
 """
 import numpy as np
 from scipy.optimize import least_squares
-from seattle.viewfinder import project
+from seattle.fits.report import misses, report
 
 # West face X, its middle Y, sill elevation, main width, return depth,
 # return setback from the west, return width, eave height and hip rise.
@@ -46,8 +46,7 @@ def features(d):
     return f
 
 def residuals(d,k):
-    f=features(d)
-    return project(k,[f[key] for key in picks[k]])-np.array(list(picks[k].values()))
+    return misses(k,features(d),picks[k])
 
 def fit():
     def error(d):
@@ -57,10 +56,7 @@ def fit():
 if __name__=='__main__':
     d=fit()
     print(d)
-    for k in picks:
-        errors=residuals(d,k)
-        print(k, np.sqrt(np.mean(np.sum(errors**2,axis=1))))
-        for key,delta in zip(picks[k],errors):print(key,delta.round(2))
+    report(picks,lambda k:residuals(d,k))
 
 
 def cage(run,d):
@@ -70,8 +66,7 @@ def cage(run,d):
     g=Cage(run,"Madison Street · Dr. Weed house","madison",
            (*district.local(x,y),z),-district.angle,((a+b+1.55)/2,-l/2,0),
            [a+b+1.55,w+l,h,r],"West hip","F AL","AL")
-    for name,(i,j,k) in features(d).items():
-        g.add(name,i-x,j-y,k-z)
+    g.place(features(d),x,y,z)
     g.line("West corner","West hip","Ridge","South hip","East corner")
     g.line("West hip","Porch corner","Valley","Return corner","South hip")
     g.line("West corner","Porch corner","Porch sill","West sill","West corner")
@@ -79,7 +74,5 @@ def cage(run,d):
     g.line("West north sash","North bay")
     g.line("West south sash","South bay")
     g.line("Madison sash","Madison bay")
-    for letter,marks in picks.items():
-        for name,xy in marks.items():
-            g.pick(letter,name,*xy)
+    g.mark(picks)
     return g.spec

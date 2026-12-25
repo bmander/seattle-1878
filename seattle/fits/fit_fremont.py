@@ -24,7 +24,7 @@ from scipy.interpolate import RegularGridInterpolator
 from scipy.optimize import least_squares
 
 from seattle import later
-from seattle.fits.fit_kikisoblu import entry, project, ray, spread
+from seattle.free_camera import entry, project, ray, spread
 from seattle.houses import shore
 from seattle.paths import DATA, PUBLIC
 

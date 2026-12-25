@@ -64,11 +64,11 @@ const names = Object.keys(paints), number = Object.fromEntries(names.map((name, 
 const palette = names.map((name) => new T.Vector4(...paints[name][0], paints[name][1] + 2 * (paints[name][2] ?? 0)));
 
 const { min, max, cos, sin, abs, hypot, round, PI } = Math;
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const unit = (a) => { const n = hypot(a[0], a[1], a[2]) || 1; return [a[0] / n, a[1] / n, a[2] / n]; };
-const mixed = (a, u, x, v, y) => [a[0] + u[0] * x + v[0] * y, a[1] + u[1] * x + v[1] * y, a[2] + u[2] * x + v[2] * y];
+export const mixed = (a, u, x, v = u, y = 0) => [a[0] + u[0] * x + v[0] * y, a[1] + u[1] * x + v[1] * y, a[2] + u[2] * x + v[2] * y];
 // A point of a drawing that lies across an axis: s sees (l, z), l sees (s, z), z sees (s, l).
 const onto = { s: (k, [x, y]) => [k, x, y], l: (k, [x, y]) => [x, k, y], z: (k, [x, y]) => [x, y, k] };
 // Drawings in a plane, as rings of points: a rectangle, one with a segment of a circle

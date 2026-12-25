@@ -2,23 +2,22 @@
 // they turn into those of 1878.
 //   node test/check-first.mjs
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
 import { LOWER } from "../src/mill.js";
-import { town1878 } from "../src/first/town1878.mjs";
+import { town1878 } from "./town1878.mjs";
 import { nearestCorner, region } from "../src/placeName.js";
 import { local, PLAN, scene, SEA, STREAM } from "../src/first/land.js";
 import { surface, unpackFirst } from "../src/first/surface.js";
 import { opened, openedGLSL } from "../src/first/woods.js";
 import { lives } from "../src/lives.js";
 import { events, FIRST, SUMMER, WALK, alive } from "../src/time.js";
+import { json, read } from "./kit/files.mjs";
 
-const BATTLE = events.find((e) => e.name === "Battle of Seattle").at, read = (p) => JSON.parse(readFileSync(new URL("../" + p, import.meta.url)));
+const BATTLE = events.find((e) => e.name === "Battle of Seattle").at;
 assert.ok(FIRST === 1851 && SUMMER === 1851.5 && BATTLE > 1856 && BATTLE < 1856.08);
 assert.equal(events[0].name, "Dzidzilalich");
 
-const data = unpackFirst(new Uint8Array(gunzipSync(readFileSync("dist/first/land.gz")))), first = surface(data);
-const at = (u, v, year = BATTLE) => first.height(...scene(u, v), year), works = read("data/first/works.json");
+const data = unpackFirst(read("dist/first/land.gz")), first = surface(data);
+const at = (u, v, year = BATTLE) => first.height(...scene(u, v), year), works = json("data/first/works.json");
 // The neck lies within a metre or so of high tide, the marsh at it, and the point is dry.
 assert.ok(at(-20, -20) > SEA && at(-20, -20) < SEA + 1.8, "neck " + at(-20, -20));
 assert.ok(Math.abs(at(140, -120) - SEA) < 0.5 && at(100, -44) < SEA, "marsh and its pool");
@@ -68,7 +67,7 @@ for (const [x, y, z, year] of [[-345.3, -602.6, -51.3, 1859.95], [-378.1, -591.8
 }
 
 // The summer of 1851: the long house of Shaw and the houses of mats stand, and no house of a settler.
-const village = read("data/later/records/landmarks-1851.json"), cabins = read("data/later/records/landmarks-1852.json"), old = read("data/later/records/landmarks-early.json");
+const village = json("data/later/records/landmarks-1851.json"), cabins = json("data/later/records/landmarks-1852.json"), old = json("data/later/records/landmarks-early.json");
 const summer = village.filter((r) => alive(r, 1851.6)), long = village.find((r) => r.model === "long-house");
 assert.ok(alive(long, SUMMER) && Math.abs(long.size[0] / 0.3048 - 200) < 1 && Math.abs(long.size[1] / 0.3048 - 40) < 0.1, "about 200 by 40 feet");
 assert.ok(summer.filter((r) => r.model === "mat-house").length >= 6 && summer.some((r) => r.model === "fish-rack"));
@@ -105,11 +104,11 @@ assert.ok(Math.max(...deepest) > 0.5, "the stream was " + deepest.map((d) => d.t
 lives.during(1851.6, () => { for (let v = 4; v > -53; v--) assert.ok(Math.abs(walk.height(...scene(-11, v)) - at(-11, v, 1851.6)) < 0.01, "a step in the long house at " + v); });
 
 // What Phelps draws.
-const plan = read("data/later/records/landmarks-1856.json"), names = plan.map((r) => r.name);
+const plan = json("data/later/records/landmarks-1856.json"), names = plan.map((r) => r.name);
 assert.ok(names.includes("North block house") && plan.filter((r) => alive(r, BATTLE)).length >= 20);
 assert.ok(!alive(plan.find((r) => r.name === "South block house"), BATTLE), "it was built after the battle");
 assert.ok(works.breastwork.start > BATTLE && works.breastwork.start < 1856.2);
-const ships = read("data/later/fleet.json").fleet.filter((r) => ["V-decatur", "V-brontes"].includes(r.id));
+const ships = json("data/later/fleet.json").fleet.filter((r) => ["V-decatur", "V-brontes"].includes(r.id));
 assert.ok(ships.length === 2 && ships.every((r) => alive(r, BATTLE) && !alive(r, 1859)));
 for (const r of plan) assert.ok(r.why && r.sources.length && r.guessed.length, r.id);
 console.log(`Verified the first ground on ${cells} cells, ${data.trees.length} trees, ${summer.length} houses and sheds of 1851 and ${plan.length} buildings of 1856. The step at the edge is ${edge} cm at most.`);

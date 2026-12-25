@@ -1,8 +1,6 @@
 // Tests of the three locomotives: the track, the machine, the voice, the cab
 // and the manual. Every block runs, then the failures are listed together.
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import z from "node:zlib";
 import * as t from "three";
 import { Line } from "../src/engines/rails.js";
 import { engines, psi } from "../src/engines/engines.js";
@@ -10,24 +8,17 @@ import { randomSeries } from "../src/evening.js";
 import { Locomotive } from "../src/engines/locomotive.js";
 import { EngineVoice, quiet } from "../src/engines/engineVoice.js";
 import { cabControls } from "../src/engines/cabControls.js";
-import { decode } from "../src/scene.js";
 import { beacon } from "../src/beacon.js";
+import { check, finish, near, notes } from "./kit/check.mjs";
+import { db, ear } from "./kit/sound.mjs";
+import "./kit/page.mjs";
+import { json, meshes, read } from "./kit/files.mjs";
 
-const began = performance.now(), failures = [], notes = [];
-let count = 0;
-async function check(name, body) {
-  count++;
-  const from = performance.now();
-  try { await body(); } catch (e) { failures.push([name, e]); }
-  notes.push(`${((performance.now() - from) / 1000).toFixed(2)} s ${name}`);
-}
 const { abs, max, min, hypot, sin, cos, PI, sqrt } = Math;
-const read = (file) => { const b = fs.readFileSync("public/" + file); return b[0] === 31 ? z.gunzipSync(b) : b; };
-const { railways, yards } = JSON.parse(read("coast/index.gz")).place;
+const { railways, yards } = json("public/coast/index.gz").place;
 const spec = Object.fromEntries(engines.map((e) => [e.key, e]));
 const lineOf = (e) => new Line(railways[e.line]);
 const make = (key, more) => Object.assign(new Locomotive(spec[key], lineOf(spec[key])), more);
-const near = (a, b, far, what) => assert(abs(a - b) <= far, `${what}: ${a} is not within ${far} of ${b}`);
 const trainLength = (e) => e.length + e.cars.count * (e.cars.length + e.cars.gap);
 
 // ---------------------------------------------------------------- The track
@@ -107,11 +98,10 @@ await check("rails lie under the wheels", () => {
         for (let v = span[1][0]; v <= span[1][1]; v++) cells.get(cell(u * 4, v * 4))?.push(tri);
     }
   }
-  const town = new t.Scene(), data = read("coast/base.bin"), flats = new t.Scene();
-  decode(data, JSON.parse(data.subarray(0, data.indexOf(10))), town, new t.MeshBasicMaterial());
+  const [town] = meshes("public/coast/base.bin"), flats = new t.Scene();
   for (const { geometry: { attributes: { position, ink }, index } } of town.children)
     put(position.array, index.array, (i) => [5, 14].includes(ink.getX(i) % 64));
-  beacon(new Uint8Array(read("distance/beacon.gz")), flats, "");
+  beacon(read("public/distance/beacon.gz"), flats, "");
   const { attributes: { position, kind }, index, groups } = flats.children[0].geometry;
   put(position.array, index.array, (i) => abs(kind.getX(i) - 5) < 0.1, groups[1].start, groups[1].start + groups[1].count);
   // Height of the iron over a place.
@@ -632,9 +622,7 @@ function sound(seconds, state, fit = {}) {
   }
   return out;
 }
-const rms = (x, a = 0, b = x.length / rate) => { let e = 0; const [i, j] = [a, b].map((v) => Math.floor(v * rate)); for (let k = i; k < j; k++) e += x[k] ** 2; return sqrt(e / (j - i)); };
-const peak = (x) => x.reduce((a, b) => max(a, abs(b)), 0);
-const db = (x) => 20 * Math.log10(x + 1e-12);
+const { rms, peak } = ear(rate);
 const fits = engines.map((e) => ({ bore: e.bore, pitch: e.whistle.pitch, bell: e.bell, cars: [[8, 0.5], [12, 0.5]] }));
 
 // Everything at once and at its loudest stays a number and under full scale.
@@ -713,9 +701,6 @@ await check("no clicks", () => {
 
 // ------------------------------------------------------------------ The cab
 
-// A canvas that takes every stroke and draws nothing.
-const pen = new Proxy({}, { get: (o, k) => o[k] ?? (() => new Proxy({ width: 10 }, { get: (m, n) => m[n] ?? (() => {}) })), set: (o, k, v) => { o[k] = v; return true; } });
-globalThis.document ??= { createElement: () => ({ width: 1, height: 1, style: {}, getContext: () => pen }) };
 
 // The list that the panel and the manual read names things that are in the cab, each with a key of its own.
 await check("controls and cab", async () => {
@@ -811,7 +796,4 @@ await check("manual", async () => {
   assert.equal(new Set(books).size, 3, "each engine has its own book");
 });
 
-for (const [name, e] of failures) console.error(`FAILED ${name}: ${e.name === "AssertionError" ? e.message : e.stack}`);
-if (process.argv.includes("-v")) console.log(notes.join("\n"));
-console.log(`Verified ${count - failures.length} of ${count} groups of tests of ${engines.length} locomotives in ${((performance.now() - began) / 1000).toFixed(1)} s`);
-if (failures.length) process.exitCode = 1;
+finish("Locomotives");

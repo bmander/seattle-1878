@@ -50,6 +50,7 @@ import { parseView, viewHash, viewZoom } from "./viewHash.js";
 import { walkInput } from "./walkInput.js";
 import { building } from "./house/building.js";
 import { working } from "./mill/working.js";
+import { workplaces } from "./workplaces.js";
 
 const { clamp } = MathUtils;
 const $ = (id) => document.getElementById(id),
@@ -57,7 +58,7 @@ const $ = (id) => document.getElementById(id),
   touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let opening = globalThis.overture, comparison, behind, cameras, flight, inspector, wind, sounds, settings, railway, tramway, sawmill, house, wagon, powerhouse, exchange, hotel, face, years, hours, glass;
+let opening = globalThis.overture, comparison, behind, cameras, flight, inspector, wind, sounds, settings, face, years, hours, glass;
 let viewer,
   driver,
   later,
@@ -106,12 +107,7 @@ function setZoom(value) {
 // The spot that was chosen. A date may move one off it, and another date back to it.
 let spotted = [0, 0];
 function position(x, y) {
-  railway?.leave(true);
-  tramway?.leave(true);
-  sawmill?.leave(true);
-  wagon?.leave(true);
-  powerhouse?.leave(true);
-  exchange?.leave(true);
+  workplaces.leave();
   inspector?.close();
   spotted = [x, y];
   Object.assign(pose, { x, y, z: terrain.height(x, y) });
@@ -121,8 +117,8 @@ function rotate(yaw, pitch) {
   Object.assign(pose, { yaw, pitch });
   dirty = true;
 }
-// The engine or the street car that one drives.
-const aboard = () => railway?.aboard || tramway?.aboard || wagon?.aboard;
+// Whether one drives an engine, a street car or the wagon.
+const aboard = () => workplaces.riding;
 // Stand at one of the landmarks or named views, framed as it was meant.
 function stand({ at, look, lens, photo }) {
   if (flight?.hop) flight = null;
@@ -145,7 +141,7 @@ function visit(key) {
 function updateUI() {
   const { way, name } = nearestCorner(pose, when.now, later?.crossings), corner = document.createElement("b");
   corner.textContent = name;
-  document.querySelector("header h1").textContent = powerhouse?.within ? "The Power House" : exchange?.within ? "The Telephone Exchange" : hotel?.within ? "The Hotel Denny" : region(pose, terrain, when.now);
+  document.querySelector("header h1").textContent = workplaces.title ?? region(pose, terrain, when.now);
   $("corner").replaceChildren(`${way} `, corner);
 }
 // The words for a place, such as "Near Mill and Commercial".
@@ -323,16 +319,13 @@ function survey() {
   if (!terrains.has(phase)) {
     const town = viewer.first.extend(extend(viewer.terrain, city, phase));
     const grown = later?.extend?.(town) ?? town;
-    terrains.set(phase, [powerhouse, exchange, hotel].reduce((town, house) => house?.extend(town) ?? town, grown));
+    terrains.set(phase, workplaces.extend(grown));
   }
   terrain = terrains.get(phase);
 }
 // What a new date changes on foot. The rest follows on the graphics card.
 function redate(year) {
-  // Whoever works in the mill lets go before it is gone.
-  if (!evening(year)) sawmill?.leave();
-  if (!powerhouse?.stands(year)) powerhouse?.leave();
-  if (!exchange?.stands(year)) exchange?.leave();
+  workplaces.close(year);
   const early = year < FRONTAGE, chosen = spotted;
   if (early !== pose.earlyMill) {
     pose.earlyMill = early;
@@ -340,8 +333,8 @@ function redate(year) {
     survey();
     spotted = chosen;
   }
-  tramway?.redate(year);
-  if (!pose.photo && !aboard() && !sawmill?.aboard && !powerhouse?.aboard && !exchange?.aboard) {
+  workplaces.redate(year);
+  if (!pose.photo && !workplaces.busy) {
     // Streets rise under one's feet and wharves go. Once the years stand still one lands.
     const at = !flight && footing && year === when.goal ? footing(terrain, ...spotted) : null, [x, y] = at ?? [pose.x, pose.y], z = terrain.height(x, y);
     if (Number.isFinite(z)) Object.assign(pose, { x, y, z });
@@ -384,7 +377,7 @@ function frame(now) {
   const gone = Math.max(0, now - last) / 1000;
   if (pose.photo) behind.passed += gone;
   else if (!opening) when.pass(gone);
-  if ($("atlas").open || $("spotList").open) {last=now; railway.step(0, now); tramway?.step(0, now); sawmill.step(0, now); powerhouse?.step(0, now); exchange?.step(0, now); requestAnimationFrame(frame); return;}
+  if ($("atlas").open || $("spotList").open) {last=now; workplaces.hold(now); requestAnimationFrame(frame); return;}
   const dt = clamp((now - last) * 0.001, 0, 0.35);
   last = now;
   // The date and the sky go by the same clock. A frame that hangs must not count as a slow one.
@@ -423,14 +416,7 @@ function frame(now) {
     invalidate();
   }
   // Aboard an engine the levers have the keys, and the engine moves the eye.
-  if (railway.step(dt, now)) invalidate();
-  if (tramway?.step(dt, now)) invalidate();
-  if (sawmill.step(dt, now)) invalidate();
-  if (house.step(dt)) invalidate();
-  if (wagon.step(dt)) invalidate();
-  if (powerhouse?.step(dt, now)) invalidate();
-  if (exchange?.step(dt, now)) invalidate();
-  if (hotel?.step(dt, now)) invalidate();
+  if (workplaces.step(dt, now)) invalidate();
   if (!travelling && turn) {
     rotate(pose.yaw + (turn * dt * 1.7) / pose.zoom, pose.pitch);
   }
@@ -460,7 +446,7 @@ function frame(now) {
 
     if (!$("cache").hidden) monitor(streamer, pose, invalidate);
     wind(dt, !!pose.photo || evening(when.now), when.now);
-    const live = viewer.live = aboard() || sawmill.lively || house.lively || wagon.lively || powerhouse?.lively || exchange?.lively || hotel?.lively;
+    const live = viewer.live = workplaces.lively;
     const fast =
       !!flight || streamer.stats.waiting > 0 && (!live || viewer.software) ||
       (!pose.photo && pose.zoom !== zoomTarget) ||
@@ -569,10 +555,10 @@ function wire() {
     },
     pick(x, y, touch) {
       inspector.close();
-      if (aboard() || sawmill.aboard || powerhouse?.aboard || exchange?.aboard) return null;
+      if (workplaces.busy) return null;
       if (cameras.enter(x, y, touch)) return null;
       const hit = walkHit(viewer, canvas, x, y);
-      if (railway.pick(hit) || tramway?.pick(hit) || sawmill.pick(hit) || house.pick(hit) || wagon.pick(hit) || powerhouse?.pick(hit) || exchange?.pick(hit)) return null;
+      if (workplaces.pick(hit)) return null;
       // A later building or deck may stand before the town of 1878.
       const newer = later?.pick?.(aim(viewer, canvas, x, y));
       const front = newer && !(hit?.distance < newer.distance) ? newer : null;
@@ -591,7 +577,7 @@ function wire() {
   window.onkeydown = (e) => {
     if (opening && e.key.toLowerCase() !== "f") return;
     if(flight && !flight.hop)return;
-    if (railway.key(e, true) || tramway?.key(e, true) || sawmill.key(e, true) || wagon.key(e, true) || house.key(e, true) || powerhouse?.key(e, true) || exchange?.key(e, true)) return;
+    if (workplaces.press(e)) return;
     if (!e.repeat && e.key.toLowerCase() === "p" && !document.querySelector("dialog[open]")) {
       if(e.shiftKey)comparison.related();
       else $("photos").click();
@@ -622,21 +608,11 @@ function wire() {
     if (+k >= 1 && +k <= 8) stand(landmarks[+k - 1]);
   };
   window.onkeyup = (e) => {
-    railway.key(e, false);
-    tramway?.key(e, false);
-    sawmill.key(e, false);
-    wagon.key(e, false);
-    powerhouse?.key(e, false);
-    exchange?.key(e, false);
+    workplaces.lift(e);
     keys.delete(e.key.toLowerCase());
   };
   window.onblur = () => {
-    railway.release();
-    tramway?.release();
-    sawmill.release();
-    wagon.release();
-    powerhouse?.release();
-    exchange?.release();
+    workplaces.release();
     keys.clear();
     input.reset();
   };
@@ -806,10 +782,9 @@ async function init() {
       },
     },
   };
-  railway = driving(driver);
-  sawmill = working(driver);
-  sawmill.site = house = building(driver, sawmill);
-  wagon = house.wagon;
+  const railway = workplaces.open("railway", driving(driver)), sawmill = workplaces.open("sawmill", working(driver));
+  const house = sawmill.site = workplaces.open("house", building(driver, sawmill));
+  workplaces.open("wagon", house.wagon);
   for (const q of photos) q.when = city.cameras?.[q.letter];
   hours = ribbon();
   glass = weatherGlass();
@@ -914,7 +889,7 @@ async function init() {
     comparison.open(Math.max(0,i), params.get("mark"), false, match, site);
   }
   else if (params.has("map")) $("map").click();
-  else if (params.has("site") && params.get("ui") !== "0" && !railway.aboard && !sawmill.aboard) {
+  else if (params.has("site") && params.get("ui") !== "0" && !workplaces.busy) {
     const site = city.inventory.concat(pose.earlyMill ? district.early : [])
       .find(s => s.id === params.get("site") && s.parts);
     if (site) inspector.show(site);
@@ -939,14 +914,6 @@ async function init() {
       daylight,
       city,
       streamer,
-      railway,
-      get tramway(){return tramway},
-      sawmill,
-      house,
-      wagon,
-      get powerhouse(){return powerhouse},
-      get exchange(){return exchange},
-      get hotel(){return hotel},
       get terrain(){return terrain},
       pose,
       stand,
@@ -955,6 +922,7 @@ async function init() {
       get map(){return map},
       get later(){return later},
     };
+    for (const name of workplaces.names) Object.defineProperty(window.study, name, { enumerable: true, get: () => workplaces.get(name) });
   }
   // Without a graphics card pictures are few, and each leaves more time.
   if (viewer.software) {
@@ -994,10 +962,10 @@ async function grow() {
   const town = await houses.createLater({ viewer, city, terrain: old, when, invalidate, under: (x, y, year) => ground.top(x, y, year)?.z ?? (year ? viewer.first.height(x, y, year) : null) });
   const fleet = await fleets.createFleet({ viewer, when, invalidate, height: (x, y) => ground.top(x, y)?.z ?? terrain.height(x, y) });
   const lines = await cars.streetcars().catch((error) => console.warn("No street cars", error));
-  if (lines) tramway = riding({ ...driver, records: lines, fleet, height: tracks.bedOf(ground.plan, (x, y) => old.height(x, y)) });
-  powerhouse = tending(driver);
-  exchange = operating(driver);
-  hotel = visiting(driver);
+  const tramway = lines && workplaces.open("tramway", riding({ ...driver, records: lines, fleet, height: tracks.bedOf(ground.plan, (x, y) => old.height(x, y)) }));
+  workplaces.open("powerhouse", tending(driver));
+  workplaces.open("exchange", operating(driver));
+  workplaces.open("hotel", visiting(driver));
   later = viewer.later = earth.join(ground, town, fleet);
   footing = earth.footing;
   terrains.clear();
@@ -1009,9 +977,9 @@ async function grow() {
   spare.through(footprints(city, later.records)).then((all) => (prints ??= all));
   map?.grown();
   // A link to a car waits for its rails.
-  if (tramway && params.has("car") && !params.has("photo") && !aboard() && !sawmill.aboard) tramway.show(params.get("car"));
+  if (tramway && params.has("car") && !params.has("photo") && !workplaces.busy) tramway.show(params.get("car"));
   // So does a link to a place in the power house, the switchboard or the hotel, which came after the walk.
-  for (const house of [powerhouse, exchange, hotel]) if (house.has(params.get("station")) && !params.has("photo") && !aboard()) house.show(params.get("station"));
+  for (const house of workplaces.having(params.get("station"))) if (!params.has("photo") && !aboard()) house.show(params.get("station"));
   invalidate();
   // A link to a photograph can name a later building, whose outline has to wait for its walls.
   const site = params.has("photo") && town.site(params.get("outline"));

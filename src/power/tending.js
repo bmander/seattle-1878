@@ -1,6 +1,8 @@
 import * as T from "three";
-import { beckon, code, crewWord, gaugeRow, hands, make, panelRows } from "../machinery/hands.js";
+import { gaugeRow, hands, make, notches, panelRows, partOf } from "../machinery/hands.js";
 import { closeManual, openBook } from "../machinery/manual.js";
+import { byKey, clearPanel, crew, folding, keyboard, offers, placeRow, push, tool, wreckNote } from "../machinery/post.js";
+import { lookRound, stray } from "../machinery/seat.js";
 import { engineSteam } from "../machinery/steam.js";
 import { landing } from "../hop.js";
 import { clamp, wrap } from "../maths.js";
@@ -20,7 +22,7 @@ import { Power } from "./powerWorks.js";
 // the levers there, the panel below, and the crew, who do everything that the visitor
 // leaves alone. The way of mill/working.js. What is different: a place may see to several
 // machines of a kind, and the house has two floors.
-const { abs, max, min, sin, cos, hypot, round } = Math;
+const { abs, min, hypot, round } = Math;
 const $ = (id) => document.getElementById(id);
 // How the page offers a place to somebody who walks up to it, and what the crew says.
 const greetings = {
@@ -35,7 +37,6 @@ const greetings = {
 };
 const GONE = 1896; // the house burned, says Paul Dorpat
 const RUN = 88, SEEN = 45, BUILD = 60, CLOSE = 3, AHEAD = 300; // metres from the walls: at work, seen from inside, built, drawn in every frame, built ahead
-const STRAY = 1.2; // how far one can step from a place without leaving it
 const stands = (year = when.now) => year >= START && year < GONE;
 
 // What one sees through the open doors from far off, while nothing is drawn within.
@@ -62,7 +63,8 @@ function covers(scene) {
 export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, api }) {
   const power = new Power(), voices = powerSounds(sound), steam = engineSteam(viewer.scene), breathe = powerSteam(), dark = covers(viewer.scene);
   let model = null, at = null, controls = [], inputs = new Map(), held = new Set(), caught = new Set(), home = [0, 0];
-  let notice = null, clock = 0, tick = 0, called = 0, shown = 0, near = false, open = true, turned = 0, whole = false;
+  const calls = offers(() => clock), fold = folding();
+  let clock = 0, tick = 0, shown = 0, near = false, turned = 0, row = null, whole = false;
   let restless = 0; // seconds that the crew may still take to put everything right after a visitor
   const walk = powerFloors(pose, {
     stands,
@@ -118,7 +120,7 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
     put(spotOf(station), station.look);
     panel();
     document.querySelector("main").classList.add("aboard");
-    beckon(offer, "");
+    calls.end();
     say(greetings[station.id][1], 5);
     if (power.wrecked) mourn();
   }
@@ -141,14 +143,12 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
     held.clear();
     grips.let();
     closeManual();
-    document.querySelector("main").classList.remove("aboard");
-    $("cab").hidden = $("cabWreck").hidden = true;
-    notice = null;
-    crewWord(say, "");
+    clearPanel();
+    hush();
     api.zoom(1);
     api.forget("station");
     api.changed();
-    if (!quiet) called = clock + 1.5; // give them time to walk off before the place is offered again
+    if (!quiet) calls.wait(1.5); // give them time to walk off before the place is offered again
   }
 
   // --- The panel. ---
@@ -161,39 +161,24 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
     controls = controlsAt(at.id);
     const box = $("cab");
     box.hidden = false;
-    box.classList.toggle("folded", !open);
     const rows = panelRows(controls, { set, work, text: words });
     inputs = rows.inputs;
     const gauges = make("div", { className: "gauges" });
     readings(power, at.id).forEach((_, i) => gauges.append(gaugeRow(inputs, i, "")));
-    const places = make("div", { className: "places" });
-    stations.forEach((s, i) => {
-      const button = make("button", { onclick: () => { take(s); button.blur(); } }, make("span", { textContent: s.name }), make("kbd", { textContent: i + 1 }));
-      if (s === at) button.setAttribute("aria-current", "true");
-      inputs.set("place-" + s.id, (crew) => {
-        button.classList.toggle("yours", !crew);
-        button.title = crew ? `The ${s.crew} works here` : "You have this place";
-      });
-      places.append(button);
-    });
-    const alone = make("button", { className: "plain", title: "Take every place yourself, or give them all back", onclick: () => { workAlone(); alone.blur(); } }, make("span"), make("kbd", { textContent: "X" }));
-    inputs.set("alone", (v) => { const text = v ? "Call the crew" : "Work alone"; if (alone.firstChild.textContent !== text) alone.firstChild.textContent = text; });
-    const cold = make("button", { className: "plain", title: "Fires banked, nothing turns, no light. Start the whole house by yourself.", onclick: () => { coldStart(); cold.blur(); } }, make("span", { textContent: "Start from cold" }), make("kbd", { textContent: "N" }));
-    const fold = make("button", { className: "plain", textContent: open ? "Hide panel" : "Show panel", onclick: () => { open = !open; box.classList.toggle("folded", !open); fold.textContent = open ? "Hide panel" : "Show panel"; fold.setAttribute("aria-expanded", open); fold.blur(); } });
-    fold.setAttribute("aria-expanded", open);
+    row = placeRow({ stations, at, inputs, take, workAlone });
+    const cold = tool("Start from cold", "N", () => { coldStart(); cold.blur(); }, { className: "plain", title: "Fires banked, nothing turns, no light. Start the whole house by yourself." });
     box.replaceChildren(
       make("div", { className: "cabHead" }, make("strong", { textContent: at.name }), gauges,
-        make("div", { className: "cabTools" }, cold, alone,
-          make("button", { onclick: book }, make("span", { textContent: "Power book" }), make("kbd", { textContent: "U" })), fold,
-          make("button", { onclick: () => leave() }, make("span", { textContent: "Step away" }), make("kbd", { textContent: "E" })))),
-      make("div", { className: "cabBody" }, rows.slides, rows.switches, places));
+        make("div", { className: "cabTools" }, cold, row.alone,
+          tool("Power book", "U", book), fold.button(box),
+          tool("Step away", "E", () => leave()))),
+      make("div", { className: "cabBody" }, rows.slides, rows.switches, row.places));
     refresh();
   }
   function refresh() {
     for (const c of controls) inputs.get(c.id)?.(c.id === "crew" ? power.crew[at.id] : get(c.id) ?? 0);
     readings(power, at.id).forEach(([name, text], i) => inputs.get("read-" + i)?.(String(text), name));
-    for (const { id } of stations) inputs.get("place-" + id)(power.crew[id]);
-    inputs.get("alone")(stations.every(({ id }) => !power.crew[id]));
+    row.show(power.crew);
   }
   const book = () => {
     api.still();
@@ -291,49 +276,31 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
     api.changed();
   }
 
-  function key(e, down) {
-    if (!at) return false;
-    const k = e.key.toLowerCase(), c = controls.find((q) => q.keys.some((x) => code(x) === k));
-    // A key let go counts in any case, or what it held would run on.
-    if (!down) {
-      held.delete(k);
-      held.delete("look" + k);
-      caught.delete(k);
-      if (c?.kind === "hold") { work(c.id, false); e.preventDefault(); }
-      return true;
-    }
-    if (pose.photo || e.metaKey || e.altKey || e.ctrlKey || document.querySelector("dialog[open]")) return false;
-    if (e.target.closest?.("#settings")) return false;
-    if (e.shiftKey && k.startsWith("arrow")) { held.add("look" + k); e.preventDefault(); return true; }
-    if (c || ["w", "a", "s", "d"].includes(k) || k.startsWith("arrow")) {
-      e.preventDefault();
-      if (e.target instanceof HTMLElement && e.target.closest("#cab")) e.target.blur();
-    }
-    if (["w", "a", "s", "d"].includes(k) || c?.kind === "slide") { held.add(k); api.invalidate(); return true; }
+  const keys = keyboard({
+    pose, held, caught, work, stir: api.invalidate, free: ["escape", "0"],
+    find: (k) => byKey(controls, k),
     // Held down, an arrow runs along the dial. From machine to machine one goes step by step.
-    if (c?.kind === "dial") { if (!e.repeat || (!at.spots && (turned = !turned))) work(c.id, code(c.keys[0]) === k ? 1 : -1); return true; }
-    if (e.repeat) return true;
-    if (c) work(c.id, true);
-    else if (stations[+k - 1]) take(stations[+k - 1]);
-    else if (k === "x") workAlone();
-    else if (k === "n") coldStart();
-    else if (k === "h") $("cab").hidden = !$("cab").hidden;
-    else if (["escape", "0"].includes(k)) return false;
-    return true;
-  }
+    dial(c, way, again) { if (!again || (!at.spots && (turned = !turned))) work(c.id, way); },
+    press(k) {
+      const station = stations[+k - 1];
+      if (!station && k !== "x" && k !== "n") return;
+      if (station) take(station);
+      else if (k === "x") workAlone();
+      else coldStart();
+      return true;
+    },
+  });
+  const key = (e, down) => !!at && keys(e, down);
 
   // --- Hands on the machines themselves. ---
-  let slack = 0;
+  const turn = notches(work);
   const grips = hands({
     viewer, canvas, control, work,
     model: () => at && model && !pose.photo ? reach : null,
     pull(c, dx, dy) {
       const { id } = named(c.id);
       if (c.kind === "slide") return set(c.id, power.ctl[named(c.id).n ? c.id : keyOf(id, power.ctl)] - dy / (c.range[0] < 0 ? 130 : 190));
-      slack += dx - dy;
-      const n = Math.trunc(slack / 24);
-      if (n) work(c.id, Math.sign(n));
-      slack -= n * 24;
+      turn(c, dx, dy);
     },
     invalidate: api.invalidate, far: 3.4,
   });
@@ -341,13 +308,7 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
   const reach = { get grabs() { return model.grabs.filter((g) => control(g.name)); }, get hot() { return model.hot; } };
 
   // --- What the crew says. ---
-  function say(text, hold = 4.5) {
-    notice = text ? { text, until: clock + hold } : null;
-    word();
-  }
-  function word() {
-    crewWord(say, power.wrecked && at ? "" : notice && notice.until > clock ? notice.text : at ? alarm(power, at.id) || advice(power, at.id) || "" : "");
-  }
+  const { say, word, hush } = crew({ clock: () => clock, mute: () => power.wrecked && at, advice: () => at && (alarm(power, at.id) || advice(power, at.id)) });
   function hear() {
     for (const [type, detail] of power.take()) {
       voices.hear(type, detail);
@@ -360,33 +321,18 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
     }
   }
   function mourn() {
-    const [title, text] = wrecks[power.wrecked.what];
     const mend = () => { power.mend(); $("cabWreck").hidden = true; api.changed(); };
-    $("cabWreck").replaceChildren(make("h3", { textContent: title }), make("p", { textContent: text }),
-      make("div", { className: "choices" }, make("button", { textContent: "Mend it and go on", onclick: mend }), make("button", { className: "plain", textContent: "Step away", onclick: () => { mend(); leave(); } })));
-    $("cabWreck").hidden = false;
+    wreckNote(wrecks[power.wrecked.what], ["Mend it and go on", mend], ["Step away", () => { mend(); leave(); }]);
   }
 
   // Standing at a place: a step to either side, and looking round with the keys.
   function ride(dt) {
-    const k = (x) => +held.has(x), f = k("w") - k("s"), r = k("d") - k("a");
-    if (f || r) {
-      const d = (dt * 1.5) / max(1, hypot(f, r)), c = cos(pose.yaw), s = sin(pose.yaw), dx = d * (c * f + s * r), dy = d * (s * f - c * r);
-      for (const [x, y] of [[pose.x + dx, pose.y + dy], [pose.x + dx, pose.y], [pose.x, pose.y + dy]])
-        if (hypot(x - home[0], y - home[1]) < STRAY && terrain().clear(pose.x, pose.y, x, y)) {
-          Object.assign(pose, { x, y, z: terrain().height(x, y) });
-          break;
-        }
-      api.invalidate();
-    }
-    const turn = k("lookarrowleft") - k("lookarrowright"), nod = k("lookarrowup") - k("lookarrowdown");
-    if (turn || nod) api.rotate(pose.yaw + turn * dt * 1.5, clamp(pose.pitch + nod * dt, -1.3, 1.32));
+    if (stray({ pose, held, home, terrain: terrain() }, dt)) api.invalidate();
+    lookRound({ pose, held, rotate: api.rotate }, dt);
   }
 
   function offer(station, passing = false) {
-    if (!passing) called = clock + 8;
-    else if (clock < called) return;
-    beckon(offer, station && !at ? greetings[station.id][0] : "", () => {
+    calls.make(station && !at ? greetings[station.id][0] : "", () => {
       // Whoever comes to one of several machines wants that one.
       if (station.spots) {
         const [s, l] = inside(pose.x, pose.y), far = (p) => hypot(p[0] - s, p[1] - l);
@@ -394,7 +340,7 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
         power.ctl[powerControls[station.id][0].id] = n + 1;
       }
       take(station);
-    });
+    }, passing);
   }
   // The place one has walked up to: close by, and more or less in front.
   function closest() {
@@ -432,9 +378,7 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
     },
     // A click on a machine from the floor.
     pick(hit) {
-      let o = hit?.object;
-      while (o && o !== model?.group) o = o.parent;
-      if (!o || landing(hit, terrain())) return false;
+      if (!partOf(hit, model?.group) || landing(hit, terrain())) return false;
       const [s, l] = inside(hit.point.x, -hit.point.z), z = hit.point.y - FLOOR;
       let best = null, least = 4;
       for (const station of stations) for (const [a, b, c] of station.spots ?? [station.at]) {
@@ -453,7 +397,7 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
       dark.visible = its && !model?.group.visible;
       if (!here) {
         sounds(dt, Infinity);
-        beckon(offer, "");
+        calls.end();
         while (steam.busy) steam.update([], 0.5, viewer.camera);
         if (restless > 0) {
           power.step(dt);
@@ -473,15 +417,7 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
       let moved = false;
       shown += dt;
       if (at) {
-        for (const c of controls) {
-          if (c.kind !== "slide") continue;
-          const [up, down] = c.keys.map((k) => +(held.has(code(k)) && !caught.has(code(k)))), way = up - down;
-          if (!way) continue;
-          const was = get(c.id), v = was + way * c.rate * dt;
-          // The lever stays in the middle until the key is pressed afresh.
-          if (c.detent && was * v < 0) { set(c.id, 0); caught.add(code(c.keys[way > 0 ? 0 : 1])); }
-          else set(c.id, v);
-        }
+        push(controls, { held, caught, set, value: get }, dt);
         ride(dt);
       }
       if (lively || restless > 0) {

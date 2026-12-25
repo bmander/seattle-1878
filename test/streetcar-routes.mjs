@@ -1,40 +1,14 @@
 // The routes of the street cars on the ground of a date, for the checks of src/streetcars/.
 //   node test/streetcar-routes.mjs [year ...]    lists them with their grades and curves
-import fs from "node:fs";
-import zlib from "node:zlib";
-import * as T from "three";
-import { beacon } from "../src/beacon.js";
-import { extend } from "../src/city.js";
-import { nearRelief } from "../src/horizon.js";
-import { outland } from "../src/outland.js";
-import { decode } from "../src/scene.js";
 import { bedOf, layRoute } from "../src/streetcars/route.js";
-import { makeTerrain } from "../src/terrain.js";
-import { base } from "../src/later/ground/base.js";
-import { pack } from "../src/later/ground/bake.js";
-import { unpack } from "../src/later/ground/pack.js";
-import { plan as draw } from "../src/later/ground/plan.js";
+import { json } from "./kit/files.mjs";
+import { laterGround } from "./kit/later.mjs";
 
-const gunzip = (path) => {
-  const data = fs.readFileSync(path);
-  return new Uint8Array(data[0] === 31 ? zlib.gunzipSync(data) : data);
-};
-const read = (path) => JSON.parse(fs.readFileSync(path, "utf8"));
-export const { lines, cars } = read("data/later/streetcars.json");
-export const tracks = new Map(read("data/later/ground/carlines.json").map((r) => [r.id, r]));
+export const { lines, cars } = json("data/later/streetcars.json");
+export const tracks = new Map(json("data/later/ground/carlines.json").map((r) => [r.id, r]));
 
 let made = null;
-function ground() {
-  if (made) return made;
-  const bytes = gunzip("public/grounds.bin"), meta = JSON.parse(new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(10)))), scene = new T.Scene();
-  decode(bytes, meta, scene, new T.MeshBasicMaterial());
-  const city = JSON.parse(new TextDecoder().decode(gunzip("public/coast/index.gz")));
-  const slope = beacon(gunzip("public/distance/beacon.gz"), new T.Scene(), "").ground;
-  const outer = outland(nearRelief(gunzip("public/distance/shore.gz"), city), slope, city);
-  const town = extend(Object.assign(makeTerrain(scene.getObjectByName("land"), meta.trees), { outland: outer }), city);
-  const { records } = unpack(new Uint8Array(zlib.gunzipSync(pack("."))));
-  return (made = { town, plan: draw(records, base(town, city)) });
-}
+const ground = () => (made ??= laterGround());
 export function heightOn(year) {
   const { town, plan } = ground();
   const bed = bedOf(plan, town.height);

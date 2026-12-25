@@ -1,5 +1,5 @@
 import { clamp } from "../maths.js";
-import { Band, Ring, Source, TAU, settleAll, worklet } from "../machinery/voiceParts.js";
+import { Band, Pink, Ring, Source, TAU, settleAll, worklet } from "../machinery/voiceParts.js";
 // The voice of a cable car, sample by sample. Runs in an audio worklet, and in plain
 // Node for the tests. Every sound starts from what the machine does: the hum of the rope
 // from its strands as they run over the pulleys, the grip from the strands that slip
@@ -24,7 +24,7 @@ export class CableVoice extends Source {
     this.now = quiet();
     this.to = quiet();
     this.speed = this.metres = this.run = this.wander = this.slow = this.boom = this.crash = 0;
-    this.pink = [0, 0, 0];
+    this.pink = new Pink();
     this.phase = this.rasp = 0;
     this.wheels = wheels.map((x) => ({ x }));
     this.clear = [0, 0]; // no wheel meets a joint between these metres
@@ -65,7 +65,7 @@ export class CableVoice extends Source {
 
   // Fill four arrays with the next stretch of sound.
   render(slot, gear, levers, gong) {
-    const { rate, now, to, sounds, box, dies, roll, deck, pine, shoe } = this, n = slot.length, dt = 1 / rate, ease = 1 - exp(-n / (rate * 0.025));
+    const { rate, now, to, box, dies, roll, deck, pine, shoe } = this, n = slot.length, dt = 1 / rate, ease = 1 - exp(-n / (rate * 0.025));
     for (const key in now) now[key] += (to[key] - now[key]) * ease;
     settleAll(now);
     settleAll(this);
@@ -74,14 +74,8 @@ export class CableVoice extends Source {
     dies[0].tune(clamp(300 + buzz * 2.2, 200, 1100));
     dies[1].tune(clamp(900 + buzz * 6, 700, 2600));
     for (let i = 0; i < n; i++) {
-      this.time += dt;
-      for (let k = sounds.length - 1; k >= 0; k--)
-        if (sounds[k].at <= this.time) this.trigger(sounds.splice(k, 1)[0]);
-      const white = this.noise(), pk = this.pink;
-      pk[0] = 0.997 * pk[0] + 0.03 * white;
-      pk[1] = 0.963 * pk[1] + 0.07 * white;
-      pk[2] = 0.57 * pk[2] + 0.2 * white;
-      const pink = pk[0] + pk[1] + pk[2] + 0.06 * white;
+      this.tick(dt);
+      const white = this.noise(), pink = this.pink.run(white);
       this.wander += (white - this.wander) * dt * 60;
       this.slow += (this.wander * 14 - this.slow) * dt * 9;
       this.speed += (to.speed - this.speed) * dt * 24;

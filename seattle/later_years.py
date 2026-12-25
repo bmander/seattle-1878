@@ -16,7 +16,7 @@ a third number for the inspector. Where nothing is left for the record, years.js
 """
 from collections import defaultdict
 from functools import lru_cache
-from math import cos, hypot, sin
+from math import cos, sin
 import gzip
 import json
 import sys

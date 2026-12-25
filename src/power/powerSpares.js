@@ -1,4 +1,4 @@
-import { board, cross } from "./powerPlan.js";
+import { cross } from "./powerPlan.js";
 import { pictures } from "./powerBoard.js";
 import { about, abs, both, chance, cos, crate, hammer, make, oilCan, order, PI, sin, slab, spanner, spike, spool, stick, TAU, tin, wallW, workbench } from "./powerThings.js";
 // What the dynamo tender and the electrician keep by them: a bench against the wall of the
@@ -8,10 +8,6 @@ import { about, abs, both, chance, cos, crate, hammer, make, oilCan, order, PI, 
 const FACE = cross.smithy + 0.12, west = wallW(FACE); // west(l, out, z)
 const BENCH = { l: [-4.52, -3.32], deep: 0.44, high: 0.86 }, STAND = [3.45, 4.6];
 const DESK = { s: [55.12, 55.68], l: [2.36, 2.96], high: 1.02 }, CHAIR = [57.45, 2.72];
-export const spareSolids = [
-  [FACE, FACE + 0.48, BENCH.l[0], BENCH.l[1]], [FACE, FACE + 0.52, ...STAND],
-  [DESK.s[0] - 0.02, DESK.s[1] + 0.02, board.l[1], DESK.l[1] + 0.02], [CHAIR[0] - 0.24, CHAIR[0] + 0.24, CHAIR[1] - 0.24, CHAIR[1] + 0.24],
-];
 
 function bench() {
   const b = make(5), T0 = BENCH.high, [l0, l1] = BENCH.l, on = (l, out, z = 0) => west(l, out, T0 + z);

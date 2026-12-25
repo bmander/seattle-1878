@@ -1,5 +1,5 @@
 import { clamp } from "../maths.js";
-import { Band, Ring, Source, TAU, admit, settleAll, worklet } from "../machinery/voiceParts.js";
+import { Band, Blow, Shaft, Source, TAU, admit, settleAll, worklet } from "../machinery/voiceParts.js";
 // The voice of Yesler's mill, sample by sample. As with the locomotives, every
 // sound starts from what the machines do: the exhaust from the angle of the crank,
 // the note of a saw from the teeth that pass, the rasp from the wood it takes.
@@ -22,26 +22,6 @@ export const still = () => ({
 });
 // These are followed by the parts themselves, or have to be exact.
 const direct = new Set(["theta", "theta2", "pumpTheta", "carriage", "whistle"]);
-
-// The turning of a shaft between two messages. It is pulled gently to the true angle.
-class Shaft {
-  constructor() { this.theta = this.turns = this.aim = this.rate = 0; this.angles = new Float64Array(128); }
-  join(theta, turns) { this.theta = this.aim = theta; this.turns = this.rate = turns; }
-  tell(theta, turns) { this.aim = theta; this.rate = turns; }
-  run(n, dt) {
-    if (this.angles.length < n) this.angles = new Float64Array(n);
-    let off = (this.aim - this.theta) % TAU;
-    if (off > Math.PI) off -= TAU;
-    if (off < -Math.PI) off += TAU;
-    const chase = abs(this.rate) > 0.02 ? clamp(off, -0.6, 0.6) * 2 : 0;
-    for (let i = 0; i < n; i++) {
-      this.turns += (this.rate - this.turns) * dt * 24;
-      this.angles[i] = this.theta += (this.turns * TAU + chase) * dt;
-    }
-    this.aim += this.rate * TAU * dt * n;
-    if (abs(this.turns) < 1e-5) this.turns = 0;
-  }
-}
 
 // The exhaust of one cylinder through a long pipe over the roof: two beats a turn.
 class Exhaust extends Source {
@@ -417,37 +397,6 @@ const kinds = {
   tear: [[[95, 0.1, 1]], [500, 0.5, 0.45, 3, 0.004]],
   zing: [[[1310, 0.5, 0.35], [2230, 0.35, 0.35], [3470, 0.22, 0.25], [642, 0.3, 0.3]]],
 };
-class Blow extends Source {
-  constructor(rate, [partials, noise], seed) {
-    super(rate, seed);
-    this.ring = new Ring(rate, partials);
-    this.burst = 0;
-    this.swell = 0;
-    if (!noise) return;
-    const [f, q, decay, level, rise = 0.0015] = noise;
-    this.band = new Band(rate, f, q);
-    this.level = level;
-    this.fade = exp(-1 / (decay * rate));
-    this.rise = 1 / (rise * rate);
-  }
-  // No two blows fall alike.
-  hit(x) {
-    this.ring.left = this.ring.long;
-    for (const q of this.ring.p) q.y1 += x * q.g * (0.85 + 0.25 * this.noise());
-    if (this.band) this.burst = min(3, this.burst + x);
-  }
-  add(out, n) {
-    const { ring } = this;
-    if (ring.left) for (let i = 0; i < n; i++) out[i] += ring.run();
-    if (this.burst > 1e-4 || this.swell > 1e-4) for (let i = 0; i < n; i++) {
-      this.swell += (this.burst - this.swell) * this.rise;
-      this.burst *= this.fade;
-      out[i] += this.band.run(this.noise()) * this.swell * this.level;
-    }
-    else this.burst = this.swell = 0;
-    return ring.left > 0 || this.burst > 0;
-  }
-}
 
 // What happens at one stroke, as [kind, level, seconds later], and where it is heard.
 const blows = {

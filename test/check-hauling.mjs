@@ -13,15 +13,9 @@ import { billPages } from "../src/mill/billBook.js";
 import { footprints, lay } from "../src/mill/lumberPile.js";
 import { when } from "../src/time.js";
 import { town1878 } from "./town1878.mjs";
+import { check, finish, near } from "./kit/check.mjs";
 
-const began = performance.now(), failures = [];
-let count = 0;
-async function check(name, body) {
-  count++;
-  try { await body(); } catch (e) { failures.push([name, e]); }
-}
 const { abs, atan2, cos, hypot, max, min, PI, sin } = Math;
-const near = (a, b, far, what) => assert(abs(a - b) <= far, `${what}: ${a} is not within ${far} of ${b}`);
 const { city, town } = town1878();
 const net = streets(city.waterfront), sawn = () => { const bill = new Bill(miller); bill.lines.forEach((q) => bill.stack(q)); return bill; };
 const { origin: [ox, oy], angle } = city.waterfront, inside = (x, y) => [cos(angle) * (x - ox) + sin(angle) * (y - oy), cos(angle) * (y - oy) - sin(angle) * (x - ox)];
@@ -303,6 +297,4 @@ await check("a load needs lumber, and the last one is the last", () => {
   assert(!full.wagon.aboard && !full.wagon.model.group.visible, "and she goes with her year");
 });
 
-for (const [name, e] of failures) console.error(`\n✗ ${name}\n${e.message}\n${(e.stack ?? "").split("\n").filter((l) => /\.m?js:/.test(l)).slice(0, 4).join("\n")}`);
-console.log(`\n${count - failures.length} of ${count} checks of the hauling passed in ${((performance.now() - began) / 1000).toFixed(1)} s`);
-process.exit(failures.length ? 1 : 0);
+finish("Hauling");

@@ -28,7 +28,7 @@ import numpy as np
 from scipy.optimize import least_squares
 
 from seattle.builders.pioneer_place import world
-from seattle.fits.fit_kikisoblu import entry, project, ray, spread, tied
+from seattle.free_camera import entry, project, ray, spread, tied
 from seattle.paths import DATA, PUBLIC
 
 ARTICLE = 'https://pauldorpat.com/2011/11/19/seattle-now-then-new-land-north-of-the-columbia/'

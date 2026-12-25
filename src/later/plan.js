@@ -138,8 +138,8 @@ export function plan(r, seed = r.id) {
   };
   // The ridge of a half storey has to leave room to stand.
   const rise = r.rise ?? (half && roof === "gable" ? Math.max(rises.gable, 2.4) : rises[roof]);
-  const main = { at: [0, 0], size: [q.w, q.d], high, storeys: whole, first: low, roof, rise, ridge: r.ridge, half };
-  const wings = (r.wings ?? []).map(([u, v, w, d, n = 1, shape, ridge], i) => {
+  const main = { at: [0, 0], size: [q.w, q.d], high, storeys: whole, first: low, roof, rise, ridge: r.ridge, half, clip: roof === "gable" && r.clip ? Math.min(r.clip, rise * 0.8) : undefined };
+  const wings = (r.wings ?? []).map(([u, v, w, d, n = 1, shape, ridge, wall, over], i) => {
     const s = Math.max(1, Math.floor((n || 1) + 0.01)), up = n - s > 0.2, small = Math.min(w, d);
     // The side on which it touches the main block.
     const gaps = { back: -q.d / 2 - (v + d / 2), front: v - d / 2 - q.d / 2, right: -q.w / 2 - (u + w / 2), left: u - w / 2 - q.w / 2 };
@@ -148,8 +148,9 @@ export function plan(r, seed = r.id) {
     const kindOf = shape || (roof === "flat" && s >= whole - 1 ? "flat" : s < whole && (deep < 3.6 || s === 1 && deep < 4.6 && deep < 1.1 * (up1 === "back" || up1 === "front" ? w : d)) ? "lean" : roof === "hip" && s === whole ? "hip" : roof === "flat" ? "flat" : "gable");
     let h = Math.min(low + (s - 1) * each * big + (up ? 0.8 : 0), s < whole ? high - 0.5 : high) - (kindOf === "lean" ? 0.55 : s < whole ? 0.12 : 0) + (up && s === whole ? 0 : 0);
     if (s === whole && !up && half) h = Math.max(h, high - 0.85);
+    h = wall ?? h;
     const riseOf = kindOf === "lean" ? Math.min(deep * 0.3, s < whole ? high - h - 0.15 : 1.2) : kindOf === "flat" ? 0 : Math.min(rise || 3, small * (kindOf === "hip" ? Math.min(0.36, steep) : steep));
-    return { at: [u, v], size: [w, d], high: h, storeys: s, first: Math.min(low, h), roof: kindOf, ridge: ridge ?? (d >= w ? "in" : "across"), rise: Math.max(0.05, riseOf), up: up1, half: up, wing: i + 1 };
+    return { at: [u, v], size: [w, d], high: h, storeys: s, first: Math.min(low, h), roof: kindOf, ridge: ridge ?? (d >= w ? "in" : "across"), rise: Math.max(0.05, over ?? riseOf), up: up1, half: up, wing: i + 1 };
   });
   return { r, q, kind, rand, storeys, whole, half, low, each: each * big, high, roof, rise, main, wings, seed, party: new Set(r.party ?? []), shop: new Set(r.shop ?? []) };
 }

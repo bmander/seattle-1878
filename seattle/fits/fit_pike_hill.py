@@ -13,6 +13,7 @@ import sys
 
 import numpy as np
 from scipy.optimize import least_squares
+from seattle.free_camera import basis, pixels
 from seattle.paths import DATA
 
 SIZE = 10000, 3960
@@ -69,25 +70,14 @@ OUTLINE = [-488, 488, -488, 398, -474, 372, -466, 330, -446, 307, -417, 307, -41
 
 
 def project(p, at):
-    cx, cy, cz, yaw, tilt, roll, f = p
-    at = np.atleast_2d(at)-[cx, cy, cz]
-    ahead = np.array([np.cos(yaw)*np.cos(tilt), np.sin(yaw)*np.cos(tilt), np.sin(tilt)])
-    right = np.array([np.sin(yaw), -np.cos(yaw), 0])
-    up = np.cross(right, ahead)
-    right, up = right*np.cos(roll)+up*np.sin(roll), up*np.cos(roll)-right*np.sin(roll)
-    far = at@ahead
-    return np.c_[SIZE[0]/2+f*(at@right)/far, SIZE[1]/2-f*(at@up)/far]
+    return pixels(basis(*p[3:6]), p[6], np.divide(SIZE, 2), np.atleast_2d(at)-p[:3])
 
 
 def meet(p, x, u, v):
     """The place on the upright plane at x that a pixel shows."""
-    cx, cy, cz, yaw, tilt, roll, f = p
-    ahead = np.array([np.cos(yaw)*np.cos(tilt), np.sin(yaw)*np.cos(tilt), np.sin(tilt)])
-    right = np.array([np.sin(yaw), -np.cos(yaw), 0])
-    up = np.cross(right, ahead)
-    right, up = right*np.cos(roll)+up*np.sin(roll), up*np.cos(roll)-right*np.sin(roll)
-    ray = ahead+right*(u-SIZE[0]/2)/f-up*(v-SIZE[1]/2)/f
-    return np.array([cx, cy, cz])+ray*(x-cx)/ray[0]
+    right, up, ahead = basis(*p[3:6])
+    ray = ahead+right*(u-SIZE[0]/2)/p[6]-up*(v-SIZE[1]/2)/p[6]
+    return np.array(p[:3])+ray*(x-p[0])/ray[0]
 
 
 def misses(p):

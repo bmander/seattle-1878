@@ -11,13 +11,8 @@ import { Bill } from "../src/mill/bill.js";
 import { billPages } from "../src/mill/billBook.js";
 import { day, decimal, when } from "../src/time.js";
 import { town1878 } from "./town1878.mjs";
+import { check, finish } from "./kit/check.mjs";
 
-const began = performance.now(), failures = [];
-let count = 0;
-async function check(name, body) {
-  count++;
-  try { await body(); } catch (e) { failures.push([name, e]); }
-}
 const { abs, hypot, max, min } = Math, foot = 0.3048;
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 const sawn = (n = 99) => { const bill = new Bill(miller); bill.lines.slice(0, n).forEach((q) => bill.stack(q)); return bill; };
@@ -288,6 +283,4 @@ await check("the carpenters build, and hand over the hammer", async () => {
   assert(papers === 0);
 });
 
-for (const [name, e] of failures) console.error(`\n✗ ${name}\n${e.message}\n${(e.stack ?? "").split("\n").filter((l) => /\.m?js:/.test(l)).slice(0, 4).join("\n")}`);
-console.log(`\n${count - failures.length} of ${count} checks of the house passed in ${((performance.now() - began) / 1000).toFixed(1)} s`);
-process.exit(failures.length ? 1 : 0);
+finish("The house");

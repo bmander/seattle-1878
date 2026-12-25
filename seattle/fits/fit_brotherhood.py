@@ -2,7 +2,8 @@
 import numpy as np
 from scipy.optimize import least_squares
 from seattle.fits.fit_landmarks import Cage
-from seattle.viewfinder import photos, project, sizes
+from seattle.fits.report import misses, report
+from seattle.viewfinder import photos, sizes
 
 controls = {329:"West ridge",330:"East ridge",253:"SW sill",254:"SW eave"}
 views = "A F AC C G H"
@@ -52,9 +53,7 @@ def observations(k):
     return d
 
 def residuals(d,k):
-    f=features(d)
-    obs=observations(k)
-    return project(k,[f[key] for key in obs])-np.array(list(obs.values()))
+    return misses(k,features(d),observations(k))
 
 def fit():
     # A and F show opposite faces. The wall orientation follows Front.
@@ -75,10 +74,7 @@ def fit():
 if __name__=="__main__":
     d=fit()
     print(d)
-    for k in views.split():
-        errors=residuals(d,k)
-        print(k, np.sqrt(np.mean(np.sum(errors**2,axis=1))))
-        for key,delta in zip(observations(k),errors):print(key,delta.round(2))
+    report({k:observations(k) for k in views.split()},lambda k:residuals(d,k))
 
 def cage(run,d):
     from seattle.builders import pioneer_place as district
@@ -86,12 +82,8 @@ def cage(run,d):
     g=Cage(run,"Occidental Brotherhood Building","brotherhood",
            (*district.local(x,y),foot),-district.angle,(0,0,0),
            [length,width,eave-foot,peak-eave],"East ridge",views,checks)
-    for name,(u,v,z) in features(d).items():
-        g.add(name,u-x,v-y,z-foot)
-    for edge in ("sill","eave"):
-        g.line(*(corner+" "+edge for corner in ("NW","SW","SE","NE","NW")))
-    for corner in ("NW","SW","SE","NE"):
-        g.line(corner+" sill",corner+" eave")
+    g.place(features(d),x,y,foot)
+    g.box()
     g.line("NW eave","West ridge","SW eave")
     g.line("South rake","East ridge","North rake")
     g.line("West ridge","East ridge")
@@ -101,8 +93,6 @@ def cage(run,d):
     g.line("E1","E2","E3")
     g.line("Lintel","Threshold")
     g.line("Upper side door","Landing")
-    for letter,marks in picks.items():
-        for name,xy in marks.items():
-            g.pick(letter,name,*xy)
+    g.mark(picks)
     g.survey(controls,views)
     return g.spec

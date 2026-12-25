@@ -9,7 +9,7 @@ is a field of lifts. It is zero along x = -71, where the university lot begins.
 
 moves the ground, walls, steps, plants and house of an unmoved grounds.bin and
 writes public/grounds.bin. The lifts go into its header, where src/terrain.js
-reads them. town.py calls ground() for the same surface. To change the heights,
+reads them. ground.py takes the same surface from load(). To change the heights,
 edit grades.json and run this again on the unmoved file, which git keeps:
 
     git show e292801:public/grounds.bin > OLD.bin

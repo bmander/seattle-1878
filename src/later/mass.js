@@ -7,7 +7,8 @@
 // cross, pyramid, monitor, sawtooth, barrel, cone, none. ridge is "in" (gable to the
 // front) or "across", else it follows the longer side. Also over (eaves), skin (roofing),
 // trim, parapet (metres above a flat roof), up (for a lean roof the side where it is
-// high), flush (a side without an overhang), deck (share of a hip that is cut off flat), verge ("fringe" for a carved one).
+// high), flush (a side without an overhang), deck (share of a hip that is cut off flat), verge ("fringe" for a carved one),
+// clip (metres cut off the tops of the gables, where the roof slopes back).
 import { Kit, corners } from "./build.js";
 
 export const SIDES = ["front", "right", "back", "left"];
@@ -29,7 +30,12 @@ export function roofAt(m, u, v) {
   const w = m.r - m.l, d = m.b - m.f, x = (u - m.l) / w, y = (v - m.f) / d;
   const across = 1 - Math.abs(2 * x - 1), along = 1 - Math.abs(2 * y - 1);
   switch (m.roof) {
-    case "gable": case "monitor": return m.high + m.rise * Math.max(0, m.ridge === "in" ? across : along);
+    case "gable": case "monitor": {
+      const up = m.rise * Math.max(0, m.ridge === "in" ? across : along);
+      if (!m.clip) return m.high + up;
+      const run = m.ridge === "in" ? Math.min(v - m.f, m.b - v) : Math.min(u - m.l, m.r - u), pitch = m.rise / ((m.ridge === "in" ? w : d) / 2);
+      return m.high + Math.min(up, m.rise - m.clip + Math.max(0, run) * pitch);
+    }
     case "cross": return m.high + m.rise * Math.max(0, across, along);
     case "hip": case "pyramid": {
       const half = Math.min(w, d) / 2, e = Math.min(u - m.l, m.r - u, v - m.f, m.b - v);
@@ -44,6 +50,10 @@ export function roofAt(m, u, v) {
 // The upper line of one wall, as [x, y] from left to right for somebody who faces it.
 function crest(m, side, wide) {
   const end = m.ridge === "in" ? ["front", "back"] : ["left", "right"], par = m.parapet ?? 0;
+  if (m.roof === "gable" && m.clip && end.includes(side)) {
+    const part = m.clip / m.rise, top = m.high + m.rise - m.clip;
+    return [[0, m.high], [(wide / 2) * (1 - part), top], [(wide / 2) * (1 + part), top], [wide, m.high]];
+  }
   if ((m.roof === "gable" || m.roof === "monitor") && end.includes(side) || m.roof === "cross")
     return [[0, m.high], [wide / 2, m.high + m.rise], [wide, m.high]];
   if (m.roof === "barrel" && end.includes(side))
@@ -114,7 +124,7 @@ function wallOf(kit, s, f) {
   top.push([0, y(x0)]);
   if (base > 0 && top.every((p) => p[1] <= base + 0.05)) return;
   const whole = x0 === 0 && x1 === wide;
-  const gable = whole && line.length === 3 ? line[1][1] - high : 0;
+  const gable = whole && (line.length === 3 || (m.roof === "gable" && m.clip && line.length === 4)) ? line[1][1] - high : 0;
   if (!whole && f.attic) f = { ...f, attic: 0 };
   if (base > 0) {
     const n = f.storeys, each = n > 1 ? (high - f.first) / (n - 1) : high;
@@ -149,7 +159,7 @@ function roofOf(kit, m, masses, alone) {
       while (e < far && o.roof !== "flat" && roofAt(o, ...at(e + 0.02)) < z + rise - 0.02) e += 0.2;
       ends.push(Math.min(e, Math.max(0, far)));
     }
-    kit.gable(rect, z, rise, { along, over, ends, skin, trim, verge: m.verge });
+    kit.gable(rect, z, rise, { along, over, ends, skin, trim, verge: m.clip ? undefined : m.verge, clip: m.clip });
     if (m.roof === "monitor") {
       // A strip along the ridge is raised on a row of windows.
       const w = run ? m.r - m.l : m.b - m.f, share = 0.3, lift = z + rise * (1 - share), h = Math.max(1.2, rise * 0.5) + rise * share;

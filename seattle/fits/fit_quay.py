@@ -17,6 +17,7 @@ import numpy as np
 
 from seattle import houses
 from seattle.cameras import Camera
+from seattle.free_camera import basis, pixels
 
 PRINTS = {
     'no1': [[.450934141, 4.28372648e-4, 1.47760575], [-3.49544974e-3, .459480427, -12.1534525], [-5.74248242e-6, -3.47607821e-6, 1]],
@@ -72,13 +73,7 @@ def trinity():
     from scipy.optimize import least_squares
     size = np.array([1200, 827])
     def project(q, points):
-        x, y, z, a, tilt, roll, f = q
-        ahead = np.array([np.cos(tilt)*np.cos(a), np.cos(tilt)*np.sin(a), np.sin(tilt)])
-        right = np.array([np.sin(a), -np.cos(a), 0])
-        up = np.cross(right, ahead)
-        right, up = right*np.cos(roll)+up*np.sin(roll), up*np.cos(roll)-right*np.sin(roll)
-        d = np.asarray(points, float)-[x, y, z]
-        return size/2+np.exp(f)*np.c_[d@right, -d@up]/(d@ahead)[:, None]
+        return pixels(basis(*q[3:6]), np.exp(q[6]), size/2, np.asarray(points, float)-q[:3])
     def church(w, deep, eave, ridge, out):
         return {'fl': (0, 0, 0), 'fr': (w, 0, 0), 'br': (w, deep, 0), 'er': (w+.3, -out, eave), 'el': (-.3, -out, eave), 'ebr': (w+.3, deep+out, eave),
                 'rf': (w/2, -out, ridge), 'rb': (w/2, deep+out, ridge)}

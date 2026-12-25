@@ -23,6 +23,8 @@ import sys
 import numpy as np
 from scipy.optimize import least_squares
 
+from seattle.free_camera import basis, pixels
+
 SIZE = {'5227': (1400, 920), '5226': (768, 412), 'shore': (769, 349)}
 # Expected error of a pick, in pixels.
 LOOSE = {'5227': 2.5, '5226': 1.5, 'shore': .4}
@@ -119,24 +121,14 @@ FAR = {'5227': [((300, 150), -.345, None), ((620, 156), -.33, None), ((925, 162)
 LOW_SHORE = [((-814, 1588, -54), 196.7), ((-679, 1055, -54), 196.7), ((-605, 848, -54), 196.8), ((-555, 717, -54), 196.8), ((-534, 628, -54), 195.7)]
 
 
-def basis(q):
-    a, t, r = q[3:6]
-    ahead = np.array([cos(t)*cos(a), cos(t)*sin(a), sin(t)])
-    right = np.array([sin(a), -cos(a), 0])
-    up = np.cross(right, ahead)
-    return right*cos(r)+up*sin(r), up*cos(r)-right*sin(r), ahead
-
-
 def project(q, points, size):
-    right, up, ahead = basis(q)
-    d = np.asarray(points, float)-q[:3]
-    depth = np.maximum(d@ahead, 1)
-    return np.c_[size[0]/2+np.exp(q[6])*(d@right)/depth, size[1]/2-np.exp(q[6])*(d@up)/depth]
+    turn, d = basis(*q[3:6]), np.asarray(points, float)-q[:3]
+    return pixels(turn, np.exp(q[6]), np.divide(size, 2), d, np.maximum(d@turn[2], 1))
 
 
 def sight(q, pixel, size):
     """Azimuth and elevation of a pixel, in degrees."""
-    right, up, ahead = basis(q)
+    right, up, ahead = basis(*q[3:6])
     d = ahead+right*(pixel[0]-size[0]/2)/np.exp(q[6])-up*(pixel[1]-size[1]/2)/np.exp(q[6])
     return np.degrees(np.arctan2(d[1], d[0])), np.degrees(np.arctan2(d[2], np.hypot(*d[:2])))
 

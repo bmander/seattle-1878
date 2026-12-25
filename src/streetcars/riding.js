@@ -1,7 +1,8 @@
 import * as T from "three";
-import { beckon, code, crewWord, gaugeRow, hands, make, panelRows } from "../machinery/hands.js";
+import { gaugeRow, hands, make, panelRows } from "../machinery/hands.js";
 import { closeManual, openBook } from "../machinery/manual.js";
-import { floorAt, shift, stepDown } from "../machinery/seat.js";
+import { byKey, clearPanel, crew, folding, keyboard, offers, push, tool, wreckNote } from "../machinery/post.js";
+import { floorAt, lookRound, shift, stepDown } from "../machinery/seat.js";
 import { clamp, wrap } from "../maths.js";
 import { when } from "../time.js";
 import { builds } from "./builds.js";
@@ -21,7 +22,8 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
   const town = cars({ scene: viewer.scene, records, height, fleet }), { traffic } = town;
   const voices = Object.fromEntries(Object.entries(builds).map(([kind, { sounds }]) => [kind, sounds(sound)]));
   let aboard = null, controls = [], inputs = new Map(), held = new Set(), look = 0, looks = 1, seat = [0, 0];
-  let notice = null, clock = 0, tick = 0, called = 0, open = true, fresh = 0, near = { car: null, far: Infinity };
+  const calls = offers(() => clock, true), fold = folding();
+  let clock = 0, tick = 0, fresh = 0, near = { car: null, far: Infinity };
   const parts = () => machines[aboard.spec.kind];
   // The engines of 1878 have asked first who stands in the way of somebody on foot.
   const { vehicles } = viewer.terrain;
@@ -51,7 +53,7 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     api.zoom(0.78);
     panel();
     document.querySelector("main").classList.add("aboard");
-    beckon(offer, "");
+    calls.end();
     fresh = clock + 1;
     if (car.machine.wrecked) mourn();
     else say("The levers are yours. The rule book hangs beside you. (U)", 6);
@@ -71,11 +73,9 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     grips.let();
     closeManual();
     viewer.headlight(null);
-    document.querySelector("main").classList.remove("aboard");
+    clearPanel();
     $("cab").classList.remove("tram");
-    $("cab").hidden = $("cabWreck").hidden = true;
-    crewWord(say, "");
-    notice = null;
+    hush();
     api.zoom(1);
     api.forget("car");
     api.changed();
@@ -107,17 +107,13 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     inputs = rows.inputs;
     box.hidden = false;
     box.classList.add("tram");
-    box.classList.toggle("folded", !open);
     const key = (id) => controls.find((c) => c.id === id)?.keys[0] ?? "";
-    const fold = make("button", { className: "plain", onclick: () => { open = !open; label(); fold.blur(); } });
-    const label = () => { box.classList.toggle("folded", !open); fold.textContent = open ? "Hide panel" : "Show panel"; fold.setAttribute("aria-expanded", open); };
-    label();
     box.replaceChildren(
       make("div", { className: "cabHead" }, make("strong", { textContent: spec.name }),
         make("div", { className: "gauges" }, ...m.gauges().map(([id, name]) => gaugeRow(inputs, id, name))),
         make("div", { className: "cabTools" },
-          make("button", { onclick: () => book() }, make("span", { textContent: "Manual" }), make("kbd", { textContent: key("manual") })), fold,
-          make("button", { onclick: climbDown }, make("span", { textContent: "Step down" }), make("kbd", { textContent: key("leave") })))),
+          tool("Manual", key("manual"), () => book()), fold.button(box),
+          tool("Step down", key("leave"), climbDown))),
       make("div", { className: "cabBody" }, rows.slides, rows.switches));
     refresh();
   }
@@ -165,31 +161,8 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     else if (c.kind === "switch") m.ctl[id] = typeof m.ctl[id] === "number" ? +!m.ctl[id] : !m.ctl[id];
     else if (c.kind === "press") m.ctl[id] = typeof m.ctl[id] === "number" ? 1 : true;
   }
-  function key(e, down) {
-    if (!aboard) return false;
-    const k = e.key.toLowerCase(), c = controls.find((q) => q.keys.some((x) => code(x) === k));
-    // A key let go counts in any case, or what it held would run on.
-    if (!down) {
-      held.delete(k);
-      held.delete("look" + k);
-      if (c?.kind === "hold") { work(c.id, false); e.preventDefault(); }
-      return true;
-    }
-    if (pose.photo || e.metaKey || e.altKey || e.ctrlKey || document.querySelector("dialog[open]")) return false;
-    if (e.target.closest?.("#settings")) return false;
-    if (e.shiftKey && k.startsWith("arrow")) { held.add("look" + k); e.preventDefault(); return true; }
-    const walk = ["w", "a", "s", "d"].includes(k);
-    if (c || walk) {
-      e.preventDefault();
-      if (e.target instanceof HTMLElement && e.target.closest("#cab")) e.target.blur();
-    }
-    if (walk || c?.kind === "slide") { held.add(k); stir(); return true; }
-    if (e.repeat) return true;
-    if (c) work(c.id, true);
-    else if (k === "h") $("cab").hidden = !$("cab").hidden;
-    else if (["escape", "f", "0"].includes(k)) return false;
-    return true;
-  }
+  const keys = keyboard({ pose, held, work, stir, find: (k) => byKey(controls, k), free: ["escape", "f", "0"] });
+  const key = (e, down) => !!aboard && keys(e, down);
   const grips = hands({
     viewer, canvas, control, work,
     model: () => (aboard?.model && !pose.photo ? aboard.model : null),
@@ -199,13 +172,7 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
   });
 
   // --- What the crew says. ---
-  function say(text, hold = 4.5) {
-    notice = text ? { text, until: clock + hold } : null;
-    word();
-  }
-  function word() {
-    crewWord(say, notice && notice.until > clock ? notice.text : aboard ? warning() || aboard.machine.advice() : "");
-  }
+  const { say, word, hush } = crew({ clock: () => clock, advice: () => aboard && (warning() || aboard.machine.advice()) });
   // What the crew sees on the road that the machine knows nothing of.
   function warning() {
     const { machine: m } = aboard, met = !m.wrecked && traffic.warn(aboard);
@@ -226,7 +193,7 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     }
   }
   function mourn() {
-    const car = aboard, [title, text] = parts().wrecks[car.machine.wrecked];
+    const car = aboard;
     const again = () => {
       traffic.restart(car);
       for (const other of town.list) if (other.model && other.machine) town.put(other, clock, 1);
@@ -235,9 +202,7 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
       stir();
       api.changed();
     };
-    $("cabWreck").replaceChildren(make("h3", { textContent: title }), make("p", { textContent: text }),
-      make("div", { className: "choices" }, make("button", { textContent: "Begin again", onclick: again }), make("button", { className: "plain", textContent: "Step down", onclick: () => { car.machine.v = 0; leave(); } })));
-    $("cabWreck").hidden = false;
+    wreckNote(parts().wrecks[car.machine.wrecked], ["Begin again", again], ["Step down", () => { car.machine.v = 0; leave(); }]);
   }
 
   // --- The seat. The eye rides with the car, and turns with it. ---
@@ -253,8 +218,7 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     pose.yaw += wrap(yaw - look);
     look = yaw;
     seat = shift(seat, held, pose.yaw - yaw, dt, cab);
-    const k = (x) => +held.has("lookarrow" + x), turn = k("left") - k("right"), nod = k("up") - k("down");
-    if (turn || nod) api.rotate(pose.yaw + turn * dt * 1.5, clamp(pose.pitch + nod * dt, -1.3, 1.32));
+    lookRound({ pose, held, rotate: api.rotate }, dt);
     // A car on a short base nods over its rail joints.
     const rough = reducedMotion.matches ? 0 : min(1, abs(m.v) / 6), t = m.s;
     eye.set(seat[0], floorAt(cab, seat[0]) + 1.67 + rough * (0.005 * sin(t * 1.03) + 0.003 * sin(t * 2.7)), -seat[1] + rough * 0.009 * sin(t * 0.61));
@@ -272,9 +236,7 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
   }
 
   function offer(car, passing = false) {
-    if (!passing) called = clock + 8;
-    else if (!car && clock < called) return;
-    beckon(offer, !car || aboard ? "" : `Board the ${car.spec.name}`, () => board(car));
+    calls.make(!car || aboard ? "" : `Board the ${car.spec.name}`, () => board(car), passing);
   }
   // Before a new date is drawn. Whoever rides a car that is no longer there steps down.
   function redate(year) {
@@ -310,13 +272,7 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
       clock += dt;
       let moved = town.date(when.now, pose.x, pose.y, pose.zoom);
       if (pose.photo || document.querySelector("dialog[open]")) { sounds(dt); return moved; }
-      if (aboard) {
-        for (const c of controls) {
-          if (c.kind !== "slide") continue;
-          const [up, down] = c.keys.map((k) => +held.has(code(k))), way = c.keys[0] === "←" ? down - up : up - down;
-          if (way) set(c.id, aboard.machine.ctl[c.id] + way * c.rate * dt);
-        }
-      }
+      if (aboard) push(controls, { held, set, value: (id) => aboard.machine.ctl[id] }, dt);
       traffic.walker = aboard ? null : [pose.x, pose.y, pose.z];
       if (town.step(dt, clock, pose.zoom)) moved = true;
       near = town.nearest(pose.x, pose.y);

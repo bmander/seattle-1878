@@ -1,29 +1,22 @@
 // The pieces in which the town is drawn hold all that can be seen, and nothing else does.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
 import * as T from "three";
 import { culled, split, squares } from "../src/chunks.js";
 import { prepareMethodist } from "../src/city.js";
 import { randomSeries } from "../src/evening.js";
 import { felling, lives } from "../src/lives.js";
 import { GABLES, LOWER, prepareMill } from "../src/mill.js";
-import { decode } from "../src/scene.js";
 import { FIRE, WALK, when } from "../src/time.js";
 import { clearing, dig, lift, TRENCH } from "../src/clearing.js";
 import { hiding } from "../src/hidden.js";
 import { living } from "../src/later/ground/living.js";
 import { sift } from "../src/sift.js";
+import { json, meshes } from "./kit/files.mjs";
 
-const read = (file) => {
-  const raw = readFileSync("public/" + file);
-  return new Uint8Array(raw[0] === 31 ? gunzipSync(raw) : raw);
-};
-const city = JSON.parse(new TextDecoder().decode(read("coast/index.gz")));
+const city = json("public/coast/index.gz");
 lives.load(city);
 felling.load(city);
-const data = read("coast/base.bin"), scene = new T.Scene(), town = new T.Group();
-decode(data, JSON.parse(new TextDecoder().decode(data.subarray(0, data.indexOf(10)))), town, new T.MeshBasicMaterial());
+const scene = new T.Scene(), [town] = meshes("public/coast/base.bin");
 scene.add(town);
 const base = town.getObjectByName("base"), { geometry } = base, { position, owner } = geometry.attributes;
 const mill = prepareMill(town, city.place);

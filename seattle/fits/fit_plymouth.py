@@ -90,8 +90,7 @@ def cage(run, tip, dimensions, floor):
     g = Cage(run, 'Plymouth Church', 'plymouth', (*district.local(*tip[:2]),tip[2]),
              -district.angle, (cx,cy,-floor), (east-west,north-south,floor-eave,eave-ridge),
              'Tip', 'V F AC G Z', 'AC G Z')
-    for name,xyz in features(dimensions).items():
-        g.add(name,*xyz)
+    g.place(features(dimensions))
     for end,x in [('West',west),('East',east)]:
         for side,y in [('N',north),('S',south)]:
             k = side+end[0]
@@ -118,8 +117,6 @@ def cage(run, tip, dimensions, floor):
         g.line(label+' glass head',label+' glass sill')
     nx,ny,w,d = plan[2]
     g.add('North cap',nx-w/2-cap_overhang,ny,-ridge-cap_drop+cap_thickness)
-    for l,obs in picks.items():
-        for name,xy in obs.items():
-            g.pick(l,name,*xy)
+    g.mark(picks)
     g.survey({315:'Tip'}, 'F V AC G')
     return g.spec
