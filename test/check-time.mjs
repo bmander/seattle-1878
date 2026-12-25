@@ -149,8 +149,9 @@ for (const site of inventory) {
 assert.ok(!/view|photo/.test(lifeGLSL));
 // What is measured in a photograph stands on its date. In these the point belongs to another
 // building, as the register says: the first Brown Church, a roof on Cherry and the later mill.
-// I shows the grocery after its stair was gone, which is LE0015 on the same walls.
-const others = new Set(["S001 AZ", "S001 BA", "S216 R", "S380 AC", "S095 I"]);
+// I shows the grocery after its stair was gone, which is LE0015 on the same walls. U has only
+// the west peak of S165, which is that of YT0187 too, the same house made longer.
+const others = new Set(["S165 U", "S001 AZ", "S001 BA", "S216 R", "S380 AC", "S095 I"]);
 for (const site of sites.values())
   for (const letter of site.life ? Object.keys(site.matches ?? {}) : [])
     assert.equal(lives.alive(lives.number(site.id), map.cameras[letter].best), !others.has(site.id + " " + letter), `${site.id} in ${letter}`);
