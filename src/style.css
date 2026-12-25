@@ -1405,6 +1405,20 @@ main.photo #activeFits{display:none}
   #spotTitle {margin-top:2px;font-size:24px}
 }
 
+/* The weather of the hour, below the compass and the name of the place. */
+#weather {
+  display:flex;align-items:center;gap:7px;width:max-content;margin-top:11px;padding:4px 12px 4px 9px;
+  background:var(--pan);border:1px solid var(--border);border-radius:17px;pointer-events:auto;cursor:default;
+}
+#weather[hidden] {display:none}
+#weather svg {width:20px;height:20px;flex:none;color:var(--gold);stroke-width:1.6}
+#weather b {font:16px/1.4 display,Georgia;font-variant-numeric:tabular-nums}
+#weather + #walkZoom {margin-top:8px}
+/* In the bird’s-eye view it stands below the title of the picture. */
+.overlooking #weather {position:fixed;left:3.3%;top:140px;margin:0}
+@media(max-width:710px),(max-height:520px) {#weather {margin-top:9px;padding:2px 10px 2px 7px}}
+@media(max-width:710px) {.overlooking #weather {top:148px}}
+
 /* Settings open over the view, below the button that holds them. */
 #settingsButton[aria-expanded=true] {color:var(--gold);border-color:var(--gold)}
 #settings {
@@ -1492,7 +1506,7 @@ main:not(.overlooking) :is(#sheet, #sheetInk, #overlook) {
 .dated .hud {
   z-index: 1;
 }
-.dated :is(#timeline, #hours) {
+.dated :is(#timeline, #hours, #weather) {
   visibility: visible;
   animation: pinIn 0.6s both;
 }

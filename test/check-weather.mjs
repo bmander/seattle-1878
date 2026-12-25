@@ -1,0 +1,86 @@
+// The weather of every hour: its file, what is known of some days, and the words for it.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import { daylight, light, skyOf } from "../src/daylight.js";
+import { FIRST, HOUR, LAST, WALK, YEAR, dayOf, when } from "../src/time.js";
+import { fair, inWords, source, weather, weatherAt } from "../src/weather.js";
+import { reading } from "../src/weatherGlass.js";
+
+const day = (y, m, d) => (Date.UTC(y, m - 1, d) - Date.UTC(1859, 0, 1)) / 864e5;
+// Without its file the sky stays clear, and there is nothing to read off.
+assert.ok(fair(weatherAt(5000)) && reading(5000) === null);
+
+const file = gunzipSync(readFileSync(new URL("../public/distance/weather.gz", import.meta.url))), days = file.length / 48;
+assert.ok(Number.isInteger(days) && days >= Math.ceil((LAST - FIRST) * YEAR));
+// Rain of six kinds, snow only where something falls, and fog.
+assert.ok(file.subarray(24 * days).every((c) => c < 32 && (c & 7) < 6 && (!(c & 8) || c & 7)));
+weather(file);
+
+let snow = 0, rain = 0, hours = 0;
+const warmth = Array(12).fill(0).map(() => []);
+for (let at = 0; at < days; at += 1 / 6) {
+  const w = weatherAt(at), text = `Day ${at}`;
+  for (const k of ["cloud", "rain", "snow", "fog", "wet", "lies"]) assert.ok(w[k] >= 0 && w[k] <= 1, `${text}, ${k} ${w[k]}`);
+  assert.ok(w.warm > -20 && w.warm < 39, `${text}, ${w.warm} °C`);
+  // Snow does not fall into warm air.
+  if (w.snow > 0.9) assert.ok(w.warm < 4, `${text}, snow at ${w.warm} °C`);
+  hours++;
+  rain += w.rain > 0.04;
+  snow += w.rain > 0.04 && w.snow > 0.5;
+  warmth[new Date(Date.UTC(1859, 0, 1) + at * 864e5).getUTCMonth()].push(w.warm);
+}
+assert.ok(rain / hours > 0.1 && rain / hours < 0.25 && snow / hours > 0.001 && snow / hours < 0.02, `Rain in ${rain / hours} and snow in ${snow / hours} of the hours`);
+const mean = warmth.map((list) => list.reduce((a, b) => a + b) / list.length);
+assert.ok(mean[0] > 1 && mean[0] < 6 && mean[6] > 15 && mean[6] < 20, `January ${mean[0]} °C and July ${mean[6]} °C`);
+// Nothing jumps, least of all at midnight.
+for (let at = 1; at < days - 1; at++) assert.ok(Math.abs(weatherAt(at + 0.02).warm - weatherAt(at - 0.02).warm) < 2.5, `Midnight before day ${at}`);
+
+// The big snow of January 1880, the dry day of the Great Fire and the cold January of 1862.
+const most = (from, to, what) => { let v = -99; for (let at = from; at < to; at += 1 / 24) v = Math.max(v, what(weatherAt(at))); return v; };
+assert.ok(most(day(1880, 1, 6), day(1880, 1, 13), (w) => w.lies) > 0.8);
+assert.ok(most(day(1889, 6, 6), day(1889, 6, 7), (w) => w.rain) === 0 && most(day(1889, 6, 6), day(1889, 6, 7), (w) => w.warm) > 18);
+let frost = 0;
+for (let d = day(1862, 1, 1); d < day(1862, 2, 1); d += 1 / 8) frost += weatherAt(d).warm / 248;
+assert.ok(frost < mean[0] - 1.5, `January 1862 at ${frost} °C, others at ${mean[0]}`);
+assert.match(source(day(1878, 5, 1)), /Olympia/);
+assert.match(source(day(1874, 5, 1)), /Esquimalt/);
+assert.match(source(day(1865, 5, 1)), /barometer/);
+
+// The evening of the walk had gaps in its clouds as it was painted, and it was dry until night.
+const walk = dayOf(WALK) + HOUR / 24;
+for (let h = -1; h <= 1; h += 0.25) assert.ok(fair(weatherAt(walk + h / 24)), `The walk ${h} hours later`);
+const settled = (at) => { when.to(at); for (let i = 0; i < 2000 && daylight.step(1 / 60); i++); };
+settled(walk);
+assert.equal(light.other.value, 0);
+// On another date the evening is still only under a fair sky.
+let shut = Math.floor(day(1878, 12, 1)) + HOUR / 24;
+while (weatherAt(shut).rain < 0.4) shut++;
+settled(shut);
+assert.ok(light.other.value === 1 && light.falling.value > 0.35 && light.deck.value > 0 && light.murk.value > 0);
+daylight.step(1 / 60, true);
+assert.ok(light.other.value === 0 && !light.falling.value && !light.murk.value, "A photograph is compared without rain");
+
+// Under a closed sky the light is duller and has no sun in it, and it is still day.
+const sum = (c) => c[0] + c[1] + c[2];
+let clear, dull;
+for (let d = Math.floor(day(1880, 6, 1)); !(clear && dull); d++) {
+  const { cloud, rain, fog } = weatherAt(d + 0.5);
+  if (cloud < 0.1) clear ??= skyOf(d + 0.5);
+  if (cloud === 1 && !rain && !fog) dull ??= skyOf(d + 0.5);
+}
+assert.ok(sum(dull.beam) < 0.03 * sum(clear.beam) && dull.stars === 0 && dull.deck === 1 && !clear.deck);
+assert.ok(sum(dull.low) > 1.2 && sum(dull.low) < sum(clear.low) && Math.max(...dull.high) - Math.min(...dull.high) < 0.1);
+// A leap of years reaches its weather within a second.
+settled(day(1889, 6, 6) + 0.5);
+when.to(shut);
+let frames = 0;
+while (daylight.step(1 / 60) && light.falling.value < 0.35) frames++;
+assert.ok(frames < 75, `${frames} frames until it rains`);
+
+const said = (w) => inWords({ cloud: 1, rain: 0, snow: 0, fog: 0, ...w });
+assert.deepEqual([{ cloud: 0 }, { cloud: 0.3 }, { cloud: 0.5 }, { cloud: 0.8 }, {}, { fog: 1 }, { rain: 0.1 }, { rain: 0.5 }, { rain: 0.7 }, { rain: 1 }, { rain: 0.5, snow: 1 }, { rain: 1, snow: 1 }].map(said),
+  ["Clear", "Fair", "Partly cloudy", "Cloudy", "Overcast", "Fog", "Drizzle", "Light rain", "Rain", "Heavy rain", "Light snow", "Heavy snow"]);
+const { fahrenheit, celsius } = reading(day(1889, 6, 6) + 0.6);
+assert.ok(Math.abs(fahrenheit - 32 - celsius * 1.8) <= 1.4);
+console.log(`${days} days of weather, rain in ${(100 * rain / hours).toFixed(0)}% of the hours and snow in ${(100 * snow / hours).toFixed(1)}%`);

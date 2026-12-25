@@ -45,9 +45,10 @@ float sunlitAt(vec3 p,vec3 n){
 }
 `;
 
-const NEAR = 48, FAR = 460, ALOFT = 1700;
+const NEAR = 48, FAR = 460, ALOFT = 1700, ROOF = 18;
 // scene is the pass of the town. A material with a long shader names a short one that stands
 // in for it here, as its shade. light has the way and the strength of the sun.
+// The same drawing from straight above tells the rain where a roof is, see rainfall.js.
 export function caster(scene, light, software) {
   const make = (size) => {
     const map = new T.WebGLRenderTarget(size, size, { generateMipmaps: false, format: T.RedFormat });
@@ -61,7 +62,7 @@ export function caster(scene, light, software) {
   pass.children = list;
   pass.matrixWorldAutoUpdate = false;
   const at = new T.Vector3(), first = (m) => (Array.isArray(m.material) ? m.material[0] : m.material);
-  function draw(renderer, m, radius, depth, centre, way, to) {
+  function draw(renderer, m, radius, depth, centre, way, into) {
     const { eye } = m;
     m.centre.copy(centre);
     m.way.copy(way);
@@ -80,7 +81,7 @@ export function caster(scene, light, software) {
     eye.translateX(at.x % step).translateY(at.y % step);
     eye.updateProjectionMatrix();
     eye.updateMatrixWorld();
-    uniforms[to].value.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse).premultiply(bias);
+    into.value.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse).premultiply(bias);
     // The town chooses its pieces anew for this eye, and again for the next picture.
     scene.onBeforeRender(renderer, scene, eye);
     scene.traverseVisible((mesh) => {
@@ -99,7 +100,7 @@ export function caster(scene, light, software) {
   }
   // Before a picture. version changes with the town. moving: more pictures follow at once.
   // live: engines and cars are at work.
-  return function update(renderer, eye, version, { moving = false, live = false } = {}) {
+  function update(renderer, eye, version, { moving = false, live = false } = {}) {
     const beam = light.beamLight.value, way = light.beamWay.value;
     uniforms.casting.value = 0;
     if (off("shade") || Math.max(beam.x, beam.y, beam.z) < 0.004) return;
@@ -113,7 +114,7 @@ export function caster(scene, light, software) {
     const loose = moving && count % 3;
     if (far.radius !== radius || (!loose && (far.key !== version || turned(far) > (moving ? 0.004 : 0.0012))) || far.centre.distanceTo(eye.position) > 0.16 * radius) {
       far.key = version;
-      draw(renderer, far, radius, 1.5 * radius, eye.position, way, "toFar");
+      draw(renderer, far, radius, 1.5 * radius, eye.position, way, uniforms.toFar);
     }
     // High over the town nothing lies within the fine map. Then every place is outside of
     // it, and the map of nothing stands in for it.
@@ -122,7 +123,7 @@ export function caster(scene, light, software) {
       uniforms.toNear.value.set(0, 0, 0, 9, 0, 0, 0, 9, 0, 0, 0, 9, 0, 0, 0, 1);
     } else if (live || near.key !== version || turned(near) > 0.0012 || near.centre.distanceTo(eye.position) > 0.2 * NEAR) {
       near.key = version;
-      draw(renderer, near, NEAR, 260, eye.position, way, "toNear");
+      draw(renderer, near, NEAR, 260, eye.position, way, uniforms.toNear);
     }
     renderer.autoClear = autoClear;
     renderer.setRenderTarget(surface);
@@ -130,5 +131,20 @@ export function caster(scene, light, software) {
     uniforms.shadeFar.value = far.map.depthTexture;
     uniforms.shadeSize.value.set((2 * NEAR) / near.size, (2 * radius) / far.size, 1 / near.size, 1 / far.size);
     uniforms.casting.value = 1;
-  };
+  }
+  // What lies over the head of the walker, as long as it rains.
+  const roof = { map: { value: none }, into: { value: new T.Matrix4() } }, above = new T.Vector3(0, 1, 0);
+  let lid = null;
+  function overhead(renderer, eye, version) {
+    lid ??= make(512);
+    if (lid.key === version && lid.centre.distanceTo(eye.position) < 3) return;
+    lid.key = version;
+    const surface = renderer.getRenderTarget(), { autoClear } = renderer;
+    renderer.autoClear = false;
+    draw(renderer, lid, ROOF, 60, eye.position, above, roof.into);
+    renderer.autoClear = autoClear;
+    renderer.setRenderTarget(surface);
+    roof.map.value = lid.map.depthTexture;
+  }
+  return { update, overhead, roof };
 }

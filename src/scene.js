@@ -16,6 +16,7 @@ import { cast, vertex, fragment, finish } from "./shaders.js";
 import { felling, lives } from "./lives.js";
 import { caster } from "./sunShade.js";
 import { KINDS, season } from "./season.js";
+import { rainfall } from "./rainfall.js";
 import { sunTrail } from "./sunTrail.js";
 import { when } from "./time.js";
 import { off } from "./switches.js";
@@ -401,7 +402,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   const thicket = nearWood(stock, stand, material, scene);
   const depths = off("depth") ? null : depthFirst(scene, material);
   material.shade = new T.ShaderMaterial({ name: "Town shadows", vertexShader: vertex, fragmentShader: cast, uniforms: material.uniforms, side: T.DoubleSide, colorWrite: false });
-  const shadows = caster(scene, light, software);
+  const shadows = caster(scene, light, software), rain = rainfall(shadows.roof);
   // Changes with whatever may cast a shadow: the tiles, the later town and the date.
   const standingNow = () => scene.children.reduce((sum, m) => sum + (m.visible ? m.id * 7 + m.children.length : 0), 0) + ":" + when.now + ":" + season.uniforms.season.value.y;
   let shared = false;
@@ -422,6 +423,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   });
   target.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType);
   const motionTarget = new T.WebGLRenderTarget(1, 1);
+  motionTarget.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType);
   const pass = new T.Scene(),
     screen = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const uniforms = {
@@ -573,10 +575,12 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     uniforms.sceneDepth.value = moving ? null : target.depthTexture;
     // Mirror the eye and its pitch about the water line. Project back from
     // world coordinates so the reflected geometry stays attached to its piles.
-    const u = material.uniforms;
+    const u = material.uniforms, { murk } = light, thick = murk.value;
+    // From the height of the print a kilometre of snow or fog would hide the whole town.
+    murk.value *= 1 - 0.82 * aloft;
     u.seaPass.value = 0;
     camera.updateMatrixWorld();
-    shadows(renderer, camera, standingNow(), { moving: !!moving || view.hurried, live: view.live });
+    shadows.update(renderer, camera, standingNow(), { moving: !!moving || view.hurried, live: view.live });
     const air = light.other.value ? own.setRGB(...light.skyLow.value) : sky;
     if (!view.calm) u.seaTime.value = performance.now() * 0.00037;
     if (!flight && pose.walk && !pose.photo && ((pose.x < -370 && pose.y < -282) || (atStrand && pose.x < -345))) {
@@ -598,8 +602,22 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     renderer.setClearColor(air);
     renderWorld(camera);
     renderer.setRenderTarget(null);
+    murk.value = thick;
     uniforms.amount.value = pose.photo ? 0 : effect;
     renderer.render(pass, screen);
+    // From the height of the print and on the way down one sees the rain only as a veil.
+    wetted = rain.any && !aloft && !pose.photo && !pose.overhead ? surface.depthTexture : null;
+    if (!wetted) return;
+    shadows.overhead(renderer, camera, standingNow());
+    rain.draw(renderer, camera, wetted);
+  }
+  // The depths of the last picture, if it rains or snows in it.
+  let wetted = null;
+  // The same picture again with the rain a little lower.
+  function fall() {
+    renderer.setRenderTarget(null);
+    renderer.render(pass, screen);
+    rain.draw(renderer, camera, wetted);
   }
   // The same picture again, further along the way from the print.
   function develop(share) {
@@ -643,6 +661,6 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   // felling.add takes a rule for trees that later buildings and clearings remove.
   // calm: only the light has moved on, and the waves of a still picture stay where they are.
   // live and hurried are for the shadows: machines at work, and hours or years that run past.
-  const view = { live: false, hurried: false, calm: false, fell: felling.add, headlight, material, poses, draw, develop, prepare, resize, scene, far, camera, renderer, terrain, software, later: null };
+  const view = { live: false, hurried: false, calm: false, fell: felling.add, headlight, material, poses, draw, fall, get falling() { return !!wetted; }, develop, prepare, resize, scene, far, camera, renderer, terrain, software, later: null };
   return view;
 }

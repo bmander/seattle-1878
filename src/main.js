@@ -36,7 +36,9 @@ import { pointAt } from "./survey/pointing.js";
 import { surveyUI } from "./survey/survey.js";
 import { daylight, light } from "./daylight.js";
 import { season } from "./season.js";
-import { sunTrail, weather } from "./sunTrail.js";
+import { sunTrail } from "./sunTrail.js";
+import { weather } from "./weather.js";
+import { weatherGlass } from "./weatherGlass.js";
 import { ribbon } from "./ribbon.js";
 import { off } from "./switches.js";
 import { WALK, alive, evening, when } from "./time.js";
@@ -52,7 +54,7 @@ const $ = (id) => document.getElementById(id),
   touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let opening, comparison, behind, cameras, flight, inspector, wind, sounds, settings, railway, tramway, sawmill, house, wagon, powerhouse, exchange, hotel, face, years, hours;
+let opening, comparison, behind, cameras, flight, inspector, wind, sounds, settings, railway, tramway, sawmill, house, wagon, powerhouse, exchange, hotel, face, years, hours, glass;
 let viewer,
   driver,
   later,
@@ -359,7 +361,7 @@ async function turn(full = false) {
   return watch.times();
 }
 
-let nextRipple = 0;
+let nextRipple = 0, nextDrop = 0;
 function frame(now) {
   // The time since the last frame is that of a picture only if it and the one before had to draw.
   if (drew && running) {
@@ -386,6 +388,7 @@ function frame(now) {
   if (turning && daylight.hurried) invalidate();
   if (season.step(!!pose.photo)) invalidate();
   const relit = turning && !dirty;
+  if (!pose.photo) glass(when.at);
   viewer.calm = false;
   viewer.hurried = !!light.other.value && (turning && daylight.hurried || when.now !== when.goal);
   if (opening) {
@@ -483,6 +486,10 @@ function frame(now) {
     viewer.draw(pose, +$("film").checked, false, null, cameras);
     settle = 0;
     nextRipple = now + 100;
+  } else if (viewer.falling && now >= nextDrop && !viewer.software && !reducedMotion.matches) {
+    // Only the rain moves. Thirty times a second are enough for it.
+    viewer.fall();
+    nextDrop = now + 30;
   }
   requestAnimationFrame(frame);
 }
@@ -778,6 +785,7 @@ async function init() {
   wagon = house.wagon;
   for (const q of photos) q.when = city.cameras?.[q.letter];
   hours = ribbon();
+  glass = weatherGlass();
   // What stands above the footer asks for its height. It has none while it is hidden.
   const footer = document.querySelector("footer");
   new ResizeObserver(() => {

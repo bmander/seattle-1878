@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { weather } from "../src/sunTrail.js";
+import { weather } from "../src/weather.js";
 import { hourOf, lightAt, moonAt, starsAt, sunAt, sunrise, sunset, way } from "../src/sun.js";
 import { FIRE, HOUR, LAST, WALK, dayOf, decimal, oclock, weekday, when, yearOf } from "../src/time.js";
 import { awake, daylight, light, palette, skyOf } from "../src/daylight.js";
@@ -105,7 +105,8 @@ function still(what) {
 weather(gunzipSync(readFileSync("public/distance/weather.gz")));
 when.rest();
 still("At the start");
-when.to(walk + 0.5);
+// Noon of the Great Fire, under a clear sky. That of the walk was grey.
+when.to(day(1889, 6, 6) + 0.5);
 for (let i = 0; i < 2000 && daylight.step(1 / 60); i++);
 assert.equal(light.other.value, 1);
 assert.ok(light.beamLight.value.x > 0.8 && light.lampLight.value < 0.01);

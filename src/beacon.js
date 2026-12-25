@@ -103,6 +103,7 @@ export function beacon(data, scene, skyShader, ground, houses = []) {
         c*=.89+.18*speck;
         if(id==7)c=vec3(.96,.646,.308);
       }
+      if(lying>0.)c=mix(c,vec3(.62,.655,.73)*(.75+.3*field),whiteAt(p,n)*smoothstep(1.5,4.,h)*(k<.5?mix(.42,.85,min(1.,-k)*logged):.9));
       if(other>0.&&int(k+.5)!=7)c=hourScreen(c,k<.5?normalize(n+beamWay*.35):n,1.);
       vec3 col=mist(c,delta,h);
       if(headlight.w>0.)col=relit(col,p,n);

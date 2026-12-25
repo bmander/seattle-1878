@@ -44,11 +44,13 @@ vec3 lit(vec3 paint,vec3 n,float grit){
  return paint*vec3(.082,.096,.144)*(.25+.81*sky)*(.86+.23*grit);
 }
 bool shines=false; // a lamp, which owes nothing to the sky
+bool bare=false; // what snow slides off
 // Near by in the town the haze of its walls, farther off and outside the mist of the hills.
 vec4 seen(vec3 col,vec3 n){
  if(other>0.){
   vec3 to=vec3(n.x,n.z,-n.y);
-  col=shines?col*max(.12,lampLight):held(dried(col)*hourOn(to,sunlitAt(vec3(at.x,at.z,-at.y),to)));
+  if(lying>0.&&!shines&&!bare)col=snowed(col,vec3(at.x,at.z,-at.y),to);
+  col=shines?col*max(.12,lampLight):held(mix(dried(col),col,bare?0.:whiteAt(vec3(at.x,at.z,-at.y),to))*hourOn(to,sunlitAt(vec3(at.x,at.z,-at.y),to)));
  }
  vec3 delta=vec3(at.x,at.z,-at.y)-cameraPosition;
  float depth=length(delta);
@@ -282,6 +284,7 @@ ${light}
 void main(){
  float d=length(vec3(at.x,at.z,-at.y)-cameraPosition);
  if(hash(floor(gl_FragCoord.xy))<smoothstep(35.,170.,d))discard;
+ bare=true;
  gl_FragColor=seen(vec3(.02,.022,.029),vec3(0.,0.,1.));
 }`;
 // Fruit trees and shrubs, a card each that turns to the eye, from the atlas of the town.
@@ -335,6 +338,7 @@ void main(){
  if(fir<.5)green=spray>1.5?BLOSSOM:leafColour(green,kind,plant.y,time,clump);
  vec3 col=vec3(.0025,.004,.0055)+green*1.28*pow(leaves.r,1.84)*(.21+.51*grit+.67*clump)*(.59+.64*uv2.y);
  if(spray<.5)col=BARK*2.*(.45+.8*leaves.r+.4*grit);
+ bare=true;
  gl_FragColor=seen(col*.5,vec3(0.,0.,1.));
 }`;
 

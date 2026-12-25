@@ -7,6 +7,7 @@ import { gridBearing } from "./coords.js";
 import { clamp } from "./maths.js";
 import { declination, latitude as LAT } from "./sun.js";
 import { YEAR, when } from "./time.js";
+import { cloud } from "./weather.js";
 
 // Hours across and declinations down, the degrees that these span, and the rows of the glow.
 export const COLS = 128, ROWS = 960, SPAN = 84;
@@ -19,16 +20,6 @@ const KEEP = 0.06, CRISP = 0.045, FADE = 0.45;
 const holds = (days, dt) => days * Math.max(1, KEEP / dt);
 
 const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-// The share of the sky under cloud in percent, for every three hours from the first day of
-// the slider on, by python3 -m seattle.tools.weather. Without it every day is clear.
-let cover = null;
-export const weather = (bytes) => (cover = bytes);
-const LATE = 2.334 / 15; // hours of the sun behind the clock of the file
-export function cloud(day, u) {
-  if (!cover) return 0;
-  const t = ((day + u) * 24 + LATE) / 3 - 0.5, i = clamp(Math.floor(t), 0, cover.length - 2), f = clamp(t - i);
-  return (cover[i] * (1 - f) + cover[i + 1] * f) / 100;
-}
 // How much of the sun came through in every column of a day. The file has how much of the
 // sky was covered. Which gap passed before the sun is a guess.
 const GAPS = 26, draws = new Float64Array(GAPS + 2), through = new Float64Array(COLS);
