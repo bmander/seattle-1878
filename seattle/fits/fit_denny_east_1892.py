@@ -190,6 +190,18 @@ def turned(p):
     return dict(az=az, tilt=float(np.arcsin(ahead[2])), roll=float(np.arctan2(right@np.cross(level, ahead), right@level)))
 
 
+def met(cams, stored):
+    """The places of the marks that both pictures have, where the two lines of sight meet. Viewfinder had
+    guessed them from cameras that stood 6 m too low."""
+    seen = {c: {m['i']: m['obs'] for m in stored[c]['marks']} for c in ('BG', 'BD')}
+    old = {m['i']: m['xyz'] for m in stored['BG']['marks']}
+    out = {}
+    for i in sorted(set(seen['BG'])&set(seen['BD'])):
+        miss = lambda q: np.concatenate([project(cams[c], q[None], SIZE[c]).ravel()[:2]-np.array(seen[c][i])*SIZE[c] for c in seen])
+        out[i] = least_squares(miss, np.array(old[i], float)).x.round(3).tolist()
+    return out
+
+
 def main(write):
     fit = Fit(['BG', 'BD', 'E1', 'E2']).solve()
     off, lines, at = fit.errors(fit.found.x)
@@ -220,6 +232,13 @@ def main(write):
             captions[c].pop('lift', None)
             captions[c]['pose'] = dict(cam=fit.cams[c][:3].round(3).tolist(), **{k: round(v, 6) for k, v in pose.items()}, fov=round(float(np.degrees(2*np.arctan(SIZE[c][0]/2/fit.cams[c][6]))), 4))
         file.write_text('{\n'+',\n'.join(f'{json.dumps(k)}: {json.dumps(c, ensure_ascii=False)}' for k, c in captions.items())+'\n}\n')
+        stored = later_photographs.stored()
+        places = met(fit.cams, {q['letter']: q for q in stored})
+        for q in stored:
+            if q['letter'] in ('BG', 'BD'):
+                for m in q['marks']:
+                    m['xyz'] = places.get(m['i'], m['xyz'])
+        later_photographs.write(stored)
         later_photographs.recaption()
 
 
