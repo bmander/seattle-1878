@@ -21,6 +21,7 @@ import cv2
 import numpy as np
 from scipy.optimize import least_squares
 
+from seattle.free_camera import bearing
 from seattle.paths import DATA, PUBLIC
 
 FOLDER = PUBLIC/'research/hotel-denny'
@@ -108,11 +109,8 @@ def place(key, s):
 
 
 def axes(cam):
-    a, b, r = np.radians(cam[3:6])
-    ahead = np.array([-np.sin(a)*np.cos(b), np.cos(a)*np.cos(b), np.sin(b)])
-    right = np.array([np.cos(a), np.sin(a), 0])
-    up = np.cross(right, ahead)
-    return ahead, np.cos(r)*right+np.sin(r)*up, -np.sin(r)*right+np.cos(r)*up
+    right, up, ahead = bearing(*np.radians(cam[3:6]))
+    return ahead, right, up
 
 
 def project(name, cam, points):
@@ -123,11 +121,15 @@ def project(name, cam, points):
     return np.stack([w*(.5+cam[7])+k*(d@right), h/2+cam[8]*w-k*(d@up)], 1)
 
 
-def meet(name, cam, u, v, axis, value):
-    """Where the ray of a pixel meets a level or an upright plane."""
+def ray(name, cam, u, v):
     w, h = SIZE[name]
     ahead, right, up = axes(cam)
-    d = ahead+right*(u-w*(.5+cam[7]))/(cam[6]*w)-up*(v-h/2-cam[8]*w)/(cam[6]*w)
+    return ahead+right*(u-w*(.5+cam[7]))/(cam[6]*w)-up*(v-h/2-cam[8]*w)/(cam[6]*w)
+
+
+def meet(name, cam, u, v, axis, value):
+    """Where the ray of a pixel meets a level or an upright plane."""
+    d = ray(name, cam, u, v)
     return cam[:3]+(value-cam[axis])/d[axis]*d
 
 
@@ -182,10 +184,7 @@ def stairs(cams):
 def height(name, cam, top, foot):
     """How high a pixel is above a point of the floor."""
     p = meet(name, cam, *foot, 2, 0)
-    w, h = SIZE[name]
-    ahead, right, up = axes(cam)
-    d = ahead+right*(top[0]-w*(.5+cam[7]))/(cam[6]*w)-up*(top[1]-h/2-cam[8]*w)/(cam[6]*w)
-    return (cam[:3]+(p-cam[:3])@ahead*d)[2]
+    return (cam[:3]+(p-cam[:3])@axes(cam)[0]*ray(name, cam, *top))[2]
 
 
 # The map of 1893 as sanborn-1893.jpg: the hotel turned upright. The 66 feet of Fourth Avenue and of Stewart
@@ -201,7 +200,7 @@ def on_map(x, y, s):
 
 def compare(s, cams):
     """What the photographs put somewhere, and where the map of 1893 has it."""
-    west, stair = cams['lobby-west'], cams['lobby-stairs']
+    west = cams['lobby-west']
     splay = [meet('lobby-west', west, u, v, 2, 0) for u, v in ((120, 374), (189, 368))]
     corner = meet('lobby-west', west, 478, 372, 2, 0)
     rows = [

@@ -24,9 +24,9 @@ from math import atan2, cos, degrees, pi, sin
 import numpy as np
 from scipy.optimize import least_squares
 
+from seattle import free_camera
 from seattle.builders import pioneer_place as street
-from seattle.cameras import GALLERY, NONE, Camera, store
-from seattle.fits import fit_kikisoblu
+from seattle.cameras import GALLERY, Camera, store
 from seattle.paths import DATA, PUBLIC
 from seattle.viewfinder import photos
 
@@ -165,7 +165,7 @@ def solve():
         p, near = cameras(x)
         made = features(q)
         errors = {}
-        for letter, picks, usual, seen in (('DF', DF, 1.5, lambda at: fit_kikisoblu.project(p, at, SIZE)), ('I', I, 3, near.project), ('E', E, 2, fixed['E'].project)):
+        for letter, picks, usual, seen in (('DF', DF, 1.5, lambda at: free_camera.project(p, at, SIZE)), ('I', I, 3, near.project), ('E', E, 2, fixed['E'].project)):
             at = seen(scene([made[k] for k in picks]))
             errors[letter] = [(k, j, at[i, j]-o[j], o[2] if len(o) > 2 else usual) for i, (k, o) in enumerate(picks.items()) for j in (0, 1) if o[j] is not None]
         for letter in HELD:
@@ -181,7 +181,7 @@ def solve():
     x[n+3] = (-2.6+pi/2)
     best = least_squares(misses, x, x_scale='jac', max_nfev=300)
     p, near = cameras(best.x)
-    sd = fit_kikisoblu.spread(best)
+    sd = free_camera.spread(best)
     return dict(zip(names, middle+best.x[:n]*freedom)), p, near, misses(best.x, True), dict(zip(names, sd[:n]*freedom)), sd[n:n+7]*STEP, sd[n+7:]*FREE
 
 
@@ -220,7 +220,7 @@ def main():
         print('rail', i, np.round([*street.local(*at[:2]), at[2]], 2), off)
     shops = {}
     for name, picks in FRONT.items():
-        a, b = [on(p[:3], fit_kikisoblu.ray(p, e, SIZE), v=q['v']) for e in picks]
+        a, b = [on(p[:3], free_camera.ray(p, e, SIZE), v=q['v']) for e in picks]
         shops[name] = [round(float(e), 2) for e in (b[0]-q['u'], a[0]-q['u'], b[2], a[2])]
     print('shops of 1865: west and east edge from the west corner, foot and head', shops)
 
@@ -248,7 +248,7 @@ WORDS = dict(
 def entry(p, made, scan):
     from PIL import Image
     picks = {k: (scene(made[k])[0], o[:2]) for k, o in DF.items() if o[0] is not None and o[1] is not None}
-    row = fit_kikisoblu.entry('DF', p, picks, size=SIZE, source=ARTICLE, first=-601, **WORDS)
+    row = free_camera.entry('DF', p, picks, size=SIZE, source=ARTICLE, first=-601, **WORDS)
     with Image.open(scan) as im:
         assert im.size == SIZE, im.size
         im = im.convert('RGB')

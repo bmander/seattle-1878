@@ -3,9 +3,10 @@ UW Curtis 1250, SPL 2211. Plan prior from the georeferenced 1884 Sanborn.
 Run after placing the two attributed library JPGs in public/survey.
 No shared Viewfinder points or cameras modified.
 """
-from math import sin,cos,tan,atan,degrees
+from math import tan,atan,degrees
 import numpy as np, json
 from scipy.optimize import least_squares
+from seattle.free_camera import bearing, through
 from seattle.paths import PUBLIC
 from seattle.builders import pioneer_place as pl
 
@@ -48,12 +49,9 @@ second={'West peak':(239,44),'North eave':(84,163),'South eave':(402,150),
  'West chimney':(310,29),'Corner post':(687,299),'Corner base':(687,416)}
 frames=[(first,768,651),(second,729,486)]
 def axes(c):
- az,t,r=c[3:6]
- a=np.array([cos(az),sin(az),0]);d=np.array([-sin(az)*cos(t),cos(az)*cos(t),sin(t)]);b=np.cross(a,d)
- return np.array([a*cos(r)+b*sin(r),b*cos(r)-a*sin(r),d])
+ return np.array(bearing(*c[3:6]))
 def project(c,P,W,H):
- x,y,z=axes(c)@(P-c[:3]).T
- return np.stack([x,-y],axis=-1)*c[6]/z[:,None]+[W/2,H/2]
+ return through(axes(c),c[6],(W,H),P-c[:3])
 def fit(show=False):
  def errors(p,report=False):
   d=p[:len(prior)]

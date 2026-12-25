@@ -13,7 +13,6 @@ Peiser, about 1884, from the roof of the Occidental Hotel, 1280 wide:
 Its known points are corners of buildings on the insurance map of 1884. Each
 building has one height at the eave, found by the fit.
 """
-from math import cos, sin
 import json
 
 import numpy as np
@@ -21,6 +20,7 @@ from scipy.optimize import least_squares
 
 from seattle.paths import PUBLIC
 from seattle.cameras import Camera
+from seattle.free_camera import basis, pixels, rays as directions
 
 FRAMES = 'AQ', '5213', '5213 small', '5211'
 WIDTH = {'AQ': 3000, '5213': 682, '5213 small': 768, '5211': 1300}
@@ -51,26 +51,15 @@ EAVES = {'Oriental House': -43, 'New Arlington House': -40.5, 'tenement': -46, '
 MISS = 500
 
 
-def axes(azimuth, tilt, roll):
-    ahead = np.array([cos(tilt)*cos(azimuth), cos(tilt)*sin(azimuth), sin(tilt)])
-    right = np.array([sin(azimuth), -cos(azimuth), 0])
-    up = np.cross(right, ahead)
-    return right*cos(roll)+up*sin(roll), up*cos(roll)-right*sin(roll), ahead
-
-
 def project(position, frame, points):
     """frame: azimuth, tilt, roll, log of the focal length, centre."""
-    right, up, ahead = axes(*frame[:3])
-    d = np.asarray(points, float).reshape(-1, 3)-position
-    depth = d@ahead
-    depth = np.where(depth > .001, depth, np.nan)
-    return np.c_[frame[4]+np.exp(frame[3])*(d@right)/depth, frame[5]-np.exp(frame[3])*(d@up)/depth]
+    turn, d = basis(*frame[:3]), np.asarray(points, float).reshape(-1, 3)-position
+    depth = d@turn[2]
+    return pixels(turn, np.exp(frame[3]), frame[4:], d, np.where(depth > .001, depth, np.nan))
 
 
-def rays(frame, pixels):
-    right, up, ahead = axes(*frame[:3])
-    x, y = np.asarray(pixels, float).T
-    return ahead+((x-frame[4])/np.exp(frame[3]))[:, None]*right-((y-frame[5])/np.exp(frame[3]))[:, None]*up
+def rays(frame, seen):
+    return directions(basis(*frame[:3]), np.exp(frame[3]), frame[4:], seen)
 
 
 def places():

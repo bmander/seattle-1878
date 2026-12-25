@@ -20,6 +20,7 @@ import numpy as np
 from scipy.optimize import least_squares
 
 from seattle.fits.fit_denny_interior import FOLDER, OUT as LOBBY, axes, meet, on_map, project
+from seattle.free_camera import spread
 from seattle.paths import DATA
 
 NAME = 'dining-hall'
@@ -65,7 +66,7 @@ def residuals(v):
 
 def solve():
     r = least_squares(residuals, [*SIZES.values(), *known['cameras'][NAME]], x_scale=STEP)
-    return r.x, np.sqrt(np.diag(np.linalg.pinv(r.jac.T@r.jac)))
+    return r.x, spread(r)
 
 
 def plan():

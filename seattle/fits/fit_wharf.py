@@ -12,6 +12,7 @@ import numpy as np
 from scipy.optimize import least_squares
 
 from seattle.cameras import Camera
+from seattle.free_camera import basis, pixels
 
 SIZE = 2000, 1326
 FIELDS = 'x', 'y', 'width', 'depth', 'bearing', 'ridge', 'eave'
@@ -31,14 +32,7 @@ LOOSE = {'ruins': 4, 'W': 2, 'AC': 2}
 
 
 def project(q, points):
-    x, y, z, azimuth, tilt, roll, scale = q
-    ahead = np.array([cos(tilt)*cos(azimuth), cos(tilt)*sin(azimuth), sin(tilt)])
-    right = np.array([sin(azimuth), -cos(azimuth), 0])
-    up = np.cross(right, ahead)
-    right, up = right*cos(roll)+up*sin(roll), up*cos(roll)-right*sin(roll)
-    d = np.asarray(points, float)-[x, y, z]
-    depth = d@ahead
-    return np.c_[SIZE[0]/2+np.exp(scale)*(d@right)/depth, SIZE[1]/2-np.exp(scale)*(d@up)/depth]
+    return pixels(basis(*q[3:6]), np.exp(q[6]), np.divide(SIZE, 2), np.asarray(points, float)-q[:3])
 
 
 def roof(x, y, width, depth, bearing, ridge, eave):

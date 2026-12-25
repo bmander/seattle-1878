@@ -6,15 +6,13 @@ The result is local and has not been added to the Viewfinder bundle.
 """
 import json
 import numpy as np
-from math import sin,cos,tan
+from math import tan
 from scipy.optimize import least_squares
+from seattle.free_camera import bearing
 from seattle.paths import PUBLIC
 from seattle.builders import pioneer_place
 def project(c,P,W,H):
- az,t,r=c[3:6]
- a=np.array([cos(az),sin(az),0]);d=np.array([-sin(az)*cos(t),cos(az)*cos(t),sin(t)])
- b=np.cross(a,d)
- x,y,z=np.array([a*cos(r)+b*sin(r),b*cos(r)-a*sin(r),d])@(np.array(P)-c[:3]).T
+ x,y,z=np.array(bearing(*c[3:6]))@(np.array(P)-c[:3]).T
  return np.stack((x,-y),axis=-1)/np.expand_dims(z,-1)*W/(2*tan(c[6]/2))+[W/2,H/2]
 with open(PUBLIC/"survey/controls.json") as f:
  xyz=next(m["xyz"] for q in json.load(f)["photos"] for m in q["marks"] if m["i"]==53)

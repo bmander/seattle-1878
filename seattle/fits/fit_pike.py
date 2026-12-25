@@ -26,7 +26,7 @@ import numpy as np
 from seattle.paths import DATA, PUBLIC
 from seattle.builders import coal_wharf
 from seattle.fits import fit_belltown as shore
-from seattle import houses as registered
+from seattle import free_camera, houses as registered
 
 LETTER, NAME = 'BB', 'pike-ruins'
 MATCH = np.array([[4.28398867, -.0170069376, -1416.98709],
@@ -58,7 +58,7 @@ GRID = np.array([[cos(radians(32.5)), sin(radians(32.5)), 0], [-sin(radians(32.5
 
 def turned(q):
     """Axes of the scan: those of the whole picture, turned the short way to MIDDLE."""
-    old = np.array(shore.basis(q))
+    old = free_camera.axes(q)
     w, h = shore.SIZE['shore']
     aim = np.array([MIDDLE[0]-w/2, h/2-MIDDLE[1], np.exp(q[6])])@old
     aim /= np.linalg.norm(aim)
@@ -72,7 +72,7 @@ def whole(q, axes, x, y):
     w, h = shore.SIZE['shore']
     f = np.exp(q[6])
     ray = np.stack([x-SIZE[0]/2, SIZE[1]/2-y, np.full(np.shape(x), FOCAL*f)], -1)@axes
-    a, b, c = np.moveaxis(ray@np.array(shore.basis(q)).T, -1, 0)
+    a, b, c = np.moveaxis(ray@free_camera.axes(q).T, -1, 0)
     return w/2+f*a/c, h/2-f*b/c
 
 
@@ -95,9 +95,7 @@ def scan(q, axes, source):
 
 
 def view(q, axes, points):
-    right, up, ahead = axes@(np.asarray(points, float)-q[:3]).T
-    f = FOCAL*np.exp(q[6])
-    return np.stack([SIZE[0]/2+f*right/ahead, SIZE[1]/2-f*up/ahead], -1)
+    return free_camera.through(axes, FOCAL*np.exp(q[6]), SIZE, np.asarray(points, float)-q[:3])
 
 
 def record(q, axes, houses):
@@ -108,7 +106,7 @@ def record(q, axes, houses):
     roll = atan2(right@np.cross(level, ahead), right@level)
     east, north, up = GRID.T@q[:3]
     # The scan is not a plain enlargement, so carry each pick by the rays.
-    spin = axes@np.array(shore.basis(q)).T
+    spin = axes@free_camera.axes(q).T
     w, h = shore.SIZE['shore']
     f = np.exp(q[6])
     names = {s['id']: s['name'] for s in json.loads((DATA/'register.json').read_text())+registered.sites()}
