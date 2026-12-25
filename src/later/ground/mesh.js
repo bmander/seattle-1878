@@ -169,6 +169,11 @@ export function* steps(square, plan, note) {
     };
     return { across: more(across, box[0], box[2]), along: more(along, box[1], box[3]), corners };
   };
+  // Only the lines every 12 m, for a street that is open underneath in a part and stands clear.
+  const twelves = ([l, b, r, t]) => {
+    const every = (from, to) => Array.from({ length: max(0, ceil(to / 12) - ceil(from / 12)) }, (_, i) => (ceil(from / 12) + i) * 12);
+    return { across: every(l, r), along: every(b, t), corners: null };
+  };
   // The banks of a yard, in steps of a metre and along its rim, and uneven land in its own steps.
   const banks = (seams) => ([l, b, r, t]) => {
     const step = seams.step ?? 1;
@@ -198,7 +203,7 @@ export function* steps(square, plan, note) {
       for (const part of inside(piece.poly)) {
         // A deck and a street at a height of its own over the bay are flat.
         const level = zone.body ? !zone.bank : (zone.way.level !== null && !zone.way.ties.length && clear(zone, part));
-        for (const cell of level ? [part] : drape(part, zone.bank ? banks(zone.bank) : zone.way && plan.curved(zone.way) ? closer : ground.lines)) {
+        for (const cell of level ? [part] : drape(part, zone.bank ? banks(zone.bank) : partly(zone) && clear(zone, part) ? twelves : zone.way && plan.curved(zone.way) ? closer : ground.lines)) {
           if (area(cell) < 2e-4) continue;
           const n = cell.length / 3, first = faces.count, look = [mat, floor(min(255, (zone.half ?? 0) * 8)), 0, seed], top = [];
           for (let i = 0; i < cell.length; i += 3) {
@@ -255,7 +260,7 @@ export function* steps(square, plan, note) {
         }
       }
       // A street on posts is open towards the land that it crosses.
-      const open = mark === EDGE && zone.way.record.trestle && [a, b].every((c, i) => c[2] - (other[i] ?? -Infinity) > 0.5);
+      const open = mark === EDGE && stilted(zone, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2) && [a, b].every((c, i) => c[2] - (other[i] ?? -Infinity) > 0.5);
       if (!open && (other[0] !== null || other[1] !== null)) {
         const [h, k] = [a, b].map((c, i) => c[2] - (other[i] ?? other[1 - i]));
         if (max(h, k) < 0.02 && min(h, k) > -0.02) return;
@@ -268,11 +273,12 @@ export function* steps(square, plan, note) {
       if (zone.way && zone.kind !== "cross") bank(zone, a, b, start, end);
       const out = [a, b].map(([x, y, z]) => z - plan.foot(x, y, start + 0.01));
       const [x, y] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], wet = ground.bottom(x, y) < SEA + 0.9;
-      const trestle = zone.way?.record.trestle;
-      // The rail of a trestle is seen from afar, one beside a walk only from near.
-      if ((trestle || railed(zone.way?.record, x, y)) && zone.kind !== "cross" && min(...out) > 0.5) handrail(a, b, start, end, trestle ? "mid" : "near");
+      const trestle = stilted(zone, x, y);
+      // The rail of a trestle is seen from afar, one beside a walk only from near. So are the
+      // timbers where a street is open for a part of its length, in the middle of the town.
+      if ((trestle || railed(zone.way?.record, x, y)) && zone.kind !== "cross" && min(...out) > 0.5) handrail(a, b, start, end, trestle && !partly(zone) ? "mid" : "near");
       if (max(...out) < 0.4) deep = out.map((h) => max(0.12, h + 0.15));
-      else if (wet || zone.piles || (zone.way?.record.piles ?? zone.way?.record.trestle)) deep = [0.42, 0.42];
+      else if (wet || zone.piles || (zone.way?.record.piles ?? trestle)) deep = [0.42, 0.42];
       else paint = M.wall, deep = out.map((h) => max(0.12, h + 0.2));
       // A rim along the water, unless something joins there.
       if (zone.kind === "deck" && !zone.record.stairs && (wet || zone.piles) && max(...out) > 1) {
@@ -292,7 +298,17 @@ export function* steps(square, plan, note) {
   }
   // Whether a street has its rail here: `rail` is from where to where, in metres along the line.
   function railed(record, x, y) {
-    if (!record?.rail) return false;
+    return !!record?.rail && between(record, record.rail, x, y);
+  }
+  // Whether a street is open underneath here: all of it, or from where to where in the same way.
+  function stilted({ way }, x, y) {
+    const { trestle } = way?.record ?? {};
+    return Array.isArray(trestle) ? between(way.record, trestle, x, y) : trestle;
+  }
+  function partly({ way }) {
+    return Array.isArray(way?.record.trestle);
+  }
+  function between(record, [from, to], x, y) {
     let before = 0, best = Infinity, along = 0;
     record.line.slice(1).forEach(([c, d], i) => {
       const [a, b] = record.line[i], l = hypot(c - a, d - b), f = max(0, min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / (l * l)));
@@ -300,7 +316,7 @@ export function* steps(square, plan, note) {
       if (off < best) best = off, along = before + f * l;
       before += l;
     });
-    return along >= record.rail[0] && along <= record.rail[1];
+    return along >= from && along <= to;
   }
   // Two rails on posts along a street that stands clear of the ground.
   function handrail(a, b, start, end, from) {
@@ -349,7 +365,7 @@ export function* steps(square, plan, note) {
   function bent(zone, x, y, start, end, where = "mid", r = 0.17) {
     if (!mine(x, y)) return;
     const z = zone.z(x, y), foot = plan.foot(x, y, start + 0.01);
-    if (z - foot < (zone.way?.record.trestle ? 0.6 : 1.1)) return;
+    if (z - foot < (stilted(zone, x, y) ? 0.6 : 1.1)) return;
     post(x + 0.2 * (chance(x, y) - 0.5), y + 0.2 * (chance(y, x) - 0.5), max(foot - 0.4, SEA - 1.6), z - 0.36, r * (0.85 + 0.3 * chance(x, y, 3)), P.pile, start, end, where);
   }
   for (const zone of square.zones) {
@@ -379,17 +395,17 @@ export function* steps(square, plan, note) {
       for (let k = 0; k < n; k++) {
         const s = ((k + 0.5) * long) / n, x = a + u * s, y = b + v * s;
         if (abs(x - west - SQUARE / 2) > SQUARE / 2 + way.half || abs(y - south - SQUARE / 2) > SQUARE / 2 + way.half) continue;
-        const z = zone.z(x, y);
-        if (!way.record.trestle && z - ground.bottom(x, y) < 1.1) continue;
-        const wet = (o) => way.record.piles || way.record.trestle || ground.bottom(x - v * o, y + u * o) < SEA + 0.9;
+        const z = zone.z(x, y), trestle = stilted(zone, x, y);
+        if (!trestle && z - ground.bottom(x, y) < 1.1) continue;
+        const wet = (o) => way.record.piles || trestle || ground.bottom(x - v * o, y + u * o) < SEA + 0.9;
         for (let c = 0; c <= across; c++) {
           const o = (c / across - 0.5) * 2 * (way.half - 0.3);
-          if (wet(o)) bent(zone, x - v * o, y + u * o, start, end, c % across ? "near" : "mid");
+          if (wet(o)) bent(zone, x - v * o, y + u * o, start, end, c % across || partly(zone) ? "near" : "mid");
         }
         // The cap that joins them, seen from the beach.
         if (mine(x, y) && wet(0)) {
           const w = way.half - 0.05, h = z - 0.5;
-          beam([x + v * w, y - u * w, h], [x - v * w, y + u * w, h], 0.32, 0.32, P.wood, start, end, "mid");
+          beam([x + v * w, y - u * w, h], [x - v * w, y + u * w, h], 0.32, 0.32, P.wood, start, end, partly(zone) ? "near" : "mid");
         }
       }
     }
