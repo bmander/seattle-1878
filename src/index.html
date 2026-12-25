@@ -46,14 +46,12 @@ if (!direct) {
 </section>
 <button id="cache" aria-label="Hide live tile map" hidden><canvas width="418" height="258" id="tiles"></canvas><span id="liveCount"></span></button>
 <footer>
-<div id="days" role="group" aria-label="Miller’s house, day by day" hidden><button id="dayPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5V19L19 12Z"/><path class="halt" d="M8 5V19 M16 5V19"/></svg></button><div><small>Miller’s house, day by day</small><b id="dayWord"></b></div><input type="range" id="dayLine" aria-label="Day of the building" autocomplete="off"></div>
-<div id="hours" role="group" aria-label="Time of day"><button id="hourPlay" aria-label="Let the hours run"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5V19L19 12Z"/><path class="halt" d="M8 5V19 M16 5V19"/></svg></button>
-<div id="clock"><b>7:55 pm</b><small>Wed 1 May · dusk</small></div>
+<div id="days" role="group" aria-label="Miller’s house, day by day" hidden><div><small>Miller’s house, day by day</small><b id="dayWord"></b></div><div class="line"><input type="range" id="dayLine" aria-label="Day of the building" autocomplete="off"><div class="dots" id="dayMarks"></div></div></div>
+<div id="hours" role="group" aria-label="Time of day"><div id="clock"><b>7:55 pm</b><small>Wed 1 May · dusk</small></div>
 <div id="skies"><canvas id="strip" tabindex="0" role="slider" aria-label="Time of day" title="Drag to move through the hours"></canvas><button id="rest" hidden title="Back to the evening light">Evening</button></div></div>
 <div id="timeline" role="group" aria-label="Date">
-<button id="play" aria-label="Run the years"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5V19L19 12Z"/><path class="halt" d="M8 5V19 M16 5V19"/></svg></button>
 <div id="date"><b>1 May 1878</b><small></small></div>
-<div id="years"><div id="taken" aria-hidden="true"></div><input type="range" id="year" min="1859" max="1893.5" step="0.01" value="1878.33" aria-label="Date" autocomplete="off"><div id="events"></div></div>
+<div class="line" id="years"><div id="taken" aria-hidden="true"></div><input type="range" id="year" min="1859" max="1893.5" step="0.01" value="1878.33" aria-label="Date" autocomplete="off"><div class="dots" id="events"></div></div>
 </div>
 <div id="note">Click a building for research &nbsp; · &nbsp; Double-click ground to hop &nbsp; · &nbsp; WASD to move &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Scroll to zoom</div>
 </footer>

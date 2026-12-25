@@ -5,11 +5,10 @@ import { skyOf } from "./daylight.js";
 import { clamp } from "./maths.js";
 import { heightAt, hourOf, moonAt } from "./sun.js";
 import { EVENING, LAST, dayOf, oclock, still, weekday, when } from "./time.js";
-import { away } from "./timeline.js";
 
 const HOUR = 1 / 24, QUARTER = HOUR / 4;
-// Hours that go by in a second when they run by themselves.
-const PACE = 0.9;
+// The way back to the evening shows only once so much of it has gone by.
+const SPENT = HOUR / 6;
 const { abs, exp, floor, max, min, PI, round, sin } = Math;
 const css = (c, a = 1) => `rgba(${c.map((v) => round(clamp(v) * 255)).join()},${a})`;
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
@@ -25,11 +24,11 @@ export function called(at) {
 }
 export const eveningOf = (at) => floor(at) + hourOf(floor(at), EVENING) / 24;
 
-export function ribbon({ halt = () => {} } = {}) {
+export function ribbon() {
   const $ = (id) => document.getElementById(id);
-  const box = $("hours"), strip = $("strip"), play = $("hourPlay"), clock = $("clock"), rest = $("rest");
+  const box = $("hours"), strip = $("strip"), clock = $("clock"), rest = $("rest");
   const pen = strip.getContext("2d"), tiles = new Map(), last = dayOf(LAST) + 1 - 1e-5;
-  let running = false, mine = null, held = null, speed = 0, told = "", wide = 0, high = 0, dots = 1, unit = 104;
+  let mine = 0, held = null, speed = 0, told = "", wide = 0, high = 0, dots = 1, unit = 104;
 
   // One strip from noon to noon, so that no night is cut in two.
   function tile(day) {
@@ -132,7 +131,7 @@ export function ribbon({ halt = () => {} } = {}) {
     told = "";
   }
   function show() {
-    const at = when.at, key = at.toFixed(5) + running + when.evening;
+    const at = when.at, key = [at.toFixed(4), floor(when.hour * 60 + 1e-6)].join();
     if (key === told || !wide) return;
     told = key;
     paint();
@@ -141,19 +140,14 @@ export function ribbon({ halt = () => {} } = {}) {
     clock.lastChild.textContent = `${date} · ${light}`;
     strip.setAttribute("aria-valuenow", (at - 0.5).toFixed(2));
     strip.setAttribute("aria-valuetext", `${date}, ${time}, ${light}`);
-    rest.hidden = when.evening;
-    play.classList.toggle("running", running);
-    play.title = running ? "Stop the hours" : "Let the hours run";
-    play.setAttribute("aria-label", play.title);
+    rest.hidden = abs(at - eveningOf(at)) < SPENT;
   }
   function stop() {
-    running = false;
     speed = 0;
   }
   const go = (at, animate = false) => {
-    halt();
     when.to(clamp(at, 0, last), { animate });
-    mine = when.at;
+    mine = when.moves;
   };
   // By so many days. Steps that follow each other quickly add up.
   let heading = 0;
@@ -163,16 +157,6 @@ export function ribbon({ halt = () => {} } = {}) {
     go(heading, true);
   }
 
-  play.onclick = () => {
-    const was = running;
-    stop();
-    running = !was;
-    if (running) {
-      if (when.at >= last - HOUR) go(0);
-      go(when.at);
-    }
-    play.blur();
-  };
   rest.onclick = () => {
     stop();
     go(eveningOf(when.at), true);
@@ -240,11 +224,11 @@ export function ribbon({ halt = () => {} } = {}) {
     },
     // Every frame.
     run(dt) {
-      if (away(box)) return stop();
+      // Out of reach, nothing that was set going goes on.
+      if (box.closest("[hidden]") || document.querySelector("main.photo, main.aboard")) return stop();
       // Somebody has moved the date by other means.
-      if ((running || speed) && !held && mine !== null && abs(when.at - mine) > 1e-6) stop();
-      if (running) go(when.at + PACE * HOUR * min(dt, 0.1));
-      else if (speed && !held) {
+      if (speed && !held && mine !== when.moves) stop();
+      if (speed && !held) {
         go(when.at + speed * min(dt, 0.1));
         speed *= exp(-min(dt, 0.1) / 0.42);
         if (abs(speed) < 0.02) speed = 0;

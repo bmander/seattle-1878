@@ -29,7 +29,7 @@ The third page of the paper is the house itself. *Send the wagons* starts the ha
 
 ### The house without you
 
-Nobody has to work for it. As long as no lumber from you lies on the wharf, the crew builds the house by itself, each piece on its day: the first sill on 3 June 1878, the last door on the 29th. Within 60 m of the lot a second line stands over the slider of the years. It has only the five weeks from 27 May to 29 June, because on the line of the years they are no wider than the knob. Drag it, or let the days run with the button beside it. *See it go up* on the paper does the same from anywhere. While you have work of your own at the house the line still leads from day to day, but the days do not run by themselves.
+Nobody has to work for it. As long as no lumber from you lies on the wharf, the crew builds the house by itself, each piece on its day: the first sill on 3 June 1878, the last door on the 29th. Within 60 m of the lot a second line stands over the slider of the years. It has only the five weeks from 27 May to 29 June, because on the line of the years they are no wider than the knob. It works like that line: drag the knob or press a dot, for the order, the first sill, the roof or the finished house, and the date travels there while the house goes up or comes down. *See it go up* on the paper makes the whole trip from anywhere.
 
 The first lot on the wharf makes it your house, and from then on it only grows as far as you or your crew have come. *Give the order back* on the first page forgets all of that, after it has asked once more, and the crew has the house again.
 
