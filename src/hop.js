@@ -2,6 +2,9 @@ import { Raycaster } from "three";
 import { DEEP, trenched } from "./clearing.js";
 import { lives } from "./lives.js";
 
+// The pace of somebody who walks through town, in metres a second. A hop takes as long.
+export const WALKING = 1.4;
+
 export function aim({ camera }, canvas, clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
   const ray = new Raycaster();

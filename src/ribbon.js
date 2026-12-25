@@ -10,6 +10,8 @@ import { away } from "./timeline.js";
 const HOUR = 1 / 24, QUARTER = HOUR / 4;
 // Hours that go by in a second when they run by themselves.
 const PACE = 0.9;
+// The way back to the evening shows only once so much of it has gone by.
+const SPENT = HOUR / 6;
 const { abs, exp, floor, max, min, PI, round, sin } = Math;
 const css = (c, a = 1) => `rgba(${c.map((v) => round(clamp(v) * 255)).join()},${a})`;
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
@@ -29,7 +31,7 @@ export function ribbon({ halt = () => {} } = {}) {
   const $ = (id) => document.getElementById(id);
   const box = $("hours"), strip = $("strip"), play = $("hourPlay"), clock = $("clock"), rest = $("rest");
   const pen = strip.getContext("2d"), tiles = new Map(), last = dayOf(LAST) + 1 - 1e-5;
-  let running = false, mine = null, held = null, speed = 0, told = "", wide = 0, high = 0, dots = 1, unit = 104;
+  let running = false, mine = 0, held = null, speed = 0, told = "", wide = 0, high = 0, dots = 1, unit = 104;
 
   // One strip from noon to noon, so that no night is cut in two.
   function tile(day) {
@@ -132,16 +134,16 @@ export function ribbon({ halt = () => {} } = {}) {
     told = "";
   }
   function show() {
-    const at = when.at, key = at.toFixed(5) + running + when.evening;
+    const at = when.at, key = [at.toFixed(4), floor(when.hour * 60 + 1e-6), running].join();
     if (key === told || !wide) return;
     told = key;
     paint();
-    const time = oclock(when.hour), date = weekday(at), light = called(at);
+    const time = oclock(when.hour, running ? 5 : 1), date = weekday(at), light = called(at);
     clock.firstChild.textContent = time;
     clock.lastChild.textContent = `${date} · ${light}`;
     strip.setAttribute("aria-valuenow", (at - 0.5).toFixed(2));
     strip.setAttribute("aria-valuetext", `${date}, ${time}, ${light}`);
-    rest.hidden = when.evening;
+    rest.hidden = abs(at - eveningOf(at)) < SPENT;
     play.classList.toggle("running", running);
     play.title = running ? "Stop the hours" : "Let the hours run";
     play.setAttribute("aria-label", play.title);
@@ -153,7 +155,7 @@ export function ribbon({ halt = () => {} } = {}) {
   const go = (at, animate = false) => {
     halt();
     when.to(clamp(at, 0, last), { animate });
-    mine = when.at;
+    mine = when.moves;
   };
   // By so many days. Steps that follow each other quickly add up.
   let heading = 0;
@@ -242,7 +244,7 @@ export function ribbon({ halt = () => {} } = {}) {
     run(dt) {
       if (away(box)) return stop();
       // Somebody has moved the date by other means.
-      if ((running || speed) && !held && mine !== null && abs(when.at - mine) > 1e-6) stop();
+      if ((running || speed) && !held && mine !== when.moves) stop();
       if (running) go(when.at + PACE * HOUR * min(dt, 0.1));
       else if (speed && !held) {
         go(when.at + speed * min(dt, 0.1));

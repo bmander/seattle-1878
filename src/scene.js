@@ -565,7 +565,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     camera.updateMatrixWorld();
     shadows(renderer, camera, standingNow(), { moving: !!moving || view.hurried, live: view.live });
     const air = light.other.value ? own.setRGB(...light.skyLow.value) : sky;
-    u.seaTime.value = performance.now() * 0.00037;
+    if (!view.calm) u.seaTime.value = performance.now() * 0.00037;
     if (!flight && pose.walk && !pose.photo && ((pose.x < -370 && pose.y < -282) || (atStrand && pose.x < -345))) {
       mirror.copy(camera);
       mirror.layers.disable(1);
@@ -628,7 +628,8 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   }
   // The buildings of data/later/index.js join as view.later once they are made.
   // felling.add takes a rule for trees that later buildings and clearings remove.
+  // calm: only the light has moved on, and the waves of a still picture stay where they are.
   // live and hurried are for the shadows: machines at work, and hours or years that run past.
-  const view = { live: false, hurried: false, fell: felling.add, headlight, material, poses, draw, develop, prepare, resize, scene, far, camera, renderer, terrain, software, later: null };
+  const view = { live: false, hurried: false, calm: false, fell: felling.add, headlight, material, poses, draw, develop, prepare, resize, scene, far, camera, renderer, terrain, software, later: null };
   return view;
 }

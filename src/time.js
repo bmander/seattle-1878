@@ -79,7 +79,7 @@ export function travel({ days, speed }, goal, dt) {
 const listeners = new Set();
 // light is how high the sun stands, before or after noon. A date that is set keeps it.
 let now = WALK, goal = WALK, light = EVENING, hour = hourOf(dayOf(WALK), EVENING), glide = null;
-let trip = { days: dusk(WALK), speed: 0 };
+let trip = { days: dusk(WALK), speed: 0 }, moves = 0;
 export const still = () => !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const first = 0, last = dayOf(LAST);
 function tell(year) {
@@ -87,13 +87,17 @@ function tell(year) {
   now = year;
   for (const fn of listeners) fn(now);
 }
-// To a day and an hour in one number, at once. Only this changes the light.
-function turn(at) {
+// Sets a day and an hour in one number. Only this changes the light.
+function aim(at) {
   at = Math.max(first, Math.min(last + 1 - 1e-6, at));
   const day = Math.floor(at);
   hour = (at - day) * 24;
   light = lightAt(day, hour);
   if (day !== dayOf(goal)) goal = Math.round(within(yearOf(day)) * 1e4) / 1e4;
+}
+// Goes there at once.
+function turn(at) {
+  aim(at);
   trip = { days: arrival(goal, light), speed: 0 };
   tell(goal);
 }
@@ -110,10 +114,13 @@ export const when = {
   get evening() { return light.after && Math.abs(light.level - EVENING.level) < 1e-3; },
   // Whether the hours glide to where to() sent them.
   get gliding() { return !!glide; },
+  // How often somebody has set the date or the hour. The time that passes does not count.
+  get moves() { return moves; },
   // Goes to a date at once, or animated by a trip that step takes on. A trip under way
   // only gets a new goal. With reduced motion every date changes at once.
   set(year, { animate = false } = {}) {
     if (!known(year)) return;
+    moves++;
     glide = null;
     goal = Math.round(within(year) * 1e4) / 1e4;
     hour = hourOf(dayOf(goal), light);
@@ -125,6 +132,7 @@ export const when = {
   to(at, { animate = false } = {}) {
     if (!known(at)) return;
     const from = this.at;
+    moves++;
     glide = null;
     if (!animate || still() || now !== goal || at === from) return turn(at);
     glide = { from, to: at, t: 0, long: Math.min(3.4, 0.8 + 1.7 * Math.abs(at - from)) };
@@ -133,6 +141,16 @@ export const when = {
   rest() {
     light = EVENING;
     this.set(goal);
+  },
+  // Lets so many seconds of the town go by. A glide or a trip under way ends later by as much.
+  pass(seconds) {
+    if (!(seconds > 0)) return;
+    const days = seconds / 86400;
+    if (glide) {
+      glide.from += days;
+      glide.to += days;
+    } else if (now !== goal) aim(this.at + days);
+    else turn(this.at + days);
   },
   // Takes a trip on by dt seconds.
   step(dt) {
@@ -161,13 +179,13 @@ function calendar(year) {
   return new Date(first + Math.floor((year - whole) * days + 1e-6) * 864e5);
 }
 const WEEK = "Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" ");
-// "Wed 1 May" of a day like that of when.at, and "7:55 pm" of an hour.
+// "Wed 1 May" of a day like that of when.at, and "7:55 pm" of an hour, to so many minutes.
 export function weekday(day) {
   const d = new Date(start + Math.floor(day) * 864e5);
   return `${WEEK[d.getUTCDay()].slice(0, 3)} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)}`;
 }
-export function oclock(hour) {
-  const m = Math.floor(((hour * 60 + 1e-6) % 1440) / 5) * 5, h = Math.floor(m / 60);
+export function oclock(hour, by = 1) {
+  const m = Math.floor(((hour * 60 + 1e-6) % 1440) / by) * by, h = Math.floor(m / 60);
   return `${h % 12 || 12}:${String(m % 60).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
 }
 // "1889-06-06", which decimal reads.

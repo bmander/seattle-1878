@@ -163,7 +163,8 @@ export const sunTrail = {
   // True as long as the sky has something to show.
   step(dt, from) {
     // A photograph or a link sets its date at once. No time goes by in the sky.
-    const jumped = from !== last, { days } = when, gone = Math.abs(days - from);
+    // What passes by itself, or during a hop, is not worth a new film.
+    const jumped = Math.abs(from - last) > 0.02, { days } = when, gone = Math.abs(days - from);
     last = days;
     if (jumped && exposed.value) return this.rest();
     if (!gone && !exposed.value) return false;
