@@ -1,4 +1,4 @@
-# Seattle through time · 1859 to 1893
+# Seattle through time · 1856 to 1893
 
 The walk began as one evening in May 1878. This file is the plan for the rest: everything
 that stands in the scene has a start and an end, one can stand in a spot and move a slider
@@ -12,7 +12,7 @@ Order of authority: photograph, document of the time, Sanborn map, print.
 ## Time
 
 Decimal years everywhere, `1889.43` being the fire of June 6, 1889. The slider runs from
-1859 to 1893.5. The page opens on 1878.33, and `?year=1890.95` opens on another date.
+1856 to 1893.5. The page opens on 1878.33, and `?year=1890.95` opens on another date.
 
 A life is four bounds and, if one knows better, two best dates:
 
@@ -27,6 +27,7 @@ Dates that decide many lives:
 
 | | |
 |---|---|
+| 1856.07 | the Battle of Seattle, 26 January 1856, and the plan of Lieutenant Phelps |
 | 1878.42 | Glover's print and Peterson's panorama, F |
 | 1884.6 | Sanborn map of August 1884, `data/sanborn.json` |
 | 1888.27 | Sanborn map of April 1888, `data/later/traced/1888.json` |
@@ -45,10 +46,13 @@ them and the ground.
 
 | | |
 |---|---|
-| `data/chronology/<part>.json` | lives of what the 1878 model already holds, by site id, and of all 113 photographs in `data/chronology/cameras.json` |
+| `data/chronology/<part>.json` | lives of what the 1878 model already holds, by site id, and of all 117 photographs in `data/chronology/cameras.json` |
 | `data/chronology/seen.json` | dated buildings that stand in a photograph, are not there yet or are gone |
 | `data/later/records/<district>.json` | buildings raised after 1878, one record a line |
 | `data/later/records/landmarks-early.json` | buildings of the 1860s on Commercial Street that photographs show and the 1878 model does not hold |
+| `data/later/records/landmarks-1856.json` | what Phelps’s plan of 1856 shows and nothing else holds: houses, Yesler’s first mill, the two block houses |
+| `data/first/` | the ground of 1856, the forest on the hill, the first wharves and the breastwork. [first-ground.md](research/first-ground.md) says what each rests on |
+| `src/first/` | bakes that ground and draws it until each place was filled or graded |
 | `data/later/records/landmarks-docks.json` | the sheds, boathouses and floats between Marion and Columbia Street in 1885 and 1886, which no map shows |
 | `data/later/ground/<part>.json` | streets, walks, decks, piers, rails, clearings with their lives |
 | `data/later/traced/<year>.json` | footprints read off the 1888 and 1893 maps by `footprints.py` |

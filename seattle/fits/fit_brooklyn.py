@@ -1,13 +1,13 @@
-"""Solve the cameras of DH, the view over Brooklyn from Denny Hall, and DI, the Latona Bridge.
+"""Solve the cameras of DL, the view over Brooklyn from Denny Hall, and DM, the Latona Bridge.
 
     python3 -m seattle.fits.fit_brooklyn                both cameras, the bridge and the hotel beside it
     python3 -m seattle.fits.fit_brooklyn DENNY BRIDGE   the same, and both entries of the walk from the two scans
 
-DH was taken from the belfry of Denny Hall, whose place is known to a few metres. It is held by
+DL was taken from the belfry of Denny Hall, whose place is known to a few metres. It is held by
 the shore of Portage Bay, the two ends of the Latona Bridge and a fence along the east side of
 Fifteenth Avenue. Its scan is only 850 pixels wide.
 
-DI looks along the bridge from the north. The line of the bridge is that of the present one,
+DM looks along the bridge from the north. The line of the bridge is that of the present one,
 from the plat of Latona to the foot of the hill at Eastlake. The camera gives what no map has: the width
 of the deck, the height of the trusses, and the hotel at the head of the bridge with its size. It
 stood on the ground of the model, 1.5 to 4 m above it. Without that it slides up to 80 m along its view.
@@ -27,17 +27,17 @@ from seattle.fits.fit_kikisoblu import entry, project, ray, spread
 from seattle.paths import DATA, PUBLIC
 
 ARTICLE = 'https://pauldorpat.com/2013/06/29/seattle-now-then-the-latona-bridge/'
-SIZE = dict(DH=(850, 549), DI=(2000, 979))
+SIZE = dict(DL=(850, 549), DM=(2000, 979))
 LAKE = -51.25
 # The axis of the bridge between the two shores.
 SOUTH, NORTH = np.array([3413, 3664.]), np.array([3538, 3888.])
 LONG = float(np.hypot(*(NORTH-SOUTH)))
 ALONG = (NORTH-SOUTH)/LONG
 WEST = np.array([-ALONG[1], ALONG[0]])
-# Ground of the walk about the place where DI was taken: x, y, height, and the slope to the east and north.
+# Ground of the walk about the place where DM was taken: x, y, height, and the slope to the east and north.
 HILL = (3495, 4060, -34.0, .059, .15)
 
-# DH. The far shore of the bay: x and y of the line between water and land.
+# DL. The far shore of the bay: x and y of the line between water and land.
 SHORE = [(0, 232.5), (100, 233), (187, 235.5), (287, 235.5), (425, 234.5), (445, 232.5), (470, 231)]
 # The fence along Fifteenth Avenue, with the ground of the walk below it.
 FENCE = {(420, 342.5): (4329.3, 3662.5, -16.92), (480, 345): (4339.8, 3678.5, -15.63), (540, 348.5): (4350.2, 3694.5, -14.32),
@@ -48,7 +48,7 @@ DECK = {'south end of the bridge': ((516, 216), 0, 9.4), 'south end of the truss
         'north end of the trusses': ((651, 222.5), 151, 11.4), 'north end of the bridge': ((757, 232), LONG, 6.3)}
 WATER = [(612, 231), (647, 232)]
 
-# DI. Half the width of the deck, the height of the trusses, their ends, the deck at both, and near the ends of the bridge.
+# DM. Half the width of the deck, the height of the trusses, their ends, the deck at both, and near the ends of the bridge.
 GUESS = dict(half=(4, 4), truss=(6.5, 3), south=(107, 4), north=(151, 4), at_south=(11.8, .5), at_north=(11.4, .5), shore=(6.3, 1), hill=(9.4, .8), near=(256.5, 6))
 # The hotel: feet of three corners, the roof over the first two, and the ridge.
 HOTEL = dict(nw=(1549, 757.5), ne=(1214, 735), sw=(1601, 746), eave=(615, 599), ridge=572.5)
@@ -71,7 +71,7 @@ def outline():
 
 def crossing(p, points, x):
     """The point of a line that the camera sees at x."""
-    seen = project(p, points, SIZE['DH'])
+    seen = project(p, points, SIZE['DL'])
     ahead = (points[:, :2]-p[:2])@[np.cos(p[3]), np.sin(p[3])] > 0
     if not ahead.any():
         return points[0], np.array([0., 900.])
@@ -82,7 +82,7 @@ def crossing(p, points, x):
 
 
 def bridge(s):
-    """What DI shows of the bridge: a point, its pixel and how well it can be read."""
+    """What DM shows of the bridge: a point, its pixel and how well it can be read."""
     a, top, bay = s['half'], s['truss'], (s['north']-s['south'])/5
     n, m, h, k = s['north'], s['south'], s['at_north'], s['at_south']
     return {
@@ -101,7 +101,7 @@ def belfry():
     def misses(p):
         out = []
         for (x, y), t, high in DECK.values():
-            (u, v), = project(p, on(t, 0, high), SIZE['DH'])
+            (u, v), = project(p, on(t, 0, high), SIZE['DL'])
             out += [(u-x)/4, (v-y)/3]
         line = np.array([on(t, 0, 0) for t in np.linspace(0, LONG, 21)])
         out += [(crossing(p, line, x)[1][1]-y)/2 for x, y in WATER]
@@ -122,7 +122,7 @@ def belfry():
 
 def shore():
     x, y, z, east, north = HILL
-    size = SIZE['DI']
+    size = SIZE['DM']
     guess = list(GUESS.values())
 
     def misses(q):
@@ -138,7 +138,7 @@ def shore():
 
 def hotel(p):
     """Its place, size and turn on flat ground FLAT above the lake, and the height of its eaves and ridge there."""
-    size = SIZE['DI']
+    size = SIZE['DM']
 
     def land(pixel):
         d = ray(p, pixel, size)
@@ -154,11 +154,11 @@ def hotel(p):
 
 
 WORDS = dict(
-    DH=dict(title='Brooklyn and Portage Bay from Denny Hall', dated='about 1896', library='from Paul Dorpat',
+    DL=dict(title='Brooklyn and Portage Bay from Denny Hall', dated='about 1896', library='from Paul Dorpat',
             notes='The new university on its hill looks south-west over Brooklyn, now the University District, soon after Denny Hall was built. The Latona Bridge crosses the narrows about where the '
                   'Ship Canal Bridge is now, and Lake Union lies behind it. The fence across the middle runs along Fifteenth Avenue. The walk ends in 1893 and shows that year, without the hall, the fence and '
                   'the paths of the campus. The houses were placed from this picture, so they fit by themselves. Those far from the camera are good to some 20 metres. Which of them stood by 1893 is a guess.'),
-    DI=dict(title='The Latona Bridge', dated='before July 1891', library='Ron Edge · from Paul Dorpat',
+    DM=dict(title='The Latona Bridge', dated='before July 1891', library='Ron Edge · from Paul Dorpat',
             notes='The bridge from Latona to the foot of Capitol Hill was dedicated on 1 July 1891. There is no wire for the electric cars on it yet. Ron Edge lent this print to Paul Dorpat. The large house may have been a hotel, '
                   'and washing hangs beside it. The heights of the bridge and the place and size of the house were measured from this picture, so they fit by themselves. The camera stood near the present Northeast 40th Street, good to about 20 metres.'),
 )
@@ -166,13 +166,13 @@ WORDS = dict(
 
 def main():
     p, seen, sd = belfry()
-    print('DH camera', np.round(p[:3], 1), '±', np.round(sd[:3], 1), 'field', round(degrees(2*atan(425/p[6])), 1))
+    print('DL camera', np.round(p[:3], 1), '±', np.round(sd[:3], 1), 'field', round(degrees(2*atan(425/p[6])), 1))
     q, s, t = shore()
-    print('DI camera', np.round(q[:3], 1), '±', np.round(t[:3], 1), 'field', round(degrees(2*atan(1000/q[6])), 1))
+    print('DM camera', np.round(q[:3], 1), '±', np.round(t[:3], 1), 'field', round(degrees(2*atan(1000/q[6])), 1))
     print('bridge', {k: f'{v:.1f} ± {e:.1f}' for (k, v), e in zip(s.items(), t[7:])}, 'of', round(LONG, 1))
     print('hotel', {k: np.round(v, 1).tolist() for k, v in hotel(q).items()})
-    rows = dict(DH=entry('DH', p, seen, size=SIZE['DH'], source=ARTICLE, first=-701, **WORDS['DH']),
-                DI=entry('DI', q, {k: v[:2] for k, v in bridge(s).items()}, size=SIZE['DI'], source=ARTICLE, first=-801, **WORDS['DI']))
+    rows = dict(DL=entry('DL', p, seen, size=SIZE['DL'], source=ARTICLE, first=-1101, **WORDS['DL']),
+                DM=entry('DM', q, {k: v[:2] for k, v in bridge(s).items()}, size=SIZE['DM'], source=ARTICLE, first=-1201, **WORDS['DM']))
     for k, row in rows.items():
         print(k, 'error at 900 wide', row['rms'], [m['err'] for m in row['marks']])
     if len(sys.argv) < 3:

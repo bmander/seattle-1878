@@ -90,6 +90,10 @@
 "DE": {"there": ["LE0009", "LE0010", "LE0011", "LE0012"], "note": "The four were modelled from this picture."},
 "DF": {"there": ["LE0013", "LE0014"], "not yet": ["S387"], "note": "Woods stand east of the building, where the row is later."},
 "DG": {"there": ["LW0036", "LW0037", "LW0064"], "not yet": ["NS0101"], "note": "The mills were modelled from this picture. The ground of the pump house is in view."},
-"DH": {"there": ["NS1111", "NS1012", "NS1115", "NS1116", "NS1117", "NS1118", "NS1119", "NS1120", "NS1121", "NS1122", "NS1123", "NS1124", "NS1125", "NS1126", "NS1127", "NS1128", "NS1129", "NS1130", "NS1131", "NS1132", "NS1133", "NS1134", "NS1135", "NS1136", "NS1137", "NS1138", "NS1139", "NS1140", "NS1141", "NS1142", "NS1143", "NS1144", "NS1145", "NS1146", "NS1147", "NS1148", "NS1149", "NS1150", "NS1151", "NS1152", "NS1153", "NS1154", "NS1155"], "note": "The houses were placed from this picture. It is later than the walk, so it does not say that they stood by 1893."},
-"DI": {"there": ["NS1002", "NS1111"], "not yet": ["NS1125"], "note": "The ground east of the hotel, where a house stands in DH, is open."}
+"DH": {"there": ["LW0038", "LW0068", "LW0069", "LH0507", "NS0410", "NS0414", "NS0419", "NS0420", "NS0462", "NS0467", "NS0472", "NS0579", "NS0580", "NS0582", "NS1128", "NS1129", "NS1130"], "not yet": ["NS1131", "NS1132"], "note": "The houses on the hill were placed from this picture."},
+"DI": {"there": ["LW0038", "LW0068", "LH0507", "NS0410"], "note": "Few logs at the mill, and no poles in the bay."},
+"DJ": {"there": ["LW0038", "LW0068", "LH0507", "NS1131", "NS1132"]},
+"DK": {"there": ["LW0038", "LW0069", "LW0070", "NS0440", "NS0470", "NS0492", "NS0498", "NS0499"], "not yet": ["NS0555"], "note": "The camera stands at the corner where the foundry came."},
+"DL": {"there": ["NS1211", "NS1012", "NS1215", "NS1216", "NS1217", "NS1218", "NS1219", "NS1220", "NS1221", "NS1222", "NS1223", "NS1224", "NS1225", "NS1226", "NS1227", "NS1228", "NS1229", "NS1230", "NS1231", "NS1232", "NS1233", "NS1234", "NS1235", "NS1236", "NS1237", "NS1238", "NS1239", "NS1240", "NS1241", "NS1242", "NS1243", "NS1244", "NS1245", "NS1246", "NS1247", "NS1248", "NS1249", "NS1250", "NS1251", "NS1252", "NS1253", "NS1254", "NS1255"], "note": "The houses were placed from this picture. It is later than the walk, so it does not say that they stood by 1893."},
+"DM": {"there": ["NS1002", "NS1211"], "not yet": ["NS1225"], "note": "The ground east of the hotel, where a house stands in DL, is open."}
 }

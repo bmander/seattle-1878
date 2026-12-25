@@ -2,13 +2,14 @@
 // here, and nothing else keeps a date of its own. The hour of the day lives here as well.
 import { YEAR, hourOf, lightAt } from "./sun.js";
 export { YEAR };
-export const FIRST = 1859, LAST = 1893.5, WALK = 1878.33, FIRE = 1889.43;
+export const FIRST = 1856, LAST = 1893.5, WALK = 1878.33, FIRE = 1889.43;
 
 // Trains, ships, smoke and the sounds of the evening belong to the time around the walk.
 export const evening = (year) => year >= 1877.5 && year < 1879.5;
 
 // The dates that decide most lives, and the marks on the slider.
 export const events = [
+  { at: 1856 + 25.5 / 366, day: true, name: "Battle of Seattle", short: "1856", about: "The Battle of Seattle, 26 January 1856" },
   { at: WALK, day: true, name: "The walk", short: "1878", about: "1 May 1878, the evening of the walk" },
   { at: 1884.6, name: "Map of 1884", short: "1884", about: "Sanborn map of August 1884" },
   { at: 1888.27, name: "Map of 1888", short: "1888", about: "Sanborn map of April 1888" },
