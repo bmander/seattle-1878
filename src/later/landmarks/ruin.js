@@ -5,11 +5,12 @@
 // One model, "ruin". The shape is found by the id of the record; a record without one of its
 // own gets two broken walls and a heap. Each record has the outline of the building that
 // burnt, so that the walls stand where they stood. From photographs: the Occidental Hotel,
-// Front Street 56 to 62, Frye's Opera House, the wall of Toklas and Singerman, the bank of
+// Front Street 56 to 62, the Yesler-Leary Building, Frye's Opera House, the wall of Toklas and Singerman, the bank of
 // Dexter Horton, which got a roof again. The edge of
 // every break and the heaps between the walls are drawn by chance.
 import { register } from "./index.js";
 import { along, outline, span } from "./burnt-parts.js";
+import { doorway, lowPilaster } from "./yesler-leary.js";
 
 const BRICK = "brick/darkbrick";
 
@@ -124,6 +125,48 @@ const SHAPES = {
     broken(kit, e, f, [[0, 17.4], [1.2, 17], [1.5, 12.2], [5, 11.6], [5.5, 10]], [{ x: 3.2, w: 1.1, z0: 6, z1: 8, arch: 1 }], { thick: 0.6 });
     stack(kit, along(e, f, 0.5, -0.3), 16, 19);
     for (const [x, back, r, q] of [[8, 3.5, 3, 1.2], [22, 5, 4.5, 1.9], [33, 6, 5, 1.6], [44, 9, 5, 2], [58, 8, 4.5, 1.5], [66, 6, 3.5, 1.3]]) heap(kit, along(a, b, x, -back), r, q);
+  },
+  // The Yesler-Leary Building, measured in EE. The wall towards the Miles store stood to its full
+  // height with a chimney for every room, and so did the iron front of the ground floor at the
+  // corner, with some of its frames on Mill Street further west.
+  LK0038(kit, ring) {
+    const [a, b, c, d, e] = ring, l = span(a, b), deep = span(e, a), iron = "plain/tan";
+    broken(kit, e, a, [[0, 14.4], [4, 14.3], [8, 14.4], [17, 15.2], [22, 15.5], [deep - 1.8, 15.6], [deep, 16.2]], [], { thick: 0.5, rough: 0.12 });
+    stack(kit, along(e, a, deep - 0.4, -0.25), 16, 17.9);
+    for (const x of [3.7, 7.4, 12.2, 16.7, 21.4, 25.3]) stack(kit, along(e, a, deep - x, -0.25), 14, 14.9 + (25.3 - x) * 0.07, 0.85);
+    kit.fine(() => {
+      const p = kit.onWall(e, a);
+      // Where the floors met the wall, and the pier at its street end.
+      for (const z of [5.3, 9.8]) kit.bar(p, 0, deep, z, z + 0.16, 0.03, "plain/weathered");
+      kit.bar(p, deep - 0.7, deep, 0, 16, 0.2, "brick/brick");
+    });
+    doorway(kit, b, c);
+    // The wall of the basement under them.
+    for (const [g, h, x0, x1] of [[a, b, 0, 6], [a, b, l - 5.7, l], [b, c, 0, span(b, c)], [c, d, 0, 14.6]]) {
+      kit.bar(kit.onWall(g, h), x0, x1, -1.6, 0, 0.06, "ashlar/granite");
+      kit.bar(kit.onWall(h, g), span(g, h) - x1, span(g, h) - x0, -1.6, 0, 0.3, "ashlar/granite");
+    }
+    // Frames of iron: posts and a beam, from x0 to x1 on a front.
+    const frame = (g, h, x0, x1, posts) => {
+      const p = kit.onWall(g, h);
+      for (const x of posts) kit.box([...along(g, h, x).map((v) => v - 0.13), -0.2], [...along(g, h, x).map((v) => v + 0.13), 4.95], iron);
+      for (const [y0, y1, o] of [[4.75, 5.05, 0.05], [5.05, 5.2, 0.2]]) {
+        kit.bar(p, x0, x1, y0, y1, o, iron);
+        kit.quad(p(x1, y0, -0.2), p(x0, y0, -0.2), p(x0, y1, -0.2), p(x1, y1, -0.2), iron);
+      }
+    };
+    frame(a, b, l - 5.6, l, [l - 5.5, l - 1.42]);
+    frame(a, b, 0.2, 5.9, [0.4, 3, 5.8]);
+    frame(c, d, 0, 14.5, [1.9, 3.4, 4.9, 7.2, 8.7, 10.2, 14.4]);
+    broken(kit, along(a, b, l - 1.42), b, [[0, 5.6], [1.42, 6]], [], { thick: 0.2, skin: "plain/cream", inside: iron, rough: 0.2 });
+    broken(kit, c, along(c, d, 1.9), [[0, 6], [1.9, 5.4]], [], { thick: 0.2, skin: "plain/cream", inside: iron, rough: 0.2 });
+    broken(kit, along(b, c, 0, -0.02), along(b, c, span(b, c), -0.02), [[0, 5.9], [1.5, 6.2], [3, 5.9], [4.6, 6]], [{ x: span(b, c) / 2, w: 3, z0: -0.5, z1: 5.1 }], { thick: 0.3, inside: iron, rough: 0.3 });
+    kit.fine(() => {
+      lowPilaster(kit, a, b, l - 0.46, l - 0.04);
+      lowPilaster(kit, c, d, 0.02, 0.32);
+      kit.beam([...along(c, d, 13.4, -0.6), 0], [...along(c, d, 13.6, -0.7), 8.2], 0.22, 0.22, "plain/black");
+    });
+    for (const [g, x, y, r, q] of [[0, 4, 3, 3, 0.7], [0, 11, 5, 3.6, 0.9], [0, 13, 14, 4, 1.2], [1, 8, 5, 3, 0.9], [1, 17, 4, 3.2, 1.3], [1, 24, 3.6, 3.4, 1.7]]) heap(kit, g ? along(c, d, x, -y) : along(a, b, x, -y), r, q);
   },
   // Front Street 60 to 62: three fronts that still stood in a line, without floors or roofs.
   LK0031(kit, ring) {

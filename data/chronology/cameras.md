@@ -143,9 +143,20 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | DR · From the water tower · east over Terry | 1890 | 1893.3 | 1891 | The Ranke house of 1890 stands. The double house at 814 Tenth, on the map of 1893, does not. |
 | DS · From the water tower · north to Marion | 1890 | 1893.3 | 1891 | It joins DR. |
 | DT · From the water tower · south-east to the Haller house | 1889 | 1893.3 | 1891 | 616 Tenth, on the map of 1893, is still a lawn. The year is that of DR, a guess. |
+| DU · The Yesler-Leary Building | 1883.9 | 1887 | 1884.4 | The library has 1883 to 1889. Dorpat shows the same print with the building when it was new. The sign of F. C. Young & Co. is also in DV. The year is a guess. |
+| DV · The Yesler-Leary Building with its weather vane | 1883.9 | 1887.99 | 1885.6 | The library has 1885 to 1887. The sign on the wall of the walk is the one of DU, so it is put early in that span. That is a guess. |
+| DW · Front Street north from Mill | 1885 | 1888.5 | 1887.4 | The library has about 1887, from the back of the print. |
+| DX · Mill Street east, along the Yesler-Leary Building | 1886 | 1887.8 | 1886.9 | The library has 1886 to 1887. |
+| DY · The Yesler-Leary Building and Front Street | 1884 | 1888.5 | 1886.5 | The museum has about 1886. |
+| DZ · Mill Street west, the day before the fire | 1889.42 | 1889.43 | 1889.42 | The library has June 5, 1889, the day before the fire. |
+| EA · Mill Street east from the railroad | 1887.3 | 1888.5 | 1887.7 | The Occidental Hotel is being carried on to Second Street, with scaffolds on Mill Street. Dorpat and Ron Edge have about 1887. A note on the back has the day before the fire, which the scaffolds rule out. |
+| EB · The first street car | 1884.7 | 1884.99 | 1884.75 | The first horse cars, with the mayor. The library has the fall of 1884. |
+| EC · The turntable of the cable cars | 1888 | 1889.43 | 1889.3 | A cable car and the turntable are on Front Street, and the line opened in March 1889. The building burnt on 6 June. 1888 is lettered on the print, and Dorpat follows it for the turntable. |
+| ED · Mill Street in deep snow | 1884.08 | 1885.2 | 1884.97 | Winter of 1884 to 1885 is lettered in the album of Prosch, who lived in the town. The library has February 1884. The hotel is finished in it, which favours the album. |
+| EE · The ruins of the Yesler-Leary Building | 1889.43 | 1889.5 | 1889.45 | After the fire of June 6, 1889. The museum has June 1889. |
 
 **Weak dates.** BD, BF and BG, BE, BK, BL, BM (1865 or 1868), BU, BV and CB, BW, CR and CT: the year within the range is a guess. CZ and DA are set to the summer of 1891, soon after the court house opened. Viewfinder has June 1892 without a source. CD, CF and CJ rest on captions.
 
 **After the walk.** BQ and DQ are probably, and CY, DD and DP certainly, later than 1893. They open the last year of the walk, and no building was dated by them.
 
-**Where the captions disagree.** CC is 1885 at the library, but the hospital tower of 1887 stands. CI is lettered 1884, but has the horse cars of September 1884 and leaves on the trees. CL is about 1886 for Dorpat, with the same tower. CQ is called 1891 in Viewfinder, but the dock burned in 1889. CS is 1885 for Prosch, and another print is lettered 4 July 1887.
+**Where the captions disagree.** CC is 1885 at the library, but the hospital tower of 1887 stands. CI is lettered 1884, but has the horse cars of September 1884 and leaves on the trees. CL is about 1886 for Dorpat, with the same tower. CQ is called 1891 in Viewfinder, but the dock burned in 1889. CS is 1885 for Prosch, and another print is lettered 4 July 1887. EA has the day before the fire of 1889 on its back, and the scaffolds of the Occidental Hotel are of about 1887. EC is lettered 1888, but has the cable cars of March 1889. ED is of February 1884 at the library, and the finished hotel favours the winter after it.

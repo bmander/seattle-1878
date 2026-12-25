@@ -10,6 +10,7 @@ import { whole } from "../src/spare.js";
 import { gather, modelNames } from "../src/later/bundle.mjs";
 import { loadSightings, sightingsOf } from "../src/survey/sightings.js";
 import { views } from "../src/survey/controls.js";
+import { projectPoint } from "../src/survey/photoGeometry.js";
 import { farByte, pointAt, unpackPixels } from "../src/survey/pointing.js";
 import { edges } from "../src/survey/silhouette.js";
 import { WALK } from "../src/time.js";
@@ -34,6 +35,10 @@ import { headed, json, read } from "./kit/files.mjs";
   assert.equal(edges({ cells, left: 0, top: 0, across: 10, down: 10, wide: 10, high: 10 }).length, 1);
   const q = views[0], ahead = pointAt(q, 0.5, 0.5, 10);
   assert(Math.abs(Math.hypot(...ahead.map((v, i) => v - q.cam[i])) - 10) < 0.01, "The middle of a scan lies straight ahead");
+  // A lens that was raised points below the middle of its scan.
+  const raised = { ...q, centre: [0.5, 0.75] }, mark = projectPoint(raised, pointAt(raised, 0.3, 0.2, 40));
+  assert(Math.hypot(mark[0] - 0.3, mark[1] - 0.2) < 1e-9, "The way to a mark and back");
+  assert.deepEqual(pointAt(raised, 0.5, 0.75, 10), ahead);
 }
 const city = json("public/coast/index.gz"), { records } = gather("data/later/records/", modelNames());
 lives.load(city);
