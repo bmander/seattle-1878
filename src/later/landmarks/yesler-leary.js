@@ -138,7 +138,8 @@ register("post-building", (kit, record, plan) => {
   const rear = kit.facade({ on: "brick", paint: "brick", trim: "brick", window: "brick", storeys: 2, first: low, lit: 0.25 });
   kit.wall(b, ring[2], top + 0.6, { ...rear, bays: 0 });
   kit.wall(ring[2], ring[3], top + 0.4, { ...rear, bays: 3 });
-  kit.wall(ring[3], a, top + 0.6, { ...rear, bays: 6, ground: "blank", door: 1 });
+  // The long side toward the water is white above, as CO shows it.
+  kit.wall(ring[3], a, top + 1.9, { ...kit.facade({ on: "plain", paint: "white", trim: "white", window: "slit", storeys: 2, first: low, lit: 0.25 }), bays: 8, ground: "blank", door: 1 });
   kit.flat(ring, top + 0.3, "tarroof/tar");
   kit.cornice([a, b], top - 0.45, { high: 1.25, out: 0.8, skin: "tan", closed: false, every: 0.75 });
   // The round hood in the middle, with a shell of its own.

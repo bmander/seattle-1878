@@ -7,6 +7,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 ## Denny Hill and the north
 
 - [Looking south from Denny Hill](denny-hill-south.md)
+- [Judkins's panorama from Denny Hill, autumn 1884](judkins-panorama.md)
 - [House studies on the hill](hill-houses.md)
 - [Front and Stewart](front-and-stewart.md)
 - [Who lived at 124 Stewart?](stewart-124.md)
