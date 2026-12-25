@@ -3,7 +3,7 @@
 // county-court-house: a box of two floors on a high basement of boards, a tower before
 // the front, a porch at the top of a double stair. The Sanborn map of 1884 gives the
 // plan, a photograph of 1882 (Museum of History and Industry) the front and the north
-// side with its five windows.
+// side with its five windows. The top of the tower is measured in photograph CC.
 //
 // city-hall: the same house from 1890 on, with the passage, the
 // police stable, the jail and the police department beside it. People called it the
@@ -39,7 +39,7 @@ function house(kit, back, floor) {
   };
   eaves(rect, eave, 0.85, 0.7);
   // The tower: a tall window with a round head on the upper floor, a round louvre above.
-  const top = 13.4, tw = { ...wall, storeys: 1, bays: 0 };
+  const top = 11.9, tw = { ...wall, storeys: 1, bays: 0 };
   volume(kit, tower, floor ? -floor : 0, top, tw);
   eaves(tower, top, 0.75, 0.5);
   kit.fine(() => {
