@@ -12,7 +12,7 @@ import { dates, researchPanel } from "../survey/researchPanel.js";
 import { credits, editions } from "../survey/sanborn.js";
 import { listed } from "../survey/sightedBy.js";
 import { sightingsOf } from "../survey/sightings.js";
-import { FIRST, LAST, WALK, lifeWords } from "../time.js";
+import { SUMMER as FIRST, LAST, WALK, lifeWords } from "../time.js";
 import { loadGround } from "./sheets.js";
 import { evidence, townPainter } from "./town.js";
 import { MapView } from "./view.js";

@@ -11,13 +11,12 @@ float noise(vec2 p){
 }
 `;
 // Soft, wind-sheared plume. Align to the camera about the vertical only.
-export function plume(scene) {
-  const mat = new T.ShaderMaterial({
-    transparent: true,
-    side: T.DoubleSide,
-    depthWrite: false,
-    uniforms: { ...light, drift: { value: 0 }, tone: { value: new T.Vector3(0.116, 0.124, 0.157) }, reach: { value: 225 }, body: { value: 0.78 }, wide: { value: 1 } },
-    vertexShader: `
+const soft = () => new T.ShaderMaterial({
+  transparent: true,
+  side: T.DoubleSide,
+  depthWrite: false,
+  uniforms: { ...light, drift: { value: 0 }, tone: { value: new T.Vector3(0.116, 0.124, 0.157) }, reach: { value: 225 }, body: { value: 0.78 }, wide: { value: 1 } },
+  vertexShader: `
  varying vec2 coord;
  varying float dist;
  void main(){
@@ -27,7 +26,7 @@ export function plume(scene) {
   dist=-center.z;
   gl_Position=projectionMatrix*center;
  }`,
-    fragmentShader: `
+  fragmentShader: `
  varying vec2 coord;
  varying float dist;
  uniform float drift,reach;
@@ -41,9 +40,31 @@ export function plume(scene) {
   float opacity=exp(-x*x*1.6)*(.34+.4*n)*(1.-smoothstep(.02,.91,t))*(1.-smoothstep(reach*.2,reach,dist));
   gl_FragColor=vec4(hourScreen(tone,normalize(beamWay+vec3(0.,.8,0.)),1.),min(.9,opacity*body));
  }`,
-  });
-  const g = new T.PlaneGeometry(29, 21);
-  g.translate(0, 10.5, 0);
+});
+const card = () => new T.PlaneGeometry(29, 21).translate(0, 10.5, 0);
+// The thin blue smoke of open wood fires. They stand still when nobody looks, and take their
+// time from the clock.
+export function hearths(scene) {
+  const list = [], g = card(), mat = soft(), { tone, reach, body, wide, drift } = mat.uniforms;
+  tone.value.set(0.3, 0.33, 0.39), reach.value = 1100, body.value = 0.5, wide.value = 1.5;
+  let seen;
+  return {
+    add([x, y, z, size], burning) {
+      const m = new T.Mesh(g, mat);
+      m.position.set(x, z, -y), m.scale.setScalar(size), (m.visible = burning());
+      m.renderOrder = 2;
+      scene.add(m), list.push([m, burning]);
+    },
+    update(year) {
+      if (!list.length) return;
+      drift.value = (performance.now() / 1000) % 3600;
+      if (year !== seen) for (const [m, burning] of list) m.visible = burning();
+      seen = year;
+    },
+  };
+}
+export function plume(scene) {
+  const mat = soft(), g = card();
   const m = new T.Mesh(g, mat);
   m.position.set(-420.774, -35.68, 540.189);
   scene.add(m);

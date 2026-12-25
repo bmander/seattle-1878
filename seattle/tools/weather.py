@@ -27,7 +27,10 @@ wrote down another, and the day that fits is the third of the 1148 of its season
 Seattle T. S. Phelps wrote that the night before, January 25, 1856, set in heavily overcast and
 misty, and that they fought beneath an overcast and lowering sky.
 
-The file has four tables, one after the other, from midnight of January 1, 1856, Pacific
+The years from 1851 to 1855 are not worked out. Each is lent whole by the year twelve years
+later, 1863 to 1867, with its weather as it stands in the file.
+
+The file has four tables, one after the other, from midnight of January 1, 1851, Pacific
 standard time. Eight times a day: the share of the sky under cloud in percent, the temperature
 in quarters of a degree Celsius above -25, and the snow on the ground in millimetres of water.
 Every hour: how hard it rains from 0 to 5, and 8 more for snow and 16 more for fog. The
@@ -48,6 +51,7 @@ CACHE = ROOT/"far-cache"/"weather"
 OLYMPIA, ESQUIMALT, SEATTLE, AIRPORT = "USC00456109", "CAN01012700", "USW00024281", "USW00024233"
 HOURLY = "727930-24233"  # the airport again
 FIRST, LAST = date(1856, 1, 1).toordinal(), date(1893, 12, 31).toordinal()
+LENT, LATER = range(1851, 1856), 12  # years before FIRST, and how many years later the lender is
 BOOK = range(1948, 1979)  # the years of the airport that are searched
 THERMOMETERS = range(1894, 1899)  # when Seattle, Olympia and Esquimalt all read theirs
 SEASON = 20  # days before and after
@@ -350,6 +354,19 @@ def check():
         print(f"  the reanalysis of {years[0]} to {years[-1]} has rain or none as {name} noted on {(wet == real).mean():.0%} of the days, by chance {real.mean()**2 + (1 - real.mean())**2:.0%}")
 
 
+def lent(tables):
+    """The tables with the years before FIRST, which later ones lend. The leap years agree."""
+    a, b = (date(y + LATER, m, d).toordinal() - FIRST for y, m, d in ((LENT[0], 1, 1), (LENT[-1], 12, 31)))
+    out = []
+    for k, table in enumerate(tables):
+        rows = table.reshape(LAST - FIRST + 1, -1)
+        if k == 1:
+            rows = np.cumsum(table, dtype=np.uint8).reshape(rows.shape)
+        rows = np.concatenate([rows[a:b + 1], rows]).ravel()
+        out.append(np.diff(rows, prepend=np.uint8(0)) if k == 1 else rows)
+    return out
+
+
 def bake():
     got = past(FIRST, LAST, library())
     three = lambda v: v.reshape(-1, 3).mean(1)
@@ -359,6 +376,7 @@ def bake():
     tables = [np.rint(100*three(got["cloud"])).astype(np.uint8), steps(4*(three(got["warm"]) + 25)),
               np.rint(np.minimum(255, three(got["lies"]))).astype(np.uint8),
               (got["rain"] + 8*got["snows"] + 16*got["fog"]).astype(np.uint8).ravel()]
+    tables = lent(tables)
     data = gzip.compress(b"".join(t.tobytes() for t in tables), 9, mtime=0)
     (PUBLIC/"distance"/"weather.gz").write_bytes(data)
     n, source = LAST - FIRST + 1, got["source"]

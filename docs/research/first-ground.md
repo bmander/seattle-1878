@@ -1,6 +1,6 @@
-# The first ground, 1856
+# The first ground, 1851 to 1856
 
-The model of 1878 has streets that were filled, cut and planked. This is the ground before that, from the Battle of Seattle on 26 January 1856 until each place got the ground of 1878. The curves are in `data/first/ground.json`, the forest too. `data/first/works.json` holds the first wharves and the breastwork, and `data/later/records/landmarks-1856.json` the buildings. `src/first/bake.js` turns the curves into a surface on cells of 2 m, and `npm run build` writes it to `first/land.gz`.
+The model of 1878 has streets that were filled, cut and planked. This is the ground before that, from the summer of 1851 until each place got the ground of 1878. It was made from what is known of January 1856, and the years before differ from it only as the section on 1851 tells. The curves are in `data/first/ground.json`, the forest too. `data/first/works.json` holds the first wharves and the breastwork, and `data/later/records/landmarks-1856.json` the buildings. `src/first/bake.js` turns the curves into a surface on cells of 2 m, and `npm run build` writes it to `first/land.gz`.
 
 ## Sources
 
@@ -13,7 +13,7 @@ The model of 1878 has streets that were filled, cut and planked. This is the gro
 - Paul Dorpat's history of the waterfront, [chapter 4](https://pauldorpat.com/seattle-now-then-archive/the-seattle-waterfront-an-illustrated-history/seattle-waterfront-history-chapter-4/) and [chapter 5](https://pauldorpat.com/seattle-now-then-archive/the-seattle-waterfront-an-illustrated-history/seattle-waterfront-history-chapter-5/), and [First and Seneca](https://pauldorpat.com/2016/12/24/seattle-now-then-first-and-seneca/): the low neck between Yesler Way and Washington Street, which high tides covered, the marsh and its bar of sand, the knoll at Cherry Street, the ravine at Seneca Street.
 - The photographs AE and AF of about 1859 and AZ of 1869, from their own cameras in the model.
 
-The clouds over 1856 to 1858 are borrowed from later years, as they are for every year before 1872. `seattle/tools/weather.py` does it.
+The weather of 1851 to 1855 is borrowed whole from 1863 to 1867. From 1856 on it is worked out from old barometer readings. `seattle/tools/weather.py` does it.
 
 The day of the battle is overcast, for Phelps writes so.
 
@@ -31,6 +31,17 @@ The day of the battle is overcast, for Phelps writes so.
 | Ravine at Seneca Street | open to the beach | bridged and filled in 1876 |
 
 The cut at Spring Street is less than the 25 feet of the record, for the hill behind the street, which nobody graded, is not high enough for more.
+
+## From 1851 to 1856
+
+| Place | In 1851 | Until |
+|---|---|---|
+| Tide stream south of the long house | a "little crooked tide stream" with muddy banks (Bagley, page 20), open from the marsh to the bay, with a ford | filled by the sawdust of Yesler's mill in 1853 |
+| Forest | down to the beach but for the point and the salt grass | cut around each house from the year of the house |
+| Paths | along the row of mat houses, before the long house, to the ford | grown over or built on by 1853 |
+| Streets, stumps, fences, wharf | none | 1853 to 1856 |
+
+The course of the stream, the ford, the paths and the edge of the clearing are guesses. [Dzidzilalich, 1851](dzidzilalich.md) has the sources for the village.
 
 ## Guesses
 

@@ -1,12 +1,13 @@
 // All models of the fleet by name.
+import { afloat, beached } from "./canoes.js";
 import { rolling } from "./rolling.js";
 import { vessels } from "./ships.js";
 import { streetcars } from "./streetcars.js";
 import { wagons } from "./wagons.js";
 
 const parts = {
-  ...rolling, ...streetcars, ...wagons,
-  ...Object.fromEntries(Object.entries(vessels).map(([k, v]) => [k, { floats: true, ...v }])),
+  ...rolling, ...streetcars, ...wagons, ...beached,
+  ...Object.fromEntries(Object.entries({ ...vessels, ...afloat }).map(([k, v]) => [k, { floats: true, ...v }])),
 };
 // The spec of a model, with what one record wants otherwise. Records that want
 // nothing special share one drawing.

@@ -9,7 +9,7 @@ import { felling, lifeGLSL, lives, runs } from "../src/lives.js";
 import { BEFORE, FRONTAGE } from "../src/mill.js";
 import { slopeState } from "../src/beacon.js";
 import { landmarks } from "../src/places.js";
-import { FIRE, FIRST, LAST, WALK, alive, day, decimal, evening, events, lifeWords, month, span, taken, when, within } from "../src/time.js";
+import { FIRE, SUMMER as FIRST, LAST, WALK, alive, day, decimal, evening, events, lifeWords, month, span, taken, when, within } from "../src/time.js";
 import { surface, unpackFirst } from "../src/first/surface.js";
 import { step, words } from "../src/timeline.js";
 import { parseView, viewHash } from "../src/viewHash.js";
@@ -31,7 +31,7 @@ assert.ok(evening(WALK) && !evening(1885) && !evening(1870));
 
 // Lives. The last day is not part of one, so that nothing outlasts the fire.
 assert.deepEqual(span({ built: [1870, 1874], gone: [FIRE, FIRE] }), [1872, FIRE]);
-assert.deepEqual(span({ start: 1855, built: [null, 1860], gone: [LAST, null] }), [-Infinity, Infinity]);
+assert.deepEqual(span({ start: 1850, built: [null, 1860], gone: [LAST, null] }), [-Infinity, Infinity]);
 assert.deepEqual(span({ start: 1889, gone: [1890.95, null] }), [1889, Infinity], "What was last seen in 1890 and has no known end stays");
 assert.deepEqual(span({ start: 1885, gone: [null, 1888] }), [1885, 1888]);
 assert.ok(alive({ start: 1870, end: FIRE }, 1889.42) && !alive({ start: 1870, end: FIRE }, FIRE));

@@ -151,6 +151,14 @@ vec3 skin(int s,vec2 q,vec2 fw,vec3 paint,float seed,vec3 n,out float relief){
  }
  if(s==${S("tarroof")})return paint*(.7+.6*noise(q*.9+seed)+.25*noise(q*9.));
  if(s==${S("timber")})return paint*(.62+.45*noise(vec2(q.x*21.,q.y*1.3)+seed)+.25*noise(q*vec2(61.,4.)));
+ if(s==${S("mat")}){
+  // Stalks of cattail side by side, sewn through every two or three inches. A mat is 4 feet 9 inches long, and each has its age.
+  float x=q.x*62.,f=1.-smoothstep(.2,.9,fw.x*62.),tone=hash(vec2(floor(q.x/1.45+seed),seed));
+  float stalk=sqrt(max(0.,1.-pow(2.*fract(x)-1.,2.))),sewn=1.-smoothstep(.0,.009,abs(fract(q.y/.065)-.5)*.065);
+  paint*=mix(.72,.34+.72*stalk*(.8+.35*hash(vec2(floor(x),seed))),f)*(.72+.45*tone);
+  paint*=1.-.4*sewn*(1.-smoothstep(.01,.05,fw.y));
+  return paint*(.82+.34*noise(vec2(q.x*2.3,q.y*.8)+seed));
+ }
  if(s==${S("canvas")}){
   float c=span(abs(fract(q.x*1.6)-.5),0.,.25,max(fw.x*1.6,.001));
   return paint*mix(vec3(.4,.2,.16),vec3(1.),c)*(.86+.2*noise(q*3.));
@@ -232,7 +240,7 @@ void main(){
  vec2 q=wall.xy,fw=max(fwidth(q),vec2(1.e-4));
  float W=wall.z,H=wall.w,seed=kind.w,house=floor(seed/8.);
  int trimByte=int(kind.z+.5);
- vec3 paint=PAINTED[int(kind.y+.5)&31],trim=PAINTED[trimByte&31];
+ vec3 paint=PAINTED[min(int(kind.y+.5),${Object.keys(PAINTS).length - 1})],trim=PAINTED[trimByte&31];
  int foot=trimByte>>5;
  float ao=1.,relief=1.;
  // What is seen of a face is paint in the light of the dusk, share solid, and extra.
@@ -301,7 +309,8 @@ void main(){
   float ink=texture2D(glyphs,uv).r;
   paint=mix(paint*(.88+.2*noise(at.xy*3.+at.z)),trim,smoothstep(.36,.62,ink));
  }else if(s==${S("lamp")}){
-  solid=0.;extra=vec3(2.,1.58,.69)*.75*max(.12,lampLight);
+  // An open fire is as bright by day.
+  solid=0.;extra=paint.r>paint.g*2.5?vec3(1.7,.72,.17)*(.55+.45*noise(q*23.)):vec3(2.,1.58,.69)*.75*max(.12,lampLight);
  }else if(s==${S("glass")}){
   // A plain pane, or a whole glazed wall with bars. The share of lit rooms counts.
   float bay=max(plan.x,1.),row=max(plan.y,1.);
@@ -322,7 +331,7 @@ void main(){
   float brace=under(abs(fract((q.x+q.y*1.25)/9.6)-.5)*7.6-.09,fw.x)*.8*step(-3.6,q.y)*step(q.y,-.5);
   float cap=span(q.y,-.42,-.05,fw.y);
   paint=mix(paint*.045,paint*.34,far);
-  paint=mix(paint,PAINTED[int(kind.y+.5)&31]*round*(.8+.4*noise(vec2(q.x*9.,q.y*1.3))),max(f,max(brace*.7,cap)));
+  paint=mix(paint,PAINTED[min(int(kind.y+.5),${Object.keys(PAINTS).length - 1})]*round*(.8+.4*noise(vec2(q.x*9.,q.y*1.3))),max(f,max(brace*.7,cap)));
   paint*=1.-.5*smoothstep(-53.4,-54.6,at.z);
  }else{
   bool upright=W>0.;

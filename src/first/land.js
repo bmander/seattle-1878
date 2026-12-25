@@ -42,11 +42,37 @@ function within(x, y, ring) {
 // A beach that rises gently and a steep bank behind it, in metres above the tide.
 const bank = (inland) => inland < 0 ? 0.06 * inland : inland < 6 ? 0.13 * inland : inland < 8 ? 0.8 + 0.45 * (inland - 6) : 1.7 + 1.05 * (inland - 8);
 
+// What lay on the point and the neck before the mill, in the frame of the streets. A crooked
+// tide stream cut the point off at high water. Bagley has it cross First Avenue South by
+// Washington Street, with muddy banks and salt grass. The sawdust of the mill filled it. Its
+// course and its ford are guesses.
+export const STREAM = [[50, -58], [38, -64], [27, -74], [14, -79], [2, -78], [-9, -85], [-19, -84], [-28, -77], [-44, -75]];
+const FORD = [-3, -81.5];
+// The row of summer houses above the beach, and the ways on foot that led from it: over the
+// neck to the old house, to the lagoon, and up the hill toward Lake Washington.
+export const ROW = [[-22, -100], [-24, -118], [-28.5, -138], [-34, -160], [-37.5, -178], [-45, -200], [-48, -216]];
+// Before the long house the ground was open to the beach, and trodden.
+export const FRONT = [[-21.5, -56], [-21.5, 7]];
+export const WAYS = [[[-22, -100], [-3, -81.5], [2, -30], [6, -4]], [[-3, -81.5], [-13, -66], [-20, -58]], [[-30, -146], [0, -138], [36, -128]], [[6, -4], [60, 26], [170, 60]]];
+// From when to when the sawdust came, and people wore the ground of the settlement bare.
+export const SAWDUST = [1853.3, 1854.05], TRODDEN = [1852.3, 1854.2], LEFT = [1851.85, 1853.4];
+const nearest = (u, v, line) => { let d = Infinity; for (let i = 1; i < line.length; i++) d = min(d, gap(u, v, line[i - 1], line[i])); return d; };
+// Metres of fill that came by 1856 on ground of the height h, and the shares of trodden earth and of salt grass.
+export function before(x, y, h) {
+  const [u, v] = local(x, y);
+  if (u < -70 || u > 175 || v < -235 || v > 65) return [0, 0, 0];
+  const off = nearest(u, v, STREAM), ford = 1 - smooth(1.5, 5, hypot(u - FORD[0], v - FORD[1]));
+  const bed = SEA - 0.35 + 0.53 * ford + max(0, off - 1.7) * 0.34, fill = off < 9 ? max(0, h - bed) : 0;
+  const row = max(1 - smooth(4, 8.5, nearest(u, v, ROW)), 1 - smooth(2.5, 5, nearest(u, v, FRONT))), way = max(...WAYS.map((line) => 1 - smooth(0.5, 1.9, nearest(u, v, line))));
+  return [fill, max(row, 0.9 * way), h > SEA - 0.6 ? 1 - smooth(5.5, 10, off) : 0];
+}
+
 // data is ground.json, later(x, y) the ground of 1878 or NaN where there is none, and houses
 // lists what stood early as { x, y, w, d, turn, start }.
 // How far a place has risen from the one ground to the other. It is there some time before
 // the later ground takes over, for the edge between the two is ragged.
 export const DONE = 0.45;
+const SETTLED = 1852.3;
 export function firstLand(data, later, houses = []) {
   const { front, cut, point, shore, marsh, spit, made } = data;
   const crest = curve(front.crest), depth = curve(cut.depth), along = curve(point.along);
@@ -136,7 +162,8 @@ export function firstLand(data, later, houses = []) {
       const off = max(0, hypot(max(0, p), max(0, t)) - 1.5), when = q.start + off * (street ? 1.5 : q.start < 1860 ? made.first : made.spread);
       if (when < to) [to, long] = [when, street || q.start < 1860 ? 7 : made.sawdust];
     }
-    return [to - long, to];
+    // Nobody made ground here before the settlers came.
+    return [min(to, max(SETTLED, to - long)), to];
   }
   // Shares of sawdust, marsh grass and trampled earth.
   function cover(x, y) {

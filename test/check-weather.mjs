@@ -47,6 +47,11 @@ assert.ok(frost < mean[0] - 1.5, `January 1862 at ${frost} °C, others at ${mean
 assert.match(source(day("1878-05-01")), /Olympia/);
 assert.match(source(day("1874-05-01")), /Esquimalt/);
 assert.match(source(day("1865-05-01")), /barometer/);
+assert.match(source(day("1851-08-01")), /Borrowed/);
+for (const [from, to] of [["1851-08-01", "1863-08-01"], ["1852-02-29", "1864-02-29"], ["1855-12-30", "1867-12-30"]]) {
+  const [lent, own] = [from, to].map((d) => weatherAt(day(d) + 0.5));
+  for (const k in own) assert.ok(Math.abs(lent[k] - own[k]) < 1e-6, `${k} of ${from} is not that of ${to}`);
+}
 
 // Phelps on the Battle of Seattle: overcast from the evening before.
 for (let at = day("1856-01-25") + 0.85; at < day("1856-01-26") + 0.9; at += 1 / 24) assert.ok(weatherAt(at).cloud > 0.97, `${weatherAt(at).cloud} of the sky under cloud at the battle`);

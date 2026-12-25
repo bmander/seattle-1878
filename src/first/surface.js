@@ -1,7 +1,7 @@
 // The first ground as numbers, from the file that bake.js wrote: how high it lies in a year,
 // and the terrain of the walk with it.
 import { lives } from "../lives.js";
-import { DONE, mix, PLAN, SEA, smooth } from "./land.js";
+import { before, DONE, mix, PLAN, SAWDUST, SEA, smooth } from "./land.js";
 
 const { x: X, y: Y, wide, high, cell } = PLAN, N = wide * high;
 
@@ -13,17 +13,22 @@ export function unpackFirst(bytes) {
   return { trees, heights: part(Int16Array, 0, 2 * N), years: part(Uint16Array, 4 * N, 2 * N), cover: part(Uint8Array, 8 * N, 3 * N), kind: part(Uint8Array, 11 * N, N) };
 }
 
+// Before this year none of the decks, walks and steps of 1878 is there. Not all have a date.
+const PLANKED = 1857;
 // The surface as numbers: its height in a year, for whoever walks and builds on it.
 export function surface({ heights, years, kind }) {
   const day = (k) => 1800 + years[k] / 500;
   const inside = (i, j) => i >= 0 && j >= 0 && i < wide - 1 && j < high - 1 && !!(kind[j * wide + i] && kind[j * wide + i + 1] && kind[(j + 1) * wide + i] && kind[(j + 1) * wide + i + 1]);
   const until = (i, j) => { const k = j * wide + i; return (day(2 * k + 1) + day(2 * k + 3) + day(2 * (k + wide) + 1) + day(2 * (k + wide) + 3)) / 4; };
+  // What the sawdust of the mill had filled by 1856, in metres.
+  const fill = new Float32Array(N);
+  for (let k = 0; k < N; k++) if (kind[k]) fill[k] = before(X + (k % wide) * cell, Y + Math.floor(k / wide) * cell, heights[2 * k] / 100)[0];
   // The height in a year, or null where the ground is that of 1878 by then.
   function height(x, y, year = lives.year) {
     if (year > 1878) return null;
     const a = (x - X) / cell, b = (y - Y) / cell, i = Math.floor(a), j = Math.floor(b);
     if (!inside(i, j) || year >= until(i, j)) return null;
-    const at = (k) => mix(heights[2 * k], heights[2 * k + 1], smooth(day(2 * k), mix(day(2 * k), day(2 * k + 1), DONE), year)) / 100, k = j * wide + i, s = a - i, t = b - j;
+    const open = 1 - smooth(...SAWDUST, year), at = (k) => mix(heights[2 * k], heights[2 * k + 1], smooth(day(2 * k), mix(day(2 * k), day(2 * k + 1), DONE), year)) / 100 - open * fill[k], k = j * wide + i, s = a - i, t = b - j;
     return s > t ? at(k) * (1 - s) + at(k + 1) * (s - t) + at(k + wide + 1) * t : at(k) * (1 - t) + at(k + wide) * (t - s) + at(k + wide + 1) * s;
   }
   // The ground of 1878 at a place, or null where there was none.
@@ -40,7 +45,7 @@ export function surface({ heights, years, kind }) {
       const { year } = lives;
       if (last && last.x === x && last.y === y && last.year === year) return last.z;
       let z = height(x, y, year);
-      if (z !== null) {
+      if (z !== null && year >= PLANKED) {
         const deck = town.height(x, y), old = later(x, y);
         if (Number.isFinite(deck) && deck > z && (old === null ? town.valid(x, y) || town.built?.(x, y) : deck > old + 0.3)) z = deck;
       }

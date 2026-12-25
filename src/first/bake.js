@@ -4,8 +4,8 @@ import { gzipSync } from "node:zlib";
 import { lives } from "../lives.js";
 import { FRONTAGE, GABLES, LOWER } from "../mill.js";
 import { span } from "../time.js";
-import { firstLand, local, PLAN, SEA } from "./land.js";
-import { woods } from "./woods.js";
+import { before, firstLand, local, PLAN, SEA } from "./land.js";
+import { firstCut, woods } from "./woods.js";
 import { town1878 } from "./town1878.mjs";
 
 const NONE = -51.65; // what the terrain of the walk says of open water
@@ -94,7 +94,44 @@ export function bakeFirst() {
     return X < x + (wide - 3) * cell && kind[k] ? heights[2 * k] / 100 : lives.during(-1e4, () => world.town.height(X, Y));
   };
   const early = world.city.inventory.filter((s) => s.life && s.parts).flatMap((s) => s.parts.map(([a, b, w, d]) => [a, b, Math.hypot(w, d) / 2 + 9, Math.max(1853, s.life.start ?? span(s.life)[0])]));
-  const trees = woods(data.woods, top, early), rows = Int16Array.from(trees.flatMap(([a, b, z, h, end]) => [a * 10, b * 10, z * 100, h * 100, (end - 1850) * 1000].map(Math.round)));
+  const read = (name) => JSON.parse(readFileSync(new URL(`../../data/later/records/landmarks-${name}.json`, import.meta.url)));
+  const homes = ["1851", "1852", "1856", "early"].flatMap(read).filter((r) => r.start > 1852.2 && r.start < 1856.2).map((r) => [...r.at, Math.hypot(...r.size) / 2 + 7, r.start]);
+  const trees = woods(data.woods, top, [...early, ...homes]);
+  // What stood on the point before the settlers, and fell by the end of 1855.
+  const village = read("1851").filter((r) => !(r.start >= 1851.9) && r.end < 1852).map((r) => ({ ...r, turn: (r.turn * Math.PI) / 180 }));
+  const sites = [...homes, ...early.filter(([, , , year]) => year < 1856.2)];
+  // Metres from the walls of a house, as one stands along its front and its side.
+  const clearOf = ({ at: [a, b], size: [w, d], turn }, X, Y) => {
+    const c = Math.cos(turn), s = Math.sin(turn), u = (X - a) * c + (Y - b) * s, v = (Y - b) * c - (X - a) * s;
+    return Math.max(Math.abs(u) - w / 2, Math.abs(v) - d / 2);
+  };
+  const dry = (X, Y) => {
+    const i = Math.round((X - x) / cell), j = Math.round((Y - y) / cell), k = j * wide + i;
+    if (village.some((r) => clearOf(r, X, Y) < 4.5)) return false;
+    if (i >= wide - 3) return Number.isFinite(top(X, Y)) && Math.abs(top(X, Y) - NONE) > 0.01;
+    if (i < 2 || j < 2 || j > high - 3 || (kind[k] === 0 && !Number.isFinite(land[k]))) return false;
+    const z = heights[2 * k] / 100, [fill, bare] = before(X, Y, z), [u, v] = local(X, Y);
+    // A bank of gravel or clay carries none.
+    if (z < SEA + 1.05 || fill > 0.05 || bare > 0.4 || cover[3 * k + 1] > 90 || (u < -8 && v < -90 && heights[2 * k - 4] / 100 < SEA + 0.7)) return false;
+    return Math.abs(heights[2 * k + 2] - heights[2 * k - 2]) < 420;
+  };
+  const cut = firstCut(data.woods, top, dry, sites, trees);
+  // Wild roses about the long house, which flourished along the shore, as Bagley tells it: close
+  // behind it, at both ends, and a few in front away from the doors. In the winter after the
+  // last summer here the house was "partly overgrown" with them.
+  const long = village.find((r) => r.model === "long-house"), [half, deep] = long.size.map((v) => v / 2), c = Math.cos(long.turn), s = Math.sin(long.turn);
+  const rose = (u, v, k, end) => {
+    const X = long.at[0] + u * c - v * s, Y = long.at[1] + u * s + v * c, z = heights[2 * (Math.round((Y - y) / cell) * wide + Math.round((X - x) / cell))] / 100;
+    if (z > SEA + 0.8) cut.push([X, Y, z - 0.1, 1.1 + 1.2 * k, end]);
+  };
+  for (let i = 0; i < 46; i++) {
+    const k = (i * 0.618) % 1, u = -half + (i + 0.5) * ((2 * half) / 46);
+    if (k < 0.72) rose(u, deep + 1.3 + 2.6 * ((i * 0.37) % 1), k, 1852.8);
+  }
+  for (const side of [-1, 1]) for (let i = 0; i < 6; i++) rose(side * (half + 1.4 + ((i * 0.618) % 1) * 2.4), -deep + 2 + i * 2, (i * 0.37) % 1, 1852.8);
+  for (const u of [-0.93, -0.55, 0.12, 0.5, 0.9]) rose(u * half, -deep - 1.1, 0.1, 1852.8);
+  trees.push(...cut);
+  const rows = Int16Array.from(trees.flatMap(([a, b, z, h, end]) => [a * 10, b * 10, z * 100, h * 100, (end - 1850) * 1000].map(Math.round)));
   const parts = [heights, years, cover, kind, rows].map((a) => Buffer.from(a.buffer));
   return { bytes: gzipSync(Buffer.concat(parts), { level: 9 }), heights, years, cover, kind, trees };
 }

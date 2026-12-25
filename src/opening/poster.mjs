@@ -1,6 +1,6 @@
 // Draws poster.webp, the first picture of the opening, which the page shows before any script or
-// file has come. Run it after a change to the look of the opening, its first camera or the town
-// of 1856, and build again:
+// file has come. Run it after a change to the look of the opening, its first camera or the point
+// of 1851, and build again:
 //   npm run build && node src/opening/poster.mjs && npm run build
 // It needs Playwright with a Chromium.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -12,7 +12,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const HIGH = 1200, QUALITY = 0.62, SHARP = 2; // It is drawn larger and made smaller.
 const size = [(HIGH * 2 * POSTER.side) / (POSTER.up + POSTER.down), HIGH].map(Math.round);
 const { outputFiles: [{ text }] } = await build({
-  stdin: { contents: `export { town, unpack } from "./town.js"; export { poster } from "./views.js"; export { tick } from "./grids.js"; export { FIRST } from "../years.js";`, resolveDir: import.meta.dirname },
+  stdin: { contents: `export { town, unpack } from "./town.js"; export { poster } from "./views.js"; export { tick } from "./grids.js"; export { SUMMER as FIRST } from "../years.js";`, resolveDir: import.meta.dirname },
   bundle: true, write: false, format: "iife", globalName: "opening",
 });
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });

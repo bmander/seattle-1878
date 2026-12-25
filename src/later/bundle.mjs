@@ -37,7 +37,7 @@ const fields = {
   wings: [rows((w) => Array.isArray(w) && w.length >= 4 && w.slice(0, 4).every(number) && w[2] > 0 && w[3] > 0 && (w[4] == null || number(w[4])) && (w[5] == null || ROOFS.includes(w[5])) && (w[6] == null || ["in", "across"].includes(w[6])) && w.slice(7).every((x) => x == null || number(x))), "[[u, v, w, d, storeys, roof, ridge, wall, rise], …]"],
   porches: [rows(numbers(4, 5)), "[[u, v, w, d, storeys], …]"],
   walls: [one(WALLS), "one of " + WALLS.join(", ")], roof: [one(ROOFS), "one of " + ROOFS.join(", ")], ridge: [one(["in", "across"]), "in or across"],
-  wall: [number, "metres"], rise: [number, "metres"], clip: [(v) => number(v) && v > 0, "metres"], floor: [number, "an elevation"], hollow: [flag, "true or false"], piles: [flag, "true or false"],
+  wall: [number, "metres"], rise: [number, "metres"], clip: [(v) => number(v) && v > 0, "metres"], floor: [number, "an elevation"], hollow: [flag, "true or false"], open: [flag, "true or false"], piles: [flag, "true or false"],
   porch: [one(["full", "door", "wrap", "none"]), "full, door, wrap or none"], steps: [one(["aside"]), "aside"], balcony: [flag, "true or false"],
   bays: [rows((b) => Array.isArray(b) && SIDES.includes(b[0]) && number(b[1]) && (b[2] == null || number(b[2]))), "[[side, position, storeys], …]"],
   towers: [rows((t) => t && numbers(2)(t.at) && number(t.high)), '[{"at": [u, v], "wide", "sides", "high", "roof", "rise"}, …]'],

@@ -1,8 +1,8 @@
-// The first thing on the page, ahead of the viewer. The town grows from 1856 to the year of
+// The first thing on the page, ahead of the viewer. The town grows from the summer village of 1851 to the year of
 // the walk as fast as the files come in, and then the camera goes down into the street, where
 // the walk takes over from the same place. This script starts the downloads as well, so that
 // they need not wait for the viewer. A link goes straight to its view as soon as that is there.
-import { FIRE, FIRST, LAST, START, WALK } from "../years.js";
+import { FIRE, SUMMER as FIRST, LAST, START, WALK } from "../years.js";
 
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1));
@@ -12,7 +12,10 @@ const FIRST_LOOK = 1500; // milliseconds that the walk waits at most for the fir
 const PATIENCE = 12000; // milliseconds after which the walk shows without the way down
 
 const EVENTS = [
-  [FIRST, "A sawmill and a few houses on Elliott Bay"],
+  [FIRST, "Dzidzilalich, a village on the point, and forest behind it"],
+  [1852.3, "The first settlers put up cabins in the woods"],
+  [1853.25, "Yesler’s sawmill starts to cut the forest"],
+  [1856.07, "The Battle of Seattle"],
   [1861.6, "The Territorial University goes up on the hill"],
   [1865, "The Occidental Hotel opens"],
   [1872, "Coal cars run from Lake Union to a wharf at Pike Street"],

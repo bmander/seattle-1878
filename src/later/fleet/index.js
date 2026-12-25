@@ -1,4 +1,4 @@
-// What floats and rolls, 1856 to 1893: ships, trains, street cars and wagons.
+// What floats and rolls, 1851 to 1893: ships, trains, street cars and wagons.
 // data/later/fleet.json says what lies or stands where, from when to when. The models
 // are drawn in the browser, each when somebody first comes within sight of it.
 import * as T from "three";

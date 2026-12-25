@@ -1,4 +1,4 @@
-import { chapters, marionSites } from "./chapters.js";
+import { chapters, marionSites, told } from "./chapters.js";
 // The register ID identifies the whole structure. A point number can also
 // be another structure's register number (notably point 324 vs site S324).
 const files = {
@@ -309,6 +309,7 @@ export function researchFor(site, points) {
   const summary = entry.text || site.notes || (observed.length
     ? "The photographic record identifies " + new Intl.ListFormat("en").format(features) +
       ". The full footprint, finishes and hidden walls remain estimates."
+    : told(site) ? "No picture of it is known. It is drawn from written accounts and from what is known of buildings of its kind."
     : "The footprint is estimated. The reference views provide context. No measured feature is attached to this site.");
   return { title: entry.title, summary, notes: entry.text ? [entry.reconstruction,site.notes].filter(Boolean).join(" ") : "", docs, chapters: chapters(site), cameras };
 }

@@ -1,4 +1,4 @@
-// The forest that covered the hill in 1856, and the year in which each place was opened.
+// The forest that covered the hill in 1856 and all of the point in 1851, and the year in which each place was opened.
 // The curves are guesses. data/first/ground.json says what they rest on.
 const { max, min, hypot, floor } = Math;
 const clamp = (v, a = 0, b = 1) => max(a, min(b, v));
@@ -56,6 +56,37 @@ export function woods({ places, trails, ground, tall: [low, high] }, top, houses
     // None on the beach, on its bank and in the marsh.
     if (!(z > -48.6) || !(top(x - 6, y) > z - 4.5)) continue;
     list.push([x, y, floor(z * 100 - 25) / 100, floor(10 * (low + (high - low) * (0.75 * share + 0.25 * chance))) / 10, floor(end * 100) / 100]);
+  }
+  return list;
+}
+
+// The forest that the settlers of 1852 to 1855 cut, on the point and close behind the shore.
+// David Denny found it unbroken in September 1851. Catharine Blaine
+// wrote in December 1853 that the town was mostly in the woods still, and in August 1854 that
+// it was stumpy. Trees fall for the houses first, homes as [x, y, reach, year], then from the
+// mill and from Maynard's ground outward. Rows like those above, and brush lower than 4 m.
+// dry(x, y) is false on the beach, in the marsh and where the village stood.
+export function firstCut({ ground, tall: [low, high] }, top, dry, homes, later) {
+  let seed = 1851;
+  const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+  const size = Math.sqrt(ground), list = [], cells = new Map(), key = (x, y) => floor(x / 8) + "," + floor(y / 8);
+  for (const [x, y] of later) cells.set(key(x, y), true);
+  const cut = [[-361, -552], [-446, -742], [-250, -500]];
+  for (let Y = -1000; Y < 740; Y += size) for (let X = -640; X < 265; X += size) {
+    const x = floor((X + rand() * size) * 10) / 10, y = floor((Y + rand() * size) * 10) / 10, share = rand(), chance = rand(), under = rand();
+    let end = 1853.15 + 0.011 * min(...cut.map(([a, b]) => hypot(x - a, y - b))) + 1.1 * (chance - 0.2);
+    for (const [a, b, r, year] of homes) if (hypot(x - a, y - b) < r) end = min(end, year - 0.1);
+    // Where the forest of 1856 stands on, only the ground of a house is cut.
+    if (opened(x, y) >= 1856.2 && !homes.some(([a, b, r, year]) => year < 1856.2 && hypot(x - a, y - b) < r)) continue;
+    end = floor(100 * min(1855.9, max(1852.25, end))) / 100;
+    if (!dry(x, y)) continue;
+    const z = floor(top(x, y) * 100 - 25) / 100;
+    if (!cells.has(key(x, y))) list.push([x, y, z, floor(10 * (low + (high - low) * (0.75 * share + 0.25 * chance))) / 10, end]);
+    // Salmonberry, salal and fern between them.
+    if (under < 0.55) {
+      const a = floor((x + 3 + 3 * share) * 10) / 10, b = floor((y - 2 - 3 * chance) * 10) / 10;
+      if (dry(a, b)) list.push([a, b, floor(top(a, b) * 100 - 10) / 100, floor(10 * (1.1 + 1.6 * under + share)) / 10, end]);
+    }
   }
   return list;
 }

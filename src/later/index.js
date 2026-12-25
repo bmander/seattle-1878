@@ -1,6 +1,7 @@
 // The town after 1878 in the scene. Every building has a shell that is made once and
 // lies in squares of 200 m, and detail that is made when the eye comes near. Neither is
 // made again when the date changes: the shader leaves out what does not stand.
+import { hearths } from "../smoke.js";
 import * as T from "three";
 import { bytes } from "../bytes.js";
 import { facade, packYear, unseen } from "./facade.js";
@@ -80,6 +81,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   skin.shade = blind, outer.skin.shade = outer.blind;
   const group = new T.Group(), far = new T.Group();
   group.name = far.name = "Later town";
+  const smokes = hearths(group);
   viewer.scene.add(group);
   viewer.far.add(far);
 
@@ -115,7 +117,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     return false;
   }
   for (const e of found) {
-    for (const { rect, ring, round } of footprint(e.r)) {
+    // Of an open one the builder says where the walls are, and one can go in.
+    for (const { rect, ring, round } of e.r.open ? [] : footprint(e.r)) {
       if (rect) solid(e, ...rect);
       else if (ring) solid(e, 0, 0, 2 * Math.max(...ring.map(([u]) => Math.abs(u))), 2 * Math.max(...ring.map(([, v]) => Math.abs(v))));
       else solid(e, 0, 0, 2 * round, 2 * round);
@@ -166,6 +169,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
       chunk.max = max;
     }
     for (const e of chunk.members) for (const box of e.solids) solid(e, ...box);
+    for (const e of chunk.members) for (const at of e.smokes) smokes.add(at, () => stands(e));
     stats.triangles += sink.indices / 3;
     stats.vertices += sink.count;
   }
@@ -267,6 +271,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   // Called before every picture, with the camera as it will be.
   function update(pose, camera) {
     const { x, y: z, z: back } = camera.position, y = -back, joined = camera.far > 1e5;
+    smokes.update(when.now);
     now.value = Math.max(0, Math.min(65534, (when.now - 1850) * 1000));
     if (waiting.length && !(Math.hypot(x - eye[0], y - eye[1]) < 60)) eye = [x, y];
     const floor = ground(x, y);

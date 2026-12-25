@@ -1,5 +1,5 @@
 import { MathUtils } from "three";
-import { FIRST, LAST, WALK } from "./time.js";
+import { SUMMER as FIRST, LAST, WALK } from "./time.js";
 import { fromScene, toScene, gridBearing } from "./coords.js";
 
 const { degToRad, radToDeg, smoothstep, euclideanModulo } = MathUtils;

@@ -1,4 +1,4 @@
-// The first ground of the town, as it lay in 1856, until each place was filled or graded.
+// The first ground of the town, as it lay from 1851 on, until each place was filled or graded.
 // build.mjs bakes it with bake.js. The ground of 1878 leaves out what this one covers.
 import * as T from "three";
 import { clearing, early, firstGLSL } from "../clearing.js";
@@ -6,7 +6,7 @@ import { grass } from "../grass.js";
 import { headlamp } from "../headlamp.js";
 import { light as hours } from "../daylight.js";
 import { light, place } from "../later/ground/shader.js";
-import { DONE, PLAN } from "./land.js";
+import { before, DONE, LEFT, PLAN, SAWDUST, TRODDEN } from "./land.js";
 import * as works from "./works.js";
 import { surface, unpackFirst } from "./surface.js";
 
@@ -15,15 +15,21 @@ const { x: X, y: Y, wide, high, cell } = PLAN, N = wide * high;
 const vertexShader = `
 attribute vec3 rise;
 attribute vec3 cover;
+attribute vec3 older;
+attribute vec2 lean;
 varying vec3 at;
 varying vec3 up;
 varying vec3 share;
 ${place}
+float since(float a,float b){return smoothstep(a,b,today);}
 void main(){
  // rise: the height of 1878, and the years from and until which the place came to it.
  float up1=smoothstep(rise.y,mix(rise.y,rise.z,${DONE}),today-1850.);
- at=vec3(position.x,-position.z,mix(position.y,rise.x,up1));
- up=normal;share=cover;
+ // Before the mill the tide stream was open, and only the village and its ways were bare.
+ float open=1.-since(${SAWDUST.map((v) => v.toFixed(2)).join(",")}),worn=since(${TRODDEN.map((v) => v.toFixed(2)).join(",")});
+ at=vec3(position.x,-position.z,mix(position.y,rise.x,up1)-open*older.x);
+ up=normalize(mix(normal,vec3(lean,sqrt(max(.01,1.-dot(lean,lean)))),open));
+ share=vec3(cover.x*(1.-open),max(cover.y,older.z*open),max(cover.z*worn,older.y*(1.-since(${LEFT.map((v) => v.toFixed(2)).join(",")}))));
  gl_Position=projectionMatrix*viewMatrix*vec4(at.x,at.z,-at.y,1.);
 }`;
 const covered = `
@@ -93,12 +99,17 @@ export function createFirst(bytes, viewer) {
   geometry.setAttribute("position", new T.BufferAttribute(pick(position, 3), 3));
   geometry.setAttribute("rise", new T.BufferAttribute(pick(rise, 3), 3));
   geometry.setAttribute("cover", new T.BufferAttribute(pick(cover, 3), 3, true));
-  // The slope over 4 m, in the frame of the map.
-  const up = new Float32Array(3 * list.length), h = (k) => heights[2 * k] / 100;
+  // The slope over 4 m, in the frame of the map, in 1856 and before the mill.
+  const up = new Float32Array(3 * list.length), lean = new Float32Array(2 * list.length), older = new Float32Array(3 * N), h = (k) => heights[2 * k] / 100;
+  for (let k = 0; k < N; k++) older.set(before(X + (k % wide) * cell, Y + Math.floor(k / wide) * cell, h(k)), 3 * k);
+  const slope = (z, k) => new T.Vector3((z(k - 1) - z(k + 1)) / (2 * cell), (z(k - wide) - z(k + wide)) / (2 * cell), 1).normalize();
   list.forEach((k, i) => {
-    const n = new T.Vector3((h(k - 1) - h(k + 1)) / (2 * cell), (h(k - wide) - h(k + wide)) / (2 * cell), 1).normalize();
+    const n = slope(h, k), m = slope((q) => h(q) - (older[3 * q] || 0), k);
     up.set([n.x, n.y, n.z], 3 * i);
+    lean.set([m.x, m.y], 2 * i);
   });
+  geometry.setAttribute("older", new T.BufferAttribute(pick(older, 3), 3));
+  geometry.setAttribute("lean", new T.BufferAttribute(lean, 2));
   geometry.setAttribute("normal", new T.BufferAttribute(up, 3));
   geometry.setIndex(order);
   geometry.computeBoundingSphere();
@@ -110,6 +121,6 @@ export function createFirst(bytes, viewer) {
   mesh.name = "First ground";
   viewer.scene.add(mesh);
   viewer.forest(data.trees);
-  const built = works.build((x, y) => land.height(x, y, 1856.2) ?? viewer.terrain.height(x, y), viewer);
+  const built = works.build((x, y) => land.height(x, y, 1856.2) ?? viewer.terrain.height(x, y), viewer, data.trees);
   return { ...land, extend: (town) => land.extend(town, works), mesh, works: built, update: (year) => (built.visible = mesh.visible = year < 1878) };
 }

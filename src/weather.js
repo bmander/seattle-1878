@@ -59,7 +59,8 @@ export function inWords(w) {
   }[kind(w)];
 }
 // What the numbers of a day rest on. The first diary of Olympia is of 1 July 1877.
-const OLYMPIA = dayOf(decimal("1877-07-01")), ESQUIMALT = dayOf(decimal("1872-01-01"));
+const LENT = dayOf(1856), OLYMPIA = dayOf(decimal("1877-07-01")), ESQUIMALT = dayOf(decimal("1872-01-01"));
 export const source = (at) => at >= OLYMPIA ? "Worked out from the weather diary of Olympia"
   : at >= ESQUIMALT ? "Worked out from the weather diary of Esquimalt, across the strait"
-  : "Worked out from old barometer readings, before any diary";
+  : at >= LENT ? "Worked out from old barometer readings, before any diary"
+  : "Borrowed from twelve years later. Nothing is worked out for the years before 1856";

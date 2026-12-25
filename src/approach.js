@@ -1,7 +1,7 @@
 // Where to stand to see a building: outdoors, on ground that one can walk, near a street and
 // with nothing in between.
 import { gap, inside } from "./outskirts.js";
-import { FIRST, LAST } from "./time.js";
+import { SUMMER as FIRST, LAST } from "./time.js";
 
 // A year in which a building stood, as near as can be to the one asked for. Not its very first
 // days or its last, when it was still going up or already coming down.

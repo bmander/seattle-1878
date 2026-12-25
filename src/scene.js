@@ -647,14 +647,16 @@ export function* createViewer(canvas, compressed, shore, ranges, probe, roads, s
     else delete material.defines.HEADLAMP;
     material.needsUpdate = true;
   }
-  // Firs of the first forest, as [x, y, z, height, the year in which it was cut].
+  // Firs of the first forest, as [x, y, z, height, the year in which it was cut]. What is lower
+  // than 5 m is the brush under them, which shows from near by only.
   function forest(rows) {
     for (const [x, y, z, h, end] of rows) {
       felling.until(x, y, end);
-      thicket.add(["Fir", x, y, z, h, (Math.abs(x) * 7.3) % 6, true]);
+      thicket.add([h < 5 ? "Brush" : "Fir", x, y, z, h, (Math.abs(x) * 7.3) % 6, true]);
     }
     const cells = new Map();
     for (const [x, y, z, h] of rows) {
+      if (h < 5) continue;
       const key = Math.floor(x / 200) + "," + Math.floor(y / 200);
       if (!cells.has(key)) cells.set(key, []);
       cells.get(key).push(x, z, -y, h);
