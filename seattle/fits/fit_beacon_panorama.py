@@ -67,6 +67,7 @@ HOUSES = dict(
     T1=(-7, -1525.6, 7.7, 5.7, 'SE', -38.0, 5, 2, dict(side=1.5)),
     GA=(-60.1, -1537.5, 11, 5.8, 'SE', -42.8, 5.5, 2, dict(side=2)),
     GB=(-56.1, -1531.1, 11, 5.5, 'SE', -42.6, 5.5, 2, dict(side=2)),
+    B1=(37, -1526, 6.5, 7, 'SE', -33.5, 3, 1.5, dict(xy=6, side=2)),
     G1=(14.3, -1560.8, 6.7, 4.1, 'SE', -37.6, 3.8, 2.2, dict(xy=6, side=2)),
     G2=(21.2, -1562.7, 6.8, 4.5, 'SE', -37.0, 3.4, 2.3, dict(xy=6, side=2)),
 )
@@ -82,13 +83,13 @@ PICKS = {
     'K2 CG': dict(r1=(385.5, 669.5), r2=(426, 660.5), So=(403, 678.5), Eo=(445, 669)),
     'K3 CG': dict(r1=(335.5, 616), r2=(376.5, 627), Wo=(320, 634), So=(362, 645)),
     'K5 CG': dict(r1=(399, 606), r2=(440, 616), Wo=(382.5, 622), So=(424.5, 632)),
-    'K6 CG': dict(r1=(413, 634), r2=(452, 628), So=(433, 645), Eo=(472, 638.5), Sf=(433, 656)),
+    'K6 CG': dict(r1=(413, 634), r2=(452, 628), So=(433, 645), Eo=(472, 638.5)),
     'K7 CG': dict(r1=(442, 612), r2=(484, 607), So=(466, 628), Eo=(501, 620.5)),
     'K8 CG': dict(r1=(429.5, 580), r2=(466, 587), Wo=(415, 602), So=(452.5, 610), Eo=(478, 603)),
     'D CG': dict(r1=(669, 562), r2=(713, 554), So=(687.5, 595), Eo=(729, 585), Sf=(686, 620)),
     'DW CG': dict(r1=(640.5, 583.5), So=(652, 602.5), Wo=(630, 602), Wf=(631, 621), Sf=(651.5, 623)),
     'DS CG': dict(r1=(586, 623), r2=(607, 619), So=(601.5, 632), Eo=(622.5, 628)),
-    'F CG': dict(Wo=(574, 578), So=(601, 586.5), r2=(613, 562)),
+    'F CG': dict(Wo=(574, 578), So=(601, 586.5), r2=(613, 562), Sf=(600.5, 601)),
     'J CG': dict(r1=(128, 616), r2=(165, 627), Wo=(103, 654), So=(142, 666)),
     'N1 CG': dict(r1=(89, 559), r2=(128, 553.5), So=(95.5, 576.5), Eo=(135.5, 571), Sf=(96, 600)),
     'N2 CG': dict(r1=(139.5, 567), r2=(180, 561), So=(148, 584.5), Eo=(187.5, 579), Sf=(149, 601), Ef=(186, 598)),
@@ -128,6 +129,7 @@ PICKS = {
     'GA CH': dict(r1=(872, 395), r2=(890, 395), So=(883, 404), Wo=(865, 402), Eo=(898, 405), Sf=(882, 421)),
     'GB CG': dict(r2=(440, 437), So=(431, 447), Eo=(450, 448)),
     'GB CH': dict(r2=(907, 395), So=(898, 405), Eo=(914, 404)),
+    'B1 BX': dict(r1=(1283, 485), r2=(1315, 494.5), So=(1296, 509.5), Eo=(1334, 509)),
     'G1 BX': dict(r1=(917, 530), r2=(939, 543), Wo=(902.5, 552), So=(926, 563)),
     'G2 BX': dict(r1=(947, 534), r2=(975, 549), Wo=(932, 560), So=(960, 573)),
 }
@@ -317,11 +319,12 @@ def main(write):
     for name, r, e in zip(NAMES, h, spread[18:n].reshape(-1, 8)):
         print(f'{name:5}', *(f'{v:7.2f}' for v in r), '  ±', *(f'{v:.1f}' for v in e[:7]), ' from the map', *(r[:2]-HOUSES[name][:2]).round(1))
     if write:
+        # The captions count the turn from true north, 32.5 degrees from the grid of the scene.
         file = DATA/'later/captions.json'
         captions = json.loads(file.read_text())
         for k, i in dict(CG=3, CH=7, BX=14).items():
             at, turn = eyes[k][0], p[i:i+3]
-            captions[k]['pose'] = dict(cam=np.round(at, 3).tolist(), az=round(turn[0]+np.pi/2, 6), tilt=round(turn[1], 6), roll=round(turn[2], 6),
+            captions[k]['pose'] = dict(cam=np.round(at, 3).tolist(), az=round(turn[0]+np.radians(32.5), 6), tilt=round(turn[1], 6), roll=round(turn[2], 6),
                                        fov=round(float(2*np.degrees(np.arctan(VIEWS[k][0]/2/eyes[k][2]))), 4))
         file.write_text('{\n'+',\n'.join(f'{json.dumps(k)}: {json.dumps(c, ensure_ascii=False)}' for k, c in captions.items())+'\n}\n')
         later_photographs.recaption()
