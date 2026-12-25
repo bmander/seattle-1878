@@ -592,6 +592,7 @@ export function* planning(records, ground) {
         }
       }
     }
+    const graded = new Uint8Array(wide * high);
     for (const { outer: [l, b, r, t], z, start, end, inside } of terraces)
       for (let j = max(0, floor((b - south) / cell) - 1); j <= min(high - 1, floor((t - south) / cell) + 1); j++) {
         yield;
@@ -599,8 +600,10 @@ export function* planning(records, ground) {
           const x = west + (i + 0.5) * cell, y = south + (j + 0.5) * cell, k = 2 * (j * wide + i);
           const within = inside ? inside(x, y) : min(x - l, r - x, y - b, t - y);
           if (inside ? within <= 0 : terraces.some((o) => o.inside && o.start <= start && end <= o.end && o.covers(x, y))) continue;
-          heights[k] = z(x, y), heights[k + 1] = within;
-          days[k] = start - first, days[k + 1] = min(end - first, 99);
+          // A yard that follows another on the same ground keeps its years.
+          const follows = graded[k / 2] && days[k] < start - first && days[k + 1] >= start - first - 0.01, before = follows ? heights[k] : Infinity;
+          heights[k] = min(before, z(x, y)), heights[k + 1] = within, graded[k / 2] = 1;
+          days[k] = follows ? days[k] : start - first, days[k + 1] = min(end - first, 99);
         }
       }
     return [heights, days];
