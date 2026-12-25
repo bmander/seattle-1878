@@ -148,12 +148,12 @@ footer {
 #hours,
 #days {
   display: grid;
-  grid-template-columns: auto 158px 1fr;
+  grid-template-columns: 158px 1fr;
   align-items: center;
   gap: 0 12px;
   height: 58px;
   margin-bottom: 11px;
-  padding: 0 24px 0 7px;
+  padding: 0 24px;
   background: var(--pan);
   border: 1px solid var(--border);
   border-radius: 30px;
@@ -161,15 +161,17 @@ footer {
 }
 /* The weeks of one house, over the line of the years. */
 #days {
+  grid-template-columns: 158px 1fr auto;
   height: 46px;
   margin-bottom: 7px;
+  padding-right: 7px;
 }
 #days[hidden],
 .dated #days {
   display: none;
 }
 #days > div {
-  grid-column: 2;
+  grid-area: 1 / 1;
   white-space: nowrap;
 }
 #days small {
@@ -183,7 +185,7 @@ footer {
   font-weight: 500;
 }
 #dayLine {
-  grid-column: 3;
+  grid-area: 1 / 2;
   width: 100%;
   height: 26px;
   margin: 0;
@@ -245,27 +247,18 @@ footer {
 #rest:hover {
   background: #101720;
 }
-#play .halt,
-#hourPlay .halt,
 #dayPlay .halt,
-#dayPlay.running .go,
-#hourPlay.running .go,
-#play.running .go {
+#dayPlay.running .go {
   display: none;
 }
-#dayPlay.running .halt,
-#hourPlay.running .halt,
-#play.running .halt {
+#dayPlay.running .halt {
   display: block;
 }
-#play,
-#hourPlay,
 #dayPlay {
+  grid-area: 1 / 3;
   border: 0;
   background: transparent;
 }
-#play:hover,
-#hourPlay:hover,
 #dayPlay:hover {
   color: var(--gold);
 }
@@ -482,7 +475,7 @@ a {
     bottom: max(12px, env(safe-area-inset-bottom));
   }
   #timeline {
-    grid-template-columns: auto 1fr;
+    grid-template: 42px 50px / 1fr;
     height: 92px;
     border-radius: 18px;
     padding: 0 6px 0 2px;
@@ -490,20 +483,16 @@ a {
   }
   #days {
     border-radius: 18px;
-    padding: 0 14px 0 2px;
-    grid-template-columns: auto 150px 1fr;
+    padding: 0 2px 0 16px;
+    grid-template-columns: 150px 1fr auto;
   }
   #hours {
-    grid-template-columns: auto 1fr;
+    grid-template: 38px auto / 1fr;
     height: auto;
     border-radius: 18px;
     padding: 0 6px 6px 2px;
   }
-  #hourPlay {
-    min-height: 38px;
-  }
   #skies {
-    grid-column: 1 / -1;
     height: 36px;
     margin-left: 4px;
   }
@@ -520,9 +509,9 @@ a {
     display: flex;
     align-items: baseline;
     gap: 10px;
+    margin-left: 14px;
   }
   #years {
-    grid-column: 1 / -1;
     height: 50px;
     margin: -6px 14px 0 18px;
   }
@@ -1551,7 +1540,7 @@ main:not(.overlooking) :is(#sheet, #sheetInk, #overlook) {
     height: 58px;
   }
   .dated :is(#hours, #timeline) {
-    grid-template-columns: auto 148px 1fr;
+    grid-template-columns: 148px 1fr;
     margin-bottom: 11px;
   }
 }

@@ -170,7 +170,7 @@ function walkAgain(year) {
   setFlight(null);
   keys.clear();
   input.reset();
-  halt();
+  hours.stop();
 }
 // Stand before a building, in the year asked for or the nearest one in which it stood.
 function goBefore(site, asked = when.now) {
@@ -210,7 +210,7 @@ function openMap(more = {}) {
     // A photograph keeps its own date.
     date(year) {
       if (pose.photo) return;
-      halt();
+      hours.stop();
       when.set(year);
     },
   });
@@ -275,11 +275,6 @@ function writeView() {
     // Embedded and background documents can lose access to History.
     if (error.name !== "SecurityError") throw error;
   }
-}
-// Neither the years nor the hours run on.
-function halt() {
-  years.stop();
-  hours.stop();
 }
 // The hour of a link, on the date that is set.
 function atHour(hour) {
@@ -392,7 +387,7 @@ function frame(now) {
   viewer.calm = false;
   viewer.hurried = !!light.other.value && (turning && daylight.hurried || when.now !== when.goal);
   if (opening) {
-    if (opening.stands) { years.run(dt); hours.run(dt); }
+    if (opening.stands) hours.run(dt);
     const passing = viewer.software && opening.stands && changed;
     if (dirty || relit || settle && now >= settle) {
       viewer.calm = !dirty && relit;
@@ -406,7 +401,6 @@ function frame(now) {
     requestAnimationFrame(frame);
     return;
   }
-  years.run(dt);
   hours.run(dt);
   let k = (x) => +keys.has(x);
   const turn = k("arrowleft") - k("arrowright"),
@@ -642,7 +636,7 @@ function wire() {
 function land(place) {
   const from = viewer.camera.clone(), { margin } = opening.camera();
   opening = null;
-  halt();
+  hours.stop();
   // A later house may stand on the usual place of a landmark.
   const at = !terrain.valid(...place.at) && footing?.(terrain, ...place.at);
   stand(at ? { ...place, at } : place);
@@ -780,7 +774,7 @@ async function init() {
   sawmill.site = house = building(driver, sawmill);
   wagon = house.wagon;
   for (const q of photos) q.when = city.cameras?.[q.letter];
-  hours = ribbon({ halt: () => years.stop() });
+  hours = ribbon();
   // What stands above the footer asks for its height. It has none while it is hidden.
   const footer = document.querySelector("footer");
   new ResizeObserver(() => {
@@ -804,7 +798,7 @@ async function init() {
       keys.clear();
       input.reset();
       if (!pose.photo) behind = { pose: { ...pose }, year: when.goal, site: inspector.site, passed: 0 };
-      halt();
+      hours.stop();
       const [x, y, z] = q.cam;
       Object.assign(pose, { x, y, z, yaw: heading(q), photo: q });
       // The town as it stood when the photograph was taken.

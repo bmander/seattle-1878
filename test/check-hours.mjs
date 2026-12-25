@@ -83,7 +83,7 @@ near(when.hour * 3600, 12 * 3600 + 90, 1);
 when.to(1e9);
 when.pass(1e6);
 assert.ok(when.now <= LAST && dayOf(when.now) === dayOf(LAST));
-assert.deepEqual([weekday(walk), oclock(HOUR), oclock(0), oclock(12.5), oclock(HOUR + 0.05), oclock(HOUR + 0.05, 5)], ["Wed 1 May", "7:55 pm", "12:00 am", "12:30 pm", "7:58 pm", "7:55 pm"]);
+assert.deepEqual([weekday(walk), oclock(HOUR), oclock(0), oclock(12.5), oclock(HOUR + 0.05)], ["Wed 1 May", "7:55 pm", "12:00 am", "12:30 pm", "7:58 pm"]);
 assert.deepEqual([0, 4.75, 12, 16.5, 18.2, 19.92].map((h) => called(walk + h / 24)), ["night", "sunrise", "midday", "afternoon", "golden hour", "dusk"]);
 
 // Links keep the hour, and those without one are of the evening.

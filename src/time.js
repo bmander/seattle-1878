@@ -179,13 +179,13 @@ function calendar(year) {
   return new Date(first + Math.floor((year - whole) * days + 1e-6) * 864e5);
 }
 const WEEK = "Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" ");
-// "Wed 1 May" of a day like that of when.at, and "7:55 pm" of an hour, to so many minutes.
+// "Wed 1 May" of a day like that of when.at, and "7:55 pm" of an hour.
 export function weekday(day) {
   const d = new Date(start + Math.floor(day) * 864e5);
   return `${WEEK[d.getUTCDay()].slice(0, 3)} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)}`;
 }
-export function oclock(hour, by = 1) {
-  const m = Math.floor(((hour * 60 + 1e-6) % 1440) / by) * by, h = Math.floor(m / 60);
+export function oclock(hour) {
+  const m = Math.floor((hour * 60 + 1e-6) % 1440), h = Math.floor(m / 60);
   return `${h % 12 || 12}:${String(m % 60).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
 }
 // "1889-06-06", which decimal reads.

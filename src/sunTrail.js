@@ -72,7 +72,7 @@ export class Film {
   //
   // A band that swings from winter to summer and back several times a second would flash
   // across the whole sky, which can bring on a seizure. No more than three flashes a second
-  // are safe. The play button stays below that. Beyond it the swing passes into the tracks
+  // are safe. Beyond that the swing passes into the tracks
   // of the whole year up to the date, all at once. The band stands still then, and only the
   // gaps in it change with the weather of the years.
   frame(from, to, dt) {
