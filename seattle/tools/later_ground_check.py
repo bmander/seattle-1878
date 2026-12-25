@@ -90,7 +90,6 @@ def ground(year, x0, y0, x1, y1, south=False, wide=1500, bare=False, step=None):
     if year:
         footprints.use(year)
         spots = np.stack(sanborn.pixel(*ends.T), 1)
-        z = 1 if k > 1.2 else .25
         first, last = np.floor(spots.min(0)/512).astype(int), np.floor(spots.max(0)/512).astype(int)
         image = sanborn.mosaic(*map(int, first), *map(int, last-first+1))
         turn = cv2.getAffineTransform((spots[:3]-first*512).astype('f4'), np.array([(0, 0), (size[0], 0), (0, size[1])], 'f4'))

@@ -14,7 +14,7 @@ east of Commercial and south of Mill, the number of storeys and the lettering.
 Tracing again leaves the notes alone.
 """
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
-from math import cos, log, pi, radians, sin, tan
+from math import cos, pi, radians, sin
 import json
 import subprocess
 import sys
