@@ -1,4 +1,4 @@
-# From Seventh and Jefferson down to Fifth · CM and CE
+# From Seventh and Jefferson down to Third · CM and CE
 
 [Compare CM](http://127.0.0.1:3000/?photo=CM) · [Compare CE](http://127.0.0.1:3000/?photo=CE)
 
@@ -57,9 +57,46 @@ West, south, east and north wall, and the heights, are metres of the model. A he
 | 722 Fifth | from the map | foot 5.5, eave 13.4 |
 | 712 Sixth | 187.0, −462.0, 195.9, −456.3 | foot 4.2, eave 8.4 |
 
+## Between Fifth and Third, and up to Madison
+
+From 300 m on the two cameras are too close together to give a distance, 10 m apart. The place of these houses is the map's. The pictures give the heights, the roofs, the wings and the tone, read on walls that the map fixes. A height is good to about 0.3 m at 300 m and 0.5 m at 500 m.
+
+| House | Place | Heights | Shape |
+|---|---|---|---|
+| 716 Sixth, FH0326 | 191.1, −450.7 | floor 6.7, eave 10.9, ridge 13.4 | white gable, dark wing at the rear |
+| 715 Sixth, FH0267 | 151.2, −452.2 | floor 8.2, eave 12.2, ridge 15.3 | white gable with a wing |
+| 519 Columbia, FH0258 | 144.3, −434.0 | floor 9.6, eave 14.1, ridge 17.0 | white, one and a half storeys |
+| 523 Columbia, FH0260 | 158.5, −433.5 | floor 9.8, eave 14.3, ridge 18.3 | white, steep gable |
+| The square house above Sixth, FH0305 | 206.3, −402.3 | floor 10.2, eave 17.1, ridge 20.1 | white, two storeys, hipped, two windows to a floor |
+| FH0331 | 213.1, −459.5 | floor 8.0, eave 10.5, ridge 12.5 | low, hipped, weathered |
+| FH0328, FH0309, FH0311 | 228 to 215, −451 to −431 | eaves 13.7, 13.4 and 12.2 | small and white |
+| FH0300 and its shed | 229.7, −400.2 | floor 12.0, eave 15.0, ridge 17.2 | white gable |
+| FH0122, left of the Central School | 199.0, −350.4 | floor 19.2, eave 26.2, ridge 28.5 | two storeys, a porch on both floors in the south-west corner, a gable with a bay beside it, a low hipped wing to the east |
+| FH0119, its outhouse | 218.2, −349.5 | floor 18.6, eave 22.3 | hipped |
+| 706 and 708 Fourth, FH0231 | −1.9, −470.6 | floor −10.2, eave −3.2 | dark, two storeys |
+| Colman house, FH0265 | 12.2, −444.5 | floor −8.6, eave 1.0, tower eave 5.0 | brown, with a tower |
+| 316 and 318 Marion, FH0018 | −57.7, −300.7 | floor −12.5, eave −6.9 | white, two storeys, hipped |
+| FH0062 | 146.8, −304.0 | floor 11.6, eave 17.1, ridge 19.5 | gable, two storeys |
+| 521 Madison, UN0834 | 152.1, −249.6 | floor 11.2, eave 16.4, ridge 19.8 | white gable |
+
+The records on this ground, from Seventh to Third and from James to Madison, sorted by what the two pictures say of them:
+
+| Distance from the camera | Under 300 m | 300 to 530 m | Together |
+|---|---|---|---|
+| Measured | 29 | 17 | 46 |
+| Models of their own already, the church and the Central School | 0 | 2 | 2 |
+| Seen but not measurable | 3 | 9 | 12 |
+| Not there yet when the picture was taken | 2 | 6 | 8 |
+| Hidden behind houses, trees and the edge of the hill, or outside the picture | 16 | 48 | 64 |
+| All | 50 | 82 | 132 |
+
+*Seen but not measurable*: 812 to 816 Third (VT0005, VT0006), a dark roof with a small dormer before the church, whose distance is not known. A white house of two storeys whose eave is near −3.5, which is FH0006 or FH0012; the two stand north of Marion and are not in the table. FH0041, FH0057, FH0059, FH0061, FH0071 and UN0830, of which a piece of roof or wall shows and fits the record. FH0263 behind its board wall, FH0318 behind the house before it, and FH0519 and FH0523 over the roof of 511 Seventh. Of these the pictures give only an upper limit.
+
+*Not there yet*: these are on the map of April 1888, and a picture shows open ground in their place: 610 James (YT0040), FH0252, FH0286, FH0289, FH0297, FH0306 and FH0512 in CM, and 809 Seventh (FH0292) in CE. Their dates follow the pictures.
+
 Eleven models of their own are in `src/later/landmarks/yesler-terrace-1888.js`: 622 Jefferson and its shed, 507½ and 511 Seventh, the cottage on the alley, 516 Sixth, 600 Jefferson, 603, 512, 514 and 516 James. The others are measured fields of their records.
 
-Four things stand in the pictures and on no map, and have records VT0001 to VT0004: the shed behind 622 Jefferson, a house on Sixth north of Cherry whose distance is known to about 10 m, an outhouse behind 616 Fifth, and a hut on James at Sixth that only CE has.
+Four things near the camera stand in the pictures and on no map, and have records VT0001 to VT0004: the shed behind 622 Jefferson, a house on Sixth north of Cherry whose distance is known to about 10 m, an outhouse behind 616 Fifth, and a hut on James at Sixth that only CE has.
 
 CZ of 1891 had 512, 514 and 516 James from the other side. Its ridges and eaves agree with these within half a metre. It has the shape of 617 Fifth as well, which was first drawn as one dark gable. Its south wall is white, and the east end stood in the shade.
 
@@ -79,6 +116,8 @@ The yards from Seventh to Sixth and from Sixth to Fifth have heights read at the
 
 `data/later/ground` can now say from where to where a street stands on posts, and how coarse a yard is drawn. Without these the view from Fourth and Yesler would have passed the limit of 1.5 million triangles. It is at the limit now, and `main` was too.
 
+Sixth Street was no street between Cherry and Marion in either picture. A pale track climbs there, on the raw slope. The graded street starts in late 1888, before CX of 1890 shows it. Columbia Street is cut into the slope above Sixth: a level shelf at 10.4 with a pale face behind it, beside the square house. The corners of 1893 are printed at the same height.
+
 ## What is guessed
 
 The walls that face away from the camera. All colours but light and dark. The insides of the yards behind houses. The depth of the house on Sixth north of Cherry. The kind of each tree. The start of James Street above Sixth and of the yards, which only have to be there by 1885.
@@ -87,7 +126,12 @@ The walls that face away from the camera. All colours but light and dark. The in
 
 * The orchard is in leaf in the walk. In CM it is bare, and the model has no bare trees. They hide the hut and the low roofs behind.
 * The wagon on James Street and the small roofs beside the alley north of James are left out.
-* Fifth Street between Cherry and Columbia has the heights printed in 1893. The yards beside it stand up to 8 m higher in CM, so there is a steep bank. The street was perhaps cut later.
+* Fifth Street between Cherry and Columbia has the heights printed in 1893, −2.6 at Cherry and −7.2 at Columbia. The yards beside it stand up to 8 m higher in CM, so there is a steep bank. The map of 1888 prints no height on Fifth, and neither picture shows the surface of the street. CX shows a high bank there in late 1890. Whether the street was cut before 1888 stays open.
 * The spire of the Methodist church is drawn finished, without the scaffold of CM.
-* 605 Spring, beside the Central School, is shorter in CM and has a porch of two storeys at its west end and a low wing behind.
-* 812 to 814 Third (FH0185) is drawn with the three storeys of 1893. The map of 1888 has two, and CM shows only low roofs there, before the foot of the church. The record needs an earlier, lower house.
+* **The house left of the Central School** is FH0122 on Sixth. An earlier version of this chapter called it 605 Spring. That house (UN0731) stands beyond the school.
+* **812 to 814 Third** has two storeys on the map of 1888 and three in 1893. It is two records now, VT0005 until it was raised, about 1889, and FH0185 after that. 816 Third is VT0006 and then FH0027 in the same way. The heights of the older pair are a guess.
+* **CX of late 1890** has a hipped house of two storeys on Columbia. It is 722 Fifth (FH0259). 519 Columbia (FH0258) has one and a half storeys in CM.
+* Marion Street above Fifth stands on a tall wall of boards in the walk, because the street has its heights of 1893. Both pictures have a dark slope of earth there, and no wall. The older height of the street is not known.
+* **Two gables in CE** stand between the house of 511 Seventh and the roof of 603 James. The left one, over a veranda roof, looks like S1397 of 1878, about three metres west of where it is drawn. It was not moved, since its place comes from other pictures.
+* A pale building in CE left of 716 Sixth, at 1218 to 1268 across and 728 to 755 down, is on no map. It is taken for the shed S1346, which stands there on the print of 1878, and it is gone in CM.
+* A white building with a hipped roof in CM, at 1236 to 1288 across and 268 to 286 down, is as wide as a large house beyond Madison. It has no record that fits.
