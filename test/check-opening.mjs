@@ -1,7 +1,7 @@
 // The opening: its model unpacks and grows, its files are all there, and its camera ends just
 // where the walk begins.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { EXTRAS, FIRST_FILES, LATER_FILES, PICTURES } from "../src/files.js";
 import { threshold } from "../src/places.js";
@@ -25,13 +25,27 @@ assert(at(START) > 9000, `Buildings at the end: ${at(START)}`);
 // The file list within the page. Its sizes make the bar.
 const html = readFileSync("dist/index.html", "utf8");
 assert(!html.includes("/*OPENING*/") && !html.includes("/*APP*/"));
-const rows = [...html.matchAll(/\["([\w./-]+?)(?:\?v=\w+)?",(\d+),([\d.]+)(?:,(1))?\]/g)];
-const names = rows.map(([, file]) => file), tiles = rows.filter((row) => row[4]).length;
+const rows = [...html.matchAll(/\["([\w./-]+?)(?:\?v=\w+)?",(\d+),([\d.]+)(?:,(1|0))?(?:,(\d+))?\]/g)];
+const names = rows.map(([, file]) => file), tiles = rows.filter((row) => row[4] === "1" && row[1].startsWith("coast/")).length, streets = rows.filter((row) => row[1].startsWith("later/streets/"));
 for (const file of ["viewer.js", ...FIRST_FILES, ...PICTURES, ...EXTRAS, ...LATER_FILES]) assert(names.includes(file), "The opening fetches " + file);
 assert(tiles > 10 && tiles < 60, `Tiles around the first view: ${tiles}`);
+assert(streets.length > 8 && streets.length < 25 && streets.every((row) => row[4] === "1" && +row[3] > 1878), `Squares of streets around the first view, for a later year only: ${streets.length}`);
+assert.equal(new Set(names).size, names.length, "Each file is listed once");
+// The viewer comes in pieces. The page asks at once for those that it starts with, and with the
+// years for those of the mill and of the later town. Nobody waits for the insides of the others.
+const zipped = (file) => gzipSync(readFileSync("dist/" + file)).length, first = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map(([, file]) => file);
+const code = (file) => readFileSync("dist/" + file, "utf8"), pieces = readdirSync("dist/code").map((file) => "code/" + file);
+const asks = (file) => [...code(file).matchAll(/\b(?:from|import)\s*"\.\/([^"]+)"/g)].map(([, name]) => (name.startsWith("code/") ? name : "code/" + name));
+for (const file of ["viewer.js", ...first]) for (const piece of asks(file)) assert(first.includes(piece), `The page asks for ${piece} at once`);
+const listed = rows.filter((row) => row[1].startsWith("code/")), mill = listed.filter((row) => +row[3] < 1878), town = listed.filter((row) => !row[5]);
+for (const some of [mill, town]) for (const [, file] of some) for (const piece of asks(file)) assert([...first, ...some.map((row) => row[1])].includes(piece), `${file} finds ${piece} there`);
+assert(pieces.every((file) => !/["/]viewer\.js/.test(code(file))), "No piece starts a second viewer");
+assert(!listed.some((row) => first.includes(row[1])));
+for (const inside of ["tending", "operating", "visiting"]) assert(pieces.some((file) => file.includes(inside)) && !names.some((name) => name.includes(inside)) && !first.some((name) => name.includes(inside)), inside + " comes when somebody is near");
+assert(+rows.find((row) => row[1] === "viewer.js")[2] < 800e3, "The viewer starts with less than half of its code");
 for (const [, file, size] of rows) {
   assert(existsSync("dist/" + file), file + " is there");
-  const real = file === "viewer.js" ? gzipSync(readFileSync("dist/" + file)).length : statSync("dist/" + file).size;
+  const real = file === "viewer.js" ? [file, ...first].reduce((sum, f) => sum + zipped(f), 0) : file.startsWith("code/") ? zipped(file) : statSync("dist/" + file).size;
   assert.equal(+size, real, "The size of " + file);
 }
 assert(html.indexOf('id="opening"') < html.indexOf('<script id="viewer"'), "The opening comes before the viewer");

@@ -1,0 +1,68 @@
+// The places that are fetched when somebody comes near: once, again after a failure, and in time.
+import assert from "node:assert/strict";
+import * as T from "three";
+import miller from "../data/orders/miller.json" with { type: "json" };
+import { NEAR, doors } from "../src/later/doors.js";
+import { evening, when } from "../src/time.js";
+import { workplaces } from "../src/workplaces.js";
+import { MILLED } from "../src/years.js";
+import { check, finish } from "./kit/check.mjs";
+
+const place = (more) => ({ step: () => false, ...more });
+await check("a place comes once it is needed, and once only", async () => {
+  let near = false, loads = 0, idle = 0, opened = 0;
+  workplaces.opened = () => opened++;
+  workplaces.expect({ name: "mill", needed: () => near, meanwhile: () => idle++, load: async () => (loads++, 7), make: (code) => ({ sawmill: place({ code }), house: place() }) });
+  workplaces.step(0.1, 0);
+  assert.deepEqual([loads, idle, workplaces.get("sawmill")], [0, 1, undefined]);
+  near = true;
+  workplaces.step(0.1, 0), workplaces.step(0.1, 0);
+  await workplaces.due();
+  assert.deepEqual([loads, idle, opened, workplaces.get("sawmill").code], [1, 3, 1, 7]);
+  assert(workplaces.get("house"));
+  workplaces.step(0.1, 0);
+  await workplaces.due();
+  assert.deepEqual([loads, idle], [1, 3]);
+});
+await check("a link brings its place from anywhere", async () => {
+  let loads = 0;
+  workplaces.expect({ name: "hotel", needed: () => false, has: (id) => id === "lobby", load: async () => loads++, make: () => ({ hotel: place({ has: (id) => id === "lobby" }) }) });
+  await workplaces.due(null), await workplaces.due("board");
+  assert.equal(loads, 0);
+  await workplaces.due("lobby");
+  assert.equal(workplaces.having("lobby").length, 1);
+});
+await check("what did not come is fetched again later", async () => {
+  const { setTimeout: wait } = globalThis, { warn } = console, later = [];
+  let loads = 0;
+  globalThis.setTimeout = (work) => later.push(work);
+  console.warn = () => {};
+  try {
+    workplaces.expect({ name: "exchange", needed: () => true, load: async () => { if (!loads++) throw Error("offline"); }, make: () => ({ exchange: place() }) });
+    await workplaces.due();
+    workplaces.step(0.1, 0), await workplaces.due();
+    assert.deepEqual([loads, workplaces.get("exchange"), later.length], [1, undefined, 1]);
+    later[0]();
+    await workplaces.due();
+    assert.equal(loads, 2);
+    assert(workplaces.get("exchange"));
+  } finally { globalThis.setTimeout = wait, console.warn = warn; }
+});
+await check("the houses that one can go into", () => {
+  const scene = new T.Scene(), pose = { x: -352, y: -600, z: 5 }, all = doors({ viewer: { scene }, pose }), [power, exchange, hotel] = all;
+  const sheets = [scene.getObjectByName("Dark doors"), scene.getObjectByName("Dark door of the hotel")];
+  const at = (year, x, y) => (when.set(year), Object.assign(pose, { x, y }), all.forEach((p) => p.meanwhile?.()), all.filter((p) => p.needed()).map((p) => p.name));
+  assert.deepEqual(at(1893.33, -352, -600), [], "The opening needs none of them");
+  assert.deepEqual(at(1885, -352, -600), ["exchange"]);
+  assert.deepEqual(sheets.map((s) => s.visible), [false, false]);
+  assert.deepEqual(at(1892, 95, 300), ["powerhouse", "hotel"]);
+  assert.deepEqual(sheets.map((s) => s.visible), [true, true]);
+  assert.deepEqual(at(1878.33, 95, 300), []);
+  assert(power.has("boilers") && !exchange.has("boilers") && !power.has("lobby") && hotel.has("lobby") && !hotel.has("toString"));
+  assert(NEAR > 260 + 100, "The front of the exchange is made at 260 m");
+});
+await check("the years of the mill", () => {
+  assert(evening(MILLED[0]) && !evening(MILLED[0] - 0.01) && !evening(MILLED[1]));
+  assert(miller.site.until <= MILLED[1], "The house stands until then");
+});
+finish("The places to work at");

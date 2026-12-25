@@ -6,6 +6,7 @@ import {
   mkdirSync as mkdir,
   readdirSync,
   readFileSync as read,
+  rmSync,
   statSync,
   writeFileSync as write,
 } from "node:fs";
@@ -23,11 +24,12 @@ import { pack as packGround } from "./src/later/ground/bake.js";
 import { bakeFirst } from "./src/first/bake.js";
 import { gather, landmarks, modelNames, packed } from "./src/later/bundle.mjs";
 import { address } from "./src/bytes.js";
-import { FIRST } from "./src/years.js";
+import { FIRST, MILLED } from "./src/years.js";
 import { tilesFrom } from "./src/city.js";
-import { EXTRAS, FIRST_FILES, LATER_FILES, PICTURES, gablesOf, tileFile } from "./src/files.js";
+import { EXTRAS, FIRST_FILES, LATER_FILES, PICTURES, gablesOf, streetFile, streetsFrom, tileFile } from "./src/files.js";
 import { threshold } from "./src/places.js";
-import { FROM } from "./src/later/ground/plan.js";
+import { FROM, SQUARE } from "./src/later/ground/plan.js";
+import { files as streetFiles } from "./src/later/ground/squares.mjs";
 import { bake } from "./src/opening/bake.mjs";
 
 // The baked town is not in the repository, so it can be missing, or older than what it is made of.
@@ -74,13 +76,32 @@ const result = await build({
   define: { LATER: String(existsSync("src/later/index.js")) },
   bundle: true,
   write: false,
-  format: "iife",
+  format: "esm",
+  splitting: true,
+  outdir: dir,
+  entryNames: "viewer",
+  chunkNames: "code/[name]-[hash]",
+  metafile: true,
   target: "es2020",
   minify: true,
   plugins: [landmarks],
 });
-const js = result.outputFiles[0].text;
-write(dir + "viewer.js", js);
+// What only some views need is in files of its own, in code/. The page fetches the later town
+// with its years, and the mill and the other houses with somebody near them.
+rmSync(dir + "code", { recursive: true, force: true });
+mkdir(dir + "code");
+for (const { path, contents } of result.outputFiles) write(path, contents);
+const pieces = Object.fromEntries(Object.entries(result.metafile.outputs).map(([path, piece]) => [path.slice(dir.length), piece]));
+// A piece and all that it cannot start without.
+function wholeOf(entry) {
+  const files = new Set([Object.keys(pieces).find((file) => pieces[file].entryPoint === entry)]);
+  for (const file of files) for (const { path, kind } of pieces[file].imports) if (kind === "import-statement") files.add(path.slice(dir.length));
+  return [...files];
+}
+const viewerFiles = wholeOf("src/main.js"), without = (entry) => wholeOf(entry).filter((file) => !viewerFiles.includes(file));
+// The address of the viewer has a version, so a piece that asked for it would start a second one.
+if (Object.values(pieces).some(({ imports }) => imports.some(({ path }) => path === dir + "viewer.js"))) throw Error("A piece of the viewer imports viewer.js.");
+const zipped = (files) => files.reduce((sum, file) => sum + gzipSync(read(dir + file)).length, 0);
 // The sounds of the engines, of the exchange, of the mill and of the power house run in a thread of their own.
 const voices = [["engines/engineVoice", "engine-voice"], ["exchange/exchangeVoice", "exchange-voice"], ["house/houseVoice", "house-voice"], ["mill/millVoice", "mill-voice"], ["power/powerVoice", "power-voice"], ["streetcars/cableVoice", "cable-voice"], ["streetcars/electricVoice", "electric-voice"]];
 for (const [entry, file] of voices.filter(([entry]) => existsSync(`src/${entry}.js`)))
@@ -115,6 +136,31 @@ cpSync("data/later/ground/carlines.json", dir + "later/carlines.json");
 const ground = packGround();
 write(dir + "later/ground.gz", ground);
 
+// The same made ready for the graphics card, one file for each square with much in it. The page
+// fetches those around the eye and makes the others by itself. It takes half a minute, so the
+// files are kept in build/ like the sightings below.
+let streets;
+{
+  const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/later/ground/squares.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22" });
+  const key = createHash("sha256").update(text).update(ground);
+  for (const file of ["grounds.bin", "coast/index.gz", "distance/beacon.gz", "distance/shore.gz"]) key.update(read("public/" + file));
+  const version = key.digest("hex").slice(0, 10), name = "build/streets/" + version;
+  if (!existsSync(name + ".json")) {
+    console.log("Laying the streets of the later town…");
+    mkdir(name, { recursive: true });
+    const squares = [];
+    for (const [square, data] of streetFiles(ground)) {
+      write(`${name}/${square}.gz`, gzipSync(data, { level: 9 }));
+      squares.push(square);
+    }
+    write(name + ".json", JSON.stringify({ version, squares }));
+  }
+  streets = readJSON(name + ".json");
+  copy(name + ".json", dir + "later/streets.json");
+  rmSync(dir + "later/streets", { recursive: true, force: true });
+  cpSync(name, dir + "later/streets", { recursive: true });
+}
+
 // The ground as it lay before the town was filled and graded, for src/first/.
 mkdir(dir + "first", { recursive: true });
 const { bytes: first, ...firstGround } = bakeFirst();
@@ -146,7 +192,8 @@ write(dir + "first/land.gz", first);
 
 // The opening: a script within the page, a worker that draws, and the town that it draws. The
 // bar goes by the sizes of the files that it fetches, so those have to be there by now. Each
-// comes with the year from which it is needed, and 1 if only a visit without a link needs it.
+// comes with the year from which it is needed, 1 if only a visit without a link needs it, and
+// the year from which it is needed no more.
 {
   mkdir(dir + "opening", { recursive: true });
   write(dir + "opening/town.gz", bake(later.records, firstGround));
@@ -157,9 +204,14 @@ write(dir + "first/land.gz", first);
     ...[...FIRST_FILES, gablesOf(town), ...PICTURES, ...EXTRAS].map((f) => [f, FIRST]),
     ...LATER_FILES.map((f) => [f, FROM]),
     ...tilesFrom(town, { x, y, yaw }).map((id) => [tileFile(id), FIRST, 1]),
-  ].map(([file, ...when]) => [address(file), statSync(dir + file).size, ...when]);
-  // Servers pack scripts on the way.
-  sent.unshift([versioned("viewer.js"), gzipSync(read(dir + "viewer.js")).length, FIRST]);
+    ...streetsFrom(streets.squares, SQUARE, [x, y]).map((name) => [streetFile(name, streets.version), FROM, 1]),
+  ].map(([file, ...when]) => [address(file), statSync(dir + file.split("?")[0]).size, ...when]);
+  // Servers pack scripts on the way. The viewer counts with all that it cannot start without.
+  const mill = without("src/mill/order.js"), town1893 = without("src/later/all.js");
+  sent.unshift([versioned("viewer.js"), zipped(viewerFiles), FIRST],
+    // What both need is listed once.
+    ...mill.map((file) => [file, zipped([file]), MILLED[0], ...town1893.includes(file) ? [] : [0, MILLED[1]]]),
+    ...town1893.filter((file) => !mill.includes(file)).map((file) => [file, zipped([file]), FROM]));
   const { outputFiles: [{ text }] } = await build({
     ...small, entryPoints: ["src/opening/index.js"], write: false,
     define: { FILES: JSON.stringify(sent), STAGE: JSON.stringify(versioned("opening.js")), TOWN: JSON.stringify(versioned("opening/town.gz")) },
@@ -167,7 +219,7 @@ write(dir + "first/land.gz", first);
   write(dir + "index.html", html
     .replace("/*POSTER*/", "data:image/webp;base64," + read("src/opening/poster.webp", "base64"))
     .replace("/*OPENING*/", () => text.trim().replaceAll("</script", "<\\/script"))
-    .replace("<script>/*APP*/</script>", () => `<script id="viewer" src="${versioned("viewer.js")}" async fetchpriority="high"></script>`));
+    .replace("<script>/*APP*/</script>", () => viewerFiles.filter((file) => file !== "viewer.js").map((file) => `<link rel="modulepreload" href="${file}">`).join("") + `<script id="viewer" type="module" src="${versioned("viewer.js")}" async fetchpriority="high"></script>`));
 }
 
 // Share the decoded walking surfaces with the street section. Embed the

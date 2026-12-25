@@ -5,7 +5,15 @@ export const PICTURES = ["distance/clouds.jpg", "roads.jpg"];
 // The walk does without these: what each photograph shows, the weather and the stars.
 export const EXTRAS = ["survey/sightings.gz", "distance/weather.gz", "distance/stars.gz"];
 // Only a visit to a later year waits for these.
-export const LATER_FILES = ["later/ground.gz", "later/city.gz"];
+export const LATER_FILES = ["later/ground.gz", "later/city.gz", "later/streets.json"];
+// Streets that the build has made, in the squares of plan.js. later/streets.json has their
+// version and their names. STREETS is how many metres around the eye the page fetches them.
+export const STREETS = 400;
+export const nameOf = ({ i, j }) => i + "_" + j;
+export const streetFile = (name, version) => `later/streets/${name}.gz?v=${version}`;
+// How far [x, y] is from a square of so many metres.
+export const apartFrom = ([i, j], size, x, y) => Math.hypot(Math.max(0, Math.abs((i + 0.5) * size - x) - size / 2), Math.max(0, Math.abs((j + 0.5) * size - y) - size / 2));
+export const streetsFrom = (names, size, [x, y]) => names.filter((name) => apartFrom(name.split("_").map(Number), size, x, y) <= STREETS);
 export const tileFile = (id) => "coast/" + id + ".bin";
 // The one tile that is always there. See stream() in city.js.
 export const gablesOf = ({ tiles }) => tileFile(tiles.find((id) => id.endsWith("_3")));

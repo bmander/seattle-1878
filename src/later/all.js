@@ -1,0 +1,9 @@
+// The town after 1878, as main.js takes it: in one piece, which build.mjs can name to the page
+// before the walk asks for it.
+export { createGround, footing, join } from "./ground.js";
+export { createLater } from "./index.js";
+export { createFleet } from "./fleet/index.js";
+export { doors } from "./doors.js";
+export { streetcars } from "../streetcars/town.js";
+export { bedOf } from "../streetcars/route.js";
+export { riding } from "../streetcars/riding.js";

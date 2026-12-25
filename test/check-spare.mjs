@@ -55,6 +55,23 @@ const job = (left, soon) => ({
   assert.equal(more.left, rest, "A job that left does no more");
 }
 {
+  // Where a picture takes long, new work asks for one less often.
+  let asked = 0;
+  const draw = (ms) => { spare.drew(), now += ms, pass(1); };
+  pass(5000);
+  spare.show(() => asked++), draw(600), pass(1000);
+  spare.show(() => asked++);
+  assert.equal(asked, 1, "Too soon after a slow picture");
+  spare.show(() => asked++, true), draw(20), pass(300);
+  assert.equal(asked, 2, "The last piece always shows");
+  spare.show(() => asked++), draw(20);
+  assert.equal(asked, 3, "Quick pictures come often again");
+  pass(1000), spare.show(() => asked++), draw(9000), pass(4000);
+  spare.show(() => asked++), draw(20);
+  assert.equal(asked, 5, "One very slow picture does not hold up the others for long");
+  pass(1000);
+}
+{
   // Two jobs share the time by how far off their next piece is, and what shows comes first.
   const done = [], piece = (name, ways, soon) => ({ waiting: () => ways.length > 0, soon: () => soon, far: () => ways[0], work: () => { now += 10; done.push(name + ways.shift()); } });
   const quit = [piece("street", [0, 300, 900], true), piece("house", [100, 200, 400], true), piece("ahead", [0], false)].map(spare.add);
