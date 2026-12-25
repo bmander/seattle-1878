@@ -76,7 +76,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
   const card = new T.BufferGeometry();
   card.setAttribute("position", new T.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3));
   card.setIndex([0, 1, 2, 0, 2, 3]);
-  // Five sides and an end, along x from 0 to 1.
+  // Five sides and an end, along x from 0 to 1. The end comes first, see living.js.
   function prism() {
     const g = new T.BufferGeometry(), at = [], index = [2, 1, 0, 3, 2, 0, 4, 3, 0];
     for (const x of [1, 0]) for (let i = 0; i < 5; i++) at.push(x, 0.5 * Math.cos(i * 1.2566), 0.5 * Math.sin(i * 1.2566));

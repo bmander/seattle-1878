@@ -61,6 +61,7 @@ export const titles = {
   "south-peninsula": "South peninsula · Jackson and King streets",
   "felker-house": "Felker House on Jackson Street · S406",
   "beacon-hill": "Beacon Hill · looking across the southern flats",
+  "beacon-panorama": "Beacon Hill · the panorama of 1885",
   "glover-print": "The rest of the town · Glover’s print of 1878",
 };
 
@@ -114,6 +115,7 @@ export function chapters(site) {
     add("lava-beds","lava-beds-foreground");
   if (["Jackson Street","King Street"].includes(district)) add("south-peninsula");
   if (["King Street","Lava Beds","Beacon Hill"].includes(district)) add("beacon-hill");
+  if (district === "Beacon Hill") add("beacon-panorama");
   if (district === "Seneca wharves") add("seneca-wharves");
   if (district === "Below Front Street" || id === "S260") add("beach-below-front");
   if (id === "S260") add("denny-residence");

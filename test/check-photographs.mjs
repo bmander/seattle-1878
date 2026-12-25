@@ -600,8 +600,18 @@ await check("Beacon Hill from AU", () => {
   const ground=ray.intersectObject(mesh)[0];
   assert(Math.abs(ground.distance-1.67)<.04,"AU camera above the reconstructed grade");
   assert(Math.abs(h-ground.distance+55-83.36)<.04);
+  // Point 45 is known from AU alone, which does not say how far off it is. CG, CH and BX give
+  // the place, 4 m nearer the shore: see docs/research/beacon-panorama.md. It has to lie on
+  // the mark in AU all the same.
+  const solved={45:[-4.98,-1525.3,-30.59]};
+  for(const [id,xyz] of Object.entries(solved)){
+    const mark=camera.marks.find(m=>m.i===+id), [u,v,far]=camera.axes.map(a=>a.reduce((sum,k,i)=>sum+k*(xyz[i]-camera.cam[i]),0));
+    const lens=.5/Math.tan(camera.fov*Math.PI/360), high=967/1500;
+    const off=Math.hypot(.5+lens*u/far-mark.obs[0],(.5-lens*v/far/high-mark.obs[1])*high)*1500;
+    assert(off<2,"Beacon Hill roof "+id+" is "+off+" px from its mark in AU");
+  }
   for(const id of [28,29,30,31,289,287,288,38,41,42,44,45]){
-    const aim=toWorld(camera.marks.find(m=>m.i===id).xyz);
+    const aim=toWorld(solved[id]??camera.marks.find(m=>m.i===id).xyz);
     let nearest=Infinity;
     const p=new t.Vector3();
     for(let i=0;i<geometry.attributes.position.count;i++){
