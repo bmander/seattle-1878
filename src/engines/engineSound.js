@@ -1,7 +1,9 @@
 import { Quaternion, Vector3 } from "three";
 import { bellSwing } from "./engines.js";
 import { quiet } from "./engineVoice.js";
+import { PlacedVoice, airTop, loader, pause, voicesByKey } from "../machinery/placedVoice.js";
 import { clamp } from "../maths.js";
+export { dial } from "../machinery/placedVoice.js";
 // Places the voices of the locomotives in the evening. Each engine near enough to
 // hear is one worklet with four outputs. Each output has its own place on the
 // machine, its own distance and its own share of the air between.
@@ -10,7 +12,6 @@ const { abs, exp, floor, max, min, PI, sign, sqrt } = Math;
 const MOST = 3;
 const NEAR = 90, FAR = 700; // metres, for an engine at rest and for one at work
 const PATIENCE = 4; // seconds before a distant voice is let go
-const RATE = 1 / 60;
 
 // In the order of the outputs of the voice. ref is the distance in metres where
 // a sound begins to fall, and fall its power of distance. inside is the share that
@@ -104,43 +105,14 @@ export function strikesFor(type, detail, spec) {
   }
 }
 
-// An audio parameter that is told only of what changes.
-export function dial(param) {
-  let was;
-  return (value, now, ease) => {
-    if (was === undefined) param.value = value;
-    else if (abs(value - was) < 0.002 * abs(was) + 1e-5) return;
-    else param.setTargetAtTime(value, now, ease);
-    was = value;
-  };
-}
-
 const at = new Vector3(), inverse = new Quaternion();
 
-class Voice {
+class Voice extends PlacedVoice {
   constructor({ ctx, mix }, engine) {
-    this.ctx = ctx;
-    this.node = new AudioWorkletNode(ctx, "engine-voice", {
-      numberOfInputs: 0, numberOfOutputs: 4, outputChannelCount: [1, 1, 1, 1], processorOptions: build(engine),
-    });
-    this.out = ctx.createGain();
-    this.out.gain.value = 0;
-    this.out.gain.setTargetAtTime(1, ctx.currentTime, 0.12);
-    this.out.connect(mix);
-    this.chains = outlets.map((outlet, i) => {
-      const air = ctx.createBiquadFilter(), gain = ctx.createGain(), pan = ctx.createPanner();
-      air.type = "lowpass";
-      air.Q.value = -3;
-      pan.panningModel = "HRTF";
-      pan.rolloffFactor = 0;
-      this.node.connect(air, i).connect(gain).connect(pan).connect(this.out);
-      return { outlet, pan, air: dial(air.frequency), gain: dial(gain.gain), x: dial(pan.positionX), y: dial(pan.positionY), z: dial(pan.positionZ) };
-    });
+    super(ctx, "engine-voice", outlets.length, build(engine));
+    this.open(mix, outlets);
     this.state = quiet();
-    this.sent = null;
-    this.wait = 0;
-    this.away = 0;
-    this.still = 0;
+    this.paused = pause();
     this.inside = engine.aboard ? 1 : 0;
     this.swing = 0;
     this.blow = 0;
@@ -150,7 +122,7 @@ class Voice {
     this.inside += ((aboard ? 1 : 0) - this.inside) * (1 - exp(-dt * 5));
     this.blow = loco.ctl.whistle > 0 ? 1 : this.blow * exp(-dt * 3);
     const { inside, blow } = this;
-    for (const { outlet, air, gain, x, y, z } of this.chains) {
+    for (const { outlet, air, gain, aim } of this.chains) {
       at.copy(model.places[outlet.place]).applyMatrix4(matrixWorld).sub(camera.position);
       // Under a roof the stack is heard from above, and the wheels through the floor.
       if (outlet.place === "stack") at.y += 1.3 * inside;
@@ -158,38 +130,16 @@ class Voice {
         at.x *= 1 - 0.6 * inside;
         at.z *= 1 - 0.6 * inside;
       }
-      const far = at.length(), km = max(0.001, far / 1000);
+      const far = at.length();
       const ref = outlet.ref * (outlet.place === "dome" ? 1 + (CARRY - 1) * blow : 1);
-      const open = min(ctx.sampleRate * 0.45, 3490 / sqrt(km));
-      air(min(open, 22000 * (outlet.shut / 22000) ** inside), now, 0.04);
+      air(min(airTop(ctx, far), 22000 * (outlet.shut / 22000) ** inside), now, 0.04);
       gain(outlet.level * (1 + (outlet.inside - 1) * inside) * (1 + (far / ref) ** 2) ** (-outlet.fall / 2), now, 0.04);
-      // A sound right at the ear has no direction. Draw it gently to the front.
-      const close = clamp(1 - far / 0.7);
-      at.applyQuaternion(inverse);
-      at.z -= 0.8 * close;
-      at.normalize();
-      const ease = 0.03 + 0.12 * close;
-      x(at.x, now, ease);
-      y(at.y, now, ease);
-      z(at.z, now, ease);
+      aim(at, inverse, clamp(1 - far / 0.7), now);
     }
   }
   tell(engine, dt) {
-    // The clock of the simulation stands still while the walk is paused.
-    const { clock } = engine.loco;
-    this.still = clock === this.clock ? this.still + dt : 0;
-    this.clock = clock;
-    this.wait -= dt;
-    if (this.wait > 1e-3) return;
-    this.wait = max(0, this.wait) + RATE;
-    const { sent } = this, state = listen(engine, this.state, this.still > 0.25);
-    if (sent) {
-      let same = true;
-      for (const key in state) if (abs(state[key] - sent[key]) > 0.003) { same = false; break; }
-      if (same) return;
-    }
-    this.sent = Object.assign(sent ?? {}, state);
-    this.node.port.postMessage({ set: state });
+    const held = this.paused(engine.loco.clock, dt);
+    if (this.due(dt)) this.send(listen(engine, this.state, held));
   }
   // The clapper meets the bell at each end of its swing.
   ring(on, dt, time) {
@@ -202,55 +152,11 @@ class Voice {
   strike(name, level = 1, wait = 0) {
     this.node.port.postMessage({ strike: [[name, level * (blows[name] ?? 1), wait]] });
   }
-  end(done) {
-    const { ctx, out, node, chains } = this;
-    out.gain.cancelScheduledValues(ctx.currentTime);
-    out.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
-    setTimeout(() => {
-      node.port.postMessage({ end: true });
-      node.disconnect();
-      for (const { pan } of chains) pan.disconnect();
-      out.disconnect();
-      done();
-    }, 1200);
-  }
 }
 
 // getField gives { ctx, mix, camera }, or null while nothing can be heard.
 export function engineSounds(getField) {
-  const voices = new Map(), modules = new WeakMap();
-  let alive = 0;
-  // The worklet is fetched when the first engine comes within hearing.
-  function ready(ctx) {
-    if (!modules.has(ctx)) {
-      modules.set(ctx, false);
-      const fail = (error) => console.warn("Engine sounds unavailable", error);
-      if (!ctx.audioWorklet || typeof AudioWorkletNode === "undefined") fail("No AudioWorklet");
-      else ctx.audioWorklet.addModule("engine-voice.js").then(() => modules.set(ctx, true), fail);
-    }
-    return modules.get(ctx);
-  }
-  function start(field, engine) {
-    try {
-      const voice = new Voice(field, engine);
-      alive++;
-      voice.node.onprocessorerror = () => {
-        console.warn("An engine voice failed");
-        modules.set(field.ctx, false);
-        release(engine.spec.key);
-      };
-      voices.set(engine.spec.key, voice);
-      return voice;
-    } catch (error) {
-      console.warn("Engine sounds unavailable", error);
-      modules.set(field.ctx, false);
-    }
-  }
-  function release(key) {
-    const voice = voices.get(key);
-    if (!voices.delete(key)) return;
-    voice.end(() => alive--);
-  }
+  const voices = voicesByKey(loader("engine-voice.js", "Engine sounds", "An engine voice"), MOST, PATIENCE);
   return {
     // time is the clock that engineModel.show is given, so that ear and eye agree.
     update(engines, dt, time) {
@@ -260,20 +166,11 @@ export function engineSounds(getField) {
       inverse.copy(camera.quaternion).invert();
       for (const engine of engines) {
         const { spec: { key }, loco, model, aboard } = engine;
-        const far = at.setFromMatrixPosition(model.group.matrixWorld).distanceTo(camera.position);
+        const far = aboard ? 0 : at.setFromMatrixPosition(model.group.matrixWorld).distanceTo(camera.position);
         const working = loco.busy || loco.popped || loco.ctl.whistle > 0 || loco.ctl.bell;
-        let voice = voices.get(key);
-        const near = aboard || far < (working ? FAR : NEAR) * (voice ? 1.1 : 1);
-        if (!voice) {
-          if (!near || !ready(ctx) || alive >= MOST) continue;
-          voice = start(field, engine);
-          if (!voice) return;
-        }
-        voice.away = near ? 0 : voice.away + dt;
-        if (voice.away > PATIENCE) {
-          release(key);
-          continue;
-        }
+        const voice = voices.near(ctx, key, far, working ? FAR : NEAR, dt, () => new Voice(field, engine));
+        if (voice === null) return;
+        if (!voice) continue;
         voice.place(engine, camera, dt);
         voice.tell(engine, dt);
         voice.ring(loco.ctl.bell, dt, time);

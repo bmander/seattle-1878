@@ -1,5 +1,5 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
-import { dial } from "../engines/engineSound.js";
+import { PlacedVoice, airTop, dial, loader, makeChain, pause } from "../machinery/placedVoice.js";
 import { clamp } from "../maths.js";
 import { gainAt, heard } from "../mill/millSound.js";
 import { powerControls } from "./powerControls.js";
@@ -13,7 +13,6 @@ const { abs, exp, hypot, max, min, sin, sqrt, PI } = Math;
 
 const FULL = 45, GONE = 110; // metres from the walls: all of the voice, and nothing
 const PATIENCE = 4; // seconds before a distant voice is let go
-const RATE = 1 / 60;
 const FULLSTEAM = 690; // kPa, a hundred pounds
 
 // In the order of the outputs of the voice. at is where a sound comes from if no model says
@@ -304,35 +303,30 @@ const fallback = {
 };
 const known = (places, name, or) => (places?.[name]?.isVector3 ? places[name] : or);
 
-class Voice {
+class Voice extends PlacedVoice {
   constructor({ ctx, mix }) {
-    this.ctx = ctx;
-    this.node = new AudioWorkletNode(ctx, "power-voice", { numberOfInputs: 0, numberOfOutputs: outputs.length, outputChannelCount: outputs.map(() => 1) });
-    this.out = ctx.createGain();
-    this.out.gain.value = 0;
+    super(ctx, "power-voice", outputs.length);
     this.out.connect(mix);
     this.fade = dial(this.out.gain);
-    this.halls = Object.fromEntries(Object.entries(halls).map(([name, hall], k) => {
+    const rooms = Object.fromEntries(Object.entries(halls).map(([name, hall], k) => {
       const wet = ctx.createGain(), answer = room(ctx, hall, 401 + 1000 * k);
       wet.connect(answer).connect(this.out);
-      return [name, { wet, answer }];
+      this.halls.push(wet, answer);
+      return [name, wet];
     }));
+    // The nodes of a chain are joined to the works only while one can hear it.
     this.chains = outlets.map((outlet) => {
-      const air = ctx.createBiquadFilter(), gain = ctx.createGain(), pan = ctx.createPanner();
-      air.type = "lowpass";
-      air.Q.value = -3;
-      pan.panningModel = "HRTF";
-      pan.rolloffFactor = 0;
-      air.connect(gain).connect(pan);
-      if (outlet.room) gain.connect(this.halls[outlet.room].wet);
-      return { outlet, head: air, tail: pan, on: false, lean: 1, loss: null, top: TOP, where: new Vector3().copy(outlet.at), air: dial(air.frequency), gain: dial(gain.gain), x: dial(pan.positionX), y: dial(pan.positionY), z: dial(pan.positionZ) };
+      const way = makeChain(ctx);
+      way.head.connect(way.level).connect(way.tail);
+      if (outlet.room) way.level.connect(rooms[outlet.room]);
+      return { outlet, ...way, on: false, lean: 1, loss: null, top: TOP, where: new Vector3().copy(outlet.at) };
     });
     this.where = Object.fromEntries(this.chains.map((c) => [c.outlet.name, c.where]));
     this.state = still();
     this.watch = new Watch();
     this.near = { fires: even(5), north: even(3), south: even(3) };
     this.lately = new Map();
-    this.wait = this.away = this.share = 0;
+    this.share = 0;
     this.boiler = 3;
     this.called = -9;
   }
@@ -366,15 +360,15 @@ class Voice {
     const { ctx } = this, now = ctx.currentTime, lean = heed[station] ?? {}, turn = 1 - exp(-dt * 3), step = 1 - exp(-dt * 7), inside = roomAt(ear), open = max(sure(power.barn.north), sure(power.barn.south));
     this.whereabouts(power, places);
     for (const chain of this.chains) {
-      const { outlet, air, gain, x, y, z } = chain;
+      const { outlet, air, gain, aim } = chain;
       between(roomAt(here.copy(chain.where)), inside, open, wall);
       // Through a doorway one does not come at once, though the rooms have a sharp border.
       chain.loss = chain.loss === null ? wall.loss : chain.loss + (wall.loss - chain.loss) * step;
       chain.top *= (wall.top / chain.top) ** step;
       at.copy(chain.where).applyMatrix4(matrixWorld).sub(camera.position);
-      const far = at.length(), hum = 3490 / sqrt(max(0.001, far / 1000));
+      const far = at.length();
       chain.lean += ((lean[outlet.name] ?? lean.rest ?? 1) - chain.lean) * turn;
-      air(min(ctx.sampleRate * 0.45, hum, chain.top), now, 0.05);
+      air(min(airTop(ctx, far), chain.top), now, 0.05);
       gain(levelAt(outlet, far) * 10 ** (-chain.loss / 20) * chain.lean, now, 0.04);
       // What cannot be heard from here is taken out of the works.
       const loud = heard(outlet.db, far) - chain.loss > (chain.on ? 24 : 27);
@@ -383,29 +377,12 @@ class Voice {
         if (loud) { this.node.connect(chain.head, outputs.indexOf(outlet.name)); chain.tail.connect(this.out); }
         else { this.node.disconnect(chain.head, outputs.indexOf(outlet.name)); chain.tail.disconnect(); }
       }
-      // A sound right at the ear has no direction. Draw it gently to the front.
-      const close = clamp(1 - far / 0.8), ease = 0.03 + 0.12 * close;
-      at.applyQuaternion(inverse);
-      at.z -= 0.8 * close;
-      at.normalize();
-      x(at.x, now, ease);
-      y(at.y, now, ease);
-      z(at.z, now, ease);
+      aim(at, inverse, clamp(1 - far / 0.8), now);
     }
     this.fade(sin((this.share * PI) / 2), now, 0.06);
   }
   tell(power, dt, held) {
-    this.wait -= dt;
-    if (this.wait > 1e-3) return;
-    this.wait = max(0, this.wait) + RATE;
-    const { sent } = this, state = listen(power, this.state, held, this.near, this.watch);
-    if (sent) {
-      let same = true;
-      for (const key in state) if (abs(state[key] - sent[key]) > 0.003) { same = false; break; }
-      if (same) return;
-    }
-    this.sent = Object.assign(sent ?? {}, state);
-    this.node.port.postMessage({ set: state });
+    if (this.due(dt)) this.send(listen(power, this.state, held, this.near, this.watch));
   }
   // The lever, the event and the host may all tell of the same blow. It falls once.
   strike(name, level = 1, wait = 0, place, n = 0) {
@@ -417,51 +394,15 @@ class Voice {
     if (name === "answer") this.called = now;
     this.node.port.postMessage({ strike: [[name, level, wait, place]] });
   }
-  end() {
-    const { ctx, out, node, chains } = this;
-    out.gain.cancelScheduledValues(ctx.currentTime);
-    out.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
-    setTimeout(() => {
-      node.port.postMessage({ end: true });
-      node.disconnect();
-      for (const { tail } of chains) tail.disconnect();
-      for (const { wet, answer } of Object.values(this.halls)) { wet.disconnect(); answer.disconnect(); }
-      out.disconnect();
-    }, 1200);
-  }
 }
 
 // getField gives { ctx, mix, camera }, or null while nothing can be heard.
 export function powerSounds(getField) {
-  const modules = new WeakMap();
-  let voice = null, heardAt = 0, idle = 0, clock, works = null;
-  // The worklet is fetched when one comes within hearing of the house.
-  function ready(ctx) {
-    if (!modules.has(ctx)) {
-      modules.set(ctx, false);
-      const fail = (error) => console.warn("Power house sounds unavailable", error);
-      if (!ctx.audioWorklet || typeof AudioWorkletNode === "undefined") fail("No AudioWorklet");
-      else ctx.audioWorklet.addModule("power-voice.js").then(() => modules.set(ctx, true), fail);
-    }
-    return modules.get(ctx);
-  }
+  const { ready, start } = loader("power-voice.js", "Power house sounds", "The voice of the power house"), paused = pause();
+  let voice = null, heardAt = 0, works = null;
   function release() {
     voice?.end();
     voice = null;
-  }
-  function start(field) {
-    try {
-      voice = new Voice(field);
-      voice.node.onprocessorerror = () => {
-        console.warn("The voice of the power house failed");
-        modules.set(field.ctx, false);
-        release();
-      };
-    } catch (error) {
-      console.warn("Power house sounds unavailable", error);
-      modules.set(field.ctx, false);
-      voice = null;
-    }
   }
   return {
     // places are Vector3 in the axes of the model, matrixWorld is its place in the town. at
@@ -478,10 +419,8 @@ export function powerSounds(getField) {
       ear.copy(camera.position).applyMatrix4(into.copy(matrixWorld).invert());
       const off = (x, a, b) => max(a - x, 0, x - b), far = away === Infinity ? away : hypot(off(ear.x, 0, house.long), off(ear.y, 0, house.eave + house.rise), off(-ear.z, -house.half, house.half));
       // The clock of the works stands still while the walk is paused or nobody is about.
-      idle = power.clock === clock ? idle + dt : 0;
-      clock = power.clock;
-      const held = idle > 0.25, near = station || far < GONE * (voice ? 1.12 : 1.05);
-      if (!voice && near && ready(ctx)) start(field);
+      const held = paused(power.clock, dt), near = station || far < GONE * (voice ? 1.12 : 1.05);
+      if (!voice && near && ready(ctx)) voice = start(ctx, () => new Voice(field), release);
       if (!voice) return;
       const aim = station || !held ? (station ? 1 : clamp((GONE - far) / (GONE - FULL))) : 0;
       voice.away = near ? 0 : voice.away + dt;
