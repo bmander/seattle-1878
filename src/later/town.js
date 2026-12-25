@@ -23,6 +23,8 @@ export function raise(kit, e, near) {
   const { r, q } = e;
   kit.near = near;
   kit.begin({ id: r.id, x: q.x, y: q.y, z: e.floor, turn: q.turn, life: e.life, ground: e.ground, seed: e.seed });
+  // Heights of a model times this, where a photograph measures the cornice.
+  kit.tall = r.tall ?? 1;
   const own = r.model && landmark(r.model);
   const p = plan(r, e.seed);
   try {

@@ -28,6 +28,8 @@
 
 **The King Street wharf and the back of the business streets** follow CC, of the winter of 1887 to 1888. `seattle/fits/fit_king_street_1888.py` solves its camera from the hill and five buildings behind the cars, and `src/later/landmarks/king-street-1888.js` has the models. [Its page](research/king-street-1888.md) has the measurements and what is still open.
 
+**The new docks and the blocks behind them** are fitted to CW, taken from the coal wharves in 1890. [Its page](research/new-docks-1890.md) has the measurements. `seattle/fits/fit_new_docks_1890.py` solves the camera, `src/later/landmarks/new-docks-1890.js` has the sheds and stores, and the vessels are in `fleet.json`.
+
 **Ballard** has the two mills of Stimson from DG and the Sanborn map, and Salmon Bay with its trestles from the canal survey of 1895. [Its page](research/ballard.md) has the sources, the measurements and the guesses.
 
 These pictures also corrected some dates: the horse car stable, the Columbia Street commission house, the railroad storehouse, Ocean Dock and City Dock, the Methodist church, some houses on Beacon Hill, and the firs on First Hill and Denny Hill. The burnt bank of Dexter Horton is drawn from two of them.

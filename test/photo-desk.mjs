@@ -54,6 +54,9 @@ async function shot(q) {
       calm = streamer.stats.waiting > 0 || viewer.later.ground.waiting > 0 || !viewer.later.settled(250) ? 0 : calm + 1;
       await new Promise((done) => setTimeout(done, 60));
     }
+    // The fleet draws one new model for each frame. Here it draws them all at once.
+    const { fleet } = viewer.later;
+    for (let i = 0; i < 300 && fleet?.update(when.now, viewer.camera); i++);
     viewer.draw(pose, 0, false, null, null);
     return document.querySelector("canvas").toDataURL("image/png");
   }, [q, w, h]);

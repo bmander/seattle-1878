@@ -124,6 +124,7 @@ These have no chapter in the walk, which opens them only beside the buildings of
 - [King Street wharf, winter of 1887 to 1888](king-street-1888.md)
 - [The Central School of 1883](central-school-1883.md)
 - [Columbia Street from the Hinckley Block, 1890](columbia-street-1890.md)
+- [The new docks and the rebuilt town, 1890](new-docks-1890.md)
 - [The streets below the court house, 1891](court-house-view.md)
 - [The Coppins Water Works and the view from its tower](coppins-water-works.md)
 - [The Yesler-Leary Building](yesler-leary.md)

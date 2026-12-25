@@ -6,7 +6,7 @@
 // those of the Sanborn map of 1893. The fronts follow the photographs by Warner and Curtis
 // named in the records. The rear walls, the roofs and the colours of the brick are guesses.
 import { register } from "./index.js";
-import { arch, ball, bend, capital, corners, course, front, open, panels, piece, piers, plainWalls, ring, roofs, sash, shop, slab, slab4, urn } from "./business-kit.js";
+import { arch, ball, bend, capital, corners, course, front, open, panels, piece, piers, plainWalls, readWall, ring, roofs, sash, shop, slab, slab4, urn } from "./business-kit.js";
 
 const BRICK = "brick/brick", DARK = "brick/darkbrick", STONE = "rustic/sandstone", TILE = "plain/terracotta", SMOOTH = "plain/sandstone";
 const spot = (e, x, o = 0) => e.p(x, 0, o).slice(0, 2);
@@ -186,7 +186,9 @@ register("epler-block", (kit, record, plan) => {
   const z = [0, 4.8, 8.8, 12.7, 17.1], top = 18.5, more = { sill: TILE, lintel: TILE, deep: 0.4, panes: [1, 3] };
   const two = () => open({ n: 2, wide: 0.72, low: 0.65, top: 0.75, ...more }), store = shop({ trim: "maroon" });
   const f = front(kit, a, b, { z, skin: BRICK, trim: "terracotta", cols: [[1.5], [3.9, store, two(), two(), two()], [1], [[1, 0.22]], [[5.4, 0.22], store, two(), two(), arch({ n: 2, wide: 0.8, low: 0.4, top: 0.9, ring: TILE, thick: 0.2, deep: 0.45, bars: TILE, panes: [2, 2] })], [[1, 0.22]], [1], [3.9, store, two(), two(), two()], [1.5]] });
-  plainWalls(kit, path, [[1, 7], [2, 6], [3, 0]], z[4], { storeys: 4, first: 4.8 });
+  plainWalls(kit, path, [[1, 7], [3, 0]], z[4], { storeys: 4, first: 4.8 });
+  // The back as photograph CW shows it: eight windows on every floor.
+  readWall(kit, c, d, z[4], { top, skin: "brick/buff", cols: [[8.2, 6.9], [6.5, 5.2], [4.4, 3.2], [2.4, 1.1], [0.4, -0.9], [-1.8, -2.9], [-3.8, -5.1], [-6, -7.1]], rows: [[18.6, 20.9], [22.5, 25.2], [26.5, 29.3], [30.4, 32.9]] });
   roofs(kit, path, z[4], top - z[4], { chimneys: [[u - 0.6, 5], [-5, v - 0.6], [6, v - 0.6]], lights: [[-5, 2, 2.6, 6], [5, 2, 2.6, 6]], hut: [0, 8] });
   course(kit, [a, b], 4.35, 0.45, 0.3, "plain/maroon");
   kit.cornice([a, b], z[4] - 0.35, { high: 0.8, out: 0.35, skin: BRICK, style: "corbel", closed: false });
