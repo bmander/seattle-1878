@@ -110,7 +110,6 @@ export const DOOR = { w: 0.96, h: 2.12, over: 0.42 };
 export const WAGON = { w: 3.1, h: 3.1 };
 // A shop bay is about this wide.
 export const SHOP = 4.6;
-export const shopBays = (wide) => Math.max(1, Math.floor(wide / SHOP + 0.5));
 
 // The openings of a wall, as the shader draws them. x is the middle, y the foot.
 export function openings(f, wide, high) {
