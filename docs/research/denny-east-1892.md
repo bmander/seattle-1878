@@ -54,7 +54,7 @@ These, and the pole on Fourth, have models of their own in `src/later/landmarks/
 
 Three buildings of the pictures are not on the map of 1893, beside the house at Fifth and Virginia: a box of a house at Stewart and Ninth, a light block near Eighth and Stewart, and a long shed on Seventh.
 
-The streets have the grades that the map prints, with the pictures between them. Ninth crosses the swale on a trestle. Virginia between Eighth and Ninth is still a bare hillside in BG and is laid out later. The electric line to Lake Union had been drawn on a trestle up to 7 m high across this ground. BG looks over the place and shows none, so the line lies on the ground.
+The streets have the grades that the map prints, with the pictures between them. In the yards beside them the first spots of each record were read, and the rest lie on the surface between those. Ninth crosses the swale on a trestle. Virginia between Eighth and Ninth is still a bare hillside in BG and is laid out later. The electric line to Lake Union had been drawn on a trestle up to 7 m high across this ground. BG looks over the place and shows none, so the line lies on the ground.
 
 ## What is guessed
 
