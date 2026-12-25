@@ -26,7 +26,7 @@
 
 **The hollow below the Denny Hotel**, from Sixth to Ninth between Pike and Olive, is measured in CT of about 1892. 45 houses have their heights from it, and `src/later/landmarks/denny-swale-1892.js` has models of sixteen, the Seattle Steam Candy Company and the First Unitarian Church among them. [Its page](research/denny-swale-1892.md) has the camera, the table and the guesses.
 
-**Pike to Howell, east of Terry**, is measured in BF of about 1892. 40 buildings have their heights from it, and `src/later/landmarks/pike-terry-1892.js` has models of ten, the five homes at Pike and Terry among them. [Its page](research/pike-terry-1892.md) has the camera, the table and the guesses.
+**Pike to Howell, east of Terry**, is measured in BF of about 1892. 59 buildings have their heights from it, and `src/later/landmarks/pike-terry-1892.js` has models of ten, the five homes at Pike and Terry among them. [Its page](research/pike-terry-1892.md) has the camera, the table and the guesses.
 
 **Yesler's College and the Pavilion**, on Second to both sides of Seneca, are fitted to the same views and to two prints of July 1889. The first was the school of the Holy Names, built in 1880. [Their page](research/yeslers-college.md) has the measurements, the corner house before 1880 and two cottages in the street that were only bare paper on the maps.
 

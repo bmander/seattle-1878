@@ -2,7 +2,7 @@
 
 Notes on photograph BF, "First Hill, north to Lake Union", by A. J. McDonald. The scan has 1500 x 888
 pixels. It looks north from the slope at Terry and Union over the homes along Pike to Lake Union. A
-pixel is 4 cm at the nearest house, 10 cm at Pine and 18 cm at Howell.
+pixel is 4 cm at the nearest house, 10 cm at Pine, 18 cm at Howell and 30 cm at Depot.
 
 The plan is that of the Sanborn map of 1893. `seattle/fits/fit_pike_terry_1892.py` solves the
 camera, and `src/later/landmarks/pike-terry-1892.js` has the models. The map calls Terry Tenth, Boren
@@ -14,19 +14,26 @@ In pixels of the scan. The camera of before was solved at 900 wide, where its er
 
 | | before | now |
 |---|---|---|
-| marks | 8 | 36 corners on 16 buildings |
-| error of the marks in the fit | rms 8 | middle 0.7, rms 3.0, worst 7.7 |
-| marks held back | none | middle 3.5, rms 4.2, worst 7.3 |
+| marks | 8 | 57 corners on 24 buildings |
+| error of the marks in the fit | rms 8 | middle 0.8, rms 2.6, worst 8.3 |
+| marks held back | none | middle 2.8, rms 3.9, worst 8.2 |
 
-It stood at x 568.3, y 201.7, z 21.6, with an uncertainty of 0.8, 2.4 and 0.24 m. The lens takes in
-34.3 degrees across, give or take half a degree. The tilt is 4.5 degrees down.
+It stood at x 567.3, y 198.4, z 21.8, with an uncertainty of 0.8, 2.6 and 0.3 m. The lens takes in
+33.6 degrees across, give or take 0.4. The tilt is 4.4 degrees down.
 
-The middle error of the corners held back is 3.3 at a width of 1400, and not the 2 that was aimed at.
-Houses appear about 4 percent wider than the map draws them, by their eaves and by the drawing. Corners
-on the two sides of one house then pull against each other. The five that are more than 6 px off are of
-this kind: the shed of 1504 Terry, the south east corner of
-1006 Pike, the north west corner of 1012 Pike, the west side of 1011 Pike and the south east corner of
-1022 Pine. No house was bent to make them smaller.
+The first fit had few houses beyond Howell and gave a lens of 34.3 degrees. The houses of the
+middle distance then stood 1 to 5 m left of the map in the west and 3 to 7 m right of it in the east.
+Eight of them are in the fit now. Seven others are not, and serve as a check: in the first fit they
+stood 3.9 m off the map (rms), now 2.5 m. Two halves of the sound houses, fitted apart, gave the same
+camera. BG, by the same photographer, has a lens of 33.8 degrees. The heights speak a little
+against the change: the edge of the planks on Howell is now 5 px off and was 4.
+
+The middle error of the corners held back is 2.6 at a width of 1400, and was 3.3. It does not reach
+the 2 that was aimed at. What is left lies in the near houses. There 4 px are 20 cm, and the map is
+not drawn finer than that. Houses there appear a few percent wider than the map draws them, and
+corners on the two sides of one house pull against each other. Those that are more than 6 px off are
+of this kind: the shed of 1504 Terry, the south east corner of 1006 Pike and the north west corner of
+1012 Pike. No house was bent to make them smaller.
 
 Two marks of Viewfinder were at the wrong place. "Cascade barn" is the stable on Olive, and its gable
 stands over the high part and not over the middle. "Cascade house 1" is the corner of an eave one metre
@@ -34,12 +41,12 @@ farther west.
 
 The heights rest on the plank streets of Olive and Howell, whose crossings have a printed height, and
 on the water of Lake Union. CT looks at the same houses from Denny Hill. At three peaks the lines of
-sight of the two cameras pass each other at 0.5, 0.1 and 0.3 m. So a height at Pike is right to about
+sight of the two cameras pass each other at 0.2, 0.7 and 1.0 m. So a height at Pike is right to about
 0.3 m, and one at Howell to about a metre.
 
 ## Heights of the houses
 
-In metres of the scene, where the printed 100 feet is -24.5. These are 40 buildings.
+In metres of the scene, where the printed 100 feet is -24.5. These are 59 buildings.
 
 | record | house | floor | eave | ridge | own model |
 |---|---|---|---|---|---|
@@ -48,10 +55,27 @@ In metres of the scene, where the printed 100 feet is -24.5. These are 40 buildi
 | VP0003 | Dwelling, 1012 Pike | 0.6 | 7.3 | 9.6 | yes |
 | VP0004 | Dwelling, 1011 Pike | 6.9 | 13.2 | 14.3 | yes |
 | VP0005 | Dwelling, 1526 Boren | 9.3 | 13.4 | 15.5 | yes |
+| DE0172 | Pontius house, Depot and Lincoln | -16.4 | -5.9 | 0.4 |  |
+| DE0178 | Two dwellings, 1906 and 1908 Twelfth | -16.6 | -8.9 | -5.5 |  |
 | DE0180 | German Methodist Episcopal Church | -15.2 | -10.9 | -6.5 |  |
+| DE0182 | Dwelling, 1212 Stewart | -16.2 | -12.7 | -8.2 |  |
+| DE0190 | Two dwellings, corner of Howard and Depot | -16.0 | -7.5 | -3.6 |  |
+| DE0300 | Two dwellings, 1108 Stewart | -16.8 | -13.2 |  |  |
+| DE0307 | Dwelling, 1825 Eleventh | -16.6 | -11.2 | -9.0 |  |
+| DE0313 | Dwelling, 1900 Twelfth | -15.2 | -10.8 | -8.3 |  |
 | DE0314 | Seattle Artificial Stone and Sewer Pipe Co. | -16.5 | -11.9 | -8.0 |  |
 | DE0315 | Dyer and Freed Manufacturing Co. planing mill | -18.0 | -11.8 | -10.4 |  |
+| DE0319 | Second gable behind it | -16.5 | -14.1 | -11.2 |  |
+| DE0320 | Gable behind the white house | -16.5 | -13.6 | -11.1 |  |
+| DE0327 | Long hip on Twelfth | -16.2 | -13.1 | -11.6 |  |
 | DE0335 | Dwelling, 1810 Minor | -15.3 | -11.3 | -8.2 |  |
+| DE0337 | Second long hip on Twelfth | -16.2 | -12.9 | -10.8 |  |
+| DE0339 | Second dark house with gables | -15.4 | -9.8 | -7.4 |  |
+| DE0342 | Two stores, 2108 and 2110 Depot | -14.2 | -5.7 | flat |  |
+| DE0344 | Store and tenements, 2107 on the alley | -16.2 | -7.8 | -6.2 |  |
+| DE0346 | Stores, 14 and 15 Depot | -13.6 | -3.1 | flat |  |
+| DE0348 | Dwelling, 1830 Thirteenth | -16.3 | -9.0 | -5.5 |  |
+| DE0449 | Dwelling, 1819 Eleventh | -17.8 | -12.7 | -10.1 |  |
 | DE0459 | Stores and tenements, Howell and Eleventh | -18.2 | -11.2 | flat | yes |
 | DE0461 | White house with a hip, north of Howell | -17.7 | -12.2 | -10.3 |  |
 | DE0462 | Small gabled house beside it | -17.6 | -14.0 | -12.0 |  |
@@ -60,6 +84,8 @@ In metres of the scene, where the printed 100 feet is -24.5. These are 40 buildi
 | DE0476 | Dwelling, 1809 Minor | -15.3 | -11.2 | -9.1 |  |
 | DE0477 | Dark house on Minor | -14.9 | -11.6 | -8.8 |  |
 | DE0480 | Store, 1200 Howell | -16.0 | -7.8 | flat |  |
+| DE0482 | Gable beside it | -16.4 | -12.8 | -10.7 |  |
+| DE0487 | White house on Howell | -16.4 | -12.7 | -10.2 |  |
 | DE0488 | Dwelling, 1112 Howell | -16.8 | -12.9 | -10.7 |  |
 | DE0489 | Dwelling, 1110 Howell | -17.0 | -12.6 | -10.2 |  |
 | DE0490 | Dwelling, 1108 Howell | -16.6 | -12.7 | -10.7 |  |
@@ -102,9 +128,34 @@ In metres of the scene, where the printed 100 feet is -24.5. These are 40 buildi
 - **1624 Minor and the cottages north of it.** Low white houses on the hill. The ground of the
   model lay too high here and hid them.
 
-Houses east of about x = 728 stand 2.5 to 4 m farther east in the picture than on the map. The sheets do
-not join well there. The five measured on Minor are moved. Their neighbours, which the picture does
-not show, are not.
+East of Twelfth the houses stand 1 to 4 m farther east in the picture than on the map, and by Eleventh 1 to
+3 m farther west. A measured house that is a metre or more off is moved. Its neighbours, which the
+picture does not show, are not.
+
+## The middle distance
+
+Records whose box falls into the frame, by their distance from the camera. A record counts as hidden when
+nearer buildings or the hill cover two thirds of it. That was counted with boxes, not by eye, and
+leaves out the trees.
+
+| distance | records | measured | seen, not measurable | hidden |
+|---|---|---|---|---|
+| 500 to 700 m | 98 | 27 | 16 | 55 |
+| 700 to 800 m | 28 | 4 | 6 | 18 |
+| 800 to 1000 m | 112 | 0 | 26 | 86 |
+
+"Seen, not measurable" means that enough of the box should show, but that no edge in the picture could be
+given to that record with certainty.
+
+- **The long white tenement**, u 953 to 1062, is two buildings: the two dwellings at Howard and Depot
+  under a dark hip, and the stores at 2108 and 2110 Depot with a flat roof.
+- **The white pyramid**, u 916, is the cone on the round corner of the store at 2107 on the alley.
+- **The house with the pointed turret** is the Pontius house. The eaves, the cone and the line of the
+  veranda are measured. The ridge is lost in the sky.
+- **1212 Stewart**, beside the church, has its upper storey in a steep roof with two gables.
+- **1900 Twelfth**, the pale house with the hip, and two dwellings at 1906 and 1908 Twelfth, the dark block
+  behind it.
+- **Stores, 14 and 15 Depot**, at the right: only the upper storey and the cornice show.
 
 ## The ground
 
@@ -139,11 +190,13 @@ knoll and the empty field are in `data/later/ground/yards-pike-terry-1892.json`.
 ## Open
 
 - The house at 1810 Minor and the two behind it are matched by width only.
-- The white tenement at u 955 to 1065, v 335 to 380, stands near Howard Street. Which record it is
-  was not settled, and it was not measured.
-- A white pyramid at u 915, v 345, and a white tent or roof at u 1165, v 365, have no record that I could
-  find.
+- Buildings of the middle distance that the picture shows and that no record fits: a long eave at u 0 to 28,
+  v 411; a long house with two gables at u 95 to 160, v 408 to 418; a round white front at u 253, v 375; a
+  pale hip at u 300 to 345, v 377; two gables at u 366 and 387, v 395; small white roofs at u 1130 to 1180,
+  v 357 to 378; two pale houses at u 643 to 697, v 334 to 350.
+- The hipped house at u 65 to 99, v 401, may be the one at the corner of Eleventh and Stewart, DE0301. Its
+  eave would be 4 m above the ground, which is low for the two storeys of the map. It keeps the draft.
 - A small shed with a gable at u 340, v 445, and the sheds behind the house on Terry at u 300 to 330, v 555
   to 570, are not matched.
-- The houses north of Stewart keep the shapes of the drafts. A pixel there is 25 cm or more.
+- Beyond 800 m the houses keep the shapes of the drafts. A pixel there is 33 cm or more.
 - CT has a wall with READ THE PRESS at Terry. BF does not show it.
