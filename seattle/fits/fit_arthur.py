@@ -62,13 +62,12 @@ def cage(run,d):
     c=Cage(run,'A. A. Denny · Front near Union','arthur',
            (*district.local(*west[:2]),west[2]),-district.angle,
            (L/2,0,-h),[L,w,h-r,r],'West peak',views,checks)
-    for k,p in features(d).items():c.add(k,*p)
+    c.place(features(d))
     c.line('NW eave','West peak','SW eave','SE eave','East peak','NE eave','NW eave')
     c.line('West peak','East peak')
     c.line('NW eave','West foot')
     c.line('Kitchen sash 1','Kitchen sash 2')
-    for k,marks in picks.items():
-        for name,p in marks.items():c.pick(k,name,*p)
+    c.mark(picks)
     return c.spec
 
 if __name__=='__main__':
