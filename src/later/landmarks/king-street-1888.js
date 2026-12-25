@@ -460,3 +460,21 @@ register("switch-stand-1887", (kit, record) => {
   kit.box([-0.28, -0.03, h - 0.55], [0.28, 0.03, h], "plain/white");
   kit.fine(() => kit.beam([0, 0, 0.7], [0.55, 0, 0.3], 0.05, 0.05, "plain/iron"));
 });
+
+register("brunswick-roof-1879", (kit, record, { q }) => {
+  // VK0007. A low hip with a long lantern, on top of S127 of the town of 1878.
+  const { w, d } = q, foot = corners([-w / 2, -d / 2, w / 2, d / 2]), lamp = corners([-3.6, -2.4, 3.6, 2.4]), z0 = 0.4, z1 = 4.0, z2 = 4.85;
+  const skin = "roof/weathered", low = kit.facade({ on: "plain", paint: "weathered", bays: 0 });
+  kit.walls(foot, z0 + 0.6, low, { from: -0.6 });
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    kit.quad([...foot[i], z0], [...foot[j], z0], [...lamp[j], z1], [...lamp[i], z1], skin);
+  }
+  kit.walls(lamp, z2 - z1, kit.facade({ on: "plain", paint: "canvas", bays: 0 }), { from: z1 });
+  // The roof of the lantern, a little wider than its walls.
+  const eave = corners([-3.9, -2.7, 3.9, 2.7]), ridge = [[-2.4, 0, z2 + 0.45], [2.4, 0, z2 + 0.45]], e = eave.map((p) => [...p, z2]);
+  kit.quad(e[0], e[1], ridge[1], ridge[0], skin);
+  kit.quad(e[2], e[3], ridge[0], ridge[1], skin);
+  kit.plane([e[1], e[2], ridge[1]], skin);
+  kit.plane([e[3], e[0], ridge[0]], skin);
+});
