@@ -325,14 +325,17 @@
  "contours": {
   "note": "[u, v, elevation]. Broad interfluves beyond visible cuts, and intermediate contours where there are no surviving optical points. Keep the nose falling away from AU.",
   "points": [
-   [1125, -741, 2.28], [1131, -738, 2.32], [1132, -731, 2.39], [1137, -738, 3.14], [1144, -754, 8.3], [1173, -770, 21.6], [1198, -761, 30.4],
-   [1180, -806, 25], [1170, -1020, 17], [1100, -1030, -2], [1040, -1050, -21], [1125, -865, 5],
-   [1010, -865, -16], [940, -860, -30], [860, -810, -41], [772, -754, -47], [859, -711, -37],
-   [1030, -688, -12], [1090, -672, 1], [1185, -648, 23], [1270, -812, 36], [1280, -1050, 41],
-   [940, -582, -24], [860, -586, -34], [724, -593, -46], [645, -590, -53.1], [686, -519, -47],
-   [766, -490, -34], [911, -464, -17], [1090, -478, 5], [1200, -460, 16], [1300, -585, 19],
-   [595, -387, -49], [680, -390, -33], [760, -350, -21], [928, -345, -4], [1086, -298, 2],
-   [1390, -1000, 35], [1390, -780, 27], [1400, -580, 11], [1000, -1170, -26]]}
+   [1125, -741, 2.28], [1131, -738, 2.32], [1132, -731, 2.39], [1137, -738, 3.14], [1144, -754, 8.3], [1198, -761, 30.4], [1030, -688, -12],
+   [1090, -672, 1], [1185, -648, 23], [1270, -812, 36], [1280, -1050, 41], [940, -582, -24], [860, -586, -34], [724, -593, -46],
+   [645, -590, -53.1], [686, -519, -47], [766, -490, -34], [911, -464, -17], [1090, -478, 5], [1200, -460, 16], [1300, -585, 19],
+   [595, -387, -49], [680, -390, -33], [760, -350, -21], [928, -345, -4], [1086, -298, 2], [1390, -1000, 35], [1390, -780, 27],
+   [1400, -580, 11], [1000, -1170, -26]]},
+ "street_grades": {
+  "note": "[x, y, feet] printed at the crossings on the Sanborn maps of 1888 and 1893. Zero is at -55. The first estimate had no heights here and was 3 to 9 m too high south of Norman Street and on the slope below Eleventh. Where the two maps differ or a figure is hard to read, the houses in CG and BX decide: 200 ft at Thirteenth and Catharine, 66 ft at Mikado and Tenth, 10 ft at the shore end of Dearborn. The old contours that these contradict are gone. Close to the houses S1720 and S1721 the ground stays 3 to 4 m above the line of the printed heights, as the photographs AU and CG have it before the streets were graded.",
+  "points": [
+   [-153, -1715, 6], [-70, -1767, 27], [-122, -1849, 10], [-37.5, -1901, 70], [-90, -1976, 69], [116, -2020, 200], [204, -1877, 225], [35, -1972, 132],
+   [200, -2075, 281], [9, -1821, 85], [145, -1799, 165], [51, -1743, 102], [-85, -1429, 23], [-1, -1481, 63], [129, -1456, 120], [81, -1534, 88],
+   [-54, -1560, 41], [-138, -1507, 10], [-94, -1625, 21], [-21, -1692, 35], [30, -1613, 66], [110, -1664, 112], [258, -1651, 180]]}
 },
 "jefferson": {
   "note": "Between Third and Fifth from James to Mill, town.py. Rows are [x, y, elevation]. The first estimate had a false ridge here, 12 m above the 80 ft printed at Fourth and Jefferson in 1888. T shows the courthouse and the gable of S1329 on the lower slope. The levels are the printed heights, the Mill readings of good_help.py and the foot of the courthouse in T. Along James the last three keep the ground under the Baptist church and the Terry home, which the photographs fix 4 to 6 m above the heights printed there. Fifth and James has the 130 ft of 1888. The 146 ft of 1893 came after the gulch was filled.",

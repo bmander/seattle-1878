@@ -23,8 +23,13 @@ def cp(i):
                   (p['lat']-47.60791294304874)*111182+689.192831,p['alt']-55])
 data=(PUBLIC/'survey/mill-study.html').read_text().split('type="application/json">')[1].split('</script>')[0]
 views={q['id']:q for q in json.loads(data) if q['id'] in (22,77,80,95)}
+# The panorama CG and CH and the view BX stand where fit_beacon_panorama.py puts them.
+taken={q['letter']:q['cam'] for q in json.load(open(DATA/'later/photographs.json'))['photos']}
+for i,letter in {77:'CH',80:'CG',95:'BX'}.items():
+ x,y,z=taken[letter]
+ views[i]['origin']=[*map(float,local(x,y)),z]
 eye=1.67
-stations=np.array([q['origin'] for q in views.values()])
+stations=np.unique([q['origin'] for q in views.values()],axis=0)
 au=next(q for q in json.load(open(PUBLIC/'survey/controls.json'))['photos'] if q['letter']=='AU')
 assert np.allclose([*world(*views[22]['origin'][:2]),views[22]['origin'][2]],au['cam'])
 drops={int(i):dz for i,dz in hill["roof_heights"].items() if i!="note"}
@@ -34,6 +39,7 @@ edge=lambda v:np.interp(v,*zip(*strand))
 guides=[(u,v,z-eye) for u,v,z in stations]+list(feet.values())
 guides.extend([(u,v,TIDE) for v,u in strand])
 guides.extend(hill["contours"]["points"])
+guides.extend((*map(float,local(x,y)),-55+feet*.3048) for x,y,feet in hill["street_grades"]["points"])
 controls=np.array(guides)
 surface=RBFInterpolator(controls[:,:2],controls[:,2],kernel='thin_plate_spline')
 with gzip.open(out/'shore.gz') as f:
@@ -318,11 +324,11 @@ def house(label,x,y,w,d,e,r,wall=1,kind='ew',front=(),south=(),north=(),west=(),
 house('b5',777.14,-578.05,6.08,8.22,-32.53,-30.24,1,'ns',[(1.6,'d'),(4.1,'w'),(6.5,'w')],[(1.6,'w'),(4.5,'w')],[(3,'w')],[(2.1,'w'),(5.6,'w')],[(2.8,5.2)],[44],-36.21,[('s',3.04,-32.5,'s')],{3},porch=(1.8,-33.55,4))
 house('b6',778.01,-589.68,6.31,7.52,-33.19,-31.23,1,'ns',[(1.5,'w'),(3.7,'w'),(5.8,'d')],[(1.6,'w'),(4.7,'w')],[(3.1,'w')],[(2.2,'w'),(5.4,'w')],[(2.9,3)],[42],-36.75,porch=(1.8,-34.15,4))
 house('b7',770.9,-600.54,4.5,6.58,-35.2,-33.17,1,'ns',[(1.2,'d'),(3.1,'w'),(5.1,'w')],[(2.2,'w')],[],[(1.8,'w'),(4.6,'w')],[(2,4.1)],[41],-38.25,lit={2},porch=(1.6,-36.1,3))
-house('b4',809.19,-604.4,7.69,5.31,-32.27,-30.59,1,'ew',[(1.2,'d')],[(2.1,'w'),(5.4,'w')],[(2.1,'w'),(5.4,'w')],[(1.5,'w'),(3.8,'w')],[(3.8,2.4)],[45],-37.75,[('e',2.65,-34.4,'w'),('s',2.1,-34.65,'w'),('s',5.4,-34.65,'w'),('n',2.1,-34.65,'w'),('n',5.4,-34.65,'w')],{2,8})
-house('b4 wing',811.85,-601.9,2.66,3.6,-34.2,-33.8,1,'lean',[(1.05,'w'),(2.55,'w')],base=-37.75)
+house('b4',805.27,-602.56,7.69,5.31,-32.27,-30.59,1,'ew',[(1.2,'d')],[(2.1,'w'),(5.4,'w')],[(2.1,'w'),(5.4,'w')],[(1.5,'w'),(3.8,'w')],[(3.8,2.4)],[45],-37.75,[('e',2.65,-34.4,'w'),('s',2.1,-34.65,'w'),('s',5.4,-34.65,'w'),('n',2.1,-34.65,'w'),('n',5.4,-34.65,'w')],{2,8})
+house('b4 wing',807.93,-600.06,2.66,3.6,-34.2,-33.8,1,'lean',[(1.05,'w'),(2.55,'w')],base=-37.75)
 house('Shore gable by the track',644.23,-599.65,8.93,5.57,-47.6,-45.48,11,'ew',[(1.2,'w'),(3.7,'b')],[(2.3,'w'),(6.4,'w')],[],[(1.6,'w'),(4,'w')],[(4.9,2.5)],base=-52.75,attic=[('e',2.78,-49.2,'s'),('s',2.3,-49.7,'s'),('s',6.4,-49.7,'s')],lit={3},aisle=('n',3.3,-50.1))
 house('Shore shed at b7',722.19,-598.97,4.03,8.29,-43.72,-42.19,2,'lean',[(1.45,'b'),(4.15,'b'),(6.85,'b')],base=-46.3)
-house('Lower bend, north cottage',876.37,-618.9,3.6,7.61,-28.32,-26.67,1,'ns',[(1.35,'w'),(3.8,'d'),(6.1,'w')],[(1.8,'w')],[(1.8,'w')],[(2,'w'),(5.5,'w')],[(1.55,2.6)],base=-31.85,attic=[('s',1.8,-33.5,'s'),('w',2,-33.5,'s')],lit={1})
+house('Lower bend, north cottage',867.55,-614.36,5,7.25,-29.6,-28.26,1,'ns',[(1.35,'w'),(3.8,'d'),(6.1,'w')],[(2.5,'w')],[(2.5,'w')],[(2,'w'),(5.5,'w')],[(1.9,2.6)],base=-33.15,attic=[('s',2.5,-34.6,'s'),('w',2,-34.6,'s')],lit={1})
 house('b3',1019.12,-738.27,11.09,5.84,-11.48,-8.36,1,'ew',[(5,'d')],[(1.7,'w'),(6,'w'),(9,'w')],[(3,'w'),(8,'w')],[(1.6,'w'),(4.2,'w')],[(5.6,2.6)],[287],-14.6,[('w',2.92,-10.9,'s')],{3})
 marks['early']=len(faces)
 early=buildings[:]
@@ -339,6 +345,7 @@ house('b8 shore',u+3,v,6,13,H-1.11,H,2,'ns',[(5.6,'b'),(10,'s')],[(3,'s')],ids=[
 # AU foreground outbuildings. Depth and obscured walls are inferred.
 house('b1 east shed',1130.29,-738.05,3.6,6.5,4.8,5.9,2,'lean',[(2.1,'d')],base=2.5)
 house('b0 lean-to',1120.93,-765.81,2.93,3.57,5.15,5.9,2,'lean',[(2.5,'d')],base=2.75)
+# fit_beacon_panorama.py has the place of b4 and of the north cottage from CG, CH and BX.
 house('Lower bend, east gable',850.84,-619.62,6.84,4.49,-32.56,-30.27,1,'ew',[],[(1.2,'w'),(3.4,'d'),(5.4,'w')],[],[],[(3.4,2)],base=-35.93)
 house('Lower bend, west gable',843.95,-621.55,6.71,4.12,-32.95,-30.75,1,'ew',[],[(1.5,'w'),(3.9,'w')],[(2.2,'d'),(4.6,'w')],[(2,'w')],[(3.3,1.8)],base=-36.75)
 house('Lower bend, north shed',850.6,-615.1,4.2,4.8,-33.6,-32.9,11,'lean',[(3.4,'d')],base=-35.9)
