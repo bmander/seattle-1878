@@ -35,6 +35,7 @@ import { spotList } from "./survey/spotList.js";
 import { pointAt } from "./survey/pointing.js";
 import { surveyUI } from "./survey/survey.js";
 import { daylight, light } from "./daylight.js";
+import { season } from "./season.js";
 import { sunTrail, weather } from "./sunTrail.js";
 import { ribbon } from "./ribbon.js";
 import { off } from "./switches.js";
@@ -379,6 +380,7 @@ function frame(now) {
   if (sunTrail.step(beat, from)) invalidate();
   const turning = daylight.step(beat, !!pose.photo);
   if (turning) invalidate();
+  if (season.step(!!pose.photo)) invalidate();
   viewer.hurried = !!light.other.value && (turning || when.now !== when.goal);
   if (opening) {
     if (opening.stands) { years.run(dt); hours.run(dt); }

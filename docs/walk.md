@@ -47,6 +47,17 @@ The walk begins just after sunset, in the light it was painted for. The strip of
 
 The colours are chosen by eye. The moon gives more light than a real one. Clouds dim the sun by the weather of the day, see below, but they never close the sky, and it does not rain. The windows go dark one after another before midnight and some light up before dawn. The birds, the hammering and the pianos keep to their hours. The mill works through the night. Photographs are always compared in the light of the evening. On a narrow screen the strip shows only on the street, not over the bird’s-eye view. `?off=shade` leaves out the shadows, to compare.
 
+### The seasons
+
+Trees, brush and grass follow the date on the slider. The town was painted for the first of May, and on that day nothing about them has changed. In the middle of April the fruit trees bloom while the maples are only coming into leaf. The grass is dry by August, the maples and orchards turn in October, and by December only the firs and the evergreen part of the brush keep their leaves.
+
+* `src/season.js` has the calendar of each kind of plant: when it comes into leaf, turns, falls and blooms. The shaders of the town, of the hills and of the later yards all ask there. No two trees keep the same date.
+* `trees.look()` and `trees.leaf()` in `seattle/trees.py` mark the plants of the bake with their kind. The hardwoods of `foliage.py` have one already. For those planted by hand the pictures do not tell, so their height decides: brush, a fruit tree, or else an alder or a maple.
+* The bare boughs are a second atlas in `src/horizon.js`, drawn from the same seed as the crowns in leaf.
+* `node test/check-season.mjs` tests this.
+
+The dates are the usual ones at Puget Sound and do not follow the weather of each year. The colours are chosen by eye. There is no snow, and no fallen leaves lie on the ground. Photographs are always compared in the leaves of May, whatever their month. While more than about one year goes by in a second the seasons run together, for the reason given below for the sun. `?off=season` leaves them out, to compare.
+
 ### The sun of the days that go by
 
 The date follows the knob. It gathers speed, runs and brakes, and the gold line ends where it is. In the meantime the sky shows the sun as a camera with its shutter open would record it, like the pinhole cameras that are left out for half a year. Every frame adds the tracks of the days since the last one. Near both ends of a trip these are single arcs. Further on they lie side by side as a band, which moves between the low track of December and the high one of June. The last sun sets as the date arrives, and the still evening comes back.

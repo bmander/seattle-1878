@@ -599,7 +599,7 @@ export function* steps(square, plan) {
       const luck = chance(x, y);
       if (kind < 13) leaves.add([x, y, z - 0.12, a], [kind + min(0.99, b / 40), luck], [start, end]);
       // A garden tree is in leaf down to the grass: a second card without a trunk, a step aside.
-      if (kind === 10) leaves.add([x + 0.3, y - 0.3, z + 0.1, a * 0.8], [11 + min(0.99, ((b || a) * 0.92) / 40), chance(y, x)], [start, end]);
+      if (kind === 10) leaves.add([x + 0.3, y - 0.3, z + 0.1, a * 0.8], [15 + min(0.99, ((b || a) * 0.92) / 40), chance(y, x)], [start, end]);
       if (kind === 10) post(x, y, z - 0.2, z + a * 0.42, 0.05 + a * 0.011, P.stump, start, end);
       if (kind === 12) post(x, y, z - 0.2, z + a * 0.3, 0.06 + a * 0.009, P.stump, start, end);
       if (kind === 14) post(x, y, z - 0.2, z + a, (b || 0.5 + 0.5 * luck) / 2, P.stump, start, end, "mid");
