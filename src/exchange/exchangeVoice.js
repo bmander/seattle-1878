@@ -1,4 +1,4 @@
-import { Band, Ring, Source, TAU, worklet } from "../machinery/voiceParts.js";
+import { Band, Ring, Source, TAU, settleAll, worklet } from "../machinery/voiceParts.js";
 // The voice of the telephone exchange, sample by sample, in an audio worklet or in plain Node
 // for the tests. Nothing here is a recording, and the people on the wires say no words: one
 // hears the tune of speech through a carbon transmitter and an iron plate, and reads the rest.
@@ -70,6 +70,8 @@ export class ExchangeVoice extends Source {
   render(board, generator, ear, bell, sounder) {
     const { rate, now, to, sounds, gears, mouth, wire, words } = this, n = board.length, dt = 1 / rate, ease = 1 - exp(-n / (rate * 0.04));
     for (const key in now) now[key] += (to[key] - now[key]) * ease;
+    settleAll(now);
+    settleAll(this);
     let turned = -1;
     for (let i = 0; i < n; i++) {
       this.time += dt;

@@ -1,5 +1,5 @@
 import { clamp } from "../maths.js";
-import { Band, Ring, Source, TAU, worklet } from "../machinery/voiceParts.js";
+import { Band, Ring, Source, TAU, settleAll, worklet } from "../machinery/voiceParts.js";
 // The voice of an electric street car, sample by sample, in an audio worklet or in plain
 // Node for the tests. Nothing here is a recording, and no recording of a car of 1889 is
 // known to us. The pitch of the gears follows from their teeth and the speed. How loud
@@ -76,6 +76,8 @@ export class ElectricVoice extends Source {
   render(wire, gear, cab, gong) {
     const { rate, now, to, phase, mesh, rough, sounds, pink: pk } = this, n = gear.length, dt = 1 / rate, ease = 1 - exp(-n / (rate * 0.03));
     for (const key in now) now[key] += (to[key] - now[key]) * ease;
+    settleAll(now);
+    settleAll(this);
     this.wander += (this.noise() - this.wander) * 0.02;
     for (let i = 0; i < n; i++) {
       this.time += dt;

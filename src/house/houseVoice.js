@@ -1,4 +1,4 @@
-import { Band, Ring, Source, TAU, worklet } from "../machinery/voiceParts.js";
+import { Band, Ring, Source, TAU, settleAll, worklet } from "../machinery/voiceParts.js";
 // The voice of the lumber wagon and of the carpenters, sample by sample, in an audio worklet
 // or in plain Node for the tests. Nothing here is a recording. How loud each part is and
 // what note it has are estimates.
@@ -74,6 +74,8 @@ export class HouseVoice extends Source {
   render(horses, wagon, work, lumber) {
     const { rate, now, to, sounds, pink: pk, soil, roll, nose, block, teeth } = this, n = wagon.length, dt = 1 / rate, ease = 1 - exp(-n / (rate * 0.05));
     for (const key in now) now[key] += (to[key] - now[key]) * ease;
+    settleAll(now);
+    settleAll(this);
     if (abs(now.speed) < 1e-3 && !to.speed) now.speed = 0;
     this.wander += (this.noise() - this.wander) * 0.02;
     const v = abs(now.speed), light = 1 - 0.6 * now.load, { planks } = now;
