@@ -63,8 +63,7 @@ vec3 skyAt(vec3 v) {
     col=mix(col,deep+.35*(col-.55)*vec3(.9,.9,.8),rush*.72);
   }
   // Rain and fog lie some hundred metres high, and the more so the lower one looks.
-  if(murk>0.)col=mix(col,mistA,murky(320./(h+.03)));
-  return col;
+  return murked(col,320./(h+.03));
 }
 `;
 // What stands in the sky at other hours than the evening, for the dome alone. Needs grain.
@@ -103,12 +102,11 @@ vec3 bodies(vec3 col,vec3 v){
   return col;
 }
 `;
-// The evening haze lies low. Seen from the height of the print the air is clear.
+// The evening haze lies low, and does not reach up to the height of the print.
 // Some shaders take both the mist and the dusk.
 const clear = lightGLSL + `
 #ifndef CLEAR_AIR
 #define CLEAR_AIR
-float clearAir(){return smoothstep(95.,200.,cameraPosition.y);}
 // There is more light on the town as well, so that it reads like the print.
 vec3 clearLight(){return mix(vec3(1.),mix(vec3(1.),vec3(4.1,3.7,3.2),printLight),clearAir());}
 // How far a place in the town has passed from its own haze into the mist of the hills and the
@@ -129,26 +127,24 @@ vec3 mist(vec3 col,vec3 delta,float level) {
  float warm=pow(max(0.,w),4.);
  vec3 vapor=mix(mistA,mistB,warm);
  float low=mistMore*(.12*basin+.42*exp(-max(0.,level-3.)*.055))*smoothstep(160.,1300.,d)*(.7+.3*strand);
- col=mix(col,vapor,clamp(veil(d)+.086*basin*strand*smoothstep(550.,2400.,d)+low,.0,.89));
- return murk>0.?mix(col,mistA,murky(d)):col;
+ return murked(mix(col,vapor,clamp(veil(d)+.086*basin*strand*smoothstep(550.,2400.,d)+low,.0,.89)),d);
 }
 `;
 
 // How a colour in linear light fades into the dusk. shown() is the screen's, see daylight.js.
 export const dusk = clear + `
-// The town's own haze.
+// The town's own haze. Rain and fog come on top of it on the screen, by murked().
 vec3 townHaze(vec3 col,float depth){
  depth*=mix(1.,.16,clearAir());
  col=mix(col,hazeNear,.18*clamp((depth-32.)/184.,0.,1.));
- col=mix(col,hazeFar,.86*smoothstep(175.,1070.,depth));
- return murk>0.?mix(col,screened(mistA),murky(depth)):col;
+ return mix(col,hazeFar,.86*smoothstep(175.,1070.,depth));
 }
 // The same, and from beyond() on the mist, without its warmth in the west.
 vec3 haze(vec3 col,float depth){
  vec3 own=townHaze(col,depth);
  float far=beyond(depth,0.);
- if(far<=0.)return own;
- vec3 c=mix(shown(own),mix(shown(col),mistA,max(veil(depth),murky(depth))),far);
+ if(far<=0.&&murk<=0.)return own;
+ vec3 c=murked(mix(shown(own),mix(shown(col),mistA,veil(depth)),far),depth*mix(1.,.16,clearAir()));
  return pow((c+.055)/1.055,vec3(2.4));
 }
 `;
@@ -240,7 +236,7 @@ vec3 wild(vec3 p){
     vec3 ice=mix(vec3(.276,.346,.493),vec3(.952,.922,.927),smoothstep(.04,.91,light));
     col=mix(col,ice*(.87+.24*texture1),snow);
     // Snow lies white on open ground, and shows between the trees.
-    if(lying>0.)col=mix(col,vec3(.62,.655,.73)*(.72+.3*light+.2*texture1),whiteAt(p,n)*smoothstep(1.5,4.,h)*mix(.8,.34,smoothstep(.3,.62,forest)));
+    if(lying>0.)col=mix(col,FARSNOW*(.72+.3*light+.2*texture1),whiteAt(p,n)*smoothstep(1.5,4.,h)*mix(.8,.34,smoothstep(.3,.62,forest)));
     // Woods catch the sun on every crown, not only where the slope looks at it.
     if(other>0.)col=hourScreen(col,normalize(n+beamWay*.35),d<900.?sunlitAt(p,n):1.);
     return mist(col,delta,h);

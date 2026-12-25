@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { daylight, light, skyOf } from "../src/daylight.js";
-import { FIRST, HOUR, LAST, WALK, YEAR, dayOf, when } from "../src/time.js";
+import { FIRST, HOUR, LAST, WALK, YEAR, dayOf, decimal, when } from "../src/time.js";
 import { fair, inWords, source, weather, weatherAt } from "../src/weather.js";
 import { reading } from "../src/weatherGlass.js";
 
-const day = (y, m, d) => (Date.UTC(y, m - 1, d) - Date.UTC(1859, 0, 1)) / 864e5;
+const day = (text) => dayOf(decimal(text));
 // Without its file the sky stays clear, and there is nothing to read off.
 assert.ok(fair(weatherAt(5000)) && reading(5000) === null);
 
@@ -38,14 +38,14 @@ for (let at = 1; at < days - 1; at++) assert.ok(Math.abs(weatherAt(at + 0.02).wa
 
 // The big snow of January 1880, the dry day of the Great Fire and the cold January of 1862.
 const most = (from, to, what) => { let v = -99; for (let at = from; at < to; at += 1 / 24) v = Math.max(v, what(weatherAt(at))); return v; };
-assert.ok(most(day(1880, 1, 6), day(1880, 1, 13), (w) => w.lies) > 0.8);
-assert.ok(most(day(1889, 6, 6), day(1889, 6, 7), (w) => w.rain) === 0 && most(day(1889, 6, 6), day(1889, 6, 7), (w) => w.warm) > 18);
+assert.ok(most(day("1880-01-06"), day("1880-01-13"), (w) => w.lies) > 0.8);
+assert.ok(most(day("1889-06-06"), day("1889-06-07"), (w) => w.rain) === 0 && most(day("1889-06-06"), day("1889-06-07"), (w) => w.warm) > 18);
 let frost = 0;
-for (let d = day(1862, 1, 1); d < day(1862, 2, 1); d += 1 / 8) frost += weatherAt(d).warm / 248;
+for (let d = day("1862-01-01"); d < day("1862-02-01"); d += 1 / 8) frost += weatherAt(d).warm / 248;
 assert.ok(frost < mean[0] - 1.5, `January 1862 at ${frost} °C, others at ${mean[0]}`);
-assert.match(source(day(1878, 5, 1)), /Olympia/);
-assert.match(source(day(1874, 5, 1)), /Esquimalt/);
-assert.match(source(day(1865, 5, 1)), /barometer/);
+assert.match(source(day("1878-05-01")), /Olympia/);
+assert.match(source(day("1874-05-01")), /Esquimalt/);
+assert.match(source(day("1865-05-01")), /barometer/);
 
 // The evening of the walk had gaps in its clouds as it was painted, and it was dry until night.
 const walk = dayOf(WALK) + HOUR / 24;
@@ -54,7 +54,7 @@ const settled = (at) => { when.to(at); for (let i = 0; i < 2000 && daylight.step
 settled(walk);
 assert.equal(light.other.value, 0);
 // On another date the evening is still only under a fair sky.
-let shut = Math.floor(day(1878, 12, 1)) + HOUR / 24;
+let shut = day("1878-12-01") + HOUR / 24;
 while (weatherAt(shut).rain < 0.4) shut++;
 settled(shut);
 assert.ok(light.other.value === 1 && light.falling.value > 0.35 && light.deck.value > 0 && light.murk.value > 0);
@@ -64,7 +64,7 @@ assert.ok(light.other.value === 0 && !light.falling.value && !light.murk.value, 
 // Under a closed sky the light is duller and has no sun in it, and it is still day.
 const sum = (c) => c[0] + c[1] + c[2];
 let clear, dull;
-for (let d = Math.floor(day(1880, 6, 1)); !(clear && dull); d++) {
+for (let d = day("1880-06-01"); !(clear && dull); d++) {
   const { cloud, rain, fog } = weatherAt(d + 0.5);
   if (cloud < 0.1) clear ??= skyOf(d + 0.5);
   if (cloud === 1 && !rain && !fog) dull ??= skyOf(d + 0.5);
@@ -72,7 +72,7 @@ for (let d = Math.floor(day(1880, 6, 1)); !(clear && dull); d++) {
 assert.ok(sum(dull.beam) < 0.03 * sum(clear.beam) && dull.stars === 0 && dull.deck === 1 && !clear.deck);
 assert.ok(sum(dull.low) > 1.2 && sum(dull.low) < sum(clear.low) && Math.max(...dull.high) - Math.min(...dull.high) < 0.1);
 // A leap of years reaches its weather within a second.
-settled(day(1889, 6, 6) + 0.5);
+settled(day("1889-06-06") + 0.5);
 when.to(shut);
 let frames = 0;
 while (daylight.step(1 / 60) && light.falling.value < 0.35) frames++;
@@ -81,6 +81,6 @@ assert.ok(frames < 75, `${frames} frames until it rains`);
 const said = (w) => inWords({ cloud: 1, rain: 0, snow: 0, fog: 0, ...w });
 assert.deepEqual([{ cloud: 0 }, { cloud: 0.3 }, { cloud: 0.5 }, { cloud: 0.8 }, {}, { fog: 1 }, { rain: 0.1 }, { rain: 0.5 }, { rain: 0.7 }, { rain: 1 }, { rain: 0.5, snow: 1 }, { rain: 1, snow: 1 }].map(said),
   ["Clear", "Fair", "Partly cloudy", "Cloudy", "Overcast", "Fog", "Drizzle", "Light rain", "Rain", "Heavy rain", "Light snow", "Heavy snow"]);
-const { fahrenheit, celsius } = reading(day(1889, 6, 6) + 0.6);
+const { fahrenheit, celsius } = reading(day("1889-06-06") + 0.6);
 assert.ok(Math.abs(fahrenheit - 32 - celsius * 1.8) <= 1.4);
 console.log(`${days} days of weather, rain in ${(100 * rain / hours).toFixed(0)}% of the hours and snow in ${(100 * snow / hours).toFixed(1)}%`);

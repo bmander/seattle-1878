@@ -788,8 +788,7 @@ void main(){
 
  col=mix(col,hazeNear,.18*fog);
  col=mix(col,hazeFar,.86*smoothstep(175.,1070.,depth));
- vec3 shown=1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055;
- if(murk>0.)shown=mix(shown,mistA,murky(depth));
+ vec3 shown=murked(1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055,depth);
  shown=mix(shown,distant,far);
  // The bank below Front runs on into the relief north of y 304. Let its cover
  // change over sixty metres, in patches, and not along a line.

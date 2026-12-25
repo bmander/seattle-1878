@@ -2,6 +2,7 @@
 // fruit trees bloom, and when the grass is dry. The town was painted for the first of May, so
 // on that day every number here is one that changes nothing. Firs stay as they are.
 import { Vector2 } from "three";
+import { smooth } from "./maths.js";
 import { off } from "./switches.js";
 import { WALK, YEAR, when } from "./time.js";
 
@@ -25,7 +26,6 @@ const DRY = [176, 218, 262, 300], DULL = [300, 345, 52, 112], LUSH = [124, 146, 
 // Between these days all is as it was painted.
 const PAINTED = [119, 122];
 
-const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const within = ([a, b, c, d], day) => smooth(a, b, day) * (1 - smooth(c, d, day));
 
 // The day of the year at a date in decimal years.

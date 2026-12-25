@@ -4,21 +4,21 @@
 // keeps them from falling through a roof.
 import * as T from "three";
 import { light } from "./daylight.js";
+import { randomSeries } from "./evening.js";
 
 const DROPS = 7000, WIDE = 26, HIGH = 13;
 
-export function rainfall(roof) {
+// roof is that of sunShade.js, and pixel the size of one, as a uniform.
+export function rainfall(roof, pixel) {
   const g = new T.InstancedBufferGeometry(), scene = new T.Scene();
   g.setAttribute("position", new T.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3));
   g.setIndex([0, 1, 2, 0, 2, 3]);
-  let seed = 1880;
-  const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
-  g.setAttribute("drop", new T.InstancedBufferAttribute(Float32Array.from({ length: 4 * DROPS }, rand), 4));
+  g.setAttribute("drop", new T.InstancedBufferAttribute(Float32Array.from({ length: 4 * DROPS }, randomSeries(1880)), 4));
   g.instanceCount = DROPS;
   const uniforms = {
     falling: light.falling, flakes: light.flakes, skyLow: light.skyLow,
     roof: roof.map, toRoof: roof.into,
-    time: { value: 0 }, depths: { value: null }, pixel: { value: new T.Vector2() }, eye: { value: new T.Vector3() },
+    time: { value: 0 }, depths: { value: null }, pixel,
   };
   const mesh = new T.Mesh(g, new T.ShaderMaterial({
     uniforms, transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide,
@@ -26,7 +26,6 @@ export function rainfall(roof) {
 uniform highp sampler2DShadow roof;
 uniform mat4 toRoof;
 uniform float falling,flakes,time;
-uniform vec3 eye;
 uniform vec2 pixel;
 attribute vec4 drop;
 varying vec2 st;
@@ -43,10 +42,10 @@ void main(){
   vec3 way=mix(vec3(.9,-8.6-2.*drop.y,.5),vec3(.45,-1.15-.4*drop.y,.25),snow);
   vec3 p=drop.xyz*BOX+way*time;
   p.xz+=snow*.35*vec2(sin(time*1.1+drop.w*61.),cos(time*.9+drop.w*47.));
-  p=eye+mod(p-eye+BOX*.5,BOX)-BOX*.5;
+  p=cameraPosition+mod(p-cameraPosition+BOX*.5,BOX)-BOX*.5;
   vec3 over=(toRoof*vec4(p,1.)).xyz;
   if(texture(roof,vec3(over.xy,over.z-.0008))<.5)return;
-  vec3 to=p-eye;
+  vec3 to=p-cameraPosition;
   float d=length(to),wide=mix(.0032+.0022*falling,.021+.013*drop.x,snow),least=d*pixel.y*1.25;
   // What is thinner than a pixel becomes fainter instead.
   clear=min(1.,wide/least)*smoothstep(.35,1.1,d)*(1.-smoothstep(.36,.5,d/BOX.x));
@@ -72,14 +71,12 @@ void main(){
   mesh.frustumCulled = false;
   scene.add(mesh);
   return {
+    scene,
     get any() { return light.falling.value > 0.012; },
     // Over the picture that was just drawn, whose depths lie in a texture.
     draw(renderer, camera, depths) {
       uniforms.time.value = (performance.now() / 1000) % 3600;
       uniforms.depths.value = depths;
-      renderer.getDrawingBufferSize(uniforms.pixel.value);
-      uniforms.pixel.value.set(1 / uniforms.pixel.value.x, 1 / uniforms.pixel.value.y);
-      uniforms.eye.value.copy(camera.position);
       const { autoClear } = renderer;
       renderer.autoClear = false;
       renderer.render(scene, camera);

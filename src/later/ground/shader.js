@@ -47,20 +47,22 @@ bool shines=false; // a lamp, which owes nothing to the sky
 bool bare=false; // what snow slides off
 // Near by in the town the haze of its walls, farther off and outside the mist of the hills.
 vec4 seen(vec3 col,vec3 n){
- if(other>0.){
-  vec3 to=vec3(n.x,n.z,-n.y);
-  if(lying>0.&&!shines&&!bare)col=snowed(col,vec3(at.x,at.z,-at.y),to);
-  col=shines?col*max(.12,lampLight):held(mix(dried(col),col,bare?0.:whiteAt(vec3(at.x,at.z,-at.y),to))*hourOn(to,sunlitAt(vec3(at.x,at.z,-at.y),to)));
+ vec3 p=vec3(at.x,at.z,-at.y),to=vec3(n.x,n.z,-n.y);
+ if(shines)col*=other>0.?max(.12,lampLight):1.;
+ else if(other>0.){
+  col=dried(col);
+  if(!bare)col=snowed(col,p,to);
+  col=held(col*hourOn(to,sunlitAt(p,to)));
  }
- vec3 delta=vec3(at.x,at.z,-at.y)-cameraPosition;
+ vec3 delta=p-cameraPosition;
  float depth=length(delta);
- if(headlight.w>0.)col+=min(col*PAINT,vec3(.7))*beam(vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y));
+ if(headlight.w>0.)col+=min(col*PAINT,vec3(.7))*beam(p,to);
  col*=clearLight();
  float d=mix(depth,depth*.27+min(depth,500.)*.13,visibility);
  float past=max(max(at.x-155.,at.y-700.),max(-944.-at.y,at.y>304.?-325.-at.x:-1.));
  float wild=max(smoothstep(-20.,70.,past),beyond(depth,visibility));
  vec3 c=vec3(0.);
- if(wild<1.)c+=(1.-wild)*shown(townHaze(col,d));
+ if(wild<1.)c+=(1.-wild)*murked(shown(townHaze(col,d)),d*mix(1.,.16,clearAir()));
  if(wild>0.)c+=wild*mist(shown(col),delta,at.z+54.65);
  return vec4(c,1.);
 }

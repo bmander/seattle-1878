@@ -3,15 +3,14 @@
 // by the height of the sun, and the uniforms that carry the hour to every shader. In the
 // evening of the walk they hold the very numbers that the shaders used to have.
 import { Matrix3, Vector2, Vector3 } from "three";
-import { clamp } from "./maths.js";
+import { clamp, mix, smooth } from "./maths.js";
 import { moonAt, starsAt, sunAt, way } from "./sun.js";
 import { season, seasonGLSL } from "./season.js";
 import { HOUR, WALK, dayOf, when } from "./time.js";
 import { shade, shadeGLSL } from "./sunShade.js";
-import { closed, fair, weatherAt } from "./weather.js";
+import { CLEAR, closed, fair, weatherAt } from "./weather.js";
 
 const { abs, exp, max, min, pow, PI } = Math, RAD = PI / 180;
-const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const linear = (c) => c.map((v) => pow((max(0, v) + 0.055) / 1.055, 2.4));
 const times = (c, k) => c.map((v, i) => v * (k[i] ?? k));
 
@@ -118,36 +117,34 @@ export function palette(alt, after) {
 // What the weather makes of a sky. Clouds that close it take away the sun and leave one grey
 // light, darker with rain. Rain, snow and fog fill the air. share is less than 1 while the
 // days run past, whose weather would flash.
-const FAIR = { cloud: 0, rain: 0, snow: 0, fog: 0, wet: 0, lies: 0 };
 const brightness = (c) => 0.3 * c[0] + 0.55 * c[1] + 0.15 * c[2];
-const toward = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 function under(q, w, share) {
   const deck = closed(w.cloud) * share, rain = w.rain * share, fog = w.fog * share, dim = 1 - 0.26 * rain * (1 - 0.6 * w.snow);
   q.deck = deck;
-  // Of the light, how much a kilometre of the air takes: some of it in a shower, most in fog.
-  q.murk = rain * (0.4 + 1.8 * rain + 5 * w.snow) + 11 * fog;
+  // Of the light, how much the air takes: some of it in a shower, most in fog, which counts as 1.
+  q.murk = rain * (0.036 + 0.164 * rain + 0.455 * w.snow) + fog;
   q.wet = w.wet * share;
   q.lying = w.lies * share;
   q.falling = rain;
   q.flakes = w.snow;
   if (!deck) return q;
   const grey = 0.93 * dim * (0.45 * brightness(q.high) + 0.55 * brightness(q.low)), tint = (k) => times([0.965, 1, 1.05], k * grey);
-  const low = tint(1.03), glow = toward(low, q.glow, 0.12), air = sky({ low, glow });
+  const low = tint(1.03), glow = mix(low, q.glow, 0.12), air = sky({ low, glow });
   const light = 0.86 * brightness(q.open) + 0.2 * brightness(q.beam);
   Object.assign(q, {
-    high: toward(q.high, tint(0.96), deck), top: toward(q.top, tint(0.84), deck), low: toward(q.low, low, deck), glow: toward(q.glow, glow, deck),
-    cloud: toward(q.cloud, tint(0.085), deck), blush: times(q.blush, 1 - deck), puff: q.puff * (1 - deck),
-    open: toward(q.open, times([0.95, 1, 1.1], light * dim), deck), beam: times(q.beam, 1 - 0.985 * deck), halo: times(q.halo, 1 - deck),
+    high: mix(q.high, tint(0.96), deck), top: mix(q.top, tint(0.84), deck), low: mix(q.low, low, deck), glow: mix(q.glow, glow, deck),
+    cloud: mix(q.cloud, tint(0.085), deck), blush: times(q.blush, 1 - deck), puff: q.puff * (1 - deck),
+    open: mix(q.open, times([0.95, 1, 1.1], light * dim), deck), beam: times(q.beam, 1 - deck), halo: times(q.halo, 1 - deck),
     stars: q.stars * (1 - deck),
   });
-  for (const name of ["mistA", "mistB", "near", "far", "sea"]) q[name] = toward(q[name], air[name], deck);
+  for (const name of ["mistA", "mistB", "near", "far", "sea"]) q[name] = mix(q[name], air[name], deck);
   return q;
 }
 // What a day and an hour show, with the weather of that hour. The still evening has its own
 // clouds, and the night keeps some stars. so() keeps the sky away from both.
 export function skyOf(at, still = false, pace = 0) {
   const day = Math.floor(at), hour = still ? HOUR : (at - day) * 24, sun = sunAt(still ? dayOf(WALK) : day, hour), after = hour >= 12;
-  const w = still ? FAIR : weatherAt(at), cover = w.cloud;
+  const w = still ? CLEAR : weatherAt(at), cover = w.cloud;
   const q = palette(sun.alt, after), overcast = smooth(0.3, 1, cover), by = smooth(-3, 6, sun.alt) * overcast;
   q.puff = min(1, q.puff * (0.55 + 0.75 * overcast));
   q.beam = times(q.beam, 1 - 0.42 * by);
@@ -307,21 +304,27 @@ vec3 mirrored(vec3 r){return mix(vec3(.004,.004,.006),vec3(.10,.125,.195)*skySha
 vec3 flash(float hit){return beamLight*(1.6*pow(hit,900.)+.32*pow(hit,60.));}
 // How the screen shows a colour.
 vec3 shown(vec3 c){return 1.055*pow(max(vec3(.0005),c),vec3(1./2.4))-.055;}
-// How much of a colour rain, snow or fog takes over so many metres, and what is left of it.
-float murky(float d){return 1.-exp(-.001*murk*d);}
-vec3 screened(vec3 c){return pow((max(c,vec3(0.))+.055)/1.055,vec3(2.4));}
+// Seen from the height of the print the air is clear.
+float clearAir(){return smoothstep(95.,200.,cameraPosition.y);}
+// How much of a colour rain, snow or fog takes over so many metres, and what is left of it on
+// the screen. From high above it is a thin veil, or the whole town would be gone.
+float murky(float d){return 1.-exp(-.011*murk*d*mix(1.,.18,clearAir()));}
+vec3 murked(vec3 col,float d){return murk>0.?mix(col,mistA,murky(d)):col;}
 // Snow on whatever looks up, in the light of the evening. The first of it lies in patches.
 const vec3 SNOW=vec3(.235,.262,.33);
+// The same for the relief, whose colours are those of the screen.
+const vec3 FARSNOW=vec3(.62,.655,.73);
 float grainy(vec2 p){
  vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  vec4 h=fract(sin(vec4(dot(i,vec2(12.99,78.23)),dot(i+vec2(1.,0.),vec2(12.99,78.23)),dot(i+vec2(0.,1.),vec2(12.99,78.23)),dot(i+1.,vec2(12.99,78.23))))*4375.85);
  return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);
 }
 float whiteAt(vec3 at,vec3 n){
- if(lying<=0.)return 0.;
+ float up=smoothstep(.4,.8,n.y);
+ if(lying<=0.||up<=0.)return 0.;
  float spot=.7*(.6*grainy(at.xz*.83)+.4*grainy(at.xz*.19));
  // The tide takes it off the flats.
- return smoothstep(.4,.8,n.y)*smoothstep(spot,spot+.28,lying)*smoothstep(-53.6,-52.6,at.y);
+ return up*smoothstep(spot,spot+.28,lying)*smoothstep(-53.6,-52.6,at.y);
 }
 vec3 snowed(vec3 col,vec3 at,vec3 n){
  float w=whiteAt(at,n);

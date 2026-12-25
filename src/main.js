@@ -668,7 +668,7 @@ async function init() {
       return data;
     });
   };
-  const [grounds, base, info, shore, ranges, slope, probe, roads, seen, clouds, stars] = await Promise.all([
+  const [grounds, base, info, shore, ranges, slope, probe, roads, seen, hourly, stars] = await Promise.all([
     ...[
       "grounds.bin",
       "coast/base.bin",
@@ -684,7 +684,7 @@ async function init() {
     step(bytes("distance/weather.gz").catch((e) => console.error(e))),
     step(bytes("distance/stars.gz").catch((e) => console.error(e))),
   ]);
-  if (clouds) weather(clouds);
+  weather(hourly);
   if (seen) loadSightings(JSON.parse(new TextDecoder().decode(seen)));
   city = JSON.parse(new TextDecoder().decode(info));
 

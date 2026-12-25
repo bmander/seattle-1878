@@ -402,7 +402,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   const thicket = nearWood(stock, stand, material, scene);
   const depths = off("depth") ? null : depthFirst(scene, material);
   material.shade = new T.ShaderMaterial({ name: "Town shadows", vertexShader: vertex, fragmentShader: cast, uniforms: material.uniforms, side: T.DoubleSide, colorWrite: false });
-  const shadows = caster(scene, light, software), rain = rainfall(shadows.roof);
+  const shadows = caster(scene, light, software);
   // Changes with whatever may cast a shadow: the tiles, the later town and the date.
   const standingNow = () => scene.children.reduce((sum, m) => sum + (m.visible ? m.id * 7 + m.children.length : 0), 0) + ":" + when.now + ":" + season.uniforms.season.value.y;
   let shared = false;
@@ -441,18 +441,13 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     sheet: { value: new T.Vector4(0, 0, 1, 1) },
     margin: { value: 1 },
   };
-  pass.add(
-    new T.Mesh(
-      new T.PlaneGeometry(2, 2),
-      new T.ShaderMaterial({
-        uniforms,
-        depthTest: false,
-        depthWrite: false,
-        vertexShader: "varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}",
-        fragmentShader: finish,
-      }),
-    ),
-  );
+  // A pass over the whole picture.
+  const whole = (uniforms, fragmentShader) => new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
+    uniforms, fragmentShader, depthTest: false, depthWrite: false,
+    vertexShader: "varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}",
+  }));
+  pass.add(whole(uniforms, finish));
+  const rain = rainfall(shadows.roof, uniforms.pixel);
   const stops = [...meta.cams, [[-46, 13, 8], [-2, 0, 8.6], 38]];
   const sky = new T.Color(0.776, 0.804, 0.963), own = new T.Color();
   const poses = stops.map(([from, at, lens]) => {
@@ -479,6 +474,15 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
   function sizeMotion(share) {
     const { width: X, height: Y } = target, ratio = Math.min(1, Math.sqrt(((software ? 137000 : 510000) * share) / (X * Y)));
     motionTarget.setSize(Math.ceil(X * ratio), Math.ceil(Y * ratio));
+  }
+  // The depths of the last picture if it rains or snows in it, and whether still holds it.
+  let wetted = null, stored = false;
+  const still = new T.WebGLRenderTarget(1, 1, { depthBuffer: false }), copy = new T.Scene();
+  copy.add(whole({ still: { value: still.texture } }, "uniform sampler2D still;void main(){gl_FragColor=texelFetch(still,ivec2(gl_FragCoord.xy),0);}"));
+  function show() {
+    stored = false;
+    renderer.setRenderTarget(null);
+    renderer.render(pass, screen);
   }
   // moving: false, or true, or the share of the usual size in motion.
   function draw(pose, effect, moving = false, flight = null, cameras = null) {
@@ -575,12 +579,10 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     uniforms.sceneDepth.value = moving ? null : target.depthTexture;
     // Mirror the eye and its pitch about the water line. Project back from
     // world coordinates so the reflected geometry stays attached to its piles.
-    const u = material.uniforms, { murk } = light, thick = murk.value;
-    // From the height of the print a kilometre of snow or fog would hide the whole town.
-    murk.value *= 1 - 0.82 * aloft;
+    const u = material.uniforms, standing = standingNow();
     u.seaPass.value = 0;
     camera.updateMatrixWorld();
-    shadows.update(renderer, camera, standingNow(), { moving: !!moving || view.hurried, live: view.live });
+    shadows.update(renderer, camera, standing, { moving: !!moving || view.hurried, live: view.live });
     const air = light.other.value ? own.setRGB(...light.skyLow.value) : sky;
     if (!view.calm) u.seaTime.value = performance.now() * 0.00037;
     if (!flight && pose.walk && !pose.photo && ((pose.x < -370 && pose.y < -282) || (atStrand && pose.x < -345))) {
@@ -601,29 +603,31 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     renderer.setRenderTarget(surface);
     renderer.setClearColor(air);
     renderWorld(camera);
-    renderer.setRenderTarget(null);
-    murk.value = thick;
     uniforms.amount.value = pose.photo ? 0 : effect;
-    renderer.render(pass, screen);
+    show();
     // From the height of the print and on the way down one sees the rain only as a veil.
     wetted = rain.any && !aloft && !pose.photo && !pose.overhead ? surface.depthTexture : null;
     if (!wetted) return;
-    shadows.overhead(renderer, camera, standingNow());
+    shadows.overhead(renderer, camera, standing, view.hurried);
     rain.draw(renderer, camera, wetted);
   }
-  // The depths of the last picture, if it rains or snows in it.
-  let wetted = null;
-  // The same picture again with the rain a little lower.
+  // The same picture again with the rain a little lower. The finished picture is kept for as
+  // long as only the rain moves, for its last pass costs more than all the drops.
   function fall() {
+    if (!stored) {
+      still.setSize(target.width, target.height);
+      renderer.setRenderTarget(still);
+      renderer.render(pass, screen);
+      stored = true;
+    }
     renderer.setRenderTarget(null);
-    renderer.render(pass, screen);
+    renderer.render(copy, screen);
     rain.draw(renderer, camera, wetted);
   }
   // The same picture again, further along the way from the print.
   function develop(share) {
     uniforms.develop.value = share;
-    renderer.setRenderTarget(null);
-    renderer.render(pass, screen);
+    show();
   }
   // Sends all shaders to the graphics card ahead of time. Otherwise each is made when its
   // first mesh comes into view, and the walk stands still meanwhile.
@@ -643,6 +647,7 @@ export function createViewer(canvas, compressed, shore, ranges, probe, roads, sl
     renderer.setRenderTarget(target);
     renderer.compile(all, camera);
     renderer.setRenderTarget(null);
+    renderer.compile(rain.scene, camera);
   }
   // The lamp of the engine in use: a point and a direction in the scene. None puts it out.
   // Without it the town keeps its old program, and so the same picture to the last bit.

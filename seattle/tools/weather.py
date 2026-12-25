@@ -42,7 +42,8 @@ import numpy as np
 from seattle.paths import PUBLIC, ROOT
 
 CACHE = ROOT/"far-cache"/"weather"
-OLYMPIA, ESQUIMALT, SEATTLE, AIRPORT = "USC00456109", "CAN01012700", "USW00024281", "727930-24233"
+OLYMPIA, ESQUIMALT, SEATTLE, AIRPORT = "USC00456109", "CAN01012700", "USW00024281", "USW00024233"
+HOURLY = "727930-24233"  # the airport again
 FIRST, LAST = date(1859, 1, 1).toordinal(), date(1893, 12, 31).toordinal()
 BOOK = range(1948, 1979)  # the years of the airport that are searched
 THERMOMETERS = range(1894, 1899)  # when Seattle, Olympia and Esquimalt all read theirs
@@ -103,12 +104,17 @@ def reanalysis(years):
         return np.load(kept)
     # A file of the whole earth takes 40 MB, so only a few lie on the disk at once.
     with ThreadPoolExecutor(4) as pool:
-        got = list(pool.map(one, [(name, y) for name in FIELDS for y in years]))
-    days = np.column_stack([np.concatenate(got[k*len(years):(k + 1)*len(years)]) for k in range(len(FIELDS))])
+        days = np.column_stack([np.concatenate(list(pool.map(one, [(name, y) for y in years]))) for name in FIELDS])
     days[:, 2] *= 86400
     # Its days are those of Greenwich, and end at four in the afternoon here.
     days[:-1] = days[:-1]*2/3 + days[1:]/3
     return days
+
+
+def air_over(first, last):
+    """The reanalysis from one day to another."""
+    years = range(date.fromordinal(first).year, date.fromordinal(last).year + 1)
+    return reanalysis(years)[first - ordinals(years)[0]:][:last - first + 1]
 
 
 def force(code):
@@ -146,7 +152,7 @@ def airport(years):
     """Cloud in shares, temperature, rain 0 to 5 and fog by day and hour."""
     first, last = ordinals(years)
     with ThreadPoolExecutor(8) as pool:
-        paths = list(pool.map(lambda y: fetch(f"https://noaa-isd-pds.s3.amazonaws.com/data/{y}/{AIRPORT}-{y}.gz", f"{y}.gz"), years))
+        paths = list(pool.map(lambda y: fetch(f"https://noaa-isd-pds.s3.amazonaws.com/data/{y}/{HOURLY}-{y}.gz", f"{y}.gz"), years))
     book = np.full((last - first + 1, 24, 4), np.nan)
     with ProcessPoolExecutor() as pool:
         for rows in pool.map(one_year, paths):
@@ -195,9 +201,9 @@ def signs(days, world, first):
 
 
 def as_painted(hours):
-    """Days with a dry evening and gaps in its clouds."""
-    evening = hours[:, 18:21]
-    return (evening[:, :, 2] == 0).all(1) & (evening[:, :, 0] >= 0.1).all(1) & (evening[:, :, 0] <= 0.7).all(1)
+    """Days with gaps in the clouds of the evening, no fog, and ground that had time to dry. See fair() in weather.js."""
+    cloud, fog, rain = hours[:, 18:21, 0], hours[:, 18:21, 3], hours[:, 14:21, 2]
+    return ((cloud >= 0.1) & (cloud <= 0.7) & (fog == 0)).all(1) & (rain == 0).all(1)
 
 
 def match(marks, yday, book, bookday, usable):
@@ -214,7 +220,7 @@ def library():
     first, last = ordinals(BOOK)
     hours = airport(BOOK)
     # The airport's own diary, from its hours.
-    days = np.column_stack([diary("USW00024233", first, last)[:, 0], hours[:, :, 1].max(1), hours[:, :, 1].min(1)])
+    days = np.column_stack([diary(AIRPORT, first, last)[:, 0], hours[:, :, 1].max(1), hours[:, :, 1].min(1)])
     marks = signs(days, reanalysis(BOOK), first)
     return first, hours, marks, season(first, len(hours)), np.isfinite(hours[:, 0, 0]) & np.isfinite(marks).all(1)
 
@@ -224,8 +230,7 @@ def warmth(first, last, train=THERMOMETERS):
     def known(a, b):
         turn = 2*np.pi*(np.arange(a, b + 1) - FIRST)/365.2425
         year = np.column_stack([np.ones(b - a + 1)] + [f(k*turn) for k in (1, 2) for f in (np.sin, np.cos)])
-        years = range(date.fromordinal(a).year, date.fromordinal(b).year + 1)
-        world = reanalysis(years)[a - date(years[0], 1, 1).toordinal():][:b - a + 1, :1] - 280
+        world = air_over(a, b)[:, :1] - 280
         olympia, esquimalt = (diary(s, a, b)[:, 1:] for s in (OLYMPIA, ESQUIMALT))
         # The best first. The reanalysis is there on every day.
         return [np.column_stack([year, world, *more]) for more in ([olympia], [esquimalt], [esquimalt[:, 1:]], [])]
@@ -264,9 +269,8 @@ def snowfall(rain, warm, water):
 
 def past(first, last, book):
     """The weather of every hour from one day to another, and what each day rests on."""
-    start, hours, marks, bookday, usable = book
-    n, years = last - first + 1, range(date.fromordinal(first).year, date.fromordinal(last).year + 1)
-    world = reanalysis(years)[first - date(years[0], 1, 1).toordinal():][:n]
+    _, hours, marks, bookday, usable = book
+    n, world = last - first + 1, air_over(first, last)
     olympia, esquimalt = diary(OLYMPIA, first, last), diary(ESQUIMALT, first, last)
     source = np.where(np.isfinite(olympia[:, 0]), 1, np.where(np.isfinite(esquimalt[:, 0]), 2, 0))
     yday, pick = season(first, n), np.zeros(n, int)
@@ -283,9 +287,9 @@ def past(first, last, book):
     top, foot = warm.max(1, keepdims=True), warm.min(1, keepdims=True)
     warm = joined(low[:, None] + (warm - foot)/np.maximum(top - foot, 0.5)*(high - low)[:, None], -25, 38)
     rain = np.rint(rain).astype(int)
-    water = np.where(source == 1, olympia[:, 0], np.where(source == 2, esquimalt[:, 0], np.nan))
+    water = np.where(np.isfinite(olympia[:, 0]), olympia[:, 0], esquimalt[:, 0])
     snows, lies = snowfall(rain, warm, water)
-    return dict(cloud=cloud, warm=warm, rain=rain, fog=fog > 0.5, snows=snows, lies=lies, source=source, pick=pick)
+    return dict(cloud=cloud, warm=warm, rain=rain, fog=fog > 0.5, snows=snows, lies=lies, source=source)
 
 
 def check():
@@ -296,7 +300,7 @@ def check():
     seen, others = hours[span], usable.copy()
     others[span] = False
     # By then the observer read the instruments in the morning, and an entry tells of the day before.
-    days, world, yday = diary(OLYMPIA, a + 1, b + 1), reanalysis(range(1950, 1956))[:b - a + 1], season(a, b - a + 1)
+    days, world, yday = diary(OLYMPIA, a + 1, b + 1), air_over(a, b), season(a, b - a + 1)
     nothing = np.full(days.shape, np.nan)
     rand = np.random.default_rng(1878)
     ways = {"by the diary and the reanalysis": match(signs(days, world, a), yday, marks, bookday, others),
@@ -313,7 +317,7 @@ def check():
               f"clear and overcast confused on {(np.abs(kind(c) - kind(d)) == 2).mean():.0%}, "
               f"wet or dry as seen on {((w > 0) == (x > 0)).mean():.0%}")
     # The years when Seattle had an observer and Olympia kept its old hours.
-    a, b = date(1897, 1, 1).toordinal(), date(1898, 12, 31).toordinal()
+    a, b = ordinals(range(1897, 1899))
     seen = diary(SEATTLE, a, b)
     high, low = warmth(a, b, range(1894, 1897))
     print("1897 and 1898, against the thermometers in Seattle, by the rule of the three years before")

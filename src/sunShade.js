@@ -135,9 +135,10 @@ export function caster(scene, light, software) {
   // What lies over the head of the walker, as long as it rains.
   const roof = { map: { value: none }, into: { value: new T.Matrix4() } }, above = new T.Vector3(0, 1, 0);
   let lid = null;
-  function overhead(renderer, eye, version) {
+  function overhead(renderer, eye, version, hurried) {
     lid ??= make(512);
-    if (lid.key === version && lid.centre.distanceTo(eye.position) < 3) return;
+    // While the years run past, the roofs are looked at again only at the end.
+    if ((lid.key === version || hurried && lid.key) && lid.centre.distanceTo(eye.position) < 3) return;
     lid.key = version;
     const surface = renderer.getRenderTarget(), { autoClear } = renderer;
     renderer.autoClear = false;

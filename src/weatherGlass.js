@@ -1,7 +1,7 @@
-// The weather of the hour beside the compass: how warm it is, and in a drawing what the sky
+// The weather of the hour below the compass: how warm it is, and in a drawing what the sky
 // does. The word for it and where it comes from show under the pointer.
 import { heightAt } from "./sun.js";
-import { inWords, source, weatherAt } from "./weather.js";
+import { inWords, kind, source, weatherAt } from "./weather.js";
 
 const SUN = '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>';
 const MOON = '<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/>';
@@ -14,8 +14,6 @@ const DRAWN = {
   snow: () => cloudAt(14.4) + '<path d="M8 18.4v.01M12 18.4v.01M16 18.4v.01M10 21.4v.01M14 21.4v.01" stroke-width="2.4"/>',
   fog: () => '<path d="M4 7h13M7 11h13M4 15h13M7 19h10"/>',
 };
-const kind = ({ cloud, rain, snow, fog }) => rain > 0.04 ? (snow > 0.5 ? "snow" : "rain") : fog > 0.5 ? "fog" : cloud < 0.4 ? "clear" : cloud < 0.72 ? "some" : "cloud";
-
 export function reading(at) {
   const w = weatherAt(at);
   if (w.warm === null) return null;
@@ -24,7 +22,7 @@ export function reading(at) {
 
 export function weatherGlass() {
   const box = document.getElementById("weather"), warm = box.querySelector("b"), icon = box.querySelector("svg");
-  let told = null;
+  let told = null, drawn = null;
   // Every frame. The weather changes slowly, and a minute is fine enough for it.
   return (at) => {
     const minute = Math.floor(at * 1440 + 1e-6);
@@ -35,7 +33,7 @@ export function weatherGlass() {
     if (!now) return;
     // The scale of the American observers.
     warm.textContent = `${now.fahrenheit}°F`.replace("-", "−");
-    if (icon.dataset.drawn !== now.drawn) icon.innerHTML = icon.dataset.drawn = now.drawn;
+    if (drawn !== now.drawn) icon.innerHTML = drawn = now.drawn;
     box.title = `${now.word}, ${now.celsius} °C. ${source(at)}`.replace(" -", " −");
     box.setAttribute("aria-label", `Weather: ${now.word}, ${now.fahrenheit} degrees Fahrenheit`);
   };

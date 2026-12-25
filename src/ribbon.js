@@ -2,7 +2,7 @@
 // column has the colours of its own hour, with the weather, the way of the sun and the moon
 // of that night. Drag it, flick it, turn the wheel over it or press a place on it.
 import { skyOf } from "./daylight.js";
-import { clamp } from "./maths.js";
+import { clamp, mix } from "./maths.js";
 import { heightAt, hourOf, moonAt } from "./sun.js";
 import { weatherAt } from "./weather.js";
 import { EVENING, LAST, dayOf, oclock, still, weekday, when } from "./time.js";
@@ -12,7 +12,6 @@ const HOUR = 1 / 24, QUARTER = HOUR / 4;
 const SPENT = HOUR / 6;
 const { abs, exp, floor, max, min, PI, round, sin } = Math;
 const css = (c, a = 1) => `rgba(${c.map((v) => round(clamp(v) * 255)).join()},${a})`;
-const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
 // What one would call the light of an hour.
 export function called(at) {
