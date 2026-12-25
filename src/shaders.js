@@ -6,7 +6,6 @@ import { air, wild } from "./horizon.js";
 import { lifeGLSL } from "./lives.js";
 import { grain } from "./noise.js";
 import { cardGLSL, seasonGLSL } from "./season.js";
-import { front } from "./sheet.js";
 import { roadway } from "./roads.js";
 export const vertex = `
 attribute vec4 ink;
@@ -781,7 +780,7 @@ void main(){
 #endif
  if(far>0.)distant=mist(1.055*pow(max(vec3(.0005),col*clearLight()),vec3(1./2.4))-.055,vec3(-v.x,-v.z,v.y),at.z+54.65);
  depth=mix(depth,depth*.27+min(depth,500.)*.13,visibility);
- // As in mist(): clear air from the height of the print, and more light on the roofs.
+ // As in mist(): clear air from high above, and more light on the roofs.
  float aloft=clearAir();
  depth*=mix(1.,.16,aloft);
  col*=clearLight();
@@ -810,11 +809,8 @@ uniform mat4 invProjection;
 uniform bool shadeContacts;
 uniform vec2 pixel;
 uniform float amount;
-uniform float develop, bend, margin;
-uniform sampler2D bendMap;
-uniform vec4 sheet;
 varying vec2 st;
-${front}
+${grain}
 // The town in the light of the days that go by, see sunTrail.js. White when they stand still.
 uniform vec3 daylight;
 vec3 tap(vec2 q){return texture2D(capture,q).rgb*daylight;}
@@ -845,37 +841,7 @@ float contact(vec2 uv){
  }
  return 1.-min(.48,.107*sum)*(1.-smoothstep(48.,105.,-p.z))*texture2D(capture,uv).a;
 }
-// Where the model shows what the print has at this point of the screen.
-vec2 bent(vec2 uv,vec2 at){
- vec2 size=vec2(textureSize(bendMap,0));
- vec2 d=texture2D(bendMap,(clamp(at,0.,1.)*(size-1.)+.5)/size).rg*bend/sheet.zw;
- return .5+(uv-.5+vec2(d.x,-d.y))/margin;
-}
-// The model as Glover would have drawn it, before its own colours come through.
-vec3 drawn(vec2 uv,vec2 at){
- vec3 luma=vec3(.299,.587,.114);
- vec2 dx=vec2(pixel.x,0.),dy=vec2(0.,pixel.y);
- float y=dot(tap(uv),luma);
- float mean=(dot(tap(uv+5.*dx),luma)+dot(tap(uv-5.*dx),luma)+dot(tap(uv+5.*dy),luma)+dot(tap(uv-5.*dy),luma))*.25;
- float line=abs(dot(tap(uv+dx),luma)-dot(tap(uv-dx),luma))+abs(dot(tap(uv+dy),luma)-dot(tap(uv-dy),luma));
- float ink=smoothstep(.05,.3,line)*.75+smoothstep(.0,.13,mean-y)*.6;
- float tone=1.-smoothstep(.16,.52,y);
- float hatch=.5+.5*sin((at.x*1.3+at.y)*2100.+3.*noise(at*260.));
- ink+=tone*(.25+.5*smoothstep(1.-tone,1.,hatch+.2));
- vec3 paper=vec3(.80,.72,.56)*(.95+.07*noise(at*340.));
- return mix(paper,vec3(.16,.13,.1),clamp(ink,0.,.92));
-}
 void main(){
- if(bend>0.){
-  vec2 at=sheet.xy+vec2(st.x,1.-st.y)*sheet.zw,uv=bent(st,at);
-  vec3 col=tap(uv);
-  if(develop<1.){
-   float f=front(at),own=smoothstep(f+.12,f+.38,develop);
-   if(own<1.)col=mix(drawn(uv,at),col,own);
-  }
-  gl_FragColor=vec4(col,1.);
-  return;
- }
  vec3 base=tap(st);
  if(amount<.0001){gl_FragColor=vec4(base*contact(st),1.);return;}
  vec2 q=st-.5;

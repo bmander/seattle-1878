@@ -72,11 +72,12 @@ const town = whole(footprints(city, records));
   assert.equal(during({ from: 1870, to: 1880 }, 1875), 1875);
   assert.equal(during({ from: 1870, to: 1880 }, 1860), 1870.5);
   assert.equal(during({ from: 1870, to: 1880 }, 1890), 1879.5);
+  const never = town.rows.filter((row) => !stands(row, during(row, WALK))).map((row) => row.id);
+  assert.deepEqual(never, [], "Every building stood at some time");
   const roads = city.roads.map(([a, b]) => [a, b]);
   let n = 0;
   for (const row of town.rows.filter((_, i) => i % 23 === 0)) {
     const year = during(row, WALK);
-    assert(stands(row, year), `${row.id} did not stand in ${year}`);
     const place = approach(row, { town, roads, year, good: () => true });
     assert(place, "No place to see " + row.id);
     const { at: [x, y], look: [yaw], lens } = place;

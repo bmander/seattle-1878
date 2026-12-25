@@ -2,7 +2,7 @@
 // lies in squares of 200 m, and detail that is made when the eye comes near. Neither is
 // made again when the date changes: the shader leaves out what does not stand.
 import * as T from "three";
-import { gunzipSync } from "fflate";
+import { bytes } from "../bytes.js";
 import { facade, packYear, unseen } from "./facade.js";
 import { drawGlyphs } from "./glyphs.js";
 import { CELL, Kit, Sink, floors, raise, shelling, squares, surveying } from "./town.js";
@@ -30,10 +30,8 @@ export function geometryOf(sink, first = 0, count = sink.count - first, start = 
 }
 
 export async function loadRecords(url = "later/city.gz") {
-  const reply = await fetch(url);
-  if (!reply.ok) return [];
-  const data = new Uint8Array(await reply.arrayBuffer());
-  return JSON.parse(new TextDecoder().decode(data[0] === 31 ? gunzipSync(data) : data));
+  const data = await bytes(url).catch(() => null);
+  return data ? JSON.parse(new TextDecoder().decode(data)) : [];
 }
 
 const NEAR = 50, DETAIL = 170, STEP = 20;
@@ -204,6 +202,13 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     },
   });
 
+  // Whether every house that stands at the date and so many metres from the eye is there, with
+  // the detail near by. What has never been looked at has no eye yet.
+  function settled(reach) {
+    const near = (chunk) => !!chunk?.due && away(chunk) < reach;
+    return !wanted.length && !near(work?.chunk) && !near(next());
+  }
+
   // ---- detail near the eye
   const fine = new Map(), cells = new Map();
   for (const e of found) {
@@ -242,7 +247,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
         if (high >= DETAIL + 40 || apart(cells.get(key), x, y) > DETAIL + 40) piece.drop(), fine.delete(key);
     }
     const t = performance.now();
-    while (wanted.length && performance.now() - t < 5) {
+    while (wanted.length && performance.now() - t < (spare.covered ? 200 : 5)) {
       const [, key, cell] = wanted.pop();
       if (!cell.members.some(stands)) continue;
       const piece = refine(cell);
@@ -308,7 +313,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     return list;
   }
   return {
-    update, pick, extend, group, records, looks: [skin, lace, blind, ...Object.values(outer)], ready, stats, built,
+    update, settled, pick, extend, group, records, looks: [skin, lace, blind, ...Object.values(outer)], ready, stats, built,
     faces: shellOf,
     byId: (id) => byId.get(id)?.r,
     // The same object each time, by which the outlines and the panel know the building again.

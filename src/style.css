@@ -164,8 +164,7 @@ footer {
   height: 50px;
   margin-bottom: 7px;
 }
-#days[hidden],
-.dated #days {
+#days[hidden] {
   display: none;
 }
 #days > :first-child {
@@ -1444,295 +1443,191 @@ main.photo #activeFits{display:none}
 @media(max-width:710px) {#settings {top:calc(max(17px,env(safe-area-inset-top)) + 52px)}}
 @media(max-height:520px) {#settings {top:64px;max-height:calc(100% - 72px)}}
 
-/* The opening, from Glover's print to the model. Ink on paper first, then the
-   light lettering of the walk. */
-#sheet,
-#sheetInk {
+/* The opening. The town grows on the screen, with the line of the years as the bar of the load. */
+#opening {
   position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  color: #fff7e9;
+  /* Evening over the bay, until the first picture is there. */
+  background: linear-gradient(#949fc0, #b8c3db 24%, #7d879f 26%, #58627a);
+  transition: opacity 1.1s;
 }
-/* sheetFrame() of overlook.js as lengths, so that the print stands in its place
-   before any script has run. build.mjs sets the --sheet numbers from camera.json. */
-#sheet {
-  --high: 100vh;
-  --wide: max(
-    100vw / (var(--sheet-right) - var(--sheet-left)),
-    var(--high) * var(--sheet-aspect) / (var(--sheet-bottom) - var(--sheet-top))
-  );
-  --tall: calc(var(--wide) / var(--sheet-aspect));
-  width: var(--wide);
-  height: var(--tall);
-  left: clamp(100vw - var(--sheet-right) * var(--wide), 50vw - var(--sheet-x) * var(--wide), -1 * var(--sheet-left) * var(--wide));
-  top: clamp(var(--high) - var(--sheet-bottom) * var(--tall), 0.5 * var(--high) - var(--sheet-y) * var(--tall), -1 * var(--sheet-top) * var(--tall));
-  max-width: none;
-  user-select: none;
-  background: #cdb78e;
+#opening[hidden] {
+  display: none;
 }
-@supports (height: 1dvh) {
-  #sheet {
-    --high: 100dvh;
-  }
+#opening.over {
+  opacity: 0;
+  pointer-events: none;
 }
-#sheetInk {
+#opening canvas {
+  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s;
 }
-main.overlooking {
-  background: #cdb78e;
-}
-main:not(.overlooking) :is(#sheet, #sheetInk, #overlook) {
-  display: none;
-}
-.overlooking .hud,
-.overlooking #fade {
-  visibility: hidden;
-}
-/* The date can be moved up here as well. Its line lies above the picture. */
-.dated .hud {
-  z-index: 1;
-}
-.dated :is(#timeline, #hours) {
-  visibility: visible;
-  animation: pinIn 0.6s both;
-}
-.dated #taken {
-  display: none;
-}
-/* The hint takes the place of the note under the line. */
-.dated footer {
-  bottom: max(44px, env(safe-area-inset-bottom) + 18px);
-}
-.dated #note {
-  display: none;
-}
-/* Side by side where there is room, for the town lies just above. */
-@media (min-width: 1080px) {
-  .dated footer {
-    display: grid;
-    grid-template-columns: 0.85fr 1.15fr;
-    gap: 0 10px;
-    width: min(1500px, 95%);
-  }
-  .dated #hours {
-    height: 58px;
-  }
-  .dated :is(#hours, #timeline) {
-    grid-template-columns: 148px 1fr;
-    margin-bottom: 11px;
-  }
-}
-.dated .overlookFoot {
-  bottom: max(26px, env(safe-area-inset-bottom));
-  width: 93%;
-  padding: 0;
-  background: none;
-  font-size: 12px;
-  text-wrap: balance;
-}
-@media (min-width: 1080px) and (max-width: 1420px) {
-  .dated #events [data-event="koch"] span {
-    display: none;
-  }
-}
-/* On a phone the skies would cover half the town. They wait on the street. */
-@media (max-width: 710px) {
-  .dated #hours,
-  #overlookHint .wider {
-    display: none;
-  }
-  .dated footer {
-    bottom: max(48px, env(safe-area-inset-bottom) + 42px);
-  }
-  .dated .overlookFoot {
-    bottom: max(12px, env(safe-area-inset-bottom));
-  }
-}
-@media (max-height: 520px) {
-  .dated footer {
-    bottom: 30px;
-  }
-  .dated .overlookFoot {
-    bottom: 8px;
-  }
+#opening.drawn canvas {
+  opacity: 1;
 }
 .hud,
 #fade {
   transition: opacity 0.7s;
 }
-.landing .hud,
-.landing #fade {
+.opening .hud,
+.opening #fade {
   opacity: 0;
 }
-#overlook {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  touch-action: none;
-  --ink: #2a2118;
-  --glow: #e3d3aecc;
-  --slip: #e6d6b0e0;
+.opening .hud * {
+  visibility: hidden;
 }
-.developed #overlook {
-  --ink: #fff7e9;
-  --glow: #0a1220b0;
-  --slip: #101720c0;
-}
-.overlookTitle,
-.overlookFoot,
-#spotMarker {
-  pointer-events: none;
-}
-.overlookTitle,
-.overlookFoot {
-  color: var(--ink);
-  text-shadow: 0 0 14px var(--glow), 0 0 4px var(--glow);
-  transition: color 0.5s, text-shadow 0.5s, background 0.5s;
-}
-.overlookTitle {
+.openingHead {
   position: absolute;
   left: 3.3%;
-  top: max(30px, env(safe-area-inset-top));
+  top: max(26px, env(safe-area-inset-top) + 14px);
+  max-width: min(460px, 90%);
+  text-shadow: 0 0 16px #1a2438cc, 0 1px 4px #1a2438a0;
 }
-.overlookTitle .eyebrow {
-  color: inherit;
-}
-.overlookTitle p {
-  color: inherit;
+.openingHead h1 {
   margin: 0;
-  font-size: 13px;
+  font: 17px ui, sans-serif;
+  letter-spacing: 0;
 }
-.overlookTitle a {
+.openingHead strong {
+  display: block;
+  margin: 2px 0 10px -0.03em;
+  font: clamp(46px, 7vw, 84px)/1 display, Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+#opening p {
+  margin: 0;
   color: inherit;
-  pointer-events: auto;
-  text-underline-offset: 3px;
+  font-size: 17px;
+  line-height: 1.45;
+  text-wrap: balance;
 }
-.overlookFoot {
-  position: absolute;
-  left: 50%;
-  bottom: max(34px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  width: min(330px, 86%);
-  padding: 12px 20px 14px;
-  border-radius: 8px;
-  background: var(--slip);
-  text-align: center;
-  font-size: 14px;
+#opening #openingCount {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
 }
-#overlookLoad i {
-  display: block;
-  height: 2px;
-  margin-top: 11px;
-  background: color-mix(in srgb, var(--ink) 24%, transparent);
-}
-#overlookBar {
-  display: block;
-  height: 100%;
-  background: var(--ink);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.35s;
-}
-#overlookPins button {
+.openingFoot {
   position: absolute;
   left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  justify-content: flex-start;
-  gap: 7px;
+  right: 0;
+  bottom: max(18px, env(safe-area-inset-bottom) + 6px);
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+#opening .openingFoot > p {
+  padding: 0 16px;
+  max-width: 46em;
+  font-size: 15px;
+  text-align: center;
+  text-shadow: 0 0 8px #0a1220, 0 1px 3px #0a1220;
+}
+.openingYears {
+  display: grid;
+  grid-template-columns: 172px 1fr;
+  align-items: center;
+  gap: 0 18px;
+  width: min(900px, 94%);
+  height: 60px;
+  padding: 0 28px 0 24px;
+  background: #101720e6;
+  border: 1px solid var(--border);
+  border-radius: 30px;
+}
+.openingYears b {
+  display: block;
+  font: 21px/1.1 display, Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+.openingYears small {
+  color: var(--gold);
   font-size: 13px;
   white-space: nowrap;
-  text-shadow: 0 0 5px #0a1220, 0 1px 3px #0a1220;
-  animation: pinIn 0.6s both;
 }
-#overlookPins button.left {
-  flex-direction: row-reverse;
+#openingRail {
+  --at: 0%;
+  position: relative;
+  height: 36px;
 }
-#overlookPins b {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  margin: 0 -12px;
+#openingRail i {
+  position: absolute;
+  inset: 11px 0 auto;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--gold) var(--at), #5e747c 0);
+}
+#openingRail u {
+  position: absolute;
+  left: var(--at);
+  top: 4px;
+  width: 17px;
+  height: 17px;
+  margin-left: -8px;
   border-radius: 50%;
-  background: #f0e2c0;
-  color: #2a2118;
-  font: 14px display, Georgia;
-  text-shadow: none;
-  box-shadow: 0 1px 6px #0a122099;
+  background: var(--gold);
+  box-shadow: 0 0 0 5px #ffd69730;
 }
-#overlookPins b::after {
+#openingRail span {
+  position: absolute;
+  top: 20px;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: #b9bdc0;
+}
+#openingRail .fire {
+  top: -9px;
+  color: #ffa988;
+}
+#openingRail .fire::after {
   content: "";
   position: absolute;
-  width: 40px;
-  height: 40px;
+  left: 50%;
+  top: 19px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: #ff7a4a;
 }
-#overlookPins span {
-  margin: 0 12px;
-}
-#overlookPins button.short span {
-  display: none;
-}
-#overlookPins button:is(:hover, :focus-visible) {
-  z-index: 2;
-  outline: 0;
-}
-#overlookPins button:is(:hover, :focus-visible) b {
-  background: var(--gold);
-  box-shadow: 0 0 0 3px #ffd69766;
-}
-#overlookPins button:is(:hover, :focus-visible) span {
-  display: inline;
-  padding: 3px 8px;
-  border-radius: 5px;
-  background: #101720ee;
-}
-@keyframes pinIn {
-  from {
-    opacity: 0;
+@media (max-width: 710px) {
+  .openingYears {
+    grid-template-columns: 1fr;
+    height: 92px;
+    padding: 9px 24px 6px;
+    border-radius: 18px;
+  }
+  .openingYears div:first-child {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  #opening .openingHead p {
+    font-size: 16px;
+  }
+  #openingRail .y1884 {
+    display: none;
   }
 }
-#spotMarker {
-  position: absolute;
-  left: 0;
-  top: 0;
-}
-#spotMarker i {
-  position: absolute;
-  width: 26px;
-  height: 14px;
-  left: -13px;
-  top: -7px;
-  border: 2px solid var(--gold);
-  border-radius: 50%;
-  box-shadow: 0 0 6px #0a1220;
-}
-#spotMarker span {
-  position: absolute;
-  left: 0;
-  bottom: 15px;
-  transform: translateX(-50%);
-  padding: 4px 10px;
-  border-radius: 5px;
-  background: #101720e6;
-  color: #fff7e9;
-  font-size: 13px;
-  white-space: nowrap;
+@media (max-height: 520px) {
+  .openingHead strong {
+    font-size: 42px;
+  }
+  .openingFoot {
+    gap: 6px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .overlookTitle,
-  .overlookFoot,
-  .dated :is(#timeline, #hours),
-  #overlookPins button {
+  #opening,
+  #opening canvas,
+  .hud,
+  #fade {
     transition: none;
-    animation: none;
   }
 }
 
