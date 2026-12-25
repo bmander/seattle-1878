@@ -442,6 +442,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   const sounds = (dt, far) => model?.ready && voices.update(mill, model.places, model.group.matrixWorld, dt, clock, { far, at: at?.id ?? null });
   return {
     mill, take, leave, key, paper, keep, bill,
+    stands: evening,
     set site(value) { site = value; },
     get model() { return model; },
     get aboard() { return at; },
