@@ -109,6 +109,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The wharves south of Yesler’s](southern-wharves.md)
 - [The south end from the coal wharf and the Occidental Hotel](south-end-views.md)
 - [Beacon Hill · looking across the southern flats](beacon-hill.md)
+- [Beacon Hill · the panorama of 1885](beacon-panorama.md)
 
 ## The whole town
 
