@@ -1,7 +1,6 @@
 // What one points at in a photograph, the footprints of the map, and where one stands to see a building.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
 import { approach, during } from "../src/approach.js";
 import { footprints, stands, wharves } from "../src/footprints.js";
 import { lives } from "../src/lives.js";
@@ -14,8 +13,8 @@ import { views } from "../src/survey/controls.js";
 import { farByte, pointAt, unpackPixels } from "../src/survey/pointing.js";
 import { edges } from "../src/survey/silhouette.js";
 import { WALK } from "../src/time.js";
+import { headed, json, read } from "./kit/files.mjs";
 
-const unzip = (path) => gunzipSync(readFileSync(path)), json = (path) => JSON.parse(unzip(path));
 {
   // Six by four pixels, with a house of 2 × 2 in the middle, 100 m away, before a sky.
   const wide = 6, high = 4, low = new Uint8Array(24), far = new Uint8Array(24);
@@ -44,7 +43,7 @@ const town = whole(footprints(city, records));
   loadSightings(json("dist/survey/sightings.gz"));
   let asked = 0, met = 0;
   for (const [i, { letter }] of views.entries()) {
-    const print = unpackPixels(unzip(`dist/survey/seen/${letter}.gz`));
+    const print = unpackPixels(read(`dist/survey/seen/${letter}.gz`));
     assert(print.wide * print.high > 5e4, letter);
     for (const id of print.names) assert(town.byId(id), `${id} in ${letter} is no building`);
     const clear = new Set(print.names);
@@ -58,7 +57,7 @@ const town = whole(footprints(city, records));
   console.log(met, "of", asked, "clear views can be clicked in", views.length, "photographs");
 }
 {
-  const packed = unzip("dist/survey/seen/ground.gz"), start = packed.indexOf(10) + 1, parts = JSON.parse(packed.subarray(0, start));
+  const { bytes: packed, meta: parts } = headed("dist/survey/seen/ground.gz"), start = packed.indexOf(10) + 1;
   assert.equal(packed.length, start + parts.reduce((n, p) => n + p.wide * p.high, 0));
   assert.equal(new Set(town.rows.map((r) => r.id)).size, town.rows.length, "An id stands for one building");
   for (const id of prominent) assert(town.byId(id)?.named, `${id} has no name for the map`);

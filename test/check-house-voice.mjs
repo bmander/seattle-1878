@@ -7,14 +7,10 @@ import { Carpenters, clatter, houseSounds, strikesFor } from "../src/house/house
 import { blows, HouseVoice, outputs, quiet } from "../src/house/houseVoice.js";
 import { teamModel } from "../src/house/teamModel.js";
 import { Bill } from "../src/mill/bill.js";
+import { check, finish } from "./kit/check.mjs";
+import { db, ear } from "./kit/sound.mjs";
 
-const began = performance.now(), failures = [];
-let count = 0;
-async function check(name, body) {
-  count++;
-  try { await body(); } catch (e) { failures.push([name, e]); }
-}
-const rate = 48000, { max, abs, sqrt, PI, cos, sin, log10 } = Math;
+const rate = 48000, { abs, PI, cos, sin } = Math;
 function hear(seconds, state, strikes = []) {
   const v = new HouseVoice(rate), block = 128, n = Math.ceil((rate * seconds) / block) * block, out = outputs.map(() => new Float32Array(n)), part = out.map(() => new Float32Array(block));
   v.set({ ...quiet(), ...state });
@@ -22,8 +18,7 @@ function hear(seconds, state, strikes = []) {
   for (let i = 0; i < n; i += block) { v.render(...part); part.forEach((x, k) => out[k].set(x, i)); }
   return Object.fromEntries(outputs.map((name, k) => [name, out[k]]));
 }
-const rms = (x, a = 0, b = x.length / rate) => { let e = 0; const i = Math.floor(a * rate), j = Math.floor(b * rate); for (let k = i; k < j; k++) e += x[k] ** 2; return sqrt(e / (j - i)); };
-const peak = (x) => x.reduce((a, b) => max(a, abs(b)), 0), db = (x) => 20 * log10(x + 1e-12);
+const { rms, peak } = ear(rate);
 // How much of a sound lies about a pitch.
 const about = (x, f) => { let sum = 0; for (const g of [0.9, 1, 1.1]) { let re = 0, im = 0; for (let k = 0; k < x.length; k++) { const w = (2 * PI * f * g * k) / rate; re += x[k] * cos(w); im += x[k] * sin(w); } sum += re * re + im * im; } return sum; };
 const home = { hoof: "horses", jingle: "horses", snort: "horses", nail: "work", tack: "work", knock: "work", saw: "work", brick: "work", trowel: "work", board: "lumber", crash: "lumber" };
@@ -96,6 +91,4 @@ await check("it is quiet without a browser, and speaks to one that listens", asy
   assert(told.at(-1).end, "and it is let go");
 });
 
-for (const [name, e] of failures) console.error(`\n✗ ${name}\n${e.message}\n${(e.stack ?? "").split("\n").filter((l) => /\.m?js:/.test(l)).slice(0, 4).join("\n")}`);
-console.log(`\n${count - failures.length} of ${count} checks of the voice of the house passed in ${((performance.now() - began) / 1000).toFixed(1)} s`);
-process.exit(failures.length ? 1 : 0);
+finish("The voice of the house");

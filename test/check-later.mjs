@@ -9,6 +9,7 @@ import { KINDS, ROOFS, STYLES, WALLS, footprint, frame, plan } from "../src/late
 import { WINDOWS, openings, paint, surface } from "../src/later/styles.js";
 import { packYear } from "../src/later/facade.js";
 import { landmark, landmarkNames, landmarksTwice } from "../src/later/landmarks/index.js";
+import "./kit/page.mjs";
 
 for (const file of models()) await import("../src/later/landmarks/" + file);
 assert.deepEqual(landmarksTwice(), [], "Two landmarks have one name");
@@ -124,8 +125,6 @@ function closed(r, list, e, name) {
 }
 {
   // Picking and walking go by the date, on every side of a turned house and of a wedge.
-  const canvas = new Proxy({}, { get: (_, key) => (key === "measureText" ? () => ({ width: 40, actualBoundingBoxAscent: 1, actualBoundingBoxDescent: 0, actualBoundingBoxLeft: 0, actualBoundingBoxRight: 1 }) : key === "getImageData" ? () => ({ data: new Uint8ClampedArray(4) }) : () => {}), set: () => true });
-  globalThis.document ??= { createElement: () => ({ getContext: () => canvas, width: 0, height: 0 }) };
   const { createLater } = await import("../src/later/index.js");
   const heard = new Set(), when = { now: 1885, on: (fn) => (heard.add(fn), () => heard.delete(fn)) };
   const move = (year) => ((when.now = year), heard.forEach((fn) => fn(year)));

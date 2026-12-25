@@ -2,10 +2,10 @@
 // no year that runs past makes the trees flicker.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
 import { light } from "../src/daylight.js";
 import { KINDS, calendar, foliage, season, seasonGLSL, sward, yearday } from "../src/season.js";
 import { WALK, decimal, when } from "../src/time.js";
+import { headed } from "./kit/files.mjs";
 
 const on = (date) => yearday(decimal(date)), owns = [0, 0.25, 0.5, 0.75, 1];
 assert.equal(Math.floor(yearday(WALK)), 120, "The walk is on the first of May");
@@ -71,7 +71,7 @@ for (const kind of KINDS) assert(seasonGLSL.includes(`leaf=vec2(${calendar[kind]
 assert.match(readFileSync("seattle/trees.py", "utf8"), new RegExp("KINDS = " + KINDS.map((k) => `'${k}'`).join(", ")));
 const seen = {};
 for (const name of readdirSync("public/coast").filter((f) => f.endsWith(".bin"))) {
-  const bytes = gunzipSync(readFileSync("public/coast/" + name)), { parts } = JSON.parse(bytes.subarray(0, bytes.indexOf(10)));
+  const { bytes, meta: { parts } } = headed("public/coast/" + name);
   let at = bytes.indexOf(10) + 1;
   for (const { count: n, indices, owners } of parts) {
     for (let i = 0; i < n; i++) {

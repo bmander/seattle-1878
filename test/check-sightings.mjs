@@ -1,7 +1,5 @@
 // Which photographs show a building: the drawing behind the list, and the list that build.mjs made.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
 import { evidence } from "../src/survey/buildings.js";
 import { sightedBy } from "../src/survey/sightedBy.js";
 import { views } from "../src/survey/controls.js";
@@ -9,8 +7,8 @@ import { loadSightings, sightingsOf } from "../src/survey/sightings.js";
 import { clear, draw, sight } from "../src/survey/sightings.mjs";
 import { gather, modelNames } from "../src/later/bundle.mjs";
 import { alive, span } from "../src/time.js";
+import { json } from "./kit/files.mjs";
 
-const json = (path) => JSON.parse(gunzipSync(readFileSync(path)));
 {
   // A camera at the origin looks north at walls 10 m wide and high, each across the view.
   const wall = (n, away, from = -5, to = 5) => ({
