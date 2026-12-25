@@ -54,27 +54,3 @@ export function travel(camera,{from,t,rise:arc}) {
   camera.quaternion.slerp(from.quaternion,1-f);
   blendLens(camera,from,f);
 }
-
-// The flight down from the print to a spot in the town, given by the ground under
-// it. The picture up there was wider than the screen by its margin. Start without it.
-export function descent(from,margin,{x,y,z}) {
-  for (const k of [0,5,8,9]) from.projectionMatrix.elements[k] *= margin;
-  return {overlook:true, from, start:null, t:0, duration:3600, spot:toWorld([x,y,z+1.4])};
-}
-// First toward the spot, as through a lens, then up from the ground to the horizon.
-// Runs, like travel, after the camera of the landing has been set.
-export function descend(camera,{from,t,spot}) {
-  const {lerp,smoothstep} = MathUtils;
-  const eased = t*t*(3-2*t)*.75+t*.25;
-  const left = 1-(1-Math.exp(-7.4*eased))/(1-Math.exp(-7.4));
-  const height = camera.position.y, turn = camera.quaternion.clone();
-  camera.position.lerp(from.position,left);
-  // Stay above the roofs and come down over the last few metres.
-  camera.position.y = lerp(height,from.position.y,left**.55);
-  if (camera.position.distanceTo(spot) > .5) {
-    camera.lookAt(spot);
-    camera.quaternion.slerp(from.quaternion,1-smoothstep(t,0,.5));
-    camera.quaternion.slerp(turn,smoothstep(t,.55,1));
-  }
-  blendLens(camera,from,smoothstep(t,.05,.9));
-}

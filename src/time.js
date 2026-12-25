@@ -1,8 +1,8 @@
 // The date of the walk, in decimal years. Everything that changes with it asks
 // here, and nothing else keeps a date of its own. The hour of the day lives here as well.
 import { YEAR, hourOf, lightAt } from "./sun.js";
-export { YEAR };
-export const FIRST = 1859, LAST = 1893.5, WALK = 1878.33, FIRE = 1889.43;
+import { FIRE, FIRST, LAST, WALK } from "./years.js";
+export { YEAR, FIRE, FIRST, LAST, WALK };
 
 // Trains, ships, smoke and the sounds of the evening belong to the time around the walk.
 export const evening = (year) => year >= 1877.5 && year < 1879.5;

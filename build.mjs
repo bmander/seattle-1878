@@ -21,6 +21,10 @@ import { projectPoint } from "./src/survey/photoGeometry.js";
 import { chapters, titles } from "./src/survey/chapters.js";
 import { pack as packGround } from "./src/later/ground/bake.js";
 import { gather, landmarks, modelNames, packed } from "./src/later/bundle.mjs";
+import { address } from "./src/bytes.js";
+import { FIRST } from "./src/years.js";
+import { FROM } from "./src/later/ground/plan.js";
+import { bake } from "./src/opening/bake.mjs";
 
 // The baked town is not in the repository, so it can be missing, or older than what it is made of.
 const baked = "public/coast/index.gz";
@@ -48,8 +52,6 @@ function page(source, name, slot, data) {
 const versioned = (name) =>
   name + "?v=" + createHash("sha256").update(read(dir + name)).digest("hex").slice(0, 10);
 for (const f of ["grounds.bin", "roads.jpg"]) copy("public/" + f, dir + f);
-mkdir(dir + "overlook", { recursive: true });
-copy("public/overlook/print.webp", dir + "overlook/print.webp");
 for (const [font, weight, file] of [
   ["source-serif-4", 400, "serif"],
   ["manrope", 600, "sans"],
@@ -75,8 +77,6 @@ const result = await build({
 });
 const js = result.outputFiles[0].text;
 write(dir + "viewer.js", js);
-const { sheet, aspect } = readJSON("public/overlook/camera.json");
-const sheetRule = ":root{" + Object.entries({ ...sheet, aspect }).map(([k, v]) => `--sheet-${k}:${v}`).join(";") + "}\n";
 // The sounds of the engines, of the exchange, of the mill and of the power house run in a thread of their own.
 const voices = [["engines/engineVoice", "engine-voice"], ["exchange/exchangeVoice", "exchange-voice"], ["house/houseVoice", "house-voice"], ["mill/millVoice", "mill-voice"], ["power/powerVoice", "power-voice"], ["streetcars/cableVoice", "cable-voice"], ["streetcars/electricVoice", "electric-voice"]];
 for (const [entry, file] of voices.filter(([entry]) => existsSync(`src/${entry}.js`)))
@@ -84,11 +84,7 @@ for (const [entry, file] of voices.filter(([entry]) => existsSync(`src/${entry}.
 const html = read("src/index.html", "utf8").replace(
   "/*CSS*/",
   () =>
-    sheetRule + ["src/style.css", "src/engines/cab.css", "src/machinery/manual.css", "src/exchange/scanBook.css"].map((f) => read(f, "utf8")).join("\n"),
-);
-write(
-  dir + "index.html",
-  html.replace("<script>/*APP*/</script>", `<script src="${versioned("viewer.js")}"></script>`),
+    ["src/style.css", "src/engines/cab.css", "src/machinery/manual.css", "src/exchange/scanBook.css"].map((f) => read(f, "utf8")).join("\n"),
 );
 // The building register, on the Sanborn maps.
 await build({ entryPoints: ["src/survey/register.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "register.js" });
@@ -137,6 +133,30 @@ write(dir + "later/ground.gz", ground);
   }
   copy(name + ".gz", dir + "survey/sightings.gz");
   cpSync(name, dir + "survey/seen", { recursive: true });
+}
+
+// The opening: a script within the page, a worker that draws, and the town that it draws. The
+// bar goes by the sizes of the files that it fetches, so those have to be there by now.
+{
+  mkdir(dir + "opening", { recursive: true });
+  write(dir + "opening/town.gz", bake(later.records));
+  const small = { bundle: true, minify: true, format: "iife", target: "es2022" };
+  await build({ ...small, entryPoints: ["src/opening/stage.js"], outfile: dir + "opening.js" });
+  const gables = JSON.parse(gunzipSync(read(baked))).tiles.find((id) => id.endsWith("_3"));
+  const sent = [
+    ...["grounds.bin", "roads.jpg", "coast/base.bin", "coast/index.gz", `coast/${gables}.bin`, ...["shore.gz", "ranges.gz", "beacon.gz", "clouds.jpg", "weather.gz", "stars.gz"].map((f) => "distance/" + f), "survey/sightings.gz"].map((f) => [f, FIRST]),
+    // Only a visit to a later year waits for these.
+    ...["later/ground.gz", "later/city.gz"].map((f) => [f, FROM]),
+  ].map(([file, from]) => [address(file), statSync(dir + file).size, from]);
+  // Servers pack scripts on the way.
+  sent.unshift([versioned("viewer.js"), gzipSync(read(dir + "viewer.js")).length, FIRST]);
+  const { outputFiles: [{ text }] } = await build({
+    ...small, entryPoints: ["src/opening/index.js"], write: false,
+    define: { FILES: JSON.stringify(sent), STAGE: JSON.stringify(versioned("opening.js")), TOWN: JSON.stringify(versioned("opening/town.gz")) },
+  });
+  write(dir + "index.html", html
+    .replace("/*OPENING*/", () => text.trim().replaceAll("</script", "<\\/script"))
+    .replace("<script>/*APP*/</script>", () => `<script id="viewer" src="${versioned("viewer.js")}" async></script>`));
 }
 
 // Share the decoded walking surfaces with the street section. Embed the

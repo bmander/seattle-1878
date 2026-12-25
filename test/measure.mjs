@@ -39,7 +39,7 @@ async function shoot(folder, queries) {
         study.draw = (...how) => draw(...how);
       } });
     });
-    await page.goto(`http://127.0.0.1:${port}/?debug=1&${list[0]}`);
+    await page.goto(`http://127.0.0.1:${port}/?debug=1&intro=0&${list[0]}`);
     await page.waitForFunction(() => window.study?.viewer.later, null, { timeout: 60000, polling: 100 });
     for (const [i, query] of list.entries()) {
       if (i) await page.evaluate(([stop, year]) => {

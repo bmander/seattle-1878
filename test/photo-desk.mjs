@@ -29,7 +29,7 @@ async function open(next) {
   // The page draws while it builds. A small one leaves more time for the building.
   page = await browser.newPage({ viewport: { width: 210, height: 96 } });
   page.on("pageerror", (e) => console.log("error", e.message));
-  await page.goto(`http://127.0.0.1:3110/?debug=1&ccd=0&photo=${letter}`);
+  await page.goto(`http://127.0.0.1:3110/?debug=1&intro=0&ccd=0&photo=${letter}`);
   await page.waitForFunction(() => window.study && study.viewer.later, null, { timeout: 120000, polling: 300 });
   // The later town is built in slices. A picture before the last one lacks houses.
   await page.evaluate(() => study.viewer.later.ready.then(() => {}));
