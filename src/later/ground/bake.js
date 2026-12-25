@@ -90,7 +90,8 @@ export function bake(records, buildings) {
       // Between the streets of 1878 the trees stand in yards, and only the roadway takes them.
       line(cleared, r.line, light + (r.width ?? 4) / 2, code(start), (x, y) => !old(x, y));
       line(cleared, r.line, (r.width ?? 4) / 2 + 1, code(start), old);
-      line(roads, r.line, max(5.1, (r.width ?? 4) / 2), code(start));
+      // A track is narrower than a cell and shows from near only.
+      if (r.surface !== "path") line(roads, r.line, max(5.1, (r.width ?? 4) / 2), code(start));
     }
   }
 
