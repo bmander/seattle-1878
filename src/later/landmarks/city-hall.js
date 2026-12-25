@@ -87,16 +87,16 @@ function stairs(kit, { mid, tower }, solid, sign) {
   });
 }
 
-register("county-court-house", (raw) => raised(raw, 2.1, [-5, -23], [[-11, -18.5], [1.5, -18.5], [1.5, 2], [-11, 2]], (kit) => {
+register("county-court-house", (raw) => raised(raw, 4.8, [-5, -23], [[-11, -18.5], [1.5, -18.5], [1.5, 2], [-11, 2]], (kit) => {
   stairs(kit, house(kit, 2), false);
 }));
 
 // The state on the map of 1888: longer at the back, nothing beside it yet.
-register("county-court-house-1888", (raw) => raised(raw, 2.1, [-5, -23], [[-11, -18.5], [1.5, -18.5], [1.5, 13], [-11, 13]], (kit) => {
+register("county-court-house-1888", (raw) => raised(raw, 7.55, [-5, -23], [[-11, -18.5], [1.5, -18.5], [1.5, 13], [-11, 13]], (kit) => {
   stairs(kit, house(kit, 13), false);
 }));
 
-register("city-hall", (raw) => raised(raw, 3.3, [-5, -23], [[-11, -18.5], [16, -18], [17, 16], [-11, 13]], (kit) => {
+register("city-hall", (raw) => raised(raw, 7.55, [-5, -23], [[-11, -18.5], [16, -18], [17, 16], [-11, 13]], (kit) => {
   const low = -3.1, wood = "white";
   stairs(kit, house(kit, 13), true, "CITY HALL");
   const wall = kit.facade({ on: "clapboard", paint: "white", trim: "white", window: "cottage", corners: true, foot: "boards", lit: 0.3, every: 2.6 });
