@@ -5,6 +5,7 @@ The model of 1878 has streets that were filled, cut and planked. This is the gro
 ## Sources
 
 - The [plan of Lieutenant T. S. Phelps](https://en.wikipedia.org/wiki/Battle_of_Seattle_(1856)#/media/File:Plan_of_Seattle_1855-6.jpg), 1855 to 1856. It is not to scale. It was tied to the scene by Commercial, Mill and Main Street and by the houses that are known otherwise. North of Mill Street a place on it can be 50 m out, and more near the block house.
+- [Phelps's account of the war](https://archive.org/details/ReminiscencesOfSeattleWashingtonTerritoryAndTheU.S.Sloop-of-war), *Reminiscences of Seattle*, 1881, read in the text of the Internet Archive. The town stood on a small peninsula. A low neck of marshy ground joined it to the mainland, and a narrow channel through the bar of sand let the water of the swamp out to the bay. The south and west banks rose three to fifteen feet from the beach. In the model they rise 3 to 16. A mound "about thirty feet above the level of the bay" stood where the neck met the main. It is 26 to 28 here. Yesler made the neck firm with earth and sawdust before the war. In October 1855 there were about thirty houses. The second block house stood two hundred feet east of the hotel, as here.
 - [HistoryLink 11045](https://www.historylink.org/File/11045) on its errors: the north block house stood at Cherry Street, two blocks south of where he draws it, and the south one was built about two weeks after the battle.
 - [HistoryLink 10229](https://www.historylink.org/File/10229) on the grading of Front Street from July 1876 to May 1877: a cut of 25 feet at Spring Street, a fill of 8 feet between Marion and Madison, log cribs up to 27 feet high.
 - [HistoryLink 5208](https://www.historylink.org/File/5208) on the breastwork: 3,600 feet long, two fences five feet high and 18 inches apart with earth between them.
@@ -14,7 +15,7 @@ The model of 1878 has streets that were filled, cut and planked. This is the gro
 
 The clouds over 1856 to 1858 are borrowed from later years, as they are for every year before 1872. `seattle/tools/weather.py` does it.
 
-Phelps also wrote an account of the war in 1881. We could not open its text and know it only from others.
+The day of the battle is overcast, for Phelps writes so.
 
 ## What was made of them
 
@@ -39,6 +40,6 @@ The cut at Spring Street is less than the 25 feet of the record, for the hill be
 - The streets, yards and fences of 1878 appear one to three years after the forest around them was cut.
 - The houses. Phelps gives a small mark for each. Their size, shape and paint are guesses, and the year in which they went mostly so.
 - The course of the breastwork, about 500 m of the 1,100 m that are told. The plan has the rest on ground that we could not place.
-- The rigging, size and heading of the Decatur and the Brontes. Their anchorages are on the plan.
+- The rigging, size and heading of the Decatur and the Brontes. Their anchorages are on the plan. Until 19 January the Decatur lay on the beach at Yesler's wharf for repair. The side of the wharf is a guess.
 
 Not drawn: the camps of Curley's and Tecumseh's people, which the plan marks north of the mill and at the south end, for we found no picture of their houses there.

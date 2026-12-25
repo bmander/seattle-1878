@@ -7,8 +7,8 @@
   "ramps": [{"box": [-14, -5, -2, 5], "level": [-51.6, -53.35], "start": 1854, "end": 1866, "why": "A guess. The neck lay lower than the wharf."}],
   "breastwork": {
     "name": "Breastwork", "high": 1.52, "wide": 0.46, "start": 1856.12, "end": 1858,
-    "lines": [[[4, 84], [30, 66], [60, 46], [66, 28], [50, 12]], [[36, 0], [23, -14], [23, -112]], [[23, -119], [23, -189], [90, -189]], [[107, -187], [121, -200], [137, -216], [146, -225]]],
-    "why": "Phelps draws the line from the north block house to the shore east of the point. It was two fences five feet high and 18 inches apart, filled with earth, and was finished about three weeks after the battle. Its course is read from his plan, which is not to scale, and set a few metres behind the houses of Commercial Street. The gaps are guesses. So is the end. He gives 1,200 yards in all. The line here has about 500.",
-    "sources": ["https://www.historylink.org/File/5208", "https://en.wikipedia.org/wiki/Battle_of_Seattle_(1856)#/media/File:Plan_of_Seattle_1855-6.jpg"]
+    "lines": [[[-5, 94], [-12, 95], [-21, 96]], [[4, 84], [30, 66], [60, 46], [66, 28], [50, 12]], [[36, 0], [23, -14], [23, -112]], [[23, -119], [23, -189], [90, -189]], [[107, -187], [121, -200], [137, -216], [146, -225]]],
+    "why": "Phelps draws the line from the north block house to the shore east of the point. It was two fences five feet high and 18 inches apart, filled with earth and sawdust, begun on 1 February 1856 and finished by the 15th. From the block house it went on over the bluff to the water. Its course is read from his plan, which is not to scale, and set a few metres behind the houses of Commercial Street. The gaps are guesses. So is the end. He gives 1,200 yards in all. The line here has about 500.",
+    "sources": ["https://archive.org/details/ReminiscencesOfSeattleWashingtonTerritoryAndTheU.S.Sloop-of-war", "https://www.historylink.org/File/5208", "https://en.wikipedia.org/wiki/Battle_of_Seattle_(1856)#/media/File:Plan_of_Seattle_1855-6.jpg"]
   }
 }

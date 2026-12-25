@@ -14,7 +14,7 @@ Seattle, stands in for the lost one. Before 1872 there is no diary, and whole ye
 borrowed as they come.
 
 The file has the share of the sky under cloud in percent, eight times a day from midnight of
-January 1, 1856, Pacific standard time. 1856 to 1858 have the borrowed skies of 1868 to 1870.
+January 1, 1856, Pacific standard time. 1856 to 1858 have the borrowed skies of 1868 to 1870, but for the day of the battle.
 """
 
 from concurrent.futures import ThreadPoolExecutor
@@ -178,6 +178,9 @@ def bake():
         want = date(whole[y % len(whole)], 1, 1).toordinal() - first + yday[k] - 1
         pick[k] = seen[np.abs(seen - want).argmin()]
     cover = np.rint(100*sky[pick].reshape(n, 8, 3).mean(2)).astype(np.uint8)
+    # Phelps: the night of January 25, 1856, set in heavily overcast and misty, and the battle of
+    # the next day was fought beneath an overcast and lowering sky.
+    cover[date(1856, 1, 25).toordinal() - FIRST, 6:] = cover[date(1856, 1, 26).toordinal() - FIRST] = 100
     data = gzip.compress(cover.tobytes(), 9, mtime=0)
     (PUBLIC/"distance"/"weather.gz").write_bytes(data)
     print(f"{n} days in {len(data)//1024} KB. {(source == 1).sum()} by the diary of Olympia, {(source == 2).sum()} by that of Esquimalt, "
