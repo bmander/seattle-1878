@@ -62,6 +62,8 @@ I moved 11 m, with its lens a fifth shorter. All its points are on the row of th
 
 **Yesler’s cookhouse.** The same file has the cookhouse, the house of E. A. Clark, the low house beyond it and the store to the north, from [DE](http://127.0.0.1:3000/?photo=DE). No map has them. The place is from documents and the scale from a newspaper of 1866, as [the chapter](research/yesler-cookhouse.md) explains.
 
+**The Stimson mills in Ballard.** `python3 -m seattle.fits.fit_ballard` solves the camera of [DG](http://127.0.0.1:3000/?photo=DG) and the heights of both mills. The plan is that of the Sanborn map of 1893. The error is 7 px at 900 px wide. [The chapter](research/ballard.md) has the rest.
+
 **Commercial Street between Washington and Main.** Errors are RMS at 900 px. The last column uses cameras fitted without the building.
 
 | Site | Along the street, m | Photographs | Error, px | Cameras from neighbours, px |

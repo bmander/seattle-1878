@@ -275,11 +275,12 @@ def bake(only=None):
     axis = np.r_[-half[:0:-1], half]
     # Closer lines across the upper creek, which is no wider than one of the others.
     # Beyond the creek they lie on the surface that the other lines have there.
-    east, north = np.r_[axis, -325, 155], np.r_[axis, -870, 700]
+    # Closer lines across Salmon Bay, and closer still where the mills of Ballard stand on its shore.
+    east, north = np.r_[axis, -325, 155], np.r_[axis, -870, 700, np.arange(5840, 9201, 40), np.arange(6740, 7741, 10)]
     xs = np.unique(np.r_[east, np.arange(160, 385, 8)])
     ys = np.unique(np.r_[north, np.arange(-600, -240, 8)])
     def flat(h):
-        for j in np.flatnonzero((ys < -640) | (ys > -200)):
+        for j in np.flatnonzero(((ys < -640) | (ys > -200)) & ((ys < 6740) | (ys > 7740))):
             for i in np.flatnonzero(~np.isin(xs, east)):
                 h[j, i] = (h[j, i - 1] + h[j, i + 1]) / 2
         for j in np.flatnonzero(~np.isin(ys, north)):
