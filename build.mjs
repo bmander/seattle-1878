@@ -259,3 +259,15 @@ for (const id of Object.keys(titles)) {
 for (const site of inventory.concat(place.millPhases.early))
   for (const id of chapters(site)) if (!notes[id]) throw Error(site.id + ": no research chapter " + id);
 write(dir+"research.json",JSON.stringify(notes));
+
+// Every page gets the icon of the site, by its way up from its own folder.
+for (const file of ["favicon.ico", "touch.png"]) copy("src/brand/" + file, dir + file);
+const icon = versioned("favicon.ico"), touch = versioned("touch.png");
+for (const name of readdirSync(dir, { recursive: true })) {
+  if (!name.endsWith(".html")) continue;
+  const up = "../".repeat(name.split(/[\\/]/).length - 1), html = read(dir + name, "utf8");
+  // A page of an earlier build may still lie here with its icon.
+  if (!html.includes('rel="icon"')) {
+    write(dir + name, html.replace("<title", `<link rel="icon" href="${up}${icon}"><link rel="apple-touch-icon" href="${up}${touch}"><title`));
+  }
+}
