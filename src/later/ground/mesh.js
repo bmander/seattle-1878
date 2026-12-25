@@ -384,8 +384,9 @@ export function* steps(square, plan, note) {
       });
       const all = ring.map(([x, y]) => [(x - ox) * u + (y - oy) * v, (y - oy) * u - (x - ox) * v]);
       const [l, r] = [min(...all.map((p) => p[0])), max(...all.map((p) => p[0]))], [b, t] = [min(...all.map((p) => p[1])), max(...all.map((p) => p[1]))];
-      for (let s = l + 5; s < r - 1; s += 6.4)
-        for (let o = b + 5; o < t - 1; o += 6.4) {
+      const apart = zone.record.piles > 1 ? zone.record.piles : 6.4;
+      for (let s = l + 5; s < r - 1; s += apart)
+        for (let o = b + 5; o < t - 1; o += apart) {
           const x = ox + u * s - v * o, y = oy + v * s + u * o;
           if (mine(x, y) && within(ring, x, y)) bent(zone, x, y, start, end, "near");
         }
@@ -458,7 +459,7 @@ export function* steps(square, plan, note) {
       const foot = ground.bottom(m[0], m[1]), high = record.trestle ? zm - foot > 0.9 : zm - foot > (bed(m) === null ? 0 : 1.8);
       const place = (c, o, z) => [...across(c, o), z];
       for (const o of lines) beam(place(a, o, za - 0.06), place(b, o, zb - 0.06), 0.07, 0.13, P.rail, start, end, "mid");
-      const n = max(1, round((to - from) / 0.62));
+      const n = record.piles === false ? 0 : max(1, round((to - from) / 0.62));
       for (let i = 0; i < n; i++) {
         const s = from + ((i + 0.5) * (to - from)) / n, c = track.at(s), [x, y, u, v] = c, z = za + ((zb - za) * (i + 0.5)) / n - 0.21, w = wide / 2 + 0.52 + 0.06 * chance(x, y);
         const p = hand ? keep(c, -w) : -w, q = hand ? keep(c, w) : w;
@@ -476,6 +477,8 @@ export function* steps(square, plan, note) {
         quad(p, q, r, t, [[from, o1], [to, o1], [to, o2], [from, o2]], [mat, round(wide * 100), 0, 7], start, end);
       };
       strip(a, b, -wide / 2 - 0.55, wide / 2 + 0.55, [0.125, 0.125], M.ties);
+      // piles: false is a track between the planks of a dock, which has the piles. Its ties are flat.
+      if (record.piles === false) continue;
       if (!high) {
         const w = wide / 2 + 0.75;
         strip(a, b, -w, w, [0.19, 0.19], M.ballast);
