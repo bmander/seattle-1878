@@ -1,12 +1,12 @@
 """The camera of BF, north from Terry Avenue above Pike, from the houses in front of it.
 
-    python3 -m seattle.fits.fit_pike_terry             prints the camera and how far each corner is off
-    python3 -m seattle.fits.fit_pike_terry --write     puts it into the captions too
+    python3 -m seattle.fits.fit_pike_terry_1892             prints the camera and how far each corner is off
+    python3 -m seattle.fits.fit_pike_terry_1892 --write     puts it into the captions too
 
 Viewfinder has eight points in this picture. Two of them are read at the wrong place: the
 barn is the pavilion on Olive Street, whose gable stands over its nave and not over the
 middle of the whole building, and "cascade house 1" is the corner of an eave that stands
-a metre farther west. Here the corners of 15 buildings on the Sanborn map of 1893 are added.
+a metre farther west. Here the corners of 16 buildings on the Sanborn map of 1893 are added.
 
 Only the place across the picture is used for the corners, since the map has no heights.
 Every building may stand a little beside its place on the map, by STRAY metres for a near one
