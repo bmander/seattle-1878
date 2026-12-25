@@ -98,13 +98,14 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 | | |
 |---|---|
 | `outline` | `[x, y, x, y, …]` in the scene, instead of `at`, `size` and `turn`, for blocks that are not a rectangle. Counterclockwise. The first edge is the front |
-| `wings` | `[[u, v, w, d, storeys, roof, ridge], …]`, middle and size of each in the frame of the main block |
+| `wings` | `[[u, v, w, d, storeys, roof, ridge, wall, rise], …]`, middle and size of each in the frame of the main block, and, where a photograph gives them, the wall and the rise of its roof in metres, from the floor of the main block |
 | `porches` | `[[u, v, w, d, storeys], …]`, porches read off the map, in place of `porch` |
 | `kind` | dwelling, tenement, boarding, hotel, store, block (business block), warehouse, shed, stable, barn, mill, factory, church, school, public, hospital, depot, power, carbarn, tank, boathouse, outhouse |
 | `walls` | frame (default), brick, stone, iron, log |
 | `storeys` | halves have rooms in the roof. `basement` true for a high one |
 | `wall`, `rise` | metres of wall above the floor and of roof above the eave, when known |
 | `roof` | gable, hip, flat, mansard, lean, cross (gables on four sides), pyramid, monitor, sawtooth, barrel, cone |
+| `clip` | metres cut off the tops of the gables of the main block, where the roof slopes back |
 | `ridge` | in (gable to the front) or across. Default: along the longer side, both for the main block and for wings |
 | `floor` | elevation of the ground floor, otherwise from the ground under it |
 | `piles` | true: stands on piles over water or a gulch |
@@ -157,7 +158,7 @@ left of the line. It can have a `ledge`, a `base`, `posts` and a grey `paint` (s
 level, and returns to the old ground over the last `fade` metres inside its outline. With `felled` a level yard also takes the trees
 and stumps inside its outline. A `growth` has a
 `style`, tree or shrub, and `plants`, a list of [x, y, height]. A street with `trestle` is open
-underneath and gets a rail. A deck with `stairs` is one flight between its two levels. A `pole line` with `high` has a pole at each point of its line, as high as its number says.
+underneath and gets a rail. One with `rail`, from where to where in metres along its line, has two rails on posts there, along each edge that stands half a metre or more above the lots. A deck with `stairs` is one flight between its two levels. A `pole line` with `high` has a pole at each point of its line, as high as its number says.
 
 What grew and stood in the yards is in `data/later/ground/yards.json` and in files beside it named `yards-<part>.json`:
 

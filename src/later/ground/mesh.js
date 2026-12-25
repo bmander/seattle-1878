@@ -265,7 +265,9 @@ export function* steps(square, plan) {
       if (zone.way && zone.kind !== "cross") bank(zone, a, b, start, end);
       const out = [a, b].map(([x, y, z]) => z - plan.foot(x, y, start + 0.01));
       const [x, y] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], wet = ground.bottom(x, y) < SEA + 0.9;
-      if (zone.way?.record.trestle && zone.kind !== "cross" && min(...out) > 0.5) handrail(a, b, start, end);
+      const trestle = zone.way?.record.trestle;
+      // The rail of a trestle is seen from afar, one beside a walk only from near.
+      if ((trestle || railed(zone.way?.record, x, y)) && zone.kind !== "cross" && min(...out) > 0.5) handrail(a, b, start, end, trestle ? "mid" : "near");
       if (max(...out) < 0.4) deep = out.map((h) => max(0.12, h + 0.15));
       else if (wet || zone.piles || (zone.way?.record.piles ?? zone.way?.record.trestle)) deep = [0.42, 0.42];
       else paint = M.wall, deep = out.map((h) => max(0.12, h + 0.2));
@@ -285,12 +287,24 @@ export function* steps(square, plan) {
     }
     side(zone, a, b, deep, paint, start, end);
   }
+  // Whether a street has its rail here: `rail` is from where to where, in metres along the line.
+  function railed(record, x, y) {
+    if (!record?.rail) return false;
+    let before = 0, best = Infinity, along = 0;
+    record.line.slice(1).forEach(([c, d], i) => {
+      const [a, b] = record.line[i], l = hypot(c - a, d - b), f = max(0, min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / (l * l)));
+      const off = hypot(x - a - (c - a) * f, y - b - (d - b) * f);
+      if (off < best) best = off, along = before + f * l;
+      before += l;
+    });
+    return along >= record.rail[0] && along <= record.rail[1];
+  }
   // Two rails on posts along a street that stands clear of the ground.
-  function handrail(a, b, start, end) {
+  function handrail(a, b, start, end, from) {
     const l = hypot(b[0] - a[0], b[1] - a[1]), n = max(1, round(l / 2.4)), p = (-0.12 * (b[1] - a[1])) / l, q = (0.12 * (b[0] - a[0])) / l;
     const at = (f, h) => [a[0] + (b[0] - a[0]) * f + p, a[1] + (b[1] - a[1]) * f + q, a[2] + (b[2] - a[2]) * f + h];
-    for (const h of [0.5, 0.98]) beam(at(0, h), at(1, h), 0.05, 0.13, P.wood, start, end, "mid");
-    for (let k = 0; k < n; k++) beam(at(k / n, -0.2), at(k / n, 1), 0.1, 0.1, P.wood, start, end, "mid");
+    for (const h of [0.5, 0.98]) beam(at(0, h), at(1, h), 0.05, 0.13, P.wood, start, end, from);
+    for (let k = 0; k < n; k++) beam(at(k / n, -0.2), at(k / n, 1), 0.1, 0.1, P.wood, start, end, from);
   }
   function side(zone, a, b, deep, paint, start, end) {
     const l = hypot(b[0] - a[0], b[1] - a[1]), s = (a[0] + a[1]) * 0.7;

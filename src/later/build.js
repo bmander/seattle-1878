@@ -453,15 +453,24 @@ export class Kit {
       }
     });
   }
-  gable([u0, v0, u1, v1], z, rise, { along = "v", over = 0.35, ends = [over, over], skin = "roof/shingle", trim = "white", deep = 0.17, verge = "plain" } = {}) {
+  gable([u0, v0, u1, v1], z, rise, { along = "v", over = 0.35, ends = [over, over], skin = "roof/shingle", trim = "white", deep = 0.17, verge = "plain", clip = 0 } = {}) {
     const turn = along === "u";
     // In a frame where the ridge runs along the second axis.
     const [l, r, f, b] = turn ? [v0, v1, u0, u1] : [u0, u1, v0, v1];
     const p = turn ? (x, y, h) => [y, x, h] : (x, y, h) => [x, y, h];
     const mid = (l + r) / 2, pitch = rise / ((r - l) / 2), drop = over * pitch;
     const [s, e] = [f - ends[0], b + ends[1]];
-    this.plane([p(l - over, s, z - drop), p(l - over, e, z - drop), p(mid, e, z + rise), p(mid, s, z + rise)], skin);
-    this.plane([p(r + over, e, z - drop), p(r + over, s, z - drop), p(mid, s, z + rise), p(mid, e, z + rise)], skin);
+    // Where the top of the gable is cut back the ridge begins further in, behind a small slope as steep as the others.
+    const cut = clip / pitch, top = z + rise - clip, [s1, e1] = [s + cut, e - cut];
+    if (clip) {
+      this.plane([p(l - over, s, z - drop), p(l - over, e, z - drop), p(mid - cut, e, top), p(mid, e1, z + rise), p(mid, s1, z + rise), p(mid - cut, s, top)], skin);
+      this.plane([p(r + over, e, z - drop), p(r + over, s, z - drop), p(mid + cut, s, top), p(mid, s1, z + rise), p(mid, e1, z + rise), p(mid + cut, e, top)], skin);
+      this.plane([p(mid - cut, s, top), p(mid + cut, s, top), p(mid, s1, z + rise)], skin);
+      this.plane([p(mid + cut, e, top), p(mid - cut, e, top), p(mid, e1, z + rise)], skin);
+    } else {
+      this.plane([p(l - over, s, z - drop), p(l - over, e, z - drop), p(mid, e, z + rise), p(mid, s, z + rise)], skin);
+      this.plane([p(r + over, e, z - drop), p(r + over, s, z - drop), p(mid, s, z + rise), p(mid, e, z + rise)], skin);
+    }
     this.fine(() => {
       const t = "plain/" + trim;
       for (const x of [l - over, r + over]) {
@@ -473,14 +482,16 @@ export class Kit {
         if (!on) continue;
         const h = deep + 0.06, y2 = y + (y === s ? 0.06 : -0.06);
         for (const x of [l - over, r + over]) {
-          this.quad(p(x, y, z - drop - h), p(mid, y, z + rise - h), p(mid, y, z + rise + 0.03), p(x, y, z - drop + 0.03), t);
-          this.quad(p(x, y, z - drop - h), p(mid, y, z + rise - h), p(mid, y2, z + rise - h), p(x, y2, z - drop - h), t);
+          const m = x < mid ? mid - cut : mid + cut;
+          this.quad(p(x, y, z - drop - h), p(m, y, top - h), p(m, y, top + 0.03), p(x, y, z - drop + 0.03), t);
+          this.quad(p(x, y, z - drop - h), p(m, y, top - h), p(m, y2, top - h), p(x, y2, z - drop - h), t);
           if (verge === "fringe") this.screen(p(x + (mid - x) * 0.04, y + (y === s ? 0.01 : -0.01), z - drop - h - 0.13 + rise * 0.04), p(mid, y + (y === s ? 0.01 : -0.01), z + rise - h - 0.17), 0.2, "fringe", trim);
         }
       }
+      if (clip) for (const y of [s, e]) this.quad(p(mid - cut, y, top - deep), p(mid + cut, y, top - deep), p(mid + cut, y, top + 0.03), p(mid - cut, y, top + 0.03), t);
       // Boards along the ridge.
-      this.quad(p(mid - 0.13, s, z + rise - 0.09), p(mid - 0.13, e, z + rise - 0.09), p(mid, e, z + rise + 0.035), p(mid, s, z + rise + 0.035), "plain/weathered");
-      this.quad(p(mid + 0.13, s, z + rise - 0.09), p(mid + 0.13, e, z + rise - 0.09), p(mid, e, z + rise + 0.035), p(mid, s, z + rise + 0.035), "plain/weathered");
+      this.quad(p(mid - 0.13, s1, z + rise - 0.09), p(mid - 0.13, e1, z + rise - 0.09), p(mid, e1, z + rise + 0.035), p(mid, s1, z + rise + 0.035), "plain/weathered");
+      this.quad(p(mid + 0.13, s1, z + rise - 0.09), p(mid + 0.13, e1, z + rise - 0.09), p(mid, e1, z + rise + 0.035), p(mid, s1, z + rise + 0.035), "plain/weathered");
     });
   }
   hip([u0, v0, u1, v1], z, rise, { over = 0.35, skin = "roof/shingle", trim = "white", deep = 0.17, ridge, deck } = {}) {

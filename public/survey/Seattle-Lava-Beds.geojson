@@ -35138,7 +35138,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878 as a house of one storey with gables to the west and south. The insurance map of 1884 has a building on this ground between Fourth and Fifth, James and Jefferson. No photograph found so far shows it for certain. Those of 1880 and 1882 have trees, brush or other roofs in this direction. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Rear walls and paint.",
+    "notes": "Drawn on the bird's-eye view of 1878 as a house of one storey with gables to the west and south. The insurance map of 1884 has a building on this ground between Fourth and Fifth, James and Jefferson. Photographs of 1880 and 1882 have trees, brush or other roofs in this direction. The view that La Roche took from the court house in 1891 (CZ) shows its white gable to the south. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -35835,72 +35835,48 @@
      [
       [
        [
-        -122.32763596,
-        47.60349627
+        -122.32765742,
+        47.60348223
        ],
        [
-        -122.32771457,
-        47.60357971
+        -122.32771959,
+        47.60354822
        ],
        [
-        -122.32778075,
-        47.6035512
+        -122.32779923,
+        47.60351391
        ],
        [
-        -122.32770214,
-        47.60346776
+        -122.32773706,
+        47.60344792
        ],
        [
-        -122.32763596,
-        47.60349627
+        -122.32765742,
+        47.60348223
        ]
       ]
      ],
      [
       [
        [
-        -122.32772723,
-        47.60357458
+        -122.32771981,
+        47.60354845
        ],
        [
-        -122.32774724,
-        47.60359582
+        -122.32773839,
+        47.60356817
        ],
        [
-        -122.32778874,
-        47.60357794
+        -122.32781802,
+        47.60353386
        ],
        [
-        -122.32776873,
-        47.6035567
+        -122.32779945,
+        47.60351414
        ],
        [
-        -122.32772723,
-        47.60357458
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.32761961,
-        47.60346653
-       ],
-       [
-        -122.32764391,
-        47.60349232
-       ],
-       [
-        -122.32769326,
-        47.60347105
-       ],
-       [
-        -122.32766896,
-        47.60344526
-       ],
-       [
-        -122.32761961,
-        47.60346653
+        -122.32771981,
+        47.60354845
        ]
       ]
      ]
@@ -35913,7 +35889,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "T",
-    "notes": "A house of one and a half storeys with its long side to the west. A view of about 1880 shows its pale roof just behind the tall white gable S1323. Glover draws small additions at both ends. Evidence: place from the photograph, size from the photograph, shape from the 1878 print. Guessed: Heights. Rear walls and paint.",
+    "notes": "A house of one and a half storeys with its gable to Jefferson Street. A view of about 1880 shows its pale roof just behind the tall white gable S1323. The insurance maps of 1888 and 1893 give its plan, with a low part at the north end, and a photograph of 1891 from the court house gives its heights. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Rear walls and paint.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },

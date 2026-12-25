@@ -6,6 +6,7 @@ import * as T from "three";
 import { check, gather, modelNames, models } from "../src/later/bundle.mjs";
 import { Kit, Sink, floors, raise, shell, squares, survey } from "../src/later/town.js";
 import { KINDS, ROOFS, STYLES, WALLS, footprint, frame, plan } from "../src/later/plan.js";
+import { mass, roofAt } from "../src/later/mass.js";
 import { WINDOWS, openings, paint, surface } from "../src/later/styles.js";
 import { packYear } from "../src/later/facade.js";
 import { landmark, landmarkNames, landmarksTwice } from "../src/later/landmarks/index.js";
@@ -71,6 +72,15 @@ function closed(r, list, e, name) {
       most = Math.max(most, list.length);
       built++;
     }
+  // A house whose gables are cut back at the top, and a wing with heights of its own.
+  for (const ridge of ["in", "across"]) {
+    const r = { id: "clip-" + ridge, kind: "dwelling", at: [0, 0], size: [6, 11], storeys: 2, roof: "gable", ridge, wall: 6, rise: 2.4, clip: 0.9, wings: [[0, 7, 4, 3, 1, "gable", "in", 2.4, 1.1]], built: [1888, 1890] };
+    const { list, e } = solid(r);
+    closed(r, list, e, r.id);
+    const { main, wings: [wing] } = plan(r), roof = (v) => roofAt(mass(main), 0, v);
+    assert(Math.abs(roof(ridge === "in" ? -5.49 : 0) - (ridge === "in" ? 7.5 : 8.4)) < 0.05 && Math.abs(roof(0) - 8.4) < 1e-9);
+    assert(wing.high === 2.4 && wing.rise === 1.1);
+  }
   for (const walls of WALLS) for (const kind of ["dwelling", "block", "warehouse", "church"]) solid({ id: walls + kind, kind, walls, size: [12, 18], storeys: 2 });
   for (const style of STYLES) for (const storeys of [1, 2, 3.5, 6]) solid({ id: style + storeys, kind: "block", style, storeys, size: [20, 30], shop: ["front", "left"], party: ["right"] });
   assert(most < 700, `A plain building takes ${most} triangles`);
