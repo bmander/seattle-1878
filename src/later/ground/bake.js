@@ -186,7 +186,7 @@ export function bake(records, buildings) {
     const o = i * YARD;
     tail.writeUInt8(kind, o);
     tail.writeInt16LE(whole(x * 4), o + 2), tail.writeInt16LE(whole(y * 4), o + 4);
-    tail.writeInt16LE(whole(kind < 2 || kind > 9 ? a * 100 : a * 4), o + 6), tail.writeInt16LE(whole(b * 4), o + 8);
+    tail.writeInt16LE(whole(kind < 2 || kind > 9 ? a * 100 : a * 4), o + 6), tail.writeInt16LE(whole(kind > 12 ? b * 100 : b * 4), o + 8);
     tail.writeUInt16LE(max(0, min(65534, round((start - FIRST) * 200))), o + 10);
     tail.writeUInt16LE(end === Infinity ? 65535 : max(0, min(65534, round((end - FIRST) * 200))), o + 12);
   });
