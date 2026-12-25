@@ -51,7 +51,7 @@ const $ = (id) => document.getElementById(id),
   touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let opening, comparison, behind, cameras, flight, inspector, wind, sounds, settings, railway, tramway, sawmill, house, wagon, powerhouse, exchange, face, years, hours;
+let opening, comparison, behind, cameras, flight, inspector, wind, sounds, settings, railway, tramway, sawmill, house, wagon, powerhouse, exchange, hotel, face, years, hours;
 let viewer,
   driver,
   later,
@@ -140,7 +140,7 @@ function visit(key) {
 function updateUI() {
   const { way, name } = nearestCorner(pose, when.now, later?.crossings), corner = document.createElement("b");
   corner.textContent = name;
-  document.querySelector("h1").textContent = powerhouse?.within ? "The Power House" : exchange?.within ? "The Telephone Exchange" : region(pose, terrain, when.now);
+  document.querySelector("h1").textContent = powerhouse?.within ? "The Power House" : exchange?.within ? "The Telephone Exchange" : hotel?.within ? "The Hotel Denny" : region(pose, terrain, when.now);
   $("corner").replaceChildren(`${way} `, corner);
 }
 // The words for a place, such as "Near Mill and Commercial".
@@ -322,7 +322,7 @@ function survey() {
   if (!terrains.has(phase)) {
     const town = extend(viewer.terrain, city, phase);
     const grown = later?.extend?.(town) ?? town;
-    terrains.set(phase, [powerhouse, exchange].reduce((town, house) => house?.extend(town) ?? town, grown));
+    terrains.set(phase, [powerhouse, exchange, hotel].reduce((town, house) => house?.extend(town) ?? town, grown));
   }
   terrain = terrains.get(phase);
 }
@@ -426,6 +426,7 @@ function frame(now) {
   if (wagon.step(dt)) invalidate();
   if (powerhouse?.step(dt, now)) invalidate();
   if (exchange?.step(dt, now)) invalidate();
+  if (hotel?.step(dt, now)) invalidate();
   if (!travelling && turn) {
     rotate(pose.yaw + (turn * dt * 1.7) / pose.zoom, pose.pitch);
   }
@@ -445,7 +446,7 @@ function frame(now) {
 
     if (!$("cache").hidden) monitor(streamer, pose, invalidate);
     wind(dt, !!pose.photo || evening(when.now), when.now);
-    const live = viewer.live = aboard() || sawmill.lively || house.lively || wagon.lively || powerhouse?.lively || exchange?.lively;
+    const live = viewer.live = aboard() || sawmill.lively || house.lively || wagon.lively || powerhouse?.lively || exchange?.lively || hotel?.lively;
     const fast =
       !!flight || streamer.stats.waiting > 0 && (!live || viewer.software) ||
       (!pose.photo && pose.zoom !== zoomTarget) ||
@@ -903,6 +904,7 @@ async function init() {
       wagon,
       get powerhouse(){return powerhouse},
       get exchange(){return exchange},
+      get hotel(){return hotel},
       get terrain(){return terrain},
       pose,
       stand,
@@ -923,7 +925,7 @@ async function init() {
 async function grow() {
   if (!LATER) return;
   const [earth, houses, fleets, cars, tracks] = await Promise.all([import("./later/ground.js"), import("./later/index.js"), import("./later/fleet/index.js"), import("./streetcars/town.js"), import("./streetcars/route.js")]);
-  const { riding } = await import("./streetcars/riding.js"), { tending } = await import("./power/tending.js"), { operating } = await import("./exchange/operating.js"), old = terrain;
+  const { riding } = await import("./streetcars/riding.js"), { tending } = await import("./power/tending.js"), { operating } = await import("./exchange/operating.js"), { visiting } = await import("./hotel/visiting.js"), old = terrain;
   const ground = await earth.createGround({ viewer, city, terrain, when, invalidate });
   const town = await houses.createLater({ viewer, city, terrain, when, invalidate, under: (x, y, year) => ground.top(x, y, year)?.z });
   const fleet = await fleets.createFleet({ viewer, when, invalidate, height: (x, y) => ground.top(x, y)?.z ?? terrain.height(x, y) });
@@ -931,6 +933,7 @@ async function grow() {
   if (lines) tramway = riding({ ...driver, records: lines, fleet, height: tracks.bedOf(ground.plan, (x, y) => old.height(x, y)) });
   powerhouse = tending(driver);
   exchange = operating(driver);
+  hotel = visiting(driver);
   later = viewer.later = earth.join(ground, town, fleet);
   footing = earth.footing;
   terrains.clear();
@@ -943,8 +946,8 @@ async function grow() {
   map?.grown();
   // A link to a car waits for its rails.
   if (tramway && params.has("car") && !params.has("photo") && !aboard() && !sawmill.aboard) tramway.show(params.get("car"));
-  // So does a link to a place in the power house or to the switchboard, which came after the walk.
-  for (const house of [powerhouse, exchange]) if (house.has(params.get("station")) && !params.has("photo") && !aboard()) house.show(params.get("station"));
+  // So does a link to a place in the power house, the switchboard or the hotel, which came after the walk.
+  for (const house of [powerhouse, exchange, hotel]) if (house.has(params.get("station")) && !params.has("photo") && !aboard()) house.show(params.get("station"));
   invalidate();
   // A link to a photograph can name a later building, whose outline has to wait for its walls.
   const site = params.has("photo") && town.site(params.get("outline"));

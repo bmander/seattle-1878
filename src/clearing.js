@@ -37,6 +37,12 @@ export function trenched(x, y, z, deep = 5, year = clearing.today.value) {
   const day = year - TRENCH.first;
   return dug.heights[k + 1] > 0 && day >= dug.days[k] && day < dug.days[k + 1] && z > dug.heights[k] - 0.15 && z < dug.heights[k] + deep;
 }
+// The year in which the old ground at a place is dug away, half a metre deep or more.
+export function dugFrom(x, y, z) {
+  const i = Math.round((x - TRENCH.x) / TRENCH.cell - 0.5), j = Math.round((y - TRENCH.y) / TRENCH.cell - 0.5), k = 2 * (j * TRENCH.wide + i);
+  if (!dug || i < 0 || j < 0 || i >= TRENCH.wide || j >= TRENCH.high) return Infinity;
+  return dug.heights[k + 1] > 0 && z > dug.heights[k] + 0.5 && z < dug.heights[k] + DEEP ? TRENCH.first + dug.days[k] : Infinity;
+}
 // The first year in which a street is dug through a flat panel with four corners in the
 // scene. The ditch below cuts a slit into it from that day.
 export function trenchedFrom(corners) {
