@@ -827,7 +827,6 @@ def build(t,frame,register,barrier,cp,g):
   angle=rng.uniform(0,pi)
   lod(U,V,1)
   # The beach is shorter than when this scatter was drawn. Skip what lay beyond.
-  put=pole if terrain(U,V)>Z-.05 else lambda *_:None
   if Z<-53.48:
    if j%4==0:
     length=rng.uniform(.47,4.1)

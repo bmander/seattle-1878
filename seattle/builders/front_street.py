@@ -14,7 +14,7 @@ from random import Random
 from seattle.builders.block28 import canopy, display
 from seattle.kit import kinds
 from seattle.builders.middle_distance import tree
-from seattle.builders.residences import Front, shell, E, N, W
+from seattle.builders.residences import Front, shell, E, W
 
 # Plank walk of the east side: y, west edge, east edge, top. A and G agree on
 # the edges within half a metre, and S gives the height from Marion south.

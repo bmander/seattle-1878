@@ -1,7 +1,7 @@
 """Ground elevations from grades.json, and the two shapes the modules share.
 
 grades.json explains its units, positions and notes. The town's surface is
-assembled in profile() in town.py, which applies the pieces in order.
+assembled in profile() in ground.py, which applies the pieces in order.
 """
 import json
 from seattle.paths import DATA

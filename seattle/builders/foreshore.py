@@ -223,7 +223,7 @@ def deckhouse(t, x, y, turn):
     t.chunk()
     deck = -51.85
     # Its west side runs from column 670 to 716 of the scan, rows 320 to 334.
-    l, r, s, w = -5.4, 7.2, 1.7, 3.6
+    l, r, w = -5.4, 7.2, 3.6
     u, m = (l+r)/2, r-l
     t.box(2, x+u, y+.3, deck, m, w, 2.35)
     t.box(24, x+u, y+.3, deck+2.35, m+.7, w+.7, .13)

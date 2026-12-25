@@ -12,7 +12,7 @@ the ground does along each wall and adds what a builder would have:
 None of it is measured. The place, the size and the roof stay as recorded.
 """
 from functools import lru_cache
-from math import ceil, cos, hypot, pi, radians, sin
+from math import ceil, cos, hypot, pi, sin
 
 import numpy as np
 from seattle.paths import DATA
@@ -168,7 +168,7 @@ def way_back(made, sill, frame, ground, free):
     """A house on piles whose front looks out over the water has a second door in
     the wall toward the shore, with a landing and steps down to the beach. Its
     floor is higher than the wharves, and nothing else leads up to it."""
-    (l, r), (a, b) = made['body']['x'], made['body']['y']
+    (l, r), (_, b) = made['body']['x'], made['body']['y']
     sash = made.get('back sash 1', {}).get('at', [])
     m = min(sash, key=lambda x: abs(x-(r-l)/2)) if sash else (r-l)/2
     on, edge = [r, b, 180], -1.6

@@ -85,7 +85,7 @@ def tree(t, x, y, h, variant, spread, conifer=False, ground=None):
 
 
 def build(t, house, cap):
-    N, W = pi, -pi / 2
+    W = -pi / 2
     B = t.box
     rng = Random(7719)
     U = rng.uniform
