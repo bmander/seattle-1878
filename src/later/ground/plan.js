@@ -182,7 +182,7 @@ export function* planning(records, ground) {
   // Uneven land whose heights are known at a number of spots. A smooth surface goes
   // through them, and over the last metres inside the outline it returns to the old ground.
   function relief(record, flat) {
-    const { body } = flat[0], { ring } = body, outer = box(ring.flatMap(([x, y]) => [x, y, 0])), fade = record.fade ?? 10, step = 2.5;
+    const { body } = flat[0], { ring } = body, outer = box(ring.flatMap(([x, y]) => [x, y, 0])), fade = record.fade ?? 10, step = record.step ?? 2.5;
     const surface = through(record.spots), known = new Map();
     const node = (i, j) => {
       const key = i * 100003 + j;
@@ -436,7 +436,7 @@ export function* planning(records, ground) {
       way.reach.push({ step, far: far.map((_, k) => max(...far.slice(max(0, k - 4), k + 5))) });
     }
     const z = (x, y) => min((soil(x, y, way.start) ?? Infinity) + LIFT.dirt, bankAt(x, y, way.start));
-    const body = { record: way.record, start: way.start, end: way.end, kind: "bank", mat: M.gravel, rank: RANK.yard + serial++, piles: false, z, bank: { x: [], y: [] } };
+    const body = { record: way.record, start: way.start, end: way.end, kind: "bank", mat: M.gravel, rank: RANK.yard + serial++, piles: false, z, bank: { x: [], y: [], step: way.record.step } };
     for (const hand of [0, 1]) for (let i = 0; i < way.dirs.length; i++) {
       const long = way.arc[i + 1] - way.arc[i], n = max(1, Math.round(long / 4)), sign = hand ? -1 : 1, dir = way.dirs[i], origin = way.points[i];
       const at = (k, room) => {
