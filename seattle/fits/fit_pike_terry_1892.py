@@ -6,7 +6,9 @@
 Viewfinder has eight points in this picture. Two of them are read at the wrong place: the
 barn is the pavilion on Olive Street, whose gable stands over its nave and not over the
 middle of the whole building, and "cascade house 1" is the corner of an eave that stands
-a metre farther west. Here the corners of 16 buildings on the Sanborn map of 1893 are added.
+a metre farther west. Here the corners of 24 buildings on the Sanborn map of 1893 are added. Eight
+of them stand 450 to 740 m away. Without those the lens came out at 34.3 degrees, and the houses beyond
+Howell stood up to 3 m left of the map in the west and 7 m right of it in the east.
 
 Only the place across the picture is used for the corners, since the map has no heights.
 Every building may stand a little beside its place on the map, by STRAY metres for a near one
@@ -16,7 +18,8 @@ narrower in the picture than on the map, so only its west side counts.
 The heights rest on three streets on posts whose crossings have a printed height, Olive at
 129 and 127 feet and Howell at 126 and 125, and on the water of Lake Union.
 
-Corners in HELD do not enter the fit. Photograph CT looks at the same houses from the
+Corners in HELD do not enter the fit, nor do the houses in OTHERS, for which only the distance from
+the map is printed. Photograph CT looks at the same houses from the
 Hotel Denny, and four points of it are a second check: the last table has where the lines of
 sight of BF and CT pass each other.
 """
@@ -69,10 +72,49 @@ CORNERS = [
     ('German church', 'south west', 800.8, 840.8, -13, 595.5),
     ('German church', 'south east', 816, 842, -13, 645),
     ('Pontius mansion', 'turret', 818.5, 911, 0, 591),
+    # The middle distance. West, front and east are the ends in the picture and the corner between.
+    ('1819 Eleventh', 'west', 631.1, 719.4, -12, 22),
+    ('1819 Eleventh', 'front', 632.9, 713.2, -12, 33),
+    ('1819 Eleventh', 'east', 641.1, 715.6, -12, 75),
+    ('White house on Howell', 'west', 678.8, 694.9, -12, 282),
+    ('White house on Howell', 'front', 680.5, 688.6, -12, 298),
+    ('White house on Howell', 'east', 690.6, 691.5, -12, 350),
+    ('Gable behind it', 'west', 694.5, 782.9, -12, 263),
+    ('Gable behind it', 'front', 697.7, 772.9, -12, 283),
+    ('Gable behind it', 'east', 702.9, 774.5, -12, 305),
+    ('Long hip on Twelfth', 'west', 724.5, 747.7, -12, 435),
+    ('Long hip on Twelfth', 'front', 726.2, 741.5, -12, 455),
+    ('Long hip on Twelfth', 'east', 738.7, 745.1, -12, 493),
+    ('Dark house on Minor', 'west', 804.2, 716.4, -12, 818),
+    ('Dark house on Minor', 'front', 806.3, 709.2, -12, 842),
+    ('Dark house on Minor', 'east', 810.6, 710.4, -12, 853),
+    ('Dwellings, Howard and Depot', 'west', 909.9, 853.9, -12, 953),
+    ('1016 Howell', 'front', 637.5, 659.1, -12, 98),
+    ('1016 Howell', 'east', 644.2, 661.0, -12, 135),
+    ('White cottage east of Minor', 'west', 792.7, 654.6, -12, 890),
+    ('White cottage east of Minor', 'front', 792.8, 650.1, -12, 895),
+    ('White cottage east of Minor', 'east', 802.3, 650.2, -12, 940),
+]
+# Houses of the middle distance outside the fit.
+OTHERS = [
+    ('1825 Eleventh', 'east', 639.1, 744.3, -12, 51),
+    ('Gable beside the white house', 'west', 677.7, 705.0, -12, 266),
+    ('Second gable behind it', 'front', 707.1, 775.7, -12, 318),
+    ('Second gable behind it', 'east', 711.4, 777.0, -12, 337),
+    ('Dark house with two gables', 'west', 814.4, 722.4, -12, 860),
+    ('Dark house with two gables', 'front', 817.8, 710.8, -12, 886),
+    ('Dark house with two gables', 'east', 824.0, 712.6, -12, 904),
+    ('1830 Thirteenth', 'west', 854.0, 804.0, -12, 850),
+    ('1830 Thirteenth', 'front', 855.5, 798.8, -12, 866),
+    ('1830 Thirteenth', 'east', 867.0, 802.2, -12, 892),
+    ('Stores, 2108 Depot', 'west', 915.3, 829.0, -12, 1009),
+    ('Stores, 2108 Depot', 'east', 933.3, 831.4, -12, 1062),
+    ('1014 Howell', 'east', 633.4, 659.0, -12, 79),
 ]
 HELD = {('1504 Terry', 'south east'), ('1006 Pike', 'bay, south east'), ('1012 Pike', 'north west'), ('1011 Pike', 'wing, north west'), ('1521 Boren', 'wing, south west'),
         ('1022 Pine', 'south east'), ('1012 Pine', 'south west'), ('Pavilion', 'north west'), ('1010 Howell', 'north west'), ('1200 Howell', 'north west'), ('German church', 'south east')}
-FARTHER = {'Pavilion', '1010 Howell', '1108 Howell', '1112 Howell', '1809 Minor', '1200 Howell', 'German church', 'Pontius mansion'}
+FARTHER = {'Pavilion', '1010 Howell', '1108 Howell', '1112 Howell', '1809 Minor', '1200 Howell', 'German church', 'Pontius mansion',
+           '1819 Eleventh', 'White house on Howell', 'Gable behind it', 'Long hip on Twelfth', 'Dark house on Minor', 'Dwellings, Howard and Depot', '1016 Howell', 'White cottage east of Minor'}
 STRAY, FAR, ACROSS = .35, 2.2, .7
 # The south edge of a deck: north, height at one east and at another, and where it is in the scan.
 # The heights are those printed at the crossings.
@@ -83,6 +125,7 @@ DECKS = [
     ('Howell at 580', [(675, 643, -16.6), (767, 673, -16.9)], 580, 441.5),
 ]
 LEVEL = .5
+LENS = 2480  # pixels, for the metres of OTHERS only
 # Points of Viewfinder: how much each counts across and up, or None for one read at the wrong place.
 SURVEY = {'SLU tenement': (.25, .4), 'crocket point': (.25, 1), 'cascade double house south': (0, .3), 'cascade hill bottom house': (0, .3), 'hillside house': (0, .3), 'cascade storefront': (0, .3)}
 # The same points in CT.
@@ -148,6 +191,12 @@ def main(write):
         print(f'{name}: middle {np.median(abs(some)):.1f}, rms {np.sqrt(np.mean(some**2)):.1f} px, worst {abs(some).max():.1f}')
     for h, d in moves.items():
         print(f'{h:20} {d[0]:5.1f} east {d[1]:5.1f} north of the map')
+    far = {}
+    for h, _, x, y, z, u in OTHERS:
+        seen = project(pose(p), np.array(q['size'], float), np.array([[x, y, z]]))[0, 0]
+        far.setdefault(h, []).append((u-seen)*np.hypot(x-p[0], y-p[1])/LENS)
+    for h, d in far.items():
+        print(f'{h:32}{np.median(d):5.1f} m right of the map, not in the fit')
     for (name, *_), miss in zip(DECKS, decks):
         print(f'{name:36}{miss:7.1f} px')
     now = pose(p)
