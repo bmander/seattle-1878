@@ -761,6 +761,10 @@ void main(){
   if(leaf)to=normalize(beamWay*.8+vec3(0.,.6,0.)+to*.4);
   col=max(vec3(0.),col-glow);
   if(ground||(k>=48&&k<=51)||k==62||k==63)col=dried(col);
+  if(lying>0.){
+   if(leaf)col=mix(col,SNOW*.6,.6*lying*smoothstep(.45,.8,grit));
+   else if(k!=49&&k!=54&&k!=55)col=snowed(col,vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y));
+  }
   col=held(col*hourOn(to,sunlit))+glow*lampLight+glass*sunlit;
  }
  // On foot the farther town stands in the mist of the relief and the bay behind it.
@@ -794,7 +798,7 @@ void main(){
 
  col=mix(col,hazeNear,.18*fog);
  col=mix(col,hazeFar,.86*smoothstep(175.,1070.,depth));
- vec3 shown=1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055;
+ vec3 shown=murked(1.055*pow(max(vec3(.0005),col),vec3(1./2.4))-.055,depth);
  shown=mix(shown,distant,far);
  // The bank below Front runs on into the relief north of y 304. Let its cover
  // change over sixty metres, in patches, and not along a line.
