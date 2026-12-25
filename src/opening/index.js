@@ -38,7 +38,7 @@ function year() {
 
 // The files of the walk with their sizes. The bar goes by bytes.
 function downloads(until, tell) {
-  const files = FILES.filter(([, , from, street]) => until >= from && !(street && linked)), whole = files.reduce((sum, [, size]) => sum + size, 0), held = new Map(), got = new Map();
+  const files = FILES.filter(([, , from, street, to]) => until >= from && !(until >= to) && !(street && linked)), whole = files.reduce((sum, [, size]) => sum + size, 0), held = new Map(), got = new Map();
   const note = (url, bytes) => {
     got.set(url, bytes);
     tell([...got.values()].reduce((sum, v) => sum + v, 0) / whole);
@@ -62,12 +62,18 @@ function downloads(until, tell) {
     note(url, size);
     return all;
   }
+  function ahead(url, size, how) {
+    const link = Object.assign(document.createElement("link"), { href: url, ...how });
+    link.onload = () => note(url, size);
+    document.head.append(link);
+  }
   for (const [url, size] of files) {
     if (url.startsWith("viewer.js")) document.addEventListener("load", (e) => e.target.id === "viewer" && note(url, size), true); // Its element comes later.
-    else if (url.endsWith(".jpg")) {
-      const link = Object.assign(document.createElement("link"), { rel: "preload", as: "image", href: url, crossOrigin: "anonymous" });
-      link.onload = () => note(url, size);
-      document.head.append(link);
+    else if (url.endsWith(".jpg")) ahead(url, size, { rel: "preload", as: "image", crossOrigin: "anonymous" });
+    else if (url.endsWith(".js")) {
+      // The rest of the viewer. An older browser keeps the file until the walk asks for it.
+      if (document.createElement("link").relList.supports("modulepreload")) ahead(url, size, { rel: "modulepreload" });
+      else fetched(url, size).catch(() => {});
     } else {
       const file = fetched(url, size);
       // The walk asks for it again and finds out for itself.
