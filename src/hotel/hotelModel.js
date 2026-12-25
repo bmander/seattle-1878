@@ -6,22 +6,17 @@ import { dining, light, lobby } from "./hotelPaint.js";
 import { buildDesk, buildRooms } from "./hotelRooms.js";
 import { buildStairs } from "./hotelStairs.js";
 import { buildThings } from "./hotelThings.js";
+import { shading, standing } from "../machinery/interior.js";
 import { glowMaterial } from "../machinery/workshop.js";
-import { advance } from "../spare.js";
 // The lobby of the Hotel Denny and the dining hall behind it, put together part by part when
-// somebody comes near. The way of power/powerModel.js.
+// somebody comes near.
 export const builders = [
   ["rooms", buildRooms, lobby], ["desk", buildDesk, lobby], ["stairs", buildStairs, lobby], ["things", buildThings, lobby],
   ["hall", buildHall, dining], ["mantels", buildMantels, dining], ["roof", buildRoof, dining],
 ];
 
 export function hotelModel(scene) {
-  const group = new T.Group(), [x, y] = outside(0, 0), parts = {};
-  group.name = "Hotel Denny";
-  group.position.set(x, FLOOR, -y);
-  group.rotation.y = angle;
-  group.updateMatrixWorld(true);
-  scene.add(group);
+  const group = standing(scene, "Hotel Denny", outside(0, 0), FLOOR, angle), parts = {};
   const flame = glowMaterial([1, 0.36, 0.07], 2.4);
   flame.transparent = true;
   flame.depthWrite = false;
@@ -32,7 +27,8 @@ export function hotelModel(scene) {
   const kits = [lobby, dining].map((paint) => {
     const uniforms = paint.uniforms(), metal = paint.material(uniforms), own = new T.Group();
     group.add(own);
-    return { paint, metal, flame, uniforms, group: own, glass: paint.material(uniforms, true), shading: null, add(shop, name) { const mesh = shop.mesh(metal, name); own.add(mesh); return mesh; } };
+    const shade = shading(uniforms, () => paint.castShade(own, uniforms.shades.value, new Set()));
+    return { paint, metal, flame, uniforms, group: own, glass: paint.material(uniforms, true), shade, add(shop, name) { const mesh = shop.mesh(metal, name); own.add(mesh); return mesh; } };
   });
   let built = 0;
   return {
@@ -46,19 +42,10 @@ export function hotelModel(scene) {
       group.updateMatrixWorld(true);
       return true;
     },
-    // The shadows are worked out bit by bit, then they fall into place.
+    // One room after the other.
     shade(ms, dt) {
       if (built < builders.length) return false;
-      const kit = kits.find((kit) => kit.uniforms.shaded.value < 1);
-      if (!kit) return false;
-      const { shaded, shades } = kit.uniforms;
-      if (kit.shading === true) {
-        shaded.value = Math.min(1, shaded.value + dt * 1.2);
-        return true;
-      }
-      kit.shading ??= kit.paint.castShade(kit.group, shades.value, new Set());
-      if (advance(kit.shading, performance.now() + ms).done) kit.shading = true;
-      return false;
+      return kits.find((kit) => kit.uniforms.shaded.value < 1)?.shade(ms, dt) ?? false;
     },
     show(time) {
       for (const { uniforms } of kits) light(uniforms, group.matrixWorld, time);
