@@ -1,13 +1,12 @@
 import { Quaternion, Vector3 } from "three";
-import { dial } from "../engines/engineSound.js";
+import { PlacedVoice, airTop, loader } from "../machinery/placedVoice.js";
 import { clamp } from "../maths.js";
 import { outputs, quiet } from "./houseVoice.js";
 // Places the voice of the wagon and of the carpenters around the listener: one worklet with
 // four outputs, as src/streetcars/electricSound.js has for a car.
-const { abs, max, min, sqrt } = Math;
+const { abs, max, sqrt } = Math;
 const FAR = 230; // metres from which one hears a hammer
 const PATIENCE = 4; // seconds of quiet before the voice is let go
-const RATE = 1 / 60;
 
 // In the order of the outputs of the voice. ref is the distance in metres where a sound
 // begins to fall.
@@ -42,95 +41,38 @@ export class Carpenters {
 export const clatter = (n) => Array.from({ length: n }, (_, i) => ["board", 0.8 * (0.7 + 0.3 * abs(Math.sin(i * 2.4))), i * 0.17 + 0.05 * Math.sin(i * 5), i]);
 
 const at = new Vector3(), inverse = new Quaternion();
-class Voice {
+class Voice extends PlacedVoice {
   constructor({ ctx, mix }) {
-    this.ctx = ctx;
-    this.node = new AudioWorkletNode(ctx, "house-voice", { numberOfInputs: 0, numberOfOutputs: outputs.length, outputChannelCount: outputs.map(() => 1), processorOptions: { seed: 18780604 } });
-    this.out = ctx.createGain();
-    this.out.gain.value = 0;
-    this.out.gain.setTargetAtTime(1, ctx.currentTime, 0.12);
-    this.out.connect(mix);
-    this.chains = outlets.map((outlet, i) => {
-      const air = ctx.createBiquadFilter(), gain = ctx.createGain(), pan = ctx.createPanner();
-      air.type = "lowpass";
-      air.Q.value = -3;
-      gain.gain.value = 0;
-      pan.panningModel = "HRTF";
-      pan.rolloffFactor = 0;
-      this.node.connect(air, i).connect(gain).connect(pan).connect(this.out);
-      return { outlet, pan, air: dial(air.frequency), gain: dial(gain.gain), x: dial(pan.positionX), y: dial(pan.positionY), z: dial(pan.positionZ) };
-    });
-    this.wait = this.away = 0;
-    this.sent = null;
+    super(ctx, "house-voice", outputs.length, { seed: 18780604 });
+    this.open(mix, outlets);
+    for (const { level } of this.chains) level.gain.value = 0;
   }
   place(places, camera) {
     const { ctx } = this, now = ctx.currentTime;
     inverse.copy(camera.quaternion).invert();
-    this.chains.forEach(({ outlet, air, gain, x, y, z }, i) => {
+    this.chains.forEach(({ outlet, air, gain, aim }, i) => {
       const spot = places[outputs[i]];
       if (!spot) return void gain(0, now, 0.1);
       at.copy(spot).sub(camera.position);
-      const far = at.length(), close = clamp(1 - far / 0.7);
-      air(min(ctx.sampleRate * 0.45, 3490 / sqrt(max(0.001, far / 1000))), now, 0.04);
+      const far = at.length();
+      air(airTop(ctx, far), now, 0.04);
       gain(outlet.level / sqrt(1 + (far / outlet.ref) ** 2), now, 0.04);
-      at.applyQuaternion(inverse);
-      at.z -= 0.8 * close;
-      at.normalize();
-      x(at.x, now, 0.04);
-      y(at.y, now, 0.04);
-      z(at.z, now, 0.04);
+      aim(at, inverse, clamp(1 - far / 0.7), now, 0.04);
     });
   }
-  tell(state, dt) {
-    this.wait -= dt;
-    if (this.wait > 1e-3) return;
-    this.wait = max(0, this.wait) + RATE;
-    if (this.sent && Object.keys(state).every((key) => abs(state[key] - this.sent[key]) <= 0.003)) return;
-    this.sent = { ...state };
-    this.node.port.postMessage({ set: this.sent });
-  }
-  end() {
-    const { ctx, out, node, chains } = this;
-    out.gain.cancelScheduledValues(ctx.currentTime);
-    out.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
-    setTimeout(() => {
-      node.port.postMessage({ end: true });
-      node.disconnect();
-      for (const { pan } of chains) pan.disconnect();
-      out.disconnect();
-    }, 1200);
-  }
+  tell(state, dt) { if (this.due(dt)) this.send(state); }
 }
 
 // getField gives { ctx, mix, camera }, or null while nothing can be heard.
 export function houseSounds(getField = () => null) {
-  const modules = new WeakMap(), state = quiet(), crew = new Carpenters();
+  const { ready, start } = loader("house-voice.js", "Sounds of the house", "The voice of the house");
+  const state = quiet(), crew = new Carpenters();
   // Where each output is now, in the axes of the scene. Null for one that was never there.
   const places = Object.fromEntries(outputs.map((name) => [name, null]));
   let voice = null, waiting = [], clock = 0, told = 0, last = 0;
-  function ready(ctx) {
-    if (!modules.has(ctx)) {
-      modules.set(ctx, false);
-      const fail = (error) => console.warn("Sounds of the house unavailable", error);
-      if (!ctx.audioWorklet || typeof AudioWorkletNode === "undefined") fail("No AudioWorklet");
-      else ctx.audioWorklet.addModule("house-voice.js").then(() => modules.set(ctx, true), fail);
-    }
-    return modules.get(ctx);
-  }
-  function start(field) {
-    try {
-      voice = new Voice(field);
-      voice.node.onprocessorerror = () => {
-        console.warn("The voice of the house failed");
-        modules.set(field.ctx, false);
-        voice?.end();
-        voice = null;
-      };
-    } catch (error) {
-      console.warn("Sounds of the house unavailable", error);
-      modules.set(field.ctx, false);
-      voice = null;
-    }
+  function release() {
+    voice?.end();
+    voice = null;
   }
   return {
     state,
@@ -149,10 +91,10 @@ export function houseSounds(getField = () => null) {
       told = now;
       const near = outputs.some((name) => places[name] && places[name].distanceTo(camera.position) < FAR), busy = list.length || state.speed || state.breath > 0.02 || clock - last < 3;
       // The worklet is fetched when there is a wagon or a house to hear.
-      if (!voice && near && ready(ctx) && busy) start(field);
+      if (!voice && near && ready(ctx) && busy) voice = start(ctx, () => new Voice(field), release);
       if (!voice) return;
       voice.away = near && busy ? 0 : voice.away + gone;
-      if (voice.away > PATIENCE || !near) { voice.end(); voice = null; return; }
+      if (voice.away > PATIENCE || !near) return release();
       voice.place(places, camera);
       voice.tell(state, gone);
       if (list.length) voice.node.port.postMessage({ strike: list });

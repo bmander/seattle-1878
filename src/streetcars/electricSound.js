@@ -1,16 +1,15 @@
 import { Quaternion, Vector3 } from "three";
-import { dial } from "../engines/engineSound.js";
+import { PlacedVoice, airTop, loader, pause, voicesByKey } from "../machinery/placedVoice.js";
 import { clamp } from "../maths.js";
 import { build } from "./electric.js";
 import { quiet } from "./electricVoice.js";
 // Places the voices of the electric cars in the street, as src/engines/engineSound.js
 // does for the locomotives. Each car near enough to hear is one worklet with four
 // outputs, and each output has its own place on the car.
-const { abs, exp, floor, max, min, sqrt } = Math;
+const { exp, floor, min } = Math;
 const MOST = 3; // voices at once
 const NEAR = 40, FAR = 260; // metres, for a car at rest and for one that runs
 const PATIENCE = 3; // seconds before a distant voice is let go
-const RATE = 1 / 60;
 
 // In the order of the outputs of the voice. ref is the distance in metres where a sound
 // begins to fall, and fall its power of distance. inside is the share that comes to
@@ -83,115 +82,39 @@ export function clicks({ ctl }, was) {
 
 const at = new Vector3(), inverse = new Quaternion();
 
-class Voice {
+class Voice extends PlacedVoice {
   constructor({ ctx, mix }, car) {
-    this.ctx = ctx;
-    this.node = new AudioWorkletNode(ctx, "electric-voice", {
-      numberOfInputs: 0, numberOfOutputs: 4, outputChannelCount: [1, 1, 1, 1], processorOptions: fit(car.spec),
-    });
-    this.out = ctx.createGain();
-    this.out.gain.value = 0;
-    this.out.gain.setTargetAtTime(1, ctx.currentTime, 0.12);
-    this.out.connect(mix);
-    this.chains = outlets.map((outlet, i) => {
-      const air = ctx.createBiquadFilter(), gain = ctx.createGain(), pan = ctx.createPanner();
-      air.type = "lowpass";
-      air.Q.value = -3;
-      pan.panningModel = "HRTF";
-      pan.rolloffFactor = 0;
-      this.node.connect(air, i).connect(gain).connect(pan).connect(this.out);
-      return { outlet, pan, air: dial(air.frequency), gain: dial(gain.gain), x: dial(pan.positionX), y: dial(pan.positionY), z: dial(pan.positionZ) };
-    });
+    super(ctx, "electric-voice", outlets.length, fit(car.spec));
+    this.open(mix, outlets);
     this.state = quiet();
-    this.sent = null;
+    this.paused = pause();
     this.was = {};
-    this.wait = this.away = this.still = 0;
     this.inside = car.aboard ? 1 : 0;
   }
   place({ model, aboard }, camera, dt) {
     const { ctx } = this, now = ctx.currentTime, { matrixWorld } = model.bodies[0];
     this.inside += ((aboard ? 1 : 0) - this.inside) * (1 - exp(-dt * 5));
     const { inside } = this;
-    for (const { outlet, air, gain, x, y, z } of this.chains) {
+    for (const { outlet, air, gain, aim } of this.chains) {
       at.copy(model.places[outlet.place]).applyMatrix4(matrixWorld).sub(camera.position);
-      const far = at.length(), km = max(0.001, far / 1000);
-      air(min(ctx.sampleRate * 0.45, 3490 / sqrt(km), 22000 * (outlet.shut / 22000) ** inside), now, 0.04);
+      const far = at.length();
+      air(min(airTop(ctx, far), 22000 * (outlet.shut / 22000) ** inside), now, 0.04);
       gain(outlet.level * (1 + (outlet.inside - 1) * inside) * (1 + (far / outlet.ref) ** 2) ** (-outlet.fall / 2), now, 0.04);
-      // A sound right at the ear has no direction. Draw it gently to the front.
-      const close = clamp(1 - far / 0.7);
-      at.applyQuaternion(inverse);
-      at.z -= 0.8 * close;
-      at.normalize();
-      const ease = 0.03 + 0.12 * close;
-      x(at.x, now, ease);
-      y(at.y, now, ease);
-      z(at.z, now, ease);
+      aim(at, inverse, clamp(1 - far / 0.7), now);
     }
   }
   tell(car, dt) {
-    // The clock of the machine stands still while the walk is paused.
-    const { clock } = car;
-    this.still = clock === this.clock ? this.still + dt : 0;
-    this.clock = clock;
     for (const blow of clicks(car, this.was)) this.strike(...blow);
-    this.wait -= dt;
-    if (this.wait > 1e-3) return;
-    this.wait = max(0, this.wait) + RATE;
-    const { sent } = this, state = listen(car, this.state, this.still > 0.25);
-    if (sent && Object.keys(state).every((key) => abs(state[key] - sent[key]) <= 0.003)) return;
-    this.sent = Object.assign(sent ?? {}, state);
-    this.node.port.postMessage({ set: state });
+    const held = this.paused(car.clock, dt);
+    if (this.due(dt)) this.send(listen(car, this.state, held));
   }
   strike(name, level = 1, wait = 0) { this.node.port.postMessage({ strike: [[name, level, wait]] }); }
-  end(done) {
-    const { ctx, out, node, chains } = this;
-    out.gain.cancelScheduledValues(ctx.currentTime);
-    out.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
-    setTimeout(() => {
-      node.port.postMessage({ end: true });
-      node.disconnect();
-      for (const { pan } of chains) pan.disconnect();
-      out.disconnect();
-      done();
-    }, 1200);
-  }
 }
 
 // getField gives { ctx, mix, camera }, or null while nothing can be heard.
 export function sounds(getField) {
-  const voices = new Map(), modules = new WeakMap();
-  let alive = 0;
+  const voices = voicesByKey(loader("electric-voice.js", "Sounds of the electric cars", "The voice of an electric car"), MOST, PATIENCE);
   const machine = (car) => car.car ?? car.machine;
-  // The worklet is fetched when the first car comes within hearing.
-  function ready(ctx) {
-    if (!modules.has(ctx)) {
-      modules.set(ctx, false);
-      const fail = (error) => console.warn("Sounds of the electric cars unavailable", error);
-      if (!ctx.audioWorklet || typeof AudioWorkletNode === "undefined") fail("No AudioWorklet");
-      else ctx.audioWorklet.addModule("electric-voice.js").then(() => modules.set(ctx, true), fail);
-    }
-    return modules.get(ctx);
-  }
-  function release(id) {
-    const voice = voices.get(id);
-    if (voices.delete(id)) voice.end(() => alive--);
-  }
-  function start(field, car) {
-    try {
-      const voice = new Voice(field, car);
-      alive++;
-      voice.node.onprocessorerror = () => {
-        console.warn("The voice of an electric car failed");
-        modules.set(field.ctx, false);
-        release(car.spec.id);
-      };
-      voices.set(car.spec.id, voice);
-      return voice;
-    } catch (error) {
-      console.warn("Sounds of the electric cars unavailable", error);
-      modules.set(field.ctx, false);
-    }
-  }
   const strike = (car, name, level, wait) => {
     const voice = voices.get(car.spec.id);
     if (!voice) return;
@@ -204,22 +127,15 @@ export function sounds(getField) {
     update(cars, dt) {
       const field = getField();
       if (!field) return;
-      const { ctx, camera } = field, there = new Set(cars.map((c) => c.spec.id));
-      for (const id of [...voices.keys()]) if (!there.has(id)) release(id);
+      const { ctx, camera } = field;
+      voices.keep(new Set(cars.map((c) => c.spec.id)));
       inverse.copy(camera.quaternion).invert();
       const reach = (car) => at.setFromMatrixPosition(car.model.bodies[0].matrixWorld).distanceTo(camera.position);
       // The nearest first, since only a few have a voice.
       for (const [car, far] of cars.map((c) => [c, c.aboard ? 0 : reach(c)]).sort((a, b) => a[1] - b[1])) {
-        const { id } = car.spec;
-        let voice = voices.get(id);
-        const near = far < (machine(car).busy ? FAR : NEAR) * (voice ? 1.1 : 1);
-        if (!voice) {
-          if (!near || !ready(ctx) || alive >= MOST) continue;
-          voice = start(field, car);
-          if (!voice) return;
-        }
-        voice.away = near ? 0 : voice.away + dt;
-        if (voice.away > PATIENCE) { release(id); continue; }
+        const voice = voices.near(ctx, car.spec.id, far, machine(car).busy ? FAR : NEAR, dt, () => new Voice(field, car));
+        if (voice === null) return;
+        if (!voice) continue;
         voice.place(car, camera, dt);
         voice.tell(machine(car), dt);
       }
