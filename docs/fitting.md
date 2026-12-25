@@ -90,6 +90,8 @@ BY moved into the north opening of the tower of the Central School. `python3 -m 
 
 CF and CD moved about 6 m to the west. `python3 -m seattle.fits.fit_docks` solves them from the sheds on the docks between Marion and Columbia Street. See [their chapter](research/marion-docks.md).
 
+CO turned by about one pixel. `python3 -m seattle.fits.fit_judkins` solves it with the tripod held at the place of U. See [Judkins's panorama](research/judkins-panorama.md).
+
 ## Comparing fits across the city
 
 The following drafts open with measured picks, fixed floor elevations and fixed horizontal centers. **Views** compares the original building with the draft in each photograph. Select a photograph letter to inspect it. **Fit** includes its enabled points in the solver. **Check** sets the entire photo aside, marks its observations blue and reports their errors separately. Switching roles starts the unlocked parameters from the original model and refits. **Measurements** retains individual exclusions when switching a photo back. **Preview walk** opens a temporary local view. The published geometry stays unchanged.

@@ -64,7 +64,7 @@ Where a scan has a mount, a margin or a line of text around the picture, add the
 
 ## Publish the walk
 
-Pushing to `main` runs [Publish Seattle 1878](https://github.com/bmander/seattle-1878/actions/workflows/pages.yml). The workflow bakes the town, installs the locked dependencies with Node.js 24, builds the viewer and runs the tests. Only a passing build can deploy `dist/` to [the live walk](https://bmander.github.io/seattle-1878/). The bake also writes `Seattle-1878.geojson`, `Seattle-Lava-Beds.geojson`, `architecture.json` and `chimney.json` in `public/survey/`. Include those in your commit when changing the Python models.
+Pushing to `main` runs [Publish Seattle Time Machine](https://github.com/bmander/seattle-1878/actions/workflows/pages.yml). The workflow bakes the town, installs the locked dependencies with Node.js 24, builds the viewer and runs the tests. Only a passing build can deploy `dist/` to [the live walk](https://bmander.github.io/seattle-1878/). The bake also writes `Seattle-1878.geojson`, `Seattle-Lava-Beds.geojson`, `architecture.json` and `chimney.json` in `public/survey/`. Include those in your commit when changing the Python models.
 
 GitHub Pages serves the project directly from this repository with **Settings → Pages → Source → GitHub Actions**. The workflow uses GitHub’s built-in token. Leave the separate `bmander.github.io` repository alone when publishing the walk.
 
