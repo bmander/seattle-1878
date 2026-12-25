@@ -169,6 +169,7 @@ export class Kit {
   begin({ id, x, y, z, turn = 0, life = [1850, 1915], ground, seed = id }) {
     Object.assign(this, { ox: x, oy: y, oz: z, c: Math.cos(turn), s: Math.sin(turn), deep: 0 });
     this.base = { x, y, z };
+    this.tall = 1;
     this.turned = { c: this.c, s: this.s };
     this.rand = chanceFrom(seed);
     this.seed = Math.floor(this.rand() * 32);
@@ -247,7 +248,7 @@ export class Kit {
     const s = this.sink, i = s.count++;
     if (i >= s.room) s.grow(s.room * 2);
     s.position[3 * i] = this.ox + u * this.c - v * this.s;
-    s.position[3 * i + 1] = this.oz + z;
+    s.position[3 * i + 1] = this.oz + (z > 0 ? z * this.tall : z);
     s.position[3 * i + 2] = -(this.oy + u * this.s + v * this.c);
     s.face[4 * i] = a * 100;
     s.face[4 * i + 1] = b * 100;
