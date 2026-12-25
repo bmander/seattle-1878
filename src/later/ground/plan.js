@@ -80,6 +80,10 @@ export const plan = (records, ground) => whole(planning(records, ground));
 export function* planning(records, ground) {
   const zones = [], ways = [], tracks = [], others = [], terraces = [];
   let serial = 0;
+  const measured = records.filter((r) => r.kind === "yard" && r.outline && r.spots).flatMap((r) => {
+    const [from, to] = life(r);
+    return plate(r, from, to, 0).map(({ poly }) => ({ from, to, poly, box: box(poly) }));
+  });
   for (const record of records) {
     yield;
     const [start, end] = life(record);
@@ -170,6 +174,9 @@ export function* planning(records, ground) {
     const [w, s, e, h] = outer;
     let rest = [[w, s, EDGE, e, s, EDGE, e, h, EDGE, w, h, EDGE]];
     for (const { poly } of flat) rest = rest.flatMap((p) => carve(p, poly, SEAM)[0]);
+    // The bank ends where the measured land of a yard with spots begins.
+    for (const { from, to, box: [a, c, d, f], poly } of measured)
+      if (from <= start && end <= to && a < e && d > w && c < h && f > s) rest = rest.flatMap((p) => carve(p, poly, SEAM)[0]);
     Object.assign(body, { z, outer, covers: (x, y) => x > outer[0] && x < outer[2] && y > outer[1] && y < outer[3] });
     terraces.push(body);
     const seams = { x: ring.map((p) => p[0]), y: ring.map((p) => p[1]) };
@@ -591,7 +598,7 @@ export function* planning(records, ground) {
         for (let i = max(0, floor((l - west) / cell) - 1); i <= min(wide - 1, floor((r - west) / cell) + 1); i++) {
           const x = west + (i + 0.5) * cell, y = south + (j + 0.5) * cell, k = 2 * (j * wide + i);
           const within = inside ? inside(x, y) : min(x - l, r - x, y - b, t - y);
-          if (inside && within <= 0) continue;
+          if (inside ? within <= 0 : terraces.some((o) => o.inside && o.start <= start && end <= o.end && o.covers(x, y))) continue;
           heights[k] = z(x, y), heights[k + 1] = within;
           days[k] = start - first, days[k + 1] = min(end - first, 99);
         }
