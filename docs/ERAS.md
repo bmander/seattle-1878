@@ -112,7 +112,7 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 | `clip` | metres cut off the tops of the gables of the main block, where the roof slopes back |
 | `ridge` | in (gable to the front) or across. Default: along the longer side, both for the main block and for wings |
 | `floor` | elevation of the ground floor, otherwise from the ground under it |
-| `piles` | true: stands on piles over water or a gulch |
+| `piles` | true: stands on piles over water or a gulch. A deck may have the metres between its inner rows instead of true, which are 6.4 otherwise. false on a rail: a track between the planks of a dock, without bents of its own |
 | `hollow` | true: its model has open doors and is drawn from outside only, because another model fills it from within. So far the [power house](power-house.md), the [telephone exchange](telephone-exchange.md) and the [Hotel Denny](research/hotel-denny.md) |
 | `porch` | full, door, wrap, none. `balcony` true for an upper gallery |
 | `steps` | aside: without a porch, the steps go down beside the door and not toward the street. For a house above a cut |
