@@ -8,12 +8,13 @@ import { landing } from "../hop.js";
 import { clamp, wrap } from "../maths.js";
 import { spare } from "../spare.js";
 import { when } from "../time.js";
+import { covers, stands as open } from "./darkDoors.js";
 import { powerBook } from "./powerBook.js";
 import { choosers, controlsAt, keyOf, named, powerControls } from "./powerControls.js";
 import { CARLONG } from "./powerElectric.js";
 import { distance, inside, outside, powerFloors } from "./powerFloors.js";
 import { powerModel } from "./powerModel.js";
-import { doors, FLOOR, FULL, house, leaves, SITE, START, stations, tracks, UP } from "./powerPlan.js";
+import { FLOOR, FULL, leaves, SITE, stations, tracks } from "./powerPlan.js";
 import { powerSounds } from "./powerSound.js";
 import { powerSteam } from "./powerSteam.js";
 import { advice, alarm, events, looks, readings, refusals, wrecks } from "./powerWords.js";
@@ -35,33 +36,12 @@ const greetings = {
   board: ["Take the switchboard", "The switchboard. Every car in the north of the town hangs on it."],
   barn: ["Send out the cars", "The starter’s place. The slate tells which cars are out."],
 };
-const GONE = 1896; // the house burned, says Paul Dorpat
 const RUN = 88, SEEN = 45, BUILD = 60, CLOSE = 3, AHEAD = 300; // metres from the walls: at work, seen from inside, built, drawn in every frame, built ahead
-const stands = (year = when.now) => year >= START && year < GONE;
+const stands = (year = when.now) => open(year);
 
-// What one sees through the open doors from far off, while nothing is drawn within.
-function covers(scene) {
-  const group = new T.Group(), dark = new T.MeshBasicMaterial({ color: 0x120c06, side: T.DoubleSide }), out = [];
-  const add = (s, l, z, wide, high, along) => {
-    const mesh = new T.Mesh(new T.PlaneGeometry(wide, high), dark);
-    mesh.position.set(s, z + high / 2, -l);
-    if (along) mesh.rotation.y = Math.PI / 2;
-    group.add(mesh);
-    out.push(mesh);
-  };
-  for (const { l, wide, high } of [...doors.cars, doors.office]) add(0.35, l, UP, wide + 0.4, high + 0.2, true);
-  const [a, b] = doors.drive.s, [c, d] = doors.stoke.l;
-  add((a + b) / 2, house.half - 0.35, UP, b - a + 0.4, doors.drive.high + 0.2, false);
-  add(house.long - 0.35, (c + d) / 2, 0, d - c + 0.4, doors.stoke.high + 0.2, true);
-  group.name = "Dark doors";
-  group.position.set(SITE.origin[0], FLOOR, -SITE.origin[1]);
-  group.rotation.y = SITE.angle;
-  scene.add(group);
-  return group;
-}
-
-export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, api }) {
-  const power = new Power(), voices = powerSounds(sound), steam = engineSteam(viewer.scene), breathe = powerSteam(), dark = covers(viewer.scene);
+// dark: the sheets in the doors, if they are there already.
+export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, api, dark = covers(viewer.scene) }) {
+  const power = new Power(), voices = powerSounds(sound), steam = engineSteam(viewer.scene), breathe = powerSteam();
   let model = null, at = null, controls = [], inputs = new Map(), held = new Set(), caught = new Set(), home = [0, 0];
   const calls = offers(() => clock), fold = folding();
   let clock = 0, tick = 0, shown = 0, near = false, turned = 0, row = null, whole = false;

@@ -2,6 +2,10 @@ import { Vector3, Matrix4, MathUtils } from 'three';
 
 export const toWorld = ([x,y,z]) => new Vector3(x,z,-y);
 
+// Where the lens points on the scan, in shares of its width and height. A photographer who raised
+// the lens in place of tilting the camera, or a print that was cut, puts it off the middle.
+export const centre = (q) => q.centre ?? [.5, .5];
+
 // Normalized scan coordinates, measured from the top left. Keep the
 // unbounded projection for fitting features outside the image rectangle.
 export function projectPoint(q, xyz) {
@@ -9,15 +13,8 @@ export function projectPoint(q, xyz) {
   const [a,b,depth] = q.axes.map(t => t[0]*x + t[1]*y + t[2]*z);
   if (depth <= .05) return null;
   const f = .5 / Math.tan(q.fov * Math.PI / 360);
-  return [.5 + (f*a)/depth, .5 - (f*q.aspect*b)/depth];
-}
-
-// A lens that was moved up or down before the plate puts the horizon away from the middle and
-// keeps the walls upright. Such a photograph has a second axis that leans along the third: the
-// projection above needs no more. This gives the square axes, and how far the second leaned.
-export function squared({ axes: [right, up, ahead] }) {
-  const lean = up.reduce((sum, v, i) => sum + v * ahead[i], 0);
-  return Math.abs(lean) < 1e-4 ? { right, up, ahead, lean: 0 } : { right, up: up.map((v, i) => v - lean * ahead[i]), ahead, lean };
+  const [u,v] = centre(q);
+  return [u + (f*a)/depth, v - (f*q.aspect*b)/depth];
 }
 
 // Which way the camera looks on the map, as an angle from the x axis.
@@ -27,10 +24,10 @@ export const heading = ({ axes: [, , [x, y]] }) => Math.atan2(y, x);
 // image ray, including at stations with several differently rolled exposures.
 export function frustum(q) {
   const apex = toWorld(q.cam);
-  const at = squared(q), [right,up,forward] = [at.right,at.up,at.ahead].map(toWorld);
-  const half = Math.tan(MathUtils.degToRad(q.fov/2));
-  const rays = [[-1,1],[1,1],[1,-1],[-1,-1]].map(([x,y]) =>
-    forward.clone().addScaledVector(right,x*half).addScaledVector(up,y*half/q.aspect-at.lean));
+  const [right,up,forward] = q.axes.map(toWorld);
+  const half = Math.tan(MathUtils.degToRad(q.fov/2)), [u,v] = centre(q), [l,r,t,b] = [-2*u,2-2*u,2*v,2*v-2];
+  const rays = [[l,t],[r,t],[r,b],[l,b]].map(([x,y]) =>
+    forward.clone().addScaledVector(right,x*half).addScaledVector(up,y*half/q.aspect));
   return {apex,rays};
 }
 
@@ -38,13 +35,13 @@ export function frustum(q) {
 // canvas. The DOM scan and the rendered crop share this exact pixel rectangle.
 export function photoLens(camera,q,box) {
   const {left,top,scale} = q.crop;
-  const at = squared(q), [right,up,forward] = [at.right,at.up,at.ahead].map(toWorld);
+  const [right,up,forward] = q.axes.map(toWorld);
   camera.position.copy(toWorld(q.cam));
   camera.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(right,up,forward.negate()));
   camera.fov = MathUtils.radToDeg(2*Math.atan(Math.tan(MathUtils.degToRad(q.fov/2))/q.aspect));
   const w = box.width*scale, h = w/q.aspect;
-  const raised = at.lean*w/2/Math.tan(MathUtils.degToRad(q.fov/2));
-  camera.setViewOffset(w,h,left*w-box.x,top*h-box.y+raised,box.screenW,box.screenH);
+  const [u,v] = centre(q);
+  camera.setViewOffset(w,h,(left+.5-u)*w-box.x,(top+.5-v)*h-box.y,box.screenW,box.screenH);
 }
 
 // Interpolate focal length in screen coordinates so the last frame of the

@@ -7,6 +7,7 @@ import sys, subprocess, json
 import numpy as np
 from scipy import signal, ndimage
 from seattle.paths import PUBLIC
+from seattle.tools.soundsplit import split
 
 out = PUBLIC/"sound"
 out.mkdir(parents=True, exist_ok=True)
@@ -264,7 +265,7 @@ for take in range(2):
 
 # Measure the encoded file itself. Use A-weighted energy in octave bands
 # around the loudest 1 s (125 ms for impacts). Each level is RMS dBFS.
-file=out/"evening.mp3"
+bed=file=cache/"evening.mp3"
 subprocess.run(["ffmpeg","-v","error","-y","-f","f32le","-ar",str(sr),"-ac","1",
                 "-i","-","-b:a","96k",file],input=np.concatenate(bank).astype("<f4").tobytes(),check=True)
 data=np.frombuffer(subprocess.check_output([
@@ -302,4 +303,6 @@ for name,clip in clips.items():
     clip["db"]=round(10*np.log10(best.sum()),2)
     clip["bands"]=np.round(band/best.sum(),6).tolist()
     print(name,clip['db'],clip['bands']) if name in ('engine','drive','cut0','blow0','robin0','piano0','cars0') else None
+# The page fetches the birds in every year and the rest only for 1878.
+split(bed,out,clips)
 (out/"bank.json").write_text(json.dumps(clips,indent=1)+"\n")

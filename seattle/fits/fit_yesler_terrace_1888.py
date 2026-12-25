@@ -316,7 +316,7 @@ def main(write):
         captions = json.loads(file.read_text())
         for i, k in enumerate(('CM', 'CE')):
             x, y, z, az, tilt, roll, fov = found.x[7*i:7*i+7].tolist()
-            captions[k]['pose'] = dict(cam=np.round([x, y, z], 3).tolist(), az=round(az, 6), tilt=round(tilt, 6), roll=round(roll, 6), fov=round(fov, 4), raised=round(-float(parts[0][k]['shift'][1]), 6))
+            captions[k]['pose'] = dict(cam=np.round([x, y, z], 3).tolist(), az=round(az, 6), tilt=round(tilt, 6), roll=round(roll, 6), fov=round(fov, 4), centre=[.5, round(.5+float(parts[0][k]['shift'][1])*fit.size[k][0]/fit.size[k][1], 5)])
         file.write_text('{\n'+',\n'.join(f'{json.dumps(k)}: {json.dumps(c, ensure_ascii=False)}' for k, c in captions.items())+'\n}\n')
         later_photographs.recaption()
     return fit, found

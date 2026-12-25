@@ -18,6 +18,7 @@ import { buildingAt } from "../src/survey/buildings.js";
 import { photos } from "../src/survey/controls.js";
 import { sites as fitSites } from "../src/survey/fitGeometry.js";
 import { makeTerrain } from "../src/terrain.js";
+import { soundsOf } from "../src/sound.js";
 import { parseView, streetView, viewHash, viewZoom, walkFov } from "../src/viewHash.js";
 import { walkInput } from "../src/walkInput.js";
 import { check, finish } from "./kit/check.mjs";
@@ -198,8 +199,13 @@ await check("the sounds of the evening", () => {
   });
   for(const id of ["engine","drive","cut0","song0","robin0","crown0","towhee0","wren0",
     "killdeer0","cars0","cup1","piano0","bark","door"])assert(seen.has(id),id);
+  // The birds have a file of their own, for the years in which nothing else of this sounds.
+  for(const b of town.birds)assert(Object.keys(bank).filter(k=>k.startsWith(b.kind)).every(k=>bank[k].file==="birds"),b.kind);
+  for(const [key,{file,start,length}] of Object.entries(bank))
+    assert(start>=0 && 8*fs.statSync("public/sound/"+file+".mp3").size/96000>start+length,key+" lies within "+file);
+  assert.deepEqual([soundsOf(1893.33),soundsOf(1878.33)],[["birds"],["birds","town","bark"]]);
   assert(cuts>=18 && cuts<47 && runs>=16 && runs<=50);
-  for(const name of ["bank.json","evening.mp3","bark.mp3","credits.txt"])
+  for(const name of ["bank.json","birds.mp3","town.mp3","bark.mp3","credits.txt"])
     assert(fs.readFileSync("dist/sound/"+name).equals(fs.readFileSync("public/sound/"+name)));
   console.log("Verified evening sound levels, bird territories and ten minutes of scheduled events");
 });
