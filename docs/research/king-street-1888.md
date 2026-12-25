@@ -60,15 +60,13 @@ This rests on the date of CC, the winter of 1887 to 1888. An older date for CC w
 
 | | In CC | Before |
 |---|---|---|
-| Yesler-Leary Building, cornice | 17.2 m over the street | 15.3 m |
-| The same, west corner on Mill Street | 2.6 m farther west | |
 | Schwabacher's store on Mill Street, top | 16.7 m | 15.6 m |
 | Front Street 56 to 60, top of the back wall | -35.8 | -38.5 |
 | Front Street 61, eave of the south side | -30.0 | -32.5 |
 
 The heights on Front Street now agree with the 40 and 56 feet of the map.
 
-**The west part of the Yesler block** has three storeys on the maps of 1884 and 1888. CC sees the bare west wall of the corner building above it, so its roof was at most 12.5 m over the street. The model has three low storeys.
+**The Yesler-Leary Building and the store of Miles** beside it are measured from eleven near photographs in [another chapter](yesler-leary.md), and the walk follows that. CC sees a bare wall over the roof of the store and seems to have that roof lower, at most 12.5 m over the street. EA, from near, has three full storeys and a cornice at 15 m. The near picture is followed, and what CC has there is open.
 
 **From 1878.** The Brunswick Hotel, S127, once Squire's Opera House, fits as it was measured from photographs of 1880: its crown is at -38.0 there and at -38.1 here. Its hipped roof with a long lantern on top was not known before. The New England House, S398, had grown back to the alley and has a record of its own from 1883. The San Francisco Hotel, S384, is lower in CC than the model of 1878 and also has its later record from 1883.
 
