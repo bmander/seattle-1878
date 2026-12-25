@@ -3,7 +3,10 @@
 // and the narrow Post Building.
 //
 // From the maps of 1884 and 1888: outlines, three storeys and a basement, the walls 48 feet
-// high, the place of the five oriels. From photographs of about 1884 to 1888: the round
+// high, the place of the five oriels. CC, the view from the coal wharf in the winter of 1887
+// to 1888, has the top of the cornice of the corner building 17.2 m over the street, 2 m more than the
+// map, and its blank west wall free above the roof of the west part. That part has three storeys
+// on both maps, so they were low ones: its roof is at most 12.5 m over the street. From photographs of about 1884 to 1888: the round
 // arched windows in pairs, the oriels with their crested caps, the eight-sided corner bay
 // over the door of the bank, the lantern and the bell-shaped spire with a vane. Guesses:
 // the height of the spire (its tip 29 m over the floor) and all colours. The photographs
@@ -13,7 +16,7 @@ import { grow } from "../build.js";
 import { along, angle, awning, front, oriel, outline, piers, span } from "./burnt-parts.js";
 
 register("yesler-leary", (kit, record, plan) => {
-  const [a, b, c, d, e] = outline(plan), low = 5, each = 4.65, floors = [low, each, each], top = low + 2 * each;
+  const [a, b, c, d, e] = outline(plan), low = 5.1, each = 5.55, floors = [low, each, each], top = low + 2 * each;
   const face = kit.facade({ on: "plain", paint: "cream", trim: "sage", window: "roundpair", lit: 0.35 });
   const bay = { ...face, paint: "sage", trim: "sage", window: "round" }, dark = "plain/sage";
   const mill = span(a, b), side = span(c, d);
@@ -107,7 +110,7 @@ register("yesler-leary", (kit, record, plan) => {
 });
 
 register("yesler-miles", (kit, record, plan) => {
-  const ring = outline(plan), [a, b] = ring, low = 5, each = 4.65, top = low + 2 * each;
+  const ring = outline(plan), [a, b] = ring, low = 4.5, each = 3.35, top = low + 2 * each;
   const face = kit.facade({ on: "brick", paint: "brick", trim: "tan", window: "brickpair", lit: 0.35 });
   const tall = { ...face, window: "lintelpair" };
   // Six divisions between brick piers. The first and the last are narrow.
@@ -121,7 +124,7 @@ register("yesler-miles", (kit, record, plan) => {
   const [c, d] = [along(a, b, 0, -1.8), along(a, b, span(a, b), -1.8)];
   kit.quad([...a, top + 0.7], [...b, top + 0.7], [...d, top + 1.6], [...c, top + 1.6], "tinroof/tin");
   kit.quad([...d, top + 0.25], [...c, top + 0.25], [...c, top + 1.6], [...d, top + 1.6], "boards/weathered");
-  piers(kit, a, b, edges.map((x) => Math.min(span(a, b) - 0.6, Math.max(0.6, x))), top + 0.6, top + 2.6, { deep: 0.9, skin: "brick/brick", cap: "brick/darkbrick" });
+  piers(kit, a, b, edges.map((x) => Math.min(span(a, b) - 0.6, Math.max(0.6, x))), top + 0.6, top + 3.2, { deep: 0.9, skin: "brick/brick", cap: "brick/darkbrick" });
   // The painted wall over the roof of the neighbour, read in a photograph of about 1887.
   const e = ring[ring.length - 1], l = span(e, a);
   kit.fine(() => {
