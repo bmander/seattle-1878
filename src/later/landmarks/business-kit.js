@@ -187,8 +187,8 @@ export function readWall(kit, a, b, high, { skin = "brick/brick", trim = "sandst
   // The parapet has the paint of the wall.
   if (top > high) kit.quad(p(0, high, 0.02), p(2 * mid, high, 0.02), p(2 * mid, top, 0.02), p(0, top, 0.02), skin);
   const up = (z) => (z - 51.6 - kit.oz) / kit.tall;
-  for (const [low, top] of rows) for (const [l, r, n = 1] of cols) {
-    const [y0, y1] = [up(low), up(top)], [x0, x1] = [mid - l, mid - r];
+  for (const [low, head] of rows) for (const [l, r, n = 1] of cols) {
+    const [y0, y1] = [up(low), up(head)], [x0, x1] = [mid - l, mid - r];
     if (y0 < 0.2 || y1 > top) continue;
     kit.quad(p(x0, y0, out + 0.03), p(x1, y0, out + 0.03), p(x1, y1, out + 0.03), p(x0, y1, out + 0.03), kit.chance(lit) ? "glass/bottle" : "glass/black");
     kit.fine(() => {

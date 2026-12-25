@@ -143,7 +143,7 @@ register("yesler-warehouse", (kit, record, plan) => {
 register("hatfield-wharf", (kit, record, plan) => {
   // A long low shed. Its first bay is open: posts, a tie beam and the frame of the roof.
   onDeck(kit);
-  const { w, d } = plan.q, open = record.open ?? 0, high = 3.95, rise = 3.5, y = -d / 2, v = y + open, g = shed(kit, "brown"), n = Math.round(d / 9.5);
+  const { w, d } = plan.q, open = record.frame ?? 0, high = 3.95, rise = 3.5, y = -d / 2, v = y + open, g = shed(kit, "brown"), n = Math.round(d / 9.5);
   const [a, b, c, e] = corners([-w / 2, v, w / 2, d / 2]), z = high + rise;
   kit.wall(a, b, high, g, { gable: rise });
   kit.wall(b, c, high, g);
@@ -286,11 +286,15 @@ const backs = {
   "knipe-building": { skin: "brick/tan", cols: [[3, -0.4, 2], [-0.9, -4.3, 2]], rows: [[7.4, 9.7], [11.5, 13.6], [15.4, 17.5], [19.6, 21.7]] },
   "campbell-block": { skin: "brick/buff", cols: [[0.5, -2.6, 2]], rows: [[7.2, 10.2], [11.3, 14.3], [15.6, 18.4], [19.8, 22.3]] },
 };
-for (const [name, look] of Object.entries(backs)) register(name, (kit, record, plan) => {
+const backed = (name) => (kit, record, plan) => {
+  const look = backs[name];
   block(kit, plan);
   const { w, d } = plan.q, top = plan.high + 1.1, [, , c, e] = corners([-w / 2, -d / 2, w / 2, d / 2]);
   readWall(kit, c, e, top, { ...look, trim: "cream", out: 0.12 });
   const p = kit.onWall(c, e);
   kit.bar(p, 0, w, top - 0.5, top + 0.05, 0.4, "plain/cream");
   if (name === "noyes-block") for (const u of [17.6, 12.5, -0.4, -12.8]) kit.bar(p, w / 2 - u - 0.4, w / 2 - u + 0.4, 0, top - 0.5, 0.3, "brick/tan");
-});
+};
+register("noyes-block", backed("noyes-block"));
+register("knipe-building", backed("knipe-building"));
+register("campbell-block", backed("campbell-block"));
