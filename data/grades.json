@@ -323,13 +323,13 @@
    [138, -416.8], [152, -427.5], [170, -438], [205, -457], [267, -479], [347, -515], [409, -551], [462, -608], [498, -680], [516, -765], [528, -880],
    [556, -1040], [598, -1250], [614, -1399], [634, -1597], [655, -1730]]},
  "contours": {
-  "note": "[u, v, elevation]. Broad interfluves beyond visible cuts, and intermediate contours where there are no surviving optical points. Keep the nose falling away from AU.",
+  "note": "[u, v, elevation]. Broad interfluves beyond visible cuts, and intermediate contours where there are no surviving optical points. The last three hold the slope east of the panorama. Keep the nose falling away from AU.",
   "points": [
    [1125, -741, 2.28], [1131, -738, 2.32], [1132, -731, 2.39], [1137, -738, 3.14], [1144, -754, 8.3], [1198, -761, 30.4], [1030, -688, -12],
    [1090, -672, 1], [1185, -648, 23], [1270, -812, 36], [1280, -1050, 41], [940, -582, -24], [860, -586, -34], [724, -593, -46],
    [645, -590, -53.1], [686, -519, -47], [766, -490, -34], [911, -464, -17], [1090, -478, 5], [1200, -460, 16], [1300, -585, 19],
    [595, -387, -49], [680, -390, -33], [760, -350, -21], [928, -345, -4], [1086, -298, 2], [1390, -1000, 35], [1390, -780, 27],
-   [1400, -580, 11], [1000, -1170, -26]]},
+   [1400, -580, 11], [1000, -1170, -26], [1274.3, -603.7, 22.9], [1273.9, -675.7, 31.4], [1271.8, -1011.6, 36.7]]},
  "street_grades": {
   "note": "[x, y, feet] printed at the crossings on the Sanborn maps of 1888 and 1893. Zero is at -55. The first estimate had no heights here and was 3 to 9 m too high south of Norman Street and on the slope below Eleventh. Where the two maps differ or a figure is hard to read, the houses in CG and BX decide: 200 ft at Thirteenth and Catharine, 66 ft at Mikado and Tenth, 10 ft at the shore end of Dearborn. The old contours that these contradict are gone. Close to the houses S1720 and S1721 the ground stays 3 to 4 m above the line of the printed heights, as the photographs AU and CG have it before the streets were graded.",
   "points": [
