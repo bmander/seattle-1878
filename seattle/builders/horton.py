@@ -461,7 +461,7 @@ def openings(t):
     doors(west, -16.5, 1.4, FLOOR, -10.55)
     window(south, -92.85, -8.18, -6.3, .74, lit=8)
     window(south, -93, -12.68, -10.2, .9, hood=False, curtain=True)
-    # The north side is known from U and V only, which show a plain wall and the gable.
+    # The north side is known from Y, U and V only, which see it from afar.
     window(north, -92.85, -8.18, -6.3, .74)
     doors(Side(t, MAIN[0], ('x', -1)), -22.55, 1.05, FLOOR, -10.72)
     a, b, c, d = MAIN

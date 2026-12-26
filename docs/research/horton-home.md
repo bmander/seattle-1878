@@ -53,7 +53,9 @@ windows, the arches of the veranda with their drops, the balconies on the verand
 bored panels under the floor, the railed deck and the two chimneys. The older model had a wider front, a
 floor 0.8 m too high and a rear that stood out to the south.
 
-Not measured: the north side, which U and V show from afar, and the east side, which no photograph shows.
+Not measured: the north side and the east side. No photograph shows the east. Y shows the north from afar, and
+the model agrees with it in the gable, the pair of windows under it, the two windows of the rear and the rail
+of the deck.
 The colours are a guess. The walls are light and the trim is a little darker.
 
 ## The yard and the streets
