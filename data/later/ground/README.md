@@ -19,7 +19,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `cleared.json`: how the forest went back. Besides `cleared` it has the kinds `forest`, `park`,
   `cemetery`, `orchard` and `water`. A `forest` still stood in December 1890, and its `gone` is
   open. `cover` is meadow, stumps, orchard or forest. Each `cleared` record is the ground opened
-  since the date before. Neighbours overlap a little.
+  since the date before. Neighbours overlap a little. `used` is the part of the cemetery that was
+  open before the walk, the last clearing of `data/glover/ground_town.json`. No later clearing touches it inside the outline.
 - `corners.json`: `[x, y, z, year, "feet as printed"]` for the circled heights at the crossings.
   z = -55 + feet * 0.3048. Outside the town grid the curve of the earth is taken off as well.
   The heights of 1888 are from before the streets were raised.

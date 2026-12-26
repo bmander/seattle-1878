@@ -57,6 +57,7 @@ them and the ground.
 | `data/later/records/landmarks-1856.json` | what Phelps’s plan of 1856 shows and nothing else holds: houses, Yesler’s first mill, the two block houses |
 | `data/first/` | the ground of 1856, the forest on the hill, the first wharves and the breastwork. [first-ground.md](research/first-ground.md) says what each rests on |
 | `src/first/` | bakes that ground and draws it until each place was filled or graded |
+| `data/later/records/landmarks-cemeteries.json` | the graves of the Seattle Cemetery, 1864 to 1885. [seattle-cemetery.md](research/seattle-cemetery.md) says what is known and what is guessed |
 | `data/later/records/landmarks-docks.json` | the sheds, boathouses and floats between Marion and Columbia Street in 1885 and 1886, which no map shows |
 | `data/later/ground/<part>.json` | streets, walks, decks, piers, rails, clearings with their lives |
 | `data/later/traced/<year>.json` | footprints read off the 1888 and 1893 maps by `footprints.py` |

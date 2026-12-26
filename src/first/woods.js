@@ -3,6 +3,12 @@
 const { max, min, hypot, floor } = Math;
 const clamp = (v, a = 0, b = 1) => max(a, min(b, v));
 
+// Metres from a line [x, y, x, y].
+function gap(x, y, [a, b, c, d]) {
+  const u = c - a, v = d - b, t = clamp(((x - a) * u + (y - b) * v) / (u * u + v * v));
+  return hypot(x - a - t * u, y - b - t * v);
+}
+
 // Metres from the shore to the edge of the woods in January 1856, by y.
 const EDGE = [[-940, 100], [-860, 90], [-770, 68], [-640, 80], [-595, 100], [-560, 115], [-510, 85], [-470, 5], [-400, 0]];
 const DEEP = 600, SLOW = 12.5, NORTH = 7, LAST_CUT = 1870.5, CAMPUS = [-19, 2, 128, 113, 1861.2];
@@ -13,12 +19,16 @@ function edge(y) {
   }
   return EDGE.at(-1)[1];
 }
+// The cemetery that is now Denny Park and the wagon road to it, cut through the woods in 1864:
+// from, to and metres to each side. The road is that of data/glover/ground_town.json.
+const CUT = [[207, 1346.5, 247.4, 1320.6, 62], [-186.5, 1509.8, -129, 1484.7, 9], [-129, 1484.7, 193.3, 1278.6, 9]], CUT_ON = 1864;
 export function opened(x, y) {
   const far = (x + 325 - edge(y)) / DEEP;
   let year = far < 0 ? 1853 : min(LAST_CUT, 1856 + SLOW * min(1, far) ** 0.8 + NORTH * clamp((y + 450) / 900));
   // The grounds of the university were cleared in the spring of 1861.
   const [a, b, w, d, at] = CAMPUS;
   if (Math.abs(x - a) < w && Math.abs(y - b) < d) year = min(year, at);
+  if (y > 1100 && CUT.some((q) => gap(x, y, q) < q[4])) year = min(year, CUT_ON);
   return year;
 }
 const f = (v) => (Number.isInteger(v) ? v + "." : String(v));
@@ -31,6 +41,9 @@ ${EDGE.slice(1).map(([b, q], i) => ` e=mix(e,${f(q)},clamp((y-(${f(EDGE[i][0])})
  float far=(at.x+325.-e)/${f(DEEP)};
  float open=far<0.?1853.:min(${f(LAST_CUT)},1856.+${f(SLOW)}*pow(min(1.,far),.8)+${f(NORTH)}*clamp((y+450.)/900.,0.,1.));
  if(abs(at.x-(${f(CAMPUS[0])}))<${f(CAMPUS[2])}&&abs(y-${f(CAMPUS[1])})<${f(CAMPUS[3])})open=min(open,${f(CAMPUS[4])});
+ if(y>1100.){
+${CUT.map(([a, b, c, d, r]) => `  if(length(at-vec2(${f(a)},${f(b)})-vec2(${f(c - a)},${f(d - b)})*clamp(dot(at-vec2(${f(a)},${f(b)}),vec2(${f(c - a)},${f(d - b)}))/${f((c - a) ** 2 + (d - b) ** 2)},0.,1.))<${f(r)})open=min(open,${f(CUT_ON)});`).join("\n")}
+ }
  return smoothstep(.2,2.4,today-open);
 }
 `;
@@ -41,10 +54,6 @@ export function woods({ places, trails, ground, tall: [low, high] }, top, houses
   let seed = 1856;
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   const size = Math.sqrt(ground), list = [];
-  const gap = (x, y, [a, b, c, d]) => {
-    const u = c - a, v = d - b, t = clamp(((x - a) * u + (y - b) * v) / (u * u + v * v));
-    return hypot(x - a - t * u, y - b - t * v);
-  };
   for (let Y = -940; Y < 740; Y += size) for (let X = -342; X < 265; X += size) {
     const x = floor((X + rand() * size) * 10) / 10, y = floor((Y + rand() * size) * 10) / 10, share = rand(), chance = rand();
     let end = opened(x, y) + 0.9 * (chance - 0.5);

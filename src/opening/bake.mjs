@@ -100,7 +100,8 @@ function boxes(city, records) {
     put(x, y, w, d, turn, big ? 7.5 : least > 5.5 ? 4.9 : 3, big ? 2 : Math.min(3.2, least * 0.42), d >= w ? 2 : 1, span(site.life), false);
   }
   for (const r of records) {
-    if (r.kind === "outhouse") continue;
+    // Graves are no house.
+    if (r.kind === "outhouse" || r.model === "cemetery") continue;
     const { main, wings } = plan(r), { x, y, c, s, turn } = frame(r), stone = r.walls ? ["brick", "stone"].includes(r.walls) : r.kind === "block";
     for (const m of [main, ...wings]) {
       const [u, v] = m.at, [w, d] = m.size, flat = m.rise < 0.3 || m.roof === "flat" || m.roof === "lean";
