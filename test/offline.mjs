@@ -23,11 +23,12 @@ async function so(test, what, most = 60000) {
   throw Error("Never: " + what);
 }
 
-// Three releases: this build, the next one and the one that takes the worker away.
+// This build, the next one, one more with another viewer, and the one that takes the worker away.
 const releases = {};
-for (const name of ["one", "two", "none"]) {
+for (const name of ["one", "two", "three", "none"]) {
   const dir = releases[name] = join(work, name) + "/";
   cpSync(name === "two" && other || "dist", dir, { recursive: true, filter: (f) => !/dist.(books|survey.(details|thumb|sheet|houses|print))/.test(f) });
+  if (name === "three") writeFileSync(dir + "viewer.js", readFileSync(dir + "viewer.js", "utf8") + "\n// The one after it\n");
   if (name === "two" && !other) {
     // The same picture with another byte at its end, a new viewer and a piece with a new name.
     writeFileSync(dir + CHANGED, Buffer.concat([readFileSync(dir + CHANGED), Buffer.from([0])]));
@@ -44,10 +45,14 @@ for (const name of ["one", "two", "none"]) {
 const release = (name) => releaseIn(readFileSync(releases[name] + "index.html", "utf8"));
 
 async function site(host = "127.0.0.1") {
-  const it = { serves: "one", hold: 0, seen: [] };
+  const it = { serves: "one", hold: 0, broken: false, seen: [] };
   const server = createServer(async (request, reply) => {
     const path = decodeURI(new URL(request.url, "http://x").pathname).slice(1) || "index.html", file = releases[it.serves] + path, page = path === "index.html";
     if (page && it.hold) await wait(it.hold);
+    if (page && it.broken) {
+      it.seen.push([path, 500, 0]);
+      return reply.writeHead(500).end();
+    }
     let data, tag;
     try {
       data = readFileSync(file);
@@ -188,9 +193,56 @@ const scenes = {
     assert.deepEqual(errors, []);
     await close();
   },
+  // The second release is seen on a slow line, but never walked in, and then comes a third.
+  async slow() {
+    const { at, errors, visit, of, close } = await browse();
+    await (await visit()).close();
+    at.hold = 3000;
+    at.serves = "two";
+    let page = await visit();
+    assert.equal(await of(page), release("one"));
+    await so(() => page.evaluate(async (path) => (await (await caches.open((await caches.keys())[0])).match(new URL(path, location))) !== undefined, "kept/index/" + release("two")), "the second page is here");
+    await page.close();
+    at.serves = "three";
+    page = await visit();
+    assert.equal(await of(page), release("three"), "The walk starts, with the third");
+    assert.deepEqual(errors, []);
+    console.log(`three releases on a slow line: the walk starts, page after ${page.first} ms`);
+    await close();
+  },
+  // Whatever the cause: the page of a release that has no viewer any more.
+  async lost() {
+    const { at, context, errors, visit, of, close } = await browse();
+    await (await visit()).close();
+    await context.serviceWorkers().at(-1).evaluate(async () => {
+      const store = await caches.open((await caches.keys())[0]);
+      for (const request of await store.keys()) if (request.url.includes("kept/file/viewer.js")) await store.delete(request);
+    });
+    // The server cannot say what it has: the page loads itself anew once, and then stays as it is.
+    at.serves = "three";
+    at.broken = true;
+    at.count();
+    const page = await context.newPage();
+    // The browser has a store of its own beside that of the worker.
+    await (await context.newCDPSession(page)).send("Network.clearBrowserCache");
+    let loads = 0;
+    page.on("domcontentloaded", () => loads++);
+    await page.goto(at.address, { waitUntil: "commit" });
+    await wait(8000);
+    assert.equal(loads, 2, "Once anew, and no more");
+    await page.close();
+    // It can, but late.
+    at.broken = false;
+    at.hold = 6000;
+    const next = await visit();
+    assert.equal(await of(next), release("three"), "The page has loaded itself anew from the network");
+    assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+    console.log("a page without its viewer loads itself anew, once");
+    await close();
+  },
   async open() {
     const { at, errors, visit, notes, of, get, close } = await browse();
-    const old = await visit({ early: true }), tile = JSON.parse(readFileSync(releases.one + "offline/" + release("one") + ".json")), held = await notes();
+    const old = await visit({ early: true }), tile = JSON.parse(readFileSync(releases.one + "offline/" + release("one") + ".json")).files, held = await notes();
     // One that this page has not fetched yet, and that the next release changes.
     const unseen = Object.keys(tile).find((path) => /^coast\/.*_2\.bin$/.test(path) && !held.files[path + "?" + tile[path]]);
     const pieces = ["thread.js", "firstPiece.js", "secondPiece.js"];

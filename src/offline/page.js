@@ -17,9 +17,29 @@ const shows = () => new Promise((done) => {
   watch.observe(main, { attributes: true, attributeFilter: ["class"] });
   look();
 });
+// The server has a newer release, and the walk lacks something of this one that it cannot start
+// without. The page loads itself anew, but only once until a walk has started in this tab.
+const ONCE = "walk-again";
+let lost = false, started = false;
+function again() {
+  if (lost || started) return;
+  lost = true;
+  try {
+    if (sessionStorage.getItem(ONCE)) return;
+    sessionStorage.setItem(ONCE, "1");
+    location.reload();
+  } catch {
+    // Without a note there could be no end to it.
+  }
+}
 async function start() {
   await shows();
   await new Promise((done) => setTimeout(done, REST));
+  if (lost) return;
+  started = true;
+  try {
+    sessionStorage.removeItem(ONCE);
+  } catch {}
   await workers.register(WORKER);
   const { active } = await workers.ready, [{ name: page }] = performance.getEntriesByType("navigation");
   const tell = (worker) => worker?.postMessage({ release: RELEASE, page, files: performance.getEntriesByType("resource").map(({ name }) => name) });
@@ -32,5 +52,6 @@ async function start() {
 if (workers) {
   // The browser would forget all after the first 250 files.
   performance.setResourceTimingBufferSize(3000);
+  workers.addEventListener("message", ({ data }) => data?.again && again());
   addEventListener("load", () => start().catch(() => {}));
 }

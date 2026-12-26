@@ -68,11 +68,13 @@ The last step of the build, `bake.mjs`, writes the hash of every file in `dist/`
 
 `index.html` comes from the network first. If that takes longer than 400 ms, the kept page shows and the new one is there for the next visit. The kept page at once would save the time of that one request. But the first visit after each release would then show the old one, and whatever that had not fetched before and the release has changed is no longer on the server, so the town would have holes.
 
+The kept page is that of the last release whose walk has shown here. Of a newer one that came too late there is only the page, and the server may have a third by the time of the next visit. So whoever has had an old page once waits up to five seconds more for the network, and the time after that until it answers. If the walk still lacks something of its release that it cannot start without (`needs` in the list: the viewer, its pieces and the first files), the page loads itself anew from the network, once.
+
 Each open page belongs to a release. It gets the files of that release, also after another one, until it has been gone for an hour, in case somebody goes back to it. What it has not fetched by then and the release has changed is missing: a house keeps its dark door and a tile its coarse walls until the page is loaded anew. The worker keeps 60 MB at most, and all of the walk has 39. What was not used for longest goes first. Requests for a part of a file, other pages of the site, a full disk and whatever goes wrong are left to the network. Service workers need https. On plain http nothing is started.
 
 **The way out:** set `KEEP` in `src/offline/settings.js` to `false` and publish. `offline.js` then removes the worker and its files from each browser at its next visit. Leave it in the site for some months, for a browser that finds no `offline.js` keeps the old worker.
 
-`node test/check-offline.mjs` checks the worker with stores and a server made of maps. `node test/offline.mjs` does it in a browser, from a first visit over a release to the way out, and needs Playwright. It takes five minutes, or half a minute to one and a half for each scene that you name: `again`, `without`, `release`, `open`, `out` and `plain`. Scenes can run at the same time. `--next=<folder>` takes another build as the next release.
+`node test/check-offline.mjs` checks the worker with stores and a server made of maps. `node test/offline.mjs` does it in a browser, from a first visit over a release to the way out, and needs Playwright. It takes six minutes, or half a minute to one and a half for each scene that you name: `again`, `without`, `release`, `slow`, `lost`, `open`, `out` and `plain`. Scenes can run at the same time. `--next=<folder>` takes another build as the next release.
 
 ## Which photograph shows which building
 

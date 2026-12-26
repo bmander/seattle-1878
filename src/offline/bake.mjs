@@ -2,6 +2,7 @@
 // their hashes, and what the page needs to know of both.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { build } from "esbuild";
+import { FIRST_FILES } from "../files.js";
 import { hashOf } from "./hash.js";
 import { KEEP, listOf, MOST, releaseIn, WORKER } from "./settings.js";
 
@@ -17,6 +18,10 @@ export async function list(dir) {
   }
   return hashes;
 }
+// What the walk cannot start without: the viewer with the pieces that it imports, which the page
+// asks for at once, and the first files.
+const needed = (html, files) => [...html.matchAll(/<link rel="modulepreload" href="([^"?]+)/g), ...html.matchAll(/<script id="viewer"[^>]* src="([^"?]+)/g)]
+  .map(([, path]) => path).concat(FIRST_FILES).filter((path) => Object.hasOwn(files, path));
 // The page as it was before this step.
 const plain = (html) => html.replace(/<meta name="release"[^>]*>/, "").replace(/<script id="offline">[^]*?<\/script>/, "");
 
@@ -31,9 +36,9 @@ export async function offline(dir, { keep = KEEP, most = {} } = {}) {
   writeFileSync(dir + WORKER, await small(keep ? "worker.js" : "leave.js", { MOST: JSON.stringify({ ...MOST, ...most }) }));
   writeFileSync(dir + "index.html", html);
   if (!keep) return null;
-  const files = JSON.stringify(await list(dir)), release = await hashOf(new TextEncoder().encode(files + html));
+  const files = await list(dir), all = JSON.stringify({ needs: needed(html, files), files }), release = await hashOf(new TextEncoder().encode(all + html));
   mkdirSync(dir + "offline");
-  writeFileSync(dir + listOf(release), files);
+  writeFileSync(dir + listOf(release), all);
   const script = await small("page.js", { RELEASE: JSON.stringify(release) });
   const page = html.replace("<title", () => `<meta name="release" content="${release}"><title`).replace("</body>", () => `<script id="offline">${script}</script></body>`);
   if (releaseIn(page) !== release || !page.includes('id="offline"')) throw Error("index.html has no place for the script of src/offline/.");

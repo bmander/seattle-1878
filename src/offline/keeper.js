@@ -1,6 +1,7 @@
 // What the service worker keeps and what it answers. A file is kept under its path and its hash,
 // so releases share what did not change. Each open page belongs to a release, whose list says
-// which hash each path has, and gets the files of that release or none.
+// which hash each path has and what the walk cannot start without, and gets the files of that
+// release or none.
 //
 // The notes tell the newest release, the last one whose walk has shown, the release of each
 // page, and the size and last use of each file. The browser stops a worker whenever it likes, so
@@ -9,9 +10,10 @@ import { hashOf } from "./hash.js";
 import { listOf, releaseIn, storeOf } from "./settings.js";
 
 const ASK = 10000; // milliseconds for which the answer about the newest release holds for a file
+const AGAIN = 60000; // milliseconds in which a page that lacked something comes from the network alone
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
-export function keeper({ caches, clients, fetch, scope, wait, space, away, pause = 1000, now = Date.now }) {
+export function keeper({ caches, clients, fetch, scope, wait, longer, space, away, pause = 1000, now = Date.now }) {
   const root = new URL(scope).pathname, url = (path) => new URL("kept/" + path, scope).href;
   const lists = new Map(), refused = new Set();
   let store = null, noted = null, saving = null, tidying = Promise.resolve(), full = false;
@@ -21,7 +23,7 @@ export function keeper({ caches, clients, fetch, scope, wait, space, away, pause
   const kept = async (path) => (await open()).match(url(path));
   const put = async (path, body, headers) => (await open()).put(url(path), new Response(body, { headers }));
   const notes = () => noted ??= kept("notes").then((r) => r?.json()).catch(() => null)
-    .then((old) => old ?? { newest: null, shown: null, pages: {}, files: {} });
+    .then((old) => old ?? { newest: null, shown: null, behind: false, again: 0, pages: {}, files: {} });
   const write = async () => {
     saving = null;
     await put("notes", JSON.stringify(await notes())).catch(() => {});
@@ -69,19 +71,22 @@ export function keeper({ caches, clients, fetch, scope, wait, space, away, pause
     await write();
   }
 
-  // The walk itself. The network tells the newest release. If it takes too long, or there is
-  // none, the page comes from here.
+  // The walk itself. The network tells the newest release. If it takes too long, the page of the
+  // last walk comes from here. Of a newer release only the page is here, and its files may be gone
+  // from the server by now, so that one never does while there is another. Who has had an old page
+  // once already waits some seconds longer, and the time after that for as long as it takes. So
+  // nobody stays on an old release for good, however slow the line.
   async function visit(event) {
-    const fresh = newest().catch(() => null), all = await notes();
-    const old = all.newest && await index(all.newest);
-    const got = old ? await Promise.race([fresh, sleep(wait).then(() => "late")]) : await fresh;
+    const fresh = newest().catch(() => null), all = await notes(), late = "late";
+    const walked = all.shown && await index(all.shown), within = (ms) => Promise.race([fresh, sleep(ms).then(() => late)]);
+    let got = walked && !(now() - all.again < AGAIN) ? await within(wait) : await fresh;
+    if (got === late && all.shown !== all.newest) got = all.behind ? await fresh : await within(longer);
+    all.behind = got === late && all.shown !== all.newest;
     let release = got?.release, text = got?.text;
-    if (got === "late") [release, text] = [all.newest, old];
-    else if (!got) {
-      if (!old) throw Error("Nothing kept");
-      // Without a network only a release that has been walked in has its files here.
-      const walked = all.shown && await index(all.shown);
-      [release, text] = walked ? [all.shown, walked] : [all.newest, old];
+    if (!got || got === late) {
+      release = walked ? all.shown : all.newest;
+      text = walked || release && await index(release);
+      if (!text) throw Error("Nothing kept");
     }
     if (release && event.resultingClientId) all.pages[event.resultingClientId] = [release, 0];
     event.waitUntil(write().then(() => fresh).then((g) => g?.adopted).then(tidy));
@@ -116,7 +121,7 @@ export function keeper({ caches, clients, fetch, scope, wait, space, away, pause
   const headersOf = (reply, data) => ({ "content-type": reply.headers.get("content-type") ?? "application/octet-stream", "content-length": String(data.byteLength) });
 
   async function file(event) {
-    const { request } = event, release = await releaseOf(event), files = release && await list(release), path = pathOf(request.url);
+    const { request } = event, release = await releaseOf(event), { files, needs } = release && await list(release) || {}, path = pathOf(request.url);
     if (!files || !Object.hasOwn(files, path)) return fetch(request);
     const hash = files[path], key = path + "?" + hash, all = await notes(), old = await kept("file/" + key);
     if (old) {
@@ -124,27 +129,47 @@ export function keeper({ caches, clients, fetch, scope, wait, space, away, pause
       event.waitUntil(soon());
       return old;
     }
-    const gone = () => new Response(null, { status: 404, statusText: "Of another release" });
+    const gone = () => {
+      if (needs.includes(path)) event.waitUntil(anew(event.clientId));
+      return new Response(null, { status: 404, statusText: "Of another release" });
+    };
+    // Whether the server has another release by now. Without an answer nobody knows. That it has
+    // this one still counts only if it was asked after the file.
+    const from = now(), moved = async () => {
+      const before = asked, ask = () => newest().catch(() => null);
+      let answer = now() - asked < ASK ? await asking.catch(() => null) : await ask();
+      if (answer?.release === release && before <= from) answer = await ask();
+      if (answer?.adopted) event.waitUntil(answer.adopted);
+      if (answer?.release === release) return false;
+      if (answer) refused.add(key);
+      return true;
+    };
     if (refused.has(key)) return gone();
     let reply = await fetch(request);
-    if (!reply.ok) return reply;
+    // Pieces of the viewer have another name in each release.
+    if (!reply.ok) return reply.status === 404 && await moved() ? gone() : reply;
     let data = await reply.arrayBuffer();
     if (await hashOf(data) !== hash) {
       // The browser may still hold the file of the release before.
       reply = await fetch(request.url, { cache: "no-cache", signal: request.signal });
-      if (!reply.ok) return reply;
+      if (!reply.ok) return reply.status === 404 && await moved() ? gone() : reply;
       data = await reply.arrayBuffer();
       if (await hashOf(data) !== hash) {
-        const { release: current } = await (now() - asked < ASK ? asking : newest()).catch(() => ({}));
         // Some servers unpack files on the way. Those are right, but are not kept.
-        if (current === release) return new Response(data, { headers: headersOf(reply, data) });
-        if (current) refused.add(key);
-        return gone();
+        return await moved() ? gone() : new Response(data, { headers: headersOf(reply, data) });
       }
     }
     const headers = headersOf(reply, data);
     event.waitUntil(keep(key, data.slice(), headers));
     return new Response(data, { headers });
+  }
+  // The walk cannot start with what this page has. It is told to load itself anew.
+  async function anew(id) {
+    const page = await clients.get(id);
+    if (page?.type !== "window") return;
+    (await notes()).again = now();
+    await write();
+    page.postMessage({ again: true });
   }
   async function keep(key, data, headers) {
     if (full) return;
@@ -165,7 +190,7 @@ export function keeper({ caches, clients, fetch, scope, wait, space, away, pause
   // A page whose walk shows tells its release and what it has fetched. The browser still has
   // those files, so they are taken from there, and what it has dropped is left.
   async function told(client, { release, files, page }) {
-    const here = await list(release);
+    const here = (await list(release))?.files;
     if (!here) return;
     const all = await notes();
     all.pages[client.id] = [release, 0];
@@ -175,7 +200,6 @@ export function keeper({ caches, clients, fetch, scope, wait, space, away, pause
       if (releaseIn(text) === release) await adopt(release, text).catch(() => {});
     }
     if (all.newest !== release) await newest().then((g) => g.adopted).catch(() => {});
-    if (all.newest === release) all.shown = release;
     await write();
     // From here on the files of the page come through the worker.
     await clients.claim();
@@ -190,6 +214,7 @@ export function keeper({ caches, clients, fetch, scope, wait, space, away, pause
         if (data && await hashOf(data) === here[path]) await keep(path + "?" + here[path], data, headersOf(reply, data));
       }
     }));
+    if (all.newest === release) all.shown = release;
     await tidy();
   }
 
@@ -204,7 +229,7 @@ export function keeper({ caches, clients, fetch, scope, wait, space, away, pause
       if (page[1] && now() - page[1] > away) delete pages[id];
     }
     const live = new Set([all.newest, all.shown, ...Object.values(pages).map(([release]) => release)].filter(Boolean));
-    const known = await Promise.all([...live].map(list)), needed = new Set(known.flatMap((l) => Object.entries(l ?? {}).map(([path, hash]) => path + "?" + hash)));
+    const known = await Promise.all([...live].map(list)), needed = new Set(known.flatMap((l) => Object.entries(l?.files ?? {}).map(([path, hash]) => path + "?" + hash)));
     const there = new Set();
     for (const request of await cache.keys()) {
       const [, kind, name] = request.url.slice(url("").length).match(/^(\w+)\/(.*)$/) ?? [];
