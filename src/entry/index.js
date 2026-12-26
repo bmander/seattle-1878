@@ -1,8 +1,9 @@
 // The first script of the page. Until the walk can draw its first picture it shows a photo of the
-// view from Denny Hill, or for a visit with a link a plain sky, and how much of the walk has come.
+// view from Denny Hill, or for a visit with a link the plain sky of its hour, and how much of the walk has come.
 // It starts the downloads, and keeps the keys and the hand that are down for the walk.
 import { asked } from "../asked.js";
 import { downloads } from "./downloads.js";
+import { skyAt } from "./sky.js";
 
 const $ = (id) => document.getElementById(id);
 const main = document.querySelector("main"), layer = $("entry"), bar = $("load");
@@ -15,7 +16,10 @@ function entry() {
   let waiting = true, bytes = [0, 1], built = 0, hand = null;
   main.classList.add("waiting");
   layer.hidden = bar.hidden = false;
-  if (asks.linked) photo.remove();
+  if (asks.linked) {
+    photo.remove();
+    layer.style.background = `linear-gradient(${skyAt(asks, SKIES).map((color) => `rgb(${color})`)})`;
+  }
   else {
     // The page itself holds a small one, which is there at once.
     const sharp = new Image();

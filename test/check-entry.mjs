@@ -6,6 +6,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { downloads } from "../src/entry/downloads.js";
 import { HIGH, WIDE } from "../src/entry/size.js";
+import { skyAt } from "../src/entry/sky.js";
+import { skies } from "../src/entry/skies.mjs";
+import { asked } from "../src/asked.js";
 import { EXTRAS, FIRST_FILES, GONE_FILE, LATER_FILES, PICTURES } from "../src/files.js";
 import { dragged, easedZoom, pictureSize, walkFov, wheeled, zoomed } from "../src/lens.js";
 import { threshold } from "../src/places.js";
@@ -88,6 +91,15 @@ for (const [file, size] of rows) {
   assert.equal(told.length, said, "And it says nothing of the rest");
   assert.equal(take("b.gz"), undefined, "Each is given away once");
   assert.equal(take("old.gz"), undefined);
+}
+
+// The plain sky of a link is that of its hour.
+{
+  const table = skies(), light = (search, hash = "") => skyAt(asked({ search, hash }), table)[1].reduce((a, b) => a + b);
+  assert(light("?place=stable&hour=12") > light("?place=stable") && light("?place=stable") > light("?place=stable&hour=1"));
+  assert.equal(light("?place=stable&year=1893"), light("?place=stable"), "Without an hour it is always evening");
+  assert.equal(light("", "#lat=47.6&lng=-122.3&hour=1"), light("?place=stable&hour=1"));
+  for (const hour of [0, 3, 6, 9, 12, 15, 18, 21, 23.99]) for (const year of [1851, 1878.33, 1893.5]) for (const v of skyAt({ year, hour }, table).flat()) assert(v >= 0 && v <= 255);
 }
 
 // The lens and the hand of the walk.

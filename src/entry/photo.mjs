@@ -15,6 +15,7 @@ import { fromScene } from "../coords.js";
 import { viewHash } from "../viewHash.js";
 import { HIGH, WIDE } from "./size.js";
 import { keyOf } from "./key.mjs";
+import { filmed } from "./film.js";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const folder = process.argv[2] ?? "src/entry";
@@ -45,6 +46,7 @@ await page.waitForFunction(() => {
   return later?.settled(Infinity) && burnt.settled && streamer.stats.count > 0 && !streamer.stats.waiting;
 }, null, { timeout: 180000, polling: 200 });
 
+await page.evaluate(`window.filmed = ${filmed}`);
 await page.evaluate(({ TILE, RIM, hour }) => {
   const { viewer, pose, streamer, draw } = study, { camera } = viewer, first = { ...pose }, T = camera.constructor.prototype;
   const next = () => new Promise(requestAnimationFrame), PART = TILE - 2 * RIM;
@@ -62,14 +64,9 @@ await page.evaluate(({ TILE, RIM, hour }) => {
     const small = Object.assign(document.createElement("canvas"), { width: w, height: h }), g = small.getContext("2d");
     g.imageSmoothingQuality = "high";
     g.drawImage(canvas, 0, 0, w, h);
-    // The light and the colours of the film, as `finish` in shaders.js has them. Its noise is new
-    // in every picture, and its dark corners go by the screen: #entry::after has those.
+    // Its light and its colours are those of the film.
     const picture = g.getImageData(0, 0, w, h), { data } = picture;
-    for (let i = 0; i < data.length; i += 4) {
-      const col = [0.59, 0.47, 0.35].map((from, k) => data[i + k] / 255 + 0.22 * Math.max(data[i + k] / 255 - from, 0));
-      const y = 0.299 * col[0] + 0.587 * col[1] + 0.114 * col[2], t = Math.min(1, Math.max(0, (y - 0.02) / 0.2)), dark = 0.024 * (1 - t * t * (3 - 2 * t));
-      [-0.006, -0.004, 0.009].forEach((more, k) => (data[i + k] = 255 * (y + 0.94 * (col[k] - y) + more - dark)));
-    }
+    for (let i = 0; i < data.length; i += 4) data.set(filmed(data.subarray(i, i + 3)), i);
     g.putImageData(picture, 0, 0);
     return small.toDataURL("image/webp", quality).split(",")[1];
   };

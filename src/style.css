@@ -1505,14 +1505,13 @@ main.photo #activeFits{display:none}
   inset: 0;
   z-index: 3;
   overflow: hidden;
-  background: linear-gradient(#949fc0, #b8c3db);
   transition: opacity 0.45s;
 }
 /* The sides of a screen wider than the photo. */
 #entry:has(img) {
   background: #8f9bad;
 }
-#entry:has(img)::after {
+#entry::after {
   content: "";
   position: absolute;
   inset: 0;

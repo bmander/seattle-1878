@@ -64,6 +64,8 @@ function southOfMill(x, y, u, v, terrain) {
   return u > 42 ? "Lava Beds" : "Commercial Street";
 }
 
+const TURNED = new Map(corners.map(({ name }) => [name.split(" & ").reverse().join(" & "), name]));
+
 // The street corner nearest to a position. Out on the wharves and in the
 // country beyond the streets, the way one stands from the last corner. From 1884 on
 // the crossings are those of the later streets, once they are there.
@@ -74,6 +76,8 @@ export function nearestCorner({ x, y }, year = 1878, later = null) {
     const d = Math.hypot(x - corner.at[0], y - corner.at[1]);
     if (d < reach) [best, reach] = [corner, d];
   }
+  // The later streets may name a corner the other way round. One and the same keeps its name.
+  if (later) best = { ...best, name: TURNED.get(best.name) ?? best.name };
   const the = year < PLATTED ? " the later" : "";
   if (reach < 150) return { way: "Near" + the, name: best.name };
   const from = ([a, b]) => wind(gridBearing - (Math.atan2(y - b, x - a) * 180) / Math.PI);
