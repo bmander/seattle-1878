@@ -203,7 +203,7 @@ export function* steps(square, plan, note) {
       for (const part of inside(piece.poly)) {
         // A deck and a street at a height of its own over the bay are flat.
         const level = zone.body ? !zone.bank : (zone.way.level !== null && !zone.way.ties.length && clear(zone, part));
-        for (const cell of level ? [part] : drape(part, zone.bank ? banks(zone.bank) : partly(zone) && clear(zone, part) ? twelves : zone.way && plan.curved(zone.way) ? closer(zone.way.record.step) : ground.lines)) {
+        for (const cell of level ? [part] : drape(part, zone.bank ? banks(zone.bank) : partly(zone) && clear(zone, part) ? twelves : zone.way && (zone.way.record.step || plan.curved(zone.way)) ? closer(zone.way.record.step) : ground.lines)) {
           if (area(cell) < 2e-4) continue;
           const n = cell.length / 3, first = faces.count, look = [mat, floor(min(255, (zone.half ?? 0) * 8)), 0, seed], top = [];
           for (let i = 0; i < cell.length; i += 3) {
