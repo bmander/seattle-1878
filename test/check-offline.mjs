@@ -303,6 +303,6 @@ await check("the list of the release", async () => {
   const whole = Object.keys(files).reduce((sum, path) => sum + statSync("dist/" + path).size, 0);
   assert(whole < 60e6, `All of a release has room: ${whole} bytes`);
   // page.js waits for the walk to show by this class.
-  assert.match(readFileSync("src/opening/index.js", "utf8"), /classList\.remove\("opening"\)/);
+  for (const cover of ["entry", "opening"]) assert(readFileSync(`src/${cover}/index.js`, "utf8").includes(`main.classList.remove("${cover}")`), cover);
 });
 finish("Offline");

@@ -97,7 +97,7 @@ async function browse({ host, draws = false } = {}) {
     if (early) await page.addInitScript(() => addEventListener("DOMContentLoaded", () => { window.early = new Worker("thread.js", { type: "module" }); }));
     await page.goto(at.address, { waitUntil: "commit" });
     page.first = Date.now() - from;
-    await page.waitForFunction(() => document.readyState === "complete" && !document.querySelector("main").classList.contains("opening"), null, { timeout: 90000, polling: 100 });
+    await page.waitForFunction(() => document.readyState === "complete" && !document.querySelector("main:is(.opening, .entry)"), null, { timeout: 90000, polling: 100 });
     assert.equal(await page.evaluate(() => document.getElementById("loading").hidden), draws);
     page.walk = Date.now() - from;
     if (kept) await settled();

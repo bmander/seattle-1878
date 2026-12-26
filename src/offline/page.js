@@ -11,9 +11,10 @@ try {
   // Some browsers do not even let one ask.
 }
 
-// The opening holds this class until the walk shows.
+// The picture of the entry and the opening each hold a class until the walk shows.
+const covered = () => ["entry", "opening"].some((cover) => main.classList.contains(cover));
 const shows = () => new Promise((done) => {
-  const look = () => !main.classList.contains("opening") && (watch.disconnect(), done()), watch = new MutationObserver(look);
+  const look = () => !covered() && (watch.disconnect(), done()), watch = new MutationObserver(look);
   watch.observe(main, { attributes: true, attributeFilter: ["class"] });
   look();
 });
