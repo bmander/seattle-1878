@@ -135,6 +135,7 @@ These have no chapter in the walk, which opens them only beside the buildings of
 - [From Seventh and Jefferson down to Third, 1885 and 1888](yesler-terrace-1888.md)
 - [The Coppins Water Works and the view from its tower](coppins-water-works.md)
 - [The Yesler-Leary Building](yesler-leary.md)
+- [The Stetson and Post Block](stetson-post.md)
 - [Yesler's College and the corner of Second and Seneca](yeslers-college.md)
 - [The hillside of cabins below Front Street, and Kikisoblu's home](kikisoblu-hillside.md)
 - [Street railways, 1888 to 1893](street-railways.md)

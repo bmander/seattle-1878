@@ -306,7 +306,7 @@ export function researchFor(site, points) {
   const observed = points.filter(p => p.views.length);
   const features = observed.map(p => p.feature + " (" + p.i + ")");
   const cameras = new Set(observed.flatMap(p => p.views.map(v => v.photo.letter)));
-  const summary = entry.text || site.notes || (observed.length
+  const summary = entry.text || site.notes || site.later?.about || (observed.length
     ? "The photographic record identifies " + new Intl.ListFormat("en").format(features) +
       ". The full footprint, finishes and hidden walls remain estimates."
     : told(site) ? "No picture of it is known. It is drawn from written accounts and from what is known of buildings of its kind."

@@ -154,10 +154,14 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | EC · The turntable of the cable cars | 1888 | 1889.43 | 1889.3 | A cable car and the turntable are on Front Street, and the line opened in March 1889. The building burnt on 6 June. 1888 is lettered on the print, and Dorpat follows it for the turntable. |
 | ED · Mill Street in deep snow | 1884.08 | 1885.2 | 1884.97 | Winter of 1884 to 1885 is lettered in the album of Prosch, who lived in the town. The library has February 1884. The hotel is finished in it, which favours the album. |
 | EE · The ruins of the Yesler-Leary Building | 1889.43 | 1889.5 | 1889.45 | After the fire of June 6, 1889. The museum has June 1889. |
+| EF · The Stetson and Post Block | 1883.5 | 1888.9 | 1884.65 | David Judkins came to Seattle in 1883, and Dorpat has it soon after that. The vines have grown up two of the porches, so it is some years after the houses were built in 1881. The year is a guess. |
+| EG · The Stetson and Post Block from Marion Street | 1882.4 | 1888.9 | 1884.6 | Dorpat puts it at about 1884, near the time of EF. The vines are about as high as there. |
+| EH · The second house of the Stetson and Post Block | 1883.5 | 1888.9 | 1885.6 | The library has the same plate, by Judkins, and dates it 1883 to 1888. The year within these is a guess. |
+| EI · The Stetson and Post Block with its shops | 1890.95 | 1899.9 | 1893.4 | The museum has about 1895, and a note on the back has the 1890s. The shops before the houses are on the map of 1893, and wires of the electric cars hang over the street. The walk ends in 1893 and shows that year. |
 | EJ · Third Avenue, the Horton home with a family on the veranda | 1883.4 | 1887.7 | 1885.5 | By Theodore Peiser, who came in 1883. The museum has about 1885. The lot of 1220 Third is still a garden, and the trees are in leaf. The library says probably 1875. |
 
 **Weak dates.** BD, BF and BG, BE, BK, BL, BM (1865 or 1868), BU, BV and CB, BW, CR and CT: the year within the range is a guess. CZ and DA are set to the summer of 1891, soon after the court house opened. Viewfinder has June 1892 without a source. CD, CF and CJ rest on captions.
 
-**After the walk.** DQ is probably, and CY, DD and DP are certainly, later than 1893. They open the last year of the walk, and no building was dated by them.
+**After the walk.** DQ and EI are probably, and CY, DD and DP certainly, later than 1893. They open the last year of the walk, and no building was dated by them.
 
 **Where the captions disagree.** CC is 1885 at the library, but the hospital tower of 1887 stands. CI is lettered 1884, but has the horse cars of September 1884 and leaves on the trees. CL is about 1886 for Dorpat, with the same tower. CQ is called 1891 in Viewfinder, but the dock burned in 1889. CS is 1885 for Prosch, and another print is lettered 4 July 1887. EA has the day before the fire of 1889 on its back, and the scaffolds of the Occidental Hotel are of about 1887. EC is lettered 1888, but has the cable cars of March 1889. ED is of February 1884 at the library, and the finished hotel favours the winter after it.

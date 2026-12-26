@@ -37,6 +37,8 @@ export const PAINTS = {
   darkbrick: [0.19, 0.075, 0.048],
   blue: [0.13, 0.19, 0.27],
   cattail: [0.4, 0.315, 0.175],
+  // The mown bank before the Stetson and Post Block, near the colour of src/grass.js.
+  turf: [0.115, 0.135, 0.07],
 };
 export const paintNames = Object.keys(PAINTS);
 const paintIndex = Object.fromEntries(paintNames.map((k, i) => [k, i]));

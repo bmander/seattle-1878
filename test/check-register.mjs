@@ -11,6 +11,11 @@ import { check, finish } from "./kit/check.mjs";
 import { meshes } from "./kit/files.mjs";
 import { map, northWalk, onSurface, sides, uv, world } from "./kit/town.mjs";
 
+await check("the story of a later building", () => {
+  const later = (about) => researchFor({ id: "CO0286", later: { about } }, []).summary;
+  assert.equal(later("Five houses in one row."), "Five houses in one row.");
+  assert.match(later(undefined), /footprint is estimated/);
+});
 // Check the entire research index, including both versions of Mill Street.
 await check("the research index", () => {
   const details = JSON.parse(fs.readFileSync("public/survey/details/index.json"));
