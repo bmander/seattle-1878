@@ -3,9 +3,9 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { EXTRAS, FIRST_FILES, LATER_FILES, PICTURES } from "../src/files.js";
+import { EXTRAS, FIRST_FILES, GONE_FILE, LATER_FILES, PICTURES } from "../src/files.js";
 import { threshold } from "../src/places.js";
-import { FIRE, SUMMER as FIRST, LAST, START } from "../src/years.js";
+import { FIRE, SUMMER as FIRST, LAST, REBUILT, START } from "../src/years.js";
 import { tick, TICKS } from "../src/opening/grids.js";
 import { unpack } from "../src/opening/town.js";
 import { above, down, facing, matrix, poster, POSTER } from "../src/opening/views.js";
@@ -25,8 +25,11 @@ assert(at(START) > 9000, `Buildings at the end: ${at(START)}`);
 // The file list within the page. Its sizes make the bar.
 const html = readFileSync("dist/index.html", "utf8");
 assert(!html.includes("/*OPENING*/") && !html.includes("/*APP*/"));
-const rows = [...html.matchAll(/\["([\w./-]+?)(?:\?v=\w+)?",(\d+),([\d.]+)(?:,(1|0))?(?:,(\d+))?\]/g)];
+const rows = [...html.matchAll(/\["([\w./-]+?)(?:\?v=\w+)?",(\d+),([\d.]+)(?:,(1|0))?(?:,([\d.]+))?\]/g)];
 const names = rows.map(([, file]) => file), tiles = rows.filter((row) => row[4] === "1" && row[1].startsWith("coast/")).length, streets = rows.filter((row) => row[1].startsWith("later/streets/"));
+const gone = rows.find((row) => row[1] === GONE_FILE);
+assert(gone[4] === "0" && +gone[5] === REBUILT && REBUILT < START, "The town that is gone comes for earlier years only");
+assert(rows.some((row) => row[4] === "1" && row[1].startsWith("coast/") && +row[5] < START), "So do some tiles");
 for (const file of ["viewer.js", ...FIRST_FILES, ...PICTURES, ...EXTRAS, ...LATER_FILES]) assert(names.includes(file), "The opening fetches " + file);
 assert(tiles > 10 && tiles < 60, `Tiles around the first view: ${tiles}`);
 assert(streets.length > 8 && streets.length < 25 && streets.every((row) => row[4] === "1" && +row[3] > 1878), `Squares of streets around the first view, for a later year only: ${streets.length}`);

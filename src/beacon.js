@@ -3,6 +3,7 @@ import { ditch, levelled } from "./clearing.js";
 import { light } from "./daylight.js";
 import { beam, headlamp } from "./headlamp.js";
 import { lifeGLSL, lives } from "./lives.js";
+import { corners, triangles } from "./repack.js";
 
 // The ground is shared. The walk has the first trestle, the forest of 1878 and
 // the eight houses that the print of that year draws there. The 1880s bring the
@@ -14,7 +15,7 @@ export const slopeState = (year = 1878.33) => year < 1870 ? "empty" : year < 187
 
 export function beacon(data, scene, skyShader, ground, houses = []) {
   const nl = data.indexOf(10);
-  const { bounds, origin, scale, verts, faces, trees, forest, marks } = JSON.parse(
+  const { bounds, origin, scale, verts, faces, trees, forest, marks, steps } = JSON.parse(
     new TextDecoder().decode(data.subarray(0, nl)),
   );
   let offset = nl + 1;
@@ -27,7 +28,8 @@ export function beacon(data, scene, skyShader, ground, houses = []) {
       for (let j=k; j<b.length; j+=bytes) b[j] = data[offset++];
     return a;
   }
-  const packed = planes(Int16Array, verts, 4);
+  const whole = steps ? corners : (list) => list, linked = steps ? triangles : (list) => list;
+  const packed = whole(planes(Int16Array, verts, 4));
   const pos = new Float32Array(verts * 3), kind = new Float32Array(verts);
   for (let i=0; i<verts; i++) {
     for (let j=0; j<3; j++) pos[3*i+j] = packed[4*i+j]*scale[j]+origin[j];
@@ -48,7 +50,7 @@ export function beacon(data, scene, skyShader, ground, houses = []) {
       }
     }
   geo.setAttribute("owner", new T.BufferAttribute(owner, 1));
-  geo.setIndex(new T.BufferAttribute(planes(Uint32Array, faces, 3), 1));
+  geo.setIndex(new T.BufferAttribute(linked(planes(Uint32Array, faces, 3)), 1));
   const shader = new T.ShaderMaterial({
     side: T.DoubleSide,
     uniforms: { logged: { value: 0 }, ...ground, ...headlamp, ...light, ...lives.uniforms },
