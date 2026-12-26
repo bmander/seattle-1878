@@ -335,10 +335,12 @@ export function buildingInspector(camera, openPhoto, goTo, sightedBy, actions) {
     }
     // The first outline of a visit takes a moment, so the panel does not wait for them.
     let looked = false;
-    function look() {
+    async function look() {
       if (looked || !panel.contains(sights)) return;
       looked = true;
-      const sighted = sightedBy(site);
+      // The walls of a building that is gone may still have to come.
+      const sighted = await sightedBy(site);
+      if (!panel.contains(sights)) return;
       // Only its own years count.
       const count = sighted.clear.length + sighted.hidden.length;
       if (count) seen.textContent += " · " + count;

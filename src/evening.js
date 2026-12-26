@@ -182,7 +182,7 @@ export function eveningScore(town,listener,random=Math.random) {
   }
   // High-perched robins sing in bouts. Lower voices and forest songs
   // are increasingly intermittent at this hour.
-  for(const bird of town.birds) {
+  function sing(bird) {
     const {kind}=bird;
     const [count,lo,hi]={
       robin:[4,11,30],song:[4,21,57],crown:[2,38,86],towhee:[2,55,148],wren:[1,94,235],
@@ -197,8 +197,17 @@ export function eveningScore(town,listener,random=Math.random) {
       return between(lo,hi);
     });
   }
-  return (now,play)=>{
+  const others=timers.length;
+  town.birds.forEach(sing);
+  const score=(now,play)=>{
     for(const timer of timers) if(timer.due<=now)
       timer.due=now+timer.action(play);
   };
+  // Other birds from now on, once more trees are there.
+  score.birds=(birds,now)=>{
+    timers.length=others;
+    birds.forEach(sing);
+    for(const timer of timers.slice(others)) timer.due+=now;
+  };
+  return score;
 }

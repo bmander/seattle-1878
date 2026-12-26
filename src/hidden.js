@@ -48,9 +48,11 @@ export function panels({ geometry }) {
   return { at: new Float32Array(at), owners, areas };
 }
 
+// over() gives it another mesh for the first one.
 export function hiding(mesh) {
   const depths = new Float32Array(WIDE * HIGH), tiles = new Float32Array((WIDE / TILE) * (HIGH / TILE)), left = new Float64Array(HIGH + 1), right = new Float64Array(HIGH + 1);
-  const source = mesh.geometry, version = () => `${source.index.version},${source.attributes.position.version},${source.drawRange.count}`;
+  let source = mesh.geometry;
+  const version = () => `${source.index.version},${source.attributes.position.version},${source.drawRange.count}`;
   let made, walls, squares, list = [], from = null, day = NaN, dug, until;
   function gather() {
     made = version();
@@ -187,5 +189,6 @@ export function hiding(mesh) {
     }
     return true;
   }
-  return { look, hides, get panels() { return walls; }, get list() { return list; } };
+  const over = (next) => ((source = (mesh = next).geometry), (made = undefined));
+  return { look, hides, over, get panels() { return walls; }, get list() { return list; } };
 }

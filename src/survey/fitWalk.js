@@ -12,6 +12,7 @@ import {
 
 import { gunzipSync } from "fflate";
 import { decode } from "../scene.js";
+import { numberOf } from "../halves.js";
 import patches from "../../public/survey/storefronts.json" with { type: "json" };
 
 const siteEntry = { S260: "arthur", S072: "dennyhome", S000: "school", S001: "church", S002: "plymouth", S005: "house5", S441: "madison" };
@@ -212,9 +213,10 @@ export function prepareFits(info, params) {
 export function pickedSite(hit) {
   if (!hit?.face) return null;
   if (hit.object.userData.fitSite) return hit.object.userData.fitSite;
+  const corner = numberOf(hit.object, hit.face.a);
   for (const [id, s] of Object.entries(sites)) {
     const range = s.tiles[hit.object.name];
-    if (range && hit.face.a >= range[0] && hit.face.a < range[1]) return id;
+    if (range && corner >= range[0] && corner < range[1]) return id;
   }
   return null;
 }
