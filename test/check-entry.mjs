@@ -43,6 +43,7 @@ for (const [w, h] of [[1280, 800], [3440, 1440], [5120, 1440], [1000, 1000], [82
 }
 
 assert.match(html, /<script id="viewer"[^>]* data-crew="crew\.js\?v=\w+"/, "The viewer knows where its workers are");
+assert.match(html, /\.waiting #world\s*\{\s*visibility:\s*hidden/, "The page does not wait for a canvas that nobody sees");
 
 // The file list within the page. Its sizes make the bar.
 const lists = JSON.parse(html.match(/\{first:(\[\[.*?\]\]),rest:(\[\[.*?\]\])\}/).slice(1).map((list) => list.replaceAll(/([[,])\./g, "$10.")).reduce((a, b) => `[${a},${b}]`));
