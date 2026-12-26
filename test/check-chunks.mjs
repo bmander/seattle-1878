@@ -154,7 +154,7 @@ for (const [year, phase] of [[WALK, 0], [1872.5, GABLES | LOWER], [1885, 0], [FI
   assert.equal(poles.drawRange.start, 0);
   square.far = ENDS, a.userData.reach = 2 * ENDS;
   draw(1887, 0);
-  assert.equal(poles.drawRange.start, END);
+  assert.equal(poles.drawRange.start, END[a.name]);
   square.far = 0, a.userData.reach = 100;
   assert.deepEqual(draw(1892, 0), [1, false, false]);
   assert.equal(poles.attributes.from.array[0], 20, "The pole of 1886 comes first");

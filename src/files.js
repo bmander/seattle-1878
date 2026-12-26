@@ -9,9 +9,13 @@ export const EXTRAS = ["distance/weather.gz", "distance/stars.gz"];
 // What each photograph shows, which only a panel, a photograph or the map asks for.
 export const SIGHTINGS = "survey/sightings.gz";
 // Only a visit to a later year waits for these.
-export const LATER_FILES = ["later/ground.gz", "later/city.gz", "later/streets.json"];
+export const STREETS_FILE = "later/streets.json";
+export const LATER_FILES = ["later/ground.gz", "later/city.gz", STREETS_FILE];
+// What the build has worked out of them, see src/later/ground/known.js. Its version is in later/streets.json too.
+export const knownFile = (version) => "later/known.gz?v=" + version;
 // Streets that the build has made, in the squares of plan.js. later/streets.json has their
-// version and their names. STREETS is how many metres around the eye the page fetches them.
+// version and their names. STREETS is how many metres around the eye the page fetches them, and
+// farther off only what is in the view.
 export const STREETS = 400;
 export const nameOf = ({ i, j }) => i + "_" + j;
 export const streetFile = (name, version) => `later/streets/${name}.gz?v=${version}`;

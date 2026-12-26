@@ -7,7 +7,6 @@ import { buildingAt } from "./survey/buildings.js";
 import { asked } from "./asked.js";
 import { bytes, unpack, stream, extend, townOf } from "./city.js";
 import { picture } from "./bytes.js";
-import { crew } from "./crew.js";
 import { culled, split, splitLarge } from "./chunks.js";
 import { rest } from "./rest.js";
 import { compass } from "./compass.js";
@@ -54,7 +53,9 @@ import { off } from "./switches.js";
 import { WALK, evening, span, when } from "./time.js";
 import { MILLED, REBUILT, START, START_HOUR } from "./years.js";
 import { EXTRAS, FIRST_FILES, GONE_FILE, PICTURES, SIGHTINGS, gablesOf } from "./files.js";
+import { begin, prepare } from "./later/begin.js";
 import { FROM } from "./later/ground/plan.js";
+import { crew } from "./crew.js";
 import { timeline } from "./timeline.js";
 import { parseView, streetView, viewHash, viewZoom } from "./viewHash.js";
 import { walkInput } from "./walkInput.js";
@@ -75,6 +76,7 @@ let viewer,
   block, // the town of 1878, see townOf() in city.js
   burnt, // what of it is gone in later years, see rest.js
   terrain,
+  begun = null, // what the crew works out of the later ground, see src/later/begin.js
   pose = { zoom: 1 },
   zoomTarget = 1,
   keys = new Set(),
@@ -324,11 +326,12 @@ function restoreView(first) {
 }
 
 // The ground and the walls as one meets them on foot, with what came later.
-const terrains = new Map();
+const terrains = new Map(), grounds1878 = new Map();
 function survey() {
   const phase = millPhase({ ...pose, photo: null });
   if (!terrains.has(phase)) {
-    const town = viewer.first.extend(extend(viewer.terrain, city, phase));
+    if (!grounds1878.has(phase)) grounds1878.set(phase, viewer.first.extend(extend(viewer.terrain, city, phase)));
+    const town = grounds1878.get(phase);
     terrains.set(phase, later?.extend?.(town) ?? town);
   }
   terrain = workplaces.extend(terrains.get(phase));
@@ -749,6 +752,9 @@ async function init() {
   if (opening?.street) opening.follow(along);
   // Without the opening and without a link the walk begins in 1878.
   const first = asked(location), back = (first.linked || opening ? first.year : WALK) < REBUILT;
+  // The crew lays out the later town meanwhile, as the build has it. See grow().
+  const crewed = LATER && first.year >= FROM && { ready: true, phase: LOWER };
+  if (crewed) (begun = begin(crew, crewed)).catch(() => {});
   // The card gets its first work while the files are on their way.
   const painting = pause().then(() => made(paint(canvas)));
   let [painted, gone, grounds, base, info, shore, ranges, slope, early, probe, roads, hourly, stars] = await Promise.all([
@@ -760,6 +766,8 @@ async function init() {
   ]);
   opening?.built(0, 0.15, "Raising the hills and the woods");
   weather(hourly);
+  // The crew takes what is unpacked already as it is.
+  if (begun) prepare(crew, crewed, Object.fromEntries([grounds, base, info, shore, ranges, slope, early].map((data, i) => [FIRST_FILES[i], data]).filter(([name]) => !/base|ranges/.test(name))));
   // Whoever comes for a building or a photograph waits for what the photographs show. For all
   // others that comes after the walk.
   let sighted = null;
@@ -1092,10 +1100,10 @@ async function grow() {
   if (!LATER) return;
   const earth = await import("./later/all.js"), old = terrain.raw;
   // The build has made the streets on the low grade of Mill Street, and for no fitted building.
-  const ready = millPhase({ ...pose, photo: null }) === LOWER && !Object.keys(city.fitParams).length;
-  const ground = await earth.createGround({ viewer, city, terrain: old, when, invalidate, pose: { ...pose }, ready });
+  const phase = millPhase({ ...pose, photo: null }), fitted = Object.keys(city.fitParams).length > 0, ready = phase === LOWER && !fitted;
+  const ground = await earth.createGround({ viewer, city, terrain: old, when, invalidate, phase, fitted, ready, begun: ready ? begun : null });
   opening?.built(0.4, BUILDS);
-  const town = await earth.createLater({ viewer, city, terrain: old, when, invalidate, under: (x, y, year) => ground.top(x, y, year)?.z ?? (year ? viewer.first.height(x, y, year) : null) });
+  const town = await earth.createLater({ viewer, city, terrain: old, when, invalidate, laid: ground.laid, under: (x, y, year) => ground.top(x, y, year)?.z ?? (year ? viewer.first.height(x, y, year) : null) });
   const fleet = await earth.createFleet({ viewer, when, invalidate, height: (x, y) => ground.top(x, y)?.z ?? terrain.height(x, y) });
   const lines = await earth.streetcars().catch((error) => console.warn("No street cars", error));
   const tramway = lines && workplaces.open("tramway", earth.riding({ ...driver, records: lines, fleet, height: earth.bedOf(ground.plan, (x, y) => old.height(x, y)) }));

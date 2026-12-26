@@ -116,3 +116,5 @@ function compact(r, district) {
 }
 const round = (v) => (number(v) ? Math.round(v * 1000) / 1000 : Array.isArray(v) ? v.map(round) : v);
 export const packed = (records) => gzipSync(JSON.stringify(records), { level: 9 });
+// With a line for each record, so that the page can read them in small steps.
+export const lines = (records) => gzipSync("[\n" + records.map((r) => JSON.stringify(r)).join(",\n") + "\n]", { level: 9 });

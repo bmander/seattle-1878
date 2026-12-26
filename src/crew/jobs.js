@@ -3,10 +3,12 @@
 // worker or, where there is none, onto the page.
 //
 // A job is a function (data, shared), or a generator that yields every few milliseconds, so that
-// the page can do it in slices too. It knows no DOM and no WebGL. shared has what the page gave
-// to crew.share(), by name. Whatever typed arrays a job returns are handed over and not copied.
+// the page can do it in slices too. One that waits for a file is async, and may return such a
+// generator. It knows no DOM and no WebGL. shared.get(name)
+// is what the page gave to crew.share(). Whatever typed arrays a job returns are handed over and not copied.
 // So it returns new ones, and none that it or another job looks at again.
 export const jobs = {
+  later: () => import("./later.js"),
   probe: () => import("./probe.js"),
   town: () => import("./town.js"),
 };

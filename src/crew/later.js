@@ -1,0 +1,155 @@
+// The later town for the crew: its ground and its houses as arrays, ready for the graphics card.
+// Each of the crew lays the town out for itself, once, from the files of the walk. An order says
+// which town it means: { ready, phase }. ready is for the ground of the build, whose measures are
+// in later/known.gz, see known.js. Otherwise phase tells the shops and the grade of Mill Street,
+// see mill.js, and all is measured here.
+//
+// The page may share the files that it has, by crew.share():
+//   later.files    { name: bytes }
+// Where the page does the jobs itself, it lends what it has already, by crew.lend():
+//   later.town     { city, town, first } as below
+//   later.plan     the plan of the streets
+//   later.houses   { records, height, floors } for surveying() in town.js
+import { bytes, unzipped } from "../bytes.js";
+import { STREETS_FILE, knownFile } from "../files.js";
+import { surface, unpackFirst } from "../first/surface.js";
+import { base } from "../later/ground/base.js";
+import { measure, unpack as unpackKnown } from "../later/ground/known.js";
+import { sorting, steps } from "../later/ground/mesh.js";
+import { unpack } from "../later/ground/pack.js";
+import { planning } from "../later/ground/plan.js";
+import { unpack as unpackSquare } from "../later/ground/ready.js";
+import { rooms } from "../later/ground/room.js";
+import { Kit, Sink, arraysOf, cellsOf, floors, keyOf, raise, shelling, squares, standing, surveying } from "../later/town.js";
+import { townFrom } from "../first/townFrom.js";
+
+// A thing is made when it is first asked for.
+const kept = new Map();
+function once(name, make) {
+  if (!kept.has(name)) {
+    const made = make();
+    // What did not come may come the next time.
+    made.catch?.(() => kept.delete(name));
+    kept.set(name, made);
+  }
+  return kept.get(name);
+}
+const json = (data) => JSON.parse(new TextDecoder().decode(data));
+// Files that the page has already come with the order, packed as they were sent.
+const file = (name, files) => (files?.[name] ? unzipped(files[name]) : bytes(name)), had = (shared) => shared.get("later.files");
+
+const earth = (files) => once("earth", async () => unpack(await file("later/ground.gz", files)));
+const buildings = (shared) => once("buildings", async () => json(await file("later/city.gz", had(shared))));
+const list = (files) => once("list", async () => json(await file(STREETS_FILE, files)));
+const known = (files) => once("known", async () => {
+  const name = knownFile((await list(files)).known);
+  return unpackKnown(await file(name, files));
+});
+const town1878 = (phase, files) => once("town " + phase, async () => {
+  const [grounds, index, hill, shore, first] = await Promise.all(["grounds.bin", "coast/index.gz", "distance/beacon.gz", "distance/shore.gz", "first/land.gz"].map((name) => file(name, files)));
+  return { ...townFrom({ grounds, index, hill, shore }, phase), first: surface(unpackFirst(first)).height };
+});
+
+// The files for the streets, then the plan and what each square needs.
+async function gather({ ready, phase }, shared) {
+  const [{ records, yards }, there, measures] = await Promise.all([earth(), shared.get("later.town") ?? town1878(phase, had(shared)), ready ? known() : null]);
+  return once(`streets ${ready ? "ready" : phase}`, () => ({ records, yards, ...there, plan: shared.get("later.plan") ?? null, measured: measures?.measured, floors: measures?.floors, squares: null }));
+}
+function* planned(streets) {
+  return (streets.plan ??= yield* planning(streets.records, base(streets.town, streets.city), streets.measured));
+}
+function* sorted(streets) {
+  const plan = yield* planned(streets);
+  return (streets.squares ??= yield* sorting(plan, { yards: streets.yards }));
+}
+
+// What the page needs for its own plan of the streets: the records of the ground, the field of
+// its clearings, and all that known.js has. `streets` are the names of the squares that the build
+// has made, and their version. files: { name: bytes } of what the page has already.
+export async function begin({ ready, phase, files }, shared) {
+  // All are asked for at once.
+  const [{ records, field }, made] = await Promise.all([earth(files), ready ? known(files) : null, ready ? list(files) : null]);
+  // The page takes these with it, and the houses here still need their floors.
+  const rest = { records, field: field.slice() };
+  if (made) return { ...rest, ...made, trenches: made.trenches.map((a) => a.slice()), floors: made.floors.slice(), streets: await list() };
+  const streets = await gather({ ready, phase }, shared), records1893 = await buildings(shared);
+  return (function* () {
+    const plan = yield* planned(streets);
+    return { ...rest, ...(yield* measure({ plan, yards: streets.yards, things: streets.city.things, buildings: records1893, height: floors(streets.town, standing(plan, streets.first)) })), streets: null };
+  })();
+}
+
+// One square of the ground as steps() in mesh.js gives it, with the room that each of its parts
+// takes up. packed is its file, if the build has made one.
+export async function square(order, shared) {
+  const { i, j, packed } = order, key = i + "," + j;
+  if (packed) {
+    try {
+      const data = await unzipped(packed);
+      return (function* () {
+        return rooms(yield* unpackSquare({ i, j, key }, data));
+      })();
+    } catch (error) {
+      console.warn(`The crew makes the streets of ${key} itself:`, error.message);
+    }
+  }
+  const streets = await gather(order, shared);
+  return (function* () {
+    const all = yield* sorted(streets);
+    return rooms(yield* steps(all.get(key), streets.plan));
+  })();
+}
+
+// The houses, by the squares of town.js.
+let kit = null;
+async function settle(order, shared) {
+  const lent = shared.get("later.houses");
+  if (lent) return (lent.town ??= { ...lent, chunks: null });
+  const [streets, records] = await Promise.all([gather(order, shared), buildings(shared)]);
+  return once(`houses ${order.ready ? "ready" : order.phase}`, () => ({ records, streets, floors: streets.floors, chunks: null }));
+}
+function* found(houses) {
+  if (houses.chunks) return houses;
+  const { streets } = houses;
+  if (streets) houses.height = floors(streets.town, standing(yield* planned(streets), streets.first));
+  const list = yield* surveying(houses.records, houses.height, { floors: houses.floors });
+  houses.chunks = new Map(squares(list).map((chunk) => [chunk.key, chunk]));
+  houses.cells = cellsOf(list);
+  kit ??= new Kit(new Sink(1 << 15));
+  return houses;
+}
+// The shells of some squares: for each its arrays, null where nothing is drawn, and for each of
+// its houses where its triangles are and what one bumps into.
+export async function shells(order, shared) {
+  const houses = await settle(order, shared);
+  return (function* () {
+    const { chunks } = yield* found(houses), made = [];
+    for (const key of order.keys) {
+      const { members } = chunks.get(key);
+      yield* shelling(kit, { members });
+      yield;
+      made.push({ key, arrays: kit.sink.indices ? arraysOf(kit.sink) : null, houses: members.map(({ first, count, tall, solids, smokes }) => ({ first, count, tall, solids, smokes })) });
+    }
+    return made;
+  })();
+}
+// The detail of the houses that stand close together, for an eye that is near.
+export async function detail(order, shared) {
+  const houses = await settle(order, shared);
+  return (function* () {
+    const { members } = (yield* found(houses)).cells.get(order.key);
+    kit.sink.reset();
+    for (const e of members) {
+      raise(kit, e, true);
+      yield;
+    }
+    return kit.sink.indices ? arraysOf(kit.sink) : null;
+  })();
+}
+// Lays out the houses ahead of the first order for them.
+export async function ahead(order, shared) {
+  const houses = await settle(order, shared);
+  return (function* () {
+    yield* found(houses);
+  })();
+}

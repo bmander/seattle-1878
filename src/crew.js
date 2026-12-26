@@ -7,6 +7,7 @@
 //   order.ahead(3);                 the lowest rank goes first, then the first called. It is 0 if none is given
 //   order.cancel();                 rejects with an AbortError. A job that has begun is finished and forgotten
 //   crew.share("records", records); what many orders need goes to each worker once
+//   crew.lend("town", town);        what the page has already, for the jobs that it does itself
 //
 // Data is copied on its way, but for the buffers in `transfer`, which are gone from the page then.
 // Where no worker can start, the same jobs run here in slices of spare time.
@@ -20,14 +21,15 @@ export const handsFor = (processors = 2) => Math.max(1, Math.min(3, Math.floor(p
 const AHEAD = 2;
 
 export function createCrew({ hands = 1, start, list = jobs, through = spare.through }) {
-  const shared = new Map(), workers = [], waiting = [];
+  const shared = new Map(), lent = new Map(), workers = [], waiting = [];
   let serial = 0, alone = !start;
 
   // ---- on the page
+  const there = { get: (name) => lent.get(name) ?? shared.get(name) };
   async function here(order) {
     const job = await find(order.name, list);
     if (order.gone) return;
-    const done = job(order.data, shared);
+    const done = await job(order.data, there);
     return typeof done?.next === "function" ? through(done, { far: () => order.rank }) : done;
   }
   let busy = false;
@@ -139,6 +141,10 @@ export function createCrew({ hands = 1, start, list = jobs, through = spare.thro
       else shared.set(name, value);
       for (const { port } of workers) port.postMessage({ share: name, value });
     },
+    lend: (name, value) => void (value === undefined ? lent.delete(name) : lent.set(name, value)),
+    // Whether the page does the work, as far as one knows.
+    get alone() { return alone; },
+    hands,
     // For tests and for the console.
     get stats() { return { alone, workers: workers.length, waiting: waiting.length, busy: workers.reduce((sum, w) => sum + w.orders.size, 0) }; },
     dispose() {
@@ -149,8 +155,8 @@ export function createCrew({ hands = 1, start, list = jobs, through = spare.thro
 
 // The page says in the tag of the viewer where the worker is, see build.mjs. ?crew=0 does without.
 const address = () => (new URLSearchParams(location.search).get("crew") === "0" ? null : document.getElementById("viewer")?.dataset.crew);
-const file = typeof document === "undefined" ? null : address();
+const file = globalThis.Worker && globalThis.document && globalThis.location ? address() : null;
 export const crew = createCrew({
   hands: handsFor(globalThis.navigator?.hardwareConcurrency),
-  start: file && globalThis.Worker ? () => new Worker(file, { type: "module", name: "crew" }) : null,
+  start: file ? () => new Worker(file, { type: "module", name: "crew" }) : null,
 });

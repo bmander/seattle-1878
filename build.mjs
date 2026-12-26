@@ -22,7 +22,7 @@ import { projectPoint } from "./src/survey/photoGeometry.js";
 import { chapters, titles, whole } from "./src/survey/chapters.js";
 import { pack as packGround } from "./src/later/ground/bake.js";
 import { bakeFirst } from "./src/first/bake.js";
-import { gather, landmarks, modelNames, packed } from "./src/later/bundle.mjs";
+import { gather, landmarks, lines, modelNames, packed } from "./src/later/bundle.mjs";
 import { address } from "./src/bytes.js";
 import { cut, ownersOf } from "./src/halves.js";
 import { lives } from "./src/lives.js";
@@ -33,7 +33,7 @@ import { tilesFrom } from "./src/city.js";
 import { EXTRAS, FIRST_FILES, GONE_FILE, LATER_FILES, PICTURES, gablesOf, streetFile, streetsFrom, tileFile } from "./src/files.js";
 import { threshold } from "./src/places.js";
 import { FROM, SQUARE } from "./src/later/ground/plan.js";
-import { files as streetFiles } from "./src/later/ground/squares.mjs";
+import { files as streetFiles, known } from "./src/later/ground/squares.mjs";
 import { bake } from "./src/opening/bake.mjs";
 import { FACES } from "./src/entry/faces.js";
 import { keyOf } from "./src/entry/key.mjs";
@@ -130,7 +130,7 @@ mkdir(dir + "later", { recursive: true });
 const later = gather("data/later/records/", modelNames());
 for (const problem of later.problems.slice(0, 40)) console.warn("data/later/records/" + problem);
 if (later.problems.length > 40) console.warn(`and ${later.problems.length - 40} more problems in data/later/records/`);
-write(dir + "later/city.gz", packed(later.records));
+write(dir + "later/city.gz", lines(later.records));
 copy("data/later/samples/gallery.json", dir + "later/gallery.json");
 await build({ entryPoints: ["src/later/gallery.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "gallery.js", plugins: [landmarks] });
 write(dir + "later.html", read("src/later.html", "utf8").replace("/*APP*/", () => versioned("gallery.js")));
@@ -210,6 +210,22 @@ let streets;
 mkdir(dir + "first", { recursive: true });
 const { bytes: first, ...firstGround } = bakeFirst();
 write(dir + "first/land.gz", first);
+
+// What takes the longest in laying out the later ground and its houses, see known.js. It is kept
+// in build/ as well, and its version goes with the list of the streets.
+{
+  const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/later/ground/squares.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22", plugins: [landmarks] });
+  const key = createHash("sha256").update(text).update(ground).update(first).update(JSON.stringify(later.records));
+  for (const file of ["grounds.bin", "coast/index.gz", "distance/beacon.gz", "distance/shore.gz"]) key.update(read("public/" + file));
+  const version = key.digest("hex").slice(0, 10), name = `build/known/${version}.gz`;
+  if (!existsSync(name)) {
+    console.log("Measuring the ground of the later town…");
+    mkdir("build/known", { recursive: true });
+    write(name, gzipSync(known(ground, first, later.records), { level: 9 }));
+  }
+  copy(name, dir + "later/known.gz");
+  write(dir + "later/streets.json", JSON.stringify({ ...streets, known: version }));
+}
 
 // Which photographs show which building, for the panel of a building, which building stands at
 // every place in a photograph, and the ground of the map. Drawing the town for every camera takes

@@ -24,8 +24,9 @@ const unknown = new T.DataTexture(new Float32Array([0, 0]), 1, 1, T.RGFormat, T.
 unknown.needsUpdate = true;
 export const early = { firstDays: { value: unknown } };
 let dug = null;
+// Numbers of half the size, as the graphics card wants them. The build may have done it.
+export const half = (a) => (a instanceof Uint16Array ? a : Uint16Array.from(a, T.DataUtils.toHalfFloat));
 export function dig(heights, days) {
-  const half = (a) => Uint16Array.from(a, T.DataUtils.toHalfFloat);
   const map = (data, filter) => {
     const m = new T.DataTexture(half(data), TRENCH.wide, TRENCH.high, T.RGFormat, T.HalfFloatType);
     m.magFilter = m.minFilter = filter;
@@ -34,20 +35,21 @@ export function dig(heights, days) {
   };
   trench.trenches.value = map(heights, T.LinearFilter);
   trench.trenchDays.value = map(days, T.NearestFilter);
-  dug = { heights, days };
+  dug = { heights: reading(heights), days: reading(days) };
 }
+const reading = (list) => (list instanceof Uint16Array ? (k) => T.DataUtils.fromHalfFloat(list[k]) : (k) => list[k]);
 // Whether old ground at a height is gone for a street below it.
 export function trenched(x, y, z, deep = 5, year = clearing.today.value) {
   const i = Math.round((x - TRENCH.x) / TRENCH.cell - 0.5), j = Math.round((y - TRENCH.y) / TRENCH.cell - 0.5), k = 2 * (j * TRENCH.wide + i);
   if (!dug || i < 0 || j < 0 || i >= TRENCH.wide || j >= TRENCH.high) return false;
   const day = year - TRENCH.first;
-  return dug.heights[k + 1] > 0 && day >= dug.days[k] && day < dug.days[k + 1] && z > dug.heights[k] - 0.15 && z < dug.heights[k] + deep;
+  return dug.heights(k + 1) > 0 && day >= dug.days(k) && day < dug.days(k + 1) && z > dug.heights(k) - 0.15 && z < dug.heights(k) + deep;
 }
 // The year in which the old ground at a place is dug away, half a metre deep or more.
 export function dugFrom(x, y, z) {
   const i = Math.round((x - TRENCH.x) / TRENCH.cell - 0.5), j = Math.round((y - TRENCH.y) / TRENCH.cell - 0.5), k = 2 * (j * TRENCH.wide + i);
   if (!dug || i < 0 || j < 0 || i >= TRENCH.wide || j >= TRENCH.high) return Infinity;
-  return dug.heights[k + 1] > 0 && z > dug.heights[k] + 0.5 && z < dug.heights[k] + DEEP ? TRENCH.first + dug.days[k] : Infinity;
+  return dug.heights(k + 1) > 0 && z > dug.heights(k) + 0.5 && z < dug.heights(k) + DEEP ? TRENCH.first + dug.days(k) : Infinity;
 }
 // The first year in which a street is dug through a flat panel with four corners in the
 // scene. The ditch below cuts a slit into it from that day.
@@ -62,7 +64,7 @@ export function trenchedFrom(corners) {
   for (let j = Math.max(0, cell(south, TRENCH.y) - 1); j <= Math.min(TRENCH.high - 1, cell(north, TRENCH.y) + 1); j++)
     for (let i = Math.max(0, cell(west, TRENCH.x) - 1); i <= Math.min(TRENCH.wide - 1, cell(east, TRENCH.x) + 1); i++) {
       const k = 2 * (j * TRENCH.wide + i);
-      if (dug.heights[k + 1] > -2 && dug.heights[k] + DEEP > low && dug.heights[k] - 5 < high) first = Math.min(first, TRENCH.first + dug.days[k]);
+      if (dug.heights(k + 1) > -2 && dug.heights(k) + DEEP > low && dug.heights(k) - 5 < high) first = Math.min(first, TRENCH.first + dug.days(k));
     }
   return first;
 }

@@ -164,18 +164,30 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
     }
   }
   const eye = new T.Vector3();
-  let last = null, missing = true;
-  // Called before each frame. It draws at most one new model in one frame, and asks
-  // for the next frame as long as some are missing. Under the opening it draws more of them.
+  let last = null, missing = true, sight = null;
+  // Called before each frame. It puts all things in their places. A model that is missing is
+  // drawn in the time between the frames, the one that looks largest first.
   function update(now, camera) {
-    const until = performance.now() + 100;
-    do missing = look(now, camera);
-    while (missing && spare.covered && performance.now() < until);
+    if (typeof now !== "number") now = when?.now;
+    sight = camera ?? viewer?.camera;
+    missing = !!look(now, sight);
+    if (missing) spare.wake();
+    last = now;
     return missing;
   }
-  function look(now = when?.now, camera = viewer?.camera) {
-    if (typeof now !== "number") now = when?.now;
-    if (!camera) return false;
+  const quit = spare.add({
+    waiting: () => missing && !!sight,
+    soon: () => true,
+    work() {
+      const next = look(last, sight);
+      if (next) draw(...next);
+      missing = !!look(last, sight);
+      if (next) spare.show(invalidate, !missing);
+    },
+  });
+  // The model that is wanted most, and whether from near by, or null.
+  function look(now, camera) {
+    if (!camera) return null;
     camera.getWorldPosition(eye);
     // Someone far above sees as far as someone who stands there with a glass.
     const zoom = max(1, (camera.projectionMatrix?.elements[5] ?? 1.6) / 1.6);
@@ -204,24 +216,19 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
         place(thing, apart && off > AWAY, d < SIGN);
       }
     }
-    if (wanting) {
-      const [thing, fine] = wanting;
-      if (!thing.mesh) {
-        thing.mesh = new T.Mesh(undefined, material);
-        thing.mesh.name = thing.record.name ?? thing.record.id;
-        thing.mesh.userData.fleet = thing.record;
-        group.add(thing.mesh);
-        if (far) far.add(thing.there = new T.Mesh(undefined, material));
-        thing.set = put(thing);
-        thing.year = now;
-      }
-      show(thing, fine);
-      const { at: [x, y] } = thing, off = hypot(x - eye.x, -y - eye.z, eye.y + 50);
-      place(thing, apart && off > AWAY, off / zoom < SIGN);
-      invalidate();
+    return wanting;
+  }
+  // The next look() puts it in its place.
+  function draw(thing, fine) {
+    if (!thing.mesh) {
+      thing.mesh = new T.Mesh(undefined, material);
+      thing.mesh.name = thing.record.name ?? thing.record.id;
+      thing.mesh.userData.fleet = thing.record;
+      group.add(thing.mesh);
+      if (far) far.add(thing.there = new T.Mesh(undefined, material));
+      thing.year = null;
     }
-    last = now;
-    return !!wanting;
+    show(thing, fine);
   }
   return {
     group, update, things, join,
@@ -231,6 +238,7 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
     // The ground has changed: the heights are read again.
     settle() { for (const thing of things) thing.year = null; invalidate(); },
     dispose() {
+      quit();
       group.removeFromParent();
       far?.removeFromParent();
       blind.dispose();

@@ -1,0 +1,90 @@
+// What the crew makes of the later town, with the measures of the build, is what comes out when
+// everything is worked out anew: the plan of the streets, the houses and the squares.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import { LATER_FILES } from "../src/files.js";
+import { town1878 } from "../src/first/town1878.mjs";
+import { surface, unpackFirst } from "../src/first/surface.js";
+import { base } from "../src/later/ground/base.js";
+import { measure } from "../src/later/ground/known.js";
+import { build, squares as sort } from "../src/later/ground/mesh.js";
+import { unpack } from "../src/later/ground/pack.js";
+import { planning } from "../src/later/ground/plan.js";
+import { rooms } from "../src/later/ground/room.js";
+import { reading } from "../src/later/index.js";
+import { Kit, Sink, arraysOf, cellsOf, floors, raise, shell, squares, standing, survey } from "../src/later/town.js";
+import { LOWER } from "../src/mill.js";
+import { whole } from "../src/spare.js";
+
+const dist = (name) => readFileSync("dist/" + name), unzipped = (name) => new Uint8Array(gunzipSync(dist(name)));
+globalThis.fetch = async (url) => new Response(dist(String(url).replace(/\?.*/, "")));
+const job = await import("../src/crew/later.js"), shared = { get: () => undefined }, order = { ready: true, phase: LOWER };
+const run = async (name, data) => {
+  const done = await job[name](data, shared);
+  return done?.next ? whole(done) : done;
+};
+
+const { city, town } = town1878(LOWER), first = surface(unpackFirst(unzipped("first/land.gz"))).height;
+const { records, yards } = unpack(unzipped("later/ground.gz")), ground = base(town, city);
+const buildings = whole(reading(unzipped("later/city.gz")));
+assert.deepEqual(buildings, JSON.parse(new TextDecoder().decode(unzipped("later/city.gz"))));
+
+// The same where the opening has fetched the files, packed as they were sent, and each only once.
+{
+  const { begin, finish, houses } = await import("../src/later/begin.js"), had = new Map(LATER_FILES.map((name) => [name, new Uint8Array(dist(name))])), shares = new Map(), asked = [];
+  globalThis.overture = { take: (url) => { const name = url.replace(/\?.*/, ""), data = had.get(name); had.delete(name); return data && Promise.resolve(data); } };
+  const crew = { share: (name, value) => shares.set(name, value), call: async (name, data) => void asked.push([name, data]) };
+  await begin(crew, order);
+  assert(!had.size && asked.length === 1 && asked[0][0] === "later.begin");
+  assert.deepEqual(Object.keys(asked[0][1].files).sort(), LATER_FILES.filter((name) => name !== "later/city.gz").sort());
+  assert.deepEqual(whole(reading(await houses())), buildings);
+  assert.equal(shares.get("later.files")["later/city.gz"][0], 31);
+  finish(crew);
+  assert.equal(shares.get("later.files"), undefined);
+  assert.deepEqual(whole(reading(await houses())), buildings);
+  delete globalThis.overture;
+}
+
+// The measures, and the plan that follows from them.
+const plan = whole(planning(records, ground)), height = floors(town, standing(plan, first));
+const made = whole(measure({ plan, yards, things: city.things, buildings, height })), known = await run("begin", order);
+for (const name of ["measured", "trenches", "squares", "gone", "floors"]) assert.deepEqual(known[name], made[name], name);
+const quick = whole(planning(records, ground, known.measured));
+assert.throws(() => whole(planning(records, ground, known.measured.slice(1))));
+let places = 0;
+for (let i = 0; i < 40000; i++) {
+  const [w, s, e, n] = [-2500, -3500, 3500, 3500], x = w + (((i * 0.61803398875) % 1) * (e - w)), y = s + ((i / 40000) * (n - s)), year = 1879 + (i % 15);
+  const a = plan.top(x, y, year), b = quick.top(x, y, year);
+  assert.equal(a?.z, b?.z);
+  assert.equal(a?.zone.record?.id, b?.zone.record?.id);
+  places += !!a;
+}
+assert(places > 1000);
+
+// The houses.
+const list = survey(buildings, height), kit = new Kit(new Sink(1 << 15)), chunks = squares(list), byKey = new Map(chunks.map((c) => [c.key, c]));
+const shells = await run("shells", { ...order, keys: chunks.map((c) => c.key) });
+assert.equal(shells.length, chunks.length);
+for (const { key, arrays, houses } of shells) {
+  const chunk = byKey.get(key);
+  shell(kit, chunk);
+  assert.deepEqual(arrays, kit.sink.indices ? arraysOf(kit.sink) : null, "The houses of " + key);
+  assert.deepEqual(houses, chunk.members.map(({ first, count, tall, solids, smokes }) => ({ first, count, tall, solids, smokes })), key);
+}
+const cells = [...cellsOf(list).values()], some = cells.filter((c, i) => c.members[0].r.hollow || i % 12 === 5);
+for (const { key, members } of some) {
+  const arrays = await run("detail", { ...order, key });
+  kit.sink.reset();
+  for (const e of members) raise(kit, e, true);
+  assert.deepEqual(arrays, kit.sink.indices ? arraysOf(kit.sink) : null, "The detail of " + key);
+}
+
+// Some squares of the ground from all over the town, without their files.
+const all = sort(plan, { yards });
+const keys = [...all.keys()].filter((_, k) => k % 60 === 11);
+for (const key of keys) {
+  const square = all.get(key);
+  assert.deepEqual(await run("square", { ...order, i: square.i, j: square.j, packed: null }), rooms(build(square, plan)), "The streets of " + key);
+}
+console.log(`Verified ${known.measured.length} measures, ${places} places on streets, ${list.length} houses, the detail of ${some.length} cells and ${keys.length} squares of the crew.`);

@@ -18,7 +18,7 @@ export function hand(send, list = jobs) {
   let queue = Promise.resolve();
   async function serve({ id, name, data }) {
     try {
-      const done = (await find(name, list))(data, shared), value = await (typeof done?.next === "function" ? whole(done) : done);
+      const done = await (await find(name, list))(data, shared), value = (typeof done?.next === "function" ? whole(done) : done);
       send({ id, value }, [...buffers(value)]);
     } catch (error) {
       send({ id, error: error instanceof Error ? error : Error(String(error)) });
