@@ -75,7 +75,7 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | --- | --- | --- | --- | --- |
 | BC · Beacon Hill · homes near Dearborn Street | 1882.5 | 1882.8 | 1882.7 | Carleton Watkins worked in Seattle in the late summer of 1882, and this plate belongs to that visit. |
 | BD · Denny Hill · toward Lake Union | 1889.6 | 1893.5 | 1891.2 | Dorpat gives the early 1890s and no closer date. |
-| BE · Denny Hill · Belltown and the Sound | 1882.5 | 1882.85 | 1882.74 | The ship at the wharf is that of Watkins’ plate 5226 of 1882. Bell’s hotel of 1883 is not there. The shadows of the eaves give late September or early October, near ten to two by the sun. |
+| BE · Denny Hill · Belltown and the Sound | 1882.5 | 1882.85 | 1882.74 | Watkins 5227, listed with 1882, with the ship of plate 5226. Bell’s hotel of 1883 is not there. The shadows of the eaves give late September or early October, near ten to two by the sun. |
 | BF · First Hill · north to Lake Union | 1891 | 1893.5 | 1892.5 | Dorpat dates it to about 1892. McDonald is only in the city directory of 1892 and 1893. |
 | BG · Denny Hill · toward Capitol Hill | 1891 | 1893.5 | 1892.6 | Dorpat dates McDonald’s pictures by the city directory, which names the photographer only in 1892 and 1893. |
 | BH · Robinson · The harbor | 1869 | 1870.6 | 1869.55 | Robinson made this panorama from the upper floor of Plummer’s hall at Main and Commercial Streets. |

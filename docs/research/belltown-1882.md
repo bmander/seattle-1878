@@ -25,9 +25,10 @@ a third larger. The Odd Fellows' hall of the map of 1884, 18 m farther south, fi
 
 ## The date
 
-- The State Library of California lists plate 5227 of Watkins as "Bell Town, Seattle, W. T.", next to plate
-  5226 with the same title. Guides to his papers put his trip to Puget Sound in 1882. That BE is plate 5227 rests on the title. The
-  picture in the library could not be compared.
+- BE is Watkins 5227, "Bell Town, Seattle, W. T.". The State Library of California has the
+  [stereograph](https://calisphere.org/item/d95fd28e0486cac1618c16ea1b8d5a0f/). A small copy of it matches BE: 58 of 65 details
+  in one half and 29 of 33 in the other fall in place together. The library dates it to the 1880s, and the
+  [list of Watkins' views](https://www.carletonwatkins.org/getviewbyid.php?id=1004440) puts it with Washington Territory, 1882.
 - Plate 5226 shows the same ship with two poles at the end of the same wharf, and the same iron chimney.
 - Bell's hotel, furnished in November 1883, is not there.
 - The brush on the slope is in leaf.
