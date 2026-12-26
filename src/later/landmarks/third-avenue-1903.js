@@ -1,0 +1,90 @@
+// What photograph CY of 1903 shows and the map of 1893, the last of the whole town, has not.
+//
+//   new-post-station   the steam plant between Western and Post, 1902. Its plan is that of the
+//                      map of 1908. The front follows photographs of 1906 and about 1910 in a
+//                      report to the Pioneer Square board of August 2022, which also has the
+//                      heights: 178 feet for the stack, 95 for the wall on Western and 82 for
+//                      that on Post. CY itself gives the stack its place, the width of its
+//                      foot, 6.9 m, and of its shaft, 4.4 m.
+//   lumber-exchange    Second and Seneca, 1903. The north side and the cornice are from CY.
+//   hotel-federal      Third and Pine. The turret, the cornice and the oriel on Pine are from CY.
+import { register } from "./index.js";
+import { opening } from "./church-parts.js";
+import { corners } from "./public-parts.js";
+
+register("new-post-station", (kit) => {
+  // u runs south along Western, v east to Post.
+  const [w, d] = [15.4, 14.4], front = 28.6, rear = 25, step = -14.4 + 9.6, brick = "brick/brick", stone = "sandstone";
+  const plain = kit.facade({ on: "brick", paint: "brick", trim: stone, bays: 0, foot: "stone" });
+  const a = [-w, -d], b = [w, -d];
+  kit.wall(a, b, front, plain);
+  for (const [p, q, high] of [[b, [w, step], front], [[w, step], [w, d], rear], [[w, d], [-w, d], rear], [[-w, d], [-w, step], rear], [[-w, step], a, front]]) kit.wall(p, q, high, plain);
+  kit.wall([w, step], [-w, step], front - rear + 1, plain, { from: rear - 1 });
+  kit.flat([a, b, [w, step], [-w, step]], front - 0.8, "tarroof/tar");
+  kit.flat([[-w, step], [w, step], [w, d], [-w, d]], rear - 0.6, "tarroof/tar");
+  // Five bays under tall arches, and a narrow piece at the north end that has none.
+  const bay = 5.3, first = 2 * w - 5 * bay, mids = [0, 1, 2, 3, 4].map((i) => first + (i + 0.5) * bay), hole = (x, y, wide, high, head = "flat") => opening(kit, a, b, { x, y, w: wide, h: high, head, ring: head === "flat" ? 0.12 : 0.24, trim: "brick", sash: "brown", bars: wide > 1 ? [3, 4] : [1, 2], lit: 0.3 });
+  for (const x of mids) {
+    hole(x, 9, 2.7, 6, "round");
+    hole(x, 4.1, 2.7, 3.1);
+    for (const s of [-1.15, 0, 1.15]) hole(x + s, 16.5, 0.75, 2.1, "round"), hole(x + s, 23.6, 0.75, 2);
+  }
+  hole(first / 2 + 0.3, 16.5, 0.75, 2.1, "round");
+  hole(first / 2 + 0.3, 23.6, 0.75, 2);
+  kit.cornice([a, b], 20.6, { high: 1.1, out: 0.8, skin: "brick", style: "dentil", closed: false });
+  kit.fine(() => {
+    const p = kit.onWall(a, b);
+    for (const [y, out] of [[2, 0.25], [8.2, 0.12], [15.9, 0.12], [27.9, 0.2]]) kit.bar(p, 0, 2 * w, y, y + 0.32, out, "plain/" + (y < 3 ? stone : "brick"));
+    for (let i = 0; i <= 5; i++) kit.bar(p, first + i * bay - 0.45, first + i * bay + (i === 5 ? 0 : 0.45), 2, 15.9, 0.14, brick);
+  });
+  // The stack at the north end: a square foot with a stepped cap, and a round shaft that
+  // spreads below, with a ring and a lip on top.
+  const at = [-10.9, -5.6], h = 3.4, cap = 35.2, top = 54.3, square = (r) => corners([at[0] - r, at[1] - r, at[0] + r, at[1] + r]);
+  kit.box([at[0] - h, at[1] - h, rear - 2], [at[0] + h, at[1] + h, cap - 1.4], brick);
+  kit.cornice(square(h), cap - 3.2, { high: 0.8, out: 0.45, skin: "brick", style: "corbel", every: 0.8 });
+  kit.box([at[0] - h - 0.25, at[1] - h - 0.25, cap - 1.4], [at[0] + h + 0.25, at[1] + h + 0.25, cap - 0.5], brick);
+  kit.box([at[0] - h + 0.2, at[1] - h + 0.2, cap - 0.5], [at[0] + h - 0.2, at[1] + h - 0.2, cap], brick);
+  kit.lathe(at, [[2.75, cap], [2.45, cap + 1.6], [2.25, cap + 4], [2.05, top - 2.4], [2.05, top - 1.8], [2.4, top - 1.1], [2.4, top - 0.4], [2.2, top], [1.6, top], [1.6, top - 1.5]], { sides: 20, skin: brick });
+  kit.smoke(at[0], at[1], top - 1, 3.2, { coal: true });
+  // Vents on the roof.
+  for (const [u, v] of [[-3.5, -9], [12, -9.5]]) kit.cylinder([u, v], front - 0.8, front + 2, 0.75, 0.75, { sides: 12, skin: "plain/iron", cap: true });
+});
+
+register("lumber-exchange", (kit) => {
+  // u runs north along Second, v west down Seneca.
+  const [w, d] = [18.8, 15.2], high = 25, eave = 23.8, paint = "white";
+  const wall = kit.facade({ on: "brick", paint, trim: "white", storeys: 7, first: 4.4, window: "office", foot: "stone", lit: 0.35, piers: true });
+  const [a, b, c, e] = corners([-w, -d, w, d]);
+  kit.wall(a, b, eave, { ...wall, bays: 7, ground: "shop" });
+  kit.wall(b, c, eave, { ...wall, bays: 6 });
+  kit.wall(c, e, eave, { ...wall, bays: 7 });
+  kit.wall(e, a, eave, { ...wall, bays: 0, paint: "brick" });
+  kit.parapet([a, b, c, e], eave, high - eave, "brick/white");
+  kit.flat([a, b, c, e], high - 0.5, "tarroof/tar");
+  kit.cornice([a, b, c], high - 1.2, { high: 1.2, out: 1, skin: "slate", style: "bracket", every: 1.6, closed: false });
+  kit.box([4.5, -4, high - 0.5], [9, 1.5, high + 2.2], "brick/brick");
+  kit.chimney([12, 9], high - 0.5, high + 2.4, { wide: 1.2, deep: 1.2 });
+});
+
+register("hotel-federal", (kit) => {
+  // u runs west along Pine, v south along Third.
+  const path = [[-16.5, -17.7], [16.5, -17.7], [16.5, -0.3], [-1.5, -0.3], [-1.5, 17.7], [-16.5, 17.7]], high = 11, first = 5.3, paint = "tan", trim = "cream";
+  const wall = kit.facade({ on: "clapboard", paint, trim, storeys: 2, first, window: "pair", foot: "stone", lit: 0.35, belts: true });
+  const looks = [{ bays: 7, ground: "shop" }, { bays: 0 }, { bays: 4, window: "sash" }, { bays: 4, window: "sash" }, { bays: 3, window: "sash" }, { bays: 7, ground: "shop" }];
+  path.forEach((p, i) => kit.wall(p, path[(i + 1) % 6], high, { ...wall, ...looks[i] }));
+  kit.flat(path, high - 0.35, "tinroof/tin");
+  kit.cornice([path[5], path[0], path[1]], high - 0.9, { high: 0.95, out: 0.6, skin: trim, style: "bracket", every: 0.9, closed: false });
+  // The turret over the corner, with an open top under a bell of shingles and a tall pole.
+  const at = [path[0][0] + 0.2, path[0][1] + 0.2];
+  kit.turret({ at, wide: 3, sides: 8, from: 0, high: 12.6, facade: { ...wall, storeys: 3, first, bays: 1, window: "sash", ground: "same" }, roof: "none" });
+  kit.lathe(at, [[2.1, 12.5], [1.85, 13], [1.5, 14.1], [0.95, 15.1], [0.25, 15.6], [0.05, 15.8]], { sides: 12, skin: "roof/shingle" });
+  kit.post(at, 15.6, 22, 0.12, "white");
+  // The oriel on Pine under its own small gable.
+  const u = -8.9, v = path[0][1];
+  kit.box([u - 1.5, v - 0.9, first + 0.3], [u + 1.5, v, high - 0.6], "clapboard/" + paint, { under: true });
+  for (const s of [-0.7, 0.7]) opening(kit, [u - 1.5, v - 0.9], [u + 1.5, v - 0.9], { x: 1.5 + s, y: first + 1.4, w: 0.85, h: 2.3, trim, bars: [1, 2] });
+  kit.gable([u - 1.7, v - 1.1, u + 1.7, v + 2], high - 0.6, 1.5, { along: "v", over: 0.2, trim });
+  kit.wall([u - 1.5, v - 0.9], [u + 1.5, v - 0.9], 0.02, { ...wall, bays: 0, storeys: 1 }, { from: high - 0.6, gable: 1.4 });
+  kit.chimney([8, -9], high - 0.4, high + 1.8);
+  kit.chimney([-9, 6], high - 0.4, high + 1.8);
+});

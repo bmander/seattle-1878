@@ -1,8 +1,8 @@
 // The date of the walk, in decimal years. Everything that changes with it asks
 // here, and nothing else keeps a date of its own. The hour of the day lives here as well.
 import { YEAR, hourOf, lightAt } from "./sun.js";
-import { FIRE, FIRST, LAST, SUMMER, WALK } from "./years.js";
-export { YEAR, FIRE, FIRST, LAST, SUMMER, WALK };
+import { FIRE, FIRST, LAST, MAPPED, SUMMER, WALK } from "./years.js";
+export { YEAR, FIRE, FIRST, LAST, MAPPED, SUMMER, WALK };
 
 // Trains, ships, smoke and the sounds of the evening belong to the time around the walk.
 export const evening = (year) => year >= 1877.5 && year < 1879.5;
@@ -17,7 +17,9 @@ export const events = [
   { at: 1888.27, name: "Map of 1888", short: "1888", about: "Sanborn map of April 1888" },
   { at: FIRE, day: true, name: "Great Fire", short: "Fire", about: "The Great Fire of 6 June 1889" },
   { at: 1890.95, name: "Koch’s view", short: "Koch", about: "Augustus Koch’s view, about December 1890" },
-  { at: LAST, name: "Map of 1893", short: "1893", about: "Sanborn map of 1893" },
+  { at: MAPPED, name: "Map of 1893", short: "1893", about: "Sanborn map of 1893, the last source for the whole town" },
+  { at: 1897 + 197.5 / 365, day: true, name: "Klondike gold", short: "1897", about: "The steamer Portland lands with gold from the Klondike, 17 July 1897" },
+  { at: 1903.4, name: "Washington Hotel", short: "1903", about: "The Denny Hotel has opened at last, as the Washington, May 1903" },
 ];
 
 export const within = (year) => Math.max(SUMMER, Math.min(LAST, year));
@@ -32,8 +34,9 @@ export function span(life) {
     : known(a) && known(b) ? (a + b) / 2 : known(a) ? a : known(b) ? b : open;
   const from = end(life?.start, life?.built ?? undefined, -Infinity);
   const to = known(life?.end) || known(life?.gone?.[1]) ? end(life.end, life.gone ?? undefined, Infinity) : Infinity;
-  // What still stands on the last map has no end within reach of the slider.
-  return [from <= SUMMER ? -Infinity : from, to >= LAST ? Infinity : to];
+  // What still stands on the last map has no end, unless it is known by when it was gone. The
+  // records write 1893.6 or 1894 as the end of what nobody has followed any further.
+  return [from <= SUMMER ? -Infinity : from, to >= MAPPED && !known(life?.gone?.[1]) ? Infinity : to];
 }
 // Gone on the very day that it ends, so that the fire leaves nothing standing.
 export function alive(life, year) {
@@ -242,12 +245,12 @@ function edge(best, [a, b] = [], open) {
 export function lifeWords(life) {
   if (!life) return { built: "", gone: "" };
   const [last, after] = life.gone ?? [];
-  const stays = !known(after) && !(known(life.end) && life.end !== LAST);
+  const stays = !known(after) && !(known(life.end) && life.end !== MAPPED);
   return {
     // A record that follows a building of the 1878 model has the first year of that one.
     built: "Built " + (known(life.since) ? edge(life.since) : edge(life.start, life.built ?? undefined, "at an unknown date")),
     gone: !stays ? "Gone " + edge(life.end, life.gone ?? undefined, "")
-      : last >= LAST ? "Still there in 1893" : known(last) ? `Still there in ${Math.floor(last + 1e-9)}, its end is not known` : "",
+      : last >= MAPPED ? "Still there in 1893" : known(last) ? `Still there in ${Math.floor(last + 1e-9)}, its end is not known` : "",
   };
 }
 // Both as one line, or nothing.

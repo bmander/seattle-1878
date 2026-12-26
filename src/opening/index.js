@@ -3,10 +3,12 @@
 // the walk takes over from the same place. This script starts the downloads as well, so that
 // they need not wait for the viewer. A link goes straight to its view as soon as that is there.
 import { asked } from "../asked.js";
-import { FIRE, SUMMER as FIRST, LAST } from "../years.js";
+import { FIRE, SUMMER as FIRST, MAPPED } from "../years.js";
 
 const $ = (id) => document.getElementById(id);
-const query = new URLSearchParams(location.search), { linked, year: until } = asked(location);
+const query = new URLSearchParams(location.search), { linked, year } = asked(location);
+// The pictures end with the last map, and a later town looks much the same.
+const until = Math.min(year, MAPPED);
 const LOADED = 0.5; // the share of the bar for the downloads. The rest is for the building, which takes as long.
 const FIRST_LOOK = 1500; // milliseconds that the walk waits at most for the first picture here
 const PATIENCE = 12000; // milliseconds after which the walk shows without the way down
@@ -26,7 +28,7 @@ const EVENTS = [
   [FIRE, "6 June 1889: the Great Fire takes the business district"],
   [1890, "The town rebuilds in brick"],
 ];
-const place = (year) => ((year - FIRST) / (LAST - FIRST)) * 100;
+const place = (year) => ((year - FIRST) / (MAPPED - FIRST)) * 100;
 
 // The files of the walk with their sizes. The bar goes by bytes.
 function downloads(until, tell) {

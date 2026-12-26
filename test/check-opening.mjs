@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { EXTRAS, FIRST_FILES, GONE_FILE, LATER_FILES, PICTURES } from "../src/files.js";
 import { threshold } from "../src/places.js";
-import { FIRE, SUMMER as FIRST, LAST, REBUILT, START } from "../src/years.js";
+import { FIRE, SUMMER as FIRST, MAPPED, REBUILT, START } from "../src/years.js";
 import { tick, TICKS } from "../src/opening/grids.js";
 import { unpack } from "../src/opening/town.js";
 import { above, down, facing, matrix, poster, POSTER } from "../src/opening/views.js";
@@ -14,7 +14,7 @@ const packed = readFileSync("dist/opening/town.gz");
 assert(packed.length < 200e3, `The model of the opening is small enough to come first: ${packed.length} bytes`);
 const { count } = await unpack(new Uint8Array(packed).buffer);
 const at = (year) => count(tick(year));
-assert(Math.abs(tick(LAST) - TICKS - 1) < 1e-9);
+assert(Math.abs(tick(MAPPED) - TICKS - 1) < 1e-9);
 assert(at(FIRST) > 0 && at(FIRST) < 40, `Houses in the first year: ${at(FIRST)}`);
 assert(at(1878.33) > 700 && at(1878.33) < 2000, `Buildings of 1878: ${at(1878.33)}`);
 // The town grows so fast that two months later there are more than before.

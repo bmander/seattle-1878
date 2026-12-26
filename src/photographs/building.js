@@ -36,7 +36,7 @@ export function oneBuilding({ data, state, go }) {
       const wide = bar.clientWidth, x = (year, open) => 14 + share(year, open) * (wide - 28), from = x(building.from);
       bar.replaceChildren(svg("line", { x1: 14, x2: wide - 14, y1: 34, y2: 34, class: "axis" }), svg("rect", { x: from, y: 25, width: Math.max(3, x(building.to, LAST_PRINT) - from), height: 18, rx: 3, class: "town" }),
         ...views.map(({ photo }) => svg("line", { x1: x(photo.best), x2: x(photo.best), y1: 20, y2: 48, class: "tick" })),
-        ...[1860, 1870, 1880, 1890].map((year) => svg("text", { x: x(year), y: 68, "text-anchor": "middle" }, String(year))));
+        ...[1860, 1870, 1880, 1890, 1900].map((year) => svg("text", { x: x(year), y: 68, "text-anchor": "middle" }, String(year))));
     };
     watch?.disconnect();
     watch = new ResizeObserver(draw);

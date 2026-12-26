@@ -8,8 +8,8 @@
 // 1888 and 1893. The headquarters follow a photograph (Seattle Photograph Collection 788)
 // of the front. The house on Columbia Street follows one with a hose team before it, whose
 // parapet says "Rebuilt 1888". That its front was the same before is a guess. No photograph of
-// the three wooden houses in their first state was found. They are guesses in the manner of
-// the chemical engine house on Broadway of the same year (the same collection, 492).
+// No. 3 and No. 4 in their first state was found. They are guesses in the manner of the
+// chemical engine house on Broadway of the same year (the same collection, 492).
 import { register } from "./index.js";
 import { corners, onto, raised, volume } from "./public-parts.js";
 
@@ -175,27 +175,44 @@ register("fire-headquarters", (raw) => raised(raw, 0.3, [0, -10], [[-12.8, -8.8]
 
 // The wooden houses: clapboards below, shingles above, one or two doors, a tower.
 const wood = (kit, more) => kit.facade({ on: "clapboard", paint: "maroon", trim: "cream", storeys: 2, first: 4.4, window: "sash", corners: true, belts: true, shingled: true, foot: "stone", lit: 0.35, every: 3.4, ...more });
+// House No. 2 follows two photographs. Warner's of about 1891 (Warner 66) shows it from Third:
+// dark, with a long roof hipped at both ends, a wide window under a flat roof of its own that
+// breaks the eave, and the round tower with its lantern and pole. CY, of 1903, gives the heights
+// from behind: the eave at 6 m, the ridge at 8.6, that of the tower at 10.1. By then a gable had
+// taken the place of the hip at the back. The arches of the front are seen from the side only.
 register("engine-house-2", (raw) => raised(raw, 0.3, [0, -8], [[-6.3, -6.5], [5.5, -6.5]], (kit) => {
-  for (const u of [-2.2, 2.7]) ramp(kit, u, -6.5, 3.4);
-  const wall = wood(kit, { paint: "barn" }), none = { ...wall, every: 0, bays: 0 }, r = [-6.3, -6.5, 5.5, 12], eave = 8;
-  volume(kit, r, 0, eave, { all: wall, front: { ...wall, every: 0, bays: 3, ground: "blank", door: 1, attic: 3, scales: true } }, { roof: "gable", rise: 5, over: 0.55, trim: "cream" });
-  const a = [r[0], r[1]], b = [r[2], r[1]];
-  gate(kit, a, b, 4.1, 3.1, 3.7, { ring: "plain/cream", thick: 0.28, out: 0.1 });
-  gate(kit, a, b, 9, 3.1, 3.7, { ring: "plain/cream", thick: 0.28, out: 0.1 });
+  for (const u of [-1.6, 3]) ramp(kit, u, -6.5, 3.4);
+  const wall = wood(kit, { paint: "barn", trim: "barn", first: 3.3, corners: false, every: 4.2 }), none = { ...wall, every: 0, bays: 0 }, r = [-6.3, -6.5, 5.5, 12], eave = 5.7, ridge = 8.4;
+  const path = corners(r), [a, b] = path;
+  path.forEach((p, i) => kit.wall(p, path[(i + 1) % 4], eave, i ? wall : none));
+  // The ridge lies toward the front, so that the slope behind it is long and low.
+  const o = 0.6, m = (r[0] + r[2]) / 2, low = eave - 0.25, out = corners([r[0] - o, r[1] - o, r[2] + o, r[3] + o]), s = [m, -2.9, ridge], n = [m, 3.6, ridge], c = out.map((p) => [...p, low]);
+  for (const face of [[c[0], c[1], s], [c[1], c[2], n, s], [c[2], c[3], n], [c[3], c[0], s, n]]) kit.plane(face, "roof/shingle");
+  kit.eaves(out, low, { trim: "barn", over: o });
+  kit.fine(() => { for (const q of [s, n]) kit.finial(q.slice(0, 2), ridge, 0.45, "barn"); });
+  // Doors under arches, and over them the arches of an open gallery.
+  for (const x of [4.7, 9.3]) gate(kit, a, b, x, 3.1, 3.05, { ring: "shingles/barn", thick: 0.28, out: 0.1 });
+  const p = onto(kit, a, b);
+  for (const x of [4.2, 7, 9.8]) {
+    kit.plane([p(x - 1, 3.75, 0.03), p(x + 1, 3.75, 0.03), ...Array.from({ length: 9 }, (_, i) => p(x + Math.cos((i * Math.PI) / 8), 4.4 + 0.75 * Math.sin((i * Math.PI) / 8), 0.03))], black);
+    kit.fine(() => kit.arch(a, b, { at: x, foot: 3.75, wide: 2, high: 1.45, thick: 0.2, out: 0.12, skin: "shingles/barn", sides: 10 }));
+  }
   kit.fine(() => {
-    kit.sign("ENGINE HOUSE No. 2", [-2.6, r[1]], [4.9, r[1]], 4.5, 0.5, { ink: "gold", board: "black", out: 0.14 });
-    const p = kit.onWall(a, b, eave);
-    kit.bar(p, 0, 11.8, -0.1, 0.2, 0.16, "plain/cream");
+    kit.bar(p, 2.4, 11.6, 3.62, 3.75, 0.2, "plain/barn");
+    kit.sign("ENGINE HOUSE No. 2", [-2.6, r[1]], [4.9, r[1]], 3.25, 0.36, { ink: "gold", board: "black", out: 0.16 });
   });
-  // The round turret on the corner of the streets.
+  // The wide window toward Third, under a flat roof that runs into the slope.
+  const box = [r[0] - 0.35, 2.6, r[0] + 2.6, 5.8];
+  volume(kit, box, 3.6, 6.7, { ...none, storeys: 1, first: 0, left: { ...none, storeys: 1, first: 0, bays: 1, window: "triple" } });
+  kit.lean([box[0], box[1], box[2] + 1, box[3]], 6.7, 7.1, { up: "right", over: 0.3, trim: "barn" });
+  // The round tower on the corner of the streets.
   const at = [-6, -5.9];
-  kit.turret({ at, wide: 2.5, sides: 16, from: 0, high: 10.4, facade: { ...none, storeys: 2, first: 5, bays: 4, window: "slit", corners: false }, roof: "none" });
-  for (let i = 0; i < 8; i++) kit.post([at[0] + 1.1 * Math.cos((i * Math.PI) / 4), at[1] + 1.1 * Math.sin((i * Math.PI) / 4)], 10.4, 12.3, 0.16, "cream");
-  kit.cylinder(at, 10.4, 11.1, 1.25, 1.25, { sides: 16, skin: "shingles/barn" });
-  kit.spire(at, 1.35, 12.3, 3.4, { sides: 16, over: 0.35, bell: 0.15, trim: "cream", finial: 1.1 });
-  kit.fine(() => kit.lathe(at, [[0.42, 11.35], [0.36, 11.6], [0.24, 11.9], [0.05, 12.02]], { sides: 12, skin: "gold" }));
-  kit.dormer([4.9, 3], "right", { wide: 2.2, high: 1.6, rise: 1, deep: 2.6, z: eave + 0.6, facade: { ...none, storeys: 1, first: 0, bays: 1, window: "pair", belts: false } });
-  kit.chimney([2.4, 7], eave + 2.4, eave + 6.6);
+  kit.turret({ at, wide: 2.4, sides: 16, from: 0, high: 8.4, facade: { ...none, storeys: 2, first: 4, bays: 0 }, roof: "none" });
+  for (let i = 0; i < 8; i++) kit.post([at[0] + 1.08 * Math.cos((i * Math.PI) / 4), at[1] + 1.08 * Math.sin((i * Math.PI) / 4)], 8.4, 9.9, 0.32, "barn");
+  kit.cylinder(at, 8.35, 8.4, 1.2, 1.2, { sides: 16, skin: "plain/black", cap: true });
+  kit.spire(at, 1.2, 9.9, 1.7, { sides: 16, over: 0.35, bell: 0, trim: "barn", finial: 0 });
+  kit.post(at, 11.5, 15.6, 0.09, "white");
+  kit.chimney([0.6, 8.2], 6, 8.8, { wide: 0.9, deep: 0.9 });
   kit.steps([0, 12], [0, 1], { wide: 1.2 });
 }));
 

@@ -1,6 +1,6 @@
 import * as T from "three";
 import { opened } from "./first/woods.js";
-import { LAST, span, when } from "./time.js";
+import { MAPPED, span, when } from "./time.js";
 
 // Every vertex of the town carries the number of its owner: a building, a fence, a
 // wharf, a ship. Here is the table of when each owner stands. The shaders look it
@@ -37,7 +37,7 @@ export function runs(packed = []) {
   for (let i = 0; i < packed.length; i += 2) for (let n = packed[i + 1]; n--;) out.push(packed[i]);
   return out;
 }
-export const thingSpan = ([start, end]) => [start ?? -Infinity, end === null || end >= LAST ? Infinity : end];
+export const thingSpan = ([start, end]) => [start ?? -Infinity, end === null || end === MAPPED ? Infinity : end];
 
 // Yards, fences and planted trees of the town of 1878 that have no first year. They came some
 // time after the forest was cut there, and the town grew little before 1865. Guesses. A trunk

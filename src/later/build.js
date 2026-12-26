@@ -275,9 +275,10 @@ export class Kit {
     const d = [x - X, y - Y], t = this.c * c + this.s * s, square = Math.abs(t) > 0.707;
     this.solids.push([d[0] * c + d[1] * s, d[1] * c - d[0] * s, square ? r - l : b - f, square ? b - f : r - l]);
   }
-  // The smoke of an open fire rises from here, as high as size says: 1 is 21 m.
-  smoke(u, v, z, size = 0.3) {
-    if (!this.near) this.smokes.push([...this.world(u, v), this.oz + z, size]);
+  // The smoke of an open fire rises from here, as high as size says: 1 is 21 m. That of coal
+  // under boilers is dark, and one sees it from far off.
+  smoke(u, v, z, size = 0.3, { coal = false } = {}) {
+    if (!this.near) this.smokes.push([...this.world(u, v), this.oz + z, size, coal]);
   }
   // Four corners with their places on the texture given by size: along, then up.
   quad(p, q, r, t, skin, wide = 0, high = 0) {
