@@ -1,4 +1,5 @@
 import * as T from "three";
+import { whole } from "./spare.js";
 import survey from "../public/survey/streets.json" with { type: "json" };
 
 // The beaten track wanders within the right of way. Second is traced from V,
@@ -14,7 +15,9 @@ const EARTH = { Front: 2, Mill: 4, Commercial: 4, Washington: 4, "South Second":
 // Local metres. Keep the two street directions separate at junctions.
 // Each pair stores distance to the axis and the estimated width of wear.
 // Half-metre samples are interpolated on the GPU independently of hill triangles.
-export function streetField() {
+export const streetField = () => whole(streets());
+// The same in steps, see spare.js.
+export function* streets() {
   const w = 1120,
     h = 2880,
     data = new Uint8Array(w * h * 4);
@@ -30,6 +33,7 @@ export function streetField() {
     const axis = worn[name] ?? middle;
     // Mill is measured from Commercial, like the grid south of it.
     let metres = name === "Mill" ? -axis.slice(1, 4).reduce((d, p, i) => d + Math.hypot(p[0] - axis[i][0], p[1] - axis[i][1]), 0) : 0;
+    yield;
     for (let k = 1; k < axis.length; k++) {
       const [x, y] = axis[k - 1],
         [u, v] = axis[k],

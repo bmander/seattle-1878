@@ -2,7 +2,8 @@ import { pictureSize, walkFov } from "./lens.js";
 import { readMeshes } from "./meshes.js";
 import { photoLens, travel } from "./survey/photoGeometry.js";
 import { roadStrips } from "./roads.js";
-import { streetField } from "./streetField.js";
+import { streets } from "./streetField.js";
+import { whole as atOnce } from "./spare.js";
 import { headlamp } from "./headlamp.js";
 import { horizon, wharfSkyline } from "./horizon.js";
 import { makeTerrain } from "./terrain.js";
@@ -52,7 +53,7 @@ export function decode(file, meta, scene, material, runs = {}) {
 }
 
 // Rebuild the tree crowns at the placements exported from Blender.
-function woodland(trees, material, scene, near = false) {
+function* woodland(trees, material, scene, near = false) {
   let seed = 1847;
   const rand = () => (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296;
   let pos = [],
@@ -82,6 +83,7 @@ function woodland(trees, material, scene, near = false) {
     const next = bin([kind, x, y]);
     if (next !== tile) {
       flush();
+      yield;
       tile = next;
     }
     rows.push([x, y, pos.length / 3]);
@@ -201,9 +203,9 @@ function timber(rows, material, scene) {
 }
 // Firs with every bough. Other plants as middle_distance.py bakes them: a trunk, and
 // leaves on planes that cross in it and stay in place as one walks past.
-function planting(rows, material, scene, near = false) {
+function* planting(rows, material, scene, near = false) {
   const firs = rows.filter(([kind]) => kind === "Fir" || kind === "Young");
-  if (firs.length) woodland(firs.map(([kind, x, y, z, h, turn]) => [kind === "Young" ? "Fir young" : kind, x, y, z, h / 20, turn]), material, scene, near);
+  if (firs.length) yield* woodland(firs.map(([kind, x, y, z, h, turn]) => [kind === "Young" ? "Fir young" : kind, x, y, z, h / 20, turn]), material, scene, near);
   const squares = new Map();
   for (const row of rows) {
     if (row[0] === "Fir" || row[0] === "Young") continue;
@@ -288,7 +290,7 @@ function nearWood(stock, stand, material, scene) {
     for (const key of wanted) {
       if (built.has(key)) continue;
       const square = new T.Group();
-      planting(first ? cells.get(key) : cells.get(key).filter((row) => !row[6]), material, square, true);
+      atOnce(planting(first ? cells.get(key) : cells.get(key).filter((row) => !row[6]), material, square, true));
       built.set(key, square);
       group.add(square);
     }
@@ -297,8 +299,10 @@ function nearWood(stock, stand, material, scene) {
 }
 
 // What the town is painted with. Its pictures and tables come later.
-export function paint(canvas) {
-  const scene = new T.Scene(), { renderer, software, target, trial, send, ready, rest } = easel(canvas, off("chip")), field = streetField();
+export function* paint(canvas) {
+  const scene = new T.Scene(), { renderer, software, target, trial, send, fill, ready, rest } = easel(canvas, off("chip"));
+  yield;
+  const field = yield* streets();
   const material = new T.ShaderMaterial({
     vertexShader: vertex,
     fragmentShader: fragment,
@@ -350,7 +354,7 @@ export function paint(canvas) {
   const corners = batch(new Float32Array(9), new Uint8Array(12), new Uint32Array(3), material, new Uint16Array(3));
   send([corners, ...depths ? [new T.Mesh(corners.geometry, depths.look)] : []]);
   send([whole({ ...uniforms, capture: { value: trial.texture }, sceneDepth: { value: trial.depthTexture } }, finish)], { surface: null });
-  return { renderer, software, target, send, ready, rest, scene, material, depths, pass, uniforms };
+  return { renderer, software, target, send, fill, ready, rest, scene, material, depths, pass, uniforms };
 }
 // A pass over the whole picture.
 const whole = (uniforms, fragmentShader) => new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
@@ -359,7 +363,7 @@ const whole = (uniforms, fragmentShader) => new T.Mesh(new T.PlaneGeometry(2, 2)
 }));
 // Makes the walk in steps for spare.js, so that the page goes on while it does.
 export function* createViewer(canvas, painted, campus, shore, ranges, probe, roads, slope, city) {
-  const { renderer, software, target, send, ready, rest, scene, material, depths, pass, uniforms } = painted, strandBounds = city.strand.bounds;
+  const { renderer, software, target, send, fill, ready, rest, scene, material, depths, pass, uniforms } = painted, strandBounds = city.strand.bounds;
   lives.load(city);
   felling.load(city);
   const camera = new T.PerspectiveCamera(45, 1, 0.25, 650);
@@ -386,12 +390,12 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     if (kind==="Fir") tree[4]=Math.max(.2,(wharfSkyline(city.peterson,x,y,z+20*s)-z)/20);
   }
   yield;
-  woodland(terrain.woods, material, scene);
+  yield* woodland(terrain.woods, material, scene);
   yield;
   const grown = [...scene.children];
   const close = ([, x, y]) => x > city.xs[0] - 60 && x < 185 && y > city.ys[0] && y < city.ys.at(-1) + 40;
   const plants = city.foliage.filter(([kind]) => !WOOD.includes(kind));
-  planting(plants.filter(close), material, scene);
+  yield* planting(plants.filter(close), material, scene);
   yield;
   timber(city.foliage.filter(([kind]) => WOOD.includes(kind)), material, scene);
   yield;
@@ -576,7 +580,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
   // With seen, what is not in the picture of the camera waits until view.rest() is called.
   const met = new WeakSet();
   function prepare(more = [], seen = false) {
-    const all = [], frustum = new T.Frustum(), ball = new T.Sphere();
+    const all = [], inView = [], frustum = new T.Frustum(), ball = new T.Sphere();
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const shows = (mesh) => {
@@ -587,11 +591,15 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     for (const world of [far, scene]) {
       if (seen) world.updateMatrixWorld();
       world.traverse((mesh) => {
-        if (mesh.material && !met.has(mesh)) met.add(mesh), all.push(mesh);
+        if (!mesh.material) return;
+        if (!met.has(mesh)) met.add(mesh), all.push(mesh);
+        if (seen && shows(mesh)) inView.push(mesh);
       });
     }
     const [now, later] = seen ? [all.filter(shows), all.filter((mesh) => !shows(mesh))] : [all, []];
     send(now);
+    // Their corners, too, but not before the large meshes are in pieces.
+    if (seen) fill(inView);
     send(more.map((look) => new T.Mesh(new T.BufferGeometry(), look)));
     // By night, and on a dull day, nothing has a shadow.
     if (shadows.any) send(now.filter((mesh) => mesh.material.shade).map((mesh) => new T.Mesh(mesh.geometry, mesh.material.shade)), { surface: shadows.surface });

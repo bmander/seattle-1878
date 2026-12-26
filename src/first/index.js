@@ -79,8 +79,10 @@ void main(){
  gl_FragColor=seen(col*sky,n);
 }`;
 
-export function createFirst(bytes, viewer) {
-  const data = unpackFirst(bytes), land = surface(data), { heights, years, cover } = data;
+export function* createFirst(bytes, viewer) {
+  const data = unpackFirst(bytes);
+  yield;
+  const land = surface(data), { heights, years, cover } = data;
   const position = new Float32Array(3 * N), rise = new Float32Array(3 * N), index = [], days = new Float32Array(2 * N);
   for (let j = 0, k = 0; j < high; j++) for (let i = 0; i < wide; i++, k++) {
     position.set([X + i * cell, heights[2 * k] / 100, -(Y + j * cell)], 3 * k);
@@ -89,12 +91,14 @@ export function createFirst(bytes, viewer) {
     index.push(k, k + 1, k + wide + 1, k, k + wide + 1, k + wide);
     days.set([land.until(i, j) - 1850, 1], 2 * k);
   }
+  yield;
   const map = new T.DataTexture(Uint16Array.from(days, T.DataUtils.toHalfFloat), wide, high, T.RGFormat, T.HalfFloatType);
   map.needsUpdate = true;
   early.firstDays.value = map;
   // Only the corners that a face uses.
   const used = new Map(), order = index.map((k) => used.get(k) ?? (used.set(k, used.size), used.size - 1)), list = [...used.keys()];
   const pick = (a, n) => { const out = new a.constructor(n * list.length); list.forEach((k, i) => { for (let c = 0; c < n; c++) out[n * i + c] = a[n * k + c]; }); return out; };
+  yield;
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.BufferAttribute(pick(position, 3), 3));
   geometry.setAttribute("rise", new T.BufferAttribute(pick(rise, 3), 3));
@@ -102,12 +106,14 @@ export function createFirst(bytes, viewer) {
   // The slope over 4 m, in the frame of the map, in 1856 and before the mill.
   const up = new Float32Array(3 * list.length), lean = new Float32Array(2 * list.length), older = new Float32Array(3 * N), h = (k) => heights[2 * k] / 100;
   for (let k = 0; k < N; k++) older.set(before(X + (k % wide) * cell, Y + Math.floor(k / wide) * cell, h(k)), 3 * k);
+  yield;
   const slope = (z, k) => new T.Vector3((z(k - 1) - z(k + 1)) / (2 * cell), (z(k - wide) - z(k + wide)) / (2 * cell), 1).normalize();
   list.forEach((k, i) => {
     const n = slope(h, k), m = slope((q) => h(q) - (older[3 * q] || 0), k);
     up.set([n.x, n.y, n.z], 3 * i);
     lean.set([m.x, m.y], 2 * i);
   });
+  yield;
   geometry.setAttribute("older", new T.BufferAttribute(pick(older, 3), 3));
   geometry.setAttribute("lean", new T.BufferAttribute(lean, 2));
   geometry.setAttribute("normal", new T.BufferAttribute(up, 3));
@@ -120,7 +126,9 @@ export function createFirst(bytes, viewer) {
   const mesh = new T.Mesh(geometry, material);
   mesh.name = "First ground";
   viewer.scene.add(mesh);
+  yield;
   viewer.forest(data.trees);
+  yield;
   const built = works.build((x, y) => land.height(x, y, 1856.2) ?? viewer.terrain.height(x, y), viewer, data.trees);
   return { ...land, extend: (town) => land.extend(town, works), mesh, works: built, update: (year) => (built.visible = mesh.visible = year < 1878) };
 }

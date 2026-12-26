@@ -26,8 +26,10 @@ import { pacer, SHARES } from "./pace.js";
 import { createFirst } from "./first/index.js";
 import { heading, onward } from "./survey/photoGeometry.js";
 import { driving } from "./engines/driving.js";
+import { engines } from "./engines/trains.js";
 import { nearestCorner, region } from "./placeName.js";
 import { findPlace, landmarks, threshold } from "./places.js";
+import { turned } from "./easel.js";
 import { createViewer, paint } from "./scene.js";
 import { inventoryPanel } from "./inventoryPanel.js";
 import { settingsMenu } from "./settings.js";
@@ -44,7 +46,7 @@ import { surveyUI } from "./survey/survey.js";
 import { daylight, light } from "./daylight.js";
 import { season } from "./season.js";
 import { sunTrail } from "./sunTrail.js";
-import { unpack as unpackTables } from "./tables.js";
+import { unpacking } from "./tables.js";
 import { weather } from "./weather.js";
 import { weatherGlass } from "./weatherGlass.js";
 import { ribbon } from "./ribbon.js";
@@ -659,6 +661,7 @@ function along({ yaw, pitch, zoom }) {
   pose.zoom = zoomTarget;
   // Its pictures cost next to nothing, so more is left between them than in the walk.
   if (!viewer?.software) spare.share = 8;
+  turned();
   spare.covered = false;
   spare.drew();
   clearTimeout(resting);
@@ -747,7 +750,7 @@ async function init() {
   // Without the opening and without a link the walk begins in 1878.
   const first = asked(location), back = (first.linked || opening ? first.year : WALK) < REBUILT;
   // The card gets its first work while the files are on their way.
-  const painting = pause().then(() => paint(canvas));
+  const painting = pause().then(() => made(paint(canvas)));
   let [painted, gone, grounds, base, info, shore, ranges, slope, early, probe, roads, hourly, stars] = await Promise.all([
     painting,
     back ? readGone() : null,
@@ -762,7 +765,7 @@ async function init() {
   let sighted = null;
   const sight = () => sighted ??= bytes(SIGHTINGS).then((seen) => loadSightings(JSON.parse(new TextDecoder().decode(seen)))).catch((e) => console.error(e));
   if (["photo", "map", "site", "spot"].some((k) => params.has(k))) await sight();
-  city = unpackTables(info);
+  city = await made(unpacking(info));
 
   prepareFits(city,params);
   // Only now one knows the date of a photograph. A list of photographs looks at the town of
@@ -780,7 +783,7 @@ async function init() {
   block = await made(townOf(base, gone, city, viewer.material));
   viewer.scene.add(block.group);
   await pause();
-  viewer.first = createFirst(early, viewer);
+  viewer.first = await made(createFirst(early, viewer));
   await pause();
   const gables=unpack(await bytes(gablesOf(city)),viewer.material);
   wind = plume(viewer.scene);
@@ -888,6 +891,7 @@ async function init() {
       },
     },
   };
+  await made(engines());
   const railway = workplaces.open("railway", driving(driver)), milled = (year) => year >= MILLED[0] && year < MILLED[1];
   workplaces.expect({
     name: "mill", needed: () => milled(when.now) || milled(when.goal),

@@ -4,6 +4,13 @@
 import * as T from "three";
 
 const SHORT = 12, OFTEN = 10; // milliseconds: for one round of questions, and until the next
+const LOAD = 3e6, ROUNDS = 4; // bytes of corners that go to the card in one round, and milliseconds
+const PATIENCE = 10000; // milliseconds that a hand can hold up the shaders in all
+
+// While somebody turns the picture of the entry, no shader begins. The card would have no time
+// for that picture until it is done.
+let turning = -Infinity;
+export const turned = () => void (turning = performance.now() + 700);
 
 export function easel(canvas, lowPower) {
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: lowPower ? "low-power" : "high-performance", alpha: false, antialias: false });
@@ -27,7 +34,9 @@ export function easel(canvas, lowPower) {
   // Meshes on their way: first the card makes their programs, then it draws a triangle with
   // each, and then all is done that it does at a first picture only.
   const known = new Set(), batches = [], idle = [];
-  let busy = false, resting = false;
+  // Meshes whose corners the card does not have yet. A first picture would wait for all of them.
+  const loads = [], filled = new WeakSet();
+  let busy = false, resting = false, loading = null, patience = PATIENCE, asked = 0;
   const mark = () => {
     const sign = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.flush();
@@ -38,23 +47,27 @@ export function easel(canvas, lowPower) {
   // its programs are made once rest() has been called, and it draws nothing ahead.
   function send(meshes, { surface = trial, wait = false } = {}) {
     if (wait && !resting) return void idle.push([meshes, surface]);
-    const world = new T.Scene();
-    world.matrixWorldAutoUpdate = false;
+    const world = { children: [] };
     for (const mesh of meshes) for (const look of [mesh.material ?? []].flat()) {
       const key = look.uuid + layout(mesh);
       if (known.has(key)) continue;
       known.add(key);
       world.children.push(stub(mesh, look));
     }
-    if (!world.children.length) return;
+    // Where the browser makes programs beside its other work they all begin at once. Elsewhere
+    // the whole page waits while it makes one, so that they come one at a time.
+    const every = parallel ? [world.children] : world.children.map((one) => [one]);
+    for (const children of every) if (children.length) batches.push({ world: Object.assign(new T.Scene(), { children, matrixWorldAutoUpdate: false }), surface, programs: null, sign: null, drawn: wait });
+    if (!busy && batches.length) step();
+  }
+  function compile(batch) {
     const before = renderer.getRenderTarget();
     // The kind of surface is a part of the program.
-    renderer.setRenderTarget(surface);
-    renderer.compile(world, camera);
+    renderer.setRenderTarget(batch.surface);
+    renderer.compile(batch.world, camera);
     renderer.setRenderTarget(before);
-    const programs = new Set(world.children.flatMap(({ material }) => [...renderer.properties.get(material).programs?.values() ?? []]));
-    batches.push({ world, surface, programs: [...programs], sign: parallel ? null : mark(), drawn: wait });
-    if (!busy) step();
+    batch.programs = [...new Set(batch.world.children.flatMap(({ material }) => [...renderer.properties.get(material).programs?.values() ?? []]))];
+    batch.sign = parallel ? null : mark();
   }
   function draw({ world, surface }) {
     const before = renderer.getRenderTarget(), { autoClear, sortObjects } = renderer;
@@ -67,11 +80,49 @@ export function easel(canvas, lowPower) {
       Object.assign(renderer, { autoClear, sortObjects });
     }
   }
+  function fill(meshes) {
+    for (const mesh of meshes) if (!filled.has(mesh.geometry)) filled.add(mesh.geometry), loads.push(mesh);
+    if (!busy && loads.length) step();
+  }
+  // Draws nothing of some meshes, for which three.js hands their corners to the card.
+  function load() {
+    const world = new T.Scene(), until = performance.now() + ROUNDS, ranges = [];
+    world.matrixWorldAutoUpdate = false;
+    for (let bytes = 0; loads.length && bytes < LOAD && performance.now() < until;) {
+      const mesh = loads.shift(), { geometry } = mesh, { attributes, index, drawRange } = geometry;
+      // The pieces of a large mesh share its corners.
+      for (const a of [...Object.values(attributes), index]) {
+        const data = a && (a.data ?? a);
+        if (data && !filled.has(data)) filled.add(data), (bytes += data.array.byteLength);
+      }
+      ranges.push([geometry, drawRange.start, drawRange.count]);
+      geometry.setDrawRange(0, 0);
+      world.children.push(stand(mesh, geometry, mesh.material));
+    }
+    try {
+      draw({ world, surface: trial });
+    } catch (error) {
+      console.error(error); // The first picture does it instead.
+    } finally {
+      for (const [geometry, start, count] of ranges) geometry.setDrawRange(start, count);
+    }
+    loading = mark();
+  }
+  // Whether a hand turns the picture of the entry, but not for ever.
+  function held() {
+    const now = performance.now(), since = Math.min(100, now - asked);
+    asked = now;
+    return now < turning && (patience -= since) > 0;
+  }
   function step() {
-    const until = performance.now() + SHORT;
-    while (batches.length && performance.now() < until) {
+    const until = performance.now() + SHORT, wait = held();
+    while (!wait && batches.length && performance.now() < until) {
       const [batch] = batches;
       if (!passed(batch.sign)) break;
+      if (!batch.programs) {
+        compile(batch);
+        continue;
+      }
       if (batch.drawn && !batch.programs.length) {
         batches.shift();
         for (const { geometry } of batch.world.children) geometry.dispose();
@@ -93,13 +144,15 @@ export function easel(canvas, lowPower) {
       }
       batch.sign = mark();
     }
-    busy = batches.length > 0;
+    if (loading && passed(loading)) loading = null;
+    if (!loading && loads.length && (wait || !batches.length)) load();
+    busy = batches.length > 0 || loads.length > 0 || !!loading;
     if (busy) setTimeout(step, OFTEN);
   }
   // Whether the card has done all of it, as far as the browser can tell. A picture before that
   // waits for the card, and the whole page with it.
   return {
-    renderer, software, target, trial, send, ready: () => !batches.length,
+    renderer, software, target, trial, send, fill, ready: () => !batches.length && !loads.length && !loading,
     rest() {
       resting = true;
       for (const [meshes, surface] of idle.splice(0)) send(meshes, { surface, wait: true });
@@ -119,6 +172,9 @@ function stub(mesh, material) {
   }
   if (index) geometry.setIndex(new T.BufferAttribute(new index.array.constructor([0, 1, 2]), 1));
   if (many) geometry.instanceCount = 1;
+  return stand(mesh, geometry, material);
+}
+function stand(mesh, geometry, material) {
   const own = { children: [], geometry, material, visible: true, frustumCulled: false, count: 1, parent: null, onBeforeRender() {}, onAfterRender() {} };
   return Object.create(mesh, Object.fromEntries(Object.entries(own).map(([key, value]) => [key, { value, writable: true }])));
 }

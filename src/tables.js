@@ -3,6 +3,8 @@
 // packs them in columns, each number as what it differs from its neighbour. Nothing is lost
 // but the sign of a zero: unpack() gives the very object of the bake. In the file a line of JSON comes first, with a
 // note where each list was, and then the numbers in planes of bytes.
+import { whole } from "./spare.js";
+
 const text = new TextDecoder(), letters = new TextEncoder();
 const FEW = 24; // Shorter lists stay as they are.
 const NOTE = "$"; // No key of the index has this name.
@@ -88,7 +90,9 @@ export function pack(whole, size) {
   return all;
 }
 
-export function unpack(bytes) {
+export const unpack = (bytes) => whole(unpacking(bytes));
+// The same in steps, see spare.js.
+export function* unpacking(bytes) {
   // Some tests and tools give the plain file of the bake.
   const line = bytes.indexOf(10), from = line + 1;
   if (line < 0 || from === bytes.length) return JSON.parse(text.decode(bytes));
@@ -138,5 +142,10 @@ export function unpack(bytes) {
     return v;
   }
   const head = JSON.parse(text.decode(bytes.subarray(0, line)));
-  return take(head);
+  if (!head || typeof head !== "object" || Array.isArray(head) || head[NOTE]) return take(head);
+  for (const key in head) {
+    head[key] = take(head[key]);
+    yield;
+  }
+  return head;
 }

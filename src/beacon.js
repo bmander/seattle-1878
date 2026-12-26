@@ -25,11 +25,12 @@ export function beacon(data, scene, skyShader, ground, houses = []) {
   geo.setAttribute("kind", new T.BufferAttribute(kind, 1));
   // What stands on a lot of the register is its house, and stands as long.
   const owner = new Uint16Array(verts);
+  const walls = [];
+  for (let i = 0; i < verts; i++) if (kind[i] >= 0.5) walls.push(i);
   for (const site of houses)
     for (const [x, y, w, d, turn] of site.parts) {
       const cos = Math.cos(turn), sin = Math.sin(turn);
-      for (let i = 0; i < verts; i++) {
-        if (kind[i] < 0.5) continue;
+      for (const i of walls) {
         const a = pos[3*i] - x, b = -pos[3*i+2] - y;
         if (Math.abs(a*cos + b*sin) < w/2 + 1.2 && Math.abs(b*cos - a*sin) < d/2 + 1.2) owner[i] = lives.number(site.id);
       }
