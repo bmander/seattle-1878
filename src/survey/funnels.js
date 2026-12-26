@@ -1,8 +1,12 @@
 import {
   BufferAttribute, BufferGeometry, Frustum, LineBasicMaterial, LineSegments,
-  Matrix4, Raycaster, Vector2, Vector3,
+  Matrix4, Raycaster, Vector2, Vector3, Vector4,
 } from 'three';
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
+import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { frustum } from './photoGeometry.js';
+import { dates } from './researchPanel.js';
 
 // Optical-axis distance, in the same metres as the street survey. The width
 // and height then follow from each photograph's lens and aspect ratio.
@@ -76,8 +80,60 @@ export function makeWires(camera,photos) {
   return {visible,lines,update};
 }
 
-// Confirm occlusion only on selection. Test the actual point on the wire
-// when a tap lands just beside a distant edge, not the sky beside it.
+// The funnel under the mouse once more, in broad bright lines. The graphics card draws a plain
+// line one pixel wide at most, so these are narrow quads. They hide behind the town as the wires do.
+export function makeHighlight() {
+  const g=new LineSegmentsGeometry().setPositions(new Float32Array(edges.length*6));
+  const mesh=new LineSegments2(g,new LineMaterial({
+    color:0xffffff, linewidth:3.5, depthTest:true, depthWrite:false, transparent:true,
+  }));
+  mesh.name='Camera funnel under the mouse';
+  mesh.visible=mesh.frustumCulled=false;
+  mesh.renderOrder=1;
+  mesh.layers.set(1);
+  const {data}=g.attributes.instanceStart;
+  return {mesh,show(row){
+    mesh.visible=!!row;
+    if(!row)return;
+    edges.forEach(([a,b],i)=>{
+      row.vertices[a].toArray(data.array,i*6);
+      row.vertices[b].toArray(data.array,i*6+3);
+    });
+    data.needsUpdate=true;
+  }};
+}
+
+// The part of an edge within the view, as two points from -1 to 1, or null.
+const ends=[new Vector4(),new Vector4()];
+function seen(camera,a,b) {
+  const [p,q]=ends;
+  for(const [v,end] of [[a,p],[b,q]])
+    end.set(v.x,v.y,v.z,1).applyMatrix4(camera.matrixWorldInverse).applyMatrix4(camera.projectionMatrix);
+  let from=0,to=1;
+  for(const side of [v=>v.w+v.x,v=>v.w-v.x,v=>v.w+v.y,v=>v.w-v.y,v=>v.w+v.z]){
+    const d=side(p),e=side(q);
+    if(d<0 && e<0)return null;
+    if(d<0)from=Math.max(from,d/(d-e));
+    else if(e<0)to=Math.min(to,d/(d-e));
+  }
+  if(from>to)return null;
+  return [from,to].map(t=>{
+    const w=p.w+(q.w-p.w)*t;
+    return {x:(p.x+(q.x-p.x)*t)/w,y:(p.y+(q.y-p.y)*t)/w};
+  });
+}
+// Where the label of a funnel stands, from -1 to 1: over the middle of the upper edge of the
+// picture as far as that is in view, and clear of its higher end, else over the highest point
+// in view. Null if one looks through a funnel so close that no edge of it is in view.
+export function labelPoint(camera,{vertices:v}) {
+  const top=seen(camera,v[1],v[2]);
+  if(top)return {x:(top[0].x+top[1].x)/2,y:Math.max(top[0].y,top[1].y)};
+  return edges.flatMap(([a,b])=>seen(camera,v[a],v[b])??[])
+    .reduce((best,p)=>best && best.y>=p.y?best:p,null);
+}
+
+// Confirm occlusion only where a wire or a face is under the pointer. Test the actual point on
+// the wire when a tap lands just beside a distant edge, not the sky beside it.
 export function blocked(scene,caster,point) {
   caster.far=caster.ray.origin.distanceTo(point)-.005;
   caster.ray.lookAt(point);
@@ -89,16 +145,42 @@ export function blocked(scene,caster,point) {
   return hits.length>0;
 }
 
-export function funnels({camera,renderer,scene},photos,open,dirty) {
+export function funnels({camera,renderer,scene},photos,open,dirty,busy=()=>false) {
   const canvas=renderer.domElement;
   const hud=document.querySelector('.hud'), shown=document.getElementById('photos');
   const {visible,lines,update}=makeWires(camera,photos);
-  scene.add(lines);
+  const highlight=makeHighlight(), label=document.getElementById('cameraLabel');
+  scene.add(lines,highlight.mesh);
   const caster=new Raycaster(), pointer=new Vector2(), hit=new Vector3();
   const projected=new Vector3(), point=new Vector3();
+  // The mouse over the canvas, the funnel that a click would open there, and the size of its label.
+  let mouse=null, lit=null, size;
   function draw(away) {
     update(away || !shown.checked || hud.hidden);
-    if(!visible.length)canvas.style.cursor='';
+    // The view may have moved under a mouse that rests.
+    light();
+    if(lit)place();
+  }
+  // Returns whether another funnel is lit than before.
+  function light() {
+    const row=mouse && !busy()?target(...mouse)?.row ?? null:null;
+    if(row===lit)return false;
+    lit=row;
+    highlight.show(row);
+    canvas.style.cursor=row?'pointer':'';
+    label.hidden=!row;
+    if(row){
+      label.textContent=dates(row.q);
+      size=[label.offsetWidth,label.offsetHeight];
+    }
+    return true;
+  }
+  function place() {
+    const w=canvas.clientWidth,h=canvas.clientHeight,at=labelPoint(camera,lit);
+    const x=at?(at.x+1)*w/2:mouse[0],y=at?(1-at.y)*h/2:mouse[1];
+    const inside=(v,most)=>Math.max(8,Math.min(most-8,v));
+    label.style.left=inside(x-size[0]/2,w-size[0])+'px';
+    label.style.top=inside(y-size[1]-10,h-size[1])+'px';
   }
   function pick(x,y,margin=5) {
     if(!visible.length)return;
@@ -131,13 +213,19 @@ export function funnels({camera,renderer,scene},photos,open,dirty) {
     }
     if(selected)return {row:selected,point,depth:point.distanceTo(ray.origin)};
   }
+  // What a click opens: the funnel there, unless something stands before it.
+  function target(x,y,margin) {
+    const choice=pick(x,y,margin);
+    return choice && !blocked(scene,caster,choice.point)?choice:null;
+  }
   function enter(x,y,touch) {
-    const choice=pick(x,y,touch?13:5);
-    if(choice && !blocked(scene,caster,choice.point)){open(choice.row.i);return true}
-    return false;
+    const choice=target(x,y,touch?13:5);
+    if(choice)open(choice.row.i);
+    return !!choice;
   }
   shown.onchange=dirty;
   return {visible,lines,draw,pick,enter,hover(x,y){
-    canvas.style.cursor=x!==undefined && pick(x,y)?'pointer':'';
+    mouse=x===undefined?null:[x,y];
+    if(light())dirty();
   }};
 }
