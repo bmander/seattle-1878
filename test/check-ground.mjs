@@ -193,8 +193,8 @@ for (const square of all) {
   const t = performance.now(), m = build(square, plan);
   cost.push(performance.now() - t);
   made.set(square, m);
-  const near = 12 * m.beams.near.count + 13 * m.posts.near.count, mid = 12 * m.beams.mid.count + 2 * m.leaves.count, feet = 13 * m.posts.mid.count, ends = 3 * m.posts.mid.count;
-  Object.assign(square, { near, mid, feet, ends, far: m.faces.index.length / 3, tops: m.faces.tops / 3 });
+  const near = 12 * m.beams.near.count + 13 * m.posts.near.count, mid = 12 * m.beams.mid.count + 2 * m.leaves.count, feet = 13 * m.posts.mid.count, ends = 3 * m.posts.mid.count, butts = 4 * m.beams.mid.count;
+  Object.assign(square, { near, mid, feet, ends, butts, far: m.faces.index.length / 3, tops: m.faces.tops / 3 });
   sum.faces += square.far, sum.beams += m.beams.near.count + m.beams.mid.count, sum.posts += m.posts.near.count + m.posts.mid.count, sum.wires += m.wires.count / 2, sum.leaves += m.leaves.count;
   for (const rows of [m.faces, m.beams.near, m.beams.mid, m.posts.near, m.posts.mid, m.wires, m.leaves]) for (const list of rows.lists) assert(list.every(Number.isFinite), "A number is missing in " + square.key);
 }
@@ -255,7 +255,7 @@ for (const eye of all) {
     const x = SQUARE * (s.i - eye.i), y = SQUARE * (s.j - eye.j), d = Math.hypot(Math.max(0, Math.abs(x) - SQUARE / 2), Math.max(0, Math.abs(y) - SQUARE / 2));
     if (d > 1850) return null;
     return { d, turn: Math.atan2(y, x), wide: Math.atan2(SQUARE * 0.71, Math.max(1, Math.hypot(x, y) - SQUARE / 2)),
-      n: s.tops + (d < 1150 ? s.mid : 0) + (d < 750 ? s.feet - (d < ENDS ? 0 : s.ends) + s.far - s.tops : 0) + (d < 260 ? s.near : 0), c: 1 + (d < 1150 ? 3 : 0) + (d < 260 ? 3 : 0) };
+      n: s.tops + (d < 1150 ? s.mid - (d < ENDS ? 0 : s.butts) : 0) + (d < 750 ? s.feet - (d < ENDS ? 0 : s.ends) + s.far - s.tops : 0) + (d < 260 ? s.near : 0), c: 1 + (d < 1150 ? 3 : 0) + (d < 260 ? 3 : 0) };
   }).filter(Boolean);
   around = Math.max(around, seen.reduce((sum, s) => sum + s.n, 0));
   for (let k = 0; k < 16; k++) {

@@ -71,7 +71,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
   }
   group.name = "Later ground";
   for (const square of all) square.middle = [(square.i + 0.5) * SQUARE, (square.j + 0.5) * SQUARE];
-  // A box along x and a prism of five sides, one metre each.
+  // A box along x, its two ends first, and a prism of five sides, one metre each. See living.js.
   const unit = shape(new T.BoxGeometry(1, 1, 1).translate(0.5, 0, 0)), round = prism();
   const card = new T.BufferGeometry();
   card.setAttribute("position", new T.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3));
