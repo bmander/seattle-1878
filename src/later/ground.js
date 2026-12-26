@@ -19,12 +19,12 @@ import { apartFrom, nameOf, streetFile, STREETS } from "../files.js";
 import { clearedOn, clearing, dig, felled, lay, lift } from "../clearing.js";
 import { base, SEA } from "./ground/base.js";
 import { FROM, planning, SQUARE } from "./ground/plan.js";
-import { crossings } from "./ground/names.js";
+import { crossing } from "./ground/names.js";
 import { living } from "./ground/living.js";
 import { materials } from "./ground/shader.js";
 import { walk } from "./ground/walk.js";
 import { lives } from "../lives.js";
-import { spare } from "../spare.js";
+import { spare, whole } from "../spare.js";
 import { begin, prepare } from "./begin.js";
 import { glance } from "./glance.js";
 
@@ -183,6 +183,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
       } else if (far < REACH && !square.broken) {
         square.due = due(square);
         square.rank = view.rank(far, room(square), square.due);
+        square.order?.ahead(square.rank);
         // Those behind one's back can wait until the crew has made them, and cost no traffic.
         square.fetch = square.due && known.has(nameOf(square)) && (far <= STREETS || view.sees(room(square)));
         wanted.push(square);
@@ -256,10 +257,13 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
     return best;
   }
 
+  // Found in spare time. Who asks before gets them at once.
+  const search = crossing(plan.ways);
   let met;
+  spare.through(search, { far: () => 0 }).then((all) => (met ??= all));
   return {
     group, plan, update, pick, laid: { order, crew, floors: made.floors }, looks: Object.values(looks),
-    get crossings() { return (met ??= crossings(plan.ways)); },
+    get crossings() { return (met ??= whole(search)); },
     // Squares within reach that do not stand yet.
     get waiting() { return wanted.length; },
     // Whether all of them stand that have anything at the date so many metres from the eye.

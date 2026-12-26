@@ -175,7 +175,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     return [parts, cellsOf(found)];
   })());
   const byKey = new Map(chunks.map((c) => [c.key, c])), view = glance();
-  let waiting = [...chunks], ordered = 0, gone = false, done, eye = [NaN, NaN];
+  let waiting = [...chunks], batches = new Map(), gone = false, done, eye = [NaN, NaN];
   const ready = new Promise((ok) => (done = ok)), stats = { buildings: found.length, triangles: 0, vertices: 0, chunks: chunks.length };
   for (const c of chunks) c.room = [c.i * CELL - MARGIN, c.j * CELL - MARGIN, (c.i + 1) * CELL + MARGIN, (c.j + 1) * CELL + MARGIN];
   function shape(chunk, { arrays, houses }) {
@@ -205,10 +205,12 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
       c.rank = view.rank(c.away, c.room, c.due, 1 / 8);
     }
     waiting.sort((a, b) => b.rank - a.rank);
+    // What was ordered for another view or date moves on with the rest.
+    for (const [batch, asked] of batches) asked.ahead(Math.min(...batch.map((c) => c.rank)));
   }
   // No more orders than the crew has hands for, so that the first of the next view need not wait.
   function pass() {
-    while (!gone && ordered < 2 * crew.hands) {
+    while (!gone && batches.size < 2 * crew.hands) {
       const first = waiting.findLast((c) => !c.ordered);
       if (!first) return;
       if (!first.due && spare.moving) return void spare.later(pass);
@@ -221,11 +223,12 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
         batch.push(c);
         houses += c.members.length;
       }
-      ordered++;
-      crew.call("later.shells", { ...order, keys: batch.map((c) => c.key) }, { rank: first.rank }).then((made) => {
+      const asked = crew.call("later.shells", { ...order, keys: batch.map((c) => c.key) }, { rank: first.rank });
+      batches.set(batch, asked);
+      asked.then((made) => {
         if (!gone) for (const one of made) shape(byKey.get(one.key), one);
       }).catch((error) => gone || console.error("The houses of " + batch.map((c) => c.key).join(" "), error)).then(() => {
-        ordered--;
+        batches.delete(batch);
         if (gone) return;
         waiting = waiting.filter((c) => !batch.includes(c));
         if (batch.some((c) => c.members.some(stands))) spare.show(invalidate, !waiting.some((c) => c.due));
