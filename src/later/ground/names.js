@@ -1,4 +1,6 @@
 // Where one is in the later town: the crossing nearest by, under its names of the time.
+import { whole } from "../../spare.js";
+
 const MEET = 14; // a street that ends at another often stops at its edge
 const short = (name) => name.replace(/ (Street|Avenue|Road|Place|Way)$/, "");
 
@@ -21,13 +23,15 @@ function closest([a, b], [c, d]) {
   return best;
 }
 // ways: { record, start, end } of the streets.
-export function crossings(ways) {
+export const crossings = (ways) => whole(crossing(ways));
+export function* crossing(ways) {
   const streets = ways.filter((w) => w.record.kind === "street" && w.record.name && w.record.line?.length > 1).map(({ record: r, start, end }) => {
     const x = r.line.map((p) => p[0]), y = r.line.map((p) => p[1]);
     return { name: short(r.name), line: r.line, start, end, box: [Math.min(...x) - MEET, Math.min(...y) - MEET, Math.max(...x), Math.max(...y)] };
   });
   const out = [];
-  streets.forEach((s, n) => {
+  for (const [n, s] of streets.entries()) {
+    yield;
     for (const t of streets.slice(0, n)) {
       if (s.name === t.name || s.box[0] > t.box[2] || t.box[0] > s.box[2] || s.box[1] > t.box[3] || t.box[1] > s.box[3]) continue;
       const start = Math.max(s.start, t.start), end = Math.min(s.end, t.end);
@@ -38,6 +42,6 @@ export function crossings(ways) {
           if (far < MEET) out.push({ at, name: `${s.name} & ${t.name}`, start, end });
         }
     }
-  });
+  }
   return out;
 }
