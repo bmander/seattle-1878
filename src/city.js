@@ -2,6 +2,7 @@ import { GABLES, millPhase, millHeight, prepareMill } from "./mill.js";
 import * as T from "three";
 import { light, lightGLSL } from "./daylight.js";
 import { bytes } from "./bytes.js";
+import { readMeshes } from "./meshes.js";
 import { decode } from "./scene.js";
 import { split } from "./chunks.js";
 import { onMesh } from "./outland.js";
@@ -10,7 +11,6 @@ import { joined, numbered } from "./halves.js";
 import { spare, whole } from "./spare.js";
 import { lives, runs } from "./lives.js";
 import { when } from "./time.js";
-const text = new TextDecoder();
 export { bytes };
 function signs(meta, g) {
   for (const [n, [title, x, y, z, o, w, h, rot = 0]] of meta.signs.entries()) {
@@ -87,10 +87,9 @@ function signs(meta, g) {
   }
 }
 function* meshesOf(b, mat) {
-  const m = JSON.parse(text.decode(b.subarray(0, b.indexOf(10))));
-  const g = new T.Group();
+  const file = b.parts ? b : readMeshes(b), m = file.meta, g = new T.Group();
   yield;
-  decode(b, m, g, mat);
+  decode(file, m, g, mat);
   return [m, g];
 }
 export function unpack(b, mat) {

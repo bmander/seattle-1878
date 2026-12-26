@@ -74,6 +74,7 @@ export function easel(canvas, lowPower) {
       if (!passed(batch.sign)) break;
       if (batch.drawn && !batch.programs.length) {
         batches.shift();
+        for (const { geometry } of batch.world.children) geometry.dispose();
         continue;
       }
       const at = batch.programs.findIndex((program) => program.isReady() !== false);

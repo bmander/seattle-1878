@@ -1,5 +1,5 @@
 import { walkFov } from "./viewHash.js";
-import { places, unfolded } from "./repack.js";
+import { readMeshes } from "./meshes.js";
 import { photoLens, travel } from "./survey/photoGeometry.js";
 import { roadStrips } from "./roads.js";
 import { streetField } from "./streetField.js";
@@ -13,7 +13,6 @@ import { light } from "./daylight.js";
 import { depthFirst } from "./depthFirst.js";
 import { easel } from "./easel.js";
 import * as T from "three";
-import { gunzipSync } from "fflate";
 import { cast, vertex, fragment, finish } from "./shaders.js";
 import { felling, lives } from "./lives.js";
 import { caster } from "./sunShade.js";
@@ -24,63 +23,32 @@ import { when } from "./time.js";
 import { off } from "./switches.js";
 
 export const world = ([x, y, z]) => new T.Vector3(x, z, -y);
-function batch(pos, attrs, indices, material, owners) {
+function batch(pos, attrs, indices, material, owners, ball) {
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.BufferAttribute(pos, 3));
   geometry.setAttribute("ink", new T.BufferAttribute(attrs, 4));
   if (owners) geometry.setAttribute("owner", new T.BufferAttribute(owners, 1));
   if (indices) geometry.setIndex(new T.BufferAttribute(indices, 1));
-  enclose(geometry);
+  if (ball) geometry.boundingSphere = new T.Sphere(new T.Vector3(...ball), ball[3]);
+  else enclose(geometry);
   return new T.Mesh(geometry, material);
 }
 
-// File layout: metadata line, then byte planes of quantized positions, material,
-// two window coordinates, ambient visibility and signed delta triangle indices.
-// Parts of the town end with two planes of owners, each as its step from the one
-// before. Those of the campus come from the index, as runs.
-export function decode(bytes, meta, scene, material, runs = {}) {
-  let offset = bytes.indexOf(10) + 1;
-  for (const part of meta.parts) {
-    const { origin, step, count: n, indices: k, name, owners } = part, packed = part.fresh === undefined ? null : places(bytes, offset, part);
-    // The rest of a corner lies behind its place, which takes six bytes unless it is packed.
-    const looks = offset + (packed?.size ?? 6 * n);
-    const pos = new Float32Array(3 * n),
-      attrs = new Uint8Array(4 * n),
-      idx = new Uint32Array(k);
-    for (let i = 0; i < n; i++) {
-      for (let j = 0; j < 3; j++) {
-        const u = offset + 2 * j * n + i;
-        pos[i * 3 + j] = origin[j] + (packed ? packed.q[i * 3 + j] : bytes[u] + 256 * bytes[u + n]) * step[j];
-      }
-      const a = pos[i * 3 + 1];
-      pos[i * 3 + 1] = pos[i * 3 + 2];
-      pos[i * 3 + 2] = -a;
-      for (let j = 0; j < 4; j++) attrs[i * 4 + j] = bytes[looks + j * n + i];
+// Makes the meshes of a file of the bake, or of what readMeshes() in meshes.js has read of it.
+// The owners of the campus come from the index, as runs.
+export function decode(file, meta, scene, material, runs = {}) {
+  const { parts } = file.parts ? file : readMeshes(file);
+  for (const { name, pos, attrs, index, own, ball } of parts) {
+    let owners = own;
+    if (!own && runs[name]) {
+      owners = new Uint16Array(pos.length / 3);
+      for (let i = 0, at = 0; i < runs[name].length; i += 2) owners.fill(runs[name][i], at, (at += runs[name][i + 1]));
     }
-    offset = looks + 4 * n;
-    let index = 0;
-    for (let i = 0; i < k; i++) {
-      const j = offset + i;
-      const step = bytes[j] | (bytes[j + k] << 8) | (bytes[j + 2 * k] << 16) | (bytes[j + 3 * k] << 24);
-      index += packed ? unfolded(step) : step;
-      idx[i] = index;
-    }
-    offset += k * 4;
-    let own = null;
-    if (owners) {
-      own = new Uint16Array(n);
-      for (let i = 0, now = 0; i < n; i++) own[i] = now += bytes[offset + i] | (bytes[offset + n + i] << 8);
-      offset += 2 * n;
-    } else if (runs[name]) {
-      own = new Uint16Array(n);
-      for (let i = 0, at = 0; i < runs[name].length; i += 2) own.fill(runs[name][i], at, (at += runs[name][i + 1]));
-    }
-    const mesh = batch(pos, attrs, idx, material, own);
+    const mesh = batch(pos, attrs, index, material, owners, ball);
     mesh.name = name;
     if (meta.lift) mesh.userData.lift = meta.lift;
     scene.add(mesh);
   }
-  if (offset !== bytes.length) throw new Error("Incomplete scene data");
 }
 
 // Rebuild the tree crowns at the placements exported from Blender.
@@ -390,21 +358,20 @@ const whole = (uniforms, fragmentShader) => new T.Mesh(new T.PlaneGeometry(2, 2)
   vertexShader: "varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}",
 }));
 // Makes the walk in steps for spare.js, so that the page goes on while it does.
-export function* createViewer(canvas, painted, compressed, shore, ranges, probe, roads, slope, city) {
+export function* createViewer(canvas, painted, campus, shore, ranges, probe, roads, slope, city) {
   const { renderer, software, target, send, ready, rest, scene, material, depths, pass, uniforms } = painted, strandBounds = city.strand.bounds;
   lives.load(city);
   felling.load(city);
   const camera = new T.PerspectiveCamera(45, 1, 0.25, 650);
   uniforms.invProjection.value = camera.projectionMatrixInverse;
-  const bytes = compressed[0] === 31 ? gunzipSync(compressed) : compressed,
-    meta = JSON.parse(new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(10))));
+  const { meta } = campus;
   material.uniforms.palette.value.forEach((colour, i) => colour.set(...(meta.palette[i]?.slice(1) || [0, 0, 0])));
   yield;
   const mirror = new T.PerspectiveCamera();
   const tide = new T.WebGLRenderTarget(1, 1);
   material.uniforms.roads.value = roadStrips(roads, renderer);
   yield;
-  decode(bytes, meta, scene, material, city.campusOwners);
+  decode(campus, meta, scene, material, city.campusOwners);
   yield;
   // Campus trees that the wharf panoramas do not show, from trees.json.
   const cut = new Map(city.campusCuts.map(([x, y, s]) => [`${x},${y}`, s]));
@@ -421,7 +388,7 @@ export function* createViewer(canvas, painted, compressed, shore, ranges, probe,
   yield;
   woodland(terrain.woods, material, scene);
   yield;
-  const campus = [...scene.children];
+  const grown = [...scene.children];
   const close = ([, x, y]) => x > city.xs[0] - 60 && x < 185 && y > city.ys[0] && y < city.ys.at(-1) + 40;
   const plants = city.foliage.filter(([kind]) => !WOOD.includes(kind));
   planting(plants.filter(close), material, scene);
@@ -543,7 +510,7 @@ export function* createViewer(canvas, painted, compressed, shore, ranges, probe,
       camera.far = 205000;
     }
     const clearCupola = pose.photo?.j === 10 && document.getElementById("cutaway").checked;
-    for (const m of campus)
+    for (const m of grown)
       m.visible =
         (panorama || (pose.x > -330 && pose.y > -325) || onStrand(pose)) && !(clearCupola && m.name === "Woodland");
     camera.updateProjectionMatrix();

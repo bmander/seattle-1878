@@ -8,6 +8,7 @@
 // So it returns new ones, and none that it or another job looks at again.
 export const jobs = {
   probe: () => import("./probe.js"),
+  town: () => import("./town.js"),
 };
 
 // The function for an order.

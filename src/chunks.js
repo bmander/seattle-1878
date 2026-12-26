@@ -4,6 +4,7 @@
 // all who change its corners or its index. It only is not drawn itself: its pieces hang
 // below it, share its corners and follow its changes. A ray asks them where to look.
 import * as T from "three";
+import { ballAbout } from "./meshes.js";
 import { lives } from "./lives.js";
 import { EVER, gliding } from "./sift.js";
 import { when } from "./time.js";
@@ -71,22 +72,8 @@ export function squares(position, index, most = MOST) {
 // The sphere of computeBoundingSphere(), which makes a vector of every corner. The town has two
 // million of them.
 export function enclose(geometry) {
-  const { array: p } = geometry.attributes.position, low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
-  for (let j = 0; j < 3; j++) {
-    let least = Infinity, most = -Infinity;
-    for (let i = j; i < p.length; i += 3) {
-      if (p[i] < least) least = p[i];
-      if (p[i] > most) most = p[i];
-    }
-    (low[j] = least), (high[j] = most);
-  }
-  const [x, y, z] = low.map((v, j) => (v + high[j]) * 0.5);
-  let far = 0;
-  for (let i = 0; i < p.length; i += 3) {
-    const a = x - p[i], b = y - p[i + 1], c = z - p[i + 2], d = a * a + b * b + c * c;
-    if (d > far) far = d;
-  }
-  geometry.boundingSphere = new T.Sphere(new T.Vector3(x, y, z), Math.sqrt(far));
+  const [x, y, z, far] = ballAbout(geometry.attributes.position.array);
+  geometry.boundingSphere = new T.Sphere(new T.Vector3(x, y, z), far);
 }
 
 const box = new T.Box3(), frustum = new T.Frustum(), both = new T.Matrix4(), ray = new T.Ray();

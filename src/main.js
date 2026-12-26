@@ -7,6 +7,7 @@ import { buildingAt } from "./survey/buildings.js";
 import { asked } from "./asked.js";
 import { bytes, unpack, stream, extend, townOf } from "./city.js";
 import { picture } from "./bytes.js";
+import { crew } from "./crew.js";
 import { culled, split, splitLarge } from "./chunks.js";
 import { rest } from "./rest.js";
 import { compass } from "./compass.js";
@@ -647,7 +648,7 @@ function reveal() {
 // While the opening is on the screen the walk is made in slices, so that the town goes on
 // growing. Without it nobody waits for a picture.
 const made = (work) => opening ? spare.through(work) : whole(work);
-const pause = () => opening && new Promise((done) => setTimeout(done));
+const pause = async () => opening && new Promise((done) => setTimeout(done));
 // Until something is so, but no longer than some milliseconds.
 async function until(so, most) {
   for (const end = performance.now() + most; !so() && performance.now() < end;) await new Promise((done) => setTimeout(done, 20));
@@ -703,6 +704,17 @@ function* wholeTown(base, gone) {
   }
   return town;
 }
+// The large files of 1878 are unpacked by the crew, while the page does what only it can do.
+// What a worker loses the page does itself.
+const read = async (job, url) => {
+  const file = await bytes(url);
+  return crew.call("town." + job, file, { rank: -10, transfer: [file.buffer] }).catch(async (error) => {
+    console.warn("The page unpacks a file itself:", url, error);
+    return (await import("./crew/town.js"))[job](await bytes(url));
+  });
+};
+const readGone = () => read("meshes", GONE_FILE);
+const readers = { "grounds.bin": "meshes", "coast/base.bin": "meshes", "distance/beacon.gz": "hill" };
 async function init() {
   settings = settingsMenu();
   face = compass($("compass"));
@@ -713,10 +725,11 @@ async function init() {
   // Without the opening and without a link the walk begins in 1878.
   const first = asked(location), back = (first.linked || opening ? first.year : WALK) < REBUILT;
   // The card gets its first work while the files are on their way.
-  const painted = new Promise((done) => setTimeout(() => done(paint(canvas))));
-  let [gone, grounds, base, info, shore, ranges, slope, early, probe, roads, hourly, stars] = await Promise.all([
-    back ? bytes(GONE_FILE) : null,
-    ...FIRST_FILES.map((u) => bytes(u)),
+  const painting = pause().then(() => paint(canvas));
+  let [painted, gone, grounds, base, info, shore, ranges, slope, early, probe, roads, hourly, stars] = await Promise.all([
+    painting,
+    back ? readGone() : null,
+    ...FIRST_FILES.map((u) => (readers[u] ? read(readers[u], u) : bytes(u))),
     ...PICTURES.map(picture),
     ...EXTRAS.map((u) => bytes(u).catch((e) => console.error(e))),
   ]);
@@ -732,9 +745,9 @@ async function init() {
   prepareFits(city,params);
   // Only now one knows the date of a photograph. A list of photographs looks at the town of
   // many years, and a fit of one's own goes by the corners of all of it.
-  if (!gone && (city.fitGeometry || params.get("spot") === "1" || params.has("photo") && !(city.cameras?.[params.get("photo").toUpperCase()]?.best >= REBUILT))) gone = await bytes(GONE_FILE);
+  if (!gone && (city.fitGeometry || params.get("spot") === "1" || params.has("photo") && !(city.cameras?.[params.get("photo").toUpperCase()]?.best >= REBUILT))) gone = await readGone();
   await opening?.shown;
-  viewer = await made(createViewer(canvas, await painted, grounds, shore, ranges, probe, roads, slope, city));
+  viewer = await made(createViewer(canvas, painted, grounds, shore, ranges, probe, roads, slope, city));
   viewer.prepare();
   opening?.built(0.15, 0.3);
   if (stars) viewer.far.add(starMesh(stars));
@@ -754,7 +767,7 @@ async function init() {
   const walls = hiding(block.mesh("base"));
   burnt = rest({
     needed: () => Math.min(when.now, when.goal) < REBUILT,
-    fetch: () => bytes(GONE_FILE).catch((error) => {
+    fetch: () => readGone().catch((error) => {
       // The date does not wait for what may never come.
       when.hold(-Infinity);
       throw error;

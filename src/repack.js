@@ -1,6 +1,6 @@
 // The meshes of 1878 for the page. The bake writes each corner with its place in full, which the
-// tools and the tests read. build.mjs packs them closer without losing a bit, and decode() in
-// scene.js and hill() in beacon.js read both.
+// tools and the tests read. build.mjs packs them closer without losing a bit, and meshes.js
+// reads both.
 //
 // Most corners lie where an earlier one lies, for each wall has its own. Such a corner is only
 // how many corners ago that was. The others are what they differ from the new corner before.

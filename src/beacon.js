@@ -3,7 +3,7 @@ import { ditch, levelled } from "./clearing.js";
 import { light } from "./daylight.js";
 import { beam, headlamp } from "./headlamp.js";
 import { lifeGLSL, lives } from "./lives.js";
-import { unpackHill } from "./repack.js";
+import { readHill } from "./meshes.js";
 
 // The ground is shared. The walk has the first trestle, the forest of 1878 and
 // the eight houses that the print of that year draws there. The 1880s bring the
@@ -14,21 +14,7 @@ import { unpackHill } from "./repack.js";
 export const slopeState = (year = 1878.33) => year < 1870 ? "empty" : year < 1877 ? "early" : year < 1879.9 ? "1878" : year < 1882 ? "shore" : "logged";
 
 export function beacon(data, scene, skyShader, ground, houses = []) {
-  const nl = data.indexOf(10);
-  const head = JSON.parse(new TextDecoder().decode(data.subarray(0, nl))), { bounds, origin, scale, verts, faces, trees, forest, marks, woven } = head;
-  let offset = nl + 1;
-  function planes(Type, n, stride) {
-    const a = new Type(n * stride);
-    const b = new Uint8Array(a.buffer);
-    const bytes = stride * Type.BYTES_PER_ELEMENT;
-    for (let k=0; k<bytes; k++)
-      for (let j=k; j<b.length; j+=bytes) b[j] = data[offset++];
-    return a;
-  }
-  // The build packs the file of the bake, see repack.js.
-  const own = woven && unpackHill(data, offset, head), packed = own ? own.corners : planes(Int16Array, verts, 4), index = own ? own.index : planes(Uint32Array, faces, 3);
-  if (own) offset = own.end;
-  if (data.length !== offset + trees * 16) throw Error("Truncated Beacon Hill");
+  const { head: { bounds, origin, scale, verts, faces, trees, forest, marks }, corners: packed, index, plants } = data.corners ? data : readHill(data);
   const pos = new Float32Array(verts * 3), kind = new Float32Array(verts);
   for (let i=0; i<verts; i++) {
     for (let j=0; j<3; j++) pos[3*i+j] = packed[4*i+j]*scale[j]+origin[j];
@@ -132,7 +118,6 @@ export function beacon(data, scene, skyShader, ground, houses = []) {
   const mesh = new T.Mesh(geo, [shader]);
   mesh.name = "Beacon Hill and south flats";
   scene.add(mesh);
-  const plants = new Float32Array(data.slice(offset).buffer);
   let state;
   function show(next) {
     if (state === next) return;
