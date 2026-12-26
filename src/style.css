@@ -1547,12 +1547,12 @@ main.photo #activeFits{display:none}
     height: 100.156%;
   }
 }
-.hud,
-#fade {
+/* The shade behind it, #fade, is there from the start. The photo has the same, so the sky keeps its
+   light while the one gives way to the other. */
+.hud {
   transition: opacity 0.7s;
 }
-.waiting .hud,
-.waiting #fade {
+.waiting .hud {
   opacity: 0;
 }
 .waiting .hud * {
@@ -1632,7 +1632,6 @@ main:has(.hud[hidden], #survey:not([hidden]), #cab:not([hidden])) #load {
 @media (prefers-reduced-motion: reduce) {
   #entry,
   .hud,
-  #fade,
   #load i::before {
     transition: none;
   }
