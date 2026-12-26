@@ -20,7 +20,7 @@ The outlines are those of the map of 1893. The photograph gives the eaves, the r
 
 * **Seventh Street.** The plank walk before the court house rises to the height that the map of 1888 prints at Terrace, 275 feet. The lots below it lie one to three metres lower, behind two rails on posts.
 * **The cabins below the rail.** A steep hip with a lower gable behind it, a long low gable, a white cabin with a pair of windows and a stove pipe, and two low roofs.
-* **Jefferson Street.** The low hipped house 515 in its garden, the white gable 514, the long house 424 with its dark east wall, and beside it 418 and 414 with flat roofs, each a step lower.
+* **Jefferson Street.** The low hipped house 515 in its garden, the white gable 514, the long house 424 with its dark east wall, and beside it 418 and 414 with flat fronts, each a step lower. [CR](yesler-mansion.md) sees gabled roofs behind these fronts.
 * **James Street.** The three pale gables 513 to 517, each a step higher than the last. Opposite stand the twins 514 and 516, whose gables are cut back at the top.
 * **Fifth Street.** The double houses 506 and 514 with flat roofs, the cottage 516½, the hipped twins 607 and 611, and the low roofs before the lodging house 618.
 * **Below Fifth.** The livery stable 419 James, the double house 405 to 407 James, a dark square stable at Fourth, and the stable of the Yesler mansion with a hipped roof. The reservoirs on James are open basins of boards on the ground.

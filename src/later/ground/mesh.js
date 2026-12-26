@@ -7,7 +7,7 @@ import { M, SQUARE, drape, middle, FROM } from "./plan.js";
 
 const { min, max, abs, hypot, floor, ceil, round, PI, cos, sin } = Math;
 // Paints of timbers and posts.
-export const P = { wood: 0, pile: 1, iron: 2, pole: 3, tie: 4, rail: 5, lamp: 6, glass: 7, white: 8, fence: 9, stump: 10, steel: 11, bark: 12 };
+export const P = { wood: 0, pile: 1, iron: 2, pole: 3, tie: 4, rail: 5, lamp: 6, glass: 7, white: 8, fence: 9, stump: 10, steel: 11, bark: 12, stone: 13 };
 // Heights of the fences by their kind, see pack.js. The shader has them too.
 export const FENCES = { 2: 1.02, 3: 1.55, 4: 1.4, 5: 2.3, 6: 1.35, 7: 1.65, 8: 1.02 };
 const chance = (a, b, c = 0) => {
@@ -237,6 +237,9 @@ export function* steps(square, plan, note) {
   function skirt(zone, a, b, mark, start, end) {
     let paint = M.side, deep = [0.24, 0.24];
     if (zone.way && zone.kind !== "cross") {
+      // The step to a yard that came later is another one than that to the old ground.
+      const far = 0.06 / hypot(b[0] - a[0], b[1] - a[1]), day = plan.walling((a[0] + b[0]) / 2 + far * (b[1] - a[1]), (a[1] + b[1]) / 2 - far * (b[0] - a[0]), start, end);
+      if (day) return skirt(zone, a, b, mark, start, day), skirt(zone, a, b, mark, day, end);
       // Whatever joins here, the step between the two is closed.
       const l = hypot(b[0] - a[0], b[1] - a[1]), p = (0.06 * (b[1] - a[1])) / l, q = (-0.06 * (b[0] - a[0])) / l, year = [start, end];
       const other = [a, b].map(([x, y], i) => {
@@ -264,7 +267,7 @@ export function* steps(square, plan, note) {
       if (!open && (other[0] !== null || other[1] !== null)) {
         const [h, k] = [a, b].map((c, i) => c[2] - (other[i] ?? other[1 - i]));
         if (max(h, k) < 0.02 && min(h, k) > -0.02) return;
-        side(zone, [a[0], a[1], max(a[2], a[2] - h)], [b[0], b[1], max(b[2], b[2] - k)], [abs(h) + 0.05, abs(k) + 0.05], max(abs(h), abs(k)) > 0.6 ? M.wall : M.side, start, end);
+        side(zone, [a[0], a[1], max(a[2], a[2] - h)], [b[0], b[1], max(b[2], b[2] - k)], [abs(h) + 0.05, abs(k) + 0.05], zone.way.surface === "path" ? M.fill : max(abs(h), abs(k)) > 0.6 ? M.wall : M.side, start, end);
         return;
       }
     }
@@ -536,16 +539,34 @@ export function* steps(square, plan, note) {
     }
   }
 
+  // Walls of stone with a coping, or of timber with a cap. level is the top at each point of
+  // the line, height counts from the ground beside it. posts are places of square piers, in
+  // metres along the line, and width is the thickness.
   for (const [wall, from, to] of square.walls) {
     yield;
-    const a = wall.at(from), b = wall.at(to), top = (c) => (typeof wall.level === "number" ? wall.level : wall.level?.[min(c[4], wall.level.length - 1)] ?? ground.bottom(c[0], c[1]) + (wall.record.height ?? 1.5));
-    const n = max(1, ceil((to - from) / 4));
-    for (let k = 0; k < n; k++) {
-      const p = wall.at(from + ((to - from) * k) / n), q = wall.at(from + ((to - from) * (k + 1)) / n), zp = top(a), zq = top(b);
-      const z = [zp + ((zq - zp) * k) / n, zp + ((zq - zp) * (k + 1)) / n], f = [ground.bottom(p[0], p[1]) - 0.3, ground.bottom(q[0], q[1]) - 0.3];
+    const { start, end, record, level } = wall, stone = record.surface === "stone", thick = record.width ?? 0.35, cap = stone ? P.stone : P.wood, deep = min(0.2, (record.height ?? 1) * 0.6);
+    const beside = (c) => [-0.5, 0.5].map((d) => { const x = c[0] - c[3] * d, y = c[1] + c[2] * d; return plan.top(x, y, max(start, FROM) + 0.01)?.z ?? ground.bottom(x, y); });
+    const top = (c) => (typeof level === "number" ? level : level ? level[c[4]] + (level[c[4] + 1] - level[c[4]]) * c[5] : max(...beside(c)) + (record.height ?? 1.5));
+    const n = max(1, ceil((to - from) / 4)), marks = [...new Set([...Array.from({ length: n + 1 }, (_, k) => from + ((to - from) * k) / n), ...wall.arc.filter((s) => s > from && s < to)])].sort((a, b) => a - b);
+    for (let k = 1; k < marks.length; k++) {
+      const [s, t] = [marks[k - 1], marks[k]];
+      if (t - s < 0.02) continue;
+      const p = wall.at(s + 0.001), q = wall.at(t - 0.001), z = [top(p), top(q)], f = [min(...beside(p)) - 0.3, min(...beside(q)) - 0.3];
       if (z[0] <= f[0] && z[1] <= f[1]) continue;
-      quad([p[0], p[1], min(f[0], z[0])], [q[0], q[1], min(f[1], z[1])], [q[0], q[1], z[1]], [p[0], p[1], z[0]], [[from, z[0] - f[0]], [to, z[1] - f[1]], [to, 0], [from, 0]], [M.wall, wall.record.surface === "stone" ? 1 : 0, 0, 3], wall.start, wall.end);
-      beam([p[0], p[1], z[0]], [q[0], q[1], z[1]], 0.35, 0.2, P.wood, wall.start, wall.end, "mid");
+      // At a corner of the line each face ends on the line that halves it, and the copings meet.
+      const bent = [[s, wall.at(s - 0.001), p], [t, q, wall.at(t + 0.001)]].map(([m, u, v]) => (m < 0.01 || m > wall.length - 0.01 ? 0 : max(-1, min(1, (u[2] * v[3] - u[3] * v[2]) / (1 + u[2] * v[2] + u[3] * v[3])))));
+      for (const side of stone ? [-1, 1] : [0]) {
+        const d = side * (thick / 2 - 0.04), [e, o] = [d * bent[0], -d * bent[1]], g = [p[0] - p[3] * d + p[2] * e, p[1] + p[2] * d + p[3] * e], h = [q[0] - q[3] * d + q[2] * o, q[1] + q[2] * d + q[3] * o];
+        quad([...g, min(f[0], z[0])], [...h, min(f[1], z[1])], [...h, z[1]], [...g, z[0]], [[s, z[0] - f[0]], [t, z[1] - f[1]], [t, 0], [s, 0]], [M.wall, stone ? 1 : 0, 0, 3], start, end);
+      }
+      const [e, o] = bent.map((v) => (stone ? (abs(v) * thick) / 2 : 0));
+      beam([p[0] - p[2] * e, p[1] - p[3] * e, z[0] - deep / 2], [q[0] + q[2] * o, q[1] + q[3] * o, z[1] - deep / 2], thick, deep, cap, start, end, "mid");
+    }
+    for (const s of (record.posts ?? []).filter((s) => s >= from && (s < to || to === wall.length))) {
+      const c = wall.at(max(0.001, min(wall.length - 0.001, s))), z = top(c) + 0.42, foot = min(...beside(c)) - 0.3, at = (h) => [c[0], c[1], h];
+      beam(at(foot), at(z - 0.2), 0.46, 0.46, cap, start, end, "mid");
+      beam(at(z - 0.2), at(z - 0.08), 0.62, 0.62, cap, start, end, "mid");
+      beam(at(z - 0.08), at(z + 0.06), 0.36, 0.36, cap, start, end, "mid");
     }
   }
 
