@@ -3,8 +3,9 @@
 // is unpacked the card has made most of its programs.
 import * as T from "three";
 
-const SHORT = 12, OFTEN = 10; // milliseconds: for one round of questions, and until the next
+const SHORT = 12, OFTEN = 5; // milliseconds: for one round of questions, and until the next
 const LOAD = 3e6, ROUNDS = 4; // bytes of corners that go to the card in one round, and milliseconds
+const WIDE = 4; // pieces of work that the card has at a time
 const PATIENCE = 10000; // milliseconds that a hand can hold up the shaders in all
 
 // While somebody turns the picture of the entry, no shader begins. The card would have no time
@@ -35,8 +36,8 @@ export function easel(canvas, lowPower) {
   // each, and then all is done that it does at a first picture only.
   const known = new Set(), batches = [], idle = [];
   // Meshes whose corners the card does not have yet. A first picture would wait for all of them.
-  const loads = [], filled = new WeakSet();
-  let busy = false, resting = false, loading = null, patience = PATIENCE, asked = 0;
+  const loads = [], loading = [], filled = new WeakSet();
+  let busy = false, resting = false, patience = PATIENCE, asked = 0;
   const mark = () => {
     const sign = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.flush();
@@ -106,7 +107,7 @@ export function easel(canvas, lowPower) {
     } finally {
       for (const [geometry, start, count] of ranges) geometry.setDrawRange(start, count);
     }
-    loading = mark();
+    loading.push(mark());
   }
   // Whether a hand turns the picture of the entry, but not for ever.
   function held() {
@@ -114,28 +115,15 @@ export function easel(canvas, lowPower) {
     asked = now;
     return now < turning && (patience -= since) > 0;
   }
-  function step() {
-    const until = performance.now() + SHORT, wait = held();
-    while (!wait && batches.length && performance.now() < until) {
-      const [batch] = batches;
-      if (!passed(batch.sign)) break;
-      if (!batch.programs) {
-        compile(batch);
-        continue;
-      }
-      if (batch.drawn && !batch.programs.length) {
-        batches.shift();
-        for (const { geometry } of batch.world.children) geometry.dispose();
-        continue;
-      }
-      const at = batch.programs.findIndex((program) => program.isReady() !== false);
-      if (at >= 0) {
-        // Three.js asks for the names in a program when it first draws with it. The answer comes
-        // after all that the card has to do by then, so it is asked for early.
-        batch.programs.splice(at, 1)[0].getUniforms();
-        continue;
-      }
-      if (batch.programs.length) break;
+  // Takes a batch as far as it goes without waiting for the card. Tells whether it is done.
+  function further(batch) {
+    if (!batch.programs) compile(batch);
+    if (!passed(batch.sign)) return false;
+    // Three.js asks for the names in a program when it first draws with it. The answer comes
+    // after all that the card has to do by then, so it is asked for early.
+    batch.programs = batch.programs.filter((program) => program.isReady() === false || void program.getUniforms());
+    if (batch.programs.length) return false;
+    if (!batch.drawn) {
       batch.drawn = true;
       try {
         draw(batch);
@@ -143,16 +131,25 @@ export function easel(canvas, lowPower) {
         console.error(error); // The first picture does it instead.
       }
       batch.sign = mark();
+      return false;
     }
-    if (loading && passed(loading)) loading = null;
-    if (!loading && loads.length && (wait || !batches.length)) load();
-    busy = batches.length > 0 || loads.length > 0 || !!loading;
+    for (const { geometry } of batch.world.children) geometry.dispose();
+    return true;
+  }
+  function step() {
+    const until = performance.now() + SHORT, wait = held();
+    // The card stands idle between two that wait for each other.
+    for (let i = 0; !wait && i < Math.min(WIDE, batches.length) && performance.now() < until;) if (further(batches[i])) batches.splice(i, 1);
+    else i++;
+    while (loading.length && passed(loading[0])) loading.shift();
+    while (loading.length < WIDE && loads.length && performance.now() < until) load();
+    busy = batches.length > 0 || loads.length > 0 || loading.length > 0;
     if (busy) setTimeout(step, OFTEN);
   }
   // Whether the card has done all of it, as far as the browser can tell. A picture before that
   // waits for the card, and the whole page with it.
   return {
-    renderer, software, target, trial, send, fill, ready: () => !batches.length && !loads.length && !loading,
+    renderer, software, target, trial, send, fill, ready: () => !batches.length && !loads.length && !loading.length,
     rest() {
       resting = true;
       for (const [meshes, surface] of idle.splice(0)) send(meshes, { surface, wait: true });

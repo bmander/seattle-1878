@@ -757,17 +757,19 @@ async function init() {
   if (crewed) (begun = begin(crew, crewed)).catch(() => {});
   // The card gets its first work while the files are on their way.
   const painting = pause().then(() => made(paint(canvas)));
+  const files = FIRST_FILES.map((u) => (readers[u] ? read(readers[u], u) : bytes(u)));
+  // The crew takes what is unpacked already as it is, and need not wait for the rest.
+  const wanted = FIRST_FILES.flatMap((name, i) => (/base|ranges/.test(name) ? [] : [files[i].then((data) => [name, data])]));
+  if (begun) Promise.all(wanted).then((had) => prepare(crew, crewed, Object.fromEntries(had))).catch(() => {});
   let [painted, gone, grounds, base, info, shore, ranges, slope, early, probe, roads, hourly, stars] = await Promise.all([
     painting,
     back ? readGone() : null,
-    ...FIRST_FILES.map((u) => (readers[u] ? read(readers[u], u) : bytes(u))),
+    ...files,
     ...PICTURES.map(picture),
     ...EXTRAS.map((u) => bytes(u).catch((e) => console.error(e))),
   ]);
   opening?.built(0, 0.15, "Raising the hills and the woods");
   weather(hourly);
-  // The crew takes what is unpacked already as it is.
-  if (begun) prepare(crew, crewed, Object.fromEntries([grounds, base, info, shore, ranges, slope, early].map((data, i) => [FIRST_FILES[i], data]).filter(([name]) => !/base|ranges/.test(name))));
   // Whoever comes for a building or a photograph waits for what the photographs show. For all
   // others that comes after the walk.
   let sighted = null;
