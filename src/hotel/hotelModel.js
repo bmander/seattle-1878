@@ -2,11 +2,12 @@ import * as T from "three";
 import { buildRoof } from "./hallRoof.js";
 import { buildHall, buildMantels } from "./hallRooms.js";
 import { angle, FLOOR, outside } from "./hotelPlan.js";
-import { dining, light, lobby } from "./hotelPaint.js";
+import { dining, lobby } from "./hotelPaint.js";
 import { buildDesk, buildRooms } from "./hotelRooms.js";
 import { buildStairs } from "./hotelStairs.js";
 import { buildThings } from "./hotelThings.js";
 import { shading, standing } from "../machinery/interior.js";
+import { light } from "../machinery/lamplit.js";
 import { glowMaterial } from "../machinery/workshop.js";
 // The lobby of the Hotel Denny and the dining hall behind it, put together part by part when
 // somebody comes near.

@@ -78,15 +78,15 @@ export function leaf(b, put, wide, [z0, z1], { rows = [0.3, 0.42, 0.28], glass =
     if (knob !== undefined) { b.ball("brass", face(knob, 0.075, z0 + 0.98), 0.03, 6); piece(b, "brass", face, [knob - 0.025, knob + 0.025], [0.03, 0.04], [z0 + 0.86, z0 + 1.08]); }
   }
 }
-export function frame(b, put, [x0, x1], [z0, z1], wide = 0.14, cap = true, foot = false) {
+export function frame(b, put, [x0, x1], [z0, z1], wide = 0.14, cap = true, foot = false, deep = 0.2) {
   for (const [a, c] of [[x0 - wide, x0], [x1, x1 + wide]]) { piece(b, WOOD, put, [a, c], [0, 0.05], [z0, z1 + wide]); piece(b, WOOD, put, [a + 0.03, c - 0.03], [0.05, 0.064], [z0 + 0.2, z1]); }
   piece(b, WOOD, put, [x0, x1], [0, 0.05], [z1, z1 + wide]);
   if (cap) { piece(b, WOOD, put, [x0 - wide - 0.04, x1 + wide + 0.04], [0, 0.1], [z1 + wide, z1 + wide + 0.045]); piece(b, WOOD, put, [x0 - wide - 0.02, x1 + wide + 0.02], [0, 0.07], [z1 + wide + 0.045, z1 + wide + 0.075]); }
   if (foot) piece(b, WOOD, put, [x0 - wide - 0.03, x1 + wide + 0.03], [0, 0.11], [z0 - 0.05, z0]);
   // The sides of the opening.
-  piece(b, WOOD, put, [x0 - 0.01, x0 + 0.012], [-0.2, 0], [z0, z1]);
-  piece(b, WOOD, put, [x1 - 0.012, x1 + 0.01], [-0.2, 0], [z0, z1]);
-  piece(b, WOOD, put, [x0, x1], [-0.2, 0], [z1 - 0.012, z1 + 0.01]);
+  piece(b, WOOD, put, [x0 - 0.01, x0 + 0.012], [-deep, 0], [z0, z1]);
+  piece(b, WOOD, put, [x1 - 0.012, x1 + 0.01], [-deep, 0], [z0, z1]);
+  piece(b, WOOD, put, [x0, x1], [-deep, 0], [z1 - 0.012, z1 + 0.01]);
 }
 // Plaster with openings [x0, x1, z0, z1] left free.
 export function plaster(b, put, [x0, x1], [z0, z1], cuts = [], paint = "lime", y = 0) {

@@ -101,3 +101,7 @@ Heights are above the ground floor, which lies at -28.0 m of the scene. That is 
 ## What does not fit
 
 Second Street lies about a metre lower in the walk of the 1880s than in the photographs. The wall and the last steps of the stairs go down to the street of the walk, so they are higher and steeper than they were. With the shops the street fits to 0.3 m. The five shops share one level, up to 0.4 m off the walk at its ends.
+
+## The way up
+
+One can walk in at the open door of the house with the tower and climb to a little room under its bell. **Nothing is known of the inside.** The rooms, the stairs, the lamps and all that stands about are ours, fitted into the measured shell. The room holds a Victrola, which is a joke of ours with time: see [Play the Victrola](../victrola.md). From outside the model differs from the photographs in two things. The door stands open, and the round lights in the roof show a lamp.
