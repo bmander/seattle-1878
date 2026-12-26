@@ -645,7 +645,7 @@ export function* steps(square, plan, note) {
         for (let k = 0; k < 4; k++) post(x, y, k ? z + (a * k) / 4 : z - 0.2, z + (a * (k + 1)) / 4, foot * (1 - 0.23 * k), P.stump, start, end);
         for (let k = 0; k < 7; k++) {
           const turn = 2.4 * k + 6 * luck, up = z + a * (0.45 + 0.075 * k), l = (0.5 + chance(y, x, k)) * 0.05 * a;
-          beam([x, y, up], [x + cos(turn) * l, y + sin(turn) * l, up + l * 0.25], 0.07, 0.07, P.stump, start, end, "mid");
+          beam([x, y, up], [x + cos(turn) * l, y + sin(turn) * l, up + l * 0.25], min(0.07, foot), min(0.07, foot), P.stump, start, end, "mid");
         }
       }
       low = min(low, z), high = max(high, z + a);
