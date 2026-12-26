@@ -223,7 +223,7 @@ export function stream(viewer, info, invalidate, town, gables) {
         viewer.scene.add(t.group);
         received++;
         t.retry = 0;
-        invalidate();
+        spare.show(invalidate, !tiles.some((other) => other.want && !other.group));
       }
     } catch (e) {
       if (!ctrl.signal.aborted) {

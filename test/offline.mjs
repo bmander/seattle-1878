@@ -84,11 +84,11 @@ async function site(host = "127.0.0.1") {
 const told = ({ requests, bytes }) => `${requests} requests, ${(bytes / 1e6).toFixed(2)} MB`;
 
 // To draw the walk without a graphics card takes half a minute for each visit. Where only the files
-// count it goes without: the opening still fetches them all, and the walk says that it cannot start.
+// count it goes without: the page still fetches them all, and the walk says that it cannot start.
 async function browse({ host, draws = false } = {}) {
   const browser = await chromium.launch({ args: [...draws ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : ["--disable-gpu", "--disable-software-rasterizer", "--disable-3d-apis"], "--host-resolver-rules=MAP seattle.test 127.0.0.1"] });
   const at = await site(host), context = await browser.newContext({ viewport: { width: 480, height: 270 } }), errors = [];
-  // A visit until the walk shows. It counts as kept when the worker has all.
+  // A visit until the walk stands. It counts as kept when the worker has all.
   const visit = async ({ kept = true, early = false } = {}) => {
     const page = await context.newPage(), from = Date.now();
     page.on("pageerror", (e) => errors.push(e.message));
@@ -97,7 +97,7 @@ async function browse({ host, draws = false } = {}) {
     if (early) await page.addInitScript(() => addEventListener("DOMContentLoaded", () => { window.early = new Worker("thread.js", { type: "module" }); }));
     await page.goto(at.address, { waitUntil: "commit" });
     page.first = Date.now() - from;
-    await page.waitForFunction(() => document.readyState === "complete" && !document.querySelector("main:is(.opening, .entry)"), null, { timeout: 90000, polling: 100 });
+    await page.waitForFunction(() => document.readyState === "complete" && !document.querySelector("main.building"), null, { timeout: 90000, polling: 100 });
     assert.equal(await page.evaluate(() => document.getElementById("loading").hidden), draws);
     page.walk = Date.now() - from;
     if (kept) await settled();

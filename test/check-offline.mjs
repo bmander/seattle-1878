@@ -296,13 +296,15 @@ await check("the list of the release", async () => {
   const { files, needs } = JSON.parse(readFileSync("dist/" + listOf(release)));
   for (const [path, hash] of Object.entries(files)) assert.equal(await hashOf(readFileSync("dist/" + path)), hash, path);
   const code = readdirSync("dist/code").map((f) => "code/" + f), tiles = readdirSync("dist/coast").map((f) => "coast/" + f);
-  for (const path of ["viewer.js", "opening.js", "serif.woff2", ...code, ...tiles, ...FIRST_FILES, GONE_FILE, ...PICTURES, ...EXTRAS, ...LATER_FILES]) assert(Object.hasOwn(files, path), path + " is in the list");
+  for (const path of ["viewer.js", "entry/photo.webp", "serif.woff2", ...code, ...tiles, ...FIRST_FILES, GONE_FILE, ...PICTURES, ...EXTRAS, ...LATER_FILES]) assert(Object.hasOwn(files, path), path + " is in the list");
   assert(!Object.keys(files).some((path) => /^books|^survey\/(thumb|details)|\.html$/.test(path)), "Scans and pages are not");
   const first = [...html.matchAll(/modulepreload" href="([^"]+)"/g)].map(([, file]) => file);
   assert.deepEqual(needs.toSorted(), ["viewer.js", ...first, ...FIRST_FILES].toSorted(), "Without these the walk cannot start");
   const whole = Object.keys(files).reduce((sum, path) => sum + statSync("dist/" + path).size, 0);
   assert(whole < 60e6, `All of a release has room: ${whole} bytes`);
-  // page.js waits for the walk to show by this class.
-  for (const cover of ["entry", "opening"]) assert(readFileSync(`src/${cover}/index.js`, "utf8").includes(`main.classList.remove("${cover}")`), cover);
+  // page.js waits by this class until the town stands.
+  assert.match(html, /<main[^>]*class="building"/);
+  assert(readFileSync("src/main.js", "utf8").includes('classList.remove("building")'));
+  assert(readFileSync("src/offline/page.js", "utf8").includes('"building"'));
 });
 finish("Offline");

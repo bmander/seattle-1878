@@ -8,7 +8,7 @@ export function address(url) {
 }
 // A file of the walk, unpacked. Some servers have already unpacked it.
 export async function bytes(url, signal) {
-  // The opening has asked for the first files long ago.
+  // The entry has asked for the first files long ago.
   const early = await globalThis.overture?.take(address(url))?.catch(() => null);
   return unzipped(early ?? await load(url, signal));
 }

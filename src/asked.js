@@ -1,4 +1,4 @@
-// The year in which the page opens, as its address says, before anything is there. The opening
+// The year in which the page opens, as its address says, before anything is there. The entry
 // and the walk go by it to fetch what that year needs.
 import { FIRST, GROWN, LAST, START, WALK } from "./years.js";
 

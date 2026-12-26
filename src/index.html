@@ -2,19 +2,10 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Seattle Time Machine · Walk through the town, 1851 to 1893</title><link rel="preload" href="serif.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="sans.woff2" as="font" type="font/woff2" crossorigin><style>/*CSS*/</style></head>
 <body>
-<main><canvas id="world" aria-label="Walk through Seattle"></canvas>
-<script>/*GATE*/</script>
-<section id="entry" aria-label="View from Denny Hill over the town to Mount Rainier, March 1886"><img id="entryPoster" src="/*ENTRYPOSTER*/" alt="" draggable="false"></section>
+<main class="building"><canvas id="world" aria-label="Walk through Seattle"></canvas>
+<section id="entry" aria-label="The walk is loading" hidden><img id="entryPhoto" src="/*ENTRYPHOTO*/" alt="View from Denny Hill over the town to Mount Rainier, March 1886" draggable="false"></section>
+<div id="load" role="progressbar" aria-label="Loading the walk" aria-valuemin="0" aria-valuemax="100" hidden><i></i><span></span></div>
 <script>/*ENTRY*/</script>
-<section id="opening" aria-label="The town grows while the walk loads" hidden>
-<img id="openingPoster" src="/*POSTER*/" alt="" draggable="false">
-<div class="openingHead"><h1>Seattle Time Machine</h1><strong id="openingYear">1851</strong><p id="openingCount">&nbsp;</p><p id="openingEvent">Dzidzilalich, a village on the point, and forest behind it</p></div>
-<div class="openingFoot"><p>A town you can walk through, year by year, rebuilt from photographs, maps and prints</p>
-<div class="openingWork" role="status"><i></i><span id="openingWork">Loading the town</span></div>
-<div class="openingYears"><div><b id="openingDate">1851</b><small id="openingShare">Loading</small></div>
-<div id="openingRail" role="progressbar" aria-label="Loading the walk" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><u></u><div id="openingMarks" aria-hidden="true"></div></div></div></div>
-</section>
-<script>/*OPENING*/</script>
 <div id="activeFits"></div>
 <div id="buildingPins"></div>
 <aside id="building" aria-labelledby="buildingName" hidden></aside>
@@ -47,7 +38,6 @@
 </section>
 <button id="cache" aria-label="Hide live tile map" hidden><canvas width="418" height="258" id="tiles"></canvas><span id="liveCount"></span></button>
 <footer>
-<div id="coming" role="status"><i></i><span>The walk is on its way. Look around meanwhile.</span></div>
 <div id="days" role="group" aria-label="Miller’s house, day by day" hidden><div><small>Miller’s house, day by day</small><b id="dayWord"></b></div><div class="line"><input type="range" id="dayLine" aria-label="Day of the building" autocomplete="off"><div class="dots" id="dayMarks"></div></div></div>
 <div id="hours" role="group" aria-label="Time of day"><div id="clock"><b>7:55 pm</b><small>Wed 1 May · dusk</small></div>
 <div id="skies"><canvas id="strip" tabindex="0" role="slider" aria-label="Time of day" title="Drag to move through the hours"></canvas><button id="rest" hidden title="Back to the evening light">Evening</button></div></div>
@@ -58,7 +48,6 @@
 <div id="note"><span>Click a building for research &nbsp; · &nbsp; Double-click ground to hop &nbsp; · &nbsp; WASD to move &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Scroll to zoom</span><span class="fingers">Tap a building for research &nbsp; · &nbsp; Double-tap ground to hop &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Pinch to zoom</span></div>
 </footer>
 </div>
-<script>globalThis.overture?.dress?.()</script>
 <button id="errand" title="Inventory (I)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4 M6 10L12 4 18 10"/></svg><b></b><small></small></button>
 <button id="aboard" hidden></button>
 <div id="barGrip" hidden><button tabindex="-1">Start</button><i aria-hidden="true"></i></div>

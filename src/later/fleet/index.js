@@ -4,7 +4,6 @@
 import * as T from "three";
 import { carMaterial } from "../../engines/carModel.js";
 import { lettering } from "../../machinery/drawings.js";
-import { spare } from "../../spare.js";
 import { alive } from "../../time.js";
 import { engineMaterial, plate, shop } from "../../machinery/workshop.js";
 import { model } from "./models.js";
@@ -165,12 +164,12 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
   }
   const eye = new T.Vector3();
   let last = null, missing = true;
-  // Called before each frame. It draws at most one new model in one frame, and asks
-  // for the next frame as long as some are missing. Under the opening it draws more of them.
+  // Called before each frame. It draws new models for some milliseconds, and asks
+  // for the next frame as long as some are missing.
   function update(now, camera) {
-    const until = performance.now() + 100;
+    const until = performance.now() + 5;
     do missing = look(now, camera);
-    while (missing && spare.covered && performance.now() < until);
+    while (missing && performance.now() < until);
     return missing;
   }
   function look(now = when?.now, camera = viewer?.camera) {

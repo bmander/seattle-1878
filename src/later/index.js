@@ -213,7 +213,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     return !wanted.length && !near(work?.chunk) && !near(next());
   }
 
-  // How many squares of such houses are still to come, for the bar of the opening.
+  // How many squares of such houses are still to come, for the bar of src/entry/.
   function left(reach) {
     next();
     return waiting.filter((c) => c.due && away(c) < reach).length + (work?.chunk.due ? 1 : 0);
@@ -257,7 +257,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
         if (high >= DETAIL + 40 || apart(cells.get(key), x, y) > DETAIL + 40) piece.drop(), fine.delete(key);
     }
     const t = performance.now();
-    while (wanted.length && performance.now() - t < (spare.covered ? 200 : 5)) {
+    while (wanted.length && performance.now() - t < 5) {
       const [, key, cell] = wanted.pop();
       if (!cell.members.some(stands)) continue;
       const piece = refine(cell);

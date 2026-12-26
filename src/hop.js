@@ -20,13 +20,6 @@ export function aim({ camera }, canvas, clientX, clientY) {
   return ray;
 }
 
-// Where a direction of the map shows on the screen, or null if it does not.
-export function pixelOf({ camera }, canvas, [x, y, z]) {
-  const rect = canvas.getBoundingClientRect(), at = camera.position.clone().add({ x, y: z, z: -y }).project(camera);
-  if (Math.abs(at.x) > 1 || Math.abs(at.y) > 1 || at.z > 1) return null;
-  return [rect.left + ((at.x + 1) / 2) * rect.width, rect.top + ((1 - at.y) / 2) * rect.height];
-}
-
 // Pick the frontmost surface in the current walk, including streamed tiles.
 // Ignore the same alternate bank phase, distant proxies and things of other years as the shader.
 export function walkHit(viewer, canvas, clientX, clientY) {

@@ -2,20 +2,23 @@
 // It is done in small slices between the pictures. While they follow each other, only what
 // shows at the date gets one short slice after each. All else waits until the eye rests.
 // A slice never grows with the time that a picture takes. Slow pictures would get slower.
-const STILL = 160, SLICE = 10, SHARE = 4, OFTEN = 300, SELDOM = 4000, COVERED = 40; // Milliseconds.
+const STILL = 160, SLICE = 10, SHARE = 4, OFTEN = 300, SELDOM = 4000; // Milliseconds.
 
 export function spareTime({ clock = () => performance.now(), wait = setTimeout, stop = clearTimeout } = {}) {
   const jobs = [];
-  let drawn = -Infinity, shown = -Infinity, took = 0, own = false, timing = false, timer = null, share = SHARE;
+  let drawn = -Infinity, shown = -Infinity, took = 0, own = false, timing = false, timer = null, delay = 0, share = SHARE;
   const after = (ms) => {
+    // One that is due stays. Where the page is late the next picture would put it off for ever.
+    if (timer !== null && !delay) return;
     if (timer !== null) stop(timer);
+    delay = ms;
     timer = wait(tick, ms);
   };
   function tick() {
     timer = null;
     // Without a graphics card a picture takes its time only after the page has asked for it.
     if (timing) (timing = false), (took = clock() - shown);
-    const moving = !spare.covered && clock() - drawn < STILL, until = clock() + (spare.covered ? COVERED : moving ? share : SLICE);
+    const moving = clock() - drawn < STILL, until = clock() + (moving ? share : Math.max(share, SLICE));
     // What shows comes first, and of that the nearest.
     const rank = (job) => (job.far?.() ?? 0) + (job.soon() ? 0 : 1e9);
     do {
@@ -37,8 +40,6 @@ export function spareTime({ clock = () => performance.now(), wait = setTimeout, 
   const spare = {
     // How long a slice between two pictures may take.
     set share(ms = SHARE) { share = ms; },
-    // While the opening covers the walk no picture has to wait, and no hand either.
-    covered: false,
     // Called after every picture in motion.
     drew() {
       if (own) {
