@@ -286,6 +286,12 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
       began = show.year;
       view.canvas.focus({ preventScroll: true });
     },
+    // A link to a building of the later town, which was not there when the map opened.
+    find(id) {
+      if (!dialog.open || show.site || !panel.hidden) return;
+      building(id);
+      if (show.site) began = show.year;
+    },
     // The later town has arrived.
     grown() {
       renew();

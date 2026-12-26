@@ -499,6 +499,12 @@ function wire() {
   // The address has to be right before the browser follows, copies or shows it.
   for (const event of ["pointerenter", "pointerdown", "focus", "click"])
     $("streetView").addEventListener(event, (e) => (e.currentTarget.href = streetView(pose, aspect())));
+  // The page of all photographs takes the view along and brings it back.
+  for (const node of document.querySelectorAll(".allPhotos")) for (const event of ["pointerenter", "pointerdown", "focus", "click"])
+    node.addEventListener(event, () => {
+      writeView();
+      node.href = "photographs.html" + location.hash;
+    });
   $("live").onchange = () => {
     $("cache").hidden = !$("live").checked;
     invalidate();
@@ -902,8 +908,7 @@ async function init() {
     },
   );
   const surfaces = ["house","college","land"].map(name=>viewer.scene.getObjectByName(name));
-  // Hold still before a photograph, with the address of the view to come back to.
-  const halt = () => {
+  const spot = spotList(photos, () => towns().concat(surfaces).map(mesh=>mesh.geometry), () => burnt.ask(), () => {
     if (flight || pose.photo) return null;
     keys.clear();
     input.reset();
@@ -911,11 +916,8 @@ async function init() {
     queueView();
     writeView();
     return pose;
-  };
-  const spot = spotList(photos, () => towns().concat(surfaces).map(mesh=>mesh.geometry), () => burnt.ask(), halt, match => comparison.open(match.index, null, true, match));
+  }, match => comparison.open(match.index, null, true, match));
   $("spotReturn").onclick = () => spot.show(pose.photo);
-  $("allPhotos").onclick = () => halt() && comparison.browse(pose);
-  $("allPhotos").disabled = false;
   stand(landmarks[+params.get("stop") - 1] ?? landmarks[0]);
   if (opening?.street) {
     when.set(START);
@@ -946,7 +948,8 @@ async function init() {
     const site = city.inventory.concat(district.early).find(s => s.id === params.get("outline") && s.parts);
     comparison.open(Math.max(0,i), params.get("mark"), false, match, site);
   }
-  else if (params.has("map")) $("map").click();
+  // ?map=S141 has the map open at a building.
+  else if (params.has("map")) openMap({ site: params.get("map") });
   else if (params.has("site") && params.get("ui") !== "0" && !workplaces.busy) {
     const site = city.inventory.concat(pose.earlyMill ? district.early : [])
       .find(s => s.id === params.get("site") && s.parts);
@@ -1044,7 +1047,10 @@ async function grow() {
   viewer.prepare([...ground.looks, ...town.looks]);
   redate(when.now);
   prints = null;
-  spare.through(footprints(city, later.records)).then((all) => (prints ??= all));
+  spare.through(footprints(city, later.records)).then((all) => {
+    prints ??= all;
+    map?.find(params.get("map"));
+  });
   map?.grown();
   // A link to a car waits for its rails.
   if (tramway && params.has("car") && !params.has("photo") && !workplaces.busy) tramway.show(params.get("car"));

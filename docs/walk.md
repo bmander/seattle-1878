@@ -109,7 +109,13 @@ Results are grouped by estimated sightline, then sorted by image pixels per metr
 
 ## All photographs
 
-The button beside it opens the photograph taken nearest to where you stand, with **Details** at the list of all photographs. Choose a letter to go to another one, or click a building in the picture to read about it. **Walk** or Escape returns to your saved view.
+The button beside it opens [all photographs](http://127.0.0.1:3000/photographs.html), a page of its own that loads without the town. It has three views:
+
+- **[Contact sheet](http://127.0.0.1:3000/photographs.html):** every photograph on one page, by period or by where it was taken. Type the name of a building, and the photographs that show it stay lit with a frame around it.
+- **[Timeline](http://127.0.0.1:3000/photographs.html?view=years):** every photograph in the year in which it was most likely taken. Point at one to read why. The strip below shows how sure that is, against the number of buildings in the model. Drag it to move through the years. A gold date can be off by more than four years.
+- **[One building](http://127.0.0.1:3000/photographs.html?view=building&site=S001):** when it stood, what is known of it, and each photograph that shows it, cut to the building and in order. Distant glimpses are left out until one asks for them.
+
+A photograph opens in the walk, with the outline of the building if one was chosen. **Walk** on the page, and leaving the photograph, both return to the view that one came from, because the page carries it in its address. The page lists the buildings with a name of their own that are in clear view, see **Sighted by** below. The link `?map=S001` opens the map of the walk at a building.
 
 ## Inspect a building on the walk
 

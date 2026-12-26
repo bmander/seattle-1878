@@ -34,6 +34,7 @@ import { threshold } from "./src/places.js";
 import { FROM, SQUARE } from "./src/later/ground/plan.js";
 import { files as streetFiles } from "./src/later/ground/squares.mjs";
 import { bake } from "./src/opening/bake.mjs";
+import { photographs } from "./src/photographs/bundle.mjs";
 
 // The baked town is not in the repository, so it can be missing, or older than what it is made of.
 const baked = "public/coast/index.gz";
@@ -227,6 +228,13 @@ write(dir + "first/land.gz", first);
   copy(name + ".gz", dir + "survey/sightings.gz");
   cpSync(name, dir + "survey/seen", { recursive: true });
 }
+// All photographs, on a page of their own with a contact sheet and timelines.
+write(dir + "survey/photographs.gz", packed(photographs({ city: readJSONgz(dir + "coast/index.gz"), records: later.records, sightings: readJSONgz(dir + "survey/sightings.gz") })));
+await build({ entryPoints: ["src/photographs/index.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "photographs.js" });
+write(dir + "photographs.html", read("src/photographs.html", "utf8")
+  .replace("/*CSS*/", () => read("src/photographs/style.css", "utf8"))
+  .replace('<main id="stage"', `<main id="stage" data-photographs="${versioned("survey/photographs.gz")}"`)
+  .replace("<script>/*APP*/</script>", () => `<script src="${versioned("photographs.js")}"></script>`));
 
 // The opening: a script within the page, a worker that draws, and the town that it draws. The
 // bar goes by the sizes of the files that it fetches, so those have to be there by now. Each

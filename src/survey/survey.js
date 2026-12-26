@@ -690,14 +690,6 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     follow,
     retrace,
     drop,
-    // Every photograph to choose from, beginning with the one taken nearest to a place.
-    browse({ x, y }) {
-      const far = photos.map((q) => Math.hypot(q.cam[0] - x, q.cam[1] - y));
-      open(far.indexOf(Math.min(...far)), null, true, null, null);
-      details(true);
-      const panel = $("detailPanel");
-      panel.scrollTop = $("shotsTitle").offsetTop - panel.firstElementChild.offsetHeight - 14;
-    },
     // The building as the model has it, in its place on the photograph.
     model(on) {
       hole = on;

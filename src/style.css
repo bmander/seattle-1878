@@ -70,7 +70,8 @@ a {
   cursor: pointer;
 }
 button,
-#streetView {
+#streetView,
+.allPhotos {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -83,11 +84,13 @@ button,
   transition: background 0.15s;
 }
 button:hover,
-#streetView:hover {
+#streetView:hover,
+.allPhotos:hover {
   background: #36404c;
 }
 button:focus-visible,
 #streetView:focus-visible,
+.allPhotos:focus-visible,
 input:focus-visible {
   outline: 2px solid var(--gold);
 }
@@ -994,8 +997,9 @@ a {
 @media(prefers-reduced-motion:reduce) {
   .photo:not(.inFlight) #alignment {animation:none}
 }
-/* The way out stays in sight above the long list of photographs. */
-#survey #detailPanel .eyebrow {float:none; font-size:11px; position:sticky; z-index:1; top:-15px; margin:-15px -18px 0; padding:15px 18px 6px; background:#14212b}
+#survey #detailPanel .eyebrow {float:none; font-size:11px}
+.allPhotos {text-decoration:none}
+#detailPanel .allPhotos {margin-bottom:12px; padding:0 14px}
 #survey #exit {width:auto}
 @media(max-width:540px) {
   #survey #detailPanel {width:min(326px,100%)}
