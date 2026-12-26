@@ -45,7 +45,7 @@ import { weatherGlass } from "./weatherGlass.js";
 import { ribbon } from "./ribbon.js";
 import { off } from "./switches.js";
 import { WALK, evening, span, when } from "./time.js";
-import { MILLED, REBUILT, START } from "./years.js";
+import { MILLED, REBUILT, START, START_HOUR } from "./years.js";
 import { EXTRAS, FIRST_FILES, GONE_FILE, PICTURES, gablesOf } from "./files.js";
 import { FROM } from "./later/ground/plan.js";
 import { timeline } from "./timeline.js";
@@ -923,6 +923,7 @@ async function init() {
   stand(landmarks[+params.get("stop") - 1] ?? landmarks[0]);
   if (opening?.street) {
     when.set(START);
+    atHour(START_HOUR);
     stand(threshold);
   }
   visit(params.get("place"));

@@ -13,7 +13,7 @@ import { whole } from "../src/spare.js";
 import { pickedSite } from "../src/survey/fitWalk.js";
 import { sites } from "../src/survey/fitGeometry.js";
 import { WALK, when } from "../src/time.js";
-import { REBUILT, START } from "../src/years.js";
+import { GROWN, REBUILT, START } from "../src/years.js";
 import { check, finish } from "./kit/check.mjs";
 import { headed, json, meshes, read } from "./kit/files.mjs";
 
@@ -76,7 +76,7 @@ await check("the church and the shops of the mill are whole again", () => {
   const { spire, pinnacles } = city.methodist, { owner } = bake.getObjectByName("base").geometry.attributes;
   // The first file does without the two forms of the tower only because it burnt.
   for (const [corner] of [spire, pinnacles]) assert(until(owner.getX(corner)) <= REBUILT);
-  part.set(START, 0), part.set(1880, 3);
+  part.set(GROWN, 0), part.set(1880, 3);
   const list = () => all.mesh("base").geometry.index.array.slice();
   all.set(church - 0.1, 0);
   const before = list();
@@ -92,7 +92,7 @@ await check("each tile is asked for while something of it stands", () => {
     const [a, b] = tileYears[id], years = [...owners].map((o) => [table[2 * o], until(o)]);
     assert(years.every(([from, to]) => from >= (a ?? -Infinity) && to <= (b ?? Infinity)), id);
   }
-  assert(Object.values(tileYears).filter(([, b]) => b !== null && b <= START).length > 300);
+  assert(Object.values(tileYears).filter(([, b]) => b !== null && b <= GROWN).length > 300);
 });
 await check("the walk leaves out the tiles of other years, but not on a trip there", () => {
   const asks = [], { fetch } = globalThis;
@@ -105,12 +105,12 @@ await check("the walk leaves out the tiles of other years, but not on a trip the
       s.update({ x: -352, y: -600, yaw: 0 });
       return s.tiles.filter((t) => t.want).length;
     };
-    const old = at(WALK), now = at(START), trip = at(START, WALK);
+    const old = at(WALK), now = at(GROWN), trip = at(GROWN, WALK);
     assert(old > 20 && now > 3 && now < 0.6 * old && trip === old, `${old}, ${now} and ${trip} tiles`);
   } finally { globalThis.fetch = fetch; when.set(WALK); }
 });
 await check("the rest comes once, when somebody goes back", async () => {
-  let year = START, asks = 0, shown = 0;
+  let year = GROWN, asks = 0, shown = 0;
   const town = rest({ needed: () => year < REBUILT, fetch: async () => (asks++, 5), show: async (n) => (shown += n) });
   town.step();
   assert(town.settled && !town.whole && !asks);
@@ -138,17 +138,17 @@ await check("a part that did not come holds nobody up, and is asked for again", 
 });
 await check("a trip waits at the year until the rest is there", () => {
   const go = (seconds) => { for (let t = 0; t < seconds; t += 0.05) when.step(0.05); };
-  when.set(START), when.hold(REBUILT);
+  when.set(GROWN), when.hold(REBUILT);
   when.set(WALK, { animate: true });
   go(30);
   assert(Math.abs(when.now - REBUILT) < 0.01, "At " + when.now);
   // Back again it is free.
-  when.set(START, { animate: true }), go(30);
-  assert.equal(when.now, START);
+  when.set(GROWN, { animate: true }), go(30);
+  assert.equal(when.now, GROWN);
   when.set(WALK, { animate: true }), go(30), when.hold(-Infinity), go(30);
   assert.equal(when.now, WALK);
   // At once is at once.
-  when.hold(REBUILT), when.set(START), when.set(1885);
+  when.hold(REBUILT), when.set(GROWN), when.set(1885);
   assert.equal(when.now, 1885);
   when.set(1880, { animate: true }), go(30);
   assert.equal(when.now, 1880, "Who is there already goes on");
@@ -160,7 +160,7 @@ await check("the address tells the first year", () => {
   assert.deepEqual(at("?place=stable"), [true, WALK]);
   assert.deepEqual(at("?place=stable&year=1893"), [true, 1893]);
   assert.deepEqual(at("?year=1893", "#lat=47.6&year=1885"), [true, 1885]);
-  assert.deepEqual(at("?photo=AR"), [true, START]);
+  assert.deepEqual(at("?photo=AR"), [true, GROWN]);
 });
 await check("the birds of the other trees sing once they are there", () => {
   const terrain = { height: () => 0 }, [some, more] = [part, all].map((t) => townSounds(city, terrain, [], t.mesh("base").geometry));

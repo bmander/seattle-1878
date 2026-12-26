@@ -15,8 +15,9 @@ export const landmarks = [
   [total, "Yesler’s Mill", "S099", 2.1, 0.247],
 ].map(([metres, name, site, ...look]) => ({ name, site, at: point(metres), look, photo: "A" }));
 
-// Where a visit without a link begins: before the Pioneer Building of 1892.
-export const threshold = { at: [-352, -600], look: [0.75, 0.16] };
+// Where a visit without a link begins: on Denny Hill, looking south over the town and the bay
+// to Mount Rainier.
+export const threshold = { at: [-171.4735, 568.2371], look: [-1.45623, -0.09453] };
 
 // The street lines that lead to the views, with the photograph to suggest
 // where a view names none.
