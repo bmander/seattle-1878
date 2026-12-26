@@ -3,7 +3,8 @@ import { photosAtSpot } from "./spotPhotos.js";
 
 const $ = id => document.getElementById(id);
 
-export function spotList(photos, geometries, pause, choose) {
+// geometries() gives the meshes that can be in the way, and ready() waits until all are there.
+export function spotList(photos, geometries, ready, pause, choose) {
   const dialog = $("spotList"), rows = $("spotRows");
   let matches = [], place;
 
@@ -63,11 +64,16 @@ export function spotList(photos, geometries, pause, choose) {
 
   function find(pose) {
     place = `${document.querySelector("header h1").textContent} · ${document.getElementById("corner").textContent}`;
-    matches = photosAtSpot(photos,pose,geometries);
+    matches = photosAtSpot(photos,pose,geometries());
     return matches;
   }
   $("spotPhotos").disabled = false;
-  $("spotPhotos").onclick = () => {
+  let asked = false;
+  $("spotPhotos").onclick = async () => {
+    if (asked) return;
+    asked = true;
+    await ready();
+    asked = false;
     const pose = pause();
     if (!pose) return;
     find(pose);

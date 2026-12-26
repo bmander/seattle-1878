@@ -4,8 +4,10 @@ import { approach, during } from "./approach.js";
 import { townMap } from "./atlas/index.js";
 import { footprints, sites1878 } from "./footprints.js";
 import { buildingAt } from "./survey/buildings.js";
-import { bytes, unpack, stream, extend } from "./city.js";
-import { culled, splitLarge } from "./chunks.js";
+import { asked } from "./asked.js";
+import { bytes, unpack, stream, extend, townOf } from "./city.js";
+import { culled, split, splitLarge } from "./chunks.js";
+import { rest } from "./rest.js";
 import { compass } from "./compass.js";
 import { mill, millLevel } from "./evening.js";
 import { prepareFits } from "./survey/fitWalk.js";
@@ -41,9 +43,9 @@ import { weather } from "./weather.js";
 import { weatherGlass } from "./weatherGlass.js";
 import { ribbon } from "./ribbon.js";
 import { off } from "./switches.js";
-import { WALK, evening, when } from "./time.js";
-import { MILLED, START } from "./years.js";
-import { EXTRAS, FIRST_FILES, PICTURES, gablesOf } from "./files.js";
+import { WALK, evening, span, when } from "./time.js";
+import { MILLED, REBUILT, START } from "./years.js";
+import { EXTRAS, FIRST_FILES, GONE_FILE, PICTURES, gablesOf } from "./files.js";
 import { FROM } from "./later/ground/plan.js";
 import { timeline } from "./timeline.js";
 import { parseView, streetView, viewHash, viewZoom } from "./viewHash.js";
@@ -63,6 +65,8 @@ let viewer,
   footing,
   city,
   streamer,
+  block, // the town of 1878, see townOf() in city.js
+  burnt, // what of it is gone in later years, see rest.js
   terrain,
   pose = { zoom: 1 },
   zoomTarget = 1,
@@ -379,6 +383,7 @@ function frame(now) {
   last = now;
   // The date and the sky go by the same clock. A frame that hangs must not count as a slow one.
   const beat = clamp(dt, 0.001, 0.1), from = when.days;
+  burnt.step();
   when.step(beat);
   if (sunTrail.step(beat, from)) invalidate();
   const turning = daylight.step(beat, !!pose.photo);
@@ -646,7 +651,7 @@ async function arrive(more, linked) {
   let end = Infinity, most = 0;
   const awaited = () => linked || when.goal >= FROM;
   const built = () => when.goal < FROM ? !linked || grown : grown && (!later || later.settled(ROUND));
-  const there = () => !streamer.stats.waiting && built();
+  const there = () => !streamer.stats.waiting && burnt.settled && built();
   // Far streets go on asking for a new picture while they are built. They do not hold up the
   // walk: it counts that nothing near is missing after another look.
   let looked = looks;
@@ -677,6 +682,15 @@ async function arrive(more, linked) {
   }
   reveal();
 }
+// The town with all its parts, ready for the scene.
+function* wholeTown(base, gone) {
+  const town = yield* townOf(base, gone, city, viewer.material);
+  for (const mesh of town.group.children.filter((m) => m.geometry.attributes.owner)) {
+    yield;
+    split(mesh);
+  }
+  return town;
+}
 async function init() {
   settings = settingsMenu();
   face = compass($("compass"));
@@ -684,7 +698,10 @@ async function init() {
   // The opening is on the screen already, unless the link leaves it out.
   $("loading").hidden = !!opening;
   if (opening) cover("first");
-  const [grounds, base, info, shore, ranges, slope, early, probe, roads, seen, hourly, stars] = await Promise.all([
+  // Without the opening and without a link the walk begins in 1878.
+  const first = asked(location), back = (first.linked || opening ? first.year : WALK) < REBUILT;
+  let [gone, grounds, base, info, shore, ranges, slope, early, probe, roads, seen, hourly, stars] = await Promise.all([
+    back ? bytes(GONE_FILE) : null,
     ...FIRST_FILES.map((u) => bytes(u)),
     ...[TextureLoader, ImageLoader].map((Loader, i) => new Loader().loadAsync(PICTURES[i])),
     ...EXTRAS.map((u) => bytes(u).catch((e) => console.error(e))),
@@ -695,6 +712,9 @@ async function init() {
   city = JSON.parse(new TextDecoder().decode(info));
 
   prepareFits(city,params);
+  // Only now one knows the date of a photograph. A list of photographs looks at the town of
+  // many years, and a fit of one's own goes by the corners of all of it.
+  if (!gone && (city.fitGeometry || params.get("spot") === "1" || params.has("photo") && !(city.cameras?.[params.get("photo").toUpperCase()]?.best >= REBUILT))) gone = await bytes(GONE_FILE);
   await opening?.shown;
   viewer = await made(createViewer(canvas, grounds, shore, ranges, probe, roads, slope, city));
   opening?.built(0.15, 0.3);
@@ -703,9 +723,8 @@ async function init() {
   Object.assign(pose,millSettings(params,district));
   $("millPhase").value=pose.earlyMill?"early":"later";
   $("millGrade").value=pose.lowGrade?"low":"high";
-  const block=unpack(base,viewer.material);
-  city.fitGeometry?.(block);
-  viewer.scene.add(block);
+  block = await made(townOf(base, gone, city, viewer.material));
+  viewer.scene.add(block.group);
   await pause();
   viewer.first = createFirst(early, viewer);
   await pause();
@@ -713,7 +732,25 @@ async function init() {
   wind = plume(viewer.scene);
   streamer = stream(viewer, city, invalidate, block, gables);
   await pause();
-  const walls = hiding(block.getObjectByName("base"));
+  const walls = hiding(block.mesh("base"));
+  burnt = rest({
+    needed: () => Math.min(when.now, when.goal) < REBUILT,
+    fetch: () => bytes(GONE_FILE).catch((error) => {
+      // The date does not wait for what may never come.
+      when.hold(-Infinity);
+      throw error;
+    }),
+    async show(more) {
+      block = await spare.through(wholeTown(base, more), { urgent: true });
+      base = null;
+      streamer.renew(block);
+      walls.over(block.mesh("base"));
+      sounds.renew();
+      when.hold(-Infinity);
+    },
+  });
+  if (gone) burnt.done(), (base = gone = null);
+  else when.hold(REBUILT);
   for (const scene of [viewer.scene, viewer.far]) {
     await made(splitLarge(scene));
     culled(scene, {
@@ -750,13 +787,16 @@ async function init() {
   cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate);
   inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site),
     (year, site) => pose.photo ? goBefore(site, year) : when.set(year, { animate: true }),
-    (site) => sightedBy(site, photos, (site, photo) => outline.trace(site, photo, 120)), {
+    async (site) => {
+      if (!site.later && site.life && span(site.life)[1] <= REBUILT) await burnt.ask();
+      return sightedBy(site, photos, (site, photo) => outline.trace(site, photo, 120));
+    }, {
       go: (site) => goBefore(site),
       map: (site) => openMap({ site: site.id, from: pose.photo }),
       model: (on) => comparison.model(on),
       dismiss: () => comparison.drop(),
     });
-  sounds=soundControls(viewer,city,terrain,block.getObjectByName("base"));
+  sounds=soundControls(viewer,city,terrain,()=>block.mesh("base"));
   driver = {
     viewer, city, pose, canvas, reducedMotion,
     terrain: () => terrain,
@@ -811,10 +851,10 @@ async function init() {
   years = timeline({ photos, cameras: city.cameras, position: () => pose });
   wire();
   // Everything that holds a whole building: the town, the campus and Beacon Hill.
-  const shells = [...block.children, ...viewer.scene.children].filter(({ name, geometry }) =>
-    ["base", "outer", "house", "college"].includes(name) || geometry?.attributes.kind);
+  const others = viewer.scene.children.filter(({ name, geometry }) => ["house", "college"].includes(name) || geometry?.attributes.kind);
+  const towns = () => ["base", "outer"].map(block.mesh), shells = () => towns().concat(others);
   const outline = outlines(
-    () => gables.visible ? shells.concat(gables.children.filter(m => m.geometry.attributes.ink)) : shells,
+    () => gables.visible ? shells().concat(gables.children.filter(m => m.geometry.attributes.ink)) : shells(),
     () => pose.earlyMill
       ? city.inventory.filter(s => !district.laterIds.includes(s.id)).concat(district.early)
       : city.inventory,
@@ -861,8 +901,8 @@ async function init() {
       follow: (site, view) => inspector.follow(site, view),
     },
   );
-  const surfaces = [block.getObjectByName("base"), block.getObjectByName("outer"), ...["house","college","land"].map(name=>viewer.scene.getObjectByName(name))];
-  const spot = spotList(photos, surfaces.map(mesh=>mesh.geometry), () => {
+  const surfaces = ["house","college","land"].map(name=>viewer.scene.getObjectByName(name));
+  const spot = spotList(photos, () => towns().concat(surfaces).map(mesh=>mesh.geometry), () => burnt.ask(), () => {
     if (flight || pose.photo) return null;
     keys.clear();
     input.reset();
@@ -936,6 +976,7 @@ async function init() {
       go: (id, year) => goBefore(siteOf(id), year),
       get map(){return map},
       get later(){return later},
+      get burnt(){return burnt},
     };
     for (const name of workplaces.names) Object.defineProperty(window.study, name, { enumerable: true, get: () => workplaces.get(name) });
   }

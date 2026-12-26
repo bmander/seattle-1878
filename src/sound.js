@@ -1,7 +1,7 @@
 import { heightAt } from "./sun.js";
 import { evening, when } from "./time.js";
 import { Vector3, Quaternion } from "three";
-import { eveningScore, millBed, townSounds, received, stirring } from "./evening.js";
+import { eveningScore, millBed, perches, territories, townSounds, received, stirring } from "./evening.js";
 import bank from "../public/sound/bank.json" with { type:"json" };
 
 const amp = db => 10**(db/20);
@@ -204,9 +204,11 @@ export function soundField(ctx,buffers,town,camera,random=Math.random,heard=()=>
   function volume(value) {
     output.gain.setTargetAtTime(value,ctx.currentTime,.045);
   }
-  return {begin,move,tick,volume,mill,ctx,mix,camera};
+  const birds=list=>score.birds(list,ctx.currentTime-epoch);
+  return {begin,move,tick,volume,mill,birds,ctx,mix,camera};
 }
 
+// base() gives the mesh with the trees of the town.
 export function soundControls(viewer,city,terrain,base) {
   const [toggle,volume,status]=["sound","loudness","soundStatus"].map(id=>document.getElementById(id));
   const Audio=window.AudioContext||window.webkitAudioContext;
@@ -214,7 +216,7 @@ export function soundControls(viewer,city,terrain,base) {
     toggle.checked=false;
     toggle.disabled=volume.disabled=true;
     status.textContent="Not available in this browser";
-    return {start() {},move() {},field:()=>null};
+    return {start() {},move() {},renew() {},field:()=>null};
   }
   let ctx,field,loading=false,failed=false,interval,sleep;
   const buffers={};
@@ -260,7 +262,7 @@ export function soundControls(viewer,city,terrain,base) {
       wake();
       update();
       Object.assign(buffers,await loadSounds(ctx,files));
-      const town=field ? null : townSounds(city,terrain,viewer.terrain.woods,base.geometry);
+      const town=field ? null : townSounds(city,terrain,viewer.terrain.woods,base().geometry);
       if(field) field.begin();
       // Only the birds sing in every year.
       else field=soundField(ctx,buffers,town,viewer.camera,Math.random,source=>(!!source.kind || evening(when.now)) && (when.evening || stirring(source,when.hour,heightAt(when.at))));
@@ -288,6 +290,8 @@ export function soundControls(viewer,city,terrain,base) {
     // Once the date is known, which tells what sounds.
     start,
     move() { if(audible()) field?.move(); },
+    // The town has more trees than before.
+    renew() { field?.birds(territories(perches(viewer.terrain.woods,base().geometry))); },
     // For the engines and the mill: the mix they join, or null while nothing can be heard.
     field:()=>field && audible() && ctx.state==="running" ? field : null,
   };

@@ -2,11 +2,11 @@
 // the walk as fast as the files come in, and then the camera goes down into the street, where
 // the walk takes over from the same place. This script starts the downloads as well, so that
 // they need not wait for the viewer. A link goes straight to its view as soon as that is there.
-import { FIRE, SUMMER as FIRST, LAST, START, WALK } from "../years.js";
+import { asked } from "../asked.js";
+import { FIRE, SUMMER as FIRST, LAST } from "../years.js";
 
 const $ = (id) => document.getElementById(id);
-const query = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1));
-const linked = ["mill", "place", "stop", "photo", "site", "map", "spot", "engine", "car", "station", "year", "hour"].some((k) => query.has(k)) || hash.has("lat");
+const query = new URLSearchParams(location.search), { linked, year: until } = asked(location);
 const LOADED = 0.5; // the share of the bar for the downloads. The rest is for the building, which takes as long.
 const FIRST_LOOK = 1500; // milliseconds that the walk waits at most for the first picture here
 const PATIENCE = 12000; // milliseconds after which the walk shows without the way down
@@ -27,14 +27,6 @@ const EVENTS = [
   [1890, "The town rebuilds in brick"],
 ];
 const place = (year) => ((year - FIRST) / (LAST - FIRST)) * 100;
-
-function year() {
-  if (!linked) return START;
-  const asked = +(hash.get("year") ?? query.get("year") ?? NaN);
-  if (asked > FIRST && asked <= LAST) return asked;
-  // Which day a photograph was taken is not known yet.
-  return query.has("photo") ? START : WALK;
-}
 
 // The files of the walk with their sizes. The bar goes by bytes.
 function downloads(until, tell) {
@@ -89,7 +81,7 @@ function downloads(until, tell) {
 }
 
 function opening() {
-  const main = document.querySelector("main"), layer = $("opening"), rail = $("openingRail"), until = year();
+  const main = document.querySelector("main"), layer = $("opening"), rail = $("openingRail");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const size = () => {
     // The walk needs the graphics card as well.

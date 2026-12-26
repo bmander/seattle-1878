@@ -86,7 +86,7 @@ export function travel({ days, speed }, goal, dt) {
 const listeners = new Set();
 // light is how high the sun stands, before or after noon. A date that is set keeps it.
 let now = WALK, goal = WALK, light = EVENING, hour = hourOf(dayOf(WALK), EVENING), glide = null;
-let trip = { days: dusk(WALK), speed: 0 }, moves = 0;
+let trip = { days: dusk(WALK), speed: 0 }, moves = 0, held = -Infinity;
 export const still = () => !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const first = dayOf(SUMMER), last = dayOf(LAST);
 function tell(year) {
@@ -159,6 +159,11 @@ export const when = {
     } else if (now !== goal) aim(this.at + days);
     else turn(this.at + days);
   },
+  // No trip goes back beyond this year for now, because the page still fetches what stood before.
+  // It stands there and goes on later. -Infinity lets it pass.
+  hold(year) {
+    held = Number.isFinite(year) ? daysTo(year) : -Infinity;
+  },
   // Takes a trip on by dt seconds.
   step(dt) {
     if (glide) {
@@ -169,7 +174,9 @@ export const when = {
     }
     const end = arrival(goal, light);
     if (now === goal && trip.days === end) return;
+    const before = trip.days;
     trip = travel(trip, end, dt);
+    if (trip.days < held && before >= held) trip = { days: held, speed: 0 };
     tell(trip.days === end ? goal : within(FIRST + trip.days / YEAR));
   },
   // Calls fn with the date after each change. Returns a function that stops it.
