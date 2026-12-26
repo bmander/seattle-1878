@@ -112,7 +112,7 @@
 "DY": {"there": ["LK0001", "LK0002"], "note": "The front on Front Street up to its north end, and the Miles store at the left."},
 "DZ": {"there": ["LK0001", "LK0002", "LK0005"], "note": "The building in the middle, past the corner of the hotel."},
 "EA": {"there": ["LK0001", "LK0002", "LK0003", "LK0005"], "note": "The Post Building with its round gable, then the Miles store, then the tower."},
-"EB": {"there": ["LK0001", "LK0004"], "note": "The hotel at the right, the tower behind the car."},
+"EB": {"there": ["LK0001", "LK0004", "LK0056"], "gone": ["S146"], "note": "The hotel at the right, the tower behind the car, the beer hall at the left. The camera is on the lot of the furniture store, and neither its front nor its awning is in the way."},
 "EC": {"there": ["LK0001", "LK0002"], "note": "The two fronts up to their ends."},
 "ED": {"there": ["LK0001", "LK0004"], "note": "The corner bay at the left, the tip of the hotel in the middle."},
 "EE": {"there": ["LK0038"], "note": "The iron front at the corner and the wall of the Miles store."},

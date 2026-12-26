@@ -34,7 +34,10 @@ import { threshold } from "./src/places.js";
 import { FROM, SQUARE } from "./src/later/ground/plan.js";
 import { files as streetFiles, known } from "./src/later/ground/squares.mjs";
 import { bake } from "./src/opening/bake.mjs";
+import { FACES } from "./src/entry/faces.js";
+import { keyOf } from "./src/entry/key.mjs";
 import { photographs } from "./src/photographs/bundle.mjs";
+import { offline } from "./src/offline/bake.mjs";
 
 // The baked town is not in the repository, so it can be missing, or older than what it is made of.
 const baked = "public/coast/index.gz";
@@ -114,7 +117,7 @@ for (const [entry, file] of voices.filter(([entry]) => existsSync(`src/${entry}.
 const html = read("src/index.html", "utf8").replace(
   "/*CSS*/",
   () =>
-    ["src/style.css", "src/engines/cab.css", "src/machinery/manual.css", "src/exchange/scanBook.css"].map((f) => read(f, "utf8")).join("\n"),
+    ["src/style.css", "src/engines/cab.css", "src/machinery/manual.css", "src/exchange/scanBook.css", "src/inventory.css"].map((f) => read(f, "utf8")).join("\n"),
 );
 // The building register, on the Sanborn maps.
 await build({ entryPoints: ["src/survey/register.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "register.js" });
@@ -254,7 +257,7 @@ write(dir + "photographs.html", read("src/photographs.html", "utf8")
   .replaceAll("/*DATA*/", () => versioned("survey/photographs.gz"))
   .replace("/*APP*/", () => versioned("photographs.js")));
 
-// The opening: a script within the page, a worker that draws, and the town that it draws. The
+// The entry and the opening: scripts within the page, a worker that draws, and the town that it draws. The
 // bar goes by the sizes of the files that it fetches, so those have to be there by now. Each
 // comes with the year from which it is needed, 1 if only a visit without a link needs it, and
 // the year from which it is needed no more.
@@ -277,13 +280,26 @@ write(dir + "photographs.html", read("src/photographs.html", "utf8")
     // What both need is listed once.
     ...mill.map((file) => [file, zipped([file]), MILLED[0], ...town1893.includes(file) ? [] : [0, MILLED[1]]]),
     ...town1893.filter((file) => !mill.includes(file)).map((file) => [file, zipped([file]), FROM]));
-  const { outputFiles: [{ text }] } = await build({
-    ...small, entryPoints: ["src/opening/index.js"], write: false,
-    define: { FILES: JSON.stringify(sent), STAGE: JSON.stringify(versioned("opening.js")), TOWN: JSON.stringify(versioned("opening/town.gz")) },
-  });
+  // A script within the page, with some names in it that only the build knows.
+  const inline = async (file, names) => {
+    const define = Object.fromEntries(Object.entries(names).map(([name, value]) => [name, JSON.stringify(value)]));
+    const { outputFiles: [{ text }] } = await build({ ...small, entryPoints: [file], write: false, define });
+    return text.trim().replaceAll("</script", "<\\/script");
+  };
+  // The picture with which a visit without a link opens. picture.mjs has taken it.
+  mkdir(dir + "entry", { recursive: true });
+  for (const { name } of FACES) copy(`src/entry/${name}.webp`, `${dir}entry/${name}.webp`);
+  const picture = readJSON("src/entry/picture.json"), face = ({ name }) => versioned(`entry/${name}.webp`), webp = (file) => "data:image/webp;base64," + read(file, "base64");
+  if (picture.key !== keyOf()) console.warn("The town has changed since the picture of the entry was taken. If it shows from Denny Hill in 1886, run node src/entry/picture.mjs and build again.");
+  const gate = await inline("src/entry/gate.js", { FILES: sent, FRONT: face(FACES[0]) });
+  const entry = await inline("src/entry/index.js", { PICTURE: picture, FACE_FILES: Object.fromEntries(FACES.map((f) => [f.name, face(f)])), SMALL_FACES: webp("src/entry/small.webp") });
+  const opening = await inline("src/opening/index.js", { STAGE: versioned("opening.js"), TOWN: versioned("opening/town.gz") });
   write(dir + "index.html", html
+    .replace("/*GATE*/", () => gate)
+    .replace("/*ENTRYPOSTER*/", webp("src/entry/poster.webp"))
+    .replace("/*ENTRY*/", () => entry)
     .replace("/*POSTER*/", "data:image/webp;base64," + read("src/opening/poster.webp", "base64"))
-    .replace("/*OPENING*/", () => text.trim().replaceAll("</script", "<\\/script"))
+    .replace("/*OPENING*/", () => opening)
     .replace("<script>/*APP*/</script>", () => viewerFiles.filter((file) => file !== "viewer.js").map((file) => `<link rel="modulepreload" href="${file}">`).join("") + `<script id="viewer" type="module" src="${versioned("viewer.js")}" data-crew="${versioned("crew.js")}" async fetchpriority="high"></script>`));
 }
 
@@ -388,3 +404,7 @@ for (const name of readdirSync(dir, { recursive: true })) {
     write(dir + name, html.replace("<title", `<link rel="icon" href="${up}${icon}"><link rel="apple-touch-icon" href="${up}${touch}"><title`));
   }
 }
+
+// The service worker and the list of what it may keep. This stays the last step, since it notes
+// the contents of all files of the walk.
+await offline(dir);

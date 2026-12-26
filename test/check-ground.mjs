@@ -63,7 +63,8 @@ for (const { outer: [l, b, r, t], ring, record, start, end } of plan.terraces) {
   // A walk may lie over it, so this is the height of the ground itself.
   if (inner && !record.spots) assert(Math.abs(plan.earth(x, y, year) - record.level) < 0.05, record.id + " is level");
   // One with spots keeps to its outline, part of which lies under the wharves.
-  if (record.spots) ring.forEach(([a, b], i) => {
+  if (record.walled) assert(records.some((r) => r.kind === "wall" && r.start <= start), record.id + " has a wall");
+  else if (record.spots) ring.forEach(([a, b], i) => {
     const [c, d] = ring[(i + 1) % ring.length];
     for (let k = 0; k < 40; k++) {
       const u = a + ((c - a) * k) / 40, v = b + ((d - b) * k) / 40, old = ground.ground(u, v), now = plan.earth(u, v, year);
@@ -122,8 +123,9 @@ for (const { record, ring } of plan.terraces) {
   if (!record.spots) continue;
   const rim = (x, y) => Math.min(...ring.map(([a, b], i) => { const [c, d] = ring[(i + 1) % ring.length], t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return Math.hypot(x - a - t * (c - a), y - b - t * (d - b)); }));
   const within = (x, y) => ring.reduce((odd, [a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; return b > y !== d > y && x < a + ((y - b) * (c - a)) / (d - b) ? !odd : odd; }, false);
-  const inside = record.spots.filter(([x, y]) => within(x, y) && rim(x, y) > record.fade + 0.5), off = inside.map(([x, y, z]) => Math.abs(plan.earth(x, y, 1893) - z)).sort((a, b) => a - b);
-  assert(inside.length > 40 && off[Math.floor(off.length * 0.9)] < 0.5, `${record.id}: ${inside.length} spots, nine tenths within ${off[Math.floor(off.length * 0.9)]?.toFixed(2)} m`);
+  const inside = record.spots.filter(([x, y]) => within(x, y) && rim(x, y) > (record.walled ? 0 : record.fade) + 0.5), off = inside.map(([x, y, z]) => Math.abs(plan.earth(x, y, 1893) - z)).sort((a, b) => a - b);
+  // A small yard has few spots, but a good part of them must lie clear of its edge.
+  assert(inside.length > Math.min(40, record.spots.length / 4) && off[Math.floor(off.length * 0.9)] < 0.5, `${record.id}: ${inside.length} spots, nine tenths within ${off[Math.floor(off.length * 0.9)]?.toFixed(2)} m`);
   console.log(`Verified ${inside.length} spots of ${record.id}, half within ${off[off.length >> 1].toFixed(2)} m and nine tenths within ${off[Math.floor(off.length * 0.9)].toFixed(2)} m.`);
 }
 // A stair leads from its one level to the other.
@@ -193,9 +195,9 @@ for (const square of all) {
   const t = performance.now(), m = build(square, plan);
   cost.push(performance.now() - t);
   made.set(square, m);
-  const near = 12 * m.beams.near.count + 13 * m.posts.near.count, mid = 12 * m.beams.mid.count + 2 * m.leaves.count, feet = 13 * m.posts.mid.count, ends = 3 * m.posts.mid.count, butts = 4 * m.beams.mid.count;
-  Object.assign(square, { near, mid, feet, ends, butts, far: m.faces.index.length / 3, tops: m.faces.tops / 3 });
-  sum.faces += square.far, sum.beams += m.beams.near.count + m.beams.mid.count, sum.posts += m.posts.near.count + m.posts.mid.count, sum.wires += m.wires.count / 2, sum.leaves += m.leaves.count;
+  // The first and last days of its things, and the triangles of each.
+  Object.assign(m, { index: m.faces.index, tops: m.faces.tops / 3, lives: [[m.faces, 1], [m.beams.near, 12], [m.posts.near, 13], [m.beams.mid, 12], [m.posts.mid, 13], [m.leaves, 2]].map(([rows, each]) => [rows.lists.at(-1), each]) });
+  sum.faces += m.index.length / 3, sum.beams += m.beams.near.count + m.beams.mid.count, sum.posts += m.posts.near.count + m.posts.mid.count, sum.wires += m.wires.count / 2, sum.leaves += m.leaves.count;
   for (const rows of [m.faces, m.beams.near, m.beams.mid, m.posts.near, m.posts.mid, m.wires, m.leaves]) for (const list of rows.lists) assert(list.every(Number.isFinite), "A number is missing in " + square.key);
 }
 const built = performance.now() - begun;
@@ -247,31 +249,54 @@ for (const [kind, x, y, , , start, end] of yards) {
   if (kind < 2 && found && ["road", "walk"].includes(found.zone.kind)) fault("plant in a street", `${x}, ${y}`);
 }
 
-// What one eye can see at worst: the squares that a view 90 degrees wide touches,
-// at the distances of ground.js. The hidden and the dead are counted too.
-let worst = 0, calls = 0, around = 0;
+// What one eye can see at worst: the squares that a view 90 degrees wide touches, at the
+// distances of ground.js. As living.js does, it counts only what stands at the date. The number
+// changes only on a day on which something comes or goes, so each of these days is tried. What
+// buildings hide is counted too, and so is all of a square that the view only touches.
+const whole = performance.now(), days = [...new Set([...made.values()].flatMap((m) => m.lives.flatMap(([life]) => [...new Set(life)])))].sort((a, b) => a - b);
+const place = new Map(days.map((day, i) => [day, i]));
+// How many triangles there are on each of the days, of things that have `each` triangles.
+function standing(things) {
+  const count = new Int32Array(days.length);
+  for (const [life, each, index, from = 0, to = index ? index.length / 3 : life.length / 2] of things)
+    for (let n = from; n < to; n++) {
+      const k = 2 * (index ? index[3 * n] : n);
+      if (life[k] < life[k + 1]) count[place.get(life[k])] += each, count[place.get(life[k + 1])] -= each;
+    }
+  for (let i = 1; i < count.length; i++) count[i] += count[i - 1];
+  return count;
+}
+for (const [square, { lives: [faces, near, nearPosts, mid, posts, leaves], index, tops }] of made) {
+  const far = [...faces, index, 0, tops], middle = [far, [mid[0], 8], leaves], sides = [...faces, index, tops];
+  // The upper end of a post and both ends of a timber are left out farther away than ENDS.
+  square.drawn = [[ENDS, [far, mid, leaves, sides, posts, near, nearPosts]], [750, [...middle, sides, [posts[0], 10]]], [1150, middle], [1850, [far]]].map(([reach, things]) => [reach, standing(things)]);
+}
+let worst = 0, calls = 0, around = 0, on = 0;
+const total = new Int32Array(days.length);
 for (const eye of all) {
   const seen = all.map((s) => {
     const x = SQUARE * (s.i - eye.i), y = SQUARE * (s.j - eye.j), d = Math.hypot(Math.max(0, Math.abs(x) - SQUARE / 2), Math.max(0, Math.abs(y) - SQUARE / 2));
-    if (d > 1850) return null;
-    return { d, turn: Math.atan2(y, x), wide: Math.atan2(SQUARE * 0.71, Math.max(1, Math.hypot(x, y) - SQUARE / 2)),
-      n: s.tops + (d < 1150 ? s.mid - (d < ENDS ? 0 : s.butts) : 0) + (d < 750 ? s.feet - (d < ENDS ? 0 : s.ends) + s.far - s.tops : 0) + (d < 260 ? s.near : 0), c: 1 + (d < 1150 ? 3 : 0) + (d < 260 ? 3 : 0) };
+    const drawn = s.drawn.find(([reach]) => d < reach)?.[1];
+    return drawn && { d, turn: Math.atan2(y, x), wide: Math.atan2(SQUARE * 0.71, Math.max(1, Math.hypot(x, y) - SQUARE / 2)), drawn, c: 1 + (d < 1150 ? 3 : 0) + (d < ENDS ? 3 : 0) };
   }).filter(Boolean);
-  around = Math.max(around, seen.reduce((sum, s) => sum + s.n, 0));
+  const most = (some) => {
+    total.fill(0);
+    for (const { drawn } of some) for (let i = 0; i < total.length; i++) total[i] += drawn[i];
+    return total.reduce((best, n, i) => (n > total[best] ? i : best), 0);
+  };
+  around = Math.max(around, total[most(seen)]);
   for (let k = 0; k < 16; k++) {
-    let n = 0, c = 0;
-    for (const s of seen) {
-      const off = Math.abs(((s.turn - (k * Math.PI) / 8 + 5 * Math.PI) % (2 * Math.PI)) - Math.PI);
-      if (s.d < 1 || off < Math.PI / 4 + s.wide) n += s.n, c += s.c;
-    }
-    if (n > worst) worst = n, calls = c;
+    const some = seen.filter((s) => s.d < 1 || Math.abs(((s.turn - (k * Math.PI) / 8 + 5 * Math.PI) % (2 * Math.PI)) - Math.PI) < Math.PI / 4 + s.wide), i = most(some);
+    if (total[i] > worst) worst = total[i], on = days[i], calls = some.reduce((sum, s) => sum + (s.drawn[i] ? s.c : 0), 0);
   }
 }
+console.log(`The view at each square on ${days.length} days in ${Math.round(performance.now() - whole)} ms`);
 console.log(`${all.length} squares in ${Math.round(built)} ms, middle ${cost[cost.length >> 1].toFixed(1)} ms, slowest ${cost.at(-1).toFixed(0)} ms`);
-console.log(`${sum.faces} faces, ${sum.beams} timbers, ${sum.posts} posts, ${sum.wires} pieces of wire, ${sum.leaves} plants. In view at the worst place ${Math.round(worst / 1000)} thousand triangles in ${calls} calls, ${Math.round(around / 1000)} thousand all around`);
+console.log(`${sum.faces} faces, ${sum.beams} timbers, ${sum.posts} posts, ${sum.wires} pieces of wire, ${sum.leaves} plants. At most ${Math.round(worst / 1000)} thousand triangles stand in view, in ${calls} calls, in ${on.toFixed(2)}, and ${Math.round(around / 1000)} thousand all around`);
 console.log(`Walked ${Math.round(walked / 1000)} km, looked for holes at ${looked} places and off ${ends} edges over the bay`);
 for (const [kind, list] of faults) console.log(`${kind}: ${list.length}\n  ${[...new Set(list)].slice(0, +(process.env.SHOW ?? 6)).join("\n  ")}`);
-assert(worst < 1.5e6, "Too much to draw");
+// A round number with some room over what there is, not one measured on a graphics card.
+assert(worst < 1e6, `Too much to draw: ${worst} triangles in ${on.toFixed(2)}`);
 assert(!["no height", "off a wharf", "cut"].some((k) => faults.has(k)));
 const share = (kind) => (faults.get(kind)?.length ?? 0) / looked;
 assert(share("hole") < 0.004 && share("drawn elsewhere") < 0.03, "Streets and faces do not agree");

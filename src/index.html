@@ -3,6 +3,9 @@
 <title>Seattle Time Machine · Walk through the town, 1851 to 1893</title><link rel="preload" href="serif.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="sans.woff2" as="font" type="font/woff2" crossorigin><style>/*CSS*/</style></head>
 <body>
 <main><canvas id="world" aria-label="Walk through Seattle"></canvas>
+<script>/*GATE*/</script>
+<section id="entry" aria-label="View from Denny Hill over the town to Mount Rainier, March 1886"><img id="entryPoster" src="/*ENTRYPOSTER*/" alt="" draggable="false"></section>
+<script>/*ENTRY*/</script>
 <section id="opening" aria-label="The town grows while the walk loads" hidden>
 <img id="openingPoster" src="/*POSTER*/" alt="" draggable="false">
 <div class="openingHead"><h1>Seattle Time Machine</h1><strong id="openingYear">1851</strong><p id="openingCount">&nbsp;</p><p id="openingEvent">Dzidzilalich, a village on the point, and forest behind it</p></div>
@@ -24,6 +27,7 @@
 <a id="allPhotos" class="allPhotos" href="photographs.html" title="All photographs" aria-label="All photographs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H21V16H7z M3 7V20H17 M7 13L11 9 14 12 16 10 21 14"/></svg><span>All photographs</span></a>
 <button id="map" title="Map (M)" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M2 5L9 2 16 5 22 2V19L16 22 9 19 2 22Z M9 2V19 M16 5V22"/></svg><span>Map</span></button>
 <a id="streetView" href="https://www.google.com/maps/" target="_blank" rel="noopener" title="This view today, in Google Street View" aria-label="This view today, in Google Street View"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><path d="M8 17V13a4 4 0 0 1 8 0V17H14.5V21H9.5V17Z"/></svg></a>
+<button id="inventoryButton" title="Inventory (I)" aria-label="Inventory" aria-haspopup="dialog" aria-controls="inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9H20V20H4Z M4 9C4 15 20 15 20 9 M10.5 13.3H13.5V16H10.5Z M7 9V6.5A5 5 0 0 1 17 6.5V9"/></svg><b hidden></b></button>
 <button id="settingsButton" title="Settings" aria-label="Settings" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7H13 M19 7H21 M3 17H5 M11 17H21"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
 <button id="about" title="Field notes and controls" aria-label="Field notes and controls"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11V17 M12 7V8"/></svg></button>
 <button id="expand" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M9 3H3V9 M15 3H21V9 M3 15V21H9 M15 21H21V15"/></svg></button>
@@ -43,6 +47,7 @@
 </section>
 <button id="cache" aria-label="Hide live tile map" hidden><canvas width="418" height="258" id="tiles"></canvas><span id="liveCount"></span></button>
 <footer>
+<div id="coming" role="status"><i></i><span>The walk is on its way. Look around meanwhile.</span></div>
 <div id="days" role="group" aria-label="Miller’s house, day by day" hidden><div><small>Miller’s house, day by day</small><b id="dayWord"></b></div><div class="line"><input type="range" id="dayLine" aria-label="Day of the building" autocomplete="off"><div class="dots" id="dayMarks"></div></div></div>
 <div id="hours" role="group" aria-label="Time of day"><div id="clock"><b>7:55 pm</b><small>Wed 1 May · dusk</small></div>
 <div id="skies"><canvas id="strip" tabindex="0" role="slider" aria-label="Time of day" title="Drag to move through the hours"></canvas><button id="rest" hidden title="Back to the evening light">Evening</button></div></div>
@@ -50,10 +55,13 @@
 <div id="date"><b>1 May 1878</b><small></small></div>
 <div class="line" id="years"><div id="taken" aria-hidden="true"></div><input type="range" id="year" min="1851.5" max="1893.5" step="0.01" value="1878.33" aria-label="Date" autocomplete="off"><div class="dots" id="events"></div></div>
 </div>
-<div id="note">Click a building for research &nbsp; · &nbsp; Double-click ground to hop &nbsp; · &nbsp; WASD to move &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Scroll to zoom</div>
+<div id="note"><span>Click a building for research &nbsp; · &nbsp; Double-click ground to hop &nbsp; · &nbsp; WASD to move &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Scroll to zoom</span><span class="fingers">Tap a building for research &nbsp; · &nbsp; Double-tap ground to hop &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Pinch to zoom</span></div>
 </footer>
 </div>
+<script>globalThis.overture?.dress?.()</script>
+<button id="errand" title="Inventory (I)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4 M6 10L12 4 18 10"/></svg><b></b><small></small></button>
 <button id="aboard" hidden></button>
+<div id="barGrip" hidden><button tabindex="-1">Start</button><i aria-hidden="true"></i></div>
 <div id="cabTip" role="tooltip" hidden></div>
 <div id="cabWord" role="status" hidden></div>
 <section id="cabWreck" role="alert" hidden></section>
@@ -92,6 +100,12 @@
 <h2 id="spotTitle">Photos of this spot</h2>
 <p id="spotSummary"></p>
 <div id="spotRows"></div>
+</dialog>
+<dialog id="inventory" aria-labelledby="inventoryTitle">
+<button class="close" aria-label="Close the inventory">×</button>
+<h2 id="inventoryTitle">Inventory</h2>
+<div id="inventoryRows"></div>
+<p id="inventoryHint" class="small">The Western Union at Second and Cherry has telegrams to carry in the spring of 1887. <a href="?station=telegraph">Go to its counter</a></p>
 </dialog>
 <dialog id="atlas" aria-label="Map of the town">
 <canvas id="plan" tabindex="-1" role="img" aria-label="Map of the town. The search box lists its buildings, corners and places."></canvas>

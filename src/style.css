@@ -1484,7 +1484,112 @@ main.photo #activeFits{display:none}
 @media(max-width:710px) {#settings {top:calc(max(17px,env(safe-area-inset-top)) + 52px)}}
 @media(max-height:520px) {#settings {top:64px;max-height:calc(100% - 72px)}}
 
-/* The opening. The town grows on the screen, with the line of the years as the bar of the load. */
+/* The picture with which a visit without a link opens, see src/entry/. It lies below the controls
+   of the walk, and the walk takes its place. */
+#entry {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  background: #8f97a2;
+  transition: opacity 0.45s;
+}
+#entry:active {
+  cursor: grabbing;
+}
+main:not(.entry) > #entry:not(.over),
+main:not(.entry) #coming {
+  display: none;
+}
+#entry.over {
+  opacity: 0;
+  pointer-events: none;
+}
+#entry canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+#entry.drawn canvas {
+  opacity: 1;
+}
+/* The poster lies as the lens of the walk sees it, walkFov() in lens.js, so the canvas shows the
+   same. The lens keeps the height of a wide screen, the width of a narrow one, and the height
+   again of a very narrow one. The sizes follow from POSTER in entry/faces.js. */
+#entryPoster {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 223.774%;
+  transform: translate(-50%, -50%);
+}
+@media (max-aspect-ratio: 10130/10000) {
+  #entryPoster {
+    width: 354.545%;
+    height: auto;
+  }
+}
+@media (max-aspect-ratio: 4534/10000) {
+  #entryPoster {
+    width: auto;
+    height: 100.156%;
+  }
+}
+/* A quiet word that the walk is still coming, over the lines of the hours and the years. */
+#coming {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 14px 6px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  background: var(--pan);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  transform: translateX(-50%);
+  animation: comingShows 0.6s 1.2s backwards;
+}
+#coming i {
+  zoom: 0.8;
+}
+#coming.told {
+  border-color: var(--gold);
+  animation: none;
+}
+@keyframes comingShows {
+  from {
+    opacity: 0;
+  }
+}
+/* What somebody has pressed before it could answer. */
+.waits {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  cursor: progress;
+}
+#strip {
+  background: center / auto 100% no-repeat;
+}
+#note .fingers {
+  display: none;
+}
+@media (pointer: coarse) {
+  #note span {
+    display: none;
+  }
+  #note .fingers {
+    display: inline;
+  }
+}
+
+/* The opening of a visit with a link. The town grows on the screen, with the line of the years as the bar of the load. */
 #opening {
   position: absolute;
   inset: 0;
@@ -1594,9 +1699,9 @@ main.photo #activeFits{display:none}
   background: #101720e6;
   border: 1px solid var(--border);
   border-radius: 20px;
-  transition: opacity 0.4s;
 }
-.openingWork i {
+.openingWork i,
+#coming i {
   width: 18px;
   height: 18px;
   border: 2.5px solid #ffd69740;
@@ -1604,9 +1709,6 @@ main.photo #activeFits{display:none}
   border-radius: 50%;
   will-change: transform;
   animation: openingTurn 1s linear infinite;
-}
-#opening.ready .openingWork {
-  opacity: 0;
 }
 @keyframes openingTurn {
   to {
@@ -1715,12 +1817,14 @@ main.photo #activeFits{display:none}
 @media (prefers-reduced-motion: reduce) {
   #opening,
   #opening canvas,
-  .openingWork,
+  #entry,
+  #entry canvas,
   .hud,
   #fade {
     transition: none;
   }
-  .openingWork i {
+  .openingWork i,
+  #coming i {
     will-change: opacity;
     animation: openingPulse 2.4s ease-in-out infinite;
   }

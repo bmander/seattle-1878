@@ -1,5 +1,5 @@
-// Where the camera of the opening stands: over the village of 1851, over the whole town, and
-// on the way down into the street. Coordinates are those of the map, with the height last.
+// Where the camera of the opening stands: over the village of 1851, and over the
+// whole town. Coordinates are those of the map, with the height last.
 import { clamp } from "../maths.js";
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -42,15 +42,6 @@ export const above = (w, h, grown) => onto(between(FIRST, WHOLE, ease(clamp(grow
 // that a wide screen sees, and style.css lays it under the canvas by them.
 export const POSTER = { side: 2.35, up: WIDE * (1 - LIFT), down: WIDE * (1 + LIFT) };
 export const poster = () => ({ ...FIRST, edges: [-POSTER.side, POSTER.side, -POSTER.down, POSTER.up].map((v) => v * FIRST.tall) });
-
-// From there down to a view in a street, as t goes from 0 to 1: first to a point above it,
-// then straight down, where no block is in the way.
-export function down(w, h, street, t) {
-  const e = ease(clamp(t)), along = ease(clamp(e / 0.74)), { cam } = street;
-  const view = between(WHOLE, street, ease(clamp((e - 0.3) / 0.7)));
-  view.cam = [mix(WHOLE.cam[0], cam[0], along), mix(WHOLE.cam[1], cam[1], along), cam[2] + (WHOLE.cam[2] - cam[2]) * (1 - e) ** 2.1];
-  return onto(view, w, h, mix(UP(w, h), 0, e), mix(WIDER(w, h), 1, e));
-}
 
 // The matrix for the graphics card, by columns.
 export function matrix({ cam, axes: [right, up, ahead], edges: [l, r, b, t] }) {

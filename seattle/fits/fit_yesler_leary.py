@@ -1,7 +1,10 @@
 """The Yesler-Leary Building at Front and Mill, and the eleven photographs of it.
 
     python3 -m seattle.fits.fit_yesler_leary          the cameras, the building, and how far each point is off, 25 s
-    python3 -m seattle.fits.fit_yesler_leary SCANS    the same, and the entries DU to EE
+    python3 -m seattle.fits.fit_yesler_leary SCANS    the same, and the entries DU to EE but for DZ and EB
+
+DZ and EB are solved here with the others, but this building alone does not hold them in place. Their entries come
+from fit_first_street_car.py.
 
 SCANS is a folder with the prints as they were published, named as in SCAN below.
 
@@ -279,11 +282,14 @@ WORDS = dict(
             notes='The new building is at the left, the Occidental Hotel in the middle. The album has the winter of 1884 to 1885 and twenty inches of snow. The library has February 1884.'),
     EE=dict(title='The ruins of the Yesler-Leary Building', dated='June 1889', library='MOHAI, SHS2340', source=UW+'imlsmohai/id/7148',
             notes='After the fire of June 6. The iron front of the ground floor stands at the corner, with the door of the bank. Behind it is the brick wall towards the store of Z. C. Miles.'))
+# The first street car and the day before the fire, by fit_first_street_car.py.
+ELSEWHERE = 'DZ', 'EB'
 FIRST = {n: -1651-50*i for i, n in enumerate(sorted(SCAN))}
 
 
 def write(folder, cams, s):
     rows = []
+    cams = {n: p for n, p in cams.items() if n not in ELSEWHERE}
     for n, p in cams.items():
         file, cut = SCAN[n]
         with Image.open(folder/file) as im:
