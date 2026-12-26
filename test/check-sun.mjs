@@ -4,8 +4,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { COLS, Film, ROWS, SPAN, sunTrail } from "../src/sunTrail.js";
+import { skyOf } from "../src/daylight.js";
+import { meanSky, skies } from "../src/meanSky.js";
 import { cloud, weather } from "../src/weather.js";
-import { declination } from "../src/sun.js";
+import { declination, way as wayTo } from "../src/sun.js";
 import { FIRE, FIRST, LAST, WALK, YEAR, dusk, travel, when } from "../src/time.js";
 
 // The weather reaches from the first day to past the last, see check-weather.mjs. The clouds
@@ -157,6 +159,46 @@ slid.frame(5040, 5000, FRAME);
 const gain = total(slid.data) / total(year.data);
 assert.ok(gain > 0.2 && year.data.every((v, i) => Math.abs(slid.data[i] / gain - v) < 1e-3));
 
+// Behind the tracks stands the mean of all the skies that go by. Its table gives what one gets
+// by adding up the skies of every hour, here halfway up, where the clouds count for little.
+const linear = (v) => ((Math.min(1, v) + 0.055) / 1.055) ** 2.4, screen = (v) => 1.055 * Math.max(0, v) ** (1 / 2.4) - 0.055;
+const halfway = (from, to) => [...meanSky(from, to).slice(3, 6)].map(screen);
+const lum = (c) => 0.3 * c[0] + 0.6 * c[1] + 0.1 * c[2];
+for (const [from, to] of [[9500, 9865], [9801, 9831], [9660, 9690], [9800, 9801]]) {
+  const sum = [0, 0, 0], hours = (to - from) * 24;
+  for (let h = 0; h < hours; h++) skyOf(from + (h + 0.5) / 24).high.forEach((v, i) => { sum[i] += linear(v) / hours; });
+  halfway(from, to).forEach((v, i) => assert.ok(Math.abs(v - screen(sum[i])) < 0.035, `Mean sky from ${from} to ${to}: ${v} instead of ${screen(sum[i])}`));
+}
+// It is brighter in June than in December, and bluer than grey. Less than a day counts as one.
+const june = halfway(9660, 9690), december = halfway(9801, 9831);
+assert.ok(lum(june) > lum(december) + 0.06 && june[2] > june[0] + 0.08 && december[2] > december[0]);
+assert.deepEqual(meanSky(9660.2, 9660.3), meanSky(9659.3, 9660.3));
+// The mornings glow in the east, the evenings in the west.
+const WEST = wayTo(0, 270), { dawnWay, duskWay } = skies.uniforms, side = (w) => w.value.x * WEST[0] + w.value.y * WEST[2];
+skies.step(9500, 9865, FRAME, true);
+assert.ok(side(duskWay) > 0.7 && side(dawnWay) < -0.5);
+// No part of it flashes at any pace, from one day a second to all years in one.
+let shimmer = 0;
+for (const pace of [1, 2, 3, 4, 6, 9, 14, 25, 50, 90, 180, 365, 550, 730, 1100, 2000, 4000, 9000]) {
+  const SECONDS = 6, marks = ["meanTop", "meanHigh", "meanLow"].map((name) => ({ name, low: 0, high: 0, up: null, turns: 0 }));
+  for (let i = 0; i < (SECONDS + 1) * 60; i++) {
+    const at = (n) => { const way = (4000 + (n * pace) / 60) % (2 * last); return way < last ? way : 2 * last - way; };
+    skies.step(at(i), at(i + 1), FRAME, !i);
+    for (const m of marks) {
+      const v = lum(skies.uniforms[m.name].value.toArray().map(screen));
+      if (i <= 60) { m.low = m.high = v; continue; }
+      m.low = Math.min(m.low, v);
+      m.high = Math.max(m.high, v);
+      if (m.up !== true && v - m.low > 0.1) (m.up = true), m.turns++, (m.high = v);
+      else if (m.up !== false && m.high - v > 0.1) (m.up = false), m.turns++, (m.low = v);
+    }
+  }
+  const share = Math.max(...marks.map((m) => m.turns)) / 2 / SECONDS;
+  shimmer = Math.max(shimmer, share);
+  if (process.argv.includes("--list")) console.log(`${pace} days a second: the sky itself flashes ${share.toFixed(1)} times a second`);
+  assert.ok(share <= 3, `The sky flashes ${share.toFixed(1)} times a second at ${pace} days a second`);
+}
+
 // The sky of a whole trip through the app. The last picture is the still evening again.
 const step = () => {
   const from = when.days;
@@ -176,4 +218,4 @@ assert.ok(when.now < FIRE && exposed.value);
 when.set(WALK);
 assert.ok(when.now === WALK && step() && still() && !step());
 
-console.log(`Verified the sun of every day, five trips and at most ${worst.toFixed(1)} flashes a second.`);
+console.log(`Verified the sun of every day, five trips and at most ${worst.toFixed(1)} flashes a second, ${shimmer.toFixed(1)} of the mean sky.`);

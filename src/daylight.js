@@ -140,19 +140,23 @@ function under(q, w, share) {
   for (const name of ["mistA", "mistB", "near", "far", "sea"]) q[name] = mix(q[name], air[name], deck);
   return q;
 }
-// What a day and an hour show, with the weather of that hour. The still evening has its own
-// clouds, and the night keeps some stars. so() keeps the sky away from both.
-export function skyOf(at, still = false, pace = 0) {
-  const day = Math.floor(at), hour = still ? HOUR : (at - day) * 24, sun = sunAt(still ? dayOf(WALK) : day, hour), after = hour >= 12;
-  const w = still ? CLEAR : weatherAt(at), cover = w.cloud;
-  const q = palette(sun.alt, after), overcast = smooth(0.3, 1, cover), by = smooth(-3, 6, sun.alt) * overcast;
+// The sky of a height of the sun, before or after noon, in any weather.
+export function skyUnder(alt, after, w, share = 1) {
+  const q = palette(alt, after), overcast = smooth(0.3, 1, w.cloud), by = smooth(-3, 6, alt) * overcast;
   q.puff = min(1, q.puff * (0.55 + 0.75 * overcast));
   q.beam = times(q.beam, 1 - 0.42 * by);
   q.halo = times(q.halo, 1 - 0.7 * by);
   const pale = (q.top[0] + q.top[1] + q.top[2]) / 3 + 0.12;
   q.top = q.top.map((v) => v + (pale - v) * 0.35 * by);
-  q.stars *= 1 - 0.45 * smooth(0.5, 1, cover);
-  return Object.assign(under(q, w, 1 - smooth(0.25, 1.1, pace)), { sun, after, hour, day, cover });
+  q.stars *= 1 - 0.45 * smooth(0.5, 1, w.cloud);
+  return under(q, w, share);
+}
+// What a day and an hour show, with the weather of that hour. The still evening has its own
+// clouds, and the night keeps some stars. so() keeps the sky away from both.
+export function skyOf(at, still = false, pace = 0) {
+  const day = Math.floor(at), hour = still ? HOUR : (at - day) * 24, sun = sunAt(still ? dayOf(WALK) : day, hour), after = hour >= 12;
+  const w = still ? CLEAR : weatherAt(at);
+  return Object.assign(skyUnder(sun.alt, after, w, 1 - smooth(0.25, 1.1, pace)), { sun, after, hour, day, cover: w.cloud });
 }
 // How many of the windows that are lit in the evening still are, or are again.
 export const awake = (hour) => 0.13 + 0.87 * (hour > 12 ? 1 - smooth(21.8, 25.4, hour) : hour < 3 ? 1 - smooth(21.8, 25.4, hour + 24) : smooth(4.6, 6.6, hour) * 0.75);

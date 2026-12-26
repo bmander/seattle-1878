@@ -27,6 +27,10 @@ function between(list, at, long, of = (v) => v) {
 export function cloud(day, u) {
   return book ? between(book.cloud, day + u, 3) / 100 : 0;
 }
+// How hard it rains or snows then.
+export function rain(day, u) {
+  return book ? between(book.falls, day + u, 1, dry) : 0;
+}
 const dry = (code) => FORCE[code & 7], flakes = (code) => (code & 8 ? FORCE[code & 7] : 0), drops = (code) => (code & 8 ? 0 : FORCE[code & 7]), foggy = (code) => +(code > 15);
 export const CLEAR = { cloud: 0, rain: 0, snow: 0, fog: 0, wet: 0, lies: 0, warm: null };
 // All that is known of an hour, in days like those of when.at. Shares from 0 to 1: cloud, how

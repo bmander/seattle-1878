@@ -24,7 +24,8 @@ function stand(dec, angle) {
   const up = S * sin(d) + C * cos(d) * cos(h), north = C * sin(d) - S * cos(d) * cos(h), east = -cos(d) * sin(h);
   return { alt: asin(Math.max(-1, Math.min(1, up))) / RAD, az: (atan2(east, north) / RAD + 360) % 360 };
 }
-export const sunAt = (day, hour) => stand(declination(floor(day) + 0.5), (hour - 12) * 15);
+export const sunWith = (dec, hour) => stand(dec, (hour - 12) * 15);
+export const sunAt = (day, hour) => sunWith(declination(floor(day) + 0.5), hour);
 // The height by a day with its hour as the fraction, like when.at.
 export const heightAt = (at) => sunAt(at, (at - floor(at)) * 24).alt;
 
