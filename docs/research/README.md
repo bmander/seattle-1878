@@ -14,6 +14,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The coal wharf at Pike Street](pike-coal-wharf.md)
 - [Inside the Hotel Denny](hotel-denny.md)
 - [The hollow below the Denny Hotel, about 1892](denny-swale-1892.md)
+- [Belltown from the hill at Lenora, autumn 1882](belltown-1882.md)
 - [Pike and Terry to Lake Union, about 1892](pike-terry-1892.md)
 - [The north-east foot of Denny Hill, in BG and BD](denny-east-1892.md)
 

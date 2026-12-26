@@ -150,10 +150,11 @@ export function bake(records, buildings) {
     const [start, end] = span(r);
     for (const [x, y, high] of r.plants) yards.push([+(r.style !== "tree"), x, y, high, 0, start, end]);
   }
-  // Where a photograph shows what grew, no rule adds to it.
-  const known = records.filter((r) => r.kind === "bare"), quarter = (v) => round(v * 4) / 4, open = (x, y) => !known.some((r) => within(r.outline, quarter(x), quarter(y)));
+  // Where a photograph shows what grew, no rule adds to it, but for houses built after its end.
+  const known = records.filter((r) => r.kind === "bare").map((r) => [r.outline, span(r)[1]]), quarter = (v) => round(v * 4) / 4, clearOf = (first) => (x, y) => !known.some(([ring, last]) => first < last && within(ring, quarter(x), quarter(y)));
   for (const { x, y, w, d, c, s, record, start, end } of lots) {
     if (/^(squatter|kikisoblu-)/.test(record.model)) continue; // bare earth
+    const open = clearOf(start);
     if (!HOMES.has(record.kind) || record.piles || start <= FROM || !open(x, y)) continue;
     const at = (u, v) => [x + u * c - v * s, y + u * s + v * c], luck = (k) => chance(x, y, k);
     // Two or three things that grow, most of them behind the house.

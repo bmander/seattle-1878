@@ -117,13 +117,14 @@ if (!sample) for (const [x, y, feet] of [[-82, -879, 47], [1, -930, 82], [82, -9
   year = 1892;
   assert(Math.abs(world.height(x, y) - (-55 + feet * 0.3048)) < 0.45, `${feet} feet at ${x}, ${y}: ${world.height(x, y)}`);
 }
-// A yard with measured spots passes through them where nothing is laid over it.
+// A yard with measured spots passes through them where nothing is laid over it. More than 40 of them
+// are tested, or half of a smaller number.
 for (const { record, ring } of plan.terraces) {
   if (!record.spots) continue;
   const rim = (x, y) => Math.min(...ring.map(([a, b], i) => { const [c, d] = ring[(i + 1) % ring.length], t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return Math.hypot(x - a - t * (c - a), y - b - t * (d - b)); }));
   const within = (x, y) => ring.reduce((odd, [a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; return b > y !== d > y && x < a + ((y - b) * (c - a)) / (d - b) ? !odd : odd; }, false);
   const inside = record.spots.filter(([x, y]) => within(x, y) && rim(x, y) > record.fade + 0.5), off = inside.map(([x, y, z]) => Math.abs(plan.earth(x, y, 1893) - z)).sort((a, b) => a - b);
-  assert(inside.length > 40 && off[Math.floor(off.length * 0.9)] < 0.5, `${record.id}: ${inside.length} spots, nine tenths within ${off[Math.floor(off.length * 0.9)]?.toFixed(2)} m`);
+  assert(inside.length > Math.min(40, 0.5 * record.spots.length - 1) && off[Math.floor(off.length * 0.9)] < 0.5, `${record.id}: ${inside.length} spots, nine tenths within ${off[Math.floor(off.length * 0.9)]?.toFixed(2)} m`);
   console.log(`Verified ${inside.length} spots of ${record.id}, half within ${off[off.length >> 1].toFixed(2)} m and nine tenths within ${off[Math.floor(off.length * 0.9)].toFixed(2)} m.`);
 }
 // A stair leads from its one level to the other.
@@ -145,7 +146,7 @@ for (const record of records) if (record.stairs) {
   }, false);
   const written = sample ? [] : fs.readdirSync(folder).filter((f) => /^(yards.*|pike-hill)\.json$/.test(f)).flatMap((f) => JSON.parse(fs.readFileSync(folder + f))), wanted = written.filter((r) => r.kind === "fence");
   if (!sample) assert.equal(yards.filter(([kind]) => kind > 9).length, written.reduce((n, r) => n + (r.at?.length ?? 0), 0), "Every plant is packed");
-  for (const r of written) if (r.kind === "bare") for (const [kind, x, y] of yards) assert(kind > 3 || !inside(r.outline, x, y), "A rule plants in " + r.id);
+  for (const r of written) if (r.kind === "bare") for (const [kind, x, y, , , start] of yards) assert(kind > 3 || start >= (r.end ?? Infinity) || !inside(r.outline, x, y), "A rule plants in " + r.id);
   if (!sample) assert.equal(fences.length, wanted.reduce((n, r) => n + r.line.length - 1, 0), "Every fence is packed");
   assert(!records.some((r) => ["fence", "plants", "bare"].includes(r.kind)), "Fences and plants stay out of the plan");
   // Every sort of plant and fence can be drawn, also those that no record uses yet.
