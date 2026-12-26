@@ -13,7 +13,7 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 // A browser and a server. files is what the server has, http what the browser still holds.
 function world({ space = 1e6, away = 1000, longer = 400 } = {}) {
-  const stores = new Map(), it = { time: 1e6, files: {}, http: new Map(), asked: [], open: [], down: false, slow: 0, full: false, claimed: 0, unchanged: 0, lane: null, stores }, tagged = (data) => ({ headers: { etag: `"${encodeURI(data)}"` } });
+  const stores = new Map(), it = { time: 1e6, files: {}, http: new Map(), asked: [], taken: [], open: [], down: false, slow: 0, full: false, claimed: 0, unchanged: 0, lane: null, stores }, tagged = (data) => ({ headers: { etag: `"${encodeURI(data)}"` } });
   class Store {
     all = new Map();
     async match(what) { return this.all.get(what.url ?? what)?.clone(); }
@@ -28,6 +28,7 @@ function world({ space = 1e6, away = 1000, longer = 400 } = {}) {
   const clients = { matchAll: async () => it.open, get: async (id) => it.open.find((c) => c.id === id), claim: async () => { it.claimed++; } };
   async function fetch(what, { cache, headers = {} } = {}) {
     const url = (what.url ?? what).split("#")[0], path = url.slice(scope.length).split("?")[0] || "index.html", old = it.http.get(url);
+    if (cache === "only-if-cached") it.taken.push(path);
     if (cache === "only-if-cached") return old !== undefined ? new Response(old, tagged(old)) : Promise.reject(TypeError("not here"));
     if (old !== undefined && !["no-cache", "no-store"].includes(cache)) return new Response(old);
     it.asked.push(path);
@@ -106,6 +107,15 @@ await check("the first visit gives what it has", async () => {
   w.http.clear();
   assert.equal(await w.text("q", "b.bin"), "b");
   assert.deepEqual(w.asked, ["index.html", "b.bin"], "What is new comes once");
+});
+await check("a page that tells it twice", async () => {
+  const w = world(), one = await w.publish(ONE), files = ["viewer.js?v=1", "a.bin", "b.bin"].map((f) => scope + f);
+  w.window("p");
+  for (const url of [scope, ...files]) w.http.set(url, w.files[url.slice(scope.length).split("?")[0] || "index.html"]);
+  const [, second] = [0, 1].map(() => w.keeper.told({ id: "p" }, { release: one, page: scope, files }));
+  await second;
+  assert.equal(w.keys().filter((k) => k.startsWith("file/")).length, 3, "The second is not done before all files are kept");
+  assert.deepEqual(w.taken.filter((path) => path !== "index.html").sort(), ["a.bin", "b.bin", "viewer.js"], "And each is taken once");
 });
 await check("a release", async () => {
   const w = world(), one = await w.publish(ONE);
