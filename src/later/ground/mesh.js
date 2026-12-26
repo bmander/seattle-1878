@@ -78,7 +78,7 @@ function* poles(plan) {
     let last = null;
     for (let k = 0; k <= n; k++) {
       const s = rest + k * gap, [x, y, u, v] = way.at(s), a = x - v * side, b = y + u * side;
-      const shops = trade ? busy(trade, s) : way.start, start = max(way.start, since, shops ?? Infinity);
+      const shops = trade ? busy(trade, s) : way.start, start = max(way.start, since, way.record.wires ?? 0, shops ?? Infinity);
       if (!(start < end)) continue;
       const found = plan.top(a, b, max(start, FROM) + 0.01);
       if (kind !== "own" && found?.zone.kind !== "walk") continue;
@@ -107,6 +107,8 @@ function* poles(plan) {
 }
 // The day from which there are shops at a place along a street, or null.
 const busy = (trade, s) => trade.find(([from, to]) => s >= from && s <= to)?.[2] ?? null;
+// How far from the edge of the street a lamp stands: 3 metres, or within the kerb of a narrower walk.
+const inset = (way, hand) => min(3, max(1, (way.walks[hand > 0 ? 0 : 1] || 3.4) - 0.4));
 function* lamps(plan) {
   const out = [], seen = new Set();
   for (const { way, other, x, y, s, t } of plan.corners) {
@@ -118,7 +120,7 @@ function* lamps(plan) {
     seen.add(key);
     const [, , u, v] = way.at(max(0, min(way.length, s))), [, , p, q] = other.at(max(0, min(other.length, t)));
     for (const e of [1, -1]) {
-      const a = e * (way.half - 3), b = e * (other.half - 3);
+      const a = e * (way.half - inset(way, e)), b = e * (other.half - inset(other, -e));
       const px = x - v * a + u * b, py = y + u * a + v * b, found = plan.top(px, py, start + 0.01);
       if (found?.zone.kind === "walk") out.push({ x: px, y: py, z: found.z, start, end });
     }
@@ -205,7 +207,7 @@ export function* steps(square, plan, note) {
         const level = zone.body ? !zone.bank : (zone.way.level !== null && !zone.way.ties.length && clear(zone, part));
         for (const cell of level ? [part] : drape(part, zone.bank ? banks(zone.bank) : partly(zone) && clear(zone, part) ? twelves : zone.way && (zone.way.record.step || plan.curved(zone.way)) ? closer(zone.way.record.step) : ground.lines)) {
           if (area(cell) < 2e-4) continue;
-          const n = cell.length / 3, first = faces.count, look = [mat, floor(min(255, (zone.half ?? 0) * 8)), 0, seed], top = [];
+          const n = cell.length / 3, first = faces.count, look = [mat, floor(min(255, (zone.half ?? 0) * 8)), mat === M.dirt && zone.record?.trade ? 1 : 0, seed], top = [];
           for (let i = 0; i < cell.length; i += 3) {
             const x = cell[i], y = cell[i + 1], h = z(x, y);
             top.push(h);
@@ -417,7 +419,7 @@ export function* steps(square, plan, note) {
     rails(track, from, to, k);
   }
   function rails(track, from, to, k) {
-    const { record } = track, wide = { standard: 1.435, narrow: 0.914, cable: 1.067, electric: 1.067, horse: 1.067 }[record.gauge] ?? 1.435;
+    const { record } = track, wide = { standard: 1.435, narrow: 0.914, cable: 1.067, electric: 1.067, horse: 1.435 }[record.gauge] ?? 1.435;
     const a = track.at(from), b = track.at(to), m = track.at((from + to) / 2);
     const level = (c, s) => {
       if (track.level === null) return null;

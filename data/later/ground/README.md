@@ -53,5 +53,8 @@ beside it, for they stand on the ground of their first day.
 In the burnt district nine corners fall in gaps between the sheets, and their heights are
 estimated from the corners beside them.
 
+A street with `crossed` gets planks across it where it begins or ends at another. `wires` is the first year of the
+poles that the program sets along a street with shops, where a photograph shows none before.
+
 `start` is the best single year inside `built`. What lies beyond the Sanborn sheets rests on
 Koch and on the present street, and is good to about 100 m.

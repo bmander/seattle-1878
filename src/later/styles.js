@@ -113,6 +113,12 @@ export const WINDOWS = {
   storearch: w(1.7, 3.0, 0.2, 1, 1, 0, 0, 0.22, 1, 1, 3),
   storearches: w(1.45, 3.0, 0.2, 1, 2, 0.4, 0, 0.22, 1, 1, 3),
   postpair: w(0.86, 2.85, 0.65, 2, 2, 0.3, 0, 0.16, 1, 1, 3),
+  // The Occidental Hotel of 1884, as fit_first_street_car.py measures it: the windows of its
+  // walls, the four and the narrow one of its oriels, and the tall ones of its bank.
+  hotel: w(1.02, 2.9, 0.92, 2, 1, 0, 0, 0.24, 1, 1, 3),
+  hotelfour: w(0.62, 2.9, 0.92, 2, 4, 0.32, 0, 0.12, 1, 1, 0),
+  hotelslit: w(0.5, 2.9, 0.92, 2, 1, 0, 0, 0.12, 1, 1, 0),
+  hotelbank: w(1.35, 3.4, 0.5, 2, 1, 0, 0, 0.32, 1, 1, 3),
 };
 export const windowNames = Object.keys(WINDOWS);
 const windowIndex = Object.fromEntries(windowNames.map((k, i) => [k, i]));
