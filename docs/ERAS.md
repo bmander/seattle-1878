@@ -112,7 +112,7 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 | `clip` | metres cut off the tops of the gables of the main block, where the roof slopes back |
 | `ridge` | in (gable to the front) or across. Default: along the longer side, both for the main block and for wings |
 | `floor` | elevation of the ground floor, otherwise from the ground under it |
-| `piles` | true: stands on piles over water or a gulch |
+| `piles` | true: stands on piles over water or a gulch. A deck may have the metres between its inner rows instead of true, which are 6.4 otherwise. false on a rail: a track between the planks of a dock, without bents of its own |
 | `hollow` | true: its model has open doors and is drawn from outside only, because another model fills it from within. So far the [power house](power-house.md), the [telephone exchange](telephone-exchange.md) and the [Hotel Denny](research/hotel-denny.md) |
 | `porch` | full, door, wrap, none. `balcony` true for an upper gallery |
 | `steps` | aside: without a porch, the steps go down beside the door and not toward the street. For a house above a cut |
@@ -165,7 +165,7 @@ left of the line. It can have a `ledge`, a `base`, `posts` and a grey `paint` (s
 level, and returns to the old ground over the last `fade` metres inside its outline. `step` is the mesh of that surface, 2.5 m if it does not say. With `felled` a level yard also takes the trees
 and stumps inside its outline. A `growth` has a
 `style`, tree or shrub, and `plants`, a list of [x, y, height]. A street with `trestle` is open
-underneath and gets a rail. One with `rail`, from where to where in metres along its line, has two rails on posts there, along each edge that stands half a metre or more above the lots. A deck with `stairs` is one flight between its two levels. A `pole line` with `high` has a pole at each point of its line, as high as its number says.
+underneath and gets a rail, all of it or, with two numbers, from where to where in metres along its line. One with `rail`, from where to where in metres along its line, has two rails on posts there, along each edge that stands half a metre or more above the lots. A deck with `stairs` is one flight between its two levels. A `pole line` with `high` has a pole at each point of its line, as high as its number says.
 
 What grew and stood in the yards is in `data/later/ground/yards.json` and in files beside it named `yards-<part>.json`:
 

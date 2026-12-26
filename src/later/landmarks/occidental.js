@@ -5,8 +5,10 @@
 // heights of 64 feet in the middle and 75 feet at the west tip. From photographs of 1884 to
 // 1888: walls of pale stucco with quoins, round arched windows in pairs, threes and fours,
 // flat oriels, dormers with pediments, chimneys between them, columns along Mill Street and
-// the arched door of the bank at the tip. Guesses: the count of windows on James Street and
-// all colours.
+// the arched door of the bank at the tip. CC, from the coal wharf, has the Mill Street front of
+// the shorter building: the order of its windows and bays, the few dormers and the chimneys, and
+// the heights of the cornice and of the mansard. Guesses: the count of windows on James Street
+// and all colours.
 import { register } from "./index.js";
 import { grow } from "../build.js";
 import { along, dormer, mansard, outline, piers, rank, span } from "./burnt-parts.js";
@@ -17,14 +19,14 @@ const glass = { low: { window: "roundpair" } };
 
 register("occidental", (kit, record, plan) => {
   const ring = outline(plan), n = ring.length, long = n > 6;
-  const low = 5.2, each = 4.65, floors = [low, each, each], top = low + 2 * each;
+  const low = 5.2, each = 5, floors = [low, each, each], top = low + 2 * each;
   const face = kit.facade({ on: "plain", paint: "buff", trim: "cream", window: "round", lit: 0.4 });
   const rear = kit.facade({ on: "brick", paint: "brick", trim: "brick", window: "brick", storeys: 3, first: low, lit: 0.25 });
   const hung = { out: 0.85, slant: 0.7, cresting: false, high: 1.15, brow: 0.6, side: 1 };
   // Each front in turn: Mill Street from the tip, the cut corner, Second Street, James Street.
   const mill = long
     ? [{ wide: 2.2, ...one, low: "blank" }, bay(), { wide: 4.5, ...two, ...glass }, { wide: 6, ...three, ...glass }, bay(), { wide: 6, ...three }, { wide: 4.4, ...two }, bay(), { wide: 2.4, ...one, low: "door" }, { wide: 6, ...three }, bay(), { wide: 4.4, ...two, low: "door" }, { wide: 6, ...three }, bay(), { wide: 2, ...one }]
-    : [{ wide: 2.2, ...one, low: "blank" }, bay(), { wide: 4.5, ...two, ...glass }, { wide: 6, ...three, ...glass }, bay(), { wide: 6, ...three }, { wide: 4.4, ...two, low: "door" }, bay(), { wide: 6, ...three }, bay(5), { wide: 2, ...one }];
+    : [{ wide: 1.9, ...one, low: "blank" }, bay(4.7), { wide: 4.9, ...two, ...glass }, { wide: 8.6, ...three, ...glass }, bay(5.2), { wide: 7.6, ...three }, { wide: 4.9, ...two, low: "door" }, bay(6), { wide: 4.7, ...two }];
   mill[1].low = { window: "round", bays: 1 };
   const james = [{ wide: 2, ...one }, bay(), { wide: 4.5, ...two }, { wide: 6, ...three }, bay(), { wide: 6, ...three }, { wide: 2.4, ...one, low: "door" }, bay(), { wide: 2.4, ...one, ...glass, low: "blank" }];
   const east = [{ wide: 2.4, ...one }, { wide: 6, ...three, low: "blank" }, bay(6), { wide: 6, ...three, low: "blank" }, { wide: 2.4, ...one, low: "blank" }];
@@ -32,7 +34,7 @@ register("occidental", (kit, record, plan) => {
     : { 0: mill, 1: [{ wide: 2.4, ...one }, bay(5.5), { wide: 2.4, ...one }], 4: james, 5: [{ wide: 1, up: "roundpair", low: "blank" }] };
   const tip = n - 1, chimneys = [];
 
-  const deck = mansard(kit, ring, top + 0.75, 4.1, { inset: 1.35, cresting: false, skin: "slateroof/slateroof", trim: "cream" });
+  const deck = mansard(kit, ring, top + 0.75, 4.4, { inset: 1.35, cresting: false, skin: "slateroof/slateroof", trim: "cream" });
   for (let i = 0; i < n; i++) {
     const a = ring[i], b = ring[(i + 1) % n], l = span(a, b), parts = fronts[i];
     if (!parts) {
@@ -71,6 +73,13 @@ register("occidental", (kit, record, plan) => {
     parts.forEach((q, k) => {
       const w = edges[k + 1] - edges[k];
       if (i === tip) return;
+      if (!long && i === 0) {
+        // Only the two ends have large dormers there. Between them is one small one.
+        for (const x of k === 0 ? [4.5] : k === 3 ? [35.7, 40.9, 46.2] : []) dormer(kit, a, b, x, top + 0.8, { wide: 3, n: 1, high: 3.2, deep: 1.7, face: { ...face, window: "roundtriple" }, rise: 0.8, back: 0.4 });
+        if (k === 2) dormer(kit, a, b, 13.9, top + 1.6, { wide: 1.5, n: 1, high: 2.1, deep: 1.7, face, rise: 0.4, back: 0.4 });
+        for (const x of k === 0 ? [11.5, 18.4, 25.7, 32.9, 37.6, 43.5, l - 0.6] : []) chimneys.push([a, b, x]);
+        return;
+      }
       if (w > 5.4 && !q.oriel) for (const s of [-0.25, 0.25]) dormer(kit, a, b, mids[k] + s * w, top + 0.8, { wide: 1.65, high: 3.05, deep: 1.7, face, rise: 0.6, back: 0.4 });
       else if (w > 1.9) dormer(kit, a, b, mids[k], top + 0.8, { wide: q.oriel ? 2.3 : 1.65, n: 1, high: 3.05, deep: 1.7, face: q.oriel ? { ...face, window: "roundpair" } : face, rise: q.oriel ? 0.75 : 0.6, back: 0.4 });
       if (k && k % 2 === 0) chimneys.push([a, b, edges[k]]);

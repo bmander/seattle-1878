@@ -8,7 +8,8 @@ the scans by the id of the photograph. The poses are those of Viewfinder and
 are not refitted here. data/later/photographs.json receives them with the points
 seen in each, and public/survey/later the scans, at most 1800 pixels wide.
 Names, dates in words and notes come from data/later/captions.json, by letter.
-A "pose" there takes the place of that of Viewfinder, see fit_columbia.py.
+A "pose" there takes the place of that of Viewfinder, see fit_columbia.py. It can have a
+`centre`, where a lens that was raised points on the scan, in shares of its width and height.
 With `captions` only the words and the poses of that file are brought up to date.
 Entries with `localFit` have cameras solved here and stay as they are.
 
@@ -43,15 +44,16 @@ def placed(q, pose):
     """A photograph with another camera, and its marks as that one sees them."""
     turn, cam = axes(*(pose[k] for k in ('az', 'tilt', 'roll'))), np.array(pose['cam'])
     half = np.tan(radians(pose['fov']/2))
+    u, v = pose.get('centre', (.5, .5))
     lng, lat, alt = GRID.T@cam/[75191, 111182, 1]+[LNG, LAT, 55]
     marks = []
     for m in q['marks']:
         x, y, z = turn@(m['xyz']-cam)
-        fit = np.array([.5+x/z/half/2, .5-y/z/half/2*q['aspect']])
+        fit = np.array([u+x/z/half/2, v-y/z/half/2*q['aspect']])
         err = 900*np.hypot(*(fit-m['obs'])/[1, q['aspect']])
         marks.append(m | dict(fit=fit.round(5).tolist(), err=round(float(err), 2)))
     return q | dict(lat=float(lat), lng=float(lng), alt=float(alt), **{k: pose[k] for k in ('az', 'tilt', 'roll', 'fov')},
-                    cam=cam.round(3).tolist(), axes=np.round(turn, 7).tolist(), marks=marks,
+                    cam=cam.round(3).tolist(), axes=np.round(turn, 7).tolist(), marks=marks, **({'centre': [u, v]} if 'centre' in pose else {}),
                     rms=round(float(np.sqrt(np.mean([m['err']**2 for m in marks]))), 2) if marks else None)
 
 
@@ -72,6 +74,9 @@ def recaption():
             out.append(q)
             continue
         c = captions[q['letter']]
+        if 'drop' in c:
+            # Marks left out, each with its reason: the number of the point, and why.
+            q = q | dict(marks=[m for m in q['marks'] if str(m['i']) not in c['drop']])
         if 'pose' in c:
             q = placed(q, c['pose'])
         if 'lift' not in c:
