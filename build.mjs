@@ -33,8 +33,6 @@ import { EXTRAS, FIRST_FILES, GONE_FILE, LATER_FILES, PICTURES, gablesOf, knownF
 import { threshold } from "./src/places.js";
 import { FROM, SQUARE } from "./src/later/ground/plan.js";
 import { files as streetFiles, known } from "./src/later/ground/squares.mjs";
-import { bake } from "./src/opening/bake.mjs";
-import { FACES } from "./src/entry/faces.js";
 import { keyOf } from "./src/entry/key.mjs";
 import { photographs } from "./src/photographs/bundle.mjs";
 import { offline } from "./src/offline/bake.mjs";
@@ -206,7 +204,7 @@ let streets;
 
 // The ground as it lay before the town was filled and graded, for src/first/.
 mkdir(dir + "first", { recursive: true });
-const { bytes: first, ...firstGround } = bakeFirst();
+const { bytes: first } = bakeFirst();
 write(dir + "first/land.gz", first);
 
 // What takes the longest in laying out the later ground and its houses, see known.js. It is kept
@@ -258,49 +256,46 @@ write(dir + "photographs.html", read("src/photographs.html", "utf8")
   .replaceAll("/*DATA*/", () => versioned("survey/photographs.gz"))
   .replace("/*APP*/", () => versioned("photographs.js")));
 
-// The entry and the opening: scripts within the page, a worker that draws, and the town that it draws. The
-// bar goes by the sizes of the files that it fetches, so those have to be there by now. Each
-// comes with the year from which it is needed, 1 if only a visit without a link needs it, and
-// the year from which it is needed no more.
+// The entry: a script within the page, which shows a photo and starts the downloads. Its bar goes by
+// the sizes of the files, so those have to be there by now. Each comes with the year from which it
+// is needed, 1 if only a visit without a link needs it, and the year from which it is needed no
+// more. The first picture of the walk waits for some, and the rest comes after those.
 {
-  mkdir(dir + "opening", { recursive: true });
-  write(dir + "opening/town.gz", bake(later.records, firstGround));
-  const small = { bundle: true, minify: true, format: "iife", target: "es2022" };
-  await build({ ...small, entryPoints: ["src/opening/stage.js"], outfile: dir + "opening.js" });
   const { at: [x, y], look: [yaw] } = threshold;
-  const sent = [
-    ...[...FIRST_FILES, gablesOf(town), ...PICTURES, ...EXTRAS].map((f) => [f, FIRST]),
-    [GONE_FILE, FIRST, 0, REBUILT],
-    ...[...LATER_FILES, knownFile(streets.known)].map((f) => [f, FROM]),
-    ...tilesFrom(town, { x, y, yaw }).map(({ id, from, until }) => [tileFile(id), Math.max(FIRST, from), 1, ...until < Infinity ? [until] : []]),
-    ...streetsFrom(streets.squares, SQUARE, [x, y]).map((name) => [streetFile(name, streets.version), FROM, 1]),
-  ].map(([file, ...when]) => [address(file), statSync(dir + file.split("?")[0]).size, ...when]);
-  // Servers pack scripts on the way. The viewer counts with all that it cannot start without.
   const mill = without("src/mill/order.js"), town1893 = without("src/later/all.js");
-  sent.unshift([versioned("viewer.js"), zipped(viewerFiles), FIRST],
-    // What both need is listed once.
-    ...mill.map((file) => [file, zipped([file]), MILLED[0], ...town1893.includes(file) ? [] : [0, MILLED[1]]]),
-    ...town1893.filter((file) => !mill.includes(file)).map((file) => [file, zipped([file]), FROM]));
-  // A script within the page, with some names in it that only the build knows.
-  const inline = async (file, names) => {
-    const define = Object.fromEntries(Object.entries(names).map(([name, value]) => [name, JSON.stringify(value)]));
-    const { outputFiles: [{ text }] } = await build({ ...small, entryPoints: [file], write: false, define });
-    return text.trim().replaceAll("</script", "<\\/script");
+  // Servers pack scripts on the way. The viewer counts with all that it cannot start without.
+  const sent = (rows) => rows.map(([file, ...when]) => {
+    const name = file.split("?")[0];
+    return [address(file), name === "viewer.js" ? zipped(viewerFiles) : name.endsWith(".js") ? zipped([name]) : statSync(dir + name).size, ...when];
+  });
+  const files = {
+    first: sent([
+      [versioned("viewer.js"), FIRST],
+      ...[...FIRST_FILES, gablesOf(town), ...PICTURES, ...EXTRAS].map((f) => [f, FIRST]),
+      [GONE_FILE, FIRST, 0, REBUILT],
+    ]),
+    rest: sent([
+      // The crew begins with these.
+      ...[...LATER_FILES, knownFile(streets.known)].map((f) => [f, FROM]),
+      ...tilesFrom(town, { x, y, yaw }).map(({ id, from, until }) => [tileFile(id), Math.max(FIRST, from), 1, ...until < Infinity ? [until] : []]),
+      ...streetsFrom(streets.squares, SQUARE, [x, y]).map((name) => [streetFile(name, streets.version), FROM, 1]),
+      // What both need is listed once.
+      ...mill.map((file) => [file, MILLED[0], ...town1893.includes(file) ? [] : [0, MILLED[1]]]),
+      ...town1893.filter((file) => !mill.includes(file)).map((file) => [file, FROM]),
+    ]),
   };
-  // The picture with which a visit without a link opens. picture.mjs has taken it.
+  // photo.mjs has taken the photo: a small one for the page itself, and a sharp one.
   mkdir(dir + "entry", { recursive: true });
-  for (const { name } of FACES) copy(`src/entry/${name}.webp`, `${dir}entry/${name}.webp`);
-  const picture = readJSON("src/entry/picture.json"), face = ({ name }) => versioned(`entry/${name}.webp`), webp = (file) => "data:image/webp;base64," + read(file, "base64");
-  if (picture.key !== keyOf()) console.warn("The town has changed since the picture of the entry was taken. If it shows from Denny Hill in 1886, run node src/entry/picture.mjs and build again.");
-  const gate = await inline("src/entry/gate.js", { FILES: sent, FRONT: face(FACES[0]) });
-  const entry = await inline("src/entry/index.js", { PICTURE: picture, FACE_FILES: Object.fromEntries(FACES.map((f) => [f.name, face(f)])), SMALL_FACES: webp("src/entry/small.webp") });
-  const opening = await inline("src/opening/index.js", { STAGE: versioned("opening.js"), TOWN: versioned("opening/town.gz") });
+  for (const file of readdirSync(dir + "entry")) rmSync(dir + "entry/" + file);
+  rmSync(dir + "opening", { recursive: true, force: true });
+  rmSync(dir + "opening.js", { force: true });
+  copy("src/entry/photo.webp", dir + "entry/photo.webp");
+  if (readJSON("src/entry/photo.json").key !== keyOf()) console.warn("The town has changed since the photo of the entry was taken. If it shows from Denny Hill in 1886, run node src/entry/photo.mjs and build again.");
+  const define = { FILES: JSON.stringify(files), PHOTO: JSON.stringify(versioned("entry/photo.webp")) };
+  const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/entry/index.js"], bundle: true, minify: true, write: false, format: "iife", target: "es2022", define });
   write(dir + "index.html", html
-    .replace("/*GATE*/", () => gate)
-    .replace("/*ENTRYPOSTER*/", webp("src/entry/poster.webp"))
-    .replace("/*ENTRY*/", () => entry)
-    .replace("/*POSTER*/", "data:image/webp;base64," + read("src/opening/poster.webp", "base64"))
-    .replace("/*OPENING*/", () => opening)
+    .replace("/*ENTRYPHOTO*/", () => "data:image/webp;base64," + read("src/entry/small.webp", "base64"))
+    .replace("/*ENTRY*/", () => text.trim().replaceAll("</script", "<\\/script"))
     .replace("<script>/*APP*/</script>", () => viewerFiles.filter((file) => file !== "viewer.js").map((file) => `<link rel="modulepreload" href="${file}">`).join("") + `<script id="viewer" type="module" src="${versioned("viewer.js")}" data-crew="${versioned("crew.js")}" async fetchpriority="high"></script>`));
 }
 

@@ -1,10 +1,10 @@
-// Takes the picture with which the page opens: all that one sees from the threshold, on the date
-// and at the hour of the first visit, out of the walk in dist/. Run it after a change to that
-// view, and build again. The build says when it may be time.
-//   npm run build && node src/entry/picture.mjs && npm run build
-// It writes the faces of faces.js, the poster within the page and picture.json, with what the
-// controls say there. It takes a minute or two and needs Playwright with a Chromium.
-//   node src/entry/picture.mjs <folder>   leaves the files in another folder, to look at them
+// Takes the photo with which the page opens: the first view from the threshold, on the date and at
+// the hour of the first visit, out of the walk in dist/. Run it after a change to that view, and
+// build again. The build says when it may be time.
+//   npm run build && node src/entry/photo.mjs && npm run build
+// It writes photo.webp, small.webp for the page itself, and photo.json, which says what the photo
+// shows. It takes a minute and needs Playwright with a Chromium.
+//   node src/entry/photo.mjs <folder>   leaves the files in another folder, to look at them
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -13,7 +13,7 @@ import { threshold } from "../places.js";
 import { START, START_HOUR } from "../years.js";
 import { fromScene } from "../coords.js";
 import { viewHash } from "../viewHash.js";
-import { FACES, POSTER, REACH, SMALL } from "./faces.js";
+import { HIGH, WIDE } from "./size.js";
 import { keyOf } from "./key.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -58,16 +58,25 @@ await page.evaluate(({ TILE, RIM, hour }) => {
     }
     T.updateProjectionMatrix.call(this);
   };
-  const jpeg = (canvas, w, h, quality) => {
+  window.webp = (canvas, w, h, quality) => {
     const small = Object.assign(document.createElement("canvas"), { width: w, height: h }), g = small.getContext("2d");
     g.imageSmoothingQuality = "high";
     g.drawImage(canvas, 0, 0, w, h);
+    // The light and the colours of the film, as `finish` in shaders.js has them. Its noise is new
+    // in every picture, and its dark corners go by the screen: #entry::after has those.
+    const picture = g.getImageData(0, 0, w, h), { data } = picture;
+    for (let i = 0; i < data.length; i += 4) {
+      const col = [0.59, 0.47, 0.35].map((from, k) => data[i + k] / 255 + 0.22 * Math.max(data[i + k] / 255 - from, 0));
+      const y = 0.299 * col[0] + 0.587 * col[1] + 0.114 * col[2], t = Math.min(1, Math.max(0, (y - 0.02) / 0.2)), dark = 0.024 * (1 - t * t * (3 - 2 * t));
+      [-0.006, -0.004, 0.009].forEach((more, k) => (data[i + k] = 255 * (y + 0.94 * (col[k] - y) + more - dark)));
+    }
+    g.putImageData(picture, 0, 0);
     return small.toDataURL("image/webp", quality).split(",")[1];
   };
-  // A picture that way, with half its sides at a distance of one.
-  window.taken = async ({ yaw, pitch, wide, high, w, h }) => {
+  // The first view, with half its sides at a distance of one.
+  window.taken = async ({ wide, high, w, h }) => {
     const picture = Object.assign(document.createElement("canvas"), { width: w, height: h }), g = picture.getContext("2d");
-    Object.assign(pose, first, { yaw, pitch });
+    Object.assign(pose, first);
     // What one turns to may still have to come.
     for (let calm = 0; calm < 3; await next()) {
       streamer.update(pose);
@@ -85,55 +94,24 @@ await page.evaluate(({ TILE, RIM, hour }) => {
     performance.now = now;
     return picture;
   };
-  window.jpeg = jpeg;
   // The time has gone on meanwhile.
   study.when.to(Math.floor(study.when.at) + hour / 24);
   // No camera of a photographer stands in the picture.
   if (document.getElementById("photos").checked) document.getElementById("photos").click();
   study.cameras.draw(true);
-  window.row = document.createElement("canvas");
 }, { TILE, RIM, hour: START_HOUR });
 
 mkdirSync(folder, { recursive: true });
-const keep = (name, data) => {
-  const bytes = Buffer.from(data, "base64");
-  writeFileSync(join(folder, name), bytes);
-  console.log(name.padEnd(12), bytes.length, "bytes");
-};
-// The way to a face: yaw and pitch.
-const turned = ([right, up, ahead]) => up ? [yaw, (up * Math.PI) / 2] : [yaw - Math.atan2(right, ahead), 0];
-for (const [i, { name, ahead, size, quality }] of FACES.entries()) {
-  const [yaw, pitch] = turned(ahead);
-  keep(name + ".webp", await page.evaluate(async ({ yaw, pitch, side, size, quality, reach, i, small, count }) => {
-    const picture = await taken({ yaw, pitch, wide: reach, high: reach, w: side, h: side });
-    if (!i) Object.assign(row, { width: small * count, height: small });
-    const g = row.getContext("2d");
-    g.imageSmoothingQuality = "high";
-    g.drawImage(picture, i * small, 0, small, small);
-    return jpeg(picture, size, size, quality);
-  }, { yaw, pitch, side: size * SHARP, size, quality, reach: REACH, i, small: SMALL, count: FACES.length }));
-}
-keep("small.webp", await page.evaluate(() => row.toDataURL("image/webp", 0.6).split(",")[1]));
-{
-  const h = 620, w = Math.round((h * POSTER.wide) / POSTER.high);
-  keep("poster.webp", await page.evaluate(async ({ w, h, ...view }) => jpeg(await taken({ ...view, w: 2 * w, h: 2 * h }), w, h, 0.5), { yaw, pitch, ...POSTER, w, h }));
-}
-// What the controls say there. The strip of the hours is as wide as it can get.
-await page.setViewportSize({ width: 1000, height: 700 });
-await page.waitForTimeout(500);
-const says = await page.evaluate(async (hour) => {
-  study.when.to(Math.floor(study.when.at) + hour / 24);
-  for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
-  const $ = (id) => document.getElementById(id), html = (id) => $(id).innerHTML, strip = $("strip");
-  return {
-    title: document.querySelector("header h1").textContent,
-    html: Object.fromEntries(["corner", "thisYear", "weather", "clock", "date", "taken", "events"].map((id) => [id, html(id)])),
-    weather: $("weather").title,
-    year: +$("year").value, at: $("year").style.getPropertyValue("--at"),
-    rest: !$("rest").hidden,
-    strip: strip.toDataURL("image/webp", 0.8),
-  };
-}, START_HOUR);
+const h = 1500, w = Math.round((h * WIDE) / HIGH);
+const files = await page.evaluate(async ({ SHARP, w, h, wide, high }) => {
+  const picture = await taken({ wide, high, w: SHARP * w, h: SHARP * h });
+  return { photo: webp(picture, w, h, 0.8), small: webp(picture, Math.round((620 * w) / h), 620, 0.5) };
+}, { SHARP, w, h, wide: WIDE, high: HIGH });
 await browser.close();
 await site.dispose();
-writeFileSync(join(folder, "picture.json"), JSON.stringify({ key: keyOf(), at: threshold.at, spot: [spot.lat, spot.lng], look: threshold.look, year: START, hour: START_HOUR, says }, null, 1) + "\n");
+for (const [name, data] of Object.entries(files)) {
+  const bytes = Buffer.from(data, "base64");
+  writeFileSync(join(folder, name + ".webp"), bytes);
+  console.log(name.padEnd(6), bytes.length, "bytes");
+}
+writeFileSync(join(folder, "photo.json"), JSON.stringify({ key: keyOf(), at: threshold.at, look: threshold.look, year: START, hour: START_HOUR }, null, 1) + "\n");

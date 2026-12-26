@@ -1,4 +1,4 @@
-// The last script of the page. Once the walk shows it starts the service worker and tells it what
+// The last script of the page. Once all that one sees is built it starts the service worker and tells it what
 // the page has fetched. Without one, as on plain http or in some private windows, nothing happens.
 import { WORKER } from "./settings.js";
 
@@ -11,10 +11,9 @@ try {
   // Some browsers do not even let one ask.
 }
 
-// The picture of the entry and the opening each hold a class until the walk shows.
-const covered = () => ["entry", "opening"].some((cover) => main.classList.contains(cover));
+// The page holds this class until the whole town around the walk is built.
 const shows = () => new Promise((done) => {
-  const look = () => !covered() && (watch.disconnect(), done()), watch = new MutationObserver(look);
+  const look = () => !main.classList.contains("building") && (watch.disconnect(), done()), watch = new MutationObserver(look);
   watch.observe(main, { attributes: true, attributeFilter: ["class"] });
   look();
 });

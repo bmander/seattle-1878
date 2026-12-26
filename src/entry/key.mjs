@@ -1,5 +1,5 @@
-// What the picture was taken of, in one word: the ground, the houses and the records of the town.
-// build.mjs compares it, to say when the picture may show a town that has changed since.
+// What the photo was taken of, in one word: the ground, the houses and the records of the town.
+// build.mjs compares it, to say when the photo may show a town that has changed since.
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";

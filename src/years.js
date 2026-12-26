@@ -1,4 +1,4 @@
-// The dates that the walk turns on, in decimal years. The opening needs them before all else.
+// The dates that the walk turns on, in decimal years. The entry needs them before all else.
 // FIRST is a whole year, from which the days are counted. The walk goes back to SUMMER, the July
 // before the first scouts of the Denny party came to the bay.
 export const FIRST = 1851, SUMMER = 1851.5, LAST = 1893.5, WALK = 1878.33, FIRE = 1889.43;
