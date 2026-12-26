@@ -162,7 +162,7 @@ filled to its `level`, and its `bank` says how many metres its slopes run for ea
 edges to the old ground. `lots`, two depths in metres, left and right of the line, are cut with it for the houses. The old ground is there until the `start` of the street. A fence has a `style`, pickets,
 boards, low boards or rails. A board fence is measured: `level` or `height` is its top, `foot` the gap below the boards, and its rails are to the
 left of the line. It can have a `ledge`, a `base`, `posts` and a grey `paint` (see the README of `data/later/ground`). A yard with `spots`, a list of [x, y, z], has a smooth surface through them instead of a
-level, and returns to the old ground over the last `fade` metres inside its outline. It is drawn in steps of 2.5 m, or of its own `step`. With `felled` a level yard also takes the trees
+level, and returns to the old ground over the last `fade` metres inside its outline. `step` is the mesh of that surface, 2.5 m if it does not say. With `felled` a level yard also takes the trees
 and stumps inside its outline. A `growth` has a
 `style`, tree or shrub, and `plants`, a list of [x, y, height]. A street with `trestle` is open
 underneath and gets a rail, all of it or, with two numbers, from where to where in metres along its line. One with `rail`, from where to where in metres along its line, has two rails on posts there, along each edge that stands half a metre or more above the lots. A deck with `stairs` is one flight between its two levels. A `pole line` with `high` has a pole at each point of its line, as high as its number says.
