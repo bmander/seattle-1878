@@ -73,7 +73,7 @@ Heights are above the ground floor, which lies at -50.28 m of the scene.
 * Behind the cornice is a curved roof of tin, with iron cresting and with eleven chimneys, each under a hood of small arches.
 * The ribs of the spire have a row of studs. Four letters give the winds under the ball. An arrow and a star are over it.
 * The door of the bank is deep behind two round columns, with BANK on the light over it. Panelled pilasters with leaves fold round both corners of that wall.
-* The plank walk is more than a metre above Mill Street, on a wall of rough stone. Front Street climbs until it is level with it. DU and DV have a painted sign of F. C. Young & Co. on that wall and no rail. DW, DX and EC have the rail.
+* The plank walk is more than a metre above Mill Street, on a wall of rough stone. Front Street climbs until it is level with it. So Front ran straight on from Cherry to Mill along the east front, and the model has it there until the fire. The turn toward Commercial came with the rebuilding, over the site of this block. DU and DV have a painted sign of F. C. Young & Co. on that wall and no rail. DW, DX and EC have the rail.
 * Charles Naher, watchmaker and jeweler, has the awning in DX.
 
 ## What is guessed

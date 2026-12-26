@@ -417,12 +417,12 @@ await check("an errand through the streets, with a bicycle", async () => {
     log(`${far.toFixed(0)} m in ${t.toFixed(0)} s, at most ${top.toFixed(1)} m/s`);
     return far;
   };
-  // Down Cherry Street, where it falls 13% and more, and round the corner into Front.
+  // Down Cherry Street, where it falls 13% and more, and round the corner into Front, with the bend cut a little.
   const [a, b, c] = ["Second & Cherry", "Front & Cherry", "Front & Marion"].map((name) => corners[name]), along = (d, out) => { const n = Math.hypot(c[0] - b[0], c[1] - b[1]), [u, v] = [(c[0] - b[0]) / n, (c[1] - b[1]) / n]; return [b[0] + u * d - v * out, b[1] + v * d + u * out]; };
   // Pushed to the corner, and turned down the street.
   pose.yaw = Math.atan2(b[1] - a[1], b[0] - a[0]);
   walk(...a);
-  const way = drive([a, b, along(66, 2.6)], 4);
+  const way = drive([a, [b[0] + 9, b[1]], along(9, -1), along(66, 2.6)], 4);
   assert(way > 140 && way < 200, `${way.toFixed(0)} m`);
   key("e", true);
   run(1);

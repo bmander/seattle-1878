@@ -175,6 +175,24 @@ for (year of [1884.6, 1888.27, 1890.95]) {
     }
   }
 }
+// Front Street before the fire goes down evenly from Cherry to James, all over its roadway, and
+// past the Yesler-Leary Building and the stores beside it, not through them.
+if (!sample) {
+  const stores = JSON.parse(fs.readFileSync("data/later/records/landmarks-burnt.json")).filter((q) => ["LK0001", "LK0010", "LK0011", "LK0012"].includes(q.id));
+  assert.equal(stores.length, 4);
+  for (year of [1884.6, 1887.4, 1889.3]) {
+    for (let x = -325; x <= -313; x += 1) for (let y = -480, last = world.height(x, y); y > -594; y -= 0.2) {
+      const z = world.height(x, y);
+      assert(Math.abs(z - last) < 0.06, `A step of ${Math.abs(z - last).toFixed(2)} m in Front Street at ${x}, ${y.toFixed(0)} in ${year}`);
+      last = z;
+    }
+    for (const [x, y, feet] of [[-319, -503, 20], [-319, -590, 15]]) assert(Math.abs(world.height(x, y) - (-55 + feet * 0.3048)) < 0.25, `${feet} feet at ${x}, ${y}: ${world.height(x, y)}`);
+    for (const { id, outline } of stores) {
+      const n = outline.length / 2, x = outline.reduce((sum, v, i) => sum + (i % 2 ? 0 : v / n), 0), y = outline.reduce((sum, v, i) => sum + (i % 2 ? v / n : 0), 0);
+      assert(!world.surface(x, y), `A street goes through ${id}`);
+    }
+  }
+}
 // Off the end of a wharf there is only the bay.
 year = 1890.95;
 let ends = 0;
