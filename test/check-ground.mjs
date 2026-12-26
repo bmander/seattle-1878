@@ -293,7 +293,8 @@ console.log(`${all.length} squares in ${Math.round(built)} ms, middle ${cost[cos
 console.log(`${sum.faces} faces, ${sum.beams} timbers, ${sum.posts} posts, ${sum.wires} pieces of wire, ${sum.leaves} plants. At most ${Math.round(worst / 1000)} thousand triangles stand in view, in ${calls} calls, in ${on.toFixed(2)}, and ${Math.round(around / 1000)} thousand all around`);
 console.log(`Walked ${Math.round(walked / 1000)} km, looked for holes at ${looked} places and off ${ends} edges over the bay`);
 for (const [kind, list] of faults) console.log(`${kind}: ${list.length}\n  ${[...new Set(list)].slice(0, +(process.env.SHOW ?? 6)).join("\n  ")}`);
-assert(worst < 1.5e6, "Too much to draw");
+// A round number with some room over what there is, not one measured on a graphics card.
+assert(worst < 1e6, `Too much to draw: ${worst} triangles in ${on.toFixed(2)}`);
 assert(!["no height", "off a wharf", "cut"].some((k) => faults.has(k)));
 const share = (kind) => (faults.get(kind)?.length ?? 0) / looked;
 assert(share("hole") < 0.004 && share("drawn elsewhere") < 0.03, "Streets and faces do not agree");
