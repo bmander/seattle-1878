@@ -173,26 +173,51 @@ export function bargeTruss(kit, a, b, z, rise, { share = 0.42, out = 0.3, trim =
   });
 }
 
+// An open line moved sideways, to the right of somebody who walks along it.
+const beside = (path, by) => path.map(([x, y], i) => {
+  const n = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; };
+  const m = n(path[Math.max(0, i - 1)], path[Math.max(1, i)]), k = n(path[Math.min(path.length - 2, i)], path[Math.min(path.length - 1, i + 1)]), d = Math.max(0.5, 1 + m[0] * k[0] + m[1] * k[1]);
+  return [x + ((m[0] + k[0]) / d) * by, y + ((m[1] + k[1]) / d) * by];
+});
+
+// A short sloped roof along an open line, with cresting where it ends below something flat.
+// It hangs out metres over the line and is lean metres deep. Returns its upper edge.
+export function apron(kit, path, z, { out = 0.45, lean = 1, rise = 0.8, skin = "tinroof/tin", trim = "white", crest, flat = false } = {}) {
+  const low = beside(path, out), high = beside(path, out - lean), t = "plain/" + trim;
+  for (let i = 1; i < path.length; i++) {
+    kit.quad([...low[i - 1], z], [...low[i], z], [...high[i], z + rise], [...high[i - 1], z + rise], skin);
+    kit.quad([...low[i - 1], z - 0.2], [...low[i], z - 0.2], [...low[i], z], [...low[i - 1], z], t);
+    kit.quad([...low[i - 1], z - 0.2], [...low[i], z - 0.2], [...path[i], z - 0.32], [...path[i - 1], z - 0.32], t);
+  }
+  if (flat) kit.flat(high, z + rise, "tinroof/tin");
+  if (crest) cresting(kit, high, z + rise, 0.4, crest);
+  return high;
+}
+
 // A porch of any shape. outer is its open edge from wall to wall, counterclockwise seen from
 // above, and inner has for each of its points the one where the roof meets the house. Posts
 // stand in pairs when pairs is set. Without skirt nothing goes down to the ground. ways are the edges with a stair: [edge, share, wide].
-export function porch(kit, outer, inner, { deck = 0, eave = 3, rise = 0.8, trim = "white", skin = "roof/shingle", foot = "lattice", every = 2.4, pairs = false, thick = 0.15, over = 0.35, ways = [], crest, frieze = "spindles", rails = "rail", round = false, brackets = true, stairs = "plank", arches = false, skirt = true } = {}) {
+// With lean the roof slopes only so many metres in from its edge, and is flat behind. under is the paint below the floor.
+export function porch(kit, outer, inner, { deck = 0, eave = 3, rise = 0.8, trim = "white", skin = "roof/shingle", foot = "lattice", every = 2.4, pairs = false, thick = 0.15, over = 0.35, ways = [], crest, frieze = "spindles", rails = "rail", round = false, brackets = true, stairs = "plank", arches = false, skirt = true, lean = 0, under = trim } = {}) {
   const n = outer.length, t = "plain/" + trim, z = deck + eave, xs = outer.map((p) => p[0]), ys = outer.map((p) => p[1]);
   const out = outer.map((p, i) => {
     const q = inner[i], l = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1;
     return [p[0] + ((p[0] - q[0]) / l) * over, p[1] + ((p[1] - q[1]) / l) * over];
   });
-  const base = kit.facade({ on: "boards", paint: trim, trim, foot });
+  const base = kit.facade({ on: "boards", paint: under, trim, foot }), high = lean && apron(kit, outer, z, { out: over, lean, rise, skin, trim, crest });
   for (let i = 1; i < n; i++) {
     const [a, b, c, d] = [outer[i - 1], outer[i], inner[i], inner[i - 1]];
     kit.plane([[...a, deck - 0.03], [...b, deck - 0.03], [...c, deck - 0.03], [...d, deck - 0.03]].filter((p, k, l) => k === 0 || Math.hypot(p[0] - l[k - 1][0], p[1] - l[k - 1][1]) > 0.01), "deck/plank");
     if (skirt) kit.wall(a, b, 0.02, base, { from: deck - 0.05, foot: [a, b].map((p) => Math.min(-0.1, kit.ground(...p) - 0.3 - deck)) });
-    kit.quad([...out[i - 1], z], [...out[i], z], [...c, z + rise], [...d, z + rise], skin);
-    kit.quad([...a, z - 0.32], [...b, z - 0.32], [...out[i], z + 0.02], [...out[i - 1], z + 0.02], t);
+    if (lean) kit.plane([[...high[i - 1], z + rise], [...high[i], z + rise], [...c, z + rise], [...d, z + rise]].filter((p, k, l) => k === 0 || Math.hypot(p[0] - l[k - 1][0], p[1] - l[k - 1][1]) > 0.01), "tinroof/tin");
+    else {
+      kit.quad([...out[i - 1], z], [...out[i], z], [...c, z + rise], [...d, z + rise], skin);
+      kit.quad([...a, z - 0.32], [...b, z - 0.32], [...out[i], z + 0.02], [...out[i - 1], z + 0.02], t);
+    }
     const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], k = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2];
     kit.solid(Math.min(m[0], k[0]) - 0.4, Math.min(m[1], k[1]) - 0.4, Math.max(m[0], k[0]) + 0.4, Math.max(m[1], k[1]) + 0.4);
   }
-  if (crest) cresting(kit, inner.map((p, i) => [p[0] + (outer[i][0] - p[0]) * 0.55, p[1] + (outer[i][1] - p[1]) * 0.55]), z + rise * 0.45, 0.4, crest);
+  if (crest && !lean) cresting(kit, inner.map((p, i) => [p[0] + (outer[i][0] - p[0]) * 0.55, p[1] + (outer[i][1] - p[1]) * 0.55]), z + rise * 0.45, 0.4, crest);
   kit.fine(() => {
     const post = (p) => {
       if (round) kit.lathe(p, [[thick * 0.75, deck], [thick * 0.75, deck + 0.2], [thick * 0.5, deck + 0.3], [thick * 0.42, z - 0.6], [thick * 0.7, z - 0.45], [thick * 0.7, z - 0.3]], { sides: 8, skin: t });

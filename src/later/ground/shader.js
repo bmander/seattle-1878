@@ -258,6 +258,7 @@ void main(){
  if(k==${P.iron})col=vec3(.07,.075,.08);
  if(k==${P.glass})col=vec3(.2,.3,.3);
  if(k==${P.white})col=vec3(.8,.78,.75);
+ if(k==${P.stone})col=vec3(.6,.58,.54);
  col=lit(col,n,grit)*(.6+.45*fibre+.3*(tint-.5));
  if(k==${P.pile}){
   // Weed and barnacles up to the tide.
