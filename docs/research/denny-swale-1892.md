@@ -89,6 +89,27 @@ the eave of some was hidden, and then the number follows from the part that show
 
 1422 Seventh, UN0136, has its heights and its model from BY and keeps them.
 
+## How many buildings
+
+The count takes the ground from Fifth to Terry and from Pike to a little north of Olive, and the
+buildings that stand there in the model at the date of CT.
+
+| | buildings |
+|---|---|
+| measured: the 45 in the table, 1422 Seventh and the two power houses | 48 |
+| in sight of the camera in the model, but not measured | 33 |
+| inside the frame, but hidden or almost hidden | 87 |
+
+The two lower rows come from the drawing that tells which photograph shows which building, and not from
+the picture itself. Those not measured stand in the dark on the slope toward Ninth, behind the steam, or
+crowded along Pike, where their edges cannot be told apart. Their heights follow the storeys on the map.
+About half of the hidden ones are sheds. One more building is known by what it does not hide:
+
+- **The Skookum planing mill, DE0522,** at Fifth and Olive. CT looks over its place at the houses of the
+  hollow. So its roof stays below about -6 at the front and -3 at the back. The record had two storeys, but
+  the sheet of 1893 gives the main part one storey over an open basement. It also names an electric motor, so
+  the tall iron chimney that the model gave it is gone. The heights below that limit are guesses.
+
 ## What the picture shows
 
 - **Tenements, 1626 Seventh.** The back has three floors. The record had two.
@@ -141,6 +162,3 @@ Fences, a low wall, a board with bills, four poles and some brush are in
 - A light roof at the lower right, u 1400 to 1495, v 580 to 605, may be the drying platform of the
   Chinese laundry, DE0859. It reaches further north than the laundry does on the map.
 - The map has iron chimneys on the two factories on Sixth. I could not find them in the picture.
-- The Skookum planing mill, DE0522, belongs to the ground of photograph BG. Its roof and chimney cover
-  u 330 to 640, v 605 to 637 in the model, where CT shows the houses behind it. From this camera nothing
-  there can stand above z -3.3 at x 60, or above -5.5 to -6.5 at x 78.
