@@ -49,16 +49,16 @@ await check("what did not come is fetched again later", async () => {
   } finally { globalThis.setTimeout = wait, console.warn = warn; }
 });
 await check("the houses that one can go into", () => {
-  const scene = new T.Scene(), pose = { x: -352, y: -600, z: 5 }, all = doors({ viewer: { scene }, pose }), [power, exchange, hotel] = all;
+  const scene = new T.Scene(), pose = { x: -352, y: -600, z: 5 }, all = doors({ viewer: { scene }, pose }), [power, exchange, telegraph, hotel] = all;
   const sheets = [scene.getObjectByName("Dark doors"), scene.getObjectByName("Dark door of the hotel")];
   const at = (year, x, y) => (when.set(year), Object.assign(pose, { x, y }), all.forEach((p) => p.meanwhile?.()), all.filter((p) => p.needed()).map((p) => p.name));
   assert.deepEqual(at(1893.33, -352, -600), [], "The opening needs none of them");
-  assert.deepEqual(at(1885, -352, -600), ["exchange"]);
+  assert.deepEqual(at(1885, -352, -600), ["exchange", "telegraph"]);
   assert.deepEqual(sheets.map((s) => s.visible), [false, false]);
   assert.deepEqual(at(1892, 95, 300), ["powerhouse", "hotel"]);
   assert.deepEqual(sheets.map((s) => s.visible), [true, true]);
   assert.deepEqual(at(1878.33, 95, 300), []);
-  assert(power.has("boilers") && !exchange.has("boilers") && !power.has("lobby") && hotel.has("lobby") && !hotel.has("toString"));
+  assert(power.has("boilers") && !exchange.has("boilers") && !power.has("lobby") && telegraph.has("telegraph") && !telegraph.has("exchange") && hotel.has("lobby") && !hotel.has("toString"));
   assert(NEAR > 260 + 100, "The front of the exchange is made at 260 m");
 });
 await check("the years of the mill", () => {

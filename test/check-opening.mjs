@@ -44,7 +44,7 @@ const listed = rows.filter((row) => row[1].startsWith("code/")), mill = listed.f
 for (const some of [mill, town]) for (const [, file] of some) for (const piece of asks(file)) assert([...first, ...some.map((row) => row[1])].includes(piece), `${file} finds ${piece} there`);
 assert(pieces.every((file) => !/["/]viewer\.js/.test(code(file))), "No piece starts a second viewer");
 assert(!listed.some((row) => first.includes(row[1])));
-for (const inside of ["tending", "operating", "visiting"]) assert(pieces.some((file) => file.includes(inside)) && !names.some((name) => name.includes(inside)) && !first.some((name) => name.includes(inside)), inside + " comes when somebody is near");
+for (const inside of ["tending", "operating", "messenger", "visiting"]) assert(pieces.some((file) => file.includes(inside)) && !names.some((name) => name.includes(inside)) && !first.some((name) => name.includes(inside)), inside + " comes when somebody is near");
 assert(+rows.find((row) => row[1] === "viewer.js")[2] < 800e3, "The viewer starts with less than half of its code");
 for (const [, file, size] of rows) {
   assert(existsSync("dist/" + file), file + " is there");

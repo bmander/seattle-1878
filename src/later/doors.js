@@ -7,6 +7,7 @@ import { distance as toHotel } from "../hotel/hotelFloors.js";
 import { covers, stands as powerStands } from "../power/darkDoors.js";
 import { distance as toPower } from "../power/powerFloors.js";
 import { stations } from "../power/powerPlan.js";
+import { inventory } from "../inventory.js";
 import { when } from "../time.js";
 
 // Metres from which one is fetched. The farthest thing that any of them draws is the front of
@@ -28,6 +29,12 @@ export function doors(driver) {
       name: "exchange", has: (id) => chairs.some((s) => s.id === id),
       needed: near((year) => year >= START && year < END, toExchange),
       load: () => import("../exchange/operating.js"), make: ({ operating }) => ({ exchange: operating(driver) }),
+    },
+    {
+      // The counter in the same room. Whoever still carries a telegram needs it wherever they are.
+      name: "telegraph", has: (id) => id === "telegraph",
+      needed: () => near((year) => year >= START && year < END, toExchange)() || !!(inventory.find("telegram") || inventory.find("receipt")),
+      load: () => import("../telegraph/messenger.js"), make: ({ messenger }) => ({ telegraph: messenger(driver) }),
     },
     {
       name: "hotel", has: (id) => Object.hasOwn(spots, id),

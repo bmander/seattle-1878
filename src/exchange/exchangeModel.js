@@ -37,5 +37,7 @@ export function exchangeModel(scene, { origin, angle }) {
       return kit.hang(mesh, parent);
     },
   });
+  // Something small that another place puts into the room, in the light of its lamps.
+  model.lay = (shop, name) => { const mesh = shop.mesh(kit.metal, name); group.add(mesh); return mesh; };
   return model;
 }
