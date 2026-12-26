@@ -15,7 +15,7 @@
 | DS | the gallery | north to Marion | about 1891 |
 | DT | the gallery | south-east to the Haller house | about 1891 |
 
-`data/chronology/cameras.json` has the reasons for the years, and `data/later/captions.json` the sources. DP and DQ may be later than 1893, where the walk ends. They open it at its last year.
+`data/chronology/cameras.json` has the reasons for the years, and `data/later/captions.json` the sources. DP and DQ may be later than the map of 1893. DP opens in 1894, DQ at the date of the map.
 
 The library dates DN to 1890. DR and DS show neither the smoke pipes nor the wind wheel, which would stand just before the lens. The map of 1893 has one iron pipe, "even with top of water tower", and that of 1888 has none. So the pipes and the wheel come in 1891 in the walk, and DN is given the summer of 1892. If DN is older, both went up earlier and were down again when DR was taken.
 

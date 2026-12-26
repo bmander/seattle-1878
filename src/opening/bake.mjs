@@ -9,7 +9,7 @@ import { ears } from "../later/build.js";
 import { frame, plan } from "../later/plan.js";
 import { clamp } from "../maths.js";
 import { inside } from "../outskirts.js";
-import { SUMMER as FIRST, LAST, span } from "../time.js";
+import { SUMMER as FIRST, MAPPED, span } from "../time.js";
 import { before, local, SEA } from "../first/land.js";
 import { surface } from "../first/surface.js";
 import { opened } from "../first/woods.js";
@@ -21,7 +21,7 @@ const json = (path) => JSON.parse(readFileSync(path, "utf8"));
 // A date as a byte: 0 was always there, 255 never goes.
 function tickOf(year) {
   if (year <= FIRST) return 0;
-  return year >= LAST ? 255 : clamp(Math.round(tick(year)), 1, 254);
+  return year >= MAPPED ? 255 : clamp(Math.round(tick(year)), 1, 254);
 }
 
 const each = (q, fn) => {

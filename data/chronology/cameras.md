@@ -121,12 +121,12 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | CV · After the fire · Dexter Horton's bank and the hill | 1889.44 | 1889.7 | 1889.5 | The fire was on 6 June 1889. Tents are up and new scaffolds are being raised, so some weeks have passed. |
 | CW · The new docks and the rebuilt town | 1890 | 1890.95 | 1890.7 | The six-storey Bailey Block of Koch’s view is not there yet. |
 | CX · Columbia Street and the Rainier Hotel | 1890.2 | 1890.95 | 1890.88 | The camera stands at the height of the cupola of the Hinckley Block, whose rooms Warner & Randolph used, and the new Fire Department Headquarters of 1 November 1890 shows its belfry. The trees are bare. The houses at 314-324 Columbia, the first of which Koch draws in December 1890, are not there. |
-| CY · Denny Hill · Third Avenue, about 1903 | 1903 | 1906.5 | 1893.4 | The library says about 1895. But rails run up Third Avenue above Pine Street, and Dorpat writes that this line was built for the Washington Hotel, which opened in 1903. |
+| CY · Denny Hill · Third Avenue, 1903 | 1903.18 | 1903.99 | 1903.4 | Rails for the car line of the Washington Hotel are being laid up Third Avenue. James Moore bought the hotel on 6 March 1903 and opened it in May. The Lumber Exchange, opened about 1 March 1903, is there, and Engine House No. 2 has not yet been moved for the regrade of Pine of the same year. The library says about 1895, but the stack at the right belongs to the New Post Station of 1900 to 1902. |
 | CZ · Court house hill · the business streets and the bay | 1891.4 | 1892.95 | 1891.6 | The court house opened in June 1891, and the Seattle Theatre of 1892 is missing. |
 | DA · Court house hill · north to the Rainier Hotel and the school | 1891.4 | 1892.7 | 1891.6 | The court house opened in June 1891, and Plymouth Church has no tower. |
 | DB · Kikisoblu at home · the cabin of 1891 | 1891 | 1896.42 | 1893.3 | The cabin was built in 1891, and she died in 1896; trees coming into leaf. The year is a guess. |
 | DC · Kikisoblu at home · the older cabin | 1890 | 1890.99 | 1890.5 | The visit of F. Jay Haynes in 1890. |
-| DD · From the bay · the hillside of cabins | 1893.6 | 1905 | 1893.4 | The Ripley of the map of 1893 is the Hotel York by now. |
+| DD · From the bay · the hillside of cabins | 1893.6 | 1905 | 1894.4 | The Ripley of the map of 1893 is the Hotel York by now. |
 | DE · Yesler’s cookhouse · Commercial Street | 1858.5 | 1866.54 | 1860 | The cookhouse came down in July 1866. Dorpat takes it for the work of E. A. Clark, who died in April 1860. Prosch dates it 1860 in his album. The library says 1866 for another print. |
 | DF · Kellogg’s drug store and the gallery of Sammis | 1864.5 | 1867 | 1865.5 | The Gazette of 1865 has the gallery as new. |
 | DG · The Stimson mills from the log pond | 1891 | 1892.99 | 1891.9 | The library’s years for Warner & Randolph. The pump house of the map of 1893 is not there yet. |
@@ -134,11 +134,11 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | DI · Fremont from Queen Anne Hill · before the trestle | 1888.6 | 1892.9 | 1890.5 | No poles in the bay, so it is taken to be earlier than DH. The year is a guess. |
 | DJ · Fremont from the trestle on Lake Union | 1893 | 1893.99 | 1893.4 | Dated by the photographer, Clarence L. Andrews. |
 | DK · Logs in Lake Union at Fremont | 1892 | 1892.99 | 1892.5 | Dated by the photographer, Clarence L. Andrews. |
-| DL · Brooklyn and Portage Bay from Denny Hall | 1895.5 | 1897.5 | 1893.4 | The first students came to Denny Hall in 1895. The walk ends in 1893 and shows that year. |
+| DL · Brooklyn and Portage Bay from Denny Hall | 1895.5 | 1897.5 | 1896.4 | The first students came to Denny Hall in 1895. |
 | DM · The Latona Bridge | 1890.8 | 1891.5 | 1891.2 | Before the dedication of 1 July 1891, with no wire on the bridge yet. The day is a guess. |
 | DN · The Coppins Water Works | 1888.3 | 1899.9 | 1892.5 | The library and the museum have 1890. DR and DS of about 1891 show no smoke pipes and no wind wheel, and the map of 1893 has a pipe. |
 | DO · The Coppins Water Works in colour | 1888.3 | 1899.9 | 1892.5 | The negative of DN. |
-| DP · The Coppins Water Works from Ninth and Cherry | 1893.6 | 1899.9 | 1893.4 | Shops stand on Ninth that are not on the map of 1893. The walk ends in 1893 and shows that year. |
+| DP · The Coppins Water Works from Ninth and Cherry | 1893.6 | 1899.9 | 1894.4 | Shops stand on Ninth that are not on the map of 1893. |
 | DQ · The tower of the Coppins Water Works from the Haller house | 1890 | 1899.9 | 1893.4 | The brick Central School of 1890 stands, and one of the two smoke pipes is gone. |
 | DR · From the water tower · east over Terry | 1890 | 1893.3 | 1891 | The Ranke house of 1890 stands. The double house at 814 Tenth, on the map of 1893, does not. |
 | DS · From the water tower · north to Marion | 1890 | 1893.3 | 1891 | It joins DR. |
@@ -162,6 +162,6 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 
 **Weak dates.** BD, BF and BG, BK, BL, BM (1865 or 1868), BU, BV and CB, BW, CR and CT: the year within the range is a guess. CZ and DA are set to the summer of 1891, soon after the court house opened. Viewfinder has June 1892 without a source. CD, CF and CJ rest on captions.
 
-**After the walk.** DQ and EI are probably, and CY, DD and DP certainly, later than 1893. They open the last year of the walk, and no building was dated by them.
+**After the map of 1893.** DQ and EI are probably, and CY, DD, DL and DP certainly, later than the map. CY dates the end of eight sheds and houses on Denny Hill, whose ground is empty in it. The others date no building. DD and DP open in 1894, an early one of their possible years.
 
 **Where the captions disagree.** CC is 1885 at the library, but the hospital tower of 1887 stands. CI is lettered 1884, but has the horse cars of September 1884 and leaves on the trees. CL is about 1886 for Dorpat, with the same tower. CQ is called 1891 in Viewfinder, but the dock burned in 1889. CS is 1885 for Prosch, and another print is lettered 4 July 1887. EA has the day before the fire of 1889 on its back, and the scaffolds of the Occidental Hotel are of about 1887. EC is lettered 1888, but has the cable cars of March 1889. ED is of February 1884 at the library, and the finished hotel favours the winter after it.

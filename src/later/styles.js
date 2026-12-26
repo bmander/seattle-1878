@@ -121,6 +121,8 @@ export const WINDOWS = {
   hotelfour: w(0.62, 2.9, 0.92, 2, 4, 0.32, 0, 0.12, 1, 1, 0),
   hotelslit: w(0.5, 2.9, 0.92, 2, 1, 0, 0, 0.12, 1, 1, 0),
   hotelbank: w(1.35, 3.4, 0.5, 2, 1, 0, 0, 0.32, 1, 1, 3),
+  // The Lumber Exchange, as CY shows its north side.
+  office: w(1.4, 2.05, 0.72, 0, 2, 0.45, 0, 0.2, 1, 1, 0),
 };
 export const windowNames = Object.keys(WINDOWS);
 const windowIndex = Object.fromEntries(windowNames.map((k, i) => [k, i]));

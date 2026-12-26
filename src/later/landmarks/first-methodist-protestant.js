@@ -1,7 +1,9 @@
 // The Methodist Protestant church of 1890 on the southeast corner of Third and Pine. The
-// outline, the 40 feet to the eave and the two cross gables are those of the map of 1893. The
+// outline and the two cross gables are those of the map of 1893, which writes 40 feet to the eave. The
 // west front is read off a photograph taken from Second Street, the north side off one from
-// Denny Hill. The map has 125 feet for the tower. Measured by the width of the tower the
+// Denny Hill. The eaves and the ridge are measured in photograph CY, which shows them from
+// near: 9.6 and 20.8 m above the door. In CY, of 1903, the tower has lost its belfry, and the
+// crown sits lower on the shaft. The map has 125 feet for the tower. Measured by the width of the tower the
 // photograph has about 108 with the spire, and that is what stands here. The south side, the
 // back and the colours are guesses. z = 0 is the sill of the west door. Record frame: the
 // front looks west to Third, u runs south, v east.
@@ -12,7 +14,7 @@ import { door, opening, outline, porch } from "./church-parts.js";
 register("first-methodist-protestant", (kit, record) => {
   const paint = record.paint ?? "cream", trim = record.trim ?? "buff", t = "plain/" + trim, on = "clapboard/" + paint, roof = "roof/shingle";
   const wall = kit.facade({ on: "clapboard", paint, trim, bays: 0, corners: true, foot: "wall" });
-  const front = -14.9, end = 21.5, eave = 11, apex = 19.8;
+  const front = -14.9, end = 21.5, eave = 9.6, apex = 20.8;
   const nave = mass({ at: [0.1, (front + end) / 2], size: [16.4, end - front], high: eave, rise: apex - eave, roof: "gable", ridge: "in", skin: roof, trim, over: 0.45 });
   const cross = mass({ at: [0.3, 7.3], size: [18.3, 16.6], high: eave, rise: apex - eave - 0.15, roof: "gable", ridge: "across", skin: roof, trim, over: 0.45 });
   kit.body([nave, cross], { dress: () => wall });
@@ -73,17 +75,16 @@ register("first-methodist-protestant", (kit, record) => {
   porchway([0.1, front], 0, 5.4, 1.5, 2.9, 3.2, 2.5);
 
   // The tower on the corner of the two streets.
-  const l = -9, r = -3.6, f = -15.5, k = -10.1, box = [[l, f], [r, f], [r, k], [l, k]], c = [-6.3, -12.8], top = 23.1;
+  const l = -9, r = -3.6, f = -15.5, k = -10.1, box = [[l, f], [r, f], [r, k], [l, k]], c = [-6.3, -12.8], full = 23.9, low = 19.6, CUT = 1900;
   const shaft = kit.facade({ on: "clapboard", paint, trim, bays: 0, corners: true, foot: "stone" });
-  kit.walls(box, top, shaft);
-  for (let i = 0; i < 4; i++) {
-    const g = box[i], h = box[(i + 1) % 4], p = kit.onWall(g, h), w = 5.4;
-    for (const z of [-0.15, 5.35, 13.7, 17]) belt(g, h, z);
-    kit.fine(() => { for (let x = 0.45; x < 5.1; x += 0.45) kit.bar(p, x - 0.04, x + 0.04, 13.86, 17, 0.06, t); });
-    for (const x of [1.6, 3.8]) opening(kit, g, h, { x, y: 8, w: 0.26, h: 2.4, trim, ring: 0.07, bars: [1, 1], lit: 0.2, sill: false });
+  // By CY, of 1903, the belfry has been taken out and the crown sits 4.3 m lower. The year is a guess.
+  kit.walls(box, low, shaft);
+  kit.during(0, CUT, () => kit.walls(box, full - low, shaft, { from: low }));
+  const belfry = (g, h, p, wide) => {
+    const w = 5.4;
     // One wide belfry window on the west and east, a pair of round ones on the north and south.
-    const louvre = (x, wide, y, high) => kit.fine(() => { for (let z = y + 0.3; z < y + high; z += 0.36) kit.bar(p, x - wide / 2, x + wide / 2, z, z + 0.14, 0.08, t, { ends: false }); });
-    if (i % 2 === 0) {
+    const louvre = (x, span, y, high) => kit.fine(() => { for (let z = y + 0.3; z < y + high; z += 0.36) kit.bar(p, x - span / 2, x + span / 2, z, z + 0.14, 0.08, t, { ends: false }); });
+    if (wide) {
       opening(kit, g, h, { x: w / 2, y: 17.4, w: 2, h: 4.5, head: "pointed", trim, ring: 0.28, bars: [1, 1], lit: 0, sash: trim });
       louvre(w / 2, 2, 17.4, 2.7);
       kit.fine(() => {
@@ -94,24 +95,38 @@ register("first-methodist-protestant", (kit, record) => {
       opening(kit, g, h, { x, y: 17.4, w: 1.6, h: 3.9, head: "round", trim, ring: 0.24, bars: [1, 1], sides: 6, lit: 0 });
       louvre(x, 1.6, 17.4, 2.7);
     }
-    // The battlement on small corbels, pierced.
-    kit.fine(() => {
-      for (let x = 0.6; x < 4.9; x += 0.42) kit.bar(p, x - 0.1, x + 0.1, top - 0.45, top, 0.3, t);
-      kit.bar(p, 0.4, w - 0.4, top + 0.95, top + 1.12, 0.42, t);
-      for (let x = 0.8; x < 4.8; x += 0.64) { kit.beam(p(x - 0.26, top + 0.12, 0.38), p(x + 0.26, top + 0.9, 0.38), 0.08, 0.06, t, { ends: false }); kit.beam(p(x + 0.26, top + 0.12, 0.38), p(x - 0.26, top + 0.9, 0.38), 0.08, 0.06, t, { ends: false }); }
-    });
-    kit.bar(p, 0, w, top, top + 1.05, 0.34, on);
-    // Turrets on the corners, hung on cones, with caps.
-    const z = kit.onWall(g, h)(0, 0, 0).slice(0, 2), q = [z[0] + Math.sign(z[0] - c[0]) * 0.12, z[1] + Math.sign(z[1] - c[1]) * 0.12];
-    kit.lathe(q, [[0.08, top - 1.1], [0.52, top - 0.2], [0.52, top + 2.2], [0.7, top + 2.25], [0.03, top + 4.5]], { sides: 8, skin: on });
-    kit.fine(() => kit.lathe(q, [[0.72, top + 2.2], [0.6, top + 2.7], [0.02, top + 4.55]], { sides: 8, skin: roof }));
-    kit.finial(q, top + 4.4, 0.7, trim);
+  };
+  for (let i = 0; i < 4; i++) {
+    const g = box[i], h = box[(i + 1) % 4], p = kit.onWall(g, h), w = 5.4;
+    for (const z of [-0.15, 5.35, 13.7, 17]) belt(g, h, z);
+    kit.fine(() => { for (let x = 0.45; x < 5.1; x += 0.45) kit.bar(p, x - 0.04, x + 0.04, 13.86, 17, 0.06, t); });
+    for (const x of [1.6, 3.8]) opening(kit, g, h, { x, y: 8, w: 0.26, h: 2.4, trim, ring: 0.07, bars: [1, 1], lit: 0.2, sill: false });
+    kit.during(0, CUT, () => belfry(g, h, p, i % 2 === 0));
   }
+  const crown = (top) => {
+    for (let i = 0; i < 4; i++) {
+      const g = box[i], h = box[(i + 1) % 4], p = kit.onWall(g, h), w = 5.4;
+      // The battlement on small corbels, pierced.
+      kit.fine(() => {
+        for (let x = 0.6; x < 4.9; x += 0.42) kit.bar(p, x - 0.1, x + 0.1, top - 0.45, top, 0.3, t);
+        kit.bar(p, 0.4, w - 0.4, top + 0.95, top + 1.12, 0.42, t);
+        for (let x = 0.8; x < 4.8; x += 0.64) { kit.beam(p(x - 0.26, top + 0.12, 0.38), p(x + 0.26, top + 0.9, 0.38), 0.08, 0.06, t, { ends: false }); kit.beam(p(x + 0.26, top + 0.12, 0.38), p(x - 0.26, top + 0.9, 0.38), 0.08, 0.06, t, { ends: false }); }
+      });
+      kit.bar(p, 0, w, top, top + 1.05, 0.34, on);
+      // Turrets on the corners, hung on cones, with caps.
+      const z = kit.onWall(g, h)(0, 0, 0).slice(0, 2), q = [z[0] + Math.sign(z[0] - c[0]) * 0.12, z[1] + Math.sign(z[1] - c[1]) * 0.12];
+      kit.lathe(q, [[0.08, top - 1.1], [0.52, top - 0.2], [0.52, top + 2.2], [0.7, top + 2.25], [0.03, top + 4.5]], { sides: 8, skin: on });
+      kit.fine(() => kit.lathe(q, [[0.72, top + 2.2], [0.6, top + 2.7], [0.02, top + 4.55]], { sides: 8, skin: roof }));
+      kit.finial(q, top + 4.4, 0.7, trim);
+    }
+    const inner = [[l + 0.5, f + 0.5], [r - 0.5, f + 0.5], [r - 0.5, k - 0.5], [l + 0.5, k - 0.5]];
+    for (let i = 0; i < 4; i++) kit.plane([[...inner[i], top + 0.6], [...inner[(i + 1) % 4], top + 0.6], [...c, top + 8.6]], roof);
+    kit.flat(box, top + 0.6, "tarroof/tar");
+    kit.finial(c, top + 8.5, 1.1, trim);
+  };
+  kit.during(0, CUT, () => crown(full));
+  kit.during(CUT, 3000, () => crown(low));
   tracery(box[0], box[1], { x: 2.8, y: 1.4, w: 1.8, h: 2.4, lights: 3, hood: false });
-  const inner = [[l + 0.5, f + 0.5], [r - 0.5, f + 0.5], [r - 0.5, k - 0.5], [l + 0.5, k - 0.5]];
-  for (let i = 0; i < 4; i++) kit.plane([[...inner[i], top + 0.6], [...inner[(i + 1) % 4], top + 0.6], [...c, top + 8.6]], roof);
-  kit.flat(box, top + 0.6, "tarroof/tar");
-  kit.finial(c, top + 8.5, 1.1, trim);
   porchway([l, -12.8], 270, 3.6, 1.1, 2.7, 2.2, 2);
 
   // The turret on the right of the front.

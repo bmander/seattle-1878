@@ -1,4 +1,4 @@
-import { SUMMER as FIRST, LAST, day, events, month, when, within } from "./time.js";
+import { SUMMER as FIRST, LAST, MAPPED, day, events, month, when, within } from "./time.js";
 
 const SPAN = LAST - FIRST, MONTH = 1 / 12;
 // Above so many days a second nobody can read the months.
@@ -56,7 +56,7 @@ export function timeline({ photos, cameras = {}, position }) {
     slider.style.setProperty("--at", place(year));
     slider.setAttribute("aria-valuetext", at ? `${text}, ${at.name}` : text);
     date.firstChild.textContent = text;
-    date.lastChild.textContent = at ? at.name : "";
+    date.lastChild.textContent = at ? at.name : year > MAPPED ? "Mostly the town of 1893" : "";
     $("thisYear").textContent = whole;
     events.forEach((e, i) => buttons[i].toggleAttribute("aria-current", e === at));
   }
