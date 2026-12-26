@@ -21,7 +21,7 @@ function edge(y) {
 }
 // The cemetery that is now Denny Park and the wagon road to it, cut through the woods in 1864:
 // from, to and metres to each side. The road is that of data/glover/ground_town.json.
-const CUT = [[207, 1346.5, 247.4, 1320.6, 62], [-186.5, 1509.8, -129, 1484.7, 9], [-129, 1484.7, 193.3, 1278.6, 9]], CUT_ON = 1864;
+const CUT = [[190.5, 1331.6, 220.7, 1378.7, 56], [-186.5, 1509.8, -129, 1484.7, 9], [-129, 1484.7, 174.4, 1375.2, 9]], CUT_ON = 1864;
 export function opened(x, y) {
   const far = (x + 325 - edge(y)) / DEEP;
   let year = far < 0 ? 1853 : min(LAST_CUT, 1856 + SLOW * min(1, far) ** 0.8 + NORTH * clamp((y + 450) / 900));

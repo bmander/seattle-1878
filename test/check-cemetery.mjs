@@ -1,8 +1,9 @@
-// The Seattle Cemetery: one can walk there in 1878, its graves lie on the block of the map and
-// come year by year, and the houses and streets around stay off it.
+// The Seattle Cemetery: it lies where the register of 1884 draws it, its graves are in their lots
+// and come year by year, one can walk to them in 1878, and no later street or house stands there early.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { opened } from "../src/first/woods.js";
+import { gather, modelNames } from "../src/later/bundle.mjs";
 import { chanceFrom } from "../src/later/build.js";
 import { frame } from "../src/later/plan.js";
 import { inside } from "../src/outskirts.js";
@@ -10,42 +11,60 @@ import { span } from "../src/time.js";
 import { town1878 } from "./town1878.mjs";
 import "./kit/page.mjs";
 
-const { layout } = await import("../src/later/landmarks/cemetery.js");
+const { SIDE, fromDrive, layout, lotAt, lots } = await import("../src/later/landmarks/cemetery.js");
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
-const [record] = json("data/later/records/landmarks-cemeteries.json"), ground = json("data/later/ground/cleared.json");
-const ring = (id) => { const o = ground.find((r) => r.id === id).outline; return o.flatMap((x, i) => (i % 2 ? [] : [[x, o[i + 1]]])); };
-const block = ring("C-seattle-cemetery"), life = span(record), q = frame(record);
-assert.deepEqual(ring("C-denny-park"), block, "The park is the block of the cemetery");
-assert.deepEqual(span(ground.find((r) => r.id === "C-seattle-cemetery")), life, "The ground and the graves have the same years");
-assert.deepEqual(ground.find((r) => r.id === "C-seattle-cemetery").used, json("data/glover/ground_town.json").cleared.at(-1).flat(), "The part in use is the clearing of the walk");
-assert.equal(span(ground.find((r) => r.id === "C-denny-park"))[0], life[1], "The park begins when the graves are gone");
+const [record, shed] = json("data/later/records/landmarks-cemeteries.json"), ground = json("data/later/ground/cleared.json"), streets = json("data/later/ground/streets.json");
+const find = (id) => ground.find((r) => r.id === id), pairs = (o) => o.flatMap((x, i) => (i % 2 ? [] : [[x, o[i + 1]]]));
+const cemetery = pairs(find("C-seattle-cemetery").outline), park = pairs(find("C-denny-park").outline), life = span(record), q = frame(record);
+const place = (u, v) => [q.x + u * q.c - v * q.s, q.y + u * q.s + v * q.c], e = SIDE / 2;
 
-const { graves, fenced } = layout({ rand: chanceFrom(record.id), w: q.w, d: q.d, life }), place = (u, v) => [q.x + u * q.c - v * q.s, q.y + u * q.s + v * q.c];
-const by = (year) => graves.filter((g) => g.year <= year).length;
-assert(graves.length === 221 && by(life[0]) === 20 && by(1878.33) > 90 && by(1878.33) < 160 && by(life[1] - 0.5) === 221, `${by(1878.33)} graves in May 1878`);
-assert(graves.every(({ u, v }) => inside(...place(u, v), block) && inside(...place(u + 2.4, v), block)), "A grave outside the block");
+const kept = gather(undefined, modelNames?.()).records.filter((r) => r.district === "landmarks-cemeteries");
+assert.deepEqual(kept.map((r) => r.id), ["CM0001", "CM0002"], "A record is not drawn");
+
+// The measures of the register, and its south fence on the centre line of Depot Street.
+[[-e, -e], [e, -e], [e, e], [-e, e]].forEach((p, i) => assert(Math.hypot(place(...p)[0] - cemetery[i][0], place(...p)[1] - cemetery[i][1]) < 0.2, "The graves and the ground part"));
+assert(Math.abs(SIDE - 466.62 * 0.3048) < 0.02);
+const off = (r, [x, y]) => Math.min(...r.line.slice(1).map(([c, d], i) => { const [a, b] = r.line[i]; return Math.abs((c - a) * (y - b) - (d - b) * (x - a)) / Math.hypot(c - a, d - b); }));
+const depot = streets.find((r) => r.id === "R-depot-5");
+for (const p of cemetery.slice(0, 2)) assert(off(depot, p) < 2, `The south side is ${off(depot, p)} m from the middle of Depot Street`);
+assert.deepEqual(find("C-denny-park").used, json("data/glover/ground_town.json").cleared.at(-1).flat(), "The part in use is the clearing of the walk");
+for (const r of [find("C-seattle-cemetery"), shed]) assert.equal(span(r)[1], life[1], "All of it goes on one day");
+assert.equal(span(find("C-denny-park"))[0], life[1], "The park begins when the graves are gone");
+
+// The lots of the plat, by some of its numbers.
+for (const [n, east, north] of [[1, 1, 1], [14, -1, 1], [15, -1, 1], [98, -1, 1], [99, -1, -1], [126, -1, -1], [183, -1, -1], [196, 1, -1]]) {
+  const [u, v] = lotAt(n);
+  assert(Math.sign(u) === east && Math.sign(v) === north && (n > 97 && n < 100 ? Math.abs(v) < 8 : true), "Lot " + n);
+}
+assert.deepEqual(new Set(Array.from({ length: 196 }, (_, i) => lotAt(i + 1).join())).size, 196);
+const graves = layout({ rand: chanceFrom(record.id), life }), by = (year) => graves.filter((g) => g.year <= year).length;
+assert.equal(graves.length, Object.values(lots).reduce((sum, [a, b = 0]) => sum + a + b, 0));
+assert(graves.length === 209 && by(life[0]) === 20 && by(1878.33) > 90 && by(1878.33) < 150 && by(life[1] - 0.5) === 209, `${by(1878.33)} graves in May 1878`);
+for (const g of graves) {
+  const [u, v] = lotAt(g.lot);
+  assert(Math.abs(g.u + 1.2 - u) < 3.6 && Math.abs(g.v - v) < 3.6, "A grave outside lot " + g.lot);
+  assert(fromDrive(g.u + 1.2, g.v) > 2, "A grave in the drive at lot " + g.lot);
+}
 for (const [i, a] of graves.entries()) for (const b of graves.slice(i + 1)) assert(Math.abs(a.u - b.u) > 2.3 || Math.abs(a.v - b.v) > 0.8, "Two graves in one place");
-assert(fenced.length === 8);
 
-// From Fourth and Cedar to the end of the lane, past no grave.
-const { city, town } = town1878(), road = (name) => city.outskirts.roads.find((r) => r.name === name).points;
-const line = [...road("Road to the cemetery"), ...road("Cemetery lane").slice(1)];
-let [x, y] = line[0], metres = 0;
-for (const [a, b] of line.slice(1)) {
-  const far = Math.hypot(a - x, b - y);
-  assert(town.clear(x, y, a, b), `The way is closed between ${[x, y]} and ${[a, b]}`);
-  metres += far;
-  [x, y] = [a, b];
+// From Fourth and Cedar through the gate and around.
+const { city, town } = town1878(), road = (name) => city.outskirts.roads.filter((r) => r.name.startsWith(name)).map((r) => r.points);
+const [way] = road("Road to the cemetery"), lanes = road("Cemetery lane");
+assert.equal(lanes.length, 3);
+let metres = 0;
+for (const line of [way, ...lanes]) for (let i = 1; i < line.length; i++) {
+  assert(town.clear(...line[i - 1], ...line[i]), `The way is closed between ${line[i - 1]} and ${line[i]}`);
+  if (line === way) metres += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]);
 }
-for (const [a, b] of line.slice(1)) assert(opened(a, b) <= 1864.5, `Woods on the road at ${[a, b]}`);
-const lane = road("Cemetery lane");
-for (const { u, v } of graves) for (let i = 1; i < lane.length; i++) for (let t = 0; t <= 1; t += 0.05) {
-  const [p, r] = [lane[i - 1], lane[i]], [a, b] = place(u + 1.2, v);
-  assert(Math.hypot(p[0] + (r[0] - p[0]) * t - a, p[1] + (r[1] - p[1]) * t - b) > 2, "A grave in the lane");
+for (const [x, y] of [...way.slice(1), ...lanes.flat()]) assert(opened(x, y) <= 1864.5, `Woods on the road at ${[x, y]}`);
+for (const g of graves) if (g.lot !== 60) assert(opened(...place(g.u, g.v)) <= Math.max(1864.5, g.year), "Woods on a grave of lot " + g.lot);
+
+// While it lasts no street crosses it and no house stands on it. Then the park keeps the block.
+const crosses = (r, ring) => r.line?.slice(1).some(([c, d], i) => Array.from({ length: 51 }, (_, k) => k / 50).some((t) => inside(r.line[i][0] + (c - r.line[i][0]) * t, r.line[i][1] + (d - r.line[i][1]) * t, ring)));
+for (const r of streets) {
+  if (crosses(r, cemetery)) assert(span(r)[0] >= life[1], r.id + " runs through the graves");
+  assert(!crosses(r, park), r.id + " crosses the park");
 }
-// Of what was built later, no house and no street lies on the block, but for two small sheds of the maps.
-const on = json("data/later/records/lake-union.json").filter((r) => r.at && !r.x && inside(...r.at, block)).map((r) => r.id);
-assert.deepEqual(on, ["LU0781", "LU0782"]);
-for (const r of json("data/later/ground/streets.json")) for (let i = 1; i < r.line.length; i++) for (let t = 0; t <= 1; t += 0.02)
-  assert(!inside(r.line[i - 1][0] + (r.line[i][0] - r.line[i - 1][0]) * t, r.line[i - 1][1] + (r.line[i][1] - r.line[i - 1][1]) * t, block), r.id + " crosses the cemetery");
-console.log(`Verified ${graves.length} graves, ${by(1878.33)} of them in May 1878, and ${Math.round(metres)} m of road to them.`);
+const years = json("data/later/years.json");
+for (const r of json("data/later/records/lake-union.json")) if (r.at && !r.x && inside(...r.at, cemetery)) assert((years[r.id]?.[0] ?? span(r)[0]) >= life[1], r.id + " stands among the graves");
+console.log(`Verified ${graves.length} graves in ${Object.keys(lots).length} lots, ${by(1878.33)} of them in May 1878, and ${Math.round(metres)} m of road to them.`);
