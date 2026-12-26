@@ -16,8 +16,8 @@ const same = (one, other, what) => {
 };
 const files = readdirSync("public/coast").filter((f) => f.endsWith(".bin")).map((f) => "coast/" + f);
 await check("the town and the campus", () => {
-  // Both large ones, the gables, and tiles from all over the town.
-  const some = ["grounds.bin", "coast/base.bin", ...files.filter((f, i) => f.endsWith("_3.bin") || i % 25 === 3)];
+  // The campus, the gables, and tiles from all over the town. For the base see check-halves.mjs.
+  const some = ["grounds.bin", ...files.filter((f, i) => f !== "coast/base.bin" && (f.endsWith("_3.bin") || i % 25 === 3))];
   for (const file of some) {
     const [old, before] = meshes("public/" + file), [now, after] = meshes("dist/" + file);
     assert.equal(old.children.length, now.children.length, file);
@@ -36,8 +36,8 @@ await check("Beacon Hill", () => {
   assert.deepEqual(old.forest, now.forest);
 });
 await check("nothing is left as it was, and all is smaller", () => {
-  assert.deepEqual(readdirSync("dist/coast").sort(), readdirSync("public/coast").sort());
-  const sum = (from) => files.reduce((n, file) => n + statSync(from + file).size, 0);
+  assert.deepEqual(readdirSync("dist/coast").sort(), [...readdirSync("public/coast"), "gone.bin"].sort());
+  const sum = (from) => (from === "dist/" ? [...files, "coast/gone.bin"] : files).reduce((n, file) => n + statSync(from + file).size, 0);
   assert(sum("dist/") < 0.45 * sum("public/"), `${sum("dist/")} of ${sum("public/")} bytes`);
 });
 await check("corners far apart, far back and at the ends of their range", () => {

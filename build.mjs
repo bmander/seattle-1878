@@ -24,10 +24,12 @@ import { pack as packGround } from "./src/later/ground/bake.js";
 import { bakeFirst } from "./src/first/bake.js";
 import { gather, landmarks, modelNames, packed } from "./src/later/bundle.mjs";
 import { address } from "./src/bytes.js";
+import { cut, ownersOf } from "./src/halves.js";
+import { lives } from "./src/lives.js";
 import { pack as packMeshes, packHill } from "./src/repack.js";
-import { FIRST, MILLED } from "./src/years.js";
+import { FIRST, MILLED, REBUILT } from "./src/years.js";
 import { tilesFrom } from "./src/city.js";
-import { EXTRAS, FIRST_FILES, LATER_FILES, PICTURES, gablesOf, streetFile, streetsFrom, tileFile } from "./src/files.js";
+import { EXTRAS, FIRST_FILES, GONE_FILE, LATER_FILES, PICTURES, gablesOf, streetFile, streetsFrom, tileFile } from "./src/files.js";
 import { threshold } from "./src/places.js";
 import { FROM, SQUARE } from "./src/later/ground/plan.js";
 import { files as streetFiles } from "./src/later/ground/squares.mjs";
@@ -48,7 +50,7 @@ if (age(newest) > age(baked)) console.warn(`${newest} is newer than the baked to
 
 const dir = "dist/";
 mkdir(dir, { recursive: true });
-const readJSON = (file) => JSON.parse(read(file, "utf8"));
+const readJSON = (file) => JSON.parse(read(file, "utf8")), readJSONgz = (file) => JSON.parse(gunzipSync(read(file)));
 // Fill the /*NAME*/ slot of a study page with its data. The page then works
 // offline. Escaping "<" keeps the data from closing its script element.
 function page(source, name, slot, data) {
@@ -128,23 +130,40 @@ await build({ entryPoints: ["src/later/gallery.js"], bundle: true, minify: true,
 write(dir + "later.html", read("src/later.html", "utf8").replace("/*APP*/", () => versioned("gallery.js")));
 for (const folder of ["books", "sound", "coast", "survey", "distance"])
   cpSync("public/" + folder, dir + folder, { recursive: true });
-// The meshes of 1878 packed closer, see repack.js. Kept in build/ like the streets below.
+// The meshes of 1878 packed closer, see repack.js. The large one of the town goes into two files,
+// see halves.js, and the index gets the years of each tile, so that the page can leave out what
+// has nothing to show. Kept in build/ like the streets below.
 {
-  const meshes = ["grounds.bin", "distance/beacon.gz", ...readdirSync("public/coast").filter((f) => f.endsWith(".bin")).map((f) => "coast/" + f)], key = createHash("sha256").update(read("src/repack.js"));
+  const city = readJSONgz("public/coast/index.gz"), years = (lives.load(city), lives.uniforms.lives.value.image.data);
+  const meshes = ["grounds.bin", "distance/beacon.gz", ...readdirSync("public/coast").filter((f) => f.endsWith(".bin")).map((f) => "coast/" + f)], key = createHash("sha256").update(read("src/repack.js")).update(read("src/halves.js")).update(String(REBUILT)).update(years).update(read(baked));
   for (const file of meshes) key.update(file).update(read("public/" + file));
   const name = "build/meshes/" + key.digest("hex").slice(0, 10);
   if (!existsSync(name + "/ready")) {
     console.log("Packing the meshes of 1878…");
     for (const folder of ["coast", "distance"]) mkdir(`${name}/${folder}`, { recursive: true });
-    const shrink = promisify(gzip), one = async (file) => {
+    const shrink = promisify(gzip), keep = async (file, data) => write(`${name}/${file}`, await shrink(data, { level: 9 })), tileYears = {};
+    // Hundredths of a year are enough, and never too short.
+    const bound = (v, round) => Math.abs(v) < 1e4 ? round(100 * v) / 100 : null;
+    const one = async (file) => {
       const data = read("public/" + file), whole = new Uint8Array(data[0] === 31 ? gunzipSync(data) : data);
-      write(`${name}/${file}`, await shrink((file === "distance/beacon.gz" ? packHill : packMeshes)(whole), { level: 9 }));
+      if (file === "distance/beacon.gz") return keep(file, packHill(whole));
+      if (file === "coast/base.bin") return Promise.all(cut(whole, (owner) => years[2 * owner + 1] > REBUILT).map((half, i) => keep(i ? GONE_FILE : file, packMeshes(half))));
+      const tile = file.match(/^coast\/(.*_[12])\.bin$/)?.[1];
+      if (tile) {
+        const owners = new Set(JSON.parse(new TextDecoder().decode(whole.subarray(0, whole.indexOf(10)))).signOwners ?? []);
+        for (const { index, own } of ownersOf(whole)) for (const corner of index) owners.add(own[corner]);
+        const span = [bound(Math.min(...[...owners].map((o) => years[2 * o])), Math.floor), bound(Math.max(...[...owners].map((o) => years[2 * o + 1])), Math.ceil)];
+        if (span.some((v) => v !== null)) tileYears[tile] = span;
+      }
+      return keep(file, packMeshes(whole));
     };
     // Few at a time, for each is large when unpacked.
     for (let i = 0; i < meshes.length; i += 8) await Promise.all(meshes.slice(i, i + 8).map(one));
+    // The rest of the index stays as the bake wrote it.
+    await keep("coast/index.gz", gunzipSync(read(baked)).toString().trimEnd().replace(/\}$/, () => `,"tileYears":${JSON.stringify(tileYears)}}`));
     write(name + "/ready", "");
   }
-  for (const file of meshes) copy(`${name}/${file}`, dir + file);
+  for (const file of [...meshes, GONE_FILE, "coast/index.gz"]) copy(`${name}/${file}`, dir + file);
 }
 cpSync("data/later/fleet.json", dir + "later/fleet.json");
 // The street cars, and the tracks that their lines are strung from.
@@ -218,11 +237,12 @@ write(dir + "first/land.gz", first);
   write(dir + "opening/town.gz", bake(later.records, firstGround));
   const small = { bundle: true, minify: true, format: "iife", target: "es2022" };
   await build({ ...small, entryPoints: ["src/opening/stage.js"], outfile: dir + "opening.js" });
-  const town = JSON.parse(gunzipSync(read(baked))), { at: [x, y], look: [yaw] } = threshold;
+  const town = readJSONgz(dir + "coast/index.gz"), { at: [x, y], look: [yaw] } = threshold;
   const sent = [
     ...[...FIRST_FILES, gablesOf(town), ...PICTURES, ...EXTRAS].map((f) => [f, FIRST]),
+    [GONE_FILE, FIRST, 0, REBUILT],
     ...LATER_FILES.map((f) => [f, FROM]),
-    ...tilesFrom(town, { x, y, yaw }).map((id) => [tileFile(id), FIRST, 1]),
+    ...tilesFrom(town, { x, y, yaw }).map(({ id, from, until }) => [tileFile(id), Math.max(FIRST, from), 1, ...until < Infinity ? [until] : []]),
     ...streetsFrom(streets.squares, SQUARE, [x, y]).map((name) => [streetFile(name, streets.version), FROM, 1]),
   ].map(([file, ...when]) => [address(file), statSync(dir + file.split("?")[0]).size, ...when]);
   // Servers pack scripts on the way. The viewer counts with all that it cannot start without.
