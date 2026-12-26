@@ -133,6 +133,7 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 | `koch` | `[px, py]` middle of its foot on the view, `legend` its number there |
 | `trace` | `[1893, n]`, the row of the traced map it came from |
 | `about`, `why`, `sources`, `guessed` | words, as in data/houses/ |
+| `pictures` | `{url: caption}`, pictures elsewhere that the panel of the building links to |
 | `was` | ids of what stood there before, or of the 1878 site that it is an alteration of |
 
 What the 1893 map shows and Koch does not was, as a rule, built after he drew:

@@ -43,6 +43,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-beacon-panorama.json`: fences, trees, stumps, piles in the cove and the narrow trestle, read from
   photographs CG, CH and BX. Their paths are in `streets.json`.
 - `instreet.json`: shapes of `traced/1893.json` that lie in a street, and why.
+- `yards-stetson-post.json`: the yard of the Stetson and Post Block behind its wall, and the walk before its
+  shops. The bank before the houses is part of their model.
 
 `level` is given where the street of 1893 lies more than 0.6 m from the ground of the model.
 `step` sets how many metres apart the ground of a yard with spots, a bank or a street is drawn. It is

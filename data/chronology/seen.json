@@ -113,5 +113,9 @@
 "EB": {"there": ["LK0001", "LK0004"], "note": "The hotel at the right, the tower behind the car."},
 "EC": {"there": ["LK0001", "LK0002"], "note": "The two fronts up to their ends."},
 "ED": {"there": ["LK0001", "LK0004"], "note": "The corner bay at the left, the tip of the hotel in the middle."},
-"EE": {"there": ["LK0038"], "note": "The iron front at the corner and the wall of the Miles store."}
+"EE": {"there": ["LK0038"], "note": "The iron front at the corner and the wall of the Miles store."},
+"EF": {"there": ["CO0286"], "note": "The whole front from the north, with the last two bays behind a pole."},
+"EG": {"there": ["CO0286"], "note": "The south end, the front and one of the kitchens behind."},
+"EH": {"there": ["CO0286"], "note": "Two bays and the door between them."},
+"EI": {"there": ["CO0295"], "note": "The front and the south end above the shops."}
 }
