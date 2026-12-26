@@ -11,6 +11,7 @@ const titles = [
   ["archive.org/details/pioneerdaysonpug00denn", "Arthur Denny, Pioneer Days on Puget Sound, 1888"],
   ["archive.org/details/blazingwayortrue00denn", "Emily Inez Denny, Blazing the Way, 1909"],
   ["content.lib.washington.edu/aipnw/buerge2", "David Buerge, Chief Seattle and Chief Joseph: From Indians to Icons"],
+  ["pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block", "Paul Dorpat, The Stetson and Post Block, 2015"],
 ];
 export function sourceName(url) {
   const { hostname, pathname } = new URL(url), host = hostname.replace("www.", "");
