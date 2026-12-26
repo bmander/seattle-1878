@@ -2,14 +2,13 @@ import * as T from "three";
 import { carMaterial } from "../engines/carModel.js";
 import { clamp } from "../maths.js";
 import { shop } from "../machinery/workshop.js";
-import { BASE, CRANK, TURN, WHEEL } from "./bicycle.js";
+import { BASE, CRANK, HEAD, UP, WHEEL } from "./bicycle.js";
 // The Rudge Bicyclette, traced from the engraving in the Scientific American of June 25, 1887,
 // page 404, with the sizes that the catalogue of the same year gives. The engraving has it from
 // the right side, so what lies across it, such as the width of the bar, is ours. s runs forward
 // from the hub of the rear wheel, l to the left, z up from the street.
 const { atan2, cos, hypot, PI, sin } = Math;
 const both = [-1, 1], TYRE = 0.0111, BRACKET = [0.414, 0.27];
-const HEAD = [0.893, 0.79], UP = [0.815, 1.07]; // the lower and the upper end of the steering head
 const BIG = 0.073, SMALL = 0.0405; // eighteen and ten teeth of an inch, for a gear of 54
 
 function wheel(b, s, side) {
@@ -146,14 +145,15 @@ export function bicycleModel(scene) {
   return {
     group,
     // x and y are where the rear wheel stands, rear and front the ground under the wheels,
-    // and lean is to the left. gone are the metres since the last time.
-    put({ x, y, yaw, rear, front, lean = 0, turn = 0, gone = 0, spoon = 0 }) {
+    // and lean is to the left. gone are the metres since the last time, and crank is the turn of
+    // the pedals.
+    put({ x, y, yaw, rear, front, lean = 0, turn = 0, gone = 0, spoon = 0, crank: at = 0 }) {
       rolled += gone;
       group.position.set(x, rear, -y);
       group.rotation.set(-lean, yaw, atan2(front - rear, BASE));
       steer.quaternion.setFromAxisAngle(axis, turn);
       for (const w of wheels) w.rotation.z = -rolled / WHEEL;
-      crank.rotation.z = -(rolled / TURN) * 2 * PI;
+      crank.rotation.z = -at;
       for (const p of pedals) p.rotation.z = -crank.rotation.z;
       const down = 0.011 * clamp(spoon);
       brake.position.set(axis.x * -down, axis.y * -down, 0);

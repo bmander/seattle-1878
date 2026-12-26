@@ -117,3 +117,37 @@
     animation: none;
   }
 }
+/* The hand that rides the bicycle: where the bar is straight and the feet are idle. */
+#barGrip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+#barGrip::before,
+#barGrip::after {
+  content: "";
+  position: absolute;
+  background: #fff7;
+}
+#barGrip::before {
+  left: -70px;
+  top: -0.5px;
+  width: 140px;
+  height: 1px;
+}
+#barGrip::after {
+  left: -0.5px;
+  top: -150px;
+  width: 1px;
+  height: 300px;
+}
+#barGrip i {
+  position: absolute;
+  left: -13px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+}
