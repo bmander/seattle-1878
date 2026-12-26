@@ -27,7 +27,7 @@ export function bicycleModel(scene, kind = bicycleOf("safety")) {
   inFork(drawn.fork);
   const brake = drawn.brake && inFork(drawn.brake);
   const wheels = [[put(drawn.wheels[0]), rearRadius], [inFork(drawn.wheels[1]), frontRadius]];
-  const crank = drawn.cranks && (drawn.onFork ? inFork : put)(drawn.cranks);
+  const crank = drawn.cranks && (kind.drives === "front" ? inFork : put)(drawn.cranks);
   const pedals = crank ? both.map((e) => { const mesh = put(drawn.pedal(e), crank); mesh.position.set(e * long, 0, 0); return mesh; }) : [];
   let rolled = 0;
   return {

@@ -1,5 +1,5 @@
 import { shop } from "../machinery/workshop.js";
-import { both, cartWheel, chain, cog, saddle, wireWheel } from "./bicycleParts.js";
+import { both, cartWheel, chain, cog, pedal, saddle, shoe, wireWheel } from "./bicycleParts.js";
 import { bicycleOf } from "./bicycles.js";
 // The machines before and after the Rudge. None is traced from one drawing: each has the build of
 // its kind and the sizes in bicycles.js. s runs forward from the hub of the rear wheel, l to the
@@ -18,17 +18,6 @@ function cranks([s, z], long, l) {
   for (const e of both) b.rod("bright", [s, e * (l - 0.03), z], [s, e * (l + 0.012), z], 0.013, 0.013, 12).turned("bright", [s, e * l, z], [s + e * long, e * (l + 0.004), z], [[0, 0.018], [0.1, 0.0115], [0.9, 0.0095], [1, 0.015]], 10, 1);
   return b;
 }
-const pedal = (l0, paint, r) => (e) => {
-  const b = shop([0, 0, 0]), l = (x) => e * (l0 + x);
-  b.rod("bright", [0, l(-0.01), 0], [0, l(0.1), 0], 0.0065, 0.0065, 8);
-  // A spool of wood or brass at first, and later two bars of rubber.
-  if (r) b.turned(paint, [0, l(0.006), 0], [0, l(0.096), 0], [[0, r * 1.25], [0.12, r], [0.5, r * 0.85], [0.88, r], [1, r * 1.25]], 14, 1);
-  else {
-    for (const x of [0.004, 0.084]) b.block("bright", [-0.042, 0.042], [l(x), l(x + 0.004)], [-0.012, 0.012], 0.001);
-    for (const s of both) b.rod(paint, [s * 0.034, l(0.004), 0], [s * 0.034, l(0.088), 0], 0.0105, 0.0105, 8);
-  }
-  return b;
-};
 // A bar that comes back to the hands, with its grips. at is the head, out half of its width.
 function bar(b, [s, z], back, out, { rise = 0.02, paint = "bright", grip = "mane", r = 0.0115 } = {}) {
   for (const e of both) {
@@ -98,7 +87,7 @@ function velocipede() {
   bar(k, [up[0] - 0.004, up[1] + 0.012], 0.17, 0.3, { rise: 0.012, paint: "iron", grip: "walnut", r: 0.0125 });
   return {
     frame: f, fork: k, wheels: [cartWheel(shop([0, 0, R]), 0, R, { wood: "wine" }), cartWheel(shop([base, 0, F]), base, F, { wood: "wine", spokes: 14 })],
-    cranks: cranks([base, F], crank, 0.105), onFork: true, pedal: pedal(0.115, "brass", 0.02),
+    cranks: cranks([base, F], crank, 0.105), pedal: pedal(0.115, "brass", 0.02),
   };
 }
 
@@ -127,12 +116,11 @@ function ordinary() {
   // The spoon and its lever, before the head.
   const s = shop([head[0], 0, head[1]]);
   s.pipe("bright", [[up[0] + 0.03, 0, up[1] - 0.02], [head[0] + 0.05, 0, head[1] + 0.03], [head[0] + 0.07, 0, head[1] - 0.005]], 0.006, { bend: 0.02, n: 7 });
-  const rows = Array.from({ length: 8 }, (_, i) => { const a = 1.56 - i * 0.022, r = F + 0.013; return Array.from({ length: 5 }, (_, j) => { const u = j / 2 - 1; return [base + r * cos(a), -0.015 * u, F + r * sin(a) - 0.005 * u * u]; }); });
-  s.surface("bright", rows).surface("bright", rows.map((row) => [...row].reverse()));
+  shoe(s, base, F, { from: 1.56, step: 0.022, gap: 0.013, wide: 0.015, sag: 0.005 });
   s.pipe("bright", [[up[0] + 0.03, 0, up[1] - 0.02], [up[0] + 0.028, -0.12, up[1] - 0.026], [up[0] - 0.01, -0.3, up[1] - 0.04]], 0.005, { bend: 0.04, n: 7 });
   return {
     frame: f, fork: k, brake: s, wheels: [wireWheel(shop([0, 0, R]), 0, R, { tyre, spokes: 18 }), wireWheel(shop([base, 0, F]), base, F, { tyre, spokes: 56 })],
-    cranks: cranks([base, F], crank, 0.088), onFork: true, pedal: pedal(0.098, "rubber"),
+    cranks: cranks([base, F], crank, 0.088), pedal: pedal(0.098, "rubber"),
   };
 }
 
@@ -161,14 +149,13 @@ function pneumatic() {
     // Rests for the feet, on the fork.
     k.rod("bright", [head[0] + 0.05, e * 0.055, 0.55], [head[0] + 0.05, e * 0.115, 0.55], 0.0075, 0.0075, 8);
   }
-  bar(k, [up[0] - 0.004, up[1] + 0.09], 0.2, 0.3, { rise: 0.03, grip: "mane" });
+  bar(k, [up[0] - 0.004, up[1] + 0.09], 0.2, 0.3, { rise: 0.03 });
   k.rod("bright", [up[0], 0, up[1]], [up[0] - 0.004, 0, up[1] + 0.095], 0.0115, 0.0115, 12);
   const s = shop([head[0], 0, head[1]]);
   s.pipe("bright", [[up[0] + 0.03, 0, up[1] + 0.075], [up[0] + 0.045, 0, up[1] - 0.03], [head[0] + 0.045, 0, head[1] + 0.09]], 0.0055, { bend: 0.03, n: 7 });
   s.pipe("bright", [[up[0] + 0.03, 0, up[1] + 0.075], [up[0] + 0.012, -0.13, up[1] + 0.085], [up[0] - 0.09, -0.262, up[1] + 0.082]], 0.005, { bend: 0.05, n: 7 });
   s.pipe("bright", [[head[0] + 0.045, 0, head[1] + 0.09], [head[0] + 0.052, 0, head[1] + 0.055]], 0.007, { bend: 0, n: 7 });
-  const rows = Array.from({ length: 8 }, (_, i) => { const a = 1.95 - i * 0.045, q = r + 0.014; return Array.from({ length: 5 }, (_, j) => { const u = j / 2 - 1; return [base + q * cos(a), -0.02 * u, r + q * sin(a) - 0.006 * u * u]; }); });
-  s.surface("bright", rows).surface("bright", rows.map((row) => [...row].reverse()));
+  shoe(s, base, r, { from: 1.95, step: 0.045, gap: 0.014, wide: 0.02, sag: 0.006 });
   const drive = cranks([bracket[0], bracket[2]], crank, 0.082);
   cog(drive, bracket[0], bracket[2], big, 19);
   const tyre = { tyre: 0.0215, spokes: 36, rubber: "ashes", rim: "bright" }, rear = wireWheel(shop([0, 0, r]), 0, r, tyre);

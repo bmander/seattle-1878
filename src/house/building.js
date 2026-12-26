@@ -118,17 +118,18 @@ export function building(driver, mill) {
   }
 
   // --- What the paper offers. ---
+  const open = () => when.now >= job.dates.ordered && when.now < job.dates.until;
   function go() {
-    if (!(when.now >= job.dates.ordered && when.now < job.dates.until) && when.set(job.latest) === false) return;
+    if (!open() && when.set(job.latest) === false) return;
     const a = site.turn, [s, l] = [-9.5, -0.6];
     api.stand([site.at[0] + s * cos(a) - l * sin(a), site.at[1] + s * sin(a) + l * cos(a)], a);
     api.changed();
   }
   function act(what) {
-    // Not on a journey for which somebody bars the way.
-    const { latest, dates } = job, to = what === "rise" ? latest : what.startsWith("day-") ? decimal(what.slice(4))
-      : what === "finish" || ["send", "house"].includes(what) && !(when.now >= dates.ordered && when.now < dates.until) ? latest : when.now;
-    if (when.barred(to)) return;
+    // A day of the order book, or the first of a trip through all of them.
+    const on = what === "rise" ? days.empty : what.startsWith("day-") ? decimal(what.slice(4)) : null;
+    // Nothing is done for a journey on which somebody bars the way.
+    if (when.barred(on ?? (what === "finish" || ["send", "house"].includes(what) && !open() ? job.latest : when.now))) return;
     if (what === "drive") {
       wagon.begin();
       return mill.keep();
@@ -146,12 +147,11 @@ export function building(driver, mill) {
     if (what === "crew") mine = false;
     if (what === "anew") { wagon.give(); mine = hurry = false; model?.clear(); }
     if (what === "house" || what === "finish") go();
-    // To the lot on a day of the order book, or on a trip through all of the days.
-    if (what === "rise" || what.startsWith("day-")) {
+    if (on !== null) {
       wagon.give();
       go();
       if (what === "rise") days.rise();
-      else when.set(decimal(what.slice(4)));
+      else when.set(on);
     }
     if (what === "send") say(`${bill.data.name}: the wagons are loading at the wharf.`, 6);
     mill.keep();

@@ -1,8 +1,6 @@
 // The bicycle at Second and Cherry: one for every year, what each of them can do, what it leans
 // against, and that nobody takes it to another day.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
 import * as T from "three";
 import "./kit/page.mjs";
 import { surface, unpackFirst } from "../src/first/surface.js";
@@ -15,8 +13,10 @@ import { FIR, inRuin, leaning, leansOn, rack, RUIN, ruinModel } from "../src/tel
 import { FIRE, FIRST, LAST, SUMMER, when } from "../src/time.js";
 import { check, finish, log, near } from "./kit/check.mjs";
 import { angle } from "../src/telegraph/barGrip.js";
-import { cyclist } from "./kit/cyclist.mjs";
+import { cyclist, follower } from "./kit/cyclist.mjs";
+import { read } from "./kit/files.mjs";
 import { laterTown } from "./kit/later.mjs";
+import { visit, nodes } from "./kit/messenger.mjs";
 
 // Every quarter of a year, and both sides of each change.
 const years = [];
@@ -27,22 +27,14 @@ years.sort((a, b) => a - b);
 await check("a machine for every year", () => {
   assert.deepEqual([1851.6, 1866, 1869.5, 1880, 1888, 1889.6, 1893].map((y) => bicycleAt(y).id), ["draisine", "draisine", "velocipede", "ordinary", "safety", "safety", "pneumatic"]);
   for (const kind of bicycles) {
-    assert(kind.machine > 12 && kind.machine < 33, `${kind.id} weighs ${kind.machine}`);
+    const weight = kind.balance.mass - kind.boy.m;
+    assert(weight > 12 && weight < 33, `${kind.id} weighs ${weight}`);
     assert(kind.tilt > 0 && kind.tilt < 0.4 && kind.leans > 0.05 && kind.leans < 0.2, `${kind.id}: the head and the lean at a wall`);
   }
 });
 await check("each of them can be ridden", () => {
-  const dt = 1 / 30, late = 0.45;
   for (const kind of bicycles) for (const help of [0.35, 1]) for (let seed = 1; seed < 4; seed++) {
-    const b = new Bicycle(kind), g = new Guide(b), seen = [];
-    let hand = 0;
-    b.gone = seed * 137;
-    b.begin(0, 0);
-    for (let t = 0; t < 16 && !b.over; t += dt) {
-      seen.push(g.look(dt, { hand, help, bend: (t > 6 && t < 9) - (t > 12 && t < 14) }));
-      hand += ((seen[Math.max(0, seen.length - 1 - Math.round(late / dt))] ?? 0) - hand) * (1 - Math.exp(-dt / 0.08));
-      for (let i = 0; i < 2; i++) b.step(dt / 2, { push: Math.max(-1, Math.min(1, (3.5 - b.v) * 0.8)), bar: g.bar(hand, help) });
-    }
+    const { b } = follower({ kind, help, seed, pace: 3.5, seconds: 16, bend: (t) => (t > 6 && t < 9) - (t > 12 && t < 14) });
     assert(!b.over && b.gone > seed * 137 + 30, `${kind.id} with help ${help} fell at ${b.time.toFixed(1)} s`);
   }
 });
@@ -65,34 +57,30 @@ await check("only the high wheel throws one over the bar", () => {
   }
 });
 
-const corner = (scene, kind, year) => {
-  const model = bicycleModel(scene, kind), { at: [x, y], yaw, tilt } = rack(year, kind);
-  model.put({ x, y, yaw, rear: 0, front: 0, lean: tilt, turn: 0.12 });
-  return { model, box: new T.Box3().setFromObject(model.group, true) };
-};
 await check("each has its size, and touches what it leans against", () => {
-  const scene = new T.Scene();
+  const scene = new T.Scene(), models = new Map(), size = (model) => new T.Box3().setFromObject(model.group, true);
   for (const kind of bicycles) {
     const model = bicycleModel(scene, kind), { base, wheels: [rear, front] } = kind;
     model.put({ x: 0, y: 0, yaw: 0, rear: 0, front: 0 });
-    const { min, max } = new T.Box3().setFromObject(model.group, true);
+    const { min, max } = size(model);
     let corners = 0;
     model.group.traverse((q) => { corners += q.geometry?.attributes.position.count ?? 0; });
     log(`${kind.id}: ${corners / 3} triangles, ${(max.x - min.x).toFixed(2)} by ${(max.z - min.z).toFixed(2)} by ${max.y.toFixed(2)} m`);
     assert(corners / 3 < 22000 && Math.abs(min.y) < 0.01, `${kind.id} stands on the ground`);
     near(max.x - min.x, base + rear.r + front.r, 0.12, `${kind.id}: its length`);
-    model.dispose();
+    models.set(kind, model);
   }
-  assert.equal(scene.children.length, 0);
   for (const year of years) {
-    const { model, box } = corner(scene, bicycleAt(year), year), { x } = leansOn(year);
-    near(box.min.x, x, 0.015, `${year}: the grip at the ${leansOn(year).id}`);
-    model.dispose();
+    const kind = bicycleAt(year), { at: [x, y], yaw, tilt } = rack(year, kind), wall = leansOn(year), model = models.get(kind);
+    model.put({ x, y, yaw, rear: 0, front: 0, lean: tilt, turn: 0.12 });
+    near(size(model).min.x, wall.x, 0.015, `${year}: the grip at the ${wall.id}`);
   }
+  for (const model of models.values()) model.dispose();
+  assert.equal(scene.children.length, 0);
 });
 
 const beside = ({ at, outline }) => { const p = at ?? outline; return p && Math.hypot(p[0] + 236, p[1] + 519) < 60; };
-const { records, streets, later } = await laterTown(when, beside), first = unpackFirst(new Uint8Array(gunzipSync(readFileSync("dist/first/land.gz")))), world = surface(first).extend(later.extend(streets), { top: () => null, blocked: () => false });
+const { records, streets, later } = await laterTown(when, beside), first = unpackFirst(read("dist/first/land.gz")), world = surface(first).extend(later.extend(streets), { top: () => null, blocked: () => false });
 await check("there is something to lean it against in every year", () => {
   const record = (id) => records.find((q) => q.id === id), [house, block] = ["LB0038", "LB0002"].map(record), ends = Object.fromEntries(leaning.map((q) => [q.id, q.until]));
   // The fir, and no other tree close to it. A tree of the bake is x, y, the ground, its height, and its last year.
@@ -131,24 +119,11 @@ await check("the wreck of the fire", () => {
   assert(inRuin(1889.7, wall.x - 0.3, wall.y) && !inRuin(1889.7, wall.x + 0.5, wall.y) && !inRuin(1887, wall.x - 0.3, wall.y) && !inRuin(1892, wall.x - 0.3, wall.y));
 });
 
-// The page around it, with whatever is asked of it.
-const nodes = {}, make = () => {
-  const q = { hidden: true, textContent: "", style: {}, children: [], dataset: {}, classList: { toggle() {}, add() {}, remove() {} }, append(...c) { q.children.push(...c); }, replaceChildren(...c) { q.children = c; }, setAttribute() {}, blur() {}, click() {}, closest: () => null };
-  return q;
-};
-Object.assign(globalThis, { innerWidth: 1000, innerHeight: 1000, addEventListener() {}, HTMLElement: class {} });
-Object.assign(document, { createElement: make, getElementById: (id) => (nodes[id] ??= make()), querySelector: (s) => (s === "main" ? (nodes.main ??= make()) : null) });
-nodes.errand = Object.assign(make(), { children: [make(), make(), make()] });
-nodes.barGrip = Object.assign(make(), { children: [make(), make(), make()] });
 await check("it is always at the corner, and no journey takes it along", async () => {
-  const { messenger } = await import("../src/telegraph/messenger.js");
-  const pose = { x: -228, y: -517, z: 0, yaw: 0, pitch: 0, photo: null }, ground = { height: () => 0, valid: () => true, clear: () => true }, viewer = { scene: new T.Scene(), terrain: {} };
+  const pose = { x: -228, y: -517, z: 0, yaw: 0, pitch: 0, photo: null };
   when.set(1853);
-  const place = messenger({ viewer, canvas: { style: {}, addEventListener() {} }, terrain: () => ground, pose, reducedMotion: { matches: false }, stock: pockets(() => null), api: { invalidate() {}, changed() {}, still() {}, fly() {}, zoom() {}, spot() {}, rotate() {} } });
-  let now = 0;
-  const run = (seconds = 1) => { for (let t = 0; t < seconds; t += 1 / 30) place.step(1 / 30, (now += 33.4)); };
-  const offered = () => (nodes.aboard?.hidden === false ? nodes.aboard.children[0].textContent : ""), press = () => { nodes.aboard.onclick(); run(); };
-  const key = (k) => place.key({ key: k, target: {}, preventDefault() {} }, true), there = () => [place.bike.x, place.bike.y], ruins = () => viewer.scene.children.filter((q) => q.name === "Ruin" && q.visible).length;
+  const { place, viewer, run, offered, press, key } = await visit({ pose, world: { height: () => 0, valid: () => true, clear: () => true }, stock: pockets(() => null) });
+  const there = () => [place.bike.x, place.bike.y], ruins = () => viewer.scene.children.filter((q) => q.name === "Ruin" && q.visible).length;
   const names = {};
   for (const year of [1851.7, 1868, 1872, 1883, 1887.4, 1889.7, 1890.5, 1892.5]) {
     assert.notEqual(when.set(year), false);

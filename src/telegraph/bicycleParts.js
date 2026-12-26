@@ -1,5 +1,6 @@
-// What the bicycles of bicycleShapes.js have in common. s runs forward from the hub of the rear
+// What the bicycles of bicycles.js have in common. s runs forward from the hub of the rear
 // wheel, l to the left, z up from the street.
+import { shop } from "../machinery/workshop.js";
 const { atan2, cos, hypot, PI, sin } = Math;
 export const both = [-1, 1];
 
@@ -22,14 +23,15 @@ export function cartWheel(b, s, r, { spokes = 12, wood = "ash", wide = 0.019 } =
   for (let i = 0; i < spokes; i++) { const a = ((i + 0.5) * 2 * PI) / spokes, on = (q, l = 0) => [s + q * cos(a), l, r + q * sin(a)]; b.rod(wood, on(0.04), on(r - 0.04), 0.0125, 0.0095, 8, 0); }
   return b;
 }
-// A toothed wheel for the chain, on the right side.
-export function cog(b, s, z, r, teeth, l = -0.062) {
+const l = -0.062; // of the chain, on the right side
+// A toothed wheel for it.
+export function cog(b, s, z, r, teeth) {
   b.ring("steel", [s, l, z], [0, 1, 0], r - 0.004, 0.0042, 28, 5);
   for (let i = 0; i < teeth; i++) { const a = (i * 2 * PI) / teeth; b.rod("steel", [s + (r - 0.004) * cos(a), l, z + (r - 0.004) * sin(a)], [s + (r + 0.005) * cos(a), l, z + (r + 0.005) * sin(a)], 0.004, 0.0022, 4); }
   for (let i = 0; i < 5; i++) { const a = (i * 2 * PI) / 5; b.rod("steel", [s, l, z], [s + (r - 0.004) * cos(a), l, z + (r - 0.004) * sin(a)], 0.006, 0.0045, 5, 0); }
 }
 // The chain between two of them. Its links are an inch, wide and narrow by turns.
-export function chain(b, [s0, z0, r0], [s1, z1, r1], n, l = -0.062) {
+export function chain(b, [s0, z0, r0], [s1, z1, r1], n) {
   const lean = atan2(z1 - z0, s1 - s0);
   for (const e of both) {
     const from = [s0 - e * r0 * sin(lean), z0 + e * r0 * cos(lean)], to = [s1 - e * r1 * sin(lean), z1 + e * r1 * cos(lean)];
@@ -62,4 +64,21 @@ export function saddle(b) {
   b.block("bright", [0.262, 0.302], [-0.04, 0.04], [0.892, 0.91], 0.004);
   b.turned("leather", [0.105, -0.075, 0.925], [0.105, 0.075, 0.925], [[0, 0.02], [0.04, 0.036], [0.96, 0.036], [1, 0.02]], 16, 1);
   for (const l of [-0.035, 0.035]) b.ring("black", [0.105, l, 0.925], [0, 1, 0], 0.036, 0.003, 18, 5);
+}
+// The pedal of one side, from l0 on: a spool of wood or brass at first, and later two bars of rubber.
+export const pedal = (l0, paint, r) => (e) => {
+  const b = shop([0, 0, 0]), l = (x) => e * (l0 + x);
+  b.rod("bright", [0, l(-0.01), 0], [0, l(0.1), 0], 0.0065, 0.0065, 8);
+  if (r) b.turned(paint, [0, l(0.006), 0], [0, l(0.096), 0], [[0, r * 1.25], [0.12, r], [0.5, r * 0.85], [0.88, r], [1, r * 1.25]], 14, 1);
+  else {
+    for (const x of [0.004, 0.084]) b.block("bright", [-0.042, 0.042], [l(x), l(x + 0.004)], [-0.012, 0.012], 0.001);
+    for (const s of both) b.rod(paint, [s * 0.034, l(0.004), 0], [s * 0.034, l(0.088), 0], 0.0105, 0.0105, 8);
+  }
+  return b;
+};
+// The spoon of a brake, over the top of a tyre: from an angle on, so many radians for a step, gap
+// over the tyre, wide to each side, and lower at its edges by sag.
+export function shoe(b, s, r, { from, step, gap, wide, sag }) {
+  const rows = Array.from({ length: 8 }, (_, i) => { const a = from - i * step, q = r + gap; return Array.from({ length: 5 }, (_, j) => { const u = j / 2 - 1; return [s + q * cos(a), -wide * u, r + q * sin(a) - sag * u * u]; }); });
+  b.surface("bright", rows).surface("bright", rows.map((row) => [...row].reverse()));
 }

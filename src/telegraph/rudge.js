@@ -1,5 +1,5 @@
 import { shop } from "../machinery/workshop.js";
-import { both, chain, cog, guard, saddle, wireWheel } from "./bicycleParts.js";
+import { both, chain, cog, guard, pedal, saddle, wireWheel } from "./bicycleParts.js";
 import { bicycleOf } from "./bicycles.js";
 // The Rudge Bicyclette, traced from the engraving in the Scientific American of June 25, 1887,
 // page 404, with the sizes that the catalogue of the same year gives. The engraving has it from
@@ -69,17 +69,8 @@ function cranks() {
   for (const e of both) b.rod("bright", [s, e * 0.05, z], [s, e * 0.085, z], 0.012, 0.012, 12).turned("bright", [s, e * 0.08, z], [s + e * CRANK, e * 0.084, z], [[0, 0.015], [0.1, 0.0105], [0.9, 0.0085], [1, 0.013]], 10, 1);
   return b;
 }
-function pedal(e) {
-  const b = shop([0, 0, 0]), l = (x) => e * (0.092 + x);
-  b.rod("bright", [0, l(-0.01), 0], [0, l(0.092), 0], 0.0065, 0.0065, 8);
-  for (const x of [0.004, 0.084]) b.block("bright", [-0.042, 0.042], [l(x), l(x + 0.004)], [-0.012, 0.012], 0.001);
-  for (const s of both) b.rod("rubber", [s * 0.034, l(0.004), 0], [s * 0.034, l(0.088), 0], 0.0105, 0.0105, 8);
-  return b;
-}
-
-
 export function rudge() {
   const rear = wireWheel(shop([0, 0, WHEEL]), 0, WHEEL), front = wireWheel(shop([BASE, 0, WHEEL]), BASE, WHEEL);
   cog(rear, 0, WHEEL, SMALL, 10);
-  return { frame: frame(), fork: fork(), brake: spoon(), wheels: [rear, front], cranks: cranks(), pedal };
+  return { frame: frame(), fork: fork(), brake: spoon(), wheels: [rear, front], cranks: cranks(), pedal: pedal(0.092, "rubber") };
 }

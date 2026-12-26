@@ -19,8 +19,9 @@ import { COUNTER, early, FROM, PAY, stands, UNTIL } from "../src/telegraph/teleg
 import { dayOf, when } from "../src/time.js";
 import { check, finish, log, near } from "./kit/check.mjs";
 import { Guide, needed } from "../src/telegraph/guide.js";
-import { cyclist } from "./kit/cyclist.mjs";
+import { cyclist, follower } from "./kit/cyclist.mjs";
 import { laterTown } from "./kit/later.mjs";
+import { make, nodes, page, visit } from "./kit/messenger.mjs";
 
 const drawer = (kept = {}) => ({ kept, getItem: (k) => kept[k] ?? null, setItem(k, v) { kept[k] = v; } });
 
@@ -96,7 +97,7 @@ const ride = (o, seconds, v = 0) => {
 };
 await check("the bicycle does what one of 1887 did", () => {
   near(2 * WHEEL, 30 * 0.0254, 1e-9, "Wheels of thirty inches");
-  assert(safety.machine > 20 && safety.machine < 25 && safety.rider < 60);
+  assert(balance.mass - safety.boy.m > 20 && balance.mass - safety.boy.m < 25 && safety.boy.m < 60);
   const mph = 2.23694, easy = ride({ push: ease }, 60).v * mph, hard = ride({ push: 1 }, 30).v * mph;
   log(`easy ${easy.toFixed(1)} mph, hard ${hard.toFixed(1)} mph, steepest ${(steepest(safety) * 100).toFixed(1)}%, at most ${torque(safety).toFixed(0)} N m`);
   assert(easy > 9 && easy < 13 && hard > 14 && hard < 19);
@@ -213,20 +214,7 @@ await check("a person can ride it", () => {
   assert(lost.over);
 });
 await check("whoever follows the dot stays up, late as they are", () => {
-  // A hand that is late, slow and shaky, and goes only a share of the way or too far.
-  const follow = ({ help, late = 0.45, share = 1, bends = true, seed }) => {
-    const b = new Bicycle(), g = new Guide(b), seen = [], dt = 1 / 30;
-    let hand = 0, yaw = 0, t = 0;
-    b.gone = seed * 137;
-    b.begin(0, 0);
-    for (; t < 20 && !b.over; t += dt) {
-      seen.push(g.look(dt, { hand, help, bend: bends ? (t > 6 && t < 9) - (t > 13 && t < 16) : 0 }));
-      const shake = 1 + 0.2 * Math.sin(t * 5 + seed) * Math.sin(t * 1.7);
-      hand += (share * shake * seen[Math.max(0, seen.length - 1 - Math.round(late / dt))] - hand) * (1 - Math.exp(-dt / 0.08));
-      for (let i = 0; i < 2; i++) { b.step(dt / 2, { push: Math.max(-1, Math.min(1, (4 - b.v) * 0.8)), bar: g.bar(hand, help) }); if (t < 11) yaw += (b.rate * dt) / 2; }
-    }
-    return { up: !b.over, yaw, late: g.late };
-  };
+  const follow = ({ bends = true, ...o }) => { const { b, yaw, late } = follower({ ...o, bend: (t) => (bends ? (t > 6 && t < 9) - (t > 13 && t < 16) : 0) }); return { up: !b.over, yaw, late }; };
   const rides = (o) => [1, 2, 3, 4, 5, 6].map((seed) => follow({ ...o, seed })), up = (o) => rides(o).filter((r) => r.up).length;
   assert.equal(up({ help: 0.35 }), 6);
   assert.equal(up({ help: 0.35, share: 1.3 }) + up({ help: 0.35, share: 0.7, late: 0.3 }), 12, "Too much, or not enough");
@@ -272,16 +260,6 @@ await check("from the bare bar to a hand that only says where to go", () => {
   for (const slope of [0.05, -0.08]) near(go(1, 0, { slope }).at(13.5), 3, 0.8, `Pace at ${slope}`);
   assert.deepEqual([needed(0), needed(0.35), needed(0.6), needed(1)], [1, 1, 0, 0]);
 });
-// The page around the hand, with whatever is asked of it.
-const nodes = {}, page = {}, make = () => {
-  const q = { hidden: true, textContent: "", style: {}, children: [], dataset: {}, classList: { toggle() {}, add() {}, remove() {} }, append(...c) { q.children.push(...c); }, replaceChildren(...c) { q.children = c; }, setAttribute() {}, setPointerCapture() {}, blur() {}, click() {}, closest: () => null };
-  return q;
-};
-Object.assign(globalThis, { innerWidth: 1000, innerHeight: 1000, addEventListener(type, f) { (page[type] ??= []).push(f); } });
-nodes.errand = make();
-nodes.errand.children = [make(), make(), make()];
-const main = make();
-Object.assign(document, { getElementById: (id) => (nodes[id] ??= make()), querySelector: (s) => (s === "main" ? main : null) });
 // A cross with its middle at 500, 450, and a pointer over it.
 function pointer() {
   const ears = {}, canvas = { style: {}, addEventListener(type, f) { (ears[type] ??= []).push(f); }, setPointerCapture() {} };
@@ -441,18 +419,10 @@ await check("every door can be reached on foot from the office", () => {
   clock.now = 1887.4;
 });
 await check("an errand through the streets, with a bicycle", async () => {
-  document.createElement = make;
-  globalThis.HTMLElement = class {};
   const hand = pointer(), { canvas } = hand;
-  const { messenger } = await import("../src/telegraph/messenger.js");
   when.set(1887.4);
   const [x0, y0] = outside(...COUNTER.at), pose = { x: x0, y: y0, z: -43.2, yaw: Math.PI, pitch: 0, photo: null }, world = exchangeFloors(pose).extend(later.extend(streets));
-  const viewer = { scene: new T.Scene(), terrain: {} }, stock = pockets(() => drawer());
-  const place = messenger({ viewer, canvas, terrain: () => world, pose, reducedMotion: { matches: false }, stock, api: { invalidate() {}, changed() {}, still() {}, fly() {}, zoom() {}, spot() {}, rotate(yaw, pitch) { Object.assign(pose, { yaw, pitch }); } } });
-  let now = 0;
-  const run = (seconds, dt = 1 / 30) => { for (let t = 0; t < seconds; t += dt) place.step(dt, (now += dt * 1000)); };
-  const offered = () => (nodes.aboard?.hidden === false ? nodes.aboard.children[0].textContent : ""), press = () => { nodes.aboard.onclick(); run(1); };
-  const key = (k, down) => place.key({ key: k, target: {}, preventDefault() {} }, down);
+  const stock = pockets(() => drawer()), { place, viewer, run, offered, press, key } = await visit({ pose, world, stock, canvas });
   run(0.3);
   assert.equal(offered(), "Ask for a telegram");
   press();

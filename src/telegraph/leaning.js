@@ -2,6 +2,7 @@ import { carMaterial } from "../engines/carModel.js";
 import { randomSeries } from "../evening.js";
 import { house, HOUSE } from "../exchange/exchangePlan.js";
 import { outside } from "../exchange/exchangeFloors.js";
+import { holds } from "../machinery/floors.js";
 import { shop } from "../machinery/workshop.js";
 const { abs, asin, atan2, cos, floor, hypot, max, min, PI, sin } = Math;
 // Where a bicycle leans at the southwest corner of Second and Cherry, whatever stands there: a fir
@@ -9,8 +10,9 @@ const { abs, asin, atan2, cos, floor, hypot, max, min, PI, sin } = Math;
 // the Bailey Block. Every one of them is to the west of the bicycle, which faces north.
 //
 // x is the face against which it leans, y the place of its grip, and until the year in which the
-// thing goes. out is how far from the face the wheels stand at the least. The fir is in data/first/ground.json, the fence in the bake of 1878, and the houses
-// are LB0038 and LB0002 of the later town. test/check-telegraph.mjs asks them all.
+// thing goes. out is how far from the face the wheels stand at the least. The fir is in
+// data/first/ground.json, the fence in the bake of 1878, and the houses are LB0038 and LB0002 of
+// the later town. test/check-bicycles.mjs asks them all.
 const [WALL] = outside(house.s[1], 0);
 export const FIR = { at: [-231.72, -517.7], until: 1866.98 };
 export const leaning = [
@@ -64,6 +66,7 @@ export function ruinModel(scene) {
   const mesh = b.mesh(carMaterial(), "Ruin");
   // To the north, with the west to the left of it.
   mesh.rotation.y = PI / 2;
+  mesh.visible = false; // until it has its place
   scene.add(mesh);
   return {
     mesh,
@@ -78,7 +81,7 @@ export function ruinModel(scene) {
   };
 }
 // Whether something fills the ground at a place, so that nobody walks through it.
-export function inRuin(year, x, y, room = 0.12) {
+export function inRuin(year, x, y) {
   const at = leansOn(year), s = y - at.y, l = at.x - x;
-  return at.id === "ruin" && s > RUIN.s[0] - room && s < RUIN.s[1] + room && l > RUIN.l[0] - room && l < RUIN.l[1] + room;
+  return at.id === "ruin" && holds([...RUIN.s, ...RUIN.l], s, l, 0.12);
 }

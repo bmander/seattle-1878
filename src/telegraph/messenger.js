@@ -5,8 +5,9 @@ import { gaugeRow, make, panelRows, partOf } from "../machinery/hands.js";
 import { byKey, clearPanel, crew, folding, keyboard, offers, push as slide, tool } from "../machinery/post.js";
 import { lookRound } from "../machinery/seat.js";
 import { shop } from "../machinery/workshop.js";
-import { clamp, wrap } from "../maths.js";
-import { END, START } from "../exchange/exchangePlan.js";
+import { holds } from "../machinery/floors.js";
+import { clamp, mix, smooth, wrap } from "../maths.js";
+import { stands as roomStands } from "../exchange/exchangePlan.js";
 import { dayOf, when } from "../time.js";
 import { workplaces } from "../workplaces.js";
 import { barGrip } from "./barGrip.js";
@@ -69,7 +70,7 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
   const nose = (b = bike, d = kind.base) => [b.x + d * cos(b.yaw), b.y + d * sin(b.yaw)];
   const off = (x, y) => hypot(pose.x - x, pose.y - y);
   const toBike = () => min(off(bike.x, bike.y), off(...nose()));
-  const indoors = () => when.now >= START && when.now < END && distance(pose.x, pose.y, pose.z) === 0;
+  const inRoom = (x, y, z) => roomStands(when.now) && distance(x, y, z) === 0, indoors = () => inRoom(pose.x, pose.y, pose.z);
   const atCounter = () => { const [x, y] = outside(...COUNTER.at); return indoors() && off(x, y) < COUNTER.reach; };
   const atDoor = () => work.due(pose.x, pose.y, when.now, DOOR);
 
@@ -110,7 +111,6 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
   // corner: then it is the one of that day.
   function follow() {
     const to = dayOf(when.goal);
-    if (to === day && when.travels === travels) return;
     if (to !== day && (when.travels !== travels || waits)) home();
     day = to;
     travels = when.travels;
@@ -121,8 +121,6 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
     if (hold === "riding" || pose.photo) return;
     const [u, v] = nose();
     if (!terrain().valid(bike.x, bike.y) || !terrain().valid(u, v)) return say("There is no room to get on here. Take it out into the street.");
-    waits = false;
-    up = 0;
     api.still();
     machine.reset();
     held.clear();
@@ -396,7 +394,6 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
     Object.assign(bike, { lean: 0, turn: 0 });
     machine.stand(ground(bike.x, bike.y), ground(...nose()));
     show();
-    up = 0;
     seat(0, true);
     grip.offer();
     api.changed();
@@ -434,7 +431,7 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
     next.x = bike.x + way * cos(next.yaw);
     next.y = bike.y + way * sin(next.yaw);
     const [p, q] = nose(next), lost = !town.valid(bike.x, bike.y) || !town.valid(u, v), pace = abs(machine.v);
-    const ahead = town.height(p, q), under = town.height(next.x, next.y), fits = Number.isFinite(ahead) && Number.isFinite(under) && !(when.now >= START && when.now < END && distance(p, q, ahead) === 0);
+    const ahead = town.height(p, q), under = town.height(next.x, next.y), fits = Number.isFinite(ahead) && Number.isFinite(under) && !inRoom(p, q, ahead);
     // A new date or a wagon can come over it. Then it may go out again.
     const free = fits && (lost || town.valid(p, q) && town.valid(next.x, next.y));
     // Whoever is high enough in the air clears the edge.
@@ -468,7 +465,7 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
     // On a high wheel the saddle is out of reach of whoever has a foot on the street.
     const rises = kind.stood && !machine.foot ? 1 : 0;
     up = first ? rises : up + clamp(rises - up, -2 * dt, 2 * dt);
-    const EYE = kind.eye.map((k, i) => { const from = kind.stood?.[i] ?? k, t = up * up * (3 - 2 * up); return from + (k - from) * t; });
+    const EYE = mix(kind.stood ?? kind.eye, kind.eye, smooth(0, 1, up));
     const { rear, front } = machine, under = rear.z + ((front.z - rear.z) * EYE[0]) / kind.base;
     z = first || abs(under - z) > 1 ? under : z + (under - z) * (1 - Math.exp(-dt * 16));
     jolt *= Math.exp(-dt * 9);
@@ -478,7 +475,7 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
 
   // Whoever walks does not walk through it.
   const { vehicles } = viewer.terrain;
-  const fills = (x, y, room = 0.2) => { const s = (x - bike.x) * cos(bike.yaw) + (y - bike.y) * sin(bike.yaw), l = (y - bike.y) * cos(bike.yaw) - (x - bike.x) * sin(bike.yaw); const [rear, front] = kind.wheels; return s > -rear.r - room && s < kind.base + front.r + room && abs(l) < 0.1 + room; };
+  const fills = (x, y, room = 0.2) => { const s = (x - bike.x) * cos(bike.yaw) + (y - bike.y) * sin(bike.yaw), l = (y - bike.y) * cos(bike.yaw) - (x - bike.x) * sin(bike.yaw); const [rear, front] = kind.wheels; return holds([-rear.r, kind.base + front.r, -0.1, 0.1], s, l, room); };
   viewer.terrain.vehicles = (x, y) => vehicles?.(x, y) || inRuin(when.now, x, y) && !inRuin(when.now, pose.x, pose.y) || hold === "none" && !bike.lies && !!model?.group.visible && fills(x, y) && !fills(pose.x, pose.y);
 
   // The next envelope on the counter, in the light of the room.
@@ -491,7 +488,7 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
   }
 
   return {
-    bike, work, mount, lead, park, leave, key, home,
+    bike, work, mount, lead, park, leave, key,
     get kind() { return kind; },
     get machine() { return machine; },
     get guide() { return guide; },
@@ -522,7 +519,7 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
     },
     step(dt, now) {
       if (!pose.photo) follow();
-      const its = stands(when.now), near = hold !== "none" || toBike() < SEEN;
+      const near = hold !== "none" || toBike() < SEEN;
       moving = false;
       // Nothing of it is in a photograph, and nothing between the years.
       if (pose.photo || when.now !== when.goal) {
@@ -544,9 +541,10 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
       if (model && model.group.visible !== near) { model.group.visible = near; moved = true; }
       const wall = leansOn(when.now), wreck = wall.id === "ruin" && off(wall.x, wall.y) < SEEN;
       if (wreck) ruin ??= ruinModel(viewer.scene);
+      const comes = wreck && !ruin.mesh.visible;
       if (ruin && ruin.mesh.visible !== wreck) { ruin.mesh.visible = wreck; moved = true; }
-      if (wreck && ruin.put(wall, ground(wall.x + 0.6, wall.y))) moved = true;
-      const lies = its && !work.telegram && !work.receipt && distance(pose.x, pose.y, pose.z) < 25;
+      if (wreck && (comes || now >= tick) && ruin.put(wall, ground(wall.x + 0.6, wall.y))) moved = true;
+      const lies = stands(when.now) && !work.telegram && !work.receipt && distance(pose.x, pose.y, pose.z) < 25;
       const room = workplaces.get("exchange")?.model;
       if (lies && room?.ready) letter ??= envelope(room);
       if (letter && letter.visible !== lies) { letter.visible = lies; moved = true; }
@@ -558,7 +556,7 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
         const alone = hold === "loose", n = max(1, ceil(max(dt / 0.02, (abs(machine.v) * dt) / 0.12)));
         for (let i = 0; i < n && !down && !bike.lies; i++) way += drive(dt / n) || 0;
         gone += way;
-        const state = [bike.x, bike.y, bike.yaw, bike.lean, bike.turn, machine.spoon, machine.rear.z, machine.front.z, jolt > 1e-4, level.toFixed(3), kind.stood && up % 1 ? clock : 0, kind.stood && machine.foot].join();
+        const state = [bike.x, bike.y, bike.yaw, bike.lean, bike.turn, machine.spoon, machine.rear.z, machine.front.z, jolt > 1e-4, level.toFixed(3), up % 1 ? clock : 0, kind.stood && machine.foot].join();
         moving = !!way || !!machine.pivot || alone;
         if (alone) { show(way); moved = true; } else if (state !== was || jolt > 1e-4 || held.size) { was = state; show(way); seat(dt); moved = true; }
       } else if (hold === "riding") {

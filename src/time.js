@@ -90,6 +90,13 @@ let now = WALK, goal = WALK, light = EVENING, hour = hourOf(dayOf(WALK), EVENING
 let trip = { days: dusk(WALK), speed: 0 }, moves = 0, travels = 0, held = -Infinity;
 export const still = () => !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const first = dayOf(SUMMER), last = dayOf(LAST);
+const bars = (day) => day !== dayOf(goal) && !!keeper?.(day);
+// Sets out for a day. The answer is false if somebody bars the way.
+function leaves(day) {
+  if (bars(day)) return false;
+  if (day !== dayOf(goal)) travels++;
+  return true;
+}
 function tell(year) {
   if (year === now) return;
   now = year;
@@ -132,10 +139,7 @@ export const when = {
   // somebody bars the way.
   set(year, { animate = false, passes = false } = {}) {
     if (!known(year)) return;
-    if (!passes && dayOf(within(year)) !== dayOf(goal)) {
-      if (this.barred(year)) return false;
-      travels++;
-    }
+    if (!passes && !leaves(dayOf(within(year)))) return false;
     moves++;
     glide = null;
     goal = Math.round(within(year) * 1e4) / 1e4;
@@ -147,11 +151,8 @@ export const when = {
   // Goes to a time like that of at: the whole part is the day, the rest its hour.
   to(at, { animate = false } = {}) {
     if (!known(at)) return;
-    const from = this.at, day = Math.floor(Math.max(first, Math.min(last, at)));
-    if (day !== dayOf(goal)) {
-      if (this.bars(day)) return false;
-      travels++;
-    }
+    if (!leaves(Math.floor(Math.max(first, Math.min(last, at))))) return false;
+    const from = this.at;
     moves++;
     glide = null;
     if (!animate || still() || now !== goal || at === from) return turn(at);
@@ -159,10 +160,9 @@ export const when = {
   },
   // One who can keep the date where it is: keep(day) gets the day that somebody wants to go to, as
   // that of dayOf, says why it may not be, and answers whether that is so. The hours of a day are free, and so is
-  // the time that passes. Whoever is about to go to a date and a place asks barred() before.
+  // the time that passes. Whoever goes to a date and a place looks at the answer of set(), or asks barred() before.
   guard(keep) { keeper = keep; },
-  bars: (day) => !!keeper?.(day),
-  barred: (year) => !!keeper?.(dayOf(within(year))),
+  barred: (year) => bars(dayOf(within(year))),
   // The still evening of the date.
   rest() {
     light = EVENING;

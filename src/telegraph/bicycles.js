@@ -14,7 +14,7 @@ function made(q) {
   const { base, head, up, gear, wheels: [rear, front] } = q, tilt = atan2(head[0] - up[0], up[1] - head[1]);
   const sizes = { base, tilt, trail: head[0] + tan(tilt) * head[1] - base, fork: q.fork, rear, front };
   const balance = whipple({ ...sizes, body: join(q.boy, q.frame) }), alone = whipple({ ...sizes, body: q.frame }); // with the rider, and without
-  return { ...q, tilt, balance, alone, rider: q.boy.m, machine: balance.mass - q.boy.m, turn: q.turn ?? PI * gear * inch };
+  return { ...q, title: q.name[0].toUpperCase() + q.name.slice(1), feet: q.afoot ? "Stride" : "Pedals", tilt, balance, alone, turn: q.turn ?? PI * gear * inch };
 }
 
 // turn is the way for one turn of the pedals in metres. gear says the same in inches, as the
@@ -23,12 +23,13 @@ function made(q) {
 // and spoon what the brake gives, in N. rolls and grip are shares of the weight. drives and
 // brakes name the wheel. eye is that of the rider, ahead of the rear hub and over the street,
 // and stood the same with the feet down, where that is another. leans is
-// its angle at a wall, and rest the end of the left grip, which touches it: ahead, up, and to the left.
-// name is what one takes, and title heads the panel. feet and brake are the words for the controls.
+// its angle at a wall, and rest the end of the left grip, which touches it: ahead, up, and to the
+// left. name is what one takes, and brake the words for that lever. afoot is for one without
+// pedals, and gentle the most of the brake that guide.js dares to give.
 export const bicycles = [
   // Baron Drais rode the first in 1817, and Denis Johnson made them in London in 1819.
   {
-    id: "draisine", from: -Infinity, name: "hobby horse", title: "Hobby horse", feet: "Stride", afoot: true,
+    id: "draisine", from: -Infinity, name: "hobby horse", afoot: true,
     brake: "A cord pulls a block of wood against the rear tyre",
     base: 1.15, head: [1.1, 0.72], up: [1.06, 0.98], wheels: [wheel(0.343, 4), wheel(0.343, 4)],
     boy: { m: 55, x: 0.52, z: -1.0, xx: 4.2, zz: 1.6, xz: 0.3 }, frame: { m: 12, x: 0.55, z: -0.62, xx: 0.5, zz: 1.6, xz: 0 }, fork: { m: 3, x: 1.1, z: -0.62, xx: 0.15, zz: 0.05, xz: 0 },
@@ -37,7 +38,7 @@ export const bicycles = [
   },
   // Pickering of New York sold it in the winter of 1868 to 1869, when all the East rode.
   {
-    id: "velocipede", from: 1869.1, name: "velocipede", title: "Velocipede", feet: "Pedals",
+    id: "velocipede", from: 1869.1, name: "velocipede",
     brake: "The bar twists and draws a cord, which presses a shoe on the rear tyre",
     base: 1.1, head: [0.955, 0.96], up: [0.91, 1.16], crank: 5.5 * inch, gear: 36, wheels: [wheel(16 * inch, 6), wheel(18 * inch, 7)],
     boy: { m: 55, x: 0.44, z: -1.14, xx: 4.5, zz: 1.7, xz: 0.4 }, frame: { m: 14, x: 0.45, z: -0.66, xx: 0.6, zz: 1.3, xz: 0 }, fork: { m: 5, x: 1.0, z: -0.84, xx: 0.3, zz: 0.08, xz: 0 },
@@ -46,7 +47,7 @@ export const bicycles = [
   },
   // The first bicycle in the Territory came to Seattle on 14 November 1879.
   {
-    id: "ordinary", from: 1879.87, name: "high wheel", title: "High wheel", feet: "Pedals", gentle: 0.4,
+    id: "ordinary", from: 1879.87, name: "high wheel", gentle: 0.4,
     brake: "The lever at the right hand presses a spoon on the front tyre. With the feet as well it throws the rider over the bar",
     base: 0.8, head: [0.755, 1.37], up: [0.747, 1.5], crank: 5.5 * inch, gear: 52, wheels: [wheel(9 * inch, 1.6), wheel(26 * inch, 7)],
     boy: { m: 55, x: 0.53, z: -1.58, xx: 4.6, zz: 1.7, xz: 0.3 }, frame: { m: 7, x: 0.3, z: -0.85, xx: 0.7, zz: 0.4, xz: 0.3 }, fork: { m: 5, x: 0.78, z: -1.05, xx: 0.5, zz: 0.06, xz: 0 },
@@ -58,7 +59,7 @@ export const bicycles = [
   // cranks of up to six inches, the spoon brake, and that the pedals turn with the wheel. base,
   // head and up are those of the engraving there.
   {
-    id: "safety", from: 1887, name: "bicycle", title: "Bicycle", feet: "Pedals",
+    id: "safety", from: 1887, name: "bicycle",
     brake: "The lever at the right hand presses a spoon on the front tyre",
     base: 1.03, head: [0.893, 0.79], up: [0.815, 1.07], crank: 6 * inch, gear: 54,
     wheels: [{ r: 15 * inch, m: 3.6, xx: 0.2, yy: 0.38 }, { r: 15 * inch, m: 3.2, xx: 0.18, yy: 0.35 }],
@@ -68,7 +69,7 @@ export const bicycles = [
   },
   // Two years after Dunlop's tyre came to America everybody made this one.
   {
-    id: "pneumatic", from: 1892, name: "bicycle", title: "Bicycle", feet: "Pedals",
+    id: "pneumatic", from: 1892, name: "bicycle",
     brake: "The lever at the right hand presses a spoon on the front tyre",
     base: 1.12, head: [0.965, 0.66], up: [0.88, 0.93], crank: 6.5 * inch, gear: 60, wheels: [wheel(14 * inch, 2.4), wheel(14 * inch, 2)],
     boy: { m: 55, x: 0.33, z: -1.12, xx: 4.5, zz: 1.7, xz: 0.6 }, frame: { m: 11, x: 0.42, z: -0.58, xx: 0.7, zz: 0.9, xz: 0 }, fork: { m: 2.6, x: 0.95, z: -0.78, xx: 0.14, zz: 0.05, xz: 0 },

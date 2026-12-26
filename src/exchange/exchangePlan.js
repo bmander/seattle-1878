@@ -16,6 +16,7 @@ export const SITE = { origin: [-236.8, -519.3], angle: 0, record: "LB0038" };
 export const FLOOR = -43.2;
 export const HOUSE = [1879.83, 1889.43]; // the life of the house, as in its record LB0038
 export const START = 1883.18, END = 1888.2, OPENED = 1883.5; // 7 March 1883. OPENED is the date of ?station=
+export const stands = (year) => year >= START && year < END;
 export const house = { s: [-5.8, 5.8], l: [-5.5, 5.5], wall: 0.15, first: 3.8, eave: 6.9 };
 export const room = { s: [-1.55, 5.65], l: [-0.75, 5.35], high: 3.45 };
 // Openings in the outer walls: the middle, the width, the sill and the head.

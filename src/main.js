@@ -180,10 +180,9 @@ function walkAgain(year) {
 function goBefore(site, asked = when.now) {
   const all = allTown(), row = all.byId(site.id);
   if (!row) return;
-  const year = during(row, asked), barred = !pose.photo && when.barred(year);
+  const year = during(row, asked);
   walkAgain();
-  if (barred) return;
-  when.set(year);
+  if (when.set(year) === false) return;
   const roads = [...city.roads.map(([a, b]) => [a, b]), ...(later?.ground.plan.ways ?? [])
     .filter((w) => w.record.kind === "street" && w.start <= year && year < w.end).map((w) => w.record.line)];
   const good = (x, y) => terrain.valid(x, y) && Number.isFinite(terrain.height(x, y));
@@ -206,10 +205,8 @@ function openMap(more = {}) {
     visit(key, year) { walkAgain(year); visit(key); },
     go: goBefore,
     step(at, yaw, year) {
-      const barred = !pose.photo && when.barred(year);
       walkAgain();
-      if (barred) return;
-      when.set(year);
+      if (when.set(year) === false) return;
       const [x, y] = terrain.valid(...at) ? at : footing?.(terrain, ...at) ?? at;
       if (!Number.isFinite(terrain.height(x, y))) return;
       stand({ at: [x, y], look: [yaw ?? pose.yaw, 0] });
@@ -309,7 +306,7 @@ function restoreView(first) {
   // A link with a date may lead into a house that was not there when it began.
   if (!Number.isFinite(terrain.height(view.x, view.y)) || (year === WALK && !terrain.valid(view.x, view.y))) return;
   // Then the address says again where one is.
-  if (!first && !pose.photo && when.barred(year)) return queueView();
+  if (when.barred(year)) return queueView();
   walkAgain();
   if (Math.hypot(pose.x-view.x, pose.y-view.y) > .001) position(view.x, view.y);
   rotate(view.yaw, view.pitch);
