@@ -60,6 +60,8 @@ function pair(geometry, skin, blind, town, far) {
   far.add(there);
   // Sorted by the date when it comes into view. pick() wants the faces of a building together.
   const index = geometry.index.array.slice(), sort = faces(geometry, Infinity, index), { now } = skin.uniforms;
+  // Until update() says where it is drawn, for a square may come before the walk knows its walls.
+  here.visible = there.visible = false;
   for (const m of [here, there]) m.userData.cull = (view) => showing(m, view.intersectsBox(geometry.boundingBox)) && sort(Math.fround(now.value));
   return {
     geometry, index,
