@@ -11,7 +11,7 @@ export const addresses = [
   { id: "denny", to: "Arthur A. Denny", of: "At home", street: "Front and Union", record: "S260", at: [-302, 151], signs: "Somebody of the house signs for it." },
   { id: "schwabacher", to: "Schwabacher Bros. & Co.", of: "General merchandise", street: "Southwest corner of Commercial and Mill", record: "LK0008", at: [-385, -603], signs: "A clerk of the store signs for it." },
   { id: "new-england", to: "Feigh & Miller", of: "The New England Hotel", street: "Northwest corner of Commercial and Main", record: "VK0001", at: [-461, -725], signs: "The desk of the hotel signs for it." },
-  { id: "horton", to: "Dexter Horton", of: "At home", street: "Northeast corner of Third and Seneca", record: "S371", at: [-98, -19], signs: "Somebody of the house signs for it." },
+  { id: "horton", to: "Dexter Horton", of: "At home", street: "Northeast corner of Third and Seneca", record: "S371", at: [-105.5, -18], signs: "Somebody of the house signs for it." },
   { id: "merchants", to: "Angus Mackintosh", of: "Merchants’ National Bank", street: "631 Front Street", record: "LK0014", at: [-326, -490], signs: "A clerk of the bank signs for it." },
   { id: "colman", to: "James M. Colman", of: "At home", street: "Southeast corner of Fourth and Columbia", record: "FH0265", at: [1, -444], signs: "Somebody of the house signs for it." },
   { id: "horton-bank", to: "Dexter Horton & Co.", of: "Bankers", street: "Northwest corner of Commercial and Washington", record: "S138", at: [-405, -650], signs: "A clerk of the bank signs for it." },
