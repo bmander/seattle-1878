@@ -71,6 +71,7 @@ The foot of Denny Hill was cut back at Sixth. The sheet of 1888 prints 110 feet 
 - 1908 Eighth is on the map of 1893, but BG shows its lot bare.
 - The open dark frame north-east of Ninth and Stewart (DE0864) was not measured, and the model there does not look like it.
 - The heights read for four other records (DE0144, DE0147, DE0148 and DE0379) and for DE0435 do not fit or could not be read. They are as they were.
+- The planing mill at Fifth and Olive (DE0522) stands too high. Photograph CT looks past the place and shows no roof there. Neither BG nor BD gives its height, so it is as it was.
 - The planks that lean on the shed behind the fence, and a wood pile beside it, are not built.
 - Many small houses beyond Seventh have the right place and height, but porches and wings that come from the map and not from the picture.
 - East of x = 520 and south of y = 520 other photographs lead. Nothing was changed there.
