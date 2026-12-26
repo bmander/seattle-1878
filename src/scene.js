@@ -1,5 +1,5 @@
 import { walkFov } from "./viewHash.js";
-import { places } from "./repack.js";
+import { places, unfolded } from "./repack.js";
 import { photoLens, travel } from "./survey/photoGeometry.js";
 import { roadStrips } from "./roads.js";
 import { streetField } from "./streetField.js";
@@ -60,7 +60,8 @@ export function decode(bytes, meta, scene, material, runs = {}) {
     let index = 0;
     for (let i = 0; i < k; i++) {
       const j = offset + i;
-      index += bytes[j] | (bytes[j + k] << 8) | (bytes[j + 2 * k] << 16) | (bytes[j + 3 * k] << 24);
+      const step = bytes[j] | (bytes[j + k] << 8) | (bytes[j + 2 * k] << 16) | (bytes[j + 3 * k] << 24);
+      index += packed ? unfolded(step) : step;
       idx[i] = index;
     }
     offset += k * 4;

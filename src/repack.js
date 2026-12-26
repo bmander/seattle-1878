@@ -17,7 +17,7 @@ const joined = (head, parts) => {
 };
 // A difference of 16 bits, with its sign in the lowest one. It goes round, so nothing is too far.
 const folded = (d) => ((d << 1) ^ ((d << 16) >> 31)) & 65535;
-const unfolded = (u) => (u >>> 1) ^ -(u & 1);
+export const unfolded = (u) => (u >>> 1) ^ -(u & 1);
 
 export function pack(bytes) {
   const head = headOf(bytes), out = [];
@@ -38,8 +38,13 @@ export function pack(bytes) {
       places[(2 * j + 1) * m + k] = u >> 8;
       last = v;
     }
-    const rest = 4 * n + 4 * indices + (owners ? 2 * n : 0);
-    out.push(back, places, bytes.subarray(at + 6 * n, at + 6 * n + rest));
+    const rest = 4 * n + 4 * indices + (owners ? 2 * n : 0), tail = bytes.slice(at + 6 * n, at + 6 * n + rest);
+    // The steps of the triangles with their sign in the lowest bit.
+    for (let i = 4 * n, end = i + indices; i < end; i++) {
+      const d = tail[i] | (tail[i + indices] << 8) | (tail[i + 2 * indices] << 16) | (tail[i + 3 * indices] << 24), u = (d << 1) ^ (d >> 31);
+      for (let k = 0; k < 4; k++) tail[i + k * indices] = u >>> (8 * k);
+    }
+    out.push(back, places, tail);
     at += 6 * n + rest;
     return { ...part, fresh: m };
   });
