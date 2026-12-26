@@ -6,10 +6,10 @@ import { hearths } from "../smoke.js";
 import * as T from "three";
 import { facade, packYear, unseen } from "./facade.js";
 import { drawGlyphs } from "./glyphs.js";
-import { CELL, NEAR, arraysOf, cellsOf, floors, keyOf, squares, surveying } from "./town.js";
+import { CELL, NEAR, arraysOf, celling, floors, keyOf, squaring, surveying } from "./town.js";
 import { createCrew } from "../crew.js";
 import { apartFrom } from "../files.js";
-import { finish, houses as housesFile } from "./begin.js";
+import { drawable, finish, houses as housesFile } from "./begin.js";
 import { glance } from "./glance.js";
 import { called, footprint } from "./plan.js";
 import { showing } from "../chunks.js";
@@ -77,11 +77,12 @@ function pair(geometry, skin, blind, town, far) {
   };
 }
 
-// laid: { order, crew, floors } of createGround(), which says how the crew has laid out the town.
+// laid: { order, crew, floors, awaits } of createGround(), which says how the crew has laid out the
+// town, and where streets are still to come.
 // Without it, as in the tests, the page does all for the records that it is given.
 export async function createLater({ viewer, city, terrain, when, invalidate = () => {}, records, under, laid }) {
   records ??= await loadRecords();
-  const land = terrain.outland, ground = floors(terrain, under), { order, crew, floors: levels } = laid ?? { order: {}, crew: createCrew({}), floors: null };
+  const land = terrain.outland, ground = floors(terrain, under), { order, crew, floors: levels, awaits } = laid ?? { order: {}, crew: createCrew({}), floors: null, awaits: () => false };
   crew.lend("later.houses", { records, height: ground, floors: levels });
   const found = await spare.through(surveying(records, ground, { floors: levels, seeds: false })), byId = new Map(found.map((e) => [e.r.id, e])), sites = new Map();
   const u = viewer.material.uniforms, now = { value: 0 };
@@ -91,6 +92,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   // one looks out through its walls, and a lining with the real windows stands before them.
   const outer = { skin: facade(shared, false), lace: facade(shared), blind: unseen(shared) };
   for (const m of Object.values(outer)) m.side = T.FrontSide;
+  const drawn = drawable(viewer, [skin, lace, blind, ...Object.values(outer)]);
   // For the shadows. The lace has holes, and stands for itself.
   skin.shade = blind, outer.skin.shade = outer.blind;
   const group = new T.Group(), far = new T.Group();
@@ -170,9 +172,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
 
   // ---- shells, some squares at a time
   const [chunks, cells] = await spare.through((function* () {
-    const parts = squares(found);
-    yield;
-    return [parts, cellsOf(found)];
+    return [yield* squaring(found), yield* celling(found)];
   })());
   const byKey = new Map(chunks.map((c) => [c.key, c])), view = glance();
   let waiting = [...chunks], batches = new Map(), gone = false, done, eye = [NaN, NaN];
@@ -225,7 +225,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
       }
       const asked = crew.call("later.shells", { ...order, keys: batch.map((c) => c.key) }, { rank: first.rank });
       batches.set(batch, asked);
-      asked.then((made) => {
+      asked.then(async (made) => {
+        await drawn;
         if (!gone) for (const one of made) shape(byKey.get(one.key), one);
       }).catch((error) => gone || console.error("The houses of " + batch.map((c) => c.key).join(" "), error)).then(() => {
         batches.delete(batch);
@@ -313,7 +314,10 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     stream(x, y, Number.isFinite(floor) ? z - floor : 0);
     for (const c of chunks) {
       if (!c.piece) continue;
-      if (c.seen !== when.now) (c.seen = when.now), (c.alive = c.members.some(stands));
+      if (c.seen !== when.now) (c.seen = when.now), (c.lives = c.members.some(stands)), (c.waits = true);
+      // No house stands before the street and the ground under it.
+      c.waits &&= c.lives && awaits(c.room);
+      c.alive = c.lives && !c.waits;
       const reach = Math.hypot(Math.max(0, c.min.x - x, x - c.max.x), Math.max(0, c.min.y - z, z - c.max.y), Math.max(0, c.min.z - back, back - c.max.z));
       c.where = !c.alive ? "none" : joined ? "shared" : reach < 25 ? "town" : "far";
       c.piece.place(c.where);

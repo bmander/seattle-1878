@@ -15,7 +15,23 @@ let bytes = null;
 export const TRENCH = { x: -497, y: -1105, wide: 500, high: 1024, cell: 2, first: 1878 };
 const nowhere = new T.DataTexture(new Float32Array([0, -9]), 1, 1, T.RGFormat, T.FloatType);
 nowhere.needsUpdate = true;
-export const trench = { trenches: { value: nowhere }, trenchDays: { value: nowhere } };
+// Old ground is only taken away where the new one lies already. A bit for each square of the later
+// ground says whether that stands, or whether there is nothing to wait for.
+export const PATCH = { size: 250, west: -2, south: -5, wide: 5, high: 9 };
+const HALF = 24, all = 2 ** HALF - 1, patches = { value: [all, all] };
+function bitOf(i, j) {
+  const u = i - PATCH.west, v = j - PATCH.south, k = v * PATCH.wide + u;
+  return u < 0 || v < 0 || u >= PATCH.wide || v >= PATCH.high ? null : [Math.floor(k / HALF), 1 << (k % HALF)];
+}
+export function patch(i, j, stands) {
+  const [n, bit] = bitOf(i, j) ?? [];
+  if (bit) patches.value[n] = stands ? patches.value[n] | bit : patches.value[n] & ~bit;
+}
+export function patched(x, y) {
+  const [n, bit] = bitOf(Math.floor(x / PATCH.size), Math.floor(y / PATCH.size)) ?? [];
+  return !bit || (patches.value[n] & bit) !== 0;
+}
+export const trench = { trenches: { value: nowhere }, trenchDays: { value: nowhere }, patches };
 // How far the old land may rise above a street and still be gone. The cut of Yesler Avenue is 9 m deep.
 export const DEEP = 12;
 // The ground before the town was filled and graded, from first/: until when it lay at a place,
@@ -41,7 +57,7 @@ const reading = (list) => (list instanceof Uint16Array ? (k) => T.DataUtils.from
 // Whether old ground at a height is gone for a street below it.
 export function trenched(x, y, z, deep = 5, year = clearing.today.value) {
   const i = Math.round((x - TRENCH.x) / TRENCH.cell - 0.5), j = Math.round((y - TRENCH.y) / TRENCH.cell - 0.5), k = 2 * (j * TRENCH.wide + i);
-  if (!dug || i < 0 || j < 0 || i >= TRENCH.wide || j >= TRENCH.high) return false;
+  if (!dug || i < 0 || j < 0 || i >= TRENCH.wide || j >= TRENCH.high || !patched(x, y)) return false;
   const day = year - TRENCH.first;
   return dug.heights(k + 1) > 0 && day >= dug.days(k) && day < dug.days(k + 1) && z > dug.heights(k) - 0.15 && z < dug.heights(k) + deep;
 }
@@ -82,6 +98,7 @@ function clearings(map) {
 }
 export function lift() {
   bytes = dug = null;
+  patches.value = [all, all];
   trench.trenches.value = trench.trenchDays.value = nowhere;
   clearings(none);
 }
@@ -124,12 +141,16 @@ bool firstGround(vec2 at){
 `;
 export const ditch = `
 uniform sampler2D trenches,trenchDays;
+uniform ivec2 patches;
 // Ground goes as far as it rises above the street, small plants to a metre, and of
 // other things what a sidewalk would cover.
 bool dugAway(vec3 at,float reach){
  vec2 st=(at.xy-vec2(${TRENCH.x}.,${TRENCH.y}.))/vec2(${TRENCH.wide * TRENCH.cell}.,${TRENCH.high * TRENCH.cell}.);
  if(st.x<=0.||st.y<=0.||st.x>=1.||st.y>=1.)return false;
  vec2 street=textureLod(trenches,st,0.).rg,days=textureLod(trenchDays,st,0.).rg+${TRENCH.first}.;
+ ivec2 square=ivec2(floor(at.xy/${PATCH.size}.))-ivec2(${PATCH.west},${PATCH.south});
+ int bit=square.y*${PATCH.wide}+square.x;
+ if(square.x>=0&&square.x<${PATCH.wide}&&(((bit<${HALF}?patches.x:patches.y)>>(bit%${HALF}))&1)==0)return false;
  return street.y>.03&&today>=days.x&&today<days.y&&at.z>street.x-.13&&at.z<street.x+reach;
 }
 `;
