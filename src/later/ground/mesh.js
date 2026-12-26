@@ -7,9 +7,9 @@ import { M, SQUARE, drape, middle, FROM } from "./plan.js";
 
 const { min, max, abs, hypot, floor, ceil, round, PI, cos, sin } = Math;
 // Paints of timbers and posts.
-export const P = { wood: 0, pile: 1, iron: 2, pole: 3, tie: 4, rail: 5, lamp: 6, glass: 7, white: 8, fence: 9, stump: 10, steel: 11 };
+export const P = { wood: 0, pile: 1, iron: 2, pole: 3, tie: 4, rail: 5, lamp: 6, glass: 7, white: 8, fence: 9, stump: 10, steel: 11, bark: 12 };
 // Heights of the fences by their kind, see pack.js. The shader has them too.
-export const FENCES = { 2: 1.02, 3: 1.55, 4: 1.4, 5: 2.3, 6: 1.35, 7: 1.65 };
+export const FENCES = { 2: 1.02, 3: 1.55, 4: 1.4, 5: 2.3, 6: 1.35, 7: 1.65, 8: 1.02 };
 const chance = (a, b, c = 0) => {
   const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
   return s - floor(s);
@@ -638,6 +638,11 @@ export function* steps(square, plan, note) {
       if (kind < 13) leaves.add([x, y, z - 0.12, a], [kind + min(0.99, b / 40), luck], [start, end]);
       // A garden tree is in leaf down to the grass: a second card without a trunk, a step aside.
       if (kind === 10) leaves.add([x + 0.3, y - 0.3, z + 0.1, a * 0.8], [15 + min(0.99, ((b || a) * 0.92) / 40), chance(y, x)], [start, end]);
+      // A street tree has a bare stem, and the card is its crown alone.
+      if (kind === 15) {
+        leaves.add([x, y, z + a * 0.28, a * 0.72], [10 + min(0.99, (b || a * 0.7) / 40), luck], [start, end]);
+        post(x, y, z - 0.2, z + a * 0.4, 0.05 + a * 0.012, P.bark, start, end);
+      }
       if (kind === 10) post(x, y, z - 0.2, z + a * 0.42, 0.05 + a * 0.011, P.stump, start, end);
       if (kind === 12) post(x, y, z - 0.2, z + a * 0.3, 0.06 + a * 0.009, P.stump, start, end);
       if (kind === 14) post(x, y, z - 0.2, z + a, (b || 0.5 + 0.5 * luck) / 2, P.stump, start, end, "mid");
@@ -657,14 +662,14 @@ export function* steps(square, plan, note) {
       if (!kind && a > 2.5) post(x, y, z - 0.2, z + a * 0.42, 0.05 + a * 0.011, P.stump, start, end);
     } else {
       // A fence from a point to another, two rails and its boards as one face.
-      const l = hypot(a - x, b - y), n = max(1, ceil(l / 5)), tall = FENCES[kind], look = [M.wall, kind, 0, floor(chance(x, y) * 250)];
+      const l = hypot(a - x, b - y), n = max(1, ceil(l / 5)), tall = FENCES[kind], look = [M.wall, kind === 8 ? 2 : kind, 0, floor(chance(x, y) * 250)];
       for (let k = 0; k < n; k++) {
         const p = [x + ((a - x) * k) / n, y + ((b - y) * k) / n], q = [x + ((a - x) * (k + 1)) / n, y + ((b - y) * (k + 1)) / n], zp = at(...p), zq = at(...q);
         if (zp === null || zq === null) continue;
         quad([...p, zp], [...q, zq], [...q, zq + tall], [...p, zp + tall], [[(l * k) / n, tall], [(l * (k + 1)) / n, tall], [(l * (k + 1)) / n, 0], [(l * k) / n, 0]], look, start, end);
       }
       // The posts of the high boards stand on the right of the line.
-      if (kind > 4) for (let k = 0, m = max(1, round(l / 2.4)); k <= m; k++) {
+      if (kind > 4 && kind < 8) for (let k = 0, m = max(1, round(l / 2.4)); k <= m; k++) {
         const p = x + ((a - x) * k) / m + ((b - y) / l) * 0.08, q = y + ((b - y) * k) / m - ((a - x) / l) * 0.08, foot = at(p, q);
         if (foot !== null) beam([p, q, foot - 0.1], [p, q, foot + tall - 0.12], 0.12, 0.12, P.fence, start, end, "mid");
       }

@@ -464,9 +464,10 @@ export function* planning(records, ground) {
   for (const { way, s, other, j, t, turn, x, y } of corners) {
     yield;
     const roll = other.half - max(...other.walks);
+    if (way.record.crossings === false) continue;
     if (other.surface === "path" || way.surface === "path" || !(way.walks[0] || way.walks[1]) || !other.walks.some(Boolean) || roll < 2 || turn < 0.6) continue;
     // Not where the street merely ends short of the other or its line bends.
-    const open = other.record.crossed && (t < 1 || t > other.length - 1);
+    const open = other.record.crossings === true && (t < 1 || t > other.length - 1);
     if (s < -1 || s > way.length + 1 || (!open && (t < 1 || t > other.length - 1))) continue;
     const [u, v, i] = way.at(max(0, min(way.length, s))).slice(2);
     for (const side of [0, 1]) {
@@ -475,7 +476,7 @@ export function* planning(records, ground) {
       const o = (side ? -1 : 1) * (way.half - walk / 2), w = min(1.7, walk) / 2, long = roll / turn;
       // Skewed streets: the ends follow the kerb of the other.
       const [p, q] = other.dirs[j], along = t + o * (u * q - v * p);
-      // A street with `crossed` that begins or ends here has planks on the side on which it runs.
+      // A street with `crossings` that begins or ends here has planks on the side on which it runs.
       if (open && (along < walk || along > other.length - walk)) continue;
       const lean = (u * p + v * q) / (u * q - v * p);
       const at = (e, h) => [x + u * (e - h * lean) - v * h, y + v * (e - h * lean) + u * h];

@@ -86,6 +86,10 @@ Use **Run workflow** on `main` to republish without a new commit. Check [revisio
 
 `src/atlas/` draws the map on a canvas: `view.js` drags and zooms, `sheets.js` has the ground and the Sanborn tiles, `town.js` the town of a year, and `index.js` the search box, the layers and the panel. `src/footprints.js` lists every building seen from above with the years it stood. `src/approach.js` chooses where one stands to see a building: outdoors, near a street, with nothing in between. The places that the search box offers are `placeNames` in `src/places.js`, and the buildings whose names show from afar are `prominent` there. `src/survey/sanborn.js` lists the Sanborn editions and their tiles, for the map and for the register. `node test/check-atlas.mjs` checks these.
 
+## Photographs page
+
+`src/photographs/` makes `photographs.html`. `bundle.mjs` runs in the build and writes `dist/survey/photographs.gz` with the dates from `data/chronology/cameras.json`, the sightings, and the text of every named building that a photograph shows. `sheet.js`, `timeline.js` and `building.js` are the three views, and `where.js` has the parts of town for the groups. After adding a photograph run `python3 -m seattle.tools.contact_sheet`, which makes its picture in `public/survey/sheet/`. `node test/check-photographs-page.mjs` checks these.
+
 ## Building register
 
 Open [the register](http://127.0.0.1:3000/register.html), a page of its own that the map links to under Layers. `?site=S141` opens it at one building. Search by name, site ID, control number or Viewfinder ID. Select a site and use its photo buttons. The triangles, blocks and lettering printed on the Sanborn sheets belong to those maps. Colored overlays show the modeled town. Open circles are research leads only. The GeoJSON download contains each modeled site as a MultiPolygon and each lead as a Point, in longitude and latitude.

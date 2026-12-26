@@ -38,6 +38,7 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   photographs DN and DP. `yards-ninth.json`: stumps, brush and fences between Eighth and Ninth in photograph CL,
   and the fences on Terry in DR and DS.
 - `yards-pike-terry-1892.json`: fences, poles, the fir, the brush and the knoll at Pike and Terry, read from photograph BF.
+- `yards-horton.json`: the street trees, the firs and the clipped evergreens at the home of Dexter Horton, read from photograph BQ.
 - `yards-denny-east-1892.json`: the hill cut down along Fourth, Fifth and Virginia, the lots by Seventh and Ninth,
   and the brush, trees, fences and poles, read from photographs BG and BD.
 - `yards-beacon-panorama.json`: fences, trees, stumps, piles in the cove and the narrow trestle, read from
@@ -55,7 +56,8 @@ beside it, for they stand on the ground of their first day.
 In the burnt district nine corners fall in gaps between the sheets, and their heights are
 estimated from the corners beside them.
 
-A street with `crossed` gets planks across it where it begins or ends at another. `wires` is the first year of the
+`crossings` true gives a street planks across it where it begins or ends at another, and false leaves them
+out along it. `wires` is the first year of the
 poles that the program sets along a street with shops, where a photograph shows none before.
 
 `start` is the best single year inside `built`. What lies beyond the Sanborn sheets rests on

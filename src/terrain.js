@@ -5,11 +5,11 @@ export const starts = [
   [-38, 5, -0.13, 0.215, "University"],
 ];
 export const buildings = [
-  [-95.8, -21.94, -88.5, -13.64],
-  [-89.1, -24.34, -83.25, -12.5],
-  [-83.6, -25.36, -78.46, -13.38],
-  [-78.7, -24.93, -75.9, -15.94],
-  [-87.6, -25.8, -84.6, -24.18],
+  [-95.46, -21.56, -89.88, -15.29],
+  [-89.88, -23.69, -84.45, -14.1],
+  [-84.45, -23.69, -79.72, -14.9],
+  [-79.72, -22.4, -73.47, -17.9],
+  [-88.86, -25, -86.7, -23.69],
   [-7.45, -12.06, 7.76, 12.06],
   [-35, -68.7, -26.4, -58],
   [-64.4, -64.85, -57.25, -57.4],
@@ -46,8 +46,9 @@ const xmin = -133,
 export const bounds = [xmin, ymin, xmax, ymax];
 export function makeTerrain(land, woods) {
   const { position, ink } = land.geometry.attributes;
-  // Metres added to the older ground west of the university, from campus.py.
-  const { x: across, y: along, rows, terrace } = land.userData.lift;
+  // Metres added to the older ground west of the university, and the heights of the
+  // Horton yard with its steps, path and veranda, from campus.py.
+  const { x: across, y: along, rows, yard } = land.userData.lift;
   const z = new Float32Array(201 * 252);
   for (let i = 0; i < position.count; i++) {
     if (ink.getX(i) !== 25) continue;
@@ -67,30 +68,25 @@ export function makeTerrain(land, woods) {
       ? z[k] * (1 - a) + z[k + 1] * (a - b) + z[k + 202] * b
       : z[k] * (1 - b) + z[k + 201] * (b - a) + z[k + 202] * a;
   }
-  const [first, whole, last, end] = terrace.x,
-    [low, high] = terrace.y;
+  const [west, south] = [yard.x[0], yard.y[0]],
+    [east, north] = [yard.x.at(-1), yard.y.at(-1)];
   function cell(a, v) {
     let i = 0;
     while (i < a.length - 2 && a[i + 1] < v) i++;
     return [i, clamp((v - a[i]) / (a[i + 1] - a[i]), 0, 1)];
   }
-  function table(x, y) {
+  function table(across, along, rows, x, y) {
     const [i, a] = cell(across, x),
       [j, b] = cell(along, y);
     return mix(mix(rows[j][i], rows[j][i + 1], a), mix(rows[j + 1][i], rows[j + 1][i + 1], a), b);
   }
-  function lift(x, y) {
-    if (x <= first || y <= low || y >= high) return table(x, y);
-    if (x < whole) return mix(table(first, y), terrace.lift, (x - first) / (whole - first));
-    const { x: steps, y: ease } = terrace.bank,
-      [i, a] = cell(steps.map((q) => q[0]), x);
-    return (
-      terrace.lift * clamp((end - x) / (end - last), 0, 1) +
-      mix(steps[i][1], steps[i + 1][1], a) * clamp((y - ease[0]) / (ease[1] - ease[0]), 0, 1)
-    );
-  }
   function height(x, y) {
-    return x < -71 ? older(x, y) + lift(x, y) : older(x, y);
+    if (x >= -71) return older(x, y);
+    // The first of the steps lies before the wall.
+    for (const [a, b, c, d, from, to] of yard.flights)
+      if (x >= a && x <= b && y >= c && y <= d) return mix(from, to, (x - a) / (b - a));
+    if (x > west && x < east && y > south && y < north) return table(yard.x, yard.y, yard.rows, x, y);
+    return older(x, y) + table(across, along, rows, x, y);
   }
   function older(x, y) {
     if (x >= -71) {
@@ -107,14 +103,7 @@ export function makeTerrain(land, woods) {
     }
     const street = -19.81 - 0.031 * (y + 22),
       top = hill(-71, y);
-    if (Math.abs(y + 15.14) < 1.38 && x >= -103.63 && x <= -95.65) {
-      if (x < -101.0) return mix(street, -18.21, (x + 103.63) / 2.63);
-      return mix(-18.21, -15.71, (x + 101) / 4.31);
-    }
-    if (x < -101) return street;
-    if (y <= -34.5 || y >= 7) return mix(street + 0.04, top, (x + 101) / 30);
-    if (x >= -96.64 && x <= -89 && y >= -23.24 && y <= -12.95) return -15.71;
-    return mix(mix(-18.33, -17.49, (x + 101) / 5), top, (x + 77) / 6);
+    return x < -101 ? street : mix(street, top, (x + 101) / 30);
   }
   // Broad phase in 5 metre tiles. Expand obstacles by the walker's radius.
   const tile = (x, y) => Math.floor(x / 5) * 1000 + Math.floor(y / 5);
@@ -151,14 +140,15 @@ export function makeTerrain(land, woods) {
     woods.push([kind, x, y, height(x, y), h / (kind === "Fir" ? 20 : 10), Math.abs(x + y) % 6]);
   for (const [k, x, y, , s] of woods) if (k !== "Brush") block(x, y, x, y, 0.3 + 0.26 * s);
   for (const y of [-4.89, -1.785, 1.785, 4.89]) block(-9.82, y, -9.82, y, 0.76);
-  for (const y of [-12.98, -16.37, -19.75, -23.14]) block(-96.55, y, -96.55, y, 0.35);
-  for (const x of [-94.03, -91.51, -89]) block(x, -23.14, x, -23.14, 0.35);
-  for (const y of [-16.51, -13.77]) block(-103.6, y, -96.72, y, 0.29);
-  block(-101.06, -34.3, -101.06, -16.57);
-  block(-101.06, -13.72, -101.06, 6);
-  block(-101, -34.5, -94.34, -34.5);
-  block(-91.34, -34.5, -71.6, -34.5);
-  block(-101, 6.5, -71.6, 6.5);
+  // The veranda, its steps, and the walls of the Horton yard with the gate on Third.
+  for (const y of [-15.69, -18.13, -20.57, -23.05]) block(-97.04, y, -97.04, y, 0.3);
+  for (const x of [-94.72, -92.35]) block(x, -23.05, x, -23.05, 0.3);
+  for (const y of [-18.13, -15.69]) block(-101.2, y, -97.2, y, 0.2);
+  block(west, south, west + 0.36, -19.3);
+  block(west, -16.7, west + 0.36, north);
+  block(west, south, east + 0.4, south + 0.42);
+  block(east, south, east + 0.4, 4);
+  block(west, north, east, north);
   function valid(x, y) {
     if (y >= 115 || x >= 109) return false;
     const list = grid.get(tile(x, y));

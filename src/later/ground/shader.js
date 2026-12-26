@@ -256,6 +256,7 @@ void main(){
  if(k==${P.pole})col=vec3(.3,.262,.235);
  if(k==${P.tie})col=vec3(.31,.27,.25);
  if(k==${P.stump})col=vec3(.2,.18,.17);
+ if(k==${P.bark})col=vec3(.075,.068,.064);
  if(k==${P.iron})col=vec3(.07,.075,.08);
  if(k==${P.glass})col=vec3(.2,.3,.3);
  if(k==${P.white})col=vec3(.8,.78,.75);
