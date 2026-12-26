@@ -16957,7 +16957,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A low shed at the corner in the print of 1878. A public hall and later Bell’s hotel took this ground in the 1880s. The hall covers the ground in Watkins 5227. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Door.",
+    "notes": "A low shed at the corner in the print of 1878. Bell’s hotel took this ground in 1883. The hall of the Odd Fellows, 18 m to the south, hides it in Watkins 5227. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -18194,24 +18194,24 @@
      [
       [
        [
-        -122.34536644,
-        47.61338154
+        -122.34516947,
+        47.61338509
        ],
        [
-        -122.3453164,
-        47.61335192
+        -122.34522028,
+        47.61334584
        ],
        [
-        -122.34527611,
-        47.61338305
+        -122.34517825,
+        47.61332096
        ],
        [
-        -122.34532614,
-        47.61341267
+        -122.34512744,
+        47.61336021
        ],
        [
-        -122.34536644,
-        47.61338154
+        -122.34516947,
+        47.61338509
        ]
       ]
      ]
@@ -18224,7 +18224,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A gabled shed without windows in the print of 1878, behind the row on Front. A large barn of dark boards stands near this place in Watkins 5227 of 1882. It may be later. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Door.",
+    "notes": "A gabled shed without windows in the print of 1878, behind the row on Front. In Watkins 5227 of 1882 a low shed with a long shingled roof shows over the open shed by the stable. It is taken for this one. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Its depth. Door. That it is the shed of the print.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -18371,24 +18371,24 @@
      [
       [
        [
-        -122.34491153,
-        47.6131391
+        -122.34495183,
+        47.61316927
        ],
        [
-        -122.34484649,
-        47.61310059
+        -122.34490803,
+        47.6132031
        ],
        [
-        -122.3448167,
-        47.6131236
+        -122.34495807,
+        47.61323272
        ],
        [
-        -122.34488174,
-        47.61316211
+        -122.34500187,
+        47.61319889
        ],
        [
-        -122.34491153,
-        47.6131391
+        -122.34495183,
+        47.61316927
        ]
       ]
      ]
@@ -18401,7 +18401,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A low open shed in the print of 1878. A two storey house took this corner by 1882. Watkins 5227 shows no shed here in 1882. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Size. Door.",
+    "notes": "A low open shed in the print of 1878. In Watkins 5227 of 1882 an open shed with a low gabled roof of new boards leans on a stable here. It is taken for this one, and the model has it there, 11 m north of the place in the print. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: That it is the shed of the print.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -18677,48 +18677,48 @@
      [
       [
        [
-        -122.34436545,
-        47.61266319
+        -122.34438215,
+        47.612624
        ],
        [
-        -122.34433143,
-        47.61264305
+        -122.34434813,
+        47.61260386
        ],
        [
-        -122.34425171,
-        47.61270463
+        -122.34426841,
+        47.61266544
        ],
        [
-        -122.34428574,
-        47.61272478
+        -122.34430244,
+        47.61268559
        ],
        [
-        -122.34436545,
-        47.61266319
+        -122.34438215,
+        47.612624
        ]
       ]
      ],
      [
       [
        [
-        -122.34437797,
-        47.6126467
+        -122.34439467,
+        47.61260751
        ],
        [
-        -122.34435596,
-        47.61263366
+        -122.34437266,
+        47.61259447
        ],
        [
-        -122.34433844,
-        47.6126472
+        -122.34435514,
+        47.61260801
        ],
        [
-        -122.34436045,
-        47.61266023
+        -122.34437715,
+        47.61262104
        ],
        [
-        -122.34437797,
-        47.6126467
+        -122.34439467,
+        47.61260751
        ]
       ]
      ]
@@ -18731,7 +18731,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "The print of 1878 shows a low open shed next to a small house behind Front Street. Watkins 5226 of 1882 and the view from the water of about 1881 both show a cabin of bare boards 13 m from that place, with one window in the long south side and a low entry toward the bay. The two views together give its place and size, within 1 px but for one end of the ridge. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Width. Whether this is the shed of the print.",
+    "notes": "The print of 1878 shows a low open shed next to a small house behind Front Street. Watkins 5226 of 1882 and the view from the water of about 1881 both show a cabin of bare boards 13 m from that place, with one window in the long south side and a low entry toward the bay. The two views together give its place and size, within 1 px. It stands just outside the left edge of Watkins 5227. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Width. Whether this is the shed of the print.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },

@@ -319,6 +319,11 @@ def bare():
     return [(r, Polygon(list(zip(r['outline'][::2], r['outline'][1::2])))) for r in rows]
 
 
+def shown(x, y):
+    """Whether a photograph gives all that grew at a place, the dead trunks too."""
+    return any(ring.contains(Point(x, y)) for _, ring in bare())
+
+
 def felled(x, y):
     """When a building took the place of a tree."""
     from seattle import later
@@ -454,8 +459,8 @@ def apply(info):
         if burnt and (end is None or end > FIRE):
             end = FIRE
         thing['life'] = [start, None if end is None or end >= END else end]
-    foliage = [[i, min(when)] for i, row in enumerate(info['foliage']) if row[0] not in ('Stump', 'Log', 'Snag')
-               and (when := [t for t in (felled(*row[1:3]), lone(row[0], row[1], row[2], row[4])) if t])]
+    foliage = [[i, min(when)] for i, row in enumerate(info['foliage']) if row[0] not in ('Stump', 'Log')
+               and (row[0] != 'Snag' or shown(*row[1:3])) and (when := [t for t in (felled(*row[1:3]), lone(row[0], row[1], row[2], row[4])) if t])]
     raw = gzip.decompress((PUBLIC/'grounds.bin').read_bytes())
     trees = json.loads(raw[:raw.index(b'\n')])['trees']
     campus = [[t[1], t[2], when] for t in trees if (when := felled(*t[1:3]))]
