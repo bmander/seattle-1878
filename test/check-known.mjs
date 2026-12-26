@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { LATER_FILES } from "../src/files.js";
 import { town1878 } from "../src/first/town1878.mjs";
 import { surface, unpackFirst } from "../src/first/surface.js";
 import { base } from "../src/later/ground/base.js";
@@ -28,6 +29,22 @@ const { city, town } = town1878(LOWER), first = surface(unpackFirst(unzipped("fi
 const { records, yards } = unpack(unzipped("later/ground.gz")), ground = base(town, city);
 const buildings = whole(reading(unzipped("later/city.gz")));
 assert.deepEqual(buildings, JSON.parse(new TextDecoder().decode(unzipped("later/city.gz"))));
+
+// The same where the opening has fetched the files, packed as they were sent, and each only once.
+{
+  const { begin, finish, houses } = await import("../src/later/begin.js"), had = new Map(LATER_FILES.map((name) => [name, new Uint8Array(dist(name))])), shares = new Map(), asked = [];
+  globalThis.overture = { take: (url) => { const name = url.replace(/\?.*/, ""), data = had.get(name); had.delete(name); return data && Promise.resolve(data); } };
+  const crew = { share: (name, value) => shares.set(name, value), call: async (name, data) => void asked.push([name, data]) };
+  await begin(crew, order);
+  assert(!had.size && asked.length === 1 && asked[0][0] === "later.begin");
+  assert.deepEqual(Object.keys(asked[0][1].files).sort(), LATER_FILES.filter((name) => name !== "later/city.gz").sort());
+  assert.deepEqual(whole(reading(await houses())), buildings);
+  assert.equal(shares.get("later.files")["later/city.gz"][0], 31);
+  finish(crew);
+  assert.equal(shares.get("later.files"), undefined);
+  assert.deepEqual(whole(reading(await houses())), buildings);
+  delete globalThis.overture;
+}
 
 // The measures, and the plan that follows from them.
 const plan = whole(planning(records, ground)), height = floors(town, standing(plan, first));

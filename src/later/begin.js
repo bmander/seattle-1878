@@ -1,6 +1,6 @@
 // Lets the crew lay out the later town, see src/crew/later.js, as early as the page can. For a
 // view of the later years main.js does so before it builds anything itself.
-import { bytes, early } from "../bytes.js";
+import { bytes, early, unzipped } from "../bytes.js";
 import { LATER_FILES, STREETS_FILE } from "../files.js";
 
 const CITY = "later/city.gz", FILES = "later.files", held = {}; // What the page has already.
@@ -26,8 +26,8 @@ export function prepare(crew, order, files = {}) {
   share(crew, files);
   for (let i = 0; i < crew.hands; i++) crew.call("later.ahead", order, { rank: -1 }).catch(() => {});
 }
-// The file of the houses.
-export const houses = async () => held[CITY] ?? bytes(CITY);
+// The file of the houses, unpacked. What the opening has fetched is still as it was sent.
+export const houses = async () => (held[CITY] ? unzipped(held[CITY]) : bytes(CITY));
 // Once all houses stand nobody asks for the files again.
 export function finish(crew) {
   for (const name in held) delete held[name];
