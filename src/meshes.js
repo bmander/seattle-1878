@@ -55,6 +55,14 @@ export function readHill(data) {
   const own = woven && unpackHill(data, offset, head), corners = own ? own.corners : planes(Int16Array, verts, 4), index = own ? own.index : planes(Uint32Array, faces, 3);
   if (own) offset = own.end;
   if (data.length !== offset + trees * 16) throw Error("Truncated Beacon Hill");
+  // Whoever adds up along a triangle gets the last bit by where it begins. In both forms the ones
+  // of the ground begin at their least corner, so that a height is the same for all.
+  const before = (a, b) => corners[4 * a] - corners[4 * b] || corners[4 * a + 1] - corners[4 * b + 1] || corners[4 * a + 2] - corners[4 * b + 2];
+  for (let i = 0; i < 3 * head.marks.ground; i += 3) {
+    const a = index[i], b = index[i + 1], c = index[i + 2];
+    if (before(b, a) < 0 && before(b, c) <= 0) (index[i] = b), (index[i + 1] = c), (index[i + 2] = a);
+    else if (before(c, a) < 0) (index[i] = c), (index[i + 1] = a), (index[i + 2] = b);
+  }
   return { head, corners, index, plants: new Float32Array(data.slice(offset).buffer) };
 }
 
