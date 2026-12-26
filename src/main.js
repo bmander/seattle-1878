@@ -15,7 +15,8 @@ import { funnels } from "./survey/funnels.js";
 import { spare, whole } from "./spare.js";
 import { hiding } from "./hidden.js";
 import { WALKING, aim, walkHit, landing } from "./hop.js";
-import { buildingInspector, metres } from "./survey/inspector.js";
+import { metres } from "./maths.js";
+import { buildingInspector } from "./survey/inspector.js";
 import { BEFORE, FRONTAGE, LOWER, millPhase, millSettings } from "./mill.js";
 import { monitor } from "./monitor.js";
 import { pacer, SHARES } from "./pace.js";
@@ -497,14 +498,15 @@ function wire() {
   }, { once: true });
   $("map").onclick = () => openMap();
   // The address has to be right before the browser follows, copies or shows it.
-  for (const event of ["pointerenter", "pointerdown", "focus", "click"])
-    $("streetView").addEventListener(event, (e) => (e.currentTarget.href = streetView(pose, aspect())));
+  const leadsTo = (node, address) => {
+    for (const event of ["pointerenter", "pointerdown", "focus", "click"]) node.addEventListener(event, () => (node.href = address()));
+  };
+  leadsTo($("streetView"), () => streetView(pose, aspect()));
   // The page of all photographs takes the view along and brings it back.
-  for (const node of document.querySelectorAll(".allPhotos")) for (const event of ["pointerenter", "pointerdown", "focus", "click"])
-    node.addEventListener(event, () => {
-      writeView();
-      node.href = "photographs.html" + location.hash;
-    });
+  for (const node of document.querySelectorAll(".allPhotos")) leadsTo(node, () => {
+    writeView();
+    return "photographs.html" + location.hash;
+  });
   $("live").onchange = () => {
     $("cache").hidden = !$("live").checked;
     invalidate();
@@ -1047,10 +1049,7 @@ async function grow() {
   viewer.prepare([...ground.looks, ...town.looks]);
   redate(when.now);
   prints = null;
-  spare.through(footprints(city, later.records)).then((all) => {
-    prints ??= all;
-    map?.find(params.get("map"));
-  });
+  spare.through(footprints(city, later.records)).then((all) => (prints ??= all));
   map?.grown();
   // A link to a car waits for its rails.
   if (tramway && params.has("car") && !params.has("photo") && !workplaces.busy) tramway.show(params.get("car"));

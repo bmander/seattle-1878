@@ -229,12 +229,13 @@ write(dir + "first/land.gz", first);
   cpSync(name, dir + "survey/seen", { recursive: true });
 }
 // All photographs, on a page of their own with a contact sheet and timelines.
-write(dir + "survey/photographs.gz", packed(photographs({ city: readJSONgz(dir + "coast/index.gz"), records: later.records, sightings: readJSONgz(dir + "survey/sightings.gz") })));
+const town = readJSONgz(dir + "coast/index.gz");
+write(dir + "survey/photographs.gz", packed(photographs({ city: town, records: later.records, sightings: readJSONgz(dir + "survey/sightings.gz") })));
 await build({ entryPoints: ["src/photographs/index.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "photographs.js" });
 write(dir + "photographs.html", read("src/photographs.html", "utf8")
   .replace("/*CSS*/", () => read("src/photographs/style.css", "utf8"))
-  .replace('<main id="stage"', `<main id="stage" data-photographs="${versioned("survey/photographs.gz")}"`)
-  .replace("<script>/*APP*/</script>", () => `<script src="${versioned("photographs.js")}"></script>`));
+  .replaceAll("/*DATA*/", () => versioned("survey/photographs.gz"))
+  .replace("/*APP*/", () => versioned("photographs.js")));
 
 // The opening: a script within the page, a worker that draws, and the town that it draws. The
 // bar goes by the sizes of the files that it fetches, so those have to be there by now. Each
@@ -245,7 +246,7 @@ write(dir + "photographs.html", read("src/photographs.html", "utf8")
   write(dir + "opening/town.gz", bake(later.records, firstGround));
   const small = { bundle: true, minify: true, format: "iife", target: "es2022" };
   await build({ ...small, entryPoints: ["src/opening/stage.js"], outfile: dir + "opening.js" });
-  const town = readJSONgz(dir + "coast/index.gz"), { at: [x, y], look: [yaw] } = threshold;
+  const { at: [x, y], look: [yaw] } = threshold;
   const sent = [
     ...[...FIRST_FILES, gablesOf(town), ...PICTURES, ...EXTRAS].map((f) => [f, FIRST]),
     [GONE_FILE, FIRST, 0, REBUILT],

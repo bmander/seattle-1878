@@ -3,12 +3,13 @@
 // ?view=years or ?view=building opens another view, and ?site= chooses a building. The view of
 // the walk that one came from stays in the fragment.
 import { bytes } from "../bytes.js";
+import { h } from "../dom.js";
 import { oneBuilding } from "./building.js";
-import { h, walk } from "./parts.js";
+import { walk } from "./parts.js";
 import { sheet } from "./sheet.js";
 import { timeline } from "./timeline.js";
 
-const views = { sheet, years: timeline, building: oneBuilding }, names = { sheet: "Photographs", years: "Timeline", building: "One building" };
+const views = { sheet, years: timeline, building: oneBuilding }, names = { sheet: "Photographs", years: "Timeline" };
 const stage = document.getElementById("stage"), tabs = document.querySelectorAll("#views a"), state = { view: "sheet", by: "", building: null };
 
 const address = (to) => {
@@ -37,7 +38,7 @@ async function start() {
     state.by = query.get("by") === "place" ? "place" : "";
     state.building = known.get(query.get("site")) ?? null;
   }
-  function render(letter) {
+  function render() {
     if (now !== state.view) {
       shown?.leave?.();
       shown = views[state.view]({ data, state, go });
@@ -45,9 +46,9 @@ async function start() {
       now = state.view;
     }
     shown.draw();
-    shown.settle(letter);
+    shown.settle(history.state?.print);
     links();
-    document.title = (state.view === "building" ? state.building.name : names[state.view]) + " · Seattle Time Machine";
+    document.title = (names[state.view] ?? state.building.name) + " · Seattle Time Machine";
   }
   // Another view or building is a step that the browser can go back. A small change is not.
   function go(change, quiet) {
@@ -61,12 +62,12 @@ async function start() {
     e.preventDefault();
     if (a.dataset.view !== state.view) go({ view: a.dataset.view });
   };
-  addEventListener("popstate", (e) => {
+  function load() {
     read();
-    render(e.state?.print);
-  });
-  read();
-  render(history.state?.print);
+    render();
+  }
+  addEventListener("popstate", load);
+  load();
 }
 links();
 start().catch((error) => {

@@ -4,7 +4,7 @@
     python3 -m seattle.tools.contact_sheet A BC     make these again, after a new scan
 
 Run it after a photograph has been added. They fit into 960 x 400 pixels, twice the size in
-which src/photographs/ shows them. building.js there knows that size.
+which src/photographs/ shows them.
 """
 import json, sys
 from seattle.paths import DATA, PUBLIC

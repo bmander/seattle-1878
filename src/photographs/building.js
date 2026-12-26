@@ -1,19 +1,19 @@
 // One building over the years: when it stood, what is known of it, and each photograph that
 // shows it, cut to the building and in order.
-import { finder, h, leaving, metres, opens, small, svg, walk } from "./parts.js";
+import { h, svg } from "../dom.js";
+import { metres } from "../maths.js";
+import { finder, leads, small, walk } from "./parts.js";
 import { LAST_PRINT, share } from "./years.js";
 
-// The size of a small picture in survey/sheet/, see seattle/tools/contact_sheet.py.
-const WIDE = 960, HIGH = 400;
 // Where the whole photograph lies behind a frame of w × k pixels that shows a building: its size
 // and its corner. The building takes up most of the frame, but nothing is blown up without end.
-export function cut([l, t, r, b], aspect, w, k, most = 1800) {
-  const fit = Math.min((0.6 * w) / (r - l), (0.6 * k * aspect) / (b - t)), wide = Math.max(w, k * aspect, Math.min(most, fit)), high = wide / aspect;
+export function cut([l, t, r, b], aspect, w, k) {
+  const fit = Math.min((0.6 * w) / (r - l), (0.6 * k * aspect) / (b - t)), wide = Math.max(w, k * aspect, Math.min(1800, fit)), high = wide / aspect;
   const place = (middle, size, frame) => Math.max(frame - size, Math.min(0, frame / 2 - middle * size));
   return { wide, high, x: place((l + r) / 2, wide, w), y: place((t + b) / 2, high, k) };
 }
 // Distant ones are left out at first: narrower than 60 pixels where the photograph fills a window.
-export const near = ({ box, photo }) => Math.min(1700, 1500 * photo.aspect) * (box[2] - box[0]) > 60;
+const near = ({ box, photo }) => Math.min(1700, 1500 * photo.aspect) * (box[2] - box[0]) > 60;
 
 export function oneBuilding({ data, state, go }) {
   const find = finder(data, "Find a building", (b) => b && go({ building: b })), chips = h("div", { className: "chips" }), body = h("div", { className: "body" });
@@ -23,10 +23,12 @@ export function oneBuilding({ data, state, go }) {
   function crop({ photo, box }, building) {
     const w = 300, k = 230, { wide, high, x, y } = cut(box, photo.aspect, w, k), far = Math.hypot(building.at[0] - photo.cam[0], building.at[1] - photo.cam[1]);
     const style = `width:${wide}px;height:${high}px;left:${x}px;top:${y}px`, image = (src) => h("img", { loading: "lazy", decoding: "async", alt: "", style, src });
-    // The scan itself comes over the small picture where that would be blurred.
-    const sharp = Math.min(WIDE, HIGH * photo.aspect) >= wide * Math.min(1.4, devicePixelRatio);
-    return h("a", { className: "crop", href: opens(photo, building), title: photo.title, "data-print": photo.letter, onclick: () => leaving(photo) },
-      h("span", { style: `width:${w}px;height:${k}px` }, image(small(photo)), !sharp && image(`survey/${photo.j}.jpg`)), h("b", {}, photo.date), h("small", {}, `${photo.title}, ${metres(far)} away`));
+    // The scan itself comes over the small picture where that is blurred.
+    const picture = image(small(photo));
+    picture.onload = () => {
+      if (picture.naturalWidth < wide * Math.min(1.4, devicePixelRatio)) picture.after(image(`survey/${photo.j}.jpg`));
+    };
+    return leads(photo, building, "crop", h("span", { style: `width:${w}px;height:${k}px` }, picture), h("b", {}, photo.date), h("small", {}, `${photo.title}, ${metres(far)} away`));
   }
   function lifebar(building, views) {
     const bar = svg("svg", { class: "lifebar", role: "img", "aria-label": "Years of the building and of its photographs" });

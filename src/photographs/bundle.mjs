@@ -1,20 +1,19 @@
 // What photographs.html knows, put together by the build: every photograph with its date, every
 // building with a name that one of them shows, and how the town grew behind them.
 import { footprints, sites1878, stands } from "../footprints.js";
-import { lives } from "../lives.js";
 import { prominent } from "../places.js";
 import { whole } from "../spare.js";
 import { evidence } from "../survey/buildings.js";
 import { views } from "../survey/controls.js";
 import { researchFor } from "../survey/research.js";
-import { lifeWords, taken } from "../time.js";
+import { loadSightings, sightingsOf } from "../survey/sightings.js";
+import { lifeLine, taken } from "../time.js";
 import { FROM, LAST_PRINT, TO } from "./years.js";
 import { takenFrom } from "./where.js";
 
 const finite = (year) => (Number.isFinite(year) ? +year.toFixed(2) : null);
 
 export function photographs({ city, records, sightings }) {
-  lives.load(city);
   const town = whole(footprints(city, records)), sites = new Map(sites1878(city).map((s) => [s.id, s])), later = new Map(records.map((r) => [r.id, r]));
   const photos = views.map((q) => {
     const when = city.cameras[q.letter];
@@ -23,16 +22,17 @@ export function photographs({ city, records, sightings }) {
       aspect: +q.aspect.toFixed(4), cam: q.cam.slice(0, 2).map(Math.round), place: takenFrom(q.cam),
     };
   });
-  const index = new Map(photos.map((p, i) => [p.letter, i])), buildings = [];
-  for (const [id, rows] of Object.entries(sightings.sites)) {
-    // The second number is how much of it nothing hides. It is 0 where the camera stood on the building.
-    const seen = rows.filter(([, share]) => share).map(([k, , ...box]) => [index.get(sightings.photos[k]), ...box]);
+  const buildings = [];
+  loadSightings(sightings);
+  for (const id of Object.keys(sightings.sites)) {
+    // One sees little of a building that the camera stood on. The boxes are in thousandths.
+    const seen = sightingsOf(id).filter((s) => !s.on).map(({ i, box }) => [i, ...box.map((v) => Math.round(1000 * v))]);
     const row = town.byId(id);
     if (!seen.length || !row?.named) continue;
-    const site = sites.get(id), record = later.get(id), life = site ? site.life : record, { built, gone } = lifeWords(life);
+    const site = sites.get(id), record = later.get(id), life = site ? site.life : record;
     buildings.push({
       id, name: row.name, at: row.at.map(Math.round), from: finite(row.from), to: finite(row.to),
-      life: [built, gone].filter(Boolean).join(". ") + ".",
+      life: lifeLine(life),
       text: site ? researchFor(site, evidence(site).points).summary : record.about, why: life?.why, seen,
     });
   }
