@@ -13,6 +13,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { context } from "esbuild";
+import { dragged } from "../src/lens.js";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const [mode, first, ...rest] = process.argv.slice(2);
@@ -229,8 +230,34 @@ async function agree(folder) {
     if (!good) process.exitCode = 1;
     console.log(name.padEnd(14), `mean difference ${mean.toFixed(2)} of 255, squares that differ by more than ${FAR}: ${(100 * far).toFixed(2)}%`, good ? "" : "TOO MUCH. If the town has changed, run node src/entry/picture.mjs");
   }
+  await Promise.all([entry.close(), walk.close()]);
+  await carried(await browser.newPage({ viewport: { width: 800, height: 450 } }), `http://127.0.0.1:${port}/?debug=1`, yaw);
   await browser.close();
   await site.dispose();
+}
+
+// A hand that turns the picture all the while: the walk has to look where the hand has got to.
+async function carried(page, address, yaw) {
+  await page.goto(address);
+  await page.waitForSelector("#entry.drawn");
+  await page.mouse.move(100, 225);
+  await page.mouse.down();
+  let x = 100, by = 5;
+  const end = Date.now() + 90000, fade = () => page.evaluate(() => !document.querySelector("main").classList.contains("entry"));
+  while (!(await fade()) && Date.now() < end) {
+    if (x + by < 100 || x + by > 700) by = -by;
+    await page.mouse.move((x += by), 225);
+    await page.waitForTimeout(50);
+  }
+  const over = await fade();
+  await page.mouse.move((x += by), 225);
+  await page.waitForTimeout(300);
+  const at = await page.evaluate(() => study.pose.yaw), want = yaw + dragged({ yaw: 0, pitch: 0, zoom: 1 }, x - 100, 0, 450)[0];
+  await page.mouse.up();
+  await page.waitForFunction(() => !document.getElementById("entry"), null, { timeout: 10000 }).catch(() => {});
+  const gone = await page.evaluate(() => !document.getElementById("entry")), good = over && gone && Math.abs(at - want) < 1e-3;
+  if (!good) process.exitCode = 1;
+  console.log("handover".padEnd(14), `the walk looks to ${at.toFixed(4)}, and the hand turned to ${want.toFixed(4)}`, good ? "" : `WRONG. Taken over: ${over}, picture gone: ${gone}`);
 }
 
 if (mode === "shoot" && first) await shoot(first, rest.length ? rest : places);

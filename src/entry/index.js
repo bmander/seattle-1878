@@ -22,7 +22,7 @@ function entry() {
   const main = document.querySelector("main"), layer = $("entry"), query = new URLSearchParams(location.search);
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pose = { yaw, pitch, zoom: 1 }, held = new Set(), wishes = [];
-  let zoom = 1, picture = null, dial = null, dirty = true, asked = 0, last = 0, hurried = false, fresh = true, follow = null, walk = null, over = 0, said = 0;
+  let zoom = 1, picture = null, dial = null, dirty = true, asked = 0, last = 0, hurried = false, fresh = true, follow = null, walk = null, over = 0, said = 0, seen = "";
 
   // ---- the picture
   const canvas = document.createElement("canvas"), came = new Map();
@@ -85,7 +85,7 @@ function entry() {
   }
   function step(now) {
     asked = 0;
-    const dt = fresh ? 0 : Math.min(0.35, Math.max(0, now - last) / 1000), was = [pose.yaw, pose.pitch, pose.zoom].join();
+    const dt = fresh ? 0 : Math.min(0.35, Math.max(0, now - last) / 1000);
     last = now;
     fresh = false;
     if (walk) Object.assign(pose, { yaw: walk.pose.yaw, pitch: walk.pose.pitch, zoom: walk.pose.zoom });
@@ -94,7 +94,9 @@ function entry() {
       pose.yaw += (turn * dt * TURN) / pose.zoom;
       if (pose.zoom !== zoom) pose.zoom = easedZoom(pose.zoom, zoom, dt);
     }
-    const moved = was !== [pose.yaw, pose.pitch, pose.zoom].join();
+    // A hand turns it between two pictures, a key only here.
+    const way = [pose.yaw, pose.pitch, pose.zoom].join(), moved = seen !== way;
+    seen = way;
     if (moved && !walk) follow?.(pose);
     let coming = false;
     if (picture) {
@@ -299,6 +301,7 @@ function entry() {
     // Tells the walk of every turn from now on. It has its settings by now.
     follow(fn) {
       follow = fn;
+      seen = "";
       settings = true;
       film = grainy();
       early?.();
@@ -309,6 +312,8 @@ function entry() {
     // picture goes along while it fades. A hand that is still turning goes on doing so.
     close(next) {
       walk = next;
+      // A hand may have turned it since the last picture.
+      walk.turn(pose.yaw, pose.pitch);
       listening.abort();
       layer.removeEventListener("wheel", wheel);
       held.forEach((key) => walk.keys.add(key));

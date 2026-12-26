@@ -29,7 +29,7 @@ The tests verify projection at full scale and with an offset 3× crop. They deco
 
 `node test/measure.mjs shoot <folder>` counts the triangles and draw calls of a frame at seven views of `dist/` and keeps their pictures. `node test/measure.mjs compare <before> <after>` says what changed between two builds, to the pixel. It takes a minute, needs Playwright, and is no part of `npm test`. `node test/measure.mjs load` tells how long a visit without a link, a scene of 1878 and one of 1893 take until the walk shows, when one can first look around, how much they fetch by then and how long the page stands still afterwards. It takes two minutes. Its files come at once, so it measures the work of the page and not the network.
 
-A visit without a link opens with a picture of the view from Denny Hill that is checked in, see [The opening](walk.md#the-opening). It gets old when the town changes. `npm run build` then says so, but goes on. `node test/measure.mjs entry` compares the picture with the walk in six directions, and fails where they differ too much. Add a folder to keep both. To take the picture again, which needs Playwright and a minute:
+A visit without a link opens with a picture of the view from Denny Hill that is checked in, see [The opening](walk.md#the-opening). It gets old when the town changes. `npm run build` then says so, but goes on. `node test/measure.mjs entry` compares the picture with the walk in six directions, and fails where they differ too much. It also turns the picture until the walk takes over, and fails if the walk then looks another way. Add a folder to keep both. To take the picture again, which needs Playwright and a minute:
 
     npm run build && node src/entry/picture.mjs && npm run build
 

@@ -628,6 +628,7 @@ function reveal() {
   if (!opening) return;
   const before = opening;
   opening = null;
+  if (!viewer?.software) spare.share = undefined;
   cover(null);
   before.close({
     pose, keys, turn: rotate,
@@ -649,6 +650,8 @@ function along({ yaw, pitch, zoom }) {
   rotate(yaw, pitch);
   setZoom(zoom);
   pose.zoom = zoomTarget;
+  // Its pictures cost next to nothing, so more is left between them than in the walk.
+  if (!viewer?.software) spare.share = 8;
   spare.covered = false;
   spare.drew();
   clearTimeout(resting);
