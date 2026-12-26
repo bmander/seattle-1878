@@ -16,7 +16,7 @@ const joined = (head, parts) => {
   return out;
 };
 // A difference of 16 bits, with its sign in the lowest one. It goes round, so nothing is too far.
-const folded = (d) => ((d << 1) ^ ((d << 16) >> 31)) & 65535;
+export const folded = (d) => ((d << 1) ^ ((d << 16) >> 31)) & 65535;
 export const unfolded = (u) => (u >>> 1) ^ -(u & 1);
 
 export function pack(bytes) {
@@ -138,7 +138,7 @@ export function packRelief(bytes) {
   }
   return joined({ ...head, plane: true }, [out]);
 }
-const plane = (q, i, wide) => (i % wide ? q[i - 1] : 0) + (i >= wide ? q[i - wide] : 0) - (i % wide && i >= wide ? q[i - wide - 1] : 0);
+export const plane = (q, i, wide) => (i % wide ? q[i - 1] : 0) + (i >= wide ? q[i - wide] : 0) - (i % wide && i >= wide ? q[i - wide - 1] : 0);
 export function unpackRelief(bytes, at, wide, high) {
   const n = wide * high, q = new Int16Array(n);
   for (let i = 0; i < n; i++) q[i] = unfolded(bytes[at + i] | (bytes[at + n + i] << 8)) + plane(q, i, wide);

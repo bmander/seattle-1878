@@ -4,8 +4,10 @@ export const FIRST_FILES = ["grounds.bin", "coast/base.bin", "coast/index.gz", "
 // What was gone by REBUILT, for an earlier year only. See halves.js.
 export const GONE_FILE = "coast/gone.bin";
 export const PICTURES = ["distance/clouds.jpg", "roads.jpg"];
-// The walk does without these: what each photograph shows, the weather and the stars.
-export const EXTRAS = ["survey/sightings.gz", "distance/weather.gz", "distance/stars.gz"];
+// The walk does without these: the weather and the stars.
+export const EXTRAS = ["distance/weather.gz", "distance/stars.gz"];
+// What each photograph shows, which only a panel, a photograph or the map asks for.
+export const SIGHTINGS = "survey/sightings.gz";
 // Only a visit to a later year waits for these.
 export const LATER_FILES = ["later/ground.gz", "later/city.gz", "later/streets.json"];
 // Streets that the build has made, in the squares of plan.js. later/streets.json has their

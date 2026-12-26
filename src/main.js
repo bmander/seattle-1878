@@ -1,4 +1,4 @@
-import { MathUtils, Vector3, TextureLoader, ImageLoader } from "three";
+import { MathUtils, Vector3 } from "three";
 import { views as photos } from "./survey/controls.js";
 import { approach, during } from "./approach.js";
 import { townMap } from "./atlas/index.js";
@@ -6,6 +6,7 @@ import { footprints, sites1878 } from "./footprints.js";
 import { buildingAt } from "./survey/buildings.js";
 import { asked } from "./asked.js";
 import { bytes, unpack, stream, extend, townOf } from "./city.js";
+import { picture } from "./bytes.js";
 import { culled, split, splitLarge } from "./chunks.js";
 import { rest } from "./rest.js";
 import { compass } from "./compass.js";
@@ -25,7 +26,7 @@ import { heading, onward } from "./survey/photoGeometry.js";
 import { driving } from "./engines/driving.js";
 import { nearestCorner, region } from "./placeName.js";
 import { findPlace, landmarks, threshold } from "./places.js";
-import { createViewer } from "./scene.js";
+import { createViewer, paint } from "./scene.js";
 import { settingsMenu } from "./settings.js";
 import { sightedBy } from "./survey/sightedBy.js";
 import { loadSightings } from "./survey/sightings.js";
@@ -47,7 +48,7 @@ import { ribbon } from "./ribbon.js";
 import { off } from "./switches.js";
 import { WALK, evening, span, when } from "./time.js";
 import { MILLED, REBUILT, START, START_HOUR } from "./years.js";
-import { EXTRAS, FIRST_FILES, GONE_FILE, PICTURES, gablesOf } from "./files.js";
+import { EXTRAS, FIRST_FILES, GONE_FILE, PICTURES, SIGHTINGS, gablesOf } from "./files.js";
 import { FROM } from "./later/ground/plan.js";
 import { timeline } from "./timeline.js";
 import { parseView, streetView, viewHash, viewZoom } from "./viewHash.js";
@@ -436,6 +437,8 @@ function frame(now) {
       dirty = false;
       streamer.update(pose);
       viewer.aim(pose, flight, cameras);
+      // What has come into the picture meets the card before the first one is drawn.
+      viewer.prepare([], true);
       looks++;
       nextBuild = performance.now() + 100;
     }
@@ -706,18 +709,24 @@ async function init() {
   if (params.get("ccd") === "0") $("film").checked = false;
   // The opening is on the screen already, unless the link leaves it out.
   $("loading").hidden = !!opening;
-  if (opening) cover("first");
+  if (opening) cover("builds");
   // Without the opening and without a link the walk begins in 1878.
   const first = asked(location), back = (first.linked || opening ? first.year : WALK) < REBUILT;
-  let [gone, grounds, base, info, shore, ranges, slope, early, probe, roads, seen, hourly, stars] = await Promise.all([
+  // The card gets its first work while the files are on their way.
+  const painted = new Promise((done) => setTimeout(() => done(paint(canvas))));
+  let [gone, grounds, base, info, shore, ranges, slope, early, probe, roads, hourly, stars] = await Promise.all([
     back ? bytes(GONE_FILE) : null,
     ...FIRST_FILES.map((u) => bytes(u)),
-    ...[TextureLoader, ImageLoader].map((Loader, i) => new Loader().loadAsync(PICTURES[i])),
+    ...PICTURES.map(picture),
     ...EXTRAS.map((u) => bytes(u).catch((e) => console.error(e))),
   ]);
   opening?.built(0, 0.15, "Raising the hills and the woods");
   weather(hourly);
-  if (seen) loadSightings(JSON.parse(new TextDecoder().decode(seen)));
+  // Whoever comes for a building or a photograph waits for what the photographs show. For all
+  // others that comes after the walk.
+  let sighted = null;
+  const sight = () => sighted ??= bytes(SIGHTINGS).then((seen) => loadSightings(JSON.parse(new TextDecoder().decode(seen)))).catch((e) => console.error(e));
+  if (["photo", "map", "site", "spot"].some((k) => params.has(k))) await sight();
   city = unpackTables(info);
 
   prepareFits(city,params);
@@ -725,7 +734,8 @@ async function init() {
   // many years, and a fit of one's own goes by the corners of all of it.
   if (!gone && (city.fitGeometry || params.get("spot") === "1" || params.has("photo") && !(city.cameras?.[params.get("photo").toUpperCase()]?.best >= REBUILT))) gone = await bytes(GONE_FILE);
   await opening?.shown;
-  viewer = await made(createViewer(canvas, grounds, shore, ranges, probe, roads, slope, city));
+  viewer = await made(createViewer(canvas, await painted, grounds, shore, ranges, probe, roads, slope, city));
+  viewer.prepare();
   opening?.built(0.15, 0.3);
   if (stars) viewer.far.add(starMesh(stars));
   const district=city.place.millPhases;
@@ -797,6 +807,7 @@ async function init() {
   inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site),
     (year, site) => pose.photo ? goBefore(site, year) : when.set(year, { animate: true }),
     async (site) => {
+      await sight();
       if (!site.later && site.life && span(site.life)[1] <= REBUILT) await burnt.ask();
       return sightedBy(site, photos, (site, photo) => outline.trace(site, photo, 120));
     }, {
@@ -996,7 +1007,12 @@ async function init() {
     spare.share = 40;
     daylight.patience = 60;
   }
-  viewer.prepare();
+  // Whether there are shadows is a matter of the hour.
+  daylight.step(0, !!pose.photo);
+  viewer.aim(pose);
+  viewer.prepare([], true);
+  // The tiles about the eye come while the card makes its programs.
+  streamer.update(pose);
   // The town waits while nobody can see it.
   document.addEventListener("visibilitychange", () => { if (!document.hidden) last = performance.now(); });
   // The town after 1878 comes once the first picture is there. Under the opening nobody sees
@@ -1017,10 +1033,12 @@ async function init() {
   if (opening) {
     if (linked || when.goal >= FROM) more();
     await until(viewer.ready, SHADERS);
-  } else setTimeout(more, 60);
+  }
   last = performance.now();
   frame(last);
-  if (opening) arrive(more, linked).finally(() => setTimeout(more, 60));
+  const walks = () => (viewer.rest(), sight(), setTimeout(more, 60));
+  if (opening) arrive(more, linked).finally(walks);
+  else walks();
 }
 // Whether the link goes to something of the town after 1878 whatever its date: a street car, a
 // place in one of the later houses, or the outline of a later building. See the end of grow().

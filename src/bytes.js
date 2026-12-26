@@ -3,7 +3,7 @@ import { gunzipSync } from "fflate";
 // Where a file of the walk is. The version keeps an old copy from being used after a change.
 export function address(url) {
   const version =
-    url === "grounds.bin" ? "third3" : /^(coast|distance)\/.*(bin|gz)$/.test(url) ? "yard5" : "";
+    url === "grounds.bin" ? "third3" : /^(coast|distance|first)\/.*(bin|gz)$/.test(url) ? "yard5" : "";
   return version ? url + "?v=" + version : url;
 }
 // A file of the walk, unpacked. Some servers have already unpacked it.
@@ -23,3 +23,5 @@ async function load(url, signal) {
   if (!r.ok) throw Error(url + " missing");
   return new Uint8Array(await r.arrayBuffer());
 }
+// A picture of the walk. The browser unpacks it beside the page as well.
+export const picture = async (url) => createImageBitmap(new Blob([await bytes(url)]), { premultiplyAlpha: "none", colorSpaceConversion: "none" });

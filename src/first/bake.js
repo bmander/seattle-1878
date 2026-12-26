@@ -1,4 +1,5 @@
 // The first ground on its raster, for build.mjs: heights, years and what covers it.
+import { packFirst } from "./surface.js";
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { lives } from "../lives.js";
@@ -133,5 +134,5 @@ export function bakeFirst() {
   trees.push(...cut);
   const rows = Int16Array.from(trees.flatMap(([a, b, z, h, end]) => [a * 10, b * 10, z * 100, h * 100, (end - 1850) * 1000].map(Math.round)));
   const parts = [heights, years, cover, kind, rows].map((a) => Buffer.from(a.buffer));
-  return { bytes: gzipSync(Buffer.concat(parts), { level: 9 }), heights, years, cover, kind, trees };
+  return { bytes: gzipSync(packFirst(new Uint8Array(Buffer.concat(parts))), { level: 9 }), heights, years, cover, kind, trees };
 }

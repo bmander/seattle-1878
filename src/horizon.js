@@ -596,8 +596,10 @@ function hem({ xs, ys, grid }, material) {
 export function* horizon(shore, ranges, probe, world, slope, city, plants) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera();
+  probe = new T.Texture(probe);
   probe.wrapS = T.RepeatWrapping;
   probe.flipY = false;
+  probe.needsUpdate = true;
   const uniforms = { clouds: { value: probe }, ...sunTrail.uniforms, ...light };
   const sky = new T.Mesh(
     new T.SphereGeometry(1, 48, 24),

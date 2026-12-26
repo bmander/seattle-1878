@@ -11,6 +11,7 @@ import { enclose } from "./chunks.js";
 import { clearing, early, trench } from "./clearing.js";
 import { light } from "./daylight.js";
 import { depthFirst } from "./depthFirst.js";
+import { easel } from "./easel.js";
 import * as T from "three";
 import { gunzipSync } from "fflate";
 import { cast, vertex, fragment, finish } from "./shaders.js";
@@ -327,33 +328,9 @@ function nearWood(stock, stand, material, scene) {
   return Object.assign(thicket, { add });
 }
 
-// Makes the walk in steps for spare.js, so that the page goes on while it does.
-export function* createViewer(canvas, compressed, shore, ranges, probe, roads, slope, city) {
-  const strandBounds = city.strand.bounds;
-  lives.load(city);
-  felling.load(city);
-  const renderer = new T.WebGLRenderer({
-    canvas,
-    powerPreference: off("chip") ? "low-power" : "high-performance",
-    alpha: false,
-    antialias: false,
-  });
-  const ctx = renderer.getContext(),
-    gpu = ctx.getExtension("WEBGL_debug_renderer_info");
-  const software =
-    gpu && /swiftshader|llvmpipe/i.test(ctx.getParameter(gpu.UNMASKED_RENDERER_WEBGL));
-  const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(45, 1, 0.25, 650);
-  const bytes = compressed[0] === 31 ? gunzipSync(compressed) : compressed,
-    meta = JSON.parse(new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(10))));
-  const palette = Array.from(
-    { length: 48 },
-    (_, i) => new T.Vector3(...(meta.palette[i]?.slice(1) || [0, 0, 0])),
-  );
-  yield;
-  const mirror = new T.PerspectiveCamera();
-  const tide = new T.WebGLRenderTarget(1, 1);
-  const field = streetField();
+// What the town is painted with. Its pictures and tables come later.
+export function paint(canvas) {
+  const scene = new T.Scene(), { renderer, software, target, send, ready, rest } = easel(canvas, off("chip")), field = streetField();
   const material = new T.ShaderMaterial({
     vertexShader: vertex,
     fragmentShader: fragment,
@@ -375,9 +352,9 @@ export function* createViewer(canvas, compressed, shore, ranges, probe, roads, s
       streetField: { value: field.streetField },
       lanes: { value: field.lanes },
       stretches: { value: field.stretches },
-      roads: { value: roadStrips(roads, renderer) },
+      roads: { value: null },
       outskirts: { value: null },
-      reach: { value: null },
+      reach: { value: [0, 0, 1, 1] },
       earlyMill: { value: false },
       schoolCut: { value: false },
       lowBank: { value: false },
@@ -385,10 +362,47 @@ export function* createViewer(canvas, compressed, shore, ranges, probe, roads, s
       streetCut: { value: 0 },
       visibility: { value: 0 },
       grocery: { value: false },
-      palette: { value: palette },
+      palette: { value: Array.from({ length: 48 }, () => new T.Vector3()) },
     },
     side: T.DoubleSide,
   });
+  material.shade = new T.ShaderMaterial({ name: "Town shadows", vertexShader: vertex, fragmentShader: cast, uniforms: material.uniforms, side: T.DoubleSide, colorWrite: false });
+  const depths = off("depth") ? null : depthFirst(scene, material);
+  const pass = new T.Scene(), uniforms = {
+    capture: { value: target.texture },
+    daylight: sunTrail.uniforms.daylight,
+    sceneDepth: { value: target.depthTexture },
+    invProjection: { value: new T.Matrix4() },
+    shadeContacts: { value: true },
+    pixel: { value: new T.Vector2() },
+    amount: { value: 1 },
+  };
+  pass.add(whole(uniforms, finish));
+  // The corners of the town, for its programs.
+  const corners = batch(new Float32Array(9), new Uint8Array(12), new Uint32Array(3), material, new Uint16Array(3));
+  send([corners, ...depths ? [new T.Mesh(corners.geometry, depths.look)] : []]);
+  send(pass.children, { surface: null });
+  return { renderer, software, target, send, ready, rest, scene, material, depths, pass, uniforms };
+}
+// A pass over the whole picture.
+const whole = (uniforms, fragmentShader) => new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
+  uniforms, fragmentShader, depthTest: false, depthWrite: false,
+  vertexShader: "varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}",
+}));
+// Makes the walk in steps for spare.js, so that the page goes on while it does.
+export function* createViewer(canvas, painted, compressed, shore, ranges, probe, roads, slope, city) {
+  const { renderer, software, target, send, ready, rest, scene, material, depths, pass, uniforms } = painted, strandBounds = city.strand.bounds;
+  lives.load(city);
+  felling.load(city);
+  const camera = new T.PerspectiveCamera(45, 1, 0.25, 650);
+  uniforms.invProjection.value = camera.projectionMatrixInverse;
+  const bytes = compressed[0] === 31 ? gunzipSync(compressed) : compressed,
+    meta = JSON.parse(new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(10))));
+  material.uniforms.palette.value.forEach((colour, i) => colour.set(...(meta.palette[i]?.slice(1) || [0, 0, 0])));
+  yield;
+  const mirror = new T.PerspectiveCamera();
+  const tide = new T.WebGLRenderTarget(1, 1);
+  material.uniforms.roads.value = roadStrips(roads, renderer);
   yield;
   decode(bytes, meta, scene, material, city.campusOwners);
   yield;
@@ -420,8 +434,6 @@ export function* createViewer(canvas, compressed, shore, ranges, probe, roads, s
   scene.add(...cover);
   terrain.outland = ground;
   const thicket = nearWood(stock, stand, material, scene);
-  const depths = off("depth") ? null : depthFirst(scene, material);
-  material.shade = new T.ShaderMaterial({ name: "Town shadows", vertexShader: vertex, fragmentShader: cast, uniforms: material.uniforms, side: T.DoubleSide, colorWrite: false });
   const shadows = caster(scene, light, software);
   // Changes with whatever may cast a shadow: the tiles, the later town and the date.
   const standingNow = () => scene.children.reduce((sum, m) => sum + (m.visible ? m.id * 7 + m.children.length : 0), 0) + ":" + when.now + ":" + season.uniforms.season.value.y;
@@ -438,29 +450,9 @@ export function* createViewer(canvas, compressed, shore, ranges, probe, roads, s
     renderer.render(scene, eye);
     renderer.autoClear = true;
   }
-  const target = new T.WebGLRenderTarget(1, 1, {
-    samples: software ? 0 : Math.min(4, renderer.capabilities.maxSamples),
-  });
-  target.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType);
   const motionTarget = new T.WebGLRenderTarget(1, 1);
   motionTarget.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType);
-  const pass = new T.Scene(),
-    screen = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const uniforms = {
-    capture: { value: target.texture },
-    daylight: sunTrail.uniforms.daylight,
-    sceneDepth: { value: target.depthTexture },
-    invProjection: { value: camera.projectionMatrixInverse },
-    shadeContacts: { value: true },
-    pixel: { value: new T.Vector2() },
-    amount: { value: 1 },
-  };
-  // A pass over the whole picture.
-  const whole = (uniforms, fragmentShader) => new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
-    uniforms, fragmentShader, depthTest: false, depthWrite: false,
-    vertexShader: "varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}",
-  }));
-  pass.add(whole(uniforms, finish));
+  const screen = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const rain = rainfall(shadows.roof, uniforms.pixel);
   const sky = new T.Color(0.776, 0.804, 0.963), own = new T.Color();
   function resize() {
@@ -616,29 +608,30 @@ export function* createViewer(canvas, compressed, shore, ranges, probe, roads, s
   // Sends all shaders to the graphics card ahead of time. Otherwise each is made when its
   // first mesh comes into view, and the walk stands still meanwhile.
   // Materials that no mesh has yet come as a list.
-  let pending = [];
-  function prepare(more = []) {
-    // The town has many meshes of one material, and one of them will do.
-    const looks = new Set(), all = new T.Scene();
-    for (const world of [far, scene]) world.traverse((mesh) => {
-      const own = [mesh.material ?? []].flat();
-      if (own.every((look) => looks.has(look))) return;
-      own.forEach((look) => looks.add(look));
-      all.children.push(Object.create(mesh, { children: { value: [] } }));
-    });
-    const none = new T.BufferGeometry();
-    for (const look of [material.shade, ...more]) all.children.push(new T.Mesh(none, look));
-    // The kind of surface is a part of the program.
-    renderer.setRenderTarget(target);
-    pending.push(...renderer.compile(all, camera));
-    renderer.setRenderTarget(null);
-    pending.push(...renderer.compile(rain.scene, camera));
-  }
-  // Whether the card has made them all, as far as the browser can tell. A picture before that
-  // waits for the card, and the whole page with it.
-  function ready() {
-    pending = pending.filter((look) => renderer.properties.get(look).currentProgram?.isReady() === false);
-    return !pending.length;
+  // With seen, what is not in the picture of the camera waits until view.rest() is called.
+  const met = new WeakSet();
+  function prepare(more = [], seen = false) {
+    const all = [], frustum = new T.Frustum(), ball = new T.Sphere();
+    camera.updateMatrixWorld();
+    frustum.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const shows = (mesh) => {
+      for (let m = mesh; m; m = m.parent) if (!m.visible) return false;
+      const { boundingSphere } = mesh.geometry;
+      return !mesh.frustumCulled || !(boundingSphere?.radius >= 0) || frustum.intersectsSphere(ball.copy(boundingSphere).applyMatrix4(mesh.matrixWorld));
+    };
+    for (const world of [far, scene]) {
+      if (seen) world.updateMatrixWorld();
+      world.traverse((mesh) => {
+        if (mesh.material && !met.has(mesh)) met.add(mesh), all.push(mesh);
+      });
+    }
+    const [now, later] = seen ? [all.filter(shows), all.filter((mesh) => !shows(mesh))] : [all, []];
+    send(now);
+    send(more.map((look) => new T.Mesh(new T.BufferGeometry(), look)));
+    // By night, and on a dull day, nothing has a shadow.
+    if (shadows.any) send(now.filter((mesh) => mesh.material.shade).map((mesh) => new T.Mesh(mesh.geometry, mesh.material.shade)), { surface: shadows.surface });
+    send(later, { wait: true });
+    send(rain.scene.children, { surface: null, wait: !rain.any });
   }
   // The lamp of the engine in use: a point and a direction in the scene. None puts it out.
   // Without it the town keeps its old program, and so the same picture to the last bit.
@@ -673,6 +666,6 @@ export function* createViewer(canvas, compressed, shore, ranges, probe, roads, s
   // felling.add takes a rule for trees that later buildings and clearings remove.
   // calm: only the light has moved on, and the waves of a still picture stay where they are.
   // live and hurried are for the shadows: machines at work, and hours or years that run past.
-  const view = { live: false, hurried: false, calm: false, fell: felling.add, forest, headlight, material, aim, draw, fall, get falling() { return !!wetted; }, prepare, ready, resize, scene, far, camera, renderer, terrain, software, first: null, later: null };
+  const view = { live: false, hurried: false, calm: false, fell: felling.add, forest, headlight, material, aim, draw, fall, get falling() { return !!wetted; }, prepare, ready, rest, resize, scene, far, camera, renderer, terrain, software, first: null, later: null };
   return view;
 }

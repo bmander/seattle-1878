@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readdirSync, statSync } from "node:fs";
 import * as T from "three";
 import { beacon } from "../src/beacon.js";
+import { PLAN } from "../src/first/land.js";
+import { packFirst, unpackFirst } from "../src/first/surface.js";
 import { unpackRelief } from "../src/outland.js";
 import { pack, places } from "../src/repack.js";
 import { unweave, weave } from "../src/weave.js";
@@ -53,6 +55,13 @@ await check("the relief beyond the town", () => {
     assert.deepEqual([now.x, now.y], [old.x, old.y]);
     assert(Buffer.from(old.h.buffer).equals(Buffer.from(now.h.buffer)), file);
   }
+});
+await check("the first ground, with any numbers in it", () => {
+  const n = PLAN.wide * PLAN.high, bytes = Uint8Array.from({ length: 12 * n + 700 }, (_, i) => (i * 40503) >> 7), { trees, ...now } = unpackFirst(packFirst(bytes));
+  const all = Buffer.concat([now.heights, now.years, now.cover, now.kind].map((a) => Buffer.from(a.buffer)));
+  assert(all.equals(Buffer.from(bytes.subarray(0, 12 * n))));
+  const rows = new Int16Array(bytes.slice(12 * n).buffer);
+  assert.deepEqual(trees, Array.from({ length: 70 }, (_, i) => [rows[5 * i] / 10, rows[5 * i + 1] / 10, rows[5 * i + 2] / 100, rows[5 * i + 3] / 100, 1850 + rows[5 * i + 4] / 1000]));
 });
 await check("surfaces with holes, in pieces and of a single triangle", () => {
   const key = (list, name = (v) => v) => Array.from({ length: list.length / 3 }, (_, i) => {
