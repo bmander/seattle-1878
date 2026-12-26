@@ -7,6 +7,7 @@ import { decode } from "./scene.js";
 import { split } from "./chunks.js";
 import { onMesh } from "./outland.js";
 import { tileFile } from "./files.js";
+import { REBUILT } from "./years.js";
 import { joined, numbered } from "./halves.js";
 import { spare, whole } from "./spare.js";
 import { lives, runs } from "./lives.js";
@@ -96,16 +97,6 @@ export function unpack(b, mat) {
   const [m, g] = whole(meshesOf(b, mat));
   signs(m, g);
   return g;
-}
-// The town before any of it is there. It has the names and no corners.
-export function noTown(mat) {
-  const group = new T.Group();
-  for (const name of ["base", "outer"]) {
-    const geometry = new T.BufferGeometry().setIndex(new T.BufferAttribute(new Uint32Array(0), 1));
-    for (const [key, size] of [["position", 3], ["owner", 1], ["kind", 1]]) geometry.setAttribute(key, new T.BufferAttribute(new Float32Array(0), size));
-    group.add(Object.assign(new T.Mesh(geometry, mat), { name, visible: false }));
-  }
-  return { group, whole: false, mesh: (name) => group.getObjectByName(name), set() {} };
 }
 // The town of the base, ready to be drawn: whole, or without what is gone by REBUILT. set() lets
 // it follow the date and the phase of the mill.
@@ -277,6 +268,9 @@ export function stream(viewer, info, invalidate, town, gables) {
       for(const tile of tiles)tile.applyMill?.(phase);
     }
     town.set(when.now, phase);
+    // Doors and windows wait for the walls that they belong to.
+    const walled = town.whole || Math.min(when.now, when.goal) >= REBUILT;
+    for (const t of tiles) if (t.group) t.group.visible = walled;
     // A tile with nothing of these years, or of those on the way there, can wait.
     const first = Math.min(when.now, when.goal), last = Math.max(when.now, when.goal);
     for (const t of tiles) {

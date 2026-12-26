@@ -5,7 +5,7 @@ import { townMap } from "./atlas/index.js";
 import { footprints, sites1878 } from "./footprints.js";
 import { buildingAt } from "./survey/buildings.js";
 import { asked } from "./asked.js";
-import { bytes, unpack, stream, extend, noTown, townOf } from "./city.js";
+import { bytes, unpack, stream, extend, townOf } from "./city.js";
 import { picture } from "./bytes.js";
 import { culled, split, splitLarge } from "./chunks.js";
 import { rest } from "./rest.js";
@@ -52,7 +52,7 @@ import { ribbon } from "./ribbon.js";
 import { off } from "./switches.js";
 import { WALK, evening, span, when } from "./time.js";
 import { MILLED, REBUILT, START, START_HOUR } from "./years.js";
-import { BASE_FILE, FIRST_FILES, GONE_FILE, PICTURES, SIGHTINGS, STARS, WEATHER, gablesOf } from "./files.js";
+import { FIRST_FILES, GONE_FILE, PICTURES, SIGHTINGS, STARS, WEATHER, gablesOf } from "./files.js";
 import { begin, clear, prepare } from "./later/begin.js";
 import { FROM } from "./later/ground/plan.js";
 import { crew } from "./crew.js";
@@ -713,13 +713,13 @@ async function init() {
   const painting = pause().then(() => made(paint(canvas)));
   const files = FIRST_FILES.map((u) => (readers[u] ? read(readers[u], u) : bytes(u)));
   // The crew takes what is unpacked already as it is, and need not wait for the rest.
-  const wanted = FIRST_FILES.flatMap((name, i) => (/ranges/.test(name) ? [] : [files[i].then((data) => [name, data])]));
+  const wanted = FIRST_FILES.flatMap((name, i) => (/base|ranges/.test(name) ? [] : [files[i].then((data) => [name, data])]));
   if (begun) Promise.all(wanted).then((had) => prepare(crew, crewed, Object.fromEntries(had))).catch(() => {});
   // The ground from before 1878 shows in those years only, and the later town asks for it. For
   // all others it comes after the first picture.
   const early = files.pop(), old = first.year < FROM || !entry;
   early.catch(() => {});
-  const [painted, grounds, info, shore, ranges, slope, probe, roads, hourly] = await Promise.all([
+  const [painted, grounds, base, info, shore, ranges, slope, probe, roads, hourly] = await Promise.all([
     painting,
     ...files,
     ...PICTURES.map(picture),
@@ -744,21 +744,21 @@ async function init() {
   Object.assign(pose,millSettings(params,district));
   $("millPhase").value=pose.earlyMill?"early":"later";
   $("millGrade").value=pose.lowGrade?"low":"high";
-  // The walk begins on the bare ground. The town follows, see furnish() below.
-  block = noTown(viewer.material);
+  // The walk begins with the ground of the town and what is on it for good. Of the houses most
+  // follow, see furnish() below.
+  block = await made(wholeTown(base, null));
   viewer.scene.add(block.group);
   const dawn = async () => (viewer.first = await made(createFirst(await early, viewer)));
   if (old) await dawn();
   await pause();
   const gables = new Group();
   streamer = stream(viewer, city, invalidate, block, gables);
-  const walls = hiding(block.mesh("base")), base = read("meshes", BASE_FILE), raise = async (gone) => {
-    const town = await made(wholeTown(await base, gone));
+  const walls = hiding(block.mesh("base")), raise = async (gone) => {
+    const town = await made(wholeTown(base, gone));
     streamer.renew(block = town);
     walls.over(block.mesh("base"));
     sounds.renew();
   };
-  base.catch(() => {});
   burnt = rest({
     needed: () => Math.min(when.now, when.goal) < REBUILT,
     fetch: () => readGone().catch((error) => {
@@ -1008,7 +1008,6 @@ async function init() {
     }
     const small = bytes(gablesOf(city)), stars = bytes(STARS).catch((e) => console.error(e));
     if (back) await burnt.ask();
-    if (!burnt.whole) await raise(null);
     gables.add(...unpack(await small, viewer.material).children);
     wind = plume(viewer.scene);
     const sky = await stars;

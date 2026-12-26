@@ -30,7 +30,7 @@ import { pack as packMeshes, packHill, packRelief } from "./src/repack.js";
 import { pack as packTables, unpack as unpackTables } from "./src/tables.js";
 import { FIRST, MILLED, REBUILT } from "./src/years.js";
 import { tilesFrom } from "./src/city.js";
-import { BASE_FILE, FIRST_FILES, GONE_FILE, LATER_FILES, PICTURES, STARS, WEATHER, gablesOf, knownFile, streetFile, streetsFrom, tileFile } from "./src/files.js";
+import { FIRST_FILES, GONE_FILE, LATER_FILES, PICTURES, STARS, WEATHER, gablesOf, knownFile, streetFile, streetsFrom, tileFile } from "./src/files.js";
 import { threshold } from "./src/places.js";
 import { FROM, SQUARE } from "./src/later/ground/plan.js";
 import { files as streetFiles, known } from "./src/later/ground/squares.mjs";
@@ -276,7 +276,7 @@ write(dir + "photographs.html", read("src/photographs.html", "utf8")
       ...[...FIRST_FILES, ...PICTURES, WEATHER].map((f) => [f, FIRST]),
     ]),
     rest: sent([
-      ...[BASE_FILE, gablesOf(town), STARS].map((f) => [f, FIRST]),
+      ...[gablesOf(town), STARS].map((f) => [f, FIRST]),
       [GONE_FILE, FIRST, 0, REBUILT],
       ...tilesFrom(town, { x, y, yaw }).map(({ id, from, until }) => [tileFile(id), Math.max(FIRST, from), 1, ...until < Infinity ? [until] : []]),
       ...[...LATER_FILES, knownFile(streets.known)].map((f) => [f, FROM]),

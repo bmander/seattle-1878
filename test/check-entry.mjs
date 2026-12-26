@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { downloads } from "../src/entry/downloads.js";
 import { HIGH, WIDE } from "../src/entry/size.js";
-import { BASE_FILE, FIRST_FILES, GONE_FILE, LATER_FILES, PICTURES, STARS, WEATHER } from "../src/files.js";
+import { FIRST_FILES, GONE_FILE, LATER_FILES, PICTURES, STARS, WEATHER } from "../src/files.js";
 import { dragged, easedZoom, pictureSize, walkFov, wheeled, zoomed } from "../src/lens.js";
 import { threshold } from "../src/places.js";
 import { GROWN, REBUILT, START, START_HOUR } from "../src/years.js";
@@ -46,7 +46,7 @@ const lists = JSON.parse(html.match(/\{first:(\[\[.*?\]\]),rest:(\[\[.*?\]\])\}/
 const [first, rest] = lists.map((rows) => rows.map(([url, ...row]) => [url.split("?")[0], ...row])), rows = first.concat(rest), names = rows.map(([file]) => file);
 const tiles = rest.filter(([file]) => /^coast\/.*_[12]\.bin$/.test(file)), streets = rest.filter(([file]) => file.startsWith("later/streets/")), gone = rest.find(([file]) => file === GONE_FILE);
 for (const file of ["viewer.js", ...FIRST_FILES, ...PICTURES, WEATHER]) assert(first.some(([name]) => name === file), "The first picture waits for " + file);
-for (const file of [BASE_FILE, GONE_FILE, STARS, ...LATER_FILES]) assert(rest.some(([name]) => name === file), file + " comes after the first picture");
+for (const file of [GONE_FILE, STARS, ...LATER_FILES]) assert(rest.some(([name]) => name === file), file + " comes after the first picture");
 assert(gone[3] === 0 && gone[4] === REBUILT && REBUILT < GROWN && REBUILT > START, "The town that is gone comes for earlier years only");
 assert(tiles.some((row) => row[4] < GROWN), "So do some tiles");
 assert(tiles.length > 10 && tiles.length < 60 && tiles.every((row) => row[3] === 1), `Tiles around the first view: ${tiles.length}`);

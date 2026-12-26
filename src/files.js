@@ -1,8 +1,6 @@
 // The files with which the walk begins, for main.js, which loads them, and for build.mjs, which
 // gives them to the entry with their sizes.
-export const FIRST_FILES = ["grounds.bin", "coast/index.gz", "distance/shore.gz", "distance/ranges.gz", "distance/beacon.gz", "first/land.gz"];
-// The town of 1878 as far as it stood after REBUILT. The walk begins without it.
-export const BASE_FILE = "coast/base.bin";
+export const FIRST_FILES = ["grounds.bin", "coast/base.bin", "coast/index.gz", "distance/shore.gz", "distance/ranges.gz", "distance/beacon.gz", "first/land.gz"];
 // What was gone by REBUILT, for an earlier year only. See halves.js.
 export const GONE_FILE = "coast/gone.bin";
 export const PICTURES = ["distance/clouds.jpg", "roads.jpg"];
