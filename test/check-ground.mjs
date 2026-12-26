@@ -267,9 +267,9 @@ function standing(things) {
   return count;
 }
 for (const [square, { lives: [faces, near, nearPosts, mid, posts, leaves], index, tops }] of made) {
-  const far = [...faces, index, 0, tops], middle = [far, mid, leaves], sides = [...faces, index, tops];
-  // The upper end of a post is left out farther away than ENDS.
-  square.drawn = [[ENDS, [...middle, sides, posts, near, nearPosts]], [750, [...middle, sides, [posts[0], 10]]], [1150, middle], [1850, [far]]].map(([reach, things]) => [reach, standing(things)]);
+  const far = [...faces, index, 0, tops], middle = [far, [mid[0], 8], leaves], sides = [...faces, index, tops];
+  // The upper end of a post and both ends of a timber are left out farther away than ENDS.
+  square.drawn = [[ENDS, [far, mid, leaves, sides, posts, near, nearPosts]], [750, [...middle, sides, [posts[0], 10]]], [1150, middle], [1850, [far]]].map(([reach, things]) => [reach, standing(things)]);
 }
 let worst = 0, calls = 0, around = 0, on = 0;
 const total = new Int32Array(days.length);

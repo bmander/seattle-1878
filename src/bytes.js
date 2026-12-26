@@ -8,11 +8,15 @@ export function address(url) {
 }
 // A file of the walk, unpacked. Some servers have already unpacked it.
 export async function bytes(url, signal) {
-  // The entry has asked for the first files long ago.
-  const early = await globalThis.overture?.take(address(url))?.catch(() => null);
-  return unzipped(early ?? await load(url, signal));
+  return unzipped(await packed(url, signal));
 }
-async function unzipped(a) {
+// The same as it was sent, for somebody else to unpack.
+export async function packed(url, signal) {
+  return await early(url) ?? load(url, signal);
+}
+// The entry has asked for the first files long ago. Null for one that it has not.
+export const early = async (url) => await globalThis.overture?.take(address(url))?.catch(() => null) ?? null;
+export async function unzipped(a) {
   if (a[0] !== 31) return a;
   // The browser does it beside the page.
   if (globalThis.DecompressionStream) return new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());

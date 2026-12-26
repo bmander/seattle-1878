@@ -11,7 +11,7 @@ const words = process.argv.slice(2), PARTS = 6;
 // of them. The longest go first, so that no core is left alone with one at the end. What is not
 // here is short. The times need not be exact: change one when the lines below tell another.
 const SECONDS = {
-  later: 55, streetcars: 45, electric: 38, ground: 36, power: 32, mill: 21, buildings: 20, engines: 17, yards: 13, "power-house": 12,
+  later: 55, streetcars: 45, electric: 38, ground: 36, power: 32, mill: 21, buildings: 20, engines: 17, yards: 13, "power-house": 12, known: 16,
   fit: 12, cable: 10, walk: 10, waterfront: 10, telegraph: 10, hotel: 9, "exchange-room": 8, house: 7, photographs: 5, streets: 5, sun: 5,
 };
 const long = ([f]) => SECONDS[f.slice(6, -4)] ?? 0;
