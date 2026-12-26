@@ -278,8 +278,9 @@ write(dir + "photographs.html", read("src/photographs.html", "utf8")
     rest: sent([
       ...[gablesOf(town), STARS].map((f) => [f, FIRST]),
       [GONE_FILE, FIRST, 0, REBUILT],
-      ...tilesFrom(town, { x, y, yaw }).map(({ id, from, until }) => [tileFile(id), Math.max(FIRST, from), 1, ...until < Infinity ? [until] : []]),
+      // The crew begins with these.
       ...[...LATER_FILES, knownFile(streets.known)].map((f) => [f, FROM]),
+      ...tilesFrom(town, { x, y, yaw }).map(({ id, from, until }) => [tileFile(id), Math.max(FIRST, from), 1, ...until < Infinity ? [until] : []]),
       ...streetsFrom(streets.squares, SQUARE, [x, y]).map((name) => [streetFile(name, streets.version), FROM, 1]),
       // What both need is listed once.
       ...mill.map((file) => [file, MILLED[0], ...town1893.includes(file) ? [] : [0, MILLED[1]]]),

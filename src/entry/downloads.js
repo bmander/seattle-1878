@@ -1,14 +1,16 @@
 // The files of the walk with their sizes, which build.mjs puts here. They start before the viewer
 // has come, so that they need not wait for it. First come those that the first picture needs, and
-// the others after them. tell() hears how many bytes are there, how many there will be, and
-// whether the first ones are all there. Gives take(url), a file that is on its way already.
+// the others after them. tell() hears how many bytes of the first ones are there, and how many
+// there will be. Gives take(url), a file that is on its way already.
 export function downloads({ linked, year: until }, tell) {
   const wanted = (rows) => rows.filter(([, , from, street, to]) => until >= from && !(until >= to) && !(street && linked));
-  const first = wanted(FILES.first), rest = wanted(FILES.rest), whole = [...first, ...rest].reduce((sum, [, size]) => sum + size, 0), held = new Map(), got = new Map();
+  const first = wanted(FILES.first), rest = wanted(FILES.rest), whole = first.reduce((sum, [, size]) => sum + size, 0), held = new Map(), got = new Map(first.map(([url]) => [url, 0]));
   const note = (url, bytes) => {
+    if (!got.has(url)) return;
     got.set(url, bytes);
-    tell([...got.values()].reduce((sum, v) => sum + v, 0), whole, first.every(([url, size]) => got.get(url) >= size));
+    tell([...got.values()].reduce((sum, v) => sum + v, 0), whole);
   };
+  tell(0, whole);
   async function fetched(url, size) {
     const reply = await fetch(url, { priority: "low" }); // after the town and the viewer
     if (!reply.ok || !reply.body) throw Error(url + " missing");

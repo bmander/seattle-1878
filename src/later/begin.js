@@ -11,7 +11,7 @@ const share = (crew, files) => crew.share(FILES, Object.assign(held, files));
 // Gives what the job begin returns. order: { ready, phase } as in src/crew/later.js.
 export async function begin(crew, order) {
   const files = {};
-  // The opening may have fetched them already, and each comes only once.
+  // The entry may have fetched them already, and each comes only once.
   for (const name of LATER_FILES) {
     const data = await early(name);
     if (data) files[name] = data;
@@ -41,7 +41,7 @@ export function prepare(crew, order, files = {}) {
   share(crew, files);
   for (let i = 0; i < crew.hands; i++) crew.call("later.ahead", order, { rank: -1 }).catch(() => {});
 }
-// The file of the houses, unpacked. What the opening has fetched is still as it was sent.
+// The file of the houses, unpacked. What the entry has fetched is still as it was sent.
 export const houses = async () => (held[CITY] ? unzipped(held[CITY]) : bytes(CITY));
 // Once all houses stand nobody asks for the files again.
 export function finish(crew) {

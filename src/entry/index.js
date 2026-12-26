@@ -12,7 +12,7 @@ const megabytes = (n) => (n / 1e6).toFixed(1);
 
 function entry() {
   const photo = $("entryPhoto"), keys = new Set();
-  let waiting = true, bytes = [0, 1, false], built = 0, hand = null;
+  let waiting = true, bytes = [0, 1], built = 0, hand = null;
   main.classList.add("waiting");
   layer.hidden = bar.hidden = false;
   if (asks.linked) photo.remove();
@@ -24,12 +24,11 @@ function entry() {
     sharp.decode().then(() => (photo.src = sharp.src), () => {});
   }
 
-  // The bar goes by the bytes, and once the walk shows by what is still to be built.
+  // The bar goes by the bytes that the first picture needs, and once the walk shows by what is still to be built.
   function tell() {
-    const [have, all, started] = bytes, there = have >= all, size = there ? "" : `${megabytes(have)} of ${megabytes(all)} MB`;
-    const words = waiting ? started && "Starting the walk" : there && "Building the town", share = there && !waiting ? built : have / all;
-    bar.lastElementChild.textContent = [words, size].filter(Boolean).join(" · ");
-    bar.classList.toggle("busy", there && (waiting || !built));
+    const [have, all] = bytes, there = have >= all, share = waiting ? have / all : built;
+    bar.lastElementChild.textContent = !waiting ? "Building the town" : there ? "Starting the walk" : `${megabytes(have)} of ${megabytes(all)} MB`;
+    bar.classList.toggle("busy", waiting ? there : !built);
     bar.style.setProperty("--share", share);
     bar.setAttribute("aria-valuenow", Math.round(100 * share));
   }

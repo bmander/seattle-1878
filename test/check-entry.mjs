@@ -71,7 +71,7 @@ for (const [file, size] of rows) {
 }
 
 // The downloads: what the first picture needs comes first, a visit of another year gets other
-// files, and the bar counts just the bytes that come.
+// files, and the bar counts just the bytes that the first picture needs.
 {
   const asked = [], open = new Map(), told = [];
   globalThis.FILES = { first: [["a.gz", 4, 1851], ["old.gz", 9, 1851, 0, 1880]], rest: [["b.gz", 6, 1879], ["here.gz", 5, 1851, 1]] };
@@ -83,10 +83,11 @@ for (const [file, size] of rows) {
   open.get("a.gz")(4);
   await turn();
   assert.deepEqual(asked, ["a.gz", "b.gz"], "The rest follows");
-  assert.deepEqual(told.at(-1), [4, 10, true]);
+  assert.deepEqual(told.at(-1), [4, 4], "The bar is full, for the rest is not needed yet");
+  const said = told.length;
   open.get("b.gz")(20); // A server has unpacked it.
   assert.equal((await take("b.gz")).length, 20);
-  assert.deepEqual(told.at(-1), [10, 10, true]);
+  assert.equal(told.length, said, "And it says nothing of the rest");
   assert.equal(take("b.gz"), undefined, "Each is given away once");
   assert.equal(take("old.gz"), undefined);
 }

@@ -82,8 +82,9 @@ export function town({ scene, records, height, fleet }) {
   }
   // Lays the lines anew that somebody can see from a place, one in each frame.
   let turn = 0;
+  const sees = (x, y, zoom) => (state) => state.running || state.cars.some((c) => hypot(...(c.points[0] ?? c.record.at).slice(0, 2).map((v, i) => v - [x, y][i])) < SEEN * zoom);
   function date(year, x, y, zoom = 1, all = false) {
-    const count = traffic.lines.length, seen = (state) => all || state.running || state.cars.some((c) => hypot(...(c.points[0] ?? c.record.at).slice(0, 2).map((v, i) => v - [x, y][i])) < SEEN * zoom);
+    const count = traffic.lines.length, near = sees(x, y, zoom), seen = (state) => all || near(state);
     const wanted = traffic.lines.findIndex((_, i) => { const s = traffic.lines[(turn + i) % count]; return s.year !== year && seen(s); });
     const next = wanted < 0 ? null : traffic.lines[(turn + wanted) % count];
     if (next) turn = (turn + wanted + 1) % count;
@@ -93,6 +94,8 @@ export function town({ scene, records, height, fleet }) {
     return true;
   }
   return {
+    // The rails that date() will ask for, in small steps.
+    ahead: (year, x, y, zoom = 1) => traffic.ahead(year, sees(x, y, zoom)),
     traffic, put, build, detail, nearest, date,
     get list() { return traffic.all; },
     find: (id) => traffic.all.find((c) => c.spec.id.toLowerCase() === id?.toLowerCase()),

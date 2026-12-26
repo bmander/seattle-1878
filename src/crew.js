@@ -14,7 +14,7 @@
 import { find, jobs } from "./crew/jobs.js";
 import { spare } from "./spare.js";
 
-// Half the processors: the page, the graphics and the opening want theirs. More than three
+// Half the processors: the page, the graphics and the entry want theirs. More than three
 // would mostly hold the same town several times.
 export const handsFor = (processors = 2) => Math.max(1, Math.min(3, Math.floor(processors / 2)));
 // The next order waits at the worker already, so that it need not wait for a page that is busy.

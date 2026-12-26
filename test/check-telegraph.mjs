@@ -9,14 +9,15 @@ import { money, pockets } from "../src/inventory.js";
 import { gather, modelNames } from "../src/later/bundle.mjs";
 import { addresses, byId, within } from "../src/telegraph/addresses.js";
 import { join, whipple } from "../src/telegraph/balance.js";
-import { angle, barGrip, effort } from "../src/telegraph/barGrip.js";
+import { angle, barGrip, effort, reach } from "../src/telegraph/barGrip.js";
 import { balance, BASE, Bicycle, ease, edge, GRIP, header, MACHINE, RIDER, runaway, steepest, THUD, TORQUE, TURN, WHEEL } from "../src/telegraph/bicycle.js";
 import { bicycleModel } from "../src/telegraph/bicycleModel.js";
 import { Round } from "../src/telegraph/round.js";
 import { COUNTER, early, FROM, PAY, RACK, stands, UNTIL } from "../src/telegraph/telegraphPlan.js";
 import { when } from "../src/time.js";
 import { check, finish, log, near } from "./kit/check.mjs";
-import { cyclist, pixels } from "./kit/cyclist.mjs";
+import { Guide, needed } from "../src/telegraph/guide.js";
+import { cyclist } from "./kit/cyclist.mjs";
 import { laterTown } from "./kit/later.mjs";
 
 const drawer = (kept = {}) => ({ kept, getItem: (k) => kept[k] ?? null, setItem(k, v) { kept[k] = v; } });
@@ -165,6 +166,24 @@ await check("it has to be ridden", () => {
   for (let t = 0; t < 2; t += 1 / 60) astride.step(1 / 60, { stands: true, bar: 0.2, slope: -0.1 });
   assert(astride.v === 0 && astride.gone === 0);
   near(astride.steer, 0.2, 0.05, "The bar");
+  // With the feet he walks it about, a step at a time, and awkwardly.
+  const walked = (o, seconds = 5) => { const b = start(0), feet = new Set(), paces = []; let yaw = 0; for (let t = 0; t < seconds; t += 1 / 60) { const way = b.step(1 / 60, { stands: true, ...o }); yaw += way ? b.rate / 60 : b.pivot / 60; feet.add(b.foot); paces.push(b.v); } return { b, yaw, feet, paces: paces.slice(60) }; };
+  const ahead = walked({ go: 1 }), back = walked({ go: -1 });
+  assert(ahead.b.gone > 1.5 && ahead.b.gone < 3 && back.b.gone < -1 && -back.b.gone < ahead.b.gone, `${ahead.b.gone} and ${back.b.gone}`);
+  assert(ahead.feet.size === 2 && Math.max(...ahead.paces) > 2 * Math.min(...ahead.paces) && Math.abs(ahead.yaw) < 0.05, "One foot, and then the other");
+  assert(walked({ go: 1, slope: 0.15 }).b.gone < 0.7 * ahead.b.gone && walked({ go: 1, brake: 1 }).b.gone === 0);
+  // A is to the left on the spot, ahead and back, where the bar goes to the other side.
+  for (const go of [0, 1, -1]) {
+    const left = walked({ go, turn: 1 }), right = walked({ go, turn: -1 });
+    assert(left.yaw > 0.5 && right.yaw < -0.5 && Math.sign(left.b.steer) === (go || 1), `${go}: ${left.yaw}, ${right.yaw}`);
+    if (!go) assert.equal(left.b.gone, 0);
+    for (let t = 0; t < 1; t += 1 / 60) left.b.step(1 / 60, { stands: true });
+    assert(left.b.v === 0 && left.b.pivot === 0 && Math.abs(left.b.steer) < 0.05, "And it stands again");
+  }
+  const turned = walked({ turn: 1 }, 0.3).b;
+  assert(turned.pivot > 0);
+  turned.begin(0, 0);
+  assert.equal(turned.pivot, 0, "The ride does not begin with a turn on the spot");
   // Then a push brings it to a pace at which the feet are up, and less of one up a hill.
   const begun = (slope, push = 0) => { const b = start(0); b.begin(push, slope); for (let t = 0; t < 0.5; t += 1 / 60) b.step(1 / 60, { slope, push, bar: 0 }); return b; };
   assert(begun(0).v > 1.6 && !begun(0).foot && begun(0.1).v < 1.2 && begun(0.1).foot && begun(0, -1).v <= 0);
@@ -189,6 +208,66 @@ await check("a person can ride it", () => {
   for (let t = 0; t < 40 && !lost.over; t += 1 / 60) lost.step(1 / 60, { push: cruise, bar: angle(slow(lost, 0, 1 / 60)) });
   assert(lost.over);
 });
+await check("whoever follows the dot stays up, late as they are", () => {
+  // A hand that is late, slow and shaky, and goes only a share of the way or too far.
+  const follow = ({ help, late = 0.45, share = 1, bends = true, seed }) => {
+    const b = new Bicycle(), g = new Guide(b), seen = [], dt = 1 / 30;
+    let hand = 0, yaw = 0, t = 0;
+    b.gone = seed * 137;
+    b.begin(0, 0);
+    for (; t < 20 && !b.over; t += dt) {
+      seen.push(g.look(dt, { hand, help, bend: bends ? (t > 6 && t < 9) - (t > 13 && t < 16) : 0 }));
+      const shake = 1 + 0.2 * Math.sin(t * 5 + seed) * Math.sin(t * 1.7);
+      hand += (share * shake * seen[Math.max(0, seen.length - 1 - Math.round(late / dt))] - hand) * (1 - Math.exp(-dt / 0.08));
+      for (let i = 0; i < 2; i++) { b.step(dt / 2, { push: Math.max(-1, Math.min(1, (4 - b.v) * 0.8)), bar: g.bar(hand, help) }); if (t < 11) yaw += (b.rate * dt) / 2; }
+    }
+    return { up: !b.over, yaw, late: g.late };
+  };
+  const rides = (o) => [1, 2, 3, 4, 5, 6].map((seed) => follow({ ...o, seed })), up = (o) => rides(o).filter((r) => r.up).length;
+  assert.equal(up({ help: 0.35 }), 6);
+  assert.equal(up({ help: 0.35, share: 1.3 }) + up({ help: 0.35, share: 0.7, late: 0.3 }), 12, "Too much, or not enough");
+  // The guide begins with a guess of how late one is, and finds it out.
+  for (const late of [0.25, 0.65]) for (const r of rides({ help: 0.35, late })) assert(r.up && Math.abs(r.late - late - 0.08) < 0.17, `${late}: ${r.late}`);
+  assert.equal(up({ help: 0.35, share: 0, bends: false }), 0, "But one has to do something");
+  assert.equal(up({ help: 1, share: 0 }), 6, "Unless the help does it all");
+  assert(up({ help: 0, late: 0.25, bends: false }) >= 5, "By hand alone, for somebody quick");
+  assert(rides({ help: 0.35 }).every((r) => r.yaw > 0.6), "The dot leads round the bend that was asked for");
+});
+await check("from the bare bar to a hand that only says where to go", () => {
+  // Rides with a hand that stays where it is from the fourth second on, and says how it went.
+  const go = (help, px, { push = () => 0, slope = 0, seconds = 14, v = null } = {}) => {
+    const b = new Bicycle(), g = new Guide(b), dt = 1 / 30, paces = [];
+    let yaw = 0;
+    b.gone = 411;
+    b.begin(0, 0);
+    for (let t = 0; t < seconds && !b.over; t += dt) {
+      const hand = t > 4 ? angle(px) : 0;
+      g.look(dt, { hand, help, push: push(t), slope });
+      const feet = v === null ? g.feet(push(t), 0, help, slope) : { push: Math.max(-1, Math.min(1, (v - b.v) * 0.8)) };
+      for (let i = 0; i < 2; i++) { b.step(dt / 2, { slope, bar: g.bar(hand, help), ...feet }); if (t > 8) yaw += (b.rate * dt) / 2 / (seconds - 8); }
+      paces.push(b.v);
+    }
+    return { b, yaw, at: (t) => paces[Math.round(t / dt)] };
+  };
+  // Without help nothing comes between.
+  const bare = new Guide(start(4));
+  bare.look(1 / 30, { hand: 0.3, push: 0.4 });
+  assert.equal(bare.bar(0.3, 0), 0.3);
+  assert.deepEqual(bare.feet(0.4, 1, 0, 0.1), { push: 0.4, brake: 1 });
+  // To the left is to the left, and about as much, for as long as it stays up by itself.
+  const bends = [0.55, 0.7, 0.85, 1].map((help) => go(help, 60, { v: 4 }));
+  assert(bends.every(({ b, yaw }) => !b.over && yaw > 0.25 && yaw < 0.45), bends.map((q) => q.yaw.toFixed(2)).join());
+  assert(go(1, -60, { v: 4 }).yaw < -0.25 && Math.abs(go(1, 0, { v: 4 }).yaw) < 0.05);
+  // With all the help one cannot throw it over, and with less one can.
+  for (const v of [2.5, 4, 6]) for (const px of [-400, 400]) assert(!go(1, px, { v }).b.over, `${v} m/s, ${px}`);
+  assert(go(0.6, 400, { v: 4 }).b.over);
+  // Up is faster, the middle keeps the pace, up a hill and down it, and down is slower until it stands.
+  const ride = go(1, 0, { seconds: 24, push: (t) => (t > 6 && t < 9 ? 1 : t > 15 ? -1 : 0) });
+  near(ride.at(6), 3, 0.3, "Pace at first");
+  assert(ride.at(9) > 4.2 && Math.abs(ride.at(14.5) - ride.at(10.5)) < 0.5 && ride.at(23) === 0, [6, 9, 10.5, 14.5, 23].map((t) => ride.at(t).toFixed(1)).join());
+  for (const slope of [0.05, -0.08]) near(go(1, 0, { slope }).at(13.5), 3, 0.8, `Pace at ${slope}`);
+  assert.deepEqual([needed(0), needed(0.35), needed(0.6), needed(1)], [1, 1, 0, 0]);
+});
 // The page around the hand, with whatever is asked of it.
 const nodes = {}, page = {}, make = () => {
   const q = { hidden: true, textContent: "", style: {}, children: [], dataset: {}, classList: { toggle() {}, add() {}, remove() {} }, append(...c) { q.children.push(...c); }, replaceChildren(...c) { q.children = c; }, setAttribute() {}, setPointerCapture() {}, blur() {}, click() {}, closest: () => null };
@@ -202,7 +281,7 @@ Object.assign(document, { getElementById: (id) => (nodes[id] ??= make()), queryS
 // A cross with its middle at 500, 450, and a pointer over it.
 function pointer() {
   const ears = {}, canvas = { style: {}, addEventListener(type, f) { (ears[type] ??= []).push(f); }, setPointerCapture() {} };
-  const [button] = (nodes.barGrip = Object.assign(make(), { children: [make(), make()] })).children;
+  const [button] = (nodes.barGrip = Object.assign(make(), { children: [make(), make(), make()] })).children;
   const event = (x, y, more) => ({ pointerId: 1, pointerType: "mouse", button: 0, clientX: x, clientY: y, target: canvas, stopImmediatePropagation() {}, preventDefault() {}, ...more });
   return {
     canvas,
@@ -212,7 +291,7 @@ function pointer() {
   };
 }
 await check("a hand on the screen", () => {
-  for (const a of [-0.8, -0.1, 0, 0.004, 0.3, 0.9]) near(angle(pixels(a)), a, 1e-9, "There and back");
+  for (const a of [-0.8, -0.1, 0, 0.004, 0.3, 0.9]) near(angle(reach(a)), a, 1e-9, "There and back");
   assert(angle(100) > 0.15 && angle(100) < 0.25 && angle(1) < 0.002);
   assert.deepEqual([effort(0), effort(7), effort(150), effort(-400)], [0, 0, 1, -1]);
   near(effort(79), 0.5, 1e-9, "Half way up is half the torque");
@@ -234,6 +313,13 @@ await check("a hand on the screen", () => {
   p.onButton("lostpointercapture", 400, 371);
   p.move(550, 600);
   assert(grip.bar() === angle(-50) && grip.push() === -1, "Without a button");
+  // The dot goes beside it, and tells when it is within.
+  const dot = nodes.barGrip.children[2];
+  assert(dot.hidden);
+  grip.mark(angle(-50));
+  assert(!dot.hidden && dot.style.transform.startsWith("translate(50") && nodes.barGrip.dataset.on === true);
+  grip.mark(angle(90));
+  assert(nodes.barGrip.dataset.on === false);
   // A finger moves the ring as far as it goes itself, from wherever it is put.
   const touch = { pointerType: "touch", pointerId: 7 };
   p.move(10, 10, touch);
@@ -245,7 +331,7 @@ await check("a hand on the screen", () => {
   p.move(0, 0, touch);
   assert.equal(grip.bar(), angle(-30), "It stays there");
   grip.let();
-  assert(nodes.barGrip.hidden && grip.bar() === null && !grip.live);
+  assert(nodes.barGrip.hidden && dot.hidden && grip.bar() === null && !grip.live);
   // Whoever is interrupted has the button again.
   grip.offer();
   p.onButton("down", 500, 450);
@@ -369,6 +455,9 @@ await check("an errand through the streets, with a bicycle", async () => {
   assert.equal(place.work.goal.id, "frye");
   assert.equal(offered(), "", "It does not offer at once to take it back");
   assert(!nodes.errand.hidden && nodes.errand.children[1].textContent === "George F. Frye");
+  // This rider knows how to ride, and wants no help.
+  assert.equal(place.help, 0.35);
+  place.help = 0;
   // Out at the door, and to the bicycle at the wall.
   const walk = (x, y) => { Object.assign(pose, { x, y, z: world.height(x, y) }); run(0.5); };
   const [bx, by] = RACK.at;
@@ -459,14 +548,35 @@ await check("an errand through the streets, with a bicycle", async () => {
   place.lead();
   run(1);
   place.mount();
+  // Astride, they walk it about until the hand is at the button.
+  const { bike } = place, at = () => [bike.x, bike.y, bike.yaw], hold = (k, seconds) => { const [x, y, a] = at(); key(k, true); run(seconds, 1 / 60); key(k, false); run(0.6, 1 / 60); const [u, v, b] = at(); return [(u - x) * Math.cos(a) + (v - y) * Math.sin(a), Math.atan2(Math.sin(b - a), Math.cos(b - a))]; };
+  const [on] = hold("w", 2), [back] = hold("s", 2), [still, left] = hold("a", 1), [, right] = hold("d", 1);
+  assert(on > 0.5 && back < -0.3 && Math.abs(still) < 0.01 && left > 0.3 && right < -0.3, [on, back, still, left, right].join());
+  assert(place.machine.v === 0 && place.hold === "riding" && nodes.barGrip.dataset.phase === "ready");
+  near(Math.hypot(pose.x - bike.x, pose.y - bike.y), 0.04, 0.15, "The rider comes along");
   hand.onButton("down", 500, 450);
+  assert(Math.abs(hold("w", 1)[0]) < 0.01, "A hand at the button is about to ride");
   hand.onButton("up", 500, 450);
   run(0.5, 1 / 60);
-  for (const k of ["w", "a", "arrowup"]) key(k, true);
+  const mark = place.guide.mark;
+  for (const k of ["w", "a"]) key(k, true);
   const slower = place.machine.v;
   run(0.2, 1 / 60);
   assert(slower > 1.6 && place.machine.v < slower && place.machine.tread === 0);
-  for (const k of ["w", "a", "arrowup"]) key(k, false);
+  assert(place.guide.want > 0 && place.guide.mark !== mark && !nodes.barGrip.children[2].hidden, "A asks for a bend, and the dot leads there");
+  for (const k of ["w", "a"]) key(k, false);
+  key("arrowup", true);
+  run(0.2, 1 / 60);
+  key("arrowup", false);
+  assert(place.help > 0.05 && place.help < 0.15, "The arrow is for more help");
+  assert.equal(nodes.barGrip.dataset.phase, "live", "At a pace they do not put the feet down");
+  // At a stand they do, and the button is there again for the next push.
+  place.machine.v = 0;
+  place.machine.foot = 1;
+  assert(hold("s", 1)[0] < -0.1 && nodes.barGrip.dataset.phase === "ready");
+  hand.onButton("down", 500, 450);
+  hand.onButton("up", 500, 450);
+  run(0.5, 1 / 60);
   // Off it at speed: one comes to a stand, and it goes on, falls, and lies there.
   place.machine.v = 5;
   const from = [pose.x, pose.y];

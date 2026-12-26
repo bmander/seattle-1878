@@ -576,7 +576,7 @@ function wire() {
       const hit = walkHit(viewer, canvas, x, y);
       if (workplaces.pick(hit)) return null;
       // A later building or deck may stand before the town of 1878.
-      const newer = later?.pick?.(aim(viewer, canvas, x, y));
+      const newer = (later ?? viewer.streets)?.pick?.(aim(viewer, canvas, x, y));
       const front = newer && !(hit?.distance < newer.distance) ? newer : null;
       const dest = landing(front ? front.face && front : hit, terrain);
       if (!dest) {
@@ -676,6 +676,8 @@ async function arrive() {
   spare.share = viewer.software ? 40 : undefined;
   document.querySelector("main").classList.remove("building");
   entry?.done();
+  // Some hundredths of a second at once, which no picture has while the town is being built.
+  sounds.start();
 }
 // The town with all its parts, ready for the scene.
 function* wholeTown(base, gone) {
@@ -962,7 +964,6 @@ async function init() {
   };
   new ResizeObserver(resize).observe(canvas);
   canvas.addEventListener("webglcontextrestored", resize);
-  sounds.start();
   $("loading").hidden = true;
   if (params.has("debug")) {
     watch = stopwatch(viewer);
@@ -1086,7 +1087,7 @@ async function grow() {
   const phase = millPhase({ ...pose, photo: null }), fitted = Object.keys(city.fitParams).length > 0, ready = phase === LOWER && !fitted;
   const ground = await earth.createGround({ viewer, city, terrain: old, when, invalidate, phase, fitted, ready, begun: ready ? begun : null, opens: (streets) => (viewer.streets = streets).update(), risen: ([w, s, e, n]) => {
     // One stands on the new ground as soon as it lies there.
-    if (pose.x > w && pose.x < e && pose.y > s && pose.y < n) redate(when.now);
+    if (pose.x > w && pose.x < e && pose.y > s && pose.y < n) land();
   } });
   // One can walk on the streets before the houses are ready.
   viewer.streets = ground;
@@ -1099,7 +1100,10 @@ async function grow() {
   const lines = await earth.streetcars().catch((error) => console.warn("No street cars", error));
   const tramway = lines && workplaces.open("tramway", earth.riding({ ...driver, records: lines, fleet, height: earth.bedOf(ground.plan, (x, y) => old.height(x, y)) }));
   earth.doors(driver).forEach(workplaces.expect);
+  // The rails take a tenth of a second, which no single picture has.
+  const rails = tramway && spare.through(tramway.town.ahead(when.now, pose.x, pose.y, pose.zoom));
   await workplaces.due(params.has("photo") ? null : params.get("station"));
+  await rails;
   fleet.settle();
   // Its shaders have to be there before it shows. The next picture would wait for them.
   viewer.prepare([...ground.looks, ...town.looks]);
