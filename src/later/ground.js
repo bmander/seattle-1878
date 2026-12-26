@@ -61,11 +61,12 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
   // The files of squares, by name: null while one is on its way, its bytes, or false if it did not come.
   const files = new Map();
   let coming = 0;
-  function ask(name) {
-    if (files.has(name) || coming >= FETCHES) return;
+  // One that is near and in view waits for none of the others, and they let all other files go ahead.
+  function ask(name, first) {
+    if (files.has(name) || (coming >= FETCHES && !first)) return;
     files.set(name, null);
     coming++;
-    Promise.race([packed(streetFile(name, streets.version)), patience()]).catch((error) => {
+    Promise.race([packed(streetFile(name, streets.version), undefined, first ? "auto" : "low"), patience()]).catch((error) => {
       console.warn("The crew makes the streets of " + name + " itself:", error.message);
       return false;
     }).then((file) => {
@@ -151,7 +152,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
       g.setAttribute("life", new T.BufferAttribute(made.wires.lists[1], 2));
       mesh("wires", g, looks.wires, square, sphere, NEAR, made.wires.box);
     }
-    living(square, FOOT);
+    living(square, FOOT, awaits);
     group.add(square.group);
     patch(square.i, square.j, true);
     risen(room(square));
@@ -205,9 +206,10 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
     if (!shows && spare.moving) return void spare.later(pass);
     for (let k = wanted.length - 1; k >= 0 && ordered < 2 * crew.hands + 1; k--) {
       const square = wanted[k], name = nameOf(square);
-      // Without the plan one cannot stand on it, and so not next to it.
-      if (square.order || (!plan && square.far < BESIDE)) continue;
-      if (shows && square.fetch) ask(name);
+      if (square.order) continue;
+      if (shows && square.fetch) ask(name, square.rank < NEAR);
+      // Without the plan one cannot stand on it, and so not next to it. Its file comes all the same.
+      if (!plan && square.far < BESIDE) continue;
       const file = files.get(name);
       if (file === null) continue;
       // It waits for one of those that are on their way.

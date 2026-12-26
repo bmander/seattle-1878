@@ -48,16 +48,19 @@ function wires({ geometry }) {
 // or a beam is about a pixel wide there.
 export const ENDS = 260, END = { "Later posts": 9, "Later timber": 12 };
 
-// The sides of streets are drawn up to `foot` metres away.
-export function living(square, foot) {
+// The sides of streets are drawn up to `foot` metres away. awaits([west, south, east, north]) tells
+// whether a square there is still to come. Wires wait for it, as their next pole may stand in it.
+export function living(square, foot, awaits = () => false) {
   const parts = square.group.children.map((mesh) => ({
     mesh, box: roomOf(mesh),
     stands: mesh === square.faces ? streets(square, foot) : mesh.geometry.isInstancedBufferGeometry ? things(mesh) : wires(mesh),
   }));
+  let hung = false;
+  const hangs = ({ min, max }) => (hung ||= !awaits([min.x, -max.z, max.x, -min.z]));
   square.group.userData.cull = (view) => {
     const year = Math.fround(clearing.today.value);
     for (const { mesh, box, stands } of parts) {
-      mesh.visible = square.far < mesh.userData.reach && view.intersectsBox(box) && stands(year);
+      mesh.visible = square.far < mesh.userData.reach && view.intersectsBox(box) && stands(year) && (mesh.name !== "Later wires" || hangs(box));
       if (mesh.name in END) mesh.geometry.setDrawRange(square.far < ENDS ? 0 : END[mesh.name], Infinity);
     }
   };

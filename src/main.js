@@ -567,7 +567,7 @@ function wire() {
       const hit = walkHit(viewer, canvas, x, y);
       if (workplaces.pick(hit)) return null;
       // A later building or deck may stand before the town of 1878.
-      const newer = later?.pick?.(aim(viewer, canvas, x, y));
+      const newer = (later ?? viewer.streets)?.pick?.(aim(viewer, canvas, x, y));
       const front = newer && !(hit?.distance < newer.distance) ? newer : null;
       const dest = landing(front ? front.face && front : hit, terrain);
       if (!dest) {
@@ -1009,7 +1009,10 @@ async function grow() {
   const lines = await earth.streetcars().catch((error) => console.warn("No street cars", error));
   const tramway = lines && workplaces.open("tramway", earth.riding({ ...driver, records: lines, fleet, height: earth.bedOf(ground.plan, (x, y) => old.height(x, y)) }));
   earth.doors(driver).forEach(workplaces.expect);
+  // The rails take a tenth of a second, which no single picture has.
+  const rails = tramway && spare.through(tramway.town.ahead(when.now, pose.x, pose.y, pose.zoom));
   await workplaces.due(params.has("photo") ? null : params.get("station"));
+  await rails;
   fleet.settle();
   // Its shaders have to be there before it shows. The next picture would wait for them.
   viewer.prepare([...ground.looks, ...town.looks]);

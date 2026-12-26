@@ -1,6 +1,6 @@
 import { alive } from "../time.js";
 import { wrap } from "../maths.js";
-import { layRoute, PASS } from "./route.js";
+import { layRoute, laying, PASS } from "./route.js";
 import { carSpec } from "./specs.js";
 // The cars of all lines on a date: where each stands, how far its road is free, and what
 // the crews do while somebody drives a car of their line. No drawing here, so that the
@@ -53,10 +53,19 @@ export class Traffic {
     if (car.aboard) this.left.push(car);
     Object.assign(car, { machine: null, moved: false, crewed: false, points: [] });
   }
+  // Measures the rails of a date in small steps before anybody asks for them. lay() takes them then.
+  *ahead(year, now = () => true) {
+    for (const state of this.lines) {
+      if (state.year === year || !now(state) || !state.cars.some((c) => alive(c.record, year))) continue;
+      state.next = { year, route: yield* laying(state.line, this.tracks, year, (x, y) => this.height(x, y, year)) };
+    }
+  }
   lay(state) {
     const { year } = this, wanted = state.cars.filter((c) => alive(c.record, year));
     state.year = year;
-    const route = wanted.length ? layRoute(state.line, this.tracks, year, (x, y) => this.height(x, y, year)) : null;
+    const { next } = state;
+    state.next = null;
+    const route = !wanted.length ? null : next?.year === year ? next.route : layRoute(state.line, this.tracks, year, (x, y) => this.height(x, y, year));
     const same = route && state.route?.tracks.join() === route.tracks.join();
     state.route = route;
     for (const other of this.lines) other.meets = null;
