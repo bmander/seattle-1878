@@ -8,7 +8,7 @@ import { toScene } from "../src/coords.js";
 import { evidence } from "../src/survey/buildings.js";
 import { photos } from "../src/survey/controls.js";
 import { initial as fitStart, camera as fitCamera, projection as fitProject } from "../src/survey/fitGeometry.js";
-import { blocked, makeWires } from "../src/survey/funnels.js";
+import { blocked, labelPoint, makeHighlight, makeWires } from "../src/survey/funnels.js";
 import { frustum, photoLens, toWorld } from "../src/survey/photoGeometry.js";
 import { buildingFaces, silhouette, outlines } from "../src/survey/silhouette.js";
 import { photosAtSpot, frameSpot, sightlineBlocked } from "../src/survey/spotPhotos.js";
@@ -84,6 +84,46 @@ await check("the wires of the cameras", () => {
   assert(!blocked(scene,caster,new t.Vector3(0,0,-80)));
   assert(!blocked(scene,caster,new t.Vector3(100,0,-612)));
   console.log("Fixed wireframes, distant stations, occlusion and zoom verified");
+});
+// The funnel under the mouse has its edges in one buffer that is written again for each, and its
+// date over the upper edge of the picture, or what is in view of it.
+await check("the funnel under the mouse", () => {
+  const camera = new t.PerspectiveCamera(60,1,.075,1800);
+  const station=(cam,ahead=1)=>({cam,axes:[[ahead,0,0],[0,0,1],[0,ahead,0]],aspect:1.4,fov:31});
+  const {visible,update}=makeWires(camera,[station([0,20,0]),station([4,40,0]),station([0,2,0],-1)]);
+  update();
+  const {mesh,show}=makeHighlight(), {data}=mesh.geometry.attributes.instanceStart;
+  assert(!mesh.visible);
+  show(visible[1]);
+  assert(mesh.visible && !mesh.material.depthWrite);
+  assert.equal(mesh.geometry.instanceCount,8);
+  assert.deepEqual([...data.array.slice(0,3)],visible[1].apex.toArray());
+  assert.deepEqual([...data.array.slice(4*6,4*6+3)],[...new Float32Array(visible[1].vertices[1].toArray())]);
+  show(null);
+  assert(!mesh.visible);
+  const flat=v=>v.clone().project(camera), near=(a,b)=>assert(Math.abs(a-b)<1e-9,`${a} is not ${b}`);
+  // In full view it stands over the middle of the upper edge.
+  for(const row of visible.slice(0,2)){
+    const [,l,r]=row.vertices.map(flat),at=labelPoint(camera,row);
+    near(at.x,(l.x+r.x)/2);
+    near(at.y,l.y);
+  }
+  // One that points at the eye has its picture behind it. What shows still gets the label.
+  const facing=labelPoint(camera,visible[2]);
+  assert(Math.abs(facing.x)<=1+1e-9 && facing.y>0 && facing.y<=1+1e-9);
+  // Of an edge that leaves the view, the middle of the part within counts.
+  camera.rotation.y=-.55;
+  update();
+  const [,l,r]=visible[0].vertices.map(flat),cut=labelPoint(camera,visible[0]);
+  assert(l.x<-1 && r.x>-1);
+  near(cut.x,(r.x-1)/2);
+  // Close behind the lens every edge can be out of view.
+  camera.rotation.y=0;
+  camera.fov=10;
+  camera.position.set(0,0,-20.6);
+  camera.updateProjectionMatrix();
+  update();
+  assert.equal(labelPoint(camera,visible.find(r=>r.i===0)),null);
 });
 // A photo search uses the entire solved catalog, including cameras behind
 // the walker. The ground point must coincide with the rendered lens.
