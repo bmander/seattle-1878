@@ -1,55 +1,72 @@
 import { clamp } from "../maths.js";
-// The hand on the screen that rides the bicycle. Wherever it is put down it has hold of the bar
-// and the pedals at once: to the sides it turns the bar, upwards it treads, and downwards it
-// holds back. A cross shows where the bar is straight and the feet are idle.
+// The hand that rides the bicycle, on a cross in the picture: to the sides of it the bar turns,
+// above it the feet tread, and below it they hold back. Whoever stands over the machine finds a
+// button in the middle. Pressed and dragged it goes to where the ride is to begin, and when it is
+// let go the ride begins. From then on the pointer steers without a button. A finger moves the
+// ring by as much as it moves itself, and leaves it there when it is lifted.
 const { abs, max, sign } = Math;
 const FINE = 0.0016, WIDE = 220; // radians for a pixel near the middle, and where that doubles
 const IDLE = 8, FULL = 150; // pixels up or down for nothing and for everything
+const HEIGHT = 0.45; // of the middle, as a share of the page from its top
 
 export const angle = (px) => FINE * px * (1 + (px / WIDE) ** 2);
-export function pixels(a) {
-  let px = a / FINE;
-  for (let i = 0; i < 12; i++) px -= (angle(px) - a) / (FINE * (1 + 3 * (px / WIDE) ** 2));
-  return px;
-}
 export const effort = (px) => sign(px) * clamp(max(0, abs(px) - IDLE) / (FULL - IDLE));
 
-// rides() tells whether somebody is on it, and steer() how the bar stands.
-export function barGrip({ canvas, rides, steer, stir }) {
-  const cross = document.getElementById("barGrip"), knob = cross?.children[0];
-  let hand = null;
-  const mine = (e) => { e.stopImmediatePropagation(); e.preventDefault(); };
-  function show() {
-    cross.hidden = !hand;
-    if (hand) {
-      cross.style.transform = `translate(${hand.x0}px, ${hand.y0}px)`;
-      knob.style.transform = `translate(${hand.x - hand.x0}px, ${hand.y - hand.y0}px)`;
-    }
+// go() is called when the ride begins.
+export function barGrip({ canvas, go, stir }) {
+  const cross = document.getElementById("barGrip"), [button, ring] = cross.children;
+  let phase = "off", x = 0, y = 0, finger = null;
+  const middle = () => [innerWidth / 2, innerHeight * HEIGHT];
+  function show(next = phase) {
+    phase = next;
+    cross.hidden = phase === "off";
+    cross.dataset.phase = phase;
+    canvas.style.cursor = phase === "live" ? "none" : "";
+    ring.style.transform = `translate(${x}px, ${y}px)`;
     stir();
   }
-  function off() { if (hand) { hand = null; show(); } }
-  canvas.addEventListener("pointerdown", (e) => {
-    if (!rides() || e.button) return;
-    mine(e);
-    if (hand) return;
-    canvas.setPointerCapture(e.pointerId);
-    // It takes the bar as it stands, so the middle can lie beside the finger.
-    hand = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX + pixels(steer()), y0: e.clientY };
-    show();
+  function to(e) { const [u, v] = middle(); x = e.clientX - u; y = e.clientY - v; show(); }
+  function set(next) { x = y = 0; finger = null; show(next); }
+  const mine = (e) => { e.stopImmediatePropagation(); e.preventDefault(); };
+
+  button.onpointerdown = (e) => {
+    if (phase !== "ready" || e.button) return;
+    e.preventDefault();
+    button.setPointerCapture(e.pointerId);
+    finger = { id: e.pointerId };
+    show("armed");
+  };
+  button.onpointermove = (e) => { if (phase === "armed" && finger.id === e.pointerId) to(e); };
+  button.onpointerup = (e) => {
+    if (phase !== "armed" || finger.id !== e.pointerId) return;
+    finger = null;
+    show("live");
+    go();
+  };
+  button.onpointercancel = button.onlostpointercapture = () => { if (phase === "armed") set("ready"); };
+
+  // Before anything else on the page, since the pointer may be over the panel.
+  addEventListener("pointermove", (e) => {
+    if (phase !== "live") return;
+    if (e.pointerType !== "touch") { if (e.target === canvas) e.stopImmediatePropagation(); to(e); }
+    else if (finger?.id === e.pointerId) { x = e.clientX + finger.x; y = e.clientY + finger.y; show(); }
   }, true);
-  canvas.addEventListener("pointermove", (e) => {
-    if (hand?.id !== e.pointerId) return;
+  // Nothing in the picture is looked at or clicked on meanwhile.
+  canvas.addEventListener("pointerdown", (e) => {
+    if (phase !== "armed" && phase !== "live") return;
     mine(e);
-    hand.x = e.clientX;
-    hand.y = e.clientY;
-    show();
+    if (phase !== "live" || e.pointerType !== "touch" || finger) return;
+    canvas.setPointerCapture(e.pointerId);
+    finger = { id: e.pointerId, x: x - e.clientX, y: y - e.clientY };
   }, true);
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
-    canvas.addEventListener(type, (e) => { if (hand?.id === e.pointerId) { mine(e); off(); } }, true);
+    canvas.addEventListener(type, (e) => { if (phase === "live" && finger?.id === e.pointerId) finger = null; }, true);
   return {
-    // The angle of the bar to the left, or null when no hand holds it.
-    bar: () => (hand ? angle(hand.x0 - hand.x) : null),
-    push: () => (hand ? effort(hand.y0 - hand.y) : 0),
-    let: off,
+    get live() { return phase === "live"; },
+    // The angle of the bar to the left, or null when no hand turns it.
+    bar: () => (phase === "armed" || phase === "live" ? angle(-x) : null),
+    push: () => (phase === "live" ? effort(-y) : 0),
+    offer: () => set("ready"),
+    let: () => { if (phase !== "off") set("off"); },
   };
 }

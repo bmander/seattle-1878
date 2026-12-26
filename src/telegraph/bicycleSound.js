@@ -48,7 +48,7 @@ export function bicycleSounds(getField = () => null) {
     paper() { blow(3800, 0.12, 0.16, 0, true); blow(5200, 0.09, 0.2, 0.12, true); },
     knock() { for (const t of [0, 0.19, 0.38]) { blow(210, 0.35, 0.09, t, true); blow(620, 0.16, 0.05, t, true); } },
     bump(k) { blow(130, 0.5 * k, 0.12, 0, true); blow(1700, 0.1 * k, 0.12, 0.01, true); },
-    fall() { blow(110, 0.8, 0.3, 0, true); [0.03, 0.16, 0.34].forEach((t, i) => { blow(1300 + 700 * i, 0.3 / (i + 1), 0.25, t, true); blow(2150 + 390 * i, 0.05, 0.4, t); }); },
+    fall(far = 0) { const k = 1 / sqrt(1 + (far * far) / 9); blow(110, 0.8 * k, 0.3, 0, true); [0.03, 0.16, 0.34].forEach((t, i) => { blow(1300 + 700 * i, (0.3 * k) / (i + 1), 0.25, t, true); blow(2150 + 390 * i, 0.05 * k, 0.4, t); }); },
     // Once for every picture: metres a second, turns of the pedals since the last time, and
     // how far off it is.
     update(v, turned, far, spoon) {

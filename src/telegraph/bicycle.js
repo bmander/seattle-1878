@@ -19,15 +19,16 @@ export const TURN = PI * GEAR * inch; // metres for a turn of the pedals
 // what turns with the bar, and the wheels. The boy sits upright and does not lean by himself.
 const tilt = atan2(HEAD[0] - UP[0], UP[1] - HEAD[1]);
 const boy = { m: 55, x: 0.3, z: -1.16, xx: 4.6, zz: 1.7, xz: 0.6 }, frame = { m: 12.8, x: 0.38, z: -0.6, xx: 0.9, zz: 0.9, xz: 0 };
-export const balance = whipple({
-  base: BASE, tilt, trail: HEAD[0] + tan(tilt) * HEAD[1] - BASE, body: join(boy, frame),
+const sizes = {
+  base: BASE, tilt, trail: HEAD[0] + tan(tilt) * HEAD[1] - BASE,
   fork: { m: 3.4, x: 0.86, z: -0.86, xx: 0.17, zz: 0.06, xz: -0.03 },
   rear: { r: WHEEL, m: 3.6, xx: 0.2, yy: 0.38 }, front: { r: WHEEL, m: 3.2, xx: 0.18, yy: 0.35 },
-});
+};
+export const balance = whipple({ ...sizes, body: join(boy, frame) }), alone = whipple({ ...sizes, body: frame }); // with the boy, and without him
 export const RIDER = boy.m, MACHINE = balance.mass - RIDER;
-const MASS = balance.mass, WEIGHT = MASS * G;
-const ROLL = 0.02 * WEIGHT; // solid tyres on planks and dirt
-const AIR = 0.3; // drag in N for a square metre a second, upright
+const WEIGHT = balance.mass * G;
+const ROLLS = 0.02, ROLL = ROLLS * WEIGHT; // solid tyres on planks and dirt, as a share of the weight
+const AIR = 0.3, THIN = 0.08; // drag in N for a square metre a second, upright, and of the machine alone
 // How hard he can tread: standing up, when he pulls at the bar as well and has about 1.3 times
 // his weight on the crank. force is what comes to the ground of it in N, power in watts. What
 // is above EASE costs his breath, and there is enough of it for HARD seconds of the utmost.
@@ -43,12 +44,14 @@ const SLIDES = 0.85; // and what is left of that once it slides
 const OVER = 0.87; // radians: at half of a right angle the pedal and the bar are in the street
 // The hands: they pull the bar to its place like a spring, with no more than PULL. As stiff as
 // this somebody holds it lightly. The front wheel then still turns by itself a little to the side
-// where the machine falls, without which nobody would be quick enough. Left alone it turns
-// freely, and only the head and the sleeves rub a little.
+// where the machine falls, without which nobody would be quick enough. Without
+// a rider it turns freely, and only the head rubs a little.
 const STIFF = 40, DAMP = 3, PULL = 45, RUB = 0.25; // N m, N m s, N m, N m s
 export const FAR = 0.9; // radians to which the bar goes round
 // The foot on the street: up to a walk, and off it a little faster. With it he can push.
 const DOWN = 1, UPON = 1.6, SHOVE = 30; // m/s, m/s, N
+const KICK = 1.8, HASTE = 5; // m/s with which he pushes off on the level, and m/s² until then
+const LEAP = 0.3; // radians a second to which the machine tips when somebody jumps off it
 export const THUD = 3; // metres a second down on the street, about half a metre of fall: too hard
 const FAST = 125, REST = 90; // turns of the pedals in a minute: the feet go to the rests, and come back
 export const steepest = (MOST.force - ROLL) / WEIGHT; // the slope on which it stops, whatever he does
@@ -57,9 +60,6 @@ export const runaway = (ROLL + SPOON) / WEIGHT; // the slope down which the brak
 // The slowing, as a share of G, at which the rear wheel would lift. On a high wheel it is a
 // fifth. Here the rider sits behind the front wheel, and no brake of the time comes near.
 export const header = (slope = 0) => (BASE - balance.x) / -balance.z + min(0, slope);
-
-// The angle of the bar that carries a lean round a bend, at a pace.
-export const barFor = (lean, v) => (lean * G * BASE) / max(v, 1.5) ** 2;
 
 // Each wheel goes up and down by itself, as if half the weight sat on it. That is very nearly
 // so for a machine whose weight reaches as far out as its hubs.
@@ -75,7 +75,8 @@ export class Bicycle {
     this.stalled = false; // the hill was too much
     this.slides = this.over = false; // the tyres have let go, and it lies on its side
     this.foot = 1; // on the street at the left, 1, at the right, -1, or up, 0
-    this.spoon = this.gone = 0;
+    this.spoon = this.gone = this.kick = 0;
+    this.load = balance;
     this.rear = wheel();
     this.front = wheel();
   }
@@ -83,14 +84,25 @@ export class Bicycle {
   stand(rear, front) {
     for (const [w, z] of [[this.rear, rear], [this.front, front]]) Object.assign(w, wheel(), { z, under: z });
   }
+  // Pushes off from the street. Uphill that gives less, and who holds back wants none of it.
+  begin(push, slope) { this.kick = KICK * clamp(1 - 4 * slope) * clamp(1 + push); }
+  // The rider has jumped off to one side, 1 for the left, and it goes on without him.
+  abandon(side) {
+    this.load = alone;
+    this.foot = this.kick = 0;
+    this.tips -= side * LEAP;
+  }
+  get ridden() { return this.load === balance; }
   get rpm() { return (abs(this.v) / TURN) * 60; }
   // Whether it flies, with both wheels.
   get flying() { return this.rear.air > 0.02 && this.front.air > 0.02; }
   // One step of time. slope is the rise of the street for a metre, and push what the feet do,
   // from -1, against the pedals, to 1. bar is the angle at which the hands hold it, to the left,
-  // or null when they lie on it loosely. brake is 0 or 1. The answer is the way it has gone, in metres.
-  step(dt, { slope = 0, push = 0, brake = 0, bar = null }) {
+  // or null when nobody turns it. brake is 0 or 1. With stands he has both feet on the street. The
+  // answer is the way it has gone, in metres.
+  step(dt, { slope = 0, push = 0, brake = 0, bar = null, stands = false }) {
     this.time += dt;
+    const { mass } = this.load, weight = mass * G, roll = ROLLS * weight;
     this.spoon += (brake - this.spoon) * (1 - exp(-dt * 14));
     if (this.rpm > FAST) this.rests = true;
     else if (this.rpm < REST) this.rests = false;
@@ -107,20 +119,21 @@ export class Bicycle {
     this.wind = clamp(this.wind + dt * (over > 0 ? -over / HARD : (1.2 - mean / EASE.force) / 60));
     if (this.wind === 0) this.short = 6; // seconds in which he has to get his breath
     this.short = max(0, this.short - dt);
-    const down = this.flying ? 0 : -slope * WEIGHT, drag = (this.flying ? 0 : ROLL) + AIR * v * v, back = drives * legs * pulse + shoe;
-    if (v <= 0) {
+    const down = this.flying ? 0 : -slope * weight, drag = (this.flying ? 0 : roll) + (this.ridden ? AIR : THIN) * v * v, back = drives * legs * pulse + shoe;
+    const kick = min(this.kick, HASTE * dt);
+    this.kick -= kick;
+    if (stands) this.v = 0;
+    else if (v <= 0) {
+      // From a stand it rolls when more pulls at it than holds it. Else a foot can push it back.
       this.rests = false;
-      this.stalled = push > 0 && tread + down <= ROLL;
-      this.v = push > 0 && !brake && !this.stalled ? ((tread + down - ROLL) / MASS) * dt : min(0, 0.6 * push) || 0;
-    } else {
-      this.stalled = false;
-      this.v = max(0, v + ((tread + down - drag - back) / MASS) * dt);
-      if (this.v === 0) this.stalled = push > 0 && tread + down <= ROLL;
-    }
+      const more = tread + down - roll - shoe - drives * legs;
+      this.v = kick + (more > 0 ? (more / mass) * dt : legs > down && !brake ? 0.6 * push : 0);
+    } else this.v = max(0, v + kick + ((tread + down - drag - back) / mass) * dt);
+    this.stalled = push > 0 && this.v === 0;
     const way = this.v * dt;
     this.gone += way;
     this.crank = (this.crank + (way * 2 * PI) / TURN) % (2 * PI);
-    const n = ceil(dt / 0.004), long = (tread - back) / WEIGHT, rock = mean * pulse * sign(sin(this.crank));
+    const n = ceil(dt / 0.004), long = (tread - back) / weight, rock = mean * pulse * sign(sin(this.crank));
     for (let i = 0; i < n; i++) this.sway(dt / n, { bar, long, slope, rock });
     return way;
   }
@@ -128,8 +141,9 @@ export class Bicycle {
   // small angles, so the weight gets the sine of the lean, the bend the tangent of the bar, and
   // both the end of what the tyres can hold.
   sway(dt, { bar, long, slope, rock }) {
-    const { v, lean, tips, steer, turns } = this, { M, C, K0, K2, bend } = balance, u = abs(v);
-    if (this.foot ? v > UPON : u < DOWN && abs(lean) < 0.5) this.foot = this.foot ? 0 : lean < 0 ? -1 : 1;
+    const { v, lean, tips, steer, turns } = this, { M, C, K0, K2, bend } = this.load, u = abs(v), light = this.load.mass / balance.mass;
+    if (!this.ridden) this.foot = 0;
+    else if (this.foot ? v > UPON : u < DOWN && abs(lean) < 0.5) this.foot = this.foot ? 0 : lean < 0 ? -1 : 1;
     // What the tyres would have to hold across the street, and what the drive leaves of it.
     const curve = (bend * tan(steer)) / max(0.3, cos(lean)), wants = abs(v * v * curve), most = G * sqrt(max(0.01, (GRIP * cos(atan(slope))) ** 2 - long * long));
     const up = this.front.air > 0.02, air = this.flying;
@@ -138,9 +152,9 @@ export class Bicycle {
     const share = up ? 0 : this.slides ? min(1, (most * SLIDES) / wants) : 1;
     this.rate = v * curve * share;
     // The street is not smooth, and a boy who treads hard throws the machine about.
-    const rough = min(1, u / 3), jog = 0.3 * rough * (sin(this.gone * 4.3) + sin(this.gone * 11.9 + 1)), sways = 1.6 * rough * (sin(this.gone * 1.7) + sin(this.gone * 0.61 + 2)) + 0.02 * rock;
-    // Who stands over it and does nothing holds it straight, or it would fall to one side.
-    if (bar === null && this.foot) bar = 0;
+    const rough = min(1, u / 3), jog = 0.3 * light * rough * (sin(this.gone * 4.3) + sin(this.gone * 11.9 + 1)), sways = 1.6 * light * rough * (sin(this.gone * 1.7) + sin(this.gone * 0.61 + 2)) + 0.02 * rock;
+    // Who stands over it holds it straight, or the wheel would fall to one side.
+    if (bar === null && this.ridden) bar = 0;
     const held = bar === null ? -RUB * turns : clamp(STIFF * (clamp(bar, -FAR, FAR) - steer) - DAMP * turns, -PULL, PULL);
     const g = air ? 0 : G, a = -(share * (u * C[0][1] * turns + v * v * K2[0][1] * tan(steer)) * cos(lean) + g * (K0[0][0] * sin(lean) + K0[0][1] * steer)) + (air ? 0 : sways);
     const b = held - share * (u * (C[1][0] * tips + C[1][1] * turns) + v * v * K2[1][1] * steer) - (up ? 0 : g * (K0[1][0] * sin(lean) + K0[1][1] * steer)) + (up ? 0 : jog);

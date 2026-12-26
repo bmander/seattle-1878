@@ -9,14 +9,14 @@ import { money, pockets } from "../src/inventory.js";
 import { gather, modelNames } from "../src/later/bundle.mjs";
 import { addresses, byId, within } from "../src/telegraph/addresses.js";
 import { join, whipple } from "../src/telegraph/balance.js";
-import { angle, effort, pixels } from "../src/telegraph/barGrip.js";
+import { angle, barGrip, effort } from "../src/telegraph/barGrip.js";
 import { balance, BASE, Bicycle, ease, edge, GRIP, header, MACHINE, RIDER, runaway, steepest, THUD, TORQUE, TURN, WHEEL } from "../src/telegraph/bicycle.js";
 import { bicycleModel } from "../src/telegraph/bicycleModel.js";
 import { Round } from "../src/telegraph/round.js";
 import { COUNTER, early, FROM, PAY, RACK, stands, UNTIL } from "../src/telegraph/telegraphPlan.js";
 import { when } from "../src/time.js";
 import { check, finish, log, near } from "./kit/check.mjs";
-import { cyclist } from "./kit/cyclist.mjs";
+import { cyclist, pixels } from "./kit/cyclist.mjs";
 import { laterTown } from "./kit/later.mjs";
 
 const drawer = (kept = {}) => ({ kept, getItem: (k) => kept[k] ?? null, setItem(k, v) { kept[k] = v; } });
@@ -147,9 +147,12 @@ await check("it has to be ridden", () => {
   for (let t = 0; t < 6; t += 1 / 60) { b.step(1 / 60, { push: cruise, bar: angle(hand(b, 1 - yaw, 1 / 60)) }); bars.push([b.steer, b.lean]); yaw += b.rate / 60; }
   assert(bars.slice(0, 12).every(([s]) => s <= 0) && Math.min(...bars.slice(0, 20).map(([s]) => s)) < -0.01 && Math.max(...bars.map(([, l]) => l)) > 0.08, "It starts with a turn to the other side");
   near(yaw, 1, 0.15, "And ends in the new direction");
-  // With loose hands the machine rides itself, but only at a good pace.
-  const loose = (v) => go(v, 9, {}, { lean: 0.03 }).b;
-  assert(!loose(4.6).over && Math.abs(loose(4.6).lean) < 0.1 && loose(2.2).over, `${loose(4.6).lean}`);
+  // Without a rider it goes on for a while at a good pace, and falls when it has become slow.
+  const alone = (v) => { const b = start(v); b.abandon(-1); while (!b.over && b.time < 90) b.step(1 / 60, {}); return b; };
+  const [quick, tame] = [alone(5), alone(1.5)];
+  log(`alone ${quick.gone.toFixed(0)} m from 5 m/s, and ${tame.gone.toFixed(1)} m from 1.5 m/s`);
+  assert(quick.over && quick.gone > 15 && tame.over && tame.gone < 8);
+  assert(!quick.foot && !quick.ridden, "Nobody puts a foot down");
   // At a walk a foot is on the street, and holds it.
   const slow = start(0);
   for (let t = 0; t < 5; t += 1 / 60) slow.step(1 / 60, { bar: 0.3 });
@@ -157,6 +160,14 @@ await check("it has to be ridden", () => {
   const off = start(0);
   for (let t = 0; t < 4 && off.foot; t += 1 / 60) off.step(1 / 60, { push: 0.5, bar: 0 });
   assert(!off.foot && off.time < 3 && Math.abs(off.lean) < 0.03);
+  // Astride with both feet down it stays where it is, on a hill too, and the bar can be turned.
+  const astride = start(0);
+  for (let t = 0; t < 2; t += 1 / 60) astride.step(1 / 60, { stands: true, bar: 0.2, slope: -0.1 });
+  assert(astride.v === 0 && astride.gone === 0);
+  near(astride.steer, 0.2, 0.05, "The bar");
+  // Then a push brings it to a pace at which the feet are up, and less of one up a hill.
+  const begun = (slope, push = 0) => { const b = start(0); b.begin(push, slope); for (let t = 0; t < 0.5; t += 1 / 60) b.step(1 / 60, { slope, push, bar: 0 }); return b; };
+  assert(begun(0).v > 1.6 && !begun(0).foot && begun(0.1).v < 1.2 && begun(0.1).foot && begun(0, -1).v <= 0);
 });
 await check("a person can ride it", () => {
   // With the delay of eyes and hands, from a stand, straight on and then round two corners.
@@ -178,11 +189,68 @@ await check("a person can ride it", () => {
   for (let t = 0; t < 40 && !lost.over; t += 1 / 60) lost.step(1 / 60, { push: cruise, bar: angle(slow(lost, 0, 1 / 60)) });
   assert(lost.over);
 });
+// The page around the hand, with whatever is asked of it.
+const nodes = {}, page = {}, make = () => {
+  const q = { hidden: true, textContent: "", style: {}, children: [], dataset: {}, classList: { toggle() {}, add() {}, remove() {} }, append(...c) { q.children.push(...c); }, replaceChildren(...c) { q.children = c; }, setAttribute() {}, setPointerCapture() {}, blur() {}, click() {}, closest: () => null };
+  return q;
+};
+Object.assign(globalThis, { innerWidth: 1000, innerHeight: 1000, addEventListener(type, f) { (page[type] ??= []).push(f); } });
+nodes.errand = make();
+nodes.errand.children = [make(), make(), make()];
+const main = make();
+Object.assign(document, { getElementById: (id) => (nodes[id] ??= make()), querySelector: (s) => (s === "main" ? main : null) });
+// A cross with its middle at 500, 450, and a pointer over it.
+function pointer() {
+  const ears = {}, canvas = { style: {}, addEventListener(type, f) { (ears[type] ??= []).push(f); }, setPointerCapture() {} };
+  const [button] = (nodes.barGrip = Object.assign(make(), { children: [make(), make()] })).children;
+  const event = (x, y, more) => ({ pointerId: 1, pointerType: "mouse", button: 0, clientX: x, clientY: y, target: canvas, stopImmediatePropagation() {}, preventDefault() {}, ...more });
+  return {
+    canvas,
+    onButton: (type, x, y, more) => button["onpointer" + type]?.(event(x, y, more)),
+    onPicture: (type, x, y, more) => { for (const f of ears["pointer" + type] ?? []) f(event(x, y, more)); },
+    move: (x, y, more) => { for (const f of page.pointermove) f(event(x, y, more)); },
+  };
+}
 await check("a hand on the screen", () => {
   for (const a of [-0.8, -0.1, 0, 0.004, 0.3, 0.9]) near(angle(pixels(a)), a, 1e-9, "There and back");
   assert(angle(100) > 0.15 && angle(100) < 0.25 && angle(1) < 0.002);
   assert.deepEqual([effort(0), effort(7), effort(150), effort(-400)], [0, 0, 1, -1]);
   near(effort(79), 0.5, 1e-9, "Half way up is half the torque");
+  let begun = 0;
+  const p = pointer(), grip = barGrip({ canvas: p.canvas, go: () => begun++, stir() {} }), phase = () => nodes.barGrip.dataset.phase;
+  p.move(600, 300);
+  assert(grip.bar() === null && grip.push() === 0 && nodes.barGrip.hidden, "Nothing before one is astride");
+  grip.offer();
+  p.move(600, 300);
+  assert(phase() === "ready" && grip.bar() === null && !nodes.barGrip.hidden, "The pointer alone does not begin");
+  // Pressed, dragged, and let go where the ride is to begin.
+  p.onButton("down", 505, 455);
+  p.onButton("move", 400, 371);
+  assert(phase() === "armed" && grip.push() === 0 && !begun, "The feet are still down");
+  near(grip.bar(), angle(100), 1e-9, "But the bar turns");
+  p.onButton("up", 400, 371);
+  assert(phase() === "live" && begun === 1 && grip.live);
+  near(grip.push(), 0.5, 1e-9, "The torque from the first moment");
+  p.onButton("lostpointercapture", 400, 371);
+  p.move(550, 600);
+  assert(grip.bar() === angle(-50) && grip.push() === -1, "Without a button");
+  // A finger moves the ring as far as it goes itself, from wherever it is put.
+  const touch = { pointerType: "touch", pointerId: 7 };
+  p.move(10, 10, touch);
+  assert.equal(grip.bar(), angle(-50));
+  p.onPicture("down", 200, 800, touch);
+  p.move(180, 650, touch);
+  assert(grip.bar() === angle(-30) && grip.push() === 0);
+  p.onPicture("up", 180, 650, touch);
+  p.move(0, 0, touch);
+  assert.equal(grip.bar(), angle(-30), "It stays there");
+  grip.let();
+  assert(nodes.barGrip.hidden && grip.bar() === null && !grip.live);
+  // Whoever is interrupted has the button again.
+  grip.offer();
+  p.onButton("down", 500, 450);
+  p.onButton("cancel", 500, 450);
+  assert(phase() === "ready" && begun === 1);
 });
 await check("a bend taken too fast", () => {
   // Leaned well and with the bar to suit, at two paces: one within what the tyres hold.
@@ -283,20 +351,9 @@ await check("every door can be reached on foot from the office", () => {
   clock.now = 1887.4;
 });
 await check("an errand through the streets, with a bicycle", async () => {
-  const nodes = {}, make = () => {
-    const q = { hidden: true, textContent: "", style: {}, children: [], dataset: {}, classList: { toggle() {}, add() {}, remove() {} }, append(...c) { q.children.push(...c); }, replaceChildren(...c) { q.children = c; }, setAttribute() {}, blur() {}, click() {}, closest: () => null };
-    return q;
-  };
-  nodes.errand = make();
-  nodes.errand.children = [make(), make(), make()];
-  nodes.barGrip = make();
-  nodes.barGrip.children = [make()];
-  const main = make();
-  Object.assign(document, { getElementById: (id) => (nodes[id] ??= make()), querySelector: (s) => (s === "main" ? main : null) });
   document.createElement = make;
   globalThis.HTMLElement = class {};
-  const ears = {}, canvas = { addEventListener(type, f) { (ears[type] ??= []).push(f); }, setPointerCapture() {} };
-  const touch = (type, x, y) => { const e = { pointerId: 1, button: 0, clientX: x, clientY: y, stopImmediatePropagation() {}, preventDefault() {} }; for (const f of ears[type]) f(e); };
+  const hand = pointer(), { canvas } = hand;
   const { messenger } = await import("../src/telegraph/messenger.js");
   when.set(1887.4);
   const [x0, y0] = outside(...COUNTER.at), pose = { x: x0, y: y0, z: -43.2, yaw: Math.PI, pitch: 0, photo: null }, world = exchangeFloors(pose).extend(later.extend(streets));
@@ -328,11 +385,14 @@ await check("an errand through the streets, with a bicycle", async () => {
   const drive = (points, last) => {
     press();
     assert.equal(place.hold, "riding");
-    // One hand on the screen for the bar and the pedals, and a finger on the brake.
-    const hand = cyclist({ late: 0.2 }), dt = 1 / 60;
+    // One hand for the bar and the pedals, and a finger on the brake.
+    const rider = cyclist({ late: 0.2 }), dt = 1 / 60;
     let far = 0, t = 0, top = 0, falls = 0, brakes = false;
     const brake = (on) => { if (on !== brakes) key(" ", (brakes = on)); };
-    touch("pointerdown", 500, 300);
+    run(1);
+    assert(place.machine.v === 0 && place.machine.gone === 0, "Astride it stands, on the hill too");
+    hand.onButton("down", 500, 450);
+    hand.onButton("up", 500, 450);
     // They look some way ahead along the line, and farther the faster they go.
     const line = points.slice(1).flatMap(([x, y], i) => { const [u, v] = points[i], n = Math.ceil(Math.hypot(x - u, y - v) * 2); return Array.from({ length: n }, (_, j) => [u + ((x - u) * (j + 1)) / n, v + ((y - v) * (j + 1)) / n]); });
     for (let i = 0; ;) {
@@ -341,7 +401,7 @@ await check("an errand through the streets, with a bicycle", async () => {
       const [x, y] = line[i], d = from(line.at(-1));
       if (d < last + 6 && !machine.v) break;
       const to = Math.atan2(y - bike.y, x - bike.x) - bike.yaw, off = Math.atan2(Math.sin(to), Math.cos(to)), aim = d < last + 6 ? 0 : Math.min(machine.rear.slope < -0.05 ? 3 : 4, 2.4 + d * 0.18);
-      touch("pointermove", 500 - hand(machine, off, dt), 300 - 150 * Math.max(-1, Math.min(1, (aim - machine.v) * 0.9)));
+      hand.move(500 - rider(machine, off, dt), 450 - 150 * Math.max(-1, Math.min(1, (aim - machine.v) * 0.9)));
       brake(machine.v > aim + 0.6);
       const was = [bike.x, bike.y], stood = place.lies;
       run(dt / 2, dt);
@@ -351,7 +411,6 @@ await check("an errand through the streets, with a bicycle", async () => {
       if (place.lies && !stood) { falls++; log(`fell at ${bike.x.toFixed(1)}, ${bike.y.toFixed(1)}: ${nodes.cabWord.textContent}`); }
       if (falls || t > 300) assert.fail(`${falls ? "Fell" : "Stuck"} at ${bike.x.toFixed(1)}, ${bike.y.toFixed(1)}, ${machine.v.toFixed(1)} m/s, on the way to ${x.toFixed(0)}, ${y.toFixed(0)}`);
     }
-    touch("pointerup", 0, 0);
     brake(false);
     run(0.5);
     assert.equal(place.machine.v, 0);
@@ -394,26 +453,43 @@ await check("an errand through the streets, with a bicycle", async () => {
   assert.deepEqual([stock.cents, stock.things.length], [PAY, 0]);
   run(1);
   assert.equal(offered(), "Ask for a telegram");
-  // The keys alone will do as well, for somebody very quick: W all the time, and A or D for a moment
-  // to the side where it falls, or falls more than the way asks for.
+  // The keys do not ride it.
   walk(...along(12, 2));
   pose.yaw = Math.atan2(c[1] - b[1], c[0] - b[0]);
   place.lead();
   run(1);
   place.mount();
-  const seen = [], straight = pose.yaw;
-  let at = "";
-  key("w", true);
-  for (let t = 0; t < 14; t += 1 / 60) {
-    const { lean, tips, foot } = place.machine, off = pose.yaw - straight;
-    seen.push(foot ? 0 : lean + 0.5 * tips + Math.max(-0.08, Math.min(0.08, 0.3 * off)));
-    const fall = seen.at(-8) ?? 0, side = Math.abs(fall) < 0.04 ? "" : fall > 0 ? "a" : "d";
-    if (side !== at) { if (at) key(at, false); if (side) key(side, true); at = side; }
-    run(1 / 120, 1 / 60);
-    assert(!place.lies, `${nodes.cabWord.textContent} After ${t.toFixed(1)} s with the keys, at ${place.bike.x.toFixed(0)}, ${place.bike.y.toFixed(0)}`);
-  }
-  log(`With the keys ${place.machine.v.toFixed(1)} m/s`);
-  assert(place.machine.v > 2.5);
+  hand.onButton("down", 500, 450);
+  hand.onButton("up", 500, 450);
+  run(0.5, 1 / 60);
+  for (const k of ["w", "a", "arrowup"]) key(k, true);
+  const slower = place.machine.v;
+  run(0.2, 1 / 60);
+  assert(slower > 1.6 && place.machine.v < slower && place.machine.tread === 0);
+  for (const k of ["w", "a", "arrowup"]) key(k, false);
+  // Off it at speed: one comes to a stand, and it goes on, falls, and lies there.
+  place.machine.v = 5;
+  const from = [pose.x, pose.y];
+  key("e", true);
+  assert.equal(place.hold, "loose");
+  assert(!place.aboard && nodes.barGrip.hidden && pose.roll === 0);
+  run(20, 1 / 60);
+  const ran = Math.hypot(pose.x - from[0], pose.y - from[1]), apart = Math.hypot(pose.x - place.bike.x, pose.y - place.bike.y);
+  log(`Off at 5 m/s: ran ${ran.toFixed(1)} m, and it lies ${apart.toFixed(1)} m away`);
+  assert(ran > 1 && ran < 5 && apart > 6 && place.hold === "none" && place.lies);
+  near(pose.z, world.height(pose.x, pose.y), 1e-6, "On one's feet again");
+  assert.equal(offered(), "");
+  // Nobody brings it back to the office. Whoever wants it goes there.
+  const lies = [place.bike.x, place.bike.y];
+  Object.assign(pose, { x: x0, y: y0, z: -43.2 });
+  run(1);
+  press();
+  assert(stock.find("telegram") && nodes.cabWord.textContent.includes("where you left it"));
+  assert.deepEqual([place.bike.x, place.bike.y], lies);
+  walk(lies[0], lies[1] - 0.5);
+  assert.equal(offered(), "Pick up the bicycle");
+  press();
+  assert(place.hold === "led" && !place.lies);
   // At another date there is no bicycle and no errand.
   when.set(1889);
   run(1);

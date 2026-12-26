@@ -1,9 +1,17 @@
 // Somebody who rides the bicycle of the telegraph with a pointer, as a person does it: what they
 // see is a fifth of a second old, the hand needs a while to follow, and it moves by whole pixels.
-import { barFor } from "../../src/telegraph/bicycle.js";
-import { pixels } from "../../src/telegraph/barGrip.js";
+import { BASE } from "../../src/telegraph/bicycle.js";
+import { angle } from "../../src/telegraph/barGrip.js";
 const { exp, max, min, round } = Math;
 const within = (x, most) => max(-most, min(most, x));
+// The angle of the bar that carries a lean round a bend, at a pace.
+const barFor = (lean, v) => (lean * 9.81 * BASE) / max(v, 1.5) ** 2;
+// Where the hand has to be for an angle of the bar.
+export function pixels(a) {
+  let [low, high] = [-2000, 2000];
+  for (let i = 0; i < 50; i++) { const px = (low + high) / 2; if (angle(px) < a) low = px; else high = px; }
+  return low;
+}
 
 // off is how far the way that one wants lies to the left of the way one goes, in radians. The
 // answer is where the hand is, in pixels to the left of the middle.
