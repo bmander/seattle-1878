@@ -11,6 +11,7 @@ export const jobs = {
   fleet: () => import("./fleet.js"),
   later: () => import("./later.js"),
   probe: () => import("./probe.js"),
+  town: () => import("./town.js"),
 };
 
 // The function for an order.

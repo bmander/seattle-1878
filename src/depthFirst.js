@@ -27,7 +27,7 @@ export function depthFirst(scene, material) {
   pass.name = "Town depths";
   pass.children = list;
   pass.matrixWorldAutoUpdate = false;
-  return (renderer, eye) => {
+  return Object.assign((renderer, eye) => {
     // The pieces for this eye, and not those of the last picture or of the mirror. See chunks.js.
     eye.updateMatrixWorld();
     scene.onBeforeRender(renderer, scene, eye);
@@ -43,5 +43,5 @@ export function depthFirst(scene, material) {
     renderer.render(pass, eye);
     for (const mesh of list) mesh.material = material;
     list.length = 0;
-  };
+  }, { look: blind });
 }

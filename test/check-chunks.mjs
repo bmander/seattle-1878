@@ -1,7 +1,7 @@
 // The pieces in which the town is drawn hold all that can be seen, and nothing else does.
 import assert from "node:assert/strict";
 import * as T from "three";
-import { culled, split, squares } from "../src/chunks.js";
+import { culled, enclose, split, squares } from "../src/chunks.js";
 import { prepareMethodist } from "../src/city.js";
 import { randomSeries } from "../src/evening.js";
 import { felling, lives } from "../src/lives.js";
@@ -203,5 +203,11 @@ for (const [year, phase] of [[WALK, 0], [1872.5, GABLES | LOWER], [1885, 0], [FI
   assert(walls.list.length < count, "Walls that a street cuts still hide");
   lift();
   console.log(`${hidden} of ${tried} boxes behind walls`);
+}
+// The sphere about a mesh is that of three.js, found sooner.
+for (const mesh of town.children) {
+  const { position } = mesh.geometry.attributes, one = new T.BufferGeometry().setAttribute("position", position), other = one.clone();
+  one.computeBoundingSphere(), enclose(other);
+  assert.deepEqual(other.boundingSphere, one.boundingSphere);
 }
 console.log(`${pieces.length} pieces of the town, checked at 12 views`);

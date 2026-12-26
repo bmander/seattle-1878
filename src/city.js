@@ -2,15 +2,16 @@ import { GABLES, millPhase, millHeight, prepareMill } from "./mill.js";
 import * as T from "three";
 import { light, lightGLSL } from "./daylight.js";
 import { bytes } from "./bytes.js";
+import { readMeshes } from "./meshes.js";
 import { decode } from "./scene.js";
 import { split } from "./chunks.js";
 import { onMesh } from "./outland.js";
 import { tileFile } from "./files.js";
+import { REBUILT } from "./years.js";
 import { joined, numbered } from "./halves.js";
 import { spare, whole } from "./spare.js";
 import { lives, runs } from "./lives.js";
 import { when } from "./time.js";
-const text = new TextDecoder();
 export { bytes };
 function signs(meta, g) {
   for (const [n, [title, x, y, z, o, w, h, rot = 0]] of meta.signs.entries()) {
@@ -87,10 +88,9 @@ function signs(meta, g) {
   }
 }
 function* meshesOf(b, mat) {
-  const m = JSON.parse(text.decode(b.subarray(0, b.indexOf(10))));
-  const g = new T.Group();
+  const file = b.parts ? b : readMeshes(b), m = file.meta, g = new T.Group();
   yield;
-  decode(b, m, g, mat);
+  decode(file, m, g, mat);
   return [m, g];
 }
 export function unpack(b, mat) {
@@ -101,7 +101,9 @@ export function unpack(b, mat) {
 // The town of the base, ready to be drawn: whole, or without what is gone by REBUILT. set() lets
 // it follow the date and the phase of the mill.
 export function* townOf(late, gone, info, mat) {
-  const [head, group] = yield* meshesOf(late, mat);
+  // The date moves corners about. Who has read the file already may need it once more, for the
+  // whole town, and joined() makes new ones.
+  const [head, group] = yield* meshesOf(gone || !late.parts ? late : structuredClone(late), mat);
   if (gone) {
     yield;
     const [rest, others] = yield* meshesOf(gone, mat);
@@ -268,6 +270,9 @@ export function stream(viewer, info, invalidate, town, gables) {
       for(const tile of tiles)tile.applyMill?.(phase);
     }
     town.set(when.now, phase);
+    // Doors and windows wait for the walls that they belong to.
+    const walled = town.whole || Math.min(when.now, when.goal) >= REBUILT;
+    for (const t of tiles) if (t.group) t.group.visible = walled;
     // A tile with nothing of these years, or of those on the way there, can wait.
     const first = Math.min(when.now, when.goal), last = Math.max(when.now, when.goal);
     for (const t of tiles) {

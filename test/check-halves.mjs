@@ -7,17 +7,19 @@ import { prepareMethodist, stream, townOf } from "../src/city.js";
 import { eveningScore, townSounds } from "../src/evening.js";
 import { joined, numberOf, ownersOf } from "../src/halves.js";
 import { lives } from "../src/lives.js";
-import { prepareMill } from "../src/mill.js";
+import { readMeshes } from "../src/meshes.js";
+import { LOWER, prepareMill } from "../src/mill.js";
 import { rest } from "../src/rest.js";
 import { whole } from "../src/spare.js";
 import { pickedSite } from "../src/survey/fitWalk.js";
 import { sites } from "../src/survey/fitGeometry.js";
+import { unpack } from "../src/tables.js";
 import { WALK, when } from "../src/time.js";
 import { GROWN, REBUILT, START } from "../src/years.js";
 import { check, finish } from "./kit/check.mjs";
 import { headed, json, meshes, read } from "./kit/files.mjs";
 
-const city = json("dist/coast/index.gz"), { tileYears, ...index } = city;
+const city = unpack(read("dist/coast/index.gz")), { tileYears, ...index } = city;
 lives.load(city);
 const table = lives.uniforms.lives.value.image.data, until = (o) => table[2 * o + 1];
 // Enough of a page for the boards with the names of shops.
@@ -45,6 +47,13 @@ await check("both files together are the bake", () => {
   for (const name of names) same(town.getObjectByName(name).geometry, all.mesh(name).geometry, name);
   const boards = (g) => g.children.map((m) => m.userData.sign).filter(Boolean).sort();
   assert.deepEqual(boards(all.group), headed("public/coast/base.bin").meta.signs.map(([title]) => title).sort());
+});
+await check("the town becomes whole from a file that was read once and has been in use", () => {
+  const once = readMeshes(late), first = whole(townOf(once, null, city, material)), fresh = make(gone);
+  first.set(1886, LOWER);
+  const second = whole(townOf(once, gone, city, material));
+  for (const town of [fresh, second]) town.set(1886, LOWER);
+  for (const name of names) same(fresh.mesh(name).geometry, second.mesh(name).geometry, name);
 });
 await check("the first file has all that stands later, in order and under its old numbers", () => {
   for (const name of names) {
@@ -84,7 +93,8 @@ await check("the church and the shops of the mill are whole again", () => {
   assert(!equal(before, list()), "The spire goes up");
 });
 await check("each tile is asked for while something of it stands", () => {
-  assert.deepEqual(index, json("public/coast/index.gz"), "The index is that of the bake otherwise");
+  // A zero has no sign there.
+  assert.deepEqual(index, JSON.parse(JSON.stringify(json("public/coast/index.gz"))), "The index is that of the bake otherwise");
   const some = Object.keys(tileYears).filter((_, i) => i % 9 === 4);
   for (const id of some) {
     const owners = new Set();

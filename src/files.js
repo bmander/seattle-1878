@@ -4,8 +4,10 @@ export const FIRST_FILES = ["grounds.bin", "coast/base.bin", "coast/index.gz", "
 // What was gone by REBUILT, for an earlier year only. See halves.js.
 export const GONE_FILE = "coast/gone.bin";
 export const PICTURES = ["distance/clouds.jpg", "roads.jpg"];
-// The walk does without these: what each photograph shows, the weather and the stars.
-export const EXTRAS = ["survey/sightings.gz", "distance/weather.gz", "distance/stars.gz"];
+// The walk does without these. The weather comes with the first files, since it changes all the light.
+export const WEATHER = "distance/weather.gz", STARS = "distance/stars.gz", EXTRAS = [WEATHER, STARS];
+// What each photograph shows, which only a panel, a photograph or the map asks for.
+export const SIGHTINGS = "survey/sightings.gz";
 // Only a visit to a later year waits for these.
 export const STREETS_FILE = "later/streets.json";
 export const LATER_FILES = ["later/ground.gz", "later/city.gz", STREETS_FILE];

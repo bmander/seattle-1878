@@ -49,6 +49,7 @@ const NEAR = 48, FAR = 460, ALOFT = 1700, ROOF = 18;
 // scene is the pass of the town. A material with a long shader names a short one that stands
 // in for it here, as its shade. light has the way and the strength of the sun.
 // The same drawing from straight above tells the rain where a roof is, see rainfall.js.
+const FAINT = 0.004; // a light that throws no shadow
 export function caster(scene, light, software) {
   const make = (size) => {
     const map = new T.WebGLRenderTarget(size, size, { generateMipmaps: false, format: T.RedFormat });
@@ -103,7 +104,7 @@ export function caster(scene, light, software) {
   function update(renderer, eye, version, { moving = false, live = false } = {}) {
     const beam = light.beamLight.value, way = light.beamWay.value;
     uniforms.casting.value = 0;
-    if (off("shade") || Math.max(beam.x, beam.y, beam.z) < 0.004) return;
+    if (off("shade") || Math.max(beam.x, beam.y, beam.z) < FAINT) return;
     near ??= make(software ? 1024 : 2048);
     far ??= make(software ? 1024 : 2048);
     uniforms.shadeNear.value = uniforms.shadeFar.value = none;
@@ -147,5 +148,10 @@ export function caster(scene, light, software) {
     renderer.setRenderTarget(surface);
     roof.map.value = lid.map.depthTexture;
   }
-  return { update, overhead, roof };
+  return {
+    update, overhead, roof,
+    // Whether anything throws a shadow, and what the shadows are drawn on.
+    get any() { return !off("shade") && Math.max(...light.beamLight.value.toArray()) >= FAINT; },
+    get surface() { return (near ??= make(software ? 1024 : 2048)).map; },
+  };
 }

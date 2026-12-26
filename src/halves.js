@@ -6,6 +6,7 @@
 // So the two make up the very meshes of the bake again, and the first half alone knows which
 // numbers its corners have there.
 import * as T from "three";
+import { enclose } from "./chunks.js";
 
 const text = new TextDecoder(), letters = new TextEncoder();
 // Flags as lengths of runs that take turns: not, so, not, so.
@@ -95,7 +96,7 @@ export function joined(late, gone, { corners, triangles }) {
   const links = from.map((g) => g.index.array);
   links[0] = links[0].map((v) => numbers[v]);
   geometry.setIndex(new T.BufferAttribute(weave(triangles, links, 3, new Uint32Array(links[0].length + links[1].length)), 1));
-  geometry.computeBoundingSphere();
+  enclose(geometry);
   const mesh = new T.Mesh(geometry, late.material);
   mesh.name = late.name;
   return mesh;

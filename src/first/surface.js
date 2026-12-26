@@ -1,11 +1,49 @@
 // The first ground as numbers, from the file that bake.js wrote: how high it lies in a year,
 // and the terrain of the walk with it.
 import { lives } from "../lives.js";
+import { folded, plane, unfolded } from "../repack.js";
 import { before, DONE, mix, PLAN, SAWDUST, SEA, smooth } from "./land.js";
 
 const { x: X, y: Y, wide, high, cell } = PLAN, N = wide * high;
 
-export function unpackFirst(bytes) {
+// The file for the page has the same numbers in columns, each split into its low and high
+// bytes. A height and the year of its change is what it differs from the plane through its
+// neighbours, the later of two is what it differs from the earlier, and a number of a tree is
+// what it differs from that of the tree before. It takes less than half as much.
+const columns = (count) => [[0, 2, N, wide], [1, 2, N, wide, 0], [2 * N, 2, N, wide], [2 * N + 1, 2, N, 0, 2 * N], ...[0, 1, 2, 3, 4].map((k) => [6 * N + k, 5, count, 1])];
+export function packFirst(bytes) {
+  const all = new Uint16Array(bytes.slice().buffer), out = new Uint8Array(bytes.length), count = (all.length - 6 * N) / 5;
+  let to = 0;
+  for (const [first, step, n, row, other] of columns(count)) {
+    const q = new Uint16Array(n);
+    for (let i = 0; i < n; i++) q[i] = all[first + step * i] - (other === undefined ? 0 : all[other + step * i]);
+    for (let i = 0; i < n; i++) {
+      const u = folded(q[i] - near(q, i, row));
+      out[to + i] = u, out[to + n + i] = u >> 8;
+    }
+    to += 2 * n;
+  }
+  for (let k = 0; k < 3; k++) for (let i = 0; i < N; i++) out[to++] = bytes[8 * N + 3 * i + k];
+  out.set(bytes.subarray(11 * N, 12 * N), to);
+  return out;
+}
+const near = (q, i, row) => row > 1 ? plane(q, i, row) : row && i ? q[i - 1] : 0;
+function spread(bytes) {
+  const out = new Uint8Array(bytes.length), all = new Uint16Array(out.buffer), count = (all.length - 6 * N) / 5;
+  let at = 0;
+  for (const [first, step, n, row, other] of columns(count)) {
+    const q = new Uint16Array(n);
+    for (let i = 0; i < n; i++) q[i] = unfolded(bytes[at + i] | (bytes[at + n + i] << 8)) + near(q, i, row);
+    for (let i = 0; i < n; i++) all[first + step * i] = q[i] + (other === undefined ? 0 : all[other + step * i]);
+    at += 2 * n;
+  }
+  for (let k = 0; k < 3; k++) for (let i = 0; i < N; i++) out[8 * N + 3 * i + k] = bytes[at++];
+  out.set(bytes.subarray(at), 11 * N);
+  return out;
+}
+
+export function unpackFirst(packed) {
+  const bytes = packed.length < 12 * N || packed.length % 2 ? packed : spread(packed);
   const part = (Type, first, count) => new Type(bytes.slice(first, first + count * Type.BYTES_PER_ELEMENT).buffer);
   if (bytes.length < 12 * N || (bytes.length - 12 * N) % 10) throw Error("Truncated first ground");
   const rows = part(Int16Array, 12 * N, bytes.length / 2 - 6 * N), trees = [];

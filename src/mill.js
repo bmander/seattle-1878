@@ -66,10 +66,12 @@ export function prepareMill(group,place) {
       continue;
     }
     const edits=[];
+    // Plain arrays, for there are many corners and few of them lie here.
+    const at=(p.data ?? p).array,wide=p.data?.stride ?? p.itemSize,off=p.offset ?? 0;
     let stores=false;
     for(let i=0;i<p.count;i++){
       if(m.userData?.fitted?.some(([a,b])=>i>=a && i<b))continue;
-      const y=-p.getZ(i);
+      const y=-at[i*wide+off+2];
       if(y>=-550)continue;
       const k=ink.getX(i);
       if(k>=192){stores=true;continue;}

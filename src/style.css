@@ -1558,6 +1558,11 @@ main.photo #activeFits{display:none}
 .waiting .hud * {
   visibility: hidden;
 }
+/* Nobody sees it behind the photo. A browser without a graphics card would read it back all the
+   same, and the page would stand still until the shaders are done. */
+.waiting #world {
+  visibility: hidden;
+}
 /* How much of the walk has come. Once it shows, a small line above its controls. */
 #load {
   --share: 0;
