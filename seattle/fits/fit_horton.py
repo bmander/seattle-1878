@@ -205,7 +205,7 @@ def main(write, scan=None):
                     m['xyz'] = [round(float(k), 3) for k in (PIVOT[0]+c*x-d*y, PIVOT[1]+d*x+c*y, z)]
         placed = {k: (PIVOT[0]+c*(x-PIVOT[0])-d*(y-PIVOT[1]), PIVOT[1]+d*(x-PIVOT[0])+c*(y-PIVOT[1]), z) if k not in FIXED else (x, y, z) for k, (x, y, z) in points.items()}
         camera, centre = cams['EJ']
-        row = entry('EJ', camera, {k: (placed[k], seen[:2]) for k, seen in POINTS['EJ'].items()}, SIZE['EJ'], SOURCE, -2301, centre=[float(k) for k in centre], **WORDS)
+        row = entry('EJ', camera, {k: (placed[k], seen[:2]) for k, seen in POINTS['EJ'].items()}, SIZE['EJ'], SOURCE, -2401, centre=[float(k) for k in centre], **WORDS)
         stored = [photo for photo in stored if photo['letter'] != 'EJ']+[row | dict(size=list(SIZE['EJ']))]
         print('EJ', row['rms'], 'px at 900 wide')
         if scan:
