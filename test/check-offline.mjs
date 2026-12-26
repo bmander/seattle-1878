@@ -206,6 +206,14 @@ await check("the threads of a page", async () => {
   assert.equal(await w.text("t", "b.bin"), 404, "A thread belongs to the release of its page");
   w.open.push({ id: "u", type: "worker" });
   assert.equal(await w.text("u", "viewer.js"), "one", "Also one that did not say whose it is");
+  // One that began before the worker, with a page of the next release beside it.
+  const v = world(), first = await v.publish(ONE);
+  v.open.push({ id: "early", type: "worker" });
+  await v.first("p", first, ["viewer.js"]);
+  await v.publish(TWO);
+  await v.visit("q");
+  assert.equal(await v.text("early", "viewer.js"), "one", "It keeps the release of its page");
+  assert.equal(await v.text("", "viewer.js"), "one", "Also where the browser does not say who asks");
 });
 await check("a server that unpacks files on the way", async () => {
   const w = world(), one = await w.publish(ONE);

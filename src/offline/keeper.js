@@ -88,16 +88,24 @@ export function keeper({ caches, clients, fetch, scope, wait, space, away, pause
     return new Response(text, { headers: { "content-type": "text/html; charset=utf-8" } });
   }
 
+  // A thread is noted when its script is fetched. One that began before the worker, or whose
+  // script is no file, cannot say whose it is, but there is no doubt while the open pages are all
+  // of one release. Later its files would come from the network.
+  const only = (pages) => {
+    const all = new Set(pages.map(([of]) => of));
+    return all.size === 1 ? [...all][0] : null;
+  };
+  function adoptThread(id, pages) {
+    const release = only(Object.values(pages));
+    if (release) pages[id] = [release, 0, "early"];
+  }
   async function releaseOf({ clientId, resultingClientId, request }) {
     const { pages } = await notes();
-    let release = pages[clientId]?.[0];
-    // A thread is noted below when its script is fetched. One that began before the worker, or
-    // whose script is no file, cannot say whose it is. That matters only while pages of two
-    // releases are open: then its files come from the network. Other pages of the site have no release here.
-    if (!release && clientId && (await clients.get(clientId))?.type === "worker") {
-      const all = new Set(Object.values(pages).map(([of]) => of));
-      if (all.size === 1) [release] = all;
-    }
+    // Chromium gives no name with what a thread asks for that began before the worker.
+    if (!clientId) return only(Object.values(pages).filter(([, , early]) => early));
+    // Other pages of the site have no release here.
+    if (!pages[clientId] && (await clients.get(clientId))?.type === "worker") adoptThread(clientId, pages);
+    const release = pages[clientId]?.[0];
     if (release && request.destination === "worker" && resultingClientId) pages[resultingClientId] = [release, 0];
     return release;
   }
@@ -171,6 +179,7 @@ export function keeper({ caches, clients, fetch, scope, wait, space, away, pause
     await write();
     // From here on the files of the page come through the worker.
     await clients.claim();
+    for (const { id, type } of await clients.matchAll({ type: "all", includeUncontrolled: true })) if (type === "worker" && !all.pages[id]) adoptThread(id, all.pages);
     const paths = [...new Set(files.map(pathOf))].filter((path) => path !== null && Object.hasOwn(here, path));
     const wanted = files.filter((address) => paths.includes(pathOf(address)) && !all.files[pathOf(address) + "?" + here[pathOf(address)]]);
     await Promise.all(Array.from({ length: 4 }, async () => {
@@ -227,7 +236,7 @@ export function keeper({ caches, clients, fetch, scope, wait, space, away, pause
     const { request } = event, path = request.method === "GET" && !request.headers.has("range") ? pathOf(request.url) : null;
     if (path === null) return null;
     if (request.mode === "navigate") return path === "" || path === "index.html" ? visit(event).catch(() => fetch(request)) : null;
-    return event.clientId ? file(event).catch(() => fetch(request)) : null;
+    return file(event).catch(() => fetch(request));
   }
   return { answer, told, tidy };
 }

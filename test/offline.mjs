@@ -35,7 +35,10 @@ for (const name of ["one", "two", "none"]) {
     writeFileSync(dir + "index.html", readFileSync(dir + "index.html", "utf8").replaceAll(/viewer\.js\?v=\w+/g, "viewer.js?v=next"));
     renameSync(dir + "licenses.txt", dir + "licences.txt");
   }
-  writeFileSync(dir + "thread.js", "onmessage = ({ data }) => fetch(data).then((r) => r.arrayBuffer()).then((b) => postMessage(b.byteLength))");
+  // A thread with a piece at its start and one that it asks for later, each with the name of its release.
+  for (const piece of ["first", "second"]) writeFileSync(dir + piece + "Piece.js", `export const of = "${name}";`);
+  writeFileSync(dir + "thread.js", `import { of } from "./firstPiece.js";
+    onmessage = async ({ data }) => postMessage([of, (await import("./secondPiece.js")).of, (await (await fetch(data)).arrayBuffer()).byteLength]);`);
   await offline(dir, { keep: name !== "none", most: { away: AWAY } });
 }
 const release = (name) => releaseIn(readFileSync(releases[name] + "index.html", "utf8"));
@@ -81,10 +84,12 @@ async function browse({ host, draws = false } = {}) {
   const browser = await chromium.launch({ args: [...draws ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : ["--disable-gpu", "--disable-software-rasterizer", "--disable-3d-apis"], "--host-resolver-rules=MAP seattle.test 127.0.0.1"] });
   const at = await site(host), context = await browser.newContext({ viewport: { width: 480, height: 270 } }), errors = [];
   // A visit until the walk shows. It counts as kept when the worker has all.
-  const visit = async ({ kept = true } = {}) => {
+  const visit = async ({ kept = true, early = false } = {}) => {
     const page = await context.newPage(), from = Date.now();
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => m.type() === "error" && (draws || !/WebGL/.test(m.text())) && errors.push(m.text() + " " + m.location().url));
+    // A thread that starts with the page, before there is a worker, and stays.
+    if (early) await page.addInitScript(() => addEventListener("DOMContentLoaded", () => { window.early = new Worker("thread.js", { type: "module" }); }));
     await page.goto(at.address, { waitUntil: "commit" });
     page.first = Date.now() - from;
     await page.waitForFunction(() => document.readyState === "complete" && !document.querySelector("main").classList.contains("opening"), null, { timeout: 90000, polling: 100 });
@@ -185,25 +190,31 @@ const scenes = {
   },
   async open() {
     const { at, errors, visit, notes, of, get, close } = await browse();
-    const old = await visit(), tile = JSON.parse(readFileSync(releases.one + "offline/" + release("one") + ".json")), held = await notes();
+    const old = await visit({ early: true }), tile = JSON.parse(readFileSync(releases.one + "offline/" + release("one") + ".json")), held = await notes();
     // One that this page has not fetched yet, and that the next release changes.
     const unseen = Object.keys(tile).find((path) => /^coast\/.*_2\.bin$/.test(path) && !held.files[path + "?" + tile[path]]);
-    at.serves = "two";
+    const pieces = ["thread.js", "firstPiece.js", "secondPiece.js"];
     if (!other) {
       writeFileSync(releases.two + unseen, gzipSync(gunzipSync(readFileSync(releases.two + unseen)), { level: 1 }));
       await offline(releases.two, { keep: true, most: { away: AWAY } });
     }
+    // What the page asks its thread for has to be here before the release.
+    for (const path of pieces) await get(old, path);
+    at.serves = "two";
     const page = await visit();
     assert.equal(await of(page), release("two"));
     if (!other) {
       assert.deepEqual(await get(old, CHANGED), [200, size("one", CHANGED)], "The open page keeps the files of its release");
       assert.deepEqual(await get(page, CHANGED), [200, size("two", CHANGED)], "The new page has those of the next");
-      const thread = await old.evaluate((path) => new Promise((done) => {
-        const worker = new Worker("thread.js");
+      const ask = (page, early = false) => page.evaluate(([path, early]) => new Promise((done) => {
+        const worker = early ? window.early : new Worker("thread.js", { type: "module" });
+        worker.onerror = () => done("did not start");
         worker.onmessage = ({ data }) => done(data);
         worker.postMessage(path);
-      }), CHANGED);
-      assert.equal(thread, size("one", CHANGED), "So does a thread of it");
+      }), [CHANGED, early]);
+      assert.deepEqual(await ask(old), ["one", "one", size("one", CHANGED)], "So does a thread of it, with its pieces");
+      assert.deepEqual(await ask(old, true), ["one", "one", size("one", CHANGED)], "And one that is older than the service worker");
+      assert.deepEqual(await ask(page), ["two", "two", size("two", CHANGED)], "And one of the new page");
       assert.equal((await get(old, unseen))[0], 404, "The open page gets no file of the next release");
       assert.deepEqual(await get(page, unseen), [200, size("two", unseen)]);
     }
