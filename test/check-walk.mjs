@@ -467,14 +467,14 @@ await check("James Street in its cutting", () => {
   for (let x = -250; x < 20; x += 5)
     assert(world.height(x + 5, -600) > world.height(x, -600) - 0.3, "James falls at x " + x);
 });
-// Third passes the heights printed in 1888 as far as Seneca, then the walk seen in V and X. The
-// Horton house keeps its eaves and stands on the foot seen in V and U.
+// Third passes the heights printed in 1888 and seen in BQ as far as Seneca, then the walk seen in V and X. The
+// Horton house stands on the foot seen in BQ, V and U.
 await check("Third Street and the campus", () => {
-  for (const [y, z] of [[-136, -17.5], [-38, -16.9], [53, -16.6], [186, -17.5]])
+  for (const [y, z] of [[-136, -17.5], [-38, -16.05], [53, -16.6], [186, -17.5]])
     assert(Math.abs(world.height(-115, y) - z) < 0.35, "Third at y " + y);
   for (let y = -30; y < 180; y += 10)
     assert(world.height(-115, y + 10) < world.height(-115, y) + 0.3, "A rise on Third at y " + y);
-  for (const [x, y, z] of [[-94.8, 36.9, -15.7], [-131.7, 97.6, -17.5], [-134, 20, -18.7], [-90, -16, -12.2]])
+  for (const [x, y, z] of [[-94.8, 36.9, -15.7], [-131.7, 97.6, -17.5], [-134, 20, -18.7], [-90, -16, -13.9]])
     assert(Math.abs(world.height(x, y) - z) < 0.7, "Foot at " + [x, y]);
   for (const x of [-143, -120, -109, -99, -90, -80, -73])
     for (const y of [-90, -70.5, -40.5, 12.5, 40.5, 57]) {
