@@ -1,6 +1,6 @@
 # Seattle Time Machine
 
-A walk through Seattle on a still evening in May 1878, rebuilt from photographs, maps and prints, with a slider that carries the town from Dzidzilalich, the Duwamish village on the point in the summer of 1851, to 1893 and another that moves through the hours of the day. [Open the live walk](https://bmander.github.io/seattle-1878/).
+A walk through Seattle on a still evening in May 1878, rebuilt from photographs, maps and prints, with a slider that carries the town from Dzidzilalich, the Duwamish village on the point in the summer of 1851, to 1903 and another that moves through the hours of the day. [Open the live walk](https://bmander.github.io/seattle-1878/).
 
 ## Run the walk
 

@@ -102,7 +102,7 @@ for (const [file, size] of rows) {
   assert(light("?place=stable&hour=12") > light("?place=stable") && light("?place=stable") > light("?place=stable&hour=1"));
   assert.equal(light("?place=stable&year=1893"), light("?place=stable"), "Without an hour it is always evening");
   assert.equal(light("", "#lat=47.6&lng=-122.3&hour=1"), light("?place=stable&hour=1"));
-  for (const hour of [0, 3, 6, 9, 12, 15, 18, 21, 23.99]) for (const year of [1851, 1878.33, 1893.5]) for (const v of skyAt({ year, hour }, table).flat()) assert(v >= 0 && v <= 255);
+  for (const hour of [0, 3, 6, 9, 12, 15, 18, 21, 23.99]) for (const year of [1851, 1878.33, 1893.5, 1903.5]) for (const v of skyAt({ year, hour }, table).flat()) assert(v >= 0 && v <= 255);
 }
 
 // The lens and the hand of the walk.

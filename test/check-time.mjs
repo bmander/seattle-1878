@@ -9,7 +9,7 @@ import { felling, lifeGLSL, lives, runs } from "../src/lives.js";
 import { BEFORE, FRONTAGE } from "../src/mill.js";
 import { slopeState } from "../src/beacon.js";
 import { landmarks } from "../src/places.js";
-import { FIRE, SUMMER as FIRST, LAST, WALK, alive, day, decimal, evening, events, lifeWords, month, span, taken, when, within } from "../src/time.js";
+import { FIRE, SUMMER as FIRST, LAST, MAPPED, WALK, alive, day, decimal, evening, events, lifeWords, month, span, taken, when, within } from "../src/time.js";
 import { surface, unpackFirst } from "../src/first/surface.js";
 import { step, words } from "../src/timeline.js";
 import { parseView, viewHash } from "../src/viewHash.js";
@@ -31,12 +31,16 @@ assert.ok(evening(WALK) && !evening(1885) && !evening(1870));
 
 // Lives. The last day is not part of one, so that nothing outlasts the fire.
 assert.deepEqual(span({ built: [1870, 1874], gone: [FIRE, FIRE] }), [1872, FIRE]);
-assert.deepEqual(span({ start: 1850, built: [null, 1860], gone: [LAST, null] }), [-Infinity, Infinity]);
+assert.deepEqual(span({ start: 1850, built: [null, 1860], gone: [MAPPED, null] }), [-Infinity, Infinity]);
+// After the last map only what is known to be gone goes.
+assert.deepEqual(span({ start: 1890, end: 1893.6, gone: [1893.5, null] }), [1890, Infinity]);
+assert.deepEqual(span({ start: 1890, end: 1901, gone: [1893.5, 1903.9] }), [1890, 1901]);
+assert.deepEqual(span({ start: 1890, gone: [1895, 1896] }), [1890, 1895.5]);
 assert.deepEqual(span({ start: 1889, gone: [1890.95, null] }), [1889, Infinity], "What was last seen in 1890 and has no known end stays");
 assert.deepEqual(span({ start: 1885, gone: [null, 1888] }), [1885, 1888]);
 assert.ok(alive({ start: 1870, end: FIRE }, 1889.42) && !alive({ start: 1870, end: FIRE }, FIRE));
 assert.equal(lifeWords({ start: 1872, built: [1865, 1874.9], gone: [FIRE, FIRE], end: FIRE }).gone, "Gone in the fire of 6 June 1889");
-assert.equal(lifeWords({ start: 1872, end: LAST, built: [1865, 1874.9], gone: [LAST, null] }).gone, "Still there in 1893");
+assert.equal(lifeWords({ start: 1872, end: MAPPED, built: [1865, 1874.9], gone: [MAPPED, null] }).gone, "Still there in 1893");
 assert.equal(lifeWords({ start: 1872, built: [1865, 1874.9] }).built, "Built about 1872, between 1865 and 1874");
 
 // The date travels with a link, unless it is that of the walk.
@@ -76,9 +80,8 @@ assert.equal(new Set(views.map((q) => q.letter)).size, views.length);
 assert.ok(more.length > 40);
 for (const q of more) {
   const { best, taken, why } = map.cameras[q.letter] ?? {};
-  assert.ok(best >= FIRST && best <= 1893.5 && why, q.letter);
-  // Two pictures are later than the walk and open its last year.
-  assert.ok((best >= taken[0] && best <= taken[1]) || (taken[0] >= 1893.5 && best === 1893.4) , q.letter + " is dated outside its range");
+  assert.ok(best >= FIRST && best <= LAST && why, q.letter);
+  assert.ok(best >= taken[0] && best <= taken[1], q.letter + " is dated outside its range");
   assert.ok(q.dated && q.title && q.notes, q.letter);
   for (const file of [q.j, "thumb/" + q.letter]) assert.ok(fs.statSync(`public/survey/${file}.jpg`).size > 2000, file);
   assert.ok(q.rms < 30, q.letter + " fits its marks badly");
