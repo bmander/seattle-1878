@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { LATER_FILES } from "../src/files.js";
+import { LATER_FILES, knownFile } from "../src/files.js";
 import { town1878 } from "../src/first/town1878.mjs";
 import { surface, unpackFirst } from "../src/first/surface.js";
 import { base } from "../src/later/ground/base.js";
@@ -32,12 +32,12 @@ assert.deepEqual(buildings, JSON.parse(new TextDecoder().decode(unzipped("later/
 
 // The same where the opening has fetched the files, packed as they were sent, and each only once.
 {
-  const { begin, finish, houses } = await import("../src/later/begin.js"), had = new Map(LATER_FILES.map((name) => [name, new Uint8Array(dist(name))])), shares = new Map(), asked = [];
-  globalThis.overture = { take: (url) => { const name = url.replace(/\?.*/, ""), data = had.get(name); had.delete(name); return data && Promise.resolve(data); } };
+  const { begin, finish, houses } = await import("../src/later/begin.js"), sent = [...LATER_FILES, knownFile(JSON.parse(dist("later/streets.json")).known)], had = new Map(sent.map((name) => [name, new Uint8Array(dist(name.replace(/\?.*/, "")))])), shares = new Map(), asked = [];
+  globalThis.overture = { take: (url) => { const name = had.has(url) ? url : url.replace(/\?.*/, ""), data = had.get(name); had.delete(name); return data && Promise.resolve(data); } };
   const crew = { share: (name, value) => shares.set(name, value), call: async (name, data) => void asked.push([name, data]) };
   await begin(crew, order);
   assert(!had.size && asked.length === 1 && asked[0][0] === "later.begin");
-  assert.deepEqual(Object.keys(asked[0][1].files).sort(), LATER_FILES.filter((name) => name !== "later/city.gz").sort());
+  assert.deepEqual(Object.keys(shares.get("later.files")).sort(), sent.sort());
   assert.deepEqual(whole(reading(await houses())), buildings);
   assert.equal(shares.get("later.files")["later/city.gz"][0], 31);
   finish(crew);

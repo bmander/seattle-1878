@@ -1,7 +1,7 @@
 // Lets the crew lay out the later town, see src/crew/later.js, as early as the page can. For a
 // view of the later years main.js does so before it builds anything itself.
 import { bytes, early, unzipped } from "../bytes.js";
-import { LATER_FILES, STREETS_FILE } from "../files.js";
+import { LATER_FILES, STREETS_FILE, knownFile } from "../files.js";
 
 const CITY = "later/city.gz", FILES = "later.files", held = {}; // What the page has already.
 const share = (crew, files) => crew.share(FILES, Object.assign(held, files));
@@ -12,12 +12,14 @@ export async function begin(crew, order) {
   // The opening may have fetched them already, and each comes only once.
   for (const name of LATER_FILES) {
     const data = await early(name);
-    if (data && name !== CITY) files[name] = data;
-    else if (data) share(crew, { [name]: data });
+    if (data) files[name] = data;
   }
-  // For another ground than that of the build the crew lays the streets itself.
-  if (!order.ready) delete files[STREETS_FILE];
-  return crew.call("later.begin", { ...order, files }, { rank: -2 });
+  if (files[STREETS_FILE]) {
+    const name = knownFile(JSON.parse(new TextDecoder().decode(await unzipped(files[STREETS_FILE]))).known), data = await early(name);
+    if (data) files[name] = data;
+  }
+  share(crew, files);
+  return crew.call("later.begin", order, { rank: -2 });
 }
 // Each of the crew lays out the houses ahead of the first order for them. files: { name: bytes }
 // of the town of 1878, as far as the page has them.
