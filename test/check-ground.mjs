@@ -76,11 +76,17 @@ for (const { outer: [l, b, r, t], ring, record, start, end } of plan.terraces) {
     if (step > 0.2) fault("bank", `${record.id} ${step.toFixed(2)} m at ${u.toFixed(0)}, ${v.toFixed(0)}`);
   }
   year = end + 0.01;
-  if (inner) assert.equal(world.height(x, y), town.height(x, y), record.id + " goes");
+  // Another yard may follow on the same ground, and then the land stays as it was.
+  const heir = plan.terraces.find((next) => next.record !== record && next.start === end && next.covers(x, y));
+  const after = inner && plan.earth(x, y, year), before = inner && plan.earth(x, y, end - 0.01);
+  if (inner && heir) assert(Math.abs(after - before) < 0.3, `${record.id} hands on ${before.toFixed(2)} m as ${after.toFixed(2)} m`);
+  else if (inner) assert.equal(world.height(x, y), town.height(x, y), record.id + " goes");
 }
 // A cut street holds its level. Its banks only take away, meet the old ground without a step, and
 // nothing is dug before its first day.
 if (!sample) assert(plan.cuts.length >= 6, "Streets are cut");
+// Where a yard with spots was laid out before the street, its land is the ground that is cut.
+const uncut = (x, y, t) => { const yard = plan.terraces.find((z) => z.inside && z.start <= t && t < z.end && z.covers(x, y)); return yard ? yard.z(x, y) : ground.ground(x, y); };
 for (const way of plan.cuts) {
   const { start, half, lots, record } = way;
   let deep = 0;
@@ -97,10 +103,10 @@ for (const way of plan.cuts) {
     }
     assert.equal(plan.earth(x, y, 1878.42), old, record.id + " is not dug too soon");
     for (const hand of [1, -1]) for (let o = half, last = null; o < half + lots[hand > 0 ? 0 : 1] + 16; o += 0.5) {
-      const a = x - v * hand * o, b = y + u * hand * o, was = ground.ground(a, b), now = plan.earth(a, b, year);
+      const a = x - v * hand * o, b = y + u * hand * o, was = uncut(a, b, year), now = plan.earth(a, b, year);
       if (was === null || now === null) break;
-      if (now > was + 0.12) fault("cut", `${record.id} stands ${(now - was).toFixed(2)} m over the old ground at ${a.toFixed(0)}, ${b.toFixed(0)}`);
-      if (last !== null && now - last > 1.1 && now - last > was - ground.ground(a + v * hand * 0.5, b - u * hand * 0.5) + 0.6) fault("cut", `${record.id} has a step of ${(now - last).toFixed(2)} m at ${a.toFixed(0)}, ${b.toFixed(0)}`);
+      if (now > was + 0.12) fault("cut", `${record.id} stands ${(now - was).toFixed(2)} m over its ground at ${a.toFixed(0)}, ${b.toFixed(0)}`);
+      if (last !== null && now - last > 1.1 && now - last > was - uncut(a + v * hand * 0.5, b - u * hand * 0.5, year) + 0.6) fault("cut", `${record.id} has a step of ${(now - last).toFixed(2)} m at ${a.toFixed(0)}, ${b.toFixed(0)}`);
       last = now;
     }
   }

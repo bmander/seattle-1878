@@ -43,7 +43,7 @@ register("fifth-1935", (kit, record) => {
     for (const m of [E, W]) for (const [a, b] of sides(...m)) {
       const l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = kit.onWall(a, b), n = Math.round(l / 2.2);
       kit.bar(p, 0, l, 2.98, 3.4, 0.04, "plain/" + trim);
-      for (let i = 0; i <= n; i++) kit.beam(p(0.1 + ((l - 0.2) * i) / n, 3.05, 0.06), p(0.1 + ((l - 0.2) * i) / n, 3.5, 0.36), 0.12, 0.14, "plain/brown", { ends: false });
+      for (let i = 0; i <= n; i++) kit.beam(p(0.1 + ((l - 0.2) * i) / n, 2.85, 0.05), p(0.1 + ((l - 0.2) * i) / n, 3.24, 0.24), 0.1, 0.1, "plain/brown", { ends: false });
     }
   });
   // On each ridge a low white box with palings on it.
@@ -52,7 +52,7 @@ register("fifth-1935", (kit, record) => {
     const q = [[u - 0.72, f + 0.03], [u + 0.72, f + 0.03], [u + 0.72, b - 0.03], [u - 0.72, b - 0.03]];
     q.forEach((a, i) => kit.rail(a, q[(i + 1) % 4], z + 0.15, { high: 0.42, pattern: "spindles", skin: "white" }));
   }
-  chimney(kit, [-3.65, -2.95], 3.6, 6, 0.5, "brick/darkbrick"); chimney(kit, [3.65, -1.85], 4.6, 6.6, 0.55, "brick/darkbrick"); chimney(kit, [0.4, 4], 3.4, 6.3, 0.55, "brick/darkbrick");
+  chimney(kit, [-3.65, -2.95], 3.6, 6, 0.4, "brick/darkbrick", "plain/black"); chimney(kit, [3.65, -1.85], 4.6, 6.6, 0.42, "brick/darkbrick", "plain/black"); chimney(kit, [0.4, 4], 3.4, 6.3, 0.42, "brick/darkbrick", "plain/black");
   kit.veranda([6.45, 0.6, 7.6, 3.6], { open: { right: true, front: true, back: true }, steps: "right", trim, eave: 2.5, rise: 0.4, foot: "boards" });
   // The gabled shed behind, a building of its own on the map.
   kit.body([box(-12.05, 2.15, -7.75, 6.25, 3, { rise: 1.5, ridge: "in", over: 0.25, trim: "weathered" })], { dress: () => rough(kit) });
@@ -111,7 +111,12 @@ register("fifth-virginia-corner", (kit, record) => {
   door(kit, [-3.55, 3.1], [-3.55, -3.1], { x: 4.2, w: 1, h: 2.1, light: 0.4, trim, paint: "brown" });
   kit.veranda([-5.1, -3.1, -3.55, 3.1], { open: { left: true, front: true, back: true }, steps: "left", trim, eave: 2.35, rise: 0.5, posts: 3, foot: "boards" });
   // The vine: a dark mass on the edge of the roof of the porch and down its posts.
-  kit.fine(() => { for (let i = 0; i < 11; i++) { const v = -3.1 + 0.62 * i, r = kit.rand(); kit.box([-5.45, v - 0.36, 2.15 - 0.7 * r], [-4.5, v + 0.36, 2.9 + 0.25 * r], "plain/olive", { under: true }); } });
+  kit.fine(() => {
+    for (let i = 0; i < 70; i++) {
+      const v = -3.3 + 6.6 * kit.rand(), hang = kit.rand() ** 2, u = -5.35 + 0.8 * (1 - hang) * kit.rand(), z = 2.85 - 1.1 * hang, r = 0.14 + 0.16 * kit.rand();
+      kit.box([u - r, v - r, z - r], [u + r, v + r, z + r * 0.7], "plain/olive", { under: true });
+    }
+  });
 });
 
 // 514, 518 and 522 Virginia: three narrow houses alike, stepping down the hill. Gable to the
