@@ -12,12 +12,13 @@ import { rest } from "../src/rest.js";
 import { whole } from "../src/spare.js";
 import { pickedSite } from "../src/survey/fitWalk.js";
 import { sites } from "../src/survey/fitGeometry.js";
+import { unpack } from "../src/tables.js";
 import { WALK, when } from "../src/time.js";
 import { GROWN, REBUILT, START } from "../src/years.js";
 import { check, finish } from "./kit/check.mjs";
 import { headed, json, meshes, read } from "./kit/files.mjs";
 
-const city = json("dist/coast/index.gz"), { tileYears, ...index } = city;
+const city = unpack(read("dist/coast/index.gz")), { tileYears, ...index } = city;
 lives.load(city);
 const table = lives.uniforms.lives.value.image.data, until = (o) => table[2 * o + 1];
 // Enough of a page for the boards with the names of shops.
@@ -84,7 +85,8 @@ await check("the church and the shops of the mill are whole again", () => {
   assert(!equal(before, list()), "The spire goes up");
 });
 await check("each tile is asked for while something of it stands", () => {
-  assert.deepEqual(index, json("public/coast/index.gz"), "The index is that of the bake otherwise");
+  // A zero has no sign there.
+  assert.deepEqual(index, JSON.parse(JSON.stringify(json("public/coast/index.gz"))), "The index is that of the bake otherwise");
   const some = Object.keys(tileYears).filter((_, i) => i % 9 === 4);
   for (const id of some) {
     const owners = new Set();

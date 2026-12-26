@@ -40,6 +40,7 @@ import { surveyUI } from "./survey/survey.js";
 import { daylight, light } from "./daylight.js";
 import { season } from "./season.js";
 import { sunTrail } from "./sunTrail.js";
+import { unpack as unpackTables } from "./tables.js";
 import { weather } from "./weather.js";
 import { weatherGlass } from "./weatherGlass.js";
 import { ribbon } from "./ribbon.js";
@@ -717,7 +718,7 @@ async function init() {
   opening?.built(0, 0.15, "Raising the hills and the woods");
   weather(hourly);
   if (seen) loadSightings(JSON.parse(new TextDecoder().decode(seen)));
-  city = JSON.parse(new TextDecoder().decode(info));
+  city = unpackTables(info);
 
   prepareFits(city,params);
   // Only now one knows the date of a photograph. A list of photographs looks at the town of

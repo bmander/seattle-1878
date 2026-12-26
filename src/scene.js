@@ -7,6 +7,7 @@ import { headlamp } from "./headlamp.js";
 import { horizon, wharfSkyline } from "./horizon.js";
 import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";
+import { enclose } from "./chunks.js";
 import { clearing, early, trench } from "./clearing.js";
 import { light } from "./daylight.js";
 import { depthFirst } from "./depthFirst.js";
@@ -28,7 +29,7 @@ function batch(pos, attrs, indices, material, owners) {
   geometry.setAttribute("ink", new T.BufferAttribute(attrs, 4));
   if (owners) geometry.setAttribute("owner", new T.BufferAttribute(owners, 1));
   if (indices) geometry.setIndex(new T.BufferAttribute(indices, 1));
-  geometry.computeBoundingSphere();
+  enclose(geometry);
   return new T.Mesh(geometry, material);
 }
 

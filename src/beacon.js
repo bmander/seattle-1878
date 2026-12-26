@@ -3,7 +3,7 @@ import { ditch, levelled } from "./clearing.js";
 import { light } from "./daylight.js";
 import { beam, headlamp } from "./headlamp.js";
 import { lifeGLSL, lives } from "./lives.js";
-import { corners, triangles } from "./repack.js";
+import { unpackHill } from "./repack.js";
 
 // The ground is shared. The walk has the first trestle, the forest of 1878 and
 // the eight houses that the print of that year draws there. The 1880s bring the
@@ -15,11 +15,8 @@ export const slopeState = (year = 1878.33) => year < 1870 ? "empty" : year < 187
 
 export function beacon(data, scene, skyShader, ground, houses = []) {
   const nl = data.indexOf(10);
-  const { bounds, origin, scale, verts, faces, trees, forest, marks, steps } = JSON.parse(
-    new TextDecoder().decode(data.subarray(0, nl)),
-  );
+  const head = JSON.parse(new TextDecoder().decode(data.subarray(0, nl))), { bounds, origin, scale, verts, faces, trees, forest, marks, woven } = head;
   let offset = nl + 1;
-  if (data.length !== offset + verts*8 + faces*12 + trees*16) throw Error("Truncated Beacon Hill");
   function planes(Type, n, stride) {
     const a = new Type(n * stride);
     const b = new Uint8Array(a.buffer);
@@ -28,8 +25,10 @@ export function beacon(data, scene, skyShader, ground, houses = []) {
       for (let j=k; j<b.length; j+=bytes) b[j] = data[offset++];
     return a;
   }
-  const whole = steps ? corners : (list) => list, linked = steps ? triangles : (list) => list;
-  const packed = whole(planes(Int16Array, verts, 4));
+  // The build packs the file of the bake, see repack.js.
+  const own = woven && unpackHill(data, offset, head), packed = own ? own.corners : planes(Int16Array, verts, 4), index = own ? own.index : planes(Uint32Array, faces, 3);
+  if (own) offset = own.end;
+  if (data.length !== offset + trees * 16) throw Error("Truncated Beacon Hill");
   const pos = new Float32Array(verts * 3), kind = new Float32Array(verts);
   for (let i=0; i<verts; i++) {
     for (let j=0; j<3; j++) pos[3*i+j] = packed[4*i+j]*scale[j]+origin[j];
@@ -50,7 +49,7 @@ export function beacon(data, scene, skyShader, ground, houses = []) {
       }
     }
   geo.setAttribute("owner", new T.BufferAttribute(owner, 1));
-  geo.setIndex(new T.BufferAttribute(linked(planes(Uint32Array, faces, 3)), 1));
+  geo.setIndex(new T.BufferAttribute(index, 1));
   const shader = new T.ShaderMaterial({
     side: T.DoubleSide,
     uniforms: { logged: { value: 0 }, ...ground, ...headlamp, ...light, ...lives.uniforms },
