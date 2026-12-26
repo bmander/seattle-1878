@@ -111,6 +111,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The wharves south of Yesler’s](southern-wharves.md)
 - [The south end from the coal wharf and the Occidental Hotel](south-end-views.md)
 - [Beacon Hill · looking across the southern flats](beacon-hill.md)
+- [Beacon Hill · the panorama of 1885](beacon-panorama.md)
 
 ## The whole town
 
@@ -122,10 +123,12 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 
 These have no chapter in the walk, which opens them only beside the buildings of 1878.
 
+- [King Street wharf, winter of 1887 to 1888](king-street-1888.md)
 - [The Central School of 1883](central-school-1883.md)
 - [Columbia Street from the Hinckley Block, 1890](columbia-street-1890.md)
 - [The new docks and the rebuilt town, 1890](new-docks-1890.md)
 - [The streets below the court house, 1891](court-house-view.md)
+- [From Seventh and Jefferson down to Third, 1885 and 1888](yesler-terrace-1888.md)
 - [The Coppins Water Works and the view from its tower](coppins-water-works.md)
 - [The Yesler-Leary Building](yesler-leary.md)
 - [Yesler's College and the corner of Second and Seneca](yeslers-college.md)
