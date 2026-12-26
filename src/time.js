@@ -87,11 +87,19 @@ export function travel({ days, speed }, goal, dt) {
 }
 
 const listeners = new Set();
+let keeper = null;
 // light is how high the sun stands, before or after noon. A date that is set keeps it.
 let now = WALK, goal = WALK, light = EVENING, hour = hourOf(dayOf(WALK), EVENING), glide = null;
-let trip = { days: dusk(WALK), speed: 0 }, moves = 0, held = -Infinity;
+let trip = { days: dusk(WALK), speed: 0 }, moves = 0, travels = 0, held = -Infinity;
 export const still = () => !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const first = dayOf(SUMMER), last = dayOf(LAST);
+const bars = (day) => day !== dayOf(goal) && !!keeper?.(day);
+// Sets out for a day. The answer is false if somebody bars the way.
+function leaves(day) {
+  if (bars(day)) return false;
+  if (day !== dayOf(goal)) travels++;
+  return true;
+}
 function tell(year) {
   if (year === now) return;
   now = year;
@@ -126,10 +134,15 @@ export const when = {
   get gliding() { return !!glide; },
   // How often somebody has set the date or the hour. The time that passes does not count.
   get moves() { return moves; },
+  // How often somebody has gone to another day. Days that pass, by the clock or over some work, do not count.
+  get travels() { return travels; },
   // Goes to a date at once, or animated by a trip that step takes on. A trip under way
   // only gets a new goal. With reduced motion every date changes at once.
-  set(year, { animate = false } = {}) {
+  // With passes the days go by over some work. Else it is a journey, and the answer is false if
+  // somebody bars the way.
+  set(year, { animate = false, passes = false } = {}) {
     if (!known(year)) return;
+    if (!passes && !leaves(dayOf(within(year)))) return false;
     moves++;
     glide = null;
     goal = Math.round(within(year) * 1e4) / 1e4;
@@ -141,12 +154,18 @@ export const when = {
   // Goes to a time like that of at: the whole part is the day, the rest its hour.
   to(at, { animate = false } = {}) {
     if (!known(at)) return;
+    if (!leaves(Math.floor(Math.max(first, Math.min(last, at))))) return false;
     const from = this.at;
     moves++;
     glide = null;
     if (!animate || still() || now !== goal || at === from) return turn(at);
     glide = { from, to: at, t: 0, long: Math.min(3.4, 0.8 + 1.7 * Math.abs(at - from)) };
   },
+  // One who can keep the date where it is: keep(day) gets the day that somebody wants to go to, as
+  // that of dayOf, says why it may not be, and answers whether that is so. The hours of a day are free, and so is
+  // the time that passes. Whoever goes to a date and a place looks at the answer of set(), or asks barred() before.
+  guard(keep) { keeper = keep; },
+  barred: (year) => bars(dayOf(within(year))),
   // The still evening of the date.
   rest() {
     light = EVENING;

@@ -10,15 +10,18 @@ import { gather, modelNames } from "../src/later/bundle.mjs";
 import { addresses, byId, within } from "../src/telegraph/addresses.js";
 import { join, whipple } from "../src/telegraph/balance.js";
 import { angle, barGrip, effort, reach } from "../src/telegraph/barGrip.js";
-import { balance, BASE, Bicycle, ease, edge, GRIP, header, MACHINE, RIDER, runaway, steepest, THUD, TORQUE, TURN, WHEEL } from "../src/telegraph/bicycle.js";
+import { Bicycle, ease, edge, header, runaway, steepest, THUD, torque } from "../src/telegraph/bicycle.js";
 import { bicycleModel } from "../src/telegraph/bicycleModel.js";
+import { bicycleAt, bicycleOf } from "../src/telegraph/bicycles.js";
+import { rack } from "../src/telegraph/leaning.js";
 import { Round } from "../src/telegraph/round.js";
-import { COUNTER, early, FROM, PAY, RACK, stands, UNTIL } from "../src/telegraph/telegraphPlan.js";
-import { when } from "../src/time.js";
+import { COUNTER, early, FROM, PAY, stands, UNTIL } from "../src/telegraph/telegraphPlan.js";
+import { dayOf, when } from "../src/time.js";
 import { check, finish, log, near } from "./kit/check.mjs";
 import { Guide, needed } from "../src/telegraph/guide.js";
-import { cyclist } from "./kit/cyclist.mjs";
+import { cyclist, follower } from "./kit/cyclist.mjs";
 import { laterTown } from "./kit/later.mjs";
+import { make, nodes, page, visit } from "./kit/messenger.mjs";
 
 const drawer = (kept = {}) => ({ kept, getItem: (k) => kept[k] ?? null, setItem(k, v) { kept[k] = v; } });
 
@@ -80,6 +83,8 @@ await check("every address has its house in the model", () => {
   assert(within(byId("occidental"), 1887.4) && !within(byId("occidental"), 1888.15) && !within(byId("hospital"), 1887.1));
 });
 
+// The machine of the messenger. check-bicycles.mjs has the others.
+const safety = bicycleOf("safety"), { balance, base: BASE, grip: GRIP, turn: TURN, wheels: [{ r: WHEEL }] } = safety;
 // Rides straight on with a rider who is quicker than any person, for what goes along the street.
 const cruise = ease(4.9); // what keeps it at its easy pace
 const start = (v, more) => Object.assign(new Bicycle(), { v, foot: v > 1.6 ? 0 : 1 }, more);
@@ -92,14 +97,14 @@ const ride = (o, seconds, v = 0) => {
 };
 await check("the bicycle does what one of 1887 did", () => {
   near(2 * WHEEL, 30 * 0.0254, 1e-9, "Wheels of thirty inches");
-  assert(MACHINE > 20 && MACHINE < 25 && RIDER < 60);
+  assert(balance.mass - safety.boy.m > 20 && balance.mass - safety.boy.m < 25 && safety.boy.m < 60);
   const mph = 2.23694, easy = ride({ push: ease }, 60).v * mph, hard = ride({ push: 1 }, 30).v * mph;
-  log(`easy ${easy.toFixed(1)} mph, hard ${hard.toFixed(1)} mph, steepest ${(steepest * 100).toFixed(1)}%, at most ${TORQUE.toFixed(0)} N m`);
+  log(`easy ${easy.toFixed(1)} mph, hard ${hard.toFixed(1)} mph, steepest ${(steepest(safety) * 100).toFixed(1)}%, at most ${torque(safety).toFixed(0)} N m`);
   assert(easy > 9 && easy < 13 && hard > 14 && hard < 19);
   assert(ride({ push: cruise / 2 }, 60).v < ride({ push: cruise }, 60).v - 1, "Half the torque is half the push");
   // Half a mile up Second and Front goes, and the cross streets do not.
   assert(ride({ push: ease, slope: 0.03 }, 30).v > 1.5);
-  assert(steepest > 0.1 && steepest < 0.12);
+  assert(steepest(safety) > 0.1 && steepest(safety) < 0.12);
   const stuck = ride({ push: 1, slope: 0.17 }, 20, 5);
   assert(stuck.v < 0.4 && stuck.b.foot && stuck.way < 60, `Marion Street stops it: ${stuck.way.toFixed(0)} m, ${stuck.v.toFixed(1)}`);
   // The pedals turn with the wheel, and fast enough they throw off the feet.
@@ -110,13 +115,13 @@ await check("the bicycle does what one of 1887 did", () => {
   // At a walk it can be held on a street of 13%. Let go, it runs away, and nothing holds it.
   const both = { push: -1, brake: 1 };
   assert(ride({ slope: -0.13, ...both }, 15, 2).v <= 0.5 && ride({ slope: -0.16, ...both }, 15, 9).v > 6.5);
-  assert(ride({ slope: -0.05, brake: 1 }, 25, 7).v === 0 && runaway > 0.1 && runaway < 0.14);
+  assert(ride({ slope: -0.05, brake: 1 }, 25, 7).v === 0 && runaway(safety) > 0.1 && runaway(safety) < 0.14);
   // The legs hold less the faster they go round, and as much as they are asked to.
   const slows = (v, push = -1) => { const [one, two] = [0, push].map((push) => ride({ push }, 0.1, v).v); return one - two; };
   assert(slows(2) > 1.3 * slows(5) && slows(5) > 0 && slows(9.5) === 0);
   near(slows(3, -0.5) / slows(3), 0.5, 0.02, "Half the torque");
   // No header on a safety, as its makers say: the brake is far too weak for one.
-  assert(header(-0.14) > 0.45 && GRIP < 0.45);
+  assert(header(safety) > 0.55 && GRIP < 0.45);
   // Breath goes and comes back.
   assert(ride({ push: 1 }, 53).b.short > 0 && ride({}, 60).b.wind === 1);
 });
@@ -209,20 +214,7 @@ await check("a person can ride it", () => {
   assert(lost.over);
 });
 await check("whoever follows the dot stays up, late as they are", () => {
-  // A hand that is late, slow and shaky, and goes only a share of the way or too far.
-  const follow = ({ help, late = 0.45, share = 1, bends = true, seed }) => {
-    const b = new Bicycle(), g = new Guide(b), seen = [], dt = 1 / 30;
-    let hand = 0, yaw = 0, t = 0;
-    b.gone = seed * 137;
-    b.begin(0, 0);
-    for (; t < 20 && !b.over; t += dt) {
-      seen.push(g.look(dt, { hand, help, bend: bends ? (t > 6 && t < 9) - (t > 13 && t < 16) : 0 }));
-      const shake = 1 + 0.2 * Math.sin(t * 5 + seed) * Math.sin(t * 1.7);
-      hand += (share * shake * seen[Math.max(0, seen.length - 1 - Math.round(late / dt))] - hand) * (1 - Math.exp(-dt / 0.08));
-      for (let i = 0; i < 2; i++) { b.step(dt / 2, { push: Math.max(-1, Math.min(1, (4 - b.v) * 0.8)), bar: g.bar(hand, help) }); if (t < 11) yaw += (b.rate * dt) / 2; }
-    }
-    return { up: !b.over, yaw, late: g.late };
-  };
+  const follow = ({ bends = true, ...o }) => { const { b, yaw, late } = follower({ ...o, bend: (t) => (bends ? (t > 6 && t < 9) - (t > 13 && t < 16) : 0) }); return { up: !b.over, yaw, late }; };
   const rides = (o) => [1, 2, 3, 4, 5, 6].map((seed) => follow({ ...o, seed })), up = (o) => rides(o).filter((r) => r.up).length;
   assert.equal(up({ help: 0.35 }), 6);
   assert.equal(up({ help: 0.35, share: 1.3 }) + up({ help: 0.35, share: 0.7, late: 0.3 }), 12, "Too much, or not enough");
@@ -268,16 +260,6 @@ await check("from the bare bar to a hand that only says where to go", () => {
   for (const slope of [0.05, -0.08]) near(go(1, 0, { slope }).at(13.5), 3, 0.8, `Pace at ${slope}`);
   assert.deepEqual([needed(0), needed(0.35), needed(0.6), needed(1)], [1, 1, 0, 0]);
 });
-// The page around the hand, with whatever is asked of it.
-const nodes = {}, page = {}, make = () => {
-  const q = { hidden: true, textContent: "", style: {}, children: [], dataset: {}, classList: { toggle() {}, add() {}, remove() {} }, append(...c) { q.children.push(...c); }, replaceChildren(...c) { q.children = c; }, setAttribute() {}, setPointerCapture() {}, blur() {}, click() {}, closest: () => null };
-  return q;
-};
-Object.assign(globalThis, { innerWidth: 1000, innerHeight: 1000, addEventListener(type, f) { (page[type] ??= []).push(f); } });
-nodes.errand = make();
-nodes.errand.children = [make(), make(), make()];
-const main = make();
-Object.assign(document, { getElementById: (id) => (nodes[id] ??= make()), querySelector: (s) => (s === "main" ? main : null) });
 // A cross with its middle at 500, 450, and a pointer over it.
 function pointer() {
   const ears = {}, canvas = { style: {}, addEventListener(type, f) { (ears[type] ??= []).push(f); }, setPointerCapture() {} };
@@ -437,18 +419,10 @@ await check("every door can be reached on foot from the office", () => {
   clock.now = 1887.4;
 });
 await check("an errand through the streets, with a bicycle", async () => {
-  document.createElement = make;
-  globalThis.HTMLElement = class {};
   const hand = pointer(), { canvas } = hand;
-  const { messenger } = await import("../src/telegraph/messenger.js");
   when.set(1887.4);
   const [x0, y0] = outside(...COUNTER.at), pose = { x: x0, y: y0, z: -43.2, yaw: Math.PI, pitch: 0, photo: null }, world = exchangeFloors(pose).extend(later.extend(streets));
-  const viewer = { scene: new T.Scene(), terrain: {} }, stock = pockets(() => drawer());
-  const place = messenger({ viewer, canvas, terrain: () => world, pose, reducedMotion: { matches: false }, stock, api: { invalidate() {}, changed() {}, still() {}, fly() {}, zoom() {}, spot() {}, rotate(yaw, pitch) { Object.assign(pose, { yaw, pitch }); } } });
-  let now = 0;
-  const run = (seconds, dt = 1 / 30) => { for (let t = 0; t < seconds; t += dt) place.step(dt, (now += dt * 1000)); };
-  const offered = () => (nodes.aboard?.hidden === false ? nodes.aboard.children[0].textContent : ""), press = () => { nodes.aboard.onclick(); run(1); };
-  const key = (k, down) => place.key({ key: k, target: {}, preventDefault() {} }, down);
+  const stock = pockets(() => drawer()), { place, viewer, run, offered, press, key } = await visit({ pose, world, stock, canvas });
   run(0.3);
   assert.equal(offered(), "Ask for a telegram");
   press();
@@ -460,7 +434,7 @@ await check("an errand through the streets, with a bicycle", async () => {
   place.help = 0;
   // Out at the door, and to the bicycle at the wall.
   const walk = (x, y) => { Object.assign(pose, { x, y, z: world.height(x, y) }); run(0.5); };
-  const [bx, by] = RACK.at;
+  const [bx, by] = rack(1887.4, safety).at;
   assert(world.valid(bx, by) && world.valid(bx, by + BASE), "There is room for it at the wall");
   walk(bx + 1, by);
   assert.equal(offered(), "Take the bicycle");
@@ -600,9 +574,20 @@ await check("an errand through the streets, with a bicycle", async () => {
   assert.equal(offered(), "Pick up the bicycle");
   press();
   assert(place.hold === "led" && !place.lies);
-  // At another date there is no bicycle and no errand.
-  when.set(1889);
+  // Nobody takes it to another day, and the hours of this one are free.
+  const today = when.goal, elsewhere = [...at()];
+  assert.equal(when.set(1889), false);
+  assert(nodes.cabWord.textContent.includes("cannot come along") && when.goal === today && when.now === today);
+  assert.equal(when.to(when.at + 1), false);
+  assert(when.to(dayOf(today) + 0.5) !== false && when.goal === today);
   run(1);
-  assert(!place.model.group.visible && offered() === "" && place.hold === "none");
+  assert(place.hold === "led" && Math.hypot(place.bike.x - elsewhere[0], place.bike.y - elsewhere[1]) < 2);
+  // Without it one can go. There is no errand at the other date, and the bicycle is back at the corner.
+  key("b", true);
+  assert(when.set(1888.5) !== false);
+  run(1);
+  assert.equal(offered(), "");
+  assert.deepEqual([place.bike.x, place.bike.y, place.hold], [...rack(1888.5, bicycleAt(1888.5)).at, "none"]);
+  assert(stock.find("telegram"), "The envelope is still in the bag");
 });
 finish("Telegrams");

@@ -116,6 +116,9 @@ export function bakeFirst() {
     return Math.abs(heights[2 * k + 2] - heights[2 * k - 2]) < 420;
   };
   const cut = firstCut(data.woods, top, dry, sites, trees);
+  // Those that somebody has left have room about them.
+  const { firs } = data.woods.kept, clearOfThem = ([X, Y]) => !firs.some(([a, b, , , room]) => Math.hypot(X - a, Y - b) < room);
+  const left = firs.map(([X, Y, high, end]) => [X, Y, Math.floor(top(X, Y) * 100 - 25) / 100, high, end]);
   // Wild roses about the long house, which flourished along the shore, as Bagley tells it: close
   // behind it, at both ends, and a few in front away from the doors. In the winter after the
   // last summer here the house was "partly overgrown" with them.
@@ -130,8 +133,8 @@ export function bakeFirst() {
   }
   for (const side of [-1, 1]) for (let i = 0; i < 6; i++) rose(side * (half + 1.4 + ((i * 0.618) % 1) * 2.4), -deep + 2 + i * 2, (i * 0.37) % 1, 1852.8);
   for (const u of [-0.93, -0.55, 0.12, 0.5, 0.9]) rose(u * half, -deep - 1.1, 0.1, 1852.8);
-  trees.push(...cut);
-  const rows = Int16Array.from(trees.flatMap(([a, b, z, h, end]) => [a * 10, b * 10, z * 100, h * 100, (end - 1850) * 1000].map(Math.round)));
+  const all = [...trees, ...cut].filter(clearOfThem).concat(left);
+  const rows = Int16Array.from(all.flatMap(([a, b, z, h, end]) => [a * 10, b * 10, z * 100, h * 100, (end - 1850) * 1000].map(Math.round)));
   const parts = [heights, years, cover, kind, rows].map((a) => Buffer.from(a.buffer));
-  return { bytes: gzipSync(Buffer.concat(parts), { level: 9 }), heights, years, cover, kind, trees };
+  return { bytes: gzipSync(Buffer.concat(parts), { level: 9 }), heights, years, cover, kind, trees: all };
 }
