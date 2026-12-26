@@ -36,10 +36,10 @@ function together(list) {
 // Two forms of one model, and the painted names, shared by all records that ask for it.
 function maker(material, plain) {
   const shapes = new Map(), painted = new Map();
-  const paint = (words, wide, high, ink) => {
-    const key = [words, wide, high, ink].join();
+  const paint = (words, wide, high, ink, bow) => {
+    const key = [words, wide, high, ink, bow].join();
     if (!painted.has(key)) {
-      const tall = 64, map = lettering(words, min(1024, Math.round((tall * wide) / high)), tall, { ink });
+      const tall = bow ? 160 : 64, map = lettering(words, min(1024, Math.round((tall * wide) / high)), tall, { ink, bow });
       painted.set(key, engineMaterial(plain, map, 1));
     }
     return painted.get(key);
@@ -54,7 +54,7 @@ function maker(material, plain) {
     }
     return shapes.get(id);
   }
-  function letter({ text, at, side = 1, face, wide, high, ink, u, t, h }, hull) {
+  function letter({ text, at, side = 1, face, wide, high, ink, u, t, h, tilt, bow }, hull) {
     // On the side of a car, or on its end where face tells which.
     let up = [0, 0, 1], right = face ? [0, face, 0] : [-side, 0, 0];
     const by = h ?? hull;
@@ -66,7 +66,9 @@ function maker(material, plain) {
       up = unit(v, p);
       at = [p[0], p[1] + side * 0.09, p[2]];
     }
-    const mesh = plate(paint(text, wide, high, ink), at, right, up, wide, high);
+    // Words that climb to the right, by radians.
+    if (tilt) [right, up] = [right.map((x, i) => x * Math.cos(tilt) + up[i] * Math.sin(tilt)), up.map((x, i) => x * Math.cos(tilt) - right[i] * Math.sin(tilt))];
+    const mesh = plate(paint(text, wide, high, ink, bow), at, right, up, wide, high);
     return [mesh.geometry, mesh.material];
   }
   return {

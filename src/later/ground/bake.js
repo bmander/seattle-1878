@@ -178,7 +178,7 @@ export function bake(records, buildings) {
     }
   }
 
-  const keep = "id kind name line width surface walks level bank lots spots fade outline piles stairs trestle rail gauge apart built gone start end trade height high foot arms ledge base posts paint".split(" ");
+  const keep = "id kind name line width surface walks level bank lots spots fade step outline piles stairs trestle rail gauge apart built gone start end trade height high foot arms ledge base posts paint".split(" ");
   const short = (v) => (typeof v === "number" ? round(v * 100) / 100 : Array.isArray(v) ? v.map(short) : v);
   const slim = records.filter((r) => !["cleared", "fence", "growth", "plants", "bare"].includes(r.kind)).map((r) => Object.fromEntries(keep.filter((k) => r[k] != null).map((k) => [k, ["built", "gone", "start", "end"].includes(k) ? r[k] : short(r[k])])));
   const tail = Buffer.alloc(yards.length * YARD), whole = (v) => max(-32768, min(32767, round(v)));
@@ -186,7 +186,7 @@ export function bake(records, buildings) {
     const o = i * YARD;
     tail.writeUInt8(kind, o);
     tail.writeInt16LE(whole(x * 4), o + 2), tail.writeInt16LE(whole(y * 4), o + 4);
-    tail.writeInt16LE(whole(kind < 2 || kind > 9 ? a * 100 : a * 4), o + 6), tail.writeInt16LE(whole(b * 4), o + 8);
+    tail.writeInt16LE(whole(kind < 2 || kind > 9 ? a * 100 : a * 4), o + 6), tail.writeInt16LE(whole(kind > 12 ? b * 100 : b * 4), o + 8);
     tail.writeUInt16LE(max(0, min(65534, round((start - FIRST) * 200))), o + 10);
     tail.writeUInt16LE(end === Infinity ? 65535 : max(0, min(65534, round((end - FIRST) * 200))), o + 12);
   });

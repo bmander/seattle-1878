@@ -1,4 +1,4 @@
-Seattle, circa 1878 — regional terrain and cloud layer
+Seattle Time Machine — regional terrain and cloud layer
 
 The modern regional elevation grid was sampled from Mapzen Terrain Tiles
 (Terrarium format), hosted by AWS. Elevations are reprojected and simplified

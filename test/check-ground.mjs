@@ -11,6 +11,7 @@ import { felled } from "../src/clearing.js";
 import { base, SEA } from "../src/later/ground/base.js";
 import { pack } from "../src/later/ground/bake.js";
 import { holds, area, split, carve } from "../src/later/ground/clip.js";
+import { ENDS } from "../src/later/ground/living.js";
 import { build, squares } from "../src/later/ground/mesh.js";
 import { unpack } from "../src/later/ground/pack.js";
 import { FROM, SQUARE, parts, plan as draw } from "../src/later/ground/plan.js";
@@ -75,11 +76,17 @@ for (const { outer: [l, b, r, t], ring, record, start, end } of plan.terraces) {
     if (step > 0.2) fault("bank", `${record.id} ${step.toFixed(2)} m at ${u.toFixed(0)}, ${v.toFixed(0)}`);
   }
   year = end + 0.01;
-  if (inner) assert.equal(world.height(x, y), town.height(x, y), record.id + " goes");
+  // Another yard may follow on the same ground, and then the land stays as it was.
+  const heir = plan.terraces.find((next) => next.record !== record && next.start === end && next.covers(x, y));
+  const after = inner && plan.earth(x, y, year), before = inner && plan.earth(x, y, end - 0.01);
+  if (inner && heir) assert(Math.abs(after - before) < 0.3, `${record.id} hands on ${before.toFixed(2)} m as ${after.toFixed(2)} m`);
+  else if (inner) assert.equal(world.height(x, y), town.height(x, y), record.id + " goes");
 }
 // A cut street holds its level. Its banks only take away, meet the old ground without a step, and
 // nothing is dug before its first day.
 if (!sample) assert(plan.cuts.length >= 6, "Streets are cut");
+// Where a yard with spots was laid out before the street, its land is the ground that is cut.
+const uncut = (x, y, t) => { const yard = plan.terraces.find((z) => z.inside && z.start <= t && t < z.end && z.covers(x, y)); return yard ? yard.z(x, y) : ground.ground(x, y); };
 for (const way of plan.cuts) {
   const { start, half, lots, record } = way;
   let deep = 0;
@@ -96,10 +103,10 @@ for (const way of plan.cuts) {
     }
     assert.equal(plan.earth(x, y, 1878.42), old, record.id + " is not dug too soon");
     for (const hand of [1, -1]) for (let o = half, last = null; o < half + lots[hand > 0 ? 0 : 1] + 16; o += 0.5) {
-      const a = x - v * hand * o, b = y + u * hand * o, was = ground.ground(a, b), now = plan.earth(a, b, year);
+      const a = x - v * hand * o, b = y + u * hand * o, was = uncut(a, b, year), now = plan.earth(a, b, year);
       if (was === null || now === null) break;
-      if (now > was + 0.12) fault("cut", `${record.id} stands ${(now - was).toFixed(2)} m over the old ground at ${a.toFixed(0)}, ${b.toFixed(0)}`);
-      if (last !== null && now - last > 1.1 && now - last > was - ground.ground(a + v * hand * 0.5, b - u * hand * 0.5) + 0.6) fault("cut", `${record.id} has a step of ${(now - last).toFixed(2)} m at ${a.toFixed(0)}, ${b.toFixed(0)}`);
+      if (now > was + 0.12) fault("cut", `${record.id} stands ${(now - was).toFixed(2)} m over its ground at ${a.toFixed(0)}, ${b.toFixed(0)}`);
+      if (last !== null && now - last > 1.1 && now - last > was - uncut(a + v * hand * 0.5, b - u * hand * 0.5, year) + 0.6) fault("cut", `${record.id} has a step of ${(now - last).toFixed(2)} m at ${a.toFixed(0)}, ${b.toFixed(0)}`);
       last = now;
     }
   }
@@ -186,8 +193,8 @@ for (const square of all) {
   const t = performance.now(), m = build(square, plan);
   cost.push(performance.now() - t);
   made.set(square, m);
-  const near = 12 * m.beams.near.count + 13 * m.posts.near.count, mid = 12 * m.beams.mid.count + 2 * m.leaves.count, feet = 13 * m.posts.mid.count;
-  Object.assign(square, { near, mid, feet, far: m.faces.index.length / 3, tops: m.faces.tops / 3 });
+  const near = 12 * m.beams.near.count + 13 * m.posts.near.count, mid = 12 * m.beams.mid.count + 2 * m.leaves.count, feet = 13 * m.posts.mid.count, ends = 3 * m.posts.mid.count;
+  Object.assign(square, { near, mid, feet, ends, far: m.faces.index.length / 3, tops: m.faces.tops / 3 });
   sum.faces += square.far, sum.beams += m.beams.near.count + m.beams.mid.count, sum.posts += m.posts.near.count + m.posts.mid.count, sum.wires += m.wires.count / 2, sum.leaves += m.leaves.count;
   for (const rows of [m.faces, m.beams.near, m.beams.mid, m.posts.near, m.posts.mid, m.wires, m.leaves]) for (const list of rows.lists) assert(list.every(Number.isFinite), "A number is missing in " + square.key);
 }
@@ -248,7 +255,7 @@ for (const eye of all) {
     const x = SQUARE * (s.i - eye.i), y = SQUARE * (s.j - eye.j), d = Math.hypot(Math.max(0, Math.abs(x) - SQUARE / 2), Math.max(0, Math.abs(y) - SQUARE / 2));
     if (d > 1850) return null;
     return { d, turn: Math.atan2(y, x), wide: Math.atan2(SQUARE * 0.71, Math.max(1, Math.hypot(x, y) - SQUARE / 2)),
-      n: s.tops + (d < 1150 ? s.mid : 0) + (d < 750 ? s.feet + s.far - s.tops : 0) + (d < 260 ? s.near : 0), c: 1 + (d < 1150 ? 3 : 0) + (d < 260 ? 3 : 0) };
+      n: s.tops + (d < 1150 ? s.mid : 0) + (d < 750 ? s.feet - (d < ENDS ? 0 : s.ends) + s.far - s.tops : 0) + (d < 260 ? s.near : 0), c: 1 + (d < 1150 ? 3 : 0) + (d < 260 ? 3 : 0) };
   }).filter(Boolean);
   around = Math.max(around, seen.reduce((sum, s) => sum + s.n, 0));
   for (let k = 0; k < 16; k++) {

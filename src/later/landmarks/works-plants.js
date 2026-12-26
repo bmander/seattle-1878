@@ -231,16 +231,26 @@ register("bay-view-brewery", (kit, record, plan) => {
 });
 
 register("home-electric", (kit, record, plan) => {
-  // Brick walls of twenty-five to thirty feet round one roof on trusses. Koch gives two tall stacks.
-  const { w, d } = plan.q, h = [-w / 2, -d / 2, w / 2, d / 2], p = corners(h), high = 9, f = brick(kit, { storeys: 2, first: 4.6, window: "round" });
-  kit.walls(p, high, (i) => ({ ...f, bays: 7, ground: i ? "same" : "door", door: 3 }));
-  p.forEach((a, i) => piers(kit, a, p[(i + 1) % 4], 7, 8.2));
-  flat(kit, p, high + 0.3, { rise: 1 });
-  kit.hip([h[0] + 2.4, h[1] + 2.4, h[2] - 2.4, h[3] - 2.4], high + 0.3, 1.9, { over: 0, skin: "tarroof/tar", trim: "weathered" });
-  lantern(kit, { from: -w * 0.25, to: w * 0.18, v: 0, along: "u", z: high + 1.8, wide: 3, high: 1.4, skin: "tarroof/tin" });
-  for (const [u, v] of [[-12.8, -d / 2 + 2.6], [-12.2, d / 2 - 2.6]]) pipe(kit, [u, v], high + 3.4, 35, { base: high - 0.2, wide: 1.65, guys: 9, low: high + 1.3 });
-  for (const x of [w * 0.22, w * 0.78]) slider(kit, p[2], p[3], x, { wide: 3, high: 3.5, trim: "sandstone" });
-  kit.sign("HOME ELECTRIC CO.", [-7.5, -d / 2], [7.5, -d / 2], 4.5, 0.9, { board: "white", ink: "black", out: 0.2 });
+  // Brick walls of twenty-five to thirty feet and roofs on trusses. In McDonald's picture of 1892
+  // from the slope below the Denny Hotel (CT) none of the roof comes into the frame, only the
+  // chimney at the north-east corner. So the half with the boilers is the lower one here, and the
+  // two roofs that meet at the wall between the halves are a guess. The foot of a second chimney
+  // is on the map without a chimney, and CT has none there either, though Koch draws two.
+  const { w, d } = plan.q, l = -w / 2, r = w / 2, f = -d / 2, b = d / 2, look = brick(kit, { storeys: 2, first: 4.4, window: "round" });
+  const west = [0, f, r, b], east = [l, f, 0, b], high = 7.7, low = 4.7;
+  kit.walls(corners(west), high, (i) => ({ ...look, bays: i % 2 ? 7 : 4, ground: i ? "same" : "door", door: 1 }));
+  kit.walls(corners(east), low, (i) => ({ ...look, storeys: 1, bays: i === 1 ? 0 : i % 2 ? 7 : 4 }));
+  for (const [box, top] of [[west, high], [east, low]]) {
+    const p = corners(box);
+    flat(kit, p, top, { rise: 0.35, high: 0.5 });
+    kit.hip([box[0] + 1.2, box[1] + 1.2, box[2] - 1.2, box[3] - 1.2], top, 0.6, { over: 0, skin: "tarroof/tar", trim: "weathered" });
+  }
+  piers(kit, corners(west)[1], corners(west)[2], 7, 7);
+  piers(kit, corners(east)[3], corners(east)[0], 7, 4);
+  pipe(kit, [-12.8, f + 2.6], low + 2.4, 42.2, { base: low - 0.2, wide: 1.4, guys: 9, low: low + 0.6 });
+  kit.box([-14.3, b - 4.3, low - 0.2], [-11.3, b - 1.3, low + 1.2], "brick/brick");
+  slider(kit, corners(west)[2], corners(west)[3], w * 0.25, { wide: 3, high: 3.5, trim: "sandstone" });
+  kit.sign("HOME ELECTRIC CO.", [2.4, f], [r - 2.4, f], 3.9, 0.9, { board: "white", ink: "black", out: 0.2 });
 });
 
 register("union-trunk", (kit, record, plan) => {

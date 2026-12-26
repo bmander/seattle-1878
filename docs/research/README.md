@@ -7,11 +7,15 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 ## Denny Hill and the north
 
 - [Looking south from Denny Hill](denny-hill-south.md)
+- [Judkins's panorama from Denny Hill, autumn 1884](judkins-panorama.md)
 - [House studies on the hill](hill-houses.md)
 - [Front and Stewart](front-and-stewart.md)
 - [Who lived at 124 Stewart?](stewart-124.md)
 - [The coal wharf at Pike Street](pike-coal-wharf.md)
 - [Inside the Hotel Denny](hotel-denny.md)
+- [The hollow below the Denny Hotel, about 1892](denny-swale-1892.md)
+- [Pike and Terry to Lake Union, about 1892](pike-terry-1892.md)
+- [The north-east foot of Denny Hill, in BG and BD](denny-east-1892.md)
 
 ## The university and Union Street
 
@@ -109,6 +113,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The wharves south of Yesler’s](southern-wharves.md)
 - [The south end from the coal wharf and the Occidental Hotel](south-end-views.md)
 - [Beacon Hill · looking across the southern flats](beacon-hill.md)
+- [Beacon Hill · the panorama of 1885](beacon-panorama.md)
 
 ## The whole town
 
@@ -120,9 +125,13 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 
 These have no chapter in the walk, which opens them only beside the buildings of 1878.
 
+- [The water tower at King Street, 1880 to 1889](king-street-tank.md)
+- [King Street wharf, winter of 1887 to 1888](king-street-1888.md)
 - [The Central School of 1883](central-school-1883.md)
 - [Columbia Street from the Hinckley Block, 1890](columbia-street-1890.md)
+- [The new docks and the rebuilt town, 1890](new-docks-1890.md)
 - [The streets below the court house, 1891](court-house-view.md)
+- [From Seventh and Jefferson down to Third, 1885 and 1888](yesler-terrace-1888.md)
 - [The Coppins Water Works and the view from its tower](coppins-water-works.md)
 - [The Yesler-Leary Building](yesler-leary.md)
 - [Yesler's College and the corner of Second and Seneca](yeslers-college.md)

@@ -3,9 +3,11 @@
 // One model, "front-street", with a pattern for each house, found by the id of the record.
 //
 // From the maps of 1884 and 1888: widths, depths, storeys and the heights of the walls (40
-// to 60 feet). From photographs of about 1887 and an engraving: the count and shape of the
-// windows, the oriels, gables, cornices, piers and shop fronts. Guesses: the brick below the
-// paint, all colours, the back walls.
+// to 60 feet). CC, from the coal wharf, has the backs and the side of no. 61 at the heights of
+// the map, 40 and 56 feet over the street, and the names painted on the backs of nos 56 to 60.
+// From photographs of about 1887 and an engraving: the count and shape of the windows, the
+// oriels, gables, cornices, piers and shop fronts. Guesses: the brick below the paint, all
+// colours, the back walls.
 import { register } from "./index.js";
 import { along, awning, front, oriel, outline, piers, rank, span } from "./burnt-parts.js";
 
@@ -40,22 +42,28 @@ function peak(kit, a, b, x, wide, z, rise, skin, trim, { blind = false, finial =
 const urn = (kit, at, z, skin) => kit.lathe(at, [[0.28, z], [0.12, z + 0.25], [0.3, z + 0.6], [0.2, z + 0.85], [0.03, z + 1.3]], { sides: 8, skin });
 
 // Rear and party walls and the roof, the same for all.
-function shell(kit, ring, top, { high = 0.6, bays = 3, storeys = 3, low, skip = [], paint = "brick" }) {
+function shell(kit, ring, top, { high = 0.6, bays = 3, storeys = 3, low, skip = [], paint = "brick", signs }) {
   const rear = kit.facade({ on: "brick", paint, trim: "brick", window: "brick", storeys, first: low, lit: 0.2 });
   for (let i = 1; i < ring.length; i++) if (!skip.includes(i)) {
     const a = ring[i], b = ring[(i + 1) % ring.length], back = Math.abs(a[0] - b[0]) > Math.abs(a[1] - b[1]);
     kit.wall(a, b, top + high, { ...rear, bays: back && i === Math.floor(ring.length / 2) ? bays : 0 });
   }
   kit.flat(ring, top + 0.15, "tarroof/tar");
+  // The painted back over the water, as CC has it from the coal wharf.
+  if (signs) {
+    const [a, b] = [ring[2], ring[3]], l = span(a, b), p = kit.onWall(a, b), z = top + high;
+    kit.bar(p, 0, l, z - 2.3, z, 0.04, signs.board ?? "plain/cream", { ends: false });
+    signs.text.forEach((t, i) => kit.letters(t, along(a, b, 0.3, 0.07), along(a, b, l - 0.3, 0.07), z - (signs.text.length > 1 ? 1.05 + 1.05 * i : 1.5), 0.95, { ink: signs.ink ?? "cream", board: signs.ink ? undefined : "black" }));
+  }
 }
 
 const HOUSES = {
   // Nos 56 to 58: many narrow windows, a tin slope and chimney-like piers.
   LK0010(kit, ring) {
-    const [a, b] = ring, l = span(a, b), low = 4.8, up = 5, top = low + up;
+    const [a, b] = ring, l = span(a, b), low = 5.4, up = 6.7, top = low + up;
     const face = kit.facade({ on: "plain", paint: "buff", trim: "cream", window: "lintel", lit: 0.35 });
     const { edges } = front(kit, a, b, { floors: [low, up], face, piers: 0.5, parts: [1, 1, 1].map(() => ({ wide: 1, up: "brickpair", n: 2, low: "shop" })), shop: { paint: "cream", trim: "maroon" } });
-    shell(kit, ring, top, { storeys: 2, low, bays: 0 });
+    shell(kit, ring, top, { storeys: 2, low, bays: 0, high: 1, signs: { text: ["DRUGS", "A. B. STEWART & CO."] } });
     kit.cornice([a, b], top - 0.55, { high: 1.1, out: 0.7, skin: "cream", every: 0.7, closed: false });
     slope(kit, a, b, top + 0.55, 1.5, 1.7);
     const at = edges.flatMap((x, i) => (i ? [(x + edges[i - 1]) / 2, x] : [x])).map((x) => Math.min(l - 0.5, Math.max(0.5, x)));
@@ -66,10 +74,10 @@ const HOUSES = {
   LK0012: (kit, ring) => twin(kit, ring, false),
   // No 61: windows one, two, one, a pediment with finials.
   LK0013(kit, ring) {
-    const [a, b] = ring, l = span(a, b), low = 5.2, each = 4.75, top = low + 2 * each + 0.6;
+    const [a, b] = ring, l = span(a, b), low = 5.4, each = 5.55, top = low + 2 * each + 0.6;
     const face = kit.facade({ on: "plain", paint: "tan", trim: "cream", window: "round", lit: 0.35 });
     const { edges } = front(kit, a, b, { floors: [low, each, each + 0.6], face, piers: 0.55, parts: [{ wide: 2.4, up: ["brick", "round"] }, { wide: 4, up: ["brickpair", "roundpair"] }, { wide: 2.4, up: ["brick", "round"] }], shop: { paint: "tan", trim: "black" } });
-    shell(kit, ring, top, { low });
+    shell(kit, ring, top, { low, paint: "tan" });
     kit.cornice([a, b], top - 0.7, { high: 1.5, out: 0.95, skin: "cream", every: 0.65, closed: false });
     kit.parapet(ring, top + 0.2, 0.9, "plain/tan", { cap: "cream" });
     peak(kit, a, b, l / 2, 4.2, top + 1.1, 1.9, "plain/tan", "plain/cream");
@@ -86,6 +94,11 @@ const HOUSES = {
     kit.parapet(ring, top + 0.2, 0.7, "brick/pinkbrick", { cap: "sandstone" });
     peak(kit, a, b, l / 2, 4.7, top + 0.75, 4.1, "brick/pinkbrick", stone, { blind: true });
     piers(kit, a, b, [0.45, edges[1], edges[2], l - 0.45], top + 0.4, top + 2.3, { wide: 0.7, skin: "brick/pinkbrick", cap: stone });
+    // The end of a painted sign along the north wall, in CO and CP. The name cannot be read.
+    kit.fine(() => {
+      const c = ring[2], w = span(b, c);
+      kit.letters("& CO. CLOTHIERS", along(b, c, w - 14.6, 0.08), along(b, c, w - 0.6, 0.08), top - 0.75, 1.35, { ink: "white", board: "black" });
+    });
     // The banking house: a wide arched window between two arched doors.
     kit.fine(() => {
       const p = kit.onWall(a, b);
@@ -186,11 +199,11 @@ const HOUSES = {
 };
 
 function twin(kit, ring, south) {
-  const [a, b] = ring, l = span(a, b), low = 4.8, up = 5, top = low + up;
+  const [a, b] = ring, l = span(a, b), low = 5.4, up = 6.7, top = low + up;
   const face = kit.facade({ on: "plain", paint: "olive", trim: "cream", window: "round", lit: 0.35 });
   const parts = south ? [{ wide: 3.6, up: "roundpair" }, { wide: 3.6, up: "roundpair" }, { wide: 3.6, up: "roundpair" }] : [{ wide: 2.2, up: "round" }, { wide: 4, up: "roundpair" }, { wide: 2.2, up: "round" }];
   front(kit, a, b, { floors: [low, up], face, parts, piers: 0.5, shop: { paint: "cream", trim: "maroon" } });
-  shell(kit, ring, top, { storeys: 2, low, bays: 3 });
+  shell(kit, ring, top, { storeys: 2, low, bays: 3, high: 1, paint: "tan", signs: south ? { text: ["THE ARCADE", "W. P. BOYD & CO."] } : { text: ["HARDWARE CO."], ink: "black" } });
   kit.cornice([a, b], top - 0.55, { high: 1.15, out: 0.75, skin: "cream", every: 0.65, closed: false });
   slope(kit, a, b, top + 0.6, 1.1, 1.4);
   peak(kit, a, b, south ? l - 1.6 : 1.6, 3.2, top + 0.5, 2.9, "plain/olive", "plain/cream", { finial: false });

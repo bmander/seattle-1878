@@ -323,16 +323,26 @@
    [138, -416.8], [152, -427.5], [170, -438], [205, -457], [267, -479], [347, -515], [409, -551], [462, -608], [498, -680], [516, -765], [528, -880],
    [556, -1040], [598, -1250], [614, -1399], [634, -1597], [655, -1730]]},
  "contours": {
-  "note": "[u, v, elevation]. Broad interfluves beyond visible cuts, and intermediate contours where there are no surviving optical points. Keep the nose falling away from AU.",
+  "note": "[u, v, elevation]. Broad interfluves beyond visible cuts, and intermediate contours where there are no surviving optical points. The last three hold the slope east of the panorama. Keep the nose falling away from AU.",
   "points": [
-   [1125, -741, 2.28], [1131, -738, 2.32], [1132, -731, 2.39], [1137, -738, 3.14], [1144, -754, 8.3], [1173, -770, 21.6], [1198, -761, 30.4],
-   [1180, -806, 25], [1170, -1020, 17], [1100, -1030, -2], [1040, -1050, -21], [1125, -865, 5],
-   [1010, -865, -16], [940, -860, -30], [860, -810, -41], [772, -754, -47], [859, -711, -37],
-   [1030, -688, -12], [1090, -672, 1], [1185, -648, 23], [1270, -812, 36], [1280, -1050, 41],
-   [940, -582, -24], [860, -586, -34], [724, -593, -46], [645, -590, -53.1], [686, -519, -47],
-   [766, -490, -34], [911, -464, -17], [1090, -478, 5], [1200, -460, 16], [1300, -585, 19],
-   [595, -387, -49], [680, -390, -33], [760, -350, -21], [928, -345, -4], [1086, -298, 2],
-   [1390, -1000, 35], [1390, -780, 27], [1400, -580, 11], [1000, -1170, -26]]}
+   [1125, -741, 2.28], [1131, -738, 2.32], [1132, -731, 2.39], [1137, -738, 3.14], [1144, -754, 8.3], [1198, -761, 30.4], [1030, -688, -12],
+   [1090, -672, 1], [1185, -648, 23], [1270, -812, 36], [1280, -1050, 41], [940, -582, -24], [860, -586, -34], [724, -593, -46],
+   [645, -590, -53.1], [686, -519, -47], [766, -490, -34], [911, -464, -17], [1090, -478, 5], [1200, -460, 16], [1300, -585, 19],
+   [595, -387, -49], [680, -390, -33], [760, -350, -21], [928, -345, -4], [1086, -298, 2], [1390, -1000, 35], [1390, -780, 27],
+   [1400, -580, 11], [1000, -1170, -26], [1274.3, -603.7, 22.9], [1273.9, -675.7, 31.4], [1271.8, -1011.6, 36.7]]},
+ "street_grades": {
+  "note": "[x, y, feet] printed at the crossings on the Sanborn maps of 1888 and 1893. Zero is at -55. The first estimate had no heights here and was 3 to 9 m too high south of Norman Street and on the slope below Eleventh. Where the two maps differ or a figure is hard to read, the houses in CG and BX decide: 200 ft at Thirteenth and Catharine, 66 ft at Mikado and Tenth, 10 ft at the shore end of Dearborn. The old contours that these contradict are gone. Close to the houses S1720 and S1721 the ground stays 3 to 4 m above the line of the printed heights, as the photographs AU and CG have it before the streets were graded.",
+  "points": [
+   [-153, -1715, 6], [-70, -1767, 27], [-122, -1849, 10], [-37.5, -1901, 70], [-90, -1976, 69], [116, -2020, 200], [204, -1877, 225], [35, -1972, 132],
+   [200, -2075, 281], [9, -1821, 85], [145, -1799, 165], [51, -1743, 102], [-85, -1429, 23], [-1, -1481, 63], [129, -1456, 120], [81, -1534, 88],
+   [-54, -1560, 41], [-138, -1507, 10], [-94, -1625, 21], [-21, -1692, 35], [30, -1613, 66], [110, -1664, 112], [258, -1651, 180]]},
+ "house_feet": {
+  "note": "[x, y, elevation] at the corners of four houses whose walls CG and CH show down to the ground: the gabled house by the camera, the small house below it, the house on Plummer Street and the old church. Between the printed grades the first surface was 1 to 2.5 m too high here. The fall across each house is a guess.",
+  "points": [
+   [105.3, -2001.2, 6.41], [112.8, -2005.9, 6.79], [121.3, -1992.6, 7.21], [113.8, -1987.9, 6.84],
+   [46.2, -1830.1, -23.3], [52.3, -1834.0, -22.69], [56.0, -1828.3, -22.33], [49.9, -1824.4, -22.94],
+   [65.2, -1880.5, -14.71], [71.9, -1884.8, -13.94], [77.6, -1875.9, -13.7], [70.9, -1871.6, -14.47],
+   [97.6, -1420.7, -22.93], [104.6, -1425.2, -22.36], [111.0, -1415.1, -21.49], [104.0, -1410.6, -22.06]]}
 },
 "jefferson": {
   "note": "Between Third and Fifth from James to Mill, town.py. Rows are [x, y, elevation]. The first estimate had a false ridge here, 12 m above the 80 ft printed at Fourth and Jefferson in 1888. T shows the courthouse and the gable of S1329 on the lower slope. The levels are the printed heights, the Mill readings of good_help.py and the foot of the courthouse in T. Along James the last three keep the ground under the Baptist church and the Terry home, which the photographs fix 4 to 6 m above the heights printed there. Fifth and James has the 130 ft of 1888. The 146 ft of 1893 came after the gulch was filled.",
@@ -452,7 +462,7 @@
 "outskirts": {
  "note": "Beyond the walkable town, farfield.py. The modern relief is bent to pass through these levels and fades back to itself away from them.",
  "levels": {
-  "note": "Heights circled at the street crossings, read from the Sanborn sheets of 1893 or, where those have none, of 1888. Rows are [x, y, feet, year]. On First Hill the sheets of 1893 agree with the modern ground to a few feet, those of 1888 are often rounded to tens. Denny Hill was removed after 1898 and survives only in these numbers. Some crossings had been cut or filled since 1878. The rows of photographs are the feet of houses and of the brow in photographs of about 1880 and earlier, reckoned to feet. Above Seventh between James and Jefferson they are 2 to 6 m above the printed crossings, at the brow between Marion and Columbia about 3 m. The rows of 1882, between Sixth and Eighth north of University, are feet in two plates of Watkins (fit_hill.py), good to about 2 m. The row at x 190 between Madison and Marion is the skyline of the brow in S, T, F, AL and Watkins 5211, 1 to 3 m above the first estimate. The rows of 1887, between Madison and University, are the feet of houses and fences in photograph BY, at the places where the map of 1888 draws them (fit_valley.py), good to about half a metre. On Seventh they take the place of two printed crossings. The sheet of 1888 has 200 feet at Spring and 184 at Seneca, that of 1893 has 227 and 208, and the picture lies between them. The streets carry the heights of 1893 later on. The eleven rows north of y 4200 are Fremont, on the sheet of 1893. The ground there now stands up to 7 m higher, on the fill of about 1911 and the bank of the ship canal. Three photographs of the 1890s agree with the lower streets to about 2 m (docs/research/fremont.md). The rows of 1892 are guesses. Four are the yard of the Fremont mill, which lies flat and barely over the lake in UW seattle/961, and one keeps Ewing Avenue even between two crossings.",
+  "note": "Heights circled at the street crossings, read from the Sanborn sheets of 1893 or, where those have none, of 1888. Rows are [x, y, feet, year]. On First Hill the sheets of 1893 agree with the modern ground to a few feet, those of 1888 are often rounded to tens. Denny Hill was removed after 1898 and survives only in these numbers. Some crossings had been cut or filled since 1878. In the swale between Sixth and Ninth the sheet of 1893 prints 60 to 94 feet, and the houses in photographs BG and BD stand at those heights (docs/research/denny-east-1892.md). At Sixth and Stewart the sheet of 1888 has 110 feet and that of 1893 has 93, and at Sixth and Olive the later one has 84. So the foot of Denny Hill was cut back between them, and Y-denny-sixth has the later ground. The eight rows of 1878 from Olive to Virginia are a guess. They carry the 110 feet down along the railway of 1872 to Lake Union at slopes that a train can climb. The rows of photographs are the feet of houses and of the brow in photographs of about 1880 and earlier, reckoned to feet. Above Seventh between James and Jefferson they are 2 to 6 m above the printed crossings, at the brow between Marion and Columbia about 3 m. The rows of 1882, between Sixth and Eighth north of University, are feet in two plates of Watkins (fit_hill.py), good to about 2 m. The row at x 190 between Madison and Marion is the skyline of the brow in S, T, F, AL and Watkins 5211, 1 to 3 m above the first estimate. The rows of 1887, between Madison and University, are the feet of houses and fences in photograph BY, at the places where the map of 1888 draws them (fit_valley.py), good to about half a metre. On Seventh they take the place of two printed crossings. The sheet of 1888 has 200 feet at Spring and 184 at Seneca, that of 1893 has 227 and 208, and the picture lies between them. The streets carry the heights of 1893 later on. The eleven rows north of y 4200 are Fremont, on the sheet of 1893. The ground there now stands up to 7 m higher, on the fill of about 1911 and the bank of the ship canal. Three photographs of the 1890s agree with the lower streets to about 2 m (docs/research/fremont.md). The rows of 1892 at Fremont are guesses. Four are the yard of the Fremont mill, which lies flat and barely over the lake in UW seattle/961, and one keeps Ewing Avenue even between two crossings. The rows of 1892 between Union and Howell are the feet of houses, posts and walks in photograph BF (docs/research/pike-terry-1892.md). At Pine and Boren the sheet prints 170 feet, but the walk stands 3 m higher in the picture, so that crossing is left out.",
   "photographs": [
     [36, -255, 163, 1878], [37, -288, 160, 1878], [38, -307, 157, 1878],
     [144.5, -243, 207.3, 1878], [164, -249, 224.4, 1878],
@@ -466,7 +476,8 @@
     [232, -112, 223.1, 1887], [206, -85, 223.8, 1887], [283, -128, 220.8, 1887], [311, -128, 220.8, 1887], [289, -148, 224.1, 1887], [277, -139.5, 222.4, 1887],
     [285, -105, 214.6, 1887], [285, -94, 212.9, 1887], [278, -45, 199.5, 1887], [290, -55, 201.8, 1887], [306, -55, 204.1, 1887], [294, -10.6, 190.3, 1887],
     [302, -10.8, 189.6, 1887], [318, -26.5, 194.2, 1887], [256.5, -16.4, 198.5, 1887], [352, -29, 209.3, 1887],
-    [1455, 4390, 16, 1892], [1478, 4352, 15, 1892], [1442, 4332, 15, 1892], [1482, 4425, 16, 1892], [1482, 4569, 22, 1892], [1336, 4236, 18, 1892], [1336, 4250, 18, 1892], [1344, 4265, 18, 1892]
+    [1455, 4390, 16, 1892], [1478, 4352, 15, 1892], [1442, 4332, 15, 1892], [1482, 4425, 16, 1892], [1482, 4569, 22, 1892], [1336, 4236, 18, 1892], [1336, 4250, 18, 1892], [1344, 4265, 18, 1892],
+    [586.5, 314, 163.4, 1892], [586.5, 296, 176.5, 1892], [586.5, 269, 196.2, 1892], [586.5, 252, 208.0, 1892], [586.5, 234, 221.8, 1892], [586.5, 223.7, 229.3, 1892], [568, 204, 246.1, 1892], [590, 325, 160.8, 1892], [604, 317.7, 173.9, 1892], [612.5, 277.7, 203.7, 1892], [622.4, 277.7, 206.0, 1892], [705, 388.5, 210.0, 1892], [618, 431, 158.1, 1892], [641, 445, 162.1, 1892], [647, 434, 164.7, 1892], [661, 434, 169.9, 1892], [678, 434, 178.5, 1892], [703, 434, 184.1, 1892], [716, 431, 193.6, 1892], [638, 527.5, 123.4, 1892], [640, 552, 118.1, 1892], [605, 552, 114.8, 1892], [621, 626, 108.9, 1892], [660, 661, 121.7, 1892], [735, 685, 121.4, 1892], [751, 466, 205.7, 1892], [757, 468, 211.0, 1892], [752, 513, 176.2, 1892], [764, 513.5, 183.1, 1892], [757, 538, 164.7, 1892], [726, 470, 182.4, 1892], [725, 480, 179.1, 1892], [735, 500, 173.2, 1892], [594, 392, 142.1, 1892], [603, 392, 143.7, 1892], [609, 406, 156.2, 1892], [596, 270, 203.9, 1892], [598, 270, 205.2, 1892], [600.3, 270, 207.3, 1892], [602.6, 270, 208.2, 1892], [604.7, 270, 208.5, 1892], [597.5, 275, 199.1, 1892], [601, 275, 200.5, 1892]
    ],
    "points": [
    [16, -1269, 67, 1893], [65, -1192, 97, 1893], [32, -1062, 97, 1893], [166, -1038, 172, 1893],
@@ -492,7 +503,13 @@
    [85, 310, 119, 1893], [185, 307, 120, 1893], [287, 308, 135, 1893], [380, 314, 150, 1888], [575, 304, 175, 1893], [-395, 477, 70, 1893],
    [-305, 442, 139, 1893], [-203, 440, 150, 1893], [-112, 444, 138, 1893], [-13, 440, 120, 1893], [87, 438, 101, 1893], [187, 436, 92, 1893],
    [289, 434, 108, 1893], [387, 438, 151, 1893], [476, 437, 168, 1893], [-298, 506, 145, 1893], [-525, 573, 15, 1893], [-208, 543, 190, 1893],
-   [-111, 570, 202, 1893], [-19, 599, 165, 1893], [-431, 602, 95, 1893], [-338, 633, 120, 1888], [77, 629, 124, 1893], [169, 646, 110, 1888],
+   [-111, 570, 202, 1893], [-19, 599, 165, 1893], [-431, 602, 95, 1893], [-338, 633, 120, 1888], [77, 629, 124, 1893],
+   [169, 646, 110, 1888],
+   [172, 590, 107.0, 1878], [184, 620, 106.6, 1878], [192, 643, 106.3, 1878], [207, 697, 101.7, 1878], [216, 735, 93.8, 1878], [225, 775, 85.6, 1878], [235, 823, 78.7, 1878], [245, 874, 72.5, 1878],
+   [360, 700, 79, 1893], [323, 824, 60, 1893], [419, 850, 94, 1893], [455, 725, 128, 1893], [284, 567, 82, 1893],
+   [546, 756, 131, 1893], [580, 628, 130, 1893], [580, 564, 129, 1893], [675, 303, 223, 1893], [577, 435, 140, 1893], [768, 429, 210, 1893], [679, 563, 127, 1893], [767, 563, 125, 1893],
+   [675, 655, 126, 1893], [764, 684, 125, 1893], [638, 783, 125, 1893], [733, 814, 124, 1893], [881, 838, 125, 1893], [950, 941, 120, 1893],
+   [382, 565, 128, 1893], [479, 565, 140, 1893], [478, 604, 139, 1893], [95, 904, 132, 1893], [287, 950, 58, 1893], [378, 974, 56, 1893],
    [-563, 697, 23, 1893], [-247, 672, 190, 1888], [-146, 687, 199, 1893], [-54, 714, 208, 1893], [-467, 724, 89, 1893], [-375, 757, 130, 1888],
    [44, 745, 150, 1893], [132, 773, 106, 1893], [-280, 784, 180, 1888], [-185, 815, 223, 1893], [-504, 849, 78, 1893], [-408, 877, 103, 1893],
    [-92, 843, 210, 1893], [5, 871, 175, 1893], [-310, 913, 163, 1893], [-222, 938, 213, 1893], [-543, 979, 76, 1893],

@@ -28,14 +28,26 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   Its posts stand on the right of the line.
 - `pike-hill.json`: the hillside of cabins between Pike and Stewart. A yard with `spots`, heights that
   `python3 -m seattle.fits.fit_pike_hill --write` reads from a photograph, three stairs, brush and a fence.
+- `yards-denny-swale-1892.json`: the lots between Pike and Olive, Sixth and Ninth, from the feet of the houses in
+  photograph CT and the heights printed in 1893.
 - `yards-court-house.json`: trees of the gardens below the court house, read from photograph CZ, and the
   ground on which it shows no firs.
+- `yards-king-street-1888.json`: the wharf before the coal dock, the planks of the outer track, the terrace with white
+  fences on Eighth Street, the lots on Seventh and the yard of Turner Hall, read from photograph CC.
 - `yards-coppins.json`: the yard, the walk and the poles of the water works at Ninth and Columbia, read from
   photographs DN and DP. `yards-ninth.json`: stumps, brush and fences between Eighth and Ninth in photograph CL,
   and the fences on Terry in DR and DS.
+- `yards-pike-terry-1892.json`: fences, poles, the fir, the brush and the knoll at Pike and Terry, read from photograph BF.
+- `yards-denny-east-1892.json`: the hill cut down along Fourth, Fifth and Virginia, the lots by Seventh and Ninth,
+  and the brush, trees, fences and poles, read from photographs BG and BD.
+- `yards-beacon-panorama.json`: fences, trees, stumps, piles in the cove and the narrow trestle, read from
+  photographs CG, CH and BX. Their paths are in `streets.json`.
 - `instreet.json`: shapes of `traced/1893.json` that lie in a street, and why.
 
 `level` is given where the street of 1893 lies more than 0.6 m from the ground of the model.
+`step` sets how many metres apart the ground of a yard with spots, a bank or a street is drawn. It is
+optional, and larger where the detail does not show, for the picture has a limit of triangles. A street with a `step` is not
+broken along the lines of the old ground.
 A street with a `bank` is cut to it where the ground stands higher. Set its `start` before the houses
 beside it, for they stand on the ground of their first day.
 In the burnt district nine corners fall in gaps between the sheets, and their heights are

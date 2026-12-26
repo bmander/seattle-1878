@@ -9,7 +9,7 @@ import { GABLES, LOWER, prepareMill } from "../src/mill.js";
 import { FIRE, WALK, when } from "../src/time.js";
 import { clearing, dig, lift, TRENCH } from "../src/clearing.js";
 import { hiding } from "../src/hidden.js";
-import { living } from "../src/later/ground/living.js";
+import { END, ENDS, living } from "../src/later/ground/living.js";
 import { sift } from "../src/sift.js";
 import { json, meshes } from "./kit/files.mjs";
 
@@ -137,7 +137,9 @@ for (const [year, phase] of [[WALK, 0], [1872.5, GABLES | LOWER], [1885, 0], [FI
   const [a, b, c] = [poles, wires, street].map((g) => new T.Mesh(g));
   group.add(a, b, c);
   for (const m of [a, b, c]) m.userData.reach = 100;
-  living({ group, faces: c, tops: 1, far: 0 }, 100);
+  a.name = "Later posts";
+  const square = { group, faces: c, tops: 1, far: 0 };
+  living(square, 100);
   const stage = new T.Scene().add(group), draw = (year, yaw) => {
     when.set(year), (clearing.today.value = when.now);
     camera.position.set(15, 2, 0), camera.rotation.set(0, yaw, 0), camera.updateMatrixWorld();
@@ -148,6 +150,12 @@ for (const [year, phase] of [[WALK, 0], [1872.5, GABLES | LOWER], [1885, 0], [FI
   assert.deepEqual(draw(1878.33, 0), [false, false, false]);
   assert.deepEqual(draw(1884.5, 0), [1, true, [3, 4, 5]]);
   assert.deepEqual(draw(1887, 0), [2, true, [0, 1, 2]]);
+  // Far off a post is drawn without its upper end.
+  assert.equal(poles.drawRange.start, 0);
+  square.far = ENDS, a.userData.reach = 2 * ENDS;
+  draw(1887, 0);
+  assert.equal(poles.drawRange.start, END);
+  square.far = 0, a.userData.reach = 100;
   assert.deepEqual(draw(1892, 0), [1, false, false]);
   assert.equal(poles.attributes.from.array[0], 20, "The pole of 1886 comes first");
   assert.deepEqual(draw(1885.5, 0), [1, true, [0, 1, 2]]);

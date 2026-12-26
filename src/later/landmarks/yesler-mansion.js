@@ -2,23 +2,26 @@
 // Jefferson. The outline, the porches and the place of the tower are those of the map of
 // 1893, the elevations are read off three photographs, from the northwest, the southwest
 // and the south. Heights follow from storeys of about 3.8 m. The east side and the paint
-// are guesses. Record frame: the front looks west to Third, u runs south, v east.
+// are guesses. The west front, the eaves and the roof of the tower follow photograph CC of
+// the winter of 1887 to 1888, measured with its camera. Record frame: the front looks west to Third, u runs south, v east.
 import { register } from "./index.js";
 import { mass } from "../mass.js";
 import { bargeTruss, cresting, flared, opening, porch } from "./church-parts.js";
 
 register("yesler-mansion", (kit, record) => {
   const paint = record.paint ?? "brown", trim = record.trim ?? "buff", t = "plain/" + trim, roof = "roof/shingle", on = "clapboard/" + paint;
-  const first = 3.95, high = 7.7;
+  const first = 3.95, high = 8.3, crown = 7.1;
   const wall = kit.facade({ on: "clapboard", paint, trim, window: "queen", storeys: 2, first, corners: true, belts: true, foot: "basement", lit: 0.35 });
   const part = (m) => mass({ high, storeys: 2, first, skin: roof, trim, over: 0.75, roof: "gable", ...m });
-  const main = part({ at: [-0.25, -4.5], size: [16.5, 15], roof: "hip", rise: 8.6, deck: 0.2 });
-  const back = part({ at: [0.5, 9.3], size: [13, 12.6], roof: "hip", rise: 6.2, deck: 0.35, high: 7.3 });
-  const west = part({ at: [-4.7, -9.3], size: [6.4, 6.4], ridge: "in", rise: 5.4 });
-  const north = part({ at: [-6.1, -0.6], size: [6.6, 6.6], ridge: "across", rise: 4.8 });
-  const south = part({ at: [6.2, -1.4], size: [8.4, 6.4], ridge: "across", rise: 4.8 });
-  const small = part({ at: [-4.4, 10.4], size: [4.4, 4.6], ridge: "across", rise: 3.2, high: 7.3 });
-  const all = [main, back, west, north, south, small];
+  const main = part({ at: [-0.25, -4.5], size: [16.5, 15], roof: "hip", rise: crown, deck: 0.2 });
+  const back = part({ at: [0.5, 9.3], size: [13, 12.6], roof: "hip", rise: 5.3, deck: 0.35, high: 7.9 });
+  const west = part({ at: [-4.7, -9.3], size: [6.4, 6.4], ridge: "in", rise: 3.7 });
+  const north = part({ at: [-6.1, -0.6], size: [6.6, 6.6], ridge: "across", rise: 4.2 });
+  const south = part({ at: [6.2, -1.4], size: [8.4, 6.4], ridge: "across", rise: 4.2 });
+  const small = part({ at: [-4.4, 10.4], size: [4.4, 4.6], ridge: "across", rise: 3.2, high: 7.9 });
+  // The hipped part of the front between the middle and the tower.
+  const bow = part({ at: [4.3, -11.4], size: [5.2, 3.6], roof: "hip", rise: 2.9 });
+  const all = [main, back, west, north, south, small, bow];
   const gables = new Map([[west, "front"], [north, "left"], [south, "right"], [small, "left"]]);
   kit.body(all, { dress: ({ mass: m, side, long }) => {
     if (gables.get(m) === side) return { ...wall, window: "triple", top: "triple", bays: 1, attic: m === small ? 0 : 2, scales: true };
@@ -54,13 +57,13 @@ register("yesler-mansion", (kit, record) => {
   });
 
   // The high middle: a little hipped lantern on the deck, and hipped dormers under it.
-  const top = high + 8.6 * 0.8, c = [-0.25, -4.5];
+  const top = high + crown * 0.8, c = [-0.25, -4.5];
   kit.hip([c[0] - 2.2, c[1] - 1.7, c[0] + 2.2, c[1] + 1.7], top + 0.35, 1.5, { over: 0.7, skin: roof, trim, deck: 0.35 });
   kit.box([c[0] - 2.2, c[1] - 1.7, top - 1.4], [c[0] + 2.2, c[1] + 1.7, top + 0.4], on, { top: false });
   cresting(kit, [[c[0] - 1.4, c[1] - 1], [c[0] + 1.4, c[1] - 1], [c[0] + 1.4, c[1] + 1], [c[0] - 1.4, c[1] + 1]], top + 1.32, 0.42, "iron", true);
   const face = kit.facade({ on: "clapboard", paint, trim, window: "barn", bays: 2, corners: true, lit: 0 });
-  for (const [at, facing] of [[[c[0], c[1] - 4], "front"], [[c[0] - 4.2, c[1] + 0.3], "left"], [[c[0] + 4.2, c[1] + 0.3], "right"]])
-    kit.at({ at, z: top - 2.9, turn: { front: 0, right: 90, left: 270 }[facing] }, () => {
+  for (const [at, facing] of [[[c[0] - 4.2, c[1] + 0.3], "left"], [[c[0] + 4.2, c[1] + 0.3], "right"]])
+    kit.at({ at, z: top - 2.9, turn: { right: 90, left: 270 }[facing] }, () => {
       kit.wall([-1.3, 0], [1.3, 0], 1.3, { ...face, window: "slit" }, { from: 0, foot: -0.6 });
       for (const s of [-1, 1]) kit.quad([s * 1.3, s > 0 ? 0 : 2.6, -0.6], [s * 1.3, s > 0 ? 2.6 : 0, -0.6], [s * 1.3, s > 0 ? 2.6 : 0, 1.3], [s * 1.3, s > 0 ? 0 : 2.6, 1.3], on);
       kit.hip([-1.3, 0, 1.3, 3.2], 1.3, 1.2, { over: 0.45, skin: roof, trim });
@@ -68,8 +71,12 @@ register("yesler-mansion", (kit, record) => {
     });
   // Gabled dormers beside the tower and on the south and north slopes.
   const window = kit.facade({ on: "scales", paint, trim, window: "pair", bays: 1, corners: true, lit: 0.2 });
-  for (const [at, facing, wide] of [[[1.7, -10.4], "front", 2.6], [[7.1, -7.2], "right", 2.5], [[5.7, 6.2], "right", 2.6], [[5.7, 11.6], "right", 2.4], [[-1, 14.5], "back", 2.6]])
+  for (const [at, facing, wide] of [[[7.1, -7.2], "right", 2.5], [[5.7, 6.2], "right", 2.6], [[5.7, 11.6], "right", 2.4], [[-1, 14.5], "back", 2.6]])
     kit.dormer(at, facing, { wide, high: 1.75, rise: 1.5, deep: 3.6, facade: window, skin: roof, z: high + 0.75 });
+
+  // The wide dormer in the middle of the front, with three windows, and the small gable beside it.
+  kit.dormer([-0.1, -11], "front", { wide: 3.4, high: 2.3, rise: 1.8, deep: 4.6, facade: { ...window, window: "triple" }, skin: roof, z: high + 0.75 });
+  kit.dormer([4.3, -12.2], "front", { wide: 1.7, high: 0.3, rise: 1.2, deep: 2.4, facade: { ...window, window: "none" }, skin: roof, z: high + 1.3 });
 
   // The tower, turned to the corner of the streets, with a steep roof that flares.
   const at = [8.4, -13], wide = 3.3, up = 13.3;
@@ -77,9 +84,9 @@ register("yesler-mansion", (kit, record) => {
   kit.at({ at, turn: -45 }, () => {
     const h = wide / 2, path = [[-h, -h], [h, -h], [h, h], [-h, h]];
     kit.walls(path, up, shaft);
-    flared(kit, path, up, 5.2, { out: 0.7, top: 0.2, skin: roof, trim });
-    cresting(kit, path.map(([x, y]) => [x * 0.2, y * 0.2]), up + 5.2, 0.55, "iron", true);
-    kit.finial([0, 0], up + 5.2, 1.8, "iron");
+    flared(kit, path, up, 3.7, { out: 0.7, top: 0.2, skin: roof, trim });
+    cresting(kit, path.map(([x, y]) => [x * 0.2, y * 0.2]), up + 3.7, 0.55, "iron", true);
+    kit.finial([0, 0], up + 3.7, 1.8, "iron");
     kit.fine(() => {
       for (let i = 0; i < 4; i++) {
         const p = kit.onWall(path[i], path[(i + 1) % 4]);
@@ -92,7 +99,7 @@ register("yesler-mansion", (kit, record) => {
   });
 
   // Tall chimneys with panels, on the north side and on the back wing.
-  for (const [q, z] of [[[-8.9, -5.2], high + 5.6], [[-6.4, 5.8], high + 4.6], [[7.3, 9], high + 4.8], [[4, -2], high + 8]]) {
+  for (const [q, z] of [[[-8.9, -5.2], high + 5], [[-6.4, 5.8], high + 4.6], [[7.3, 9], high + 4.8], [[4, -2], high + 7]]) {
     kit.chimney(q, q[0] < -8 ? first + 0.6 : 0, z, { wide: 0.65, deep: 1.05, skin: "brick/darkbrick" });
     kit.fine(() => { for (const s of [-0.32, 0.32]) kit.box([q[0] - 0.39, q[1] + s - 0.09, high + 1], [q[0] + 0.39, q[1] + s + 0.09, z - 0.5], "brick/brick", { top: false }); });
   }

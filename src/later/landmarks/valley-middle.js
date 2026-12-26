@@ -14,8 +14,10 @@ import { door, opening, sides } from "./church-parts.js";
 
 const SHINGLE = "roof/shingle";
 
-function house(draw) {
-  return (kit, record) => {
+export function house(draw) {
+  return (kit, given) => {
+    // The gallery stands a building at the origin and keeps the record itself in `was`.
+    const record = given.was?.id ? given.was : given;
     const [ax, ay] = record.at, floor = record.floor;
     const X = (x) => x - ax, Y = (y) => y - ay, Z = (z) => z - floor, P = (x, y) => [X(x), Y(y)];
     const paint = record.paint ?? "white", trim = record.trim ?? "white";

@@ -11,13 +11,12 @@ same houses. Heights are elevations in metres.
 
 - CL, CN, CE, CM and CI are right as they are. A new fit moves CL by less than
   a pixel.
-- CB, BZ and CT are off because of their `lift`. These entries bring them back:
+- CB and BZ are off because of their `lift`. These entries bring them back:
   - BZ: move [0, 0, -1.4]. It then needs `near` 30.
-  - CT: move [0, 0, -6.2]. Since the hill was cut for the Hotel Denny the page
-    raises it by 4.1 m only, so now move [0, 0, -4.1].
   - CB: move [-1.0363, 2.1172, -3.5318], turn [0.000709, 0.002044, 0.008763],
     lens 0.008391. The camera is then 2.4 m under the ground of the walk.
-- BZ and CB stay as they are on the page for now, and CT stays raised. The ground
+- CT has a camera of its own from `fit_denny_swale_1892.py`, without a lift.
+- BZ and CB stay as they are on the page for now. The ground
   under them on Denny Hill would have to change first. The entries are for measuring only.
 
 ## Measured heights
