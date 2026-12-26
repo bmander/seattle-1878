@@ -2,7 +2,6 @@
 //   node test/measure.mjs shoot <folder> [query ...]   counts and pictures of dist/ at a few places
 //   node test/measure.mjs compare <before> <after>     differences between two such folders
 //   node test/measure.mjs load [query ...]             how long dist/ takes until the walk shows and stands
-//   node test/measure.mjs entry [folder]               whether the photo of the entry is still the walk
 // It needs Playwright with a Chromium, and is no part of npm test. The clock of the page stands
 // still, so that two runs of one build give the same picture. The milliseconds of a renderer
 // without a graphics card mean little: judge by the counts. The clock runs for load alone. Its
@@ -160,70 +159,10 @@ async function load(queries) {
   await site.dispose();
 }
 
-// The photo of the entry, src/entry/, beside the walk where that has all, with the light of its
-// film. The controls and the shade behind them are left out. Edges are smooth in the one and not in the other without a
-// graphics card, so squares of 8 pixels are compared.
-const SCREENS = [["wide", 1280, 720], ["very wide", 1920, 540], ["square", 800, 800], ["phone", 390, 844], ["narrow", 360, 860]];
-const MEAN = 3, FAR = 24, SHARE = 0.01; // of 255: the mean difference, and that which only this share of the squares may pass
-async function agree(folder) {
-  if (folder) mkdirSync(folder, { recursive: true });
-  const site = await context({}), { port } = await site.serve({ servedir: "dist", host: "127.0.0.1" }), browser = await launch();
-  // Without its viewer the page stays with the photo.
-  const entry = await browser.newPage(), walk = await browser.newPage({ reducedMotion: "reduce" });
-  await entry.route("**/viewer.js*", (route) => route.abort());
-  await walk.addInitScript(still);
-  await entry.goto(`http://127.0.0.1:${port}/`);
-  await entry.waitForFunction(() => document.getElementById("entryPhoto").src.includes("photo.webp"));
-  await entry.addStyleTag({ content: "#load { display: none } #entry { --shade: linear-gradient(#0000, #0000) }" });
-  await walk.goto(`http://127.0.0.1:${port}/?debug=1`);
-  await walk.waitForFunction(() => window.study?.later?.settled(Infinity) && !study.streamer.stats.waiting, null, { timeout: 90000, polling: 200 });
-  for (const [name, width, height] of SCREENS) {
-    for (const page of [entry, walk]) await page.setViewportSize({ width, height });
-    await entry.waitForTimeout(300);
-    const a = (await entry.screenshot()).toString("base64");
-    const b = await walk.evaluate(async () => {
-      const { viewer, pose, streamer } = study;
-      // The photo is without the frames of the photographers, which show where one may click.
-      document.getElementById("photos").checked = false;
-      study.cameras.draw(true);
-      for (let calm = 0; calm < 3; await new Promise(requestAnimationFrame)) calm = (streamer.update(pose), viewer.aim(pose), streamer.stats.waiting) ? 0 : calm + 1;
-      viewer.resize();
-      study.draw(pose, 1, false, null, null);
-      return viewer.renderer.domElement.toDataURL("image/png").split(",")[1];
-    });
-    if (folder) for (const [data, kind] of [[a, "photo"], [b, "walk"]]) writeFileSync(join(folder, `${file(name)}-${kind}.png`), Buffer.from(data, "base64"));
-    const { mean, far } = await entry.evaluate(async ({ pictures, w, h, FAR }) => {
-      const [p, q] = await Promise.all(pictures.map(async (data) => {
-        const image = new Image();
-        image.src = "data:image/png;base64," + data;
-        await image.decode();
-        const g = Object.assign(document.createElement("canvas"), { width: w * 8, height: h * 8 }).getContext("2d");
-        g.drawImage(image, 0, 0, w * 8, h * 8);
-        const { data: d } = g.getImageData(0, 0, w * 8, h * 8), sums = new Float32Array(3 * w * h);
-        for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) sums[3 * ((i / 4 % (w * 8) >> 3) + w * ((i / 4 / (w * 8) | 0) >> 3)) + k] += d[i + k] / 64;
-        return sums;
-      }));
-      let mean = 0, far = 0;
-      for (let i = 0; i < p.length; i += 3) {
-        const by = [0, 1, 2].map((k) => Math.abs(p[i + k] - q[i + k]));
-        mean += (by[0] + by[1] + by[2]) / p.length;
-        far += Math.max(...by) > FAR;
-      }
-      return { mean, far: far / (w * h) };
-    }, { pictures: [a, b], w: width >> 3, h: height >> 3, FAR });
-    const good = mean < MEAN && far < SHARE;
-    if (!good) process.exitCode = 1;
-    console.log(name.padEnd(14), `mean difference ${mean.toFixed(2)} of 255, squares that differ by more than ${FAR}: ${(100 * far).toFixed(2)}%`, good ? "" : "TOO MUCH. If the town has changed, run node src/entry/photo.mjs");
-  }
-  await browser.close();
-  await site.dispose();
-}
-
 if (mode === "shoot" && first) await shoot(first, rest.length ? rest : places);
 else if (mode === "compare" && rest[0]) await compare(first, rest[0]);
 else if (mode === "load") await load(process.argv.length > 3 ? process.argv.slice(3) : scenes);
-else if (mode === "entry") await agree(first);
 else {
-  console.error("node test/measure.mjs shoot <folder> [query ...] | compare <before> <after> | load [query ...] | entry [folder]");
+  console.error("node test/measure.mjs shoot <folder> [query ...] | compare <before> <after> | load [query ...]");
   process.exitCode = 1;
 }

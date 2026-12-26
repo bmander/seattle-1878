@@ -1,5 +1,5 @@
-// The first script of the page. Until the walk can draw its first picture it shows a photo of the
-// view from Denny Hill, or for a visit with a link the plain sky of its hour, and how much of the walk has come.
+// The first script of the page. Until the walk can draw its first picture it shows the photograph
+// from whose camera the walk begins, or for a visit with a link the plain sky of its hour, and how much of the walk has come.
 // It starts the downloads, and keeps the keys and the hand that are down for the walk.
 import { asked } from "../asked.js";
 import { MOVES } from "../lens.js";
@@ -31,7 +31,7 @@ function entry() {
   // The bar goes by the bytes that the first picture needs, and once the walk shows by what is still to be built.
   function tell() {
     const [have, all] = bytes, there = have >= all, share = waiting ? have / all : built;
-    bar.lastElementChild.textContent = !waiting ? "Building the town" : there ? "Starting the walk" : `${megabytes(have)} of ${megabytes(all)} MB`;
+    bar.lastElementChild.textContent = !waiting ? "Building the town" : there ? "Loading..." : `${megabytes(have)} of ${megabytes(all)} MB`;
     bar.classList.toggle("busy", waiting ? there : !built);
     bar.style.setProperty("--share", share);
     bar.setAttribute("aria-valuenow", Math.round(100 * share));
@@ -63,7 +63,7 @@ function entry() {
       keys.forEach((key) => walking.add(key));
       main.classList.remove("waiting");
       layer.classList.add("over");
-      setTimeout(() => layer.remove(), 1000);
+      setTimeout(() => layer.remove(), 1500);
       if (hand) {
         const { pointerId, pointerType, clientX, clientY } = hand;
         canvas.dispatchEvent(new PointerEvent("pointerdown", { pointerId, pointerType, clientX, clientY, isPrimary: true, buttons: 1 }));
