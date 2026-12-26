@@ -17,7 +17,7 @@ export function keeper({ caches, clients, fetch, scope, wait, longer, space, awa
   const root = new URL(scope).pathname, url = (path) => new URL("kept/" + path, scope).href;
   const lists = new Map(), refused = new Set();
   let store = null, noted = null, saving = null, tidying = Promise.resolve(), full = false;
-  let asked = -Infinity, asking = null;
+  let asked = -Infinity, asking = null, turns = 0, answered = 0;
 
   const open = () => store ??= caches.open(storeOf(scope)).catch((error) => { store = null; throw error; });
   const kept = async (path) => (await open()).match(url(path));
@@ -50,21 +50,29 @@ export function keeper({ caches, clients, fetch, scope, wait, longer, space, awa
   const index = (release) => kept("index/" + release).then((r) => r?.text() ?? null);
 
   // The page as the server has it now, and its release. A newer one is kept for the next visit.
+  // The browser's own store lets one request for an address wait for the other, and a visit cannot
+  // wait for an earlier question. So each goes past it, and names the page that is here itself:
+  // if the server has the same, it answers without content.
   function newest() {
     asked = now();
+    const turn = ++turns;
     asking = (async () => {
-      const reply = await fetch(scope, { cache: "no-cache" });
-      if (!reply.ok) throw Error("No page");
-      const text = await reply.text(), release = releaseIn(text);
-      return { text, release, adopted: release && adopt(release, text).catch(() => {}) };
+      const all = await notes(), old = all.newest && await kept("index/" + all.newest).catch(() => null), tag = old?.headers.get("etag");
+      const reply = await fetch(scope, { cache: "no-store", headers: tag ? { "if-none-match": tag } : {} }), same = tag && reply.status === 304;
+      if (!same && !reply.ok) throw Error("No page");
+      const text = await (same ? old : reply).text(), release = releaseIn(text);
+      // An answer that was overtaken by a later one is not the newest any more.
+      const last = turn > answered;
+      if (last) answered = turn;
+      return { text, release, adopted: last && release && adopt(release, text, reply.headers.get("etag") ?? tag).catch(() => {}) };
     })();
     asking.catch(() => { asked = -Infinity; });
     return asking;
   }
-  async function adopt(release, text) {
+  async function adopt(release, text, tag) {
     const all = await notes();
     if (all.newest === release) return;
-    await put("index/" + release, text);
+    await put("index/" + release, text, tag ? { etag: tag } : {});
     if (!await list(release) || !await kept("list/" + release)) return;
     all.newest = release;
     refused.clear(); // It may be an earlier one that has come back.
@@ -190,16 +198,19 @@ export function keeper({ caches, clients, fetch, scope, wait, longer, space, awa
   // A page whose walk shows tells its release and what it has fetched. The browser still has
   // those files, so they are taken from there, and what it has dropped is left.
   async function told(client, { release, files, page }) {
-    const here = (await list(release))?.files;
+    const { files: here, crew = [] } = await list(release) ?? {};
     if (!here) return;
-    const all = await notes();
+    // The page does not know which pieces its crew has fetched. They have no version in their address.
+    files = files.concat(crew.map((path) => new URL(path, scope).href));
+    // A page that came from here needs no question whether it is the newest.
+    const all = await notes(), ours = client.id in all.pages;
     all.pages[client.id] = [release, 0];
     const held = (address) => fetch(address, { cache: "only-if-cached", mode: "same-origin" });
     if (!all.newest) {
-      const text = await held(page).then((r) => r.ok ? r.text() : "").catch(() => "");
-      if (releaseIn(text) === release) await adopt(release, text).catch(() => {});
+      const reply = await held(page).catch(() => null), text = reply?.ok ? await reply.text().catch(() => "") : "";
+      if (releaseIn(text) === release) await adopt(release, text, reply.headers.get("etag")).catch(() => {});
     }
-    if (all.newest !== release) await newest().then((g) => g.adopted).catch(() => {});
+    if (!ours && all.newest !== release) await newest().then((g) => g.adopted).catch(() => {});
     await write();
     // From here on the files of the page come through the worker.
     await clients.claim();
