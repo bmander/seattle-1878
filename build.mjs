@@ -76,14 +76,15 @@ const license = ["three", "leaflet", "fflate", "@fontsource/manrope", "@fontsour
   .join("\n\n");
 write(dir + "licenses.txt", license);
 const result = await build({
-  entryPoints: ["src/main.js"],
+  // The viewer and its crew, see src/crew.js. They share the pieces that both need.
+  entryPoints: { viewer: "src/main.js", crew: "src/crew/worker.js" },
   define: { LATER: String(existsSync("src/later/index.js")) },
   bundle: true,
   write: false,
   format: "esm",
   splitting: true,
   outdir: dir,
-  entryNames: "viewer",
+  entryNames: "[name]",
   chunkNames: "code/[name]-[hash]",
   metafile: true,
   target: "es2020",
@@ -104,7 +105,7 @@ function wholeOf(entry) {
 }
 const viewerFiles = wholeOf("src/main.js"), without = (entry) => wholeOf(entry).filter((file) => !viewerFiles.includes(file));
 // The address of the viewer has a version, so a piece that asked for it would start a second one.
-if (Object.values(pieces).some(({ imports }) => imports.some(({ path }) => path === dir + "viewer.js"))) throw Error("A piece of the viewer imports viewer.js.");
+if (Object.values(pieces).some(({ imports }) => imports.some(({ path }) => [dir + "viewer.js", dir + "crew.js"].includes(path)))) throw Error("A piece of the viewer imports viewer.js or crew.js.");
 const zipped = (files) => files.reduce((sum, file) => sum + gzipSync(read(dir + file)).length, 0);
 // The sounds of the engines, of the exchange, of the mill and of the power house run in a thread of their own.
 const voices = [["engines/engineVoice", "engine-voice"], ["exchange/exchangeVoice", "exchange-voice"], ["house/houseVoice", "house-voice"], ["mill/millVoice", "mill-voice"], ["power/powerVoice", "power-voice"], ["streetcars/cableVoice", "cable-voice"], ["streetcars/electricVoice", "electric-voice"]];
@@ -267,7 +268,7 @@ write(dir + "photographs.html", read("src/photographs.html", "utf8")
   write(dir + "index.html", html
     .replace("/*POSTER*/", "data:image/webp;base64," + read("src/opening/poster.webp", "base64"))
     .replace("/*OPENING*/", () => text.trim().replaceAll("</script", "<\\/script"))
-    .replace("<script>/*APP*/</script>", () => viewerFiles.filter((file) => file !== "viewer.js").map((file) => `<link rel="modulepreload" href="${file}">`).join("") + `<script id="viewer" type="module" src="${versioned("viewer.js")}" async fetchpriority="high"></script>`));
+    .replace("<script>/*APP*/</script>", () => viewerFiles.filter((file) => file !== "viewer.js").map((file) => `<link rel="modulepreload" href="${file}">`).join("") + `<script id="viewer" type="module" src="${versioned("viewer.js")}" data-crew="${versioned("crew.js")}" async fetchpriority="high"></script>`));
 }
 
 // Share the decoded walking surfaces with the street section. Embed the

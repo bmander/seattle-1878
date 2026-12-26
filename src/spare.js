@@ -67,11 +67,12 @@ export function spareTime({ clock = () => performance.now(), wait = setTimeout, 
       return () => void (jobs.includes(job) && jobs.splice(jobs.indexOf(job), 1));
     },
     // Runs a generator in slices, before all jobs and after the generators that came
-    // before it, and gives what it returns. An urgent one goes ahead of those that are not.
-    through(work, { urgent = false } = {}) {
+    // before it, and gives what it returns. An urgent one goes ahead of those that are not. One
+    // with far() takes its place among the jobs.
+    through(work, { urgent = false, far = () => (urgent ? -2 : -1) } = {}) {
       return new Promise((done, fail) => {
         const quit = spare.add({
-          waiting: () => true, soon: () => true, far: () => urgent ? -2 : -1,
+          waiting: () => true, soon: () => true, far,
           work(until) {
             try {
               const step = advance(work, until, clock);
