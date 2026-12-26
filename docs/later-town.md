@@ -26,6 +26,8 @@
 
 **Yesler's College and the Pavilion**, on Second to both sides of Seneca, are fitted to the same views and to two prints of July 1889. The first was the school of the Holy Names, built in 1880. [Their page](research/yeslers-college.md) has the measurements, the corner house before 1880 and two cottages in the street that were only bare paper on the maps.
 
+**The water tower at King Street**, from which AC, AL, AS, AT and BW were taken, is fitted to AQ, BS and CO. [Its page](research/king-street-tank.md) has the measurements. `seattle/fits/fit_king_street_tank.py` finds its place and sizes, and `src/later/landmarks/king-street-tank.js` has the model. The five cameras keep their older poses, some metres off the gallery, so `near` hides the tower from four of them.
+
 **The King Street wharf, the back of the business streets and the hill south of James** follow CC, of the winter of 1887 to 1888. `seattle/fits/fit_king_street_1888.py` solves its camera from the hill, thirteen houses on it and five buildings behind the cars, and `src/later/landmarks/king-street-1888.js` has the models. [Its page](research/king-street-1888.md) has the measurements and what is still open.
 
 **Beacon Hill, the cove and the academy** are fitted to the panorama CG and CH of about 1885 and to BX. [Their page](research/beacon-panorama.md) has the cameras, 30 measured houses and the guesses. `seattle/fits/fit_beacon_panorama.py` solves them, and `src/later/landmarks/beacon-panorama.js` has the models.

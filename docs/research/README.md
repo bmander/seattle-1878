@@ -122,6 +122,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 
 These have no chapter in the walk, which opens them only beside the buildings of 1878.
 
+- [The water tower at King Street, 1880 to 1889](king-street-tank.md)
 - [King Street wharf, winter of 1887 to 1888](king-street-1888.md)
 - [The Central School of 1883](central-school-1883.md)
 - [Columbia Street from the Hinckley Block, 1890](columbia-street-1890.md)
