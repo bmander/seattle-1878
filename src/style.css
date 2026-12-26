@@ -70,7 +70,8 @@ a {
   cursor: pointer;
 }
 button,
-#streetView {
+#streetView,
+.allPhotos {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -83,11 +84,13 @@ button,
   transition: background 0.15s;
 }
 button:hover,
-#streetView:hover {
+#streetView:hover,
+.allPhotos:hover {
   background: #36404c;
 }
 button:focus-visible,
 #streetView:focus-visible,
+.allPhotos:focus-visible,
 input:focus-visible {
   outline: 2px solid var(--gold);
 }
@@ -995,6 +998,8 @@ a {
   .photo:not(.inFlight) #alignment {animation:none}
 }
 #survey #detailPanel .eyebrow {float:none; font-size:11px}
+.allPhotos {text-decoration:none}
+#detailPanel .allPhotos {margin-bottom:12px; padding:0 14px}
 #survey #exit {width:auto}
 @media(max-width:540px) {
   #survey #detailPanel {width:min(326px,100%)}
@@ -1298,8 +1303,8 @@ main.photo #activeFits{display:none}
 .reading .studyFacts,.reading .fieldNote summary,.reading .studyLink { font-size:14px }
 
 /* Find all solved views covering one position on the walk. */
-#spotPhotos {padding:0 17px;font-size:13px}
-#spotPhotos svg, #spotReturn svg {color:var(--gold)}
+#spotPhotos, #allPhotos {padding:0 17px;font-size:13px}
+#spotPhotos svg, #allPhotos svg, #spotReturn svg {color:var(--gold)}
 #spotList {
   width:min(500px,94vw);max-width:94vw;padding:22px 0 0;
   display:flex;flex-direction:column;overflow:hidden;
@@ -1365,7 +1370,7 @@ main.photo #activeFits{display:none}
 #walkPin.below::after {bottom:auto;top:8px}
 #walkPin.below span {bottom:auto;top:24px}
 /* The part of town and the nearest corner, beside a dial that turns with the view. */
-.whereabouts {display:flex;align-items:center;gap:15px;margin-top:12px;max-width:calc(93.4vw - 673px)}
+.whereabouts {display:flex;align-items:center;gap:15px;margin-top:12px;max-width:calc(93.4vw - 686px)}
 .whereabouts h1 {margin:0;font-size:30px;letter-spacing:-.025em}
 #corner {margin:4px 0 0;color:#f7f5eed9;font-size:14px;line-height:1.35}
 #corner b {font-weight:inherit;color:var(--gold)}
@@ -1383,18 +1388,18 @@ main.photo #activeFits{display:none}
   #compass {width:46px;height:46px}
 }
 @media(max-width:1100px){
-  .whereabouts {max-width:calc(93.4vw - 463px)}
-  #map span {display:none}
-  #map {padding:0}
+  .whereabouts {max-width:calc(93.4vw - 516px)}
+  #map span,#allPhotos span {display:none}
+  #map,#allPhotos {padding:0}
 }
 @media(max-width:900px){
   #spotPhotos span,#spotReturn span {display:none}
   #spotPhotos {padding:0}
   #spotReturn {min-height:38px;min-width:38px;padding:0}
-  .whereabouts {max-width:calc(93.4vw - 324px)}
+  .whereabouts {max-width:calc(93.4vw - 377px)}
 }
 @media(max-width:710px){
-  .whereabouts {max-width:calc(91.7vw - 252px)}
+  .whereabouts {max-width:calc(91.7vw - 301px)}
 }
 @media(max-width:620px) {
   .returnTools {flex-direction:column;gap:3px;align-items:start}
@@ -1408,14 +1413,17 @@ main.photo #activeFits{display:none}
   .spotCaption small {font-size:11px;gap:6px;flex-wrap:wrap}
 }
 /* The name stands on two lines beside the buttons. The timeline has the year. */
-@media(max-width:530px){
+@media(max-width:590px){
   .whereabouts {margin-top:19px;max-width:89vw}
   header .eyebrow svg,header .eyebrow b,#thisYear {display:none}
   header .eyebrow {font-size:9px;letter-spacing:1px;line-height:12px}
   .siteName span {display:block}
 }
-@media(max-width:390px){
-  .whereabouts {margin-top:25px}
+/* On three lines, where the buttons leave less. */
+@media(max-width:410px){
+  nav {gap:3px}
+  .siteName {display:block;width:min-content}
+  .whereabouts {margin-top:13px}
 }
 /* The buttons need the whole line. */
 @media(max-width:356px){

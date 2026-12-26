@@ -250,3 +250,8 @@ export function lifeWords(life) {
       : last >= LAST ? "Still there in 1893" : known(last) ? `Still there in ${Math.floor(last + 1e-9)}, its end is not known` : "",
   };
 }
+// Both as one line, or nothing.
+export function lifeLine(life) {
+  const words = Object.values(lifeWords(life)).filter(Boolean).join(". ");
+  return words && words + ".";
+}
