@@ -154,6 +154,7 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | EC · The turntable of the cable cars | 1888 | 1889.43 | 1889.3 | A cable car and the turntable are on Front Street, and the line opened in March 1889. The building burnt on 6 June. 1888 is lettered on the print, and Dorpat follows it for the turntable. |
 | ED · Mill Street in deep snow | 1884.08 | 1885.2 | 1884.97 | Winter of 1884 to 1885 is lettered in the album of Prosch, who lived in the town. The library has February 1884. The hotel is finished in it, which favours the album. |
 | EE · The ruins of the Yesler-Leary Building | 1889.43 | 1889.5 | 1889.45 | After the fire of June 6, 1889. The museum has June 1889. |
+| EF · Third Avenue, the Horton home with a family on the veranda | 1883.4 | 1887.7 | 1885.5 | By Theodore Peiser, who came in 1883. The museum has about 1885. The lot of 1220 Third is still a garden, and the trees are in leaf. The library says probably 1875. |
 
 **Weak dates.** BD, BF and BG, BE, BK, BL, BM (1865 or 1868), BU, BV and CB, BW, CR and CT: the year within the range is a guess. CZ and DA are set to the summer of 1891, soon after the court house opened. Viewfinder has June 1892 without a source. CD, CF and CJ rest on captions.
 

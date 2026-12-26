@@ -11,7 +11,7 @@ const CLEARED = 45; // metres around a building or a street
 const SHOPS = new Set(["store", "block", "hotel", "warehouse", "factory"]);
 const HOMES = new Set(["dwelling", "tenement", "boarding"]);
 // The numbers that pack.js explains.
-export const RECORDED = { pickets: 4, boards: 5, rails: 6, "low boards": 7 };
+export const RECORDED = { pickets: 4, boards: 5, rails: 6, "low boards": 7, "low pickets": 8 };
 export const PLANTS = { tree: 10, shrub: 11, fir: 12, snag: 13, stump: 14, street: 15 };
 const { floor, ceil, max, min, hypot, round, abs, cos, sin, PI } = Math;
 

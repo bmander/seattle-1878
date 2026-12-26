@@ -160,7 +160,7 @@ height for each point of the line. Without it the thing lies on the ground. A ya
 filled to its `level`, and its `bank` says how many metres its slopes run for each metre of height. A street with a
 `level` is only filled, and goes over ground that stands above it. With a `bank` it is cut to its level too, and earth slopes up from its
 edges to the old ground. `lots`, two depths in metres, left and right of the line, are cut with it for the houses. The old ground is there until the `start` of the street. A fence has a `style`, pickets,
-boards, low boards or rails. A board fence is measured: `level` or `height` is its top, `foot` the gap below the boards, and its rails are to the
+low pickets, boards, low boards or rails. A board fence is measured: `level` or `height` is its top, `foot` the gap below the boards, and its rails are to the
 left of the line. It can have a `ledge`, a `base`, `posts` and a grey `paint` (see the README of `data/later/ground`). A yard with `spots`, a list of [x, y, z], has a smooth surface through them instead of a
 level, and returns to the old ground over the last `fade` metres inside its outline. It is drawn in steps of 2.5 m, or of its own `step`. With `felled` a level yard also takes the trees
 and stumps inside its outline. A `growth` has a

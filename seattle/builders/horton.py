@@ -534,7 +534,7 @@ def wall(t, m, a, b, across, low, high, coping=0.):
         p, q = a+(b-a)*i/n, a+(b-a)*(i+1)/n
         solid(t, m, outline(p, 0, low, high(p)), outline(q, 0, low, high(q)))
         if coping:
-            solid(t, TRIM, outline(p, .06, high(p), high(p)+coping), outline(q, .06, high(q), high(q)+coping))
+            solid(t, WALL, outline(p, .06, high(p), high(p)+coping), outline(q, .06, high(q), high(q)+coping))
         if i:
             solid(t, SHADOW, outline(p-.008, .004, low, high(p)-.02), outline(p+.008, .004, low, high(p)-.02))
 
@@ -543,12 +543,12 @@ def yard(t, ground):
     """The walls on Third and Seneca and behind, the fence, the steps and the walks."""
     curb, coping = (lambda y: along(CURB, y)), (lambda x: along(COPING, x))
     deep = -17
-    wall(t, TRIM, SENECA, GATE[0], ('x', LINE, LINE+.36), deep, curb)
-    wall(t, TRIM, GATE[1], NORTH, ('x', LINE, LINE+.36), deep, curb)
+    wall(t, WALL, SENECA, GATE[0], ('x', LINE, LINE+.36), deep, curb)
+    wall(t, WALL, GATE[1], NORTH, ('x', LINE, LINE+.36), deep, curb)
     turn = -102.5
-    wall(t, TRIM, LINE+.36, turn, ('y', SENECA, SENECA+.36), deep, lambda x: curb(SENECA))
-    wall(t, TRIM, turn, BACK+.1, ('y', SENECA, SENECA+.42), deep, lambda x: coping(x)-.1, .1)
-    wall(t, TRIM, SENECA+.42, 4, ('x', BACK, BACK+.4), -14, lambda y: -10.37+.01*max(0, y+30), .1)
+    wall(t, WALL, LINE+.36, turn, ('y', SENECA, SENECA+.36), deep, lambda x: curb(SENECA))
+    wall(t, WALL, turn, BACK+.1, ('y', SENECA, SENECA+.42), deep, lambda x: coping(x)-.1, .1)
+    wall(t, WALL, SENECA+.42, 4, ('x', BACK, BACK+.4), -14, lambda y: -10.37+.01*max(0, y+30), .1)
     fence(t, SENECA+.15, GATE[0], lambda y: (LINE+.18, y, curb(y)))
     fence(t, GATE[1], NORTH, lambda y: (LINE+.18, y, curb(y)))
     fence(t, LINE+.18, turn, lambda x: (x, SENECA+.18, curb(SENECA)))
@@ -558,10 +558,10 @@ def yard(t, ground):
     for i in range(7):
         d = (b-a)/7
         z = low+(i+1)*(high-low)/7
-        t.box(TRIM, a+(i+.5)*d, (s+n)/2, low-.4, d, n-s, z-low+.4)
+        t.box(WALL, a+(i+.5)*d, (s+n)/2, low-.4, d, n-s, z-low+.4)
         t.box(SHADOW, a+(i+.02)*d, (s+n)/2, z-.07, .01, n-s, .02)
     for y in (s-.14, n+.14):
-        t.box(TRIM, (LINE+.3+b)/2, y, deep, b-LINE-.3, .28, along(CURB, y)-deep)
+        t.box(WALL, (LINE+.3+b)/2, y, deep, b-LINE-.3, .28, along(CURB, y)-deep)
     a, b, s, n, low, high = grades['horton_lot']['yard']['flights'][1]
     k = 4
     for i in range(k):
@@ -581,17 +581,6 @@ def yard(t, ground):
         t.face(BOARDS, *P)
         t.face(BOARDS, *[(P[i][0], P[i][1], P[i][2]-(.16 if j else 0)) for i, j in ((0, 1), (1, 1), (1, 0), (0, 0))])
         x = b
-    # The picket fence on the north side, which UW seattle/929 shows.
-    for i in range(int((BACK-LINE)/.16)):
-        x = LINE+.5+i*.16
-        if x < BACK:
-            z = max(ground(x, NORTH-.1), ground(x, NORTH+.2))
-            t.box(PAINT, x, NORTH, z-.1, .075, .02, 1.15, 25)
-            if i % 15 == 0:
-                w = min(2.4, BACK-x)
-                for h in (.25, .8):
-                    e = max(ground(x+w, NORTH-.1), ground(x+w, NORTH+.2))
-                    t.pole(PAINT, (x, NORTH+.03, z+h), (x+w, NORTH+.03, e+h), .035, N=4)
 
 
 def build(t, ground):

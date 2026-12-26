@@ -1,11 +1,12 @@
-"""The camera of BQ, before the home of Dexter Horton at Third and Seneca, and the house itself.
+"""The cameras of BQ and EF, before the home of Dexter Horton at Third and Seneca, and the house itself.
 
-    python3 -m seattle.fits.fit_horton             prints the cameras, the house and how far each mark is off
-    python3 -m seattle.fits.fit_horton --write     puts the camera of BQ into the captions too
+    python3 -m seattle.fits.fit_horton                     prints the cameras, the house and how far each mark is off
+    python3 -m seattle.fits.fit_horton --write             puts the camera of BQ into the captions, and EF into the walk
+    python3 -m seattle.fits.fit_horton --write 929.jpg     the same, and makes the pictures of EF from the scan of the library
 
 BQ stands 30 m from the house. The marks of Viewfinder are few and give the roof only, so its
 camera needed a lift of 2.6 m. Here the corners, eaves and rails of the house are free, and are
-solved together with BQ and with UW seattle/929, H2 below, which looks at the same corner some years
+solved together with BQ and with EF, UW seattle/929, which looks at the same corner some years
 earlier. The west peak and the back chimney tie the house to U, V, Y, CI and CP, whose cameras stay
 as they are, and the cupola, a column and the cornice of the University tie BQ to the hill. The lines
 of the clapboards, read as slopes, say how far BQ is tilted and turned. The Sanborn map of 1893
@@ -19,16 +20,17 @@ import sys
 from math import atan2, cos, sin
 
 import numpy as np
+from PIL import Image
 from scipy.optimize import least_squares
 
 from seattle.fits.fit_denny_east_1892 import turned
-from seattle.free_camera import axes, spread, through
+from seattle.free_camera import axes, entry, spread, through
 from seattle.paths import DATA, PUBLIC
 from seattle.tools import later_photographs
 from seattle.tools.photo_desk import Desk
 
-SIZE = dict(BQ=(1800, 1448), H2=(768, 455))
-LINE = dict(BQ=2.4, H2=1.8)     # how well an edge is read, in pixels
+SIZE = dict(BQ=(1800, 1448), EF=(768, 455))
+LINE = dict(BQ=2.4, EF=1.8)     # how well an edge is read, in pixels
 # Name: first guess and how far it may lie from it.
 K = dict(
     front_x=(-95.6, 4), front_south=(-19.8, 4), front_north=(-13.6, 4), main_x=(-90, 4), main_south=(-21.7, 4), rear_east=(-77.9, 4),
@@ -49,7 +51,7 @@ POINTS = dict(
         'main deck rail, south west': (906, 400, 3), 'south peak': (1013, 428, 2), 'rear eave, south east': (1129, 570, 2.5), 'chimney': (673, 318, 3),
         'back chimney': (806, 369, 3), 'veranda floor, corner': (748, 806, 2), 'kitchen eave, south east': (1157, 703, 3), 'wall at the corner, foot': (1052, 967, 2),
         'hydrant, foot': (1221, 962, 4)},
-    H2={'eave, south west': (379.5, 87, 1.5), 'west peak': (299, 80, 2), 'rear eave, south east': (554, 181, 2), 'veranda rail, corner': (391, 170, 1.5),
+    EF={'eave, south west': (379.5, 87, 1.5), 'west peak': (299, 80, 2), 'rear eave, south east': (554, 181, 2), 'veranda rail, corner': (391, 170, 1.5),
         'veranda cornice, corner': (395, 185, 1.5), 'main eave, south west': (488, 116, 1.5), 'south peak': (512, 110, 2.5),
         'wall at the corner, foot': (679, 411, 2.5), 'veranda floor, corner': (394, 294, 2)})
 # Upright edges and level ones: pixels along them.
@@ -57,13 +59,13 @@ UPRIGHT = dict(
     BQ={'front, north west': [(489, 520), (488, 800)], 'front, south west': [(720, 520), (726, 790)], 'main, south west': [(939, 600), (945, 805)],
         'rear, south east': [(1104, 620), (1108, 800)], 'kitchen, south east': [(1137, 730), (1144, 815)], 'column at the corner': [(743, 700), (746, 770)],
         'university column 2': [(1144.5, 575)], 'university column 3': [(1183, 575)], 'university column 4': [(1222, 575)]},
-    H2={'front, south west': [(379, 150), (381, 240)], 'main, south west': [(484, 225), (485, 285)], 'front meets main': [(437.5, 150), (438.5, 185)],
+    EF={'front, south west': [(379, 150), (381, 240)], 'main, south west': [(484, 225), (485, 285)], 'front meets main': [(437.5, 150), (438.5, 185)],
         'column at the corner': [(391.5, 250)]})
 LEVEL = dict(
     BQ={'veranda floor, west': [(590, 814), (660, 811)], 'veranda cornice, west': [(440, 641), (600, 624)], 'veranda cornice, south': [(840, 625)],
         'rear eave, south': [(1080, 547)], 'veranda rail, south': [(800, 586), (860, 602)], 'veranda rail, west': [(500, 602), (640, 588)],
         'deck rail, south': [(760, 382), (800, 401)]},
-    H2={'veranda cornice, west': [(300, 202)], 'veranda cornice, south': [(440, 201)], 'rear eave, south': [(530, 161)], 'veranda rail, south': [(440, 188)],
+    EF={'veranda cornice, west': [(300, 202)], 'veranda cornice, south': [(440, 201)], 'rear eave, south': [(530, 161)], 'veranda rail, south': [(440, 188)],
         'veranda rail, west': [(320, 186)]})
 # Slopes of the boards and of upright edges in BQ, dv/du or du/dv, at a pixel: on walls that face Third, walls that face Seneca, and upright.
 BOARDS = [([0, 1, 0], .008, [(602, 520, -.1555), (602, 562, -.1371), (516, 555, -.1416), (600, 485, -.1684), (592, 750, -.0727), (592, 785, -.0666), (699, 740, -.0767), (699, 780, -.0773)]),
@@ -74,6 +76,15 @@ MAP = [('front_north', 'front_south', 6, .5), ('rear_east', 'main_x', 11.6, .8),
        ('kitchen_east', 'rear_east', 6.2, .8), ('front_x', 'porch_x', 1.85, .4), ('front_south', 'porch_south', 1.85, .4), ('kitchen_south', 'main_south', 1.2, .6)]
 FAR = 'U V Y CI CP'.split()
 FIXED = ('cupola', 'cornice', 'foot of a column', 'wall at the corner, foot', 'hydrant, foot', 'university column 2', 'university column 3', 'university column 4')
+
+
+SOURCE = 'https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/929'
+WORDS = dict(
+    title='Third Avenue · a family on the veranda of the Horton home', dated='about 1885', library='University of Washington Libraries, UW13782',
+    notes='The home of Dexter Horton at the north-east corner of Third and Seneca, two or three years before the other view of it, by Theodore Peiser. A man, a woman and two girls '
+          'stand on the veranda, and a boy and a dog on the walk. No list of names is known. Horton’s daughter Caroline was born here in 1878. The library says probably 1875, '
+          'but Peiser came to Seattle in 1883. The three street trees are young. By 1888 the middle one was gone and a sapling stood in its place, with a guard of boards. '
+          'Beyond the picket fence are fruit trees, and no 1220 Third yet.')
 
 
 def places(s):
@@ -107,8 +118,8 @@ class Fit:
         self.far = {c: (Desk(c), [({77: 'back chimney', 80: 'west peak'}[m['i']], np.array(m['obs'])) for m in photos[c]['marks'] if m['i'] in (77, 80)]) for c in FAR}
 
     def split(self, q):
-        """The two cameras with the middle of their lenses, and the house. H2 is a piece of a larger plate."""
-        return dict(BQ=(q[:7], (.5, .5)), H2=(q[7:14], (.5, q[14]))), dict(zip(K, q[15:]))
+        """The two cameras with the middle of their lenses, and the house. EF is a piece of a larger plate."""
+        return dict(BQ=(q[:7], (.5, .5)), EF=(q[7:14], (.5, q[14]))), dict(zip(K, q[15:]))
 
     def errors(self, q):
         """Mark by mark: the picture, the mark, how far it is off in pixels, and the pixels that count as one."""
@@ -160,17 +171,17 @@ class Fit:
         return self
 
 
-def main(write):
+def main(write, scan=None):
     fit = Fit().solve()
     q, dev = fit.found.x, spread(fit.found)
     cams, house = fit.split(q)
-    for k, i in (('BQ', 0), ('H2', 7)):
+    for k, i in (('BQ', 0), ('EF', 7)):
         p, d = cams[k][0], dev[i:i+7]
         print(k, 'x y z', p[:3].round(2), '±', d[:3].round(2), 'yaw tilt roll', p[3:6].round(4), '±', d[3:6].round(4), 'lens', round(np.degrees(2*np.arctan(SIZE[k][0]/2/p[6])), 2))
     for (k, v), d in zip(house.items(), dev[15:]):
         print(f'  {k:18}{v:9.2f} ± {d:.2f}')
     rows = list(fit.errors(q))
-    for k in ('BQ', 'H2', *FAR):
+    for k in ('BQ', 'EF', *FAR):
         mine = [abs(e) for c, _, e, _ in rows if c == k]
         print(k, len(mine), f'readings, middle {np.median(mine):.1f}, worst {max(mine):.1f} px')
     for k, name, e, sure in rows:
@@ -192,9 +203,21 @@ def main(write):
                     x, y, z = points['back chimney' if m['i'] == 77 else 'west peak']
                     x, y = x-PIVOT[0], y-PIVOT[1]
                     m['xyz'] = [round(float(k), 3) for k in (PIVOT[0]+c*x-d*y, PIVOT[1]+d*x+c*y, z)]
+        placed = {k: (PIVOT[0]+c*(x-PIVOT[0])-d*(y-PIVOT[1]), PIVOT[1]+d*(x-PIVOT[0])+c*(y-PIVOT[1]), z) if k not in FIXED else (x, y, z) for k, (x, y, z) in points.items()}
+        camera, centre = cams['EF']
+        row = entry('EF', camera, {k: (placed[k], seen[:2]) for k, seen in POINTS['EF'].items()}, SIZE['EF'], SOURCE, -2201, centre=[float(k) for k in centre], **WORDS)
+        stored = [photo for photo in stored if photo['letter'] != 'EF']+[row | dict(size=list(SIZE['EF']))]
+        print('EF', row['rms'], 'px at 900 wide')
+        if scan:
+            with Image.open(scan) as im:
+                assert im.size == SIZE['EF'], im.size
+                im = im.convert('RGB')
+                im.save(PUBLIC/'survey/later/EF.jpg', quality=90, optimize=True)
+                im.thumbnail((248, 170))
+                im.save(PUBLIC/'survey/thumb/EF.jpg', quality=78)
         later_photographs.write(stored)
         later_photographs.recaption()
 
 
 if __name__ == '__main__':
-    main('--write' in sys.argv)
+    main('--write' in sys.argv, next((a for a in sys.argv[1:] if a != '--write'), None))

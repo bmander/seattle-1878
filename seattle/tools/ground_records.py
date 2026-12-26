@@ -16,7 +16,7 @@ from seattle.paths import DATA
 HERE = DATA/'later/ground'
 KNOWN = json.loads((HERE/'instreet.json').read_text())
 KINDS = {'street', 'rail', 'deck', 'cleared', 'forest', 'park', 'cemetery', 'orchard', 'water', 'yard', 'fence', 'board fence', 'growth', 'plants', 'bare', 'pole line'}
-STYLES = {'pickets', 'boards', 'low boards', 'rails'}
+STYLES = {'low pickets', 'pickets', 'boards', 'low boards', 'rails'}
 SORTS = {'tree', 'shrub', 'fir', 'snag', 'stump', 'street'}
 
 
