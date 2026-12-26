@@ -2,6 +2,7 @@
 //   node test/measure.mjs shoot <folder> [query ...]   counts and pictures of dist/ at a few places
 //   node test/measure.mjs compare <before> <after>     differences between two such folders
 //   node test/measure.mjs load [query ...]             how long dist/ takes until the walk shows
+//   node test/measure.mjs entry [folder]               whether the picture of the entry is still the walk
 // It needs Playwright with a Chromium, and is no part of npm test. The clock of the page stands
 // still, so that two runs of one build give the same picture. The milliseconds of a renderer
 // without a graphics card mean little: judge by the counts. The clock runs for load alone. Its
@@ -125,11 +126,16 @@ async function load(queries) {
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("response", (r) => r.ok() && files.add(new URL(r.url()).pathname.slice(1) || "index.html"));
     await page.addInitScript(() => {
-      const times = (window.loading = { walk: null, pauses: [] });
+      const times = (window.loading = { look: null, walk: null, pauses: [] });
       new PerformanceObserver((list) => list.getEntries().forEach((e) => times.pauses.push([e.startTime, e.duration]))).observe({ entryTypes: ["longtask"] });
       document.addEventListener("DOMContentLoaded", () => {
-        const main = document.querySelector("main"), shows = () => !main.classList.contains("opening") && (times.walk ??= performance.now());
-        new MutationObserver(shows).observe(main, { attributes: true, attributeFilter: ["class"] });
+        const main = document.querySelector("main"), entry = document.getElementById("entry");
+        const shows = () => {
+          if (entry.classList.contains("drawn")) times.look ??= performance.now();
+          if (!["opening", "entry"].some((cover) => main.classList.contains(cover))) times.walk ??= performance.now();
+        };
+        for (const node of [main, entry]) new MutationObserver(shows).observe(node, { attributes: true, attributeFilter: ["class"] });
+        shows();
       });
     });
     await page.goto(`http://127.0.0.1:${port}/?debug=1&${query}`, { waitUntil: "commit" });
@@ -138,11 +144,90 @@ async function load(queries) {
     // Servers pack scripts and pages on the way.
     const size = (f) => (/\.(js|html|json|css)$/.test(f) ? gzipSync(readFileSync("dist/" + f)) : readFileSync("dist/" + f)).length;
     const bytes = [...files].filter((f) => existsSync("dist/" + f)).reduce((sum, f) => sum + size(f), 0);
-    const later = await waited(() => window.study?.later), { walk, pauses } = await page.evaluate(() => window.loading);
+    const later = await waited(() => window.study?.later), { look, walk, pauses, paint, front } = await page.evaluate(() => ({
+      ...window.loading, paint: performance.getEntriesByName("first-contentful-paint")[0]?.startTime,
+      front: performance.getEntriesByType("resource").find((r) => r.name.includes("entry/front"))?.responseEnd,
+    }));
     const seconds = (ms) => (ms / 1000).toFixed(1) + " s", after = pauses.filter(([start]) => start >= walk).map(([, ms]) => ms);
-    console.log(`?${query}`.padEnd(26), `walk after ${seconds(walk ?? NaN)}, ${(bytes / 1e6).toFixed(1)} MB by then, later town after ${seconds(later)},`,
+    const early = pauses.filter(([start]) => start < walk).map(([, ms]) => ms);
+    console.log(`?${query}`.padEnd(26), `first paint after ${seconds(paint ?? NaN)},`, look ? `one can look around after ${seconds(look)}, the sharp front is there after ${seconds(front)}, longest pause while looking ${seconds(Math.max(0, ...early))},` : "", `walk after ${seconds(walk ?? NaN)}, ${(bytes / 1e6).toFixed(1)} MB by then, later town after ${seconds(later)},`,
       `pauses in the walk until then: ${seconds(after.reduce((sum, ms) => sum + ms, 0))}, longest ${seconds(Math.max(0, ...after))}`, errors.length ? errors : "");
     await page.close();
+  }
+  await browser.close();
+  await site.dispose();
+}
+
+// The picture of the entry, src/entry/, beside the walk in the same direction. Both without the
+// film, since its noise says nothing. Edges are smooth in the one and not in the other without a
+// graphics card, so squares of 8 pixels are compared.
+const LOOKS = [["first look", 0, -0.09453, 1280, 720], ["to the left", 1.4, 0, 1280, 720], ["to the right", -1.2, -0.1, 1280, 720], ["behind", 3.1, 0, 1280, 720], ["down", 0.3, -1.2, 1280, 720], ["on a phone", 0, -0.09453, 390, 844]];
+const MEAN = 3, FAR = 24, SHARE = 0.01; // of 255: the mean difference, and that which only this share of the squares may pass
+async function agree(folder) {
+  if (folder) mkdirSync(folder, { recursive: true });
+  const site = await context({}), { port } = await site.serve({ servedir: "dist", host: "127.0.0.1" }), browser = await launch();
+  const { look: [yaw], spot: [lat, lng], year, hour } = JSON.parse(readFileSync("src/entry/picture.json", "utf8"));
+  // Without its viewer the page stays with the picture.
+  const entry = await browser.newPage(), walk = await browser.newPage({ reducedMotion: "reduce" });
+  await entry.route("**/viewer.js*", (route) => route.abort());
+  await entry.addInitScript(() => localStorage.setItem("sea1878.settings.v1", '{"film":false}'));
+  await walk.addInitScript(() => {
+    let study;
+    Object.defineProperty(window, "study", { configurable: true, get: () => study, set(value) {
+      study = value;
+      const { viewer } = study, { draw } = viewer;
+      viewer.draw = (pose, film, moving, flight, cameras) => viewer.aim(pose, flight, cameras);
+      study.draw = draw;
+    } });
+  });
+  await entry.goto(`http://127.0.0.1:${port}/`);
+  await entry.waitForFunction(() => document.querySelector("#entry.drawn") && performance.getEntriesByType("resource").filter((r) => /entry\/\w+\.webp/.test(r.name) && r.responseEnd).length === 6);
+  await walk.goto(`http://127.0.0.1:${port}/?debug=1&intro=0#lat=${lat}&lng=${lng}&az=140&alt=0&fov=90&year=${year}&hour=${hour}`);
+  await walk.waitForFunction(() => window.study?.later?.settled(Infinity) && !study.streamer.stats.waiting, null, { timeout: 90000, polling: 200 });
+  await entry.addStyleTag({ content: ".hud, #fade { display: none } #entry canvas { transition: none !important }" });
+  for (const [name, turn, pitch, width, height] of LOOKS) {
+    for (const page of [entry, walk]) await page.setViewportSize({ width, height });
+    await entry.evaluate(([yaw, pitch]) => {
+      Object.assign(overture.pose, { yaw, pitch });
+      dispatchEvent(new Event("resize"));
+    }, [yaw + turn, pitch]);
+    await entry.waitForTimeout(700);
+    const a = (await entry.screenshot()).toString("base64");
+    const b = await walk.evaluate(async ([yaw, pitch]) => {
+      const { viewer, pose, streamer } = study;
+      Object.assign(pose, { yaw, pitch });
+      // The picture is without the frames of the photographers, which show where one may click.
+      document.getElementById("photos").checked = false;
+      study.cameras.draw(true);
+      for (let calm = 0; calm < 3; await new Promise(requestAnimationFrame)) calm = (streamer.update(pose), viewer.aim(pose), streamer.stats.waiting) ? 0 : calm + 1;
+      viewer.resize();
+      pose.zoom = 1;
+      study.draw(pose, 0, false, null, null);
+      return viewer.renderer.domElement.toDataURL("image/png").split(",")[1];
+    }, [yaw + turn, pitch]);
+    if (folder) for (const [data, kind] of [[a, "entry"], [b, "walk"]]) writeFileSync(join(folder, `${file(name)}-${kind}.png`), Buffer.from(data, "base64"));
+    const { mean, far } = await entry.evaluate(async ({ pictures, w, h, FAR }) => {
+      const [p, q] = await Promise.all(pictures.map(async (data) => {
+        const image = new Image();
+        image.src = "data:image/png;base64," + data;
+        await image.decode();
+        const g = Object.assign(document.createElement("canvas"), { width: w * 8, height: h * 8 }).getContext("2d");
+        g.drawImage(image, 0, 0, w * 8, h * 8);
+        const { data: d } = g.getImageData(0, 0, w * 8, h * 8), sums = new Float32Array(3 * w * h);
+        for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) sums[3 * ((i / 4 % (w * 8) >> 3) + w * ((i / 4 / (w * 8) | 0) >> 3)) + k] += d[i + k] / 64;
+        return sums;
+      }));
+      let mean = 0, far = 0;
+      for (let i = 0; i < p.length; i += 3) {
+        const by = [0, 1, 2].map((k) => Math.abs(p[i + k] - q[i + k]));
+        mean += (by[0] + by[1] + by[2]) / p.length;
+        far += Math.max(...by) > FAR;
+      }
+      return { mean, far: far / (w * h) };
+    }, { pictures: [a, b], w: width >> 3, h: height >> 3, FAR });
+    const good = mean < MEAN && far < SHARE;
+    if (!good) process.exitCode = 1;
+    console.log(name.padEnd(14), `mean difference ${mean.toFixed(2)} of 255, squares that differ by more than ${FAR}: ${(100 * far).toFixed(2)}%`, good ? "" : "TOO MUCH. If the town has changed, run node src/entry/picture.mjs");
   }
   await browser.close();
   await site.dispose();
@@ -151,7 +236,8 @@ async function load(queries) {
 if (mode === "shoot" && first) await shoot(first, rest.length ? rest : places);
 else if (mode === "compare" && rest[0]) await compare(first, rest[0]);
 else if (mode === "load") await load(process.argv.length > 3 ? process.argv.slice(3) : scenes);
+else if (mode === "entry") await agree(first);
 else {
-  console.error("node test/measure.mjs shoot <folder> [query ...] | compare <before> <after> | load [query ...]");
+  console.error("node test/measure.mjs shoot <folder> [query ...] | compare <before> <after> | load [query ...] | entry [folder]");
   process.exitCode = 1;
 }

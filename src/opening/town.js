@@ -9,7 +9,7 @@ import { matrix, unit } from "./views.js";
 const FIRE = Math.round(tick(BURNT));
 const HEAD = `#version 300 es
 precision highp float;precision highp int;
-uniform mat4 P;uniform vec3 eye,right;uniform float now,rest;
+uniform mat4 P;uniform vec3 eye,right;uniform float now;
 ${grain}
 const vec3 haze=vec3(.50,.55,.65),sun=normalize(vec3(-.55,-.5,.62));
 vec3 air(vec3 c,float d){return mix(c,haze,1.-exp(-max(0.,d-1200.)/9000.));}
@@ -73,7 +73,7 @@ void main(){
  p.z=p.z>-2.9?p.z*up:p.z;
  float C=cos(f.x),S=sin(f.x);mat2 M=mat2(C,S,-S,C);p.xy=M*p.xy+q.xy;n.xy=M*n.xy;p.z+=g.z;
  bool burnt=g.y==${FIRE}.||g.y==${FIRE - 1}.;
- at=p;h=vec4(hash(q.xy),max(0.,now-g.x)+rest+(g.x<.5?99.:0.),burnt?clamp((now-g.y+1.5)/1.5,0.,1.):0.,g.w);
+ at=p;h=vec4(hash(q.xy),max(0.,now-g.x)+(g.x<.5?99.:0.),burnt?clamp((now-g.y+1.5)/1.5,0.,1.):0.,g.w);
  gl_Position=P*vec4(p,1);}`,
     `in vec3 at,n;flat in vec4 h;in vec2 uv;flat in vec2 si;flat in float roof;out vec4 c;void main(){
  float d=length(at-eye),l=.58+.62*max(0.,dot(normalize(n),sun)),r=h.x;
@@ -213,8 +213,8 @@ export function town(canvas, { get, run }) {
   for (const q of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, q, gl.CLAMP_TO_EDGE);
   for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, gl.LINEAR);
 
-  // The town at a tick, from a view of views.js. rest is for how long the date has stood still.
-  return function draw(view, now, rest = 0) {
+  // The town at a tick, from a view of views.js.
+  return function draw(view, now) {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const P = matrix(view);
@@ -226,7 +226,6 @@ export function town(canvas, { get, run }) {
       if (u.eye) gl.uniform3fv(u.eye, view.cam);
       if (u.right) gl.uniform3fv(u.right, view.axes[0]);
       if (u.now) gl.uniform1f(u.now, now);
-      if (u.rest) gl.uniform1f(u.rest, rest);
       if (u.edge) gl.uniform4fv(u.edge, view.edges), gl.uniformMatrix3fv(u.axes, false, view.axes.flat());
     }
     gl.enable(gl.DEPTH_TEST);

@@ -1,4 +1,4 @@
-import { walkFov } from "./viewHash.js";
+import { pictureSize, walkFov } from "./lens.js";
 import { places } from "./repack.js";
 import { photoLens, travel } from "./survey/photoGeometry.js";
 import { roadStrips } from "./roads.js";
@@ -465,9 +465,7 @@ export function* createViewer(canvas, compressed, shore, ranges, probe, roads, s
     const w = canvas.clientWidth || 1,
       h = canvas.clientHeight || 1,
       ar = w / h;
-    const scale = Math.min(devicePixelRatio, 1460 / w, 1080 / h, Math.sqrt(1350000 / (w * h)));
-    const X = Math.max(1, Math.round(w * scale)),
-      Y = Math.max(1, Math.round(h * scale));
+    const [X, Y] = pictureSize(w, h, devicePixelRatio);
     renderer.setSize(X, Y, false);
     target.setSize(X, Y);
     const tideScale = Math.min(0.54, Math.sqrt((software ? 64000 : 225000) / (X * Y)));

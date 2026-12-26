@@ -1,5 +1,6 @@
 import corners from "../public/survey/corners.json" with { type: "json" };
-import { gridBearing } from "./coords.js";
+import { gridBearing, wind } from "./bearing.js";
+export { wind };
 
 // Koch's view and the maps of 1884 to 1893 reach far beyond the town of 1878.
 export const GROWN = 1884.6;
@@ -62,11 +63,6 @@ function southOfMill(x, y, u, v, terrain) {
   if (v < -262 || (u > 42 && v < -215)) return "South peninsula";
   return u > 42 ? "Lava Beds" : "Commercial Street";
 }
-
-const winds = ["North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west"];
-
-// The compass point nearest to a bearing in degrees.
-export const wind = (bearing) => winds[((Math.round(bearing / 45) % 8) + 8) % 8];
 
 // The street corner nearest to a position. Out on the wharves and in the
 // country beyond the streets, the way one stands from the last corner. From 1884 on

@@ -1,5 +1,4 @@
-import { gridBearing } from "./coords.js";
-import { wind } from "./placeName.js";
+import { gridBearing, wind } from "./bearing.js";
 
 // A small dial beside the place name. The card turns with the view, so the
 // way one faces is always at the top.
