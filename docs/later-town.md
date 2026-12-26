@@ -38,6 +38,8 @@
 
 **The King Street wharf, the back of the business streets and the hill south of James** follow CC, of the winter of 1887 to 1888. `seattle/fits/fit_king_street_1888.py` solves its camera from the hill, thirteen houses on it and five buildings behind the cars, and `src/later/landmarks/king-street-1888.js` has the models. [Its page](research/king-street-1888.md) has the measurements and what is still open.
 
+**The crossing of Mill and South Second** in the autumn of 1884 is fitted to EB, with the first horse car, and to DZ. `seattle/fits/fit_first_street_car.py` solves both cameras together with the Occidental Hotel's front on Mill Street, and `src/later/landmarks/occidental.js` and `mill-saloons.js` have the models. [Its page](research/first-street-car.md) has the measurements and what is still open.
+
 **Beacon Hill, the cove and the academy** are fitted to the panorama CG and CH of about 1885 and to BX. [Their page](research/beacon-panorama.md) has the cameras, 30 measured houses and the guesses. `seattle/fits/fit_beacon_panorama.py` solves them, and `src/later/landmarks/beacon-panorama.js` has the models.
 
 **The new docks and the blocks behind them** are fitted to CW, taken from the coal wharves in 1890. [Its page](research/new-docks-1890.md) has the measurements. `seattle/fits/fit_new_docks_1890.py` solves the camera, `src/later/landmarks/new-docks-1890.js` has the sheds and stores, and the vessels are in `fleet.json`.

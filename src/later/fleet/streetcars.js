@@ -75,6 +75,8 @@ function closed(b, o, fine, sign) {
   }
   roofSkin(b, -h + 0.02, h - 0.02, w + 0.1, top, 0.26, o.monitor ? 0.06 : 0.12, fine, o.roof);
   b.box(o.paint, [-h + 0.35, h - 0.35], [-w - 0.03, w + 0.03], [top - 0.05, top]);
+  // A low box of ventilators along the middle of the roof.
+  if (o.vent) b.box("jacket", [-o.vent, o.vent], [-0.36, 0.36], [top + 0.2, top + 0.42]);
   if (o.monitor) monitor(b, -half * 0.86, half * 0.86, w * 0.52, top + 0.16, 0.34, o.paint, random, fine, 0.95);
   words(sign, o.company, 0, w - 0.02, z + 0.12, body * 0.94, 0.26, "#201713");
   words(sign, o.line, 0, w + 0.025, top - 0.18, body * 0.94, 0.2, o.band ? "#e8dcb8" : "#3a1d14");
@@ -338,8 +340,8 @@ function combination(b, o, fine, sign) {
 
 export const streetcars = {
   // No. 4 in September 1884, UW prosch_washington 155, and 1887 to 1888, warner 606.
-  "horse-car": { draw: closed, look: "UW prosch_washington 155 and warner 606", long: 5.9, body: 4.1, wide: 2, base: 1.75, floor: 0.75, wall: 2.0, windows: 6, paint: "cream", panel: "claret", rocker: "cream", roof: "cream", company: "SEATTLE STREET RAILWAY", band: "claret", line: "SECOND & FRONT STS", number: "4", gauge: 0.5 },
-  "horse-car-open": { draw: openCar, look: "UW warner 606", long: 5.8, wide: 2, base: 1.75, floor: 0.75, wall: 2.0, benches: 4, paint: "cream", panel: "claret", roof: "cream", company: "SEATTLE STREET RAILWAY", number: "5", gauge: 0.5 },
+  "horse-car": { draw: closed, look: "UW curtis 2035, measured, and warner 606", long: 5.7, body: 3.9, wide: 2, base: 1.67, r: 0.36, floor: 0.6, wall: 1.9, windows: 5, vent: 1.25, paint: "cream", panel: "claret", rocker: "cream", roof: "cream", company: "SEATTLE STREET RAILWAY", band: "claret", line: "SECOND & FRONT STS", number: "4", gauge: 0.72 },
+  "horse-car-open": { draw: openCar, look: "UW warner 606", long: 5.8, wide: 2, base: 1.75, floor: 0.75, wall: 2.0, benches: 4, paint: "cream", panel: "claret", roof: "cream", company: "SEATTLE STREET RAILWAY", number: "5", gauge: 0.72 },
   "grip-front": { draw: gripCar, grip: true, look: "Dorpat, 28 May 2020: grip No. 6 with trailer No. 2, June 1889", long: 4.9, wide: 2.2, base: 1.7, floor: 0.62, wall: 2.12, paint: "walnut", panel: "walnut", roof: "cream", number: "6", gap: 0.4 },
   "trailer-front": { draw: trailer, look: "Dorpat, 28 May 2020", long: 6.4, body: 4.6, wide: 2.1, base: 1.85, floor: 0.75, wall: 2.0, windows: 7, paint: "cream", panel: "olive", band: "olive", roof: "cream", monitor: true, pane: true, company: "FRONT ST. CABLE RAILWAY CO.", line: "FRONT, SECOND & DEPOT STS.", number: "2" },
   "grip-yesler": { draw: gripCar, grip: true, look: "UW curtis 424 and MOHAI imlsmohai 2723: grip No. 3 with trailer No. 4, late 1888", long: 4.7, wide: 2.2, base: 1.65, floor: 0.62, wall: 2.12, paint: "walnut", panel: "walnut", roof: "cream", number: "3", gap: 0.4 },
