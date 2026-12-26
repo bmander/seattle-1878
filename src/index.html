@@ -3,6 +3,9 @@
 <title>Seattle Time Machine · Walk through the town, 1851 to 1893</title><link rel="preload" href="serif.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="sans.woff2" as="font" type="font/woff2" crossorigin><style>/*CSS*/</style></head>
 <body>
 <main><canvas id="world" aria-label="Walk through Seattle"></canvas>
+<script>/*GATE*/</script>
+<section id="entry" aria-label="View from Denny Hill over the town to Mount Rainier, March 1886"><img id="entryPoster" src="/*ENTRYPOSTER*/" alt="" draggable="false"></section>
+<script>/*ENTRY*/</script>
 <section id="opening" aria-label="The town grows while the walk loads" hidden>
 <img id="openingPoster" src="/*POSTER*/" alt="" draggable="false">
 <div class="openingHead"><h1>Seattle Time Machine</h1><strong id="openingYear">1851</strong><p id="openingCount">&nbsp;</p><p id="openingEvent">Dzidzilalich, a village on the point, and forest behind it</p></div>
@@ -43,6 +46,7 @@
 </section>
 <button id="cache" aria-label="Hide live tile map" hidden><canvas width="418" height="258" id="tiles"></canvas><span id="liveCount"></span></button>
 <footer>
+<div id="coming" role="status"><i></i><span>The walk is on its way. Look around meanwhile.</span></div>
 <div id="days" role="group" aria-label="Miller’s house, day by day" hidden><div><small>Miller’s house, day by day</small><b id="dayWord"></b></div><div class="line"><input type="range" id="dayLine" aria-label="Day of the building" autocomplete="off"><div class="dots" id="dayMarks"></div></div></div>
 <div id="hours" role="group" aria-label="Time of day"><div id="clock"><b>7:55 pm</b><small>Wed 1 May · dusk</small></div>
 <div id="skies"><canvas id="strip" tabindex="0" role="slider" aria-label="Time of day" title="Drag to move through the hours"></canvas><button id="rest" hidden title="Back to the evening light">Evening</button></div></div>
@@ -50,9 +54,10 @@
 <div id="date"><b>1 May 1878</b><small></small></div>
 <div class="line" id="years"><div id="taken" aria-hidden="true"></div><input type="range" id="year" min="1851.5" max="1893.5" step="0.01" value="1878.33" aria-label="Date" autocomplete="off"><div class="dots" id="events"></div></div>
 </div>
-<div id="note">Click a building for research &nbsp; · &nbsp; Double-click ground to hop &nbsp; · &nbsp; WASD to move &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Scroll to zoom</div>
+<div id="note"><span>Click a building for research &nbsp; · &nbsp; Double-click ground to hop &nbsp; · &nbsp; WASD to move &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Scroll to zoom</span><span class="fingers">Tap a building for research &nbsp; · &nbsp; Double-tap ground to hop &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Pinch to zoom</span></div>
 </footer>
 </div>
+<script>globalThis.overture?.dress?.()</script>
 <button id="aboard" hidden></button>
 <div id="cabTip" role="tooltip" hidden></div>
 <div id="cabWord" role="status" hidden></div>
