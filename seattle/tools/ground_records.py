@@ -15,9 +15,9 @@ from seattle.paths import DATA
 
 HERE = DATA/'later/ground'
 KNOWN = json.loads((HERE/'instreet.json').read_text())
-KINDS = {'street', 'rail', 'deck', 'cleared', 'forest', 'park', 'cemetery', 'orchard', 'water', 'yard', 'fence', 'board fence', 'growth', 'plants', 'bare', 'pole line'}
-STYLES = {'pickets', 'boards', 'low boards', 'rails'}
-SORTS = {'tree', 'shrub', 'fir', 'snag', 'stump'}
+KINDS = {'street', 'rail', 'deck', 'fill', 'cleared', 'forest', 'park', 'cemetery', 'orchard', 'water', 'yard', 'fence', 'board fence', 'growth', 'plants', 'bare', 'pole line', 'wall'}
+STYLES = {'low pickets', 'pickets', 'boards', 'low boards', 'rails'}
+SORTS = {'tree', 'shrub', 'fir', 'snag', 'stump', 'street'}
 
 
 def bounds(r, bad):
@@ -101,6 +101,12 @@ def main():
         elif r['kind'] == 'pole line':
             if len(r.get('high', r['line'])) != len(r['line']):
                 bad.append(f"{r['id']}: high does not fit the line")
+        elif r['kind'] == 'fill':
+            if 'outline' not in r or isinstance(r.get('level'), list) and 2*len(r['level']) != len(r['outline']):
+                bad.append(f"{r['id']}: outline, or one level for each of its points")
+        elif r['kind'] == 'wall':
+            if r.get('surface') not in (None, 'stone') or not isinstance(r.get('level'), (int, float, list)) and not r.get('height'):
+                bad.append(f"{r['id']}: surface, or neither level nor height")
         elif r['kind'] == 'bare':
             if not isinstance(r.get('start'), (int, float)) or 'outline' not in r:
                 bad.append(f"{r['id']}: start or outline")

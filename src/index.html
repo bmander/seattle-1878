@@ -21,8 +21,10 @@
 <div class="whereabouts"><svg id="compass" viewBox="-29 -29 58 58" role="img"></svg><div><h1>University Hill</h1><p id="corner"></p></div></div><div id="weather" role="img" hidden><svg viewBox="0 0 24 24" aria-hidden="true"></svg><b></b></div><button id="walkZoom" hidden title="Reset zoom (0)" aria-label="Reset walking zoom"></button></header>
 <nav>
 <button id="spotPhotos" aria-haspopup="dialog" aria-controls="spotList" aria-label="Photos of this spot" title="Photos of this spot" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg><span>Photos of this spot</span></button>
+<a id="allPhotos" class="allPhotos" href="photographs.html" title="All photographs" aria-label="All photographs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H21V16H7z M3 7V20H17 M7 13L11 9 14 12 16 10 21 14"/></svg><span>All photographs</span></a>
 <button id="map" title="Map (M)" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M2 5L9 2 16 5 22 2V19L16 22 9 19 2 22Z M9 2V19 M16 5V22"/></svg><span>Map</span></button>
 <a id="streetView" href="https://www.google.com/maps/" target="_blank" rel="noopener" title="This view today, in Google Street View" aria-label="This view today, in Google Street View"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><path d="M8 17V13a4 4 0 0 1 8 0V17H14.5V21H9.5V17Z"/></svg></a>
+<button id="inventoryButton" title="Inventory (I)" aria-label="Inventory" aria-haspopup="dialog" aria-controls="inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9H20V20H4Z M4 9C4 15 20 15 20 9 M10.5 13.3H13.5V16H10.5Z M7 9V6.5A5 5 0 0 1 17 6.5V9"/></svg><b hidden></b></button>
 <button id="settingsButton" title="Settings" aria-label="Settings" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7H13 M19 7H21 M3 17H5 M11 17H21"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
 <button id="about" title="Field notes and controls" aria-label="Field notes and controls"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11V17 M12 7V8"/></svg></button>
 <button id="expand" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M9 3H3V9 M15 3H21V9 M3 15V21H9 M15 21H21V15"/></svg></button>
@@ -52,7 +54,9 @@
 <div id="note">Click a building for research &nbsp; · &nbsp; Double-click ground to hop &nbsp; · &nbsp; WASD to move &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Scroll to zoom</div>
 </footer>
 </div>
+<button id="errand" title="Inventory (I)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4 M6 10L12 4 18 10"/></svg><b></b><small></small></button>
 <button id="aboard" hidden></button>
+<div id="barGrip" hidden><button tabindex="-1">Start</button><i aria-hidden="true"></i></div>
 <div id="cabTip" role="tooltip" hidden></div>
 <div id="cabWord" role="status" hidden></div>
 <section id="cabWreck" role="alert" hidden></section>
@@ -84,13 +88,19 @@
 <p id="picnote"></p><a id="roofStudy" hidden href="survey/main-roofs.html" target="_blank" rel="noopener">Compare rooflines and Sanborn plans →</a><a id="beaconStudy" hidden href="survey/mill-study.html" target="_blank" rel="noopener">Check the Beacon Hill views →</a>
 <p class="scaleNote">Control errors use a 900 px image width. Zoom and drag to compare details.</p><div id="coords"></div><div id="lens"></div>
 <a id="station" target="_blank" rel="noopener">Open Viewfinder station</a>
-<h3>All photographs</h3><div id="shots"></div></aside></section>
+<h3>All photographs</h3><a class="allPhotos" href="photographs.html">Contact sheet and timelines</a><div id="shots"></div></aside></section>
 <dialog id="spotList" aria-labelledby="spotTitle" aria-describedby="spotSummary">
 <button class="close" aria-label="Close photos of this spot">×</button>
 <div class="eyebrow" id="spotPlace"></div>
 <h2 id="spotTitle">Photos of this spot</h2>
 <p id="spotSummary"></p>
 <div id="spotRows"></div>
+</dialog>
+<dialog id="inventory" aria-labelledby="inventoryTitle">
+<button class="close" aria-label="Close the inventory">×</button>
+<h2 id="inventoryTitle">Inventory</h2>
+<div id="inventoryRows"></div>
+<p id="inventoryHint" class="small">The Western Union at Second and Cherry has telegrams to carry in the spring of 1887. <a href="?station=telegraph">Go to its counter</a></p>
 </dialog>
 <dialog id="atlas" aria-label="Map of the town">
 <canvas id="plan" tabindex="-1" role="img" aria-label="Map of the town. The search box lists its buildings, corners and places."></canvas>

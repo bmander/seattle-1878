@@ -15,7 +15,8 @@ import { funnels } from "./survey/funnels.js";
 import { spare, whole } from "./spare.js";
 import { hiding } from "./hidden.js";
 import { WALKING, aim, walkHit, landing } from "./hop.js";
-import { buildingInspector, metres } from "./survey/inspector.js";
+import { metres } from "./maths.js";
+import { buildingInspector } from "./survey/inspector.js";
 import { BEFORE, FRONTAGE, LOWER, millPhase, millSettings } from "./mill.js";
 import { monitor } from "./monitor.js";
 import { pacer, SHARES } from "./pace.js";
@@ -25,6 +26,7 @@ import { driving } from "./engines/driving.js";
 import { nearestCorner, region } from "./placeName.js";
 import { findPlace, landmarks, threshold } from "./places.js";
 import { createViewer } from "./scene.js";
+import { inventoryPanel } from "./inventoryPanel.js";
 import { settingsMenu } from "./settings.js";
 import { sightedBy } from "./survey/sightedBy.js";
 import { loadSightings } from "./survey/sightings.js";
@@ -497,8 +499,15 @@ function wire() {
   }, { once: true });
   $("map").onclick = () => openMap();
   // The address has to be right before the browser follows, copies or shows it.
-  for (const event of ["pointerenter", "pointerdown", "focus", "click"])
-    $("streetView").addEventListener(event, (e) => (e.currentTarget.href = streetView(pose, aspect())));
+  const leadsTo = (node, address) => {
+    for (const event of ["pointerenter", "pointerdown", "focus", "click"]) node.addEventListener(event, () => (node.href = address()));
+  };
+  leadsTo($("streetView"), () => streetView(pose, aspect()));
+  // The page of all photographs takes the view along and brings it back.
+  for (const node of document.querySelectorAll(".allPhotos")) leadsTo(node, () => {
+    writeView();
+    return "photographs.html" + location.hash;
+  });
   $("live").onchange = () => {
     $("cache").hidden = !$("live").checked;
     invalidate();
@@ -603,6 +612,7 @@ function wire() {
     if (!pose.photo && !aboard() && (years.key(e) || hours.key(e))) return;
     if (e.repeat) return;
     if (k === "e" && !$("aboard").hidden) $("aboard").click();
+    if (k === "i") $("inventoryButton").click();
     if (k === "m") $("map").click();
     if (k === "t") $("live").click();
     if (k === "r") stand(landmarks[0]);
@@ -693,6 +703,7 @@ function* wholeTown(base, gone) {
 }
 async function init() {
   settings = settingsMenu();
+  inventoryPanel();
   face = compass($("compass"));
   if (params.get("ccd") === "0") $("film").checked = false;
   // The opening is on the screen already, unless the link leaves it out.
@@ -942,7 +953,8 @@ async function init() {
     const site = city.inventory.concat(district.early).find(s => s.id === params.get("outline") && s.parts);
     comparison.open(Math.max(0,i), params.get("mark"), false, match, site);
   }
-  else if (params.has("map")) $("map").click();
+  // ?map=S141 has the map open at a building.
+  else if (params.has("map")) openMap({ site: params.get("map") });
   else if (params.has("site") && params.get("ui") !== "0" && !workplaces.busy) {
     const site = city.inventory.concat(pose.earlyMill ? district.early : [])
       .find(s => s.id === params.get("site") && s.parts);

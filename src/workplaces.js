@@ -14,6 +14,7 @@ const order = [
   { name: "wagon", ride: true, rests: true },
   { name: "powerhouse", title: "The Power House" },
   { name: "exchange", title: "The Telephone Exchange" },
+  { name: "telegraph", ride: true, rests: true },
   { name: "hotel", title: "The Hotel Denny", rests: true },
 ];
 // ride: one goes along with it, and it moves the eye. rests: it stands still under the map and

@@ -34,6 +34,7 @@ import { threshold } from "./src/places.js";
 import { FROM, SQUARE } from "./src/later/ground/plan.js";
 import { files as streetFiles } from "./src/later/ground/squares.mjs";
 import { bake } from "./src/opening/bake.mjs";
+import { photographs } from "./src/photographs/bundle.mjs";
 
 // The baked town is not in the repository, so it can be missing, or older than what it is made of.
 const baked = "public/coast/index.gz";
@@ -112,7 +113,7 @@ for (const [entry, file] of voices.filter(([entry]) => existsSync(`src/${entry}.
 const html = read("src/index.html", "utf8").replace(
   "/*CSS*/",
   () =>
-    ["src/style.css", "src/engines/cab.css", "src/machinery/manual.css", "src/exchange/scanBook.css"].map((f) => read(f, "utf8")).join("\n"),
+    ["src/style.css", "src/engines/cab.css", "src/machinery/manual.css", "src/exchange/scanBook.css", "src/inventory.css"].map((f) => read(f, "utf8")).join("\n"),
 );
 // The building register, on the Sanborn maps.
 await build({ entryPoints: ["src/survey/register.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "register.js" });
@@ -227,6 +228,14 @@ write(dir + "first/land.gz", first);
   copy(name + ".gz", dir + "survey/sightings.gz");
   cpSync(name, dir + "survey/seen", { recursive: true });
 }
+// All photographs, on a page of their own with a contact sheet and timelines.
+const town = readJSONgz(dir + "coast/index.gz");
+write(dir + "survey/photographs.gz", packed(photographs({ city: town, records: later.records, sightings: readJSONgz(dir + "survey/sightings.gz") })));
+await build({ entryPoints: ["src/photographs/index.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "photographs.js" });
+write(dir + "photographs.html", read("src/photographs.html", "utf8")
+  .replace("/*CSS*/", () => read("src/photographs/style.css", "utf8"))
+  .replaceAll("/*DATA*/", () => versioned("survey/photographs.gz"))
+  .replace("/*APP*/", () => versioned("photographs.js")));
 
 // The opening: a script within the page, a worker that draws, and the town that it draws. The
 // bar goes by the sizes of the files that it fetches, so those have to be there by now. Each
@@ -237,7 +246,7 @@ write(dir + "first/land.gz", first);
   write(dir + "opening/town.gz", bake(later.records, firstGround));
   const small = { bundle: true, minify: true, format: "iife", target: "es2022" };
   await build({ ...small, entryPoints: ["src/opening/stage.js"], outfile: dir + "opening.js" });
-  const town = readJSONgz(dir + "coast/index.gz"), { at: [x, y], look: [yaw] } = threshold;
+  const { at: [x, y], look: [yaw] } = threshold;
   const sent = [
     ...[...FIRST_FILES, gablesOf(town), ...PICTURES, ...EXTRAS].map((f) => [f, FIRST]),
     [GONE_FILE, FIRST, 0, REBUILT],

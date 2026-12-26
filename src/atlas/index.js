@@ -2,9 +2,10 @@
 // date of the walk, and whatever one picks says what it is and takes one there.
 import corners from "../../public/survey/corners.json" with { type: "json" };
 import { during } from "../approach.js";
+import { h } from "../dom.js";
 import { boxOf, stands } from "../footprints.js";
-import { make } from "../machinery/hands.js";
 import { findPlace, landmarks, placeNames } from "../places.js";
+import { keyOf, plain, ranked } from "../search.js";
 import { evidence as found } from "../survey/buildings.js";
 import { lifeOf, sightThumb } from "../survey/inspector.js";
 import { heading } from "../survey/photoGeometry.js";
@@ -12,19 +13,13 @@ import { dates, researchPanel } from "../survey/researchPanel.js";
 import { credits, editions } from "../survey/sanborn.js";
 import { listed } from "../survey/sightedBy.js";
 import { sightingsOf } from "../survey/sightings.js";
-import { SUMMER as FIRST, LAST, WALK, lifeWords } from "../time.js";
+import { SUMMER as FIRST, LAST, WALK, lifeLine } from "../time.js";
 import { loadGround } from "./sheets.js";
 import { evidence, townPainter } from "./town.js";
 import { MapView } from "./view.js";
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-function h(tag, more = {}, ...inside) {
-  const node = make(tag, more, ...inside.flat().filter(Boolean));
-  for (const [k, v] of Object.entries(more)) if (k.startsWith("aria-")) node.setAttribute(k, v);
-  return node;
-}
-const plain = (text) => text.toLowerCase().replaceAll("&", "and").replaceAll("’", "'");
 // The town from Denny Hill to the end of the peninsula.
 const TOWN = [-560, -930, 120, 620];
 
@@ -34,7 +29,7 @@ const TOWN = [-560, -930, 120, 620];
 // go(site, year), step(at, yaw, year) and date(year), which hears of a new date when the map closes.
 export function townMap({ city, photos, town, plan, site: siteOf, corner, photo, stand, visit, go, step, date }) {
   const dialog = $("atlas"), panel = $("mapFound"), seek = $("seek"), hits = $("seekHits"), tip = $("mapTip"), layers = $("mapLayers"), slider = $("mapYear");
-  let ground = null, painter, keys, began, ending = null;
+  let ground = null, painter, keys, began, ending = null, wanted = null;
   // What to show and what is chosen, for the painter.
   const show = { photos: true, names: true, evidence: false, rights: false, paper: null, year: WALK, pool: photos, site: null, lit: null, bright: null, spot: null, here: null, ray: null };
   const view = new MapView($("plan"), { paint: (g, v, now) => painter.paint(g, v, now), hover, pick });
@@ -97,7 +92,7 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
     clear();
     if (!stands(place, show.year)) year(during(place, show.year));
     show.site = id;
-    const life = lifeOf(site), words = life ? Object.values(lifeWords(life)).filter(Boolean).join(". ") : "";
+    const words = lifeLine(lifeOf(site));
     const boxes = new Map(sightingsOf(id).map((s) => [s.i, s.box])), all = [...listed(site).keys()].sort((a, b) => photos[a].when.best - photos[b].when.best);
     if (all.length) show.pool = all.map((i) => photos[i]);
     const { points, references } = found(site), more = all.slice(6), thumb = (i) => shot(photos[i], boxes.get(i), () => leave(() => photo(i, null, site)));
@@ -108,7 +103,7 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
     });
     const read = researchPanel(site, points, references, (i, mark) => leave(() => photo(i, mark, site)));
     read.removeAttribute("id");
-    open(site.name, words && h("p", { className: "life" }, words + "."), row(button("Go to this building", () => { const then = show.year; leave(() => go(site, then)); }, true)),
+    open(site.name, words && h("p", { className: "life" }, words), row(button("Go to this building", () => { const then = show.year; leave(() => go(site, then)); }, true)),
       all.length > 0 && [h("h3", {}, all.length === 1 ? "Clearly seen in one photograph" : `Clearly seen in ${all.length} photographs`), shots, rest], read);
     if (!from) return bring(place.at);
     // Come from a photograph: the camera, the building and the line between them.
@@ -169,10 +164,8 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
   const starts = (place) => ({ name: place.name, kind: place.kind, run() { spot(place.at, place.name, place.act); bring(place.at); } });
   function matches(q) {
     const has = (text) => plain(text).includes(q);
-    keys ??= town().rows.map(({ id, name, named }) => ({ id, name, plain: plain(name), code: plain(id), named }));
-    const houses = keys.filter((r) => (r.named && r.plain.includes(q)) || r.code === q)
-      .map((r) => ({ ...r, first: r.plain.startsWith(q), seen: sightingsOf(r.id).length }))
-      .sort((a, b) => b.first - a.first || b.seen - a.seen || a.name.localeCompare(b.name));
+    keys ??= town().rows.map(keyOf);
+    const houses = ranked(keys, q, (id) => sightingsOf(id).length);
     return [
       ...houses.slice(0, 14).map((r) => ({ name: r.name, kind: "Building", run: () => building(r.id) })),
       ...[...stops, ...places].filter((p) => has(p.name)).slice(0, 8).map(starts),
@@ -282,13 +275,20 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
         if (x < 0 || y < 0 || x > view.wide || y > view.high) view.jump({ x: here.x, y: here.y, scale: 0.6 });
       }
       if (site) building(site, from);
+      // A building of the later town may not be there yet, see grown().
+      wanted = show.site ? null : site;
       // A date that only the building asked for is not taken along.
       began = show.year;
       view.canvas.focus({ preventScroll: true });
     },
-    // The later town has arrived.
+    // The later town has arrived, and with it perhaps the building that a link asked for.
     grown() {
       renew();
+      if (wanted && dialog.open && panel.hidden) {
+        building(wanted);
+        if (show.site) began = show.year;
+      }
+      wanted = null;
       view.draw();
     },
   };
