@@ -6,13 +6,26 @@ E at the counter asks for a telegram. The envelope goes into the inventory, and 
 
 ## Bicycle controls
 
-E takes the bicycle by the bar, and E again gets astride it, with both feet on the street. A cross appears with a button in its middle. Hold the button, drag it to where the ride is to begin, and let go. That pushes off and puts the feet on the pedals. From then on the pointer rides without a button held down.
+E takes the bicycle by the bar, and E again gets astride it, with both feet on the street. A cross appears with a button in its middle. Hold the button, drag it to where the ride is to begin, and let go. That pushes off and puts the feet on the pedals.
+
+Until then W and S scoot the bicycle ahead and back with the feet on the street, a step at a time, and A and D turn it to the left and the right, on the spot or on the way. Backward the bar goes to the other side, so that A still brings the nose to the left. After a stop on the ride the same keys put both feet down again, and the button comes back.
+
+From the push on the pointer rides without a button held down.
 
 | Place of the pointer | |
 | --- | --- |
 | To the sides of the cross | The angle of the handlebar |
 | Above it | The torque on the pedals, at most 69 N m |
 | Below it | The torque against the pedals. At a stand, a push backward |
+
+A white dot shows where the hand has to be to keep the bicycle up, and the ride is to keep it in the ring. It is ahead of time by what the eye, the hand and the page need. That is taken as 0.4 s at first, and then measured from how late the ring follows the dot. A and D, or their buttons, ask for a bend to the left or the right, and the dot then leads into it. *Balance help* in the panel, or the arrows up and down, set how much of the riding is done for the hand. The browser keeps the setting.
+
+| Balance help | |
+| --- | --- |
+| None | The pointer is the bar and the pedals, as in the table above, and nothing else |
+| 35%, at first | The bar goes a part of the way to the dot by itself. Somebody who follows the dot stays up, and somebody who does not falls |
+| From about 45% | It stays up by itself. The pointer says more and more where to go, and the dot fades until 60% |
+| Full | The pointer only says where to go: a bend to its side, faster above the middle, slower below it down to a stand, and in the middle straight on at the same pace. It does not lean farther than it can hold |
 
 In the middle the bar is straight and the feet are idle. On a touch screen the ring moves by as much as the finger does, and stays where it is when the finger is lifted. Space, or the button in the panel, presses the brake lever. Shift and the arrow keys look around.
 
@@ -45,10 +58,12 @@ Nothing keeps the bicycle upright but the rider. Lean and steer follow the equat
 * **Braking.** The legs hold back with 50 N at a walk, and with less the faster they go round, until nothing is left at 125 turns. The spoon gives 80 N. Together that holds the machine on a 13 % street at a walking pace. On such a street it runs away once it is fast, and the spoon alone cannot hold it on more than about 12 %.
 * **Tyres.** They hold 0.39 of the weight, for bend and brake together. If a bend needs more, they slide and hold less still, and the machine goes down unless the bar comes back in time.
 * **Flight.** Each wheel has its own height and speed upward. If the street falls away faster than the wheel can fall, it leaves the ground. In the air it neither drives, brakes nor steers, and a lean goes on as it began. A landing at more than 3 m/s ends in a fall, which is a drop of about half a metre.
+* **The dot.** `guide.js` turns the bar into the side to which the machine leans, by 1.9 times what holds that lean and more while it still falls. For the dot it first rides the bicycle on in thought, over the time until the hand will be there, with the hand on the dots that it has been shown and has not reached yet. Without that forecast a person could not follow: a simulated hand that is 0.45 s late keeps up with it, and without it falls every time. How late the hand is comes from the time shift at which ring and dot are most alike over the last seconds, between 0.15 and 0.8 s.
+* **The help.** Bar, pedals and brake are a mixture, by the setting, of what the hand does and of what somebody would do who knows how to ride and where the hand wants to go. For the bar that needs care: turned to the left, it tips the machine to the right. So the bend that is wanted is the one in which the bar comes to rest at the angle of the hand. In the bend the hand and the help then agree, and to the left is to the left at every setting at which it stays up by itself. The less help, the farther one can lean, and fall.
 * **Edges.** A rise of up to 16 cm costs speed. A higher one stops the wheel, and at a good pace also the rider.
 
 A fall costs a few seconds and nothing else.
 
 ## Code
 
-`src/telegraph/telegraphPlan.js` has the places, the dates and the pay, `addresses.js` the people, `round.js` the way of a telegram through the inventory, `barGrip.js` the hand on the screen, `bicycleModel.js` the machine and `bicycleSound.js` its sounds. `messenger.js` is the place itself. `node test/check-telegraph.mjs` tries the forces and the balance, looks for a way on foot to every door, and carries one telegram to Frye's Opera House, down Cherry Street with a rider who sees everything a fifth of a second late (`test/kit/cyclist.mjs`).
+`src/telegraph/telegraphPlan.js` has the places, the dates and the pay, `addresses.js` the people, `round.js` the way of a telegram through the inventory, `barGrip.js` the hand on the screen, `guide.js` the balance and its dot, `bicycleModel.js` the machine and `bicycleSound.js` its sounds. `messenger.js` is the place itself. `node test/check-telegraph.mjs` tries the forces and the balance, looks for a way on foot to every door, and carries one telegram to Frye's Opera House, down Cherry Street with a rider who sees everything a fifth of a second late (`test/kit/cyclist.mjs`).
