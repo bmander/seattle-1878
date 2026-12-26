@@ -21,6 +21,7 @@
 <div class="whereabouts"><svg id="compass" viewBox="-29 -29 58 58" role="img"></svg><div><h1>University Hill</h1><p id="corner"></p></div></div><div id="weather" role="img" hidden><svg viewBox="0 0 24 24" aria-hidden="true"></svg><b></b></div><button id="walkZoom" hidden title="Reset zoom (0)" aria-label="Reset walking zoom"></button></header>
 <nav>
 <button id="spotPhotos" aria-haspopup="dialog" aria-controls="spotList" aria-label="Photos of this spot" title="Photos of this spot" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg><span>Photos of this spot</span></button>
+<button id="allPhotos" title="All photographs" aria-label="All photographs" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H21V16H7z M3 7V20H17 M7 13L11 9 14 12 16 10 21 14"/></svg><span>All photographs</span></button>
 <button id="map" title="Map (M)" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M2 5L9 2 16 5 22 2V19L16 22 9 19 2 22Z M9 2V19 M16 5V22"/></svg><span>Map</span></button>
 <a id="streetView" href="https://www.google.com/maps/" target="_blank" rel="noopener" title="This view today, in Google Street View" aria-label="This view today, in Google Street View"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><path d="M8 17V13a4 4 0 0 1 8 0V17H14.5V21H9.5V17Z"/></svg></a>
 <button id="settingsButton" title="Settings" aria-label="Settings" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7H13 M19 7H21 M3 17H5 M11 17H21"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
@@ -84,7 +85,7 @@
 <p id="picnote"></p><a id="roofStudy" hidden href="survey/main-roofs.html" target="_blank" rel="noopener">Compare rooflines and Sanborn plans →</a><a id="beaconStudy" hidden href="survey/mill-study.html" target="_blank" rel="noopener">Check the Beacon Hill views →</a>
 <p class="scaleNote">Control errors use a 900 px image width. Zoom and drag to compare details.</p><div id="coords"></div><div id="lens"></div>
 <a id="station" target="_blank" rel="noopener">Open Viewfinder station</a>
-<h3>All photographs</h3><div id="shots"></div></aside></section>
+<h3 id="shotsTitle">All photographs</h3><div id="shots"></div></aside></section>
 <dialog id="spotList" aria-labelledby="spotTitle" aria-describedby="spotSummary">
 <button class="close" aria-label="Close photos of this spot">×</button>
 <div class="eyebrow" id="spotPlace"></div>

@@ -902,7 +902,8 @@ async function init() {
     },
   );
   const surfaces = ["house","college","land"].map(name=>viewer.scene.getObjectByName(name));
-  const spot = spotList(photos, () => towns().concat(surfaces).map(mesh=>mesh.geometry), () => burnt.ask(), () => {
+  // Hold still before a photograph, with the address of the view to come back to.
+  const halt = () => {
     if (flight || pose.photo) return null;
     keys.clear();
     input.reset();
@@ -910,8 +911,11 @@ async function init() {
     queueView();
     writeView();
     return pose;
-  }, match => comparison.open(match.index, null, true, match));
+  };
+  const spot = spotList(photos, () => towns().concat(surfaces).map(mesh=>mesh.geometry), () => burnt.ask(), halt, match => comparison.open(match.index, null, true, match));
   $("spotReturn").onclick = () => spot.show(pose.photo);
+  $("allPhotos").onclick = () => halt() && comparison.browse(pose);
+  $("allPhotos").disabled = false;
   stand(landmarks[+params.get("stop") - 1] ?? landmarks[0]);
   if (opening?.street) {
     when.set(START);

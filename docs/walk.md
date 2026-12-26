@@ -105,6 +105,10 @@ The pin button at the top of the walk checks all 105 calibrated frames, includin
 
 Results are grouped by estimated sightline, then sorted by image pixels per metre at your depth. The test uses the current town and campus geometry up to eye level. It omits streamed details and foliage cards. A building in the reconstruction may have been absent at the time of the exposure, so possible obstructions remain selectable. No full scan loads until you select a photograph.
 
+## All photographs
+
+The button beside it opens the photograph taken nearest to where you stand, with **Details** at the list of all photographs. Choose a letter to go to another one, or click a building in the picture to read about it. **Walk** or Escape returns to your saved view.
+
 ## Inspect a building on the walk
 
 [University](http://127.0.0.1:3000/?stop=1&site=S370) · [Schoolhouse](http://127.0.0.1:3000/?stop=3&site=S000) · [Brown Church](http://127.0.0.1:3000/?stop=4&site=S001) · [Plymouth Church](http://127.0.0.1:3000/?place=plymouth&site=S002)
