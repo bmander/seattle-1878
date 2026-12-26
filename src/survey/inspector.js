@@ -1,6 +1,7 @@
 import { Vector3 } from "three";
 import { sites } from "./fitGeometry.js";
 import { evidence } from "./buildings.js";
+import { metres } from "../maths.js";
 import { sourceName } from "./sources.js";
 import { chapter, el, researchPanel, sourceLink, dates } from "./researchPanel.js";
 import { pathOf } from "./silhouette.js";
@@ -83,8 +84,6 @@ export function sightThumb(photo, outline) {
   frame.append(svg);
   return thumb;
 }
-
-export const metres = (far) => far < 30 ? Math.round(far) + " m" : far < 1000 ? 5 * Math.round(far / 5) + " m" : (far / 1000).toFixed(1) + " km";
 
 // `goTo(year, site)` takes the walk to a date, `actions.go(site)` before the building,
 // `actions.map(site)` shows it on the map, `actions.model(on)` in place of its photograph, and

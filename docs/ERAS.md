@@ -161,19 +161,19 @@ height for each point of the line. Without it the thing lies on the ground. A ya
 filled to its `level`, and its `bank` says how many metres its slopes run for each metre of height. A street with a
 `level` is only filled, and goes over ground that stands above it. With a `bank` it is cut to its level too, and earth slopes up from its
 edges to the old ground. `lots`, two depths in metres, left and right of the line, are cut with it for the houses. The old ground is there until the `start` of the street. A fence has a `style`, pickets,
-boards, low boards or rails. A board fence is measured: `level` or `height` is its top, `foot` the gap below the boards, and its rails are to the
+low pickets, boards, low boards or rails. A board fence is measured: `level` or `height` is its top, `foot` the gap below the boards, and its rails are to the
 left of the line. It can have a `ledge`, a `base`, `posts` and a grey `paint` (see the README of `data/later/ground`). A yard with `spots`, a list of [x, y, z], has a smooth surface through them instead of a
 level, and returns to the old ground over the last `fade` metres inside its outline. With `walled` it keeps its heights up to the outline, where a `wall` holds it, which has a record of its own. It is drawn in steps of 2.5 m, or of its own `step`. With `felled` a level yard also takes the trees
 and stumps inside its outline. A `growth` has a
 `style`, tree or shrub, and `plants`, a list of [x, y, height]. A street with `trestle` is open
-underneath and gets a rail, all of it or, with two numbers, from where to where in metres along its line. One with `rail`, from where to where in metres along its line, has two rails on posts there, along each edge that stands half a metre or more above the lots. A deck with `stairs` is one flight between its two levels. `unpaved`, from where to where in metres along the line, is a stretch of earth in a planked street, between two points of the line. A `wall` has its top at `level`, or `height` metres above the ground beside it, and is `width` thick. With `surface` stone it has two faces and a coping, and `posts` are places of square piers, in metres along its line. A `pole line` with `high` has a pole at each point of its line, as high as its number says.
+underneath and gets a rail, all of it or, with two numbers, from where to where in metres along its line. One with `crossings` false has no planks from its walks over the streets that it meets. One with `rail`, from where to where in metres along its line, has two rails on posts there, along each edge that stands half a metre or more above the lots. A deck with `stairs` is one flight between its two levels. `unpaved`, from where to where in metres along the line, is a stretch of earth in a planked street, between two points of the line. A `wall` has its top at `level`, or `height` metres above the ground beside it, and is `width` thick. With `surface` stone it has two faces and a coping, and `posts` are places of square piers, in metres along its line. A `pole line` with `high` has a pole at each point of its line, as high as its number says.
 
 What grew and stood in the yards is in `data/later/ground/yards.json` and in files beside it named `yards-<part>.json`:
 
     {"id": "G-spring-615", "kind": "plants", "sort": "tree", "at": [[x, y, height], [x, y, height, width], …], "built": […], "gone": […], "why": …, "sources": […]}
     {"id": "O-madison-spring", "kind": "bare", "outline": [x, y, …], "start": 1884.5, "built": […], "gone": […], "why": …, "sources": […]}
 
-A `sort` is tree (round, as a fruit tree), shrub, fir, snag (a dead trunk) or stump. Heights are those of the picture.
+A `sort` is tree (round, as a fruit tree), street (a round crown on a bare stem), shrub, fir, snag (a dead trunk) or stump. Heights are those of the picture.
 `bare` is for ground that a photograph shows well enough to say what grew on it. From its `start` the trees of
 1878 are gone there, and the rule that plants and fences the yards of later houses leaves it alone. Give what the
 picture shows as plants and fences.

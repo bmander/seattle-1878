@@ -151,7 +151,7 @@ for (const record of records) if (record.stairs) {
   if (!sample) assert.equal(fences.length, wanted.reduce((n, r) => n + r.line.length - 1, 0), "Every fence is packed");
   assert(!records.some((r) => ["fence", "plants", "bare"].includes(r.kind)), "Fences and plants stay out of the plan");
   // Every sort of plant and fence can be drawn, also those that no record uses yet.
-  const each = [...squares(plan, { yards: [4, 5, 6, 7, 10, 11, 12, 13, 14].map((kind) => [kind, 100, 100, kind < 10 ? 110 : 9, kind < 10 ? 100 : 0, 1880, 1890]) }).values()].find((s) => s.yards.length);
+  const each = [...squares(plan, { yards: [4, 5, 6, 7, 8, 10, 11, 12, 13, 14].map((kind) => [kind, 100, 100, kind < 10 ? 110 : 9, kind < 10 ? 100 : 0, 1880, 1890]) }).values()].find((s) => s.yards.length);
   const { leaves, posts } = build(each, plan);
   assert(leaves.count >= 4 && posts.mid.count + posts.near.count > 5, "Plants of every sort");
   for (const [, x, y, a, b, start] of fences) for (const [u, v] of [[x, y], [(x + a) / 2, (y + b) / 2], [a, b]]) {

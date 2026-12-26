@@ -21,6 +21,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 
 - [Gardens and houses between campus and the bay](campus-gardens.md)
 - [The campus cottage in AB](campus-cottage.md)
+- [The home of Dexter Horton, about 1888](horton-home.md)
 - [Union Street north of the university](union-street.md)
 - [The Denny residence near Union](denny-residence.md)
 - [The beach below Front Street](beach-below-front.md)
