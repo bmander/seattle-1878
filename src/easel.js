@@ -12,8 +12,14 @@ export function easel(canvas, lowPower) {
   const gl = renderer.getContext(), gpu = gl.getExtension("WEBGL_debug_renderer_info");
   const software = !!gpu && /swiftshader|llvmpipe/i.test(gl.getParameter(gpu.UNMASKED_RENDERER_WEBGL));
   const parallel = gl.getExtension("KHR_parallel_shader_compile"), camera = new T.PerspectiveCamera();
-  const target = new T.WebGLRenderTarget(1, 1, { samples: software ? 0 : Math.min(4, renderer.capabilities.maxSamples) });
-  target.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType);
+  const surface = () => {
+    const made = new T.WebGLRenderTarget(1, 1, { samples: software ? 0 : Math.min(4, renderer.capabilities.maxSamples) });
+    made.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType);
+    return made;
+  };
+  // The one of the walk changes its size, and a shader that reads its depths before the next
+  // picture is on it would leave it broken. So what is drawn ahead goes on one like it.
+  const target = surface(), trial = surface();
 
   // An answer that roads.js needs, and that would wait for all the rest if it came later.
   renderer.capabilities.getMaxAnisotropy();
@@ -30,7 +36,7 @@ export function easel(canvas, lowPower) {
   const passed = (sign) => !sign || gl.isContextLost() || gl.getSyncParameter(sign, gl.SYNC_STATUS) === gl.SIGNALED;
   // One mesh of each material and each kind of corners will do. What nobody sees yet can wait:
   // its programs are made once rest() has been called, and it draws nothing ahead.
-  function send(meshes, { surface = target, wait = false } = {}) {
+  function send(meshes, { surface = trial, wait = false } = {}) {
     if (wait && !resting) return void idle.push([meshes, surface]);
     const world = new T.Scene();
     world.matrixWorldAutoUpdate = false;
@@ -92,7 +98,7 @@ export function easel(canvas, lowPower) {
   // Whether the card has done all of it, as far as the browser can tell. A picture before that
   // waits for the card, and the whole page with it.
   return {
-    renderer, software, target, send, ready: () => !batches.length,
+    renderer, software, target, trial, send, ready: () => !batches.length,
     rest() {
       resting = true;
       for (const [meshes, surface] of idle.splice(0)) send(meshes, { surface, wait: true });

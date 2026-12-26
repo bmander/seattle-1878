@@ -330,7 +330,7 @@ function nearWood(stock, stand, material, scene) {
 
 // What the town is painted with. Its pictures and tables come later.
 export function paint(canvas) {
-  const scene = new T.Scene(), { renderer, software, target, send, ready, rest } = easel(canvas, off("chip")), field = streetField();
+  const scene = new T.Scene(), { renderer, software, target, trial, send, ready, rest } = easel(canvas, off("chip")), field = streetField();
   const material = new T.ShaderMaterial({
     vertexShader: vertex,
     fragmentShader: fragment,
@@ -381,7 +381,7 @@ export function paint(canvas) {
   // The corners of the town, for its programs.
   const corners = batch(new Float32Array(9), new Uint8Array(12), new Uint32Array(3), material, new Uint16Array(3));
   send([corners, ...depths ? [new T.Mesh(corners.geometry, depths.look)] : []]);
-  send(pass.children, { surface: null });
+  send([whole({ ...uniforms, capture: { value: trial.texture }, sceneDepth: { value: trial.depthTexture } }, finish)], { surface: null });
   return { renderer, software, target, send, ready, rest, scene, material, depths, pass, uniforms };
 }
 // A pass over the whole picture.
