@@ -665,6 +665,8 @@ async function arrive() {
   spare.share = viewer.software ? 40 : undefined;
   document.querySelector("main").classList.remove("building");
   entry?.done();
+  // Some hundredths of a second at once, which no picture has while the town is being built.
+  sounds.start();
 }
 // The town with all its parts, ready for the scene.
 function* wholeTown(base, gone) {
@@ -940,7 +942,6 @@ async function init() {
   };
   new ResizeObserver(resize).observe(canvas);
   canvas.addEventListener("webglcontextrestored", resize);
-  sounds.start();
   $("loading").hidden = true;
   if (params.has("debug")) {
     watch = stopwatch(viewer);
