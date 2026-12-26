@@ -101,7 +101,9 @@ export function unpack(b, mat) {
 // The town of the base, ready to be drawn: whole, or without what is gone by REBUILT. set() lets
 // it follow the date and the phase of the mill.
 export function* townOf(late, gone, info, mat) {
-  const [head, group] = yield* meshesOf(late, mat);
+  // The date moves corners about. Who has read the file already may need it once more, for the
+  // whole town, and joined() makes new ones.
+  const [head, group] = yield* meshesOf(gone || !late.parts ? late : structuredClone(late), mat);
   if (gone) {
     yield;
     const [rest, others] = yield* meshesOf(gone, mat);
