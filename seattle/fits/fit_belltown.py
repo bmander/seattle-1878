@@ -2,35 +2,46 @@
 
     python3 -m seattle.fits.fit_belltown            cameras, houses and errors
     python3 -m seattle.fits.fit_belltown check      each house left out in turn, and a mirrored control
+    python3 -m seattle.fits.fit_belltown sun        the sun of 5227 from the shadows of the eaves
+    python3 -m seattle.fits.fit_belltown --write    puts the camera of BE, our 5227, into the captions
 
-5227   C. E. Watkins, 1882, north-west from the knoll at Lenora. Pixels of the
-       1400 x 920 copy at pauldorpat.com, "Rowe's Row at 1st and Bell".
+5227   C. E. Watkins, 1882, north-west from the knoll at Lenora. Photograph BE of our set.
+       Pixels of the 1400 x 920 copy at pauldorpat.com, "Rowe's Row at 1st and Bell".
 5226   C. E. Watkins, 1882, north from the brow of Denny Hill. Pixels of the left
        half, 768 x 412, of digitalcollections.lib.washington.edu/digital/collection/curtis/id/1160
 shore  Belltown and Denny Hill from the water, about 1881. Pixels of the whole picture,
        769 x 349, of digitalcollections.lib.washington.edu/digital/collection/hester/id/121
 
+The large white building in 5227 is the Odd Fellows' hall of the map of 1884, on Front south of
+Battery. An earlier fit took it for a hall on the ground of Bell's hotel, 18 m farther north, and
+came out a third worse. The two storey house at the right edge is that at Second and Blanchard on
+the map of 1888. Its boards are 7.06 px high there. That is 20 cm at its place, and would be 31 cm
+at the next house north, which the map of 1884 has.
+
 The start of each house is its outline on the insurance maps of 1884 and 1888,
 or its place in the photographs of our set. The far shore and the foot of the
 Magnolia bluff level the two views of 1882. The low shore north of Vine levels
-the third. The hall at Battery and the cottage at Virginia are later than 1878.
+the third. The hall and the cottage at Virginia are later than 1878.
+The feet of three houses on Front hold the heights printed at Blanchard and Bell in 1888.
 The house at Front and Pine, S682 here, is not in the model either: Peterson's
 view of 1878 shows no house there. They serve here only as points.
 """
-from math import cos, radians, sin
+from math import asin, cos, degrees, radians, sin, tan
+import json
 import sys
 
 import numpy as np
 from scipy.optimize import least_squares
 
 from seattle.free_camera import basis, pixels
+from seattle.paths import DATA, ROOT
 
 SIZE = {'5227': (1400, 920), '5226': (768, 412), 'shore': (769, 349)}
 # Expected error of a pick, in pixels.
 LOOSE = {'5227': 2.5, '5226': 1.5, 'shore': .4}
 # East, north, height, azimuth from east, tilt, roll in degrees, focal length in pixels.
 CAMERA = {
-    '5227': [-309.0, 829.9, 7.6, 125.67, -8.6, 1.03, 2085],
+    '5227': [-309.0, 827.0, 7.0, 125.6, -8.4, 1.05, 2140],
     '5226': [-155.3, 555.2, 28.5, 117.48, -5.66, 0.05, 1105],
     'shore': [-757.8, -668.2, -38.9, 78.05, 0.38, -1.31, 1130],
 }
@@ -47,11 +58,13 @@ HOUSES = {
     'S677': ('E', [-330.0, 539.6, 9.0, 6.7, -11.0, 4.2, 3.2, 16.3], [2.5, 0.8, 2.0, 0.8]),
     'S682': ('E', [-323.8, 460.9, 8.5, 6.2, -15.0, 6.1, 2.48, 0.0], [2.5, 0.8, 2.5, 0.8]),
     'S664': ('N', [-348.0, 786.3, 7.5, 9.5, -1.5, 6.1, 3.0, 16.3], [2.0, 0.8, 2.5, 0.8]),
-    'S654': ('N', [-397.0, 906.4, 4.2, 6.2, -21.02, 4.0, 1.68, 16.3], [1.2, 0.8, 1.5, 0.8]),
-    'S653': ('N', [-402.1, 921.8, 3.7, 6.5, -21.62, 4.0, 1.48, 16.3], [1.2, 0.8, 1.5, 0.8]),
-    'S651': ('E', [-404.9, 940.5, 7.2, 6.0, -22.18, 4.0, 2.4, 16.3], [1.2, 0.8, 1.5, 0.8]),
-    'S633': ('E', [-467.5, 1014.0, 7.6, 5.6, -25.99, 4.0, 2.24, 16.3], [1.2, 0.8, 1.5, 0.8]),
-    'hall': ('E', [-452.7, 1115.2, 25.0, 20.0, -23.89, 6.0, 4.0, 16.3], [1.5, 1.5, 1.5, 0.8]),
+    'S654': ('N', [-398.3, 905.4, 4.2, 7.2, -21.0, 3.8, 2.2, 16.3], [1.0, 0.8, 0.7, 0.8]),
+    'S653': ('N', [-402.3, 920.6, 4.3, 6.0, -21.4, 3.5, 2.1, 16.3], [1.0, 0.8, 1.5, 0.8]),
+    'S651': ('E', [-404.8, 940.0, 6.9, 6.3, -21.8, 3.7, 3.4, 16.3], [1.0, 0.8, 0.7, 0.8]),
+    'S633': ('E', [-467.5, 1012.3, 7.4, 5.6, -24.2, 4.4, 2.6, 16.3], [1.0, 0.8, 1.0, 0.8]),
+    'hall': ('E', [-452.6, 1096.3, 18.0, 8.6, -21.0, 7.5, 3.0, 16.3], [1.5, 2.0, 3.0, 1.0]),
+    'corner': ('E', [-325.6, 887.7, 6.2, 8.3, -9.0, 6.2, 2.8, 16.3], [3.0, 0.8, 4.0, 1.0]),
+    'stable': ('N', [-368.1, 922.0, 3.3, 4.1, -17.0, 4.0, 2.2, 16.3], [2.5, 0.8, 4.0, 1.0]),
     'S628': ('E', [-444.7, 1062.9, 9.0, 8.0, -24.57, 4.0, 3.2, 16.3], [1.2, 1.5, 1.5, 0.8]),
     'S629': ('E', [-572.5, 1144.0, 8.0, 6.9, -32.01, 4.0, 2.76, 16.3], [1.2, 0.8, 1.5, 0.8]),
     'cottage': ('E', [-231.0, 688.4, 9.0, 8.0, -0.88, 2.9, 3.2, 16.3], [3.0, 0.8, 2.5, 0.8]),
@@ -74,7 +87,9 @@ PICKS = {
         'S653': {'Sr': (325, 521), 'Nr': (380, 503), 'SWe': (293, 556), 'SEe': (366, 560), 'SEb': (367, 612)},
         'S651': {'Wr': (475, 458), 'Er': (585, 465), 'SWe': (458, 517), 'SEe': (565, 523), 'SEb': (562, 572)},
         'S633': {'Wr': (482, 362), 'Er': (546, 364), 'SWe': (472, 388), 'SEe': (538, 391), 'SWb': (473, 424), 'SEb': (536, 427)},
-        'hall': {'Wr': (955, 261), 'Er': (1071, 263), 'SWe': (946, 283), 'SEe': (1066, 292), 'SEb': (1065, 345)},
+        'hall': {'Wr': (955, 261), 'Er': (1071, 264.5), 'SWe': (946, 284), 'SEe': (1064, 292), 'SEb': (1062, 345)},
+        'corner': {'Wr': (1224, 337), 'SWe': (1210, 449)},
+        'stable': {'Sr': (895, 468), 'Nr': (925, 452), 'SWe': (851, 499), 'SEe': (940, 510), 'SWb': (853, 572)},
         'S628': {'Wr': (878, 319), 'Er': (955, 322), 'SWe': (870, 346), 'SEe': (948, 351)},
         'S629': {'Wr': (525, 296), 'Er': (573, 299), 'SWe': (517, 324), 'SEe': (563, 327)},
         'S610': {'Sr': (359, 332), 'SWe': (348, 341), 'SEe': (372, 341), 'SWb': (349, 363), 'SEb': (372, 363)},
@@ -119,6 +134,13 @@ OVER = .35  # eaves
 FAR = {'5227': [((300, 150), -.345, None), ((620, 156), -.33, None), ((925, 162), -.31, None), ((935, 177), -.745, 119.8)],
        '5226': [((40, 104.5), 11500, None), ((200, 105.5), 12500, None), ((338, 117), 4650, 119.8)]}
 LOW_SHORE = [((-814, 1588, -54), 196.7), ((-679, 1055, -54), 196.7), ((-605, 848, -54), 196.8), ((-555, 717, -54), 196.8), ((-534, 628, -54), 195.7)]
+# South walls of 5227 for the sun: from west to east and from foot to eaves, in metres, then the
+# doors and windows to leave out. The first two numbers of a wall count from its middle.
+SOUTH = {'hall': ((-7.8, 7.8), (.6, 7.0), [(-8, -5.6, 0, 3.0)]),
+         'S654': ((-2.0, 1.9), (.3, 5.0), [(-.75, .35, .5, 5.0), (.2, 2.2, 0, 2.3)]),
+         'S651': ((-3.5, 3.4), (.2, 3.0), [(-3.3, .4, 0, 1.6), (.7, 2.1, 0, 2.8)]),
+         'S628': ((-4.5, -2.0), (.2, 4.0), [(-3.4, -2, 0, 3.2)]),
+         'S633': ((-3.4, 3.4), (.4, 3.9), [(.9, 2.3, 1.2, 3.4)])}
 
 
 def project(q, points, size):
@@ -222,5 +244,59 @@ def check():
               'left out, px:', ', '.join('%s %.0f' % a for a in zip(picks, off)), flush=True)
 
 
+def sun():
+    """The eaves and the west rake of each roof shade its south wall. Try suns and overhangs, and
+    count how much of the light and dark of the wall each explains."""
+    import cv2
+    cameras, houses, _, _ = solve(PICKS)
+    grey = cv2.GaussianBlur(cv2.imread(str(ROOT/'public/survey/later/BE.jpg'), 0), (0, 0), .8).astype(float)
+    round_, high = np.arange(70, 90), np.arange(24, 54, 2)  # degrees west of the wall's own direction, and up
+    score = {}
+    for k, (us, zs, holes) in SOUTH.items():
+        x, y, e, n, foot, wall, rise, turn = houses[k]
+        u, z = (a.ravel() for a in np.meshgrid(np.arange(*us, .12), np.arange(*zs, .12)))
+        keep = ~np.any([(u > a) & (u < b) & (z > c) & (z < d) for a, b, c, d in holes], 0)
+        u, z = u[keep], z[keep]
+        at = project(cameras['5227'], np.c_[x+u*cos(turn)+n/2*sin(turn), y+u*sin(turn)-n/2*cos(turn), foot+z], SIZE['5227'])
+        light = cv2.remap(grey, at[:, :1].astype('f4'), at[:, 1:].astype('f4'), cv2.INTER_LINEAR).ravel()
+        eaves = HOUSES[k][0] == 'E'
+        pitch = rise/((n if eaves else e)/2)
+
+        def explained(side, up, over):
+            dark = np.zeros(len(u), bool)
+            for s in np.linspace(over/25, over, 25):
+                a, b = u-s*tan(radians(side)), z+s*tan(radians(up))/cos(radians(side))
+                roof = wall-s*pitch if eaves else wall+rise-abs(a)*pitch
+                dark |= (abs(a) <= e/2+over) & (b >= roof-.1)
+            if min(dark.sum(), (~dark).sum()) < 15:
+                return 0
+            return max(0, -np.corrcoef(light, dark)[0, 1])**2
+        score[k] = np.array([[max(explained(a, h, o) for o in np.arange(.15, .8, .05)) for h in high] for a in round_])
+
+    def best(names):
+        total = sum(score[k]/score[k].max() for k in names)
+        i, j = np.unravel_index(total.argmax(), total.shape)
+        azimuth, up = 131.2+round_[i], high[j]  # the wall looks to 131.2 on the compass
+        phi, a, h = radians(47.614), radians(azimuth), radians(up)
+        declination = asin(sin(phi)*sin(h)+cos(phi)*cos(h)*cos(a))
+        hour = 12+degrees(asin(-sin(a)*cos(h)/cos(declination)))/15
+        return 'azimuth %.0f, up %.0f, declination %+.1f, sun time %.2f' % (azimuth, up, degrees(declination), hour)
+    print('all    ', best(SOUTH))
+    for k in SOUTH:
+        print(f'{k:7}', best([k]), ' the rest', best([a for a in SOUTH if a != k]))
+
+
+def write():
+    from seattle.tools import later_photographs
+    q = solve(PICKS)[0]['5227']
+    file = DATA/'later/captions.json'
+    captions = json.loads(file.read_text())
+    captions['BE']['pose'] = dict(
+        cam=[round(float(a), 3) for a in q[:3]], az=round(float(q[3]-np.pi/2+np.radians(32.5)), 6), tilt=round(float(q[4]), 6),
+        roll=round(float(q[5]), 6), fov=round(float(np.degrees(2*np.arctan2(SIZE['5227'][0]/2, np.exp(q[6])))), 3))
+    file.write_text('{\n'+',\n'.join(f'{json.dumps(k)}: {json.dumps(c, ensure_ascii=False)}' for k, c in captions.items())+'\n}\n')
+    later_photographs.recaption()
+
+
 if __name__ == '__main__':
-    check() if 'check' in sys.argv else main()
+    check() if 'check' in sys.argv else sun() if 'sun' in sys.argv else write() if '--write' in sys.argv else main()
