@@ -8,13 +8,14 @@ import { beam, headlamp } from "./headlamp.js";
 import { light, lightGLSL } from "./daylight.js";
 import { lakeAt, lakes } from "./lakes.js";
 import { KINDS, cardGLSL } from "./season.js";
+import { meanSkyGLSL } from "./meanSky.js";
 import { sunTrail, sunTrailGLSL } from "./sunTrail.js";
 import { outland, rim, stitch, unpackRelief } from "./outland.js";
 // World-space backdrop. The distance pass has its own depth buffer range so
 // a ridge a hundred kilometres away doesn't cost precision on a nearby window.
 import * as T from "three";
 
-const cloud = sunTrailGLSL + lightGLSL + `
+const cloud = sunTrailGLSL + lightGLSL + meanSkyGLSL + `
 uniform sampler2D clouds;
 uniform vec3 skyHigh,skyTop,skyLow,skyGlow,cloudLight,cloudBlush,cloudWhite,haloLight,sunWay,seaLight;
 uniform float cloudPuff;
@@ -58,13 +59,10 @@ vec3 skyAt(vec3 v) {
     col+=haloLight*(.34*pow(near,9.)+.5*pow(near,90.))*(.8+.35*intensity);
     col=eased(col);
   }
-  // Days and nights that run together leave a deep blue.
-  if(exposed){
-    vec3 deep=mix(vec3(.1,.17,.4),vec3(.4,.45,.63),exp(-h*4.2));
-    col=mix(col,deep+.35*(col-.55)*vec3(.9,.9,.8),rush*.72);
-  }
   // Rain and fog lie some hundred metres high, and the more so the lower one looks.
-  return murked(col,320./(h+.03));
+  col=murked(col,320./(h+.03));
+  // Days and nights that run together have one sky, in which the clouds are but faint streaks.
+  return exposed?mix(col,meanAt(v)*(1.+.05*intensity),rush):col;
 }
 `;
 // What stands in the sky at other hours than the evening, for the dome alone. Needs grain.
@@ -85,13 +83,13 @@ vec3 bodies(vec3 col,vec3 v){
   }
   float l=1.-.75*cloudPuff*smoothstep(-.1,.8,dot(col,vec3(.33))-.55),d=length(v-sunWay);
   if(sunWay.y>-.03){
-    col=eased(col+haloLight*exp(-d*38.)*1.1*l);
+    col=eased(col+haloLight*exp(-d*38.)*1.1*l*(1.-rush));
     float through=(1.-deck)*(1.-murky(320./(max(0.,v.y)+.03)));
     col=mix(col,vec3(1.,.985,.93),max(smoothstep(.0105,.0085,d),.8*exp(-d*70.))*(1.-rush)*min(1.,l+.35)*through);
   }
   d=length(v-moonWay)/.0088;
   if(moonFace.x>0.&&d<14.){
-    col+=vec3(.2,.23,.27)*moonFace.x*moonFace.y*exp(-d*.42);
+    col+=vec3(.2,.23,.27)*moonFace.x*moonFace.y*exp(-d*.42)*(1.-rush);
     if(d<1.05){
       // Across the face from the dark side to the lit one, which looks at the sun.
       vec3 to=normalize(sunWay-moonWay*dot(sunWay,moonWay));

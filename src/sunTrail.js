@@ -5,6 +5,7 @@
 import { DataTexture, FloatType, LinearFilter, MathUtils, RedFormat, RepeatWrapping, Vector3 } from "three";
 import { gridBearing } from "./coords.js";
 import { clamp } from "./maths.js";
+import { skies } from "./meanSky.js";
 import { declination, latitude as LAT } from "./sun.js";
 import { YEAR, when } from "./time.js";
 import { cloud } from "./weather.js";
@@ -135,11 +136,13 @@ const uniforms = {
   halo: { value: texture(film.glow, LOW) },
   // How much is left of both since the date stood still.
   fade: { value: 1 },
-  // How far the still evening gives way to days and nights that run together.
+  // How far the still evening gives way to the mean of the days and nights, see meanSky.js.
   rush: { value: 0 },
   // What their light does to the town. The sky takes it out again, see horizon.js.
   daylight: { value: new Vector3(1, 1, 1) },
   exposed: { value: false },
+  // The mean of the skies behind the tracks.
+  ...skies.uniforms,
 };
 const { fade, rush, daylight, exposed } = uniforms;
 function light(value) {
@@ -164,6 +167,7 @@ export const sunTrail = {
       fade.value = 1;
       film.frame(from, days, dt);
       film.spread();
+      skies.step(from, days, dt, !exposed.value);
       uniforms.tracks.value.needsUpdate = uniforms.halo.value.needsUpdate = exposed.value = true;
       held = holds(gone, dt);
     } else {

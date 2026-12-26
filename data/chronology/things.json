@@ -55,5 +55,7 @@
 "yard@-197,499": {"name": "Yard plant", "start": 1876, "end": 1883.35, "why": "It grew where the later walk of Second Street and the board fence beside it came. The day is a guess."},
 "yard@-197,493": {"name": "Yard plant", "start": 1876, "end": 1883.35, "why": "It grew where the later walk of Second Street and the board fence beside it came. The day is a guess."},
 "fence@-253,-515": {"name": "Fence on Cherry Street", "end": 1879.83, "why": "It stood where the shops west of Second and Cherry came, which the map of 1884 shows. The day is that of the first of them, a guess."},
-"fence@-232,-521": {"name": "Fence on Second Street", "end": 1879.83, "why": "It stood on the ground of the house at Second and Cherry, which the map of 1884 shows. The day is a guess."}
+"fence@-232,-521": {"name": "Fence on Second Street", "end": 1879.83, "why": "It stood on the ground of the house at Second and Cherry, which the map of 1884 shows. The day is a guess."},
+"tree@-206,-298": {"name": "Street tree", "end": 1880.8, "why": "It grew where the bank and the wall of the Stetson and Post Block came. EF and EG show no tree there. The day is that of the first building work, a guess."},
+"yard@-206,-298": {"name": "Yard plant", "end": 1880.8, "why": "It grew where the bank and the wall of the Stetson and Post Block came. EF and EG show no plant like it there. The day is that of the first building work, a guess."}
 }

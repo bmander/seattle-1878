@@ -33,7 +33,7 @@ Click a building to read when it was built and when it went, with the reason and
 * `later_years.py` draws one year for each building of the later town that has only bounds, and lets a building of 1878 with a guessed end go when its successor comes. Run it after a change to `data/chronology/` or `data/later/records/`, and `chronology.py` after it. `python3 -m seattle.later_years check` lists buildings that still share their ground in the same years.
 * `owners.py` gives each corner of the baked mesh the building or thing that it belongs to. This is part of `python3 -m seattle.town`. The graphics card then leaves out whatever does not stand at the date.
 * `src/time.js` holds the date, `src/lives.js` the lives and `src/timeline.js` the line. `node test/check-time.mjs` tests them.
-* `src/sunTrail.js` holds the sun of the days that go by. `node test/check-sun.mjs` tests it.
+* `src/sunTrail.js` holds the sun of the days that go by and `src/meanSky.js` the sky behind it. `node test/check-sun.mjs` tests both.
 
 Streets, grades, wharves and tracks change with the date as well. When a house comes up where you stand, you are set down beside it, and on your old spot when it is free again. The date moves without changing the light: an evening stays an evening, and only the clock differs with the season. The engines of 1878 and the sounds of that evening are there from the middle of 1877 to the middle of 1879.
 
@@ -86,6 +86,8 @@ The rain makes no sound, there is no wind, and the bay does not grow rough. With
 The date follows the knob. It gathers speed, runs and brakes, and the gold line ends where it is. In the meantime the sky shows the sun as a camera with its shutter open would record it, like the pinhole cameras that are left out for half a year. Every frame adds the tracks of the days since the last one. Near both ends of a trip these are single arcs. Further on they lie side by side as a band, which moves between the low track of December and the high one of June. The last sun sets as the date arrives, and the still evening comes back.
 
 The tracks stand where the sun was, for the latitude of Seattle and the day of the year. A break in a line is a cloud, by the weather given above.
+
+The sky behind the tracks has the mean colour of all the skies that go by. Night, dawn, noon and dusk count for as long as they last at that time of the year, and each hour has the clouds and the rain of the weather above. The mean is taken of the light and not of the numbers of the screen, as the eye does it with pictures that follow each other too fast. So a summer comes out bright and rather blue and a December dim and grey. The faster the years pass, the longer the time in the mean: at least one day, so that day and night never flash, then the days of about a fifth of a second, and at full speed several years. The moon and the stars are left out. The town keeps the light that it had.
 
 A band that swings across the sky several times a second would flash, and that can bring on a seizure. Above about one and a half years a second the sky shows the whole year up to the date at once. The band then stands still, and only the gaps in it change from frame to frame, with the weather of the years that go by. `check-sun.mjs` counts the flashes at every pace and allows three a second. The hours have the same limit: the faster they go, the more their light runs together, and `check-hours.mjs` counts it. With reduced motion set in the system the date changes at once and the sky stays as it is.
 
