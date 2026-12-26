@@ -162,9 +162,6 @@
   background: #fff;
   box-shadow: 0 0 0 2px #17202a99;
 }
-#barGrip b[hidden] {
-  display: none;
-}
 #barGrip[data-on="true"] i {
   background: #ffffff40;
   border-color: #fff;

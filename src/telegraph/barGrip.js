@@ -32,11 +32,11 @@ export function barGrip({ canvas, go, stir }) {
   }
   // It goes up and down with the ring, since only the bar has to do with the balance.
   function point() {
-    const seen = phase === "live" && goal !== null, far = innerWidth / 2 - 16, to = seen ? clamp(Math.round(-10 * reach(goal)) / 10, -far, far) : 0;
-    dot.hidden = !seen;
-    cross.dataset.on = seen && abs(to - x) < NEAR;
+    const far = innerWidth / 2 - 16, to = clamp(-reach(goal ?? 0), -far, far);
+    dot.hidden = phase !== "live" || goal === null;
+    cross.dataset.on = !dot.hidden && abs(to - x) < NEAR;
     dot.style.opacity = clear;
-    if (seen) dot.style.transform = `translate(${to}px, ${y}px)`;
+    dot.style.transform = `translate(${to.toFixed(1)}px, ${y}px)`;
   }
   function to(e) { const [u, v] = middle(); x = e.clientX - u; y = e.clientY - v; show(); }
   function set(next) { x = y = 0; finger = null; show(next); }

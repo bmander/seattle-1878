@@ -90,7 +90,10 @@ export class Bicycle {
     for (const [w, z] of [[this.rear, rear], [this.front, front]]) Object.assign(w, wheel(), { z, under: z });
   }
   // Pushes off from the street. Uphill that gives less, and who holds back wants none of it.
-  begin(push, slope) { this.kick = KICK * clamp(1 - 4 * slope) * clamp(1 + push); }
+  begin(push, slope) {
+    this.kick = KICK * clamp(1 - 4 * slope) * clamp(1 + push);
+    this.stride = this.pivot = 0; // or a turn on the spot would go on at the next stop
+  }
   // The rider has jumped off to one side, 1 for the left, and it goes on without him.
   abandon(side) {
     this.load = alone;

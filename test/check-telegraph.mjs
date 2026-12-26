@@ -17,7 +17,7 @@ import { COUNTER, early, FROM, PAY, RACK, stands, UNTIL } from "../src/telegraph
 import { when } from "../src/time.js";
 import { check, finish, log, near } from "./kit/check.mjs";
 import { Guide, needed } from "../src/telegraph/guide.js";
-import { cyclist, pixels } from "./kit/cyclist.mjs";
+import { cyclist } from "./kit/cyclist.mjs";
 import { laterTown } from "./kit/later.mjs";
 
 const drawer = (kept = {}) => ({ kept, getItem: (k) => kept[k] ?? null, setItem(k, v) { kept[k] = v; } });
@@ -180,6 +180,10 @@ await check("it has to be ridden", () => {
     for (let t = 0; t < 1; t += 1 / 60) left.b.step(1 / 60, { stands: true });
     assert(left.b.v === 0 && left.b.pivot === 0 && Math.abs(left.b.steer) < 0.05, "And it stands again");
   }
+  const turned = walked({ turn: 1 }, 0.3).b;
+  assert(turned.pivot > 0);
+  turned.begin(0, 0);
+  assert.equal(turned.pivot, 0, "The ride does not begin with a turn on the spot");
   // Then a push brings it to a pace at which the feet are up, and less of one up a hill.
   const begun = (slope, push = 0) => { const b = start(0); b.begin(push, slope); for (let t = 0; t < 0.5; t += 1 / 60) b.step(1 / 60, { slope, push, bar: 0 }); return b; };
   assert(begun(0).v > 1.6 && !begun(0).foot && begun(0.1).v < 1.2 && begun(0.1).foot && begun(0, -1).v <= 0);
@@ -287,10 +291,9 @@ function pointer() {
   };
 }
 await check("a hand on the screen", () => {
-  for (const a of [-0.8, -0.1, 0, 0.004, 0.3, 0.9]) near(angle(pixels(a)), a, 1e-9, "There and back");
+  for (const a of [-0.8, -0.1, 0, 0.004, 0.3, 0.9]) near(angle(reach(a)), a, 1e-9, "There and back");
   assert(angle(100) > 0.15 && angle(100) < 0.25 && angle(1) < 0.002);
   assert.deepEqual([effort(0), effort(7), effort(150), effort(-400)], [0, 0, 1, -1]);
-  for (const a of [-0.9, -0.1, 0, 0.02, 0.6]) near(angle(reach(a)), a, 1e-9, "The dot is where the hand would be");
   near(effort(79), 0.5, 1e-9, "Half way up is half the torque");
   let begun = 0;
   const p = pointer(), grip = barGrip({ canvas: p.canvas, go: () => begun++, stir() {} }), phase = () => nodes.barGrip.dataset.phase;

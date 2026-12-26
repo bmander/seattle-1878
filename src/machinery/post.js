@@ -10,9 +10,10 @@ export const elsewhere = (e, pose) => !!(pose.photo || e.metaKey || e.altKey || 
 
 // What a key does at the controls. held gets those that work for as long as they are down, and
 // caught holds the ones that have to be pressed afresh, see push below. find(key) gives the
-// control that it belongs to. dial(control, way, again) turns a dial, one way with its first
-// key. press(key) sees to what is no control, and tells whether it did. The keys in free go
-// on to the walk. The answer tells whether the key is dealt with.
+// control that it belongs to, and only without one W, A, S and D are for steps.
+// dial(control, way, again) turns a dial, one way with its first key. press(key) sees to what
+// is no control, and tells whether it did. The keys in free go on to the walk. The answer
+// tells whether the key is dealt with.
 export function keyboard({ pose, held, caught, find, work, stir, dial, press, free }) {
   return (e, down) => {
     const k = e.key.toLowerCase(), c = find(k);
@@ -30,7 +31,7 @@ export function keyboard({ pose, held, caught, find, work, stir, dial, press, fr
       e.preventDefault();
       if (e.target instanceof HTMLElement && e.target.closest("#cab")) e.target.blur();
     }
-    if (steps.includes(k) || c?.kind === "slide") { held.add(k); stir(); return true; }
+    if (steps.includes(k) && !c || c?.kind === "slide") { held.add(k); stir(); return true; }
     if (c?.kind === "dial") { dial(c, code(c.keys[0]) === k ? 1 : -1, e.repeat); return true; }
     if (e.repeat) return true;
     if (c) { work(c.id, true); return true; }

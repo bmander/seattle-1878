@@ -1,5 +1,5 @@
 import { clamp } from "../maths.js";
-import { BASE, FAR, keeps } from "./bicycle.js";
+import { BASE, Bicycle, FAR, keeps } from "./bicycle.js";
 // Somebody who knows how to ride, and tells it to whoever has the bar. The mark on the screen
 // shows where the hand has to be so that the bicycle stays up, and the same knowledge can help
 // the hand along. It turns the bar into the side to which the machine leans, by more than that lean
@@ -18,7 +18,9 @@ const { exp, max, min, round, sqrt } = Math;
 const LEANS = 0.2; // radians into a bend that somebody asks for, from a trot on
 const EASE = 0.35; // seconds in which one goes over into it, so that a hand can follow
 const FIRM = 1.9, CALM = 0.9; // the bar for a lean, as a share of what holds it, and for a second of falling
-const MORE = 1.6, USUAL = 0.35; // and how much firmer it gets with more help than usual
+// With this much help whoever follows the mark stays up, even late and shaky, and whoever does not falls.
+export const USUAL = 0.35;
+const MORE = 1.6; // and how much firmer the bar gets with more help than that
 const GONE = 0.6; // the help with which the mark is no longer needed
 const PACE = 3, TOP = 7, GAINS = 1.2, LOSES = 2, AHEAD = 0.8; // m/s after the start and at most, m/s² up and down, and how far the pace that is wanted may be from the true one
 const STEP = 0.004;
@@ -34,24 +36,31 @@ const within = (hand, help, v) => clamp(hand, -holding(v) * limit(help), holding
 // The lean that is wanted: from the keys, and by the hand as far as it has a say in it. That is all
 // from where the machine stays up by itself, and little below, where the hand has to balance it.
 function wish(hand, help, bend, v) {
-  const most = max(LEANS, limit(help));
+  const most = limit(help);
   return clamp(bend * LEANS * clamp(v / 3) + (clamp((2.1 * help) ** 8) * within(hand, help, v)) / holding(v), -most, most);
 }
 const ease = (want, to, dt) => want + (to - want) * (1 - exp(-dt / EASE));
 // The angle of the bar that brings the machine to a lean and keeps it there.
-export function balancing({ lean, tips, v, foot }, want = 0, help = 0) {
+function balancing({ lean, tips, v, foot }, want, help) {
   if (foot) return clamp(want, -0.3, 0.3);
   return clamp(holding(v) * (want + (FIRM + MORE * max(0, help - USUAL)) * (lean - want) + CALM * tips), -FAR, FAR);
 }
+// The bar between a hand that holds it somewhere and the guide. help is from 0, the hand alone,
+// to 1, the guide alone.
+function mixed(machine, hand, want, help) {
+  const own = within(hand, help, machine.v);
+  return own + help * (balancing(machine, want, help) - own);
+}
 
-// How many beats the hand is behind the marks, or null if it does not follow them.
-export function behind(marks, hands) {
-  const n = hands.length, first = round(LATEST / BEAT);
+// How many beats the hand is behind the marks, or null if it does not follow them. beats has
+// the mark and the hand of each.
+function behind(beats) {
+  const n = beats.length, first = round(LATEST / BEAT);
   let best = ALIKE, at = null;
   if (n < KEEPS / 2) return null;
   for (let lag = round(SOONEST / BEAT); lag <= first; lag++) {
     let a = 0, b = 0, aa = 0, bb = 0, ab = 0;
-    for (let i = first; i < n; i++) { const p = marks[i - lag], q = hands[i]; a += p; b += q; aa += p * p; bb += q * q; ab += p * q; }
+    for (let i = first; i < n; i++) { const p = beats[i - lag][0], q = beats[i][1]; a += p; b += q; aa += p * p; bb += q * q; ab += p * q; }
     const m = n - first, alike = (ab - (a * b) / m) / sqrt(max(1e-9, (aa - (a * a) / m) * (bb - (b * b) / m)));
     if (alike > best) { best = alike; at = lag; }
   }
@@ -64,20 +73,14 @@ export class Guide {
   reset() {
     this.want = this.time = this.mark = 0; // the lean that is wanted, to the left, and the mark, as an angle of the bar
     this.shown = []; // the marks of the last moments, with their times
-    this.marks = []; // and both on every beat, to see how late the hand is
-    this.hands = [];
+    this.beats = []; // and mark and hand on every beat, to see how late the hand is
     this.beat = 0;
     this.pace = PACE; // m/s
   }
-  // The bar, for a hand that holds it somewhere. help is from 0, the hand alone, to 1, the guide alone.
-  bar(hand, help) {
-    const { machine, want } = this, own = within(hand, help, machine.v);
-    return own + help * (balancing(machine, want, help) - own);
-  }
+  bar(hand, help) { return mixed(this.machine, hand, this.want, help); }
   // The same for the feet and the brake. push is what the hand asks for, from -1 to 1.
   feet(push, brake, help, slope) {
     const { v } = this.machine, over = v - this.pace;
-    if (!help) return { push, brake };
     const treads = clamp(keeps(v, slope) - over * 0.8, -1, 1), stops = this.pace < 0.2 ? 1 : clamp((over - 0.3) * 0.8);
     // Whoever has the pedals to himself can still push it back from a stand.
     return { push: push + help * (treads - push), brake: max(brake, v > 0.05 || help > 0.5 ? help * stops : 0) };
@@ -85,8 +88,8 @@ export class Guide {
   watch(hand) {
     while (this.beat <= this.time) {
       this.beat += BEAT;
-      for (const [list, x] of [[this.marks, this.mark], [this.hands, hand]]) if (list.push(x) > KEEPS) list.shift();
-      const lag = round(this.beat / BEAT) % 5 ? null : behind(this.marks, this.hands);
+      if (this.beats.push([this.mark, hand]) > KEEPS) this.beats.shift();
+      const lag = round(this.beat / BEAT) % 5 ? null : behind(this.beats);
       if (lag !== null) this.late += (lag * BEAT - this.late) * 0.3;
     }
   }
@@ -100,14 +103,13 @@ export class Guide {
     this.time += dt;
     while (shown.length > 1 && shown[1][0] <= this.time - late) shown.shift();
     if (help >= GONE) return null;
-    const then = Object.assign(Object.create(Object.getPrototypeOf(this.machine)), this.machine);
+    const then = Object.assign(new Bicycle(), this.machine);
     let { want } = this;
     for (let t = 0, i = 0; t < late; t += STEP) {
       while (i < shown.length - 1 && shown[i + 1][0] <= this.time - late + t) i++;
       const follows = shown[i]?.[1] ?? 0;
       want = ease(want, wish(follows, help, bend, v), STEP);
-      const own = within(follows, help, v);
-      then.sway(STEP, { bar: own + help * (balancing(then, want, help) - own), long: 0, slope, rock: 0 });
+      then.sway(STEP, { bar: mixed(then, follows, want, help), long: 0, slope, rock: 0 });
     }
     this.mark = balancing(then, want, help);
     shown.push([this.time, this.mark]);
