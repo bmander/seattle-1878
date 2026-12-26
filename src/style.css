@@ -56,6 +56,18 @@ main,
 [hidden] {
   display: none !important;
 }
+/* The date of the photograph whose camera funnel is under the mouse. */
+#cameraLabel {
+  position: absolute;
+  padding: 5px 11px;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: #0d141ce8;
+  color: var(--gold);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
 button,
 input,
 a,

@@ -1,6 +1,7 @@
 // The last step of the build: the service worker, the list of the files of this release with
 // their hashes, and what the page needs to know of both.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { posix } from "node:path";
 import { build } from "esbuild";
 import { FIRST_FILES } from "../files.js";
 import { hashOf } from "./hash.js";
@@ -22,6 +23,15 @@ export async function list(dir) {
 // asks for at once, and the first files.
 const needed = (html, files) => [...html.matchAll(/<link rel="modulepreload" href="([^"?]+)/g), ...html.matchAll(/<script id="viewer"[^>]* src="([^"?]+)/g)]
   .map(([, path]) => path).concat(FIRST_FILES).filter((path) => Object.hasOwn(files, path));
+// What the crew may have fetched for itself: every piece that it can come to, at its start or later.
+function crewed(dir, html, files) {
+  const [, crew] = html.match(/ data-crew="([^"?]+)/) ?? [], all = new Set(crew ? [crew] : []);
+  for (const file of all) for (const [, name] of readFileSync(dir + file, "utf8").matchAll(/["'`]\.\/([\w./-]+\.js)["'`]/g)) {
+    const path = posix.join(posix.dirname(file), name);
+    if (Object.hasOwn(files, path)) all.add(path);
+  }
+  return [...all].slice(1);
+}
 // The page as it was before this step.
 const plain = (html) => html.replace(/<meta name="release"[^>]*>/, "").replace(/<script id="offline">[^]*?<\/script>/, "");
 
@@ -36,7 +46,7 @@ export async function offline(dir, { keep = KEEP, most = {} } = {}) {
   writeFileSync(dir + WORKER, await small(keep ? "worker.js" : "leave.js", { MOST: JSON.stringify({ ...MOST, ...most }) }));
   writeFileSync(dir + "index.html", html);
   if (!keep) return null;
-  const files = await list(dir), all = JSON.stringify({ needs: needed(html, files), files }), release = await hashOf(new TextEncoder().encode(all + html));
+  const files = await list(dir), all = JSON.stringify({ needs: needed(html, files), crew: crewed(dir, html, files), files }), release = await hashOf(new TextEncoder().encode(all + html));
   mkdirSync(dir + "offline");
   writeFileSync(dir + listOf(release), all);
   const script = await small("page.js", { RELEASE: JSON.stringify(release) });

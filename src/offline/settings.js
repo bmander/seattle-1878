@@ -13,7 +13,7 @@ export const ours = (name, scope) => name.startsWith(STORE) && name.replace(/^\S
 export const MOST = {
   wait: 400, // milliseconds that a visit waits for the network to tell the newest release
   longer: 5000, // and more of them for somebody who has had an old page once already
-  space: 60e6, // bytes of all files kept. The whole walk has 39 million.
+  space: 60e6, // bytes of all files kept. The whole walk has 40 million.
   away: 3600e3, // milliseconds for which a page that is gone may still come back with the back button
 };
 export const releaseIn = (html) => html.match(/<meta name="release" content="(\w+)">/)?.[1] ?? null;

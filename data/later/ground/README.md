@@ -30,6 +30,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   `python3 -m seattle.fits.fit_pike_hill --write` reads from a photograph, three stairs, brush and a fence.
 - `yards-denny-swale-1892.json`: the lots between Pike and Olive, Sixth and Ninth, from the feet of the houses in
   photograph CT and the heights printed in 1893.
+- `yards-belltown-1882.json`: the ground about Front and Bell and the slope below the camera, two fences and a rail,
+  stumps, burnt trunks and brush, read from photograph BE.
 - `yards-court-house.json`: trees of the gardens below the court house, read from photograph CZ, and the
   ground on which it shows no firs. The level lot of the court house and the brow of the hill at Terrace are from CR.
 - `yards-yesler-mansion.json`: the garden of the Yesler mansion with its stone walls, gates, beds and trees, read from

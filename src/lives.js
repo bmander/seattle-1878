@@ -12,6 +12,8 @@ const WIDE = 256, EVER = 1e5;
 // Two numbers for each owner: first and last date. The walk, the view from above and
 // every photograph ask the same two, so that a camera shows the town of its day.
 let table = new Float32Array([-EVER, EVER]), count = 1, trees = new Map(), loaded, ids = [], numbers = new Map(), texture;
+// What end() was told before there was a town. load() takes it over.
+let told = [];
 
 function grow(rows) {
   const next = new Float32Array(2 * WIDE * rows);
@@ -71,6 +73,7 @@ export const lives = {
       if (site?.life) put(i, span(site.life));
       else if (thing) put(i, settled(id, thing, trunk));
     }
+    for (const one of told.splice(0)) lives.end(...one);
   },
   get city() { return loaded; },
   number: (id) => numbers.get(id) ?? 0,
@@ -98,6 +101,7 @@ export const lives = {
   },
   // An owner that goes before its time.
   end(id, year) {
+    if (!loaded) return void told.push([id, year]);
     const i = numbers.get(id);
     if (i && year < table[2 * i + 1]) put(i, [table[2 * i], year]);
   },
@@ -122,16 +126,19 @@ bool standing(float owner){
 
 // Trees fall when a house takes their place or a hill is cleared. Each answer to
 // felling.add() is a year for a spot, or null where the tree stays.
-let falls = [], stands = [], woods = new Map();
+let falls = [], stands = [], woods = new Map(), planted = false;
 export const felling = {
   version: 0,
   load(city) {
     const cut = new Map(), { foliage = [], campus = [] } = city.felled ?? {};
     for (const [i, year] of foliage) cut.set(`${city.foliage[i][1]},${city.foliage[i][2]}`, year);
     for (const [x, y, year] of campus) cut.set(`${x},${y}`, year);
+    // What was added before there was a town counts from the first tree on.
+    const before = planted ? [] : falls;
+    planted = true;
     stands = [];
     woods = new Map();
-    falls = [(x, y) => cut.get(`${x},${y}`), (x, y) => woods.get(`${x},${y}`)];
+    falls = [...before, (x, y) => cut.get(`${x},${y}`), (x, y) => woods.get(`${x},${y}`)];
   },
   // The year for one tree. It has to be told before the tree is drawn.
   until: (x, y, year) => woods.set(`${x},${y}`, year),

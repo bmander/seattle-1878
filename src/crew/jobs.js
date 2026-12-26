@@ -8,6 +8,7 @@
 // is what the page gave to crew.share(). Whatever typed arrays a job returns are handed over and not copied.
 // So it returns new ones, and none that it or another job looks at again.
 export const jobs = {
+  fleet: () => import("./fleet.js"),
   later: () => import("./later.js"),
   probe: () => import("./probe.js"),
   town: () => import("./town.js"),

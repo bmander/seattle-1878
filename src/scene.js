@@ -518,7 +518,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     camera.updateProjectionMatrix();
     if (flight) travel(camera, flight);
     cameras?.draw(!!pose.photo || !!flight);
-    view.later?.update?.(pose, camera);
+    (view.later ?? view.streets)?.update?.(pose, camera);
   }
   // moving: false, or true, or the share of the usual size in motion.
   function draw(pose, effect, moving = false, flight = null, cameras = null) {
@@ -635,10 +635,11 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     }
     cells.forEach(plant);
   }
-  // The buildings of data/later/index.js join as view.later once they are made.
+  // The buildings of data/later/index.js join as view.later once they are made. Until then
+  // view.streets are what there is of the streets around them.
   // felling.add takes a rule for trees that later buildings and clearings remove.
   // calm: only the light has moved on, and the waves of a still picture stay where they are.
   // live and hurried are for the shadows: machines at work, and hours or years that run past.
-  const view = { live: false, hurried: false, calm: false, fell: felling.add, forest, headlight, material, aim, draw, fall, get falling() { return !!wetted; }, prepare, ready, rest, resize, scene, far, camera, renderer, terrain, software, first: null, later: null };
+  const view = { live: false, hurried: false, calm: false, fell: felling.add, forest, headlight, material, aim, draw, fall, get falling() { return !!wetted; }, prepare, ready, rest, resize, scene, far, camera, renderer, terrain, software, first: null, streets: null, later: null };
   return view;
 }

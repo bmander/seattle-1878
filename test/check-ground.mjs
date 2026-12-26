@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import zlib from "node:zlib";
-import { felled } from "../src/clearing.js";
+import { dig, felled, lift, patch, patched, PATCH, TRENCH, trenched } from "../src/clearing.js";
 import { base, SEA } from "../src/later/ground/base.js";
 import { pack } from "../src/later/ground/bake.js";
 import { holds, area, split, carve } from "../src/later/ground/clip.js";
@@ -16,6 +16,7 @@ import { build, squares } from "../src/later/ground/mesh.js";
 import { unpack } from "../src/later/ground/pack.js";
 import { FROM, SQUARE, parts, plan as draw } from "../src/later/ground/plan.js";
 import { walk } from "../src/later/ground/walk.js";
+import { whole as atOnce } from "../src/spare.js";
 import { town1878 } from "./town1878.mjs";
 
 // Convex pieces.
@@ -147,7 +148,7 @@ for (const record of records) if (record.stairs) {
   }, false);
   const written = sample ? [] : fs.readdirSync(folder).filter((f) => /^(yards.*|pike-hill)\.json$/.test(f)).flatMap((f) => JSON.parse(fs.readFileSync(folder + f))), wanted = written.filter((r) => r.kind === "fence");
   if (!sample) assert.equal(yards.filter(([kind]) => kind > 9).length, written.reduce((n, r) => n + (r.at?.length ?? 0), 0), "Every plant is packed");
-  for (const r of written) if (r.kind === "bare") for (const [kind, x, y] of yards) assert(kind > 3 || !inside(r.outline, x, y), "A rule plants in " + r.id);
+  for (const r of written) if (r.kind === "bare") for (const [kind, x, y, , , start] of yards) assert(kind > 3 || start >= (r.end ?? Infinity) || !inside(r.outline, x, y), "A rule plants in " + r.id);
   if (!sample) assert.equal(fences.length, wanted.reduce((n, r) => n + r.line.length - 1, 0), "Every fence is packed");
   assert(!records.some((r) => ["fence", "plants", "bare"].includes(r.kind)), "Fences and plants stay out of the plan");
   // Every sort of plant and fence can be drawn, also those that no record uses yet.
@@ -328,4 +329,30 @@ assert(SEA === -54.65);
   }
   const made = new Map([...squares(plan).values()].filter((s) => s.fences.length).map((s) => [s, build(s, plan)]));
   assert(made.size && [...made.values()].every((m) => m.faces.count > 0), "The boards are drawn");
+}
+
+// The old ground lies until the square above it stands. It is what one sees and walks on.
+{
+  const [heights, days] = atOnce(plan.trenches(TRENCH));
+  dig(heights, days);
+  const at = 1890.5, spots = [];
+  for (let k = 0; k < TRENCH.wide * TRENCH.high && spots.length < 200; k += 911) {
+    const x = TRENCH.x + ((k % TRENCH.wide) + 0.5) * TRENCH.cell, y = TRENCH.y + (Math.floor(k / TRENCH.wide) + 0.5) * TRENCH.cell, z = town.height(x, y), top = plan.top(x, y, at);
+    if (top?.z > SEA && Number.isFinite(z) && trenched(x, y, z, 12, at)) spots.push([x, y, z, top.z]);
+  }
+  assert(spots.length > 50, `Only ${spots.length} places where a street is cut into old ground`);
+  const grows = walk(town, plan, ground, () => at, patched);
+  for (const [x, y, old, z] of spots) {
+    const i = Math.floor(x / SQUARE), j = Math.floor(y / SQUARE);
+    patch(i, j, false);
+    assert(!trenched(x, y, old, 12, at) && grows.height(x, y) === old, `The old ground lies at ${x},${y} before the street`);
+    patch(i, j, true);
+    assert(trenched(x, y, old, 12, at) && grows.height(x, y) === z, `The street lies at ${x},${y}`);
+  }
+  assert.equal(PATCH.size, SQUARE);
+  patch(99, 99, false);
+  assert(patched(99.5 * SQUARE, 99.5 * SQUARE), "Far off nothing is cut, and nothing waits");
+  patch(0, 0, false);
+  lift();
+  assert(patched(1, 1));
 }

@@ -30,7 +30,7 @@ import { pack as packMeshes, packHill, packRelief } from "./src/repack.js";
 import { pack as packTables, unpack as unpackTables } from "./src/tables.js";
 import { FIRST, MILLED, REBUILT } from "./src/years.js";
 import { tilesFrom } from "./src/city.js";
-import { EXTRAS, FIRST_FILES, GONE_FILE, LATER_FILES, PICTURES, gablesOf, streetFile, streetsFrom, tileFile } from "./src/files.js";
+import { EXTRAS, FIRST_FILES, GONE_FILE, LATER_FILES, PICTURES, gablesOf, knownFile, streetFile, streetsFrom, tileFile } from "./src/files.js";
 import { threshold } from "./src/places.js";
 import { FROM, SQUARE } from "./src/later/ground/plan.js";
 import { files as streetFiles, known } from "./src/later/ground/squares.mjs";
@@ -224,7 +224,8 @@ write(dir + "first/land.gz", first);
     write(name, gzipSync(known(ground, first, later.records), { level: 9 }));
   }
   copy(name, dir + "later/known.gz");
-  write(dir + "later/streets.json", JSON.stringify({ ...streets, known: version }));
+  streets.known = version;
+  write(dir + "later/streets.json", JSON.stringify(streets));
 }
 
 // Which photographs show which building, for the panel of a building, which building stands at
@@ -272,7 +273,7 @@ write(dir + "photographs.html", read("src/photographs.html", "utf8")
   const sent = [
     ...[...FIRST_FILES, gablesOf(town), ...PICTURES, ...EXTRAS].map((f) => [f, FIRST]),
     [GONE_FILE, FIRST, 0, REBUILT],
-    ...LATER_FILES.map((f) => [f, FROM]),
+    ...[...LATER_FILES, knownFile(streets.known)].map((f) => [f, FROM]),
     ...tilesFrom(town, { x, y, yaw }).map(({ id, from, until }) => [tileFile(id), Math.max(FIRST, from), 1, ...until < Infinity ? [until] : []]),
     ...streetsFrom(streets.squares, SQUARE, [x, y]).map((name) => [streetFile(name, streets.version), FROM, 1]),
   ].map(([file, ...when]) => [address(file), statSync(dir + file.split("?")[0]).size, ...when]);

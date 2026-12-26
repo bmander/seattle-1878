@@ -52,7 +52,7 @@ const town1878 = (phase, files) => once("town " + phase, async () => {
 
 // The files for the streets, then the plan and what each square needs.
 async function gather({ ready, phase }, shared) {
-  const [{ records, yards }, there, measures] = await Promise.all([earth(), shared.get("later.town") ?? town1878(phase, had(shared)), ready ? known() : null]);
+  const [{ records, yards }, there, measures] = await Promise.all([earth(had(shared)), shared.get("later.town") ?? town1878(phase, had(shared)), ready ? known(had(shared)) : null]);
   return once(`streets ${ready ? "ready" : phase}`, () => ({ records, yards, ...there, plan: shared.get("later.plan") ?? null, measured: measures?.measured, floors: measures?.floors, squares: null }));
 }
 function* planned(streets) {
@@ -65,13 +65,14 @@ function* sorted(streets) {
 
 // What the page needs for its own plan of the streets: the records of the ground, the field of
 // its clearings, and all that known.js has. `streets` are the names of the squares that the build
-// has made, and their version. files: { name: bytes } of what the page has already.
-export async function begin({ ready, phase, files }, shared) {
+// has made, and their version.
+export async function begin({ ready, phase }, shared) {
+  const files = had(shared);
   // All are asked for at once.
   const [{ records, field }, made] = await Promise.all([earth(files), ready ? known(files) : null, ready ? list(files) : null]);
   // The page takes these with it, and the houses here still need their floors.
   const rest = { records, field: field.slice() };
-  if (made) return { ...rest, ...made, trenches: made.trenches.map((a) => a.slice()), floors: made.floors.slice(), streets: await list() };
+  if (made) return { ...rest, ...made, trenches: made.trenches.map((a) => a.slice()), floors: made.floors.slice(), streets: await list(files) };
   const streets = await gather({ ready, phase }, shared), records1893 = await buildings(shared);
   return (function* () {
     const plan = yield* planned(streets);
