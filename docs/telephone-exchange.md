@@ -4,6 +4,8 @@ Seattle had its first telephones on 7 March 1883. The exchange stood at the sout
 
 The operator has the board until you touch something, and Y gives it back. A subscriber turns the crank, and on the board the shutter of the line falls. Put the rear plug of a free pair into the jack with that number, lower the cam lever, and ask for the number. Then the front plug goes into the line that is wanted, if nobody else is in it. Hold the ringing key, wait until somebody answers, and raise the cam lever so that they can hear each other well. When they have done, the ring-off drop of the pair falls, and the plugs come out. Every plug, lever, key and shutter can be taken by hand. The keys Q, space, J, R, V, X and Z do the same from the keyboard. The full stop and the comma set how often somebody calls. Those who wait too long become impolite, and then they give up.
 
+At the counter by the window the Western Union hands out telegrams. [Telegraph messenger](telegraph.md) is about that.
+
 Two books are at hand. U opens the instructions for this board, with the list of subscribers. K opens the one that lies on the small table: what was printed at the time for operators and subscribers.
 
 The four books from which it was taken stand on a shelf at the west wall, as they were scanned, from cover to cover. O leads there, or [this link](http://127.0.0.1:3000/?station=books). Click a book or press 1 to 4 to take it down. Draw a leaf over with the mouse or the finger, or click a page, or use the arrow keys. C opens the contents, + and − bring the page closer, and Escape puts the book back. It opens again where you left it. In the rules on the table a button under each piece leads to the page it came from.

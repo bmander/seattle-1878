@@ -112,7 +112,7 @@ for (const [entry, file] of voices.filter(([entry]) => existsSync(`src/${entry}.
 const html = read("src/index.html", "utf8").replace(
   "/*CSS*/",
   () =>
-    ["src/style.css", "src/engines/cab.css", "src/machinery/manual.css", "src/exchange/scanBook.css"].map((f) => read(f, "utf8")).join("\n"),
+    ["src/style.css", "src/engines/cab.css", "src/machinery/manual.css", "src/exchange/scanBook.css", "src/inventory.css"].map((f) => read(f, "utf8")).join("\n"),
 );
 // The building register, on the Sanborn maps.
 await build({ entryPoints: ["src/survey/register.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "register.js" });
