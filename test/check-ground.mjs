@@ -147,7 +147,7 @@ for (const record of records) if (record.stairs) {
   }, false);
   const written = sample ? [] : fs.readdirSync(folder).filter((f) => /^(yards.*|pike-hill)\.json$/.test(f)).flatMap((f) => JSON.parse(fs.readFileSync(folder + f))), wanted = written.filter((r) => r.kind === "fence");
   if (!sample) assert.equal(yards.filter(([kind]) => kind > 9).length, written.reduce((n, r) => n + (r.at?.length ?? 0), 0), "Every plant is packed");
-  for (const r of written) if (r.kind === "bare") for (const [kind, x, y] of yards) assert(kind > 3 || !inside(r.outline, x, y), "A rule plants in " + r.id);
+  for (const r of written) if (r.kind === "bare") for (const [kind, x, y, , , start] of yards) assert(kind > 3 || start >= (r.end ?? Infinity) || !inside(r.outline, x, y), "A rule plants in " + r.id);
   if (!sample) assert.equal(fences.length, wanted.reduce((n, r) => n + r.line.length - 1, 0), "Every fence is packed");
   assert(!records.some((r) => ["fence", "plants", "bare"].includes(r.kind)), "Fences and plants stay out of the plan");
   // Every sort of plant and fence can be drawn, also those that no record uses yet.

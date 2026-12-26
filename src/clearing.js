@@ -10,9 +10,9 @@ export const clearing = { clearings: { value: none }, today: { value: 1878.33 } 
 let bytes = null;
 
 // Where a later street was cut into the ground of the surveyed town, or a yard into that
-// of the town and the blocks up to Eleventh, down to Main Street and up to Lenora, on cells of 2 m:
+// of the town and the blocks up to Eleventh, down to Main Street and up to Blanchard, on cells of 2 m:
 // its height and how far inside its edge a place is, then its first and last year.
-export const TRENCH = { x: -497, y: -1105, wide: 500, high: 984, cell: 2, first: 1878 };
+export const TRENCH = { x: -497, y: -1105, wide: 500, high: 1024, cell: 2, first: 1878 };
 const nowhere = new T.DataTexture(new Float32Array([0, -9]), 1, 1, T.RGFormat, T.FloatType);
 nowhere.needsUpdate = true;
 export const trench = { trenches: { value: nowhere }, trenchDays: { value: nowhere } };
