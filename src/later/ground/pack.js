@@ -19,7 +19,7 @@ export function unpack(bytes) {
   for (let i = 0; i < count; i++) {
     const o = i * YARD, kind = view.getUint8(o), v = [1, 2, 3, 4].map((k) => view.getInt16(o + 2 * k, true));
     const end = view.getUint16(o + 12, true);
-    yards.push([kind, v[0] / 4, v[1] / 4, kind < 2 || kind > 9 ? v[2] / 100 : v[2] / 4, kind > 12 ? v[3] / 100 : v[3] / 4, FIRST + view.getUint16(o + 10, true) / 200, end === 65535 ? Infinity : FIRST + end / 200]);
+    yards.push([kind, v[0] / 4, v[1] / 4, kind < 2 || kind > 9 ? v[2] / 100 : v[2] / 4, kind === 13 || kind === 14 ? v[3] / 100 : v[3] / 4, FIRST + view.getUint16(o + 10, true) / 200, end === 65535 ? Infinity : FIRST + end / 200]);
   }
   return { records, field, yards };
 }

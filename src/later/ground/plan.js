@@ -464,6 +464,7 @@ export function* planning(records, ground) {
   for (const { way, s, other, j, t, turn, x, y } of corners) {
     yield;
     const roll = other.half - max(...other.walks);
+    if (way.record.crossings === false) continue;
     if (other.surface === "path" || way.surface === "path" || !(way.walks[0] || way.walks[1]) || !other.walks.some(Boolean) || roll < 2 || turn < 0.6) continue;
     // Not where the street merely ends short of the other or its line bends.
     if (s < -1 || s > way.length + 1 || t < 1 || t > other.length - 1) continue;

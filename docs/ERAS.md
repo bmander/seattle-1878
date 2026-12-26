@@ -165,14 +165,14 @@ left of the line. It can have a `ledge`, a `base`, `posts` and a grey `paint` (s
 level, and returns to the old ground over the last `fade` metres inside its outline. It is drawn in steps of 2.5 m, or of its own `step`. With `felled` a level yard also takes the trees
 and stumps inside its outline. A `growth` has a
 `style`, tree or shrub, and `plants`, a list of [x, y, height]. A street with `trestle` is open
-underneath and gets a rail, all of it or, with two numbers, from where to where in metres along its line. One with `rail`, from where to where in metres along its line, has two rails on posts there, along each edge that stands half a metre or more above the lots. A deck with `stairs` is one flight between its two levels. A `pole line` with `high` has a pole at each point of its line, as high as its number says.
+underneath and gets a rail, all of it or, with two numbers, from where to where in metres along its line. One with `crossings` false has no planks from its walks over the streets that it meets. One with `rail`, from where to where in metres along its line, has two rails on posts there, along each edge that stands half a metre or more above the lots. A deck with `stairs` is one flight between its two levels. A `pole line` with `high` has a pole at each point of its line, as high as its number says.
 
 What grew and stood in the yards is in `data/later/ground/yards.json` and in files beside it named `yards-<part>.json`:
 
     {"id": "G-spring-615", "kind": "plants", "sort": "tree", "at": [[x, y, height], [x, y, height, width], …], "built": […], "gone": […], "why": …, "sources": […]}
     {"id": "O-madison-spring", "kind": "bare", "outline": [x, y, …], "start": 1884.5, "built": […], "gone": […], "why": …, "sources": […]}
 
-A `sort` is tree (round, as a fruit tree), shrub, fir, snag (a dead trunk) or stump. Heights are those of the picture.
+A `sort` is tree (round, as a fruit tree), street (a round crown on a bare stem), shrub, fir, snag (a dead trunk) or stump. Heights are those of the picture.
 `bare` is for ground that a photograph shows well enough to say what grew on it. From its `start` the trees of
 1878 are gone there, and the rule that plants and fences the yards of later houses leaves it alone. Give what the
 picture shows as plants and fences.

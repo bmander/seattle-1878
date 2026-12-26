@@ -87,7 +87,7 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | BN · Dexter Horton’s bank after the fire | 1889.43 | 1889.6 | 1889.45 | The bank burned on 6 June 1889. The guard, the smoke and the uncleared street fit the first days after the fire. |
 | BO · Denny Hill · Moore’s panorama, the town | 1872.5 | 1873.6 | 1872.65 | Prosch wrote 1871 on one copy, the library says probably 1873, and Dorpat gives 1872. |
 | BP · Denny Hill · Moore’s panorama, the university | 1872.5 | 1873.6 | 1872.65 | Prosch wrote 1871, the library says probably 1873, and Dorpat gives 1872. |
-| BQ · Third Avenue · Dexter Horton’s home | 1888 | 1906.99 | 1893.4 | The library says probably 1875, but the picture looks much later. |
+| BQ · Third Avenue · Dexter Horton’s home | 1885.95 | 1888.5 | 1888.1 | The house next door is in scaffolds. CP does not have it yet and the map of April 1888 has it. |
 | BR · Commercial Street north | 1874.9 | 1879.55 | 1876.5 | The brick corner store stands, which AI of 1875 or later lacks. The lettered 1874 is wrong. |
 | BS · King Street wharf · the Stetson and Post mill | 1882.5 | 1882.8 | 1882.7 | Carleton Watkins worked in Seattle in the late summer of 1882, and this plate belongs to that visit. |
 | BT · Peterson panorama · toward the university | 1878 | 1878.99 | 1878.42 | The year is lettered on the picture. The library dates another print of the same panorama to May 1878. |
@@ -157,6 +157,6 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 
 **Weak dates.** BD, BF and BG, BE, BK, BL, BM (1865 or 1868), BU, BV and CB, BW, CR and CT: the year within the range is a guess. CZ and DA are set to the summer of 1891, soon after the court house opened. Viewfinder has June 1892 without a source. CD, CF and CJ rest on captions.
 
-**After the walk.** BQ and DQ are probably, and CY, DD and DP certainly, later than 1893. They open the last year of the walk, and no building was dated by them.
+**After the walk.** DQ is probably, and CY, DD and DP are certainly, later than 1893. They open the last year of the walk, and no building was dated by them.
 
 **Where the captions disagree.** CC is 1885 at the library, but the hospital tower of 1887 stands. CI is lettered 1884, but has the horse cars of September 1884 and leaves on the trees. CL is about 1886 for Dorpat, with the same tower. CQ is called 1891 in Viewfinder, but the dock burned in 1889. CS is 1885 for Prosch, and another print is lettered 4 July 1887. EA has the day before the fire of 1889 on its back, and the scaffolds of the Occidental Hotel are of about 1887. EC is lettered 1888, but has the cable cars of March 1889. ED is of February 1884 at the library, and the finished hotel favours the winter after it.
