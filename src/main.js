@@ -367,13 +367,26 @@ function redate(year) {
   dirty = changed = true;
 }
 
-// The streets of the date have come under one's feet, and the walls around. If they are higher, or
-// one stands where a house does, one gets to the nearest place on foot.
+// The streets of the date have come under one's feet, and the walls around. Where the ground is
+// higher or lower now, the eye follows within half a second, and one can walk meanwhile. Who stands
+// where a house does gets to the nearest place on foot.
+let lag = null; // how far the eye was off its height at first, and the seconds since then
+const SETTLE = 0.5;
+function eased(pose) {
+  if (!lag) return pose;
+  const t = Math.min(1, lag.t / SETTLE), left = lag.by * (1 - t * t * (3 - 2 * t));
+  if (t === 1) lag = null;
+  return { ...pose, z: pose.z + left };
+}
 function land() {
   const { x, y, z } = pose;
   redate(when.now);
-  const far = Math.hypot(pose.x - x, pose.y - y, pose.z - z);
-  if (far > 0.1 && !waiting && !flight && !pose.photo && !aboard()) glide(far);
+  if (waiting || flight || pose.photo || aboard()) return;
+  const far = Math.hypot(pose.x - x, pose.y - y);
+  if (far > 0.1) return glide(far);
+  if (reducedMotion.matches) return;
+  const by = eased({ z }).z - pose.z;
+  if (Math.abs(by) > 0.02) lag = { by, t: 0 };
 }
 
 // A full turn on the spot, for ?debug=1, as with the arrow key or in the full picture.
@@ -446,6 +459,9 @@ function frame(now) {
     move(d * (c * f + sn * r), d * (sn * f - c * r));
   }
   if (r || f || turn || input.active) turned();
+  // Where pictures are late it takes longer, but does not jump.
+  if (lag && (flight || pose.photo || aboard())) lag = null;
+  if (lag) (lag.t += Math.min(gone, 0.1)), invalidate();
   if (dirty || relit) {
     viewer.calm = !dirty;
     if (!aboard()) queueView();
@@ -470,7 +486,7 @@ function frame(now) {
     // A ride goes on without a rest. Between the few frames of an engine that stands, the picture is sharp.
     const step = pace === riding && !running ? 0 : pace?.step ?? 0;
     const share = fast ? SHARES[step] : step ? SHARES[step - 1] : false;
-    viewer.draw(pose, +$("film").checked, share, flight, cameras);
+    viewer.draw(eased(pose), +$("film").checked, share, flight, cameras);
     sounds.move();
     if (!pose.photo && !flight) inspector.draw();
     dirty = changed = false;

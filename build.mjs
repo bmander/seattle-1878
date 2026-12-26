@@ -35,6 +35,7 @@ import { threshold } from "./src/places.js";
 import { FROM, SQUARE } from "./src/later/ground/plan.js";
 import { files as streetFiles, known } from "./src/later/ground/squares.mjs";
 import { keyOf } from "./src/entry/key.mjs";
+import { skies } from "./src/entry/skies.mjs";
 import { photographs } from "./src/photographs/bundle.mjs";
 import { offline } from "./src/offline/bake.mjs";
 
@@ -294,7 +295,7 @@ write(dir + "photographs.html", read("src/photographs.html", "utf8")
   rmSync(dir + "opening.js", { force: true });
   copy("src/entry/photo.webp", dir + "entry/photo.webp");
   if (readJSON("src/entry/photo.json").key !== keyOf()) console.warn("The town has changed since the photo of the entry was taken. If it shows from Denny Hill in 1886, run node src/entry/photo.mjs and build again.");
-  const define = { FILES: JSON.stringify(files), PHOTO: JSON.stringify(versioned("entry/photo.webp")) };
+  const define = { FILES: JSON.stringify(files), PHOTO: JSON.stringify(versioned("entry/photo.webp")), SKIES: JSON.stringify(skies()) };
   const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/entry/index.js"], bundle: true, minify: true, write: false, format: "iife", target: "es2022", define });
   write(dir + "index.html", html
     .replace("/*ENTRYPHOTO*/", () => "data:image/webp;base64," + read("src/entry/small.webp", "base64"))
